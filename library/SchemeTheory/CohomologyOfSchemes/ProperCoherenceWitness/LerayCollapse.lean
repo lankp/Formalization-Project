@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperCoherenceWitness/LerayCollapse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,63 +11,23 @@ public import Preliminaries.MoreOnAlgebra.CompositeCollapse
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionRelativeLeray.Basic
 
 /-!
-# Collapse of the relative Leray comparison at a module with no higher direct images
+# Higher direct images of a composite for acyclic modules
 
-Let `π : Y ⟶ Z` and `g : Z ⟶ S` be morphisms of schemes and let `F` be an `𝒪_Y`-module whose
-**positive higher direct images along `π` vanish**. Then for every degree `n`
+Let `π : Y ⟶ Z` and `g : Z ⟶ S` be morphisms and `F` a module on `Y` with `Rⁿ π_* F = 0` for
+`n > 0`.  Then `Rⁿ (π ≫ g)_* F ≅ Rⁿ g_* (π_* F)`.
 
-`Rⁿ (π ≫ g)_* F ≅ Rⁿ g_* (π_* F)`.
+## Main definitions
 
-This is the degenerate case of the relative Leray spectral sequence ([Stacks, Tag 01F6]) in
-which the inner morphism contributes only in degree `0` *at the module in question*, and it is
-the form the proof of [Stacks, Tag 02O5] uses it in: *"since `R ᵖ π_* ℒ ^⊗ n = 0` for `p > 0` the
-relative Leray spectral sequence degenerates"*.
-
-No spectral sequence is constructed, and no hypothesis whatsoever is placed on `π`, on `g` or on
-`S`. Two inputs do all the work.
-
-* `DCAG.RightDerivedComp.objIsoOfAcyclicImage` is the edge isomorphism
-  `Rⁿ (T ∘ G)(A) ≅ Rⁿ T (G A)` at a `G`-acyclic object `A`, needing of `G` only that it carry
-  injective objects to `T`-acyclic ones.
-* `…ClosedImmersionRelativeLeray.rightAcyclic_pushforward_pushforward_obj_of_injective` supplies
-  exactly that for the two pushforwards, **with no hypothesis on either morphism**: `π_* I` is
-  flasque for injective `I` ([Stacks, Tag 01EX] part (2)) and a flasque module has vanishing
-  positive higher direct images along any morphism ([Stacks, Tag 09T0]).
-
-Compare `DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray.rightDerivedPushforwardCompIso`,
-which is the same collapse for a **closed immersion** `π`: there `π_*` is exact, so the splitting
-is an isomorphism of functors and holds at every module. Here the inner morphism is arbitrary and
-the price is that the collapse holds only at a module for which the vanishing is given.
+* `rightDerivedPushforwardCompObjIso`: the isomorphism.
 
 ## Main results
 
-* `…ProperCoherenceWitnessLeray.rightDerivedPushforwardCompObjIso`: the isomorphism
-  `Rⁿ (π ≫ g)_* F ≅ Rⁿ g_* (π_* F)`. **Unconditional** beyond the vanishing of the positive
-  `R ᵖ π_* F`.
-* `…ProperCoherenceWitnessLeray.isCoherent_rightDerived_pushforward_pushforward_of_isZero`
-  and `forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero`: coherence transported
-  across it, in the shape the dévissage of [Stacks, Tag 01YI] consumes.
-
-## Implementation notes
-
-**No `@[stacks 01F6]` and no `@[stacks 02O5]` attribute is attached to anything here.**
-[Stacks, Tag 01F6] asserts a spectral sequence with `E₂^{p,q} = R ᵖ g_* (R ᵑ π_* F)` for an
-arbitrary pair of morphisms; nothing below produces a spectral sequence or says anything when the
-inner higher direct images fail to vanish. [Stacks, Tag 02O5] has `IsProper` in it and no
-statement here does.
-
-The vanishing hypothesis is taken in Mathlib's `ℕ`-indexing, `Functor.rightDerived`, because that
-is the indexing `DCAG.RightDerivedComp.objIsoOfAcyclicImage` is stated in; the two indexings
-are compared by `DCAG.DerivedIndexing.isZero_rightDerived_obj_iff` and
-`DCAG.DerivedIndexing.rightDerivedIso`, and both comparisons are used below so that a consumer
-holding either form can apply the results.
+* `forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero`: if the `Rⁿ (π ≫ g)_* F` are
+  coherent, then so are the `Rⁿ g_* (π_* F)`.
 
 ## References
 
-* [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
-* [Stacks Project, Tag 01F6](https://stacks.math.columbia.edu/tag/01F6)
-* [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
-* [Stacks Project, Tag 09T0](https://stacks.math.columbia.edu/tag/09T0)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01F6
 -/
 
 @[expose] public section
@@ -80,16 +41,9 @@ namespace DCAG.AlgebraicGeometry.ProperCoherenceWitnessLeray
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-! ### The collapse isomorphism -/
+/-! ### The isomorphism -/
 
-/-- **`Rⁿ (π ≫ g)_* F ≅ Rⁿ g_* (π_* F)` when the positive higher direct images of `F` along `π`
-vanish.** No hypothesis on `π`, on `g` or on the schemes.
-
-`π_*` carries injective modules to modules right acyclic for `g_*` — this is
-`…ClosedImmersionRelativeLeray.rightAcyclic_pushforward_pushforward_obj_of_injective`, which
-assumes nothing about the morphisms — so `DCAG.RightDerivedComp.objIsoOfAcyclicImage` splits
-`Rⁿ (g_* ∘ π_*)` at the `π_*`-acyclic module `F`; Mathlib's
-`AlgebraicGeometry.Scheme.Modules.pushforwardComp` identifies that composite with `(π ≫ g)_*`. -/
+/-- The isomorphism `Rⁿ (π ≫ g)_* F ≅ Rⁿ g_* (π_* F)`, if `Rᵐ π_* F = 0` for all `m > 0`. -/
 noncomputable def rightDerivedPushforwardCompObjIso {Y Z S : Scheme.{u}} (π : Y ⟶ Z) (g : Z ⟶ S)
     (F : Y.Modules)
     (hF : ∀ n : ℕ, 0 < n → IsZero (((Scheme.Modules.pushforward π).rightDerived n).obj F))
@@ -101,21 +55,21 @@ noncomputable def rightDerivedPushforwardCompObjIso {Y Z S : Scheme.{u}} (π : Y
         (Scheme.Modules.pushforwardComp π g) n).symm.app F) ≪≫
     DCAG.RightDerivedComp.objIsoOfAcyclicImage (Scheme.Modules.pushforward π)
       (Scheme.Modules.pushforward g) hF
-      (fun I hI => (DCAG.RightDerivedComp.rightAcyclic_iff_acyclic
+      (fun I hI ↦ (DCAG.RightDerivedComp.rightAcyclic_iff_acyclic
           (Scheme.Modules.pushforward g) _).1
         (ClosedImmersionRelativeLeray.rightAcyclic_pushforward_pushforward_obj_of_injective
           π g I hI)) n
 
-/-! ### Coherence across the collapse -/
+/-! ### Coherence -/
 
-/-- Coherence of a module transports backwards along an isomorphism. -/
+/-- A module isomorphic to a coherent one is coherent. -/
 private theorem isCoherent_of_iso_of_isCoherent {S : Scheme.{u}} {M N : S.Modules} (e : M ≅ N)
     (h : N.IsCoherent) : M.IsCoherent :=
   have := h
   DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso (R := S.ringCatSheaf) e
 
-/-- **Coherence transports across the collapse.** If the positive higher direct images of `F`
-along `π` vanish and `Rⁿ (π ≫ g)_* F` is coherent, then so is `Rⁿ g_* (π_* F)`. -/
+/-- Let `Rᵐ π_* F = 0` for all `m > 0`.  If `Rⁿ (π ≫ g)_* F` is coherent, then so is
+`Rⁿ g_* (π_* F)`. -/
 theorem isCoherent_rightDerived_pushforward_pushforward_of_isZero {Y Z S : Scheme.{u}}
     (π : Y ⟶ Z) (g : Z ⟶ S) (F : Y.Modules)
     (hF : ∀ n : ℕ, 0 < n → IsZero (((Scheme.Modules.pushforward π).rightDerived n).obj F))
@@ -125,10 +79,8 @@ theorem isCoherent_rightDerived_pushforward_pushforward_of_isZero {Y Z S : Schem
       ((Scheme.Modules.pushforward π).obj F)).IsCoherent :=
   isCoherent_of_iso_of_isCoherent (rightDerivedPushforwardCompObjIso π g F hF n).symm hn
 
-/-- **Every higher direct image of `π_* F` along `g` is coherent** as soon as the positive higher
-direct images of `F` along `π` vanish and every higher direct image of `F` along `π ≫ g` is
-coherent. This is the conclusion the dévissage of [Stacks, Tag 01YI] consumes, in Mathlib's
-`ℕ`-indexing. -/
+/-- Let `Rᵐ π_* F = 0` for all `m > 0`.  If all `Rⁿ (π ≫ g)_* F` are coherent, then so are all
+`Rⁿ g_* (π_* F)`. -/
 theorem forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero {Y Z S : Scheme.{u}}
     (π : Y ⟶ Z) (g : Z ⟶ S) (F : Y.Modules)
     (hF : ∀ n : ℕ, 0 < n → IsZero (((Scheme.Modules.pushforward π).rightDerived n).obj F))
@@ -139,10 +91,10 @@ theorem forall_isCoherent_rightDerived_pushforward_pushforward_of_isZero {Y Z S 
       ((Scheme.Modules.pushforward π).obj F)).IsCoherent :=
   isCoherent_rightDerived_pushforward_pushforward_of_isZero π g F hF n (hcomp n)
 
-/-! ### The same statements in the `ℤ`-indexing of the derived category -/
+/-! ### Derived functors indexed by integers -/
 
-/-- **Coherence in the `ℤ`-indexing from coherence in the `ℕ`-indexing**, across
-`DCAG.DerivedIndexing.rightDerivedIso`. -/
+/-- Coherence of `Rⁿ g_* M` does not depend on whether the derived functors are indexed by natural
+numbers or by integers. -/
 theorem isCoherentPlus_of_isCoherent {Y S : Scheme.{u}} (g : Y ⟶ S) (M : Y.Modules) (n : ℕ)
     (h : (((Scheme.Modules.pushforward g).rightDerived n).obj M).IsCoherent) :
     (((Scheme.Modules.pushforward g).rightDerivedPlus (n : ℤ)).obj M).IsCoherent :=
@@ -150,5 +102,3 @@ theorem isCoherentPlus_of_isCoherent {Y S : Scheme.{u}} (g : Y ⟶ S) (M : Y.Mod
     ((DCAG.DerivedIndexing.rightDerivedIso (Scheme.Modules.pushforward g) n).app M).symm h
 
 end DCAG.AlgebraicGeometry.ProperCoherenceWitnessLeray
-
-end

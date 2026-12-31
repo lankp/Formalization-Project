@@ -5,6 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GenericTrivialization
 public import Preliminaries.Tags.Attribute
@@ -51,11 +65,11 @@ being reduced and $|X|$ irreducible \cite[\href{https://stacks.math.columbia.edu
 @[paper Lan26g "3.7"]
 theorem isIntegralSpace_iff_of_isNoetherian {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS B.contains_terminal X.1) :
+    (hX : IsNoetherian B S hS X.1) :
     IsIntegralSpace B S hS X.1 ↔
       HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} ↦ IsReduced Y) ∧
         IrreducibleSpace (points B S hS X.1) :=
-  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, isDecentSpace_of_isNoetherian B S hS B.contains_terminal X.2
+  ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, isDecentSpace_of_isNoetherian B S hS X.2
     hX, h.2⟩⟩
 
 end AlgebraicGeometry.Space

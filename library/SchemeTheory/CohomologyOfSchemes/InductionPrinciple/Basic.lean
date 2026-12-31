@@ -2,57 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InductionPrinciple/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The induction principle for quasi-compact quasi-separated schemes
 
-Let `X` be a quasi-separated scheme and let `P` be a property of the opens of `X`. [Stacks,
-Tag 08DR] asserts that `P` holds for every quasi-compact open of `X` as soon as
+Let `P` be a property of the opens of a quasi-separated scheme `X` that holds for the affine opens
+and, for `U` a quasi-compact and `V` an affine open, for `U ⊔ V` if it holds for `U`, `V` and `U ⊓
+V`.
 
-* `P` holds for every affine open, and
-* `P` holds for `U ⊔ V` whenever `U` is a quasi-compact open, `V` is an affine open, and `P`
-  holds for `U`, for `V` and for `U ⊓ V`.
-
-Mathlib's `AlgebraicGeometry.compact_open_induction_on` is a strictly weaker principle: its
-induction step has to produce `P (U ⊔ V)` from `P U` alone, with no access to `P V` or to
-`P (U ⊓ V)`. The strengthening here is what the cohomological arguments of Chapter 30 use,
-where the induction step is a Mayer–Vietoris sequence and therefore needs all three.
-
-The proof is the one in the source, organized so that no separatedness hypothesis has to be
-introduced. The source argues first for separated quasi-compact opens, where the intersection
-of two affine opens is affine. That step is replaced here by an induction over finite families
-of *basic* opens of one fixed affine open: such a family is closed under intersection, because
-`X.basicOpen g ⊓ X.basicOpen h = X.basicOpen (g * h)`, and every member is affine. The general
-case then follows by induction on the number of affine opens needed to cover the given
-quasi-compact open, the intersections that arise being quasi-compact opens of a single affine
-open and hence finite unions of basic opens of it. Quasi-separatedness enters exactly once, to
-know that those intersections are quasi-compact.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.InductionPrinciple.isCompact_biSup`: a finite union of
-  quasi-compact opens is quasi-compact.
-* `DCAG.AlgebraicGeometry.InductionPrinciple.exists_finset_basicOpen_of_isCompact`: a
-  quasi-compact open contained in an affine open `A` is a finite union of basic opens of `A`.
-* `DCAG.AlgebraicGeometry.InductionPrinciple.induction_isCompact_open` is **[Stacks, Tag
-  08DR]**: the induction principle, for every quasi-compact open of a quasi-separated scheme.
-* `DCAG.AlgebraicGeometry.InductionPrinciple.induction_top` is the clause "and in particular
-  for `X`" of the same tag.
-
-## Implementation notes
-
-The source states the principle for a property of the quasi-compact opens of `X`; it is stated
-here for a property of all opens, which is equivalent, since the hypotheses and the conclusion
-only ever mention quasi-compact opens and any property of those extends arbitrarily. The
-hypothesis that `X` itself is quasi-compact is not needed for the conclusion about an arbitrary
-quasi-compact open, so it is dropped; `induction_top` reinstates it.
+* `DCAG.AlgebraicGeometry.InductionPrinciple.induction_isCompact_open`: `P` holds for every
+  quasi-compact open.
+* `DCAG.AlgebraicGeometry.InductionPrinciple.exists_finset_basicOpen_of_isCompact`: a quasi-compact
+  open of an affine open is a finite union of basic opens.
 
 ## References
 
@@ -88,10 +55,8 @@ theorem isCompact_biSup {ι : Type*} (f : ι → X.Opens) :
 
 /-! ### Quasi-compact opens of an affine open -/
 
-/-- A quasi-compact open contained in an affine open `A` of a scheme is the union of a finite
-family of basic opens of `A`. The basic opens of `A` form a basis of the opens contained in
-`A`, so the given open is covered by them, and quasi-compactness extracts a finite
-subcover. -/
+/-- A quasi-compact open contained in an affine open `A` is the union of finitely many basic opens
+of `A`. -/
 theorem exists_finset_basicOpen_of_isCompact {A W : X.Opens} (hA : IsAffineOpen A)
     (hW : IsCompact (W : Set X)) (hWA : W ≤ A) :
     ∃ s : Finset Γ(X, A), W = ⨆ g ∈ s, X.basicOpen g := by
@@ -122,18 +87,15 @@ variable (P : X.Opens → Prop)
 
 include haffine hsup
 
-/-- Adding one affine open to a finite family of quasi-compact opens preserves `P`, provided `P`
-holds for the family and for its intersection with the new open. -/
+/-- Let `f a` be affine and the members of a finite family quasi-compact. If `P` holds for the union
+of the family and for its intersection with `f a`, it holds for the union with `f a`. -/
 private theorem of_insert_iSup {ι : Type*} [DecidableEq ι] (f : ι → X.Opens) (t : Finset ι)
     (a : ι) (hc : ∀ i ∈ t, IsCompact (f i : Set X)) (ha : IsAffineOpen (f a))
     (ih : P (⨆ i ∈ t, f i)) (h : P ((⨆ i ∈ t, f i) ⊓ f a)) : P (⨆ i ∈ insert a t, f i) := by
   rw [Finset.iSup_insert, sup_comm]
   exact hsup _ _ (isCompact_biSup _ _ hc) ha ih (haffine _ ha) h
 
-/-- The induction principle for finite families of basic opens of one affine open `A`: the
-property holds for the union of any such family. This is the step for which the source passes
-to separated opens; here it is an induction on the size of the family, available because the
-basic opens of `A` are affine and closed under intersection. -/
+/-- The property holds for every finite union of basic opens of an affine open. -/
 private theorem of_finset_basicOpen {A : X.Opens} (hA : IsAffineOpen A) :
     ∀ (n : ℕ) (s : Finset Γ(X, A)), s.card ≤ n → P (⨆ g ∈ s, X.basicOpen g) := by
   classical
@@ -152,7 +114,7 @@ private theorem of_finset_basicOpen {A : X.Opens} (hA : IsAffineOpen A) :
       · have hcard : (s.erase g).card ≤ n := by
           have h1 := Finset.card_erase_of_mem hg
           have h2 : 1 ≤ s.card := Finset.card_pos.mpr ⟨g, hg⟩
-          omega
+          lia
         have hinter : (⨆ x ∈ s.erase g, X.basicOpen x) ⊓ X.basicOpen g
             = ⨆ k ∈ (s.erase g).image (· * g), X.basicOpen k := by
           rw [Finset.iSup_finset_image]
@@ -163,14 +125,9 @@ private theorem of_finset_basicOpen {A : X.Opens} (hA : IsAffineOpen A) :
         rw [hinter]
         exact ih _ (le_trans Finset.card_image_le hcard)
 
-/-- **[Stacks, Tag 08DR], the Induction Principle.** Let `X` be a quasi-separated scheme and
-let `P` be a property of the opens of `X` which holds for every affine open and which, given a
-quasi-compact open `U` and an affine open `V`, passes from `U`, `V` and `U ⊓ V` to `U ⊔ V`.
-Then `P` holds for every quasi-compact open of `X`.
-
-The source assumes in addition that `X` is quasi-compact; that hypothesis is not used for the
-conclusion about an arbitrary quasi-compact open, and `induction_top` records the clause of the
-source that does use it. -/
+/-- **Stacks 08DR.** Let `P` be a property of the opens of a quasi-separated scheme that holds for
+the affine opens and, for `U` a quasi-compact and `V` an affine open, for `U ⊔ V` if it holds for
+`U`, `V` and `U ⊓ V`. Then `P` holds for every quasi-compact open. -/
 @[stacks 08DR]
 theorem induction_isCompact_open [QuasiSeparatedSpace X] (W : X.Opens)
     (hW : IsCompact (W : Set X)) : P W := by
@@ -202,8 +159,7 @@ theorem induction_isCompact_open [QuasiSeparatedSpace X] (W : X.Opens)
   rw [hfin]
   exact key _
 
-/-- **[Stacks, Tag 08DR], the clause "and in particular for `X`".** On a quasi-compact
-quasi-separated scheme the induction principle applies to the whole space. -/
+/-- The property holds for the whole of a quasi-compact quasi-separated scheme. -/
 @[stacks 08DR "in particular for X"]
 theorem induction_top [CompactSpace X] [QuasiSeparatedSpace X] : P ⊤ :=
   induction_isCompact_open P haffine hsup ⊤ (by simpa using isCompact_univ (X := X))

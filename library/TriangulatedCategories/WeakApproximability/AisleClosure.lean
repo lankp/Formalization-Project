@@ -77,7 +77,8 @@ under coproducts and extensions. -/
 theorem coprod_shiftTail_le (t : TStructure C) (H : C) (n : ℤ) (hH : t.le n H) :
     Coprod.{w} (shiftTail H 0) ≤ t.le n := by
   refine coprod_le_tStructure_le t ?_
-  rintro X ⟨m, hm, ⟨e⟩⟩
+  intro X hX
+  obtain ⟨m, hm, ⟨e⟩⟩ := shiftTail_iff.mp hX
   exact (t.le n).prop_of_iso e.symm
     (t.le_monotone (by lia) _ (t.le_shift n m (n - m) (by lia) H hH))
 

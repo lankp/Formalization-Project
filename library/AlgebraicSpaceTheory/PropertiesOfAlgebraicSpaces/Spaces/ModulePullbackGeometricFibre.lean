@@ -2,53 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulePullbackGeometricFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionEtaleLocalRing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkConservative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkPullbackEtaleLocalRing
 
 /-!
-# The geometric fibre of a pullback of modules, functorially
+# The geometric fibre of the pullback of a module
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, and let `x̄` be a geometric point of `X`. Stacks 05VQ computes the stalk at `x̄` of a
-pullback `f^*G` as the base change `𝒪_{X, x̄} ⊗_{𝒪_{Y, f ∘ x̄}} G_{f ∘ x̄}`;
-`AlgebraicGeometry.Space.geometricModuleStalkPullbackIso` states that one module at a time.
+## Main definitions
 
-This file records the same comparison as a **natural isomorphism of functors**, at the fibre of
-the point of the small étale site of Stacks 04K0 rather than at the étale local ring — that is
-the form in which a map of `𝒪_Y`-modules whose pullback is invertible on fibres can be
-recognised as invertible on fibres. It is nothing but
-`DCAG.Sheaves.StalkPullback.stalkFunctorIso` fed with the morphism of small étale ringed
-topoi of Stacks 03G8 and the fibre comparison of Stacks 04K2, part (4) at the universe of the
-structure rings, which is how `geometricModuleStalkPullbackIso` is built as well.
-
-For a closed immersion the homomorphism of stalk rings along which the comparison extends
-scalars is surjective; that is the transport of
-`AlgebraicGeometry.Space.surjective_etaleLocalRingMap_of_isClosedImmersion` along the
-comparison of the stalk of the structure sheaf with the étale local ring.
+* `AlgebraicGeometry.Space.modulePullbackFiberIso`: for a morphism `f : X ⟶ Y` and a geometric point
+  `x` of `X`, the fibre of `f^* G` at `x` is the base change of the fibre of `G` at `f(x)`,
+  naturally in `G`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePullbackFiberIso`: Stacks 05VQ at the fibre of the point of
-  the small étale site, as a natural isomorphism of functors on `𝒪_Y`-modules.
-* `AlgebraicGeometry.Space.surjective_smallEtaleStalkPullbackRingMap_of_isClosedImmersion`:
-  for a closed immersion the homomorphism of stalk rings is surjective.
-* `DCAG.isIso_of_isIso_restrictScalars_map`, `DCAG.isIso_of_subsingleton` and
-  `AlgebraicGeometry.Space.isIso_sheafModuleFiber_map_of_isIso_moduleStalkFunctor_map`:
-  restriction of scalars reflects isomorphisms of modules, so the fibre functor of
-  `DCAG.sheafModuleFiberOfCommRing` detects exactly what `DCAG.sheafModuleFiber` does.
+* `AlgebraicGeometry.Space.surjective_smallEtaleStalkPullbackRingMap_of_isClosedImmersion`: for a
+  closed immersion the map of stalks of the structure sheaves is surjective.
+* `AlgebraicGeometry.Space.isIso_sheafModuleFiber_map_of_isIso_moduleStalkFunctor_map`: the two
+  fibre functors of modules detect the same isomorphisms.
 
 ## References
 
-* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
-* [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
-* [Stacks Project, Tag 04K2](https://stacks.math.columbia.edu/tag/04K2)
-* [Stacks Project, Tag 04K0](https://stacks.math.columbia.edu/tag/04K0)
 * [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
+* [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
+* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
 @[expose] public noncomputable section
@@ -58,39 +40,13 @@ open DCAG.Sheaves.RingedToposModules DCAG.Sheaves.StalkPullback
 
 universe u
 
-namespace DCAG
-
-/-- Restriction of scalars along a ring homomorphism reflects isomorphisms: it changes neither
-the underlying type of a module nor the underlying function of a map of modules. -/
-theorem isIso_of_isIso_restrictScalars_map {R' S' : Type u} [Ring R'] [Ring S'] (φ : R' →+* S')
-    {M N : ModuleCat.{u} S'} (g : M ⟶ N)
-    (hg : IsIso ((ModuleCat.restrictScalars φ).map g)) : IsIso g := by
-  rw [ConcreteCategory.isIso_iff_bijective] at hg ⊢; assumption
-
-/-- A map between two modules each of which has at most one element is an isomorphism: it is
-injective because its source is a subsingleton and surjective because its target is. -/
-theorem isIso_of_subsingleton {R' : Type u} [Ring R'] {M N : ModuleCat.{u} R'}
-    (hM : Subsingleton M) (hN : Subsingleton N) (g : M ⟶ N) : IsIso g := by
-  rw [ConcreteCategory.isIso_iff_bijective]
-  exact ⟨fun a b _ ↦ hM.elim a b, fun n ↦ ⟨0, hN.elim _ _⟩⟩
-
-end DCAG
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
 
-/-- **Stacks 05VQ at the fibre of the point of the small étale site, functorially.** Taking the
-fibre at a geometric point `x̄` of `X` of the pullback of an `𝒪_Y`-module along `f` is the same
-as taking the fibre at the image point and extending scalars along the homomorphism
-`(𝒪_Y)_{f ∘ x̄} ⟶ (𝒪_X)_{x̄}` of stalk rings — naturally in the module.
-
-This is `DCAG.Sheaves.StalkPullback.stalkFunctorIso` for the morphism of small étale ringed
-topoi of Stacks 03G8, with the matched pair of points of Stacks 04K0 identified by
-`AlgebraicGeometry.Space.smallEtaleInverseImageFiberIso`, Stacks 04K2, part (4) at the universe
-of the structure rings. Objectwise, after transport to the étale local rings, it is
-`AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`. -/
+/-- For `f : X ⟶ Y` and a geometric point `x` of `X`, the fibre of `f^* G` at `x` is the extension
+of scalars of the fibre of `G` at `f(x)`, naturally in the module `G`. -/
 def modulePullbackFiberIso :
     modulePullback B S hS f ⋙
         DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
@@ -104,13 +60,8 @@ def modulePullbackFiberIso :
     (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2)
     (smallEtaleInverseImageFiberIso B S hS f x)
 
-/-- **The homomorphism of stalk rings of a closed immersion is surjective.** For a closed
-immersion `f : X ⟶ Y` of algebraic spaces and a geometric point `x̄` of `X`, the homomorphism
-`(𝒪_Y)_{f ∘ x̄} ⟶ (𝒪_X)_{x̄}` along which Stacks 05V5 extends scalars is surjective.
-
-It is conjugate, by the comparisons of the stalks of the structure sheaves with the étale local
-rings, to the homomorphism `𝒪_{Y, f ∘ x̄} ⟶ 𝒪_{X, x̄}` of Stacks 04NG, which is surjective for a
-closed immersion. -/
+/-- For a closed immersion `f : X ⟶ Y` and a geometric point `x` of `X`, the map from the stalk of
+`𝒪_Y` at `f(x)` to that of `𝒪_X` at `x` is surjective. -/
 theorem surjective_smallEtaleStalkPullbackRingMap_of_isClosedImmersion
     (hf : IsClosedImmersion B S hS f.hom) :
     Function.Surjective (smallEtaleStalkPullbackRingMap B S hS f x) := by
@@ -119,20 +70,17 @@ theorem surjective_smallEtaleStalkPullbackRingMap_of_isClosedImmersion
     (pointStalkRingEquiv B S hS X x b)
   refine ⟨(pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).symm a, ?_⟩
   refine (pointStalkRingEquiv B S hS X x).injective ?_
-  rw [← ha, ← smallEtaleStalkPullbackEtaleLocalRingMap_eq B S hS f x]
-  rfl
+  exact congr($(smallEtaleStalkPullbackEtaleLocalRingMap_eq B S hS f x) a).trans ha
 
-/-- The fibre functor of `DCAG.sheafModuleFiberOfCommRing` detects exactly what the fibre
-functor of `DCAG.sheafModuleFiber` detects: the two differ by a restriction of scalars along
-a ring isomorphism, which changes no underlying function. -/
+/-- A morphism of `𝒪_X`-modules that is an isomorphism on the fibres over the commutative stalk ring
+is one on the fibres over the stalk of the sheaf of rings. -/
 theorem isIso_sheafModuleFiber_map_of_isIso_moduleStalkFunctor_map
     {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N)
     (hg : IsIso ((DCAG.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
       (smallEtaleRingedTopos B S hS X).O).map g)) :
     IsIso ((DCAG.sheafModuleFiber (etaleSitePoint B S hS X.1 x X.2)
-      (structureRingSheaf B S hS X)).map g) :=
-  DCAG.isIso_of_isIso_restrictScalars_map _ _ hg
+      (structureRingSheaf B S hS X)).map g) := by
+  rw [ConcreteCategory.isIso_iff_bijective] at hg ⊢
+  exact hg
 
 end AlgebraicGeometry.Space
-
-end

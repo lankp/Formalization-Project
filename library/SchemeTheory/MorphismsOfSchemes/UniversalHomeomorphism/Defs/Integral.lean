@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/UniversalHomeomorphism/Defs/Integral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,20 +12,11 @@ public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Characterization of universal homeomorphisms
+# Universal homeomorphisms are integral
 
-A morphism of schemes is a universal homeomorphism exactly when it is integral, universally
-injective, and surjective.
-
-## Main results
-
-* `AlgebraicGeometry.universalHomeomorphism_iff_integral_universallyInjective_surjective`
-  characterizes universal homeomorphisms by three standard properties of morphisms.
-
-## Implementation notes
-
-The three conditions in the characterization use Mathlib's predicate classes `IsIntegralHom`,
-`UniversallyInjective`, and `Surjective`.
+* `AlgebraicGeometry.universalHomeomorphism_iff_integral_universallyInjective_surjective`: a
+  morphism of schemes is a universal homeomorphism if and only if it is integral, universally
+  injective and surjective.
 
 ## References
 
@@ -40,8 +31,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is a universal homeomorphism if and only if it is integral,
-universally injective, and surjective. -/
+/-- **Stacks 04DF.** A morphism of schemes is a universal homeomorphism if and only if it is
+integral, universally injective and surjective. -/
 @[stacks 04DF,
   ega "IV 18.12.11" "integral case",
   ega "IV 2.4.5" "(i)",

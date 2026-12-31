@@ -46,8 +46,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 section Site
 

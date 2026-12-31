@@ -2,50 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjAmple/DegreeOneCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjRepresentsF1.Basic
+public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistQuotient.Basic
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
+public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Locality
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistDegreeOneCover.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.Basic
 
 /-!
-# Twists and ampleness on a `Proj` covered by standard opens of degree-one elements
+# Ampleness of `𝒪(1)` on a `Proj` covered by opens of elements of degree one
 
-Let `S = ⨁_{n ≥ 0} 𝒮 n` be a nonnegatively graded ring whose `Proj` is covered by the standard
-opens `D₊(g)` of *some* homogeneous elements `g` of degree one. This is strictly weaker than
-`S` being generated in degree one over `𝒮 0` — the degree-one elements need not generate — and
-it is already enough for the whole package of [Stacks, Tag 01MU] at `d = 1`:
-
-* the locus `W₁` of [Stacks, Tag 01MU] is all of `Proj 𝒮`, because `D₊(g) ⊆ W₁` for `g` of
-  degree one;
-* hence every twist `𝒪(n)` is invertible and every multiplication map
-  `𝒪(n) ⊗ 𝒪(m) → 𝒪(n + m)` is an isomorphism;
-* and `𝒪(1)` is ample as soon as `Proj 𝒮` is quasi-compact, which a finite such cover supplies
-  because a standard open of a degree-one element is affine.
-
-The hypothesis is the one satisfied by the weighted examples of [Stacks, Tag 01VO] and
-[Stacks, Tag 01VP], where `S` is *not* generated in degree one, so that the route through
-`Algebra.adjoin (𝒮 0) (𝒮 1) = ⊤` is unavailable.
+Let `𝒮` be a nonnegatively graded ring such that `Proj 𝒮` is quasi-compact and covered by the opens
+`D₊(g)` with `g` of degree one. Then `𝒪(1)` is invertible and ample.
 
 ## Main results
 
-* `DCAG.ProjDegreeOneCover.isAmple_twistingModule_one`: **`𝒪(1)` is ample.**
-
-## Implementation notes
-
-Invertibility is produced by
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.isInvertible_twistingSheaf_of_ratioLocus_eq_top`
-at `d = 1`, whose conclusion is stated at `(Proj 𝒮).presheaf` and `(Proj 𝒮).ringCatSheaf.2`
-while ampleness is stated at `(Proj 𝒮).toRingedSpace.presheaf` and
-`(structureSheafRing (Proj 𝒮).toRingedSpace).property`. The two spellings are not crossed by
-`inferInstance`, so the invertibility term is applied by name at the expected type, exactly as
-in the implementation notes of `library/SchemeTheory/ConstructionsOfSchemes/ProjAmple/Basic.lean`;
-for the
-same reason `isAmple_twistingModule_one` names its invertibility argument explicitly rather
-than taking it as an instance.
+* `isAmple_twistingModule_one`: if `Proj 𝒮` is quasi-compact and every point lies in `D₊(g)` for
+  some `g` of degree one, then `𝒪(1)` is ample.
 
 ## References
 
@@ -69,20 +58,18 @@ namespace DCAG.ProjDegreeOneCover
 variable {S σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-/-- A cover of `Proj 𝒮` by standard opens of degree-one elements, in the pointwise form the
-ampleness argument produces, is the supremum condition
-`DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover.DegreeOneCover`. -/
-public theorem degreeOneCover_of_forall_exists
+/-- If every point of `Proj 𝒮` lies in `D₊(g)` for some `g` of degree one, these opens cover `Proj
+𝒮`. -/
+theorem degreeOneCover_of_forall_exists
     (hcov : ∀ x : ProjectiveSpectrum.top 𝒮, ∃ g ∈ 𝒮 1, x ∈ ProjectiveSpectrum.basicOpen 𝒮 g) :
     DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover.DegreeOneCover 𝒮 := by
-  refine top_le_iff.mp fun x _ => ?_
+  refine top_le_iff.mp fun x _ ↦ ?_
   obtain ⟨g, hg, hxg⟩ := hcov x
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hxg⟩
 
-/-- **`𝒪(1)` is an ample invertible sheaf on `Proj 𝒮`** when `Proj 𝒮` is quasi-compact and every
-point lies in the standard open of some degree-one element. The graded ring need not be
-generated in degree one. -/
-public theorem isAmple_twistingModule_one (hcpt : CompactSpace (AlgebraicGeometry.Proj 𝒮))
+/-- If `Proj 𝒮` is quasi-compact and every point lies in `D₊(g)` for some `g` of degree one, then
+`𝒪(1)` is ample. -/
+theorem isAmple_twistingModule_one (hcpt : CompactSpace (AlgebraicGeometry.Proj 𝒮))
     (hcov : ∀ x : ProjectiveSpectrum.top 𝒮, ∃ g ∈ 𝒮 1, x ∈ ProjectiveSpectrum.basicOpen 𝒮 g) :
     @AlgebraicGeometry.Scheme.Modules.IsAmple (AlgebraicGeometry.Proj 𝒮)
       (DCAG.ProjTwistSection.twistingModule 𝒮 1)

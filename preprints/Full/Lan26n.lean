@@ -147,7 +147,7 @@ invertible sheaf in degree zero, and $\mathbf{L}e^*f^!\mathcal{O}_{\operatorname
 isomorphic to $\mathbf{L}e^*\omega_Z[d]$. -/
 theorem lem_dualizing2 [IsIntegral Z] :
     ∃ L : (fieldGorensteinLocus f).toScheme.Modules,
-      AlgebraicGeometry.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible (fieldGorensteinLocus f).toScheme.presheaf
         (fieldGorensteinLocus f).toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (fieldGorensteinLocus f).ι).obj
           ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
@@ -701,7 +701,7 @@ theorem lem_family [QuasiCompact a] [IsProper b]
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules) (s : LocallyConstant Z ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z ∧ s z.1 = m z) ∧
       Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (Scheme.Modules.locallyConstantShift L s)) := by
@@ -1318,7 +1318,7 @@ theorem prop_locus_two_and_three :
       (w : (φ.hom ≫ hE.pointLocusSnd.ι) ≫ f₂ = hE.pointLocusFst.ι ≫ f₁)
       (L : hE.pointLocusFst.toScheme.Modules)
       (s : LocallyConstant hE.pointLocusFst.toScheme ℤ),
-      SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)
@@ -1477,7 +1477,7 @@ theorem notation_3_18_dualizing_sheaf_on_curve {k : Type u} [Field k]
     {Z C : Scheme.{u}} (f : Z ⟶ Spec (.of k)) [IsSeparated f] [LocallyOfFiniteType f]
     [QuasiCompact f] [IsLocallyNoetherian Z] [IsIntegral Z] (i : C ⟶ Z)
     (hC : ∀ c, Dualizing.IsGorensteinLocalRing (Z.presheaf.stalk (i c))) :
-    ∃ N : C.Modules, AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
+    ∃ N : C.Modules, DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N ∧
       Nonempty ((dpull i).obj ((DerivedCategory.singleFunctor Z.Modules 0).obj (dualizingSheaf f)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) := by
   sorry
@@ -1543,7 +1543,7 @@ every curve $C$ in $Y_1$ which is contained in $(\iota_{y'}')^{-1}(\operatorname
 theorem lem_degree_last_claim [IsIntegral Y₁] [IsClosedImmersion i]
     [IsCurve k (i ≫ f₁)] (hC : ∀ c, fibreInclusionSnd f₁ f₂ hy' (i c) ∈ derivedSupp E)
     (N : C.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
+    [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N]
     (e : (dpull i).obj ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
       (DerivedCategory.singleFunctor C.Modules 0).obj N) :
     invertibleCurveDegree k (i ≫ f₁)
@@ -1588,7 +1588,7 @@ theorem prop_curves [IsIntegral Y₁] {y : Y₁}
       ∀ (C : Scheme.{u}) (i : C ⟶ Y₁) [IsClosedImmersion i] [IsCurve k (i ≫ f₁)],
       y ∈ Set.range i → (∀ c, Dualizing.IsGorensteinLocalRing (Y₁.presheaf.stalk (i c))) →
       ∀ (N : C.Modules)
-        [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
+        [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 N],
       Nonempty ((dpull i).obj
           ((DerivedCategory.singleFunctor Y₁.Modules 0).obj (dualizingSheaf f₁)) ≅
         (DerivedCategory.singleFunctor C.Modules 0).obj N) →
@@ -2044,7 +2044,7 @@ $D(\mathcal{O}_{Y_1 \times_k Y_2,v_0})$."
 
 The isomorphism `e` is that of Proposition 3.15 (2). -/
 theorem lem_partner3_stalk_of_kernel
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Nonempty ((derivedStalkFunctor (graphMap w (genericPoint U))).obj E ≅
@@ -2172,7 +2172,7 @@ with $k(Y_1)$. -/
 theorem lem_partner4_tensor_products
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Function.Bijective ((pullback.fst f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
@@ -2197,7 +2197,7 @@ the source and the target and identify them with the printed tensor products. -/
 theorem lem_partner4_comparison
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -2229,7 +2229,7 @@ its stalk $\theta_{v_0}$ at $v_0$ have cohomology only in degree $-m$". -/
 theorem lem_partner4_degrees
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
     (hn : n ≠ -s (genericPoint U)) :
@@ -2296,7 +2296,7 @@ point, which is a module over $R$ through $k(Y_1)$. By Lemma 4.11, $Y_2$ is Cohe
 equidimensional; the proof does not use this. -/
 theorem lem_dvr (hE : boundedCoherentDerived (pullback f₁ f₂) E)
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -2537,9 +2537,9 @@ theorem prop_not_normal (k : Type u) [Field k] [IsAlgClosed k]
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k))
       (_ : IsProper f₁) (_ : IsProper f₂) (E : DerivedCategory (pullback f₁ f₂).Modules)
       (hE : IsPartnerKernel f₁ f₂ E),
-      (IsVariety k f₁ ∧ DCAG.HProjective.IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (IsVariety k f₁ ∧ AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₁) ∧
-      (IsVariety k f₂ ∧ DCAG.HProjective.IsHProjective f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
+      (IsVariety k f₂ ∧ AlgebraicGeometry.IsProjectiveMorphism f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₂) ∧
       IsNormal Y₁ ∧ ¬ IsNormal Y₂ ∧ (hE.pointLocusFst : Set Y₁).Nonempty := by
   sorry
@@ -2565,7 +2565,8 @@ theorem rem_not_normal (k : Type u) [Field k]
     [IsAlgClosed k] (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) :
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k)) (_ : IsProper f₁)
       (_ : IsProper f₂) (_ : IsVariety k f₁) (E : DerivedCategory (pullback f₁ f₂).Modules)
-      (hE : IsPartnerKernel f₁ f₂ E), IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (hE : IsPartnerKernel f₁ f₂ E),
+      AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
       IsNormal Y₁ ∧ Scheme.IsLocalCompleteIntersectionOver k f₁ ∧ IsCohenMacaulay Y₁ ∧
       (hE.pointLocusFst : Set Y₁).Nonempty ∧ ¬ IsNormal Y₂ ∧
       ¬ Scheme.HasPseudoRationalSingularities k f₁ 2 := by
@@ -3183,8 +3184,7 @@ open CategoryTheory Limits AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
     AlgebraicGeometry.Space
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 open DCAG.FieldKernels
 
 section
@@ -3253,7 +3253,7 @@ theorem lem_descent_graph (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
     (g' : pullback a (fieldExtensionMap k k') ⟶ pullback b (fieldExtensionMap k k'))
     (w' : g' ≫ pullback.snd b (fieldExtensionMap k k') = pullback.snd a (fieldExtensionMap k k'))
     (L' : (pullback a (fieldExtensionMap k k')).Modules)
-    (hL' : AlgebraicGeometry.SheafOfModules.IsInvertible
+    (hL' : DCAG.SheafOfModules.IsInvertible
       (pullback a (fieldExtensionMap k k')).presheaf
       (pullback a (fieldExtensionMap k k')).ringCatSheaf.property L') (m : ℤ)
     (e : Nonempty ((dpull (productBaseChangeProj k' a b)).obj E ≅
@@ -3261,7 +3261,7 @@ theorem lem_descent_graph (a : Z ⟶ Spec (.of k)) (b : Y ⟶ Spec (.of k))
         ((inDegreeZero L')⟦m⟧))) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules),
       ((fieldExtension k').map (Over.homMk g w : Over.mk a ⟶ Over.mk b)).left = g' ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       Nonempty (E ≅ (derivedPushforwardModules
         (pullback.lift (f := a) (g := b) (𝟙 Z) g (by rw [Category.id_comp, w]))).obj
           ((inDegreeZero L)⟦m⟧)) := by
@@ -3351,7 +3351,7 @@ theorem thm_arithmetic_toric_precise_two_and_three (hE : IsPartnerKernel f₁ f�
     ∃ (φ : overOpen (Z := Over.mk f₁) hE.pointLocusFst ≅
         overOpen (Z := Over.mk f₂) hE.pointLocusSnd)
       (L : hE.pointLocusFst.toScheme.Modules)
-      (_ : SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      (_ : DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L) (m : ℤ),
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

@@ -2,47 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/AlgebraicStructure/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
--- Narrow imports on purpose. This file is the canonical 007M definition, so everything that
--- speaks about types of algebraic structure imports it; a `public import Mathlib` here
--- propagates the whole library into files that deliberately kept their imports small, and that
--- is not cosmetic — it enlarged the instance search space enough to make typeclass synthesis
--- time out at 20000 heartbeats in OpenImmersion/ExtensionByInitialAlgStruct.
+
 public import Mathlib.CategoryTheory.Limits.Filtered
 public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Stacks 007M — types of algebraic structure
+# Types of algebraic structure
 
-Tag 007M defines a *type of algebraic structure*: a category `C` together with a functor
-`F : C ⥤ Sets` such that
+## Main definitions
 
-1. `F` is faithful,
-2. `C` has limits and `F` commutes with limits,
-3. `C` has filtered colimits and `F` commutes with them, and
-4. `F` reflects isomorphisms.
+* `AlgebraicStructureType`: a category `C` with a faithful functor `F : C ⥤ Type v` that reflects
+  isomorphisms, such that `C` has limits and filtered colimits and `F` preserves them.
 
-The definition is formalized here as the structure `AlgebraicStructureType`, bundling the
-category, the functor to sets, and the four properties as instance fields (which are then made
-available to instance synthesis). The objects of `C` live in universe `u` and its homs in
-universe `v`, and the target is `Type v`.
+## Implementation notes
 
-## Why the target is `Type v` and not `Type u`
+The functor has values in `Type v`, for `v` the universe of the morphisms of `C`, so that the
+filtered colimits that `C` has and those that `F` preserves are of one size.
 
-Conditions 2 and 3 are size conditions, and they must talk about the *same* size class on both
-sides. `Limits.HasFilteredColimits C` unfolds to `HasFilteredColimitsOfSize.{v, v} C`, indexed by
-`C`'s hom universe, while `Limits.PreservesFilteredColimits F` unfolds to
-`PreservesFilteredColimitsOfSize.{v₂, v₂} F` indexed by the hom universe of `F`'s *target*. The
-category `Type w` has `Category.{w, w + 1}`, so a target of `Type u` would ask `C` to *have*
-filtered colimits of shapes in `{v, v}` while asking `F` to *preserve* those of shapes in
-`{u, u}` — different classes whenever `u ≠ v`. Taking the target to be `Type v` puts both at
-`{v, v}`, so the bundle says what 007M says for all `u` and `v`, not only on the diagonal.
+## References
 
-The lemma `algebraicStructureType_properties` records that the four properties are recovered
-from the bundle, i.e. that the structure really packages the definition.
+* [Stacks Project, Tag 007M](https://stacks.math.columbia.edu/tag/007M)
 -/
 
 @[expose] public section
@@ -51,34 +34,28 @@ open CategoryTheory
 
 universe v u
 
--- checkUnivs false positive: `C`, `inst_cat` and `F` use `u`/`v` separately, but they only
--- occur together in the structure's sort; always used with explicit universe arguments.
-/-- A *type of algebraic structure* is a category `C` together with a functor
-`F : C ⥤ Type v` to the category of sets which is faithful, preserves all
-(small) limits, preserves filtered colimits, and reflects isomorphisms.
-
-The objects of `C` live in universe `u` and its homs in universe `v`, and the target is
-`Type v` so that the two size conditions are indexed by the same universe — see the module
-docstring. -/
+/-- A type of algebraic structure: a category `C` with a functor `F : C ⥤ Type v` that is
+faithful, preserves limits and filtered colimits, all of which exist in `C`, and reflects
+isomorphisms. -/
 @[stacks 007M]
 structure AlgebraicStructureType where
-  /-- The underlying category. -/
+  /-- The category. -/
   C : Type u
-  /-- The category structure on `C`. -/
+  /-- The morphisms of `C`. -/
   [inst_cat : Category.{v} C]
-  /-- The "forgetful" functor `F : C ⥤ Type v`. -/
+  /-- The functor to sets. -/
   F : C ⥤ Type v
-  /-- The functor `F` is faithful. -/
+  /-- `F` is faithful. -/
   [faithful : F.Faithful]
-  /-- The category `C` has all (small) limits. -/
+  /-- `C` has limits. -/
   [has_limits : Limits.HasLimits C]
-  /-- The functor `F` preserves limits. -/
+  /-- `F` preserves limits. -/
   [preserves_limits : Limits.PreservesLimits F]
-  /-- The category `C` has filtered colimits. -/
+  /-- `C` has filtered colimits. -/
   [has_filtered_colimits : Limits.HasFilteredColimits C]
-  /-- The functor `F` preserves filtered colimits. -/
+  /-- `F` preserves filtered colimits. -/
   [preserves_filtered_colimits : Limits.PreservesFilteredColimits F]
-  /-- The functor `F` reflects isomorphisms. -/
+  /-- `F` reflects isomorphisms. -/
   [reflects_iso : F.ReflectsIsomorphisms]
 
 attribute [instance] AlgebraicStructureType.inst_cat

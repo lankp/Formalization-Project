@@ -56,7 +56,7 @@ theorem bijective_homologyFunctor_map_of_isGE (K : DerivedCategory A) (n : ℤ) 
   obtain ⟨N, ⟨e⟩⟩ := exists_iso_singleFunctor_obj_of_isGE_of_isLE W n
   let q : (singleFunctor A n).obj N ⟶ K := e.inv ≫ (t.truncLEι n).app K
   have hq : IsIso ((homologyFunctor A n).map q) := by
-    have := DCAG.SmallDerivedCategory.isIso_homologyFunctor_map_truncLEι K n n le_rfl
+    have := DerivedCategory.isIso_homologyMap_truncLEι_app n n le_rfl K
     rw [Functor.map_comp]
     infer_instance
   have : IsIso ((singleFunctorCompHomologyFunctorIso A n).inv.app N ≫

@@ -2,88 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.PushforwardZeroMonoidal
-public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
 public import Mathlib.CategoryTheory.Limits.Preserves.SigmaConst
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
+public import Preliminaries.Categories.FibredOneMorphism
+public import Preliminaries.ModulesOnSites.Differentials
 public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Preliminaries.ModulesOnSites.Tensor
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.SitesAndSheaves.Stackification.UniversalProperty
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Local properties of tensor products of sheaves of modules on a ringed site
-
-Stacks 03L6 asserts that the tensor product of two sheaves of modules on a ringed site
-inherits each of the local finiteness properties of Stacks 03DL from its two factors. This
-file proves the two free parts: if `F` and `G` are locally free, so is `F ⊗ G`, and if they
-are finite locally free, so is `F ⊗ G`.
-
-The argument is local and then combinatorial. Choose coverings of an object `U` trivializing
-`F` and `G`; intersecting them gives a covering on whose members both factors are free, say
-on bases `B_F` and `B_G`. On such a member the tensor product is the sheafification of the
-tensor product of two free presheaves of modules, and the tensor product of a free module on
-`B_F` with a free module on `B_G` is free on `B_F × B_G`; sheafification carries this over
-because the sheafification unit is locally bijective and extension along a locally bijective
-map into a sheaf is unique.
-
-The two parts differ only in what is asked of the local bases, and `B_F × B_G` is finite as
-soon as `B_F` and `B_G` are, so the argument is run once, for an arbitrary condition on the
-bases closed under binary products: that is `IsLocallyFreeOnSiteWith` and
-`isLocallyFreeOnSiteWith_tensor`, of which the two parts are the instances at `fun _ ↦ True`
-and at `Finite`.
-
-## Implementation notes
-
-The free model used here is `freeModel R B`, the sheafification of the coproduct of `B`
-copies of the unit presheaf of modules, rather than `SheafOfModules.free B`: it is the shape
-in which the tensor product of Stacks 0GMW is computed, since that tensor product is itself a
-sheafification, and `sheafificationTensorIso` compares the two sheafifications directly.
-`freeModel_over_isFree` then says that this model satisfies the freeness condition of Stacks
-03DL(1) on every slice, which is what the conclusion asks for.
-
-Two extension principles along locally bijective maps are proved here rather than taken from
-Mathlib. Mathlib's `PresheafOfModules.homEquivOfIsLocallyBijective` is the same bijection but
-assumes `J.WEqualsLocallyBijective AddCommGrpCat`, and that assumption is not available on
-the slice topologies `J.over U` where the argument needs it — it does not follow from the
-corresponding assumption on `J`. So `existsUnique_moduleHom_of_locallyBijective` derives the
-bijection from the type-valued statement `Presheaf.existsUnique_hom_of_isLocallyBijective`
-instead, which needs no such instance, and `moduleHomEquiv_of_locallyBijective` packages it.
-Because the extension is obtained from the type-valued statement, additivity and linearity of
-the extension have to be checked by hand; they are checked on a covering family on which the
-section in question lifts, with the restriction maps read as the semilinear maps
-`PresheafOfModules.restrictₛₗ`, which is what puts the two sides of each equation in the same
-module of sections.
-
-In `tensor_over_congr`, restriction of the presheaf tensor product to a slice is compared with
-the tensor product of the restrictions through the monoidal structure of
-`PresheafOfModules.pushforward₀OfCommRingCat`, whose multiplication constraint is built
-objectwise from identities. Comparing the two directly instead, by definitional unfolding of
-the nested functors, is possible but costs about twenty times the default heartbeat budget;
-going through the monoidal structure makes the comparison immediate.
-
-The tensor product sheaf is computed with `DCAG.SheafOfModules.Tensor.sheafification`, an
-`irreducible_def`, so it is not definitionally Mathlib's `PresheafOfModules.sheafification` and
-`sheafificationUnit` does not land in it. `tensor_over_congr` uses the unit of that sheafification
-instead, `tensorSheafificationUnit`, whose local bijectivity comes from that of Mathlib's unit
-through the isomorphism `Adjunction.leftAdjointUniq` between the two sheafifications. Restriction
-to a slice carries local injectivity and surjectivity along by
-`isLocallyInjective_presheafRestriction_map` and `isLocallySurjective_presheafRestriction_map`,
-which are stated for an arbitrary morphism: checking the same identification in place, for a
-concrete sheafification unit, makes the unifier unfold the sheafified objects.
-
-## References
-
-* [Stacks Project, Tag 03L6](https://stacks.math.columbia.edu/tag/03L6)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
+# Locally bijective morphisms, localization and sheafification
 -/
 
 @[expose] public section
@@ -96,8 +39,70 @@ universe u v w
 
 namespace DCAG.SheafOfModules.TensorLocalProperties
 
-/-- Extension along a locally bijective morphism of presheaves of modules into a sheaf of
-modules: a morphism out of the source extends uniquely to the target. -/
+/-- A morphism of presheaves of sets `Q ⟶ N` that extends a morphism of modules `P ⟶ N` along a
+locally surjective `f : P ⟶ Q` is additive, if `N` is a sheaf. -/
+private theorem map_add_of_comp_eq
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+    {R : Cᵒᵖ ⥤ RingCat.{w}} {P Q N : PresheafOfModules.{w} R}
+    (f : P ⟶ Q) [PresheafOfModules.IsLocallySurjective J f]
+    (hN : Presheaf.IsSheaf J N.presheaf) (g : P ⟶ N) (φ : ∀ X : Cᵒᵖ, Q.obj X → N.obj X)
+    (hf : ∀ (X : Cᵒᵖ) (x : P.obj X), φ X (f.app X x) = g.app X x)
+    (hn : ∀ {X Y : Cᵒᵖ} (k : X ⟶ Y) (x : Q.obj X),
+      φ Y (Q.restrictₛₗ k x) = N.restrictₛₗ k (φ X x)) (X : Cᵒᵖ) (x y : Q.obj X) :
+    φ X (x + y) = φ X x + φ X y := by
+  apply hN.isSeparated _ _ (J.intersection_covering
+    (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) x)
+    (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) y))
+  rintro Y k ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+  change P.obj (Opposite.op Y) at a b
+  change f.app _ a = Q.restrictₛₗ k.op x at ha
+  change f.app _ b = Q.restrictₛₗ k.op y at hb
+  change N.restrictₛₗ k.op (φ X (x + y)) = N.restrictₛₗ k.op (φ X x + φ X y)
+  calc N.restrictₛₗ k.op (φ X (x + y))
+      = φ (Opposite.op Y) (Q.restrictₛₗ k.op (x + y)) := (hn k.op (x + y)).symm
+    _ = φ (Opposite.op Y) (f.app (Opposite.op Y) (a + b)) := by
+        rw [map_add, map_add, ha, hb]
+    _ = g.app (Opposite.op Y) (a + b) := hf _ (a + b)
+    _ = g.app (Opposite.op Y) a + g.app (Opposite.op Y) b := map_add _ a b
+    _ = φ (Opposite.op Y) (f.app (Opposite.op Y) a) +
+          φ (Opposite.op Y) (f.app (Opposite.op Y) b) := by rw [hf, hf]
+    _ = φ (Opposite.op Y) (Q.restrictₛₗ k.op x) +
+          φ (Opposite.op Y) (Q.restrictₛₗ k.op y) := by rw [ha, hb]
+    _ = N.restrictₛₗ k.op (φ X x) + N.restrictₛₗ k.op (φ X y) := by rw [hn, hn]
+    _ = N.restrictₛₗ k.op (φ X x + φ X y) := (map_add _ _ _).symm
+
+/-- A morphism of presheaves of sets `Q ⟶ N` that extends a morphism of modules `P ⟶ N` along a
+locally surjective `f : P ⟶ Q` is linear, if `N` is a sheaf. -/
+private theorem map_smul_of_comp_eq
+    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+    {R : Cᵒᵖ ⥤ RingCat.{w}} {P Q N : PresheafOfModules.{w} R}
+    (f : P ⟶ Q) [PresheafOfModules.IsLocallySurjective J f]
+    (hN : Presheaf.IsSheaf J N.presheaf) (g : P ⟶ N) (φ : ∀ X : Cᵒᵖ, Q.obj X → N.obj X)
+    (hf : ∀ (X : Cᵒᵖ) (x : P.obj X), φ X (f.app X x) = g.app X x)
+    (hn : ∀ {X Y : Cᵒᵖ} (k : X ⟶ Y) (x : Q.obj X),
+      φ Y (Q.restrictₛₗ k x) = N.restrictₛₗ k (φ X x)) (X : Cᵒᵖ) (r : R.obj X) (x : Q.obj X) :
+    φ X (r • x) = r • φ X x := by
+  apply hN.isSeparated _ _
+    (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) x)
+  rintro Y k ⟨a, ha⟩
+  change P.obj (Opposite.op Y) at a
+  change f.app _ a = Q.restrictₛₗ k.op x at ha
+  change N.restrictₛₗ k.op (φ X (r • x)) = N.restrictₛₗ k.op (r • φ X x)
+  calc N.restrictₛₗ k.op (φ X (r • x))
+      = φ (Opposite.op Y) (Q.restrictₛₗ k.op (r • x)) := (hn k.op (r • x)).symm
+    _ = φ (Opposite.op Y) (R.map k.op r • Q.restrictₛₗ k.op x) := by
+        rw [map_smulₛₗ]
+    _ = φ (Opposite.op Y) (R.map k.op r • f.app (Opposite.op Y) a) := by rw [ha]
+    _ = φ (Opposite.op Y) (f.app (Opposite.op Y) (R.map k.op r • a)) := by
+        rw [map_smul]
+    _ = g.app (Opposite.op Y) (R.map k.op r • a) := hf _ _
+    _ = R.map k.op r • g.app (Opposite.op Y) a := map_smul _ _ _
+    _ = R.map k.op r • φ (Opposite.op Y) (f.app (Opposite.op Y) a) := by rw [hf]
+    _ = R.map k.op r • φ (Opposite.op Y) (Q.restrictₛₗ k.op x) := by rw [ha]
+    _ = R.map k.op r • N.restrictₛₗ k.op (φ X x) := by rw [hn]
+    _ = N.restrictₛₗ k.op (r • φ X x) := (map_smulₛₗ _ _ _).symm
+
+/-- A morphism from `P` to a sheaf extends uniquely along a locally bijective `f : P ⟶ Q`. -/
 theorem existsUnique_moduleHom_of_locallyBijective
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} {P Q N : PresheafOfModules.{w} R}
@@ -126,86 +131,39 @@ theorem existsUnique_moduleHom_of_locallyBijective
   let h' : Q ⟶ N := {
     app X := ModuleCat.ofHom {
       toFun := φ X
-      map_add' := by
-        intro x y
-        apply hN.isSeparated _ _ (J.intersection_covering
-          (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) x)
-          (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) y))
-        rintro Y k ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
-        change P.obj (Opposite.op Y) at a b
-        change f.app _ a = Q.restrictₛₗ k.op x at ha
-        change f.app _ b = Q.restrictₛₗ k.op y at hb
-        change N.restrictₛₗ k.op (φ X (x + y)) = N.restrictₛₗ k.op (φ X x + φ X y)
-        calc N.restrictₛₗ k.op (φ X (x + y))
-            = φ (Opposite.op Y) (Q.restrictₛₗ k.op (x + y)) := (hn k.op (x + y)).symm
-          _ = φ (Opposite.op Y) (f.app (Opposite.op Y) (a + b)) := by
-              rw [map_add, map_add, ha, hb]
-          _ = g.app (Opposite.op Y) (a + b) := hf _ (a + b)
-          _ = g.app (Opposite.op Y) a + g.app (Opposite.op Y) b := map_add _ a b
-          _ = φ (Opposite.op Y) (f.app (Opposite.op Y) a) +
-                φ (Opposite.op Y) (f.app (Opposite.op Y) b) := by rw [hf, hf]
-          _ = φ (Opposite.op Y) (Q.restrictₛₗ k.op x) +
-                φ (Opposite.op Y) (Q.restrictₛₗ k.op y) := by rw [ha, hb]
-          _ = N.restrictₛₗ k.op (φ X x) + N.restrictₛₗ k.op (φ X y) := by rw [hn, hn]
-          _ = N.restrictₛₗ k.op (φ X x + φ X y) := (map_add _ _ _).symm
-      map_smul' := by
-        intro r x
-        apply hN.isSeparated _ _
-          (Presheaf.imageSieve_mem J ((PresheafOfModules.toPresheaf R).map f) x)
-        rintro Y k ⟨a, ha⟩
-        change P.obj (Opposite.op Y) at a
-        change f.app _ a = Q.restrictₛₗ k.op x at ha
-        change N.restrictₛₗ k.op (φ X (r • x)) = N.restrictₛₗ k.op (r • φ X x)
-        calc N.restrictₛₗ k.op (φ X (r • x))
-            = φ (Opposite.op Y) (Q.restrictₛₗ k.op (r • x)) := (hn k.op (r • x)).symm
-          _ = φ (Opposite.op Y) (R.map k.op r • Q.restrictₛₗ k.op x) := by
-              rw [map_smulₛₗ]
-          _ = φ (Opposite.op Y) (R.map k.op r • f.app (Opposite.op Y) a) := by rw [ha]
-          _ = φ (Opposite.op Y) (f.app (Opposite.op Y) (R.map k.op r • a)) := by
-              rw [map_smul]
-          _ = g.app (Opposite.op Y) (R.map k.op r • a) := hf _ _
-          _ = R.map k.op r • g.app (Opposite.op Y) a := map_smul _ _ _
-          _ = R.map k.op r • φ (Opposite.op Y) (f.app (Opposite.op Y) a) := by rw [hf]
-          _ = R.map k.op r • φ (Opposite.op Y) (Q.restrictₛₗ k.op x) := by rw [ha]
-          _ = R.map k.op r • N.restrictₛₗ k.op (φ X x) := by rw [hn]
-          _ = N.restrictₛₗ k.op (r • φ X x) := (map_smulₛₗ _ _ _).symm
+      map_add' := map_add_of_comp_eq f hN g φ hf hn X
+      map_smul' := map_smul_of_comp_eq f hN g φ hf hn X
     }
-    naturality := by
-      intro X Y k
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      exact hn k }
+    naturality k := ModuleCat.hom_ext (LinearMap.ext (hn k)) }
   have hh' : f ≫ h' = g := by
     ext X x
     exact hf X x
-  refine ⟨h', hh', ?_⟩
-  intro h'' hh''
+  refine ⟨h', hh', fun h'' hh'' ↦ ?_⟩
   have eq : T.map h'' = h := hu _ (by
     change T.map f ≫ T.map h'' = T.map g; rw [← T.map_comp, hh''])
   ext X x
   exact ConcreteCategory.congr_hom (congr_app eq X) x
 
-/-- The bijection `(Q ⟶ N) ≃ (P ⟶ N)` induced by a locally bijective morphism `f : P ⟶ Q` of
-presheaves of modules, when `N` is a sheaf. -/
-noncomputable def moduleHomEquiv_of_locallyBijective
+/-- Morphisms from `Q` to a sheaf are those from `P`, for a locally bijective `f : P ⟶ Q`. -/
+noncomputable def moduleHomEquivOfLocallyBijective
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} {P Q N : PresheafOfModules.{w} R}
     (f : P ⟶ Q) [PresheafOfModules.IsLocallyInjective J f]
     [PresheafOfModules.IsLocallySurjective J f]
     (hN : Presheaf.IsSheaf J N.presheaf) : (Q ⟶ N) ≃ (P ⟶ N) :=
-  Equiv.ofBijective (fun g => f ≫ g) (by
+  Equiv.ofBijective (fun g ↦ f ≫ g) (by
     constructor
     · intro a b h
       exact (existsUnique_moduleHom_of_locallyBijective f hN (f ≫ b)).unique h rfl
     · intro g
       exact (existsUnique_moduleHom_of_locallyBijective f hN g).exists)
 
-/-- Restriction of presheaves of modules to a slice site. -/
+/-- The restriction of presheaves of modules to an object. -/
 noncomputable abbrev presheafRestriction
     {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ RingCat.{w}) (U : C) :=
   PresheafOfModules.pushforward.{w} (F := Over.forget U) (𝟙 ((Over.forget U).op ⋙ R))
 
-/-- Restriction of presheaves of modules to a slice preserves local injectivity. -/
+/-- Restriction to an object preserves locally injective morphisms. -/
 theorem isLocallyInjective_presheafRestriction_map
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} (U : C) {A B : PresheafOfModules.{w} R} (x : A ⟶ B)
@@ -214,7 +172,7 @@ theorem isLocallyInjective_presheafRestriction_map
   Presheaf.isLocallyInjective_whisker (J.over U) J (Over.forget U)
     ((PresheafOfModules.toPresheaf R).map x)
 
-/-- Restriction of presheaves of modules to a slice preserves local surjectivity. -/
+/-- Restriction to an object preserves locally surjective morphisms. -/
 theorem isLocallySurjective_presheafRestriction_map
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} (U : C) {A B : PresheafOfModules.{w} R} (x : A ⟶ B)
@@ -223,9 +181,9 @@ theorem isLocallySurjective_presheafRestriction_map
   Presheaf.isLocallySurjective_whisker (J.over U) J (Over.forget U)
     ((PresheafOfModules.toPresheaf R).map x)
 
-/-- Two sheaves of modules receiving locally bijective maps from isomorphic presheaves of
-modules are isomorphic. -/
-noncomputable def iso_of_locallyBijective
+/-- Sheaves of modules with locally bijective morphisms from isomorphic presheaves are isomorphic.
+-/
+noncomputable def isoOfIsLocallyBijective
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {P Q : PresheafOfModules.{w} R.obj}
     {M N : SheafOfModules.{w} R} (f : P ⟶ M.val) (g : Q ⟶ N.val)
@@ -233,8 +191,8 @@ noncomputable def iso_of_locallyBijective
     [hfs : PresheafOfModules.IsLocallySurjective J f]
     [hgi : PresheafOfModules.IsLocallyInjective J g]
     [hgs : PresheafOfModules.IsLocallySurjective J g] (e : P ≅ Q) : M ≅ N := by
-  let ef (T : SheafOfModules.{w} R) := moduleHomEquiv_of_locallyBijective f T.isSheaf
-  let eg (T : SheafOfModules.{w} R) := moduleHomEquiv_of_locallyBijective g T.isSheaf
+  let ef (T : SheafOfModules.{w} R) := moduleHomEquivOfLocallyBijective f T.isSheaf
+  let eg (T : SheafOfModules.{w} R) := moduleHomEquivOfLocallyBijective g T.isSheaf
   let a := (ef N).symm (e.hom ≫ g)
   let b := (eg M).symm (e.inv ≫ f)
   have ha : f ≫ a = e.hom ≫ g := (ef N).apply_symm_apply _
@@ -251,16 +209,15 @@ noncomputable def iso_of_locallyBijective
     rw [← Category.assoc, hb, Category.assoc, ha]
     simp
 
-/-- The `K`-indexed family of copies of `I` exhibits `K × I` as a `K`-indexed coproduct of
-copies of `I` in types. -/
+/-- The set `K × I` as a union of copies of `I`. -/
 def typeProdCocone (I K : Type w) :
-    Cocone (Discrete.functor (fun _ : K => I)) :=
-  Cocone.mk (K × I) (Discrete.natTrans fun j => ↾fun i => (j.as, i))
+    Cocone (Discrete.functor (fun _ : K ↦ I)) :=
+  Cocone.mk (K × I) (Discrete.natTrans fun j ↦ ↾fun i ↦ (j.as, i))
 
-/-- `typeProdCocone` is a colimit. -/
-def typeProdCocone_isColimit (I K : Type w) :
+/-- The set `K × I` is the coproduct of copies of `I`, indexed by `K`. -/
+def isColimitTypeProdCocone (I K : Type w) :
     IsColimit (typeProdCocone I K) := by
-  refine { desc := fun s => ↾fun p => s.ι.app ⟨p.1⟩ p.2, fac := ?_, uniq := ?_ }
+  refine { desc := fun s ↦ ↾fun p ↦ s.ι.app ⟨p.1⟩ p.2, fac := ?_, uniq := ?_ }
   · intro s j
     ext i
     rfl
@@ -268,10 +225,7 @@ def typeProdCocone_isColimit (I K : Type w) :
     ext p
     exact ConcreteCategory.congr_hom (hm ⟨p.1⟩) p.2
 
-/-- The unit of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, the sheafification in
-which the tensor product sheaf is computed, is locally injective: it is Mathlib's sheafification
-unit followed by the image under the right adjoint of the isomorphism `Adjunction.leftAdjointUniq`
-between the two sheafifications. -/
+/-- The unit of sheafification is locally injective. -/
 theorem isLocallyInjective_sheafificationAdjunction_unit_app
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -286,10 +240,7 @@ theorem isLocallyInjective_sheafificationAdjunction_unit_app
     PresheafOfModules.IsLocallyInjective, Functor.map_comp]
   infer_instance
 
-/-- The unit of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, the sheafification in
-which the tensor product sheaf is computed, is locally surjective: it is Mathlib's sheafification
-unit followed by the image under the right adjoint of the isomorphism `Adjunction.leftAdjointUniq`
-between the two sheafifications. -/
+/-- The unit of sheafification is locally surjective. -/
 theorem isLocallySurjective_sheafificationAdjunction_unit_app
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -304,9 +255,7 @@ theorem isLocallySurjective_sheafificationAdjunction_unit_app
     PresheafOfModules.IsLocallySurjective, Functor.map_comp]
   infer_instance
 
-/-- The unit of the sheafification `DCAG.SheafOfModules.Tensor.sheafification O`, in which the
-tensor product sheaf is computed, as a morphism of presheaves of modules over the same presheaf of
-rings: the counterpart of `sheafificationUnit` for that sheafification. -/
+/-- The morphism from a presheaf of modules to its sheafification. -/
 noncomputable def tensorSheafificationUnit
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -319,8 +268,7 @@ noncomputable def tensorSheafificationUnit
     exact PresheafOfModules.naturality_apply
       ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction O).unit.app P) f x
 
-/-- `tensorSheafificationUnit` is locally injective, as the unit of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction` is. -/
+/-- The morphism from a presheaf of modules to its sheafification is locally injective. -/
 theorem isLocallyInjective_tensorSheafificationUnit
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -329,8 +277,7 @@ theorem isLocallyInjective_tensorSheafificationUnit
     PresheafOfModules.IsLocallyInjective J (tensorSheafificationUnit O P) :=
   isLocallyInjective_sheafificationAdjunction_unit_app O P
 
-/-- `tensorSheafificationUnit` is locally surjective, as the unit of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction` is. -/
+/-- The morphism from a presheaf of modules to its sheafification is locally surjective. -/
 theorem isLocallySurjective_tensorSheafificationUnit
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -340,5 +287,3 @@ theorem isLocallySurjective_tensorSheafificationUnit
   isLocallySurjective_sheafificationAdjunction_unit_app O P
 
 end DCAG.SheafOfModules.TensorLocalProperties
-
-end

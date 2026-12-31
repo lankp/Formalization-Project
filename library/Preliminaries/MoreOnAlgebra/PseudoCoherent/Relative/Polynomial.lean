@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Polynomial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.RingTheory.Polynomial.Ideal
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Tactic.Basify
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
-
-@[expose] public section
 
 /-!
 # Pseudo-coherence over a polynomial ring and its evaluation at zero
@@ -24,23 +23,12 @@ an object of `D(R)` is `m`-pseudo-coherent over `R` exactly when its restriction
 
 * `PseudoCoherence.isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero` (Stacks 065G).
 
-## Implementation notes
-
-The hypothesis that tag 064Z needs of the ring map is that `R`, as a module over `R[x]` via
-evaluation at zero, is pseudo-coherent. That is supplied here by an explicit resolution: `R` sits
-in a two-term free resolution `R[x] --·x--> R[x] ↠ R`, whose terms are finite free, so tag 064T's
-fourth condition applies. The rest is tag 064Z together with transport along the isomorphism
-between the derived image of a termwise restriction and the restriction of the derived image.
-
-Tags 064T and 064Z belong to Chapter 15 section 65; this module cites
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/Module.lean` and
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/ChangeOfRings.lean` rather than restating
-either.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.2 (065G)](https://stacks.math.columbia.edu/tag/065G)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.PseudoCoherence
@@ -57,23 +45,29 @@ namespace EvalZeroResolution
 
 variable (R : Type u) [CommRing R]
 
+/-- The polynomial ring `R[X]`. -/
 private abbrev A := Polynomial R
 
+/-- The evaluation `R[X] → R` at `0`. -/
 private def ev : A R →+* R :=
   Polynomial.eval₂RingHom (RingHom.id R) 0
 
 private local instance : Module (A R) R := (ev R).toAlgebra.toModule
 
+/-- The module `R` over `R[X]`, on which `X` acts as zero. -/
 private abbrev M : ModuleCat.{u} (A R) := ModuleCat.of (A R) R
 
+/-- The terms of the resolution: `R[X]` in degrees `0` and `1`, zero above. -/
 private def term : ℕ → ModuleCat.{u} (A R)
   | 0 => ModuleCat.of (A R) (A R)
   | 1 => ModuleCat.of (A R) (A R)
   | _ + 2 => ModuleCat.of (A R) (Fin 0 → A R)
 
+/-- Multiplication by `X`. -/
 private def mulX : A R →ₗ[A R] A R :=
   LinearMap.mulLeft (A R) Polynomial.X
 
+/-- The differentials of the resolution: multiplication by `X` in degree `0`, zero above. -/
 private def differential : (n : ℕ) → term R (n + 1) ⟶ term R n
   | 0 => ModuleCat.ofHom (mulX R)
   | _ + 1 => 0
@@ -82,9 +76,11 @@ private lemma differential_sq (n : ℕ) :
     differential R (n + 1) ≫ differential R n = 0 := by
   simp [differential]
 
+/-- The complex `R[X] → R[X]` in degrees `1` and `0`. -/
 private def complex : ChainComplex (ModuleCat.{u} (A R)) ℕ :=
   ChainComplex.of (term R) (differential R) (differential_sq R)
 
+/-- The constant coefficient, as a map linear over `R[X]`. -/
 private def augmentationLinear : A R →ₗ[A R] M R where
   toFun := Polynomial.constantCoeff
   map_add' := map_add _
@@ -92,6 +88,7 @@ private def augmentationLinear : A R →ₗ[A R] M R where
     change Polynomial.constantCoeff (p * q) = (ev R p) * Polynomial.constantCoeff q
     simp [ev]
 
+/-- The map from the term of degree `0` to `R`. -/
 private def augmentation : (complex R).X 0 ⟶ M R :=
   ModuleCat.ofHom (augmentationLinear R)
 
@@ -101,8 +98,9 @@ private lemma constantCoeff_mulX (p : A R) :
 
 private lemma augmentation_condition :
     (complex R).d 1 0 ≫ augmentation R = 0 :=
-  ModuleCat.hom_ext (LinearMap.ext fun p => constantCoeff_mulX R p)
+  ModuleCat.hom_ext (LinearMap.ext fun p ↦ constantCoeff_mulX R p)
 
+/-- The map from the complex to `R` in degree zero. -/
 private def pi : complex R ⟶ (ChainComplex.single₀ (ModuleCat (A R))).obj (M R) :=
   (ChainComplex.toSingle₀Equiv (complex R) (M R)).symm
     ⟨augmentation R, augmentation_condition R⟩
@@ -158,6 +156,7 @@ private lemma quasiIsoAt_zero : QuasiIsoAt (pi R) 0 := by
       (HomologicalComplex.single_obj_d (ComplexShape.down ℕ) 0 (M R) 0 0)]
   exact ⟨augmentation_exact R, augmentation_epi R⟩
 
+/-- The complex is a resolution of `R`. -/
 private instance pi_quasiIso : QuasiIso (pi R) := by
   rw [quasiIso_iff]
   intro n
@@ -180,13 +179,14 @@ private lemma finite_free (n : ℕ) :
   · change Module.Finite (A R) (Fin 0 → A R) ∧ Module.Free (A R) (Fin 0 → A R)
     exact ⟨inferInstance, inferInstance⟩
 
+/-- The resolution of `R` by finite free modules over `R[X]`. -/
 private def resolution : FiniteFreeModuleResolution (A R) (M R) where
   complex := complex R
-  hasHomology := fun _ => inferInstance
+  hasHomology := fun _ ↦ inferInstance
   π := pi R
   quasiIso := inferInstance
-  free := fun n => (finite_free R n).2
-  finite := fun n => (finite_free R n).1
+  free := fun n ↦ (finite_free R n).2
+  finite := fun n ↦ (finite_free R n).1
 
 private lemma modulePseudoCoherent : IsModulePseudoCoherent (R := A R) (M R) :=
   (modulePseudoCoherent_iff_finiteness_and_resolutions_of_small (M R)).2.2.2.mpr ⟨resolution R⟩
@@ -197,7 +197,7 @@ private lemma pseudoCoherentFrom_of_iso
     {R : Type u} [Ring R] {X Y : DerivedCategory (ModuleCat.{v} R)} {m : ℤ}
     (e : X ≅ Y) (hX : IsPseudoCoherentFrom X m) : IsPseudoCoherentFrom Y m := by
   obtain ⟨E, hE, α, hα, hαm⟩ := hX
-  refine ⟨E, hE, α ≫ e.hom, fun i hi => ?_, ?_⟩
+  refine ⟨E, hE, α ≫ e.hom, fun i hi ↦ ?_, ?_⟩
   · have := hα i hi
     rw [Functor.map_comp]
     exact IsIso.comp_isIso
@@ -206,13 +206,10 @@ private lemma pseudoCoherentFrom_of_iso
       IsIso.epi_of_iso _
     exact epi_comp _ _
 
-/-- **Stacks 065G.** An object of `D(R)` is `m`-pseudo-coherent over `R` if and only if,
-after letting `X` act by zero, it is `m`-pseudo-coherent over `R[X]`.
-
-For an object represented by a complex, `Functor.mapDerivedCategoryFactors` identifies the
-right-hand object with the localization of that complex after restriction of scalars. -/
+/-- Stacks 065G. An object of `D(R)` is `m`-pseudo-coherent over `R` if and only if,
+after letting `X` act by zero, it is `m`-pseudo-coherent over `R[X]`. -/
 @[stacks 065G]
-public theorem isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero
+theorem isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero
     {R : Type u} [CommRing R]
     (K : DerivedCategory (ModuleCat.{max u v} R)) (m : ℤ) :
     let ev : Polynomial R →+* R := Polynomial.eval₂RingHom (RingHom.id R) (0 : R)
@@ -231,8 +228,8 @@ public theorem isPseudoCoherentFrom_iff_restrictScalars_polynomial_evalZero
       (ModuleCat.restrictScalars.{max u v} ev).mapDerivedCategory.obj K :=
     ((ModuleCat.restrictScalars.{max u v} ev).mapDerivedCategoryFactors.app L).symm ≪≫
       (ModuleCat.restrictScalars.{max u v} ev).mapDerivedCategory.mapIso e
-  exact ⟨fun hK => pseudoCoherentFrom_of_iso e' (h.mp (pseudoCoherentFrom_of_iso e.symm hK)),
-    fun hK => pseudoCoherentFrom_of_iso e (h.mpr (pseudoCoherentFrom_of_iso e'.symm hK))⟩
+  exact ⟨fun hK ↦ pseudoCoherentFrom_of_iso e' (h.mp (pseudoCoherentFrom_of_iso e.symm hK)),
+    fun hK ↦ pseudoCoherentFrom_of_iso e (h.mpr (pseudoCoherentFrom_of_iso e'.symm hK))⟩
 
 end
 

@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedTensor
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ExactFunctorDerivedHomology
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ToTensorCommShiftTwo
 public import Preliminaries.DerivedCategories.Functors.BifunctorTransport
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedTensorTotalComplex
@@ -125,8 +125,7 @@ lemma isQuasicoherent_homology_specDerivedTilde (M : DerivedCategory (ModuleCat.
     ((DerivedCategory.homologyFunctor (SpecModules A) j).obj
       ((specDerivedTilde A).obj M)).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent (Spec A).ringCatSheaf).prop_of_iso
-    ((DCAG.Cohomology.SupportedComplexes.exactFunctorDerivedHomologyIso
-      (specTilde A) j).app M).symm
+    ((((specTilde A)).mapDerivedCategoryHomologyIso j).app M).symm
     (inferInstanceAs ((tilde.functor A).obj
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) j).obj M)).IsQuasicoherent)
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/CounitAtAnInvertibleObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -39,34 +39,32 @@ namespace CategoryTheory.MonoidalCategory
 
 variable {C : Type*} [Category C] [MonoidalCategory C]
 
-/-- Let `c : H ⊗ L ⟶ M` be a morphism such that for every object `Z` the map `a ↦ a ▷ L ≫ c` from
-`Z ⟶ H` to `Z ⊗ L ⟶ M` is a bijection — that is, `c` exhibits `H` as an internal hom from `L`
-to `M`. If `L` is invertible then `c` is an isomorphism. -/
+/-- Let `c : H ⊗ L ⟶ M` be a morphism such that `a ↦ a ▷ L ≫ c` is a bijection from `Z ⟶ H` to
+`Z ⊗ L ⟶ M` for every `Z`. If `L` is invertible, then `c` is an isomorphism. -/
 theorem isIso_of_isInvertible_of_tensorHomBijective {L M H : C} (c : H ⊗ L ⟶ M)
-    (hc : ∀ Z : C, Function.Bijective fun a : Z ⟶ H => a ▷ L ≫ c)
+    (hc : ∀ Z : C, Function.Bijective fun a : Z ⟶ H ↦ a ▷ L ≫ c)
     (hL : IsInvertible L) : IsIso c := by
   obtain ⟨h⟩ := hL
   have : (tensorRight L).IsEquivalence := h.tensorRightEquivalence.isEquivalence_functor
   let ε : (M ⊗ h.inv) ⊗ L ≅ M := α_ M h.inv L ≪≫ whiskerLeftIso M h.isoRight ≪≫ ρ_ M
   obtain ⟨φ, hφ : φ ▷ L ≫ c = ε.hom⟩ := (hc (M ⊗ h.inv)).surjective ε.hom
   have : IsIso φ := by
-    refine isIso_of_yoneda_map_bijective φ fun Z => ?_
+    refine isIso_of_yoneda_map_bijective φ fun Z ↦ ?_
     have point : ∀ a : Z ⟶ M ⊗ h.inv,
         a ≫ φ = (Equiv.ofBijective _ (hc Z)).symm ((tensorRight L).map a ≫ ε.hom) := by
       intro a
       refine (Equiv.ofBijective _ (hc Z)).injective ?_
       rw [Equiv.apply_symm_apply]
       change (a ≫ φ) ▷ L ≫ c = _
-      rw [comp_whiskerRight, Category.assoc, hφ]
-      rfl
-    have key : (fun a : Z ⟶ M ⊗ h.inv => a ≫ φ) =
+      simp [comp_whiskerRight, Category.assoc, hφ]
+    have key : (fun a : Z ⟶ M ⊗ h.inv ↦ a ≫ φ) =
         (Equiv.ofBijective _ (hc Z)).symm ∘
-          (fun g : Z ⊗ L ⟶ (M ⊗ h.inv) ⊗ L => g ≫ ε.hom) ∘ (tensorRight L).map :=
+          (fun g : Z ⊗ L ⟶ (M ⊗ h.inv) ⊗ L ↦ g ≫ ε.hom) ∘ (tensorRight L).map :=
       funext point
     have hswap : Function.Bijective
-        (fun g : Z ⊗ L ⟶ (M ⊗ h.inv) ⊗ L => g ≫ ε.hom) :=
-      ⟨fun g₁ g₂ hg => by simpa using congrArg (fun g : Z ⊗ L ⟶ M => g ≫ ε.inv) hg,
-        fun g => ⟨g ≫ ε.inv, by simp⟩⟩
+        (fun g : Z ⊗ L ⟶ (M ⊗ h.inv) ⊗ L ↦ g ≫ ε.hom) :=
+      ⟨fun g₁ g₂ hg ↦ by simpa using congrArg (fun g : Z ⊗ L ⟶ M ↦ g ≫ ε.inv) hg,
+        fun g ↦ ⟨g ≫ ε.inv, by simp⟩⟩
     have hmap : Function.Bijective
         ((tensorRight L).map : (Z ⟶ M ⊗ h.inv) → (Z ⊗ L ⟶ (M ⊗ h.inv) ⊗ L)) :=
       ⟨(tensorRight L).map_injective, (tensorRight L).map_surjective⟩

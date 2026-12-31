@@ -2,48 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProperPermanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypePermanence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactComposition
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Composition of finite type and proper morphisms of algebraic spaces
+# Composition of proper morphisms
 
-A composition of morphisms of algebraic spaces over a scheme `S` which are of finite type is
-of finite type, and a composition of proper morphisms is proper.
-
-## Main definitions
-
-There are no new definitions.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFiniteType_comp'` is the global half of Stacks 03XG: a composition
-  of morphisms of finite type is of finite type. The local half is
-  `AlgebraicGeometry.Space.isLocallyOfFiniteType_comp'`.
-* `AlgebraicGeometry.Space.isProper_comp'` is Stacks 04XY: a composition of proper morphisms is
-  proper.
-
-## Implementation notes
-
-Both statements are conjunctwise. Finite type is local finite type together with
-quasi-compactness, so `AlgebraicGeometry.Space.isFiniteType_comp'` pairs
-`AlgebraicGeometry.Space.isLocallyOfFiniteType_comp'` with
-`AlgebraicGeometry.Space.IsQuasiCompact.comp` of Stacks 03HG. Properness is separatedness,
-finite type and universal closedness, so `AlgebraicGeometry.Space.isProper_comp'` pairs those
-two with `AlgebraicGeometry.Space.isSeparated_comp` and
-`AlgebraicGeometry.Space.universallyClosed_comp` of Stacks 03IU.
-
-Algebraicity of the source is needed by neither statement and is assumed by neither. That is
-what the primes mark: `AlgebraicGeometry.Space.isFiniteType_comp` and
-`AlgebraicGeometry.Space.isProper_comp` are the forms carrying the hypothesis, read off the
-every-étale-chart permanence of Stacks 0AML, and each of the two statements here implies the
-corresponding one of those.
+Morphisms of finite type and proper morphisms of algebraic spaces are stable under composition. The
+source is not assumed to be an algebraic space.
 
 ## References
 
@@ -62,27 +37,16 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 03XG, finite type.** The composite of two morphisms of algebraic spaces over `S`
-which are of finite type is of finite type.
-
-Algebraicity of the source is not needed and is not assumed, which is what distinguishes this
-from `AlgebraicGeometry.Space.isFiniteType_comp`. -/
+/-- A composite of morphisms of finite type is of finite type. -/
 @[stacks 03XG "finite type"]
 theorem isFiniteType_comp' (f : X ⟶ Y) (g : Y ⟶ Z)
     (hY : IsAlgebraicSpace B S hS Y) (hZ : IsAlgebraicSpace B S hS Z)
     (hf : IsFiniteType B S hS f) (hg : IsFiniteType B S hS g) :
     IsFiniteType B S hS (f ≫ g) :=
   ⟨isLocallyOfFiniteType_comp' B S hS f g hY hZ hf.1 hg.1,
-    IsQuasiCompact.comp B S hS hY hZ hf.2 hg.2⟩
+    isQuasiCompact_comp B S hS hY hZ _ _ hf.2 hg.2⟩
 
-/-- **Stacks 04XY.** The composite of two proper morphisms of algebraic spaces over `S` is
-proper: each of the three conjuncts of properness is stable under composition.
-
-Algebraicity of the source is not needed and is not assumed, which is what distinguishes this
-from `AlgebraicGeometry.Space.isProper_comp`. None of the three conjuncts asks for it:
-separatedness is a condition on a relative diagonal, and the quantifiers of
-`AlgebraicGeometry.Space.IsQuasiCompact` and `AlgebraicGeometry.Space.UniversallyClosed` reach
-only the intermediate and final spaces. -/
+/-- A composite of proper morphisms is proper. -/
 @[stacks 04XY]
 theorem isProper_comp' (f : X ⟶ Y) (g : Y ⟶ Z)
     (hY : IsAlgebraicSpace B S hS Y) (hZ : IsAlgebraicSpace B S hS Z)

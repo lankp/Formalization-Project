@@ -2,55 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PointsAndCoverings.ChangeOfBaseScheme
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Extension
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleIsoCongr
 public import Preliminaries.SitesAndSheaves.Localization.RelocalizeCostructuredArrow
-public import SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
 public import SchemeTheory.TopologiesOnSchemes.SiteEquivalenceFinitePresentation
 
 /-!
-# Modules on an algebraic space viewed over a larger base
+# Modules on an algebraic space over a larger base
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and let `X` be an algebraic space over `T`. Its
-lower-shriek extension `Λ X = OverShriek.relocalizePresheafFunctor g X` is an algebraic space over
-`S` (Stacks 03I5 (2), `AlgebraicGeometry.Space.isAlgebraicSpace_relocalize`), the same space viewed
-over the larger base. The étale charts of the two are the same schemes: a chart `(U, x)` of `X`
-gives the chart `(U, (U ⟶ T, x))` of `Λ X` and every chart of `Λ X` is of this form. So the small
-étale sites are equivalent, by an equivalence which does not change the scheme underlying a chart;
-it matches the two small étale topologies and the two structure sheaves, and so identifies the
-`𝒪`-modules of `X` with those of `Λ X`.
+Let `g : T ⟶ S` be a morphism of the site, `X` an algebraic space over `T` and `Λ X` the
+same space over `S`.  The étale charts of `X` and of `Λ X` are the same schemes.  So the small étale
+sites are equivalent, with their topologies and structure sheaves, and so are the categories of
+modules.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SmallEtale.relocalize`: the equivalence of small étale sites.
-* `AlgebraicGeometry.Space.relocalizeModulesEquivalence`: the equivalence
-  `Mod(𝒪_X) ≌ Mod(𝒪_{Λ X})` of the categories of modules.
+* `Space.SmallEtale.relocalize`: the equivalence of the small étale sites.
+* `Space.relocalizeModulesEquivalence`: the equivalence of `Mod(𝒪_X)` and `Mod(𝒪_(Λ X))`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEtaleChart_relocalizeChart_iff`: a scheme chart of `X` is étale if
-  and only if the attached chart of `Λ X` is.
-* `AlgebraicGeometry.Space.SmallEtale.relocalize_functor_isDenseSubsite` and
-  `AlgebraicGeometry.Space.SmallEtale.relocalize_inverse_isDenseSubsite`: the equivalence is an
-  equivalence of sites.
-* `AlgebraicGeometry.Space.isFinitePresentation_relocalizeModulesEquivalence_functor_iff` and
-  `AlgebraicGeometry.Space.isFinitePresentation_relocalizeModulesEquivalence_inverse`: finite
-  presentation is preserved and reflected.
+* `Space.isEtaleChart_relocalizeChart_iff`: a chart of `X` is étale if and only if the one of `Λ X`
+  is.
+* `Space.isFinitePresentation_relocalizeModulesEquivalence_functor`,
+  `Space.isFinitePresentation_relocalizeModulesEquivalence_inverse`: both functors preserve finite
+  presentation.
 
 ## Implementation notes
 
-The equivalence of module categories is `DCAG.SheafOfModules.reindexEquivalence` along the
-equivalence of sites, so its inverse is the direct image along `SmallEtale.relocalize`. Its
-functor is identified with the direct image along the inverse equivalence
-(`AlgebraicGeometry.Space.relocalizeModulesEquivalenceSymmFunctorIso`): the structure map of that
-second reindexing is the identity, the counit of the equivalence of sites having identity
-underlying morphisms of schemes. Each direction is then a pullback along a morphism of ringed
-topoi, which is what carries finite presentation (Stacks 03DO).
+The inverse of `Space.relocalizeModulesEquivalence` is the direct image along
+`SmallEtale.relocalize`.  Its functor is isomorphic to the direct image along the inverse of
+`SmallEtale.relocalize` (`Space.relocalizeModulesEquivalenceSymmFunctorIso`).
+
+## References
+
+* [Stacks Project, Tag 03DO](https://stacks.math.columbia.edu/tag/03DO)
+* [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
 -/
 
 @[expose] public section
@@ -64,8 +59,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS) (X : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u)
 
-/-- The étale-chart condition is a condition on underlying morphisms of schemes, which
-`Over.map g` does not change. -/
+/-- The functor `Over.map g` does not change whether a morphism is étale. -/
 private lemma etale_overMap_iff {a b : BigFppfOver B T hT} (k : a ⟶ b) :
     MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS) ((Over.map g).map k) ↔
@@ -79,10 +73,7 @@ private instance : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   exact MorphismProperty.RespectsIso.inverseImage _ _
 
-/-- **A scheme chart of `X` is étale exactly when the attached chart of `Λ X` is.** The chart of
-`Λ X` is `Λ` of the chart of `X` read through `h_{j U} ≅ Λ h_U`, and `Λ` preserves and reflects
-the property of having étale represented base changes; reflection uses that a morphism from a
-representable presheaf to an algebraic space is representable. -/
+/-- A chart of `X` is étale if and only if the corresponding chart of `Λ X` is. -/
 theorem isEtaleChart_relocalizeChart_iff (hX : IsAlgebraicSpace B T hT X)
     (A : CostructuredArrow yoneda X) :
     IsEtaleChart B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
@@ -92,23 +83,21 @@ theorem isEtaleChart_relocalizeChart_iff (hX : IsAlgebraicSpace B T hT X)
       (yonedaEquiv.symm (OverShriek.relocalizeChartSection g X A)) ↔ _
   rw [OverShriek.relocalizeChart_hom, ← OverShriek.relocalizeYonedaFactorIso_hom]
   refine (MorphismProperty.cancel_left_of_respectsIso _ _ _).trans
-    ⟨OverShriek.presheaf_of_presheaf_map_relocalize g (fun k => (etale_overMap_iff B hT hS g k).1)
+    ⟨OverShriek.presheaf_of_presheaf_map_relocalize g (fun k ↦ (etale_overMap_iff B hT hS g k).1)
       (Functor.relativelyRepresentable.diag_iff.mp hX.diagonal_representable A.hom),
-    OverShriek.presheaf_map_relocalize g (fun k => (etale_overMap_iff B hT hS g k).2)⟩
+    OverShriek.presheaf_map_relocalize g (fun k ↦ (etale_overMap_iff B hT hS g k).2)⟩
 
 namespace SmallEtale
 
 variable (hX : IsAlgebraicSpace B T hT X)
 
-/-- **The small étale site of `X` is the small étale site of `Λ X`**: the equivalence of scheme
-charts of `OverShriek.relocalizeChartEquivalence` restricts to the étale charts. -/
+/-- The equivalence of the small étale sites of `X` and of `Λ X`. -/
 noncomputable def relocalize :
     SmallEtale B T hT X ≌ SmallEtale B S hS ((OverShriek.relocalizePresheafFunctor g).obj X) :=
   Equivalence.congrFullSubcategory (OverShriek.relocalizeChartEquivalence g X)
-    (funext fun A => propext (isEtaleChart_relocalizeChart_iff B hT hS g X hX A))
+    (funext fun A ↦ propext (isEtaleChart_relocalizeChart_iff B hT hS g X hX A))
 
-/-- A functor of small étale sites which keeps covering families of charts covering is cover
-preserving. -/
+/-- An equivalence of small étale sites which preserves covering families is cover preserving. -/
 private theorem coverPreserving_of_isCovering {T' S' : Scheme.{u}} {hT' : B.Contains T'}
     {hS' : B.Contains S'}
     {Y : (BigFppfOver B T' hT')ᵒᵖ ⥤ Type u} {Z : (BigFppfOver B S' hS')ᵒᵖ ⥤ Type u}
@@ -124,47 +113,46 @@ private theorem coverPreserving_of_isCovering {T' S' : Scheme.{u}} {hT' : B.Cont
   refine (mem_precoverage_iff B S' hS' Z).2 ⟨E.map F, ?_, hF E hE⟩
   simp [PreZeroHypercover.presieve₀_map]
 
-/-- The equivalence carries covering families of charts to covering families of charts. -/
+/-- The equivalence is cover preserving. -/
 theorem relocalize_functor_coverPreserving :
     CoverPreserving (topology B T hT X) (topology B S hS _)
       (relocalize B hT hS g X hX).functor :=
-  coverPreserving_of_isCovering B _ fun _ => id
+  coverPreserving_of_isCovering B _ fun _ ↦ id
 
-/-- The inverse equivalence carries covering families of charts to covering families of
-charts. -/
+/-- The inverse is cover preserving. -/
 theorem relocalize_inverse_coverPreserving :
     CoverPreserving (topology B S hS _) (topology B T hT X)
       (relocalize B hT hS g X hX).inverse :=
-  coverPreserving_of_isCovering B _ fun _ => id
+  coverPreserving_of_isCovering B _ fun _ ↦ id
 
-/-- The inverse equivalence of small étale sites is cocontinuous. -/
+/-- The inverse is cocontinuous. -/
 instance relocalize_inverse_isCocontinuous :
     (relocalize B hT hS g X hX).inverse.IsCocontinuous (topology B S hS _) (topology B T hT X) :=
   (((relocalize B hT hS g X hX).symm).toAdjunction.isCocontinuous_iff_coverPreserving _ _).2
     (relocalize_functor_coverPreserving B hT hS g X hX)
 
-/-- The equivalence of small étale sites is cocontinuous. -/
+/-- The equivalence is cocontinuous. -/
 instance relocalize_functor_isCocontinuous :
     (relocalize B hT hS g X hX).functor.IsCocontinuous (topology B T hT X) (topology B S hS _) :=
   ((relocalize B hT hS g X hX).toAdjunction.isCocontinuous_iff_coverPreserving _ _).2
     (relocalize_inverse_coverPreserving B hT hS g X hX)
 
-/-- The equivalence of small étale sites is continuous. -/
+/-- The equivalence is continuous. -/
 instance relocalize_functor_isContinuous :
     (relocalize B hT hS g X hX).functor.IsContinuous (topology B T hT X) (topology B S hS _) :=
   Functor.isContinuous_iff_coverPreserving.2 (relocalize_functor_coverPreserving B hT hS g X hX)
 
-/-- The inverse equivalence of small étale sites is continuous. -/
+/-- The inverse is continuous. -/
 instance relocalize_inverse_isContinuous :
     (relocalize B hT hS g X hX).inverse.IsContinuous (topology B S hS _) (topology B T hT X) :=
   Functor.isContinuous_iff_coverPreserving.2 (relocalize_inverse_coverPreserving B hT hS g X hX)
 
-/-- The equivalence of small étale sites is a dense subsite. -/
+/-- The equivalence is a dense subsite. -/
 instance relocalize_functor_isDenseSubsite :
     (relocalize B hT hS g X hX).functor.IsDenseSubsite (topology B T hT X) (topology B S hS _) :=
   Equivalence.isDenseSubsite_functor_of_isCocontinuous _ _ (relocalize B hT hS g X hX)
 
-/-- The inverse equivalence of small étale sites is a dense subsite. -/
+/-- The inverse is a dense subsite. -/
 instance relocalize_inverse_isDenseSubsite :
     (relocalize B hT hS g X hX).inverse.IsDenseSubsite (topology B S hS _) (topology B T hT X) :=
   Equivalence.isDenseSubsite_inverse_of_isCocontinuous _ _ (relocalize B hT hS g X hX)
@@ -179,15 +167,14 @@ theorem isAlgebraicSpace_relocalize' :
     IsAlgebraicSpace B S hS ((OverShriek.relocalizePresheafFunctor g).obj X) :=
   isAlgebraicSpace_relocalize B (B.obj hT) (B.obj hS) g X hX
 
-/-- The structure sheaf of rings of `Λ X`, typed at the small étale topology. -/
+/-- The structure sheaf of `Λ X`, a sheaf of rings for the small étale topology. -/
 noncomputable abbrev relocalizeRingSheaf :
     Sheaf (SmallEtale.topology B S hS ((OverShriek.relocalizePresheafFunctor g).obj X))
       RingCat.{u} :=
   (DCAG.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS _ (isAlgebraicSpace_relocalize' B hT hS g X hX)).O)
 
-/-- **The `𝒪`-modules of `X` are the `𝒪`-modules of `Λ X`**: transport along the equivalence of
-small étale ringed sites. -/
+/-- The equivalence of `Mod(𝒪_X)` and `Mod(𝒪_(Λ X))`. -/
 noncomputable def relocalizeModulesEquivalence :
     Modules.{u, u} B T hT X hX ≌
       Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
@@ -195,8 +182,7 @@ noncomputable def relocalizeModulesEquivalence :
   (DCAG.SheafOfModules.reindexEquivalence (J' := SmallEtale.topology B T hT X)
     (SmallEtale.relocalize B hT hS g X hX) (relocalizeRingSheaf B hT hS g X hX)).symm
 
-/-- `Type u` has limits indexed by the structured arrows from `W` to the opposite of the inverse
-equivalence of small étale sites. -/
+/-- `Type u` has the limits of the direct image along the inverse. -/
 instance hasLimitsOfShape_structuredArrow_relocalize_inverse
     (W : (SmallEtale B T hT X)ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (SmallEtale.relocalize B hT hS g X hX).inverse.op)
@@ -205,13 +191,13 @@ instance hasLimitsOfShape_structuredArrow_relocalize_inverse
       (StructuredArrow W (SmallEtale.relocalize B hT hS g X hX).inverse.op) := inferInstance
   hasLimitsOfShape_of_essentiallySmall _ _
 
-/-- The inverse equivalence of small étale sites is a morphism of sites. -/
+/-- The inverse is a morphism of sites. -/
 instance relocalize_inverse_isMorphismOfSites :
     IsMorphismOfSites.{u} (SmallEtale.relocalize B hT hS g X hX).inverse
       (SmallEtale.topology B S hS _) (SmallEtale.topology B T hT X) :=
   IsMorphismOfSites.ofIsDenseSubsite _
 
-/-- **Finite presentation is carried from `Λ X` to `X`.** -/
+/-- The inverse equivalence preserves finite presentation. -/
 theorem isFinitePresentation_relocalizeModulesEquivalence_inverse
     (M : Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
       (isAlgebraicSpace_relocalize' B hT hS g X hX)) (hM : M.IsFinitePresentation) :
@@ -221,50 +207,49 @@ theorem isFinitePresentation_relocalizeModulesEquivalence_inverse
     (SmallEtale.relocalize B hT hS g X hX) (structureSheaf B S hS _
       (isAlgebraicSpace_relocalize' B hT hS g X hX)) M hM
 
-/-- The counit of the equivalence of small étale sites, read in `X`, is the identity on
-underlying schemes, so the structure sheaf sends it to the identity. -/
+/-- The structure sheaf maps the unit of the equivalence to the identity. -/
 theorem structurePresheaf_map_relocalize_unitInv (U : SmallEtale B T hT X) :
     (structurePresheaf B T hT X).map ((SmallEtale.relocalize B hT hS g X hX).unitInv.app U).op =
       𝟙 _ := by
   change Scheme.Γ.map (𝟙 _).op = 𝟙 _
   rw [op_id, Scheme.Γ.map_id]
 
-/-- The functor of the symmetric equivalence of small étale sites is continuous. -/
+/-- The functor of the symmetric equivalence is continuous. -/
 instance relocalize_symm_functor_isContinuous :
     (SmallEtale.relocalize B hT hS g X hX).symm.functor.IsContinuous
       (SmallEtale.topology B S hS _) (SmallEtale.topology B T hT X) :=
   inferInstanceAs ((SmallEtale.relocalize B hT hS g X hX).inverse.IsContinuous _ _)
 
-/-- The inverse of the symmetric equivalence of small étale sites is continuous. -/
+/-- The inverse of the symmetric equivalence is continuous. -/
 instance relocalize_symm_inverse_isContinuous :
     (SmallEtale.relocalize B hT hS g X hX).symm.inverse.IsContinuous
       (SmallEtale.topology B T hT X) (SmallEtale.topology B S hS _) :=
   inferInstanceAs ((SmallEtale.relocalize B hT hS g X hX).functor.IsContinuous _ _)
 
-/-- The inverse of the symmetric equivalence of small étale sites is a dense subsite. -/
+/-- The inverse of the symmetric equivalence is a dense subsite. -/
 instance relocalize_symm_inverse_isDenseSubsite :
     (SmallEtale.relocalize B hT hS g X hX).symm.inverse.IsDenseSubsite
       (SmallEtale.topology B T hT X) (SmallEtale.topology B S hS _) :=
   inferInstanceAs ((SmallEtale.relocalize B hT hS g X hX).functor.IsDenseSubsite _ _)
 
-/-- The structure sheaf of rings of `X`, typed at the small étale topology. -/
+/-- The structure sheaf of `X`, a sheaf of rings for the small étale topology. -/
 noncomputable abbrev relocalizeBaseRingSheaf :
     Sheaf (SmallEtale.topology B T hT X) RingCat.{u} :=
   (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B T hT X hX).O)
 
-/-- The structure map of the reindexing along the inverse equivalence is the identity. -/
+/-- The morphism of sheaves of rings of the symmetric equivalence is the identity. -/
 theorem reindexBackSharp_relocalize_symm :
     DCAG.SheafOfModules.reindexBackSharp (J := SmallEtale.topology B T hT X)
         (J' := SmallEtale.topology B S hS _) (SmallEtale.relocalize B hT hS g X hX).symm
         (relocalizeBaseRingSheaf B hT X hX) = 𝟙 (relocalizeBaseRingSheaf B hT X hX) := by
-  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U => ?_))
+  refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
   change (forget₂ CommRingCat RingCat).map ((structurePresheaf B T hT X).map
     ((SmallEtale.relocalize B hT hS g X hX).unitInv.app U.unop).op) = 𝟙 _
   rw [structurePresheaf_map_relocalize_unitInv]
   exact (forget₂ CommRingCat RingCat).map_id _
 
-/-- The reindexing of `𝒪_X`-modules along the inverse equivalence of small étale sites, an
-equivalence `Mod(𝒪_X) ≌ Mod(𝒪_{Λ X})` whose functor is the direct image along that inverse. -/
+/-- The equivalence of `Mod(𝒪_X)` and `Mod(𝒪_(Λ X))` whose functor is the direct image along the
+inverse of `SmallEtale.relocalize`. -/
 noncomputable def relocalizeModulesEquivalenceSymm :
     Modules.{u, u} B T hT X hX ≌
       Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
@@ -272,16 +257,14 @@ noncomputable def relocalizeModulesEquivalenceSymm :
   DCAG.SheafOfModules.reindexEquivalence (J' := SmallEtale.topology B S hS _)
     (SmallEtale.relocalize B hT hS g X hX).symm (relocalizeBaseRingSheaf B hT X hX)
 
-/-- The two equivalences have the same inverse functor. -/
+/-- The two equivalences have the same inverse. -/
 theorem relocalizeModulesEquivalenceSymm_inverse :
     (relocalizeModulesEquivalenceSymm B hT hS g X hX).inverse =
       (relocalizeModulesEquivalence B hT hS g X hX).inverse := by
-  change SheafOfModules.pushforward _ = SheafOfModules.pushforward _
-  rw [reindexBackSharp_relocalize_symm]
-  rfl
+  exact congrArg (fun φ ↦ SheafOfModules.pushforward φ)
+    (reindexBackSharp_relocalize_symm B hT hS g X hX)
 
-/-- The functors of the two equivalences are isomorphic, being left adjoint to the same
-functor. -/
+/-- The two equivalences have isomorphic functors. -/
 noncomputable def relocalizeModulesEquivalenceSymmFunctorIso :
     (relocalizeModulesEquivalenceSymm B hT hS g X hX).functor ≅
       (relocalizeModulesEquivalence B hT hS g X hX).functor :=
@@ -289,8 +272,7 @@ noncomputable def relocalizeModulesEquivalenceSymmFunctorIso :
     ((relocalizeModulesEquivalence B hT hS g X hX).toAdjunction.ofNatIsoRight
       (eqToIso (relocalizeModulesEquivalenceSymm_inverse B hT hS g X hX).symm))
 
-/-- `Type u` has limits indexed by the structured arrows from `W` to the opposite of the inverse
-of the symmetric equivalence of small étale sites. -/
+/-- `Type u` has the limits of the direct image along the equivalence. -/
 instance hasLimitsOfShape_structuredArrow_relocalize_functor
     (W : (SmallEtale B S hS ((OverShriek.relocalizePresheafFunctor g).obj X))ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (SmallEtale.relocalize B hT hS g X hX).symm.inverse.op)
@@ -299,13 +281,13 @@ instance hasLimitsOfShape_structuredArrow_relocalize_functor
       (StructuredArrow W (SmallEtale.relocalize B hT hS g X hX).symm.inverse.op) := inferInstance
   hasLimitsOfShape_of_essentiallySmall _ _
 
-/-- The inverse of the symmetric equivalence of small étale sites is a morphism of sites. -/
+/-- The inverse of the symmetric equivalence is a morphism of sites. -/
 instance relocalize_symm_inverse_isMorphismOfSites :
     IsMorphismOfSites.{u} (SmallEtale.relocalize B hT hS g X hX).symm.inverse
       (SmallEtale.topology B T hT X) (SmallEtale.topology B S hS _) :=
   IsMorphismOfSites.ofIsDenseSubsite _
 
-/-- **Finite presentation is carried from `X` to `Λ X`.** -/
+/-- The equivalence preserves finite presentation. -/
 theorem isFinitePresentation_relocalizeModulesEquivalence_functor
     (N : Modules.{u, u} B T hT X hX) (hN : N.IsFinitePresentation) :
     ((relocalizeModulesEquivalence B hT hS g X hX).functor.obj N).IsFinitePresentation :=
@@ -316,5 +298,3 @@ theorem isFinitePresentation_relocalizeModulesEquivalence_functor
       (SmallEtale.relocalize B hT hS g X hX).symm (structureSheaf B T hT X hX) N hN)
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,17 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GRing/FormallySmoothCompletion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.Etale.IndEtaleFibres
-public import Preliminaries.MoreOnAlgebra.SpecialFibre
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.MoreOnAlgebra.GeometricallyRegular.FormalSmoothness
-public import Preliminaries.MoreOnAlgebra.GRing.Henselization
-
-@[expose] public section
+public import Preliminaries.MoreOnAlgebra.RegularRingHom
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Formal smoothness and regular ring maps
@@ -21,6 +19,8 @@ A formally smooth algebra over a field is geometrically regular, so a flat forma
 of Noetherian rings is a regular ring map. For a Noetherian local ring this makes formal
 smoothness of the completion map a criterion for being a G-ring.
 -/
+
+@[expose] public section
 
 open IsLocalRing
 open scoped TensorProduct
@@ -32,7 +32,6 @@ section
 variable (k : Type u) (C : Type u) [Field k] [CommRing C] [Algebra k C]
 
 /-- A Noetherian local algebra over a field which is formally smooth is a regular local ring. -/
-@[ega "0 19.6.4" "a ⇒ c, special case"]
 private theorem isRegularLocalRing_of_formallySmooth_field
     [IsNoetherianRing C] [IsLocalRing C] [Algebra.FormallySmooth k C] :
     IsRegularLocalRing C := by
@@ -57,7 +56,7 @@ private theorem isRegularLocalRing_of_formallySmooth_field
     exact IsRegularLocalRing.of_isRegularRing_of_isLocalRing C
 
 /-- A Noetherian algebra over a field which is formally smooth is a regular ring. -/
-public theorem isRegularRing_of_formallySmooth_field
+theorem isRegularRing_of_formallySmooth_field
     [IsNoetherianRing C] [Algebra.FormallySmooth k C] : IsRegularRing C := by
   rw [isRegularRing_iff]
   intro q hq
@@ -70,7 +69,7 @@ public theorem isRegularRing_of_formallySmooth_field
 /-- A Noetherian algebra over a field which is formally smooth is geometrically regular: its
 base change along any finite purely inseparable extension is again formally smooth. -/
 @[ega "0 19.6.5" "special case", ega "0 19.6.6" "(a) ⇒ (c)", ega "0 22.5.8" "a) ⇒ b), special case"]
-public theorem isGeometricallyRegular_of_formallySmooth_field
+theorem isGeometricallyRegular_of_formallySmooth_field
     [IsNoetherianRing C] [Algebra.FormallySmooth k C] : Algebra.IsGeometricallyRegular k C := by
   refine ⟨(Algebra.forall_isRegularRing_tensorProduct_essFiniteType_iff_finite_isPurelyInseparable
     k C).mpr ?_⟩
@@ -86,17 +85,14 @@ section
 
 variable (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
 
-/-- A flat formally smooth map of Noetherian rings is a regular ring map: each of its
-residue-field fibres is formally smooth over that residue field, hence geometrically regular. -/
+/-- A flat formally smooth map of Noetherian rings is a regular ring map. -/
 @[ega "IV 17.5.2" "special case"]
-public theorem isRegularRingHom_of_formallySmooth_of_flat
+theorem isRegularRingHom_of_formallySmooth_of_flat
     [IsNoetherianRing A] [IsNoetherianRing B] [Algebra.FormallySmooth A B] [Module.Flat A B] :
-    IsRegularRingHom (algebraMap A B) := by
-  rw [isRegularRingHom_algebraMap_iff]
-  refine ⟨RingHom.flat_algebraMap_iff.mpr inferInstance, fun q hq => ?_⟩
+    RingHom.IsRegular (algebraMap A B) := by
+  rw [RingHom.isRegular_algebraMap_iff]
+  refine ⟨RingHom.flat_algebraMap_iff.mpr inferInstance, fun q hq ↦ ?_⟩
   have hN : IsNoetherianRing (q.Fiber B) := q.isNoetherianRing_fiber B
   exact ⟨hN, isGeometricallyRegular_of_formallySmooth_field q.ResidueField (q.Fiber B)⟩
-
-end
 
 end

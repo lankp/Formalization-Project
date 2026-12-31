@@ -2,60 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealPowerCohomologyReesFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealMultipleModule
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperCohomologyFiniteAlgebra
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
 public import Preliminaries.CommutativeAlgebra.Filtration.IdealPowerSystemNoetherian
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentGradedCoprod
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoproductCartesian
 
 /-!
-# The cohomology of the modules `Iⁿ F` is a finite graded module over the Rees algebra
+# The cohomology of the modules `Iⁿ F` over the Rees algebra
 
-Let `A` be a Noetherian ring, `I ⊆ A` an ideal, `f : X ⟶ Spec A` a proper morphism of algebraic
-spaces and `F` a coherent `𝒪_X`-module (Situation 08AV).  [Stacks, Tag 08AW] says that for
-every `p` the graded module `⨁ₙ Hᵖ(X, Iⁿ F)` is finite over the Rees algebra `B = ⨁ₙ Iⁿ`, and
-[Stacks, Tag 08AX] draws the two uniform consequences used by the theorem on formal functions:
-there is a `c` such that
-
-1. `Iⁿ⁻ᶜ ⊗ Hᵖ(X, Iᶜ F) ⟶ Hᵖ(X, Iⁿ F)` is surjective for `n ≥ c`, and
-2. the image of `Hᵖ(X, Iⁿ⁺ᵐ F) ⟶ Hᵖ(X, Iⁿ F)` lies in `Iᵐ⁻ᶜ Hᵖ(X, Iⁿ F)` for `m ≥ c`.
-
-The graded module structure is that of a `DCAG.RingTheory.ReesSystem`: an element `a ∈ Iᵏ`
-acts as the cohomology of multiplication by `a`, a morphism `Iⁿ F ⟶ Iᵏ⁺ⁿ F`.
-
-The proof of 08AW is the source's.  The Rees algebra acts on `⨁ₙ Iⁿ F` (as a coproduct of
-`𝒪_X`-modules), which is quasi-coherent and of finite type over `𝒪_X ⊗_A B` since `F` is
-coherent; so its cohomology is finite over `B` by [Stacks, Tag 08AT].  The cohomology of the
-summands embeds into it: on a finite sub-sum the coproduct is a biproduct, so
-`⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)` is injective, and it is `B`-linear.  A submodule of a finite
-module over the Noetherian ring `B` is finite.
-
-The proof of 08AX is the source's degree argument from finitely many homogeneous generators.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.cohomologyRes`: `Hᵖ(X, M)` as a module over a ring `A` mapping to
-  the global functions.
-* `AlgebraicGeometry.Space.cohomologyIdealPowerMul`: the multiplication map
-  `Iᵏ ⊗ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵏ⁺ⁿ F)`, as a bilinear map.
-* `AlgebraicGeometry.Space.cohomologyIdealPowerSystem`: the system `n ↦ Hᵖ(X, Iⁿ F)` over
-  `Hᵖ(X, F)`, as a Rees system for `⨁ₙ Iⁿ`.
-* `AlgebraicGeometry.Space.reesModule` and `AlgebraicGeometry.Space.reesAction`: the
-  `𝒪_X`-module `⨁ₙ Iⁿ F` and the action of the Rees algebra on it.
-
-## Implementation notes
-
-Part (1) of Tag 08AX is stated for `n = m + c`, `m ≥ 0`, which is the same range of degrees as
-the source's `n ≥ c` and avoids transporting along `n - c + c = n`.
+Let `X` be proper over an affine scheme with Noetherian ring `A`, `I ⊆ A` an ideal and `F` a
+coherent module. The graded module `⨁ₙ Hᵖ(X, Iⁿ F)` is finite over the Rees algebra `⨁ₙ Iⁿ`: it
+embeds in the cohomology of `⨁ₙ Iⁿ F`, which comes from a coherent module on the base change of `X`
+to the spectrum of the Rees algebra. So there is a constant `c` such that the image of `Hᵖ(X, Iᴺ F)`
+in `Hᵖ(X, Iⁿ F)` lies in `Iᴺ⁻ⁿ⁻ᶜ Hᵖ(X, Iⁿ F)`.
 
 ## References
 
 * [Stacks Project, Tag 08AW](https://stacks.math.columbia.edu/tag/08AW)
 * [Stacks Project, Tag 08AX](https://stacks.math.columbia.edu/tag/08AX)
-* [Stacks Project, Tag 08AT](https://stacks.math.columbia.edu/tag/08AT)
 -/
 
 @[expose] public noncomputable section
@@ -65,8 +37,6 @@ open DCAG.Cohomology.SiteModules DCAG.Blowup DCAG.RingTheory
 open scoped IsMulCommutative
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -75,14 +45,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 attribute [local instance] hasInjectiveResolutions_modules
-
-/-- The cohomology of `𝒪_X`-modules on an algebraic space is linear over the global functions. -/
-instance spaceCohomology_linear (X : AlgebraicSpaces B S hS) (p : ℕ) :
-    Functor.Linear ↥(GlobalSectionRing
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
-      (spaceCohomology B S hS X p) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  exact DCAG.DerivedLinear.rightDerived_linear _ p
 
 variable {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing
@@ -94,46 +56,42 @@ section CohomologyRes
 
 variable (p : ℕ)
 
-/-- `Hᵖ(X, M)` as an `A`-module, the action being through `φ`. -/
+/-- The cohomology `Hᵖ(X, M)` as an `A`-module. -/
 abbrev cohomologyRes (M : Modules.{u, u} B S hS X.1 X.2) : ModuleCat.{u + 1} A :=
   (ModuleCat.restrictScalars φ).obj ((spaceCohomology B S hS X p).obj M)
 
-/-- The `A`-linear map `Hᵖ(X, M) ⟶ Hᵖ(X, N)` induced by `g : M ⟶ N`. -/
+/-- The `A`-linear map `Hᵖ(X, M) ⟶ Hᵖ(X, N)` of a morphism `M ⟶ N`. -/
 abbrev cohomologyResMap {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N) :
     cohomologyRes φ p M →ₗ[A] cohomologyRes φ p N :=
   ((ModuleCat.restrictScalars φ).map ((spaceCohomology B S hS X p).map g)).hom
 
-/-- `cohomologyResMap` sends a composite `g ≫ g'` to the composite of the induced maps. -/
+/-- The map on cohomology of a composite is the composite of the maps. -/
 theorem cohomologyResMap_comp_apply {M N P : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N)
     (g' : N ⟶ P) (x : cohomologyRes φ p M) :
     cohomologyResMap φ p g' (cohomologyResMap φ p g x) = cohomologyResMap φ p (g ≫ g') x := by
   simp only [cohomologyResMap, Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
 
-/-- The identity of `M` induces the identity of `Hᵖ(X, M)`. -/
+/-- The map on cohomology of the identity is the identity. -/
 theorem cohomologyResMap_id_apply {M : Modules.{u, u} B S hS X.1 X.2} (x : cohomologyRes φ p M) :
     cohomologyResMap φ p (𝟙 M) x = x := by
   simp only [cohomologyResMap, CategoryTheory.Functor.map_id, ModuleCat.hom_id, LinearMap.id_apply]
 
-/-- `cohomologyResMap` is additive in the morphism. -/
+/-- The map on cohomology is additive in the morphism. -/
 theorem cohomologyResMap_add {M N : Modules.{u, u} B S hS X.1 X.2} (g g' : M ⟶ N) :
     cohomologyResMap φ p (g + g') = cohomologyResMap φ p g + cohomologyResMap φ p g' := by
   simp only [cohomologyResMap, Functor.map_add, ModuleCat.hom_add]
 
-/-- The zero morphism induces the zero map on cohomology. -/
+/-- The map on cohomology of the zero morphism is zero. -/
 theorem cohomologyResMap_zero {M N : Modules.{u, u} B S hS X.1 X.2} :
     cohomologyResMap φ p (0 : M ⟶ N) = 0 := by
   simp only [cohomologyResMap, Functor.map_zero, ModuleCat.hom_zero]
 
-/-- The cohomology of multiplication by `φ a` is multiplication by `a`. -/
+/-- The map on cohomology of multiplication by `φ a` is multiplication by `a`. -/
 theorem cohomologyResMap_globalSmul (a : A) {M : Modules.{u, u} B S hS X.1 X.2}
     (x : cohomologyRes φ p M) :
-    cohomologyResMap φ p (globalSmul _ (φ a) M) x = a • x := by
-  have h : (spaceCohomology B S hS X p).map (globalSmul _ (φ a) M) = φ a • 𝟙 _ :=
-    (congrArg (spaceCohomology B S hS X p).map (globalSmul_eq_smul_id _ (φ a) M)).trans <|
-      (@Functor.map_smul _ _ _ _ _ _ _ _ _ _ _ (spaceCohomology_linear X p) M M (φ a) (𝟙 M)).trans
-        (by rw [CategoryTheory.Functor.map_id])
-  exact congrArg (fun g : (spaceCohomology B S hS X p).obj M ⟶ (spaceCohomology B S hS X p).obj M =>
-    g.hom x) h
+    cohomologyResMap φ p (globalSmul _ (φ a) M) x = a • x :=
+  congrArg (fun g : (spaceCohomology B S hS X p).obj M ⟶ (spaceCohomology B S hS X p).obj M ↦
+    g.hom x) (spaceCohomology_map_globalSmul B S hS X (φ a) M p)
 
 end CohomologyRes
 
@@ -143,32 +101,33 @@ section Multiplication
 
 variable (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A)
 
-/-- For `a ∈ Iᵏ` and `m ≤ k + n`, multiplication by `a` carries `Iⁿ` into `Iᵐ`. -/
+/-- For `a ∈ Iᵏ` and `m ≤ k + n`, multiplication by `a` takes `Iⁿ` into `Iᵐ`. -/
 theorem mul_mem_pow_of_le {k n m : ℕ} (hm : m ≤ k + n) {a : A} (ha : a ∈ I ^ k) :
-    ∀ b ∈ I ^ n, b * a ∈ I ^ m := fun b hb =>
+    ∀ b ∈ I ^ n, b * a ∈ I ^ m := fun b hb ↦
   Ideal.pow_le_pow_right hm (by rw [pow_add]; exact mul_comm a b ▸ Ideal.mul_mem_mul ha hb)
 
-/-- For `m ≤ n`, multiplication by `1` carries `Iⁿ` into `Iᵐ`. -/
-theorem one_mem_pow_of_le {m n : ℕ} (h : m ≤ n) : ∀ b ∈ I ^ n, b * 1 ∈ I ^ m := fun b hb => by
+/-- For `m ≤ n`, multiplication by `1` takes `Iⁿ` into `Iᵐ`. -/
+theorem one_mem_pow_of_le {m n : ℕ} (h : m ≤ n) : ∀ b ∈ I ^ n, b * 1 ∈ I ^ m := fun b hb ↦ by
   simpa using Ideal.pow_le_pow_right h hb
 
 variable (p : ℕ)
 
-/-- `Hᵖ(X, Iⁿ F)`, as an `A`-module. -/
+/-- The `A`-module `Hᵖ(X, Iⁿ F)`. -/
 abbrev cohomologyIdealPower (n : ℕ) : ModuleCat.{u + 1} A :=
   cohomologyRes φ p (idealMultiple φ F (I ^ n))
 
-/-- The transition map `Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵐ F)` for `m ≤ n`. -/
+/-- The map `Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵐ F)` for `m ≤ n`. -/
 abbrev cohomologyIdealPowerTr {m n : ℕ} (h : m ≤ n) :
     cohomologyIdealPower φ F I p n →ₗ[A] cohomologyIdealPower φ F I p m :=
   cohomologyResMap φ p (idealMultipleMap φ F (I ^ m) 1 (one_mem_pow_of_le I h))
 
-/-- The map `Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, F)` induced by the inclusion. -/
+/-- The map `Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, F)`. -/
 abbrev cohomologyIdealPowerProj (n : ℕ) :
     cohomologyIdealPower φ F I p n →ₗ[A] cohomologyRes φ p F :=
   cohomologyResMap φ p (idealMultipleι φ F (I ^ n))
 
-/-- Composition of the cohomology of two multiplication maps, read on elements. -/
+/-- The composite of the maps on cohomology of `a : J F ⟶ K F` and `b : K F ⟶ L F` is that of `a b`.
+-/
 theorem cohomologyResMap_idealMultipleMap_comp_apply {J K L : Ideal A} (a b : A)
     (h : ∀ c ∈ J, c * a ∈ K) (h' : ∀ c ∈ K, c * b ∈ L) (h'' : ∀ c ∈ J, c * (a * b) ∈ L)
     (x : cohomologyRes φ p (idealMultiple φ F J)) :
@@ -177,8 +136,8 @@ theorem cohomologyResMap_idealMultipleMap_comp_apply {J K L : Ideal A} (a b : A)
       cohomologyResMap φ p (idealMultipleMap φ F L (a * b) h'') x := by
   rw [cohomologyResMap_comp_apply, idealMultipleMap_comp]
 
-/-- **The multiplication map `J ⊗ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵏ⁺ⁿ F)`** for an ideal `J ⊆ Iᵏ`: `a ⊗ x`
-goes to the cohomology class of `x` multiplied by `a`, as a bilinear map. -/
+/-- For an ideal `J ⊆ Iᵏ`, the bilinear map `J × Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵏ⁺ⁿ F)` that takes `(a, x)` to
+the product of `x` with `a`. -/
 def cohomologyIdealPowerMul (k n : ℕ) {J : Ideal A} (hJ : J ≤ I ^ k) :
     ↥J →ₗ[A] cohomologyIdealPower φ F I p n →ₗ[A] cohomologyIdealPower φ F I p (k + n) where
   toFun a := cohomologyResMap φ p
@@ -188,10 +147,10 @@ def cohomologyIdealPowerMul (k n : ℕ) {J : Ideal A} (hJ : J ≤ I ^ k) :
     exact congrArg (cohomologyResMap φ p)
       (idealMultipleMap_congr _ _ _ (Submodule.coe_add a a') _ _)
   map_smul' r a := by
-    refine LinearMap.ext fun x => ?_
+    refine LinearMap.ext fun x ↦ ?_
     have e : ((r • a : ↥J) : A) = r * (a : A) := Submodule.coe_smul r a
-    refine (congrArg (fun g => cohomologyResMap φ p g x) (idealMultipleMap_congr φ F _ e _
-      (fun b hb => by
+    refine (congrArg (fun g ↦ cohomologyResMap φ p g x) (idealMultipleMap_congr φ F _ e _
+      (fun b hb ↦ by
         rw [← mul_assoc]
         exact mul_mem_pow_of_le I le_rfl (hJ a.2) _ (Ideal.mul_mem_right r _ hb)))).trans ?_
     rw [idealMultipleMap_mul_left φ F _ r (a : A)
@@ -199,16 +158,15 @@ def cohomologyIdealPowerMul (k n : ℕ) {J : Ideal A} (hJ : J ≤ I ^ k) :
       cohomologyResMap_globalSmul, map_smul]
     rfl
 
-/-- `cohomologyIdealPowerMul` sends `a ⊗ x` to the cohomology of multiplication by `a`
-applied to `x`. -/
+/-- The map `cohomologyIdealPowerMul` takes `(a, x)` to the image of `x` under multiplication by
+`a`. -/
 theorem cohomologyIdealPowerMul_apply {k n : ℕ} {J : Ideal A} (hJ : J ≤ I ^ k) (a : ↥J)
     (x : cohomologyIdealPower φ F I p n) :
     cohomologyIdealPowerMul φ F I p k n hJ a x = cohomologyResMap φ p
       (idealMultipleMap φ F (I ^ (k + n)) (a : A) (mul_mem_pow_of_le I le_rfl (hJ a.2))) x :=
   rfl
 
-/-- Two multiplication maps by the same function into equal degrees agree, as elements of
-`Σ n, Hᵖ(X, Iⁿ F)`. -/
+/-- Multiplication by `a` into `Hᵖ(X, Iᵐ F)` and into `Hᵖ(X, Iᵐ' F)` agree for `m = m'`. -/
 theorem sigma_cohomologyResMap_idealMultipleMap_congr {J : Ideal A} {m m' : ℕ} (e : m = m')
     (a : A) (h : ∀ b ∈ J, b * a ∈ I ^ m) (h' : ∀ b ∈ J, b * a ∈ I ^ m')
     (x : cohomologyRes φ p (idealMultiple φ F J)) :
@@ -217,21 +175,19 @@ theorem sigma_cohomologyResMap_idealMultipleMap_congr {J : Ideal A} {m m' : ℕ}
       ⟨m', cohomologyResMap φ p (idealMultipleMap φ F (I ^ m') a h') x⟩ := by
   subst e; rfl
 
-/-- The `k`-th power of the image of `I` under the identity is contained in `Iᵏ`. -/
+/-- The `k`-th power of the image of `I` under the identity lies in `Iᵏ`. -/
 theorem map_id_pow_le (k : ℕ) : (I.map (RingHom.id A)) ^ k ≤ I ^ k := by
   rw [Ideal.map_id]
 
-/-- **The system `n ↦ Hᵖ(X, Iⁿ F)` over `Hᵖ(X, F)`, as a Rees system for `⨁ₙ Iⁿ`.**  The
-transition maps and the projection are induced by the inclusions `Iⁿ F ⊆ Iᵐ F ⊆ F`, and the
-multiplication maps by multiplication by the elements of the powers of `I`. -/
+/-- The modules `Hᵖ(X, Iⁿ F)` over `Hᵖ(X, F)` as a Rees system for `⨁ₙ Iⁿ`. -/
 def cohomologyIdealPowerSystem :
-    ReesSystem (RingHom.id A) I (fun n => cohomologyIdealPower φ F I p n)
+    ReesSystem (RingHom.id A) I (fun n ↦ cohomologyIdealPower φ F I p n)
       (cohomologyRes φ p F) where
-  tr := fun {_ _} h => cohomologyIdealPowerTr φ F I p h
+  tr := fun {_ _} h ↦ cohomologyIdealPowerTr φ F I p h
   tr_tr h₁ h₂ x :=
     (cohomologyResMap_idealMultipleMap_comp_apply φ F p 1 1 _ _
-      (fun c hc => by rw [mul_one]; exact one_mem_pow_of_le I (h₁.trans h₂) c hc) x).trans
-      (congrArg (fun g => cohomologyResMap φ p g x)
+      (fun c hc ↦ by rw [mul_one]; exact one_mem_pow_of_le I (h₁.trans h₂) c hc) x).trans
+      (congrArg (fun g ↦ cohomologyResMap φ p g x)
         (idealMultipleMap_congr φ F _ (mul_one 1) _ _))
   proj n := cohomologyIdealPowerProj φ F I p n
   proj_tr h x := by
@@ -253,10 +209,10 @@ def cohomologyIdealPowerSystem :
     rw [key, ← cohomologyResMap_comp_apply]
     refine (congrArg (cohomologyResMap φ p (idealMultipleFactor φ F (I ^ k) ha)) hx).trans ?_
     exact map_zero _
-  tr_of_eq := fun {_ _} h e x => by
+  tr_of_eq := fun {_ _} h e x ↦ by
     subst e
     refine congrArg (Sigma.mk _) ?_
-    refine (congrArg (fun g => cohomologyResMap φ p g x)
+    refine (congrArg (fun g ↦ cohomologyResMap φ p g x)
       (idealMultipleMap_one φ F (one_mem_pow_of_le I h))).trans ?_
     exact cohomologyResMap_id_apply φ p x
   mul_zero_eq_smul n a x := by
@@ -271,7 +227,7 @@ def cohomologyIdealPowerSystem :
     refine Eq.trans ?_ (cohomologyResMap_idealMultipleMap_comp_apply φ F p (b : A) (a : A)
       (mul_mem_pow_of_le I le_rfl b.2) (mul_mem_pow_of_le I le_rfl a.2)
       (mul_mem_pow_of_le I hassoc (hc.trans (mul_comm _ _) ▸ c.2)) x).symm
-    exact congrArg (fun g => cohomologyResMap φ p g x)
+    exact congrArg (fun g ↦ cohomologyResMap φ p g x)
       (idealMultipleMap_congr φ F _ (hc.trans (mul_comm _ _)) _ _)
 
 end Multiplication
@@ -282,48 +238,46 @@ section ReesModule
 
 variable (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A)
 
-/-- **The `𝒪_X`-module `⨁ₙ Iⁿ F`**, the coproduct of the modules `Iⁿ F`. -/
+/-- The module `⨁ₙ Iⁿ F`. -/
 abbrev reesModule : Modules.{u, u} B S hS X.1 X.2 :=
-  ∐ fun n : ℕ => idealMultiple φ F (I ^ n)
+  ∐ fun n : ℕ ↦ idealMultiple φ F (I ^ n)
 
-/-- The element of `Iⁱ` underlying a homogeneous element of degree `i` of the Rees algebra. -/
+/-- The element of `A` of a homogeneous element of the Rees algebra. -/
 abbrev reesCoeff {i : ℕ} (b : ↥(reesGrading I i)) : A :=
   ((reesGradingEquivPow I i).symm b : A)
 
-/-- The element underlying a homogeneous element of degree `i` lies in `Iⁱ`. -/
+/-- The element of `A` of a homogeneous element of degree `i` lies in `Iⁱ`. -/
 theorem reesCoeff_mem {i : ℕ} (b : ↥(reesGrading I i)) : reesCoeff I b ∈ I ^ i :=
   ((reesGradingEquivPow I i).symm b).2
 
-/-- Multiplication by a homogeneous element `b` of degree `i` of the Rees algebra on
-`⨁ₙ Iⁿ F`: on the summand `Iⁿ F` it is multiplication by the underlying element of `Iⁱ`, landing
-in the summand `Iⁱ⁺ⁿ F`. -/
+/-- Multiplication by a homogeneous element of degree `i` on `⨁ₙ Iⁿ F`, which takes `Iⁿ F` to `Iⁱ⁺ⁿ
+F`. -/
 def reesShift (i : ℕ) (b : ↥(reesGrading I i)) : reesModule φ F I ⟶ reesModule φ F I :=
-  Sigma.desc fun n => idealMultipleMap φ F (I ^ (i + n)) (reesCoeff I b)
+  Sigma.desc fun n ↦ idealMultipleMap φ F (I ^ (i + n)) (reesCoeff I b)
     (mul_mem_pow_of_le I le_rfl (reesCoeff_mem I b)) ≫
-      Sigma.ι (fun n => idealMultiple φ F (I ^ n)) (i + n)
+      Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) (i + n)
 
-/-- On the summand `Iⁿ F`, `reesShift` is multiplication by the underlying element of `Iⁱ`
-followed by the inclusion of the summand `Iⁱ⁺ⁿ F`. -/
+/-- On the summand `Iⁿ F`, multiplication by `b` is the morphism `b : Iⁿ F ⟶ Iⁱ⁺ⁿ F`. -/
 @[reassoc]
 theorem ι_reesShift (i n : ℕ) (b : ↥(reesGrading I i)) :
-    Sigma.ι (fun n => idealMultiple φ F (I ^ n)) n ≫ reesShift φ F I i b =
+    Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n ≫ reesShift φ F I i b =
       idealMultipleMap φ F (I ^ (i + n)) (reesCoeff I b)
         (mul_mem_pow_of_le I le_rfl (reesCoeff_mem I b)) ≫
-        Sigma.ι (fun n => idealMultiple φ F (I ^ n)) (i + n) :=
+        Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) (i + n) :=
   Sigma.ι_comp_desc _ _
 
-/-- A multiplication map into a summand of `⨁ₙ Iⁿ F` depends only on the function and on the
-degree of the summand. -/
+/-- The composite of `a : J F ⟶ Iᵐ F` with the inclusion into `⨁ₙ Iⁿ F` depends only on `a` and `m`.
+-/
 theorem idealMultipleMap_comp_ι_congr {J : Ideal A} {m m' : ℕ} (e : m = m') {a a' : A}
     (ea : a = a') (h : ∀ b ∈ J, b * a ∈ I ^ m) (h' : ∀ b ∈ J, b * a' ∈ I ^ m') :
-    idealMultipleMap φ F (I ^ m) a h ≫ Sigma.ι (fun n => idealMultiple φ F (I ^ n)) m =
-      idealMultipleMap φ F (I ^ m') a' h' ≫ Sigma.ι (fun n => idealMultiple φ F (I ^ n)) m' := by
+    idealMultipleMap φ F (I ^ m) a h ≫ Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) m =
+      idealMultipleMap φ F (I ^ m') a' h' ≫ Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) m' := by
   subst e ea; rfl
 
-/-- `reesShift` is additive in the homogeneous element. -/
+/-- Multiplication by a homogeneous element is additive in the element. -/
 theorem reesShift_add (i : ℕ) (b b' : ↥(reesGrading I i)) :
     reesShift φ F I i (b + b') = reesShift φ F I i b + reesShift φ F I i b' := by
-  refine Sigma.hom_ext _ _ fun n => ?_
+  refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [Preadditive.comp_add, ι_reesShift, ι_reesShift, ι_reesShift, ← Preadditive.add_comp,
     ← idealMultipleMap_add]
   exact idealMultipleMap_comp_ι_congr φ F I rfl
@@ -331,60 +285,58 @@ theorem reesShift_add (i : ℕ) (b b' : ↥(reesGrading I i)) :
 
 /-- Multiplication by the zero element of degree `i` is zero. -/
 theorem reesShift_zero (i : ℕ) : reesShift φ F I i 0 = 0 := by
-  refine Sigma.hom_ext _ _ fun n => ?_
+  refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [comp_zero, ι_reesShift]
   rw [idealMultipleMap_congr φ F _ (show reesCoeff I (0 : ↥(reesGrading I i)) = 0 by
     rw [reesCoeff, LinearEquiv.map_zero]; rfl) _
-    (fun b _ => by rw [mul_zero]; exact Submodule.zero_mem _),
+    (fun b _ ↦ by rw [mul_zero]; exact Submodule.zero_mem _),
     idealMultipleMap_zero, zero_comp]
 
-/-- `reesShift` as an additive map in the homogeneous element. -/
+/-- Multiplication by homogeneous elements of degree `i`, as an additive map. -/
 def reesShiftHom (i : ℕ) : ↥(reesGrading I i) →+ End (reesModule φ F I) where
   toFun b := End.of (reesShift φ F I i b)
   map_zero' := End.ext (reesShift_zero φ F I i)
   map_add' b b' := End.ext (reesShift_add φ F I i b b')
 
-/-- The element underlying the unit of the graded Rees algebra is `1`. -/
+/-- The element of `A` of the unit of the Rees algebra is `1`. -/
 theorem reesCoeff_one :
-    reesCoeff I (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n))) = 1 := by
+    reesCoeff I (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) = 1 := by
   rw [reesCoeff, coe_reesGradingEquivPow_symm]
   simp
 
-/-- Multiplication by the unit of the graded Rees algebra is the identity of `⨁ₙ Iⁿ F`. -/
+/-- Multiplication by the unit of the Rees algebra is the identity. -/
 theorem reesShift_one :
-    reesShift φ F I 0 (GradedMonoid.GOne.one (A := fun n => ↥(reesGrading I n))) = 𝟙 _ := by
-  refine Sigma.hom_ext _ _ fun n => ?_
+    reesShift φ F I 0 (GradedMonoid.GOne.one (A := fun n ↦ ↥(reesGrading I n))) = 𝟙 _ := by
+  refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [ι_reesShift, Category.comp_id]
   refine (idealMultipleMap_comp_ι_congr φ F I (Nat.zero_add n) (reesCoeff_one I) _
     (one_mem_pow_of_le I le_rfl)).trans ?_
   rw [idealMultipleMap_one, Category.id_comp]
 
-/-- Multiplication by a product `b * b'` of homogeneous elements is multiplication by `b'`
-followed by multiplication by `b`. -/
+/-- Multiplication by `b b'` is multiplication by `b'`, followed by multiplication by `b`. -/
 theorem reesShift_mul {i j : ℕ} (b : ↥(reesGrading I i)) (b' : ↥(reesGrading I j)) :
-    reesShift φ F I (i + j) (GradedMonoid.GMul.mul (A := fun n => ↥(reesGrading I n)) b b') =
+    reesShift φ F I (i + j) (GradedMonoid.GMul.mul (A := fun n ↦ ↥(reesGrading I n)) b b') =
       reesShift φ F I j b' ≫ reesShift φ F I i b := by
-  refine Sigma.hom_ext _ _ fun n => ?_
+  refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [ι_reesShift, ι_reesShift_assoc, ι_reesShift, idealMultipleMap_comp_assoc]
   exact idealMultipleMap_comp_ι_congr φ F I (Nat.add_assoc i j n)
     ((ReesSystem.coe_symm_gMul (I := I) b b').trans (mul_comm _ _)) _ _
 
-/-- **The action of the graded Rees algebra `⨁ₙ Iⁿ` on `⨁ₙ Iⁿ F`.** -/
+/-- The action of the graded ring `⨁ₙ Iⁿ` on `⨁ₙ Iⁿ F`. -/
 def reesActionHom : (⨁ n, ↥(reesGrading I n)) →+* End (reesModule φ F I) :=
   DirectSum.toSemiring (reesShiftHom φ F I) (End.ext (reesShift_one φ F I))
-    (fun b b' => End.ext (reesShift_mul φ F I b b'))
+    (fun b b' ↦ End.ext (reesShift_mul φ F I b b'))
 
-/-- A homogeneous element `b` of degree `i` acts on `⨁ₙ Iⁿ F` by `reesShift`. -/
+/-- A homogeneous element acts on `⨁ₙ Iⁿ F` by `reesShift`. -/
 theorem reesActionHom_of {i : ℕ} (b : ↥(reesGrading I i)) :
     reesActionHom φ F I (DirectSum.of _ i b) = End.of (reesShift φ F I i b) :=
   DirectSum.toSemiring_of _ _ _ _ _
 
-/-- **The action of the Rees algebra `A[It]` on `⨁ₙ Iⁿ F`**, through its homogeneous
-decomposition. -/
+/-- The action of the Rees algebra on `⨁ₙ Iⁿ F`. -/
 def reesAction : reesAlgebra I →+* End (reesModule φ F I) :=
   (reesActionHom φ F I).comp (DirectSum.decomposeRingEquiv (reesGrading I)).toRingHom
 
-/-- On the elements of `A` the action of the Rees algebra is multiplication by the functions. -/
+/-- An element `a` of `A` acts on `⨁ₙ Iⁿ F` by multiplication by `φ a`. -/
 theorem reesAction_algebraMap (a : A) :
     reesAction φ F I (algebraMap A (reesAlgebra I) a) =
       End.of (globalSmul _ (φ a) (reesModule φ F I)) := by
@@ -396,26 +348,26 @@ theorem reesAction_algebraMap (a : A) :
   change reesActionHom φ F I (DirectSum.decompose (reesGrading I) (b : reesAlgebra I)) = _
   rw [DirectSum.decompose_coe, reesActionHom_of]
   congr 1
-  refine Sigma.hom_ext _ _ fun n => ?_
+  refine Sigma.hom_ext _ _ fun n ↦ ?_
   rw [ι_reesShift, comp_globalSmul]
   refine (idealMultipleMap_comp_ι_congr φ F I (Nat.zero_add n) hb _
     (mul_mem_pow_of_le I (Nat.le_add_left n 0) (by simp))).trans ?_
   rw [idealMultipleMap_self]
 
-/-- `1 ∈ I⁰`. -/
+/-- The element `1` lies in `I⁰`. -/
 theorem one_mem_pow_zero : (1 : A) ∈ I ^ 0 := by
   simp
 
-/-- The inclusion of `F = I⁰ F` as the degree-zero summand of `⨁ₙ Iⁿ F`. -/
+/-- The inclusion of `F = I⁰ F` in `⨁ₙ Iⁿ F`. -/
 abbrev reesDegreeZero : F ⟶ reesModule φ F I :=
   idealMultipleFactor φ F (I ^ 0) (one_mem_pow_zero I) ≫
-    Sigma.ι (fun n => idealMultiple φ F (I ^ n)) 0
+    Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) 0
 
-/-- Multiplication by `a ∈ Iⁿ`, read in degree `n` of the Rees algebra, carries the degree-zero
-copy of `F` to the multiples by `a` in degree `n`. -/
+/-- For `a ∈ Iⁿ`, multiplication by `a` in degree `n` takes the summand `F` to `Iⁿ F` by `a : F ⟶ Iⁿ
+F`. -/
 theorem reesDegreeZero_reesShift (n : ℕ) {a : A} (ha : a ∈ I ^ n) :
     reesDegreeZero φ F I ≫ reesShift φ F I n (reesGradingEquivPow I n ⟨a, ha⟩) =
-      idealMultipleFactor φ F (I ^ n) ha ≫ Sigma.ι (fun n => idealMultiple φ F (I ^ n)) n := by
+      idealMultipleFactor φ F (I ^ n) ha ≫ Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n := by
   rw [Category.assoc, ι_reesShift, ← Category.assoc]
   have hc : reesCoeff I (reesGradingEquivPow I n ⟨a, ha⟩) = a := by
     simp [reesCoeff]
@@ -426,13 +378,40 @@ theorem reesDegreeZero_reesShift (n : ℕ) {a : A} (ha : a ∈ I ^ n) :
     refine (cancel_mono (idealMultipleι φ F _)).1 ?_
     rw [Category.assoc, idealMultipleMap_ι, idealMultipleFactor_ι_assoc, ← globalSmul_mul,
       idealMultipleFactor_ι, map_one, one_mul, hc]
-  rw [h1]
-  rfl
+  exact congrArg₂ _ h1 rfl
 
-/-- **`⨁ₙ Iⁿ F` is of finite type over the Rees algebra.**  For `F` coherent and an affine étale
-chart `U` of `X`, the sections of `⨁ₙ Iⁿ F` over `U` are generated over `𝒪(U)` by the
-translates under the Rees algebra of finitely many sections in degree zero: the images of
-generators of `F(U)`. -/
+open scoped Classical in
+/-- Let `s` generate `F(U)` over `𝒪(U)`. For `a ∈ Iⁿ` and `t ∈ F(U)`, the section `a t` of the
+summand `Iⁿ F` is a combination of images of elements of `s` under the Rees algebra. -/
+private theorem idealMultipleFactor_comp_ι_mem_span {U : SmallEtale B S hS X.1}
+    {s : Finset (F.val.obj (op U))}
+    (hs : Submodule.span (chartRing B S hS X.1 X.2 U) (s : Set (F.val.obj (op U))) = ⊤)
+    {n : ℕ} {a : A} (ha : a ∈ I ^ n) (t : F.val.obj (op U)) :
+    (idealMultipleFactor φ F (I ^ n) ha ≫
+        Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n).val.app (op U) t ∈
+      Submodule.span (chartRing B S hS X.1 X.2 U)
+        {x | ∃ r, ∃ y ∈ s.image fun t ↦ (reesDegreeZero φ F I).val.app (op U) t,
+          x = (reesAction φ F I r).asHom.val.app (op U) y} := by
+  have ht : t ∈ Submodule.span (chartRing B S hS X.1 X.2 U) (s : Set (F.val.obj (op U))) :=
+    hs ▸ Submodule.mem_top
+  induction ht using Submodule.span_induction with
+  | mem t ht =>
+    refine Submodule.subset_span ⟨(DirectSum.decomposeRingEquiv (reesGrading I)).symm
+      (DirectSum.of _ n (reesGradingEquivPow I n ⟨a, ha⟩)), _,
+      Finset.mem_image_of_mem _ ht, ?_⟩
+    have hr : reesAction φ F I ((DirectSum.decomposeRingEquiv (reesGrading I)).symm
+        (DirectSum.of _ n (reesGradingEquivPow I n ⟨a, ha⟩))) =
+        End.of (reesShift φ F I n (reesGradingEquivPow I n ⟨a, ha⟩)) := by
+      rw [reesAction, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+        RingEquiv.apply_symm_apply, reesActionHom_of]
+    rw [hr, ← reesDegreeZero_reesShift φ F I n ha]
+    rfl
+  | zero => rw [map_zero]; exact Submodule.zero_mem _
+  | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
+  | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
+
+/-- If `F` is coherent, then the sections of `⨁ₙ Iⁿ F` over an affine chart `U` are generated over
+`𝒪(U)` and the Rees algebra by finitely many sections. -/
 theorem exists_finset_span_reesAction_eq_top (hF : IsCoherent B S hS X.1 X.2 F)
     (U : SmallEtale B S hS X.1)
     (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
@@ -443,35 +422,14 @@ theorem exists_finset_span_reesAction_eq_top (hF : IsCoherent B S hS X.1 X.2 F)
   have := moduleFinite_sections_of_isCoherent B S hS X.1 X.2 F hF hU
   obtain ⟨s, hs⟩ := Module.Finite.fg_top (R := chartRing B S hS X.1 X.2 U)
     (M := F.val.obj (op U))
-  refine ⟨s.image fun t => (reesDegreeZero φ F I).val.app (op U) t, ?_⟩
+  refine ⟨s.image fun t ↦ (reesDegreeZero φ F I).val.app (op U) t, ?_⟩
   set P := Submodule.span (chartRing B S hS X.1 X.2 U)
-    {x | ∃ r, ∃ y ∈ s.image fun t => (reesDegreeZero φ F I).val.app (op U) t,
+    {x | ∃ r, ∃ y ∈ s.image fun t ↦ (reesDegreeZero φ F I).val.app (op U) t,
       x = (reesAction φ F I r).asHom.val.app (op U) y}
-  have key : ∀ (n : ℕ) (a : A) (ha : a ∈ I ^ n) (t : F.val.obj (op U)),
-      (idealMultipleFactor φ F (I ^ n) ha ≫
-        Sigma.ι (fun n => idealMultiple φ F (I ^ n)) n).val.app (op U) t ∈ P := by
-    intro n a ha t
-    have ht : t ∈ Submodule.span (chartRing B S hS X.1 X.2 U) (s : Set (F.val.obj (op U))) :=
-      hs ▸ Submodule.mem_top
-    induction ht using Submodule.span_induction with
-    | mem t ht =>
-      refine Submodule.subset_span ⟨(DirectSum.decomposeRingEquiv (reesGrading I)).symm
-        (DirectSum.of _ n (reesGradingEquivPow I n ⟨a, ha⟩)), _,
-        Finset.mem_image_of_mem _ ht, ?_⟩
-      have hr : reesAction φ F I ((DirectSum.decomposeRingEquiv (reesGrading I)).symm
-          (DirectSum.of _ n (reesGradingEquivPow I n ⟨a, ha⟩))) =
-          End.of (reesShift φ F I n (reesGradingEquivPow I n ⟨a, ha⟩)) := by
-        rw [reesAction, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-          RingEquiv.apply_symm_apply, reesActionHom_of]
-      rw [hr, ← reesDegreeZero_reesShift φ F I n ha]
-      rfl
-    | zero => rw [map_zero]; exact Submodule.zero_mem _
-    | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
-    | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
   rw [eq_top_iff]
   rintro y -
   obtain ⟨z, rfl⟩ := (DCAG.Sites.bijective_coproductSectionsMap _
-    (coproductIsCoproduct fun n : ℕ => idealMultiple φ F (I ^ n)) U
+    (coproductIsCoproduct fun n : ℕ ↦ idealMultiple φ F (I ^ n)) U
     (isQuasiCompactObject_of_isAffine B S hS X.1 U hU)).2 y
   induction z using DirectSum.induction_on with
   | zero => rw [map_zero]; exact Submodule.zero_mem _
@@ -479,7 +437,7 @@ theorem exists_finset_span_reesAction_eq_top (hF : IsCoherent B S hS X.1 X.2 F)
     rw [← DirectSum.lof_eq_of (R := ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op U)),
       DCAG.Sites.coproductSectionsMap_lof
-        (Cofan.mk _ (Sigma.ι fun n : ℕ => idealMultiple φ F (I ^ n))) (op U) n t]
+        (Cofan.mk _ (Sigma.ι fun n : ℕ ↦ idealMultiple φ F (I ^ n))) (op U) n t]
     have ht : t ∈ Submodule.span (chartRing B S hS X.1 X.2 U)
         {t | ∃ (a : A) (ha : a ∈ I ^ n) (s : F.val.obj (op U)),
           t = (idealMultipleFactor φ F (I ^ n) ha).val.app (op U) s} :=
@@ -488,17 +446,17 @@ theorem exists_finset_span_reesAction_eq_top (hF : IsCoherent B S hS X.1 X.2 F)
     induction ht using Submodule.span_induction with
     | mem t ht =>
       obtain ⟨a, ha, t', rfl⟩ := ht
-      exact key n a ha t'
+      exact idealMultipleFactor_comp_ι_mem_span φ F I hs ha t'
     | zero => rw [map_zero]; exact Submodule.zero_mem _
     | add x y _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
     | smul γ x _ hx => rw [map_smul]; exact Submodule.smul_mem _ γ hx
   | add z z' hz hz' => rw [map_add]; exact Submodule.add_mem _ hz hz'
 
-/-- `⨁ₙ Iⁿ F` is quasi-coherent when `F` is. -/
+/-- If `F` is quasi-coherent, then so is `⨁ₙ Iⁿ F`. -/
 theorem isQuasicoherentOnSite_reesModule (hF : F.IsQuasicoherentOnSite) :
     (reesModule φ F I).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_coproduct_of_isCartesian B S hS X.1 X.2 _
-    (coproductIsCoproduct fun n : ℕ => idealMultiple φ F (I ^ n)) fun n =>
+    (coproductIsCoproduct fun n : ℕ ↦ idealMultiple φ F (I ^ n)) fun n ↦
       isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _
         (isQuasicoherentOnSite_idealMultiple φ F (I ^ n) hF)
 
@@ -510,24 +468,21 @@ section Comparison
 
 variable (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A) (p : ℕ)
 
-/-- **The comparison `⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)`**, the sum of the cohomology of the
-coproduct inclusions. -/
+/-- The map `⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)`. -/
 def cohomologyReesComparison :
     (⨁ n, cohomologyIdealPower φ F I p n) →ₗ[A] cohomologyRes φ p (reesModule φ F I) :=
-  DirectSum.toModule A ℕ (cohomologyRes φ p (reesModule φ F I)) fun n =>
-    cohomologyResMap φ p (Sigma.ι (fun n => idealMultiple φ F (I ^ n)) n)
+  DirectSum.toModule A ℕ (cohomologyRes φ p (reesModule φ F I)) fun n ↦
+    cohomologyResMap φ p (Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n)
 
-/-- On the summand `Hᵖ(X, Iⁿ F)`, the comparison is the cohomology of the inclusion of `Iⁿ F`
-into `⨁ₙ Iⁿ F`. -/
+/-- On the summand `Hᵖ(X, Iⁿ F)`, the map to `Hᵖ(X, ⨁ₙ Iⁿ F)` is that of the inclusion of `Iⁿ F`. -/
 theorem cohomologyReesComparison_of (n : ℕ) (x : cohomologyIdealPower φ F I p n) :
     cohomologyReesComparison φ F I p (DirectSum.of _ n x) =
-      cohomologyResMap φ p (Sigma.ι (fun n => idealMultiple φ F (I ^ n)) n) x := by
+      cohomologyResMap φ p (Sigma.ι (fun n ↦ idealMultiple φ F (I ^ n)) n) x := by
   rw [← DirectSum.lof_eq_of A, cohomologyReesComparison, DirectSum.toModule_lof]
 
-/-- The cohomology of the projection of `⨁ₙ Iⁿ F` onto a summand reads off the corresponding
-component. -/
+/-- The projection to `Iᵐ F` takes the image of `y` in `Hᵖ(X, ⨁ₙ Iⁿ F)` to the component `y m`. -/
 theorem cohomologyReesComparison_π (y : ⨁ n, cohomologyIdealPower φ F I p n) (m : ℕ) :
-    cohomologyResMap φ p (Sigma.π (fun n => idealMultiple φ F (I ^ n)) m)
+    cohomologyResMap φ p (Sigma.π (fun n ↦ idealMultiple φ F (I ^ n)) m)
       (cohomologyReesComparison φ F I p y) = y m := by
   induction y using DirectSum.induction_on with
   | zero => rw [map_zero, map_zero]; rfl
@@ -540,17 +495,14 @@ theorem cohomologyReesComparison_π (y : ⨁ n, cohomologyIdealPower φ F I p n)
         DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
   | add y y' hy hy' => rw [map_add, map_add, hy, hy', DirectSum.add_apply]
 
-/-- **`⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)` is injective**: each component is recovered through the
-projection onto the corresponding summand. -/
+/-- The map `⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)` is injective. -/
 theorem cohomologyReesComparison_injective :
     Function.Injective (cohomologyReesComparison φ F I p) := by
-  refine (injective_iff_map_eq_zero _).2 fun y hy => DFinsupp.ext fun m => ?_
+  refine (injective_iff_map_eq_zero _).2 fun y hy ↦ DFinsupp.ext fun m ↦ ?_
   rw [← cohomologyReesComparison_π φ F I p y m, hy, map_zero]
   rfl
 
-/-- **The comparison is linear over the Rees algebra**, acting on the source by the graded
-module structure of `cohomologyIdealPowerSystem` and on the target through its action on
-`⨁ₙ Iⁿ F`. -/
+/-- The map `⨁ₙ Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, ⨁ₙ Iⁿ F)` is linear over the Rees algebra. -/
 theorem cohomologyReesComparison_smul (b : ⨁ n, ↥(reesGrading I n))
     (y : ⨁ n, cohomologyIdealPower φ F I p n) :
     letI := (cohomologyIdealPowerSystem φ F I p).gmodule
@@ -583,13 +535,12 @@ section UniformBounds
 
 variable (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A) (p : ℕ)
 
-/-- Multiplication by `a ∈ Iᵏ` on cohomology, as an `A`-linear map
-`Hᵖ(X, Iᵈ F) ⟶ Hᵖ(X, Iᴺ F)` for `N ≤ k + d`. -/
+/-- Multiplication by `a ∈ Iᵏ` as a map `Hᵖ(X, Iᵈ F) ⟶ Hᵖ(X, Iᴺ F)`, for `N ≤ k + d`. -/
 abbrev cohomologyIdealPowerSmul {d N k : ℕ} (hk : N ≤ k + d) (a : A) (ha : a ∈ I ^ k) :
     cohomologyIdealPower φ F I p d →ₗ[A] cohomologyIdealPower φ F I p N :=
   cohomologyResMap φ p (idealMultipleMap φ F (I ^ N) a (mul_mem_pow_of_le I hk ha))
 
-/-- `cohomologyIdealPowerSmul` is additive in the multiplier. -/
+/-- The map `cohomologyIdealPowerSmul` is additive in `a`. -/
 theorem cohomologyIdealPowerSmul_add {d N k : ℕ} (hk : N ≤ k + d) {a a' : A} (ha : a ∈ I ^ k)
     (ha' : a' ∈ I ^ k) (x : cohomologyIdealPower φ F I p d) :
     cohomologyIdealPowerSmul φ F I p hk (a + a') (Ideal.add_mem _ ha ha') x =
@@ -599,7 +550,7 @@ theorem cohomologyIdealPowerSmul_add {d N k : ℕ} (hk : N ≤ k + d) {a a' : A}
     (mul_mem_pow_of_le I hk ha) (mul_mem_pow_of_le I hk ha'), cohomologyResMap_add]
   rfl
 
-/-- Multiplication by `a` followed by multiplication by `b` is multiplication by `a * b`. -/
+/-- Multiplication by `a`, followed by multiplication by `b`, is multiplication by `a b`. -/
 theorem cohomologyIdealPowerSmul_comp {d e N k l : ℕ} (hk : e ≤ k + d) (hl : N ≤ l + e)
     (hkl : N ≤ (k + l) + d) {a b : A} (ha : a ∈ I ^ k) (hb : b ∈ I ^ l)
     (x : cohomologyIdealPower φ F I p d) :
@@ -608,31 +559,31 @@ theorem cohomologyIdealPowerSmul_comp {d e N k l : ℕ} (hk : e ≤ k + d) (hl :
         (by rw [pow_add]; exact Ideal.mul_mem_mul ha hb) x :=
   cohomologyResMap_idealMultipleMap_comp_apply φ F p a b _ _ _ x
 
-/-- `cohomologyIdealPowerSmul` depends only on the multiplier. -/
+/-- The map `cohomologyIdealPowerSmul` depends only on `a`. -/
 theorem cohomologyIdealPowerSmul_congr {d N k : ℕ} (hk : N ≤ k + d) {a a' : A} (e : a = a')
     (ha : a ∈ I ^ k) (ha' : a' ∈ I ^ k) :
     cohomologyIdealPowerSmul φ F I p hk a ha = cohomologyIdealPowerSmul φ F I p hk a' ha' := by
   subst e; rfl
 
-/-- Multiplication by `a` from `Hᵖ(X, Iᵈ F)` to itself is the scalar action of `a`. -/
+/-- Multiplication by `a` from `Hᵖ(X, Iᵈ F)` to itself is the scalar action. -/
 theorem cohomologyIdealPowerSmul_self {d k : ℕ} (hk : d ≤ k + d) {a : A} (ha : a ∈ I ^ k)
     (x : cohomologyIdealPower φ F I p d) :
     cohomologyIdealPowerSmul φ F I p hk a ha x = a • x := by
   rw [cohomologyIdealPowerSmul, idealMultipleMap_self, cohomologyResMap_globalSmul]
 
-/-- Multiplication by `a` followed by the transition map is multiplication by `a`. -/
+/-- Multiplication by `a` commutes with the maps `Hᵖ(X, Iⁿ F) ⟶ Hᵖ(X, Iᵐ F)`. -/
 private theorem cohomologyIdealPowerTr_smul {d N N' k : ℕ} (h : N ≤ N') (hk : N' ≤ k + d)
     (hk' : N ≤ k + d) {a : A} (ha : a ∈ I ^ k) (x : cohomologyIdealPower φ F I p d) :
     cohomologyIdealPowerTr φ F I p h (cohomologyIdealPowerSmul φ F I p hk a ha x) =
       cohomologyIdealPowerSmul φ F I p hk' a ha x := by
   have htr : ∀ z, cohomologyIdealPowerTr φ F I p h z =
-      cohomologyIdealPowerSmul φ F I p (show N ≤ 0 + N' by omega) 1 (one_mem_pow_zero I) z :=
-    fun _ => rfl
-  rw [htr, cohomologyIdealPowerSmul_comp φ F I p _ _ (show N ≤ (k + 0) + d by omega),
+      cohomologyIdealPowerSmul φ F I p (show N ≤ 0 + N' by lia) 1 (one_mem_pow_zero I) z :=
+    fun _ ↦ rfl
+  rw [htr, cohomologyIdealPowerSmul_comp φ F I p _ _ (show N ≤ (k + 0) + d by lia),
     cohomologyIdealPowerSmul_congr φ F I p _ (mul_one a) _ ha]
 
-/-- If multiplication of `w` by `g * e` lands in `P` for all `g ∈ J`, `e ∈ K`, then so does
-multiplication by every element of `J * K`. -/
+/-- If `P` contains the products of `w` with `g e` for `g ∈ J` and `e ∈ K`, then it contains those
+with the elements of `J K`. -/
 private theorem cohomologyIdealPowerSmul_mem_of_mem_mul {d N k : ℕ} (hk : N ≤ k + d)
     {J K : Ideal A} (hJK : J * K ≤ I ^ k) (P : Submodule A (cohomologyIdealPower φ F I p N))
     (w : cohomologyIdealPower φ F I p d)
@@ -645,9 +596,9 @@ private theorem cohomologyIdealPowerSmul_mem_of_mem_mul {d N k : ℕ} (hk : N �
     rw [cohomologyIdealPowerSmul_add φ F I p _ (hJK hr) (hJK hr')]
     exact Submodule.add_mem _ h h'
 
-/-- **The degree argument.**  If `⨁ₙ Hᵖ(X, Iⁿ F)` is generated by homogeneous elements of
-degrees at most `c`, then every element of `Hᵖ(X, Iᴺ F)`, `N ≥ c`, is a sum of multiples by
-elements of `Iᴺ⁻ᶜ` of elements of `Hᵖ(X, Iᶜ F)`. -/
+/-- Suppose that `⨁ₙ Hᵖ(X, Iⁿ F)` is generated by homogeneous elements of degree at most `c`. For `N
+≥ c` the module `Hᵖ(X, Iᴺ F)` is generated by the products of elements of `Iᴺ⁻ᶜ` and `Hᵖ(X, Iᶜ F)`.
+-/
 theorem mem_span_cohomologyIdealPowerSmul {t c : ℕ} (d : Fin t → ℕ)
     (x : ∀ i, cohomologyIdealPower φ F I p (d i)) (hd : ∀ i, d i ≤ c)
     (hgen : ∀ n, (⊤ : Submodule A (cohomologyIdealPower φ F I p n)) ≤
@@ -655,30 +606,29 @@ theorem mem_span_cohomologyIdealPowerSmul {t c : ℕ} (d : Fin t → ℕ)
     {N : ℕ} (hcN : c ≤ N) (y : cohomologyIdealPower φ F I p N) :
     y ∈ Submodule.span A {z | ∃ (a : A) (ha : a ∈ I ^ (N - c))
       (w : cohomologyIdealPower φ F I p c),
-        z = cohomologyIdealPowerSmul φ F I p (show N ≤ (N - c) + c by omega) a ha w} := by
+        z = cohomologyIdealPowerSmul φ F I p (show N ≤ (N - c) + c by lia) a ha w} := by
   set P := Submodule.span A {z | ∃ (a : A) (ha : a ∈ I ^ (N - c))
       (w : cohomologyIdealPower φ F I p c),
-        z = cohomologyIdealPowerSmul φ F I p (show N ≤ (N - c) + c by omega) a ha w}
-  refine (iSup_le fun i => Submodule.span_le.2 ?_) (hgen N Submodule.mem_top)
+        z = cohomologyIdealPowerSmul φ F I p (show N ≤ (N - c) + c by lia) a ha w}
+  refine (iSup_le fun i ↦ Submodule.span_le.2 ?_) (hgen N Submodule.mem_top)
   rintro _ ⟨a, rfl⟩
   have ha : (a : A) ∈ I ^ (N - d i) := map_id_pow_le I _ a.2
-  have hN : N ≤ (N - d i) + d i := by omega
+  have hN : N ≤ (N - d i) + d i := by lia
   change cohomologyIdealPowerTr φ F I p hN
     (cohomologyIdealPowerSmul φ F I p le_rfl (a : A) ha (x i)) ∈ P
   rw [cohomologyIdealPowerTr_smul φ F I p hN le_rfl hN ha]
   have hJK : I ^ (c - d i) * I ^ (N - c) ≤ I ^ (N - d i) := by
-    rw [← pow_add, show c - d i + (N - c) = N - d i by have := hd i; omega]
-  refine cohomologyIdealPowerSmul_mem_of_mem_mul φ F I p _ hJK P (x i) (fun g hg e he => ?_)
+    rw [← pow_add, show c - d i + (N - c) = N - d i by have := hd i; lia]
+  refine cohomologyIdealPowerSmul_mem_of_mem_mul φ F I p _ hJK P (x i) (fun g hg e he ↦ ?_)
     (show (a : A) ∈ _ from by
-      rw [← pow_add, show c - d i + (N - c) = N - d i by have := hd i; omega]; exact ha)
-  rw [← cohomologyIdealPowerSmul_comp φ F I p (show c ≤ (c - d i) + d i by omega)
-    (show N ≤ (N - c) + c by omega) (by have := hd i; omega) hg he]
+      rw [← pow_add, show c - d i + (N - c) = N - d i by have := hd i; lia]; exact ha)
+  rw [← cohomologyIdealPowerSmul_comp φ F I p (show c ≤ (c - d i) + d i by lia)
+    (show N ≤ (N - c) + c by lia) (by have := hd i; lia) hg he]
   exact Submodule.subset_span ⟨e, he, _, rfl⟩
 
-/-- **The uniform bounds from finiteness over the Rees algebra.**  If `⨁ₙ Hᵖ(X, Iⁿ F)` is a finite
-module over the Rees algebra of an ideal `I` of a Noetherian ring, there is a `c` such that
-`Iᵐ ⊗ Hᵖ(X, Iᶜ F) ⟶ Hᵖ(X, Iᵐ⁺ᶜ F)` is surjective for all `m`, and the image of
-`Hᵖ(X, Iᴺ F) ⟶ Hᵖ(X, Iⁿ F)` lies in `Iᴺ⁻ⁿ⁻ᶜ Hᵖ(X, Iⁿ F)` whenever `n + c ≤ N`. -/
+/-- Suppose that `A` is Noetherian and `⨁ₙ Hᵖ(X, Iⁿ F)` finite over the Rees algebra. There is a `c`
+such that `Iᵐ ⊗ Hᵖ(X, Iᶜ F) ⟶ Hᵖ(X, Iᵐ⁺ᶜ F)` is surjective for all `m`, and the image of `Hᵖ(X, Iᴺ
+F)` in `Hᵖ(X, Iⁿ F)` lies in `Iᴺ⁻ⁿ⁻ᶜ Hᵖ(X, Iⁿ F)` for `n + c ≤ N`. -/
 theorem exists_cohomologyIdealPower_bounds_of_isReesFinite
     [IsNoetherianRing A] (h : (cohomologyIdealPowerSystem φ F I p).IsReesFinite) :
     ∃ c : ℕ, (∀ m : ℕ, Function.Surjective
@@ -689,37 +639,37 @@ theorem exists_cohomologyIdealPower_bounds_of_isReesFinite
   obtain ⟨t, d, x, -, hgen⟩ := ReesSystem.isNoetherianSystem_of_isReesFinite _ h
     (IdealPowerSystem.topSubsystem _)
   set c := Finset.univ.sup d
-  have hd : ∀ i, d i ≤ c := fun i => Finset.le_sup (Finset.mem_univ i)
-  have hspan : ∀ {N : ℕ} (hcN : c ≤ N) (y : cohomologyIdealPower φ F I p N), _ :=
-    fun {N} hcN y => mem_span_cohomologyIdealPowerSmul φ F I p d x hd hgen (N := N) hcN y
-  refine ⟨c, fun m => ?_, fun n N hnN hcN => ?_⟩
+  have hd : ∀ i, d i ≤ c := fun i ↦ Finset.le_sup (Finset.mem_univ i)
+  refine ⟨c, fun m ↦ ?_, fun n N hnN hcN ↦ ?_⟩
   · rw [← LinearMap.range_eq_top]
-    refine eq_top_iff.2 fun y _ => ?_
-    refine Submodule.span_le.2 ?_ (hspan (by omega : c ≤ m + c) y)
+    refine eq_top_iff.2 fun y _ ↦ ?_
+    refine Submodule.span_le.2 ?_ (mem_span_cohomologyIdealPowerSmul φ F I p d x hd hgen
+      (Nat.le_add_left c m) y)
     rintro _ ⟨a, ha, w, rfl⟩
     have ha' : a ∈ I ^ m := by rwa [Nat.add_sub_cancel] at ha
     exact ⟨⟨a, ha'⟩ ⊗ₜ w, by rw [TensorProduct.lift.tmul]; rfl⟩
   · rintro _ ⟨y, rfl⟩
-    have hy := hspan (show c ≤ N by omega) y
+    have hy := mem_span_cohomologyIdealPowerSmul φ F I p d x hd hgen
+      ((Nat.le_add_left c n).trans hcN) y
     set T := I ^ (N - n - c) • (⊤ : Submodule A (cohomologyIdealPower φ F I p n))
     refine (Submodule.span_le.2 ?_ : _ ≤ Submodule.comap
       (cohomologyIdealPowerTr φ F I p hnN) T) hy
     rintro _ ⟨a, ha, w, rfl⟩
     have hJK : I ^ n * I ^ (N - n - c) ≤ I ^ (N - c) := by
-      rw [← pow_add, show n + (N - n - c) = N - c by omega]
+      rw [← pow_add, show n + (N - n - c) = N - c by lia]
     change cohomologyIdealPowerTr φ F I p hnN _ ∈ T
-    rw [cohomologyIdealPowerTr_smul φ F I p hnN _ (show n ≤ (N - c) + c by omega)]
-    refine cohomologyIdealPowerSmul_mem_of_mem_mul φ F I p _ hJK T w (fun g hg e he => ?_)
-      (show a ∈ _ from by rw [← pow_add, show n + (N - n - c) = N - c by omega]; exact ha)
-    rw [← cohomologyIdealPowerSmul_comp φ F I p (show n ≤ n + c by omega)
-      (show n ≤ (N - n - c) + n by omega) (by omega) hg he, cohomologyIdealPowerSmul_self]
+    rw [cohomologyIdealPowerTr_smul φ F I p hnN _ (show n ≤ (N - c) + c by lia)]
+    refine cohomologyIdealPowerSmul_mem_of_mem_mul φ F I p _ hJK T w (fun g hg e he ↦ ?_)
+      (show a ∈ _ from by rw [← pow_add, show n + (N - n - c) = N - c by lia]; exact ha)
+    rw [← cohomologyIdealPowerSmul_comp φ F I p (show n ≤ n + c by lia)
+      (show n ≤ (N - n - c) + n by lia) (by lia) hg he, cohomologyIdealPowerSmul_self]
     exact Submodule.smul_mem_smul he Submodule.mem_top
 
 end UniformBounds
 
 end AlgebraicGeometry.Space
 
-/-! ### Stacks 08AW and 08AX over an affine object of the site -/
+/-! ### Finiteness over an affine base -/
 
 namespace AlgebraicGeometry.Space
 
@@ -731,9 +681,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V : BigFppf
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {A : Type u} [CommRing A]
   (α : A ≃+* Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) {X : AlgebraicSpaces B S hS}
 
-/-- The cohomology of `⨁ₙ Iⁿ F` is a finite module over the Rees algebra, by Stacks 08AT, for a
-proper morphism to an affine object `V` of the site whose functions are identified with the
-Noetherian ring `A` by `α`; `φ` is the resulting map from `A` to the global functions of `X`. -/
+/-- Let `X` be proper over an affine scheme with Noetherian ring `A` and `F` coherent. Then
+`Hᵖ(X, ⨁ₙ Iⁿ F)` is a finite module over the Rees algebra. -/
 theorem moduleFinite_cohomology_reesModule_of_isAffine [IsNoetherianRing A]
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+* ↥(GlobalSectionRing
@@ -746,8 +695,8 @@ theorem moduleFinite_cohomology_reesModule_of_isAffine [IsNoetherianRing A]
       ((spaceCohomology B S hS X p).obj (reesModule φ F I)) := by
   have h := moduleFinite_cohomology_of_isProper_of_algebra_of_isAffine B S hS A α (reesAlgebra I)
     f hf (reesModule φ F I) (isQuasicoherentOnSite_reesModule _ F I hF.toIsQuasicoherentOnSite)
-    (reesAction φ F I) (fun a => by rw [reesAction_algebraMap, hφ])
-    (fun U hU => exists_finset_span_reesAction_eq_top _ F I hF U hU) p
+    (reesAction φ F I) (fun a ↦ by rw [reesAction_algebraMap, hφ])
+    (fun U hU ↦ exists_finset_span_reesAction_eq_top _ F I hF U hU) p
   let := (spaceCohomology B S hS X p).endActionModule (reesAction φ F I)
   let := (spaceCohomology B S hS X p).endActionModule (reesActionHom φ F I)
   let e := (DirectSum.decomposeRingEquiv (reesGrading I)).toRingHom
@@ -758,14 +707,12 @@ theorem moduleFinite_cohomology_reesModule_of_isAffine [IsNoetherianRing A]
       _ _ ((spaceCohomology B S hS X p).endActionModule (reesAction φ F I))
       ((spaceCohomology B S hS X p).endActionModule (reesActionHom φ F I)) :=
     { toFun := id
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
   exact (l.finite_iff_of_bijective Function.bijective_id).1 h
 
-/-- **Stacks 08AW over an affine object of the site**: for a proper morphism `f : X ⟶ V` to an
-affine object whose functions are identified with the Noetherian ring `A`, an ideal `I ⊆ A` and a
-coherent `𝒪_X`-module `F`, the graded module `⨁ₙ Hᵖ(X, Iⁿ F)` is finite over the Rees algebra. -/
-@[sga "2 XII 5.8" "(ii), special case"]
+/-- Let `X` be proper over an affine scheme with Noetherian ring `A` and `F` coherent. Then
+`⨁ₙ Hᵖ(X, Iⁿ F)` is finite over the Rees algebra. -/
 theorem isReesFinite_cohomologyIdealPowerSystem_of_isAffine [IsNoetherianRing A]
     (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
     (φ : A →+* ↥(GlobalSectionRing
@@ -789,5 +736,3 @@ theorem isReesFinite_cohomologyIdealPowerSystem_of_isAffine [IsNoetherianRing A]
 end OverAffine
 
 end AlgebraicGeometry.Space
-
-end

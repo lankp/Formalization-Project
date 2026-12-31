@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjTripleVeroneseMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
@@ -10,54 +11,17 @@ public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassi
 public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# A Veronese restriction classifies the same morphism, and clause (3) implies clause (4)
+# A Veronese restriction classifies the same morphism
 
-Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)` and `Y` a scheme. A triple
-`(d, L, ψ)` over `Y` — an integer `d ≥ 1`, an invertible `𝒪_Y`-module `L` and a graded ring map
-`ψ : A^{(d)} ⟶ Γ_*(Y, L)` whose degree-`d` values generate `L` — classifies a morphism
-`Y ⟶ X` by [Stacks, Tag 01N8]. For a weight `k ≥ 1` the *Veronese restriction*
-`(kd, L^{⊗ k}, ψ|_{A^{(kd)}})` is again such a triple.
-
-The result proved here is that the Veronese restriction classifies **the same morphism**, and the
-consequence drawn from it is the implication (3) ⇒ (4) of [Stacks, Tag 01NB]: two triples whose
-Veronese restrictions at weights `a` and `a'` with `ad = a'd'` are carried into one another by an
-isomorphism `β : L^{⊗ a} ≅ (L')^{⊗ a'}` classify the same morphism `Y ⟶ X`.
+Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring and `X = Proj(A)`. A triple `(d, L, ψ)` over a scheme `Y`
+and its Veronese restriction `(kd, L^{⊗ k}, ψ|_{A^{(kd)}})`, for `k ≥ 1`, classify the same morphism
+`Y ⟶ X`. Two triples classify the same morphism if an isomorphism `L^{⊗ a} ≅ (L')^{⊗ a'}` with `ad =
+a'd'` carries one Veronese restriction to the other ([Stacks, Tag 01NB], (3) ⇒ (4)).
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjTripleVeroneseMorphism.classifyingMorphism_veroneseRestrict`:
-  **the Veronese restriction of a triple classifies the same morphism `Y ⟶ Proj(A)`.**
-
-The converse implication (4) ⇒ (1), which closes the cycle of the tag, is
-`DCAG.AlgebraicGeometry.ProjTripleMorphismConverse.agreeAtLcm_of_sameMorphism`; it consumes
-`classifyingMorphism_veroneseRestrict` below for the same reduction to a common weight.
-
-## Implementation notes
-
-**Why the comparison of the two classified morphisms is made directly and not through a
-compatible pair.** The morphism classified by a triple is the first component of the unique pair
-`(φ, α)` of [Stacks, Tag 01N8], so the natural route to
-`classifyingMorphism_veroneseRestrict` is to exhibit a pair for the restricted triple whose first
-component is the one of the original. That route needs `α^{⊗ k}` and the degree-one clause of
-`DCAG.AlgebraicGeometry.MorphismToProjUniversal.IsCompatible` for it, which is the tensor-power
-square `α^{⊗ k}(ψ^d_φ(x)) = ψ(x)` in degree `k` — not available, see the implementation notes of
-`library/SchemeTheory/ConstructionsOfSchemes/Constructions/ProjTripleClassifyingMorphism.lean`. The
-route taken
-instead uses only the *morphism* half of the uniqueness assertion,
-`DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq`, which mentions no tensor
-power of `α`: the two morphisms are compared over the cover of `Y` by the nonvanishing opens
-`Y_{ψ(f)}`, `f ∈ A_d`, and on `Y_{ψ(f)}` both factor through the affine open `D₊(f)`, where they
-are determined by their ring maps on the fractions `a/f^n`.
-
-**The degree mismatch, and how `f ^ k` closes it.** The local identity
-`ψ(a)|_V = φ^♯(a/f^n) · ψ(f)^n|_V` of [Stacks, Tag 01N8] is available for the restricted triple
-only at the homogeneous elements of degree `kd`, and for the original triple only at those of
-degree `d`. The two meet at `f ^ k` for `f` of degree `d`: the standard opens `D₊(f ^ k)` and
-`D₊(f)` coincide (`AlgebraicGeometry.Proj.basicOpen_pow`), the fraction `a/f^n` of `A_{(f)}` is
-the fraction `a f^{(k-1)n} / (f^k)^n` of `A_{(f^k)}`
-(`AlgebraicGeometry.Proj.awayMap_awayToSection`), and the local identity of the original triple at
-`a` becomes the local identity at `a f^{(k-1)n}` after multiplying through by `ψ(f)^{(k-1)n}`.
-Since `ψ(f)^{kn}` is nonvanishing on `Y_{ψ(f)}`, the two ring maps agree there.
+* `DCAG.AlgebraicGeometry.ProjTripleVeroneseMorphism.classifyingMorphism_veroneseRestrict`: The
+  Veronese restriction of a triple at a weight `k ≥ 1` classifies the same morphism `Y ⟶ Proj(A)`.
 
 ## References
 
@@ -99,13 +63,9 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-! ### Two morphisms into `Proj A` that agree on a cover by standard opens -/
 
-/-- **Two morphisms `Y ⟶ Proj A` are equal as soon as they agree on a cover by preimages of
-standard opens `D₊(f)` with `f` homogeneous of one positive degree `d`.** This is the morphism
-half of the uniqueness assertion of [Stacks, Tag 01N8] with neither morphism required to factor
-through `U_d` and with the preimages required only to *contain* the covering opens: both
-morphisms restrict to morphisms `W f ⟶ D₊(f)`, the target is affine
-(`AlgebraicGeometry.Proj.isAffineOpen_basicOpen`), so the restrictions are determined by the ring
-maps, and the `W f` cover `Y`. -/
+/-- Two morphisms `Y ⟶ Proj A` are equal if there are opens `W f`, for `f` homogeneous of one
+positive degree `d`, that cover `Y`, such that both morphisms map `W f` into `D₊(f)` and induce the
+same ring map there. -/
 theorem eq_of_appLE_eq_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj 𝒜} (hd : 0 < d)
     {W : 𝒜 d → Y.Opens} (hcover : ⨆ f : 𝒜 d, W f = ⊤)
     (hW : ∀ f : 𝒜 d, W f ≤ ξ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
@@ -114,7 +74,7 @@ theorem eq_of_appLE_eq_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj 𝒜} (hd
       ξ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW f)
         = ξ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f)) :
     ξ = ξ' := by
-  refine Scheme.hom_ext_of_forall _ _ fun p => ?_
+  refine Scheme.hom_ext_of_forall _ _ fun p ↦ ?_
   obtain ⟨f, hf⟩ := Opens.mem_iSup.mp (hcover ▸ (Opens.mem_top p : p ∈ (⊤ : Y.Opens)))
   refine ⟨W f, hf, ?_⟩
   have haff : IsAffine (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)).toScheme :=
@@ -123,9 +83,7 @@ theorem eq_of_appLE_eq_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj 𝒜} (hd
   refine congrArg (· ≫ _) (AlgebraicGeometry.ext_of_isAffine ?_)
   simp only [Scheme.Hom.resLE_app_top, happ f]
 
-/-- **`eq_of_appLE_eq_of_cover` with the ring maps compared on the fractions `a/f^n` alone.**
-These exhaust `A_{(f)}` by `HomogeneousLocalization.Away.mk_surjective`, and they are the
-elements for which the degreewise identity of [Stacks, Tag 01N8] gives the value of `φ^♯`. -/
+/-- `eq_of_appLE_eq_of_cover` with the ring maps compared on the fractions `a/f^n`. -/
 theorem eq_of_appLE_eq_on_away_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj 𝒜} (hd : 0 < d)
     {W : 𝒜 d → Y.Opens} (hcover : ⨆ f : 𝒜 d, W f = ⊤)
     (hW : ∀ f : 𝒜 d, W f ≤ ξ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A))
@@ -136,7 +94,7 @@ theorem eq_of_appLE_eq_on_away_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj �
         = ξ'.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) (W f) (hW' f)
           (AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A) (Away.mk 𝒜 f.2 n a ha))) :
     ξ = ξ' := by
-  refine eq_of_appLE_eq_of_cover 𝒜 hd hcover hW hW' fun f => ?_
+  refine eq_of_appLE_eq_of_cover 𝒜 hd hcover hW hW' fun f ↦ ?_
   ext z
   obtain ⟨n, a, ha, hmk⟩ := Away.mk_surjective 𝒜 f.2
     ((AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 (f : A) f.2 hd).inv z)
@@ -149,21 +107,14 @@ theorem eq_of_appLE_eq_on_away_of_cover {ξ ξ' : Y ⟶ AlgebraicGeometry.Proj �
 
 /-! ### The fraction `a/f^n` read in `A_{(f^k)}` -/
 
-/-- **Two presentations of one fraction of `A_{(f)}` give the same element.** The degree recorded
-in `HomogeneousLocalization.Away.mk` is part of the numerator-denominator datum but not of the
-class it defines, so a fraction may be presented with the degree of `f` read in any homogeneous
-component containing it. -/
+/-- A fraction of `A_{(f)}` does not depend on the degree that is given to `f`. -/
 theorem away_mk_congr {f : A} {d₁ d₂ : ℕ} (h₁ : f ∈ 𝒜 d₁) (h₂ : f ∈ 𝒜 d₂) (n : ℕ)
     {b₁ b₂ : A} (hb₁ : b₁ ∈ 𝒜 (n • d₁)) (hb₂ : b₂ ∈ 𝒜 (n • d₂)) (hb : b₁ = b₂) :
     Away.mk 𝒜 h₁ n b₁ hb₁ = Away.mk 𝒜 h₂ n b₂ hb₂ :=
   HomogeneousLocalization.val_injective _ (by rw [Away.val_mk, Away.val_mk, hb])
 
-/-- **The value of `φ^♯` on the fraction `a f^{(k-1)n} / (f^k)^n` of `A_{(f^k)}` is its value on
-the fraction `a/f^n` of `A_{(f)}`.** The two fractions are one and the same regular function on
-`D₊(f^k) = D₊(f)`: the ring map `A_{(f)} → A_{(f^k)}` of
-`HomogeneousLocalization.awayMap` sends the second to the first
-(`HomogeneousLocalization.awayMap_mk`) and is compatible with the sections of the structure sheaf
-(`AlgebraicGeometry.Proj.awayMap_awayToSection`). -/
+/-- The value of `φ^♯` on the fraction `a f^{(k-1)n} / (f^k)^n` of `A_{(f^k)}` is its value on the
+fraction `a/f^n` of `A_{(f)}`. -/
 theorem appLE_awayToSection_pow {ξ : Y ⟶ AlgebraicGeometry.Proj 𝒜} {f : A} {k' : ℕ}
     (hf : f ∈ 𝒜 d) (hfk : f ^ (k' + 1) ∈ 𝒜 ((k' + 1) * d)) {V : Y.Opens}
     (hV : V ≤ ξ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f ^ (k' + 1)))
@@ -194,8 +145,8 @@ theorem appLE_awayToSection_pow {ξ : Y ⟶ AlgebraicGeometry.Proj 𝒜} {f : A}
 
 variable {L : Y.Modules}
 
-/-- **The comparison `(L^{⊗ k})^{⊗ m} ≅ L^{⊗ km}` carries the degree-`m` value of the Veronese
-restriction of `ψ` to the degree-`km` value of `ψ`**, which is how the restriction is defined. -/
+/-- The comparison `(L^{⊗ k})^{⊗ m} ≅ L^{⊗ km}` sends the value in degree `m` of the Veronese
+restriction of `ψ` to the value in degree `km` of `ψ`. -/
 theorem powVeroneseIso_hom_app_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k m : ℕ)
     (b : 𝒜 (m * (k * d))) (b' : 𝒜 (k * m * d)) (hbb : (b' : A) = (b : A)) :
     (ProjVeroneseRestrict.powVeroneseIso L k m).hom.app ⊤
@@ -218,11 +169,7 @@ theorem resTop_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k m : ℕ) (V 
 
 variable [DCAG.Ample.IsInvertibleModule Y L]
 
-/-- **The local identity `ψ(a)|_V = c · ψ(f)^n|_V` propagates to `a f^j` in degree `n + j`**, by
-multiplying both sides by `ψ(f)^j`: the left-hand side becomes `ψ(a f^j)` by the
-multiplicativity of `ψ` and the right-hand side `c · ψ(f)^{n+j}` by
-`…VeroneseSections.mulSections_pow`. This is the step that turns the fraction `a/f^n` into the
-fraction `a f^j/f^{n+j}` with the same value. -/
+/-- If `ψ(a)|_V = c · ψ(f)^n|_V`, then `ψ(a f^j)|_V = c · ψ(f)^{n+j}|_V`. -/
 theorem resTop_toFun_mul_pow (ψ : VeroneseSections 𝒜 d L) {f : A} (hf : f ∈ 𝒜 d) (n j : ℕ)
     {V : Y.Opens} {c : Γ(Y, V)} {a : A} (han : a ∈ 𝒜 (n * d))
     (h : resTop (tensorPow L n) (ψ.toFun n ⟨a, han⟩) V
@@ -236,9 +183,8 @@ theorem resTop_toFun_mul_pow (ψ : VeroneseSections 𝒜 d L) {f : A} (hf : f �
   rw [hprod, ← ψ.mulSections_pow hf n j]
   exact resTop_mulSections_smul_left L (ψ.pow hf j) h
 
-/-- **The trivializing section of the Veronese restriction at `f ^ k` is nonvanishing exactly
-where `ψ(f)^k` is.** The value of the restriction at `f ^ k` *is* `ψ(f)^k`, read through the
-comparison `(L^{⊗ k})^{⊗ 1} ≅ L^{⊗ k}` and the left unitor. -/
+/-- The value of the Veronese restriction at `f ^ k` does not vanish exactly where `ψ(f)^k` does
+not. -/
 theorem nonvanishingOpen_psiSection_veroneseRestrict (ψ : VeroneseSections 𝒜 d L) (k : ℕ)
     {f : A} (hf : f ∈ 𝒜 d) (hfk : f ^ k ∈ 𝒜 (k * d)) :
     nonvanishingOpen Y (tensorPow L k)
@@ -253,11 +199,8 @@ theorem nonvanishingOpen_psiSection_veroneseRestrict (ψ : VeroneseSections 𝒜
     (eqToIso (congrArg (tensorPow L) (Nat.mul_one k).symm)) _
 
 omit [DCAG.Ample.IsInvertibleModule Y L] in
-/-- **The degree-`n` local identity of [Stacks, Tag 01N8] for a pair compatible with the Veronese
-restriction of `ψ`, read in `L^{⊗ kn}`.** The clause is stated in `(L^{⊗ k})^{⊗ n}`; applying the
-comparison `(L^{⊗ k})^{⊗ n} ≅ L^{⊗ kn}`, which is a morphism of `𝒪_Y`-modules and therefore
-commutes with restriction and with the scalar action, turns it into a statement about the
-degree-`kn` value of `ψ` itself. -/
+/-- The identity `ψ(a)|_V = φ^♯(a/(f^k)^n) · ψ(f)^{kn}|_V` in `L^{⊗ kn}`, for a pair compatible with
+the Veronese restriction of `ψ`. -/
 theorem resTop_of_isCompatible_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} (k : ℕ)
     {q : Pair 𝒜 (tensorPow L k) (k * d)}
     (hq : IsCompatible 𝒜 (ProjVeroneseRestrict.veroneseRestrict 𝒜 ψ k) q)
@@ -272,18 +215,15 @@ theorem resTop_of_isCompatible_veroneseRestrict {ψ : VeroneseSections 𝒜 d L}
   have e := resTop_veroneseRestrict 𝒜 ψ k n V b b' (hb'.trans hbx.symm)
   have e' := resTop_veroneseRestrict 𝒜 ψ k n V ⟨(f ^ k) ^ n, pow_mem hfk n⟩
     ⟨f ^ (k * n), pow_mem hf (k * n)⟩ (pow_mul f k n)
-  have h2 := congrArg (fun z => (ProjVeroneseRestrict.powVeroneseIso L k n).hom.app V z)
+  have h2 := congrArg (fun z ↦ (ProjVeroneseRestrict.powVeroneseIso L k n).hom.app V z)
     (hq.2 ⟨f ^ k, hfk⟩ V hV n x hx b hbx)
   simp only [Scheme.Modules.Hom.app_smul] at h2
   rw [e] at h2
   rw [h2]
   exact congrArg _ e'
 
-/-- **A pair compatible with `ψ` and a pair compatible with the Veronese restriction of `ψ`
-induce the same ring map on the fractions `a/f^n`, `f ∈ A_d`.** Both values of `φ^♯` satisfy the
-local identity for the degree-`kn` element `a f^{(k-1)n}`, whose fraction by `(f^k)^n` is
-`a/f^n`, with the same left-hand side; since `ψ(f)^{kn}` is nonvanishing on `V` the two values
-agree (`DCAG.AlgebraicGeometry.ProjSectionsUnique.eq_of_smul_restrict_eq`). -/
+/-- A pair compatible with `ψ` and a pair compatible with the Veronese restriction of `ψ` induce the
+same ring map on the fractions `a/f^n`, `f ∈ A_d`. -/
 theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
     {p : Pair 𝒜 L d} (hp : IsCompatible 𝒜 ψ p)
     {q : Pair 𝒜 (tensorPow L (k' + 1)) ((k' + 1) * d)}
@@ -304,7 +244,7 @@ theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
     exact hVq
   have han : a ∈ 𝒜 (n * d) := by simpa [smul_eq_mul] using ha
   have hmul := SetLike.mul_mem_graded han (pow_mem f.2 (k' * n))
-  have hmem : ∀ N, n * d + k' * n * d = N → a * (f : A) ^ (k' * n) ∈ 𝒜 N := fun N h =>
+  have hmem : ∀ N, n * d + k' * n * d = N → a * (f : A) ^ (k' * n) ∈ 𝒜 N := fun N h ↦
     ProjVeroneseRestrict.mem_graded_of_eq 𝒜 h hmul
   have hbmem := hmem ((k' + 1) * n * d) (by ring)
   have hxmem := hmem (n • ((k' + 1) * d)) (by simp only [smul_eq_mul]; ring)
@@ -319,12 +259,8 @@ theorem appLE_eq_veroneseRestrict {ψ : VeroneseSections 𝒜 d L} {k' : ℕ}
 
 /-! ### The Veronese restriction classifies the same morphism -/
 
-/-- **The Veronese restriction of a triple at a weight `k ≥ 1` classifies the same morphism
-`Y ⟶ Proj(A)`.** Both morphisms send the nonvanishing open `Y_{ψ(f)}`, `f ∈ A_d`, into the
-standard open `D₊(f) = D₊(f^k)` — for the restriction because its trivializing section at `f^k`
-is `ψ(f)^k` — and on `Y_{ψ(f)}` they induce the same ring map on the fractions `a/f^n`
-(`appLE_eq_veroneseRestrict`). Since the `Y_{ψ(f)}` cover `Y`, the two morphisms are equal
-(`eq_of_appLE_eq_on_away_of_cover`). -/
+/-- The Veronese restriction of a triple at a weight `k ≥ 1` classifies the same morphism `Y ⟶
+Proj(A)`. -/
 theorem classifyingMorphism_veroneseRestrict (t : Triple 𝒜 Y) (k : ℕ) (hk : 0 < k) :
     (t.veroneseRestrict k hk).classifyingMorphism = t.classifyingMorphism := by
   obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
@@ -338,7 +274,7 @@ theorem classifyingMorphism_veroneseRestrict (t : Triple 𝒜 Y) (k : ℕ) (hk :
         ≤ toProj 𝒜 (classifyingPair 𝒜 (Nat.mul_pos hk t.deg_pos)
             (ProjVeroneseRestrict.veroneseRestrict 𝒜 t.psi (k' + 1))
             (ProjVeroneseRestrict.iSup_nonvanishingOpen_veroneseRestrict 𝒜 t.psi (k' + 1)
-              t.generated)).1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) := fun f => by
+              t.generated)).1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A) := fun f ↦ by
     have hfk : (f : A) ^ (k' + 1) ∈ 𝒜 ((k' + 1) * t.deg) := pow_mem f.2 (k' + 1)
     rw [← AlgebraicGeometry.Proj.basicOpen_pow 𝒜 (f : A) (k' + 1) (Nat.succ_pos k'),
       preimage_basicOpen_eq 𝒜 hq ⟨(f : A) ^ (k' + 1), hfk⟩,
@@ -346,11 +282,9 @@ theorem classifyingMorphism_veroneseRestrict (t : Triple 𝒜 Y) (k : ℕ) (hk :
       nonvanishingOpen_psiSection 𝒜 t.psi f]
     exact t.psi.le_nonvanishingOpen_pow f.2 (k' + 1)
   exact eq_of_appLE_eq_on_away_of_cover 𝒜 t.deg_pos t.generated hW
-    (fun f => (preimage_basicOpen_eq 𝒜 hp f).ge)
-    fun f n a ha => (appLE_eq_veroneseRestrict 𝒜 hp hq f
+    (fun f ↦ (preimage_basicOpen_eq 𝒜 hp f).ge)
+    fun f n a ha ↦ (appLE_eq_veroneseRestrict 𝒜 hp hq f
       (preimage_basicOpen_eq 𝒜 hp f).ge (hW f)
       (nonvanishingOpen_psiSection 𝒜 t.psi f).le n a ha).symm
 
 end DCAG.AlgebraicGeometry.ProjTripleVeroneseMorphism
-
-end

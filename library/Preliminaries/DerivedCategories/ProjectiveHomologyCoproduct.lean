@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.QuasiCoherentAdjoint.HomologyCoproducts
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Preliminaries.Categories.Limits.SigmaDesc
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents

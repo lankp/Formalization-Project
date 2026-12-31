@@ -2,17 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/SmoothAt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.Smooth.Fiber
-import Mathlib.Tactic.ENatToNat
-
-import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.RelativeConormal
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.RingTheory.TotallySplit
+public import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
 
 /-!
 # Smoothness at a prime
@@ -30,12 +60,6 @@ import Preliminaries.Tags.EgaSgaAttribute
 -/
 
 @[expose] public section
-
--- Stacks tag 00TB: https://stacks.math.columbia.edu/tag/00TB
-
-@[expose] public section
-
-end
 
 namespace DCAG.Smooth.FlatFibreCriterion
 
@@ -62,7 +86,7 @@ private lemma formallySmooth_residueField_tensor_of_isSmoothAt_fiber {R S : Type
           (Localization.AtPrime p))).trans (Algebra.TensorProduct.comm _ _ p.ResidueField)))
 
 /-- A prime avoiding `a` stays prime in the localization away from `a`. -/
-public lemma isPrime_map_algebraMap_of_notMem {A B : Type*} [CommRing A] [CommRing B]
+lemma isPrime_map_algebraMap_of_notMem {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] {a : A} [IsLocalization.Away a B] (p : Ideal A) [p.IsPrime]
     (ha : a ∉ p) : (p.map (algebraMap A B)).IsPrime :=
   IsLocalization.isPrime_of_isPrime_disjoint (.powers a) _ _ inferInstance
@@ -70,7 +94,7 @@ public lemma isPrime_map_algebraMap_of_notMem {A B : Type*} [CommRing A] [CommRi
 
 /-- Localizing away from `a ∉ p` and then at the extended prime is localizing at `p`: a model of
 the localization of `A` at `p` is also a model of the localization of `A[1/a]` at `p·A[1/a]`. -/
-public lemma isLocalization_atPrime_map_of_notMem {A B C : Type*} [CommRing A] [CommRing B]
+lemma isLocalization_atPrime_map_of_notMem {A B C : Type*} [CommRing A] [CommRing B]
     [CommRing C] [Algebra A B] {a : A} [IsLocalization.Away a B] {p : Ideal A} [p.IsPrime]
     (ha : a ∉ p) [Algebra A C] [IsLocalization.AtPrime C p] [Algebra B C]
     [IsScalarTower A B C] [(p.map (algebraMap A B)).IsPrime] :
@@ -96,14 +120,9 @@ public lemma isLocalization_atPrime_map_of_notMem {A B C : Type*} [CommRing A] [
     · exact x.2 h
     · exact hle ⟨_, rfl⟩ (hcomap ▸ Ideal.mem_comap.mpr h)
 
-/-- **Stacks 00TF, localized at `q`.** Let `R → S` be of finite presentation, let `q` be a prime of
-`S` lying over `p`, and let `Sq` be a localization of `S` at `q`. If `S_q` is flat over `R` and
-`κ(p) ⊗_{R_p} S_q` is formally smooth over `κ(p)`, then `S_q` is formally smooth over `R`.
-
-This is `Algebra.IsSmoothAt.of_formallySmooth_fiber` with `Module.Flat R S` and formal smoothness
-of the whole fibre `κ(p) ⊗_R S` replaced by their values at `q`; the proof is Mathlib's, since it
-only ever uses flatness of `R_p → S_q`. -/
-@[ega "0 19.7.1" "b ⇒ a"]
+/-- Let `S` be of finite presentation over `R` and let `q` be a prime of `S` over `p`. If `S_q` is
+flat over `R` and `κ(p) ⊗ S_q` is formally smooth over `κ(p)`, then `S_q` is formally smooth over
+`R`. See also [EGA, 0 19.7.1]. -/
 private lemma formallySmooth_of_flat_of_formallySmooth_residueField_tensor {R S : Type*}
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S] (p : Ideal R)
     [p.IsPrime] (q : Ideal S) [q.IsPrime] [q.LiesOver p] (Sq : Type*) [CommRing Sq]
@@ -137,12 +156,8 @@ private lemma formallySmooth_of_flat_of_formallySmooth_residueField_tensor {R S 
     (R := Rp) (S := Sq) (P := Sp) (Algebra.algebraMapSubmonoid _ q.primeCompl)
   exact .comp R Rp Sq
 
-/-- **Stacks 00TF at `q`.** With the hypotheses of 00TF and `g ∉ q` such that `R → S_g` is of
-finite presentation, `R → S_g` is smooth at the prime `q S_g`.
-
-This is the whole content of 00TF; what is left is Definition 00TB. Both halves of the criterion
-are applied to `S_g` rather than to `S`, with the *same* local ring `S_q`, which is licensed by
-`isLocalization_atPrime_map_of_notMem`. -/
+/-- Let `S_g` be of finite presentation over `R` for some `g ∉ q`, let `S_q` be flat over `R` and
+let the fibre be smooth at the point of `q`. Then `S_g` is smooth over `R` at `q S_g`. -/
 private lemma isSmoothAt_map_of_isSmoothAt_fiber {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (p : Ideal R) [p.IsPrime] (Q : Ideal (p.Fiber S)) [Q.IsPrime]
     [Algebra.IsSmoothAt p.ResidueField Q] (q : Ideal S) [q.IsPrime]
@@ -178,12 +193,8 @@ private lemma isSmoothAt_map_of_isSmoothAt_fiber {R S : Type*} [CommRing R] [Com
     (Ideal.map (algebraMap S (Localization.Away g)) q).primeCompl (Localization.AtPrime q)
       (Localization.AtPrime (Ideal.map (algebraMap S (Localization.Away g)) q))).restrictScalars R)
 
-/-- Definition 00TB from `Algebra.IsSmoothAt`: if `R → S_g` is of finite presentation and smooth at
-the prime `q S_g`, for some `g ∉ q`, then some localization of `S` itself at an element outside `q`
-is smooth over `R`.
-
-`Algebra.IsSmoothAt.exists_notMem_smooth` produces an element `f` of `S_g`; writing `f = a / g^n`
-with `a ∈ S`, the localization of `S_g` at `f` is the localization of `S` at `g a`. -/
+/-- If `S_g` is of finite presentation over `R` and smooth at `q S_g` for some `g ∉ q`, then `S_h`
+is smooth over `R` for some `h ∉ q`. -/
 private lemma exists_notMem_smooth_of_isSmoothAt_map {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (q : Ideal S) [q.IsPrime] {g : S} (hgq : g ∉ q)
     [Algebra.FinitePresentation R (Localization.Away g)]
@@ -200,23 +211,12 @@ private lemma exists_notMem_smooth_of_isSmoothAt_map {R S : Type*} [CommRing R] 
     .of_equiv ((Localization.algEquiv (Submonoid.powers (g * (IsLocalization.Away.sec g f).1))
       (Localization.Away f)).restrictScalars R).symm⟩
 
-/-- **Flat with a smooth fibre implies smooth, at a prime.** Let `R → S` be a ring map, let `q` be
-a prime of `S` and let `Q` be the prime of the fibre `κ(p) ⊗_R S` corresponding to `q`, where `p`
-is the prime of `R` under `q`. Assume that `R → S_g` is of finite presentation for some `g ∉ q`,
-that `S_q` is flat over `R` — equivalently, that the local homomorphism `R_p → S_q` is flat — and
-that the fibre is smooth over `κ(p)` at `Q`. Then `R → S` is smooth at `q`: there is a `g ∈ S`,
-`g ∉ q`, with `R → S_g` smooth (Definition 00TB).
-
-Note that `q` lies over `p` automatically, this being part of `hq`. -/
-@[stacks 00TF "Smoothness at `q` in the conclusion is spelled out as Definition 00TB, `∃ g ∉ q`
-with `Localization.Away g` smooth over `R`, while smoothness of the fibre at `Q` is Mathlib's
-`Algebra.IsSmoothAt`; the two notions agree under hypothesis (1), so this is the weakest hypothesis
-with the strongest conclusion. The fibre is `Ideal.Fiber` and `Q` is pinned as the prime
-corresponding to `q` by `hq`, the inverse of `PrimeSpectrum.preimageEquivFiber`. Flatness of
-`R_p → S_q` is stated over `R`, which for the `R_p`-algebra `S_q` is the same condition
-(`Module.flat_iff_of_isLocalization`). This is the full generality of the tag; upstream's
-`Algebra.IsSmoothAt.of_formallySmooth_fiber` is the case of all three hypotheses imposed globally.", sga "1 II 2.1" "(a) + (b) ⇒ smooth", sga "3 VIB 3.10" "special case"]
-public theorem _root_.Algebra.exists_notMem_smooth_of_isSmoothAt_fiber {R S : Type*} [CommRing R]
+/-- Let `q` be a prime of `S` over `p` and let `Q` be the prime of `κ(p) ⊗_R S` over `q`. Let `S_g`
+be of finite presentation over `R` for some `g ∉ q` and let `S_q` be flat over `R`. If the fibre is
+smooth over `κ(p)` at `Q`, then `S_h` is smooth over `R` for some `h ∉ q`. See also
+[SGA, 3 VIB 3.10], [SGA, 1 II 2.1]. -/
+@[stacks 00TF]
+theorem _root_.Algebra.exists_notMem_smooth_of_isSmoothAt_fiber {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] (p : Ideal R) [p.IsPrime] (Q : Ideal (p.Fiber S)) [Q.IsPrime]
     [Algebra.IsSmoothAt p.ResidueField Q] (q : Ideal S) [q.IsPrime]
     [Module.Flat R (Localization.AtPrime q)]
@@ -230,8 +230,3 @@ public theorem _root_.Algebra.exists_notMem_smooth_of_isSmoothAt_fiber {R S : Ty
   exact exists_notMem_smooth_of_isSmoothAt_map q hgq
 
 end DCAG.Smooth.FlatFibreCriterion
-
-@[expose] public section
-
-end
-

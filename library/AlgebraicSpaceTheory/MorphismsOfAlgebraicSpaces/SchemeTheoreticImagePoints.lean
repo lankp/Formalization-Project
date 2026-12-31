@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SchemeTheoreticImagePoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -14,32 +14,9 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenS
 /-!
 # Points of the scheme-theoretic image
 
-The scheme-theoretic image of Stacks 082X is a closed subspace of the target, so its set of
-points is closed in the point space of Tag 03BU by Stacks 04CD; since the morphism factors
-through it, that point set contains the closure of the image of the point map. This is the
-inclusion which the identification of the image of a morphism out of a reduced algebraic space
-with the reduced closed subspace on that closure consumes, and it holds with no reducedness
-hypothesis at all.
-
-Degenerate sources are the other extreme. The sheafification of the bottom subfunctor is the
-open subspace with no points, and it is in addition a *closed* subspace of an algebraic space:
-it is the subspace cut out by the empty set of points, which is clopen, so the criterion of
-Stacks 02YU for the pieces of a clopen decomposition applies. Minimality of the
-scheme-theoretic image then puts the image of a morphism whose source has no points inside it,
-and monotonicity of the point set along containment of subfunctors shows that any subfunctor so
-contained has no points.
-
-## Main results
-
-  the closure of the image of the point map of a morphism is contained in the set of points of
-  its scheme-theoretic image.
-* `AlgebraicGeometry.Space.isClosedSubspace_sheafify_bot`: the sheafified bottom subfunctor is
-  a closed subspace of an algebraic space.
-* `AlgebraicGeometry.Space.schemeTheoreticImageSubfunctor_le_sheafify_bot_of_isEmpty_points`:
-  the scheme-theoretic image of a morphism whose source has no points is contained in the
-  sheafified bottom subfunctor.
-* `AlgebraicGeometry.Space.range_pointsMap_ι_eq_empty_of_le_sheafify_bot`: a subfunctor
-  contained in the sheafified bottom subfunctor has no points.
+The points of the scheme-theoretic image of a morphism of algebraic spaces form a closed set that
+contains the closure of the image. If the source has no points, then neither has the
+scheme-theoretic image.
 
 ## References
 
@@ -65,16 +42,15 @@ attribute [local instance] pointTopology
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The sheafification of the bottom subfunctor of an algebraic space is a closed subspace: it
-is the subspace cut out by the empty set of points, which is both open and closed. -/
+/-- The sheafification of the bottom subfunctor of an algebraic space is a closed subspace, the
+empty one. -/
 theorem isClosedSubspace_sheafify_bot (hY : IsAlgebraicSpace B S hS Y) :
     IsClosedSubspace B S hS ((⊥ : Subfunctor Y).sheafify (BigFppfOver.topology B S hS)) := by
   rw [← openSubspaceOfPoints_empty B S hS Y]
   exact isClosedSubspace_openSubspaceOfPoints B S hS hY _ isOpen_empty isClosed_empty
 
-/-- The scheme-theoretic image of a morphism whose source has no points is contained in the
-sheafified bottom subfunctor, the empty closed subspace of the target: the morphism factors
-through the subspace cut out by the image of its point map, which is the empty set. -/
+/-- If the source of a morphism has no points, then its scheme-theoretic image is contained in the
+empty closed subspace. -/
 theorem schemeTheoreticImageSubfunctor_le_sheafify_bot_of_isEmpty_points
     (f : X ⟶ Y) (hY : IsAlgebraicSpace B S hS Y) (hX : IsEmpty (points B S hS X)) :
     schemeTheoreticImageSubfunctor B S hS f ≤
@@ -83,12 +59,11 @@ theorem schemeTheoreticImageSubfunctor_le_sheafify_bot_of_isEmpty_points
   have h := range_le_openSubspaceOfPoints_range_pointsMap f
   rwa [Set.range_eq_empty_iff.2 hX, openSubspaceOfPoints_empty B S hS Y] at h
 
-/-- A subfunctor contained in the sheafified bottom subfunctor has no points, the point set of
-a subspace growing with the subspace. -/
+/-- A subfunctor contained in the empty closed subspace has no points. -/
 theorem range_pointsMap_ι_eq_empty_of_le_sheafify_bot {Z : Subfunctor Y}
     (hZ : Z ≤ (⊥ : Subfunctor Y).sheafify (BigFppfOver.topology B S hS)) :
     Set.range (pointsMap B S hS Z.toFunctor Z.ι) = ∅ := by
-  have h := range_pointsMap_ι_le B S hS hZ
+  have h := range_pointsMap_ι_subset_of_le B S hS hZ
   rwa [range_pointsMap_ι_sheafify_bot B S hS Y, Set.subset_empty_iff] at h
 
 end AlgebraicGeometry.Space

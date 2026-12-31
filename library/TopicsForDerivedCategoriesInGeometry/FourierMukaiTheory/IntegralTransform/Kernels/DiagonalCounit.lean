@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.DiagonalSumCounit
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Induced.Basic
 
@@ -44,8 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -158,7 +157,7 @@ with kernels `RΔ_*𝒪 ⊕ RΔ_*𝒪⟦n⟧` and `RΔ_*𝒪 ⊕ RΔ_*𝒪⟦m�
 equations of `IsDiagCompositeIso`. -/
 theorem isDiagCompositeIso_diagCompositeIso :
     IsDiagCompositeIso f hnm (diagCompositeIso hf n m hnm) := by
-  intro A
+  refine (isDiagCompositeIso_iff hnm _).2 fun A ↦ ?_
   have ht {K K' K'' : D B S hS (pullback f f)} (w : K ⟶ K') (w' : K' ⟶ K'') :
       (transformOverMap f f (w ≫ w')).app A.obj =
         (transformOverMap f f w).app A.obj ≫ (transformOverMap f f w').app A.obj := by

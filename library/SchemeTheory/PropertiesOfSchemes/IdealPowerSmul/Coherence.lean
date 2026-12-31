@@ -2,41 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IdealPowerSmul/Coherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
+public import SchemeTheory.PropertiesOfSchemes.IdealPowerMultiple
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.IdealSmul
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# Quasi-coherent submodules of a coherent module on a Noetherian scheme
-
-On a Noetherian scheme every quasi-coherent subsheaf of a coherent sheaf is coherent: over an
-affine open the sections of the subsheaf are a submodule of a finite module over a Noetherian
-ring, hence finite, and a quasi-coherent sheaf whose sections over every affine open form a
-finite module is of finite type.
+# Quasi-coherent submodules of coherent modules
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.IdealPowerSmul.isFiniteType_of_finite_sections`: a quasi-coherent
-  module whose sections over every affine open form a finite module is of finite type.
-* `DCAG.AlgebraicGeometry.IdealPowerSmul.isCoherent_of_isQuasicoherent_submodule`: a
-  quasi-coherent submodule of a coherent module on a Noetherian scheme is coherent.
-* `DCAG.AlgebraicGeometry.IdealPowerSmul.isCoherent_idealPowSmul`: `I ^ n • F` is coherent.
-
-## Implementation notes
-
-`isFiniteType_of_finite_sections` is the converse of [Stacks, Tag 01PB]
-(`DCAG.AlgebraicGeometry.CoherentFinite.finite_sections`) and is assembled from the (5) ⇒ (2)
-half of [Stacks, Tag 01XZ]: finiteness of the sections over `U` is condition (4) at `U` by
-`DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_finite_specModule`, and the covering
-taken is the family of *all* affine opens, whose supremum is `iSup_affineOpens_eq_top`.
-
-The passage from finite type to coherent is
-`DCAG.AlgebraicGeometry.CoherentKernel.isCoherent_of_isQuasicoherent_isFiniteType`, which is
-(2) ⇒ (1) of the same tag and is where the Noetherian hypothesis is used a second time.
+* `DCAG.AlgebraicGeometry.IdealPowerSmul.isCoherent_of_isQuasicoherent_submodule`: a quasi-coherent
+  submodule of a coherent module on a locally Noetherian scheme is coherent.
+* `DCAG.AlgebraicGeometry.IdealPowerSmul.isFiniteType_of_finite_sections`: a quasi-coherent module
+  whose sections over every affine open form a finite module is of finite type.
+* `DCAG.AlgebraicGeometry.IdealPowerSmul.isCoherent_idealPowSmul`: the submodule `I ^ n • F` of a
+  coherent module `F` is coherent.
 
 ## References
 
@@ -58,9 +54,8 @@ attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-- **A quasi-coherent module with finite sections over every affine open is of finite type.**
-This is the converse of [Stacks, Tag 01PB]; it is the (5) ⇒ (2) half of [Stacks, Tag 01XZ]
-applied to the covering of `X` by all of its affine opens. -/
+/-- A quasi-coherent module whose sections over every affine open form a finite module is of finite
+type ([Stacks, Tag 01XZ]). -/
 theorem isFiniteType_of_finite_sections (G : X.Modules) [G.IsQuasicoherent]
     (h : ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(G, U.1)) : G.IsFiniteType :=
   isFiniteType_of_cover_isFiniteTildeOn G (fun U : X.affineOpens ↦ U.1)
@@ -69,16 +64,12 @@ theorem isFiniteType_of_finite_sections (G : X.Modules) [G.IsQuasicoherent]
       isFiniteTildeOn_of_finite_specModule G U.1 U.2
         (Module.Finite.equiv (specSectionsEquiv G U.2).symm)
 
-/-- **A quasi-coherent submodule of a coherent module on a locally Noetherian scheme is
-coherent.** Coherence is tested on affine opens, where the ring of sections is Noetherian and the
-sections of the ambient module are finite, so a submodule of them is finite too; quasi-compactness
-of the scheme plays no part. -/
+/-- A quasi-coherent submodule of a coherent module on a locally Noetherian scheme is coherent. -/
 theorem isCoherent_of_isQuasicoherent_submodule [IsLocallyNoetherian X] (F : X.Modules)
-    [F.IsCoherent]
-    (G : F.Submodule) (hG : G.toSheafOfModules.IsQuasicoherent) :
+    [hF : F.IsCoherent] (G : F.Submodule) (hG : G.toSheafOfModules.IsQuasicoherent) :
     G.toSheafOfModules.IsCoherent := by
-  have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
-  have hFft : F.IsFiniteType := SheafOfModules.IsCoherent.isFiniteType
+  have hFqc : F.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent F
+  have hFft : F.IsFiniteType := hF.isFiniteType
   have := hG
   have hfin : ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(G.toSheafOfModules, U.1) := by
     intro U
@@ -88,10 +79,11 @@ theorem isCoherent_of_isQuasicoherent_submodule [IsLocallyNoetherian X] (F : X.M
         ↥(show Submodule Γ(X, U.1) Γ(F, U.1) from G.toSubmodule.obj (op U.1)) := inferInstance
     exact h3
   have := isFiniteType_of_finite_sections G.toSheafOfModules hfin
-  exact DCAG.AlgebraicGeometry.CoherentKernel.isCoherent_of_isQuasicoherent_isFiniteType
+  exact DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isQuasicoherent_of_isFiniteType
     (F := G.toSheafOfModules)
 
-/-- **`I ^ n • F` is coherent**, for `F` coherent on a locally Noetherian scheme. -/
+/-- The submodule `I ^ n • F` of a coherent module `F` on a locally Noetherian scheme is coherent.
+-/
 theorem isCoherent_idealPowSmul [IsLocallyNoetherian X] (I : X.IdealSheafData) (n : ℕ)
     (F : X.Modules) [F.IsQuasicoherent] [F.IsCoherent] :
     (idealPowSmul I n F).toSheafOfModules.IsCoherent :=
@@ -99,5 +91,3 @@ theorem isCoherent_idealPowSmul [IsLocallyNoetherian X] (I : X.IdealSheafData) (
     (isQuasicoherent_idealPowSmul I n F)
 
 end DCAG.AlgebraicGeometry.IdealPowerSmul
-
-end

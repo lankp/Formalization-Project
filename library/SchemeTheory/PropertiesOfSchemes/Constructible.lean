@@ -2,41 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/Constructible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Preliminaries.Topology.Spectral.LimitGeneralizations
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.Topology.Constructible
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Spectral.ConstructiblyClosedStable
-public import Preliminaries.Topology.Spectral.LimitGeneralizations
 
 /-!
 # Locally constructible subsets of schemes
 
-A subset of a scheme is locally constructible exactly when its restriction to every affine open
-subscheme is constructible. Near a generic point of an irreducible component, a locally
-constructible subset either contains an open neighbourhood of that point or is avoided by one.
-On a quasi-compact and quasi-separated scheme the constructible sets are governed by the
-quasi-compact opens, because the underlying space is spectral.
-
 ## Main results
 
+* `AlgebraicGeometry.isLocallyConstructible_iff_forall_affineOpens`: a subset of a scheme is locally
+  constructible if and only if its restriction to every affine open is constructible ([Stacks, Tag
+  054C]).
 * `AlgebraicGeometry.spectralSpace_affineOpen`: an affine open of a scheme is a spectral space.
-* `AlgebraicGeometry.isLocallyConstructible_iff_forall_affineOpens` characterizes locally
-  constructible subsets by their restrictions to affine opens.
-* `AlgebraicGeometry.spectralSpace_of_compactSpace_of_quasiSeparatedSpace`: a quasi-compact and
-  quasi-separated scheme has spectral underlying space.
-
-## Implementation notes
-
-An affine open `U` is represented as an element of `X.affineOpens`; its intersection with `E`,
-regarded as a subset of `U`, is the subtype restriction `U.1 ↓∩ E`. Mathlib's `genericPoints X`
-is the set of generic points of the irreducible components of `X`, and the existence of an open
-neighbourhood disjoint from `E` is expressed by `Eᶜ ∈ 𝓝 ξ`.
+* `AlgebraicGeometry.spectralSpace_of_compactSpace_of_quasiSeparatedSpace`: so is a quasi-compact
+  and quasi-separated scheme ([Stacks, Tag 094L]).
 
 ## References
 
@@ -54,9 +70,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An affine open of a scheme is a spectral space: it is quasi-compact, quasi-separated,
-sober and prespectral, each inherited from the affine scheme it carries. -/
-public theorem spectralSpace_affineOpen {X : Scheme.{u}} (U : X.affineOpens) :
+/-- An affine open of a scheme is a spectral space. -/
+theorem spectralSpace_affineOpen {X : Scheme.{u}} (U : X.affineOpens) :
     SpectralSpace (U.1 : Set X) :=
   let : IsAffine (U : Scheme) := U.property
   { toT0Space := (U : X.Opens).2.isOpenEmbedding_subtypeVal.isEmbedding.t0Space
@@ -65,10 +80,10 @@ public theorem spectralSpace_affineOpen {X : Scheme.{u}} (U : X.affineOpens) :
     toQuasiSeparatedSpace := AlgebraicGeometry.quasiSeparatedSpace_of_isAffine (U : Scheme)
     toPrespectralSpace := (U : X.Opens).2.isOpenEmbedding_subtypeVal.prespectralSpace }
 
-/-- A subset of a scheme is locally constructible if and only if
-its restriction to every affine open subscheme is constructible. -/
-@[stacks 054C, sga "3 VIB 3.7" "(iii), special case"]
-public theorem isLocallyConstructible_iff_forall_affineOpens
+/-- A subset of a scheme is locally constructible if and only if its restriction to every affine
+open is constructible ([Stacks, Tag 054C], [SGA, 3 VIB 3.7]). -/
+@[stacks 054C]
+theorem isLocallyConstructible_iff_forall_affineOpens
     {X : Scheme.{u}} (E : Set X) :
     Topology.IsLocallyConstructible E ↔
       ∀ U : X.affineOpens, Topology.IsConstructible ((U.1 : Set X) ↓∩ E) := by
@@ -80,13 +95,10 @@ public theorem isLocallyConstructible_iff_forall_affineOpens
   have := isCompact_iff_compactSpace.mp i.property.isCompact
   exact (h i).isConstructible
 
-/-- The underlying topological space of a quasi-compact and
-quasi-separated scheme is a spectral space: it is sober and quasi-compact, the quasi-compact
-opens form a basis, and any two of them meet in a quasi-compact open. -/
-@[stacks 094L, sga "4 IV 4.2.1" "special case"]
-public instance spectralSpace_of_compactSpace_of_quasiSeparatedSpace (X : Scheme.{u})
+/-- A quasi-compact and quasi-separated scheme is a spectral space ([Stacks, Tag 094L], [SGA, 4 IV
+4.2.1]). -/
+@[stacks 094L]
+instance spectralSpace_of_compactSpace_of_quasiSeparatedSpace (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X] : SpectralSpace X where
 
 end AlgebraicGeometry
-
-end

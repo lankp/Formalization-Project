@@ -2,59 +2,85 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ChartSlicePerfectness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
+public import SchemeTheory.MoreOnMorphisms.Smooth.LiftTorsor
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import Mathlib.RingTheory.Etale.Finite
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartsCover
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackChartInjectives
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PerfectnessLocalOnSmallEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackId
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionPreservesInjectivesEssentiallySmall
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.CohomologyOnSites.Perfect.RestrictionGeneral
 public import Preliminaries.CohomologyOnSites.Perfect.SiteEquivalenceTransport
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# Perfectness of an object of `D(𝒪_X)` read on the affine étale charts
+# Perfectness on the étale charts of an algebraic space
 
-Let `X` be an algebraic space over a scheme `S`.  For an étale chart `W` of `X` the slice of the
-small étale site of `X` at `W` is equivalent to the small étale site of the algebraic space
-represented by `W` (Stacks 04M0), compatibly with the structure sheaves, and the induced
-equivalence of module categories carries the restriction of an `𝒪_X`-module to the slice to its
-pullback to the chart.  This file records the two consequences for perfect objects (Stacks 08G5)
-that a proof by reduction to affine charts needs: perfectness of the reading on the chart gives
-perfectness on the slice, and perfectness on every affine chart gives perfectness on `X`.
+An object of `D(𝒪_X)`, for an algebraic space `X`, is perfect if its restrictions to the affine
+étale charts are.  The restriction of a perfect object along an étale morphism is perfect.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.etaleModulePullbackChartToSpaceNatIso`: the restriction to a chart is the
+  restriction to the slice followed by the equivalence with modules on the chart.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPerfect_over_of_isPerfect_etaleModulePullback`: if the transport to
-  the chart of the restriction of `K` to the slice at `W` is perfect, then that restriction is
-  perfect on the slice.
-* `AlgebraicGeometry.Space.isPerfect_of_forall_isAffineChart`: an object of `D(𝒪_X)` whose
-  transports to all affine étale charts are perfect is perfect.
-* `AlgebraicGeometry.Space.etaleModulePullbackChartToSpaceNatIso`: the pullback to a chart is the
-  slice restriction followed by the comparison equivalence, as functors.
-* `AlgebraicGeometry.Space.isPerfect_etaleModulePullback_chartToSpace`: the pullback of a perfect
-  object to an étale chart is perfect.
-* `AlgebraicGeometry.Space.isPerfect_etaleModulePullback`: the pullback of a perfect object along
-  an étale morphism of algebraic spaces is perfect.
-
-## Implementation notes
-
-The transport along the comparison equivalence is
-`AlgebraicGeometry.RingedSite.isPerfect_pushforward_of_siteEquivalence`, with the structure maps
-the identities that `AlgebraicGeometry.Space.chartLocalizationModuleEquivalence` is built from;
-locality on `X` is `AlgebraicGeometry.Space.isPerfect_of_locally`, along the covering sieve
-generated by the affine charts (Stacks 04JS).
+* `AlgebraicGeometry.Space.isPerfect_over_of_isPerfect_etaleModulePullback`
+* `AlgebraicGeometry.Space.isPerfect_of_forall_isAffineChart`
+* `AlgebraicGeometry.Space.isPerfect_etaleModulePullback_chartToSpace`,
+  `AlgebraicGeometry.Space.isPerfect_etaleModulePullback`
 
 ## References
 
-* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
+* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
 @[expose] public noncomputable section
@@ -65,11 +91,7 @@ universe u d
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
-  RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
+attribute [local instance] RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
   RingedSite.sliceRestrictionPreservesFiniteLimits
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
@@ -81,8 +103,7 @@ attribute [local instance] CategoryTheory.Limits.comp_preservesFiniteLimits
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- The derived category of the modules on a slice, at the spelling of the structure sheaf of the
-localized ringed site. -/
+/-- The derived category of the modules on a slice, as modules on the localized ringed site. -/
 abbrev overRingedSiteHasDerivedCategory (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
     [hW : HasDerivedCategory.{d} (SheafOfModules.{u}
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over W))] :
@@ -92,7 +113,7 @@ abbrev overRingedSiteHasDerivedCategory (W : (smallEtaleRingedSite B S hS X.1 X.
 
 attribute [local instance] overRingedSiteHasDerivedCategory
 
-/-- The comparison equivalence of Stacks 04M0 on modules is additive. -/
+/-- The equivalence from modules on the slice at a chart to modules on the chart is additive. -/
 instance additive_chartLocalizationModuleEquivalence_functor
     (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (chartLocalizationModuleEquivalence B S hS X W).functor.Additive where
@@ -101,7 +122,7 @@ instance additive_chartLocalizationModuleEquivalence_functor
     ext
     rfl
 
-/-- The inverse of the comparison equivalence of Stacks 04M0 on modules is additive. -/
+/-- The equivalence from modules on a chart to modules on the slice at the chart is additive. -/
 instance additive_chartLocalizationModuleEquivalence_inverse
     (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (chartLocalizationModuleEquivalence B S hS X W).inverse.Additive where
@@ -110,9 +131,19 @@ instance additive_chartLocalizationModuleEquivalence_inverse
     ext
     rfl
 
-/-- **Perfectness on a chart gives perfectness on the slice.**  If the transport to the small étale
-site of the chart `W` of the restriction of `K` to the slice of `X_étale` at `W` is perfect, then
-that restriction is a perfect object on the localized ringed site. -/
+/-- For an equivalence `e` of abelian categories, the functors that `e` and its inverse induce on
+derived categories compose to the identity. -/
+private def mapDerivedCategoryUnitIso {C D : Type*} [Category* C] [Category* D] [Abelian C]
+    [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D] (e : C ≌ D) [e.functor.Additive]
+    [PreservesFiniteLimits e.functor] [PreservesFiniteColimits e.functor] [e.inverse.Additive]
+    [PreservesFiniteLimits e.inverse] [PreservesFiniteColimits e.inverse] (M : DerivedCategory C) :
+    e.inverse.mapDerivedCategory.obj (e.functor.mapDerivedCategory.obj M) ≅ M :=
+  ((DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso e.functor e.inverse).app _).symm ≪≫
+    (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso (e.functor ⋙ e.inverse) (𝟭 _)
+      e.unitIso.symm).app _ ≪≫ (DCAG.Homology.mapDerivedCategoryIdIso).app _
+
+/-- Let the restriction of `K` to the slice at a chart `W` be perfect as an object on the small
+étale site of `W`.  Then it is perfect on the slice. -/
 theorem isPerfect_over_of_isPerfect_etaleModulePullback
     (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
     [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
@@ -135,21 +166,17 @@ theorem isPerfect_over_of_isPerfect_etaleModulePullback
     SmallEtale.chartLocalizationEquivalence B S hS X.1 W
   have hc1 : E.functor.IsContinuous
       (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).over W).J := by
-    change E.functor.IsContinuous _ ((smallEtaleRingedSite B S hS X.1 X.2).J.over W)
-    exact isContinuous_chartLocalization_chartSpace B S hS X W
+      ((smallEtaleRingedSite B S hS X.1 X.2).over W).J :=
+    isContinuous_chartLocalization_chartSpace B S hS X W
   have hc2 : E.inverse.IsContinuous
       ((smallEtaleRingedSite B S hS X.1 X.2).over W).J
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J := by
-    change E.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.1 X.2).J.over W) _
-    exact isContinuous_chartLocalizationInverse_chartSpace B S hS X W
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J :=
+    isContinuous_chartLocalizationInverse_chartSpace B S hS X W
   have hT := RingedSite.isPerfect_pushforward_of_siteEquivalence
     (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2)
     (X := (smallEtaleRingedSite B S hS X.1 X.2).over W) E (hFc := hc1) (hIc := hc2) (𝟙 _) (𝟙 _)
     (hψ := IsIso.id _)
     (by ext : 2; exact rfl) (by ext : 2; exact rfl) _ hK
-  let F := (chartLocalizationModuleEquivalence B S hS X W).functor
-  let Q := (chartLocalizationModuleEquivalence B S hS X W).inverse
   have := RingedSite.pushforward_additive_of_siteEquivalence
     (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2)
     (X := (smallEtaleRingedSite B S hS X.1 X.2).over W) E (hIc := hc2) (𝟙 _)
@@ -162,15 +189,10 @@ theorem isPerfect_over_of_isPerfect_etaleModulePullback
     (X := (smallEtaleRingedSite B S hS X.1 X.2).over W) E (hFc := hc1) (hIc := hc2) (𝟙 _) (𝟙 _)
     (by ext : 2; exact rfl) (by ext : 2; exact rfl)
   exact RingedSite.IsPerfect.of_iso _ hT
-    (((DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso F Q).app _).symm ≪≫
-      (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso (F ⋙ Q) (𝟭 _)
-        (chartLocalizationModuleEquivalence B S hS X W).unitIso.symm).app _ ≪≫
-      (DCAG.Homology.mapDerivedCategoryIdIso).app _)
+    (mapDerivedCategoryUnitIso (chartLocalizationModuleEquivalence B S hS X W) _)
 
-/-- **Perfectness is detected on the affine étale charts.**  An object `K` of `D(𝒪_X)` is
-perfect as soon as, at every étale chart `W` of `X` with affine underlying scheme, its restriction
-to the slice at `W`, read on the small étale site of the chart through the comparison equivalence
-of Stacks 04M0, is perfect. -/
+/-- An object `K` of `D(𝒪_X)` is perfect if its restriction to the slice at each affine étale chart
+`W` is perfect as an object on the small étale site of `W`. -/
 theorem isPerfect_of_forall_isAffineChart
     [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
     [∀ W : (smallEtaleRingedSite B S hS X.1 X.2).C,
@@ -186,26 +208,21 @@ theorem isPerfect_of_forall_isAffineChart
             (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
               W).mapDerivedCategory.obj K))) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K := by
-  refine isPerfect_of_locally B S hS X.1 X.2 K fun U => ⟨fun W (_ : W ⟶ U) =>
+  refine isPerfect_of_locally B S hS X.1 X.2 K fun U ↦ ⟨fun W (_ : W ⟶ U) ↦
     IsAffineChart B S hS X.1 W, generate_isAffineChart_mem_topology B S hS X U,
-    fun W _ hW' => ?_⟩
+    fun W _ hW' ↦ ?_⟩
   exact isPerfect_over_of_isPerfect_etaleModulePullback B S hS X W K (h W hW')
 
-/-- **The étale pullback to an étale chart is the 04M0 reading of the restriction to the slice**,
-as functors: `M|_W` on the chart space is the transport of `M|_{X_étale/W}` along the comparison
-equivalence of Stacks 04M0.  Both are restrictions of sections along the same functor of sites, so
-the components are identities. -/
+/-- The étale restriction to a chart is the restriction to the slice followed by the equivalence
+with modules on the chart. -/
 def etaleModulePullbackChartToSpaceNatIso (W : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W) ≅
       SheafOfModules.overFunctor.{u}
           (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) W ⋙
         (chartLocalizationModuleEquivalence B S hS X W).functor :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)
 
-/-- **The pullback of a perfect object to an étale chart is perfect.**  If `K` is a perfect object
-of `D(𝒪_X)` then its pullback to the algebraic space represented by an étale chart `W` of `X` is
-perfect: the restriction of `K` to the slice at `W` is perfect, and the comparison equivalence of
-Stacks 04M0 carries it to the pullback. -/
+/-- If `K` in `D(𝒪_X)` is perfect, then so is its restriction to an étale chart. -/
 theorem isPerfect_etaleModulePullback_chartToSpace (W : (smallEtaleRingedSite B S hS X.1 X.2).C)
     [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
     [HasDerivedCategory.{d}
@@ -223,14 +240,12 @@ theorem isPerfect_etaleModulePullback_chartToSpace (W : (smallEtaleRingedSite B 
     SmallEtale.chartLocalizationEquivalence B S hS X.1 W
   have hc1 : E.functor.IsContinuous
       (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).over W).J := by
-    change E.functor.IsContinuous _ ((smallEtaleRingedSite B S hS X.1 X.2).J.over W)
-    exact isContinuous_chartLocalization_chartSpace B S hS X W
+      ((smallEtaleRingedSite B S hS X.1 X.2).over W).J :=
+    isContinuous_chartLocalization_chartSpace B S hS X W
   have hc2 : E.inverse.IsContinuous
       ((smallEtaleRingedSite B S hS X.1 X.2).over W).J
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J := by
-    change E.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.1 X.2).J.over W) _
-    exact isContinuous_chartLocalizationInverse_chartSpace B S hS X W
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2).J :=
+    isContinuous_chartLocalizationInverse_chartSpace B S hS X W
   have hT := RingedSite.isPerfect_pushforward_of_siteEquivalence
     (X := smallEtaleRingedSite B S hS (chartSpace B S hS X W).1 (chartSpace B S hS X W).2)
     (Y := (smallEtaleRingedSite B S hS X.1 X.2).over W) E.symm (hFc := hc2) (hIc := hc1) (𝟙 _)
@@ -243,10 +258,7 @@ theorem isPerfect_etaleModulePullback_chartToSpace (W : (smallEtaleRingedSite B 
     (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
       (etaleModulePullbackChartToSpaceNatIso B S hS X W).symm).app K
 
-/-- **The pullback of a perfect object along an étale morphism of algebraic spaces is perfect.**
-An affine étale chart `W` of the source `X'` of `j : X' ⟶ X`, composed with `j`, is an étale
-chart of `X` with the same chart space, so the pullback of `j^*K` to `W` is the pullback of `K` to
-that chart, which is perfect; perfectness on the affine charts gives perfectness on `X'`. -/
+/-- If `K` in `D(𝒪_X)` is perfect, then so is its restriction along an étale morphism `X' ⟶ X`. -/
 theorem isPerfect_etaleModulePullback {X' : AlgebraicSpaces B S hS} (j : X' ⟶ X)
     (hj : IsEtale B S hS j.hom)
     [hD : ∀ Z : AlgebraicSpaces B S hS, HasDerivedCategory.{d} (Modules.{u, u} B S hS Z.1 Z.2)]
@@ -257,7 +269,7 @@ theorem isPerfect_etaleModulePullback {X' : AlgebraicSpaces B S hS} (j : X' ⟶ 
     (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K) :
     (smallEtaleRingedSite B S hS X'.1 X'.2).IsPerfect
       ((etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj K) := by
-  refine isPerfect_of_forall_isAffineChart B S hS X' _ fun W _ => ?_
+  refine isPerfect_of_forall_isAffineChart B S hS X' _ fun W _ ↦ ?_
   let W' : (smallEtaleRingedSite B S hS X.1 X.2).C := (smallEtalePostcomp B S hS j hj).obj W
   have h := isPerfect_etaleModulePullback_chartToSpace B S hS X W' K hK
   refine RingedSite.IsPerfect.of_iso _ h ?_

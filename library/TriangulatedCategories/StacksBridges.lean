@@ -5,12 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
 public import Preliminaries.DerivedCategories.Generators
 public import TriangulatedCategories.WeakApproximability.CompactAb
 public import TriangulatedCategories.WeakApproximability.CompactThick
 public import TriangulatedCategories.WeakApproximability.GeneratorBridge
 public import TriangulatedCategories.WeakApproximability.GluedNormalization
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # Bridges between AxiomMath/Stacks' categorical notions and the repository's
@@ -104,6 +107,7 @@ omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangul
 `G` is zero. -/
 theorem isWeakTriangulatedGenerator_singleton_iff (G : C) :
     (ObjectProperty.singleton G).IsWeakTriangulatedGenerator ↔ IsZeroDetecting G := by
+  rw [isZeroDetecting_iff]
   constructor
   · intro h E hE
     exact h E ((rightOrthogonal_shiftClosure_singleton_iff G E).2 hE)
@@ -136,6 +140,7 @@ IsCompactObject.{w}` (the form of "`⟨G⟩ = D_c`" in AxiomMath's 09SR). -/
 theorem isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq (G : C) (hG : IsCompactAb.{w} G) :
     IsClassicalGeneratorOnCompacts.{w} G ↔
       (ObjectProperty.singleton G).triangEnvelope = IsCompactObject.{w, v, u} (C := C) := by
+  rw [isClassicalGeneratorOnCompacts_iff]
   constructor
   · intro h
     refine le_antisymm (triangEnvelope_singleton_le_isCompactObject G hG) fun X hX ↦ ?_

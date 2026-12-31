@@ -2,47 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/EmbeddedPoints/SupportedSectionsQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.Topology.Constructible
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import SchemeTheory.PropertiesOfSchemes.SupportedSections
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 public import SchemeTheory.MoreOnFlatness.MoreMorphisms.AlmostBlowUp.SupportedSections
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
-# Quasi-coherence of the sections supported on a closed subset
-
-Let `Z` be a closed subset of a scheme whose open complement `V` is retrocompact, and let `F` be
-a quasi-coherent module. The submodule of sections of `F` supported on `Z` is quasi-coherent.
-
-A local section of `F` is supported on `Z` exactly when it restricts to zero on `V`, so the
-supported-sections submodule is the kernel of the unit `F ⟶ j_* j^* F` of the restriction
-adjunction along the open immersion `j : V ⟶ X`. Retrocompactness of `V` says that `j` is
-quasi-compact, hence the pushforward is quasi-coherent, and a kernel of a morphism of
-quasi-coherent modules is quasi-coherent.
+# Retrocompact subsets of locally Noetherian schemes
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.EmbeddedPoints.isRetrocompact_of_isLocallyNoetherian`: on a locally
-  Noetherian scheme every subset is retrocompact.
-
-## Implementation notes
-
-The identification of the supported sections with the kernel is checked section by section: the
-comparison map is a morphism of sheaves of modules whose component over every open is bijective,
-which is enough because a morphism of sheaves of modules is an isomorphism as soon as all its
-components are.
+* `DCAG.AlgebraicGeometry.EmbeddedPoints.isRetrocompact_of_isLocallyNoetherian`: each subset of a
+  locally Noetherian scheme is retrocompact.
 
 ## References
 

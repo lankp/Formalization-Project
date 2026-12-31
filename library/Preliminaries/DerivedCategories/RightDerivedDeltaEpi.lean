@@ -2,30 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/RightDerivedDeltaEpi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.RightDerivedDelta
 
 /-!
-# Surjectivity of `RⁿQ X₂ ⟶ RⁿQ X₃` from the long exact sequence
+# Epimorphisms in the long exact sequence of right derived functors
 
-Let `Q : B ⥤ D` be an additive functor between abelian categories, `B` having enough
-injectives, and let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence in `B`.  Exactness of the
-long exact sequence of right derived functors at `RⁿQ X₃` makes `RⁿQ X₂ ⟶ RⁿQ X₃` an
-epimorphism as soon as `Rⁿ⁺¹Q X₁` vanishes, the outgoing connecting morphism then landing in
-zero.  In degree zero and for a left exact `Q`, which is identified with `R⁰Q`, this says that
-`Q X₂ ⟶ Q X₃` is an epimorphism when `R¹Q X₁ = 0`.
+Let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence and `Q` an additive functor.
 
 ## Main results
 
-* `DCAG.Cohomology.RightDerivedDelta.Horseshoe.epi_rightDerived_map_g` and
-  `DCAG.Cohomology.RightDerivedDelta.epi_rightDerived_map_g`: `RⁿQ X₂ ⟶ RⁿQ X₃` is an
-  epimorphism when `Rⁿ⁺¹Q X₁` vanishes, read through a chosen horseshoe resolution and with no
-  resolution mentioned.
-* `DCAG.Cohomology.RightDerivedDelta.epi_map_g_of_isZero_rightDerived_one`: for a left exact
-  `Q`, the vanishing `R¹Q X₁ = 0` makes `Q X₂ ⟶ Q X₃` an epimorphism.
+* `DCAG.Cohomology.RightDerivedDelta.Horseshoe.epi_rightDerived_map_g`,
+  `DCAG.Cohomology.RightDerivedDelta.epi_rightDerived_map_g`: if `Rⁿ⁺¹Q(X₁) = 0`, then
+  `RⁿQ(X₂) ⟶ RⁿQ(X₃)` is an epimorphism.
+* `DCAG.Cohomology.RightDerivedDelta.epi_map_g_of_isZero_rightDerived_one`: if `Q` is left exact and
+  `R¹Q(X₁) = 0`, then `Q(X₂) ⟶ Q(X₃)` is an epimorphism.
 
 ## References
 
@@ -49,9 +43,8 @@ variable {S : ShortComplex B} (H : Horseshoe S) (Q : B ⥤ D) [Q.Additive]
   [HasInjectiveResolutions B]
 
 include H in
-/-- **`RⁿQ X₂ ⟶ RⁿQ X₃` is an epimorphism when `Rⁿ⁺¹Q X₁` vanishes.** Exactness of the long
-exact sequence at `RⁿQ X₃` makes the map an epimorphism, because the connecting morphism out of
-`RⁿQ X₃` lands in the vanishing `Rⁿ⁺¹Q X₁`. -/
+/-- Let `S` be a short complex with a horseshoe resolution. If `Rⁿ⁺¹Q(X₁) = 0`, then
+`RⁿQ(X₂) ⟶ RⁿQ(X₃)` is an epimorphism. -/
 theorem epi_rightDerived_map_g (n : ℕ) (h' : IsZero ((Q.rightDerived (n + 1)).obj S.X₁)) :
     Epi ((Q.rightDerived n).map S.g) := by
   have hepi : Epi (HomologicalComplex.homologyMap (H.mapSequence Q).g n) :=
@@ -68,20 +61,13 @@ section Existence
 variable [EnoughInjectives B] {S : ShortComplex B} (hS : S.ShortExact) (Q : B ⥤ D) [Q.Additive]
 
 include hS in
-/-- **`RⁿQ X₂ ⟶ RⁿQ X₃` is an epimorphism when `Rⁿ⁺¹Q X₁` vanishes.** This is the half of the
-long exact sequence that right exactness of `Q` at a short exact sequence amounts to: in degree
-`n = 0`, with `Q` left exact, it says `Q X₂ ⟶ Q X₃` is surjective as soon as `R¹Q X₁ = 0`. -/
+/-- If `Rⁿ⁺¹Q(X₁) = 0`, then `RⁿQ(X₂) ⟶ RⁿQ(X₃)` is an epimorphism. -/
 theorem epi_rightDerived_map_g (n : ℕ) (h' : IsZero ((Q.rightDerived (n + 1)).obj S.X₁)) :
     Epi ((Q.rightDerived n).map S.g) :=
   (horseshoe hS).epi_rightDerived_map_g Q n h'
 
 include hS in
-/-- **A left exact `Q` is right exact at a short exact sequence whose sub-object has vanishing
-first right derived functor**: if `R¹Q X₁ = 0` then `Q X₂ ⟶ Q X₃` is an epimorphism.
-
-This is `DCAG.Cohomology.RightDerivedDelta.epi_rightDerived_map_g` in degree zero, read
-through `CategoryTheory.Functor.rightDerivedZeroIsoSelf`, which identifies `R⁰Q` with `Q` for a
-left exact `Q`. -/
+/-- If `Q` is left exact and `R¹Q(X₁) = 0`, then `Q(X₂) ⟶ Q(X₃)` is an epimorphism. -/
 theorem epi_map_g_of_isZero_rightDerived_one [PreservesFiniteLimits Q]
     (h : IsZero ((Q.rightDerived 1).obj S.X₁)) : Epi (Q.map S.g) := by
   have := epi_rightDerived_map_g hS Q 0 h

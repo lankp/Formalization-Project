@@ -2,60 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DirectSum/ExternalGrading.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.Module
-public import Mathlib.Algebra.DirectSum.Ring
-public import Mathlib.RingTheory.GradedAlgebra.Radical
+public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
 
 /-!
 # An external direct sum of rings is a graded ring
 
-Mathlib has two unrelated pictures of a graded ring.
-
-* The **internal** one, `GradedRing 𝒜` for a family `𝒜 : ι → σ` of additive subgroups of a ring
-  `A` that decomposes `A`. Every statement about homogeneous ideals — `Ideal.IsHomogeneous`,
-  `HomogeneousIdeal.irrelevant`, `ProjectiveSpectrum`, and so graded prime avoidance — is stated
-  in this picture.
-* The **external** one, `DirectSum.GRing A` for a family of types `A : ι → Type*`, which makes
-  `⨁ i, A i` a ring. Every graded ring this repository *builds* is of this kind: the section ring
-  `Γ_*(X, L) = ⨁_{n ≥ 0} Γ(X, L ^⊗ n)` of Stacks Tag 01CV is
-  `DCAG.GradedSections.sectionRing`, an external direct sum of `Hom`-groups in a monoidal
-  category.
-
-Nothing connects them, so a graded ring built the second way cannot be fed to a lemma stated the
-first way. This file supplies the bridge: the images of the structure maps `DirectSum.of A i` are
-additive subgroups of `⨁ i, A i` which grade it, and the decomposition is the identity in
-disguise.
-
 ## Main definitions
 
 * `DCAG.ExternalGrading.summand`: the `i`-th summand of `⨁ i, A i`, as an `AddSubgroup`.
-* `DCAG.ExternalGrading.summandEquiv`: the summand is additively `A i`.
+* `DCAG.ExternalGrading.summandEquiv`: its isomorphism with `A i`.
+* `DCAG.ExternalGrading.gradedRing`: the grading of `⨁ i, A i` by its summands, for a
+  `DirectSum.GRing A`.
 
 ## Main results
 
-* `DCAG.ExternalGrading.gradedRing`: `GradedRing (summand A)` for any `DirectSum.GRing A`.
-  This is the instance that makes the internal-picture API available on an external direct sum.
-* `DCAG.ExternalGrading.mem_irrelevant_iff_degree_zero_eq_zero`: membership in the irrelevant
-  ideal is the vanishing of the degree-zero component, with no `GradedRing.proj` in sight.
-
-## Implementation notes
-
-`AddSubgroup` satisfies both `AddSubmonoidClass` (needed by `GradedRing`) and `AddSubgroupClass`
-(needed by graded prime avoidance), so one choice of carrier serves both.
-
-`decompose'` is taken to be `DirectSum.map` of the summand equivalences rather than
-`DirectSum.congrAddEquiv` of them: the two are the same map, but `DirectSum.map` has the
-computation rule `DirectSum.map_of` stated for it, and `congrAddEquiv` has no application lemma
-at this pin, so the inverse proofs are two rewrites each instead of a `change` through the
-bundled equivalence.
-
-Both inverse proofs go by `DirectSum.induction_on` rather than by extensionality of additive
-maps: the two composites are additive, but `decompose'` is a bare function in the
-`DirectSum.Decomposition` structure, so there is no bundled map to apply `AddMonoidHom.ext` to.
+* `DCAG.ExternalGrading.mem_irrelevant_iff_degree_zero_eq_zero`: an element lies in the irrelevant
+  ideal if and only if its component of degree zero vanishes.
 
 ## References
 
@@ -75,13 +42,11 @@ section Carrier
 
 variable {ι : Type u} [DecidableEq ι] {A : ι → Type v} [∀ i, AddCommGroup (A i)]
 
-/-- **The `i`-th summand of an external direct sum, as an additive subgroup of the sum.** This is
-the carrier of the internal grading that `DCAG.ExternalGrading.gradedRing` puts on
-`⨁ i, A i`. -/
+/-- The `i`-th summand of a direct sum, as an additive subgroup. -/
 def summand (A : ι → Type v) [∀ i, AddCommGroup (A i)] (i : ι) : AddSubgroup (⨁ i, A i) :=
   (DirectSum.of A i).range
 
-/-- An element lies in the `i`-th summand exactly when it is `DirectSum.of A i a` for some
+/-- An element lies in the `i`-th summand if and only if it is `DirectSum.of A i a` for some
 `a : A i`. -/
 theorem mem_summand_iff {i : ι} {x : ⨁ i, A i} :
     x ∈ summand A i ↔ ∃ a : A i, DirectSum.of A i a = x := Iff.rfl
@@ -89,8 +54,7 @@ theorem mem_summand_iff {i : ι} {x : ⨁ i, A i} :
 /-- The element `DirectSum.of A i a` lies in the `i`-th summand. -/
 theorem of_mem_summand (i : ι) (a : A i) : DirectSum.of A i a ∈ summand A i := ⟨a, rfl⟩
 
-/-- **The `i`-th summand is additively `A i`.** The forward map is `DirectSum.of A i` and the
-inverse is evaluation at `i`. -/
+/-- The isomorphism of `A i` with the `i`-th summand. -/
 def summandEquiv (A : ι → Type v) [∀ i, AddCommGroup (A i)] (i : ι) : A i ≃+ summand A i where
   toFun a := ⟨DirectSum.of A i a, of_mem_summand i a⟩
   invFun x := (x : ⨁ i, A i) i
@@ -104,13 +68,12 @@ def summandEquiv (A : ι → Type v) [∀ i, AddCommGroup (A i)] (i : ι) : A i 
 @[simp] theorem summandEquiv_apply_coe (i : ι) (a : A i) :
     ((summandEquiv A i a : summand A i) : ⨁ i, A i) = DirectSum.of A i a := rfl
 
-/-- The componentwise decomposition of an external direct sum into its summands. -/
+/-- The decomposition of a direct sum into its summands. -/
 noncomputable def decomposeHom (A : ι → Type v) [∀ i, AddCommGroup (A i)] :
     (⨁ i, A i) →+ ⨁ i, summand A i :=
   DirectSum.map fun i ↦ (summandEquiv A i).toAddMonoidHom
 
-/-- The decomposition sends `DirectSum.of A i a` to the element of the `i`-th summand it
-defines. -/
+/-- The decomposition of `DirectSum.of A i a`. -/
 @[simp] theorem decomposeHom_of (i : ι) (a : A i) :
     decomposeHom A (DirectSum.of A i a) =
       DirectSum.of (fun i ↦ summand A i) i (summandEquiv A i a) :=
@@ -123,15 +86,14 @@ section Ring
 variable {ι : Type u} [DecidableEq ι] [AddMonoid ι] {A : ι → Type v}
   [∀ i, AddCommGroup (A i)] [DirectSum.GRing A]
 
-/-- **The summands are multiplicatively graded.** `DirectSum.of_zero_one` places the unit in
-degree `0` and `DirectSum.of_mul_of` is the degree additivity. -/
+/-- The summands form a graded monoid. -/
 instance gradedMonoid : SetLike.GradedMonoid (summand A) where
   one_mem := ⟨GradedMonoid.GOne.one, DirectSum.of_zero_one A⟩
   mul_mem := by
     rintro i j x y ⟨a, rfl⟩ ⟨b, rfl⟩
     exact ⟨GradedMonoid.GMul.mul a b, (DirectSum.of_mul_of a b).symm⟩
 
-/-- **The summands decompose the sum.** -/
+/-- The summands decompose the direct sum. -/
 noncomputable instance decomposition : DirectSum.Decomposition (summand A) where
   decompose' := decomposeHom A
   left_inv x := by
@@ -148,22 +110,16 @@ noncomputable instance decomposition : DirectSum.Decomposition (summand A) where
         exact congrArg _ (Subtype.ext hb)
     | add x y hx hy => rw [map_add, map_add, hx, hy]
 
-/-- **An external direct sum of additive groups with a graded ring structure is a graded ring in
-Mathlib's internal sense**, graded by the images of its own structure maps. -/
+/-- A direct sum with a graded ring structure is a graded ring in the internal sense. -/
 noncomputable instance gradedRing : GradedRing (summand A) where
 
-/-- The canonical decomposition sends `DirectSum.of A i a` to the element of the `i`-th summand
-it defines. -/
+/-- The canonical decomposition of `DirectSum.of A i a`. -/
 theorem decompose_of (i : ι) (a : A i) :
     DirectSum.decompose (summand A) (DirectSum.of A i a) =
       DirectSum.of (fun i ↦ summand A i) i (summandEquiv A i a) :=
   decomposeHom_of i a
 
-/-- **The homogeneous components, computed.** The `i`-th piece of the canonical decomposition of
-`x` is its `i`-th coordinate, re-embedded by `DirectSum.of`. This is the workhorse of every
-homogeneity proof about an ideal of `⨁ i, A i`: `Ideal.IsHomogeneous` asks that each
-`DirectSum.decompose` component of a member be a member, and this turns that into a statement
-about one coordinate. -/
+/-- The `i`-th component of the canonical decomposition of `x` is `DirectSum.of A i (x i)`. -/
 theorem coe_decompose_apply (x : ⨁ i, A i) (i : ι) :
     ((DirectSum.decompose (summand A) x i : summand A i) : ⨁ i, A i) =
       DirectSum.of A i (x i) := by
@@ -184,7 +140,7 @@ theorem coe_decompose_apply (x : ⨁ i, A i) (i : ι) :
       rw [DirectSum.decompose_add, DFinsupp.add_apply, AddSubgroup.coe_add, hx, hy,
         DFinsupp.add_apply, map_add]
 
-/-- **The degree-zero component, computed.** -/
+/-- The component of degree zero of `x` is `DirectSum.of A 0 (x 0)`. -/
 theorem proj_zero_apply (x : ⨁ i, A i) :
     GradedRing.proj (summand A) 0 x = DirectSum.of A 0 (x 0) :=
   coe_decompose_apply x 0
@@ -196,14 +152,13 @@ section Irrelevant
 variable {ι : Type u} [DecidableEq ι] [AddCommMonoid ι] [PartialOrder ι]
   [CanonicallyOrderedAdd ι] {A : ι → Type v} [∀ i, AddCommGroup (A i)] [DirectSum.GRing A]
 
-/-- **Membership in the irrelevant ideal is the vanishing of the degree-zero component.** -/
+/-- An element lies in the irrelevant ideal if and only if its component of degree zero vanishes. -/
 theorem mem_irrelevant_iff_degree_zero_eq_zero (x : ⨁ i, A i) :
     x ∈ HomogeneousIdeal.irrelevant (summand A) ↔ x 0 = 0 := by
   rw [HomogeneousIdeal.mem_irrelevant_iff, proj_zero_apply]
   exact ⟨fun h ↦ by simpa using congrArg (fun z : ⨁ i, A i ↦ z 0) h, fun h ↦ by rw [h]; simp⟩
 
-/-- **A summand of positive degree lies in the irrelevant ideal.** This is the hypothesis
-`I ≤ S₊` that graded prime avoidance asks of its ideal, in the form it is checked. -/
+/-- The summands of nonzero degree lie in the irrelevant ideal. -/
 theorem of_mem_irrelevant {i : ι} (hi : i ≠ 0) (a : A i) :
     DirectSum.of A i a ∈ HomogeneousIdeal.irrelevant (summand A) := by
   classical
@@ -212,5 +167,3 @@ theorem of_mem_irrelevant {i : ι} (hi : i ≠ 0) (a : A i) :
 end Irrelevant
 
 end DCAG.ExternalGrading
-
-end

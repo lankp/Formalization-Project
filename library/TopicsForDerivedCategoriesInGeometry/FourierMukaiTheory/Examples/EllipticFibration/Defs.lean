@@ -8,8 +8,10 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Defs
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
 public import Mathlib.AlgebraicGeometry.Geometrically.Integral
-public import SchemeTheory.PicardSchemesOfCurves.Curves.GenusCurve.Basic
+public import SchemeTheory.AlgebraicCurves.GenusCurve.Basic
 
 /-!
 # Elliptic fibrations of algebraic spaces (GL26 Reminder 11.2)

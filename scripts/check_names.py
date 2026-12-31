@@ -119,7 +119,8 @@ def close(stack, name):
 def declarations(code):
     """`(line, full name, private, namespace)` for the declarations of a masked file."""
     result, stack = [], []
-    for number, line in enumerate(code.split("\n")):
+    lines = code.split("\n")
+    for number, line in enumerate(lines):
         command = structure(line)
         if command:
             if command[0] == "end":
@@ -127,8 +128,8 @@ def declarations(code):
             else:
                 stack.append(command)
             continue
-        m = DECLARATION.match(line)
-        name = m.group(4).rstrip(".") if m else ""
+        m = DECLARATION.match("\n".join(lines[number:number + 2]))  # its name can be on the next
+        name = m.group(4).rstrip(".") if m and m.start(2) < len(line) else ""
         if name:
             space = ".".join(s[1] for s in stack if s[0] == "namespace")
             full = name[7:] if name.startswith("_root_.") else (space + "." if space else "") + name
@@ -283,6 +284,8 @@ structure S where
   field : Nat
   field_eq (n : Nat) : n = field
 @[simp] theorem S.ext' : True := trivial
+theorem
+    _root_.DCAG.A.far : True := trivial
 end DCAG.A
 """,
     "library/B.lean": """import A
@@ -291,6 +294,7 @@ example := DCAG.A.S.field
 example := @DCAG.A.S.ext'
 example := DCAG.A.gone "DCAG.A.text"
 example := _root_.DCAG.C.late
+example := DCAG.A.far
 """,
     "library/C.lean": """import B
 namespace DCAG

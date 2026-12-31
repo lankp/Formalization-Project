@@ -2,43 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/ExteriorKoszulDga.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorKoszulCompatibility
-public import Preliminaries.DividedPowerAlgebra.TateResolution.HomDifferential
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ExteriorDividedPowers
+public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.FiniteVariable
 public import Preliminaries.MoreOnAlgebra.Cone
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Semilinear
 
-/-! # The Koszul algebra as a differential graded divided power algebra
-
-The exterior algebra of a module, graded by its exterior powers and contracted by a functional,
-is the Koszul differential graded algebra of that functional. This file records it in the
-vocabulary of the Tate resolution files: contraction is a differential graded algebra structure
-in the sense of
-`DividedPowers.TateResolution.IsDifferentialGradedAlgebra`, and the whole package — the grading,
-its strict graded commutativity and the divided powers of
-`DividedPowers.TateResolution.exteriorDividedPowerStructure` — is bundled as a
-`DividedPowers.TateResolution.GradedDPAlgebra`, which is the shape in which the Tate tower maps
-into a target.
-
-The four fields of `IsDifferentialGradedAlgebra` are all available already: contraction lowers the
-exterior degree by one (`Koszul.contraction_mem`), squares to zero
-(`CliffordAlgebra.contractLeft_contractLeft`), obeys the signed Leibniz rule
-(`DividedPowers.TateResolution.contractLeft_mul_of_mem`), and kills the zeroth exterior power
-(`DCAG.MappingCone.NatIndexed.contraction_eq_zero_of_mem_exteriorPower_zero`). So this file
-only assembles them.
+/-!
+# The Koszul algebra as a differential graded algebra with divided powers
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.koszulGradedDPAlgebra` — the exterior algebra of a module as a
-  graded divided power algebra.
+* `DividedPowers.TateResolution.koszulGradedDPAlgebra`: the exterior algebra of $R^r$ as a graded
+  algebra with divided powers.
 
 ## Main results
 
-* `DividedPowers.TateResolution.isDifferentialGradedAlgebra_contraction` — contraction by a
-  functional is a differential on the exterior-power grading.
+* `DividedPowers.TateResolution.isDifferentialGradedAlgebra_contraction`: the contraction by a
+  linear form is a differential on the exterior algebra.
 
 ## References
 
@@ -51,25 +38,46 @@ only assembles them.
 
 namespace DividedPowers.TateResolution
 
-universe u v
+universe u v w
 
 open scoped ExteriorAlgebra
+
+section Map
+
+variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
+variable {N : Type w} [AddCommGroup N] [Module R N]
+
+/-- For $l : M \to N$ and $\psi : N \to R$ the map $\bigwedge l$ carries the contraction by
+$\psi \circ l$ to the contraction by $\psi$. -/
+theorem contractLeft_exteriorAlgebraMap (l : M →ₗ[R] N) (ψ : Module.Dual R N)
+    (u : ExteriorAlgebra R M) :
+    CliffordAlgebra.contractLeft ψ (ExteriorAlgebra.map l u) =
+      ExteriorAlgebra.map l (CliffordAlgebra.contractLeft (ψ ∘ₗ l) u) := by
+  induction u using CliffordAlgebra.left_induction with
+  | algebraMap r =>
+    rw [AlgHom.commutes, CliffordAlgebra.contractLeft_algebraMap,
+      CliffordAlgebra.contractLeft_algebraMap, _root_.map_zero]
+  | add x y hx hy => rw [_root_.map_add, _root_.map_add, _root_.map_add, _root_.map_add, hx, hy]
+  | ι_mul x m hx =>
+    rw [_root_.map_mul, ExteriorAlgebra.map_apply_ι, CliffordAlgebra.contractLeft_ι_mul,
+      CliffordAlgebra.contractLeft_ι_mul, _root_.map_sub, _root_.map_smul, _root_.map_mul,
+      ExteriorAlgebra.map_apply_ι, hx, LinearMap.comp_apply]
+
+end Map
 
 section Dga
 
 variable {R : Type u} [CommRing R] {E : Type v} [AddCommGroup E] [Module R E]
 
-/-- **Contraction by a functional is a differential on the exterior-power grading.** This is the
-Koszul differential graded algebra of the functional, written in the vocabulary the Tate
-resolution files use. -/
+/-- The exterior algebra with the contraction by a linear form is a differential graded algebra. -/
 @[ega "III 1.1.1" "partial"]
-public theorem isDifferentialGradedAlgebra_contraction (φ : Module.Dual R E) :
+theorem isDifferentialGradedAlgebra_contraction (φ : Module.Dual R E) :
     IsDifferentialGradedAlgebra (exteriorGrade R E) (Koszul.contraction φ) where
-  d_grade_zero := fun hx =>
-    DCAG.MappingCone.NatIndexed.contraction_eq_zero_of_mem_exteriorPower_zero φ hx
-  d_mem := fun {n _} hx => Koszul.contraction_mem φ n hx
-  d_sq_zero := fun x => CliffordAlgebra.contractLeft_contractLeft φ x
-  leibniz := fun {i _ _ y} hx _ => contractLeft_mul_of_mem φ i hx y
+  d_grade_zero := fun hx ↦
+    Koszul.contraction_eq_zero_of_mem_zero φ hx
+  d_mem := fun {n _} hx ↦ Koszul.contraction_mem φ n hx
+  d_sq_zero := fun x ↦ CliffordAlgebra.contractLeft_contractLeft φ x
+  leibniz := fun {i _ _ y} hx _ ↦ Koszul.contraction_mul_of_mem φ i hx y
 
 end Dga
 
@@ -77,16 +85,8 @@ section Bundle
 
 variable (R : Type u) [CommRing R] (r : ℕ)
 
-/-- **The Koszul algebra of a finite sequence, as a graded divided power algebra.** The carrier is
-the exterior algebra of `Rʳ`, the grading is by exterior powers, and the divided powers are those
-of `DividedPowers.TateResolution.exteriorDividedPowerStructure`, which exist by Tag 09PH.
-
-The differential is *not* part of the bundle: one and the same algebra carries the Koszul
-differential of every sequence, and Tag 0GZ4 uses two of them at once. The differential is
-supplied separately by
-`DividedPowers.TateResolution.isDifferentialGradedAlgebra_contraction` and
-`DividedPowers.TateResolution.isCompatibleWithDifferential_exteriorDividedPowerStructure`. -/
-public noncomputable def koszulGradedDPAlgebra : GradedDPAlgebra.{u, u} R where
+/-- The exterior algebra of $R^r$, graded by the exterior powers, with its divided powers. -/
+noncomputable def koszulGradedDPAlgebra : GradedDPAlgebra.{u, u} R where
   carrier := ExteriorAlgebra R (Fin r → R)
   ring := inferInstance
   algebra := inferInstance
@@ -98,5 +98,3 @@ public noncomputable def koszulGradedDPAlgebra : GradedDPAlgebra.{u, u} R where
 end Bundle
 
 end DividedPowers.TateResolution
-
-end

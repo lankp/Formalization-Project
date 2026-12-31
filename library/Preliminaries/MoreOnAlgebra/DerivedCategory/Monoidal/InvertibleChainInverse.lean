@@ -2,20 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/InvertibleChainInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib
+public import Preliminaries.Categories.Monoidal.InvertibleObject
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Ext
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 
 /-!
-# A bounded complex of projectives with a tensor inverse up to homotopy is invertible
+# Complexes of projectives that are invertible up to homotopy
 
-Let `R` be a commutative ring and let `P`, `P'` be bounded above complexes of projective
-`R`-modules such that the total tensor complex `Tot(P ⊗_R P')` is homotopy equivalent to `R`
-placed in degree `0`. Then `P` is an invertible object of `D(R)`, for the monoidal structure of
-Stacks 0FNQ.
+Let `P` and `P'` be bounded above complexes of projective modules over a commutative ring `R`, such
+that `Tot(P ⊗ P')` is homotopy equivalent to `R` in degree `0`.  Then `P` is an invertible object of
+`D(R)`.
+
+## Main results
+
+* `DerivedCategory.Invertible.isInvertible_Q_of_homotopyEquiv`: the statement above.
 
 ## References
 
@@ -34,9 +49,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {R : Type u} [CommRing R]
 
-/-- **A bounded above complex of projectives with a tensor inverse up to homotopy is invertible
-in `D(R)`.** -/
-public theorem isInvertible_Q_of_homotopyEquiv (P P' : CochainComplex (ModuleCat.{u} R) ℤ)
+/-- A bounded above complex of projectives is invertible in `D(R)` if its tensor product with
+another such complex is homotopy equivalent to `R` in degree `0`. -/
+theorem isInvertible_Q_of_homotopyEquiv (P P' : CochainComplex (ModuleCat.{u} R) ℤ)
     (a a' : ℤ) [P.IsStrictlyLE a] [P'.IsStrictlyLE a']
     (hP : ∀ i, Projective (P.X i)) (hP' : ∀ i, Projective (P'.X i))
     (h : HomotopyEquiv (P ⊗ P') (𝟙_ (CochainComplex (ModuleCat.{u} R) ℤ))) :
@@ -64,5 +79,3 @@ public theorem isInvertible_Q_of_homotopyEquiv (P P' : CochainComplex (ModuleCat
   exact ⟨⟨DerivedCategory.Q.obj P', e, (β_ (DerivedCategory.Q.obj P') _) ≪≫ e⟩⟩
 
 end DerivedCategory.Invertible
-
-end

@@ -88,10 +88,17 @@ lemma diagonalComplexSquareMap_f_zero_singleMk (r : S) :
     (diagonalComplexSquareMap k S R).f 0
         (singleMk (ρ := diagonalModule k S) ((diagonalModuleEquiv k S).symm r)) =
       (show (diagonalComplex k R).X 0 from
-        singleMk (ρ := diagonalModule k R) ((diagonalModuleEquiv k R).symm (algebraMap S R r))) :=
-  diagonalComplexSquareMap_singleMk_diagram _ _ _ _ _ _ (diagonalComplexSquareMap_f_zero k S R)
-    (congrArg (fun q ↦ q ((diagonalModuleEquiv k S).symm r))
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (diagonalModule k S)).inv_hom_id)
+        singleMk (ρ := diagonalModule k R)
+          ((diagonalModuleEquiv k R).symm (algebraMap S R r))) := by
+  have hr : diagonalModuleMap (IsScalarTower.toAlgHom k S R) ((diagonalModuleEquiv k S).symm r) =
+      (diagonalModuleEquiv k R).symm (algebraMap S R r) := by
+    rw [diagonalModuleMap_apply, AddEquiv.apply_symm_apply, IsScalarTower.coe_toAlgHom']
+  rw [singleMk_eq, singleMk_eq]
+  exact (diagonalComplexSquareMap_singleMk_diagram _ _ _ _ _ _
+    (diagonalComplexSquareMap_f_zero k S R) (congrArg (fun q ↦ q ((diagonalModuleEquiv k S).symm r))
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
+        (diagonalModule k S)).inv_hom_id)).trans (congrArg (HomologicalComplex.singleObjXSelf
+          (ComplexShape.up ℤ) 0 (diagonalModule k R)).inv.hom hr)
 
 /-- In degree zero the morphism `diagonalComplexSquareMap k S R` sends the unit of `S` to the unit
 of `R`. -/
@@ -112,6 +119,7 @@ lemma diagonalSquareMap_comp_mapDerivedCategoryFactors :
   let c := diagonalModuleMap (IsScalarTower.toAlgHom k S R)
   have h := F.mapDerivedCategorySingleFunctor_inv_app_mapDerivedCategoryFactors_hom_app
     (diagonalModule k R)
+  rw [diagonalSquareMap_eq, Functor.singleToMapSingle_eq]
   exact (Category.assoc _ _ _).trans ((congrArg ((DerivedCategory.singleFunctor _ 0).map c ≫ ·)
     h).trans (DerivedCategory.Q.map_comp _ _).symm)
 
@@ -166,8 +174,10 @@ lemma bimoduleTensorComplexChangeIso_unit (M : CochainComplex (ModuleCat.{u} S) 
     (tensorMap_comp_includeRight k S R) (diagonalComplex k R) M).hom.f n
   have l₁ := congrArg (fun z ↦ d (f z)) h₁
   have l₂ := congrArg d (h₂.trans h₃)
-  exact l₁.trans (l₂.trans (h₄.trans
-    (congrArg (ModuleCat.ExtendScalars.mk (algebraMap S R) 1) h₅).symm))
+  have h₆ := (congrArg ((ModuleCat.extendRestrictScalarsAdj.{u, u, u}
+    (algebraMap S R)).unit.app (M.X n)).hom h₅).trans
+      (ModuleCat.ExtendScalars.unit_app_apply (algebraMap S R) m)
+  exact l₁.trans (l₂.trans (h₄.trans h₆.symm))
 
 variable {k R} in
 /-- At the image in the derived category of a complex `K`, and for `M` K-flat, the isomorphism of

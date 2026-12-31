@@ -2,76 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/StalkTransportedStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Preliminaries.ModulesOnSites.Differentials
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The stalk of a sheaf of modules carries the transported module structure
-
-Let `(C, J)` be a site, `Φ` a point of it, `R` a sheaf of rings and `G` a sheaf of
-`R`-modules.  There are two ways to put a module structure on the stalk of `G` at `Φ`.
-
-The first is to take the colimit *in modules*: the stalk `G_Φ` of Stacks 04EH, computed as the
-filtered colimit of the sections of `G` over the category of neighbourhoods of `Φ`, is a module
-over the stalk `R_Φ` of the sheaf of rings.  This is `DCAG.sheafModuleFiber`.
-
-The second is to take the stalk of the underlying sheaf of *sets* and transport the scalar
-action along it.  The stalk functor on sheaves of sets preserves finite limits, so it carries
-the addition and the scalar multiplication of `G`, which are morphisms of sheaves of sets out
-of a finite product, to maps on the stalks; this is the algebraic form of Stacks 03D2 recorded
-by `CategoryTheory.Sheaf.moduleObjModule`, and it is the structure the inverse image of
-sheaves of modules along a morphism of topoi is built from.
-
-This file identifies the two.  On underlying sets the identification is the comparison of
-Mathlib's `GrothendieckTopology.Point.presheafFiberCompIso` for the forgetful functors, and
-what is proved here is that it is additive and semilinear: a germ of a scalar acting on a germ
-of a section is the germ of the product, in both structures.
-
-## Main definitions
-
-* `DCAG.Sheaves.StalkTransport.ringStalkComparison`: the stalk of the underlying sheaf of
-  sets of a sheaf of rings is the underlying set of its stalk as a sheaf of rings.
-* `DCAG.Sheaves.StalkTransport.moduleStalkComparison`: the stalk of the underlying sheaf of
-  sets of a sheaf of modules is the underlying set of its stalk as a sheaf of modules.
-
-## Main results
-
-* `DCAG.Sheaves.StalkTransport.ringStalkComparison_germ` and
-  `DCAG.Sheaves.StalkTransport.moduleStalkComparison_germ`: both comparisons carry a germ to
-  the corresponding germ.
-* `DCAG.Sheaves.StalkTransport.moduleStalkComparison_moduleAddObj`: the comparison is
-  additive for the transported addition.
-* `DCAG.Sheaves.StalkTransport.moduleStalkComparison_moduleSMulObj`: the comparison is
-  semilinear for the transported scalar action, over the comparison of stalk rings.
-
-## Implementation notes
-
-The proofs are germ computations, and the device that makes them short is to take the germ in
-the *product* sheaf `R ⨯ G` rather than in the two factors separately.  An element of the
-stalk of the product is a germ of a section of the product over a single neighbourhood, by
-`CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_jointly_surjective`; its two
-projections are then germs of the two components over that same neighbourhood, so no
-refinement of a pair of neighbourhoods to a common one is needed.  Both transported operations
-are the image under the stalk functor of a morphism of sheaves of sets out of the product, so
-naturality of the germ maps evaluates them on that section, and the sectionwise description of
-those morphisms finishes the computation.
-
-Both comparisons are stated for the fibre functor on *presheaves* applied to the underlying
-presheaf, rather than for the fibre functor on sheaves applied to the underlying sheaf.  The
-two agree definitionally, Mathlib's `GrothendieckTopology.Point.sheafFiber` being
-`sheafToPresheaf ⋙ presheafFiber`, and the presheaf spelling is the one in which the germ
-lemma `GrothendieckTopology.Point.toPresheafFiber_presheafFiberCompIso_hom_app` is stated.
+# The stalk of a sheaf of modules and its sheaf of sets
 
 ## References
 
 * [Stacks Project, Tag 04EH](https://stacks.math.columbia.edu/tag/04EH)
-* [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2)
 -/
 
 @[expose] public section
@@ -88,15 +40,14 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C] {J : GrothendieckTop
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
   (Φ : J.Point.{w}) (R : Sheaf J RingCat.{w})
 
-/-- **The stalk of the underlying sheaf of sets of a sheaf of rings.**  It is the underlying
-set of the stalk of the sheaf of rings, the forgetful functor preserving filtered colimits. -/
+/-- The map from the stalk of the sheaf of sets of a sheaf of rings to its stalk. -/
 def ringStalkComparison :
     (Φ.sheafFiber (A := Type w)).obj (Sheaf.ringSheaf R) →
       (Φ.presheafFiber (A := RingCat.{w})).obj R.obj :=
   (Φ.presheafFiberCompIso (forget RingCat.{w})).hom.app R.obj
 
 omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- The comparison of stalks of a sheaf of rings carries a germ to the corresponding germ. -/
+/-- `ringStalkComparison` takes germs to germs. -/
 lemma ringStalkComparison_germ (U : C) (x : Φ.fiber.obj U)
     (s : (Sheaf.ringSheaf R).obj.obj (op U)) :
     ringStalkComparison Φ R (Φ.toPresheafFiber U x (Sheaf.ringSheaf R).obj s) =
@@ -106,16 +57,14 @@ lemma ringStalkComparison_germ (U : C) (x : Φ.fiber.obj U)
 
 variable (G : SheafOfModules.{w} R)
 
-/-- **The stalk of the underlying sheaf of sets of a sheaf of modules.**  It is the underlying
-set of the stalk of the sheaf of modules. -/
+/-- The map from the stalk of the sheaf of sets of a sheaf of modules to its stalk. -/
 def moduleStalkComparison :
     (Φ.sheafFiber (A := Type w)).obj (Sheaf.moduleSheaf R G) →
       (DCAG.sheafModuleFiber Φ R).obj G :=
   (Φ.presheafFiberCompIso (forget AddCommGrpCat.{w})).hom.app G.val.presheaf
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- The comparison of stalks of a sheaf of modules carries a germ to the corresponding
-germ. -/
+/-- `moduleStalkComparison` takes germs to germs. -/
 lemma moduleStalkComparison_germ (U : C) (x : Φ.fiber.obj U)
     (s : (Sheaf.moduleSheaf R G).obj.obj (op U)) :
     moduleStalkComparison Φ R G (Φ.toPresheafFiber U x (Sheaf.moduleSheaf R G).obj s) =
@@ -124,8 +73,8 @@ lemma moduleStalkComparison_germ (U : C) (x : Φ.fiber.obj U)
     (Φ.toPresheafFiber_presheafFiberCompIso_hom_app (F := forget AddCommGrpCat.{w})
       U x G.val.presheaf) s
 
-/-- A pair of germs in the stalks of two sheaves of sets is the pair of projections of the germ of
-a single section of the product, and every morphism out of the product acts on it sectionwise. -/
+/-- Two germs of sheaves of sets `X` and `Y` are the projections of the germ of a section of `X ×
+Y`. -/
 private lemma exists_germ_prodObjMk {C : Type u} [Category.{v} C] [LocallySmall.{w} C]
     {J : GrothendieckTopology C}
     (Φ : J.Point.{w}) {X Y : Sheaf J (Type w)}
@@ -148,9 +97,7 @@ private lemma exists_germ_prodObjMk {C : Type u} [Category.{v} C] [LocallySmall.
   exact ⟨U, x, p, by rw [← h, Functor.map_fst_prodObjMk], by rw [← h, Functor.map_snd_prodObjMk],
     h⟩
 
-/-- **The comparison is semilinear.**  The transported scalar action on the stalk of the
-underlying sheaf of sets agrees with the action of the stalk ring on the stalk taken in
-modules. -/
+/-- `moduleStalkComparison` respects the multiplication by scalars. -/
 lemma moduleStalkComparison_moduleSMulObj
     (r : (Φ.sheafFiber (A := Type w)).obj (Sheaf.ringSheaf R))
     (m : (Φ.sheafFiber (A := Type w)).obj (Sheaf.moduleSheaf R G)) :
@@ -163,8 +110,7 @@ lemma moduleStalkComparison_moduleSMulObj
   exact DCAG.toPresheafModuleFiber_smul Φ G.val U x _ _
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- **The comparison is additive.**  The transported addition on the stalk of the underlying
-sheaf of sets agrees with the addition of the stalk taken in modules. -/
+/-- `moduleStalkComparison` respects the addition. -/
 lemma moduleStalkComparison_moduleAddObj
     (m n : (Φ.sheafFiber (A := Type w)).obj (Sheaf.moduleSheaf R G)) :
     moduleStalkComparison Φ R G
@@ -176,7 +122,5 @@ lemma moduleStalkComparison_moduleAddObj
   exact map_add (DCAG.toPresheafModuleFiber Φ G.val U x) _ _
 
 end DCAG.Sheaves.StalkTransport
-
-end
 
 end

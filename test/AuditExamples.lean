@@ -250,7 +250,6 @@ The `#print axioms` lines of the main results of
 #print axioms DCAG.Examples.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull
 #print axioms DCAG.Examples.nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull
 -- `FourierMukaiTheory/Examples/PoincareBundle/AbelianVariety.lean`
-#print axioms DCAG.Examples.isCurve_projectionOf
 #print axioms DCAG.Examples.exists_isAbelianVariety_topologicalKrullDim_eq_one
 -- `FourierMukaiTheory/Examples/PreferredEquivalence/Recollement.lean`
 #print axioms DCAG.Examples.zeroSub_coprod_eq

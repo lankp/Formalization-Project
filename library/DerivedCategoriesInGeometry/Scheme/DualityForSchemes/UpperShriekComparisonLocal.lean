@@ -2,50 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekComparisonLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparison
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonStructureSheaf
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonExactPairing
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackMonoidal
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackTensorIso
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChangeComparison
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompositionMonoidal
-public import Preliminaries.Categories.Monoidal.ComparisonMapComp
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonCanonicalMaps
+public import Preliminaries.Categories.Monoidal.ComparisonMapBaseChange
 
 /-!
-# The map `μ_{f,K}` through the comparison map of a monoidal adjunction
+# The comparison map of the upper shriek functor on opens
 
-The map `μ_{f,K} : Lf^*K ⊗ᴸ f^!𝒪_Y ⟶ f^!K` of [Stacks, Tag 0B6T]
-(`DCAG.Duality.upperShriekCompareWithPullbackCanonical`) is, up to isomorphisms on both sides,
-the restriction `Lj^*` along the open immersion of the compactification of the comparison map
-`Lf̄^*K ⊗ ā(𝒪_Y) ⟶ ā(K ⊗ 𝒪_Y)` of the monoidal adjunction `Lf̄^* ⊣ Rf̄_*`
-(`CategoryTheory.Adjunction.comparisonMap`). So the invertibility of `μ_{f,K}` is a statement
-about that comparison map, which is where the abstract base change and composition identities of
-`library/Preliminaries/Categories/Monoidal/ComparisonMapBaseChange.lean` and
-`library/Preliminaries/Categories/Monoidal/ComparisonMapComp.lean` apply.
+For a morphism `f` with compactification `f = f̄ ∘ j`, the map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` of
+[Stacks, Tag 0B6T] is up to isomorphisms the restriction along `j` of the comparison map `Lf̄^* K ⊗
+f̄^× 𝒪_Y ⟶ f̄^×(K ⊗ 𝒪_Y)` of the monoidal adjunction `Lf̄^* ⊣ Rf̄_*`.  This file compares the
+comparison maps of a proper morphism and of its base change to an open.
 
 ## Main results
 
-* `DCAG.Duality.isIso_projectionMap_quasiCoherentDerivedAdjunction` — the projection maps of
-  `Lq^* ⊣ Rq_*` are invertible wherever the projection-formula maps of [Stacks, Tag 08EU] are.
-* `DCAG.Duality.isIso_map_comparisonMap_baseChange_iff` — along an open immersion of the base,
-  `Y` Noetherian and `f` proper, a functor inverts the restriction of the comparison map of `f` at
-  `(K, L)` exactly when it inverts the comparison map of the base change at the restrictions, for
-  `L` and `K ⊗ L` bounded below ([Stacks, Tag 0B6P] with [Stacks, Tag 0A9P]).
-* `DCAG.Duality.isIso_upperShriekCompareWithPullback_iff` — `μ_{f,K}` is invertible exactly when
-  `Lj^*` of the comparison map of `Lf̄^* ⊣ Rf̄_*` at `(K, 𝒪_Y)` is.
+* `DCAG.Duality.isIso_map_comparisonMap_baseChange_iff`: on an open of the target, the comparison
+  map is that of the base change, for bounded below complexes ([Stacks, Tags 0B6P, 0A9P]).
+* `DCAG.Duality.isIso_upperShriekCompareWithPullback_iff`: the map of [Stacks, Tag 0B6T] is an
+  isomorphism if and only if the restriction of the comparison map is.
+
+## References
+
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0B6P](https://stacks.math.columbia.edu/tag/0B6P)
+* [Stacks Project, Tag 0B6T](https://stacks.math.columbia.edu/tag/0B6T)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -67,8 +57,8 @@ variable {X Y : Scheme.{u}} (q : X ⟶ Y)
     IsIso (projectionFormulaMap q hpush
       (quasiCoherentDerivedPullbackTensorIso q).hom E K)]
 
-/-- **The projection maps of `Lq^* ⊣ Rq_*` on `D_QCoh` are invertible** wherever the
-projection-formula maps of [Stacks, Tag 08EU] built from the tensor comparison of `Lq^*` are. -/
+/-- The projection maps of the adjunction `Lq^* ⊣ Rq_*` on `D_QCoh` are isomorphisms if the maps of
+the projection formula are ([Stacks, Tag 08EU]). -/
 instance isIso_projectionMap_quasiCoherentDerivedAdjunction (K : quasiCoherentDerivedCategory Y)
     (E : quasiCoherentDerivedCategory X) :
     IsIso ((quasiCoherentDerivedAdjunction q (isQuasicoherent_homology_derivedPullback' q)
@@ -78,24 +68,54 @@ instance isIso_projectionMap_quasiCoherentDerivedAdjunction (K : quasiCoherentDe
 
 end Projection
 
-/-- A composite of five morphisms whose outer four are invertible is invertible exactly when the
-middle one is. -/
+/-- A composite of five morphisms, the outer four of them isomorphisms, is an isomorphism if and
+only if the middle one is. -/
 private lemma isIso_comp₅_iff {C : Type*} [Category C] {A B C' D E F : C} (a : A ⟶ B)
     (b : B ⟶ C') (c : C' ⟶ D) (d : D ⟶ E) (e : E ⟶ F) [IsIso a] [IsIso b] [IsIso d] [IsIso e] :
     IsIso (a ≫ (b ≫ c ≫ d) ≫ e) ↔ IsIso c := by
   rw [isIso_comp_left_iff, isIso_comp_right_iff, isIso_comp_left_iff, isIso_comp_right_iff]
+
+/-- The derived pullback commutes with tensor products on `D_QCoh`. -/
+theorem isIso_δ_quasiCoherentDerivedPullback {P Q : Scheme.{u}} (g : P ⟶ Q)
+    (A B : quasiCoherentDerivedCategory Q) :
+    IsIso (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' g) A B) :=
+  ⟨⟨Functor.LaxMonoidal.μ _ _ _, Functor.Monoidal.δ_μ _ _ _, Functor.Monoidal.μ_δ _ _ _⟩⟩
+
+/-- For a commutative square of schemes, the two composites of derived pullbacks are isomorphic
+compatibly with tensor products. -/
+theorem squareComposite_δ_compat_quasiCoherentDerivedPullback {U X V Y : Scheme.{u}} (j' : U ⟶ X)
+    (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y) (w : j' ≫ f = f' ≫ j)
+    (K N : quasiCoherentDerivedCategory Y) :
+    let σ := DCAG.AffineProjectionFormula.squareCompositeIso
+      (quasiCoherentDerivedPullbackCompIso f' j)
+      (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr w)
+    (quasiCoherentDerivedPullback' f').map
+          (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' j) K N) ≫
+        Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f')
+          ((quasiCoherentDerivedPullback' j).obj K) ((quasiCoherentDerivedPullback' j).obj N) ≫
+        (σ.hom.app K ⊗ₘ σ.hom.app N) =
+      σ.hom.app (K ⊗ N) ≫ (quasiCoherentDerivedPullback' j').map
+          (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) K N) ≫
+        Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' j')
+          ((quasiCoherentDerivedPullback' f).obj K) ((quasiCoherentDerivedPullback' f).obj N) :=
+  have : NatTrans.IsMonoidal
+      (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr w).hom :=
+    inferInstanceAs (NatTrans.IsMonoidal ((quasiCoherentDerivedPullbackCompIso j' f).hom ≫
+      (quasiCoherentDerivedPullbackCongr w).hom))
+  DCAG.CategoryTheory.BaseChange.squareComposite_δ_compat _ _
+    (NatTrans.IsMonoidal.δ_comp_tensorHom (quasiCoherentDerivedPullbackCompIso f' j).hom)
+    (NatTrans.IsMonoidal.δ_comp_tensorHom
+      (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr w).hom) K N
 
 section BaseChange
 
 variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y)
   [IsOpenImmersion j] [IsNoetherian Y] [IsProper f]
 
-/-- **Invertibility of the comparison map is compatible with restriction to an open of the
-base** ([Stacks, Tag 0B6P] read through [Stacks, Tag 0A9P]): for `Y` Noetherian, `f` proper and
-`j : V ⟶ Y` an open immersion with base change `j'`, a functor `H` out of `D_QCoh(𝒪_U)` inverts
-`L(j')^*` of the comparison map `Lf^*K ⊗ a(L) ⟶ a(K ⊗ L)` exactly when it inverts the comparison
-map of the base change `f'` at `(Lj^*K, Lj^*L)`, as soon as `L` and `K ⊗ L` are bounded
-below. -/
+/-- Let `f : X ⟶ Y` be proper with `Y` Noetherian, and let `f'` be its base change along an open
+immersion `j : V ⟶ Y`.  A functor maps the restriction of the comparison map of `f` at `(K, L)` to
+an isomorphism if and only if it does so for the comparison map of `f'` at `(Lj^* K, Lj^* L)`, if
+`L` and `K ⊗ L` are bounded below ([Stacks, Tags 0B6P, 0A9P]). -/
 theorem isIso_map_comparisonMap_baseChange_iff (sq : IsPullback j' f' f j)
     [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
       IsIso (projectionFormulaMap f (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
@@ -132,15 +152,8 @@ theorem isIso_map_comparisonMap_baseChange_iff (sq : IsPullback j' f' f j)
   have := isIso_twoSquare_of_isOpenImmersion j' f' f j sq
   have := isIso_rightAdjointBaseChange_app_of_isOpenImmersion j' f' f j sq L hL
   have := isIso_rightAdjointBaseChange_app_of_isOpenImmersion j' f' f j sq (K ⊗ L) hKL
-  have δ_isIso : ∀ {P Q : Scheme.{u}} (g : P ⟶ Q) (A B : quasiCoherentDerivedCategory Q),
-      IsIso (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' g) A B) := fun g A B =>
-    ⟨⟨Functor.LaxMonoidal.μ _ _ _, Functor.Monoidal.δ_μ _ _ _, Functor.Monoidal.μ_δ _ _ _⟩⟩
-  have := δ_isIso j
-  have := δ_isIso j'
-  have : NatTrans.IsMonoidal
-      (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w).hom :=
-    inferInstanceAs (NatTrans.IsMonoidal ((quasiCoherentDerivedPullbackCompIso j' f).hom ≫
-      (quasiCoherentDerivedPullbackCongr sq.w).hom))
+  have := isIso_δ_quasiCoherentDerivedPullback j
+  have := isIso_δ_quasiCoherentDerivedPullback j'
   exact DCAG.CategoryTheory.BaseChange.isIso_map_comparisonMap_iff
     (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
       (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
@@ -152,10 +165,7 @@ theorem isIso_map_comparisonMap_baseChange_iff (sq : IsPullback j' f' f j)
       (isQuasicoherent_homology_derivedPushforward_of_qcqs j'))
     (quasiCoherentDerivedPullbackCompIso f' j)
     (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
-    (DCAG.CategoryTheory.BaseChange.squareComposite_δ_compat _ _
-      (NatTrans.IsMonoidal.δ_comp_tensorHom (quasiCoherentDerivedPullbackCompIso f' j).hom)
-      (NatTrans.IsMonoidal.δ_comp_tensorHom
-        (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w).hom))
+    (squareComposite_δ_compat_quasiCoherentDerivedPullback j' f' f j sq.w)
     (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
     (twistedInverseImageAdjunction f' (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
     H K L
@@ -168,10 +178,8 @@ variable {S : Scheme.{u}} {X Y : AlgebraicGeometry.FTS S} (f : X ⟶ Y)
   (j : AlgebraicGeometry.CompactificationOf (Over.mk f.left)) [CompactSpace S]
   [QuasiSeparatedSpace S]
 
-/-- **`μ_{f,K}` is invertible exactly when `Lj^*` of the comparison map of the monoidal
-adjunction `Lf̄^* ⊣ Rf̄_*` at `(K, 𝒪_Y)` is.** The other factors of `μ_{f,K}` — the composition
-formula for derived pullback, the monoidality of `Lj^*`, the identification of `⊗ᴸ` with the
-tensor product of `D_QCoh` and the right unitor — are isomorphisms. -/
+/-- The map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` is an isomorphism if and only if the restriction to `X` of
+the comparison map of the compactification at `(K, 𝒪_Y)` is. -/
 theorem isIso_upperShriekCompareWithPullback_iff (K : quasiCoherentDerivedCategory Y.left) :
     IsIso (upperShriekCompareWithPullbackCanonical f j K) ↔
       IsIso ((quasiCoherentDerivedPullback' j.immersion).map

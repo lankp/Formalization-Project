@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerMapSuccessor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,32 +10,11 @@ public import Preliminaries.Categories.Equivalence.PowIntertwinerSucc
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestriction
 
 /-!
-# The comparison of tensor powers along a functor is compatible with the successor
-
-Let `L` be an invertible sheaf of modules on a ringed site, let `R` be a functor to sheaves of
-modules on a second ringed site which is compatible with the tensor product by `L` in the sense
-of `DCAG.SheafOfModules.TensorPower.TensorComparison`, and let
-`DCAG.SheafOfModules.TensorPower.mapTensorPowerIso` be the resulting comparison
-`R(L^{⊗ n}) ≅ (R L)^{⊗ n}` of the integral tensor powers. This file proves that the comparison
-commutes with the successor comparison `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`:
-
-    R(L^{⊗ n} ⊗ L) ───R(succ)───> R(L^{⊗ (n + 1)})
-          │                              │
-          α                              ≅
-          v                              v
-    R(L^{⊗ n}) ⊗ R L ──≅ ▷ R L──> (R L)^{⊗ n} ⊗ R L ──succ──> (R L)^{⊗ (n + 1)}
-
-commutes, in every integer degree.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorPower.mapTensorPowerIso_tensorPowerSuccIso`: the square above
-  commutes in every integer degree.
+# Tensor powers along a functor and the successor
 
 ## References
 
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 -/
 
 @[expose] public section
@@ -48,8 +27,7 @@ namespace DCAG.Equivalence
 
 variable {A : Type u} [Category.{v} A] {B : Type u'} [Category.{v'} B]
 
-/-- A square whose lower edge ends in `F x` followed by a square whose upper edge begins with
-`F y` compose to the square whose lower edge is `F (x ≫ y)`. -/
+/-- Two commutative squares compose to one. -/
 private theorem comp_map_transfer {V : Type u} [Category.{v} V] {V' : Type u'}
     [Category.{v'} V'] (F : V ⥤ V') {A₁ A₂ A₃ : V} {W X Y Z : V'} {a : W ⟶ X} {b : X ⟶ Y}
     {k : Y ⟶ Z} {c : W ⟶ F.obj A₁} {x : A₁ ⟶ A₂} {y : A₂ ⟶ A₃} {f : F.obj A₂ ⟶ Y}
@@ -81,10 +59,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
       ⟨O', Presheaf.isSheaf_of_isSheaf_comp K O' (forget₂ CommRingCat RingCat) hO'⟩).flip.obj
         (R.obj L)).IsEquivalence]
 
-/-- The comparison of integral tensor powers along a functor commutes with the successor
-comparison: pulling `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}` through `R` and then comparing the
-`(n + 1)`st powers agrees with splitting the outer factor by the tensor comparison, comparing
-the `n`th powers, and only then multiplying by the first power. -/
+/-- The isomorphisms `R(L^{⊗ n}) ≅ R(L)^{⊗ n}` respect `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`. -/
 theorem mapTensorPowerIso_tensorPowerSuccIso (α : TensorComparison O hO O' hO' R L)
     (hunit : R.obj (_root_.SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≅
@@ -116,5 +91,3 @@ theorem mapTensorPowerIso_tensorPowerSuccIso (α : TensorComparison O hO O' hO' 
         (R.obj L)).asEquivalence.functor hsq hnat
 
 end DCAG.SheafOfModules.TensorPower
-
-end

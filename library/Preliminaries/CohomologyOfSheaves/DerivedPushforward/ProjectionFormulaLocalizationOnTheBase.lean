@@ -2,83 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaLocalizationOnTheBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaBaseChange
-public import Preliminaries.CohomologyOfSheaves.BaseChange.TorIndependence.DerivedBaseChangeGlobal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaOpenImmersionBaseChange
+public import Preliminaries.CohomologyOfSheaves.BaseChange.OpenImmersion
 
 /-!
-# Localizing the projection formula on the base
+# The projection morphism after base change
 
-Let
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-Y' --g---> Y
-```
-
-be a commutative square of ringed spaces, `E ∈ D(𝒪_X)` and `K ∈ D(𝒪_Y)`.  The diagram of
-[Stacks, Tag 0B6B] relates the projection-formula morphism of [Stacks, Tag 0B53] for `f` to the
-one for `f'`: five of the six maps in it are the comparison of [Stacks, Tag 079U] for `g` and for
-`g'`, the derived base-change map of [Stacks, Tag 08HY] at two objects, the identification of the
-two iterated derived pullbacks around the square, and the projection-formula morphism for `f'`.
-Whenever those five are invertible the diagram forces the sixth leg — the derived pullback along
-`g` of the projection-formula morphism for `f` — to be invertible too.
-
-That is the **localization step** in the dévissage of [Stacks, Tag 08EU]: taking `g` to be the
-immersion of an open of `Y` and `X'` the fibre product, it reduces invertibility of the
-projection-formula morphism for `f`, *after restriction to that open*, to invertibility of the
-projection-formula morphism for the base-changed morphism `f'`.  Two of the five inputs are
-unconditional and the other two are theorems for an open immersion, so the only hypothesis that
-survives is the one over the open.
+Let `g' ≫ f = f' ≫ g` be a commutative square of ringed spaces, with `f : X ⟶ Y`, `f' : X' ⟶ Y'`,
+`g : Y' ⟶ Y` and `g' : X' ⟶ X`. If the base change maps at `E` and at `E ⊗^L Lf^* K` are
+isomorphisms and the projection morphism of `f'` at `Lg'^* E` and `Lg^* K` is one, then `Lg^*`
+carries the projection morphism of `f` at `E` and `K` to an isomorphism.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedProjectionFormula.isIso_derivedPullback_map_projectionFormulaMap`:
-  for a commutative square of ringed spaces, the derived pullback along `g` of the
-  projection-formula morphism for `f` is invertible, with the two derived base-change maps and
-  the projection-formula morphism for `f'` as hypotheses.  The two comparisons of
-  [Stacks, Tag 079U] and the identification of the iterated pullbacks are discharged, being
-  isomorphisms for every morphism of ringed spaces.
-
-The abstract chase,
-`DCAG.Cohomology.DerivedProjectionFormula.isIso_map_of_projectionFormulaBaseChangeSquare`,
-and the scheme-level localization step for an open immersion,
-`DerivedProjectionFormula.isIso_derivedPullback_map_projectionFormulaMap_of_isOpenImmersion`,
-are in the imported module `ProjectionFormulaOpenImmersionBaseChange` of
-`DCAG.AlgebraicGeometry.BaseChange.TorIndependence`.
-
-## What this is not
-
-It is not [Stacks, Tag 08EU].  Reducing invertibility of the projection-formula morphism itself
-to invertibility after restriction to the members of an affine open cover of `Y` is a separate
-step — `DCAG.Cohomology.isIso_of_isIso_jStar_mapDerivedCategory_map` is that statement for
-restriction, and bridging it to the derived pullback along the open immersion used here is not
-carried out below.  Nor is the affine case: over `Y' = Spec A` the source's dévissage in `K` runs
-through the equivalence `D(A) ≌ D_QCoh(𝒪_{Spec A})` of [Stacks, Tag 06Z0] and needs a right
-adjoint to the inclusion `D_QCoh(𝒪_{X'}) ⟶ D(𝒪_{X'})`, i.e. [Stacks, Tag 0CR0], which this
-repository proves only with compact generation of `D_QCoh` ([Stacks, Tag 09IS] and
-[Stacks, Tag 09M1]) as a hypothesis.  So no tag is registered here.
-
-The hypotheses `[HasSheafify …]` and `[… .WEqualsLocallyBijective …]` are the ones
-`DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap` already carries; they hold for
-every ringed space (`DCAG.AssociatedSheaf.hasModuleSheafify` and
-`DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective`) and are binders here only
-because those are not global instances.
+* `DCAG.Cohomology.DerivedProjectionFormula.isIso_derivedPullback_map_projectionFormulaMap`: the
+  statement.
 
 ## References
 
-* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 * [Stacks Project, Tag 0B6B](https://stacks.math.columbia.edu/tag/0B6B)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
-* [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 -/
 
 @[expose] public noncomputable section
@@ -93,8 +39,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ### A commutative square of ringed spaces -/
-
 section RingedSpaces
 
 variable {X' X Y' Y : RingedSpace.{u, u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
@@ -108,18 +52,10 @@ variable {X' X Y' Y : RingedSpace.{u, u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : 
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Localizing the projection formula along a commutative square of ringed spaces.**  If the
-derived base-change map of [Stacks, Tag 08HY] is invertible at `E` and at `E ⊗^L_{𝒪_X} Lf^*K`,
-and the projection-formula morphism of [Stacks, Tag 0B53] is invertible for `f'` at
-`L(g')^*E` and `Lg^*K`, then the derived pullback along `g` of the projection-formula morphism
-for `f` at `E` and `K` is invertible.
-
-This is `isIso_map_of_projectionFormulaBaseChangeSquare` at the diagram of [Stacks, Tag 0B6B],
-`projectionFormulaMap_derivedBaseChangeMap`.  Its two remaining inputs are discharged rather than
-assumed: the comparison of [Stacks, Tag 079U] is the forward map of the isomorphism of bifunctors
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso`, for `g` and for `g'`, and
-`derivedPullbackSquareIso` is an isomorphism by construction.  There is no boundedness, flatness
-or quasi-coherence hypothesis. -/
+/-- Let `g' ≫ f = f' ≫ g` be a commutative square of ringed spaces, with `f : X ⟶ Y`,
+`f' : X' ⟶ Y'`, `g : Y' ⟶ Y` and `g' : X' ⟶ X`. If the base change maps at `E` and at `E ⊗^L Lf^* K`
+and the projection morphism of `f'` at `Lg'^* E` and `Lg^* K` are isomorphisms, then so is the image
+under `Lg^*` of the projection morphism of `f` at `E` and `K`. -/
 theorem isIso_derivedPullback_map_projectionFormulaMap
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)))
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))

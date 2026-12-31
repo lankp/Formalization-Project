@@ -2,73 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/IsoClause.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Divisors.Morphism.KerChart
 public import SchemeTheory.Divisors.RelativeProjGradedIdeal.DegreeDefs
 public import SchemeTheory.Divisors.RelativeProjGradedIdeal.Kernel
-public import SchemeTheory.Divisors.RelativeProjGradedIdeal.SectionQuotient
 
 /-!
-# Tag 0801's `iso` clause, reduced to the charts
+# A closed subscheme of a relative `Proj` as `Proj` of a quotient, on charts
 
-Work in Situation 01NN: a scheme `S`, a quasi-coherent graded `𝒪_S`-algebra `𝒜` and a graded
-ideal `ℐ` with quasi-coherent pieces, so that `𝒜/ℐ` and the closed immersion
-`Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)` of
-`StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/Quotient.lean` are available. Let
-`i : Z ⟶ Proj_S(𝒜)` be a closed immersion. Tag 0801's remaining clause asks for an identification
-`Z ≅ Proj_S(𝒜/ℐ)` over `Proj_S(𝒜)`.
-
-This file reduces that clause, in two steps, to a statement about one chart:
-
-* both morphisms being closed immersions, the identification **is** an equality of kernel ideal
-  sheaves — `…gradedQuotientPresentation_of_ker_eq` below builds the whole of Tag 0801's
-  `GradedQuotientPresentation` out of that equality;
-* and the equality of kernel ideal sheaves is **local on the charts** of `Proj_S(𝒜)` —
-  `…ker_eq_quotAmbientHom_of_forall_chart` below, from
-  `DCAG.AlgebraicGeometry.KerChart.ker_eq_of_forall_chart`.
+Let `𝒜` be a quasi-coherent graded algebra over a scheme `S`, let `ℐ` be a graded ideal with
+quasi-coherent pieces and let `i : Z ⟶ Proj_S(𝒜)` be a closed immersion. If `i` and `Proj_S(𝒜/ℐ) ⟶
+Proj_S(𝒜)` have the same kernel ideal sheaf, then `Z` is `Proj_S(𝒜/ℐ)` over `Proj_S(𝒜)`. The
+equality of the kernels may be checked on the charts over affine opens of `S`.
 
 ## Main definitions
 
-* `…RelativeProjGradedIdeal.gradedQuotientPresentation_of_ker_eq`: **Tag 0801's graded-quotient
-  presentation, from the equality of kernel ideal sheaves.**
+* `…RelativeProjGradedIdeal.gradedQuotientPresentationOfKerEq`: a closed subscheme of `Proj_S(𝒜)`
+  with the same kernel ideal sheaf as `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)` is presented by the quotient `𝒜/ℐ`
 
 ## Main results
 
-* `…RelativeProjGradedIdeal.ker_eq_quotAmbientHom_of_forall_chart`: **Tag 0801's `iso` clause
-  reduces to one equality of kernels per chart**, against the chart map of `𝒜 ⟶ 𝒜/ℐ`, which
-  `…chartMap_quotMk_eq` identifies with the absolute `Proj` of a graded quotient map.
-* `…RelativeProjGradedIdeal.gradedQuotientPresentation_kernel_of_forall_chart`: the same at
-  `ℐ = ker ψ`, which is the form Tag 0801's own chain takes — its `ℐ` is
-  `…RelativeProjTwists.closedVanishingIdeal`, the kernel of `…psiClosedHom`, and its ambient
-  morphism is `…kernelAmbientHom` of that `ψ`.
+* `…RelativeProjGradedIdeal.ker_eq_quotAmbientHom_of_forall_chart`: a closed subscheme of
+  `Proj_S(𝒜)` has the same kernel ideal sheaf as `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)` if over every affine open
+  of the base the two have the same kernel on the chart
+* `…RelativeProjGradedIdeal.gradedQuotientPresentationKernelOfForallChart`
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0801](https://stacks.math.columbia.edu/tag/0801)
-
-## Not done here
-
-No Stacks tag is claimed here. **Tag 0801's relative `iso` clause is proved**, downstream, in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/VanishingPresentation.lean`: the
-chart-level hypothesis the reductions of this file leave is discharged there by
-`DCAG.AlgebraicGeometry.RelativeProjTwists.ker_eq_chartMap_ker`, and the whole of
-`…RelativeProjGradedIdeal.VanishingIdealPresentation` is built as
-`…RelativeProjTwists.vanishingIdealPresentation`, on no hypothesis beyond Tag 0801's own. Tag
-0803 is registered with that presentation discharged in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/FiniteTypePresentationOffSupport.lean`.
-
-What closed the clause, on top of the reductions here: the chart comparison
-`…RelativeProjTwists.pullbackGlobalSections_degreeSection_eq_zero_iff`, which composes
-`…RelativeProjTwists.TwistData.ψ_chart` with the base change of the unit `M ⟶ i_*i^*M` along an
-arbitrary open immersion (`DCAG.AlgebraicGeometry.ChartUnit.app_unit_eq_zero_iff`) and with
-`…RelativeProjTwists.restrictionHom_app_eq_zero_iff_restrictionToClosed`; the resulting equality
-of homogeneous ideals `…RelativeProjTwists.sectionGradedIdeal_eq_idealOfClosedSubscheme`; and the
-absolute case of Tag 0801 restated at an `AddSubgroup`-valued grading,
-`DCAG.ProjChartKerQuotient.ker_eq_ker_projMap_quotientMk`.
 -/
 
 @[expose] public noncomputable section
@@ -84,17 +50,14 @@ universe u
 
 variable {S : Scheme.{u}} (𝒜 : SheafGradedAlgebra S)
 
-/-! ### Tag 0801's `iso` clause from the equality of kernel ideal sheaves -/
+/-! ### Presentations from the equality of kernel ideal sheaves -/
 
 variable (ℐ : GradedIdeal 𝒜) (hqc : IsQuasicoherentQuotPieces 𝒜 ℐ)
   (hℐ : ∀ n : ℤ, ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent)
 
-/-- **Tag 0801's graded-quotient presentation, from the equality of kernel ideal sheaves.** Four
-of the five fields of `…GradedQuotientPresentation` are supplied by the sibling files;
-the identification `Z ≅ Proj_S(𝒜/ℐ)` and its compatibility over `Proj_S(𝒜)` come from the
-equality of the two closed immersions' kernels, by
-`DCAG.AlgebraicGeometry.KerChart.isoOfKerEq`. -/
-public def gradedQuotientPresentation_of_ker_eq {Z : Scheme.{u}}
+/-- A closed subscheme of `Proj_S(𝒜)` with the same kernel ideal sheaf as `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`
+is presented by the quotient `𝒜/ℐ` ([Stacks, Tag 0801]). -/
+public def gradedQuotientPresentationOfKerEq {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj 𝒜).scheme) [IsClosedImmersion i]
     (h : i.ker = (quotAmbientHom 𝒜 ℐ hqc hℐ).ker) :
     GradedQuotientPresentation 𝒜 i :=
@@ -106,10 +69,8 @@ public def gradedQuotientPresentation_of_ker_eq {Z : Scheme.{u}}
     iso := KerChart.isoOfKerEq (quotAmbientHom 𝒜 ℐ hqc hℐ) i h.symm
     iso_comp := KerChart.isoOfKerEq_hom_comp _ _ _ }
 
-/-- **Tag 0801's `iso` clause reduces to one equality of kernel ideal sheaves per chart.** Over an
-affine open `U` of the base, the hypothesis compares the part of `Z` lying over the chart with the
-chart map of `𝒜 ⟶ 𝒜/ℐ`, which `…chartMap_quotMk_eq` identifies with `AlgebraicGeometry.Proj.map`
-of the graded quotient map of `Γ(U, 𝒜)` by `…sectionGradedIdeal`. -/
+/-- A closed subscheme of `Proj_S(𝒜)` has the same kernel ideal sheaf as `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`
+if over every affine open of the base the two have the same kernel on the chart. -/
 public theorem ker_eq_quotAmbientHom_of_forall_chart {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj 𝒜).scheme) [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
@@ -130,22 +91,25 @@ public theorem ker_eq_quotAmbientHom_of_forall_chart {Z : Scheme.{u}}
       (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2).flip)
     (ProjBundleSurjection.iSup_opensRange_chart_eq_top (relativeProj 𝒜)) h
 
-/-- **Tag 0801's graded-quotient presentation, reduced to the charts.** The two reductions of this
-file, composed: a chart-by-chart equality of kernel ideal sheaves gives the whole presentation. -/
-public def gradedQuotientPresentation_of_forall_chart {Z : Scheme.{u}}
+/-- A closed subscheme of `Proj_S(𝒜)` which on the chart over every affine open of the base has the
+same kernel ideal sheaf as the chart map of `𝒜 ⟶ 𝒜/ℐ` is presented by the quotient `𝒜/ℐ` ([Stacks,
+Tag 0801]). -/
+public def gradedQuotientPresentationOfForallChart {Z : Scheme.{u}}
     (i : Z ⟶ (relativeProj 𝒜).scheme) [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
       (pullback.snd i ((relativeProj 𝒜).chart U.1 U.2)).ker =
         (ProjBundleSurjection.chartMap
           (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ) U.1 U.2).ker) :
     GradedQuotientPresentation 𝒜 i :=
-  gradedQuotientPresentation_of_ker_eq 𝒜 ℐ hqc hℐ i
+  gradedQuotientPresentationOfKerEq 𝒜 ℐ hqc hℐ i
     (ker_eq_quotAmbientHom_of_forall_chart 𝒜 ℐ hqc hℐ i h)
 
 /-! ### The same at the quotient by the kernel of a homomorphism -/
 
-/-- **Tag 0801's graded-quotient presentation at `𝒜/ker ψ`, reduced to the charts.** -/
-public def gradedQuotientPresentation_kernel_of_forall_chart {ℬ : SheafGradedAlgebra S}
+/-- A closed subscheme of `Proj_S(𝒜)` which on the chart over every affine open of the base has the
+same kernel ideal sheaf as the chart map of `𝒜 ⟶ 𝒜/ker ψ` is presented by the quotient `𝒜/ker ψ`
+([Stacks, Tag 0801]). -/
+public def gradedQuotientPresentationKernelOfForallChart {ℬ : SheafGradedAlgebra S}
     (ψ : SheafGradedAlgebraHom 𝒜 ℬ) {Z : Scheme.{u}} (i : Z ⟶ (relativeProj 𝒜).scheme)
     [IsClosedImmersion i]
     (h : ∀ U : AffineOpen S,
@@ -153,7 +117,7 @@ public def gradedQuotientPresentation_kernel_of_forall_chart {ℬ : SheafGradedA
         (ProjBundleSurjection.chartMap
           (surjectiveOnAffineSections_quotMkKernel ψ) U.1 U.2).ker) :
     GradedQuotientPresentation 𝒜 i :=
-  gradedQuotientPresentation_of_forall_chart 𝒜 (kernelGradedIdeal ψ)
+  gradedQuotientPresentationOfForallChart 𝒜 (kernelGradedIdeal ψ)
     (isQuasicoherentQuotPieces_kernelGradedIdeal ψ)
     (isQuasicoherent_kernelGradedIdeal_piece ψ) i h
 

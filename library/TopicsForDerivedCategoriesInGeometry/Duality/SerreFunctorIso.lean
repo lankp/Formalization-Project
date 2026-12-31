@@ -61,7 +61,7 @@ def pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (E : (Dqc Y).FullSubcateg
     (K : (Dqc X).FullSubcategory) :
     (push f).obj (sheafHomObj E.obj ((upperTimes f hf).obj K).obj) ⟶
       sheafHomObj ((push f).obj E.obj) K.obj :=
-  smallEtalePushforwardTrace B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs E K
+  smallEtalePushforwardTrace f hf.srcQc hf.srcQs hf.tgtQs E K
 
 /-- The trace map is natural in `E`. -/
 theorem pushSheafHomTrace_naturality (f : Y ⟶ X) (hf : IsQcqsHom f)
@@ -87,8 +87,8 @@ theorem isIso_pushSheafHomTrace (f : Y ⟶ X) (hf : IsQcqsHom f) (hY : IsNoether
     (hX : IsNoetherianSpace X) (hfp : IsProperHom f) (E : (Dqc Y).FullSubcategory)
     (hE : Perf Y E.obj) (K : (Dqc X).FullSubcategory) (hK : DplusQc X K.obj) :
     IsIso (pushSheafHomTrace f hf E K) :=
-  isIso_smallEtalePushforwardTrace_of_isProper B.contains_terminal f hfp hY hX E.obj
-    ((isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY E).1
+  isIso_smallEtalePushforwardTrace_of_isProper f hfp hY hX E.obj
+    ((isPseudoCoherent_iff_isCoherent_homology Y hY E).1
       (RingedSite.isPseudoCoherent_of_isPerfect_general
         (smallEtaleRingedSite B S hS Y.1 Y.2) hE)) K.obj hK
 

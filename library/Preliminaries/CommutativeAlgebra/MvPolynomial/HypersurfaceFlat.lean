@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Localization.Ideal
 public import Mathlib.RingTheory.Polynomial.Quotient

@@ -6,21 +6,8 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
-public import SchemeTheory.CohomologyOfSchemes.LocallyNoetherian.StructureSheafCoherent
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import SchemeTheory.PropertiesOfSchemes.Normal
-public import SchemeTheory.Varieties.Smooth.Regular
-public import Mathlib.RingTheory.Ideal.Colon
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.IdentityKernelNaturalPullback
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ClosedImmersionKernel
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.IdentityKernelReduction
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
-public import SchemeTheory.LimitsOfSchemes.DerivedPullbackTopDegree
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RegularCoherentPerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.TestModuleStalk
 public import Preliminaries.SheavesOfModules.SectionRingGeometric.UnitScalar
 
@@ -72,8 +59,6 @@ namespace DCAG.Duality
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### Germs on a one-point space -/
-
 /-- **On a one-point space every element of a stalk is the germ of a section over any
 neighbourhood of the point.** -/
 theorem exists_germ_eq_of_subsingleton {Z : TopCat.{u}} [Subsingleton Z]
@@ -95,8 +80,6 @@ theorem subsingleton_of_range_subsingleton {Z X : Scheme.{u}} (i : Z ⟶ X)
   ⟨fun a b ↦ (IsClosedImmersion.isClosedEmbedding i).injective
     (hr (Set.mem_range_self a) (Set.mem_range_self b))⟩
 
-/-! ### The global sections of the test module exhaust its stalk -/
-
 /-- **The direct image of the structure sheaf of a one-point closed subscheme has global sections
 exhausting its stalk.** -/
 theorem exists_Γgerm_eq_pushforward_unit {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
@@ -113,8 +96,6 @@ theorem exists_Γgerm_eq_pushforward_unit {Z X : Scheme.{u}} (i : Z ⟶ X) [IsCl
     (IsClosedImmersion.isClosedEmbedding i).isInducing).1 ?_⟩
   rwa [DCAG.Chow.stalkPushforwardComparison_germ i (DCAG.Ample.unitModule Z) z ⊤ trivial s]
 
-/-! ### The two transports between the stalks at two equal points -/
-
 /-- **A relation between germs of global sections transports along an equality of points.** -/
 theorem Γgerm_smul_congr_point {X : Scheme.{u}} (F : X.Modules) {y x : X} (hyx : y = x)
     (V : X.Opens) (hyV : y ∈ V) (hxV : x ∈ V) (r : Γ(X, V)) (s s' : Γ(F, ⊤))
@@ -124,8 +105,6 @@ theorem Γgerm_smul_congr_point {X : Scheme.{u}} (F : X.Modules) {y x : X} (hyx 
       (X.presheaf.germ V x hxV) r • (F.presheaf.Γgerm x).hom s := by
   subst hyx
   exact h
-
-/-! ### Global sections as morphisms out of the structure sheaf -/
 
 /-- **Every global section of a module is the value at `1` of a morphism out of `𝒪_X`.** -/
 theorem exists_hom_unitModule_app_top_eq {X : Scheme.{u}} (F : X.Modules) (s : Γ(F, ⊤)) :
@@ -137,8 +116,6 @@ theorem exists_hom_unitModule_app_top_eq {X : Scheme.{u}} (F : X.Modules) (s : �
     ((DCAG.SectionRingGeometric.schemeGlobalSectionsAddEquiv X F).symm s)
   rw [AddEquiv.apply_symm_apply] at h
   exact h.symm
-
-/-! ### The stalk of `𝒪_X` is free of rank one on the germ of the unit section -/
 
 /-- The germ at `x` of the unit section of `𝒪_X`, read in the stalk of `𝒪_X` as a module over
 itself, in the `DCAG.ModuleSkyscraper.modulesStalkFunctor` spelling. -/
@@ -240,8 +217,6 @@ theorem smul_eq_of_semilinear {A B : Type u} [CommRing A] [CommRing B] (σ : A �
     rfl
   have e2 : (κ m' : N) = (v * d) • n := by rw [h2, hn, mul_smul]
   rw [← e1, e2]
-
-/-! ### The comparison `Λ`, the map `κ`, and their naturality -/
 
 section NatIso
 
@@ -362,8 +337,6 @@ theorem isUnit_natIsoUnitScalar : IsUnit (natIsoUnitScalar g θ x) :=
     ((kappaHom_eq_lambda_unitApp g θ x (DCAG.Ample.unitModule X)
       (coherentObjects_unitModule X) (unitΓgerm X (g.base x))).symm.trans
       (kappaHom_unitΓgerm g θ x))
-
-/-! ### `κ` on the germs of global sections -/
 
 /-- **`κ_ℱ` on the germ of a global section**: `κ_ℱ` carries the germ at `g x` of a global
 section `s` to `natIsoUnitScalar g θ x` times the germ of `s` at `x`. -/

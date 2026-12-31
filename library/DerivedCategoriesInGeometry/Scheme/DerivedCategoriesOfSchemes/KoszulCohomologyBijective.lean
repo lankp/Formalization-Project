@@ -2,27 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulCohomologyBijective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCechCohomologyOnUnion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulHomDerivedMorphisms
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulSectionsNaturality
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
 # The Koszul comparison to cohomology over a union of basic opens is an isomorphism
 
-Let `A` be a commutative ring, let `f = (f₁, …, f_r)` be a finite sequence of elements of `A`,
-let `X = Spec A` and let `U = D(f₁) ∪ ⋯ ∪ D(f_r) ⊆ X`.  For an object `E` of `D(𝒪_X)` whose
-cohomology sheaves are all quasi-coherent the canonical comparison map
+Let `A` be a commutative ring, `f = (f₁, …, f_r)` a finite sequence in `A`, `X = Spec A` and
+`U = D(f₁) ∪ ⋯ ∪ D(f_r)`. For an object `E` of `D(𝒪_X)` with quasi-coherent cohomology the
+comparison map
 
 `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`
 
-out of the filtered colimit of the morphism groups from the derived Koszul system is an
-isomorphism.  Source and target lie in different universes, so the isomorphism is stated as
-bijectivity of the underlying map of groups.
+out of the morphism groups from the derived Koszul system is bijective ([Stacks, Tag 08DD]).
 
 ## Main results
 
@@ -38,40 +46,21 @@ bijectivity of the underlying map of groups.
   `Koszul.DerivedSystem.restricted_unit_end_comm`: the endomorphism ring of the structure sheaf,
   in modules, in the derived category, and after restriction to an open subspace, is commutative.
 
-## Implementation notes
-
-The formal step is isolated because the canonical comparison map and the bijection produced by
-the Čech–Koszul computation are *a priori* different maps: the computation identifies the colimit
-with the cohomology group, but not visibly through the canonical map.  Any two such compatible
-families differ by composition with a single endomorphism of `𝒪_U` in `D(𝒪_U)`, and the
-endomorphism ring of `𝒪_U` is commutative, so that endomorphism is invertible as soon as one of
-the two families is bijective.
-
-The family of bijections is assembled from four identifications: derived sheafification
-`D(A) ⥤ D(𝒪_X)` is fully faithful with essential image the complexes with quasi-coherent
-cohomology, which turns the question into one about a complex of `A`-modules; the degree-zero
-homology of the Hom complex out of a bounded above complex of projectives computes morphisms in
-`D(A)`, and every Koszul stage is such a complex; the filtered colimit of those Hom complexes is
-the total alternating Čech complex of the associated complex of sheaves; and that total complex
-computes hypercohomology over `U`, the finite intersections of the covering basic opens being
-affine.  A representing complex of `A`-modules is chosen for each object, and the resulting family
-is natural because derived sheafification is full, so every morphism between representable
-objects is itself represented.
-
 ## References
 
-* [Stacks Project, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
-* [Stacks Project, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
-* [Stacks Project, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 0A66](https://stacks.math.columbia.edu/tag/0A66)
-* [Stacks Project, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
-* [Stacks Project, Tag 08D2](https://stacks.math.columbia.edu/tag/08D2)
+* [Stacks, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
+* [Stacks, Tag 08DC](https://stacks.math.columbia.edu/tag/08DC)
+* [Stacks, Tag 08CZ](https://stacks.math.columbia.edu/tag/08CZ)
+* [Stacks, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks, Tag 0A66](https://stacks.math.columbia.edu/tag/0A66)
+* [Stacks, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
+* [Stacks, Tag 08D2](https://stacks.math.columbia.edu/tag/08D2)
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+open DCAG.Topology (openSubspace)
 
 universe v u
 
@@ -79,21 +68,11 @@ namespace Koszul.DerivedSystem
 
 /-! ### The formal step -/
 
-/-- **Any family of bijections compatible with composition makes the canonical comparison
-bijective.**
-
-Let `R : C ⥤ D` be a functor, let `I : ℕᵒᵖ ⥤ C` be a system with a morphism `a : I ⟶ O` to a
-constant object `O`, and suppose each `a` becomes invertible under `R`, with inverse isomorphism
-`e n : R O ≅ R (I n)`. Let `P` be a property of objects satisfied by `O` and by every `I n`.
-
-The canonical map `c X : colimₑ Hom(Iₑ, X) → (R O ⟶ R X)` sends the class of `α : I n ⟶ X` to
-`(e n).hom ≫ R α`. If some family `s X` of bijections with the same source and target satisfies
-the composition rule `sn`, and if the endomorphisms of `R O` commute with one another, then
-`c X` is bijective for every `X` satisfying `P`.
-
-Indeed `sn` forces `s X x = h ≫ c X x` for the single morphism `h = s O (class of a)`, and
-surjectivity of `s O` then exhibits an inverse of `h` in the commutative endomorphism ring of
-`R O`. -/
+/-- Let `I` be an inverse system with a map to the constant system `O` and `R` a functor that makes
+the maps `Iₙ ⟶ O` isomorphisms, such that the endomorphisms of `R(O)` commute. If for the objects
+`X` of a class that contains `O` and the `Iₙ` there are bijections
+`colimₙ Hom(Iₙ, X) ≃ Hom(R(O), R(X))` compatible with composition, then for these `X` the canonical
+map `colimₙ Hom(Iₙ, X) ⟶ Hom(R(O), R(X))` is bijective. -/
 theorem bijective_of_restrictionEquiv
     {C : Type u} [Category.{v} C] [Preadditive C]
     {D : Type*} [Category* D] (R : C ⥤ D)
@@ -156,8 +135,8 @@ open ExtensionByZeroModules DCAG.Cohomology.OpenSubspace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **The derived restriction of the structure sheaf is the structure sheaf of the open
-subspace.** Restriction is exact, so it commutes with placing a module in degree zero. -/
+/-- The derived restriction of the structure sheaf is the structure sheaf of the open
+subspace. Restriction is exact, so it commutes with placing a module in degree zero. -/
 public def restrictedStructureSheafIso :
     (derivedRestriction O U).obj
         ((DerivedCategory.singleFunctor (SheafOfModules.{u} O) 0).obj
@@ -176,7 +155,7 @@ open scoped IsMulCommutative
 variable {Y : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology Y) RingCat.{u})
   [∀ V, IsMulCommutative (R.obj.obj V)]
 
-/-- **The endomorphism ring of the structure sheaf is commutative.** An endomorphism of the
+/-- The endomorphism ring of the structure sheaf is commutative. An endomorphism of the
 sheaf of rings viewed as a module over itself is multiplication by its value on `1`, and the
 sections of the sheaf commute. -/
 public lemma unit_end_comm (a b : SheafOfModules.unit R ⟶ SheafOfModules.unit R) :
@@ -192,7 +171,7 @@ public lemma unit_end_comm (a b : SheafOfModules.unit R ⟶ SheafOfModules.unit 
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **The endomorphism ring of the structure sheaf in the derived category is commutative.**
+/-- The endomorphism ring of the structure sheaf in the derived category is commutative.
 Placing a module in degree zero is fully faithful, so these endomorphisms are the
 endomorphisms of the structure sheaf itself. -/
 public lemma derived_unit_end_comm
@@ -217,8 +196,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable {Y : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}) (V : Opens Y)
   [∀ W, IsMulCommutative ((resRing V O).obj.obj W)]
 
-/-- **The endomorphism ring of the restricted structure sheaf in the derived category is
-commutative.** -/
+/-- The endomorphism ring of the restricted structure sheaf in the derived category is
+commutative. -/
 public lemma restricted_unit_end_comm
     (a b : (derivedRestriction O V).obj
         ((DerivedCategory.singleFunctor (SheafOfModules.{u} O) 0).obj
@@ -251,7 +230,7 @@ abbrev HasQuasicoherentCohomology (A : CommRingCat.{u}) (E : derivedCat A) : Pro
 /-- Derived sheafification is fully faithful. -/
 public def derivedSheafifyFullyFaithful (A : CommRingCat.{u}) :
     (derivedSheafify A).FullyFaithful :=
-  AlgebraicGeometry.StandardModel.mapDerivedCategoryFullyFaithful A
+  AlgebraicGeometry.tildeMapDerivedCategoryFullyFaithful A
 
 public instance derivedSheafify_full (A : CommRingCat.{u}) : (derivedSheafify A).Full :=
   (derivedSheafifyFullyFaithful A).full
@@ -265,12 +244,12 @@ public theorem hasQuasicoherentCohomology_derivedSheafify (A : CommRingCat.{u})
     HasQuasicoherentCohomology A ((derivedSheafify A).obj N) :=
   fun i ↦ AlgebraicGeometry.isQuasicoherent_homology_mapDerivedCategory_obj A N i
 
-/-- **An object with quasi-coherent cohomology is a complex of associated sheaves.** -/
+/-- An object with quasi-coherent cohomology is a complex of associated sheaves. -/
 public theorem exists_iso_derivedSheafify (A : CommRingCat.{u}) (E : derivedCat A)
     (hE : HasQuasicoherentCohomology A E) :
     ∃ N : DerivedCategory (ModuleCat.{u} A),
       Nonempty ((derivedSheafify A).obj N ≅ E) :=
-  AlgebraicGeometry.StandardModel.exists_iso_mapDerivedCategory A E hE
+  AlgebraicGeometry.exists_iso_tilde_mapDerivedCategory A E hE
 
 /-- A chosen complex of `A`-modules representing an object with quasi-coherent cohomology. -/
 def qcModel {A : CommRingCat.{u}} (E : derivedCat A) (hE : HasQuasicoherentCohomology A E) :
@@ -288,8 +267,9 @@ target. -/
 abbrev homGroupFunctor (f : Fin r → A) : derivedCat A ⥤ (ℕ ⥤ AddCommGrpCat.{u + 1}) :=
   homDiagramFunctor (koszulDerivedSystem f)
 
-/-- **The colimit of the morphism groups out of the Koszul system, for a complex of associated
-sheaves, is degree-zero hypercohomology over the union of the basic opens.** -/
+/-- For an object `M` of `D(A)` the colimit of the groups of morphisms in `D(A)` from the stages of
+the Koszul system to `M` is the degree-zero hypercohomology over `U` of the associated complex of
+sheaves, naturally in `M`. -/
 def affineHomCohomologyIso (f : Fin r → A) :
     koszulDerivedHomDiagramFunctor f ⋙ colim ≅
       derivedSheafify A ⋙ sectionsOnUnion f ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} :=
@@ -301,7 +281,9 @@ def affineHomCohomologyIso (f : Fin r → A) :
       Functor.isoWhiskerRight ((sheafifyModule A).mapDerivedCategoryFactors).symm
         (sectionsOnUnion f ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u}))
 
-/-- The same identification, read on the morphism groups out of the derived Koszul system. -/
+/-- For a complex of associated sheaves the colimit of the groups of morphisms in `D(𝒪_X)` out of
+the derived Koszul system is its degree-zero hypercohomology over `U`, naturally in the complex of
+`A`-modules. -/
 def sheafifiedHomCohomologyIso (f : Fin r → A) :
     derivedSheafify A ⋙ homGroupFunctor f ⋙ colim ≅
       derivedSheafify A ⋙ sectionsOnUnion f ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} :=
@@ -334,8 +316,8 @@ private theorem transport_natural {C : Type*} [Category* C] {D : Type*} [Categor
     _ = (Φ.map eN.inv ≫ θ.hom.app N ≫ Ψ.map eN.hom) ≫ Ψ.map g := by
         simp only [Category.assoc, eN'.inv_hom_id_map Ψ, Category.comp_id]
 
-/-- **The colimit of the morphism groups out of the Koszul system is degree-zero
-hypercohomology over `U`**, for every object with quasi-coherent cohomology. -/
+/-- The colimit of the morphism groups out of the Koszul system is degree-zero
+hypercohomology over `U`, for every object with quasi-coherent cohomology. -/
 def cohomologyEquiv (f : Fin r → A) (E : derivedCat A)
     (hE : HasQuasicoherentCohomology A E) :
     ↥(colimit (homGroupSystem f E)) ≃+ ↥((sectionsOnUnion f).obj E) :=
@@ -370,14 +352,14 @@ public theorem hasQuasicoherentCohomology_structureSheafObject (A : CommRingCat.
 
 /-- The sections of the structure sheaf over the opens of `U` commute. -/
 public instance isMulCommutative_resRing_unionOfBasicOpens (f : Fin r → A)
-    (W : (Opens (DCAG.Topology.openSubspace (unionOfBasicOpens f)))ᵒᵖ) :
+    (W : (Opens (openSubspace (unionOfBasicOpens f)))ᵒᵖ) :
     IsMulCommutative ((ExtensionByZeroModules.resRing (unionOfBasicOpens f)
       (Spec A).ringCatSheaf).obj.obj W) :=
   inferInstanceAs (IsMulCommutative ((unionOfBasicOpens f).toScheme.sheaf.obj.obj W))
 
 /-- The restriction to `U` of the canonical map `Iₑ ⟶ 𝒪_X` is the inverse of the chosen
 isomorphism `𝒪_U ≅ Iₑ|_U`. -/
-public theorem restrictionIsoOfUnion_inv' (f : Fin r → A) (n : ℕ) :
+private theorem restrictionIsoOfUnion_inv_eq_map (f : Fin r → A) (n : ℕ) :
     (restrictionIsoOfUnion f n).inv =
       (restrictionToUnion f).map ((koszulSystemToStructureSheaf f).app (op n)) := by
   rw [restrictionIsoOfUnion_inv, koszulSystemToStructureSheaf_app]
@@ -406,20 +388,15 @@ public theorem cohomologyEquivHom_comp (f : Fin r → A) (X : derivedCat A)
   change colimit.ι (homGroupSystem f X) n (𝟙 _ ≫ g) = _
   rw [Category.id_comp]
 
-/-- **The comparison map of [Stacks, Tag 08DC] is bijective.** For every object `E` of `D(𝒪_X)`
-with quasi-coherent cohomology sheaves the canonical comparison map
-
-`colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)`
-
-over `U = D(f₁) ∪ ⋯ ∪ D(f_r)` is bijective.
-
-[Stacks, Tag 08DD] is registered on another declaration, so no tag attribute is placed here. -/
+/-- [Stacks, Tag 08DD], for an affine scheme. For every object `E` of `D(𝒪_X)` with quasi-coherent
+cohomology the comparison map `colimₑ Hom_{D(𝒪_X)}(Iₑ, E) ⟶ H⁰(U, E)` over `U = D(f₁) ∪ ⋯ ∪ D(f_r)`
+is bijective. -/
 public theorem bijective_cohomologyComparison (f : Fin r → A) (E : derivedCat A)
     (hE : HasQuasicoherentCohomology A E) :
     Function.Bijective (cohomologyComparison f E) := by
   have hc := bijective_of_restrictionEquiv (restrictionToUnion f) (koszulDerivedSystem f)
     (structureSheafObject A) (koszulSystemToStructureSheaf f) (restrictionIsoOfUnion f)
-    (restrictionIsoOfUnion_inv' f)
+    (restrictionIsoOfUnion_inv_eq_map f)
     (HasQuasicoherentCohomology A) (hasQuasicoherentCohomology_koszulDerivedSystem f)
     (hasQuasicoherentCohomology_structureSheafObject A)
     (fun X hX ↦ ((cohomologyEquiv f X hX).trans (sectionsEquivOfUnion f X).symm).toEquiv)
@@ -432,5 +409,3 @@ public theorem bijective_cohomologyComparison (f : Fin r → A) (E : derivedCat 
 end Assembly
 
 end Koszul.DerivedSystem
-
-end

@@ -86,7 +86,7 @@ theorem theta_section_app {Δ : Y ⟶ W} {q : W ⟶ Y} (h : Δ ≫ q = 𝟙 Y)
       (P.pushId Y).hom.app z = (P.sectionPushIso Δ q h).hom.app z := by
     have h₁ := congr_app (P.push_comp_id (𝟙 Y)) z
     simp only [NatTrans.comp_app, whiskerLeft_app, eqToHom_app, rightUnitor_inv_app] at h₁
-    simp only [rho_hom, NatTrans.comp_app, eqToHom_app, Category.assoc, sectionPushIso,
+    simp only [rho_hom, NatTrans.comp_app, eqToHom_app, Category.assoc, sectionPushIso_eq,
       Iso.trans_hom, Iso.symm_hom, eqToIso.hom]
     rw [reassoc_of% h₁]
     simp
@@ -148,7 +148,7 @@ theorem theta_app_comp_map_unit_app {Δ : Y ⟶ W} {p q : W ⟶ Y} {π : Y ⟶ Z
   rw [reassoc_of% hn, reassoc_of% hl, reassoc_of% hn', reassoc_of% hi] at ho
   rw [← cancel_epi (eqToHom (congrArg (fun a ↦ (P.pull a).obj ((P.push π).obj x))
     (Category.id_comp π))), ← ho]
-  simp [sectionPullIso, eqToHom_app]
+  simp [sectionPullIso_eq, eqToHom_app]
 
 /-- `theta_app_comp_map_unit_app` as an equality of natural transformations. -/
 theorem theta_comp_whiskerLeft_unit {Δ : Y ⟶ W} {p q : W ⟶ Y} {π : Y ⟶ Z} (hp : Δ ≫ p = 𝟙 Y)

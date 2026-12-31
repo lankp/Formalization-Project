@@ -2,34 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyRegular/Colimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs
 public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.FieldExtension
 
-@[expose] public section
-
-universe u v w
-
 /-!
-# Geometric regularity over a directed colimit of subfields
-
-Let `k` be a field which is the directed union of a nonempty family of subfields `t i`, and let
-`A` be a `k`-algebra that is geometrically regular over every `t i`. Then `A` is geometrically
-regular over `k`.
+# Geometric regularity over a directed union of fields
 
 ## Main results
 
-* `DCAG.GeometricallyRegular.FieldColimit.exists_subalgebra_basis_of_repr_mem`: if a subfield
-  `R` of `k` contains the structure constants of a `k`-algebra `K` in a `k`-basis `b`, then the
-  `R`-span of `b` is an `R`-subalgebra of `K` with `b` as an `R`-basis.
-* `DCAG.GeometricallyRegular.FieldColimit.lift_bijective_of_basis`: multiplication
-  `k ⊗[R] B → K` is bijective when an `R`-basis of `B` is carried to a `k`-basis of `K`.
-* `Algebra.IsGeometricallyRegular.of_directed_of_iSup_eq_top`: geometric regularity of a
-  `k`-algebra over each member of a nonempty directed family of subfields of `k` with supremum
-  `⊤` implies geometric regularity over `k`.
+* `Algebra.IsGeometricallyRegular.of_directed_of_iSup_eq_top`: let the field `k` be the union of a
+  directed family of subfields. A `k`-algebra that is geometrically regular over each of them is
+  geometrically regular over `k`.
+* `DCAG.GeometricallyRegular.FieldColimit.exists_subalgebra_basis_of_repr_mem`,
+  `DCAG.GeometricallyRegular.FieldColimit.lift_bijective_of_basis`: a `k`-algebra with a basis whose
+  structure constants lie in a subfield `R` comes from an `R`-algebra.
 
 ## References
 
@@ -39,6 +28,8 @@ regular over `k`.
 -/
 
 @[expose] public section
+
+universe u v w
 
 namespace DCAG.GeometricallyRegular.FieldColimit
 
@@ -63,10 +54,9 @@ theorem mem_span_of_repr_mem {k : Type u} [Field k] (R : Subfield k) {K : Type v
   exact Submodule.sum_mem _ fun r _ ↦
     Submodule.smul_mem _ (⟨b.repr x r, hx r⟩ : ↥R) (Submodule.subset_span ⟨r, rfl⟩)
 
-/-- Let `K` be an algebra over a field `k` with a `k`-basis `b`, and let `R` be a subfield of `k`
-containing every structure constant `b.repr (b p * b q) r` of the multiplication of `K` and every
-coordinate `b.repr 1 r` of its unit. Then the `R`-span of the `b s` inside `K` is an
-`R`-subalgebra `B` of `K` which is free with the `b s` as a basis. -/
+/-- Let `K` be an algebra over a field `k` with basis `b`, and `R` a subfield of `k` that contains
+the structure constants of `K` and the coordinates of `1`. Then the `R`-span of `b` is a subalgebra
+with basis `b`. -/
 theorem exists_subalgebra_basis_of_repr_mem {k : Type u} [Field k] (R : Subfield k)
     {K : Type v} [Ring K] [Algebra k K] {σ : Type*} (b : Module.Basis σ k K)
     (hmul : ∀ p q r, b.repr (b p * b q) r ∈ R) (hone : ∀ r, b.repr 1 r ∈ R) :
@@ -91,7 +81,7 @@ private theorem exists_subalgebra_basis_of_directed {k : Type u} [Field k] {ι :
     ∃ (i : ι) (B : Subalgebra ↥(t i) K) (c : Module.Basis σ ↥(t i) ↥B), ∀ s, (c s : K) = b s := by
   obtain ⟨i, hi⟩ := exists_subset_of_directed dir
     (s := Set.range (fun x : σ × σ × σ ↦ b.repr (b x.1 * b x.2.1) x.2.2) ∪
-      Set.range fun r : σ => b.repr 1 r)
+      Set.range fun r : σ ↦ b.repr 1 r)
     ((Set.finite_range _).union (Set.finite_range _)) (by simp [htop])
   rw [Set.union_subset_iff, Set.range_subset_iff, Set.range_subset_iff] at hi
   exact ⟨i, exists_subalgebra_basis_of_repr_mem (t i) b (fun p q r ↦ hi.1 (p, q, r)) hi.2⟩
@@ -104,7 +94,7 @@ theorem lift_bijective_of_basis {R k B K : Type*} [CommRing R] [CommRing k] [Com
     {σ : Type*} (b : Module.Basis σ k K) (f : B →ₐ[R] K) (c : Module.Basis σ R B)
     (hc : ∀ s, f (c s) = b s) :
     Function.Bijective (Algebra.TensorProduct.lift (Algebra.ofId k K) f
-      (fun _ _ => Commute.all _ _) : k ⊗[R] B → K) := by
+      (fun _ _ ↦ Commute.all _ _) : k ⊗[R] B → K) := by
   have h : ((Algebra.TensorProduct.lift (Algebra.ofId k K) f
         (fun _ _ ↦ Commute.all _ _) : k ⊗[R] B →ₐ[k] K) : (k ⊗[R] B) →ₗ[k] K)
       = ((Algebra.TensorProduct.basis k c).equiv b (Equiv.refl σ) : (k ⊗[R] B) →ₗ[k] K) :=
@@ -145,14 +135,8 @@ private theorem isRegularRing_tensorProduct_of_finite {k : Type u} {A : Type v} 
 /-- Let `k` be a field, `A` a `k`-algebra, and let `t : ι → Subfield k` be a nonempty directed
 family of subfields of `k` with `⨆ i, t i = ⊤`, that is, `k = colim (t i)`. If `A` is
 geometrically regular over every `t i`, then `A` is geometrically regular over `k`. -/
-@[stacks 07QG "The source's `k = colim k_i` over subfields is a directed family \
-  `t : ι → Subfield k` with `⨆ i, t i = ⊤`, equivalently (`Subfield.mem_iSup_of_directed`) every \
-  element of `k` lying in some `t i`; `Nonempty ι` is necessary, since for `ι` empty and `k` a \
-  prime field the supremum is `⊤` and the hypothesis vacuous. `A` is a `t i`-algebra by \
-  restriction of scalars along `t i ↪ k` (`IsScalarTower ↥(t i) k A`), and geometric regularity \
-  is `Algebra.IsGeometricallyRegular` (Definition 0382), which already implies the Noetherianness \
-  Definition 0382 assumes. See the module docstring."]
-public theorem _root_.Algebra.IsGeometricallyRegular.of_directed_of_iSup_eq_top {k : Type u}
+@[stacks 07QG]
+theorem _root_.Algebra.IsGeometricallyRegular.of_directed_of_iSup_eq_top {k : Type u}
     {A : Type v} {ι : Type w} [Nonempty ι] [Field k] [CommRing A]
     [Algebra k A] (t : ι → Subfield k) (dir : Directed (· ≤ ·) t) (htop : ⨆ i, t i = ⊤)
     [∀ i, Algebra.IsGeometricallyRegular (t i) A] :
@@ -162,13 +146,3 @@ public theorem _root_.Algebra.IsGeometricallyRegular.of_directed_of_iSup_eq_top 
       k A).mpr (fun F _ _ _ _ ↦ isRegularRing_tensorProduct_of_finite dir htop F) K⟩
 
 end DCAG.GeometricallyRegular.FieldColimit
-
-end
-
-@[expose] public section
-
-namespace Algebra
-
-end Algebra
-
-end

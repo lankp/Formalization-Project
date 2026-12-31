@@ -2,46 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/PureModules/UniversalInjectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
-public import Mathlib.Algebra.Module.Projective
-public import Mathlib.RingTheory.Localization.BaseChange
 public import Preliminaries.CommutativeAlgebra.Flat.MittagLeffler
-public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
-public import Preliminaries.CommutativeAlgebra.Module.Kaplansky
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Universal injectivity of localization at the regular elements of the closed fibre
 
-Let `R` be a local ring, `S` an `R`-algebra and `N` an `S`-module whose closed fibre
-`N / 𝔪_R N` is finite over the Noetherian closed-fibre ring `S / 𝔪_R S`. Assume `N` is
-projective over `R`. Then every element of `S` acting injectively on the closed fibre acts
-universally injectively on `N` over `R`, and hence the canonical map from `N` to its
-localization at those elements is universally injective over `R`.
+Let `R` be a local ring with maximal ideal `𝔪`, `S` an `R`-algebra with `S / 𝔪 S` Noetherian
+and `N` an `S`-module, projective over `R`, with `N / 𝔪 N` finite over `S / 𝔪 S`.
 
 ## Main results
 
 * `DCAG.UniversalInjectivity.universallyInjective_lsmul_of_mem_nonZeroSMulDivisors_quotient`:
-  multiplication by an element regular on the closed fibre is universally injective.
-* `DCAG.UniversalInjectivity.universallyInjective_localizedModule_mkLinearMap`: the canonical
-  localization map is universally injective.
-
-## Implementation notes
-
-The multiplicative subset `Σ` of the source is Mathlib's `nonZeroSMulDivisors` for the quotient
-of `N` by the action of the extended maximal ideal. Multiplication by `s` is first viewed as an
-`S`-linear endomorphism and then restricted to an `R`-linear one, and the localization module is
-represented by `LocalizedModule`.
-
-The criterion for universal injectivity over a local ring,
-`Module.Flat.rTensor_injective_of_projective_of_injective_mapQ_maximalIdeal`, carries a
-`Small.{v} R` hypothesis. It is not needed here: a projective module over a local ring is free,
-so when `N` is nontrivial the scalar action of `R` on `N` is faithful and smallness follows,
-while for subsingleton `N` every map out of `N ⊗[R] Q` is injective for trivial reasons.
+  multiplication on `N` by an element of `S` that is regular on `N / 𝔪 N` is universally injective
+  over `R`.
+* `DCAG.UniversalInjectivity.universallyInjective_localizedModule_mkLinearMap`: so is the map from
+  `N` to its localization at these elements.
 
 ## References
 
@@ -54,8 +33,8 @@ namespace DCAG.UniversalInjectivity
 
 universe u v w
 
-/-- **Stacks Project, Tag 05FR.** An element which acts injectively on the closed fibre of a
-projective module acts universally injectively on the module over the local base ring. -/
+/-- Multiplication on `N` by an element of `S` that is regular on `N / 𝔪 N` is universally injective
+over the local ring `R`. -/
 @[stacks 05FR "elementwise_universal_injectivity"]
 theorem universallyInjective_lsmul_of_mem_nonZeroSMulDivisors_quotient
     {R : Type u} {S : Type v} {N : Type w}
@@ -102,9 +81,8 @@ theorem universallyInjective_lsmul_of_mem_nonZeroSMulDivisors_quotient
     have _ : Small.{w} R := small_of_injective (smul_left_injective' (M := R) (α := N))
     exact Module.Flat.rTensor_injective_of_projective_of_injective_mapQ_maximalIdeal _ hu
 
-/-- **Stacks Project, Tag 05FR.** If a module is projective over a local base ring, its
-canonical map to the localization at the elements acting injectively on its closed fibre is
-universally injective over the base. -/
+/-- The map from `N` to its localization at the elements of `S` that are regular on `N / 𝔪 N` is
+universally injective over the local ring `R`. -/
 @[stacks 05FR "localization_universal_injectivity"]
 theorem universallyInjective_localizedModule_mkLinearMap
     {R : Type u} {S : Type v} {N : Type (max v w)} [CommRing R] [CommRing S] [IsLocalRing R]

@@ -2,55 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjChartCocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Gluing
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjChartGluing
 public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# The cocycle condition for the charts into `Proj`, and the glued morphism
+# The morphism into `Proj` glued from its charts
 
-Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, `d > 0`, and let
-`U_d = ⋃_{f ∈ 𝒜 d} D₊(f) ⊆ X`. Let `Y` be a scheme, `L` an invertible `𝒪_Y`-module and
-`ψ : A^{(d)} → Γ_*(Y, L)` a graded map, given as
-`DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections`. For `f ∈ 𝒜 d` and an open
-`W ≤ Y_{ψ(f)}` there is a chart `W ⟶ D₊(f) ⊆ U_d`. This file proves that the charts of two
-elements agree on the overlap, and glues the charts over a family of opens covering `Y` into a
-morphism `φ : Y ⟶ U_d`.
+Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, `d > 0`, and let `U_d = ⋃_{f ∈ 𝒜 d} D₊(f) ⊆
+X`. Let `Y` be a scheme, `L` an invertible `𝒪_Y`-module and `ψ : A^{(d)} → Γ_*(Y, L)` a graded map.
+The charts `W ⟶ D₊(f) ⊆ U_d`, for `f ∈ 𝒜 d` and an open `W ≤ Y_{ψ(f)}`, agree on overlaps, and glue
+to a morphism `φ : Y ⟶ U_d` if the opens cover `Y`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf`: the ratio `x / t` of a global section of
-  an invertible module by a global section that does not vanish on the open in question.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.prodPow`: the global section `ψ((f g)^n)` of
-  `L ^⊗ (n + n)`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.prodRatios`: the family of homogeneous ratios for
-  `f g`, i.e. the ring map `A_{(f g)} → Γ(Y, V)` sending `x / (f g)^n` to `ψ(x) / ψ((f g)^n)`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.opensCover`: a family of opens covering `Y`, as an
-  `AlgebraicGeometry.Scheme.OpenCover`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.glued`: the morphism `φ : Y ⟶ U_d` glued from the
-  charts over a family of opens `W g ≤ Y_{ψ(g)}` covering `Y`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf`: The ratio `x / t` of a global section `x` of an
+  invertible module by a global section `t` that does not vanish on the open `V`: the unique `c ∈
+  Γ(Y, V)` with `x|_V = c · t|_V`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.prodPow`: The global section `ψ((f g)^n)` of `L ^⊗ (n +
+  n)`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.prodRatios`: The family of homogeneous ratios for `f g`,
+  i.e. the ring map `A_{(f g)} → Γ(Y, V)` sending `x / (f g)^n` to `ψ(x) / ψ((f g)^n)`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.opensCover`: A family of opens covering `Y`, as an open
+  cover.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.glued`: The morphism `φ : Y ⟶ U_d` glued from the charts
+  over a family of opens `W g ≤ Y_{ψ(g)}`, one for each `g ∈ 𝒜 d`, covering `Y`.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf_psi_mul` and
-  `DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf_psi_mul_cancel`: the ratio of a product by a
-  product is the product of the ratios, and hence `ψ(x u) / ψ(t u) = ψ(x) / ψ(t)`.
+  `DCAG.AlgebraicGeometry.ProjChartCocycle.ratioOf_psi_mul_cancel`: the ratio of products is the
+  product of the ratios, and `ψ(x u) / ψ(t u) = ψ(x) / ψ(t)`.
 * `DCAG.AlgebraicGeometry.ProjChartCocycle.lift_prodRatios_comp_awayMap_left` and
   `DCAG.AlgebraicGeometry.ProjChartCocycle.lift_prodRatios_comp_awayMap_right`: the ring map on
-  `A_{(f g)}` restricts along `HomogeneousLocalization.awayMap` to the chart ring maps of `f` and
-  of `g`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.toDegreeOpen_eq`: on an open inside
-  `Y_{ψ(f)} ⊓ Y_{ψ(g)}` the chart of `f` and the chart of `g` are the same morphism into `U_d`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.comp_toDegreeOpen_eq`: the same, after composing
-  with two morphisms into the two opens that agree over `Y`.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.ι_glued`: `φ` restricts to the chart on each member
-  of the cover.
-* `DCAG.AlgebraicGeometry.ProjChartCocycle.preimage_basicOpen_glued`: the preimage of `D₊(e)`
-  under `φ` is `Y_{ψ(e)}`.
+  `A_{(f g)}` restricts along `HomogeneousLocalization.awayMap` to the chart ring maps of `f` and of
+  `g`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.toDegreeOpen_eq`: On an open inside both `Y_{ψ(f)}` and
+  `Y_{ψ(g)}` the chart of `f` and the chart of `g` are the same morphism into `U_d`.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.comp_toDegreeOpen_eq`: If a scheme `T` maps to `V` and to
+  `V'` compatibly over `Y`, then the chart of `f` over `V` and the chart of `g` over `V'` agree
+  after composing with those two morphisms.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.ι_glued`: The glued morphism restricts to the chart on
+  each member of the cover.
+* `DCAG.AlgebraicGeometry.ProjChartCocycle.preimage_basicOpen_glued`: The inverse image of the
+  standard open `D₊(e)` under the glued morphism `φ` is the nonvanishing open `Y_{ψ(e)}`.
 
 ## References
 
@@ -258,8 +257,8 @@ variable (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 d)
 
 include hVf hVg
 
-/-- The degreewise datum of the ring map on `A_{(f g)}`: `a ∈ 𝒜 (n * (d + d))` goes to the ratio
-`ψ(a) / ψ((f g)^n)`, with `a` read in degree `(n + n) * d`. -/
+/-- The family of ratios `a ↦ ψ(a) / ψ((f g)^n)`, for `a ∈ 𝒜 (n * (d + d))`, that gives the ring map
+on `A_{(f g)}`. -/
 def prodFun (n : ℕ) : (𝒜 (n * (d + d))) →+ ↥Γ(Y, V) :=
   (ratioOfHom L (prodPow ψ hf hg n) (le_nonvanishingOpen_prodPow ψ hf hg hVf hVg n)).comp
     ((ψ.toFun (n + n)).comp (degreeCast 𝒜 (show n * (d + d) = (n + n) * d by ring)))
@@ -323,7 +322,7 @@ private theorem prodFun_mul_eq_ratioOf (n : ℕ) {t u x : A} (ht : t ∈ 𝒜 (n
   exact ratioOf_psi_mul_cancel ψ ht hu hx (hmem ht hu) (hmem hx hu) hVt hVu _
 
 omit hVg in
-/-- The degreewise datum of the chart of `f` is the ratio by `ψ(f ^ n)`. -/
+/-- The family of homogeneous ratios of the chart of `f` is the ratio by `ψ(f ^ n)`. -/
 theorem homogeneousRatios_toFun_eq (n : ℕ) (a : 𝒜 (n * d)) :
     (ψ.homogeneousRatios hf hVf).toFun n a
       = ratioOf L (ψ.toFun n ⟨f ^ n, HomogeneousRatios.pow_mem hf n⟩)
@@ -392,8 +391,9 @@ the same morphism into `Proj 𝒜`. -/
 theorem chartToProj_eq (hd : 0 < d) (hD : 0 < d + d) :
     (ψ.homogeneousRatios hf hVf).chartToProj hd
       = (ψ.homogeneousRatios hg hVg).chartToProj hd := by
-  unfold HomogeneousRatios.chartToProj HomogeneousRatios.toSpecAway
-  rw [Category.assoc, Category.assoc, specMap_lift_awayι_eq ψ hf hg hVf hVg hd hD]
+  rw [HomogeneousRatios.chartToProj, HomogeneousRatios.chartToProj, HomogeneousRatios.toSpecAway,
+    HomogeneousRatios.toSpecAway, Category.assoc, Category.assoc,
+    specMap_lift_awayι_eq ψ hf hg hVf hVg hd hD]
 
 /-- On an open inside both `Y_{ψ(f)}` and `Y_{ψ(g)}` the chart of `f` and the chart of `g` are
 the same morphism into `U_d`. -/
@@ -477,7 +477,7 @@ theorem ι_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d) {W : 𝒜 d → Y
     (W g).ι ≫ glued 𝒜 ψ hd hWle hcover = ψ.toDegreeOpen g.2 (hWle g) hd :=
   Scheme.Cover.ι_glueMorphisms (opensCover 𝒜 hcover) _ _ g
 
-/-- The preimage of the standard open `D₊(e)` under the glued morphism `φ` is the nonvanishing
+/-- The inverse image of the standard open `D₊(e)` under the glued morphism `φ` is the nonvanishing
 open `Y_{ψ(e)}`. -/
 theorem preimage_basicOpen_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
     {W : 𝒜 d → Y.Opens}
@@ -491,5 +491,3 @@ theorem preimage_basicOpen_glued (ψ : VeroneseSections 𝒜 d L) (hd : 0 < d)
 end Glue
 
 end DCAG.AlgebraicGeometry.ProjChartCocycle
-
-end

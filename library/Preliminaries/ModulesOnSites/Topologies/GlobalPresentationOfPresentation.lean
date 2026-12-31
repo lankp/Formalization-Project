@@ -2,56 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/GlobalPresentationOfPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Preliminaries.ModulesOnSites.Topologies.UliftForPresentationColimits
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
 
 /-!
 # A presentation of a sheaf of modules gives a global presentation
 
-`SheafOfModules.HasGlobalPresentation`, part (6) of Stacks 03DE, says that a sheaf of modules is
-a cokernel of a map between coproducts of copies of the structure sheaf, with all three
-constructions expressed by universal properties so that no sheafification instance is needed.
-Mathlib's `SheafOfModules.Presentation` says the same thing with the sheafified free modules
-`SheafOfModules.free`.  The two are stated in different universes: a global presentation lives in
-`SheafOfModules.{max u v r m} R`, reached through `SheafOfModules.uliftForPresentation`, whereas
-`SheafOfModules.free` lands in `SheafOfModules.{r} R`.  This file crosses that gap.
-
 ## Main results
 
-* `SheafOfModules.HasGlobalPresentation.of_presentation_of_preservesColimits`: a sheaf of
-  modules admitting a `SheafOfModules.Presentation` has a global presentation, given that the
-  universe lift preserves the colimits the presentation consists of.
-
-## Implementation notes
-
-The module universe here is arbitrary and the colimit preservation is taken as a hypothesis, so
-that a caller may supply it in whatever form it has.  Two neighbouring statements dispose of it
-in the two ways available.  `SheafOfModules.Presentation.hasGlobalPresentation` discharges it
-below from `SheafOfModules.preservesColimitsOfSize_uliftForPresentationFunctor'`.
-`SheafOfModules.HasGlobalPresentation.of_presentation` assumes instead that the module universe
-already contains the site universes, where the lift is an isomorphism and nothing has to be
-preserved; and `SheafOfModules.HasGlobalPresentation.of_presentation'` asks neither, proving
-colimit preservation from `CategoryTheory.HasWeakSheafify` alone, so it is the most general of
-the three and implies this one.
-
-All the mathematics is in
-`SheafOfModules.preservesColimitsOfShape_uliftForPresentationFunctor`, the statement that the
-universe lift preserves colimits; it appears here as the hypothesis
-`CategoryTheory.Limits.PreservesColimitsOfSize.{r, r}` on the lift, which also supplies the
-`CategoryTheory.Limits.WalkingParallelPair` shape after
-`CategoryTheory.Limits.preservesColimitsOfSize_shrink`.
-
-Given that, `SheafOfModules.Presentation.isColimit` exhibits the module as a cokernel of a map
-between free modules and `SheafOfModules.isColimitFreeCofan` exhibits each free module as a
-coproduct of copies of `SheafOfModules.unit`; the lift carries both, by
-`CategoryTheory.Limits.CokernelCofork.mapIsColimit` and
-`CategoryTheory.Limits.Cofan.isColimitMapCoconeEquiv`.  What is left is bookkeeping: the index
-types of a global presentation are required to lie in the presentation universe, so they are
-raised by `ULift` and the two cofans are reindexed along `ULift.up`, which is a bijection.
+* `SheafOfModules.HasGlobalPresentation.of_presentation_of_preservesColimits`: this statement, if
+  the lift of sheaves of modules to a larger universe preserves the colimits of the presentation.
 
 ## References
 
@@ -71,8 +35,7 @@ namespace SheafOfModules
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
   [HasSheafify J AddCommGrpCat.{r}] [J.WEqualsLocallyBijective AddCommGrpCat.{r}]
 
-/-- Reindexing a colimit cofan of copies of a single object along the universe lift of its index
-type: `ULift.up` is a bijection, so the raised family is again a colimit cofan. -/
+/-- A coproduct of copies of an object indexed by `I` is a coproduct indexed by the lift of `I`. -/
 private noncomputable def isColimitCofanULift {I : Type r} {D : Type*} [Category* D] {O T : D}
     {ι : I → (O ⟶ T)} (h : IsColimit (Cofan.mk T ι)) :
     IsColimit (Cofan.mk (f := fun _ : ULift.{t, r} I => O) T fun i => ι i.down) := by
@@ -83,15 +46,8 @@ private noncomputable def isColimitCofanULift {I : Type r} {D : Type*} [Category
   · refine Cofan.IsColimit.hom_ext h _ _ fun i => ?_
     exact (hn (ULift.up i)).trans (Cofan.IsColimit.fac h (fun j => s.inj (ULift.up j)) i).symm
 
-/-- **A presentation gives a global presentation**, given colimit preservation.  The cokernel
-diagram of free modules that `SheafOfModules.Presentation` provides is carried into the
-presentation universe by the universe lift; the index types are raised by `ULift`.
-
-The module universe is arbitrary and the colimit preservation of the lift is a hypothesis.
-`SheafOfModules.HasGlobalPresentation.of_presentation` is the same conclusion when the module
-universe already contains the site universes, where the lift is an isomorphism;
-`SheafOfModules.HasGlobalPresentation.of_presentation'` is it with the hypothesis proved from
-`CategoryTheory.HasWeakSheafify`. -/
+/-- A sheaf of modules with a `SheafOfModules.Presentation` has a global presentation, if the lift
+to a larger universe preserves the colimits of the presentation. -/
 public theorem HasGlobalPresentation.of_presentation_of_preservesColimits
     {M : SheafOfModules.{r} R}
     (hU : PreservesColimitsOfSize.{r, r}

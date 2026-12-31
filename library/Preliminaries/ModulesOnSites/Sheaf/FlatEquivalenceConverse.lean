@@ -2,87 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatEquivalenceConverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Preliminaries.ModulesOnSites.Sheaf.FlatRelations
-public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.Idempotents
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
 public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Cardinality
 public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.FlatRelations
+public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 
 /-!
-# The equational criterion for flatness: the criterion implies flatness
+# The equational criterion for flatness of a sheaf of modules
 
-Let `(C, O)` be a ringed site and let `F` be a sheaf of `O`-modules. Stacks 08FC asserts the
-equivalence of three conditions: (1) `F` is flat, (2) every single relation among finitely many
-sections of `F` locally factors through a finite free module annihilating that relation, and (3)
-the same for a finite matrix of relations.
-
-Parts (2) and (3) are equivalent by
-`DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_finite`
-(`Preliminaries.ModulesOnSites.Sheaf.FlatRelations`), and (1) implies (2) by
-`DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse`
-(`Preliminaries.ModulesOnSites.Sheaf.FlatEquivalence`).
-
-This file proves the remaining implication, (2) `⟹` (1), at a section universe independent of
-the morphism universe of the site:
-`DCAG.SheafOfModules.isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse`. The
-`max v w` form of the same implication is
-`DCAG.SheafOfModules.isFlat_of_hasLocalSingleRelationFactorizations`
-(`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCriterionConverse`). The argument follows the
-source's `(3) ⟹ (1)` paragraph. A section of `G ⊗_O F` over `U` killed in `H ⊗_O F` is, after
-passing to a covering, the image of an actual tensor `∑ zᵢ ⊗ sᵢ` over `U`; the equational
-criterion for the vanishing of a tensor in a module written as a filtered colimit of finitely
-presented modules produces a finite matrix `A` of relations among the `sᵢ` together with
-elements `t` of `H(U)` with `f(zᵢ) = ∑ A i k • t k`. Feeding `A` to the criterion of part (3)
-gives, on a covering, a factorisation of the `sᵢ` through a finite free module by a matrix `B`
-with `B · A = 0`, and substituting that factorisation makes `∑ zᵢ ⊗ sᵢ` vanish term by term.
-
-So tensoring with `F` carries a monomorphism of presheaves of modules to a *locally* injective
-morphism, hence — after sheafification — to a monomorphism of sheaves of modules. The tensor
-endofunctor on sheaves of modules preserves finite colimits unconditionally
-(`DCAG.preservesFiniteColimits_sheafTensorRight`), so preserving monomorphisms upgrades to
-preserving finite limits through Mathlib's homology machinery, and that is flatness.
+Let `F` be a sheaf of modules on a ringed site.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse`:
-  **Stacks 08FC, (2) implies (1)**.
-* `DCAG.SheafOfModules.exists_relationData_of_rTensor_eq_zero`: the purely algebraic input —
-  a tensor killed by `f ⊗ id` is a finite sum `∑ zᵢ ⊗ sᵢ` whose `f(zᵢ)` are expressed by a
-  matrix of relations among the `sᵢ`.
-* `DCAG.SheafOfModules.equalizerSieve_tensor_mem_of_localFiniteRelationFactorizations`: a
-  section of `G ⊗ F` killed in `H ⊗ F` dies on a covering sieve.
-* `DCAG.SheafOfModules.isLocallyInjective_tensorRight_map_of_localFiniteRelationFactorizations`:
-  the previous result read as local injectivity of the tensored morphism.
-* `DCAG.SheafOfModules.mono_shf_map_of_isLocallyInjective`: sheafification carries a locally
-  injective morphism of presheaves of modules to a monomorphism.
-
-## Implementation notes
-
-The hypotheses are exactly those under which `AlgebraicGeometry.SheafOfModules.IsFlat` is stated,
-namely `J.HasSheafCompose (forget₂ CommRingCat RingCat)`, `HasWeakSheafify J AddCommGrpCat` and
-`J.WEqualsLocallyBijective AddCommGrpCat`. No left exactness of sheafification is assumed: the
-abelian structure on sheaves of modules is available at those hypotheses already, as
-`AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`
-(`Preliminaries.ModulesOnSites.Colimits`), which derives `HasSheafify J
-AddCommGrpCat` from them.
-
-The universe of the sections is an independent `w`, not `max v w` as in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.FlatCriterionConverse`. Nothing here quantifies
-over
-arrows of the site inside a module, so no constraint tying the section universe to the morphism
-universe arises, and the statement applies to a ringed site whose section universe is unrelated
-to its morphism universe.
-
-The presheaf-level statements are spelled over `DCAG.ringPresheaf O.obj` rather than over
-`(DCAG.commRingSheafToRingSheaf O).obj`. The two are equal by `rfl`, but only the first lets
-typeclass search find the `CommRing` instance on the sections, and that instance is what the
-tensor product of modules and the equational criterion require.
+* `DCAG.SheafOfModules.isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse`: if every
+  relation between sections of `F` factors locally through a finite free module, then `F` is flat.
 
 ## References
 
@@ -100,12 +45,9 @@ namespace DCAG.SheafOfModules
 
 section Algebra
 
-/-- **The algebraic input to Stacks 08FC, (3) implies (1).** Let `f : M →ₗ[R] N` be a linear map
-and let `x ∈ M ⊗[R] H` be killed by `f ⊗ id`. Then `x` can be written as a finite sum
-`∑ᵢ zᵢ ⊗ sᵢ` for which there are a finite matrix `A` of scalars and elements `t` of `N` with
-`∑ᵢ A i k • sᵢ = 0` for every `k` and `f (zᵢ) = ∑ₖ A i k • t k` for every `i`.
-
-The matrix `A` is the matrix of relations among the `sᵢ` to which part (3) is applied. -/
+/-- An element of `M ⊗[R] H` that `f ⊗ id` kills is a sum `∑ᵢ zᵢ ⊗ sᵢ` such that the `sᵢ` satisfy
+finitely many relations, and any factorization of the `sᵢ` that annihilates these relations makes
+the sum vanish. -/
 lemma exists_relationData_of_rTensor_eq_zero {R M N H : Type w} [CommRing R] [AddCommGroup M]
     [Module R M] [AddCommGroup N] [Module R N] [AddCommGroup H] [Module R H] (f : M →ₗ[R] N)
     (x : M ⊗[R] H) (hx : LinearMap.rTensor H f x = 0) :
@@ -155,16 +97,9 @@ lemma additive_tensorRight {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
 variable {O : Cᵒᵖ ⥤ CommRingCat.{w}} {N : PresheafOfModules.{w} (ringPresheaf O)}
 
-/-- **The local step of Stacks 08FC, (3) implies (1).** Assume the presheaf of modules `N`
-satisfies the finite-matrix form of the local equational criterion, and let `f : G ⟶ H` be a
-morphism of presheaves of `O`-modules injective on sections. Then a section `x` of `G ⊗ N` over
-`U` killed by `f ⊗ id` restricts to zero on a covering sieve of `U`.
-
-The hypothesis `hN` is `DCAG.SheafOfModules.HasLocalFiniteRelationFactorizations` written out
-over `DCAG.ringPresheaf O` instead of over `(DCAG.commRingSheafToRingSheaf _).obj`. The two
-are equal by `rfl`, so `HasLocalFiniteRelationFactorizations` is accepted here directly; the
-`DCAG.ringPresheaf O` spelling is the one at which typeclass search finds the `CommRing`
-instance on the sections. -/
+/-- Let the finite families of relations between sections of `N` factor locally through finite free
+modules, and let `f : G ⟶ H` be injective on sections. Then a section of `G ⊗ N` that `f ⊗ id` kills
+vanishes locally. -/
 lemma equalizerSieve_tensor_mem_of_localFiniteRelationFactorizations
     (hN : ∀ (U : C) (m n : ℕ) (A : Fin n → Fin m → (ringPresheaf O).obj (op U))
       (s : Fin n → N.obj (op U)), (∀ j : Fin m, ∑ i : Fin n, A i j • s i = 0) →
@@ -182,8 +117,7 @@ lemma equalizerSieve_tensor_mem_of_localFiniteRelationFactorizations
   classical
   obtain ⟨n, m, s, z, A, t, hx, hA, hz⟩ := exists_relationData_of_rTensor_eq_zero _ x hx
   obtain ⟨S, hS, hfac⟩ := hN U m n A s hA
-  apply J.superset_covering _ hS
-  intro V g hg
+  refine J.superset_covering (fun V g hg ↦ ?_) hS
   obtain ⟨l, u, B, hs, hB⟩ := hfac g hg
   let z' : Fin n → G.obj (op V) := fun i => G.map g.op (z i)
   let t' : Fin m → H.obj (op V) := fun j => H.map g.op (t j)
@@ -202,20 +136,18 @@ lemma equalizerSieve_tensor_mem_of_localFiniteRelationFactorizations
       exact Finset.sum_congr rfl fun j _ ↦ smul_smul _ _ _
     rw [Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) ↦ step i, Finset.sum_comm]
     simp only [← Finset.sum_smul, hB k, zero_smul, Finset.sum_const_zero]
-  change (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op) x =
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op) 0
+  change tensorMap G N g.op x = tensorMap G N g.op 0
   rw [hx, map_zero, map_sum]
-  change (∑ i, z' i ⊗ₜ[(ringPresheaf O).obj (op V)]
-    (show N.obj (op V) from N.map g.op (s i))) = 0
+  change (∑ i, z' i ⊗ₜ[(ringPresheaf O).obj (op V)] (show N.obj (op V) from N.map g.op (s i))) = 0
   simp only [hs, TensorProduct.tmul_sum]
   show (∑ i, ∑ k, z' i ⊗ₜ[(ringPresheaf O).obj (op V)] (B k i • u k)) = 0
   simp only [← TensorProduct.smul_tmul]
   rw [Finset.sum_comm]
   simp only [← TensorProduct.sum_tmul, hzero, TensorProduct.zero_tmul, Finset.sum_const_zero]
 
-/-- **Stacks 08FC, (3) implies (1), presheaf form.** If `N` satisfies the finite-matrix form of
-the local equational criterion, then tensoring with `N` carries a morphism of presheaves of
-modules injective on sections to a locally injective one. -/
+/-- If the finite families of relations between sections of `N` factor locally through finite free
+modules, then the tensor product with `N` takes morphisms that are injective on sections to locally
+injective ones. -/
 lemma isLocallyInjective_tensorRight_map_of_localFiniteRelationFactorizations
     (hN : ∀ (U : C) (m n : ℕ) (A : Fin n → Fin m → (ringPresheaf O).obj (op U))
       (s : Fin n → N.obj (op U)), (∀ j : Fin m, ∑ i : Fin n, A i j • s i = 0) →
@@ -239,8 +171,8 @@ lemma isLocallyInjective_tensorRight_map_of_localFiniteRelationFactorizations
     (x' - y') hzero
   apply J.superset_covering _ h
   intro V g hg
-  have hg' : (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op).hom (x' - y') =
-      (AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorMap G N g.op).hom 0 := hg
+  have hg' : (tensorMap G N g.op).hom (x' - y') =
+      (tensorMap G N g.op).hom 0 := hg
   rwa [map_sub, map_zero, sub_eq_zero] at hg'
 
 end Presheaf
@@ -253,10 +185,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {R : Sheaf J RingCat.{w}}
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **Sheafification carries a locally injective morphism of presheaves of modules to a
-monomorphism.** This is the sharper companion of `DCAG.SheafOfModules.mono_shf_map`, whose
-hypothesis is that the morphism itself be a monomorphism; here only local injectivity is
-assumed, which is what tensoring with a flat module produces. -/
+/-- Sheafification carries a locally injective morphism of presheaves of modules to a monomorphism.
+-/
 lemma mono_shf_map_of_isLocallyInjective {P Q : PresheafOfModules.{w} R.obj} (f : P ⟶ Q)
     [Presheaf.IsLocallyInjective J ((PresheafOfModules.toPresheaf R.obj).map f)] :
     Mono ((PresheafOfModules.sheafification (R := R) (𝟙 R.obj)).map f) := by
@@ -272,11 +202,8 @@ lemma mono_shf_map_of_isLocallyInjective {P Q : PresheafOfModules.{w} R.obj} (f 
 variable (O : Sheaf J CommRingCat.{w})
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The sealed sheafification carries a locally injective morphism of presheaves of modules to
-a monomorphism.** This is `DCAG.SheafOfModules.mono_shf_map_of_isLocallyInjective` for the
-sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification O` with which
-`DCAG.SheafOfModules.Tensor.sheafTensor` ends, read off through the canonical isomorphism
-`DCAG.SheafOfModules.Tensor.sheafificationIso` from Mathlib's sheafification. -/
+/-- The sheafification of a locally injective morphism of presheaves of modules is a monomorphism,
+for the sheafification used in the tensor product of sheaves. -/
 private lemma mono_sheafification_map_of_isLocallyInjective
     {P Q : PresheafOfModules.{w} (Tensor.ringSheaf O).obj} (f : P ⟶ Q)
     [Presheaf.IsLocallyInjective J
@@ -286,30 +213,13 @@ private lemma mono_sheafification_map_of_isLocallyInjective
   rw [← NatIso.naturality_1 (Tensor.sheafificationIso O) f]
   infer_instance
 
-/-- **Stacks 08FC, (2) implies (1).** A sheaf of modules satisfying the single-relation form of
-the local equational criterion is flat: every relation `∑ᵢ aᵢ • sᵢ = 0` among its sections
-factoring locally through a finite free module annihilating the relation forces the tensor
-endofunctor `- ⊗ F` on sheaves of modules to be exact.
-
-This is the universe-general form of
-`DCAG.SheafOfModules.isFlat_of_hasLocalSingleRelationFactorizations`, which proves the same
-implication for a structure sheaf `O : Sheaf J CommRingCat.{max v w}` on a site with morphisms
-in `Type v`. Here the section universe `w` is independent of `u` and `v`, and `HasWeakSheafify`
-is assumed in place of `HasSheafify`. A ringed site whose sections are unrelated to its
-morphisms cannot be fed to the `max v w` form, because `w =?= max v u` is not a solvable
-universe constraint. The proof sheafifies the local injectivity of the presheaf-level tensor map
-through `DCAG.SheafOfModules.mono_shf_map_of_isLocallyInjective`, carried over by
-`DCAG.SheafOfModules.Tensor.sheafificationIso` to the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification O` with which
-`DCAG.SheafOfModules.Tensor.sheafTensor` ends.
-
-Together with `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_of_isFlat_freeUniverse`
-this gives the equivalence of parts (1) and (2) of the source at those universes. -/
+/-- A sheaf of modules is flat if every relation `∑ᵢ aᵢ • sᵢ = 0` between its sections factors
+locally through a finite free module. -/
 @[stacks 08FC "part (2) implies part (1)"]
 theorem isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse
     (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O))
-    (hF : HasLocalSingleRelationFactorizations O F) : AlgebraicGeometry.SheafOfModules.IsFlat F :=
-        by
+    (hF : HasLocalSingleRelationFactorizations O F) :
+    AlgebraicGeometry.SheafOfModules.IsFlat F := by
   let T : PresheafOfModules.{w} (commRingSheafToRingSheaf O).obj ⥤
       PresheafOfModules.{w} (commRingSheafToRingSheaf O).obj :=
     presheafTensorRight.{v, u, w, w, w} (O := O.obj) F.val
@@ -324,8 +234,7 @@ theorem isFlat_of_hasLocalSingleRelationFactorizations_freeUniverse
     S.map_add⟩
   let : PreservesFiniteColimits L := preservesFiniteColimits_sheafTensorRight O F
   let : L.PreservesMonomorphisms := by
-    constructor
-    intro G H f hf
+    refine ⟨fun {G H} f hf ↦ ?_⟩
     have hf' (V : Cᵒᵖ) : Function.Injective (f.val.app V) :=
       have : Mono ((_root_.SheafOfModules.forget (commRingSheafToRingSheaf O)).map f) :=
         inferInstance

@@ -2,19 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformEtaleChartSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupStrictTransformSpaceEtale
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupEtaleLocalization
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformEtaleRestriction
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformSpaceEtaleRestriction
 
 /-!
 # The strict transform of an étale chart
 
-Let `S` be a scheme, let `𝔅` be an algebraic space over `S`, let `Z ⊆ 𝔅` be a closed subspace
-and let `b : 𝔅' ⟶ 𝔅` be the blowup of `𝔅` in `Z`.  Let `f : X ⟶ 𝔅` be an algebraic space over
-`𝔅` and consider a commutative square
+Let `b : 𝔅' ⟶ 𝔅` be the blowup of `𝔅` in `Z`, `f : X ⟶ 𝔅` a morphism, and
 
 ```
 U ⟶ X
@@ -22,41 +21,19 @@ U ⟶ X
 𝒱 ⟶ 𝔅
 ```
 
-with étale horizontal arrows, and let `v' : 𝒱' ⟶ 𝒱` be the blowup of `𝒱` in `Z ×_𝔅 𝒱`.
-Part (2) of Stacks 0863 says that the strict transform `U'` of `U` relative to `v'` is
-`X' ×_X U`, where `X'` is the strict transform of `X` relative to `b`, for blowups characterised
-by the universal property of Stacks 085U.
+a commutative square with étale horizontal arrows.  Let `v' : 𝒱' ⟶ 𝒱` be the blowup of `𝒱` in the
+inverse image of `Z`.  Then the strict transform of `U` is `X' ×_X U`, where `X'` is the strict
+transform of `X` (Stacks 0863, part (2)).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_strictTransformSubfunctor_eq_preimage`: **Stacks 0863,
-  part (2)**.
-
-## Implementation notes
-
-The source takes `U` and `𝒱` to be schemes; here they are arbitrary algebraic spaces, which
-contains the source's case.
-
-The proof is the source's, through the ideal of sections supported on the exceptional
-preimage.  The étale comparison of those ideals gives `U' = can⁻¹(X')` once `X'` is cut out by
-its ideal, and that holds because the exceptional divisor `b⁻¹(Z)` is an effective Cartier
-divisor (one half of the universal property of Stacks 085U): its inverse image in `X ×_𝔅 𝔅'` is
-then locally principal, its complement has affine inclusion, and the ideal of supported sections
-is quasi-coherent by Stacks 0859.  The two steps are
-`AlgebraicGeometry.Space.exists_strictTransform_eq_preimage_of_isEtale` and
-`AlgebraicGeometry.Space.strictTransform_exists_of_isEffectiveCartierDivisor`.
-
-The equality `U' = X' ×_X U` is stated as an equality of subfunctors of `U ×_𝒱 𝒱'`, the inverse
-image of `X'` along the canonical étale morphism `can : U ×_𝒱 𝒱' ⟶ X ×_𝔅 𝔅'` of part (1),
-together with the cartesian square over `u : U ⟶ X` exhibiting `U ×_𝒱 𝒱'` as
-`(X ×_𝔅 𝔅') ×_X U`; in that square the inverse image along `can` is the base change along `u`.
+* `AlgebraicGeometry.Space.exists_strictTransformSubfunctor_eq_preimage`: Stacks 0863, part (2), for
+  algebraic spaces `U` and `𝒱`.
 
 ## References
 
 * [Stacks Project, Tag 0863](https://stacks.math.columbia.edu/tag/0863)
 * [Stacks Project, Tag 0862](https://stacks.math.columbia.edu/tag/0862)
-* [Stacks Project, Tag 0859](https://stacks.math.columbia.edu/tag/0859)
-* [Stacks Project, Tag 085U](https://stacks.math.columbia.edu/tag/085U)
 -/
 
 @[expose] public noncomputable section
@@ -69,15 +46,24 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Stacks 0863, part (2).**  Let `b : 𝔅' ⟶ 𝔅` be the blowup of an algebraic space `𝔅` in a
-closed subspace `Z`, let `f : X ⟶ 𝔅` be an algebraic space over `𝔅`, let `u : U ⟶ X` and
-`v : 𝒱 ⟶ 𝔅` be étale with `u ≫ f = w ≫ v`, and let `v' : 𝒱' ⟶ 𝒱` be the blowup of `𝒱` in
-`Z ×_𝔅 𝒱`.  Then the strict transform `U'` of `U` relative to `v'` equals `X' ×_X U`, where
-`X'` is the strict transform of `X` relative to `b`.
+/-- Let `v'` be the base change of `b` along `v`, and let `can : U ×_V V' ⟶ X ×_A B'` commute with
+the projections, where `u ≫ f = w ≫ v`.  Then `U ×_V V'` is the fibre product of `X ×_A B'` and `U`
+over `X`. -/
+theorem isPullback_canonical_of_comp_eq {Bl X Vv U B' V' W W' : AlgebraicSpaces B S hS}
+    {f : X ⟶ Bl} {b : B' ⟶ Bl} {v : Vv ⟶ Bl} {u : U ⟶ X} {w : U ⟶ Vv} {v' : V' ⟶ Vv}
+    {m : V' ⟶ B'} {pX : W ⟶ X} {pB' : W ⟶ B'} {qU : W' ⟶ U} {qV' : W' ⟶ V'}
+    (sq : IsPullback pX pB' f b) (sq' : IsPullback qU qV' w v') (sqm : IsPullback v' m v b)
+    (hcomm : u ≫ f = w ≫ v) (can : W' ⟶ W)
+    (hcanS : can ≫ pX = qU ≫ u) (hcanB : can ≫ pB' = qV' ≫ m) :
+    IsPullback can qU pX u :=
+  .of_right (by rw [hcanB, hcomm]; exact sq'.flip.paste_horiz sqm.flip) hcanS sq.flip
 
-Precisely: there are `m : 𝒱' ⟶ 𝔅'` exhibiting `𝒱' = 𝒱 ×_𝔅 𝔅'` and an étale
-`can : U ×_𝒱 𝒱' ⟶ X ×_𝔅 𝔅'` over `u` and over `m`, sitting in a cartesian square over `u` that
-exhibits `U ×_𝒱 𝒱' = (X ×_𝔅 𝔅') ×_X U`, and `U'` is the inverse image of `X'` along `can`. -/
+/-- **Stacks 0863, part (2).**  Let `b : 𝔅' ⟶ 𝔅` be the blowup of `𝔅` in `Z`, let `u : U ⟶ X` and
+`v : 𝒱 ⟶ 𝔅` be étale with `u ≫ f = w ≫ v`, and let `v' : 𝒱' ⟶ 𝒱` be the blowup of `𝒱` in the inverse
+image of `Z`.  Then the strict transform `U'` of `U` is `X' ×_X U`, where `X'` is the strict
+transform of `X`: there is an étale morphism `can : U ×_𝒱 𝒱' ⟶ X ×_𝔅 𝔅'` that makes `U ×_𝒱 𝒱'` the
+fibre product of `X ×_𝔅 𝔅'` and `U` over `X`, and `U'` is the inverse image of `X'` under `can`. -/
+@[stacks 0863 "part (2)"]
 theorem exists_strictTransformSubfunctor_eq_preimage
     {Bl X Vv U B' V' : AlgebraicSpaces B S hS}
     {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
@@ -96,10 +82,18 @@ theorem exists_strictTransformSubfunctor_eq_preimage
         strictTransformSubfunctor B S hS w v'
             (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom :=
-  exists_strictTransform_eq_preimage_of_isEtale B S hS hb hv hu hcomm hv'
-    (strictTransform_exists_of_isEffectiveCartierDivisor B S hS f b
-      (preimageClosedSubspace b Z) hb.isPullbackDefined)
+            (preimageClosedSubspace b Z).1).preimage can.hom := by
+  obtain ⟨m, sqm, -, can, hcanS, hcanB, hcan⟩ :=
+    isEtale_baseChange_blowup_of_isEtale hb hv hu hcomm hv'
+      (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
+      (AlgebraicSpaces.isPullback_fiberProduct B S hS w v')
+  refine ⟨m, can, sqm, hcan, hcanS, hcanB,
+    isPullback_canonical_of_comp_eq (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
+      (AlgebraicSpaces.isPullback_fiberProduct B S hS w v') sqm hcomm can hcanS hcanB, ?_⟩
+  exact strictTransformSubfunctor_eq_preimage_of_isEffectiveCartierDivisor B S hS f b
+    (preimageClosedSubspace b Z) hb.isPullbackDefined w v' _ can hcan
+    (exceptionalPreimageSet_eq_preimage_of_comp_eq B S hS f b _ w v' _ m can hcanB
+      (range_pointsMap_preimage_exceptional sqm))
 
 end AlgebraicGeometry.Space
 

@@ -5,10 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.Perfect.ResolutionPropertyQuasiAffine
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GlobalFunctionsColimit
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Separated
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineOverAffineFpqcDescent
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ZariskiMainTheoremQuasiFinite
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuasiFiniteNormalization
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FpqcCovering
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
@@ -19,10 +22,26 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVa
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpecGlobalFunctionsTerminalIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.QuasiAffine
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 
 /-!
@@ -68,8 +87,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -87,10 +104,11 @@ theorem exists_isEtale_isSurjective_isQuasiAffineHom
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
   let v : Space.representedSpace V ⟶ T := ObjectProperty.homMk v₀
   have hvqc : IsQuasiCompact B S hS v.hom :=
-    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal T.2
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS T.2
       hTqs
       (AlgebraicSpace.nonVacuity_affine_univ V hVaff).1 v.hom
-  exact ⟨V, v, hVaff, hvet, (surjective_iff_surjective_pointsMap B S hS T.1 T.2 V v₀).1 hvs, hvqc,
+  exact ⟨V, v, hVaff, hvet, (presheafSurjective_iff_isSurjective_yoneda B S hS T.1 T.2 V v₀).1 hvs,
+    hvqc,
     isQuasiAffineHom_of_isQuasiFinite_isSeparated (Space.representedSpace V).2 T.2
       ⟨isLocallyQuasiFinite_of_isEtale B S hS T.2 hvet, hvqc⟩
       (isSeparated_of_isEtale_of_isAffine B S hS T.2 V hVaff v₀ hvet)⟩
@@ -119,12 +137,13 @@ theorem exists_isEtale_isSurjective_isQuasiAffineHom_comp
       (pullback f v).2).1 hWqc
   let u : Space.representedSpace U ⟶ pullback f v := ObjectProperty.homMk u₀
   have hUV : IsAffineHom B S hS (u ≫ pullback.snd f v).hom :=
-    isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS B.contains_terminal _
+    isAffineHom_of_isAffineSpace_source_of_isAffineSpace_target B S hS _
       (isAffineSpace_yoneda B S hS U hUaff) (isAffineSpace_yoneda B S hS V hVaff)
   refine ⟨U, u ≫ pullback.fst f v, hUaff, isEtale_comp B S hS huet
       (isEtale_of_isPullback B S hS (pullback.snd f v) (pullback.fst f v) v f sqW hvet),
     isSurjective_comp B S hS
-      ((surjective_iff_surjective_pointsMap B S hS (pullback f v).1 (pullback f v).2 U u₀).1 hus)
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS (pullback f v).1 (pullback f v).2 U u₀).1
+        hus)
       (isSurjective_of_isPullback B S hS sqW hvsurj), ?_⟩
   rw [Category.assoc, pullback.condition, ← Category.assoc]
   exact AlgebraicGeometry.Space.IsQuasiAffineHom.comp (Space.representedSpace U).2
@@ -142,17 +161,16 @@ theorem isZero_of_isZero_push_pullback_snd
     (h : IsZero ((push (pullback.snd g f)).obj N)) : IsZero N := by
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback g f)
   have hgqc : IsQuasiCompact B S hS g.hom :=
-    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal T.2
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS T.2
       hTqs hUqc _
   have hgqs : IsQuasiSeparated B S hS g.hom :=
     AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
-      B.contains_terminal
       U.2 hUqs _
   exact AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom (pullback.snd g f)
     (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback sq hg)
     (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc _
       (isQuasiCompact_of_isPullback B S hS sq hgqc))
-    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal (pullback g f).2 hYqs
+    (isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS (pullback g f).2 hYqs
       (isQuasiSeparated_of_isPullback B S hS sq hgqs)) hYqs N hN h
 
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms `f_i : Y_i ⟶ T` of quasi-compact

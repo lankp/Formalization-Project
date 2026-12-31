@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.LengthDegeneration
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.KProjectiveHomotopyEquiv
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FlatOverFieldTarget
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SteinConnectedFibreCore
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteTypeSchemesOfSite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineDerivedPullbackQuotient
@@ -15,7 +17,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Monoidal
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalComplexFreeCohomology
+public import Preliminaries.MoreOnAlgebra.Perfect.Regular
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.StructureSheaf
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
 
@@ -166,7 +168,7 @@ theorem contains_spec_polynomial : B.Contains (Spec (.of k[X])) :=
 /-- The affine line `𝔸¹_k = Spec k[X]` over the base, as an object of the big fppf site.
 An abbreviation: the instances on `Spec k[X]` apply to the underlying scheme. -/
 abbrev affineLineObject : BigFppfOver B S hS :=
-  BigFppfOver.mk B S hS (contains_spec_polynomial hk) (affineLineToField ≫ σ)
+  siteObject B S hS (contains_spec_polynomial hk) (affineLineToField ≫ σ)
 
 /-- The scheme underlying `affineLineObject` is affine. -/
 instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (affineLineObject (hS := hS) hk σ)) :=

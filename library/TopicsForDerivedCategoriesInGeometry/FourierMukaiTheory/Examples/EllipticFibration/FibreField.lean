@@ -7,7 +7,7 @@ module
 
 public import SchemeTheory.AlgebraicCurves.GenusCurve.BaseChange
 public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.FieldExtension
-public import SchemeTheory.Varieties.ProperSectionsGeom.ReducedConnected
+public import SchemeTheory.Varieties.ProperSectionsGeom.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
@@ -81,17 +81,17 @@ theorem isGenusOneCurve_iff {k : Type u} [Field k] {Z : Scheme.{u}} {π : Z ⟶ 
 /-- A genus one curve is geometrically integral. -/
 theorem IsGenusOneCurve.geometricallyIntegral {k : Type u} [Field k] {Z : Scheme.{u}}
     {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : GeometricallyIntegral π :=
-  h.1
+  (isGenusOneCurve_iff.1 h).1
 
 /-- A genus one curve has Krull dimension one. -/
 theorem IsGenusOneCurve.topologicalKrullDim_eq_one {k : Type u} [Field k] {Z : Scheme.{u}}
     {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : topologicalKrullDim Z = 1 :=
-  h.2.1
+  (isGenusOneCurve_iff.1 h).2.1
 
 /-- A genus one curve has genus one. -/
 theorem IsGenusOneCurve.genus_eq_one {k : Type u} [Field k] {Z : Scheme.{u}}
     {π : Z ⟶ Spec (.of k)} (h : IsGenusOneCurve π) : genus π = 1 :=
-  h.2.2
+  (isGenusOneCurve_iff.1 h).2.2
 
 end Conditions
 
@@ -110,13 +110,13 @@ map `k ⟶ Γ(Z, 𝒪_Z)` induced by `π` is an isomorphism.  This is the side c
 definition of the genus (Stacks 0BY7) for the fibres of an elliptic fibration. -/
 theorem IsGenusOneCurve.isIso_globalSections (h : IsGenusOneCurve π) [IsProper π] :
     IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ π.appTop) := by
-  have : GeometricallyIntegral π := h.1
+  have : GeometricallyIntegral π := h.geometricallyIntegral
   have := geometricallyConnected_of_geometricallyIrreducible π
   exact DCAG.AlgebraicGeometry.ProperSectionsGeom.isIso_globalSections_of_isProper k π
 
 /-- A geometrically integral `k`-scheme is integral. -/
 theorem IsGenusOneCurve.isIntegral (h : IsGenusOneCurve π) : IsIntegral Z := by
-  have : GeometricallyIntegral π := h.1
+  have : GeometricallyIntegral π := h.geometricallyIntegral
   exact GeometricallyIntegral.isIntegral_of_subsingleton π
 
 variable (K : Type u) [Field K] [Algebra k K] {Z' : Scheme.{u}} (g' : Z' ⟶ Z)
@@ -136,13 +136,13 @@ dimension and genus are invariant (Stacks 0BY9). -/
 theorem IsGenusOneCurve.of_isPullback
     (sq : IsPullback g' π' π (Spec.map (CommRingCat.ofHom (algebraMap k K))))
     (h : IsGenusOneCurve π) [IsProper π] : IsGenusOneCurve π' := by
-  have : GeometricallyIntegral π := h.1
-  refine ⟨MorphismProperty.IsStableUnderBaseChange.of_isPullback
+  have : GeometricallyIntegral π := h.geometricallyIntegral
+  refine isGenusOneCurve_iff.2 ⟨MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := @GeometricallyIntegral) sq inferInstance, ?_, ?_⟩
   · rw [topologicalKrullDim_baseChange k K g' π' π sq]
-    exact h.2.1
+    exact h.topologicalKrullDim_eq_one
   · rw [genus_baseChange k K g' π' π sq]
-    exact h.2.2
+    exact h.genus_eq_one
 
 /-- **Gorenstein local rings after extension of the ground field** (Stacks 0C03): if `Z` is
 locally of finite type over `k` and every local ring of `Z` is Gorenstein, then every local ring

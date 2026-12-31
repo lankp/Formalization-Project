@@ -2,60 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/QuasicoherentDerivedEquivalenceCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.OpenSubspaceDerivedRestriction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineEtaleDerivedCoheratorPushforward
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareSubmodules
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.ElementaryDistinguishedSquareSubmodules
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineEtaleDerivedCoheratorPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoheratorQuasiInverse
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.OpenSubspaceDerivedRestriction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedEtalePullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestrictionNaturality
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
+public import SchemeTheory.EtaleCohomology.DerivedEtale
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The comparison functor is an equivalence: the dévissage of Stacks 09TG
+# A criterion for the equivalence of `D(QCoh(𝒪_X))` and `D_QCoh(𝒪_X)`
 
-Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S` contained in a
-big fppf site `B`.  Suppose that for every étale morphism `g : V ⟶ X` with `V` affine, the
-direct image preserves quasi-coherence and some right derived functor `Rg_*` is computed by `g_*`
-on K-injective complexes of quasi-coherent modules (the square of [Stacks, Tag 09TG] commutes
-for `g`).  Then the comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of Stacks 08F1 is an
-equivalence.
+Let `X` be a quasi-compact quasi-separated algebraic space. Suppose that for every étale `g : V ⟶ X`
+with `V` affine `Rg_*` is computed by `g_*` on K-injective complexes of quasi-coherent modules. It
+is enough that the counit of `D(ι) ⊣ RQ_X` is an isomorphism at every `M` in `D_QCoh(𝒪_X)`. This is
+shown for `M` that vanish on an open subspace `W`, by descending induction on `W` along elementary
+distinguished squares.
 
-## The proof
+## Main definitions
 
-`i_X` reflects isomorphisms, so it suffices that the counit of the derived coherator adjunction
-`D(ι) ⊣ RQ_X` be invertible at every `M` of `D_QCoh(𝒪_X)`
-(`AlgebraicGeometry.Space.quasicoherentDerivedComparison_isEquivalence_of_isIso_counit`).  Call
-such an `M` *good*.  For a quasi-compact open subspace `W ⊆ X` let `C(W)` say that every `M` of
-`D_QCoh(𝒪_X)` with `M|_W = 0` is good.  `C(X)` holds trivially and `C(∅)` is the claim.  The
-induction principle of Stacks 09IT, read from the empty open subspace, reduces everything to the
-step: for an elementary distinguished square `(W₁ ⊆ W₂, f : V ⟶ W₂)` with `V` affine, `C(W₂)`
-implies `C(W₁)`.
-
-For the step, let `M|_{W₁} = 0` and write `k : W₂ ⟶ X`.  In the Mayer–Vietoris triangle of
-Stacks 08GW on `W₂` for `M|_{W₂}`, the terms over `W₁` and over `W₁ ×_{W₂} V` vanish, so
-`M|_{W₂} ≅ Rf_*(M|_V)`.  Hence `Rk_*(M|_{W₂}) ≅ Rg_*(M|_V)` for the affine étale `g = k ∘ f`,
-which is good with quasi-coherent cohomology by the key step
-`AlgebraicGeometry.Space.derivedQuasicoherentProperty_and_isIso_counit_derivedPushforward`.
-The cone `G` of `M ⟶ Rk_*(M|_{W₂})` restricts to zero on `W₂`, `k` being an open immersion, so
-`G` is good by `C(W₂)`; and good objects satisfy two-out-of-three in a distinguished triangle.
+* `AlgebraicGeometry.Space.VanishesOn`: `M` vanishes on the open subspace `W`.
+* `AlgebraicGeometry.Space.IsGoodForCoherator`: the counit is an isomorphism at `M`.
+* `AlgebraicGeometry.Space.CoheratorClaim`: the counit is an isomorphism at every `M` that vanishes
+  on `W`.
+* `AffineEtaleChartsDerivedPushforwardComputedOnKInjectives`: the condition on `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.quasicoherentDerivedComparison_isEquivalence_of_forall_affineEtale` —
-  the equivalence, from the square for every affine étale `g : V ⟶ X`.
+* `AlgebraicGeometry.Space.coheratorClaim_step`: the induction step.
+* `AlgebraicGeometry.Space.quasicoherentDerivedComparison_isEquivalence_of_forall_affineEtale`: the
+  equivalence.
 
 ## References
 
@@ -88,7 +83,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Generalities -/
 
-/-- An exact functor isomorphic to the identity reflects vanishing in the derived category. -/
+/-- Let `F` be an exact functor that is isomorphic to the identity. If `F` maps an object of the
+derived category to zero, then the object is zero. -/
 lemma isZero_of_isZero_mapDerivedCategory_obj_of_iso_id {C : Type*} [Category* C] [Abelian C]
     [HasDerivedCategory C] {F : C ⥤ C} [F.Additive] [PreservesFiniteLimits F]
     [PreservesFiniteColimits F] (e : F ≅ 𝟭 C) (M : DerivedCategory C)
@@ -100,8 +96,7 @@ lemma isZero_of_isZero_mapDerivedCategory_obj_of_iso_id {C : Type*} [Category* C
     (𝟭 C).mapDerivedCategoryFactors.symm.app _ ≪≫
     (𝟭 C).mapDerivedCategory.mapIso (DerivedCategory.Q.objObjPreimageIso M))
 
-/-- If a biproduct map `A ⟶ X ⊞ Y` is invertible and `X` is zero, its second component is
-invertible. -/
+/-- If `A ⟶ X ⊞ Y` is an isomorphism and `X` is zero, then `A ⟶ Y` is an isomorphism. -/
 lemma isIso_of_isIso_biprod_lift {C : Type*} [Category* C] [Preadditive C] [HasBinaryBiproducts C]
     {A X Y : C} (f : A ⟶ X) (g : A ⟶ Y) (hX : IsZero X) (hfg : IsIso (biprod.lift f g)) :
     IsIso g := by
@@ -115,8 +110,7 @@ lemma isIso_of_isIso_biprod_lift {C : Type*} [Category* C] [Preadditive C] [HasB
   rw [h]
   infer_instance
 
-/-- On an algebraic space without points every object of the derived category vanishes: every
-module has subsingleton stalks at the (non-existent) geometric points. -/
+/-- The derived category of modules on an algebraic space without points is zero. -/
 lemma isZero_derivedCategory_of_isEmpty_points (Y : AlgebraicSpaces B S hS)
     (hY : IsEmpty (points B S hS Y.1)) (N : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
     IsZero N := by
@@ -133,14 +127,14 @@ section OpenSubspace
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- The inclusion of an open subspace `W` into `X` is a monomorphism of algebraic spaces. -/
+/-- The inclusion of an open subspace `W` in `X` is a monomorphism. -/
 instance mono_openSubspaceHom {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W) :
     Mono (openSubspaceHom B S hS _ hW) :=
   have : Mono ((ObjectProperty.ι _).map (openSubspaceHom B S hS _ hW)) :=
     (inferInstance : Mono W.ι)
   (ObjectProperty.ι _).mono_of_mono_map this
 
-/-- `M` vanishes on the open subspace `W`: its restriction to `W` is zero. -/
+/-- The restriction of `M` to the open subspace `W` is zero. -/
 def VanishesOn {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W)
     (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
   letI := etaleModulePullback_additive.{u, u} B S hS (openSubspaceHom B S hS _ hW)
@@ -154,24 +148,24 @@ def VanishesOn {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W)
 
 end OpenSubspace
 
-/-! ### Good objects -/
+/-! ### The condition on the counit -/
 
 section Good
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- `M` is *good* when the counit of the derived coherator adjunction is invertible at it. -/
+/-- The counit of `D(ι) ⊣ RQ_X` is an isomorphism at `M`. -/
 def IsGoodForCoherator (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
   IsIso ((spaceDerivedInclusionAdjunction B S hS X).counit.app M)
 
 variable {X}
 
-/-- An object isomorphic to a good object is good. -/
+/-- The condition `IsGoodForCoherator` is invariant under isomorphisms. -/
 lemma isGoodForCoherator_of_iso {M N : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
     (e : M ≅ N) (h : IsGoodForCoherator B S hS X M) : IsGoodForCoherator B S hS X N :=
   (NatTrans.isIso_app_iff_of_iso _ e).1 h
 
-/-- A zero object of the derived category is good. -/
+/-- The zero object satisfies `IsGoodForCoherator`. -/
 lemma isGoodForCoherator_of_isZero {M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
     (h : IsZero M) : IsGoodForCoherator B S hS X M :=
   have : (spaceDerivedCoherator B S hS X).Additive :=
@@ -179,8 +173,8 @@ lemma isGoodForCoherator_of_isZero {M : DerivedCategory (Modules.{u, u} B S hS X
   ((spaceDerivedCoherator B S hS X ⋙
     (quasicoherentSheavesι B S hS X).mapDerivedCategory).map_isZero h).isIso h _
 
-/-- Good objects satisfy two-out-of-three at the first vertex of a distinguished triangle: the
-counit is a natural transformation of triangulated functors. -/
+/-- If the second and the third object of a distinguished triangle satisfy `IsGoodForCoherator`,
+then so does the first. -/
 lemma isGoodForCoherator_of_triangle
     (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) (hT : T ∈ distTriang _)
     (h₂ : IsGoodForCoherator B S hS X T.obj₂) (h₃ : IsGoodForCoherator B S hS X T.obj₃) :
@@ -193,7 +187,8 @@ lemma isGoodForCoherator_of_triangle
     (spaceDerivedCoherator B S hS X ⋙ (quasicoherentSheavesι B S hS X).mapDerivedCategory) (𝟭 _)
     adj.counit T hT h₂ h₃
 
-/-- The objects with quasi-coherent cohomology satisfy two-out-of-three at the third vertex. -/
+/-- If the first and the second object of a distinguished triangle have quasi-coherent cohomology,
+then so has the third. -/
 lemma derivedQuasicoherentProperty_of_triangle
     (T : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) (hT : T ∈ distTriang _)
     (h₁ : derivedQuasicoherentProperty B S hS X T.obj₁)
@@ -210,7 +205,7 @@ end Good
 
 section Restriction
 
-/-- If the restriction of `N` along `b` vanishes, so does its restriction along `a ≫ b`. -/
+/-- If the restriction of `N` along `b` is zero, then so is the restriction along `a ≫ b`. -/
 lemma isZero_mapDerivedCategory_etaleModulePullback_comp {T U Y : AlgebraicSpaces B S hS}
     (a : T ⟶ U) (b : U ⟶ Y) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (hab : IsEtale B S hS (a ≫ b).hom) (N : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
@@ -226,10 +221,8 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **An object of `D(𝒪_W)` vanishing on the open member of an elementary distinguished square
-is the derived direct image of its restriction to the étale member.**  In the Mayer–Vietoris
-triangle of Stacks 08GW the terms over the open member and over the intersection vanish, the
-intersection mapping to `W` through the open member. -/
+/-- Let `(U ⊆ W, f : V ⟶ W)` be an elementary distinguished square and `M` a complex on `W` whose
+restriction to `U` is zero. Then `M` is the derived direct image of its restriction to `V`. -/
 theorem isIso_derivedUnitEtale_of_isZero_restrict_open
     (M : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (h : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -253,14 +246,13 @@ theorem isIso_derivedUnitEtale_of_isZero_restrict_open
 
 end Restriction
 
-/-! ### The dévissage step -/
+/-! ### The induction step -/
 
 section Step
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- Nothing but zero vanishes on the whole space: restriction along the isomorphism
-`⊤ ⟶ X` followed by restriction along its inverse is restriction along the identity. -/
+/-- A complex that vanishes on the whole algebraic space is zero. -/
 lemma isZero_of_vanishesOn_top (hW : IsOpenSubspace B S hS (⊤ : Subfunctor X.1))
     (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (h : VanishesOn B S hS X hW M) :
     IsZero M := by
@@ -278,13 +270,11 @@ lemma isZero_of_vanishesOn_top (hW : IsOpenSubspace B S hS (⊤ : Subfunctor X.1
   exact (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
     (eqToIso (etaleModulePullback_congr B S hS hcomp hid (IsIso.inv_hom_id k)))).symm.app M
 
-/-- **The square of Stacks 09TG commutes over every affine étale chart of `X`**: for every étale
-`g : V ⟶ X` with `V` affine, the direct image preserves quasi-coherence and some right derived
-functor `Rg_*` is computed by `g_*` on K-injective complexes of quasi-coherent modules. -/
+/-- The condition on `X` that for every étale `g : V ⟶ X` with `V` affine some right derived functor
+of the direct image is computed by `g_*` on K-injective complexes of quasi-coherent modules. -/
 def AffineEtaleChartsDerivedPushforwardComputedOnKInjectives : Prop :=
   ∀ (V : AlgebraicSpaces B S hS) (g : V ⟶ X), IsEtale B S hS g.hom → IsAffineSpace B S hS V.1 →
-    ∃ (_ : PushforwardPreservesQuasicoherence B S hS g)
-      (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
+    ∃ (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
         DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
       (βj : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj),
@@ -292,16 +282,157 @@ def AffineEtaleChartsDerivedPushforwardComputedOnKInjectives : Prop :=
           (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ)) ∧
         DerivedPushforwardComputedOnKInjectives B S hS g Rj βj
 
-/-- `C(W)`: every object of `D_QCoh(𝒪_X)` vanishing on `W` is good. -/
+/-- Every object of `D_QCoh(𝒪_X)` that vanishes on the open subspace `W` satisfies
+`IsGoodForCoherator`. -/
 def CoheratorClaim {W : Subfunctor X.1} (hW : IsOpenSubspace B S hS W) : Prop :=
   ∀ M, derivedQuasicoherentProperty B S hS X M → VanishesOn B S hS X hW M →
     IsGoodForCoherator B S hS X M
 
 attribute [local instance] hasRightDerivedFunctor_modulePushforward
 
-/-- **The dévissage step**: for an elementary distinguished square `(W₁ ⊆ W₂, f : V ⟶ W₂)` with
-`V` affine, `C(W₂)` implies `C(W₁)`. -/
+/-- Let `W₁ ⊆ W₂` be open subspaces of `X` that are the open member of an elementary distinguished
+square on `W₂`. If `M` vanishes on `W₁`, then the restriction of `M` to `W₂` vanishes on the open
+member of the square. -/
+private theorem isZero_restrict_edsOpen_of_vanishesOn {W₁ W₂ : Subfunctor X.1}
+    (hW₁ : IsOpenSubspace B S hS W₁) (hW₂ : IsOpenSubspace B S hS W₂) (hle : W₁ ≤ W₂)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : V ⟶ W₂.toFunctor}
+    (hsq : IsElementaryDistinguishedSquare B S hS hW₂.1
+      (Subfunctor.range (Subfunctor.homOfLe hle)) f)
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hvan : VanishesOn B S hS X hW₁ M) :
+    IsZero ((etaleModulePullback.{u, u} B S hS
+        (edsOpenHom B S hS (W := openSubspaceSpace B S hS _ hW₂) hsq)
+        (isEtale_edsOpenHom B S hS (W := openSubspaceSpace B S hS _ hW₂)
+          hsq)).mapDerivedCategory.obj
+      ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS _ hW₂)
+        (isEtale_openSubspaceHom B S hS _ hW₂)).mapDerivedCategory.obj M)) := by
+  let k := openSubspaceHom B S hS _ hW₂
+  have hk : IsEtale B S hS k.hom := isEtale_openSubspaceHom B S hS _ hW₂
+  let o := edsOpenHom B S hS (W := openSubspaceSpace B S hS _ hW₂) hsq
+  have ho : IsEtale B S hS o.hom := isEtale_edsOpenHom B S hS _
+  let r := asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))
+  let e : edsOpen B S hS (W := openSubspaceSpace B S hS _ hW₂) hsq ⟶
+    openSubspaceSpace B S hS _ hW₁ := ObjectProperty.homMk r.inv
+  have : IsIso e.hom := (inferInstance : IsIso r.inv)
+  have heq : o ≫ k = e ≫ openSubspaceHom B S hS _ hW₁ := by
+    apply ObjectProperty.hom_ext
+    change (Subfunctor.range (Subfunctor.homOfLe hle)).ι ≫ W₂.ι = r.inv ≫ W₁.ι
+    rw [← r.cancel_iso_hom_left, Iso.hom_inv_id_assoc, asIso_hom, ← Category.assoc,
+      Subfunctor.toRange_ι, Subfunctor.homOfLe_ι]
+  have hok : IsEtale B S hS (o ≫ k).hom := isEtale_comp B S hS ho hk
+  exact (isZero_mapDerivedCategory_etaleModulePullback_comp B S hS e _ (isEtale_of_isIso B S hS _)
+      (isEtale_openSubspaceHom B S hS _ hW₁) (heq ▸ hok) M hvan).of_iso <|
+    (Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS k hk)
+      (etaleModulePullback.{u, u} B S hS o ho)).symm.app M ≪≫
+    (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
+      (etaleModulePullbackCompIso B S hS o k ho hk hok)).app M ≪≫
+    (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
+      (eqToIso (etaleModulePullback_congr B S hS hok (heq ▸ hok) heq))).app M
+
+section Composite
+
+variable {X} {Y Z : AlgebraicSpaces B S hS}
+
+/-- Let `f : Z ⟶ Y` and `k : Y ⟶ X` be étale and `Rk`, `Rj` right derived functors of the direct
+images along `k` and `k ∘ f`. Then `Rk(Rf_*(N|_Z)) ≅ Rj(M|_Z)` for `N = M|_Y`. -/
+private theorem nonempty_iso_derivedPushforward_restrict_comp (f : Z ⟶ Y)
+    (hf : IsEtale B S hS f.hom) (k : Y ⟶ X) (hk : IsEtale B S hS k.hom)
+    (hg : IsEtale B S hS (f ≫ k).hom)
+    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (βf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
+    [Rf.IsRightDerivedFunctor βf
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))]
+    (Rk : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (βk : (modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rk)
+    [Rk.IsRightDerivedFunctor βk
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (Rj : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (βj : (modulePushforward B S hS (f ≫ k)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
+    [Rj.IsRightDerivedFunctor βj
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))]
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    Nonempty (Rk.obj (Rf.obj ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.obj
+        ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.obj M))) ≅
+      Rj.obj ((etaleModulePullback.{u, u} B S hS (f ≫ k) hg).mapDerivedCategory.obj M)) := by
+  have := isRightDerivedFunctor_pushThenPushUnit B S hS f hf k Rf βf Rk βk
+  let e : Rf ⋙ Rk ≅ Rj :=
+    Functor.rightDerivedNatIso _ _ (pushThenPushUnit B S hS f k Rf βf Rk βk) βj
+      (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
+      (Functor.isoWhiskerRight (DCAG.Homology.mapHomotopyCategoryIso
+        (modulePushforwardCompIso B S hS f k) (ComplexShape.up ℤ)) DerivedCategory.Qh)
+  exact ⟨e.app _ ≪≫ Rj.mapIso
+    ((Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS k hk)
+        (etaleModulePullback.{u, u} B S hS f hf)).symm.app M ≪≫
+      (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
+        (etaleModulePullbackCompIso B S hS f k hf hk hg)).app M)⟩
+
+/-- Let `k : Y ⟶ X` be étale and `(U ⊆ Y, V ⟶ Y)` an elementary distinguished square. If the
+restriction of `M` to `Y` vanishes on `U`, then the derived direct image of `M|_Y` along `k` is that
+of `M|_V` along `V ⟶ X`. -/
+private theorem nonempty_iso_derivedRestrictPush_of_isZero {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {Uo : Subfunctor Y.1} {f : V ⟶ Y.1} (hsq : IsElementaryDistinguishedSquare B S hS Y.2 Uo f)
+    (k : Y ⟶ X) (hk : IsEtale B S hS k.hom)
+    (hg : IsEtale B S hS (edsEtaleHom B S hS hsq ≫ k).hom)
+    (Rj : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (βj : (modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ k)).mapHomotopyCategory
+      (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
+    [Rj.IsRightDerivedFunctor βj (HomotopyCategory.quasiIso
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) (ComplexShape.up ℤ))]
+    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (hM : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
+      (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj
+        ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.obj M))) :
+    Nonempty ((((etaleModulePullback.{u, u} B S hS k hk ⋙
+        modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+      DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
+        (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))).obj M ≅
+      Rj.obj ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq ≫ k)
+        hg).mapDerivedCategory.obj M)) := by
+  have hf := isEtale_edsEtaleHom B S hS hsq
+  have hu := isIso_derivedUnitEtale_of_isZero_restrict_open B S hS hsq _ hM
+  let Rk := ((modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+    DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh (HomotopyCategory.quasiIso _ _)
+  let βk := ((modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+    DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh (HomotopyCategory.quasiIso _ _)
+  let Rf := ((modulePushforward B S hS (edsEtaleHom B S hS hsq)).mapHomotopyCategory
+    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
+      (HomotopyCategory.quasiIso _ _)
+  let βf := ((modulePushforward B S hS (edsEtaleHom B S hS hsq)).mapHomotopyCategory
+    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
+      (HomotopyCategory.quasiIso _ _)
+  have := isRightDerivedFunctor_restrictThenPushUnit B S hS k hk Rk βk
+  have := isRightDerivedFunctor_restrictThenPushUnit B S hS _ hf Rf βf
+  obtain ⟨e⟩ :=
+    nonempty_iso_derivedPushforward_restrict_comp B S hS _ hf k hk hg Rf βf Rk βk Rj βj M
+  exact ⟨(Functor.rightDerivedUnique _ _ (Functor.totalRightDerivedUnit _ _ _)
+      (restrictThenPushUnit B S hS k hk Rk βk) (HomotopyCategory.quasiIso _ _)).app M ≪≫
+    Rk.mapIso (@asIso _ _ _ _ _ hu ≪≫ (Functor.rightDerivedUnique _ _
+      (edsTotalRightDerivedUnitEtale B S hS hsq) (restrictThenPushUnit B S hS _ hf Rf βf)
+      (HomotopyCategory.quasiIso _ _)).app _) ≪≫ e⟩
+
+end Composite
+
+/-- The direct image along a morphism from an affine algebraic space to a quasi-separated one
+preserves quasi-coherence. -/
+theorem pushforwardPreservesQuasicoherence_of_isAffineSpace_of_isAbsolutelyQuasiSeparated
+    {V : AlgebraicSpaces B S hS} (g : V ⟶ X) (hV : IsAffineSpace B S hS V.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1) :
+    PushforwardPreservesQuasicoherence B S hS g := fun M hM =>
+  isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS g
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hV.isQuasiCompactSpace g.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS V.2
+      (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hV) g.hom) M hM
+
+/-- Let `(W₁ ⊆ W₂, V ⟶ W₂)` be an elementary distinguished square of open subspaces with `V` affine.
+Then `CoheratorClaim` for `W₂` implies it for `W₁`. -/
 theorem coheratorClaim_step
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (hcrit : AffineEtaleChartsDerivedPushforwardComputedOnKInjectives B S hS X)
     {W₁ W₂ : Subfunctor X.1} (hW₁ : IsOpenSubspace B S hS W₁) (hW₂ : IsOpenSubspace B S hS W₂)
     (hle : W₁ ≤ W₂) {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : V ⟶ W₂.toFunctor)
@@ -313,108 +444,31 @@ theorem coheratorClaim_step
   let Y := openSubspaceSpace B S hS _ hW₂
   let k := openSubspaceHom B S hS _ hW₂
   have hk : IsEtale B S hS k.hom := isEtale_openSubspaceHom B S hS _ hW₂
-  let M' := (etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.obj M
-  -- the restriction of `M` to `W₂` vanishes on the open member of the square
-  let o := edsOpenHom B S hS (W := Y) hsq
-  have ho : IsEtale B S hS o.hom := isEtale_edsOpenHom B S hS (W := Y) hsq
-  let e₀ : (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor ⟶ W₁.toFunctor :=
-    (asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))).inv
-  let e₁ : edsOpen B S hS (W := Y) hsq ⟶ openSubspaceSpace B S hS _ hW₁ := ObjectProperty.homMk e₀
-  have : IsIso e₁.hom := (inferInstance : IsIso (asIso (Subfunctor.toRange
-    (Subfunctor.homOfLe hle))).inv)
-  have he₁ : IsEtale B S hS e₁.hom := isEtale_of_isIso B S hS _
-  have heq : o ≫ k = e₁ ≫ openSubspaceHom B S hS _ hW₁ := by
-    apply ObjectProperty.hom_ext
-    change (Subfunctor.range (Subfunctor.homOfLe hle)).ι ≫ W₂.ι =
-      (asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))).inv ≫ W₁.ι
-    rw [← (asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))).cancel_iso_hom_left,
-      Iso.hom_inv_id_assoc, asIso_hom, ← Category.assoc, Subfunctor.toRange_ι,
-      Subfunctor.homOfLe_ι]
-  have hok : IsEtale B S hS (o ≫ k).hom := isEtale_comp B S hS ho hk
-  have he₁k : IsEtale B S hS (e₁ ≫ openSubspaceHom B S hS _ hW₁).hom := heq ▸ hok
-  have hopen : IsZero ((etaleModulePullback.{u, u} B S hS o ho).mapDerivedCategory.obj M') :=
-    (isZero_mapDerivedCategory_etaleModulePullback_comp B S hS e₁
-      (openSubspaceHom B S hS _ hW₁) he₁ (isEtale_openSubspaceHom B S hS _ hW₁) he₁k M
-        hvan).of_iso <|
-      (Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS k hk)
-        (etaleModulePullback.{u, u} B S hS o ho)).symm.app M ≪≫
-      (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
-        (etaleModulePullbackCompIso B S hS o k ho hk hok)).app M ≪≫
-      (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
-        (eqToIso (etaleModulePullback_congr B S hS hok he₁k heq))).app M
-  -- by Mayer–Vietoris, `M|_{W₂}` is the derived direct image of its restriction to `V`
-  have hu := isIso_derivedUnitEtale_of_isZero_restrict_open B S hS (W := Y) hsq M' hopen
-  -- the derived unit `M ⟶ Rk_*(M|_{W₂})` and its cone
-  let Rk := ((etaleModulePullback.{u, u} B S hS k hk ⋙
-      modulePushforward B S hS k).mapHomotopyCategory
-    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
-  let αk := ((etaleModulePullback.{u, u} B S hS k hk ⋙
-      modulePushforward B S hS k).mapHomotopyCategory
-    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
-  let uX := derivedUnitOfNatTrans (etaleModulePullbackAdjunction B S hS k hk).unit Rk αk
-  obtain ⟨G, g₂, δ, hT⟩ := distinguished_cocone_triangle (uX.app M)
-  have hGvan : VanishesOn B S hS X hW₂ G :=
-    Triangle.isZero₃_of_isIso₁ _
-      ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.map_distinguished _ hT)
-      (isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono B S hS k hk Rk αk M)
-  -- the key step at the affine étale chart `V ⟶ W₂ ⟶ X`
-  let f' := edsEtaleHom B S hS (W := Y) hsq
-  have hf' : IsEtale B S hS f'.hom := isEtale_edsEtaleHom B S hS (W := Y) hsq
-  have hg : IsEtale B S hS (f' ≫ k).hom := isEtale_comp B S hS hf' hk
-  obtain ⟨hpush, Rj, βj, hRj, H⟩ := hcrit (edsEtale B S hS (W := Y) hsq) (f' ≫ k) hg hV
+  let g := edsEtaleHom B S hS (W := Y) hsq ≫ k
+  have hg : IsEtale B S hS g.hom :=
+    isEtale_comp B S hS (isEtale_edsEtaleHom B S hS (W := Y) hsq) hk
+  -- the cone of `M ⟶ Rk_*(M|_{W₂})` vanishes on `W₂`
+  let Φ := (etaleModulePullback.{u, u} B S hS k hk ⋙ modulePushforward B S hS k).mapHomotopyCategory
+    (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
+  let Rk := Φ.totalRightDerived DerivedCategory.Qh
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+  let αk := Φ.totalRightDerivedUnit DerivedCategory.Qh
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+  obtain ⟨G, _, _, hT⟩ := distinguished_cocone_triangle
+    ((derivedUnitOfNatTrans (etaleModulePullbackAdjunction B S hS k hk).unit Rk αk).app M)
+  have hGvan : VanishesOn B S hS X hW₂ G := Triangle.isZero₃_of_isIso₁ _
+    ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.map_distinguished _ hT)
+    (isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono B S hS k hk Rk αk M)
+  -- `Rk_*(M|_{W₂})` is the derived direct image of `M|_V`
+  obtain ⟨Rj, βj, hRj, H⟩ := hcrit (edsEtale B S hS (W := Y) hsq) g hg hV
   obtain ⟨hPj, hGj⟩ := derivedQuasicoherentProperty_and_isIso_counit_derivedPushforward B S hS
-    (f' ≫ k) hg hV hpush Rj βj H _
-    (derivedQuasicoherent_etaleModulePullback B S hS (f' ≫ k) hg M hM)
-  -- `Rk_*(M|_{W₂}) ≅ Rj_*(M|_V)`
-  let Rk' := ((modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-    DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
-  let βk' := ((modulePushforward B S hS k).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-    DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
-  let Rf' := ((modulePushforward B S hS f').mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-    DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (edsEtale B S hS (W := Y) hsq).1
-        (edsEtale B S hS (W := Y) hsq).2) (ComplexShape.up ℤ))
-  let βf' := ((modulePushforward B S hS f').mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-    DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS (edsEtale B S hS (W := Y) hsq).1
-        (edsEtale B S hS (W := Y) hsq).2) (ComplexShape.up ℤ))
-  have := isRightDerivedFunctor_restrictThenPushUnit B S hS k hk Rk' βk'
-  have := isRightDerivedFunctor_restrictThenPushUnit B S hS f' hf' Rf' βf'
-  have := isRightDerivedFunctor_pushThenPushUnit B S hS f' hf' k Rf' βf' Rk' βk'
-  let e₁' : Rk ≅ (etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory ⋙ Rk' :=
-    Functor.rightDerivedUnique _ _ αk (restrictThenPushUnit B S hS k hk Rk' βk')
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
-  let e₂' : edsDerivedRestrictPushEtale B S hS (W := Y) hsq ≅
-      (etaleModulePullback.{u, u} B S hS f' hf').mapDerivedCategory ⋙ Rf' :=
-    Functor.rightDerivedUnique _ _ (edsTotalRightDerivedUnitEtale B S hS (W := Y) hsq)
-      (restrictThenPushUnit B S hS f' hf' Rf' βf')
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
-  let e₃' : Rf' ⋙ Rk' ≅ Rj :=
-    Functor.rightDerivedNatIso _ _ (pushThenPushUnit B S hS f' k Rf' βf' Rk' βk') βj
-      (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
-      (Functor.isoWhiskerRight (DCAG.Homology.mapHomotopyCategoryIso
-        (modulePushforwardCompIso B S hS f' k) (ComplexShape.up ℤ)) DerivedCategory.Qh)
-  let e₄' : (etaleModulePullback.{u, u} B S hS f' hf').mapDerivedCategory.obj M' ≅
-      (etaleModulePullback.{u, u} B S hS (f' ≫ k) hg).mapDerivedCategory.obj M :=
-    (Functor.mapDerivedCategoryComp (etaleModulePullback.{u, u} B S hS k hk)
-        (etaleModulePullback.{u, u} B S hS f' hf')).symm.app M ≪≫
-      (DCAG.Homology.mapDerivedCategoryIsoOfIso _ _
-        (etaleModulePullbackCompIso B S hS f' k hf' hk hg)).app M
-  let eR : Rk.obj M ≅
-      Rj.obj ((etaleModulePullback.{u, u} B S hS (f' ≫ k) hg).mapDerivedCategory.obj M) :=
-    e₁'.app M ≪≫ Rk'.mapIso (asIso ((derivedUnitOfNatTrans (edsAdjEtale B S hS (W := Y) hsq).unit
-      (edsDerivedRestrictPushEtale B S hS (W := Y) hsq)
-      (edsTotalRightDerivedUnitEtale B S hS (W := Y) hsq)).app M')) ≪≫
-      Rk'.mapIso (e₂'.app M') ≪≫ e₃'.app _ ≪≫ Rj.mapIso e₄'
-  -- conclude by two-out-of-three
-  have hP₂ : derivedQuasicoherentProperty B S hS X (Rk.obj M) :=
-    derivedCategoryB_quasicoherent_of_iso B S hS X eR.symm hPj
-  exact isGoodForCoherator_of_triangle B S hS _ hT (isGoodForCoherator_of_iso B S hS eR.symm hGj)
-    (h₂ G (derivedQuasicoherentProperty_of_triangle B S hS _ hT hM hP₂) hGvan)
+    g hg hV (pushforwardPreservesQuasicoherence_of_isAffineSpace_of_isAbsolutelyQuasiSeparated
+      B S hS X g hV hXqs) Rj βj H _ (derivedQuasicoherent_etaleModulePullback B S hS g hg M hM)
+  obtain ⟨e⟩ := nonempty_iso_derivedRestrictPush_of_isZero B S hS (Y := Y) hsq k hk hg Rj βj M
+    (isZero_restrict_edsOpen_of_vanishesOn B S hS X hW₁ hW₂ hle hsq M hvan)
+  exact isGoodForCoherator_of_triangle B S hS _ hT (isGoodForCoherator_of_iso B S hS e.symm hGj)
+    (h₂ G (derivedQuasicoherentProperty_of_triangle B S hS _ hT hM
+      (derivedCategoryB_quasicoherent_of_iso B S hS X e.symm hPj)) hGvan)
 
 end Step
 
@@ -424,15 +478,14 @@ section Induction
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- `C(X)`: an object vanishing on the whole space is zero, hence good. -/
+/-- The statement `CoheratorClaim` holds for the whole algebraic space. -/
 lemma coheratorClaim_top (hW : IsOpenSubspace B S hS (⊤ : Subfunctor X.1)) :
     CoheratorClaim B S hS X hW := fun M _ h =>
   isGoodForCoherator_of_isZero B S hS (isZero_of_vanishesOn_top B S hS X hW M h)
 
-/-- **`C(∅)`: every object of `D_QCoh(𝒪_X)` is good**, by the induction principle of Stacks 09IT
-started at the empty open subspace, the dévissage step propagating `C` downwards. -/
-theorem coheratorClaim_sheafify_bot (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+/-- Every object of `D_QCoh(𝒪_X)` satisfies `IsGoodForCoherator`. -/
+theorem coheratorClaim_sheafify_bot
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (hcrit : AffineEtaleChartsDerivedPushforwardComputedOnKInjectives B S hS X) :
     CoheratorClaim B S hS X (isOpenSubspace_sheafify_bot B S hS X.1 X.2) := by
   have hW₀ := isOpenSubspace_sheafify_bot B S hS X.1 X.2
@@ -442,30 +495,35 @@ theorem coheratorClaim_sheafify_bot (hZ : B.Contains (⊤_ Scheme.{u}))
       ((⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)).toFunctor
     have := isEmpty_points_sheafify_bot B S hS X.1
     exact (isQuasiCompactSpace_iff_compactSpace_points B S hS _ hW₀.1).2 inferInstance
-  have key := qcqs_induction_on_enlargement B S hS hZ X hXqc hXqs _ hW₀ hW₀qc
+  have key := qcqs_induction_on_enlargement B S hS X hXqc hXqs _ hW₀ hW₀qc
     (fun D => ∀ hD : IsOpenSubspace B S hS D, CoheratorClaim B S hS X hD →
       CoheratorClaim B S hS X hW₀)
     (fun _ h => h)
     (fun W₁ W₂ hW₁ hW₂ _ _ hle _ _ f hV hsq hP _ h₂ =>
-      hP hW₁ (coheratorClaim_step B S hS X hcrit hW₁ hW₂ hle f hV hsq h₂))
+      hP hW₁ (coheratorClaim_step B S hS X hXqs hcrit hW₁ hW₂ hle f hV hsq h₂))
   exact key (isOpenSubspace_top X.2) (coheratorClaim_top B S hS X _)
 
-/-- Every object of `D(𝒪_X)` vanishes on the empty open subspace. -/
+/-- Every complex vanishes on the empty open subspace. -/
 lemma vanishesOn_sheafify_bot (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     VanishesOn B S hS X (isOpenSubspace_sheafify_bot B S hS X.1 X.2) M :=
   isZero_derivedCategory_of_isEmpty_points B S hS _ (isEmpty_points_sheafify_bot B S hS X.1) _
 
-/-- **The comparison functor `i_X : D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an equivalence** for a
-quasi-compact and quasi-separated algebraic space `X` such that, for every étale `g : V ⟶ X`
-with `V` affine, the direct image preserves quasi-coherence and some right derived functor
-`Rg_*` is computed by `g_*` on K-injective complexes of quasi-coherent modules. -/
+/-- Let `X` be a quasi-compact quasi-separated algebraic space. Suppose that for every étale `g : V
+⟶ X` with `V` affine, some right derived functor of the direct image is computed by `g_*` on
+K-injective complexes of quasi-coherent modules. Then `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` is an
+equivalence.
+
+By `DCAG.DerivedCoherator.isIso_pushforwardSquareComparison_iff` the condition means that the
+derived direct images of quasi-coherent modules and of all modules agree. The Stacks Project asks
+this for the étale maps from affine `V` to every quasi-compact open subspace of `X`, here it is
+asked for `X` only. The condition is weaker, and the statement implies the printed one. -/
+@[stacks 09TG "equivalence clause"]
 theorem quasicoherentDerivedComparison_isEquivalence_of_forall_affineEtale
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (hcrit : AffineEtaleChartsDerivedPushforwardComputedOnKInjectives B S hS X) :
     (quasicoherentDerivedComparison B S hS X.1 X.2).IsEquivalence :=
   quasicoherentDerivedComparison_isEquivalence_of_isIso_counit B S hS X fun M hM =>
-    coheratorClaim_sheafify_bot B S hS X hZ hXqc hXqs hcrit M hM
+    coheratorClaim_sheafify_bot B S hS X hXqc hXqs hcrit M hM
       (vanishesOn_sheafify_bot B S hS X M)
 
 end Induction

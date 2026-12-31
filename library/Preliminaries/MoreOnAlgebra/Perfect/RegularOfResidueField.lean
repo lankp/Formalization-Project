@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
 public import Preliminaries.DerivedCategories.Resolution.ProjectiveDimensionTruncation

@@ -2,45 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/FlatPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
 public import Preliminaries.CommutativeAlgebra.Ideal.Annihilator.FlatBaseChange
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
 public import SchemeTheory.MoreOnMorphisms.FibreStalk
 
 /-!
 # Weakly associated points under a flat pullback
 
-Let `f : X ⟶ S` be a morphism of schemes and let `x : X` be a point at which `f` is flat and
-which is a generic point of the scheme-theoretic fibre through it. This file shows that `x` is
-weakly associated to the pullback `f^* G` of an `𝒪_S`-module `G` as soon as `f x` is weakly
-associated to `G`.
-
-The argument is entirely stalkwise. Flatness of `𝒪_{S, f x} → 𝒪_{X, x}` turns the annihilator
-of a witnessing element `m` of `G_{f x}` into the annihilator of `1 ⊗ m` in
-`𝒪_{X, x} ⊗ G_{f x} ≅ (f^* G)_x`, by base change of annihilators along a flat extension. It
-therefore suffices to see that the extension of the maximal ideal of `𝒪_{S, f x}` to `𝒪_{X, x}`
-has the maximal ideal of `𝒪_{X, x}` as its radical. That extension is the kernel of the
-surjection onto the local ring of the fibre at `x`
-(`AlgebraicGeometry.quotientStalkEquivFiberStalk`), and the local ring of a scheme at a generic
-point has nilpotent maximal ideal.
+Let `f : X ⟶ S` be a morphism of schemes and let `x : X` be a point at which `f` is flat and which
+is a generic point of the scheme-theoretic fibre through it. If `f x` is weakly associated to an
+`𝒪_S`-module `G`, then `x` is weakly associated to `f^* G`.
 
 ## Main results
 
-* `AlgebraicGeometry.isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber`: Stacks 05F0.
-
-## Implementation notes
-
-The point of the fibre corresponding to `x` is `f.asFiber x`, and flatness at a point is
-`AlgebraicGeometry.IsFlatAt` for the underlying morphism of ringed spaces. Quasi-coherence of
-the module is not used.
+* `AlgebraicGeometry.isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber`: a point which is
+  generic in its fibre and at which a morphism is flat is weakly associated to the pullback of a
+  module whenever its image is weakly associated to the original module
 
 ## References
 
@@ -56,7 +53,7 @@ universe u
 namespace AlgebraicGeometry
 
 /-- At a generic point of a scheme every element of the maximal ideal of the local ring is
-nilpotent: the only prime of that local ring is its maximal ideal. -/
+nilpotent. -/
 lemma maximalIdeal_isNilpotent_of_mem_genericPoints
     {T : Scheme.{u}} {y : T} (hy : y ∈ genericPoints T) :
     ∀ a ∈ IsLocalRing.maximalIdeal (T.presheaf.stalk y), IsNilpotent a := by
@@ -91,21 +88,17 @@ lemma maximalIdeal_isNilpotent_of_mem_genericPoints
   rwa [hJ]
 
 /-- A linear equivalence preserves the annihilator of an element. -/
-lemma annihilatorOfElem_semiring_eq_of_linearEquiv
+lemma annihilator_span_singleton_eq_of_linearEquiv
     {R : Type*} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (e : M ≃ₗ[R] N) (m : M) :
-    annihilatorOfElem_semiring (R := R) m =
-      annihilatorOfElem_semiring (R := R) (e m) := by
+    (R ∙ m).annihilator = (R ∙ e m).annihilator := by
   ext r
-  rw [mem_annihilatorOfElem_semiring_iff, mem_annihilatorOfElem_semiring_iff]
+  rw [Submodule.mem_annihilator_span_singleton, Submodule.mem_annihilator_span_singleton]
   exact ⟨fun h => by simpa using congrArg e h, fun h => e.injective (by simpa using h)⟩
 
 /-- At a point which is generic in its scheme-theoretic fibre, the extension of the maximal
-ideal of the target local ring has the maximal ideal of the source local ring as its radical.
-
-The quotient of `𝒪_{X, x}` by that extension is the local ring of the fibre at `x`, and the
-maximal ideal of the local ring of a scheme at a generic point is nilpotent. -/
+ideal of the target local ring has the maximal ideal of the source local ring as its radical. -/
 @[ega "IV 5.5.2" "partial"]
 lemma radical_map_stalkMap_maximalIdeal_eq_of_mem_genericPoints_fiber
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
@@ -153,9 +146,26 @@ private lemma radical_map_eq_of_radical_eq {R S : Type*} [CommRing R] [CommRing 
     (by simpa using Ideal.radical_mono (Ideal.map_radical_le f))
 
 open TensorProduct in
-/-- **Stacks Project, Tag 05F0.** A point which is generic in its fibre and at which a
-morphism is flat is weakly associated to the pullback of a module whenever
-its image is weakly associated to the original module. -/
+/-- Under a flat base change `A ⟶ B`, the annihilator of `1 ⊗ m` is the extension of the annihilator
+of `m`. -/
+private lemma annihilator_span_singleton_symm_one_tmul {A B M N : Type*} [CommRing A] [CommRing B]
+    [Algebra A B] [Module.Flat A B] [AddCommGroup M] [Module A M] [AddCommGroup N] [Module B N]
+    (e : N ≃ₗ[B] B ⊗[A] M) (m : M) :
+    (B ∙ e.symm ((1 : B) ⊗ₜ[A] m)).annihilator =
+      Ideal.map (algebraMap A B) (A ∙ m).annihilator := calc
+  _ = (B ∙ (1 : B) ⊗ₜ[A] m).annihilator :=
+    (annihilator_span_singleton_eq_of_linearEquiv e _).trans (by rw [e.apply_symm_apply])
+  _ = Ideal.torsionOf B (B ⊗[A] M) ((1 : B) ⊗ₜ[A] m) :=
+    Ideal.annihilator_span_singleton_eq_torsionOf _
+  _ = Ideal.map (algebraMap A B) (Ideal.torsionOf A M m) :=
+    (map_torsionOf_eq_torsionOf_one_tmul (R := A) (S := B) (M := M) m).symm
+  _ = _ := congrArg (Ideal.map (algebraMap A B))
+    (Ideal.annihilator_span_singleton_eq_torsionOf m).symm
+
+open TensorProduct in
+/-- A point which is generic in its fibre and at which a morphism is flat is weakly associated to
+the pullback of a module whenever its image is weakly associated to the original module ([Stacks,
+Tag 05F0]). -/
 @[stacks 05F0]
 theorem isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber
     {X S : Scheme.{u}} (f : X ⟶ S) (G : S.Modules) (x : X)
@@ -168,16 +178,14 @@ theorem isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber
   let B := X.presheaf.stalk x
   let φ : A →+* B := (f.stalkMap x).hom
   let : Algebra (↑A) (↑B) := φ.toAlgebra
-  have : IsLocalHom φ := by
-    change IsLocalHom (f.stalkMap x).hom
-    exact f.toLRSHom.prop x
+  have : IsLocalHom φ := f.toLRSHom.prop x
   let M := ↑(TopCat.Presheaf.stalk G.val.presheaf (g.hom.base x))
   let : Module A M :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       G.val (g.hom.base x)
-  change WeaklyAssociated (IsLocalRing.maximalIdeal A) M at hweak
+  change IsWeaklyAssociatedPrime A M (IsLocalRing.maximalIdeal A) at hweak
   obtain ⟨m, hmrad⟩ :=
-    (weaklyAssociated_maximalIdeal_iff_exists_radical_eq (S := A) (N := M)).mp hweak
+    (isWeaklyAssociatedPrime_maximalIdeal_iff_exists_radical_eq (S := A) (N := M)).mp hweak
   let P' : PresheafOfModules (X.presheaf ⋙ forget₂ CommRingCat RingCat) :=
     ((RingedSpaceModuleAdjunction.modulePullback g).obj G).val
   let N := ↑(TopCat.Presheaf.stalk P'.presheaf x)
@@ -188,25 +196,12 @@ theorem isWeaklyAssociatedPoint_pullback_of_isGenericPoint_fiber
     (RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv g G x)
   let n : N := e.symm ((1 : B) ⊗ₜ[A] m)
   have : Module.Flat A B := hflat
-  have hAnn :
-      annihilatorOfElem_semiring (R := B) n =
-        Ideal.map φ (annihilatorOfElem_semiring (R := A) m) := calc
-    _ = annihilatorOfElem_semiring (R := B) (e n) :=
-      annihilatorOfElem_semiring_eq_of_linearEquiv e n
-    _ = annihilatorOfElem_semiring (R := B) ((1 : B) ⊗ₜ[A] m) := by simp [n]
-    _ = Ideal.torsionOf B (B ⊗[A] M) ((1 : B) ⊗ₜ[A] m) :=
-      Ideal.annihilator_span_singleton_eq_torsionOf _
-    _ = Ideal.map (algebraMap A B) (Ideal.torsionOf A M m) :=
-      (ann_extension_eq_ann_baseChange_elem (R := A) (S := B) (M := M) m).symm
-    _ = _ := congrArg (Ideal.map (algebraMap A B))
-      (Ideal.annihilator_span_singleton_eq_torsionOf m).symm
-  have hrad :
-      (annihilatorOfElem_semiring (R := B) n).radical = IsLocalRing.maximalIdeal B := by
-    rw [hAnn]
+  have hrad : (B ∙ n).annihilator.radical = IsLocalRing.maximalIdeal B := by
+    rw [annihilator_span_singleton_symm_one_tmul e m]
     exact radical_map_eq_of_radical_eq φ hmrad
       (radical_map_stalkMap_maximalIdeal_eq_of_mem_genericPoints_fiber f x hgeneric)
   change IsWeaklyAssociatedPrime B N (IsLocalRing.maximalIdeal B)
-  simpa [IsWeaklyAssociatedPrime, WeaklyAssociated, annihilatorOfElem_semiring] using
-    (weaklyAssociated_maximalIdeal_iff_exists_radical_eq (S := B) (N := N)).mpr ⟨n, hrad⟩
+  exact
+    (isWeaklyAssociatedPrime_maximalIdeal_iff_exists_radical_eq (S := B) (N := N)).mpr ⟨n, hrad⟩
 
 end AlgebraicGeometry

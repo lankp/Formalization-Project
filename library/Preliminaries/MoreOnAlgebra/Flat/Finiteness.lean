@@ -2,168 +2,95 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/Finiteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.Algebra.Module.Submodule.Basic
-public import Mathlib.Algebra.Module.Torsion.Free
 public import Mathlib.Algebra.Module.Torsion.Prod
-public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.LinearAlgebra.TensorProduct.Decomposition
 public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Mathlib.RingTheory.GradedAlgebra.FiniteType
+public import Mathlib.RingTheory.GradedAlgebra.HomogeneousLocalization
 public import Mathlib.RingTheory.LocalProperties.FinitePresentation
-public import Mathlib.RingTheory.FinitePresentation
-public import Mathlib.RingTheory.Localization.Algebra
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.RingHom.FinitePresentation
-public import Mathlib.RingTheory.Valuation.ValuationRing
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.TorsionFree
-public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Composition
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.MoreOnAlgebra.Flat.GradedFinitePresentation
 public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocusNoetherian
 public import Preliminaries.CommutativeAlgebra.GradedAlgebra.ReesModel
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.WeaklyAssociated
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-
-@[expose] public section
+public import Preliminaries.MoreOnAlgebra.Flat.GradedFinitePresentation
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.RingTheory.Smooth.Fiber
+import Preliminaries.CommutativeAlgebra.Flat.RegularSequenceOverBase
+import Preliminaries.MoreOnAlgebra.FlatQuotient
+import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Quasiregular
 
 /-!
-# Flatness and finiteness conditions
+# Finite presentation of flat modules and algebras
 
-Throughout, `R` is a commutative ring satisfying the standing hypothesis of
-[Stacks, Section 15.25]: there are finitely many primes `p₁, …, p_m` of `R` for which the
-map `R → ∏ⱼ R_{pⱼ}` is injective.  This is packaged as `HasFiniteDetectingPrimes R`.
-
-Under that hypothesis a module which is finite over a polynomial ring `R[x₁, …, x_n]` and flat
-over `R` is finitely presented as soon as it is finitely presented after localizing at every
-prime of `R`, and the same holds for algebras of finite type and for nonnegatively graded
-algebras with finite degree-zero part.  Specializing to a valuation ring `A` — where the zero
-ideal alone detects elements — gives Nagata's theorem: a flat algebra of finite type over `A` is
-finitely presented, and the corresponding statement for essentially-of-finite-type algebras.
+Let finitely many localizations of a ring `R` at prime ideals detect its elements, for example let
+`R` be a domain.  A finite module over `R[x₁, …, x_n]` that is flat over `R` and finitely presented
+locally on `Spec R` is finitely presented.  A graded version follows, and with it Nagata's theorem:
+a flat algebra of finite type over a valuation ring is finitely presented.
 
 ## Main definitions
 
-* `HasFiniteDetectingPrimes`: the standing hypothesis of [Stacks, Section 15.25], that finitely
-  many prime localizations jointly detect the elements of the ring.
+* `HasFiniteDetectingPrimes`: the condition on `R`.
 
 ## Main results
 
-* `Module.finitePresentation_of_flat_of_localized` (Tag 053A): a finite module over
-  `R[x₁, …, x_n]` which is flat over `R` and finitely presented after localizing at every prime
-  of `R` is finitely presented.
-* `finitePresentation_of_flat_of_finiteType_of_finite_degreeZero` (Tag 053D): the graded version,
-  for a nonnegatively graded `R`-algebra of finite type with finite degree-zero part, together
-  with its finite graded modules.
-* `finitePresentation_of_flat_of_finiteType_of_valuationRing` (Tag 053E): Nagata's theorem over a
-  valuation ring, for algebras of finite type and for finite modules over them.
-* `essentiallyOfFinitePresentation_and_finitePresentation_of_flat_of_valuationRing` (Tag 0GSE):
-  the essentially-of-finite-type version of the preceding result.
+* `Module.finitePresentation_of_flat_of_localized`: modules over a polynomial ring.
+* `finitePresentation_of_flat_of_finiteType_of_finite_degreeZero`: graded algebras and modules.
+* `finitePresentation_of_flat_of_finiteType_of_valuationRing`: algebras and modules over a
+  valuation ring.
+* `essentiallyOfFinitePresentation_and_finitePresentation_of_flat_of_valuationRing`: algebras
+  essentially of finite type.
 
 ## Implementation notes
 
-The polynomial ring in finitely many variables is `MvPolynomial (Fin n) R`, and localizing it at
-a prime `p` of `R` means localizing at `Algebra.algebraMapSubmonoid _ p.asIdeal.primeCompl`, the
-image of the complement of `p`.
-
-For a graded algebra the algebra grading is indexed by `ℕ` and the module grading by `ℤ`, with
-the degree action `(n, d) ↦ (n : ℤ) + d`.  Mathlib provides no `VAdd ℕ ℤ`; the one used here is
-`natVAddInt`, taken from `Preliminaries.CommutativeAlgebra.GradedAlgebra.ReesModel` so that the
-graded Rees
-model of Tag 052N feeds directly into Tag 053D.
-
-Tags 053E and 0GSE are proved by descending from the graded Rees model of Tag 052N
-(`Preliminaries.CommutativeAlgebra.GradedAlgebra.ReesModel`); the graded algebra `reesS A B gens`
-produced
-there lives in `Type (max u v)` for `A : Type u` and `B : Type v`, so Tag 053D is applied at that
-universe.
+Algebras are graded by `ℕ` and modules by `ℤ`.  The action of `ℕ` on `ℤ` is `natVAddInt`.  The
+theorem on valuation rings is that on graded algebras for the Rees algebra of
+`CommutativeAlgebra.GradedAlgebra.ReesModel`.
 
 ## References
 
-* [Nagata, *A general theory of algebraic geometry over Dedekind domains. II*][Nagata-Finitely]
 * [Stacks Project, Tag 053A](https://stacks.math.columbia.edu/tag/053A)
-* [Stacks Project, Tag 053B](https://stacks.math.columbia.edu/tag/053B)
 * [Stacks Project, Tag 053D](https://stacks.math.columbia.edu/tag/053D)
 * [Stacks Project, Tag 053E](https://stacks.math.columbia.edu/tag/053E)
-* [Stacks Project, Tag 05GS](https://stacks.math.columbia.edu/tag/05GS)
 * [Stacks Project, Tag 0GSE](https://stacks.math.columbia.edu/tag/0GSE)
 -/
 
 universe u v w
 
+@[expose] public section
+
 open TensorProduct
 
 attribute [local instance] natVAddInt
 
-/-- The degree action of `ℕ` on `ℤ` used for graded modules over a nonnegatively graded algebra
-adds the cast: `n +ᵥ d = (n : ℤ) + d`.  Mathlib supplies no `VAdd ℕ ℤ`, so the instance is
-`natVAddInt` from the graded Rees model, which carries no `AddAction` simp lemmas. -/
+/-- The action of `ℕ` on `ℤ` is addition. -/
 private theorem natVAdd_eq (n : ℕ) (d : ℤ) : n +ᵥ d = (n : ℤ) + d := rfl
 
-/-! ### The standing hypothesis of Section 15.25 -/
-
-/-- **The standing hypothesis of [Stacks, Section 15.25].** A commutative ring `R` *has finite
-detecting primes* if there is a finite set of primes `p₁, …, p_m` of `R` such that the map
-`R → ∏ⱼ R_{pⱼ}` into the product of the localizations is injective.  This is the hypothesis
-shared by Tags 053A, 053B and 053D, and is supplied by Tag 05GS for the usual classes of
-rings. -/
+/-- The localizations of `R` at finitely many prime ideals detect its elements: the map from `R` to
+their product is injective. -/
 def HasFiniteDetectingPrimes (R : Type u) [CommRing R] : Prop :=
   ∃ primes : Finset (PrimeSpectrum R),
     Function.Injective fun r : R ↦ fun p : primes ↦
       algebraMap R (Localization.AtPrime p.1.asIdeal) r
 
-/-- In a domain the localization at the zero ideal is the fraction field, which detects
-elements. -/
+/-- The elements of a domain are detected by its fraction field. -/
 theorem HasFiniteDetectingPrimes.of_isDomain (R : Type u) [CommRing R] [IsDomain R] :
     HasFiniteDetectingPrimes R := by
   let p : PrimeSpectrum R := ⟨⊥, inferInstance⟩
-  refine ⟨{p}, fun x y hxy => ?_⟩
+  refine ⟨{p}, fun x y hxy ↦ ?_⟩
   apply IsLocalization.injective (M := p.asIdeal.primeCompl)
     (Localization.AtPrime p.asIdeal) p.asIdeal.primeCompl_le_nonZeroDivisors
   exact congrFun hxy ⟨p, Finset.mem_singleton_self p⟩
 
-/-! ### Shared finiteness and valuation-ring helpers -/
-
-/-- Finite presentation passes up a finite extension: if `S` is a finite `P`-algebra and `M` is a
-finitely presented `P`-module, then `M` is a finitely presented `S`-module. -/
+/-- Let `S` be finite over `P`. An `S`-module that is finitely presented over `P` is finitely
+presented over `S`. -/
 private theorem finitePresentation_of_restrictScalars_of_finite
     {P : Type*} {S : Type*} {M : Type*} [CommRing P] [Ring S]
     [Algebra P S] [AddCommGroup M] [Module S M] [Module P M]
@@ -184,18 +111,15 @@ private theorem finitePresentation_of_restrictScalars_of_finite
     exact Module.Finite.of_restrictScalars_finite P S _
   exact Module.finitePresentation_of_surjective f hf hkerS
 
-/-- A valuation ring is a Bézout domain, so over it torsion-freeness is equivalent to
-flatness. -/
+/-- A torsion-free module over a valuation ring is flat. -/
 @[ega "0 6.3.4" "converse when A is a DVR", sga "1 IV 1.3" "(ii)"]
-public theorem Module.Flat.of_isTorsionFree_of_valuationRing
+theorem Module.Flat.of_isTorsionFree_of_valuationRing
     {A : Type*} {X : Type*} [CommRing A] [IsDomain A] [ValuationRing A]
     [AddCommGroup X] [Module A X] [Module.IsTorsionFree A X] :
     Module.Flat A X := by
   rw [Module.Flat.flat_iff_torsion_eq_bot_of_isBezout,
     ← Submodule.isTorsionFree_iff_torsion_eq_bot]
   infer_instance
-
-/-! ### Tag 053A: finite presentation over a polynomial ring -/
 
 /-- The quotient of a finitely presented module by a finitely generated submodule is finitely
 presented. -/
@@ -207,9 +131,42 @@ private theorem finitePresentation_quotient_of_fg
   apply Module.finitePresentation_of_surjective K.mkQ K.mkQ_surjective
   simpa only [Submodule.ker_mkQ] using hK
 
-/-- A finite module admits a finitely presented flat approximation near each prime at which it
-is flat over the base.  Flatness is needed only at the prime `q`, not globally:  what the proof
-uses is flatness of `M_q`, which is where the openness of the relative flat locus is applied. -/
+/-- Let `L` be a submodule of the kernel of `f`, and let every element of the kernel have a multiple
+in `L` by an element of `U`. Then the localization at `U` of the quotient by `L` embeds in that of
+the target. -/
+private theorem injective_map_liftQ {S N M : Type*} [CommRing S] [AddCommGroup N] [Module S N]
+    [AddCommGroup M] [Module S M] (U : Submonoid S) (f : N →ₗ[S] M) (L : Submodule S N)
+    (hL : L ≤ LinearMap.ker f) (h : ∀ x ∈ LinearMap.ker f, ∃ t ∈ U, t • x ∈ L) :
+    Function.Injective (LocalizedModule.map U (L.liftQ f hL)) := by
+  refine Submodule.localized_liftQ_injective U f L hL fun x hx ↦ ?_
+  obtain ⟨t, htU, ht⟩ := h x hx
+  refine (IsLocalizedModule.eq_zero_iff U (LocalizedModule.mkLinearMap U (N ⧸ L))).2 ⟨⟨t, htU⟩, ?_⟩
+  change t • L.mkQ x = 0
+  rw [← map_smul]
+  exact (Submodule.Quotient.mk_eq_zero L).2 ht
+
+/-- Let `M` be a finite `S`-module that is finitely presented locally at finitely many prime ideals
+of `R`. Then `M` is a quotient of `S ^ k` such that the relations have multiples, by elements
+outside these prime ideals, in a finitely generated module of relations. -/
+private theorem exists_fg_le_ker {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module S M] [Module.Finite S M] (ps : Finset (PrimeSpectrum R))
+    (hlocal : ∀ p : PrimeSpectrum R, Module.FinitePresentation
+      (Localization (Algebra.algebraMapSubmonoid S p.asIdeal.primeCompl))
+      (LocalizedModule (Algebra.algebraMapSubmonoid S p.asIdeal.primeCompl) M)) :
+    ∃ (k : ℕ) (f : (Fin k → S) →ₗ[S] M) (L : Submodule S (Fin k → S)), Function.Surjective f ∧
+      L ≤ LinearMap.ker f ∧ L.FG ∧ ∀ p ∈ ps, ∀ x ∈ LinearMap.ker f,
+        ∃ r ∈ p.asIdeal.primeCompl, algebraMap R S r • x ∈ L := by
+  let T (p : PrimeSpectrum R) : Submonoid S := Algebra.algebraMapSubmonoid S p.asIdeal.primeCompl
+  obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' S M
+  obtain ⟨L, hL, hLfg, hLeq⟩ := Submodule.exists_fg_le_forall_localized_eq (fun i : ps ↦ T i)
+    (LinearMap.ker f) fun i ↦ have := hlocal i; Submodule.fg_localized_ker (T i) f hf
+  refine ⟨k, f, L, hf, hL, hLfg, fun p hp x hx ↦ ?_⟩
+  obtain ⟨⟨_, r, hr, rfl⟩, ht⟩ :=
+    Submodule.exists_smul_mem_of_localized_le (T p) (hLeq ⟨p, hp⟩).ge hx
+  exact ⟨r, hr, ht⟩
+
+/-- Under the hypotheses of the next theorem let `M` be flat over `R` at a prime ideal `q` of `S`.
+Then `M` is finitely presented and flat over `R` on a neighbourhood of `q`. -/
 private theorem exists_away_finitePresentation
     {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] [AddCommGroup M]
@@ -230,67 +187,35 @@ private theorem exists_away_finitePresentation
       (LocalizedModule.Away g M) ∧ Module.Flat R (LocalizedModule.Away g M) := by
   classical
   let p : PrimeSpectrum R := PrimeSpectrum.comap (algebraMap R S) q
-  let ps := insert p primes
-  let T : PrimeSpectrum R → Submonoid S := fun p ↦
-    Algebra.algebraMapSubmonoid S p.asIdeal.primeCompl
-  obtain ⟨k, f, hf⟩ := Module.Finite.exists_fin' S M
-  have hK : ∀ i : ps, ((LinearMap.ker f).localized (T i)).FG := by
-    intro i
-    have := hlocal i
-    exact Submodule.fg_localized_ker (T i) f hf
-  obtain ⟨L, hL, hLfg, hLeq⟩ :=
-    Submodule.exists_fg_le_forall_localized_eq (fun i : ps ↦ T i) (LinearMap.ker f) hK
-  have hden (i : ps) (x : Fin k → S) (hx : x ∈ LinearMap.ker f) :
-      ∃ t : T i, (t : S) • x ∈ L :=
-    Submodule.exists_smul_mem_of_localized_le (T i) (le_of_eq (hLeq i).symm) hx
+  obtain ⟨k, f, L, hf, hL, hLfg, hden⟩ := exists_fg_le_ker (insert p primes) hlocal
   have hfp : Module.FinitePresentation S ((Fin k → S) ⧸ L) :=
     finitePresentation_quotient_of_fg L hLfg
   let f' := L.liftQ f hL
-  have hf' : Function.Surjective f' := by
-    intro m
-    obtain ⟨x, rfl⟩ := hf m
-    exact ⟨L.mkQ x, rfl⟩
-  have hqi : Function.Injective (LocalizedModule.map q.asIdeal.primeCompl f') := by
-    apply Submodule.localized_liftQ_injective q.asIdeal.primeCompl f L hL
-    intro x hx
-    obtain ⟨t, ht⟩ := hden ⟨p, Finset.mem_insert_self p primes⟩ x hx
-    obtain ⟨r, hr, he⟩ := t.property
-    have htq : (t : S) ∈ q.asIdeal.primeCompl := by
-      rw [← he]
-      exact hr
-    apply (IsLocalizedModule.eq_zero_iff q.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap q.asIdeal.primeCompl ((Fin k → S) ⧸ L))).mpr
-    refine ⟨⟨t, htq⟩, ?_⟩
-    change (t : S) • L.mkQ x = 0
-    rw [← map_smul]
-    exact (Submodule.Quotient.mk_eq_zero L).mpr ht
-  have hflatqM : Module.Flat R (LocalizedModule.AtPrime q.asIdeal M) := hflat
+  have hf' : Function.Surjective f' := fun m ↦ (hf m).imp' L.mkQ fun _ ↦ id
+  have hqi := injective_map_liftQ q.asIdeal.primeCompl f L hL fun x hx ↦
+    let ⟨r, hr, h⟩ := hden p (Finset.mem_insert_self p primes) x hx
+    ⟨algebraMap R S r, hr, h⟩
   have hflatq : Module.Flat R (LocalizedModule.AtPrime q.asIdeal ((Fin k → S) ⧸ L)) :=
-    Module.Flat.of_linearEquiv ((LinearEquiv.ofBijective
-      (LocalizedModule.map q.asIdeal.primeCompl f')
+    .of_linearEquiv ((LinearEquiv.ofBijective _
       ⟨hqi, LocalizedModule.map_surjective q.asIdeal.primeCompl f' hf'⟩).restrictScalars R)
   obtain ⟨g, hg, hflatg⟩ := Module.exists_away_flat_of_flat_atPrime (R := R) q hflatq
   have hgi : Function.Injective (LocalizedModule.map (Submonoid.powers g) f') := by
-    apply Submodule.localized_liftQ_injective (Submonoid.powers g) f L hL
-    intro x hx
+    refine Submodule.localized_liftQ_injective (Submonoid.powers g) f L hL fun x hx ↦ ?_
     apply Module.eq_zero_of_forall_exists_smul_eq_zero_of_flat
       (fun i : primes ↦ i.1.asIdeal.primeCompl) hprimes
     intro i
-    obtain ⟨t, ht⟩ := hden ⟨i, Finset.mem_insert_of_mem i.property⟩ x hx
-    obtain ⟨r, hr, he⟩ := t.property
+    obtain ⟨r, hr, h⟩ := hden i (Finset.mem_insert_of_mem i.property) x hx
     refine ⟨⟨r, hr⟩, ?_⟩
-    rw [← algebraMap_smul S r, he, LocalizedModule.smul'_mk, ← map_smul]
-    rw [show L.mkQ ((t : S) • x) = 0 from (Submodule.Quotient.mk_eq_zero L).mpr ht]
+    rw [← algebraMap_smul S r, LocalizedModule.smul'_mk, ← map_smul]
+    rw [show L.mkQ (algebraMap R S r • x) = 0 from (Submodule.Quotient.mk_eq_zero L).2 h]
     exact LocalizedModule.zero_mk _
   have e := LinearEquiv.ofBijective (LocalizedModule.map (Submonoid.powers g) f')
     ⟨hgi, LocalizedModule.map_surjective (Submonoid.powers g) f' hf'⟩
-  exact ⟨g, hg, Module.FinitePresentation.of_equiv e,
-    Module.Flat.of_linearEquiv (e.restrictScalars R).symm⟩
+  exact ⟨g, hg, .of_equiv e, .of_linearEquiv (e.restrictScalars R).symm⟩
 
-/-- **Stacks Tag 053A.** Let `S = R[x₁, …, x_n]` and let `M` be a finite `S`-module which is flat
-over `R`.  If finitely many prime localizations jointly detect elements of `R` and `M` is
-finitely presented over `S` after localizing at every prime of `R`, then `M` is finitely
-presented over `S`. -/
+/-- Let finitely many localizations of `R` detect its elements. A finite module over `R[x₁, …, x_n]`
+that is flat over `R` and finitely presented after localization at every prime ideal of `R` is
+finitely presented. -/
 @[stacks 053A]
 theorem Module.finitePresentation_of_flat_of_localized
     {R : Type u} [CommRing R] {n : ℕ} {M : Type v} [AddCommGroup M]
@@ -319,10 +244,10 @@ theorem Module.finitePresentation_of_flat_of_localized
     exact hgq (hle (Ideal.subset_span hgf))
   exact Module.FinitePresentation.of_localizationSpan s hs (fun g ↦ g.property)
 
-/-! ### Tag 053D: finite presentation of flat graded algebras and modules -/
+/-! ### Graded algebras and modules -/
 
-/-- The image of a weighted homogeneous polynomial under an algebra map sending each variable to
-a homogeneous element of the corresponding degree is homogeneous. -/
+/-- If the variables are mapped to homogeneous elements of their degrees, weighted homogeneous
+polynomials are mapped to homogeneous elements. -/
 private theorem aeval_mem_graded
     {R S σ ι : Type*} [CommSemiring R] [CommSemiring S] [Algebra R S]
     [AddCommMonoid ι] (𝒜 : ι → Submodule R S) [SetLike.GradedMonoid 𝒜]
@@ -340,8 +265,26 @@ private theorem aeval_mem_graded
   rw [← hd, Finsupp.weight_apply]
   exact SetLike.prod_pow_mem_graded 𝒜 w x k (fun i _ ↦ hx i)
 
-/-- A nonnegatively graded algebra of finite type with finite degree-zero part is a finite
-module over a weighted polynomial ring, by a graded surjection with positive weights. -/
+/-- Let `S` be generated over a finite `R`-algebra `B` by elements that lie in the image of an
+`R`-algebra `P`. Then `S` is integral over `P`. -/
+private theorem isIntegral_of_adjoin_eq_top {R B P S : Type*} [CommRing R] [CommRing B] [CommRing P]
+    [CommRing S] [Algebra R B] [Algebra R P] [Algebra R S] [Algebra B S] [Algebra P S]
+    [IsScalarTower R B S] [IsScalarTower R P S] [Module.Finite R B] {s : Set S}
+    (hs : Algebra.adjoin B s = ⊤) (h : ∀ z ∈ s, z ∈ Set.range (algebraMap P S)) :
+    Algebra.IsIntegral P S := by
+  refine ⟨fun z ↦ ?_⟩
+  have hz : z ∈ Algebra.adjoin B s := hs ▸ Algebra.mem_top
+  induction hz using Algebra.adjoin_induction with
+  | mem z hz =>
+    obtain ⟨x, rfl⟩ := h z hz
+    exact isIntegral_algebraMap
+  | algebraMap a =>
+    exact (IsIntegral.map (IsScalarTower.toAlgHom R B S) (IsIntegral.of_finite R a)).tower_top
+  | add a b _ _ ha hb => exact ha.add hb
+  | mul a b _ _ ha hb => exact ha.mul hb
+
+/-- An algebra of finite type, graded in degrees `≥ 0` with a finite part of degree zero, is a
+finite module over a polynomial ring whose variables have positive degrees. -/
 private theorem exists_finite_weightedPolynomial
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (𝒜 : ℤ → Submodule R S) [GradedAlgebra 𝒜]
@@ -362,8 +305,8 @@ private theorem exists_finite_weightedPolynomial
     obtain ⟨d, hd, hi⟩ := hdeg i i.2
     by_cases h : 0 < d
     · exact ⟨d, h, hi⟩
-    · have hi0 : (i : S) = 0 := by simpa [hnonnegative d (by omega)] using hi
-      exact ⟨1, by omega, hi0 ▸ (𝒜 1).zero_mem⟩
+    · have hi0 : (i : S) = 0 := by simpa [hnonnegative d (by lia)] using hi
+      exact ⟨1, by lia, hi0 ▸ (𝒜 1).zero_mem⟩
   choose w hw hx using hpos
   let e := Fintype.equivFin s
   let x : Fin (Fintype.card s) → S := fun i ↦ (e.symm i : S)
@@ -375,118 +318,108 @@ private theorem exists_finite_weightedPolynomial
     let : Algebra P S := φ.toRingHom.toAlgebra
     have : IsScalarTower R P S := IsScalarTower.of_algebraMap_eq (fun r ↦ (φ.commutes r).symm)
     have : Algebra.FiniteType P S := Algebra.FiniteType.of_restrictScalars_finiteType R _ _
-    have : Algebra.IsIntegral P S := ⟨fun z ↦ by
-      have hz : z ∈ Algebra.adjoin (𝒜 0) (s : Set S) := by rw [hs]; trivial
-      induction hz using Algebra.adjoin_induction with
-      | mem z hz =>
-        have heq : algebraMap P S (MvPolynomial.X (e ⟨z, hz⟩)) = z := by
-          change MvPolynomial.aeval x (MvPolynomial.X _) = z
-          simp [x]
-        rw [← heq]
-        exact isIntegral_algebraMap
-      | algebraMap a =>
-        exact (IsIntegral.map (IsScalarTower.toAlgHom R (𝒜 0) S)
-          (IsIntegral.of_finite R a)).tower_top
-      | add a b _ _ ha hb => exact ha.add hb
-      | mul a b _ _ ha hb => exact ha.mul hb⟩
+    have : Algebra.IsIntegral P S := isIntegral_of_adjoin_eq_top (R := R) hs fun z hz ↦
+      ⟨MvPolynomial.X (e ⟨z, hz⟩), (MvPolynomial.aeval_X _ _).trans (by simp [x])⟩
     exact Algebra.IsIntegral.finite
 
-/-- Base change of a graded module over a weighted polynomial ring along a base-ring map, with
-its grading, finiteness and compatibility with the original action. -/
-private theorem exists_baseChange_weightedModule
-    {R A M σ ι : Type*} [CommSemiring R] [CommSemiring A] [Algebra R A]
-    [AddCommMonoid M] [AddCommMonoid ι] [Module R M] [Module (MvPolynomial σ R) M]
-    [IsScalarTower R (MvPolynomial σ R) M]
-    (w : σ → ι) (ℳ : ι → Submodule R M)
-    [SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule R w) ℳ]
-    [Module.Finite (MvPolynomial σ R) M] :
-    ∃ hModule : Module (MvPolynomial σ A) (A ⊗[R] M),
-      let := hModule
-      IsScalarTower A (MvPolynomial σ A) (A ⊗[R] M) ∧
-      Module.Finite (MvPolynomial σ A) (A ⊗[R] M) ∧
-      SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule A w)
-        (fun d ↦ (ℳ d).baseChange A) ∧
-      ∀ (f : MvPolynomial σ R) (m : M),
-        MvPolynomial.map (algebraMap R A) f • (1 ⊗ₜ[R] m : A ⊗[R] M) =
-          1 ⊗ₜ[R] (f • m) := by
-  classical
-  let P := MvPolynomial σ R
-  let P' := MvPolynomial σ A
-  let N := A ⊗[R] M
-  let ψ : P →ₐ[R] Module.End A N :=
-    (Module.End.baseChangeHom R A M).comp (Algebra.lsmul R R M)
-  let ψ' : P' →ₐ[A] Module.End A N :=
-    (AlgHom.liftEquiv R A P (Module.End A N) ψ).comp
-      (MvPolynomial.algebraTensorAlgEquiv R A).symm.toAlgHom
-  let : Module P' N := Module.compHom N ψ'.toRingHom
-  have hsmul (a : A) (k : σ →₀ ℕ) (m : M) :
-      (MvPolynomial.monomial k a : P') • (1 ⊗ₜ[R] m : N) =
-        a ⊗ₜ[R] ((MvPolynomial.monomial k 1 : P) • m) := by
-    change ψ' (MvPolynomial.monomial k a) (1 ⊗ₜ[R] m) = _
-    change ((AlgHom.liftEquiv R A P (Module.End A N)) ψ)
-      ((MvPolynomial.algebraTensorAlgEquiv R A).symm (MvPolynomial.monomial k a))
-      (1 ⊗ₜ[R] m) = _
-    rw [MvPolynomial.algebraTensorAlgEquiv_symm_monomial, AlgHom.liftEquiv_tmul]
-    change a • ((1 : A) ⊗ₜ[R] ((MvPolynomial.monomial k 1 : P) • m)) = _
-    simp [smul_tmul']
-  have htower : IsScalarTower A P' N := IsScalarTower.of_algebraMap_smul (fun a m ↦ by
-    change ψ' (algebraMap A P' a) m = a • m
-    rw [ψ'.commutes]
-    rfl)
-  have hcompat (f : P) (m : M) :
-      MvPolynomial.map (algebraMap R A) f • (1 ⊗ₜ[R] m : N) = 1 ⊗ₜ[R] (f • m) := by
-    change ψ' (MvPolynomial.map (algebraMap R A) f) (1 ⊗ₜ[R] m) = _
-    change ((AlgHom.liftEquiv R A P (Module.End A N)) ψ)
-      ((MvPolynomial.algebraTensorAlgEquiv R A).symm (MvPolynomial.map (algebraMap R A) f))
-      (1 ⊗ₜ[R] m) = _
-    rw [MvPolynomial.algebraTensorAlgEquiv_symm_map, AlgHom.liftEquiv_tmul]
-    simp only [one_smul]
-    rfl
-  refine ⟨inferInstance, htower, ?_, ?_, hcompat⟩
-  · let : Algebra P P' := MvPolynomial.algebraMvPolynomial
-    let : Module P N := Module.compHom N (algebraMap P P')
-    have : IsScalarTower P P' N := IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
-    let f : M →ₗ[P] N :=
-      { toFun := fun m ↦ 1 ⊗ₜ[R] m
-        map_add' := fun _ _ ↦ tmul_add _ _ _
-        map_smul' := fun p m ↦ (hcompat p m).symm }
-    let F : P' ⊗[P] M →ₗ[P'] N := f.liftBaseChange P'
-    apply Module.Finite.of_surjective F
-    intro y
-    induction y using TensorProduct.inductionOn with
-    | tmul a m =>
-      refine ⟨MvPolynomial.C a ⊗ₜ[P] m, ?_⟩
-      change (MvPolynomial.C a : P') • (1 ⊗ₜ[R] m : N) = a ⊗ₜ[R] m
-      rw [show (MvPolynomial.C a : P') = algebraMap A P' a from rfl, algebraMap_smul]
-      simp [smul_tmul']
-    | add y z hy hz =>
-      obtain ⟨y', rfl⟩ := hy
-      obtain ⟨z', rfl⟩ := hz
-      exact ⟨y' + z', map_add _ _ _⟩
-  · constructor
-    intro i j p m hp hm
-    rw [Submodule.baseChange_eq_span] at hm
-    induction hm using Submodule.span_induction with
-    | mem m hm =>
-      obtain ⟨m, hm, rfl⟩ := hm
-      rw [p.as_sum, Finset.sum_smul]
-      apply Submodule.sum_mem
-      intro k hk
-      change (MvPolynomial.monomial k (p.coeff k) : P') •
-        (1 ⊗ₜ[R] m : N) ∈ _
-      rw [hsmul]
-      apply Submodule.tmul_mem_baseChange_of_mem
-      apply SetLike.GradedSMul.smul_mem
-        (A := MvPolynomial.weightedHomogeneousSubmodule R w) (B := ℳ)
-        (MvPolynomial.isWeightedHomogeneous_monomial w k 1
-          (hp (MvPolynomial.mem_support_iff.mp hk))) hm
-    | zero => simp
-    | add m n _ _ hm hn => simpa [smul_add] using Submodule.add_mem _ hm hn
-    | smul a m _ hm =>
-      simpa [smul_comm p a m] using ((ℳ (i + j)).baseChange A).smul_mem a hm
+section BaseChange
 
-/-- Finite presentation transfers from a localization presented as a base change to the
-canonical `LocalizedModule`. -/
+variable {R M σ : Type*} (A : Type*) [CommSemiring R] [CommSemiring A] [Algebra R A]
+  [AddCommMonoid M] [Module R M] [Module (MvPolynomial σ R) M]
+  [IsScalarTower R (MvPolynomial σ R) M]
+
+variable (R M σ) in
+/-- The action of `A[X]` on `A ⊗ M` for a module `M` over `R[X]`, as a homomorphism. -/
+private noncomputable def baseChangeEnd : MvPolynomial σ A →ₐ[A] Module.End A (A ⊗[R] M) :=
+  (AlgHom.liftEquiv R A (MvPolynomial σ R) (Module.End A (A ⊗[R] M))
+    ((Module.End.baseChangeHom R A M).comp (Algebra.lsmul R R M))).comp
+      (MvPolynomial.algebraTensorAlgEquiv R A).symm.toAlgHom
+
+variable (R M σ) in
+/-- The base change `A ⊗ M` of a module `M` over `R[X]` as a module over `A[X]`. It is an
+abbreviation, since instances are made from it. -/
+private noncomputable abbrev baseChangeModule : Module (MvPolynomial σ A) (A ⊗[R] M) :=
+  Module.compHom _ (baseChangeEnd R M σ A).toRingHom
+
+private theorem baseChangeEnd_monomial (a : A) (k : σ →₀ ℕ) (m : M) :
+    baseChangeEnd R M σ A (MvPolynomial.monomial k a) (1 ⊗ₜ[R] m) =
+      a ⊗ₜ[R] ((MvPolynomial.monomial k 1 : MvPolynomial σ R) • m) := by
+  change (AlgHom.liftEquiv R A (MvPolynomial σ R) (Module.End A (A ⊗[R] M)) _)
+    ((MvPolynomial.algebraTensorAlgEquiv R A).symm (MvPolynomial.monomial k a)) (1 ⊗ₜ[R] m) = _
+  rw [MvPolynomial.algebraTensorAlgEquiv_symm_monomial, AlgHom.liftEquiv_tmul]
+  change a • ((1 : A) ⊗ₜ[R] ((MvPolynomial.monomial k 1 : MvPolynomial σ R) • m)) = _
+  simp [smul_tmul']
+
+private theorem baseChangeEnd_map (f : MvPolynomial σ R) (m : M) :
+    baseChangeEnd R M σ A (MvPolynomial.map (algebraMap R A) f) (1 ⊗ₜ[R] m) =
+      1 ⊗ₜ[R] (f • m) := by
+  change (AlgHom.liftEquiv R A (MvPolynomial σ R) (Module.End A (A ⊗[R] M)) _)
+    ((MvPolynomial.algebraTensorAlgEquiv R A).symm (MvPolynomial.map (algebraMap R A) f))
+      (1 ⊗ₜ[R] m) = _
+  rw [MvPolynomial.algebraTensorAlgEquiv_symm_map, AlgHom.liftEquiv_tmul, one_smul]
+  exact AlgebraTensorModule.lTensor_tmul ..
+
+private theorem isScalarTower_baseChangeModule :
+    letI := baseChangeModule R M σ A
+    IsScalarTower A (MvPolynomial σ A) (A ⊗[R] M) := by
+  let := baseChangeModule R M σ A
+  exact .of_algebraMap_smul fun a m ↦ congr($((baseChangeEnd R M σ A).commutes a) m)
+
+/-- The base change of a finite module over `R[X]` is finite over `A[X]`. -/
+private theorem finite_baseChangeModule [Module.Finite (MvPolynomial σ R) M] :
+    letI := baseChangeModule R M σ A
+    Module.Finite (MvPolynomial σ A) (A ⊗[R] M) := by
+  let := baseChangeModule R M σ A
+  have := isScalarTower_baseChangeModule (R := R) (M := M) (σ := σ) A
+  let : Algebra (MvPolynomial σ R) (MvPolynomial σ A) := MvPolynomial.algebraMvPolynomial
+  let : Module (MvPolynomial σ R) (A ⊗[R] M) := Module.compHom _ (algebraMap _ (MvPolynomial σ A))
+  have : IsScalarTower (MvPolynomial σ R) (MvPolynomial σ A) (A ⊗[R] M) :=
+    .of_algebraMap_smul fun _ _ ↦ rfl
+  let f : M →ₗ[MvPolynomial σ R] A ⊗[R] M :=
+    { toFun m := 1 ⊗ₜ[R] m
+      map_add' := tmul_add _
+      map_smul' p m := (baseChangeEnd_map A p m).symm }
+  refine Module.Finite.of_surjective (f.liftBaseChange (MvPolynomial σ A)) fun y ↦ ?_
+  induction y using TensorProduct.inductionOn with
+  | tmul a m =>
+    refine ⟨MvPolynomial.C a ⊗ₜ m, ?_⟩
+    change (algebraMap A (MvPolynomial σ A) a) • (1 ⊗ₜ[R] m : A ⊗[R] M) = a ⊗ₜ[R] m
+    rw [algebraMap_smul]
+    simp [smul_tmul']
+  | add y z hy hz =>
+    obtain ⟨y', rfl⟩ := hy
+    obtain ⟨z', rfl⟩ := hz
+    exact ⟨y' + z', map_add _ _ _⟩
+
+/-- The base change of a graded module over `R[X]` is graded over `A[X]`. -/
+private theorem gradedSMul_baseChangeModule {ι : Type*} [AddCommMonoid ι] (w : σ → ι)
+    (ℳ : ι → Submodule R M)
+    [SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule R w) ℳ] :
+    letI := baseChangeModule R M σ A
+    SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule A w)
+      (fun d ↦ (ℳ d).baseChange A) := by
+  let := baseChangeModule R M σ A
+  have := isScalarTower_baseChangeModule (R := R) (M := M) (σ := σ) A
+  refine ⟨fun {i j p m} hp hm ↦ ?_⟩
+  rw [Submodule.baseChange_eq_span] at hm
+  induction hm using Submodule.span_induction with
+  | mem m hm =>
+    obtain ⟨m, hm, rfl⟩ := hm
+    rw [p.as_sum, Finset.sum_smul]
+    refine Submodule.sum_mem _ fun k hk ↦ ?_
+    change baseChangeEnd R M σ A (MvPolynomial.monomial k (p.coeff k)) (1 ⊗ₜ[R] m) ∈ _
+    rw [baseChangeEnd_monomial]
+    refine Submodule.tmul_mem_baseChange_of_mem _ (SetLike.GradedSMul.smul_mem
+      (A := MvPolynomial.weightedHomogeneousSubmodule R w) (B := ℳ)
+      (MvPolynomial.isWeightedHomogeneous_monomial w k 1
+        (hp (MvPolynomial.mem_support_iff.1 hk))) hm)
+  | zero => simp
+  | add m n _ _ hm hn => simpa [smul_add] using Submodule.add_mem _ hm hn
+  | smul a m _ hm => simpa [smul_comm p a m] using ((ℳ (i + j)).baseChange A).smul_mem a hm
+
+end BaseChange
+
+/-- Finite presentation of a localization does not depend on the model. -/
 private theorem finitePresentation_localizedModule
     {P A M N : Type*} [CommRing P] [CommRing A] [Algebra P A]
     [AddCommGroup M] [Module P M] [AddCommGroup N] [Module P N]
@@ -509,8 +442,8 @@ private theorem finitePresentation_localizedModule
   exact Module.FinitePresentation.of_equiv
     ((IsLocalizedModule.iso U f).extendScalarsOfIsLocalization U (Localization U)).symm
 
-/-- If the base change of a module over a polynomial ring to a localization of the base ring is
-finitely presented, then so is the localized module. -/
+/-- Let `M` be a module over `R[X]`, and let its base change to a localization of `R` be finitely
+presented. Then the localization of `M` is finitely presented. -/
 private theorem finitePresentation_localizedModule_of_tensorProduct
     {R M : Type*} {σ : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] [Module (MvPolynomial σ R) M]
@@ -557,9 +490,8 @@ private theorem finitePresentation_localizedModule_of_tensorProduct
     MvPolynomial.isLocalization T Rₛ
   exact finitePresentation_localizedModule (A := Pₚ) _ f
 
-/-- A finite graded module over a weighted polynomial ring which is flat over the base is
-finitely presented, by Tag 053A and the local case of Tag 053C. -/
-@[ega "IV 11.2.9.4" "Sufficiency direction"]
+/-- A finite graded module over a polynomial ring with variables of positive degrees that is flat
+over `R` is finitely presented. -/
 private theorem finitePresentation_of_flat_weightedPolynomial
     {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {n : ℕ} [Module (MvPolynomial (Fin n) R) M]
@@ -573,23 +505,19 @@ private theorem finitePresentation_of_flat_weightedPolynomial
     Module.FinitePresentation (MvPolynomial (Fin n) R) M := by
   apply Module.finitePresentation_of_flat_of_localized hprimes
   intro p
-  obtain ⟨hModule, hTower, hFinite, hGraded, hcompat⟩ :=
-    exists_baseChange_weightedModule (A := Localization.AtPrime p.asIdeal) weight ℳ
-  let := hModule
-  have := hTower
-  have := hFinite
-  have := hGraded
+  let Rp := Localization.AtPrime p.asIdeal
+  let := baseChangeModule R M (Fin n) Rp
+  have := isScalarTower_baseChangeModule (R := R) (M := M) (σ := Fin n) Rp
+  have := finite_baseChangeModule (R := R) (M := M) (σ := Fin n) Rp
+  have := gradedSMul_baseChangeModule Rp weight ℳ
   have : Module.FinitePresentation (MvPolynomial (Fin n) (Localization.AtPrime p.asIdeal))
       (Localization.AtPrime p.asIdeal ⊗[R] M) :=
     finitePresentation_of_finite_flat_of_isLocalRing _ n weight hweight _
       (fun d ↦ (ℳ d).baseChange (Localization.AtPrime p.asIdeal))
   exact finitePresentation_localizedModule_of_tensorProduct p.asIdeal.primeCompl
-    (Localization.AtPrime p.asIdeal) hcompat
+    (Localization.AtPrime p.asIdeal) (baseChangeEnd_map Rp)
 
-/-- The integer-graded form of Tag 053D: for a grading indexed by `ℤ` which vanishes in negative
-degrees, flatness over `R` gives finite presentation of the algebra and of its finite graded
-modules. -/
-@[ega "IV 11.2.9.4" "Module clause"]
+/-- The result on graded algebras for a grading by `ℤ`. -/
 private theorem finitePresentation_of_intGrading
     {R : Type u} {S : Type v} {M : Type w} [CommRing R] [CommRing S]
     [AddCommGroup M] [Algebra R S] [Module S M] [Module R M] [IsScalarTower R S M]
@@ -623,20 +551,70 @@ private theorem finitePresentation_of_intGrading
       change φ (algebraMap R P r) • m = r • m
       rw [φ.commutes, algebraMap_smul])
     have : Module.Finite P M := Module.Finite.trans (R := P) S M
-    have : SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule R weight) ℳ := by
-      constructor
-      intro i j p m hp hm
-      change φ p • m ∈ ℳ (i + j)
-      exact SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) (hgraded i p hp) hm
+    have : SetLike.GradedSMul (MvPolynomial.weightedHomogeneousSubmodule R weight) ℳ :=
+      ⟨fun {i j p m} hp hm ↦ show φ p • m ∈ ℳ (i + j) from
+        SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) (hgraded i p hp) hm⟩
     have : Module.FinitePresentation P M :=
       finitePresentation_of_flat_weightedPolynomial weight hweight ℳ hprimes
     exact finitePresentation_of_restrictScalars_of_finite (P := P)
 
-/-- **Stacks Tag 053D.** Let `S = ⨁_d 𝒜 d` be a nonnegatively graded `R`-algebra of finite type
-whose degree-zero part is finite over `R`, and suppose a finite family of prime localizations
-jointly detects elements of `R`.  Then an `R`-flat `S` is finitely presented as an `R`-algebra,
-and every finite graded `S`-module which is flat over `R` is finitely presented as an
-`S`-module. -/
+section IntGrading
+
+variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (𝒜 : ℕ → Submodule R S)
+
+/-- A grading by `ℕ` as one by `ℤ`, with zero in negative degrees. -/
+private def intGrading (d : ℤ) : Submodule R S := if 0 ≤ d then 𝒜 d.toNat else ⊥
+
+private theorem intGrading_natCast (n : ℕ) : intGrading 𝒜 n = 𝒜 n := by simp [intGrading]
+
+private theorem intGrading_of_neg {d : ℤ} (hd : d < 0) : intGrading 𝒜 d = ⊥ := by
+  simp [intGrading, not_le.2 hd]
+
+/-- The grading by `ℤ` decomposes the algebra. -/
+private theorem isInternal_intGrading [GradedAlgebra 𝒜] : DirectSum.IsInternal (intGrading 𝒜) := by
+  have hi := (DirectSum.Decomposition.isInternal 𝒜).submodule_iSupIndep
+  refine DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top (fun d ↦ ?_) (top_unique ?_)
+  · obtain ⟨n, rfl⟩ | hd := (le_or_gt 0 d).imp_left Int.eq_ofNat_of_zero_le
+    · rw [intGrading_natCast]
+      refine (hi n).mono_right (iSup₂_le fun e he ↦ ?_)
+      obtain ⟨m, rfl⟩ | he' := (le_or_gt 0 e).imp_left Int.eq_ofNat_of_zero_le
+      · rw [intGrading_natCast]
+        exact le_iSup_of_le m (le_iSup_of_le (by lia) le_rfl)
+      · simp [intGrading_of_neg 𝒜 he']
+    · simp [intGrading_of_neg 𝒜 hd]
+  · rw [← (DirectSum.Decomposition.isInternal 𝒜).submodule_iSup_eq_top]
+    exact iSup_le fun n ↦ (intGrading_natCast 𝒜 n).ge.trans (le_iSup (intGrading 𝒜) (n : ℤ))
+
+/-- The grading by `ℤ` is compatible with an action on a graded module. -/
+private theorem gradedSMul_intGrading {M : Type*} [AddCommGroup M] [Module S M] [Module R M]
+    (ℳ : ℤ → Submodule R M) [SetLike.GradedSMul 𝒜 ℳ] :
+    SetLike.GradedSMul (intGrading 𝒜) ℳ := by
+  refine ⟨fun {i j a m} ha hm ↦ ?_⟩
+  obtain ⟨n, rfl⟩ | hi := (le_or_gt 0 i).imp_left Int.eq_ofNat_of_zero_le
+  · rw [intGrading_natCast] at ha
+    exact SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) ha hm
+  · rw [intGrading_of_neg 𝒜 hi, Submodule.mem_bot] at ha
+    simp [ha]
+
+private theorem gradedMonoid_intGrading [GradedAlgebra 𝒜] :
+    SetLike.GradedMonoid (intGrading 𝒜) where
+  one_mem := (intGrading_natCast 𝒜 0).ge (SetLike.one_mem_graded 𝒜)
+  mul_mem i j a b ha hb := by
+    obtain ⟨n, rfl⟩ | hi := (le_or_gt 0 i).imp_left Int.eq_ofNat_of_zero_le
+    · obtain ⟨m, rfl⟩ | hj := (le_or_gt 0 j).imp_left Int.eq_ofNat_of_zero_le
+      · rw [intGrading_natCast] at ha hb
+        exact (intGrading_natCast 𝒜 (n + m)).ge (SetLike.mul_mem_graded ha hb)
+      · rw [intGrading_of_neg 𝒜 hj, Submodule.mem_bot] at hb
+        simp [hb]
+    · rw [intGrading_of_neg 𝒜 hi, Submodule.mem_bot] at ha
+      simp [ha]
+
+end IntGrading
+
+/-- Let `S` be an `R`-algebra of finite type, graded in degrees `≥ 0`, with a part of degree zero
+that is finite over `R`, and let finitely many localizations of `R` detect its elements. If `S` is
+flat, it is finitely presented, and a finite graded `S`-module that is flat over `R` is finitely
+presented. -/
 @[stacks 053D, ega "IV 11.2.9.4" "Module clause"]
 theorem finitePresentation_of_flat_of_finiteType_of_finite_degreeZero
     {R : Type u} {S : Type v} {M : Type w} [CommRing R] [CommRing S]
@@ -648,99 +626,42 @@ theorem finitePresentation_of_flat_of_finiteType_of_finite_degreeZero
     (Module.Flat R S → Algebra.FinitePresentation R S) ∧
       (Module.Flat R M → Module.Finite S M → Module.FinitePresentation S M) := by
   classical
-  -- Extend the algebra grading by zero to use the integer-weighted polynomial reduction.
-  let 𝒜' : ℤ → Submodule R S := fun d ↦ if 0 ≤ d then 𝒜 d.toNat else ⊥
-  have hnat (n : ℕ) : 𝒜' n = 𝒜 n := by simp [𝒜']
-  have hneg (d : ℤ) (hd : d < 0) : 𝒜' d = ⊥ := by simp [𝒜', not_le.mpr hd]
-  have hi := (DirectSum.Decomposition.isInternal 𝒜).submodule_iSupIndep
-  have hs := (DirectSum.Decomposition.isInternal 𝒜).submodule_iSup_eq_top
-  have hi' : iSupIndep 𝒜' := by
-    intro d
-    by_cases hd : 0 ≤ d
-    · rw [show 𝒜' d = 𝒜 d.toNat by simp [𝒜', hd]]
-      apply (hi d.toNat).mono_right
-      refine iSup₂_le fun e he ↦ ?_
-      by_cases he' : 0 ≤ e
-      · rw [show 𝒜' e = 𝒜 e.toNat by simp [𝒜', he']]
-        exact le_iSup_of_le e.toNat (le_iSup_of_le (by omega : e.toNat ≠ d.toNat) le_rfl)
-      · simp [𝒜', he']
-    · simp [𝒜', hd]
-  have hs' : iSup 𝒜' = ⊤ := by
-    apply top_unique
-    rw [← hs]
-    exact iSup_le fun n ↦ by rw [← hnat n]; exact le_iSup 𝒜' (n : ℤ)
-  let : DirectSum.Decomposition 𝒜' :=
-    (DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hi' hs').chooseDecomposition
-  have : SetLike.GradedMonoid 𝒜' := by
-    refine { one_mem := ?_, mul_mem := ?_ }
-    · simpa [𝒜'] using (SetLike.one_mem_graded 𝒜 : (1 : S) ∈ 𝒜 0)
-    · intro i j a b ha hb
-      by_cases hi : 0 ≤ i
-      · by_cases hj : 0 ≤ j
-        · simp only [𝒜', ite_eq_left hi] at ha
-          simp only [𝒜', ite_eq_left hj] at hb
-          simpa [𝒜', add_nonneg hi hj, Int.toNat_add hi hj] using
-            SetLike.mul_mem_graded ha hb
-        · have hb0 : b = 0 := by simpa [𝒜', hj] using hb
-          simp [hb0]
-      · have ha0 : a = 0 := by simpa [𝒜', hi] using ha
-        simp [ha0]
-  let : GradedAlgebra 𝒜' := { }
-  have : Module.Finite R (𝒜' 0) := by simpa [𝒜'] using
-    (inferInstance : Module.Finite R (𝒜 0))
-  have : SetLike.GradedSMul 𝒜' ℳ := by
-    constructor
-    intro i j a m ha hm
-    change a • m ∈ ℳ (i + j)
-    by_cases hi : 0 ≤ i
-    · have ha' : a ∈ 𝒜 i.toNat := by simpa [𝒜', hi] using ha
-      have h := SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) ha' hm
-      change a • m ∈ ℳ ((i.toNat : ℤ) + j) at h
-      simpa only [Int.toNat_of_nonneg hi] using h
-    · have ha0 : a = 0 := by simpa [𝒜', hi] using ha
-      simp [ha0]
-  exact finitePresentation_of_intGrading 𝒜' hneg ℳ hprimes
+  let : DirectSum.Decomposition (intGrading 𝒜) := (isInternal_intGrading 𝒜).chooseDecomposition
+  have := gradedMonoid_intGrading 𝒜
+  let : GradedAlgebra (intGrading 𝒜) := { }
+  have : Module.Finite R (intGrading 𝒜 0) := intGrading_natCast 𝒜 0 ▸ ‹Module.Finite R (𝒜 0)›
+  have := gradedSMul_intGrading 𝒜 ℳ
+  exact finitePresentation_of_intGrading (intGrading 𝒜) (fun _ ↦ intGrading_of_neg 𝒜) ℳ hprimes
 
-/-! ### Tag 053E: Nagata's theorem over a valuation ring
-
-The proof runs through the graded Rees model of Tag 052N
-(`Preliminaries.CommutativeAlgebra.GradedAlgebra.ReesModel`): the algebra `B` is recovered from the
-graded
-algebra `reesS A B gens` by dehomogenizing `X ↦ 1`, and the module `M` from the graded module
-`reesNfin A B M gens` by reading off the coefficient sum.  Both identifications have kernel
-generated by `f - 1`, so Tag 053D applies to the graded model and descends. -/
+/-! ### Algebras over valuation rings -/
 
 section ValuationRing
 
-open Polynomial ReesGrad5 ReesGrad8
-
--- The graded Rees model is built from nested subobjects of `A × B[X]`, so unification in this
--- section has to see through the coercions and recurses deeply.
-set_option backward.isDefEq.respectTransparency false
+open Polynomial ReesGrad
 
 variable {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
   (gens : Finset B)
 
-/-- Dehomogenization `X ↦ 1` of the graded Rees algebra of Tag 052N. -/
+/-- The map `X ↦ 1` from the Rees algebra to `B`. -/
 private noncomputable def reesDehom : reesS A B gens →ₐ[A] B where
-  toRingHom := (Polynomial.evalRingHom 1).comp (ReesGrad5.reesPi A B gens)
+  toRingHom := (Polynomial.evalRingHom 1).comp (ReesGrad.reesPi A B gens)
   commutes' r := by
     change ((algebraMap A (reesS A B gens) r : A × B[X]).2).eval 1 = _
     change (Polynomial.C (algebraMap A B r)).eval 1 = _
     simp
 
-/-- Dehomogenization evaluates the polynomial component at `1`. -/
+/-- The map `reesDehom` is the evaluation at `1`. -/
 private theorem reesDehom_apply (s : reesS A B gens) :
     reesDehom gens s = (s : A × B[X]).2.eval 1 := rfl
 
-/-- Dehomogenization is surjective when `gens` generates `B` over `A`. -/
+/-- The map `reesDehom` is surjective if the chosen elements generate `B`. -/
 private theorem reesDehom_surjective (hgens : Algebra.adjoin A (gens : Set B) = ⊤) :
     Function.Surjective (reesDehom (A := A) gens) := by
   intro c
-  obtain ⟨d, hd⟩ := ReesGrad6.exists_homog_mem A B gens hgens c
+  obtain ⟨d, hd⟩ := ReesGrad.exists_homog_mem A B gens hgens c
   exact ⟨⟨_, hd⟩, by simp [reesDehom_apply]⟩
 
-/-- Positive powers of the degree-one element `f` have vanishing degree-zero component. -/
+/-- The powers of `f` have no part of degree zero. -/
 private theorem reesFS_pow_fst (k : ℕ) (hk : k ≠ 0) :
     ((reesFS A B gens ^ k : reesS A B gens) : A × B[X]).1 = 0 := by
   rw [SubmonoidClass.coe_pow]
@@ -749,13 +670,14 @@ private theorem reesFS_pow_fst (k : ℕ) (hk : k ≠ 0) :
   rw [Prod.pow_def]
   exact zero_pow hk
 
-/-- `x - 1` divides `1 - xⁿ`. -/
+/-- The element `x - 1` divides `1 - x ^ n`. -/
 private theorem dvd_one_sub_pow {R : Type*} [CommRing R] (x : R) (n : ℕ) :
     x - 1 ∣ 1 - x ^ n := by
   have h := sub_one_dvd_pow_sub_one x n
   rwa [← dvd_neg, neg_sub] at h
 
-/-- If `y = ∑ₙ pₙ` and `∑ₙ fᴷ⁻ⁿ pₙ = 0`, then `y` lies in `(f - 1) N`. -/
+/-- If `y` is the sum of the `p_n` and `∑ f ^ (K - n) p_n = 0`, then `y` is a multiple of `f - 1`.
+-/
 private theorem mem_span_smul_top_of_sum {S N : Type*} [CommRing S] [AddCommGroup N] [Module S N]
     (f : S) (K : ℕ) (p : ℕ → N) (y : N) (hsum : y = ∑ n ∈ Finset.range (K + 1), p n)
     (htop : ∑ n ∈ Finset.range (K + 1), f ^ (K - n) • p n = 0) :
@@ -764,67 +686,66 @@ private theorem mem_span_smul_top_of_sum {S N : Type*} [CommRing S] [AddCommGrou
     simp only [sub_smul, one_smul, Finset.sum_sub_distrib, htop, sub_zero]
     exact hsum
   rw [this]
-  refine Submodule.sum_mem _ fun n _ => ?_
+  refine Submodule.sum_mem _ fun n _ ↦ ?_
   obtain ⟨c, hc⟩ := dvd_one_sub_pow f (K - n)
   rw [hc, mul_smul]
   exact Submodule.smul_mem_smul (Ideal.mem_span_singleton_self _) trivial
 
-/-- The kernel of dehomogenization is generated by `f - 1`. -/
+/-- The part of degree `d` of an element of the Rees algebra. -/
+private noncomputable def reesPiece (s : reesS A B gens) (d : ℕ) : reesS A B gens :=
+  ⟨pcomp A B d s, ReesGrad.pcomp_mem_reesS A B gens d s s.2⟩
+
+/-- In degree `K` the part of degree `d ≤ K` becomes the coefficient times `X ^ K`. -/
+private theorem reesPiece_mul_pow_snd (s : reesS A B gens) {d K : ℕ} (hd : d ≤ K) :
+    ((reesPiece gens s d * reesFS A B gens ^ (K - d) : reesS A B gens) : A × B[X]).2 =
+      C ((s : A × B[X]).2.coeff d) * X ^ K := by
+  rw [Subalgebra.coe_mul, Prod.snd_mul, ReesGrad.reesFS_pow_coe_snd]
+  change (pcomp A B d s).2 * X ^ (K - d) = _
+  unfold pcomp
+  split_ifs with h0
+  · subst h0
+    simp
+  · rw [mul_assoc, ← pow_add]
+    congr 2
+    lia
+
+/-- If `X ↦ 1` maps `s` to zero, the sum of its parts, all moved to degree `K`, is zero. -/
+private theorem sum_reesPiece_mul_pow (s : reesS A B gens) (hs : reesDehom gens s = 0) {K : ℕ}
+    (hK : (s : A × B[X]).2.natDegree < K) :
+    ∑ d ∈ Finset.range (K + 1), reesPiece gens s d * reesFS A B gens ^ (K - d) = 0 := by
+  refine Subtype.ext ((AddSubmonoidClass.coe_finsetSum _ _).trans (Prod.ext ?_ ?_))
+  · rw [Prod.fst_sum]
+    refine Finset.sum_eq_zero fun d hd ↦ ?_
+    rw [Subalgebra.coe_mul, Prod.fst_mul]
+    by_cases hdK : d = K
+    · subst hdK
+      change (pcomp A B _ s).1 * _ = 0
+      rw [ReesGrad.pcomp_fst, ite_eq_right (by lia), zero_mul]
+    · rw [reesFS_pow_fst gens _ (by rw [Finset.mem_range] at hd; lia), mul_zero]
+  · have h : ∑ d ∈ Finset.range (K + 1), (s : A × B[X]).2.coeff d = reesDehom gens s := by
+      rw [reesDehom_apply, eval_eq_sum_range' (n := K + 1) (by lia)]
+      simp
+    rw [Prod.snd_sum, Finset.sum_congr rfl fun d hd ↦
+      reesPiece_mul_pow_snd gens s (Nat.lt_succ_iff.1 (Finset.mem_range.1 hd)),
+      ← Finset.sum_mul, ← map_sum, h, hs]
+    simp
+
+/-- The kernel of `X ↦ 1` is generated by `f - 1`. -/
 private theorem ker_reesDehom :
     RingHom.ker (reesDehom gens).toRingHom = Ideal.span {reesFS A B gens - 1} := by
-  classical
-  apply le_antisymm
-  · intro s hs
-    rw [RingHom.mem_ker] at hs
-    change reesDehom gens s = 0 at hs
-    set K := (s : A × B[X]).2.natDegree + 1 with hK
-    let piece : ℕ → reesS A B gens := fun d =>
-      ⟨pcomp A B d s, ReesGrad.pcomp_mem_reesS A B gens d s s.2⟩
-    have hsum : s = ∑ d ∈ Finset.range (K + 1), piece d := by
-      apply Subtype.ext
-      rw [AddSubmonoidClass.coe_finsetSum]
-      exact (ReesGrad.sum_pcomp_eq A B K s (by omega)).symm
-    have htop : ∑ d ∈ Finset.range (K + 1), piece d * reesFS A B gens ^ (K - d) = 0 := by
-      apply Subtype.ext
-      rw [AddSubmonoidClass.coe_finsetSum]
-      apply Prod.ext
-      · rw [Prod.fst_sum]
-        apply Finset.sum_eq_zero
-        intro d hd
-        rw [Subalgebra.coe_mul, Prod.fst_mul]
-        by_cases hdK : d = K
-        · subst hdK
-          change (pcomp A B _ s).1 * _ = 0
-          rw [ReesGrad.pcomp_fst, ite_eq_right (by omega), zero_mul]
-        · rw [reesFS_pow_fst gens _ (by rw [Finset.mem_range] at hd; omega), mul_zero]
-      · rw [Prod.snd_sum]
-        have h1 : ∀ d ∈ Finset.range (K + 1),
-            ((piece d * reesFS A B gens ^ (K - d) : reesS A B gens) : A × B[X]).2 =
-              C ((s : A × B[X]).2.coeff d) * X ^ K := by
-          intro d hd
-          rw [Finset.mem_range] at hd
-          rw [Subalgebra.coe_mul, Prod.snd_mul, ReesGrad6.reesFS_pow_coe_snd]
-          change (pcomp A B d s).2 * X ^ (K - d) = _
-          unfold pcomp
-          split_ifs with h0
-          · subst h0; simp
-          · rw [mul_assoc, ← pow_add]; congr 2; omega
-        have hev : ∑ d ∈ Finset.range (K + 1), (s : A × B[X]).2.coeff d =
-            reesDehom gens s := by
-          rw [reesDehom_apply, eval_eq_sum_range' (n := K + 1) (by omega)]
-          simp
-        rw [Finset.sum_congr rfl h1, ← Finset.sum_mul, ← map_sum, hev, hs]
-        simp
-    have := mem_span_smul_top_of_sum (reesFS A B gens) K piece s hsum (by
-      simpa only [smul_eq_mul, mul_comm] using htop)
-    simpa using this
-  · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe, RingHom.mem_ker]
-    change reesDehom gens _ = 0
+  refine le_antisymm (fun s hs ↦ ?_) (Ideal.span_le.2 (Set.singleton_subset_iff.2 ?_))
+  · set K := (s : A × B[X]).2.natDegree + 1 with hK
+    have hsum : s = ∑ d ∈ Finset.range (K + 1), reesPiece gens s d :=
+      Subtype.ext <| .symm <| (AddSubmonoidClass.coe_finsetSum _ _).trans
+        (ReesGrad.sum_pcomp_eq A B K s (by lia))
+    simpa using mem_span_smul_top_of_sum (reesFS A B gens) K (reesPiece gens s) s hsum (by
+      simpa only [smul_eq_mul, mul_comm] using sum_reesPiece_mul_pow gens s hs (by lia))
+  · change reesDehom gens _ = 0
     rw [map_sub, map_one, reesDehom_apply]
     change (reesF A B).2.eval 1 - 1 = 0
     simp [reesF]
 
-/-- The degree-zero part of the Rees algebra is a finite module over the base. -/
+/-- The part of degree zero of the Rees algebra is finite. -/
 private theorem finite_reesGrading_zero :
     Module.Finite A (reesGrading A B gens 0) := by
   have h1 : (1 : reesS A B gens) ∈ reesGrading A B gens 0 :=
@@ -837,29 +758,31 @@ private theorem finite_reesGrading_zero :
   obtain ⟨r, rfl⟩ := hx'
   exact ⟨r, Subtype.ext (by simp [g, Algebra.algebraMap_eq_smul_one])⟩
 
-/-- The Rees algebra is of finite type over the base. -/
+/-- The Rees algebra is of finite type. -/
 private theorem finiteType_reesS : Algebra.FiniteType A (reesS A B gens) := by
-  obtain ⟨gs, -, hgs⟩ := reesS_property3 A B gens
+  obtain ⟨gs, -, hgs⟩ := exists_finset_adjoin_reesGrading_one_eq_top A B gens
   exact ⟨⟨gs, hgs⟩⟩
 
 variable {M : Type w} [AddCommGroup M] [Module B M]
 
-/-- Reading off the coefficient sum is `B[X]`-semilinear over evaluation at `1`. -/
+/-- The sum of values is linear over the evaluation at `1`. -/
 private theorem reesValSum_poly_smul (p : B[X]) (y : reesN B M) :
     reesValSum B M (p • y) = p.eval 1 • reesValSum B M y := by
   induction p using Polynomial.induction_on' generalizing y with
   | add p q hp hq => rw [add_smul, map_add, hp, hq, eval_add, add_smul]
   | monomial n b =>
-    induction y using Finsupp.induction_linear with
-    | zero => rw [smul_zero, map_zero, smul_zero]
-    | add x y hx hy => rw [smul_add, map_add, hx, hy, map_add, smul_add]
-    | single k m =>
-      change reesValSum B M (reesActHom B M (monomial n b) (Finsupp.single k m)) = _
-      rw [← C_mul_X_pow_eq_monomial, reesActHom_C_mul_X_pow_single, reesValSum_single,
-        reesValSum_single]
-      simp
+    let F₁ : reesN B M →+ M :=
+      (reesValSum B M).comp (DistribSMul.toAddMonoidHom (reesN B M) (monomial n b))
+    let F₂ : reesN B M →+ M :=
+      (DistribSMul.toAddMonoidHom M ((monomial n b).eval 1)).comp (reesValSum B M)
+    refine DFunLike.congr_fun (show F₁ = F₂ from Finsupp.addHom_ext fun k m ↦ ?_) y
+    change reesValSum B M (reesActHom B M (monomial n b) (Finsupp.single k m)) =
+      (monomial n b).eval 1 • reesValSum B M (Finsupp.single k m)
+    rw [← C_mul_X_pow_eq_monomial, reesActHom_C_mul_X_pow_single, reesValSum_single,
+      reesValSum_single]
+    simp
 
-/-- Constants of `B[X]` act on the Rees module through `B`. -/
+/-- Constant polynomials act through `B`. -/
 private theorem C_smul_reesN (b : B) (y : reesN B M) :
     (C b : B[X]) • y = b • y := by
   change reesActHom B M (C b) y = _
@@ -869,17 +792,16 @@ section FiniteModule
 
 variable [Module.Finite B M]
 
-/-- Read-off `N → M`, `∑ m_e X^e ↦ ∑ m_e`, as a semilinear map over dehomogenization. -/
+/-- The sum of values as a map on the Rees module, linear over `reesDehom`. -/
 private noncomputable def reesNfinReadOff :
     reesNfin A B M gens →ₛₗ[(reesDehom (A := A) gens).toRingHom] M where
   toFun y := reesValSum B M y.1
   map_add' x y := map_add _ _ _
   map_smul' s y := by
-    change reesValSum B M ((s : reesS A B gens) • (y : reesN B M)) = _
-    rw [reesN_smul_def, reesValSum_poly_smul]
-    rfl
+    exact (congrArg (reesValSum B M) (reesN_smul_def A B M gens s y.1)).trans
+      (reesValSum_poly_smul _ _)
 
-/-- The read-off map is surjective when `gens` generates `B` over `A`. -/
+/-- The map `reesNfinReadOff` is surjective if the chosen elements generate `B`. -/
 private theorem reesNfinReadOff_surjective (hgens : Algebra.adjoin A (gens : Set B) = ⊤) :
     Function.Surjective (reesNfinReadOff (A := A) (M := M) gens) := by
   obtain ⟨ga⟩ := reesGrading_gradedAlgebra A B gens
@@ -887,58 +809,52 @@ private theorem reesNfinReadOff_surjective (hgens : Algebra.adjoin A (gens : Set
   obtain ⟨D, hD⟩ := exists_single_mem_reesNfin A B M gens hgens m
   exact ⟨⟨_, hD⟩, reesValSum_single B M D m⟩
 
-/-- Multiples of `f - 1` are killed by the read-off map. -/
+/-- Multiples of `f - 1` have the sum of values zero. -/
 private theorem reesFS_sub_one_smul_mem (y : reesNfin A B M gens) :
     reesValSum B M ((reesFS A B gens - 1) • y : reesNfin A B M gens).1 = 0 := by
   change reesValSum B M ((reesFS A B gens - 1) • (y : reesN B M)) = 0
   rw [sub_smul, one_smul, map_sub, reesValSum_f_smul, sub_self]
 
-/-- The kernel of the read-off map is `(f - 1)` times the whole graded module. -/
+omit [Module B M] [Module.Finite B M] in
+/-- The sum of the values of an element of the Rees module, over a range that has its support. -/
+private theorem reesValSum_eq_sum_range (g : ℕ →₀ M) {K : ℕ}
+    (hK : g.support ⊆ Finset.range (K + 1)) :
+    reesValSum B M g = ∑ n ∈ Finset.range (K + 1), g n := by
+  change (Finsupp.liftAddHom (fun _ : ℕ ↦ AddMonoidHom.id M)) g = _
+  rw [Finsupp.liftAddHom_apply]
+  exact Finsupp.sum_of_support_subset _ hK _ (by simp)
+
+/-- An element of the Rees module with sum of values zero is a multiple of `f - 1`. -/
 private theorem mem_span_of_readOff_eq_zero (y : reesNfin A B M gens)
     (hy : reesValSum B M y.1 = 0) :
     y ∈ (Ideal.span {reesFS A B gens - 1}) • (⊤ : Submodule (reesS A B gens) _) := by
-  classical
   obtain ⟨g, hg⟩ := y
-  change reesValSum B M g = 0 at hy
   let g' : ℕ →₀ M := g
-  set K := g'.support.sup id with hK
-  let comp : ℕ → reesNfin A B M gens := fun n =>
+  let K := g'.support.sup id
+  let comp : ℕ → reesNfin A B M gens := fun n ↦
     ⟨reesComp B M n g, reesNfin_homogeneous A B M gens hg n⟩
   have hcomp (n : ℕ) : ((comp n : reesNfin A B M gens) : reesN B M) =
       Finsupp.single n (g' n) := rfl
-  have hsupp : g'.support ⊆ Finset.range (K + 1) := by
-    intro n hn
-    rw [Finset.mem_range]
-    have := Finset.le_sup (f := id) hn
-    simp only [id] at this
-    omega
-  have hsum : (⟨g, hg⟩ : reesNfin A B M gens) = ∑ n ∈ Finset.range (K + 1), comp n := by
-    apply Subtype.ext
-    rw [AddSubmonoidClass.coe_finsetSum]
-    simp only [hcomp]
-    change g' = ∑ n ∈ Finset.range (K + 1), Finsupp.single n (g' n)
-    conv_lhs => rw [← Finsupp.sum_single g']
-    exact Finsupp.sum_of_support_subset _ hsupp _ (by simp)
-  have htop : ∑ n ∈ Finset.range (K + 1), reesFS A B gens ^ (K - n) • comp n = 0 := by
-    apply Subtype.ext
-    rw [AddSubmonoidClass.coe_finsetSum]
-    have h1 : ∀ n ∈ Finset.range (K + 1),
+  have hsupp : g'.support ⊆ Finset.range (K + 1) := fun n hn ↦
+    Finset.mem_range_succ_iff.2 (Finset.le_sup (f := id) hn)
+  refine mem_span_smul_top_of_sum (reesFS A B gens) K comp _
+    (Subtype.ext <| .symm <| (AddSubmonoidClass.coe_finsetSum _ _).trans ?_)
+    (Subtype.ext <| (AddSubmonoidClass.coe_finsetSum _ _).trans ?_)
+  · change ∑ n ∈ Finset.range (K + 1), Finsupp.single n (g' n) = g'
+    conv_rhs => rw [← Finsupp.sum_single g']
+    exact (Finsupp.sum_of_support_subset _ hsupp _ (by simp)).symm
+  · have h (n) (hn : n ∈ Finset.range (K + 1)) :
         ((reesFS A B gens ^ (K - n) • comp n : reesNfin A B M gens) : reesN B M) =
           Finsupp.single K (g' n) := by
-      intro n hn
-      rw [Finset.mem_range] at hn
       change (reesFS A B gens ^ (K - n)) • ((comp n : reesNfin A B M gens) : reesN B M) = _
       rw [reesFS_pow_smul_single A B M gens (K - n) n _ _ (hcomp n)]
-      congr 1; omega
-    rw [Finset.sum_congr rfl h1]
+      congr 1
+      have := Finset.mem_range_succ_iff.1 hn
+      lia
+    rw [Finset.sum_congr rfl h]
     change ∑ n ∈ Finset.range (K + 1), Finsupp.single K (g' n) = (0 : ℕ →₀ M)
-    rw [← Finsupp.single_finsetSum]
-    have hval : reesValSum B M g = ∑ n ∈ Finset.range (K + 1), g' n := by
-      change (Finsupp.liftAddHom (fun _ : ℕ => AddMonoidHom.id M)) g' = _
-      rw [Finsupp.liftAddHom_apply]
-      exact Finsupp.sum_of_support_subset _ hsupp _ (by simp)
-    rw [← hval, hy, Finsupp.single_zero]
-  exact mem_span_smul_top_of_sum (reesFS A B gens) K comp _ hsum htop
+    rw [← Finsupp.single_finsetSum, ← reesValSum_eq_sum_range (B := B) g' hsupp]
+    exact (congrArg (Finsupp.single K) hy).trans (Finsupp.single_zero K)
 
 end FiniteModule
 
@@ -946,7 +862,7 @@ section Assembly
 
 variable [IsDomain A] [ValuationRing A] [Module A M] [IsScalarTower A B M] [Module.Finite B M]
 
-/-- The Rees algebra of a flat algebra is finitely presented, by Tag 053D. -/
+/-- The Rees algebra of a flat algebra is finitely presented. -/
 private theorem reesS_finitePresentation [Module.Flat A B] :
     Algebra.FinitePresentation A (reesS A B gens) := by
   classical
@@ -956,17 +872,28 @@ private theorem reesS_finitePresentation [Module.Flat A B] :
   have : Module.Finite A (reesGrading A B gens 0) := finite_reesGrading_zero gens
   have : Module.IsTorsionFree A B := Module.Flat.isTorsionFree
   have : Module.IsTorsionFree A (reesS A B gens) := inferInstance
-  have : SetLike.GradedSMul (reesGrading A B gens) (fun _ : ℤ => (⊤ : Submodule A PUnit)) :=
-    ⟨fun {_ _ _ _} _ _ => Submodule.mem_top⟩
-  let : DirectSum.Decomposition (fun _ : ℤ => (⊤ : Submodule A PUnit)) :=
-    { decompose' := 0
-      left_inv := fun _ => Subsingleton.elim _ _
-      right_inv := fun _ => Subsingleton.elim _ _ }
-  exact (finitePresentation_of_flat_of_finiteType_of_finite_degreeZero
-    (reesGrading A B gens) (fun _ : ℤ => (⊤ : Submodule A PUnit))
+  let 𝒜 := reesGrading A B gens
+  let : DirectSum.Decomposition (intGrading 𝒜) := (isInternal_intGrading 𝒜).chooseDecomposition
+  have : SetLike.GradedSMul 𝒜 (intGrading 𝒜) := ⟨fun {n _ _ _} ha hm ↦
+    (gradedMonoid_intGrading 𝒜).mul_mem ((intGrading_natCast 𝒜 n).ge ha) hm⟩
+  exact (finitePresentation_of_flat_of_finiteType_of_finite_degreeZero 𝒜 (intGrading 𝒜)
     (HasFiniteDetectingPrimes.of_isDomain A)).1 Module.Flat.of_isTorsionFree_of_valuationRing
 
-/-- The finite graded Rees module of a flat module is finitely presented, by Tag 053D. -/
+omit [IsDomain A] [ValuationRing A] in
+/-- The Rees module of a torsion-free module is torsion-free. -/
+private theorem isTorsionFree_reesNfin [Module.IsTorsionFree A M] :
+    letI : Module A (reesNfin A B M gens) := Module.compHom _ (algebraMap A (reesS A B gens))
+    Module.IsTorsionFree A (reesNfin A B M gens) := by
+  let : Module A (reesNfin A B M gens) := Module.compHom _ (algebraMap A (reesS A B gens))
+  refine Function.Injective.moduleIsTorsionFree (N := ℕ →₀ M)
+    (fun y ↦ (y : reesN B M)) Subtype.val_injective fun a y ↦ ?_
+  change ((algebraMap A (reesS A B gens) a) • (y : reesN B M) : ℕ →₀ M) = _
+  rw [reesN_smul_def]
+  change ((C (algebraMap A B a) : B[X]) • (y : reesN B M) : ℕ →₀ M) = _
+  rw [C_smul_reesN]
+  exact Finsupp.ext fun n ↦ algebraMap_smul B a ((show ℕ →₀ M from y.1) n)
+
+/-- The Rees module of a flat module is finitely presented. -/
 private theorem reesNfin_finitePresentation [Module.Flat A M] :
     Module.FinitePresentation (reesS A B gens) (reesNfin A B M gens) := by
   classical
@@ -976,16 +903,16 @@ private theorem reesNfin_finitePresentation [Module.Flat A M] :
   have : Module.Finite A (reesGrading A B gens 0) := finite_reesGrading_zero gens
   let : Module A (reesNfin A B M gens) := Module.compHom _ (algebraMap A (reesS A B gens))
   have : IsScalarTower A (reesS A B gens) (reesNfin A B M gens) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have hA0 (a : A) : algebraMap A (reesS A B gens) a ∈ reesGrading A B gens 0 := by
     rw [← SetLike.mem_coe, ← reesS_algebraMap_range]; exact ⟨a, rfl⟩
-  let ℳ : ℤ → Submodule A (reesNfin A B M gens) := fun n =>
+  let ℳ : ℤ → Submodule A (reesNfin A B M gens) := fun n ↦
     { toAddSubmonoid := (reesBfin A B M gens n).toAddSubmonoid
-      smul_mem' := fun a x hx => by
+      smul_mem' := fun a x hx ↦ by
         have := (reesBfin_gradedSMul A B M gens).smul_mem (hA0 a) hx
         simpa [natVAdd_eq] using this }
   have : SetLike.GradedSMul (reesGrading A B gens) ℳ :=
-    ⟨fun {_ _ _ _} ha hb => (reesBfin_gradedSMul A B M gens).smul_mem ha hb⟩
+    ⟨fun {_ _ _ _} ha hb ↦ (reesBfin_gradedSMul A B M gens).smul_mem ha hb⟩
   let dec := reesFinDecomposition A B M gens
   let : DirectSum.Decomposition ℳ :=
     { decompose' := dec.decompose'
@@ -993,16 +920,7 @@ private theorem reesNfin_finitePresentation [Module.Flat A M] :
       right_inv := dec.right_inv }
   have : Module.Finite (reesS A B gens) (reesNfin A B M gens) := reesNfin_finite A B M gens
   have : Module.IsTorsionFree A M := Module.Flat.isTorsionFree
-  have : Module.IsTorsionFree A (reesNfin A B M gens) := by
-    refine Function.Injective.moduleIsTorsionFree (N := ℕ →₀ M)
-      (fun y => (y : reesN B M)) Subtype.val_injective fun a y => ?_
-    change ((algebraMap A (reesS A B gens) a) • (y : reesN B M) : ℕ →₀ M) = _
-    rw [reesN_smul_def]
-    change ((C (algebraMap A B a) : B[X]) • (y : reesN B M) : ℕ →₀ M) = _
-    rw [C_smul_reesN]
-    apply Finsupp.ext
-    intro n
-    simp only [reesN, Finsupp.smul_apply, algebraMap_smul]
+  have := isTorsionFree_reesNfin (A := A) (B := B) (M := M) gens
   exact (finitePresentation_of_flat_of_finiteType_of_finite_degreeZero
     (M := reesNfin A B M gens)
     (reesGrading A B gens) ℳ (HasFiniteDetectingPrimes.of_isDomain A)).2
@@ -1011,10 +929,32 @@ private theorem reesNfin_finitePresentation [Module.Flat A M] :
 
 end Assembly
 
-/-- **Stacks Tag 053E (Nagata).** Let `A` be a valuation ring, `B` an `A`-algebra of finite type,
-and `M` a `B`-module.  If `B` is flat over `A`, then `B` is finitely presented as an
-`A`-algebra.  If `M` is finite over `B` and flat over `A`, then `M` is finitely presented as a
-`B`-module. -/
+/-- The kernel of the map from the Rees module to `M` is finitely generated. -/
+private theorem fg_ker_reesNfinReadOff [Module.Finite B M] :
+    letI : Algebra (reesS A B gens) B := (reesDehom (A := A) gens).toRingHom.toAlgebra
+    letI : Module (reesS A B gens) M := Module.compHom M (algebraMap (reesS A B gens) B)
+    (LinearMap.ker ({ __ := reesNfinReadOff (A := A) (M := M) gens
+                      map_smul' := (reesNfinReadOff gens).map_smulₛₗ } :
+      reesNfin A B M gens →ₗ[reesS A B gens] M)).FG := by
+  let : Algebra (reesS A B gens) B := (reesDehom (A := A) gens).toRingHom.toAlgebra
+  let : Module (reesS A B gens) M := Module.compHom M (algebraMap (reesS A B gens) B)
+  let l : reesNfin A B M gens →ₗ[reesS A B gens] M :=
+    { __ := reesNfinReadOff gens
+      map_smul' := (reesNfinReadOff gens).map_smulₛₗ }
+  have h : LinearMap.ker l =
+      Ideal.span {reesFS A B gens - 1} • (⊤ : Submodule (reesS A B gens) _) := by
+    refine le_antisymm (fun y hy ↦ mem_span_of_readOff_eq_zero gens y hy) ?_
+    refine Submodule.smul_le.2 fun r hr y _ ↦ ?_
+    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hr
+    have h0 : l ((reesFS A B gens - 1) • y) = 0 := reesFS_sub_one_smul_mem gens y
+    rw [LinearMap.mem_ker, mul_smul, map_smul, h0, smul_zero]
+  change (LinearMap.ker l).FG
+  rw [h]
+  have := reesNfin_finite A B M gens
+  exact Submodule.FG.smul ⟨{reesFS A B gens - 1}, by simp⟩ (Module.finite_def.1 inferInstance)
+
+/-- Let `A` be a valuation ring and `B` an `A`-algebra of finite type. If `B` is flat, it is
+finitely presented, and a finite `B`-module that is flat over `A` is finitely presented. -/
 @[stacks 053E]
 theorem finitePresentation_of_flat_of_finiteType_of_valuationRing
     {A : Type u} {B : Type v} {M : Type w} [CommRing A] [IsDomain A] [ValuationRing A]
@@ -1022,54 +962,41 @@ theorem finitePresentation_of_flat_of_finiteType_of_valuationRing
     [Module A M] [IsScalarTower A B M] :
     (Module.Flat A B → Algebra.FinitePresentation A B) ∧
       (Module.Flat A M → Module.Finite B M → Module.FinitePresentation B M) := by
-  classical
   obtain ⟨gens, hgens⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra A B).FG)
-  have hker : (RingHom.ker (reesDehom (A := A) gens).toRingHom).FG := by
-    rw [ker_reesDehom]; exact ⟨{reesFS A B gens - 1}, by simp⟩
-  constructor
-  · intro hB
-    have := reesS_finitePresentation (A := A) gens
-    exact Algebra.FinitePresentation.of_surjective (reesDehom_surjective gens hgens) hker
-  · intro hM hMfin
-    have := reesNfin_finitePresentation (A := A) (M := M) gens
+  refine ⟨fun hB ↦ ?_, fun hM hMfin ↦ ?_⟩
+  · have := reesS_finitePresentation (A := A) gens
+    refine Algebra.FinitePresentation.of_surjective (reesDehom_surjective gens hgens) ?_
+    rw [ker_reesDehom]
+    exact ⟨{reesFS A B gens - 1}, by simp⟩
+  · have := reesNfin_finitePresentation (A := A) (M := M) gens
     let : Algebra (reesS A B gens) B := (reesDehom (A := A) gens).toRingHom.toAlgebra
     let : Module (reesS A B gens) M := Module.compHom M (algebraMap (reesS A B gens) B)
-    have : IsScalarTower (reesS A B gens) B M :=
-      ⟨fun s b m => by change (_ * b) • m = _ • (b • m); rw [mul_smul]; rfl⟩
-    let l : reesNfin A B M gens →ₗ[reesS A B gens] M :=
-      { toFun := reesNfinReadOff gens
-        map_add' := map_add _
-        map_smul' := fun s y => (reesNfinReadOff gens).map_smulₛₗ s y }
-    have hl : Function.Surjective l := reesNfinReadOff_surjective gens hgens
-    have hlker : (LinearMap.ker l).FG := by
-      have heq : LinearMap.ker l =
-          Ideal.span {reesFS A B gens - 1} • (⊤ : Submodule (reesS A B gens) _) := by
-        apply le_antisymm
-        · intro y hy
-          exact mem_span_of_readOff_eq_zero gens y hy
-        · rw [Submodule.smul_le]
-          intro r hr y _
-          obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hr
-          rw [LinearMap.mem_ker, mul_smul, map_smul]
-          have h0 : l ((reesFS A B gens - 1) • y) = 0 := reesFS_sub_one_smul_mem gens y
-          rw [h0, smul_zero]
-      rw [heq]
-      exact Submodule.FG.smul ⟨{reesFS A B gens - 1}, by simp⟩
-        (Module.finite_def.mp inferInstance)
-    have : Module.FinitePresentation (reesS A B gens) M :=
-      Module.finitePresentation_of_surjective (M := reesNfin A B M gens) (N := M)
-        l hl hlker
+    have : IsScalarTower (reesS A B gens) B M := ⟨fun s b m ↦ mul_smul (reesDehom gens s) b m⟩
+    have : Module.FinitePresentation (reesS A B gens) M := Module.finitePresentation_of_surjective _
+      (reesNfinReadOff_surjective gens hgens) (fg_ker_reesNfinReadOff gens)
     have : Module.Finite (reesS A B gens) B :=
-      RingHom.Finite.of_surjective (reesDehom (A := A) gens).toRingHom
-        (reesDehom_surjective (A := A) gens hgens)
+      RingHom.Finite.of_surjective _ (reesDehom_surjective (A := A) gens hgens)
     exact finitePresentation_of_restrictScalars_of_finite (P := reesS A B gens)
 
-/-! ### Tag 0GSE: the essentially-of-finite-type version -/
+/-- Let `N` be a finite module over a valuation ring `A` and an `A`-algebra `B₀` of finite type,
+inside a module A finite `B`-module is the localization of a finite `B₀`-submodule. -/
+private theorem exists_finite_submodule_isLocalizedModule {B₀ B M : Type*} [CommRing B₀]
+    [CommRing B]
+    [Algebra B₀ B] (S : Submonoid B₀) [IsLocalization S B] [AddCommGroup M] [Module B M]
+    [Module B₀ M] [IsScalarTower B₀ B M] [Module.Finite B M] :
+    ∃ N : Submodule B₀ M, Module.Finite B₀ N ∧ IsLocalizedModule S N.subtype := by
+  have : IsLocalizedModule S (LinearMap.id : M →ₗ[B₀] M) := isLocalizedModule_id (R := B₀) S M B
+  obtain ⟨M₀, _, _, φ, _, _, -⟩ :=
+    Module.exists_finite_isLocalizedModule_comp S B (LinearMap.id : M →ₗ[B₀] M)
+  refine ⟨LinearMap.range φ, Module.Finite.range φ, ?_, fun m ↦ ?_, fun h ↦ ?_⟩
+  · exact IsLocalizedModule.map_units (LinearMap.id : M →ₗ[B₀] M)
+  · obtain ⟨⟨m₀, s⟩, hm₀⟩ := IsLocalizedModule.surj S (LinearMap.id ∘ₗ φ) m
+    exact ⟨(⟨φ m₀, ⟨m₀, rfl⟩⟩, s), by simpa using hm₀⟩
+  · exact ⟨1, by simpa using Subtype.ext h⟩
 
-/-- **Stacks Tag 0GSE.** Let `A` be a valuation ring, `B` an essentially-of-finite-type
-`A`-algebra, and `M` a `B`-module.  If `B` is flat over `A`, then `A → B` is essentially of
-finite presentation.  If `M` is finite over `B` and flat over `A`, then `M` is finitely presented
-over `B`. -/
+/-- Let `A` be a valuation ring and `B` an `A`-algebra essentially of finite type. If `B` is flat,
+it is essentially of finite presentation, and a finite `B`-module that is flat over `A` is finitely
+presented. -/
 @[stacks 0GSE]
 theorem essentiallyOfFinitePresentation_and_finitePresentation_of_flat_of_valuationRing
     {A : Type u} {B : Type v} {M : Type w} [CommRing A] [IsDomain A] [ValuationRing A]
@@ -1090,45 +1017,17 @@ theorem essentiallyOfFinitePresentation_and_finitePresentation_of_flat_of_valuat
     have : Algebra.FinitePresentation A B₀ :=
       (finitePresentation_of_flat_of_finiteType_of_valuationRing
         (A := A) (B := B₀) (M := B₀)).1 inferInstance
-    let oldAlgAB : Algebra A B := inferInstance
-    obtain ⟨C, instRingC, instAlgAC, instAlgCB, towerACB, fpC, T, locTB⟩ :=
-      essFP_reuniverse (R := A) (T := B) B₀ S
-    rw [RingHom.EssentiallyOfFinitePresentation]
-    let : Algebra A B := (algebraMap A B).toAlgebra
-    refine ⟨C, instRingC, instAlgAC, instAlgCB, ?_, fpC, T, locTB⟩
-    refine @IsScalarTower.mk A C B _ _ _ ?_
-    intro a c b
-    simp only [Algebra.smul_def]
-    rw [map_mul,
-      ← @IsScalarTower.algebraMap_apply A C B _ _ _ instAlgAC instAlgCB oldAlgAB towerACB,
-      mul_assoc]
-    rfl
-  · intro hflat hfinite
-    let : Module.Flat A M := hflat
-    let : Module.Finite B M := hfinite
-    have : IsLocalizedModule S (LinearMap.id : M →ₗ[B₀] M) :=
-      isLocalizedModule_id (R := B₀) S M B
-    obtain ⟨M₀, instAddM₀, instModuleM₀, φ, hM₀finite, hφloc, -⟩ :=
-      Module.exists_finite_isLocalizedModule_comp S B (LinearMap.id : M →ₗ[B₀] M)
-    let : AddCommGroup M₀ := instAddM₀
-    let : Module B₀ M₀ := instModuleM₀
-    let : Module.Finite B₀ M₀ := hM₀finite
-    let N : Submodule B₀ M := LinearMap.range φ
-    let : Module.Finite B₀ N := Module.Finite.range φ
-    let ι : N →ₗ[B₀] M := N.subtype
-    let hιloc : IsLocalizedModule S ι := {
-      map_units s := IsLocalizedModule.map_units (LinearMap.id : M →ₗ[B₀] M) s
-      surj m := by
-        obtain ⟨⟨m₀, s⟩, hm₀⟩ := IsLocalizedModule.surj S (LinearMap.id ∘ₗ φ) m
-        exact ⟨(⟨φ m₀, ⟨m₀, rfl⟩⟩, s), by simpa [ι] using hm₀⟩
-      exists_of_eq h := ⟨1, by simpa using Subtype.ext h⟩ }
-    have : Module.IsTorsionFree A M := Module.Flat.isTorsionFree
+    rw [RingHom.EssentiallyOfFinitePresentation, toAlgebra_algebraMap]
+    exact Algebra.FinitePresentation.exists_isLocalization_of_isLocalization (R := A) (T := B) B₀ S
+  · intro _ _
+    let : Module.IsTorsionFree A M := Module.Flat.isTorsionFree
+    obtain ⟨N, _, hN⟩ := exists_finite_submodule_isLocalizedModule (B := B) (M := M) S
     have : Module.Flat A N := Module.Flat.of_isTorsionFree_of_valuationRing
     have : Module.FinitePresentation B₀ N :=
       (finitePresentation_of_flat_of_finiteType_of_valuationRing
         (A := A) (B := B₀) (M := N)).2 inferInstance inferInstance
-    exact FinitePresentation.of_isBaseChange ι
-      ((isLocalizedModule_iff_isBaseChange S B ι).mp hιloc)
+    exact FinitePresentation.of_isBaseChange N.subtype
+      ((isLocalizedModule_iff_isBaseChange S B N.subtype).1 hN)
 
 end ValuationRing
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/AffineLocalFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,66 +11,26 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeSite
 
 /-!
-# Recognising a finite locally free module of rank `r` from its sections on affine opens
+# Quasi-coherent modules on an affine open
 
-Let `F` be a quasi-coherent `𝒪_X`-module and `U` an affine open of `X`. This file identifies
-the restriction of `F` to `Spec Γ(X, U)` with the sheaf associated to the `Γ(X, U)`-module
-`Γ(F, U)`, and deduces that `F` is finite locally free of rank `r` as soon as `Γ(F, U)` is a
-finite locally free `Γ(X, U)`-module of rank `r` for the members `U` of some affine cover.
+Let `U` be an affine open of a scheme `X`. The restriction of a quasi-coherent module `F` along the
+open immersion `Spec Γ(X, U) ⟶ X` is the sheaf associated to `Γ(F, U)`. A trivialization of `F`
+along an open immersion `g : Y ⟶ X` gives one on an open of `X`.
 
 ## Main definitions
 
-* `DCAG.Modules.freeRestrictIso`: restriction along an open immersion carries a free sheaf of
-  modules to the free sheaf on the same index type.
-* `DCAG.Modules.restrictImageIso` compares the restriction of `F` to an open `W` of the source
-  of an open immersion `g` with its restriction to the image `g ''ᵁ W`.
-* `DCAG.Modules.restrictFromSpecSectionsEquiv`: the global sections of the restriction of `F`
-  along `AlgebraicGeometry.IsAffineOpen.fromSpec` are `Γ(F, U)`, linearly over `Γ(X, U)`.
-* `DCAG.Modules.tildeIsoRestrictFromSpec`: the restriction of a quasi-coherent `F` to
-  `Spec Γ(X, U)` is the sheaf associated to `Γ(F, U)`.
+* `DCAG.Modules.freeRestrictIso`: the restriction of a free module along an open immersion is free.
+* `DCAG.Modules.restrictImageIso`: the restriction of `F` to an open `W` of `Y` is that to `g ''ᵁ
+  W`.
+* `DCAG.Modules.tildeIsoRestrictFromSpec`: the restriction of `F` to `Spec Γ(X, U)`.
 
 ## Main results
 
-* `DCAG.Modules.isFiniteLocallyFreeOfRank_of_iso`: finite local freeness of rank `r` only
-  depends on the isomorphism class.
-* `DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`: a trivialisation of `F` found
-  after restricting along an open immersion is a trivialisation of `F` on an open of `X`.
-* `DCAG.Modules.isFiniteLocallyFreeOfRank_restrict_fromSpec`: Stacks Tag 05JM for `F` on an
-  affine open, in the form the affine-local criteria produce.
-* `DCAG.Modules.isFiniteLocallyFreeOfRank_of_module_affineOpens`: the global criterion — if
-  every point lies in an affine open `U` with `Γ(F, U)` finite locally free of rank `r`, then
-  `F` is finite locally free of rank `r`.
-
-## Implementation notes
-
-Everything is phrased with `AlgebraicGeometry.IsAffineOpen.fromSpec`, the open immersion
-`Spec Γ(X, U) ⟶ X` with image `U`, rather than with the inclusion `U.ι` of the open subscheme.
-This is what makes `tildeIsoRestrictFromSpec` cheap: the source of `fromSpec` is *literally*
-`Spec Γ(X, U)`, so `AlgebraicGeometry.Scheme.Modules.fromTildeΓ` applies to the restriction
-with no transport along `AlgebraicGeometry.Scheme.isoSpec`, and the ring over which the module
-of global sections is taken is literally `Γ(X, U)`. Had the inclusion `U.ι` been used instead,
-the sections would have been a module over `Γ(U.toScheme, ⊤)`, which is `Γ(X, U)` only up to
-`AlgebraicGeometry.Scheme.Opens.ι_image_top`, and transporting
-`Module.IsFiniteLocallyFreeOfRank` across a ring isomorphism means moving localizations of both
-the ring and the module. The `Γ(X, U)`-linear identification of the sections is
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.restrictSectionsEquiv` followed by
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.sectionsCongrSelf`.
-
-Because `DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion` produces the defining
-datum of `AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFreeOfRank` at a single point, no
-separate locality statement is needed: the global criterion feeds it one point at a time.
-
-`freeRestrictIso` supplies the `CategoryTheory.Limits.PreservesColimitsOfShape` hypothesis of
-`CategoryTheory.SheafOfModules.mapFreeIso` by explicit application rather than by instance
-search: the instance is about
-`SheafOfModules` while the functor's codomain is `AlgebraicGeometry.Scheme.Modules`, and
-typeclass resolution unfolds at reducible transparency only.
+* `DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`: the trivialization on an open of `X`.
 
 ## References
 
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
 * [Stacks Project, Tag 01IA](https://stacks.math.columbia.edu/tag/01IA)
-* [Stacks Project, Tag 05JM](https://stacks.math.columbia.edu/tag/05JM)
 -/
 
 @[expose] public section
@@ -85,10 +46,7 @@ namespace DCAG.Modules
 
 variable {X : Scheme.{u}}
 
-/-- **Restriction along an open immersion preserves free sheaves.** Restriction is a left
-adjoint, so it preserves the coproduct of copies of the structure sheaf that defines a free
-sheaf, and it carries the structure sheaf to the structure sheaf by
-`AlgebraicGeometry.Scheme.Modules.restrictUnitIso`. -/
+/-- The restriction of a free module along an open immersion is free on the same index type. -/
 noncomputable def freeRestrictIso {Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     (I : Type u) :
     SheafOfModules.free (R := Y.ringCatSheaf) I ≅
@@ -105,9 +63,8 @@ theorem isFiniteLocallyFreeOfRank_of_iso {F G : X.Modules} (e : F ≅ G) (r : �
   let ⟨U, hU, hi⟩ := h x
   ⟨U, hU, ⟨(restrictFunctor U.ι).mapIso e.symm ≪≫ hi.some⟩⟩
 
-/-- **Restricting to an open of the source of an open immersion, versus to its image.** For
-`g : Y ⟶ X` an open immersion and `W` an open of `Y`, the two restrictions of `F` differ by the
-isomorphism `AlgebraicGeometry.Scheme.Hom.isoImage` between `W` and `g ''ᵁ W`. -/
+/-- For an open immersion `g : Y ⟶ X` and an open `W` of `Y`, the restriction of `F` to `W` is the
+restriction to `g ''ᵁ W` along the isomorphism of `W` with `g ''ᵁ W`. -/
 noncomputable def restrictImageIso {Y : Scheme.{u}} (g : Y ⟶ X) [IsOpenImmersion g]
     (W : Y.Opens) (F : X.Modules) :
     (F.restrict g).restrict W.ι ≅ (F.restrict (g ''ᵁ W).ι).restrict (g.isoImage W).hom :=
@@ -115,10 +72,9 @@ noncomputable def restrictImageIso {Y : Scheme.{u}} (g : Y ⟶ X) [IsOpenImmersi
     (restrictFunctorCongr (Scheme.Hom.isoImage_hom_ι g W)).symm ≪≫
     restrictFunctorComp (g.isoImage W).hom (g ''ᵁ W).ι).app F
 
-/-- **A trivialisation found after restricting along an open immersion is a trivialisation on an
-open of the ambient scheme.** If `F` pulled back along an open immersion `g` is finite locally
-free of rank `r`, then every point of the image of `g` has an open neighbourhood in `X` on which
-`F` is free of rank `r`, and that neighbourhood is contained in the image of `g`. -/
+/-- If the restriction of `F` along an open immersion `g` is finite locally free of rank `r`, then
+every point of the image of `g` has an open neighbourhood in this image on which `F` is free of
+rank `r`. -/
 theorem exists_restrict_iso_free_of_isOpenImmersion {Y : Scheme.{u}} (g : Y ⟶ X)
     [IsOpenImmersion g] (F : X.Modules) (r : ℕ) (y : Y)
     (h : (F.restrict g).IsFiniteLocallyFreeOfRank r) :
@@ -136,26 +92,20 @@ theorem exists_restrict_iso_free_of_isOpenImmersion {Y : Scheme.{u}} (g : Y ⟶ 
     (restrictFunctor e₀.inv).mapIso ((restrictImageIso g W F).symm ≪≫ e) ≪≫
     (freeRestrictIso e₀.inv (ULift (Fin r))).symm
 
-/-- The image of `AlgebraicGeometry.IsAffineOpen.fromSpec` is the affine open it comes from. -/
+/-- The image of the open immersion `Spec Γ(X, U) ⟶ X` is `U`. -/
 theorem image_top_fromSpec {U : X.Opens} (hU : IsAffineOpen U) :
     hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens) = U :=
   (Scheme.Hom.image_top_eq_opensRange _).trans hU.opensRange_fromSpec
 
-/-- **The global sections of `F` restricted to `Spec Γ(X, U)` are `Γ(F, U)`**, as modules over
-`Γ(X, U)`. -/
+/-- The global sections of the restriction of `F` to `Spec Γ(X, U)` are `Γ(F, U)`. -/
 noncomputable def restrictFromSpecSectionsEquiv (F : X.Modules) {U : X.Opens}
     (hU : IsAffineOpen U) :
     Γ(F.restrict hU.fromSpec, (⊤ : (Spec Γ(X, U)).Opens)) ≃ₗ[Γ(X, U)] Γ(F, U) :=
   (restrictSectionsEquiv F hU ⊤).trans
     (sectionsCongrSelf F (image_top_fromSpec hU) (fromSpec_image_le hU ⊤))
 
-/-- **Stacks Project, Tag 01IA, for an affine open of an arbitrary scheme.** The restriction of
-a quasi-coherent `𝒪_X`-module `F` to `Spec Γ(X, U)`, along an affine open `U` of `X`, is the
-sheaf associated to the `Γ(X, U)`-module `Γ(F, U)`.
-
-This is `AlgebraicGeometry.Scheme.Modules.fromTildeΓ` of the restriction, which is invertible
-because the restriction of a quasi-coherent module is quasi-coherent, composed with the
-identification `DCAG.Modules.restrictFromSpecSectionsEquiv` of its global sections. -/
+/-- Let `U` be an affine open of `X`.  The restriction of a quasi-coherent module `F` to
+`Spec Γ(X, U)` is the sheaf associated to the `Γ(X, U)`-module `Γ(F, U)`. -/
 noncomputable def tildeIsoRestrictFromSpec (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) :
     tilde (R := Γ(X, U)) (ModuleCat.of Γ(X, U) Γ(F, U)) ≅ F.restrict hU.fromSpec :=
@@ -168,14 +118,14 @@ noncomputable def tildeIsoRestrictFromSpec (F : X.Modules) [F.IsQuasicoherent] {
 If `Γ(F, U)` is a finite locally free `Γ(X, U)`-module of rank `r`, the restriction of `F` to
 `Spec Γ(X, U)` is a finite locally free `𝒪`-module of rank `r`.
 
-This is the module-level bridge `tilde_isFiniteLocallyFreeOfRank_iff` of Stacks Tag 05JM,
+This is `AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff` of Stacks Tag 05JM,
 transported along `DCAG.Modules.tildeIsoRestrictFromSpec`. -/
 theorem isFiniteLocallyFreeOfRank_restrict_fromSpec (F : X.Modules) [F.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (r : ℕ)
     (h : Module.IsFiniteLocallyFreeOfRank Γ(X, U) Γ(F, U) r) :
     (F.restrict hU.fromSpec).IsFiniteLocallyFreeOfRank r :=
   isFiniteLocallyFreeOfRank_of_iso (tildeIsoRestrictFromSpec F hU) r
-    ((tilde_isFiniteLocallyFreeOfRank_iff Γ(X, U) Γ(F, U) r).mpr h)
+    ((AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff Γ(X, U) Γ(F, U) r).mpr h)
 
 /-- **Finite local freeness of rank `r` is affine-local on sections.** A quasi-coherent
 `𝒪_X`-module each of whose points lies in an affine open `U` with `Γ(F, U)` a finite locally
@@ -200,5 +150,3 @@ theorem isFiniteLocallyFreeOfRank_of_module_affineOpens (F : X.Modules) [F.IsQua
   exact ⟨V, hy ▸ hxV, hfree⟩
 
 end DCAG.Modules
-
-end

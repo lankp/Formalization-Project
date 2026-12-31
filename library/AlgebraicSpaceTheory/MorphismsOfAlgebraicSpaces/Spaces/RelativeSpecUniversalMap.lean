@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeSpecUniversalMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartPresieves
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeSpecChartEval
 
 /-!
@@ -125,12 +127,8 @@ followed by the chart `V ⟶ X`. -/
 theorem relativeSpecUniversalPoint_pt (V : SmallEtale B S hS X.1) :
     yonedaEquiv.symm (relativeSpecUniversalPoint B S hS A hπ V).pt =
       yoneda.map (hπ.snd V.obj.hom) ≫ V.obj.hom := by
-  have h : (relativeSpecUniversalPoint B S hS A hπ V).pt =
-      yonedaEquiv (hπ.fst V.obj.hom ≫ relativeSpecPointsπ B S hS A) := by
-    rw [yonedaEquiv_comp]
-    rfl
-  rw [h, Equiv.symm_apply_apply]
-  exact (hπ.isPullback V.obj.hom).w
+  rw [Equiv.symm_apply_eq, ← hπ.w, yonedaEquiv_comp]
+  exact (relativeSpecPointsπ_app ..).symm
 
 /-- The universal point at `V`, pulled back along the base change `P ×_X V₁ ⟶ P ×_X V₂` of a
 morphism of charts, is the universal point at `V₁`. -/
@@ -139,10 +137,8 @@ theorem relativeSpecUniversalPoint_map {V₁ V₂ : SmallEtale B S hS X.1}
     (ha : yoneda.map a ≫ hπ.fst V₂.obj.hom = hπ.fst V₁.obj.hom) :
     (relativeSpecUniversalPoint B S hS A hπ V₂).map B S hS a =
       relativeSpecUniversalPoint B S hS A hπ V₁ := by
-  unfold relativeSpecUniversalPoint
-  rw [← relativeSpecPointsEquiv_map]
-  congr 1
-  rw [yonedaEquiv_naturality, ha]
+  rw [relativeSpecUniversalPoint, ← relativeSpecPointsEquiv_map, yonedaEquiv_naturality, ha,
+    relativeSpecUniversalPoint]
 
 /-- The component at a chart `V` of the universal morphism: the chart reading of the universal
 point at `V`, followed by the identification of `Γ(P ×_X V)` with `(π_* 𝒪_P)(V)`. -/
@@ -153,47 +149,51 @@ def relativeSpecUniversalMapApp (V : SmallEtale B S hS X.1) :
       (relativeSpecUniversalPoint_pt B S hS A hπ V) ≫
     (relativeSpecSectionsIso B S hS A hP hπ V).inv
 
+/-- The chart readings of the universal points at `V₁` and `V₂` agree along the base change
+`a : P ×_X V₁ ⟶ P ×_X V₂` of a morphism of charts `k : V₁ ⟶ V₂`. -/
+private theorem map_comp_chartEval_relativeSpecUniversalPoint {V₁ V₂ : SmallEtale B S hS X.1}
+    (k : V₁ ⟶ V₂) (a : hπ.pullback V₁.obj.hom ⟶ hπ.pullback V₂.obj.hom)
+    (ha₁ : yoneda.map a ≫ hπ.fst V₂.obj.hom = hπ.fst V₁.obj.hom)
+    (ha₂ : a ≫ hπ.snd V₂.obj.hom = hπ.snd V₁.obj.hom ≫ k.hom.left) :
+    A.right.obj.map k.op ≫
+      (relativeSpecUniversalPoint B S hS A hπ V₁).chartEval B S hS V₁ (hπ.snd V₁.obj.hom)
+        (relativeSpecUniversalPoint_pt B S hS A hπ V₁) =
+      (relativeSpecUniversalPoint B S hS A hπ V₂).chartEval B S hS V₂ (hπ.snd V₂.obj.hom)
+        (relativeSpecUniversalPoint_pt B S hS A hπ V₂) ≫
+        ((BigFppfOver.toScheme B S hS).map a).appTop := by
+  have h₂ : yonedaEquiv.symm (relativeSpecUniversalPoint B S hS A hπ V₁).pt =
+      yoneda.map (hπ.snd V₁.obj.hom ≫ k.hom.left) ≫ V₂.obj.hom := by
+    rw [relativeSpecUniversalPoint_pt, Functor.map_comp, Category.assoc, CostructuredArrow.w k.hom]
+  have h' : yonedaEquiv.symm ((relativeSpecUniversalPoint B S hS A hπ V₂).map B S hS a).pt =
+      yoneda.map (a ≫ hπ.snd V₂.obj.hom) ≫ V₂.obj.hom := by
+    rwa [relativeSpecUniversalPoint_map B S hS A hπ a ha₁, ha₂]
+  rw [RelativeSpecPoint.map_comp_chartEval B S hS k _ _ _ h₂,
+    ← RelativeSpecPoint.chartEval_map B S hS V₂ a _ _ _ h']
+  exact RelativeSpecPoint.chartEval_congr B S hS V₂ ha₂.symm
+    (relativeSpecUniversalPoint_map B S hS A hπ a ha₁).symm _ _
+
 /-- The components `relativeSpecUniversalMapApp` are natural in the chart `V`. -/
 theorem relativeSpecUniversalMapApp_naturality {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂) :
     A.right.obj.map k.op ≫ relativeSpecUniversalMapApp B S hS A hP hπ V₁ =
       relativeSpecUniversalMapApp B S hS A hP hπ V₂ ≫
         (pushforwardAlgebra B S hS (relativeSpecOver B S hS A hP)).right.obj.map k.op := by
-  have hk : yoneda.map (hπ.snd V₁.obj.hom) ≫ V₁.obj.hom =
-      yoneda.map (hπ.snd V₁.obj.hom ≫ k.hom.left) ≫ V₂.obj.hom := by
-    rw [Functor.map_comp, Category.assoc, CostructuredArrow.w k.hom]
-  have hcond : hπ.fst V₁.obj.hom ≫ relativeSpecPointsπ B S hS A =
-      yoneda.map (hπ.snd V₁.obj.hom ≫ k.hom.left) ≫ V₂.obj.hom :=
-    (hπ.isPullback V₁.obj.hom).w.trans hk
-  let a : hπ.pullback V₁.obj.hom ⟶ hπ.pullback V₂.obj.hom := hπ.lift _ _ hcond
-  have ha₁ : yoneda.map a ≫ hπ.fst V₂.obj.hom = hπ.fst V₁.obj.hom :=
-    Functor.relativelyRepresentable.lift_fst _ _ _ _
-  have ha₂ : a ≫ hπ.snd V₂.obj.hom = hπ.snd V₁.obj.hom ≫ k.hom.left :=
-    Functor.relativelyRepresentable.lift_snd _ _ _ _
-  have nat' : (relativeSpecSectionsIso B S hS A hP hπ V₂).inv ≫
+  obtain ⟨a, ha₁, ha₂⟩ : ∃ a : hπ.pullback V₁.obj.hom ⟶ hπ.pullback V₂.obj.hom,
+      yoneda.map a ≫ hπ.fst V₂.obj.hom = hπ.fst V₁.obj.hom ∧
+      a ≫ hπ.snd V₂.obj.hom = hπ.snd V₁.obj.hom ≫ k.hom.left := by
+    have h : hπ.fst V₁.obj.hom ≫ relativeSpecPointsπ B S hS A =
+        yoneda.map (hπ.snd V₁.obj.hom ≫ k.hom.left) ≫ V₂.obj.hom := by
+      rw [hπ.w, Functor.map_comp, Category.assoc, CostructuredArrow.w k.hom]
+    exact ⟨_, hπ.lift_fst _ _ h, hπ.lift_snd _ _ h⟩
+  have h : (relativeSpecSectionsIso B S hS A hP hπ V₂).inv ≫
       (pushforwardAlgebra B S hS (relativeSpecOver B S hS A hP)).right.obj.map k.op =
         ((BigFppfOver.toScheme B S hS).map a).appTop ≫
           (relativeSpecSectionsIso B S hS A hP hπ V₁).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
     exact pushforwardAlgebraSectionsIso_naturality B S hS (relativeSpecOver B S hS A hP) hπ k
       a ha₁ ha₂
-  have h₂ : yonedaEquiv.symm (relativeSpecUniversalPoint B S hS A hπ V₁).pt =
-      yoneda.map (hπ.snd V₁.obj.hom ≫ k.hom.left) ≫ V₂.obj.hom :=
-    (relativeSpecUniversalPoint_pt B S hS A hπ V₁).trans hk
-  have h' : yonedaEquiv.symm ((relativeSpecUniversalPoint B S hS A hπ V₂).map B S hS a).pt =
-      yoneda.map (a ≫ hπ.snd V₂.obj.hom) ≫ V₂.obj.hom := by
-    rwa [relativeSpecUniversalPoint_map B S hS A hπ a ha₁, ha₂]
-  have key : A.right.obj.map k.op ≫
-      (relativeSpecUniversalPoint B S hS A hπ V₁).chartEval B S hS V₁ (hπ.snd V₁.obj.hom)
-        (relativeSpecUniversalPoint_pt B S hS A hπ V₁) =
-      (relativeSpecUniversalPoint B S hS A hπ V₂).chartEval B S hS V₂ (hπ.snd V₂.obj.hom)
-        (relativeSpecUniversalPoint_pt B S hS A hπ V₂) ≫
-        ((BigFppfOver.toScheme B S hS).map a).appTop := by
-    rw [RelativeSpecPoint.map_comp_chartEval B S hS k _ _ _ h₂,
-      ← RelativeSpecPoint.chartEval_map B S hS V₂ a _ _ _ h']
-    exact RelativeSpecPoint.chartEval_congr B S hS V₂ ha₂.symm
-      (relativeSpecUniversalPoint_map B S hS A hπ a ha₁).symm _ _
-  unfold relativeSpecUniversalMapApp
-  rw [Category.assoc, nat', ← Category.assoc, ← Category.assoc, key]
+  rw [relativeSpecUniversalMapApp, relativeSpecUniversalMapApp, Category.assoc, h,
+    ← Category.assoc, ← Category.assoc,
+    map_comp_chartEval_relativeSpecUniversalPoint B S hS A hπ k a ha₁ ha₂]
 
 /-- The component `relativeSpecUniversalMapApp` at `V` is compatible with the `𝒪_X(V)`-algebra
 structures of `𝒜(V)` and `(π_* 𝒪_P)(V)`. -/
@@ -206,8 +206,8 @@ theorem relativeSpecUniversalMapApp_algebraMap (V : SmallEtale B S hS X.1)
         (relativeSpecSectionsIso B S hS A hP hπ V).inv :=
     (Iso.eq_comp_inv _).2 <| fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS
       (relativeSpecOver B S hS A hP) hπ V
-  unfold relativeSpecUniversalMapApp
-  rw [ConcreteCategory.comp_apply, RelativeSpecPoint.chartEval_algebraMap]
+  rw [relativeSpecUniversalMapApp, ConcreteCategory.comp_apply,
+    RelativeSpecPoint.chartEval_algebraMap]
   exact (ConcreteCategory.congr_hom hfs r).symm
 
 /-- **The universal morphism `𝒜 ⟶ π_* 𝒪_P`** from an algebra sheaf to the direct image of the
@@ -217,8 +217,8 @@ projection to `X`.  Its component at a chart `V` is the chart reading of the uni
 def relativeSpecUniversalMap : A ⟶ pushforwardAlgebra B S hS (relativeSpecOver B S hS A hP) where
   right :=
     { hom :=
-        { app := fun V => relativeSpecUniversalMapApp B S hS A hP hπ V.unop
-          naturality := fun _ _ k =>
+        { app := fun V ↦ relativeSpecUniversalMapApp B S hS A hP hπ V.unop
+          naturality := fun _ _ k ↦
             relativeSpecUniversalMapApp_naturality B S hS A hP hπ k.unop } }
   comm U r := relativeSpecUniversalMapApp_algebraMap B S hS A hP hπ U.unop r
 

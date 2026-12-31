@@ -2,59 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SeparatedEtaleDiagonalChartDecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ComplexesWithSupport
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersionFinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Etale
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ComplexesWithSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
 public import Preliminaries.SitesAndSheaves.PairDisjointCover
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoiRing
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleCohomology.RecoveringMorphisms.RingedSiteHom
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
+public import SchemeTheory.TopologiesOnSchemes.BigSites.ZariskiPrecoverage
+public import SchemeTheory.TopologiesOnSchemes.SiteStructureSheaf
+public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 
 /-!
-# The diagonal of a separated étale morphism cuts every chart into two clopen pieces
+# The diagonal of a separated étale morphism on a chart
 
-Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces over a scheme `S` contained in a
-big fppf site `B`, and let `Δ : X ⟶ X ×_Y X` be its relative diagonal. Then `Δ` is both an open
-immersion and a closed immersion. Its base change along an étale chart `V ⟶ X ×_Y X` is a morphism
-of schemes `V ×_{X ×_Y X} X ⟶ V` whose image is open and closed in the scheme underlying `V`; the
-complement of that image is again an étale chart of `X ×_Y X`, and the two pieces form a covering
-family of `V` by two disjoint monomorphisms:
-
-`V = (V ×_{X ×_Y X} X) ⊔ V∖Δ`.
-
-Consequently, for any sheaf on the small étale site of `X ×_Y X`, a section over `V` is exactly a
-pair of sections over the two pieces.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.diagonalChart` and `AlgebraicGeometry.Space.diagonalChartHom`: the
-  base-changed chart `V ×_{X ×_Y X} X`, read as an étale chart of `X ×_Y X` over `V`, and its
-  structure morphism, whose underlying morphism of schemes is the cartesian projection.
-* `AlgebraicGeometry.Space.diagonalChartComplement` and
-  `AlgebraicGeometry.Space.diagonalChartComplementHom`: the complementary open subscheme of `V`,
-  read as an étale chart of `X ×_Y X` over `V`, and its inclusion.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isOpenImmersion_selfFibreDiagonal`: the relative diagonal of an étale
-  morphism of algebraic spaces is an open immersion.
-* `AlgebraicGeometry.Space.isClopen_diagonalChartRange`: the image of the cartesian projection
-  `V ×_{X ×_Y X} X ⟶ V` is open and closed in the scheme underlying `V`.
-* `AlgebraicGeometry.Space.mono_diagonalChartHom` and
-  `AlgebraicGeometry.Space.mono_diagonalChartComplementHom`: both pieces include into `V` by
-  monomorphisms.
-* `AlgebraicGeometry.Space.ofArrows_diagonalChartPair_mem_topology`: the two pieces generate a
-  covering sieve of `V`.
-* `AlgebraicGeometry.Space.bot_mem_topology_of_diagonalChartPair`: an étale chart mapping to both
-  pieces over `V` is covered by the empty sieve.
-* `AlgebraicGeometry.Space.existsUnique_section_of_diagonalChartPair`: for a sheaf of types on the
-  small étale site of `X ×_Y X`, a section over `V` is a pair of sections over the two pieces.
+Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces and `V` an étale chart of `X ×_Y
+X`. The image of the diagonal in `V` is open and closed. Hence `V` is the disjoint union of the base
+change of `V` along the diagonal and of the complement of this image, and a section of a sheaf over
+`V` is a pair of sections over the two pieces.
 
 ## References
 
@@ -75,10 +82,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Monomorphisms of the small étale site -/
-
-/-- A morphism of the small étale site of a presheaf whose underlying morphism of the big fppf site
-is a monomorphism is a monomorphism. -/
+/-- A morphism of étale charts is a monomorphism if the underlying morphism of schemes over `S` is
+one. -/
 theorem SmallEtale.mono_of_mono_toOver_map {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U V : SmallEtale B S hS F} {k : U ⟶ V}
     (h : Mono ((SmallEtale.toOver B S hS F).map k)) : Mono k := by
@@ -88,31 +93,29 @@ theorem SmallEtale.mono_of_mono_toOver_map {F : (BigFppfOver B S hS)ᵒᵖ ⥤ T
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The diagonal of a separated étale morphism is a clopen immersion -/
+/-! ### The image of the diagonal in a chart -/
 
-/-- The relative diagonal of an étale morphism of algebraic spaces is an open immersion. -/
+/-- The diagonal of an étale morphism is an open immersion. -/
 theorem isOpenImmersion_selfFibreDiagonal (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     IsOpenImmersion B S hS (selfFibreDiagonal B S hS f).hom :=
   isOpenImmersion_diagonal_of_isUnramified B S hS X.property Y.property f.hom
     (isUnramified_of_isEtale B S hS het)
 
-/-- The cartesian projection `V ×_{X ×_Y X} X ⟶ V` of the diagonal at an étale chart `V` of
-`X ×_Y X`, as a morphism of the big fppf site. -/
+/-- The projection `V ×_{X ×_Y X} X ⟶ V` for an étale chart `V` of `X ×_Y X`. -/
 noncomputable abbrev diagonalChartProj (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).pullback V.1.hom ⟶ V.1.left :=
   (relativelyRepresentable_selfFibreDiagonal B S hS f hsep).snd V.1.hom
 
-/-- For a separated morphism, the cartesian projection of the diagonal at a chart is a closed
-immersion of schemes. -/
+/-- Let `X ⟶ Y` be separated. The projection `V ×_{X ×_Y X} X ⟶ V` is a closed immersion. -/
 theorem isClosedImmersion_diagonalChartProj (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V)) :=
   hsep.property_snd V.1.hom
 
-/-- For an étale morphism, the cartesian projection of the diagonal at a chart is an open immersion
-of schemes. -/
+/-- Let `X ⟶ Y` be étale and separated. The projection `V ×_{X ×_Y X} X ⟶ V` is an open immersion.
+-/
 theorem isOpenImmersion_diagonalChartProj (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -120,7 +123,7 @@ theorem isOpenImmersion_diagonalChartProj (f : X ⟶ Y) (het : IsEtale B S hS f.
       ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V)) :=
   (isOpenImmersion_selfFibreDiagonal B S hS f het).property_snd V.1.hom
 
-/-- The image of the cartesian projection of the diagonal in the scheme underlying a chart. -/
+/-- The image of the diagonal in the chart `V`. -/
 noncomputable abbrev diagonalChartRange (f : X ⟶ Y) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) : Set (chartScheme V) :=
   Set.range ((BigFppfOver.toScheme B S hS).map (diagonalChartProj B S hS f hsep V))
@@ -139,8 +142,7 @@ theorem isClopen_diagonalChartRange (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 
 /-! ### The two pieces of a chart -/
 
-/-- The base-changed chart `V ×_{X ×_Y X} X`, read as an étale chart of `X ×_Y X` over `V`: the
-image under the postcomposition functor of the base change of `V` along the diagonal. -/
+/-- The étale chart `V ×_{X ×_Y X} X` of `X ×_Y X`. -/
 noncomputable abbrev diagonalChart (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -150,8 +152,7 @@ noncomputable abbrev diagonalChart (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).obj V)
 
-/-- The structure morphism of `AlgebraicGeometry.Space.diagonalChart` over `V`: the counit of the
-adjunction between postcomposition and base change of charts. -/
+/-- The projection `V ×_{X ×_Y X} X ⟶ V` as a morphism of étale charts. -/
 noncomputable abbrev diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -160,8 +161,7 @@ noncomputable abbrev diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (isEtale_selfFibreDiagonal B S hS f het)
     (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).counit.app V
 
-/-- The underlying morphism of the big fppf site of `AlgebraicGeometry.Space.diagonalChartHom` is
-the cartesian projection. -/
+/-- The morphism of schemes underlying `diagonalChartHom` is `diagonalChartProj`. -/
 theorem toOver_map_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -172,16 +172,14 @@ theorem toOver_map_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (isEtale_selfFibreDiagonal B S hS f het)
     (relativelyRepresentable_selfFibreDiagonal B S hS f hsep) V
 
-/-- The complement of the image of the diagonal, as an open subscheme of the scheme underlying a
-chart. -/
+/-- The complement of the image of the diagonal in the chart `V`. -/
 noncomputable def diagonalChartComplementOpens (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) : (chartScheme V).Opens :=
   ⟨(diagonalChartRange B S hS f hsep V)ᶜ,
     (isClopen_diagonalChartRange B S hS f het hsep V).1.isOpen_compl⟩
 
-/-- The complement of the image of the diagonal in a chart, an open subscheme of the scheme
-underlying `V`, read as an étale chart of `X ×_Y X` over `V`. -/
+/-- The complement of the image of the diagonal in `V`, as an étale chart of `X ×_Y X`. -/
 noncomputable def diagonalChartComplement (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -189,7 +187,7 @@ noncomputable def diagonalChartComplement (f : X ⟶ Y) (het : IsEtale B S hS f.
   openChart B S hS (selfFibreSquare B S hS f).1 V
     (diagonalChartComplementOpens B S hS f het hsep V)
 
-/-- The inclusion of `AlgebraicGeometry.Space.diagonalChartComplement` into `V`. -/
+/-- The inclusion of the complement of the image of the diagonal in `V`. -/
 noncomputable def diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -197,8 +195,8 @@ noncomputable def diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS
   openChartInclusion B S hS (selfFibreSquare B S hS f).1 V
     (diagonalChartComplementOpens B S hS f het hsep V)
 
-/-- The underlying morphism of schemes of the inclusion of the complement is the inclusion of the
-open subscheme. -/
+/-- The morphism of schemes underlying `diagonalChartComplementHom` is the inclusion of the open
+subscheme. -/
 theorem toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -208,8 +206,7 @@ theorem toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
       (diagonalChartComplementOpens B S hS f het hsep V).ι :=
   toScheme_map_toOver_map_openChartInclusion B S hS (selfFibreSquare B S hS f).1 V _
 
-/-- The image of the inclusion of the complementary chart is the complement of the image of the
-diagonal. -/
+/-- The image of `diagonalChartComplementHom` is the complement of the image of the diagonal. -/
 theorem range_toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -220,9 +217,9 @@ theorem range_toScheme_toOver_map_diagonalChartComplementHom (f : X ⟶ Y)
   rw [toScheme_toOver_map_diagonalChartComplementHom]
   exact (diagonalChartComplementOpens B S hS f het hsep V).range_ι
 
-/-! ### The pair is a disjoint covering family -/
+/-! ### The covering by the two pieces -/
 
-/-- The inclusion of the base-changed chart is a monomorphism. -/
+/-- The morphism `diagonalChartHom` is a monomorphism. -/
 theorem mono_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -232,7 +229,7 @@ theorem mono_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
   exact inverseImage_isClosedImmersion_le_monomorphisms B S hS _
     (isClosedImmersion_diagonalChartProj B S hS f hsep V)
 
-/-- The inclusion of the complementary chart is a monomorphism. -/
+/-- The morphism `diagonalChartComplementHom` is a monomorphism. -/
 theorem mono_diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -244,7 +241,7 @@ theorem mono_diagonalChartComplementHom (f : X ⟶ Y) (het : IsEtale B S hS f.ho
   exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
     (diagonalChartComplementOpens B S hS f het hsep V).ι)
 
-/-- The image of the structure morphism of the base-changed chart is the image of the diagonal. -/
+/-- The image of `diagonalChartHom` is the image of the diagonal. -/
 private theorem range_toScheme_toOver_map_diagonalChartHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -252,10 +249,10 @@ private theorem range_toScheme_toOver_map_diagonalChartHom (f : X ⟶ Y)
         ((SmallEtale.toOver B S hS (selfFibreSquare B S hS f).1).map
           (diagonalChartHom B S hS f het hsep V))) =
       diagonalChartRange B S hS f hsep V := by
-  rw [toOver_map_diagonalChartHom]
-  rfl
+  exact congrArg (fun k ↦ Set.range ((BigFppfOver.toScheme B S hS).map k))
+    (toOver_map_diagonalChartHom B S hS f het hsep V)
 
-/-- The two pieces of a chart `V` generate a covering sieve of `V` in the small étale topology. -/
+/-- The two pieces of `V` cover `V`. -/
 theorem ofArrows_diagonalChartPair_mem_topology (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1) :
@@ -266,7 +263,7 @@ theorem ofArrows_diagonalChartPair_mem_topology (f : X ⟶ Y) (het : IsEtale B S
           (diagonalChartComplementHom B S hS f het hsep V)) ∈
       SmallEtale.topology B S hS (selfFibreSquare B S hS f).1 V := by
   refine SmallEtale.ofArrows_mem_topology B S hS (selfFibreSquare B S hS f).1 _ _ ?_
-  rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
+  rw [_root_.AlgebraicGeometry.ofArrows_mem_etalePrecoverage_iff]
   refine ⟨fun x ↦ ?_, fun i ↦ etale_toScheme_toOver_map B S hS
     (selfFibreSquare B S hS f).1 _⟩
   by_cases hx : x ∈ diagonalChartRange B S hS f hsep V
@@ -277,8 +274,8 @@ theorem ofArrows_diagonalChartPair_mem_topology (f : X ⟶ Y) (het : IsEtale B S
         (diagonalChartComplementHom B S hS f het hsep V)))
     rwa [range_toScheme_toOver_map_diagonalChartComplementHom]
 
-/-- The two pieces of a chart `V` are disjoint: an étale chart mapping to both of them compatibly
-over `V` is covered by the empty sieve. -/
+/-- The two pieces of `V` are disjoint: a chart that maps to both over `V` is covered by the empty
+family. -/
 theorem bot_mem_topology_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
@@ -301,8 +298,7 @@ theorem bot_mem_topology_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S h
 
 /-! ### Sections over a chart -/
 
-/-- A section of a sheaf of types over an étale chart `V` of `X ×_Y X` is exactly a pair of
-sections over the two clopen pieces the diagonal cuts `V` into. -/
+/-- A section over `V` of a sheaf of sets is a pair of sections over the two pieces of `V`. -/
 theorem existsUnique_section_of_diagonalChartPair (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     {P : (SmallEtale B S hS (selfFibreSquare B S hS f).1)ᵒᵖ ⥤ Type w}

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/EtaleAtPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -11,22 +11,10 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Étaleness at a point of an algebraic space
+# Étale morphisms at a point
 
-A morphism of algebraic spaces over a scheme `S` is étale at a point of its source when its
-restriction to some open neighbourhood of that point is étale.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.IsEtaleAt` is étaleness of a morphism of algebraic spaces at a
-  point of its source.
-
-## Implementation notes
-
-An open neighbourhood of the point is an open subspace of the source, in the sense of
-`AlgebraicGeometry.Space.IsOpenSubspace`, which contains it; containment means that the
-point lies in the image of the induced map `AlgebraicGeometry.Space.pointsMap` of the
-inclusion. The restriction of the morphism is the composite of that inclusion with it.
+A morphism of algebraic spaces is étale at a point if its restriction to an open neighbourhood of
+the point is étale.
 
 ## References
 

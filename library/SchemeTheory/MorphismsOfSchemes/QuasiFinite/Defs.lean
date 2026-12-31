@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,47 +14,25 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteTypePoint
 /-!
 # Quasi-finite morphisms of schemes
 
-A morphism of schemes is quasi-finite at a point when it is of finite type there and its stalk
-map is quasi-finite. It is locally quasi-finite when this holds at every point, and quasi-finite
-when it is moreover quasi-compact.
+A morphism of schemes is quasi-finite at a point if it is of finite type at the point and the stalk
+map is quasi-finite. A morphism is locally quasi-finite if it has Mathlib's properties
+`AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.LocallyQuasiFinite`, and quasi-finite
+if it is in addition quasi-compact.
 
 ## Main definitions
 
-* `AlgebraicGeometry.quasiFiniteAt` expresses that a morphism is quasi-finite at a point.
-* `AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.LocallyQuasiFinite` together
-  express local quasi-finiteness.
-* Adding `AlgebraicGeometry.QuasiCompact` expresses quasi-finiteness.
+* `AlgebraicGeometry.quasiFiniteAt`: a morphism is quasi-finite at a point.
 
 ## Main results
 
-* `AlgebraicGeometry.quasiFiniteAt_iff_exists_affineOpens` identifies `quasiFiniteAt` with
-  the affine-neighbourhood formulation in the source.
-* `AlgebraicGeometry.forall_quasiFiniteAt_iff` identifies local quasi-finiteness with
-  quasi-finiteness at every point.
-
-## Implementation notes
-
-Mathlib's ring-theoretic and scheme-theoretic quasi-finiteness predicates omit the finite-type
-condition. Thus quasi-finiteness at a point is the conjunction of
-`AlgebraicGeometry.finiteTypeAt` and `Scheme.Hom.QuasiFiniteAt`. Similarly, local
-quasi-finiteness is represented by the two typeclasses `LocallyOfFiniteType` and
-`LocallyQuasiFinite`. A quasi-finite morphism has in addition the `QuasiCompact` typeclass. The
-last characterization explicitly uses
-`AlgebraicGeometry.locallyQuasiFinite_iff_isDiscrete_preimage_singleton` to identify
-`LocallyQuasiFinite`, under the local finite-type condition, with discreteness of every
-set-theoretic fiber.
-
-The statement that a morphism is quasi-finite exactly when it is locally quasi-finite and
-quasi-compact is stated with quasi-finiteness as finite type plus discreteness of every fiber and
-local quasi-finiteness as `quasiFiniteAt` at every point. It follows from the two
-characterizations above together with a reassociation of the conjunction.
+* `AlgebraicGeometry.quasiFiniteAt_iff_exists_affineOpens`: the characterization by affine
+  neighbourhoods.
+* `AlgebraicGeometry.forall_quasiFiniteAt_iff`: a morphism is quasi-finite at every point if and
+  only if it is locally quasi-finite.
 
 ## References
 
-* [EGA II, Definition 6.2.3]
 * [Stacks Project, Tag 01TD](https://stacks.math.columbia.edu/tag/01TD)
-* [Stacks Project, Tag 01TJ](https://stacks.math.columbia.edu/tag/01TJ)
-* [Stacks Project, Tag 01TK](https://stacks.math.columbia.edu/tag/01TK)
 -/
 
 @[expose] public section
@@ -64,15 +43,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is quasi-finite at `x` if it is of finite type at `x` and its
-stalk map at `x` is quasi-finite. -/
+/-- **Stacks 01TD, (1).** A morphism of schemes is *quasi-finite at* `x` if it is of finite type at
+`x` and its stalk map at `x` is quasi-finite. -/
 @[stacks 01TD "part (1)"]
 public abbrev quasiFiniteAt {X S : Scheme.{u}} (f : X ⟶ S) (x : X) : Prop :=
   AlgebraicGeometry.finiteTypeAt f x ∧ f.QuasiFiniteAt x
 
-/-- Quasi-finiteness at a point is equivalently witnessed on compatible affine
-neighbourhoods by a finite-type ring map which is quasi-finite at the corresponding
-prime. -/
+/-- A morphism is quasi-finite at `x` if and only if the ring map of affine open neighbourhoods of
+`x` and of its image is of finite type and quasi-finite at the prime of `x`. -/
 @[stacks 01TD "part (1), affine-neighbourhood characterization"]
 public theorem quasiFiniteAt_iff_exists_affineOpens
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
@@ -108,7 +86,8 @@ add_to_stacks 01TD "the fiber-isolation condition in parts (2) and (3)"
 add_to_stacks 01TD "the quasi-compact condition in part (3)"
   AlgebraicGeometry.QuasiCompact
 
-/-- Finite type at a point, unfolded to its affine-neighbourhood form. -/
+/-- A morphism is of finite type at a point if and only if the ring map of affine open
+neighbourhoods is of finite type. -/
 private lemma finiteTypeAt_iff_exists_affineOpens
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
     AlgebraicGeometry.finiteTypeAt f x ↔
@@ -117,15 +96,15 @@ private lemma finiteTypeAt_iff_exists_affineOpens
         (f.appLE U V hVU).hom.FiniteType := by
   simp only [AlgebraicGeometry.finiteTypeAt]
 
-/-- Finite type ring maps are stable under composition with a principal localization of the
-source. -/
+/-- Ring maps of finite type remain so if the source is replaced by a ring of which it is a
+localization at one element. -/
 private lemma finiteType_stableUnderCompositionWithLocalizationAwaySource :
     RingHom.StableUnderCompositionWithLocalizationAwaySource @RingHom.FiniteType :=
   (RingHom.finiteType_stableUnderComposition.stableUnderCompositionWithLocalizationAway
     RingHom.finiteType_holdsForLocalizationAway).left
 
-/-- A morphism is quasi-finite at every point exactly when it is locally of finite type
-and locally quasi-finite. -/
+/-- **Stacks 01TD, (2).** A morphism is quasi-finite at every point if and only if it is locally of
+finite type and locally quasi-finite. -/
 @[stacks 01TD "part (2), pointwise characterization"]
 public theorem forall_quasiFiniteAt_iff {X S : Scheme.{u}} (f : X ⟶ S) :
     (∀ x, quasiFiniteAt f x) ↔

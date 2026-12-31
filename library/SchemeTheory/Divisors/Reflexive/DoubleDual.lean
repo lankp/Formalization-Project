@@ -2,35 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Reflexive/DoubleDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.Divisors.Reflexive.Basic
 
 /-!
 # The canonical map to the double dual, and reflexive modules
 
-For an `𝒪_X`-module `F` on a scheme, the canonical evaluation map `j : F ⟶ F^∨∨` sends a local
-section `f` of `F` over `U` to the morphism `F^∨|_U ⟶ 𝒪_U` which evaluates a local functional
-at `f`.  The module `F` is *reflexive* when `j` is an isomorphism. A reflexive module on an
-integral scheme is torsion free.
+For an `𝒪_X`-module `F` on a scheme, the canonical map `j : F ⟶ F^∨∨` sends a local section `f` of
+`F` over `U` to the morphism `F^∨|_U ⟶ 𝒪_U` which evaluates a local functional at `f`. The module
+`F` is *reflexive* when `j` is an isomorphism. A reflexive module on an integral scheme is torsion
+free ([Stacks, Tag 0AY2]).
 
 ## Main definitions
 
-* `evalHom F f`: evaluation at the local section `f`, a morphism `F^∨|_U ⟶ 𝒪_U`.
-* `toDoubleDual F`: the canonical map `F ⟶ F^∨∨`, with its defining local formula
-  `toDoubleDual_dualPairing`.
-* `IsReflexive F`: the canonical map `toDoubleDual F` is an isomorphism.
-
-## Implementation notes
-
-The evaluation map is constructed directly, not through the tensor--internal-Hom adjunction:
-over an open `U` and at an object `W` of the slice site over `U`, the component of
-`toDoubleDual F f` sends a functional `lam` on `F|_{W.left}` to `lam` evaluated at the
-restriction of `f`.  Reflexivity is stated using this specific map, not the existence of some
-isomorphism with the double dual.
+* `evalHom`
+* `toDoubleDual`: the canonical evaluation map `j : F ⟶ F^∨∨` of a module on a scheme
 
 ## References
 
@@ -61,10 +51,8 @@ public theorem evalAt_add (F : X.Modules) {V : X.Opens} (lam mu : Γ(dualSheaf F
 
 /-- Evaluation is linear in the functional. -/
 public theorem evalAt_smul (F : X.Modules) {V : X.Opens} (a : Γ(X, V))
-    (lam : Γ(dualSheaf F, V)) (x : Γ(F, V)) : evalAt F (a • lam) x = a • evalAt F lam x := by
-  have h : evalAt F (a • lam) x = X.presheaf.map (𝟙 (op V)) a • evalAt F lam x := rfl
-  rw [h, X.presheaf.map_id]
-  rfl
+    (lam : Γ(dualSheaf F, V)) (x : Γ(F, V)) : evalAt F (a • lam) x = a • evalAt F lam x :=
+  congrArg (· • evalAt F lam x) (ConcreteCategory.congr_hom (X.presheaf.map_id (op V)) a)
 
 /-- Evaluation is additive in the section. -/
 public theorem evalAt_add_right (F : X.Modules) {V : X.Opens} (lam : Γ(dualSheaf F, V))
@@ -127,38 +115,30 @@ public theorem evalHom_restrict (F : X.Modules) {U V : X.Opens} (hle : V ≤ U) 
   change evalAt F (V := W.left) lam
       (F.presheaf.map W.hom.op (F.presheaf.map (homOfLE hle).op f)) =
     evalAt F (V := W.left) lam (F.presheaf.map (W.hom ≫ homOfLE hle).op f)
-  rw [← F.presheaf.map_comp_apply]
-  rfl
+  exact congrArg (evalAt F (V := W.left) lam) (F.presheaf.map_comp_apply _ _ f).symm
+
+/-- Evaluation at a sum of sections. -/
+public theorem evalHom_add (F : X.Modules) {U : X.Opens} (f g : Γ(F, U)) :
+    evalHom F (f + g) = evalHom F f + evalHom F g :=
+  dualPairing_ext (F := dualSheaf F) fun W lam =>
+    (congrArg (evalAt F (V := W.left) lam) (map_add (F.presheaf.map W.hom.op).hom f g)).trans
+      (evalAt_add_right F (V := W.left) lam _ _)
+
+/-- Evaluation at a multiple of a section. -/
+public theorem evalHom_smul (F : X.Modules) {U : X.Opens} (a : Γ(X, U)) (f : Γ(F, U)) :
+    (evalHom F (a • f) : Γ(dualSheaf (dualSheaf F), U)) =
+      a • (show Γ(dualSheaf (dualSheaf F), U) from evalHom F f) :=
+  dualPairing_ext (F := dualSheaf F) fun W lam =>
+    (congrArg (evalAt F (V := W.left) lam) (Scheme.Modules.map_smul F W.hom a f)).trans
+      (evalAt_smul_right F (V := W.left) _ lam _)
 
 /-- The canonical evaluation map `j : F ⟶ F^∨∨` of a module on a scheme. -/
 public noncomputable def toDoubleDual (F : X.Modules) : F ⟶ dualSheaf (dualSheaf F) where
   val :=
     { app := fun U => ModuleCat.homAddEquiv.symm
         { toFun := fun f => evalHom F (U := U.unop) f
-          map_add' := fun f g => by
-            refine PresheafOfModules.hom_ext fun W =>
-              ModuleCat.hom_ext (LinearMap.ext fun lam => ?_)
-            have h1 : F.presheaf.map W.unop.hom.op (f + g) =
-                F.presheaf.map W.unop.hom.op f + F.presheaf.map W.unop.hom.op g :=
-              map_add _ _ _
-            have h2 := evalAt_add_right F (V := W.unop.left) lam
-              (F.presheaf.map W.unop.hom.op f) (F.presheaf.map W.unop.hom.op g)
-            change evalAt F (V := W.unop.left) lam
-                (F.presheaf.map W.unop.hom.op (f + g)) = _
-            rw [h1, h2]
-            rfl
-          map_smul' := fun a f => by
-            refine PresheafOfModules.hom_ext fun W =>
-              ModuleCat.hom_ext (LinearMap.ext fun lam => ?_)
-            have h1 : F.presheaf.map W.unop.hom.op (a • f) =
-                X.presheaf.map W.unop.hom.op a • F.presheaf.map W.unop.hom.op f :=
-              Scheme.Modules.map_smul F _ a f
-            have h2 := evalAt_smul_right F (X.presheaf.map W.unop.hom.op a) lam
-              (F.presheaf.map W.unop.hom.op f)
-            change evalAt F (V := W.unop.left) lam
-                (F.presheaf.map W.unop.hom.op (a • f)) = _
-            rw [h1, h2]
-            rfl }
+          map_add' := evalHom_add F
+          map_smul' := evalHom_smul F }
       naturality := fun {U V} i => by
         refine ModuleCat.hom_ext (LinearMap.ext fun f => ?_)
         have hle : V.unop ≤ U.unop := leOfHom i.unop

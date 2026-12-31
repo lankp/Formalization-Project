@@ -157,6 +157,15 @@ distinguished. -/
 lemma hypersurfaceTriangle_distinguished : hypersurfaceTriangle P ν ∈ distTriang _ :=
   twoStepTriangle_distinguished _ _ _
 
+/-- The second morphism $\mathcal T_{R/A} \to R$ of the triangle of a hypersurface induces
+$H^0(\mathcal T_{R/A}) \cong R$. -/
+@[reassoc]
+lemma homologyFunctor_map_hypersurfaceTriangle_mor₂ :
+    (homologyFunctor _ 0).map (hypersurfaceTriangle P ν).mor₂ ≫
+        (singleFunctorCompHomologyFunctorIso _ 0).hom.app (diagonalModule k R) =
+      (diagonalBaseChangeHomologyZeroIso P).hom :=
+  homologyFunctor_map_twoStepTriangle_mor₂ _ _ _
+
 /-- The connecting morphism of the triangle of a hypersurface is the class
 $\nu[2] \circ \theta_{R/A}$. -/
 private lemma twoStepConnectingHom_diagonalBaseChange :
@@ -177,7 +186,7 @@ private lemma twoStepConnectingHom_diagonalBaseChange :
     (by rw [CategoryTheory.Functor.map_id, Category.id_comp, homologyNegOneIsoDiagonal,
       Iso.trans_hom])
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] at h₁ h₂
-  rw [← h₂, h₁]
+  rw [← h₂, h₁, ← conormalConnectingHom_eq_twoStepConnectingHom]
   exact (conormalExtClass_hom P ν.toLinearMap).symm
 
 /-- The third morphism of the triangle of a hypersurface is $\chi = \nu[2] \circ \theta_{R/A}$, up
@@ -186,7 +195,7 @@ lemma hypersurfaceTriangle_mor₃ :
     (hypersurfaceTriangle P ν).mor₃ ≫ (shiftFunctorAdd'
       (DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) (1 : ℤ) 1 2 (by lia)).inv.app _ =
         (conormalExtClass P ν.toLinearMap).hom :=
-  twoStepConnectingHom_diagonalBaseChange P ν
+  (twoStepConnectingHom_eq _ _ _).symm.trans (twoStepConnectingHom_diagonalBaseChange P ν)
 
 end Triangle
 

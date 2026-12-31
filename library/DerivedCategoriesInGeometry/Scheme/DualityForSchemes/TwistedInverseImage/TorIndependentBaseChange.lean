@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/TorIndependentBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import Preliminaries.Categories.Adjunction.PushedForwardTwistedBaseChange
 public import Preliminaries.Categories.Adjunction.LiftedConjugate
 public import Preliminaries.Categories.Adjunction.RestrictMates
 
@@ -25,32 +24,31 @@ v          v
 Y' --g---> Y
 ```
 
-the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of [Stacks, Tag 0A9K] is, up to the identification
-of iterated mates with conjugates, the base change map `Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` of derived
-direct image on `D_QCoh`. Hence `ξ` is invertible as soon as that base change map is.
+the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of [Stacks, Tag 0A9K] is the conjugate of the base
+change map `Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` on `D_QCoh`.  So `ξ` is invertible if the base change map
+is.
 
 ## Main definitions
 
-* `DCAG.Duality.quasiCoherentDerivedBaseChange` — the base change map
-  `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on the quasi-coherent derived categories, the mate of the
-  comparison of derived direct images around the square.
+* `DCAG.Duality.quasiCoherentDerivedBaseChange`: the base change map
+  `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on `D_QCoh`.
 
 ## Main results
 
-* `DCAG.Duality.isIso_twistedInverseImagePushforwardBaseChange_of_isIso` — `ξ` is invertible
-  when the base change map is.
-* `DCAG.Duality.quasiCoherentDerivedPushforwardSquareIso_hom_eq` — the same on `D_QCoh`, for the
-  restricted adjunctions.
-* `DCAG.Duality.derivedPushforwardSquareIso_hom_eq` — the comparison of derived direct images
-  around a commutative square is the conjugate of the comparison of the derived pullbacks.
-* `DCAG.Duality.quasiCoherentDerivedAdjunction_unit_app_hom`,
-  `DCAG.Duality.quasiCoherentDerivedAdjunction_counit_app_hom` — the unit and counit of the
-  restricted adjunction are the ambient ones.
+* `DCAG.Duality.derivedPushforwardSquareIso_hom_eq`,
+  `DCAG.Duality.quasiCoherentDerivedPushforwardSquareIso_hom_eq`: the isomorphism
+  `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` is the conjugate of the one of the composite derived pullbacks.
+* `DCAG.Duality.twistedInverseImagePushforwardBaseChange_eq_conjugateEquiv`: `ξ` is the conjugate of
+  the base change map.
+* `DCAG.Duality.isIso_twistedInverseImagePushforwardBaseChange_of_isIso`: `ξ` is invertible if the
+  base change map is.
+
+## References
+
+* [Stacks Project, Tag 0A9K](https://stacks.math.columbia.edu/tag/0A9K)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -81,7 +79,8 @@ variable {X' X Y' Y : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
     ((DerivedCategory.homologyFunctor X'.Modules i).obj
       ((derivedPullback g').obj K.obj)).IsQuasicoherent)
 
-/-- The counit of the restricted adjunction `Lf^* ⊣ Rf_*` on `D_QCoh` is the ambient counit. -/
+/-- The counit of the adjunction `Lf^* ⊣ Rf_*` on `D_QCoh` is the one of the adjunction on `D(𝒪)`.
+-/
 theorem quasiCoherentDerivedAdjunction_counit_app_hom {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hpull : ∀ (K : quasiCoherentDerivedCategory Y) (i : ℤ),
       ((DerivedCategory.homologyFunctor X.Modules i).obj
@@ -98,20 +97,19 @@ theorem quasiCoherentDerivedAdjunction_counit_app_hom {X Y : Scheme.{u}} (f : X 
     (DerivedPushforward.quasiCoherentDerivedPushforwardCompιIso f hpush).symm K
   simp only [Iso.symm_inv] at h
   refine h.trans ?_
-  change 𝟙 _ ≫ (derivedPullback f).map (𝟙 _) ≫ _ = _
+  change 𝟙 _ ≫ (derivedPullback f).map (𝟙 _) ≫ (derivedAdjunction f).counit.app K.obj = _
   rw [CategoryTheory.Functor.map_id, Category.id_comp, Category.id_comp]
-  rfl
 
-/-- **The composition isomorphism of derived direct image is the conjugate of that of derived
-pullback.** -/
+/-- **The isomorphism `Rf₁_* ⋙ Rf₂_* ≅ R(f₁ ≫ f₂)_*` is the conjugate of the inverse of the one of
+the derived pullbacks.** -/
 theorem derivedPushforwardCompIso_hom_eq {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z) :
     (derivedPushforwardCompIso f₁ f₂).hom =
       conjugateEquiv ((derivedAdjunction f₂).comp (derivedAdjunction f₁))
         (derivedAdjunction (f₁ ≫ f₂)) (derivedPullbackCompIso f₁ f₂).inv :=
   DCAG.CategoryTheory.rightAdjointUniq_ofNatIsoLeft_left_hom _ _ _
 
-/-- The inverse of the composition isomorphism of derived direct image is the conjugate of the
-composition isomorphism of derived pullback. -/
+/-- The inverse of `Rf₁_* ⋙ Rf₂_* ≅ R(f₁ ≫ f₂)_*` is the conjugate of the isomorphism of the derived
+pullbacks. -/
 theorem derivedPushforwardCompIso_inv_eq {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y) (f₂ : Y ⟶ Z) :
     (derivedPushforwardCompIso f₁ f₂).inv =
       conjugateEquiv (derivedAdjunction (f₁ ≫ f₂))
@@ -120,23 +118,23 @@ theorem derivedPushforwardCompIso_inv_eq {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y) (
   rw [← cancel_epi (derivedPushforwardCompIso f₁ f₂).hom, Iso.hom_inv_id,
     derivedPushforwardCompIso_hom_eq, conjugateEquiv_comp, Iso.hom_inv_id, conjugateEquiv_id]
 
-/-- **Transport of derived direct image along an equality of morphisms is the conjugate of
-transport of derived pullback.** -/
+/-- For equal morphisms, the isomorphism of the derived direct images is the conjugate of the one of
+the derived pullbacks. -/
 theorem eqToHom_derivedPushforward_eq {X Y : Scheme.{u}} {h₁ h₂ : X ⟶ Y} (e : h₁ = h₂) :
-    eqToHom (congrArg (fun h : X ⟶ Y => derivedPushforward h) e) =
+    eqToHom (congrArg (fun h : X ⟶ Y ↦ derivedPushforward h) e) =
       conjugateEquiv (derivedAdjunction h₁) (derivedAdjunction h₂)
-        (eqToHom (congrArg (fun h : X ⟶ Y => derivedPullback h) e.symm)) := by
+        (eqToHom (congrArg (fun h : X ⟶ Y ↦ derivedPullback h) e.symm)) := by
   subst e
   simp only [eqToHom_refl, conjugateEquiv_id]
 
-/-- **The comparison of derived direct images around a commutative square is the conjugate of
-the comparison of the derived pullbacks.** -/
+/-- **The isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` of a commutative square is the conjugate of the
+isomorphism of the composite derived pullbacks.** -/
 theorem derivedPushforwardSquareIso_hom_eq (w : g' ≫ f = f' ≫ g) :
     (derivedPushforwardSquareIso g' f' f g w).hom =
       conjugateEquiv ((derivedAdjunction f).comp (derivedAdjunction g'))
         ((derivedAdjunction g).comp (derivedAdjunction f'))
         ((derivedPullbackCompIso f' g).hom ≫
-          eqToHom (congrArg (fun h : X' ⟶ Y => derivedPullback h) w.symm) ≫
+          eqToHom (congrArg (fun h : X' ⟶ Y ↦ derivedPullback h) w.symm) ≫
             (derivedPullbackCompIso g' f).inv) := by
   rw [derivedPushforwardSquareIso, Iso.trans_hom, Iso.trans_hom, Iso.symm_hom, eqToIso.hom,
     derivedPushforwardCompIso_hom_eq, eqToHom_derivedPushforward_eq,
@@ -144,8 +142,7 @@ theorem derivedPushforwardSquareIso_hom_eq (w : g' ≫ f = f' ≫ g) :
     conjugateEquiv_comp, conjugateEquiv_comp, Category.assoc]
   exact w
 
-/-- The underlying morphism of the image of `φ` under the restricted derived pullback
-`quasiCoherentDerivedPullback h hpull` is its image under `derivedPullback h`. -/
+/-- The derived pullback on `D_QCoh` acts on morphisms as the one on `D(𝒪)`. -/
 theorem quasiCoherentDerivedPullback_map_hom {X Y : Scheme.{u}} (h : X ⟶ Y)
     (hpull : ∀ (K : quasiCoherentDerivedCategory Y) (i : ℤ),
       ((DerivedCategory.homologyFunctor X.Modules i).obj
@@ -154,40 +151,40 @@ theorem quasiCoherentDerivedPullback_map_hom {X Y : Scheme.{u}} (h : X ⟶ Y)
     ((quasiCoherentDerivedPullback h hpull).map φ).hom = (derivedPullback h).map φ.hom :=
   rfl
 
-/-- The component at `d` of the comparison `quasiCoherentDerivedPushforwardSquareIso` has as
-underlying morphism the component of `derivedPushforwardSquareIso` at `d.obj`. -/
+/-- The isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` on `D_QCoh` has the components of the one on
+`D(𝒪)`. -/
 theorem quasiCoherentDerivedPushforwardSquareIso_hom_app_hom (w : g' ≫ f = f' ≫ g)
     (d : quasiCoherentDerivedCategory X') :
     ((quasiCoherentDerivedPushforwardSquareIso g' f' f g hpushg' hpushf hpushf' hpushg w).hom.app
       d).hom = (derivedPushforwardSquareIso g' f' f g w).hom.app d.obj :=
   rfl
 
-/-- The component at `K` of `(quasiCoherentDerivedPullbackCompIso f₁ f₂).hom` has as underlying
-morphism the component of `(derivedPullbackCompIso f₁ f₂).hom` at `K.obj`. -/
+/-- The isomorphism `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` on `D_QCoh` has the components of the one on
+`D(𝒪)`. -/
 theorem quasiCoherentDerivedPullbackCompIso_hom_app_hom {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y)
     (f₂ : Y ⟶ Z) (K : quasiCoherentDerivedCategory Z) :
     ((quasiCoherentDerivedPullbackCompIso f₁ f₂).hom.app K).hom =
       (derivedPullbackCompIso f₁ f₂).hom.app K.obj :=
   rfl
 
-/-- The component at `K` of `(quasiCoherentDerivedPullbackCompIso f₁ f₂).inv` has as underlying
-morphism the component of `(derivedPullbackCompIso f₁ f₂).inv` at `K.obj`. -/
+/-- The inverse of `Lf₂^* ⋙ Lf₁^* ≅ L(f₁ ≫ f₂)^*` on `D_QCoh` has the components of the one on
+`D(𝒪)`. -/
 theorem quasiCoherentDerivedPullbackCompIso_inv_app_hom {X Y Z : Scheme.{u}} (f₁ : X ⟶ Y)
     (f₂ : Y ⟶ Z) (K : quasiCoherentDerivedCategory Z) :
     ((quasiCoherentDerivedPullbackCompIso f₁ f₂).inv.app K).hom =
       (derivedPullbackCompIso f₁ f₂).inv.app K.obj :=
   rfl
 
-/-- The component at `K` of `(quasiCoherentDerivedPullbackCongr e).inv` has as underlying
-morphism the transport along `e.symm` of `(derivedPullback h).obj K.obj`. -/
+/-- For equal morphisms, the inverse of the isomorphism of the derived pullbacks on `D_QCoh` has the
+components `eqToHom`. -/
 theorem quasiCoherentDerivedPullbackCongr_inv_app_hom {X Y : Scheme.{u}} {h₁ h₂ : X ⟶ Y}
     (e : h₁ = h₂) (K : quasiCoherentDerivedCategory Y) :
     ((quasiCoherentDerivedPullbackCongr e).inv.app K).hom =
-      eqToHom (congrArg (fun h : X ⟶ Y => (derivedPullback h).obj K.obj) e.symm) :=
+      eqToHom (congrArg (fun h : X ⟶ Y ↦ (derivedPullback h).obj K.obj) e.symm) :=
   rfl
 
-/-- The restricted adjunction `Lf^* ⊣ Rf_*` on `D_QCoh` corresponds on counits to the ambient
-one, through the identity commutation isomorphisms of the restrictions. -/
+/-- The adjunctions `Lf^* ⊣ Rf_*` on `D_QCoh` and on `D(𝒪)` correspond on counits under the
+inclusion. -/
 theorem counit_comm_quasiCoherentDerivedAdjunction {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hpull : ∀ (K : quasiCoherentDerivedCategory Y) (i : ℤ),
       ((DerivedCategory.homologyFunctor X.Modules i).obj
@@ -204,28 +201,27 @@ theorem counit_comm_quasiCoherentDerivedAdjunction {X Y : Scheme.{u}} (f : X ⟶
         (derivedAdjunction f).counit.app ((ObjectProperty.ι _).obj K) :=
   CategoryTheory.counit_comm_restrictFullyFaithful (derivedAdjunction f) _ _ _ _ K
 
-/-- The square of composite derived pullbacks on `D_QCoh` has the ambient components. -/
+/-- For a commutative square, the isomorphism of the composite derived pullbacks on `D_QCoh` has the
+components of the one on `D(𝒪)`. -/
 theorem squareCompositeIso_quasiCoherentDerivedPullbackCompIso_hom_app_hom (w : g' ≫ f = f' ≫ g)
     (K : quasiCoherentDerivedCategory Y) :
     ((DCAG.AffineProjectionFormula.squareCompositeIso (quasiCoherentDerivedPullbackCompIso f' g)
       (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr w)).hom.app
         K).hom =
       ((derivedPullbackCompIso f' g).hom ≫
-        eqToHom (congrArg (fun h : X' ⟶ Y => derivedPullback h) w.symm) ≫
+        eqToHom (congrArg (fun h : X' ⟶ Y ↦ derivedPullback h) w.symm) ≫
           (derivedPullbackCompIso g' f).inv).app K.obj := by
   have e : ((derivedPullbackCompIso f' g).hom ≫
-      eqToHom (congrArg (fun h : X' ⟶ Y => derivedPullback h) w.symm) ≫
+      eqToHom (congrArg (fun h : X' ⟶ Y ↦ derivedPullback h) w.symm) ≫
         (derivedPullbackCompIso g' f).inv).app K.obj =
       (derivedPullbackCompIso f' g).hom.app K.obj ≫
-        eqToHom (congrArg (fun h : X' ⟶ Y => (derivedPullback h).obj K.obj) w.symm) ≫
+        eqToHom (congrArg (fun h : X' ⟶ Y ↦ (derivedPullback h).obj K.obj) w.symm) ≫
           (derivedPullbackCompIso g' f).inv.app K.obj := by
     rw [NatTrans.comp_app, NatTrans.comp_app, eqToHom_app]
-  rw [e]
-  rfl
+  exact e.symm
 
-/-- **The comparison of derived direct images around a commutative square on `D_QCoh` is the
-conjugate of the comparison of the composite derived pullbacks**, in the shape of
-`DCAG.CategoryTheory.BaseChange.composedPushforwardSquare`. -/
+/-- **The isomorphism `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` on `D_QCoh` is the conjugate of the isomorphism
+of the composite derived pullbacks.** -/
 theorem quasiCoherentDerivedPushforwardSquareIso_hom_eq (w : g' ≫ f = f' ≫ g) :
     (quasiCoherentDerivedPushforwardSquareIso g' f' f g hpushg' hpushf hpushf' hpushg w).hom =
       (DCAG.CategoryTheory.BaseChange.composedPushforwardSquare
@@ -239,12 +235,11 @@ theorem quasiCoherentDerivedPushforwardSquareIso_hom_eq (w : g' ≫ f = f' ≫ g
   ObjectProperty.eq_conjugateEquiv_restrict_comp (derivedAdjunction f) (derivedAdjunction f')
     (derivedAdjunction g) (derivedAdjunction g') _ hpushf _ hpushf' _ hpushg _ hpushg' _ _
     (squareCompositeIso_quasiCoherentDerivedPullbackCompIso_hom_app_hom g' f' f g w) _
-    (fun d => (quasiCoherentDerivedPushforwardSquareIso_hom_app_hom g' f' f g hpushg' hpushf
+    (fun d ↦ (quasiCoherentDerivedPushforwardSquareIso_hom_app_hom g' f' f g hpushg' hpushf
       hpushf' hpushg w d).trans (by rw [derivedPushforwardSquareIso_hom_eq]))
 
-/-- **The base change map of derived direct image on `D_QCoh`**, `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*`
-for a commutative square: the mate, under `Lg^* ⊣ Rg_*` and `L(g')^* ⊣ Rg'_*`, of the comparison
-`Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*` of derived direct images around the square. -/
+/-- **The base change map `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on `D_QCoh`** of a commutative square: the
+mate, for `Lg^* ⊣ Rg_*` and `L(g')^* ⊣ Rg'_*`, of `Rg'_* ⋙ Rf_* ≅ Rf'_* ⋙ Rg_*`. -/
 def quasiCoherentDerivedBaseChange (w : g' ≫ f = f' ≫ g) :
     TwoSquare (quasiCoherentDerivedPushforward f hpushf) (quasiCoherentDerivedPullback g' hpullg')
       (quasiCoherentDerivedPullback g hpullg) (quasiCoherentDerivedPushforward f' hpushf') :=
@@ -252,8 +247,8 @@ def quasiCoherentDerivedBaseChange (w : g' ≫ f = f' ≫ g) :
     (quasiCoherentDerivedAdjunction g hpullg hpushg)).symm
       (quasiCoherentDerivedPushforwardSquareIso g' f' f g hpushg' hpushf hpushf' hpushg w).hom
 
-/-- **The base change map of derived direct image on `D_QCoh` is the horizontal mate of the
-comparison of the composite derived pullbacks**, `DCAG.CategoryTheory.BaseChange.twoSquare`. -/
+/-- **The base change map on `D_QCoh` is the mate, for `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the
+isomorphism of the composite derived pullbacks.** -/
 theorem quasiCoherentDerivedBaseChange_eq_twoSquare (w : g' ≫ f = f' ≫ g) :
     quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg
       (isQuasicoherent_homology_derivedPullback' g) (isQuasicoherent_homology_derivedPullback' g')
@@ -273,9 +268,9 @@ theorem quasiCoherentDerivedBaseChange_eq_twoSquare (w : g' ≫ f = f' ≫ g) :
 variable [(quasiCoherentDerivedPushforward f hpushf).IsLeftAdjoint]
   [(quasiCoherentDerivedPushforward f' hpushf').IsLeftAdjoint]
 
-/-- **`ξ` is the conjugate of the base change map**: under the composite adjunctions
-`L(g')^* ⋙ Rf'_* ⊣ a' ⋙ Rg'_*` and `Rf_* ⋙ Lg^* ⊣ Rg_* ⋙ a`, the transformation
-`ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` corresponds to `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*`. -/
+/-- **The transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` is the conjugate of the base change map
+`Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*`** for the composite adjunctions `L(g')^* ⋙ Rf'_* ⊣ a' ⋙ Rg'_*` and
+`Rf_* ⋙ Lg^* ⊣ Rg_* ⋙ a`. -/
 theorem twistedInverseImagePushforwardBaseChange_eq_conjugateEquiv (sq : IsPullback g' f' f g) :
     twistedInverseImagePushforwardBaseChange g' f' f g hpushg' hpushf hpushf' hpushg sq =
       conjugateEquiv ((quasiCoherentDerivedAdjunction g' hpullg' hpushg').comp
@@ -285,13 +280,13 @@ theorem twistedInverseImagePushforwardBaseChange_eq_conjugateEquiv (sq : IsPullb
         (quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg hpullg hpullg'
           sq.w) := by
   rw [← iterated_mateEquiv_conjugateEquiv]
-  exact (congrArg (fun γ => (mateEquiv (twistedInverseImageAdjunction f' hpushf')
+  exact (congrArg (fun γ ↦ (mateEquiv (twistedInverseImageAdjunction f' hpushf')
     (twistedInverseImageAdjunction f hpushf) γ))
       ((mateEquiv (quasiCoherentDerivedAdjunction g' hpullg' hpushg')
         (quasiCoherentDerivedAdjunction g hpullg hpushg)).apply_symm_apply _)).symm
 
-/-- **`ξ` is invertible as soon as the base change map of derived direct image is.** This is the
-proof of [Stacks, Tag 0A9K] from the invertibility of the base change map. -/
+/-- **`ξ` is invertible if the base change map of derived direct image is.**  See also [Stacks, Tag
+0A9K]. -/
 theorem isIso_twistedInverseImagePushforwardBaseChange_of_isIso (sq : IsPullback g' f' f g)
     [IsIso (quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg hpullg hpullg'
       sq.w)] :

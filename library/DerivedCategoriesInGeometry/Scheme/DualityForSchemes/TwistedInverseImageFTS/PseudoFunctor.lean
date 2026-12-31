@@ -1,12 +1,15 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/PseudoFunctor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.ClosureCompactification
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.CompositionComparison
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonCanonical
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonComp
 public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangeVerticalPasting
 
@@ -14,20 +17,44 @@ public import Preliminaries.Categories.Adjunction.RightAdjointBaseChangeVertical
 # The upper shriek functors form a pseudo functor
 
 Draft.
+
+## References
+
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
+* [Stacks Project, Tag 0ATQ](https://stacks.math.columbia.edu/tag/0ATQ)
+* [Stacks Project, Tag 0ATR](https://stacks.math.columbia.edu/tag/0ATR)
+* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
+* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
 universe u
 
 namespace DCAG.Duality
+
+/-- The derived pullback `Lf^*` on complexes with quasi-coherent cohomology. -/
+local notation "pb[" f "]" => quasiCoherentDerivedPullback' f
+
+/-- The twisted inverse image, the right adjoint of `Rf_*`. -/
+local notation "tw[" f "]" =>
+  twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+
+/-- The isomorphism of the twisted inverse images along equal morphisms. -/
+local notation "twCongr[" h "]" =>
+  twistedInverseImageCongr h (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+
+/-- The isomorphism of the twisted inverse image along `f ≫ g` with the composite. -/
+local notation "twComp[" f ", " g "]" =>
+  twistedInverseImageCompIso f g (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
 
 /-! ### Vertical pasting of the comparisons of composite derived pullbacks -/
 
@@ -52,20 +79,19 @@ private theorem vpaste_chase {C C' : Type*} [Category C] [Category C'] (F : C' �
     Category.assoc, ← F.map_comp_assoc Ci, hC, F.map_id, Category.id_comp, reassoc_of% e₂,
     ← reassoc_of% a₃, reassoc_of% hP, hE]
 
-/-- **Vertical pasting of the comparisons of composite derived pullbacks around two commutative
-squares**, in the ambient spelling: the comparison around the outer rectangle along the composites
-`f₁ ≫ f₂` and `f₁' ≫ f₂'` is the pasting of the comparisons of the two squares. -/
+/-- For two commutative squares pasted vertically, the comparison of composite derived pullbacks
+around the outer rectangle is the pasting of those of the two squares. -/
 theorem derivedPullbackSquare_vpaste_app (w₁ : t ≫ f₁ = f₁' ≫ m) (w₂ : m ≫ f₂ = f₂' ≫ s)
     (w : t ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ s) (K : DerivedCategory Y.Modules) :
     (derivedPullbackCompIso (f₁' ≫ f₂') s).hom.app K ≫
-        eqToHom (congrArg (fun h : X' ⟶ Y => (derivedPullback h).obj K) w.symm) ≫
+        eqToHom (congrArg (fun h : X' ⟶ Y ↦ (derivedPullback h).obj K) w.symm) ≫
         (derivedPullbackCompIso t (f₁ ≫ f₂)).inv.app K =
       (derivedPullbackCompIso f₁' f₂').inv.app ((derivedPullback s).obj K) ≫
         (derivedPullback f₁').map ((derivedPullbackCompIso f₂' s).hom.app K ≫
-          eqToHom (congrArg (fun h : M' ⟶ Y => (derivedPullback h).obj K) w₂.symm) ≫
+          eqToHom (congrArg (fun h : M' ⟶ Y ↦ (derivedPullback h).obj K) w₂.symm) ≫
           (derivedPullbackCompIso m f₂).inv.app K) ≫
         (derivedPullbackCompIso f₁' m).hom.app ((derivedPullback f₂).obj K) ≫
-        eqToHom (congrArg (fun h : X' ⟶ M => (derivedPullback h).obj ((derivedPullback f₂).obj K))
+        eqToHom (congrArg (fun h : X' ⟶ M ↦ (derivedPullback h).obj ((derivedPullback f₂).obj K))
           w₁.symm) ≫
         (derivedPullbackCompIso t f₁).inv.app ((derivedPullback f₂).obj K) ≫
         (derivedPullback t).map ((derivedPullbackCompIso f₁ f₂).hom.app K) := by
@@ -79,18 +105,18 @@ theorem derivedPullbackSquare_vpaste_app (w₁ : t ≫ f₁ = f₁' ≫ m) (w₂
     (derivedPullbackCompIso_assoc_app f₁' f₂' s K) (Iso.inv_hom_id_app _ _)
     (eqToHom_trans _ _)
 
-/-- **Vertical pasting of the comparisons of composite derived pullbacks on `D_QCoh`**: for two
+/-- Vertical pasting of the comparisons of composite derived pullbacks on `D_QCoh`: for two
 commutative squares placed one above the other, the comparison around the outer square along the
 composites `f₁ ≫ f₂` and `f₁' ≫ f₂'` is the pasting of the two inner ones. -/
 theorem quasiCoherentPullbackComparisonVPaste (w₁ : t ≫ f₁ = f₁' ≫ m) (w₂ : m ≫ f₂ = f₂' ≫ s)
     (w : t ≫ (f₁ ≫ f₂) = (f₁' ≫ f₂') ≫ s) :
     DCAG.CategoryTheory.BaseChange.PullbackComparisonVPaste
-      (Lf := quasiCoherentDerivedPullback' f₂) (Lh := quasiCoherentDerivedPullback' f₁)
-      (Lo := quasiCoherentDerivedPullback' (f₁ ≫ f₂))
-      (Lf' := quasiCoherentDerivedPullback' f₂') (Lh' := quasiCoherentDerivedPullback' f₁')
-      (Lo' := quasiCoherentDerivedPullback' (f₁' ≫ f₂'))
-      (Lg := quasiCoherentDerivedPullback' s) (Lg' := quasiCoherentDerivedPullback' m)
-      (Lk := quasiCoherentDerivedPullback' t)
+      (Lf := pb[f₂]) (Lh := pb[f₁])
+      (Lo := pb[f₁ ≫ f₂])
+      (Lf' := pb[f₂']) (Lh' := pb[f₁'])
+      (Lo' := pb[f₁' ≫ f₂'])
+      (Lg := pb[s]) (Lg' := pb[m])
+      (Lk := pb[t])
       (quasiCoherentDerivedPullbackCompIso f₂' s)
       (quasiCoherentDerivedPullbackCompIso m f₂ ≪≫ quasiCoherentDerivedPullbackCongr w₂)
       (quasiCoherentDerivedPullbackCompIso f₁' m)
@@ -116,13 +142,12 @@ section Coherence
 
 open DCAG.CategoryTheory.BaseChange
 
-/-- **The cocycle identity of [Stacks, Tag 0D5S] on `D_QCoh`.** -/
+/-- The cocycle identity of [Stacks, Tag 0D5S] on `D_QCoh`. -/
 theorem quasiCoherentDerivedPullbackCompIso_assoc {X M₁ M₂ Y : Scheme.{u}} (f₁ : X ⟶ M₁)
     (f₂ : M₁ ⟶ M₂) (f₃ : M₂ ⟶ Y) (K : quasiCoherentDerivedCategory Y) :
-    (quasiCoherentDerivedPullback' f₁).map ((quasiCoherentDerivedPullbackCompIso f₂ f₃).hom.app K) ≫
+    pb[f₁].map ((quasiCoherentDerivedPullbackCompIso f₂ f₃).hom.app K) ≫
         (quasiCoherentDerivedPullbackCompIso f₁ (f₂ ≫ f₃)).hom.app K =
-      (quasiCoherentDerivedPullbackCompIso f₁ f₂).hom.app
-          ((quasiCoherentDerivedPullback' f₃).obj K) ≫
+      (quasiCoherentDerivedPullbackCompIso f₁ f₂).hom.app (pb[f₃].obj K) ≫
         (quasiCoherentDerivedPullbackCompIso (f₁ ≫ f₂) f₃).hom.app K := by
   apply ObjectProperty.hom_ext
   simp only [ObjectProperty.FullSubcategory.comp_hom, quasiCoherentDerivedPullback_map_hom,
@@ -133,8 +158,8 @@ variable {X M₁ M₂ Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [
   [QuasiSeparatedSpace M₁] [CompactSpace M₂] [QuasiSeparatedSpace M₂] [CompactSpace Y]
   [QuasiSeparatedSpace Y] (f₁ : X ⟶ M₁) (f₂ : M₁ ⟶ M₂) (f₃ : M₂ ⟶ Y)
 
-/-- **Associativity of the composition isomorphisms of derived direct image on `D_QCoh`**,
-conjugate to [Stacks, Tag 0D5S]. -/
+/-- Associativity of the composition isomorphisms of derived direct image on `D_QCoh`, conjugate to
+[Stacks, Tag 0D5S]. -/
 theorem quasiCoherentDerivedPushforwardCompIso_assoc (K : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPushforward f₃
         (isQuasicoherent_homology_derivedPushforward_of_qcqs f₃)).map
@@ -162,26 +187,15 @@ theorem quasiCoherentDerivedPushforwardCompIso_assoc (K : quasiCoherentDerivedCa
     (map_quasiCoherentDerivedPushforwardCompIso_comp_counit (f₁ ≫ f₂) f₃)
     (quasiCoherentDerivedPullbackCompIso_assoc f₁ f₂ f₃) K
 
-/-- **Associativity of the composition isomorphisms of twisted inverse images**: the two
-identifications of `a_{f₁ ≫ f₂ ≫ f₃}` with `a_{f₃} ⋙ a_{f₂} ⋙ a_{f₁}` agree. -/
+/-- Associativity of the composition isomorphisms of twisted inverse images: the two identifications
+of `a_{f₁ ≫ f₂ ≫ f₃}` with `a_{f₃} ⋙ a_{f₂} ⋙ a_{f₁}` agree. -/
 theorem twistedInverseImageCompIso_assoc (K : quasiCoherentDerivedCategory Y) :
     (twistedInverseImage f₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs f₁)).map
-        ((twistedInverseImageCompIso f₂ f₃ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app K) ≫
-        (twistedInverseImageCompIso f₁ (f₂ ≫ f₃)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app K =
-      (twistedInverseImageCompIso f₁ f₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app
-          ((twistedInverseImage f₃
+        (twComp[f₂, f₃].inv.app K) ≫
+        twComp[f₁, f₂ ≫ f₃].inv.app K =
+      twComp[f₁, f₂].inv.app ((twistedInverseImage f₃
             (isQuasicoherent_homology_derivedPushforward_of_qcqs f₃)).obj K) ≫
-        (twistedInverseImageCompIso (f₁ ≫ f₂) f₃
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app K :=
+        twComp[f₁ ≫ f₂, f₃].inv.app K :=
   counitCompatible_assoc (map_twistedInverseImageCompIso_inv_comp_counit f₁ f₂)
     (map_twistedInverseImageCompIso_inv_comp_counit f₂ f₃)
     (map_twistedInverseImageCompIso_inv_comp_counit (f₁ ≫ f₂) f₃)
@@ -207,60 +221,68 @@ theorem derivedPullbackCompIso_comp_id_aux {X Z : Scheme.{u}} (d : X ⟶ Z)
     (derivedPullbackCompIso (d ≫ 𝟙 Z) (𝟙 Z)).hom.app M ≫
         (derivedPullbackCompIso d (𝟙 Z ≫ 𝟙 Z)).inv.app M ≫
         (derivedPullback d).map
-          (eqToHom (congrArg (fun h : Z ⟶ Z => (derivedPullback h).obj M) (Category.id_comp _))) =
-      eqToHom (congrArg (fun h : X ⟶ Z => (derivedPullback h).obj ((derivedPullback (𝟙 Z)).obj M))
+          (eqToHom (congrArg (fun h : Z ⟶ Z ↦ (derivedPullback h).obj M) (Category.id_comp _))) =
+      eqToHom (congrArg (fun h : X ⟶ Z ↦ (derivedPullback h).obj ((derivedPullback (𝟙 Z)).obj M))
         (Category.comp_id d)) :=
   unit_chase₁ (Iso.inv_hom_id_app _ _)
     (map_eqToHom_derivedPullbackCompIso_hom_app d (Category.id_comp (𝟙 Z)) M)
     (derivedPullbackCompIso_hom_app_eqToHom_left (𝟙 Z) (Category.comp_id d) M) rfl
 
-/-- **The right unit law for derived pullback on `D_QCoh`**: `L𝟙^* ⋙ Ld^* ≅ L(d ≫ 𝟙)^* = Ld^*` is
-`Ld^*` of the identification `DCAG.Duality.quasiCoherentDerivedPullbackIdIsoOfComp` of `L𝟙^*`
-with the identity. -/
+/-- The identification of `L𝟙^*` with the identity commutes with `L𝟙^*`. -/
+private theorem quasiCoherentDerivedPullbackIdIsoOfComp_hom_app_obj {Z : Scheme.{u}}
+    (N : quasiCoherentDerivedCategory Z) :
+    (quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app (pb[𝟙 Z].obj N) =
+      pb[𝟙 Z].map ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N) := by
+  rw [← cancel_mono ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N)]
+  exact ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.naturality
+    ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N)).symm
+
+/-- The right unit law for derived pullback on the objects `L𝟙^*N` of `D_QCoh`. -/
+private theorem quasiCoherentDerivedPullbackCompIso_comp_id_obj {X Z : Scheme.{u}} (d : X ⟶ Z)
+    (N : quasiCoherentDerivedCategory Z) :
+    (quasiCoherentDerivedPullbackCompIso d (𝟙 Z)).hom.app (pb[𝟙 Z].obj N) ≫
+        (quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.app (pb[𝟙 Z].obj N) =
+      pb[d].map ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app (pb[𝟙 Z].obj N)) := by
+  have hc : pb[𝟙 Z].map ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N) =
+      (quasiCoherentDerivedPullbackCompIso (𝟙 Z) (𝟙 Z)).hom.app N ≫
+        (quasiCoherentDerivedPullbackCongr (Category.id_comp (𝟙 Z))).hom.app N :=
+    Functor.FullyFaithful.map_preimage ((Functor.FullyFaithful.id _).ofIso
+      (quasiCoherentDerivedPullbackIdIso Z (isQuasicoherent_homology_derivedPullback' _)).symm)
+      ((quasiCoherentDerivedPullbackCompIso (𝟙 Z) (𝟙 Z) ≪≫
+        quasiCoherentDerivedPullbackCongr (Category.id_comp _)).hom.app N)
+  rw [quasiCoherentDerivedPullbackIdIsoOfComp_hom_app_obj, hc]
+  apply ObjectProperty.hom_ext
+  have A := derivedPullbackCompIso_assoc_app d (𝟙 Z) (𝟙 Z) N.obj
+  have B := derivedPullbackCompIso_comp_id_aux d N.obj
+  simp only [ObjectProperty.FullSubcategory.comp_hom, quasiCoherentDerivedPullback_map_hom,
+    quasiCoherentDerivedPullbackCompIso_hom_app_hom,
+    quasiCoherentDerivedPullbackCongr_hom_app_hom, Functor.map_comp]
+  exact unit_chase₂ A B (Iso.hom_inv_id_app _ _)
+
+/-- The right unit law for derived pullback on `D_QCoh`: `L𝟙^* ⋙ Ld^* ≅ L(d ≫ 𝟙)^* = Ld^*` is `Ld^*`
+of the identification `DCAG.Duality.quasiCoherentDerivedPullbackIdIsoOfComp` of `L𝟙^*` with the
+identity. -/
 theorem quasiCoherentDerivedPullbackCompIso_comp_id {X Z : Scheme.{u}} (d : X ⟶ Z)
     (N : quasiCoherentDerivedCategory Z) :
     (quasiCoherentDerivedPullbackCompIso d (𝟙 Z)).hom.app N ≫
         (quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.app N =
-      (quasiCoherentDerivedPullback' d).map
-        ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N) := by
-  set P := quasiCoherentDerivedPullback' (𝟙 Z)
+      pb[d].map ((quasiCoherentDerivedPullbackIdIsoOfComp Z).hom.app N) := by
+  set P := pb[𝟙 Z]
   set iL := quasiCoherentDerivedPullbackIdIsoOfComp Z
-  have hP : ∀ N : quasiCoherentDerivedCategory Z, iL.hom.app (P.obj N) = P.map (iL.hom.app N) := by
-    intro N
-    rw [← cancel_mono (iL.hom.app N)]
-    exact (iL.hom.naturality (iL.hom.app N)).symm
-  have key : ∀ N : quasiCoherentDerivedCategory Z,
-      (quasiCoherentDerivedPullbackCompIso d (𝟙 Z)).hom.app (P.obj N) ≫
-        (quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.app (P.obj N) =
-      (quasiCoherentDerivedPullback' d).map (iL.hom.app (P.obj N)) := by
-    intro N
-    have hc : P.map (iL.hom.app N) = (quasiCoherentDerivedPullbackCompIso (𝟙 Z) (𝟙 Z)).hom.app N ≫
-        (quasiCoherentDerivedPullbackCongr (Category.id_comp (𝟙 Z))).hom.app N :=
-      Functor.FullyFaithful.map_preimage ((Functor.FullyFaithful.id _).ofIso
-        (quasiCoherentDerivedPullbackIdIso Z (isQuasicoherent_homology_derivedPullback' _)).symm)
-        ((quasiCoherentDerivedPullbackCompIso (𝟙 Z) (𝟙 Z) ≪≫
-          quasiCoherentDerivedPullbackCongr (Category.id_comp _)).hom.app N)
-    rw [hP, hc]
-    apply ObjectProperty.hom_ext
-    have A := derivedPullbackCompIso_assoc_app d (𝟙 Z) (𝟙 Z) N.obj
-    have B := derivedPullbackCompIso_comp_id_aux d N.obj
-    simp only [ObjectProperty.FullSubcategory.comp_hom, quasiCoherentDerivedPullback_map_hom,
-      quasiCoherentDerivedPullbackCompIso_hom_app_hom,
-      quasiCoherentDerivedPullbackCongr_hom_app_hom, Functor.map_comp]
-    exact unit_chase₂ A B (Iso.hom_inv_id_app _ _)
-  have nat₁ : (quasiCoherentDerivedPullback' d).map (P.map (iL.hom.app N)) ≫
+  have nat₁ : pb[d].map (P.map (iL.hom.app N)) ≫
       (quasiCoherentDerivedPullbackCompIso d (𝟙 Z)).hom.app N ≫
         (quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.app N =
       (quasiCoherentDerivedPullbackCompIso d (𝟙 Z)).hom.app (P.obj N) ≫
         (quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.app (P.obj N) ≫
-        (quasiCoherentDerivedPullback' d).map (iL.hom.app N) := by
+        pb[d].map (iL.hom.app N) := by
     have := (quasiCoherentDerivedPullbackCompIso d (𝟙 Z) ≪≫
       quasiCoherentDerivedPullbackCongr (Category.comp_id d)).hom.naturality (iL.hom.app N)
     simp only [Iso.trans_hom, NatTrans.comp_app, Functor.comp_map, Category.assoc,
       Functor.id_obj] at this
     exact this
-  rw [← cancel_epi ((quasiCoherentDerivedPullback' d).map (P.map (iL.hom.app N))), nat₁,
-    reassoc_of% (key N), hP N]
+  rw [← cancel_epi (pb[d].map (P.map (iL.hom.app N))), nat₁,
+    reassoc_of% (quasiCoherentDerivedPullbackCompIso_comp_id_obj d N),
+    quasiCoherentDerivedPullbackIdIsoOfComp_hom_app_obj N]
 
 section UnitQcqs
 
@@ -296,8 +318,7 @@ omit [QuasiSeparatedSpace Z] in
 `quasiCoherentDerivedPullbackIdIsoOfComp Z` at `R(𝟙_Z)_* x` followed by the counit at `x`. -/
 theorem quasiCoherentDerivedPushforwardIdIsoOfComp_hom_app (x : quasiCoherentDerivedCategory Z) :
     (quasiCoherentDerivedPushforwardIdIsoOfComp Z).hom.app x =
-      (quasiCoherentDerivedPullbackIdIsoOfComp Z).inv.app
-          ((quasiCoherentDerivedPushforward (𝟙 Z)
+      (quasiCoherentDerivedPullbackIdIsoOfComp Z).inv.app ((quasiCoherentDerivedPushforward (𝟙 Z)
             (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj x) ≫
         (quasiCoherentDerivedAdjunction (𝟙 Z) (isQuasicoherent_homology_derivedPullback' _)
           (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).counit.app x :=
@@ -309,9 +330,7 @@ variable (Z) in
 `twistedInverseImageAdjunction (𝟙 Z)` at `x`. -/
 theorem twistedInverseImageIdIsoOfComp_hom_app (x : quasiCoherentDerivedCategory Z) :
     (twistedInverseImageIdIsoOfComp Z).hom.app x =
-      (quasiCoherentDerivedPushforwardIdIsoOfComp Z).inv.app
-          ((twistedInverseImage (𝟙 Z)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj x) ≫
+      (quasiCoherentDerivedPushforwardIdIsoOfComp Z).inv.app (tw[𝟙 Z].obj x) ≫
         (twistedInverseImageAdjunction (𝟙 Z)
           (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).counit.app x :=
   rightAdjointUniq_ofNatIsoLeft_id_hom_app _ _ x
@@ -319,7 +338,7 @@ theorem twistedInverseImageIdIsoOfComp_hom_app (x : quasiCoherentDerivedCategory
 /-- `Rg₂_*` of the transport `Rg₁_* ≅ Rg₂_*` along `g₁ = g₂`, against the counits. -/
 theorem quasiCoherentDerivedPushforwardCongr_counit {g₁ g₂ : X ⟶ Z} (e : g₁ = g₂)
     (M : quasiCoherentDerivedCategory X) :
-    (quasiCoherentDerivedPullback' g₂).map ((quasiCoherentDerivedPushforwardCongr e
+    pb[g₂].map ((quasiCoherentDerivedPushforwardCongr e
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app M) ≫
       (quasiCoherentDerivedAdjunction g₂ (isQuasicoherent_homology_derivedPullback' _)
@@ -335,12 +354,10 @@ theorem quasiCoherentDerivedPushforwardCongr_counit {g₁ g₂ : X ⟶ Z} (e : g
 theorem twistedInverseImageCongr_counit {g₁ g₂ : X ⟶ Z} (e : g₁ = g₂)
     (M : quasiCoherentDerivedCategory Z) :
     (quasiCoherentDerivedPushforward g₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app M) ≫
+        (twCongr[e].hom.app M) ≫
       (twistedInverseImageAdjunction g₂
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).counit.app M =
-    (quasiCoherentDerivedPushforwardCongr e
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+    (quasiCoherentDerivedPushforwardCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app _ ≫
       (twistedInverseImageAdjunction g₁
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).counit.app M := by
@@ -349,7 +366,7 @@ theorem twistedInverseImageCongr_counit {g₁ g₂ : X ⟶ Z} (e : g₁ = g₂)
 
 variable (d : X ⟶ Z)
 
-/-- **The left unit law for derived direct image on `D_QCoh`**. -/
+/-- The left unit law for derived direct image on `D_QCoh`. -/
 theorem quasiCoherentDerivedPushforwardCompIso_id_comp (Y : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPushforwardCompIso (𝟙 X) d
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
@@ -364,7 +381,7 @@ theorem quasiCoherentDerivedPushforwardCompIso_id_comp (Y : quasiCoherentDerived
     (quasiCoherentDerivedPushforwardIdIsoOfComp_hom_app X)
     (map_quasiCoherentDerivedPushforwardCompIso_comp_counit (𝟙 X) d)
     (quasiCoherentDerivedPushforwardCongr_counit (Category.id_comp d))
-    (fun N => by
+    (fun N ↦ by
       have h := quasiCoherentDerivedPullbackCompIso_inv_app_comp_idIsoOfComp d N
       rw [← cancel_epi ((quasiCoherentDerivedPullbackCompIso (𝟙 X) d).inv.app N),
         Iso.inv_hom_id_app_assoc]
@@ -372,7 +389,7 @@ theorem quasiCoherentDerivedPushforwardCompIso_id_comp (Y : quasiCoherentDerived
       rw [h]
       rfl) Y
 
-/-- **The right unit law for derived direct image on `D_QCoh`**. -/
+/-- The right unit law for derived direct image on `D_QCoh`. -/
 theorem quasiCoherentDerivedPushforwardCompIso_comp_id (Y : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPushforwardCompIso d (𝟙 Z)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
@@ -381,8 +398,7 @@ theorem quasiCoherentDerivedPushforwardCompIso_comp_id (Y : quasiCoherentDerived
       (quasiCoherentDerivedPushforwardCongr (Category.comp_id d)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app Y =
-    (quasiCoherentDerivedPushforwardIdIsoOfComp Z).hom.app
-      ((quasiCoherentDerivedPushforward d
+    (quasiCoherentDerivedPushforwardIdIsoOfComp Z).hom.app ((quasiCoherentDerivedPushforward d
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj Y) :=
   DCAG.CategoryTheory.BaseChange.counitCompatible_unit_left
     (quasiCoherentDerivedPushforwardIdIsoOfComp_hom_app Z)
@@ -390,34 +406,24 @@ theorem quasiCoherentDerivedPushforwardCompIso_comp_id (Y : quasiCoherentDerived
     (quasiCoherentDerivedPushforwardCongr_counit (Category.comp_id d))
     (quasiCoherentDerivedPullbackCompIso_comp_id d) Y
 
-/-- **The left unit law for twisted inverse images**: `a_{𝟙 ≫ d} ≅ a_d ⋙ a_𝟙 ≅ a_d` is the
-transport along `𝟙 ≫ d = d`. -/
+/-- The left unit law for twisted inverse images: `a_{𝟙 ≫ d} ≅ a_d ⋙ a_𝟙 ≅ a_d` is the transport
+along `𝟙 ≫ d = d`. -/
 theorem twistedInverseImageCompIso_id_comp (Y : quasiCoherentDerivedCategory Z) :
-    (twistedInverseImageCompIso (𝟙 X) d (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app Y ≫
-      (twistedInverseImageCongr (Category.id_comp d)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app Y =
-    (twistedInverseImageIdIsoOfComp X).hom.app
-      ((twistedInverseImage d (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj Y) :=
+    twComp[𝟙 X, d].inv.app Y ≫
+      twCongr[Category.id_comp d].hom.app Y =
+    (twistedInverseImageIdIsoOfComp X).hom.app (tw[d].obj Y) :=
   DCAG.CategoryTheory.BaseChange.counitCompatible_unit_left
     (twistedInverseImageIdIsoOfComp_hom_app X)
     (map_twistedInverseImageCompIso_inv_comp_counit (𝟙 X) d)
     (twistedInverseImageCongr_counit (Category.id_comp d))
     (quasiCoherentDerivedPushforwardCompIso_id_comp d) Y
 
-/-- **The right unit law for twisted inverse images**: `a_{d ≫ 𝟙} ≅ a_𝟙 ⋙ a_d ≅ a_d` is the
-transport along `d ≫ 𝟙 = d`. -/
+/-- The right unit law for twisted inverse images: `a_{d ≫ 𝟙} ≅ a_𝟙 ⋙ a_d ≅ a_d` is the transport
+along `d ≫ 𝟙 = d`. -/
 theorem twistedInverseImageCompIso_comp_id (Y : quasiCoherentDerivedCategory Z) :
-    (twistedInverseImageCompIso d (𝟙 Z) (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app Y ≫
-      (twistedInverseImageCongr (Category.comp_id d)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app Y =
-    (twistedInverseImage d (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-      ((twistedInverseImageIdIsoOfComp Z).hom.app Y) :=
+    twComp[d, 𝟙 Z].inv.app Y ≫
+      twCongr[Category.comp_id d].hom.app Y =
+    tw[d].map ((twistedInverseImageIdIsoOfComp Z).hom.app Y) :=
   DCAG.CategoryTheory.BaseChange.counitCompatible_unit_right
     (twistedInverseImageIdIsoOfComp_hom_app Z)
     (map_twistedInverseImageCompIso_inv_comp_counit d (𝟙 Z))
@@ -430,7 +436,7 @@ private lemma hom_comp_hom_of_inv_comp_inv {C : Type*} [Category C] {a b c d : C
     (β : b ≅ c) (γ : a ≅ d) (δ : d ≅ c) (h : β.inv ≫ α.inv = δ.inv ≫ γ.inv) :
     α.hom ≫ β.hom = γ.hom ≫ δ.hom := by
   have e : (α ≪≫ β).symm = (γ ≪≫ δ).symm := Iso.ext h
-  simpa using congrArg (fun i => i.symm.hom) e
+  simpa using congrArg (fun i ↦ i.symm.hom) e
 
 /-- Associativity of the composition isomorphisms of twisted inverse images, in the form
 `a_{(f₁ ≫ f₂) ≫ f₃} ≅ a_{f₃} ⋙ a_{f₁ ≫ f₂} ≅ a_{f₃} ⋙ a_{f₂} ⋙ a_{f₁}`. -/
@@ -438,39 +444,16 @@ theorem twistedInverseImageCompIso_assoc_hom {X M₁ M₂ Y : Scheme.{u}} [Compa
     [QuasiSeparatedSpace X] [CompactSpace M₁] [QuasiSeparatedSpace M₁] [CompactSpace M₂]
     [QuasiSeparatedSpace M₂] [CompactSpace Y] [QuasiSeparatedSpace Y] (f₁ : X ⟶ M₁)
     (f₂ : M₁ ⟶ M₂) (f₃ : M₂ ⟶ Y) (K : quasiCoherentDerivedCategory Y) :
-    (twistedInverseImageCompIso (f₁ ≫ f₂) f₃
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCompIso f₁ f₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
+    twComp[f₁ ≫ f₂, f₃].hom.app K ≫
+      twComp[f₁, f₂].hom.app
         ((twistedInverseImage f₃ (isQuasicoherent_homology_derivedPushforward_of_qcqs f₃)).obj K) =
-    (twistedInverseImageCompIso f₁ (f₂ ≫ f₃)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
+    twComp[f₁, f₂ ≫ f₃].hom.app K ≫
       (twistedInverseImage f₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs f₁)).map
-        ((twistedInverseImageCompIso f₂ f₃ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) := by
+        (twComp[f₂, f₃].hom.app K) := by
   have hA := twistedInverseImageCompIso_assoc f₁ f₂ f₃ K
-  exact hom_comp_hom_of_inv_comp_inv
-    ((twistedInverseImageCompIso (f₁ ≫ f₂) f₃
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app K)
-    ((twistedInverseImageCompIso f₁ f₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app _)
-    ((twistedInverseImageCompIso f₁ (f₂ ≫ f₃)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app K)
-    (δ := (twistedInverseImage f₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).mapIso
-      ((twistedInverseImageCompIso f₂ f₃ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app K)) hA.symm
+  exact hom_comp_hom_of_inv_comp_inv (twComp[f₁ ≫ f₂, f₃].app K) (twComp[f₁, f₂].app _)
+    (twComp[f₁, f₂ ≫ f₃].app K)
+    (δ := tw[f₁].mapIso (twComp[f₂, f₃].app K)) hA.symm
 
 end Coherence
 
@@ -482,58 +465,37 @@ variable {A B C : Scheme.{u}} [CompactSpace A] [QuasiSeparatedSpace A] [CompactS
 /-- Transports of twisted inverse images compose. -/
 theorem twistedInverseImageCongr_trans {a₁ a₂ a₃ : A ⟶ C} (e₁ : a₁ = a₂) (e₂ : a₂ = a₃)
     (K : quasiCoherentDerivedCategory C) :
-    (twistedInverseImageCongr e₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCongr e₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K =
-    (twistedInverseImageCongr (e₁.trans e₂) (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K := by
+    twCongr[e₁].hom.app K ≫
+      twCongr[e₂].hom.app K =
+    twCongr[e₁.trans e₂].hom.app K := by
   subst e₁ e₂
   simp [twistedInverseImageCongr]
 
 /-- The inverse of a transport is the transport back. -/
 theorem twistedInverseImageCongr_inv {a₁ a₂ : A ⟶ C} (e : a₁ = a₂)
     (K : quasiCoherentDerivedCategory C) :
-    (twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app K =
-    (twistedInverseImageCongr e.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K := by
+    twCongr[e].inv.app K =
+    twCongr[e.symm].hom.app K := by
   subst e
   simp [twistedInverseImageCongr]
 
 /-- `a_{g ≫ f} ≅ a_f ⋙ a_g` is natural in `g` with respect to transports. -/
 theorem twistedInverseImageCompIso_congr_left {g g' : A ⟶ B} (f : B ⟶ C) (e : g = g')
     (K : quasiCoherentDerivedCategory C) :
-    (twistedInverseImageCompIso g f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) =
-    (twistedInverseImageCongr (congrArg (· ≫ f) e)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCompIso g' f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K := by
+    twComp[g, f].hom.app K ≫
+      twCongr[e].hom.app (tw[f].obj K) =
+    twCongr[congrArg (· ≫ f) e].hom.app K ≫
+      twComp[g', f].hom.app K := by
   subst e
   simp [twistedInverseImageCongr]
 
 /-- `a_{g ≫ f} ≅ a_f ⋙ a_g` is natural in `f` with respect to transports. -/
 theorem twistedInverseImageCompIso_congr_right (g : A ⟶ B) {f f' : B ⟶ C} (e : f = f')
     (K : quasiCoherentDerivedCategory C) :
-    (twistedInverseImageCompIso g f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImage g (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) =
-    (twistedInverseImageCongr (congrArg (g ≫ ·) e)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCompIso g f' (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K := by
+    twComp[g, f].hom.app K ≫
+      tw[g].map (twCongr[e].hom.app K) =
+    twCongr[congrArg (g ≫ ·) e].hom.app K ≫
+      twComp[g, f'].hom.app K := by
   subst e
   simp [twistedInverseImageCongr]
 
@@ -548,14 +510,14 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace Y] (t : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (s : Y' ⟶ Y)
   [IsOpenImmersion s] (sq : IsPullback t f' f s)
 
-/-- **The base change map `a_f ⋙ Lt^* ⟶ Ls^* ⋙ a_{f'}` of the twisted inverse images** for a
-cartesian square with `s : Y' ⟶ Y` an open immersion, built with derived pullback: the map of
+/-- The base change map `a_f ⋙ Lt^* ⟶ Ls^* ⋙ a_{f'}` of the twisted inverse images for a cartesian
+square with `s : Y' ⟶ Y` an open immersion, built with derived pullback: the map of
 [Stacks, Tag 0A9L] read through `Lt^*` and `Ls^*`
 (`DCAG.Duality.rightAdjointBaseChange_app_eq_twistedInverseImageRestrictionMap`). -/
 def openBaseChange :
     twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs f) ⋙
-        quasiCoherentDerivedPullback' t ⟶
-      quasiCoherentDerivedPullback' s ⋙
+        pb[t] ⟶
+      pb[s] ⋙
         twistedInverseImage f' (isQuasicoherent_homology_derivedPushforward_of_qcqs f') :=
   haveI := isIso_rightAdjointSquare_of_isOpenImmersion t f' f s sq
   (DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange
@@ -570,8 +532,7 @@ def openBaseChange :
     (quasiCoherentDerivedPullbackCompIso f' s)
     (quasiCoherentDerivedPullbackCompIso t f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
     (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
-    (twistedInverseImageAdjunction f'
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs f')))
+    (twistedInverseImageAdjunction f' (isQuasicoherent_homology_derivedPushforward_of_qcqs f')))
 
 end OpenBaseChange
 
@@ -585,24 +546,16 @@ variable {X' M' Y' X M Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'
   (sq₁ : IsPullback t f₁' f₁ m) (sq₂ : IsPullback m f₂' f₂ s)
   (sq : IsPullback t (f₁' ≫ f₂') (f₁ ≫ f₂) s)
 
-/-- **Vertical pasting of the base change maps along open immersions** ([Stacks, Tag 0ATR]):
-for `f = f₁ ≫ f₂`, the base change map of the outer square is `a_f ≅ a_{f₂} ⋙ a_{f₁}`, then that
-of the upper square at `a_{f₂} K`, then `a_{f₁'}` of that of the lower square, then
+/-- Vertical pasting of the base change maps along open immersions [Stacks, Tag 0ATR]: for
+`f = f₁ ≫ f₂`, the base change map of the outer square is `a_f ≅ a_{f₂} ⋙ a_{f₁}`, then that of the
+upper square at `a_{f₂} K`, then `a_{f₁'}` of that of the lower square, then
 `a_{f₂'} ⋙ a_{f₁'} ≅ a_{f'}`. -/
 theorem openBaseChange_app_vpaste (K : quasiCoherentDerivedCategory Y) :
     (openBaseChange t (f₁' ≫ f₂') (f₁ ≫ f₂) s sq).app K =
-      (quasiCoherentDerivedPullback' t).map
-          ((twistedInverseImageCompIso f₁ f₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-        (openBaseChange t f₁' f₁ m sq₁).app
-          ((twistedInverseImage f₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-        (twistedInverseImage f₁' (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-          ((openBaseChange m f₂' f₂ s sq₂).app K) ≫
-        (twistedInverseImageCompIso f₁' f₂' (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app
-          ((quasiCoherentDerivedPullback' s).obj K) := by
+      pb[t].map (twComp[f₁, f₂].hom.app K) ≫
+        (openBaseChange t f₁' f₁ m sq₁).app (tw[f₂].obj K) ≫
+        tw[f₁'].map ((openBaseChange m f₂' f₂ s sq₂).app K) ≫
+        twComp[f₁', f₂'].inv.app (pb[s].obj K) := by
   have := isIso_twoSquare_of_isOpenImmersion t f₁' f₁ m sq₁
   have := isIso_twoSquare_of_isOpenImmersion m f₂' f₂ s sq₂
   have := isIso_twoSquare_of_isOpenImmersion t (f₁' ≫ f₂') (f₁ ≫ f₂) s sq
@@ -626,17 +579,16 @@ variable {U' V' X' Y' X Y : Scheme.{u}} [CompactSpace U'] [QuasiSeparatedSpace U
   [IsOpenImmersion j] [IsOpenImmersion q] (sq₁ : IsPullback g' f' f g)
   (sq₂ : IsPullback j' f'' f' j) (sqO : IsPullback p f'' f q) (hp : j' ≫ g' = p) (hq : j ≫ g = q)
 
-/-- **Horizontal pasting of the base change maps along open immersions** ([Stacks, Tag 0ATQ]):
-the base change map of the outer rectangle is that of the right square followed by that of the
-left square, conjugated by the composition isomorphisms of derived pullback. -/
+/-- Horizontal pasting of the base change maps along open immersions [Stacks, Tag 0ATQ]: the base
+change map of the outer rectangle is that of the right square followed by that of the left square,
+conjugated by the composition isomorphisms of derived pullback. -/
 theorem openBaseChange_app_hpaste (K : quasiCoherentDerivedCategory Y) :
     (openBaseChange p f'' f q sqO).app K =
       (quasiCoherentDerivedPullbackCompIso j' g' ≪≫ quasiCoherentDerivedPullbackCongr hp).inv.app
-          ((twistedInverseImage f (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-        (quasiCoherentDerivedPullback' j').map ((openBaseChange g' f' f g sq₁).app K) ≫
-        (openBaseChange j' f'' f' j sq₂).app ((quasiCoherentDerivedPullback' g).obj K) ≫
-        (twistedInverseImage f'' (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-          ((quasiCoherentDerivedPullbackCongr hq.symm ≪≫
+          (tw[f].obj K) ≫
+        pb[j'].map ((openBaseChange g' f' f g sq₁).app K) ≫
+        (openBaseChange j' f'' f' j sq₂).app (pb[g].obj K) ≫
+        tw[f''].map ((quasiCoherentDerivedPullbackCongr hq.symm ≪≫
             (quasiCoherentDerivedPullbackCompIso j g).symm).inv.app K) := by
   have : IsOpenImmersion g' := MorphismProperty.of_isPullback sq₁.flip inferInstance
   have := isIso_twoSquare_of_isOpenImmersion g' f' f g sq₁
@@ -644,7 +596,8 @@ theorem openBaseChange_app_hpaste (K : quasiCoherentDerivedCategory Y) :
   have := isIso_twoSquare_of_isOpenImmersion p f'' f q sqO
   exact DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq_of_paste _ _ _ _ _ _ _ _ _
     _ _ _ _ _ _ _ _ _ _ _
-    (quasiCoherentPullbackComparisonPaste g' f' f g j' f'' j p q sq₁.w sq₂.w sqO.w hp hq) K
+    (pullbackComparisonPaste_quasiCoherentDerivedPullback g' f' f g j' f'' j p q sq₁.w sq₂.w sqO.w
+      hp hq) K
 
 end OpenBaseChangeHPaste
 
@@ -660,9 +613,7 @@ theorem openBaseChange_app_congr {f' f'' : X' ⟶ Y'} (e : f' = f'') (sq : IsPul
     (sq' : IsPullback t f'' f s) (K : quasiCoherentDerivedCategory Y) :
     (openBaseChange t f'' f s sq').app K =
       (openBaseChange t f' f s sq).app K ≫
-        (twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-          ((quasiCoherentDerivedPullback' s).obj K) := by
+        twCongr[e].hom.app (pb[s].obj K) := by
   subst e
   simp [twistedInverseImageCongr]
 
@@ -672,13 +623,9 @@ theorem openBaseChange_app_congr₂ {f₁ f₂ : X ⟶ Y} {f₁' f₂' : X' ⟶ 
     (e' : f₁' = f₂') (sq₁ : IsPullback t f₁' f₁ s) (sq₂ : IsPullback t f₂' f₂ s)
     (K : quasiCoherentDerivedCategory Y) :
     (openBaseChange t f₂' f₂ s sq₂).app K =
-      (quasiCoherentDerivedPullback' t).map
-          ((twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app K) ≫
+      pb[t].map (twCongr[e].inv.app K) ≫
         (openBaseChange t f₁' f₁ s sq₁).app K ≫
-        (twistedInverseImageCongr e' (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-          ((quasiCoherentDerivedPullback' s).obj K) := by
+        twCongr[e'].hom.app (pb[s].obj K) := by
   subst e e'
   simp [twistedInverseImageCongr]
 
@@ -696,16 +643,8 @@ theorem upperShriekCompactificationMap_app_eq_openBaseChange
     (hg : g ≫ c₂.toBase = c₁.toBase) (sq : IsPullback c₁.immersion (𝟙 X.left) g c₂.immersion)
     (K : quasiCoherentDerivedCategory Y.left) :
     (upperShriekCompactificationMap f c₁ c₂ g hg sq).app K =
-      (quasiCoherentDerivedPullback' c₁.immersion).map
-          ((twistedInverseImageCongr hg.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-          (twistedInverseImageCompIso g c₂.toBase
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-        (openBaseChange c₁.immersion (𝟙 X.left) g c₂.immersion sq).app
-          ((twistedInverseImage c₂.toBase
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
+      pb[c₁.immersion].map (twCongr[hg.symm].hom.app K ≫ twComp[g, c₂.toBase].hom.app K) ≫
+        (openBaseChange c₁.immersion (𝟙 X.left) g c₂.immersion sq).app (tw[c₂.toBase].obj K) ≫
         (twistedInverseImageIdIsoOfComp X.left).hom.app _ :=
   upperShriekCompactificationMap_app_eq f c₁ c₂ g hg sq K
 
@@ -716,27 +655,11 @@ theorem twistedInverseImageCongr_compIso_assoc {A B C D : Scheme.{u}} [CompactSp
     [QuasiSeparatedSpace C] [CompactSpace D] [QuasiSeparatedSpace D] (h : A ⟶ B) (g : B ⟶ C)
     (p₂ : C ⟶ D) {p₁ : B ⟶ D} {p₀ : A ⟶ D} (e₁ : g ≫ p₂ = p₁) (e₀ : h ≫ p₁ = p₀)
     (e : (h ≫ g) ≫ p₂ = p₀) (K : quasiCoherentDerivedCategory D) :
-    ((twistedInverseImageCongr e.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-        (twistedInverseImageCompIso (h ≫ g) p₂
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (twistedInverseImageCompIso h g (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((twistedInverseImage p₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) =
-    ((twistedInverseImageCongr e₀.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-        (twistedInverseImageCompIso h p₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (twistedInverseImage h (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCongr e₁.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-        (twistedInverseImageCompIso g p₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) := by
+    (twCongr[e.symm].hom.app K ≫ twComp[h ≫ g, p₂].hom.app K) ≫
+      twComp[h, g].hom.app (tw[p₂].obj K) =
+    (twCongr[e₀.symm].hom.app K ≫ twComp[h, p₁].hom.app K) ≫
+      tw[h].map (twCongr[e₁.symm].hom.app K ≫
+        twComp[g, p₂].hom.app K) := by
   subst e₁ e₀
   simp only [twistedInverseImageCongr, Iso.refl_hom, NatTrans.id_app, Category.id_comp]
   refine Eq.trans (congrArg (· ≫ _) (Category.id_comp _)) ?_
@@ -769,8 +692,8 @@ private lemma alpha_comp_chase {C D₀ D₁ : Type*} [Category C] [Category D₀
         rw [F3, Category.assoc, ← G.map_comp_assoc, reassoc_of% hι]
         simp
 
-/-- **`α` is functorial in the morphism of compactifications**: for `h : X̄₀ ⟶ X̄₁` and
-`g : X̄₁ ⟶ X̄₂`, `α_{h ≫ g} = α_h ≫ α_g`. -/
+/-- `α` is functorial in the morphism of compactifications: for `h : X̄₀ ⟶ X̄₁` and `g : X̄₁ ⟶ X̄₂`,
+`α_{h ≫ g} = α_h ≫ α_g`. -/
 theorem upperShriekCompactificationMap_comp (c₀ c₁ c₂ : CompactificationOf (Over.mk f.left))
     (h : c₀.space ⟶ c₁.space) (g : c₁.space ⟶ c₂.space) (hh : h ≫ c₁.toBase = c₀.toBase)
     (hg : g ≫ c₂.toBase = c₁.toBase) (sq₀₁ : IsPullback c₀.immersion (𝟙 X.left) h c₁.immersion)
@@ -780,7 +703,7 @@ theorem upperShriekCompactificationMap_comp (c₀ c₁ c₂ : CompactificationOf
     upperShriekCompactificationMap f c₀ c₂ (h ≫ g) hhg sq₀₂ =
       upperShriekCompactificationMap f c₀ c₁ h hh sq₀₁ ≫
         upperShriekCompactificationMap f c₁ c₂ g hg sq₁₂ := by
-  refine NatTrans.ext (funext fun K => ?_)
+  refine NatTrans.ext (funext fun K ↦ ?_)
   have sqv : IsPullback c₀.immersion (𝟙 X.left ≫ 𝟙 X.left) (h ≫ g) c₂.immersion := by
     simpa using sq₀₂
   rw [NatTrans.comp_app, upperShriekCompactificationMap_app_eq_openBaseChange,
@@ -793,10 +716,7 @@ theorem upperShriekCompactificationMap_comp (c₀ c₁ c₂ : CompactificationOf
   simp only [Category.assoc, Functor.map_comp]
   have F4 := twistedInverseImageCongr_compIso_assoc h g c₂.toBase hg hh hhg K
   simp only [Category.assoc, Functor.map_comp] at F4
-  exact alpha_comp_chase (quasiCoherentDerivedPullback' c₀.immersion)
-    (twistedInverseImage h (isQuasicoherent_homology_derivedPushforward_of_qcqs _))
-    (quasiCoherentDerivedPullback' c₁.immersion)
-    (twistedInverseImage (𝟙 X.left) (isQuasicoherent_homology_derivedPushforward_of_qcqs _))
+  exact alpha_comp_chase pb[c₀.immersion] tw[h] pb[c₁.immersion] tw[𝟙 X.left]
     (twistedInverseImageIdIsoOfComp X.left).hom F4
     ((openBaseChange c₀.immersion (𝟙 X.left) h c₁.immersion sq₀₁).naturality _)
     (twistedInverseImageCompIso_id_comp (𝟙 X.left) _)
@@ -821,9 +741,9 @@ theorem upperShriekCompactificationIso_trans (c₀ c₁ c₂ : CompactificationO
     upperShriekCompactificationIso f c₀ c₂ (h ≫ g) hhg sq₀₂ =
       upperShriekCompactificationIso f c₀ c₁ h hh sq₀₁ ≪≫
         upperShriekCompactificationIso f c₁ c₂ g hg sq₁₂ := by
-  refine Iso.ext (NatTrans.ext (funext fun K => ObjectProperty.hom_ext _ ?_))
+  refine Iso.ext (NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_))
   simp only [Iso.trans_hom, NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom]
-  exact congrArg (fun τ => τ.app K.obj)
+  exact congrArg (fun τ ↦ τ.app K.obj)
     (upperShriekCompactificationMap_comp f c₀ c₁ c₂ h g hh hg sq₀₁ sq₁₂ hhg sq₀₂)
 
 /-- `α_g` on `D⁺_QCoh` depends on the morphism `g` alone. -/
@@ -892,10 +812,78 @@ private theorem upperShriekCompactificationIso_trans_eq {S : Scheme.{u}} [QuasiS
       (isPullback_of_id_id (sqa'.paste_vert sqb'))]
   exact upperShriekCompactificationIso_congr f e hab _ hab' _
 
-/-- **The isomorphism between the upper shriek functors of two compactifications is computed by
-any compactification dominating both**: for morphisms `u₁ : W ⟶ X̄₁` and `u₂ : W ⟶ X̄₂` of
-compactifications with `u_i⁻¹(X) = X`, the isomorphism `f^!_{X̄₁} ≅ f^!_{X̄₂}` of
-[Stacks, Tag 0AA0] is `α_{u₁}⁻¹ ≫ α_{u₂}`. -/
+omit [AlgebraicGeometry.IsNoetherian S] in
+/-- Let `u₁`, `u₂` be morphisms from a compactification `W` to compactifications `c₁`, `c₂` of `f`.
+The closure of the graph of `f` in `W` maps to the dominating compactification of `c₁` and `c₂`,
+compatibly with `u₁` and `u₂`. -/
+private theorem exists_closureCompactification_hom (c₁ c₂ : CompactificationOf (Over.mk f.left))
+    (u₁ : W.space ⟶ c₁.space) (u₂ : W.space ⟶ c₂.space)
+    (hu₁ : u₁ ≫ c₁.toBase = W.toBase) (hu₂ : u₂ ≫ c₂.toBase = W.toBase)
+    (sq₁ : IsPullback W.immersion (𝟙 X.left) u₁ c₁.immersion)
+    (sq₂ : IsPullback W.immersion (𝟙 X.left) u₂ c₂.immersion) :
+    ∃ v : (closureCompactification f W).space ⟶
+      (DominatingCompactification.compactification f c₁ c₂).space,
+      v ≫ DominatingCompactification.fst f c₁ c₂ = closureι f W ≫ u₁ ∧
+      v ≫ DominatingCompactification.snd f c₁ c₂ = closureι f W ≫ u₂ ∧
+      (closureCompactification f W).immersion ≫ v =
+        𝟙 X.left ≫ (DominatingCompactification.compactification f c₁ c₂).immersion := by
+  have hl : (𝟙 X.left ≫ W.immersion) ≫ pullback.lift u₁ u₂ (by rw [hu₁, hu₂]) =
+      𝟙 X.left ≫ DominatingCompactification.graph f c₁ c₂ := by
+    apply pullback.hom_ext
+    · simp only [Category.id_comp, Category.assoc, pullback.lift_fst, GraphClosure.graph_fst]
+      simpa using sq₁.w
+    · simp only [Category.id_comp, Category.assoc, pullback.lift_snd, GraphClosure.graph_snd]
+      simpa using sq₂.w
+  exact ⟨Scheme.Hom.imageMap _ (DominatingCompactification.graph f c₁ c₂) (𝟙 X.left)
+    (pullback.lift u₁ u₂ (by rw [hu₁, hu₂])) hl,
+    (Scheme.Hom.imageMap_imageι_assoc _ _ _ _ hl _).trans
+      (congrArg (fun t ↦ _ ≫ t) (pullback.lift_fst _ _ _)),
+    (Scheme.Hom.imageMap_imageι_assoc _ _ _ _ hl _).trans
+      (congrArg (fun t ↦ _ ≫ t) (pullback.lift_snd _ _ _)),
+    Scheme.Hom.toImage_imageMap _ _ _ _ hl⟩
+
+/-- The first projection of the dominating compactification is proper. -/
+private instance isProper_dominatingCompactification_fst
+    (c₁ c₂ : CompactificationOf (Over.mk f.left)) :
+    IsProper (X := (DominatingCompactification.compactification f c₁ c₂).space)
+      (DominatingCompactification.fst f c₁ c₂) :=
+  (inferInstance : IsProper (DominatingCompactification.fst f c₁ c₂))
+
+/-- The second projection of the dominating compactification is proper. -/
+private instance isProper_dominatingCompactification_snd
+    (c₁ c₂ : CompactificationOf (Over.mk f.left)) :
+    IsProper (X := (DominatingCompactification.compactification f c₁ c₂).space)
+      (DominatingCompactification.snd f c₁ c₂) :=
+  (inferInstance : IsProper (DominatingCompactification.snd f c₁ c₂))
+
+omit [AlgebraicGeometry.IsNoetherian S] in
+/-- The preimage of `X` under a map from the closure of the graph of `f` in `W` to the dominating
+compactification is `X`, if the preimage under `u₁ : W ⟶ c₁` is. -/
+private theorem isPullback_closureCompactification_hom (c₁ c₂ : CompactificationOf (Over.mk f.left))
+    (u₁ : W.space ⟶ c₁.space) (sq₁ : IsPullback W.immersion (𝟙 X.left) u₁ c₁.immersion)
+    (v : (closureCompactification f W).space ⟶
+      (DominatingCompactification.compactification f c₁ c₂).space)
+    (hv₁ : v ≫ DominatingCompactification.fst f c₁ c₂ = closureι f W ≫ u₁)
+    (hvi : (closureCompactification f W).immersion ≫ v =
+      𝟙 X.left ≫ (DominatingCompactification.compactification f c₁ c₂).immersion) :
+    IsPullback (closureCompactification f W).immersion (𝟙 X.left) v
+      (DominatingCompactification.compactification f c₁ c₂).immersion := by
+  refine IsPullback.of_bot (h₃₁ := c₁.immersion) (v₂₁ := 𝟙 X.left)
+    (v₂₂ := DominatingCompactification.fst f c₁ c₂) ?_
+    hvi (DominatingCompactification.isPullback_fst f c₁ c₂)
+  rw [hv₁]
+  exact (isPullback_closureι f W).paste_vert sq₁
+
+omit [CompactSpace S] [QuasiSeparatedSpace S] [AlgebraicGeometry.IsNoetherian S] in
+/-- For isomorphisms `a : P ≅ Q`, `b : Q ≅ R` and `c : Q ≅ R'`, `(a ≫ b)⁻¹ ≫ (a ≫ c) = b⁻¹ ≫ c`. -/
+private theorem symm_trans_trans_cancel {C : Type*} [Category C] {P Q R R' : C} (a : P ≅ Q)
+    (b : Q ≅ R) (c : Q ≅ R') : (a ≪≫ b).symm ≪≫ a ≪≫ c = b.symm ≪≫ c := by
+  rw [Iso.trans_symm, Iso.trans_assoc, Iso.symm_self_id_assoc]
+
+/-- The isomorphism between the upper shriek functors of two compactifications is computed by any
+compactification dominating both: for morphisms `u₁ : W ⟶ X̄₁` and `u₂ : W ⟶ X̄₂` of
+compactifications with `u_i⁻¹(X) = X`, the isomorphism `f^!_{X̄₁} ≅ f^!_{X̄₂}` of [Stacks, Tag 0AA0]
+is `α_{u₁}⁻¹ ≫ α_{u₂}`. -/
 theorem upperShriekPlusIso_eq_of_span (c₁ c₂ : CompactificationOf (Over.mk f.left))
     (u₁ : W.space ⟶ c₁.space) (u₂ : W.space ⟶ c₂.space) [IsProper u₁] [IsProper u₂]
     (hu₁ : u₁ ≫ c₁.toBase = W.toBase) (hu₂ : u₂ ≫ c₂.toBase = W.toBase)
@@ -904,68 +892,32 @@ theorem upperShriekPlusIso_eq_of_span (c₁ c₂ : CompactificationOf (Over.mk f
     DominatingCompactification.upperShriekPlusIso f c₁ c₂ =
       (upperShriekCompactificationIso f W c₁ u₁ hu₁ sq₁).symm ≪≫
         upperShriekCompactificationIso f W c₂ u₂ hu₂ sq₂ := by
-  have hl : (𝟙 X.left ≫ W.immersion) ≫ pullback.lift u₁ u₂ (by rw [hu₁, hu₂]) =
-      𝟙 X.left ≫ DominatingCompactification.graph f c₁ c₂ := by
-    apply pullback.hom_ext
-    · simp only [Category.id_comp, Category.assoc, pullback.lift_fst, GraphClosure.graph_fst]
-      simpa using sq₁.w
-    · simp only [Category.id_comp, Category.assoc, pullback.lift_snd, GraphClosure.graph_snd]
-      simpa using sq₂.w
-  obtain ⟨v, hv₁, hv₂, hvi⟩ : ∃ v : (closureCompactification f W).space ⟶
-      (DominatingCompactification.compactification f c₁ c₂).space,
-      v ≫ DominatingCompactification.fst f c₁ c₂ = closureι f W ≫ u₁ ∧
-      v ≫ DominatingCompactification.snd f c₁ c₂ = closureι f W ≫ u₂ ∧
-      (closureCompactification f W).immersion ≫ v =
-        𝟙 X.left ≫ (DominatingCompactification.compactification f c₁ c₂).immersion :=
-    ⟨Scheme.Hom.imageMap _ (DominatingCompactification.graph f c₁ c₂) (𝟙 X.left)
-      (pullback.lift u₁ u₂ (by rw [hu₁, hu₂])) hl,
-      (Scheme.Hom.imageMap_imageι_assoc _ _ _ _ hl _).trans
-        (congrArg (fun t => _ ≫ t) (pullback.lift_fst _ _ _)),
-      (Scheme.Hom.imageMap_imageι_assoc _ _ _ _ hl _).trans
-        (congrArg (fun t => _ ≫ t) (pullback.lift_snd _ _ _)),
-      Scheme.Hom.toImage_imageMap _ _ _ _ hl⟩
+  obtain ⟨v, hv₁, hv₂, hvi⟩ := exists_closureCompactification_hom f W c₁ c₂ u₁ u₂ hu₁ hu₂ sq₁ sq₂
   have hv : v ≫ (DominatingCompactification.compactification f c₁ c₂).toBase =
       (closureCompactification f W).toBase := by
     have h := congrArg (· ≫ c₁.toBase) hv₁
     simp only [Category.assoc, hu₁] at h
     exact h
   have : IsProper v := isProper_of_comp_toBase f v hv
-  have : IsProper (X := (DominatingCompactification.compactification f c₁ c₂).space)
-      (DominatingCompactification.fst f c₁ c₂) :=
-    (inferInstance : IsProper (DominatingCompactification.fst f c₁ c₂))
-  have : IsProper (X := (DominatingCompactification.compactification f c₁ c₂).space)
-      (DominatingCompactification.snd f c₁ c₂) :=
-    (inferInstance : IsProper (DominatingCompactification.snd f c₁ c₂))
-  have sqv : IsPullback (closureCompactification f W).immersion (𝟙 X.left) v
-      (DominatingCompactification.compactification f c₁ c₂).immersion := by
-    refine IsPullback.of_bot (h₃₁ := c₁.immersion) (v₂₁ := 𝟙 X.left)
-      (v₂₂ := DominatingCompactification.fst f c₁ c₂) ?_
-      hvi (DominatingCompactification.isPullback_fst f c₁ c₂)
-    rw [hv₁]
-    exact (isPullback_closureι f W).paste_vert sq₁
+  have sqv := isPullback_closureCompactification_hom f W c₁ c₂ u₁ sq₁ v hv₁ hvi
   have A₁ := upperShriekCompactificationIso_trans_eq f v (DominatingCompactification.fst f c₁ c₂)
     (closureι f W) u₁ hv₁ hv rfl rfl hu₁ sqv (DominatingCompactification.isPullback_fst f c₁ c₂)
     (isPullback_closureι f W) sq₁
   have A₂ := upperShriekCompactificationIso_trans_eq f v (DominatingCompactification.snd f c₁ c₂)
     (closureι f W) u₂ hv₂ hv (DominatingCompactification.fst_comp_toBase f c₁ c₂).symm rfl hu₂
     sqv (DominatingCompactification.isPullback_snd f c₁ c₂) (isPullback_closureι f W) sq₂
-  calc DominatingCompactification.upperShriekPlusIso f c₁ c₂
-      = (upperShriekCompactificationIso f (closureCompactification f W)
-              (DominatingCompactification.compactification f c₁ c₂) v hv sqv ≪≫
-          upperShriekCompactificationIso f (DominatingCompactification.compactification f c₁ c₂) c₁
-            (DominatingCompactification.fst f c₁ c₂) rfl
-            (DominatingCompactification.isPullback_fst f c₁ c₂)).symm ≪≫
-        (upperShriekCompactificationIso f (closureCompactification f W)
-              (DominatingCompactification.compactification f c₁ c₂) v hv sqv ≪≫
-          upperShriekCompactificationIso f (DominatingCompactification.compactification f c₁ c₂) c₂
-            (DominatingCompactification.snd f c₁ c₂)
-            (DominatingCompactification.fst_comp_toBase f c₁ c₂).symm
-            (DominatingCompactification.isPullback_snd f c₁ c₂)) := by
-        rw [Iso.trans_symm, Iso.trans_assoc, Iso.symm_self_id_assoc]
-        rfl
-    _ = _ := by
-        rw [A₁, A₂]
-        simp
+  have h := symm_trans_trans_cancel
+    (upperShriekCompactificationIso f (closureCompactification f W)
+      (DominatingCompactification.compactification f c₁ c₂) v hv sqv)
+    (upperShriekCompactificationIso f (DominatingCompactification.compactification f c₁ c₂) c₁
+      (DominatingCompactification.fst f c₁ c₂) rfl
+      (DominatingCompactification.isPullback_fst f c₁ c₂))
+    (upperShriekCompactificationIso f (DominatingCompactification.compactification f c₁ c₂) c₂
+      (DominatingCompactification.snd f c₁ c₂)
+      (DominatingCompactification.fst_comp_toBase f c₁ c₂).symm
+      (DominatingCompactification.isPullback_snd f c₁ c₂))
+  rw [A₁, A₂, symm_trans_trans_cancel] at h
+  exact h.symm
 
 end Dominating
 
@@ -977,15 +929,10 @@ variable {Q₁ Q₂ Y : Scheme.{u}} [CompactSpace Q₁] [QuasiSeparatedSpace Q�
 `a_{rQ} ≅ a_{rQ ≫ 𝟙} ≅ a_𝟙 ⋙ a_{rQ}` followed by `a_{rQ}(a_𝟙 ≅ 𝟭)` is the transport. -/
 theorem twistedInverseImageCompIso_comp_id_congr (rQ₁ : Q₁ ⟶ Y) {p : Q₁ ⟶ Y} (e : p = rQ₁ ≫ 𝟙 Y)
     (e' : p = rQ₁) (M : quasiCoherentDerivedCategory Y) :
-    (twistedInverseImageCompIso rQ₁ (𝟙 Y) (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app M ≫
-      (twistedInverseImageCongr e (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app M =
-    (twistedInverseImage rQ₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageIdIsoOfComp Y).hom.app M) ≫
-      (twistedInverseImageCongr e'.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app M := by
+    twComp[rQ₁, 𝟙 Y].inv.app M ≫
+      twCongr[e].inv.app M =
+    tw[rQ₁].map ((twistedInverseImageIdIsoOfComp Y).hom.app M) ≫
+      twCongr[e'.symm].hom.app M := by
   rw [← twistedInverseImageCompIso_comp_id rQ₁ M, Category.assoc, twistedInverseImageCongr_inv,
     twistedInverseImageCongr_trans]
 
@@ -1006,42 +953,15 @@ variable {R₁ R₂ B₁ B₂ Z : Scheme.{u}} [CompactSpace R₁] [QuasiSeparate
 theorem twistedInverseImageCompIso_square_congr (r₁ : R₁ ⟶ B₁) (q₁ : B₁ ⟶ Z) (r₂ : R₂ ⟶ B₂)
     (q₂ : B₂ ⟶ Z) (ψ : B₁ ⟶ B₂) (φ : R₁ ⟶ R₂) (hψ : ψ ≫ q₂ = q₁) (hφ : φ ≫ r₂ = r₁ ≫ ψ)
     (e₀ : r₁ ≫ q₁ = φ ≫ r₂ ≫ q₂) (K : quasiCoherentDerivedCategory Z) :
-    (twistedInverseImageCongr e₀ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCompIso φ (r₂ ≫ q₂)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImage φ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCompIso r₂ q₂
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (twistedInverseImageCompIso φ r₂
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).inv.app
-        ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-      (twistedInverseImageCongr hφ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-      (twistedInverseImageCompIso r₁ ψ
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) =
-    (twistedInverseImageCompIso r₁ q₁
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImage r₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCongr hψ.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (twistedInverseImage r₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImageCompIso ψ q₂
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) :=
+    twCongr[e₀].hom.app K ≫
+      twComp[φ, r₂ ≫ q₂].hom.app K ≫
+      tw[φ].map (twComp[r₂, q₂].hom.app K) ≫
+      twComp[φ, r₂].inv.app (tw[q₂].obj K) ≫
+      twCongr[hφ].hom.app (tw[q₂].obj K) ≫
+      twComp[r₁, ψ].hom.app (tw[q₂].obj K) =
+    twComp[r₁, q₁].hom.app K ≫
+      tw[r₁].map (twCongr[hψ.symm].hom.app K) ≫
+      tw[r₁].map (twComp[ψ, q₂].hom.app K) :=
   square_congr_chase (twistedInverseImageCompIso_assoc_hom φ r₂ q₂ K)
     (Iso.hom_inv_id_app _ _) (twistedInverseImageCompIso_congr_left q₂ hφ K)
     (twistedInverseImageCompIso_assoc_hom r₁ ψ q₂ K)
@@ -1121,111 +1041,40 @@ variable {Q₁ R₁ Q₂ R₂ Y B₁ B₂ Z : Scheme.{u}} [CompactSpace Q₁] [Q
   (e₀ : r₁ ≫ q₁ = φ ≫ r₂ ≫ q₂)
 
 include sq₁ sq₂ sqψ sqF hψ hφ hφQr in
-/-- **The cube identity behind the naturality of the composition comparison** (the proof of
-[Stacks, Tag 0ATX]): on the open `Q₁ ⊆ R₁`, the base change maps of the squares `Q₁ ⊆ R₁` over
-`Q₂ ⊆ R₂` and `Q₂ ⊆ R₂` over `Y ⊆ Ȳ₂` compose to those of `Q₁ ⊆ R₁` over `Y ⊆ Ȳ₁` and
-`Y ⊆ Ȳ₁` over `Y ⊆ Ȳ₂`, up to the composition isomorphisms of twisted inverse images. -/
+/-- On the open `Q₁ ⊆ R₁`, the base change maps of the squares `Q₁ ⊆ R₁` over `Q₂ ⊆ R₂` and
+`Q₂ ⊆ R₂` over `Y ⊆ Ȳ₂` compose to those of `Q₁ ⊆ R₁` over `Y ⊆ Ȳ₁` and `Y ⊆ Ȳ₁` over `Y ⊆ Ȳ₂`, up
+to the composition isomorphisms of twisted inverse images. -/
 theorem compHom_naturality_core (K : quasiCoherentDerivedCategory Z) :
-    (quasiCoherentDerivedPullback' v₁).map
-        ((twistedInverseImageCongr e₀ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (quasiCoherentDerivedPullback' v₁).map
-        ((twistedInverseImageCompIso φ (r₂ ≫ q₂)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (openBaseChange v₁ φQ φ v₂ sqF).app
-        ((twistedInverseImage (r₂ ≫ q₂)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-      (twistedInverseImage φQ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((quasiCoherentDerivedPullback' v₂).map
-          ((twistedInverseImageCompIso r₂ q₂
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K)) ≫
-      (twistedInverseImage φQ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((openBaseChange v₂ rQ₂ r₂ j₂ sq₂).app
-          ((twistedInverseImage q₂
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) =
-    (quasiCoherentDerivedPullback' v₁).map
-        ((twistedInverseImageCompIso r₁ q₁
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (openBaseChange v₁ rQ₁ r₁ j₁ sq₁).app
-        ((twistedInverseImage q₁ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-      (twistedInverseImageCongr hφQr.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((quasiCoherentDerivedPullback' j₁).obj
-          ((twistedInverseImage q₁
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) ≫
-      (twistedInverseImageCompIso φQ rQ₂
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app
-        ((quasiCoherentDerivedPullback' j₁).obj
-          ((twistedInverseImage q₁
-            (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) ≫
-      (twistedInverseImage φQ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-        ((twistedInverseImage rQ₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).map
-          ((quasiCoherentDerivedPullback' j₁).map
-            ((twistedInverseImageCongr hψ.symm
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-          (quasiCoherentDerivedPullback' j₁).map
-            ((twistedInverseImageCompIso ψ q₂
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-          (openBaseChange j₁ (𝟙 Y) ψ j₂ sqψ).app
-            ((twistedInverseImage q₂
-              (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-          (twistedInverseImageIdIsoOfComp Y).hom.app
-            ((quasiCoherentDerivedPullback' j₂).obj
-              ((twistedInverseImage q₂
-                (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)))) := by
+    pb[v₁].map (twCongr[e₀].hom.app K) ≫
+      pb[v₁].map (twComp[φ, r₂ ≫ q₂].hom.app K) ≫
+      (openBaseChange v₁ φQ φ v₂ sqF).app (tw[r₂ ≫ q₂].obj K) ≫
+      tw[φQ].map (pb[v₂].map (twComp[r₂, q₂].hom.app K)) ≫
+      tw[φQ].map ((openBaseChange v₂ rQ₂ r₂ j₂ sq₂).app (tw[q₂].obj K)) =
+    pb[v₁].map (twComp[r₁, q₁].hom.app K) ≫
+      (openBaseChange v₁ rQ₁ r₁ j₁ sq₁).app (tw[q₁].obj K) ≫
+      twCongr[hφQr.symm].hom.app (pb[j₁].obj (tw[q₁].obj K)) ≫
+      twComp[φQ, rQ₂].hom.app (pb[j₁].obj (tw[q₁].obj K)) ≫
+      tw[φQ].map (tw[rQ₂].map (pb[j₁].map (twCongr[hψ.symm].hom.app K) ≫ pb[j₁].map
+            (twComp[ψ, q₂].hom.app K) ≫
+          (openBaseChange j₁ (𝟙 Y) ψ j₂ sqψ).app (tw[q₂].obj K) ≫
+          (twistedInverseImageIdIsoOfComp Y).hom.app (pb[j₂].obj (tw[q₂].obj K)))) := by
   have hFB := sqF.paste_vert sq₂
   have hCD := sq₁.paste_vert sqψ
-  have N1 := (openBaseChange v₁ φQ φ v₂ sqF).naturality
-    ((twistedInverseImageCompIso r₂ q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K)
+  have N1 := (openBaseChange v₁ φQ φ v₂ sqF).naturality (twComp[r₂, q₂].hom.app K)
   simp only [Functor.comp_map] at N1
-  have V1 := openBaseChange_app_vpaste v₁ v₂ j₂ φ r₂ φQ rQ₂ sqF sq₂ hFB
-    ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)
-  have V2 := openBaseChange_app_vpaste v₁ j₁ j₂ r₁ ψ rQ₁ (𝟙 Y) sq₁ sqψ hCD
-    ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)
+  have V1 := openBaseChange_app_vpaste v₁ v₂ j₂ φ r₂ φQ rQ₂ sqF sq₂ hFB (tw[q₂].obj K)
+  have V2 := openBaseChange_app_vpaste v₁ j₁ j₂ r₁ ψ rQ₁ (𝟙 Y) sq₁ sqψ hCD (tw[q₂].obj K)
   have Cg := openBaseChange_app_congr₂ v₁ j₂ hφ (hφQr.trans (Category.comp_id rQ₁).symm) hFB hCD
-    ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)
-  have NT := (twistedInverseImageCongr hφQr.symm
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ≪≫
-    twistedInverseImageCompIso φQ rQ₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.naturality
-    ((quasiCoherentDerivedPullback' j₁).map
-        ((twistedInverseImageCongr hψ.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (quasiCoherentDerivedPullback' j₁).map
-        ((twistedInverseImageCompIso ψ q₂
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-      (openBaseChange j₁ (𝟙 Y) ψ j₂ sqψ).app
-        ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K) ≫
-      (twistedInverseImageIdIsoOfComp Y).hom.app
-        ((quasiCoherentDerivedPullback' j₂).obj
-          ((twistedInverseImage q₂ (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)))
+    (tw[q₂].obj K)
+  have NT := (twCongr[hφQr.symm] ≪≫ twComp[φQ, rQ₂]).hom.naturality
+    (pb[j₁].map (twCongr[hψ.symm].hom.app K) ≫ pb[j₁].map (twComp[ψ, q₂].hom.app K) ≫
+      (openBaseChange j₁ (𝟙 Y) ψ j₂ sqψ).app (tw[q₂].obj K) ≫
+      (twistedInverseImageIdIsoOfComp Y).hom.app (pb[j₂].obj (tw[q₂].obj K)))
   simp only [Iso.trans_hom, NatTrans.comp_app, Functor.comp_map, Category.assoc] at NT
   have NC := (openBaseChange v₁ rQ₁ r₁ j₁ sq₁).naturality
-    ((twistedInverseImageCongr hψ.symm (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K ≫
-      (twistedInverseImageCompIso ψ q₂
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K)
+    (twCongr[hψ.symm].hom.app K ≫ twComp[ψ, q₂].hom.app K)
   simp only [Functor.comp_map, Functor.map_comp, Category.assoc] at NC
-  have ha := congrArg (quasiCoherentDerivedPullback' v₁).map
+  have ha := congrArg pb[v₁].map
     (twistedInverseImageCompIso_square_congr r₁ q₁ r₂ q₂ ψ φ hψ hφ e₀ K)
   simp only [Functor.map_comp] at ha
   exact core_chase N1 V1
@@ -1239,11 +1088,10 @@ end NaturalityCore
 
 /-! ### Nested compactifications and the composition comparison -/
 
-/-- **A compactification of `X` over a compactification of `Y`**: for `f : X ⟶ Y`, `g : Y ⟶ Z`
-and a compactification `Y ⊆ Ȳ` of `g`, a scheme `R` proper over `Ȳ` containing `X` as an open
-with `X ⟶ R ⟶ Ȳ = X ⟶ Y ⟶ Ȳ`, together with an open `Q ⊆ R` which is the inverse image of `Y`
-and contains `X`. This is the configuration in which the proof of [Stacks, Tag 0ATX] computes
-the comparison `(g ∘ f)^! ⟶ f^! ∘ g^!`. -/
+/-- A compactification of `X` over a compactification of `Y`: for `f : X ⟶ Y`, `g : Y ⟶ Z` and a
+compactification `Y ⊆ Ȳ` of `g`, a scheme `R` proper over `Ȳ` that contains `X` as an open with
+`X ⟶ R ⟶ Ȳ = X ⟶ Y ⟶ Ȳ`, and an open `Q ⊆ R`, the inverse image of `Y`, that contains `X`. It serves
+to compare `(g ∘ f)^!` with `f^! ∘ g^!` in [Stacks, Tag 0ATX]. -/
 structure NestedCompactification {S : Scheme.{u}} {X Y Z : FTS S} (f : X ⟶ Y) (g : Y ⟶ Z)
     (cg : CompactificationOf (Over.mk g.left)) where
   /-- The ambient scheme, proper over `Ȳ`. -/
@@ -1297,8 +1145,7 @@ instance : IsOpenImmersion N.uQ := by
 
 /-- `R` as a compactification of `X` over `Z`. -/
 def compFG : CompactificationOf (Over.mk (f ≫ g).left) :=
-  ⟨StructuredArrow.mk (Y := Over.mk (N.r ≫ cg.toBase))
-      (Over.homMk N.u (by
+  ⟨StructuredArrow.mk (Y := Over.mk (N.r ≫ cg.toBase)) (Over.homMk N.u (by
         simp only [Over.mk_left, Over.mk_hom, Functor.id_obj]
         rw [← Category.assoc, N.u_r, Category.assoc, immersion_comp_toBase g cg]
         rfl)),
@@ -1329,45 +1176,33 @@ omit [CompactSpace S] [QuasiSeparatedSpace S] in
 @[simp] theorem compF_toBase : N.compF.toBase = N.rQ := rfl
 
 /-- `Lu^* ≅ Lv^* ⋙ LuQ^*`. -/
-abbrev pullbackIso : quasiCoherentDerivedPullback' N.u ≅
-    quasiCoherentDerivedPullback' N.v ⋙ quasiCoherentDerivedPullback' N.uQ :=
+abbrev pullbackIso : pb[N.u] ≅
+    pb[N.v] ⋙ pb[N.uQ] :=
   quasiCoherentDerivedPullbackCongr N.uQ_v.symm ≪≫
     (quasiCoherentDerivedPullbackCompIso N.uQ N.v).symm
 
-/-- **The comparison `(g ∘ f)^! ⟶ f^! ∘ g^!` attached to a nested compactification**: `L u^*` of
+/-- The comparison `(g ∘ f)^! ⟶ f^! ∘ g^!` attached to a nested compactification: `L u^*` of
 `a_{R/Z} ≅ a_{R/Ȳ} ∘ a_{Ȳ/Z}`, the identification `Lu^* ≅ Lv^* ⋙ LuQ^*`, and `LuQ^*` of the base
 change map of [Stacks, Tag 0A9L] for the square `Q ⊆ R` over `Y ⊆ Ȳ`. -/
 def compHom :
-    twistedInverseImage (N.r ≫ cg.toBase) (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ⋙
-        quasiCoherentDerivedPullback' N.u ⟶
-      (twistedInverseImage cg.toBase (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ⋙
-        quasiCoherentDerivedPullback' cg.immersion) ⋙
-      (twistedInverseImage N.rQ (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ⋙
-        quasiCoherentDerivedPullback' N.uQ) :=
-  Functor.whiskerRight (twistedInverseImageCompIso N.r cg.toBase
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom
-      (quasiCoherentDerivedPullback' N.u) ≫
+    tw[N.r ≫ cg.toBase] ⋙
+        pb[N.u] ⟶
+      (tw[cg.toBase] ⋙ pb[cg.immersion]) ⋙
+      (tw[N.rQ] ⋙
+        pb[N.uQ]) :=
+  Functor.whiskerRight twComp[N.r, cg.toBase].hom pb[N.u] ≫
     Functor.whiskerLeft _ N.pullbackIso.hom ≫ (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft _ (Functor.associator _ _ _).inv ≫
     Functor.whiskerLeft _ (Functor.whiskerRight (openBaseChange N.v N.rQ N.r cg.immersion
-      N.isPullback) (quasiCoherentDerivedPullback' N.uQ)) ≫
+      N.isPullback) pb[N.uQ]) ≫
     Functor.whiskerLeft _ (Functor.associator _ _ _).hom ≫ (Functor.associator _ _ _).inv
 
 /-- The component of `N.compHom` at `K`, as the composite of its three constituent maps. -/
 theorem compHom_app (K : quasiCoherentDerivedCategory Z.left) :
-    N.compHom.app K = (quasiCoherentDerivedPullback' N.u).map
-      ((twistedInverseImageCompIso N.r cg.toBase
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).hom.app K) ≫
-    N.pullbackIso.hom.app ((twistedInverseImage N.r
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj ((twistedInverseImage cg.toBase
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) ≫
-    (quasiCoherentDerivedPullback' N.uQ).map ((openBaseChange N.v N.rQ N.r cg.immersion
-      N.isPullback).app ((twistedInverseImage cg.toBase
-        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K)) := by
+    N.compHom.app K = pb[N.u].map (twComp[N.r, cg.toBase].hom.app K) ≫
+    N.pullbackIso.hom.app (tw[N.r].obj (tw[cg.toBase].obj K)) ≫
+    pb[N.uQ].map ((openBaseChange N.v N.rQ N.r cg.immersion
+      N.isPullback).app (tw[cg.toBase].obj K)) := by
   simp [compHom]
 
 section Naturality
@@ -1404,8 +1239,8 @@ theorem compHom_naturality (K : quasiCoherentDerivedCategory Z.left) :
     sqφQ ((schemeShriek g cg₁).obj K)
   have e₃ := upperShriekCompactificationMap_app_eq_openBaseChange g cg₁ cg₂ ψ hψ sqψ K
   refine (congrArg (· ≫ N₂.compHom.app K) e₁).trans ?_
-  refine Eq.trans ?_ (congrArg (fun t => N₁.compHom.app K ≫ t ≫ _) e₂).symm
-  refine Eq.trans ?_ (congrArg (fun t => N₁.compHom.app K ≫ _ ≫
+  refine Eq.trans ?_ (congrArg (fun t ↦ N₁.compHom.app K ≫ t ≫ _) e₂).symm
+  refine Eq.trans ?_ (congrArg (fun t ↦ N₁.compHom.app K ≫ _ ≫
     (schemeShriek f N₂.compF).map t) e₃).symm
   have sqF : IsPullback N₁.v φQ φ N₂.v := by
     refine IsPullback.of_bot ?_ hφQv.symm N₂.isPullback
@@ -1413,11 +1248,10 @@ theorem compHom_naturality (K : quasiCoherentDerivedCategory Z.left) :
     simpa using N₁.isPullback.paste_vert sqψ
   rw [compHom_app, compHom_app]
   simp only [compFG_immersion, compF_immersion, Functor.map_comp, Category.assoc]
-  exact outer_chase _ (twistedInverseImageIdIsoOfComp X.left).hom
-    (quasiCoherentDerivedPullback' N₁.uQ)
-    _ (quasiCoherentDerivedPullback' N₂.uQ) (openBaseChange N₁.uQ (𝟙 X.left) φQ N₂.uQ sqφQ)
-    (quasiCoherentDerivedPullback' N₁.u) (quasiCoherentDerivedPullback' N₁.v) N₁.pullbackIso
-    (quasiCoherentDerivedPullback' N₂.u) (quasiCoherentDerivedPullback' N₂.v) N₂.pullbackIso
+  exact outer_chase _ (twistedInverseImageIdIsoOfComp X.left).hom pb[N₁.uQ]
+    _ pb[N₂.uQ] (openBaseChange N₁.uQ (𝟙 X.left) φQ N₂.uQ sqφQ)
+    pb[N₁.u] pb[N₁.v] N₁.pullbackIso
+    pb[N₂.u] pb[N₂.v] N₂.pullbackIso
     (openBaseChange_app_hpaste N₁.v φQ φ N₂.v N₁.uQ (𝟙 X.left) N₂.uQ N₁.u N₂.u sqF sqφQ sqφ
       N₁.uQ_v N₂.uQ_v _)
     (compHom_naturality_core N₁.v N₁.rQ N₁.r cg₁.immersion cg₁.toBase N₂.v N₂.rQ N₂.r
@@ -1429,5 +1263,3 @@ end Naturality
 end NestedCompactification
 
 end DCAG.Duality
-
-end

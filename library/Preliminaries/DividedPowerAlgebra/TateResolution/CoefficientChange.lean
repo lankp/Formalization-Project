@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DividedPowerAlgebra.TateResolution.BaseRestriction
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaDerivationIterate
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomialMap
 
@@ -83,7 +82,7 @@ theorem exists_isCoefficientChange (q : R' →+* R) (ρ : P' →+* P)
     ∃ θ : A' →+* A, IsCoefficientChange G' G ρ e θ := by
   let _ : Algebra R' R := q.toAlgebra
   let _ : Algebra R' A := Algebra.compHom A q
-  have : IsScalarTower R' R A := isScalarTower_of_ringHom q
+  have : IsScalarTower R' R A := IsScalarTower.of_compHom R' R A
   let f : P' →ₐ[R'] A :=
     { ι.toRingHom.comp ρ with
       commutes' := fun r ↦ (congrArg ι (hρ r)).trans (ι.commutes (q r)) }
@@ -157,8 +156,8 @@ theorem map_d (d' : A' →ₗ[R'] A') [IsDifferentialGradedAlgebra 𝒜' d']
   | add x y _ _ hx hy => simp only [map_add, hx, hy]
   | neg x _ hx => simp only [map_neg, hx]
   | mul x y _ _ hx hy =>
-    rw [differential_mul_signRingHom (𝒜 := 𝒜'), map_add, map_mul, map_mul, map_mul, hx, hy,
-      h.map_signRingHom, differential_mul_signRingHom (𝒜 := 𝒜)]
+    rw [differential_mul_sign 𝒜', map_add, map_mul, map_mul, map_mul, hx, hy,
+      h.map_signRingHom, differential_mul_sign 𝒜]
 
 /-- The homomorphism `θ` on the powers of the variables. -/
 theorem map_variablePower (j : G'.Variable) (k : ℕ) :

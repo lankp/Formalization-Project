@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedChartZariskiIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
@@ -10,57 +11,35 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartZarisk
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.KernelIdealSheafIsoInvariance
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartZariskiIdealSubmodule
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleRestrictModuleFinitePresentation
 public import SchemeTheory.Schemes.IdealSheafSpelling
 
 /-!
 # The Zariski restriction of the kernel ideal sheaf of a represented morphism
 
-Let `B` be a big fppf site containing a scheme `S`, let `j : R ⟶ V` be a morphism of the big fppf
-category over `S`, and let `𝓘` be `AlgebraicGeometry.Space.kernelIdealSheaf` of the morphism of
-algebraic spaces `yoneda.obj R ⟶ yoneda.obj V` which `j` represents, the kernel of the structure
-map `♯` of Stacks 03G8. The identity of `yoneda.obj V` is an étale scheme chart of it,
-`AlgebraicGeometry.Space.selfChart`, whose scheme is the scheme underlying `V`, and
-`AlgebraicGeometry.Space.chartZariskiIdealSheaf` restricts `𝓘` along that chart to a submodule of
-`𝒪_V` on the small Zariski site of the scheme underlying `V`.
-
-This file identifies that restriction with the scheme-level ideal sheaf of `j`: its ideal of
-sections over an open `W` is `RingHom.ker` of the ring map which `j` induces on sections there,
-and it is isomorphic to `DCAG.ClosedImmersion.idealSheaf` of the underlying morphism of schemes,
-the categorical kernel of `𝒪_V ⟶ j_*𝒪_R`. When the morphism of schemes underlying `j` is a closed
-immersion, `𝓘` is the defining ideal sheaf of Stacks 03MB of the closed subspace
-`AlgebraicGeometry.Space.closedSubspaceRange` which `j` cuts out of `yoneda.obj V`, and the same
-statements hold for that defining ideal sheaf.
+Let `j : R ⟶ V` be a morphism of a big fppf category over `S`, and let `𝓘` be the kernel ideal sheaf
+of the morphism of algebraic spaces `yoneda.obj R ⟶ yoneda.obj V` which `j` represents.  The
+identity of `yoneda.obj V` is an étale chart of it, and `𝓘` restricts along that chart to a
+submodule of `𝒪_V` on the small Zariski site of the scheme `V`.  Its ideal of sections over an open
+`W` is the kernel of the ring map which `j` induces there.  When `j` is a closed immersion, `𝓘` is
+the defining ideal sheaf of the closed subspace which `j` cuts out, and its restriction is the ideal
+sheaf of `j`.
 
 ## Main results
 
-* `AlgebraicGeometry.Γ_map_topIso_inv_eq_zero_iff_of_isPullback` and
-  `AlgebraicGeometry.mem_ker_Γ_map_iff_mem_ker_app_of_isPullback`: for any fibre product of an
-  open immersion `W.ι` with `f`, the kernel of the global-sections map of the projection to `W`,
-  pulled back along `AlgebraicGeometry.Scheme.Opens.topIso`, is the kernel of `f.app W`.
-* `AlgebraicGeometry.Space.isPullback_representedChart_toScheme` and
-  `AlgebraicGeometry.Space.isPullback_snd_openChart_selfChart`: the representability square of a
-  represented morphism, read in schemes, and its instance at the chart cut out by a Zariski open
-  of the representing scheme, where the leg to the chart is the open immersion.
-* `AlgebraicGeometry.Space.openChartIdeal_kernelIdealSheaf_selfChart` and
-  `AlgebraicGeometry.Space.chartZariskiIdealSheaf_selfChart_kernelIdealSheaf_obj_eq_ker`: the
-  ideal which the open `W` inherits from `AlgebraicGeometry.Space.kernelIdealSheaf` of the
-  represented morphism is `RingHom.ker (j.app W)`.
-* `AlgebraicGeometry.Space.openChartIdeal_closedSubspaceRange_selfChart`,
-  `AlgebraicGeometry.Space.chartZariskiIdealSheaf_selfChart_obj_eq_ker`,
-  `AlgebraicGeometry.Space.chartZariskiIdealSheafSelfChartIsoIdealSheaf` and
-  `AlgebraicGeometry.Space.chartZariskiIdealSheafSelfChartIsoIdealSheaf_hom_comp_ι`: the same
-  statements for the defining ideal sheaf of the closed subspace cut out by a closed immersion
-  `j`.
+* `AlgebraicGeometry.mem_ker_Γ_map_iff_mem_ker_app_of_isPullback`: for a fibre product of `f` with
+  an open immersion `W.ι`, the kernel of the projection to `W` on global sections is the kernel of
+  `f.app W`.
+* `AlgebraicGeometry.Space.openChartIdeal_kernelIdealSheaf_selfChart`: the ideal which the open `W`
+  inherits from the kernel ideal sheaf is the kernel of `j.app W`.
+* `AlgebraicGeometry.Space.chartZariskiIdealSheafSelfChartIsoIdealSheaf`: the restriction of the
+  defining ideal sheaf of a closed immersion `j` is the ideal sheaf of `j`.
 
 ## References
 
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 * [Stacks Project, Tag 01R2](https://stacks.math.columbia.edu/tag/01R2)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 04CE](https://stacks.math.columbia.edu/tag/04CE)
-* [Stacks Project, Tag 082Z](https://stacks.math.columbia.edu/tag/082Z)
 -/
 
 @[expose] public section
@@ -79,46 +58,26 @@ theorem Γ_map_topIso_inv_eq_zero_iff_of_isPullback {X Y : Scheme.{u}} (f : X �
     {Q : Scheme.{u}} (q : Q ⟶ W.toScheme) (p : Q ⟶ X) (hpb : IsPullback q p W.ι f)
     (r : Γ(Y, W)) :
     (Scheme.Γ.map q.op).hom (W.topIso.inv.hom r) = 0 ↔ (f.app W).hom r = 0 := by
-  set e := hpb.isoIsPullback _ _ (isPullback_morphismRestrict f W) with he
-  have hfac : e.hom ≫ (f ∣_ W) = q :=
-    hpb.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict f W)
-  set ψ : Γ(X, f ⁻¹ᵁ W) ≅ Γ(Q, ⊤) :=
-    (f ⁻¹ᵁ W).topIso.symm ≪≫ Scheme.Γ.mapIso e.op with hψ
-  have hsplit : Scheme.Γ.map q.op
-      = Scheme.Γ.map (f ∣_ W).op ≫ Scheme.Γ.map e.hom.op := by
-    rw [← hfac, op_comp, Scheme.Γ.map_comp]
-  have hkey : W.topIso.inv ≫ Scheme.Γ.map q.op = f.app W ≫ ψ.hom :=
-    (congrArg (fun z => W.topIso.inv ≫ z) hsplit).trans
-      ((Category.assoc _ _ _).symm.trans
-        ((congrArg (fun z => z ≫ Scheme.Γ.map e.hom.op)
-            (topIso_inv_comp_Γ_map_morphismRestrict f W)).trans
-          (Category.assoc _ _ _)))
-  have happ : (Scheme.Γ.map q.op).hom (W.topIso.inv.hom r) = ψ.hom.hom ((f.app W).hom r) :=
-    congrArg (fun φ : Γ(Y, W) ⟶ Γ(Q, ⊤) => φ.hom r) hkey
-  have hzero : ∀ x : Γ(X, f ⁻¹ᵁ W), ψ.hom.hom x = 0 → x = 0 := by
-    intro x hx
-    have hinv : ψ.inv.hom (ψ.hom.hom x) = x :=
-      congrArg (fun φ : Γ(X, f ⁻¹ᵁ W) ⟶ Γ(X, f ⁻¹ᵁ W) => φ.hom x) ψ.hom_inv_id
-    rw [← hinv, hx]
-    exact map_zero _
-  rw [happ]
-  refine ⟨fun h0 => hzero _ h0, fun h0 => ?_⟩
-  rw [h0]
-  exact map_zero _
+  let e := hpb.isoIsPullback _ _ (isPullback_morphismRestrict f W)
+  let ψ : Γ(X, f ⁻¹ᵁ W) ≅ Γ(Q, ⊤) := (f ⁻¹ᵁ W).topIso.symm ≪≫ Scheme.Γ.mapIso e.op
+  have h : W.topIso.inv ≫ Scheme.Γ.map q.op = f.app W ≫ ψ.hom := by
+    rw [← hpb.isoIsPullback_hom_fst _ _ (isPullback_morphismRestrict f W), op_comp,
+      Functor.map_comp]
+    exact (reassoc_of% topIso_inv_comp_Γ_map_morphismRestrict f W) _
+  have hr : (Scheme.Γ.map q.op).hom (W.topIso.inv.hom r) = ψ.hom.hom ((f.app W).hom r) :=
+    ConcreteCategory.congr_hom h r
+  exact (iff_of_eq (congrArg (· = 0) hr)).trans
+    (map_eq_zero_iff _ (ConcreteCategory.bijective_of_isIso ψ.hom).1)
 
-/-- `AlgebraicGeometry.Γ_map_topIso_inv_eq_zero_iff_of_isPullback` as an equivalence of
-memberships in the two kernel ideals, with the transported function given as a separate argument
-together with the equation that computes it. -/
+/-- In a fibre product of `f : X ⟶ Y` with the inclusion of an open `W`, a global function `a` on
+`W` lies in the kernel of the projection to `W` exactly when the section of `𝒪_Y` over `W` that it
+is lies in the kernel of `f.app W`. -/
 theorem mem_ker_Γ_map_iff_mem_ker_app_of_isPullback {X Y : Scheme.{u}} (f : X ⟶ Y) (W : Y.Opens)
     {Q : Scheme.{u}} (q : Q ⟶ W.toScheme) (p : Q ⟶ X) (hpb : IsPullback q p W.ι f)
     (r : Γ(Y, W)) (a : Γ(W.toScheme, ⊤)) (ha : a = W.topIso.inv.hom r) :
     (a ∈ RingHom.ker (Scheme.Γ.map q.op).hom) ↔ r ∈ RingHom.ker (f.app W).hom := by
-  have hleft : (a ∈ RingHom.ker (Scheme.Γ.map q.op).hom) ↔
-      (Scheme.Γ.map q.op).hom a = 0 := RingHom.mem_ker
-  have hright : (r ∈ RingHom.ker (f.app W).hom) ↔ (f.app W).hom r = 0 := RingHom.mem_ker
-  exact hleft.trans
-    (((congrArg (fun y => (Scheme.Γ.map q.op).hom y = 0) ha).to_iff).trans
-      ((Γ_map_topIso_inv_eq_zero_iff_of_isPullback f W q p hpb r).trans hright.symm))
+  subst ha
+  exact Γ_map_topIso_inv_eq_zero_iff_of_isPullback f W q p hpb r
 
 namespace Space
 
@@ -131,7 +90,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem chartSectionsRingHom_apply_eq_topIso_inv (X : AlgebraicSpaces B S hS)
     (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) (r : Γ(chartScheme A, W)) :
     chartSectionsRingHom B S hS X A W r = W.topIso.inv.hom r :=
-  (congrArg (fun y => W.topIso.inv.hom y)
+  (congrArg (fun y ↦ W.topIso.inv.hom y)
       (openChartTopRingHom_chartSectionsRingHom B S hS X A W r)).symm.trans
     (W.topIso.hom_inv_id_apply _)
 
@@ -146,8 +105,8 @@ theorem toScheme_map_yonedaEquiv_openChart_selfChart
     (BigFppfOver.toScheme B S hS).map
         (yonedaEquiv (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom) =
       W.ι :=
-  (congrArg (fun m => (BigFppfOver.toScheme B S hS).map m)
-      (((congrArg (fun z => yonedaEquiv z)
+  (congrArg (fun m ↦ (BigFppfOver.toScheme B S hS).map m)
+      (((congrArg (fun z ↦ yonedaEquiv z)
             (Category.comp_id (yoneda.map (openSubHom V W)))).trans
         (yonedaEquiv_yoneda_map (openSubHom V W))))).trans
     (toScheme_map_openSubHom ..)
@@ -186,6 +145,19 @@ theorem isPullback_snd_openChart_selfChart {R : BigFppfOver B S hS} (j : R ⟶ V
 
 variable {R : BigFppfOver B S hS} (j : R ⟶ V)
 
+/-- The sections over an étale chart `P` of `yoneda.obj V` of the kernel ideal sheaf of the
+represented morphism are the kernel of the pullback of functions along the projection of `R ×_V P`
+to `P`. -/
+private theorem ker_structureSharp_representedSpaceMap (P : SmallEtale B S hS (yoneda.obj V)) :
+    (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)).obj (op P) =
+      RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+        ((relativelyRepresentable_yoneda_map B S hS j).snd P.1.hom)).op).hom := by
+  rw [kernelIdealSheaf_obj]
+  refine (ker_structureSharp_eq B S hS (representedSpaceMap B S hS j)
+    (relativelyRepresentable_yoneda_map B S hS j) P).trans ?_
+  exact congrArg RingHom.ker (chartPullbackRingHom_chartBaseChangeArrow B S hS
+    (representedSpaceMap B S hS j) (relativelyRepresentable_yoneda_map B S hS j) P)
+
 /-- **The ideal which a Zariski open `W` of the representing scheme inherits from the kernel
 ideal sheaf of the represented morphism is the kernel of the ring map which `j` induces on
 sections over `W`.** -/
@@ -195,38 +167,17 @@ theorem openChartIdeal_kernelIdealSheaf_selfChart
         (kernelIdealSheaf B S hS (representedSpaceMap B S hS j))
         (selfChart B S hS V) W =
       RingHom.ker (((BigFppfOver.toScheme B S hS).map j).app W).hom := by
-  have hchart : (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)).obj
-          (op (openChartOfComparison B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-            (selfChart B S hS V) W))
-      = (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)).obj
-          (op (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W)) :=
-    chartSectionIdeal_openChartOfComparison B S hS
-      ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-      (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)) (selfChart B S hS V) W
-  have hker : (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)).obj
-          (op (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W))
-      = RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          ((relativelyRepresentable_yoneda_map B S hS j).snd
-            (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom)).op).hom := by
-    rw [kernelIdealSheaf_obj, ker_structureSharp_eq B S hS (representedSpaceMap B S hS j)
-      (relativelyRepresentable_yoneda_map B S hS j)
-      (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W),
-      chartPullbackRingHom_chartBaseChangeArrow B S hS (representedSpaceMap B S hS j)
-        (relativelyRepresentable_yoneda_map B S hS j)]
-    rfl
-  refine Submodule.ext fun r =>
-    (mem_openChartIdeal_iff_chartSectionsRingHom_mem B S hS
-        ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-        (kernelIdealSheaf B S hS (representedSpaceMap B S hS j))
-        (selfChart B S hS V) W r).trans
-      (((congrArg (fun I => chartSectionsRingHom B S hS
-            ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ (selfChart B S hS V) W r ∈ I)
-          (hchart.trans hker)).to_iff).trans
-        (mem_ker_Γ_map_iff_mem_ker_app_of_isPullback _ _ _ _
-          (isPullback_snd_openChart_selfChart B S hS V j W) r _
-          (chartSectionsRingHom_apply_eq_topIso_inv B S hS
-            ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
-            (selfChart B S hS V) W r)))
+  let X : AlgebraicSpaces B S hS := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
+  have h := (chartSectionIdeal_openChartOfComparison B S hS X
+    (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)) (selfChart B S hS V) W).trans
+      (ker_structureSharp_representedSpaceMap B S hS V j
+        (openChart B S hS X.1 (selfChart B S hS V) W))
+  refine Submodule.ext fun r ↦ (mem_openChartIdeal_iff_chartSectionsRingHom_mem B S hS X
+    (kernelIdealSheaf B S hS (representedSpaceMap B S hS j)) (selfChart B S hS V) W r).trans ?_
+  exact (iff_of_eq (congrArg (chartSectionsRingHom B S hS X (selfChart B S hS V) W r ∈ ·) h)).trans
+    (mem_ker_Γ_map_iff_mem_ker_app_of_isPullback _ _ _ _
+      (isPullback_snd_openChart_selfChart B S hS V j W) r _
+      (chartSectionsRingHom_apply_eq_topIso_inv B S hS X (selfChart B S hS V) W r))
 
 /-! ### The closed case, where the kernel ideal sheaf is a defining ideal sheaf -/
 
@@ -242,15 +193,14 @@ theorem openChartIdeal_closedSubspaceRange_selfChart
           (closedSubspaceRange B S hS j hj))
         (selfChart B S hS V) W =
       RingHom.ker (((BigFppfOver.toScheme B S hS).map j).app W).hom :=
-  (congrArg (fun N : IdealSheaves B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V) =>
+  (congrArg (fun N : IdealSheaves B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V) ↦
         openChartIdeal B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ N
           (selfChart B S hS V) W)
       (kernelIdealSheaf_representedSpaceMap B S hS j hj)).symm.trans
     (openChartIdeal_kernelIdealSheaf_selfChart B S hS V j W)
 
-/-- `AlgebraicGeometry.Space.openChartIdeal_closedSubspaceRange_selfChart` read on the submodule
-of `𝒪_V` which `AlgebraicGeometry.Space.chartZariskiIdealSheaf` builds: its ideal of sections
-over a Zariski open `W` of the representing scheme is `RingHom.ker (j.app W)`. -/
+/-- The ideal of sections over `W` of the Zariski restriction of the defining ideal sheaf of the
+closed subspace cut out by `j` is the kernel of `j.app W`. -/
 theorem chartZariskiIdealSheaf_selfChart_obj_eq_ker
     (W : (chartScheme (selfChart B S hS V)).Opens) :
     (chartZariskiIdealSheaf B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
@@ -262,19 +212,15 @@ theorem chartZariskiIdealSheaf_selfChart_obj_eq_ker
 
 /-! ### The two ideal sheaves agree -/
 
-/-- **The Zariski restriction of the space-level defining ideal sheaf is the scheme-level ideal
-sheaf of `j`.**  The submodule of `𝒪_V` which
-`AlgebraicGeometry.Space.chartZariskiIdealSheaf` restricts the defining ideal sheaf of Stacks
-03MB of the closed subspace cut out by `j` to is isomorphic, as a sheaf of `𝒪_V`-modules, to
-`DCAG.ClosedImmersion.idealSheaf` of the underlying morphism of schemes — the categorical
-kernel of `𝒪_V ⟶ j_*𝒪_R`. -/
+/-- **The Zariski restriction of the defining ideal sheaf of the closed subspace cut out by `j` is
+the ideal sheaf of the closed immersion of schemes underlying `j`**, as a sheaf of `𝒪_V`-modules. -/
 noncomputable def chartZariskiIdealSheafSelfChartIsoIdealSheaf :
     (chartZariskiIdealSheaf B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
         (definingIdealSheaf B S hS ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
           (closedSubspaceRange B S hS j hj)) (selfChart B S hS V)).toSheafOfModules ≅
       DCAG.ClosedImmersion.idealSheaf
         ((BigFppfOver.toScheme B S hS).map j).toLRSHom.toShHom :=
-  DCAG.Divisors.submoduleIsoIdealSheafOfKer _ _ fun W =>
+  DCAG.Divisors.submoduleIsoIdealSheafOfKer _ _ fun W ↦
     (chartZariskiIdealSheaf_selfChart_obj_eq_ker B S hS V j hj W).symm
 
 end Space

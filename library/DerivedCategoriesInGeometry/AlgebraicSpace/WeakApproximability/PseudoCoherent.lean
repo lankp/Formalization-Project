@@ -5,12 +5,29 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.ElementaryDistinguishedSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardTStructure
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
+public import SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout
 public import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
@@ -44,7 +61,7 @@ pseudo-coherent in `D(X)`; if `X` is Noetherian, `𝒯^-_c = D^-_{coh,S}(X)` and
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isZero_homology_obj₃_of_distinguished`.
+The proof uses AxiomMath's `DerivedCategory.triangle_obj₃_isLE_of_approximation`.
 
 ### Formal statements
 
@@ -86,9 +103,9 @@ The proofs use AxiomMath's `AlgebraicGeometry.Space.isCompactObject_iff_isPerfec
 Noetherian clauses `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian` (08IK), and, for
 Stacks 08G8, 08FV (2), 08FU (2) and the `t`-pseudo-coherence of the objects of `D^{≤ t - 1}`,
 `AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general`,
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two_general`,
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two`,
 `AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom` and
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE_sub_one`.
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE`.
 
 ## References
 
@@ -106,9 +123,6 @@ open scoped ZeroObject
 namespace DCAG.WeakApproximability
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -161,7 +175,7 @@ theorem isQuasiCompact_ι_compl
   set G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
   have hrange : Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) = Tᶜ := by
     rw [← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
-  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
+  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
     X.2 hqs
     ((AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2 G.2 (hrange ▸ hTc))
     G.1.ι
@@ -219,10 +233,11 @@ theorem isPseudoCoherent_of_standardMinusC
     rw [TStructure.le_iff_isLE, standardTStructure_isLE_iff] at hF
     convert hF using 2
     abel
-  have hEpc := AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two_general
+  have hEpc := AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two
     (smallEtaleRingedSite B S hS X.1 X.2) (1 - max 1 (1 - m)) _ hdist' hDpc
-    (AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE_sub_one (smallEtaleRingedSite B S
-      hS X.1 X.2) F.obj.obj _ hFle)
+    (isPseudoCoherentFrom_of_le (AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE
+      (smallEtaleRingedSite B S hS X.1 X.2) F.obj.obj (1 - max 1 (1 - m) - 1))
+      (sub_add_cancel _ _).le)
   exact isPseudoCoherentFrom_of_le hEpc (sub_le_comm.1 (le_max_right _ _))
 
 /-- **The cone lies in `𝒯^{≤ -n}`**: in a distinguished triangle `P → E → F → P[1]` of
@@ -237,8 +252,9 @@ theorem standardTStructure_le_neg_of_distinguished {T : Set (points B S hS X.1)}
       ((quasicoherentDerivedSupportedOnι X T).map f))) :
     (standardTStructure X T).le (-n) F := by
   rw [standardTStructure_le_iff]
-  exact fun j hj ↦ isZero_homology_obj₃_of_distinguished (1 - n) _
-    ((quasicoherentDerivedSupportedOnι X T).map_distinguished _ h) hiso hepi j (by lia)
+  exact fun j hj ↦ (DerivedCategory.isLE_iff _ _).1
+    (DerivedCategory.triangle_obj₃_isLE_of_approximation _
+      ((quasicoherentDerivedSupportedOnι X T).map_distinguished _ h) (1 - n) hiso hepi) j (by lia)
 
 /-- An object of `𝒯 = D_{qc,T}(X)` that is pseudo-coherent in `D(𝒪_X)` lies in `𝒯^-_c` for the
 standard `t`-structure: for `n > 0`, Stacks 08HP gives a perfect complex `P` supported on `T` and a
@@ -250,7 +266,6 @@ theorem standardMinusC_of_isPseudoCoherent
     standardMinusC X T E := by
   refine minusC_iff.2 fun n hn ↦ ?_
   obtain ⟨r, hr⟩ := (AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs B S hS)
-    B.contains_terminal
     X.1 X.2 hqc hqs T hT (isQuasiCompact_ι_compl X hqs T hT hTc)
   obtain ⟨P, hPperf, hPsupp, α, hiso, hepi⟩ :=
     hr E.obj (1 - n)
@@ -309,7 +324,7 @@ without standard W.A., as
 `minusC_boundedC_iff_coherent_of_inPreferredClass`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = -"]
 theorem standardMinusC_iff_of_isNoetherian
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (T : Set (points B S hS X.1))
+    (hN : IsNoetherian B S hS X.1) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (E : DqcZ X T) :
     standardMinusC X T E ↔
       DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
@@ -318,8 +333,7 @@ theorem standardMinusC_iff_of_isNoetherian
             E.obj.obj) :=
   (standardMinusC_iff_isPseudoCoherent X hN.1 hN.2.1 T hT hTc
     E).trans
-    ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2
-      B.contains_terminal hN E.obj.obj
+    ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2 hN E.obj.obj
       E.obj.property)
 
 /-- **Lemma 5.9** (`lem:characterize_T-_c`), second claim, `? = b`: for `X` Noetherian, an object
@@ -327,7 +341,7 @@ theorem standardMinusC_iff_of_isNoetherian
 sheaves, i.e. `E ∈ D^b_{coh,T}(X)`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = b"]
 theorem standardBoundedC_iff_of_isNoetherian
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (T : Set (points B S hS X.1))
+    (hN : IsNoetherian B S hS X.1) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (E : DqcZ X T) :
     standardBoundedC X T E ↔
       DerivedCategoryB.IsBounded E.obj.obj ∧
@@ -348,7 +362,7 @@ theorem standardBoundedC_iff_of_isNoetherian
 bounded above with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBMinus` of
 `AlgebraicSpace.coh X`, the body of `AlgebraicSpace.DminusCoh X`) supported on `T`. -/
 theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (T : Set (points B S hS X.1))
+    (hN : IsNoetherian B S hS X.1) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardMinusC X T E') ↔
@@ -369,7 +383,7 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
 bounded with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBBounded` of
 `AlgebraicSpace.coh X`) supported on `T`. -/
 theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh
-    (hN : IsNoetherian B S hS B.contains_terminal X.1) (T : Set (points B S hS X.1))
+    (hN : IsNoetherian B S hS X.1) (T : Set (points B S hS X.1))
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardBoundedC X T E') ↔

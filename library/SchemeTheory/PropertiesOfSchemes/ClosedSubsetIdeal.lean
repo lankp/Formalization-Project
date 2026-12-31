@@ -2,27 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/ClosedSubsetIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.Topology.Constructible
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A finite ideal defining a closed subset on an affine open
-
-Let `Z` be a closed subset of a scheme whose open complement is retrocompact. On every affine open,
-`Z` is cut out by a finitely generated ideal of the ring of sections. Since `Scheme.zeroLocus` for
-sections over `U` contains the complement of `U`, the equality is stated after intersecting both
-sides with `U`.
+# Closed subsets with retrocompact complement
 
 ## Main results
 
-* `AlgebraicGeometry.exists_fg_ideal_zeroLocus_eq_inter`: a closed subset with retrocompact
-  complement is defined on an affine open by a finitely generated ideal.
+* `AlgebraicGeometry.exists_fg_ideal_zeroLocus_eq_inter`: on an affine open, a closed subset with
+  retrocompact complement is the zero locus of a finitely generated ideal ([Stacks, Tag 07ZP]).
 
 ## References
 
@@ -35,8 +28,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- On an affine open of a scheme, a closed subset with retrocompact complement is the
-zero locus of a finitely generated ideal of the ring of sections. -/
+/-- Let `Z` be a closed subset of a scheme with retrocompact complement. On every affine open `U`,
+it is the zero locus of a finitely generated ideal of `Γ(X, U)` ([Stacks, Tag 07ZP]). -/
 @[stacks 07ZP "finite_ideal_for_closed_subset_on_affine"]
 lemma exists_fg_ideal_zeroLocus_eq_inter (X : Scheme.{u}) (Z : Set X)
     (hZ : IsClosed Z) (hZc : IsRetrocompact Zᶜ) (U : X.Opens) (hU : IsAffineOpen U) :
@@ -57,5 +50,3 @@ lemma exists_fg_ideal_zeroLocus_eq_inter (X : Scheme.{u}) (Z : Set X)
   exact congrArg (hU.fromSpec.base '' ·) hpre
 
 end AlgebraicGeometry
-
-end

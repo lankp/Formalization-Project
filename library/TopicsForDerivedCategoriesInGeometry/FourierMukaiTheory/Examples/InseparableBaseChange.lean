@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
 public import SchemeTheory.AlgebraicCurves.InseparablePlaneCubicBaseChange
@@ -56,9 +57,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- Every element `t` of a field `k` of characteristic `3` is a cube in a finite purely inseparable
 extension of `k`. -/

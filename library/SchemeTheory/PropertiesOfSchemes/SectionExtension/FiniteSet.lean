@@ -2,39 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionExtension/FiniteSet.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.SectionExtensionAffineCover.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A finite set inside an affine nonvanishing locus of an ample sheaf
-
-Let `X` be a scheme and `L` an ample invertible `𝒪_X`-module. Given a finite set of points `E`
-inside an open `W ⊆ X`, there are an `n ≥ 1` and a global section `s` of `L^{⊗ n}` whose
-nonvanishing locus `X_s` is affine and satisfies `E ⊆ X_s ⊆ W`.
+# Finite sets in affine nonvanishing loci
 
 ## Main results
 
-* `DCAG.SheafOfModules.Invertible.exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple`:
-  a finite subset of an open `W` lies in an affine nonvanishing locus, contained in `W`, of a
-  global section of a positive tensor power of an ample invertible module.
+* `DCAG.SheafOfModules.Invertible.exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple`: for
+  an ample module, a finite subset of an open lies in an affine nonvanishing locus, contained in the
+  open, of a global section of a positive power ([Stacks, Tag 09NV]).
 * `DCAG.SheafOfModules.nonvanishingLocus_sectionsOfTop_finsetSum_le` and
-  `DCAG.SheafOfModules.mem_nonvanishingLocus_sectionsOfTop_finsetSum`: the nonvanishing locus
-  of a finite sum of global sections is contained in the union of the summands' loci, and
-  contains every point at which exactly one summand is nonvanishing.
-* `AlgebraicGeometry.Scheme.Modules.isAffineOpen_nonvanishingOpen_finsetSum`: the nonvanishing
-  locus of a finite sum of global sections is affine as soon as the summands' loci are.
-* `DCAG.SheafOfModules.nonvanishingLocus_sectionsOfTop_zero`: the zero section vanishes
-  everywhere.
-
-## Implementation notes
-
-Global sections are elements of `Γ(X, L^{⊗ n}) = (L^{⊗ n}).val.obj (op ⊤)`, converted to
-`PresheafOfModules.sections` by `DCAG.SheafOfModules.sectionsOfTop`, because
-`PresheafOfModules.sections` carries no additive structure of its own.
+  `DCAG.SheafOfModules.mem_nonvanishingLocus_sectionsOfTop_finsetSum`: the nonvanishing locus of a
+  finite sum of global sections.
+* `AlgebraicGeometry.Scheme.Modules.isAffineOpen_nonvanishingOpen_finsetSum`: it is affine if those
+  of the summands are.
 
 ## References
 
@@ -59,15 +46,15 @@ section RingedSpace
 variable {X : RingedSpace.{u, u}} (M : SheafOfModules.{u} (structureSheafRing X))
   [∀ x : X.carrier, IsLocalRing (ringStalk X x)]
 
-/-- The zero global section vanishes everywhere. -/
+/-- The nonvanishing locus of zero is empty. -/
 theorem nonvanishingLocus_sectionsOfTop_zero :
     nonvanishingLocus M (sectionsOfTop M 0) = ∅ := by
-  refine Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
+  refine Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ ?_
   rw [mem_nonvanishingLocus_sectionsOfTop_iff, map_zero] at hx
   exact hx (Submodule.zero_mem _)
 
-/-- The nonvanishing locus of a finite sum of global sections is contained in the union of the
-nonvanishing loci of the summands. -/
+/-- The nonvanishing locus of a finite sum of global sections is contained in the union of those of
+the summands. -/
 theorem nonvanishingLocus_sectionsOfTop_finsetSum_le {ι : Type*} (t : Finset ι)
     (u : ι → M.val.obj (op (⊤ : Opens X.carrier))) :
     nonvanishingLocus M (sectionsOfTop M (∑ i ∈ t, u i)) ⊆
@@ -79,12 +66,11 @@ theorem nonvanishingLocus_sectionsOfTop_finsetSum_le {ι : Type*} (t : Finset ι
       rw [Finset.sum_insert ha]
       refine (nonvanishingLocus_sectionsOfTop_add_le M (u a) (∑ i ∈ t, u i)).trans ?_
       refine Set.union_subset
-        (fun z hz => Set.mem_iUnion₂.mpr ⟨a, Finset.mem_insert_self a t, hz⟩) ?_
-      exact ih.trans (Set.iUnion₂_subset fun i hi z hz =>
+        (fun z hz ↦ Set.mem_iUnion₂.mpr ⟨a, Finset.mem_insert_self a t, hz⟩) ?_
+      exact ih.trans (Set.iUnion₂_subset fun i hi z hz ↦
         Set.mem_iUnion₂.mpr ⟨i, Finset.mem_insert_of_mem hi, hz⟩)
 
-/-- A finite sum of global sections is nonvanishing at a point at which exactly one summand is
-nonvanishing. -/
+/-- A finite sum of global sections is nonvanishing at a point at which exactly one summand is. -/
 theorem mem_nonvanishingLocus_sectionsOfTop_finsetSum {ι : Type*} (t : Finset ι)
     (u : ι → M.val.obj (op (⊤ : Opens X.carrier))) {x : X.carrier} {j : ι} (hj : j ∈ t)
     (hxj : x ∈ nonvanishingLocus M (sectionsOfTop M (u j)))
@@ -92,7 +78,7 @@ theorem mem_nonvanishingLocus_sectionsOfTop_finsetSum {ι : Type*} (t : Finset �
     x ∈ nonvanishingLocus M (sectionsOfTop M (∑ i ∈ t, u i)) := by
   classical
   rw [← Finset.add_sum_erase t u hj]
-  refine mem_nonvanishingLocus_sectionsOfTop_add M _ _ hxj fun hmem => ?_
+  refine mem_nonvanishingLocus_sectionsOfTop_add M _ _ hxj fun hmem ↦ ?_
   obtain ⟨i, hi, hxi⟩ :=
     Set.mem_iUnion₂.mp (nonvanishingLocus_sectionsOfTop_finsetSum_le M (t.erase j) u hmem)
   exact hother i (Finset.mem_of_mem_erase hi) (Finset.ne_of_mem_erase hi) hxi
@@ -109,8 +95,8 @@ variable {X : Scheme.{u}} (M : SheafOfModules.{u} (structureSheafRing X.toRinged
   [DCAG.SheafOfModules.IsInvertible X.presheaf
     (structureSheafRing X.toRingedSpace).property M]
 
-/-- The nonvanishing locus of a finite sum of global sections of an invertible module is affine
-as soon as the nonvanishing loci of the summands are. -/
+/-- The nonvanishing locus of a finite sum of global sections of an invertible module is affine if
+those of the summands are. -/
 theorem isAffineOpen_nonvanishingOpen_finsetSum {ι : Type*} (t : Finset ι)
     (u : ι → M.val.obj (op (⊤ : _root_.TopologicalSpace.Opens X.carrier)))
     (hu : ∀ i ∈ t,
@@ -131,14 +117,14 @@ theorem isAffineOpen_nonvanishingOpen_finsetSum {ι : Type*} (t : Finset ι)
       rw [Finset.sum_insert ha]
       exact isAffineOpen_nonvanishingOpen_add M (u a) (∑ i ∈ t, u i)
         (hu a (Finset.mem_insert_self a t))
-        (ih fun i hi => hu i (Finset.mem_insert_of_mem hi))
+        (ih fun i hi ↦ hu i (Finset.mem_insert_of_mem hi))
 
 end AlgebraicGeometry.Scheme.Modules
 
 namespace DCAG.SheafOfModules.Invertible
 
 variable {Y : Scheme.{u}} (M : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
-  [AlgebraicGeometry.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
+  [DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
     (structureSheafRing Y.toRingedSpace).property M]
 
 local notation "Mpow[" n "]" => tensorPowerModule' M ((n : ℕ) : ℤ)
@@ -147,9 +133,50 @@ local notation "NV[" n ", " s "]" =>
   DCAG.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace)
     (tensorPowerModule' M ((n : ℕ) : ℤ)) s
 
-/-- Let `L` be an ample invertible module on a scheme `Y`, and let `E ⊆ W ⊆ Y` with `E` finite
-and `W` open. Then there are an `n ≥ 1` and a global section `s` of `L^{⊗ n}` whose nonvanishing
-locus is affine and satisfies `E ⊆ Y_s ⊆ W`. -/
+/-- Let `M` be an ample module and `T` a finite set of points of an open `W`, none of which
+specializes to another. Every point of `T` lies in the nonvanishing locus of a global section of a
+positive power of `M` that is affine, contained in `W` and contains no other point of `T`. -/
+private lemma exists_sections_isolating (hL : AlgebraicGeometry.Scheme.Modules.IsAmple Y M)
+    (T : Finset Y) (hT : ∀ y ∈ T, ∀ z ∈ T, y ⤳ z → z = y) (W : Y.Opens) (hTW : ∀ y ∈ T, y ∈ W)
+    (y : T) :
+    ∃ m : ℕ, 1 ≤ m ∧ ∃ s : Mpow[m].sections, y.1 ∈ NV[m, s] ∧
+      (∀ z ∈ T, z ≠ y → z ∉ NV[m, s]) ∧ NV[m, s] ≤ W ∧ IsAffineOpen NV[m, s] := by
+  classical
+  have hZ : IsClosed (⋃ z ∈ T.erase y, closure ({z} : Set Y)) :=
+    isClosed_biUnion_finset fun z _ ↦ isClosed_closure
+  have hy : y.1 ∈ (⟨(W : Set Y) ∩ (⋃ z ∈ T.erase y, closure ({z} : Set Y))ᶜ,
+      W.isOpen.inter hZ.isOpen_compl⟩ : Y.Opens) := by
+    refine ⟨hTW y y.2, fun hmem ↦ ?_⟩
+    obtain ⟨z, hz, hyz⟩ := Set.mem_iUnion₂.mp hmem
+    exact (Finset.ne_of_mem_erase hz) (hT z (Finset.mem_of_mem_erase hz) y y.2
+      (specializes_iff_mem_closure.mpr hyz)).symm
+  obtain ⟨m, hm, s, h1, h2, h3⟩ :=
+    exists_sections_mem_nonvanishingOpen_le_of_isAmple M hL _ y.1 hy
+  exact ⟨m, hm, s, h1, fun z hz hzy hzs ↦ (h2 hzs).2 (Set.mem_iUnion₂.mpr
+    ⟨z, Finset.mem_erase.mpr ⟨hzy, hz⟩, subset_closure rfl⟩), fun z hzs ↦ (h2 hzs).1, h3⟩
+
+/-- Finitely many global sections of positive powers of `M` have the nonvanishing loci of global
+sections of one positive power. -/
+private lemma exists_sections_common_power {ι : Type*} [Finite ι] (m : ι → ℕ)
+    (hm : ∀ i, 1 ≤ m i) (s : ∀ i, Mpow[m i].sections) :
+    ∃ N : ℕ, 1 ≤ N ∧
+      ∃ u : ι → Mpow[N].val.obj (op (⊤ : _root_.TopologicalSpace.Opens Y.carrier)),
+        ∀ i, NV[N, DCAG.SheafOfModules.sectionsOfTop Mpow[N] (u i)] = NV[m i, s i] := by
+  cases nonempty_fintype ι
+  have hN : 0 < ∏ i, m i := Finset.prod_pos fun i _ ↦ hm i
+  have hd (i : ι) : m i ∣ ∏ j, m j := Finset.dvd_prod_of_mem _ (Finset.mem_univ i)
+  refine ⟨∏ i, m i, hN, fun i ↦ (sectionsCongr Y.toRingedSpace.presheaf
+    (structureSheafRing Y.toRingedSpace).property M (Nat.mul_div_cancel' (hd i))
+      (sectionPow' M (s i) ((∏ j, m j) / m i))).eval (op ⊤), fun i ↦ ?_⟩
+  refine _root_.TopologicalSpace.Opens.ext ?_
+  refine (congrArg (DCAG.SheafOfModules.nonvanishingLocus Mpow[∏ j, m j])
+    (sectionsOfTop_eval_top_self _ _)).trans ?_
+  exact (nonvanishingLocus_sectionsCongr M _ _).trans (nonvanishingLocus_sectionPow' M (s i) _
+    ((Nat.one_le_div_iff (hm i)).2 (Nat.le_of_dvd hN (hd i))))
+
+/-- Let `M` be an ample module on a scheme and `E` a finite subset of an open `W`. There is a global
+section of a positive power of `M` whose nonvanishing locus is affine, contains `E` and is contained
+in `W` ([Stacks, Tag 09NV]). -/
 @[stacks 09NV, ega "II 4.5.4"]
 theorem exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple
     (hL : AlgebraicGeometry.Scheme.Modules.IsAmple Y M)
@@ -157,80 +184,27 @@ theorem exists_sections_finite_subset_nonvanishingOpen_le_of_isAmple
     ∃ (m : ℕ) (_ : 1 ≤ m) (s : Mpow[m].sections),
       IsAffineOpen NV[m, s] ∧ E ⊆ (NV[m, s] : Set Y) ∧ (NV[m, s] : Set Y) ⊆ W := by
   classical
-  have hE'fin : {y | y ∈ E ∧ ∀ z ∈ E, y ⤳ z → z = y}.Finite := hE.subset fun _ hy => hy.1
-  set T : Finset Y := hE'fin.toFinset
-  have hmemT : ∀ y : Y, y ∈ T ↔ (y ∈ E ∧ ∀ z ∈ E, y ⤳ z → z = y) := fun _ =>
-    hE'fin.mem_toFinset
-  have hpt : ∀ y : Y, ∃ (m : ℕ), 1 ≤ m ∧ ∃ s : Mpow[m].sections,
-      y ∈ T → (y ∈ NV[m, s] ∧ (∀ z ∈ T, z ≠ y → z ∉ NV[m, s]) ∧
-        NV[m, s] ≤ W ∧ IsAffineOpen NV[m, s]) := by
-    intro y
-    by_cases hy : y ∈ T
-    · have hyW : y ∈ W := hEW ((hmemT y).mp hy).1
-      have hZ : IsClosed (⋃ z ∈ T.erase y, closure ({z} : Set Y)) :=
-        isClosed_biUnion_finset fun z _ => isClosed_closure
-      have hyV : y ∈ (⟨(W : Set Y) ∩ (⋃ z ∈ T.erase y, closure ({z} : Set Y))ᶜ,
-          W.isOpen.inter hZ.isOpen_compl⟩ : Y.Opens) := by
-        refine ⟨hyW, fun hmem => ?_⟩
-        obtain ⟨z, hz, hyz⟩ := Set.mem_iUnion₂.mp hmem
-        exact (Finset.ne_of_mem_erase hz)
-          (((hmemT z).mp (Finset.mem_of_mem_erase hz)).2 y ((hmemT y).mp hy).1
-            (specializes_iff_mem_closure.mpr hyz)).symm
-      obtain ⟨m, hm, s, h1, h2, h3⟩ :=
-        exists_sections_mem_nonvanishingOpen_le_of_isAmple M hL _ y hyV
-      refine ⟨m, hm, s, fun _ => ⟨h1, fun z hz hzy hzs => ?_, fun z hzs => (h2 hzs).1, h3⟩⟩
-      exact (h2 hzs).2
-        (Set.mem_iUnion₂.mpr ⟨z, Finset.mem_erase.mpr ⟨hzy, hz⟩, subset_closure rfl⟩)
-    · exact ⟨1, le_rfl, DCAG.SheafOfModules.sectionsOfTop Mpow[1] 0, fun h => absurd h hy⟩
-  choose mm hmm ss hss using hpt
-  have hNpos : 0 < ∏ y ∈ T, mm y := Finset.prod_pos fun y _ => hmm y
-  have hdvd : ∀ i : {y : Y // y ∈ T}, mm i.1 ∣ ∏ y ∈ T, mm y := fun i =>
-    Finset.dvd_prod_of_mem _ i.2
-  have hq : ∀ i : {y : Y // y ∈ T}, 1 ≤ (∏ y ∈ T, mm y) / mm i.1 := fun i =>
-    (Nat.one_le_div_iff (hmm i.1)).2 (Nat.le_of_dvd hNpos (hdvd i))
-  set uu : {y : Y // y ∈ T} → Mpow[∏ y ∈ T, mm y].sections := fun i =>
-    sectionsCongr Y.toRingedSpace.presheaf (structureSheafRing Y.toRingedSpace).property M
-      (Nat.mul_div_cancel' (hdvd i)) (sectionPow' M (ss i.1) ((∏ y ∈ T, mm y) / mm i.1))
-    with huudef
-  set u : {y : Y // y ∈ T} →
-      Mpow[∏ y ∈ T, mm y].val.obj (op (⊤ : _root_.TopologicalSpace.Opens Y.carrier)) :=
-    fun i => (uu i).eval (op ⊤) with hudef
-  have hus : ∀ i : {y : Y // y ∈ T},
-      DCAG.SheafOfModules.sectionsOfTop Mpow[∏ y ∈ T, mm y] (u i) = uu i := fun i =>
-    sectionsOfTop_eval_top_self Mpow[∏ y ∈ T, mm y] (uu i)
-  have hlocu : ∀ i : {y : Y // y ∈ T},
-      DCAG.SheafOfModules.nonvanishingLocus Mpow[∏ y ∈ T, mm y]
-        (DCAG.SheafOfModules.sectionsOfTop Mpow[∏ y ∈ T, mm y] (u i)) =
-        DCAG.SheafOfModules.nonvanishingLocus Mpow[mm i.1] (ss i.1) := fun i => by
-    rw [hus i]
-    exact (nonvanishingLocus_sectionsCongr M _ _).trans
-      (nonvanishingLocus_sectionPow' M (ss i.1) _ (hq i))
-  refine ⟨∏ y ∈ T, mm y, hNpos,
-    DCAG.SheafOfModules.sectionsOfTop Mpow[∏ y ∈ T, mm y]
-      (∑ i ∈ (Finset.univ : Finset {y : Y // y ∈ T}), u i), ?_, ?_, ?_⟩
+  have hE' : {y | y ∈ E ∧ ∀ z ∈ E, y ⤳ z → z = y}.Finite := hE.subset fun _ hy ↦ hy.1
+  let T : Finset Y := hE'.toFinset
+  have hT (y : Y) : y ∈ T ↔ y ∈ E ∧ ∀ z ∈ E, y ⤳ z → z = y := hE'.mem_toFinset
+  choose m hm s hs using exists_sections_isolating M hL T
+    (fun y hy z hz ↦ ((hT y).mp hy).2 z ((hT z).mp hz).1) W fun y hy ↦ hEW ((hT y).mp hy).1
+  obtain ⟨N, hN, u, hu⟩ := exists_sections_common_power M m hm s
+  refine ⟨N, hN, DCAG.SheafOfModules.sectionsOfTop Mpow[N] (∑ i, u i), ?_, fun x hx ↦ ?_,
+    fun x hx ↦ ?_⟩
   · refine AlgebraicGeometry.Scheme.Modules.isAffineOpen_nonvanishingOpen_finsetSum
-      Mpow[∏ y ∈ T, mm y] Finset.univ u fun i _ => ?_
-    convert (hss i.1 i.2).2.2.2 using 1
-    exact _root_.TopologicalSpace.Opens.ext (hlocu i)
-  · intro x hx
-    obtain ⟨y, hyE, hxy, hymax⟩ := Topology.exists_maximal_specializes hE hx
-    have hyT : y ∈ T := (hmemT y).mpr ⟨hyE, hymax⟩
-    refine hxy.mem_open
-      (DCAG.SheafOfModules.isOpen_nonvanishingLocus Mpow[∏ y ∈ T, mm y] _) ?_
-    refine DCAG.SheafOfModules.mem_nonvanishingLocus_sectionsOfTop_finsetSum
-      Mpow[∏ y ∈ T, mm y] Finset.univ u (Finset.mem_univ (⟨y, hyT⟩ : {y : Y // y ∈ T})) ?_ ?_
-    · rw [hlocu ⟨y, hyT⟩]
-      exact (hss y hyT).1
-    · intro i _ hij
-      rw [hlocu i]
-      exact (hss i.1 i.2).2.1 y hyT fun h => hij (Subtype.ext h.symm)
-  · intro x hx
-    obtain ⟨i, _, hxi⟩ := Set.mem_iUnion₂.mp
-      (DCAG.SheafOfModules.nonvanishingLocus_sectionsOfTop_finsetSum_le
-        Mpow[∏ y ∈ T, mm y] Finset.univ u hx)
-    rw [hlocu i] at hxi
-    exact (hss i.1 i.2).2.2.1 hxi
+      Mpow[N] Finset.univ u fun i _ ↦ ?_
+    rw [hu i]
+    exact (hs i).2.2.2
+  · obtain ⟨y, hyE, hxy, hymax⟩ := Topology.exists_maximal_specializes hE hx
+    let j : T := ⟨y, (hT y).mpr ⟨hyE, hymax⟩⟩
+    refine hxy.mem_open (DCAG.SheafOfModules.isOpen_nonvanishingLocus Mpow[N] _)
+      (DCAG.SheafOfModules.mem_nonvanishingLocus_sectionsOfTop_finsetSum
+        Mpow[N] Finset.univ u (Finset.mem_univ j) ?_ fun i _ hij hi ↦ ?_)
+    · exact (hu j).ge (hs j).1
+    · exact (hs i).2.1 y j.2 (fun h ↦ hij (Subtype.ext h.symm)) ((hu i).le hi)
+  · obtain ⟨i, _, hxi⟩ := Set.mem_iUnion₂.mp
+      (DCAG.SheafOfModules.nonvanishingLocus_sectionsOfTop_finsetSum_le Mpow[N] Finset.univ u hx)
+    exact (hs i).2.2.1 ((hu i).le hxi)
 
 end DCAG.SheafOfModules.Invertible
-
-end

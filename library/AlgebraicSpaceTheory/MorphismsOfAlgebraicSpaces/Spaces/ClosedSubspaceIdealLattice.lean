@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceIdealLattice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.CategoryTheory.ObjectProperty.Kernels
 public import Preliminaries.ModulesOnSites.Sheaf.SubmoduleKer
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
@@ -17,81 +19,26 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Quasicoher
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentKernelsUnconditional
 
 /-!
-# The defining ideals of the scheme-theoretic union and intersection
+# The ideals of the union and the intersection of closed subspaces
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, and let
-`Y, Z ⊆ X` be closed subspaces with defining ideal sheaves `𝓘_Y, 𝓘_Z ⊆ 𝒪_X` of Stacks 03MB.
-Stacks 0CYZ describes the scheme-theoretic intersection and union of `Y` and `Z` as the closed
-subspaces cut out by `𝓘_Y + 𝓘_Z` and by `𝓘_Y ∩ 𝓘_Z`; in this library they are defined instead by
-their universal properties in the lattice of closed subspaces, as the intersection of the two
-subfunctors and as the smallest closed subspace containing both.  This file proves that the two
-descriptions agree:
+## Main definitions
 
-`𝓘_{Y ∩ Z} = 𝓘_Y ⊔ 𝓘_Z` and `𝓘_{Y ∪ Z} = 𝓘_Y ⊓ 𝓘_Z`.
-
-Both are deduced from the bijection of Stacks 03MB between the closed subspaces of `X` and the
-quasi-coherent sheaves of ideals of `𝒪_X`, which is
-`AlgebraicGeometry.Space.exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite` together with
-`AlgebraicGeometry.Space.le_of_definingIdealSheaf_le`.  One containment of each is free from
-inclusion-reversal; the other needs the sheaf of ideals on the right-hand side to cut out a
-closed subspace at all, that is, to be quasi-coherent.  For the meet that is
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_idealInf`, which identifies the meet with a fibre
-product; for the join it is proved here, by identifying the join with a kernel.
+* `AlgebraicGeometry.Space.sumProjection`: the projection of a module to its quotient by the sum of
+  two submodules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.le_ker_iff_ι_comp_eq_zero`: a submodule is contained in the kernel of
-  a morphism exactly when the composite of its inclusion with that morphism vanishes.
-* `AlgebraicGeometry.Space.ker_cokernel_π_ι`: a submodule is the kernel of the projection onto
-  the quotient by it.
-* `AlgebraicGeometry.Space.sumProjection` and
-  `AlgebraicGeometry.Space.sup_eq_ker_sumProjection`: **the join of two submodules is their
-  sum**, exhibited as the kernel of the two-step projection onto the quotient by that sum.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_idealSup`: **the sum of two quasi-coherent
-  sheaves of ideals of `𝒪_X` is quasi-coherent.**
-* `AlgebraicGeometry.Space.definingIdealSheaf_schemeTheoreticUnion` and
-  `AlgebraicGeometry.Space.definingIdealSheaf_schemeTheoreticIntersection`: **the defining ideal
-  sheaf of the scheme-theoretic union is the meet of the two defining ideal sheaves, and that of
-  the scheme-theoretic intersection is their join.**
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.le_ker_iff_ι_comp_eq_zero` is the only statement here proved on
-sections; everything after it is deduced from it, from the cokernel universal property and from
-`CategoryTheory.Abelian.monoLift`, so no local description of the join of two submodules is ever
-used.  That matters because the join of `SheafOfModules.Submodule`s is not computed
-sectionwise: `⊓` is the sectionwise intersection, by
-`SheafOfModules.Submodule.toSubmodule_inf`, but `⊔` is only characterized as the least sheaf
-submodule containing both, the sectionwise sum of two sheaf submodules not being a sheaf
-submodule.
-
-The lemmas about the submodule lattice are stated for the modules on the small étale ringed site of
-an algebraic space rather than for sheaves of modules over an arbitrary sheaf of rings on an
-arbitrary site, which is where they would belong.  The reason is the diamond recorded in the
-implementation notes of `library/Preliminaries/ModulesOnSites/Sheaf/EpiImageSubsheaf.lean`:
-`SheafOfModules` carries a global `Preadditive` instance, so an `Abelian (SheafOfModules.{v} R)`
-taken as a hypothesis has a preadditive part that is equal but not syntactically equal to it, and
-then neither `HasCokernel` nor `HasBinaryBiproduct` is found by instance search — the generic
-statements do not even elaborate.  On the small étale ringed site the abelian structure is
-`SheafOfModules.instAbelian` at the module universe `u`, and in
-`AlgebraicGeometry.Space.ker_cokernel_π_ι` it is introduced as a local instance by that term rather
-than left to instance search: at a goal phrased through `AlgebraicGeometry.Space.Modules` the
-search produces it at an unsolved module universe and `CategoryTheory.Abelian.monoLift` then does
-not elaborate, whereas the term with the pinned expected type does.
-
-The module universe is the universe `u` of the schemes, as everywhere in this part of the tree:
-`SheafOfModules.unit` of a `RingCat.{u}`-valued sheaf of rings has its sections in `Type u`, and
-the abelian structure of `AlgebraicGeometry.Space.Modules` is only available at a module universe
-comparable with `u`.  The two closure results fed to the join are the unconditional
-`AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_schemeUniverse` and
-`AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves`, both of which are
-`theorem`s rather than instances and are therefore introduced with `haveI`.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_sup`: the sum of two quasi-coherent submodules of a
+  quasi-coherent module is quasi-coherent.
+* `AlgebraicGeometry.Space.definingIdealSheaf_schemeTheoreticUnion`: the ideal sheaf of the
+  scheme-theoretic union of two closed subspaces is the intersection of their ideal sheaves.
+* `AlgebraicGeometry.Space.definingIdealSheaf_schemeTheoreticIntersection`: the ideal sheaf of the
+  scheme-theoretic intersection of two closed subspaces is the sum of their ideal sheaves.
 
 ## References
 
-* [Stacks Project, Tag 0CYZ](https://stacks.math.columbia.edu/tag/0CYZ)
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
-* [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
+* [Stacks Project, Tag 0CYZ](https://stacks.math.columbia.edu/tag/0CYZ)
 -/
 
 @[expose] public noncomputable section
@@ -102,7 +49,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Kernels, cokernels and the submodule lattice -/
+/-! ### Sums of submodules -/
 
 section Lattice
 
@@ -110,68 +57,44 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     {M N : Modules.{u, u} B S hS F hF}
 
-/-- **A submodule is contained in the kernel of a morphism exactly when the composite of its
-inclusion with that morphism vanishes.**  Both directions are read off on sections: the inclusion
-of a submodule carries a section to itself, and membership in the kernel is the vanishing of the
-image. -/
+/-- A submodule is contained in the kernel of a morphism if and only if its inclusion followed by
+the morphism is zero. -/
 theorem le_ker_iff_ι_comp_eq_zero (P : M.Submodule) (f : M ⟶ N) :
     P ≤ SheafOfModules.Submodule.ker f ↔ P.ι ≫ f = 0 := by
-  refine ⟨fun h ↦ ?_, fun h A x hx ↦ ?_⟩
+  refine ⟨fun h ↦ ?_, fun h A x hx ↦ (SheafOfModules.Submodule.mem_ker f A x).2 ?_⟩
   · ext A x
     exact h A x.2
-  · refine (SheafOfModules.Submodule.mem_ker f A x).2 ?_
-    rw [show PresheafOfModules.Hom.app f.val A x =
-        PresheafOfModules.Hom.app (P.ι ≫ f).val A
-          (⟨x, hx⟩ : P.toSheafOfModules.val.obj A) from rfl, h]
-    rfl
+  · exact congrArg (fun g : P.toSheafOfModules ⟶ N ↦ PresheafOfModules.Hom.app g.val A ⟨x, hx⟩) h
 
-/-- A submodule is contained in the kernel of the projection onto the quotient by it. -/
+/-- A submodule is contained in the kernel of the projection to the quotient by it. -/
 theorem le_ker_cokernel_π_ι (P : M.Submodule) :
     P ≤ SheafOfModules.Submodule.ker (cokernel.π P.ι) :=
   (le_ker_iff_ι_comp_eq_zero B S hS F hF P _).2 (cokernel.condition P.ι)
 
-/-- **A submodule is the kernel of the projection onto the quotient by it.**
-
-One containment is `AlgebraicGeometry.Space.le_ker_cokernel_π_ι`.  For the other, the inclusion
-of that kernel is annihilated by the projection onto the quotient, so it factors through the
-monomorphism `P.ι` by `CategoryTheory.Abelian.monoLift`, and on sections the factorization
-exhibits every section of the kernel as a section of `P`. -/
+/-- A submodule is the kernel of the projection to the quotient by it. -/
 theorem ker_cokernel_π_ι (P : M.Submodule) :
     SheafOfModules.Submodule.ker (cokernel.π P.ι) = P := by
   let : Abelian (Modules.{u, u} B S hS F hF) := SheafOfModules.instAbelian _
   refine le_antisymm (fun A x hx ↦ ?_) (le_ker_cokernel_π_ι B S hS F hF P)
   have hzero : (SheafOfModules.Submodule.ker (cokernel.π P.ι)).ι ≫ cokernel.π P.ι = 0 :=
     SheafOfModules.Submodule.ker_ι_comp _
-  have hfac := Abelian.monoLift_comp P.ι
-    ((SheafOfModules.Submodule.ker (cokernel.π P.ι)).ι) hzero
   have hval : PresheafOfModules.Hom.app
       (Abelian.monoLift P.ι ((SheafOfModules.Submodule.ker (cokernel.π P.ι)).ι) hzero ≫ P.ι).val
-      A (⟨x, hx⟩ : (SheafOfModules.Submodule.ker (cokernel.π P.ι)).toSheafOfModules.val.obj A)
-      = x := by
-    rw [hfac]
-    rfl
+      A (⟨x, hx⟩ : (SheafOfModules.Submodule.ker (cokernel.π P.ι)).toSheafOfModules.val.obj A) =
+        x :=
+    congrArg (fun g : (SheafOfModules.Submodule.ker (cokernel.π P.ι)).toSheafOfModules ⟶ M ↦
+      PresheafOfModules.Hom.app g.val A ⟨x, hx⟩) (Abelian.monoLift_comp P.ι _ hzero)
   exact hval ▸ (PresheafOfModules.Hom.app
     (Abelian.monoLift P.ι ((SheafOfModules.Submodule.ker (cokernel.π P.ι)).ι) hzero).val
     A ⟨x, hx⟩).2
 
-/-- **The projection of a module onto the quotient by the sum of two submodules**, formed in two
-steps: first the quotient by `N₁`, then the quotient of that by the image of `N₂`.
-
-Forming it in two steps rather than as the cokernel of the map out of `N₁ ⊞ N₂` keeps binary
-biproducts out of the statement; the two have the same target, since
-`(M/N₁)/((N₁ + N₂)/N₁) = M/(N₁ + N₂)`. -/
+/-- The projection of a module to its quotient by the sum of two submodules, first to the quotient
+by $N_1$ and then to its quotient by the image of $N_2$. -/
 def sumProjection (N₁ N₂ : M.Submodule) :
     M ⟶ cokernel (N₂.ι ≫ cokernel.π N₁.ι) :=
   cokernel.π N₁.ι ≫ cokernel.π (N₂.ι ≫ cokernel.π N₁.ι)
 
-/-- **The join of two submodules is their sum**, exhibited as the kernel of the projection onto
-the quotient by that sum.
-
-Each of `N₁` and `N₂` is killed by the projection, so the join is contained in its kernel.  For
-the reverse containment, the projection onto the quotient by the join kills `N₁` and then kills
-the image of `N₂`, so it factors through the two-step projection; the kernel of the latter is
-therefore contained in the kernel of the former, which by
-`AlgebraicGeometry.Space.ker_cokernel_π_ι` is the join itself. -/
+/-- The sum of two submodules is the kernel of the projection to the quotient by it. -/
 theorem sup_eq_ker_sumProjection (N₁ N₂ : M.Submodule) :
     N₁ ⊔ N₂ = SheafOfModules.Submodule.ker (sumProjection B S hS F hF N₁ N₂) := by
   have h₁ : N₁ ≤ SheafOfModules.Submodule.ker (sumProjection B S hS F hF N₁ N₂) := by
@@ -197,16 +120,7 @@ theorem sup_eq_ker_sumProjection (N₁ N₂ : M.Submodule) :
   refine (le_ker_iff_ι_comp_eq_zero B S hS F hF _ _).2 ?_
   rw [← Category.assoc, SheafOfModules.Submodule.ker_ι_comp, zero_comp]
 
-/-- **The sum of two quasi-coherent submodules of a quasi-coherent module is quasi-coherent.**
-
-By `AlgebraicGeometry.Space.sup_eq_ker_sumProjection` the sum is the kernel of the two-step
-projection of `M` onto `(M/N₁)/N₂`.  That target is a cokernel of a morphism of quasi-coherent
-modules, hence quasi-coherent, and the kernel of a morphism of quasi-coherent modules is
-quasi-coherent.
-
-This is the join counterpart of
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_inf`, which identifies the meet with a fibre
-product instead. -/
+/-- The sum of two quasi-coherent submodules of a quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherentOnSite_sup (hM : M.IsQuasicoherentOnSite) (N₁ N₂ : M.Submodule)
     (h₁ : N₁.toSheafOfModules.IsQuasicoherentOnSite)
     (h₂ : N₂.toSheafOfModules.IsQuasicoherentOnSite) :
@@ -226,18 +140,9 @@ end Lattice
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Quasi-coherence of the sum of two ideal sheaves -/
-
-section Quasicoherent
-
 variable (X : AlgebraicSpaces B S hS)
 
-/-- **The sum of two quasi-coherent sheaves of ideals of `𝒪_X` is quasi-coherent.**
-
-This is `AlgebraicGeometry.Space.isQuasicoherentOnSite_sup` with the structure sheaf as the
-ambient module, whose quasi-coherence is `SheafOfModules.isQuasicoherentOnSite_unit`.  Nothing is
-assumed beyond quasi-coherence of the two sheaves of ideals.  It is the join counterpart of
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_idealInf`. -/
+/-- The sum of two quasi-coherent sheaves of ideals is quasi-coherent. -/
 theorem isQuasicoherentOnSite_idealSup
     (I₁ I₂ : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (h₁ : I₁.toSheafOfModules.IsQuasicoherentOnSite)
@@ -246,24 +151,14 @@ theorem isQuasicoherentOnSite_idealSup
   isQuasicoherentOnSite_sup B S hS X.1 X.2
     (SheafOfModules.isQuasicoherentOnSite_unit (structureRingSheaf B S hS X)) I₁ I₂ h₁ h₂
 
-end Quasicoherent
+/-! ### The union and the intersection -/
 
-/-! ### The defining ideals of the union and the intersection -/
+variable (Y Z : ClosedSubspaces B S hS X.1)
 
-section UnionIntersection
-
-variable (X : AlgebraicSpaces B S hS) (Y Z : ClosedSubspaces B S hS X.1)
-
-/-- **Stacks 0CYZ.** The defining ideal sheaf of the scheme-theoretic union of two closed
-subspaces is the meet of their defining ideal sheaves.
-
-One containment is inclusion-reversal.  For the other, the meet of the two ideal sheaves is
-quasi-coherent, hence by Stacks 03MB cuts out a closed subspace `W`; that `W` contains both `Y`
-and `Z` because its ideal is contained in each of theirs, so the scheme-theoretic union, being
-the smallest closed subspace containing both, is contained in `W`, and inclusion-reversal gives
-the containment of ideals back. -/
+/-- The ideal sheaf of the scheme-theoretic union of two closed subspaces is the intersection of
+their ideal sheaves. -/
 @[stacks 0CYZ "the defining ideal of the scheme-theoretic union is the meet of the two defining \
-ideals"]
+  ideals"]
 theorem definingIdealSheaf_schemeTheoreticUnion :
     definingIdealSheaf B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z) =
       definingIdealSheaf B S hS X Y ⊓ definingIdealSheaf B S hS X Z := by
@@ -283,15 +178,10 @@ theorem definingIdealSheaf_schemeTheoreticUnion :
     sInf_le ⟨W.2, hYW, hZW⟩
   exact hW ▸ definingIdealSheaf_antitone B S hS X _ W hle
 
-/-- **Stacks 0CYZ.** The defining ideal sheaf of the scheme-theoretic intersection of two closed
-subspaces is the sum of their defining ideal sheaves.
-
-One containment is inclusion-reversal.  For the other, the sum of the two ideal sheaves is
-quasi-coherent, hence by Stacks 03MB cuts out a closed subspace `W`; that `W` is contained in
-both `Y` and `Z` because its ideal contains each of theirs, hence in their intersection, and
-inclusion-reversal gives the containment of ideals back. -/
+/-- The ideal sheaf of the scheme-theoretic intersection of two closed subspaces is the sum of their
+ideal sheaves. -/
 @[stacks 0CYZ "the defining ideal of the scheme-theoretic intersection is the sum of the two \
-defining ideals"]
+  defining ideals"]
 theorem definingIdealSheaf_schemeTheoreticIntersection :
     definingIdealSheaf B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) =
       definingIdealSheaf B S hS X Y ⊔ definingIdealSheaf B S hS X Z := by
@@ -309,8 +199,6 @@ theorem definingIdealSheaf_schemeTheoreticIntersection :
     le_of_definingIdealSheaf_le B S hS X W Z (le_sup_right.trans hW.ge)
   exact hW ▸ definingIdealSheaf_antitone B S hS X W
     (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) (le_inf hWY hWZ)
-
-end UnionIntersection
 
 end AlgebraicGeometry.Space
 

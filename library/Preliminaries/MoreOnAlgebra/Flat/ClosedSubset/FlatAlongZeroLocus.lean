@@ -2,46 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/ClosedSubset/FlatAlongZeroLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib
+public import Preliminaries.CommutativeAlgebra.Flat.FlatAtPointCriteria
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
 public import Preliminaries.CommutativeAlgebra.Flat.SyzygyFreeLocus
 public import Preliminaries.CommutativeAlgebra.Flat.TowerLTensor
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.Resolution.Syzygies
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Flatness along the inverse image of a closed subset of the base
+# Flatness on a principal open and at its primes
 
-Let `R → S` be a map of commutative rings, let `I` be an ideal of `R` and let `M` be an
-`S`-module. We say that `M` is flat over `R` along the inverse image of the zero locus of `I`
-when every localization of `M` at a prime of `S` containing the extension of `I` is flat over
-`R`. This condition is stable under arbitrary base change and descends along a base change which
-is surjective onto the closed subset and has flat local rings there.
+Let `M` be a module over an algebra `S` over a commutative ring `R`. If the localization of `M` away
+from `g` is flat over `R`, then so are the localizations at the primes that do not contain `g`.
 
 ## Main results
 
-* `Module.Flat.localizedModule_atPrime_of_away`: flatness on a principal open gives flatness at
-  each of its primes.
+* `Module.Flat.localizedModule_atPrime_of_away`: the statement above.
 
 ## References
 
-* [The Stacks Project, Tag 052W](https://stacks.math.columbia.edu/tag/052W)
-* [The Stacks Project, Tag 052X](https://stacks.math.columbia.edu/tag/052X)
-* [The Stacks Project, Tag 05LL](https://stacks.math.columbia.edu/tag/05LL)
+* [Stacks Project, Tag 05LL](https://stacks.math.columbia.edu/tag/05LL)
 -/
 
 @[expose] public section
 
-open scoped TensorProduct
-
-universe u v w x uS uM uL uT uA uB uLam
-
-/-! ### Flatness on a principal open versus at a prime -/
-
-/-- Flatness of a principal localization implies flatness at every prime of the principal open
-it defines. -/
+/-- If `M_g` is flat over `R` and the prime `q` does not contain `g`, then `M_q` is flat over `R`.
+-/
 theorem Module.Flat.localizedModule_atPrime_of_away
     {R : Type*} {S : Type*} {M : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module R M] [Module S M]

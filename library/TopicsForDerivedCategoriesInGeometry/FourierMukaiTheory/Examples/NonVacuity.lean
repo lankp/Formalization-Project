@@ -30,7 +30,7 @@ For an arbitrary `T`, a zero object lies in `D_{qc,T}(X)` since its support is e
 The proofs that a zero object is perfect and pseudo-coherent build the local models directly from
 Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the restriction of a
 zero complex is an isomorphism).  The proof that a zero module is coherent in the sense of Stacks
-03DL(8) is AxiomMath's `SheafOfModules.IsCoherentOnSite.of_isZero`
+03DL(8) is AxiomMath's `DCAG.SheafOfModules.isCoherentOnSite_zero`
 (`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/Spaces/CoherentModules.lean`), reproduced
 here.
 
@@ -66,7 +66,7 @@ theorem coversTop_self (J : GrothendieckTopology C) : J.CoversTop (fun Y : C ↦
     ((Sieve.mem_ofObjects_iff (fun Y : C ↦ Y) (𝟙 Y)).2 ⟨Y, ⟨𝟙 Y⟩⟩) ▸ J.top_mem Y
 
 /-- A zero sheaf of modules is of finite type (AxiomMath's
-`PresheafOfModules.isFiniteType_of_isZero`, reproduced). -/
+`DCAG.SheafOfModules.isFiniteType_presheaf_of_isZero`, reproduced). -/
 theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
     PresheafOfModules.IsFiniteType J M.val := by
   refine ⟨C, fun Y ↦ Y, coversTop_self J, fun _ ↦ ⟨0, fun j ↦ j.elim0, ?_⟩⟩
@@ -75,7 +75,7 @@ theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
   rw [Fin.sum_univ_zero, SheafOfModules.eq_zero_of_isZero hM _ t, map_zero]
 
 /-- **Stacks 03DL(8) for a zero module**: a zero sheaf of modules is coherent (AxiomMath's
-`SheafOfModules.IsCoherentOnSite.of_isZero`, reproduced). -/
+`DCAG.SheafOfModules.isCoherentOnSite_zero`, reproduced). -/
 theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
     SheafOfModules.IsCoherentOnSite M :=
   .mk' (isFiniteType_of_isZero hM) fun U n s ↦ by

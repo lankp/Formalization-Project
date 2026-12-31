@@ -2,76 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineDevissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineComparisonTransport
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceModulesAbelian
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EssentialImage
-public import Preliminaries.MoreOnAlgebra.KFlat.FilteredColimitShifts
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaInvertibility
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceModulesAbelian
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.OpenImmersions
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!
 # Dévissage of `D_QCoh(𝒪_Y)` on an affine scheme
 
-Let `Y` be an affine scheme. This file proves that a property `T` of objects of `D(𝒪_Y)` holds at
-every object with quasi-coherent cohomology as soon as it
-
-* is invariant under isomorphism,
-* passes to a direct sum of a family of objects of `D_QCoh(𝒪_Y)`,
-* satisfies two-out-of-three on distinguished triangles, and
-* holds at every shift of the structure sheaf placed in degree zero.
-
-This is the affine core of the dévissage in the source's proof of [Stacks, Tag 08EU]
-(Lemma 36.22.1). There the three functors of the projection formula are checked to commute with
-direct sums and to be exact, which reduces the assertion to `K` a direct sum of shifts of `𝒪_Y`,
-and then to `K = 𝒪_Y[k]` where the claim is immediate. The source's words for the step formalized
-here are: *the functor `~ : D(A) → D_QCoh(𝒪_Y)` is an equivalence (Lemma 36.3.5) … the discussion
-above and More on Algebra, Remark 15.60.11 shows that it suffices to prove `T` holds for `A[k]`.*
-
-## The route
-
-The dévissage itself is not redone. [Stacks, Tag 09PB] already provides it for the derived
-category of a ring, as
-`CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts`, and the content of
-this file is the transport of that statement along
-
-`affineTilde Y : D(Γ(Y, ⊤)) ⥤ D(𝒪_Y)`,
-
-derived sheafification followed by restriction along `AlgebraicGeometry.Scheme.isoSpec`. Four
-things make the transport work.
-
-* `affineTilde Y` is an exact functor of triangulated categories which preserves direct sums: the
-  first factor is a left adjoint, by the derived Spec–Γ adjunction, and the second is an
-  equivalence, restriction along an isomorphism of schemes.
-* Its image has quasi-coherent cohomology sheaves
-  (`AlgebraicGeometry.isQuasicoherent_homology_mapDerivedCategory_obj`, and quasi-coherence is
-  preserved by restriction). This is what lets the hypothesis on direct sums be stated for
-  quasi-coherent families only, which is the shape the dévissage of [Stacks, Tag 08EU] needs.
-* `affineTilde Y` of the regular module in degree zero is `𝒪_Y[0]`, which carries the base case
-  from `A[k]` to the shifts of the structure sheaf.
-* Every object of `D(𝒪_Y)` with quasi-coherent cohomology lies in the image, by the counit clause
-  of [Stacks, Tag 06Z0], `AlgebraicGeometry.derivedTildeGlobalSectionsAdjunction_counit_isIso`:
-  the counit exhibits such an object as the derived sheafification of its derived global sections.
+Let `Y` be an affine scheme.  A property of objects of `D(𝒪_Y)` that is invariant under isomorphism,
+passes to direct sums of families in `D_QCoh(𝒪_Y)`, satisfies two out of three on distinguished
+triangles and holds at every shift of `𝒪_Y` holds at every object of `D_QCoh(𝒪_Y)`.  This is the
+affine case in the proof of [Stacks, Tag 08EU].  The statement for the derived category of a ring is
+[Stacks, Tag 09PB]; every object of `D_QCoh(𝒪_Y)` comes from one of `D(Γ(Y, 𝒪_Y))` by
+[Stacks, Tag 06Z0].
 
 ## Main results
 
-* `DCAG.DerivedQCoh.property_of_isDQCoh_of_isAffine` — the dévissage.
-
-## Implementation notes
-
-No `@[stacks 08EU]` attribute is placed. This is one step of the source's proof of that lemma and
-not a clause of its statement; the registered clauses of the tag live in
-`library/Preliminaries/CohomologyOfSheaves/DerivedPushforward/ProjectionFormulaInvertibility.lean`.
-
-The statement is at `CategoryTheory.HasDerivedCategory.standard`, which is the model
-`DCAG.Cohomology.DerivedProjectionFormula.singleUnit` and the counit clause of
-[Stacks, Tag 06Z0] are stated at, and the category of modules is spelled
-`SheafOfModules (structureSheafRing Y.toRingedSpace)` for the same reason. That is the same
-category as `AlgebraicGeometry.Scheme.Modules Y`, which the `tilde` API lands in, but the two
-spellings meet only at default transparency; the `implicit_reducible` attributes below are what
-let the rewrites inside the proof see through them.
+* `DCAG.DerivedQCoh.property_of_isDQCoh_of_isAffine`: the dévissage.
 
 ## References
 
@@ -96,30 +53,19 @@ attribute [local instance] DCAG.Cohomology.ProjectionFormulaPerfect.hasSheafifyO
   DCAG.Cohomology.ProjectionFormulaPerfect.wEqualsLocallyBijectiveOpens
 attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
 
+-- `SheafOfModules (structureSheafRing Y.toRingedSpace)` and `Y.Modules` are one category under two
+-- names, which rewriting identifies only through these definitions.
 attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf TopCat.Sheaf
 
-attribute [local instance] preservesFiniteLimits_restrictFunctor
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
-/-! ### The generic dévissage along a triangulated functor out of `D(R)` -/
+/-! ### Dévissage along a triangulated functor out of `D(R)` -/
 
-/-- **The dévissage of [Stacks, Tag 09PB] transported along a triangulated functor.** Let
-`Φ : D(R) ⥤ D(A)` be an exact functor of triangulated categories and `T` a property of objects of
-`D(A)` which is invariant under isomorphism, satisfies two-out-of-three on distinguished triangles,
-holds at `Φ` of every shift of the regular module, and passes to `Φ` of a direct sum whenever it
-holds at each summand. Then `T` holds at `Φ(M)` for every `M` in `D(R)`.
-
-This is `CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts` applied to the
-pulled-back property `N ↦ T (Φ N)`: the coproduct clause is the hypothesis, the shift clause is the
-hypothesis, and the triangle clause holds because `Φ` carries a distinguished triangle of `D(R)` to
-one of `D(A)`.
-
-The target is spelled `DerivedCategory A` rather than an abstract triangulated category. The two
-statements are mathematically the same, but the abstract one cannot be *used*: its
-`[∀ n : ℤ, (shiftFunctor D n).Additive]` binder is not synthesized at a call site where `D` is
-`DerivedCategory Y.Modules`, even though that very instance is found by `inferInstance` when asked
-for on its own. Spelling the target as a derived category removes the binder, and with it the
-failure. -/
+/-- Let `Φ : D(R) ⥤ D(A)` be a triangulated functor and `T` a property of objects of `D(A)` that
+satisfies two out of three on distinguished triangles, holds at `Φ` of every shift of the regular
+module, and passes to `Φ` of a direct sum if it holds at each summand.  Then `T` holds at `Φ(M)` for
+every `M` in `D(R)`; see [Stacks, Tag 09PB]. -/
 private theorem property_of_devissage {R : Type u} [Ring R] [Small.{u} R]
     {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory.{w} A]
     (Φ : DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory A)
@@ -135,14 +81,12 @@ private theorem property_of_devissage {R : Type u} [Ring R] [Small.{u} R]
       (ModuleCat.of R (Shrink.{u} R)))⟦k⟧)))
     (M : DerivedCategory (ModuleCat.{u} R)) : T (Φ.obj M) :=
   CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts.2
-    (fun N => T (Φ.obj N)) (fun Z _ => hsum Z)
-    (fun Δ hΔ => htri (Φ.mapTriangle.obj Δ) (Φ.map_distinguished Δ hΔ)) hunit M
+    (fun N ↦ T (Φ.obj N)) (fun Z _ ↦ hsum Z)
+    (fun Δ hΔ ↦ htri (Φ.mapTriangle.obj Δ) (Φ.map_distinguished Δ hΔ)) hunit M
 
 /-! ### Restriction of modules along a morphism of schemes and `D_QCoh` -/
 
-/-- **`D_QCoh` is stable under restriction along an open immersion.** Restriction is exact, so it
-commutes with the cohomology functors of the derived category, and it carries a quasi-coherent
-module to a quasi-coherent one. -/
+/-- `D_QCoh` is stable under restriction along an open immersion. -/
 private theorem isDQCoh_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     (K : DerivedCategory Y.Modules) (hK : IsDQCoh (R := Y.ringCatSheaf) K) :
     IsDQCoh (R := X.ringCatSheaf)
@@ -159,8 +103,7 @@ private theorem isDQCoh_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersi
 
 /-! ### The functor `D(Γ(Y, ⊤)) ⥤ D(𝒪_Y)` on an affine scheme -/
 
-/-- The functor of `modulesRestrictionEquivalence` is additive, being restriction along a
-morphism of schemes. -/
+/-- The functor of `modulesRestrictionEquivalence` is additive. -/
 private instance additive_modulesRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y) :
     (modulesRestrictionEquivalence e).functor.Additive :=
   inferInstanceAs ((Scheme.Modules.restrictFunctor e.inv).Additive)
@@ -171,20 +114,19 @@ private abbrev affineTilde (Y : Scheme.{u}) [IsAffine Y] :
   (tilde.functor Γ(Y, ⊤)).mapDerivedCategory ⋙
     (Scheme.Modules.restrictFunctor Y.isoSpec.hom).mapDerivedCategory
 
-/-- `affineTilde Y` commutes with the shift, both of its factors being derived functors of exact
-functors. -/
+/-- `affineTilde Y` commutes with the shifts. -/
 private instance commShift_affineTilde (Y : Scheme.{u}) [IsAffine Y] :
     (affineTilde Y).CommShift ℤ :=
   inferInstanceAs (((tilde.functor Γ(Y, ⊤)).mapDerivedCategory ⋙
     (Scheme.Modules.restrictFunctor Y.isoSpec.hom).mapDerivedCategory).CommShift ℤ)
 
-/-- `affineTilde Y` is an exact functor of triangulated categories. -/
+/-- `affineTilde Y` is a triangulated functor. -/
 private instance isTriangulated_affineTilde (Y : Scheme.{u}) [IsAffine Y] :
     (affineTilde Y).IsTriangulated :=
   inferInstanceAs (((tilde.functor Γ(Y, ⊤)).mapDerivedCategory ⋙
     (Scheme.Modules.restrictFunctor Y.isoSpec.hom).mapDerivedCategory).IsTriangulated)
 
-/-- Derived sheafification is a left adjoint, by the derived Spec–Γ adjunction. -/
+/-- Derived sheafification is a left adjoint. -/
 private instance isLeftAdjoint_tildeMapDerivedCategory (R : CommRingCat.{u}) :
     ((tilde.functor R).mapDerivedCategory).IsLeftAdjoint :=
   (Adjunction.ofNatIsoLeft (derivedTildeGlobalSectionsAdjunction R).val
@@ -193,11 +135,10 @@ private instance isLeftAdjoint_tildeMapDerivedCategory (R : CommRingCat.{u}) :
 /-- Restriction along `Y ≅ Spec Γ(Y, ⊤)` induces an equivalence of derived categories. -/
 private instance isEquivalence_restrictIsoSpec (Y : Scheme.{u}) [IsAffine Y] :
     ((Scheme.Modules.restrictFunctor Y.isoSpec.hom).mapDerivedCategory).IsEquivalence :=
-  (Equivalence.mapDerivedCategory
+  (CategoryTheory.Equivalence.mapDerivedCategory
     (modulesRestrictionEquivalence Y.isoSpec)).isEquivalence_inverse
 
-/-- `affineTilde Y` preserves direct sums indexed by any type in `Type u`: its first factor is a
-left adjoint and its second is an equivalence. -/
+/-- `affineTilde Y` preserves direct sums. -/
 private instance preservesColimitsOfShape_affineTilde (Y : Scheme.{u}) [IsAffine Y]
     (I : Type u) : PreservesColimitsOfShape (Discrete I) (affineTilde Y) :=
   inferInstanceAs (PreservesColimitsOfShape (Discrete I)
@@ -209,9 +150,9 @@ private theorem isDQCoh_affineTilde_obj (Y : Scheme.{u}) [IsAffine Y]
     (X : DerivedCategory (ModuleCat.{u} Γ(Y, ⊤))) :
     IsDQCoh (R := Y.ringCatSheaf) ((affineTilde Y).obj X) :=
   isDQCoh_restrict Y.isoSpec.hom _
-    (fun n => isQuasicoherent_homology_mapDerivedCategory_obj Γ(Y, ⊤) X n)
+    (fun n ↦ isQuasicoherent_homology_mapDerivedCategory_obj Γ(Y, ⊤) X n)
 
-/-- **The base case: the tilde of the regular module is the structure sheaf.** -/
+/-- `affineTilde Y` of the regular module in degree zero is `𝒪_Y` in degree zero. -/
 private def affineTildeUnitIso (Y : Scheme.{u}) [IsAffine Y] :
     (affineTilde Y).obj ((DerivedCategory.singleFunctor (ModuleCat.{u} Γ(Y, ⊤)) 0).obj
         (ModuleCat.of ↥Γ(Y, ⊤) (Shrink.{u} ↥Γ(Y, ⊤)))) ≅
@@ -227,15 +168,11 @@ private def affineTildeUnitIso (Y : Scheme.{u}) [IsAffine Y] :
             (Shrink.linearEquiv ↥Γ(Y, ⊤) ↥Γ(Y, ⊤)).toModuleIso ≪≫ tildeSelf) ≪≫
         Scheme.Modules.restrictUnitIso Y.isoSpec.hom)
 
-/-- **The affine core of the dévissage of [Stacks, Tag 08EU].** Let `Y` be an affine scheme and
-`T` a property of objects of `D(𝒪_Y)` which is invariant under isomorphism, passes to a direct sum
-of a family of objects with quasi-coherent cohomology, satisfies two-out-of-three on distinguished
-triangles, and holds at every shift of the structure sheaf placed in degree zero. Then `T` holds at
-every object of `D(𝒪_Y)` whose cohomology sheaves are all quasi-coherent.
-
-The proof transports `CochainComplex.KFlat.property_of_coproducts_of_two_out_of_three_of_shifts`
-([Stacks, Tag 09PB]) along `affineTilde Y`; see the implementation notes of this file for the four
-inputs that make the transport work. -/
+/-- **Dévissage of `D_QCoh(𝒪_Y)` on an affine scheme `Y`**, the affine case in the proof of [Stacks,
+Tag 08EU].  Let `T` be a property of objects of `D(𝒪_Y)` that is invariant under isomorphism, passes
+to a direct sum of a family of objects with quasi-coherent cohomology, satisfies two out of three on
+distinguished triangles, and holds at every shift of `𝒪_Y`.  Then `T` holds at every object with
+quasi-coherent cohomology. -/
 theorem property_of_isDQCoh_of_isAffine {Y : Scheme.{u}} [IsAffine Y]
     (T : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) → Prop)
     (hiso : ∀ {A B : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))},
@@ -256,7 +193,7 @@ theorem property_of_isDQCoh_of_isAffine {Y : Scheme.{u}} [IsAffine Y]
     (hK : DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing Y.toRingedSpace) K) :
     T K := by
   -- the restriction equivalence `D(𝒪_Y) ≌ D(𝒪_{Spec Γ(Y, ⊤)})`
-  let ED := Equivalence.mapDerivedCategory (modulesRestrictionEquivalence Y.isoSpec)
+  let ED := CategoryTheory.Equivalence.mapDerivedCategory (modulesRestrictionEquivalence Y.isoSpec)
   have hisoY : ∀ {A B : DerivedCategory Y.Modules}, (A ≅ B) → T A → T B := hiso
   -- the hypotheses of the dévissage, transported along `affineTilde Y`
   have hΦsum : ∀ {I : Type u} (Z : I → DerivedCategory (ModuleCat.{u} Γ(Y, ⊤)))
@@ -264,18 +201,18 @@ theorem property_of_isDQCoh_of_isAffine {Y : Scheme.{u}} [IsAffine Y]
       T ((affineTilde Y).obj (∐ Z)) := by
     intro I Z _ hZ
     exact hisoY (Limits.PreservesCoproduct.iso (affineTilde Y) Z).symm
-      (hsum (fun i => (affineTilde Y).obj (Z i))
-        (fun i => isDQCoh_affineTilde_obj Y (Z i)) hZ)
+      (hsum (fun i ↦ (affineTilde Y).obj (Z i))
+        (fun i ↦ isDQCoh_affineTilde_obj Y (Z i)) hZ)
   have hΦunit : ∀ k : ℤ, T ((affineTilde Y).obj (((DerivedCategory.singleFunctor
       (ModuleCat.{u} Γ(Y, ⊤)) 0).obj
-      (ModuleCat.of ↥Γ(Y, ⊤) (Shrink.{u} ↥Γ(Y, ⊤))))⟦k⟧)) := fun k =>
+      (ModuleCat.of ↥Γ(Y, ⊤) (Shrink.{u} ↥Γ(Y, ⊤))))⟦k⟧)) := fun k ↦
     hisoY ((shiftFunctor (DerivedCategory Y.Modules) k).mapIso
       (affineTildeUnitIso Y).symm ≪≫ (((affineTilde Y).commShiftIso k).app _).symm) (hunit k)
   -- essential surjectivity: the counit of the derived Spec–Γ adjunction
-  have hKq : IsDQCoh (R := (Spec Γ(Y, ⊤)).ringCatSheaf) (ED.functor.obj K) :=
+  have hKq : AlgebraicGeometry.derivedQuasicoherent Γ(Y, ⊤) (ED.functor.obj K) :=
     isDQCoh_restrict Y.isoSpec.inv K hK
-  have hco := AlgebraicGeometry.derivedTildeGlobalSectionsAdjunction_counit_isIso Γ(Y, ⊤)
-    ⟨ED.functor.obj K, hKq⟩
+  have hco := AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_counit_app Γ(Y, ⊤)
+    (ObjectProperty.FullSubcategory.mk _ hKq)
   have eK : (affineTilde Y).obj ((derivedGlobalSectionsOver
       (𝟙 (Spec Γ(Y, ⊤)))).obj (ED.functor.obj K)) ≅ K :=
     ED.inverse.mapIso (((derivedTildeCompι Γ(Y, ⊤)).app _).symm ≪≫

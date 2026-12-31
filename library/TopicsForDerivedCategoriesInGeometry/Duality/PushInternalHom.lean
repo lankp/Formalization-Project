@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FlatIsomorphismLocusOnBase
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FlatBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffineFromQuasiAffine
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.QuasiAffine
@@ -46,7 +47,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -85,9 +85,9 @@ theorem isZero_of_isZero_push_sheafHomObj_pull_of_isQuasiAffineHom
       (AlgebraicSpaces.isPullback_hom B S hS sq).flip
       hv
   have huqc : IsQuasiCompact B S hS u.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hg.srcQs hf.srcQc u.hom
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hg.srcQs hf.srcQc u.hom
   have huqs : IsQuasiSeparated B S hS u.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2 hf.srcQs
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS W.2 hf.srcQs
       u.hom
   refine DCAG.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom u huqa hf.srcQc
     hf.srcQs
@@ -122,7 +122,7 @@ theorem isZero_of_isZero_push_sheafHomObj_pull
   have hY'qc : IsQuasiCompactSpace B S hS (chartSpace B S hS Y U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ htaff
   have hY'qs : IsQuasiSeparatedSpace (chartSpace B S hS Y U) :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal _ htaff
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS _ htaff
   have hqa : AlgebraicSpace.IsQuasiAffineHom (t ≫ v) :=
     AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hg.tgtQs U.1.left
       (have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) := htaff; inferInstance) (t ≫ v)

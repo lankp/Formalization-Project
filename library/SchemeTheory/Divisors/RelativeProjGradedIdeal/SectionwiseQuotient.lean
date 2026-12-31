@@ -2,131 +2,82 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/SectionwiseQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import SchemeTheory.ConstructionsOfSchemes.TwistRigidity.Pointwise
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
-public import SchemeTheory.Divisors.RelativeProjGradedIdeal.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Basic
-public import SchemeTheory.Schemes.QcohShortExact.QcohExtension
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.Hom
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
 public import Preliminaries.DifferentialGradedSheaves.SheafSymmetricAlgebra.Transport
+public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Basic
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
+public import SchemeTheory.Divisors.RelativeProjGradedIdeal.Basic
+public import SchemeTheory.Schemes.QcohShortExact.QcohExtension
 
 /-!
 # The quotient of a sheaf-level graded algebra by a graded ideal
 
-Situation 01NN fixes a scheme `S` and a quasi-coherent graded `𝒪_S`-algebra `𝒜`. Tags 0801 and
-0802 both name the quotient `𝒜/ℐ` of `𝒜` by a graded ideal `ℐ`. **This file constructs it**, as
-the degreewise sheafification of the sectionwise quotient, together with the quotient
-homomorphism `𝒜 ⟶ 𝒜/ℐ`.
+Let `𝒜` be a quasi-coherent graded algebra over a scheme `S` and `ℐ` a graded ideal. The quotient
+`𝒜/ℐ` is in each degree the sheafification of the quotient of the sections, with its quotient map `𝒜
+⟶ 𝒜/ℐ`.
 
 ## Main definitions
 
 * `DCAG.AlgebraicGeometry.RelativeProjGradedIdeal.presheafMul`: the multiplication of `𝒜` as a
-  bilinear map of the underlying presheaves of modules.
-* `…preQuotPiece` and `…preQuotProj`: the sectionwise quotient `U ↦ Γ(U, 𝒜_n)/ℐ_n(U)` and its
-  projection.
-* `…quotMul`, `…preQuotOne` and `…quotPresheafAlgebra`: the sectionwise quotient as a graded algebra
-  of presheaves of modules.
-* `…quotSheafAlgebra`: **`𝒜/ℐ` as a sheaf of graded `𝒪_S`-algebras**, the degreewise
-  sheafification of the sectionwise quotient.
-* `…IsQuasicoherentQuotPieces`: quasi-coherence of its homogeneous pieces.
-* `…coforkDesc`: the morphism out of `(𝒜/ℐ)_n` determined by a cokernel cofork.
-* `…quotSheafGradedAlgebra`: `𝒜/ℐ` as the input of the relative Proj construction, given that
-  hypothesis, and `…quotMk` the quotient homomorphism.
-* `…quotShortComplex`: the short complex `ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n`.
-* `…quotAmbientHom`: **`Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`**, the relative analogue of
-  `DCAG.ClosedSubschemeProjQuotient.ambientHom`.
+  bilinear map of the underlying presheaves of modules
+* `…preQuotPiece`: the degree-`n` piece of the sectionwise quotient of `𝒜` by `ℐ`: the presheaf of
+  modules `U ↦ Γ(U, 𝒜_n)/ℐ_n(U)`
+* `…preQuotProj`: the projection of `𝒜_n` onto the degree-`n` piece of the sectionwise quotient
+* `…quotMul`: the multiplication of the sectionwise quotient `𝒜/ℐ`
+* `…preQuotOne`: the unit of the sectionwise quotient: the class of the unit of `𝒜`
+* `…quotPresheafAlgebra`: the sectionwise quotient `𝒜/ℐ`, as a graded algebra of presheaves of
+  modules: in degree `n` the presheaf `U ↦ Γ(U, 𝒜_n)/ℐ_n(U)`, with the multiplication and unit of
+  `𝒜`
+* `…quotSheafAlgebra`: the quotient `𝒜/ℐ` as a sheaf of graded `𝒪_S`-algebras: the degreewise
+  sheafification of the sectionwise quotient
+* `…IsQuasicoherentQuotPieces`: every homogeneous piece of `𝒜/ℐ` is quasi-coherent
+* `…coforkDesc`: the morphism out of `(𝒜/ℐ)_n` determined by a cokernel cofork: the sectionwise
+  descent, carried through `quotHomEquiv`
+* `…quotSheafGradedAlgebra`: the quotient `𝒜/ℐ` as a commutative, nonnegatively graded,
+  quasi-coherent `𝒪_S`-algebra
+* `…quotShortComplex`: the short complex `ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n`
+* `…quotAmbientHom`: the canonical morphism `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`
 
 ## Main results
 
-* `…piece_mul_mem_right`: **a graded ideal absorbs multiplication in the second variable
-  too**, which is what lets the multiplication descend in both variables.
-* `…preQuotProj_app_eq_zero_iff`: a local section of `𝒜_n` dies in the *sectionwise* quotient
-  exactly when it lies in `ℐ_n`.
-* `…quotMul_comm` and `…isCommutative_quotSheafAlgebra`: the multiplication of the quotient is
-  commutative, sectionwise and after sheafification.
-* `…vanishesInNegativeDegrees_quotSheafAlgebra`: the quotient is concentrated in nonnegative
-  degrees.
-* `…quotSheafAlgebra_mul_unit`: the multiplication of `𝒜/ℐ` on the unit-images of two classes.
-* `…quotMkAppIsColimit`: **`(𝒜/ℐ)_n` is a cokernel of the inclusion `ℐ_n ⟶ 𝒜_n`**, with the
-  degree-`n` component of the quotient homomorphism as the projection.
-* `…isQuasicoherentQuotPieces`: the pieces of `𝒜/ℐ` are quasi-coherent when those of `ℐ` are.
-* `…shortExact_quotShortComplex`: **`ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n` is short exact.**
-* `…surjective_quotMkApp_app` and `…surjectiveOnAffineSections_quotMk`: the quotient
-  homomorphism is surjective on the sections over an affine open of the base, which is the
-  `surjective` clause of `…GradedQuotientPresentation`.
-* `…isClosedImmersion_quotAmbientHom`: **`Proj_S(𝒜/ℐ)` is a closed subscheme of `Proj_S(𝒜)`.**
-* `…quotMkApp_app_eq_zero_iff`: **the kernel clause** — a local section of `𝒜_n` dies in
-  `(𝒜/ℐ)_n` exactly when it lies in `ℐ_n`, over every open of the base.
-
-## Implementation notes
-
-**Why the sheafification route.** `SheafGradedAlgebra.mul` is a map on *sections*, and the
-sections of a cokernel of sheaves of modules are not the quotient of the sections, so the
-multiplication of `𝒜/ℐ` cannot be written down degreewise from `CategoryTheory.Limits.cokernel`.
-The route taken is the one of
-`library/Preliminaries/DifferentialGradedSheaves/Category/ModuleCat/Sheaf/GradedModuleAbelian.lean`
-for the degreewise
-cokernel of graded *modules*, and of
-`library/SchemeTheory/ConstructionsOfSchemes/SheafSymmetricAlgebra/Scheme.lean` for the symmetric
-algebra: form
-the quotient first at the level of presheaves, where it *is* sectionwise
-(`DCAG.quotPresheaf`), and then sheafify degreewise with `DCAG.GradedAlgebra.sheafify`. The
-comparison `α` that sheafification needs is the identity of the structure presheaf, which is
-locally bijective because it is an isomorphism. No monoidal structure on `SheafOfModules` and no
-internal hom is used.
-
-**The bridge between the two bilinear-map types.** `SheafGradedAlgebra` carries its
-multiplication as a `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafBilinearMap`, indexed by
-`S.Opens`, while every sheafification tool is stated for `DCAG.BilinearMap`, indexed by
-`(Opens S)ᵒᵖ`. The two are the same data — see the implementation notes of
-`library/SchemeTheory/ConstructionsOfSchemes/SheafSymmetricAlgebra/Bridge.lean` — and `presheafMul`
-is the
-conversion, with every field the given field at `X.unop`.
-
-**Descending in both variables.** `DCAG.BilinearMap.quotDescBil` descends a bilinear map
-through the sectionwise quotient in its *first* variable only. The second variable is reached by
-`DCAG.BilinearMap.flip` on either side, and the hypothesis it then needs is `piece_mul_mem_right`:
-that `ℐ` absorbs multiplication from the right. That is not a field of `GradedIdeal` and is not
-formally symmetric to the one that is, because the two products live in the pieces of the degrees
-`i + j` and `j + i`, which are propositionally but not definitionally equal; `mem_piece_congr`
-carries membership across that equality.
+* `…piece_mul_mem_right`: a graded ideal absorbs multiplication in the second variable too
+* `…preQuotProj_app_eq_zero_iff`: a local section of `𝒜_n` dies in the sectionwise quotient exactly
+  when it lies in `ℐ_n`
+* `…quotMul_comm`
+* `…isCommutative_quotSheafAlgebra`: the multiplication of `𝒜/ℐ` is commutative, in every pair of
+  degrees
+* `…vanishesInNegativeDegrees_quotSheafAlgebra`: `𝒜/ℐ` is concentrated in nonnegative degrees
+* `…quotSheafAlgebra_mul_unit`: the multiplication of `𝒜/ℐ` on the unit-images of two classes is the
+  unit-image of the class of their product
+* `…quotMkAppIsColimit`: `(𝒜/ℐ)_n` is a cokernel of the inclusion `ℐ_n ⟶ 𝒜_n`, with `quotMkApp` the
+  projection
+* `…isQuasicoherentQuotPieces`: quasi-coherence of the pieces of `𝒜/ℐ`, when the pieces of `ℐ` are
+  quasi-coherent: the degree-`n` piece is a cokernel of a morphism of quasi-coherent modules
+* `…shortExact_quotShortComplex`: `ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n` is short exact
+* `…surjective_quotMkApp_app`: the quotient homomorphism is surjective on the sections over an
+  affine open, when the pieces of `ℐ` are quasi-coherent
+* `…surjectiveOnAffineSections_quotMk`: the quotient homomorphism is degreewise surjective on the
+  sections over the affine opens of the base
+* `…isClosedImmersion_quotAmbientHom`: `Proj_S(𝒜/ℐ)` is a closed subscheme of `Proj_S(𝒜)`
+* `…quotMkApp_app_eq_zero_iff`: a local section of `𝒜_n` dies in `(𝒜/ℐ)_n` exactly when it lies in
+  `ℐ_n`, over every open of the base
 
 ## References
 
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 0801](https://stacks.math.columbia.edu/tag/0801)
 * [Stacks Project, Tag 0802](https://stacks.math.columbia.edu/tag/0802)
-
-## Not done here
-
-No Stacks tag is claimed. The Stacks project introduces the graded ideal sheaf and the quotient
-`𝒜/ℐ` inline, inside the statements of Tags 0801 and 0802; neither tag is stated here.
-
-Of the five fields of `…RelativeProjGradedIdeal.GradedQuotientPresentation`, four are supplied
-here — `target` is `quotSheafGradedAlgebra`, `hom` is `quotMk`, `surjective` is
-`surjectiveOnAffineSections_quotMk`, and `quotAmbientHom` is the morphism `iso_comp` compares
-against. The fifth, `iso`, is an equality of kernel ideal sheaves, since both morphisms are
-closed immersions; the whole presentation is built from such an equality by
-`…RelativeProjGradedIdeal.gradedQuotientPresentation_of_ker_eq` in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/IsoClause.lean`, and **the equality itself
-is proved** in `library/SchemeTheory/Divisors/RelativeProjGradedIdeal/VanishingPresentation.lean`
-(`…RelativeProjTwists.ker_eq_chartMap_ker`), so Tag 0801's relative case is formalized as
-`…RelativeProjTwists.vanishingIdealPresentation` and Tag 0803 is registered unconditionally in
-`library/SchemeTheory/Divisors/RelativeProjGradedIdeal/FiniteTypePresentationOffSupport.lean`.
-
-Two apparent obstructions are not inputs at all. The `Submodule`-versus-`AddSubgroup` grading
-mismatch between the absolute chain and `…SheafGradedAlgebra.grading` is not bridged but
-bypassed: every input of the absolute chain was already stated at an `AddSubgroupClass`-valued
-grading, and
-`DCAG.ProjChartKerQuotient.ker_eq_ker_projMap_quotientMk` reassembles it there. And the
-chart-level comparison of the relative twists and of the relative section map with the absolute
-ones exists outright, as `…RelativeProjTwists.ChartData.chartIso` and
-`…RelativeProjTwists.TwistData.ψ_chart`.
 -/
 
 @[expose] public noncomputable section
@@ -147,8 +98,7 @@ variable {S : Scheme.{u}} (𝒜 : SheafGradedAlgebra S) (ℐ : GradedIdeal 𝒜)
 
 /-! ### The multiplication of `𝒜` as a bilinear map of presheaves of modules -/
 
-/-- The multiplication of `𝒜`, read as a bilinear map of the underlying presheaves of modules.
-The data is unchanged: a section over `U : S.Opens` is a section over `op U : (Opens S)ᵒᵖ`. -/
+/-- The multiplication of `𝒜` as a bilinear map of the underlying presheaves of modules. -/
 def presheafMul (i j : ℤ) :
     DCAG.BilinearMap (𝒜.piece i).val (𝒜.piece j).val (𝒜.piece (i + j)).val where
   app X := (𝒜.mul i j).app X.unop
@@ -173,9 +123,7 @@ theorem mem_piece_congr {m n : ℤ} (h : m = n) (U : S.Opens) {x : Γ(𝒜.piece
   rw [← eq_of_heq hxy]
   exact hx
 
-/-- **A graded ideal absorbs multiplication in the second variable too.** This is
-`GradedIdeal.mul_mem` read through the commutativity of `𝒜`, whose two sides live in the pieces
-of the degrees `i + j` and `j + i`. -/
+/-- A graded ideal absorbs multiplication in the second variable too. -/
 theorem piece_mul_mem_right (i j : ℤ) (U : S.Opens) (a : Γ(𝒜.piece i, U)) {x : Γ(𝒜.piece j, U)}
     (hx : x ∈ (ℐ.piece j).toSubmodule.obj (op U)) :
     (𝒜.mul i j).app U a x ∈ (ℐ.piece (i + j)).toSubmodule.obj (op U) :=
@@ -198,8 +146,7 @@ private theorem mem_iff_exists_ι_app {M : S.Modules} (N : M.Submodule) (U : S.O
   rw [← AlgebraicGeometry.range_submodule_ι_app N U]
   exact LinearMap.mem_range
 
-/-- **A local section of `𝒜_n` dies in the sectionwise quotient exactly when it lies in `ℐ_n`.**
--/
+/-- A local section of `𝒜_n` dies in the sectionwise quotient exactly when it lies in `ℐ_n`. -/
 theorem preQuotProj_app_eq_zero_iff (n : ℤ) (U : S.Opens) (a : Γ(𝒜.piece n, U)) :
     (preQuotProj 𝒜 ℐ n).app (op U) a = 0 ↔ a ∈ (ℐ.piece n).toSubmodule.obj (op U) :=
   (DCAG.quotπ_eq_zero_iff (ℐ.piece n).ι.val a).trans
@@ -228,9 +175,7 @@ theorem quotMulLeft_app (i j : ℤ) (U : S.Opens) (a : Γ(𝒜.piece i, U)) (b :
     (quotMulLeft 𝒜 ℐ i j).app (op U) ((preQuotProj 𝒜 ℐ i).app (op U) a) b =
       (preQuotProj 𝒜 ℐ (i + j)).app (op U) ((𝒜.mul i j).app U a b) := rfl
 
-/-- **The multiplication of the sectionwise quotient `𝒜/ℐ`**: the multiplication of `𝒜`
-descended in both variables, which is possible because `ℐ` absorbs multiplication on either
-side. -/
+/-- The multiplication of the sectionwise quotient `𝒜/ℐ`. -/
 def quotMul (i j : ℤ) :
     DCAG.BilinearMap (preQuotPiece 𝒜 ℐ i) (preQuotPiece 𝒜 ℐ j) (preQuotPiece 𝒜 ℐ (i + j)) :=
   (DCAG.BilinearMap.quotDescBil (ℐ.piece j).ι.val (quotMulLeft 𝒜 ℐ i j).flip
@@ -264,8 +209,8 @@ theorem preQuotOne_eval (U : S.Opens) :
 
 /-! ### The sectionwise quotient as a graded algebra of presheaves of modules -/
 
-/-- **The sectionwise quotient `𝒜/ℐ`**, as a graded algebra of presheaves of modules: in degree
-`n` the presheaf `U ↦ Γ(U, 𝒜_n)/ℐ_n(U)`, with the multiplication and unit of `𝒜`. -/
+/-- The sectionwise quotient `𝒜/ℐ`, as a graded algebra of presheaves of modules: in degree `n` the
+presheaf `U ↦ Γ(U, 𝒜_n)/ℐ_n(U)`, with the multiplication and unit of `𝒜`. -/
 def quotPresheafAlgebra : DCAG.GradedAlgebra (preQuotPiece 𝒜 ℐ) where
   mul := quotMul 𝒜 ℐ
   one := preQuotOne 𝒜 ℐ
@@ -293,9 +238,9 @@ theorem quotPresheafAlgebra_mul (i j : ℤ) : (quotPresheafAlgebra 𝒜 ℐ).mul
 @[simp]
 theorem quotPresheafAlgebra_one : (quotPresheafAlgebra 𝒜 ℐ).one = preQuotOne 𝒜 ℐ := rfl
 
-/-- **The multiplication of the sectionwise quotient is commutative**, in every pair of degrees:
-the two sides are the classes of the two sides of the commutativity of `𝒜`, which live in the
-pieces of the degrees `i + j` and `j + i`. -/
+/-- The multiplication of the sectionwise quotient is commutative, in every pair of degrees: the two
+sides are the classes of the two sides of the commutativity of `𝒜`, which live in the pieces of the
+degrees `i + j` and `j + i`. -/
 theorem quotMul_comm (i j : ℤ) (X : (S.Opens)ᵒᵖ) (x : (preQuotPiece 𝒜 ℐ i).obj X)
     (y : (preQuotPiece 𝒜 ℐ j).obj X) :
     HEq ((quotMul 𝒜 ℐ i j).app X x y) ((quotMul 𝒜 ℐ j i).app X y x) := by
@@ -304,12 +249,7 @@ theorem quotMul_comm (i j : ℤ) (X : (S.Opens)ᵒᵖ) (x : (preQuotPiece 𝒜 �
   exact DCAG.heq_apply _ _ (fun n s => (preQuotProj 𝒜 ℐ n).app X s) (add_comm i j)
     (𝒜.mul_comm i j X.unop a b)
 
-/-- A local section of a zero object of `S.Modules` vanishes.
-
-`DCAG.SheafOfModules.section_eq_zero_of_isZero` says this for the category `SheafOfModules R`;
-the hypothesis here is `CategoryTheory.Limits.IsZero` for the `Category` instance of
-`AlgebraicGeometry.Scheme.Modules`, which is a different instance term, and the import that
-carries the other statement is the whole internal-hom cohomology stack. -/
+/-- A local section of a zero object of `S.Modules` vanishes. -/
 private theorem eq_zero_of_isZero {M : S.Modules} (h : IsZero M) {X : (S.Opens)ᵒᵖ}
     (a : M.val.obj X) : a = 0 :=
   congrArg (fun φ : M ⟶ M => φ.val.app X a) ((IsZero.iff_id_eq_zero M).mp h)
@@ -323,8 +263,8 @@ theorem preQuotPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0) (X : (S.Opens)ᵒᵖ)
 
 /-! ### The quotient as a sheaf of graded algebras -/
 
-/-- **The quotient `𝒜/ℐ` as a sheaf of graded `𝒪_S`-algebras**: the degreewise sheafification of
-the sectionwise quotient. -/
+/-- The quotient `𝒜/ℐ` as a sheaf of graded `𝒪_S`-algebras: the degreewise sheafification of the
+sectionwise quotient. -/
 def quotSheafAlgebra : SheafOfModules.GradedAlgebra.{u, u} S.ringCatSheaf :=
   (quotPresheafAlgebra 𝒜 ℐ).sheafify (𝟙 S.ringCatSheaf.obj)
 
@@ -342,13 +282,13 @@ theorem quotSheafAlgebra_mul_unit (i j : ℤ) (X : (S.Opens)ᵒᵖ) (x : (preQuo
         ((quotMul 𝒜 ℐ i j).app X x y) :=
   (quotPresheafAlgebra 𝒜 ℐ).sheafify_mul_unit (𝟙 S.ringCatSheaf.obj) i j X x y
 
-/-- **The multiplication of `𝒜/ℐ` is commutative**, in every pair of degrees. -/
+/-- The multiplication of `𝒜/ℐ` is commutative, in every pair of degrees. -/
 theorem isCommutative_quotSheafAlgebra : IsCommutative (quotSheafAlgebra 𝒜 ℐ) :=
   fun i j U a b =>
     DCAG.GradedAlgebra.heq_sheafify_mul_comm (𝟙 S.ringCatSheaf.obj)
       (quotPresheafAlgebra 𝒜 ℐ) (quotMul_comm 𝒜 ℐ) i j U.unop a b
 
-/-- **`𝒜/ℐ` is concentrated in nonnegative degrees.** -/
+/-- `𝒜/ℐ` is concentrated in nonnegative degrees. -/
 theorem vanishesInNegativeDegrees_quotSheafAlgebra :
     VanishesInNegativeDegrees (quotSheafAlgebra 𝒜 ℐ) := by
   intro n hn U x
@@ -359,21 +299,17 @@ theorem vanishesInNegativeDegrees_quotSheafAlgebra :
       (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n)) (op Y) t =
     ((quotSheafAlgebra 𝒜 ℐ).piece n).val.map f.op x := ht
   rw [← ht', preQuotPiece_eq_zero_of_neg 𝒜 ℐ hn (op Y) t]
-  simp only [map_zero]
-  rfl
+  exact (map_zero _).trans (map_zero _).symm
 
 /-! ### The quotient as sheaf-level graded algebra data -/
 
-/-- **Quasi-coherence of every homogeneous piece of `𝒜/ℐ`.** This is the one hypothesis the
-quotient still needs to be the input of the relative Proj construction; it holds when the pieces
-of `ℐ` are quasi-coherent, by `isQuasicoherentQuotPieces`. -/
+/-- Every homogeneous piece of `𝒜/ℐ` is quasi-coherent. -/
 def IsQuasicoherentQuotPieces : Prop :=
   ∀ n : ℤ, (((quotSheafAlgebra 𝒜 ℐ).piece n : S.Modules)).IsQuasicoherent
 
 variable (hqc : IsQuasicoherentQuotPieces 𝒜 ℐ)
 
-/-- **The quotient `𝒜/ℐ` as sheaf-level graded algebra data**, the input of the relative Proj
-construction: a commutative, nonnegatively graded, quasi-coherent graded `𝒪_S`-algebra. -/
+/-- The quotient `𝒜/ℐ` as a commutative, nonnegatively graded, quasi-coherent `𝒪_S`-algebra. -/
 def quotSheafGradedAlgebra : SheafGradedAlgebra S :=
   toSheafGradedAlgebra (quotSheafAlgebra 𝒜 ℐ) (isCommutative_quotSheafAlgebra 𝒜 ℐ)
     (vanishesInNegativeDegrees_quotSheafAlgebra 𝒜 ℐ) hqc
@@ -394,7 +330,7 @@ theorem quotMkApp_app (n : ℤ) (U : S.Opens) (a : Γ(𝒜.piece n, U)) :
         (PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj) (preQuotPiece 𝒜 ℐ n)) (op U)
         ((preQuotProj 𝒜 ℐ n).app (op U) a) := rfl
 
-/-- **The quotient homomorphism `𝒜 ⟶ 𝒜/ℐ`** of sheaf-level graded algebras. -/
+/-- The quotient homomorphism `𝒜 ⟶ 𝒜/ℐ` of sheaf-level graded algebras. -/
 def quotMk : SheafGradedAlgebraHom 𝒜 (quotSheafGradedAlgebra 𝒜 ℐ hqc) where
   app n := quotMkApp 𝒜 ℐ n
   app_mul i j U a b :=
@@ -404,10 +340,8 @@ def quotMk : SheafGradedAlgebraHom 𝒜 (quotSheafGradedAlgebra 𝒜 ℐ hqc) wh
 
 /-! ### The quotient homomorphism is a cokernel of the inclusion of the ideal -/
 
-/-- **Morphisms of sheaves of modules out of `(𝒜/ℐ)_n` are morphisms of presheaves of modules out
-of the sectionwise quotient.** The sheafification unit is locally bijective, so this is
-`PresheafOfModules.homEquivOfIsLocallyBijective` read through the fully faithful forgetful
-functor, exactly as `SheafOfModules.PreGradedModule.transferHomEquiv`. -/
+/-- Morphisms of sheaves of modules out of `(𝒜/ℐ)_n` are morphisms of presheaves of modules out of
+the sectionwise quotient. -/
 def quotHomEquiv (n : ℤ) (T : S.Modules) :
     ((quotSheafAlgebra 𝒜 ℐ).piece n ⟶ T) ≃ (preQuotPiece 𝒜 ℐ n ⟶ T.val) :=
   (SheafOfModules.fullyFaithfulForget S.ringCatSheaf).homEquiv.trans
@@ -463,11 +397,7 @@ theorem preQuotProj_comp_unit_comp_coforkDesc :
   rw [unit_comp_coforkDesc]
   exact DCAG.quotπ_comp_quotDesc _ _ _
 
-/-- **`(𝒜/ℐ)_n` is a cokernel of the inclusion `ℐ_n ⟶ 𝒜_n`**, with `quotMkApp` the projection.
-
-The sectionwise quotient is the cokernel at the level of presheaves, by `DCAG.quotDesc` and
-`DCAG.quot_hom_ext`, and the sheafification unit turns morphisms out of it into morphisms out
-of the sheafification, by `quotHomEquiv`. -/
+/-- `(𝒜/ℐ)_n` is a cokernel of the inclusion `ℐ_n ⟶ 𝒜_n`, with `quotMkApp` the projection. -/
 def quotMkAppIsColimit :
     IsColimit (CokernelCofork.ofπ (quotMkApp 𝒜 ℐ n) (ι_comp_quotMkApp 𝒜 ℐ n)) :=
   Cofork.IsColimit.mk _ (fun s => coforkDesc 𝒜 ℐ n s)
@@ -485,7 +415,7 @@ def quotMkAppIsColimit :
 
 end Cokernel
 
-/-- **Quasi-coherence of the pieces of `𝒜/ℐ`**, when the pieces of `ℐ` are quasi-coherent: the
+/-- Quasi-coherence of the pieces of `𝒜/ℐ`, when the pieces of `ℐ` are quasi-coherent: the
 degree-`n` piece is a cokernel of a morphism of quasi-coherent modules. -/
 theorem isQuasicoherentQuotPieces
     (hℐ : ∀ n : ℤ, ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent) :
@@ -508,40 +438,37 @@ projection. -/
 theorem epi_quotMkApp (n : ℤ) : Epi (quotMkApp 𝒜 ℐ n) :=
   ⟨fun _ _ huv => Cofork.IsColimit.hom_ext (quotMkAppIsColimit 𝒜 ℐ n) huv⟩
 
-/-- **`ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n` is short exact.** -/
+/-- `ℐ_n ⟶ 𝒜_n ⟶ (𝒜/ℐ)_n` is short exact. -/
 theorem shortExact_quotShortComplex (n : ℤ) : (quotShortComplex 𝒜 ℐ n).ShortExact where
   exact := ShortComplex.exact_of_g_is_cokernel _ (quotMkAppIsColimit 𝒜 ℐ n)
   mono_f := inferInstanceAs (Mono (ℐ.piece n).ι)
   epi_g := epi_quotMkApp 𝒜 ℐ n
 
-/-- **The quotient homomorphism is surjective on the sections over an affine open**, when the
-pieces of `ℐ` are quasi-coherent. This is the Čech vanishing of Tag 01XB, through
-`DCAG.AlgebraicGeometry.QcohExtension.surjective_app_of_shortExact`. -/
+/-- The quotient homomorphism is surjective on the sections over an affine open, when the pieces of
+`ℐ` are quasi-coherent. -/
 theorem surjective_quotMkApp_app (n : ℤ)
     (hℐn : ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent)
     (U : S.Opens) (hU : IsAffineOpen U) :
     Function.Surjective ((quotMkApp 𝒜 ℐ n).app U) :=
-  DCAG.AlgebraicGeometry.QcohExtension.surjective_app_of_shortExact
-    (quotShortComplex 𝒜 ℐ n) (shortExact_quotShortComplex 𝒜 ℐ n) hℐn U hU
+  have : (quotShortComplex 𝒜 ℐ n).X₁.IsQuasicoherent := hℐn
+  DCAG.SectionEpiAffine.surjective_app_of_shortExact _ (shortExact_quotShortComplex 𝒜 ℐ n) U hU
 
 /-! ### The relative Proj of the quotient is a closed subscheme of the relative Proj -/
 
-/-- **The quotient homomorphism is degreewise surjective on the sections over the affine opens of
-the base.** This is what makes `Proj_S(𝒜/ℐ)` a closed subscheme of `Proj_S(𝒜)`. -/
+/-- The quotient homomorphism is degreewise surjective on the sections over the affine opens of the
+base. -/
 theorem surjectiveOnAffineSections_quotMk
     (hℐ : ∀ n : ℤ, ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent) :
     ProjBundleSurjection.SurjectiveOnAffineSections (quotMk 𝒜 ℐ hqc) :=
   fun U hU n => surjective_quotMkApp_app 𝒜 ℐ (n : ℤ) (hℐ (n : ℤ)) U hU
 
-/-- **`Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`**: the relative analogue of
-`DCAG.ClosedSubschemeProjQuotient.ambientHom`, the morphism Tag 0801 identifies with the closed
-subscheme. -/
+/-- The canonical morphism `Proj_S(𝒜/ℐ) ⟶ Proj_S(𝒜)`. -/
 def quotAmbientHom
     (hℐ : ∀ n : ℤ, ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent) :
     (relativeProj (quotSheafGradedAlgebra 𝒜 ℐ hqc)).scheme ⟶ (relativeProj 𝒜).scheme :=
   ProjBundleSurjection.map (surjectiveOnAffineSections_quotMk 𝒜 ℐ hqc hℐ)
 
-/-- **`Proj_S(𝒜/ℐ)` is a closed subscheme of `Proj_S(𝒜)`.** -/
+/-- `Proj_S(𝒜/ℐ)` is a closed subscheme of `Proj_S(𝒜)`. -/
 theorem isClosedImmersion_quotAmbientHom
     (hℐ : ∀ n : ℤ, ((ℐ.piece n).toSheafOfModules : S.Modules).IsQuasicoherent) :
     IsClosedImmersion (quotAmbientHom 𝒜 ℐ hqc hℐ) :=
@@ -549,8 +476,8 @@ theorem isClosedImmersion_quotAmbientHom
 
 /-! ### The kernel of the quotient homomorphism -/
 
-/-- **The inclusion of the ideal is a kernel of the quotient homomorphism.** -/
-def ι_isKernel (n : ℤ) :
+/-- The inclusion of the ideal is a kernel of the quotient homomorphism. -/
+def ιIsKernel (n : ℤ) :
     IsLimit (KernelFork.ofι (ℐ.piece n).ι (ι_comp_quotMkApp 𝒜 ℐ n)) :=
   letI : Mono (quotShortComplex 𝒜 ℐ n).f := (inferInstance : Mono (ℐ.piece n).ι)
   (shortExact_quotShortComplex 𝒜 ℐ n).exact.fIsKernel
@@ -563,18 +490,18 @@ theorem kernelSubmodule_ι_comp_quotMkApp (n : ℤ) :
     ((DCAG.Algebraization.kernelSubmodule (quotMkApp 𝒜 ℐ n)).ι.val.app U x)).1
     (ι_app_mem (DCAG.Algebraization.kernelSubmodule (quotMkApp 𝒜 ℐ n)) U.unop x)
 
-/-- **A local section of `𝒜_n` dies in `(𝒜/ℐ)_n` exactly when it lies in `ℐ_n`**, over every
-open of the base. This is Tag 0801's kernel clause for the quotient by `ℐ`. -/
+/-- A local section of `𝒜_n` dies in `(𝒜/ℐ)_n` exactly when it lies in `ℐ_n`, over every open of the
+base. -/
 theorem quotMkApp_app_eq_zero_iff (n : ℤ) (U : S.Opens) (a : Γ(𝒜.piece n, U)) :
     (quotMkApp 𝒜 ℐ n).app U a = 0 ↔ a ∈ (ℐ.piece n).toSubmodule.obj (op U) := by
   refine ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨x, rfl⟩ := (mem_iff_exists_ι_app _ U a).1
       ((AlgebraicGeometry.mem_kernelSubmodule_iff (quotMkApp 𝒜 ℐ n) U a).2 h)
-    have hfac := (ι_isKernel 𝒜 ℐ n).fac
+    have hfac := (ιIsKernel 𝒜 ℐ n).fac
       (KernelFork.ofι (DCAG.Algebraization.kernelSubmodule (quotMkApp 𝒜 ℐ n)).ι
         (kernelSubmodule_ι_comp_quotMkApp 𝒜 ℐ n)) WalkingParallelPair.zero
     refine (mem_iff_exists_ι_app _ U _).2
-      ⟨((ι_isKernel 𝒜 ℐ n).lift
+      ⟨((ιIsKernel 𝒜 ℐ n).lift
         (KernelFork.ofι (DCAG.Algebraization.kernelSubmodule (quotMkApp 𝒜 ℐ n)).ι
           (kernelSubmodule_ι_comp_quotMkApp 𝒜 ℐ n))).val.app (op U) x, ?_⟩
     exact congrArg

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Smooth/SqZeroAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -73,7 +73,7 @@ theorem apply_one_eq_zero_of_leibniz {A R M : Type u} [CommRing A] [CommRing R] 
   rw [one_mul, φ.map_one, one_smul] at h
   exact (add_left_cancel (a := D 1) ((add_zero (D 1)).trans h)).symm
 
-/-- **A derivation presented as a ring homomorphism into a square-zero extension.** For a ring
+/-- A derivation presented as a ring homomorphism into a square-zero extension. For a ring
 homomorphism `φ : A → R` and an additive map `D : A → M` satisfying the Leibniz rule relative to
 `φ`, the map `x ↦ (φ x, D x)` is a ring homomorphism into the trivial square-zero extension of
 `R` by `M`. -/
@@ -117,7 +117,7 @@ theorem snd_inl_add_inr {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M
     (m : M) : (TrivSqZeroExt.inl r + TrivSqZeroExt.inr m : TrivSqZeroExt R M).snd = m := by
   simp
 
-/-- **Functoriality of the trivial square-zero extension.** A ring homomorphism together with a
+/-- Functoriality of the trivial square-zero extension. A ring homomorphism together with a
 semilinear additive map of the modules induces a ring homomorphism of the square-zero
 extensions. -/
 @[ega "0 18.2.9"]
@@ -148,5 +148,3 @@ theorem sqZeroMap_snd {R R' M M' : Type u} [CommRing R] [CommRing R'] [AddCommGr
   simp [sqZeroMap]
 
 end DCAG.Smooth
-
-end

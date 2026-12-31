@@ -2,55 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/MonoAfterBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import SchemeTheory.Schemes.AffineBaseChangeIso.AffineSections
-public import SchemeTheory.ConstructionsOfSchemes.DevissageNoetherian.EmptySupportVanishing
-public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
-public import SchemeTheory.PropertiesOfSchemes.StalkSupport
-public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
-public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalkComplexIso
-public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
-public import SchemeTheory.FunctorsAndMorphisms.QuasiCoherent.AffineOfModuleCategory
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
-public import Preliminaries.SheavesOfModules.Exactness
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalkComplexIso
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
+public import SchemeTheory.ConstructionsOfSchemes.DevissageNoetherian.EmptySupportVanishing
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.FunctorsAndMorphisms.QuasiCoherent.AffineOfModuleCategory
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Schemes.AffineBaseChangeIso.AffineSections
+public import SchemeTheory.Schemes.Modules.TildeExactness
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
-# Monomorphy of a module map after an arbitrary base change
+# Universally injective maps and base change
 
-The dévissage step of [Stacks, Tag 0815] presents the module being flattened as the middle term
-of a short exact sequence `0 → 𝒪_X^{⊕ r} → ℱ → ℋ → 0`, and feeds that sequence to
-[Stacks, Tag 080W] (`AlgebraicGeometry.strictTransformSheaf_shortExact`), which asks for the
-sequence to stay short exact after *every* base change of the base. Right exactness is automatic,
-since pullback of modules is a left adjoint; what has to be proved is that the pullback of the
-first map stays a monomorphism.
+Let `f : X ⟶ S` be a morphism of affine schemes and `α` a homomorphism of quasi-coherent
+modules on `X` whose map of global sections is universally injective over the ring of `S`.  Then the
+pullback of `α` to `X ×[S] T` is a monomorphism for every `T` over `S`.
 
-That is what this file supplies, from the algebraic hypothesis the source's Tags 05I3 and 05CL
-produce: **universal injectivity** of the map of sections over the affine charts, in the sense of
-[Stacks, Tag 058K] (`DCAG.UniversalInjectivity.LocalizationCriteria.UniversallyInjective`).
+## Main results
 
-## Implementation notes
-
-The reduction to algebra is by charts. A point of `X ×_S T` lies in the image of
-`Spec (Γ(X, U) ⊗_{Γ(S, V)} Γ(T, W)) ⟶ X ×_S T` for suitable affine opens `U ⊆ X`, `V ⊆ S`,
-`W ⊆ T`, and on that chart the pullback of `α` is the associated sheaf of the extension of
-scalars of the map of sections. Extension of scalars along `Γ(X, U) → Γ(X, U) ⊗_{Γ(S, V)}
-Γ(T, W)` is injective exactly because the map of sections is universally injective over
-`Γ(S, V)`: the base change `(A ⊗_R R') ⊗_A M ≅ M ⊗_R R'` turns it into tensoring with the
-`Γ(S, V)`-module `Γ(T, W)`. Monomorphy is then local on `X ×_S T`, and the charts cover it.
-
-Monomorphy is checked through the stalks of the underlying presheaves of abelian groups, which is
-a third reading of "monomorphism" beside the two the repository already records for modules on a
-scheme (see `StacksFrontier/AlgebraicGeometry/Modules/StalkMono.lean`): the functor
-`Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor` is the one along which the
-restriction-to-an-open comparison `Scheme.Modules.restrictStalkNatIso` is available, which is
-what makes monomorphy local on the base here. The private helpers below work in that reading
-only.
+* `AlgebraicGeometry.Scheme.Modules.mono_of_presheafStalk_mono`: a homomorphism that is injective on
+  all stalks is a monomorphism.
+* `AlgebraicGeometry.mono_pullback_map_of_universallyInjective_of_isAffine`: the pullback of `α` to
+  `X ×[S] T` is a monomorphism.
+* `AlgebraicGeometry.shortExact_map_pullback_of_universallyInjective_of_isAffine`: a short exact
+  sequence that begins with `α` stays short exact.
 
 ## References
 
@@ -69,11 +61,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The stalk of the underlying presheaf of abelian groups is an exact functor.** The functor
-`Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor` is additive, and takes a short
-exact sequence of modules to a short exact sequence of abelian groups by [Stacks, Tag 01AG]
-(`AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact`), so it preserves finite
-limits and finite colimits. -/
+/-- The functor from modules to the stalks at `x`, as abelian groups, preserves finite limits and
+finite colimits [Stacks, Tag 01AG]. -/
 theorem Scheme.Modules.presheafStalk_preservesFiniteLimitsAndColimits
     {X : Scheme.{u}} (x : X) :
     PreservesFiniteLimits (Scheme.Modules.toPresheaf X ⋙
@@ -91,7 +80,7 @@ theorem Scheme.Modules.presheafStalk_preservesFiniteLimitsAndColimits
   exact (A.exact_tfae.out 2 4).mp fun D hD =>
     (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact _ D).mp hD x
 
-/-- A module whose presheaf-of-abelian-groups stalk at `x` is zero has no support at `x`. -/
+/-- If the stalk of `F` at `x` is zero, then `x` is not in the support of `F`. -/
 theorem Scheme.Modules.notMem_supp_of_presheafStalk_isZero {X : Scheme.{u}}
     (F : X.Modules) (x : X)
     (hx : IsZero ((Scheme.Modules.toPresheaf X ⋙
@@ -100,13 +89,15 @@ theorem Scheme.Modules.notMem_supp_of_presheafStalk_isZero {X : Scheme.{u}}
   intro ⟨a, ha⟩
   exact ha (AddCommGrpCat.subsingleton_of_isZero hx |>.elim a 0)
 
-private def pullbackOpenStalkIso {X : Scheme.{u}} (V : X.Opens) (x : V) :
+/-- The stalk of the restriction of a module to an open is the stalk of the module. -/
+def pullbackOpenStalkIso {X : Scheme.{u}} (V : X.Opens) (x : V) :
     Scheme.Modules.pullback V.ι ⋙ Scheme.Modules.toPresheaf V.toScheme ⋙
       TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x ≅
       Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x.val :=
   Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback V.ι).symm _ ≪≫
     Scheme.Modules.restrictStalkNatIso V.ι x
 
+/-- Isomorphic functors take the same homomorphisms to monomorphisms. -/
 private theorem mono_map_of_natIso {C D : Type*} [Category C] [Category D]
     {F₁ F₂ : C ⥤ D} (e : F₁ ≅ F₂) {A B : C} (h : A ⟶ B) (hm : Mono (F₁.map h)) :
     Mono (F₂.map h) := by
@@ -116,22 +107,7 @@ private theorem mono_map_of_natIso {C D : Type*} [Category C] [Category D]
   have : Mono (F₁.map h ≫ e.hom.app B) := mono_comp _ _
   exact mono_comp _ _
 
-/-- Cancelling an isomorphism on the left preserves monomorphy. -/
-private theorem mono_of_mono_iso_comp {C : Type*} [Category C] {A B D : C} (i : A ⟶ B) [IsIso i]
-    (m : B ⟶ D) (h : Mono (i ≫ m)) : Mono m := by
-  have hm : m = inv i ≫ (i ≫ m) := by simp
-  rw [hm]
-  exact mono_comp _ _
-
-/-- **A morphism of modules on a scheme is a monomorphism as soon as it is one on the stalks of
-the underlying presheaves of abelian groups.**
-
-This is a third reading of the stalkwise criterion for monomorphy, beside
-`AlgebraicGeometry.SheafOfModules.mono_of_stalk_mono`, which is stated for the stalk functor
-landing in modules over the local ring, and the two readings of `Mono` itself recorded in
-`StacksFrontier/AlgebraicGeometry/Modules/StalkMono.lean`. The functor used here is the one along
-which the restriction-to-an-open comparison `Scheme.Modules.restrictStalkNatIso` is available,
-which is what makes monomorphy local on the base below. -/
+/-- A homomorphism of modules that is injective on the stalks at all points is a monomorphism. -/
 theorem Scheme.Modules.mono_of_presheafStalk_mono {X : Scheme.{u}} {G F : X.Modules} (β : G ⟶ F)
     (hβ : ∀ x : X, Mono ((Scheme.Modules.toPresheaf X ⋙
       TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map β)) : Mono β := by
@@ -148,8 +124,8 @@ theorem Scheme.Modules.mono_of_presheafStalk_mono {X : Scheme.{u}} {G F : X.Modu
   exact Abelian.mono_of_kernel_ι_eq_zero _
     ((_root_.SheafOfModules.isZero_of_supp_eq_empty _ hsupp).eq_of_src _ _)
 
-/-- Monomorphy of a morphism of sheaves of modules is local on the base: it suffices to
-check it after restriction to the members of an open cover. -/
+/-- A homomorphism of modules is a monomorphism if its restrictions to the members of an open cover
+are. -/
 private theorem mono_of_opens_cover {Y : Scheme.{u}} {G F : Y.Modules} (β : G ⟶ F)
     {ι : Type*} (V : ι → Y.Opens) (hcov : ∀ y : Y, ∃ i, y ∈ V i)
     (h : ∀ i, Mono ((Scheme.Modules.pullback (V i).ι).map β)) : Mono β := by
@@ -168,7 +144,7 @@ private theorem mono_of_opens_cover {Y : Scheme.{u}} {G F : Y.Modules} (β : G �
     exact B.map_mono _
   exact mono_map_of_natIso (pullbackOpenStalkIso (V i) z) β hm
 
-/-- Pulling back along an isomorphism of schemes is a faithful operation on modules. -/
+/-- The pullback of modules along an isomorphism of schemes is faithful. -/
 private instance faithful_pullback_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
     (Scheme.Modules.pullback e.hom).Faithful := by
   refine Functor.Faithful.of_comp_iso (G := Scheme.Modules.pullback e.inv)
@@ -176,8 +152,8 @@ private instance faithful_pullback_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
   exact Scheme.Modules.pullbackComp e.inv e.hom ≪≫
     Scheme.Modules.pullbackCongr e.inv_hom_id ≪≫ Scheme.Modules.pullbackId Y
 
-/-- Monomorphy of a restriction to the range of an open immersion follows from monomorphy
-of the pullback along that open immersion. -/
+/-- If the pullback along an open immersion is a monomorphism, then so is the restriction to its
+image. -/
 private theorem mono_pullback_opensRange {Y Z : Scheme.{u}} (c : Z ⟶ Y)
     [IsOpenImmersion c] {G F : Y.Modules} (β : G ⟶ F)
     (h : Mono ((Scheme.Modules.pullback c).map β)) :
@@ -189,7 +165,7 @@ private theorem mono_pullback_opensRange {Y Z : Scheme.{u}} (c : Z ⟶ Y)
     (Scheme.Modules.pullbackComp c.isoOpensRange.hom c.opensRange.ι).symm β h
   exact (Scheme.Modules.pullback c.isoOpensRange.hom).mono_of_mono_map h2
 
-/-- The associated-sheaf functor turns an injective map of modules into a monomorphism. -/
+/-- The sheaf associated with an injective map of modules is a monomorphism. -/
 private theorem mono_tilde_map_of_injective (R : CommRingCat.{u}) {M N : ModuleCat.{u} R}
     (b : M ⟶ N) (hb : Function.Injective b.hom) : Mono ((tilde.functor R).map b) := by
   have : Mono b := (ModuleCat.mono_iff_injective b).mpr hb
@@ -199,50 +175,8 @@ private theorem mono_tilde_map_of_injective (R : CommRingCat.{u}) {M N : ModuleC
     CategoryTheory.preservesMonomorphisms_of_preservesLimitsOfShape _
   exact (tilde.functor R).map_mono b
 
-/-- A square over a monomorphism is a pullback square precisely over its target. -/
-private theorem isPullback_of_mono_comp {C : Type*} [Category C] {U W V T : C}
-    (a : U ⟶ V) (b : W ⟶ V) (i : V ⟶ T) [Mono i] [HasPullback a b] :
-    IsPullback (pullback.fst a b) (pullback.snd a b) (a ≫ i) (b ≫ i) := by
-  have ht : IsPullback b (𝟙 W) i (b ≫ i) := by
-    refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (by simp) (fun s => s.snd) ?_ ?_ ?_)
-    · intro s
-      refine (cancel_mono i).mp ?_
-      rw [Category.assoc, ← s.condition]
-    · intro s; simp
-    · intro s m h1 h2; simpa using h2
-  simpa using (IsPullback.of_hasPullback a b).paste_vert ht
-
-/-- Restricting the left leg of a fibre product along a morphism gives a pullback square
-over the first projection. -/
-private theorem isPullback_leftChart {X Y Z U : Scheme.{u}}
-    (f : X ⟶ Z) (g : Y ⟶ Z) (u : U ⟶ X) :
-    IsPullback (pullback.fst (u ≫ f) g)
-      (pullback.lift (pullback.fst (u ≫ f) g ≫ u) (pullback.snd (u ≫ f) g)
-        (by rw [Category.assoc]; exact pullback.condition))
-      u (pullback.fst f g) := by
-  apply IsPullback.of_bot (v₂₁ := pullback.snd f g) (v₂₂ := f) ?_ ?_
-    (IsPullback.of_hasPullback f g)
-  · rw [pullback.lift_snd]
-    exact IsPullback.of_hasPullback (u ≫ f) g
-  · rw [pullback.lift_fst]
-
-/-- Restricting the right leg of a fibre product along a morphism gives a pullback square
-over the second projection. -/
-private theorem isPullback_rightChart {X Y Z W : Scheme.{u}}
-    (f : X ⟶ Z) (g : Y ⟶ Z) (w : W ⟶ Y) :
-    IsPullback (pullback.snd f (w ≫ g))
-      (pullback.lift (pullback.fst f (w ≫ g)) (pullback.snd f (w ≫ g) ≫ w)
-        (by rw [Category.assoc]; exact pullback.condition))
-      w (pullback.snd f g) := by
-  apply IsPullback.of_bot (v₂₁ := pullback.fst f g) (v₂₂ := g) ?_ ?_
-    (IsPullback.of_hasPullback f g).flip
-  · rw [pullback.lift_fst]
-    exact (IsPullback.of_hasPullback f (w ≫ g)).flip
-  · rw [pullback.lift_snd]
-
 open scoped TensorProduct in
-/-- The comparison identifying base change along the inclusion of the left tensor factor
-with base change of scalars along the right one. -/
+/-- `(A ⊗[R] R') ⊗[A] M` is `M ⊗[R] R'`. -/
 private noncomputable def leftIncludeBaseChangeEquiv
     (R A R' : Type u) [CommRing R] [CommRing A] [CommRing R'] [Algebra R A] [Algebra R R']
     (M : Type u) [AddCommGroup M] [Module A M] [Module R M] [IsScalarTower R A M] :
@@ -251,8 +185,7 @@ private noncomputable def leftIncludeBaseChangeEquiv
     (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A M R')
 
 open scoped TensorProduct in
-/-- Base change of a universally injective module map along the inclusion of the left factor
-of a tensor product of algebras stays injective. -/
+/-- If `b` is universally injective over `R`, then its base change to `A ⊗[R] R'` is injective. -/
 private theorem injective_baseChange_of_universallyInjective
     {R A R' : Type u} [CommRing R] [CommRing A] [CommRing R'] [Algebra R A] [Algebra R R']
     {M N : Type u} [AddCommGroup M] [Module A M] [AddCommGroup N] [Module A N]
@@ -280,8 +213,8 @@ private theorem injective_baseChange_of_universallyInjective
   apply hinj
   rw [← hsq x, ← hsq y, hxy]
 
-/-- Monomorphy of a pullback of a morphism of quasi-coherent modules on an affine scheme
-can be tested on the associated sheaf of its map of global sections. -/
+/-- Let `β` be a homomorphism of quasi-coherent modules on an affine scheme.  Its pullback is a
+monomorphism if that of the sheaf associated with its map of global sections is. -/
 private theorem mono_pullback_map_of_mono_tilde {A : CommRingCat.{u}} {Z : Scheme.{u}}
     (h : Z ⟶ Spec A) {G' F' : (Spec A).Modules} [G'.IsQuasicoherent] [F'.IsQuasicoherent]
     (β : G' ⟶ F')
@@ -302,9 +235,9 @@ private theorem mono_pullback_map_of_mono_tilde {A : CommRingCat.{u}} {Z : Schem
         (Scheme.Modules.fromTildeΓNatTrans.app F')) := mono_comp _ _
   rw [← Functor.map_comp, Scheme.Modules.fromTildeΓNatTrans.naturality β,
     Functor.map_comp] at h1
-  exact mono_of_mono_iso_comp _ _ h1
+  exact ((MorphismProperty.monomorphisms _).cancel_left_of_respectsIso _ _).mp h1
 
-/-- Transport of injectivity of a base change along an equality of algebra structures. -/
+/-- Injectivity of a base change does not depend on the name of the algebra structure. -/
 private theorem injective_baseChange_of_algebra_eq {A C : Type u} [CommSemiring A] [Semiring C]
     {M N : Type u} [AddCommMonoid M] [Module A M] [AddCommMonoid N] [Module A N]
     {i j : Algebra A C} (h : i = j) (b : M →ₗ[A] N)
@@ -314,8 +247,8 @@ private theorem injective_baseChange_of_algebra_eq {A C : Type u} [CommSemiring 
   exact hb
 
 open scoped TensorProduct in
-/-- `injective_baseChange_of_universallyInjective` in the form produced by Mathlib's
-extension-of-scalars functor, which is what the affine pullback comparison speaks. -/
+/-- If `b` is universally injective over `R`, then its extension of scalars to `A ⊗[R] R'` is
+injective. -/
 private theorem injective_extendScalars_map_of_universallyInjective
     {R A R' : Type u} [CommRing R] [CommRing A] [CommRing R'] [Algebra R A] [Algebra R R']
     {M N : ModuleCat.{u} A} (b : M ⟶ N)
@@ -336,9 +269,8 @@ private theorem injective_extendScalars_map_of_universallyInjective
   exact Algebra.algebra_ext _ _ fun _ => rfl
 
 open scoped TensorProduct in
-/-- **The chart computation.** On the affine chart `Spec (A ⊗[R] R')` over an affine chart
-`Spec A` of `X`, the pullback of a map of quasi-coherent modules which is universally
-injective over `R` on sections is a monomorphism. -/
+/-- Let the map of sections of `α` over an affine chart `Spec A` be universally injective over `R`.
+Then the pullback of `α` to `Spec (A ⊗[R] R')` is a monomorphism. -/
 private theorem mono_pullback_tensorChart
     (R : Type u) [CommRing R] (A : CommRingCat.{u}) [Algebra R A] (R' : Type u) [CommRing R']
     [Algebra R R']
@@ -360,8 +292,8 @@ private theorem mono_pullback_tensorChart
   refine mono_tilde_map_of_injective _ _ ?_
   exact injective_extendScalars_map_of_universallyInjective (R := R) (R' := R') _ hα
 
-/-- A point in the image of an open immersion is hit by the parallel leg of any pullback
-square over it. -/
+/-- A point of `Y` that maps into the image of the open immersion `i` is in the image of the base
+change of `i`. -/
 private theorem mem_range_of_isPullback {P X Y Z : Scheme.{u}} {p₁ : P ⟶ X} {p₂ : P ⟶ Y}
     {i : X ⟶ Z} {k : Y ⟶ Z} (h : IsPullback p₁ p₂ i k) [IsOpenImmersion i] (y : Y)
     (hy : k y ∈ Set.range i.base) : y ∈ Set.range p₂.base := by
@@ -375,21 +307,29 @@ private theorem mem_range_of_isPullback {P X Y Z : Scheme.{u}} {p₁ : P ⟶ X} 
   rw [← Scheme.Hom.comp_apply, he]
   exact hr
 
-/-- The open chart of a fibre product obtained by restricting its left leg. -/
+/-- The base change of `u : U ⟶ X` to `X ×[Z] Y` is `U ×[Z] Y`. -/
 private theorem exists_leftChart {X Y Z U : Scheme.{u}} (f : X ⟶ Z) (g : Y ⟶ Z) (u : U ⟶ X) :
     ∃ m : pullback (u ≫ f) g ⟶ pullback f g,
       IsPullback (pullback.fst (u ≫ f) g) m u (pullback.fst f g) ∧
-        m ≫ pullback.snd f g = pullback.snd (u ≫ f) g :=
-  ⟨_, isPullback_leftChart f g u, pullback.lift_snd _ _ _⟩
+        m ≫ pullback.snd f g = pullback.snd (u ≫ f) g := by
+  refine ⟨pullback.lift (pullback.fst (u ≫ f) g ≫ u) (pullback.snd (u ≫ f) g)
+    (by rw [Category.assoc, pullback.condition]), .of_bot ?_ (pullback.lift_fst _ _ _).symm
+      (.of_hasPullback f g), pullback.lift_snd _ _ _⟩
+  rw [pullback.lift_snd]
+  exact .of_hasPullback (u ≫ f) g
 
-/-- The open chart of a fibre product obtained by restricting its right leg. -/
+/-- The base change of `w : W ⟶ Y` to `X ×[Z] Y` is `X ×[Z] W`. -/
 private theorem exists_rightChart {X Y Z W : Scheme.{u}} (f : X ⟶ Z) (g : Y ⟶ Z) (w : W ⟶ Y) :
     ∃ m : pullback f (w ≫ g) ⟶ pullback f g,
       IsPullback (pullback.snd f (w ≫ g)) m w (pullback.snd f g) ∧
-        m ≫ pullback.fst f g = pullback.fst f (w ≫ g) :=
-  ⟨_, isPullback_rightChart f g w, pullback.lift_fst _ _ _⟩
+        m ≫ pullback.fst f g = pullback.fst f (w ≫ g) := by
+  refine ⟨pullback.lift (pullback.fst f (w ≫ g)) (pullback.snd f (w ≫ g) ≫ w)
+    (by rw [Category.assoc, pullback.condition]), .of_bot ?_ (pullback.lift_snd _ _ _).symm
+      (IsPullback.of_hasPullback f g).flip, pullback.lift_fst _ _ _⟩
+  rw [pullback.lift_fst]
+  exact (IsPullback.of_hasPullback f (w ≫ g)).flip
 
-/-- Precomposition with an isomorphism does not change the image of a morphism. -/
+/-- An isomorphism in front of a morphism does not change its image. -/
 private theorem mem_range_comp_of_isIso {X Y Z : Scheme.{u}} (e : X ⟶ Y) [IsIso e] (k : Y ⟶ Z)
     (z : Z) (h : z ∈ Set.range k.base) : z ∈ Set.range (e ≫ k).base := by
   obtain ⟨y, hy⟩ := h
@@ -400,62 +340,43 @@ private theorem mem_range_comp_of_isIso {X Y Z : Scheme.{u}} (e : X ⟶ Y) [IsIs
   rw [Scheme.Hom.comp_apply, he]
   exact hy
 
-/-- The chart of `X ×ₛ T` through affine opens `U ⊆ f ⁻¹ V` and `W ⊆ g ⁻¹ V` around `z`, on
-which the pullback of `α` is a monomorphism. -/
-private theorem exists_chart_mono_of_affine_opens
-    {X S T : Scheme.{u}} (f : X ⟶ S) (g : T ⟶ S) {G F : X.Modules}
-    [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F) (z : (pullback f g : Scheme.{u}))
+/-- Let `U`, `V` and `W` be affine opens of `X`, `S` and `T` such that `U` and `W` lie over `V`.
+Every point of `X ×[S] T` over `U` and `W` lies in an open subscheme `Spec (Γ(X, U) ⊗ Γ(T, W))`. -/
+private theorem exists_tensorChart
+    {X S T : Scheme.{u}} (f : X ⟶ S) (g : T ⟶ S) (z : (pullback f g : Scheme.{u}))
     {V : S.Opens} (hV : IsAffineOpen V) {U : X.Opens} (hU : IsAffineOpen U)
     {W : T.Opens} (hW : IsAffineOpen W) (hUV : U ≤ f ⁻¹ᵁ V) (hWV : W ≤ g ⁻¹ᵁ V)
-    (hxU : pullback.fst f g z ∈ (U : Set X)) (htW : pullback.snd f g z ∈ (W : Set T))
-    (hα : letI : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-      _root_.UniversallyInjective
-        ((ModuleCat.restrictScalars (algebraMap Γ(S, V) Γ(X, U))).map
-          (moduleSpecΓFunctor.map ((Scheme.Modules.pullback hU.fromSpec).map α))).hom) :
-    ∃ (Z : Scheme.{u}) (c : Z ⟶ pullback f g), IsOpenImmersion c ∧
-      z ∈ Set.range c.base ∧
-      Mono ((Scheme.Modules.pullback (c ≫ pullback.fst f g)).map α) := by
-  let hGqc : SheafOfModules.IsQuasicoherent (R := structureSheafRing X.toRingedSpace) G :=
-    inferInstanceAs (SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) G)
-  let hFqc : SheafOfModules.IsQuasicoherent (R := structureSheafRing X.toRingedSpace) F :=
-    inferInstanceAs (SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) F)
+    (hxU : pullback.fst f g z ∈ (U : Set X)) (htW : pullback.snd f g z ∈ (W : Set T)) :
+    letI : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
+    letI : Algebra Γ(S, V) Γ(T, W) := (g.appLE V W hWV).hom.toAlgebra
+    ∃ c : Spec (.of (TensorProduct Γ(S, V) Γ(X, U) Γ(T, W))) ⟶ pullback f g, IsOpenImmersion c ∧
+      z ∈ Set.range c.base ∧ c ≫ pullback.fst f g = Spec.map (CommRingCat.ofHom
+        (algebraMap Γ(X, U) (TensorProduct Γ(S, V) Γ(X, U) Γ(T, W)))) ≫ hU.fromSpec := by
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
   let : Algebra Γ(S, V) Γ(T, W) := (g.appLE V W hWV).hom.toAlgebra
-  have huf : Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(X, U))) ≫ hV.fromSpec =
-      hU.fromSpec ≫ f := IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV
-  have hwg : Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(T, W))) ≫ hV.fromSpec =
-      hW.fromSpec ≫ g := IsAffineOpen.SpecMap_appLE_fromSpec g hV hW hWV
   have hk : IsPullback
       (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(X, U))))
-        (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(T, W)))))
-      (pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(X, U))))
-        (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(T, W)))))
+        (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V) Γ(T, W))))) (pullback.snd _ _)
       (hU.fromSpec ≫ f) (hW.fromSpec ≫ g) := by
-    rw [← huf, ← hwg]
-    exact isPullback_of_mono_comp _ _ hV.fromSpec
-  obtain ⟨m₁, h1, h1'⟩ := exists_leftChart f g hU.fromSpec
-  obtain ⟨m₂, h2, h2'⟩ := exists_rightChart (hU.fromSpec ≫ f) g hW.fromSpec
-  have : IsOpenImmersion m₁ := MorphismProperty.of_isPullback h1 inferInstance
-  have : IsOpenImmersion m₂ := MorphismProperty.of_isPullback h2 inferInstance
-  refine ⟨_, (pullbackSpecIso Γ(S, V) Γ(X, U) Γ(T, W)).inv ≫
-    hk.isoPullback.hom ≫ m₂ ≫ m₁, inferInstance, ?_, ?_⟩
-  · obtain ⟨z₁, hz₁⟩ := mem_range_of_isPullback h1 z (by rwa [hU.range_fromSpec])
-    obtain ⟨z₂, hz₂⟩ := mem_range_of_isPullback h2 z₁ (by
-      rwa [hW.range_fromSpec, ← h1', Scheme.Hom.comp_apply, hz₁])
-    refine mem_range_comp_of_isIso _ _ z (mem_range_comp_of_isIso _ _ z ⟨z₂, ?_⟩)
-    rw [Scheme.Hom.comp_apply, hz₂, hz₁]
-  · rw [Category.assoc, Category.assoc, Category.assoc, ← h1.w, reassoc_of% h2',
-      hk.isoPullback_hom_fst_assoc, pullbackSpecIso_inv_fst_assoc]
-    have : ((Scheme.Modules.pullback hU.fromSpec).obj G).IsQuasicoherent :=
-      @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-        hU.fromSpec.toLRSHom.toShHom G hGqc
-    have : ((Scheme.Modules.pullback hU.fromSpec).obj F).IsQuasicoherent :=
-      @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-        hU.fromSpec.toLRSHom.toShHom F hFqc
-    exact mono_pullback_tensorChart Γ(S, V) Γ(X, U) Γ(T, W) α hU.fromSpec
-      hα
+    rw [← IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV,
+      ← IsAffineOpen.SpecMap_appLE_fromSpec g hV hW hWV]
+    exact IsPullback.of_isLimit (pullbackIsPullbackOfCompMono _ _ hV.fromSpec)
+  obtain ⟨m₁, h₁, h₁'⟩ := exists_leftChart f g hU.fromSpec
+  obtain ⟨m₂, h₂, h₂'⟩ := exists_rightChart (hU.fromSpec ≫ f) g hW.fromSpec
+  have := MorphismProperty.of_isPullback (P := @IsOpenImmersion) h₁ inferInstance
+  have := MorphismProperty.of_isPullback (P := @IsOpenImmersion) h₂ inferInstance
+  obtain ⟨z₁, hz₁⟩ := mem_range_of_isPullback h₁ z (by rwa [hU.range_fromSpec])
+  obtain ⟨z₂, hz₂⟩ := mem_range_of_isPullback h₂ z₁ (by
+    rwa [hW.range_fromSpec, ← h₁', Scheme.Hom.comp_apply, hz₁])
+  refine ⟨(pullbackSpecIso Γ(S, V) Γ(X, U) Γ(T, W)).inv ≫ hk.isoPullback.hom ≫ m₂ ≫ m₁,
+    inferInstance, mem_range_comp_of_isIso _ _ z (mem_range_comp_of_isIso _ _ z ⟨z₂, ?_⟩), ?_⟩
+  · rw [Scheme.Hom.comp_apply, hz₂, hz₁]
+  · rw [Category.assoc, Category.assoc, Category.assoc, ← h₁.w, reassoc_of% h₂',
+      hk.isoPullback_hom_fst_assoc]
+    exact pullbackSpecIso_inv_fst_assoc _ _ _ _
 
-/-- Monomorphy of the pullback of `α` to `X ×ₛ T` follows from monomorphy on charts covering it. -/
+/-- The pullback of `α` to `X ×[S] T` is a monomorphism if its restrictions to the members of an
+open cover are. -/
 private theorem mono_pullback_fst_of_charts
     {X S T : Scheme.{u}} (f : X ⟶ S) (g : T ⟶ S) {G F : X.Modules} (α : G ⟶ F)
     (hchart : ∀ z : (pullback f g : Scheme.{u}),
@@ -469,8 +390,8 @@ private theorem mono_pullback_fst_of_charts
   exact mono_pullback_opensRange (c z) _
     (mono_map_of_natIso (Scheme.Modules.pullbackComp (c z) (pullback.fst f g)).symm α (hmono z))
 
-/-- A short exact sequence of modules stays short exact after pullback along `p` once the
-pullback of its first map is a monomorphism. -/
+/-- A short exact sequence stays short exact after pullback if the first map stays a monomorphism.
+-/
 private theorem shortExact_map_pullback_of_mono
     {X Y : Scheme.{u}} (p : X ⟶ Y) (C : ShortComplex Y.Modules) (hC : C.ShortExact)
     (hm : Mono ((Scheme.Modules.pullback p).map C.f)) :
@@ -479,15 +400,9 @@ private theorem shortExact_map_pullback_of_mono
     (Scheme.Modules.pullback p)).mp inferInstance C hC
   exact { exact := hex, mono_f := hm, epi_g := hepi }
 
-/-! ### The affine case -/
-
-open scoped TensorProduct in
-/-- **The bridge from module-level universal injectivity to monomorphy after base change.**
-Let `f : X ⟶ S` and let `α` be a morphism of quasi-coherent modules on `X`.  Assume that for
-every affine open `V` of `S` and every affine open `U` of `X` above it, the map of global
-sections of `α` over `U` is universally injective as a map of `Γ(S, V)`-modules.  Then the
-pullback of `α` to `X ×_S T` is a monomorphism for every scheme `T` over `S`.  This is the
-hypothesis required by `AlgebraicGeometry.strictTransformSheaf_shortExact`. -/
+/-- Let `f : X ⟶ S` be a morphism of affine schemes and `α` a homomorphism of quasi-coherent modules
+on `X` whose map of global sections is universally injective over `Γ(S, ⊤)`.  Then the pullback of
+`α` to `X ×[S] T` is a monomorphism for every `T` over `S`. -/
 theorem mono_pullback_map_of_universallyInjective_of_isAffine
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) {G F : X.Modules}
     [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F)
@@ -504,11 +419,17 @@ theorem mono_pullback_map_of_universallyInjective_of_isAffine
     T.isBasis_affineOpens.exists_subset_of_mem_open
       (show pullback.snd f g z ∈ (g ⁻¹ᵁ (⊤ : S.Opens) : Set T) from trivial)
       (g ⁻¹ᵁ (⊤ : S.Opens)).isOpen
-  exact exists_chart_mono_of_affine_opens f g α z (isAffineOpen_top S) (isAffineOpen_top X) hW
-    hUV hWV trivial htW hα
+  obtain ⟨c, hc, hzc, hcf⟩ := exists_tensorChart f g z (isAffineOpen_top S) (isAffineOpen_top X) hW
+    hUV hWV trivial htW
+  let : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appLE ⊤ ⊤ hUV).hom.toAlgebra
+  let : Algebra Γ(S, ⊤) Γ(T, W) := (g.appLE ⊤ W hWV).hom.toAlgebra
+  refine ⟨_, c, hc, hzc, ?_⟩
+  rw [hcf]
+  exact mono_pullback_tensorChart Γ(S, ⊤) Γ(X, ⊤) Γ(T, W) α (isAffineOpen_top X).fromSpec hα
 
-/-- **The hypothesis of [Stacks, Tag 080W] produced on an affine chart.** The affine case of
-`AlgebraicGeometry.shortExact_map_pullback_of_universallyInjective`. -/
+/-- Let `f : X ⟶ S` be a morphism of affine schemes and `C` a short exact sequence of modules on `X`
+whose first map is universally injective over `Γ(S, ⊤)` on global sections.  Then the pullback of
+`C` to `X ×[S] T` is short exact for every `T` over `S`. -/
 theorem shortExact_map_pullback_of_universallyInjective_of_isAffine
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) (C : ShortComplex X.Modules)
     [C.X₁.IsQuasicoherent] [C.X₂.IsQuasicoherent] (hC : C.ShortExact)
@@ -524,5 +445,3 @@ theorem shortExact_map_pullback_of_universallyInjective_of_isAffine
     (mono_pullback_map_of_universallyInjective_of_isAffine f C.f hUV hα g)
 
 end AlgebraicGeometry
-
-end

@@ -2,50 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IteratedBaseChange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Iso
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Basic
 
 /-!
-# Iterated base change along a composable pair
+# Iterated base change
 
-Let `f : X ⟶ S` be a morphism of schemes and let `S₂ ⟶ S₁ ⟶ S` be a composable pair over `S`
-whose composite is identified, as an `S`-scheme, with a third morphism `d : T ⟶ S`. Base
-changing `f` along `S₁ ⟶ S` and then along `S₂ ⟶ S₁` gives the same scheme as base changing it
-along `d` in one step, compatibly with both projections.
-
-Also collected here is the comparison morphism of base changes induced by a morphism of the
-source, and the fact that it is a closed immersion when that morphism is.
+Let `S₂ ⟶ S₁ ⟶ S` be morphisms whose composite is isomorphic over `S` to `T ⟶ S`. For a scheme `X`
+over `S`, the base change of `X ×_S S₁` to `S₂` is `X ×_S T`. A morphism `Y ⟶ X` over `S` induces a
+morphism of the base changes, which is a closed immersion if `Y ⟶ X` is.
 
 ## Main definitions
 
-* `DCAG.IteratedBaseChange.iso`: the identification
-  `(X ×_S S₁) ×_{S₁} S₂ ≅ X ×_S T`.
-* `DCAG.IteratedBaseChange.sourceMap`: for `i : Y ⟶ X` the induced morphism
-  `Y ×_S T ⟶ X ×_S T`.
+* `DCAG.IteratedBaseChange.iso`: the isomorphism `(X ×_S S₁) ×_{S₁} S₂ ≅ X ×_S T`.
+* `DCAG.IteratedBaseChange.sourceMap`: the morphism `Y ×_S T ⟶ X ×_S T`.
 
 ## Main results
 
-* `DCAG.IteratedBaseChange.iso_hom_fst` and `DCAG.IteratedBaseChange.iso_hom_snd`: the
-  identification is compatible with both projections.
-* `DCAG.IteratedBaseChange.isClosedImmersion_sourceMap`: the comparison morphism of base
-  changes is a closed immersion when the morphism of sources is.
-* `DCAG.IteratedBaseChange.ker_ι_le_ker_of_range_le`: a morphism whose image lies in an open
-  `V` factors through `V`, so the ideal sheaf of `V` is contained in its kernel.
-
-## Implementation notes
-
-The identification of the two fibre products is the composite of
-`CategoryTheory.Limits.pullbackLeftPullbackSndIso`, which rewrites the iterated pullback as the
-pullback along the composite `S₂ ⟶ S`, with the pullback functoriality map along the given
-isomorphism of `S`-schemes. The isomorphism is supplied as an isomorphism in
-`CategoryTheory.Over S` rather than a bare isomorphism plus a commuting triangle, because that
-is the shape tag 080I states; `CategoryTheory.Over.forget` turns it into an isomorphism of
-schemes and `CategoryTheory.Over.Hom.w` into the triangle.
+* `DCAG.IteratedBaseChange.isClosedImmersion_sourceMap`
+* `DCAG.IteratedBaseChange.ker_ι_le_ker_of_range_le`: the kernel of a morphism with image in an open
+  contains the kernel of the inclusion of the open.
 
 ## References
 
@@ -62,8 +42,7 @@ namespace DCAG.IteratedBaseChange
 
 variable {X S S₁ S₂ T : Scheme.{u}}
 
-/-- Base changing `f : X ⟶ S` along `b : S₁ ⟶ S` and then along `c : S₂ ⟶ S₁` is base changing
-it along any `d : T ⟶ S` identified with `c ≫ b` as an `S`-scheme. -/
+/-- The isomorphism `(X ×_S S₁) ×_{S₁} S₂ ≅ X ×_S T`, for `T` isomorphic to `S₂` over `S`. -/
 public def iso (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     (e : Over.mk (c ≫ b) ≅ Over.mk d) :
     Limits.pullback (pullback.snd f b) c ≅ Limits.pullback f d :=
@@ -72,7 +51,7 @@ public def iso (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     asIso (pullback.map f (c ≫ b) f d (𝟙 X) e.hom.left (𝟙 S) (by simp)
       (by simpa using e.hom.w.symm))
 
-/-- The identification of the two fibre products is compatible with the projections to `X`. -/
+/-- The isomorphism `iso f b c d e` is compatible with the projections to `X`. -/
 public lemma iso_hom_fst (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     (e : Over.mk (c ≫ b) ≅ Over.mk d) :
     (iso f b c d e).hom ≫ pullback.fst f d =
@@ -80,8 +59,7 @@ public lemma iso_hom_fst (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d :
   rw [iso, Iso.trans_hom, asIso_hom, Category.assoc, pullback.map, pullback.lift_fst,
     Category.comp_id, pullbackLeftPullbackSndIso_hom_fst]
 
-/-- The identification of the two fibre products is compatible with the projections to the base
-change, up to the given isomorphism of `S`-schemes. -/
+/-- The isomorphism `iso f b c d e` is compatible with the projections to `S₂` and `T`. -/
 public lemma iso_hom_snd (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     (e : Over.mk (c ≫ b) ≅ Over.mk d) :
     (iso f b c d e).hom ≫ pullback.snd f d =
@@ -91,26 +69,25 @@ public lemma iso_hom_snd (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d :
 
 variable {Y : Scheme.{u}}
 
-/-- The comparison morphism of base changes induced by a morphism `i : Y ⟶ X` of sources. -/
+/-- The morphism `Y ×_S T ⟶ X ×_S T` induced by a morphism `i : Y ⟶ X` over `S`. -/
 public def sourceMap (i : Y ⟶ X) (f : X ⟶ S) (b : T ⟶ S) :
     Limits.pullback (i ≫ f) b ⟶ Limits.pullback f b :=
   pullback.lift (pullback.fst (i ≫ f) b ≫ i) (pullback.snd (i ≫ f) b)
     (by rw [Category.assoc]; exact pullback.condition)
 
-/-- The comparison morphism `sourceMap i f b` followed by the first projection to `X` is the first
-projection to `Y` followed by `i`. -/
+/-- The morphism `sourceMap i f b` lies over `i`. -/
 @[simp]
 public lemma sourceMap_fst (i : Y ⟶ X) (f : X ⟶ S) (b : T ⟶ S) :
     sourceMap i f b ≫ pullback.fst f b = pullback.fst (i ≫ f) b ≫ i :=
   pullback.lift_fst _ _ _
 
-/-- The comparison morphism `sourceMap i f b` commutes with the second projections to `T`. -/
+/-- The morphism `sourceMap i f b` lies over `T`. -/
 @[simp]
 public lemma sourceMap_snd (i : Y ⟶ X) (f : X ⟶ S) (b : T ⟶ S) :
     sourceMap i f b ≫ pullback.snd f b = pullback.snd (i ≫ f) b :=
   pullback.lift_snd _ _ _
 
-/-- The comparison morphism of base changes along a closed immersion is a closed immersion. -/
+/-- If `i` is a closed immersion, then so is `sourceMap i f b`. -/
 public instance isClosedImmersion_sourceMap (i : Y ⟶ X) (f : X ⟶ S) (b : T ⟶ S)
     [IsClosedImmersion i] : IsClosedImmersion (sourceMap i f b) := by
   have : MorphismProperty.IsStableUnderComposition @IsClosedImmersion :=
@@ -119,8 +96,8 @@ public instance isClosedImmersion_sourceMap (i : Y ⟶ X) (f : X ⟶ S) (b : T �
     MorphismProperty.pullbackMap (P := @IsClosedImmersion) (f := i ≫ f) (g := b) (f' := f)
       (g' := b) (i₁ := i) (i₂ := 𝟙 T) inferInstance inferInstance rfl (Category.id_comp b).symm
 
-/-- A morphism whose set-theoretic image lies in an open `V` factors through `V`, hence the
-ideal sheaf cut out by `V` is contained in its kernel. -/
+/-- If the image of `f` lies in an open `V`, then the kernel of the inclusion of `V` is contained in
+the kernel of `f`. -/
 public lemma ker_ι_le_ker_of_range_le (V : X.Opens) (f : Y ⟶ X)
     (hf : Set.range f.base ⊆ V) : V.ι.ker ≤ f.ker := by
   have hl : IsOpenImmersion.lift V.ι f (by simpa using hf) ≫ V.ι = f :=

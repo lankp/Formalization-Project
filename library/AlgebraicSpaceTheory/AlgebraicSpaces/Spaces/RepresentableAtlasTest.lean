@@ -2,67 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentableAtlasTest.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Mathlib.CategoryTheory.MorphismProperty.Representable
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 
 /-!
-# Testing a representable transformation on a scheme atlas (Stacks 02WZ)
+# Testing a representable morphism on a chart
 
-Let `S` be a scheme contained in a big fppf site `B`, let `P` be a property of morphisms of
-schemes which is stable under base change and local on the target for the fppf topology, and
-let `f : G ⟶ F` be a representable transformation of presheaves on the big fppf site of `S`.
-Write `P'` for the associated relative property
-`(P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf` of transformations: it asks that
-every representable base change of `f` be a morphism of the site whose underlying morphism of
-schemes has `P`.
-
-If `q : h_U ⟶ F` is surjective and étale after every representable base change — for instance
-a scheme atlas of an algebraic space `F`, by **Stacks 025Y** — then `P'` holds for `f` as soon
-as it holds for the single base change of `f` along `q`. So a relative property of this kind
-may be tested on one atlas of the target.
+Let `P` be a property of morphisms of schemes that is fppf local on the target.  Every represented
+base change of a representable morphism `f : G ⟶ F` of presheaves on the big fppf site of a scheme
+`S` has `P` as soon as one of them, along a surjective étale morphism `h_U ⟶ F`, has it.
 
 ## Main results
 
-* `AlgebraicGeometry.presheaf_inverseImage_iff_atlas_snd`: **Stacks 02WZ**.
-
-## Implementation notes
-
-The forward implication is immediate. For the converse, `CategoryTheory.MorphismProperty`'s
-`relative_of_snd` reduces the goal to the base change `h_T ×_F G ⟶ h_T` of `f` along an
-arbitrary representable `g : h_T ⟶ F`, so the task is to pass from the atlas `U` to an
-arbitrary `T`. Both base changes are compared over the fibre product `U ×_F T` of the site:
-writing `v` for the base change of `f` along `q` and `w` for its base change along `g`, and
-`s, t` for the two projections of `U ×_F T`, the two squares
-
-```
-U ×_F T ×_U (U ×_F G) ⟶ U ×_F G        U ×_F T ×_T (T ×_F G) ⟶ T ×_F G
-      |                     |                 |                   |
-      v                     v                 v                   v
-   U ×_F T    ⟶            U              U ×_F T   ⟶             T
-```
-
-both present `G ⟶ F` pulled back along the *same* transformation `h_{U ×_F T} ⟶ F`, so their
-sources are canonically isomorphic. Hence `pullback.snd w s`, the base change of `w` along
-`s`, has `P` because `pullback.snd v t` does, `P` being stable under base change. Now `s` is
-the base change of the atlas `q` along `g`, so the morphism of schemes underlying `s` is flat,
-surjective and locally of finite presentation, i.e. a one-member fppf covering of the scheme
-underlying `T`; since `P` is fppf local on the target and holds for the base change of `w`
-along it, it holds for `w`.
-
-The two comparisons of a Yoneda-image pullback with the pullback taken in the site are made by
-`CategoryTheory.Functor.preimageIso` and `CategoryTheory.Limits.IsPullback.isoIsPullback`, and
-transported to `P` by `CategoryTheory.MorphismProperty.arrow_mk_iso_iff`.
+* `AlgebraicGeometry.presheaf_inverseImage_iff_atlas_snd`: Stacks 02WZ.
+* `AlgebraicGeometry.Space.presheaf_of_etale_cover`: the same if each represented base change has
+  `P` after a further surjective étale base change.
+* `AlgebraicGeometry.Space.property_of_isPullback_of_isPullback`: two objects that represent the
+  same base change have the same properties.
 
 ## References
 
 * [Stacks Project, Tag 02WZ](https://stacks.math.columbia.edu/tag/02WZ)
-* [Stacks Project, Tag 025Y](https://stacks.math.columbia.edu/tag/025Y)
 -/
 
 @[expose] public section
@@ -73,10 +38,69 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks 02WZ.** A representable transformation of presheaves on the big fppf site of `S`
-has a base-change stable, fppf local relative property exactly when its base change along one
-surjective étale representable transformation to the target has it. The presheaves are
-arbitrary: no algebraic space condition on `F` or `G` enters the argument. -/
+namespace Space
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- Two morphisms of the site that represent the base change of a morphism of presheaves along the
+same `g : h_a ⟶ Y` have the same properties, as morphisms of schemes. -/
+theorem property_of_isPullback_of_isPullback {Q : MorphismProperty Scheme.{u}} [Q.RespectsIso]
+    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y} {a : BigFppfOver B S hS}
+    {g : yoneda.obj a ⟶ Y} {b₁ b₂ : BigFppfOver B S hS} {u₁ : b₁ ⟶ a} {u₂ : b₂ ⟶ a}
+    {α₁ : yoneda.obj b₁ ⟶ X} {α₂ : yoneda.obj b₂ ⟶ X}
+    (h₁ : IsPullback α₁ (yoneda.map u₁) f g) (h₂ : IsPullback α₂ (yoneda.map u₂) f g)
+    (hu : Q ((BigFppfOver.toScheme B S hS).map u₂)) :
+    Q ((BigFppfOver.toScheme B S hS).map u₁) := by
+  have he : (h₁.isoIsPullback _ _ h₂).hom ≫ yoneda.map u₂ = yoneda.map u₁ :=
+    h₁.isoIsPullback_hom_snd _ _ h₂
+  have he' : (yoneda.preimageIso (h₁.isoIsPullback _ _ h₂)).hom ≫ u₂ = u₁ :=
+    yoneda.map_injective (by simp [he])
+  refine (Q.arrow_mk_iso_iff (Arrow.isoMk
+    ((BigFppfOver.toScheme B S hS).mapIso (yoneda.preimageIso (h₁.isoIsPullback _ _ h₂)))
+      (Iso.refl _) ?_)).2 hu
+  simpa [← Functor.map_comp] using congrArg (BigFppfOver.toScheme B S hS).map he'
+
+/-- Let `Q` be a property of morphisms of schemes that is fppf local on the target, and `f` a
+representable morphism of presheaves.  If each represented base change of `f` has `Q` after a
+further surjective étale base change, then it has `Q`. -/
+theorem presheaf_of_etale_cover (Q : MorphismProperty Scheme.{u})
+    [MorphismProperty.IsLocalAtTarget Q Scheme.fppfPrecoverage]
+    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
+    (hf : yoneda.relativelyRepresentable f)
+    (h : ∀ (a : BigFppfOver B S hS) (g : yoneda.obj a ⟶ Y),
+      ∃ (b : BigFppfOver B S hS) (c : b ⟶ a),
+        Surjective ((BigFppfOver.toScheme B S hS).map c) ∧
+        Etale ((BigFppfOver.toScheme B S hS).map c) ∧
+        Q ((BigFppfOver.toScheme B S hS).map (hf.snd (yoneda.map c ≫ g)))) :
+    (MorphismProperty.presheaf (Q.inverseImage (BigFppfOver.toScheme B S hS))) f := by
+  have : (Q.inverseImage (BigFppfOver.toScheme B S hS)).RespectsIso :=
+    MorphismProperty.RespectsIso.inverseImage _ _
+  refine MorphismProperty.relative_of_snd hf fun a g ↦ ?_
+  obtain ⟨b, c, hsurj, hetale, hQ⟩ := h a g
+  have hD : IsPullback (Limits.pullback.fst (hf.snd g) c) (Limits.pullback.snd (hf.snd g) c)
+      (hf.snd g) c := IsPullback.of_hasPullback _ _
+  have hsnd : Q ((BigFppfOver.toScheme B S hS).map (Limits.pullback.snd (hf.snd g) c)) :=
+    property_of_isPullback_of_isPullback B S hS
+      ((yoneda.map_isPullback hD).paste_horiz (hf.isPullback g))
+      (hf.isPullback (yoneda.map c ≫ g)) hQ
+  have : Etale ((BigFppfOver.toScheme B S hS).map c) := hetale
+  have : Surjective ((BigFppfOver.toScheme B S hS).map c) := hsurj
+  change Q ((BigFppfOver.toScheme B S hS).map (hf.snd g))
+  refine MorphismProperty.IsLocalAtTarget.of_forall_pullbackSnd
+    (K := Scheme.fppfPrecoverage)
+    (Scheme.Hom.singleton_mem_fppfPrecoverage ((BigFppfOver.toScheme B S hS).map c)) ?_
+  intro V gg _ hgg
+  cases hgg
+  have hDS := (BigFppfOver.toScheme B S hS).map_isPullback hD
+  rw [← hDS.isoPullback_inv_snd, Q.cancel_left_of_respectsIso]
+  exact hsnd
+
+end Space
+
+/-- **Stacks 02WZ.** Let `P` be a property of morphisms of schemes that is stable under base change
+and fppf local on the target, `f : G ⟶ F` a representable morphism of presheaves on the big fppf
+site of `S`, and `q : h_U ⟶ F` surjective and étale.  Every represented base change of `f` has `P`
+if and only if the base change along `q` has it. -/
 @[stacks 02WZ]
 theorem presheaf_inverseImage_iff_atlas_snd
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -94,45 +118,16 @@ theorem presheaf_inverseImage_iff_atlas_snd
     (MorphismProperty.presheaf
       (P.inverseImage (BigFppfOver.toScheme B S hS))) f ↔
       P ((BigFppfOver.toScheme B S hS).map (hf.snd q)) := by
-  let T : BigFppfOver B S hS ⥤ Scheme.{u} := BigFppfOver.toScheme B S hS
-  let Q : MorphismProperty (BigFppfOver B S hS) := P.inverseImage T
-  change Q.presheaf f ↔ P (T.map (hf.snd q))
-  refine ⟨fun h => h.property_snd q, fun h => ?_⟩
-  refine MorphismProperty.relative_of_snd (F := yoneda) (P := Q) hf fun a g => ?_
-  let qrep := hq_surj.rep
-  let s := qrep.snd g
-  let t := qrep.fst' g
-  let v := hf.snd q
-  let w := hf.snd g
-  have hxC := IsPullback.of_hasPullback v t
-  have hzC := IsPullback.of_hasPullback w s
-  have hxF := (hxC.map yoneda).paste_horiz (hf.isPullback q)
-  have hzF := (hzC.map yoneda).paste_horiz (hf.isPullback g)
-  have hbase : yoneda.map t ≫ q = yoneda.map s ≫ g := by
-    change yoneda.map (qrep.fst' g) ≫ q = yoneda.map (qrep.snd g) ≫ g
-    rw [qrep.map_fst']
-    exact qrep.w g
-  let eD := hxF.isoIsPullback _ _ (by simpa only [hbase] using hzF)
-  let e := yoneda.preimageIso eD
-  have he_snd : e.hom ≫ pullback.snd w s = pullback.snd v t := by
-    apply yoneda.map_injective
-    simp [e, eD, hxF.isoIsPullback_hom_snd _ _ (by simpa only [hbase] using hzF)]
-  have he_snd' : T.map e.hom ≫ T.map (pullback.snd w s) = T.map (pullback.snd v t) := by
-    rw [← T.map_comp, he_snd]
-  have hP_x : P (T.map (pullback.snd v t)) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback (hxC.map T) h
-  have hP_z : P (T.map (pullback.snd w s)) :=
-    (P.arrow_mk_iso_iff (Arrow.isoMk (T.mapIso e) (Iso.refl _) he_snd')).1 hP_x
-  have : Surjective (T.map s) := hq_surj.property g (qrep.fst g) s (qrep.isPullback g)
-  have : Etale (T.map s) := hq_etale.property g (qrep.fst g) s (qrep.isPullback g)
-  have hPcanonical : P (pullback.snd (T.map w) (T.map s)) := by
-    rwa [← P.cancel_left_of_respectsIso (hzC.map T).isoPullback.hom,
-      (hzC.map T).isoPullback_hom_snd]
-  refine (MorphismProperty.IsLocalAtTarget.iff_of_forall_pullbackSnd (P := P)
-    (Scheme.Hom.singleton_mem_fppfPrecoverage (T.map s)) (f := T.map w)).mpr ?_
-  rintro _ _ _ ⟨⟩
-  exact hPcanonical
+  refine ⟨fun h ↦ h.property_snd q, fun h ↦ Space.presheaf_of_etale_cover B S hS P hf fun a g ↦ ?_⟩
+  have hq := hq_surj.rep
+  have sq := hq.isPullback g
+  refine ⟨hq.pullback g, hq.snd g, hq_surj.property g _ _ sq, hq_etale.property g _ _ sq, ?_⟩
+  have hbase : yoneda.map (hq.fst' g) ≫ q = yoneda.map (hq.snd g) ≫ g := by
+    rw [hq.map_fst', hq.w g]
+  have hD := IsPullback.of_hasPullback (hf.snd q) (hq.fst' g)
+  have sq' := (yoneda.map_isPullback hD).paste_horiz (hf.isPullback q)
+  rw [hbase] at sq'
+  exact Space.property_of_isPullback_of_isPullback B S hS (hf.isPullback _) sq'
+    (P.of_isPullback ((BigFppfOver.toScheme B S hS).map_isPullback hD) h)
 
 end AlgebraicGeometry
-
-end

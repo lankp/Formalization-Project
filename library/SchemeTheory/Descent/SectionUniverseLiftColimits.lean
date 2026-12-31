@@ -2,51 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/SectionUniverseLiftColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.SectionUniverseLift
-public import Mathlib.Algebra.Category.Grp.Ulift
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
 
 /-!
-# Raising the universe of the sections by an arbitrary amount
+# Universe lifts of the sections of a sheaf of modules preserve colimits
 
-Raising the universe of the sections of a sheaf of modules carries a global presentation in the
-sense of Stacks 03DE(6), and hence quasi-coherence in the sense of Stacks 03DL(6), upwards by an
-*arbitrary* amount. To that end it shows that raising the universe of the sections of a sheaf of
-modules preserves colimits.
+Raising the universe of the sections of a sheaf of modules, by any amount, preserves colimits,
+global presentations and quasi-coherence.
 
 ## Main definitions
 
-* `SheafOfModules.uliftForPresentationFunctor`: raising the universe of the sections of a sheaf
-  of modules, as a functor.
-* `PresheafOfModules.sheafificationUliftObjNatIso`:
-  `PresheafOfModules.sheafificationUliftObjIso` as an isomorphism of functors.
+* `SheafOfModules.uliftForPresentationFunctor`: the universe lift of the sections, as a functor.
+* `PresheafOfModules.sheafificationUliftObjNatIso`: this functor commutes with sheafification.
 
 ## Main results
 
-* `ModuleCat.preservesColimitsOfSize_uliftFunctor` and
-  `PresheafOfModules.preservesColimitsOfSize_ulift`,
-  `PresheafOfModules.preservesFiniteColimits_ulift`: raising the universe of the sections of a
-  module, resp. of a presheaf of modules, preserves colimits.
-* `SheafOfModules.preservesColimitsOfSize_uliftForPresentationFunctor` and
-  `SheafOfModules.preservesFiniteColimits_uliftForPresentationFunctor`: **raising the universe of
-  the sections of a sheaf of modules preserves colimits.**
-* `CategoryTheory.Limits.isColimit_cofan_ulift`: a coproduct of copies of an object stays one
-  after the index type is replaced by its universe lift.
+* `PresheafOfModules.preservesColimitsOfSize_ulift`: the universe lift of presheaves of modules
+  preserves colimits.
+* `SheafOfModules.preservesColimitsOfSize_uliftForPresentationFunctor`: so does that of sheaves of
+  modules.
 * `SheafOfModules.hasGlobalPresentation_uliftForPresentation'` and
-  `SheafOfModules.isQuasicoherentOnSite_uliftForPresentation'`: **a global presentation, resp.
-  quasi-coherence, of a sheaf of modules is one of the universe lift of its sections, by an
-  arbitrary amount.**
+  `SheafOfModules.isQuasicoherentOnSite_uliftForPresentation'`: the universe lift preserves global
+  presentations and quasi-coherence.
 
 ## References
 
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
-* [Stacks Project, Tag 06WN](https://stacks.math.columbia.edu/tag/06WN)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 -/
 
 @[expose] public section
@@ -57,9 +43,9 @@ universe u v r m t ku kv
 
 namespace CategoryTheory.Limits
 
-/-- A coproduct of copies of a fixed object stays a coproduct after the index type is replaced
-by its universe lift. -/
-noncomputable def isColimit_cofan_ulift {D : Type u} [Category.{v} D] {I : Type*} {O Z : D}
+/-- A coproduct of copies of an object stays one when the index type is replaced by its universe
+lift. -/
+noncomputable def isColimitCofanULift {D : Type u} [Category.{v} D] {I : Type*} {O Z : D}
     (f : I → (O ⟶ Z)) (h : IsColimit (Cofan.mk Z f)) :
     IsColimit (Cofan.mk Z (fun j : ULift.{t} I ↦ f j.down)) := by
   refine Cofan.IsColimit.mk _
@@ -74,7 +60,7 @@ end CategoryTheory.Limits
 
 namespace ModuleCat
 
-/-- **Raising the universe of a module preserves colimits.** -/
+/-- The universe lift of modules preserves colimits. -/
 theorem preservesColimitsOfSize_uliftFunctor (A : Type r) [Ring A] :
     PreservesColimitsOfSize.{max r m, max r m} (uliftFunctor.{t, max r m} A) :=
   let e : uliftFunctor.{t, max r m} A ⋙
@@ -97,8 +83,8 @@ namespace PresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {R₀ : Cᵒᵖ ⥤ RingCat.{r}}
 
-/-- The universe lift of presheaves of modules preserves the colimits of a shape if it does so
-sectionwise. -/
+/-- The universe lift of presheaves of modules preserves the colimits of a shape if it does so on
+sections. -/
 private theorem preservesColimitsOfShape_ulift_of_forall {K : Type ku} [Category.{kv} K]
     [HasColimitsOfShape K (PresheafOfModules.{max r m} R₀)]
     (h : ∀ X, PreservesColimitsOfShape K
@@ -110,8 +96,8 @@ private theorem preservesColimitsOfShape_ulift_of_forall {K : Type ku} [Category
     exact isColimitOfPreserves (evaluation.{max r m, v, u, r} R₀ X ⋙
       ModuleCat.uliftFunctor.{t, max r m} (R₀.obj X)) (colimit.isColimit F)
 
-/-- **Raising the universe of the sections of a presheaf of modules preserves colimits** over
-shapes contained in the universe of the sections. -/
+/-- The universe lift of presheaves of modules preserves the colimits whose shape lies in the
+universe of the sections. -/
 theorem preservesColimitsOfSize_ulift :
     PreservesColimitsOfSize.{max r m, max r m} (ulift.{t, max r m, v, u, r} (R₀ := R₀)) where
   preservesColimitsOfShape {_} _ :=
@@ -119,7 +105,7 @@ theorem preservesColimitsOfSize_ulift :
       have := ModuleCat.preservesColimitsOfSize_uliftFunctor.{r, m, t} (R₀.obj X)
       inferInstance
 
-/-- Raising the universe of the sections of a presheaf of modules preserves finite colimits. -/
+/-- The universe lift of presheaves of modules preserves finite colimits. -/
 theorem preservesFiniteColimits_ulift :
     PreservesFiniteColimits (ulift.{t, max r m, v, u, r} (R₀ := R₀)) where
   preservesFiniteColimits _ _ _ :=
@@ -133,8 +119,7 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-- Raising the universe of the sections of a sheaf of modules, as a functor; its action on
-morphisms is `SheafOfModules.uliftForPresentationMap`. -/
+/-- The universe lift of the sections of a sheaf of modules, as a functor. -/
 noncomputable def uliftForPresentationFunctor :
     SheafOfModules.{m} R ⥤ SheafOfModules.{max t m} R where
   obj M := uliftForPresentation.{u, v, r, m, t} M
@@ -142,7 +127,7 @@ noncomputable def uliftForPresentationFunctor :
   map_id _ := uliftForPresentationMap_id _
   map_comp _ _ := uliftForPresentationMap_comp _ _
 
-/-- Raising the universe of the sections preserves zero morphisms. -/
+/-- The universe lift of the sections preserves zero morphisms. -/
 instance preservesZeroMorphisms_uliftForPresentationFunctor :
     (uliftForPresentationFunctor.{u, v, r, m, t} (R := R)).PreservesZeroMorphisms where
   map_zero _ _ := by
@@ -166,8 +151,7 @@ variable {R₀ : Cᵒᵖ ⥤ RingCat.{r}} (α : R₀ ⟶ R.obj)
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{max t m}]
   [HasWeakSheafify J AddCommGrpCat.{max t m}] in
-/-- The universe lift of the sheafification unit of a presheaf of modules is natural in the
-presheaf. -/
+/-- `uliftSheafificationUnit` is natural in the presheaf of modules. -/
 theorem uliftSheafificationUnit_naturality {M N : PresheafOfModules.{m} R₀} (φ : M ⟶ N) :
     ulift.{t}.map φ ≫ uliftSheafificationUnit.{u, v, r, m, t} α N =
       uliftSheafificationUnit.{u, v, r, m, t} α M ≫
@@ -178,9 +162,8 @@ theorem uliftSheafificationUnit_naturality {M N : PresheafOfModules.{m} R₀} (�
     (Eq.trans (congrArg ulift.{t}.map ((sheafificationAdjunction.{m} α).unit.naturality φ))
       (ulift.{t}.map_comp _ _))
 
-/-- **Raising the universe of the sections commutes with sheafification of presheaves of
-modules, naturally in the presheaf.**  This is `PresheafOfModules.sheafificationUliftObjIso`
-promoted to an isomorphism of functors. -/
+/-- The universe lift of the sections commutes with sheafification, naturally in the presheaf of
+modules. -/
 noncomputable def sheafificationUliftObjNatIso :
     ulift.{t} ⋙ sheafification.{max t m} α ≅
       sheafification.{m} α ⋙ SheafOfModules.uliftForPresentationFunctor.{u, v, r, m, t} :=
@@ -215,9 +198,8 @@ noncomputable def sheafificationUliftObjNatIso :
 
 end
 
-/-- **Raising the universe of the sections of a sheaf of modules preserves colimits** over any
-shape for which the presheaves of modules below it have colimits and the universe lift of
-presheaves of modules preserves them. -/
+/-- The universe lift of sheaves of modules preserves the colimits of a shape if the universe lift
+of presheaves of modules over `R₀` does, where `R₀ ⟶ R` is locally bijective. -/
 theorem preservesColimitsOfShape_uliftForPresentationFunctor
     {R₀ : Cᵒᵖ ⥤ RingCat.{r}} (α : R₀ ⟶ R.obj)
     [Presheaf.IsLocallyInjective J α] [Presheaf.IsLocallySurjective J α]
@@ -261,12 +243,12 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-- The identity of the underlying presheaf of a sheaf of rings is locally injective. -/
+/-- The identity of the presheaf underlying a sheaf of rings is locally injective. -/
 theorem isLocallyInjective_id_structure :
     Presheaf.IsLocallyInjective J (𝟙 R.obj) :=
   Presheaf.isLocallyInjective_of_injective _ _ fun _ _ _ h ↦ h
 
-/-- The identity of the underlying presheaf of a sheaf of rings is locally surjective. -/
+/-- The identity of the presheaf underlying a sheaf of rings is locally surjective. -/
 theorem isLocallySurjective_id_structure :
     Presheaf.IsLocallySurjective J (𝟙 R.obj) :=
   Presheaf.isLocallySurjective_of_surjective _ _ fun _ x ↦ ⟨x, rfl⟩
@@ -278,8 +260,8 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{max r m}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max r m t}]
   [HasWeakSheafify J AddCommGrpCat.{max r m t}]
 
-/-- Raising the universe of the sections of a sheaf of modules preserves the colimits of a shape
-if the universe lift of its structure presheaf of modules does. -/
+/-- The universe lift of sheaves of `R`-modules preserves the colimits of a shape if the universe
+lift of presheaves of `R`-modules does. -/
 private theorem preservesColimitsOfShape_uliftForPresentationFunctor_of_structure
     {K : Type ku} [Category.{kv} K] [HasColimitsOfShape K (PresheafOfModules.{max r m} R.obj)]
     [PreservesColimitsOfShape K
@@ -291,8 +273,8 @@ private theorem preservesColimitsOfShape_uliftForPresentationFunctor_of_structur
   PresheafOfModules.preservesColimitsOfShape_uliftForPresentationFunctor.{u, v, r, m, t,
     ku, kv} (R := R) (𝟙 R.obj) K
 
-/-- **Raising the universe of the sections of a sheaf of modules preserves colimits** over
-shapes contained in the universe of the sections. -/
+/-- The universe lift of sheaves of modules preserves the colimits whose shape lies in the universe
+of the sections. -/
 theorem preservesColimitsOfSize_uliftForPresentationFunctor :
     PreservesColimitsOfSize.{max r m, max r m}
       (uliftForPresentationFunctor.{u, v, r, max r m, t} (R := R)) where
@@ -304,7 +286,7 @@ theorem preservesColimitsOfSize_uliftForPresentationFunctor :
     preservesColimitsOfShape_uliftForPresentationFunctor_of_structure.{u, v, r, m, t,
       max r m, max r m}
 
-/-- Raising the universe of the sections of a sheaf of modules preserves finite colimits. -/
+/-- The universe lift of sheaves of modules preserves finite colimits. -/
 theorem preservesFiniteColimits_uliftForPresentationFunctor :
     PreservesFiniteColimits (uliftForPresentationFunctor.{u, v, r, max r m, t} (R := R)) where
   preservesFiniteColimits K _ _ :=
@@ -316,9 +298,8 @@ theorem preservesFiniteColimits_uliftForPresentationFunctor :
 
 end
 
-/-- **A global presentation of a sheaf of modules is one of the universe lift of its sections, by
-an arbitrary amount.**  At the amount `max u v r` this is
-`SheafOfModules.hasGlobalPresentation_uliftForPresentation`. -/
+/-- If a sheaf of modules has a global presentation, so does the universe lift of its sections by
+any amount. -/
 theorem hasGlobalPresentation_uliftForPresentation' {M : SheafOfModules.{m} R}
     (h : M.HasGlobalPresentation) :
     (uliftForPresentation.{u, v, r, m, t} M).HasGlobalPresentation := by
@@ -331,12 +312,8 @@ theorem hasGlobalPresentation_uliftForPresentation' {M : SheafOfModules.{m} R}
     GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v r t m, v, u} J
   have hw₂ : J.WEqualsLocallyBijective AddCommGrpCat.{max u v r t m} :=
     AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{max u v r t m, u, v} J
-  have _ : PreservesColimitsOfSize.{max u v r m, max u v r m}
-      (uliftForPresentationFunctor.{u, v, r, max u v r m, t} (R := R)) :=
-    preservesColimitsOfSize_uliftForPresentationFunctor.{u, v, r, max u v m, t}
-  have _ : PreservesFiniteColimits
-      (uliftForPresentationFunctor.{u, v, r, max u v r m, t} (R := R)) :=
-    preservesFiniteColimits_uliftForPresentationFunctor.{u, v, r, max u v m, t}
+  have := preservesColimitsOfSize_uliftForPresentationFunctor.{u, v, r, max u v m, t} (R := R)
+  have := preservesFiniteColimits_uliftForPresentationFunctor.{u, v, r, max u v m, t} (R := R)
   let Φ := uliftForPresentationFunctor.{u, v, r, max u v r m, t} (R := R)
   let γ : Φ.obj (uliftForPresentation.{u, v, r, r, max u v m} (unit R)) ≅
       uliftForPresentation.{u, v, r, r, max u v t m} (unit R) :=
@@ -348,16 +325,16 @@ theorem hasGlobalPresentation_uliftForPresentation' {M : SheafOfModules.{m} R}
       (uliftForPresentationCompIso.{u, v, r, m, t, max u v r} M).symm
   refine ⟨ULift.{t} I, ULift.{t} K, Φ.obj P, Φ.obj Q,
     fun j ↦ γ.inv ≫ Φ.map (ι j.down), fun j ↦ γ.inv ≫ Φ.map (κ j.down),
-    ⟨isColimit_cofan_ulift _ (isColimit_cofan_comp_iso γ.symm _
+    ⟨isColimitCofanULift _ (isColimitCofanCompIso γ.symm _
       (isColimitCofanMkObjOfIsColimit Φ _ ι hP))⟩,
-    ⟨isColimit_cofan_ulift _ (isColimit_cofan_comp_iso γ.symm _
+    ⟨isColimitCofanULift _ (isColimitCofanCompIso γ.symm _
       (isColimitCofanMkObjOfIsColimit Φ _ κ hQ))⟩,
     Φ.map a, Φ.map b ≫ δ.hom, ?_, ⟨?_⟩⟩
   · rw [← Category.assoc, ← Φ.map_comp, hab, Functor.map_zero, zero_comp]
   · exact (isColimitCoforkMapOfIsColimit' Φ hab hb).ofIsoColimit (Cofork.ext δ rfl)
 
-/-- **Quasi-coherence of a sheaf of modules is quasi-coherence of the universe lift of its
-sections, by an arbitrary amount.** -/
+/-- If a sheaf of modules is quasi-coherent, so is the universe lift of its sections by any
+amount. -/
 theorem isQuasicoherentOnSite_uliftForPresentation' {M : SheafOfModules.{m} R}
     (h : M.IsQuasicoherentOnSite) :
     (uliftForPresentation.{u, v, r, m, t} M).IsQuasicoherentOnSite where
@@ -367,5 +344,3 @@ theorem isQuasicoherentOnSite_uliftForPresentation' {M : SheafOfModules.{m} R}
       fun i ↦ hasGlobalPresentation_uliftForPresentation'.{max u v, v, r, m, t} (hpres i)⟩
 
 end SheafOfModules
-
-end

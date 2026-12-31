@@ -74,7 +74,7 @@ theorem isIso_modulePullbackAdjunction_counit_app_of_isPullback_stalkHom (T U : 
       (((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p))
   have hU : IsAffine (chartScheme d.U) := IsAffine.of_isPullback sq₂
   exact isIso_modulePullbackAdjunction_counit_app_of_isLocalization h d hU hV N hN M hM
-    (isQuasicoherentOnSite_modulePushforward_isAffineHom B S hS h hh M hM)
+    (isQuasicoherentOnSite_modulePushforward_of_isAffineHom B S hS h hh M hM)
     (bijective_modulePushforwardCounitApp_smallBaseChangeDiagram h hrep M _)
 
 end DCAG.AlgebraicSpace

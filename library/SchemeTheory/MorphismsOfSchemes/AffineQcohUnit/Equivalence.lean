@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineQcohUnit/Equivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,35 +11,17 @@ public import SchemeTheory.MorphismsOfSchemes.AffineQcohUnit.Unit
 /-!
 # Direct image along an affine morphism is an equivalence on quasi-coherent modules
 
-Let `f : X ⟶ S` be an affine morphism of schemes.  This file proves the first assertion of
-Stacks Tag 01SB: direct image induces an equivalence from quasi-coherent `𝒪_X`-modules to
-quasi-coherent modules over `f_* 𝒪_X`.
+Let `f : X ⟶ S` be an affine morphism of schemes. The direct image is an equivalence from
+quasi-coherent `𝒪_X`-modules to quasi-coherent modules over `f_* 𝒪_X`.
 
-Nothing is constructed here.  The functor is
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.affineQuasicoherentPushforward`, its quasi-inverse
-is `DCAG.AlgebraicGeometry.AffineQcohEquivalence.quasicoherentPullback`, and
-`DCAG.AlgebraicGeometry.AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward`
-reduces the assertion to three hypotheses; all three are now available, so this file is the
-assembly of the reduction with its three inputs.
+## Main definitions
 
-* `hL`, that the quasi-inverse preserves quasi-coherence, is
-  `DCAG.AlgebraicGeometry.RestrictEquivalence.isQuasicoherent_pullbackModules`;
-* `hunit` is `DCAG.AlgebraicGeometry.AffineQcohUnit.isIso_unit_app_of_isQuasicoherent`;
-* `hcounit` is
-  `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_counit_app_of_isQuasicoherent`.
+* `DCAG.AlgebraicGeometry.AffineQcohUnit.quasicoherentPullback`: the quasi-inverse.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffineQcohUnit.isEquivalence_affineQuasicoherentPushforward`:
-  **the first assertion of Stacks Tag 01SB.**
-
-## The shape of the statement
-
-The assertion is recorded as the invertibility of the functor induced by direct image, rather
-than as an abstract equivalence of the two categories, so that it says which functor realises
-it.  Together with
-`DCAG.AlgebraicGeometry.QcohLimits.affine_isQuasicoherent_restrictScalars_iff`, which is the
-second assertion of the tag, this completes Tag 01SB.
+* `DCAG.AlgebraicGeometry.AffineQcohUnit.isEquivalence_affineQuasicoherentPushforward`: the direct
+  image is an equivalence.
 
 ## References
 
@@ -60,17 +42,39 @@ open DCAG.AlgebraicGeometry.AffineQcohEquivalence
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- **Stacks Project, Tag 01SB, first assertion.**  For an affine morphism `f : X ⟶ S`, direct
-image induces an equivalence from quasi-coherent `𝒪_X`-modules to quasi-coherent modules over
-`f_* 𝒪_X`, with quasi-inverse `𝒢 ↦ f^*𝒢 ⊗_{f^*f_*𝒪_X} 𝒪_X`. -/
+/-- The functor `𝒢 ↦ f^*𝒢 ⊗_{f^* f_* 𝒪_X} 𝒪_X` on quasi-coherent modules, for an affine morphism. -/
+noncomputable def quasicoherentPullback [IsAffineHom f] :
+    (SheafOfModules.isQuasicoherent
+        (pushforwardRing f.base X.ringCatSheaf)).FullSubcategory ⥤
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
+  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ pullbackModules f) fun G ↦
+    RestrictEquivalence.isQuasicoherent_pullbackModules f G.obj G.property
+
+/-- The unit of the adjunction between inverse and direct image is an isomorphism on quasi-coherent
+modules, for an affine morphism. -/
+noncomputable def quasicoherentUnitIso [IsAffineHom f] :
+    𝟭 _ ≅ quasicoherentPullback f ⋙ affineQuasicoherentPushforward f :=
+  NatIso.ofComponents
+    (fun G ↦ ObjectProperty.isoMk _
+      (@asIso _ _ _ _ _ (isIso_unit_app_of_isQuasicoherent f G.obj G.property)))
+    fun φ ↦ ObjectProperty.hom_ext _ ((pullbackPushforwardAdjunction f).unit.naturality φ.hom)
+
+/-- The counit of the adjunction between inverse and direct image is an isomorphism on
+quasi-coherent modules, for an affine morphism. -/
+noncomputable def quasicoherentCounitIso [IsAffineHom f] :
+    affineQuasicoherentPushforward f ⋙ quasicoherentPullback f ≅ 𝟭 _ :=
+  NatIso.ofComponents
+    (fun M ↦ ObjectProperty.isoMk _
+      (@asIso _ _ _ _ _
+        (PushforwardColimits.isIso_counit_app_of_isQuasicoherent f M.obj M.property)))
+    fun φ ↦ ObjectProperty.hom_ext _ ((pullbackPushforwardAdjunction f).counit.naturality φ.hom)
+
+/-- For an affine morphism `f : X ⟶ S`, the direct image is an
+equivalence from quasi-coherent `𝒪_X`-modules to quasi-coherent modules over `f_* 𝒪_X`. -/
 @[stacks 01SB "the equivalence"]
 theorem isEquivalence_affineQuasicoherentPushforward [IsAffineHom f] :
     (affineQuasicoherentPushforward f).IsEquivalence :=
-  AffineQcohEquivalence.isEquivalence_affineQuasicoherentPushforward f
-    (RestrictEquivalence.isQuasicoherent_pullbackModules f)
-    (isIso_unit_app_of_isQuasicoherent f)
-    (PushforwardColimits.isIso_counit_app_of_isQuasicoherent f)
+  (CategoryTheory.Equivalence.mk (affineQuasicoherentPushforward f) (quasicoherentPullback f)
+    (quasicoherentCounitIso f).symm (quasicoherentUnitIso f).symm).isEquivalence_functor
 
 end DCAG.AlgebraicGeometry.AffineQcohUnit
-
-end

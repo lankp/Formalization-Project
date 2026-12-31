@@ -7,8 +7,12 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Descent.FlatBaseChange
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Formalism
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.OpenImmersionComposition
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 
 /-!
 # The restriction of a dualizing complex to an open subscheme

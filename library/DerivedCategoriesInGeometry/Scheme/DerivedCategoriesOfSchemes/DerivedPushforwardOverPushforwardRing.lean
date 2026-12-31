@@ -2,36 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/DerivedPushforwardOverPushforwardRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardAnyModel
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.DerivedQCoh.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-public import SchemeTheory.MorphismsOfSchemes.QcohLimits.RestrictScalars
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.ToSheafFiniteColimits
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
 
 /-!
 # Derived direct image of modules over the direct image of the structure sheaf
 
-Let `f : X ⟶ S` be a morphism of schemes.  Direct image of `𝒪_X`-modules factors through the
-category of modules over the sheaf of rings `f_* 𝒪_X` on `S`, and the factorisation is an
-equality of functors: `f_*` is the direct image over `f_* 𝒪_X` followed by restriction of
-scalars along `𝒪_S ⟶ f_* 𝒪_X`.  This file derives that factorisation.
-
-The functor `Φ` constructed here is the total right derived functor of direct image over
-`f_* 𝒪_X`, computed by K-injective resolutions of complexes of `𝒪_X`-modules.  Restriction of
-scalars is exact, so it induces a functor `D(f_* 𝒪_X) ⥤ D(𝒪_S)`, and the main result is that
-`Φ` followed by that functor is `Rf_*`.  For an affine morphism, `Φ` carries `D_QCoh(𝒪_X)`
-into `D_QCoh(f_* 𝒪_X)`, so it restricts to a functor between the quasi-coherent derived
-categories.
+Let `f : X ⟶ S` be a morphism of schemes. The direct image of an `𝒪_X`-module is a module over the
+sheaf of rings `f_* 𝒪_X`. The total right derived functor `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)` of this functor,
+followed by restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X`, is `Rf_*`. For an affine morphism `Φ` maps
+`D_QCoh(𝒪_X)` to `D_QCoh(f_* 𝒪_X)`.
 
 ## Main definitions
 
-* `SheafOfModules.restrictScalarsCompToSheaf` — restriction of scalars leaves the underlying
-  sheaf of abelian groups unchanged.
 * `DCAG.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardOverRing` — the functor
   `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)`, with comparison map
   `derivedPushforwardOverRingUnit`.
@@ -40,64 +43,17 @@ categories.
 
 ## Main results
 
-* `SheafOfModules.preservesFiniteLimits_restrictScalars` and
-  `SheafOfModules.preservesFiniteColimits_restrictScalars` — restriction of scalars between
-  categories of sheaves of modules is exact.  Together with
-  `SheafOfModules.preservesFiniteColimits_toSheaf` these are what make
-  `CategoryTheory.Functor.mapDerivedCategory` available for restriction of scalars.
-* `derivedPushforwardOverRingCompRestrictScalarsIso` — **the factorisation of `Rf_*`**: the
+* `derivedPushforwardOverRingCompRestrictScalarsIso` — the factorisation of `Rf_*`: the
   composite of `Φ` with the functor `D(f_* 𝒪_X) ⥤ D(𝒪_S)` induced by restriction of scalars
   is `Rf_*`.
 * `isQuasicoherent_homologyFunctor_derivedPushforwardOverRing_of_isAffineHom` — for an affine
   morphism, the cohomology sheaves of `Φ K` are quasi-coherent over `f_* 𝒪_X` whenever those
   of `K` are quasi-coherent over `𝒪_X`.
 
-## Implementation notes
-
-*The derived categories are instance arguments.*  Every statement mentioning a derived
-category takes `[HasDerivedCategory.{w} _]` binders rather than pinning a model by a
-file-level `attribute [local instance] HasDerivedCategory.standard`.  This matches
-`AlgebraicGeometry.AnyModel.derivedPushforward`, the form of `Rf_*` used here, and is
-forced: a statement proved at the standard model says nothing about the locally small model
-of `library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, since
-`HasDerivedCategory`
-carries the localized category as data.  The other inputs — the quasi-coherence of a scalar
-restriction along an affine morphism, and the comparison of cohomology with an exact functor
-— mention no model and a free model respectively, so all of them agree.
-
-*The factorisation is derived from a definitional one.*  At the level of abelian categories
-`DCAG.AlgebraicGeometry.AffineQcohPushforward.restrictScalars_pushforwardModules` is an
-equality of functors holding by `rfl`.  The derived statement is not formal from it, because
-`Rf_*` and `Φ` are separate total right derived functors; what makes it work is that the
-composite of `Φ` with an *exact* functor is again a right derived functor, recognised by
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.isRightDerivedFunctor_of_isIso_app_isKInjective`
-on the K-injective complexes, followed by the uniqueness of right derived functors.
-
-*What of [Stacks, Tag 0AVW] this file records.*  The tag has two clauses: that `Φ` is an
-*equivalence* onto `D_QCoh(f_* 𝒪_X)` for an affine morphism, and that composing it with
-restriction of scalars gives `Rf_*`.  The declaration below states the second, for every
-morphism of schemes and on the whole derived categories.  The equivalence clause is
-`isEquivalence_derivedQuasicoherentPushforwardOverRing`, in
-`QuasicoherentEquivalenceOverPushforwardRing.lean` of this directory, with quasi-inverse the
-derived pullback `Lg^*` along the morphism of ringed spaces `g : (X, 𝒪_X) ⟶ (S, f_* 𝒪_X)`.
-
-That morphism is `DCAG.AlgebraicGeometry.DerivedAffinePushforward.toPushforwardStructureSpace`,
-and `Φ` is literally `Rg_*` (`derivedPushforwardOverRing_eq_derivedPushforward`; both are in
-`Scheme/DerivedCategoriesOfSchemes/RingedSpaceOverPushforwardRing.lean`): the
-structure map of `g` is the identity, so `g_*` on sheaves of modules is
-`pushforwardModules f.base X.ringCatSheaf` on the nose and the two total right derived functors
-are the same term, comparison maps included.
-
-*What the factorisation already buys.*
-`Scheme/DerivedCategoriesOfSchemes/PushforwardOverRingConservative.lean`
-draws from it that restriction of scalars loses no information, so that `ΦE`, `H^i(ΦE)` and
-`Φα` are zero or invertible exactly when `Rf_*E`, `H^i(Rf_*E)` and `Rf_*α` are.  That is the
-step "`H^i(Φ(K)) = H^i(Rf_*K)`" of the source's proof.
-
 ## References
 
-* [Stacks Project, Tag 0AVW](https://stacks.math.columbia.edu/tag/0AVW)
-* [Stacks Project, Tag 01SB](https://stacks.math.columbia.edu/tag/01SB)
+* [Stacks, Tag 0AVW](https://stacks.math.columbia.edu/tag/0AVW)
+* [Stacks, Tag 01SB](https://stacks.math.columbia.edu/tag/01SB)
 -/
 
 @[expose] public noncomputable section
@@ -107,77 +63,6 @@ open AlgebraicGeometry
 
 universe v w u
 
-namespace SheafOfModules
-
-/-! ### Restriction of scalars is exact -/
-
-section Exactness
-
-variable {C : Type*} [Category* C] {J : GrothendieckTopology C}
-  [HasSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrpCat.{v}]
-
-/-- The underlying sheaf of abelian groups of a sheaf of modules depends right exactly on the
-module: sheafification of presheaves of modules is a left adjoint, and it commutes with
-passing to the underlying abelian sheaf. -/
-instance preservesFiniteColimits_toSheaf (R : Sheaf J RingCat.{v}) :
-    PreservesFiniteColimits (toSheaf.{v} R) := by
-  have hcomp : PreservesFiniteColimits
-      (PresheafOfModules.sheafification.{v} (𝟙 R.obj) ⋙ toSheaf.{v} R) :=
-    preservesFiniteColimits_of_natIso
-      (PresheafOfModules.sheafificationCompToSheaf.{v} (𝟙 R.obj)).symm
-  have hadj := PresheafOfModules.sheafificationAdjunction.{v} (𝟙 R.obj)
-  have : PreservesColimitsOfSize.{0, 0}
-      (PresheafOfModules.sheafification.{v} (𝟙 R.obj)) := hadj.leftAdjoint_preservesColimits
-  refine ⟨fun I _ _ => ⟨fun {D} => ?_⟩⟩
-  have e : (D ⋙ forget.{v} R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj)) ⋙
-      PresheafOfModules.sheafification.{v} (𝟙 R.obj) ≅ D :=
-    NatIso.ofComponents (fun i => (asIso hadj.counit).app (D.obj i))
-      (fun g => (asIso hadj.counit).hom.naturality (D.map g))
-  have h₁ : PreservesColimit (D ⋙ forget.{v} R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj))
-      (PresheafOfModules.sheafification.{v} (𝟙 R.obj) ⋙ toSheaf.{v} R) :=
-    (hcomp.preservesFiniteColimits I).preservesColimit
-  have h₂ : PreservesColimit
-      ((D ⋙ forget.{v} R ⋙ PresheafOfModules.restrictScalars (𝟙 R.obj)) ⋙
-        PresheafOfModules.sheafification.{v} (𝟙 R.obj)) (toSheaf.{v} R) := by
-    refine preservesColimit_of_preserves_colimit_cocone
-      (isColimitOfPreserves (PresheafOfModules.sheafification.{v} (𝟙 R.obj))
-        (colimit.isColimit _)) ?_
-    exact isColimitOfPreserves
-      (PresheafOfModules.sheafification.{v} (𝟙 R.obj) ⋙ toSheaf.{v} R) (colimit.isColimit _)
-  exact preservesColimit_of_iso_diagram _ e
-
-variable {R R' : Sheaf J RingCat.{v}} (α : R ⟶ R')
-
-omit [HasSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrpCat.{v}] in
-/-- Restriction of scalars leaves the underlying sheaf of abelian groups untouched: an
-`R'`-module and the `R`-module it restricts to have the same sections and the same restriction
-maps. -/
-theorem restrictScalarsCompToSheaf :
-    restrictScalars.{v} α ⋙ toSheaf.{v} R = toSheaf.{v} R' :=
-  rfl
-
-/-- Restriction of scalars between categories of sheaves of modules is left exact: it does not
-change the underlying sheaf of abelian groups, and a finite limit of sheaves of modules is
-detected on the underlying abelian sheaves. -/
-instance preservesFiniteLimits_restrictScalars :
-    PreservesFiniteLimits (restrictScalars.{v} α) := by
-  have : PreservesFiniteLimits (restrictScalars.{v} α ⋙ toSheaf.{v} R) :=
-    preservesFiniteLimits_of_natIso (eqToIso (restrictScalarsCompToSheaf.{v} α)).symm
-  have : ReflectsFiniteLimits (toSheaf.{v} R) := { reflects := fun _ _ _ => inferInstance }
-  exact preservesFiniteLimits_of_reflects_of_preserves _ (toSheaf.{v} R)
-
-/-- Restriction of scalars between categories of sheaves of modules is right exact, by the same
-argument as its left exactness. -/
-instance preservesFiniteColimits_restrictScalars :
-    PreservesFiniteColimits (restrictScalars.{v} α) := by
-  have : PreservesFiniteColimits (restrictScalars.{v} α ⋙ toSheaf.{v} R) :=
-    preservesFiniteColimits_of_natIso (eqToIso (restrictScalarsCompToSheaf.{v} α)).symm
-  have : ReflectsFiniteColimits (toSheaf.{v} R) := { reflects := fun _ _ _ => inferInstance }
-  exact preservesFiniteColimits_of_reflects_of_preserves _ (toSheaf.{v} R)
-
-end Exactness
-
-end SheafOfModules
 
 namespace DCAG.AlgebraicGeometry.DerivedAffinePushforward
 
@@ -187,35 +72,31 @@ open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- Direct image of `𝒪_X`-modules over `f_* 𝒪_X` is additive: it leaves the sectionwise
-addition of morphisms alone. -/
+/-- The direct image of `𝒪_X`-modules over `f_* 𝒪_X` is additive. -/
 instance pushforwardModules_additive :
     (pushforwardModules.{u} f.base X.ringCatSheaf).Additive where
   map_add := rfl
 
-/-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X`, the functor from modules over `f_* 𝒪_X` to
-`𝒪_S`-modules through which direct image factors. -/
+/-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X`, from modules over `f_* 𝒪_X` to `𝒪_S`-modules. -/
 abbrev scalarRestriction : SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf) ⥤
     SheafOfModules.{u} S.ringCatSheaf :=
   SheafOfModules.restrictScalars f.toRingCatSheafHom
 
-/-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` is additive: it leaves the sectionwise
-addition of morphisms alone. -/
+/-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` is additive. -/
 instance scalarRestriction_additive : (scalarRestriction f).Additive where
   map_add := rfl
 
 /-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` is left exact. -/
 instance scalarRestriction_preservesFiniteLimits :
     PreservesFiniteLimits (scalarRestriction f) :=
-  SheafOfModules.preservesFiniteLimits_restrictScalars.{u} _
+  DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesFiniteLimits_restrictScalars.{u} _
 
 /-- Restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` is right exact. -/
 instance scalarRestriction_preservesFiniteColimits :
     PreservesFiniteColimits (scalarRestriction f) :=
-  SheafOfModules.preservesFiniteColimits_restrictScalars.{u} _
+  DCAG.AlgebraicGeometry.RestrictScalarsColimits.preservesFiniteColimits_restrictScalars.{u} _
 
-/-- The factorisation of direct image through modules over `f_* 𝒪_X`, as an isomorphism of
-functors whose target carries the additivity instance the homotopy categories consume. -/
+/-- The direct image `f_*` is the direct image over `f_* 𝒪_X` followed by restriction of scalars. -/
 abbrev pushforwardModulesCompScalarRestrictionIso :
     pushforwardModules.{u} f.base X.ringCatSheaf ⋙ scalarRestriction f ≅
       AlgebraicGeometry.pushforwardSheafOfModules f :=
@@ -226,17 +107,15 @@ section Derived
 variable [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
   [HasDerivedCategory.{w} (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf))]
 
-/-- Degreewise direct image over `f_* 𝒪_X`, read in a chosen derived category of modules over
-`f_* 𝒪_X`. -/
+/-- The direct image of complexes over `f_* 𝒪_X`, followed by the localization to the derived
+category. -/
 abbrev pushforwardOverRingToDerivedCategory :
     HomotopyCategory (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ) ⥤
       DerivedCategory (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf)) :=
   (pushforwardModules.{u} f.base X.ringCatSheaf).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh
 
-/-- K-injective resolutions compute the derived direct image over `f_* 𝒪_X` pointwise: the
-criterion asks only for the existence of K-injective resolutions of complexes of
-`𝒪_X`-modules. -/
+/-- The direct image over `f_* 𝒪_X` has a pointwise right derived functor. -/
 instance pushforwardOverRing_hasPointwiseRightDerivedFunctor :
     (pushforwardOverRingToDerivedCategory.{w} f).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) :=
@@ -251,10 +130,8 @@ instance pushforwardOverRing_hasRightDerivedFunctor :
       (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) :=
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
-/-- **The functor `Φ` of [Stacks, Tag 0AVW]**: the total right derived functor of direct image
-over `f_* 𝒪_X`, a functor `D(𝒪_X) ⥤ D(f_* 𝒪_X)`.  On an object represented by a complex `K` it
-is the complex `f_* I` for a K-injective resolution `K ⟶ I`, read as a complex of
-`f_* 𝒪_X`-modules. -/
+/-- The functor `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)` of [Stacks, Tag 0AVW]: the total right derived functor of
+direct image over `f_* 𝒪_X`. -/
 abbrev derivedPushforwardOverRing :
     DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf)) :=
@@ -268,8 +145,7 @@ abbrev derivedPushforwardOverRingUnit :
   (pushforwardOverRingToDerivedCategory.{w} f).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- A K-injective complex computes `Φ`: on it the canonical comparison `f_* I ⟶ Φ I` of
-`f_* 𝒪_X`-modules is invertible. -/
+/-- For a K-injective complex `I` the canonical morphism `f_* I ⟶ Φ I` is an isomorphism. -/
 theorem isIso_derivedPushforwardOverRingUnit_app_of_isKInjective
     (I : CochainComplex (SheafOfModules.{u} X.ringCatSheaf) ℤ) (hI : I.IsKInjective) :
     IsIso ((derivedPushforwardOverRingUnit.{w} f).app
@@ -292,10 +168,8 @@ variable [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
   [HasDerivedCategory.{w} (SheafOfModules.{u} (pushforwardRing f.base X.ringCatSheaf))]
   [HasDerivedCategory.{w} (SheafOfModules.{u} S.ringCatSheaf)]
 
-/-- The identification of degreewise direct image, localized to `D(𝒪_S)`, with degreewise
-direct image over `f_* 𝒪_X` followed by the functor induced on derived categories by
-restriction of scalars.  It is the definitional factorisation of direct image, together with
-the identification of the induced functor with degreewise restriction of scalars. -/
+/-- The direct image of complexes, localized to `D(𝒪_S)`, is the direct image over `f_* 𝒪_X`
+followed by the functor on derived categories that restriction of scalars induces. -/
 abbrev derivedFactorisationComparison :
     AlgebraicGeometry.AnyModel.pushforwardToDerivedCategory.{w} f ≅
       pushforwardOverRingToDerivedCategory.{w} f ⋙ (scalarRestriction f).mapDerivedCategory :=
@@ -306,9 +180,8 @@ abbrev derivedFactorisationComparison :
     Functor.isoWhiskerLeft _ (scalarRestriction f).mapDerivedCategoryFactorsh.symm ≪≫
     (Functor.associator _ _ _).symm
 
-/-- The comparison exhibiting `Φ` followed by the derived restriction of scalars as a right
-derived functor of degreewise direct image: it is the comparison map of `Φ`, pushed through
-restriction of scalars and corrected by `derivedFactorisationComparison`. -/
+/-- The natural transformation from the direct image of complexes, localized to `D(𝒪_S)`, to `Φ`
+followed by the derived restriction of scalars. -/
 abbrev derivedFactorisationUnit :
     AlgebraicGeometry.AnyModel.pushforwardToDerivedCategory.{w} f ⟶
       DerivedCategory.Qh ⋙
@@ -319,9 +192,7 @@ abbrev derivedFactorisationUnit :
     (Functor.associator _ _ _).hom
 
 /-- `Φ` followed by the functor `D(f_* 𝒪_X) ⥤ D(𝒪_S)` induced by restriction of scalars is a
-right derived functor of degreewise direct image: its comparison map is invertible on the
-K-injective complexes, because the comparison map of `Φ` is and restriction of scalars is
-exact. -/
+right derived functor of the direct image of complexes. -/
 theorem isRightDerivedFunctor_derivedPushforwardOverRing_comp :
     (derivedPushforwardOverRing.{w} f ⋙ (scalarRestriction f).mapDerivedCategory
       ).IsRightDerivedFunctor (derivedFactorisationUnit.{w} f)
@@ -329,26 +200,16 @@ theorem isRightDerivedFunctor_derivedPushforwardOverRing_comp :
   refine isRightDerivedFunctor_of_isIso_app_isKInjective.{u, w, w, u + 1, u + 1, u + 1}
     (AlgebraicGeometry.AnyModel.pushforwardToDerivedCategory.{w} f)
     (AlgebraicGeometry.exists_quasiIso_isKInjective_ringCatSheaf X)
-    DerivedCategory.Qh _ _ (fun I hI => ?_)
+    DerivedCategory.Qh _ _ (fun I hI ↦ ?_)
   have := isIso_derivedPushforwardOverRingUnit_app_of_isKInjective.{w} f I hI
   simp only [derivedFactorisationUnit, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Category.comp_id]
   infer_instance
 
-/-- **The factorisation asserted by [Stacks, Tag 0AVW]**: the derived direct image `Rf_*` is
-`Φ` followed by the functor `D(f_* 𝒪_X) ⥤ D(𝒪_S)` induced by restriction of scalars along
-`𝒪_S ⟶ f_* 𝒪_X`.  Both functors are right derived functors of degreewise direct image, so they
-agree by the uniqueness of right derived functors.
-
-This is the second of the tag's two clauses, and the attribute carries a phrase naming it.  The
-first clause — that `Φ` is an *equivalence* onto `D_QCoh(f_* 𝒪_X)` for `f` affine — is
-`isEquivalence_derivedQuasicoherentPushforwardOverRing`.  The factorisation below holds for every
-morphism of schemes, with no affineness needed, and is read on the whole derived categories
-rather than on the quasi-coherent ones, so it is stronger than the source's clause on both
-counts. -/
-@[stacks 0AVW "the factorisation of Rf_* through D(f_*𝒪_X); the equivalence clause is \
-  proved in isEquivalence_derivedQuasicoherentPushforwardOverRing \
-  (QuasicoherentEquivalenceOverPushforwardRing.lean), on the whole derived categories"]
+/-- The derived direct image `Rf_*` is `Φ` followed by the functor `D(f_* 𝒪_X) ⥤ D(𝒪_S)` that
+restriction of scalars along `𝒪_S ⟶ f_* 𝒪_X` induces. This is the second statement of
+[Stacks, Tag 0AVW], for an arbitrary morphism of schemes. -/
+@[stacks 0AVW "the factorisation of Rf_* through D(f_*𝒪_X)"]
 def derivedPushforwardOverRingCompRestrictScalarsIso :
     AlgebraicGeometry.AnyModel.derivedPushforward.{w} f ≅
       derivedPushforwardOverRing.{w} f ⋙ (scalarRestriction f).mapDerivedCategory :=
@@ -360,14 +221,8 @@ def derivedPushforwardOverRingCompRestrictScalarsIso :
 
 /-! ### Quasi-coherence -/
 
-/-- **`Φ` carries `D_QCoh(𝒪_X)` into `D_QCoh(f_* 𝒪_X)`.**  Let `f` be affine and let `E` have
-quasi-coherent cohomology sheaves.  Then the cohomology sheaves of `Φ E` are quasi-coherent as
-modules over `f_* 𝒪_X`.
-
-Restriction of scalars commutes with cohomology, being exact, so the scalar restriction of
-`H^i(Φ E)` is `H^i(Rf_* E)`, which is quasi-coherent by part (1) of [Stacks, Tag 08D5] for an
-affine morphism; quasi-coherence then descends through the scalar restriction by
-[Stacks, Tag 01SB]. -/
+/-- Let `f` be affine and let `E` have quasi-coherent cohomology sheaves. Then the cohomology
+sheaves of `Φ E` are quasi-coherent modules over `f_* 𝒪_X`. -/
 theorem isQuasicoherent_homologyFunctor_derivedPushforwardOverRing_of_isAffineHom
     [IsAffineHom f] (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -384,9 +239,7 @@ theorem isQuasicoherent_homologyFunctor_derivedPushforwardOverRing_of_isAffineHo
     (AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_isAffineHom
       f E hcoh i)
 
-/-- **`Φ` as a functor between the quasi-coherent derived categories**, for `f` affine: the
-restriction of `Φ : D(𝒪_X) ⥤ D(f_* 𝒪_X)` to the full subcategories of objects with
-quasi-coherent cohomology. -/
+/-- The restriction `D_QCoh(𝒪_X) ⥤ D_QCoh(f_* 𝒪_X)` of `Φ`, for `f` affine. -/
 def derivedQuasicoherentPushforwardOverRing [IsAffineHom f] :
     (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).FullSubcategory ⥤
@@ -396,11 +249,9 @@ def derivedQuasicoherentPushforwardOverRing [IsAffineHom f] :
     (ObjectProperty.ι (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)) ⋙
       derivedPushforwardOverRing.{w} f)
-    (fun E i => isQuasicoherent_homologyFunctor_derivedPushforwardOverRing_of_isAffineHom.{w}
+    (fun E i ↦ isQuasicoherent_homologyFunctor_derivedPushforwardOverRing_of_isAffineHom.{w}
       f E.obj E.property i)
 
 end Factorisation
 
 end DCAG.AlgebraicGeometry.DerivedAffinePushforward
-
-end

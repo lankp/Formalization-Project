@@ -2,30 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.TensorProductCompatibility
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
-public import Mathlib.CategoryTheory.Localization.Prod
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 
 /-!
-# Derived pullback is monoidal
+# Derived pullback commutes with derived tensor products
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  Stacks 079U is the canonical
-bifunctorial isomorphism
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. There is a canonical isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L`, natural in `K` and `L` in `D(O_Y)`. For K-flat complexes it is
+given by the isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)`, and `D(O_Y)` is a localization of
+the K-flat complexes.
 
-`Lf^*(K ⊗^L_{𝒪_Y} L) ≅ Lf^*K ⊗^L_{𝒪_X} Lf^*L`
+## Main definitions
 
-for `K, L ∈ D(𝒪_Y)`.
+* `DCAG.Cohomology.DerivedPullbackTensor.leftComparison`,
+  `DCAG.Cohomology.DerivedPullbackTensor.rightComparison`: the morphisms from `Lf^*(K ⊗^L L)` and
+  from `Lf^* K ⊗^L Lf^* L` to `f^* Tot(K ⊗ L)`, for complexes `K` and `L`.
+* `DCAG.Cohomology.DerivedPullbackTensor.modelComparison`: the isomorphism for K-flat complexes.
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso`: the isomorphism.
+
+## Main results
+
+* `DCAG.Cohomology.DerivedPullbackTensor.kFlatQPair_isLocalization`: the category `D(O_Y) × D(O_Y)`
+  is a localization of the pairs of K-flat complexes.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
 @[expose] public section
@@ -40,27 +49,17 @@ universe u
 
 noncomputable section
 
-/-! ### The transport of a total complex, in bifunctor form -/
+/-! ### The image of a total complex under a functor -/
 
 section Transport
 
--- Only `Preadditive` is assumed, which is all a total complex needs.  Under `[Abelian A]` the
--- `HasMapBifunctor` binders would reach their zero morphisms through `Abelian.toPreadditive`,
--- which differs syntactically from the `Preadditive` of the concrete `HasMapBifunctor`
--- instances, and the kernel re-checks that mismatch, about 0.6 s, at each use site (#1226).
 variable {A B : Type*} [Category A] [Category B] [Preadditive A] [Preadditive B]
   (F : A ⥤ A ⥤ A) (G : B ⥤ B ⥤ B) (P : A ⥤ B)
   [F.Additive] [∀ Z, (F.obj Z).Additive] [G.Additive] [∀ Z, (G.obj Z).Additive] [P.Additive]
   [∀ K L : CochainComplex A ℤ, HomologicalComplex.HasMapBifunctorReg K L F (ComplexShape.up ℤ)]
   [∀ K L : CochainComplex B ℤ, HomologicalComplex.HasMapBifunctorReg K L G (ComplexShape.up ℤ)]
 
-/-- `Tot(F(-, -))`, the total complex of a bifunctor, as a functor on *pairs* of cochain
-complexes.  Writing it on the product category rather than in curried form is what makes
-naturality in both variables a single statement.
-
-It is a reducible `def` of `Functor.map₂HomologicalComplexReg` rather than an `abbrev` of
-Mathlib's `Functor.map₂HomologicalComplex`, so that the kernel compares two spellings of it, and
-of its values, argument by argument instead of evaluating `F`. -/
+/-- The total complex `Tot(F(K, L))` of a bifunctor `F`, as a functor on pairs of complexes. -/
 @[reducible] def totalComplexPair :
     CochainComplex A ℤ × CochainComplex A ℤ ⥤ CochainComplex A ℤ :=
   Functor.uncurry.obj (F.map₂HomologicalComplexReg (ComplexShape.up ℤ) (ComplexShape.up ℤ)
@@ -89,24 +88,17 @@ variable
   (hε₂ : ∀ (a : A) {b b' : A} (v : b ⟶ b'),
     P.map ((F.obj a).map v) ≫ (ε a b').hom = (ε a b).hom ≫ (G.obj (P.obj a)).map (P.map v))
 
-/-- **The transport of a total complex along a functor, as an isomorphism of bifunctors.**
-If the additive functor `P` carries `F` to `G` degreewise, by isomorphisms `ε` natural in
-each variable, and preserves the antidiagonal coproducts occurring in a total complex, then
-
-`P(Tot(F(K, L))) ≅ Tot(G(P K, P L))`
-
-naturally in the pair `(K, L)`.  The components are
-`CategoryTheory.Functor.mapBifunctorTotalIso` and the naturality is
-`CategoryTheory.Functor.mapBifunctorTotalIso_hom_naturality`; the content of this
-declaration is that the two assemble into a morphism of bifunctors. -/
+/-- Let `P` be an additive functor that carries `F` to `G` by natural isomorphisms
+`P(F(A, B)) ≅ G(P A, P B)`, and that preserves the coproducts in a total complex. This is the
+natural isomorphism `P(Tot(F(K, L))) ≅ Tot(G(P K, P L))`. -/
 def totalComplexPairTransport :
     totalComplexPair F ⋙ P.mapHomologicalComplex (ComplexShape.up ℤ) ≅
       (P.mapHomologicalComplex (ComplexShape.up ℤ)).prod
           (P.mapHomologicalComplex (ComplexShape.up ℤ)) ⋙ totalComplexPair G :=
   NatIso.ofComponents
-    (fun KL => CategoryTheory.Functor.mapBifunctorTotalIso F G P P P ε
+    (fun KL ↦ CategoryTheory.Functor.mapBifunctorTotalIso F G P P P ε
       (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) hε₁ hε₂ KL.1 KL.2)
-    (fun {KL KL'} g => by
+    (fun {KL KL'} g ↦ by
       have hA : (totalComplexPair F ⋙ P.mapHomologicalComplex (ComplexShape.up ℤ)).map g =
           (P.mapHomologicalComplex (ComplexShape.up ℤ)).map
             (HomologicalComplex.mapBifunctorMapReg g.1 g.2 F (ComplexShape.up ℤ)) :=
@@ -126,20 +118,6 @@ end Transport
 
 attribute [local instance] modulePullback_preservesAntidiagonalCoproducts
 
--- The pullback/pushforward development and the tensor-product development name the structure
--- sheaf of a ringed space differently, by `structureSheafRing` and by
--- `DCAG.SheafOfModules.Tensor.ringSheaf`.  The two are the same sheaf of rings by `rfl`, and
--- a statement mixing them — which every statement here does, since the derived pullback is
--- named at one spelling and the derived tensor product at the other — is not type-correct at
--- `implicit` transparency unless both are unfolded there.  `structureSheafRing` is
--- `@[instance_reducible]` and so already is, but its reduct stops at an explicit-constructor
--- projection while `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`, so
--- the Mathlib definitions bridging those also have to unfold here; `modulePullback` needs the
--- attribute for the same reason.  `Tensor.ringSheaf` takes a
--- `Sheaf (Opens.grothendieckTopology X.carrier) CommRingCat` while `X.sheaf` is a
--- `TopCat.Sheaf CommRingCat X.carrier`, so `TopCat.Sheaf` and the `TopCat.Presheaf.IsSheaf` of
--- its sheaf condition have to unfold too.  Without all of this `dsimp` silently does nothing and
--- the subsequent rewrite reports that it did not find a pattern the goal visibly contains.
 attribute [local implicit_reducible] DCAG.KFlat.modulePullback structureSheafRing
   DCAG.SheafOfModules.Tensor.ringSheaf
   CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
@@ -147,8 +125,8 @@ attribute [local implicit_reducible] DCAG.KFlat.modulePullback structureSheafRin
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The degreewise pullback of cochain complexes of modules, `f^*`, at the spelling of the
-tensor product of sheaves of modules. -/
+/-- The degreewise pullback `f^*` of complexes of modules. It is reducible since it only abbreviates
+the functor on complexes induced by `f^*`. -/
 abbrev pullbackComplex :
     CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ ⥤
       CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X) ℤ :=
@@ -165,13 +143,8 @@ instance hasTotal_mapBicomplex_modulePullback
           (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)) (ComplexShape.up ℤ) :=
   inferInstance
 
-/-- **The comparison of total tensor complexes, as an isomorphism of bifunctors** on cochain
-complexes of `𝒪_Y`-modules:
-
-`f^*Tot(K ⊗_{𝒪_Y} L) ≅ Tot(f^*K ⊗_{𝒪_X} f^*L)`,
-
-natural in the pair `(K, L)`.  This is `totalComplexPairTransport` at the degreewise
-comparison of Stacks 01CD, so its value at a pair is `pullbackTensorComplexIsoOfIsIso`. -/
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)`, natural in the pair of complexes `(K, L)`
+of `O_Y`-modules. -/
 def pullbackTensorComplexNatIso :
     totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf) ⋙
         pullbackComplex f ≅
@@ -180,20 +153,16 @@ def pullbackTensorComplexNatIso :
   totalComplexPairTransport (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
     (DCAG.KFlat.modulePullback f)
-    (comparisonAppIso f) (fun {_ _} w B => comparisonAppIso_naturality_left f w B)
-    (fun A {_ _} w => comparisonAppIso_naturality_right f A w)
+    (comparisonAppIso f) (fun {_ _} w B ↦ comparisonAppIso_naturality_left f w B)
+    (fun A {_ _} w ↦ comparisonAppIso_naturality_right f A w)
 
-/-! ### The derived pullback of a complex, as a natural transformation -/
+/-! ### The comparison of derived and degreewise pullback -/
 
 section Derived
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The comparison `Lf^*(QM) ⟶ Q(f^*M)`, as a morphism of functors on cochain complexes.**
-It is the comparison of the left-derived functor `Lf^*` with the degreewise pullback, with the
-`Q` versus `Qh ∘ quotient` bridge `DerivedCategory.quotientCompQhIso` inserted at both ends
-and Mathlib's `CategoryTheory.Functor.mapHomotopyCategoryFactors` identifying the degreewise
-pullback on the homotopy category with the degreewise pullback of complexes. -/
+/-- The comparison `Lf^*(Q M) ⟶ Q(f^* M)`, as a natural transformation of functors on complexes. -/
 def derivedPullbackNatTrans :
     DerivedCategory.Q ⋙ DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f ⟶
       pullbackComplex f ⋙ DerivedCategory.Q :=
@@ -205,11 +174,7 @@ def derivedPullbackNatTrans :
       (ComplexShape.up ℤ)).hom DerivedCategory.Qh ≫
     Functor.whiskerLeft (pullbackComplex f) (DerivedCategory.quotientCompQhIso _).hom
 
-/-- **A K-flat complex computes the derived pullback**: at a K-flat complex the comparison
-`Lf^*(QM) ⟶ Q(f^*M)` is invertible.  The two bridges and
-`CategoryTheory.Functor.mapHomotopyCategoryFactors` are isomorphisms unconditionally, and the
-middle factor is
-`DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat`. -/
+/-- The comparison `Lf^*(Q M) ⟶ Q(f^* M)` is an isomorphism for each K-flat complex `M`. -/
 theorem isIso_derivedPullbackNatTrans_app
     (K : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K) :
@@ -220,7 +185,7 @@ theorem isIso_derivedPullbackNatTrans_app
     Functor.whiskerLeft_app]
   infer_instance
 
-/-! ### The two comparisons into the ordinary total tensor complex -/
+/-! ### The morphisms to the pullback of the total tensor product -/
 
 section Comparisons
 
@@ -229,13 +194,8 @@ variable [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The canonical map from the derived tensor product to the ordinary total tensor
-complex**, as a morphism of functors on pairs of cochain complexes of `𝒪_Z`-modules:
-
-`QK ⊗^L_{𝒪_Z} QL ⟶ Q(Tot(K ⊗_{𝒪_Z} L))`.
-
-Its components are the `toTensor` field of Stacks 06YU and its naturality is the
-`toTensor_naturality` field. -/
+/-- The canonical morphism `K ⊗^L L ⟶ Tot(K ⊗ L)`, as a natural transformation of functors on pairs
+of complexes of `O_Z`-modules. -/
 def derivedToTensorNatTrans (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] :
@@ -256,7 +216,8 @@ def derivedToTensorNatTrans (Z : RingedSpace.{u, u})
       (totalComplexPair_map (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)
         g.1 g.2).symm)
 
-/-- The functor `(K, L) ↦ Lf^*(K ⊗^L_{𝒪_Y} L)` on `D(𝒪_Y) × D(𝒪_Y)`. -/
+/-- The functor `(K, L) ↦ Lf^*(K ⊗^L L)` on `D(O_Y) × D(O_Y)`. It is reducible since it only
+abbreviates a composite of functors. -/
 abbrev pullbackOfTensor :
     DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ×
         DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ⥤
@@ -264,7 +225,8 @@ abbrev pullbackOfTensor :
   Functor.uncurry.obj (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf) ⋙
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f
 
-/-- The functor `(K, L) ↦ Lf^*K ⊗^L_{𝒪_X} Lf^*L` on `D(𝒪_Y) × D(𝒪_Y)`. -/
+/-- The functor `(K, L) ↦ Lf^* K ⊗^L Lf^* L` on `D(O_Y) × D(O_Y)`. It is reducible since it only
+abbreviates a composite of functors. -/
 abbrev tensorOfPullbacks :
     DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ×
         DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ⥤
@@ -273,9 +235,8 @@ abbrev tensorOfPullbacks :
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) ⋙
     Functor.uncurry.obj (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf)
 
-/-- The comparison of `Lf^*(K ⊗^L_{𝒪_Y} L)` with `Q(f^*Tot(K ⊗_{𝒪_Y} L))`: first the
-canonical map to the ordinary total tensor complex on `Y`, then the derived pullback of a
-complex. -/
+/-- The morphism `Lf^*(K ⊗^L L) ⟶ Lf^* Tot(K ⊗ L) ⟶ f^* Tot(K ⊗ L)`, natural in the complexes `K`
+and `L`. -/
 def leftComparison :
     DerivedCategory.Q.prod DerivedCategory.Q ⋙ pullbackOfTensor f ⟶
       totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf) ⋙
@@ -286,9 +247,8 @@ def leftComparison :
       (totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf))
       (derivedPullbackNatTrans f)
 
-/-- The comparison of `Lf^*K ⊗^L_{𝒪_X} Lf^*L` with `Q(f^*Tot(K ⊗_{𝒪_Y} L))`: the derived
-pullback of each factor, then the canonical map to the ordinary total tensor complex on `X`,
-then the comparison of total complexes of Stacks 01CD. -/
+/-- The morphism `Lf^* K ⊗^L Lf^* L ⟶ f^* K ⊗^L f^* L ⟶ Tot(f^* K ⊗ f^* L) ≅ f^* Tot(K ⊗ L)`,
+natural in the complexes `K` and `L`. -/
 def rightComparison :
     DerivedCategory.Q.prod DerivedCategory.Q ⋙ tensorOfPullbacks f ⟶
       totalComplexPair (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf) ⋙
@@ -300,12 +260,10 @@ def rightComparison :
         (derivedToTensorNatTrans X) ≫
       Functor.whiskerRight (pullbackTensorComplexNatIso f).inv DerivedCategory.Q
 
-/-! ### The comparison on K-flat representatives -/
+/-! ### The isomorphism for K-flat complexes -/
 
-/-- **On a pair of K-flat complexes the left comparison is invertible.**  The canonical map to
-the ordinary total tensor complex is the K-flat comparison of Stacks 06YU there, and
-`Tot(K ⊗_{𝒪_Y} L)` is itself K-flat by Stacks 079R, so the derived pullback of a complex
-computes it. -/
+/-- For K-flat complexes `K` and `L`, the morphism `Lf^*(K ⊗^L L) ⟶ f^* Tot(K ⊗ L)` is an
+isomorphism. -/
 theorem isIso_leftComparison_app
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -321,10 +279,8 @@ theorem isIso_leftComparison_app
     Y.sheaf).toTensor_eq_comparison K L hK hL]
   exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ (Iso.isIso_hom _)) h
 
-/-- **On a pair of K-flat complexes the right comparison is invertible.**  Each derived
-pullback is computed by the degreewise pullback, those are K-flat by Stacks 06YC, and the
-canonical map to the ordinary total tensor complex on `X` is the K-flat comparison of Stacks
-06YU there. -/
+/-- For K-flat complexes `K` and `L`, the morphism `Lf^* K ⊗^L Lf^* L ⟶ f^* Tot(K ⊗ L)` is an
+isomorphism. -/
 theorem isIso_rightComparison_app
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -338,9 +294,6 @@ theorem isIso_rightComparison_app
       ((derivedPullbackNatTrans f).app K ×ₘ (derivedPullbackNatTrans f).app L) := by
     rw [isIso_prod_iff]
     exact ⟨h₁, h₂⟩
-  -- The instance is named rather than searched for.  `inferInstanceAs` here sends instance
-  -- search over the components of `pullbackTensorComplexNatIso`, and every `IsIso` instance it
-  -- tries is unified against that term, costing about 278 s of elaboration for this one `have`.
   have hcx : IsIso ((pullbackTensorComplexNatIso f).inv.app (K, L)) :=
     ((pullbackTensorComplexNatIso f).app (K, L)).isIso_inv
   dsimp only [rightComparison, NatTrans.comp_app, Functor.whiskerRight_app,
@@ -350,9 +303,8 @@ theorem isIso_rightComparison_app
   exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hpair)
     (IsIso.comp_isIso' (Iso.isIso_hom _) (@Functor.map_isIso _ _ _ _ _ _ _ _ hcx))
 
-/-- **Stacks 079U on K-flat representatives.**  Both comparisons into `Q(f^*Tot(K ⊗ L))` are
-invertible on a pair of K-flat complexes, so they compose to the pullback-tensor isomorphism
-`Lf^*(QK ⊗^L QL) ≅ Lf^*(QK) ⊗^L Lf^*(QL)` there. -/
+/-- For K-flat complexes `K` and `L`, the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` given by
+the two isomorphisms with `f^* Tot(K ⊗ L)`. -/
 def modelComparison
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -363,14 +315,8 @@ def modelComparison
   haveI := isIso_rightComparison_app f K L hK hL
   asIso ((leftComparison f).app (K, L)) ≪≫ (asIso ((rightComparison f).app (K, L))).symm
 
-/-- **A naturality square for an isomorphism presented as `l ≫ inv r`**, from the naturality
-squares of `l` and of `r` over a common map `m` of the shared target.
-
-Stated abstractly and applied by unification.  The conclusion mentions the isomorphisms only
-through `Iso.hom`, so matching it against the concrete goal is first order and the descriptions
-`he`, `he'` determine every other argument; nothing is unfolded during unification.  Unfolding
-`DCAG.Cohomology.DerivedPullbackTensor.modelComparison` in the concrete goal with `dsimp only`
-instead makes the simplifier traverse the whole statement, which takes about 275 s. -/
+/-- Let `e = l ≫ r⁻¹` and `e' = l' ≫ r'⁻¹` be isomorphisms. If `l` and `r` are natural for morphisms
+`u`, `v` and `m`, then so is `e` for `u` and `v`. -/
 private lemma hom_comp_inv_naturality {C : Type*} [Category C] {V V' W W' Z Z' : C}
     {e : V ≅ W} {e' : V' ≅ W'} {u : V ⟶ V'} {v : W ⟶ W'} {m : Z ⟶ Z'}
     {l : V ⟶ Z} {r : W ⟶ Z} {l' : V' ⟶ Z'} {r' : W' ⟶ Z'} [IsIso r] [IsIso r']
@@ -417,29 +363,28 @@ theorem modelComparison_naturality
     (rightComparison f).naturality (a ×ₘ b)
   exact hom_comp_inv_naturality he he' hl hr
 
-/-! ### Descent along the K-flat localization -/
+/-! ### The isomorphism on the derived category -/
 
-/-- The K-flat objects of the homotopy category of `𝒪_Y`-modules, viewed in `D(𝒪_Y)`.  By
-Stacks 06YS this is a localization of the K-flat objects at the quasi-isomorphisms between
-them, which is what a transformation of functors on `D(𝒪_Y)` descends along. -/
+/-- The functor from the K-flat objects of the homotopy category of `O_Y`-modules to `D(O_Y)`. It is
+reducible since it only abbreviates `kFlatQ` for the tensor product. -/
 abbrev kFlatQY :=
   CochainComplex.KFlatBifunctor.kFlatQ
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
 
-/-- Pairs of K-flat objects of the homotopy category, viewed in `D(𝒪_Y) × D(𝒪_Y)`. -/
+/-- The functor from pairs of K-flat objects of the homotopy category to `D(O_Y) × D(O_Y)`. It is
+reducible since it only abbreviates a product of functors. -/
 abbrev kFlatQPair := (kFlatQY (Y := Y)).prod (kFlatQY (Y := Y))
 
-/-- The quasi-isomorphisms between pairs of K-flat objects. -/
+/-- The quasi-isomorphisms between pairs of K-flat objects. It is reducible since it only
+abbreviates a product of morphism properties. -/
 abbrev kFlatQuasiIsoPair :=
   (CochainComplex.KFlatBifunctor.kFlatQuasiIso
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).prod
     (CochainComplex.KFlatBifunctor.kFlatQuasiIso
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf))
 
-/-- **`D(𝒪_Y) × D(𝒪_Y)` is the localization of the pairs of K-flat objects at the
-quasi-isomorphisms.**  A localization of a product of categories is the product of the
-localizations, and each factor is
-the instance `CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions`. -/
+/-- The category `D(O_Y) × D(O_Y)` is the localization of the pairs of K-flat objects at the
+quasi-isomorphisms. -/
 theorem kFlatQPair_isLocalization :
     (kFlatQPair (Y := Y)).IsLocalization (kFlatQuasiIsoPair (Y := Y)) := by
   have : (CochainComplex.KFlatBifunctor.kFlatQuasiIso
@@ -447,9 +392,8 @@ theorem kFlatQPair_isLocalization :
     infer_instance
   exact Functor.IsLocalization.prod (kFlatQY (Y := Y)) _ (kFlatQY (Y := Y)) _
 
-/-- The image in `D(𝒪_Y) × D(𝒪_Y)` of a pair of K-flat objects of the homotopy category is
-the image of the underlying pair of complexes: the `Q` versus `Qh ∘ quotient` bridge, in both
-variables. -/
+/-- The image in `D(O_Y) × D(O_Y)` of a pair of K-flat objects of the homotopy category is the image
+of the underlying pair of complexes. -/
 def kFlatQPairIso (M : (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory ×
     (CochainComplex.KFlatBifunctor.kFlatObjects
@@ -484,10 +428,8 @@ theorem kFlatQPairIso_naturality {M N : (CochainComplex.KFlatBifunctor.kFlatObje
   · exact qh_map_comp_quotientCompQhIso_hom g.1.hom
   · exact qh_map_comp_quotientCompQhIso_hom g.2.hom
 
-/-- Conjugating an isomorphism of values by isomorphisms of the objects preserves a
-naturality square.  This is the step that carries the comparison from the chosen cochain
-representatives of a pair of K-flat objects to the images of those objects in the derived
-category. -/
+/-- The conjugate of an isomorphism by natural isomorphisms of its source and target is natural if
+the isomorphism is. -/
 lemma naturality_transport {C E : Type*} [Category C] [Category E]
     (F G : C ⥤ E) {Z₁ Z₂ Z₁' Z₂' : C} (e₁ : Z₁ ≅ Z₁') (e₂ : Z₂ ≅ Z₂')
     (a : F.obj Z₁' ≅ G.obj Z₁') (b : F.obj Z₂' ≅ G.obj Z₂')
@@ -504,19 +446,16 @@ lemma naturality_transport {C E : Type*} [Category C] [Category E]
   rw [← F.map_comp_assoc, hu, F.map_comp_assoc, reassoc_of% hv, ← G.map_comp, ← G.map_comp,
     hui]
 
-/-- **Stacks 079U on K-flat representatives, as an isomorphism of functors** on pairs of
-K-flat objects of the homotopy category of `𝒪_Y`-modules.  Its value at a pair is
-`modelComparison`, transported along the `Q` versus `Qh ∘ quotient` bridge; its naturality in
-homotopy classes is `modelComparison_naturality` at any cochain representatives of those
-classes. -/
+/-- The isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L`, natural in the pair of K-flat objects
+`(K, L)` of the homotopy category. -/
 def modelsComparison :
     kFlatQPair (Y := Y) ⋙ pullbackOfTensor f ≅
       kFlatQPair (Y := Y) ⋙ tensorOfPullbacks f :=
   NatIso.ofComponents
-    (fun M => (pullbackOfTensor f).mapIso (kFlatQPairIso M) ≪≫
+    (fun M ↦ (pullbackOfTensor f).mapIso (kFlatQPairIso M) ≪≫
       modelComparison f M.1.obj.as M.2.obj.as M.1.property M.2.property ≪≫
         ((tensorOfPullbacks f).mapIso (kFlatQPairIso M)).symm)
-    (fun {M N} g => by
+    (fun {M N} g ↦ by
       refine naturality_transport _ _ (kFlatQPairIso M) (kFlatQPairIso N)
         (modelComparison f M.1.obj.as M.2.obj.as M.1.property M.2.property)
         (modelComparison f N.1.obj.as N.2.obj.as N.1.property N.2.property)
@@ -526,21 +465,8 @@ def modelsComparison :
 
 attribute [local instance] kFlatQPair_isLocalization
 
-/-- **Stacks 079U: derived pullback is monoidal.**  For a morphism of ringed spaces
-`f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` there is a canonical isomorphism
-
-`Lf^*(K ⊗^L_{𝒪_Y} L) ≅ Lf^*K ⊗^L_{𝒪_X} Lf^*L`,
-
-bifunctorial in `K, L ∈ D(𝒪_Y)`.
-
-It is constructed the way the source constructs it.  On K-flat representatives both sides are
-computed by ordinary total tensor complexes — the K-flat comparison of Stacks 06YU and the
-fact that a K-flat complex computes `Lf^*` — and there the comparison is the degreewise
-isomorphism `f^*(K^p ⊗_{𝒪_Y} L^q) ≅ f^*K^p ⊗_{𝒪_X} f^*L^q` of Stacks 01CD assembled on total
-complexes.  Since `D(𝒪_Y)` is the localization of the K-flat objects of the homotopy category
-at the quasi-isomorphisms (Stacks 06YS), the product of two copies of that localization
-descends the comparison from K-flat representatives to all of `D(𝒪_Y) × D(𝒪_Y)`, which is
-what makes the statement bifunctorial. -/
+/-- For a morphism `f : X ⟶ Y` of ringed spaces, the canonical isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L`, natural in `K` and `L` in `D(O_Y)`. See [Stacks, Tag 079U]. -/
 @[stacks 079U]
 def derivedPullbackTensorIso : pullbackOfTensor f ≅ tensorOfPullbacks f :=
   Localization.liftNatIso (kFlatQPair (Y := Y)) (kFlatQuasiIsoPair (Y := Y)) _ _ _ _

@@ -13,11 +13,10 @@ public import SchemeTheory.Divisors.AssociatedPoints.Depth
 public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
 public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.Divisors.WeakAssPushforward
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
 public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 
 /-!
 # Hartogs extension for coherent sheaves of depth at least two

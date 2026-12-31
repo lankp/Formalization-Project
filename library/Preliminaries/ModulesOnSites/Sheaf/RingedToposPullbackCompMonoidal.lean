@@ -2,40 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackCompMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.Categories.Adjunction.ConjugateCompTransfer
 public import Preliminaries.Categories.Adjunction.TransportEquivalence
+public import Preliminaries.Categories.Adjunction.UniqueComp
 public import Preliminaries.Categories.Monoidal.ConjugateOplax
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorComplex
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorNaturality
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackCoherence
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardCompMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardIsoSections
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
 
 /-!
-# The pullback along a composite of morphisms of ringed topoi is monoidal
-
-Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` and `g : (Sh(D), O_D) ⟶ (Sh(E), O_E)` be morphisms of
-ringed topoi and `c : (g ∘ f)^* ≅ g^* ⋙ f^*` the compositor of pullbacks. The comparison
-`δ_h : h^*(A ⊗ B) ≅ h^*A ⊗ h^*B` of pullback with tensor product is compatible with `c`:
-
-`f^*(δ_g) ≫ δ_f ≫ (c⁻¹ ⊗ c⁻¹) = c⁻¹ ≫ δ_{g ∘ f}`.
-
-## Main results
-
-* `conjugateEquiv_pullbackModulesCompIso_hom_eq_pushforwardModulesCompIsoToModulesHom`:
-  the conjugate of the compositor under the pullback-pushforward adjunctions is the comparison
-  of direct images `DCAG.Sheaves.RingedToposModules.pushforwardModulesCompIso`.
-* `AlgebraicGeometry.RingedToposHom.pullbackTensorIso_hom_app_comp`: the compatibility of the
-  tensor comparison of pullbacks with the compositor.
+# The isomorphism `(g ∘ f)^* ≅ f^* g^*` is monoidal
 
 ## References
 
-* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
 * [Stacks Project, Tag 03D8](https://stacks.math.columbia.edu/tag/03D8)
+* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +37,7 @@ namespace DCAG.CategoryTheory
 
 variable {C₀ C₁ C₂ : Type*} [Category C₀] [Category C₁] [Category C₂]
 
-/-- The conjugate of a transformation into a composite of left adjoints, after the right adjoints
-of the three adjunctions are changed along isomorphisms. -/
+/-- The conjugate of a transformation after a change of the right adjoints along isomorphisms. -/
 theorem conjugateEquiv_comp_ofNatIsoRight {F : C₀ ⥤ C₁} {G G' : C₁ ⥤ C₀} {H : C₁ ⥤ C₂}
     {I I' : C₂ ⥤ C₁} {L : C₀ ⥤ C₂} {R R' : C₂ ⥤ C₀} (a : F ⊣ G) (b : H ⊣ I) (c : L ⊣ R)
     (j : G ≅ G') (i : I ≅ I') (k : R ≅ R') (α : L ⟶ F ⋙ H) :
@@ -80,8 +70,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}} {Z : RingedTo
 
 omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse identification of the two direct images of sheaves of modules is the identity on
-underlying sheaves of sets. -/
+/-- The inverse of the isomorphism of the two direct images is the identity on the sheaves of sets.
+-/
 lemma moduleSheafFunctor_map_toModulesPushforwardIso_inv_app_eq_id
     (M : SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))) :
     (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))).map
@@ -89,17 +79,16 @@ lemma moduleSheafFunctor_map_toModulesPushforwardIso_inv_app_eq_id
       𝟙 (f.toToposHom.pushforward.obj
         (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)) M)) := rfl
 
-/-- The comparison of direct images of sheaves of modules along the composite `g ∘ f`, attached
-to the identification of the underlying direct images on the nose. -/
+/-- The isomorphism `g_* f_* ≅ (g ∘ f)_*`. -/
 abbrev pushforwardModulesCompIsoToModulesHom :
     DCAG.Sheaves.RingedToposModules.pushforwardModules f.toModulesHom ⋙
         DCAG.Sheaves.RingedToposModules.pushforwardModules g.toModulesHom ≅
       DCAG.Sheaves.RingedToposModules.pushforwardModules (g.comp f).toModulesHom :=
   DCAG.Sheaves.RingedToposModules.pushforwardModulesCompIso f.toModulesHom g.toModulesHom
     (g.comp f).toModulesHom (Iso.refl _)
-    ((Category.comp_id _).trans (comp_fSharpRing_underlying g f).symm)
+    ((Category.comp_id _).trans (comp_structureRingMap_underlying g f).symm)
 
-/-- The underlying sheaf of the double direct image of a sheaf of modules. -/
+/-- The sheaf of sets of `g_* f_* M`. -/
 private abbrev pushforwardCompObj
     (M : SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))) :=
   g.toToposHom.pushforward.obj
@@ -107,8 +96,7 @@ private abbrev pushforwardCompObj
       (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O)) M))
 
 omit [HasSheafify Z.J AddCommGrpCat.{w}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The conjugate of the compositor of pullbacks under the pullback-pushforward adjunctions is
-the comparison of direct images along the composite. -/
+/-- The isomorphisms `(g ∘ f)^* ≅ f^* g^*` and `g_* f_* ≅ (g ∘ f)_*` are conjugate. -/
 theorem conjugateEquiv_pullbackModulesCompIso_hom_eq_pushforwardModulesCompIsoToModulesHom :
     conjugateEquiv
         ((DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules g.toModulesHom).comp
@@ -150,13 +138,13 @@ theorem conjugateEquiv_pullbackModulesCompIso_hom_eq_pushforwardModulesCompIsoTo
 
 section Monoidal
 
-/-- Replacing the last factor of a composite of four morphisms. -/
+/-- The last of four morphisms may be replaced by an equal one. -/
 private lemma comp₃_congr {C : Type*} [Category C] {P Q R S T : C}
     {a : P ⟶ Q} {b : Q ⟶ R} {c : R ⟶ S} {t t' : S ⟶ T} (h : t = t') :
     a ≫ b ≫ c ≫ t = a ≫ b ≫ c ≫ t' := by
   rw [h]
 
-/-- Moving an isomorphism across an identity of composites. -/
+/-- An isomorphism may be moved to the other side of an equation. -/
 private lemma eq_comp_of_comp_eq_comp_of_hom_inv {C : Type*} [Category C] {P Q R S T : C}
     {a : P ⟶ Q} {b : Q ⟶ R} {c : R ⟶ S} {d : P ⟶ T} {e : T ⟶ S} {e' : S ⟶ T}
     (h : a ≫ b ≫ c = d ≫ e) (he : e ≫ e' = 𝟙 _) : d = a ≫ b ≫ c ≫ e' := by
@@ -174,9 +162,7 @@ instance isMonoidal_conjugateEquiv_pullbackModulesCompIso_hom :
   rw [conjugateEquiv_pullbackModulesCompIso_hom_eq_pushforwardModulesCompIsoToModulesHom]
   exact DCAG.Sheaves.RingedToposModules.isMonoidal_pushforwardModulesCompIso_hom _ _ _ _ _
 
-/-- The tensor comparison of pullbacks is compatible with the compositor, at the monoidal
-spelling: the compositor `(g ∘ f)^* ⟶ g^* ⋙ f^*` carries the comparison for `g ∘ f` to the composite
-comparison `f^*(δ_g) ≫ δ_f`. -/
+/-- The isomorphism `(g ∘ f)^* ≅ f^* g^*` respects tensor products. -/
 theorem pullbackModulesCompIso_hom_app_tensor_comp_δ
     (A B : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf Z.O))) :
     (pullbackModulesCompIso f g).hom.app (A ⊗ B) ≫
@@ -194,9 +180,7 @@ theorem pullbackModulesCompIso_hom_app_tensor_comp_δ
     (pullbackModulesCompIso f g).hom A B
   rwa [Functor.OplaxMonoidal.comp_δ] at h
 
-/-- The tensor comparison of pullbacks is compatible with the compositor: the comparison for
-`g ∘ f` is the compositor, then `f^*` of the comparison for `g`, then the comparison for `f`,
-then the inverse compositor in each tensor factor. -/
+/-- `pullbackTensorIso` for `g ∘ f` in terms of those for `f` and `g`. -/
 theorem pullbackTensorIso_hom_app_comp
     (A B : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf Z.O))) :
     (DCAG.SheafOfModules.pullbackTensorIso (g.comp f).toModulesHom).hom.app (A, B) =
@@ -223,5 +207,3 @@ theorem pullbackTensorIso_hom_app_comp
 end Monoidal
 
 end AlgebraicGeometry.RingedToposHom
-
-end

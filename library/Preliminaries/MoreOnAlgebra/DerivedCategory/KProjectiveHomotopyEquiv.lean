@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/KProjectiveHomotopyEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -11,9 +11,10 @@ public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
 /-!
 # Isomorphic K-projective complexes are homotopy equivalent
 
-Two K-projective cochain complexes which become isomorphic in the derived category are
-homotopy equivalent: morphisms in the derived category out of a K-projective complex are
-morphisms in the homotopy category.
+## Main results
+
+* `CochainComplex.IsKProjective.nonempty_homotopyEquiv_of_iso`: K-projective complexes that are
+  isomorphic in the derived category are homotopy equivalent.
 -/
 
 @[expose] public noncomputable section
@@ -26,8 +27,8 @@ namespace CochainComplex.IsKProjective
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-/-- **An isomorphism in `D(C)` between K-projective complexes is a homotopy equivalence.** -/
-public theorem nonempty_homotopyEquiv_of_iso {K L : CochainComplex C ℤ} [K.IsKProjective]
+/-- K-projective complexes that are isomorphic in the derived category are homotopy equivalent. -/
+theorem nonempty_homotopyEquiv_of_iso {K L : CochainComplex C ℤ} [K.IsKProjective]
     [L.IsKProjective] (e : DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj L) :
     Nonempty (HomotopyEquiv K L) := by
   let e' : DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ _).obj K) ≅
@@ -43,5 +44,3 @@ public theorem nonempty_homotopyEquiv_of_iso {K L : CochainComplex C ℤ} [K.IsK
   exact ⟨HomotopyCategory.homotopyEquivOfIso ⟨f, g, h1, h2⟩⟩
 
 end CochainComplex.IsKProjective
-
-end

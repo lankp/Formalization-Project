@@ -2,47 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulePushforwardBaseScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
 public import SchemeTheory.TopologiesOnSchemes.BaseIdealMultiple
 
 /-!
-# The direct image of modules commutes with multiplication by scalars of the base
+# The direct image of modules and multiplication by functions of the base
 
-Let `A` be a ring and `f : X ⟶ Y` a morphism of algebraic spaces over `Spec A`.  Every element
-`a ∈ A` is a global function on `X` and on `Y`, by pulling it back along the structure morphisms
-of the étale charts (`AlgebraicGeometry.Space.baseRingHom`), and so acts on every `𝒪_X`-module
-and on every `𝒪_Y`-module.  The direct image `f_*` carries multiplication by `a` on an
-`𝒪_X`-module `𝓕` to multiplication by `a` on `f_*𝓕`.
-
-The sections of `f_*𝓕` over an étale chart `V` of `Y` are the limit of the sections of `𝓕` over
-the étale charts of `X` above `X ×_Y V`, and the chart projections of that limit carry the scalar
-action through the structure map `f♯` to the action of the pullbacks of functions on `V`.  The
-pullback of `a` along a chart of `Y` and then along the induced morphism of charts is the pullback
-of `a` along the composite, which is the structure morphism of the chart of `X`, all morphisms of
-charts being morphisms over `Spec A`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over a base, `F` an `𝒪_X`-module and `a` a
+function on the base. The direct image maps multiplication by `a` on `F` to multiplication by `a` on
+`f_* F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.moduleChartProjection_smul`: the chart projections of the sections of
-  a direct image are semilinear over the pullback of functions along the induced morphism of
-  charts.
-* `AlgebraicGeometry.Space.chartPullback_baseRingHom`: the pullback along a morphism of charts of
-  a scalar of the base, read on the target, is that scalar read on the source.
-* `AlgebraicGeometry.Space.modulePushforward_map_globalSmul_baseRingHom`: `f_*` carries
-  multiplication by `a ∈ A` to multiplication by `a`.
+* `AlgebraicGeometry.Space.moduleChartProjection_smul`: the projections from the sections of `f_* F`
+  to the sections of `F` over charts are semilinear.
+* `AlgebraicGeometry.Space.modulePushforward_map_globalSmul_pullbackToGlobalFunctions`: the
+  statement for functions on an object of the site.
+* `AlgebraicGeometry.Space.modulePushforward_map_globalSmul_baseRingHom`: the statement for
+  algebraic spaces over `Spec A`.
 
 ## References
 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
 @[expose] public noncomputable section
@@ -59,10 +51,8 @@ section General
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- **The chart projections of a direct image are semilinear.**  For an étale chart `V` of `Y`
-and an étale chart of `X` above `X ×_Y V`, the projection of the sections of `f_*𝓕` over `V` to
-the sections of `𝓕` over that chart carries the action of a function `r` on `V` to the action of
-its pullback along the induced morphism of charts. -/
+/-- Let `V` be an étale chart of `Y`. The projection from the sections of `f_* F` over `V` to the
+sections of `F` over a chart of `X` above `X ×_Y V` is semilinear for the pullback of functions. -/
 theorem moduleChartProjection_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
@@ -93,7 +83,8 @@ theorem moduleChartProjection_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 
     (chartPullback B S hS f V j r)
     ((moduleChartProjection B S hS f V j).app (moduleSetSheaf B S hS X F) x)
 
-/-- The chart projections of a direct image are natural in the module. -/
+/-- The projections from the sections of `f_* F` to the sections of `F` over charts are natural in
+`F`. -/
 theorem moduleChartProjection_modulePushforward_map (f : X ⟶ Y)
     {F F' : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ F') (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
@@ -104,10 +95,8 @@ theorem moduleChartProjection_modulePushforward_map (f : X ⟶ Y)
   Functor.natTrans_app_map_apply (moduleChartProjection B S hS f V j)
     ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map φ) x
 
-/-- **A pulled-back function pulls back to the pulled-back function.**  For `f : X ⟶ Y`,
-`h : Y ⟶ T` with `T` an object of the site and `x` a function on `T`, pulling the function
-`h^♯ x` on an étale chart `V` of `Y` back along the morphism of charts induced by an étale chart
-of `X` above `X ×_Y V` gives `(f ≫ h)^♯ x` on that chart. -/
+/-- For `f : X ⟶ Y`, `h : Y ⟶ T` and a function `x` on `T`, the pullback of `h^* x` to a chart of
+`X` is `(f ≫ h)^* x`. -/
 theorem chartPullback_pullbackToGlobalFunctions (f : X ⟶ Y) {T : BigFppfOver B S hS}
     (h : Y ⟶ schemeSpace T) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
@@ -128,10 +117,10 @@ theorem chartPullback_pullbackToGlobalFunctions (f : X ⟶ Y) {T : BigFppfOver B
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (yoneda.preimage (j.right.unop.1.hom ≫ (f ≫ h).hom))).op) x
   rw [← hg, Functor.map_comp, op_comp, Functor.map_comp]
-  rfl
+  exact (CommRingCat.comp_apply _ _ _).symm
 
-/-- The direct image carries multiplication by a global function `s` on `X` to multiplication by
-a global function `t` on `Y`, once `t` pulls back to `s` along every morphism of charts. -/
+/-- The direct image maps multiplication by a function `s` on `X` to multiplication by a function
+`t` on `Y` if `t` pulls back to `s` on charts. -/
 private theorem modulePushforward_map_globalSmul_of_chartPullback (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X.1 X.2)
     (s : DCAG.Cohomology.SiteModules.GlobalSectionRing
@@ -144,20 +133,18 @@ private theorem modulePushforward_map_globalSmul_of_chartPullback (f : X ⟶ Y)
     (modulePushforward B S hS f).map (DCAG.Cohomology.SiteModules.globalSmul _ s F) =
       DCAG.Cohomology.SiteModules.globalSmul _ t ((modulePushforward B S hS f).obj F) := by
   ext V y
-  refine moduleChartProjection_ext B S hS f V.unop (moduleSetSheaf B S hS X F) (fun j => ?_)
+  refine moduleChartProjection_ext B S hS f V.unop (moduleSetSheaf B S hS X F) (fun j ↦ ?_)
   refine (moduleChartProjection_modulePushforward_map B S hS f _ V.unop j y).trans ?_
   refine Eq.trans ?_ (moduleChartProjection_smul B S hS f F V.unop j _ y).symm
-  exact congrArg (fun r => HSMul.hSMul
+  exact congrArg (fun r ↦ HSMul.hSMul
     (α := (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj j.right)
     (β := F.val.obj j.right) (γ := F.val.obj j.right) r
     ((moduleChartProjection B S hS f V.unop j).app (moduleSetSheaf B S hS X F) y))
     (h V.unop j).symm
 
-/-- **The direct image commutes with multiplication by pulled-back functions.**  For
-`f : X ⟶ Y`, `h : Y ⟶ T` with `T` an object of the site, an `𝒪_X`-module `𝓕` and a function `x`
-on `T`, the direct image of multiplication by `(f ≫ h)^♯ x` on `𝓕` is multiplication by
-`h^♯ x` on `f_*𝓕`. -/
+/-- For `f : X ⟶ Y`, `h : Y ⟶ T` and a function `x` on `T`, the direct image maps multiplication by
+`(f ≫ h)^* x` on `F` to multiplication by `h^* x` on `f_* F`. -/
 theorem modulePushforward_map_globalSmul_pullbackToGlobalFunctions (f : X ⟶ Y)
     {T : BigFppfOver B S hS} (h : Y ⟶ schemeSpace T) (F : Modules.{u, u} B S hS X.1 X.2)
     (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
@@ -167,18 +154,17 @@ theorem modulePushforward_map_globalSmul_pullbackToGlobalFunctions (f : X ⟶ Y)
           (pullbackToGlobalFunctions B S hS X T (f ≫ h) x) F) =
       DCAG.Cohomology.SiteModules.globalSmul
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-        (pullbackToGlobalFunctions B S hS Y T h x) ((modulePushforward B S hS f).obj F) := by
-  exact modulePushforward_map_globalSmul_of_chartPullback B S hS f F _ _
-    (fun V j => chartPullback_pullbackToGlobalFunctions B S hS f h V j x)
+        (pullbackToGlobalFunctions B S hS Y T h x) ((modulePushforward B S hS f).obj F) :=
+  modulePushforward_map_globalSmul_of_chartPullback B S hS f F _ _
+    (fun V j ↦ chartPullback_pullbackToGlobalFunctions B S hS f h V j x)
 
 end General
 
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec (.of A)))
     {X Y : AlgebraicSpaces B (Spec (.of A)) hA}
 
-/-- **A scalar of the base pulls back to itself.**  Pulling the function `a` on an étale chart `V`
-of `Y` back along the morphism of charts induced by an étale chart of `X` above `X ×_Y V` gives
-the function `a` on that chart, because the morphism of charts is a morphism over `Spec A`. -/
+/-- For algebraic spaces over `Spec A`, the pullback of the function `a ∈ A` from a chart of `Y` to
+a chart of `X` is `a`. -/
 theorem chartPullback_baseRingHom (f : X ⟶ Y) (V : SmallEtale B (Spec (.of A)) hA Y.1)
     (j : StructuredArrow (op (chartBaseChange B (Spec (.of A)) hA f V))
       (comparisonFunctor B (Spec (.of A)) hA X).op) (a : A) :
@@ -192,11 +178,10 @@ theorem chartPullback_baseRingHom (f : X ⟶ Y) (V : SmallEtale B (Spec (.of A))
     ((Scheme.ΓSpecIso (.of A)).inv ≫ Scheme.Γ.map ((B.inclusion.map
       ((SmallEtale.toOver B (Spec (.of A)) hA X.1).obj j.right.unop).hom).op)).hom a
   rw [← hw, Functor.map_comp, op_comp, Functor.map_comp]
-  rfl
+  exact congr($(Category.assoc (Scheme.ΓSpecIso (.of A)).inv _ _).hom a)
 
-/-- **The direct image commutes with multiplication by scalars of the base.**  For a morphism
-`f : X ⟶ Y` of algebraic spaces over `Spec A`, an `𝒪_X`-module `𝓕` and `a ∈ A`, the direct image
-of multiplication by `a` on `𝓕` is multiplication by `a` on `f_*𝓕`. -/
+/-- For a morphism `f : X ⟶ Y` of algebraic spaces over `Spec A`, the direct image maps
+multiplication by `a ∈ A` on `F` to multiplication by `a` on `f_* F`. -/
 theorem modulePushforward_map_globalSmul_baseRingHom (f : X ⟶ Y)
     (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (a : A) :
     (modulePushforward B (Spec (.of A)) hA f).map
@@ -207,10 +192,8 @@ theorem modulePushforward_map_globalSmul_baseRingHom (f : X ⟶ Y)
       DCAG.Cohomology.SiteModules.globalSmul
         ((DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B (Spec (.of A)) hA Y.1 Y.2).O))
-        (baseRingHom A B hA Y.1 Y.2 a) ((modulePushforward B (Spec (.of A)) hA f).obj F) := by
-  exact modulePushforward_map_globalSmul_of_chartPullback B (Spec (.of A)) hA f F _ _
-    (fun V j => chartPullback_baseRingHom A B hA f V j a)
+        (baseRingHom A B hA Y.1 Y.2 a) ((modulePushforward B (Spec (.of A)) hA f).obj F) :=
+  modulePushforward_map_globalSmul_of_chartPullback B (Spec (.of A)) hA f F _ _
+    (fun V j ↦ chartPullback_baseRingHom A B hA f V j a)
 
 end AlgebraicGeometry.Space
-
-end

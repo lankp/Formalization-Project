@@ -5,6 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.GenericPointSheaf.Sections
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
 public import SchemeTheory.Divisors.GenericFunctions.Defs
 public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
 

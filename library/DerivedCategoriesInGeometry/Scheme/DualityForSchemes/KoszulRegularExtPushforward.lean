@@ -2,47 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/KoszulRegularExtPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularDerivedDual
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
-public import Preliminaries.CohomologyOfSheaves.StructureSheafDegreeZero
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.ClosedQuotient
-public import SchemeTheory.Divisors.OpenIndependence
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
 import all SchemeTheory.Divisors.OpenIndependence
 
 /-!
 # The cohomology sheaves of `R ℰom(𝒪_X, 𝒪_Y)` for a closed immersion, pushed forward
 
-Let `i : X ⟶ Y` be a closed immersion of schemes with ideal sheaf `𝓘 ⊆ 𝒪_Y`, and let
-`s : 𝒪_Y ⟶ J` be a K-injective resolution of `𝒪_Y` placed in degree zero. Sheaf Hom with exact
-support applied termwise to `J` is a complex `ℰom(𝒪_X, J)` of `𝒪_X`-modules representing
-`R ℰom(𝒪_X, 𝒪_Y)` ([Stacks, Tag 0A76]). This file identifies the pushforward of its cohomology
-sheaves with the Ext sheaves on `Y` of [Stacks, Tag 0BQZ]:
-
+Let `i : X ⟶ Y` be a closed immersion of schemes with ideal sheaf `𝓘 ⊆ 𝒪_Y`, and let `J` be a
+K-injective resolution of `𝒪_Y`. The complex `ℰom(𝒪_X, J)` of sheaves of homomorphisms with exact
+support represents `R ℰom(𝒪_X, 𝒪_Y)` ([Stacks, Tag 0A76]), and
 `i_* Hⁿ(ℰom(𝒪_X, J)) ≅ 𝓔xtⁿ_{𝒪_Y}(𝒪_Y/𝓘, 𝒪_Y)`.
-
-This is the step of the proof of [Stacks, Tag 0BR0] that reads "`a(𝒪_Y)` is an object of
-`D_QCoh(𝒪_X)` whose pushforward to `Y` is `R𝓗om_{𝒪_Y}(i_*𝒪_X, 𝒪_Y)`" ([Stacks, Tags 0A9X and
-0A77]) on cohomology sheaves.
 
 ## Main results
 
 * `DCAG.Duality.KoszulRegular.cokernelDefiningIdealIso`: `𝒪_Y/𝓘 ≅ i_* 𝒪_X`.
-* `DCAG.Duality.KoszulRegular.nonempty_pushforward_homology_iso_extInto`: the identification
-  above.
-
-## Implementation notes
-
-The statements are about complexes and sheaves only; the derived categories used in the proof
-are the standard models (`HasDerivedCategory.standard`), at which [Stacks, Tag 0A77] (in the form
-`derivedSheafHomExactSupportPushforwardNatIso`) and the Ext sheaves `extInto` of [Stacks, Tag 0BQZ]
-are stated. Nothing about the derived category leaks into the statements, so the result is
-available at any other model, in particular at the locally small model where the right adjoint
-`a` of [Stacks, Tag 0A9E] lives.
+* `DCAG.Duality.KoszulRegular.nonempty_pushforward_homology_iso_extInto`: the isomorphism of the
+  cohomology sheaves.
 
 ## References
 
@@ -66,19 +64,17 @@ open DCAG.AlgebraicGeometry.RegularIdealSheaf
 
 variable {X Y : Scheme.{u}} (i : X ⟶ Y) [IsClosedImmersion i]
 
-/-- **`𝒪_Y/𝓘 ≅ i_* 𝒪_X`** for a closed immersion `i : X ⟶ Y` with ideal sheaf `𝓘`: the map
-`𝒪_Y ⟶ i_* 𝒪_X` is an epimorphism and `𝓘` is its kernel. Its body is not exposed: it is built
-from the private `DCAG.AlgebraicGeometry.kernelQuotientIso_of_epi` of
-`SchemeTheory.Divisors.OpenIndependence`, read through `import all`. -/
+/-- `𝒪_Y/𝓘 ≅ i_* 𝒪_X` for a closed immersion `i : X ⟶ Y` with ideal sheaf `𝓘`: the map
+`𝒪_Y ⟶ i_* 𝒪_X` is an epimorphism and `𝓘` is its kernel. -/
 @[no_expose] def cokernelDefiningIdealIso :
     cokernel (definingIdealOfHom i).ι ≅
       (modulePushforward (DCAG.ClosedImmersion.closedQuotientOfClosedImmersion i).i).obj
         (SheafOfModules.unit (structureSheafRing X.toRingedSpace)) :=
-  @DCAG.AlgebraicGeometry.kernelQuotientIso_of_epi _ _ _ _ _ _ _
-    (AlgebraicGeometry.Scheme.Modules.epi_unitToPushforwardObjUnit i)
+  @DCAG.AlgebraicGeometry.kernelQuotientIsoOfEpi _ _ _ _ _ _ _
+    (DCAG.ClosedImmersion.epi_unitToPushforwardObjUnit_structureSheafHom i)
 
-/-- The structure sheaf `𝒪_Y` placed in degree zero, written over the sheaf of rings of the closed
-quotient attached to `i`, the spelling in which sheaf Hom with exact support is stated. -/
+/-- The structure sheaf `𝒪_Y` placed in degree zero, as a complex of modules over the sheaf of
+rings of the closed quotient attached to `i`. -/
 abbrev structureComplex :
     CochainComplex (SheafOfModules.{u}
       (structureSheafRing (DCAG.ClosedImmersion.closedQuotientOfClosedImmersion i).X)) ℤ :=
@@ -87,7 +83,7 @@ abbrev structureComplex :
       (structureSheafRing (DCAG.ClosedImmersion.closedQuotientOfClosedImmersion i).X))
 
 open DCAG.SheafOfModules in
-/-- **`i_* Hⁿ(ℰom(𝒪_X, J)) ≅ 𝓔xtⁿ_{𝒪_Y}(𝒪_Y/𝓘, 𝒪_Y)`.** For a closed immersion `i : X ⟶ Y`
+/-- `i_* Hⁿ(ℰom(𝒪_X, J)) ≅ 𝓔xtⁿ_{𝒪_Y}(𝒪_Y/𝓘, 𝒪_Y)`. For a closed immersion `i : X ⟶ Y`
 with ideal sheaf `𝓘` and a K-injective resolution `s : 𝒪_Y ⟶ J`, the pushforward of the
 cohomology sheaves of the termwise sheaf Hom with exact support `ℰom(𝒪_X, J)` are the Ext sheaves
 of `𝒪_Y/𝓘` into `𝒪_Y`. The proof is [Stacks, Tag 0A77]: `Ri_* R ℰom(𝒪_X, -) ≅ R𝓗om(i_*𝒪_X, -)`,

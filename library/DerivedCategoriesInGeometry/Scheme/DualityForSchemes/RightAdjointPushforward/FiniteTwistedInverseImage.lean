@@ -2,51 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/FiniteTwistedInverseImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineConservative
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingEquivalenceAnyModel
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasicoherentConservativeOverPushforwardRing
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasicoherentEquivalenceOverPushforwardRing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingConservative
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulExtComputation
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ConstructedDerivedAdjunctionRestrictScalars
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FinitePseudoCoherent
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModel
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOnSites.CohomologicalDescent.UnitAndCounitIsomorphisms
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
+public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.GrothendieckModelTargetIso
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
 
 /-!
 # The twisted inverse image of a finite pseudo-coherent morphism
 
-Let `f : Y ⟶ X` be a finite pseudo-coherent morphism of schemes with `X` quasi-compact and
-quasi-separated, let `a : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` be the right adjoint of `Rf_*` of
-Stacks, Tag 0A9E, and let `Φ : D_QCoh(𝒪_Y) ⥤ D_QCoh(f₊ 𝒪_Y)` be the equivalence of Tag 0AVW.
-Then `Φ ∘ a` and `R ℰom(f₊ 𝒪_Y, -)` agree on `D⁺_QCoh(𝒪_X)` (Stacks, Tag 0AX2).
+Let `f : Y ⟶ X` be a finite pseudo-coherent morphism with `X` quasi-compact and quasi-separated.
+Let `a : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` be the right adjoint of `Rf_*` and
+`Φ : D_QCoh(𝒪_Y) ⥤ D_QCoh(f₊ 𝒪_Y)` the equivalence given by the direct image.  Then `Φ ∘ a` and
+`R ℰom(f₊ 𝒪_Y, -)` agree on `D⁺_QCoh(𝒪_X)`: both are right adjoint to restriction of scalars
+`res : D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`.
 
-Following the source, both functors are right adjoint to restriction of scalars
-`D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`: the first because `Rf_* = res ∘ Φ` with `Φ` an equivalence,
-and `a` preserves `D⁺` (Tag 0A9I); the second by Tag 0BV0 together with the first assertion of
-Tag 0AX2. Right adjoints are unique.
+## Main definitions
 
-The functors `a` and `Φ` live at the locally small model of the derived categories, at which
-Brown representability holds, and `R ℰom(f₊ 𝒪_Y, -)` at the standard model; the comparison is
-along `DCAG.Injectives.grothendieckModelEquiv`, which is the identity on objects.
+* `AlgebraicGeometry.scalarRestrictionAdjunctionLS`: the adjunction `res ⊣ R ℰom(f₊ 𝒪_Y, -)`.
+* `AlgebraicGeometry.quasicoherentScalarRestrictionAdjunction`: the adjunction `res ⊣ Φ ∘ a` on
+  `D_QCoh`.
+* `AlgebraicGeometry.derivedPushforwardOverRingCompTwistedInverseImageIso`: the isomorphism
+  `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)` on `D⁺_QCoh(𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedPushforwardOverRingCompTwistedInverseImageIso`:
-  `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)` on `D⁺_QCoh(𝒪_X)`.
-* `AlgebraicGeometry.ι_map_twistedInverseImageAdjunction_counit_app_eq`: through this
-  isomorphism, the counit of `Rf_* ⊣ a` is the counit of `res ⊣ R ℰom(f₊ 𝒪_Y, -)`.
+* `AlgebraicGeometry.ι_map_twistedInverseImageAdjunction_counit_app_eq`: under this isomorphism the
+  counit of `Rf_* ⊣ a` is the counit of `res ⊣ R ℰom(f₊ 𝒪_Y, -)`.
+
+## Implementation notes
+
+The functors `a` and `Φ` are defined on the locally small models of the derived categories, and
+`R ℰom(f₊ 𝒪_Y, -)` on the models `HasDerivedCategory.standard`.  The equivalences
+`AlgebraicGeometry.pushforwardRingModelEquiv` and `AlgebraicGeometry.structureSheafModelEquiv`
+compare them.
+
+## References
+
+* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
+* [Stacks Project, Tag 0A9I](https://stacks.math.columbia.edu/tag/0A9I)
+* [Stacks Project, Tag 0AVW](https://stacks.math.columbia.edu/tag/0AVW)
+* [Stacks Project, Tag 0AX2](https://stacks.math.columbia.edu/tag/0AX2)
+* [Stacks Project, Tag 0BV0](https://stacks.math.columbia.edu/tag/0BV0)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -62,16 +78,16 @@ namespace AlgebraicGeometry
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
 
-/-- The comparison of the standard model of `D(f₊ 𝒪_Y)` with the locally small one. -/
+/-- The equivalence of the standard and the locally small model of `D(f₊ 𝒪_Y)`. -/
 abbrev pushforwardRingModelEquiv :=
   DCAG.Injectives.grothendieckModelEquiv.{u}
     (SheafOfModules.{u} (pushforwardRing f.base Y.ringCatSheaf))
 
-/-- The comparison of the standard model of `D(𝒪_X)` with the locally small one. -/
+/-- The equivalence of the standard and the locally small model of `D(𝒪_X)`. -/
 abbrev structureSheafModelEquiv (X : Scheme.{u}) :=
   DCAG.Injectives.grothendieckModelEquiv.{u} (SheafOfModules.{u} X.ringCatSheaf)
 
-/-- Restriction of scalars commutes with the comparison of the two models. -/
+/-- Restriction of scalars commutes with the equivalences of the two models. -/
 def derivedRestrictionOfScalarsModelIso :
     derivedRestrictionOfScalars f ⋙ (structureSheafModelEquiv X).functor ≅
       (pushforwardRingModelEquiv f).functor ⋙ (scalarRestriction f).mapDerivedCategory :=
@@ -80,8 +96,8 @@ def derivedRestrictionOfScalarsModelIso :
     DCAG.Injectives.mapDerivedCategoryModelIso
       (SheafOfModules.{u} (pushforwardRing f.base Y.ringCatSheaf)) (scalarRestriction f)
 
-/-- Restriction of scalars computed at the standard models and compared with the locally small
-ones is restriction of scalars at the locally small models. -/
+/-- Restriction of scalars on the standard models, conjugated by the equivalences of models, is
+restriction of scalars on the locally small models. -/
 def derivedRestrictionOfScalarsModelCompIso :
     ((pushforwardRingModelEquiv f).inverse ⋙ derivedRestrictionOfScalars f) ⋙
         (structureSheafModelEquiv X).functor ≅ (scalarRestriction f).mapDerivedCategory :=
@@ -91,8 +107,8 @@ def derivedRestrictionOfScalarsModelCompIso :
     Functor.isoWhiskerRight (pushforwardRingModelEquiv f).counitIso _ ≪≫
     Functor.leftUnitor _
 
-/-- **Stacks, Tag 0BV0, at the locally small model.** `R ℰom(f₊ 𝒪_Y, -)`, read at the locally
-small models, is right adjoint to restriction of scalars. -/
+/-- **The adjunction between restriction of scalars and `R ℰom(f₊ 𝒪_Y, -)`** on the locally small
+models.  See also [Stacks, Tag 0BV0]. -/
 def scalarRestrictionAdjunctionLS :
     (scalarRestriction f).mapDerivedCategory ⊣
       (structureSheafModelEquiv X).inverse ⋙ derivedHomSheaf f ⋙
@@ -102,48 +118,46 @@ def scalarRestrictionAdjunctionLS :
       (structureSheafModelEquiv X).toAdjunction).ofNatIsoLeft
     (derivedRestrictionOfScalarsModelCompIso f)
 
-/-- `D_QCoh(f₊ 𝒪_Y)`, at the locally small model. -/
+/-- The category `D_QCoh(f₊ 𝒪_Y)`, in the locally small model. -/
 abbrev pushforwardRingQCoh : Type (u + 1) :=
   (DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherent (pushforwardRing f.base Y.ringCatSheaf))).FullSubcategory
 
-/-- Restriction of scalars carries `D_QCoh(f₊ 𝒪_Y)` into `D_QCoh(𝒪_X)`, for `f` affine
-(Stacks, Tag 01SB). -/
+/-- Restriction of scalars along an affine morphism carries `D_QCoh(f₊ 𝒪_Y)` into `D_QCoh(𝒪_X)`. -/
 theorem derivedCategoryB_scalarRestriction_mapDerivedCategory_obj [IsAffineHom f]
     (M : DerivedCategory (SheafOfModules.{u} (pushforwardRing f.base Y.ringCatSheaf)))
     (hM : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherent (pushforwardRing f.base Y.ringCatSheaf)) M) :
     DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)
-      ((scalarRestriction f).mapDerivedCategory.obj M) := fun n =>
+      ((scalarRestriction f).mapDerivedCategory.obj M) := fun n ↦
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     (((scalarRestriction f).mapDerivedCategoryHomologyIso n).app M).symm
     ((DCAG.AlgebraicGeometry.QcohLimits.affine_isQuasicoherent_restrictScalars_iff f _).2 (hM n))
 
-/-- Restriction of scalars `D_QCoh(f₊ 𝒪_Y) ⥤ D_QCoh(𝒪_X)`, for `f` affine. -/
+/-- Restriction of scalars `D_QCoh(f₊ 𝒪_Y) ⥤ D_QCoh(𝒪_X)` along an affine morphism. -/
 def quasicoherentScalarRestriction [IsAffineHom f] :
     pushforwardRingQCoh f ⥤ DCAG.Duality.quasiCoherentDerivedCategory X :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ (scalarRestriction f).mapDerivedCategory)
-    fun M => derivedCategoryB_scalarRestriction_mapDerivedCategory_obj f M.obj M.property
+    fun M ↦ derivedCategoryB_scalarRestriction_mapDerivedCategory_obj f M.obj M.property
 
 section QCoh
 
 variable [IsAffineHom f] [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y]
 
-/-- The twisted inverse image `a` of Stacks, Tag 0A9E, for `f`. -/
+/-- The right adjoint `a : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` of `Rf_*` [Stacks, Tag 0A9E]. -/
 abbrev twistedInverseImageQcqs :
     DCAG.Duality.quasiCoherentDerivedCategory X ⥤ DCAG.Duality.quasiCoherentDerivedCategory Y :=
   DCAG.Duality.twistedInverseImage f
     (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs f)
 
-/-- The equivalence `Φ : D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)` of Stacks, Tag 0AVW. -/
+/-- The equivalence `Φ : D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)` of [Stacks, Tag 0AVW]. -/
 abbrev derivedQuasicoherentPushforwardOverRingEquivalence :
     DCAG.Duality.quasiCoherentDerivedCategory Y ≌ pushforwardRingQCoh f :=
-  haveI := isEquivalence_derivedQuasicoherentPushforwardOverRing_anyModel.{u} f
+  haveI := isEquivalence_derivedQuasicoherentPushforwardOverRing.{u} f
   (derivedQuasicoherentPushforwardOverRing.{u} f).asEquivalence
 
-/-- `Φ⁻¹` followed by `Rf_*` is restriction of scalars on `D_QCoh(f₊ 𝒪_Y)`: `Rf_* = res ∘ Φ`
-(Stacks, Tag 0AVW). -/
+/-- The functor `Φ⁻¹` followed by `Rf_*` is restriction of scalars on `D_QCoh(f₊ 𝒪_Y)`. -/
 def inverseCompDerivedPushforwardIso :
     (derivedQuasicoherentPushforwardOverRingEquivalence f).inverse ⋙
         DCAG.Duality.quasiCoherentDerivedPushforward f
@@ -163,7 +177,7 @@ def inverseCompDerivedPushforwardIso :
       Functor.isoWhiskerRight (derivedQuasicoherentPushforwardOverRingEquivalence f).counitIso _ ≪≫
       Functor.leftUnitor _)
 
-/-- `Φ ∘ a` is right adjoint to restriction of scalars `D_QCoh(f₊ 𝒪_Y) ⥤ D_QCoh(𝒪_X)`. -/
+/-- The adjunction between restriction of scalars `D_QCoh(f₊ 𝒪_Y) ⥤ D_QCoh(𝒪_X)` and `Φ ∘ a`. -/
 def quasicoherentScalarRestrictionAdjunction :
     quasicoherentScalarRestriction f ⊣
       twistedInverseImageQcqs f ⋙ (derivedQuasicoherentPushforwardOverRingEquivalence f).functor :=
@@ -173,8 +187,8 @@ def quasicoherentScalarRestrictionAdjunction :
     (inverseCompDerivedPushforwardIso f)
 
 omit [QuasiSeparatedSpace X] [CompactSpace Y] [QuasiSeparatedSpace Y] in
-/-- The components of `inverseCompDerivedPushforwardIso`: the factorisation `Rf_* = res ∘ Φ`
-followed by the counit of `Φ`. -/
+/-- The components of `inverseCompDerivedPushforwardIso` are those of the isomorphism of `Rf_*` with
+`Φ` followed by restriction of scalars, composed with the counit of `Φ`. -/
 theorem ι_map_inverseCompDerivedPushforwardIso_hom_app (M : pushforwardRingQCoh f) :
     (ObjectProperty.ι _).map ((inverseCompDerivedPushforwardIso f).hom.app M) =
       (derivedPushforwardOverRingCompRestrictScalarsIso.{u} f).hom.app
@@ -184,7 +198,7 @@ theorem ι_map_inverseCompDerivedPushforwardIso_hom_app (M : pushforwardRingQCoh
   have hp : ∀ {F G : pushforwardRingQCoh f ⥤ DCAG.Duality.quasiCoherentDerivedCategory X}
       (τ : F ⋙ ObjectProperty.ι _ ⟶ G ⋙ ObjectProperty.ι _) (M : pushforwardRingQCoh f),
       (ObjectProperty.ι _).map ((((ObjectProperty.fullyFaithfulι _).whiskeringRight
-        (pushforwardRingQCoh f)).preimage τ).app M) = τ.app M := fun τ M =>
+        (pushforwardRingQCoh f)).preimage τ).app M) = τ.app M := fun τ M ↦
     NatTrans.congr_app (((ObjectProperty.fullyFaithfulι _).whiskeringRight
       (pushforwardRingQCoh f)).map_preimage τ) M
   refine (hp _ M).trans ?_
@@ -193,8 +207,8 @@ theorem ι_map_inverseCompDerivedPushforwardIso_hom_app (M : pushforwardRingQCoh
   exact (Category.id_comp _).trans (Category.comp_id _)
 
 omit [QuasiSeparatedSpace X] [CompactSpace Y] [QuasiSeparatedSpace Y] in
-/-- `Rf_*` of the unit of `Φ`, followed by `inverseCompDerivedPushforwardIso`, is the
-factorisation `Rf_* = res ∘ Φ`. -/
+/-- The unit of `Φ` under `Rf_*`, followed by `inverseCompDerivedPushforwardIso`, is the isomorphism
+of `Rf_*` with `Φ` followed by restriction of scalars. -/
 theorem ι_map_unit_comp_inverseCompDerivedPushforwardIso_hom_app
     (Z : DCAG.Duality.quasiCoherentDerivedCategory Y) :
     (ObjectProperty.ι _).map ((DCAG.Duality.quasiCoherentDerivedPushforward f
@@ -233,8 +247,8 @@ theorem ι_map_unit_comp_inverseCompDerivedPushforwardIso_hom_app
       ((congrArg (scalarRestriction f).mapDerivedCategory.map ht).trans
         ((scalarRestriction f).mapDerivedCategory.map_id _)))).trans (Category.comp_id _)
 
-/-- The counit of `quasicoherentScalarRestrictionAdjunction`: the inverse of
-`inverseCompDerivedPushforwardIso`, `Rf_*` of the inverse unit of `Φ`, and the counit of
+/-- The counit of `quasicoherentScalarRestrictionAdjunction` is the composite of the inverse of
+`inverseCompDerivedPushforwardIso`, the inverse unit of `Φ` under `Rf_*`, and the counit of
 `Rf_* ⊣ a`. -/
 theorem quasicoherentScalarRestrictionAdjunction_counit_app
     (M : DCAG.Duality.quasiCoherentDerivedCategory X) :
@@ -252,8 +266,8 @@ theorem quasicoherentScalarRestrictionAdjunction_counit_app
     NatTrans.comp_app, Functor.whiskerLeft_app, Adjunction.comp_counit_app]
   rfl
 
-/-- The counit of `Rf_* ⊣ a` on `D_QCoh`, through the factorisation `Rf_* = res ∘ Φ`, is the counit
-of `quasicoherentScalarRestrictionAdjunction`. -/
+/-- The counit of `Rf_* ⊣ a` is the isomorphism of `Rf_*` with `Φ` followed by restriction of
+scalars, composed with the counit of `quasicoherentScalarRestrictionAdjunction`. -/
 theorem ι_map_twistedInverseImageAdjunction_counit_app
     (M : DCAG.Duality.quasiCoherentDerivedCategory X) :
     (ObjectProperty.ι _).map ((DCAG.Duality.twistedInverseImageAdjunction f
@@ -279,34 +293,34 @@ theorem ι_map_twistedInverseImageAdjunction_counit_app
 
 end QCoh
 
-/-- `D⁺_QCoh(f₊ 𝒪_Y)`, at the locally small model. -/
+/-- The category `D⁺_QCoh(f₊ 𝒪_Y)`, in the locally small model. -/
 abbrev pushforwardRingQCohPlus : Type (u + 1) :=
   (DerivedCategoryB.derivedCategoryBPlus
     (SheafOfModules.isQuasicoherent (pushforwardRing f.base Y.ringCatSheaf))).FullSubcategory
 
-/-- Restriction of scalars preserves bounded-below objects: it is exact. -/
+/-- Restriction of scalars preserves objects that are bounded below. -/
 theorem isBoundedBelow_scalarRestriction_mapDerivedCategory_obj
     (M : DerivedCategory (SheafOfModules.{u} (pushforwardRing f.base Y.ringCatSheaf)))
     (hM : DerivedCategoryB.IsBoundedBelow M) :
     DerivedCategoryB.IsBoundedBelow ((scalarRestriction f).mapDerivedCategory.obj M) := by
   obtain ⟨n₀, hn₀⟩ := hM
-  exact ⟨n₀, fun n hn => ((scalarRestriction f).map_isZero (hn₀ n hn)).of_iso
+  exact ⟨n₀, fun n hn ↦ ((scalarRestriction f).map_isZero (hn₀ n hn)).of_iso
     (((scalarRestriction f).mapDerivedCategoryHomologyIso n).app M)⟩
 
-/-- Restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`, for `f` affine. -/
+/-- Restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)` along an affine morphism. -/
 def quasicoherentPlusScalarRestriction [IsAffineHom f] :
     pushforwardRingQCohPlus f ⥤ DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X :=
   ObjectProperty.lift _
-    (ObjectProperty.ιOfLE (fun _ h => h.2) ⋙ quasicoherentScalarRestriction f)
-    fun M => isBoundedBelow_scalarRestriction_mapDerivedCategory_obj f M.obj M.property.1
+    (ObjectProperty.ιOfLE (fun _ h ↦ h.2) ⋙ quasicoherentScalarRestriction f)
+    fun M ↦ isBoundedBelow_scalarRestriction_mapDerivedCategory_obj f M.obj M.property.1
 
 section Plus
 
 variable [IsFinite f] [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y]
 
-/-- `Φ ∘ a` carries `D⁺_QCoh(𝒪_X)` into `D⁺_QCoh(f₊ 𝒪_Y)`: `a` preserves `D⁺` (Stacks,
-Tag 0A9I) and `Φ` kills the degrees where the cohomology vanishes. -/
+/-- The functor `Φ ∘ a` carries `D⁺_QCoh(𝒪_X)` into `D⁺_QCoh(f₊ 𝒪_Y)`.  See also
+[Stacks, Tag 0A9I]. -/
 theorem derivedCategoryBPlus_twistedInverseImageQcqs_obj
     (K : DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X) :
     DerivedCategoryB.derivedCategoryBPlus
@@ -316,19 +330,19 @@ theorem derivedCategoryBPlus_twistedInverseImageQcqs_obj
   refine ⟨?_, ((derivedQuasicoherentPushforwardOverRingEquivalence f).functor.obj
     ((twistedInverseImageQcqs f).obj K.obj)).property⟩
   obtain ⟨n₀, hn₀⟩ := DCAG.Duality.isBoundedBelow_twistedInverseImage_obj f K.obj K.property
-  exact ⟨n₀, fun n hn =>
+  exact ⟨n₀, fun n hn ↦
     (isZero_homologyFunctor_derivedPushforwardOverRing_iff_of_isAffineHom.{u} f _
       ((twistedInverseImageQcqs f).obj K.obj).property n).2 (hn₀ n hn)⟩
 
-/-- `Φ ∘ a : D⁺_QCoh(𝒪_X) ⥤ D⁺_QCoh(f₊ 𝒪_Y)`. -/
+/-- The functor `Φ ∘ a : D⁺_QCoh(𝒪_X) ⥤ D⁺_QCoh(f₊ 𝒪_Y)`. -/
 def twistedInverseImagePlus :
     DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X ⥤ pushforwardRingQCohPlus f :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ twistedInverseImageQcqs f ⋙
       (derivedQuasicoherentPushforwardOverRingEquivalence f).functor ⋙ ObjectProperty.ι _)
-    fun K => derivedCategoryBPlus_twistedInverseImageQcqs_obj f K
+    fun K ↦ derivedCategoryBPlus_twistedInverseImageQcqs_obj f K
 
-/-- `Φ ∘ a` is right adjoint to restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`. -/
+/-- The adjunction between restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)` and `Φ ∘ a`. -/
 def twistedInverseImagePlusAdjunction :
     quasicoherentPlusScalarRestriction f ⊣ twistedInverseImagePlus f :=
   (quasicoherentScalarRestrictionAdjunction f).restrictFullyFaithful
@@ -341,23 +355,22 @@ section HomSheaf
 
 variable [IsFinite f] [PseudoCoherent f]
 
-/-- Membership in `D⁺_B` is unchanged by the comparison of the standard and the locally small
-models, which commutes with cohomology. -/
+/-- The equivalence of the standard and the locally small model preserves and reflects membership in
+`D⁺_B`. -/
 private theorem derivedCategoryBPlus_modelEquiv_functor_obj_iff {C : Type (u + 1)} [Category.{u} C]
     [Abelian C] [IsGrothendieckAbelian.{u} C] (B : ObjectProperty C) [B.IsClosedUnderIsomorphisms]
     (E : @DerivedCategory C _ _ (HasDerivedCategory.standard C)) :
     @DerivedCategoryB.derivedCategoryBPlus C _ _
-        (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u} C) B
+        (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u} C) B
         ((DCAG.Injectives.grothendieckModelEquiv.{u} C).functor.obj E) ↔
       @DerivedCategoryB.derivedCategoryBPlus C _ _ (HasDerivedCategory.standard C) B E :=
-  and_congr (exists_congr fun _ => forall_congr' fun n => imp_congr_right fun _ =>
+  and_congr (exists_congr fun _ ↦ forall_congr' fun n ↦ imp_congr_right fun _ ↦
       ((DCAG.Duality.homologyFunctorModelIso C n).app E).isZero_iff)
-    (forall_congr' fun n =>
+    (forall_congr' fun n ↦
       B.prop_iff_of_iso ((DCAG.Duality.homologyFunctorModelIso C n).app E))
 
-/-- `R ℰom(f₊ 𝒪_Y, -)`, read at the locally small models, carries `D⁺_QCoh(𝒪_X)` into
-`D⁺_QCoh(f₊ 𝒪_Y)`: the first assertion of Stacks, Tag 0AX2, and the comparison of the models is
-the identity on objects and commutes with cohomology. -/
+/-- The functor `R ℰom(f₊ 𝒪_Y, -)` on the locally small models carries `D⁺_QCoh(𝒪_X)` into
+`D⁺_QCoh(f₊ 𝒪_Y)`.  See also [Stacks, Tag 0AX2]. -/
 theorem derivedCategoryBPlus_derivedHomSheafLS_obj
     (K : DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X) :
     DerivedCategoryB.derivedCategoryBPlus
@@ -369,21 +382,21 @@ theorem derivedCategoryBPlus_derivedHomSheafLS_obj
     ((derivedCategoryBPlus_modelEquiv_functor_obj_iff _ _).1 ⟨K.property, K.obj.property⟩)
   exact (derivedCategoryBPlus_modelEquiv_functor_obj_iff _ _).2 hK
 
-/-- `R ℰom(f₊ 𝒪_Y, -) : D⁺_QCoh(𝒪_X) ⥤ D⁺_QCoh(f₊ 𝒪_Y)`, at the locally small models. -/
+/-- The functor `R ℰom(f₊ 𝒪_Y, -) : D⁺_QCoh(𝒪_X) ⥤ D⁺_QCoh(f₊ 𝒪_Y)` on the locally small models. -/
 def derivedHomSheafPlus :
     DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X ⥤ pushforwardRingQCohPlus f :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ ObjectProperty.ι _ ⋙ (structureSheafModelEquiv X).inverse ⋙
       derivedHomSheaf f ⋙ (pushforwardRingModelEquiv f).functor)
-    fun K => derivedCategoryBPlus_derivedHomSheafLS_obj f K
+    fun K ↦ derivedCategoryBPlus_derivedHomSheafLS_obj f K
 
-/-- **Stacks, Tag 0BV0, on `D⁺_QCoh`.** `R ℰom(f₊ 𝒪_Y, -)` is right adjoint to restriction of
-scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`. -/
+/-- The adjunction between restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)` and
+`R ℰom(f₊ 𝒪_Y, -)`.  See also [Stacks, Tag 0BV0]. -/
 def derivedHomSheafPlusAdjunction :
     quasicoherentPlusScalarRestriction f ⊣ derivedHomSheafPlus f :=
   (scalarRestrictionAdjunctionLS f).restrictFullyFaithful
     (ObjectProperty.fullyFaithfulι _)
-    ((ObjectProperty.fullyFaithfulι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X =>
+    ((ObjectProperty.fullyFaithfulι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X ↦
         DerivedCategoryB.IsBoundedBelow K.obj)).comp
       (ObjectProperty.fullyFaithfulι (DerivedCategoryB.derivedCategoryB (A := X.Modules)
         (SheafOfModules.isQuasicoherent X.ringCatSheaf))))
@@ -396,24 +409,23 @@ section Comparison
 variable [IsFinite f] [PseudoCoherent f] [CompactSpace X] [QuasiSeparatedSpace X]
   [CompactSpace Y] [QuasiSeparatedSpace Y]
 
-/-- **`Φ ∘ a = R ℰom(f₊ 𝒪_Y, -)` on `D⁺_QCoh(𝒪_X)`** (Stacks, Tag 0AX2): both are right adjoint to
-restriction of scalars `D⁺_QCoh(f₊ 𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`. Here `a` is the right adjoint of
-Stacks, Tag 0A9E and `Φ` the equivalence of Tag 0AVW, at the locally small models, and
-`R ℰom(f₊ 𝒪_Y, -)` is compared with them along the comparison of the models. -/
+/-- **The isomorphism `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)` on `D⁺_QCoh(𝒪_X)`** for a finite pseudo-coherent
+morphism `f : Y ⟶ X`, with `a` the right adjoint of `Rf_*` and `Φ` the equivalence
+`D_QCoh(𝒪_Y) ≌ D_QCoh(f₊ 𝒪_Y)`.  See also [Stacks, Tag 0AX2]. -/
 def derivedPushforwardOverRingCompTwistedInverseImageIso :
-    ObjectProperty.ι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X =>
+    ObjectProperty.ι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X ↦
         DerivedCategoryB.IsBoundedBelow K.obj) ⋙ twistedInverseImageQcqs f ⋙
         (derivedQuasicoherentPushforwardOverRingEquivalence f).functor ⋙ ObjectProperty.ι _ ≅
-      ObjectProperty.ι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X =>
+      ObjectProperty.ι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X ↦
           DerivedCategoryB.IsBoundedBelow K.obj) ⋙ ObjectProperty.ι _ ⋙
         (structureSheafModelEquiv X).inverse ⋙ derivedHomSheaf f ⋙
           (pushforwardRingModelEquiv f).functor :=
   Functor.isoWhiskerRight ((twistedInverseImagePlusAdjunction f).rightAdjointUniq
     (derivedHomSheafPlusAdjunction f)) (ObjectProperty.ι _)
 
-/-- **The counit of `Rf_* ⊣ a` through `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)`.** On `D⁺_QCoh(𝒪_X)`, the
-counit of `Rf_* ⊣ a` is the factorisation `Rf_* = res ∘ Φ`, followed by restriction of scalars of
-the isomorphism of Stacks, Tag 0AX2, and the counit of `res ⊣ R ℰom(f₊ 𝒪_Y, -)` (Tag 0BV0). -/
+/-- **The counit of `Rf_* ⊣ a` on `D⁺_QCoh(𝒪_X)` is the counit of the adjunction between restriction
+of scalars and `R ℰom(f₊ 𝒪_Y, -)`**, up to the isomorphism of `Rf_*` with `Φ` followed by
+restriction of scalars and the isomorphism `Φ ∘ a ≅ R ℰom(f₊ 𝒪_Y, -)`. -/
 theorem ι_map_twistedInverseImageAdjunction_counit_app_eq
     (K : DCAG.Duality.quasiCoherentDerivedCategoryPlusOfModel X) :
     (ObjectProperty.ι _).map ((DCAG.Duality.twistedInverseImageAdjunction f
@@ -430,7 +442,7 @@ theorem ι_map_twistedInverseImageAdjunction_counit_app_eq
   have k2 := (scalarRestrictionAdjunctionLS f).map_restrictFullyFaithful_counit_app
     (L := quasicoherentPlusScalarRestriction f) (R := derivedHomSheafPlus f)
     (ObjectProperty.fullyFaithfulι _)
-    ((ObjectProperty.fullyFaithfulι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X =>
+    ((ObjectProperty.fullyFaithfulι (fun K : DCAG.Duality.quasiCoherentDerivedCategory X ↦
         DerivedCategoryB.IsBoundedBelow K.obj)).comp
       (ObjectProperty.fullyFaithfulι (DerivedCategoryB.derivedCategoryB (A := X.Modules)
         (SheafOfModules.isQuasicoherent X.ringCatSheaf))))

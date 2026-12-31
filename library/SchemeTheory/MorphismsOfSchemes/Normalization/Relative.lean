@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/Relative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,47 +12,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Relative normalization
 
-The *relative normalization* of a quasi-compact, quasi-separated morphism `f : X ⟶ Y` is the
-normalization of `Y` in `X`: a scheme `f.normalization` factoring `f` as an integral morphism
-`f.fromNormalization` preceded by a dominant one `f.toNormalization`. The construction and its
-API are already in the library; this module records the properties the source states about it
-and the universal property that characterizes it.
-
-The characterization has two forms. One says that an integral factorization of `f` is a
-relative normalization exactly when it is uniquely isomorphic to `f.normalization`,
-compatibly with both maps of the factorization. The other says that relative normalization is
-unchanged after replacing the target by an intermediate scheme integral over it.
-
-Finally, normalizing a relative normalization again in the same source changes nothing: the
-structural morphism from the iterated normalization is an isomorphism.
+Let `f : Y ⟶ X` be a quasi-compact and quasi-separated morphism of schemes. The relative
+normalization of `X` in `Y` is characterized by its universal property among the factorizations of
+`f` through a scheme integral over `X`. It does not change if `X` is replaced by a scheme integral
+over `X` through which `f` factors, and normalizing twice in the same source is normalizing once.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.normalization_universalProperty_iff_existsUnique_iso`
-  characterizes an integral factorization by its unique compatible isomorphism to the relative
-  normalization.
-* `AlgebraicGeometry.Scheme.Hom.normalizationDesc_universalProperty` gives the universal
-  property of relative normalization over an intermediate scheme.
-* `AlgebraicGeometry.Scheme.Hom.normalization_fromNormalization_isIso`: the iterated relative
-  normalization agrees with the first one.
-
-## Implementation notes
-
-The library already supplies the universal property in construction-and-specification form:
-`Scheme.Hom.normalizationDesc` is existence, the two composition lemmas
-`Scheme.Hom.toNormalization_normalizationDesc` and `Scheme.Hom.normalizationDesc_comp` are its
-defining equations, and `Scheme.Hom.normalization.hom_ext` is uniqueness. The last is stated
-for an affine structural morphism, slightly more general than needed here because every
-integral morphism is affine.
-
-Dominance of the map to the relative normalization and integrality of the map from it hold in
-the library without the quasi-compactness and quasi-separatedness hypotheses imposed in the
-source, so the existing more general instances are adopted directly.
-
-For the iterated normalization, rather than choosing an isomorphism between the two
-normalizations the result states that the canonical structural morphism supplied by relative
-normalization is an isomorphism. This retains the canonical factorization over the original
-target.
+* `AlgebraicGeometry.Scheme.Hom.normalization_universalProperty_iff_existsUnique_iso`: the
+  characterization.
+* `AlgebraicGeometry.Scheme.Hom.normalizationDesc_universalProperty`: the universal property over an
+  intermediate scheme.
+* `AlgebraicGeometry.Scheme.Hom.normalization_fromNormalization_isIso`: the iterated normalization.
 
 ## References
 
@@ -87,16 +58,16 @@ add_to_stacks 035I "universal_property"
 add_to_stacks 035I "universal_property"
   AlgebraicGeometry.Scheme.Hom.normalization.hom_ext
 
-/-- A factorization of `f` through a scheme integral over the target factors through the
-relative normalization. -/
+/-- The relative normalization of `f` maps to every scheme integral over the target through which
+`f` factors, compatibly with the factorizations. -/
 private theorem exists_normalization_desc {X Y T : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f]
     [QuasiSeparated f] (j : Y ⟶ T) (q : T ⟶ X) [IsIntegralHom q] (h : j ≫ q = f) :
     ∃ b : f.normalization ⟶ T, f.toNormalization ≫ b = j ∧ b ≫ q = f.fromNormalization :=
   ⟨_, f.toNormalization_normalizationDesc j q h.symm, f.normalizationDesc_comp j q h.symm⟩
 
-/-- An integral factorization of a quasi-compact, quasi-separated morphism has the
-universal property of relative normalization if and only if it is uniquely isomorphic
-to the relative normalization, compatibly with both maps of the factorization. -/
+/-- **Stacks 035I.** A factorization of `f` through a scheme integral over the target has the
+universal property of the relative normalization if and only if there is exactly one isomorphism
+with the relative normalization compatible with the two factorizations. -/
 @[stacks 035I "universal_property"]
 theorem normalization_universalProperty_iff_existsUnique_iso
     {X Y Z : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]
@@ -133,8 +104,8 @@ theorem normalization_universalProperty_iff_existsUnique_iso
       · rw [Category.assoc, hk.2, he_inv₂]
     rw [← hk', Iso.hom_inv_id_assoc]
 
-/-- Relative normalization is unchanged after replacing the target by an
-intermediate scheme integral over it. -/
+/-- **Stacks 035I.** If `f = g ≫ p` with `p : Z ⟶ X` integral, the relative normalization of `f` has
+the universal property of the relative normalization of `g`. -/
 @[stacks 035I "normalization_over_intermediate"]
 theorem normalizationDesc_universalProperty
     {X Y Z : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]
@@ -156,7 +127,7 @@ theorem normalizationDesc_universalProperty
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f] [QuasiSeparated f]
 
-/-- The normalization of `f.normalization` in `X` is canonically isomorphic to
+/-- **Stacks 0BXA.** The normalization of `f.normalization` in the source of `f` is
 `f.normalization`. -/
 @[stacks 0BXA]
 instance normalization_fromNormalization_isIso :

@@ -2,52 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/EtaleLocalization/TorAmplitudeHenselization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.CompositionCanonical
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.GlobalDimension
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjectiveResolutionModel
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import SchemeTheory.MoreOnFlatness.EtaleLocalization.FlatHenselization
+public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
+public import SchemeTheory.Schemes.Perfect.BaseChangeStalk
 
 /-!
-# Tor amplitude and henselization
+# Tor amplitude over a henselization
 
-Let `(R, 𝔪, κ)` be a local ring, let `κ ⊆ K` be an extension of its residue field, let `Rh` be a
-henselization of `R` and let `Rsh` be a henselization of `R` with residue field `K` — a strict
-henselization when `K` is a separable closure of `κ`. A complex of `Rsh`-modules has tor
-amplitude in `[a, b]` over `R` if and only if it has it over `Rh`, if and only if it has it over
-`Rsh`. When the complex is the derived base change of a complex of `Rh`-modules, two further
-conditions on that complex are equivalent, and when that complex is itself a derived base change
-from `R`, so is the condition on the original complex.
-
-Each equivalence is reduced to the corresponding statement for flatness of a single module,
-`flat_tfae_henselization`: a complex bounded above admits a bounded-above resolution by
-projectives, over such a resolution tor amplitude in `[a, b]` is the conjunction of `IsGE a` with
-flatness of the `a`-th opcycles, and both of those are detected by restriction of scalars along a
-henselization map.
+Let $R$ be a local ring, let $R^h$ be its henselization and let $R^{sh}$ be its henselization with
+respect to an extension of the residue field. A complex of $R^{sh}$-modules has tor amplitude in
+$[a, b]$ over $R$ if and only if it has tor amplitude in $[a, b]$ over $R^h$ and if and only if it
+has tor amplitude in $[a, b]$ over $R^{sh}$.
 
 ## Main results
 
-* `torAmplitude_tfae_henselization`: the three equivalent tor-amplitude conditions for a complex
-  over the extended-residue-field henselization.
-
-## Implementation notes
-
-Objects of the derived categories are represented by cochain complexes of modules, and the
-derived tensor products of the source by extension of scalars, which computes them because the
-henselization maps are flat. Tor amplitude is
-`DCAG.TorAmplitude.HasTorAmplitudeCanonicalLift`, whose universe-lifted formulation lets
-the three rings live in independent universes; the complexes inhabit a single module universe
-large enough for all three, and `canonicalLift_ambient_independent_any` shows the predicate does
-not depend on the auxiliary lifting universe. The `include K` retains the
-extended-residue-field henselization hypothesis in all three statements.
+* `torAmplitude_tfae_henselization`
 
 ## References
 
@@ -65,8 +47,7 @@ attribute [local instance] HasDerivedCategory.standard
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
   HomologicalComplex DCAG.TorAmplitude CochainComplex
 
-/-- Tor amplitude in `[a, b]` depends only on the quasi-isomorphism class of a complex, because
-the comparison is computed against a projective resolution, which is K-flat. -/
+/-- Tor amplitude is invariant under quasi-isomorphisms. -/
 private lemma torAmplitude_iff_of_quasiIso {R : Type u} [CommRing R]
     {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q) [QuasiIso f] (a b : ℤ) :
     FaithfullyFlat.HasTorAmplitude P a b ↔ FaithfullyFlat.HasTorAmplitude Q a b := by
@@ -88,8 +69,8 @@ private lemma torAmplitude_iff_of_quasiIso {R : Type u} [CommRing R]
   exact ⟨fun h M i hi => (he M i).mp (h M i hi),
     fun h M i hi => (he M i).mpr (h M i hi)⟩
 
-/-- For a complex bounded above by `b` with flat terms, tor amplitude in `[a, b]` agrees with the
-termwise vanishing condition. -/
+/-- For a complex of flat modules bounded above, tor amplitude in `[a, b]` is the vanishing of the
+cohomology of the termwise tensor products outside `[a, b]`. -/
 private lemma torAmplitude_iff_termwise {R : Type u} [CommRing R]
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (b : ℤ) [P.IsStrictlyLE b]
     (hflat : ∀ i, Module.Flat R (P.X i)) (a : ℤ) :
@@ -103,16 +84,15 @@ private lemma torAmplitude_iff_termwise {R : Type u} [CommRing R]
       (hasTorAmplitude_iff_termwise_of_flat (canonicalTensorComparison R)
         (canonicalTensorIsLeftDerived R) P hbound hflat a b)
 
-/-- A complex with tor amplitude in `[a, b]` has vanishing homology outside `[a, b]`, as is seen by
-tensoring with the base ring. -/
+/-- The cohomology of a complex with tor amplitude in `[a, b]` vanishes outside `[a, b]`. -/
 private lemma torAmplitude_isZero_homology {R : Type u} [CommRing R]
     {P : CochainComplex (ModuleCat.{u} R) ℤ} {a b : ℤ}
     (h : FaithfullyFlat.HasTorAmplitude P a b) (i : ℤ) (hi : i < a ∨ b < i) :
     IsZero (P.homology i) :=
   (derivedTensorHomologyUnitIso R P i).isZero_iff.mp (h (ModuleCat.of R R) i hi)
 
-/-- For a complex of flat modules bounded above by `b`, tor amplitude in `[a, b]` says exactly that
-the complex is supported in degrees `≥ a` and that its `a`-th opcycles are flat. -/
+/-- A complex of flat modules in degrees `≤ b` has tor amplitude in `[a, b]` if and only if its
+cohomology vanishes below `a` and its opcycles in degree `a` are flat. -/
 private lemma torAmplitude_iff_isGE_flat_opcycles {R : Type u} [CommRing R]
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ) [P.IsStrictlyLE b]
     (hflat : ∀ i, Module.Flat R (P.X i)) :
@@ -141,7 +121,7 @@ private lemma torAmplitude_iff_isGE_flat_opcycles {R : Type u} [CommRing R]
       · exact CochainComplex.isZero_of_isStrictlyLE _ b i hi
     exact ShortComplex.isZero_homology_of_isZero_X₂ _ ((tensorRight M).map_isZero hz)
 
-/-- Restriction of scalars does not change which homology objects of a complex vanish. -/
+/-- Restriction of scalars preserves and reflects the vanishing of cohomology. -/
 private lemma isZero_homology_restrictScalars_iff {A B : Type u} [CommRing A] [CommRing B]
     (f : A →+* B) (P : CochainComplex (ModuleCat.{u} B) ℤ) (i : ℤ) :
     IsZero (((CochainComplex.restrictScalars f).obj P).homology i) ↔
@@ -149,21 +129,21 @@ private lemma isZero_homology_restrictScalars_iff {A B : Type u} [CommRing A] [C
   ((P.sc i).mapHomologyIso (ModuleCat.restrictScalars f)).isZero_iff.trans
     (FaithfullyFlat.isZero_restrictScalars_iff f (P.homology i))
 
-/-- Restriction of scalars preserves and reflects being supported in degrees `≥ a`. -/
+/-- Restriction of scalars preserves and reflects the vanishing of cohomology below `a`. -/
 private lemma isGE_restrictScalars_iff {A B : Type u} [CommRing A] [CommRing B]
     (f : A →+* B) (P : CochainComplex (ModuleCat.{u} B) ℤ) (a : ℤ) :
     ((CochainComplex.restrictScalars f).obj P).IsGE a ↔ P.IsGE a := by
   simp only [CochainComplex.isGE_iff, exactAt_iff_isZero_homology,
     isZero_homology_restrictScalars_iff]
 
-/-- Restriction of scalars preserves and reflects being supported in degrees `≤ b`. -/
+/-- Restriction of scalars preserves and reflects the vanishing of cohomology above `b`. -/
 private lemma isLE_restrictScalars_iff {A B : Type u} [CommRing A] [CommRing B]
     (f : A →+* B) (P : CochainComplex (ModuleCat.{u} B) ℤ) (b : ℤ) :
     ((CochainComplex.restrictScalars f).obj P).IsLE b ↔ P.IsLE b := by
   simp only [CochainComplex.isLE_iff, exactAt_iff_isZero_homology,
     isZero_homology_restrictScalars_iff]
 
-/-- A complex with tor amplitude in `[a, b]` is supported in degrees `≤ b`. -/
+/-- The cohomology of a complex with tor amplitude in `[a, b]` vanishes above `b`. -/
 private lemma torAmplitude_isLE {R : Type u} [CommRing R]
     {P : CochainComplex (ModuleCat.{u} R) ℤ} {a b : ℤ}
     (h : FaithfullyFlat.HasTorAmplitude P a b) : P.IsLE b := by
@@ -172,26 +152,25 @@ private lemma torAmplitude_isLE {R : Type u} [CommRing R]
   rw [exactAt_iff_isZero_homology]
   exact torAmplitude_isZero_homology h i (Or.inr hi)
 
-/-- A complex supported in degrees `≤ b` is quasi-isomorphic to a complex of flat modules that is
-strictly supported in degrees `≤ b`, namely a bounded-above projective resolution. -/
+/-- A complex with cohomology in degrees `≤ b` is quasi-isomorphic to a complex of flat modules in
+degrees `≤ b`. -/
 private lemma exists_flat_isStrictlyLE_quasiIso {R : Type u} [CommRing R] [Small.{m} R]
     (P : CochainComplex (ModuleCat.{m} R) ℤ) (b : ℤ) [P.IsLE b] :
     ∃ (E : CochainComplex (ModuleCat.{m} R) ℤ) (g : E ⟶ P),
       QuasiIso g ∧ E.IsStrictlyLE b ∧ ∀ i, Module.Flat R (E.X i) := by
-  obtain ⟨PR, -⟩ := ProjectiveResolutionLemma.statement3 b (P.truncLE b) inferInstance
+  obtain ⟨PR, -⟩ := CochainComplex.exists_projectiveResolutionLE_epi b (P.truncLE b) inferInstance
   have : QuasiIso PR.α := PR.quasiIso
   exact ⟨PR.complex, PR.α ≫ P.ιTruncLE b, inferInstance, PR.boundedAbove,
     fun i => by have := PR.projective i; infer_instance⟩
 
-/-- Flatness of a module is invariant under isomorphism. -/
+/-- Flatness is invariant under isomorphisms. -/
 private lemma flat_iff_of_iso {R : Type u} [CommRing R] {M N : ModuleCat.{v} R} (e : M ≅ N) :
     Module.Flat R M ↔ Module.Flat R N :=
   ⟨fun h => h.of_linearEquiv e.symm.toLinearEquiv, fun h => h.of_linearEquiv e.toLinearEquiv⟩
 
-/-- For a complex supported in degrees `≤ b`, tor amplitude in `[a, b]` is detected by restriction
-of scalars along a ring map along which flatness descends. The comparison is made on a
-bounded-above projective resolution, where tor amplitude is the criterion of
-`torAmplitude_iff_isGE_flat_opcycles`. -/
+/-- Let `f : A →+* B` be such that a `B`-module is flat if and only if it is flat over `A`. A
+complex of `B`-modules with cohomology in degrees `≤ b` has tor amplitude in `[a, b]` over `B` if
+and only if it has it over `A`. -/
 private lemma torAmplitude_restrictScalars_iff_of_isLE {A B : Type u}
     [CommRing A] [CommRing B] (f : A →+* B)
     (hflat : ∀ N : ModuleCat.{u} B,
@@ -215,8 +194,8 @@ private lemma torAmplitude_restrictScalars_iff_of_isLE {A B : Type u}
   exact and_congr_right fun _ => (flat_iff_of_iso
     ((E.sc a).mapOpcyclesIso (ModuleCat.restrictScalars f))).trans (hflat (E.opcycles a))
 
-/-- The same comparison without the boundedness hypothesis, which is itself detected by restriction
-of scalars. -/
+/-- Let `f : A →+* B` be such that a `B`-module is flat if and only if it is flat over `A`. A
+complex of `B`-modules has tor amplitude in `[a, b]` over `B` if and only if it has it over `A`. -/
 private lemma torAmplitude_restrictScalars_iff {A B : Type u}
     [CommRing A] [CommRing B] (f : A →+* B)
     (hflat : ∀ N : ModuleCat.{u} B,
@@ -232,26 +211,23 @@ private lemma torAmplitude_restrictScalars_iff {A B : Type u}
     have := torAmplitude_isLE h
     exact (torAmplitude_restrictScalars_iff_of_isLE f hflat P a b).mpr h
 
-/-- The canonical tor-amplitude predicate is invariant under isomorphism in the derived
-category. -/
+/-- Tor amplitude of an object of the derived category is invariant under isomorphisms. -/
 private lemma hasTorAmplitudeCanonical_iff_of_iso {R : Type u} [CommRing R]
     {K L : DerivedCategory (ModuleCat.{u} R)} (e : K ≅ L) (a b : ℤ) :
     DCAG.TorAmplitude.HasTorAmplitudeCanonical R K a b ↔
-      DCAG.TorAmplitude.HasTorAmplitudeCanonical R L a b := by
-  rw [DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative,
-    DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative]
-  exact ⟨hasFlatRepresentative_of_iso e, hasFlatRepresentative_of_iso e.symm⟩
+      DCAG.TorAmplitude.HasTorAmplitudeCanonical R L a b :=
+  ⟨AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b,
+    AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b⟩
 
-/-- The canonical tor-amplitude predicate in the derived category is invariant under
-quasi-isomorphism of representatives. -/
+/-- Tor amplitude in the derived category is invariant under quasi-isomorphisms of complexes. -/
 private lemma hasTorAmplitudeCanonical_iff_of_quasiIso {R : Type u} [CommRing R]
     {P Q : CochainComplex (ModuleCat.{u} R) ℤ} (f : P ⟶ Q) [QuasiIso f] (a b : ℤ) :
     DCAG.TorAmplitude.HasTorAmplitudeCanonical R (DerivedCategory.Q.obj P) a b ↔
       DCAG.TorAmplitude.HasTorAmplitudeCanonical R (DerivedCategory.Q.obj Q) a b :=
   hasTorAmplitudeCanonical_iff_of_iso (asIso (DerivedCategory.Q.map f)) a b
 
-/-- For a complex of flat modules bounded above, the canonical tor-amplitude predicate on its image
-in the derived category is the complex-level one. -/
+/-- For a complex of flat modules in degrees `≤ b`, tor amplitude in the derived category is tor
+amplitude of the complex. -/
 private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_boundedProjective
     {R : Type u} [CommRing R] (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
     [P.IsStrictlyLE b] (hflat : ∀ i, Module.Flat R (P.X i)) :
@@ -268,8 +244,8 @@ private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_boundedProjective
         (canonicalTensorIsLeftDerived R) P (CochainComplex.KFlat.kFlat_of_flat P b)
         hbound hflat a b))
 
-/-- A complex whose image in the derived category has canonical tor amplitude in `[a, b]` is
-supported in degrees `≤ b`. -/
+/-- The cohomology of a complex with tor amplitude in `[a, b]` in the derived category vanishes
+above `b`. -/
 private lemma hasTorAmplitudeCanonical_isLE {R : Type u} [CommRing R]
     {P : CochainComplex (ModuleCat.{u} R) ℤ} {a b : ℤ}
     (h : DCAG.TorAmplitude.HasTorAmplitudeCanonical R (DerivedCategory.Q.obj P) a b) :
@@ -288,8 +264,8 @@ private lemma hasTorAmplitudeCanonical_isLE {R : Type u} [CommRing R]
     (DCAG.TorAmplitude.canonicalTensorComparison R)
     (DCAG.TorAmplitude.canonicalTensorIsLeftDerived R) P a b h' i (Or.inr hi)
 
-/-- For a complex supported in degrees `≤ b`, the canonical tor-amplitude predicate on its image in
-the derived category is the complex-level one, as is seen on a bounded-above flat model. -/
+/-- For a complex with cohomology in degrees `≤ b`, tor amplitude in the derived category is tor
+amplitude of the complex. -/
 private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_isLE {R : Type u} [CommRing R]
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ) [P.IsLE b] :
     DCAG.TorAmplitude.HasTorAmplitudeCanonical R (DerivedCategory.Q.obj P) a b ↔
@@ -298,9 +274,7 @@ private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_isLE {R : Type u} 
   rw [← hasTorAmplitudeCanonical_iff_of_quasiIso g a b, ← torAmplitude_iff_of_quasiIso g a b]
   exact hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_boundedProjective E a b hEflat
 
-/-- For an arbitrary complex, the canonical tor-amplitude predicate on its image in the derived
-category is the complex-level one: both sides force the complex to be supported in degrees
-`≤ b`. -/
+/-- Tor amplitude in the derived category is tor amplitude of the complex. -/
 private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude {R : Type u} [CommRing R]
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ) :
     DCAG.TorAmplitude.HasTorAmplitudeCanonical R (DerivedCategory.Q.obj P) a b ↔
@@ -313,8 +287,8 @@ private lemma hasTorAmplitudeCanonical_iff_hasTorAmplitude {R : Type u} [CommRin
     have := torAmplitude_isLE h
     exact (hasTorAmplitudeCanonical_iff_hasTorAmplitude_of_isLE P a b).mpr h
 
-/-- The universe-lifted canonical tor-amplitude predicate is the existence of a flat representative
-of the universe-lifted object. -/
+/-- Tor amplitude after lifting the universe is the existence of a flat representative of the lifted
+object. -/
 private lemma canonicalLift_iff_hasFlatRepresentative
     {R : Type u} [CommRing R] {K : DerivedCategory (ModuleCat.{v} R)}
     (a b : ℤ) :
@@ -325,8 +299,9 @@ private lemma canonicalLift_iff_hasFlatRepresentative
   exact DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative
     (ULift.{max v w} R) _ a b
 
-/-- Canonical tor amplitude is detected by restriction of scalars along a ring map along which
-flatness descends. -/
+/-- Let `f : A →+* B` be such that a `B`-module is flat if and only if it is flat over `A`. A
+complex of `B`-modules has tor amplitude in `[a, b]` in the derived category of `B` if and only if
+it has it in that of `A`. -/
 private lemma canonical_restrictScalars_iff {A B : Type u} [CommRing A] [CommRing B]
     (f : A →+* B)
     (hflat : ∀ N : ModuleCat.{u} B,
@@ -339,8 +314,8 @@ private lemma canonical_restrictScalars_iff {A B : Type u} [CommRing A] [CommRin
     ((torAmplitude_restrictScalars_iff f hflat P a b).trans
       (hasTorAmplitudeCanonical_iff_hasTorAmplitude _ a b).symm)
 
-/-- Universe lifting of modules commutes with restriction of scalars, degreewise on complexes. -/
-private noncomputable def moduleLift_restrictScalars_iso
+/-- Lifting the universe of modules commutes with restriction of scalars. -/
+private noncomputable def moduleLiftRestrictScalarsIso
     {A : Type u} {B : Type uh} [CommRing A] [CommRing B]
     (f : A →+* B)
     (P : CochainComplex (ModuleCat.{max u (max uh x)} B) ℤ) :
@@ -354,8 +329,7 @@ private noncomputable def moduleLift_restrictScalars_iso
         max u (max uh x)} B).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
   HomologicalComplex.Hom.isoOfComponents (fun _ => Iso.refl _) fun _ _ _ => rfl
 
-/-- The universe-lifted tor-amplitude predicate for a complex is the canonical predicate for the
-universe-lifted complex over the universe-lifted ring. -/
+/-- Tor amplitude after lifting the universe is tor amplitude of the lifted complex. -/
 private lemma canonicalLift_iff_canonical_moduleLift
     {A : Type u} [CommRing A]
     (P : CochainComplex (ModuleCat.{m} A) ℤ) (a b : ℤ) :
@@ -378,7 +352,7 @@ private lemma canonicalLift_iff_canonical_moduleLift
     (DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_hasFlatRepresentative
       (ULift.{max m n} A) (DerivedCategory.Q.obj L) a b).symm
 
-/-- Universe lifting does not change which homology objects of a complex vanish. -/
+/-- Lifting the universe preserves and reflects the vanishing of cohomology. -/
 private lemma moduleLift_isZero_homology_iff
     {A : Type u} [CommRing A] (P : CochainComplex (ModuleCat.{m} A) ℤ) (i : ℤ) :
     IsZero ((((DCAG.TorAmplitude.moduleLift.{u, m, n} A).mapHomologicalComplex
@@ -387,7 +361,7 @@ private lemma moduleLift_isZero_homology_iff
   exact ((P.sc i).mapHomologyIso F).isZero_iff.trans
     ⟨IsZero.of_full_of_faithful_of_isZero F _, F.map_isZero⟩
 
-/-- A module is flat exactly when its universe lift is flat over the universe-lifted ring. -/
+/-- A module is flat if and only if its lift is flat over the lifted ring. -/
 private lemma moduleLift_flat_iff
     {A : Type u} [CommRing A] (N : ModuleCat.{m} A) :
     Module.Flat (ULift.{max m n} A)
@@ -396,18 +370,17 @@ private lemma moduleLift_flat_iff
   change Module.Flat (ULift.{max m n} A) (ULift.{max u n} N) ↔ Module.Flat A N
   rw [Module.Flat.ulift_left_iff, Module.Flat.ulift_right_iff]
 
-/-- Universe lifting preserves and reflects being supported in degrees `≥ a`. -/
+/-- Lifting the universe preserves and reflects the vanishing of cohomology below `a`. -/
 private lemma moduleLift_isGE_iff
     {A : Type u} [CommRing A] (P : CochainComplex (ModuleCat.{m} A) ℤ) (a : ℤ) :
-    let LP : CochainComplex (ModuleCat.{max u m n} (ULift.{max m n} A)) ℤ :=
-      ((DCAG.TorAmplitude.moduleLift.{u, m, n} A).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj P
-    LP.IsGE a ↔ P.IsGE a := by
+    CochainComplex.IsGE (((DCAG.TorAmplitude.moduleLift.{u, m, n} A).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj P) a ↔ P.IsGE a := by
   simp only [CochainComplex.isGE_iff, exactAt_iff_isZero_homology,
     moduleLift_isZero_homology_iff]
 
-/-- The universe-lifted tor-amplitude predicate read off a bounded-above complex of flat modules
-isomorphic to the given one in the derived category. -/
+/-- Let `P` be isomorphic in the derived category to a complex `E` of flat modules in degrees `≤ b`.
+Then `P` has tor amplitude in `[a, b]` if and only if the cohomology of `E` vanishes below `a` and
+its opcycles in degree `a` are flat. -/
 private lemma moduleLift_iff_flatResolutionCriterion
     {A : Type u} [CommRing A]
     (P E : CochainComplex (ModuleCat.{m} A) ℤ) (a b : ℤ)
@@ -418,43 +391,23 @@ private lemma moduleLift_iff_flatResolutionCriterion
         (DerivedCategory.Q.obj P) a b ↔
       E.IsGE a ∧ Module.Flat A (E.opcycles a) := by
   let F := DCAG.TorAmplitude.moduleLift.{u, m, n} A
-  let LP : CochainComplex (ModuleCat.{max u m n} (ULift.{max m n} A)) ℤ :=
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
-  let LE : CochainComplex (ModuleCat.{max u m n} (ULift.{max m n} A)) ℤ :=
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E
-  have hflatLE : ∀ i, Module.Flat (ULift.{max m n} A) (LE.X i) := fun i =>
-    (moduleLift_flat_iff.{u, m, n} (E.X i)).mpr (hEflat i)
-  have hLEstrict : LE.IsStrictlyLE b :=
+  let LE := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj E
+  have : CochainComplex.IsStrictlyLE LE b :=
     (CochainComplex.isStrictlyLE_mapHomologicalComplex_obj_iff (K := E) F b).mpr hEstrict
-  have hiso' : Nonempty (DerivedCategory.Q.obj LP ≅ DerivedCategory.Q.obj LE) := by
-    obtain ⟨e⟩ := hiso
-    exact ⟨(F.mapDerivedCategoryFactors.app P).symm ≪≫ F.mapDerivedCategory.mapIso e ≪≫
-      F.mapDerivedCategoryFactors.app E⟩
-  have hcan : DCAG.TorAmplitude.HasTorAmplitudeCanonical
-      (ULift.{max m n} A) (DerivedCategory.Q.obj LP) a b ↔
-    DCAG.TorAmplitude.HasTorAmplitudeCanonical
-      (ULift.{max m n} A) (DerivedCategory.Q.obj LE) a b := by
-    obtain ⟨e⟩ := hiso'
-    exact hasTorAmplitudeCanonical_iff_of_iso e a b
-  have hLEcan : DCAG.TorAmplitude.HasTorAmplitudeCanonical
-      (ULift.{max m n} A) (DerivedCategory.Q.obj LE) a b ↔
-      FaithfullyFlat.HasTorAmplitude LE a b :=
-    hasTorAmplitudeCanonical_iff_hasTorAmplitude LE a b
-  have hcriterion : FaithfullyFlat.HasTorAmplitude LE a b ↔
-      LE.IsGE a ∧ Module.Flat (ULift.{max m n} A) (LE.opcycles a) := by
-    let : LE.IsStrictlyLE b := hLEstrict
-    exact torAmplitude_iff_isGE_flat_opcycles LE a b hflatLE
-  have hopflat : Module.Flat (ULift.{max m n} A) (LE.opcycles a) ↔
-      Module.Flat A (E.opcycles a) :=
-    (flat_iff_of_iso ((E.sc a).mapOpcyclesIso F)).trans
+  obtain ⟨e⟩ := hiso
+  let e' := (F.mapDerivedCategoryFactors.app P).symm ≪≫ F.mapDerivedCategory.mapIso e ≪≫
+    F.mapDerivedCategoryFactors.app E
+  exact (canonicalLift_iff_canonical_moduleLift.{u, m, n} P a b).trans <|
+    (hasTorAmplitudeCanonical_iff_of_iso e' a b).trans <|
+    (hasTorAmplitudeCanonical_iff_hasTorAmplitude LE a b).trans <|
+    (torAmplitude_iff_isGE_flat_opcycles LE a b fun i ↦
+      (moduleLift_flat_iff.{u, m, n} (E.X i)).mpr (hEflat i)).trans <|
+    and_congr (moduleLift_isGE_iff.{u, m, n} E a) <|
+      (flat_iff_of_iso ((E.sc a).mapOpcyclesIso F)).trans
       (moduleLift_flat_iff.{u, m, n} (E.opcycles a))
-  have hGE := moduleLift_isGE_iff.{u, m} E a
-  change LE.IsGE a ↔ E.IsGE a at hGE
-  rw [canonicalLift_iff_canonical_moduleLift.{u, m, n} P a b,
-    hcan, hLEcan, hcriterion, hGE, hopflat]
 
-/-- For a complex with a bounded-above flat model, the universe-lifted tor-amplitude predicate does
-not depend on the auxiliary lifting universe. -/
+/-- For a complex isomorphic in the derived category to a complex of flat modules in degrees `≤ b`,
+tor amplitude in `[a, b]` does not depend on the lifting universe. -/
 private lemma canonicalLift_ambient_independent
     {A : Type u} [CommRing A]
     (P E : CochainComplex (ModuleCat.{m} A) ℤ) (a b : ℤ)
@@ -468,8 +421,8 @@ private lemma canonicalLift_ambient_independent
   (moduleLift_iff_flatResolutionCriterion.{u, m, n} P E a b hEstrict hEflat hiso).trans
     (moduleLift_iff_flatResolutionCriterion.{u, m, x} P E a b hEstrict hEflat hiso).symm
 
-/-- A complex whose universe-lifted tor amplitude lies in `[a, b]` is supported in degrees
-`≤ b`. -/
+/-- The cohomology of a complex with tor amplitude in `[a, b]` after lifting the universe vanishes
+above `b`. -/
 private lemma canonicalLift_isLE
     {A : Type u} [CommRing A]
     (P : CochainComplex (ModuleCat.{m} A) ℤ) (a b : ℤ)
@@ -494,9 +447,7 @@ private lemma canonicalLift_isLE
     (fac.app LP).symm ≪≫ H.mapIso hqiso ≪≫ fac.app E
   exact (moduleLift_isZero_homology_iff.{u, m, n} P i).mp (hzeroE.of_iso hiso)
 
-/-- For any complex over a ring small in the module universe, the universe-lifted tor-amplitude
-predicate does not depend on the auxiliary lifting universe: a bounded-above projective
-resolution provides the flat model required by `canonicalLift_ambient_independent`. -/
+/-- Tor amplitude does not depend on the lifting universe. -/
 private lemma canonicalLift_ambient_independent_any
     {A : Type u} [CommRing A] [Small.{m} A]
     (P : CochainComplex (ModuleCat.{m} A) ℤ) (a b : ℤ) :
@@ -516,8 +467,8 @@ private lemma canonicalLift_ambient_independent_any
     exact (canonicalLift_ambient_independent.{u, x, m, n} P E a b hE hEflat
       ⟨(asIso (DerivedCategory.Q.map g)).symm⟩).mpr h
 
-/-- An equivalence of universe-lifted tor-amplitude predicates for one auxiliary lifting universe
-gives the equivalence for any auxiliary lifting universes. -/
+/-- An equivalence of tor amplitudes for one lifting universe gives the equivalence for all lifting
+universes. -/
 private lemma canonicalLift_iff_of_ambient
     {A : Type u} {B : Type uh} [CommRing A] [CommRing B] [Small.{m} A] [Small.{m} B]
     {P : CochainComplex (ModuleCat.{m} A) ℤ} {Q : CochainComplex (ModuleCat.{m} B) ℤ} {a b : ℤ}
@@ -531,94 +482,39 @@ private lemma canonicalLift_iff_of_ambient
   (canonicalLift_ambient_independent_any P a b).trans
     (h.trans (canonicalLift_ambient_independent_any Q a b).symm)
 
-variable {R : Type u} {Rh : Type uh} {Rsh : Type ush} [CommRing R] [IsLocalRing R]
-  [CommRing Rh] [IsLocalRing Rh] [CommRing Rsh] [IsLocalRing Rsh]
-  [Algebra R Rh] [Algebra Rh Rsh] [Algebra R Rsh] [IsScalarTower R Rh Rsh]
-  [IsHenselization R (ResidueField R) Rh]
-  {K : Type v} [Field K] [Algebra (ResidueField R) K]
-  [IsHenselization R K Rsh]
-
-include K R Rsh
-
-/-- The flatness comparison of `flat_tfae_henselization`, transported to the universe-lifted
-rings. -/
-private lemma flat_tfae_moduleLift (N : Type (max u uh ush w))
-    [AddCommGroup N] [Module (ULift.{max u uh ush w, ush} Rsh) N] :
-    let fR : ULift.{max u uh ush w, u} R →+*
-        ULift.{max u uh ush w, ush} Rsh := (algebraMap R Rsh).ulift
-    let fRh : ULift.{max u uh ush w, uh} Rh →+*
-        ULift.{max u uh ush w, ush} Rsh := (algebraMap Rh Rsh).ulift
-    letI : Module Rsh N := Module.compHom N
-      (ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom
-    letI : Module R N := Module.compHom N
-      ((ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom.comp
-        (algebraMap R Rsh))
-    letI : Module Rh N := Module.compHom N
-      ((ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom.comp
-        (algebraMap Rh Rsh))
-    letI : Module (ULift.{max u uh ush w, u} R) N := Module.compHom N fR
-    letI : Module (ULift.{max u uh ush w, uh} Rh) N := Module.compHom N fRh
-    List.TFAE
-      [Module.Flat (ULift.{max u uh ush w, u} R) N,
-       Module.Flat (ULift.{max u uh ush w, uh} Rh) N,
-       Module.Flat (ULift.{max u uh ush w, ush} Rsh) N] := by
-  let fR : ULift.{max u uh ush w, u} R →+*
-      ULift.{max u uh ush w, ush} Rsh := (algebraMap R Rsh).ulift
-  let fRh : ULift.{max u uh ush w, uh} Rh →+*
-      ULift.{max u uh ush w, ush} Rsh := (algebraMap Rh Rsh).ulift
-  let : Module Rsh N := Module.compHom N
-    (ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom
-  let : Module R N := Module.compHom N
-    ((ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom.comp
-      (algebraMap R Rsh))
-  let : Module Rh N := Module.compHom N
-    ((ULift.ringEquiv.{ush, max u uh ush w} (R := Rsh)).symm.toRingHom.comp
-      (algebraMap Rh Rsh))
-  let : Module (ULift.{max u uh ush w, u} R) N := Module.compHom N fR
-  let : Module (ULift.{max u uh ush w, uh} Rh) N := Module.compHom N fRh
-  have hRlift : Module.Flat (ULift.{max u uh ush w, u} R) N ↔ Module.Flat R N :=
-    Module.Flat.ulift_left_iff
-  have hRhlift : Module.Flat (ULift.{max u uh ush w, uh} Rh) N ↔ Module.Flat Rh N :=
-    Module.Flat.ulift_left_iff
-  have hRshlift : Module.Flat (ULift.{max u uh ush w, ush} Rsh) N ↔
-      Module.Flat Rsh N := by
-    let : Module (ULift.{max u uh ush w, ush} Rsh) N :=
-      Module.compHom N (RingHom.id _)
-    change Module.Flat (ULift.{max u uh ush w, ush} Rsh) N ↔ Module.Flat Rsh N
+/-- Let `f : A →+* B` be such that a `B`-module is flat if and only if it is flat over `A`. Then the
+same holds for modules over the lift of `B` to a larger universe and the lift of `A`. -/
+private lemma flat_ulift_restrictScalars_iff
+    {A : Type u} {B : Type uh} [CommRing A] [CommRing B] (f : A →+* B)
+    (hflat : ∀ (N : Type max u uh z) [AddCommGroup N] [Module B N],
+      letI : Module A N := Module.compHom N f
+      Module.Flat A N ↔ Module.Flat B N)
+    (N : ModuleCat.{max u uh z} (ULift.{max u uh z, uh} B)) :
+    Module.Flat (ULift.{max u uh z, u} A)
+      ((ModuleCat.restrictScalars f.ulift.{max u uh z, max u uh z}).obj N) ↔
+      Module.Flat (ULift.{max u uh z, uh} B) N := by
+  let : Module B N := Module.compHom N
+    (ULift.ringEquiv.{uh, max u uh z} (R := B)).symm.toRingHom
+  let : Module A N := Module.compHom N f
+  have hA : Module.Flat (ULift.{max u uh z, u} A)
+      ((ModuleCat.restrictScalars f.ulift.{max u uh z, max u uh z}).obj N) ↔ Module.Flat A N := by
+    let : Module (ULift.{max u uh z, u} A) N := Module.compHom N f.ulift.{max u uh z, max u uh z}
+    change Module.Flat (ULift.{max u uh z, u} A) N ↔ Module.Flat A N
     exact Module.Flat.ulift_left_iff
-  have hcard := flat_tfae_henselization.{u, uh, ush, v,
-    max u uh ush w}
-    (R := R) (Rh := Rh) (Rsh := Rsh) (K := K) (Msh := N)
-  have h12 : Module.Flat (ULift.{max u uh ush w, u} R) N ↔
-      Module.Flat (ULift.{max u uh ush w, uh} Rh) N :=
-    hRlift.trans ((hcard.out 1 2).trans hRhlift.symm)
-  have h23 : Module.Flat (ULift.{max u uh ush w, uh} Rh) N ↔
-      Module.Flat (ULift.{max u uh ush w, ush} Rsh) N :=
-    hRhlift.trans ((hcard.out 2 3).trans hRshlift.symm)
-  have h13 : Module.Flat (ULift.{max u uh ush w, u} R) N ↔
-      Module.Flat (ULift.{max u uh ush w, ush} Rsh) N :=
-    hRlift.trans ((hcard.out 1 3).trans hRshlift.symm)
-  tfae_have 1 → 2 := h12.mp
-  tfae_have 2 → 1 := h12.mpr
-  tfae_have 2 → 3 := h23.mp
-  tfae_have 3 → 2 := h23.mpr
-  tfae_have 1 → 3 := h13.mp
-  tfae_have 3 → 1 := h13.mpr
-  tfae_finish
+  have hB : Module.Flat (ULift.{max u uh z, uh} B) N ↔ Module.Flat B N := by
+    let : Module (ULift.{max u uh z, uh} B) N := Module.compHom N (RingHom.id _)
+    change Module.Flat (ULift.{max u uh z, uh} B) N ↔ Module.Flat B N
+    exact Module.Flat.ulift_left_iff
+  exact hA.trans ((hflat N).trans hB.symm)
 
-omit K [Field K] in
-omit R Rsh [CommRing R] [IsLocalRing R] [CommRing Rsh] [IsLocalRing Rsh]
-  [Algebra R Rsh] in
-/-- Tor amplitude of a complex of `B`-modules is the same measured over `A`, whenever flatness over
-the lift of `A` of a lifted `B`-module is flatness over the lift of `B`. -/
+/-- Let `f : A →+* B` be such that a `B`-module is flat if and only if it is flat over `A`. A
+complex of `B`-modules has tor amplitude in `[a, b]` over `B` if and only if it has it over `A`. -/
 private lemma canonicalLift_restrictScalars_iff
     {A : Type u} {B : Type uh} [CommRing A] [CommRing B]
     (f : A →+* B)
-    (hflat : ∀ N : ModuleCat.{max u uh z} (ULift.{max u uh z, uh} B),
-      Module.Flat (ULift.{max u uh z, u} A)
-        ((ModuleCat.restrictScalars
-          f.ulift.{max u uh z, max u uh z}).obj N) ↔
-      Module.Flat (ULift.{max u uh z, uh} B) N)
+    (hflat : ∀ (N : Type max u uh z) [AddCommGroup N] [Module B N],
+      letI : Module A N := Module.compHom N f
+      Module.Flat A N ↔ Module.Flat B N)
     (P : CochainComplex (ModuleCat.{max u uh z} B) ℤ) (a b : ℤ) :
     DCAG.TorAmplitude.HasTorAmplitudeCanonicalLift.{u,
         max u uh z, max u uh z}
@@ -632,7 +528,7 @@ private lemma canonicalLift_restrictScalars_iff
   have hright := canonicalLift_iff_canonical_moduleLift.{uh, max u uh z} P a b
   let LP := (((DCAG.TorAmplitude.moduleLift.{uh, max u uh z,
     max u uh z} B).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
-  let e := moduleLift_restrictScalars_iso.{u, uh, z} f P
+  let e := moduleLiftRestrictScalarsIso.{u, uh, z} f P
   have he : DCAG.TorAmplitude.HasTorAmplitudeCanonical (ULift.{max u uh z} A)
       (DerivedCategory.Q.obj
         (((DCAG.TorAmplitude.moduleLift.{u, max u uh z,
@@ -646,14 +542,23 @@ private lemma canonicalLift_restrictScalars_iff
             (ComplexShape.up ℤ)).obj LP)) a b :=
     hasTorAmplitudeCanonical_iff_of_iso (DerivedCategory.Q.mapIso e) a b
   exact hleft.trans (he.trans
-    ((canonical_restrictScalars_iff f.ulift hflat LP a b).trans hright.symm))
+    ((canonical_restrictScalars_iff f.ulift (flat_ulift_restrictScalars_iff f hflat) LP a b).trans
+      hright.symm))
 
-/-- **Stacks Project, Tag 0DK0, conditions (1)--(3).** The tor amplitude of a
-complex over a henselization with extended residue field is the same whether
-it is measured over the original local ring, the henselization with unchanged
-residue field, or the extended-residue-field henselization. -/
+variable {R : Type u} {Rh : Type uh} {Rsh : Type ush} [CommRing R] [IsLocalRing R]
+  [CommRing Rh] [IsLocalRing Rh] [CommRing Rsh] [IsLocalRing Rsh]
+  [Algebra R Rh] [Algebra Rh Rsh] [Algebra R Rsh] [IsScalarTower R Rh Rsh]
+  [IsHenselization R (ResidueField R) Rh]
+  {K : Type v} [Field K] [Algebra (ResidueField R) K]
+  [IsHenselization R K Rsh]
+
+include K
+
+/-- Let `Rh` be the henselization of a local ring `R` and let `Rsh` be a henselization with respect
+to an extension `K` of the residue field. For a complex of `Rsh`-modules, tor amplitude in `[a, b]`
+over `R`, over `Rh` and over `Rsh` are equivalent. -/
 @[stacks 0DK0 "conditions (1)--(3)"]
-public theorem torAmplitude_tfae_henselization
+theorem torAmplitude_tfae_henselization
     (Msh : CochainComplex (ModuleCat.{max u uh ush w} Rsh) ℤ) (a b : ℤ) :
     List.TFAE
       [DCAG.TorAmplitude.HasTorAmplitudeCanonicalLift
@@ -666,32 +571,16 @@ public theorem torAmplitude_tfae_henselization
             (ComplexShape.up ℤ)).obj Msh)) a b,
        DCAG.TorAmplitude.HasTorAmplitudeCanonicalLift
          (DerivedCategory.Q.obj Msh) a b] := by
-  have hflatR (N : ModuleCat.{max u uh ush w}
-      (ULift.{max u uh ush w, ush} Rsh)) :
-      Module.Flat (ULift.{max u uh ush w, u} R)
-          ((ModuleCat.restrictScalars
-            ((algebraMap R Rsh).ulift.{max u uh ush w, max u uh ush w})).obj N) ↔
-        Module.Flat (ULift.{max u uh ush w, ush} Rsh) N :=
-    (flat_tfae_moduleLift.{u, uh, ush, v, w}
-      (R := R) (Rh := Rh) (Rsh := Rsh) (K := K) (N := N)).out 1 3
-  have hflatRh (N : ModuleCat.{max u uh ush w}
-      (ULift.{max u uh ush w, ush} Rsh)) :
-      Module.Flat (ULift.{max u uh ush w, uh} Rh)
-          ((ModuleCat.restrictScalars
-            ((algebraMap Rh Rsh).ulift.{max u uh ush w, max u uh ush w})).obj N) ↔
-        Module.Flat (ULift.{max u uh ush w, ush} Rsh) N :=
-    (flat_tfae_moduleLift.{u, uh, ush, v, w}
-      (R := R) (Rh := Rh) (Rsh := Rsh) (K := K) (N := N)).out 2 3
-  have h13 := canonicalLift_iff_of_ambient
-    (canonicalLift_restrictScalars_iff.{u, ush, max uh w} (A := R) (B := Rsh)
-      (f := (algebraMap R Rsh : R →+* Rsh)) hflatR Msh a b)
-  have h23 := canonicalLift_iff_of_ambient
-    (canonicalLift_restrictScalars_iff.{uh, ush, max u w} (A := Rh) (B := Rsh)
-      (f := (algebraMap Rh Rsh : Rh →+* Rsh)) hflatRh Msh a b)
-  tfae_have 1 → 3 := h13.mp
-  tfae_have 3 → 1 := h13.mpr
-  tfae_have 2 → 3 := h23.mp
-  tfae_have 3 → 2 := h23.mpr
+  have hR := canonicalLift_iff_of_ambient
+    (canonicalLift_restrictScalars_iff.{u, ush, max uh w} (algebraMap R Rsh)
+      (fun N _ _ ↦ (flat_tfae_henselization (R := R) (Rh := Rh) (K := K) (Msh := N)).out 1 3) Msh a
+        b)
+  have hRh := canonicalLift_iff_of_ambient
+    (canonicalLift_restrictScalars_iff.{uh, ush, max u w} (algebraMap Rh Rsh)
+      (fun N _ _ ↦ (flat_tfae_henselization (R := R) (Rh := Rh) (K := K) (Msh := N)).out 2 3) Msh a
+        b)
+  tfae_have 1 ↔ 3 := hR
+  tfae_have 2 ↔ 3 := hRh
   tfae_finish
 
 end

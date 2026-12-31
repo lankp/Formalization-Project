@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/AcyclicResolutions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,10 +17,11 @@ public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 import Mathlib.CategoryTheory.Functor.Derived.RightDerivedTriangulated
 import Mathlib.CategoryTheory.Limits.Types.Filtered
-import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Constructor
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
 import Mathlib.Algebra.Order.Star.Int
 import Mathlib.Tactic.ENatToNat
+public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
+import Preliminaries.Categories.Localization.RightResolutions
 public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
 public import Preliminaries.DerivedCategories.DerivedCategory.Basic
 public import Preliminaries.DerivedCategories.Embedding.StupidTrunc
@@ -27,8 +29,7 @@ import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedC
 import Preliminaries.Categories.EssentiallyConstant.IndObject
 public import Preliminaries.DerivedCategories.Computing
 import Preliminaries.DerivedCategories.DefinedAt
-import Preliminaries.DerivedCategories.Shift.ValueShift
-import Preliminaries.DerivedCategories.Shift.Situation
+import Preliminaries.DerivedCategories.QuasiIsoOfAcyclicKernel
 import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.DerivedCategories.Triangle.Values
 public import Preliminaries.DerivedCategories.Triangle.EssentiallyConstant
@@ -43,22 +44,21 @@ public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFuncto
 /-!
 # Derived functors from acyclic resolutions
 
-If every object of `𝒜` embeds into an object acyclic for `RF` in the partial sense of
-[Stacks, Tag 05SX], then `RF` is defined on all of `K⁺(𝒜)`, is exact, and is computed by bounded
-below complexes of acyclic objects ([Stacks, Tag 05TA]); dually for `LF` on `D⁻`.
-
-It also proves Leray's acyclicity lemma ([Stacks, Tag 015E]) in the same pointwise setting: a
-bounded below complex of acyclic objects at which `RF` is defined computes `RF`.
+Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories. An object `A` of `𝒜` is acyclic
+for `RF` if the complex `A[0]` computes the right derived functor of `F`; the existence of `RF` is
+not assumed. If every object of `𝒜` embeds in an acyclic one, then `RF` is defined on `D⁺(𝒜)`, is
+exact, and is computed by bounded below complexes of acyclic objects. The dual statement holds for
+`LF` on `D⁻(𝒜)`.
 
 ## Main results
 
+* `CategoryTheory.Functor.computesRightDerived_iff_isIso_app`: an object computes a right derived
+  functor if and only if the unit is invertible there.
 * `CategoryTheory.Functor.hasDerivedFunctors_of_enough_acyclic_objects`
-* `CategoryTheory.Functor.isIso_ι_app_of_computesRightDerived_single_of_isRightDerivedValueAt`
 
 ## References
 
-* [Stacks, Tag 05TA]
-* [Stacks, Tag 015E]
+* [Stacks Project, Tag 05TA](https://stacks.math.columbia.edu/tag/05TA)
 -/
 
 @[expose] public section
@@ -68,12 +68,6 @@ universe v₁ v₂ v₃ w₁ w₂ u₁ u₂ u₃
 open CategoryTheory Limits
 
 namespace CategoryTheory.Functor
-
-open CochainComplex
-
-/-! ### Derived functors from acyclic resolutions ([Stacks, Tag 05TA]) -/
-
-section AcyclicResolutions
 
 universe w w' v v' u u'
 
@@ -110,9 +104,10 @@ private lemma unitCocone_ι_app_id {C D E : Type*} [Category* C] [Category* D] [
       (MorphismProperty.Under.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X)) = α.app X := by
   simp [unitCocone, Localization.isoOfHom]
 
-/-- If every object of `C` maps by a morphism of `W` to one at which `α` is invertible, then `X`
-computes the right derived functor of `G` in the essentially constant sense of Stacks 05SX exactly
-when `α` is invertible at `X`. -/
+/-- Let `α : G ⟶ L ⋙ R` be a natural transformation, where `L` is a localization functor for `W`. If
+every object has a morphism in `W` to an object at which `α` is invertible, then `X` computes the
+right derived functor of `G`, in the sense of [Stacks, Tag 05SX], if and only if `α` is invertible
+at `X`. -/
 public lemma computesRightDerived_iff_isIso_app {C D E : Type*} [Category* C] [Category* D]
     [Category* E] (G : C ⥤ E) (L : C ⥤ D) (R : D ⥤ E)
     (W : MorphismProperty C) [W.HasLeftCalculusOfFractions] [L.IsLocalization W]
@@ -129,7 +124,7 @@ public lemma computesRightDerived_iff_isIso_app {C D E : Type*} [Category* C] [C
   obtain ⟨s₀, _, hs₀⟩ := hleg (MorphismProperty.Under.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X))
   have hc : G.IsRightDerivedValueAt W X c := by
     refine (G.isRightDerivedValueAt_iff W X c).2 ⟨s₀, @CategoryTheory.inv _ _ _ _ (c.ι.app s₀) hs₀,
-      ⟨@IsIso.inv_hom_id _ _ _ _ _ hs₀, fun s => ?_⟩⟩
+      ⟨@IsIso.inv_hom_id _ _ _ _ _ hs₀, fun s ↦ ?_⟩⟩
     obtain ⟨t, w, ht⟩ := hleg (IsFiltered.max s s₀)
     refine ⟨t, IsFiltered.rightToMax s s₀ ≫ w, IsFiltered.leftToMax s s₀ ≫ w, ?_⟩
     rw [← cancel_mono (c.ι.app t), c.w, Category.assoc, Category.assoc, c.w,
@@ -146,87 +141,12 @@ public lemma computesRightDerived_iff_isIso_app {C D E : Type*} [Category* C] [C
 
 end RightCat
 
-section Localization
-variable {A B : Type*} [Category* A] [Category* B]
-
-/-- Objectwise resolutions by a full subcategory `P` give resolutions of arrows, when `W` has a
-calculus of left fractions: resolve the source, complete the resulting span by a left fraction,
-and resolve its target. -/
-private lemma hasRightResolutions_arrow_of_resolutions (W : MorphismProperty A)
-    [W.HasLeftCalculusOfFractions] (P : ObjectProperty A)
-    (hP : ∀ X, ∃ (Y : A) (_ : P Y) (r : X ⟶ Y), W r) :
-    (LocalizerMorphism.ofEq (F := P.ι)
-      (W₁ := W.inverseImage P.ι) rfl).arrow.HasRightResolutions := by
-  intro g
-  obtain ⟨X, hX, r, hr⟩ := hP g.left
-  obtain ⟨q, hq⟩ := (MorphismProperty.RightFraction.mk r hr g.hom).exists_leftFraction
-  obtain ⟨Y, hY, s, hs⟩ := hP q.Y'
-  exact ⟨{
-    X₁ := Arrow.mk (ObjectProperty.homMk (q.f ≫ s) : (⟨X, hX⟩ : P.FullSubcategory) ⟶ ⟨Y, hY⟩)
-    w := Arrow.homMk r (q.s ≫ s)
-      ((Category.assoc _ _ _).symm.trans ((hq =≫ s).symm.trans (Category.assoc _ _ _)))
-    hw := ⟨hr, W.comp_mem _ _ q.hs hs⟩ }⟩
-
-/-- Enough right resolutions in a full subcategory give a right derivability structure:
-Ore squares provide connected resolution categories and resolutions of arrows. -/
-public lemma rightDerivability_of_resolutions (W : MorphismProperty A)
-    [W.HasLeftCalculusOfFractions] (P : ObjectProperty A)
-    (hP : ∀ X, ∃ (Y : A) (_ : P Y) (r : X ⟶ Y), W r) :
-    (LocalizerMorphism.ofEq (F := P.ι)
-      (W₁ := W.inverseImage P.ι) rfl).IsRightDerivabilityStructure := by
-  let Φ := LocalizerMorphism.ofEq (F := P.ι) (W₁ := W.inverseImage P.ι) rfl
-  have hres : Φ.HasRightResolutions := by
-    intro X
-    obtain ⟨Y, hY, r, hr⟩ := hP X
-    exact ⟨{ X₁ := ⟨Y, hY⟩, w := r, hw := hr }⟩
-  have : (W.inverseImage P.ι).HasLeftCalculusOfFractions := by
-    constructor
-    · intro X Y φ
-      let ψ : W.RightFraction X.obj Y.obj := { s := φ.s.hom, hs := φ.hs, f := φ.f.hom }
-      obtain ⟨q, hq⟩ := ψ.exists_leftFraction
-      obtain ⟨Z, hZ, r, hr⟩ := hP q.Y'
-      exact ⟨{ Y' := ⟨Z, hZ⟩, f := ObjectProperty.homMk (q.f ≫ r)
-               s := ObjectProperty.homMk (q.s ≫ r), hs := W.comp_mem _ _ q.hs hr },
-        ObjectProperty.hom_ext _ (by simpa [ψ] using hq =≫ r)⟩
-    · intro X' X Y f g s hs h
-      obtain ⟨Z, t, ht, hfg⟩ := MorphismProperty.HasLeftCalculusOfFractions.ext
-        f.hom g.hom s.hom hs (congrArg (fun t ↦ t.hom) h)
-      obtain ⟨Z', hZ', r, hr⟩ := hP Z
-      exact ⟨⟨Z', hZ'⟩, ObjectProperty.homMk (t ≫ r), W.comp_mem _ _ ht hr,
-        ObjectProperty.hom_ext _ (by simpa using hfg =≫ r)⟩
-  have : Φ.IsInduced := ⟨rfl⟩
-  have : Φ.functor.Full := inferInstanceAs P.ι.Full
-  have : Φ.functor.Faithful := inferInstanceAs P.ι.Faithful
-  have : Φ.IsLocalizedEquivalence :=
-    RightAcyclicCriterion.localizedEquivalence_of_rightResolutions Φ
-  have : ∀ X, IsConnected (Φ.RightResolution X) := by
-    intro X
-    apply zigzag_isConnected
-    intro R S
-    let ψ : W.RightFraction R.X₁.obj S.X₁.obj := { s := R.w, hs := R.hw, f := S.w }
-    obtain ⟨q, hq⟩ := ψ.exists_leftFraction
-    obtain ⟨Z, hZ, r, hr⟩ := hP q.Y'
-    let T : Φ.RightResolution X :=
-      { X₁ := ⟨Z, hZ⟩, w := S.w ≫ q.s ≫ r, hw := W.comp_mem _ _ S.hw (W.comp_mem _ _ q.hs hr) }
-    let a : R ⟶ T :=
-      { f := ObjectProperty.homMk (q.f ≫ r)
-        comm := by simpa [Φ, LocalizerMorphism.ofEq, ψ, T] using (hq =≫ r).symm }
-    let b : S ⟶ T := { f := ObjectProperty.homMk (q.s ≫ r) }
-    exact (Zigzag.of_hom a).trans (Zigzag.of_inv b)
-  have := hasRightResolutions_arrow_of_resolutions W P hP
-  exact LocalizerMorphism.IsRightDerivabilityStructure.mk' Φ
-end Localization
-
-section Resolutions
+section Acyclic
 
 variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
-  [Abelian C] [Abelian D]
-  [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
+  [Abelian C] [Abelian D] [HasDerivedCategory.{w'} D]
 
-omit [HasDerivedCategory C] in
-/-- The quasi-isomorphisms of `K⁺(𝒜)` form a saturated multiplicative system: they admit a left
-and a right calculus of fractions, and a morphism `g` is a quasi-isomorphism as soon as `f ≫ g`
-and `g ≫ h` are. -/
+/-- The quasi-isomorphisms of `K⁺(𝒜)` form a saturated multiplicative system. -/
 lemma quasiIsoPlus_isSaturated :
     (HomotopyCategory.Plus.quasiIso C).IsSaturated := by
   have hleft : (HomotopyCategory.Plus.quasiIso C).HasLeftCalculusOfFractions := by
@@ -246,23 +166,28 @@ lemma quasiIsoPlus_isSaturated :
   have : Mono (H.map g.hom) := mono_of_mono (H.map g.hom) (H.map h.hom)
   exact isIso_of_mono_of_epi (H.map g.hom)
 
-omit [HasDerivedCategory C] in
 private lemma quasiIsoPlus_compatible :
     (HomotopyCategory.Plus.quasiIso C).IsCompatibleWithTriangulation := by
   rw [HomotopyCategory.Plus.quasiIso_eq_subcategoryAcyclic_trW]
   infer_instance
 
-private noncomputable abbrev derivedSituation (F : C ⥤ D) [F.Additive] :
-  DCAG.DerivedFunctor.Shift.Situation where
-  D := HomotopyCategory.Plus C
-  D' := DerivedCategory.Plus D
-  F := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
-  S := HomotopyCategory.Plus.quasiIso C
-  saturatedS := quasiIsoPlus_isSaturated
-  shiftCompatibleS := by
-    rw [HomotopyCategory.Plus.quasiIso_eq_subcategoryAcyclic_trW]
-    infer_instance
-  compatibleTriangulationS := quasiIsoPlus_compatible
+/-- The object `X` of `K⁺(𝒜)` computes the right derived functor of `F`. It is an abbreviation so
+that lemmas on `Functor.ComputesRightDerived` apply. -/
+private abbrev Computes (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) : Prop :=
+  (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
+    (HomotopyCategory.Plus.quasiIso C) X
+
+/-- The objects of `𝒜` acyclic for the right derived functor of `F`. It is an abbreviation so that
+lemmas on `Functor.ComputesRightDerived` apply. -/
+private abbrev acyclicObjects (F : C ⥤ D) [F.Additive] : ObjectProperty C :=
+  fun A ↦ Computes F ((HomotopyCategory.Plus.singleFunctor C 0).obj A)
+
+/-- The bounded below complexes with acyclic terms. It is an abbreviation so that lemmas on
+`Functor.ComputesRightDerived` apply. -/
+private abbrev acyclicTerms (F : C ⥤ D) [F.Additive] : ObjectProperty (HomotopyCategory.Plus C) :=
+  fun X ↦ ∀ n, acyclicObjects F (X.obj.as.X n)
+
+/-! ### Lower bounds -/
 
 /-- A lower cohomological bound is preserved by retracts. -/
 private lemma isGE_of_retract_plus {X Y : DerivedCategory.Plus D}
@@ -273,415 +198,300 @@ private lemma isGE_of_retract_plus {X Y : DerivedCategory.Plus D}
     (DerivedCategory.Plus.ι.map p)
     (by rw [← Functor.map_comp, hip, Functor.map_id]) a inferInstance
 
-omit [HasDerivedCategory C] in
-/-- A termwise lower bound remains a cohomological lower bound after applying an
-additive functor. -/
-private lemma isGE_mapHomotopyCategoryPlus_obj
-    (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) (a : ℤ)
-    [h : CochainComplex.IsStrictlyGE X.obj.as a] :
+private lemma isGE_mapHomotopyCategoryPlus_obj (F : C ⥤ D) [F.Additive]
+    (X : HomotopyCategory.Plus C) (a : ℤ) [h : CochainComplex.IsStrictlyGE X.obj.as a] :
     ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj X).IsGE a :=
   isGE_Phi_obj F X.obj.as ⟨a, h⟩ a h
 
-omit [HasDerivedCategory C] in
-/-- Source derived values inherit the lower cohomological bound of their argument.
-The value is a retract of a resolution; good truncation makes that resolution
-termwise bounded in the same degrees. -/
-private lemma isGE_of_retraction
-    (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) (a : ℤ)
+private lemma quasiIso_out {X Y : HomotopyCategory.Plus C} {f : X ⟶ Y}
+    (hf : HomotopyCategory.Plus.quasiIso C f) : QuasiIso f.hom.out :=
+  (HomotopyCategory.quotient_map_mem_quasiIso_iff _).1
+    (by rwa [HomotopyCategory.quotient_map_out])
+
+private lemma isGE_of_quasiIso {X Y : HomotopyCategory.Plus C} {f : X ⟶ Y}
+    (hf : HomotopyCategory.Plus.quasiIso C f) (a : ℤ) (hX : CochainComplex.IsGE X.obj.as a) :
+    CochainComplex.IsGE Y.obj.as a := by
+  have := quasiIso_out hf
+  rw [CochainComplex.isGE_iff] at hX ⊢
+  exact fun n hn ↦ (exactAt_iff_of_quasiIsoAt f.hom.out n).1 (hX n hn)
+
+/-- A bounded below complex with cohomology in degrees `≥ a` has a quasi-isomorphism to a complex in
+degrees `≥ a`. -/
+private lemma exists_quasiIso_isStrictlyGE (X : HomotopyCategory.Plus C) (a : ℤ)
+    (hX : CochainComplex.IsGE X.obj.as a) :
+    ∃ (Y : HomotopyCategory.Plus C) (q : X ⟶ Y), HomotopyCategory.Plus.quasiIso C q ∧
+      CochainComplex.IsStrictlyGE Y.obj.as a :=
+  ⟨plusObj (CochainComplex.truncGE X.obj.as a) ⟨a, inferInstance⟩,
+    ObjectProperty.homMk ((HomotopyCategory.quotient C _).map (CochainComplex.πTruncGE X.obj.as a)),
+    (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
+      ((CochainComplex.quasiIso_πTruncGE_iff _ a).2 hX),
+    inferInstanceAs (CochainComplex.IsStrictlyGE (CochainComplex.truncGE X.obj.as a) a)⟩
+
+private lemma isGE_of_retraction (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) (a : ℤ)
     (hX : CochainComplex.IsGE X.obj.as a)
     (c : Cocone (MorphismProperty.Under.forget (HomotopyCategory.Plus.quasiIso C) ⊤ X ⋙
       Under.forget X ⋙ (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh)))
     (s : (HomotopyCategory.Plus.quasiIso C).Under ⊤ X)
     (r : c.pt ⟶ (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj s.right)
-    (hr : r ≫ c.ι.app s = 𝟙 c.pt) :
-    c.pt.IsGE a := by
+    (hr : r ≫ c.ι.app s = 𝟙 c.pt) : c.pt.IsGE a := by
   let G := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
   let W := HomotopyCategory.Plus.quasiIso C
-  have hs : CochainComplex.IsGE s.right.obj.as a := by
-    rw [CochainComplex.isGE_iff]
-    intro n hn
-    rw [HomologicalComplex.exactAt_iff_isZero_homology]
-    have hz : IsZero (X.obj.as.homology n) := by
-      rw [← HomologicalComplex.exactAt_iff_isZero_homology]
-      exact (CochainComplex.isGE_iff _ a).1 hX n hn
-    have : IsIso ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n).map
-        s.hom.hom) := s.prop n
-    exact hz.of_iso
-      (((HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).app
-          s.right.obj.as).symm ≪≫
-        (asIso ((HomotopyCategory.homologyFunctor C (ComplexShape.up ℤ) n).map
-          s.hom.hom)).symm ≪≫
-        (HomotopyCategory.homologyFunctorFactors C (ComplexShape.up ℤ) n).app X.obj.as)
-  let Y : HomotopyCategory.Plus C :=
-    (HomotopyCategory.Plus.quotient C).obj
-      ⟨CochainComplex.truncGE s.right.obj.as a, ⟨a, inferInstance⟩⟩
-  let q : s.right ⟶ Y := ObjectProperty.homMk
-    ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
-      (CochainComplex.πTruncGE s.right.obj.as a))
-  have hq : HomotopyCategory.Plus.quasiIso C q :=
-    (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
-      ((CochainComplex.quasiIso_πTruncGE_iff _ a).2 hs)
+  obtain ⟨Y, q, hq, hY⟩ := exists_quasiIso_isStrictlyGE s.right a (isGE_of_quasiIso s.prop a hX)
   let t : W.Under ⊤ X := MorphismProperty.Under.mk ⊤ (s.hom ≫ q) (W.comp_mem _ _ s.prop hq)
-  let f : s ⟶ t := MorphismProperty.Under.homMk q rfl
-  have hw : G.map q ≫ c.ι.app t = c.ι.app s := c.w f
-  have hret : (r ≫ G.map q) ≫ c.ι.app t = 𝟙 c.pt :=
-    (Category.assoc _ _ _).trans ((congrArg (r ≫ ·) hw).trans hr)
-  have : CochainComplex.IsStrictlyGE Y.obj.as a :=
-    inferInstanceAs (CochainComplex.IsStrictlyGE
-      (CochainComplex.truncGE s.right.obj.as a) a)
+  have hw : G.map q ≫ c.ι.app t = c.ι.app s := c.w (MorphismProperty.Under.homMk q rfl : s ⟶ t)
   have : (G.obj Y).IsGE a := isGE_mapHomotopyCategoryPlus_obj F Y a
-  exact isGE_of_retract_plus (r ≫ G.map q) (c.ι.app t) hret a
+  exact isGE_of_retract_plus (r ≫ G.map q) (c.ι.app t)
+    ((Category.assoc _ _ _).trans ((congrArg (r ≫ ·) hw).trans hr)) a
 
-omit [HasDerivedCategory C] in
-/-- If a complex computes its source derived functor, applying the additive functor
-preserves its lower cohomological bound. -/
-private lemma isGE_map_of_computesRightDerived
-    (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) (a : ℤ)
-    (hX : CochainComplex.IsGE X.obj.as a)
-    (h : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) X) :
+/-- If a complex with cohomology in degrees `≥ a` computes the right derived functor of `F`, then
+its image under `F` has cohomology in degrees `≥ a`. -/
+private lemma isGE_map_of_computes (F : C ⥤ D) [F.Additive] (X : HomotopyCategory.Plus C) (a : ℤ)
+    (hX : CochainComplex.IsGE X.obj.as a) (h : Computes F X) :
     ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj X).IsGE a := by
   obtain ⟨c, ⟨s, r, hr, -⟩, hi⟩ := h
   have : c.pt.IsGE a := isGE_of_retraction F X a hX c s r hr
   exact DerivedCategory.Plus.TStructure.t.isGE_of_iso
     (@asIso _ _ ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj X) c.pt _ hi).symm a
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_of_isZero (F : C ⥤ D) [F.Additive]
-    {X : HomotopyCategory.Plus C} (hX : IsZero X) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) X := by
+/-! ### Bounded complexes of acyclic objects -/
+
+private lemma computes_of_isZero (F : C ⥤ D) [F.Additive] {X : HomotopyCategory.Plus C}
+    (hX : IsZero X) : Computes F X := by
   let G := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
   let W := HomotopyCategory.Plus.quasiIso C
   have hZ : IsZero (G.obj X) := G.map_isZero hX
   let c : Cocone (MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙ G) :=
     { pt := G.obj X
       ι := { app t := G.map (0 : t.right ⟶ X)
-             naturality := fun _ _ _ => hZ.eq_of_tgt _ _ } }
+             naturality := fun _ _ _ ↦ hZ.eq_of_tgt _ _ } }
   let i₀ : W.Under ⊤ X := MorphismProperty.Under.mk ⊤ (𝟙 X) (MorphismProperty.id_mem W X)
-  refine ⟨c, ⟨i₀, 𝟙 _, hZ.eq_of_src _ _, fun t => ?_⟩, hZ.isIso hZ _⟩
+  refine ⟨c, ⟨i₀, 𝟙 _, hZ.eq_of_src _ _, fun t ↦ ?_⟩, hZ.isIso hZ _⟩
   exact ⟨i₀, MorphismProperty.Under.homMk (0 : t.right ⟶ X) (hX.eq_of_src _ _), 𝟙 _,
     hZ.eq_of_tgt _ _⟩
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_of_distTriang (F : C ⥤ D) [F.Additive]
-    (T : Pretriangulated.Triangle (HomotopyCategory.Plus C))
-    (hT : T ∈ distTriang _) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) T.obj₃ →
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) T.obj₁ →
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) T.obj₂ := by
+private lemma computes_of_distTriang (F : C ⥤ D) [F.Additive]
+    (T : Pretriangulated.Triangle (HomotopyCategory.Plus C)) (hT : T ∈ distTriang _)
+    (h₃ : Computes F T.obj₃) (h₁ : Computes F T.obj₁) : Computes F T.obj₂ := by
   have := quasiIsoPlus_compatible (C := C)
   exact (Functor.computesRightDerived_and_computesLeftDerived_of_distTriang _ _
-    quasiIsoPlus_isSaturated T hT).2.2.1
+    quasiIsoPlus_isSaturated T hT).2.2.1 h₃ h₁
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_single (F : C ⥤ D) [F.Additive] (A : C)
-    (hA : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj A))
-    (n : ℤ) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C n).obj A) := by
-  apply (derivedSituation F).computesRightDerived_of_iso
+private lemma computes_singleFunctor_obj (F : C ⥤ D) [F.Additive] (A : C)
+    (hA : acyclicObjects F A) (n : ℤ) :
+    Computes F ((HomotopyCategory.Plus.singleFunctor C n).obj A) := by
+  apply Functor.ComputesRightDerived.of_iso
     (((HomotopyCategory.Plus.singleFunctors C).shiftIso (-n) n 0 (by simp)).app A)
-  exact ((derivedSituation F).computesRightDerived_shift_iff _ (-n)).1 hA
+  exact (Functor.computesRightDerived_shift_iff _ _ _ (-n)).1 hA
 
-omit [HasDerivedCategory C] in
-private lemma source_acyclic_stupidTrunc (F : C ⥤ D) [F.Additive]
+private lemma acyclicObjects_stupidTrunc (F : C ⥤ D) [F.Additive]
     {ι : Type*} {c : ComplexShape ι} (e : c.Embedding (ComplexShape.up ℤ)) [e.IsRelIff]
-    (K : CochainComplex C ℤ)
-    (hK : ∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X n))) (n : ℤ) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj ((K.stupidTrunc e).X n)) := by
+    (K : CochainComplex C ℤ) (hK : ∀ n, acyclicObjects F (K.X n)) (n : ℤ) :
+    acyclicObjects F ((K.stupidTrunc e).X n) := by
   by_cases hn : ∃ i, e.f i = n
   · obtain ⟨i, hi⟩ := hn
-    exact (derivedSituation F).computesRightDerived_of_iso
+    exact Functor.ComputesRightDerived.of_iso
       ((HomotopyCategory.Plus.singleFunctor C 0).mapIso (K.stupidTruncXIso e hi).symm) (hK n)
-  · exact source_computes_of_isZero F ((HomotopyCategory.Plus.singleFunctor C 0).map_isZero
+  · exact computes_of_isZero F ((HomotopyCategory.Plus.singleFunctor C 0).map_isZero
       (K.isZero_stupidTrunc_X e n (by simpa using hn)))
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_of_isZero_ne (F : C ⥤ D) [F.Additive]
+private lemma computes_of_isZero_ne (F : C ⥤ D) [F.Additive]
     (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K) (a : ℤ)
-    (hzero : ∀ i, i ≠ a → IsZero (K.X i))
-    (hA : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X a))) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) :=
-  (derivedSituation F).computesRightDerived_of_iso (isoSingleFunctorObjPlus K hK a hzero).symm
-    (source_computes_single F _ hA a)
+    (hzero : ∀ i, i ≠ a → IsZero (K.X i)) (hA : acyclicObjects F (K.X a)) :
+    Computes F (plusObj K hK) :=
+  Functor.ComputesRightDerived.of_iso (isoSingleFunctorObjPlus K hK a hzero).symm
+    (computes_singleFunctor_obj F _ hA a)
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_of_bounded_aux (F : C ⥤ D) [F.Additive] (m : ℕ) :
+private lemma computes_of_bounded_aux (F : C ⥤ D) [F.Additive] (m : ℕ) :
     ∀ (a : ℤ) (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K),
-    (∀ i, (i < a ∨ a + m < i) → IsZero (K.X i)) →
-    (∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X i))) →
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) := by
+    (∀ i, (i < a ∨ a + m < i) → IsZero (K.X i)) → (∀ i, acyclicObjects F (K.X i)) →
+    Computes F (plusObj K hK) := by
   induction m with
   | zero =>
     intro a K hK hz ha
-    apply source_computes_of_isZero_ne F K hK a (fun i hi => hz i ?_) (ha a)
-    omega
+    apply computes_of_isZero_ne F K hK a (fun i hi ↦ hz i ?_) (ha a)
+    lia
   | succ m ih =>
     intro a K hK hz ha
-    apply source_computes_of_distTriang F (stupidTruncTrianglehPlus K a hK)
+    apply computes_of_distTriang F (stupidTruncTrianglehPlus K a hK)
       (stupidTruncTrianglehPlus_distinguished K a hK)
-    · apply source_computes_of_isZero_ne F _ (plus_stupidTruncLE K hK a) a
-        (fun i hi => ?_) (source_acyclic_stupidTrunc F _ K ha a)
+    · apply computes_of_isZero_ne F _ (plus_stupidTruncLE K hK a) a
+        (fun i hi ↦ ?_) (acyclicObjects_stupidTrunc F _ K ha a)
       rcases lt_or_gt_of_ne hi with h | h
       · exact isZero_stupidTrunc_X_of_isZero K _ i (hz i (Or.inl h))
       · exact isZero_stupidTruncLE_X_of_lt K a i h
-    · refine ih (a + 1) _ (plus_stupidTruncGE K (a + 1)) (fun i hi => ?_)
-        (source_acyclic_stupidTrunc F _ K ha)
+    · refine ih (a + 1) _ (plus_stupidTruncGE K (a + 1)) (fun i hi ↦ ?_)
+        (acyclicObjects_stupidTrunc F _ K ha)
       rcases hi with hi | hi
       · exact isZero_stupidTruncGE_X_of_lt K (a + 1) i hi
-      · exact isZero_stupidTrunc_X_of_isZero K _ i (hz i (Or.inr (by push_cast; omega)))
+      · exact isZero_stupidTrunc_X_of_isZero K _ i (hz i (Or.inr (by push_cast; lia)))
 
-omit [HasDerivedCategory C] in
-private lemma source_computes_of_bounded (F : C ⥤ D) [F.Additive]
+/-- A complex of acyclic objects that vanishes outside `[a, b]` computes the right derived functor
+of `F`. -/
+private lemma computes_of_bounded (F : C ⥤ D) [F.Additive]
     (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K) (a b : ℤ)
-    (hz : ∀ i, (i < a ∨ b < i) → IsZero (K.X i))
-    (ha : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X i))) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) (plusObj K hK) :=
-  source_computes_of_bounded_aux F (b - a).toNat a K hK (fun i hi => hz i (by omega)) ha
+    (hz : ∀ i, (i < a ∨ b < i) → IsZero (K.X i)) (ha : ∀ i, acyclicObjects F (K.X i)) :
+    Computes F (plusObj K hK) :=
+  computes_of_bounded_aux F (b - a).toNat a K hK (fun i hi ↦ hz i (by lia)) ha
 
-omit [HasDerivedCategory C] [HasDerivedCategory D] in
+private lemma computes_plusTruncLE (F : C ⥤ D) [F.Additive]
+    (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K) (n : ℤ)
+    (ha : ∀ i, acyclicObjects F (K.X i)) : Computes F (plusTruncLE K n hK) := by
+  obtain ⟨a, hge⟩ := id hK
+  refine computes_of_bounded F _ (plus_stupidTruncLE K hK n) a n (fun i hi ↦ ?_)
+    (acyclicObjects_stupidTrunc F _ K ha)
+  rcases hi with hi | hi
+  · exact isZero_stupidTrunc_X_of_isZero K _ i ((CochainComplex.isStrictlyGE_iff K a).1 hge i hi)
+  · exact isZero_stupidTruncLE_X_of_lt K n i hi
+
+/-! ### Acyclic complexes of acyclic objects -/
+
 private lemma quasiIsoAt_of_isIso_f {K L : CochainComplex C ℤ} (f : K ⟶ L) (n : ℤ)
     (h : ∀ i, n - 1 ≤ i → i ≤ n + 1 → IsIso (f.f i)) : QuasiIsoAt f n := by
   rw [quasiIsoAt_iff]
   have h₁ : IsIso (((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) n).map f).τ₁) :=
-    h _ (by simp) (by rw [CochainComplex.prev]; omega)
+    h _ (by simp) (by rw [CochainComplex.prev]; lia)
   have h₂ : IsIso (((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) n).map f).τ₂) :=
-    h _ (by omega) (by omega)
+    h _ (by lia) (by lia)
   have h₃ : IsIso (((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) n).map f).τ₃) :=
-    h _ (by rw [CochainComplex.next]; omega) (by simp)
+    h _ (by rw [CochainComplex.next]; lia) (by simp)
   have := ShortComplex.isIso_of_isIso
     ((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) n).map f)
   infer_instance
 
-omit [HasDerivedCategory C] in
+private lemma isIso_πStupidTruncLE_f (K : CochainComplex C ℤ) {i n : ℤ} (hi : i ≤ n) :
+    IsIso ((K.πStupidTrunc (ComplexShape.embeddingUpIntLE n)).f i) :=
+  K.isIso_πStupidTrunc_f _ (i := (n - i).toNat) (by rw [ComplexShape.embeddingUpIntLE_f]; lia)
+
 private lemma isGE_mapComplex_of_isGE_mapPlus (F : C ⥤ D) [F.Additive]
     (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K) (a : ℤ)
     (h : ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj (plusObj K hK)).IsGE a) :
     CochainComplex.IsGE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) a := by
   rw [← DerivedCategory.isGE_Q_obj_iff]
-  have h' := (DerivedCategory.Plus.isGE_ι_obj_iff _ a).2 h
-  have : (DerivedCategory.Qh.obj ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj K))).IsGE a := h'
-  let e := (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app K
-  let e' := DerivedCategory.Qh.mapIso e ≪≫ (DerivedCategory.quotientCompQhIso D).app _
   have : DerivedCategory.TStructure.t.IsGE
       (DerivedCategory.Qh.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ) ⋙
-        F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K)) a := h'
-  exact DerivedCategory.TStructure.t.isGE_of_iso e' a
+        F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K)) a :=
+    (DerivedCategory.Plus.isGE_ι_obj_iff _ a).2 h
+  exact DerivedCategory.TStructure.t.isGE_of_iso (DerivedCategory.Qh.mapIso
+    ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app K) ≪≫
+      (DerivedCategory.quotientCompQhIso D).app _) a
 
-omit [HasDerivedCategory C] in
-private lemma map_acyclic_of_source_acyclic_terms (F : C ⥤ D) [F.Additive]
+/-- The functor `F` maps an acyclic bounded below complex of acyclic objects to an acyclic
+complex. -/
+private lemma acyclic_map_of_acyclicObjects (F : C ⥤ D) [F.Additive]
     (K : CochainComplex C ℤ) (hK : CochainComplex.plus C K) (hac : K.Acyclic)
-    (ha : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X i))) :
+    (ha : ∀ i, acyclicObjects F (K.X i)) :
     ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K).Acyclic := by
   intro n
-  let L := K.stupidTrunc (ComplexShape.embeddingUpIntLE (n + 1))
-  let q : K ⟶ L := K.πStupidTrunc _
-  have hq (i : ℤ) (hi : i ≤ n + 1) : IsIso (q.f i) :=
-    K.isIso_πStupidTrunc_f _ (i := (n + 1 - i).toNat)
-      (by rw [embeddingUpIntLE_f']; omega)
-  have hL : CochainComplex.IsGE L (n + 1) := by
-    rw [CochainComplex.isGE_iff]
-    intro i hi
-    have : QuasiIsoAt q i := quasiIsoAt_of_isIso_f q i (fun j hj hj' => hq j (by omega))
+  let q := K.πStupidTrunc (ComplexShape.embeddingUpIntLE (n + 1))
+  have hL : CochainComplex.IsGE (K.stupidTrunc (ComplexShape.embeddingUpIntLE (n + 1)))
+      (n + 1) := by
+    refine (CochainComplex.isGE_iff _ _).2 fun i hi ↦ ?_
+    have := quasiIsoAt_of_isIso_f q i fun j _ hj ↦ isIso_πStupidTruncLE_f K (by lia)
     exact (exactAt_iff_of_quasiIsoAt q i).1 (hac i)
-  obtain ⟨a, hge⟩ := hK
-  have hK : CochainComplex.plus C K := ⟨a, hge⟩
-  have hc : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C) (plusTruncLE K (n + 1) hK) := by
-    refine source_computes_of_bounded F L (plus_stupidTruncLE K hK (n + 1)) a (n + 1)
-      (fun i hi => ?_) (source_acyclic_stupidTrunc F _ K ha)
-    rcases hi with hi | hi
-    · exact isZero_stupidTrunc_X_of_isZero K _ i
-        ((CochainComplex.isStrictlyGE_iff K a).1 hge i hi)
-    · exact isZero_stupidTruncLE_X_of_lt K (n + 1) i hi
-  have hFL := isGE_map_of_computesRightDerived F (plusTruncLE K (n + 1) hK) (n + 1)
-    hL hc
-  have hFL' := isGE_mapComplex_of_isGE_mapPlus F L (plus_stupidTruncLE K hK (n + 1)) (n + 1) hFL
-  have : QuasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q) n := by
-    apply quasiIsoAt_of_isIso_f
-    intro i hi hi'
-    have := hq i hi'
-    exact inferInstanceAs (IsIso (F.map (q.f i)))
+  have hFL := isGE_mapComplex_of_isGE_mapPlus F _ (plus_stupidTruncLE K hK (n + 1)) (n + 1)
+    (isGE_map_of_computes F (plusTruncLE K (n + 1) hK) (n + 1) hL
+      (computes_plusTruncLE F K hK (n + 1) ha))
+  have : QuasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q) n :=
+    quasiIsoAt_of_isIso_f _ _ fun i _ hi ↦
+      have := isIso_πStupidTruncLE_f K hi
+      inferInstanceAs (IsIso (F.map (q.f i)))
   exact (exactAt_iff_of_quasiIsoAt ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map q) n).2
-    ((CochainComplex.isGE_iff _ _).1 hFL' n (by omega))
+    ((CochainComplex.isGE_iff _ _).1 hFL n (by lia))
 
-omit [HasDerivedCategory C] in
-private lemma source_acyclic_biprod (F : C ⥤ D) [F.Additive] (X Y : C)
-    (hX : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj X))
-    (hY : (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj Y)) :
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X ⊞ Y)) := by
-  apply (derivedSituation F).computesRightDerived_of_iso
+private lemma acyclicObjects_biprod (F : C ⥤ D) [F.Additive] (X Y : C)
+    (hX : acyclicObjects F X) (hY : acyclicObjects F Y) : acyclicObjects F (X ⊞ Y) := by
+  apply Functor.ComputesRightDerived.of_iso
     ((HomotopyCategory.Plus.singleFunctor C 0).mapBiprod X Y).symm
-  exact source_computes_of_distTriang F _
+  exact computes_of_distTriang F _
     (Pretriangulated.binaryBiproductTriangle_distinguished _ _) hY hX
 
-/-- A morphism is a quasi-isomorphism iff its mapping cone is acyclic. -/
-private lemma quasiIso_iff_acyclic_mappingCone {E : Type*} [Category* E] [Abelian E]
-    {X Y : CochainComplex E ℤ} (φ : X ⟶ Y) :
-    QuasiIso φ ↔ (CochainComplex.mappingCone φ).Acyclic := by
-  rw [← HomologicalComplex.mem_quasiIso_iff, ← HomotopyCategory.quotient_map_mem_quasiIso_iff,
-    HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic,
-    ← HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic]
-  exact ObjectProperty.trW_iff_of_distinguished _ _
-    (HomotopyCategory.mappingCone_triangleh_distinguished φ)
-
-omit [HasDerivedCategory C] in
-/-- The mapping cone of a quasi-isomorphism is acyclic. -/
-public lemma acyclic_mappingCone {X Y : CochainComplex C ℤ} (φ : X ⟶ Y) (h : QuasiIso φ) :
-    (CochainComplex.mappingCone φ).Acyclic :=
-  (quasiIso_iff_acyclic_mappingCone φ).1 h
-
-omit [HasDerivedCategory C] in
-/-- Conversely, a morphism whose mapping cone is acyclic is a quasi-isomorphism: the same
-triangle, read in the other direction. -/
-public lemma quasiIso_of_acyclic_mappingCone {X Y : CochainComplex C ℤ} (φ : X ⟶ Y)
-    (h : (CochainComplex.mappingCone φ).Acyclic) : QuasiIso φ :=
-  (quasiIso_iff_acyclic_mappingCone φ).2 h
-
-omit [HasDerivedCategory C] in
 private lemma plus_mappingCone {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (hK : CochainComplex.plus C K) (hL : CochainComplex.plus C L) :
     CochainComplex.plus C (mappingCone f) := by
   obtain ⟨a, ha⟩ := hK
   obtain ⟨b, hb⟩ := hL
-  exact ⟨min (a - 1) b, isStrictlyGE_mappingCone f a b _ (by omega) (by omega)⟩
+  exact ⟨min (a - 1) b, isStrictlyGE_mappingCone f a b _ (by lia) (by lia)⟩
 
-omit [HasDerivedCategory C] in
-private lemma source_acyclic_terms_mappingCone (F : C ⥤ D) [F.Additive]
-    {K L : CochainComplex C ℤ} (f : K ⟶ L)
-    (hK : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X i)))
-    (hL : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (L.X i))) :
-    ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj ((mappingCone f).X i)) := by
-  intro i
+private lemma acyclicObjects_mappingCone_X (F : C ⥤ D) [F.Additive]
+    {K L : CochainComplex C ℤ} (f : K ⟶ L) (hK : ∀ i, acyclicObjects F (K.X i))
+    (hL : ∀ i, acyclicObjects F (L.X i)) (i : ℤ) : acyclicObjects F ((mappingCone f).X i) := by
   have heq : (mappingCone f).X i = (K.X ((ComplexShape.up ℤ).next i) ⊞ L.X i) :=
     dite_eq_left (by simp)
   rw [heq]
-  exact source_acyclic_biprod F _ _ (hK _) (hL i)
+  exact acyclicObjects_biprod F _ _ (hK _) (hL i)
 
-omit [HasDerivedCategory C] in
-private lemma map_quasiIso_of_source_acyclic_terms (F : C ⥤ D) [F.Additive]
+/-- The functor `F` maps a quasi-isomorphism between bounded below complexes of acyclic objects to a
+quasi-isomorphism. -/
+private lemma quasiIso_map_of_acyclicObjects (F : C ⥤ D) [F.Additive]
     {K L : CochainComplex C ℤ} (f : K ⟶ L) (hf : QuasiIso f)
     (hK : CochainComplex.plus C K) (hL : CochainComplex.plus C L)
-    (haK : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (K.X i)))
-    (haL : ∀ i, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (L.X i))) :
+    (haK : ∀ i, acyclicObjects F (K.X i)) (haL : ∀ i, acyclicObjects F (L.X i)) :
     QuasiIso ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map f) := by
-  have hc := map_acyclic_of_source_acyclic_terms F (mappingCone f)
-    (plus_mappingCone f hK hL) (acyclic_mappingCone f hf)
-    (source_acyclic_terms_mappingCone F f haK haL)
-  apply quasiIso_of_acyclic_mappingCone
-  intro i
+  have hc := acyclic_map_of_acyclicObjects F (mappingCone f) (plus_mappingCone f hK hL)
+    ((quasiIso_iff_acyclic_mappingCone f).1 hf) (acyclicObjects_mappingCone_X F f haK haL)
+  refine (quasiIso_iff_acyclic_mappingCone _).2 fun i ↦ ?_
   rw [HomologicalComplex.exactAt_iff_isZero_homology]
   exact (hc i).isZero_homology.of_iso
     (((HomologicalComplex.homologyFunctor D (ComplexShape.up ℤ) i).mapIso
       (mappingCone.mapHomologicalComplexIso f F)).symm)
 
-omit [HasDerivedCategory C] in
-private lemma source_acyclic_resolution (F : C ⥤ D) [F.Additive]
-    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj Y))
-    (X : HomotopyCategory.Plus C) (a : ℤ) (hX : CochainComplex.IsGE X.obj.as a) :
-    ∃ (Y : HomotopyCategory.Plus C) (r : X ⟶ Y),
-      HomotopyCategory.Plus.quasiIso C r ∧
-      (∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-          (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (Y.obj.as.X n))) ∧
-      CochainComplex.IsStrictlyGE Y.obj.as a := by
-  let I : ObjectProperty C := fun A =>
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C)
-    ((HomotopyCategory.Plus.singleFunctor C 0).obj A)
-  have hI : ∀ A : C, ∃ (B : C) (_ : I B) (i : A ⟶ B), Mono i := by
-    intro A
-    obtain ⟨B, i, hi, hB⟩ := h A
-    exact ⟨B, hB, i, hi⟩
-  have : I.ContainsZero := ⟨0, isZero_zero C,
-    source_computes_of_isZero F ((HomotopyCategory.Plus.singleFunctor C 0).map_isZero
-      (isZero_zero C))⟩
-  obtain ⟨N, r, hr, hIN, _, hn⟩ := CochainComplex.exists_quasiIso_prop_isStrictlyGE I hI a X.obj.as
-  let Y : HomotopyCategory.Plus C := plusObj N ⟨a, hn⟩
-  exact ⟨Y, ObjectProperty.homMk ((HomotopyCategory.quotient C _).map r),
-    (HomotopyCategory.quotient_map_mem_quasiIso_iff r).2 hr, hIN, hn⟩
+/-! ### Resolutions by acyclic objects -/
 
-/-- Objects of `K⁺(E)` are bounded below complexes. -/
+/-- If every object embeds in an acyclic one, then a bounded below complex with cohomology in
+degrees `≥ a` has a quasi-isomorphism to a complex of acyclic objects in degrees `≥ a`. -/
+private lemma exists_quasiIso_acyclicTerms (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y)
+    (X : HomotopyCategory.Plus C) (a : ℤ) (hX : CochainComplex.IsGE X.obj.as a) :
+    ∃ (Y : HomotopyCategory.Plus C) (r : X ⟶ Y), HomotopyCategory.Plus.quasiIso C r ∧
+      acyclicTerms F Y ∧ CochainComplex.IsStrictlyGE Y.obj.as a := by
+  have : (acyclicObjects F).ContainsZero := ⟨0, isZero_zero C,
+    computes_of_isZero F ((HomotopyCategory.Plus.singleFunctor C 0).map_isZero (isZero_zero C))⟩
+  obtain ⟨N, r, hr, hN, _, hn⟩ := CochainComplex.exists_quasiIso_prop_isStrictlyGE
+    (acyclicObjects F) (fun A ↦ let ⟨B, i, hi, hB⟩ := h A; ⟨B, hB, i, hi⟩) a X.obj.as
+  exact ⟨plusObj N ⟨a, hn⟩, ObjectProperty.homMk ((HomotopyCategory.quotient C _).map r),
+    (HomotopyCategory.quotient_map_mem_quasiIso_iff r).2 hr, hN, hn⟩
+
+/-- The complex underlying an object of `K⁺(E)` is bounded below. -/
 private lemma plus_obj_as {E : Type*} [Category* E] [Abelian E] (X : HomotopyCategory.Plus E) :
     CochainComplex.plus E X.obj.as :=
   (HomotopyCategory.plus_quotient_obj_iff X.obj.as).1 X.property
 
-omit [HasDerivedCategory C] in
-private lemma source_acyclic_derivability (F : C ⥤ D) [F.Additive]
-    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj Y)) :
-    let P : ObjectProperty (HomotopyCategory.Plus C) := fun X => ∀ n,
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-          (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))
-    let Φ := LocalizerMorphism.ofEq (F := P.ι)
-      (W₁ := (HomotopyCategory.Plus.quasiIso C).inverseImage P.ι) rfl
-    Φ.IsRightDerivabilityStructure ∧
-      Φ.Derives (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) := by
-  let P : ObjectProperty (HomotopyCategory.Plus C) := fun X => ∀ n,
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))
-  let W := HomotopyCategory.Plus.quasiIso C
-  let Φ := LocalizerMorphism.ofEq (F := P.ι) (W₁ := W.inverseImage P.ι) rfl
+/-- The inclusion of the complexes with acyclic terms, as a morphism of localizers. It is an
+abbreviation so that lemmas on `inclusionLocalizerMorphism` apply. -/
+private abbrev acyclicTermsι (F : C ⥤ D) [F.Additive] :
+    LocalizerMorphism ((HomotopyCategory.Plus.quasiIso C).inverseImage (acyclicTerms F).ι)
+      (HomotopyCategory.Plus.quasiIso C) :=
+  CategoryTheory.LeftDerivedByResolutions.inclusionLocalizerMorphism _ (acyclicTerms F)
+
+private lemma exists_acyclicTerms (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y)
+    (X : HomotopyCategory.Plus C) :
+    ∃ (Y : HomotopyCategory.Plus C) (_ : acyclicTerms F Y) (r : X ⟶ Y),
+      HomotopyCategory.Plus.quasiIso C r := by
+  obtain ⟨a, ha⟩ := plus_obj_as X
+  obtain ⟨Y, r, hr, hY, _⟩ := exists_quasiIso_acyclicTerms F h X a inferInstance
+  exact ⟨Y, hY, r, hr⟩
+
+private lemma isRightDerivabilityStructure_acyclicTermsι (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y) :
+    (acyclicTermsι F).IsRightDerivabilityStructure :=
   have := quasiIsoPlus_isSaturated (C := C) |>.hasLeftCalculusOfFractions
-  have hΦ : Φ.IsRightDerivabilityStructure := rightDerivability_of_resolutions W P (by
-    intro X
-    obtain ⟨a, ha⟩ := plus_obj_as X
-    obtain ⟨Y, r, hr, hY, _⟩ := source_acyclic_resolution F h X a inferInstance
-    exact ⟨Y, hY, r, hr⟩)
-  refine ⟨hΦ, ?_⟩
+  LocalizerMorphism.isRightDerivabilityStructure_of_resolutions _ _ (exists_acyclicTerms F h)
+
+private lemma derives_acyclicTermsι (F : C ⥤ D) [F.Additive] :
+    (acyclicTermsι F).Derives (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) := by
   intro X Y f hf
-  have hq : QuasiIso f.hom.hom.out :=
-    (HomotopyCategory.quotient_map_mem_quasiIso_iff _).1
-      (by rwa [HomotopyCategory.quotient_map_out])
-  have hF := map_quasiIso_of_source_acyclic_terms F f.hom.hom.out hq
+  have hF := quasiIso_map_of_acyclicObjects F f.hom.hom.out (quasiIso_out hf)
     (plus_obj_as X.obj) (plus_obj_as Y.obj) X.property Y.property
-  have key : HomotopyCategory.quasiIso D _ ((F.mapHomotopyCategory _).map
+  have h : HomotopyCategory.quasiIso D _ ((F.mapHomotopyCategory _).map
       ((HomotopyCategory.quotient C _).map f.hom.hom.out)) :=
     (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hF
-  rw [HomotopyCategory.quotient_map_out] at key
+  rw [HomotopyCategory.quotient_map_out] at h
   exact Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso D)
-    (F.mapHomotopyCategoryPlus.map f.hom) key
+    (F.mapHomotopyCategoryPlus.map f.hom) h
 
+/-- The triangle of `K⁺(𝒜)` attached to the mapping cone of a morphism of bounded below
+complexes. -/
 private noncomputable def mappingConeTrianglePlus {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (hK : CochainComplex.plus C K) (hL : CochainComplex.plus C L) :
     Pretriangulated.Triangle (HomotopyCategory.Plus C) :=
@@ -697,7 +507,6 @@ private noncomputable def mappingConeTrianglePlus {K L : CochainComplex C ℤ} (
       ((mappingCone.triangleh f).mor₃ ≫
         ((HomotopyCategory.Plus.ι C).commShiftIso (1 : ℤ)).inv.app (plusObj K hK)))
 
-omit [HasDerivedCategory C] in
 private lemma mappingConeTrianglePlus_distinguished {K L : CochainComplex C ℤ} (f : K ⟶ L)
     (hK : CochainComplex.plus C K) (hL : CochainComplex.plus C L) :
     mappingConeTrianglePlus f hK hL ∈ distTriang _ := by
@@ -715,55 +524,41 @@ private lemma mappingConeTrianglePlus_distinguished {K L : CochainComplex C ℤ}
         ((HomotopyCategory.Plus.ι C).commShiftIso (1 : ℤ)).hom.app (plusObj K hK) =
         (mappingCone.triangleh f).mor₃ :=
       (Category.assoc _ _ _).trans
-        ((congrArg (fun g => (mappingCone.triangleh f).mor₃ ≫ g)
+        ((congrArg (fun g ↦ (mappingCone.triangleh f).mor₃ ≫ g)
           (Iso.inv_hom_id_app ((HomotopyCategory.Plus.ι C).commShiftIso (1 : ℤ))
             (plusObj K hK))).trans (Category.comp_id _))
-    exact (congrArg (fun g => ((HomotopyCategory.Plus.ι C).mapTriangle.obj
+    exact (congrArg (fun g ↦ ((HomotopyCategory.Plus.ι C).mapTriangle.obj
         (mappingConeTrianglePlus f hK hL)).mor₃ ≫ g) h).trans
       ((Category.comp_id _).trans (h₂.trans (Category.id_comp _).symm))
 
-private lemma isTriangulated_of_source_comparison (F : C ⥤ D) [F.Additive]
+end Acyclic
+
+section Resolutions
+
+variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
+  [Abelian C] [Abelian D]
+  [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
+
+private lemma isTriangulated_of_isIso_app (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y)
     (RF : DerivedCategory.Plus C ⥤ DerivedCategory.Plus D)
     (α : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶ DerivedCategory.Plus.Qh ⋙ RF)
     [RF.CommShift ℤ] [NatTrans.CommShift α ℤ]
-    (hres : let P : ObjectProperty (HomotopyCategory.Plus C) := fun X => ∀ n,
-              (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-                (HomotopyCategory.Plus.quasiIso C)
-                ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))
-      (LocalizerMorphism.ofEq (F := P.ι)
-        (W₁ := (HomotopyCategory.Plus.quasiIso C).inverseImage P.ι)
-          rfl).IsRightDerivabilityStructure)
-    (hα : ∀ X : HomotopyCategory.Plus C,
-      (∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-          (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))) → IsIso (α.app X)) :
+    (hα : ∀ X : HomotopyCategory.Plus C, acyclicTerms F X → IsIso (α.app X)) :
     RF.IsTriangulated := by
-  let P : ObjectProperty (HomotopyCategory.Plus C) := fun X => ∀ n,
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))
-  let Φ := LocalizerMorphism.ofEq (F := P.ι)
-    (W₁ := (HomotopyCategory.Plus.quasiIso C).inverseImage P.ι) rfl
-  have : Φ.IsRightDerivabilityStructure := hres
-  have hP : ∀ X : HomotopyCategory.Plus C,
-      ∃ (Y : HomotopyCategory.Plus C) (_ : P Y) (r : X ⟶ Y),
-        HomotopyCategory.Plus.quasiIso C r := by
-    intro X
-    let R : Φ.RightResolution X := Classical.arbitrary _
-    exact ⟨R.X₁.obj, R.X₁.property, R.w, R.hw⟩
+  have := isRightDerivabilityStructure_acyclicTermsι F h
   have := quasiIsoPlus_isSaturated (C := C) |>.hasLeftCalculusOfFractions
-  have : Φ.arrow.HasRightResolutions :=
-    hasRightResolutions_arrow_of_resolutions (HomotopyCategory.Plus.quasiIso C) P hP
-  have : (P.ι ⋙ DerivedCategory.Plus.Qh).mapArrow.EssSurj :=
-    LocalizerMorphism.essSurj_mapArrow_functor_comp Φ _
-  apply RF.isTriangulated_of_leftExtension α
-  intro X Y f
-  let g := (P.ι ⋙ DerivedCategory.Plus.Qh).mapArrow.objPreimage (Arrow.mk f)
-  let e := (P.ι ⋙ DerivedCategory.Plus.Qh).mapArrow.objObjPreimageIso (Arrow.mk f)
+  have : (acyclicTermsι F).arrow.HasRightResolutions :=
+    LocalizerMorphism.hasRightResolutions_arrow_of_resolutions _ _ (exists_acyclicTerms F h)
+  have : ((acyclicTerms F).ι ⋙ DerivedCategory.Plus.Qh).mapArrow.EssSurj :=
+    LocalizerMorphism.essSurj_mapArrow_functor_comp (acyclicTermsι F) _
+  refine RF.isTriangulated_of_leftExtension α fun X Y f ↦ ?_
+  let g := ((acyclicTerms F).ι ⋙ DerivedCategory.Plus.Qh).mapArrow.objPreimage (Arrow.mk f)
+  let e := ((acyclicTerms F).ι ⋙ DerivedCategory.Plus.Qh).mapArrow.objObjPreimageIso (Arrow.mk f)
   let T := mappingConeTrianglePlus g.hom.hom.hom.out (plus_obj_as g.left.obj)
     (plus_obj_as g.right.obj)
   refine ⟨T, mappingConeTrianglePlus_distinguished _ _ _, hα _ g.left.property,
-    hα _ g.right.property, hα _ (source_acyclic_terms_mappingCone F _
+    hα _ g.right.property, hα _ (acyclicObjects_mappingCone_X F _
       g.left.property g.right.property), ?_⟩
   have heq : T.mor₁ = g.hom.hom :=
     ObjectProperty.hom_ext _ (HomotopyCategory.quotient_map_out g.hom.hom.hom)
@@ -771,45 +566,32 @@ private lemma isTriangulated_of_source_comparison (F : C ⥤ D) [F.Additive]
   rw [Functor.mapArrow_obj, Functor.comp_map, ObjectProperty.ι_map] at e
   exact ⟨e⟩
 
-/-- The unit of a right derived functor is invertible on complexes with acyclic terms. -/
-private lemma isIso_unit_of_source_acyclic_terms (F : C ⥤ D) [F.Additive]
-    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj Y))
+/-- The unit of a right derived functor is invertible at complexes with acyclic terms. -/
+private lemma isIso_app_of_acyclicTerms (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y)
     (RF : DerivedCategory.Plus C ⥤ DerivedCategory.Plus D)
     (α : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶ DerivedCategory.Plus.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α (HomotopyCategory.Plus.quasiIso C)]
-    (X : HomotopyCategory.Plus C)
-    (hX : ∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-      (HomotopyCategory.Plus.quasiIso C)
-      ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))) :
-    IsIso (α.app X) := by
-  obtain ⟨hΦ, hd⟩ := source_acyclic_derivability F h
-  have := hΦ
-  exact hd.isIso_of_isRightDerivedFunctor α ⟨X, hX⟩
+    (X : HomotopyCategory.Plus C) (hX : acyclicTerms F X) : IsIso (α.app X) :=
+  have := isRightDerivabilityStructure_acyclicTermsι F h
+  (derives_acyclicTermsι F).isIso_of_isRightDerivedFunctor α ⟨X, hX⟩
 
-private lemma isGE_derived_of_source_resolutions (F : C ⥤ D) [F.Additive]
-    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
-      (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C) ((HomotopyCategory.Plus.singleFunctor C 0).obj Y))
+private lemma isGE_obj_of_isIso_app (F : C ⥤ D) [F.Additive]
+    (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧ acyclicObjects F Y)
     (RF : DerivedCategory.Plus C ⥤ DerivedCategory.Plus D)
     (α : F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶ DerivedCategory.Plus.Qh ⋙ RF)
-    (hα : ∀ X : HomotopyCategory.Plus C,
-      (∀ n, (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-          (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))) → IsIso (α.app X))
+    (hα : ∀ X : HomotopyCategory.Plus C, acyclicTerms F X → IsIso (α.app X))
     (X : HomotopyCategory.Plus C) (a : ℤ) (hX : CochainComplex.IsGE X.obj.as a) :
     (RF.obj (DerivedCategory.Plus.Qh.obj X)).IsGE a := by
-  obtain ⟨Y, r, hr, hY, hge⟩ := source_acyclic_resolution F h X a hX
+  obtain ⟨Y, r, hr, hY, hge⟩ := exists_quasiIso_acyclicTerms F h X a hX
   have := hα Y hY
   have := Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C) r hr
   have := isGE_mapHomotopyCategoryPlus_obj F Y a
   exact DerivedCategory.Plus.TStructure.t.isGE_of_iso
     (asIso (α.app Y) ≪≫ (RF.mapIso (asIso (DerivedCategory.Plus.Qh.map r))).symm) a
 
-/-- Enough source acyclic objects: `RF` is defined on all of `K⁺(C)`, it is triangulated, and a
-bounded below complex of right acyclic objects computes it. -/
-@[sga "4 XVII 1.2.7"]
+/-- If every object of `𝒜` embeds in an object acyclic for `RF`, then `RF` is defined on `K⁺(𝒜)`, is
+triangulated, and is computed by the bounded below complexes of right acyclic objects. -/
 public theorem hasRightDerivedFunctor_of_enough_source_acyclic_objects (F : C ⥤ D) [F.Additive]
     (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
       (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
@@ -823,32 +605,23 @@ public theorem hasRightDerivedFunctor_of_enough_source_acyclic_objects (F : C �
           (∀ n : ℤ, F.rightAcyclic (X.obj.as.X n)) →
             IsIso (((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
               DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)).app X) := by
-  let P : ObjectProperty (HomotopyCategory.Plus C) := fun X => ∀ n,
-    (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
-        (HomotopyCategory.Plus.quasiIso C)
-        ((HomotopyCategory.Plus.singleFunctor C 0).obj (X.obj.as.X n))
-  let W := HomotopyCategory.Plus.quasiIso C
-  let Φ := LocalizerMorphism.ofEq (F := P.ι) (W₁ := W.inverseImage P.ι) rfl
   let G := F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
-  obtain ⟨hΦ, hd⟩ := source_acyclic_derivability F h
-  have : Φ.IsRightDerivabilityStructure := hΦ
-  have hRF := hd.hasPointwiseRightDerivedFunctor
-  let RF := G.totalRightDerived DerivedCategory.Plus.Qh W
-  let α := G.totalRightDerivedUnit DerivedCategory.Plus.Qh W
-  have hα := isIso_unit_of_source_acyclic_terms F h RF α
-  have htri : RF.IsTriangulated := isTriangulated_of_source_comparison F RF α hΦ hα
-  refine ⟨hRF, htri, ?_⟩
-  intro X hX
+  have := isRightDerivabilityStructure_acyclicTermsι F h
+  have hRF := (derives_acyclicTermsι F).hasPointwiseRightDerivedFunctor
+  let RF := G.totalRightDerived DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)
+  let α := G.totalRightDerivedUnit DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)
+  have hα := isIso_app_of_acyclicTerms F h RF α
+  have hRF' : RF.IsTriangulated := isTriangulated_of_isIso_app F h RF α hα
+  refine ⟨hRF, hRF', fun X hX ↦ ?_⟩
   exact isIso_app_of_plus F (fun L hL a ha ↦
       have := ha
-      isGE_derived_of_source_resolutions F h RF α hα (plusObj L hL) a
+      isGE_obj_of_isIso_app F h RF α hα (plusObj L hL) a
         (inferInstance : CochainComplex.IsGE L a))
     X.obj.as (plus_obj_as X) hX
 
-/-- Enough source acyclic objects: every right derived functor `(RF, α)` of `F` on `D⁺` is computed
-by bounded below complexes whose terms have single complexes computing `RF` in the sense of
-Stacks 05SX, and it sends a complex concentrated in degrees `≥ a` to an object of `D⁺(D)` whose
-homology vanishes in degrees `< a`. -/
+/-- Suppose that every object of `𝒜` embeds in an object acyclic for `RF`, and let `(RF, α)` be a
+right derived functor of `F`. Then `α` is invertible at the bounded below complexes with acyclic
+terms, and `RF` maps a complex with cohomology in degrees `≥ a` to an object that is `≥ a`. -/
 public theorem isIso_unit_and_isGE_of_enough_source_acyclic_objects (F : C ⥤ D) [F.Additive]
     (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
       (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
@@ -863,13 +636,12 @@ public theorem isIso_unit_and_isGE_of_enough_source_acyclic_objects (F : C ⥤ D
       IsIso (α.app X)) ∧
     (∀ (X : HomotopyCategory.Plus C) (a : ℤ), CochainComplex.IsGE X.obj.as a →
       (RF.obj (DerivedCategory.Plus.Qh.obj X)).IsGE a) := by
-  have hα := isIso_unit_of_source_acyclic_terms F h RF α
-  exact ⟨hα, isGE_derived_of_source_resolutions F h RF α hα⟩
+  have hα := isIso_app_of_acyclicTerms F h RF α
+  exact ⟨hα, isGE_obj_of_isIso_app F h RF α hα⟩
 
-/-- Enough source acyclic objects: for every right derived functor `(RF, α)` of `F` on `D⁺`, a
-bounded below complex `X` computes `RF` in the sense of Stacks 05SX — the resolution ind-object
-of `X` is essentially constant with invertible canonical map — exactly when `α` is invertible
-at `X`. -/
+/-- Suppose that every object of `𝒜` embeds in an object acyclic for `RF`, and let `(RF, α)` be a
+right derived functor of `F`. Then a bounded below complex `X` computes `RF`, in the sense of
+[Stacks, Tag 05SX], if and only if `α` is invertible at `X`. -/
 public theorem computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_objects
     (F : C ⥤ D) [F.Additive]
     (h : ∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
@@ -882,27 +654,20 @@ public theorem computesRightDerived_iff_isIso_unit_of_enough_source_acyclic_obje
     (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).ComputesRightDerived
       (HomotopyCategory.Plus.quasiIso C) X ↔ IsIso (α.app X) := by
   have := quasiIsoPlus_isSaturated (C := C) |>.hasLeftCalculusOfFractions
-  refine computesRightDerived_iff_isIso_app _ DerivedCategory.Plus.Qh RF _ α X fun K => ?_
+  refine computesRightDerived_iff_isIso_app _ DerivedCategory.Plus.Qh RF _ α X fun K ↦ ?_
   obtain ⟨a, ha⟩ := plus_obj_as K
-  obtain ⟨I, s, hs, hI, _⟩ := source_acyclic_resolution F h K a inferInstance
+  obtain ⟨I, s, hs, hI, _⟩ := exists_quasiIso_acyclicTerms F h K a inferInstance
   exact ⟨I, s, hs, (isIso_unit_and_isGE_of_enough_source_acyclic_objects F h RF α).1 I hI⟩
 
 variable [HasDerivedCategory.{w} Cᵒᵖ] [HasDerivedCategory.{w'} Dᵒᵖ]
 
-/-- **Stacks 05TA.** Let `F : C ⥤ D` be an additive functor of abelian categories.
-
-1. If every object of `C` injects into an object `Y` acyclic for `RF` — that is, `Y[0]`
-   computes the right derived functor of `K⁺(C) ⥤ D⁺(D)` in the sense of [Stacks, Tag 05SX],
-   with no global existence of `RF` assumed — then `RF` is defined on all of `K⁺(C)`, the
-   resulting functor `RF : D⁺(C) ⥤ D⁺(D)` is exact (triangulated), and every bounded below
-   complex whose terms are acyclic for `RF` computes `RF`: the unit of `RF` is invertible there.
-2. Dually, if every object of `C` is a quotient of an object acyclic for `LF`, then `LF` is
-   defined on all of `K⁻(C)`, is exact, and is computed by bounded above complexes of objects
-   acyclic for `LF`.
-
-Part (2) is stated through opposite categories, as in [Stacks, Tag 0157]: `K⁻(C)` is `K⁺(Cᵒᵖ)`,
-`LF` is the right derived functor of `F.op`, and acyclicity for `LF` is right acyclicity for
-`F.op`. -/
+/-- Let `F : 𝒜 ⥤ ℬ` be an additive functor between abelian categories. 1. If every object of `𝒜`
+embeds in an object acyclic for `RF`, then `RF` is defined on `K⁺(𝒜)`, the functor
+`RF : D⁺(𝒜) ⥤ D⁺(ℬ)` is exact, and every bounded below complex with right acyclic terms computes
+`RF`. 2. If every object of `𝒜` is a quotient of an object acyclic for `LF`, then `LF` is defined on
+`K⁻(𝒜)`, is exact, and is computed by bounded above complexes of objects acyclic for `LF`. Part (2)
+is stated through opposite categories: `K⁻(𝒜)` is `K⁺(𝒜ᵒᵖ)`, and `LF` is the right derived functor
+of `F.op`. -/
 @[stacks 05TA, sga "4 XVII 1.2.7"]
 public theorem hasDerivedFunctors_of_enough_acyclic_objects (F : C ⥤ D) [F.Additive] :
     ((∀ X : C, ∃ (Y : C) (i : X ⟶ Y), Mono i ∧
@@ -937,8 +702,6 @@ public theorem hasDerivedFunctors_of_enough_acyclic_objects (F : C ⥤ D) [F.Add
   exact ⟨Opposite.op Y, p.op, inferInstance, hY⟩
 
 end Resolutions
-
-end AcyclicResolutions
 
 end CategoryTheory.Functor
 

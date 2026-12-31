@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DerivedCategories.Elementary
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.SpanningSet
 public import Preliminaries.DerivedCategories.AdjointsForExactFunctors
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.SphericalTwist.Family

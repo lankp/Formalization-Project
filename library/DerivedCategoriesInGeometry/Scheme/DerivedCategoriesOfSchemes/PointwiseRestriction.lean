@@ -2,42 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/PointwiseRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseRingChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoverRepresentatives
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoverStep
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.StalkLocalization
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoverRepresentatives
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompIsoLeftApp
 
 /-!
-# The map of Stacks 0DJ7 along open immersions
+# The pointwise base change condition on open subschemes
 
-Let
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g---> S
-```
-
-be a cartesian square of schemes, `K ∈ D(𝒪_X)`, `K' ∈ D(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`.  For a
-second cartesian square `Z' → Z → T ← T'` mapping to the first by open immersions, the map of
-Stacks 0DJ7 of the second square at the pulled-back datum is invertible at a point as soon as the
-map of the first square is invertible at its image: condition (1) of Stacks 0DJ8 restricts to
-opens.
+Let `X' = X ×_S S'` be a Cartesian square of schemes, `K ∈ D(𝒪_X)`, `K' ∈ D(𝒪_{X'})` and `φ :
+L(g')^*K ⟶ K'`. If a second Cartesian square maps to it by open immersions, then the map of [Stacks,
+Tag 0DJ7] of the second square is invertible at a point if that of the first is invertible at its
+image. So condition (1) of [Stacks, Tag 0DJ8] restricts to opens.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_comp_left`: restricting the corner `X'`.
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_congr`: equal squares.
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_restrict_source`: restricting the corners `X`,
-  `S`, `S'`.
-* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_pullDatum`: the composite statement.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_comp_left`: restriction to an open of `X'`.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_restrict_source`: restriction to opens of `X`,
+  `S` and `S'`.
+* `AlgebraicGeometry.isIso_baseChangeCohomologyMap_pullDatum`: both together.
+
+## References
+
+* [Stacks Project, Tag 0DJ7](https://stacks.math.columbia.edu/tag/0DJ7)
+* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
 -/
 
 @[expose] public noncomputable section
@@ -55,12 +50,155 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {g : S' ⟶ S} {f' : X' ⟶ S'} {g' : X' ⟶ X}
 
-theorem inv_eq_of_eq_trans {C : Type*} [Category C] {a b c : C} (X : a ≅ c) (W : a ≅ b)
+section RingMaps
+
+variable {R A R' B : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing B]
+
+variable {r : R →+* A} {s : R →+* R'} {a : A →+* B} {b : R' →+* B} {h : a.comp r = b.comp s}
+
+/-- The condition `IsIsoBaseChange` is invariant under isomorphisms of `K` and `E`. -/
+private theorem isIsoBaseChange_iff_of_iso {K₁ K₂ : DerivedCategory (ModuleCat.{u} A)}
+    {E₁ E₂ : DerivedCategory (ModuleCat.{u} B)} (θ : K₁ ≅ K₂) (ψ : E₁ ≅ E₂)
+    (φ₁ : (totalDerivedExtensionScalars.{u, u, u} a).functor.obj K₁ ⟶ E₁)
+    (φ₂ : (totalDerivedExtensionScalars.{u, u, u} a).functor.obj K₂ ⟶ E₂)
+    (hφ : (totalDerivedExtensionScalars.{u, u, u} a).functor.map θ.hom ≫ φ₂ = φ₁ ≫ ψ.hom)
+    (n : ℤ) : IsIsoBaseChange r s a b h K₁ E₁ φ₁ n ↔ IsIsoBaseChange r s a b h K₂ E₂ φ₂ n := by
+  let := r.toAlgebra
+  let := s.toAlgebra
+  let := (a.comp r).toAlgebra
+  let := a.toAlgebra
+  let := b.toAlgebra
+  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  exact isIso_ringBaseChangeCohomologyMap_iff_of_iso (R := R) (R' := R') θ ψ φ₁ φ₂ hφ n
+
+section Target
+
+variable {C : Type u} [CommRing C] {t : B →+* C} (ht : Function.Bijective t) {a₂ : A →+* C}
+  {b₂ : R' →+* C} (ha : a₂ = t.comp a) (hb : b₂ = t.comp b) (h₂ : a₂.comp r = b₂.comp s)
+
+include ht ha hb
+
+/-- The condition `IsTensorLocalization` is invariant under a bijective map `B → C`. -/
+private theorem IsTensorLocalization.of_bijective (hloc : IsTensorLocalization r s a b h) :
+    IsTensorLocalization r s a₂ b₂ h₂ := by
+  let := r.toAlgebra
+  let := s.toAlgebra
+  let := (a.comp r).toAlgebra
+  let := a.toAlgebra
+  let := b.toAlgebra
+  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  let := t.toAlgebra
+  let := a₂.toAlgebra
+  let := b₂.toAlgebra
+  let := (a₂.comp r).toAlgebra
+  have : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq' ha
+  have : IsScalarTower R' B C := IsScalarTower.of_algebraMap_eq' hb
+  have : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' C := IsScalarTower.of_algebraMap_eq' h₂
+  exact exists_isLocalization_of_bijective (R := R) (A := A) (R' := R') (A' := B) (A'₂ := C)
+    ht hloc
+
+/-- If `B` is a localization of `A ⊗_R R'` and `B → C` is bijective, the condition
+`IsIsoBaseChange` at `φ : K ⊗ᴸ_A B ⟶ K'` gives the one at `K ⊗ᴸ_A C ≅ (K ⊗ᴸ_A B) ⊗ᴸ_B C ⟶
+K' ⊗ᴸ_B C`. -/
+private theorem IsIsoBaseChange.of_bijective (hloc : IsTensorLocalization r s a b h)
+    {K : DerivedCategory (ModuleCat.{u} A)} {K' : DerivedCategory (ModuleCat.{u} B)}
+    {φ : (totalDerivedExtensionScalars.{u, u, u} a).functor.obj K ⟶ K'} {n : ℤ}
+    (hφ : IsIsoBaseChange r s a b h K K' φ n) :
+    letI := a.toAlgebra
+    letI := t.toAlgebra
+    letI := a₂.toAlgebra
+    letI : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq' ha
+    IsIsoBaseChange r s a₂ b₂ h₂ K ((totalDerivedExtensionScalars.{u, u, u} t).functor.obj K')
+      ((derivedTowerIso A B C).inv.app K ≫
+        (totalDerivedExtensionScalars.{u, u, u} t).functor.map φ) n := by
+  let := r.toAlgebra
+  let := s.toAlgebra
+  let := (a.comp r).toAlgebra
+  let := a.toAlgebra
+  let := b.toAlgebra
+  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  let := t.toAlgebra
+  let := a₂.toAlgebra
+  let := b₂.toAlgebra
+  let := (a₂.comp r).toAlgebra
+  have : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq' ha
+  have : IsScalarTower R' B C := IsScalarTower.of_algebraMap_eq' hb
+  have : IsScalarTower R A C := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' C := IsScalarTower.of_algebraMap_eq' h₂
+  exact isIso_ringBaseChangeCohomologyMap_target (R := R) (R' := R') ht hloc K K' φ n hφ
+
+end Target
+
+/-- Let bijective maps `ρ : R → R₁`, `α : A → A₁`, `σ : R' → R'₁` make the square
+`R₁ → A₁ → B`, `R₁ → R'₁ → B` isomorphic to `R → A → B`, `R → R' → B`. The condition
+`IsIsoBaseChange` for the second square at `ψ : K ⊗ᴸ_A B ⟶ E` gives the one for the first at
+`(K ⊗ᴸ_A A₁) ⊗ᴸ_{A₁} B ≅ K ⊗ᴸ_A B ⟶ E`. -/
+private theorem IsIsoBaseChange.of_bijective_source {R₁ A₁ R'₁ : Type u} [CommRing R₁]
+    [CommRing A₁] [CommRing R'₁] {r₁ : R₁ →+* A₁} {s₁ : R₁ →+* R'₁} {a₁ : A₁ →+* B}
+    {b₁ : R'₁ →+* B} {h₁ : a₁.comp r₁ = b₁.comp s₁} {ρ : R →+* R₁} {α : A →+* A₁} {σ : R' →+* R'₁}
+    (hρ : Function.Bijective ρ) (hα : Function.Bijective α) (hσ : Function.Bijective σ)
+    (hr : α.comp r = r₁.comp ρ) (hs : s₁.comp ρ = σ.comp s) (ha : a = a₁.comp α)
+    (hb : b = b₁.comp σ) (hloc : IsTensorLocalization r s a b h)
+    (hloc₁ : IsTensorLocalization r₁ s₁ a₁ b₁ h₁) {K : DerivedCategory (ModuleCat.{u} A)}
+    {E : DerivedCategory (ModuleCat.{u} B)}
+    {ψ : (totalDerivedExtensionScalars.{u, u, u} a).functor.obj K ⟶ E} {n : ℤ}
+    (hψ : IsIsoBaseChange r s a b h K E ψ n) :
+    letI := α.toAlgebra
+    letI := a₁.toAlgebra
+    letI := a.toAlgebra
+    letI : IsScalarTower A A₁ B := IsScalarTower.of_algebraMap_eq' ha
+    IsIsoBaseChange r₁ s₁ a₁ b₁ h₁ ((totalDerivedExtensionScalars.{u, u, u} α).functor.obj K) E
+      ((derivedTowerIso A A₁ B).hom.app K ≫ ψ) n := by
+  let := r.toAlgebra; let := s.toAlgebra; let := a.toAlgebra; let := b.toAlgebra
+  let := r₁.toAlgebra; let := s₁.toAlgebra; let := a₁.toAlgebra; let := b₁.toAlgebra
+  let := ρ.toAlgebra; let := α.toAlgebra; let := σ.toAlgebra
+  let := (a.comp r).toAlgebra
+  let := (a₁.comp r₁).toAlgebra
+  let := (α.comp r).toAlgebra
+  let := (s₁.comp ρ).toAlgebra
+  have : IsScalarTower R A B := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' B := IsScalarTower.of_algebraMap_eq' h
+  have : IsScalarTower R₁ A₁ B := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R₁ R'₁ B := IsScalarTower.of_algebraMap_eq' h₁
+  have : IsScalarTower R A A₁ := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R₁ A₁ := IsScalarTower.of_algebraMap_eq' hr
+  have : IsScalarTower A A₁ B := IsScalarTower.of_algebraMap_eq' ha
+  have : IsScalarTower R' R'₁ B := IsScalarTower.of_algebraMap_eq' hb
+  have : IsScalarTower R R₁ R'₁ := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower R R' R'₁ := IsScalarTower.of_algebraMap_eq' hs
+  have := isLocalization_bot_of_bijective (C := R) (D := R₁) hρ
+  have := isLocalization_bot_of_bijective (C := A) (D := A₁) hα
+  have := isLocalization_bot_of_bijective (C := R') (D := R'₁) hσ
+  exact (isIso_ringBaseChangeCohomologyMap_iff_localization (R := R) (R' := R') (R₁ := R₁)
+    (R'₁ := R'₁) ⊥ ⊥ ⊥ hloc hloc₁ K E ψ n).1 hψ
+
+end RingMaps
+
+/-- The map of [Stacks, Tag 0DJ7] at `x'` is invertible exactly when `IsIsoBaseChange` holds for the
+local rings. -/
+private theorem isIso_baseChangeCohomologyMap_iff_isIsoBaseChange (w : g' ≫ f = f' ≫ g)
+    (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
+    (φ : (derivedPullback g'.toLRSHom.toShHom).obj K ⟶ K') (x' : X') (n : ℤ) :
+    IsIso (baseChangeCohomologyMap f g f' g' w K K' φ x' n) ↔
+      IsIsoBaseChange (f.stalkMap (g' x')).hom (baseStalkMap f g f' g' w x') (g'.stalkMap x').hom
+        (f'.stalkMap x').hom (stalkMap_square f g f' g' w x') ((derivedStalkFunctor (g' x')).obj K)
+        ((derivedStalkFunctor x').obj K')
+        ((derivedPullbackStalkIso g' x').inv.app K ≫ (derivedStalkFunctor x').map φ) n :=
+  isIso_baseChangeCohomologyMap_iff_ring f g f' g' w K K' φ x' n
+
+/-- If `X = W ≪≫ D`, then `W.inv = D.hom ≫ X.inv`. -/
+private theorem inv_eq_of_eq_trans {C : Type*} [Category C] {a b c : C} (X : a ≅ c) (W : a ≅ b)
     (D : b ≅ c) (h : X = W ≪≫ D) : W.inv = D.hom ≫ X.inv := by
   subst h
   simp
 
-theorem chase_left {C : Type*} [Category C] {P₀ P₂ P₃ P₄ P₅ P₆ P₇ : C}
+/-- If `Xinv = Einv ≫ tdg ≫ Pinv` and `sc = Dhom ≫ Xinv`, where `Dinv ≫ Dhom` and `Pinv ≫ Phom` are
+identities and `sL ≫ PhK = Phom ≫ tsφ`, then `Einv ≫ tdg ≫ tsφ = Dinv ≫ sc ≫ sL ≫ PhK`. -/
+private theorem chase_left {C : Type*} [Category C] {P₀ P₂ P₃ P₄ P₅ P₆ P₇ : C}
     (τ : P₃ ⟶ P₃) (Einv : P₃ ⟶ P₇) (Tc : P₇ ⟶ P₆) (Dinv : P₃ ⟶ P₀) (Sc : P₀ ⟶ P₅)
     (PhK : P₅ ⟶ P₆) (Dhom : P₀ ⟶ P₃) (sc : P₀ ⟶ P₂) (tdg : P₇ ⟶ P₄) (Pinv : P₄ ⟶ P₂)
     (Phom : P₂ ⟶ P₄) (sL : P₂ ⟶ P₅) (tsφ : P₄ ⟶ P₆)
@@ -71,10 +209,9 @@ theorem chase_left {C : Type*} [Category C] {P₀ P₂ P₃ P₄ P₅ P₆ P₇ 
   subst hτ hT hS hW hX
   simp only [Category.assoc, Category.id_comp, hN, reassoc_of% h1, reassoc_of% h2]
 
-/-- **Condition (1) of Stacks 0DJ8 restricts along an open immersion into `X'`.**  For an open
-immersion `j : Z' ⟶ X'`, the map of Stacks 0DJ7 of the square `Z' → X → S ← S'` at
-`L(j ≫ g')^*K ≅ Lj^*L(g')^*K ⟶ Lj^*K'` is invertible at `z'` as soon as that of the original
-square is invertible at `j z'`. -/
+/-- Let `j : Z' ⟶ X'` be an open immersion. If the map of [Stacks, Tag 0DJ7] at `φ` is invertible at
+`j z'`, then that of the square with `X'` replaced by `Z'`, at `L(j ≫ g')^*K ≅ Lj^*L(g')^*K ⟶
+Lj^*K'`, is invertible at `z'`. -/
 theorem isIso_baseChangeCohomologyMap_comp_left (hpb : IsPullback g' f' f g) {Z' : Scheme.{u}}
     (j : Z' ⟶ X') [IsOpenImmersion j] (K : DerivedCategory X.Modules)
     (K' : DerivedCategory X'.Modules) (φ : (derivedPullback g'.toLRSHom.toShHom).obj K ⟶ K')
@@ -85,62 +222,25 @@ theorem isIso_baseChangeCohomologyMap_comp_left (hpb : IsPullback g' f' f g) {Z'
       ((derivedPullbackCompIsoCanonical j.toLRSHom.toShHom g'.toLRSHom.toShHom).inv.app K ≫
         (derivedPullback j.toLRSHom.toShHom).map φ) z' n) := by
   have w₄ : (j ≫ g') ≫ f = (j ≫ f') ≫ g := by rw [Category.assoc, hpb.w, Category.assoc]
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z'))) :=
-    ((f.stalkMap (g' (j z'))).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z'))) :=
-    (baseStalkMap f g f' g' hpb.w (j z')).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (X'.presheaf.stalk (j z')) :=
-    (((g'.stalkMap (j z')).hom).comp ((f.stalkMap (g' (j z'))).hom)).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' (j z'))) (X'.presheaf.stalk (j z')) :=
-    ((g'.stalkMap (j z')).hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' (j z'))) (X'.presheaf.stalk (j z')) :=
-    ((f'.stalkMap (j z')).hom).toAlgebra
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z')))
-      (X'.presheaf.stalk (j z')) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z')))
-      (X'.presheaf.stalk (j z')) :=
-    IsScalarTower.of_algebraMap_eq' (stalkMap_square f g f' g' hpb.w (j z'))
-  let : Algebra (X'.presheaf.stalk (j z')) (Z'.presheaf.stalk z') := ((j.stalkMap z').hom).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' (j z'))) (Z'.presheaf.stalk z') :=
-    (((j ≫ g').stalkMap z').hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' (j z'))) (Z'.presheaf.stalk z') :=
-    (((j ≫ f').stalkMap z').hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (Z'.presheaf.stalk z') :=
-    ((((j ≫ g').stalkMap z').hom).comp ((f.stalkMap (g' (j z'))).hom)).toAlgebra
-  have : IsScalarTower (X.presheaf.stalk (g' (j z'))) (X'.presheaf.stalk (j z'))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp j g' z')
-  have : IsScalarTower (S'.presheaf.stalk (f' (j z'))) (X'.presheaf.stalk (j z'))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp j f' z')
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z')))
-      (Z'.presheaf.stalk z') := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z')))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (stalkMap_square f g (j ≫ f') (j ≫ g') w₄ z')
-  have hτ : Function.Bijective (algebraMap (X'.presheaf.stalk (j z')) (Z'.presheaf.stalk z')) :=
-    ConcreteCategory.bijective_of_isIso (j.stalkMap z')
-  have h₁ := (isIso_baseChangeCohomologyMap_iff_ring f g f' g' hpb.w K K' φ (j z') n).1 h
-  have h₄ := isIso_ringBaseChangeCohomologyMap_target (R := S.presheaf.stalk (f (g' (j z'))))
-    (R' := S'.presheaf.stalk (f' (j z'))) hτ (exists_isLocalization_stalk hpb (j z')) _ _ _ n h₁
-  refine (isIso_baseChangeCohomologyMap_iff_ring f g (j ≫ f') (j ≫ g') w₄ K _ _ z' n).2 ?_
-  refine (isIso_ringBaseChangeCohomologyMap_iff_of_iso (R := S.presheaf.stalk (f (g' (j z'))))
-    (R' := S'.presheaf.stalk (f' (j z'))) (A := X.presheaf.stalk (g' (j z')))
-    (A' := Z'.presheaf.stalk z')
-    (Iso.refl _)
-    ((derivedPullbackStalkIso j z').app K') _ _ ?_ n).2 h₄
+  have h₄ := IsIsoBaseChange.of_bijective (ConcreteCategory.bijective_of_isIso (j.stalkMap z'))
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp j g' z')
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp j f' z')
+    (stalkMap_square f g (j ≫ f') (j ≫ g') w₄ z') (exists_isLocalization_stalk hpb (j z'))
+    ((isIso_baseChangeCohomologyMap_iff_isIsoBaseChange hpb.w K K' φ (j z') n).1 h)
+  refine (isIso_baseChangeCohomologyMap_iff_isIsoBaseChange w₄ K _ _ z' n).2 ?_
+  refine (isIsoBaseChange_iff_of_iso (Iso.refl _) ((derivedPullbackStalkIso j z').app K')
+    _ _ ?_ n).2 h₄
   have hW0 := inv_eq_of_eq_trans _ _ _ (derivedPullbackStalkCompIso_eq j g' z')
   have hN := (derivedPullbackStalkIso j z').hom.naturality φ
-  have hW1 := congrArg (fun t => NatTrans.app t K) hW0
+  have hW1 := congrArg (fun t ↦ NatTrans.app t K) hW0
   refine chase_left _ _ _ _ _ _ _ _ _ _ _ _ _ (CategoryTheory.Functor.map_id _ _)
     (CategoryTheory.Functor.map_comp _ _ _) (CategoryTheory.Functor.map_comp _ _ _)
     (Iso.inv_hom_id_app _ _) hN (Iso.inv_hom_id_app (derivedPullbackStalkIso j z') _)
     ((derivedPullbackStalkCompIso j g' z').inv.app K) ?_ hW1
   exact Category.assoc _ _ _
 
-/-- **Condition (1) of Stacks 0DJ8 for equal squares.** Invertibility of
-`baseChangeCohomologyMap` transports along equalities of the morphisms `f'` and `g'` and of the
-comparison maps `φ`. -/
+/-- The invertibility of the map of [Stacks, Tag 0DJ7] transports along equalities of the morphisms
+`f'`, `g'` and of `φ`. -/
 theorem isIso_baseChangeCohomologyMap_congr (f : X ⟶ S) (g : S' ⟶ S) {f'₁ f'₂ : X' ⟶ S'}
     {g'₁ g'₂ : X' ⟶ X} (hf : f'₁ = f'₂) (hg : g'₁ = g'₂) (w₁ : g'₁ ≫ f = f'₁ ≫ g)
     (w₂ : g'₂ ≫ f = f'₂ ≫ g) (K : DerivedCategory X.Modules) (K' : DerivedCategory X'.Modules)
@@ -152,8 +252,8 @@ theorem isIso_baseChangeCohomologyMap_congr (f : X ⟶ S) (g : S' ⟶ S) {f'₁ 
   cases eq_of_heq hφ
   exact h
 
-/-- The local ring of `X'` at `x'` is a localization of the tensor product over the local ring
-of `S` of the local rings of `X` and `S'`. -/
+/-- The local ring of `X'` at `x'` is a localization of the tensor product of the local rings of `X`
+and `S'` over that of `S`. -/
 abbrev IsStalkLocalization (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
     (w : g' ≫ f = f' ≫ g) (x' : X') : Prop :=
   letI : Algebra (S.presheaf.stalk (f (g' x'))) (X.presheaf.stalk (g' x')) :=
@@ -176,7 +276,8 @@ abbrev IsStalkLocalization (f : X ⟶ S) (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X
   ∃ M : Submonoid (X.presheaf.stalk (g' x') ⊗[S.presheaf.stalk (f (g' x'))]
     S'.presheaf.stalk (f' x')), IsLocalization M (X'.presheaf.stalk x')
 
-/-- `IsStalkLocalization` is transported along equalities of the morphisms `f'` and `g'`. -/
+/-- The condition `IsStalkLocalization` transports along equalities of the morphisms `f'` and `g'`.
+-/
 theorem IsStalkLocalization.congr (f : X ⟶ S) (g : S' ⟶ S) {f'₁ f'₂ : X' ⟶ S'}
     {g'₁ g'₂ : X' ⟶ X} (hf : f'₁ = f'₂) (hg : g'₁ = g'₂) (w₁ : g'₁ ≫ f = f'₁ ≫ g)
     (w₂ : g'₂ ≫ f = f'₂ ≫ g) (x' : X') (h : IsStalkLocalization f g f'₁ g'₁ w₁ x') :
@@ -184,73 +285,41 @@ theorem IsStalkLocalization.congr (f : X ⟶ S) (g : S' ⟶ S) {f'₁ f'₂ : X'
   subst hf hg
   exact h
 
-/-- For a pullback square of schemes, the local ring of `X'` at `x'` is a localization of the
-tensor product of the local rings of `X` and `S'` over the local ring of `S`. -/
+/-- A Cartesian square of schemes satisfies `IsStalkLocalization` at every point. -/
 theorem isStalkLocalization_of_isPullback (hpb : IsPullback g' f' f g) (x' : X') :
     IsStalkLocalization f g f' g' hpb.w x' :=
   exists_isLocalization_stalk hpb x'
 
-/-- If `IsStalkLocalization` holds at `j z'`, then it holds at `z'` for the square obtained by
-precomposing `f'` and `g'` with an open immersion `j : Z' ⟶ X'`. -/
+/-- If `IsStalkLocalization` holds at `j z'` for an open immersion `j : Z' ⟶ X'`, it holds at `z'`
+for the square with `X'` replaced by `Z'`. -/
 theorem IsStalkLocalization.comp_left (w : g' ≫ f = f' ≫ g) {Z' : Scheme.{u}}
     (j : Z' ⟶ X') [IsOpenImmersion j] (z' : Z') (h : IsStalkLocalization f g f' g' w (j z')) :
     IsStalkLocalization f g (j ≫ f') (j ≫ g') (by rw [Category.assoc, w, Category.assoc])
-      z' := by
-  have w₄ : (j ≫ g') ≫ f = (j ≫ f') ≫ g := by rw [Category.assoc, w, Category.assoc]
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z'))) :=
-    ((f.stalkMap (g' (j z'))).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z'))) :=
-    (baseStalkMap f g f' g' w (j z')).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (X'.presheaf.stalk (j z')) :=
-    (((g'.stalkMap (j z')).hom).comp ((f.stalkMap (g' (j z'))).hom)).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' (j z'))) (X'.presheaf.stalk (j z')) :=
-    ((g'.stalkMap (j z')).hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' (j z'))) (X'.presheaf.stalk (j z')) :=
-    ((f'.stalkMap (j z')).hom).toAlgebra
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z')))
-      (X'.presheaf.stalk (j z')) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z')))
-      (X'.presheaf.stalk (j z')) :=
-    IsScalarTower.of_algebraMap_eq' (stalkMap_square f g f' g' w (j z'))
-  let : Algebra (X'.presheaf.stalk (j z')) (Z'.presheaf.stalk z') :=
-    ((j.stalkMap z').hom).toAlgebra
-  let : Algebra (X.presheaf.stalk (g' (j z'))) (Z'.presheaf.stalk z') :=
-    (((j ≫ g').stalkMap z').hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk (f' (j z'))) (Z'.presheaf.stalk z') :=
-    (((j ≫ f').stalkMap z').hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f (g' (j z')))) (Z'.presheaf.stalk z') :=
-    ((((j ≫ g').stalkMap z').hom).comp ((f.stalkMap ((j ≫ g') z')).hom)).toAlgebra
-  have : IsScalarTower (X.presheaf.stalk (g' (j z'))) (X'.presheaf.stalk (j z'))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp j g' z')
-  have : IsScalarTower (S'.presheaf.stalk (f' (j z'))) (X'.presheaf.stalk (j z'))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp j f' z')
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (X.presheaf.stalk (g' (j z')))
-      (Z'.presheaf.stalk z') := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f (g' (j z')))) (S'.presheaf.stalk (f' (j z')))
-      (Z'.presheaf.stalk z') :=
-    IsScalarTower.of_algebraMap_eq' (stalkMap_square f g (j ≫ f') (j ≫ g') w₄ z')
-  exact exists_isLocalization_of_bijective (R := S.presheaf.stalk (f (g' (j z'))))
-    (A := X.presheaf.stalk (g' (j z'))) (R' := S'.presheaf.stalk (f' (j z')))
-    (A' := X'.presheaf.stalk (j z')) (A'₂ := Z'.presheaf.stalk z')
-    (ConcreteCategory.bijective_of_isIso (j.stalkMap z')) h
+      z' :=
+  IsTensorLocalization.of_bijective (h := stalkMap_square f g f' g' w (j z'))
+    (ConcreteCategory.bijective_of_isIso (j.stalkMap z'))
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp j g' z')
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp j f' z')
+    (stalkMap_square f g (j ≫ f') (j ≫ g') (by rw [Category.assoc, w, Category.assoc]) z') h
 
 /-- Two composites of stalk identifications between the same points agree. -/
-theorem stalkCongr_comp_eq {T : Scheme.{u}} {a b c d : T} (h₁ : a = b) (h₂ : b = d) (h₃ : a = c)
-    (h₄ : c = d) :
+private theorem stalkCongr_comp_eq {T : Scheme.{u}} {a b c d : T} (h₁ : a = b) (h₂ : b = d)
+    (h₃ : a = c) (h₄ : c = d) :
     (T.presheaf.stalkCongr (.of_eq h₁)).hom ≫ (T.presheaf.stalkCongr (.of_eq h₂)).hom =
       (T.presheaf.stalkCongr (.of_eq h₃)).hom ≫ (T.presheaf.stalkCongr (.of_eq h₄)).hom := by
   subst h₁ h₂ h₄
   simp only [TopCat.Presheaf.stalkCongr_hom, TopCat.Presheaf.stalkSpecializes_refl,
     Category.comp_id]
 
-theorem inv_eq_of_eq_trans_right {C : Type*} [Category C] {a b c : C} (X : a ≅ c)
+/-- If `X = W ≪≫ D`, then `D.inv = X.inv ≫ W.hom`. -/
+private theorem inv_eq_of_eq_trans_right {C : Type*} [Category C] {a b c : C} (X : a ≅ c)
     (W : a ≅ b) (D : b ≅ c) (h : X = W ≪≫ D) : D.inv = X.inv ≫ W.hom := by
   subst h
   simp
 
-theorem chase_source {C : Type*} [Category C] {P₀ P₁ P₂ P₃ P₄ P₅ : C}
+/-- If `Einv = twinv ≫ Tθinv ≫ Dinv ≫ Dc`, where `tw ≫ twinv` and `Tθ ≫ Tθinv` are identities, then
+`Tθ ≫ tw ≫ Einv ≫ Dψ = Dinv ≫ Dc ≫ Dψ`. -/
+private theorem chase_source {C : Type*} [Category C] {P₀ P₁ P₂ P₃ P₄ P₅ : C}
     (Tθ : P₀ ⟶ P₁) (tw : P₁ ⟶ P₂) (Einv : P₂ ⟶ P₄) (Dψ : P₄ ⟶ P₅) (Dinv : P₀ ⟶ P₃)
     (Dcψ : P₃ ⟶ P₅) (ι : P₅ ⟶ P₅) (Dc : P₃ ⟶ P₄) (twinv : P₂ ⟶ P₁) (Tθinv : P₁ ⟶ P₀)
     (Xinv : P₂ ⟶ P₃) (hι : ι = 𝟙 _) (hD : Dcψ = Dc ≫ Dψ) (hE : Einv = Xinv ≫ Dc)
@@ -261,11 +330,29 @@ theorem chase_source {C : Type*} [Category C] {P₀ P₁ P₂ P₃ P₄ P₅ : C
 
 variable {X₂ S₂ S₂' Y : Scheme.{u}}
 
-/-- **Condition (1) of Stacks 0DJ8 restricts along open immersions into `X`, `S` and `S'`.**
-Let `Y → X₂ → S₂ ← S₂'` be a commutative square mapping to `X → S ← S'` by open immersions
-`X₂ ⟶ X`, `S₂ ⟶ S`, `S₂' ⟶ S'`.  The map of Stacks 0DJ7 of the second square at the datum
-`L(g₂')^*L(i_X)^*K ≅ L(g₂' ≫ i_X)^*K ⟶ E'` is invertible at `y` as soon as that of the square
-`Y → X → S ← S'` at `ψ` is. -/
+/-- Let a commutative square `Y → X₂ → S₂`, `Y → S₂' → S₂` map to `X → S ← S'`. The composites
+`𝒪_{S} ⟶ 𝒪_{S₂} ⟶ 𝒪_{S₂'}` and `𝒪_{S} ⟶ 𝒪_{S'} ⟶ 𝒪_{S₂'}` of maps of local rings at the images of
+`y ∈ Y` agree. -/
+private theorem stalkMap_comp_baseStalkMap_eq (f : X ⟶ S) (g : S' ⟶ S)
+    {f₂ : X₂ ⟶ S₂} {g₂ : S₂' ⟶ S₂} {f₂' : Y ⟶ S₂'} {g₂' : Y ⟶ X₂} (iX : X₂ ⟶ X)
+    (iS : S₂ ⟶ S) (iS' : S₂' ⟶ S') (hg : g₂ ≫ iS = iS' ≫ g) (y : Y)
+    (hpt : iS (f₂ (g₂' y)) = f (iX (g₂' y)))
+    (hpt₂ : f₂ (g₂' y) = g₂ (f₂' y)) (hpt₅ : f (iX (g₂' y)) = g (iS' (f₂' y))) :
+    ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))) ≫
+        (S₂.presheaf.stalkCongr (.of_eq hpt₂)).hom ≫ g₂.stalkMap (f₂' y) =
+      ((S.presheaf.stalkCongr (.of_eq hpt₅)).hom ≫
+        g.stalkMap (iS' (f₂' y))) ≫ iS'.stalkMap (f₂' y) := by
+  have e1 := Scheme.Hom.stalkMap_congr_point iS (f₂ (g₂' y)) (g₂ (f₂' y)) hpt₂
+  have e2 := Scheme.Hom.stalkMap_congr_hom (iS' ≫ g) (g₂ ≫ iS) hg.symm (f₂' y)
+  rw [Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at e2
+  rw [Category.assoc, reassoc_of% e1, Category.assoc, e2]
+  simp only [← Category.assoc]
+  exact (stalkCongr_comp_eq hpt.symm (congrArg iS hpt₂) hpt₅
+    (congrArg (fun k : S₂' ⟶ S ↦ k (f₂' y)) hg).symm =≫ _) =≫ _
+
+/-- Let a commutative square `Y → X₂ → S₂`, `Y → S₂' → S₂` map to `X → S ← S'` by open immersions
+`X₂ ⟶ X`, `S₂ ⟶ S`, `S₂' ⟶ S'`. If the map of [Stacks, Tag 0DJ7] of `Y → X → S`, `Y → S' → S` at `ψ`
+is invertible at `y`, so is that of the first square at `L(g₂')^*L(iX)^*K ≅ L(g₂' ≫ iX)^*K ⟶ E'`. -/
 theorem isIso_baseChangeCohomologyMap_restrict_source (f : X ⟶ S) (g : S' ⟶ S)
     {f₂ : X₂ ⟶ S₂} {g₂ : S₂' ⟶ S₂} {f₂' : Y ⟶ S₂'} {g₂' : Y ⟶ X₂}
     (w₂ : g₂' ≫ f₂ = f₂' ≫ g₂) (iX : X₂ ⟶ X) (iS : S₂ ⟶ S) (iS' : S₂' ⟶ S')
@@ -280,119 +367,41 @@ theorem isIso_baseChangeCohomologyMap_restrict_source (f : X ⟶ S) (g : S' ⟶ 
       ((derivedPullback iX.toLRSHom.toShHom).obj K) E'
       ((derivedPullbackCompIsoCanonical g₂'.toLRSHom.toShHom iX.toLRSHom.toShHom).hom.app K ≫
         ψ) y n) := by
-  have hpt : iS (f₂ (g₂' y)) = f (iX (g₂' y)) := congrArg (fun k : X₂ ⟶ S => k (g₂' y)) hf
-  -- the base square
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (X.presheaf.stalk ((g₂' ≫ iX) y)) :=
-    ((f.stalkMap ((g₂' ≫ iX) y)).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S'.presheaf.stalk ((f₂' ≫ iS') y)) :=
-    (baseStalkMap f g (f₂' ≫ iS') (g₂' ≫ iX) w y).toAlgebra
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (Y.presheaf.stalk y) :=
-    ((((g₂' ≫ iX).stalkMap y).hom).comp ((f.stalkMap ((g₂' ≫ iX) y)).hom)).toAlgebra
-  let : Algebra (X.presheaf.stalk ((g₂' ≫ iX) y)) (Y.presheaf.stalk y) :=
-    (((g₂' ≫ iX).stalkMap y).hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk ((f₂' ≫ iS') y)) (Y.presheaf.stalk y) :=
-    (((f₂' ≫ iS').stalkMap y).hom).toAlgebra
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (X.presheaf.stalk ((g₂' ≫ iX) y))
-      (Y.presheaf.stalk y) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S'.presheaf.stalk ((f₂' ≫ iS') y))
-      (Y.presheaf.stalk y) :=
-    IsScalarTower.of_algebraMap_eq' (stalkMap_square f g (f₂' ≫ iS') (g₂' ≫ iX) w y)
-  -- the restricted square
-  let : Algebra (S₂.presheaf.stalk (f₂ (g₂' y))) (X₂.presheaf.stalk (g₂' y)) :=
-    ((f₂.stalkMap (g₂' y)).hom).toAlgebra
-  let : Algebra (S₂.presheaf.stalk (f₂ (g₂' y))) (S₂'.presheaf.stalk (f₂' y)) :=
-    (baseStalkMap f₂ g₂ f₂' g₂' w₂ y).toAlgebra
-  let : Algebra (S₂.presheaf.stalk (f₂ (g₂' y))) (Y.presheaf.stalk y) :=
-    (((g₂'.stalkMap y).hom).comp ((f₂.stalkMap (g₂' y)).hom)).toAlgebra
-  let : Algebra (X₂.presheaf.stalk (g₂' y)) (Y.presheaf.stalk y) :=
-    ((g₂'.stalkMap y).hom).toAlgebra
-  let : Algebra (S₂'.presheaf.stalk (f₂' y)) (Y.presheaf.stalk y) :=
-    ((f₂'.stalkMap y).hom).toAlgebra
-  have : IsScalarTower (S₂.presheaf.stalk (f₂ (g₂' y))) (X₂.presheaf.stalk (g₂' y))
-      (Y.presheaf.stalk y) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S₂.presheaf.stalk (f₂ (g₂' y))) (S₂'.presheaf.stalk (f₂' y))
-      (Y.presheaf.stalk y) := IsScalarTower.of_algebraMap_eq' (stalkMap_square f₂ g₂ f₂' g₂' w₂ y)
-  -- the maps between them
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S₂.presheaf.stalk (f₂ (g₂' y))) :=
-    ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))).hom.toAlgebra
-  let : Algebra (X.presheaf.stalk ((g₂' ≫ iX) y)) (X₂.presheaf.stalk (g₂' y)) :=
-    ((iX.stalkMap (g₂' y)).hom).toAlgebra
-  let : Algebra (S'.presheaf.stalk ((f₂' ≫ iS') y)) (S₂'.presheaf.stalk (f₂' y)) :=
-    ((iS'.stalkMap (f₂' y)).hom).toAlgebra
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (X₂.presheaf.stalk (g₂' y)) :=
-    (((iX.stalkMap (g₂' y)).hom).comp ((f.stalkMap ((g₂' ≫ iX) y)).hom)).toAlgebra
-  let : Algebra (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S₂'.presheaf.stalk (f₂' y)) :=
-    ((baseStalkMap f₂ g₂ f₂' g₂' w₂ y).comp
-      ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))).hom).toAlgebra
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (X.presheaf.stalk ((g₂' ≫ iX) y))
-      (X₂.presheaf.stalk (g₂' y)) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S₂.presheaf.stalk (f₂ (g₂' y)))
-      (S₂'.presheaf.stalk (f₂' y)) := IsScalarTower.of_algebraMap_eq' rfl
-  have : IsScalarTower (X.presheaf.stalk ((g₂' ≫ iX) y)) (X₂.presheaf.stalk (g₂' y))
-      (Y.presheaf.stalk y) :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp g₂' iX y)
-  have : IsScalarTower (S'.presheaf.stalk ((f₂' ≫ iS') y)) (S₂'.presheaf.stalk (f₂' y))
-      (Y.presheaf.stalk y) :=
-    IsScalarTower.of_algebraMap_eq' (DCAG.ModuleSkyscraper.stalkMap_hom_comp f₂' iS' y)
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S₂.presheaf.stalk (f₂ (g₂' y)))
-      (X₂.presheaf.stalk (g₂' y)) := by
-    refine IsScalarTower.of_algebraMap_eq' ?_
+  have hpt : iS (f₂ (g₂' y)) = f (iX (g₂' y)) := congrArg (fun k : X₂ ⟶ S ↦ k (g₂' y)) hf
+  let ρ := (S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))
+  have hr : (iX.stalkMap (g₂' y)).hom.comp (f.stalkMap ((g₂' ≫ iX) y)).hom =
+      (f₂.stalkMap (g₂' y)).hom.comp ρ.hom := by
     have e := Scheme.Hom.stalkMap_congr_hom (iX ≫ f) (f₂ ≫ iS) hf.symm (g₂' y)
     rw [Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at e
     exact congrArg CommRingCat.Hom.hom (e.trans (Category.assoc _ _ _).symm)
-  have : IsScalarTower (S.presheaf.stalk (f ((g₂' ≫ iX) y))) (S'.presheaf.stalk ((f₂' ≫ iS') y))
-      (S₂'.presheaf.stalk (f₂' y)) := by
-    refine IsScalarTower.of_algebraMap_eq' ?_
-    have hpt₂ : f₂ (g₂' y) = g₂ (f₂' y) := congrArg (fun k : Y ⟶ S₂ => k y) w₂
-    have hpt₅ : f (iX (g₂' y)) = g (iS' (f₂' y)) := congrArg (fun k : Y ⟶ S => k y) w
-    have e1 := Scheme.Hom.stalkMap_congr_point iS (f₂ (g₂' y)) (g₂ (f₂' y)) hpt₂
-    have e2 := Scheme.Hom.stalkMap_congr_hom (iS' ≫ g) (g₂ ≫ iS) hg.symm (f₂' y)
-    rw [Scheme.Hom.stalkMap_comp, Scheme.Hom.stalkMap_comp] at e2
-    have key : ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))) ≫
-        (S₂.presheaf.stalkCongr (.of_eq hpt₂)).hom ≫ g₂.stalkMap (f₂' y) =
-        ((S.presheaf.stalkCongr (.of_eq hpt₅)).hom ≫
-          g.stalkMap (iS' (f₂' y))) ≫ iS'.stalkMap (f₂' y) := by
-      rw [Category.assoc, reassoc_of% e1, Category.assoc, e2]
-      simp only [← Category.assoc]
-      exact (stalkCongr_comp_eq hpt.symm (congrArg iS hpt₂) hpt₅
-        (congrArg (fun k : S₂' ⟶ S => k (f₂' y)) hg).symm =≫ _) =≫ _
-    exact congrArg CommRingCat.Hom.hom key
-  have : IsIso ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))) :=
-    inferInstance
-  have := isLocalization_bot_of_bijective (C := S.presheaf.stalk (f ((g₂' ≫ iX) y)))
-    (D := S₂.presheaf.stalk (f₂ (g₂' y))) (ConcreteCategory.bijective_of_isIso
-      ((S.presheaf.stalkCongr (.of_eq hpt.symm)).hom ≫ iS.stalkMap (f₂ (g₂' y))))
-  have := isLocalization_bot_of_bijective (C := X.presheaf.stalk ((g₂' ≫ iX) y))
-    (D := X₂.presheaf.stalk (g₂' y)) (ConcreteCategory.bijective_of_isIso (iX.stalkMap (g₂' y)))
-  have := isLocalization_bot_of_bijective (C := S'.presheaf.stalk ((f₂' ≫ iS') y))
-    (D := S₂'.presheaf.stalk (f₂' y)) (ConcreteCategory.bijective_of_isIso (iS'.stalkMap (f₂' y)))
-  have h₁ := (isIso_baseChangeCohomologyMap_iff_ring f g (f₂' ≫ iS') (g₂' ≫ iX) w K E' ψ y n).1 h
-  have h₂ := (isIso_ringBaseChangeCohomologyMap_iff_localization
-    (R := S.presheaf.stalk (f ((g₂' ≫ iX) y))) (A := X.presheaf.stalk ((g₂' ≫ iX) y))
-    (R' := S'.presheaf.stalk ((f₂' ≫ iS') y)) (B := Y.presheaf.stalk y)
-    (R₁ := S₂.presheaf.stalk (f₂ (g₂' y))) (A₁ := X₂.presheaf.stalk (g₂' y))
-    (R'₁ := S₂'.presheaf.stalk (f₂' y)) ⊥ ⊥ ⊥ hloc hloc₂ _ _ _ n).1 h₁
-  refine (isIso_baseChangeCohomologyMap_iff_ring f₂ g₂ f₂' g₂' w₂ _ E' _ y n).2 ?_
-  refine (isIso_ringBaseChangeCohomologyMap_iff_of_iso (R := S₂.presheaf.stalk (f₂ (g₂' y)))
-    (R' := S₂'.presheaf.stalk (f₂' y)) (A := X₂.presheaf.stalk (g₂' y))
-    (A' := Y.presheaf.stalk y) ((derivedPullbackStalkIso iX (g₂' y)).app K) (Iso.refl _)
+  have h₂ := IsIsoBaseChange.of_bijective_source (h₁ := stalkMap_square f₂ g₂ f₂' g₂' w₂ y)
+    (ρ := ρ.hom)
+    (ConcreteCategory.bijective_of_isIso ρ)
+    (ConcreteCategory.bijective_of_isIso (iX.stalkMap (g₂' y)))
+    (ConcreteCategory.bijective_of_isIso (iS'.stalkMap (f₂' y))) hr
+    (congrArg CommRingCat.Hom.hom (stalkMap_comp_baseStalkMap_eq f g iX iS iS' hg y hpt
+      (congrArg (fun k : Y ⟶ S₂ ↦ k y) w₂) (congrArg (fun k : Y ⟶ S ↦ k y) w)))
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp g₂' iX y)
+    (DCAG.ModuleSkyscraper.stalkMap_hom_comp f₂' iS' y) hloc hloc₂
+    ((isIso_baseChangeCohomologyMap_iff_isIsoBaseChange w K E' ψ y n).1 h)
+  refine (isIso_baseChangeCohomologyMap_iff_isIsoBaseChange w₂ _ E' _ y n).2 ?_
+  refine (isIsoBaseChange_iff_of_iso ((derivedPullbackStalkIso iX (g₂' y)).app K) (Iso.refl _)
     _ _ ?_ n).2 h₂
   have hW0 := inv_eq_of_eq_trans_right _ _ _ (derivedPullbackStalkCompIso_eq g₂' iX y)
-  have hW1 := congrArg (fun t => NatTrans.app t K) hW0
+  have hW1 := congrArg (fun t ↦ NatTrans.app t K) hW0
   refine chase_source _ _ _ _ _ _ _ _ _
-    ((totalDerivedExtensionScalars.{u, u, u} (algebraMap (X₂.presheaf.stalk (g₂' y))
-      (Y.presheaf.stalk y))).functor.map ((derivedPullbackStalkIso iX (g₂' y)).inv.app K))
+    ((totalDerivedExtensionScalars.{u, u, u} (g₂'.stalkMap y).hom).functor.map
+      ((derivedPullbackStalkIso iX (g₂' y)).inv.app K))
     ((derivedPullbackStalkCompIso g₂' iX y).inv.app K)
     rfl (CategoryTheory.Functor.map_comp _ _ _) hW1 ?_ (Iso.hom_inv_id_app _ _)
     ((CategoryTheory.Functor.map_comp _ _ _).symm.trans
       ((congrArg _ (Iso.hom_inv_id_app _ _)).trans (CategoryTheory.Functor.map_id _ _)))
   exact Category.assoc _ _ _
 
-/-- **Condition (1) of Stacks 0DJ8 restricts to opens.**  Let `Y → X₂ → S₂ ← S₂'` be a cartesian
-square mapping by open immersions `Y ⟶ X'`, `X₂ ⟶ X`, `S₂ ⟶ S`, `S₂' ⟶ S'` to the cartesian
-square `X' → X → S ← S'`.  If the map of Stacks 0DJ7 of the second square at `φ : L(g')^*K ⟶ K'`
-is invertible at the image of `y` in degree `n`, so is that of the first square at the datum
-pulled back along the morphism of squares. -/
+/-- Let a Cartesian square `Y = X₂ ×_{S₂} S₂'` map by open immersions to the Cartesian square `X' =
+X ×_S S'`. If the map of [Stacks, Tag 0DJ7] of the second at `φ : L(g')^*K ⟶ K'` is invertible at
+the image of `y` in degree `n`, so is that of the first at `y`, at the morphism pulled back from
+`φ`. -/
 theorem isIso_baseChangeCohomologyMap_pullDatum (sq : IsPullback g' f' f g)
     {f₂ : X₂ ⟶ S₂} {g₂ : S₂' ⟶ S₂} {f₂' : Y ⟶ S₂'} {g₂' : Y ⟶ X₂}
     (sq₂ : IsPullback g₂' f₂' f₂ g₂) (iX : X₂ ⟶ X) (iY : Y ⟶ X') (iS : S₂ ⟶ S) (iS' : S₂' ⟶ S')

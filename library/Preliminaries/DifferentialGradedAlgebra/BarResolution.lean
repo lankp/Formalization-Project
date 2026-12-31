@@ -12,29 +12,26 @@ public import Preliminaries.DifferentialGradedAlgebra.BarSemiFree
 # The resolution given by the bar construction
 
 Let `Q` be a commutative ring, `R` a commutative `Q`-algebra, $\epsilon\colon A\to R$ a
-quasi-isomorphism of differential graded `Q`-algebras with `A` zero in negative homological degrees,
-`M` an `R`-module and $\eta\colon U\to M$ a quasi-isomorphism of differential graded `A`-modules
-with `U` zero in negative homological degrees.  If the `Q`-modules $\widetilde A_i$, for
-$\widetilde A=\operatorname{Coker}(Q\to A)$, and $U_i$ are free, the complex
-$$F_n(A,U)=\Bigl(\bigoplus_{p\ge0}R\otimes_Q
-  (\Sigma\widetilde A)^{\otimes p}\otimes_QU\Bigr)_n$$
+quasi-isomorphism of differential graded `Q`-algebras, `M` an `R`-module and $\eta\colon U\to M$ a
+quasi-isomorphism of differential graded `A`-modules, with `A` and `U` zero in negative homological
+degrees. If the `Q`-modules $\operatorname{Coker}(Q\to A)_i$ and $U_i$ are free, the complex
+$$F_n(A,U)=\Bigl(\bigoplus_{p\ge0}R\otimes_Q (\Sigma\widetilde A)^{\otimes p}\otimes_QU\Bigr)_n$$
 with the differential of the bar construction is a free resolution of `M` over `R`.
 
 ## Main definitions
 
-* `DifferentialGraded.LeftModule.ofAugmentation`: an `R`-module as a differential graded `A`-module.
-* `DifferentialGraded.LeftModule.augmentationHom`: the homomorphism $A\to R$ of right modules.
+* `DifferentialGraded.LeftModule.ofAugmentation`: an `R`-module as a differential graded `A`-module
 * `DifferentialGraded.LeftModule.resolutionTerm`, `DifferentialGraded.LeftModule.resolutionD`: the
-  terms and the differential of $F(A,U)$.
-* `DifferentialGraded.LeftModule.resolutionAugmentation`: the augmentation $F_0(A,U)\to M$.
+  terms and the differential of $F(A,U)$
+* `DifferentialGraded.LeftModule.resolutionAugmentation`: the augmentation $F_0(A,U)\to M$
 
 ## Main results
 
-* `DifferentialGraded.LeftModule.resolution_exact`: $F(A,U)$ is a free resolution of `M` over `R`.
+* `DifferentialGraded.LeftModule.resolution_exact`: $F(A,U)$ is a free resolution of `M` over `R`
 
 ## Implementation notes
 
-The degree `n` of [Avr98] is the degree `-n` of AxiomMath's differential graded modules.
+The degree `n` of [Avr98] is the degree `-n` of a `DifferentialGradedModule`.
 
 ## References
 
@@ -53,8 +50,6 @@ open CategoryTheory DirectSum DifferentialGradedAlgebra DifferentialGradedModule
 open scoped TensorProduct
 
 namespace DifferentialGraded.LeftModule
-
-/-! ### Modules in degree zero -/
 
 section DegreeZero
 
@@ -149,8 +144,6 @@ noncomputable def toBaseHom {Y Y' : LeftModule A} (f : Y ⟶ Y') : Y.toBase ⟶ 
   map_grading := f.map_grading
   map_d := f.map_d
 
-/-! ### The bar construction is quasi-isomorphic to the module -/
-
 /-- The homotopy $\sigma$ of the bar construction $B(A,U)$ lowers the degree by one. -/
 theorem barContraction_mem {n : ℤ} {x : BarCarrier (regularModule A) U}
     (hx : x ∈ barGrading (regularModule A) U (n + 1)) :
@@ -207,8 +200,6 @@ theorem exists_barD_eq_of_barAugmentation_eq {n : ℤ} {x : BarCarrier (regularM
   have h := barD_barContraction U x
   rw [hx0, map_zero, add_zero] at h
   rw [map_add, h, barD_barUnit, hu', sub_add_cancel]
-
-/-! ### The complex $F(A,U)$ -/
 
 /-- The action of `R` on the module `R` in degree zero. -/
 noncomputable instance : Module R (augmentationModule ε).M :=
@@ -431,8 +422,6 @@ theorem resolutionAugmentation_barMap (η : U ⟶ ofAugmentation ε M)
   · rw [resolutionAugmentation_barMk_zero, barAugmentation_barMk_zero, augmentedMap_smul]
     rfl
   · rw [resolutionAugmentation_barMk_succ, barAugmentation_barMk_succ, map_zero]
-
-/-! ### Exactness and freeness -/
 
 section Resolution
 

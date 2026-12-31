@@ -2,10 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InverseSection/TensorPowerSection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingOpen.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.SectionPowerMorphism
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
 public import Preliminaries.SheavesOfModules.NonvanishingTrivialize.Basic
@@ -13,89 +21,35 @@ public import Preliminaries.SheavesOfModules.NonvanishingTrivialize.Basic
 /-!
 # Multiplying an arbitrary module by a power of a nonvanishing section
 
-Let `(X, 𝒪_X)` be a ringed space with local stalks, `L` an invertible `𝒪_X`-module and `s` a
-global section of `L`. For every `𝒪_X`-module `ℱ`, every natural number `n` and every open
-`W ⊆ X_s` inside the nonvanishing locus of `s`, the map
-
-`Γ(W, ℱ) ⟶ Γ(W, ℱ ⊗ L ^⊗ n)`, `t ↦ t ⊗ (sⁿ)|_W`,
-
-is **bijective**. The map is `DCAG.SheafOfModules.sectionPowerAction` applied to the morphism
-`DCAG.SheafOfModules.sectionPowerHom` representing `sⁿ`, and the tensor product is the
-sheafified one of Stacks Tag 01CA.
-
 ## Main definitions
 
-* `DCAG.InverseSection.tensorSectionHom`: **multiplication by a global section**, for an
-  arbitrary target module: the morphism `ℱ ⟶ ℱ ⊗ 𝒩` attached to a morphism `𝒪 ⟶ 𝒩`, namely the
-  inverse of the right unit constraint followed by left whiskering. This is
-  `DCAG.SheafOfModules.sectionPowerAction` with the target freed from the tensor powers, which
-  is what the recursion defining `sⁿ` needs: its successor step whiskers by `L` itself and not by
-  a power of `L`.
+* `DCAG.InverseSection.tensorSectionHom`: multiplication by a global section: the morphism `ℱ ⟶ ℱ ⊗
+  𝒩` attached to a morphism `σ : 𝒪 ⟶ 𝒩` out of the structure sheaf, namely the inverse of the right
+  unit constraint followed by left whiskering with `σ`.
 
 ## Main results
 
-* `DCAG.InverseSection.isIso_whiskerRestriction_map_tensorSectionHom`: **if a morphism
-  `σ : 𝒪 ⟶ 𝒩` becomes an isomorphism after restriction along a continuous, cocontinuous functor
-  of sites, so does multiplication by `σ`.** This is the passage from the objectwise tensor
-  product to the sheafified one: the restriction of `ℱ ⊗ 𝒩` is `ℱ|_ ⊗ 𝒩|_` by
-  `DCAG.SheafOfModules.TensorPower.whiskerTensorSheafIso`, and under that identification
-  multiplication by `σ` becomes the identity of `ℱ|_` tensored with `σ|_`, by
-  `DCAG.SheafOfModules.TensorPower.whiskerTensorSheafIso_naturality_right`. No formula on
-  sections is needed, and none is proved.
-* `DCAG.InverseSection.isIso_whiskerRestriction_map_sectionPowerHom`: **if multiplication by
-  `s` becomes an isomorphism after restriction, so does the morphism representing `sⁿ`**, for
-  every natural number `n`. The induction runs on the two rules `s⁰ = 𝟙` and `sⁿ⁺¹ = sⁿ ⊗ s`
-  cutting out `DCAG.SheafOfModules.sectionPowerHom`, the successor step being the previous
-  result.
+* `DCAG.InverseSection.bijective_val_app_of_isIso`: a component of an isomorphism of sheaves of
+  modules on a site is bijective on sections: evaluation at an object is a functor, and isomorphisms
+  in `ModuleCat` are bijective.
+* `DCAG.InverseSection.isIso_toPresheaf_app_of_bijective`: a component of a morphism of sheaves of
+  modules is an isomorphism of abelian groups as soon as it is bijective on sections.
 * `DCAG.InverseSection.isIso_whiskerRestriction_map_of_bijective_app`: a morphism of sheaves of
-  modules whose component at every object in the image of the functor of sites is bijective on
-  sections restricts to an isomorphism.
-* `DCAG.InverseSection.isIso_restrict_unitHomEquiv_symm`: **multiplication by `s` restricts to
-  an isomorphism on every open inside the nonvanishing locus of `s`**, for restriction along the
-  open-image functor of that open. This is
-  `DCAG.NonvanishingTrivialize.isIso_over_of_le` at the site map for which the comparison of
-  restriction with the tensor product is available.
-* `DCAG.InverseSection.bijective_sectionPowerAction_app`: **the map
-  `Γ(W, ℱ) → Γ(W, ℱ ⊗ L ^⊗ n)`, `t ↦ t ⊗ (sⁿ)|_W`, is bijective for an arbitrary module `ℱ`,
-  an arbitrary natural number `n` and every open `W` inside the nonvanishing locus of `s`.**
-
-## Implementation notes
-
-**Everything is at the level of isomorphisms of sheaves of modules.** The bijectivity is read off
-at the very end, from the component at the top open of the restricted site, which is the component
-at `W` of the unrestricted morphism. In particular no section formula for a unitor of the
-sheafified tensor product is used, and the only property of the comparison
-`whiskerTensorSheafIso` that enters is its naturality in the second variable.
-
-**`IsIso` is carried as an explicit hypothesis, never as an instance.** The comparison
-isomorphism of a sheafified tensor product is read at a spelling of the structure sheaf whose
-projection iota-reduces, so the sheaf of rings is not recoverable from the statement and instance
-search fails even for `IsIso (𝟙 _)` in the categories occurring below.
-`DCAG.InverseSection.isIso_comp`, `isIso_of_comp_right`, `isIso_map` and `isIso_of_eq` are
-therefore Mathlib's corresponding instances restated over an abstract category with explicit
-hypotheses; applied to a concrete morphism they fix the category by unification and need no
-search. This is the same difficulty that
-`library/Preliminaries/ModulesOnSites/Sheaf/LocallyBijectiveUniqueness.lean` answers with its
-explicit-argument `isoOfLocallyBijective`.
-
-**The restriction is along the open-image functor `Opens W ⥤ Opens X`, not along the inclusion of
-the slice `Over W ⥤ Opens X`.** Both are continuous and cocontinuous, so the comparison of
-restriction with the tensor product is available for either. The slice is unusable here all the
-same: the right-hand side of that comparison is a sheafification for the downstream topology, so
-it needs `HasWeakSheafify (J.over W) AddCommGrpCat` and
-`(J.over W).WEqualsLocallyBijective AddCommGrpCat`, and for `J` the topology of the opens of a
-space neither of those is available. For the site of the opens of the
-subspace both are automatic, which is why
-`library/Preliminaries/ModulesOnSites/Sheaf/TensorPowerRestrictOpen.lean` carries no such
-hypothesis.
-
-**The invertibility hypothesis is taken twice.** `DCAG.NonvanishingTrivialize.nonvanishingOpen`
-is indexed by `AlgebraicGeometry.SheafOfModules.IsInvertible` and the tensor powers by
-`(DCAG.SheafOfModules.TensorPower.tensorRightFunctor _ _ L).IsEquivalence`. The second follows
-from the first by `DCAG.SheafOfModules.isEquivalence_tensorRightFunctor_of_isInvertible`, but
-only as an explicitly applied term: instance search does not find it at the spelling of the
-structure sheaf these statements are read at, so a statement mentioning both a nonvanishing open
-and a tensor power has to carry both.
+  modules bijective on the sections over every object in the image of a functor of sites restricts
+  to an isomorphism along that functor.
+* `DCAG.InverseSection.isIso_whiskerRestriction_map_tensorSectionHom`: multiplication by a morphism
+  out of the structure sheaf that restricts to an isomorphism restricts to an isomorphism.
+* `DCAG.InverseSection.isIso_whiskerRestriction_map_sectionPowerHom`: if multiplication by a global
+  section `s` restricts to an isomorphism, so does the morphism representing `sⁿ`.
+* `DCAG.InverseSection.isIso_whiskerRestriction_map_sectionPowerAction`: multiplication by `sⁿ`
+  restricts to an isomorphism as soon as multiplication by `s` does, for an arbitrary module in the
+  first factor.
+* `DCAG.InverseSection.isIso_restrict_unitHomEquiv_symm`: multiplication by a global section
+  restricts to an isomorphism on every open inside its nonvanishing locus, for restriction along the
+  open-image functor of that open.
+* `DCAG.InverseSection.bijective_sectionPowerAction_app`: for an arbitrary module `ℱ`, an arbitrary
+  natural number `n` and every open `W` inside the nonvanishing locus of `s`, the map `Γ(W, ℱ) →
+  Γ(W, ℱ ⊗ L ^⊗ n)`, `t ↦ t ⊗ (sⁿ)|_W`, is bijective.
 
 ## References
 
@@ -123,48 +77,19 @@ explicit. See the implementation notes: in the categories of sheaves of modules 
 the sheaf of rings is not recoverable from a morphism's type, so instance search cannot be used.
 -/
 
-section Explicit
-
-variable {D : Type u₂} [Category.{v₂} D]
-
-/-- A composite of isomorphisms is an isomorphism. -/
-theorem isIso_comp {A B E : D} {f : A ⟶ B} {g : B ⟶ E} (hf : IsIso f) (hg : IsIso g) :
-    IsIso (f ≫ g) := by
-  let _ := hf
-  let _ := hg
-  infer_instance
-
-/-- A morphism whose composite with an isomorphism is an isomorphism is one. -/
-theorem isIso_of_comp_right {A B E : D} {f : A ⟶ B} {g : B ⟶ E} (hg : IsIso g)
-    (hfg : IsIso (f ≫ g)) : IsIso f := by
-  let _ := hg
-  let _ := hfg
-  exact IsIso.of_isIso_comp_right f g
-
-/-- A functor carries isomorphisms to isomorphisms. -/
-theorem isIso_map {D' : Type u₃} [Category.{v₃} D'] (Fn : D ⥤ D') {A B : D} {f : A ⟶ B}
-    (hf : IsIso f) : IsIso (Fn.map f) := by
-  let _ := hf
-  infer_instance
-
-/-- Isomorphy transports along an equality of morphisms. -/
-theorem isIso_of_eq {A B : D} {f g : A ⟶ B} (h : f = g) (hf : IsIso f) : IsIso g := h ▸ hf
-
-/-- A functor carries a composite to an isomorphism if it does so for both factors. -/
-private theorem isIso_map_comp {D' : Type u₃} [Category.{v₃} D'] (Fn : D ⥤ D') {A B E : D}
-    {f : A ⟶ B} {g : B ⟶ E} (hf : IsIso (Fn.map f)) (hg : IsIso (Fn.map g)) :
-    IsIso (Fn.map (f ≫ g)) :=
-  isIso_of_eq (Fn.map_comp f g).symm (isIso_comp hf hg)
-
-end Explicit
+private theorem isIso_map_comp {D : Type u₂} [Category.{v₂} D] {D' : Type u₃} [Category.{v₃} D']
+    (Fn : D ⥤ D') {A B E : D} {f : A ⟶ B} {g : B ⟶ E} (hf : IsIso (Fn.map f))
+    (hg : IsIso (Fn.map g)) : IsIso (Fn.map (f ≫ g)) := by
+  rw [Fn.map_comp]
+  exact IsIso.comp_isIso' hf hg
 
 /-- A component of an isomorphism of sheaves of modules on a site is bijective on sections:
 evaluation at an object is a functor, and isomorphisms in `ModuleCat` are bijective. -/
 theorem bijective_val_app_of_isIso {C : Type u} [Category.{v} C] {K : GrothendieckTopology C}
     {R : Sheaf K RingCat.{w}} {M N : SheafOfModules.{w} R} (f : M ⟶ N) (hf : IsIso f) (Y : Cᵒᵖ) :
-    Function.Bijective fun m : M.val.obj Y => f.val.app Y m := by
+    Function.Bijective fun m : M.val.obj Y ↦ f.val.app Y m := by
   let _ := hf
-  exact (ConcreteCategory.isIso_iff_bijective ((SheafOfModules.evaluation R Y).map f)).mp
+  exact (ConcreteCategory.isIso_iff_bijective ((_root_.SheafOfModules.evaluation R Y).map f)).mp
     inferInstance
 
 section Site
@@ -175,10 +100,9 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- **Multiplication by a global section**: the morphism `ℱ ⟶ ℱ ⊗ 𝒩` attached to a morphism
-`σ : 𝒪 ⟶ 𝒩` out of the structure sheaf, namely the inverse of the right unit constraint followed
-by left whiskering with `σ`. For `𝒩` a tensor power of an invertible module this is
-`DCAG.SheafOfModules.sectionPowerAction`. -/
+/-- Multiplication by a global section: the morphism `ℱ ⟶ ℱ ⊗ 𝒩` attached to a morphism `σ : 𝒪 ⟶ 𝒩`
+out of the structure sheaf, namely the inverse of the right unit constraint followed by left
+whiskering with `σ`. -/
 noncomputable def tensorSectionHom (F N : SheafOfModules.{w} (structureSheaf O hO))
     (σ : SheafOfModules.unit (structureSheaf O hO) ⟶ N) :
     F ⟶ ((DCAG.SheafOfModules.Tensor.sheafTensor
@@ -188,11 +112,11 @@ noncomputable def tensorSectionHom (F N : SheafOfModules.{w} (structureSheaf O h
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj F).map σ
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
-/-- A component of a morphism of sheaves of modules is an isomorphism of abelian groups as soon
-as it is bijective on sections. -/
+/-- A component of a morphism of sheaves of modules is an isomorphism of abelian groups as soon as
+it is bijective on sections. -/
 theorem isIso_toPresheaf_app_of_bijective
     {M N : SheafOfModules.{w} (structureSheaf O hO)} (ψ : M ⟶ N) (Y : Cᵒᵖ)
-    (h : Function.Bijective fun m : M.val.obj Y => ψ.val.app Y m) :
+    (h : Function.Bijective fun m : M.val.obj Y ↦ ψ.val.app Y m) :
     IsIso (((PresheafOfModules.toPresheaf (structureSheaf O hO).obj).map
       ((SheafOfModules.forget (structureSheaf O hO)).map ψ)).app Y) := by
   rwa [← isIso_iff_of_reflects_iso _ (forget AddCommGrpCat.{w}), isIso_iff_bijective]
@@ -203,14 +127,11 @@ variable (H : C' ⥤ C) [H.IsContinuous J' J] [H.IsCocontinuous J' J]
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   [H.IsCocontinuous J' J] [J'.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J' AddCommGrpCat.{w}] in
-/-- **A morphism of sheaves of modules bijective on the sections over every object in the image
-of a functor of sites restricts to an isomorphism along that functor.** The component of the
-restriction at an object `Y` of the smaller site is the component of the original morphism at
-`H.obj Y`, and isomorphy is reflected from presheaves of abelian groups through
-`PresheafOfModules.toPresheaf` and `SheafOfModules.forget`. -/
+/-- A morphism of sheaves of modules bijective on the sections over every object in the image of a
+functor of sites restricts to an isomorphism along that functor. -/
 theorem isIso_whiskerRestriction_map_of_bijective_app
     {M N : SheafOfModules.{w} (structureSheaf O hO)} (ψ : M ⟶ N)
-    (h : ∀ Y : C', Function.Bijective fun m : M.val.obj (op (H.obj Y)) =>
+    (h : ∀ Y : C', Function.Bijective fun m : M.val.obj (op (H.obj Y)) ↦
       ψ.val.app (op (H.obj Y)) m) :
     IsIso ((whiskerRestriction (J' := J') O hO H).map ψ) := by
   have happ : ∀ Y : C'ᵒᵖ, IsIso (((PresheafOfModules.toPresheaf
@@ -235,16 +156,16 @@ theorem isIso_whiskerRestriction_map_of_bijective_app
   exact isIso_of_reflects_iso _ (SheafOfModules.forget
     (structureSheaf (H.op ⋙ O) (whiskerStructureIsSheaf (J' := J') O hO H)))
 
-/-- **Multiplication by a morphism out of the structure sheaf that restricts to an isomorphism
-restricts to an isomorphism.** Through the comparison of restriction with the tensor product,
-multiplication by `σ` becomes the identity of the restricted module tensored with the restriction
-of `σ`, which is an isomorphism; the right unit constraint contributes another. This is the
-passage from the objectwise tensor product of sections to the sheafified tensor product. -/
-theorem isIso_whiskerRestriction_map_tensorSectionHom
+/-- Tensoring with `F` a morphism `σ` out of the structure sheaf that restricts to an isomorphism
+gives a morphism that restricts to an isomorphism. -/
+private theorem isIso_whiskerRestriction_map_sheafTensor
     (F N : SheafOfModules.{w} (structureSheaf O hO))
     (σ : SheafOfModules.unit (structureSheaf O hO) ⟶ N)
     (hσ : IsIso ((whiskerRestriction (J' := J') O hO H).map σ)) :
-    IsIso ((whiskerRestriction (J' := J') O hO H).map (tensorSectionHom O hO F N σ)) := by
+    IsIso ((whiskerRestriction (J' := J') O hO H).map
+      (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w}
+        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj F).map
+          σ)) := by
   have hr : IsIso ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor
       ⟨H.op ⋙ O, Presheaf.isSheaf_of_isSheaf_comp _ (H.op ⋙ O) (forget₂ CommRingCat RingCat)
         (whiskerStructureIsSheaf (J' := J') O hO H)⟩)).map
@@ -259,57 +180,57 @@ theorem isIso_whiskerRestriction_map_tensorSectionHom
   let sourceTensor := DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w}
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩
   have sourceIdentity := congrArg
-    (fun transformation => transformation.app (SheafOfModules.unit (structureSheaf O hO)))
+    (fun transformation ↦ transformation.app (SheafOfModules.unit (structureSheaf O hO)))
     (sourceTensor.map_id F)
   have sourceAction :=
-    (congrArg (fun morphism => morphism ≫ (sourceTensor.obj F).map σ) sourceIdentity).trans
+    (congrArg (fun morphism ↦ morphism ≫ (sourceTensor.obj F).map σ) sourceIdentity).trans
       (Category.id_comp ((sourceTensor.obj F).map σ))
-  have normalizedKey := key.symm.trans (congrArg (fun morphism =>
+  have normalizedKey := key.symm.trans (congrArg (fun morphism ↦
     (whiskerRestriction (J' := J') O hO H).map morphism ≫
       (whiskerTensorSheafIso (J' := J') O hO H F N).hom) sourceAction)
-  have hmap : IsIso ((whiskerRestriction (J' := J') O hO H).map
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj F).map
-          σ)) :=
-    isIso_of_comp_right (whiskerTensorSheafIso (J' := J') O hO H F N).isIso_hom
-      (isIso_of_eq normalizedKey
-        (isIso_comp (whiskerTensorSheafIso (J' := J') O hO H F
-          (SheafOfModules.unit (structureSheaf O hO))).isIso_hom hr))
-  exact isIso_map_comp (whiskerRestriction (J' := J') O hO H)
-    (isIso_map (whiskerRestriction (J' := J') O hO H)
-      (tensorLeftFunctorObjUnitIso O hO F).isIso_inv) hmap
+  have hcomp := normalizedKey ▸
+    IsIso.comp_isIso' (whiskerTensorSheafIso (J' := J') O hO H F
+      (SheafOfModules.unit (structureSheaf O hO))).isIso_hom hr
+  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _
+    (whiskerTensorSheafIso (J' := J') O hO H F N).isIso_hom hcomp
+
+/-- Multiplication by a morphism out of the structure sheaf that restricts to an isomorphism
+restricts to an isomorphism. -/
+theorem isIso_whiskerRestriction_map_tensorSectionHom
+    (F N : SheafOfModules.{w} (structureSheaf O hO))
+    (σ : SheafOfModules.unit (structureSheaf O hO) ⟶ N)
+    (hσ : IsIso ((whiskerRestriction (J' := J') O hO H).map σ)) :
+    IsIso ((whiskerRestriction (J' := J') O hO H).map (tensorSectionHom O hO F N σ)) :=
+  isIso_map_comp (whiskerRestriction (J' := J') O hO H)
+    ((whiskerRestriction (J' := J') O hO H).mapIso (tensorLeftFunctorObjUnitIso O hO F)).isIso_inv
+    (isIso_whiskerRestriction_map_sheafTensor O hO H F N σ hσ)
 
 variable (L : SheafOfModules.{w} (structureSheaf O hO))
   [((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w}
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
       L).IsEquivalence]
 
-/-- **If multiplication by a global section `s` restricts to an isomorphism, so does the morphism
-representing `sⁿ`.** The induction is on the two rules `s⁰ = 𝟙` and `sⁿ⁺¹ = sⁿ ⊗ s` cutting out
-`DCAG.SheafOfModules.sectionPowerHom`: the successor step adjoins one copy of `s`, which is
-multiplication by `s` on the `n`-th power followed by the comparison `L ^⊗ n ⊗ L ≅ L ^⊗ (n + 1)`,
-so it restricts to an isomorphism by
-`DCAG.InverseSection.isIso_whiskerRestriction_map_tensorSectionHom`. -/
+/-- If multiplication by a global section `s` restricts to an isomorphism, so does the morphism
+representing `sⁿ`. -/
 theorem isIso_whiskerRestriction_map_sectionPowerHom (s : L.sections)
     (hs : IsIso ((whiskerRestriction (J' := J') O hO H).map (L.unitHomEquiv.symm s))) (n : ℕ) :
     IsIso ((whiskerRestriction (J' := J') O hO H).map (sectionPowerHom O hO L s n)) := by
   induction n with
   | zero =>
-      exact isIso_of_eq
-        (((whiskerRestriction (J' := J') O hO H).map_id
-          (SheafOfModules.unit (structureSheaf O hO))).symm) (IsIso.id _)
+      change IsIso ((whiskerRestriction (J' := J') O hO H).map (𝟙 _))
+      infer_instance
   | succ n ih =>
       have hmid : IsIso ((whiskerRestriction (J' := J') O hO H).map
           (tensorSectionHom O hO (tensorPower O hO L n) L (L.unitHomEquiv.symm s))) :=
         isIso_whiskerRestriction_map_tensorSectionHom O hO H _ L _ hs
       have hstep : IsIso ((whiskerRestriction (J' := J') O hO H).map
           (tensorPowerSuccIso O hO L n).hom) :=
-        isIso_map (whiskerRestriction (J' := J') O hO H) (tensorPowerSuccIso O hO L n).isIso_hom
+        ((whiskerRestriction (J' := J') O hO H).mapIso (tensorPowerSuccIso O hO L n)).isIso_hom
       exact isIso_map_comp (whiskerRestriction (J' := J') O hO H) ih
         (isIso_map_comp (whiskerRestriction (J' := J') O hO H) hmid hstep)
 
-/-- **Multiplication by `sⁿ` restricts to an isomorphism as soon as multiplication by `s`
-does**, for an arbitrary module in the first factor. -/
+/-- Multiplication by `sⁿ` restricts to an isomorphism as soon as multiplication by `s` does, for an
+arbitrary module in the first factor. -/
 theorem isIso_whiskerRestriction_map_sectionPowerAction (s : L.sections)
     (hs : IsIso ((whiskerRestriction (J' := J') O hO H).map (L.unitHomEquiv.symm s)))
     (F : SheafOfModules.{w} (structureSheaf O hO)) (n : ℕ) :
@@ -325,16 +246,12 @@ section RingedSpace
 variable (X : RingedSpace.{u, u})
 
 variable (L : SheafOfModules.{u} (_root_.structureSheaf X.sheaf))
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj
     (_root_.structureSheaf X.sheaf).property L]
   [∀ x : X, IsLocalRing (X.presheaf.stalk x)]
 
-/-- **Multiplication by a global section restricts to an isomorphism on every open inside its
-nonvanishing locus**, for restriction along the open-image functor of that open. This is the
-content of the trivialization clause of Stacks Tag 01CY -- `bijective_smul` -- read at the site
-map for which restriction is known to commute with the tensor product;
-`DCAG.NonvanishingTrivialize.isIso_over_of_le` is the same statement for the inclusion of the
-slice. -/
+/-- Multiplication by a global section restricts to an isomorphism on every open inside its
+nonvanishing locus, for restriction along the open-image functor of that open. -/
 theorem isIso_restrict_unitHomEquiv_symm (s : L.sections) {W : Opens (X : TopCat)}
     (hW : W ≤ DCAG.NonvanishingTrivialize.nonvanishingOpen X L s) :
     IsIso ((whiskerRestriction
@@ -342,34 +259,29 @@ theorem isIso_restrict_unitHomEquiv_symm (s : L.sections) {W : Opens (X : TopCat
         X.sheaf.obj (_root_.structureSheaf X.sheaf).property
         W.isOpenEmbedding.functor).map (L.unitHomEquiv.symm s)) := by
   refine isIso_whiskerRestriction_map_of_bijective_app X.sheaf.obj
-    (_root_.structureSheaf X.sheaf).property W.isOpenEmbedding.functor _ fun V => ?_
+    (_root_.structureSheaf X.sheaf).property W.isOpenEmbedding.functor _ fun V ↦ ?_
   have hfun : (fun m : (SheafOfModules.unit (_root_.structureSheaf X.sheaf)).val.obj
       (op (W.isOpenEmbedding.functor.obj V)) =>
         (L.unitHomEquiv.symm s).val.app (op (W.isOpenEmbedding.functor.obj V)) m) =
-      fun a : X.presheaf.obj (op (W.isOpenEmbedding.functor.obj V)) =>
+      fun a : X.presheaf.obj (op (W.isOpenEmbedding.functor.obj V)) ↦
         a • s.eval (op (W.isOpenEmbedding.functor.obj V)) :=
-    funext fun a =>
+    funext fun a ↦
       DCAG.NonvanishingTrivialize.unitHomEquiv_symm_app s
         (W.isOpenEmbedding.functor.obj V) a
   exact Eq.mpr (congrArg Function.Bijective hfun)
     (DCAG.NonvanishingTrivialize.bijective_smul s
-      ((DCAG.Cohomology.HigherDirectImage.isOpenEmbeddingFunctor_obj_le W V).trans hW))
+      ((ExtensionByZeroModules.imF_le W V).trans hW))
 
 variable [((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u}
   ⟨X.sheaf.obj, Presheaf.isSheaf_of_isSheaf_comp _ X.sheaf.obj (forget₂ CommRingCat RingCat)
     (_root_.structureSheaf X.sheaf).property⟩).flip.obj L).IsEquivalence]
 
-/-- **For an arbitrary module `ℱ`, an arbitrary natural number `n` and every open `W` inside the
-nonvanishing locus of `s`, the map `Γ(W, ℱ) → Γ(W, ℱ ⊗ L ^⊗ n)`, `t ↦ t ⊗ (sⁿ)|_W`, is
-bijective.** The whole statement is read off from an isomorphism of sheaves of modules on the
-open subspace `W`: multiplication by `s` restricts to an isomorphism there by
-`DCAG.InverseSection.isIso_restrict_unitHomEquiv_symm`, hence so does the morphism representing
-`sⁿ` and hence so does multiplication by it, and the component of the restricted morphism at the
-top open of `W` is the component of the original morphism at `W`. -/
+/-- For an arbitrary module `ℱ`, an arbitrary natural number `n` and every open `W` inside the
+nonvanishing locus of `s`, the map `Γ(W, ℱ) → Γ(W, ℱ ⊗ L ^⊗ n)`, `t ↦ t ⊗ (sⁿ)|_W`, is bijective. -/
 theorem bijective_sectionPowerAction_app (s : L.sections) {W : Opens (X : TopCat)}
     (hW : W ≤ DCAG.NonvanishingTrivialize.nonvanishingOpen X L s)
     (F : SheafOfModules.{u} (_root_.structureSheaf X.sheaf)) (n : ℕ) :
-    Function.Bijective fun t : F.val.obj (op W) =>
+    Function.Bijective fun t : F.val.obj (op W) ↦
       (sectionPowerAction X.sheaf.obj (_root_.structureSheaf X.sheaf).property L F n
         (sectionPowerHom X.sheaf.obj (_root_.structureSheaf X.sheaf).property L s n)).val.app
           (op W) t := by
@@ -382,7 +294,7 @@ theorem bijective_sectionPowerAction_app (s : L.sections) {W : Opens (X : TopCat
       (_root_.structureSheaf X.sheaf).property W.isOpenEmbedding.functor L s
       (isIso_restrict_unitHomEquiv_symm X L s hW) F n
   have hobj : Function.Bijective
-      fun t : F.val.obj (op (W.isOpenEmbedding.functor.obj ⊤)) =>
+      fun t : F.val.obj (op (W.isOpenEmbedding.functor.obj ⊤)) ↦
         (sectionPowerAction X.sheaf.obj (_root_.structureSheaf X.sheaf).property L F n
           (sectionPowerHom X.sheaf.obj (_root_.structureSheaf X.sheaf).property L s n)).val.app
             (op (W.isOpenEmbedding.functor.obj ⊤)) t :=

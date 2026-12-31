@@ -5,6 +5,31 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Conormal.ModulePushforwardIso
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.MoreOnAlgebra.HomComplex.TargetShift
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatExactPairing
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
+public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowCoreflection
+public import Preliminaries.CohomologyOnSites.KFlat.ChosenResolution
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
@@ -13,6 +38,7 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTr
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Induced.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Induced.Defs
 public import TriangulatedCategories.Mates.Section
+public import AlgebraicSpaceTheory.FormalAlgebraicSpaces.PresheafPullbacks
 
 /-!
 # GL26 Lemma 2.25 (`lem:funct_on_kernel`) over algebraic spaces
@@ -90,8 +116,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
@@ -122,7 +146,7 @@ identification of `Y ×_{S'} Y` with the presheaf fibre product (`isPullback_dia
 the presheaf diagonal, a closed immersion, hence quasi-compact (Stacks 04CG). -/
 theorem isQuasiCompact_diagonal (hf : IsProperHom f) :
     IsQuasiCompact B S hS (pullback.diagonal f).hom :=
-  IsQuasiCompact.of_isPullback B S hS (isPullback_diagonal_hom f)
+  isQuasiCompact_of_isPullback B S hS (isPullback_diagonal_hom f)
     (isQuasiCompact_of_isClosedImmersion' B S hS hf.1)
 
 /-- The diagonal is quasi-separated: it is a monomorphism (`Δ ≫ p₁ = 𝟙`), and monomorphisms are
@@ -156,6 +180,11 @@ theorem sectionPullIso_eq : sectionPullIso Δ p hp = pullCompPullIso Δ p hp := 
         (DerivedPullbackComposition.canonical B S hS).idIso Y :=
     pullCompPullIso_eq Δ p hp
   rw [h, h', canonical_iso_eq Δ p (𝟙 Y) hp, pullComp_symm, Iso.trans_assoc]
+
+/-- `Lp^* ⋙ LΔ^* ≅ 𝟭` is that of the pullback data of algebraic spaces. -/
+theorem sectionPullIso_eq_pullPushData :
+    sectionPullIso Δ p hp = (pullPushData B S hS).sectionPullIso Δ p hp :=
+  rfl
 
 /-- `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*` (Stacks 0D6E), `Δ ≫ q = 𝟙` and
 `R(𝟙)_* ≅ 𝟭`. -/
@@ -194,6 +223,14 @@ def sectionStep₃ :
     pull p ⋙ (pull Δ ⋙ (tensor Y).obj (structureObj Y) ⋙ push Δ) ⋙ push q ≅ 𝟭 (D B S hS Y) :=
   sectionCompIso (tensorLeftUnitor Y) (sectionPushIso Δ q hq) (sectionPullIso Δ p hp)
 
+/-- The components of `sectionStep₃`. -/
+theorem sectionStep₃_hom_app (E : D B S hS Y) :
+    (sectionStep₃ Δ p q hp hq).hom.app E =
+      (push q).map ((push Δ).map ((tensorLeftUnitor Y).hom.app ((pull Δ).obj ((pull p).obj E)))) ≫
+        (sectionPushIso Δ q hq).hom.app ((pull Δ).obj ((pull p).obj E)) ≫
+          (sectionPullIso Δ p hp).hom.app E :=
+  rfl
+
 /-- **The transform with kernel `RΔ_*𝒪_Y`**, for a section `Δ : Y ⟶ W` of `p, q : W ⟶ Y`: the
 comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪_Y) ⟶ 𝟭` on `D(𝒪_Y)`. -/
 def sectionTrans : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
@@ -202,6 +239,15 @@ def sectionTrans : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (
 /-- The comparison for a section as the composite of its three steps. -/
 theorem sectionTrans_eq : sectionTrans Δ p q hp hq =
     (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom :=
+  rfl
+
+/-- The components of `sectionTrans`: the symmetry, the projection map and `sectionStep₃`. -/
+theorem sectionTrans_app (E : D B S hS Y) :
+    (sectionTrans Δ p q hp hq).app E =
+      (push q).map (((tensorBraiding W).inv.app ((push Δ).obj (structureObj Y))).app
+          ((pull p).obj E)) ≫
+        (push q).map (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y)
+          ((pull p).obj E)) ≫ (sectionStep₃ Δ p q hp hq).hom.app E :=
   rfl
 
 /-- The comparison `sectionTrans` is invertible at every `E ∈ D_qc(Y)`, for `Δ` quasi-compact and

@@ -2,10 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DiscreteValuationRing/RamificationIndex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Mathlib.Algebra.Order.Star.Basic
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
 public import Mathlib.NumberTheory.RamificationInertia.Ramification
@@ -16,51 +54,29 @@ public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
-public import Preliminaries.CommutativeAlgebra.KrullAkizuki.IntermediateRingNoetherian
 public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.IntermediateRingNoetherian
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Ramification index and residue degree of extensions of discrete valuation rings
+# The ramification index of an extension of discrete valuation rings
 
-Let `A ⊂ B` be an extension of discrete valuation rings, that is an injective local ring map, with
-fraction fields `K ⊂ L`. The ramification index of `B` over `A` is the integer `e ≥ 1` with
-`m_A B = m_B ^ e`; equivalently `e = v_B(π_A)` for a uniformizer `π_A` of `A`. If `K` has
-characteristic `p > 0` and `L / K` is purely inseparable, then `e` is a power of `p`.
-
-If moreover `L / K` is finite, then the residue field extension `κ_A ⊂ κ_B` is finite as well, and
-its degree `f`, the *residue degree*, satisfies `e * f ≤ [L : K]`. Both `e` and `f` are
-multiplicative in towers `A ⊂ B ⊂ C` of discrete valuation rings.
+Let `A → B` be an injective local homomorphism of discrete valuation rings.  The ramification index
+is the integer `e ≥ 1` with `m_A B = m_B ^ e`.
 
 ## Main definitions
 
-* `DCAG.DiscreteValuationRing.Ramification.ramificationIdx`: the ramification index of the
-  maximal ideal of `A` in `B`.
+* `DCAG.DiscreteValuationRing.Ramification.ramificationIdx`: the ramification index of local rings.
 
 ## Main results
 
-* `DCAG.DiscreteValuationRing.Ramification.addVal_algebraMap_eq_ramificationIdx`: the
-  `B`-valuation of the image of a
-  uniformizer of `A` is the ramification index.
+* `DCAG.DiscreteValuationRing.Ramification.addVal_algebraMap_eq_ramificationIdx`: the valuation in
+  `B` of a uniformizer of `A` is the ramification index.
 * `DCAG.DiscreteValuationRing.Ramification.one_le_ramificationIdx`: the ramification index is at
   least `1`.
-
-## Implementation notes
-
-The residue degree is `Ideal.inertiaDeg`, the dimension of the larger residue field over the
-smaller one; for tag 09E5 it is spelled directly as that `Module.finrank`. Abstract fraction fields
-and compatible scalar towers express the induced inclusion of fraction fields.
-
-## References
-
-* [Stacks Project, Tag 09E6](https://stacks.math.columbia.edu/tag/09E6)
-* [Stacks Project, Tag 09E5](https://stacks.math.columbia.edu/tag/09E5)
-* [Stacks Project, Tag 0BRL](https://stacks.math.columbia.edu/tag/0BRL)
 -/
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 namespace DCAG.DiscreteValuationRing.Ramification
 
@@ -108,7 +124,7 @@ theorem one_le_ramificationIdx (A B : Type*) [CommRing A] [IsDomain A] [IsDiscre
     [CommRing B] [IsDomain B] [IsDiscreteValuationRing B] [Algebra A B] [FaithfulSMul A B]
     [IsLocalHom (algebraMap A B)] : 1 ≤ ramificationIdx A B := by
   obtain ⟨πA, hπA⟩ := IsDiscreteValuationRing.exists_irreducible A
-  have hne : IsDiscreteValuationRing.addVal B (algebraMap A B πA) ≠ 0 := fun h0 =>
+  have hne : IsDiscreteValuationRing.addVal B (algebraMap A B πA) ≠ 0 := fun h0 ↦
     hπA.not_isUnit (isUnit_of_map_unit _ πA (IsDiscreteValuationRing.addVal_eq_zero_iff.mp h0))
   rw [addVal_algebraMap_eq_ramificationIdx A B πA hπA] at hne
   exact Nat.one_le_iff_ne_zero.mpr (by exact_mod_cast hne)

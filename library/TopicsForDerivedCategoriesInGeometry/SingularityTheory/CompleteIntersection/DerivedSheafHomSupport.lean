@@ -5,11 +5,35 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPullbackFlat
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectDirectImage
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportFlatBaseChangeIso
-public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.SupportFromRestriction
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.LocallyBoundedBelow
+public import Preliminaries.Categories.Adjunction.CounitHomExt
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaBaseChange
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import SchemeTheory.MoreOnFlatness.StalkIdealSheaf
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DerivedSheafHom
 
 /-!
@@ -77,8 +101,7 @@ def derivedPullbackFromSpecStalkDerivedSheafHomIso (p : X) :
           ((Scheme.Modules.derivedPullbackModules (X.fromSpecStalk p)).obj F) :=
   have := flat_fromSpecStalk X p
   Scheme.Modules.derivedPullbackDerivedSheafHomIso (X.fromSpecStalk p) E F
-    ((DCAG.Cohomology.TorAmplitude.isPseudoCoherent_iff_isPseudoCoherent' E).2
-      (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE))
+    (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE)
     (RingedSpace.isLocallyBoundedBelow_of_isBoundedBelow (X := X.toRingedSpace) F hF.1.1)
 
 include hE hF in
@@ -101,10 +124,14 @@ theorem derivedSupp_derivedSheafHom_subset :
     (isCoherent_homology_derivedSheafHom_of_bounded E F hE hF j).isFiniteType) p).1 ?_ hp
   refine IsZero.of_iso ?_ (derivedPullbackFromSpecStalkDerivedSheafHomIso E F hE hF p)
   rcases not_and_or.1 h with h | h
-  · exact DCAG.Cohomology.RestrictionSupport.isZero_derivedSheafHom_of_isZero
-      (DCAG.SheafOfModules.ringedSite (Spec (X.presheaf.stalk p)).sheaf) _
+  · have := RingedSite.additive_derivedSheafHom_flip_obj
+      (DCAG.SheafOfModules.ringedSite (Spec (X.presheaf.stalk p)).sheaf)
+      ((Scheme.Modules.derivedPullbackModules (X.fromSpecStalk p)).obj F)
+    exact Functor.map_isZero ((RingedSite.derivedSheafHomBifunctor
+        (DCAG.SheafOfModules.ringedSite (Spec (X.presheaf.stalk p)).sheaf)).flip.obj
+          ((Scheme.Modules.derivedPullbackModules (X.fromSpecStalk p)).obj F))
       ((Scheme.Modules.isZero_derivedPullback_fromSpecStalk_iff E
-        (fun j ↦ (hE.2 j).isFiniteType) p).2 h)
+        (fun j ↦ (hE.2 j).isFiniteType) p).2 h).op
   · have := RingedSite.additive_derivedSheafHom_obj
       (X := DCAG.SheafOfModules.ringedSite (Spec (X.presheaf.stalk p)).sheaf)
       ((Scheme.Modules.derivedPullbackModules (X.fromSpecStalk p)).obj E)

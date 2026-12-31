@@ -2,107 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymAlgebraQcohPieces/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.BaseChange
 public import Preliminaries.SitesAndSheaves.SymAlgebraQcohPieces.Restrict
 public import SchemeTheory.Schemes.SheafSymmetricAlgebra.BaseChange
-public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.BaseChange
-public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.GradedPieces
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
 
 /-!
 # The homogeneous pieces of `Sym(E)` are quasi-coherent, for `E` quasi-coherent
 
-`AlgebraicGeometry.Scheme.Modules.symmetricAlgebra X E` is the degreewise sheafification of
-the sectionwise symmetric algebra of an `𝒪_X`-module `E` on an arbitrary scheme. The relative
-Proj data `DCAG.SymGraded.schemeSheafGradedAlgebra` and the projective bundle
-`DCAG.SymGraded.schemeProjectiveBundle` take quasi-coherence of every homogeneous piece as the
-hypothesis `DCAG.SymGraded.IsQuasicoherentPieces`. **This file proves that hypothesis for a
-quasi-coherent `E`**.
-
-The hypothesis cannot be dropped for an *arbitrary* module: the degree-one piece is the
-sheafification of a presheaf isomorphic to `E`, so quasi-coherence of all the pieces implies
-quasi-coherence of `E`. Quasi-coherence of `E` is therefore exactly the right hypothesis, and
-this file shows it is sufficient.
-
-## The argument
-
-`DCAG.AlgebraicGeometry.SheafifyRestrict.isQuasicoherentPieces_of_restrict_sheafification`
-reduces the statement to an affine base. The affine model of an affine open `V` of `X` is
-`Spec Γ(X, V)`, reached by `AlgebraicGeometry.IsAffineOpen.fromSpec`, and over it the proof is a
-comparison of two presheaves of `𝒪_{Spec Γ(X, V)}`-modules:
-
-* the base-change presheaf `W ↦ Γ(Spec Γ(X, V), W) ⊗_{Γ(X, V)} Sym^n_{Γ(X, V)}(Γ(E, V))` of
-  `DCAG.AffineBaseChange.presheaf`, whose sheafification is the associated sheaf
-  `Sym^n_{Γ(X, V)}(Γ(E, V))~` because `DCAG.AffineBaseChange.toTilde` is locally bijective;
-* the restriction along `fromSpec` of the sectionwise symmetric power
-  `DCAG.SymGraded.siteGradedPiece E.val n`, whose sheafification is the restriction of the
-  degree-`n` piece of `Sym(E)` by
-  `DCAG.AlgebraicGeometry.ImmersionRestrict.restrictSheafificationIso`.
-
-`DCAG.SymGraded.AffinePieces.toPiece` is the comparison between them, and it is bijective on
-every basic open because the symmetric powers of the sections of a quasi-coherent module are a
-base change, which is `DCAG.SymGraded.isBaseChange_gradedRestrictₗ_int`. Sheafification
-inverts a locally bijective morphism, so the two sheafifications agree and the restricted piece
-is an associated sheaf, hence quasi-coherent.
+Let `E` be a quasi-coherent module on a scheme. The homogeneous pieces of its symmetric algebra
+`AlgebraicGeometry.Scheme.Modules.symmetricAlgebra X E` are quasi-coherent.
 
 ## Main definitions
 
-* `DCAG.SymGraded.AffinePieces.toPieceₗ`: **the comparison on sections**,
-  `a ⊗ x ↦ a · (x|_{f(W)})`, as a linear map over `Γ(Spec Γ(X, V), W)`.
-* `DCAG.SymGraded.AffinePieces.toPiece`: **the comparison morphism** of presheaves of
-  `𝒪_{Spec Γ(X, V)}`-modules.
-* `DCAG.SymGraded.AffinePieces.sheafificationIsoTilde`: **the sheafification of the restricted
-  sectionwise symmetric power is `Sym^n_{Γ(X, V)}(Γ(E, V))~`.** This is the third assertion of
-  Tag 01CG over an affine base, in the form a quasi-coherence argument consumes.
+* `DCAG.SymGraded.AffinePieces.toPieceₗ`: The comparison on sections: the base change of
+  `Sym^n_{Γ(X, V)}(Γ(E, V))` to `Γ(Spec Γ(X, V), W)` maps to `Sym^n_{Γ(X, f(W))}(Γ(E, f(W)))` by `a
+  ⊗ x ↦ a · (x|_{f(W)})`.
+* `DCAG.SymGraded.AffinePieces.toPiece`: The comparison morphism: the base-change presheaf of
+  `Sym^n_{Γ(X, V)}(Γ(E, V))` maps to the restriction along `fromSpec` of the sectionwise degree-`n`
+  symmetric power of `E`.
+* `DCAG.SymGraded.AffinePieces.sheafificationIsoTilde`: The sheafification of the restriction to
+  `Spec Γ(X, V)` of the sectionwise symmetric power of degree `n` of `E` is the sheaf associated to
+  `Sym^n_{Γ(X, V)}(Γ(E, V))` ([Stacks, Tag 01CG]).
 
 ## Main results
 
-* `DCAG.SymGraded.AffinePieces.bijective_toPieceₗ_basicOpen`: **the comparison is bijective on
-  a basic open**, and `isLocallySurjective_toPiece`, `isLocallyInjective_toPiece`: it is
-  therefore locally bijective.
-* `DCAG.SymGraded.AffinePieces.isQuasicoherent_restrict_fromSpec_piece`: the restriction to
-  `Spec Γ(X, V)` of the degree-`n` piece of `Sym(E)` is quasi-coherent.
-* `DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent`: **`Sym(E)` has quasi-coherent
-  homogeneous pieces for every quasi-coherent `E` on an arbitrary scheme.**
-
-## Implementation notes
-
-**Why `fromSpec` and not the inclusion `V.ι`.** The comparison needs the base-change statement
-`DCAG.SymGraded.isBaseChange_gradedRestrictₗ_int`, which is about affine opens *of `X`*, and
-it needs the basic opens of `Spec Γ(X, V)` as a basis on which to check bijectivity. Restricting
-along `fromSpec` puts both in the same place: the sections of the restricted presheaf over `W`
-are the sections of the original over `fromSpec ''ᵁ W`, an open of `X`, and the basic open `D(g)`
-has `fromSpec ''ᵁ D(g) = X.basicOpen g`, affine. The passage back to `V.ι`, which is what
-`isQuasicoherentPieces_of_restrict_affineOpens` asks for, is
-`DCAG.AlgebraicGeometry.ImmersionRestrict.isQuasicoherent_restrict_ι_of_fromSpec`.
-
-**The one ring compatibility.** `Γ(Spec Γ(X, V), W)` acts on the sections of the restricted
-presheaf through `(fromSpec.appIso W).inv`, while `Γ(X, V)` acts on the graded piece over
-`fromSpec ''ᵁ W` through the restriction map of `𝒪_X`. That these agree on the image of
-`Γ(X, V)` is `appIso_inv_algebraMap`, and it is the only genuinely geometric input besides the
-base-change theorem; its proof is the ring identity inside
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.smul_restrict`, extracted so that it can be
-used on the graded pieces rather than on the sections themselves.
-
-**Bijectivity is routed through `IsLocalizedModule`, not through a ring isomorphism.** The
-base-change theorem gives `IsBaseChange Γ(X, fromSpec ''ᵁ D(g))`, while the comparison is a base
-change along `Γ(Spec Γ(X, V), D(g))`; the two rings are isomorphic but not equal. Transporting
-an `IsBaseChange` along that isomorphism means a `TensorProduct.congr`, and the
-elaboration of the resulting pointwise comparison exceeds the heartbeat budget. Both rings are
-instead localizations of `Γ(X, V)` away from `g` — the first by
-`AlgebraicGeometry.IsAffineOpen.isLocalization_of_eq_basicOpen`, which is stated for an open
-merely *equal* to a basic open and so needs no transport of the open either — so
-`isLocalizedModule_iff_isBaseChange` carries the statement from one to the other through the
-ring-independent `IsLocalizedModule`, and the comparison is then literally
-`IsBaseChange.equiv`.
-
-**Naturality is proved in term mode.** The module structures here are three deep (a graded piece
-of a symmetric algebra, with scalars restricted twice), and `rw` chains over them
-time out at `isDefEq` while the same equalities composed with `Eq.trans` and `congrArg`
-elaborate in seconds. `pieceRestrictAdd_toPieceₗ_tmul` is written that way for that reason.
+* `DCAG.SymGraded.AffinePieces.bijective_toPieceₗ_basicOpen`: The comparison is bijective on a basic
+  open.
+* `DCAG.SymGraded.AffinePieces.isQuasicoherent_restrict_fromSpec_piece`: The restriction to `Spec
+  Γ(X, V)` of the degree-`n` piece of `Sym(E)` is quasi-coherent: it is an associated sheaf.
+* `DCAG.SymGraded.isQuasicoherentPieces_of_isQuasicoherent`: Every homogeneous part of `Sym(E)` is
+  quasi-coherent, for `E` a quasi-coherent module on a scheme.
 
 ## References
 
@@ -132,9 +66,8 @@ variable {X : Scheme.{u}} (E : X.Modules) {V : X.Opens} (hV : IsAffineOpen V) (n
 abbrev pieceAt (E : X.Modules) (V : X.Opens) (n : ℤ) : ModuleCat.{u} Γ(X, V) :=
   ModuleCat.of Γ(X, V) (gradedPiece (R := Γ(X, V)) Γ(E, V) n)
 
-/-- **The comparison of structure sheaves carries the structure map of `Γ(Spec Γ(X, V), W)` to
-the restriction map of `𝒪_X`**: the two `Γ(X, V)`-algebra structures on the sections over the
-image of `W` agree. -/
+/-- The comparison of structure sheaves sends the structure map of `Γ(Spec Γ(X, V), W)` to the
+restriction map of `𝒪_X`. -/
 theorem appIso_inv_algebraMap (W : (Spec Γ(X, V)).Opens) (r : Γ(X, V)) :
     (hV.fromSpec.appIso W).inv (algebraMap Γ(X, V) Γ(Spec Γ(X, V), W) r) =
       X.presheaf.map (homOfLE (fromSpec_image_le hV W)).op r := by
@@ -147,9 +80,7 @@ theorem appIso_inv_algebraMap (W : (Spec Γ(X, V)).Opens) (r : Γ(X, V)) :
   rw [← Iso.eq_comp_inv] at h
   exact congr($(h.symm).hom r)
 
-/-- The `Γ(Spec Γ(X, V), W)`-module structure on the degree-`n` graded piece over the image of
-`W`, obtained by restricting scalars along the comparison of structure sheaves. It is the
-structure the restricted presheaf of modules carries. -/
+/-- The `Γ(Spec Γ(X, V), W)`-module structure on the part of degree `n` over the image of `W`. -/
 @[instance_reducible]
 def specPieceModule (W : (Spec Γ(X, V)).Opens) :
     Module Γ(Spec Γ(X, V), W)
@@ -164,11 +95,11 @@ theorem pieceIsScalarTower (W : (Spec Γ(X, V)).Opens) :
       (gradedPiece (R := Γ(X, hV.fromSpec ''ᵁ W)) Γ(E, hV.fromSpec ''ᵁ W) n) :=
   let := gradedModuleOfLE E (fromSpec_image_le hV W) n
   let := specPieceModule E hV n W
-  IsScalarTower.of_algebraMap_smul fun r x =>
-    congrArg (fun s : Γ(X, hV.fromSpec ''ᵁ W) => s • x) (appIso_inv_algebraMap hV W r)
+  IsScalarTower.of_algebraMap_smul fun r x ↦
+    congrArg (fun s : Γ(X, hV.fromSpec ''ᵁ W) ↦ s • x) (appIso_inv_algebraMap hV W r)
 
-/-- **The comparison on sections**: the base change of `Sym^n_{Γ(X, V)}(Γ(E, V))` to
-`Γ(Spec Γ(X, V), W)` maps to `Sym^n_{Γ(X, f(W))}(Γ(E, f(W)))` by `a ⊗ x ↦ a · (x|_{f(W)})`. -/
+/-- The comparison on sections: the base change of `Sym^n_{Γ(X, V)}(Γ(E, V))` to `Γ(Spec Γ(X, V),
+W)` maps to `Sym^n_{Γ(X, f(W))}(Γ(E, f(W)))` by `a ⊗ x ↦ a · (x|_{f(W)})`. -/
 def toPieceₗ (W : (Spec Γ(X, V)).Opens) :
     letI := specPieceModule E hV n W
     Γ(Spec Γ(X, V), W) ⊗[Γ(X, V)] gradedPiece (R := Γ(X, V)) Γ(E, V) n →ₗ[Γ(Spec Γ(X, V), W)]
@@ -196,8 +127,8 @@ def pieceRestrictAdd {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W) :
     gradedPiece (R := Γ(X, hV.fromSpec ''ᵁ W)) Γ(E, hV.fromSpec ''ᵁ W) n →+
       gradedPiece (R := Γ(X, hV.fromSpec ''ᵁ W')) Γ(E, hV.fromSpec ''ᵁ W') n :=
   AddMonoidHom.mk'
-    (fun y => (siteGradedPiece E.val n).map (hV.fromSpec.opensFunctor.map j).op y)
-    fun y z => map_add ((siteGradedPiece E.val n).map
+    (fun y ↦ (siteGradedPiece E.val n).map (hV.fromSpec.opensFunctor.map j).op y)
+    fun y z ↦ map_add ((siteGradedPiece E.val n).map
       (hV.fromSpec.opensFunctor.map j).op).hom y z
 
 /-- The restriction maps of the restricted sectionwise symmetric power are semilinear over the
@@ -221,14 +152,14 @@ theorem pieceRestrictAdd_gradedRestrictₗ {W W' : (Spec Γ(X, V)).Opens} (j : W
   ((siteGradedPiece E.val n).map_comp_apply (homOfLE (fromSpec_image_le hV W)).op
     (hV.fromSpec.opensFunctor.map j).op y).symm
 
-/-- **The comparison of structure sheaves is natural**, in applied form. -/
+/-- The comparison of structure sheaves is natural. -/
 theorem appIso_inv_restrict {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W)
     (a : Γ(Spec Γ(X, V), W)) :
     (hV.fromSpec.appIso W').inv (AffineBaseChange.specRestrictₗ (R := Γ(X, V)) j a) =
       X.presheaf.map (hV.fromSpec.opensFunctor.map j).op ((hV.fromSpec.appIso W).inv a) :=
   congr($(Scheme.Hom.appIso_inv_naturality hV.fromSpec j.op).hom a)
 
-/-- **The comparison is natural on a pure tensor.** -/
+/-- The comparison is natural on a pure tensor. -/
 theorem pieceRestrictAdd_toPieceₗ_tmul {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W)
     (a : Γ(Spec Γ(X, V), W)) (y : gradedPiece (R := Γ(X, V)) Γ(E, V) n) :
     pieceRestrictAdd E hV n j (toPieceₗ E hV n W (a ⊗ₜ[Γ(X, V)] y)) =
@@ -238,17 +169,17 @@ theorem pieceRestrictAdd_toPieceₗ_tmul {W W' : (Spec Γ(X, V)).Opens} (j : W' 
       (let := gradedModuleOfLE E (fromSpec_image_le hV W) n
        gradedRestrictₗ E (fromSpec_image_le hV W) n y)).trans
     ((congrArg
-        (fun z : gradedPiece (R := Γ(X, hV.fromSpec ''ᵁ W')) Γ(E, hV.fromSpec ''ᵁ W') n =>
+        (fun z : gradedPiece (R := Γ(X, hV.fromSpec ''ᵁ W')) Γ(E, hV.fromSpec ''ᵁ W') n ↦
           X.presheaf.map (hV.fromSpec.opensFunctor.map j).op
             ((hV.fromSpec.appIso W).inv a) • z)
         (pieceRestrictAdd_gradedRestrictₗ E hV n j y)).trans
       (congrArg
-        (fun r : Γ(X, hV.fromSpec ''ᵁ W') => r •
+        (fun r : Γ(X, hV.fromSpec ''ᵁ W') ↦ r •
           (let := gradedModuleOfLE E (fromSpec_image_le hV W') n
            gradedRestrictₗ E (fromSpec_image_le hV W') n y))
         (appIso_inv_restrict hV j a).symm))
 
-/-- **The comparison is natural.** -/
+/-- The comparison is natural. -/
 theorem toPieceₗ_naturality {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W)
     (x : Γ(Spec Γ(X, V), W) ⊗[Γ(X, V)] gradedPiece (R := Γ(X, V)) Γ(E, V) n) :
     pieceRestrictAdd E hV n j (toPieceₗ E hV n W x) =
@@ -258,8 +189,8 @@ theorem toPieceₗ_naturality {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W)
   | tmul a y => exact pieceRestrictAdd_toPieceₗ_tmul E hV n j a y
   | add y z hy hz => simp only [map_add, hy, hz]
 
-/-- Naturality in the form a local-injectivity argument consumes, with the restriction map of the
-base-change presheaf on the left. -/
+/-- `toPieceₗ` is natural for restriction maps, with the restriction map of the base-change presheaf
+on the left. -/
 theorem toPieceₗ_naturality' {W W' : (Spec Γ(X, V)).Opens} (j : W' ⟶ W)
     (x : (AffineBaseChange.presheaf (pieceAt E V n)).obj (op W)) :
     toPieceₗ E hV n W' ((AffineBaseChange.presheaf (pieceAt E V n)).map j.op x) =
@@ -276,11 +207,7 @@ theorem isAffineOpen_image_basicOpen (g : Γ(X, V)) :
     hV.fromSpec_image_basicOpen g]
   exact hV.basicOpen g
 
-/-- **The comparison is bijective on a basic open.** Over `D(g)` both
-`Γ(X, fromSpec ''ᵁ D(g))` and `Γ(Spec Γ(X, V), D(g))` are the localization of `Γ(X, V)` away
-from `g`, so the base-change statement
-`DCAG.SymGraded.isBaseChange_gradedRestrictₗ_int` for the first is the bijectivity of the
-comparison for the second. -/
+/-- The comparison is bijective on a basic open. -/
 theorem bijective_toPieceₗ_basicOpen [E.IsQuasicoherent] (g : Γ(X, V)) :
     Function.Bijective (toPieceₗ E hV n (AffineBaseChange.specBasicOpen g)) := by
   let := algebraOfLE X (fromSpec_image_le hV (AffineBaseChange.specBasicOpen g))
@@ -309,7 +236,7 @@ theorem bijective_toPieceₗ_basicOpen [E.IsQuasicoherent] (g : Γ(X, V)) :
         gradedPiece (R := Γ(X, V)) Γ(E, V) n →ₗ[_] _) =
       toPieceₗ E hV n (AffineBaseChange.specBasicOpen g) := by
     refine TensorProduct.AlgebraTensorModule.curry_injective ?_
-    refine LinearMap.ext fun a => LinearMap.ext fun y => ?_
+    refine LinearMap.ext fun a ↦ LinearMap.ext fun y ↦ ?_
     exact hbc2.equiv_tmul a y
   rw [← heq]
   exact hbc2.equiv.bijective
@@ -320,18 +247,18 @@ theorem bijective_toPieceₗ_basicOpen [E.IsQuasicoherent] (g : Γ(X, V)) :
 def toPieceAb : (AffineBaseChange.presheaf (pieceAt E V n)).presheaf ⟶
     ((presheafRestrict hV.fromSpec).obj (siteGradedPiece E.val n)).presheaf where
   app W := AddCommGrpCat.ofHom (toPieceₗ E hV n W.unop).toAddMonoidHom
-  naturality := fun {_ _} i => AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
+  naturality := fun {_ _} i ↦ AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦
     (toPieceₗ_naturality E hV n i.unop x).symm)
 
-/-- **The comparison morphism**: the base-change presheaf of `Sym^n_{Γ(X, V)}(Γ(E, V))` maps to
-the restriction along `fromSpec` of the sectionwise degree-`n` symmetric power of `E`. -/
+/-- The comparison morphism: the base-change presheaf of `Sym^n_{Γ(X, V)}(Γ(E, V))` maps to the
+restriction along `fromSpec` of the sectionwise degree-`n` symmetric power of `E`. -/
 def toPiece : AffineBaseChange.presheaf (pieceAt E V n) ⟶
     (presheafRestrict hV.fromSpec).obj (siteGradedPiece E.val n) :=
-  PresheafOfModules.homMk (toPieceAb E hV n) fun W r x =>
+  PresheafOfModules.homMk (toPieceAb E hV n) fun W r x ↦
     letI := specPieceModule E hV n W.unop
     (toPieceₗ E hV n W.unop).map_smul r x
 
-/-- **The comparison is locally surjective**: the basic opens are a basis of `Spec Γ(X, V)`. -/
+/-- The comparison is locally surjective: the basic opens are a basis of `Spec Γ(X, V)`. -/
 theorem isLocallySurjective_toPiece [E.IsQuasicoherent] :
     PresheafOfModules.IsLocallySurjective (Opens.grothendieckTopology ↥(Spec Γ(X, V)))
       (toPiece E hV n) := by
@@ -345,7 +272,7 @@ theorem isLocallySurjective_toPiece [E.IsQuasicoherent] :
     (((presheafRestrict hV.fromSpec).obj (siteGradedPiece E.val n)).map (homOfLE hgU).op s)
   exact ⟨t, ht⟩
 
-/-- **The comparison is locally injective.** -/
+/-- The comparison is locally injective. -/
 theorem isLocallyInjective_toPiece [E.IsQuasicoherent] :
     PresheafOfModules.IsLocallyInjective (Opens.grothendieckTopology ↥(Spec Γ(X, V)))
       (toPiece E hV n) := by
@@ -367,9 +294,8 @@ theorem isLocallyInjective_toPiece [E.IsQuasicoherent] :
 
 /-! ### Quasi-coherence -/
 
-/-- **The sheafification of the restriction to `Spec Γ(X, V)` of the sectionwise degree-`n`
-symmetric power of `E` is the associated sheaf of `Sym^n_{Γ(X, V)}(Γ(E, V))`.** This is the third
-assertion of Tag 01CG over an affine base. -/
+/-- The sheafification of the restriction to `Spec Γ(X, V)` of the sectionwise symmetric power of
+degree `n` of `E` is the sheaf associated to `Sym^n_{Γ(X, V)}(Γ(E, V))` ([Stacks, Tag 01CG]). -/
 def sheafificationIsoTilde [E.IsQuasicoherent] :
     (PresheafOfModules.sheafification (𝟙 (Spec Γ(X, V)).ringCatSheaf.obj)).obj
         ((presheafRestrict hV.fromSpec).obj (siteGradedPiece E.val n)) ≅
@@ -386,8 +312,8 @@ def sheafificationIsoTilde [E.IsQuasicoherent] :
       (AffineBaseChange.isLocallyInjective_toTilde (pieceAt E V n))
       (AffineBaseChange.isLocallySurjective_toTilde (pieceAt E V n))
 
-/-- **The restriction to `Spec Γ(X, V)` of the degree-`n` piece of `Sym(E)` is
-quasi-coherent**: it is an associated sheaf. -/
+/-- The restriction to `Spec Γ(X, V)` of the degree-`n` piece of `Sym(E)` is quasi-coherent: it is
+an associated sheaf. -/
 theorem isQuasicoherent_restrict_fromSpec_piece [E.IsQuasicoherent] :
     ((Scheme.Modules.restrictFunctor hV.fromSpec).obj
       ((Scheme.Modules.symmetricAlgebra X E).piece n)).IsQuasicoherent :=
@@ -401,18 +327,13 @@ namespace DCAG.SymGraded
 
 universe u
 
-/-- **Every homogeneous piece of `Sym(E)` is quasi-coherent, for `E` a quasi-coherent module on
-an arbitrary scheme.** This discharges the hypothesis
-`DCAG.SymGraded.IsQuasicoherentPieces` of `DCAG.SymGraded.schemeSheafGradedAlgebra` and of
-`DCAG.SymGraded.schemeProjectiveBundle` for a quasi-coherent module. -/
-@[stacks 01CK "symmetric powers of a quasi-coherent module, at the encoding \
-DCAG.SymGraded.schemeSymAlgebra"]
+/-- Every homogeneous part of `Sym(E)` is quasi-coherent, for `E` a quasi-coherent module on a
+scheme. -/
+@[stacks 01CK "symmetric powers of a quasi-coherent module"]
 theorem isQuasicoherentPieces_of_isQuasicoherent {X : Scheme.{u}} (E : X.Modules)
     [E.IsQuasicoherent] : IsQuasicoherentPieces E :=
-  isQuasicoherentPieces_of_restrict_affineOpens E fun n U =>
+  isQuasicoherentPieces_of_restrict_affineOpens E fun n U ↦
     DCAG.AlgebraicGeometry.ImmersionRestrict.isQuasicoherent_restrict_ι_of_fromSpec U.2 _
       (AffinePieces.isQuasicoherent_restrict_fromSpec_piece E U.2 n)
 
 end DCAG.SymGraded
-
-end

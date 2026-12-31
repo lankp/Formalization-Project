@@ -2,48 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/FlatTensorShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.ModulesOnSites.ExtensionByZeroGenerators
+public import Preliminaries.ModulesOnSites.Presheaf.FlatFreeYoneda
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
 public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
 public import Preliminaries.ModulesOnSites.Tensor
-public import Preliminaries.ModulesOnSites.Presheaf.FlatFreeYoneda
-public import Preliminaries.ModulesOnSites.ExtensionByZeroGenerators
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
-public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
 
 /-!
-# Tensoring a short exact sequence with a flat cokernel
+# Flat resolutions of sheaves of modules
 
-A short exact sequence of sheaves of modules on a ringed small site whose final term is flat
-stays short exact after tensoring with an arbitrary sheaf of modules.
+Let `O` be a sheaf of commutative rings on a small site.
 
 ## Main results
 
-* `DCAG.SheafOfModules.FlatTensorShortExact.isFlat_extensionByZero_unit`: the extension by
-  zero `j_{U!}O_U` of the structure sheaf of `U` is flat.
-* `DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`: every sheaf of `O`-modules
-  is a quotient of a flat sheaf of `O`-modules.
-
-## Implementation notes
-
-Right exactness of `· ⊗_O ·` in each variable holds because `Mod(O)` is symmetric monoidal
-closed, so each `M ⊗_O ·` is a left adjoint. It remains to show that the left-hand map stays a
-monomorphism.
-
-Resolve `G` by a flat `G'`, so that with `K = ker(G' → G)` there is a 3x3 diagram of tensor
-products `S.Xᵢ ⊗_O G_j`. Its `G'` row is short exact because `G'` is flat, its `S.X₃` column is
-short exact because `S.X₃` is flat, and every other row and column is right exact. The snake
-lemma applied to the columns at `S.X₂` and `S.X₃` shows that their kernel row is exact; the four
-lemma against the `S.X₁` column then gives the monomorphism. Flatness of `S.X₃` is used only as
-exactness of `· ⊗_O S.X₃` on the kernel presentation of `G`, transported to `S.X₃ ⊗_O ·` by the
-symmetry `flipIso`.
-
-The site is small and all universes are equal to its object universe.
+* `DCAG.SheafOfModules.FlatTensorShortExact.isFlat_extensionByZero_unit`: the extension by zero
+  `j_{U!} O_U` is flat.
+* `DCAG.SheafOfModules.FlatTensorShortExact.exists_epi_from_flat`: every sheaf of `O`-modules is a
+  quotient of a flat one.
 
 ## References
 
@@ -60,14 +40,14 @@ universe u
 
 namespace DCAG.SheafOfModules.FlatTensorShortExact
 
-/-- `Mono` is closed under composition, with every argument explicit. -/
+/-- The composite of two monomorphisms is a monomorphism, with all arguments explicit. -/
 lemma mono_comp' {A : Type*} [Category* A] {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : Mono f) (hg : Mono g) : Mono (f ≫ g) := by
   have := hf
   have := hg
   exact mono_comp f g
 
-/-- `Mono` descends along a factorization, with every argument explicit. -/
+/-- If `f ≫ g = h` is a monomorphism, then so is `f`. -/
 lemma mono_of_fac {A : Type*} [Category* A] [Abelian A] {X Y Z : A}
     (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (hf : f ≫ g = h) (hh : Mono h) : Mono f := by
   have : Mono (f ≫ g) := by rwa [hf]
@@ -80,21 +60,21 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
 attribute [local instance] _root_.SheafOfModules.monoidalCategory
   _root_.SheafOfModules.symmetricCategory
 
-/-- The functor `M ⊗_O -` preserves finite colimits. -/
+/-- The functor `M ⊗ -` preserves finite colimits. -/
 instance preservesFiniteColimits_sheafTensor_obj
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) :
     PreservesFiniteColimits
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).obj M) :=
   ⟨fun _ _ _ ↦ ⟨inferInstance⟩⟩
 
-/-- The functor `- ⊗_O M` preserves finite colimits. -/
+/-- The functor `- ⊗ M` preserves finite colimits. -/
 instance preservesFiniteColimits_sheafTensor_flip_obj
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) :
     PreservesFiniteColimits
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).flip.obj M) :=
   ⟨fun _ _ _ ↦ ⟨inferInstance⟩⟩
 
-/-- The symmetry isomorphism of functors `M ⊗_O - ≅ - ⊗_O M`. -/
+/-- The symmetry `M ⊗ - ≅ - ⊗ M`. -/
 def flipIso (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).obj M ≅
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R).flip.obj M :=
@@ -102,7 +82,7 @@ def flipIso (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
     BraidedCategory.tensorLeftIsoTensorRight M ≪≫
     ((flipFunctor _ _ _).mapIso (SheafOfModules.sheafTensorNatIso R)).app M
 
-/-- For a flat sheaf of modules `F`, the functor `F ⊗_O -` preserves finite limits. -/
+/-- If `F` is flat, then the functor `F ⊗ -` preserves finite limits. -/
 lemma preservesFiniteLimits_sheafTensor_obj_of_isFlat
     (F : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) F) :
@@ -112,8 +92,7 @@ lemma preservesFiniteLimits_sheafTensor_obj_of_isFlat
     (DCAG.SheafOfModules.FlatCoproduct.isFlat_iff_exactFunctor_sheafTensor.{u, u} R F
       |>.1 hF)).1
 
-/-- The extension by zero `j_{U!}O_U` of the structure sheaf of `U` is a flat sheaf of
-`O`-modules. -/
+/-- The extension by zero `j_{U!} O_U` of the structure sheaf of `U` is flat. -/
 theorem isFlat_extensionByZero_unit (U : C) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R)
       ((SheafOfModules.extensionByZero (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) U).obj

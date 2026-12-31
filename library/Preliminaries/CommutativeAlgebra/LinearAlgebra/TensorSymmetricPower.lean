@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Mathlib.RingTheory.Kaehler.Polynomial
+public import Mathlib.RingTheory.Kaehler.TensorProduct
+public import Preliminaries.CommutativeAlgebra.DeRham.PolynomialHomotopy
+public import Preliminaries.CommutativeAlgebra.ExteriorPower.BaseChange
+public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseExteriorSymmetricAlgebra
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import Mathlib.RingTheory.TensorProduct.Basic

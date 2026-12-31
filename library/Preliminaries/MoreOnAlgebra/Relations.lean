@@ -2,27 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/Relations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Relations among a sequence and the first Koszul homology
 
-For a sequence `f : Fin r → A` of elements of a commutative ring `A`, the bottom of the
-Koszul complex is
-
-`⋀²(Aʳ) --d₂--> Aʳ --d₁--> A`,
-
-with `d₁ (a) = ∑ i, a i * f i` and `d₂ (eᵢ ∧ eⱼ) = fᵢ eⱼ - fⱼ eᵢ`.  Consequently the first
-Koszul homology of `f` vanishes exactly when every *relation* `∑ i, a i * f i = 0` is an
-`A`-linear combination of the *trivial relations* `fᵢ eⱼ - fⱼ eᵢ`.
-
-The degree-one differential `d₁` is the functional `Koszul.seqDual f`, with which the Koszul
-differential `Koszul.d` contracts in every degree.
+For a sequence `f : Fin r → A` the Koszul complex ends in `⋀²(Aʳ) --d₂--> Aʳ --d₁--> A` with
+`d₁ (a) = ∑ i, a i * f i` and `d₂ (eᵢ ∧ eⱼ) = fᵢ eⱼ - fⱼ eᵢ`.  Its first homology vanishes if and
+only if every relation `∑ i, a i * f i = 0` is a combination of the trivial relations
+`fᵢ eⱼ - fⱼ eᵢ`.
 
 ## Main definitions
 
@@ -58,7 +52,7 @@ noncomputable def trivRel (f : Fin r → A) (i j : Fin r) : Fin r → A :=
 
 /-- The submodule of `Aʳ` spanned by the trivial Koszul relations of `f`. -/
 noncomputable def relSpan (f : Fin r → A) : Submodule A (Fin r → A) :=
-  Submodule.span A (Set.range fun p : Fin r × Fin r => trivRel f p.1 p.2)
+  Submodule.span A (Set.range fun p : Fin r × Fin r ↦ trivRel f p.1 p.2)
 
 /-- Each trivial relation lies in `relSpan f`. -/
 theorem trivRel_mem_relSpan (f : Fin r → A) (i j : Fin r) : trivRel f i j ∈ relSpan f :=
@@ -87,8 +81,8 @@ theorem pairRel_single_single (f : Fin r → A) (i j : Fin r) :
 
 /-- The standard basis vectors span `Aʳ`. -/
 theorem span_range_single (A : Type*) [CommRing A] (r : ℕ) :
-    Submodule.span A (Set.range fun i : Fin r => (Pi.single i 1 : Fin r → A)) = ⊤ := by
-  have h : (fun i : Fin r => (Pi.single i 1 : Fin r → A)) = ⇑(Pi.basisFun A (Fin r)) := by
+    Submodule.span A (Set.range fun i : Fin r ↦ (Pi.single i 1 : Fin r → A)) = ⊤ := by
+  have h : (fun i : Fin r ↦ (Pi.single i 1 : Fin r → A)) = ⇑(Pi.basisFun A (Fin r)) := by
     funext i
     simp [Pi.basisFun_apply]
   rw [h]
@@ -125,12 +119,12 @@ private theorem forall_of_single {p : (Fin r → A) → Prop} (x : Fin r → A) 
 
 /-- Every `pairRel f a b` lies in `relSpan f`. -/
 theorem pairRel_mem_relSpan (f a b : Fin r → A) : pairRel f a b ∈ relSpan f := by
-  refine forall_of_single (p := fun a => pairRel f a b ∈ relSpan f) a (by simp [pairRel])
-    (fun x y hx hy => ?_) (fun t x hx => ?_) fun i => ?_
+  refine forall_of_single (p := fun a ↦ pairRel f a b ∈ relSpan f) a (by simp [pairRel])
+    (fun x y hx hy ↦ ?_) (fun t x hx ↦ ?_) fun i ↦ ?_
   · simpa [pairRel, add_smul, smul_add, sub_add_sub_comm] using Submodule.add_mem _ hx hy
   · simpa [pairRel_smul_left] using Submodule.smul_mem _ t hx
-  · refine forall_of_single (p := fun b => pairRel f (Pi.single i 1) b ∈ relSpan f) b
-      (by simp [pairRel]) (fun x y hx hy => ?_) (fun t x hx => ?_) fun j => ?_
+  · refine forall_of_single (p := fun b ↦ pairRel f (Pi.single i 1) b ∈ relSpan f) b
+      (by simp [pairRel]) (fun x y hx hy ↦ ?_) (fun t x hx ↦ ?_) fun j ↦ ?_
     · simpa [pairRel, add_smul, smul_add, sub_add_sub_comm] using Submodule.add_mem _ hx hy
     · simpa [pairRel_smul_right] using Submodule.smul_mem _ t hx
     · rw [pairRel_single_single]
@@ -138,7 +132,7 @@ theorem pairRel_mem_relSpan (f a b : Fin r → A) : pairRel f a b ∈ relSpan f 
 
 /-- `relSpan f` is spanned by the elements `pairRel f a b`. -/
 theorem relSpan_eq_span_range_pairRel (f : Fin r → A) :
-    relSpan f = Submodule.span A (Set.range fun p : (Fin r → A) × (Fin r → A) =>
+    relSpan f = Submodule.span A (Set.range fun p : (Fin r → A) × (Fin r → A) ↦
       pairRel f p.1 p.2) := by
   refine le_antisymm (Submodule.span_le.2 ?_) (Submodule.span_le.2 ?_)
   · rintro x ⟨p, rfl⟩
@@ -214,7 +208,7 @@ theorem oneEquiv_d_one_ιMulti (f : Fin r → A) (v : Fin 2 → (Fin r → A)) :
   congr 1
   rw [Algebra.smul_def, Algebra.commutes]
 
-/-- **The image of the degree-two Koszul differential.**  Under the canonical identification
+/-- The image of the degree-two Koszul differential.  Under the canonical identification
 `⋀¹(Aʳ) ≃ Aʳ`, the image of `d₂ : ⋀²(Aʳ) → ⋀¹(Aʳ)` is the submodule spanned by the trivial
 relations. -/
 theorem map_range_d_one (f : Fin r → A) :
@@ -228,12 +222,12 @@ theorem map_range_d_one (f : Fin r → A) :
   rw [← LinearMap.range_comp, LinearMap.range_eq_map, htop, Submodule.map_span, ← Set.range_comp]
   have hfun : (e.comp (d (seqDual f) 1) : (⋀[A]^(1 + 1) (Fin r → A)) → (Fin r → A))
       ∘ (exteriorPower.ιMulti A 2 : (Fin 2 → (Fin r → A)) → ⋀[A]^2 (Fin r → A))
-      = fun v => pairRel f (v 0) (v 1) := by
+      = fun v ↦ pairRel f (v 0) (v 1) := by
     funext v
     exact oneEquiv_d_one_ιMulti f v
   rw [hfun]
-  have hrange : (Set.range fun v : Fin 2 → (Fin r → A) => pairRel f (v 0) (v 1))
-      = Set.range fun p : (Fin r → A) × (Fin r → A) => pairRel f p.1 p.2 := by
+  have hrange : (Set.range fun v : Fin 2 → (Fin r → A) ↦ pairRel f (v 0) (v 1))
+      = Set.range fun p : (Fin r → A) × (Fin r → A) ↦ pairRel f p.1 p.2 := by
     ext x
     constructor
     · rintro ⟨v, rfl⟩
@@ -244,7 +238,7 @@ theorem map_range_d_one (f : Fin r → A) :
 
 /-! ### Vanishing of the first Koszul homology -/
 
-/-- **The first Koszul homology in concrete terms.**  A sequence `f` is `H₁`-regular, i.e.
+/-- The first Koszul homology in concrete terms.  A sequence `f` is `H₁`-regular, i.e.
 `H₁(K_•(f)) = 0`, exactly when every relation `∑ i, a i * f i = 0` is an `A`-linear
 combination of the trivial relations `fᵢ eⱼ - fⱼ eᵢ`. -/
 theorem isH1Regular_iff_ker_le_relSpan (f : Fin r → A) :
@@ -291,8 +285,8 @@ theorem zeroEquiv_eq_of_coe {y : ⋀[A]^0 M} {a : A}
   rw [h, LinearEquiv.apply_symm_apply]
 
 /-- Under the identifications `⋀¹(Aʳ) ≃ Aʳ` and `⋀⁰(Aʳ) ≃ A`, the differential
-`d₁ : ⋀¹(Aʳ) → ⋀⁰(Aʳ)` of the Koszul complex is the linear form `seqDual f`. -/
-@[sga "6 VII 1.1" "special case"]
+`d₁ : ⋀¹(Aʳ) → ⋀⁰(Aʳ)` of the Koszul complex is the linear form `seqDual f`. See also
+[SGA, 6 VII 1.1]. -/
 theorem zeroEquiv_d_zero (f : Fin r → A) (x : ⋀[A]^1 (Fin r → A)) :
     exteriorPower.zeroEquiv A (Fin r → A) (d (seqDual f) 0 x)
       = seqDual f (exteriorPower.oneEquiv A (Fin r → A) x) :=
@@ -330,7 +324,7 @@ theorem range_d2 (f : Fin r → A) : LinearMap.range (d2 f) = relSpan f := by
 
 /-- `seqDual f ∘ d2 f = 0`: `concreteSc f` is a complex. -/
 theorem seqDual_comp_d2 (f : Fin r → A) : (seqDual f).comp (d2 f) = 0 := by
-  refine LinearMap.ext fun z => ?_
+  refine LinearMap.ext fun z ↦ ?_
   have hz : d2 f z ∈ relSpan f := by
     rw [← range_d2]
     exact LinearMap.mem_range_self _ z
@@ -347,11 +341,11 @@ noncomputable def scIso (f : Fin r → A) : (seqComplex f).sc' 2 1 0 ≅ concret
     (exteriorPower.oneEquiv A (Fin r → A)).toModuleIso
     (exteriorPower.zeroEquiv A (Fin r → A)).toModuleIso
     (by
-      refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+      refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
       change d2 f z = exteriorPower.oneEquiv A (Fin r → A) (d (seqDual f) 1 z)
       rfl)
     (by
-      refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+      refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
       change seqDual f (exteriorPower.oneEquiv A (Fin r → A) z)
         = exteriorPower.zeroEquiv A (Fin r → A) (d (seqDual f) 0 z)
       exact (zeroEquiv_d_zero f z).symm)
@@ -372,7 +366,7 @@ theorem comap_relSpan_eq_range_toCycles (f : Fin r → A) :
     rw [← range_d2]
     exact ⟨w, rfl⟩
 
-/-- **The first Koszul homology as an explicit quotient.**  `H₁(K_•(f))` is the module of
+/-- The first Koszul homology as an explicit quotient.  `H₁(K_•(f))` is the module of
 relations among `f` modulo the trivial relations. -/
 noncomputable def h1ConcreteIso (f : Fin r → A) :
     ((LinearMap.ker (seqDual f)) ⧸ Submodule.comap (LinearMap.ker (seqDual f)).subtype (relSpan f))
@@ -407,5 +401,3 @@ noncomputable def koszulAugmentation
           Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩))⟩
 
 end Koszul
-
-end

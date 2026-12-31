@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorSheafBraidingSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -11,36 +12,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 
 /-!
-# The braiding of the tensor product sheaf on local pure tensors
-
-Let `O` be a sheaf of commutative rings on a site `(C, J)`. The symmetry constraint of the
-monoidal structure of [Stacks, Tag 01CA] on sheaves of `O`-modules exchanges the two factors of
-a local pure tensor: on the sheafification-unit image of `s ⊗ₜ t` it is the
-sheafification-unit image of `t ⊗ₜ s`.
-
-This is the computation rule a consumer needs in order to recognise the braiding, in the same
-way that `DCAG.RingedSpace.comparison_homEquiv_unit_tmul` is what lets one recognise the
-pullback tensor comparison of Tag 01CD. It is used to show that a functor commuting with the
-tensor product also commutes with the braiding, i.e. is lax braided, by the uniqueness clause
-`DCAG.RingedSpace.comparison_unique`.
-
-## Main results
-
-* `DCAG.SheafOfModules.braiding_tensorSectionsAt`: **the braiding `β_ M N` of the strict
-  monoidal structure carries the local pure tensor `s ⊗ₜ t` to `t ⊗ₜ s`.**
-* `DCAG.SheafOfModules.tensorSheafBraiding_tensorSectionsAt`: the same at the
-  `DCAG.SheafOfModules.tensorSheafBraiding` spelling of the symmetry constraint.
-
-## Implementation notes
-
-Nothing is reproved. `DCAG.SheafOfModules.tensorSections_braidingAt` is this statement for
-`DCAG.SheafOfModules.Invertible.tensorProductBraiding`, which is
-`DCAG.SheafOfModules.tensorSheafBraiding` by `rfl` — both are the sheafification of the
-braiding of the underlying presheaves of modules — and
-`DCAG.SheafOfModules.braiding_eq_tensorSheafBraiding` identifies that with `β_`. What this
-file adds is the statement at the `β_` spelling, which is the one the monoidal-functor classes
-are phrased in; neither of the two existing names is usable against a goal mentioning `β_`
-without it.
+# The symmetry of the tensor product on sections
 
 ## References
 
@@ -63,10 +35,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (hO : Presheaf.IsSheaf J (ringPresheaf O))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-set_option backward.isDefEq.respectTransparency false in
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- The symmetry constraint of the tensor product sheaf exchanges the two factors of a local
-pure tensor. -/
+/-- The symmetry `M ⊗ N ≅ N ⊗ M` takes `s ⊗ t` to `t ⊗ s`. -/
 theorem tensorSheafBraiding_tensorSectionsAt (U : Cᵒᵖ)
     (M N : _root_.SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     (s : M.val.obj U) (t : N.val.obj U) :
@@ -79,8 +49,8 @@ section Braided
 attribute [local instance] Strict.monoidalCategory Strict.braidedCategory
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- **The braiding of the strict monoidal structure of Tag 01CA exchanges the two factors of a
-local pure tensor.** -/
+/-- The braiding `M ⊗ N ≅ N ⊗ M` of the monoidal category of sheaves of modules takes `s ⊗ t` to
+`t ⊗ s`. -/
 theorem braiding_tensorSectionsAt (U : Cᵒᵖ)
     (M N : _root_.SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     (s : M.val.obj U) (t : N.val.obj U) :

@@ -2,62 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChangeIso/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Pasting
 
 /-!
-# The base-change assertion for direct images is local on the base
+# The base change morphism and open coverings of the base
 
-For a commutative square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-this file proves that invertibility of the canonical base-change morphism
-`g^* f_* ⟶ f'_* (g')^*` at a module `F` may be checked after restricting to the members of an
-open covering of `S'`, in the form: it is enough that the base-change morphism of the square
-obtained by pasting `w` with the restriction square of `f'` over each member be invertible.
-This is the step of Stacks Tag 02KG which says that the base-change assertion is local on the
-base.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_pullback_map_baseChangeNatTrans`: for one
-  open `V` of `S'`, invertibility of the base-change morphism of the pasted square gives
-  invertibility of the inverse image to `V` of the base-change morphism of `w`.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_cover`: the
-  resulting local criterion for an open covering of `S'`.
-
-## Route
-
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeNatTrans_comp_square_app` writes the
-base-change morphism of the pasted square as a composite of four factors, of which the first
-and the last are components of the comparisons `Scheme.Modules.pullbackComp` and the third is
-the base-change morphism of the restriction square, invertible by
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`.  The
-remaining factor is the inverse image to `V` of the base-change morphism of `w`.  Locality is
-then `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict`, whose
-hypothesis is stated for `Scheme.Modules.restrictFunctor` rather than
-`Scheme.Modules.pullback`; the two are compared by naturality of
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`.
-
-Several `IsIso` instances are supplied by explicit application of
-`CategoryTheory.IsIso.comp_isIso` rather than by instance search: the category structure on
-`AlgebraicGeometry.Scheme.Modules` is a different instance from the one on `SheafOfModules`,
-equal to it only after unfolding a non-reducible definition.
-
-## What is not done
-
-**No assertion of [Stacks, Tag 02KG] is proved here, and no project tag attribute is
-attached.**  Nothing here exhibits a single square whose base-change morphism is invertible
-beyond those already covered by `isIso_baseChangeNatTrans_restrictSquare`; the hypothesis of
-`isIso_baseChangeNatTrans_of_cover` has to be discharged elsewhere, and no affineness or
-quasi-coherence hypothesis is used or available here.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_cover`: the base change
+  morphism of a square is an isomorphism on a module if it is one over every member of an open
+  covering of the base `S'`.
 
 ## References
 
@@ -76,9 +35,8 @@ namespace DCAG.AlgebraicGeometry.AffineBaseChangeIso
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- If the base-change morphism of the square obtained from `w` by restricting over an open `V`
-of `S'` is invertible at `F`, then so is the inverse image to `V` of the base-change morphism
-of `w` itself. -/
+/-- If the base change morphism of the restriction of a square to an open `V` of `S'` is an
+isomorphism on `F`, so is the inverse image to `V` of the base change morphism of the square. -/
 theorem isIso_pullback_map_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Modules)
     (V : S'.Opens)
     (H : IsIso ((AffinePushforward.baseChangeNatTrans
@@ -98,15 +56,14 @@ theorem isIso_pullback_map_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.M
   have h₁ := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ hA H
   exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ hCD h₁
 
-/-- The base-change assertion is local on the base: if the base-change morphism of the square
-obtained from `w` by restricting over each member of an open covering of `S'` is invertible at
-`F`, then the base-change morphism of `w` is invertible at `F`. -/
+/-- If the base change morphism of the restriction of a square to every member of an open covering
+of `S'` is an isomorphism on `F`, so is the base change morphism of the square. -/
 theorem isIso_baseChangeNatTrans_of_cover (w : g' ≫ f = f' ≫ g) (F : X.Modules)
     {I : Type*} (V : I → S'.Opens) (hV : IsOpenCover V)
     (H : ∀ i, IsIso ((AffinePushforward.baseChangeNatTrans
       (comp_square w (AffineBaseChange.restrictSquare f' (V i)))).app F)) :
     IsIso ((AffinePushforward.baseChangeNatTrans w).app F) := by
-  refine AffineBaseChange.isIso_of_isIso_restrict _ V hV fun i ↦ ?_
+  refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrict _ V hV fun i ↦ ?_
   have hp := isIso_pullback_map_baseChangeNatTrans w F (V i) (H i)
   have hnat := (Scheme.Modules.restrictFunctorIsoPullback (V i).ι).hom.naturality
     ((AffinePushforward.baseChangeNatTrans w).app F)

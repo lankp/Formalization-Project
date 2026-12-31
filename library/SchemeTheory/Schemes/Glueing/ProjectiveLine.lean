@@ -1,68 +1,50 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Glueing/ProjectiveLine.lean
+StacksFrontier/AlgebraicGeometry/Scheme/Glueing/ProjectiveLineFiniteType.lean
+StacksFrontier/AlgebraicGeometry/Scheme/Glueing/ProjectiveLineSeparated.lean
+StacksFrontier/AlgebraicGeometry/Scheme/Glueing/ProjectiveLineUniversallyClosed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs; the
+glueing is Mathlib's pushout.
 -/
 module
 
 public import Mathlib.Algebra.Polynomial.Laurent
-public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
-public import Mathlib.AlgebraicGeometry.Gluing
-public import Mathlib.AlgebraicGeometry.Over
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.ValuativeCriterion
+public import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.Glueing.PushoutOverBase
 
 /-!
-# The projective line by gluing
+# The projective line by glueing
 
-The projective line over a commutative ring `k` is obtained by gluing two copies of the affine
-line `Spec k[X]` along their standard punctured affine lines `Spec k[T, T⁻¹]`, with the
-coordinates related by inversion. The coordinate functions of the two charts do not agree on the
-overlap, but the constants do, so the two affine structure morphisms descend to a structure
-morphism to `Spec k`. The points `0` and `∞` are the origins of the first and second chart.
+The projective line over a commutative ring `k` is glued from two copies of `Spec k[X]` along
+`Spec k[T, T⁻¹]`, by `T ↦ T⁻¹`.  It is proper over `Spec k`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.projectiveLinePuncturedChart`: the open immersion
-  `Spec k[T, T⁻¹] ⟶ Spec k[X]`, and `AlgebraicGeometry.projectiveLineInversionIso` the
-  isomorphism of the punctured line given by `T ↦ T⁻¹`.
-* `AlgebraicGeometry.projectiveLineGluingData'`, `AlgebraicGeometry.projectiveLineGluingData`:
-  the two-chart gluing datum whose transition is inversion.
-* `AlgebraicGeometry.projectiveLine`: the resulting glued scheme, with charts
-  `AlgebraicGeometry.projectiveLineXChart` and `AlgebraicGeometry.projectiveLineYChart`.
-* `AlgebraicGeometry.projectiveLineStructureMorphism`: the canonical morphism to `Spec k`,
-  together with its chart restrictions.
+* `AlgebraicGeometry.projectiveLine`: the projective line, with the charts
+  `AlgebraicGeometry.projectiveLineXChart` and `AlgebraicGeometry.projectiveLineYChart` and the
+  structure morphism `projectiveLine k ↘ Spec (.of k)`.
 
 ## Main results
 
-* `AlgebraicGeometry.projectiveLineXChart_comp_structureMorphism` and
-  `AlgebraicGeometry.projectiveLineYChart_comp_structureMorphism`: the chart restrictions of the
-  structure morphism are the standard affine-line structure morphisms.
-
-## Implementation notes
-
-The charts are indexed by `ULift Bool`. The overlap is `Spec k[T, T⁻¹]`, and its inclusion into
-either affine line is induced by `Polynomial.toLaurent`, which realizes that ring as the
-localization at `X`; the transition is induced contravariantly by `LaurentPolynomial.invert`, so
-it sends the coordinate on either chart to the inverse coordinate on the other. The auxiliary
-`CategoryTheory.GlueData'` form makes the cocycle condition vacuous, since three pairwise
-distinct charts do not exist.
-
-The construction works over any commutative ring. The distinguished points are defined over an
-integral domain, in particular over every field as in the source, because the ideal `(X)` is
-then prime. The chart maps have registered open-immersion instances, so their open ranges can
-be used directly, and the base morphism is registered as the `Scheme.Over (Spec k)` structure.
+* `AlgebraicGeometry.isPullback_projectiveLineCharts`: the intersection of the charts is
+  `Spec k[T, T⁻¹]`.
+* `AlgebraicGeometry.projectiveLine_isProper`: the projective line is proper.
 
 ## References
 
 * [Stacks Project, Tag 01JE](https://stacks.math.columbia.edu/tag/01JE)
+* [Stacks Project, Tag 01KG](https://stacks.math.columbia.edu/tag/01KG)
+* [Stacks Project, Tag 01KQ](https://stacks.math.columbia.edu/tag/01KQ)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
-noncomputable section
-
-open CategoryTheory
+open CategoryTheory CategoryTheory.Limits Polynomial TensorProduct
 
 universe u
 
@@ -70,148 +52,295 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [CommRing k]
 
-/-- The open immersion `Spec k[T,T⁻¹] ⟶ Spec k[X]` induced by the localization map at `X`. -/
-abbrev projectiveLinePuncturedChart :
-    Spec (.of (LaurentPolynomial k)) ⟶ Spec (.of (Polynomial k)) :=
+/-! ### The charts -/
+
+/-- The open immersion `Spec k[T, T⁻¹] ⟶ Spec k[X]` given by `X ↦ T`.  It is an abbreviation, so
+that the lemmas on `Spec.map` apply. -/
+abbrev projectiveLinePuncturedChart : Spec (.of (LaurentPolynomial k)) ⟶ Spec (.of k[X]) :=
   Spec.map (CommRingCat.ofHom (Polynomial.toLaurent (R := k)))
 
-/-- The map `projectiveLinePuncturedChart k` is an open immersion. -/
-instance : IsOpenImmersion (projectiveLinePuncturedChart k) := by
-  dsimp [projectiveLinePuncturedChart]
-  exact IsOpenImmersion.of_isLocalization Polynomial.X
+/-- `Spec k[T, T⁻¹] ⟶ Spec k[X]` is an open immersion. -/
+instance : IsOpenImmersion (projectiveLinePuncturedChart k) :=
+  IsOpenImmersion.of_isLocalization X
 
-/-- The isomorphism `φ₁₂` of the gluing datum: the automorphism of the punctured affine line
-induced by `T ↦ T⁻¹`, which is the identification `y = 1/x` of the two coordinates on the
-overlap. -/
+/-- The automorphism of `Spec k[T, T⁻¹]` given by `T ↦ T⁻¹`. -/
 @[stacks 01JE "projective_line_gluing", ega "I 2.3.2" "partial"]
-noncomputable def projectiveLineInversionIso :
+def projectiveLineInversionIso :
     Spec (.of (LaurentPolynomial k)) ≅ Spec (.of (LaurentPolynomial k)) :=
   Scheme.Spec.mapIso LaurentPolynomial.invert.toRingEquiv.toCommRingCatIso.op
 
-/-- Auxiliary two-chart gluing data before adjoining the diagonal overlaps. -/
-def projectiveLineGluingData' : CategoryTheory.GlueData' Scheme.{u} where
-  J := ULift.{u} Bool
-  U _ := Spec (.of (Polynomial k))
-  V _ _ _ := Spec (.of (LaurentPolynomial k))
-  f _ _ _ := projectiveLinePuncturedChart k
-  t i _ _ :=
-    if i.down then (projectiveLineInversionIso k).inv
-    else (projectiveLineInversionIso k).hom
-  t' i j m hij him hjm := by
-    obtain ⟨i⟩ := i
-    obtain ⟨j⟩ := j
-    obtain ⟨m⟩ := m
-    cases i <;> cases j <;> cases m
-    all_goals first | exact (hij rfl).elim | exact (him rfl).elim | exact (hjm rfl).elim
-  t_fac i j m hij him hjm := by
-    obtain ⟨i⟩ := i
-    obtain ⟨j⟩ := j
-    obtain ⟨m⟩ := m
-    cases i <;> cases j <;> cases m
-    all_goals first | exact (hij rfl).elim | exact (him rfl).elim | exact (hjm rfl).elim
-  t_inv i j hij := by
-    obtain ⟨i⟩ := i
-    obtain ⟨j⟩ := j
-    cases i <;> cases j
-    · exact (hij rfl).elim
-    · exact (projectiveLineInversionIso k).hom_inv_id
-    · exact (projectiveLineInversionIso k).inv_hom_id
-    · exact (hij rfl).elim
-  cocycle i j m hij him hjm := by
-    obtain ⟨i⟩ := i
-    obtain ⟨j⟩ := j
-    obtain ⟨m⟩ := m
-    cases i <;> cases j <;> cases m
-    all_goals first | exact (hij rfl).elim | exact (him rfl).elim | exact (hjm rfl).elim
+/-- The homomorphism `k[X] ⟶ k[T, T⁻¹]` given by `X ↦ T⁻¹`. -/
+def projectiveLineOverlapInverseCoordinate : k[X] →ₐ[k] LaurentPolynomial k :=
+  aeval (LaurentPolynomial.T (-1))
 
-/-- The gluing datum for the projective line: two copies of `Spec k[X]`, glued along
-`D(X) = Spec k[T,T⁻¹]` by inversion. -/
-@[stacks 01JE "projective_line_gluing"]
-noncomputable def projectiveLineGluingData : Scheme.GlueData.{u} where
-  toGlueData := CategoryTheory.GlueData.ofGlueData' (projectiveLineGluingData' k)
-  f_open := by
-    intro i j
-    dsimp [CategoryTheory.GlueData.ofGlueData', CategoryTheory.GlueData'.f',
-      projectiveLineGluingData']
-    split_ifs <;> infer_instance
+/-- The inclusion of `Spec k[T, T⁻¹]` in the second chart is given by `X ↦ T⁻¹`. -/
+theorem projectiveLineInversionIso_hom_comp_puncturedChart :
+    (projectiveLineInversionIso k).hom ≫ projectiveLinePuncturedChart k =
+      Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate k).toRingHom) := by
+  refine (Spec.map_comp _ _).symm.trans (congrArg Spec.map (CommRingCat.hom_ext ?_))
+  refine Polynomial.ringHom_ext (fun a ↦ ?_) ?_ <;>
+    simp [projectiveLineOverlapInverseCoordinate]
 
-/-- The projective line over `k`, constructed by gluing its two standard affine charts. -/
+/-- The projective line over `k`: two copies of `Spec k[X]`, glued along `Spec k[T, T⁻¹]` by
+`T ↦ T⁻¹`. -/
 @[stacks 01JE "projective_line_gluing", ega "I 2.3.2" "gluing construction"]
-noncomputable abbrev projectiveLine : Scheme.{u} :=
-  (projectiveLineGluingData k).glued
+def projectiveLine : Scheme.{u} :=
+  pushout (projectiveLinePuncturedChart k)
+    ((projectiveLineInversionIso k).hom ≫ projectiveLinePuncturedChart k)
 
-/-- The index of the affine chart with coordinate `x`. -/
-abbrev projectiveLineXIndex : (projectiveLineGluingData k).J := ULift.up false
+/-- The affine chart with coordinate `x` of the projective line. -/
+def projectiveLineXChart : Spec (.of k[X]) ⟶ projectiveLine k :=
+  pushout.inl _ _
 
-/-- The index of the affine chart with coordinate `y`. -/
-abbrev projectiveLineYIndex : (projectiveLineGluingData k).J := ULift.up true
-
-/-- The inclusion of the affine chart with coordinate `x` into the projective line. -/
-abbrev projectiveLineXChart : Spec (.of (Polynomial k)) ⟶ projectiveLine k :=
-  (projectiveLineGluingData k).ι (projectiveLineXIndex k)
-
-/-- The inclusion of the affine chart with coordinate `y` into the projective line. -/
-abbrev projectiveLineYChart : Spec (.of (Polynomial k)) ⟶ projectiveLine k :=
-  (projectiveLineGluingData k).ι (projectiveLineYIndex k)
+/-- The affine chart with coordinate `y = x⁻¹` of the projective line. -/
+def projectiveLineYChart : Spec (.of k[X]) ⟶ projectiveLine k :=
+  pushout.inr _ _
 
 /-- The `x`-chart of the projective line is an open immersion. -/
-instance : IsOpenImmersion (projectiveLineXChart k) := by
-  exact (projectiveLineGluingData k).ι_isOpenImmersion (projectiveLineXIndex k)
+instance : IsOpenImmersion (projectiveLineXChart k) :=
+  inferInstanceAs (IsOpenImmersion (pushout.inl _ _))
 
 /-- The `y`-chart of the projective line is an open immersion. -/
-instance : IsOpenImmersion (projectiveLineYChart k) := by
-  exact (projectiveLineGluingData k).ι_isOpenImmersion (projectiveLineYIndex k)
+instance : IsOpenImmersion (projectiveLineYChart k) :=
+  inferInstanceAs (IsOpenImmersion (pushout.inr _ _))
 
-/-- The standard structure morphism on either affine-line chart. -/
-abbrev projectiveLineAffineStructureMorphism :
-    Spec (.of (Polynomial k)) ⟶ Spec (.of k) :=
-  Spec.map (CommRingCat.ofHom (Polynomial.C : k →+* Polynomial k))
+/-- The two charts cover the projective line. -/
+theorem opensRange_projectiveLineXChart_sup_opensRange_projectiveLineYChart :
+    (projectiveLineXChart k).opensRange ⊔ (projectiveLineYChart k).opensRange = ⊤ :=
+  opensRange_pushout_inl_sup_opensRange_pushout_inr _ _
 
-/-- The morphism from the projective line to `Spec k` whose restriction to each chart is the
-standard structure morphism of the affine line. Its existence is the descent of the two affine
-structure maps. -/
-noncomputable def projectiveLineStructureMorphism :
-    { f : projectiveLine k ⟶ Spec (.of k) //
-      ∀ i : (projectiveLineGluingData k).J,
-        (projectiveLineGluingData k).ι i ≫ f =
-          projectiveLineAffineStructureMorphism k } := by
-  let D := projectiveLineGluingData k
-  refine ⟨CategoryTheory.Limits.Multicoequalizer.desc D.toGlueData.diagram _
-    (fun _ => projectiveLineAffineStructureMorphism k) ?_,
-    fun i => CategoryTheory.Limits.Multicoequalizer.π_desc (I := D.toGlueData.diagram) _ _ _ i⟩
-  · intro a
-    rcases a with ⟨⟨i⟩, ⟨j⟩⟩
-    change D.f ⟨i⟩ ⟨j⟩ ≫ projectiveLineAffineStructureMorphism k =
-      D.t ⟨i⟩ ⟨j⟩ ≫ D.f ⟨j⟩ ⟨i⟩ ≫ projectiveLineAffineStructureMorphism k
-    cases i <;> cases j <;>
-      simp [D, projectiveLineGluingData, CategoryTheory.GlueData.ofGlueData',
-        CategoryTheory.GlueData'.f', projectiveLineGluingData', projectiveLinePuncturedChart,
-        projectiveLineInversionIso, projectiveLineAffineStructureMorphism,
-        ← Spec.map_comp, CategoryTheory.eqToHom_comp_iff,
-        CategoryTheory.eqToHom_trans_assoc, CategoryTheory.eqToHom_refl, Category.id_comp,
-        Spec.map_inj, CommRingCat.hom_ext_iff, RingHom.ext_iff,
-        Polynomial.toLaurent_C, LaurentPolynomial.invert_C]
+/-- The intersection of the two charts of the projective line is `Spec k[T, T⁻¹]`, with
+coordinates `T` and `T⁻¹`. -/
+theorem isPullback_projectiveLineCharts :
+    IsPullback (projectiveLinePuncturedChart k)
+      (Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate k).toRingHom))
+      (projectiveLineXChart k) (projectiveLineYChart k) := by
+  rw [← projectiveLineInversionIso_hom_comp_puncturedChart]
+  exact isPullback_pushout_inl_inr _ _
 
-/-- The projective line is a scheme over `Spec k` via `projectiveLineStructureMorphism`. -/
+/-- The intersection of the two charts, in the other order. -/
+theorem isPullback_projectiveLineCharts' :
+    IsPullback (projectiveLinePuncturedChart k)
+      (Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate k).toRingHom))
+      (projectiveLineYChart k) (projectiveLineXChart k) := by
+  have h : (projectiveLineInversionIso k).hom ≫ (projectiveLineInversionIso k).hom = 𝟙 _ :=
+    (projectiveLineInversionIso k).hom_inv_id
+  have hp := isPullback_projectiveLineCharts k
+  rw [← projectiveLineInversionIso_hom_comp_puncturedChart] at hp ⊢
+  exact hp.flip.of_iso (projectiveLineInversionIso k) (Iso.refl _) (Iso.refl _) (Iso.refl _)
+    (by simp) (by simp [reassoc_of% h]) (by simp) (by simp)
+
+/-! ### The structure morphism -/
+
+/-- The structure morphism `Spec k[X] ⟶ Spec k` of either chart.  It is an abbreviation, so that
+the lemmas on `Spec.map` apply. -/
+abbrev projectiveLineAffineStructureMorphism : Spec (.of k[X]) ⟶ Spec (.of k) :=
+  Spec.map (CommRingCat.ofHom (C : k →+* k[X]))
+
+/-- The structure morphisms of the charts agree on their intersection. -/
+lemma projectiveLinePuncturedChart_comp_structureMorphism :
+    projectiveLinePuncturedChart k ≫ projectiveLineAffineStructureMorphism k =
+      ((projectiveLineInversionIso k).hom ≫ projectiveLinePuncturedChart k) ≫
+        projectiveLineAffineStructureMorphism k := by
+  rw [projectiveLineInversionIso_hom_comp_puncturedChart, ← Spec.map_comp, ← Spec.map_comp]
+  congr 1
+  ext a : 2
+  simp [projectiveLineOverlapInverseCoordinate]
+
+/-- The projective line is a scheme over `Spec k`. -/
 instance : (projectiveLine k).Over (Spec (.of k)) where
-  hom := (projectiveLineStructureMorphism k).1
+  hom := pushout.desc _ _ (projectiveLinePuncturedChart_comp_structureMorphism k)
 
-/-- The restriction of the structure morphism of the projective line to the `x`-chart is the
-standard structure morphism of the affine line. -/
-@[simp] theorem projectiveLineXChart_comp_structureMorphism :
+/-- The structure morphism of the projective line on the `x`-chart. -/
+@[reassoc (attr := simp)]
+theorem projectiveLineXChart_comp_structureMorphism :
     projectiveLineXChart k ≫ (projectiveLine k ↘ Spec (.of k)) =
       projectiveLineAffineStructureMorphism k :=
-  (projectiveLineStructureMorphism k).2 (projectiveLineXIndex k)
+  pushout.inl_desc _ _ _
 
-/-- The restriction of the structure morphism of the projective line to the `y`-chart is the
-standard structure morphism of the affine line. -/
-@[simp] theorem projectiveLineYChart_comp_structureMorphism :
+/-- The structure morphism of the projective line on the `y`-chart. -/
+@[reassoc (attr := simp)]
+theorem projectiveLineYChart_comp_structureMorphism :
     projectiveLineYChart k ≫ (projectiveLine k ↘ Spec (.of k)) =
       projectiveLineAffineStructureMorphism k :=
-  (projectiveLineStructureMorphism k).2 (projectiveLineYIndex k)
+  pushout.inr_desc _ _ _
+
+/-! ### Finite type and separatedness -/
+
+/-- The affine line is locally of finite type. -/
+instance projectiveLineAffineStructureMorphism_locallyOfFiniteType :
+    LocallyOfFiniteType (projectiveLineAffineStructureMorphism k) :=
+  (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
+    (RingHom.finiteType_algebraMap.mpr inferInstance)
+
+/-- The projective line is locally of finite type. -/
+instance projectiveLine_locallyOfFiniteType :
+    LocallyOfFiniteType (projectiveLine k ↘ Spec (.of k)) :=
+  locallyOfFiniteType_pushout_desc (projectiveLinePuncturedChart_comp_structureMorphism k)
+
+/-- The homomorphism `k[x] ⊗ k[y] ⟶ k[T, T⁻¹]`, `x ↦ T`, `y ↦ T⁻¹`, is surjective: every Laurent
+polynomial is a polynomial in `T` times a power of `T⁻¹`. -/
+@[ega "I 5.5.11" "partial"]
+theorem surjective_productMap_projectiveLineOverlap :
+    Function.Surjective (Algebra.TensorProduct.productMap (toLaurentAlg (R := k))
+      (projectiveLineOverlapInverseCoordinate k)) := fun f ↦ by
+  obtain ⟨n, g, hg⟩ := LaurentPolynomial.exists_T_pow f
+  refine ⟨g ⊗ₜ (X ^ n), ?_⟩
+  rw [Algebra.TensorProduct.productMap_apply_tmul, toLaurentAlg_apply, hg, map_pow,
+    projectiveLineOverlapInverseCoordinate, aeval_X, LaurentPolynomial.T_pow, mul_assoc,
+    ← LaurentPolynomial.T_add]
+  simp
+
+/-- Two homomorphisms of `R`-algebras `A ⟶ C` and `B ⟶ C` for which `A ⊗ B ⟶ C` is surjective
+give a closed immersion `Spec C ⟶ Spec A × Spec B`. -/
+private lemma isClosedImmersion_lift_of_surjective {R A B C : Type u} [CommRing R] [CommRing A]
+    [CommRing B] [CommRing C] [Algebra R A] [Algebra R B] [Algebra R C] (a : A →ₐ[R] C)
+    (b : B →ₐ[R] C) (h : Function.Surjective (Algebra.TensorProduct.productMap a b))
+    (w : Spec.map (CommRingCat.ofHom a.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap R A)) =
+      Spec.map (CommRingCat.ofHom b.toRingHom) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap R B))) :
+    IsClosedImmersion (pullback.lift _ _ w) := by
+  have key : pullback.lift _ _ w =
+      Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.productMap a b).toRingHom) ≫
+        (pullbackSpecIso R A B).inv := by
+    apply pullback.hom_ext
+    · rw [pullback.lift_fst, Category.assoc, pullbackSpecIso_inv_fst, ← Spec.map_comp]
+      congr 1
+      ext x
+      simp
+    · rw [pullback.lift_snd, Category.assoc, pullbackSpecIso_inv_snd, ← Spec.map_comp]
+      congr 1
+      ext x
+      simp
+  have := IsClosedImmersion.spec_of_surjective
+    (CommRingCat.ofHom (Algebra.TensorProduct.productMap a b).toRingHom) h
+  rw [key]
+  infer_instance
+
+/-- **The projective line is separated.** -/
+@[stacks 01KQ]
+instance projectiveLine_isSeparated : IsSeparated (projectiveLine k ↘ Spec (.of k)) := by
+  have key (g) (hg : g = Spec.map (CommRingCat.ofHom
+      (projectiveLineOverlapInverseCoordinate k).toRingHom))
+      (w : projectiveLinePuncturedChart k ≫ projectiveLineAffineStructureMorphism k =
+        g ≫ projectiveLineAffineStructureMorphism k) :
+      IsClosedImmersion (pullback.lift _ _ w) := by
+    subst hg
+    exact isClosedImmersion_lift_of_surjective _ _
+      (surjective_productMap_projectiveLineOverlap k) w
+  exact isSeparated_pushout_desc _
+    (key _ (projectiveLineInversionIso_hom_comp_puncturedChart k)
+      (projectiveLinePuncturedChart_comp_structureMorphism k))
+
+/-- The projective line is a separated scheme. -/
+instance projectiveLine_schemeIsSeparated : Scheme.IsSeparated (projectiveLine k) :=
+  ⟨terminal.comp_from (projectiveLine k ↘ Spec (.of k)) ▸ inferInstance⟩
+
+/-! ### Universal closedness -/
+
+/-- The projective line is quasi-compact. -/
+@[stacks 01KG "quasi-compactness"]
+instance projectiveLine_quasiCompact : QuasiCompact (projectiveLine k ↘ Spec (.of k)) := by
+  have : CompactSpace (projectiveLine k) := compactSpace_pushout _ _
+  infer_instance
+
+section Valuative
+
+variable {k} {P : Scheme.{u}} {p : P ⟶ Spec (.of k)} {A K : Type u} [CommRing A] [Field K]
+  [Algebra A K] {ξ : Spec (.of K) ⟶ P} {φ : Spec (.of A) ⟶ Spec (.of k)}
+
+/-- Let `c : Spec k[X] ⟶ P` be a morphism over `Spec k`.  A `K`-point of `P` which is given by
+`g : k[X] ⟶ K` extends to an `A`-point if `g X` lies in `A`. -/
+private lemma exists_lift_of_isInteger {c : Spec (.of k[X]) ⟶ P}
+    (hc : c ≫ p = projectiveLineAffineStructureMorphism k)
+    (hsq : ξ ≫ p = Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ φ) {g : k[X] →+* K}
+    (hg : Spec.map (CommRingCat.ofHom g) ≫ c = ξ) {x : A} (hx : algebraMap A K x = g X) :
+    ∃ l : Spec (.of A) ⟶ P,
+      Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ l = ξ ∧ l ≫ p = φ := by
+  obtain ⟨φ, rfl⟩ := Spec.map_surjective φ
+  have hC (a : k) : g (C a) = algebraMap A K (φ.hom a) := by
+    rw [← hg, Category.assoc, hc, ← Spec.map_comp, ← Spec.map_comp] at hsq
+    exact congrArg (fun f ↦ f.hom a) (Spec.map_injective hsq)
+  refine ⟨Spec.map (CommRingCat.ofHom (eval₂RingHom φ.hom x)) ≫ c, ?_, ?_⟩
+  · rw [← Spec.map_comp_assoc, ← hg, ← CommRingCat.ofHom_comp]
+    congr 3
+    exact Polynomial.ringHom_ext (by simp [hC]) (by simp [hx])
+  · rw [Category.assoc, hc, ← Spec.map_comp]
+    congr 1
+    ext a
+    simp
+
+/-- Let `c` and `c'` be two charts of `P` over `Spec k` with coordinates inverse to each other.
+Every `K`-point of `P` in the first chart extends to an `A`-point, for `A` a valuation ring of
+`K`. -/
+private lemma exists_lift_of_chart [IsDomain A] [ValuationRing A] [IsFractionRing A K]
+    {c c' : Spec (.of k[X]) ⟶ P} (hc : c ≫ p = projectiveLineAffineStructureMorphism k)
+    (hc' : c' ≫ p = projectiveLineAffineStructureMorphism k)
+    (hcc' : projectiveLinePuncturedChart k ≫ c =
+      Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate k).toRingHom) ≫ c')
+    (hsq : ξ ≫ p = Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ φ)
+    (hξ : ∃ g, Spec.map g ≫ c = ξ) :
+    ∃ l : Spec (.of A) ⟶ P,
+      Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ l = ξ ∧ l ≫ p = φ := by
+  obtain ⟨g, hg⟩ := hξ
+  by_cases h0 : g.hom X = 0
+  · exact exists_lift_of_isInteger hc hsq hg ((map_zero _).trans h0.symm)
+  obtain ⟨x, hx⟩ | ⟨x, hx⟩ := ValuationRing.isInteger_or_isInteger A (g.hom X)
+  · exact exists_lift_of_isInteger hc hsq hg hx
+  let θ : LaurentPolynomial k →+* K :=
+    LaurentPolynomial.eval₂ (g.hom.comp C) (Units.mk0 _ h0)
+  have h : θ.comp toLaurent = g.hom :=
+    Polynomial.ringHom_ext (by simp [θ]) (by simp [θ])
+  refine exists_lift_of_isInteger (x := x) hc' hsq
+    (g := θ.comp (projectiveLineOverlapInverseCoordinate k).toRingHom) ?_ ?_
+  · rw [CommRingCat.ofHom_comp, Spec.map_comp_assoc, ← hcc', ← Spec.map_comp_assoc,
+      ← CommRingCat.ofHom_comp, h, ← hg]
+    rfl
+  · simp [hx, θ, projectiveLineOverlapInverseCoordinate, LaurentPolynomial.eval₂_T]
+
+/-- A `K`-point whose image lies in an affine open is given by a ring homomorphism. -/
+private lemma exists_specMap_comp_eq {R : CommRingCat.{u}} (c : Spec R ⟶ P) [IsOpenImmersion c]
+    (h : ξ (IsLocalRing.closedPoint K) ∈ c.opensRange) :
+    ∃ g : R ⟶ .of K, Spec.map g ≫ c = ξ := by
+  have hr : Set.range ξ ⊆ Set.range c := by
+    rintro _ ⟨y, rfl⟩
+    rwa [Subsingleton.elim y (IsLocalRing.closedPoint K)]
+  exact ⟨Spec.preimage (IsOpenImmersion.lift c ξ hr), by
+    rw [Spec.map_preimage, IsOpenImmersion.lift_fac]⟩
+
+end Valuative
+
+/-- The projective line satisfies the existence part of the valuative criterion: a coordinate or
+its inverse lies in the valuation ring. -/
+@[stacks 01KG "valuative extension"]
+theorem projectiveLine_valuativeCriterion_existence :
+    ValuativeCriterion.Existence (projectiveLine k ↘ Spec (.of k)) := by
+  rintro ⟨A, K, ξ, φ, hsq⟩
+  have hx := projectiveLineXChart_comp_structureMorphism k
+  have hy := projectiveLineYChart_comp_structureMorphism k
+  obtain ⟨l, h₁, h₂⟩ : ∃ l : Spec (.of A) ⟶ projectiveLine k,
+      Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ l = ξ ∧
+        l ≫ (projectiveLine k ↘ Spec (.of k)) = φ := by
+    obtain h | h : ξ (IsLocalRing.closedPoint K) ∈
+        (projectiveLineXChart k).opensRange ⊔ (projectiveLineYChart k).opensRange := by
+      rw [opensRange_projectiveLineXChart_sup_opensRange_projectiveLineYChart]
+      trivial
+    · exact exists_lift_of_chart hx hy (isPullback_projectiveLineCharts k).w hsq.w
+        (exists_specMap_comp_eq _ h)
+    · exact exists_lift_of_chart hy hx (isPullback_projectiveLineCharts' k).w hsq.w
+        (exists_specMap_comp_eq _ h)
+  exact ⟨⟨l, h₁, h₂⟩⟩
+
+/-- **The projective line is universally closed.** -/
+@[stacks 01KG "universal closedness"]
+theorem projectiveLine_universallyClosed :
+    UniversallyClosed (projectiveLine k ↘ Spec (.of k)) := by
+  rw [UniversallyClosed.eq_valuativeCriterion]
+  exact ⟨projectiveLine_valuativeCriterion_existence k, inferInstance⟩
+
+/-- **The projective line is proper.** -/
+instance projectiveLine_isProper : IsProper (projectiveLine k ↘ Spec (.of k)) where
+  __ := projectiveLine_universallyClosed k
 
 end AlgebraicGeometry
-
-end
-
-end

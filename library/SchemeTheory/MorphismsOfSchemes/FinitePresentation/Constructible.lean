@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FinitePresentation/Constructible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Spectral.LimitGeneralizations
+public import Preliminaries.Topology.Spectral.ConstructibleProfinite
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 public import Mathlib.AlgebraicGeometry.Properties
 public import Mathlib.Topology.Constructible
@@ -50,35 +52,16 @@ public import Preliminaries.Topology.Spectral.InverseLimits
 public import Preliminaries.Topology.Spectral.ConstructiblyClosedStable
 
 /-!
-# Constructible subsets and morphisms of schemes
+# Locally constructible subsets of schemes
 
-The inverse image of a locally constructible subset under a morphism of schemes is again
-locally constructible: locally on affine opens of source and target the morphism restricts to a
-morphism of affine schemes, where Mathlib's `AlgebraicGeometry.Scheme.Hom.isConstructible_preimage`
-applies.
-
-A locally constructible subset `E` of a scheme is moreover a neighbourhood of every point `x`
-all of whose generalizations it contains. Indeed `E` is constructible on an affine open
-neighbourhood of `x`, that neighbourhood is a spectral space, and on a spectral space every
-point in the closure of a constructible set is a specialization of a point of that set; so `x`
-cannot lie in the closure of the complement of `E`.
+The inverse image of a locally constructible subset under a morphism of schemes is locally
+constructible. A locally constructible subset is a neighbourhood of every point all of whose
+generalizations it contains.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocallyConstructible_preimage`: the inverse image of a locally
-  constructible subset is locally constructible.
-* `AlgebraicGeometry.mem_nhds_of_isLocallyConstructible_of_specializes_subset`: a locally
-  constructible set containing every generalization of a point contains an open neighbourhood of
-  that point.
-
-## Implementation notes
-
-Mathlib already contains the constructible case of the inverse image statement, with its Stacks
-tag; the corresponding local assertion is stated separately, since the two conclusions are
-independent.
-
-The neighbourhood conclusion is expressed as membership in the neighbourhood filter. This is
-equivalent to the existence of an open set containing the point and contained in `E`.
+* `AlgebraicGeometry.isLocallyConstructible_preimage`: inverse images.
+* `AlgebraicGeometry.mem_nhds_of_isLocallyConstructible_of_specializes_subset`: neighbourhoods.
 
 ## References
 
@@ -95,8 +78,8 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **Stacks Project, Tag 054I.** The inverse image of a locally constructible
-subset under a morphism of schemes is locally constructible. -/
+/-- **Stacks 054I.** The inverse image of a locally constructible subset under a morphism of schemes
+is locally constructible. -/
 @[stacks 054I "locally constructible case",
   ega "IV 1.8.2" "locally constructible",
   ega "IV 9.2.2" "Forward implication only"]
@@ -119,8 +102,8 @@ public lemma isLocallyConstructible_preimage {X Y : Scheme.{u}} (f : X ⟶ Y)
   exact (f.resLE A B hBA).isConstructible_preimage
     ((isLocallyConstructible_iff_forall_affineOpens s).mp hs ⟨A, hA⟩)
 
-/-- **Stacks Project, Tag 05LW.** A locally constructible subset of a scheme that contains every
-generalization of `x` contains an open neighbourhood of `x`. -/
+/-- **Stacks 05LW.** A locally constructible subset of a scheme that contains every generalization
+of `x` is a neighbourhood of `x`. -/
 @[stacks 05LW, ega "0 9.2.5" "sufficiency", sga "3 XV 3.3" "partial"]
 public theorem mem_nhds_of_isLocallyConstructible_of_specializes_subset
     {X : Scheme.{u}} {E : Set X} {x : X} (hE : IsLocallyConstructible E)
@@ -145,8 +128,8 @@ public theorem mem_nhds_of_isLocallyConstructible_of_specializes_subset
       simpa [Set.inter_comm] using
         ((U : X.Opens).2.closure_inter (s := Eᶜ) ⟨hxClosure, hxU⟩)
     obtain ⟨y, hyF, hyspec⟩ :=
-      mem_closure_iff_exists_specializes_of_isClosed_constructibleTopology
-        (IsConstructible.isClosed_constructibleTopology hF) hxUClosure
+      exists_specializes_of_mem_closure_of_isClosed_constructibleTopology
+        (Topology.IsConstructible.isClosed_constructibleTopology hF) hxUClosure
     have hyspec' : (y : X) ⤳ x := (subtype_specializes_iff y xU).mp hyspec
     exact (show (y : X) ∉ E by simpa [F] using hyF) (h hyspec')
   refine Filter.mem_of_superset (isClosed_closure.isOpen_compl.mem_nhds hxNotClosure) ?_

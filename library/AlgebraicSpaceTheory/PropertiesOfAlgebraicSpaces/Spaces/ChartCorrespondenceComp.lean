@@ -2,207 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartCorrespondenceComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
 
 /-!
 # Composition of `f`-maps
 
-Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces over a scheme `S` contained in
-a big fppf site `B`.  Stacks 03G3 attaches to a sheaf of sets on the small étale site of the
-target and one on the small étale site of the source the set of *`f`-maps* between them,
-`AlgebraicGeometry.Space.FMap`, and Stacks 03G4 — `AlgebraicGeometry.Space.chartCorrespondence`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`) —
-identifies them with the
-homomorphisms into the direct image.  This file composes them:
-
-`AlgebraicGeometry.Space.FMap.comp` takes a `g`-map from `R` to `Q` and an `f`-map from `Q` to
-`P` to an `f ≫ g`-map from `R` to `P`.
-
-Composition cannot be defined chart diagram by chart diagram.  A chart diagram over `f ≫ g` is
-a commutative square built from an étale scheme chart `U` of `X` and an étale scheme chart `W`
-of `Z`, and the morphism `U ⟶ W` it carries need not factor through any étale scheme chart of
-`Y` at all: `U` is étale over `X` and `X ⟶ Y` is arbitrary, so `U` is not étale over `Y`.  What
-is true is the *iterated-limit* identification: the sections of `g_*(f_*P)` over `W` are the
-limit, over the étale scheme charts `V` of `Y` above `Y ×_Z W`, of the sections of `f_*P` over
-`V`, which are in turn the limit over the étale scheme charts of `X` above `X ×_Y V`; and that
-iterated limit is the single limit over the étale scheme charts of `X` above `X ×_Z W`, because
-`X ×_Y (Y ×_Z W) ≅ X ×_Z W`.  That last isomorphism is
-`AlgebraicGeometry.Space.spacesBaseChange_comp`, Stacks 03G2, part (2), and the composite of
-direct images it induces is `AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU`.
-So the composite `f`-map is *defined* by transporting the composite of the two homomorphisms
-into the direct images back across the chart correspondence, and the chart formula
-`AlgebraicGeometry.Space.FMap.comp_app` is a theorem.
-
-The route is the one
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean`
-takes for the structure map: transport the homomorphism to the spaces-étale site, where the
-comparison of iterated direct images becomes restriction along
-`AlgebraicGeometry.Space.spacesBaseChange_comp`, and read off chart projections there.  That
-file does it for the structure sheaf only; the transport
-`AlgebraicGeometry.Space.ranSpacesHom` below is the same construction for an arbitrary
-homomorphism into the direct image, and
-`AlgebraicGeometry.Space.structureSharpSpaces_eq_ranSpacesHom` records that it *is* the same
-construction, by `rfl`.  That `rfl` is evidence that the two agree; it does not make the
-structure-sheaf copy go away, and the implementation notes below say what paying that debt
-would take.
+Let $f : X → Y$ and $g : Y → Z$ be morphisms of algebraic spaces over $S$. This file composes a
+$g$-map from $R$ to $Q$ with an $f$-map from $Q$ to $P$, for sheaves of sets $P$, $Q$, $R$ on the
+small étale sites of $X$, $Y$, $Z$. A chart diagram over $f ≫ g$ need not factor through a chart of
+$Y$. So the composite is defined through the bijection of Tag 03G4 between $f$-maps and
+homomorphisms $Q → f_*P$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.ranSpacesHom` is a homomorphism into the direct image of sheaves of
-  sets, transported to the spaces-étale site of the target.  It is
-  `AlgebraicGeometry.Space.structureSharpSpaces` for an arbitrary homomorphism in place of the
-  structure map.
-* `AlgebraicGeometry.Space.fmapRanComp` is the homomorphism from `R` into the direct image of
-  `P` along `f ≫ g` built out of a `g`-map and an `f`-map: the homomorphism of the `g`-map,
-  followed by the direct image of the homomorphism of the `f`-map read on the spaces-étale
-  site, followed by the comparison of the iterated direct image with the direct image of the
-  composite.
-* `AlgebraicGeometry.Space.FMap.comp` is **the composite of two `f`-maps**: the `f`-map which
-  the chart correspondence of Stacks 03G4 attaches to the composite of the two homomorphisms
-  into the direct images, taken with the comparison of Stacks 03G2, part (3).  Only existing API
-  enters the definition; `AlgebraicGeometry.Space.fmapRanComp` is proof machinery, identified
-  with it by `AlgebraicGeometry.Space.fmapRan_comp`.
-* `AlgebraicGeometry.Space.ChartDiagram.comp` is the chart diagram over `f ≫ g` obtained by
-  composing the vertical scheme morphisms of a chart diagram over `f` and one over `g` sharing
-  the middle chart.
-
-The argument order is outer-first, `FMap.comp … ξ η` with `ξ` the `g`-map, matching
-`CategoryTheory.MorphismOfTopoi.comp` and `AlgebraicGeometry.RingedToposHom.comp`.  The repo's
-`f`-map composition for *topological* spaces,
-`DCAG.Sheaves.StacksFMap.compPresheaf`
-(`StacksFrontier/Topology/Sheaves/Functors/FMap/Comp.lean`),
-is inner-first; both conventions are in the repo and the topos one is followed here because the
-definition is transport of composition of direct-image homomorphisms.
+* `AlgebraicGeometry.Space.FMap.comp`: the composite of a $g$-map and an $f$-map.
+* `AlgebraicGeometry.Space.ChartDiagram.comp`: the composite of two chart diagrams with the same
+  middle chart.
+* `AlgebraicGeometry.Space.ranSpacesHom`: a homomorphism $Q → f_*P$, transported to the spaces-étale
+  site of $Y$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.FMap.comp_app`: **the chart formula for the composite.**  On a chart
-  diagram over `f ≫ g` which *does* factor through an étale scheme chart of `Y`, the composite
-  `f`-map is the composite of the two components.  This is the sense in which
-  `AlgebraicGeometry.Space.FMap.comp` is composition of maps of sections.  It is *not* a
-  characterization — see `AlgebraicGeometry.Space.FMap.comp_unique`.
-* `AlgebraicGeometry.Space.fmapRan_comp`: **the composite `f`-map, read in the Kan-extension
-  picture, is `AlgebraicGeometry.Space.fmapRanComp`.**  This is the substantive half of the
-  compatibility of Stacks 03G4 with composition — the half the chart formula is computed from —
-  the other half, `AlgebraicGeometry.Space.fmapDirectImageEquiv_comp`, being how the composite
-  is defined.
-* `AlgebraicGeometry.Space.FMap.comp_unique`: the composite is the *only* `f ≫ g`-map whose
-  homomorphism into the direct image is that composite.  This, and not the chart formula, is
-  what pins the composite down: the chart diagrams that factor through `Y` do not exhaust the
-  index category, so `AlgebraicGeometry.Space.FMap.comp_app` determines only some of the chart
-  projections.
-* `AlgebraicGeometry.Space.ranSpacesHom_app_ranProj`: a chart projection of the transported
-  homomorphism is the homomorphism read on the chart.  This is
-  `AlgebraicGeometry.Space.structureSharpSpaces_app_chart` for an arbitrary homomorphism,
-  composed with naturality.
-* `AlgebraicGeometry.Space.ranProj_ranSpacesHom_comp`: the chart projection of the composite, at an
-  étale scheme chart of `X` above `X ×_Z W` coming from a chart of `Y` above `Y ×_Z W`, is the
-  iterated chart projection.  This is the iterated-limit identification in the form the chart
-  formula needs.
-* `AlgebraicGeometry.Space.chartLift_chartDiagram_comp`: the cartesian form of a composed chart
-  diagram is the composite of the cartesian forms, through
-  `AlgebraicGeometry.Space.chartBaseChangeComp`.  This is the chart-diagram counterpart of
-  `AlgebraicGeometry.Space.chartBaseChangeMap_comp_chart`.
+* `AlgebraicGeometry.Space.FMap.comp_app`: on a composite of chart diagrams, the composite $f$-map
+  is the composite of the two components.
+* `AlgebraicGeometry.Space.fmapDirectImageEquiv_comp`, `AlgebraicGeometry.Space.FMap.comp_unique`:
+  the composite is the only $(f ≫ g)$-map whose homomorphism is $R → g_*Q → g_*f_*P → (f ≫ g)_*P$.
+* `AlgebraicGeometry.Space.fmapRan_comp`: the same homomorphism in terms of right Kan extensions.
 
 ## Implementation notes
 
-The pointwise-limit apparatus used here is the one of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean`
-(`AlgebraicGeometry.Space.ranProj`, `ranProj_map`, `ranProj_app_apply`); no fourth copy is
-made.  The `ranChartCone` copy of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean` is
-unavoidable in two places,
-both because the existing statements are phrased with it: `AlgebraicGeometry.Space.fmapRanApp_π`,
-which is what computes a chart projection of the homomorphism of an `f`-map, and
-`AlgebraicGeometry.Space.ranChartCone_π_congr`, which transports a chart projection along an
-equality of indices and has no `ranProj` counterpart.  The two copies are interchanged by
-`AlgebraicGeometry.Space.ranProj_app_apply`, and that is the only bridge used.
-
-`AlgebraicGeometry.Space.ranSpacesHom_comp_formula` subsumes
-`AlgebraicGeometry.Space.forgetRing_comp_structure_formula`, which is its case of the structure
-map, exactly as `AlgebraicGeometry.Space.ranSpacesHom` subsumes
-`AlgebraicGeometry.Space.structureSharpSpaces` (both checked by instantiating at the structure
-map).
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean` is
-not edited
-here, so the structure-sheaf copies coexist with these.
-
-There is a cheaper way to pay that debt than generalizing by hand, and it is worth recording.
-`AlgebraicGeometry.Space.ranSpacesHom` is
-`AlgebraicGeometry.Space.presentationComparison`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`)
-composed with the direct image
-of the Kan-extension comparison, *provided* that declaration's hypothesis `i : P ≅ …` is relaxed
-to a plain homomorphism `i : P ⟶ …`; `ψ` already has that type on the nose, since
-`AlgebraicGeometry.Space.smallEtaleDirectImage` is definitionally the conjugated spaces-étale
-direct image.  The relaxation is free all the way down:
-`AlgebraicGeometry.Space.counit_comp_presentation` and
-`CategoryTheory.Equivalence.counit_comp_hom_eq_map_rightAdjointUniq` both go through unchanged,
-because neither proof uses `i.inv` — the second consumes `i.hom` only, through
-`e.counit.naturality i.hom`.  With that done, `AlgebraicGeometry.Space.ranSpacesHom` loses its
-own proof apparatus (`AlgebraicGeometry.Space.restriction_map_ranSpacesHom` becomes a short
-corollary of the relaxed `counit_comp_presentation`), and the six structure-sheaf declarations
-of `SmallEtaleStructureMapComp.lean` between `structureSharpSpacesAux` and
-`forgetRing_comp_structure_formula` can be retired in favour of the general ones.  That is a
-cross-file refactor of two cited files and is deliberately not done here.
-
-Two elaboration constraints shape the proofs.  First, the sections of the right
-Kan extension have two spellings — `((comparisonFunctor B S hS X).op.ran.obj P.obj).obj (op A)`
-and `((smallEtaleComparisonRan B S hS X).obj P).obj.obj (op A)` — which are definitionally
-equal but *not* equal at `implicit` transparency, since `sheafPushforwardCocontinuous` is
-semireducible.  A `rw` whose motive crosses that boundary fails with "the target expression is
-not type-correct under the `implicit` transparency level", so every lemma below is stated in
-one spelling throughout and the boundary is crossed only by term application or a closing
-`rfl`.  Second, and for the same reason, a `congrArg`/`Eq.trans` chain crossing the boundary
-sends the elaborator into a non-terminating `whnf`, while the *same* step written as a `rw` in
-tactic mode succeeds immediately: `AlgebraicGeometry.Space.ranSpacesHom_app_ranProj` is an
-instance of this, and it is why these proofs are tactic proofs where the structure-map file
-uses term-mode chains.
-
-What is *not* proved here is associativity of `AlgebraicGeometry.Space.FMap.comp`.  It reduces,
-through `AlgebraicGeometry.Space.fmapDirectImageEquiv_comp`, to the associativity coherence of
-the geometric comparison of Stacks 03G2, part (3), and that coherence **is** proved:
-`AlgebraicGeometry.Space.smallToposMorphism_comp_assoc`
-(`StacksFrontier/AlgebraicGeometry/Spaces/SpacesBaseChangeAssoc.lean`) carries
-`@[stacks 03G2 "part (3), associativity of the composition isomorphism"]`.  What is missing is
-only its transcription from `Type (u + 1)` to `Type u`, the universe at which a ringed topos
-declares its underlying topos — the same transcription
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` is of
-`AlgebraicGeometry.Space.smallToposMorphism_comp`, and which the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleRingedToposHom.lean`
-describe as "the proof is
-the same, the sheaf universe playing no role in it".  So associativity is reachable and not
-blocked.  (The implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModuleCompIso.lean` say
-that coherence is
-"not proved anywhere in this development"; it is in fact proved, as
-`smallToposMorphism_comp_assoc`.)
-
-No declaration here carries a `@[stacks]` attribute, and that is deliberate.  What Stacks 03G4
-asserts is the two bijections together with their characterization on chart sections, and all
-of that is proved in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`:
-`AlgebraicGeometry.Space.chartCorrespondence` carries
-`@[stacks 03G4 "f-maps are exactly maps into the direct image"]` and bundles the bijection with
-`AlgebraicGeometry.Space.IsChartCorrespondence`, proved by
-`AlgebraicGeometry.Space.fmapDirectImageEquiv_isChartCorrespondence`, and
-`AlgebraicGeometry.Space.fmapInverseImageEquiv` carries
-`@[stacks 03G4 "f-maps are exactly maps out of the inverse image"]`.  Composition of `f`-maps
-is not among the assertions of that tag, and the composition law of Stacks 03G8 is separately
-proved and tagged at `AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_fSharp`.  This file
-is the infrastructure between the two, and what Stacks 03LU's composition fields consume.
+The sections of the right Kan extension have two spellings that agree by definition but not at
+implicit transparency. Each lemma uses one of them.
 
 ## References
 
 * [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
 * [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
 @[expose] public section
@@ -218,13 +61,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### A homomorphism into the direct image, transported to the spaces-étale site -/
 
-/-- A homomorphism `ψ : Q ⟶ f_*P` of sheaves of sets on the small étale site of `Y`, transported
-to the spaces-étale site of `Y`: read through the quasi-inverse of the comparison equivalence of
-Stacks 03G1, with the Kan-extension form of that quasi-inverse on both sides.
-
-This is `AlgebraicGeometry.Space.structureSharpSpaces` with the structure map replaced by an
-arbitrary homomorphism; `AlgebraicGeometry.Space.structureSharpSpaces_eq_ranSpacesHom` records that
-it is the same construction. -/
+/-- The homomorphism on the spaces-étale site of $Y$ that corresponds to a homomorphism `ψ : Q ⟶
+f_*P` of sheaves of sets on the small étale site of $Y$ under the equivalence of Tag 03G1, with
+values in right Kan extensions. -/
 noncomputable def ranSpacesHom (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -238,14 +77,8 @@ noncomputable def ranSpacesHom (f : X ⟶ Y)
           ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj P))) ≫
     (spacesDirectImage B S hS f).map ((smallEtaleComparisonRanIso B S hS X).hom.app P)
 
-/-- Restricting the transported homomorphism along the comparison functor of Stacks 03G1 gives
-back the homomorphism, read through the counit of the Kan-extension adjunction and the
-Kan-extension form of the direct image.
-
-This is `AlgebraicGeometry.Space.restriction_map_structureSharpSpaces` for an arbitrary
-homomorphism; the two ingredients are
-`AlgebraicGeometry.Space.restriction_map_unitIso_inv` and
-`AlgebraicGeometry.Space.restriction_map_ranIso_inv_comp_counitIso`. -/
+/-- The restriction of `AlgebraicGeometry.Space.ranSpacesHom` to the small étale site is the given
+homomorphism, up to the counit of the Kan extension and the comparison of direct images. -/
 theorem restriction_map_ranSpacesHom (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -276,11 +109,8 @@ theorem restriction_map_ranSpacesHom (f : X ⟶ Y)
     (rfl : ψ ≫ (smallEtaleDirectImageRanIso B S hS f).hom.app P =
       ψ ≫ (smallEtaleDirectImageRanIso B S hS f).hom.app P))
 
-/-- On sections over an étale scheme chart of `Y`, the transported homomorphism is the
-homomorphism itself, precomposed with the counit of the Kan-extension adjunction.
-
-This is `AlgebraicGeometry.Space.structureSharpSpaces_app_chart` for an arbitrary
-homomorphism. -/
+/-- On sections over an étale chart of $Y$, the transported homomorphism is the given one after the
+counit of the Kan extension. -/
 theorem ranSpacesHom_app_chart (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -292,12 +122,8 @@ theorem ranSpacesHom_app_chart (f : X ⟶ Y)
         (((comparisonAdjunction B S hS Y).counit.app Q).hom.app (op V) q) :=
   congrArg (fun m ↦ m.hom.app (op V) q) (restriction_map_ranSpacesHom B S hS f P Q ψ)
 
-/-- Restricting a section of the right Kan extension to an étale scheme chart above its object
-and applying the transported homomorphism there is applying the homomorphism to the chart
-projection of the section.
-
-This is `AlgebraicGeometry.Space.ranSpacesHom_app_chart` combined with naturality of the
-transported homomorphism. -/
+/-- The restriction to an étale chart over $A$ of the image of a section under the transported
+homomorphism is the image of its chart projection under the given homomorphism. -/
 theorem ranSpacesHom_app_ranProj (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -313,8 +139,8 @@ theorem ranSpacesHom_app_ranProj (f : X ⟶ Y)
   exact ranSpacesHom_app_chart B S hS f P Q ψ j.right.unop
     (((smallEtaleComparisonRan B S hS Y).obj Q).obj.map j.hom σ)
 
-/-- The homomorphism into the direct image of an `f`-map, read against the Kan-extension form of
-the direct image. -/
+/-- The homomorphism $Q → f_*P$ of an $f$-map, followed by the comparison with the Kan extension
+form of the direct image, is `AlgebraicGeometry.Space.fmapRan`. -/
 theorem fmapDirectImageEquiv_comp_ranIso (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -328,11 +154,8 @@ theorem fmapDirectImageEquiv_comp_ranIso (f : X ⟶ Y)
 
 /-! ### The composite homomorphism into the direct image -/
 
-/-- The homomorphism from `R` into the direct image of `P` along `f ≫ g` attached to a `g`-map
-from `R` to `Q` and an `f`-map from `Q` to `P`: the homomorphism of the `g`-map, followed by the
-spaces-étale direct image along `g` of the transported homomorphism of the `f`-map, followed by
-the comparison `AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU` of the iterated
-cartesian direct image with the direct image of the composite. -/
+/-- The homomorphism from $R$ to the direct image of $P$ along $f ≫ g$ given by a $g$-map from $R$
+to $Q$ and an $f$-map from $Q$ to $P$, in terms of right Kan extensions. -/
 noncomputable def fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -344,30 +167,12 @@ noncomputable def fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
     (smallEtaleComparisonRestriction B S hS Z).map
       ((spacesDirectImage B S hS g).map
           (ranSpacesHom B S hS f P Q (fmapDirectImageEquiv B S hS f P Q η)) ≫
-        (spacesBaseChange_pushforward_compTypeU B S hS f g).hom.app
+        (spacesBaseChangePushforwardCompTypeU B S hS f g).hom.app
           ((smallEtaleComparisonRan B S hS X).obj P))
 
-/-- **The composite of a `g`-map and an `f`-map**: the `f ≫ g`-map which the chart
-correspondence of Stacks 03G4 attaches to the composite
-
-`R ⟶ g_*Q ⟶ g_*(f_*P) ⟶ (f ≫ g)_*P`
-
-of the two homomorphisms into the direct images, the last arrow being the comparison of
-Stacks 03G2, part (3).
-
-It cannot be given chart diagram by chart diagram — the vertical morphism of a chart diagram
-over `f ≫ g` need not factor through an étale scheme chart of `Y` — but on the chart diagrams
-that do factor it is the composite of the components, which is
-`AlgebraicGeometry.Space.FMap.comp_app`.
-
-This carries no `@[stacks]` attribute: it is not one of the assertions of Stacks 03G4, which are
-the two bijections and their characterization on chart sections, all proved in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`.  Nor
-does it on its own
-discharge the composition fields of `AlgebraicGeometry.Space.ModuleImageData` (Stacks 03LU):
-those want a `AlgebraicGeometry.Space.ModuleFMap`, whose additivity and semilinearity are
-required at *every* chart diagram, while `AlgebraicGeometry.Space.FMap.comp_app` covers only the
-ones that factor through `Y`.  This is the underlying map of sets of that composite. -/
+/-- The composite of a $g$-map and an $f$-map: the $(f ≫ g)$-map that corresponds, by Tag 03G4, to
+the composite $R → g_*Q → g_*f_*P → (f ≫ g)_*P$, where the last arrow is the comparison of Tag 03G2
+(3). -/
 noncomputable def FMap.comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -378,34 +183,28 @@ noncomputable def FMap.comp (f : X ⟶ Y) (g : Y ⟶ Z)
   (fmapDirectImageEquiv B S hS (f ≫ g) P R).symm
     (fmapDirectImageEquiv B S hS g Q R ξ ≫
       (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
-      (smallToposMorphismTypeU_comp B S hS f g).hom.app P)
+      (smallToposMorphismTypeUComp B S hS f g).hom.app P)
 
 /-! ### The iterated-limit identification -/
 
-/-- Cancelling the comparison of base changes inside the right Kan extension: the two
-restrictions along the two directions of `AlgebraicGeometry.Space.spacesBaseChange_comp` undo
-each other.  This is the elementwise form of `CategoryTheory.Iso.map_inv_hom_id`, of which
-Mathlib has no `_apply` variant; the same cancellation appears inline in the proof of
-`AlgebraicGeometry.Space.structureSharpRanSet_comp`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean`).
--/
+/-- In the right Kan extension, the restrictions along the two directions of
+`AlgebraicGeometry.Space.spacesBaseChangeComp` are inverse to each other. -/
 theorem ranMap_spacesBaseChange_comp_cancel (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
     (τ : ((comparisonFunctor B S hS X).op.ran.obj P.obj).obj
       (op ((spacesBaseChange B S hS f).functor.obj (chartBaseChange B S hS g W)))) :
     ((comparisonFunctor B S hS X).op.ran.obj P.obj).map
-        ((spacesBaseChange_comp B S hS f g).hom.app
+        ((spacesBaseChangeComp B S hS f g).hom.app
           ((comparisonFunctor B S hS Z).obj W)).op
         (((comparisonFunctor B S hS X).op.ran.obj P.obj).map
-          ((spacesBaseChange_comp B S hS f g).inv.app
+          ((spacesBaseChangeComp B S hS f g).inv.app
             ((comparisonFunctor B S hS Z).obj W)).op τ) = τ := by
   rw [← Functor.map_comp_apply, ← op_comp, Iso.hom_inv_id_app, op_id,
     CategoryTheory.Functor.map_id]
   rfl
 
-/-- Restricting a section of the right Kan extension along
-`AlgebraicGeometry.Space.chartBaseChangeComp` undoes the comparison of base changes: only the
-cartesian direct image of the chart morphism of `Y` is left. -/
+/-- Restriction along `AlgebraicGeometry.Space.chartBaseChangeComp` after the comparison of base
+changes is restriction along the base change of the chart morphism of $Y$. -/
 theorem ranMap_chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
@@ -414,15 +213,14 @@ theorem ranMap_chartBaseChangeComp (f : X ⟶ Y) (g : Y ⟶ Z)
     ((comparisonFunctor B S hS X).op.ran.obj P.obj).map
         (chartBaseChangeComp B S hS f g W j).op
         (((comparisonFunctor B S hS X).op.ran.obj P.obj).map
-          ((spacesBaseChange_comp B S hS f g).inv.app
+          ((spacesBaseChangeComp B S hS f g).inv.app
             ((comparisonFunctor B S hS Z).obj W)).op τ) =
       ((comparisonFunctor B S hS X).op.ran.obj P.obj).map
         ((spacesBaseChange B S hS f).functor.map j.hom.unop).op τ := by
   rw [chartBaseChangeComp, op_comp, Functor.map_comp_apply, ranMap_spacesBaseChange_comp_cancel]
 
-/-- The chart projection, at an étale scheme chart of `X` above `X ×_Z W` which comes from a
-chart of `Y` above `Y ×_Z W` by `AlgebraicGeometry.Space.chartBaseChangeComp`, of a section
-produced by the comparison of base changes is the iterated chart projection. -/
+/-- The projection to a chart of $X$ over $X ×_Z W$ that comes from a chart of $Y$ over $Y ×_Z W$ is
+the iterated projection. -/
 theorem ranProj_spacesBaseChange_comp_inv (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
     (j : StructuredArrow (op (chartBaseChange B S hS g W)) (comparisonFunctor B S hS Y).op)
@@ -433,7 +231,7 @@ theorem ranProj_spacesBaseChange_comp_inv (f : X ⟶ Y) (g : Y ⟶ Z)
     (ranProj B S hS X (chartBaseChange B S hS (f ≫ g) W)
           (StructuredArrow.mk ((chartBaseChangeComp B S hS f g W j).op ≫ k.hom))).app P
         (((comparisonFunctor B S hS X).op.ran.obj P.obj).map
-          ((spacesBaseChange_comp B S hS f g).inv.app
+          ((spacesBaseChangeComp B S hS f g).inv.app
             ((comparisonFunctor B S hS Z).obj W)).op τ) =
       (ranProj B S hS X (chartBaseChange B S hS f j.right.unop) k).app P
         (((comparisonFunctor B S hS X).op.ran.obj P.obj).map
@@ -441,14 +239,9 @@ theorem ranProj_spacesBaseChange_comp_inv (f : X ⟶ Y) (g : Y ⟶ Z)
   rw [← ranProj_map B S hS X (chartBaseChangeComp B S hS f g W j) P k,
     ranMap_chartBaseChangeComp]
 
-/-- **The iterated limit is the single limit.** The chart projection of the transported
-homomorphism, followed by the comparison of base changes, at an étale scheme chart of `X` above
-`X ×_Z W` coming from a chart `j` of `Y` above `Y ×_Z W`, is the homomorphism applied to the
-chart projection at `j`.
-
-This is what replaces the identification of the iterated limit over the charts of `Y` and then
-of `X` with the single limit over the charts of `X`: it needs no refinement of charts, only
-`AlgebraicGeometry.Space.spacesBaseChange_comp`. -/
+/-- The projection of the transported homomorphism, after the comparison of base changes, to a chart
+of $X$ over $X ×_Z W$ that comes from a chart `j` of $Y$ over $Y ×_Z W$ is the given homomorphism
+applied to the projection to `j`. -/
 theorem ranProj_ranSpacesHom_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -461,7 +254,7 @@ theorem ranProj_ranSpacesHom_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (ranProj B S hS X (chartBaseChange B S hS (f ≫ g) W)
           (StructuredArrow.mk ((chartBaseChangeComp B S hS f g W j).op ≫ k.hom))).app P
         (((comparisonFunctor B S hS X).op.ran.obj P.obj).map
-          ((spacesBaseChange_comp B S hS f g).inv.app
+          ((spacesBaseChangeComp B S hS f g).inv.app
             ((comparisonFunctor B S hS Z).obj W)).op
           ((ranSpacesHom B S hS f P Q ψ).hom.app
             (op (chartBaseChange B S hS g W)) σ)) =
@@ -473,8 +266,8 @@ theorem ranProj_ranSpacesHom_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     ← ranSpacesHom_app_ranProj B S hS f P Q ψ (chartBaseChange B S hS g W) j σ]
   rfl
 
-/-- The chart projection of the section `fmapRanApp` of an `f`-map is the component of the
-`f`-map at the chart diagram of the index. -/
+/-- The projection of the section `fmapRanApp` of an $f$-map to a chart is the component of the
+$f$-map at the chart diagram of that chart. -/
 private theorem ranProj_fmapRanApp (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -486,10 +279,8 @@ private theorem ranProj_fmapRanApp (f : X ⟶ Y)
   (ranProj_app_apply B S hS X (chartBaseChange B S hS f V) P j _).trans
     (fmapRanApp_π B S hS f P Q ξ V j s)
 
-/-- The chart projection of `AlgebraicGeometry.Space.fmapRanComp`, at an étale scheme chart of
-`X` above `X ×_Z W` coming from a chart `j` of `Y` above `Y ×_Z W`, is the component of the
-`f`-map at the chart diagram of the first, applied to the component of the `g`-map at the chart
-diagram of `j`. -/
+/-- The projection of `AlgebraicGeometry.Space.fmapRanComp` to a chart of $X$ that comes from a
+chart `j` of $Y$ is the component of the $f$-map applied to the component of the $g$-map at `j`. -/
 theorem ranProj_fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -510,25 +301,20 @@ theorem ranProj_fmapRanComp (f : X ⟶ Y) (g : Y ⟶ Z)
   rw [fmapDirectImageEquiv_comp_ranIso, ranProj_fmapRanApp B S hS g Q R ξ W j s]
   exact ranProj_fmapRanApp B S hS f P Q η j.right.unop k _
 
-/-! ### The composite against the chart correspondence -/
+/-! ### The composite and the bijection of Tag 03G4 -/
 
-/-- The composite of the two homomorphisms into the direct images, with the Kan-extension
-comparisons absorbed, is `AlgebraicGeometry.Space.fmapRanComp`.
-
-This is `AlgebraicGeometry.Space.forgetRing_comp_structure_formula` for an arbitrary
-homomorphism in place of the structure map: naturality of the comparison
-`AlgebraicGeometry.Space.spacesBaseChange_pushforward_compTypeU` and nothing else. -/
+/-- The homomorphism $g_*Q → g_*f_*P → (f ≫ g)_*P$, in terms of right Kan extensions. -/
 theorem ranSpacesHom_comp_formula (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
     (ψ : Q ⟶ (smallEtaleDirectImage B S hS f).obj P) :
     (smallEtaleDirectImageRanIso B S hS g).inv.app Q ≫
         (smallEtaleDirectImage B S hS g).map ψ ≫
-        (smallToposMorphismTypeU_comp B S hS f g).hom.app P ≫
+        (smallToposMorphismTypeUComp B S hS f g).hom.app P ≫
         (smallEtaleDirectImageRanIso B S hS (f ≫ g)).hom.app P =
       (smallEtaleComparisonRestriction B S hS Z).map
         ((spacesDirectImage B S hS g).map (ranSpacesHom B S hS f P Q ψ) ≫
-          (spacesBaseChange_pushforward_compTypeU B S hS f g).hom.app
+          (spacesBaseChangePushforwardCompTypeU B S hS f g).hom.app
             ((smallEtaleComparisonRan B S hS X).obj P)) :=
   congrArg (fun m ↦ (smallEtaleComparisonRestriction B S hS Z).map
       ((spacesDirectImage B S hS g).map
@@ -539,22 +325,11 @@ theorem ranSpacesHom_comp_formula (f : X ⟶ Y) (g : Y ⟶ Z)
           ((smallEtaleComparisonRestriction B S hS Y).asEquivalence.unitIso.inv.app
             ((spacesDirectImage B S hS f).obj
               ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj P))) ≫ m))
-    ((spacesBaseChange_pushforward_compTypeU B S hS f g).hom.naturality
+    ((spacesBaseChangePushforwardCompTypeU B S hS f g).hom.naturality
       ((smallEtaleComparisonRanIso B S hS X).hom.app P)).symm
 
-/-- **The chart correspondence of Stacks 03G4 is compatible with composition.** The
-homomorphism into the direct image attached to the composite of a `g`-map and an `f`-map is the
-composite of the two homomorphisms, followed by the comparison of Stacks 03G2, part (3), of the
-iterated direct image with the direct image of the composite.
-
-That comparison is `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`, which
-`AlgebraicGeometry.Space.compToposPushforwardIso`
-(`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardComp.lean`) also names, and
-which `AlgebraicGeometry.Space.smallEtaleRingedToposHom_compRingIso_isCartesianComposition`
-identifies as the one induced by cartesian composition.  This is how
-`AlgebraicGeometry.Space.FMap.comp` is defined, so the content of composition sits in
-`AlgebraicGeometry.Space.fmapRan_comp` and
-`AlgebraicGeometry.Space.FMap.comp_app` instead. -/
+/-- The homomorphism of the composite of a $g$-map and an $f$-map is the composite $R → g_*Q →
+g_*f_*P → (f ≫ g)_*P$ of their homomorphisms and the comparison of Tag 03G2 (3). -/
 theorem fmapDirectImageEquiv_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -564,17 +339,11 @@ theorem fmapDirectImageEquiv_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     fmapDirectImageEquiv B S hS (f ≫ g) P R (FMap.comp B S hS f g P Q R ξ η) =
       fmapDirectImageEquiv B S hS g Q R ξ ≫
         (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
-        (smallToposMorphismTypeU_comp B S hS f g).hom.app P :=
+        (smallToposMorphismTypeUComp B S hS f g).hom.app P :=
   (fmapDirectImageEquiv B S hS (f ≫ g) P R).apply_symm_apply _
 
-/-- **The composite in the Kan-extension picture.** The homomorphism into the Kan-extension
-form of the direct image attached to the composite `f`-map is
-`AlgebraicGeometry.Space.fmapRanComp`: the homomorphism of the `g`-map, followed by the
-spaces-étale direct image along `g` of the transported homomorphism of the `f`-map, followed by
-the cartesian comparison.
-
-This is where the passage between the two pictures happens, and it is what the chart formula
-`AlgebraicGeometry.Space.FMap.comp_app` reads chart projections off. -/
+/-- In terms of right Kan extensions, the homomorphism of the composite is
+`AlgebraicGeometry.Space.fmapRanComp`. -/
 theorem fmapRan_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -591,10 +360,7 @@ theorem fmapRan_comp (f : X ⟶ Y) (g : Y ⟶ Z)
   exact congrArg (fun m ↦ fmapRan B S hS g Q R ξ ≫ m)
     (ranSpacesHom_comp_formula B S hS f g P Q (fmapDirectImageEquiv B S hS f P Q η))
 
-/-- `AlgebraicGeometry.Space.FMap.comp` is the `f`-map which
-`AlgebraicGeometry.Space.ranFmap` attaches to `AlgebraicGeometry.Space.fmapRanComp`.  This is
-`AlgebraicGeometry.Space.fmapRan_comp` read through the bijection, and it is what lets the chart
-formula be computed from `AlgebraicGeometry.Space.ranProj_fmapRanComp`. -/
+/-- The composite is the $(f ≫ g)$-map of `AlgebraicGeometry.Space.fmapRanComp`. -/
 theorem FMap.comp_eq_ranFmap (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -608,9 +374,8 @@ theorem FMap.comp_eq_ranFmap (f : X ⟶ Y) (g : Y ⟶ Z)
       ((fmapRanEquiv B S hS (f ≫ g) P R).apply_symm_apply
         (fmapRanComp B S hS f g P Q R ξ η)).symm)
 
-/-- `AlgebraicGeometry.Space.FMap.comp` is the *only* `f ≫ g`-map whose homomorphism into the
-direct image is the composite of the two homomorphisms: the chart correspondence of Stacks 03G4
-is a bijection, so this makes the composite a characterization rather than a choice. -/
+/-- The composite is the only $(f ≫ g)$-map whose homomorphism is the composite of the two
+homomorphisms and the comparison of Tag 03G2 (3). -/
 theorem FMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
@@ -621,7 +386,7 @@ theorem FMap.comp_unique (f : X ⟶ Y) (g : Y ⟶ Z)
     (h : fmapDirectImageEquiv B S hS (f ≫ g) P R θ =
       fmapDirectImageEquiv B S hS g Q R ξ ≫
         (smallEtaleDirectImage B S hS g).map (fmapDirectImageEquiv B S hS f P Q η) ≫
-        (smallToposMorphismTypeU_comp B S hS f g).hom.app P) :
+        (smallToposMorphismTypeUComp B S hS f g).hom.app P) :
     θ = FMap.comp B S hS f g P Q R ξ η :=
   (fmapDirectImageEquiv B S hS (f ≫ g) P R).injective
     (h.trans (fmapDirectImageEquiv_comp B S hS f g P Q R ξ η).symm)
@@ -637,17 +402,8 @@ variable (f : X ⟶ Y) (g : Y ⟶ Z)
     (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
     (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
 
-/-- The chart diagram over `f ≫ g` obtained by composing the vertical scheme morphisms of a
-chart diagram over `f` and a chart diagram over `g` whose source chart is the target chart of
-the first.
-
-The two diagrams are given unbundled, by their charts and vertical morphisms, rather than as two
-`AlgebraicGeometry.Space.ChartDiagram`s with an equality of middle charts: the bundled form would
-force a transport, and `AlgebraicGeometry.Space.FMap.comp_app` consumes the unbundled form.  This
-is chart-diagram API and belongs beside `AlgebraicGeometry.Space.ChartDiagram.ext`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`); it is
-here only because that
-file is not edited. -/
+/-- The chart diagram over $f ≫ g$ made of a chart diagram over $f$ and one over $g$ with the same
+middle chart, both given by their charts and vertical morphisms. -/
 def ChartDiagram.comp : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom where
   U := U
   V := W
@@ -657,16 +413,8 @@ def ChartDiagram.comp : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom where
     rw [← Category.assoc, ha, Category.assoc, hb, CategoryTheory.Functor.map_comp,
       Category.assoc]
 
-/-- **The cartesian form of a composed chart diagram.** It is the cartesian form of the chart
-diagram over `f`, followed by the chart of `X` above `X ×_Z W` which the cartesian form of the
-chart diagram over `g` determines.
-
-This is the chart-diagram counterpart of
-`AlgebraicGeometry.Space.chartBaseChangeMap_comp_chart`, and it is proved the same way: both
-sides are morphisms to `X ×_Z W` over `X` whose composite with the cartesian projection is the
-Yoneda morphism of the composed diagram, by
-`AlgebraicGeometry.Space.spacesBaseChange_comp_projection` and the two
-`AlgebraicGeometry.Space.chartLift_projection`s. -/
+/-- The morphism from a chart to the base change along $f ≫ g$ given by a composite of chart
+diagrams is the composite of the morphisms given by the two diagrams. -/
 theorem chartLift_chartDiagram_comp :
     chartLift B S hS (f ≫ g) (ChartDiagram.comp B S hS f g a b ha hb) =
       chartLift B S hS f ⟨U, V, a, ha⟩ ≫
@@ -697,9 +445,8 @@ theorem chartLift_chartDiagram_comp :
         chartDiagramSpaceMap B S hS g ⟨V, W, b, hb⟩ := key.trans key2
   exact (congrArg (fun q ↦ q.hom) key3).trans (yoneda.map_comp a b).symm
 
-/-- The index of the limit cone named by a composed chart diagram is the composite index: the
-chart of `X` above `X ×_Y V` named by the chart diagram over `f`, followed by the chart of `X`
-above `X ×_Z W` which the chart diagram over `g` determines. -/
+/-- The index of the limit given by a composite of chart diagrams is the composite of the two
+indices. -/
 theorem indexOfChartDiagram_chartDiagram_comp :
     indexOfChartDiagram B S hS (f ≫ g) (ChartDiagram.comp B S hS f g a b ha hb) =
       StructuredArrow.mk ((chartBaseChangeComp B S hS f g W
@@ -709,16 +456,8 @@ theorem indexOfChartDiagram_chartDiagram_comp :
     ((congrArg Quiver.Hom.op (chartLift_chartDiagram_comp B S hS f g a b ha hb)).trans
       op_comp)
 
-/-- **The chart formula for the composite `f`-map.** On a chart diagram over `f ≫ g` whose
-vertical scheme morphism factors through an étale scheme chart `V` of `Y`,
-compatibly with the two structure morphisms, the composite `f`-map is the composite of the
-component of the `f`-map at the lower diagram and the component of the `g`-map at the upper
-one.
-
-So `AlgebraicGeometry.Space.FMap.comp` is composition of maps of sections wherever composition
-of maps of sections makes sense; on a chart diagram that does not factor it is still defined,
-by the iterated-limit identification
-`AlgebraicGeometry.Space.ranProj_ranSpacesHom_comp`. -/
+/-- On a composite of a chart diagram over $f$ and one over $g$, the composite of a $g$-map and an
+$f$-map is the composite of their components. -/
 theorem FMap.comp_app
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))

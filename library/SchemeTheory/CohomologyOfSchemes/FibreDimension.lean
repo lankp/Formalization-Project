@@ -5,14 +5,38 @@ Authors: Pat Lank
 -/
 module
 
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Lichtenbaum.ProperComponent
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.Tags.Attribute
-import SchemeTheory.AlgebraicAndFormalGeometry.CompletionProper.ClosedImmersionCompletion
-import SchemeTheory.CohomologyOfSchemes.AffineBase
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionRelativeLeray.Basic
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.UpperSemicontinuity
-import SchemeTheory.PropertiesOfSchemes.NoetherianClosedPoints
 public import SchemeTheory.Schemes.ModuleGlobalSections
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Lichtenbaum.ProperComponent
+import Preliminaries.Categories.FiberedCategory.OfPresheaf
+import Preliminaries.Categories.FiberedInGroupoids.Representability.Criterion
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.ModulesOnSites.Sheaf.SliceScalarRestriction
+import Preliminaries.ModulesOnSites.Sheaf.TensorFiniteness
+import SchemeTheory.AlgebraicAndFormalGeometry.CoherentAdicSystem.Cokernel
+import SchemeTheory.ChowHomologyAndChernClasses.Modules.FiniteLocallyFree
+import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
+import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.Descent.FiniteLocallyFree.FpqcLocalAtTarget
+import SchemeTheory.Divisors.InvertiblePullbackFlat.Stalks
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.MoreOnFlatness.EssentialFinitePresentation
+import SchemeTheory.MoreOnFlatness.Etale.LiftAcrossClosedImmersion
+import SchemeTheory.MoreOnMorphisms.Flatness.ThickeningBaseChange
+import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Filtration
+import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Stability
+import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Affine.Basic
+import SchemeTheory.MorphismsOfSchemes.Unramified.FiberCriterion
+import SchemeTheory.PropertiesOfSchemes.NoetherianClosedPoints
+import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.LocalSections
 import SchemeTheory.Schemes.ResidueField
 import SchemeTheory.Varieties.ClosurePointDimension
 
@@ -137,11 +161,11 @@ theorem fiberDimension_le_of_isZero_rightDerived_pushforward {V S : Scheme.{u}} 
     inferInstanceAs (IsClosedImmersion (pullback.fst g (S.fromSpecResidueField t)))
   have : IsLocallyNoetherian V := LocallyOfFiniteType.isLocallyNoetherian g
   have : IsLocallyNoetherian (g.fiber t) := LocallyOfFiniteType.isLocallyNoetherian p
-  have : G.IsQuasicoherent := isQuasicoherent_of_isCoherent G
+  have : G.IsQuasicoherent := SheafOfModules.isQuasicoherent_of_isCoherent G
   refine hGe (isZero_rightDerived_moduleGlobalSections_of_comp p (S.fromSpecResidueField t) G ?_)
   have hsq : g.fiberι t ≫ g = p ≫ S.fromSpecResidueField t := pullback.condition
   rw [← hsq,
     ← DCAG.AlgebraicGeometry.ClosedImmersionRelativeLeray.isZero_rightDerived_pushforward_iff]
-  exact h _ (DCAG.Algebraization.isCoherent_pushforward_closedImmersion (g.fiberι t) G) e hde
+  exact h _ (AlgebraicGeometry.isCoherent_pushforward_of_isClosedImmersion (g.fiberι t) G) e hde
 
 end AlgebraicGeometry

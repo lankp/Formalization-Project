@@ -2,63 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/MinimalFibreDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteFlatChartRepresentable
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeClosedStratification
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenFiltrationSeparatedNeighbourhoods
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteMorphismSeparated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImageRepresentableInduction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceDeterminedByPoints
+public import SchemeTheory.ConstructionsOfSchemes.RelativeDifferentialStalk.PullbackMono
 
 /-!
-# The minimal fibre degree of a chart, and the open locus on which it is attained
-
-The proof of Stacks 089J, Chow's lemma for algebraic spaces, begins by choosing a surjective
-étale chart `W ⟶ X` of the algebraic space with universally bounded fibres, taking the *least*
-bound `d` on the fibre degrees, and observing that the locus where the degree equals `d` is a
-nonempty open subset `U` of the point set of `X`, over which the chart is finite locally free
-of degree exactly `d`.
-
-This file proves that step. The input is the degree stratification of Stacks 07S8,
-`AlgebraicGeometry.Space.exists_closedChain_isFiniteLocallyFreeOfRank`, which produces an
-increasing chain of closed subsets `∅ = Z 0 ⊆ Z 1 ⊆ ⋯` reaching the whole point set, whose
-consecutive difference `Z (r + 1) ∖ Z r` is the locus of fibre degree `r`. Choosing the index
-at which the chain first reaches the whole point set makes the top stratum an open set, and
-minimality of that index makes it nonempty.
-
-## Main definitions
-
-There are no new definitions.
+# The least bound on the degrees of the fibres of a chart
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_minimal_closedChain_isFiniteLocallyFreeOfRank`: the degree
-  stratification of Stacks 07S8, with the length of the chain chosen least — so that the chain
-  reaches the whole point set at index `d + 1` and not before.
-
-## What is and is not proved
-
-Stacks 089J is **not** proved here, and no declaration in this file carries a Stacks
-attribute: choosing the minimal degree bound is an unlabelled step of the proof of Stacks
-089J, and the stratification it is applied to is Stacks 07S8, already carried by
-`AlgebraicGeometry.Space.exists_closedChain_isFiniteLocallyFreeOfRank`.
-
-Nonemptiness of the open locus needs the point set of `X` to be nonempty: the degree bound `0`
-is the least one when `X` has no points, and then the locus of degree `0` is the whole — empty
-— point set. That hypothesis is harmless in Stacks 089J, where the empty algebraic space is
-covered by the empty scheme.
-
-The open locus is produced as a subset of the point set `AlgebraicGeometry.Space.points`, in
-the topology `AlgebraicGeometry.Space.pointTopology` of Stacks 03BX, exactly as in Stacks
-07S8; it is not equipped with the reduced induced algebraic space structure of Stacks 047X,
-which Stacks 089J introduces only on the *complement*.
+* `AlgebraicGeometry.Space.exists_minimal_closedChain_isFiniteLocallyFreeOfRank`: the
+  stratification of an algebraic space by the degrees of the fibres of a chart, up to the largest
+  degree that occurs.
 
 ## References
 
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 * [Stacks Project, Tag 07S8](https://stacks.math.columbia.edu/tag/07S8)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
+* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public section
@@ -74,15 +47,10 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The degree stratification of Stacks 07S8, with the degree bound chosen least.** A flat,
-locally finitely presented, separated, locally quasi-finite morphism from a scheme to an
-algebraic space with universally bounded fibres admits a finite increasing chain of closed
-subsets of the point set which reaches the whole point set at index `d + 1` and *not* at index
-`d`, and whose strata are the loci over which the base change of the morphism is finite
-locally free of a fixed degree.
-
-The index `d` is the least degree bounding all the fibre degrees, which is what the proof of
-Stacks 089J picks. -/
+/-- Let `g : W ⟶ X` be flat, locally of finite presentation, separated and locally quasi-finite with
+universally bounded fibres, and let `X` be nonempty. There are `d` and closed subsets `∅ = Z 0 ⊆ Z 1
+⊆ … ⊆ Z (d + 1) = |X|` with `Z d ≠ |X|` such that `Z (r + 1) ∖ Z r` is the locus over which `g` is
+finite locally free of rank `r`. -/
 theorem exists_minimal_closedChain_isFiniteLocallyFreeOfRank
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (W : BigFppfOver B S hS)
     (g : yoneda.obj W ⟶ X) (hX : IsAlgebraicSpace B S hS X)
@@ -109,10 +77,10 @@ theorem exists_minimal_closedChain_isFiniteLocallyFreeOfRank
       intro hcontra
       rw [Set.eq_univ_iff_forall] at hcontra
       exact hcontra p
-    · obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := ⟨Nat.find hex - 1, by omega⟩
+    · obtain ⟨k, hk⟩ : ∃ k, Nat.find hex = k + 1 := ⟨Nat.find hex - 1, by lia⟩
       rw [hk]
-      exact Nat.find_min hex (by omega)
-  · exact fun r hr => hZchar r (le_trans hr (Nat.find_le hZuniv))
+      exact Nat.find_min hex (by lia)
+  · exact fun r hr ↦ hZchar r (le_trans hr (Nat.find_le hZuniv))
 
 end AlgebraicGeometry.Space
 

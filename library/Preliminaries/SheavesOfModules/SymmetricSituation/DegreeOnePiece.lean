@@ -2,58 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymmetricSituation/DegreeOnePiece.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Scheme
 public import Preliminaries.SheavesOfModules.SymmetricSituation.Quasicoherence
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 
 /-!
-# Degree one of the symmetric algebra is the module itself
-
-`PresheafOfModules.symmetricAlgebraSheafify α F` is the symmetric algebra of the sheafification
-of a presheaf of modules `F`, built as the degreewise sheafification of the sectionwise symmetric
-algebra `PresheafOfModules.symPowIntGradedAlgebra F`, and
-`AlgebraicGeometry.Scheme.Modules.symmetricAlgebra X F` is its instantiation at a module sheaf on
-a scheme. This file identifies the degree-one piece of either with the module it is built from,
-by an isomorphism whose forward direction is the degree-one generator.
-
-Sectionwise, `Sym¹_{O(U)}(F(U))` is `F(U)`, since `Sym¹` is the range of the injective map
-`SymmetricAlgebra.ι`. The degree-one generator of the sheafified algebra is the sheafification of
-the sectionwise one, and on a scheme it is in addition precomposed with the counit identifying the
-sheafification of `F` with `F`.
+# The part of degree one of the symmetric algebra
 
 ## Main definitions
 
-* `PresheafOfModules.symmetricAlgebraSheafifyPieceOneIso`: degree one of `Sym(F)` is the
-  sheafification of `F`.
-* `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGenIso` and
-  `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraPieceOneIso`: `F ≅ Sym¹(F)` for the symmetric
-  algebra of a module sheaf on a scheme, and its inverse.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGenIso_hom` and
-  `AlgebraicGeometry.Scheme.Modules.isIso_symmetricAlgebraGen`: the degree-one generator
-  `F ⟶ Sym¹(F)` on a scheme is an isomorphism, the forward direction of `symmetricAlgebraGenIso`.
-
-## Implementation notes
-
-The forward direction of each identification is definitionally the degree-one generator
-(`symmetricAlgebraGenIso_hom` is `rfl`): the generator is the sheafification of the sectionwise
-generator composed with the counit, and the isomorphism is built from the same two factors in the
-same order.
-
-The sectionwise generators `PresheafOfModules.symPowIntGen` and
-`PresheafOfModules.symPowIntGen` are definitionally equal, so the sectionwise
-identification is `PresheafOfModules.symmetricAlgebraGenIso`.
+* `PresheafOfModules.symmetricAlgebraSheafifyPieceOneIso`: the sheafification of `F` is the part of
+  degree one of its symmetric algebra.
+* `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGenIso`: a sheaf of modules on a scheme is the
+  part of degree one of its symmetric algebra.
 
 ## References
 
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
-* [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
+* [Stacks Project, Tag 01CF](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -76,13 +45,13 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{max w a}]
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat))
 
-/-- **Degree one of `Sym(F)` is the sheafification of `F`.** The degree-one generator of `Sym(F)`
-is the sheafification of the sectionwise degree-one generator, which is an isomorphism. -/
+/-- The sheafification of `F` is the part of degree one of its symmetric algebra. -/
 noncomputable def symmetricAlgebraSheafifyPieceOneIso :
     (sheafification α).obj F ≅ (symmetricAlgebraSheafify α F).piece 1 :=
   (sheafification α).mapIso (symmetricAlgebraGenIso F)
 
-/-- `PresheafOfModules.symmetricAlgebraSheafifyPieceOneIso` is the degree-one generator. -/
+/-- The isomorphism `symmetricAlgebraSheafifyPieceOneIso` is the canonical morphism into degree one.
+-/
 @[simp]
 theorem symmetricAlgebraSheafifyPieceOneIso_hom :
     (symmetricAlgebraSheafifyPieceOneIso α F).hom = symmetricAlgebraSheafifyGen α F := rfl
@@ -95,16 +64,14 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable (X : Scheme.{u}) (F : SheafOfModules.{u} X.ringCatSheaf)
 
-/-- **`F ≅ Sym¹(F)` for a module sheaf on a scheme**, the degree-one generator of its symmetric
-algebra: the counit identifying the sheafification of `F` with `F`, followed by the sheafification
-of the sectionwise degree-one generator. -/
+/-- A sheaf of modules on a scheme is the part of degree one of its symmetric algebra. -/
 noncomputable def symmetricAlgebraGenIso : F ≅ (symmetricAlgebra X F).piece 1 :=
   (sheafificationIso X F).symm ≪≫
     @PresheafOfModules.symmetricAlgebraSheafifyPieceOneIso.{u, u, u, u} _ _ _ X.sheaf.obj
       X.ringCatSheaf (𝟙 X.ringCatSheaf.obj) (isLocallyInjective_id_ringCatSheaf X)
       (isLocallySurjective_id_ringCatSheaf X) inferInstance inferInstance F.val
 
-/-- `AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGenIso` is the degree-one generator. -/
+/-- The isomorphism `symmetricAlgebraGenIso` is the canonical morphism into degree one. -/
 @[simp]
 theorem symmetricAlgebraGenIso_hom :
     (symmetricAlgebraGenIso X F).hom = symmetricAlgebraGen X F := rfl

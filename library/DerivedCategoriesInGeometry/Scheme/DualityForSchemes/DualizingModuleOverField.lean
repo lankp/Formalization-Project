@@ -2,84 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DualizingModuleOverField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.NormalizedDualizingTransitivity
-public import Mathlib.Topology.KrullDimension
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 
 /-!
 # The dualizing module of a scheme of finite type over a field
 
-Let `X` be an equidimensional scheme of finite type over a field `k`. The convention of
-[Stacks, Tag 0AWJ] is to take for `ω_X^•` the dualizing complex normalized relative to `k[0]`
-and to call
-
-`ω_X = H^{-dim(X)}(ω_X^•)`
-
-the *dualizing module* of `X`. This file carries that definition, together with the
-identification `ω_X^• = f^! 𝒪_{Spec(k)}` which the example records for `X` separated over `k`,
-`f : X ⟶ Spec(k)` being the structure morphism.
-
-Normalization relative to a complex on the base is `DCAG.Duality.Normalized`, the pair
-`(K, α_i)` of [Stacks, Tag 0AU5]; `k[0]` is
-`DCAG.Duality.DerivedPushforward.derivedStructureSheaf (Spec k)`, the structure sheaf placed in
-degree zero. The upper shriek is the parameter `DCAG.Duality.UpperShriek`, as everywhere in
-this chapter: `f^!` is built in [Stacks, Tag 0A9Y] out of the right adjoint of `Rf_*` and Nagata
-compactification, which this repository does not carry, so the formalism is bundled and taken as
-input.
+Let `X` be an equidimensional scheme of finite type over a field `k` and `ω_X^•` its dualizing
+complex normalized relative to `k[0]`. The dualizing module of `X` is `ω_X = H^{-dim(X)}(ω_X^•)`
+([Stacks, Tag 0AWJ]). If `X` is separated over `k`, then `ω_X^• = f^! 𝒪_{Spec(k)}` for the
+structure morphism `f : X ⟶ Spec(k)`.
 
 ## Main definitions
 
-* `DCAG.Duality.normalizedDualizingModule` — `ω_X = H^{-dim(X)}(ω_X^•)`, the dualizing module
-  of a complex normalized relative to a chosen complex on the base.
-* `DCAG.Duality.upperShriekLocalIso` — the comparison `(p^!ω_S^•)|_U ≅ (U → S)^!ω_S^•` on an
-  open subscheme separated over the base.
-* `DCAG.Duality.SeparatedCovering.top` — the covering of `X` by `X` itself, available when `X`
-  is separated and of finite type over the base.
+* `DCAG.Duality.upperShriekLocalIso`: the comparison `(p^!ω_S^•)|_U ≅ (U → S)^!ω_S^•` on an open
+  subscheme `U` separated over the base.
 
 ## Main results
 
-* `DCAG.Duality.normalizedUpperShriek` — for `X` separated and of finite type over a
-  Noetherian base `S` with structure morphism `p`, the complex `p^!ω_S^•` is normalized relative
-  to `ω_S^•`. This is the separated case of [Stacks, Tag 0AUE].
-* `DCAG.Duality.restrictLocalIso_upperShriekLocalIso` — the comparisons
-  `DCAG.Duality.upperShriekLocalIso` restrict to one another, which is what makes `p^!ω_S^•`
-  normalized. It is one application of the coherence of [Stacks, Tag 0ATY].
-
-## Implementation notes
-
-Equidimensionality, `TopologicalSpace.Equidimensional`, is the standing hypothesis of
-[Stacks, Tag 0AWJ] and enters neither of its two assertions: the convention places the dualizing
-module in degree `-dim(X)` whatever `X` is, and the separated identification is a statement
-about `f^!`. What equidimensionality buys is that `ω_X` is the *first* nonvanishing cohomology
-sheaf of `ω_X^•`, which is asserted by [Stacks, Tag 0AWI] and not here.
-
-`ENat.toNat ((topologicalKrullDim X).getD 0)` is `dim(X)` as a natural number; it is the
-spelling `DCAG.Duality.relativeDualizingModule` uses for the same degree, and it is `0` on the
-empty scheme, all of whose cohomology sheaves vanish.
-
-*Which clause of [Stacks, Tag 0AUE] is carried here.* That lemma asserts six numbered parts and
-then closes with a remark about the separated case. Parts (2) and (4) are
-`DCAG.Duality.fNewShriekStructureObjIsoDualizing` and
-`DCAG.Duality.fNewShriekObjIsoDualizing` of
-`StacksFrontier/AlgebraicGeometry/Duality/NewShriekNormalizedComplex.lean`, and both are about
-`f_new^! = D_X ∘ Lf^* ∘ D_Y`, the formula of part (5) taken as a definition in
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/GlueingDualizingComplexes.lean`. The
-closing remark is
-about the genuine `f^!` of [Stacks, Tag 0A9Y] instead, and it is the half of it reading
-`ω_X^• = (X → S)^! ω_S^•` that `DCAG.Duality.normalizedUpperShriek` carries; the other half of
-the remark, `f_new^! K ≅ f^! K`, is not proved here, and neither is any of parts (1), (3), (5)
-and (6).
-
-The third sentence of the example, that the proper case is a special case of
-[Stacks, Tag 0AWI], is a cross-reference and gets no declaration of its own. Nothing below
-depends on that tag: `DCAG.Duality.relativeDualizingModule`, which carries its definitional
-clause and that clause only, already is `H^{-dim(X)}` of the twisted inverse image of the base
-complex.
+* `DCAG.Duality.restrictLocalIso_upperShriekLocalIso`: these comparisons are compatible with
+  restriction to smaller opens ([Stacks, Tag 0ATY]).
 
 ## References
 
@@ -92,12 +43,10 @@ complex.
 * [Stacks Project, Tag 0AWJ](https://stacks.math.columbia.edu/tag/0AWJ)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory
 
@@ -170,5 +119,3 @@ theorem isShriekable_of_field [IsSeparated p] [LocallyOfFiniteType p] [QuasiComp
 end Field
 
 end DCAG.Duality
-
-end

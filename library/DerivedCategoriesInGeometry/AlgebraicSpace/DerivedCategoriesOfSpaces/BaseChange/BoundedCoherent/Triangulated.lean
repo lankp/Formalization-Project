@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Triangulated.Defs
 public import Preliminaries.CohomologyOnSites.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
@@ -29,7 +32,7 @@ The instance `isTriangulated_dbCoh`, that `D^b_coh(X)` is a triangulated subcate
 in
 `AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Triangulated/Defs.lean`.
 Pseudo-coherence:
-AxiomMath's `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV)
+AxiomMath's `RingedSite.isPseudoCoherent_of_distinguished` (Stacks 08FV)
 and `RingedSite.isPseudoCoherentObject_shift`.
 
 ## Implementation notes
@@ -51,13 +54,10 @@ namespace DCAG.BaseChange
 
 open DCAG.AlgebraicSpace
 
-
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -109,7 +109,7 @@ theorem dbCoh_obj₃ {Z : AlgebraicSpaces B S hS} {T : Triangle (D B S hS Z)}
     (hT : T ∈ distTriang (D B S hS Z)) (h₁ : DbCoh Z T.obj₁) (h₂ : DbCoh Z T.obj₂) :
     DbCoh Z T.obj₃ :=
   ⟨dbqc_obj₃ hT h₁.1 h₂.1,
-    (RingedSite.isPseudoCoherent_of_distinguished_general
+    (RingedSite.isPseudoCoherent_of_distinguished
       (smallEtaleRingedSite B S hS Z.1 Z.2) T hT).1 h₁.2 h₂.2⟩
 
 /-- **`D^b_qc` is closed under shifts.** -/
@@ -140,8 +140,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

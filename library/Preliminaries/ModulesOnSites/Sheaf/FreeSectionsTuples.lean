@@ -2,44 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreeSectionsTuples.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 
 /-!
-# The sections of a finite free sheaf of modules are tuples
-
-Condition (2) of `SheafOfModules.IsCoherentOnSite`, Stacks 03DL(8), is stated sectionwise, while
-Mathlib's `SheafOfModules.Presentation` asks for generating sections of a *categorical* kernel.
-Comparing the two needs the sections of `SheafOfModules.free I` for a finite `I`, which are not
-tuples by definition: `free I` is a coproduct of copies of the unit.  For a finite index type
-that coproduct is a biproduct, hence preserved by the additive evaluation functors, and
-`freeSectionsIso` is the resulting comparison with the module of tuples.
-
-## Main results
-
-* `DCAG.SheafOfModules.isFiniteType_of_sectionwiseEquiv`: `PresheafOfModules.IsFiniteType`
-  transports along a sectionwise additive equivalence which is semilinear over a sectionwise
-  ring equivalence.  Neither the ring nor the module universes need agree on the two sides.
-* `DCAG.SheafOfModules.freeSectionsIso`, `DCAG.SheafOfModules.freeSectionsIso_hom_apply`:
-  the sections of a free sheaf of modules on a finite index type are the tuples of sections of
-  the structure sheaf, and the comparison sends a tuple to the corresponding combination of the
-  tautological sections.
-* `DCAG.SheafOfModules.freeSectionsCoeff` and its `apply`/naturality lemmas: the same
-  comparison for the index type `ULift (Fin n)`, which is the one
-  `SheafOfModules.generatingSectionsOfGenerates` produces.
-
-## Implementation notes
-
-`sheafEvaluation_additive` is a local instance rather than a global one: additivity of
-evaluation is what makes the finite coproduct above a biproduct, and it is needed nowhere else.
+# The sections of a finite free sheaf of modules
 
 ## References
 
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
 -/
 
 @[expose] public section
@@ -54,10 +29,8 @@ section Transport
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- **Finite type is a sectionwise condition.**  If a presheaf of modules `N` over `S` is
-obtained from a presheaf of modules `M` over `R` by a sectionwise additive equivalence which is
-semilinear over a sectionwise ring equivalence and compatible with restriction, then `N` is of
-finite type as soon as `M` is.  Neither the ring nor the module universes need agree. -/
+/-- Let `M` and `N` be presheaves of modules over isomorphic presheaves of rings. If `M ≅ N`
+compatibly and `M` is of finite type, then so is `N`. -/
 theorem isFiniteType_of_sectionwiseEquiv
     {R : Cᵒᵖ ⥤ RingCat.{w}} {S : Cᵒᵖ ⥤ RingCat.{w'}}
     {M : PresheafOfModules.{m} R} {N : PresheafOfModules.{m'} S}
@@ -86,8 +59,7 @@ section FreeSections
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- Evaluating a sheaf of modules at an object of the site is an additive functor: it is the
-forgetful functor to presheaves of modules followed by evaluation. -/
+/-- The functor of sections over an object is additive. -/
 theorem sheafEvaluation_additive (R : Sheaf J RingCat.{w}) (V : Cᵒᵖ) :
     (_root_.SheafOfModules.evaluation R V).Additive :=
   inferInstanceAs ((_root_.SheafOfModules.forget R) ⋙
@@ -95,14 +67,13 @@ theorem sheafEvaluation_additive (R : Sheaf J RingCat.{w}) (V : Cᵒᵖ) :
 
 attribute [local instance] sheafEvaluation_additive
 
-/-- The tautological cofan on the module of `I`-tuples of ring elements, for a finite `I`. -/
+/-- The inclusions of `A` in the module `A^I`. -/
 noncomputable abbrev finFreeCofan (A : Type w) [Ring A] (I : Type w) [Fintype I]
     [DecidableEq I] : Cofan (fun _ : I ↦ ModuleCat.of A A) :=
   Cofan.mk (ModuleCat.of A (I → A))
     (fun i ↦ ModuleCat.ofHom (LinearMap.single A (fun _ : I ↦ A) i))
 
-/-- A finite tuple module is the coproduct of copies of the ring: a map out of it is determined
-by the images of the standard basis vectors, and any such family extends. -/
+/-- The module `A^I` is the coproduct of copies of `A`, for a finite `I`. -/
 noncomputable def isColimitFinFreeCofan (A : Type w) [Ring A] (I : Type w) [Fintype I]
     [DecidableEq I] : IsColimit (finFreeCofan A I) := by
   refine Cofan.IsColimit.mk _ (fun s ↦ ModuleCat.ofHom
@@ -131,9 +102,7 @@ noncomputable def isColimitFinFreeCofan (A : Type w) [Ring A] (I : Type w) [Fint
         simpa only [smul_eq_mul, mul_one] using
           (Pi.single_smul (f := fun _ : I ↦ A) i (a i) (1 : A))
 
-/-- The sections of a free sheaf of modules on a finite index type form a coproduct of copies of
-the sections of the structure sheaf: evaluation is additive, so it preserves the finite
-coproduct defining `SheafOfModules.free I`. -/
+/-- The sections of the free sheaf on a finite `I` are the coproduct of copies of `R(V)`. -/
 noncomputable def isColimitFreeCofanEval
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     (I : Type w) [Fintype I] (V : Cᵒᵖ) :
@@ -145,7 +114,7 @@ noncomputable def isColimitFreeCofanEval
       (isColimitOfPreserves (_root_.SheafOfModules.evaluation R V)
         (_root_.SheafOfModules.isColimitFreeCofan I))
 
-/-- **The sections of a finite free sheaf of modules are tuples.** -/
+/-- The sections of the free sheaf on a finite `I` are the tuples in `R(V)^I`. -/
 noncomputable def freeSectionsIso
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     (I : Type w) [Fintype I] [DecidableEq I] (V : Cᵒᵖ) :
@@ -154,7 +123,7 @@ noncomputable def freeSectionsIso
   (isColimitFinFreeCofan (R.obj.obj V) I).coconePointUniqueUpToIso
     (isColimitFreeCofanEval (R := R) I V)
 
-/-- A tuple is carried to the corresponding combination of the tautological sections. -/
+/-- `freeSectionsIso` sends a tuple `a` to `∑ i, a i • e_i`. -/
 theorem freeSectionsIso_hom_apply
     [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     (I : Type w) [Fintype I] [DecidableEq I] (V : Cᵒᵖ) (a : I → R.obj.obj V) :
@@ -189,5 +158,3 @@ theorem freeSectionsIso_hom_apply
 end FreeSections
 
 end DCAG.SheafOfModules
-
-end

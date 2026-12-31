@@ -2,55 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/ElementaryNeighborhood/GlobalSectionsCompleteDevissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.RestrictOpen
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraTranslationAt
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraicFlatness
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Existence
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.ShrinkingOverBase
 public import SchemeTheory.MoreOnFlatness.Etale.ElementaryNeighborhood.ProjectiveSections05ID
+public import SchemeTheory.MoreOnFlatness.Flat.EtaleNeighborhoodProjectiveSections
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjects
 
 /-!
-# A complete dévissage of the global sections after elementary étale neighbourhoods
-
-Let `f : X ⟶ S` be locally of finite type and let `F` be a quasi-coherent `𝒪_X`-module of finite
-type. For every point `x` of `X` there are elementary étale neighbourhoods `(X', x')` of `(X, x)`
-and `(S', s')` of `(S, f x)`, both **affine**, and a morphism `X' ⟶ S'` over `f` matching the
-distinguished points, such that the `Γ(S', 𝒪_{S'})`-module `Γ(X', g^*F)` admits a complete
-dévissage in the sense of Stacks 05HZ at the prime of `Γ(X', 𝒪_{X'})` belonging to `x'`.
-
-This is Proposition 05HR followed by Remark 05I0. Proposition 05HR produces the square together
-with a complete dévissage of `g^*F/X'/S'` at `x'` in the geometric sense of Stacks 05HI; the
-schemes of a one-step dévissage are affine, so the square 05HR produces is already affine as soon
-as that dévissage has a stage, and otherwise `g^*F` is zero and any pair of affine opens around
-the two distinguished points serves. Remark 05I0 reads the geometric dévissage off as a dévissage
-of the ring datum `Γ(X', g^*F)/Γ(X', 𝒪_{X'})/Γ(S', 𝒪_{S'})`.
-
-Together with Lemma 05IB this is the dévissage half of the route to Tag 05ID, whose remaining
-input is injectivity of the maps `α i` of the dévissage. Over a local base that injectivity is a
-consequence of flatness (`Module.CompleteDevissage.injective_alpha_of_flat`); over a general base
-it follows from Lemma 05IA after inverting an element outside the prime, which replaces `S'` by a
-standard open neighbourhood of `s'`. Tag 05ID itself is
-`AlgebraicGeometry.exists_elementaryEtaleNeighborhood_projective_sections_of_isFlatOverAt` in
-`SchemeTheory.MoreOnFlatness.Etale.ElementaryNeighborhood.ProjectiveSectionsFlatAtPoint`.
+# Complete dévissage of global sections on étale neighbourhoods
 
 ## Main results
 
+* `AlgebraicGeometry.isIso_residueFieldMap_opens_comp`: an open subscheme of an elementary étale
+  neighbourhood has the same residue field at the distinguished point as the base.
 * `AlgebraicGeometry.exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections`:
-  the affine square of elementary étale neighbourhoods carrying a complete dévissage of the
-  global sections at the prime belonging to the distinguished point of the upper neighbourhood.
-
-## Implementation notes
-
-The conclusion is stated for the rings of global sections `Γ(S', 𝒪_{S'})`, `Γ(X', 𝒪_{X'})` and
-`Γ(X', g^*F)`, as Remark 05I0 is, with the algebra structure induced by the vertical morphism and
-the finiteness conditions a dévissage presupposes bound as `let`s in the statement.
-
-The prime is named outright, as the image of the distinguished point of `X'` under
-`AlgebraicGeometry.Scheme.isoSpec`, rather than existentially quantified: what Lemma 05IB does
-with the dévissage depends on which prime it sits at.
+  let `f : X ⟶ S` be locally of finite type and `F` a quasi-coherent module of finite type; for
+  every point `x` there are affine elementary étale neighbourhoods `U` of `(X, x)` and `V` of
+  `(S, f x)` and a morphism `U ⟶ V` over `f` such that the global sections of the pullback of `F` to
+  `U` have a complete dévissage over `Γ(V, ⊤)` at the prime ideal of the distinguished point.
 
 ## References
 
@@ -71,22 +48,10 @@ universe u v w
 
 namespace AlgebraicGeometry
 
-/-- Restricting an elementary étale neighbourhood to an open subscheme through a point above the
-distinguished point leaves the extension of residue fields trivial. -/
-theorem isIso_residueFieldMap_opens_comp {S : Scheme.{u}} {s : S} (U : EtaleNeighborhood S s)
-    (hU : U.IsElementary) (W : U.scheme.Opens) (p : W.toScheme) (hp : W.ι p = U.point) :
-    IsIso ((W.ι ≫ U.toBase).residueFieldMap p) := by
-  rw [Scheme.residueFieldMap_comp]
-  exact IsIso.comp_isIso' ((U.toBase.isIso_residueFieldMap_congr hp).mpr
-    ((U.isElementary_iff).mp hU)) inferInstance
-
-/-- **Stacks Project, Tag 05HR followed by Remark 05I0.** A quasi-coherent module of finite type
-on a scheme locally of finite type over `S` acquires, at any chosen point, a complete dévissage
-of its global sections over the global sections of the base after affine elementary étale
-neighbourhoods of that point and of its image.
-
-The dévissage sits at the prime of `Γ(X', 𝒪_{X'})` belonging to the distinguished point of the
-upper neighbourhood, namely the image of that point under `Scheme.isoSpec`. -/
+/-- Let `f : X ⟶ S` be locally of finite type and `F` a quasi-coherent module of finite type. For
+every point `x` there are affine elementary étale neighbourhoods `U` of `(X, x)` and `V` of
+`(S, f x)` and a morphism `U ⟶ V` over `f` such that the global sections of the pullback of `F` to
+`U` have a complete dévissage over `Γ(V, ⊤)` at the prime ideal of the distinguished point. -/
 theorem exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSections
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (x : X) :
@@ -115,46 +80,29 @@ theorem exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSect
   have : ((Scheme.Modules.pullback U.toBase).obj F).IsFiniteType := hfin
   cases D with
   | empty hz =>
-    obtain ⟨W', hW'aff, hW'mem, -⟩ :=
+    obtain ⟨W', hW'aff, hW', -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := V.scheme) (x := V.point) (U := ⊤) (by simp)
-    have hmem : U.point ∈ h ⁻¹ᵁ W' := by
-      change h U.point ∈ W'
-      rw [hpt]; exact hW'mem
-    obtain ⟨W, hWaff, hWmem, hWsub⟩ :=
-      exists_isAffineOpen_mem_and_subset (X := U.scheme) (x := U.point) hmem
-    have hWle : W ≤ h ⁻¹ᵁ W' := hWsub
-    have hι : h.resLE W' W hWle ≫ W'.ι = W.ι ≫ h := Scheme.Hom.resLE_comp_ι h hWle
+    obtain ⟨W, hWaff, hW, hWW'⟩ := exists_isAffineOpen_mem_and_subset (X := U.scheme)
+      (x := U.point) (U := h ⁻¹ᵁ W') (show h U.point ∈ W' from hpt ▸ hW')
+    replace hWW' : W ≤ h ⁻¹ᵁ W' := hWW'
+    have : IsAffine W.toScheme := hWaff
+    have : IsAffine W'.toScheme := hW'aff
+    have : IsAffine (V.restrictOpen W' hW').scheme := hW'aff
+    have hft₁ : LocallyOfFiniteType (h.resLE W' W hWW') := inferInstance
+    have hq₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsQuasicoherent := inferInstance
+    have hf₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsFiniteType :=
+      SheafOfModules.pullback_isFiniteType (W.ι ≫ U.toBase).toLRSHom.toShHom F
     have hz₁ : IsZero ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F) :=
       IsZero.of_iso ((Scheme.Modules.pullback W.ι).map_isZero hz)
         ((Scheme.Modules.pullbackComp W.ι U.toBase).app F).symm
-    have hq₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsQuasicoherent :=
-      inferInstance
-    have hf₁ : ((Scheme.Modules.pullback (W.ι ≫ U.toBase)).obj F).IsFiniteType :=
-      SheafOfModules.pullback_isFiniteType (W.ι ≫ U.toBase).toLRSHom.toShHom F
-    have : IsAffine W.toScheme := hWaff
-    have : IsAffine W'.toScheme := hW'aff
-    have hft₁ : LocallyOfFiniteType (h.resLE W' W hWle) := inferInstance
-    refine ⟨{ scheme := W'.toScheme
-              point := ⟨V.point, hW'mem⟩
-              toBase := W'.ι ≫ V.toBase
-              map_point := V.map_point },
-      { scheme := W.toScheme
-        point := ⟨U.point, hWmem⟩
-        toBase := W.ι ≫ U.toBase
-        map_point := U.map_point }, h.resLE W' W hWle,
-      ?_, ?_, ?_, ?_, hWaff, hW'aff, hft₁, hq₁, hf₁, ?_⟩
-    · rw [EtaleNeighborhood.isElementary_iff]
-      exact isIso_residueFieldMap_opens_comp V hV W' ⟨V.point, hW'mem⟩ rfl
-    · rw [EtaleNeighborhood.isElementary_iff]
-      exact isIso_residueFieldMap_opens_comp U hU W ⟨U.point, hWmem⟩ rfl
-    · change h.resLE W' W hWle ≫ W'.ι ≫ V.toBase = (W.ι ≫ U.toBase) ≫ f
-      rw [← Category.assoc, hι, Category.assoc, Category.assoc, ← hsq]
-    · refine Subtype.ext ?_
-      change (h.resLE W' W hWle (⟨U.point, hWmem⟩ : W.toScheme)).1 = V.point
-      rw [Scheme.Hom.coe_resLE_apply]
-      exact hpt
-    · exact Module.nonempty_completeDevissageAt_of_completeDevissageAt _
-        (W.toScheme.isoSpec.hom ⟨U.point, hWmem⟩).isPrime rfl (.empty hz₁)
+    refine ⟨V.restrictOpen W' hW', U.restrictOpen W hW, h.resLE W' W hWW', hV.restrictOpen W' hW',
+      hU.restrictOpen W hW, ?_, Subtype.ext ((Scheme.Hom.coe_resLE_apply _ _ _).trans hpt), hWaff,
+      hW'aff, hft₁, hq₁, hf₁, ?_⟩
+    · change h.resLE W' W hWW' ≫ W'.ι ≫ V.toBase = (W.ι ≫ U.toBase) ≫ f
+      rw [← Category.assoc, Scheme.Hom.resLE_comp_ι h hWW', Category.assoc, Category.assoc, ← hsq]
+    · exact Module.nonempty_completeDevissageAt_of_completeDevissageAt (f := h.resLE W' W hWW')
+        (hl := hft₁) (hq := hq₁) (ht := hf₁) _
+        (W.toScheme.isoSpec.hom ⟨U.point, hW⟩).isPrime rfl (.empty hz₁)
   | nonempty data =>
     have hUaff : IsAffine U.scheme :=
       isAffine_source_of_devissageChain data.toNonemptyCompleteDevissage.chain
@@ -165,5 +113,3 @@ theorem exists_affine_elementaryEtaleNeighborhood_completeDevissageAt_globalSect
       (U.scheme.isoSpec.hom U.point).isPrime rfl (.nonempty data)
 
 end AlgebraicGeometry
-
-end

@@ -2,70 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionProduct/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Topology.Sheaves.Sheafify
-public import Preliminaries.SheavesOfModules.SectionRingGeometric.GlobalSections
-public import Preliminaries.Categories.Monoidal.TensorPow
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import SchemeTheory.PropertiesOfSchemes.SectionRingGeometric.Basic
 
 /-!
-# Surjectivity on stalks, and multiplication by a global section
-
-Let `X` be a scheme and `L` an `𝒪_X`-module. `DCAG.GradedSections.mulMap s m` is multiplication
-by a section `s : 𝟙_ ⟶ L ^⊗ n`, read as a morphism of modules `L ^⊗ m ⟶ L ^⊗ (n + m)`: it is `s`
-whiskered on the right by `m` copies of `L`. It is surjective on the stalk at `x` as soon as `s`
-is.
+# Surjectivity on stalks and multiplication with a section
 
 ## Main definitions
 
-* `DCAG.SectionProduct.pgerm`, `DCAG.SectionProduct.pstalkHom`: the germ map and the induced
-  map of stalks for a presheaf of modules on a scheme, both as bundled additive maps.
-* `DCAG.SectionProduct.SurjStalk`: surjectivity of the stalk map of a morphism of
-  `𝒪_X`-modules at a point.
-* `DCAG.SectionProduct.hStruct`, `DCAG.SectionProduct.forgetFun`: the sheaf condition on the
-  structure presheaf of rings, and the forgetful functor to presheaves of modules.
+* `DCAG.SectionProduct.SurjStalk`: a morphism of modules is surjective on the stalk at a point
+* `DCAG.SectionProduct.pgerm`, `DCAG.SectionProduct.pstalkHom`: germs and maps of stalks for
+  presheaves of modules
 
 ## Main results
 
-* `DCAG.SectionProduct.pstalkHom_whiskerLeft_surjective`: tensoring on the left preserves
-  surjectivity on stalks, at the presheaf level.
-* `DCAG.SectionProduct.pstalkHom_toSheafify_bijective`: sheafification does not change stalks,
-  for presheaves of modules.
-* `DCAG.SectionProduct.surjStalk_sheafification_map`: sheafification preserves surjectivity on
-  stalks, for the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification` that ends
-  the tensor product of sheaves of modules.
-* `DCAG.SectionProduct.SurjStalk.whiskerLeft`, `DCAG.SectionProduct.SurjStalk.whiskerRight`:
-  the same for the monoidal structure on `SheafOfModules`.
-* `DCAG.SectionProduct.surjStalk_mulMap`: multiplication by a section is surjective on the
-  stalk wherever the section is.
-
-## Implementation notes
-
-* `TopCat.Presheaf.germ` is applied through `ConcreteCategory.hom` in Mathlib's lemmas and
-  through `AddCommGrpCat.Hom.hom` when written with dot notation. The two spellings are
-  definitionally but not syntactically equal, so `rw` with a germ lemma can fail with "did not
-  find an occurrence". The lemmas below are stated through the bundled `pgerm`, and
-  `exists_pgerm_eq`, `pgerm_res`, `pgerm_eq_exists` and `pstalkHom_pgerm` are the only places
-  where the two spellings meet.
-* `A.map i.op a` has type `(ModuleCat.restrictScalars _).obj (A.obj _)`, so a tactic step that
-  mentions `A.map i.op a ⊗ₜ P.map i.op p` reports a spurious application type mismatch. Such
-  steps are stated as the lemmas `pgerm_tmul_res` and `pstalkHom_whiskerLeft_pgerm_tmul`, which
-  are applied with the tensor factors left as placeholders.
-* `PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app` needs its morphism
-  argument `𝟙 (structureSheaf X.presheaf (hStruct X)).obj` explicitly, since neither
-  `DCAG.SheafOfModules.TensorSheafification.toSheafify` nor
-  `DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction` unfolds for instance search.
-* `SurjStalk.whiskerRight` takes the morphism before the object, so `h.whiskerRight L` puts `L`
-  in the morphism slot and fails with a deterministic timeout at `whnf` rather than a type
-  error; its arguments are given positionally.
+* `DCAG.SectionProduct.SurjStalk.whiskerLeft`, `DCAG.SectionProduct.SurjStalk.whiskerRight`: the
+  tensor product with a module preserves surjectivity on stalks.
+* `DCAG.SectionProduct.surjStalk_mulMap`: multiplication `L^⊗ m ⟶ L^⊗ (n + m)` with a section `s` of
+  `L^⊗ n` is surjective on the stalk at `x` if `s` is.
 
 ## References
 
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 -/
 
@@ -83,19 +46,18 @@ namespace DCAG.SectionProduct
 
 variable {X : Scheme.{u}}
 
-/-- The sheaf condition on the structure presheaf of rings of a scheme. -/
+/-- The structure presheaf of a scheme is a sheaf of rings. It is an abbreviation for a proof that
+occurs in the types. -/
 abbrev hStruct (X : Scheme.{u}) : Presheaf.IsSheaf (Opens.grothendieckTopology ↥X)
     (ringPresheaf X.presheaf) :=
   DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X
 
-/-! ### Germs and stalk maps for presheaves of modules -/
-
-/-- The germ at `x` of a presheaf of modules on a scheme, as an additive map. -/
+/-- The germ at `x` of sections of a presheaf of modules, as an additive map. -/
 noncomputable def pgerm (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (U : X.Opens) (x : X)
     (hx : x ∈ U) : P.obj (op U) →+ TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x :=
   (TopCat.Presheaf.germ (C := Ab.{u}) P.presheaf U x hx).hom
 
-/-- The map of stalks induced by a morphism of presheaves of modules, as an additive map. -/
+/-- The map of stalks at `x` of a morphism of presheaves of modules, as an additive map. -/
 noncomputable def pstalkHom {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q)
     (x : X) :
     TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x →+
@@ -103,28 +65,27 @@ noncomputable def pstalkHom {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (
   ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map
     ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map φ)).hom
 
-/-- The stalk map of `φ` sends the germ of a section `t` to the germ of `φ.app (op U) t`. -/
+/-- The map of stalks maps the germ of a section to the germ of its image. -/
 theorem pstalkHom_pgerm {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X)
     (U : X.Opens) (hx : x ∈ U) (t : P.obj (op U)) :
     pstalkHom φ x (pgerm P U x hx t) = pgerm Q U x hx (φ.app (op U) t) :=
   TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx
     ((PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map φ) t
 
-/-- Every element of a stalk of a presheaf of modules is the germ of a section. -/
+/-- Every element of a stalk is the germ of a section. -/
 theorem exists_pgerm_eq (P : PresheafOfModulesOfCommRing.{u} X.presheaf) {x : X}
     (z : TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x) :
     ∃ (U : X.Opens) (hx : x ∈ U) (t : P.obj (op U)), pgerm P U x hx t = z := by
   obtain ⟨U, hx, t, ht⟩ := TopCat.Presheaf.exists_germ_eq (C := Ab.{u}) P.presheaf z
   exact ⟨U, hx, t, ht⟩
 
-/-- The germ of a restricted section is the germ of the section. -/
+/-- The germ of a restriction is the germ of the section. -/
 theorem pgerm_res (P : PresheafOfModulesOfCommRing.{u} X.presheaf) {U V : X.Opens} (i : U ⟶ V)
     (x : X) (hx : x ∈ U) (s : P.obj (op V)) :
     pgerm P U x hx (P.map i.op s) = pgerm P V x (leOfHom i hx) s :=
   TopCat.Presheaf.germ_res_apply (C := Ab.{u}) P.presheaf i x hx s
 
-/-- Two sections with the same germ at `x` agree after restriction to some open neighbourhood of
-`x`. -/
+/-- Two sections with the same germ at `x` agree on a neighbourhood of `x`. -/
 theorem pgerm_eq_exists (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (x : X) {U V : X.Opens}
     (hU : x ∈ U) (hV : x ∈ V) (s : P.obj (op U)) (t : P.obj (op V))
     (h : pgerm P U x hU s = pgerm P V x hV t) :
@@ -132,32 +93,29 @@ theorem pgerm_eq_exists (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (x : X)
   obtain ⟨W, hW, iU, iV, he⟩ := TopCat.Presheaf.germ_eq (C := Ab.{u}) P.presheaf x hU hV s t h
   exact ⟨W, hW, iU, iV, he⟩
 
-/-- The stalk map of a composite is the composite of the stalk maps. -/
+/-- The map of stalks of a composite is the composite of the maps of stalks. -/
 theorem pstalkHom_comp {P Q R : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q)
     (ψ : Q ⟶ R) (x : X) (m : TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x) :
     pstalkHom (φ ≫ ψ) x m = pstalkHom ψ x (pstalkHom φ x m) := by
   obtain ⟨U, hx, t, rfl⟩ := exists_pgerm_eq P m
-  rw [pstalkHom_pgerm, pstalkHom_pgerm, pstalkHom_pgerm]
-  rfl
+  rw [pstalkHom_pgerm φ, pstalkHom_pgerm ψ]
+  exact pstalkHom_pgerm (φ ≫ ψ) x U hx t
 
-/-- The stalk map of the identity is the identity. -/
+/-- The map of stalks of the identity is the identity. -/
 theorem pstalkHom_id (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (x : X)
     (m : TopCat.Presheaf.stalk (C := Ab.{u}) P.presheaf x) : pstalkHom (𝟙 P) x m = m := by
   obtain ⟨U, hx, t, rfl⟩ := exists_pgerm_eq P m
-  rw [pstalkHom_pgerm]
-  rfl
+  exact pstalkHom_pgerm (𝟙 P) x U hx t
 
-/-- A morphism of presheaves of modules that is an isomorphism is bijective on stalks. -/
+/-- An isomorphism of presheaves of modules is bijective on stalks. -/
 theorem pstalkHom_bijective_of_isIso {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf}
     (φ : P ⟶ Q) [IsIso φ] (x : X) : Function.Bijective (pstalkHom φ x) := by
-  refine Function.bijective_iff_has_inverse.mpr ⟨pstalkHom (inv φ) x, fun m => ?_, fun m => ?_⟩
+  refine Function.bijective_iff_has_inverse.mpr ⟨pstalkHom (inv φ) x, fun m ↦ ?_, fun m ↦ ?_⟩
   · rw [← pstalkHom_comp, IsIso.hom_inv_id, pstalkHom_id]
   · rw [← pstalkHom_comp, IsIso.inv_hom_id, pstalkHom_id]
 
-/-! ### Whiskering a presheaf morphism preserves surjectivity on stalks -/
-
-/-- The germ of an elementary tensor of restricted sections is the germ of the elementary tensor of
-the sections. -/
+/-- The germ of the tensor product of two restricted sections is that of the tensor product of the
+sections. -/
 theorem pgerm_tmul_res (A Q : PresheafOfModulesOfCommRing.{u} X.presheaf) {U W : X.Opens}
     (i : W ⟶ U) (x : X) (hxW : x ∈ W) (a : A.obj (op U)) (q : Q.obj (op U)) :
     pgerm (PresheafOfModules.tensorObj A Q) W x hxW
@@ -167,8 +125,7 @@ theorem pgerm_tmul_res (A Q : PresheafOfModulesOfCommRing.{u} X.presheaf) {U W :
   pgerm_res (PresheafOfModules.tensorObj A Q) i x hxW
     (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op U)] q)
 
-/-- The stalk map of `PresheafOfModules.tensorHom (𝟙 A) φ` on the germ of `a ⊗ₜ p` is the germ of
-`a ⊗ₜ φ.app (op W) p`. -/
+/-- The map of stalks of `𝟙 A ⊗ φ` maps the germ of `a ⊗ p` to that of `a ⊗ φ p`. -/
 theorem pstalkHom_whiskerLeft_pgerm_tmul (A : PresheafOfModulesOfCommRing.{u} X.presheaf)
     {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X) (W : X.Opens)
     (hxW : x ∈ W) (a : A.obj (op W)) (p : P.obj (op W)) :
@@ -179,7 +136,7 @@ theorem pstalkHom_whiskerLeft_pgerm_tmul (A : PresheafOfModulesOfCommRing.{u} X.
         (a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] φ.app (op W) p) :=
   pstalkHom_pgerm (PresheafOfModules.tensorHom (𝟙 A) φ) x W hxW _
 
-/-- **Tensoring on the left preserves surjectivity on stalks, at the presheaf level.** -/
+/-- The tensor product with a presheaf of modules preserves surjectivity on stalks. -/
 theorem pstalkHom_whiskerLeft_surjective (A : PresheafOfModulesOfCommRing.{u} X.presheaf)
     {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X)
     (h : Function.Surjective (pstalkHom φ x)) :
@@ -196,16 +153,14 @@ theorem pstalkHom_whiskerLeft_surjective (A : PresheafOfModulesOfCommRing.{u} X.
     refine ⟨pgerm (PresheafOfModules.tensorObj A P) W x hxW
       (A.map i₂.op a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] P.map i₁.op p), ?_⟩
     refine (pstalkHom_whiskerLeft_pgerm_tmul A φ x W hxW _ _).trans ?_
-    refine Eq.trans (congrArg (fun z => pgerm (PresheafOfModules.tensorObj A Q) W x hxW
+    refine Eq.trans (congrArg (fun z ↦ pgerm (PresheafOfModules.tensorObj A Q) W x hxW
       (A.map i₂.op a ⊗ₜ[(ringPresheaf X.presheaf).obj (op W)] z)) ?_)
       (pgerm_tmul_res A Q i₂ x hxW a q)
     exact (PresheafOfModules.naturality_apply φ i₁.op p).trans heq
   | add w w' hw hw' =>
     exact (map_add (pgerm (PresheafOfModules.tensorObj A Q) U x hxU) w w') ▸ add_mem hw hw'
 
-/-! ### Sheafification does not change stalks -/
-
-/-- **The sheafification unit is bijective on stalks.** -/
+/-- The map from a presheaf of modules to its sheafification is bijective on stalks. -/
 theorem pstalkHom_toSheafify_bijective (P : PresheafOfModulesOfCommRing.{u} X.presheaf) (x : X) :
     Function.Bijective (pstalkHom (toSheafify X.presheaf (hStruct X) P) x) := by
   have h1 : (PresheafOfModules.toPresheaf (ringPresheaf X.presheaf)).map
@@ -220,14 +175,15 @@ theorem pstalkHom_toSheafify_bijective (P : PresheafOfModulesOfCommRing.{u} X.pr
     exact TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x Ab.{u} P.presheaf
   exact ConcreteCategory.bijective_of_isIso _
 
-/-- The underlying presheaf of modules of a sheaf of modules on a scheme, as a functor. -/
+/-- The functor from modules on a scheme to presheaves of modules. It is an abbreviation, so that
+the lemmas on its two factors apply. -/
 noncomputable abbrev forgetFun (X : Scheme.{u}) :
     SheafOfModules.{u} (structureSheaf X.presheaf (hStruct X)) ⥤
       PresheafOfModules.{u} (structureSheaf X.presheaf (hStruct X)).obj :=
   SheafOfModules.forget (structureSheaf X.presheaf (hStruct X)) ⋙
     PresheafOfModules.restrictScalars (𝟙 (structureSheaf X.presheaf (hStruct X)).obj)
 
-/-- **Sheafification preserves surjectivity on stalks.** -/
+/-- Sheafification of presheaves of modules preserves surjectivity on stalks. -/
 theorem surjective_pstalkHom_sheafify_map
     {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q) (x : X)
     (h : Function.Surjective (pstalkHom φ x)) :
@@ -242,14 +198,12 @@ theorem surjective_pstalkHom_sheafify_map
   obtain ⟨v, hv⟩ := h w
   refine ⟨pstalkHom (toSheafify X.presheaf (hStruct X) P) x v, ?_⟩
   have e := congrArg
-    (fun ψ : P ⟶ (forgetFun X).obj ((sheafify X.presheaf (hStruct X)).obj Q) =>
+    (fun ψ : P ⟶ (forgetFun X).obj ((sheafify X.presheaf (hStruct X)).obj Q) ↦
       pstalkHom ψ x v) hnat
   have l := pstalkHom_comp φ (toSheafify X.presheaf (hStruct X) Q) x v
   have r := pstalkHom_comp (toSheafify X.presheaf (hStruct X) P)
     ((forgetFun X).map ((sheafify X.presheaf (hStruct X)).map φ)) x v
   rw [← r, ← e, l, hv, hw]
-
-/-! ### Surjectivity on stalks for modules on a scheme -/
 
 section SheafLevel
 
@@ -261,26 +215,26 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafInternalHom.schemeMonoidalCategory
   DCAG.SectionRingGeometric.schemeBraidedCategory
 
-/-- **Surjectivity of the stalk map at a point**, for a morphism of `𝒪_X`-modules. -/
+/-- A morphism of modules is surjective on the stalk at `x`. -/
 def SurjStalk {M N : X.Modules} (φ : M ⟶ N) (x : X) : Prop :=
   Function.Surjective (DCAG.ModuleStalk.mapFun φ x)
 
-/-- An isomorphism of `𝒪_X`-modules is bijective on stalks. -/
+/-- An isomorphism of modules is bijective on stalks. -/
 theorem mapFun_bijective_of_isIso {M N : X.Modules} (φ : M ⟶ N) [IsIso φ] (x : X) :
     Function.Bijective (DCAG.ModuleStalk.mapFun φ x) :=
   Function.bijective_iff_has_inverse.mpr ⟨DCAG.ModuleStalk.mapFun (inv φ) x,
-    fun _ => by
+    fun _ ↦ by
       rw [← DCAG.ModuleStalk.mapFun_comp, IsIso.hom_inv_id, DCAG.ModuleStalk.mapFun_id],
-    fun _ => by
+    fun _ ↦ by
       rw [← DCAG.ModuleStalk.mapFun_comp, IsIso.inv_hom_id, DCAG.ModuleStalk.mapFun_id]⟩
 
-/-- A morphism `e` with `e' ≫ e = 𝟙 N` is surjective on stalks. -/
+/-- A morphism with a right inverse is surjective on stalks. -/
 theorem surjStalk_of_inv {M N : X.Modules} {e : M ⟶ N} {e' : N ⟶ M} (he : e' ≫ e = 𝟙 N)
-    (x : X) : SurjStalk e x := fun z =>
+    (x : X) : SurjStalk e x := fun z ↦
   ⟨DCAG.ModuleStalk.mapFun e' x z, by
     rw [← DCAG.ModuleStalk.mapFun_comp, he, DCAG.ModuleStalk.mapFun_id]⟩
 
-/-- A composite of morphisms that are surjective on stalks is surjective on stalks. -/
+/-- The composite of two morphisms that are surjective on the stalk at `x` is so. -/
 theorem SurjStalk.comp {M N K : X.Modules} {φ : M ⟶ N} {ψ : N ⟶ K} {x : X}
     (hφ : SurjStalk φ x) (hψ : SurjStalk ψ x) : SurjStalk (φ ≫ ψ) x := by
   intro z
@@ -288,19 +242,19 @@ theorem SurjStalk.comp {M N K : X.Modules} {φ : M ⟶ N} {ψ : N ⟶ K} {x : X}
   obtain ⟨v, hv⟩ := hφ w
   exact ⟨v, by rw [DCAG.ModuleStalk.mapFun_comp, hv, hw]⟩
 
-/-- If `φ ≫ e` is surjective on stalks at `x` and `e ≫ e' = 𝟙 N`, then `φ` is surjective on stalks
-at `x`. -/
+/-- If `φ ≫ e` is surjective on the stalk at `x` and `e` has a left inverse, then `φ` is surjective
+on it. -/
 theorem SurjStalk.of_comp_right {M N K : X.Modules} (φ : M ⟶ N) {e : N ⟶ K} {e' : K ⟶ N}
     (he : e ≫ e' = 𝟙 N) {x : X} (h : SurjStalk (φ ≫ e) x) : SurjStalk φ x := by
   have hinj : Function.Injective (DCAG.ModuleStalk.mapFun e x) :=
-    Function.LeftInverse.injective (g := DCAG.ModuleStalk.mapFun e' x) fun a => by
+    Function.LeftInverse.injective (g := DCAG.ModuleStalk.mapFun e' x) fun a ↦ by
       rw [← DCAG.ModuleStalk.mapFun_comp, he, DCAG.ModuleStalk.mapFun_id]
   intro z
   obtain ⟨v, hv⟩ := h (DCAG.ModuleStalk.mapFun e x z)
   rw [DCAG.ModuleStalk.mapFun_comp] at hv
   exact ⟨v, hinj hv⟩
 
-/-- If `e ≫ ψ` is surjective on stalks at `x`, then so is `ψ`. -/
+/-- If `e ≫ ψ` is surjective on the stalk at `x`, then so is `ψ`. -/
 theorem SurjStalk.of_comp_left {M N K : X.Modules} {e : M ⟶ N} (ψ : N ⟶ K) {x : X}
     (h : SurjStalk (e ≫ ψ) x) : SurjStalk ψ x := by
   intro z
@@ -308,11 +262,11 @@ theorem SurjStalk.of_comp_left {M N K : X.Modules} {e : M ⟶ N} (ψ : N ⟶ K) 
   exact ⟨DCAG.ModuleStalk.mapFun e x v, by
     rw [← DCAG.ModuleStalk.mapFun_comp]; exact hv⟩
 
-/-- Surjectivity on stalks transfers along an equality of morphisms. -/
+/-- Surjectivity on stalks is invariant under equality of morphisms. -/
 theorem surjStalk_congr {M N : X.Modules} {φ ψ : M ⟶ N} (h : φ = ψ) {x : X}
     (hφ : SurjStalk φ x) : SurjStalk ψ x := h ▸ hφ
 
-/-- **Sheafification preserves surjectivity on stalks**, in the `Scheme.Modules` spelling. -/
+/-- Sheafification preserves surjectivity on stalks, for morphisms in `X.Modules`. -/
 theorem surjStalk_sheafify_map {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf} (φ : P ⟶ Q)
     (x : X) (h : Function.Surjective (pstalkHom φ x)) :
     SurjStalk (M := (sheafify X.presheaf (hStruct X)).obj P)
@@ -320,9 +274,8 @@ theorem surjStalk_sheafify_map {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf
       ((sheafify X.presheaf (hStruct X)).map φ) x :=
   surjective_pstalkHom_sheafify_map φ x h
 
-/-- **Sheafification preserves surjectivity on stalks**, for the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` that ends the tensor product of sheaves of modules:
-it is `sheafify` up to the isomorphism `DCAG.SheafOfModules.Tensor.sheafificationIso`. -/
+/-- The sheafification `DCAG.SheafOfModules.Tensor.sheafification` preserves surjectivity on
+stalks. -/
 theorem surjStalk_sheafification_map {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf}
     (φ : P ⟶ Q) (x : X) (h : Function.Surjective (pstalkHom φ x)) :
     SurjStalk ((DCAG.SheafOfModules.Tensor.sheafification
@@ -334,7 +287,7 @@ theorem surjStalk_sheafification_map {P Q : PresheafOfModulesOfCommRing.{u} X.pr
   exact SurjStalk.of_comp_left _ (surjStalk_congr (e.hom.naturality φ)
     ((surjStalk_sheafify_map φ x h).comp (surjStalk_of_inv (e.inv_hom_id_app Q) x)))
 
-/-- **Tensoring on the left preserves surjectivity on stalks.** -/
+/-- If `f` is surjective on the stalk at `x`, then so is `A ◁ f`. -/
 theorem SurjStalk.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {x : X}
     (h : SurjStalk f x) : SurjStalk (A ◁ f) x := by
   set e := DCAG.SheafInternalHom.tensorLeftIso X.presheaf (hStruct X) A with he
@@ -344,7 +297,7 @@ theorem SurjStalk.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {x
     (surjStalk_sheafification_map (PresheafOfModules.tensorHom (𝟙 A.val) f.val) x
       (pstalkHom_whiskerLeft_surjective A.val f.val x h))
 
-/-- **Tensoring on the right preserves surjectivity on stalks.** -/
+/-- If `f` is surjective on the stalk at `x`, then so is `f ▷ A`. -/
 theorem SurjStalk.whiskerRight {M N : X.Modules} (f : M ⟶ N) (A : X.Modules) {x : X}
     (h : SurjStalk f x) : SurjStalk (f ▷ A) x := by
   have hb : A ◁ f = (β_ A M).hom ≫ (f ▷ A) ≫ (β_ A N).inv := by
@@ -355,8 +308,6 @@ theorem SurjStalk.whiskerRight {M N : X.Modules} (f : M ⟶ N) (A : X.Modules) {
 
 end SheafLevel
 
-/-! ### Multiplication by a section -/
-
 section MulMap
 
 attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
@@ -364,8 +315,7 @@ attribute [local instance] DCAG.SheafInternalHom.schemeMonoidalCategory
 
 attribute [local implicit_reducible] MonoidalCategory.tensorPow
 
-/-- **Multiplication by a section is surjective on the stalk at every point where the section
-is.** -/
+/-- Multiplication with a section `s` is surjective on the stalk at `x` if `s` is. -/
 theorem surjStalk_mulMap (L : X.Modules) (n : ℕ) (s : DCAG.GradedSections.powSections L n)
     (x : X) (h : SurjStalk s x) (m : ℕ) :
     SurjStalk (DCAG.GradedSections.mulMap s m) x := by
@@ -376,5 +326,3 @@ theorem surjStalk_mulMap (L : X.Modules) (n : ℕ) (s : DCAG.GradedSections.powS
 end MulMap
 
 end DCAG.SectionProduct
-
-end

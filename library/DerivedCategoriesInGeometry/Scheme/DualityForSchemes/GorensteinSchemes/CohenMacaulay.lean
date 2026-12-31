@@ -2,30 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/GorensteinSchemes/CohenMacaulay.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import SchemeTheory.PropertiesOfSchemes.Dimension
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.GorensteinCohenMacaulay
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
 public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Basic
 
 /-!
 # Gorenstein schemes are Cohen–Macaulay
 
-A Gorenstein scheme is Cohen–Macaulay: it is locally Noetherian, and each of its local rings,
-being a Gorenstein local ring, is a Cohen–Macaulay local ring.
+A Gorenstein scheme is locally Noetherian with Gorenstein local rings, and a Gorenstein local ring
+is Cohen–Macaulay.  Hence a Gorenstein scheme is Cohen–Macaulay.
 
 ## Main results
 
 * `AlgebraicGeometry.isCohenMacaulay_of_isGorenstein`: a Gorenstein scheme is Cohen–Macaulay.
-
-## Implementation notes
-
-The Cohen–Macaulay property of a scheme is defined by affine opens, so it is reached through its
-characterization by the local rings at the points; the local statement is then the
-commutative-algebra fact that a Gorenstein local ring is Cohen–Macaulay.
 
 ## References
 
@@ -38,12 +33,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 0C00.** Every Gorenstein scheme is Cohen–Macaulay. -/
+/-- **A Gorenstein scheme is Cohen–Macaulay** [Stacks, Tag 0C00]. -/
 @[stacks 0C00]
-public theorem isCohenMacaulay_of_isGorenstein (X : Scheme.{u}) [IsGorenstein X] :
+theorem isCohenMacaulay_of_isGorenstein (X : Scheme.{u}) [IsGorenstein X] :
     IsCohenMacaulay X :=
   ((isCohenMacaulay_tfae_stalk X).out 2 1 rfl rfl).mp
-    ⟨inferInstance, fun x => ⟨inferInstance,
+    ⟨inferInstance, fun x ↦ ⟨inferInstance,
       Dualizing.IsGorensteinLocalRing.isCohenMacaulayLocalRing (X.presheaf.stalk x)
         (IsGorenstein.isGorensteinLocalRing x)⟩⟩
 

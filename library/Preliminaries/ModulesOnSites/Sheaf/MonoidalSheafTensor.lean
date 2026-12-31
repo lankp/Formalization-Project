@@ -2,117 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalSheafTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Braided.Reflection
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Preliminaries.Categories.Monoidal.Reseat
 public import Preliminaries.ModulesOnSites.Presheaf.Closed
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Preliminaries.Categories.Monoidal.Reseat
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.CategoryTheory.Sites.LeftExact
 
 /-!
-# The symmetric monoidal structure on `Mod(O)` whose tensor product is
-  `DCAG.SheafOfModules.Tensor.sheafTensor`
+# The monoidal structure with a given tensor product of sheaves of modules
 
-`library/Preliminaries/ModulesOnSites/Sheaf/Monoidal.lean` equips `Mod(O)` with a symmetric
-monoidal structure, obtained by transporting Mathlib's symmetric monoidal structure on
-presheaves of modules along the localization `Mod_{pre}(O) ⥤ Mod(O)`.  Its tensor product is
-therefore the localized bifunctor `Localization.Monoidal.tensorBifunctor`, and not
-`DCAG.SheafOfModules.Tensor.sheafTensor`, the bifunctor `(ℱ, 𝒢) ↦ (ℱ ⊗_{pre} 𝒢)^#` which the
-  Stacks tag
-files actually use.
-
-This file produces the isomorphism between the two and re-seats the structure on the second
-one, so that `curriedTensor (Mod(O))` *is* `DCAG.SheafOfModules.Tensor.sheafTensor R` and `𝟙_
-  (Mod(O))` *is*
-`SheafOfModules.unit`, definitionally.  The isomorphism is
-`((ℱ ⊗_{pre} 𝒢)^# ≅ ℱ^# ⊗ 𝒢^# ≅ ℱ ⊗ 𝒢` for `ℱ`, `𝒢` already sheaves: the first map is the
-monoidality of sheafification, the second is the counit of the sheafification adjunction, which
-is an isomorphism because the forgetful functor to presheaves of modules is fully faithful.
-`DCAG.SheafOfModules.Tensor.sheafTensor` sheafifies with
-`DCAG.SheafOfModules.Tensor.sheafification`, an `irreducible_def` over Mathlib's
-`PresheafOfModules.sheafification`, so the isomorphism is computed for Mathlib's sheafification,
-whose monoidality the localized structure provides, and is then carried over by
-`DCAG.SheafOfModules.Tensor.sheafificationIso`, the canonical isomorphism between the two
-sheafifications.
+`DCAG.SheafOfModules.Tensor.sheafTensor` is the sheafification of the tensor product of presheaves
+of modules.
 
 ## Main definitions
 
-* `SheafOfModules.sheafifyCounitIso`: the counit isomorphism `(ℱ^♭)^# ≅ ℱ`.
-* `SheafOfModules.sheafTensorIso`: `ℱ ⊗ 𝒢 ≅ (ℱ^♭ ⊗_{pre} 𝒢^♭)^#`, for Mathlib's sheafification.
-* `SheafOfModules.sheafTensorNatIso`: `curriedTensor (Mod(O)) ≅
-  DCAG.SheafOfModules.Tensor.sheafTensor R`, whose component at `(ℱ, 𝒢)` is
-  `SheafOfModules.sheafTensorIso` followed by the inverse of
-  `DCAG.SheafOfModules.Tensor.sheafTensorObjIso` (`SheafOfModules.sheafTensorNatIso_hom_app_app`),
-  and `SheafOfModules.sheafTensorIsoApp`, its value at `ℱ`.
-* `SheafOfModules.monoidalCategorySheafTensor`,
-  `SheafOfModules.symmetricCategorySheafTensor`: the re-seated symmetric monoidal structure.
-
-## Main results
-
-* `SheafOfModules.curriedTensor_sheafTensor`: the tensor product of the re-seated structure is
-  `DCAG.SheafOfModules.Tensor.sheafTensor R`.
-* `SheafOfModules.tensorUnit_sheafTensor`: its unit is `SheafOfModules.unit`.
-* `SheafOfModules.monoidalPreadditiveSheafTensor`: the re-seated tensor product is bilinear on
-  morphisms.
+* `SheafOfModules.sheafTensorNatIso`: this tensor product is isomorphic to that of the localized
+  monoidal structure.
+* `SheafOfModules.monoidalCategorySheafTensor`: the symmetric monoidal structure whose tensor
+  product is this one.
+* `SheafOfModules.monoidalClosed`, `SheafOfModules.monoidalClosedSheafTensor`: both structures are
+  closed.
 
 ## Implementation notes
 
-`Mod(O)` carries two monoidal structures here, the localized one and the re-seated one, so the
-re-seated one is always named by `@`-application and never left to instance synthesis; see the
-implementation notes of `library/Preliminaries/Categories/Monoidal/Reseat.lean`.
-
-Everything is stated for the single sheaf of rings `DCAG.SheafOfModules.Tensor.ringSheaf R`,
-the one `DCAG.SheafOfModules.Tensor.sheafTensor` is stated in.  The monoidal and symmetric
-structures on presheaves of modules over it are the canonical instances
-`DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory` and
-`DCAG.SheafOfModules.Tensor.ringSheafPresheafSymmetricCategory`, and the monoidality of
-sheafification is the instance `SheafOfModules.sheafification_monoidal`.
-
-The counit isomorphism and its naturality are proved for an arbitrary sheaf of rings and then
-specialized, rather than proved for `DCAG.SheafOfModules.Tensor.ringSheaf R` directly: in the
-  specialized
-spelling the elaborator has to unfold `DCAG.SheafOfModules.Tensor.ringSheaf` to see that the
-adjunction's counit has the stated type, which is expensive.
-
-`SheafOfModules.sheafTensorNatIso` is assembled from
-`SheafOfModules.sheafTensorIsoAppSheafification`, which identifies `ℱ ⊗ -` with
-`𝒢 ↦ (ℱ ⊗_{pre} 𝒢)^#` for Mathlib's sheafification, and the whiskering of
-`DCAG.SheafOfModules.Tensor.sheafificationIso`.  The comparison of Mathlib's monoidal product of
-presheaves of modules, in which `SheafOfModules.sheafTensorIso` is stated, with
-`PresheafOfModules.tensorObj`, in which `DCAG.SheafOfModules.Tensor.sheafTensor` is stated, is
-definitional, and it is crossed only at the components and the naturality squares of
-`SheafOfModules.sheafTensorIso`: identifying the two products as bifunctors costs the kernel
-about nine seconds.  The naturality in `𝒢` is a declaration of its own,
-`SheafOfModules.sheafTensorIsoAppSheafification`: inlined into the bifunctor, it makes the kernel
-check `SheafOfModules.sheafTensorNatIso` about a second more slowly.
-
-**Universes.** The module universe is always equal to the universe of the sheaf of rings, as it
-is for `SheafOfModules.monoidalCategory`: Mathlib's monoidal structure on presheaves of modules
-ties the two together and to nothing else.  The file is in two halves, which differ only in how
-free that common universe is of the two site universes `u` and `v`.
-
-In `FreeSections` it is a free `w`.  Almost everything the re-seating needs is available there:
-`SheafOfModules.monoidalCategory`,
-`DCAG.SheafOfModules.Tensor.ringSheafPresheafMonoidalCategory` and the counit isomorphism are
-all stated at a free `w`, and the `HasSheafCompose` the first of them asks for is supplied at a
-free `w` by `DCAG.hasSheafCompose_forget₂_commRingCat`.  The one thing that is not automatic is
-the additivity of `DCAG.SheafOfModules.Tensor.sheafTensor` in each variable: it goes through
-the biproducts of `Mod(O)`, which come from the abelian structure and so need the *sheafifying*
-`HasSheafify` rather than the `HasWeakSheafify` assumed here.  So the two `MonoidalPreadditive`
-results, and only they, assume
-`HasBinaryBiproducts (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))`, which
-holds whenever `w` dominates the site universes.
-
-In `Closed` it is `max u v w`.  The closed structure comes from Day's reflection theorem applied
-to the *presheaf* internal hom, and the sections of that internal hom genuinely live in
-`max u v w` -- see `PresheafOfModules.monoidalClosed` -- so there is no closed structure at the
-presheaf level to reflect at a smaller module universe.  The colimit preservation of the tensor
-product, being a consequence of closedness, is in this half too.  Both halves are free in `w`, so
-a consumer on a site with `max u v = u` and a sheaf of rings in `CommRingCat.{u}` gets the whole
-file at `w := u`.
+The structures are definitions, not instances, since a sheaf of modules would have two.
 -/
 
 @[expose] public section
@@ -184,8 +102,8 @@ variable (R : Sheaf J CommRingCat.{w}) [HasWeakSheafify J AddCommGrpCat.{w}]
 
 attribute [local instance] monoidalCategory
 
-/-- The counit isomorphism `(ℱ^♭)^# ≅ ℱ`, for the spelling `DCAG.SheafOfModules.Tensor.ringSheaf
-  R`. -/
+/-- The isomorphism between the sheafification of the presheaf of modules of `ℱ` and `ℱ`, for the
+ring sheaf of `Tensor.ringSheaf R`. -/
 def counitIso (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (PresheafOfModules.sheafification
         (R₀ := (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
@@ -218,9 +136,7 @@ lemma comp_counitIso_inv {M N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.r
       ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).map f) := by
   rw [Iso.comp_inv_eq, Category.assoc, counitIso_naturality, Iso.inv_hom_id_assoc]
 
-/-- **The tensor product of `Mod(O)` is the sheafified presheaf tensor product.**  This is the
-composite of the inverse monoidality isomorphism of sheafification with the counit
-isomorphisms. -/
+/-- The tensor product of `Mod(O)` is the sheafified presheaf tensor product. -/
 def sheafTensorIso (M N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     M ⊗ N ≅ (PresheafOfModules.sheafification
         (R₀ := (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
@@ -271,11 +187,8 @@ lemma sheafTensorIso_naturality_left
       (counitIso R M₁) (counitIso R M₂) (counitIso R N) f
       ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).map f) (comp_counitIso_inv R f)
 
-/-- `ℱ ⊗ -` is `𝒢 ↦ (ℱ ⊗_{pre} 𝒢)^#` for Mathlib's sheafification
-`PresheafOfModules.sheafification`.  The target is the composite defining
-`DCAG.SheafOfModules.Tensor.sheafTensor R`, with Mathlib's sheafification in place of the sealed
-`DCAG.SheafOfModules.Tensor.sheafification R`, evaluated at `ℱ`; the components are
-`SheafOfModules.sheafTensorIso`. -/
+/-- The functor `ℱ ⊗ -` is Mathlib's sheafification of the tensor product of presheaves of modules
+with `ℱ`. -/
 def sheafTensorIsoAppSheafification
     (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (curriedTensor (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))).obj M ≅
@@ -288,12 +201,7 @@ def sheafTensorIsoAppSheafification
               (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj))).obj M :=
   NatIso.ofComponents (sheafTensorIso R M) (sheafTensorIso_naturality_right R M)
 
-/-- **The tensor product of `Mod(O)` is `DCAG.SheafOfModules.Tensor.sheafTensor R`**, as
-bifunctors.  Its component at `(ℱ, 𝒢)` is `SheafOfModules.sheafTensorIso`, which lands in Mathlib's
-sheafification of the presheaf tensor product, followed by the component of
-`DCAG.SheafOfModules.Tensor.sheafificationIso`, which identifies Mathlib's sheafification with
-the sealed `DCAG.SheafOfModules.Tensor.sheafification R` that
-`DCAG.SheafOfModules.Tensor.sheafTensor R` ends with. -/
+/-- The tensor product of `Mod(O)` is `DCAG.SheafOfModules.Tensor.sheafTensor R`, as bifunctors. -/
 def sheafTensorNatIso :
     curriedTensor (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ≅
       DCAG.SheafOfModules.Tensor.sheafTensor R :=
@@ -321,8 +229,7 @@ def sheafTensorIsoApp (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSh
       (DCAG.SheafOfModules.Tensor.sheafTensor R).obj M :=
   (sheafTensorNatIso R).app M
 
-/-- **The unit of `Mod(O)` is the structure sheaf**, viewed as a sheaf of modules over
-itself. -/
+/-- The unit of `Mod(O)` is the structure sheaf, viewed as a sheaf of modules over itself. -/
 def unitIso :
     𝟙_ (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ≅
       unit (DCAG.SheafOfModules.Tensor.ringSheaf R) :=
@@ -349,8 +256,8 @@ instance monoidalPreadditiveRingSheaf :
       reseat_whiskerRight' (sheafTensorNatIso R), Functor.map_add]
     simp only [Preadditive.comp_add, Preadditive.add_comp, NatTrans.app_add]
 
-/-- **The monoidal structure on `Mod(O)` whose tensor product is
-`DCAG.SheafOfModules.Tensor.sheafTensor R`** and whose unit is `SheafOfModules.unit`. -/
+/-- The monoidal structure on `Mod(O)` whose tensor product is
+`DCAG.SheafOfModules.Tensor.sheafTensor R` and whose unit is `SheafOfModules.unit`. -/
 @[instance_reducible]
 def monoidalCategorySheafTensor :
     MonoidalCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :=
@@ -369,7 +276,7 @@ lemma tensorUnit_sheafTensor :
       unit (DCAG.SheafOfModules.Tensor.ringSheaf R) :=
   tensorUnit_reseat _ _
 
-/-- The re-seated monoidal structure on `Mod(O)` is symmetric. -/
+/-- The symmetry of the monoidal structure `monoidalCategorySheafTensor`. -/
 @[instance_reducible]
 def symmetricCategorySheafTensor :
     @SymmetricCategory _ _ (monoidalCategorySheafTensor R) :=
@@ -378,7 +285,7 @@ def symmetricCategorySheafTensor :
 
 variable [HasBinaryBiproducts
     (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))] in
-/-- The re-seated tensor product on `Mod(O)` is bilinear on morphisms. -/
+/-- The tensor product of `monoidalCategorySheafTensor` is bilinear on morphisms. -/
 lemma monoidalPreadditiveSheafTensor :
     @MonoidalPreadditive _ _ _ (monoidalCategorySheafTensor R) :=
   reseatMonoidalPreadditive (sheafTensorNatIso R) (unitIso R)
@@ -419,9 +326,7 @@ lemma full_forgetCompRestrictScalars :
 attribute [local instance] faithful_forgetCompRestrictScalars full_forgetCompRestrictScalars
   symmetricCategory
 
-/-- **`Mod(O)` is monoidal closed.**  Sheaves of modules are a reflective subcategory of
-presheaves of modules whose reflector is monoidal, and presheaves of modules are symmetric
-monoidal closed, so Day's reflection theorem applies. -/
+/-- The monoidal category of sheaves of modules is closed. -/
 @[instance_reducible]
 def monoidalClosed :
     MonoidalClosed (SheafOfModules.{max u v w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :=
@@ -449,7 +354,7 @@ instance preservesColimitsOfSize_sheafTensor_flip_obj {K : Type*} [Category K]
     preservesColimit_of_natIso _ (BraidedCategory.tensorLeftIsoTensorRight N)
   reseatPreservesColimit_tensorRight (sheafTensorNatIso R) F N
 
-/-- The re-seated monoidal structure on `Mod(O)` is closed. -/
+/-- The monoidal structure `monoidalCategorySheafTensor` is closed. -/
 @[instance_reducible]
 def monoidalClosedSheafTensor :
     @MonoidalClosed _ _ (monoidalCategorySheafTensor R) :=
@@ -469,8 +374,8 @@ variable (R : Sheaf J CommRingCat.{max u v})
   [HasWeakSheafify J AddCommGrpCat.{max u v}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
 
-/-- `- ⊗_O 𝒢` commutes with colimits for the re-seated structure: it is isomorphic to `𝒢 ⊗_O -`
-by the symmetry, and that is a left adjoint. -/
+/-- The functor `- ⊗ 𝒢` preserves colimits, for the monoidal structure
+`monoidalCategorySheafTensor`. -/
 instance preservesColimit_tensorRight_sheafTensor {K : Type*} [Category K]
     (F : K ⥤ SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
     (N : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :

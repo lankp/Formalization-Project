@@ -2,78 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TensorSectionProduct/Consumer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.TensorSectionProduct.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionExtensionNoAmple.Basic
+public import SchemeTheory.PropertiesOfSchemes.TensorSectionProduct.Basic
 
 /-!
-# The module-valued [Stacks, Tag 01PW] with its nonvanishing locus computed
-
-`DCAG.SectionExtensionNoAmple.exists_tensorPow_tensorSection_of_hasPointwiseNonvanishing` is the
-surjectivity half of [Stacks, Tag 01PW] for an arbitrary quasi-coherent coefficient and **no
-ampleness**: a section `t` of `F` over `X_s` extends, after tensoring with a tensor power of `L`, to
-a global section `τ` of `F ⊗ L ^⊗ p`, with
-`τ|_{X_s} = DCAG.SectionTensorFormula.tensorSection F (L ^⊗ p) t (σ|_{X_s})`.
-
-Every consumer wants the **nonvanishing locus** of `τ`, and that equation could not be read for
-one: `library/SchemeTheory/PropertiesOfSchemes/TensorSectionNonvanishing/Basic.lean` records in its
-"What is
-not done" that its product formula `X_{e ⊗ f} = X_e ∩ X_f` is stated for the composite
-`DCAG.TensorSectionNonvanishing.unitMul` and that the module-valued Tag 01PW, "whose conclusion is
-stated with `tensorSection`, **cannot yet be composed with the results below**".
-
-The sibling file `Basic.lean` proves the product formula for `tensorSection` itself. This file is
-the composition, and it is the reason that formula was wanted.
+# The nonvanishing locus of an extended section
 
 ## Main results
 
-* `DCAG.TensorSectionProduct.exists_tensorPow_tensorSection_nonvanishingLocus`: **the
-  module-valued Tag 01PW with its nonvanishing locus.** On `X_s` the nonvanishing locus of the
-  extension `τ` is exactly the nonvanishing locus of the section `t` it extends. The second factor
-  contributes nothing there because `σ` is, by the same conclusion, nowhere vanishing on `X_s`.
-
-## Implementation notes
-
-**Why the second clause of the product formula is automatic.** Tag 01PW returns `σ` together with
-`X_s = X_σ`, so for `y ∈ X_s` the germ of `σ` avoids `𝔪_y · (L ^⊗ p)_y`; the germ of its
-restriction `DCAG.SectionExtension.resTop` is the same element of the stalk, by
-`TopCat.Presheaf.Γgerm_res_apply`. So the conjunction produced by
-`DCAG.TensorSectionProduct.mem_nonvanishingLocus_iff_of_resTop_eq` collapses to its first
-conjunct.
-
-**`F` is asked to be invertible as well as quasi-coherent.** Tag 01PW itself needs only
-quasi-coherence; the product formula needs both factors invertible, since it uses a trivialization
-of each. For part (1) of [Stacks, Tag 0892] the coefficient is a tensor power of a relatively ample
-invertible module, so nothing is lost.
-
-## What is not done, and no tag is attached
-
-**No `@[stacks]` attribute is attached.** None of Tag 01PW's four labels is closed: what is used
-here is `DCAG.SectionExtensionNoAmple`'s form, which carries the extra hypothesis
-`DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing`, and the covering-set rule withholds the
-label for exactly that reason — see that file's own "What is and is not proved".
-
-**This does not close part (1) of [Stacks, Tag 0892].** Part (1) needs, beyond this:
-
-* the nonvanishing locus, inside `U = f⁻¹(S_t)`, of a section of `L ^⊗ k` over `U` obtained from a
-  *global* section of the restriction `L|_U` — the comparison
-  `DCAG.AmplePullbackPart1.sectionOfRestrictGlobalSection` transports the section but not its
-  locus, and the semilinear stalk comparison across an open immersion that would transport
-  `DCAG.ModuleStalk.maximalSmul` is absent (recorded at
-  `../StalkFreeBridge/StalkFree.lean`, Mathlib's
-  `AlgebraicGeometry.Scheme.Modules.restrictStalkNatIso` comparing the two stalks only as abelian
-  groups);
-* `QuasiSeparatedSpace X`, which Tag 01PW asks of the scheme;
-* the degree bookkeeping that identifies `(L ^⊗ k ⊗ (f^* M) ^⊗ p) ⊗ (f^* M) ^⊗ q` with
-  `DCAG.AmplePullbackPart1.tensorPullbackSplitModule f L M a k`.
+* `DCAG.TensorSectionProduct.exists_tensorPow_tensorSection_nonvanishingLocus`: a section `t` of an
+  invertible quasi-coherent module `F` over a nonvanishing open `X_s` gives a global section of some
+  `F ⊗ L ^⊗ p` that vanishes on `X_s` exactly where `t` does.
 
 ## References
 
 * [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
 * [Stacks Project, Tag 0892](https://stacks.math.columbia.edu/tag/0892)
 -/
 
@@ -86,7 +34,7 @@ universe u
 
 namespace DCAG.TensorSectionProduct
 
-section Consumer
+section Extension
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
@@ -100,18 +48,11 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}} (L : X.Modules) [IsInvertibleModule X L]
 
-/-- **The module-valued [Stacks, Tag 01PW], with no ampleness, and with the nonvanishing locus of
-the extension computed on `X_s`.**
-
-For `X` quasi-compact and quasi-separated, `L` invertible with enough sections, `F` invertible and
-quasi-coherent, `s` a global section of `L ^⊗ n` with `n ≥ 1` and `t` a section of `F` over `X_s`,
-there are `p` with `n ∣ p`, a global section `σ` of `L ^⊗ p` with `X_σ = X_s`, and a global section
-`τ` of `F ⊗ L ^⊗ p`, such that **at every point of `X_s` the section `τ` vanishes exactly where `t`
-does.**
-
-This is `DCAG.SectionExtensionNoAmple.exists_tensorPow_tensorSection_of_hasPointwiseNonvanishing`
-composed with `DCAG.TensorSectionProduct.mem_nonvanishingLocus_iff_of_resTop_eq`; the second
-conjunct of the product formula is discharged by `X_σ = X_s`, see the implementation notes. -/
+/-- Let `X` be quasi-compact and quasi-separated, let every point lie in the nonvanishing locus of a
+section of a positive power of the invertible module `L`, let `s` be a section of `L ^⊗ n`, where
+`n ≥ 1`, and let `t` be a section over `X_s` of the invertible quasi-coherent module `F`. Then there
+are a multiple `p` of `n`, a section `σ` of `L ^⊗ p` with `X_σ = X_s` and a global section `τ` of
+`F ⊗ L ^⊗ p` that vanishes at a point of `X_s` if and only if `t` does. -/
 theorem exists_tensorPow_tensorSection_nonvanishingLocus [CompactSpace X]
     [QuasiSeparatedSpace X] (hpt : DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing L)
     (F : X.Modules) [F.IsQuasicoherent] [IsInvertibleModule X F] {n : ℕ} (hn : 1 ≤ n)
@@ -127,7 +68,7 @@ theorem exists_tensorPow_tensorSection_nonvanishingLocus [CompactSpace X]
       L hpt F hn s t
   have hinv : IsInvertibleModule X (tensorPowModule X L (p : ℤ)) :=
     isInvertibleModule_tensorPowModule X L (p : ℤ)
-  refine ⟨p, σ, τ, hdvd, hσ, fun y hy => ?_⟩
+  refine ⟨p, σ, τ, hdvd, hσ, fun y hy ↦ ?_⟩
   have hσy : ((tensorPowModule X L (p : ℤ)).presheaf.germ
       (powNonvanishingOpen X L n s) y hy).hom
         (DCAG.SectionExtension.resTop (powNonvanishingOpen X L n s) σ) ∉
@@ -141,8 +82,6 @@ theorem exists_tensorPow_tensorSection_nonvanishingLocus [CompactSpace X]
     (DCAG.SectionExtension.resTop (powNonvanishingOpen X L n s) σ) heq hy]
   exact and_iff_left hσy
 
-end Consumer
+end Extension
 
 end DCAG.TensorSectionProduct
-
-end

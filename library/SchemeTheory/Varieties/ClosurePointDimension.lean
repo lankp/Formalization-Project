@@ -2,32 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosurePointDimension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import SchemeTheory.Varieties.ComponentDegrees.Basic
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Mathlib.Algebra.Order.Floor.Extended
 public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.Birational.RationalMap
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
 public import Mathlib.Analysis.SpecialFunctions.Bernstein
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.ENat.BigOperators
 public import Mathlib.Data.NNRat.Floor
 public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.FieldTheory.RatFunc.Degree
 public import Mathlib.Geometry.Euclidean.Altitude
 public import Mathlib.NumberTheory.Chebyshev
 public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.NumberTheory.Height.Projectivization
 public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
 public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.Tactic
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.NormNum.Irrational
 public import Mathlib.Tactic.NormNum.IsCoprime
@@ -41,37 +50,36 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation.Base
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.CurveDeltaDimension
-public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
-public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 public import Mathlib.Topology.KrullDimension
 public import Mathlib.Topology.Order
 public import Mathlib.Topology.Separation.Basic
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.Schemes.CoherentPushforwardCriteria.ClosureSubscheme
+public import SchemeTheory.Schemes.Glueing.ProjectiveLine
+public import SchemeTheory.Varieties.ComponentDegrees.Basic
+public import SchemeTheory.Varieties.Curve.Defs
+public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 
 /-!
-# The reduced closure of a non-closed point has dimension at least one
+# The dimension of a proper scheme over a field
 
-In a Kolmogorov space the closure of a non-closed point has Krull dimension at least one. For `x`
-a non-closed point of a scheme `X`, the reduced induced closed subscheme on `closure {x}` has
-topological Krull dimension at least one, and when `X` is proper over a field that dimension is a
-natural number `d` with `1 ≤ d`.
+The dimension of a nonempty scheme proper over a field is a natural number.
 
 ## Main results
 
 * `AlgebraicGeometry.exists_topologicalKrullDim_eq_natCast_of_isProper`: a nonempty scheme proper
-  over a field has a natural-number topological Krull dimension.
-
-## References
-
-* [Stacks Project, Tag 0055](https://stacks.math.columbia.edu/tag/0055)
-* [Stacks Project, Tag 01J3](https://stacks.math.columbia.edu/tag/01J3)
-* [Stacks Project, Tag 0FD8](https://stacks.math.columbia.edu/tag/0FD8)
+  over a field has finite dimension.
 -/
 
 @[expose] public noncomputable section
@@ -80,24 +88,18 @@ open AlgebraicGeometry CategoryTheory Set TopologicalSpace
 
 universe u
 
-/-! ### The topological statement -/
-
 namespace AlgebraicGeometry
 
-/-! ### A nonempty proper scheme over a field has a natural-number dimension -/
-
-/-- The topological Krull dimension of a nonempty scheme proper over a field is a natural
-number. -/
-public theorem exists_topologicalKrullDim_eq_natCast_of_isProper (k : Type u) [Field k]
+/-- The dimension of a nonempty scheme proper over a field is a natural number. -/
+theorem exists_topologicalKrullDim_eq_natCast_of_isProper (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (hX : Nonempty X) :
     ∃ d : ℕ, topologicalKrullDim X = (d : WithBot ℕ∞) := by
-  have htop : topologicalKrullDim X ≠ ⊤ := topologicalKrullDim_ne_top_of_isProper k f
   have hbot : topologicalKrullDim X ≠ ⊥ := by
     rw [Ne, topologicalKrullDim_eq_bot_iff_isEmpty]
-    exact fun h ↦ h.false hX.some
+    exact not_isEmpty_iff.mpr hX
   obtain ⟨m, hm⟩ := WithBot.ne_bot_iff_exists.mp hbot
-  have hm' : m ≠ ⊤ := by rintro rfl; exact htop hm.symm
-  exact ⟨m.toNat, by rw [← hm]; exact congrArg _ (ENat.natCast_toNat hm').symm⟩
+  have hm' : m ≠ ⊤ := fun h ↦ topologicalKrullDim_ne_top_of_isProper k f (by rw [← hm, h]; rfl)
+  exact ⟨m.toNat, by rw [← hm, ← ENat.natCast_toNat hm']; rfl⟩
 
 end AlgebraicGeometry
 

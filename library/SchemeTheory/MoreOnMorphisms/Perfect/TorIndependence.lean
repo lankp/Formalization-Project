@@ -2,84 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/TorIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.AlgebraicGeometry.AffineScheme
+import Mathlib.RingTheory.Etale.Weakly
+import Mathlib.RingTheory.PicardGroup
+import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.Data.List.TFAE
-public import Mathlib.Order.CompletePartialOrder
 public import Preliminaries.MoreOnAlgebra.Tor.Independence
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.MoreOnAlgebra.Tor.Presentation
-import Mathlib.Algebra.Category.ModuleCat.Basic
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.HomologySequenceLemmas
-import Mathlib.CategoryTheory.EffectiveEpi.Comp
-import Mathlib.CategoryTheory.ExtremalEpi
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-import Mathlib.CategoryTheory.Limits.Shapes.Countable
-import Mathlib.Combinatorics.Quiver.ReflQuiver
-import Mathlib.RingTheory.Flat.CategoryTheory
-import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
 import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
+import Preliminaries.MoreOnAlgebra.Tor.Flat
 
 /-!
 # Tor independence of schemes over a base
 
-Two schemes over a common base are Tor independent when, at every pair of points having the
-same image in the base, their local rings have vanishing higher Tor over the corresponding local
-ring of the base. This can be checked affine-locally: it holds if and only if the rings of
-sections over every compatible triple of affine opens are Tor independent, and equivalently that
-ring-theoretic condition may be checked on chosen affine open coverings of the base and of the
-two inverse images.
+Two schemes over a base are Tor independent if, at all pairs of points with the same image in the
+base, their local rings have vanishing higher Tor over the local ring of the base. Equivalently, the
+rings of sections over all compatible triples of affine opens are Tor independent, or over those of
+suitable affine open coverings.
 
 ## Main definitions
 
-* `Algebra.TorIndependent` says that all positive-degree Tor modules of two algebras over a
-  commutative ring vanish.
-* `AlgebraicGeometry.TorIndependent` says that two scheme morphisms to a common base have
-  Tor-independent local rings at points with the same image.
+* `Algebra.TorIndependent`: two algebras over a commutative ring have vanishing higher Tor.
+* `AlgebraicGeometry.TorIndependent`: the condition on the local rings.
 
 ## Main results
 
-* `Algebra.torIndependent_iff` characterizes algebraic Tor independence by positive-degree Tor
-  vanishing.
-* `Algebra.TorIndependent.isZero` extracts any one of these vanishing statements.
-* `AlgebraicGeometry.torIndependent_iff` characterizes Tor independence of schemes stalkwise.
-* `AlgebraicGeometry.TorIndependent.at_stalks` extracts Tor independence for a pair of points
-  over the same point of the base.
-* `AlgebraicGeometry.torIndependent_tfae` gives the three equivalent criteria for Tor
-  independence.
+* `AlgebraicGeometry.torIndependent_tfae`: the equivalence of the three conditions.
 * `AlgebraicGeometry.torIndependent_of_flat_left` and
-  `AlgebraicGeometry.torIndependent_of_flat_right` deduce Tor independence from flatness of
-  either one of the two morphisms.
-
-## Implementation notes
-
-An equality between the images of two points transports the second stalk map to the local ring
-at the image of the first point, so both stalks are modules over literally the same ring before
-their Tor modules are formed.
-
-Containment of the image of an open in a base open is expressed as containment in its inverse
-image. The two algebra structures on rings of sections are induced by `Scheme.Hom.appLE`. Open
-coverings are represented by indexed families whose supremum is the open being covered.
+  `AlgebraicGeometry.torIndependent_of_flat_right`: a flat scheme over the base is Tor independent
+  of every scheme over the base.
 
 ## References
 
-* [Stacks Project, Tag 0660](https://stacks.math.columbia.edu/tag/0660)
-* [Stacks Project, Tag 08IA](https://stacks.math.columbia.edu/tag/08IA)
-* [Stacks Project, Tag 0FXV](https://stacks.math.columbia.edu/tag/0FXV)
+* [Stacks Project, Definition 15.62.1 (Tag 0660)](https://stacks.math.columbia.edu/tag/0660)
+* [Stacks Project, Definition 36.22.2 (Tag 08IA)](https://stacks.math.columbia.edu/tag/08IA)
+* [Stacks Project, Lemma 36.22.3 (Tag 0FXV)](https://stacks.math.columbia.edu/tag/0FXV)
 -/
 
 @[expose] public section
@@ -90,15 +53,14 @@ universe u
 
 namespace Algebra
 
-/-- Two commutative algebras over `R` are Tor independent if their Tor modules
-in every positive degree vanish. -/
+/-- Two commutative algebras over `R` are Tor independent if their Tor modules in every positive
+degree vanish. -/
 def TorIndependent (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] : Prop :=
   ∀ p : ℕ, 0 < p →
     IsZero (((Tor (ModuleCat.{u} R) p).obj (ModuleCat.of R A)).obj (ModuleCat.of R B))
 
-/-- Algebraic Tor independence is precisely vanishing of every positive-degree
-Tor module. -/
+/-- Two algebras are Tor independent if and only if their Tor modules of positive degree vanish. -/
 theorem torIndependent_iff (R A B : Type u) [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] :
     TorIndependent R A B ↔
@@ -115,9 +77,8 @@ end Algebra
 
 namespace AlgebraicGeometry
 
-/-- Two schemes over a common base are Tor independent if their local rings at
-every pair of points with the same image are Tor independent over the local
-ring of the base. -/
+/-- Two schemes over a common base are Tor independent if their local rings at every pair of points
+with the same image are Tor independent over the local ring of the base. -/
 @[stacks 08IA, sga "6 III 1.5", sga "5 III 6.2"]
 def TorIndependent {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) : Prop :=
   ∀ (x : X) (y : Y) (h : f.base x = g.base y),
@@ -148,7 +109,7 @@ private lemma torIndependent_iff_ringTheory
 
 /-- Tor independence transports along compatible ring isomorphisms of the base and of the two
 algebras. -/
-public lemma torIndependent_congr
+lemma torIndependent_congr
     (R A B R' A' B' : Type u)
     [CommRing R] [CommRing A] [CommRing B]
     [CommRing R'] [CommRing A'] [CommRing B']
@@ -188,37 +149,8 @@ public lemma torIndependent_congr
     exact (RingTheory.TorIndependence.isZero_tor_restrict_iff eR
       (ModuleCat.of R' A') (ModuleCat.of R' B') i).mpr (hzero i hi)
 
-private lemma torIndependent_arrowIso
-    (R A B R' A' B' : Type u)
-    [CommRing R] [CommRing A] [CommRing B]
-    [CommRing R'] [CommRing A'] [CommRing B']
-    [Algebra R A] [Algebra R B] [Algebra R' A'] [Algebra R' B']
-    (f : R →+* A) (g : R →+* B)
-    (f' : R' →+* A') (g' : R' →+* B')
-    (iA : Arrow.mk (CommRingCat.ofHom f) ≅ Arrow.mk (CommRingCat.ofHom f'))
-    (iB : Arrow.mk (CommRingCat.ofHom g) ≅ Arrow.mk (CommRingCat.ofHom g'))
-    (hbase : iA.hom.left = iB.hom.left)
-    (hf : f = algebraMap R A) (hg : g = algebraMap R B)
-    (hf' : f' = algebraMap R' A') (hg' : g' = algebraMap R' B') :
-    RingTheory.TorIndependence.TorIndependent R A B ↔
-      RingTheory.TorIndependence.TorIndependent R' A' B' := by
-  let eR : R ≃+* R' := (asIso iA.hom.left).commRingCatIsoToRingEquiv
-  let eA : A ≃+* A' := (asIso iA.hom.right).commRingCatIsoToRingEquiv
-  let eB : B ≃+* B' := (asIso iB.hom.right).commRingCatIsoToRingEquiv
-  have hA : ∀ r, eA (algebraMap R A r) = algebraMap R' A' (eR r) := by
-    intro r
-    change iA.hom.right.hom (algebraMap R A r) =
-      algebraMap R' A' (iA.hom.left.hom r)
-    simpa [hf, hf'] using (DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp iA.hom.w) r).symm
-  have hB : ∀ r, eB (algebraMap R B r) = algebraMap R' B' (eR r) := by
-    intro r
-    have hh := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp iB.hom.w) r
-    rw [← hbase] at hh
-    change iB.hom.right.hom (algebraMap R B r) =
-      algebraMap R' B' (iA.hom.left.hom r)
-    simpa [hg, hg'] using hh.symm
-  exact torIndependent_congr R A B R' A' B' eR eA eB hA hB
-
+/-- Transporting the germ of a section along an equality of points gives its germ at the other
+point. -/
 private lemma stalk_eqToHom_algebraMap
     {T : Scheme.{u}} (W : T.Opens) (x y : T) (hx : x ∈ W) (hy : y ∈ W)
     (hxy : x = y) (a : Γ(T, W)) :
@@ -232,209 +164,177 @@ private lemma stalk_eqToHom_algebraMap
   cases hxy
   rfl
 
-private lemma torIndependent_atPrime_congr
-    {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
-    [Algebra R A] [Algebra R B]
-    (r₁ r₂ : PrimeSpectrum R) (p₁ p₂ : PrimeSpectrum A)
-    (q₁ q₂ : PrimeSpectrum B)
-    (hr : r₁ = r₂) (hp : p₁ = p₂) (hq : q₁ = q₂)
-    (h₁A : r₁.asIdeal = p₁.asIdeal.comap (algebraMap R A))
-    (h₁B : r₁.asIdeal = q₁.asIdeal.comap (algebraMap R B))
-    (h₂A : r₂.asIdeal = p₂.asIdeal.comap (algebraMap R A))
-    (h₂B : r₂.asIdeal = q₂.asIdeal.comap (algebraMap R B)) :
-    letI : p₁.asIdeal.LiesOver r₁.asIdeal := ⟨h₁A⟩
-    letI : q₁.asIdeal.LiesOver r₁.asIdeal := ⟨h₁B⟩
-    letI : Algebra (Localization.AtPrime r₁.asIdeal) (Localization.AtPrime p₁.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r₁.asIdeal p₁.asIdeal
-    letI : Algebra (Localization.AtPrime r₁.asIdeal) (Localization.AtPrime q₁.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r₁.asIdeal q₁.asIdeal
-    RingTheory.TorIndependence.TorIndependent (Localization.AtPrime r₁.asIdeal)
-      (Localization.AtPrime p₁.asIdeal) (Localization.AtPrime q₁.asIdeal) ↔
-    letI : p₂.asIdeal.LiesOver r₂.asIdeal := ⟨h₂A⟩
-    letI : q₂.asIdeal.LiesOver r₂.asIdeal := ⟨h₂B⟩
-    letI : Algebra (Localization.AtPrime r₂.asIdeal) (Localization.AtPrime p₂.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r₂.asIdeal p₂.asIdeal
-    letI : Algebra (Localization.AtPrime r₂.asIdeal) (Localization.AtPrime q₂.asIdeal) :=
-      Localization.AtPrime.algebraOfLiesOver r₂.asIdeal q₂.asIdeal
-    RingTheory.TorIndependence.TorIndependent (Localization.AtPrime r₂.asIdeal)
-      (Localization.AtPrime p₂.asIdeal) (Localization.AtPrime q₂.asIdeal) := by
-  cases hr
-  cases hp
-  cases hq
-  rfl
+/-- Let `p` be a prime of an `R`-algebra `A` lying over `r`. Any localizations `R'` of `R` at `r`
+and `A'` of `A` at `p`, with a compatible homomorphism between them, are canonically isomorphic to
+`Localization.AtPrime` with its homomorphism. -/
+private lemma algEquiv_algebraMap_atPrime {R A R' A' : Type u} [CommRing R] [CommRing A]
+    [CommRing R'] [CommRing A'] [Algebra R A] [Algebra R R'] [Algebra A A'] [Algebra R' A']
+    (r : PrimeSpectrum R) (p : PrimeSpectrum A) [IsLocalization.AtPrime R' r.asIdeal]
+    [IsLocalization.AtPrime A' p.asIdeal] (hp : r.asIdeal = p.asIdeal.comap (algebraMap R A))
+    (hA : ∀ a, algebraMap R' A' (algebraMap R R' a) = algebraMap A A' (algebraMap R A a))
+    (z : R') :
+    letI : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+    letI := Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    IsLocalization.algEquiv p.asIdeal.primeCompl A' (Localization.AtPrime p.asIdeal)
+        (algebraMap R' A' z) =
+      algebraMap (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal)
+        (IsLocalization.algEquiv r.asIdeal.primeCompl R' (Localization.AtPrime r.asIdeal) z) := by
+  have : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+  let := Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let eR := IsLocalization.algEquiv r.asIdeal.primeCompl R' (Localization.AtPrime r.asIdeal)
+  let eA := IsLocalization.algEquiv p.asIdeal.primeCompl A' (Localization.AtPrime p.asIdeal)
+  have h : (eA : A' →+* Localization.AtPrime p.asIdeal).comp (algebraMap R' A') =
+      (algebraMap (Localization.AtPrime r.asIdeal) _).comp (eR : R' →+* _) :=
+    IsLocalization.ringHom_ext r.asIdeal.primeCompl <| RingHom.ext fun a ↦
+      (congrArg eA (hA a)).trans <| (eA.commutes _).trans <|
+        (IsScalarTower.algebraMap_apply R A _ a).symm.trans <|
+          (IsScalarTower.algebraMap_apply R (Localization.AtPrime r.asIdeal) _ a).trans <|
+            congrArg _ (eR.commutes a).symm
+  exact DFunLike.congr_fun h z
 
-/-- The prime of a section ring at a point is the preimage of the prime at a point above it. -/
-private lemma primeIdealOf_eq_comap_appLE {S X : Scheme.{u}} (f : X ⟶ S) (W : S.Opens)
-    (hW : IsAffineOpen W) (U : X.Opens) (hU : IsAffineOpen U) (hUW : U ≤ f ⁻¹ᵁ W)
-    {x : X} (hx : x ∈ U) :
-    (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal =
-      (hU.primeIdealOf ⟨x, hx⟩).asIdeal.comap (f.appLE W U hUW).hom :=
-  (congrArg PrimeSpectrum.asIdeal (IsAffineOpen.comap_primeIdealOf_appLE W hW U hU hUW hx)).symm
+/-- Let `p` and `q` be primes of the `R`-algebras `A` and `B` over the prime `r` of `R`. Tor
+independence of localizations at `p` and `q` over a localization at `r` does not depend on the
+choice of the localizations. -/
+private lemma torIndependent_iff_atPrime {R A B R' A' B' : Type u} [CommRing R] [CommRing A]
+    [CommRing B] [CommRing R'] [CommRing A'] [CommRing B'] [Algebra R A] [Algebra R B]
+    [Algebra R R'] [Algebra A A'] [Algebra B B'] [Algebra R' A'] [Algebra R' B']
+    (r : PrimeSpectrum R) (p : PrimeSpectrum A) (q : PrimeSpectrum B)
+    [IsLocalization.AtPrime R' r.asIdeal] [IsLocalization.AtPrime A' p.asIdeal]
+    [IsLocalization.AtPrime B' q.asIdeal] (hp : r.asIdeal = p.asIdeal.comap (algebraMap R A))
+    (hq : r.asIdeal = q.asIdeal.comap (algebraMap R B))
+    (hA : ∀ a, algebraMap R' A' (algebraMap R R' a) = algebraMap A A' (algebraMap R A a))
+    (hB : ∀ a, algebraMap R' B' (algebraMap R R' a) = algebraMap B B' (algebraMap R B a)) :
+    letI : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+    letI : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
+    letI := Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    letI := Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+    Algebra.TorIndependent R' A' B' ↔
+      RingTheory.TorIndependence.TorIndependent (Localization.AtPrime r.asIdeal)
+        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) := by
+  have : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
+  have : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
+  let := Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+  let := Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
+  rw [torIndependent_iff_ringTheory]
+  exact torIndependent_congr _ _ _ _ _ _
+    (IsLocalization.algEquiv r.asIdeal.primeCompl _ _).toRingEquiv
+    (IsLocalization.algEquiv p.asIdeal.primeCompl _ _).toRingEquiv
+    (IsLocalization.algEquiv q.asIdeal.primeCompl _ _).toRingEquiv
+    (algEquiv_algebraMap_atPrime r p hp hA) (algEquiv_algebraMap_atPrime r q hq hB)
 
-private lemma torIndependent_at_affine_points_iff
-    {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
-    (U : X.Opens) (hU : IsAffineOpen U)
-    (V : Y.Opens) (hV : IsAffineOpen V)
-    (W : S.Opens) (hW : IsAffineOpen W)
-    (hUW : U ≤ f ⁻¹ᵁ W) (hVW : V ≤ g ⁻¹ᵁ W)
-    (x : X) (hx : x ∈ U) (y : Y) (hy : y ∈ V)
-    (hxy : f.base x = g.base y) :
+/-- Let `x` and `y` be points with the same image in `S`, lying in affine opens `U` and `V` which
+map to the affine open `W`, and let `p`, `q` and `r` be the corresponding primes. The local rings at
+`x` and `y` are Tor independent if and only if the localizations at `p` and `q` are. -/
+private lemma torIndependent_stalk_iff {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
+    {U : X.Opens} (hU : IsAffineOpen U) {V : Y.Opens} (hV : IsAffineOpen V)
+    {W : S.Opens} (hW : IsAffineOpen W) (hUW : U ≤ f ⁻¹ᵁ W) (hVW : V ≤ g ⁻¹ᵁ W)
+    {x : X} (hx : x ∈ U) {y : Y} (hy : y ∈ V) (hxy : f.base x = g.base y)
+    {r : PrimeSpectrum Γ(S, W)} {p : PrimeSpectrum Γ(X, U)} {q : PrimeSpectrum Γ(Y, V)}
+    (hr : hW.primeIdealOf ⟨f.base x, hUW hx⟩ = r) (hp : hU.primeIdealOf ⟨x, hx⟩ = p)
+    (hq : hV.primeIdealOf ⟨y, hy⟩ = q)
+    (hpr : r.asIdeal = p.asIdeal.comap (f.appLE W U hUW).hom)
+    (hqr : r.asIdeal = q.asIdeal.comap (g.appLE W V hVW).hom) :
     letI : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
     letI : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
-    let r := (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal
-    let _rG := (hW.primeIdealOf ⟨g.base y, hVW hy⟩).asIdeal
-    let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
-    let q := (hV.primeIdealOf ⟨y, hy⟩).asIdeal
-    letI : p.LiesOver r := ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE
-      W hW U hU hUW hx).1).symm⟩
-    letI : q.LiesOver r := ⟨
-      (congrArg (fun z : W ↦ (hW.primeIdealOf z).asIdeal)
-        (Subtype.ext hxy)).trans
-        (congr($(IsAffineOpen.comap_primeIdealOf_appLE W hW V hV hVW hy).1).symm)⟩
-    letI : Algebra (Localization.AtPrime r) (Localization.AtPrime p) :=
-      Localization.AtPrime.algebraOfLiesOver r p
-    letI : Algebra (Localization.AtPrime r) (Localization.AtPrime q) :=
-      Localization.AtPrime.algebraOfLiesOver r q
+    letI : p.asIdeal.LiesOver r.asIdeal := ⟨hpr⟩
+    letI : q.asIdeal.LiesOver r.asIdeal := ⟨hqr⟩
+    letI := Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
+    letI := Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
     letI : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
       (f.stalkMap x).hom.toAlgebra
     letI : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
       (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫ g.stalkMap y).hom.toAlgebra
     Algebra.TorIndependent
         (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) (Y.presheaf.stalk y) ↔
-      RingTheory.TorIndependence.TorIndependent
-        (Localization.AtPrime r) (Localization.AtPrime p) (Localization.AtPrime q) := by
+      RingTheory.TorIndependence.TorIndependent (Localization.AtPrime r.asIdeal)
+        (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) := by
+  subst hr hp hq
   let : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
   let : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
-  have hr : (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal =
-      (hW.primeIdealOf ⟨g.base y, hVW hy⟩).asIdeal :=
-    congrArg (fun z : W ↦ (hW.primeIdealOf z).asIdeal) (Subtype.ext hxy)
-  let r := (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal
-  let rG := (hW.primeIdealOf ⟨g.base y, hVW hy⟩).asIdeal
-  let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
-  let q := (hV.primeIdealOf ⟨y, hy⟩).asIdeal
-  let : r.IsPrime := (hW.primeIdealOf ⟨f.base x, hUW hx⟩).isPrime
-  let : rG.IsPrime := (hW.primeIdealOf ⟨g.base y, hVW hy⟩).isPrime
-  let : p.IsPrime := (hU.primeIdealOf ⟨x, hx⟩).isPrime
-  let : q.IsPrime := (hV.primeIdealOf ⟨y, hy⟩).isPrime
-  have hpOver : r = Ideal.comap (f.appLE W U hUW).hom p :=
-    primeIdealOf_eq_comap_appLE f W hW U hU hUW hx
-  let : p.LiesOver r := ⟨hpOver⟩
-  have hGOver : rG = Ideal.comap (g.appLE W V hVW).hom q :=
-    primeIdealOf_eq_comap_appLE g W hW V hV hVW hy
-  have hqOver : r = Ideal.comap (g.appLE W V hVW).hom q := hr.trans hGOver
-  let : q.LiesOver r := ⟨hqOver⟩
-  let : Algebra (Localization.AtPrime r) (Localization.AtPrime p) :=
-    Localization.AtPrime.algebraOfLiesOver r p
-  let : Algebra (Localization.AtPrime r) (Localization.AtPrime q) :=
-    Localization.AtPrime.algebraOfLiesOver r q
   let : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
     (f.stalkMap x).hom.toAlgebra
   let : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
     (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫ g.stalkMap y).hom.toAlgebra
-  let iA := IsAffineOpen.arrowStalkMapIso f W hW U hU hUW hx
-  let eS : S.presheaf.stalk (f.base x) ≅ S.presheaf.stalk (g.base y) :=
-    asIso (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy))
-  let iBraw := IsAffineOpen.arrowStalkMapIso g W hW V hV hVW hy
-  have hprimeCompl : r.primeCompl = rG.primeCompl := by
-    ext a
-    change a ∉ (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal ↔
-      a ∉ (hW.primeIdealOf ⟨g.base y, hVW hy⟩).asIdeal
-    rw [hr]
-  let : IsLocalization r.primeCompl (Localization.AtPrime rG) := by
-    exact hprimeCompl.symm ▸
-      (inferInstance : IsLocalization rG.primeCompl (Localization.AtPrime rG))
-  have hmapPrimeComplSymm :
-      Submonoid.map (RingEquiv.refl Γ(S, W)).toMonoidHom rG.primeCompl =
-        r.primeCompl := by
-    simpa using hprimeCompl.symm
-  let eLocEquiv : Localization.AtPrime rG ≃+* Localization.AtPrime r :=
-    IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime rG)
-      (Localization.AtPrime r) (RingEquiv.refl Γ(S, W)) hmapPrimeComplSymm
-  let eLoc : CommRingCat.of (Localization.AtPrime rG) ≅
-      CommRingCat.of (Localization.AtPrime r) :=
-    eLocEquiv.toCommRingCatIso
-  have hLocAlgMap (a : Γ(S, W)) :
-      eLoc.hom (algebraMap Γ(S, W) (Localization.AtPrime rG) a) =
-        algebraMap Γ(S, W) (Localization.AtPrime r) a := by
-    change IsLocalization.ringEquivOfRingEquiv (Localization.AtPrime rG)
-      (Localization.AtPrime r) (RingEquiv.refl Γ(S, W)) hmapPrimeComplSymm _ = _
-    rw [IsLocalization.ringEquivOfRingEquiv_eq]
-    simp
-  have hLocMap : eLoc.hom ≫ CommRingCat.ofHom
-      (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver) =
-      CommRingCat.ofHom
-        (Localization.localRingHom rG q (g.appLE W V hVW).hom hGOver) := by
-    apply CommRingCat.hom_ext_iff.mpr
-    apply IsLocalization.ringHom_ext rG.primeCompl
-    ext a
-    change Localization.localRingHom r q (g.appLE W V hVW).hom hqOver
-        (eLoc.hom (algebraMap Γ(S, W) (Localization.AtPrime rG) a)) =
-      _
-    rw [hLocAlgMap]
-    simp [Localization.localRingHom_to_map]
-  let iB₀ : Arrow.mk (g.stalkMap y) ≅ Arrow.mk (CommRingCat.ofHom
-      (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver)) :=
-    Arrow.isoMk' _ _ (asIso iBraw.hom.left ≪≫ eLoc)
-      (asIso iBraw.hom.right) (by
-        change iBraw.hom.left ≫ eLoc.hom ≫ CommRingCat.ofHom
-            (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver) =
-          (g.stalkMap y) ≫ iBraw.hom.right
-        calc
-          _ = iBraw.hom.left ≫ (eLoc.hom ≫ CommRingCat.ofHom
-              (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver)) := by
-            rfl
-          _ = iBraw.hom.left ≫ CommRingCat.ofHom
-              (Localization.localRingHom rG q (g.appLE W V hVW).hom hGOver) := by
-            rw [hLocMap]
-          _ = _ := iBraw.hom.w)
-  let iB : Arrow.mk ((eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫
-      g.stalkMap y)) ≅ Arrow.mk (CommRingCat.ofHom
-        (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver)) :=
-    Arrow.isoMk' _ _ (eS ≪≫ asIso iB₀.hom.left) (asIso iB₀.hom.right) (by
-      calc
-        _ = eS.hom ≫ (iB₀.hom.left ≫
-            CommRingCat.ofHom (Localization.localRingHom r q
-              (g.appLE W V hVW).hom hqOver)) := by simp [Category.assoc]
-        _ = eS.hom ≫ (g.stalkMap y ≫ iB₀.hom.right) := by
-          congr 1
-          exact iB₀.hom.w
-        _ = (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫
-              g.stalkMap y) ≫ iB₀.hom.right := by simp [eS, Category.assoc])
-  have hbase : iA.hom.left = iB.hom.left := by
-    let : Algebra Γ(S, W) (S.presheaf.stalk (f.base x)) :=
-      S.presheaf.algebra_section_stalk ⟨f.base x, hUW hx⟩
-    let : IsLocalization r.primeCompl (S.presheaf.stalk (f.base x)) :=
-      hW.isLocalization_stalk ⟨f.base x, hUW hx⟩
-    let : Algebra Γ(S, W) (S.presheaf.stalk (g.base y)) :=
-      S.presheaf.algebra_section_stalk ⟨g.base y, hVW hy⟩
-    let : IsLocalization rG.primeCompl (S.presheaf.stalk (g.base y)) :=
-      hW.isLocalization_stalk ⟨g.base y, hVW hy⟩
-    have hmaps :
-        (iA.hom.left.hom : S.presheaf.stalk (f.base x) →+* Localization.AtPrime r) =
-        (iB.hom.left.hom : S.presheaf.stalk (f.base x) →+* Localization.AtPrime r) := by
-      apply IsLocalization.ringHom_ext (R := Γ(S, W)) (M := r.primeCompl)
-        (S := S.presheaf.stalk (f.base x))
-      ext a
-      have htransport := stalk_eqToHom_algebraMap W (f.base x) (g.base y)
-        (hUW hx) (hVW hy) hxy a
-      simp only [RingHom.comp_apply]
-      simp only [Arrow.mk_left, IsAffineOpen.arrowStalkMapIso, hr, Arrow.isoMk_hom_left,
-        RingEquiv.toCommRingCatIso_hom, AlgEquiv.toRingEquiv_toRingHom,
-        ConcreteCategory.hom_ofHom, RingHom.coe_coe, AlgEquiv.commutes, Arrow.isoMk_hom_right,
-        Arrow.mk_right, Iso.trans_hom, asIso_hom, CommRingCat.hom_comp, RingHom.coe_comp,
-        Function.comp_apply, htransport, iA, iB, eS, iB₀, iBraw]
-      rw [hLocAlgMap]
-    exact CommRingCat.hom_ext_iff.mpr hmaps
-  rw [torIndependent_iff_ringTheory]
-  exact torIndependent_arrowIso _ _ _ _ _ _ (f.stalkMap x).hom
-    (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫ g.stalkMap y).hom
-    (Localization.localRingHom r p (f.appLE W U hUW).hom hpOver)
-    (Localization.localRingHom r q (g.appLE W V hVW).hom hqOver)
-    iA iB hbase rfl rfl rfl rfl
+  let := S.presheaf.algebra_section_stalk ⟨f.base x, hUW hx⟩
+  let := X.presheaf.algebra_section_stalk ⟨x, hx⟩
+  let := Y.presheaf.algebra_section_stalk ⟨y, hy⟩
+  have := hW.isLocalization_stalk ⟨f.base x, hUW hx⟩
+  have := hU.isLocalization_stalk ⟨x, hx⟩
+  have := hV.isLocalization_stalk ⟨y, hy⟩
+  have key {Z : Scheme.{u}} (h : Z ⟶ S) {T : Z.Opens} (hT : T ≤ h ⁻¹ᵁ W) {z : Z} (hz : z ∈ T)
+      (a : Γ(S, W)) : (h.stalkMap z).hom ((S.presheaf.germ W (h z) (hT hz)).hom a) =
+        (Z.presheaf.germ T z hz).hom ((h.appLE W T hT).hom a) :=
+    congr($(h.germ_stalkMap W z (hT hz)) a).trans (by simp [Scheme.Hom.appLE])
+  refine torIndependent_iff_atPrime _ _ _ hpr hqr (key f hUW hx) fun a ↦ ?_
+  refine Eq.trans ?_ (key g hVW hy a)
+  exact congrArg (g.stalkMap y).hom (stalk_eqToHom_algebraMap W _ _ (hUW hx) (hVW hy) hxy a)
 
-/-- Tor independence of two schemes over a base can be checked on every
-compatible triple of affine opens, or on affine open coverings of the base and
-of the two inverse images. -/
+/-- For affine opens `U ⊆ f⁻¹ W`, a prime `p` of the sections on `U` over `r` corresponds to a point
+of `U` whose image in `W` corresponds to `r`. -/
+private lemma exists_primeIdealOf_eq {S X : Scheme.{u}} (f : X ⟶ S) {U : X.Opens}
+    (hU : IsAffineOpen U) {W : S.Opens} (hW : IsAffineOpen W) (hUW : U ≤ f ⁻¹ᵁ W)
+    {r : PrimeSpectrum Γ(S, W)} {p : PrimeSpectrum Γ(X, U)}
+    (hpr : r.asIdeal = p.asIdeal.comap (f.appLE W U hUW).hom) :
+    ∃ (x : X) (hx : x ∈ U), hU.primeIdealOf ⟨x, hx⟩ = p ∧
+      hW.primeIdealOf ⟨f.base x, hUW hx⟩ = r ∧ f.base x = hW.fromSpec r := by
+  have hp : hU.primeIdealOf (hU.isoSpec.inv p) = p :=
+    congrArg (fun k : Spec Γ(X, U) ⟶ Spec Γ(X, U) ↦ k p) hU.isoSpec.inv_hom_id
+  have hr : hW.primeIdealOf ⟨f.base (hU.isoSpec.inv p).1, hUW (hU.isoSpec.inv p).2⟩ = r := by
+    refine PrimeSpectrum.ext (.trans (congrArg PrimeSpectrum.asIdeal
+      (IsAffineOpen.comap_primeIdealOf_appLE W hW U hU hUW (hU.isoSpec.inv p).2).symm) ?_)
+    exact (congrArg (fun q ↦ (PrimeSpectrum.comap (f.appLE W U hUW).hom q).asIdeal) hp).trans
+      hpr.symm
+  exact ⟨_, _, hp, hr,
+    (hW.fromSpec_primeIdealOf ⟨_, hUW (hU.isoSpec.inv p).2⟩).symm.trans (congrArg hW.fromSpec hr)⟩
+
+/-- If `f` and `g` are Tor independent, so are the rings of sections over affine opens. -/
+private lemma torIndependent_sections {S X Y : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
+    (h : TorIndependent f g) {U : X.Opens} (hU : IsAffineOpen U) {V : Y.Opens}
+    (hV : IsAffineOpen V) {W : S.Opens} (hW : IsAffineOpen W) (hUW : U ≤ f ⁻¹ᵁ W)
+    (hVW : V ≤ g ⁻¹ᵁ W) :
+    letI : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
+    letI : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
+    Algebra.TorIndependent Γ(S, W) Γ(X, U) Γ(Y, V) := by
+  let : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
+  let : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
+  have hloc := (RingTheory.TorIndependence.torIndependent_localizations_tfae
+    Γ(S, W) Γ(X, U) Γ(Y, V)).out 2 1
+  refine (torIndependent_iff_ringTheory _ _ _).2 (hloc.1 fun r p q hp hq ↦ ?_)
+  obtain ⟨x, hx, hxp, hxr, hxs⟩ := exists_primeIdealOf_eq f hU hW hUW hp
+  obtain ⟨y, hy, hyq, -, hys⟩ := exists_primeIdealOf_eq g hV hW hVW hq
+  exact (torIndependent_stalk_iff f g hU hV hW hUW hVW hx hy (hxs.trans hys.symm) hxr hxp hyq
+    hp hq).1 (h x y (hxs.trans hys.symm))
+
+/-- If the rings of sections over affine opens are Tor independent, so are the local rings at points
+of these opens. -/
+private lemma torIndependent_stalk {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
+    {U : X.Opens} (hU : IsAffineOpen U) {V : Y.Opens} (hV : IsAffineOpen V) {W : S.Opens}
+    (hW : IsAffineOpen W) (hUW : U ≤ f ⁻¹ᵁ W) (hVW : V ≤ g ⁻¹ᵁ W) {x : X} (hx : x ∈ U) {y : Y}
+    (hy : y ∈ V) (hxy : f.base x = g.base y)
+    (h : letI : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
+      letI : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
+      Algebra.TorIndependent Γ(S, W) Γ(X, U) Γ(Y, V)) :
+    letI : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
+      (f.stalkMap x).hom.toAlgebra
+    letI : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
+      (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hxy) ≫ g.stalkMap y).hom.toAlgebra
+    Algebra.TorIndependent (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x)
+      (Y.presheaf.stalk y) := by
+  let : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
+  let : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
+  have hp := congrArg PrimeSpectrum.asIdeal
+    (IsAffineOpen.comap_primeIdealOf_appLE W hW U hU hUW hx).symm
+  have hq := congrArg PrimeSpectrum.asIdeal
+    ((congrArg hW.primeIdealOf
+      (Subtype.ext hxy : (⟨f.base x, hUW hx⟩ : W) = ⟨g.base y, hVW hy⟩)).trans
+      (IsAffineOpen.comap_primeIdealOf_appLE W hW V hV hVW hy).symm)
+  have hloc := (RingTheory.TorIndependence.torIndependent_localizations_tfae
+    Γ(S, W) Γ(X, U) Γ(Y, V)).out 1 2
+  exact (torIndependent_stalk_iff f g hU hV hW hUW hVW hx hy hxy rfl rfl rfl
+    hp hq).2 (hloc.1 ((torIndependent_iff_ringTheory _ _ _).1 h) _ _ _ hp hq)
+
+/-- Tor independence of two schemes over a base can be checked on every compatible triple of affine
+opens, or on affine open coverings of the base and of the two inverse images. -/
 @[stacks 0FXV, sga "6 III 1.5" "affine/local criterion"]
 theorem torIndependent_tfae {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     List.TFAE [
@@ -464,62 +364,7 @@ theorem torIndependent_tfae {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
                         (g.appLE (W i) (V k) hVW).hom.toAlgebra
                       Algebra.TorIndependent
                         Γ(S, W i) Γ(X, U j) Γ(Y, V k))] := by
-  tfae_have 1 → 2 := by
-    intro h U hU V hV W hW hUW hVW
-    let : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
-    let : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
-    have hlocal : ∀ (r : PrimeSpectrum Γ(S, W))
-        (p : PrimeSpectrum Γ(X, U)) (q : PrimeSpectrum Γ(Y, V))
-        (hp : r.asIdeal = p.asIdeal.comap (algebraMap Γ(S, W) Γ(X, U)))
-        (hq : r.asIdeal = q.asIdeal.comap (algebraMap Γ(S, W) Γ(Y, V))),
-        let : p.asIdeal.LiesOver r.asIdeal := ⟨hp⟩
-        let : q.asIdeal.LiesOver r.asIdeal := ⟨hq⟩
-        let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime p.asIdeal) :=
-          Localization.AtPrime.algebraOfLiesOver r.asIdeal p.asIdeal
-        let : Algebra (Localization.AtPrime r.asIdeal) (Localization.AtPrime q.asIdeal) :=
-          Localization.AtPrime.algebraOfLiesOver r.asIdeal q.asIdeal
-        RingTheory.TorIndependence.TorIndependent (Localization.AtPrime r.asIdeal)
-          (Localization.AtPrime p.asIdeal) (Localization.AtPrime q.asIdeal) := by
-      intro r p q hp hq
-      let x : X := (hU.isoSpec.inv.base p).1
-      let y : Y := (hV.isoSpec.inv.base q).1
-      have hx : x ∈ U := (hU.isoSpec.inv.base p).2
-      have hy : y ∈ V := (hV.isoSpec.inv.base q).2
-      have hpU : hU.primeIdealOf ⟨x, hx⟩ = p :=
-        congrArg (fun k : Scheme.Hom (Spec Γ(X, U)) (Spec Γ(X, U)) ↦ k.base p)
-          hU.isoSpec.inv_hom_id
-      have hqV : hV.primeIdealOf ⟨y, hy⟩ = q :=
-        congrArg (fun k : Scheme.Hom (Spec Γ(Y, V)) (Spec Γ(Y, V)) ↦ k.base q)
-          hV.isoSpec.inv_hom_id
-      have hbaseX : (hW.primeIdealOf ⟨f.base x, hUW hx⟩).asIdeal = r.asIdeal := by
-        rw [primeIdealOf_eq_comap_appLE f W hW U hU hUW hx, hpU]
-        exact hp.symm
-      have hbaseY : (hW.primeIdealOf ⟨g.base y, hVW hy⟩).asIdeal = r.asIdeal := by
-        rw [primeIdealOf_eq_comap_appLE g W hW V hV hVW hy, hqV]
-        exact hq.symm
-      have hprime : hW.primeIdealOf ⟨f.base x, hUW hx⟩ = hW.primeIdealOf ⟨g.base y, hVW hy⟩ :=
-        PrimeSpectrum.ext (hbaseX.trans hbaseY.symm)
-      have hpoint : f.base x = g.base y := by
-        simpa only [IsAffineOpen.fromSpec_primeIdealOf] using congrArg hW.fromSpec.base hprime
-      let : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
-        (f.stalkMap x).hom.toAlgebra
-      let : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
-        (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) hpoint) ≫ g.stalkMap y).hom.toAlgebra
-      have hloc := (torIndependent_at_affine_points_iff f g U hU V hV W hW
-        hUW hVW x hx y hy hpoint).mp (h.at_stalks x y hpoint)
-      let r₁ := hW.primeIdealOf ⟨f.base x, hUW hx⟩
-      let p₁ := hU.primeIdealOf ⟨x, hx⟩
-      let q₁ := hV.primeIdealOf ⟨y, hy⟩
-      have hrEq : r₁ = r := PrimeSpectrum.ext hbaseX
-      have h₁A : r₁.asIdeal = p₁.asIdeal.comap (algebraMap Γ(S, W) Γ(X, U)) := by
-        simpa only [r₁, p₁, hrEq, hpU] using hp
-      have h₁B : r₁.asIdeal = q₁.asIdeal.comap (algebraMap Γ(S, W) Γ(Y, V)) := by
-        simpa only [r₁, q₁, hrEq, hqV] using hq
-      exact (torIndependent_atPrime_congr r₁ r p₁ p q₁ q hrEq hpU hqV
-        h₁A h₁B hp hq).mp hloc
-    exact (torIndependent_iff_ringTheory Γ(S, W) Γ(X, U) Γ(Y, V)).mpr
-      (((RingTheory.TorIndependence.torIndependent_localizations_tfae
-        Γ(S, W) Γ(X, U) Γ(Y, V)).out 2 1).mp hlocal)
+  tfae_have 1 → 2 := fun h _ hU _ hV _ hW hUW hVW ↦ torIndependent_sections h hU hV hW hUW hVW
   tfae_have 2 → 3 := by
     intro h
     let I := S.affineOpens
@@ -535,106 +380,24 @@ theorem torIndependent_tfae {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) :
     · obtain ⟨V, hV, hyV, hsub⟩ := exists_isAffineOpen_mem_and_subset hy
       exact le_iSup (fun k : K ↦ (k.1 : Y.Opens)) ⟨⟨V, hV⟩, hsub⟩ hyV
   tfae_have 3 → 1 := by
-    intro h x y hxy
-    obtain ⟨I, W, hcover, hWaff, hdata⟩ := h
+    rintro ⟨I, W, hcover, hWaff, hdata⟩ x y hxy
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (show f.base x ∈ ⨆ i, W i by simp [hcover])
     obtain ⟨J, U, hUcover, hUaff, K, V, hVcover, hVaff, htor⟩ := hdata i
-    have hxInv : x ∈ f ⁻¹ᵁ W i := hi
-    have hyInv : y ∈ g ⁻¹ᵁ W i := by
-      change g.base y ∈ W i
-      rw [← hxy]
-      exact hi
-    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (show x ∈ ⨆ j, U j by rwa [hUcover])
-    obtain ⟨k, hk⟩ := Opens.mem_iSup.mp (show y ∈ ⨆ k, V k by rwa [hVcover])
-    let hUW : U j ≤ f ⁻¹ᵁ W i := (le_iSup U j).trans hUcover.le
-    let hVW : V k ≤ g ⁻¹ᵁ W i := (le_iSup V k).trans hVcover.le
-    let : Algebra Γ(S, W i) Γ(X, U j) :=
-      (f.appLE (W i) (U j) hUW).hom.toAlgebra
-    let : Algebra Γ(S, W i) Γ(Y, V k) :=
-      (g.appLE (W i) (V k) hVW).hom.toAlgebra
-    have htorRing : RingTheory.TorIndependence.TorIndependent
-        Γ(S, W i) Γ(X, U j) Γ(Y, V k) :=
-      (torIndependent_iff_ringTheory _ _ _).mp (htor j k)
-    let zf : W i := ⟨f.base x, hxInv⟩
-    let zg : W i := ⟨g.base y, hyInv⟩
-    let r := (hWaff i).primeIdealOf zf
-    let r' := (hWaff i).primeIdealOf zg
-    let p := (hUaff j).primeIdealOf ⟨x, hj⟩
-    let q := (hVaff k).primeIdealOf ⟨y, hk⟩
-    have hr : r.asIdeal = r'.asIdeal :=
-      congrArg (fun z : W i ↦ ((hWaff i).primeIdealOf z).asIdeal) (Subtype.ext hxy)
-    have hp : r.asIdeal = p.asIdeal.comap (algebraMap Γ(S, W i) Γ(X, U j)) :=
-      primeIdealOf_eq_comap_appLE f (W i) (hWaff i) (U j) (hUaff j) hUW hj
-    have hq : r.asIdeal = q.asIdeal.comap (algebraMap Γ(S, W i) Γ(Y, V k)) :=
-      hr.trans (primeIdealOf_eq_comap_appLE g (W i) (hWaff i) (V k) (hVaff k) hVW hk)
-    have hcriterion := ((RingTheory.TorIndependence.torIndependent_localizations_tfae
-      Γ(S, W i) Γ(X, U j) Γ(Y, V k)).out 1 2).mp htorRing
-    exact (torIndependent_at_affine_points_iff f g (U j) (hUaff j)
-      (V k) (hVaff k) (W i) (hWaff i) hUW hVW x hj y hk hxy).mpr (hcriterion r p q hp hq)
+    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (hUcover ▸ hi : x ∈ ⨆ j, U j)
+    obtain ⟨k, hk⟩ := Opens.mem_iSup.mp (hVcover ▸ (hxy ▸ hi : g.base y ∈ W i) : y ∈ ⨆ k, V k)
+    exact torIndependent_stalk f g (hUaff j) (hVaff k) (hWaff i) ((le_iSup U j).trans hUcover.le)
+      ((le_iSup V k).trans hVcover.le) hj hk hxy (htor j k)
   tfae_finish
 
-/-! ### Tor independence from flatness -/
-
-/-- Precomposing a flat ring homomorphism with an equality of its source is flat. -/
-private lemma flat_eqToHom_comp {A B R : CommRingCat.{u}} (h : A = B) (φ : B ⟶ R)
-    (hφ : φ.hom.Flat) : (eqToHom h ≫ φ).hom.Flat := by
-  cases h
-  simpa using hφ
-
-/-- Tor independence of algebras is symmetric, by the balancing of Tor. -/
-private lemma torIndependent_symm_aux {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
-    [Algebra R A] [Algebra R B] (hAB : Algebra.TorIndependent R A B) :
-    Algebra.TorIndependent R B A := by
-  intro p hp
-  obtain ⟨e⟩ := tor_symm_canonically_iso R p
-  exact (hAB p hp).of_iso ((e.app (ModuleCat.of R B)).app (ModuleCat.of R A))
-
-/-- A flat algebra is Tor independent from every other algebra over the same ring. -/
-private lemma torIndependent_of_flat_aux {R A B : Type u} [CommRing R] [CommRing A]
-    [CommRing B] [Algebra R A] [Algebra R B] [Module.Flat R A] : Algebra.TorIndependent R A B := by
-  intro p hp
-  obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
-  exact isZero_Tor_succ_of_flat (ModuleCat.of R A) (ModuleCat.of R B) k
-
-/-- A flat morphism is Tor independent from every other morphism to its target: the stalk of `X`
-at `x` is a flat module over the stalk of `S` at `f x`, and tensoring with a flat module preserves
-the exactness of a projective resolution, so `Torᵢ` against it vanishes in positive degrees. -/
-theorem torIndependent_of_flat_left {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) [Flat f] :
-    TorIndependent f g := by
-  intro x y h
-  let : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
-    (f.stalkMap x).hom.toAlgebra
-  let : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
-    (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) h) ≫ g.stalkMap y).hom.toAlgebra
-  have hflat : Module.Flat (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
-    Flat.stalkMap f x
-  exact torIndependent_of_flat_aux
-
-/-- Every morphism is Tor independent from a flat morphism to the same target: the vanishing of
-`Torᵢ` is symmetric in the two arguments by the balancing of Tor, which reduces this to
-`AlgebraicGeometry.torIndependent_of_flat_left`. -/
-theorem torIndependent_of_flat_right {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) [Flat g] :
-    TorIndependent f g := by
-  intro x y h
-  let : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
-    (f.stalkMap x).hom.toAlgebra
-  let : Algebra (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
-    (eqToHom (congrArg (fun z ↦ S.presheaf.stalk z) h) ≫ g.stalkMap y).hom.toAlgebra
-  have hflat : Module.Flat (S.presheaf.stalk (f.base x)) (Y.presheaf.stalk y) :=
-    flat_eqToHom_comp (congrArg (fun z ↦ S.presheaf.stalk z) h) (g.stalkMap y)
-      (Flat.stalkMap g y)
-  exact torIndependent_symm_aux torIndependent_of_flat_aux
-
-/-- **Tor independence of algebras is symmetric**, by the balancing of Tor
-([Stacks, Tag 00M3]). -/
+/-- Tor independence of algebras is symmetric. -/
 theorem _root_.Algebra.TorIndependent.symm {R A B : Type u} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra R B] (hAB : Algebra.TorIndependent R A B) :
-    Algebra.TorIndependent R B A := torIndependent_symm_aux hAB
+    Algebra.TorIndependent R B A := by
+  intro p hp
+  obtain ⟨e⟩ := nonempty_tor_iso_flip R p
+  exact (hAB p hp).of_iso ((e.app (ModuleCat.of R B)).app (ModuleCat.of R A))
 
-/-- **Tor independence of schemes is symmetric.** On a compatible triple of affine opens the
-condition is Tor independence of two algebras over a common ring, which is symmetric by the
-balancing of Tor ([Stacks, Tag 00M3]); the affine criterion of [Stacks, Tag 0FXV] transfers that
-to the two morphisms. -/
+/-- Tor independence of two schemes over a base is symmetric. -/
 theorem TorIndependent.symm {S X Y : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
     (H : TorIndependent f g) : TorIndependent g f := by
   have H2 := ((torIndependent_tfae f g).out 1 2).mp H
@@ -642,5 +405,22 @@ theorem TorIndependent.symm {S X Y : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
   let : Algebra Γ(S, W) Γ(Y, V) := (g.appLE W V hVW).hom.toAlgebra
   let : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
   exact (H2 U hU V hV W hW hUW hVW).symm
+
+/-! ### Tor independence from flatness -/
+
+/-- A flat morphism is Tor independent from every other morphism to its target. -/
+theorem torIndependent_of_flat_left {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) [Flat f] :
+    TorIndependent f g := by
+  intro x y h p hp
+  let : Algebra (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
+    (f.stalkMap x).hom.toAlgebra
+  have : Module.Flat (S.presheaf.stalk (f.base x)) (X.presheaf.stalk x) := Flat.stalkMap f x
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.ne'
+  exact isZero_Tor_succ_of_flat _ _ k
+
+/-- Every morphism is Tor independent from a flat morphism to the same target. -/
+theorem torIndependent_of_flat_right {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) [Flat g] :
+    TorIndependent f g :=
+  (torIndependent_of_flat_left g f).symm
 
 end AlgebraicGeometry

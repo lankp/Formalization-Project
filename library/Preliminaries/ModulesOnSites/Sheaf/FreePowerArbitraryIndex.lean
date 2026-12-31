@@ -2,119 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreePowerArbitraryIndex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FreePowerSheafify
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AlgebraBundleStalk
 
 /-!
-# The symmetric and exterior powers of a free sheaf of modules on an arbitrary index type
-
-Let `(C, J)` be a site, `O♯` a sheaf of commutative rings on it and `γ` a type in the module
-universe. `Preliminaries.ModulesOnSites.Sheaf.FreePowerSheafify` proves
-`Symⁿ (free γ) ≅ free {d : γ →₀ ℕ | d.degree = n}` and `⋀ⁿ (free γ) ≅ free (powersetCard γ n)`
-for a **finite** `γ`, and records in its implementation notes that the infinite case is a genuine
-gap: its whole argument runs through `DCAG.SheafOfModules.freeCoordBasis`, which exists only
-for a finite index because the sections of `free γ` are computed there from the coproduct being
-a product.
-
-This file removes the finiteness hypothesis. The route does not describe the sections of
-`free γ` at all. Instead it works with the **free presheaf of modules** `freeConst γ`, whose
-sections over `V` are honestly `γ →₀ O♯(V)` with the standard basis, and identifies its
-sheafification with `free γ`:
-
-* `Symⁿ` and `⋀ⁿ` of `freeConst γ` are computed sectionwise by matching bases, exactly as in
-  `FreePowerSheafify` but with `Finsupp.basisSingleOne` in place of `freeCoordBasis` — and that
-  basis is natural for a trivial reason, since the restriction maps of `freeConst γ` send
-  `single i r` to `single i (ρ r)`;
-* `freeConst γ` is the coproduct of `γ` copies of the unit presheaf of modules, so its
-  sheafification is the coproduct of `γ` copies of the unit *sheaf* of modules, which is
-  `SheafOfModules.free γ` by definition;
-* `SheafOfModules.tensorExteriorSymmetricAlgebras J a F` — the inhabitant of Section 17.21's
-  bundle built in
-  `Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraInhabitant` — is a package of
-  algebras for the sheafification of an **arbitrary presheaf of modules** `F`, and its degree-`n`
-  symmetric and exterior pieces are the sheafifications of `PresheafOfModules.symPow n F` and
-  `extPow n F` on the nose. Taking `F := freeConst γ` therefore computes the powers of `free γ`
-  with no reference to the sections of `free γ`.
+# Exterior powers of free sheaves of modules on an arbitrary index type
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.freeConst`: the free presheaf of modules on a type, i.e.
-  `PresheafOfModules.freeObj` of the constant presheaf of types.
-* `DCAG.PresheafOfModules.freeConstBasis`: the standard basis of its sections.
-* `DCAG.PresheafOfModules.freeConstDesc`: the morphism out of `freeConst γ` prescribed by a
-  family of global sections of the target, with `freeConst_hom_ext` for its uniqueness.
-* `DCAG.PresheafOfModules.freeConstCoprodIso`: `freeConst γ ≅ ∐ (fun _ : γ => unit R)`.
-* `DCAG.PresheafOfModules.symPowFreeConstIso` and `extPowFreeConstIso`: the sectionwise
-  symmetric and exterior powers of `freeConst γ` are free presheaves of modules, on the
-  degree-`n` multidegrees and on the `n`-element subsets of `γ` respectively.
-* `DCAG.SheafOfModules.sheafifyFreeConstIso`: the sheafification of `freeConst γ` is
-  `SheafOfModules.free γ`.
-
-## Main results
-
-* `DCAG.SheafOfModules.symmetricPowerFreeIsoAnyIndex` and `exteriorPowerFreeIsoAnyIndex`:
-  **`Symⁿ (free γ) ≅ free {d | d.degree = n}` and `⋀ⁿ (free γ) ≅ free (powersetCard γ n)` for an
-  arbitrary index type `γ`**, for an arbitrary package of algebras in the sense of Section 17.21
-  over `free γ`.
-* `DCAG.SheafOfModules.symmetricPowerFreeIsoOfIsoAnyIndex` and
-  `exteriorPowerFreeIsoOfIsoAnyIndex`: the same for a sheaf of modules merely isomorphic to a
-  free one.
-
-## Implementation notes
-
-**No Stacks tag is claimed.** Tag 00DN is the statement about modules over a ring and is already
-formalized and tagged. Tag 01CK clause (6) is the assertion for a *locally* free sheaf of
-modules; what is proved here, as in `FreePowerFree` and `FreePowerSheafify`, is the globally free
-case — with the finiteness hypothesis removed. The localization step, that the powers commute
-with restriction to a slice site, is `DCAG.SheafOfModules.symmetricPowerOverIso` and
-`exteriorPowerOverIso` of
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SlicePowerRestriction` together with
-`tensorPowerOverIso` of `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.LocallyFreePowers`; the
-clause itself is carried there, by
-`DCAG.SheafOfModules.isLocallyFree_symmetricPower`, `isLocallyFree_exteriorPower` and
-`isLocallyFree_tensorPower`, which are exactly those isomorphisms composed with the three
-statements below. So the tag is declined here because the globally free case is not the clause,
-not because anything is missing.
-
-**No filtered colimits and no local bijectivity of `symPow`.** `FreePowerSheafify` suggests two
-routes to the infinite case: writing `free γ` as the filtered colimit of `free S` over the finite
-subsets, and showing `Symⁿ` and `⋀ⁿ` commute with that colimit; or proving that `symPow n` of a
-locally bijective morphism of presheaves of modules is again locally bijective, and applying it
-to the sheafification unit of `freeConst γ`. Neither is needed. The package of algebras produced
-by `tensorExteriorSymmetricAlgebras` is already a package for the sheafification of an arbitrary
-presheaf of modules, so the comparison between two packages over one sheaf of modules
-(`TensorExteriorSymmetricAlgebras.symmetricAlgebraIso`) does all the work that local bijectivity
-of `symPow n` would have done, and it is already proved.
-
-**Why `freeConst` rather than the coproduct of units.** The two are identified by
-`freeConstCoprodIso`, and the sheafification half of the argument uses the coproduct spelling,
-since `SheafOfModules.free γ` *is* `∐ (fun _ : γ => unit)`. But the symmetric and exterior powers
-need a basis of the sections over each object, and only the `freeObj` spelling has one on the
-nose: `(freeObj (const γ)).obj V` is `γ →₀ O♯(V)`, whose basis is `Finsupp.basisSingleOne`,
-whereas the sections of the coproduct are a colimit that would have to be computed.
-
-**The transport of a package along an isomorphism keeps the three graded algebras.**
-`SheafOfModules.TensorExteriorSymmetricAlgebras.ofIso` changes only the generators and the
-homogeneous identifications of the tensor algebra, so a package and its transport have literally
-the same symmetric and exterior powers. That is what lets a package given over `free γ` be read
-as a package over the sheafification of `freeConst γ` with no comparison isomorphism in the
-statement.
-
-**Universes.** The index type lies in the module universe `u`, which is forced and not chosen:
-`SheafOfModules.free` is only defined for an index there, and `PresheafOfModules.freeObj` of a
-presheaf of types in `Type u` is a presheaf of modules in `PresheafOfModules.{u}`. The site
-universes `u₁` and `v` are independent of `u` throughout. The ring universe equals the module
-universe, as it does in `FreePowerSheafify`, because
-`SheafOfModules.tensorExteriorSymmetricAlgebras` is stated for `GradedAlgebra.{w, w}`.
-
-**The decidable equality and the linear order are supplied classically** in the `exists_` forms,
-so they do not appear in those statements; the monomial basis of a symmetric power needs the
-former and Mathlib's exterior basis needs the latter.
+* `DCAG.SheafOfModules.exteriorPowerFreeIsoAnyIndex`: the `n`-th exterior power of the free sheaf of
+  modules on `γ` is the free sheaf of modules on the subsets of `γ` with `n` elements.
+* `DCAG.PresheafOfModules.freeConst`: the free presheaf of modules on a type.
 
 ## References
 
@@ -211,8 +114,8 @@ section Coproduct
 
 variable (γ : Type u) [HasCoproduct fun _ : γ => PresheafOfModules.unit R]
 
-/-- **The free presheaf of modules on a type is the coproduct of copies of the unit indexed by
-that type.** -/
+/-- The free presheaf of modules on a type is the coproduct of copies of the unit indexed by that
+type. -/
 noncomputable def freeConstCoprodIso :
     freeConst (R := R) γ ≅ ∐ fun _ : γ => PresheafOfModules.unit R where
   hom := freeConstDesc fun i => PresheafOfModules.unitHomEquiv _
@@ -262,8 +165,8 @@ theorem basisExtPowFreeConst_map (γ : Type u) [LinearOrder γ] (n : ℕ) {V W :
         fun i => freeConstBasis γ X (Set.powersetCard.ofFinEmbEquiv.symm s i) := by
     intro X
     rw [basisExtPowFreeConst, Module.Basis.map_apply, LinearEquiv.apply_symm_apply,
-      exteriorPower.basis_apply, exteriorPower.ιMulti_family, exteriorPower.ιMulti_apply_coe]
-    rfl
+      exteriorPower.basis_apply, exteriorPower.ιMulti_family]
+    exact (exteriorPower.ιMulti_apply_coe ..)
   refine (PresheafOfModules.extPowSections n _ W).injective (Subtype.ext ?_)
   rw [PresheafOfModules.extPowSections_map, hb V, ExteriorAlgebra.mapₛₗ_ιMulti, hb W]
   exact congrArg
@@ -279,7 +182,7 @@ noncomputable def extPowFreeConstEquiv (γ : Type u) [LinearOrder γ] (n : ℕ) 
       ToType ((freeConst (R := O ⋙ forget₂ _ RingCat) ↥(Set.powersetCard γ n)).obj V) :=
   (basisExtPowFreeConst γ n V).equiv (freeConstBasis _ V) (Equiv.refl _)
 
-/-- **The sectionwise exterior power of a free presheaf of modules is free.** -/
+/-- The sectionwise exterior power of a free presheaf of modules is free. -/
 noncomputable def extPowFreeConstIso (γ : Type u) [LinearOrder γ] (n : ℕ) :
     PresheafOfModules.extPow n (freeConst (R := O ⋙ forget₂ _ RingCat) γ) ≅
       freeConst (R := O ⋙ forget₂ _ RingCat) ↥(Set.powersetCard γ n) :=
@@ -310,8 +213,8 @@ noncomputable def sheafifyUnitPresheafIso :
       _root_.SheafOfModules.unit (toRingCat J Osharp) :=
   _root_.SheafOfModules.sheafifyValIso J (_root_.SheafOfModules.unit (toRingCat J Osharp))
 
-/-- **Sheafifying the free presheaf of modules on a type gives the free sheaf of modules on that
-type**, for an arbitrary index type. -/
+/-- Sheafifying the free presheaf of modules on a type gives the free sheaf of modules on that type,
+for an arbitrary index type. -/
 noncomputable def sheafifyFreeConstIso (γ : Type u) :
     (PresheafOfModules.moduleSheafification J (𝟙 Osharp.obj)).obj
         (freeConst (R := (toRingCat J Osharp).obj) γ) ≅
@@ -331,7 +234,8 @@ noncomputable def sheafifyFreeConstIso (γ : Type u) :
 
 /-! ### The symmetric and exterior powers of a free sheaf of modules -/
 
-/-- The exterior analogue of `DCAG.SheafOfModules.symmetricPowerSheafifyFreeConstIso`. -/
+/-- The degree-`n` exterior power of the free sheaf of modules on `γ` is the sheafification of the
+`n`-th exterior power of the free presheaf of modules on `γ`. -/
 noncomputable def exteriorPowerSheafifyFreeConstIso (γ : Type u) (n : ℕ)
     (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras J
       (_root_.SheafOfModules.free (R := toRingCat J Osharp) γ)) :
@@ -343,8 +247,8 @@ noncomputable def exteriorPowerSheafifyFreeConstIso (γ : Type u) (n : ℕ)
     (_root_.SheafOfModules.tensorExteriorSymmetricAlgebras J (𝟙 Osharp.obj)
       (freeConst (R := (toRingCat J Osharp).obj) γ)) (n : ℤ)
 
-/-- **The degree-`n` exterior power of a free sheaf of modules on an arbitrary index type is
-free on the `n`-element subsets of the index type.** -/
+/-- The degree-`n` exterior power of a free sheaf of modules on an arbitrary index type is free on
+the `n`-element subsets of the index type. -/
 noncomputable def exteriorPowerFreeIsoAnyIndex (γ : Type u) [LinearOrder γ] (n : ℕ)
     (A : _root_.SheafOfModules.TensorExteriorSymmetricAlgebras J
       (_root_.SheafOfModules.free (R := toRingCat J Osharp) γ)) :

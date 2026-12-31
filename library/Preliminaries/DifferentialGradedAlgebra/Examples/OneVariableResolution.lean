@@ -59,13 +59,13 @@ theorem exists_eq_add_mul_generator (a : A) : ∃ p q : P, a = ι p + ι q * G.g
   classical
   obtain ⟨S, hS⟩ := G.finite_support a
   rcases S.eq_empty_or_nonempty with rfl | ⟨i, hi⟩
-  · obtain ⟨p, rfl⟩ := exists_coefficient_of_mem_stage_empty G (fun k ↦ Finset.notMem_empty k) hS
+  · obtain ⟨p, rfl⟩ := G.mem_stage_empty_iff.1 hS
     exact ⟨p, 0, by rw [map_zero, zero_mul, add_zero]⟩
   obtain ⟨b₀, b₁, h₀, h₁, rfl⟩ := (stage_insert_odd_decomposition G ∅ S j
     (Finset.notMem_empty j) (fun k ↦ ⟨fun _ ↦ Or.inl (hj k), fun _ ↦ hj k ▸ hj i ▸ hi⟩)
     (show Odd (G.varDegree j) from hdeg ▸ odd_one)).1 a hS
-  obtain ⟨p, rfl⟩ := exists_coefficient_of_mem_stage_empty G (fun k ↦ Finset.notMem_empty k) h₀
-  obtain ⟨q, rfl⟩ := exists_coefficient_of_mem_stage_empty G (fun k ↦ Finset.notMem_empty k) h₁
+  obtain ⟨p, rfl⟩ := G.mem_stage_empty_iff.1 h₀
+  obtain ⟨q, rfl⟩ := G.mem_stage_empty_iff.1 h₁
   exact ⟨p, q, rfl⟩
 
 variable {d : A →ₗ[R] A} [IsDifferentialGradedAlgebra 𝒜 d] {t : P}
@@ -117,25 +117,15 @@ private theorem exists_gradedDividedPowerPolynomial_oneVariable (P : Type u) [Co
       (_ : IsStrictlyGradedComm 𝒜) (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[P] A)
       (G : GradedDividedPowerPolynomial 𝒜 γ ι) (j : G.Variable),
       (∀ i, i = j) ∧ G.varDegree j = 1 := by
-  obtain ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, h, hidx⟩ :=
+  obtain ⟨A, ringA, algebraA, 𝒜, gradedA, strictA, γ, ι, G, hidx⟩ :=
     exists_gradedDividedPowerPolynomial.{u, u, u} (R := P) P
       fun n ↦ {_x : PUnit.{u + 1} // n = 0}
-  let G : GradedDividedPowerPolynomial 𝒜 γ ι :=
-    { indices := h.indices
-      generator := h.generator
-      generator_mem := h.generator_mem
-      coefficient_mem := h.coefficient_mem
-      coefficient_injective := h.coefficient_injective
-      finite_support := h.finite_support
-      successor := fun S j hj ↦
-        letI : DecidableEq (Σ n : ℕ, h.indices n) := Classical.decEq _
-        h.successor S (insert j S) j hj fun _ ↦ Finset.mem_insert }
   have hzero (i : G.Variable) : i.1 = 0 := ((congrFun hidx i.1).mp i.2).2
   let j : G.Variable := ⟨0, (congrFun hidx 0).mpr ⟨PUnit.unit, rfl⟩⟩
   have hj (i : G.Variable) : i = j := by
     obtain ⟨n, i⟩ := i
     obtain rfl : n = 0 := hzero ⟨n, i⟩
-    have hs : Subsingleton (h.indices 0) := by
+    have hs : Subsingleton (G.indices 0) := by
       rw [hidx]
       infer_instance
     exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
@@ -163,13 +153,13 @@ theorem exists_oneVariable_differential (P : Type u) [CommRing P] (t : P) :
     (hdeg ▸ G.generator_mem_grade j), hdι, hdj j]
   simp [← map_mul, hdι]
 
-/-- **A witness for the hypotheses of [Avr98, Proposition 6.2.3 to Proposition 6.2.7].**  Let `t` be
-a non-zero-divisor and not a unit in `P`, and $P\langle x\rangle$ the algebra on one variable of
-degree one with $\partial x=t$.  The augmentation $\beta\colon P\langle x\rangle\to S=P/(t)$ is a
-surjective quasi-isomorphism and not an isomorphism.  There is a chain Γ-derivation
-$\kappa\colon P\langle x\rangle\to S$ of degree $-1$ with $\kappa(x)=1\neq0$; it is $\xi\pi$ for a
+/-- Let `t` be a non-zero-divisor and not a unit in `P`, and $P\langle x\rangle$ the algebra on one
+variable of degree one with $\partial x=t$. The augmentation $\beta\colon P\langle x\rangle\to
+S=P/(t)$ is a surjective quasi-isomorphism and not an isomorphism. There is a chain Γ-derivation
+$\kappa\colon P\langle x\rangle\to S$ of degree $-1$ with $\kappa(x)=1\neq0$. It is $\xi\pi$ for a
 chain map `ξ` on the complex of Γ-indecomposables, and $\beta\vartheta$ for a chain Γ-derivation
-$\vartheta\colon P\langle x\rangle\to P\langle x\rangle$ with $\vartheta(x)=1$. -/
+$\vartheta$ of $P\langle x\rangle$ with $\vartheta(x)=1$. So the hypotheses of [Avr98, Propositions
+6.2.3 to 6.2.7] are satisfiable. -/
 example (P : Type u) [CommRing P] (t : P) (ht : t ∈ nonZeroDivisors P) (hu : ¬IsUnit t) :
     ∃ (A : Type u) (_ : Ring A) (_ : Algebra P A) (𝒜 : ℕ → Submodule P A) (_ : GradedAlgebra 𝒜)
       (_ : IsStrictlyGradedComm 𝒜) (γ : DividedPowerStructure 𝒜) (ι : P →ₐ[P] A)
@@ -206,12 +196,17 @@ example (P : Type u) [CommRing P] (t : P) (ht : t ∈ nonZeroDivisors P) (hu : �
       (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk) (zerothHomologyAugmentation 𝒜 d)
       (zerothHomologyAugmentation_surjective 𝒜 d) (quasiIso_zerothHomologyAugmentation hexact) hξ
       (fun _ ↦ (1 : A)) (fun _ _ ↦ SetLike.one_mem_graded (cohomologicalGrade 𝒜))
-      fun i _ ↦ by rw [hj i, hξj]; rfl
+      fun i _ ↦ by
+        rw [hj i, hξj]
+        exact (LinearMap.congr_fun (zerothHomologyAugmentation_toFun 𝒜 d) (1 : A)).symm
+  have hϑd : d ∘ₗ ϑ = DifferentialGraded.gradedSign P 1 • (ϑ ∘ₗ d) :=
+    LinearMap.ext fun a ↦ sub_eq_zero.1
+      ((gammaDerivationDifferential_apply d _ 1 ϑ a).symm.trans (LinearMap.congr_fun hϑc a))
   refine ⟨A, _, _, 𝒜, _, _, γ, ι, G, d, _, _, j, zerothHomologyAugmentation_surjective 𝒜 d,
     quasiIso_zerothHomologyAugmentation hexact, fun hinj ↦ h1 ?_,
     ξ.1 ∘ₗ G.gammaIndecomposablesMk d, G.isGammaDerivation_comp_gammaIndecomposablesMk d ξ,
     G.gammaDerivationDifferential_comp_gammaIndecomposablesMk_eq_zero d hξ, fun h ↦ h1 ?_,
-    ⟨ξ, hξ, rfl⟩, ϑ, hϑ, sub_eq_zero.1 hϑc, hϑj j hdeg, hβϑ⟩
+    ⟨ξ, hξ, rfl⟩, ϑ, hϑ, hϑd, hϑj j hdeg, hβϑ⟩
   · have hx : zerothHomologyMk 𝒜 d (G.generator j) = 0 := zerothHomologyMk_eq_zero_iff.2
       (mem_zerothHomologyKernel_of_mem (hdeg ▸ one_pos) (G.generator_mem_grade j))
     have hx0 : G.generator j = 0 := hinj (hx.trans (map_zero (zerothHomologyMk 𝒜 d)).symm)

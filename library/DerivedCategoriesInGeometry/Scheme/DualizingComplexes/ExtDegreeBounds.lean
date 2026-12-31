@@ -2,54 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/ExtDegreeBounds.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.Existence
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.IndecomposableInjective
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.DirectSumDecomposition
-public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
-public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
-public import Preliminaries.MoreOnAlgebra.Dualizing.ExtRegularElement
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.DerivedHomHeart
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.MatlisComparison
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Normalized
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MaximalIdealPowerTorsion
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MaximalIdealPowerTorsion
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.ExtComparison
-public import Preliminaries.CommutativeAlgebra.Support.Finite
-
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.RingTheory.LocalRing.Quotient
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
+public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.MoreOnAlgebra.Dualizing.ExtRegularElement
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.DirectSum
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Existence
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Indecomposable
 
 /-!
 # Degree bounds for Ext into a normalized dualizing complex
 
-Let `A` be a Noetherian local ring, let `K` be a normalized dualizing complex over `A`,
-and let `M` be a nonzero finite `A`-module. If the support of `M` has dimension `d`, then
-`Ext^i_A(M, K)` can be nonzero only for `-d ≤ i ≤ 0`.
+Let `A` be a Noetherian local ring with normalized dualizing complex `K`, and let `M` be a nonzero
+finite `A`-module whose support has dimension `d`.  Then `Ext^i_A(M, K)` vanishes unless
+`-d ≤ i ≤ 0`.
 
 ## Main results
 
-* `Dualizing.ext_degree_mem_Icc_of_nontrivial` bounds every degree in
-  which `Ext_A(M, K)` is nonzero.
-* `Dualizing.subsingleton_ext_of_isFiniteLength_of_ne_zero` is the case of a module of finite
-  length, where the bound collapses to degree zero; this is the cohomological form of the
-  normalization convention of [Stacks, Tag 0A7M].
-
-## Implementation notes
-
-Normalization is expressed by `IsNormalizedDualizingComplex`. The equality
-`d = dim(Supp(M))` is expressed by `Module.supportDim A M = (d : WithBot ℕ∞)`, and
-nonvanishing of an Ext group by `Nontrivial`.
+* `Dualizing.ext_degree_mem_Icc_of_nontrivial`: the bounds, [Stacks, Tag 0A7U].
 
 ## References
 
@@ -67,16 +46,19 @@ universe u v w
 
 namespace Dualizing
 
+/-- If there is no nonzero morphism `X ⟶ Y⟦i - 1⟧`, there is none `X⟦1⟧ ⟶ Y⟦i⟧`. -/
 private lemma subsingleton_hom_shift_pos
     {C : Type*} [Category C] [Preadditive C] [HasShift C ℤ]
     {X Y : C} (i : ℤ) (h : Subsingleton (X ⟶ Y⟦i - 1⟧)) :
     Subsingleton (X⟦(1 : ℤ)⟧ ⟶ Y⟦i⟧) := by
-  let e := (shiftFunctorAdd' C (i - 1) 1 i (by omega)).app Y
-  refine ⟨fun f g => (cancel_mono e.hom).1 ?_⟩
+  let e := (shiftFunctorAdd' C (i - 1) 1 i (by lia)).app Y
+  refine ⟨fun f g ↦ (cancel_mono e.hom).1 ?_⟩
   obtain ⟨f', hf'⟩ := (shiftFunctor C (1 : ℤ)).map_surjective (f ≫ e.hom)
   obtain ⟨g', hg'⟩ := (shiftFunctor C (1 : ℤ)).map_surjective (g ≫ e.hom)
   rw [← hf', ← hg', h.elim f' g']
 
+/-- If `Ext^i` of the torsion submodule vanishes, `Ext^i` of the quotient by it maps onto
+`Ext^i(M, K)`. -/
 private lemma extComparison_surjective_of_torsion_vanishing
     {A : Type u} [CommRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M]
@@ -84,15 +66,11 @@ private lemma extComparison_surjective_of_torsion_vanishing
     (hnow : Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
         (ModuleCat.of A (maximalIdealPowerTorsion (A := A) M))) K i)) :
-    Function.Surjective (extComparison M K i) := by
-  intro x
-  have hzero : extRestriction M K i x = 0 := hnow.elim _ _
-  rw [extRestriction_apply] at hzero
-  obtain ⟨y, hy⟩ := yoneda_exact_aux (A := A) M x hzero
-  refine ⟨y, ?_⟩
-  rw [extComparison_apply]
-  exact hy.symm
+    Function.Surjective (extComparison M K i) :=
+  fun x ↦ (exact_extComparison_extRestriction M K i x).mp (hnow.elim _ _)
 
+/-- If `Ext^{i-1}` and `Ext^i` of the torsion submodule vanish, `Ext^i` of the quotient by it is
+`Ext^i(M, K)`. -/
 private lemma extComparison_bijective_of_torsion_vanishing
     {A : Type u} [CommRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M]
@@ -107,7 +85,7 @@ private lemma extComparison_bijective_of_torsion_vanishing
   let S := torsionShortComplex (A := A) M
   have hS := torsionShortComplex_shortExact (A := A) M
   let T := hS.singleTriangle
-  refine ⟨fun x y hxy => ?_, extComparison_surjective_of_torsion_vanishing K i hnow⟩
+  refine ⟨fun x y hxy ↦ ?_, extComparison_surjective_of_torsion_vanishing K i hnow⟩
   have hx : T.mor₂ ≫ (x - y) = 0 := by
     change (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).map S.g ≫ (x - y) = 0
     have hker : extComparison M K i (x - y) = 0 := by rw [map_sub, hxy, sub_self]
@@ -118,6 +96,8 @@ private lemma extComparison_bijective_of_torsion_vanishing
     hprev').elim z 0, Limits.comp_zero] at hz
   exact sub_eq_zero.mp hz
 
+/-- For a module of finite length, `Ext^i` into a normalized dualizing complex vanishes for
+`i ≠ 0`. -/
 private lemma finiteLength_ext_subsingleton_of_ne_zero
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M]
@@ -147,8 +127,27 @@ private lemma finiteLength_ext_subsingleton_of_ne_zero
     · exact DerivedCategory.isZero_of_isLE D 0 i hipos
   have hsub := ModuleCat.isZero_iff_subsingleton.1 hzero
   let eExt := extIntoOmegaAtLinearEquiv A K i (ModuleCat.of A M)
-  exact ⟨fun x y => eExt.injective (hsub.elim (eExt x) (eExt y))⟩
+  exact ⟨fun x y ↦ eExt.injective (hsub.elim (eExt x) (eExt y))⟩
 
+/-- The cohomology of a finite module in degree zero is finite. -/
+private lemma moduleFinite_homology_singleFunctor
+    {A : Type u} [CommRing A] (M : Type (max v u)) [AddCommGroup M] [Module A M]
+    [Module.Finite A M] (j : ℤ) :
+    Module.Finite A ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M))) := by
+  let X := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)
+  rcases eq_or_ne j 0 with rfl | hj
+  · exact Module.Finite.equiv (M := M) ((DerivedCategory.singleFunctorCompHomologyFunctorIso
+      (ModuleCat.{max v u} A) 0).app (ModuleCat.of A M)).toLinearEquiv.symm
+  · have hz : Limits.IsZero
+        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj X) := by
+      rcases hj.lt_or_gt with hjneg | hjpos
+      · exact DerivedCategory.isZero_of_isGE X 0 j hjneg
+      · exact DerivedCategory.isZero_of_isLE X 0 j hjpos
+    have := ModuleCat.isZero_iff_subsingleton.mp hz
+    infer_instance
+
+/-- `Ext^i` of a finite module into a dualizing complex is finite. -/
 private lemma moduleFinite_ext
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -156,25 +155,10 @@ private lemma moduleFinite_ext
     (hK : IsDualizingComplex K) (i : ℤ) :
     Module.Finite A (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)) K i) := by
-  let X := (DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj (ModuleCat.of A M)
-  have hX : ∀ j : ℤ, Module.Finite A
-      ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj X) := by
-    intro j
-    rcases eq_or_ne j 0 with rfl | hj
-    · exact Module.Finite.equiv (M := M) ((DerivedCategory.singleFunctorCompHomologyFunctorIso
-        (ModuleCat.{max v u} A) 0).app (ModuleCat.of A M)).toLinearEquiv.symm
-    · have hz : Limits.IsZero
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj X) := by
-        rcases hj.lt_or_gt with hjneg | hjpos
-        · exact DerivedCategory.isZero_of_isGE X 0 j hjneg
-        · exact DerivedCategory.isZero_of_isLE X 0 j hjpos
-      have : Subsingleton
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} A) j).obj X) :=
-        ModuleCat.isZero_iff_subsingleton.mp hz
-      infer_instance
-  have := dualizingDerivedHom_finiteCohomology A K hK X hX i
+  have := dualizingDerivedHom_finiteCohomology A K hK _ (moduleFinite_homology_singleFunctor M) i
   exact Module.Finite.equiv (extIntoOmegaAtLinearEquiv A K i (ModuleCat.of A M)).symm
 
+/-- A finite module whose support has dimension zero has finite length. -/
 private lemma finiteLength_of_supportDim_zero
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -191,7 +175,7 @@ private lemma finiteLength_of_supportDim_zero
     simpa [hd] using (support_of_supportDim_eq_zero A M)
   have hrad : m ≤ J.radical := by
     rw [Ideal.radical_eq_sInf]
-    refine le_sInf fun P hP => ?_
+    refine le_sInf fun P hP ↦ ?_
     have hp : (⟨P, hP.2⟩ : PrimeSpectrum A) ∈ Module.support A M :=
       (Module.mem_support_iff_of_finite (R := A) (M := M)).2 hP.1
     rwa [hsupp, PrimeSpectrum.mem_zeroLocus] at hp
@@ -208,22 +192,10 @@ private lemma finiteLength_of_supportDim_zero
     intro a
     exact Module.mem_annihilator.mp (hn a.2) x
   exact (isFiniteLength_maximalIdealPowerTorsion A M).of_surjective (f := T.subtype)
-    fun x => ⟨⟨x, by simp [hTtop]⟩, rfl⟩
+    fun x ↦ ⟨⟨x, by simp [hTtop]⟩, rfl⟩
 
-private lemma exists_supportDim_eq_nat
-    {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
-    (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M] :
-    ∃ d : ℕ, Module.supportDim A M = (d : WithBot ℕ∞) := by
-  have hfinite : Module.supportDim A M < ⊤ :=
-    (Module.supportDim_le_ringKrullDim A M).trans_lt ringKrullDim_lt_top
-  cases hdim : Module.supportDim A M with
-  | bot => exact False.elim ((Module.supportDim_ne_bot_of_nontrivial A M) hdim)
-  | coe d =>
-    have hfinite' : (d : WithBot ℕ∞) < ⊤ := by simpa [hdim] using hfinite
-    have hd : d < ⊤ := WithBot.coe_lt_coe.mp hfinite'
-    obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp (ne_of_lt hd)
-    exact ⟨n, congrArg (fun z : ℕ∞ => (z : WithBot ℕ∞)) hn.symm⟩
-
+/-- The quotient of `M` by a regular element of the maximal ideal is nonzero, and its support has
+smaller dimension. -/
 private lemma exists_quotient_supportDim_eq_nat
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M]
@@ -232,34 +204,15 @@ private lemma exists_quotient_supportDim_eq_nat
     ∃ d' : ℕ, d' < d ∧ Module.supportDim A (QuotSMulTop f M) = (d' : WithBot ℕ∞) ∧
       Nontrivial (QuotSMulTop f M) := by
   have hdrop := Module.supportDim_quotSMulTop_succ_eq_supportDim hreg hf
-  have hquot : Nontrivial (QuotSMulTop f M) := by
-    by_contra h
-    have : Subsingleton (QuotSMulTop f M) := not_nontrivial_iff_subsingleton.mp h
-    have hb := Module.supportDim_eq_bot_of_subsingleton A (QuotSMulTop f M)
-    have hMbot : Module.supportDim A M = ⊥ := by simpa [hb] using hdrop.symm
-    exact (Module.supportDim_ne_bot_of_nontrivial A M) hMbot
-  obtain ⟨d', hd'⟩ := exists_supportDim_eq_nat (A := A) (M := QuotSMulTop f M)
+  have hquot := nontrivial_quotSMulTop_of_mem_maximalIdeal M hf
+  obtain ⟨d', hd'⟩ := Module.exists_supportDim_eq_natCast A (QuotSMulTop f M)
   have hdnum : d' + 1 = d := by
     rw [hd', hd] at hdrop
     exact_mod_cast hdrop
-  exact ⟨d', by omega, hd', hquot⟩
+  exact ⟨d', by lia, hd', hquot⟩
 
-private lemma exists_regular_of_depth_pos_universe
-    {R : Type*} [CommRing R] [IsLocalRing R]
-    {M : Type*} [AddCommGroup M] [Module R M] [Module.Finite R M]
-    (hpos : 0 < Module.depth R (IsLocalRing.maximalIdeal R) M) :
-    ∃ f ∈ IsLocalRing.maximalIdeal R, IsSMulRegular M f := by
-  rw [Module.depth_eq_iSup_isWeaklyRegular_length, lt_iSup_iff] at hpos
-  obtain ⟨rs, hrs⟩ := hpos
-  rw [lt_iSup_iff] at hrs
-  obtain ⟨hmem, hlen⟩ := hrs
-  have hlen' : 0 < rs.length := by exact_mod_cast hlen
-  cases rs with
-  | nil => simp at hlen'
-  | cons f fs =>
-      exact ⟨f, hmem.1 f (by simp),
-        ((RingTheory.Sequence.isWeaklyRegular_cons_iff M f fs).mp hmem.2).1⟩
-
+/-- A module of positive depth has a regular element in the maximal ideal, and the quotient by it is
+nonzero with support of smaller dimension. -/
 private lemma exists_regular_quotient_supportDim_lt
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M]
@@ -268,21 +221,11 @@ private lemma exists_regular_quotient_supportDim_lt
     ∃ f ∈ IsLocalRing.maximalIdeal A, IsSMulRegular M f ∧
       ∃ d' : ℕ, d' < d ∧ Module.supportDim A (QuotSMulTop f M) = (d' : WithBot ℕ∞) ∧
         Nontrivial (QuotSMulTop f M) := by
-  obtain ⟨f, hf, hreg⟩ := exists_regular_of_depth_pos_universe hpos
-  refine ⟨f, hf, hreg, ?_⟩
-  have hdrop := Module.supportDim_quotSMulTop_succ_eq_supportDim hreg hf
-  have hquot : Nontrivial (QuotSMulTop f M) := by
-    by_contra h
-    have : Subsingleton (QuotSMulTop f M) := not_nontrivial_iff_subsingleton.mp h
-    have hb := Module.supportDim_eq_bot_of_subsingleton A (QuotSMulTop f M)
-    have hMbot : Module.supportDim A M = ⊥ := by simpa [hb] using hdrop.symm
-    exact (Module.supportDim_ne_bot_of_nontrivial A M) hMbot
-  obtain ⟨d', hd'⟩ := exists_supportDim_eq_nat (A := A) (M := QuotSMulTop f M)
-  have hdnum : d' + 1 = d := by
-    rw [hd', hd] at hdrop
-    exact_mod_cast hdrop
-  exact ⟨d', by omega, hd', hquot⟩
+  obtain ⟨f, hf, hreg⟩ :=
+    (Module.one_le_depth_iff_exists_isSMulRegular _).mp (Order.one_le_iff_pos.mpr hpos)
+  exact ⟨f, hf, hreg, exists_quotient_supportDim_eq_nat M d hd hf hreg⟩
 
+/-- If `f` is regular on `M` and `Ext^{i+1}(M/fM, K)` vanishes, then `Ext^i(M, K)` vanishes. -/
 private lemma ext_subsingleton_of_regular_quotient_subsingleton
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -309,6 +252,7 @@ private lemma ext_subsingleton_of_regular_quotient_subsingleton
   exact Submodule.top_ne_pointwise_smul_of_mem_jacobson_annihilator
     (IsLocalRing.maximalIdeal_le_jacobson (Module.annihilator A X) hf) (le_antisymm hle le_top)
 
+/-- If `f` is regular on `M` and `Ext^i(M, K)` is nonzero, then `Ext^{i+1}(M/fM, K)` is nonzero. -/
 private lemma quotient_ext_nontrivial_of_ext_nontrivial
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     {M : Type (max v u)} [AddCommGroup M] [Module A M] [Module.Finite A M]
@@ -326,8 +270,9 @@ private lemma quotient_ext_nontrivial_of_ext_nontrivial
     (ext_subsingleton_of_regular_quotient_subsingleton K hK hf hreg i
       (not_nontrivial_iff_subsingleton.mp h))
 
-/-- The torsion quotient of `M` of positive support dimension `d` has a regular element whose
-quotient has smaller support dimension. -/
+/-- If the support of `M` has positive dimension `d`, the quotient of `M` by its torsion submodule
+has a regular element in the maximal ideal, and the quotient by it is nonzero with support of
+smaller dimension. -/
 private lemma exists_regular_quotient_torsion_quotient
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (M : Type (max v u)) [AddCommGroup M] [Module A M] [Module.Finite A M] [Nontrivial M]
@@ -349,7 +294,7 @@ private lemma exists_regular_quotient_torsion_quotient
   exact exists_regular_quotient_supportDim_lt Q d hQdim
     (depth_quotientMaximalIdealPowerTorsion_pos A M)
 
--- The dimension induction expands several exact Ext comparisons at once.
+/-- `Ext^i(M, K)` vanishes for `i > 0`. -/
 private theorem positive_ext_subsingleton
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (K : DerivedCategory (ModuleCat.{max v u} A))
@@ -365,25 +310,25 @@ private theorem positive_ext_subsingleton
     by_cases hd0 : d = 0
     · subst d
       exact finiteLength_ext_subsingleton_of_ne_zero K hK
-        (finiteLength_of_supportDim_zero (A := A) (M := M) (by simpa using hd)) (by omega)
+        (finiteLength_of_supportDim_zero (A := A) (M := M) (by simpa using hd)) (by lia)
     have hdpos : 0 < d := Nat.pos_of_ne_zero hd0
     by_cases hdepth0 : Module.depth A (IsLocalRing.maximalIdeal A) M = 0
     · have hsurj : Function.Surjective (extComparison M K i) :=
         extComparison_surjective_of_torsion_vanishing K i
           (finiteLength_ext_subsingleton_of_ne_zero K hK
-            (isFiniteLength_maximalIdealPowerTorsion A M) (by omega))
+            (isFiniteLength_maximalIdealPowerTorsion A M) (by lia))
       obtain ⟨f, hf, hreg, d', hd', hQfDim, hQf⟩ :=
         exists_regular_quotient_torsion_quotient M d hd hdpos
       have := ext_subsingleton_of_regular_quotient_subsingleton
         (M := quotientMaximalIdealPowerTorsion (A := A) M) K hK hf hreg i
-        (ih d' hd' _ hQfDim (i + 1) (by omega))
+        (ih d' hd' _ hQfDim (i + 1) (by lia))
       exact hsurj.subsingleton
     · obtain ⟨f, hf, hreg, d', hd', hMfDim, hMf⟩ :=
         exists_regular_quotient_supportDim_lt M d hd (pos_iff_ne_zero.2 hdepth0)
       exact ext_subsingleton_of_regular_quotient_subsingleton (M := M) K hK hf hreg i
-        (ih d' hd' (QuotSMulTop f M) hMfDim (i + 1) (by omega))
+        (ih d' hd' (QuotSMulTop f M) hMfDim (i + 1) (by lia))
 
--- Strong induction combines finite-length comparisons with quotient Ext embeddings.
+/-- If the support of `M` has dimension `d` and `Ext^i(M, K)` is nonzero, then `i ≥ -d`. -/
 private theorem ext_lower_bound_of_nontrivial
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (K : DerivedCategory (ModuleCat.{max v u} A))
@@ -398,7 +343,7 @@ private theorem ext_lower_bound_of_nontrivial
   induction d using Nat.strong_induction_on generalizing M i with
   | h d ih =>
     by_cases hi0 : i = 0
-    · omega
+    · lia
     by_cases hd0 : d = 0
     · subst d
       have hzero := finiteLength_ext_subsingleton_of_ne_zero K hK
@@ -409,7 +354,7 @@ private theorem ext_lower_bound_of_nontrivial
     · have hTfl := isFiniteLength_maximalIdealPowerTorsion A M
       have hcmp : Function.Bijective (extComparison M K i) :=
         extComparison_bijective_of_torsion_vanishing K i
-          (finiteLength_ext_subsingleton_of_ne_zero K hK hTfl (by omega))
+          (finiteLength_ext_subsingleton_of_ne_zero K hK hTfl (by lia))
           (finiteLength_ext_subsingleton_of_ne_zero K hK hTfl hi0)
       have hQext : Nontrivial (DerivedCategory.Ext
           ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
@@ -417,18 +362,17 @@ private theorem ext_lower_bound_of_nontrivial
         (Equiv.ofBijective (extComparison M K i) hcmp).nontrivial
       obtain ⟨f, hf, hreg, d', hd', hQfDim, hQf⟩ :=
         exists_regular_quotient_torsion_quotient M d hd hdpos
-      have := ih d' hd' _ hQfDim (i + 1) (by omega)
+      have := ih d' hd' _ hQfDim (i + 1) (by lia)
         (quotient_ext_nontrivial_of_ext_nontrivial K hK hf hreg i hQext)
-      omega
+      lia
     · obtain ⟨f, hf, hreg, d', hd', hMfDim, hMf⟩ :=
         exists_regular_quotient_supportDim_lt M d hd (pos_iff_ne_zero.2 hdepth0)
-      have := ih d' hd' (QuotSMulTop f M) hMfDim (i + 1) (by omega)
+      have := ih d' hd' (QuotSMulTop f M) hMfDim (i + 1) (by lia)
         (quotient_ext_nontrivial_of_ext_nontrivial K hK hf hreg i hExt)
-      omega
+      lia
 
-/-- **Stacks Project, Tag 0A7U.** For a nonzero finite module `M` of support dimension `d`,
-Ext from `M` into a normalized dualizing complex can be nonzero only in the integer degrees
-from `-d` through `0`. -/
+/-- **Stacks Project, Tag 0A7U.** For a nonzero finite module `M` whose support has dimension `d`,
+`Ext^i(M, K)` into a normalized dualizing complex `K` is nonzero only for `-d ≤ i ≤ 0`. -/
 @[stacks 0A7U "ext_degree_bounds", sga "2 V 3.1" "(i)"]
 theorem ext_degree_mem_Icc_of_nontrivial
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
@@ -442,7 +386,7 @@ theorem ext_degree_mem_Icc_of_nontrivial
         ((DerivedCategory.singleFunctor (ModuleCat.{max v u} A) 0).obj
           (ModuleCat.of A M)) K i)) :
     i ∈ Set.Icc (-(d : ℤ)) 0 := by
-  have hnonpos : i ≤ 0 := not_lt.1 fun hpos =>
+  have hnonpos : i ≤ 0 := not_lt.1 fun hpos ↦
     not_subsingleton_iff_nontrivial.mpr hi (positive_ext_subsingleton K hK d M hd i hpos)
   exact ⟨ext_lower_bound_of_nontrivial K hK d M hd i hnonpos hi, hnonpos⟩
 

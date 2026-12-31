@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -102,8 +102,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -118,7 +116,7 @@ theorem lem_base_change_relative_formula {X Y X' Y' : AlgebraicSpaces B S hS} {f
     (hf' : IsFinitePresentation B S hS f.hom) (hfl : IsFlatHom f)
     (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq hY.1 hY.2.1 hX.2.1
       hX'.1 hX'.2.1
       hT).app E) :=
   isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper
@@ -142,7 +140,7 @@ theorem lem_base_change_relative_dualizing_complex {X Y X' Y' : AlgebraicSpaces 
     (hE : DbCoh Y E.obj) (hE' : DCAG.RelativelyPerfect.IsRelativelyPerfect f E.obj) :
     IsIso (qcHomPullbackMap g' adj adj' E ((upperTimes f hfq).obj (structureQcObj X)) ≫
       (qcHom adj' ((pullQc g').obj E)).map
-        ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hY.1 hY.2.1 hX.2.1
+        ((quasicoherentDerivedRightAdjointBaseChangeMap sq hY.1 hY.2.1 hX.2.1
           hX'.1 hX'.2.1
             hT).app (structureQcObj X) ≫
           (upperTimes f' hfq').map (X := (pullQc g).obj (structureQcObj X)) (Y := structureQcObj X')

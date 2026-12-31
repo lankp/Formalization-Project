@@ -2,67 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedInternalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
-public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurrying
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedInternalHom
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# Internal hom in the derived category of a ringed space
+# The derived internal Hom on a ringed space
 
-Let `(X, O_X)` be a ringed space. For objects `L`, `M` of `D(O_X)` the derived internal hom
-`RSheafHom(L, M)` is the object of `D(O_X)` represented by the internal Hom complex of a complex
-representing `L` into a K-injective complex representing `M`, and it is characterised by the
-tensor–internal-hom formula
-
-`Hom_{D(O_X)}(K, RSheafHom(L, M)) = Hom_{D(O_X)}(K ⊗^L_{O_X} L, M)`
-
-of Stacks 08DI, which pins it down up to isomorphism by Yoneda.
-
-A topological space with a sheaf of commutative rings *is* a ringed site, namely the site of its
-opens with the open-cover topology, so the ringed-site derived internal hom of Stacks 08J7 and
-its tensor–hom bijection of Stacks 08J8 apply verbatim. The declarations below read those off
-along `DCAG.SheafOfModules.ringedSite`, in the vocabulary of
-`DCAG.SheafOfModules.StructureSheafModules`.
+For objects `L` and `M` of the derived category of a ringed space `(X, O_X)`, the derived internal
+Hom `RSheafHom(L, M)` is represented by the internal Hom complex into a K-injective complex. It is
+characterized by `Hom(K, RSheafHom(L, M)) = Hom(K ⊗^L L, M)`. The constructions are those of the
+ringed site of opens of `X`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedSheafHom`: `RSheafHom_{O_X}(-, -)`, the derived internal hom
-  bifunctor on `D(O_X)`.
-* `DCAG.SheafOfModules.derivedTensor`: `- ⊗^L_{O_X} -`, the derived tensor product on `D(O_X)`.
-* `DCAG.SheafOfModules.derivedSheafHomComparison`: for a K-injective complex `I`, the
-  identification of `RSheafHom(A, I)` with the internal Hom complex `SheafHom^•(A, I)`.
-* `DCAG.SheafOfModules.derivedInternalHom`: the derived internal hom together with its
-  comparison on K-injective representatives, as the datum the evaluation and composition
-  morphisms of Stacks 0A8U and 0A8V are built from.
-* `DCAG.SheafOfModules.derivedSheafHomMap` and `DCAG.SheafOfModules.derivedTensorMap`: the
-  maps induced on derived internal homs and on derived tensor products in both variables at
-  once.
-
-## Main results
-
-* `DCAG.SheafOfModules.derivedSheafHomTensorEquiv` (Stacks 08DI): the tensor–internal-hom
-  bijection of morphism groups.
-
-## Implementation notes
-
-`ringedSite` is an abbreviation, so `(ringedSite Rc).ringSheaf` is `structureSheaf Rc` and
-`SheafOfModules (ringedSite Rc).ringSheaf` is `StructureSheafModules Rc`. Hence each declaration
-below is the site-level term, type-checked against the space-level statement, with no comparison
-layer between the two settings.
-
-The bijection of Stacks 08DI is the one induced on degree-zero derived global sections by the
-currying isomorphism `RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L_{O_X} L, M)`, as in
-`AlgebraicGeometry.RingedSite.derivedCurryHomEquiv`.
-
-`derivedInternalHom` is built from `RingedSite.derivedSheafHomBifunctor`, the bifunctor obtained
-by localizing the internal Hom complex at the quasi-isomorphisms, rather than from
-`RingedSite.canonicalDerivedInternalHom`, which is a choice of inhabitant of the same structure.
+* `DCAG.SheafOfModules.derivedSheafHom`: the bifunctor `RSheafHom(-, -)`.
+* `DCAG.SheafOfModules.derivedTensor`: the bifunctor `- ⊗^L -`.
+* `DCAG.SheafOfModules.derivedSheafHomTensorEquiv`: the bijection
+  `Hom(K, RSheafHom(L, M)) = Hom(K ⊗^L L, M)`.
 
 ## References
 
@@ -91,17 +59,16 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- `RSheafHom_{O_X}(-, -)`, the derived internal hom of modules on a ringed space: the
-bifunctor on `D(O_X)`, contravariant in its first argument, obtained by localizing the internal
-Hom complex into a K-injective resolution at the quasi-isomorphisms. -/
+/-- The derived internal Hom `RSheafHom(-, -)` of modules on a ringed space, contravariant in the
+first variable. It is reducible since it only abbreviates the bifunctor of the ringed site. -/
 abbrev derivedSheafHom :
     (DerivedCategory (StructureSheafModules Rc))ᵒᵖ ⥤
       DerivedCategory (StructureSheafModules Rc) ⥤
         DerivedCategory (StructureSheafModules Rc) :=
   RingedSite.derivedSheafHomBifunctor (ringedSite Rc)
 
-/-- `- ⊗^L_{O_X} -`, the derived tensor product of modules on a ringed space, computed by the
-total tensor complex on K-flat representatives. -/
+/-- The derived tensor product `- ⊗^L -` of modules on a ringed space. It is reducible since it only
+abbreviates the bifunctor of the ringed site. -/
 abbrev derivedTensor :
     DerivedCategory (StructureSheafModules Rc) ⥤
       DerivedCategory (StructureSheafModules Rc) ⥤
@@ -125,27 +92,22 @@ def derivedInternalHom : RingedSite.DerivedInternalHom (ringedSite Rc) where
   homComparison_natural f g :=
     RingedSite.derivedSheafHomComparison_naturality (ringedSite Rc) f g
 
-/-- The map of derived internal homs `RSheafHom(A, B) ⟶ RSheafHom(A', B')` induced
-contravariantly by `a : A' ⟶ A` and covariantly by `b : B ⟶ B'`. -/
+/-- The morphism `RSheafHom(A, B) ⟶ RSheafHom(A', B')` induced by `a : A' ⟶ A` and `b : B ⟶ B'`. It
+is reducible since it only abbreviates the one of the ringed site. -/
 abbrev derivedSheafHomMap {A A' B B' : DerivedCategory (StructureSheafModules Rc)}
     (a : A' ⟶ A) (b : B ⟶ B') :
     ((derivedSheafHom Rc).obj (op A)).obj B ⟶ ((derivedSheafHom Rc).obj (op A')).obj B' :=
   RingedSite.derivedSheafHomMap (ringedSite Rc) (derivedInternalHom Rc) a b
 
-/-- The map of derived tensor products `A ⊗^L_{O_X} B ⟶ A' ⊗^L_{O_X} B'` induced by
-`a : A ⟶ A'` and `b : B ⟶ B'`. -/
+/-- The morphism `A ⊗^L B ⟶ A' ⊗^L B'` induced by `a : A ⟶ A'` and `b : B ⟶ B'`. It is reducible
+since it only abbreviates the one of the ringed site. -/
 abbrev derivedTensorMap {A A' B B' : DerivedCategory (StructureSheafModules Rc)}
     (a : A ⟶ A') (b : B ⟶ B') :
     ((derivedTensor Rc).obj A).obj B ⟶ ((derivedTensor Rc).obj A').obj B' :=
   RingedSite.derivedTensorMap (ringedSite Rc) (canonicalDerivedTensorProduct (ringedSite Rc)) a b
 
-/-- **Stacks 08DI.** For objects `K`, `L`, `M` of `D(O_X)` on a ringed space, morphisms into the
-derived internal hom are canonically identified with morphisms out of the derived tensor
-product,
-
-`Hom_{D(O_X)}(K, RSheafHom(L, M)) = Hom_{D(O_X)}(K ⊗^L_{O_X} L, M)`,
-
-as an isomorphism of abelian groups. -/
+/-- For objects `K`, `L`, `M` of `D(O_X)`, the isomorphism of groups
+`Hom(K, RSheafHom(L, M)) ≅ Hom(K ⊗^L L, M)`. -/
 @[stacks 08DI]
 def derivedSheafHomTensorEquiv (K L M : DerivedCategory (StructureSheafModules Rc)) :
     (K ⟶ ((derivedSheafHom Rc).obj (op L)).obj M) ≃+

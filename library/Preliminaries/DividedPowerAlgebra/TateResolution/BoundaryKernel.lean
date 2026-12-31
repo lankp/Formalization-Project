@@ -6,7 +6,8 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.DividedPowerAlgebra.TateResolution.ComponentSubring
-public import Preliminaries.DividedPowerAlgebra.TateResolution.FiniteTateTower
+public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.StageUnion
 
 /-!
 # The subring of the elements whose boundaries are killed by an algebra map

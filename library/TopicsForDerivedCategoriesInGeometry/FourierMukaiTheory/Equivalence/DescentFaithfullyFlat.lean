@@ -22,14 +22,12 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Main definitions
 
-* `phiQcIso`, `phiTQcIso`, `swapPhiQcIso`, `swapPhiTQcIso`: the transforms `Φ_K`, `Φ_{L(t')^*K}`
-  of a cube (`PhiQc`, `PhiTQc`) are the transforms `BaseChange.transform` of Proposition
-  9.3, and the right adjoint of Proposition 9.3 is `Φ_{K'}` of the exchanged cube.
-* `descentKernel`, `descentAdj`, `baseChangeDescentAdj`, `fibreTransformDqcIso`: the adjunctions
+* `swapPhiQcIso`, `swapPhiTQcIso`: the right adjoint of Proposition 9.3 is `Φ_{K'}` of the exchanged
+  cube.
+* `descentKernel`, `descentAdj`, `baseChangeDescentAdj`: the adjunctions
   `Φ_K ⊣ Φ_{K'}` over `S'` (independent of `t`) and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` at a
   quasi-affine `t` (Proposition 9.3; the second from Lemma 9.2,
-  `BaseChange.isIso_relativeDualBaseChange`), and the identification of
-  the latter's left adjoint with `fibreTransform f₁ f₂ t K` on `D_qc`.
+  `BaseChange.isIso_relativeDualBaseChange`).
 
 ## Main results
 
@@ -80,8 +78,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -89,22 +85,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Transforms
 
-variable {C : FMCube (AlgebraicSpaces B S hS)} (hC : PushQcqs C) {K : D B S hS C.Y₁₂} (hK : Dqc
-  C.Y₁₂ K)
-
-/-- `Φ_K` of a cube (`PhiQc`) is the transform `BaseChange.transform` along `f'₂`, `f'₁`
-(componentwise the identity). -/
-def phiQcIso : PhiQc hC hK ≅
-    BaseChange.transform C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ ⟨K, hK⟩ :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _)
-    (fun _ ↦ by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
-
-/-- `Φ_{L(t')^*K}` of a cube (`PhiTQc`) is the transform along `g'₂`, `g'₁` of `L(t')^*K`. -/
-def phiTQcIso : PhiTQc hC hK ≅
-    BaseChange.transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
-      ((pullQc C.t').obj ⟨K, hK⟩) :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _)
-    (fun _ ↦ by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
+variable {C : FMCube (AlgebraicSpaces B S hS)}
 
 /-- The right adjoint of Proposition 9.3 in the order of its proof, `A ↦ R(p)_*(K' ⊗^L L(q)^*A)`,
 is `Φ_{K'}` of the exchanged cube (`L(q)^*A ⊗^L K'`), through the symmetry of `⊗^L`. -/
@@ -233,19 +214,6 @@ def baseChangeDescentAdj (hY₂ : IsNoetherianSpace Y₂)
     (coheratorAdj _ hW.1 hW.2.1) (coheratorAdj _ hWT.1 hWT.2.1) qsp K h92'
     (fun A ↦ by rw [← tensorComparisonQcNatTrans_app]; infer_instance)
 
-/-- The left adjoint of `baseChangeDescentAdj` is `fibreTransform f₁ f₂ t K` restricted to `D_qc`
-(definitionally). -/
-def fibreTransformDqcIso (hqc : IsQuasiCompact B S hS
-      (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
-    (hqs : IsQuasiSeparated B S hS (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
-    BaseChange.transform (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
-        (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hqc hqs
-        ((pullQc (cubeMap f₁ f₂ t)).obj K) ⋙ (Dqc (pullback f₂ t)).ι ≅
-      (Dqc (pullback f₁ t)).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K.obj :=
-  BaseChange.transformCompιIso _ _ hqc hqs _ ≪≫
-    Functor.isoWhiskerLeft _ (eqToIso (IntegralTransform.fibreTransform_eq f₁ f₂ t K.obj).symm)
-
 /-- **`eq:ff_descent1`, `eq:ff_descent2`** (GL26, proof of Proposition 10.11 (`prop:descent`)):
 in Setup 2.20 with `t` quasi-affine (not necessarily flat), for the adjunctions
 `Φ_K ⊣ Φ_{K'}` (`descentAdj`) and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (`baseChangeDescentAdj`) on `D_qc`:
@@ -278,11 +246,10 @@ theorem eq_ff_descent (hY₁ : IsNoetherianSpace Y₁) (hY₂ : IsNoetherianSpac
   have hC' := pushQcqs_swapCube_setupCube_of_isNoetherianSpace f₁ f₂ t hY₁ hY₂ hY₁T hY₂T hf₂
   have hfl'₁ := isFlat_setupCube_f'₁ f₁ f₂ t hfl₁
   have hfl'₂ := isFlat_setupCube_f'₂ f₁ f₂ t hfl₂
-  have ht'qc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
-    B.contains_terminal (pullback
+  have ht'qc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) (pullback
     f₁ f₂).2 hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
   have ht'qs := (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S
-    hS) B.contains_terminal (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
+    hS) (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
     (cubeMap f₁ f₂ t).hom
   let K' := descentKernel f₁ f₂ hY₂ hW K
   intro adj₀ adj'₀
@@ -371,8 +338,7 @@ theorem isIso_pullQcP_map_unit_and_counit (hS' : IsNoetherianSpace S')
 theorem isIso_of_isIso_pullQcP_fst_map {Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
     (htfl : IsFlatHom t) (hts : IsSurjective B S hS t.hom) {E F : (Dqc Y).FullSubcategory}
     (φ : E ⟶ F) (h : IsIso ((pullQcP (pullback.fst f t)).map φ)) : IsIso φ := by
-  have h₃ : IsIso ((pull (pullback.fst f t)).map φ.hom) :=
-    Functor.map_isIso (Dqc (pullback f t)).ι ((pullQcP (pullback.fst f t)).map φ)
+  have h₃ := (isIso_pullQcP_map_iff _ φ).1 h
   have : IsIso ((Dqc Y).ι.map φ) :=
     AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective (pullback.fst f t)
       (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f t).flip htfl)

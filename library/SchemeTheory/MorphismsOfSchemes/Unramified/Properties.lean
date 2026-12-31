@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Unramified/Properties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -18,67 +19,23 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Properties of unramified morphisms
 
-An unramified morphism of schemes is equivalently a locally finite type, formally unramified
-morphism, and a G-unramified morphism is equivalently a locally finitely presented, formally
-unramified one. Both classes are stable under composition and under arbitrary base change, and
-both descend from a composite to its first factor, G-unramifiedness under the additional
-assumption that the second factor is locally of finite type. A morphism unramified at a point is
-quasi-finite there; an unramified morphism is locally of finite type and locally quasi-finite, and
-its residue field extensions are finite separable.
-
-## Main definitions
-
-No new definitions are introduced.
-
 ## Main results
 
-* `AlgebraicGeometry.unramified_iff_locallyOfFiniteType_and_formallyUnramified` and
-  `AlgebraicGeometry.gUnramified_iff_locallyOfFinitePresentation_and_formallyUnramified`
-  characterize the two classes by a finiteness condition together with formal unramifiedness.
-* `AlgebraicGeometry.unramified_isStableUnderComposition` and
-  `AlgebraicGeometry.gUnramified_isStableUnderComposition` give stability under composition.
-* `AlgebraicGeometry.unramified_isStableUnderBaseChange` and
-  `AlgebraicGeometry.gUnramified_isStableUnderBaseChange` give stability under base change.
-* `AlgebraicGeometry.unramified_of_comp` descends unramifiedness to the first factor, and
-  `AlgebraicGeometry.gUnramified_of_comp` does the same for G-unramifiedness when the second
-  factor is locally of finite type.
-* `AlgebraicGeometry.quasiFiniteAt_of_unramifiedAt` is the pointwise finiteness consequence, and
-  `AlgebraicGeometry.locallyOfFiniteType_of_unramified` and
-  `AlgebraicGeometry.locallyQuasiFinite_of_unramified` are the two global ones.
-* `AlgebraicGeometry.finite_residueField_of_unramified` and
-  `AlgebraicGeometry.isSeparable_residueField_of_unramified` describe the residue field
-  extensions.
-
-## Implementation notes
-
-Stability under composition and under base change are transported from the corresponding
-properties of ring homomorphisms along the `AlgebraicGeometry.HasRingHomProperty` instances
-established with the locality of the two classes, so the conjunctive form of each class is set up
-once rather than at each use. The two descent statements along a composite are proved through
-that conjunctive form as well: the formal half is Mathlib's
-`AlgebraicGeometry.FormallyUnramified.of_comp` in both cases, while the finiteness half is
-`AlgebraicGeometry.locallyOfFiniteType_of_comp` for the unramified case and
-`AlgebraicGeometry.locallyOfFinitePresentation_of_comp` for the G-unramified one, the latter
-being exactly where the finite-type hypothesis on the second factor is consumed.
-
-Local quasi-finiteness of an unramified morphism uses that an unramified algebra is quasi-finite:
-`Algebra.Unramified.finiteType` gives essential finite type and
-`Algebra.Unramified.formallyUnramified` the formal condition, and Mathlib's quasi-finiteness
-instance concludes.
-
-The pointwise statement concludes `AlgebraicGeometry.quasiFiniteAt`, which is finite type at the
-point together with quasi-finiteness of the stalk map, Mathlib's
-`AlgebraicGeometry.Scheme.Hom.QuasiFiniteAt` omitting the finite-type condition. Both halves come
-from the single affine chart that witnesses unramifiedness at the point, so that no global
-finiteness hypothesis is required: the chart's map of sections is of finite type, which is the
-first half directly, and `AlgebraicGeometry.IsAffineOpen.arrowStalkMapIso` identifies the stalk
-map with the local homomorphism that map of sections induces, along which
-`RingHom.HoldsForLocalization.localRingHom` transports essential finite type and formal
-unramifiedness.
-
-The residue field statements record the finite and the separable half of "finite separable"
-separately, with the algebra structure on `κ(x)` induced by the canonical residue field map
-`κ(f(x)) → κ(x)`.
+* `AlgebraicGeometry.unramified_iff_locallyOfFiniteType_and_formallyUnramified`,
+  `AlgebraicGeometry.gUnramified_iff_locallyOfFinitePresentation_and_formallyUnramified`: a morphism
+  is unramified if and only if it is locally of finite type and formally unramified, and
+  G-unramified if and only if it is locally of finite presentation and formally unramified.
+* `AlgebraicGeometry.unramified_isStableUnderComposition`,
+  `AlgebraicGeometry.gUnramified_isStableUnderComposition`: compositions.
+* `AlgebraicGeometry.unramified_isStableUnderBaseChange`,
+  `AlgebraicGeometry.gUnramified_isStableUnderBaseChange`: base change.
+* `AlgebraicGeometry.unramified_of_comp`: the first factor of an unramified composition is
+  unramified.
+* `AlgebraicGeometry.locallyQuasiFinite_of_unramified`: an unramified morphism is locally
+  quasi-finite.
+* `AlgebraicGeometry.finite_residueField_of_unramified`,
+  `AlgebraicGeometry.isSeparable_residueField_of_unramified`: its residue field extensions are
+  finite and separable.
 
 ## References
 
@@ -100,7 +57,7 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-- An unramified morphism of schemes is locally of finite type. -/
+/-- An unramified morphism is locally of finite type. -/
 @[stacks 02V5 "local finite-type part of the global consequence"]
 public instance locallyOfFiniteType_of_unramified (f : X ⟶ S) [Unramified f] :
     LocallyOfFiniteType f := by
@@ -112,7 +69,7 @@ public instance locallyOfFiniteType_of_unramified (f : X ⟶ S) [Unramified f] :
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra
   exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hx, e, Algebra.Unramified.finiteType⟩
 
-/-- An unramified morphism of schemes is formally unramified. -/
+/-- An unramified morphism is formally unramified. -/
 public lemma formallyUnramified_of_unramified (f : X ⟶ S) [Unramified f] :
     FormallyUnramified f := by
   rw [HasRingHomProperty.iff_exists_appLE (P := @FormallyUnramified)
@@ -123,7 +80,7 @@ public lemma formallyUnramified_of_unramified (f : X ⟶ S) [Unramified f] :
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra
   exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hx, e, Algebra.Unramified.formallyUnramified⟩
 
-/-- The fibers of an unramified morphism are locally discrete. -/
+/-- **Stacks 02V5.** An unramified morphism is locally quasi-finite. -/
 @[stacks 02V5 "fiber-isolation part of the global consequence", ega "IV 17.4.3"]
 public instance locallyQuasiFinite_of_unramified (f : X ⟶ S) [Unramified f] :
     LocallyQuasiFinite f := by
@@ -137,6 +94,8 @@ public instance locallyQuasiFinite_of_unramified (f : X ⟶ S) [Unramified f] :
   exact ⟨⟨V, hV⟩, ⟨U, hU⟩, hx, e,
     RingHom.quasiFinite_algebraMap.mpr (inferInstance : Algebra.QuasiFinite _ _)⟩
 
+/-- An algebra is unramified if and only if its structure map is of finite type and formally
+unramified. -/
 private lemma algebraUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRing T]
     (g : R →+* T) :
     letI : Algebra R T := g.toAlgebra
@@ -147,6 +106,8 @@ private lemma algebraUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRin
   rw [RingHom.finiteType_algebraMap, RingHom.formallyUnramified_algebraMap]
   exact ⟨fun h => ⟨h.finiteType, h.formallyUnramified⟩, fun h => ⟨h.2, h.1⟩⟩
 
+/-- An algebra is G-unramified if and only if its structure map is of finite presentation and
+formally unramified. -/
 private lemma algebraGUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRing T]
     (g : R →+* T) :
     letI : Algebra R T := g.toAlgebra
@@ -157,9 +118,9 @@ private lemma algebraGUnramified_iff_ringHom {R T : Type u} [CommRing R] [CommRi
   rw [RingHom.finitePresentation_algebraMap, RingHom.formallyUnramified_algebraMap]
   exact ⟨fun h => ⟨h.finitePresentation, h.formallyUnramified⟩, fun h => ⟨h.2, h.1⟩⟩
 
-/-- A property of ring homomorphisms that splits as a conjunction with formal unramifiedness holds
-on all `appLE` maps of a morphism if and only if each conjunct does, as in `locallyOfFiniteType_iff`
-and `formallyUnramified_iff`. -/
+/-- Let `A` be the conjunction of a property `B` of ring maps and formal unramifiedness. The ring
+maps of `f` on affine opens all have `A` if and only if they all have `B` and are all formally
+unramified. -/
 private lemma forall_appLE_iff_and
     {A B : ∀ {R T : Type u} [CommRing R] [CommRing T], (R →+* T) → Prop}
     (h : ∀ {R T : Type u} [CommRing R] [CommRing T] (g : R →+* T),
@@ -176,19 +137,18 @@ private lemma forall_appLE_iff_and
   rintro ⟨hB, hform⟩ U hU V hV e
   exact (h _).mpr ⟨hB hV hU e, hform hV hU e⟩
 
-/-- A morphism of schemes is unramified if and only if it is locally of finite type and formally
-unramified. -/
+/-- **Stacks 02HE, unramified morphisms.** A morphism is unramified if and only if it is locally of
+finite type and formally unramified. -/
 @[stacks 02HE "unramified case",
-  ega "IV 17.4.1.2" "a) formally unramified",
-  ega "IV 17.4.2" "a) ⇔ e)", ega "IV 17.4.1" "a) <=> e)"]
+  ega "IV 17.4.1.2" "a) formally unramified"]
 public theorem unramified_iff_locallyOfFiniteType_and_formallyUnramified (f : X ⟶ S) :
     Unramified f ↔ (LocallyOfFiniteType f ∧ FormallyUnramified f) := by
   refine ((unramified_tfae f).out 1 2).trans ?_
   rw [locallyOfFiniteType_iff, formallyUnramified_iff]
   exact forall_appLE_iff_and algebraUnramified_iff_ringHom f
 
-/-- A morphism of schemes is G-unramified if and only if it is locally of finite presentation and
-formally unramified. -/
+/-- **Stacks 02HE, G-unramified morphisms.** A morphism is G-unramified if and only if it is locally
+of finite presentation and formally unramified. -/
 @[stacks 02HE "G-unramified case",
   ega "IV 17.3.2" "(ii) unramified",
   ega "IV 17.4.2" "a) ⇔ e)",
@@ -199,8 +159,8 @@ public theorem gUnramified_iff_locallyOfFinitePresentation_and_formallyUnramifie
   rw [locallyOfFinitePresentation_iff, formallyUnramified_iff]
   exact forall_appLE_iff_and algebraGUnramified_iff_ringHom f
 
-/-- Unramified morphisms of schemes are stable under composition. -/
-@[stacks 02G9 "unramified", ega "IV 17.3.3" "(ii), special case", sga "1 I 3.5" "more general",
+/-- **Stacks 02G9, unramified morphisms.** A composition of unramified morphisms is unramified. -/
+@[stacks 02G9 "unramified", sga "1 I 3.5" "more general",
   stacks 02WG "unramified"]
 public instance unramified_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition (@Unramified.{u}) :=
@@ -208,8 +168,9 @@ public instance unramified_isStableUnderComposition :
     (RingHom.FormallyUnramified.stableUnderComposition.and
       RingHom.finiteType_stableUnderComposition)
 
-/-- G-unramified morphisms of schemes are stable under composition. -/
-@[stacks 02G9 "G-unramified", ega "IV 17.3.3" "(ii)", sga "1 I 3.5" "more general",
+/-- **Stacks 02G9, G-unramified morphisms.** A composition of G-unramified morphisms is
+G-unramified. -/
+@[stacks 02G9 "G-unramified", ega "IV 17.3.3" "(ii)",
   stacks 02WG "unramified"]
 public instance gUnramified_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition (@GUnramified.{u}) :=
@@ -217,7 +178,7 @@ public instance gUnramified_isStableUnderComposition :
     (RingHom.FormallyUnramified.stableUnderComposition.and
       RingHom.finitePresentation_stableUnderComposition)
 
-/-- Unramified morphisms of schemes are stable under arbitrary base change. -/
+/-- **Stacks 02GA, unramified morphisms.** A base change of an unramified morphism is unramified. -/
 @[stacks 02GA "unramified", sga "1 I 3.5" "(iii)",
   stacks 02WF "unramified"]
 public instance unramified_isStableUnderBaseChange :
@@ -227,8 +188,9 @@ public instance unramified_isStableUnderBaseChange :
     (RingHom.FormallyUnramified.isStableUnderBaseChange.and
       RingHom.finiteType_isStableUnderBaseChange)
 
-/-- G-unramified morphisms of schemes are stable under arbitrary base change. -/
-@[stacks 02GA "G-unramified", sga "1 I 3.5" "(iii)",
+/-- **Stacks 02GA, G-unramified morphisms.** A base change of a G-unramified morphism is
+G-unramified. -/
+@[stacks 02GA "G-unramified",
   stacks 02WF "g unramified"]
 public instance gUnramified_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
@@ -237,7 +199,7 @@ public instance gUnramified_isStableUnderBaseChange :
     (RingHom.FormallyUnramified.isStableUnderBaseChange.and
       RingHom.finitePresentation_isStableUnderBaseChange)
 
-/-- If the composite `X ⟶ Y ⟶ S` is unramified, then `X ⟶ Y` is unramified. -/
+/-- **Stacks 02GG (1).** If the composite `X ⟶ Y ⟶ S` is unramified, so is `X ⟶ Y`. -/
 @[stacks 02GG "part (1)", sga "1 I 3.6" "(v)"]
 public theorem unramified_of_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     [Unramified (f ≫ g)] : Unramified f := by
@@ -248,7 +210,8 @@ public theorem unramified_of_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ 
   let := h.2
   exact ⟨locallyOfFiniteType_of_comp f g, FormallyUnramified.of_comp f g⟩
 
-/-- The residue field extension at a point of an unramified morphism is finite. -/
+/-- **Stacks 02G8, finiteness.** The residue field extensions of an unramified morphism are finite.
+-/
 @[stacks 02G8 "finite_separable_residue",
   ega "IV 17.4.1" "a) => d'' finiteness",
   sga "3 XI 1.3" "(ii) k(B)/k(A) finite", sga "1 I 3.1" "(ii)=>(i) finiteness"]
@@ -274,7 +237,8 @@ public instance finite_residueField_of_unramified (f : X ⟶ S) [Unramified f] (
     RingHom.formallyUnramified_algebraMap.mpr (AlgebraicGeometry.FormallyUnramified.stalkMap f x)
   infer_instance
 
-/-- The residue field extension at a point of an unramified morphism is separable. -/
+/-- **Stacks 02G8, separability.** The residue field extensions of an unramified morphism are
+separable. -/
 @[stacks 02G8 "finite_separable_residue",
   ega "IV 17.4.1" "a) => d'' separability",
   sga "3 XI 1.3" "(ii) k(B)/k(A) separable", sga "1 I 3.1" "(ii)=>(i) separability"]

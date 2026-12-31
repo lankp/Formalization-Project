@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/SerreSubcategoryBounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,59 +15,22 @@ public import Preliminaries.DerivedCategories.DerivedCategory.LeftDerivedOfExact
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The bounded versions of `D(𝒜)/D_ℬ(𝒜) = D(𝒜/ℬ)`
+# The bounded derived categories are localizing for `D_B(A)`
 
-Let `𝒜` be an abelian category, `ℬ ⊆ 𝒜` a Serre subcategory and `v : 𝒜 ⥤ 𝒜/ℬ` the quotient
-functor, and assume `v` has a fully faithful left adjoint `u`. [Stacks, Tag 06XM] states that
-`D(𝒜)/D_ℬ(𝒜) = D(𝒜/ℬ)` *and similarly for the bounded versions*. The unbounded statement is
-`SerreClassLocalization.isLocalization_mapDerivedCategory_of_leftAdjoint` (in the namespace
-`CategoryTheory.ObjectProperty`); this file proves the three bounded ones:
-
-  `D⁺(𝒜)/D⁺_ℬ(𝒜) = D⁺(𝒜/ℬ)`, `D⁻(𝒜)/D⁻_ℬ(𝒜) = D⁻(𝒜/ℬ)`, `Dᵇ(𝒜)/Dᵇ_ℬ(𝒜) = Dᵇ(𝒜/ℬ)`.
-
-Each says that the action of `v` on the bounded derived category (`DerivedCategory.Plus`,
-`DerivedCategory.Minus`, `DerivedCategory.Bounded` of Mathlib, the full subcategories of `D(𝒜)`
-of the objects with bounded below, above, or both, cohomology) is a localization functor for
-the morphisms whose cone has all its cohomology objects in `ℬ`: the Verdier quotient of the
-bounded derived category by its triangulated subcategory `D^?_ℬ(𝒜)`.
+Let `B` be a weak Serre subcategory of an abelian category `A`.  By truncation, `D⁺(A)` is right
+localizing for `D_B(A)` in the sense of Verdier, `D⁻(A)` is left localizing, and so are the bounded
+objects inside `D⁺(A)`.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.mapDerivedCategoryMinus`,
-  `CategoryTheory.Functor.mapDerivedCategoryBounded`: the action of an exact functor on the
-  bounded above and on the bounded derived categories, next to the repository's
-  `CategoryTheory.Functor.mapDerivedCategoryPlus`.
+* `CategoryTheory.Functor.mapDerivedCategoryBounded`: an exact functor on the bounded derived
+  categories.
 
 ## Main results
 
-* `DerivedCategoryB.isVerdierRightLocalizing_plus` and
-  `DerivedCategoryB.isVerdierLeftLocalizing_minus`: for a weak Serre subcategory `ℬ`, `D⁺(𝒜)` is
-  right `D_ℬ(𝒜)`-localizing and `D⁻(𝒜)` is left `D_ℬ(𝒜)`-localizing in the sense of Verdier.
-* `SerreClassLocalization.isLocalization_mapDerivedCategoryPlus_of_leftAdjoint`,
-  `..._mapDerivedCategoryMinus_of_leftAdjoint` and `..._mapDerivedCategoryBounded_of_leftAdjoint`
-  (in the namespace `CategoryTheory.ObjectProperty`): the three bounded versions of
-  [Stacks, Tag 06XM].
-
-## Implementation notes
-
-The bounded statements are deduced from the unbounded one; the source says only "similarly". A
-triangulated subcategory `𝒜'` of `D(𝒜)` which is right or left localizing for `D_ℬ(𝒜)` in the
-sense of Verdier has `𝒜'/(𝒜' ∩ D_ℬ(𝒜)) ⥤ D(𝒜)/D_ℬ(𝒜)` fully faithful
-(`Mathlib.CategoryTheory.Triangulated.LocalizingSubcategory`), so as soon as the restricted
-functor `𝒜' ⥤ D^?(𝒜/ℬ)` is essentially surjective it is a localization, by
-`CategoryTheory.LocalizerMorphism.isLocalization_of_isLocalizedFullyFaithful`.
-
-* The localizing conditions are the truncations: a morphism `X ⟶ Y` with `X ∈ D_ℬ(𝒜)` and
-  `Y ≥ n` factors through `τ^{≥n}X`, which lies in `D⁺(𝒜) ∩ D_ℬ(𝒜)`; dually a morphism
-  `X ⟶ Y` with `X ≤ n` and `Y ∈ D_ℬ(𝒜)` factors through `τ^{≤n}Y`.
-* The bounded derived category is not right or left localizing inside `D(𝒜)` by a single
-  truncation, so it is treated inside `D⁺(𝒜)`: there it is the bounded above part, which is left
-  localizing for `D⁺_ℬ(𝒜)` by the same `τ^{≤n}` argument, `τ^{≤n}` preserving boundedness below.
-  The result is transported along the identification of `Dᵇ(𝒜)` with that full subcategory of
-  `D⁺(𝒜)`.
-* Essential surjectivity uses `u`: an object of `D^?(𝒜/ℬ)` is represented by a complex `K`
-  which is strictly bounded in the same way, `u` applied termwise to `K` is again strictly
-  bounded, and `v u ≅ 𝟭` identifies its image with `K`.
+* `DerivedCategoryB.isVerdierRightLocalizing_plus`,
+  `DerivedCategoryB.isVerdierLeftLocalizing_minus`,
+  `DerivedCategoryB.isVerdierLeftLocalizing_minus_inverseImage_plus`: the statements above.
 
 ## References
 
@@ -80,16 +44,13 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 universe w w' v v' u u'
 
-/-! ### Exact functors on the bounded above and bounded derived categories -/
-
 namespace CategoryTheory.Functor
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
   {D : Type u'} [Category.{v'} D] [Abelian D] [HasDerivedCategory.{w'} D]
   (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- The action of an exact functor on the bounded derived category: the restriction of its
-action on the unbounded derived category, which preserves boundedness on both sides. -/
+/-- The action of an exact functor on the bounded derived categories. -/
 def mapDerivedCategoryBounded : DerivedCategory.Bounded C ⥤ DerivedCategory.Bounded D :=
   DerivedCategory.TStructure.t.bounded.lift (DerivedCategory.Bounded.ι ⋙ F.mapDerivedCategory)
     (fun X ↦ by
@@ -100,7 +61,7 @@ def mapDerivedCategoryBounded : DerivedCategory.Bounded C ⥤ DerivedCategory.Bo
 
 end CategoryTheory.Functor
 
-/-! ### The bounded derived categories are localizing for `D_ℬ(𝒜)` -/
+/-! ### Localizing subcategories -/
 
 namespace DerivedCategoryB
 
@@ -109,8 +70,7 @@ open DerivedCategory ObjectProperty WeakSerre
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   (B : ObjectProperty A) [B.IsWeakSerreClass]
 
-/-- `D⁺(𝒜)` is right `D_ℬ(𝒜)`-localizing: a morphism `X ⟶ Y` with `X ∈ D_ℬ(𝒜)` and `Y ≥ n`
-factors through `τ^{≥n}X ∈ D⁺(𝒜) ∩ D_ℬ(𝒜)`. -/
+/-- `D⁺(A)` is right localizing for `D_B(A)`. -/
 instance isVerdierRightLocalizing_plus :
     (TStructure.t : TStructure (DerivedCategory A)).plus.IsVerdierRightLocalizing
       (derivedCategoryB B) where
@@ -122,8 +82,7 @@ instance isVerdierRightLocalizing_plus :
       derivedCategoryB_truncGE_obj B (isWeakSerre_of_isWeakSerreClass B) n X hX,
       TStructure.t.π_descTruncGE f n⟩
 
-/-- `D⁻(𝒜)` is left `D_ℬ(𝒜)`-localizing: a morphism `X ⟶ Y` with `X ≤ n` and `Y ∈ D_ℬ(𝒜)`
-factors through `τ^{≤n}Y ∈ D⁻(𝒜) ∩ D_ℬ(𝒜)`. -/
+/-- `D⁻(A)` is left localizing for `D_B(A)`. -/
 instance isVerdierLeftLocalizing_minus :
     (TStructure.t : TStructure (DerivedCategory A)).minus.IsVerdierLeftLocalizing
       (derivedCategoryB B) where
@@ -135,9 +94,7 @@ instance isVerdierLeftLocalizing_minus :
       derivedCategoryB_truncLT_obj B (isWeakSerre_of_isWeakSerreClass B) (n + 1) Y hY,
       TStructure.t.liftTruncLE_ι f n⟩
 
-/-- Inside `D⁺(𝒜)`, the bounded above objects are left `D⁺_ℬ(𝒜)`-localizing: a morphism
-`X ⟶ Y` of `D⁺(𝒜)` with `X ≤ n` and `Y ∈ D_ℬ(𝒜)` factors through `τ^{≤n}Y`, which is still
-bounded below. -/
+/-- Inside `D⁺(A)`, the bounded above objects are left localizing for `D⁺_B(A)`. -/
 instance isVerdierLeftLocalizing_minus_inverseImage_plus :
     ((TStructure.t : TStructure (DerivedCategory A)).minus.inverseImage
       (Plus.ι (C := A))).IsVerdierLeftLocalizing ((derivedCategoryB B).inverseImage Plus.ι) where

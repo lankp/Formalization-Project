@@ -2,109 +2,88 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/GenusZeroPositiveDegree/PlaneConic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import SchemeTheory.ConstructionsOfSchemes.AmpleImmersionReduction.Generation
-public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N0
-public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.ProjPoly
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Bijective
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceTwist
-public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartGamma
-public import SchemeTheory.MorphismsOfSchemes.ImmersionTwistGapUniform
-public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
-public import SchemeTheory.MorphismsOfSchemes.StalkwiseGeneration.Ample
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.VeryAmple
-public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.RingTheory.Adjoin.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.Tactic.LinearCombination
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Ratio
-public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.DimensionLEOne
 public import SchemeTheory.AlgebraicCurves.PlaneCurveGenus
-public import SchemeTheory.Divisors.AssociatedPoints.EmbeddedCharacterization
-public import SchemeTheory.Divisors.AssociatedPoints.Reduced
-public import SchemeTheory.Divisors.ProjChartKernel.Basic
-public import SchemeTheory.Varieties.ProperGeomConnected.Basic
-public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.AmpleImmersionReduction.Generation
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N0
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Ratio
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceChartRatio.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.GradedNaturality
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.HomogeneousRescale
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.UnitRescale
-public import Preliminaries.Topology.Dimension.DimensionLEOne
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Bijective
+public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.ProjPoly
+public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceTwist
+public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartGamma
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.EmbeddedCharacterization
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.ProjChartKernel.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.MorphismsOfSchemes.PowerFamilyBridge.Ample
+public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HProjective
+public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.VeryAmple
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
+public import SchemeTheory.MorphismsOfSchemes.StalkwiseGeneration.Ample
+public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
+public import SchemeTheory.Varieties.ProperGeomConnected.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The morphism of a linear system to `ℙⁿ_k`: finiteness, closed immersion, and the plane conic
+# Integral schemes have no embedded points
 
-Let `k` be a field, `X` a proper integral scheme of dimension one over `k`, `ℒ` an invertible
-`𝒪_X`-module and `s₀, …, sₙ` global sections of `ℒ` generating it. The morphism
-`φ = DCAG.ProjectiveSpaceChartRatio.toPolynomialModel s hs f : X ⟶ Proj k[T₀, …, Tₙ]` of
-[Stacks, Tag 01NE] is, on the chart `X_{sᵢ}`, the morphism of the ratios `sⱼ / sᵢ`. This file
-proves what the proof of [Stacks, Tag 0C6N] (and part (2) of [Stacks, Tag 0C6T]) needs from it:
+The only associated point of an integral locally Noetherian scheme is its generic point, so such a
+scheme has no embedded points.
 
-* `φ⁻¹(D₊(Tᵢ)) = X_{sᵢ}`;
-* `φ` is finite as soon as no `sᵢ` is nowhere vanishing — it is proper, and a fibre is either a
-  finite set of closed points or, if it meets the generic point and a closed point, all of `X`,
-  which would put `X` inside one chart — so the charts `X_{sᵢ}` are affine;
-* `φ` is a closed immersion as soon as on every chart the functions are generated by the constants
-  and the ratios (or on two charts covering `X`), and then `ℒ` is very ample relative to `f`;
-* for three `k`-linearly independent sections on a genus-zero curve the image is a plane curve
-  whose equation has degree `2`: degree `1` would make a linear form in the sections vanish, and
-  genus zero rules out degree at least `3` by [Stacks, Tag 0BYD].
+## Main results
 
-## Implementation notes
-
-The chart computations are the library's: the pullback of `Tⱼ / Tᵢ` along `φ` is the ratio
-(`DCAG.ProjectiveSpaceChartRatio.appLE_coordFracAt_chart`) and the pullback of a constant is the
-constant (`DCAG.ProjectiveSpaceChartRatio.appLE_coeffToAway_chart`). Very ampleness passes
-through the base-change model `ℙⁿ_{Spec k}`, of which the polynomial model is an isomorphic copy:
-the pinned twist comparison
-`DCAG.TwistPullbackPinned.exists_iso_pullback_twistingSheafAtUniverse` identifies `ℒ` with
-`φ^* 𝒪(1)`, which is [Stacks, Tag 01VS]'s per-degree conclusion, and
-`DCAG.AmpleRelativeFiniteType.isRelativelyVeryAmple_of_hasImmersionTwistOver` turns it into
-[Stacks, Tag 01VM] very ampleness over the affine base `Spec k`.
+* `AlgebraicGeometry.PlaneConic.hasNoEmbeddedPoints_of_isIntegral`: the statement above.
 
 ## References
 
-* [Stacks Project, Tag 0C6N](https://stacks.math.columbia.edu/tag/0C6N)
-* [Stacks Project, Tag 0C6T](https://stacks.math.columbia.edu/tag/0C6T)
-* [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
-* [Stacks Project, Tag 01VM](https://stacks.math.columbia.edu/tag/01VM)
-* [Stacks Project, Tag 0BYB](https://stacks.math.columbia.edu/tag/0BYB)
-* [Stacks Project, Tag 0BYD](https://stacks.math.columbia.edu/tag/0BYD)
+* [Stacks Project, Tag 0EME](https://stacks.math.columbia.edu/tag/0EME)
 -/
 
 @[expose] public noncomputable section
-
-open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
-open DCAG.ProjectiveFromSections DCAG.ProjectiveSpaceChartRatio
-open DCAG.AlgebraicGeometry.ProjBaseChange (polynomialComparison)
-open DCAG.AlgebraicGeometry.ProjPolyChart (polyGrading projToSpecCoeff X_mem_one coeffToAway)
 
 universe u
 
 namespace AlgebraicGeometry.PlaneConic
 
-attribute [local instance] MvPolynomial.gradedAlgebra
-
-/-! ### Generalities -/
-
-/-- An integral locally Noetherian scheme has no embedded points: its associated points are
-weakly associated, hence generic points by [Stacks, Tag 0EME]. -/
+/-- An integral locally Noetherian scheme has no embedded points. -/
 theorem hasNoEmbeddedPoints_of_isIntegral (Y : Scheme.{u}) [IsIntegral Y]
     [IsLocallyNoetherian Y] : HasNoEmbeddedPoints Y := by
   intro x hx
   obtain ⟨hass, hng⟩ := (isEmbeddedPoint_iff_not_genericPoint Y x).mp hx
-  have hw := associatedPoints_subset_weaklyAssociatedPoints _ hass
-  have hw' : x ∈ DCAG.Divisors.schemeWeaklyAssociatedPoints Y := hw
-  rw [weaklyAssociatedPointsOfScheme_eq_genericPoints] at hw'
-  exact hng ⟨closure {x}, hw', isGenericPoint_closure⟩
+  have hw : x ∈ DCAG.Divisors.schemeWeaklyAssociatedPoints Y :=
+    associatedPoints_subset_weaklyAssociatedPoints _ hass
+  rw [weaklyAssociatedPointsOfScheme_eq_genericPoints] at hw
+  exact hng ⟨closure {x}, hw, isGenericPoint_closure⟩
 
 end AlgebraicGeometry.PlaneConic
 

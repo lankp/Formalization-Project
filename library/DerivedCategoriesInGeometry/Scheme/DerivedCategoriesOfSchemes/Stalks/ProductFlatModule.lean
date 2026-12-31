@@ -5,13 +5,12 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.Products
 
+public import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.CechFormula.Flatness
 import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNaturalTransformations
 import Preliminaries.DerivedCategories.DerivedCategory.Ext.BoundedBelowSplitting
 import Preliminaries.MoreOnAlgebra.KunnethTopDegree
-import SchemeTheory.Varieties.Varieties.KunnethDegreeZeroNaturality
 
 /-!
 # Products with flat modules on the cohomology of a derived tensor product
@@ -37,7 +36,6 @@ public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
   MonoidalCategory TensorProduct DerivedCategory CochainComplex.DerivedTensor
-  RingTheory.TorIndependence
 open DCAG.TorAmplitudeTriangle (DerivedCat)
 
 universe u

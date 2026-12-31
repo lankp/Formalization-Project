@@ -2,70 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CechAcyclicity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.Module.BigOperators
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
-public import Mathlib.Data.Fin.SuccPred
 public import Mathlib.LinearAlgebra.Pi
-public import Mathlib.LinearAlgebra.Span.Basic
 public import Mathlib.RingTheory.Ideal.Basic
 
 /-!
-# Acyclicity of the Čech complex of localizations
+# Exactness of the Čech complex of localizations
 
-Let `A` be a commutative ring, `M` an `A`-module and `g : Fin n → A` a family generating the
-unit ideal. The (unordered) Čech complex of the standard covering of `Spec A` determined by
-`g`, with coefficients in `M`, has `p`-th term the product of the localizations
-`M_{g (x 0) ⋯ g (x p)}` over all tuples `x : Fin (p + 1) → Fin n`, with the usual alternating
-sum of restriction maps as differential. This file proves that this complex is exact in every
-positive degree, which is the purely algebraic core of the vanishing of higher Čech cohomology
-of a quasi-coherent module on an affine scheme.
+Let `g : Fin n → A` generate the unit ideal of a commutative ring and let `M` be a module. The Čech
+complex of `g` has the terms `∏ M_{g (x 0) ⋯ g (x p)}` over all `x : Fin (p + 1) → Fin n`.
 
 ## Main definitions
 
-* `AwayLoc M a` is `M` localized at the powers of `a`.
-* `resAway M h` is the restriction map `AwayLoc M a →ₗ[A] AwayLoc M b` attached to `h : a ∣ b`.
-* `tupleProd g x` is the product `∏ k, g (x k)` of the entries of a tuple.
-* `CechTerm M g f p` is the `p`-th term of the Čech complex twisted by `f`, namely the product
-  of `AwayLoc M (f * tupleProd g x)` over all `x : Fin (p + 1) → Fin n`.
-* `cechD M g f p` is the alternating sum differential.
-* `localPrimitive M g f i p s` is the primitive of `s` obtained, after inverting `g i`, by
-  prepending the index `i` to a tuple.
+* `AwayLoc M a`: the localization of `M` at the powers of `a`.
+* `resAway M h`: the restriction `AwayLoc M a →ₗ[A] AwayLoc M b` for `h : a ∣ b`.
+* `CechTerm M g f p`, `cechD M g f p`: the terms and the differential of the Čech complex of `M_f`.
 
 ## Main results
 
-* `cech_exact`: if `g` generates the unit ideal then every cocycle in positive degree is a
-  coboundary, i.e. the complex is exact (its cohomology vanishes) in all positive degrees.
-  Taking the twist `f = 1` gives the Čech complex of `M` itself.
+* `cech_exact`: the complex is exact in positive degrees.
 
 ## Implementation notes
 
-The complex is indexed by *all* tuples `Fin (p + 1) → Fin n`, not only the strictly increasing
-ones, so it is the unordered Čech complex of the covering and is nonzero in arbitrarily large
-degrees. The repository already contains the extended *alternating* Čech complex, indexed by
-subsets, together with its null homotopy when one of the elements is invertible
-(`Cech.cechComplex_nullHomotopic`) and the cohomology computation of Tag 0G6K; the present
-file is independent of that development and no comparison between the two complexes is
-made here.
-
-Everything is stated for the complex twisted by an auxiliary element `f`, whose `p`-th term
-localizes `M` at `f * g (x 0) ⋯ g (x p)`. This costs nothing — it is the Čech complex of the
-localization `M_f` over `A_f` with respect to the images of the `g i`, and the untwisted
-complex is the case `f = 1` — and it is what makes the induction step expressible without
-transporting along equalities of rings: the local primitive of a cocycle for the twist `f`
-lives in the complex twisted by `f * g i`.
-
-The proof is the standard local-global argument in explicit form. If `s` is a cocycle in degree
-`p + 1`, then for each index `i` the tuple-prepending map produces a primitive of `s` in the
-complex twisted by `f * g i`; this is nothing but the cocycle identity for `s` evaluated at
-tuples beginning with `i`. Clearing denominators (`exists_resAway_eq_smul` and
-`exists_pow_smul_eq_zero`, which say that the `f * g i`-twisted term is the localization of the
-`f`-twisted term at `g i`) turns that into a primitive of `g i ^ k • s` inside the `f`-twisted
-complex, and a partition of unity `1 = ∑ c i * g i ^ k` assembles these into a primitive of `s`.
+The case `f = 1` is the Čech complex of `M`. The proof passes from `f` to `f * g i`.
 
 ## References
 
@@ -202,7 +168,7 @@ def tupleProd (g : Fin n → A) {m : ℕ} (x : Fin m → Fin n) : A := ∏ k, g 
 
 /-- The product over a tuple splits off the entry at any position `j`. -/
 theorem tupleProd_succAbove (g : Fin n → A) {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin (m + 1)) :
-    tupleProd g x = g (x j) * tupleProd g fun i => x (j.succAbove i) :=
+    tupleProd g x = g (x j) * tupleProd g fun i ↦ x (j.succAbove i) :=
   Fin.prod_univ_succAbove _ j
 
 /-- The product over a tuple with `i` prepended is `g i` times the product over the rest. -/
@@ -212,7 +178,7 @@ theorem tupleProd_cons (g : Fin n → A) {m : ℕ} (i : Fin n) (y : Fin m → Fi
 
 /-- The divisibility underlying the `j`-th face map of the Čech complex. -/
 theorem dvd_face (g : Fin n → A) (f : A) {m : ℕ} (x : Fin (m + 1) → Fin n) (j : Fin (m + 1)) :
-    f * tupleProd g (fun i => x (j.succAbove i)) ∣ f * tupleProd g x := by
+    f * tupleProd g (fun i ↦ x (j.succAbove i)) ∣ f * tupleProd g x := by
   rw [tupleProd_succAbove g x j]
   exact ⟨g (x j), by ring⟩
 
@@ -236,21 +202,21 @@ abbrev CechTerm (M : Type v) [AddCommGroup M] [Module A M] (g : Fin n → A) (f 
 /-- The Čech differential: the alternating sum of the restrictions along the face maps. -/
 noncomputable def cechD (M : Type v) [AddCommGroup M] [Module A M] (g : Fin n → A) (f : A)
     (p : ℕ) : CechTerm M g f p →ₗ[A] CechTerm M g f (p + 1) :=
-  LinearMap.pi fun x => ∑ j : Fin (p + 2), (-1 : A) ^ (j : ℕ) •
-    (resAway M (dvd_face g f x j)).comp (LinearMap.proj fun i => x (j.succAbove i))
+  LinearMap.pi fun x ↦ ∑ j : Fin (p + 2), (-1 : A) ^ (j : ℕ) •
+    (resAway M (dvd_face g f x j)).comp (LinearMap.proj fun i ↦ x (j.succAbove i))
 
 /-- The value of the Čech differential at a tuple `x` is the alternating sum of the restrictions
 of `s` along the faces of `x`. -/
 theorem cechD_apply (g : Fin n → A) (f : A) (p : ℕ) (s : CechTerm M g f p)
     (x : Fin (p + 2) → Fin n) :
     cechD M g f p s x = ∑ j : Fin (p + 2), (-1 : A) ^ (j : ℕ) •
-      resAway M (dvd_face g f x j) (s fun i => x (j.succAbove i)) := by
+      resAway M (dvd_face g f x j) (s fun i ↦ x (j.succAbove i)) := by
   simp [cechD, LinearMap.sum_apply]
 
 /-- The comparison map from the complex twisted by `f` to the complex twisted by `f * c`. -/
 noncomputable def cechRes (M : Type v) [AddCommGroup M] [Module A M] (g : Fin n → A) (f c : A)
     (p : ℕ) : CechTerm M g f p →ₗ[A] CechTerm M g (f * c) p :=
-  LinearMap.pi fun x => (resAway M (dvd_twist g f c x)).comp (LinearMap.proj x)
+  LinearMap.pi fun x ↦ (resAway M (dvd_twist g f c x)).comp (LinearMap.proj x)
 
 /-- The comparison map restricts each component along `dvd_twist`. -/
 @[simp]
@@ -272,7 +238,7 @@ theorem cechD_comp_cechRes (g : Fin n → A) (f c : A) (p : ℕ) (s : CechTerm M
     cechD M g (f * c) p (cechRes M g f c p s) = cechRes M g f c (p + 1) (cechD M g f p s) := by
   funext x
   rw [cechD_apply, cechRes_apply, cechD_apply, map_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [map_smul, cechRes_apply, resAway_resAway, resAway_resAway]
 
 /-! ### The local primitive -/
@@ -282,7 +248,7 @@ to a tuple. It is a cochain of degree `p` for the complex twisted by `f * g i`, 
 `cechD_localPrimitive` shows that it is a primitive of `s` there whenever `s` is a cocycle. -/
 noncomputable def localPrimitive (M : Type v) [AddCommGroup M] [Module A M] (g : Fin n → A)
     (f : A) (i : Fin n) (p : ℕ) (s : CechTerm M g f (p + 1)) : CechTerm M g (f * g i) p :=
-  fun y => resAway M (dvd_cons g f i y) (s (Fin.cons i y))
+  fun y ↦ resAway M (dvd_cons g f i y) (s (Fin.cons i y))
 
 /-- Evaluating the differential of `s` at a tuple beginning with `i` expresses the restriction
 of `s` to the complex twisted by `f * g i` in terms of the differential of the local
@@ -294,19 +260,19 @@ theorem resAway_cechD_cons (g : Fin n → A) (f : A) (i : Fin n) (p : ℕ)
   rw [cechD_apply, map_sum, Fin.sum_univ_succ]
   have h0 : resAway M (dvd_cons g f i x) ((-1 : A) ^ ((0 : Fin (p + 3)) : ℕ) •
       resAway M (dvd_face g f (Fin.cons i x) 0)
-        (s fun l => (Fin.cons i x : Fin (p + 3) → Fin n) ((0 : Fin (p + 3)).succAbove l))) =
+        (s fun l ↦ (Fin.cons i x : Fin (p + 3) → Fin n) ((0 : Fin (p + 3)).succAbove l))) =
       cechRes M g f (g i) (p + 1) s x := by
     rw [map_smul, resAway_resAway, cechRes_apply]
     simp only [Fin.val_zero, pow_zero, one_smul]
     exact resAway_apply_congr s (by simp) _ _
   have htail : ∀ j : Fin (p + 2), resAway M (dvd_cons g f i x)
       ((-1 : A) ^ ((j.succ : Fin (p + 3)) : ℕ) • resAway M (dvd_face g f (Fin.cons i x) j.succ)
-        (s fun l => (Fin.cons i x : Fin (p + 3) → Fin n) (j.succ.succAbove l))) =
+        (s fun l ↦ (Fin.cons i x : Fin (p + 3) → Fin n) (j.succ.succAbove l))) =
       -((-1 : A) ^ (j : ℕ) • resAway M (dvd_face g (f * g i) x j)
-        (localPrimitive M g f i p s fun l => x (j.succAbove l))) := by
+        (localPrimitive M g f i p s fun l ↦ x (j.succAbove l))) := by
     intro j
-    have hx : (fun l => (Fin.cons i x : Fin (p + 3) → Fin n) (j.succ.succAbove l)) =
-        Fin.cons i fun l => x (j.succAbove l) := by
+    have hx : (fun l ↦ (Fin.cons i x : Fin (p + 3) → Fin n) (j.succ.succAbove l)) =
+        Fin.cons i fun l ↦ x (j.succAbove l) := by
       funext l
       induction l using Fin.cases with
       | zero => simp
@@ -315,8 +281,8 @@ theorem resAway_cechD_cons (g : Fin n → A) (f : A) (i : Fin n) (p : ℕ)
       rw [Fin.val_succ, pow_succ]
       ring
     rw [map_smul, resAway_resAway, hsign, neg_smul, localPrimitive, resAway_resAway]
-    exact congrArg (fun z => -((-1 : A) ^ (j : ℕ) • z)) (resAway_apply_congr s hx _ _)
-  rw [h0, Finset.sum_congr rfl fun j _ => htail j, Finset.sum_neg_distrib, ← sub_eq_add_neg,
+    exact congrArg (fun z ↦ -((-1 : A) ^ (j : ℕ) • z)) (resAway_apply_congr s hx _ _)
+  rw [h0, Finset.sum_congr rfl fun j _ ↦ htail j, Finset.sum_neg_distrib, ← sub_eq_add_neg,
     cechD_apply]
 
 /-- If `s` is a cocycle then its local primitive is a primitive after inverting `g i`. -/
@@ -334,7 +300,7 @@ theorem cechD_localPrimitive (g : Fin n → A) (f : A) (i : Fin n) (p : ℕ)
 /-- A function from a finite type to `ℕ` is bounded. -/
 private theorem exists_forall_le_nat {ι : Type*} [Finite ι] (k : ι → ℕ) : ∃ K, ∀ i, k i ≤ K :=
   have := Fintype.ofFinite ι
-  ⟨Finset.univ.sup k, fun i => Finset.le_sup (Finset.mem_univ i)⟩
+  ⟨Finset.univ.sup k, fun i ↦ Finset.le_sup (Finset.mem_univ i)⟩
 
 /-- Raising the exponent of `c ^ k • x` from `k` to `K ≥ k`. -/
 private theorem pow_sub_smul_pow_smul {N : Type*} [AddCommGroup N] [Module A N] (c : A) {k K : ℕ}
@@ -347,11 +313,11 @@ theorem exists_cechD_eq_pow_smul (g : Fin n → A) (f c : A) (p : ℕ) (s : Cech
     (t : CechTerm M g (f * c) p) (ht : cechD M g (f * c) p t = cechRes M g f c (p + 1) s) :
     ∃ (k : ℕ) (u : CechTerm M g f p), cechD M g f p u = c ^ k • s := by
   classical
-  choose k u hu using fun y : Fin (p + 1) → Fin n =>
+  choose k u hu using fun y : Fin (p + 1) → Fin n ↦
     exists_resAway_eq_smul (M := M) (by ring : f * c * tupleProd g y = f * tupleProd g y * c)
       (dvd_twist g f c y) (t y)
   obtain ⟨K, hKle⟩ := exists_forall_le_nat k
-  set U : CechTerm M g f p := fun y => c ^ (K - k y) • u y with hUdef
+  set U : CechTerm M g f p := fun y ↦ c ^ (K - k y) • u y with hUdef
   have hUt : cechRes M g f c p U = c ^ K • t := by
     funext y
     rw [cechRes_apply, hUdef, Pi.smul_apply, map_smul, hu y, pow_sub_smul_pow_smul _ (hKle y)]
@@ -376,16 +342,13 @@ theorem exists_cechD_eq_pow_smul (g : Fin n → A) (f c : A) (p : ℕ) (s : Cech
   rw [smul_sub, sub_eq_zero] at h1
   rw [map_smul, Pi.smul_apply, Pi.smul_apply, h1, Pi.smul_apply, smul_smul, ← pow_add]
 
-/-- **Exactness of the Čech complex in positive degrees.** If the family `g` generates the unit
-ideal of `A`, then every cocycle of positive degree in the Čech complex of `g` with
-coefficients in `M` (twisted by any element `f`) is a coboundary. Together with
-`cechD_comp_cechD` this says that the cohomology of the complex vanishes in all positive
-degrees; the untwisted Čech complex of `M` is the case `f = 1`. -/
+/-- If `g` generates the unit ideal, then every cocycle of positive degree in the Čech complex of
+`g` with coefficients in `M_f` is a coboundary. -/
 theorem cech_exact (g : Fin n → A) (hg : Ideal.span (Set.range g) = ⊤) (f : A) (p : ℕ)
     (s : CechTerm M g f (p + 1)) (hs : cechD M g f (p + 1) s = 0) :
     ∃ u : CechTerm M g f p, cechD M g f p u = s := by
   classical
-  choose k u hu using fun i : Fin n =>
+  choose k u hu using fun i : Fin n ↦
     exists_cechD_eq_pow_smul g f (g i) p s (localPrimitive M g f i p s)
       (cechD_localPrimitive g f i p s hs)
   obtain ⟨K, hKle⟩ := exists_forall_le_nat k
@@ -394,17 +357,15 @@ theorem cech_exact (g : Fin n → A) (hg : Ideal.span (Set.range g) = ⊤) (f : 
     refine ⟨g i ^ (K - k i) • u i, ?_⟩
     rw [map_smul, hu i, pow_sub_smul_pow_smul _ (hKle i)]
   choose v hv using hu'
-  have himg : (Set.range fun i => g i ^ K) = (fun x : A => x ^ K) '' Set.range g :=
+  have himg : (Set.range fun i ↦ g i ^ K) = (fun x : A ↦ x ^ K) '' Set.range g :=
     Set.range_comp _ _
-  have h1 : (1 : A) ∈ Ideal.span (Set.range fun i => g i ^ K) := by
+  have h1 : (1 : A) ∈ Ideal.span (Set.range fun i ↦ g i ^ K) := by
     rw [himg, Ideal.span_pow_eq_top (Set.range g) hg K]
     exact Submodule.mem_top
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun A).mp h1
   simp only [smul_eq_mul] at hc
   refine ⟨∑ i, c i • v i, ?_⟩
-  rw [map_sum, Finset.sum_congr rfl fun i _ => by rw [map_smul, hv i, smul_smul],
+  rw [map_sum, Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, hv i, smul_smul],
     ← Finset.sum_smul, hc, one_smul]
 
 end DCAG.RingTheory.CechAcyclicity
-
-end

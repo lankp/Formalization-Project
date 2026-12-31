@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Equivalence.Generation
+import TriangulatedCategories.Basic
 
 /-!
 # Equivalences restrict to intrinsically defined subcategories
@@ -62,7 +63,7 @@ theorem isEquivalenceOn_inf {P : ObjectProperty C} {Q : ObjectProperty D} {F : C
   have hff := hF.fullyFaithfulOn
   refine isEquivalenceOn_of_fullyFaithfulOn
     (FullyFaithfulOn.mono hff (fun _ h ↦ h.1) fun X hX ↦
-      ⟨hff.choose X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY ↦ ?_
+      ⟨hF.prop_obj X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY ↦ ?_
   obtain ⟨X, hX, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hY.1
   exact ⟨X, ⟨hX, (hIJ X hX).2 (J.prop_of_iso e hY.2)⟩, ⟨e⟩⟩
 
@@ -155,7 +156,7 @@ theorem homBoundedBelow_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), 
     rw [← cancel_epi ((shiftFunctor D t).map e.inv), comp_zero]
     exact (forall_shift_hom_eq_zero_iff hff t (hP G t hG) hX).1 (hi t ht) _
   · intro h G hG
-    obtain ⟨i, hi⟩ := h (F.obj G) (hff.choose G hG)
+    obtain ⟨i, hi⟩ := h (F.obj G) (hF.prop_obj G hG)
     exact ⟨i, fun t ht ↦ (forall_shift_hom_eq_zero_iff hff t (hP G t hG) hX).2 (hi t ht)⟩
 
 /-- An equivalence `P → Q` commuting with shifts preserves and reflects homological finiteness
@@ -171,7 +172,7 @@ theorem homologicallyFinite_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : �
     rw [← cancel_mono e.hom, zero_comp]
     exact (forall_shift_hom_eq_zero_iff hff t (hP E t hE) hX).1 (hi t ht) _
   · intro h X hX
-    obtain ⟨i, hi⟩ := h (F.obj X) (hff.choose X hX)
+    obtain ⟨i, hi⟩ := h (F.obj X) (hF.prop_obj X hX)
     exact ⟨i, fun t ht ↦ (forall_shift_hom_eq_zero_iff hff t (hP E t hE) hX).2 (hi t ht)⟩
 
 /-- An equivalence `P → Q` commuting with shifts restricts to the objects bounded below

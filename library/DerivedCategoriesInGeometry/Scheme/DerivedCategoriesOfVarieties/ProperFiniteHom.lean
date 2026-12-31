@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbeddingProjectionFormulaComplexes
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RegularBoundedCoherentPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CoherentCharacterizationFiniteExt
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.CoherentCharacterization
 public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
 
 /-!
@@ -45,10 +47,8 @@ theorem finiteDimensional_hom_shift_of_isRegular (hX : IsRegular X.left)
     {A B : DerivedCategory X.left.Modules} (hA : boundedCoherentDerived X.left A)
     (hB : boundedCoherentDerived X.left B) (n : ℤ) :
     letI : Linear k X.left.Modules := modulesLinear k X
-    FiniteDimensional k (A ⟶ B⟦n⟧) := by
-  let : Linear k X.left.Modules := modulesLinear k X
-  have h := CoherentCharacterization.cardinalSum_rank_ext_lt_aleph0_of_derivedCategoryBBounded'
-    X B hB A (isPerfect_of_isBoundedCoherent_of_isRegular hX A hA)
-  exact Module.rank_lt_aleph0_iff.1 ((Cardinal.le_sum _ n).trans_lt h)
+    FiniteDimensional k (A ⟶ B⟦n⟧) :=
+  (CoherentCharacterization.hasFiniteTotalExt_of_derivedCategoryBBounded X B hB A
+    (isPerfect_of_isBoundedCoherent_of_isRegular hX A hA)).1 n
 
 end AlgebraicGeometry

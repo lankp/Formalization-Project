@@ -2,34 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedZariskiPullbackSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModulePullbackBaseChangeEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiModuleAdjunction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 
 /-!
-# `ε^*` commutes with pullback along a morphism of representable algebraic spaces
+# The pullback from the Zariski site commutes with pullbacks along morphisms of schemes
 
-Let `g : T' ⟶ T` be a morphism of the big fppf site over `S`, with underlying morphism of
-schemes `g_0 : X'_0 ⟶ X_0`, and let `f = h_g : h_{T'} ⟶ h_T` be the morphism of representable
-algebraic spaces it represents.  For the morphisms of ringed topoi
-`ε : (X_étale, 𝒪_X) ⟶ (X_{0,Zar}, 𝒪_{X_0})` of
-`AlgebraicGeometry.Space.representedZariskiRingedToposHomRepresentedZariskiRingedToposHom`,
-the square of pullbacks of modules
-
-`f^* ∘ ε_T^* ≅ ε_{T'}^* ∘ g_0^*`
-
-commutes up to a natural isomorphism.  This is the module-level form of the commutative square
-of ringed sites in Stacks 08GH.
+Let $g \colon T' \to T$ be a morphism of schemes of the big fppf site, and let $\varepsilon$ and
+$\varepsilon'$ be the morphisms from the small étale topoi of $h_T$ and $h_{T'}$ to the Zariski
+topoi.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedZariskiModulePullbackCompIso`: the natural isomorphism
-  `ε_T^* ⋙ f^* ≅ g_0^* ⋙ ε_{T'}^*`.
+* `AlgebraicGeometry.Space.representedZariskiModulePullbackCompIso`: the isomorphism
+  $g^*\varepsilon^* \cong \varepsilon'^*g^*$.
+
+## References
+
+* [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +37,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The two transports of modules from the small étale site of the scheme underlying `U` to the
-small étale site of `yoneda.obj U` agree. -/
+/-- The two descriptions of the functor from the modules on the small étale site of $U$ to those on
+$h_U$ agree. -/
 def representedModulePushforwardIsoSmallEtaleModuleEquivalenceFunctor (U : BigFppfOver B S hS) :
     representedModulePushforward B S hS U ≅
       (representedSmallEtaleModuleEquivalence B S hS U).functor :=
@@ -51,16 +46,15 @@ def representedModulePushforwardIsoSmallEtaleModuleEquivalenceFunctor (U : BigFp
 
 variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
-/-- **`ε^*` intertwines the two pullbacks along a morphism of representable algebraic spaces**:
-`ε_T^* ⋙ f^* ≅ g_0^* ⋙ ε_{T'}^*`, for `f` the morphism of algebraic spaces represented by `g`
-and `g_0` the underlying morphism of schemes. -/
+/-- For a morphism $g \colon T' \to T$ of schemes, $g^*\varepsilon^* \cong \varepsilon'^*g^*$ as
+functors from the modules on $T$ to those on $h_{T'}$. -/
 def representedZariskiModulePullbackCompIso :
-    representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T ⋙
+    representedZariskiModulePullback B S hS T ⋙
         modulePullback B S hS (representedSpaceMap B S hS g) ≅
       Scheme.Modules.pullback (B.inclusion.map g.left) ⋙
-        representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T' :=
+        representedZariskiModulePullback B S hS T' :=
   Functor.isoWhiskerRight
-      (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      (representedZariskiModulePullbackAssociatedModuleIso
         B S hS T) _ ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight
@@ -72,7 +66,7 @@ def representedZariskiModulePullbackCompIso :
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (Functor.isoWhiskerLeft _
         (representedModulePushforwardIsoSmallEtaleModuleEquivalenceFunctor B S hS T').symm ≪≫
-      (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      (representedZariskiModulePullbackAssociatedModuleIso
         B S hS T').symm)
 
 end AlgebraicGeometry.Space

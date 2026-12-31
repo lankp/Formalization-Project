@@ -2,87 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectProperPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentGenericFreeChart
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardBoundedBelow
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PerfectFlatBaseChange
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.SyntomicDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.LiftDifferenceDescent
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Perfect
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ChartSlicePerfectness
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectPushforwardTorDimension
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectBounded
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CoherentCohomology
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubset
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.PerfectMorphism
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubset
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentGenericFreeChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ChartSlicePerfectness
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CoherentCohomology
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectBounded
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectPushforwardTorDimension
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedSectionsHomology
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardBoundedBelow
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.ConstructionsOfSchemes.ModuleHomGlue.Pullback
+public import SchemeTheory.ConstructionsOfSchemes.Morphism.Twist
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.FppfDescent
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperMorphismSupport
 
 /-!
-# The derived direct image of a perfect object along a perfect proper morphism of spaces
+# The derived direct image of a perfect complex along a perfect proper morphism
 
-Let `S` be a scheme, let `Y` be a Noetherian algebraic space over `S`, let `f : X ⟶ Y` be a
-perfect proper morphism of algebraic spaces over `S`, and let `E` be a perfect object of
-`D(𝒪_X)`.  Then `Rf_*E` is a perfect object of `D(𝒪_Y)` (Stacks 0E4U).
-
-Perfectness on `Y` is read on the affine étale charts `V` of `Y`
-(`AlgebraicGeometry.Space.isPerfect_of_forall_isAffineChart`).  Over such a chart the base change
-`g : X ×_Y V ⟶ V` is again perfect (Stacks 06BZ is stable under flat base change) and proper,
-the pullback of `E` is perfect, and the restriction of `Rf_*E` to `V` is `Rg_*` of that pullback
-(Stacks 08GE).  So it suffices to treat an affine target `V = Spec R`, with `R` Noetherian.
-
-There `Rg_*E` lies in `D_QCoh` (Stacks 08FA), so it is the associated object of the complex
-`M = RΓ(V, Rg_*E)` of `R`-modules, and it suffices that `M` be perfect, which by Stacks 0658 is
-pseudo-coherence together with finite Tor dimension:
-
-* **pseudo-coherence**: `E` is bounded
-  (`AlgebraicGeometry.Space.exists_isZero_homology_of_isPerfect`) with coherent cohomology sheaves
-  (Stacks 08IK), whose supports are proper over `V` because `g` is; so `Rg_*E` has bounded
-  coherent cohomology (Stacks 08GK), the cohomology modules of `M` are their modules of sections,
-  which are finite over the Noetherian ring `R`;
-* **finite Tor dimension**: this is
-  `AlgebraicGeometry.Space.preservesFiniteTorDimensionSections_of_isPerfect`, the Tor-dimension
-  half of Stacks 08EV, proved by the induction principle of Stacks 08GP from the affine case.
+Let `f : X ⟶ Y` be a perfect proper morphism to a Noetherian algebraic space and `E` a perfect
+complex on `X`. That `Rf_* E` is perfect can be checked over the affine étale charts of `Y`. Over an
+affine Noetherian scheme, `RΓ(Rf_* E)` has finite cohomology modules, since `f` is proper, and
+finite Tor dimension, since `f` and `E` are perfect. So it is perfect.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_of_isProper_of_isAffine`: the case
-  of an affine target.
-* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_of_isProper`: **Stacks 0E4U.**
-
-## Implementation notes
-
-The source deduces Stacks 0E4U from Stacks 08IS, whose Tor-dimension condition is finite Tor
-dimension of `E` over `f⁻¹𝒪_Y`, checked through Stacks 0DK7 and 069C.  Neither that predicate on
-an algebraic space nor the projection formula behind Stacks 08IS is used here: the Tor-dimension
-half is proved directly for perfect `E` over an affine base, by Mayer–Vietoris induction down to
-a morphism of affine schemes, where it is Stacks 066K for the ring map of the perfect morphism.
-
-`Rf_*` is `DCAG.DerivedFunctor.totalRightDerived` of the direct image of modules of Stacks 03LU,
-which exists for every morphism of algebraic spaces.  The hypothesis `hZ`, that the big fppf site
-contains the final scheme, is the one the library's notion of a Noetherian algebraic space
-(Stacks 03EA, through absolute quasi-separatedness) is stated under.
+* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_of_isProper_of_isAffine`: the case of
+  an affine target.
+* `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_of_isProper`: the theorem.
 
 ## References
 
 * [Stacks Project, Tag 0E4U](https://stacks.math.columbia.edu/tag/0E4U)
 * [Stacks Project, Tag 08EV](https://stacks.math.columbia.edu/tag/08EV)
 * [Stacks Project, Tag 08GK](https://stacks.math.columbia.edu/tag/08GK)
-* [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 * [Stacks Project, Tag 0658](https://stacks.math.columbia.edu/tag/0658)
 -/
 
@@ -107,8 +88,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-/-- Over a Noetherian ring, an object of finite Tor dimension with finite cohomology modules is
-perfect (Stacks 066E and 0658). -/
+/-- Over a Noetherian ring, a complex of finite Tor dimension with finite cohomology modules is
+perfect. -/
 theorem _root_.DCAG.Perfect.isPerfect_of_hasFiniteTorDimensionCanonical_of_moduleFinite
     {R : Type u} [CommRing R] [IsNoetherianRing R] (K : DerivedCategory (ModuleCat.{u} R))
     (hTor : DCAG.TorAmplitude.HasFiniteTorDimensionCanonical R K)
@@ -127,19 +108,16 @@ theorem _root_.DCAG.Perfect.isPerfect_of_hasFiniteTorDimensionCanonical_of_modul
   exact (DCAG.Perfect.isPerfect_iff_pseudoCoherent_and_finiteTorDimension K).1.2
     ⟨hpc, a, b, Fl, hflat, hGE, hLE, ⟨eFl⟩⟩
 
-/-- A coherent module on `X` has proper support along a proper morphism `f : X ⟶ Y`. -/
+/-- Let `f : X ⟶ Y` be proper. The support of a coherent module on `X` is proper over `Y`. -/
 theorem hasProperSupport_of_isCoherent_of_isProper {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hflft : IsLocallyOfFiniteType B S hS f.hom) (hfProper : IsProper B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) :
     HasProperSupport B S hS X.2 Y.2 f.hom hflft ((SheafOfModules.toSheaf _).obj F) := by
   have := hF.toIsCoherentOnSite
   have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X F
-  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 F
-  exact ⟨hcl, isProper_comp B S hS
-    (isAlgebraicSpace_reducedClosedSubspace B S hS X.1 X.2 _ hcl) X.2 Y.2 _ f.hom
-    (isProper_ι_reducedClosedSubspace B S hS X.1 X.2 _ hcl) hfProper⟩
+  exact hasProperSupport_toSheaf_of_isProper B S hS X.2 Y.2 f.hom hflft hfProper F
 
-/-- Over an affine object `U`, the derived sections of a quasi-coherent object with coherent
+/-- Let `U` be an affine scheme of the site. The derived sections of a complex with coherent
 cohomology sheaves have finite cohomology modules. -/
 theorem moduleFinite_homology_representedAffineDerivedSections (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
@@ -159,22 +137,23 @@ theorem moduleFinite_homology_representedAffineDerivedSections (U : BigFppfOver 
   exact Module.Finite.equiv
     (representedAffineDerivedSectionsHomologyIso B S hS U K hKq i).symm.toLinearEquiv
 
-/-- Over an affine object `U`, the derived sections of `Rf_*E` have finite Tor dimension for `f`
-perfect with qcqs source and `E` perfect. -/
+/-- Let `f : X ⟶ U` be a perfect morphism from a quasi-compact quasi-separated algebraic space to an
+affine scheme, and `E` perfect on `X`. The derived sections of `Rf_* E` have finite Tor dimension.
+-/
 theorem hasFiniteTorDimensionCanonical_representedAffineDerivedSections_of_isPerfect
-    (hZ : B.Contains (⊤_ Scheme.{u})) (U : BigFppfOver B S hS)
+    (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS))
     (hfPerfect : IsPerfect B S hS f.hom) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
-    letI := additive_modulePushforward B S hS f
+    letI := modulePushforward_additive B S hS f
     DCAG.TorAmplitude.HasFiniteTorDimensionCanonical
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       ((representedAffineDerivedSections B S hS U).obj
         ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E)) := by
-  let := additive_modulePushforward B S hS f
+  let := modulePushforward_additive B S hS f
   obtain ⟨I, hI, ⟨eI⟩⟩ := exists_isKInjective_iso_modules B S hS E
   obtain ⟨e'⟩ := nonempty_rightDerived_obj_iso_of_isKInjective B S hS f
     (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
@@ -183,28 +162,24 @@ theorem hasFiniteTorDimensionCanonical_representedAffineDerivedSections_of_isPer
     ((representedAffineDerivedSections B S hS U).mapIso
       (e'.symm ≪≫ (DCAG.DerivedFunctor.totalRightDerived
         (modulePushforward B S hS f)).mapIso eI.symm))
-    (preservesFiniteTorDimensionSections_of_isPerfect B S hS U hZ f hfPerfect hXqc hXqs I hI
+    (preservesFiniteTorDimensionSections_of_isPerfect B S hS U f hfPerfect hXqc hXqs I hI
       (RingedSite.IsPerfect.of_iso _ hE eI))
 
-/-- On a Noetherian algebraic space, a perfect object of `D(𝒪_X)` lies in `D^b_{Coh}`. -/
-theorem derivedCategoryBBounded_isCoherent_of_isPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXN : IsNoetherian B S hS hZ X.1) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+/-- A perfect complex on a Noetherian algebraic space is bounded with coherent cohomology. -/
+theorem derivedCategoryBBounded_isCoherent_of_isPerfect
+    {X : AlgebraicSpaces B S hS} (hXN : IsNoetherian B S hS X.1)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
     DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E := by
-  obtain ⟨a', b', hbd⟩ := exists_isZero_homology_of_isPerfect B S hS X hXqc E hE
+  obtain ⟨a', b', hbd⟩ := exists_isZero_homology_of_isPerfect B S hS X hXN.1 E hE
   exact ⟨⟨⟨a', fun n hn => hbd n (Or.inl hn)⟩, ⟨b', fun n hn => hbd n (Or.inr hn)⟩⟩, fun i =>
     { toIsQuasicoherentOnSite := qcohDerived_of_isPerfect B S hS X E hE i
       toIsCoherentOnSite := isCoherentOnSite_homology_of_isPseudoCoherent_of_isNoetherian
-        B S hS X.1 X.2 hZ hXN E (RingedSite.isPseudoCoherent_of_isPerfect_general _ hE) i }⟩
+        B S hS X.1 X.2 hXN E (RingedSite.isPseudoCoherent_of_isPerfect_general _ hE) i }⟩
 
-/-- **The affine case of Stacks 0E4U.**  Let `U` be an object of the big fppf site whose
-underlying scheme is affine and locally Noetherian, let `f : X ⟶ yoneda.obj U` be a perfect proper
-morphism of algebraic spaces and `E` a perfect object of `D(𝒪_X)`.  Then `Rf_*E` is perfect:
-`RΓ(U, Rf_*E)` is pseudo-coherent (Stacks 08GK) and of finite Tor dimension, hence perfect
-(Stacks 0658), and `Rf_*E` is its associated object. -/
-theorem isPerfect_derivedModulePushforward_of_isProper_of_isAffine
-    (hZ : B.Contains (⊤_ Scheme.{u})) (U : BigFppfOver B S hS)
+/-- Let `f : X ⟶ U` be a perfect proper morphism to an affine locally Noetherian scheme and `E` a
+perfect complex on `X`. Then `Rf_* E` is perfect. -/
+theorem isPerfect_derivedModulePushforward_of_isProper_of_isAffine (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     (hU : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U))
     {X : AlgebraicSpaces B S hS}
@@ -212,55 +187,71 @@ theorem isPerfect_derivedModulePushforward_of_isProper_of_isAffine
     (hfPerfect : IsPerfect B S hS f.hom) (hfProper : IsProper B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
-    letI := additive_modulePushforward B S hS f
+    letI := modulePushforward_additive B S hS f
     (smallEtaleRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).IsPerfect
       ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
-  let := additive_modulePushforward B S hS f
+  let := modulePushforward_additive B S hS f
   let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  have hYaff : IsAffineSpace B S hS Y.1 := isAffineSpace_yoneda B S hS U inferInstance
-  have hYqc : IsQuasiCompactSpace B S hS Y.1 :=
-    isQuasiCompactSpace_yoneda_of_isAffine B S hS U inferInstance
-  have hfqc : IsQuasiCompact B S hS f.hom := hfProper.2.1.2
-  have hfqs : IsQuasiSeparated B S hS f.hom := isQuasiSeparated_of_isSeparated B S hS hfProper.1
+  have hYN : IsNoetherian B S hS Y.1 :=
+    ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS U inferInstance,
+      IsAffineSpace.isAbsolutelyQuasiSeparated B S hS
+        (isAffineSpace_yoneda B S hS U inferInstance),
+      hasEtaleLocalProperty_of_representable B S hS _ _ U (Iso.refl _) hU⟩
+  have hXN : IsNoetherian B S hS X.1 :=
+    isNoetherian_of_isProper_toAffine B S hS U inferInstance f hfProper
   have hflft : IsLocallyOfFiniteType B S hS f.hom := hfProper.2.1.1
-  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
-    isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc f.hom hfqc
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfqs hYaff
-  have hYN : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    hasEtaleLocalProperty_of_representable B S hS _ _ U (Iso.refl _) hU
-  have hXN : IsNoetherian B S hS hZ X.1 :=
-    ⟨hXqc, hXqs, isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hflft hYN⟩
   set K := (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E
   have hKq : QcohDerived B S hS Y K :=
-    qcohDerived_rightDerived_obj B S hS f hfqc hfqs _ (Functor.totalRightDerivedUnit _ _ _) E
-      (qcohDerived_of_isPerfect B S hS X E hE)
-  have hEb := derivedCategoryBBounded_isCoherent_of_isPerfect B S hS hZ hXqc hXN E hE
-  have hKb := derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS hZ f
-    hflft ⟨hYqc, isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hYaff, hYN⟩ E hEb
-    fun i => hasProperSupport_of_isCoherent_of_isProper B S hS f hflft hfProper _ (hEb.2 i)
+    qcohDerived_rightDerived_obj B S hS f hfProper.2.1.2
+      (isQuasiSeparated_of_isSeparated B S hS hfProper.1) _
+      (Functor.totalRightDerivedUnit _ _ _) E (qcohDerived_of_isPerfect B S hS X E hE)
+  have hEb := derivedCategoryBBounded_isCoherent_of_isPerfect B S hS hXN E hE
+  have hKb := derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS f
+    hflft hYN E hEb fun i =>
+      hasProperSupport_of_isCoherent_of_isProper B S hS f hflft hfProper _ (hEb.2 i)
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS U K hKq
   exact RingedSite.IsPerfect.of_iso _
     (isPerfect_representedAffineDerivedAssociated_obj B S hS U _
       (DCAG.Perfect.isPerfect_of_hasFiniteTorDimensionCanonical_of_moduleFinite _
         (hasFiniteTorDimensionCanonical_representedAffineDerivedSections_of_isPerfect
-          B S hS hZ U f hfPerfect hXqc hXqs E hE)
+          B S hS U f hfPerfect hXN.1 hXN.2.1 E hE)
         (moduleFinite_homology_representedAffineDerivedSections B S hS U K hKq hKb.2)))
     (asIso ((representedAffineDerivedAdjunction B S hS U).counit.app K))
 
-/-- **Stacks 0E4U.**  Let `S` be a scheme, let `Y` be a Noetherian algebraic space over `S`, let
-`f : X ⟶ Y` be a perfect proper morphism of algebraic spaces over `S`, and let `E` be a perfect
-object of `D(𝒪_X)`.  Then `Rf_*E` is a perfect object of `D(𝒪_Y)`.
+/-- Let `X' = Y' ×_Y X` for a morphism `f : X ⟶ Y` and an étale morphism `c : Y' ⟶ Y`, with
+projection `g : X' ⟶ Y'`. The restriction of `Rf_* E` to `Y'` is `Rg_*` of the restriction of `E` to
+`X'`. -/
+private theorem nonempty_derivedPushforward_etaleModulePullback_iso
+    {X Y X' Y' : AlgebraicSpaces B S hS} {i : X' ⟶ X} {g : X' ⟶ Y'} {f : X ⟶ Y} {c : Y' ⟶ Y}
+    (sq : IsPullback i g f c) (hi : IsEtale B S hS i.hom) (hc : IsEtale B S hS c.hom)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    Nonempty ((etaleModulePullback.{u, u} B S hS c hc).mapDerivedCategory.obj
+        ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) ≅
+      (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS g)).obj
+        ((etaleModulePullback.{u, u} B S hS i hi).mapDerivedCategory.obj E)) := by
+  let Pc := etaleModulePullback.{u, u} B S hS c hc
+  let Pi := etaleModulePullback.{u, u} B S hS i hi
+  have hRc := Functor.isRightDerivedFunctor_of_inverts
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
+    Pc.mapDerivedCategory Pc.mapDerivedCategoryFactorsh
+  have hRi := Functor.isRightDerivedFunctor_of_inverts
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+    Pi.mapDerivedCategory Pi.mapDerivedCategoryFactorsh
+  exact ⟨(derivedModulePushforwardEtaleRestrictIso B S hS sq hc
+    (etaleModuleLowerShriekAdjunction B S hS i hi)
+    (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
+    (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS g))
+    Pi.mapDerivedCategory Pc.mapDerivedCategory
+    (Functor.totalRightDerivedUnit _ _ _) (Functor.totalRightDerivedUnit _ _ _)
+    Pi.mapDerivedCategoryFactorsh.inv Pc.mapDerivedCategoryFactorsh.inv).app E⟩
 
-Perfectness is tested on the affine étale charts of `Y`, over which the restriction of `Rf_*E` is
-the derived direct image along the base change of `f` (Stacks 08GE), and the affine case is
-`AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_of_isProper_of_isAffine`. -/
+/-- Let `f : X ⟶ Y` be a perfect proper morphism to a Noetherian algebraic space and `E` a perfect
+complex on `X`. Then `Rf_* E` is perfect. -/
 @[stacks 0E4U]
-theorem isPerfect_derivedModulePushforward_of_isProper
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hY : IsNoetherian B S hS hZ Y.1) (hfPerfect : IsPerfect B S hS f.hom)
+theorem isPerfect_derivedModulePushforward_of_isProper {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hY : IsNoetherian B S hS Y.1) (hfPerfect : IsPerfect B S hS f.hom)
     (hfProper : IsProper B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :
@@ -275,28 +266,14 @@ theorem isPerfect_derivedModulePushforward_of_isProper
   have hc : IsEtale B S hS (chartToSpace B S hS Y V).hom := isEtale_chartToSpace B S hS Y V
   have hi : IsEtale B S hS i.hom := isEtale_chartBaseChangeInclusion B S hS f V
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) := hV
-  have hg := isPerfect_derivedModulePushforward_of_isProper_of_isAffine B S hS hZ
+  have hg := isPerfect_derivedModulePushforward_of_isProper_of_isAffine B S hS
     ((SmallEtale.toOver B S hS Y.1).obj V) (isLocallyNoetherian_chartScheme B S hS Y hY.2.2 V) g
-    (isPerfect_of_isPullback_of_isFlat B S hS inferInstance sq (isFlat_of_isEtale B S hS hc)
-      hfPerfect)
+    (isPerfect_of_isPullback_of_isFlat B S hS sq (isFlat_of_isEtale B S hS hc) hfPerfect)
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sq hfProper) _
     (isPerfect_etaleModulePullback B S hS X i hi E hE)
+  obtain ⟨e⟩ := nonempty_derivedPushforward_etaleModulePullback_iso B S hS sq hi hc E
   refine RingedSite.IsPerfect.of_iso _ hg ?_
-  let Pc := etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V) hc
-  let Pi := etaleModulePullback.{u, u} B S hS i hi
-  have hRc := Functor.isRightDerivedFunctor_of_inverts
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))
-    Pc.mapDerivedCategory Pc.mapDerivedCategoryFactorsh
-  have hRi := Functor.isRightDerivedFunctor_of_inverts
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
-    Pi.mapDerivedCategory Pi.mapDerivedCategoryFactorsh
-  exact ((derivedModulePushforwardEtaleRestrictIso B S hS sq hc
-      (etaleModuleLowerShriekAdjunction B S hS i hi)
-      (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
-      (DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS g))
-      Pi.mapDerivedCategory Pc.mapDerivedCategory
-      (Functor.totalRightDerivedUnit _ _ _) (Functor.totalRightDerivedUnit _ _ _)
-      Pi.mapDerivedCategoryFactorsh.inv Pc.mapDerivedCategoryFactorsh.inv).app E).symm ≪≫
+  exact e.symm ≪≫
     (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
       (etaleModulePullbackChartToSpaceNatIso B S hS Y V)).app _ ≪≫
     (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso _ _).app _

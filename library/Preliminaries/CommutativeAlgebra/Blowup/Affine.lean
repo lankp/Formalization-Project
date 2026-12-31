@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Blowup/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Blowup.Defs
-
-@[expose] public section
+public import Mathlib.Algebra.MvPolynomial.Basic
+public import Mathlib.RingTheory.Localization.Away.Basic
 
 /-!
-# The affine blowup algebra as a quotient of a polynomial algebra
-
-Let `R` be a ring, let `a : R`, let `b : ι → R` and let `I = (a, bᵢ : i ∈ ι)`.  Let `Rₐ` be
-the localization of `R` at `a` and let `φ : R[xᵢ : i ∈ ι] → Rₐ` be the `R`-algebra map with
-`φ xᵢ · a = bᵢ`.  This file proves that the range of `φ` is the affine blowup algebra
-`R[I/a] = {x/aⁿ : x ∈ Iⁿ}` and that `φ f = 0` exactly when `aⁿ f` lies in the ideal of
-relations `J = (a xᵢ - bᵢ : i ∈ ι)` for some `n`.
-
-The whole proof rests on one congruence: `a xᵢ ≡ bᵢ (mod J)`, so that for every polynomial `f`
-there are `d : ℕ` and `g ∈ I ^ d` with `aᵈ f ≡ g (mod J)`.  Both halves of the statement follow
-from it, because `a` is a unit in `Rₐ`:
-
-* `φ` kills `J`, so the congruence reads `φ f · aᵈ = g` in `Rₐ`; with `g ∈ Iᵈ` this puts the
-  range of `φ` inside `R[I/a]`, and `aⁿ f ∈ J` forces `aⁿ · φ f = 0`, hence `φ f = 0`;
-* if `φ f = 0` then `g` dies in `Rₐ`, so `aᴺ g = 0` in `R` for some `N`, and multiplying the
-  congruence by `aᴺ` puts `a^{N+d} f` in `J`;
-* the other inclusion of ranges holds because `x/a` lies in the range of `φ` for every `x ∈ I`,
-  and an element of `Iⁿ` is a sum of products of `n` elements of `I`.
+# The affine blowup algebra as a quotient of a polynomial ring
 
 ## Main results
 
-* `DCAG.Blowup.PolynomialPresentation.solution`: Stacks 0G8S, as stated in
-  `Ideal.range_eq_affineBlowup_and_ker_eq_saturation`.
-
-## Implementation notes
-
-The source proves 0G8S by base change along `ℤ[t₁, …, t_n] → R` (Example 0G8R together with
-Lemma 0BIP).  Neither is used here: inside `Rₐ` the element `a` is invertible, which is the
-only thing the base-change argument buys, so the congruence above proves the lemma over `R`
-directly.  Finiteness of the index type is never needed.
+* `Ideal.range_eq_affineBlowup_and_ker_eq_saturation`: let `I = (a, bᵢ : i ∈ ι)` be an ideal of `R`.
+  The affine blowup algebra `R[I/a]` is the quotient of `R[xᵢ]` by the ideal of the `f` with
+  `aⁿ f ∈ (a xᵢ - bᵢ : i ∈ ι)` for some `n`.
 
 ## References
 
-* [StackProject 0G8S](https://stacks.math.columbia.edu/tag/0G8S)
+* [Stacks Project, Tag 0G8S](https://stacks.math.columbia.edu/tag/0G8S)
 -/
+
+@[expose] public section
 
 namespace DCAG.Blowup.PolynomialPresentation
 
@@ -75,10 +54,8 @@ private theorem exists_mem_pow_and_C_pow_mul_sub_C_mem_span_of_le (ha : a ∈ I)
   exact ⟨a ^ k * g, pow_add I k d ▸ Ideal.mul_mem_mul (Ideal.pow_mem_pow ha k) hg,
     C_pow_add_mul_sub_C_mem_span_of_mem_span k h⟩
 
-/-- Every polynomial becomes a constant after multiplication by a power of `a`, modulo the
-relations `a xᵢ - bᵢ`, and the constant can be taken in the corresponding power of an ideal `I`
-containing `a` and the `bᵢ`.  This is the congruence `a xᵢ ≡ bᵢ`, applied once for each variable
-in each monomial of `f`. -/
+/-- Let `a ∈ I` and `bᵢ ∈ I`. For every polynomial `f` there are `d` and `g ∈ I ^ d` with
+`a ^ d f - g ∈ (a xᵢ - bᵢ : i ∈ ι)`. -/
 private theorem exists_mem_pow_and_C_pow_mul_sub_C_mem_span (ha : a ∈ I) (hb : ∀ i, b i ∈ I)
     (f : MvPolynomial ι R) :
     ∃ d : ℕ, ∃ g ∈ I ^ d,
@@ -144,8 +121,7 @@ private theorem apply_mul_pow_eq_algebraMap {f : MvPolynomial ι R} {g : R} {d :
   rw [mul_comm]
   exact h0
 
-/-- Every element of `I = (a, bᵢ)`, divided by `a`, is in the range of `φ`: this is clear for the
-generators, since `a/a = φ 1` and `bᵢ/a = φ xᵢ`. -/
+/-- Every element of `I = (a, bᵢ)`, divided by `a`, is in the range of `φ`. -/
 private theorem exists_apply_mul_eq_algebraMap_of_mem {x : R}
     (hx : x ∈ Ideal.span (insert a (Set.range b))) :
     ∃ f : MvPolynomial ι R, φ f * algebraMap R Rₐ a = algebraMap R Rₐ x := by
@@ -183,8 +159,15 @@ private theorem exists_apply_mul_pow_eq_algebraMap_of_mem_pow (n : ℕ) :
 
 end Localization
 
+end DCAG.Blowup.PolynomialPresentation
+
+open DCAG.Blowup.PolynomialPresentation in
 open MvPolynomial in
-public theorem solution
+/-- Let `I = (a, bᵢ : i ∈ ι)` be an ideal of `R`, and `φ : R[xᵢ : i ∈ ι] → R_a` the map with
+`φ xᵢ = bᵢ/a`. The range of `φ` is the affine blowup algebra `R[I/a] = {x/aⁿ : x ∈ Iⁿ}`, and
+`φ f = 0` if and only if `aⁿ f ∈ (a xᵢ - bᵢ : i ∈ ι)` for some `n`. -/
+@[stacks 0G8S]
+theorem Ideal.range_eq_affineBlowup_and_ker_eq_saturation
     {R : Type*} [CommRing R] {ι : Type*} {Rₐ : Type*} [CommRing Rₐ] [Algebra R Rₐ]
     {a : R} {b : ι → R} {I : Ideal R} [IsLocalization.Away a Rₐ]
     (hI : I = Ideal.span (insert a (Set.range b)))
@@ -214,176 +197,3 @@ public theorem solution
   · have h0 : φ (a ^ n • f) = 0 := span_le_ker φ hφ hn
     rw [MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.algHom_C, map_pow] at h0
     exact ((hA.pow n).mul_right_eq_zero).1 h0
-
-end DCAG.Blowup.PolynomialPresentation
-
-/-!
-# The affine blowup algebra as a quotient of a polynomial algebra
-
-Let `R` be a ring, let `b : ι → R` be a family of elements, let `a : R`, and let
-`I = (a, bᵢ : i ∈ ι)` be the ideal they generate.  The affine blowup algebra
-`R[I/a]` is the subring `{x/aⁿ : n ∈ ℕ, x ∈ Iⁿ}` of the localization `Rₐ` of `R`
-at `a`.
-
-The `R`-algebra map `φ : R[xᵢ : i ∈ ι] → Rₐ` determined by `φ xᵢ = bᵢ/a` has image
-exactly `R[I/a]`, and `φ f = 0` holds if and only if `aⁿ f` lies in the ideal of
-relations `(a xᵢ - bᵢ : i ∈ ι)` for some `n`.  Equivalently, `φ` induces a
-surjection `R[xᵢ : i ∈ ι]/(a xᵢ - bᵢ : i ∈ ι) → R[I/a]` whose kernel is the
-`a`-power torsion of the source.
-
-## Main results
-
-* `Ideal.range_eq_affineBlowup_and_ker_eq_saturation`: the two assertions above,
-  for every `R`-algebra map `φ` with `φ xᵢ · a = bᵢ`.
-
-## Implementation notes
-
-The affine blowup algebra is spelled by the description that follows its
-definition in the source: an element of `R[I/a]` is `x/aⁿ` with `x ∈ Iⁿ`, and
-`x/aⁿ = y/aᵐ` exactly when `aᵏ(aᵐx - aⁿy) = 0` for some `k`.  That is precisely
-equality in the localization `Rₐ` of `R` at `a`, so `R[I/a]` is the subset
-`{y : Rₐ | ∃ n, ∃ x ∈ Iⁿ, y · aⁿ = x}` of `Rₐ`, and the surjection of the source
-is the assertion that this subset is the range of `φ`.  The localization is taken
-abstractly, as any `Rₐ` with `IsLocalization.Away a Rₐ`.
-
-The conclusion about the kernel is stated on the polynomial algebra rather than on
-the quotient `R[xᵢ]/(a xᵢ - bᵢ)`: `φ f = 0 ↔ ∃ n, aⁿ • f ∈ (a xᵢ - bᵢ)`.  Taking
-`n = 0` gives `(a xᵢ - bᵢ) ≤ ker φ`, so this says exactly that the induced map on
-the quotient has kernel the `a`-power torsion, which is the form the source
-states.
-
-The map is not merely asserted to exist: the conclusion is proved for *every*
-`R`-algebra map `φ` with `φ xᵢ · a = bᵢ` for all `i`, and there is only one, since
-`a` is invertible in `Rₐ` and `R[xᵢ : i ∈ ι]` is free on the `xᵢ`; concretely
-`φ = MvPolynomial.aeval fun i ↦ IsLocalization.mk' Rₐ (b i) ⟨a, Submonoid.mem_powers a⟩`.
-Both the base `R` and the scalars are the source's: `φ` is `R`-linear and `Rₐ` is
-viewed as an `R`-algebra.
-
-The generating family is an arbitrary indexed family `b : ι → R` rather than a
-finite list `a₂, …, a_n`, and the source's distinguished generator `a = a₁` is a
-separate argument; finiteness of `ι` is used nowhere.  Both hypotheses are used by
-the conclusion: `hI` pins the ideal `I` occurring in the description of `R[I/a]`,
-and `hφ` pins `φ`.  A nondegenerate instance: `R = ℤ`, `ι = Unit`, `a = 2`,
-`b = 3`, where `I = (2, 3) = ℤ`, the source is `ℤ[x]/(2x - 3) ≃ ℤ[1/2]`, the
-target is `ℤ[I/2] = ℤ[1/2]`, and the kernel is zero.
-
-## References
-
-* [StackProject 0G8S](https://stacks.math.columbia.edu/tag/0G8S)
--/
-
-open MvPolynomial in
-/-- **Stacks 0G8S.** Let `R` be a ring, let `I = (a, bᵢ : i ∈ ι)` be an ideal of
-`R` generated by `a` together with a family `b : ι → R`, and let `Rₐ` be the
-localization of `R` at `a`.  Let `φ : R[xᵢ : i ∈ ι] → Rₐ` be the `R`-algebra map
-with `φ xᵢ = bᵢ/a`.  Then the range of `φ` is the affine blowup algebra
-`R[I/a] = {x/aⁿ : x ∈ Iⁿ}`, and `φ f = 0` if and only if `aⁿ f` lies in the ideal
-of relations `(a xᵢ - bᵢ)` for some `n`; that is, `φ` induces a surjection
-`R[xᵢ]/(a xᵢ - bᵢ) → R[I/a]` whose kernel is the `a`-power torsion of the
-source. -/
-@[stacks 0G8S]
-public theorem Ideal.range_eq_affineBlowup_and_ker_eq_saturation
-    {R : Type*} [CommRing R] {ι : Type*} {Rₐ : Type*} [CommRing Rₐ] [Algebra R Rₐ]
-    {a : R} {b : ι → R} {I : Ideal R} [IsLocalization.Away a Rₐ]
-    (hI : I = Ideal.span (insert a (Set.range b)))
-    (φ : MvPolynomial ι R →ₐ[R] Rₐ)
-    (hφ : ∀ i, φ (X i) * algebraMap R Rₐ a = algebraMap R Rₐ (b i)) :
-    Set.range φ =
-        {y : Rₐ | ∃ n : ℕ, ∃ x ∈ I ^ n, y * algebraMap R Rₐ a ^ n = algebraMap R Rₐ x} ∧
-      ∀ f : MvPolynomial ι R, φ f = 0 ↔
-        ∃ n : ℕ, a ^ n • f ∈ Ideal.span (Set.range fun i ↦ C a * X i - C (b i)) :=
-    by exact DCAG.Blowup.PolynomialPresentation.solution hI φ hφ
-
-/-!
-# Adding a principal component to an affine blowup algebra: surjectivity
-
-Let `R` be a ring, `I ⊆ R` an ideal and `a f : R`. Let `A` be a localization of `R` away from `a`
-and let `B` be a localization of `R` away from `f * a`, an `A`-algebra over `R`; the canonical
-`R`-algebra map `A → B` is `IsScalarTower.toAlgHom R A B`. This file proves that this map carries
-the affine blowup algebra `R[I/a] ⊆ A` onto `R[fI/(fa)] ⊆ B`.
-
-Both blowup algebras are `Algebra.adjoin R` of their fractions with a single denominator, so
-`AlgHom.map_adjoin` reduces the statement to the equality of those two generating sets, which is
-`image_setOf_mk'_mem`. That equality is the source's formula `y/a = (f y)/(f a)`, proved as
-`algebraMap_mk'_eq_mk'_mul` and used in both directions: the image of the generator `y/a`, `y ∈ I`,
-is the generator `(f y)/(f a)` of the target, and every generator of the target has this shape
-because every element of `fI` is a product `f x` with `x ∈ I`.
-
-## Main results
-
-* `DCAG.Blowup.PrincipalComponent.solution`: Stacks 0BBI, surjectivity, as stated in
-  `IsLocalization.Away.map_affineBlowupAlgebra`.
-
-## Implementation notes
-
-The source deduces surjectivity from the description of `R''` as the ring of fractions
-`x/(fa)ⁿ`, `x ∈ (fI)ⁿ`, which needs `a ∈ I` and, for the kernel half of the lemma, that `fa` is a
-nonzerodivisor in `R''` (Lemma 07Z3). Neither is used here: with both algebras presented as
-`Algebra.adjoin R` of their degree-one fractions, the image is computed generator by generator, so
-no relation between `a`, `f` and `I` is needed and `a ∈ I` is absent from the statement.
-
-The formula `y/a = (f y)/(f a)` is about the two localizations alone, so it is stated over
-commutative semirings, the generality of Mathlib's `IsLocalization` API; only the passage to the
-blowup algebras, which are subalgebras cut out by an ideal, works over a commutative ring.
-
-## References
-
-* [Stacks project, Tag 0BBI](https://stacks.math.columbia.edu/tag/0BBI), with Definition 052Q for
-  the affine blowup algebra.
--/
-
-/-!
-# Adding a principal component to an affine blowup algebra
-
-Let `R` be a ring, `I ⊆ R` an ideal, `a ∈ I` and `f ∈ R`, and write `R' = R[I/a]` and
-`R'' = R[fI/(fa)]` for the affine blowup algebras of `(I, a)` and of `(fI, f * a)`. In the form
-`affineBlowupAlgebra` gives them, `R'` is the `R`-subalgebra of a localization `A` of `R` away from
-`a` generated by the fractions `x/a` with `x ∈ I`, and `R''` is the `R`-subalgebra of a localization
-`B` of `R` away from `f * a` generated by the fractions `x/(f * a)` with `x ∈ fI`.
-
-Since `x/a = (f * x)/(f * a)`, the map `x/aⁿ ↦ fⁿx/(fa)ⁿ` of the source is the restriction to `R'`
-of the canonical `R`-algebra map `A → B`. This file states that this map carries `R'` onto `R''`,
-and that it kills exactly the `f`-power torsion, so that `R''` is `R'` modulo its `f`-power torsion.
-
-The second assertion is about the localization `A → B` alone, not about blowup algebras: when `B`
-is a localization of `A` away from the image of `f`, an element of `A` dies in `B` exactly when
-some power of `f` kills it. The kernel of `R' → R''` is that description restricted to `R'`,
-because the `f`-power torsion of the subalgebra `R'` is its intersection with the `f`-power torsion
-of `A`.
-
-## Implementation notes
-
-* The two assertions are independent — one computes an image, the other a kernel, and the kernel
-  computation involves neither `I` nor `a` — so they are two statements rather than a conjunction,
-  each with the hypotheses it uses.
-* The source's hypothesis `a ∈ I` is used by neither, so it is dropped: `affineBlowupAlgebra I a A`
-  is defined for every `a : R`, and since `a/a = 1` lies in every `R`-subalgebra it is the affine
-  blowup algebra of `(I + (a), a)`, while `affineBlowupAlgebra (fI) (f * a) B` is that of
-  `(fI + (fa), f * a)`; as `f(I + (a)) = fI + (fa)`, for `a ∈ I` the two are the source's `R'` and
-  `R''`.
-* The kernel is described for every `y : A`, not only for `y ∈ R'`: membership is unused, and the
-  general statement is the one the source's assertion about `R'` specializes to. For the same
-  reason it is stated over commutative semirings, the generality of Mathlib's `IsLocalization` API
-  and of `IsLocalization.map_eq_zero_iff`, which it specializes to the powers of `f`; the image is
-  stated over commutative rings, as `affineBlowupAlgebra` is.
-* The kernel statement asks of `B` only that it be an `A`-algebra localizing `A` away from the
-  image of `f`: neither an `R`-algebra structure on `B` nor a tower is needed, since `f ^ n • y` is
-  computed in `A` and the map is `algebraMap A B`. The image statement instead needs `B` to be a
-  localization of `R` away from `f * a`, which is what names `R''`, together with the tower making
-  `A → B` an `R`-algebra map. For the source's `B = (R_a)_f` both hypotheses hold, the localization
-  of `R` away from `f * a` by `IsLocalization.Away.mul A B a f`.
-* The base of the image statement is the source's `R`: the two blowup algebras are `R`-subalgebras
-  and the map is the `R`-algebra map `IsScalarTower.toAlgHom R A B`, which is `algebraMap A B`, not
-  an `A`-algebra map. It is pinned rather than asserted to exist: the content is that this one
-  canonical map has image `R''`.
-* `A` and `B` are arbitrary localizations rather than `Localization.Away a` and
-  `Localization.Away (f * a)`, so the statements apply to every model of `Rₐ` and of `R_(f * a)`.
-* Neither assertion is vacuous: for `R = ℤ[s, t]`, `I = (s, t)`, `a = s` and `f = t` one has
-  `R[I/a] = ℤ[s, t/s]` and the map is injective, while for `R = ℤ/9`, `I = R`, `a = 1` and `f = 3`
-  the ring `B` is zero and the kernel is all of `R[I/a] = ℤ/9`.
-
-## References
-
-* [Stacks project, Tag 0BBI](https://stacks.math.columbia.edu/tag/0BBI), with Definition 052Q for
-  the affine blowup algebra.
--/

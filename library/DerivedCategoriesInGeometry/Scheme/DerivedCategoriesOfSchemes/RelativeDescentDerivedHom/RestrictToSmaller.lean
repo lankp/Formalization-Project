@@ -2,20 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentDerivedHom/RestrictToSmaller.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.HomSystem
 
 /-!
-# Restriction of derived morphism sets to a smaller quasi-compact open
+# Restriction to a smaller open in the relative descent situation
 
-This file contains the second part of
-`StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentDerivedHom`: the comparison morphisms of
-derived pullbacks around squares of two-step factorisations of morphisms of ringed spaces and of
-schemes, and the restriction of the system of derived morphism sets of a relative descent
-situation along an inclusion `V₀ ≤ U₀` of quasi-compact opens of the fixed stage.
+Let `V₀ ⊆ U₀` be quasi-compact opens of `X₀` in the relative descent situation. The morphisms
+`V_i ⟶ U_i` and `V ⟶ U` are open immersions that commute with the transition morphisms and the
+projections.
+
+## Main definitions
+
+* `AlgebraicGeometry.RelativeDescentSituation.restrictToLarger`: the morphism `V_i ⟶ U_i`.
+* `AlgebraicGeometry.RelativeDescentSituation.restrictToLargerLimit`: the morphism `V ⟶ U`.
+
+## Main results
+
+* `AlgebraicGeometry.RelativeDescentSituation.opensRange_restrictToLarger`,
+  `AlgebraicGeometry.RelativeDescentSituation.opensRange_restrictToLargerLimit`: their ranges are
+  the preimages of `V₀`.
+
+## References
+
+* [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
 -/
 
 @[expose] public noncomputable section
@@ -23,9 +37,6 @@ situation along an inclusion `V₀ ≤ U₀` of quasi-compact opens of the fixed
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open RingedSpaceModuleAdjunction
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
-open DCAG.DerivedPullback.Composition (derivedPullbackCompIsoCanonical)
-open DCAG.Cohomology.DerivedPushforwardAssociativity (derivedPullbackCompIsoCanonical_assoc
-  derivedPullbackIdIso derivedPullbackCompIsoCanonical_id_comp)
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -41,10 +52,9 @@ variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.
 variable (U₀ : D.X₀.left.Opens) (hU₀ : IsCompact (U₀ : Set D.X₀.left))
 variable (V₀ : D.X₀.left.Opens) (hV₀ : IsCompact (V₀ : Set D.X₀.left)) (hVU : V₀ ≤ U₀)
 
-/-! ### Restriction to a smaller quasi-compact open of the fixed stage -/
+/-! ### Restriction to a smaller quasi-compact open -/
 
-/-- The canonical morphism `Vᵢ = Sᵢ ×_{S₀} V₀ ⟶ Uᵢ = Sᵢ ×_{S₀} U₀`, the base change along
-`f_{i0}` of the inclusion `V₀ ⟶ U₀` of quasi-compact opens of `X₀`. -/
+/-- The morphism `V_i = S_i ×_{S₀} V₀ ⟶ U_i = S_i ×_{S₀} U₀`. -/
 def restrictToLarger (i : D.LaterIndex) :
     (D.restrict V₀ hV₀).schemeAt i ⟶ (D.restrict U₀ hU₀).schemeAt i :=
   pullback.lift ((D.restrict V₀ hV₀).toFixedStage i ≫ D.X₀.left.homOfLE hVU)
@@ -55,19 +65,19 @@ def restrictToLarger (i : D.LaterIndex) :
       rw [Category.assoc, ← Category.assoc (D.X₀.left.homOfLE hVU), Scheme.homOfLE_ι]
       exact pullback.condition)
 
-/-- The inclusion `Vᵢ ⟶ Uᵢ` lies over the inclusion `V₀ ⟶ U₀`. -/
+/-- The morphism `V_i ⟶ U_i` lies over `V₀ ⟶ U₀`. -/
 theorem restrictToLarger_comp_toFixedStage (i : D.LaterIndex) :
     D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i ≫ (D.restrict U₀ hU₀).toFixedStage i =
       (D.restrict V₀ hV₀).toFixedStage i ≫ D.X₀.left.homOfLE hVU :=
   pullback.lift_fst _ _ _
 
-/-- The inclusion `Vᵢ ⟶ Uᵢ` is a morphism over `Sᵢ`. -/
+/-- The morphism `V_i ⟶ U_i` is a morphism over `S_i`. -/
 theorem restrictToLarger_comp_snd (i : D.LaterIndex) :
     D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i ≫ pullback.snd (U₀.ι ≫ D.X₀.hom) (D.baseMap i) =
       pullback.snd (V₀.ι ≫ D.X₀.hom) (D.baseMap i) :=
   pullback.lift_snd _ _ _
 
-/-- The inclusions `Vᵢ ⟶ Uᵢ ⟶ Xᵢ` compose to the inclusion `Vᵢ ⟶ Xᵢ`. -/
+/-- The morphisms `V_i ⟶ U_i ⟶ X_i` compose to `V_i ⟶ X_i`. -/
 theorem restrictToLarger_comp_restrictToAmbient (i : D.LaterIndex) :
     D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i ≫ D.restrictToAmbient U₀ hU₀ i =
       D.restrictToAmbient V₀ hV₀ i := by
@@ -78,7 +88,7 @@ theorem restrictToLarger_comp_restrictToAmbient (i : D.LaterIndex) :
   · rw [Category.assoc, D.restrictToAmbient_comp_snd U₀ hU₀ i,
       D.restrictToLarger_comp_snd U₀ hU₀ V₀ hV₀ hVU i, D.restrictToAmbient_comp_snd V₀ hV₀ i]
 
-/-- The smaller restricted stage is an open subscheme of the larger one. -/
+/-- The morphism `V_i ⟶ U_i` is an open immersion. -/
 instance isOpenImmersion_restrictToLarger (i : D.LaterIndex) :
     IsOpenImmersion (D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i) := by
   have : IsOpenImmersion
@@ -87,8 +97,8 @@ instance isOpenImmersion_restrictToLarger (i : D.LaterIndex) :
     infer_instance
   exact IsOpenImmersion.of_comp _ (D.restrictToAmbient U₀ hU₀ i)
 
-/-- If `f ≫ a = b` for open immersions, the range of `f` is the preimage under `a` of the range
-of `b`, given as `W`. -/
+/-- Let `f ≫ a = b` for open immersions. The range of `f` is the preimage under `a` of the range of
+`b`. -/
 private theorem opensRange_eq_preimage_of_comp_eq {X Y Z : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] (a : Y ⟶ Z) [IsOpenImmersion a] (b : X ⟶ Z) [IsOpenImmersion b]
     (hfab : f ≫ a = b) (W : Z.Opens) (hb : b.opensRange = W) :
@@ -98,7 +108,7 @@ private theorem opensRange_eq_preimage_of_comp_eq {X Y Z : Scheme.{u}} (f : X �
     rw [Scheme.Hom.opensRange_comp]
   simpa only [Scheme.Hom.preimage_image_eq] using congrArg (a ⁻¹ᵁ ·) key
 
-/-- The smaller restricted stage is the preimage of `V₀` in `Uᵢ`. -/
+/-- The range of `V_i ⟶ U_i` is the preimage of `V₀`. -/
 theorem opensRange_restrictToLarger (i : D.LaterIndex) :
     (D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i).opensRange =
       (D.restrict U₀ hU₀).toFixedStage i ⁻¹ᵁ U₀.ι ⁻¹ᵁ V₀ := by
@@ -107,8 +117,7 @@ theorem opensRange_restrictToLarger (i : D.LaterIndex) :
     (D.opensRange_restrictToAmbient V₀ hV₀ i)]
   exact congrArg (fun m ↦ m ⁻¹ᵁ V₀) (D.restrictToAmbient_comp_toFixedStage U₀ hU₀ i)
 
-/-- The canonical morphism `V = S ×_{S₀} V₀ ⟶ U = S ×_{S₀} U₀`, the base change along `f₀` of
-the inclusion `V₀ ⟶ U₀` of quasi-compact opens of `X₀`. -/
+/-- The morphism `V = S ×_{S₀} V₀ ⟶ U = S ×_{S₀} U₀`. -/
 def restrictToLargerLimit : (D.restrict V₀ hV₀).limitScheme ⟶ (D.restrict U₀ hU₀).limitScheme :=
   pullback.lift ((D.restrict V₀ hV₀).limitToFixedStage ≫ D.X₀.left.homOfLE hVU)
     (pullback.snd (V₀.ι ≫ D.X₀.hom) (D.descent.limitCone.π.app (op D.descent.base)))
@@ -119,20 +128,20 @@ def restrictToLargerLimit : (D.restrict V₀ hV₀).limitScheme ⟶ (D.restrict 
       rw [Category.assoc, ← Category.assoc (D.X₀.left.homOfLE hVU), Scheme.homOfLE_ι]
       exact pullback.condition)
 
-/-- The inclusion `V ⟶ U` lies over the inclusion `V₀ ⟶ U₀`. -/
+/-- The morphism `V ⟶ U` lies over `V₀ ⟶ U₀`. -/
 theorem restrictToLargerLimit_comp_limitToFixedStage :
     D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU ≫ (D.restrict U₀ hU₀).limitToFixedStage =
       (D.restrict V₀ hV₀).limitToFixedStage ≫ D.X₀.left.homOfLE hVU :=
   pullback.lift_fst _ _ _
 
-/-- The inclusion `V ⟶ U` is a morphism over `S`. -/
+/-- The morphism `V ⟶ U` is a morphism over `S`. -/
 theorem restrictToLargerLimit_comp_snd :
     D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU ≫
         pullback.snd (U₀.ι ≫ D.X₀.hom) (D.descent.limitCone.π.app (op D.descent.base)) =
       pullback.snd (V₀.ι ≫ D.X₀.hom) (D.descent.limitCone.π.app (op D.descent.base)) :=
   pullback.lift_snd _ _ _
 
-/-- The inclusions `V ⟶ U ⟶ X` compose to the inclusion `V ⟶ X`. -/
+/-- The morphisms `V ⟶ U ⟶ X` compose to `V ⟶ X`. -/
 theorem restrictToLargerLimit_comp_restrictToAmbientLimit :
     D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU ≫ D.restrictToAmbientLimit U₀ hU₀ =
       D.restrictToAmbientLimit V₀ hV₀ := by
@@ -143,7 +152,7 @@ theorem restrictToLargerLimit_comp_restrictToAmbientLimit :
   · rw [Category.assoc, D.restrictToAmbientLimit_comp_snd U₀ hU₀,
       D.restrictToLargerLimit_comp_snd U₀ hU₀ V₀ hV₀ hVU, D.restrictToAmbientLimit_comp_snd V₀ hV₀]
 
-/-- The smaller restricted limit is an open subscheme of the larger one. -/
+/-- The morphism `V ⟶ U` is an open immersion. -/
 instance isOpenImmersion_restrictToLargerLimit :
     IsOpenImmersion (D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU) := by
   have : IsOpenImmersion
@@ -152,7 +161,7 @@ instance isOpenImmersion_restrictToLargerLimit :
     infer_instance
   exact IsOpenImmersion.of_comp _ (D.restrictToAmbientLimit U₀ hU₀)
 
-/-- The smaller restricted limit is the preimage of `V₀` in `U`. -/
+/-- The range of `V ⟶ U` is the preimage of `V₀`. -/
 theorem opensRange_restrictToLargerLimit :
     (D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU).opensRange =
       (D.restrict U₀ hU₀).limitToFixedStage ⁻¹ᵁ U₀.ι ⁻¹ᵁ V₀ := by
@@ -161,7 +170,7 @@ theorem opensRange_restrictToLargerLimit :
     (D.opensRange_restrictToAmbientLimit V₀ hV₀)]
   exact congrArg (fun m ↦ m ⁻¹ᵁ V₀) (D.restrictToAmbientLimit_comp_limitToFixedStage U₀ hU₀)
 
-/-- The inclusions `Vᵢ ⟶ Uᵢ` are compatible with the transition morphisms. -/
+/-- The morphisms `V_i ⟶ U_i` commute with the transition morphisms. -/
 theorem restrictToLarger_transition {i j : D.LaterIndex} (hij : i.1 ≤ j.1) :
     (D.restrict V₀ hV₀).transition hij ≫ D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i =
       D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU j ≫ (D.restrict U₀ hU₀).transition hij := by
@@ -179,7 +188,7 @@ theorem restrictToLarger_transition {i j : D.LaterIndex} (hij : i.1 ≤ j.1) :
       ← Category.assoc, D.restrictToLarger_comp_snd U₀ hU₀ V₀ hV₀ hVU j]
     exact pullback.lift_snd _ _ _
 
-/-- The inclusions `Vᵢ ⟶ Uᵢ` and `V ⟶ U` are compatible with the projections from the limit. -/
+/-- The morphisms `V_i ⟶ U_i` and `V ⟶ U` commute with the projections. -/
 theorem restrictToLarger_projection (i : D.LaterIndex) :
     (D.restrict V₀ hV₀).projection i ≫ D.restrictToLarger U₀ hU₀ V₀ hV₀ hVU i =
       D.restrictToLargerLimit U₀ hU₀ V₀ hV₀ hVU ≫ (D.restrict U₀ hU₀).projection i := by

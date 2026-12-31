@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.TorIndependentOfFlat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.HomVanishing
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.OpenPushforward
@@ -40,9 +42,6 @@ namespace DCAG.WeakApproximability
 open DCAG.AlgebraicSpace
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify

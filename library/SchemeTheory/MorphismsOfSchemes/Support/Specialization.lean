@@ -2,31 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Support/Specialization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
 
 /-!
-# The support of a quasi-coherent module is stable under specialization
-
-The support of a quasi-coherent sheaf of modules on a scheme is stable under specialization: if a
-point lies in the support, so does every point it specializes to.
+# Supports are stable under specialization
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.stableUnderSpecialization_supp`: the support of a
-  quasi-coherent sheaf of modules is stable under specialization.
-
-## Implementation notes
-
-Stability is expressed by Mathlib's `StableUnderSpecialization`, which is the Stacks
-specialization relation on the underlying topological space. The argument is affine-local: around
-the specialization choose an affine open containing it, where
-`AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp` converts membership in the
-support into membership in the support of the module of sections, and `Module.mem_support_mono`
-gives the monotonicity in the prime.
+* `AlgebraicGeometry.Scheme.Modules.stableUnderSpecialization_supp`: the support of a quasi-coherent
+  module is stable under specialization.
 
 ## References
 
@@ -41,10 +29,10 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The support of a quasi-coherent sheaf of modules on a scheme is stable under
-specialization. -/
+/-- The support of a quasi-coherent module on a scheme is stable under specialization ([Stacks, Tag
+05AC]). -/
 @[stacks 05AC]
-public lemma stableUnderSpecialization_supp (X : Scheme.{u}) (F : X.Modules)
+lemma stableUnderSpecialization_supp (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent] : StableUnderSpecialization (SheafOfModules.supp F) := by
   intro x y hxy hx
   obtain ⟨W, hW, hyW, -⟩ :=
@@ -58,5 +46,3 @@ public lemma stableUnderSpecialization_supp (X : Scheme.{u}) (F : X.Modules)
     (Module.mem_support_mono hpq ((mem_support_sections_iff_mem_supp F ⟨W, hW⟩ x hxW).2 hx))
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

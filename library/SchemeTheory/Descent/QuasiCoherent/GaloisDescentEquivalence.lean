@@ -16,7 +16,6 @@ public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
 public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
 public import Mathlib.CategoryTheory.Sites.Descent.Precoverage
 public import SchemeTheory.Descent.QuasiCoherent.Effective
-public import SchemeTheory.Descent.QuasiCoherent.FpqcEffectiveUnconditional
 public import SchemeTheory.Descent.QuasiCoherent.ZariskiGluing
 import Preliminaries.Tags.EgaSgaAttribute
 

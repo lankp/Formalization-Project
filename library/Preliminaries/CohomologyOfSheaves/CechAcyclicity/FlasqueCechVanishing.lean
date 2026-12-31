@@ -2,15 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechAcyclicity/FlasqueCechVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
 public import Mathlib.Topology.Sheaves.Flasque
 public import Preliminaries.CohomologyOfSheaves.CechVanishingCriteria.OnABasisDegreeOne
-public import Preliminaries.SitesAndSheaves.CechComplex
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -31,8 +28,7 @@ every positive degree, for every family of open subsets.
 * `Vanishing U F Cls q` says that relative cocycles of degree `q + 1` are coboundaries over
   every open in the class `Cls`, and `CocycleExt U F Cls q` says that relative cocycles of
   degree `q` extend from a smaller open of the class to a larger one.
-* `Extends U F Cls` is the extension property of sections of `F` that the induction actually
-  consumes: the two conjuncts are exactly the two restrictions at which flasqueness is used.
+* `Extends U F Cls` is the extension property of sections of `F` that the induction uses.
 
 ## Main results
 
@@ -44,47 +40,6 @@ every positive degree, for every family of open subsets.
   `vanishing_isFlasque` is its flasque instance, at the trivial class.
 * `extends_of_isFlasque` says a flasque sheaf has the extension property for every class.
 * `res_rcomp_of_rd_eq_zero` is the cocycle identity, the source of the local primitives.
-
-## Implementation notes
-
-The proof is the classical dimension-shifting argument of Godement, carried out at the level of
-cochains so that it needs no injective resolutions, no quotient sheaves and no Čech-to-derived
-spectral sequence: the index type of the family and the coefficients live in a universe
-unrelated to that of the space, where injective resolutions and the Godement resolution are not
-available.
-
-Two statements are proved together by induction on the degree. `Vanishing U F Cls q` says that a
-relative cocycle of degree `q + 1` is a coboundary; `CocycleExt U F Cls q` says that a relative
-cocycle of degree `q` over a smaller open is the restriction of one over a larger open.
-`CocycleExt U F Cls 0` is gluing followed by one extension of a section, and `CocycleExt U F Cls
-(q + 1)` follows from `Vanishing U F Cls q` by writing the cocycle as a coboundary, extending its
-primitive componentwise — no cocycle condition is needed of the extension — and taking the
-coboundary again, which is a cocycle because the Čech differential squares to zero.
-`Vanishing U F Cls q` follows from `CocycleExt U F Cls q` by Zorn's lemma applied to the partial
-primitives: a chain of them glues, and a maximal one is defined over every member of the
-family, because over `U α` the cocycle identity produces a primitive whose difference with the
-given one is a cocycle of degree `q` on the overlap, which `CocycleExt U F Cls q` extends, after
-which the corrected primitives glue.
-
-The relative open is restricted to a class `Cls` because the induction is also the engine of
-Stacks 0A36, whose hypothesis gives surjective restrictions only onto the unions of finite
-intersections of the members of `U`; the Zorn step needs the class closed under meeting with a
-member `U α` and with a `part U A`, which are the two hypotheses `hinf` and `hpart` of
-`vanishing`. Flasqueness gives `Extends U F Cls` for every class, so Tag 09SZ itself is the
-instance at the class `fun _ => True`, where both closure hypotheses are trivial.
-
-Relative cochains are elements of Mathlib's `cechComplexFunctor` applied to `shrink F.obj Z`;
-in this way the differential, its square being zero, and the degreewise description of the
-complex are all inherited rather than reproved, while the components of a relative cochain are
-*literally* sections of `F` over the opens `inter U y ⊓ Z`. Sections are handled through
-`DCAG.Cohomology.Basis.res`, which makes every inclusion of opens appear as a proof argument
-and hence irrelevant; equalities of opens therefore need no `eqToHom`. Gluing and separatedness
-are taken from `DCAG.Ch20.Sec11.Tag01EW`, whose statements carry no universe restriction
-on the indexing type of the cover.
-
-The hypothesis that `U` covers `V` is not used: the Čech complex of `U` is built from the
-intersections of the members of `U`, and `V` occurs nowhere in it. The statement is the one of
-the tag, so the hypothesis is kept.
 
 ## References
 
@@ -120,9 +75,9 @@ theorem le_inter {m : ℕ} {x : Fin m → ι} {W : Opens X} (h : ∀ a, W ≤ U 
   exact le_iInf h
 
 /-- Reindexing a tuple enlarges the intersection it selects. -/
-theorem inter_le_inter {m m' : ℕ} (x : Fin m → ι) (h : Fin m' → Fin m) :
-    inter U x ≤ inter U (x ∘ h) :=
-  le_inter U fun a => inter_le U x (h a)
+theorem inter_le_inter {Y : Type*} [TopologicalSpace Y] {κ : Type*} (W : κ → Opens Y) {m m' : ℕ}
+    (x : Fin m → κ) (h : Fin m' → Fin m) : inter W x ≤ inter W (x ∘ h) :=
+  leOfHom (interMap W x h)
 
 /-- The intersection selected by a nonempty tuple is contained in the union of the family. -/
 theorem inter_le_iSup {m : ℕ} (x : Fin (m + 1) → ι) : inter U x ≤ ⨆ i, U i :=
@@ -131,14 +86,14 @@ theorem inter_le_iSup {m : ℕ} (x : Fin (m + 1) → ι) : inter U x ≤ ⨆ i, 
 /-- Prefixing an index to a tuple intersects the selected open with the corresponding member. -/
 theorem inter_cons_le {m : ℕ} (i : ι) (y : Fin m → ι) :
     inter U (Fin.cons i y) ≤ inter U y ⊓ U i := by
-  refine le_inf (le_inter U fun a => ?_) ?_
+  refine le_inf (le_inter U fun a ↦ ?_) ?_
   · simpa using inter_le U (Fin.cons i y) a.succ
   · simpa using inter_le U (Fin.cons i y) 0
 
 /-- Prefixing an index to a tuple intersects the selected open with the corresponding member. -/
 theorem le_inter_cons {m : ℕ} (i : ι) (y : Fin m → ι) :
     inter U y ⊓ U i ≤ inter U (Fin.cons i y) := by
-  refine le_inter U fun a => ?_
+  refine le_inter U fun a ↦ ?_
   induction a using Fin.cases with
   | zero => simp
   | succ b => simpa using inf_le_left.trans (inter_le U y b)
@@ -158,7 +113,7 @@ theorem cons_comp_succ_succAbove {m : ℕ} (i : ι) (x : Fin (m + 1) → ι) (a 
   | succ b => simp
 
 /-- The tuple of length one with value `i`. -/
-def single (i : ι) : Fin 1 → ι := fun _ => i
+def single (i : ι) : Fin 1 → ι := fun _ ↦ i
 
 /-- The only entry of `single i` is `i`. -/
 @[simp]
@@ -166,12 +121,12 @@ theorem single_apply (i : ι) (a : Fin 1) : single i a = i := rfl
 
 /-- A tuple of length one is the constant tuple at its only entry. -/
 theorem eq_single (x : Fin 1 → ι) : x = single (x 0) :=
-  funext fun c => by rw [Fin.eq_zero c]; rfl
+  funext fun c ↦ by rw [Fin.eq_zero c]; rfl
 
 /-- Prefixing an index to the empty tuple gives the constant tuple of length one. -/
 theorem cons_comp_eq_single (i : ι) (x : Fin 1 → ι) :
     Fin.cons i (x ∘ (0 : Fin 1).succAbove) = single i :=
-  funext fun c => by rw [Fin.eq_zero c]; rfl
+  funext fun c ↦ by rw [Fin.eq_zero c]; rfl
 
 /-- Prefixing an index to a tuple and to one of its faces: the intersection selected by the
 former is contained in the intersection selected by the latter. -/
@@ -185,8 +140,7 @@ theorem inter_cons_le_cons {m : ℕ} (i : ι) (x : Fin (m + 1) → ι) (a : Fin 
 variable (P : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v})
 
 /-- The presheaf `W ↦ P(W ⊓ Z)`, the pushforward of the restriction of `P` to the open `Z`.
-Its sections over `W` are *literally* the sections of `P` over `W ⊓ Z`; the definition is
-reducible so that this coincidence is seen by rewriting and by instance search. -/
+Its sections over `W` are the sections of `P` over `W ⊓ Z`. -/
 @[reducible]
 def shrink (Z : Opens X) : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v} where
   obj W := P.obj (op (W.unop ⊓ Z))
@@ -216,7 +170,7 @@ def rcomp {q : ℕ} {Z : Opens X} (s : RelCochain U P q Z) (y : Fin (q + 1) → 
 /-- The relative cochain with prescribed components. -/
 def rmk {q : ℕ} {Z : Opens X}
     (f : ∀ y : Fin (q + 1) → ι, ToType (P.obj (op (inter U y ⊓ Z)))) : RelCochain U P q Z :=
-  ConcreteCategory.hom (lift U (shrink P Z) fun y => ofElt (f y)) (ULift.up 1)
+  ConcreteCategory.hom (lift U (shrink P Z) fun y ↦ ofElt (f y)) (ULift.up 1)
 
 /-- The components of `rmk` are the prescribed sections. -/
 @[simp]
@@ -228,7 +182,7 @@ theorem rcomp_rmk {q : ℕ} {Z : Opens X}
 /-- A relative cochain is determined by its components. -/
 theorem rcochain_ext {q : ℕ} {Z : Opens X} (s t : RelCochain U P q Z)
     (h : ∀ y, rcomp s y = rcomp t y) : s = t :=
-  eq_of_ofElt (hom_ext U (shrink P Z) fun y => by
+  eq_of_ofElt (hom_ext U (shrink P Z) fun y ↦ by
     rw [ofElt_comp, ofElt_comp]
     exact congrArg ofElt (h y))
 
@@ -252,7 +206,7 @@ theorem rcomp_rd {q : ℕ} {Z : Opens X} (s : RelCochain U P q Z) (x : Fin (q + 
     rcomp (rd s) x = ∑ a : Fin (q + 2), (-1 : ℤ) ^ (a : ℕ) •
       res P (inf_le_inf_right Z (inter_le_inter U x a.succAbove)) (rcomp s (x ∘ a.succAbove)) := by
   rw [rd, rcomp, ← ConcreteCategory.comp_apply, d_comp_π, hom_sum_apply]
-  exact Finset.sum_congr rfl fun a _ => rfl
+  exact Finset.sum_congr rfl fun a _ ↦ rfl
 
 /-- The relative Čech differential is additive. -/
 @[simp]
@@ -262,7 +216,7 @@ theorem rd_add {q : ℕ} {Z : Opens X} (s t : RelCochain U P q Z) : rd (s + t) =
 /-- The relative Čech differential squares to zero. -/
 theorem rd_rd {q : ℕ} {Z : Opens X} (s : RelCochain U P q Z) : rd (rd s) = 0 := by
   rw [rd, rd, ← ConcreteCategory.comp_apply, HomologicalComplex.d_comp_d]
-  rfl
+  exact AddMonoidHom.zero_apply _
 
 /-! ### The cocycle identity -/
 
@@ -300,28 +254,12 @@ theorem res_rcomp_of_rd_eq_zero {q : ℕ} {Z : Opens X} {s : RelCochain U P q Z}
     rw [res_rcomp_congr s (cons_comp_succ_succAbove i x a) _
       (inf_le_inf_right Z (inter_cons_le_cons U i x a)), Fin.val_succ, pow_succ]
     simp
-  rw [c1, Finset.sum_congr rfl fun a _ => c2 a, Finset.sum_neg_distrib] at h0
+  rw [c1, Finset.sum_congr rfl fun a _ ↦ c2 a, Finset.sum_neg_distrib] at h0
   exact sub_eq_zero.mp (by rw [sub_eq_add_neg]; exact h0)
 
 /-! ### Flasque sheaves and the two inductive properties -/
 
 variable (U) (F : TopCat.Sheaf AddCommGrpCat.{v} X)
-
-/-- **Separatedness.** Two sections of `F` over an open that agree on the members of a cover of
-it are equal. This is the form of `DCAG.Cohomology.Basis.eq_of_res_eq` used below. -/
-theorem eq_of_res_eq' {κ : Type*} (V : κ → Opens X) {W : Opens X} (hle : ∀ j, V j ≤ W)
-    (hsup : W ≤ ⨆ j, V j) (s t : ToType (F.obj.obj (op W)))
-    (h : ∀ j, res F.obj (hle j) s = res F.obj (hle j) t) : s = t :=
-  eq_of_res_eq F V hle hsup s t h
-
-/-- **Gluing.** A compatible family of sections of `F` over the members of a cover glues. This is
-the form of `DCAG.Cohomology.Basis.exists_res_eq_of_compatible` used below. -/
-theorem exists_res_eq_of_compatible' {κ : Type*} (V : κ → Opens X) {W : Opens X}
-    (hle : ∀ j, V j ≤ W) (hsup : W ≤ ⨆ j, V j) (sf : ∀ j, ToType (F.obj.obj (op (V j))))
-    (hc : ∀ (j k : κ) (Y : Opens X) (h₁ : Y ≤ V j) (h₂ : Y ≤ V k),
-      res F.obj h₁ (sf j) = res F.obj h₂ (sf k)) :
-    ∃ t : ToType (F.obj.obj (op W)), ∀ j, res F.obj (hle j) t = sf j :=
-  exists_res_eq_of_compatible F V hle hsup sf hc
 
 /-- The sections of a flasque sheaf extend along any inclusion of opens. -/
 theorem exists_res_eq [F.IsFlasque] {W W' : Opens X} (h : W' ≤ W)
@@ -331,12 +269,7 @@ theorem exists_res_eq [F.IsFlasque] {W W' : Opens X} (h : W' ≤ W)
 
 /-- `Extends U F Cls` asserts the two extension properties of sections of `F` that the induction
 below consumes, for relative opens `Z` in the class `Cls`: a section over `inter U y ⊓ Z`, and a
-section over `⨆ i, inter U (single i) ⊓ Z`, each extends along any inclusion of opens.
-
-Flasqueness of `F` gives both, for every class (`extends_of_isFlasque`). The point of isolating
-exactly these two is that they also follow from surjectivity of the restriction maps of `F` onto
-the *unions of finite intersections* of the members of `U` alone, which is the hypothesis of
-Stacks 0A36; the two opens above are of that shape when `Z` is. -/
+section over `⨆ i, inter U (single i) ⊓ Z`, each extends along any inclusion of opens. -/
 def Extends (Cls : Opens X → Prop) : Prop :=
   (∀ (Z Z' : Opens X), Cls Z → Cls Z' → ∀ {m : ℕ} (y : Fin (m + 1) → ι)
       (h : inter U y ⊓ Z' ≤ inter U y ⊓ Z) (s : ToType (F.obj.obj (op (inter U y ⊓ Z')))),
@@ -371,59 +304,44 @@ def CocycleExt (Cls : Opens X → Prop) (q : ℕ) : Prop :=
         res F.obj hy (rcomp f y) = rcomp δ y
 
 /-- **The inductive step for cocycle extension.** If relative Čech cocycles of degree `q + 1`
-are coboundaries over every open, then they extend from a smaller open to a larger one: write
-the cocycle as a coboundary, extend the primitive componentwise using flasqueness — no cocycle
-condition is required of it — and take the coboundary of the extension. -/
+are coboundaries over every open, then they extend from a smaller open to a larger one. -/
 theorem cocycleExt_succ {Cls : Opens X → Prop} (hE : Extends U F Cls) {q : ℕ}
     (h : Vanishing U F Cls q) : CocycleExt U F Cls (q + 1) := by
   intro Z Z' hZcls hZ'cls hZ δ hδ
   obtain ⟨ρ, hρ⟩ := h Z' hZ'cls δ hδ
-  choose ρ' hρ' using fun y : Fin (q + 1) → ι =>
+  choose ρ' hρ' using fun y : Fin (q + 1) → ι ↦
     hE.1 Z Z' hZcls hZ'cls y (inf_le_inf_left (inter U y) hZ) (rcomp ρ y)
-  refine ⟨rd (rmk ρ'), rd_rd _, fun y hy => ?_⟩
+  refine ⟨rd (rmk ρ'), rd_rd _, fun y hy ↦ ?_⟩
   have hδy : rcomp δ y = rcomp (rd ρ) y := by rw [hρ]
   rw [hδy, rcomp_rd, rcomp_rd, res_sum]
-  refine Finset.sum_congr rfl fun a _ => ?_
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [res_zsmul, rcomp_rmk, res_res, ← hρ' (y ∘ a.succAbove), res_res]
 
-/-- **The base case for cocycle extension.** A relative Čech cocycle of degree `0` over `Z'` is
-a compatible family of sections, so it glues to a section over the part of `Z'` covered by the
-family; flasqueness extends that section to the corresponding part of `Z`, and the restrictions
-of the extension are the required cocycle of degree `0` over `Z`. -/
+/-- The components of a relative cocycle of degree `0` agree on common opens. -/
+private theorem res_rcomp_single_eq {Z : Opens X} {δ : RelCochain U F.obj 0 Z} (hδ : rd δ = 0)
+    {j k : ι} {Y : Opens X} (h₁ : Y ≤ inter U (single j) ⊓ Z) (h₂ : Y ≤ inter U (single k) ⊓ Z) :
+    res F.obj h₁ (rcomp δ (single j)) = res F.obj h₂ (rcomp δ (single k)) := by
+  have hY : Y ≤ inter U (Fin.cons k (single j)) ⊓ Z :=
+    le_inf ((le_inf (h₁.trans inf_le_left) ((h₂.trans inf_le_left).trans
+      (inter_le U (single k) 0))).trans (le_inter_cons U k (single j))) (h₁.trans inf_le_right)
+  have h := congrArg (res F.obj hY) (res_rcomp_of_rd_eq_zero hδ k (single j))
+  rw [Fin.sum_univ_one, Fin.val_zero, pow_zero, one_zsmul, res_res, res_res] at h
+  exact h.trans (res_rcomp_congr δ (cons_comp_eq_single k (single j)) _ h₂)
+
+/-- **The base case for cocycle extension.** Relative Čech cocycles of degree `0` extend from a
+smaller open to a larger one. -/
 theorem cocycleExt_zero {Cls : Opens X → Prop} (hE : Extends U F Cls) :
     CocycleExt U F Cls 0 := by
   intro Z Z' hZcls hZ'cls hZ δ hδ
-  have hcompat : ∀ (j k : ι) (Y : Opens X) (h₁ : Y ≤ inter U (single j) ⊓ Z')
-      (h₂ : Y ≤ inter U (single k) ⊓ Z'),
-      res F.obj h₁ (rcomp δ (single j)) = res F.obj h₂ (rcomp δ (single k)) := by
-    intro j k Y h₁ h₂
-    have hj : Y ≤ U j := (h₁.trans inf_le_left).trans (inter_le U (single j) 0)
-    have hk : Y ≤ U k := (h₂.trans inf_le_left).trans (inter_le U (single k) 0)
-    have hY : Y ≤ inter U (Fin.cons k (single j)) ⊓ Z' := by
-      refine le_inf (le_inter U fun a => ?_) (h₁.trans inf_le_right)
-      induction a using Fin.cases with
-      | zero => simpa using hk
-      | succ b => simpa using hj
-    calc res F.obj h₁ (rcomp δ (single j))
-        = res F.obj hY (res F.obj (inf_le_inf_right Z'
-            ((inter_cons_le U k (single j)).trans inf_le_left)) (rcomp δ (single j))) :=
-          (res_res F.obj _ _ _).symm
-      _ = res F.obj hY ((-1 : ℤ) ^ (((0 : Fin 1)) : ℕ) • res F.obj (inf_le_inf_right Z'
-            (inter_cons_le_cons U k (single j) 0))
-            (rcomp δ (Fin.cons k (single j ∘ (0 : Fin 1).succAbove)))) := by
-          rw [res_rcomp_of_rd_eq_zero hδ k (single j), Fin.sum_univ_one]
-      _ = res F.obj h₂ (rcomp δ (single k)) := by
-          rw [show ((-1 : ℤ) ^ (((0 : Fin 1)) : ℕ)) = 1 by simp, one_zsmul, res_res,
-            res_rcomp_congr δ (cons_comp_eq_single k (single j)) _ h₂]
-  obtain ⟨σ, hσ⟩ := exists_res_eq_of_compatible' F (fun i => inter U (single i) ⊓ Z')
-    (fun i => le_iSup (fun i' => inter U (single i') ⊓ Z') i) le_rfl
-    (fun i => rcomp δ (single i)) hcompat
+  obtain ⟨σ, hσ⟩ := exists_res_eq_of_compatible F (fun i ↦ inter U (single i) ⊓ Z')
+    (fun i ↦ le_iSup (fun i' ↦ inter U (single i') ⊓ Z') i) le_rfl
+    (fun i ↦ rcomp δ (single i)) fun _ _ _ ↦ res_rcomp_single_eq U F hδ
   have hsuple : (⨆ i, (inter U (single i) ⊓ Z')) ≤ (⨆ i, U i) ⊓ Z := by
-    refine iSup_le fun i => le_inf ?_ (inf_le_right.trans hZ)
+    refine iSup_le fun i ↦ le_inf ?_ (inf_le_right.trans hZ)
     exact (inf_le_left.trans (inter_le U (single i) 0)).trans (le_iSup U i)
   obtain ⟨σ', hσ'⟩ := hE.2 Z Z' hZcls hZ'cls hsuple σ
-  refine ⟨rmk fun y => res F.obj (inf_le_inf_right Z (inter_le_iSup U y)) σ', ?_, ?_⟩
-  · refine rcochain_ext _ _ fun x => ?_
+  refine ⟨rmk fun y ↦ res F.obj (inf_le_inf_right Z (inter_le_iSup U y)) σ', ?_, ?_⟩
+  · refine rcochain_ext _ _ fun x ↦ ?_
     rw [rcomp_rd, rcomp_zero, Fin.sum_univ_two, rcomp_rmk, rcomp_rmk, res_res, res_res]
     simp
   · intro y hy
@@ -443,10 +361,10 @@ theorem res_rcomp_rd {q : ℕ} {Z W : Opens X} (s : RelCochain U F.obj q Z)
     res F.obj hW (rcomp (rd s) x) =
       ∑ a : Fin (q + 2), (-1 : ℤ) ^ (a : ℕ) • res F.obj (hWa a) (rcomp s (x ∘ a.succAbove)) := by
   rw [rcomp_rd, res_sum]
-  exact Finset.sum_congr rfl fun a _ => by rw [res_zsmul, res_res]
+  exact Finset.sum_congr rfl fun a _ ↦ by rw [res_zsmul, res_res]
 
 /-- The two-element family of opens with values `W₁` and `W₂`. -/
-def pair (W₁ W₂ : Opens X) : Fin 2 → Opens X := Fin.cons W₁ fun _ => W₂
+def pair (W₁ W₂ : Opens X) : Fin 2 → Opens X := Fin.cons W₁ fun _ ↦ W₂
 
 /-- The first member of `pair W₁ W₂`. -/
 @[simp]
@@ -473,7 +391,7 @@ theorem le_iSup_pair {W W₁ W₂ : Opens X} (hW : W ≤ W₁ ⊔ W₂) : W ≤ 
 theorem eq_of_res_eq_pair {W W₁ W₂ : Opens X} (h₁ : W₁ ≤ W) (h₂ : W₂ ≤ W) (hW : W ≤ W₁ ⊔ W₂)
     (s t : ToType (F.obj.obj (op W))) (e₁ : res F.obj h₁ s = res F.obj h₁ t)
     (e₂ : res F.obj h₂ s = res F.obj h₂ t) : s = t := by
-  refine eq_of_res_eq' F (pair W₁ W₂) (pair_le h₁ h₂) (le_iSup_pair hW) s t fun j => ?_
+  refine eq_of_res_eq F (pair W₁ W₂) (pair_le h₁ h₂) (le_iSup_pair hW) s t fun j ↦ ?_
   induction j using Fin.cases with
   | zero => exact e₁
   | succ b => exact e₂
@@ -483,10 +401,10 @@ theorem exists_res_eq_pair {W W₁ W₂ : Opens X} (h₁ : W₁ ≤ W) (h₂ : W
     (s₁ : ToType (F.obj.obj (op W₁))) (s₂ : ToType (F.obj.obj (op W₂)))
     (hc : ∀ (Y : Opens X) (k₁ : Y ≤ W₁) (k₂ : Y ≤ W₂), res F.obj k₁ s₁ = res F.obj k₂ s₂) :
     ∃ t : ToType (F.obj.obj (op W)), res F.obj h₁ t = s₁ ∧ res F.obj h₂ t = s₂ := by
-  obtain ⟨t, ht⟩ := exists_res_eq_of_compatible' F (pair W₁ W₂) (pair_le h₁ h₂)
+  obtain ⟨t, ht⟩ := exists_res_eq_of_compatible F (pair W₁ W₂) (pair_le h₁ h₂)
     (le_iSup_pair hW)
-    (Fin.cases (motive := fun j => ToType (F.obj.obj (op (pair W₁ W₂ j)))) s₁ fun _ => s₂)
-    (fun j k Y k₁ k₂ => by
+    (Fin.cases (motive := fun j ↦ ToType (F.obj.obj (op (pair W₁ W₂ j)))) s₁ fun _ ↦ s₂)
+    (fun j k Y k₁ k₂ ↦ by
       induction j using Fin.cases with
       | zero =>
         induction k using Fin.cases with
@@ -507,11 +425,15 @@ theorem le_part {A : Set ι} {i : ι} (hi : i ∈ A) : U i ≤ part U A :=
 
 /-- The union over a subset is monotone in the subset. -/
 theorem part_mono {A A' : Set ι} (h : A ⊆ A') : part U A ≤ part U A' :=
-  iSup₂_le fun _i hi => le_part U (h hi)
+  iSup₂_le fun _i hi ↦ le_part U (h hi)
 
 /-- The union over the whole index set is the union of the family. -/
 theorem part_univ : part U Set.univ = ⨆ i, U i := by
   simp [part]
+
+/-- The union over a union of subsets is the union of the unions. -/
+private theorem part_iUnion {κ : Type*} (A : κ → Set ι) : part U (⋃ k, A k) = ⨆ k, part U (A k) :=
+  iSup_iUnion _ _
 
 /-- The union over a subset with one more element. -/
 theorem part_insert (A : Set ι) (α : ι) : part U (insert α A) = U α ⊔ part U A :=
@@ -531,8 +453,8 @@ theorem res_rcomp_rd_of_res_eq {q : ℕ} {Z Z' : Opens X} (s : RelCochain U F.ob
     (x : Fin (q + 2) → ι) :
     res F.obj (hle x) (rcomp (rd t) x) = rcomp (rd s) x := by
   rw [res_rcomp_rd U F t x (hle x)
-      fun a => (hle x).trans (inf_le_inf_right Z (inter_le_inter U x a.succAbove)), rcomp_rd]
-  exact Finset.sum_congr rfl fun a _ => by rw [← hres (x ∘ a.succAbove), res_res]
+      fun a ↦ (hle x).trans (inf_le_inf_right Z (inter_le_inter U x a.succAbove)), rcomp_rd]
+  exact Finset.sum_congr rfl fun a _ ↦ by rw [← hres (x ∘ a.succAbove), res_res]
 
 /-! ### Partial primitives -/
 
@@ -561,177 +483,149 @@ def PartialPrimitive.Le {q : ℕ} {Z : Opens X} {e : RelCochain U F.obj (q + 1) 
 theorem PartialPrimitive.le_trans {q : ℕ} {Z : Opens X} {e : RelCochain U F.obj (q + 1) Z}
     {a b d : PartialPrimitive U F Z e} (hab : PartialPrimitive.Le U F a b)
     (hbd : PartialPrimitive.Le U F b d) : PartialPrimitive.Le U F a d := by
-  refine ⟨hab.1.trans hbd.1, fun y hy => ?_⟩
+  refine ⟨hab.1.trans hbd.1, fun y hy ↦ ?_⟩
   rw [← hab.2 y (inter_inf_part_le U hab.1 y), ← hbd.2 y (inter_inf_part_le U hbd.1 y), res_res]
 
-/-- **Chains of partial primitives are bounded.** Over a chain the supports increase and the
-components form compatible families of sections over increasing opens, so they glue; the
-resulting cochain is a primitive over the union of the supports because being one is a local
-condition. -/
+/-- The components of two members of a chain of partial primitives agree on common opens. -/
+private theorem PartialPrimitive.res_val_eq_of_isChain {q : ℕ} {Z : Opens X}
+    {e : RelCochain U F.obj (q + 1) Z} {c : Set (PartialPrimitive U F Z e)}
+    (hc : IsChain (fun d d' ↦ PartialPrimitive.Le U F d d') c) (d d' : c) (y : Fin (q + 1) → ι)
+    {Y : Opens X} (h₁ : Y ≤ inter U y ⊓ (Z ⊓ part U d.1.support))
+    (h₂ : Y ≤ inter U y ⊓ (Z ⊓ part U d'.1.support)) :
+    res F.obj h₁ (rcomp d.1.val y) = res F.obj h₂ (rcomp d'.1.val y) := by
+  rcases eq_or_ne d d' with rfl | hne
+  · rfl
+  · rcases hc d.2 d'.2 fun h ↦ hne (Subtype.ext h) with h | h <;>
+      rw [← h.2 y (inter_inf_part_le U h.1 y), res_res]
+
+/-- **Chains of partial primitives are bounded.** -/
 theorem PartialPrimitive.exists_ub {q : ℕ} {Z : Opens X} {e : RelCochain U F.obj (q + 1) Z}
     (c : Set (PartialPrimitive U F Z e))
-    (hc : IsChain (fun d d' : PartialPrimitive U F Z e => PartialPrimitive.Le U F d d') c) :
+    (hc : IsChain (fun d d' : PartialPrimitive U F Z e ↦ PartialPrimitive.Le U F d d') c) :
     ∃ ub, ∀ a ∈ c, PartialPrimitive.Le U F a ub := by
-  obtain ⟨A, hA⟩ : ∃ A : Set ι, ∀ i, i ∈ A ↔ ∃ d ∈ c, i ∈ d.support :=
-    ⟨{i | ∃ d ∈ c, i ∈ d.support}, fun _ => Iff.rfl⟩
-  have hsub : ∀ d : c, (d : PartialPrimitive U F Z e).support ⊆ A :=
-    fun d _ hi => (hA _).2 ⟨d, d.2, hi⟩
-  have hled : ∀ (d : c) {m : ℕ} (y : Fin (m + 1) → ι),
-      inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support) ≤
-        inter U y ⊓ (Z ⊓ part U A) := by
-    intro d m y
-    exact inter_inf_part_le U (hsub d) y
-  have hcov : ∀ {m : ℕ} (y : Fin m → ι), inter U y ⊓ (Z ⊓ part U A) ≤
-      ⨆ d : c, inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support) := by
-    intro m y
-    calc inter U y ⊓ (Z ⊓ part U A)
-        ≤ inter U y ⊓ (Z ⊓ ⨆ d : c, part U (d : PartialPrimitive U F Z e).support) := by
-          refine inf_le_inf_left _ (inf_le_inf_left _ (iSup₂_le fun i hi => ?_))
-          obtain ⟨d, hd, hid⟩ := (hA i).1 hi
-          exact (le_part U hid).trans
-            (le_iSup (fun d : c => part U (d : PartialPrimitive U F Z e).support) ⟨d, hd⟩)
-      _ = ⨆ d : c, inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support) := by
-          rw [inf_iSup_eq, inf_iSup_eq]
-  have hglue : ∀ y : Fin (q + 1) → ι,
-      ∃ t : ToType (F.obj.obj (op (inter U y ⊓ (Z ⊓ part U A)))), ∀ (d : c)
-        (hd : inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support) ≤
-          inter U y ⊓ (Z ⊓ part U A)),
-        res F.obj hd t = rcomp (d : PartialPrimitive U F Z e).val y := by
-    intro y
-    have hcompat : ∀ (d d' : c) (Y : Opens X)
-        (k₁ : Y ≤ inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support))
-        (k₂ : Y ≤ inter U y ⊓ (Z ⊓ part U (d' : PartialPrimitive U F Z e).support)),
-        res F.obj k₁ (rcomp (d : PartialPrimitive U F Z e).val y) =
-          res F.obj k₂ (rcomp (d' : PartialPrimitive U F Z e).val y) := by
-      intro d d' Y k₁ k₂
-      rcases eq_or_ne d d' with rfl | hne
-      · rfl
-      · rcases hc d.2 d'.2 (fun h => hne (Subtype.ext h)) with hdd | hdd <;>
-          rw [← hdd.2 y (inter_inf_part_le U hdd.1 y), res_res]
-    obtain ⟨t, ht⟩ := exists_res_eq_of_compatible' F
-      (fun d : c => inter U y ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support))
-      (fun d => hled d y) (hcov y)
-      (fun d => rcomp (d : PartialPrimitive U F Z e).val y) hcompat
-    exact ⟨t, fun d _ => ht d⟩
-  choose val hval using hglue
-  refine ⟨⟨A, rmk val, fun x hx => ?_⟩, fun a ha => ⟨fun _ hi => (hA _).2 ⟨a, ha, hi⟩,
-    fun y hy => ?_⟩⟩
-  · refine eq_of_res_eq' F
-      (fun d : c => inter U x ⊓ (Z ⊓ part U (d : PartialPrimitive U F Z e).support))
-      (fun d => hled d x) (hcov x) _ _ fun d => ?_
-    rw [res_rcomp_rd_of_res_eq U F (d : PartialPrimitive U F Z e).val (rmk val) (hled d)
-      (fun y => by rw [rcomp_rmk]; exact hval y d (hled d y)) x,
-      (d : PartialPrimitive U F Z e).isPrimitive x (inf_le_inf_left _ inf_le_left), res_res]
+  let A : Set ι := ⋃ d : c, d.1.support
+  have hsub (d : c) : d.1.support ⊆ A := Set.subset_iUnion (fun d : c ↦ d.1.support) d
+  have hle (d : c) {m : ℕ} (y : Fin (m + 1) → ι) :
+      inter U y ⊓ (Z ⊓ part U d.1.support) ≤ inter U y ⊓ (Z ⊓ part U A) :=
+    inter_inf_part_le U (hsub d) y
+  have hcov {m : ℕ} (y : Fin (m + 1) → ι) :
+      inter U y ⊓ (Z ⊓ part U A) ≤ ⨆ d : c, inter U y ⊓ (Z ⊓ part U d.1.support) := by
+    rw [part_iUnion, inf_iSup_eq, inf_iSup_eq]
+  choose val hval using fun y : Fin (q + 1) → ι ↦
+    exists_res_eq_of_compatible F (fun d : c ↦ inter U y ⊓ (Z ⊓ part U d.1.support))
+      (fun d ↦ hle d y) (hcov y) (fun d ↦ rcomp d.1.val y)
+      fun d d' _ ↦ PartialPrimitive.res_val_eq_of_isChain U F hc d d' y
+  refine ⟨⟨A, rmk val, fun x hx ↦ ?_⟩, fun a ha ↦ ⟨hsub ⟨a, ha⟩, fun y hy ↦ ?_⟩⟩
+  · refine eq_of_res_eq F (fun d : c ↦ inter U x ⊓ (Z ⊓ part U d.1.support))
+      (fun d ↦ hle d x) (hcov x) _ _ fun d ↦ ?_
+    rw [res_rcomp_rd_of_res_eq U F d.1.val (rmk val) (hle d)
+      (fun y ↦ by rw [rcomp_rmk]; exact hval y d) x,
+      d.1.isPrimitive x (inf_le_inf_left _ inf_le_left), res_res]
   · rw [rcomp_rmk]
-    exact hval y ⟨a, ha⟩ hy
+    exact hval y ⟨a, ha⟩
+
+/-- A relative cocycle of degree `q + 1` has a primitive over each member of the family: its
+components are those of the cocycle at the tuples with that index prefixed. -/
+private theorem exists_rcomp_rd_eq {q : ℕ} {Z : Opens X} {e : RelCochain U F.obj (q + 1) Z}
+    (he : rd e = 0) (α : ι) :
+    ∃ c : RelCochain U F.obj q (Z ⊓ U α), ∀ x,
+      rcomp (rd c) x = res F.obj (inf_le_inf_left _ inf_le_left) (rcomp e x) := by
+  have hle {m : ℕ} (y : Fin m → ι) : inter U y ⊓ (Z ⊓ U α) ≤ inter U (Fin.cons α y) ⊓ Z :=
+    le_inf ((inf_le_inf_left _ inf_le_right).trans (le_inter_cons U α y))
+      (inf_le_right.trans inf_le_left)
+  refine ⟨rmk fun y ↦ res F.obj (hle y) (rcomp e (Fin.cons α y)), fun x ↦ ?_⟩
+  have h := congrArg (res F.obj (hle x)) (res_rcomp_of_rd_eq_zero he α x)
+  rw [res_res, res_sum] at h
+  rw [rcomp_rd, h]
+  exact Finset.sum_congr rfl fun a _ ↦ by rw [res_zsmul, res_res, rcomp_rmk, res_res]
+
+/-- If the coboundaries of two relative cochains agree over a smaller open, then the difference of
+the two cochains is a cocycle there. -/
+private theorem exists_rd_eq_zero_of_res_eq {q : ℕ} {Z₁ Z₂ W : Opens X} (h₁ : W ≤ Z₁) (h₂ : W ≤ Z₂)
+    (s₁ : RelCochain U F.obj q Z₁) (s₂ : RelCochain U F.obj q Z₂)
+    (h : ∀ x, res F.obj (inf_le_inf_left _ h₁) (rcomp (rd s₁) x) =
+      res F.obj (inf_le_inf_left _ h₂) (rcomp (rd s₂) x)) :
+    ∃ δ : RelCochain U F.obj q W, rd δ = 0 ∧ ∀ y,
+      rcomp δ y + res F.obj (inf_le_inf_left _ h₂) (rcomp s₂ y) =
+        res F.obj (inf_le_inf_left _ h₁) (rcomp s₁ y) := by
+  let r₁ : RelCochain U F.obj q W := rmk fun y ↦ res F.obj (inf_le_inf_left _ h₁) (rcomp s₁ y)
+  let r₂ : RelCochain U F.obj q W := rmk fun y ↦ res F.obj (inf_le_inf_left _ h₂) (rcomp s₂ y)
+  have hr : rd r₁ = rd r₂ := rcochain_ext _ _ fun x ↦ by
+    rw [← res_rcomp_rd_of_res_eq U F r₁ s₁ (fun _ ↦ inf_le_inf_left _ h₁)
+      (fun y ↦ (rcomp_rmk (fun y ↦ res F.obj (inf_le_inf_left _ h₁) (rcomp s₁ y)) y).symm) x, h x,
+      res_rcomp_rd_of_res_eq U F r₂ s₂ (fun _ ↦ inf_le_inf_left _ h₂)
+      (fun y ↦ (rcomp_rmk (fun y ↦ res F.obj (inf_le_inf_left _ h₂) (rcomp s₂ y)) y).symm) x]
+  have hadd : r₁ - r₂ + r₂ = r₁ := sub_add_cancel _ _
+  refine ⟨r₁ - r₂, ?_, fun y ↦ ?_⟩
+  · have h := rd_add (r₁ - r₂) r₂
+    rwa [hadd, hr, right_eq_add] at h
+  · have h := rcomp_add (r₁ - r₂) r₂ y
+    rw [hadd, rcomp_rmk, rcomp_rmk] at h
+    exact h.symm
+
+/-- A partial primitive extends to one more member of the family if a primitive over that member
+agrees with it on the overlap. -/
+private theorem PartialPrimitive.exists_le_insert {q : ℕ} {Z : Opens X}
+    {e : RelCochain U F.obj (q + 1) Z} (d : PartialPrimitive U F Z e) (α : ι)
+    (c : RelCochain U F.obj q (Z ⊓ U α))
+    (hc : ∀ x, rcomp (rd c) x = res F.obj (inf_le_inf_left _ inf_le_left) (rcomp e x))
+    (hdc : ∀ (y : Fin (q + 1) → ι) (Y : Opens X) (h₁ : Y ≤ inter U y ⊓ (Z ⊓ part U d.support))
+      (h₂ : Y ≤ inter U y ⊓ (Z ⊓ U α)), res F.obj h₁ (rcomp d.val y) = res F.obj h₂ (rcomp c y)) :
+    ∃ d' : PartialPrimitive U F Z e, PartialPrimitive.Le U F d d' ∧ α ∈ d'.support := by
+  have h₁ {m : ℕ} (y : Fin (m + 1) → ι) : inter U y ⊓ (Z ⊓ part U d.support) ≤
+      inter U y ⊓ (Z ⊓ part U (insert α d.support)) :=
+    inter_inf_part_le U (Set.subset_insert _ _) y
+  have h₂ {m : ℕ} (y : Fin (m + 1) → ι) : inter U y ⊓ (Z ⊓ U α) ≤
+      inter U y ⊓ (Z ⊓ part U (insert α d.support)) :=
+    inf_le_inf_left _ (inf_le_inf_left _ (le_part U (Set.mem_insert α d.support)))
+  have hcov {m : ℕ} (y : Fin (m + 1) → ι) : inter U y ⊓ (Z ⊓ part U (insert α d.support)) ≤
+      inter U y ⊓ (Z ⊓ part U d.support) ⊔ inter U y ⊓ (Z ⊓ U α) := by
+    rw [part_insert, inf_sup_left, inf_sup_left, sup_comm]
+  choose g hg₁ hg₂ using fun y ↦ exists_res_eq_pair F (h₁ y) (h₂ y) (hcov y) _ _ (hdc y)
+  refine ⟨⟨insert α d.support, rmk g, fun x hx ↦ ?_⟩, ⟨Set.subset_insert _ _, fun y _ ↦ ?_⟩,
+    Set.mem_insert _ _⟩
+  · refine eq_of_res_eq_pair F (h₁ x) (h₂ x) (hcov x) _ _ ?_ ?_
+    · rw [res_rcomp_rd_of_res_eq U F d.val (rmk g) h₁ (fun y ↦ by rw [rcomp_rmk, hg₁]) x,
+        d.isPrimitive x (inf_le_inf_left _ inf_le_left), res_res]
+    · rw [res_rcomp_rd_of_res_eq U F c (rmk g) h₂ (fun y ↦ by rw [rcomp_rmk, hg₂]) x, hc, res_res]
+  · rw [rcomp_rmk, hg₁]
+
+/-- If relative cocycles of degree `q` extend, then a partial primitive of a cocycle of degree
+`q + 1` extends to every further member of the family. -/
+private theorem PartialPrimitive.exists_le_mem {Cls : Opens X → Prop} {q : ℕ}
+    (hext : CocycleExt U F Cls q) {Z : Opens X} {e : RelCochain U F.obj (q + 1) Z} (he : rd e = 0)
+    (d : PartialPrimitive U F Z e) (α : ι) (hZ : Cls (Z ⊓ U α))
+    (hd : Cls (Z ⊓ part U d.support ⊓ U α)) :
+    ∃ d' : PartialPrimitive U F Z e, PartialPrimitive.Le U F d d' ∧ α ∈ d'.support := by
+  obtain ⟨c, hc⟩ := exists_rcomp_rd_eq U F he α
+  have hle : Z ⊓ part U d.support ⊓ U α ≤ Z ⊓ U α := inf_le_inf_right _ inf_le_left
+  obtain ⟨δ, hδ, hδc⟩ := exists_rd_eq_zero_of_res_eq U F inf_le_left hle d.val c fun x ↦ by
+    rw [d.isPrimitive x (inf_le_inf_left _ inf_le_left), hc, res_res, res_res]
+  obtain ⟨f, hf, hfδ⟩ := hext _ _ hZ hd hle δ hδ
+  refine d.exists_le_insert U F α (c + f) (fun x ↦ by rw [rd_add, hf, add_zero, hc])
+    fun y Y k₁ k₂ ↦ ?_
+  have hY : Y ≤ inter U y ⊓ (Z ⊓ part U d.support ⊓ U α) :=
+    le_inf (k₁.trans inf_le_left)
+      (le_inf (k₁.trans inf_le_right) ((k₂.trans inf_le_right).trans inf_le_right))
+  have h := congrArg (res F.obj hY) (hδc y)
+  rw [← hfδ y (inf_le_inf_left _ hle), ← res_add, res_res, res_res] at h
+  exact h.symm.trans (congrArg _ ((add_comm _ _).trans (rcomp_add c f y).symm))
 
 /-! ### The Zorn step -/
 
 /-- **The Zorn step.** If relative Čech cocycles of degree `q` extend from a smaller open to a
-larger one, then every relative Čech cocycle `e` of degree `q + 1` is a coboundary over every
-open. By Zorn's lemma there is a maximal partial primitive of `e`; it is defined over the whole
-index set, because a partial primitive whose support misses an index `α` can be extended by
-`α`: over `U α` the cocycle identity provides the primitive `c₀` with components
-`e (α, y)`, the difference of the two primitives on the overlap is a cocycle of degree `q`,
-extending that cocycle by hypothesis corrects `c₀` so that it agrees with the given primitive
-on the overlap, and the two then glue. -/
+larger one, then every relative Čech cocycle of degree `q + 1` is a coboundary over every open. -/
 theorem vanishing_of_cocycleExt {Cls : Opens X → Prop}
     (hinf : ∀ {Z : Opens X}, Cls Z → ∀ α : ι, Cls (Z ⊓ U α))
     (hpart : ∀ {Z : Opens X}, Cls Z → ∀ A : Set ι, Cls (Z ⊓ part U A))
     {q : ℕ} (hext : CocycleExt U F Cls q) : Vanishing U F Cls q := by
-  intro Z hZcls e he
+  intro Z hZ e he
   obtain ⟨mx, hmx⟩ := exists_maximal_of_chains_bounded
-    (r := fun d d' : PartialPrimitive U F Z e => PartialPrimitive.Le U F d d')
-    (PartialPrimitive.exists_ub U F) fun hab hbd => PartialPrimitive.le_trans U F hab hbd
-  have hfull : ∀ α : ι, α ∈ mx.support := by
-    intro α
-    have hcons : ∀ {m : ℕ} (y : Fin m → ι),
-        inter U y ⊓ (Z ⊓ U α) ≤ inter U (Fin.cons α y) ⊓ Z := by
-      intro m y
-      exact le_inf ((inf_le_inf_left _ inf_le_right).trans (le_inter_cons U α y))
-        (inf_le_right.trans inf_le_left)
-    have hinter : ∀ {m : ℕ} (x : Fin (m + 1) → ι),
-        inter U x ⊓ (Z ⊓ U α) ≤ inter U x ⊓ Z := fun x => inf_le_inf_left _ inf_le_left
-    obtain ⟨c₀, hc₀⟩ : ∃ c₀ : RelCochain U F.obj q (Z ⊓ U α),
-        ∀ y, rcomp c₀ y = res F.obj (hcons y) (rcomp e (Fin.cons α y)) :=
-      ⟨rmk fun y => res F.obj (hcons y) (rcomp e (Fin.cons α y)), fun y => rcomp_rmk _ y⟩
-    have hdc₀ : ∀ x : Fin (q + 2) → ι, rcomp (rd c₀) x = res F.obj (hinter x) (rcomp e x) := by
-      intro x
-      have hid := congrArg (res F.obj (hcons x)) (res_rcomp_of_rd_eq_zero he α x)
-      rw [res_res, res_sum] at hid
-      rw [rcomp_rd, hid]
-      exact Finset.sum_congr rfl fun a _ => by rw [res_zsmul, res_res, hc₀, res_res]
-    have h₁ : ∀ {m : ℕ} (y : Fin (m + 1) → ι),
-        inter U y ⊓ (Z ⊓ part U mx.support ⊓ U α) ≤ inter U y ⊓ (Z ⊓ part U mx.support) :=
-      fun y => inf_le_inf_left _ inf_le_left
-    have h₂ : ∀ {m : ℕ} (y : Fin (m + 1) → ι),
-        inter U y ⊓ (Z ⊓ part U mx.support ⊓ U α) ≤ inter U y ⊓ (Z ⊓ U α) :=
-      fun y => inf_le_inf_left _ (le_inf (inf_le_left.trans inf_le_left) inf_le_right)
-    obtain ⟨δ, hδ⟩ : ∃ δ : RelCochain U F.obj q (Z ⊓ part U mx.support ⊓ U α),
-        ∀ y, rcomp δ y = res F.obj (h₁ y) (rcomp mx.val y) - res F.obj (h₂ y) (rcomp c₀ y) :=
-      ⟨rmk fun y => res F.obj (h₁ y) (rcomp mx.val y) - res F.obj (h₂ y) (rcomp c₀ y),
-        fun y => rcomp_rmk _ y⟩
-    have hδ0 : rd δ = 0 := by
-      refine rcochain_ext _ _ fun x => ?_
-      have hA₁ : ∀ a : Fin (q + 2), inter U x ⊓ (Z ⊓ part U mx.support ⊓ U α) ≤
-          inter U (x ∘ a.succAbove) ⊓ (Z ⊓ part U mx.support) :=
-        fun a => (inf_le_inf_right _ (inter_le_inter U x a.succAbove)).trans (h₁ _)
-      have hA₂ : ∀ a : Fin (q + 2), inter U x ⊓ (Z ⊓ part U mx.support ⊓ U α) ≤
-          inter U (x ∘ a.succAbove) ⊓ (Z ⊓ U α) :=
-        fun a => (inf_le_inf_right _ (inter_le_inter U x a.succAbove)).trans (h₂ _)
-      have key : ∀ a : Fin (q + 2), (-1 : ℤ) ^ (a : ℕ) •
-          res F.obj (inf_le_inf_right (Z ⊓ part U mx.support ⊓ U α)
-            (inter_le_inter U x a.succAbove)) (rcomp δ (x ∘ a.succAbove)) =
-          (-1 : ℤ) ^ (a : ℕ) • res F.obj (hA₁ a) (rcomp mx.val (x ∘ a.succAbove)) -
-            (-1 : ℤ) ^ (a : ℕ) • res F.obj (hA₂ a) (rcomp c₀ (x ∘ a.succAbove)) := by
-        intro a
-        rw [hδ, res_sub, res_res, res_res, smul_sub]
-      rw [rcomp_zero, rcomp_rd, Finset.sum_congr rfl fun a _ => key a, Finset.sum_sub_distrib,
-        ← res_rcomp_rd U F mx.val x (h₁ x) hA₁, ← res_rcomp_rd U F c₀ x (h₂ x) hA₂,
-        mx.isPrimitive x (inf_le_inf_left _ inf_le_left), hdc₀ x, res_res, res_res, sub_self]
-    obtain ⟨f, hf0, hfres⟩ := hext (Z ⊓ U α) (Z ⊓ part U mx.support ⊓ U α)
-      (hinf hZcls α) (hinf (hpart hZcls mx.support) α)
-      (le_inf (inf_le_left.trans inf_le_left) inf_le_right) δ hδ0
-    have hγ : ∀ y : Fin (q + 1) → ι,
-        res F.obj (h₂ y) (rcomp (c₀ + f) y) = res F.obj (h₁ y) (rcomp mx.val y) := by
-      intro y
-      rw [rcomp_add, res_add, hfres y (h₂ y), hδ]
-      abel
-    have hk₁ : ∀ {m : ℕ} (y : Fin (m + 1) → ι), inter U y ⊓ (Z ⊓ part U mx.support) ≤
-        inter U y ⊓ (Z ⊓ part U (insert α mx.support)) :=
-      fun y => inter_inf_part_le U (Set.subset_insert _ _) y
-    have hk₂ : ∀ {m : ℕ} (y : Fin (m + 1) → ι), inter U y ⊓ (Z ⊓ U α) ≤
-        inter U y ⊓ (Z ⊓ part U (insert α mx.support)) :=
-      fun y => inf_le_inf_left _ (inf_le_inf_left _ (le_part U (Set.mem_insert α mx.support)))
-    have hcover : ∀ {m : ℕ} (y : Fin m → ι),
-        inter U y ⊓ (Z ⊓ part U (insert α mx.support)) ≤
-          inter U y ⊓ (Z ⊓ part U mx.support) ⊔ inter U y ⊓ (Z ⊓ U α) := by
-      intro m y
-      rw [part_insert, inf_sup_left, inf_sup_left]
-      exact le_of_eq (sup_comm _ _)
-    have hglue : ∀ y : Fin (q + 1) → ι,
-        ∃ t : ToType (F.obj.obj (op (inter U y ⊓ (Z ⊓ part U (insert α mx.support))))),
-          res F.obj (hk₁ y) t = rcomp mx.val y ∧ res F.obj (hk₂ y) t = rcomp (c₀ + f) y := by
-      intro y
-      refine exists_res_eq_pair F (hk₁ y) (hk₂ y) (hcover y) _ _ fun Y j₁ j₂ => ?_
-      have hY : Y ≤ inter U y ⊓ (Z ⊓ part U mx.support ⊓ U α) :=
-        le_inf (j₁.trans inf_le_left)
-          (le_inf (j₁.trans inf_le_right) ((j₂.trans inf_le_right).trans inf_le_right))
-      calc res F.obj j₁ (rcomp mx.val y)
-          = res F.obj hY (res F.obj (h₁ y) (rcomp mx.val y)) := (res_res F.obj hY (h₁ y) _).symm
-        _ = res F.obj hY (res F.obj (h₂ y) (rcomp (c₀ + f) y)) := by rw [hγ y]
-        _ = res F.obj j₂ (rcomp (c₀ + f) y) := res_res F.obj hY (h₂ y) _
-    choose gl hgl₁ hgl₂ using hglue
-    refine (hmx ⟨insert α mx.support, rmk gl, fun x hx => ?_⟩
-      ⟨Set.subset_insert _ _, fun y hy => ?_⟩).1 (Set.mem_insert α mx.support)
-    · refine eq_of_res_eq_pair F (hk₁ x) (hk₂ x) (hcover x) _ _ ?_ ?_
-      · rw [res_rcomp_rd_of_res_eq U F mx.val (rmk gl) hk₁
-          (fun y => by rw [rcomp_rmk]; exact hgl₁ y) x,
-          mx.isPrimitive x (inf_le_inf_left _ inf_le_left), res_res]
-      · rw [res_rcomp_rd_of_res_eq U F (c₀ + f) (rmk gl) hk₂
-          (fun y => by rw [rcomp_rmk]; exact hgl₂ y) x, rd_add, hf0, add_zero, hdc₀ x, res_res]
-    · rw [rcomp_rmk]
-      exact hgl₁ y
+    (r := fun d d' : PartialPrimitive U F Z e ↦ PartialPrimitive.Le U F d d')
+    (PartialPrimitive.exists_ub U F) (PartialPrimitive.le_trans U F)
+  have hfull (α : ι) : α ∈ mx.support := by
+    obtain ⟨d, hd, hα⟩ := mx.exists_le_mem U F hext he α (hinf hZ α) (hinf (hpart hZ _) α)
+    exact (hmx d hd).1 hα
   have hsupp : part U mx.support = ⨆ i, U i := by
     rw [Set.eq_univ_of_forall hfull]
     exact part_univ U
@@ -741,15 +635,12 @@ theorem vanishing_of_cocycleExt {Cls : Opens X → Prop}
     refine le_inf inf_le_left (le_inf inf_le_right ?_)
     rw [hsupp]
     exact inf_le_left.trans (inter_le_iSup U y)
-  refine ⟨rmk fun y => res F.obj (hb y) (rcomp mx.val y), rcochain_ext _ _ fun x => ?_⟩
-  rw [← res_rcomp_rd_of_res_eq U F (rmk fun y => res F.obj (hb y) (rcomp mx.val y)) mx.val hb
-      (fun y => (rcomp_rmk (fun y => res F.obj (hb y) (rcomp mx.val y)) y).symm) x,
+  refine ⟨rmk fun y ↦ res F.obj (hb y) (rcomp mx.val y), rcochain_ext _ _ fun x ↦ ?_⟩
+  rw [← res_rcomp_rd_of_res_eq U F (rmk fun y ↦ res F.obj (hb y) (rcomp mx.val y)) mx.val hb
+      (fun y ↦ (rcomp_rmk (fun y ↦ res F.obj (hb y) (rcomp mx.val y)) y).symm) x,
     mx.isPrimitive x (inf_le_inf_left _ inf_le_left), res_res, res_id]
 
-/-- **Vanishing of the relative Čech cohomology of a flasque sheaf in positive degrees.** By
-induction on the degree: cocycles of degree `0` extend by gluing and flasqueness, which gives
-the vanishing in degree `1` by the Zorn step; and each further degree of vanishing lets the
-cocycles of that degree be extended, which gives the vanishing one degree up. -/
+/-- **Vanishing of the relative Čech cohomology of a flasque sheaf in positive degrees.** -/
 theorem vanishing {Cls : Opens X → Prop}
     (hinf : ∀ {Z : Opens X}, Cls Z → ∀ α : ι, Cls (Z ⊓ U α))
     (hpart : ∀ {Z : Opens X}, Cls Z → ∀ A : Set ι, Cls (Z ⊓ part U A))
@@ -760,15 +651,15 @@ theorem vanishing {Cls : Opens X → Prop}
 
 /-- **Vanishing of the relative Čech cohomology of a flasque sheaf in positive degrees**, at the
 trivial class of relative opens. -/
-theorem vanishing_isFlasque [F.IsFlasque] (q : ℕ) : Vanishing U F (fun _ => True) q :=
-  vanishing U F (fun _ _ => trivial) (fun _ _ => trivial) (extends_of_isFlasque U F _) q
+theorem vanishing_isFlasque [F.IsFlasque] (q : ℕ) : Vanishing U F (fun _ ↦ True) q :=
+  vanishing U F (fun _ _ ↦ trivial) (fun _ _ ↦ trivial) (extends_of_isFlasque U F _) q
 
 /-! ### The Čech complex of the sheaf itself -/
 
 /-- Restricting to the whole space does nothing: `shrink P ⊤` is isomorphic to `P`. -/
 def shrinkTopIso : shrink P ⊤ ≅ P :=
-  NatIso.ofComponents (fun W => P.mapIso (eqToIso (congrArg op (inf_top_eq (unop W)))))
-    (fun f => by
+  NatIso.ofComponents (fun W ↦ P.mapIso (eqToIso (congrArg op (inf_top_eq (unop W)))))
+    (fun f ↦ by
       dsimp [shrink]
       rw [← P.map_comp, ← P.map_comp]
       exact congrArg P.map (Quiver.Hom.unop_inj (Subsingleton.elim _ _)))

@@ -6,23 +6,68 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageHigherRank
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModuleCoherent
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.IdealSupport
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.IntegralNoetherian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardSupport
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ClosedImmersionPushforward
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Bounded
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.SingleModule
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
 import Preliminaries.DerivedCategories.FinitelyBuilt
+import Preliminaries.ModulesOnSites.LocallyBijective
+import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
 import Preliminaries.MoreOnAlgebra.DerivedCategory.Bridge.Basic
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import SchemeTheory.GroupoidSchemes.InvariantSubobject
+import SchemeTheory.Schemes.IdealSheafComapMul
 import TriangulatedCategories.TStructure.CohomologyDevissage
 
 /-!
@@ -63,8 +108,6 @@ namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
@@ -117,7 +160,7 @@ private theorem exists_ideal_not_prop (hX : IsNoetherianSpace X) {T : Set (Pts X
         ((modulePushforward B S hS i).obj I.1.toSheafOfModules)) := by
   have := supportedModules_isSerreClass B S hS X T
   obtain ⟨n, G, hG, hzero, hiso, -, hstep⟩ :=
-    hasIdealDevissage_of_isCoherent B S hS B.contains_terminal X hX M hM
+    hasIdealDevissage_of_isCoherent B S hS X hX M hM
   by_contra hc
   push Not at hc
   let e : (G (Fin.last n) : Space.Modules.{u, u} B S hS X.1 X.2) ≅ M := asIso (G (Fin.last n)).arrow
@@ -201,7 +244,8 @@ theorem exists_isIntegralSpace_not_structureSheafPushforward (hX : IsNoetherianS
   have hie := isClosedEmbedding_ptsMap_of_isClosedImmersion i hi
   have hI : I.1 ≠ ⊥ := fun h₀ ↦ hIP <| P.prop_of_isZero <|
     (DerivedCategory.singleFunctor _ 0).map_isZero <|
-      isZero_modulePushforward_of_isZero B S hS _ X i <| by
+      have := modulePushforward_additive B S hS i
+      Functor.map_isZero (modulePushforward B S hS i) <| by
         rw [h₀]
         exact SheafOfModules.Submodule.isZero_toSheafOfModules_bot _
   -- the support of `i_* I` is `|W|`, and it is `T` by minimality

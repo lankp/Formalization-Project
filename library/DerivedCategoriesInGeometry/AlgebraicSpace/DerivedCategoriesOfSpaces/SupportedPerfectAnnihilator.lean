@@ -2,10 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedPerfectAnnihilator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedPerfectGenerator
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedSheafHomQuasicoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompactQcqs
@@ -13,44 +39,27 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsUnitCompact
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleAdjunction
 public import Preliminaries.CohomologyOnSites.DerivedTensor.UnitLeftIso
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.CartesianObjectsTriangulatedSubcategory
+public import Preliminaries.Injectives.DerivedCategory.LocallySmall
 public import Preliminaries.DerivedCategories.LocallySmallCompactFactorization
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A perfect complex annihilating a morphism into an object supported on a closed subset
+# Perfect complexes that annihilate a morphism to a complex with support
 
-Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S`, `T ⊆ |X|` a
-closed subset with quasi-compact complement `U`, and `α : P ⟶ E` a morphism of `D_QCoh(𝒪_X)` with
-`E` supported on `T`, where either `P` is perfect, or `P` is pseudo-coherent and `E` is bounded
-below. Stacks 0AEE says that there is a perfect complex `I` with a map `I ⟶ 𝒪_X[0]` such that
-`I ⊗^L P ⟶ 𝒪_X[0] ⊗^L P = P ⟶ E` is zero and `I|_U ⟶ 𝒪_U[0]` is an isomorphism.
-
-## The proof
-
-This is the source's proof. `K = R𝓗om(P, E)` lies in `D_QCoh(𝒪_X)` (Stacks 0A8A) and is supported
-on `T`: for `P` perfect, `K ≅ P^∨ ⊗^L E` (Stacks 08JJ) and its restriction to `U` is
-`P^∨|_U ⊗^L E|_U = 0` (Stacks 07A4); for `P` pseudo-coherent and `E` with no cohomology below `b`,
-the `n`-th cohomology sheaf of `K` is that of `R𝓗om(Q, E)` for a perfect `Q ⟶ P` approximating
-`P` above degree `b - n - 1` (Stacks 08HP), and the perfect case applies to `Q`. By the tensor–Hom
-adjunction (Stacks 08J8) `α` is a morphism `α' : 𝒪_X[0] ⟶ K`.
-
-Let `G` be a perfect generator of `D_{QCoh,T}(𝒪_X)` (Stacks 0AEC). It is compact in `D_QCoh(𝒪_X)`
-(Stacks 09M8), and `D_{QCoh,T}(𝒪_X)` is the kernel of the restriction `D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_U)`,
-an exact left adjoint. The categorical core
-`CategoryTheory.Pretriangulated.exists_distTriang_comp_eq_zero_of_isZero_of_locallySmall` (Stacks
-09SN, 094A and 09SP, through Neeman's factorization) applied to the compact object `𝒪_X[0]` gives a
-distinguished triangle `I ⟶ 𝒪_X[0] ⟶ Q ⟶ I[1]` with `Q` compact and zero on `U` and `I ⟶ K` zero.
-Then `I` is compact, hence perfect (Stacks 09M8), `I|_U ⟶ 𝒪_U[0]` is an isomorphism, and
-`I ⊗^L P ⟶ E` is zero, being the transpose of `I ⟶ K`.
+Let `X` be a quasi-compact quasi-separated algebraic space, `T` a closed subset of `|X|` with
+quasi-compact complement `U`, and `α : P ⟶ E` a morphism in `D_QCoh(𝒪_X)` with `E` supported on `T`.
+Suppose that `P` is perfect, or that `P` is pseudo-coherent and `E` bounded below. Then `RHom(P, E)`
+is supported on `T`, and `α` corresponds to a morphism `𝒪_X ⟶ RHom(P, E)`. The category
+`D_QCoh,T(𝒪_X)` has a perfect generator. So there is a morphism `I ⟶ 𝒪_X` from a perfect complex
+that is an isomorphism over `U` and whose composite with `𝒪_X ⟶ RHom(P, E)` is zero.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect` and
+* `AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect`,
   `AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPseudoCoherent`:
-  `R𝓗om(P, E)` is supported on `T`.
-* `AlgebraicGeometry.Space.exists_isPerfect_comp_tensor_eq_zero_of_cohomologySupportedOn`:
-  **Stacks 0AEE**.
+  `RHom(P, E)` is supported on `T`.
+* `AlgebraicGeometry.Space.exists_isPerfect_comp_tensor_eq_zero_of_cohomologySupportedOn`: the
+  theorem.
 
 ## References
 
@@ -72,9 +81,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
@@ -84,14 +90,26 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 
 attribute [local instance] pointTopology
 
-/-- **The left unit constraint of the derived tensor product of an algebraic space**:
-`𝒪_X[0] ⊗^L P ≅ P`. -/
+/-- The isomorphism `𝒪_X ⊗^L P ≅ P`. -/
 def smallEtaleDerivedTensorUnitLeftIso (X : AlgebraicSpaces B S hS)
     (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
     (((smallEtaleDerivedTensorProduct B S hS X).tensor).obj (unitDerived X)).obj P ≅ P :=
   (smallEtaleDerivedTensorProduct B S hS X).unitLeftIso P
 
-/-- Restricting to the open subspace with points `Tᶜ` kills `E` iff `E` is supported on `T`. -/
+/-- Let `X` be quasi-separated and `T` a closed subset of `|X|` with quasi-compact complement. The
+inclusion of the open subspace with points `|X| ∖ T` is quasi-compact. -/
+private theorem isQuasiCompact_ι_of_isCompact_compl (X : AlgebraicSpaces B S hS)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ) :
+    IsQuasiCompact B S hS
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι :=
+  isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs
+    (isQuasiCompactSpace_of_isCompact_range B S hS X.2
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).2
+      (by rwa [range_openSubspacesOrderIso_symm B S hS X.1 X.2 T hT])) _
+
+/-- The restriction of `E` to the complement of `T` is zero if and only if `E` is supported on `T`.
+-/
 private theorem isZero_etaleModulePullback_openSubspaceHom_iff (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
@@ -110,7 +128,7 @@ private theorem isZero_etaleModulePullback_openSubspaceHom_iff (X : AlgebraicSpa
   have h' := cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS _ _ _ h
   rwa [hrange, compl_compl] at h'
 
-/-- **`R𝓗om(P, E)` is supported on `T` when `P` is perfect and `E` is supported on `T`.** -/
+/-- If `P` is perfect and `E` is supported on `T`, then `RHom(P, E)` is supported on `T`. -/
 theorem cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T)
     (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -140,57 +158,150 @@ theorem cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect (X : Algebr
       Lj.mapIso (smallEtaleDerivedSheafHomIsoTensorDual B S hS X P E hP))
   exact (hiff _).1 hK0
 
-/-- **`R𝓗om(P, E)` is supported on `T` when `P` is pseudo-coherent and `E` is bounded below and
-supported on `T`**, on a quasi-compact and quasi-separated algebraic space: here `E` has no
-cohomology below `b`. -/
+/-- Let `X` be quasi-compact and quasi-separated. If `P` is pseudo-coherent and `E` is bounded below
+and supported on `T`, then `RHom(P, E)` is supported on `T`. -/
 theorem cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPseudoCoherent
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T)
-    (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hPq : QcohDerived B S hS X P)
+    (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent P)
     (hE : CohomologySupportedOn B S hS X.1 X.2 T E) (b : ℤ) (hb : E.IsGE b) :
     CohomologySupportedOn B S hS X.1 X.2 T
       (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E) := by
   intro n
   let G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Set.univᶜ, isClosed_univ.isOpen_compl⟩
-  have hGqc : IsQuasiCompactSpace B S hS G.1.toFunctor :=
-    isQuasiCompactSpace_of_isCompact_range B S hS X.2 G.2 (by
-      rw [range_openSubspacesOrderIso_symm B S hS X.1 X.2 Set.univ isClosed_univ,
-        Set.compl_univ]
-      exact isCompact_empty)
   have hG : IsQuasiCompact B S hS G.1.ι :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs hGqc G.1.ι
-  obtain ⟨r, hr⟩ := approximationByPerfectComplexes_of_qcqs B S hS B.contains_terminal X.1 X.2
+    isQuasiCompact_ι_of_isCompact_compl B S hS X hXqs Set.univ isClosed_univ (by simp)
+  obtain ⟨r, hr⟩ := approximationByPerfectComplexes_of_qcqs B S hS X.1 X.2
     hXqc hXqs Set.univ isClosed_univ hG
   have hPm : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom P (b - n - 1 - r) := by
     obtain ⟨K, hK, e⟩ := hP
     exact ⟨K, hK (b - n - 1 - r), e⟩
-  obtain ⟨Q, hQ, -, a, hiso, hepi⟩ := hr ⟨P, hPq⟩ (b - n - 1) hPm
+  obtain ⟨Q, hQ, -, a, hiso, hepi⟩ := hr ⟨P, derivedCategoryB_of_isPseudoCoherent B S hS _ _ P hP⟩
+    (b - n - 1) hPm
     (fun _ _ => Set.subset_univ _)
   have hn := isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation X a
-    (b - n - 1) hiso hepi E b n hb (by omega)
+    (b - n - 1) hiso hepi E b n hb (by clear * -; lia)
   exact (supportOfSheaf_eq_of_iso B S hS X (@asIso _ _ _ _ _ hn)).le.trans
     (cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect B S hS X T hT Q E hQ hE n)
 
-/-- **Stacks 0AEE.** Let `S` be a scheme, `X` a quasi-compact and quasi-separated algebraic space
-over `S`, and `T ⊆ |X|` a closed subset whose complement `U` is quasi-compact. Let `α : P ⟶ E` be a
-morphism of `D_QCoh(𝒪_X)` with `E` supported on `T`, where either (1) `P` is perfect, or (2) `P`
-is pseudo-coherent and `E` is bounded below. Then there are a perfect complex `I` of
-`𝒪_X`-modules and a map `u : I ⟶ 𝒪_X[0]` such that `u|_U : I|_U ⟶ 𝒪_U[0]` is an isomorphism and
-`I ⊗^L P ⟶ 𝒪_X[0] ⊗^L P ≅ P ⟶ E` is zero.
+/-- Let `G` be in `D_QCoh(𝒪_X)`. If an object `E` of `D(𝒪_X)` with `Hom(G[n], E) = 0` for all `n` is
+zero, then so is an object `E` of `D_QCoh(𝒪_X)` with `Hom(G[n], E) = 0` for all `n`. -/
+private theorem isZero_of_forall_hom_shift_eq_zero {X : AlgebraicSpaces B S hS}
+    (G E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (h : (∀ (n : ℤ) (g : G.obj⟦n⟧ ⟶ E.obj), g = 0) → IsZero E.obj)
+    (hG : ∀ (n : ℤ) (g : G⟦n⟧ ⟶ E), g = 0) : IsZero E := by
+  let ι := ObjectProperty.ι (QcohDerived B S hS X)
+  have hι : ι.FullyFaithful := ObjectProperty.fullyFaithfulι _
+  refine IsZero.of_full_of_faithful_of_isZero ι _ (h fun n g => ?_)
+  rw [← cancel_epi ((ι.commShiftIso n).hom.app G), comp_zero,
+    ← hι.map_preimage ((ι.commShiftIso n).hom.app G ≫ g), hG n (hι.preimage _), Functor.map_zero]
 
-`U` is the open subspace of `X` with `|U| = |X| ∖ T`, and `(-)|_U` the restriction along its
-inclusion; `E` supported on `T` means that every cohomology sheaf of `E` is supported on `T`
-(`AlgebraicGeometry.Space.CohomologySupportedOn`, Stacks 08GF); `E` bounded below means that its
-cohomology sheaves vanish in all sufficiently negative degrees. -/
+/-- Let `P` be perfect, or `P` pseudo-coherent and `E` bounded below. If `E` in `D_QCoh(𝒪_X)` is
+supported on `T`, then `RHom(P, E)` is in `D_QCoh(𝒪_X)` and supported on `T`. -/
+private theorem qcohDerived_and_cohomologySupportedOn_smallEtaleDerivedSheafHom
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    {P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    (hEq : QcohDerived B S hS X E)
+    (hEs : CohomologySupportedOn B S hS X.1 X.2 T E)
+    (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∨
+      ((smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent P ∧
+        DerivedCategoryB.IsBoundedBelow E)) :
+    QcohDerived B S hS X (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E) ∧
+      CohomologySupportedOn B S hS X.1 X.2 T
+        (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E) := by
+  rcases h with hP | ⟨hP, b, hb⟩
+  · exact ⟨qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect X P E hP hEq,
+      cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect B S hS X T hT P E hP hEs⟩
+  · exact ⟨qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent X P E hP ⟨⟨b, hb⟩, hEq⟩,
+      cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPseudoCoherent B S hS X hXqc hXqs T hT P
+        E hP hEs b ((DerivedCategory.isGE_iff E b).2 fun i hi => hb i hi)⟩
+
+/-- Let `G` be right adjoint to `- ⊗ P`, and let `u : I ⟶ 𝒪_X` and `β : 𝒪_X ⊗ P ⟶ E`. If the
+composite of `u` with the morphism `𝒪_X ⟶ G(E)` adjoint to `β` is zero, then `I ⊗ P ⟶ 𝒪_X ⊗ P ⟶ E`
+is zero. -/
+private theorem tensor_map_app_comp_eq_zero (X : AlgebraicSpaces B S hS)
+    {I P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    {G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    (adj : (smallEtaleDerivedTensorProduct B S hS X).tensor.flip.obj P ⊣ G) (u : I ⟶ unitDerived X)
+    (β : ((smallEtaleDerivedTensorProduct B S hS X).tensor.flip.obj P).obj (unitDerived X) ⟶ E)
+    (hu : u ≫ adj.homEquiv _ _ β = 0) :
+    ((smallEtaleDerivedTensorProduct B S hS X).tensor.map u).app P ≫ β = 0 := by
+  have hF0 : ((smallEtaleDerivedTensorProduct B S hS X).tensor.flip.obj P).map
+      (0 : I ⟶ I) = 0 := by
+    let := (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShiftFlipObj P
+    have := (smallEtaleDerivedTensorProduct B S hS X).exact_left P
+    exact Functor.map_zero _ _ _
+  have h0 : u ≫ adj.homEquiv _ _ β = (0 : I ⟶ I) ≫ (0 : I ⟶ G.obj E) := hu.trans comp_zero.symm
+  rw [← (adj.homEquiv _ _).symm_apply_apply β]
+  exact (adj.homEquiv_naturality_left_symm u _).symm.trans <|
+    (congrArg (adj.homEquiv _ _).symm h0).trans <|
+      (adj.homEquiv_naturality_left_symm _ _).trans <|
+        (congrArg (· ≫ (adj.homEquiv _ _).symm (0 : I ⟶ G.obj E)) hF0).trans zero_comp
+
+/-- Let `T` be a closed subset of `|X|` with quasi-compact complement `U`, and `K` in `D_QCoh(𝒪_X)`
+supported on `T`. For every `a : 𝒪_X ⟶ K` there is a morphism `u : I ⟶ 𝒪_X` from a perfect complex
+that is an isomorphism over `U` and for which `a ∘ u` is zero. -/
+private theorem exists_isPerfect_comp_eq_zero_of_cohomologySupportedOn
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hK : CohomologySupportedOn B S hS X.1 X.2 T K.obj) (a : unitDerived X ⟶ K.obj) :
+    ∃ (I : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (u : I ⟶ unitDerived X),
+      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect I ∧
+      IsIso ((etaleModulePullback.{u, u} B S hS
+          (openSubspaceHom B S hS
+            ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1
+            ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).2)
+          (isEtale_openSubspaceHom B S hS _ _)).mapDerivedCategory.map u) ∧ u ≫ a = 0 := by
+  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+  let G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
+  let j := openSubspaceHom B S hS G.1 G.2
+  have hj : IsEtale B S hS j.hom := isEtale_openSubspaceHom B S hS G.1 G.2
+  have hiff := isZero_etaleModulePullback_openSubspaceHom_iff B S hS X T hT
+  have hjqc : IsQuasiCompact B S hS j.hom :=
+    isQuasiCompact_ι_of_isCompact_compl B S hS X hXqs T hT hTc
+  let L := quasicoherentDerivedEtalePullback B S hS j hj
+  have : L.IsLeftAdjoint := (quasicoherentDerivedEtaleAdjunction B S hS j hj hjqc
+    (isQuasiSeparated_of_mono B S hS G.1.ι inferInstance)).isLeftAdjoint
+  have hL (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+      (hE : CohomologySupportedOn B S hS X.1 X.2 T E.obj) : IsZero (L.obj E) :=
+    IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ ((hiff E.obj).2 hE)
+  obtain ⟨P₀, hP₀, hP₀q, hP₀s, hdet⟩ :=
+    exists_isPerfect_generator_of_supported B S hS X hXqc hXqs T hT hTc
+  have hc := isCompactObject_unitQuasicoherent_of_qcqs X hXqc hXqs
+  obtain ⟨I, Z, u, v, w, hTr, hZc, hZL, hu⟩ :=
+    exists_distTriang_comp_eq_zero_of_isZero_of_locallySmall L ⟨P₀, hP₀q⟩
+      (isCompactObject_of_isPerfect X hXqc hXqs ⟨P₀, hP₀q⟩ hP₀) (hL ⟨P₀, hP₀q⟩ hP₀s)
+      (fun E hE => isZero_of_forall_hom_shift_eq_zero B S hS _ E
+        (hdet E ((hiff E.obj).1 ((ObjectProperty.ι _).map_isZero hE))).2) hc (hL K hK)
+      (ObjectProperty.homMk a : unitQuasicoherent X.2 ⟶ K)
+  have hI : IsCompactObject.{u} I := isCompactObject_of_iso
+    ((shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by simp)).app I).symm
+    (isCompactObject_shift (isCompactObject_obj₃ _ (rot_of_distTriang _ hTr) hc hZc) (-1))
+  have hLu : IsIso (L.map u) :=
+    (Triangle.isZero₃_iff_isIso₁ _ (L.map_distinguished _ hTr)).1 hZL
+  exact ⟨I.obj, u.hom, isPerfect_of_isCompactObject X hXqs I hI,
+    (inferInstance : IsIso ((ObjectProperty.ι _).map (L.map u))), congrArg (fun f => f.hom) hu⟩
+
+/-- Let `X` be a quasi-compact quasi-separated algebraic space, `T` a closed subset of `|X|` with
+quasi-compact complement `U`, and `α : P ⟶ E` a morphism in `D_QCoh(𝒪_X)` with `E` supported on `T`.
+Suppose that `P` is perfect, or that `P` is pseudo-coherent and `E` bounded below. Then there is a
+morphism `I ⟶ 𝒪_X` from a perfect complex that is an isomorphism over `U` and for which `I ⊗^L P ⟶ P
+⟶ E` is zero. -/
 @[stacks 0AEE]
 theorem exists_isPerfect_comp_tensor_eq_zero_of_cohomologySupportedOn
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
     {P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
-    (hPq : QcohDerived B S hS X P) (hEq : QcohDerived B S hS X E) (α : P ⟶ E)
+    (hEq : QcohDerived B S hS X E) (α : P ⟶ E)
     (hEs : CohomologySupportedOn B S hS X.1 X.2 T E)
     (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∨
       ((smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent P ∧
@@ -204,86 +315,13 @@ theorem exists_isPerfect_comp_tensor_eq_zero_of_cohomologySupportedOn
           (isEtale_openSubspaceHom B S hS _ _)).mapDerivedCategory.map u) ∧
       ((smallEtaleDerivedTensorProduct B S hS X).tensor.map u).app P ≫
         (smallEtaleDerivedTensorUnitLeftIso B S hS X P).hom ≫ α = 0 := by
-  have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
-  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
-  let G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
-  let j := openSubspaceHom B S hS G.1 G.2
-  have hj : IsEtale B S hS j.hom := isEtale_openSubspaceHom B S hS G.1 G.2
-  have hiff := isZero_etaleModulePullback_openSubspaceHom_iff B S hS X T hT
-  have hGqc : IsQuasiCompactSpace B S hS G.1.toFunctor :=
-    isQuasiCompactSpace_of_isCompact_range B S hS X.2 G.2 (by
-      rw [range_openSubspacesOrderIso_symm B S hS X.1 X.2 T hT]; exact hTc)
-  have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs hGqc G.1.ι
-  have hjqs : IsQuasiSeparated B S hS j.hom :=
-    isQuasiSeparated_of_mono B S hS G.1.ι inferInstance
-  let L := quasicoherentDerivedEtalePullback B S hS j hj
-  have : L.IsLeftAdjoint :=
-    (quasicoherentDerivedEtaleAdjunction B S hS j hj hjqc hjqs).isLeftAdjoint
-  let ι := ObjectProperty.ι (QcohDerived B S hS X)
-  have hι : ι.FullyFaithful := ObjectProperty.fullyFaithfulι _
-  obtain ⟨P₀, hP₀, hP₀q, hP₀s, hdet⟩ :=
-    exists_isPerfect_generator_of_supported B S hS X hXqc hXqs T hT hTc
-  let G₀ : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := ⟨P₀, hP₀q⟩
-  have hG₀c : IsCompactObject.{u} G₀ := isCompactObject_of_isPerfect X hXqc hXqs G₀ hP₀
-  have hLG₀ : IsZero (L.obj G₀) :=
-    IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ ((hiff P₀).2 hP₀s)
-  have hdet' : ∀ E' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsZero (L.obj E') →
-      (∀ (n : ℤ) (g : G₀⟦n⟧ ⟶ E'), g = 0) → IsZero E' := by
-    intro E' hE' hG
-    refine IsZero.of_full_of_faithful_of_isZero ι _ ((hdet E'
-      ((hiff E'.obj).1 ((ObjectProperty.ι _).map_isZero hE'))).2 fun n g => ?_)
-    have h0 := hG n (hι.preimage ((ι.commShiftIso n).hom.app G₀ ≫ g))
-    have h1 : (ι.commShiftIso n).hom.app G₀ ≫ g = 0 := by
-      rw [← hι.map_preimage ((ι.commShiftIso n).hom.app G₀ ≫ g), h0, Functor.map_zero]
-    rwa [← cancel_epi ((ι.commShiftIso n).hom.app G₀), comp_zero]
-  let K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
-    ⟨((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E, by
-      rcases h with hP | ⟨hP, hb⟩
-      · exact qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect X P E hP hEq
-      · exact qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent X P E hP
-          ⟨hb, hEq⟩⟩
-  have hKs : CohomologySupportedOn B S hS X.1 X.2 T K.obj := by
-    rcases h with hP | ⟨hP, ⟨b, hb⟩⟩
-    · exact cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPerfect B S hS X T hT P E hP hEs
-    · exact cohomologySupportedOn_smallEtaleDerivedSheafHom_of_isPseudoCoherent B S hS X hXqc
-        hXqs T hT P E hPq hP hEs b ((DerivedCategory.isGE_iff E b).2 fun i hi => hb i hi)
-  have hLK : IsZero (L.obj K) :=
-    IsZero.of_full_of_faithful_of_isZero (ObjectProperty.ι _) _ ((hiff K.obj).2 hKs)
-  let adj := smallEtaleDerivedTensorSheafHomAdjunction B S hS X P
-  let α₀ : unitDerived X ⟶ K.obj :=
-    adj.homEquiv _ _ ((smallEtaleDerivedTensorUnitLeftIso B S hS X P).hom ≫ α)
-  let c : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := unitQuasicoherent X.2
-  have hc : IsCompactObject.{u} c :=
-    isCompactObject_unitQuasicoherent_of_qcqs B.contains_terminal X hXqc hXqs
-  obtain ⟨I, Z, u, v, w, hTr, hZc, hZL, hu⟩ :=
-    exists_distTriang_comp_eq_zero_of_isZero_of_locallySmall L G₀ hG₀c hLG₀ hdet' hc hLK
-      (ObjectProperty.homMk α₀ : c ⟶ K)
-  have hIc : IsCompactObject.{u} I := by
-    have h1 : IsCompactObject.{u} (I⟦(1 : ℤ)⟧) :=
-      isCompactObject_obj₃ _ (rot_of_distTriang _ hTr) hc hZc
-    exact isCompactObject_of_iso ((shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by simp)).app I).symm
-      (isCompactObject_shift h1 (-1))
-  refine ⟨I.obj, u.hom, isPerfect_of_isCompactObject X hXqs I hIc, ?_, ?_⟩
-  · have hLu : IsIso (L.map u) :=
-      (Triangle.isZero₃_iff_isIso₁ _ (L.map_distinguished _ hTr)).1 hZL
-    exact (inferInstance : IsIso ((ObjectProperty.ι _).map (L.map u)))
-  · have h0 : u.hom ≫ α₀ = (0 : I.obj ⟶ I.obj) ≫ (0 : I.obj ⟶ K.obj) := by
-      rw [comp_zero]
-      exact congrArg (fun f => f.hom) hu
-    have hF0 : ((smallEtaleDerivedTensorProduct B S hS X).tensor.flip.obj P).map
-        (0 : I.obj ⟶ I.obj) = 0 := by
-      let := (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShiftFlipObj P
-      have := (smallEtaleDerivedTensorProduct B S hS X).exact_left P
-      exact Functor.map_zero _ _ _
-    have hα : (adj.homEquiv _ _).symm α₀ =
-        (smallEtaleDerivedTensorUnitLeftIso B S hS X P).hom ≫ α :=
-      Equiv.symm_apply_apply _ _
-    rw [← hα]
-    exact (adj.homEquiv_naturality_left_symm u.hom α₀).symm.trans <|
-      (congrArg (adj.homEquiv _ _).symm h0).trans <|
-        (adj.homEquiv_naturality_left_symm _ _).trans <|
-          (congrArg (· ≫ (adj.homEquiv _ _).symm (0 : I.obj ⟶ K.obj)) hF0).trans zero_comp
+  obtain ⟨hKq, hKs⟩ := qcohDerived_and_cohomologySupportedOn_smallEtaleDerivedSheafHom B S hS X
+    hXqc hXqs T hT hEq hEs h
+  obtain ⟨I, u, hI, hu, h0⟩ := exists_isPerfect_comp_eq_zero_of_cohomologySupportedOn B S hS X hXqc
+    hXqs T hT hTc ⟨_, hKq⟩ hKs ((smallEtaleDerivedTensorSheafHomAdjunction B S hS X P).homEquiv _ _
+      ((smallEtaleDerivedTensorUnitLeftIso B S hS X P).hom ≫ α))
+  exact ⟨I, u, hI, hu, tensor_map_app_comp_eq_zero B S hS X
+    (smallEtaleDerivedTensorSheafHomAdjunction B S hS X P) u _ h0⟩
 
 end AlgebraicGeometry.Space
 

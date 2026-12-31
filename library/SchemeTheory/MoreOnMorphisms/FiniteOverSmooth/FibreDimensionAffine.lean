@@ -2,53 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/FiniteOverSmooth/FibreDimensionAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Defs
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissageSpecTransport
 
 /-!
-# Reading the local fibre dimension of a morphism on an affine chart
+# The local dimension of a fibre on an affine chart
 
-Let `f : X ⟶ S` be a morphism of schemes, `x` a point of `X`, and let `U ⊆ S` and `V ⊆ X` be
-affine opens with `x ∈ V` and `f(V) ⊆ U`. This file identifies the local dimension
-`dim_x(X_{f x})` of the scheme-theoretic fibre of `f` through `x` with the relative dimension
-`dim_𝔮(Γ(X, V) / Γ(S, U))` of the ring map on sections at the prime of `x`.
-
-This is the "the question is local on `X` and `S`" step of Stacks 052E: it is what lets the
-scheme-level fibre-dimension hypothesis be fed to the affine Stacks 0520.
+Let `f : X ⟶ S` be a morphism of schemes, let `x` be a point of `X`, and let `U ⊆ S` and `V ⊆ X` be
+affine opens with `x ∈ V` and `f(V) ⊆ U`. The local dimension at `x` of the fibre through `x` is the
+relative dimension of `Γ(S, U) ⟶ Γ(X, V)` at the prime ideal of `x`.
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt`: the local
-  dimension of the fibre at `x` equals the relative dimension of `Γ(S, U) → Γ(X, V)` at the
-  prime corresponding to `x`.
-* `AlgebraicGeometry.relativeDimensionAt_appLE_eq_of_fiber_dim`: the form in which the equality
-  is used, transporting a numerical value of the fibre dimension to the affine chart.
-
-## Implementation notes
-
-The chain of identifications is purely topological. The scheme-theoretic fibre is replaced by
-the topological fibre `f ⁻¹' {f x}` by `topologicalKrullDimAt_fiber_asFiber_eq_preimage`. The
-composite of the homeomorphism `V ≃ Spec Γ(X, V)` with the inclusion `V ↪ X` is an open
-embedding whose preimage of the topological fibre is exactly the fibre
-`comap(Γ(S, U) → Γ(X, V)) ⁻¹' {𝔭}` appearing in `Algebra.relativeDimensionAt`, because
-`IsAffineOpen.comap_primeIdealOf_appLE` computes the contraction of the prime of a point and
-`IsAffineOpen.fromSpec_primeIdealOf` shows the correspondence between points and primes is
-injective. Locality of `topologicalKrullDimAt` under open embeddings
-(`Topology.IsOpenEmbedding.topologicalKrullDimAt_eq`) then finishes the proof.
-
-The `Γ(S, U)`-algebra structure on `Γ(X, V)` is the one induced by the ring map on sections,
-introduced in the statement by `RingHom.toAlgebra`, as in `RingHom.QuasiFiniteAt`.
+* `AlgebraicGeometry.topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt`
 
 ## References
 
-* [Stacks Project, Tag 052E](https://stacks.math.columbia.edu/tag/052E)
-* [Stacks Project, Tag 00QD](https://stacks.math.columbia.edu/tag/00QD)
+* [Stacks Project, Lemma 37.47.1 (Tag 052E)](https://stacks.math.columbia.edu/tag/052E)
+* [Stacks Project, Definition 10.125.1 (Tag 00QD)](https://stacks.math.columbia.edu/tag/00QD)
 -/
 
 @[expose] public section
@@ -57,12 +34,23 @@ open CategoryTheory TopologicalSpace
 
 universe u
 
-
 namespace AlgebraicGeometry
 
-/-- **The affine-locality of the fibre dimension.** For affine opens `U ⊆ S` and `V ⊆ X` with
-`x ∈ V` and `V ⊆ f⁻¹(U)`, the local dimension of the fibre of `f` through `x` equals the
-relative dimension of `Γ(S, U) → Γ(X, V)` at the prime corresponding to `x`. -/
+/-- In the affine open `V` the points of the fibre of `f` through `x` are the primes over the prime
+of `f x`. -/
+private theorem apply_eq_iff_comap_primeIdealOf {X S : Scheme.{u}} (f : X ⟶ S) {x : X}
+    {U : S.Opens} (hU : IsAffineOpen U) {V : X.Opens} (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U)
+    (hxV : x ∈ V) (v : V) :
+    f v = f x ↔ PrimeSpectrum.comap (f.appLE U V hVU).hom (hV.primeIdealOf v) =
+      hU.primeIdealOf ⟨f x, hVU hxV⟩ := by
+  rw [IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU v.2 (f := f)]
+  refine ⟨fun h ↦ congrArg hU.primeIdealOf (Subtype.ext h), fun h ↦ ?_⟩
+  have h2 := congrArg hU.fromSpec h
+  rwa [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at h2
+
+/-- For affine opens `U ⊆ S` and `V ⊆ X` with `x ∈ V` and `V ⊆ f⁻¹(U)`, the local dimension of the
+fibre of `f` through `x` equals the relative dimension of `Γ(S, U) → Γ(X, V)` at the prime
+corresponding to `x`. -/
 theorem topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt
     {X S : Scheme.{u}} (f : X ⟶ S) {x : X} {U : S.Opens} (hU : IsAffineOpen U)
     {V : X.Opens} (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U) (hxV : x ∈ V) :
@@ -70,53 +58,38 @@ theorem topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
       Algebra.relativeDimensionAt Γ(S, U) (hV.primeIdealOf ⟨x, hxV⟩).asIdeal := by
   let _inst := (f.appLE U V hVU).hom.toAlgebra
-  set φ := (f.appLE U V hVU).hom with hφ
-  set e := Scheme.homeoOfIso hV.isoSpec with he
-  set p : PrimeSpectrum Γ(S, U) := hU.primeIdealOf ⟨f x, hVU hxV⟩ with hp
-  have heq : ∀ v : ↥V, e v = hV.primeIdealOf v := fun v => rfl
-  have hcrit : ∀ v : ↥V, (f (v : X) = f x) ↔ PrimeSpectrum.comap φ (hV.primeIdealOf v) = p := by
-    intro v
-    rw [IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU v.2 (f := f)]
-    refine ⟨fun h => by congr 1; exact Subtype.ext h, fun h => ?_⟩
-    have h2 := congrArg hU.fromSpec h
-    rwa [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at h2
+  let e := Scheme.homeoOfIso hV.isoSpec
+  have heq : ∀ v : ↥V, e v = hV.primeIdealOf v := fun v ↦ rfl
   have hopen : Topology.IsOpenEmbedding (Subtype.val ∘ (e.symm : _ → ↥V)) :=
     (V.2.isOpenEmbedding_subtypeVal).comp e.symm.isOpenEmbedding
   have hpre : (Subtype.val ∘ (e.symm : _ → ↥V)) ⁻¹' ((f : X → S) ⁻¹' {f x}) =
-      PrimeSpectrum.comap φ ⁻¹' {p} := by
+      PrimeSpectrum.comap (f.appLE U V hVU).hom ⁻¹' {hU.primeIdealOf ⟨f x, hVU hxV⟩} := by
     ext t
     have hid : hV.primeIdealOf (e.symm t) = t :=
       (heq (e.symm t)).symm.trans (e.apply_symm_apply t)
-    refine ⟨fun h => ?_, fun h => ?_⟩
-    · have h2 := (hcrit (e.symm t)).1 h
-      rwa [hid] at h2
-    · exact (hcrit (e.symm t)).2 (by rwa [hid])
+    refine (apply_eq_iff_comap_primeIdealOf f hU hV hVU hxV (e.symm t)).trans ?_
+    rw [hid]
+    exact Set.mem_singleton_iff.symm
   have hesym : e.symm (hV.primeIdealOf ⟨x, hxV⟩) = ⟨x, hxV⟩ :=
     e.symm_apply_eq.mpr (heq ⟨x, hxV⟩).symm
   have hmemq : hV.primeIdealOf ⟨x, hxV⟩ ∈
-      (Subtype.val ∘ (e.symm : _ → ↥V)) ⁻¹' ((f : X → S) ⁻¹' {f x}) := by
-    change f (Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩))) = f x
-    rw [hesym]
-  rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage f x]
+      (Subtype.val ∘ (e.symm : _ → ↥V)) ⁻¹' ((f : X → S) ⁻¹' {f x}) :=
+    congrArg (fun v : V ↦ f v) hesym
   have key := (hopen.restrictPreimage ((f : X → S) ⁻¹' {f x})).topologicalKrullDimAt_eq
     ⟨hV.primeIdealOf ⟨x, hxV⟩, hmemq⟩
   have hval : (((f : X → S) ⁻¹' {f x}).restrictPreimage
         (Subtype.val ∘ (e.symm : _ → ↥V))) ⟨hV.primeIdealOf ⟨x, hxV⟩, hmemq⟩ =
-      (⟨x, rfl⟩ : ↥((f : X → S) ⁻¹' {f x})) := by
-    refine Subtype.ext ?_
-    change Subtype.val (e.symm (hV.primeIdealOf ⟨x, hxV⟩)) = x
-    rw [hesym]
-  rw [hval] at key
-  rw [key, Algebra.relativeDimensionAt]
+      (⟨x, rfl⟩ : ↥((f : X → S) ⁻¹' {f x})) :=
+    Subtype.ext (congrArg (fun v : V ↦ (v : X)) hesym)
+  rw [topologicalKrullDimAt_fiber_asFiber_eq_preimage f x, (congrArg _ hval).symm.trans key,
+    Algebra.relativeDimensionAt]
   refine topologicalKrullDimAt_congr_set ?_ _ _ _
-  rw [hpre]
-  congr 1
-  exact Set.singleton_eq_singleton_iff.mpr
+  exact hpre.trans <| congrArg _ <| Set.singleton_eq_singleton_iff.mpr
     (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV (f := f)).symm
 
 /-- The form in which `topologicalKrullDimAt_fiber_asFiber_eq_relativeDimensionAt` is used: a
-numerical value of the local fibre dimension of `f` at `x` is also the relative dimension of
-the ring map on sections over an affine chart around `x`. -/
+numerical value of the local fibre dimension of `f` at `x` is also the relative dimension of the
+ring map on sections over an affine chart around `x`. -/
 theorem relativeDimensionAt_appLE_eq_of_fiber_dim
     {X S : Scheme.{u}} (f : X ⟶ S) {x : X} {U : S.Opens} (hU : IsAffineOpen U)
     {V : X.Opens} (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U) (hxV : x ∈ V)

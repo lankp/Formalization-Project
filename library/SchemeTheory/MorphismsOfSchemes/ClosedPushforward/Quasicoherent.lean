@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedPushforward/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Tensor
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueModulesAreAcyclic
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.DerivedSectionsOfAPushforward
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationComparison
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
+public import SchemeTheory.CohomologyOfSchemes.SheafOfModulesEnoughInjectives
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherent.WeakSerre.DerivedComparison
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import Preliminaries.CohomologyOfSheaves.CohomologyAffineReduction.Basic
@@ -16,54 +23,22 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Direct image along a closed immersion, on quasi-coherent modules
+# Direct image of quasi-coherent modules along a closed immersion
 
-Let `i : Z ⟶ X` be a closed immersion of schemes and let `ℐ = ker(i^♯) ⊆ 𝒪_X` be the
-quasi-coherent sheaf of ideals cutting out `Z`. Direct image carries quasi-coherent
-`𝒪_Z`-modules to quasi-coherent `𝒪_X`-modules, because a closed immersion is an affine
-morphism, and the resulting functor
-
-  `i_* : QCoh(𝒪_Z) ⟶ QCoh(𝒪_X)`
-
-is exact and fully faithful, with essential image the quasi-coherent `𝒪_X`-modules annihilated
-by `ℐ`.
+Let `i : Z ⟶ X` be a closed immersion of schemes with sheaf of ideals `ℐ`. The functor
+`i_* : QCoh(𝒪_Z) ⟶ QCoh(𝒪_X)` is exact and fully faithful, and its essential image consists of the
+quasi-coherent `𝒪_X`-modules annihilated by `ℐ`.
 
 ## Main results
 
-* `DCAG.ClosedImmersion.fullyFaithfulPushforwardQcoh`, with
-  `DCAG.ClosedImmersion.pushforwardQcoh_full` and
-  `DCAG.ClosedImmersion.pushforwardQcoh_faithful`: full faithfulness.
-* `DCAG.ClosedImmersion.pushforwardQcoh_essImage_iff`: the essential image consists of the
-  quasi-coherent modules annihilated section by section by the kernel of the comorphism.
-
-## Implementation notes
-
-The functor is `DCAG.Modules.pushforwardQcoh i`, the lift of `Scheme.Modules.pushforward i`
-to the full subcategories of quasi-coherent modules along the affine-morphism quasi-coherence
-statement; a closed immersion is an affine morphism, so no hypothesis beyond
-`IsClosedImmersion i` is needed.
-
-All three clauses are deduced from the corresponding statements for *all* modules, which is the
-generality of the ringed-space result on direct image along a closed quotient morphism. The
-bridge is that `DCAG.Modules.pushforwardQcoh i ⋙ ι = ι ⋙ Scheme.Modules.pushforward i` holds
-by definition, together with the inclusion `ι` of quasi-coherent modules being exact (quasi-
-coherence is a weak Serre subcategory) and fully faithful, hence reflecting finite limits and
-colimits.
-
-For the essential image the module obtained at the level of all modules has to be seen to be
-quasi-coherent. Rather than argue about an arbitrary preimage, the pullback `i^*𝒢` is used: the
-unit `𝒢 ⟶ i_* i^* 𝒢` of the pullback–pushforward adjunction is an isomorphism as soon as the
-kernel of the comorphism annihilates `𝒢`, and a pullback of a quasi-coherent module is
-quasi-coherent.
-
-Right exactness of `Scheme.Modules.pushforward i` is recorded here as an instance; what the
-tree already had was the ringed-space form, for the morphism of ringed spaces underlying `i`,
-and the two functors are equal by definition.
+* `DCAG.ClosedImmersion.preservesFiniteLimits_pushforwardQcoh`,
+  `DCAG.ClosedImmersion.preservesFiniteColimits_pushforwardQcoh`: exactness.
+* `DCAG.ClosedImmersion.fullyFaithfulPushforwardQcoh`: full faithfulness.
+* `DCAG.ClosedImmersion.pushforwardQcoh_essImage_iff`: the essential image.
 
 ## References
 
 * [Stacks Project, Tag 01QY](https://stacks.math.columbia.edu/tag/01QY)
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
 @[expose] public noncomputable section
@@ -101,9 +76,8 @@ instance preservesFiniteColimits_pushforwardQcoh :
   exact preservesFiniteColimits_of_reflects_of_preserves _
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι
 
-/-- **[Stacks, Tag 01QY], full faithfulness.** Direct image along a closed immersion is fully
-faithful on quasi-coherent modules: it is fully faithful on all modules, and the inclusion of
-the quasi-coherent modules is faithful. -/
+/-- **Stacks 01QY, full faithfulness.** Direct image along a closed immersion is fully
+faithful on quasi-coherent modules. -/
 @[stacks 01QY "full faithfulness"]
 def fullyFaithfulPushforwardQcoh : (DCAG.Modules.pushforwardQcoh i).FullyFaithful :=
   Functor.FullyFaithful.ofCompFaithful
@@ -113,19 +87,19 @@ def fullyFaithfulPushforwardQcoh : (DCAG.Modules.pushforwardQcoh i).FullyFaithfu
       (Functor.FullyFaithful.ofFullyFaithful
         (SheafOfModules.isQuasicoherent Z.ringCatSheaf).ι).comp (fullyFaithfulPushforward i))
 
-/-- **[Stacks, Tag 01QY], fullness.** Direct image along a closed immersion is full on
+/-- **Stacks 01QY, fullness.** Direct image along a closed immersion is full on
 quasi-coherent modules. -/
 @[stacks 01QY "fullness"]
 instance pushforwardQcoh_full : (DCAG.Modules.pushforwardQcoh i).Full :=
   (fullyFaithfulPushforwardQcoh i).full
 
-/-- **[Stacks, Tag 01QY], faithfulness.** Direct image along a closed immersion is faithful on
+/-- **Stacks 01QY, faithfulness.** Direct image along a closed immersion is faithful on
 quasi-coherent modules. -/
 @[stacks 01QY "faithfulness"]
 instance pushforwardQcoh_faithful : (DCAG.Modules.pushforwardQcoh i).Faithful :=
   (fullyFaithfulPushforwardQcoh i).faithful
 
-/-- **[Stacks, Tag 01QY], the essential image.** A quasi-coherent `𝒪_X`-module is a direct image
+/-- **Stacks 01QY, the essential image.** A quasi-coherent `𝒪_X`-module is a direct image
 of a quasi-coherent `𝒪_Z`-module exactly when the kernel of the comorphism of `i` annihilates it
 section by section, that is, when the ideal cutting out `Z` kills it. -/
 @[stacks 01QY "essential image"]

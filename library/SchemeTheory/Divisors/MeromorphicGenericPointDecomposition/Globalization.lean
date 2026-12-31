@@ -2,95 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Globalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs. It was changed by Pat Lank in 2026.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.LocalSite
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
 public import SchemeTheory.Divisors.Meromorphic.StalksReduced
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.AffineModule
-public import SchemeTheory.Divisors.NoEmbeddedPoints
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
 
 /-!
-# Part (2) of Tag 0EMF: the generic-point decomposition of meromorphic sections
+# Meromorphic sections and generic points
 
-Let `X` be a scheme whose weakly associated points are generic points of irreducible components
-and whose quasi-compact opens have only finitely many irreducible components, and let `F` be a
-quasi-coherent `𝒪_X`-module. Part (2) of [Stacks, Tag 0EMF] asserts that the sheaf `K_X(F)` of
-meromorphic sections of `F` is the product, and equally the direct sum, over the generic points
-`η` of the irreducible components, of the contributions `j_{η, *} j_η^* F`, and that it is
-quasi-coherent.
-
-The affine-local content of that assertion is
-`AlgebraicGeometry.isLocalizedModule_pi_toGenericPointStalkSections`: on an affine open the
-product of the sections of the contributions is the localization of `Γ(F, U)` at the
-nonzerodivisors of `Γ(X, U)`. What this file supplies is the passage from the affine open to the
-whole of `X`.
-
-That passage cannot be made by testing an isomorphism on affine opens, because `K_X(F)` is a
-*sheafification* — the sectionwise extension of scalars `U ↦ K_X(U) ⊗_{𝒪_X(U)} Γ(F, U)`,
-sheafified — so its sections over an affine open are not the sectionwise tensor product. The
-route is instead the one taken for the sheaf of meromorphic *functions* in
-`DCAG.AlgebraicGeometry.F3b.GenericPointDecomposition.Basic`: a comparison is built at the
-level of the presheaf before sheafification, shown to be bijective on the affine opens, hence an
-isomorphism on stalks since the affine opens are a basis; the sheafification map is an
-isomorphism on stalks as well, so the comparison of sheaves is, and a morphism of sheaves of
-modules which is an isomorphism on every stalk is an isomorphism.
+Let `X` be a scheme whose weakly associated points are generic points of irreducible components and
+whose quasi-compact opens have finitely many irreducible components, and `F` a quasi-coherent
+module.
 
 ## Main definitions
 
 * `AlgebraicGeometry.meromorphicSectionPresheaf`,
-  `AlgebraicGeometry.meromorphicSectionPresheafAsModule`: the sectionwise extension of scalars
-  `U ↦ K_X(U) ⊗_{𝒪_X(U)} Γ(F, U)`, as a presheaf of `K_X`-modules and of `𝒪_X`-modules. Its
-  sheafification is `K_X(F)`.
-* `AlgebraicGeometry.toMeromorphicSectionPresheaf`: the canonical map `x ↦ 1 ⊗ x`.
-* `AlgebraicGeometry.genericPointComparison`,
-  `AlgebraicGeometry.genericPointComparisonPi`: the comparison morphisms
-  `K_X(F) ⟶ j_{η, *} j_η^* F` and `K_X(F) ⟶ ∏_{η} j_{η, *} j_η^* F`.
+  `AlgebraicGeometry.meromorphicSectionPresheafAsModule`: the presheaf with the sections `K_X(U) ⊗
+  Γ(F, U)`, as a module over `K_X` and over `𝒪_X`. Its sheafification is `K_X(F)`.
+* `AlgebraicGeometry.toMeromorphicSectionPresheaf`: the map `x ↦ 1 ⊗ x`.
+* `AlgebraicGeometry.genericPointComparison`, `AlgebraicGeometry.genericPointComparisonPi`: the
+  maps from `K_X(F)` to the modules of `F` at the generic points, and to their product.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalization_totalQuotientSheaf_obj`: on an affine open the sections of
-  the *sheaf* `K_X` are the localization of `Γ(X, U)` at its nonzerodivisors. This is part (5)
-  of Tag 0EMF; its reduced case
-  `AlgebraicGeometry.isLocalization_totalQuotientSheaf_obj_of_isReduced` is part (5) of
-  [Stacks, Tag 02OW].
-* `AlgebraicGeometry.bijective_genericPointComparisonSectionsPi`: the affine case.
+* `AlgebraicGeometry.isLocalization_totalQuotientSheaf_obj`: over an affine open the sections of
+  `K_X` are the localization at the nonzerodivisors.
 * `AlgebraicGeometry.isIso_genericPointComparisonPi`,
-  `AlgebraicGeometry.nonempty_meromorphicSections_iso_pi_genericPointStalkModuleOf`,
-  `AlgebraicGeometry.nonempty_meromorphicSections_iso_sigma_genericPointStalkModuleOf` and
-  `AlgebraicGeometry.meromorphicSections_isQuasicoherent_of_genericHypotheses`: part (2) of
-  Tag 0EMF, in its product, direct-sum and quasi-coherence forms.
-* `AlgebraicGeometry.nonempty_meromorphicSections_iso_product_genericPointStalks_of_isReduced`
-  and its two companions: part (2) of [Stacks, Tag 02OW].
-
-## Implementation notes
-
-The comparison morphism is built by hand rather than directly from the change-of-rings and
-pullback-pushforward adjunctions, because what the source asserts is the existence of an
-isomorphism and a hand-built comparison has computable sections. At the presheaf
-level the extension of scalars is `DCAG.PresheafOfModules.ChangeOfRings.changeOfRings`, whose
-  universal property is
-available as the explicit pair `DCAG.PresheafOfModules.ChangeOfRings.unitHom` /
-  `DCAG.PresheafOfModules.ChangeOfRings.counitHom` rather than through
-an adjunction, so the comparison out of the sectionwise tensor product is
-`DCAG.PresheafOfModules.ChangeOfRings.counitHom` applied to the unit of `j_η^* ⊣ j_{η, *}`;
-  `changeOfRings_unitHom_eq`
-records that the composite with `x ↦ 1 ⊗ x` recovers that unit, which is what identifies the
-comparison on sections. The passage to the sheaf is
-`PresheafOfModules.sheafificationHomEquiv`, and
-`PresheafOfModules.toPresheaf_map_sheafificationHomEquiv_def` is what carries the presheaf-level
-identity across it.
-
-Two module structures sit on the sections of the sectionwise tensor product — over `Γ(X, U)` and
-over `Γ(K_X, U)` — and neither is found by instance search at the spelling `Γ(X, U)` that the
-affine statement uses, so both are supplied as `@[instance_reducible]` definitions and passed as
-explicit arguments, exactly as in
-`DCAG.AlgebraicGeometry.F3b.GenericPointDecomposition.AffineModule`. For the same reason
-`isBaseChange_of_tmul_one` and `bijective_of_isLocalizedModule_comp` are stated at abstract
-types: at the concrete section types the comparison of the two `Γ(X, U)`-module structures on a
-tensor product is expensive, and stating them generically pays for it once.
+  `AlgebraicGeometry.nonempty_meromorphicSections_iso_pi_genericPointStalkModuleOf`: `K_X(F)` is
+  the product over the generic points.
+* `AlgebraicGeometry.meromorphicSections_isQuasicoherent_of_genericHypotheses`: it is
+  quasi-coherent.
 
 ## References
 
@@ -121,9 +67,8 @@ theorem isBaseChange_of_tmul_one {R S M P : Type u} [CommRing R] [CommRing S] [A
     (he : ∀ m, e (ι m) = (1 : S) ⊗ₜ[R] m) : IsBaseChange S ι :=
   IsBaseChange.of_linearEquiv (TensorProduct.isBaseChange R M S) (LinearEquiv.refl R M) e ι he
 
-/-- **Two localizations of one module are compared bijectively.** If `ι : M ⟶ P` and
-`g : M ⟶ N` both exhibit their targets as the localization of `M` at `p`, then any linear map
-`T : P ⟶ N` with `T ∘ ι = g` is bijective. -/
+/-- If `ι : M ⟶ P` and `g : M ⟶ N` both exhibit their targets as the localization of `M` at `p`,
+then any linear map `T : P ⟶ N` with `T ∘ ι = g` is bijective. -/
 theorem bijective_of_isLocalizedModule_comp {R M P N : Type u} [CommRing R] (p : Submonoid R)
     [AddCommGroup M] [Module R M] [AddCommGroup P] [Module R P] [AddCommGroup N] [Module R N]
     (ι : M →ₗ[R] P) (hι : IsLocalizedModule p ι)
@@ -132,7 +77,7 @@ theorem bijective_of_isLocalizedModule_comp {R M P N : Type u} [CommRing R] (p :
   have := hι
   have := hg
   have h2 : T = IsLocalizedModule.linearEquiv p ι g :=
-    IsLocalizedModule.linearMap_ext p ι g (LinearMap.ext fun m =>
+    IsLocalizedModule.linearMap_ext p ι g (LinearMap.ext fun m ↦
       (hT m).trans (IsLocalizedModule.linearEquiv_apply p ι g m).symm)
   rw [h2]
   exact (IsLocalizedModule.linearEquiv p ι g).bijective
@@ -147,8 +92,8 @@ theorem changeOfRings_unitHom_eq {C : Type*} [Category C] {O₁ O₂ : Cᵒᵖ �
       DCAG.PresheafOfModules.ChangeOfRings.unitHom θ (𝟙
         ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj G)) ≫
         (DCAG.PresheafOfModules.ChangeOfRings.restrictScalars θ).map ψ := by
-  refine PresheafOfModules.hom_ext fun Y => ?_
-  refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  refine PresheafOfModules.hom_ext fun Y ↦ ?_
+  refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   let _ := (θ.app Y).hom.toAlgebra
   have h3 : ((DCAG.PresheafOfModules.ChangeOfRings.unitHom θ (𝟙
     ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj G)) ≫
@@ -159,7 +104,9 @@ theorem changeOfRings_unitHom_eq {C : Type*} [Category C] {O₁ O₂ : Cᵒᵖ �
   have h4 : ((DCAG.PresheafOfModules.ChangeOfRings.unitHom θ ψ).app Y).hom x =
       (DCAG.PresheafOfModules.ChangeOfRings.unitApp θ ψ Y).hom x := rfl
   rw [h4, DCAG.PresheafOfModules.ChangeOfRings.unitApp_apply]
-  rfl
+  have hid (y) : (PresheafOfModules.Hom.app
+      (𝟙 ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj G)) Y).hom y = y := rfl
+  exact congrArg (ψ.app Y).hom (hid _).symm
 
 variable {X : Scheme.{u}}
 
@@ -183,11 +130,9 @@ theorem bijective_toSheafify_totalQuotientPresheaf_app
     rw [← ConcreteCategory.isIso_iff_bijective]; infer_instance
   exact (Function.Bijective.of_comp_iff' h2 _).1 hcomp
 
-/-- **Part (5) of [Stacks, Tag 0EMF].** On an affine open `U` of a scheme whose weakly associated
-points are generic points of irreducible components and whose quasi-compact opens have finitely
-many irreducible components, the sections `K_X(U)` of the *sheaf* of meromorphic functions — not
-only those of the presheaf — are the total quotient ring of `Γ(X, U)`, that is, its localization
-at its nonzerodivisors. -/
+/-- On an affine open `U` of a scheme whose weakly associated points are generic points of
+irreducible components and whose quasi-compact opens have finitely many irreducible components,
+`K_X(U)` is the total quotient ring of `Γ(X, U)` ([Stacks, Tag 0EMF, (5)]). -/
 @[stacks 0EMF "part (5)"]
 theorem isLocalization_totalQuotientSheaf_obj
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
@@ -206,7 +151,7 @@ theorem isLocalization_totalQuotientSheaf_obj
   have hb := bijective_toSheafify_totalQuotientPresheaf_app hass hfinite hU
   let e : X.presheaf.totalQuotientPresheaf.obj (op U) ≃ₐ[Γ(X, U)]
       X.totalQuotientSheaf.obj.obj (op U) :=
-    AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective _ hb) (fun a => by
+    AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective _ hb) (fun a ↦ by
       change ((toSheafify (Opens.grothendieckTopology X)
           X.presheaf.totalQuotientPresheaf).app (op U)).hom
           ((X.presheaf.toTotalQuotientPresheaf.app (op U)).hom a) =
@@ -236,15 +181,13 @@ def toMeromorphicSectionPresheaf (F : X.Modules) :
   DCAG.PresheafOfModules.ChangeOfRings.unitHom X.toTotalQuotientSheaf.hom (𝟙
     (meromorphicSectionPresheaf X F))
 
-/-- The `Γ(X, U)`-module structure on the sections of the sectionwise extension of scalars, at
-the spelling `Γ(X, U)` rather than the one instance search produces. -/
+/-- The `Γ(X, U)`-module structure on the sections of the sectionwise extension of scalars. -/
 @[instance_reducible]
 def meromorphicSectionPresheafSectionsModule (F : X.Modules) (U : X.Opens) :
     Module Γ(X, U) ((meromorphicSectionPresheafAsModule X F).obj (op U)) :=
   ((meromorphicSectionPresheafAsModule X F).obj (op U)).isModule
 
-/-- The `Γ(K_X, U)`-module structure on the sections of the sectionwise extension of scalars,
-read at the `𝒪_X`-module spelling of the presheaf. -/
+/-- The `Γ(K_X, U)`-module structure on the sections of the sectionwise extension of scalars. -/
 @[instance_reducible]
 def meromorphicSectionPresheafSectionsKModule (F : X.Modules) (U : X.Opens) :
     Module (X.totalQuotientSheaf.obj.obj (op U))
@@ -266,9 +209,7 @@ theorem meromorphicSectionPresheafSectionsIsScalarTower (F : X.Modules) (U : X.O
   let _ := meromorphicSectionPresheafSectionsKModule F U
   constructor
   intro r b n
-  change (((X.toTotalQuotientSheaf.hom.app (op U)).hom r) * b) • n = _
-  rw [mul_smul]
-  rfl
+  exact mul_smul ((X.toTotalQuotientSheaf.hom.app (op U)).hom r) b n
 
 /-- The canonical map on sections, as a `Γ(X, U)`-linear map. -/
 def toMeromorphicSectionPresheafSections (F : X.Modules) (U : X.Opens) :
@@ -305,10 +246,9 @@ theorem isBaseChange_toMeromorphicSectionPresheafSections (F : X.Modules) (U : X
   exact @isBaseChange_of_tmul_one Γ(X, U) (X.totalQuotientSheaf.obj.obj (op U)) Γ(F, U)
     ((meromorphicSectionPresheafAsModule X F).obj (op U)) _ _ _ _ _ _ hk hm ht
     (toMeromorphicSectionPresheafSections F U) (LinearEquiv.refl _ _)
-    (fun m => toMeromorphicSectionPresheafSections_apply F U m)
+    (fun m ↦ toMeromorphicSectionPresheafSections_apply F U m)
 
-/-- **On an affine open the sectionwise extension of scalars is the localization.** The sections
-of `K_X ⊗_{𝒪_X} F` over an affine open `U` are the localization of `Γ(F, U)` at the
+/-- The sections of `K_X ⊗_{𝒪_X} F` over an affine open `U` are the localization of `Γ(F, U)` at the
 nonzerodivisors of `Γ(X, U)`. -/
 theorem isLocalizedModule_toMeromorphicSectionPresheafSections
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
@@ -330,8 +270,8 @@ theorem isLocalizedModule_toMeromorphicSectionPresheafSections
 
 /-! ### The comparison morphisms -/
 
-/-- The unit of `j_η^* ⊣ j_{η, *}` on presheaves, read into the spelling in which the target
-carries a `K_X`-action. -/
+/-- The unit of `j_η^* ⊣ j_{η, *}` on presheaves, with the `K_X`-module `j_{η, *} j_η^* F` as
+target. -/
 def toGenericPointStalkKModuleUnit (F : X.Modules) (η : genericPoints X) :
     F.val ⟶ (DCAG.PresheafOfModules.ChangeOfRings.restrictScalars X.toTotalQuotientSheaf.hom).obj
       ((genericPointStalkKModule F η).val) :=
@@ -352,11 +292,10 @@ def genericPointComparisonPresheaf (F : X.Modules) (η : genericPoints X) :
       (genericPointComparisonKPresheaf F η) ≫
     (eqToHom (restrictScalars_genericPointStalkKModule F η)).val
 
-/-- **Extension of scalars is left adjoint to restriction**, in the form the comparison uses: let
-`N` be a sheaf of `K_X`-modules whose restriction to `𝒪_X` is `M`, and `a : F ⟶ M` a map of
-`𝒪_X`-modules. Then the `K_X`-linear extension `k : K_X ⊗_{𝒪_X} F ⟶ N` of `a`, composed with
-`x ↦ 1 ⊗ x`, is `a`. The objects `F'`, `M'` and `R'` are `F`, `M` and the restriction of `N`; `φ`
-is `a` with values in the restriction of `N`; and `c` is the map of presheaves underlying `a`. -/
+/-- Let `N` be a sheaf of `K_X`-modules whose restriction to `𝒪_X` is `M`, and `a : F ⟶ M` a map of
+`𝒪_X`-modules. The `K_X`-linear extension `K_X ⊗_{𝒪_X} F ⟶ N` of `a`, composed with `x ↦ 1 ⊗ x`, is
+`a`. Here `F'`, `M'` and `R'` are `F`, `M` and the restriction of `N`, `φ` is `a` with values in the
+restriction of `N`, and `c` is the map of presheaves underlying `a`. -/
 private theorem toMeromorphicSectionPresheaf_comp_map_counitHom {F F' M M' R' : X.Modules}
     {N : SheafOfModules.{u} (DCAG.Sheaves.Differentials.ringSheaf
       (J := Opens.grothendieckTopology X) X.totalQuotientSheaf)}
@@ -419,7 +358,7 @@ def genericPointComparisonKSheaf (F : X.Modules) (η : genericPoints X) :
     (𝟙 (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X)
       X.totalQuotientSheaf).obj)).symm (genericPointComparisonKPresheaf F η)
 
-/-- **The comparison `K_X(F) ⟶ j_{η, *} j_η^* F` of `𝒪_X`-modules.** -/
+/-- The comparison `K_X(F) ⟶ j_{η, *} j_η^* F` of `𝒪_X`-modules. -/
 def genericPointComparison (F : X.Modules) (η : genericPoints X) :
     meromorphicSections X F ⟶ genericPointStalkModuleOf X F η :=
   (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).map
@@ -460,11 +399,11 @@ theorem toAb_genericPointComparison (F : X.Modules) (η : genericPoints X) :
         (genericPointComparisonKSheaf F η).val ≫
       (PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map
         ((eqToHom (restrictScalars_genericPointStalkKModule F η)).val) := rfl
-  exact hL.trans (((congrArg (fun t => t ≫
+  exact hL.trans (((congrArg (fun t ↦ t ≫
     (PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map
       ((eqToHom (restrictScalars_genericPointStalkKModule F η)).val)) hdef).trans
         (Category.assoc _ _ _)).trans
-      (congrArg (fun t => toSheafify (Opens.grothendieckTopology X)
+      (congrArg (fun t ↦ toSheafify (Opens.grothendieckTopology X)
         (meromorphicSectionPresheafAsModule X F).presheaf ≫ t) hR.symm))
 
 /-! ### The affine case -/
@@ -495,7 +434,7 @@ theorem genericPointComparisonPresheaf_app_apply_toMeromorphicSectionPresheaf_ap
       (((Scheme.Modules.pullbackPushforwardAdjunction (X.fromSpecStalk η.1)).unit.app
         F).val.app (op U)).hom x :=
   ConcreteCategory.congr_hom (congrArg
-    (fun n : F.val ⟶ (genericPointStalkModuleOf X F η).val => n.app (op U))
+    (fun n : F.val ⟶ (genericPointStalkModuleOf X F η).val ↦ n.app (op U))
       (toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf F η)) x
 
 /-- On sections over `U`, the comparison at a generic point `η` composed with the canonical
@@ -507,10 +446,8 @@ theorem genericPointComparisonSections_toMeromorphicSectionPresheafSections
       toGenericPointStalkSections F η U x :=
   genericPointComparisonPresheaf_app_apply_toMeromorphicSectionPresheaf_app_apply F η U x
 
-/-- **The affine case of part (2) of Tag 0EMF, for the presheaf-level comparison.** On an affine
-open the comparison from the sectionwise extension of scalars to the product of the
-generic-point contributions is bijective: both sides are the localization of `Γ(F, U)` at the
-nonzerodivisors of `Γ(X, U)`. -/
+/-- On an affine open the comparison from the sectionwise extension of scalars to the product of the
+generic-point contributions is bijective ([Stacks, Tag 0EMF, (2)]). -/
 theorem bijective_genericPointComparisonSectionsPi
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
@@ -526,15 +463,13 @@ theorem bijective_genericPointComparisonSectionsPi
     (LinearMap.pi fun η : genericPoints X ↦ toGenericPointStalkSections F η U)
     (isLocalizedModule_pi_toGenericPointStalkSections hass hfinite F hU)
     (genericPointComparisonSectionsPi F U)
-    (fun x => funext fun η =>
+    (fun x ↦ funext fun η ↦
       genericPointComparisonSections_toMeromorphicSectionPresheafSections F η U x)
 
 /-! ### From the affine case to the whole of `X` -/
 
-/-- The comparison from the sectionwise extension of scalars to the product of the generic-point
-contributions, on underlying abelian presheaves. The sheaf of meromorphic sections is the
-sheafification of the source, so this is the presheaf-level comparison whose bijectivity on the
-affine opens makes the comparison of sheaves an isomorphism on stalks. -/
+/-- The comparison from the sectionwise extension of scalars to the product of the contributions of
+the generic points, on the underlying abelian presheaves. -/
 def genericPointComparisonAbPresheaf (F : X.Modules) :
     (meromorphicSectionPresheafAsModule X F).presheaf ⟶
       (ExtensionByZeroModules.toAb X.ringCatSheaf).obj
@@ -566,7 +501,7 @@ theorem toAb_genericPointComparison_app_apply (F : X.Modules) (η : genericPoint
         (genericPointComparisonPresheaf F η)).app (op U) t :=
   (ConcreteCategory.congr_hom (congrArg
     (fun n : (meromorphicSectionPresheafAsModule X F).presheaf ⟶
-      (ExtensionByZeroModules.toAb X.ringCatSheaf).obj (genericPointStalkModuleOf X F η) =>
+      (ExtensionByZeroModules.toAb X.ringCatSheaf).obj (genericPointStalkModuleOf X F η) ↦
         n.app (op U)) (toAb_genericPointComparison F η)) t).symm
 
 /-- The `η`-component of the comparison of abelian presheaves, applied to `t`, is the
@@ -596,7 +531,7 @@ theorem bijective_genericPointComparisonAbPresheaf_app
       (fun η : genericPoints X ↦ genericPointStalkModuleOf X F η) U) ∘
         ((genericPointComparisonAbPresheaf F).app (op U)).hom =
       genericPointComparisonSectionsPi F U :=
-    funext fun t => funext fun η =>
+    funext fun t ↦ funext fun η ↦
       modulesSectionsPiEquiv_genericPointComparisonAbPresheaf F U η t
   exact (Function.Bijective.of_comp_iff' (Equiv.bijective _) _).1 (hcomp ▸ h)
 
@@ -610,8 +545,8 @@ theorem isIso_stalkFunctor_map_genericPointComparisonAbPresheaf
       (genericPointComparisonAbPresheaf F)) := by
   rw [ConcreteCategory.isIso_iff_bijective]
   refine ⟨TopCat.Presheaf.stalkFunctor_map_injective_of_isBasis X.isBasis_affineOpens
-    (fun V hV => (bijective_genericPointComparisonAbPresheaf_app hass hfinite F hV).1) x,
-    fun t => ?_⟩
+    (fun V hV ↦ (bijective_genericPointComparisonAbPresheaf_app hass hfinite F hV).1) x,
+    fun t ↦ ?_⟩
   obtain ⟨V, hxV, hVB, s, hs⟩ := TopCat.Presheaf.exists_mem_germ_eq_of_isBasis
     X.isBasis_affineOpens ((ExtensionByZeroModules.toAb X.ringCatSheaf).obj
       (∏ᶜ fun η : genericPoints X ↦ genericPointStalkModuleOf X F η)) x t
@@ -620,13 +555,14 @@ theorem isIso_stalkFunctor_map_genericPointComparisonAbPresheaf
     (meromorphicSectionPresheafAsModule X F).presheaf V x hxV).hom y), ?_⟩
   rw [TopCat.Presheaf.stalkFunctor_map_germ_apply, hy, hs]
 
-/-- **Part (2) of Tag 0EMF, as the invertibility of the comparison morphism.** -/
+/-- The comparison of `K_X(F)` with the product of the generic-point contributions is an isomorphism
+([Stacks, Tag 0EMF, (2)]). -/
 theorem isIso_genericPointComparisonPi
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (F : X.Modules) [F.IsQuasicoherent] : IsIso (genericPointComparisonPi F) := by
   refine ExtensionByZeroModules.isIso_of_stalk_isIso X.ringCatSheaf
-    (genericPointComparisonPi F) fun x => ?_
+    (genericPointComparisonPi F) fun x ↦ ?_
   have h1 : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       (toSheafify (Opens.grothendieckTopology X)
         (meromorphicSectionPresheafAsModule X F).presheaf)) :=
@@ -642,11 +578,10 @@ theorem isIso_genericPointComparisonPi
     (hh := isIso_stalkFunctor_map_genericPointComparisonAbPresheaf hass hfinite F x)
     (Functor.map_comp _ _ _).symm
 
-/-- **Part (2) of [Stacks, Tag 0EMF], the product decomposition.** For a quasi-coherent module `F`
-on a scheme whose weakly associated points are generic points of irreducible components and whose
-quasi-compact opens have finitely many irreducible components, the sheaf `K_X(F)` of meromorphic
-sections of `F` is the product over the generic points of the irreducible components of the
-generic-point contributions. -/
+/-- For a quasi-coherent module `F` on a scheme whose weakly associated points are generic points of
+irreducible components and whose quasi-compact opens have finitely many irreducible components,
+`K_X(F)` is the product over these generic points `η` of `j_{η, *} j_η^* F` ([Stacks, Tag 0EMF,
+(2)]). -/
 @[stacks 0EMF "part (2), product"]
 theorem nonempty_meromorphicSections_iso_pi_genericPointStalkModuleOf
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
@@ -656,9 +591,8 @@ theorem nonempty_meromorphicSections_iso_pi_genericPointStalkModuleOf
       ∏ᶜ fun η : genericPoints X ↦ genericPointStalkModuleOf X F η) :=
   ⟨@asIso _ _ _ _ _ (isIso_genericPointComparisonPi hass hfinite F)⟩
 
-/-- **Part (2) of [Stacks, Tag 0EMF], quasi-coherence.** The sheaf `K_X(F)` of meromorphic
-sections of a quasi-coherent module `F` is quasi-coherent, being the product of the generic-point
-contributions. -/
+/-- The sheaf `K_X(F)` of meromorphic sections of a quasi-coherent module `F` is quasi-coherent
+([Stacks, Tag 0EMF, (2)]). -/
 @[stacks 0EMF "part (2), quasi-coherence"]
 theorem meromorphicSections_isQuasicoherent_of_genericHypotheses
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
@@ -670,10 +604,9 @@ theorem meromorphicSections_isQuasicoherent_of_genericHypotheses
 
 /-! ### Part (2) under the hypotheses of the two consumers -/
 
-/-- **Stacks 02OW, part (2), product decomposition.** On a reduced scheme whose quasi-compact
-opens have finitely many irreducible components, the sheaf of meromorphic sections of a
-quasi-coherent module is the product over the generic points of the irreducible components of
-the generic-point contributions. -/
+/-- On a reduced scheme whose quasi-compact opens have finitely many irreducible components, the
+sheaf of meromorphic sections of a quasi-coherent module is the product over the generic points of
+the irreducible components of the generic-point contributions. -/
 @[stacks 02OW "part (2), product"]
 theorem nonempty_meromorphicSections_iso_product_genericPointStalks_of_isReduced
     (X : Scheme.{u}) [IsReduced X]
@@ -684,7 +617,9 @@ theorem nonempty_meromorphicSections_iso_product_genericPointStalks_of_isReduced
   nonempty_meromorphicSections_iso_pi_genericPointStalkModuleOf
     (weaklyAssociatedPointsOfScheme_eq_genericPoints X).subset hfinite F
 
-/-- **Stacks 02OW, part (2), quasi-coherence.** -/
+/-- On a reduced scheme whose quasi-compact opens have finitely many irreducible components, the
+sheaf of meromorphic sections of a quasi-coherent module is quasi-coherent ([Stacks, Tag 02OW,
+(2)]). -/
 @[stacks 02OW "part (2), quasi-coherence"]
 theorem meromorphicSections_isQuasicoherent_of_isReduced
     (X : Scheme.{u}) [IsReduced X]

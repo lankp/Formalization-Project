@@ -2,15 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/CubeSetup.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
 public import SchemeTheory.Varieties.Cohomology.KunnethLowDegree.DirectImage
 
 /-!
-# The cube over an affine neighbourhood of the unit
+# The cube over an affine neighborhood of the unit
 
 Let `A` be a group scheme over a field `k`, `P = A × A × A = W × Z` (`W = A × A`, `Z = A`) and
 `φ : T ⟶ Z` a morphism with a point `e' : Spec k ⟶ T` over the unit `e` of `Z`. This file
@@ -93,8 +93,7 @@ theorem unitPt_hom : unitPt A ≫ A.hom = 𝟙 _ := Over.w η[A]
 
 /-- The underlying morphism of the constant map `1 : B ⟶ A` is `B ⟶ Spec k ⟶ A` via the unit. -/
 theorem one_left {B : Over (Spec (.of k))} : (1 : B ⟶ A).left = B.hom ≫ unitPt A := by
-  rw [Hom.one_def, Over.comp_left]
-  rfl
+  rw [Hom.one_def, Over.comp_left, Over.toUnit_left]
 
 /-- The face `X ⟶ X × X`, `x ↦ (x, e)`, as a morphism over `k`. -/
 abbrev faceRight : A ⟶ A ⊗ A := lift (𝟙 A) 1
@@ -155,7 +154,7 @@ theorem cubeSection_fst : cubeSection A φ he' ≫ cubeFst A φ = (cubeFace₃ A
 theorem cubeSection_base : cubeSection A φ he' ≫ cubeBase A φ = (A ⊗ A).hom ≫ e' :=
   pullback.lift_snd _ _ _
 
-/-- **`s` is the base change of `e' : Spec k ⟶ T` along `P' ⟶ T`.** -/
+/-- `s` is the base change of `e' : Spec k ⟶ T` along `P' ⟶ T`. -/
 theorem isPullback_cubeSection :
     IsPullback (cubeSection A φ he') (A ⊗ A).hom (cubeBase A φ) e' := by
   refine isPullback_of_comp_eq_lift_lift (A ⊗ A).hom A.hom (unitPt A) φ e' (unitPt_hom A) he' _
@@ -194,7 +193,7 @@ theorem cubeFace_fst (i : Fin 2) :
   unfold cubeFace
   rw [pullback.lift_fst]
 
-/-- **The face `jᵢ` is the base change of the face `A × A ⟶ A × A × A`.** -/
+/-- The face `jᵢ` is the base change of the face `A × A ⟶ A × A × A`. -/
 theorem isPullback_cubeFace (i : Fin 2) :
     IsPullback (cubeFace A φ i) (pullback.fst _ _) (cubeFst A φ) (faceOf A i).left := by
   refine IsPullback.of_right (h₁₂ := cubeBase A φ) (v₁₃ := φ) (h₂₂ := (cubeProj₃ A).left) ?_
@@ -208,7 +207,7 @@ def faceSection : A.left ⟶ faceT A φ :=
     (by rw [Category.assoc, he', ← one_left, ← Over.comp_left]; simp)
 
 /-- The section `s'` followed by `F ⟶ A × A` is `x ↦ (x, e)`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem faceSection_fst : faceSection A φ he' ≫ pullback.fst _ _ = (faceRight A).left :=
   pullback.lift_fst _ _ _
 
@@ -217,7 +216,7 @@ theorem faceSection_fst : faceSection A φ he' ≫ pullback.fst _ _ = (faceRight
 theorem faceSection_base : faceSection A φ he' ≫ faceBase A φ = A.hom ≫ e' :=
   pullback.lift_snd _ _ _
 
-/-- **`s'` is the base change of `e'` along `F ⟶ T`.** -/
+/-- `s'` is the base change of `e'` along `F ⟶ T`. -/
 theorem isPullback_faceSection :
     IsPullback (faceSection A φ he') A.hom (faceBase A φ) e' := by
   refine isPullback_of_comp_eq_lift_lift A.hom A.hom (unitPt A) φ e' (unitPt_hom A) he' _
@@ -229,7 +228,7 @@ theorem isPullback_faceSection :
 face `A × e × A`. -/
 def faceToW (i : Fin 2) : A ⟶ A ⊗ A := ![faceLeft A, faceRight A] i
 
-/-- **`aᵢ ≫ s = s' ≫ jᵢ`.** -/
+/-- `aᵢ ≫ s = s' ≫ jᵢ`. -/
 theorem faceToW_cubeSection (i : Fin 2) :
     (faceToW A i).left ≫ cubeSection A φ he' = faceSection A φ he' ≫ cubeFace A φ i := by
   apply pullback.hom_ext
@@ -311,7 +310,7 @@ instance isProper_cubeBase [IsProper A.hom] : IsProper (cubeBase A φ) := by
   infer_instance
 
 omit [GrpObj A] in
-/-- **The face scheme is `A ×_k T`.** -/
+/-- The face scheme is `A ×_k T`. -/
 theorem isPullback_faceT :
     IsPullback (pullback.fst _ _ ≫ pullback.fst A.hom A.hom) (faceBase A φ) A.hom (φ ≫ A.hom) :=
   IsPullback.paste_horiz (IsPullback.of_hasPullback (pullback.snd A.hom A.hom) φ)

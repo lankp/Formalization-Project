@@ -2,62 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Functors/Pullback/SectionsAndStalks.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Topology.Sheaves.Stalks
 
 /-!
 # Sections and stalks of an inverse image sheaf
 
-Let `f : X ⟶ Y` be a continuous map and let `F` be a sheaf on `Y` with values in a concrete
-category `C` for which the inverse image `f⁻¹ F` is defined. This file records the two things one
-needs in order to compute with sections of `f⁻¹ F`:
-
-* `DCAG.Topology.ambientSection`, the canonical map taking a section of `F` on an open `U ⊆ Y`
-  to a section of `f⁻¹ F` on an open `V ⊆ f⁻¹ U`;
-* `DCAG.Topology.ambientStalkHom`, the canonical map `F_{f x} ⟶ (f⁻¹ F)_x` on stalks, which is
-  an isomorphism, together with `DCAG.Topology.germ_ambientSection`, which says that it carries
-  the germ of a section of `F` at `f x` to the germ at `x` of the induced section of `f⁻¹ F`.
-
-Together these say that a section of `f⁻¹ F` is, germ by germ, a section of `F`: the content of
-[Stacks, Tag 008H] in the form in which the sections of an inverse image are actually computed.
+Let `f : X ⟶ Y` be a continuous map and `F` a sheaf on `Y` with values in a concrete category,
+such as rings or abelian groups.
 
 ## Main definitions
 
-* `DCAG.Topology.ambientSection`: the canonical map `F(U) ⟶ (f⁻¹F)(V)` for `V ≤ f⁻¹ U`.
-* `DCAG.Topology.ambientStalkHom`: the canonical map `F_{f x} ⟶ (f⁻¹F)_x`.
+* `DCAG.Topology.ambientStalkHom`: the canonical morphism `F_{f(x)} ⟶ (f⁻¹F)_x`.
+* `DCAG.Topology.ambientSection`: the canonical morphism `F(U) ⟶ (f⁻¹F)(V)` for `V ⊆ f⁻¹(U)`.
 
 ## Main results
 
-* `DCAG.Topology.isIso_ambientStalkHom`: the stalk comparison is an isomorphism.
-* `DCAG.Topology.germ_ambientSection`: the stalk comparison takes germs to germs.
-* `DCAG.Topology.ambientSection_map`: restricting a section of `F` to a smaller open of `Y`
-  does not change the induced section of `f⁻¹ F`.
-* `DCAG.Topology.exists_ambientSection_germ`: every element of a stalk of `f⁻¹ F` is the image
-  of the germ of a section of `F` on an open neighbourhood of the image point.
-
-## Implementation notes
-
-Everything is stated for an arbitrary coefficient category carrying the typeclasses under which
-`TopCat.Sheaf.pullback` is defined — in particular for `Type u` and for `AddCommGrpCat.{u}`. The
-previously recorded obstruction that the comparison is available only for sheaves of sets is not
-real: Mathlib's `TopCat.Presheaf.stalkPullbackIso` and
-`TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso`, out of which the comparison is built,
-are stated at that same generality.
-
-`ambientSection` goes through the *presheaf* inverse image and then sheafifies, rather than
-through the unit of the sheaf-level adjunction, because that is the route along which the germ
-computation is available: `TopCat.Presheaf.germ_stalkPullbackHom` identifies the presheaf unit
-with the stalk comparison, and sheafification is then transparent on stalks.
-
-Neither the germ compatibility nor the naturality is proved by rewriting. In these goals the two
-spellings `P.stalk x` and `(stalkFunctor C x).obj P` of one object are definitionally but not
-syntactically equal, so `rw` and `simp` reject the rewrite as not type-correct at the `implicit`
-transparency level; the identities are therefore applied as terms, with `congrArg` and `Eq.trans`.
+* `DCAG.Topology.isIso_ambientStalkHom`: `F_{f(x)} ⟶ (f⁻¹F)_x` is an isomorphism.
+* `DCAG.Topology.germ_ambientSection`: these morphisms are compatible with germs.
+* `DCAG.Topology.exists_ambientSection_germ`: every element of `(f⁻¹F)_x` comes from a section of
+  `F` near `f(x)`.
 
 ## References
 
@@ -82,21 +51,18 @@ variable [PreservesFilteredColimits (CategoryTheory.forget C)]
 variable [(CategoryTheory.forget C).ReflectsIsomorphisms]
 variable {X Y : TopCat.{v}} (f : X ⟶ Y)
 
-/-- The inverse image of the underlying presheaf of a sheaf, before sheafification. -/
+/-- The inverse image of the presheaf of a sheaf. It is an abbreviation, so that the lemmas on the
+pullback of presheaves apply. -/
 abbrev inverseImagePresheaf (F : Y.Sheaf C) : X.Presheaf C :=
   (Presheaf.pullback C f).obj F.presheaf
 
-/-- The underlying presheaf of the inverse image sheaf is the sheafification of the inverse image
-presheaf. This is `TopCat.Sheaf.pullbackIso` with the sheaf condition forgotten. -/
+/-- The presheaf of `f⁻¹F` is the sheafification of the inverse image of the presheaf of `F`. -/
 def sheafPullbackPresheafIso (F : Y.Sheaf C) :
     ((TopCat.Sheaf.pullback C f).obj F).presheaf ≅
       CategoryTheory.sheafify (Opens.grothendieckTopology X) (inverseImagePresheaf f F) :=
   (TopCat.Sheaf.forget C X).mapIso ((TopCat.Sheaf.pullbackIso C f).app F)
 
-/-- **The stalk comparison for an inverse image sheaf**: the canonical map from the stalk of `F`
-at `f x` to the stalk of `f⁻¹ F` at `x`. It is the presheaf-level comparison
-`TopCat.Presheaf.stalkPullbackHom` followed by the identification of the stalks of a presheaf and
-of its sheafification. -/
+/-- The canonical morphism `F_{f(x)} ⟶ (f⁻¹F)_x`. -/
 def ambientStalkHom (F : Y.Sheaf C) (x : X) :
     F.presheaf.stalk (f x) ⟶ ((TopCat.Sheaf.pullback C f).obj F).presheaf.stalk x :=
   Presheaf.stalkPullbackHom C f F.presheaf x ≫
@@ -104,8 +70,7 @@ def ambientStalkHom (F : Y.Sheaf C) (x : X) :
       (CategoryTheory.toSheafify (Opens.grothendieckTopology X) (inverseImagePresheaf f F)) ≫
     (Presheaf.stalkFunctor C x).map (sheafPullbackPresheafIso f F).inv
 
-/-- **The stalk of an inverse image sheaf is the stalk of the sheaf at the image point**
-([Stacks, Tag 008H]). -/
+/-- The canonical morphism `F_{f(x)} ⟶ (f⁻¹F)_x` is an isomorphism. -/
 instance isIso_ambientStalkHom (F : Y.Sheaf C) (x : X) : IsIso (ambientStalkHom f F x) := by
   have h₁ : IsIso (Presheaf.stalkPullbackHom C f F.presheaf x) :=
     (Presheaf.stalkPullbackIso C f F.presheaf x).isIso_hom
@@ -117,8 +82,7 @@ instance isIso_ambientStalkHom (F : Y.Sheaf C) (x : X) : IsIso (ambientStalkHom 
   dsimp only [ambientStalkHom]
   exact IsIso.comp_isIso' h₁ (IsIso.comp_isIso' h₂ h₃)
 
-/-- The canonical map taking a section of `F` on an open `U` of `Y` to a section of the inverse
-image sheaf `f⁻¹ F` on an open `V` of `X` contained in `f⁻¹ U`. -/
+/-- The canonical morphism `F(U) ⟶ (f⁻¹F)(V)` for `V ⊆ f⁻¹(U)`. -/
 def ambientSection (F : Y.Sheaf C) {U : Opens Y} {V : Opens X}
     (h : V ≤ (Opens.map f).obj U) :
     F.presheaf.obj (op U) ⟶ ((TopCat.Sheaf.pullback C f).obj F).presheaf.obj (op V) :=
@@ -128,8 +92,8 @@ def ambientSection (F : Y.Sheaf C) {U : Opens Y} {V : Opens X}
       (inverseImagePresheaf f F)).app (op V) ≫
     (sheafPullbackPresheafIso f F).inv.app (op V)
 
-/-- **The stalk comparison takes germs to germs.** The germ at `x` of the section of `f⁻¹ F`
-induced by a section `s` of `F` is the image of the germ of `s` at `f x`. -/
+/-- The morphism `F_{f(x)} ⟶ (f⁻¹F)_x` sends the germ of `s` to the germ of the image of `s` in
+`(f⁻¹F)(V)`. -/
 theorem germ_ambientSection (F : Y.Sheaf C) {U : Opens Y} {V : Opens X}
     (h : V ≤ (Opens.map f).obj U) (x : X) (hx : x ∈ V)
     (s : ToType (F.presheaf.obj (op U))) :
@@ -144,8 +108,7 @@ theorem germ_ambientSection (F : Y.Sheaf C) {U : Opens Y} {V : Opens X}
   simp only [ConcreteCategory.comp_apply] at key
   exact (congrArg _ (congrArg _ key.symm)).trans (ConcreteCategory.comp_apply _ _ _).symm
 
-/-- Restricting a section of `F` to a smaller open of `Y` does not change the section it induces
-on an open of `X` lying inside both inverse images. -/
+/-- A section `s ∈ F(U)` and its restriction to `U' ⊆ U` have the same image in `(f⁻¹F)(V)`. -/
 theorem ambientSection_map_apply (F : Y.Sheaf C) {U U' : Opens Y} {V : Opens X} (m : U' ⟶ U)
     (h : V ≤ (Opens.map f).obj U') (h' : V ≤ (Opens.map f).obj U)
     (s : ToType (F.presheaf.obj (op U))) :
@@ -166,17 +129,15 @@ theorem ambientSection_map_apply (F : Y.Sheaf C) {U U' : Opens Y} {V : Opens X} 
   simp only [ambientSection, ConcreteCategory.comp_apply]
   exact congrArg _ (congrArg _ ((congrArg _ hnat).trans (hcomp _)))
 
-/-- Restricting a section of `F` to a smaller open of `Y` does not change the section it induces
-on an open of `X` lying inside both inverse images, as an identity of morphisms. -/
+/-- The morphism `F(U) ⟶ (f⁻¹F)(V)` is the restriction to `U'` followed by `F(U') ⟶ (f⁻¹F)(V)`. -/
 theorem ambientSection_map (F : Y.Sheaf C) {U U' : Opens Y} {V : Opens X} (m : U' ⟶ U)
     (h : V ≤ (Opens.map f).obj U') (h' : V ≤ (Opens.map f).obj U) :
     F.presheaf.map m.op ≫ ambientSection f F h = ambientSection f F h' :=
   ConcreteCategory.hom_ext _ _ fun s ↦
     (ConcreteCategory.comp_apply _ _ s).trans (ambientSection_map_apply f F m h h' s)
 
-/-- **Every element of a stalk of an inverse image sheaf comes from a section of the sheaf.**
-For `t` in the stalk of `f⁻¹ F` at `x` there is a section of `F` on an open neighbourhood of
-`f x` whose germ the stalk comparison carries to `t`. -/
+/-- Every element of `(f⁻¹F)_x` is the image of the germ of a section of `F` on a neighbourhood of
+`f(x)`. -/
 theorem exists_ambientSection_germ (F : Y.Sheaf C) (x : X)
     (t : ToType (((TopCat.Sheaf.pullback C f).obj F).presheaf.stalk x)) :
     ∃ (U : Opens Y) (hU : f x ∈ U) (s : ToType (F.presheaf.obj (op U))),
@@ -185,7 +146,7 @@ theorem exists_ambientSection_germ (F : Y.Sheaf C) (x : X)
   obtain ⟨U, hU, s, rfl⟩ := F.presheaf.exists_germ_eq t'
   exact ⟨U, hU, s, rfl⟩
 
-/-- The stalk comparison is injective on elements, being an isomorphism. -/
+/-- The canonical map `F_{f(x)} → (f⁻¹F)_x` is injective. -/
 theorem ambientStalkHom_injective (F : Y.Sheaf C) (x : X) :
     Function.Injective (ambientStalkHom f F x) :=
   (ConcreteCategory.bijective_of_isIso (ambientStalkHom f F x)).1
@@ -193,5 +154,3 @@ theorem ambientStalkHom_injective (F : Y.Sheaf C) (x : X) :
 end
 
 end DCAG.Topology
-
-end

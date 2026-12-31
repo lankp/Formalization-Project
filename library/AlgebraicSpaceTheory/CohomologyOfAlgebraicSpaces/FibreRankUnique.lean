@@ -2,62 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/FibreRankUnique.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalFibreDegree
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BoundedChartTopStratum
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Degree
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
+public import Mathlib.Tactic.Basify
 
 /-!
-# The fibre degree of a chart is unique, and drops strictly off the minimal-degree locus
-
-The induction of Stacks 089J passes from an algebraic space `X` with a chart of minimal fibre
-degree `d` to the complement of the open locus where that degree is attained, and needs to know
-that the fibre degree of the chart *there* is strictly smaller than `d`. The degree
-stratification of Stacks 07S8 gives that for a degree already known to be at most `d`, because
-the characterisation of the strata it provides only runs up to `d`.
-
-This file removes that restriction. The missing ingredient is uniqueness of the rank of a finite
-locally free morphism over a base with a point, which is
-`DCAG.Morphisms.IsFiniteLocallyFreeOfRank.rank_eq_of_point`: a point of the complement is
-presented by the spectrum of a field, the stratification names the degree `s < d` of the chart
-above that field-valued point, the given degree `r` restricts to the same morphism of schemes,
-and so `r = s`.
-
-## Main definitions
-
-There are no new definitions.
+# The degree of the fibres of a chart off the locus of largest degree
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFiniteLocallyFreeOfRank_of_presheaf`: the relative form of being
-  finite locally free of rank `r`, read off at one representable base change.
-* `AlgebraicGeometry.Space.lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset`: the
-  strict drop of the degree off the top stratum, with **no** hypothesis bounding the degree.
-
-## What is and is not proved
-
-Stacks 089J is **not** proved here and no declaration in this file carries a Stacks attribute:
-the stratification is Stacks 07S8, carried by
-`AlgebraicGeometry.Space.exists_closedChain_isFiniteLocallyFreeOfRank`, uniqueness of the rank
-of a locally free module is Stacks 01C9, carried by
-`LocallyFreeRank.Trivialization.rank_eq_of_mem`, and the choice of the least degree bound is an
-unlabelled step of the proof of Stacks 089J taken in
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.MinimalFibreDegree`.
-
-What is **not** proved is the induction of Stacks 089J itself. The reduced induced closed
-subspace on the complement of the minimal-degree locus is not formed here, nor are its side
-conditions — separatedness over the base, affineness of its chart base change, reasonableness —
-discharged; and the properness and surjectivity of the cover over the minimal-degree locus are
-elsewhere and incomplete. This file closes exactly one residue: the degree hypothesis that
-`AlgebraicGeometry.Space.lt_of_isFiniteLocallyFreeOfRank_of_range_subset_strata` left to its
-consumer.
+* `AlgebraicGeometry.Space.lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset`: over the
+  locus where the degree of the fibres of a chart is less than `d`, a base change of the chart that
+  is finite locally free of rank `r` has `r < d`.
 
 ## References
 
-* [Stacks Project, Tag 01C9](https://stacks.math.columbia.edu/tag/01C9)
 * [Stacks Project, Tag 07S8](https://stacks.math.columbia.edu/tag/07S8)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
@@ -75,12 +41,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The relative fibre degree, read off at one representable base change.** If `pr₂` is
-relatively finite locally free of rank `r` in the sense of
-`CategoryTheory.MorphismProperty.presheaf`, then every base change of it along a morphism from
-a representable presheaf is, as a morphism of schemes, finite locally free of rank `r`.
-
-This is the second component of `CategoryTheory.MorphismProperty.relative` spelled out. -/
+/-- A base change to schemes of a relatively finite locally free morphism of rank `r` is finite
+locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_of_presheaf
     {Pp T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {pr₂ : Pp ⟶ T} {r : ℕ}
     (h : (MorphismProperty.inverseImage (IsFiniteLocallyFreeOfRank.property.{u} r)
@@ -90,27 +52,20 @@ theorem isFiniteLocallyFreeOfRank_of_presheaf
     IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map snd) r :=
   h.2 γ fst snd hsq
 
-/-- **The fibre degree of a chart drops strictly on the top closed stratum**, with no
-hypothesis bounding that degree.
+/-- If `Z 0` is empty, then a point of `Z d` lies in `Z (s + 1)` and not in `Z s`, for some `s < d`.
+-/
+theorem exists_lt_mem_diff {α : Type*} {Z : ℕ → Set α} (h0 : Z 0 = ∅) {x : α} :
+    ∀ {d : ℕ}, x ∈ Z d → ∃ s < d, x ∈ Z (s + 1) \ Z s
+  | 0, hx => absurd hx (by simp [h0])
+  | d + 1, hx => by
+    by_cases h : x ∈ Z d
+    · obtain ⟨s, hs, hxs⟩ := exists_lt_mem_diff h0 h
+      exact ⟨s, hs.trans d.lt_succ_self, hxs⟩
+    · exact ⟨d, d.lt_succ_self, hx, h⟩
 
-The data is the degree stratification of Stacks 07S8 in the form
-`AlgebraicGeometry.Space.exists_minimal_closedChain_isFiniteLocallyFreeOfRank` produces it: a
-chain of sets `Z` starting at `∅` whose consecutive difference `Z (r + 1) ∖ Z r` is, for
-`r ≤ d`, exactly the locus over which the chart base change is finite locally free of degree
-`r`. A morphism into `X` with at least one point whose image lies in `Z d` and whose chart base
-change is finite locally free of degree `r` has `r < d`.
-
-A point of the source is represented by a field-valued point `Spec K ⟶ T`, whose image in `X`
-is a single point `x` of `Z d` by
-`AlgebraicGeometry.Space.range_pointsMap_yonedaEquiv_symm`. Since `Z 0 = ∅`, the least `s` with
-`x ∈ Z (s + 1)` satisfies `s < d` and `x ∉ Z s`, so the characterisation applies at `s` to the
-base change of the chart along `Spec K ⟶ T ⟶ X`. That base change is also the base change of
-`pr₂` along `Spec K ⟶ T`, so it carries both degrees, and `Spec K` has a point; hence `r = s`
-by `AlgebraicGeometry.Space.eq_of_presheaf_isFiniteLocallyFreeOfRank`.
-
-This is the statement
-`AlgebraicGeometry.Space.lt_of_isFiniteLocallyFreeOfRank_of_range_subset_strata` leaves to its
-consumer, with the residual hypothesis `r ≤ d` discharged. -/
+/-- Let `Z 0 = ∅`, `Z 1`, …, `Z (d + 1)` be subsets of `|X|` such that `Z (r + 1) ∖ Z r` is the
+locus over which `g : W ⟶ X` is finite locally free of rank `r`, for `r ≤ d`. If `T ⟶ X` maps the
+nonempty `|T|` into `Z d` and `g` becomes finite locally free of rank `r` over `T`, then `r < d`. -/
 theorem lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (W : BigFppfOver B S hS) (g : yoneda.obj W ⟶ X)
     (d : ℕ) (Z : ℕ → Set (points B S hS X)) (hZ0 : Z 0 = ∅)
@@ -128,32 +83,15 @@ theorem lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset
     (hflf : (MorphismProperty.inverseImage (IsFiniteLocallyFreeOfRank.property.{u} r)
       (BigFppfOver.toScheme B S hS)).presheaf pr₂) :
     r < d := by
-  classical
-  -- a field-valued representative of the given point, and the morphism it presents
   obtain ⟨p, -⟩ := Quot.exists_rep t
   set γ : yoneda.obj (FieldValuedPoint.siteObject B S hS T p) ⟶ T := yonedaEquiv.symm p.value
     with hγ
-  set x : points B S hS X := pointsMap B S hS T hm (p.class B S hS T) with hxdef
   have hrange : Set.range (pointsMap B S hS
-      (yoneda.obj (FieldValuedPoint.siteObject B S hS T p)) (γ ≫ hm)) = {x} := by
+      (yoneda.obj (FieldValuedPoint.siteObject B S hS T p)) (γ ≫ hm)) =
+        {pointsMap B S hS T hm (p.class B S hS T)} := by
     rw [pointsMap_comp, Set.range_comp, hγ, range_pointsMap_yonedaEquiv_symm,
       Set.image_singleton]
-  have hx : x ∈ Z d := hTsub ⟨p.class B S hS T, rfl⟩
-  -- the stratum containing that point
-  have hx0 : x ∉ Z 0 := by simp [hZ0]
-  have hdpos : 0 < d := Nat.pos_of_ne_zero (by rintro rfl; exact hx0 hx)
-  have hex : ∃ m : ℕ, x ∈ Z (m + 1) := ⟨d - 1, by rwa [Nat.sub_add_cancel hdpos]⟩
-  set s : ℕ := Nat.find hex with hsdef
-  have hsmem : x ∈ Z (s + 1) := Nat.find_spec hex
-  have hslt : s < d := lt_of_le_of_lt (Nat.find_le (p := fun m ↦ x ∈ Z (m + 1))
-    (by rwa [Nat.sub_add_cancel hdpos])) (by omega)
-  have hsnot : x ∉ Z s := by
-    by_cases h0 : s = 0
-    · rwa [h0]
-    · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero h0
-      rw [hk]
-      exact Nat.find_min hex (by omega)
-  -- the base change of the chart along the field-valued point, taken through `pr₂`
+  obtain ⟨s, hslt, hs⟩ := exists_lt_mem_diff hZ0 (hTsub ⟨p.class B S hS T, rfl⟩)
   obtain ⟨b, snd, fst, hsq2⟩ := hflf.1 γ
   have hpaste : IsPullback (fst ≫ pr₁) (yoneda.map snd) g (γ ≫ hm) :=
     hsq2.paste_horiz hsq
@@ -163,8 +101,7 @@ theorem lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset
       (isAlgebraicSpace_yoneda B S hS (FieldValuedPoint.siteObject B S hS T p)) _
       (fst ≫ pr₁) (yoneda.map snd) hpaste).2 (by
         rw [hrange]
-        exact Set.singleton_subset_iff.2 ⟨hsmem, hsnot⟩)
-  -- both degrees are carried by one morphism of schemes over the spectrum of a field
+        exact Set.singleton_subset_iff.2 hs)
   have hsq3 : IsPullback (𝟙 (yoneda.obj b)) (yoneda.map snd) (yoneda.map snd)
       (𝟙 (yoneda.obj (FieldValuedPoint.siteObject B S hS T p))) :=
     IsPullback.of_horiz_isIso ⟨by rw [Category.id_comp, Category.comp_id]⟩
@@ -172,10 +109,8 @@ theorem lt_of_presheaf_isFiniteLocallyFreeOfRank_of_range_subset
     isFiniteLocallyFreeOfRank_of_presheaf B S hS hflf γ fst snd hsq2
   have hsk : IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map snd) s :=
     isFiniteLocallyFreeOfRank_of_presheaf B S hS hsrank (𝟙 _) (𝟙 _) snd hsq3
-  have : r = s :=
-    IsFiniteLocallyFreeOfRank.rank_eq_of_point _
-      (Classical.arbitrary (Spec (CommRingCat.of p.carrier))) hrk hsk
-  omega
+  exact (IsFiniteLocallyFreeOfRank.rank_eq_of_point _
+    (Classical.arbitrary (Spec (CommRingCat.of p.carrier))) hrk hsk).trans_lt hslt
 
 end AlgebraicGeometry.Space
 

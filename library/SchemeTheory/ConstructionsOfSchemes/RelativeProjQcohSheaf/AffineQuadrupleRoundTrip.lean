@@ -2,75 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/AffineQuadrupleRoundTrip.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineTripleQuadruple
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# A quadruple is recovered from the triple it induces
+# The classifying morphism of a quadruple over an affine base
 
-Let `S` be an **affine** scheme, `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN),
-`A = Γ(S, 𝒜)` its graded ring of global sections, `d ≥ 1` and `T` a test scheme. A quadruple
-`(d, f : T → S, L, ψ)` of Section 01NS induces a triple `(d, L, ψ^♭)` of Section 01N4 over `T`
-(`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.veroneseSections`), and a triple over an affine
-base is turned back into a quadruple by
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.quadruple`. This file proves
-that the quadruple built from a quadruple's own induced triple is the quadruple one started from:
-its base morphism is `f`, and its twisting is equal to `ψ`, since over an affine base with
-quasi-coherent homogeneous pieces a twisting is determined by the degreewise maps it induces on
-global sections. It also shows that the classifying morphism `T ⟶ U_d` of a quadruple depends
-only on the strict equivalence class of the quadruple.
+Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent pieces, `A` its graded
+ring of global sections and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree
+`d`.  A quadruple over `T` induces a graded map from `A^{(d)}` to the ring of sections of its
+invertible module, and so a morphism `T ⟶ U_d`.  This morphism depends only on the strict
+equivalence class of the quadruple.  The structure morphism `T ⟶ S` is recovered from the graded
+map.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.congrBase` and
-  `...RelativeProjQcohSheaf.Quadruple.congrBase`: the transport of a twisting, resp. a quadruple,
-  along an equality of its base morphisms.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.comparisonFamily`: the degreewise comparison of
-  the iterated tensor powers of two invertible modules attached to an isomorphism of their
-  Laurent algebras.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.classifyingHom`: the classifying
-  morphism `T ⟶ U_d` of a quadruple over an affine base.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.classifyingHomOfClass`: the map
-  `F_d(T) → Mor(T, U_d)` it induces on strict equivalence classes.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.comparisonFamily`: the isomorphisms of tensor powers
+  given by an isomorphism of Laurent algebras.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.classifyingHom`: the classifying morphism
+  of a quadruple.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.classifyingHomOfClass`: the map from
+  `F_d(T)` to the morphisms `T ⟶ U_d`.
 
 ## Main results
 
-* `...RelativeProjQcohSheaf.AffineTripleSections.structureHom_veroneseSections`:
-  the morphism recovered from a quadruple's own induced triple is the quadruple's own morphism.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.comparisonFamily_toFun`: a strict equivalence
-  of quadruples compares the two triples it induces in every degree.
-* `DCAG.SheafOfModules.Invertible.natTensorPowCompare_one_comp_tensorPowerOneIso` and
-  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.powCompare_one_comp_onePowIso`: in degree one
-  the comparison `L ^⊗ 1 ≅ L^{⊗ 1}` of [Stacks, Tag 01CU] followed by `L^{⊗ 1} ≅ L` is the left
-  unitor, in each of the two localized monoidal structures on `𝒪_T`-modules.
-* `...RelativeProjQcohSheaf.Quadruple.classifyingHom_eq_of_strictlyEquivalent`:
-  the classifying morphism depends only on the strict equivalence class of a quadruple.
-
-## Implementation notes
-
-Several statements below are about sections of a presheaf of modules written in the spelling
-`(𝒜_n).val.obj (op U)` rather than `Γ(𝒜_n, U)`. Instance search does not find the module
-structure at that spelling with `Γ(S, U)` as the ring of scalars, so the scalar is bound at
-`(structureRingSheaf S.toRingedSpace).obj.obj (op U)` and the image scalar on the target is
-supplied as a hypothesis `s = f^♯(r)` rather than written inline; the two types are equal by
-`rfl`, so a caller passes `rfl`.
-
-The transport along `f⁻¹⊤ = ⊤` carried by
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.globalSectionHom` is the identity
-(`...AffineTripleSections.restrict_preimage_top`), which is what
-`Twisting.globalSectionHom_eq_sectionHom` records; every statement below uses it instead of
-rewriting with `globalSectionHom_apply`, which is not applicable at this spelling of `L`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.structureHom_veroneseSections`:
+  the structure morphism is recovered.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.classifyingHom_eq_of_strictlyEquivalent`:
+  strictly equivalent quadruples have the same classifying morphism.
 
 ## References
 
 * [Stacks Project, Tag 01NU](https://stacks.math.columbia.edu/tag/01NU)
-* [Stacks Project, Section 01N4](https://stacks.math.columbia.edu/tag/01N4)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01N4](https://stacks.math.columbia.edu/tag/01N4)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01I1](https://stacks.math.columbia.edu/tag/01I1)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
@@ -85,7 +55,7 @@ open DCAG.RingedSpace
 open DCAG.AlgebraicGeometry.CoherentMulSections (powCompare powCompare_hom_app_inv_app)
 open DCAG.AlgebraicGeometry.MorphismToProjUniversal (psiSection unitorPow)
 open DCAG.AlgebraicGeometry.ProjTripleStructureMorphism (unitGlobal divUnit zeroVeronese
-  degreeZeroHom divUnit_eq_of_smul resTop_eq_self)
+  degreeZeroHom divUnit_eq_of_smul)
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.NonvanishingOpen (nonvanishingOpen)
 
@@ -101,9 +71,8 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
   DCAG.SheafOfModules.monoidalCategory DCAG.SheafOfModules.braidedCategory
 
-/-- The counit of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at a sheaf of
-modules is that of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, since
-`DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso` is the identity at each sheaf. -/
+/-- The counit of the adjunction `sheafificationForgetAdjunction` is that of
+`sheafificationAdjunction`. -/
 private lemma sheafificationForgetAdjunction_counit_app
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
@@ -116,14 +85,9 @@ private lemma sheafificationForgetAdjunction_counit_app
     ((DCAG.SheafOfModules.Tensor.sheafification R).map_id
       ((_root_.SheafOfModules.forget _).obj M))).trans (Category.id_comp _)
 
-/-- **In degree one the comparison of the iterated tensor products of an invertible sheaf of
-modules with the integral tensor powers of [Stacks, Tag 01CU] is the left unitor**: the
-composite `L ^⊗ 1 ≅ L^{⊗ 1} ≅ L` of `natTensorPowCompare` with
-`DCAG.SheafOfModules.TensorPower.tensorPowerOneIso` is `λ_ L`.
-
-The left unitor here is the one of `DCAG.SheafOfModules.monoidalCategory`, whose unit is
-`SheafOfModules.unit`. -/
-theorem natTensorPowCompare_one_comp_tensorPowerOneIso
+/-- In degree one, the comparison of the iterated tensor power with the integral tensor power,
+followed by `L^{⊗ 1} ≅ L`, is the left unitor of `L`. -/
+private theorem natTensorPowCompare_one_comp_tensorPowerOneIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (O : Cᵒᵖ ⥤ CommRingCat.{w})
     (hO : Presheaf.IsSheaf J
@@ -131,7 +95,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
     (L : _root_.SheafOfModules.{w}
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible O hO L] :
+    [DCAG.SheafOfModules.IsInvertible O hO L] :
     (natTensorPowCompare O hO L 1).hom ≫
         (DCAG.SheafOfModules.TensorPower.tensorPowerOneIso O hO L).hom = (λ_ L).hom := by
   have h1 : (natTensorPowCompare O hO L 1).hom
@@ -146,7 +110,7 @@ theorem natTensorPowCompare_one_comp_tensorPowerOneIso
       (_root_.SheafOfModules.unit
         (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) L).hom
     exact (Category.id_comp _).trans
-      ((congrArg (fun morphism => morphism ≫ (comparison ≫ 𝟙 _))
+      ((congrArg (fun morphism ↦ morphism ≫ (comparison ≫ 𝟙 _))
         (MonoidalCategory.id_tensorHom_id (tensorPow L 0) L)).trans
           ((Category.id_comp _).trans (Category.comp_id comparison)))
   have h2 : (DCAG.SheafOfModules.TensorPower.tensorPowerOneIso O hO L).hom
@@ -181,11 +145,7 @@ variable {T S : Scheme.{u}} {f : T ⟶ S}
 
 namespace Twisting
 
-/-! ### The transposed map on global sections -/
-
-/-- **The transposed map on sections is semilinear along `f^♯`.** A function `r` on an open
-`U ⊆ S` multiplies a section of `𝒜_{kd}` over `U`, and the value of the transposed map is
-multiplied by `f^♯(r)`. -/
+/-- The map that `ψ` induces on sections is semilinear. -/
 theorem sectionHom_smul (ψ : Twisting f A d L) (k : ℤ)
     (U : (Opens S.toRingedSpace.carrier)ᵒᵖ)
     (r : (structureRingSheaf S.toRingedSpace).obj.obj U)
@@ -196,18 +156,14 @@ theorem sectionHom_smul (ψ : Twisting f A d L) (k : ℤ)
   rw [pullbackUnit_smul]
   exact map_smul _ _ _
 
-/-- **Over `U = S` the transport of `Twisting.globalSectionHom` is the identity**, so the
-degree-`k` map on global sections is the transposed map on sections over `S`. The two opens
-`f⁻¹⊤` and `⊤` are equal by `rfl`. -/
+/-- The map that `ψ` induces on global sections is the map on sections over `S`. -/
 theorem globalSectionHom_eq_sectionHom (ψ : Twisting f A d L) (k : ℤ)
     (a : (A.piece (k * d)).val.obj (op (⊤ : Opens S.toRingedSpace.carrier))) :
     ψ.globalSectionHom k a = ψ.sectionHom k (op (⊤ : Opens S.toRingedSpace.carrier)) a :=
   AffineTripleSections.restrict_preimage_top f k _
 
-/-- **The degree-`k` map on global sections is semilinear along `f^♯`.** The image scalar is
-supplied as the hypothesis
-`hs : s = f^♯(r)` rather than written inline; the two spellings of its type are equal by `rfl`,
-so a caller passes `rfl`. -/
+/-- The map that `ψ` induces on global sections is semilinear.  The image `s` of the function `r` is
+given by a hypothesis. -/
 theorem globalSectionHom_smul (ψ : Twisting f A d L) (k : ℤ)
     (r : (structureRingSheaf S.toRingedSpace).obj.obj (op (⊤ : Opens S.toRingedSpace.carrier)))
     (s : (structureRingSheaf T.toRingedSpace).obj.obj (op (⊤ : Opens T.toRingedSpace.carrier)))
@@ -217,15 +173,13 @@ theorem globalSectionHom_smul (ψ : Twisting f A d L) (k : ℤ)
   subst hs
   exact (globalSectionHom_eq_sectionHom ψ k (r • a)).trans
     ((sectionHom_smul ψ k (op ⊤) r a).trans
-      (congrArg (fun z => sharp (ringedSpaceHom f) (op ⊤) r • z)
+      (congrArg (fun z ↦ sharp (ringedSpaceHom f) (op ⊤) r • z)
         (globalSectionHom_eq_sectionHom ψ k a).symm))
 
-/-! ### Transport along an equality of base morphisms -/
-
-/-- A twisting over `g : T ⟶ S`, read as a twisting over a morphism `g'` equal to `g`. -/
+/-- The graded map `ψ` over `g`, as a graded map over a morphism `g'` equal to `g`. -/
 def congrBase {g g' : T ⟶ S} (h : g = g') (ψ : Twisting g A d L) : Twisting g' A d L := h ▸ ψ
 
-/-- The transported twisting is the twisting, heterogeneously. -/
+/-- The graded map `congrBase h ψ` is `ψ`. -/
 theorem heq_congrBase {g g' : T ⟶ S} (h : g = g') (ψ : Twisting g A d L) :
     HEq (congrBase h ψ) ψ := by
   subst h
@@ -235,11 +189,10 @@ end Twisting
 
 namespace Quadruple
 
-/-- A quadruple over `g : T ⟶ S`, read as a quadruple over a morphism `g'` equal to `g`. -/
+/-- A quadruple over `g`, as a quadruple over a morphism `g'` equal to `g`. -/
 def congrBase {g g' : T ⟶ S} (h : g = g') (P : Quadruple g A d) : Quadruple g' A d := h ▸ P
 
-/-- Two quadruples over equal base morphisms agree as soon as their invertible modules and their
-twistings do. -/
+/-- Two quadruples over equal morphisms are equal if their modules and their graded maps are. -/
 theorem congrBase_eq {g g' : T ⟶ S} (h : g = g') (Q : Quadruple g A d) (P : Quadruple g' A d)
     (hL : Q.L = P.L) (hψ : HEq Q.twisting P.twisting) : congrBase h Q = P := by
   subst h
@@ -252,14 +205,12 @@ theorem congrBase_eq {g g' : T ⟶ S} (h : g = g') (Q : Quadruple g A d) (P : Qu
 
 end Quadruple
 
-/-! ### The degree-zero part of the induced triple -/
-
 section Veronese
 
 variable {B : SheafGradedAlgebra S} {k : ℕ} {M : T.Modules}
   [DCAG.Ample.IsInvertibleModule T M]
 
-/-- **The Veronese family of a twisting is semilinear along `f^♯`.** -/
+/-- The graded map induced by `ψ` is semilinear. -/
 theorem veroneseRaw_smul (ψ : Twisting f (situationAlgebra B) (k : ℤ) M) (n : ℕ)
     (r : Γ(S, ⊤)) (y : B.sectionPieces ⊤ (n * k)) :
     veroneseRaw ψ n (r • y) = f.appTop r • veroneseRaw ψ n y :=
@@ -267,11 +218,10 @@ theorem veroneseRaw_smul (ψ : Twisting f (situationAlgebra B) (k : ℤ) M) (n :
       (Twisting.globalSectionHom_smul ψ (n : ℤ) r (f.appTop r) rfl y)).trans
     (Scheme.Modules.Hom.app_smul (powCompare M n).inv _ _)
 
-/-- **The degree-zero component of the induced triple, on a degree-zero scalar.** The value of
-the induced `ψ^♭` in degree `0` on the degree-zero element `r · 1` of `A = Γ(S, 𝒜)` is
-`f^♯(r)` times the unit section of `L^{⊗ 0}`. -/
-theorem veroneseSections_toFun_zero_gradeZeroHom (ψ : Twisting f (situationAlgebra B) (k : ℤ) M)
-    (hone : ∀ a : B.grading (⊤ : S.Opens) (0 * k),
+/-- In degree `0`, the graded map induced by `ψ` sends a function `r` on `S` to its pullback times
+the unit section. -/
+private theorem veroneseSections_toFun_zero_gradeZeroHom
+    (ψ : Twisting f (situationAlgebra B) (k : ℤ) M) (hone : ∀ a : B.grading (⊤ : S.Opens) (0 * k),
       (a : B.sectionRing ⊤) = 1 → (veroneseSections ψ).toFun 0 a = unitGlobal M)
     (r : Γ(S, ⊤)) :
     (veroneseSections ψ).toFun 0
@@ -284,7 +234,7 @@ theorem veroneseSections_toFun_zero_gradeZeroHom (ψ : Twisting f (situationAlge
   have hof : ∀ (a : B.grading (⊤ : S.Opens) (0 * k)) (c : B.sectionRing ⊤),
       (a : B.sectionRing ⊤) = c → DirectSum.of (B.sectionPieces ⊤) (0 * k)
         ((a : B.sectionRing ⊤) (0 * k)) = c :=
-    fun a _ h => (B.of_component ⊤ a).trans h
+    fun a _ h ↦ (B.of_component ⊤ a).trans h
   have hyOne := hof aOne 1 rfl
   have hwR := hof aR (B.strHom ⊤ r) rfl
   have hsmul : DirectSum.of (B.sectionPieces ⊤) (0 * k)
@@ -292,15 +242,15 @@ theorem veroneseSections_toFun_zero_gradeZeroHom (ψ : Twisting f (situationAlge
       = DirectSum.of (B.sectionPieces ⊤) (0 * k) ((aR : B.sectionRing ⊤) (0 * k)) := by
     rw [← B.strHom_mul_of ⊤ r, hyOne, hwR, mul_one]
   have heq : (aR : B.sectionRing ⊤) (0 * k) = r • (aOne : B.sectionRing ⊤) (0 * k) := by
-    have h := congrArg (fun u : B.sectionRing ⊤ => u (0 * k)) hsmul
+    have h := congrArg (fun u : B.sectionRing ⊤ ↦ u (0 * k)) hsmul
     simpa using h.symm
   have hfinal : veroneseRaw ψ 0 ((aR : B.sectionRing ⊤) (0 * k))
       = f.appTop r • veroneseRaw ψ 0 ((aOne : B.sectionRing ⊤) (0 * k)) :=
     (congrArg (veroneseRaw ψ 0) heq).trans
       (veroneseRaw_smul ψ 0 r ((aOne : B.sectionRing ⊤) (0 * k)))
-  exact hfinal.trans (congrArg (fun z => f.appTop r • z) (hone aOne rfl))
+  exact hfinal.trans (congrArg (fun z ↦ f.appTop r • z) (hone aOne rfl))
 
-/-- **The degree-zero ring map of the triple induced by a twisting over `f` is `f^♯`.** -/
+/-- The ring map in degree `0` of the graded map induced by `ψ` is the pullback of functions. -/
 theorem degreeZeroHom_veroneseSections (ψ : Twisting f (situationAlgebra B) (k : ℤ) M)
     (hone : ∀ a : B.grading (⊤ : S.Opens) (0 * k),
       (a : B.sectionRing ⊤) = 1 → (veroneseSections ψ).toFun 0 a = unitGlobal M)
@@ -308,14 +258,11 @@ theorem degreeZeroHom_veroneseSections (ψ : Twisting f (situationAlgebra B) (k 
     degreeZeroHom (B.grading (⊤ : S.Opens)) (veroneseSections ψ) hone (B.gradeZeroHom ⊤ r)
       = f.appTop r :=
   divUnit_eq_of_smul ((veroneseSections_toFun_zero_gradeZeroHom ψ hone r).trans
-    (congrArg (fun z => f.appTop r • z) (resTop_eq_self (unitGlobal M)).symm))
+    (congrArg (fun z ↦ f.appTop r • z)
+      (DCAG.SectionRingProjMorphism.ToSpecZero.resTop_top (unitGlobal M)).symm))
 
-/-- **The morphism recovered from a quadruple's own induced triple is the quadruple's own
-morphism.** Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with
-quasi-coherent homogeneous pieces (Situation 01NN), `d ≥ 1`, and let `ψ` be the twisting of a
-quadruple `(d, f : T → S, L, ψ)` of Section 01NS. The triple of Section 01N4 that `ψ` induces on
-the graded ring `A = Γ(S, 𝒜)` determines, through the affine adjunction of [Stacks, Tag 01I1], a
-morphism `T ⟶ S`; that morphism is `f`. -/
+/-- For an affine base, the morphism `T ⟶ S` recovered from the graded map induced by `ψ` is the
+structure morphism. -/
 theorem AffineTripleSections.structureHom_veroneseSections [IsAffine S]
     (ψ : Twisting f (situationAlgebra B) (k : ℤ) M)
     (hgen : (⨆ g : B.grading (⊤ : S.Opens) k,
@@ -324,7 +271,7 @@ theorem AffineTripleSections.structureHom_veroneseSections [IsAffine S]
   refine (DCAG.RelativeSpec.affineHomEquiv S T).injective ?_
   change (AffineTripleSections.structureHom B (veroneseSections ψ) hgen).appTop = f.appTop
   rw [AffineTripleSections.structureHom_appTop]
-  refine CommRingCat.hom_ext (RingHom.ext fun r => ?_)
+  refine CommRingCat.hom_ext (RingHom.ext fun r ↦ ?_)
   change degreeZeroHom (B.grading (⊤ : S.Opens)) (veroneseSections ψ)
       (AffineTripleSections.toFun_zero_eq_unitGlobal B (veroneseSections ψ) hgen)
       (B.gradeZeroHom ⊤ r) = f.appTop r
@@ -337,12 +284,7 @@ section Quadruple
 
 variable {B : SheafGradedAlgebra S} {k : ℕ}
 
-/-! ### The degreewise comparison a strict equivalence induces on the triples -/
-
-/-- **A homomorphism of the Laurent algebras carrying one twisting to another carries the
-degreewise maps on global sections of the first to those of the second.** This is the
-strict-equivalence condition `ψ ≫ γ = ψ'` read on the pullback-unit image of a global section of
-`𝒜_{nd}`. -/
+/-- If a homomorphism `γ` of Laurent algebras carries `ψ` to `ψ'`, it does so on global sections. -/
 theorem Twisting.app_globalSectionHom {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (ψ : Twisting f (situationAlgebra B) (k : ℤ) M)
@@ -357,13 +299,11 @@ theorem Twisting.app_globalSectionHom {M N : T.Modules}
   refine Eq.trans ?_ (Twisting.globalSectionHom_eq_sectionHom ψ' n y).symm
   exact (SheafOfModules.comp_val_app_apply (ψ.app n) (γ.app n) _ _).symm.trans
     (congrArg (fun θ : (pullbackFunctor (ringedSpaceHom f)).obj
-        ((situationAlgebra B).piece (n * (k : ℤ))) ⟶ (laurent N).piece n =>
+        ((situationAlgebra B).piece (n * (k : ℤ))) ⟶ (laurent N).piece n ↦
       θ.val.app _ (pullbackUnit (ringedSpaceHom f)
         ((situationAlgebra B).piece (n * (k : ℤ))) (op ⊤) y)) (hψ n))
 
-/-- **The degreewise comparison of the induced triples attached to an isomorphism of the Laurent
-algebras**: the degree-`n` component of `γ`, read on the iterated tensor powers through the
-comparison `L ^⊗ n ≅ L^{⊗ n}` of [Stacks, Tag 01CU] on both sides. -/
+/-- The isomorphism of iterated tensor powers given by an isomorphism `γ` of Laurent algebras. -/
 def comparisonFamily {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (γ : laurent M ≅ laurent N) (n : ℕ) :
@@ -371,11 +311,11 @@ def comparisonFamily {M N : T.Modules}
   powCompare M n ≪≫
     { hom := γ.hom.app (n : ℤ)
       inv := γ.inv.app (n : ℤ)
-      hom_inv_id := congrArg (fun φ : laurent M ⟶ laurent M => φ.app (n : ℤ)) γ.hom_inv_id
-      inv_hom_id := congrArg (fun φ : laurent N ⟶ laurent N => φ.app (n : ℤ)) γ.inv_hom_id } ≪≫
+      hom_inv_id := congrArg (fun φ : laurent M ⟶ laurent M ↦ φ.app (n : ℤ)) γ.hom_inv_id
+      inv_hom_id := congrArg (fun φ : laurent N ⟶ laurent N ↦ φ.app (n : ℤ)) γ.inv_hom_id } ≪≫
     (powCompare N n).symm
 
-/-- `comparisonFamily γ n` on a global section. -/
+/-- The value of `comparisonFamily γ n` on a global section. -/
 theorem comparisonFamily_hom_app {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (γ : laurent M ≅ laurent N) (n : ℕ) (z : Γ(tensorPow M n, ⊤)) :
@@ -383,13 +323,8 @@ theorem comparisonFamily_hom_app {M N : T.Modules}
       = (powCompare N n).inv.app ⊤ ((γ.hom.app (n : ℤ)).val.app
           (op (⊤ : Opens T.toRingedSpace.carrier)) ((powCompare M n).hom.app ⊤ z)) := rfl
 
-/-- **A strict equivalence of quadruples induces, in every degree, a comparison of the two triples
-of Section 01N4 they induce.** Let `γ` be an isomorphism of the
-Laurent algebras carrying the twisting of one quadruple to that of the other, as a strict
-equivalence of Section 01NS supplies. Then the degree-`n` component of `γ`, read on the iterated
-tensor powers, carries the degree-`n` component of the first induced triple to that of the
-second — for **every** `n`, and not only for the `n` in which `γ` is pinned to an isomorphism of
-the invertible modules. -/
+/-- If `γ` carries `ψ` to `ψ'`, then `comparisonFamily γ` carries the graded map induced by `ψ` to
+that induced by `ψ'`. -/
 theorem comparisonFamily_toFun {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (ψ : Twisting f (situationAlgebra B) (k : ℤ) M)
@@ -406,14 +341,9 @@ theorem comparisonFamily_toFun {M N : T.Modules}
       (Twisting.app_globalSectionHom ψ ψ' γ.hom hψ (n : ℤ)
         ((x : B.sectionRing ⊤) (n * k))))
 
-/-! ### Well-definedness of the classifying morphism on strict equivalence classes -/
-
 section Rearrangement
 
-/-- A rearrangement with every object and morphism free: if `c ≫ o` is `lB`, if `lB` factors as
-`w₂ ≫ lA`, and if `w₂` is a retraction of `w₁`, then `(w₁ ≫ c) ≫ o` is `lA`. The composite it is
-applied to below mentions two monoidal structures at once and is not type-correct at the
-`implicit` transparency level, so no `rw` can be performed on it directly. -/
+/-- If `c ≫ o = w₂ ≫ lA` and `w₁ ≫ w₂` is the identity, then `(w₁ ≫ c) ≫ o` is `lA`. -/
 private theorem comp_comp_of_retraction {D : Type*} [Category D] {A₀ B₀ P₀ N₀ : D}
     {w₁ : A₀ ⟶ B₀} {c : B₀ ⟶ P₀} {o : P₀ ⟶ N₀} {w₂ : B₀ ⟶ A₀} {lA : A₀ ⟶ N₀} {lB : B₀ ⟶ N₀}
     (h2 : c ≫ o = lB) (h3 : lB = w₂ ≫ lA) (hw : w₁ ≫ w₂ = 𝟙 A₀) :
@@ -422,22 +352,13 @@ private theorem comp_comp_of_retraction {D : Type*} [Category D] {A₀ B₀ P₀
 
 variable {Y : Scheme.{u}}
 
-/-- Evaluating a composite of two morphisms of `𝒪_Y`-modules on a section is evaluating the
-second on the value of the first. Stated with all three objects free: at the spellings below the
-middle object is `L^{⊗ 1}` on one side and `DCAG.SheafOfModules.Invertible.tensorPower` on the
-other, and the two are equal only by `rfl`, so
-`DCAG.AlgebraicGeometry.Scheme.Modules.Hom.comp_app` cannot be matched against the composite
-directly. -/
+/-- The value of a composite of morphisms of modules on a section. -/
 private theorem hom_app_comp_apply {A₀ B₀ C₀ : Y.Modules} (p : A₀ ⟶ B₀) (q : B₀ ⟶ C₀)
     (U : Y.Opens) (x : Γ(A₀, U)) : (p ≫ q).app U x = q.app U (p.app U x) := by
   rw [Scheme.Modules.Hom.comp_app]
   exact CategoryTheory.comp_apply _ _ x
 
-/-- A morphism which factors as `q ≫ r ≫ e⁻¹`, read on sections and composed with `e`, is
-`q` followed by `r`. All four objects are free, for the same reason as in
-`hom_app_comp_apply`; the source is additionally written in the
-`DCAG.SheafOfModules` spelling `p.val.app (op U)` that a homogeneous component of a morphism
-of Laurent algebras carries. -/
+/-- If `p = q ≫ r ≫ e⁻¹`, then `e ∘ p = r ∘ q` on sections. -/
 theorem val_app_of_eq_comp_inv {A₀ B₀ C₀ D₀ : Y.Modules}
     (p : A₀ ⟶ D₀) (q : A₀ ⟶ B₀) (r : B₀ ⟶ C₀) (e : D₀ ≅ C₀) (U : Y.Opens) (x : Γ(A₀, U))
     (h : p = q ≫ r ≫ e.inv) :
@@ -449,8 +370,8 @@ theorem val_app_of_eq_comp_inv {A₀ B₀ C₀ D₀ : Y.Modules}
 
 end Rearrangement
 
-/-- **The comparison `L ^⊗ 1 ≅ L^{⊗ 1}` of [Stacks, Tag 01CU] followed by the identification
-`L^{⊗ 1} ≅ L` is the left unitor `DCAG.AlgebraicGeometry.MorphismToProjUniversal.unitorPow`.** -/
+/-- In degree one, the comparison of the iterated with the integral tensor power, followed by
+`L^{⊗ 1} ≅ L`, is the unitor. -/
 theorem powCompare_one_comp_onePowIso (M : T.Modules)
     [DCAG.Ample.IsInvertibleModule T M] :
     (powCompare M 1).hom ≫ (onePowIso M).hom = (unitorPow M).hom := by
@@ -468,18 +389,16 @@ theorem powCompare_one_comp_onePowIso (M : T.Modules)
       (CoherentMulSections.hStruct T)) M).hom_inv_id
   exact comp_comp_of_retraction h2 h3 hw
 
-/-- `powCompare_one_comp_onePowIso` read on a global section. -/
+/-- The form of `powCompare_one_comp_onePowIso` on global sections. -/
 theorem onePowIso_hom_app_powCompare_one (M : T.Modules)
     [DCAG.Ample.IsInvertibleModule T M] (y : Γ(tensorPow M 1, ⊤)) :
     (onePowIso M).hom.app ⊤ ((powCompare M 1).hom.app ⊤ y) = (unitorPow M).hom.app ⊤ y :=
   (hom_app_comp_apply (powCompare M 1).hom (onePowIso M).hom ⊤ y).symm.trans
-    (congrArg (fun φ : tensorPow M 1 ⟶ M => φ.app ⊤ y)
+    (congrArg (fun φ : tensorPow M 1 ⟶ M ↦ φ.app ⊤ y)
       (powCompare_one_comp_onePowIso M))
 
-/-- **The degree-one compatibility of `comparisonFamily`.** If the degree-one component of `γ` is
-the isomorphism `β` of the invertible modules through the two identifications `L^{⊗ 1} ≅ L` —
-which is exactly what a strict equivalence of quadruples of Section 01NS pins — then
-`comparisonFamily γ` in degree one agrees with `β` through the two left unitors `L ^⊗ 1 ≅ L`. -/
+/-- If the component of degree one of `γ` is `β`, then `comparisonFamily γ 1` is `β`, up to the
+unitors. -/
 theorem unitorPow_comparisonFamily_one {M N : T.Modules}
     [DCAG.Ample.IsInvertibleModule T M] [DCAG.Ample.IsInvertibleModule T N]
     (β : M ≅ N) (γ : laurent M ≅ laurent N)
@@ -494,21 +413,18 @@ theorem unitorPow_comparisonFamily_one {M N : T.Modules}
       = (unitorPow N).hom.app ⊤ ((powCompare N 1).inv.app ⊤
           ((γ.hom.app 1).val.app (op (⊤ : Opens T.toRingedSpace.carrier))
             ((powCompare M 1).hom.app ⊤ y))) :=
-        congrArg (fun z => (unitorPow N).hom.app ⊤ z) (comparisonFamily_hom_app γ 1 y)
+        congrArg (fun z ↦ (unitorPow N).hom.app ⊤ z) (comparisonFamily_hom_app γ 1 y)
     _ = (onePowIso N).hom.app ⊤ ((powCompare N 1).hom.app ⊤ ((powCompare N 1).inv.app ⊤
           ((γ.hom.app 1).val.app (op (⊤ : Opens T.toRingedSpace.carrier))
             ((powCompare M 1).hom.app ⊤ y)))) := (onePowIso_hom_app_powCompare_one N _).symm
     _ = (onePowIso N).hom.app ⊤ ((γ.hom.app 1).val.app
           (op (⊤ : Opens T.toRingedSpace.carrier)) ((powCompare M 1).hom.app ⊤ y)) :=
-        congrArg (fun z => (onePowIso N).hom.app ⊤ z) (powCompare_hom_app_inv_app N 1 _)
+        congrArg (fun z ↦ (onePowIso N).hom.app ⊤ z) (powCompare_hom_app_inv_app N 1 _)
     _ = β.hom.app ⊤ ((onePowIso M).hom.app ⊤ ((powCompare M 1).hom.app ⊤ y)) := hβ _
     _ = β.hom.app ⊤ ((unitorPow M).hom.app ⊤ y) :=
-        congrArg (fun z => β.hom.app ⊤ z) (onePowIso_hom_app_powCompare_one M y)
+        congrArg (fun z ↦ β.hom.app ⊤ z) (onePowIso_hom_app_powCompare_one M y)
 
-/-- **The classifying morphism of a quadruple depends only on its strict equivalence class.** Let
-`P` and `Q` be strictly equivalent quadruples of Section 01NS over the same morphism `f : T ⟶ S`.
-The triples of Section 01N4 they induce (`veroneseSections`) classify, by [Stacks, Tag 01N8],
-morphisms `T ⟶ U_d` inside `Proj Γ(S, 𝒜)`; this says those two morphisms are **equal**. -/
+/-- Strictly equivalent quadruples have the same classifying morphism. -/
 theorem Quadruple.classifyingHom_eq_of_strictlyEquivalent (hk : 0 < k)
     (P Q : Quadruple f (situationAlgebra B) (k : ℤ))
     (hPQ : Quadruple.StrictlyEquivalent P Q)
@@ -524,16 +440,15 @@ theorem Quadruple.classifyingHom_eq_of_strictlyEquivalent (hk : 0 < k)
   have h1' : γ.hom.app 1 = P.oneIso.hom ≫ β.hom ≫ Q.oneIso.inv := by
     simpa only [pieceOneIso, Iso.trans_hom, Iso.symm_hom, Category.assoc] using h1
   refine DCAG.AlgebraicGeometry.ProjTripleClassifying.classifyingHom_eq_of_isoFamily
-    _ hk hgenP hgenQ β (comparisonFamily γ) (fun y => ?_)
+    _ hk hgenP hgenQ β (comparisonFamily γ) (fun y ↦ ?_)
     (comparisonFamily_toFun P.twisting Q.twisting γ hψ)
   exact unitorPow_comparisonFamily_one β γ
-    (fun u => by
+    (fun u ↦ by
       have computation := val_app_of_eq_comp_inv (γ.hom.app 1) P.oneIso.hom β.hom
         Q.oneIso ⊤ u h1'
       convert computation using 1 <;> rfl) y
 
-/-- **The classifying morphism `T ⟶ U_d` of a quadruple over an affine base**: the morphism
-classified by the triple of Section 01N4 the quadruple induces. -/
+/-- The classifying morphism `T ⟶ U_d` of a quadruple over an affine base. -/
 def Quadruple.classifyingHom [IsAffine S] (hk : 0 < k)
     (hqc : ∀ n : ℤ, ((situationAlgebra B).piece n).IsQuasicoherent)
     (P : Quadruple f (situationAlgebra B) (k : ℤ)) :
@@ -541,18 +456,15 @@ def Quadruple.classifyingHom [IsAffine S] (hk : 0 < k)
   DCAG.AlgebraicGeometry.ProjTripleClassifying.classifyingHom (B.grading (⊤ : S.Opens)) hk
     (veroneseSections P.twisting) (Quadruple.iSup_nonvanishingOpen_psiSection_eq_top hqc P)
 
-/-- **The map `F_d(T) → Mor(T, U_d)`.** For `S` affine and `𝒜` quasi-coherent (Situation 01NN)
-the classifying morphism of a quadruple, as a map on the set `F_d(T)` of strict equivalence
-classes of Section 01NS. -/
+/-- The map from `F_d(T)` to the morphisms `T ⟶ U_d` that sends the class of a quadruple to its
+classifying morphism. -/
 def Quadruple.classifyingHomOfClass [IsAffine S] (hk : 0 < k)
     (hqc : ∀ n : ℤ, ((situationAlgebra B).piece n).IsQuasicoherent) :
     Quotient (Quadruple.setoid f (situationAlgebra B) (k : ℤ)) →
       (T ⟶ (AlgebraicGeometry.Proj.degreeOpen (B.grading (⊤ : S.Opens)) k).toScheme) :=
-  Quotient.lift (Quadruple.classifyingHom hk hqc) fun P Q hPQ =>
+  Quotient.lift (Quadruple.classifyingHom hk hqc) fun P Q hPQ ↦
     Quadruple.classifyingHom_eq_of_strictlyEquivalent hk P Q hPQ _ _
 
 end Quadruple
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
-
-end

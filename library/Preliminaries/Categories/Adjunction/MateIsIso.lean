@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/MateIsIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,21 +12,10 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 /-!
 # Invertibility of the transpose of a comparison of right adjoints
 
-Consider adjunctions `φ^* ⊣ φ_*` between `ℰ` and `ℰ'`, `τ^* ⊣ τ_*` between `𝒵` and `𝒵'`,
-`a ⊣ Z` between `𝒵` and `ℰ` and `a' ⊣ Z'` between `𝒵'` and `ℰ'`, together with a natural
-isomorphism `σ : φ_* ⋙ Z ≅ Z' ⋙ τ_*`.  For an object `N` of `ℰ` the morphism
-
-`β_N : τ^*(Z N) ⟶ Z'(φ^* N)`,
-
-the transpose along `τ^* ⊣ τ_*` of `Z(η_N)` followed by `σ`, is an isomorphism as soon as the
-counit of `a ⊣ Z` at `N` and the unit of `a' ⊣ Z'` at `τ^*(Z N)` are: it is the unit, followed
-by `Z'` applied to the conjugate of `σ` and to `φ^*` of the counit.
-
-## Main results
-
-* `CategoryTheory.Adjunction.transposeComparison_eq`: the factorization of `β_N`.
-* `CategoryTheory.Adjunction.isIso_transposeComparison`: `β_N` is an isomorphism.
--/
+Consider adjunctions `φ^* ⊣ φ_*` between `ℰ` and `ℰ'`, `τ^* ⊣ τ_*` between `𝒵` and `𝒵'`, `a ⊣ Z`
+between `𝒵` and `ℰ` and `a' ⊣ Z'` between `𝒵'` and `ℰ'`, and an isomorphism
+`σ : φ_* ⋙ Z ≅ Z' ⋙ τ_*`. The transpose `τ^*(Z N) ⟶ Z'(φ^* N)` of `Z(η_N)` followed by `σ` is an
+isomorphism if the counit of `a ⊣ Z` at `N` and the unit of `a' ⊣ Z'` at `τ^*(Z N)` are. -/
 
 @[expose] public section
 
@@ -43,7 +33,7 @@ variable {ℰ ℰ' 𝒵 𝒵' : Type*} [Category* ℰ] [Category* ℰ'] [Categor
 def transposeComparison (N : ℰ) : τu.obj (Z.obj N) ⟶ Z'.obj (φu.obj N) :=
   (adjτ.homEquiv _ _).symm (Z.map (adjφ.unit.app N) ≫ σ.app (φu.obj N))
 
-/-- **The factorization of the transposed comparison** through the conjugate of `σ`. -/
+/-- The factorization of the transposed comparison through the conjugate of `σ`. -/
 theorem transposeComparison_eq (N : ℰ) :
     transposeComparison adjφ adjτ σ N =
       adja'.unit.app (τu.obj (Z.obj N)) ≫
@@ -77,7 +67,7 @@ theorem homEquiv_symm_map_comp_app {N : ℰ} {M : ℰ'} (r : N ⟶ φl.obj M) :
   conv_lhs => rw [hr]
   rw [Functor.map_comp, Category.assoc, hn, Category.assoc]
 
-/-- **The transposed comparison is an isomorphism** as soon as the counit of `a ⊣ Z` at `N` and
+/-- The transposed comparison is an isomorphism as soon as the counit of `a ⊣ Z` at `N` and
 the unit of `a' ⊣ Z'` at `τ^*(Z N)` are, `σ` being an isomorphism. -/
 theorem isIso_transposeComparison [IsIso σ] (N : ℰ) [IsIso (adja.counit.app N)]
     [IsIso (adja'.unit.app (τu.obj (Z.obj N)))] :
@@ -85,7 +75,7 @@ theorem isIso_transposeComparison [IsIso σ] (N : ℰ) [IsIso (adja.counit.app N
   rw [transposeComparison_eq adjφ adjτ adja adja' σ N]
   infer_instance
 
-/-- **The transpose of `Z(r)` followed by `σ` is an isomorphism** as soon as the transpose of `r`
+/-- The transpose of `Z(r)` followed by `σ` is an isomorphism as soon as the transpose of `r`
 is, the counit of `a ⊣ Z` at `N` and the unit of `a' ⊣ Z'` at `τ^*(Z N)` are, `σ` being an
 isomorphism. -/
 theorem isIso_homEquiv_symm_map_comp [IsIso σ] {N : ℰ} {M : ℰ'} (r : N ⟶ φl.obj M)

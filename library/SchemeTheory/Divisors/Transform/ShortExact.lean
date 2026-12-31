@@ -2,70 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/Transform/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Ab
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.RingTheory.QuotSMulTop
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
 public import SchemeTheory.Divisors.EffectiveCartierComplement
+public import SchemeTheory.Divisors.ExceptionalCartier
 public import SchemeTheory.Divisors.Quasicoherent
 public import SchemeTheory.MoreOnFlatness.QuotientBaseChange
 public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Localization
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 public import SchemeTheory.Schemes.PullbackSections.Affine
-public import SchemeTheory.Schemes.QcohLimits.Sections
 public import SchemeTheory.Schemes.QcohShortExact.QcohExtension
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Short exactness of strict transforms
 
-Let `f : X ⟶ S` be a morphism of schemes and let `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` be a short exact
-sequence of quasi-coherent `𝒪_X`-modules which remains short exact after every base change
-`T ⟶ S`. Then the strict transforms of the three modules along the blowup of `S` in a
-quasi-coherent ideal again form a short exact sequence, and the three maps are the ones induced
-by the quotient maps onto the strict transforms.
+Let `f : X ⟶ S` be a morphism and `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` a short exact sequence of quasi-coherent
+`𝒪_X`-modules that stays short exact after every base change `T ⟶ S`. Then the strict transforms
+along the blowup of `S` in a quasi-coherent ideal form a short exact sequence.
+
+On an affine chart where the exceptional divisor is given by `a`, a section of `F₃` annihilated by
+`a ^ n` lifts to one of `F₂` annihilated by `a ^ n`, since `F₁ / a ^ n F₁ ⟶ F₂ / a ^ n F₂` is
+injective.
 
 ## Main results
 
-* `AlgebraicGeometry.strictTransformSheaf_shortExact`: the short exact sequence of strict
-  transforms, with its two maps pinned down by the quotient maps onto the strict transforms.
-
-## Implementation notes
-
-The strict transform of a module is the quotient of its pullback to `X ×_S S'` by the submodule
-of sections supported on the preimage of the centre, so the two maps are obtained from the
-functoriality of the cokernel; the compatibility of a morphism with supported sections is
-`AlgebraicGeometry.Scheme.Modules.map_mem_supportedSectionsSubmodule`, and the two compatibility
-equations are then `CategoryTheory.Limits.cokernel.π_desc`. Monomorphy on the left holds because
-a section of `F₁` whose image in `F₂` is supported on the centre is itself supported there, and
-surjectivity on the right is formal.
-
-Exactness in the middle is the only step with content, and it reduces to the surjectivity of
-the induced map on the submodules of supported sections. That is checked on a basis of affine
-opens of `X ×_S S'` on which the exceptional divisor is cut out by a single function `a` — such
-a basis exists because the exceptional ideal is an effective Cartier divisor
-([Stacks, Tag 02OS]) and the affine charts of [Stacks, Tag 07ZU] are available as
-`DCAG.Divisors.exists_affineOpen_basicOpen_eq_inf_compl_support`. Over such a chart the
-sections supported on the divisor are exactly the `a`-power torsion ([Stacks, Tag 07ZP]), the
-sections of the sequence are exact with surjective last map
-(`DCAG.AlgebraicGeometry.QcohExtension.surjective_app_of_shortExact` together with the left
-exactness of `Γ(U, -)`), and the algebra is the lifting argument of the source: an element of
-`Γ(F₃, U)` killed by `a ^ n` lifts to one of `Γ(F₂, U)` killed by `a ^ n`, using that a section
-of `F₁` whose image is divisible by `a ^ n` is itself divisible by `a ^ n`.
-
-That divisibility is where the universal short exactness enters. Base changing `S` along the
-closed subscheme cut out by `a ^ n` turns it into the statement that reduction modulo `a ^ n` is
-injective on `Γ(F₁, U)`, and the sections of the base changed module are the extension of
-scalars of the sections (`AlgebraicGeometry.quasicoherentPullbackSectionsIso`, whose naturality
-is read off from its normalisation on `1 ⊗ m`). The affine square exhibiting the base change is
-`DCAG.Flatness.isPullback_SpecMap_quotient`.
+* `AlgebraicGeometry.mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero`: sections supported
+  on the zero locus of `a` are those annihilated by a power of `a`.
+* `AlgebraicGeometry.strictTransformSheaf_shortExact`
 
 ## References
 
 * [Stacks Project, Tag 080W](https://stacks.math.columbia.edu/tag/080W)
-* [Stacks Project, Tag 080D](https://stacks.math.columbia.edu/tag/080D)
 * [Stacks Project, Tag 07ZP](https://stacks.math.columbia.edu/tag/07ZP)
 * [Stacks Project, Tag 07ZU](https://stacks.math.columbia.edu/tag/07ZU)
 -/
@@ -81,8 +61,8 @@ universe u
 
 /-! ### The algebra of divisibility and power torsion -/
 
-/-- If reduction modulo `b` is injective on `f`, then an element of the source whose image is
-divisible by `b` is itself divisible by `b`. -/
+/-- Let `φ` be injective modulo `b`. An element whose image is divisible by `b` is divisible by `b`.
+-/
 private lemma exists_eq_smul_of_injective_quotSMulTop {R : Type*} [CommRing R]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (b : R) (φ : M →ₗ[R] N) (hφ : Function.Injective (QuotSMulTop.map b φ))
@@ -95,7 +75,7 @@ private lemma exists_eq_smul_of_injective_quotSMulTop {R : Type*} [CommRing R]
     ((Submodule.Quotient.mk_eq_zero _).1 (hφ (h0.trans (map_zero _).symm)))
   exact ⟨z, hz.symm⟩
 
-/-- Reduction modulo `b` is injective on `φ` as soon as tensoring with `R ⧸ (b)` is. -/
+/-- If `φ ⊗ R ⧸ (b)` is injective, then `φ` is injective modulo `b`. -/
 private lemma injective_quotSMulTop_map_of_injective_lTensor {R : Type*} [CommRing R]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (b : R) (φ : M →ₗ[R] N)
@@ -111,10 +91,9 @@ private lemma injective_quotSMulTop_map_of_injective_lTensor {R : Type*} [CommRi
     _ = φ.lTensor (R ⧸ Ideal.span {b}) (QuotSMulTop.equivQuotTensor b M y) :=
         LinearMap.congr_fun h y
 
-/-- **The lifting step of the Stacks argument.** Let `0 → M₁ → M₂ → M₃ → 0` be an exact
-sequence in which the image of every element of `M₁` divisible by `a ^ n` is itself divisible by
-`a ^ n`. Then every element of `M₃` killed by a power of `a` lifts to an element of `M₂` killed
-by a power of `a`. -/
+/-- Let `0 → M₁ → M₂ → M₃ → 0` be exact, such that an element of `M₁` whose image is divisible by `a
+^ n` is divisible by `a ^ n`. Then every element of `M₃` annihilated by a power of `a` lifts to such
+an element of `M₂`. -/
 private lemma exists_preimage_pow_smul_eq_zero {R M₁ M₂ M₃ : Type*} [CommRing R]
     [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
     [AddCommGroup M₃] [Module R M₃]
@@ -133,18 +112,16 @@ private lemma exists_preimage_pow_smul_eq_zero {R M₁ M₂ M₃ : Type*} [CommR
 
 /-! ### Supported sections on an affine chart -/
 
-/-- Restriction of a section to two opens that happen to be equal vanishes simultaneously. -/
+/-- The restrictions of a section to equal opens vanish simultaneously. -/
 private lemma res_eq_zero_iff_of_eq {X : Scheme.{u}} (F : X.Modules) {U V W : X.Opens}
     (hVW : V = W) (hV : V ≤ U) (hW : W ≤ U) (s : Γ(F, U)) :
     F.presheaf.map (homOfLE hV).op s = 0 ↔ F.presheaf.map (homOfLE hW).op s = 0 := by
   subst hVW
   rfl
 
-/-- On an affine open on which the complement of `Z` is the basic open of `a`, a section of a
-quasi-coherent module is supported on `Z` exactly when a power of `a` kills it. This is the
-torsion description of supported sections used by [Stacks, Tag 07ZP], in the one-element case;
-`AlgebraicGeometry.mem_supportedSectionsSubmodule_iff_exists_pow_le_annihilator` is the form for
-a finitely generated ideal. -/
+/-- Let `U` be an affine open on which the complement of `Z` is the basic open of `a`. A section
+over `U` of a quasi-coherent module is supported on `Z` if and only if a power of `a` annihilates
+it. -/
 lemma mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U)
     (a : Γ(X, U)) {Z : Set X} (hZ : (X.basicOpen a : Set X) = (U : Set X) ∩ Zᶜ)
@@ -156,8 +133,8 @@ lemma mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero
         ((X.basicOpen a : Set X))ᶜ F).toSubmodule.obj (op U) := by
     rw [Scheme.Modules.mem_supportedSectionsSubmodule_iff,
       Scheme.Modules.mem_supportedSectionsSubmodule_iff]
-    exact ⟨fun h x hx hxb => h x hx (hZ ▸ not_not.mp hxb).2,
-      fun h x hx hxZ => h x hx fun hc => hc (hZ ▸ ⟨hx, hxZ⟩)⟩
+    exact ⟨fun h x hx hxb ↦ h x hx (hZ ▸ not_not.mp hxb).2,
+      fun h x hx hxZ ↦ h x hx fun hc ↦ hc (hZ ▸ ⟨hx, hxZ⟩)⟩
   rw [hcompl, Scheme.Modules.mem_supportedSectionsSubmodule_compl_iff_restrict_eq_zero,
     res_eq_zero_iff_of_eq F (inf_eq_right.mpr (X.basicOpen_le a)) inf_le_left
       (X.basicOpen_le a) s]
@@ -171,20 +148,19 @@ lemma mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero
 
 /-! ### The induced morphism between submodules of supported sections -/
 
-/-- A morphism of sheaves of modules restricts to a morphism between the submodules of sections
-supported on a subset. -/
+/-- The morphism on sections supported on `Z` induced by a morphism of modules. -/
 private def supportedSectionsObjMap {X : Scheme.{u}} (Z : Set X) {F G : X.Modules} (φ : F ⟶ G) :
     Scheme.Modules.supportedSectionsObj Z F ⟶ Scheme.Modules.supportedSectionsObj Z G :=
   ⟨{ app V := ModuleCat.ofHom ((φ.val.app V).hom.restrict
        (p := (Scheme.Modules.supportedSectionsSubmodule Z F).toSubmodule.obj V)
        (q := (Scheme.Modules.supportedSectionsSubmodule Z G).toSubmodule.obj V)
-       (fun s hs => Scheme.Modules.map_mem_supportedSectionsSubmodule Z φ V.unop s hs))
+       (fun s hs ↦ Scheme.Modules.map_mem_supportedSectionsSubmodule Z φ V.unop s hs))
      naturality := by
        intro U V i
        ext s
        exact Subtype.ext (PresheafOfModules.naturality_apply φ.val i s.val) }⟩
 
-/-- The induced morphism on supported sections is compatible with the inclusions. -/
+/-- The morphism `supportedSectionsObjMap Z φ` is compatible with the inclusions. -/
 private lemma supportedSectionsObjMap_comp_ι {X : Scheme.{u}} (Z : Set X) {F G : X.Modules}
     (φ : F ⟶ G) :
     supportedSectionsObjMap Z φ ≫ Scheme.Modules.supportedSectionsι Z G =
@@ -192,8 +168,8 @@ private lemma supportedSectionsObjMap_comp_ι {X : Scheme.{u}} (Z : Set X) {F G 
   ext U s
   rfl
 
-/-- A morphism of modules composed with the quotient by the supported sections kills the
-supported sections of its source. -/
+/-- A morphism `F ⟶ G` followed by the quotient by the sections supported on `Z` vanishes on the
+sections of `F` supported on `Z`. -/
 private lemma supportedSectionsι_comp_comp_cokernel_π {X : Scheme.{u}} (Z : Set X)
     {F G : X.Modules} (φ : F ⟶ G) :
     Scheme.Modules.supportedSectionsι Z F ≫ φ ≫
@@ -201,7 +177,7 @@ private lemma supportedSectionsι_comp_comp_cokernel_π {X : Scheme.{u}} (Z : Se
   rw [← Category.assoc, ← supportedSectionsObjMap_comp_ι, Category.assoc, cokernel.condition,
     comp_zero]
 
-/-- Being supported on a subset is reflected by a monomorphism. -/
+/-- A section whose image under a monomorphism is supported on `Z` is supported on `Z`. -/
 private lemma mem_supportedSectionsSubmodule_of_map_mem {X : Scheme.{u}} (Z : Set X)
     {F G : X.Modules} (φ : F ⟶ G) [Mono φ] (U : X.Opens) (s : Γ(F, U))
     (hs : φ.app U s ∈ (Scheme.Modules.supportedSectionsSubmodule Z G).toSubmodule.obj (op U)) :
@@ -221,7 +197,7 @@ private lemma mem_supportedSectionsSubmodule_of_map_mem {X : Scheme.{u}} (Z : Se
 
 /-! ### Epimorphisms detected on a basis -/
 
-/-- A morphism of `𝒪_X`-modules surjective on sections over every open of a basis is an
+/-- A morphism of `𝒪_X`-modules surjective on the sections over the opens of a basis is an
 epimorphism. -/
 private lemma epi_of_surjective_app_on_basis {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
     (B : Set X.Opens) (hB : Opens.IsBasis B)
@@ -236,8 +212,7 @@ private lemma epi_of_surjective_app_on_basis {X : Scheme.{u}} {M N : X.Modules} 
 
 /-! ### Monomorphy and exactness of the quotients by supported sections -/
 
-/-- The morphism induced on the quotients by the supported sections by a monomorphism is a
-monomorphism: the sections of the source supported on `Z` are exactly those whose image is. -/
+/-- A monomorphism induces a monomorphism on the quotients by the sections supported on `Z`. -/
 private lemma mono_cokernel_desc_supportedSections {X : Scheme.{u}} (Z : Set X)
     {F G : X.Modules} (φ : F ⟶ G) [Mono φ]
     (w : Scheme.Modules.supportedSectionsι Z F ≫
@@ -255,7 +230,7 @@ private lemma mono_cokernel_desc_supportedSections {X : Scheme.{u}} (Z : Set X)
     have hmem (V : X.Opens) (s : Γ(A, V)) : k.app V s ∈
         (Scheme.Modules.supportedSectionsSubmodule Z F).toSubmodule.obj (op V) := by
       refine mem_supportedSectionsSubmodule_of_map_mem Z φ V _ ?_
-      have hh := congrArg (fun m : A ⟶ G => m.app V s) ((ShortComplex.exact_cokernel ιG).lift_f
+      have hh := congrArg (fun m : A ⟶ G ↦ m.app V s) ((ShortComplex.exact_cokernel ιG).lift_f
         (k ≫ φ) hk')
       change (l.app V s).val = φ.app V (k.app V s) at hh
       rw [← hh]
@@ -274,9 +249,8 @@ private lemma mono_cokernel_desc_supportedSections {X : Scheme.{u}} (Z : Set X)
     rfl
   exact hLexact.mono_cokernelDesc
 
-/-- **Exactness in the middle for the quotients by supported sections.** Given a short exact
-sequence of `𝒪_X`-modules whose induced morphism on sections supported on `Z` is an
-epimorphism, the induced sequence of quotients by the supported sections is exact. -/
+/-- Let `C` be an exact sequence whose second morphism is an epimorphism, also on the sections
+supported on `Z`. Then the sequence of quotients by the sections supported on `Z` is exact. -/
 private lemma exact_cokernel_supportedSections {X : Scheme.{u}} (Z : Set X)
     (C : ShortComplex X.Modules) (hC : C.Exact) [Epi C.g]
     [Epi (supportedSectionsObjMap Z C.g)]
@@ -308,24 +282,22 @@ private lemma exact_cokernel_supportedSections {X : Scheme.{u}} (Z : Set X)
 
 /-! ### Transport of short exactness along pullbacks -/
 
-/-- Short exactness of the image of a sequence under a functor transports along an isomorphism of
-functors. -/
+/-- Isomorphic functors map a sequence to short exact sequences simultaneously. -/
 private lemma shortExact_map_of_iso {X Y : Scheme.{u}} {F G : X.Modules ⥤ Y.Modules}
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] (e : F ≅ G)
     (C : ShortComplex X.Modules) (h : (C.map F).ShortExact) :
     (C.map G).ShortExact :=
   (ShortComplex.shortExact_iff_of_iso (C.mapNatIso e)).mp h
 
-/-- Pulling back along an open immersion preserves short exactness: restriction along an open
-immersion is exact, and the pullback is isomorphic to it. -/
+/-- Pullback along an open immersion preserves short exact sequences. -/
 private lemma shortExact_map_pullback_of_isOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y)
     [IsOpenImmersion j] (C : ShortComplex Y.Modules) (hC : C.ShortExact) :
     (C.map (Scheme.Modules.pullback j)).ShortExact :=
   shortExact_map_of_iso (Scheme.Modules.restrictFunctorIsoPullback j) C
     (hC.map_of_exact (Scheme.Modules.restrictFunctor j))
 
-/-- Short exactness of the pullback to a chosen pullback square transports to any other
-realisation of that square. -/
+/-- Short exactness of the pullback of a sequence to a fiber product does not depend on the choice
+of the fiber product. -/
 private lemma shortExact_map_pullback_of_isPullback {X S T Y : Scheme.{u}} {f : X ⟶ S}
     {g : T ⟶ S} {p : Y ⟶ X} {q : Y ⟶ T} (h : IsPullback p q f g)
     (C : ShortComplex X.Modules)
@@ -337,8 +309,8 @@ private lemma shortExact_map_pullback_of_isPullback {X S T Y : Scheme.{u}} {f : 
   exact shortExact_map_of_iso (Scheme.Modules.pullbackComp h.isoPullback.hom (pullback.fst f g) ≪≫
     Scheme.Modules.pullbackCongr h.isoPullback_hom_fst) C h''
 
-/-- A sequence that stays short exact after every base change of the base stays short exact
-after a further base change of an already performed one. -/
+/-- If a sequence stays short exact after every base change of `S`, then so does its pullback to `X
+×_S B` after every base change of `B`. -/
 private lemma shortExact_map_pullback_baseChange {X S : Scheme.{u}} (f : X ⟶ S)
     (C : ShortComplex X.Modules)
     (hC : ∀ {T : Scheme.{u}} (g : T ⟶ S),
@@ -351,8 +323,8 @@ private lemma shortExact_map_pullback_baseChange {X S : Scheme.{u}} (f : X ⟶ S
         ((IsPullback.of_hasPullback (pullback.snd f b) t).paste_horiz
           (IsPullback.of_hasPullback f b)) C (hC (t ≫ b)))
 
-/-- Restricting to an open of `X` and then base changing along a morphism to `S` preserves short
-exactness, for a sequence that stays short exact after every base change of `S`. -/
+/-- If the pullback of a sequence to `X ×_S T` is short exact, then so is the pullback of its
+restriction to an open `V` of `X` to `V ×_S T`. -/
 private lemma shortExact_map_pullback_restrict_of_isPullback {X S V T W : Scheme.{u}}
     (f : X ⟶ S) (j : V ⟶ X) [IsOpenImmersion j] (t : T ⟶ S) (p : W ⟶ V) (q : W ⟶ T)
     (h : IsPullback p q (j ≫ f) t) (C : ShortComplex X.Modules)
@@ -371,15 +343,14 @@ private lemma shortExact_map_pullback_restrict_of_isPullback {X S V T W : Scheme
 
 /-! ### Sections of a pullback over an affine chart -/
 
-/-- `AlgebraicGeometry.quasicoherentPullbackSectionsIso` is natural in the module: both sides
-send `1 ⊗ m` to the pullback of `m`, by naturality of the unit of `(Spec φ)^* ⊣ (Spec φ)_*`. -/
+/-- The isomorphism `quasicoherentPullbackSectionsIso` is natural in the module. -/
 private lemma quasicoherentPullbackSectionsIso_naturality (R S : CommRingCat.{u}) (φ : R ⟶ S)
     {F G : (Spec R).Modules} [F.IsQuasicoherent] [G.IsQuasicoherent] (ψ : F ⟶ G) :
     (ModuleCat.extendScalars φ.hom).map (moduleSpecΓFunctor.map ψ) ≫
         (quasicoherentPullbackSectionsIso R S φ G).hom =
       (quasicoherentPullbackSectionsIso R S φ F).hom ≫
         moduleSpecΓFunctor.map ((Scheme.Modules.pullback (Spec.map φ)).map ψ) := by
-  refine ModuleCat.ExtendScalars.hom_ext fun m => ?_
+  refine ModuleCat.ExtendScalars.hom_ext fun m ↦ ?_
   have h₁ := ConcreteCategory.comp_apply
     ((ModuleCat.extendScalars φ.hom).map (moduleSpecΓFunctor.map ψ))
     (quasicoherentPullbackSectionsIso R S φ G).hom ((1 : S) ⊗ₜ[R, φ.hom] m)
@@ -395,8 +366,8 @@ private lemma quasicoherentPullbackSectionsIso_naturality (R S : CommRingCat.{u}
           ((Scheme.Modules.pullback (Spec.map φ)).map ψ)))
         (quasicoherentPullbackSectionsIso_hom_one_tmul R S φ F m).symm))
 
-/-- Monomorphy of a pullback along `Spec φ` is inherited by the extension of scalars along `φ`
-of the global sections. -/
+/-- If the pullback of `ψ` along `Spec φ` is a monomorphism, then the extension of scalars along `φ`
+of `ψ` on global sections is injective. -/
 private lemma injective_extendScalars_map_of_mono_pullback (R S : CommRingCat.{u}) (φ : R ⟶ S)
     {F G : (Spec R).Modules} [F.IsQuasicoherent] [G.IsQuasicoherent] (ψ : F ⟶ G)
     [Mono ((Scheme.Modules.pullback (Spec.map φ)).map ψ)] :
@@ -410,7 +381,7 @@ private lemma injective_extendScalars_map_of_mono_pullback (R S : CommRingCat.{u
 
 /-! ### Divisibility of sections over an affine chart -/
 
-/-- Reduction modulo `c` of a linear equivalence is injective. -/
+/-- A linear equivalence is injective modulo `c`. -/
 private lemma injective_quotSMulTop_map_toLinearMap {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (c : R) (e : M ≃ₗ[R] N) :
     Function.Injective (QuotSMulTop.map c e.toLinearMap) := by
@@ -419,8 +390,8 @@ private lemma injective_quotSMulTop_map_toLinearMap {R M N : Type*} [CommRing R]
   rwa [← LinearMap.comp_apply, ← LinearMap.comp_apply, ← QuotSMulTop.map_comp, e.symm_comp,
     QuotSMulTop.map_id, LinearMap.id_apply, LinearMap.id_apply] at h
 
-/-- Injectivity of a reduction modulo `c` transports along a commuting square of linear
-equivalences. -/
+/-- Of two linear maps identified by linear equivalences, one is injective modulo `c` if the other
+is. -/
 private lemma injective_quotSMulTop_map_of_comm {R MF MG NF NG : Type*} [CommRing R]
     [AddCommGroup MF] [Module R MF] [AddCommGroup MG] [Module R MG]
     [AddCommGroup NF] [Module R NF] [AddCommGroup NG] [Module R NG]
@@ -436,8 +407,7 @@ private lemma injective_quotSMulTop_map_of_comm {R MF MG NF NG : Type*} [CommRin
   exact (injective_quotSMulTop_map_toLinearMap c eG).comp
     (hα.comp (injective_quotSMulTop_map_toLinearMap c eF.symm))
 
-/-- The sections of a module over an affine open, compared with the global sections of its
-restriction along `hU.fromSpec`, are natural in the module. -/
+/-- The equivalence `affineSectionsLinearEquiv` is natural in the module. -/
 private lemma affineSectionsLinearEquiv_naturality {X : Scheme.{u}} {F G : X.Modules}
     (ψ : F ⟶ G) {U : X.Opens} (hU : IsAffineOpen U) (s : Γ(F.restrict hU.fromSpec, ⊤)) :
     affineSectionsLinearEquiv G hU
@@ -448,9 +418,8 @@ private lemma affineSectionsLinearEquiv_naturality {X : Scheme.{u}} {F G : X.Mod
   rw [affineSectionsLinearEquiv_eq_map G hU he, affineSectionsLinearEquiv_eq_map F hU he]
   exact (PresheafOfModules.naturality_apply ψ.val (eqToHom he.symm).op s).symm
 
-/-- **Reduction modulo a power is injective on sections over an affine open.** If the morphism
-`ψ` stays a monomorphism after base change to the closed subscheme of `Spec Γ(X, V)` cut out by
-`c`, then reduction modulo `c` is injective on the sections over `V`. -/
+/-- If the pullback of `ψ` to the closed subscheme of `Spec Γ(X, V)` given by `c` is a monomorphism,
+then `ψ` is injective modulo `c` on the sections over `V`. -/
 private lemma injective_quotSMulTop_map_app_of_mono_pullback {X : Scheme.{u}} {V : X.Opens}
     (hV : IsAffineOpen V) {F G : X.Modules} [F.IsQuasicoherent] [G.IsQuasicoherent]
     (ψ : F ⟶ G) (c : Γ(X, V))
@@ -465,13 +434,11 @@ private lemma injective_quotSMulTop_map_app_of_mono_pullback {X : Scheme.{u}} {V
       (injective_extendScalars_map_of_mono_pullback _ _
         (CommRingCat.ofHom (Ideal.Quotient.mk (Ideal.span {c})))
         ((Scheme.Modules.restrictFunctor hV.fromSpec).map ψ)))
-  exact LinearMap.ext fun s => (affineSectionsLinearEquiv_naturality ψ hV s).symm
+  exact LinearMap.ext fun s ↦ (affineSectionsLinearEquiv_naturality ψ hV s).symm
 
-/-- **Divisibility of the affine sections of a universally short exact sequence.** Over a
-compatible pair of affine opens, a section of `F₁` whose image in `F₂` is divisible by the `n`-th
-power of a function pulled back from the base is itself divisible by that power. The input is
-the short exactness after base change to the closed subscheme of the base cut out by that
-power. -/
+/-- Let `C` stay short exact after every base change of `S`, let `U` and `V` be affine opens of `S`
+and `X` with `V` over `U`, and `a` a function on `U`. A section of `F₁` over `V` whose image in `F₂`
+is divisible by `a ^ n` is divisible by `a ^ n`. -/
 private lemma exists_eq_pow_smul_of_universally_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     (C : ShortComplex X.Modules) [C.X₁.IsQuasicoherent] [C.X₂.IsQuasicoherent]
     (hC : ∀ {T : Scheme.{u}} (g : T ⟶ S),
@@ -502,7 +469,7 @@ private lemma exists_eq_pow_smul_of_universally_shortExact {X S : Scheme.{u}} (f
   have hideal : (Ideal.span {a ^ n} : Ideal Γ(S, U)).map (f.appLE U V hVU).hom =
       Ideal.span {f.appLE U V hVU a ^ n} := by
     rw [Ideal.map_span, Set.image_singleton, map_pow]
-  have hmono := (congrArg (fun I : Ideal Γ(X, V) => Mono ((Scheme.Modules.pullback
+  have hmono := (congrArg (fun I : Ideal Γ(X, V) ↦ Mono ((Scheme.Modules.pullback
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))).map
       ((Scheme.Modules.restrictFunctor hV.fromSpec).map C.f))) hideal).mp hse'.mono_f
   exact exists_eq_smul_of_injective_quotSMulTop _ _
@@ -510,29 +477,28 @@ private lemma exists_eq_pow_smul_of_universally_shortExact {X S : Scheme.{u}} (f
 
 /-! ### Surjectivity on supported sections -/
 
-/-- Taking sections over an open is additive: addition of morphisms of `𝒪_X`-modules is
-computed on sections. -/
+/-- Taking sections over an open is additive. -/
 private instance additive_sectionsFunctor {X : Scheme.{u}} (U : X.Opens) :
     (DCAG.AlgebraicGeometry.QcohLimits.sectionsFunctor X U).Additive where
   map_add := rfl
 
-/-- On an affine open, global sections carry a short exact sequence with quasi-coherent first
-term to an exact pair of maps with surjective second map. -/
+/-- The sections over an affine open of a short exact sequence with quasi-coherent first term are
+exact, with surjective second map. -/
 private lemma exact_and_surjective_app_of_shortExact {X : Scheme.{u}}
     (C : ShortComplex X.Modules) (hC : C.ShortExact) [C.X₁.IsQuasicoherent]
     (U : X.Opens) (hU : IsAffineOpen U) :
     Function.Exact (DCAG.AlgebraicGeometry.QcohLimits.appₗ C.f U)
         (DCAG.AlgebraicGeometry.QcohLimits.appₗ C.g U) ∧
       Function.Surjective (DCAG.AlgebraicGeometry.QcohLimits.appₗ C.g U) := by
-  refine ⟨?_, DCAG.AlgebraicGeometry.QcohExtension.surjective_app_of_shortExact C hC
-    inferInstance U hU⟩
+  refine ⟨?_, DCAG.SectionEpiAffine.surjective_app_of_shortExact X hC U hU⟩
   exact (ShortComplex.ab_exact_iff_function_exact _).mp
     ((Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono
       (DCAG.AlgebraicGeometry.QcohLimits.sectionsFunctor X U)).1 inferInstance C hC).1
 
-/-- **The induced morphism on sections supported on `Z` is an epimorphism**, given a basis of
-affine opens on which the complement of `Z` is a basic open, the sections of the sequence are
-exact and the divisibility criterion of the Stacks argument holds. -/
+/-- Let the opens of a basis be affine, with the complement of `Z` a basic open, such that the
+sections of `C` over them are exact and satisfy the divisibility of
+`exists_preimage_pow_smul_eq_zero`. Then `F₂ ⟶ F₃` is an epimorphism on the sections supported on
+`Z`. -/
 private lemma epi_supportedSectionsObjMap_of_local_divisibility {X : Scheme.{u}} (Z : Set X)
     (C : ShortComplex X.Modules) [C.X₂.IsQuasicoherent] [C.X₃.IsQuasicoherent]
     (B : Set X.Opens) (hB : Opens.IsBasis B)
@@ -545,7 +511,7 @@ private lemma epi_supportedSectionsObjMap_of_local_divisibility {X : Scheme.{u}}
         DCAG.AlgebraicGeometry.QcohLimits.appₗ C.f U x = a ^ n • y →
           ∃ z : Γ(C.X₁, U), x = a ^ n • z)) :
     Epi (supportedSectionsObjMap Z C.g) := by
-  refine epi_of_surjective_app_on_basis _ B hB fun U hUB t => ?_
+  refine epi_of_surjective_app_on_basis _ B hB fun U hUB t ↦ ?_
   obtain ⟨hU, a, hZ, hex, hsurj, hdvd⟩ := hlocal U hUB
   have ht : ∃ n : ℕ,
       a ^ n • (Scheme.Modules.supportedSectionsι Z C.X₃).app U t = 0 :=
@@ -556,10 +522,8 @@ private lemma epi_supportedSectionsObjMap_of_local_divisibility {X : Scheme.{u}}
   exact ⟨⟨s, (mem_supportedSectionsSubmodule_iff_exists_pow_smul_eq_zero C.X₂ hU a hZ s).mpr hs⟩,
     Subtype.ext hst⟩
 
-/-- **The induced morphism on sections supported over an effective Cartier divisor is an
-epimorphism.** The affine charts of [Stacks, Tag 07ZU] give a basis of affine opens on which the
-complement of the preimage of the divisor is a basic open, and over such a chart the Stacks
-lifting argument applies. -/
+/-- If `C` stays short exact after every base change of `S`, then `F₂ ⟶ F₃` is an epimorphism on the
+sections supported on the inverse image of an effective Cartier divisor of `S`. -/
 private lemma epi_supportedSectionsObjMap_of_universally_shortExact {X S : Scheme.{u}}
     (f : X ⟶ S) (I : S.IdealSheafData) (hI : DCAG.Divisors.IsEffectiveCartierDivisor I)
     (C : ShortComplex X.Modules) (hC₀ : C.ShortExact)
@@ -581,17 +545,41 @@ private lemma epi_supportedSectionsObjMap_of_universally_shortExact {X S : Schem
   · rintro V ⟨hV, U, hU, hVU, a, ha⟩
     obtain ⟨hex, hsurj⟩ := exact_and_surjective_app_of_shortExact C hC₀ V hV
     refine ⟨hV, f.appLE U V hVU a, ?_, hex, hsurj,
-      fun n x y hxy => exists_eq_pow_smul_of_universally_shortExact f C hC hU hV hVU a n x y hxy⟩
+      fun n x y hxy ↦ exists_eq_pow_smul_of_universally_shortExact f C hC hU hV hVU a n x y hxy⟩
     rw [Scheme.basicOpen_appLE, ha]
     ext z
-    exact ⟨fun hz => ⟨hz.1, hz.2.2⟩, fun hz => ⟨hz.1, hVU hz.1, hz.2⟩⟩
+    exact ⟨fun hz ↦ ⟨hz.1, hz.2.2⟩, fun hz ↦ ⟨hz.1, hVU hz.1, hz.2⟩⟩
 
 /-! ### The short exact sequence of strict transforms -/
 
-/-- **Stacks Project, Tag 080W.** A short exact sequence of quasi-coherent `𝒪_X`-modules which
-remains short exact after every base change of the base scheme `S` has short exact strict
-transforms along the blowup of `S` in any quasi-coherent ideal, with the three maps determined
-by the quotient maps onto the strict transforms. -/
+/-- Let `C` be a short exact sequence whose second morphism is an epimorphism on the sections
+supported on `Z`. Then the quotients by the sections supported on `Z` form a short exact sequence,
+compatibly with the quotient maps. -/
+private lemma exists_shortExact_cokernel_supportedSections {X : Scheme.{u}} (Z : Set X)
+    (C : ShortComplex X.Modules) (hC : C.ShortExact) [Epi (supportedSectionsObjMap Z C.g)] :
+    ∃ (f' : cokernel (Scheme.Modules.supportedSectionsι Z C.X₁) ⟶
+        cokernel (Scheme.Modules.supportedSectionsι Z C.X₂))
+      (g' : cokernel (Scheme.Modules.supportedSectionsι Z C.X₂) ⟶
+        cokernel (Scheme.Modules.supportedSectionsι Z C.X₃)) (w : f' ≫ g' = 0),
+      (ShortComplex.mk f' g' w).ShortExact ∧
+        (cokernel.π _ ≫ f' = C.f ≫ cokernel.π (Scheme.Modules.supportedSectionsι Z C.X₂)) ∧
+        (cokernel.π _ ≫ g' = C.g ≫ cokernel.π (Scheme.Modules.supportedSectionsι Z C.X₃)) := by
+  have := hC.mono_f
+  have := hC.epi_g
+  have hf := cokernel.π_desc _ _ (supportedSectionsι_comp_comp_cokernel_π Z C.f)
+  have hg := cokernel.π_desc _ _ (supportedSectionsι_comp_comp_cokernel_π Z C.g)
+  have w : cokernel.desc _ _ (supportedSectionsι_comp_comp_cokernel_π Z C.f) ≫
+      cokernel.desc _ _ (supportedSectionsι_comp_comp_cokernel_π Z C.g) = 0 := by
+    refine (cancel_epi (cokernel.π _)).1 ?_
+    rw [comp_zero, ← Category.assoc, hf, Category.assoc, hg, ← Category.assoc, C.zero, zero_comp]
+  exact ⟨_, _, w,
+    { exact := exact_cokernel_supportedSections Z C hC.exact _ _ w hf hg
+      mono_f := mono_cokernel_desc_supportedSections Z C.f _
+      epi_g := epi_of_epi_fac hg }, hf, hg⟩
+
+/-- Let `C` be a sequence of quasi-coherent `𝒪_X`-modules that is short exact after every base
+change of `S`. Then its strict transforms along the blowup of `S` in a quasi-coherent ideal form a
+short exact sequence, compatibly with the quotient maps onto the strict transforms. -/
 @[stacks 080W]
 public theorem strictTransformSheaf_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     (I : S.IdealSheafData) (C : ShortComplex X.Modules)
@@ -613,8 +601,7 @@ public theorem strictTransformSheaf_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
       (ShortComplex.mk f' g' w).ShortExact ∧
         (q₁ ≫ f' = (Scheme.Modules.pullback p).map C.f ≫ q₂) ∧
         (q₂ ≫ g' = (Scheme.Modules.pullback p).map C.g ≫ q₃) := by
-  intro b E p _F₁ _F₂ _F₃ q₁ q₂ q₃
-  let Z := DCAG.StrictTransform.exceptionalPreimage f b E
+  intro b E p _ _ _ _ _ _
   let D : ShortComplex (DCAG.StrictTransform.baseChange f b).Modules :=
     C.map (Scheme.Modules.pullback p)
   have hD : D.ShortExact := hC b
@@ -624,26 +611,11 @@ public theorem strictTransformSheaf_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     inferInstanceAs ((Scheme.Modules.pullback p).obj C.X₂).IsQuasicoherent
   have : D.X₃.IsQuasicoherent :=
     inferInstanceAs ((Scheme.Modules.pullback p).obj C.X₃).IsQuasicoherent
-  have hfac₁ : Scheme.Modules.supportedSectionsι Z D.X₁ ≫ D.f ≫ q₂ = 0 :=
-    supportedSectionsι_comp_comp_cokernel_π Z D.f
-  have hfac₂ : Scheme.Modules.supportedSectionsι Z D.X₂ ≫ D.g ≫ q₃ = 0 :=
-    supportedSectionsι_comp_comp_cokernel_π Z D.g
-  have hf' : q₁ ≫ cokernel.desc _ _ hfac₁ = D.f ≫ q₂ := cokernel.π_desc _ _ hfac₁
-  have hg' : q₂ ≫ cokernel.desc _ _ hfac₂ = D.g ≫ q₃ := cokernel.π_desc _ _ hfac₂
-  refine ⟨cokernel.desc _ _ hfac₁, cokernel.desc _ _ hfac₂, ?_, ?_, hf', hg'⟩
-  · refine (cancel_epi q₁).1 ?_
-    rw [comp_zero, ← Category.assoc, cokernel.π_desc, Category.assoc, cokernel.π_desc,
-      ← Category.assoc, D.zero, zero_comp]
-  · have hmf : Mono D.f := hD.mono_f
-    have hmg : Epi D.g := hD.epi_g
-    have hepi : Epi (supportedSectionsObjMap Z D.g) :=
-      epi_supportedSectionsObjMap_of_universally_shortExact (pullback.snd f b) E
-        (DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I) D hD
-        fun g => shortExact_map_pullback_baseChange f C hC b g
-    have hq₃ : Epi q₃ := inferInstanceAs (Epi (cokernel.π _))
-    exact { exact := exact_cokernel_supportedSections Z D hD.exact _ _ _ hf' hg'
-            mono_f := mono_cokernel_desc_supportedSections Z D.f hfac₁
-            epi_g := epi_of_epi_fac hg' }
+  have : Epi (supportedSectionsObjMap (DCAG.StrictTransform.exceptionalPreimage f b E) D.g) :=
+    epi_supportedSectionsObjMap_of_universally_shortExact (pullback.snd f b) E
+      (DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal I) D hD
+      fun g ↦ shortExact_map_pullback_baseChange f C hC b g
+  exact exists_shortExact_cokernel_supportedSections _ D hD
 
 end AlgebraicGeometry
 

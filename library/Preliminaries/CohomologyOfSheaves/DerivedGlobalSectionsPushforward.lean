@@ -2,130 +2,83 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedGlobalSectionsPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyOnAnOpenSubspace
+public import SchemeTheory.Schemes.ModuleGlobalSections
+import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import Preliminaries.DerivedCategories.DerivedGlobalSections
+public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
+import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+import Preliminaries.DerivedCategories.AffineVanishingUnbounded
+import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
+import Preliminaries.DerivedCategories.DerivedCategory.KInjectiveLocalization
+import Preliminaries.ModulesOnSites.GrothendieckAbelian
+import Preliminaries.ModulesOnSites.Sheaf.EvaluationOfSubsingleton
 
 /-!
-# Derived global sections over the base are derived pushforward to the base
+# Derived global sections over a base ring and the derived direct image
 
-Let `A` be a commutative ring and let `f : X ⟶ Spec A` be a scheme over `A`. The development
-carries two functors out of the unbounded derived category of `𝒪_X`-modules that both deserve
-the name *derived global sections over the base*:
-
-* `AlgebraicGeometry.derivedGlobalSectionsOver f : D(𝒪_X) ⥤ D(A)`, the total right derived
-  functor of `A`-linear global sections `Γ(X, -)`, whose cohomology is
-  `AlgebraicGeometry.cohomologyOverField` for a scheme over a field; and
-* `DCAG.Duality.derivedPushforward f : D(𝒪_X) ⥤ D(𝒪_{Spec A})`, the total right derived
-  functor of direct image, the `Rf_*` of the `D_QCoh` development and of [Stacks, Tag 0A9E].
-
-This file identifies them: `Γ(Spec A, f_* ℱ) = Γ(X, ℱ)` on the nose as `A`-modules
-(`pushforwardGlobalSectionsOverIso` is the identity transformation), and deriving both sides
-produces the canonical comparison
-
-`R Γ(X, -) ⟶ R Γ(Spec A, -) ∘ Rf_*`
-
-whose invertibility is [Stacks, Tag 0D5W]. The comparison is characterized by one equation, its
-invertibility is reduced to a single statement about K-injective complexes, and it is proved
-invertible for a morphism with exact pullback — in particular for a flat morphism. The shape is
-that of `AlgebraicGeometry.lerayComparison`, of which this is the case `V = ⊤` read with the
-base ring `A` in place of `Γ(Spec A, 𝒪)`.
+For a scheme $f : X \to \operatorname{Spec} A$ there is a map
+$$R\Gamma(X, -) \to R\Gamma(\operatorname{Spec} A, Rf_*(-))$$
+of functors $D(\mathcal{O}_X) \to D(A)$.  It is an isomorphism if $f^*$ is exact, and if
+$\operatorname{Spec} A$ is a point.
 
 ## Main definitions
 
-* `AlgebraicGeometry.pushforwardGlobalSectionsOverIso` — the identification
-  `Γ(Spec A, f_* -) = Γ(X, -)` of `A`-linear functors.
-* `AlgebraicGeometry.baseLerayUnit` and `AlgebraicGeometry.baseLerayComparison` — the canonical
-  transformation `Γ(X, -) ⟶ Qh ⋙ (Rf_* ⋙ RΓ(Spec A, -))` and the comparison of derived
-  functors it induces.
-* `AlgebraicGeometry.derivedGlobalSectionsOverIsoDerivedPushforward` — the natural isomorphism
-  `R Γ(X, -) ≅ R Γ(Spec A, -) ∘ Rf_*`, for a morphism with exact pullback.
+* `AlgebraicGeometry.baseLerayComparison`: the map above.
+* `AlgebraicGeometry.derivedGlobalSectionsOverIsoDerivedPushforward`: the isomorphism if $f^*$ is
+  exact.
+* `AlgebraicGeometry.derivedGlobalSectionsOverIsoDerivedPushforwardOfField`: the isomorphism over a
+  field.
 
 ## Main results
 
-* `AlgebraicGeometry.baseLerayComparison_fac` and `AlgebraicGeometry.baseLerayComparison_ext` —
-  the equation characterizing the comparison, and the uniqueness it gives.
-* `AlgebraicGeometry.isIso_baseLerayComparison_iff` — the comparison is invertible exactly when
-  the unit of `RΓ(Spec A, -)` is invertible at the direct image of every K-injective complex of
-  `𝒪_X`-modules.
-* `AlgebraicGeometry.isIso_baseLerayComparison_of_isKInjective_pushforward` and
-  `AlgebraicGeometry.isIso_baseLerayComparison_of_preservesFiniteLimits_pullback` — two
-  sufficient conditions.
+* `AlgebraicGeometry.isIso_baseLerayComparison_iff`: the map is an isomorphism if and only if
+  $\Gamma(\operatorname{Spec} A, f_*I) \to R\Gamma(\operatorname{Spec} A, f_*I)$ is one for every
+  K-injective complex $I$.
 
 ## Implementation notes
 
-**Why the identification of the underlying functors is the identity.** `A`-linear global
-sections of `f_* ℱ` on `Spec A` are the sections of `ℱ` over `f⁻¹ ⊤ = ⊤`, read as an `A`-module
-by restriction of scalars along `A ≅ Γ(Spec A, 𝒪) ⟶ Γ(Spec A, 𝒪) ⟶ Γ(X, 𝒪_X)`, and the two
-restrictions of scalars compose to the one restriction of scalars that
-`AlgebraicGeometry.globalSectionsOver f` uses. Each of these steps holds definitionally, so
-`pushforwardGlobalSectionsOverIso` is `Iso.refl`; nothing of the comparison is hidden in it, and
-all of the content sits in the invertibility statement.
-
-**The derived categories in force are the locally small ones**,
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` and `ModuleCat.hasDerivedCategory`, as in
-`library/Preliminaries/DerivedCategories/DerivedGlobalSections.lean` and
-`library/Preliminaries/CohomologyOfSheaves/DerivedPushforward.lean`. That is the model the `D_QCoh`
-development of `DCAG.Duality` is written against, so this file composes with it; at
-`CategoryTheory.HasDerivedCategory.standard` the two sides would be different categories.
-
-**What is not proved here.** [Stacks, Tag 0D5W] asserts the invertibility with no hypothesis on
-`f` at all, and the unconditional statement is available in this library for *ringed spaces*, as
-`DCAG.Cohomology.DerivedSectionsLeray.isIso_lerayComparison_top`; its proof is the
-unconditional composition formula [Stacks, Tag 0D5T] rather than preservation of K-injectivity,
-which direct image genuinely fails. That statement is pinned to
-`CategoryTheory.HasDerivedCategory.standard` and is phrased for
-`SheafOfModules (structureSheafRing X.toRingedSpace)` and the ringed-space derived pushforward,
-so transporting it to the scheme-and-locally-small-model statement proved here is a change of
-both model and spelling and is not carried out; what is recorded instead is the reduction
-`isIso_baseLerayComparison_iff` and the exact-pullback case. The implementation notes of
-`library/Preliminaries/CohomologyOfSheaves/DerivedPushforward.lean` say that the unconditional
-statement
-"is not available here" and is "waiting on" the left derived pullback; that is accurate for the
-scheme-level Leray comparison of that file, but it should not be read as saying that
-[Stacks, Tag 0D5W] is absent from the library.
+The derived categories are the locally small ones, those of the right adjoint of $Rf_*$ on complexes
+with quasi-coherent cohomology.
 
 ## References
 
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
-* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
+* [Stacks Project, Tag 015F](https://stacks.math.columbia.edu/tag/015F)
 -/
-
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] ModuleCat.hasDerivedCategory
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Functor Opposite
+open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open DCAG.Cohomology.Localization (derivedUnit_isIsoOnKInjective natTrans_isIso_of_kInjectives)
 
 universe u
 
 namespace AlgebraicGeometry
 
+attribute [local instance] ModuleCat.hasDerivedCategory Scheme.Modules.hasDerivedCategory
+
+/-- The map $f_*K \to Rf_*K$ for a morphism of schemes, natural in the complex $K$.  It is reducible
+as `DCAG.Duality.derivedPushforward` is. -/
+abbrev derivedPushforwardUnit {X Y : Scheme.{u}} (f : X ⟶ Y) :
+    DCAG.Duality.homotopyPushforward f ⟶
+      DerivedCategory.Qh ⋙ DCAG.Duality.derivedPushforward f :=
+  (DCAG.Duality.homotopyPushforward f).totalRightDerivedUnit DerivedCategory.Qh
+    (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ))
+
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
-/-! ### The identification of the underlying functors -/
-
-/-- **`A`-linear global sections of a direct image are `A`-linear global sections.** The
-identification `Γ(Spec A, f_* ℱ) = Γ(X, ℱ)` of `A`-modules, which holds on the nose: it is the
-identity natural transformation. -/
+/-- The identity $\Gamma(\operatorname{Spec} A, f_*F) = \Gamma(X, F)$ of $A$-modules. -/
 def pushforwardGlobalSectionsOverIso :
     Scheme.Modules.pushforward f ⋙ globalSectionsOver (𝟙 (Spec (.of A))) ≅ globalSectionsOver f :=
   Iso.refl _
 
-/-! ### The comparison -/
-
-/-- The canonical transformation from termwise `A`-linear global sections on `X` to the composite
-of the two chosen derived functors: the identification `Γ(Spec A, f_* -) = Γ(X, -)`, followed by
-the unit of `RΓ(Spec A, -)` and then the unit of `Rf_*`. -/
+/-- The map $\Gamma(X, K) \to R\Gamma(\operatorname{Spec} A, Rf_*K)$, natural in the complex $K$. -/
 def baseLerayUnit :
     homotopyGlobalSectionsOver f ⟶ DerivedCategory.Qh ⋙
       (DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of A)))) :=
@@ -138,20 +91,15 @@ def baseLerayUnit :
     Functor.whiskerRight (derivedPushforwardUnit f)
       (derivedGlobalSectionsOver (𝟙 (Spec (.of A))))
 
-/-- **The comparison `RΓ(X, -) ⟶ RΓ(Spec A, -) ∘ Rf_*`**, the transformation induced by
-`baseLerayUnit` through the universal property of the right derived functor of `A`-linear global
-sections on `X`. By `baseLerayComparison_fac` its composite with
-`derivedGlobalSectionsOverUnit` is `baseLerayUnit`, and by `baseLerayComparison_ext` that
-equation determines it. [Stacks, Tag 0D5W] asserts that it is an isomorphism; see
-`isIso_baseLerayComparison_iff`. -/
+/-- The map $R\Gamma(X, -) \to R\Gamma(\operatorname{Spec} A, Rf_*(-))$ induced by `baseLerayUnit`.
+-/
 def baseLerayComparison :
     derivedGlobalSectionsOver f ⟶
       DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of A))) :=
   (derivedGlobalSectionsOver f).rightDerivedDesc (derivedGlobalSectionsOverUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) _ (baseLerayUnit f)
 
-/-- The equation characterizing the comparison: composing it with the unit of `RΓ(X, -)`
-recovers `baseLerayUnit`. -/
+/-- The map `baseLerayComparison` after $\Gamma(X, K) \to R\Gamma(X, K)$ is `baseLerayUnit`. -/
 theorem baseLerayComparison_fac :
     derivedGlobalSectionsOverUnit f ≫
         Functor.whiskerLeft DerivedCategory.Qh (baseLerayComparison f) =
@@ -159,12 +107,8 @@ theorem baseLerayComparison_fac :
   (derivedGlobalSectionsOver f).rightDerived_fac (derivedGlobalSectionsOverUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) _ (baseLerayUnit f)
 
-/-! ### Invertibility -/
-
-/-- At a K-injective complex `I` of `𝒪_X`-modules, `baseLerayUnit` is invertible exactly when
-the unit of `RΓ(Spec A, -)` is invertible at the direct image `f_* I`: the other two factors of
-`baseLerayUnit` are invertible there, the first because it is a component of an isomorphism and
-the third because the unit of `Rf_*` is invertible at a K-injective complex. -/
+/-- For a K-injective complex $I$, the map `baseLerayUnit` is an isomorphism at $I$ if and only if
+$\Gamma(\operatorname{Spec} A, f_*I) \to R\Gamma(\operatorname{Spec} A, f_*I)$ is one. -/
 theorem isIso_baseLerayUnit_app_iff (I : CochainComplex X.Modules ℤ) [I.IsKInjective] :
     IsIso ((baseLerayUnit f).app
         ((HomotopyCategory.quotient X.Modules (ComplexShape.up ℤ)).obj I)) ↔
@@ -179,14 +123,9 @@ theorem isIso_baseLerayUnit_app_iff (I : CochainComplex X.Modules ℤ) [I.IsKInj
   dsimp only [baseLerayUnit, NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
   rw [isIso_comp_left_iff, isIso_comp_right_iff]
 
-/-- **The formal half of [Stacks, Tag 0D5W] over the base.** The comparison
-`RΓ(X, -) ⟶ RΓ(Spec A, -) ∘ Rf_*` is an isomorphism **if and only if** the unit of
-`RΓ(Spec A, -)` is invertible at `f_* I` for every K-injective complex `I` of `𝒪_X`-modules.
-
-Both implications are the universal property of the right derived functor of `Γ(X, -)` together
-with the fact that its unit, and the unit of `Rf_*`, are invertible at K-injective complexes;
-the reduction to K-injective complexes is possible because every complex of `𝒪_X`-modules admits
-a quasi-isomorphism into one. -/
+/-- The map $R\Gamma(X, -) \to R\Gamma(\operatorname{Spec} A, Rf_*(-))$ is an isomorphism if and
+only if $\Gamma(\operatorname{Spec} A, f_*I) \to R\Gamma(\operatorname{Spec} A, f_*I)$ is one for
+every K-injective complex $I$ of $\mathcal{O}_X$-modules. -/
 theorem isIso_baseLerayComparison_iff :
     IsIso (baseLerayComparison f) ↔
       ∀ (I : CochainComplex X.Modules ℤ) [I.IsKInjective],
@@ -210,57 +149,106 @@ theorem isIso_baseLerayComparison_iff :
       simpa using NatTrans.congr_app (baseLerayComparison_fac f)
         ((HomotopyCategory.quotient X.Modules (ComplexShape.up ℤ)).obj I)
     rw [← heq, isIso_comp_left_iff]
-  refine ⟨fun _ I _ => ?_, fun h => natTrans_isIso_of_kInjectives _ fun I _ => ?_⟩
+  refine ⟨fun _ I _ ↦ ?_, fun h ↦ natTrans_isIso_of_kInjectives _ fun I _ ↦ ?_⟩
   · exact (isIso_baseLerayUnit_app_iff f I).1 ((key I).1 inferInstance)
   · exact (key I).2 ((isIso_baseLerayUnit_app_iff f I).2 (h I))
 
-/-- **The comparison is invertible when direct image preserves K-injectivity.** If `f_*` carries
-K-injective complexes of `𝒪_X`-modules to K-injective complexes of `𝒪_{Spec A}`-modules then
-the comparison is an isomorphism, since the unit of a right derived functor is invertible at a
-K-injective complex. -/
-theorem isIso_baseLerayComparison_of_isKInjective_pushforward
-    (h : ∀ I : CochainComplex X.Modules ℤ, I.IsKInjective →
-      CochainComplex.IsKInjective
-        (((Scheme.Modules.pushforward f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) :
+section ExactPullback
+
+variable [PreservesFiniteLimits (Scheme.Modules.pullback f)]
+
+/-- If $f^*$ is exact, then $R\Gamma(X, -) \to R\Gamma(\operatorname{Spec} A, Rf_*(-))$ is an
+isomorphism, since $f_*$ preserves K-injective complexes. -/
+theorem isIso_baseLerayComparison_of_preservesFiniteLimits_pullback :
     IsIso (baseLerayComparison f) := by
   rw [isIso_baseLerayComparison_iff]
-  intro I hI
-  have := h I hI
+  intro I _
+  have := CochainComplex.isKInjective_mapHomologicalComplex_of_exact _ _
+    (Scheme.Modules.pullbackPushforwardAdjunction f) I
   exact derivedUnit_isIsoOnKInjective (homotopyGlobalSectionsOver (𝟙 (Spec (.of A))))
     (derivedGlobalSectionsOver (𝟙 (Spec (.of A))))
     (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of A))))
     (((Scheme.Modules.pushforward f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
 
-/-- **The comparison is invertible for a morphism with exact pullback, in particular for a flat
-morphism.** If `f^* : (Spec A).Modules ⥤ X.Modules` preserves finite limits — it always
-preserves finite colimits, being a left adjoint, so this is exactly exactness of `f^*`, i.e.
-flatness of `f` — then `RΓ(X, -) ⟶ RΓ(Spec A, -) ∘ Rf_*` is an isomorphism.
-
-This is the adjoint criterion for K-injectivity [Stacks, Tag 08BJ] applied to `f^* ⊣ f_*`, fed
-to `isIso_baseLerayComparison_of_isKInjective_pushforward`. -/
-theorem isIso_baseLerayComparison_of_preservesFiniteLimits_pullback
-    [Limits.PreservesFiniteLimits (Scheme.Modules.pullback f)] :
-    IsIso (baseLerayComparison f) :=
-  isIso_baseLerayComparison_of_isKInjective_pushforward f fun I hI =>
-    have := hI
-    CochainComplex.isKInjective_mapHomologicalComplex_of_exact _ _
-      (Scheme.Modules.pullbackPushforwardAdjunction f) I
-
-/-- **Derived global sections over the base are derived pushforward to the base.** For a scheme
-`f : X ⟶ Spec A` with exact pullback — in particular for a flat `f` — the total right derived
-functor `RΓ(X, -) : D(𝒪_X) ⥤ D(A)` of `A`-linear global sections is derived direct image `Rf_*`
-followed by derived global sections on `Spec A`.
-
-This is the identification of the two spellings of derived global sections over the base: the
-`AlgebraicGeometry.derivedGlobalSectionsOver` whose cohomology is
-`AlgebraicGeometry.cohomologyOverField`, and the `DCAG.Duality.derivedPushforward` that the
-right adjoint of [Stacks, Tag 0A9E] is stated for. -/
-def derivedGlobalSectionsOverIsoDerivedPushforward
-    [Limits.PreservesFiniteLimits (Scheme.Modules.pullback f)] :
+/-- If $f^*$ is exact, then $R\Gamma(X, -) \cong R\Gamma(\operatorname{Spec} A, Rf_*(-))$. -/
+def derivedGlobalSectionsOverIsoDerivedPushforward :
     derivedGlobalSectionsOver f ≅
       DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of A))) :=
   have := isIso_baseLerayComparison_of_preservesFiniteLimits_pullback f
   asIso (baseLerayComparison f)
+
+end ExactPullback
+
+/-- Global sections with values in $A$-modules are exact if $\operatorname{Spec} A$ is a point. -/
+theorem preservesFiniteColimits_globalSectionsOver_id [Subsingleton (Spec (.of A))]
+    [Nonempty (Spec (.of A))] :
+    PreservesFiniteColimits (globalSectionsOver (𝟙 (Spec (.of A)))) := by
+  have : Subsingleton ↥(⊤ : Opens ↑(Spec (.of A))) :=
+    ⟨fun a b ↦ Subtype.ext (Subsingleton.elim a.1 b.1)⟩
+  have : Nonempty ↥(⊤ : Opens ↑(Spec (.of A))) := ⟨⟨Classical.arbitrary _, trivial⟩⟩
+  let E := SheafOfModules.evaluation (Spec (.of A)).ringCatSheaf (op ⊤)
+  have : E.PreservesEpimorphisms :=
+    DCAG.SheafOfModules.preservesEpimorphisms_evaluation_of_subsingleton _ _
+  have : E.PreservesHomology := Functor.preservesHomology_of_preservesEpis_and_kernels _
+  exact @comp_preservesFiniteColimits _ _ _ _ _ _ _ _
+    (Functor.preservesFiniteColimits_of_preservesHomology E)
+    (DCAG.PseudoCoherence.restrictScalars_preservesFiniteColimits _)
+
+section ExactSections
+
+variable [PreservesFiniteColimits (globalSectionsOver (𝟙 (Spec (.of A))))]
+
+/-- If global sections on $\operatorname{Spec} A$ are exact, then
+$\Gamma(\operatorname{Spec} A, K) \to R\Gamma(\operatorname{Spec} A, K)$ is an isomorphism for every
+complex $K$. -/
+theorem isIso_derivedGlobalSectionsOverUnit_app_of_exact
+    (K : HomotopyCategory (Spec (.of A)).Modules (ComplexShape.up ℤ)) :
+    IsIso ((derivedGlobalSectionsOverUnit (𝟙 (Spec (.of A)))).app K) := by
+  have hRD := (CategoryTheory.Functor.hasPointwiseRightDerivedFunctor_and_isRightDerivedFunctor
+    (globalSectionsOver (𝟙 (Spec (.of A))))).2
+  have hdesc : IsIso ((derivedGlobalSectionsOver (𝟙 (Spec (.of A)))).rightDerivedDesc
+      (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of A))))
+      (HomotopyCategory.quasiIso (Spec (.of A)).Modules (ComplexShape.up ℤ)) _
+      (globalSectionsOver (𝟙 (Spec (.of A)))).mapDerivedCategoryFactorsh.inv) :=
+    (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ _ _ _ _).1 hRD
+  have hfac := (derivedGlobalSectionsOver (𝟙 (Spec (.of A)))).rightDerived_fac_app
+    (derivedGlobalSectionsOverUnit (𝟙 (Spec (.of A))))
+    (HomotopyCategory.quasiIso (Spec (.of A)).Modules (ComplexShape.up ℤ)) _
+    (globalSectionsOver (𝟙 (Spec (.of A)))).mapDerivedCategoryFactorsh.inv K
+  have hcan : IsIso
+      ((globalSectionsOver (𝟙 (Spec (.of A)))).mapDerivedCategoryFactorsh.inv.app K) := by
+    have : IsIso (globalSectionsOver (𝟙 (Spec (.of A)))).mapDerivedCategoryFactorsh.inv :=
+      @Iso.isIso_inv _ _ _ _
+        (globalSectionsOver (𝟙 (Spec (.of A)))).mapDerivedCategoryFactorsh
+    infer_instance
+  have := hdesc
+  exact (isIso_comp_right_iff _ _).mp (hfac ▸ hcan)
+
+/-- If global sections on $\operatorname{Spec} A$ are exact, then
+$R\Gamma(X, -) \to R\Gamma(\operatorname{Spec} A, Rf_*(-))$ is an isomorphism. -/
+theorem isIso_baseLerayComparison_of_exact : IsIso (baseLerayComparison f) :=
+  (isIso_baseLerayComparison_iff f).2 fun _ _ ↦
+    isIso_derivedGlobalSectionsOverUnit_app_of_exact _
+
+/-- If global sections on $\operatorname{Spec} A$ are exact, then
+$R\Gamma(X, -) \cong R\Gamma(\operatorname{Spec} A, Rf_*(-))$. -/
+def derivedGlobalSectionsOverIsoDerivedPushforwardOfExact :
+    derivedGlobalSectionsOver f ≅
+      DCAG.Duality.derivedPushforward f ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of A))) :=
+  have := isIso_baseLerayComparison_of_exact f
+  asIso (baseLerayComparison f)
+
+end ExactSections
+
+/-- For a scheme $g : X \to \operatorname{Spec} k$ over a field,
+$R\Gamma(X, -) \cong R\Gamma(\operatorname{Spec} k, Rg_*(-))$. -/
+def derivedGlobalSectionsOverIsoDerivedPushforwardOfField (k : Type u) [Field k]
+    {X : Scheme.{u}} (g : X ⟶ Spec (.of k)) :
+    derivedGlobalSectionsOver g ≅
+      DCAG.Duality.derivedPushforward g ⋙ derivedGlobalSectionsOver (𝟙 (Spec (.of k))) :=
+  have : PreservesFiniteColimits (globalSectionsOver (𝟙 (Spec (.of k)))) :=
+    preservesFiniteColimits_globalSectionsOver_id
+  derivedGlobalSectionsOverIsoDerivedPushforwardOfExact g
 
 end AlgebraicGeometry
 

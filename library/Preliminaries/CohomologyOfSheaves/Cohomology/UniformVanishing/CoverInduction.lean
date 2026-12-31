@@ -2,40 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/UniformVanishing/CoverInduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Cohomology.UniformVanishing.SheafComparison
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.CategoryTheory.Sites.Spaces
+import Mathlib.CategoryTheory.Sites.SheafCohomology.MayerVietoris
+import Preliminaries.CohomologyOfSheaves.Cohomology.UniformVanishing.SheafComparison
 
 /-!
-# Vanishing of sheaf cohomology above a bound read off a finite cover
+# Vanishing of the cohomology of a finite union
 
-Let `G` be an abelian sheaf on a topological space and let `U i`, `i ∈ J`, be a finite family of
-opens. Suppose a function `τ` on finite index sets bounds the vanishing range of `G` over the
-intersections: `H^p(⋂_{i ∈ s} U i, G) = 0` for `p ≥ τ s`. Then the cohomology of `G` over
-`⋃_{i ∈ J} U i` vanishes in degrees at least `|s| + τ s - 1` for every nonempty `s ⊆ J`.
-
-This single induction is the combinatorial content of both [Stacks, Tag 01XI] — where the `U i`
-are affine, so `τ ≡ 1` works and the bound is the number of pieces — and [Stacks, Tag 071L],
-where the `U i` are quasi-compact with affine diagonal and `τ s` is the affine covering number
-of the intersection.
+Let $(U_i)_{i \in J}$ be a finite family of open sets and $\mathcal G$ an abelian sheaf.  If
+$H^p(\bigcap_{i \in s} U_i, \mathcal G) = 0$ for $p \geq \tau(s)$ and every nonempty $s$, then
+$H^p(\bigcup_{i \in J} U_i, \mathcal G) = 0$ for $p \geq \max_{\emptyset \neq s \subseteq J}
+(|s| + \tau(s) - 1)$.
 
 ## Main results
 
-* `DCAG.Cohomology.UniformVanishing.isZero_sheafCohomology_finsetSup`: the induction, in the
-  form that takes any `d` dominating all the numbers `|s| + τ s - 1`.
-
-## Implementation notes
-
-The induction is on the index set `J`, adding one open `U a` at a time, and the inductive step
-is the Mayer--Vietoris vanishing step `isZero_sheafCohomology_sup`. Running it over a `Finset`
-rather than over `Fin n` is what lets the two recursive calls — one for the union of the
-remaining opens, one for its intersection with `U a` — reuse the same statement: the second call
-is the same statement for the family `i ↦ U i ⊓ U a` with `τ` shifted by inserting `a`, and the
-intersections of that family are intersections of the original one. The step where only one open
-is left is handled separately rather than through the Mayer--Vietoris sequence, because the bound
-may be `0` there and the Mayer--Vietoris step needs a positive degree.
+* `DCAG.Cohomology.UniformVanishing.isZero_sheafCohomology_finsetSup`: this statement.
 
 ## References
 
@@ -43,7 +29,7 @@ may be `0` there and the Mayer--Vietoris step needs a positive degree.
 * [Stacks Project, Tag 071L](https://stacks.math.columbia.edu/tag/071L)
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits TopologicalSpace
 
@@ -51,25 +37,29 @@ universe u
 
 namespace DCAG.Cohomology.UniformVanishing
 
+/-- $\bigcap_{i \in s} (U_i \cap U_a) = \bigcap_{i \in s \cup \{a\}} U_i$ for $s \neq \emptyset$. -/
+private theorem finsetInf_inf_eq_inf_insert {α ι : Type*} [Lattice α] [OrderTop α] [DecidableEq ι]
+    (U : ι → α) (a : ι) {s : Finset ι} (hs : s.Nonempty) :
+    s.inf (fun i ↦ U i ⊓ U a) = (insert a s).inf U := by
+  refine Finset.inf_inf.trans ?_
+  rw [Finset.inf_const hs, Finset.inf_insert, inf_comm]
+
+/-- The bound for the subsets of $J \cup \{a\}$ which contain $a$. -/
+private theorem card_add_le_of_insert {ι : Type*} [DecidableEq ι] {J : Finset ι} {a : ι}
+    (ha : a ∉ J) {τ : Finset ι → ℕ} {d : ℕ}
+    (hJ : ∀ s ⊆ insert a J, s.Nonempty → s.card + τ s - 1 ≤ d) {s : Finset ι} (hs : s ⊆ J) :
+    s.card + τ (insert a s) ≤ d := by
+  have h := hJ (insert a s) (Finset.insert_subset_insert a hs) ⟨a, by simp⟩
+  rw [Finset.card_insert_of_notMem fun h ↦ ha (hs h)] at h
+  lia
+
 variable {T : Type u} [TopologicalSpace T]
   [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{u})]
 
-/-- Over a nonempty finite index set, intersecting every member of a family with a fixed element
-is the same as intersecting the whole intersection with it. -/
-theorem finsetInf_inf {α : Type*} [Lattice α] [OrderTop α] {ι : Type*} (f : ι → α) (a : α)
-    {s : Finset ι} (hs : s.Nonempty) : s.inf (fun i ↦ f i ⊓ a) = s.inf f ⊓ a := by
-  classical
-  induction hs using Finset.Nonempty.cons_induction with
-  | singleton i => simp
-  | cons i s hi hs ih =>
-      rw [Finset.inf_cons, Finset.inf_cons, ih, inf_assoc, inf_assoc, inf_left_comm a, inf_idem]
-
-/-- **Vanishing above a bound read off a finite cover.** Let `G` be an abelian sheaf on a space,
-`U` a family of opens and `τ` a function on finite index sets such that the cohomology of `G`
-over `⋂_{i ∈ s} U i` vanishes in degrees at least `τ s`, for every nonempty `s`. If `d` is at
-least `|s| + τ s - 1` for every nonempty `s ⊆ J`, then the cohomology of `G` over
-`⋃_{i ∈ J} U i` vanishes in degrees at least `d`. -/
+/-- Suppose that $H^p(\bigcap_{i \in s} U_i, \mathcal G) = 0$ for every nonempty finite $s$ and
+$p \geq \tau(s)$, and that $|s| + \tau(s) - 1 \leq d$ for every nonempty $s \subseteq J$.  Then
+$H^p(\bigcup_{i \in J} U_i, \mathcal G) = 0$ for $p \geq d$. -/
 theorem isZero_sheafCohomology_finsetSup
     (G : Sheaf (Opens.grothendieckTopology T) AddCommGrpCat.{u}) {ι : Type*}
     (J : Finset ι) :
@@ -80,45 +70,32 @@ theorem isZero_sheafCohomology_finsetSup
   classical
   induction J using Finset.induction with
   | empty =>
-      intro U τ d _ _ p _
-      simpa using isZero_sheafCohomology_bot G p
+    intro U τ d _ _ p _
+    simpa using isZero_sheafCohomology_bot G p
   | @insert a J ha ih =>
-      intro U τ d hτ hJ p hp
-      have hsingleton : τ {a} ≤ p := by
-        have h := hJ {a} (by simp) ⟨a, by simp⟩
-        simp only [Finset.card_singleton] at h
-        omega
-      have hR : IsZero (Sheaf.H' G p (U a)) := by
-        simpa using hτ {a} ⟨a, by simp⟩ p hsingleton
-      have hsup : (insert a J).sup U = J.sup U ⊔ U a := by
-        rw [Finset.sup_insert]; exact sup_comm _ _
-      rcases J.eq_empty_or_nonempty with rfl | hJne
-      · simpa [hsup] using hR
-      obtain ⟨b, hb⟩ := hJne
-      have hab : a ≠ b := fun h ↦ ha (h ▸ hb)
-      have hd1 : 1 ≤ d := by
-        have h := hJ {a, b} (by
-          refine Finset.insert_subset_insert a ?_
-          simpa using hb) ⟨a, by simp⟩
-        rw [Finset.card_insert_of_notMem (by simpa using hab), Finset.card_singleton] at h
-        omega
-      obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
-      have hL : IsZero (Sheaf.H' G (q + 1) (J.sup U)) :=
-        ih U τ d hτ (fun s hs hsne ↦ hJ s (hs.trans (Finset.subset_insert a J)) hsne) (q + 1) hp
-      have hLR : IsZero (Sheaf.H' G q (J.sup U ⊓ U a)) := by
-        rw [Finset.sup_inf_distrib_right]
-        refine ih (fun i ↦ U i ⊓ U a) (fun s ↦ τ (insert a s)) (d - 1) ?_ ?_ q (by omega)
-        · intro s hsne pp hpp
-          have hinf : s.inf (fun i ↦ U i ⊓ U a) = (insert a s).inf U := by
-            rw [finsetInf_inf U (U a) hsne, Finset.inf_insert, inf_comm]
-          rw [hinf]
-          exact hτ (insert a s) ⟨a, by simp⟩ pp hpp
-        · intro s hs hsne
-          have hmem : a ∉ s := fun h ↦ ha (hs h)
-          have h := hJ (insert a s) (Finset.insert_subset_insert a hs) ⟨a, by simp⟩
-          rw [Finset.card_insert_of_notMem hmem] at h
-          omega
-      rw [hsup]
-      exact isZero_sheafCohomology_sup G (J.sup U) (U a) q hL hR hLR
+    intro U τ d hτ hJ p hp
+    have hbound {s : Finset ι} (hs : s ⊆ J) := card_add_le_of_insert ha hJ hs
+    have hR : IsZero (Sheaf.H' G p (U a)) := by
+      simpa using hτ {a} ⟨a, by simp⟩ p (by simpa using (hbound (Finset.empty_subset J)).trans hp)
+    rw [Finset.sup_insert, sup_comm]
+    rcases J.eq_empty_or_nonempty with rfl | ⟨b, hb⟩
+    · simpa using hR
+    have hd : 1 ≤ d := by
+      have := hbound (Finset.singleton_subset_iff.2 hb)
+      rw [Finset.card_singleton] at this
+      lia
+    obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by lia⟩
+    refine isZero_sheafCohomology_sup G (J.sup U) (U a) q
+      (ih U τ d hτ (fun s hs ↦ hJ s (hs.trans (Finset.subset_insert a J))) (q + 1) hp) hR ?_
+    rw [Finset.sup_inf_distrib_right]
+    refine ih (fun i ↦ U i ⊓ U a) (fun s ↦ τ (insert a s)) (d - 1) ?_ ?_ q (by lia)
+    · intro s hs p hp
+      rw [finsetInf_inf_eq_inf_insert U a hs]
+      exact hτ (insert a s) ⟨a, by simp⟩ p hp
+    · intro s hs _
+      have := hbound hs
+      lia
 
 end DCAG.Cohomology.UniformVanishing
+
+end

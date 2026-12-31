@@ -2,27 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/OnARingedSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Preliminaries.CohomologyOfSheaves.KFlat.Defs
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
-public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
-public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorBoundedAbove
+import Preliminaries.MoreOnAlgebra.HomologyColimit
+import Preliminaries.ModulesOnSites.FlatTensorShortExact
+import Preliminaries.DerivedCategories.Shift.ComputesShift
+import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
+import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.FiniteFreeSummands
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Geometry.RingedSpace.Basic
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.MoreOnAlgebra.KFlat.Bifunctor
+import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 
 /-!
 # K-flat complexes on a ringed space
 
-A ringed space is the ringed site `Opens X` with its Grothendieck topology. This file
-specializes K-flatness of complexes of sheaves of modules on a ringed site to a ringed space
-`X`: a complex `K` of `O_X`-modules is K-flat when `Tot(G ⊗_{O_X} K)` is acyclic for every
-acyclic complex `G`. It proves that every complex has a K-flat resolution, that bounded above
-complexes of flat modules are K-flat, and that K-flatness is preserved by mapping cones.
+A complex `K` of modules on a ringed space `X` is K-flat when `Tot(G ⊗_{O_X} K)` is acyclic for
+every acyclic complex `G`. Every complex has a K-flat resolution, bounded above complexes of flat
+modules are K-flat, and K-flatness is preserved by mapping cones.
 
 ## Main definitions
 
@@ -39,22 +49,6 @@ complexes of flat modules are K-flat, and that K-flatness is preserved by mappin
 * `AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.kFlat_mappingCone`: the mapping cone of a map
   of K-flat complexes is K-flat.
 
-## Implementation notes
-
-The canonical bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor` has independent site, ring
-and module universes; here all five are pinned to the universe of the ringed space before
-additivity in each variable and existence of the total tensor complex are synthesized.
-
-The predicate is `CochainComplex.KFlatBifunctor.KFlat` at
-`DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf` rather than `DCAG.SheafOfModules.IsKFlat`,
-although the two are the same by definition: the bifunctor form carries the triangulated
-two-out-of-three API that the mapping cone needs.
-
-One spelling is used for the category of `O_X`-modules, `StrictlyPerfect.OXMod X`, which is
-`SheafOfModules (structureSheafOfRings X)`; `DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf` is
-the same sheaf of rings by `rfl`, but writing both in one statement makes instance search attempt
-the same goal twice at two spellings.
-
 ## References
 
 * [Stacks Project, Tag 06Y9](https://stacks.math.columbia.edu/tag/06Y9)
@@ -65,8 +59,6 @@ the same goal twice at two spellings.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
-open StrictlyPerfect
-
 namespace AlgebraicGeometry.RingedSpace.KFlatDerivedPullback
 
 universe u
@@ -78,6 +70,13 @@ instance sheafTensor_additive :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).Additive :=
   DCAG.SheafOfModules.Tensor.sheafTensor_additive.{u, u, u, u, u}
     (C := Opens X.carrier) X.sheaf
+
+/-- `- ⊗_{O_X} F` is additive. -/
+instance sheafTensor_flip_additive
+    (F : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)) :
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj F).Additive where
+  map_add {_ _ f g} := congrArg (fun α ↦ NatTrans.app α F)
+    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).map_add (f := f) (g := g))
 
 /-- `M ⊗_{O_X} -` is additive. -/
 instance sheafTensor_obj_additive
@@ -100,11 +99,9 @@ instance hasMapBifunctor_sheafTensor
   DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u, u, u, u, u}
     (C := Opens X.carrier) X.sheaf K L
 
-/-- The category of `O_X`-modules, in the spelling the tensor product of sheaves of modules is
-stated at. It is `StrictlyPerfect.OXMod X` by `rfl`, but every statement about the tensor product
-has to be written at this spelling: the instance arguments of the tensor product fix its ring
-sheaf as `DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf`, and a complex whose type is given at
-the other spelling leaves them to be synthesized before the two are unified, which fails. -/
+/-- The category of `O_X`-modules, written with the sheaf of rings
+`DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf` of the tensor product. It is
+`StrictlyPerfect.OXMod X` by `rfl`. -/
 abbrev Modules : Type (u + 1) :=
   SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)
 
@@ -125,7 +122,7 @@ theorem exists_kFlatResolution (G : CochainComplex (Modules X) ℤ) :
     ∃ (K : CochainComplex (Modules X) ℤ) (p : K ⟶ G), KFlat X K ∧
       (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (K.X i)) ∧
       QuasiIso p ∧ ∀ i : ℤ, Epi (p.f i) :=
-  DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution.{u} (R := X.sheaf) G
+  DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution (R := X.sheaf) G
 
 /-- A bounded above complex of flat `O_X`-modules is K-flat. -/
 theorem kFlat_of_boundedAbove_of_flat (K : CochainComplex (Modules X) ℤ)

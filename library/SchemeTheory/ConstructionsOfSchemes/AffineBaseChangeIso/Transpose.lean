@@ -2,52 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChangeIso/Transpose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.Ring.Basic
 
 /-!
 # The transpose of a map of modules under extension of scalars
 
-Let `β : A ⟶ A'` be a homomorphism of commutative rings, `M` an `A`-module and `P` an
-`A'`-module.  An `A`-linear map from `M` to `P`, the target read as an `A`-module by
-restriction of scalars along `β`, has a transpose `A' ⊗_A M ⟶ P`, which is `A'`-linear.  This
-file names that transpose and records the two properties it is used through.
+Let `β : A ⟶ A'` be a homomorphism of commutative rings, `M` an `A`-module and `P` an `A'`-module.
+An `A`-linear map `M ⟶ P` has a transpose `A' ⊗_A M ⟶ P`, which is `A'`-linear.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.transposeExtend`: the transpose.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.transposeExtend`: The transpose, under extension of
+  scalars along `β`, of an `A`-linear map from `M` to an `A'`-module `P` with its scalars
+  restricted.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.transposeExtend_one_tmul`: the transpose sends
-  `1 ⊗ m` to the value of the original map at `m`.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_transposeExtend_comp`: precomposing with
-  an invertible map of `A`-modules leaves the transpose invertible.
-
-## Route
-
-The transpose is the inverse of the hom-set bijection of
-`ModuleCat.extendRestrictScalarsAdj`.  The forward direction of that bijection evaluates a map
-out of `A' ⊗_A M` at `1 ⊗ m`, by `ModuleCat.extendRestrictScalarsAdj_homEquiv_apply`, so the
-element formula is one round trip of the bijection and needs no induction on tensors.  The
-second result is `CategoryTheory.Adjunction.homEquiv_naturality_left_symm`.
-
-## Implementation notes
-
-The element formula is stated for the scoped notation `1 ⊗ₜ[A, β] m` of
-`ModuleCat.ChangeOfRings`, which is the spelling in which the carrier of
-`ModuleCat.extendScalars` presents a pure tensor; the plain `TensorProduct` notation would
-need an ambient `Algebra` instance, which a bare ring homomorphism does not supply.
-
-## What is not done
-
-**No assertion of any Stacks tag is proved here, and no project tag attribute is attached.**
-This file is bookkeeping for a hom-set bijection; it says nothing about schemes, and in
-particular nothing about when a transpose is invertible.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.transposeExtend_one_tmul`: The transpose sends `1 ⊗ m`
+  to the value of the original map at `m`.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_transposeExtend_comp`: Precomposing with an
+  invertible map of `A`-modules leaves the transpose invertible.
 -/
 
 @[expose] public section
@@ -86,5 +66,3 @@ lemma isIso_transposeExtend_comp {M₀ M : ModuleCat.{u} A} {P : ModuleCat.{u} A
   infer_instance
 
 end DCAG.AlgebraicGeometry.AffineBaseChangeIso
-
-end

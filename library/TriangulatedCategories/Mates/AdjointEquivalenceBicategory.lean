@@ -8,6 +8,7 @@ module
 public import TriangulatedCategories.Defs
 public import TriangulatedCategories.Mates.AdjunctionUnitsBicategory
 public import TriangulatedCategories.Mates.Bicategory
+import TriangulatedCategories.Basic
 
 /-!
 # Adjoint equivalences in an arbitrary 2-category, and in `Triang`
@@ -133,7 +134,7 @@ theorem representablyFullyFaithful_left_iff_isIso_unit
     RepresentablyFullyFaithful f ↔ IsIso adj.unit := by
   constructor
   · intro h
-    obtain ⟨_, _⟩ := h a
+    obtain ⟨_, _⟩ := representablyFullyFaithful_iff.1 h a
     have hu₀ : IsIso ((postcompAdjunction adj a).unit.app (𝟙 a)) := inferInstance
     have hu : IsIso ((ρ_ (𝟙 a)).inv ≫ 𝟙 a ◁ adj.unit ≫ (α_ (𝟙 a) f g).inv) := hu₀
     have : IsIso (𝟙 a ◁ adj.unit ≫ (α_ (𝟙 a) f g).inv) :=
@@ -142,7 +143,7 @@ theorem representablyFullyFaithful_left_iff_isIso_unit
     rw [id_whiskerLeft] at h₁
     have : IsIso (adj.unit ≫ (λ_ (f ≫ g)).inv) := IsIso.of_isIso_comp_left (λ_ (𝟙 a)).hom _
     exact IsIso.of_isIso_comp_right adj.unit (λ_ (f ≫ g)).inv
-  · intro _ d
+  · refine fun _ ↦ representablyFullyFaithful_iff.2 fun d ↦ ?_
     have : ∀ x, IsIso ((postcompAdjunction adj d).unit.app x) := fun x ↦
       inferInstanceAs (IsIso ((ρ_ x).inv ≫ x ◁ adj.unit ≫ (α_ x f g).inv))
     have : IsIso (postcompAdjunction adj d).unit := NatIso.isIso_of_isIso_app _
@@ -156,7 +157,7 @@ theorem representablyFullyFaithful_right_iff_isIso_counit
     RepresentablyFullyFaithful g ↔ IsIso adj.counit := by
   constructor
   · intro h
-    obtain ⟨_, _⟩ := h b
+    obtain ⟨_, _⟩ := representablyFullyFaithful_iff.1 h b
     have hc₀ : IsIso ((postcompAdjunction adj b).counit.app (𝟙 b)) := inferInstance
     have hc : IsIso ((α_ (𝟙 b) g f).hom ≫ 𝟙 b ◁ adj.counit ≫ (ρ_ (𝟙 b)).hom) := hc₀
     have : IsIso (𝟙 b ◁ adj.counit ≫ (ρ_ (𝟙 b)).hom) :=
@@ -165,7 +166,7 @@ theorem representablyFullyFaithful_right_iff_isIso_counit
     rw [id_whiskerLeft] at h₁
     have : IsIso (adj.counit ≫ (λ_ (𝟙 b)).inv) := IsIso.of_isIso_comp_left (λ_ (g ≫ f)).hom _
     exact IsIso.of_isIso_comp_right adj.counit (λ_ (𝟙 b)).inv
-  · intro _ d
+  · refine fun _ ↦ representablyFullyFaithful_iff.2 fun d ↦ ?_
     have : ∀ y, IsIso ((postcompAdjunction adj d).counit.app y) := fun y ↦
       inferInstanceAs (IsIso ((α_ y g f).hom ≫ y ◁ adj.counit ≫ (ρ_ y).hom))
     have : IsIso (postcompAdjunction adj d).counit := NatIso.isIso_of_isIso_app _
@@ -222,7 +223,7 @@ adjunction `f ⊣ g` are isomorphisms. -/
 theorem isIso_unit_counit_of_isEquivalence_left
     (adj : CategoryTheory.Bicategory.Adjunction f g) (hf : IsEquivalence f) :
     IsIso adj.unit ∧ IsIso adj.counit := by
-  obtain ⟨g', ⟨η⟩, ⟨ε⟩⟩ := hf
+  obtain ⟨g', ⟨η⟩, ⟨ε⟩⟩ := isEquivalence_iff.1 hf
   let e := Equivalence.mkOfAdjointifyCounit η ε
   let adj' : CategoryTheory.Bicategory.Adjunction f g' := e.adj
   have hu : IsIso adj'.unit := inferInstanceAs (IsIso e.unit.hom)
@@ -239,7 +240,7 @@ are isomorphisms (Riehl, Corollary 4.3.6 and Remark 4.3.9; Mathlib's
 `Bicategory.Equivalence.mkOfAdjointifyCounit`). -/
 theorem IsEquivalence.exists_leftAdjoint {a b : B} {f : a ⟶ b} (hf : IsEquivalence f) :
     ∃ (f' : b ⟶ a) (adj : f' ⊣ f), IsIso adj.unit ∧ IsIso adj.counit := by
-  obtain ⟨f', ⟨η⟩, ⟨ε⟩⟩ := hf
+  obtain ⟨f', ⟨η⟩, ⟨ε⟩⟩ := isEquivalence_iff.1 hf
   exact ⟨f', (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).adj,
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).unit.hom),
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).counit.hom)⟩
@@ -275,8 +276,10 @@ theorem adjunction_isEquivalence_tfae (adj : CategoryTheory.Bicategory.Adjunctio
       IsIso adj.unit ∧ IsIso adj.counit] := by
   tfae_have 1 → 4 := isIso_unit_counit_of_isEquivalence_left adj
   tfae_have 2 → 4 := isIso_unit_counit_of_isEquivalence_right adj
-  tfae_have 4 → 1 := fun ⟨_, _⟩ ↦ ⟨g, ⟨asIso adj.unit⟩, ⟨asIso adj.counit⟩⟩
-  tfae_have 4 → 2 := fun ⟨_, _⟩ ↦ ⟨f, ⟨(asIso adj.counit).symm⟩, ⟨(asIso adj.unit).symm⟩⟩
+  tfae_have 4 → 1 := fun ⟨_, _⟩ ↦
+    isEquivalence_iff.2 ⟨g, ⟨asIso adj.unit⟩, ⟨asIso adj.counit⟩⟩
+  tfae_have 4 → 2 := fun ⟨_, _⟩ ↦
+    isEquivalence_iff.2 ⟨f, ⟨(asIso adj.counit).symm⟩, ⟨(asIso adj.unit).symm⟩⟩
   tfae_have 3 ↔ 4 := by
     rw [representablyFullyFaithful_left_iff_isIso_unit adj,
       representablyFullyFaithful_right_iff_isIso_counit adj]

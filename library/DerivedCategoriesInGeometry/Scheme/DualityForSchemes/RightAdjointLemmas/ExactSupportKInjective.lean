@@ -2,65 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointLemmas/ExactSupportKInjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerived
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
 
 /-!
-# K-injective complexes compute derived sheaf Hom with exact support
+# K-injective complexes and derived sheaf Hom with exact support
 
-Let `i : Z ⟶ X` be a closed quotient morphism of ringed spaces, so that pushforward
-`i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` is left adjoint to sheaf Hom with exact support
-`ℰom(𝒪_Z, -) : Mod(𝒪_X) ⥤ Mod(𝒪_Z)`.  Pushforward along a closed quotient morphism is exact, so
-the adjoint criterion of [Stacks, Tag 08BJ] applies: `ℰom(𝒪_Z, -)`, applied degreewise, carries
-K-injective cochain complexes of `𝒪_X`-modules to K-injective cochain complexes of
-`𝒪_Z`-modules.
-
-Consequently the comparison map of the total right derived functor
-`R ℰom(𝒪_Z, -) : D(𝒪_X) ⥤ D(𝒪_Z)` is invertible at a K-injective complex: such a complex
-computes `R ℰom(𝒪_Z, -)` by applying `ℰom(𝒪_Z, -)` in each degree.
-
-All names below live in the namespace
-`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
+Let `i : Z ⟶ X` be a closed immersion of ringed spaces with `𝒪_Z` a quotient of `i⁻¹𝒪_X`. The
+functor `ℋom(𝒪_Z, -)` preserves K-injective complexes, and `Rℋom(𝒪_Z, I)` is the class of
+`ℋom(𝒪_Z, I)` for a K-injective complex `I`.
 
 ## Main definitions
 
-* `derivedSheafHomExactSupportCochainComparison` is the comparison map
-  `ℰom(𝒪_Z, -) ⋙ Q ⟶ Q ⋙ R ℰom(𝒪_Z, -)` on cochain complexes, assembled from the
-  homotopy-category comparison and the two canonical identifications of the localization
-  functors.
-* `derivedSheafHomExactSupportKInjectiveIso` is the resulting isomorphism
-  `R ℰom(𝒪_Z, -)(Q I) ≅ Q (ℰom(𝒪_Z, I))` for `I` a K-injective cochain complex.
+All names are in the namespace `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`.
+
+* `derivedSheafHomExactSupportCochainComparison`: the natural transformation
+  `ℋom(𝒪_Z, -) ⋙ Q ⟶ Q ⋙ Rℋom(𝒪_Z, -)` on complexes.
+* `derivedSheafHomExactSupportKInjectiveIso`: the isomorphism for a K-injective complex.
 
 ## Main results
 
-* `isKInjective_sheafHomExactSupport` is the instantiation of [Stacks, Tag 08BJ]: sheaf Hom with
-  exact support preserves K-injectivity degreewise.
-* `isIso_derivedSheafHomExactSupportComparison_app`: the derived-functor comparison map is
-  invertible at a K-injective complex.
-* `derivedSheafHomExactSupportKInjectiveIso_natural` is naturality of the isomorphism in the
-  K-injective complex.
-
-## Implementation notes
-
-`DerivedCategory.Q` is not literally `HomotopyCategory.quotient _ _ ⋙ DerivedCategory.Qh`, and
-`ℰom(𝒪_Z, -)` on the homotopy category is not literally the degreewise functor followed by the
-quotient; the two gaps are bridged by `DerivedCategory.quotientCompQhIso` and
-`CategoryTheory.Functor.mapHomotopyCategoryFactors`.  Rather than inserting those two
-identifications at each use, they are whiskered onto the homotopy-category comparison once, in
-`derivedSheafHomExactSupportCochainComparison`.  The isomorphism of a K-injective complex is
-then the inverse of a single component of that natural transformation, so its characterisation
-is the component formula and its naturality is naturality of a natural transformation.
-
-Exactness of `i_*`, which is what [Stacks, Tag 08BJ] consumes, is finite-colimit preservation
-from `preservesFiniteColimits_modulePushforward` together with finite-limit preservation, which
-holds because `i_*` is a right adjoint by `modulePushforward_isRightAdjoint`.
+* `isKInjective_sheafHomExactSupport`: `ℋom(𝒪_Z, -)` preserves K-injective complexes.
+* `derivedSheafHomExactSupportKInjectiveIso_natural`: the isomorphism is natural.
 
 ## References
 
@@ -71,7 +39,7 @@ holds because `i_*` is a right adjoint by `modulePushforward_isRightAdjoint`.
 
 @[expose] public section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
+open AlgebraicGeometry CategoryTheory
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -81,10 +49,7 @@ namespace RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces
 
 variable (S : ClosedQuotientMorphismOfRingedSpaces.{u})
 
-/-- **[Stacks, Tag 08BJ].** Sheaf Hom with exact support along a closed quotient morphism of
-ringed spaces, applied degreewise, carries a K-injective cochain complex of `𝒪_X`-modules to a
-K-injective cochain complex of `𝒪_Z`-modules: it is the right adjoint of the exact functor
-`i_*`. -/
+/-- The functor `ℋom(𝒪_Z, -)` preserves K-injective complexes ([Stacks, Tag 08BJ]). -/
 instance isKInjective_sheafHomExactSupport
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) [I.IsKInjective] :
     CochainComplex.IsKInjective
@@ -92,8 +57,8 @@ instance isKInjective_sheafHomExactSupport
   CochainComplex.isKInjective_mapHomologicalComplex_of_exact _ (modulePushforward S.i)
     S.modulePushforwardSheafHomExactSupportAdjunction I
 
-/-- The comparison map from sheaf Hom with exact support to its right derived functor is
-invertible at a K-injective complex. -/
+/-- The natural transformation from `ℋom(𝒪_Z, -)` to its derived functor is an isomorphism at a
+K-injective complex. -/
 instance isIso_derivedSheafHomExactSupportComparison_app
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) [I.IsKInjective] :
     IsIso (S.derivedSheafHomExactSupportComparison.app
@@ -102,8 +67,7 @@ instance isIso_derivedSheafHomExactSupportComparison_app
   DCAG.DerivedFunctor.isIso_totalRightDerivedUnit_app_of_isKInjective
     S.sheafHomExactSupport I
 
-/-- The comparison map `ℰom(𝒪_Z, -) ⋙ Q ⟶ Q ⋙ R ℰom(𝒪_Z, -)` between the degreewise functor
-followed by the localization and the localization followed by the right derived functor. -/
+/-- The natural transformation `ℋom(𝒪_Z, -) ⋙ Q ⟶ Q ⋙ Rℋom(𝒪_Z, -)` on complexes. -/
 noncomputable def derivedSheafHomExactSupportCochainComparison :
     S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ⟶
       DerivedCategory.Q ⋙ S.derivedSheafHomExactSupport :=
@@ -120,8 +84,7 @@ noncomputable def derivedSheafHomExactSupportCochainComparison :
           (DerivedCategory.quotientCompQhIso (SheafOfModules.{u} (structureSheafRing S.X))).hom
           S.derivedSheafHomExactSupport
 
-/-- The component of the cochain-level comparison map at a cochain complex, as the composite of
-the homotopy-category comparison map with the two canonical identifications. -/
+/-- The value of `derivedSheafHomExactSupportCochainComparison` at a complex. -/
 theorem derivedSheafHomExactSupportCochainComparison_app
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) :
     S.derivedSheafHomExactSupportCochainComparison.app I =
@@ -137,17 +100,14 @@ theorem derivedSheafHomExactSupportCochainComparison_app
                 (SheafOfModules.{u} (structureSheafRing S.X))).hom.app I) :=
   rfl
 
-/-- The cochain-level comparison map is invertible at a K-injective complex: all four of its
-factors are. -/
+/-- `derivedSheafHomExactSupportCochainComparison` is an isomorphism at a K-injective complex. -/
 instance isIso_derivedSheafHomExactSupportCochainComparison_app
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) [I.IsKInjective] :
     IsIso (S.derivedSheafHomExactSupportCochainComparison.app I) := by
   rw [S.derivedSheafHomExactSupportCochainComparison_app I]
   infer_instance
 
-/-- A K-injective complex computes `R ℰom(𝒪_Z, -)`: the right derived functor at the image of a
-K-injective cochain complex `I` in the derived category is the image of `ℰom(𝒪_Z, I)`, the
-degreewise sheaf Hom with exact support. -/
+/-- For a K-injective complex `I`, `Rℋom(𝒪_Z, I)` is the class of `ℋom(𝒪_Z, I)`. -/
 noncomputable def derivedSheafHomExactSupportKInjectiveIso
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ) [I.IsKInjective] :
     S.derivedSheafHomExactSupport.obj (DerivedCategory.Q.obj I) ≅
@@ -155,8 +115,7 @@ noncomputable def derivedSheafHomExactSupportKInjectiveIso
         ((S.sheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
   (asIso (S.derivedSheafHomExactSupportCochainComparison.app I)).symm
 
-/-- The isomorphism computing `R ℰom(𝒪_Z, -)` at a K-injective complex is natural in that
-complex. -/
+/-- The isomorphism `derivedSheafHomExactSupportKInjectiveIso` is natural in the complex. -/
 theorem derivedSheafHomExactSupportKInjectiveIso_natural
     {I J : CochainComplex (SheafOfModules.{u} (structureSheafRing S.X)) ℤ}
     [I.IsKInjective] [J.IsKInjective] (f : I ⟶ J) :

@@ -2,67 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposModuleAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pullback of sheaves of modules is left adjoint to pushforward
-
-Let `F : C ⥤ D` be a continuous functor between sites `(C, J)` and `(D, K)`, and let
-`φ : S ⟶ (F.sheafPushforwardContinuous RingCat J K).obj R` be a morphism of sheaves of
-rings. Mathlib defines the pushforward functor `SheafOfModules.pushforward φ`, and defines
-pullback as a left adjoint of it *when one exists*, the existence being carried by the
-typeclass `(SheafOfModules.pushforward φ).IsRightAdjoint`.
-
-This file discharges that typeclass, so that the adjunction holds outright rather than
-under a hypothesis, and then specializes it to a change of rings on a fixed site, where it
-becomes the adjunction between extension and restriction of scalars.
+# Pullback and pushforward of sheaves of modules along a functor of sites
 
 ## Main definitions
 
-* `extendScalars` is extension of scalars along a morphism `R₁ ⟶ R₂` of sheaves of rings
-  on a fixed site, defined as the left adjoint of `SheafOfModules.restrictScalars`.
+* `DCAG.Sheaves.ModuleAdjunction.extendScalars`: extension of scalars, the pullback along the
+  identity functor.
+* `DCAG.Sheaves.ModuleAdjunction.extendRestrictScalarsAdjunction`: it is left adjoint to restriction
+  of scalars.
 
 ## Main results
 
-* `pushforward_isRightAdjoint` discharges `(SheafOfModules.pushforward φ).IsRightAdjoint`
-  for an arbitrary continuous functor of small sites and an arbitrary morphism of sheaves
-  of rings.
-* `extendRestrictScalarsAdjunction` is the change-of-rings adjunction
-  `extendScalars α ⊣ SheafOfModules.restrictScalars α` on a fixed site.
-
-## Implementation notes
-
-Mathlib's `SheafOfModules.pullbackPushforwardAdjunction` is `Adjunction.ofIsRightAdjoint`
-applied to the pushforward, so all of its content sits in the `IsRightAdjoint` instance.
-Mathlib supplies that instance only after assuming the corresponding presheaf-level
-instance `(PresheafOfModules.pushforward φ.hom).IsRightAdjoint`. That presheaf-level
-instance is itself available unconditionally from
-`PresheafOfModules.pullbackObjIsDefined_eq_top`, but at a shape instance resolution does
-not match against the sheaf-level goal. The one step taken here is to bridge those two by
-hand; everything after it is Mathlib's.
-
-Both sites are small categories whose type of objects, type of morphisms and sheaves of
-rings all lie in a single universe `u`. This is forced, not chosen:
-`PresheafOfModules.pullbackObjIsDefined_eq_top` is stated for `{C D : Type u}` with
-`[SmallCategory C]`, `[SmallCategory D]` and sheaves of rings in `RingCat.{u}`, because its
-proof resolves a presheaf of modules into free modules on representables, and a
-representable presheaf on a `Category.{v} C` with `C : Type u` is not `u`-small unless
-`v = u`. The module universe coincides with the ring universe for the same reason. Nothing
-here is asserted at a wider universe than that argument supports.
-
-For the change-of-rings specialization the continuous functor is the identity. Pushforward
-of sheaves of modules along the identity functor of a site is *literally* restriction of
-scalars, recorded by `pushforward_id_eq_restrictScalars`, so `extendScalars` is adjoint to
-Mathlib's `restrictScalars` on the nose, with no transport along a comparison isomorphism.
-Extension of scalars is defined by its universal property rather than as a tensor product;
-`extendScalarsIso` supplies the concrete description, Mathlib's `pullbackIso` being the
-sheafification of the sectionwise `R₂ ⊗[R₁] -`.
+* `DCAG.Sheaves.ModuleAdjunction.pushforward_isRightAdjoint`: the pushforward of sheaves of modules
+  along a continuous functor has a left adjoint.
 
 ## References
 

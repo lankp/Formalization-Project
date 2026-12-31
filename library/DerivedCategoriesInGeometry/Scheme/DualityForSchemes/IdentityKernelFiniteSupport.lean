@@ -6,24 +6,15 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ExternalTensor.SingleComparison
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.LeftTensorNotation
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.ProjectionDisplay
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.IdentityKernelNaturalPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FibreTensorStalkInstance
-public import Preliminaries.DerivedCategories.Resolution.NatIntBridge
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorProductIsLE
-public import Preliminaries.MoreOnAlgebra.Tor.ExtremalDegrees
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import SchemeTheory.Divisors.AlmostExactness
-public import Mathlib.LinearAlgebra.Dual.Lemmas
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.LocalRing.Module
-public import Mathlib.RingTheory.TensorProduct.Basic
 public import SchemeTheory.PropertiesOfSchemes.InvertiblePushforwardSection
 import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Homology.MapSingleShift
 
 /-!
 # The scheme-theoretic support of the kernel is finite over `X`

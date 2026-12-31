@@ -2,45 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposTerminalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 
 /-!
-# Global sections as morphisms out of the terminal sheaf
-
-A global section of a sheaf of types `E` on a site is a compatible family of sections over all
-objects of the site, i.e. an element of `E.obj.sections`. Equivalently it is a morphism of
-sheaves `1 ⟶ E` out of the terminal sheaf, because the terminal sheaf is the presheaf whose
-sections over every object form a singleton. This file records that bijection, transports it to
-the free sheaf of modules of rank one through Mathlib's `SheafOfModules.unitHomEquiv`, and uses
-it to show that global sections are preserved by the direct image along a morphism of topoi:
-the inverse image of a morphism of topoi preserves finite limits by definition, hence carries
-the terminal sheaf to the terminal sheaf, so `Hom(1, f_*E) ≃ Hom(f⁻¹1, E) ≃ Hom(1, E)`.
+# Global sections of a sheaf of sets
 
 ## Main definitions
 
-* `CategoryTheory.Sheaf.terminalHomEquivSections`: global sections of a sheaf of types are the
-  morphisms out of the terminal sheaf.
-* `CategoryTheory.Sheaf.unitTerminalHomEquiv`: morphisms out of the free sheaf of modules of
-  rank one are the morphisms out of the terminal sheaf into the underlying sheaf of sets.
-* `MorphismOfTopoi.inverseImageTerminalIso`: the inverse image of a morphism of topoi carries
-  the terminal sheaf to the terminal sheaf.
-
-## Main results
-
-* `MorphismOfTopoi.pushforwardTerminalHomEquiv`: global sections are preserved by the direct
-  image along a morphism of topoi, naturally in the sheaf
-  (`MorphismOfTopoi.pushforwardTerminalHomEquiv_comp`).
-
-## Implementation notes
-
-Each bijection comes with a single naturality lemma stating its compatibility with composition
-on the right.
+* `CategoryTheory.Sheaf.terminalHomEquivSections`: the morphisms from the terminal sheaf to `E` are
+  the global sections of `E`.
+* `MorphismOfTopoi.pushforwardTerminalHomEquiv`: the direct image preserves global sections.
 -/
 
 @[expose] public section
@@ -144,9 +121,7 @@ noncomputable def inverseImageTerminalIso :
   haveI := g.preservesFiniteLimits
   PreservesTerminal.iso g.inverseImage
 
-/-- Global sections are preserved by the direct image along a morphism of topoi: morphisms from
-the terminal sheaf to `f_*E` correspond, across the adjunction and `inverseImageTerminalIso`, to
-morphisms from the terminal sheaf to `E`. -/
+/-- The global sections of `f_*E` are the global sections of `E`. -/
 noncomputable def pushforwardTerminalHomEquiv (E : Sheaf J (Type w)) :
     (⊤_ (Sheaf K (Type w')) ⟶ g.pushforward.obj E) ≃ (⊤_ (Sheaf J (Type w)) ⟶ E) :=
   (g.adj.homEquiv _ E).symm.trans (inverseImageTerminalIso g).homFromEquiv

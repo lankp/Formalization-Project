@@ -2,30 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAbelianExtensionByZeroExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalkMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroCounit
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkExactness
+public import Mathlib.Algebra.Category.Grp.Adjunctions
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
-import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
 
 /-!
-# Exactness of extension by zero of abelian sheaves along an étale morphism
+# Extension by zero of abelian sheaves along an étale morphism is exact
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S`.  Extension by zero
-`f_!` of abelian sheaves on the small étale sites is a left adjoint, so it is additive and right
-exact; it is also left exact, hence exact.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`. Extension by zero of abelian
+sheaves along `f` is a left adjoint, and it preserves monomorphisms by the formula of Stacks 08GU
+for its stalks. So it is exact, as in Stacks 03DJ.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.EtaleShriekStalk.mono_sheafFiber_extensionByZero_map`: the stalk of
-  an extension by zero of a monomorphism is a monomorphism.
-* `AlgebraicGeometry.Space.preservesMonomorphisms_abelianEtaleExtensionByZero`: extension by
-  zero preserves monomorphisms.
-* `AlgebraicGeometry.Space.preservesFiniteLimits_abelianEtaleExtensionByZero`: extension by zero
-  of abelian sheaves along an étale morphism of algebraic spaces is left exact.
+* `AlgebraicGeometry.Space.preservesMonomorphisms_abelianEtaleExtensionByZero`: extension by zero
+  preserves monomorphisms.
+* `AlgebraicGeometry.Space.preservesFiniteLimits_abelianEtaleExtensionByZero`: it is left exact.
 
 ## References
 
@@ -55,8 +60,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
   (x : GeometricPoint B S hS Y.1)
 
-/-- If a morphism of abelian sheaves on `X` has monomorphic stalks at every lift of a geometric
-point `x` of `Y`, then the stalk at `x` of its extension by zero is a monomorphism. -/
+/-- If the stalks of `ψ` at all lifts of `x` are monomorphisms, then so is the stalk of `f_! ψ` at
+`x`. -/
 @[stacks 08GU "the stalk of an extension by zero of a monomorphism"]
 theorem mono_sheafFiber_extensionByZero_map
     {G H : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}} (ψ : G ⟶ H)
@@ -74,30 +79,23 @@ end EtaleShriekStalk
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 
-/-- Restriction of abelian étale sheaves along an étale morphism of algebraic spaces is
-additive. -/
-instance abelianEtaleRestriction_additive :
-    (abelianEtaleRestriction B S hS f hf).Additive :=
-  ⟨by intros; rfl⟩
-
-/-- Extension by zero of abelian étale sheaves is additive. -/
+/-- Extension by zero of abelian sheaves along an étale morphism is additive. -/
 instance abelianEtaleExtensionByZero_additive :
     (abelianEtaleExtensionByZero B S hS f hf).Additive :=
   (abelianEtaleExtensionByZeroAdjunction B S hS f hf).left_adjoint_additive
 
-/-- Extension by zero of abelian étale sheaves preserves monomorphisms. -/
+/-- Extension by zero of abelian sheaves along an étale morphism preserves monomorphisms. -/
 instance preservesMonomorphisms_abelianEtaleExtensionByZero :
     (abelianEtaleExtensionByZero B S hS f hf).PreservesMonomorphisms where
   preserves {G H} ψ hψ := by
     refine (((isConservativeFamilyOfPoints_etaleSitePoint B S hS Y.1
-      Y.2).jointlyReflectMonomorphisms AddCommGrpCat.{u}).mono_iff _).2 fun Φ => ?_
+      Y.2).jointlyReflectMonomorphisms AddCommGrpCat.{u}).mono_iff _).2 fun Φ ↦ ?_
     obtain ⟨Φ, hΦ⟩ := Φ
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
-    exact EtaleShriekStalk.mono_sheafFiber_extensionByZero_map B S hS f hf x ψ fun _ =>
+    exact EtaleShriekStalk.mono_sheafFiber_extensionByZero_map B S hS f hf x ψ fun _ ↦
       inferInstance
 
-/-- Extension by zero of abelian sheaves along an étale morphism of algebraic spaces is left
-exact. -/
+/-- Extension by zero of abelian sheaves along an étale morphism is left exact. -/
 @[stacks 03DJ "left exactness for abelian sheaves along an étale morphism of algebraic spaces"]
 instance preservesFiniteLimits_abelianEtaleExtensionByZero :
     PreservesFiniteLimits (abelianEtaleExtensionByZero B S hS f hf) := by

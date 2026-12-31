@@ -2,43 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/BaseChangePathComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 
 /-!
-# Comparing two composites of derived base change isomorphisms
+# Composites of derived base change isomorphisms
 
-Let `Q₀ : C₀ ⥤ D₀` and `P₀ : H₀ ⥤ E₀` be localization functors (for instance from cochain
-complexes of modules over a ring, and from the homotopy category of a ringed topos, to the derived
-categories), let `A₀ : C₀ ⥤ H₀` be an underived functor and `Φ₀ : D₀ ⥤ E₀` a derived version of
-it, `e₀ : Q₀ ⋙ Φ₀ ≅ A₀ ⋙ P₀`, and similarly at further corners. An *edge* consists of a derived
-extension `X₁` with comparison `κ₁ : Q₀ ⋙ X₁ ⟶ x₁ ⋙ Q₁` to an underived one `x₁`, a derived
-pullback `L₁` with comparison `ℓ₁ : P₀ ⋙ L₁ ⟶ p₁ ⋙ P₁`, an underived morphism
-`ρ₁ : A₀ ⋙ p₁ ⟶ x₁ ⋙ A₁` and a derived isomorphism `β₁ : Φ₀ ⋙ L₁ ≅ X₁ ⋙ Φ₁` induced by `ρ₁`
-through the comparisons.
+Let `Q₀ : C₀ ⥤ D₀` and `P₀ : H₀ ⥤ E₀` be localization functors, let `A₀ : C₀ ⥤ H₀` be a functor and
+`Φ₀ : D₀ ⥤ E₀` its derived functor, with `e₀ : Q₀ ⋙ Φ₀ ≅ A₀ ⋙ P₀`. The same is given with the
+indices `1` and `2`. An edge from `0` to `1` consists of
 
-For two paths of two edges with the same ends, whose derived extensions compose to the same `X`
-and whose derived pullbacks are identified with one `Lc`, the two composites of the `β` are
-computed, after the comparison `κ` of `X`, by the two composites of the underived isomorphisms.
-Hence, if those underived composites differ by an endomorphism `τ` of the identity of the last
-corner which induces `t` on derived categories, the derived composites differ by `Φ₂` of `t`.
+* a functor `x₁ : C₀ ⥤ C₁` with its derived functor `X₁` and `κ₁ : Q₀ ⋙ X₁ ⟶ x₁ ⋙ Q₁`,
+* a functor `p₁ : H₀ ⥤ H₁` with its derived functor `L₁` and `ℓ₁ : P₀ ⋙ L₁ ⟶ p₁ ⋙ P₁`,
+* a morphism `ρ₁ : A₀ ⋙ p₁ ⟶ x₁ ⋙ A₁` and the isomorphism `β₁ : Φ₀ ⋙ L₁ ≅ X₁ ⋙ Φ₁` that it induces.
+
+The isomorphisms `β` along a path of two edges have a composite. If the composites of the `ρ` along
+two paths with the same ends differ by an endomorphism `τ` of the identity, then those of the `β`
+differ by the endomorphism `t` that `τ` induces.
 
 ## Main definitions
 
-* `DCAG.CategoryTheory.BaseChange.edgeComparison`: the comparison of an edge, out of which the
-  derived isomorphism of the edge is built.
+* `DCAG.CategoryTheory.BaseChange.edgeComparison`: the comparison morphism of an edge.
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.path_comp_comparison`: the composite of the `β` along a path,
-  followed by the comparison of the composite derived extension.
-* `DCAG.CategoryTheory.BaseChange.paths_comp_eq_app` and
-  `DCAG.CategoryTheory.BaseChange.paths_comp_eq`: two paths differ by `Φ₂` of `t`.
-* `DCAG.CategoryTheory.BaseChange.paths_comp_eq_congr`: the same when the second path is
-  identified with the first one through a transport along an equality of indices.
+* `DCAG.CategoryTheory.BaseChange.path_comp_comparison`: the composite of the `β` along a path in
+  terms of the `ρ`.
+* `DCAG.CategoryTheory.BaseChange.paths_comp_eq`: the statement on two paths.
+* `DCAG.CategoryTheory.BaseChange.paths_comp_eq_congr`: its form for derived functors with indices
+  that are equal, but not by definition.
 -/
 
 @[expose] public section
@@ -63,8 +58,8 @@ variable {C₀ C₁ C₂ D₀ D₁ D₂ H₀ H₁ H₂ E₀ E₁ E₂ : Type*} [
   {ρ₁ : A₀ ⋙ p₁ ⟶ x₁ ⋙ A₁} {ρ₂ : A₁ ⋙ p₂ ⟶ x₂ ⋙ A₂}
   {β₁ : Φ₀ ⋙ L₁ ≅ X₁ ⋙ Φ₁} {β₂ : Φ₁ ⋙ L₂ ≅ X₂ ⋙ Φ₂}
 
-/-- **The comparison of an edge**: `Φ₀ ⋙ L` on a localized object is computed by the comparison
-`ℓ` of `L` and the underived morphism `ρ`, read through `e₀` and `e₁`. -/
+/-- The comparison morphism of an edge, from `Q₀ ⋙ Φ₀ ⋙ L₁` to `x₁ ⋙ Q₁ ⋙ Φ₁`, given by `ℓ₁` and
+`ρ₁`. -/
 def edgeComparison (e₀ : Q₀ ⋙ Φ₀ ≅ A₀ ⋙ P₀) (L₁ : E₀ ⥤ E₁) (ℓ₁ : P₀ ⋙ L₁ ⟶ p₁ ⋙ P₁)
     (ρ₁ : A₀ ⋙ p₁ ⟶ x₁ ⋙ A₁) (e₁ : Q₁ ⋙ Φ₁ ≅ A₁ ⋙ P₁) :
     Q₀ ⋙ (Φ₀ ⋙ L₁) ⟶ (x₁ ⋙ Q₁) ⋙ Φ₁ :=
@@ -75,15 +70,15 @@ def edgeComparison (e₀ : Q₀ ⋙ Φ₀ ≅ A₀ ⋙ P₀) (L₁ : E₀ ⥤ E�
     (Functor.associator _ _ _).inv
 
 omit [Category C₂] [Category D₂] [Category H₂] [Category E₂] in
+/-- The components of the comparison morphism of an edge. -/
 theorem edgeComparison_app (e₀ : Q₀ ⋙ Φ₀ ≅ A₀ ⋙ P₀) (L₁ : E₀ ⥤ E₁)
     (ℓ₁ : P₀ ⋙ L₁ ⟶ p₁ ⋙ P₁) (ρ₁ : A₀ ⋙ p₁ ⟶ x₁ ⋙ A₁) (e₁ : Q₁ ⋙ Φ₁ ≅ A₁ ⋙ P₁) (K : C₀) :
     (edgeComparison e₀ L₁ ℓ₁ ρ₁ e₁).app K =
       L₁.map (e₀.hom.app K) ≫ ℓ₁.app (A₀.obj K) ≫ P₁.map (ρ₁.app K) ≫ e₁.inv.app (x₁.obj K) := by
   simp [edgeComparison]
 
-/-- **The composite of the derived base change isomorphisms along a path of two edges**, followed
-by the comparison of the composite derived extension, is computed by the comparisons of the two
-derived pullbacks followed by the composite of the underived isomorphisms. -/
+/-- The composite of the isomorphisms `β₁` and `β₂` along a path is given by the comparison
+morphisms `ℓ₁` and `ℓ₂` and the composite of `ρ₁` and `ρ₂`, after composition with `κ`. -/
 theorem path_comp_comparison
     (hε : ∀ K, ε.app (Q₀.obj K) ≫ κ.app K =
       X₂.map (κ₁.app K) ≫ κ₂.app (x₁.obj K) ≫ Q₂.map (σ.app K))
@@ -126,6 +121,18 @@ theorem path_comp_comparison
   rw [s₁, reassoc_of% s₂, reassoc_of% hβ₂', s₆, reassoc_of% s₄, reassoc_of% s₅]
   simp only [Functor.map_comp, Category.assoc]
 
+/-- The composite of the isomorphisms `β₁` and `β₂` along a path. -/
+private def pathHom (β₁ : Φ₀ ⋙ L₁ ≅ X₁ ⋙ Φ₁) (β₂ : Φ₁ ⋙ L₂ ≅ X₂ ⋙ Φ₂) (ε : X₁ ⋙ X₂ ⟶ X) :
+    Φ₀ ⋙ L₁ ⋙ L₂ ⟶ X ⋙ Φ₂ :=
+  (Functor.associator _ _ _).inv ≫ Functor.whiskerRight β₁.hom L₂ ≫
+    (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft X₁ β₂.hom ≫
+      (Functor.associator _ _ _).inv ≫ Functor.whiskerRight ε Φ₂
+
+@[simp]
+private lemma pathHom_app (N : D₀) : (pathHom β₁ β₂ ε).app N =
+    L₂.map (β₁.hom.app N) ≫ β₂.hom.app (X₁.obj N) ≫ Φ₂.map (ε.app N) := by
+  simp [pathHom]
+
 end Path
 
 section TwoPaths
@@ -158,8 +165,8 @@ variable {C₀ C₁ C₂ C₁' D₀ D₁ D₂ D₁' H₀ H₁ H₂ H₁' E₀ E�
 
 omit [Category C₀] [Category C₁] [Category C₂] [Category C₁'] [Category D₀] [Category D₁]
   [Category D₂] [Category D₁'] [Category H₁] [Category E₁] in
-/-- The comparison of a composite identification `g ≪≫ e` of derived pullbacks with the
-underived one, from those of `g` and `e`. -/
+/-- If isomorphisms `g₁` and `g₂` of derived functors are induced by `γ₁` and `γ₂`, then `g₁ ≪≫ g₂`
+is induced by `γ₁ ≪≫ γ₂`. -/
 theorem trans_hom_app_comparison {Ld : E₀ ⥤ E₂} {pd : H₀ ⥤ H₂} {ℓd : P₀ ⋙ Ld ⟶ pd ⋙ P₂}
     (g₁ : L₁' ⋙ L₂' ≅ Ld) (g₂ : Ld ≅ Lc) (γ₁ : p₁' ⋙ p₂' ≅ pd) (γ₂ : pd ≅ pc)
     (h₁ : ∀ M, g₁.hom.app (P₀.obj M) ≫ ℓd.app M =
@@ -170,7 +177,7 @@ theorem trans_hom_app_comparison {Ld : E₀ ⥤ E₂} {pd : H₀ ⥤ H₂} {ℓd
   simp only [Iso.trans_hom, NatTrans.comp_app, Category.assoc, h₂ M, reassoc_of% (h₁ M),
     Functor.map_comp]
 
-/-- Naturality of a comparison `g` of derived pullbacks, rewritten through the underived one. -/
+/-- The naturality of an isomorphism `g` that is induced by `γ`. -/
 private theorem comp_map_comparison {Lx : E₀ ⥤ E₁} {Ly : E₁ ⥤ E₂} {px : H₀ ⥤ H₁} {py : H₁ ⥤ H₂}
     {ℓx : P₀ ⋙ Lx ⟶ px ⋙ P₁} {ℓy : P₁ ⋙ Ly ⟶ py ⋙ P₂} (g : Lx ⋙ Ly ≅ Lc) (γ : px ⋙ py ≅ pc)
     (hg : ∀ M, g.hom.app (P₀.obj M) ≫ ℓc.app M =
@@ -184,9 +191,8 @@ private theorem comp_map_comparison {Lx : E₀ ⥤ E₁} {Ly : E₁ ⥤ E₂} {p
   simp only [← P₂.map_comp, Iso.hom_inv_id_app, Functor.comp_obj,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
-/-- **Two paths of derived base change isomorphisms differ by `Φ₂` of `t`** at `Q₀ K`, after the
-comparison of the composite derived extension, as soon as the underived composites differ by `τ`,
-which induces `t`. -/
+/-- If the composites of the `ρ` along two paths differ by `τ`, and `τ` induces `t`, then the
+composites of the `β` at `Q₀(K)` differ by `t`, after composition with `κ`. -/
 theorem paths_comp_eq_app
     (ht : ∀ K, e₂.inv.app K ≫ Φ₂.map (t.app (Q₂.obj K)) = P₂.map (A₂.map (τ.app K)) ≫
       e₂.inv.app K)
@@ -235,8 +241,8 @@ theorem paths_comp_eq_app
   simp only [Category.assoc] at this ⊢
   rw [this]
 
-/-- **Two paths of derived base change isomorphisms differ by `Φ₂` of `t`**, at every object,
-when `X ⋙ Φ₂` is a left derived functor through the comparison `κ`. -/
+/-- Let `X ⋙ Φ₂` be a left derived functor through `κ`. If the composites of the `ρ` along two paths
+differ by `τ`, and `τ` induces `t`, then the composites of the `β` differ by `t`. -/
 theorem paths_comp_eq (W : MorphismProperty C₀) [Q₀.IsLocalization W]
     (hX : (X ⋙ Φ₂).IsLeftDerivedFunctor ((Functor.associator _ _ _).inv ≫
       Functor.whiskerRight κ Φ₂) W)
@@ -270,44 +276,19 @@ theorem paths_comp_eq (W : MorphismProperty C₀) [Q₀.IsLocalization W]
     L₂.map (β₁.hom.app N) ≫ β₂.hom.app (X₁.obj N) ≫ Φ₂.map (ε.app N) =
       g.hom.app (Φ₀.obj N) ≫ g'.inv.app (Φ₀.obj N) ≫ L₂'.map (β₁'.hom.app N) ≫
         β₂'.hom.app (X₁'.obj N) ≫ Φ₂.map (ε'.app N) ≫ Φ₂.map (t.app (X.obj N)) := by
-  let γ₁ : Φ₀ ⋙ L₁ ⋙ L₂ ⟶ X ⋙ Φ₂ :=
-    { app := fun N => L₂.map (β₁.hom.app N) ≫ β₂.hom.app (X₁.obj N) ≫ Φ₂.map (ε.app N)
-      naturality := fun N N' u => by
-        have h₁ := β₁.hom.naturality u
-        have h₂ := β₂.hom.naturality (X₁.map u)
-        have h₃ := ε.naturality u
-        dsimp only [Functor.comp_obj, Functor.comp_map] at h₁ h₂ h₃ ⊢
-        rw [← L₂.map_comp_assoc, h₁, L₂.map_comp_assoc, reassoc_of% h₂, ← Φ₂.map_comp, h₃,
-          Φ₂.map_comp]
-        simp only [Category.assoc] }
-  let γ₂ : Φ₀ ⋙ L₁ ⋙ L₂ ⟶ X ⋙ Φ₂ :=
-    { app := fun N => g.hom.app (Φ₀.obj N) ≫ g'.inv.app (Φ₀.obj N) ≫ L₂'.map (β₁'.hom.app N) ≫
-        β₂'.hom.app (X₁'.obj N) ≫ Φ₂.map (ε'.app N) ≫ Φ₂.map (t.app (X.obj N))
-      naturality := fun N N' u => by
-        have h₀ := g.hom.naturality (Φ₀.map u)
-        have h₀' := g'.inv.naturality (Φ₀.map u)
-        have h₁ := β₁'.hom.naturality u
-        have h₂ := β₂'.hom.naturality (X₁'.map u)
-        have h₃ := ε'.naturality u
-        have h₄ := t.naturality (X.map u)
-        dsimp only [Functor.comp_obj, Functor.comp_map, Functor.id_obj, Functor.id_map]
-          at h₀ h₀' h₁ h₂ h₃ h₄ ⊢
-        rw [reassoc_of% h₀, reassoc_of% h₀', ← L₂'.map_comp_assoc, h₁, L₂'.map_comp_assoc,
-          reassoc_of% h₂, ← Φ₂.map_comp_assoc, h₃, Φ₂.map_comp_assoc, ← Φ₂.map_comp (X.map u), h₄,
-          Φ₂.map_comp]
-        simp only [Category.assoc] }
-  have key : γ₁ = γ₂ := by
+  let δ₁ : Φ₀ ⋙ L₁ ⋙ L₂ ⟶ X ⋙ Φ₂ := pathHom β₁ β₂ ε
+  let δ₂ : Φ₀ ⋙ L₁ ⋙ L₂ ⟶ X ⋙ Φ₂ := Functor.whiskerLeft Φ₀ (g.hom ≫ g'.inv) ≫
+    pathHom β₁' β₂' ε' ≫ Functor.whiskerRight (X.rightUnitor.inv ≫ Functor.whiskerLeft X t ≫
+      X.rightUnitor.hom) Φ₂
+  have key : δ₁ = δ₂ := by
     have := hX
     refine Functor.leftDerived_ext (X ⋙ Φ₂) ((Functor.associator _ _ _).inv ≫
-      Functor.whiskerRight κ Φ₂) W _ γ₁ γ₂ (NatTrans.ext (funext fun K => ?_))
-    simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-      Functor.whiskerRight_app, Category.id_comp]
-    exact paths_comp_eq_app ht hg hg' hρ hε hβ₁ hβ₂ hε' hβ₁' hβ₂' K
-  exact congrArg (fun γ => NatTrans.app γ N) key
+      Functor.whiskerRight κ Φ₂) W _ δ₁ δ₂ (NatTrans.ext (funext fun K ↦ ?_))
+    simpa [δ₁, δ₂] using paths_comp_eq_app ht hg hg' hρ hε hβ₁ hβ₂ hε' hβ₁' hβ₂' K
+  simpa [δ₁, δ₂] using NatTrans.congr_app key N
 
-/-- `DCAG.CategoryTheory.BaseChange.paths_comp_eq` with the identification of the second
-path's derived pullbacks given as a composite `g₁ ≪≫ g₂`, each piece compatible with the
-underived ones. -/
+/-- The case of `paths_comp_eq` in which the isomorphism of the second path is a composite
+`g₁ ≪≫ g₂`. -/
 theorem paths_comp_eq_trans {Ld : E₀ ⥤ E₂} {pd : H₀ ⥤ H₂} {ℓd : P₀ ⋙ Ld ⟶ pd ⋙ P₂}
     {g₁ : L₁' ⋙ L₂' ≅ Ld} {g₂ : Ld ≅ Lc} {γ₁ : p₁' ⋙ p₂' ≅ pd} {γ₂ : pd ≅ pc}
     (W : MorphismProperty C₀) [Q₀.IsLocalization W]
@@ -348,8 +329,8 @@ theorem paths_comp_eq_trans {Ld : E₀ ⥤ E₂} {pd : H₀ ⥤ H₂} {ℓd : P�
     hβ₂' N
 
 omit [Category C₁'] [Category D₁'] [Category H₁'] [Category E₁'] in
-/-- The transport of an identification of derived pullbacks along an equality of indices is
-induced by the transport of the underived ones. -/
+/-- For families `Lf` and `pf` of functors with comparison morphisms `ℓf` the isomorphism
+`Lf s ≅ Lf s'` of an equality `s = s'` is induced by the one of `pf`. -/
 theorem eqToIso_hom_app_comparison {T : Type*} (Lf : T → (E₀ ⥤ E₂)) (pf : T → (H₀ ⥤ H₂))
     (ℓf : ∀ s, P₀ ⋙ Lf s ⟶ pf s ⋙ P₂) {s s' : T} (w : s = s') (M : H₀) :
     (eqToIso (congrArg Lf w)).hom.app (P₀.obj M) ≫ (ℓf s').app M =
@@ -357,9 +338,8 @@ theorem eqToIso_hom_app_comparison {T : Type*} (Lf : T → (E₀ ⥤ E₂)) (pf 
   subst w
   simp
 
-/-- `DCAG.CategoryTheory.BaseChange.paths_comp_eq_trans` when the derived pullbacks form a
-family `Lf` indexed by `T` with comparisons `ℓf`, the two paths compose to the members at `s` and
-`s'`, and the second identification is the transport along `w : s = s'`. -/
+/-- The case of `paths_comp_eq` in which the derived functors of the composites belong to a family,
+at indices `s` and `s'` with `s = s'`. -/
 theorem paths_comp_eq_congr {T : Type*} (Lf : T → (E₀ ⥤ E₂)) (pf : T → (H₀ ⥤ H₂))
     (ℓf : ∀ s, P₀ ⋙ Lf s ⟶ pf s ⋙ P₂) {s s' : T} (w : s = s')
     {g : L₁ ⋙ L₂ ≅ Lf s'} {γ : p₁ ⋙ p₂ ≅ pf s'} {g₁ : L₁' ⋙ L₂' ≅ Lf s}
@@ -404,6 +384,5 @@ theorem paths_comp_eq_congr {T : Type*} (Lf : T → (E₀ ⥤ E₂)) (pf : T →
     hε' hβ₁' hβ₂' N
 
 end TwoPaths
-
 
 end DCAG.CategoryTheory.BaseChange

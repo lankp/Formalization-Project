@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/HomCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,75 +15,23 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.InternalHom
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The cohomology of a differential graded module, computed explicitly
+# The cohomology of differential graded modules and of the internal hom
 
-The cohomology of a right differential graded module `X` over a differential graded algebra
-`(A, d)` over a commutative ring `R` is by definition the homology of its underlying cochain
-complex of `R`-modules. This file computes it: the degree-`n` cohomology is the kernel of the
-differential on the degree-`n` homogeneous component modulo the image of the differential coming
-from degree `n - 1`, as an explicit quotient of `R`-modules.
-
-That explicit description is then transported along the data presenting the internal hom
-`Hom^•_B(N, P)` of Tag 0FQR, whose degree-`n` component is the degree-`n` homogeneous
-right-`B`-linear maps `N → P`. The outcome is that the degree-`n` cohomology of the internal hom
-is the degree-`n` cohomology of the Hom complex of the differential graded category of right
-differential graded `B`-modules, and that in degree zero this is `Hom_{K(B)}(N, P)` — `R`-linearly,
-because the bijection of Tag 09LC between morphisms of the homotopy category and degree-zero
-cohomology classes is a map of `R`-modules.
+The cohomology of a right differential graded module `X` in degree `n` is the quotient of the
+cocycles of degree `n` by the boundaries. For the internal hom `Hom^•_B(N, P)` it is the cohomology
+of the complex of homogeneous maps `N → P`, and in degree zero it is `Hom_{K(B)}(N, P)`, as an
+`R`-module.
 
 ## Main definitions
 
-* `DifferentialGradedModule.gradedCocycles`, `DifferentialGradedModule.gradedCoboundaries` and
-  `DifferentialGradedModule.gradedCohomology`: the degree-`n` cocycles, coboundaries and
-  cohomology of a differential graded module, as explicit `R`-modules.
-* `DGCategory.cocyclesSubmodule`, `DGCategory.boundariesSubmodule` and
-  `DGCategory.homCohomology`: the same for the Hom complex of a differential graded category.
-
-## Main results
-
-* `DifferentialGradedModule.gradedCohomologyIso`: the homology of the underlying cochain complex
-  is the explicit quotient, and `DifferentialGradedModule.homologyπ_gradedCohomologyIso_hom`
-  pins that identification down: it sends the homology class of a cycle to its class in the
-  quotient.
-* `DGCategory.homotopyClassEquiv`: homotopy classes of degree-zero cocycles are degree-zero
-  cohomology classes of the Hom complex.
-* `DifferentialGradedModule.homotopyCategoryHomLinearEquiv`: the bijection
-  `DifferentialGradedModule.homotopyCategoryHomEquiv` is `R`-linear.
-* `DifferentialGradedModule.HomModuleData.gradedCohomologyEquiv` and
-  `DifferentialGradedModule.HomModuleData.homologyIso`: the transport of the explicit cohomology
-  through the presentation of the internal hom.
-
-## Implementation notes
-
-*Why the differential carries its target degree.* `DifferentialGradedModule.gradedDifferential`
-goes from degree `i` to degree `i + 1`, so describing the coboundaries in degree `n` would
-require identifying `X^{n-1+1}` with `X^n`. `DifferentialGradedModule.gradedDifferentialTo` takes
-the target degree and a proof `i + 1 = n` instead, which makes every statement below cast-free;
-`DGCategory.dₗ` does the same for a differential graded category, on top of the existing
-`DGCategory.d'`.
-
-*Why a left homology datum rather than a chain of isomorphisms.* The underlying cochain complex
-is built with `CochainComplex.of`, whose differential is a `dif` on an equality of degrees, so it
-is only propositionally equal to `gradedDifferential`. The short complex of three consecutive
-degrees is therefore compared with an explicit one (`DifferentialGradedModule.gradedSc`) by an
-isomorphism, and Mathlib's explicit left homology datum of a short complex of modules is
-transported along it. Going through a left homology datum rather than composing homology
-isomorphisms is what makes the compatibility with `homologyπ` available from Mathlib instead of
-having to be rebuilt.
-
-*Why the module structure sits on `DGCategory.homCohomology` and not on
-`DGCategory.HomotopyClass`.* `DGCategory.HomotopyClass` is a quotient by a setoid, not by a
-submodule, so it carries no `R`-module structure; `DGCategory.homCohomology` is the same quotient
-presented as a quotient of modules and does. The two are identified by
-`DGCategory.homotopyClassEquiv`, and the `R`-linearity of the comparison with the homotopy
-category is recorded against `homCohomology`. No new instance is placed on `HomotopyClass` or on
-`DGCategory.Cocycle`: an instance on either would have to be found by instance search through a
-semireducible definition, which is below the transparency instance search runs at.
-
-*Degrees other than zero.* Only degree zero is identified with `Hom_{K(B)}(N, P)`; the degree-`n`
-statement is obtained by shifting the target, since
-`DifferentialGradedModule.shiftHomModuleIso` identifies `Hom^•_B(N, P)[k]` with
-`Hom^•_B(N, P[k])` with no intervening sign.
+* `DifferentialGradedModule.gradedCohomology`: the cocycles of degree `n` modulo the boundaries
+* `DifferentialGradedModule.gradedCohomologyIso`: the isomorphism with the homology of the
+  underlying complex
+* `DGCategory.homCohomology`: the cohomology of the Hom complex of a differential graded category
+* `DifferentialGradedModule.homotopyCategoryHomLinearEquiv`: the degree-zero cohomology is
+  `Hom_{K(B)}(N, P)`
+* `DifferentialGradedModule.HomModuleData.gradedCohomologyEquiv`,
+  `DifferentialGradedModule.HomModuleData.homologyIso`: the cohomology of the internal hom
 
 ## References
 
@@ -101,8 +50,6 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
-/-! ### Cocycles, coboundaries and cohomology of a differential graded module -/
-
 /-- The differential of a differential graded module, as a map from the homogeneous component
 of degree `i` to that of a prescribed degree `n` with `i + 1 = n`. -/
 def gradedDifferentialTo (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
@@ -120,27 +67,27 @@ the homogeneous component of degree `n`. -/
 def gradedCocycles (X : DifferentialGradedModule A) (n : ℤ) : Submodule R (X.grading n) :=
   LinearMap.ker (X.gradedDifferential n)
 
-/-- A homogeneous element of degree `n` is a cocycle exactly when the differential kills it. -/
+/-- A homogeneous element is a cocycle if and only if its differential is zero. -/
 theorem mem_gradedCocycles {X : DifferentialGradedModule A} {n : ℤ} {x : X.grading n} :
     x ∈ X.gradedCocycles n ↔ X.gradedDifferential n x = 0 := Iff.rfl
 
 /-- The differential from degree `i`, corestricted to the degree-`n` cocycles, for `i + 1 = n`. -/
 def gradedToCocycles (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
     X.grading i →ₗ[R] X.gradedCocycles n :=
-  (X.gradedDifferentialTo h).codRestrict (X.gradedCocycles n) fun x =>
+  (X.gradedDifferentialTo h).codRestrict (X.gradedCocycles n) fun x ↦
     Subtype.ext (LinearMap.congr_fun X.d_comp_d (x : X.M))
 
 /-- The degree-`n` coboundaries, as a submodule of the degree-`n` cocycles: the image of the
 differential coming from degree `n - 1`. -/
 def gradedCoboundaries (X : DifferentialGradedModule A) (n : ℤ) :
     Submodule R (X.gradedCocycles n) :=
-  LinearMap.range (X.gradedToCocycles (i := n - 1) (by omega))
+  LinearMap.range (X.gradedToCocycles (i := n - 1) (by lia))
 
 /-- The coboundaries in degree `n` are the image of the differential from any degree `i` with
 `i + 1 = n`. -/
 theorem gradedCoboundaries_eq_range (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
     X.gradedCoboundaries n = LinearMap.range (X.gradedToCocycles h) := by
-  obtain rfl : i = n - 1 := by omega
+  obtain rfl : i = n - 1 := by lia
   rfl
 
 /-- The degree-`n` cohomology of a differential graded module, computed explicitly as the
@@ -148,14 +95,12 @@ degree-`n` cocycles modulo the degree-`n` coboundaries. -/
 def gradedCohomology (X : DifferentialGradedModule A) (n : ℤ) : ModuleCat.{u} R :=
   ModuleCat.of R (X.gradedCocycles n ⧸ X.gradedCoboundaries n)
 
-/-! ### Comparison with the homology of the underlying cochain complex -/
-
 /-- The differential squares to zero, in the form needed to build the short complex of three
 consecutive degrees. -/
 theorem gradedDifferential_comp_gradedDifferentialTo (X : DifferentialGradedModule A)
     {i n : ℤ} (h : i + 1 = n) :
     (X.gradedDifferential n).comp (X.gradedDifferentialTo h) = 0 :=
-  LinearMap.ext fun x => Subtype.ext (LinearMap.congr_fun X.d_comp_d (x : X.M))
+  LinearMap.ext fun x ↦ Subtype.ext (LinearMap.congr_fun X.d_comp_d (x : X.M))
 
 /-- The short complex of `R`-modules formed by the homogeneous components of degrees `i`, `n` and
 `n + 1`, for `i + 1 = n`. -/
@@ -164,8 +109,7 @@ def gradedSc (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
   ShortComplex.moduleCatMk (X.gradedDifferentialTo h) (X.gradedDifferential n)
     (X.gradedDifferential_comp_gradedDifferentialTo h)
 
-/-- The three consecutive terms of the underlying cochain complex form the short complex
-`DifferentialGradedModule.gradedSc`. -/
+/-- The isomorphism of `gradedSc` with three consecutive terms of the underlying complex. -/
 def gradedScIso (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
     ((forgetToCochainComplex A).obj X).sc' i n (n + 1) ≅ X.gradedSc h := by
   subst h
@@ -179,8 +123,8 @@ def gradedScIso (X : DifferentialGradedModule A) {i n : ℤ} (h : i + 1 = n) :
 its cycles are the degree-`n` cocycles and its homology is the degree-`n` cohomology. -/
 def gradedLeftHomologyData (X : DifferentialGradedModule A) (n : ℤ) :
     (((forgetToCochainComplex A).obj X).sc' (n - 1) n (n + 1)).LeftHomologyData :=
-  ShortComplex.LeftHomologyData.ofIso (X.gradedScIso (show n - 1 + 1 = n by omega)).symm
-    (X.gradedSc (show n - 1 + 1 = n by omega)).moduleCatLeftHomologyData
+  ShortComplex.LeftHomologyData.ofIso (X.gradedScIso (show n - 1 + 1 = n by lia)).symm
+    (X.gradedSc (show n - 1 + 1 = n by lia)).moduleCatLeftHomologyData
 
 /-- The degree-`n` cycles of the underlying cochain complex are the degree-`n` cocycles. -/
 def gradedCyclesIso (X : DifferentialGradedModule A) (n : ℤ) :
@@ -189,9 +133,8 @@ def gradedCyclesIso (X : DifferentialGradedModule A) (n : ℤ) :
       (CochainComplex.prev ℤ n) (CochainComplex.next ℤ n) ≪≫
     (X.gradedLeftHomologyData n).cyclesIso
 
-/-- **The degree-`n` cohomology of a differential graded module, explicitly.** The homology of the
-underlying cochain complex in degree `n` is the degree-`n` cocycles modulo the degree-`n`
-coboundaries. -/
+/-- The homology in degree `n` of the complex underlying `X` is the quotient of the cocycles by the
+boundaries. -/
 def gradedCohomologyIso (X : DifferentialGradedModule A) (n : ℤ) :
     ((forgetToCochainComplex A).obj X).homology n ≅ X.gradedCohomology n :=
   ((forgetToCochainComplex A).obj X).homologyIsoSc' (n - 1) n (n + 1)
@@ -205,7 +148,7 @@ theorem homologyπ_gradedCohomologyIso_hom (X : DifferentialGradedModule A) (n :
       (X.gradedCyclesIso n).hom ≫ ModuleCat.ofHom (X.gradedCoboundaries n).mkQ :=
   (HomologicalComplex.π_homologyIsoSc'_hom_assoc _ (n - 1) n (n + 1)
       (CochainComplex.prev ℤ n) (CochainComplex.next ℤ n) _).trans
-    ((congrArg (fun z => (((forgetToCochainComplex A).obj X).cyclesIsoSc' (n - 1) n (n + 1)
+    ((congrArg (fun z ↦ (((forgetToCochainComplex A).obj X).cyclesIsoSc' (n - 1) n (n + 1)
           (CochainComplex.prev ℤ n) (CochainComplex.next ℤ n)).hom ≫ z)
         (ShortComplex.LeftHomologyData.homologyπ_comp_homologyIso_hom _
           (X.gradedLeftHomologyData n))).trans (Category.assoc _ _ _).symm)
@@ -215,8 +158,6 @@ end DifferentialGradedModule
 namespace DGCategory
 
 variable {R : Type u} [CommRing R] (A : DGCategory.{v, w, u} R)
-
-/-! ### Cohomology of the Hom complex of a differential graded category -/
 
 /-- The differential of a differential graded category, into a prescribed degree, as an
 `R`-linear map. -/
@@ -230,14 +171,14 @@ degree-`n` morphisms. -/
 def cocyclesSubmodule (x y : A.Obj) (n : ℤ) : Submodule R (A.Hom x y n) :=
   LinearMap.ker (A.dₗ (show n + 1 = n + 1 from rfl) : A.Hom x y n →ₗ[R] A.Hom x y (n + 1))
 
-/-- A degree-`n` morphism is a cocycle exactly when it is closed. -/
+/-- A morphism of degree `n` is a cocycle if and only if its differential is zero. -/
 theorem mem_cocyclesSubmodule {x y : A.Obj} {n : ℤ} {f : A.Hom x y n} :
     f ∈ A.cocyclesSubmodule x y n ↔ A.d f = 0 := Iff.rfl
 
 /-- The degree-`i` morphisms, differentiated into the degree-`n` cocycles, for `i + 1 = n`. -/
 def toCocycles (x y : A.Obj) {i n : ℤ} (h : i + 1 = n) :
     A.Hom x y i →ₗ[R] A.cocyclesSubmodule x y n :=
-  (A.dₗ h).codRestrict _ fun f => by cases h; exact A.d_d f
+  (A.dₗ h).codRestrict _ fun f ↦ by cases h; exact A.d_d f
 
 /-- Differentiating into the cocycles does not change the morphism. -/
 @[simp] theorem toCocycles_val (x y : A.Obj) {i n : ℤ} (h : i + 1 = n) (f : A.Hom x y i) :
@@ -246,13 +187,13 @@ def toCocycles (x y : A.Obj) {i n : ℤ} (h : i + 1 = n) :
 /-- The degree-`n` coboundaries of the Hom complex, as an `R`-submodule of the degree-`n`
 cocycles. -/
 def boundariesSubmodule (x y : A.Obj) (n : ℤ) : Submodule R (A.cocyclesSubmodule x y n) :=
-  LinearMap.range (A.toCocycles x y (show n - 1 + 1 = n by omega))
+  LinearMap.range (A.toCocycles x y (show n - 1 + 1 = n by lia))
 
 /-- The coboundaries in degree `n` are the image of the differential from any degree `i` with
 `i + 1 = n`. -/
 theorem boundariesSubmodule_eq_range (x y : A.Obj) {i n : ℤ} (h : i + 1 = n) :
     A.boundariesSubmodule x y n = LinearMap.range (A.toCocycles x y h) := by
-  obtain rfl : i = n - 1 := by omega
+  obtain rfl : i = n - 1 := by lia
   rfl
 
 /-- The degree-`n` cohomology of the Hom complex from `x` to `y`: the degree-`n` cocycles modulo
@@ -268,18 +209,18 @@ instance (x y : A.Obj) (n : ℤ) : AddCommGroup (A.homCohomology x y n) :=
 instance (x y : A.Obj) (n : ℤ) : Module R (A.homCohomology x y n) :=
   inferInstanceAs (Module R (_ ⧸ A.boundariesSubmodule x y n))
 
-/-- Two degree-zero cocycles are homotopic exactly when their difference is a coboundary. -/
+/-- Two cocycles of degree zero are homotopic if and only if their difference is a boundary. -/
 theorem homotopic_iff_sub_mem {x y : A.Obj} (f g : A.cocyclesSubmodule x y 0) :
     A.Homotopic f g ↔ f - g ∈ A.boundariesSubmodule x y 0 := by
-  rw [A.boundariesSubmodule_eq_range x y (show (-1 : ℤ) + 1 = 0 by omega)]
-  exact ⟨fun ⟨h, hh⟩ => ⟨h, Subtype.ext hh.symm⟩,
-    fun ⟨h, hh⟩ => ⟨h, (congrArg Subtype.val hh).symm⟩⟩
+  rw [A.boundariesSubmodule_eq_range x y (show (-1 : ℤ) + 1 = 0 by lia)]
+  exact ⟨fun ⟨h, hh⟩ ↦ ⟨h, Subtype.ext hh.symm⟩,
+    fun ⟨h, hh⟩ ↦ ⟨h, (congrArg Subtype.val hh).symm⟩⟩
 
 /-- The homotopy classes of degree-zero cocycles are the degree-zero cohomology classes of the
 Hom complex. -/
 @[sga "2 V 1.1" "more general"]
 def homotopyClassEquiv (x y : A.Obj) : A.HomotopyClass x y ≃ A.homCohomology x y 0 :=
-  Quotient.congr (Equiv.refl _) fun f g =>
+  Quotient.congr (Equiv.refl _) fun f g ↦
     (A.homotopic_iff_sub_mem f g).trans (Submodule.quotientRel_def _).symm
 
 end DGCategory
@@ -288,21 +229,18 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R]
 
-/-! ### `R`-linearity of the comparison with the homotopy category -/
-
-/-- **The bijection of Tag 09LC is `R`-linear.** Morphisms of the homotopy category of
-differential graded `A`-modules are the degree-zero cohomology classes of the differential graded
-Hom module, as modules over the base ring. -/
+/-- The `R`-linear isomorphism from the morphisms of the homotopy category to the degree-zero
+cohomology of the Hom complex. -/
 def homotopyCategoryHomLinearEquiv (A : DifferentialGradedAlgebra R)
     (L M : DifferentialGradedModule A) :
     (((toHomotopyCategory A).obj L) ⟶ ((toHomotopyCategory A).obj M)) ≃ₗ[R]
       (dgCategory A).homCohomology L M 0 :=
-  { toFun := fun α => (dgCategory A).homotopyClassEquiv L M (homotopyCategoryHomEquiv A L M α)
-    invFun := fun c =>
+  { toFun := fun α ↦ (dgCategory A).homotopyClassEquiv L M (homotopyCategoryHomEquiv A L M α)
+    invFun := fun c ↦
       (homotopyCategoryHomEquiv A L M).symm (((dgCategory A).homotopyClassEquiv L M).symm c)
-    left_inv := fun α => by
+    left_inv := fun α ↦ by
       simp only [Equiv.symm_apply_apply]
-    right_inv := fun c => by
+    right_inv := fun c ↦ by
       simp only [Equiv.apply_symm_apply]
     map_add' := by rintro ⟨f⟩ ⟨g⟩; rfl
     map_smul' := by rintro r ⟨f⟩; rfl }
@@ -315,8 +253,6 @@ cohomology classes. -/
     (α : ((toHomotopyCategory A).obj L) ⟶ ((toHomotopyCategory A).obj M)) :
     homotopyCategoryHomLinearEquiv A L M α =
       (dgCategory A).homotopyClassEquiv L M (homotopyCategoryHomEquiv A L M α) := rfl
-
-/-! ### The cohomology of the internal hom -/
 
 variable {A B : DifferentialGradedAlgebra R} {N P : DifferentialGradedModule B}
   {L : BimoduleStructure A B N}
@@ -351,14 +287,14 @@ theorem cocyclesEquiv_comp_gradedToCocycles (H : HomModuleData A B N P L) {i n :
     (H.cocyclesEquiv n).toLinearMap.comp (H.module.gradedToCocycles h) =
       ((dgCategory B).toCocycles N P h).comp (H.homogeneousEquiv i).toLinearMap := by
   subst h
-  exact LinearMap.ext fun x => Subtype.ext (H.map_d i x)
+  exact LinearMap.ext fun x ↦ Subtype.ext (H.map_d i x)
 
 /-- The degree-`n` coboundaries of the internal hom are the degree-`n` coboundaries of the
 differential graded category of right differential graded `B`-modules. -/
 theorem map_gradedCoboundaries (H : HomModuleData A B N P L) (n : ℤ) :
     (H.module.gradedCoboundaries n).map (H.cocyclesEquiv n).toLinearMap =
       (dgCategory B).boundariesSubmodule N P n := by
-  have h : n - 1 + 1 = n := by omega
+  have h : n - 1 + 1 = n := by lia
   calc (H.module.gradedCoboundaries n).map (H.cocyclesEquiv n).toLinearMap
       = LinearMap.range ((H.cocyclesEquiv n).toLinearMap.comp
           (H.module.gradedToCocycles h)) := by
@@ -370,17 +306,14 @@ theorem map_gradedCoboundaries (H : HomModuleData A B N P L) (n : ℤ) :
         rw [LinearMap.range_comp, LinearEquiv.range, Submodule.map_top,
           (dgCategory B).boundariesSubmodule_eq_range N P h]
 
-/-- **The degree-`n` cohomology of the internal hom.** The explicit degree-`n` cohomology of
-`Hom^•_B(N, P)` is the degree-`n` cohomology of the Hom complex of the differential graded
-category of right differential graded `B`-modules: closed degree-`n` homogeneous maps modulo
-coboundaries. -/
+/-- The cohomology of `Hom^•_B(N, P)` in degree `n` is that of the complex of homogeneous right
+`B`-linear maps `N → P`. -/
 def gradedCohomologyEquiv (H : HomModuleData A B N P L) (n : ℤ) :
     (H.module.gradedCocycles n ⧸ H.module.gradedCoboundaries n) ≃ₗ[R]
       (dgCategory B).homCohomology N P n :=
   Submodule.Quotient.equiv _ _ (H.cocyclesEquiv n) (H.map_gradedCoboundaries n)
 
-/-- **Degree-zero cohomology of the internal hom is the homotopy-category Hom.** The explicit
-degree-zero cohomology of `Hom^•_B(N, P)` is `Hom_{K(B)}(N, P)`, `R`-linearly. -/
+/-- The cohomology of `Hom^•_B(N, P)` in degree zero is `Hom_{K(B)}(N, P)`, as an `R`-module. -/
 def gradedCohomologyZeroEquiv (H : HomModuleData A B N P L) :
     (H.module.gradedCocycles 0 ⧸ H.module.gradedCoboundaries 0) ≃ₗ[R]
       (((toHomotopyCategory B).obj N) ⟶ ((toHomotopyCategory B).obj P)) :=

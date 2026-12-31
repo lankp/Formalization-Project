@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomBaseChange/Conservative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 
 /-!
-# Exact functors on derived categories reflect isomorphisms
+# Exact functors on derived categories and cohomology
 
-Let `F : C₁ ⥤ C₂` be an exact additive functor between abelian categories. Cohomology commutes
-with `F` on cochain complexes, and on derived categories there is a natural isomorphism
-`F.mapDerivedCategory ⋙ Hⁿ ≅ Hⁿ ⋙ F`. Consequently `F.mapDerivedCategory` reflects isomorphisms
-as soon as `F` does.
+Let `F : C₁ ⥤ C₂` be an exact functor of abelian categories. The induced functor of derived
+categories commutes with cohomology. If `F` reflects isomorphisms, so does the induced functor.
+
+## Main definitions
+
+* `CategoryTheory.Functor.mapDerivedCategoryCompHomologyFunctorIso`: the isomorphism
+  `Hⁿ(F(X)) ≅ F(Hⁿ(X))` for `X` in the derived category.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapHomologicalComplexHomologyFunctorIso` — cohomology commutes
-  with an exact functor on cochain complexes.
-* `CategoryTheory.Functor.mapDerivedCategoryCompHomologyFunctorIso` — the same on the derived
-  category.
-* `CategoryTheory.Functor.reflectsIsomorphisms_mapDerivedCategory` — an exact functor which
-  reflects isomorphisms induces a conservative functor on derived categories.
+* `CategoryTheory.Functor.reflectsIsomorphisms_mapDerivedCategory`: the induced functor reflects
+  isomorphisms if `F` does.
 
 ## References
 
@@ -44,20 +42,19 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂] [HasDerivedCategory.{w₂} C₂]
   (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- Degree-`n` cohomology on the derived category commutes with the functor induced by an exact
-functor: the isomorphism induced by `mapHomologicalComplexCompHomologyFunctorIso` along the
-localisation `DerivedCategory.Q`. -/
+/-- The functor of derived categories induced by an exact functor `F` commutes with cohomology:
+`Hⁿ(F(X)) ≅ F(Hⁿ(X))`. On complexes it is the isomorphism for the cohomology of a complex. -/
 noncomputable def mapDerivedCategoryCompHomologyFunctorIso (n : ℤ) :
     F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor C₂ n ≅
       DerivedCategory.homologyFunctor C₁ n ⋙ F := by
-  letI : Localization.Lifting (DerivedCategory.Q (C := C₁))
+  let : Localization.Lifting (DerivedCategory.Q (C := C₁))
       (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
       (F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         HomologicalComplex.homologyFunctor C₂ (ComplexShape.up ℤ) n)
       (F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor C₂ n) :=
     ⟨associator _ _ _ ≪≫ isoWhiskerRight F.mapDerivedCategoryFactors _ ≪≫
       associator _ _ _ ≪≫ isoWhiskerLeft _ (DerivedCategory.homologyFunctorFactors C₂ n)⟩
-  letI : Localization.Lifting (DerivedCategory.Q (C := C₁))
+  let : Localization.Lifting (DerivedCategory.Q (C := C₁))
       (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
       (HomologicalComplex.homologyFunctor C₁ (ComplexShape.up ℤ) n ⋙ F)
       (DerivedCategory.homologyFunctor C₁ n ⋙ F) :=
@@ -66,24 +63,14 @@ noncomputable def mapDerivedCategoryCompHomologyFunctorIso (n : ℤ) :
     (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ)) _ _ _ _
     (F.mapHomologicalComplexHomologyFunctorIso n)
 
-/-- An exact functor which reflects isomorphisms induces a conservative functor on derived
-categories: a morphism of `DerivedCategory C₁` is invertible as soon as its image is. -/
+/-- If an exact functor reflects isomorphisms, so does the induced functor of derived categories. -/
 instance reflectsIsomorphisms_mapDerivedCategory [F.ReflectsIsomorphisms] :
     F.mapDerivedCategory.ReflectsIsomorphisms where
-  reflects {X Y} φ h := by
-    rw [DerivedCategory.isIso_iff]
-    intro n
-    have h₂ : IsIso ((F.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor C₂ n).map φ) :=
-      have := h
-      inferInstanceAs
-        (IsIso ((DerivedCategory.homologyFunctor C₂ n).map (F.mapDerivedCategory.map φ)))
-    have h₃ : IsIso (F.map ((DerivedCategory.homologyFunctor C₁ n).map φ)) := by
-      rw [show F.map ((DerivedCategory.homologyFunctor C₁ n).map φ) =
-          (DerivedCategory.homologyFunctor C₁ n ⋙ F).map φ from rfl,
-        ← NatIso.naturality_1 (F.mapDerivedCategoryCompHomologyFunctorIso n) φ]
-      infer_instance
-    exact isIso_of_reflects_iso ((DerivedCategory.homologyFunctor C₁ n).map φ) F
+  reflects φ _ := (DerivedCategory.isIso_iff C₁ φ).mpr fun n ↦
+    have : IsIso (F.map ((DerivedCategory.homologyFunctor C₁ n).map φ)) :=
+      (NatIso.isIso_map_iff (F.mapDerivedCategoryCompHomologyFunctorIso n) φ).mp
+        (inferInstanceAs
+          (IsIso ((DerivedCategory.homologyFunctor C₂ n).map (F.mapDerivedCategory.map φ))))
+    isIso_of_reflects_iso _ F
 
 end CategoryTheory.Functor
-
-end

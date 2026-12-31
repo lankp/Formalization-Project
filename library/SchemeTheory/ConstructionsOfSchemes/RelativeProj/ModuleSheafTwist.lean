@@ -38,7 +38,7 @@ In the namespace `DCAG.RelativeProj.Situation`:
 
 The degree `n` of `Γ(W, ℳ(m))` is the degree `n + m` of `Γ(W, ℳ)`, but the two graded modules are
 different direct sums; the chart of `ℳ(m)~` is compared with the sheaf of `Γ(W, ℳ)(m)` by
-AxiomMath's `sectionModuleShiftLinearMap`.
+`sectionModuleShiftLinearMap`.
 
 ## References
 
@@ -96,13 +96,13 @@ theorem degreeOneCover_sectionRingGrading (W : s.base.affineOpens)
     (s.adjoin_sectionRingGrading_one_eq_top W.1 W.2 hgen)
 
 /-- If `𝒜` is generated in degree one, then the sheaf `𝒪(n)` on the relative `Proj` is invertible
-for every integer `n`.  On a chart this is AxiomMath's
+for every integer `n`.  On a chart this is
 `DCAG.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf`
 ([Stacks, Tag 01MT]). -/
 theorem isInvertibleModule_twistSheaf
     (hgen : ∀ W : s.base.affineOpens, s.IsLocallyDegreeOneGenerated W.1) (n : ℤ) :
     DCAG.Ample.IsInvertibleModule (relativeProj s) (twistSheaf s n) :=
-  (twistGlueData (twistTransition s n)).isInvertibleModule_glued
+  (twistDirectedGlueData s n).toModulesGlueData.isInvertibleModule_glued
     (iSup_opensRange_relativeProjChart s)
     fun W ↦ isInvertibleModule_twistingSheaf _ (s.degreeOneCover_sectionRingGrading W (hgen W)) n
 
@@ -219,7 +219,7 @@ theorem chartSectionsIso_localApp_moduleSheafTwistChartHom (m : ℤ) (W : s.base
         (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
           (op (relativeProjChart s W ⁻¹ᵁ V))
           (((modulesDirectedGlueData ℳ).chartSectionsIso W hV).hom a)
-          ((twistSectionsIso (twistTransition s m) W hV).hom b)) := by
+          (((twistDirectedGlueData s m).chartSectionsIso W hV).hom b)) := by
   refine Eq.trans (congrArg _ (localApp_restrictTensorModulesHom (relativeProjChart s W)
     (moduleSheafChartIso ℳ W) (twistSheafChartIso s m W) (moduleSheafChartIso (ℳ.shift m) W)
     (moduleChartTwistHom ℳ W m) p a b)) ?_
@@ -229,7 +229,7 @@ theorem chartSectionsIso_localApp_moduleSheafTwistChartHom (m : ℤ) (W : s.base
         (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
           (op (relativeProjChart s W ⁻¹ᵁ V)) z w))
     (moduleSheafChartIso_hom_map_eqToHom ℳ W hV p a)
-    ((twistGlueData (twistTransition s m)).chartIso_hom_app_map_eqToHom W hV p b)
+    ((twistDirectedGlueData s m).toModulesGlueData.chartIso_hom_app_map_eqToHom W hV p b)
 
 /-- The restrictions to the charts over affine opens `W ≤ W'` agree on the chart over `W`. -/
 theorem localApp_moduleSheafTwistChartHom_eq_of_le (m : ℤ) {W W' : s.base.affineOpens}
@@ -256,7 +256,7 @@ theorem localApp_moduleSheafTwistChartHom_eq_of_le (m : ℤ) {W W' : s.base.affi
         (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
           (op (relativeProjChart s W ⁻¹ᵁ V₀)) z w))
     (modulePushforwardMap_chartSectionsIso ℳ h hV a).symm
-    (twistPushforwardMap_twistSectionsIso s m h hV b).symm
+    (twistPushforwardMap_chartSectionsIso s m h hV b).symm
 
 /-- The restrictions to the charts over any two affine opens agree on the overlap. -/
 theorem localApp_moduleSheafTwistChartHom_eq (m : ℤ) (W W' : s.base.affineOpens)

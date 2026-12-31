@@ -2,30 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BirationalMorphism/SchematicLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocusDecent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericallyFiniteQuasiSeparated
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubspace
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+public import SchemeTheory.ConstructionsOfSchemes.RelativeDifferentialStalk.PullbackMono
 
 /-!
-# Birational morphisms of algebraic spaces: the schematic locus and generic charts
+# Open subschemes of an algebraic space around a generic point
 
-The conclusion of Stacks 086U (a representable open subspace with dense point set), the
-scheme representing the schematic locus and its open immersion, the field-valued
-representative of a generic point on the schematic locus, the local ring
-`AlgebraicGeometry.Space.genericLocalRing` at a generic point, and schematic open charts
-`AlgebraicGeometry.Space.GenericChart` with their local rings.
+Let `F` be an algebraic space with finitely many irreducible components and a dense open subspace
+that is a scheme.  Then the generic points of the irreducible components lie in the schematic
+locus.  The local ring of `F` at such a point is that of the schematic locus.
 
-See `StacksFrontier.AlgebraicGeometry.Spaces.BirationalMorphism` for the overview.
+## Main definitions
+
+* `AlgebraicGeometry.Space.HasDenseRepresentableOpenSubspace`: a dense open subspace is a scheme.
+* `AlgebraicGeometry.Space.schematicScheme`, `AlgebraicGeometry.Space.schematicChart`: the schematic
+  locus as a scheme, and its open immersion.
+* `AlgebraicGeometry.Space.schematicRepresentative`: a generic point as a point of the schematic
+  locus.
+* `AlgebraicGeometry.Space.genericLocalRing`: the local ring at a generic point.
+* `AlgebraicGeometry.Space.GenericChart`: the open subschemes that contain a given point, with their
+  local rings `AlgebraicGeometry.Space.GenericChart.localRing`.
+* `AlgebraicGeometry.Space.schematicGenericChart`: the schematic locus as such a subscheme.
+
+## Main results
+
+* `AlgebraicGeometry.Space.isOpenImmersion_schematicChart`: the schematic locus is open.
+* `AlgebraicGeometry.Space.exists_schematicRepresentative`: it contains the generic points.
+* `AlgebraicGeometry.Space.exists_yoneda_map_comp_eq`: morphisms into an open subscheme.
+
+## References
+
+* [Stacks Project, Tag 086U](https://stacks.math.columbia.edu/tag/086U)
 -/
 
 @[expose] public section
@@ -38,46 +56,28 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The conclusion of Stacks 086U.** An algebraic space over `S` has a representable open
-subspace whose set of points is dense in its space of points.
-
-A decent algebraic space has one, by Stacks 086U; see
-`AlgebraicGeometry.Space.hasDenseRepresentableOpenSubspace_of_isDecentSpace`. -/
+/-- The algebraic space `F` has a dense open subspace that is a scheme.  For a decent algebraic
+space this is Stacks 086U. -/
 abbrev HasDenseRepresentableOpenSubspace (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : Prop :=
   letI := pointTopology B S hS F
   ∃ G : Subfunctor F, IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable ∧
     DenseRange (pointsMap B S hS G.toFunctor G.ι)
 
-private theorem genericPoints_mem_dense_open_of_finiteComponents
-    {X : Type u} [TopologicalSpace X]
-    (hfinite : (irreducibleComponents X).Finite) {D : Set X}
-    (hD : IsOpen D) (hdense : Dense D) {x : X}
-    (hx : x ∈ genericPoints X) : x ∈ D := by
-  let C : Set X := closure ({x} : Set X)
-  have hC : C ∈ irreducibleComponents X := hx
-  let O : Set X := (⋃₀ (irreducibleComponents X \ {C}))ᶜ
-  have hOopen : IsOpen O := by
-    change IsOpen ((⋃₀ (irreducibleComponents X \ {C}))ᶜ)
-    rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
-    exact hfinite.sdiff.isClosed_biUnion fun V hV =>
-      isClosed_of_mem_irreducibleComponents V hV.1
-  have hclosure : closure O = C :=
-    closure_sUnion_irreducibleComponents_sdiff_singleton hfinite C hC
-  have hOne : O.Nonempty := by
-    have hnotSubset : ¬ C ⊆ ⋃₀ (irreducibleComponents X \ {C}) := by
-      intro hsub
-      have hmem := mem_of_subset_sUnion_irreducibleComponents C hC _
-        hfinite.sdiff Set.sdiff_subset hsub
-      exact hmem.2 (by simp)
-    obtain ⟨z, hzC, hznot⟩ := Set.not_subset.mp hnotSubset
-    exact ⟨z, by simpa [O] using hznot⟩
-  obtain ⟨z, hzO, hzD⟩ := hdense.inter_open_nonempty O hOopen hOne
-  have hzC : z ∈ C := by
-    have : z ∈ closure O := subset_closure hzO
-    simpa [hclosure, C] using this
-  exact (specializes_iff_mem_closure.mpr hzC).mem_open hD hzD
+/-- A morphism `A ⟶ Y` factors through an open subscheme `v : C ⟶ Y` that contains its image. -/
+theorem exists_yoneda_map_comp_eq {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hY : IsAlgebraicSpace B S hS Y) {A C : BigFppfOver B S hS} {v : yoneda.obj C ⟶ Y}
+    (hv : IsOpenImmersion B S hS v) (w : yoneda.obj A ⟶ Y)
+    (hw : Set.range (pointsMap B S hS _ w) ⊆ Set.range (pointsMap B S hS _ v)) :
+    ∃ g : A ⟶ C, yoneda.map g ≫ v = w := by
+  have : Mono v := mono_of_isOpenImmersion B S hS v hv
+  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS hY
+    (isAlgebraicSpace_yoneda B S hS A) _ (isOpenSubspace_range_of_isOpenImmersion C v hv) w).2
+      (by rwa [range_pointsMap_ι_range])
+  refine ⟨yoneda.preimage (g ≫ inv (Subfunctor.toRange v)), ?_⟩
+  rw [yoneda.map_preimage, Category.assoc, ← hg]
+  exact congrArg (g ≫ ·) ((IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι v).symm)
 
-/-- The scheme representing the schematic locus of an algebraic space. -/
+/-- The schematic locus of an algebraic space, as a scheme. -/
 noncomputable def schematicScheme
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) :
@@ -86,7 +86,7 @@ noncomputable def schematicScheme
     (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
   exact (schematicLocus B S hS F).toFunctor.reprX
 
-/-- The canonical open immersion of the scheme representing the schematic locus. -/
+/-- The inclusion of the schematic locus. -/
 noncomputable def schematicChart
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) :
@@ -96,7 +96,7 @@ noncomputable def schematicChart
     (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
   exact G.toFunctor.reprW.hom ≫ G.ι
 
-/-- The canonical chart of the schematic locus is an open immersion. -/
+/-- The inclusion of the schematic locus is an open immersion. -/
 theorem isOpenImmersion_schematicChart
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) :
@@ -108,7 +108,7 @@ theorem isOpenImmersion_schematicChart
   exact MorphismProperty.RespectsIso.precomp _ G.toFunctor.reprW.hom G.ι
     ((isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).1).2
 
-/-- A generic point has a field-valued representative on the schematic locus. -/
+/-- The generic points of the irreducible components lie in the schematic locus. -/
 theorem exists_schematicRepresentative
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -122,39 +122,21 @@ theorem exists_schematicRepresentative
         (yoneda.obj (schematicScheme B S hS hF)),
       pointsMap B S hS _ (schematicChart B S hS hF)
         (p.class B S hS _) = x := by
-  classical
-  let : TopologicalSpace (points B S hS F) :=
-    pointTopology B S hS F
-  obtain ⟨G, hG, hGrep, hDense⟩ :=
-    hdense
-  have hxrange : x ∈ Set.range (pointsMap B S hS G.toFunctor G.ι) :=
-    genericPoints_mem_dense_open_of_finiteComponents hfinite
-      (isOpen_range_pointsMap_of_isOpenImmersion B S hS G.ι hG.2) hDense hx
-  obtain ⟨z, hz⟩ := hxrange
+  let := pointTopology B S hS F
+  obtain ⟨G, hG, hGrep, hG'⟩ := hdense
+  obtain ⟨z, rfl⟩ := mem_of_mem_genericPoints_of_dense
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS G.ι hG.2) hG' hfinite hx
   obtain ⟨p, rfl⟩ := Quot.exists_rep z
-  let Z := schematicLocus B S hS F
-  let : Z.toFunctor.IsRepresentable :=
-    (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
-  let j : G.toFunctor ⟶ Z.toFunctor :=
-    Subfunctor.homOfLe
-      (le_schematicLocus B S hS F G hG hGrep)
-  let α : G.toFunctor ⟶ yoneda.obj (schematicScheme B S hS hF) :=
-    j ≫ Z.toFunctor.reprW.inv
-  refine ⟨FieldValuedPoint.map B S hS G.toFunctor α p, ?_⟩
-  rw [pointsMap_class]
-  have hcomp : α ≫ schematicChart B S hS hF = G.ι := by
-    dsimp [α, schematicChart, schematicScheme, Z, j]
-    simp [Category.assoc]
-  calc
-    _ = pointsMap B S hS G.toFunctor
-        (α ≫ schematicChart B S hS hF) (p.class B S hS G.toFunctor) :=
-      (congrFun (pointsMap_comp B S hS _ α (schematicChart B S hS hF))
-        (p.class B S hS G.toFunctor)).symm
-    _ = pointsMap B S hS G.toFunctor G.ι
-        (p.class B S hS G.toFunctor) := by rw [hcomp]
-    _ = x := hz
+  have := (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
+  let i : G.toFunctor ⟶ yoneda.obj (schematicScheme B S hS hF) :=
+    Subfunctor.homOfLe (le_schematicLocus B S hS F G hG hGrep) ≫
+      (schematicLocus B S hS F).toFunctor.reprW.inv
+  have hi : i ≫ schematicChart B S hS hF = G.ι := by
+    simp [i, schematicChart, schematicScheme]
+  refine ⟨p.map B S hS _ i, ?_⟩
+  rw [← pointsMap_class, ← pointsMap_comp_apply, hi]
 
-/-- A fixed lift of a generic point to the schematic locus. -/
+/-- A generic point as a field-valued point of the schematic locus. -/
 noncomputable def schematicRepresentative
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -168,8 +150,7 @@ noncomputable def schematicRepresentative
       (yoneda.obj (schematicScheme B S hS hF)) :=
   (exists_schematicRepresentative B S hS hF hdense hfinite x hx).choose
 
-/-- The local ring of an algebraic space at a generic point, computed on its
-schematic locus. -/
+/-- The local ring of an algebraic space at a generic point, defined on the schematic locus. -/
 noncomputable def genericLocalRing
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -184,7 +165,7 @@ noncomputable def genericLocalRing
       (schemePoint B S hS (schematicScheme B S hS hF)
         (schematicRepresentative B S hS hF hdense hfinite x hx))
 
-/-- The local ring on the schematic locus is a local ring. -/
+/-- The local ring at a generic point is local. -/
 noncomputable instance genericLocalRing.isLocalRing
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -195,10 +176,9 @@ noncomputable instance genericLocalRing.isLocalRing
     (hx : letI := pointTopology B S hS F
       x ∈ genericPoints (points B S hS F)) :
     IsLocalRing (genericLocalRing B S hS hF hdense hfinite x hx) := by
-  unfold genericLocalRing
-  infer_instance
+  exact inferInstanceAs (IsLocalRing (((BigFppfOver.toScheme B S hS).obj _).presheaf.stalk _))
 
-/-- A schematic open chart around a point of an algebraic space. -/
+/-- An open subscheme of an algebraic space with a field-valued point that represents `x`. -/
 structure GenericChart
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (x : points B S hS F) where
@@ -214,7 +194,7 @@ structure GenericChart
   mapsTo : pointsMap B S hS _ immersion
     (point.class B S hS _) = x
 
-/-- The distinguished chart at a generic point, given by the schematic locus. -/
+/-- The schematic locus as an open subscheme that contains a given generic point. -/
 noncomputable def schematicGenericChart
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
@@ -231,7 +211,7 @@ noncomputable def schematicGenericChart
   point := schematicRepresentative B S hS hF hdense hfinite x hx
   mapsTo := (exists_schematicRepresentative B S hS hF hdense hfinite x hx).choose_spec
 
-/-- The local ring of a schematic chart at its given point. -/
+/-- The local ring of an open subscheme at its given point. -/
 noncomputable abbrev GenericChart.localRing
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {x : points B S hS F}

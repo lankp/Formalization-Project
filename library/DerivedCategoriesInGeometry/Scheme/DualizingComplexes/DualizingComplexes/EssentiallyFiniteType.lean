@@ -2,33 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DualizingComplexes/EssentiallyFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.Dualizing
 public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Dualizing complexes over algebras essentially of finite type
 
-An algebra essentially of finite type over a Noetherian ring that has a dualizing complex again
-has a dualizing complex.  Writing such an algebra as a localization of a finite type algebra, the
-finite type step is [stacks 0BZL] and the localization step is [stacks 0A7G].
+If a Noetherian ring has a dualizing complex, then so has every algebra essentially of finite type
+over it.
 
 ## Main results
 
-* `Dualizing.isNoetherianRing_of_isEssentiallyOfFiniteType` — a ring essentially of finite type
-  over a Noetherian ring is Noetherian.
-* `Dualizing.exists_isDualizingComplex_of_isEssentiallyOfFiniteType` — [stacks 0A7K].
-
-## Implementation notes
-
-Noetherianity of the target ring is part of the existential conclusion rather than a hypothesis:
-`Dualizing.IsDualizingComplex` is stated only over a Noetherian ring, so the conclusion cannot be
-written down without it, and here it is automatic.
+* `Dualizing.exists_isDualizingComplex_of_isEssentiallyOfFiniteType`: a dualizing complex exists.
 
 ## References
 
@@ -45,7 +34,7 @@ universe u
 
 namespace Dualizing
 
-/-- An algebra essentially of finite type is a localization of a finite type algebra. -/
+/-- An algebra essentially of finite type is a localization of an algebra of finite type. -/
 private theorem exists_finiteType_localization {A B : Type u} [CommRing A] [CommRing B]
     [Algebra A B] (hB : IsEssentiallyOfFiniteType A B (algebraMap A B)) :
     ∃ (T : Type u) (_ : CommRing T) (_ : Algebra A T) (_ : Algebra T B) (M : Submonoid T),
@@ -53,16 +42,15 @@ private theorem exists_finiteType_localization {A B : Type u} [CommRing A] [Comm
   obtain ⟨T, hT, hAT, hft, M, hTB, -, hloc⟩ := hB
   exact ⟨T, hT, hAT, hTB, M, hft, hloc⟩
 
-/-- A ring essentially of finite type over a Noetherian ring is Noetherian: it is a localization
-of a finite type algebra, and each of those two constructions preserves Noetherianity. -/
+/-- An algebra essentially of finite type over a Noetherian ring is Noetherian. -/
 theorem isNoetherianRing_of_isEssentiallyOfFiniteType {A B : Type u} [CommRing A] [CommRing B]
     [IsNoetherianRing A] [Algebra A B]
     (hB : IsEssentiallyOfFiniteType A B (algebraMap A B)) : IsNoetherianRing B := by
   obtain ⟨T, _, _, _, M, _, _⟩ := exists_finiteType_localization hB
   exact IsLocalization.isNoetherianRing M B (Algebra.FiniteType.isNoetherianRing A T)
 
-/-- **Stacks Project, Tag 0A7K.** If a Noetherian ring `A` has a dualizing complex, then every
-`A`-algebra essentially of finite type over `A` has a dualizing complex. -/
+/-- Let the Noetherian ring `A` have a dualizing complex. Then every `A`-algebra essentially of
+finite type has a dualizing complex. -/
 @[stacks 0A7K]
 theorem exists_isDualizingComplex_of_isEssentiallyOfFiniteType {A B : Type u} [CommRing A]
     [CommRing B] [IsNoetherianRing A] [Algebra A B]

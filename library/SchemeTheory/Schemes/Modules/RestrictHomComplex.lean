@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedSheafHomModel
 public import SchemeTheory.Schemes.Modules.RestrictFunctorSlice
 
 /-!
@@ -60,18 +59,8 @@ variable (A I : CochainComplex (SheafOfModules.{u} (ringSheaf (ringedSite X.shea
 /-- The restriction of a K-injective complex along an open immersion is K-injective
 ([Stacks, Tag 08FI]). -/
 instance instIsKInjectiveRestrictTransportComplex [I.IsKInjective] :
-    CochainComplex.IsKInjective (j.restrictTransportComplex.obj I) := by
-  have h1 : CochainComplex.IsKInjective (show CochainComplex (SheafOfModules.{u}
-      (ringSheaf ((ringedSite X.sheaf).over j.opensRange).O)) ℤ from
-        RingedSite.restrictComplex (ringedSite X.sheaf) I j.opensRange) :=
-    DCAG.Cohomology.Localization.isKInjective_over (ringedSite X.sheaf).J
-      (ringSheaf (ringedSite X.sheaf).O) j.opensRange I
-  exact RingedSite.pushComplex_isKInjective (X := (ringedSite X.sheaf).over j.opensRange)
-    (Y := ringedSite U.sheaf) j.siteEquivalenceOver j.siteEquivalenceOverRingHom
-    (DCAG.SheafOfModules.InternalHom.psiOfIso _ _)
-    (DCAG.SheafOfModules.InternalHom.psiOfIso_counit _ _)
-    (DCAG.SheafOfModules.InternalHom.psiOfIso_unit _ _)
-    (RingedSite.restrictComplex (ringedSite X.sheaf) I j.opensRange)
+    CochainComplex.IsKInjective (j.restrictTransportComplex.obj I) :=
+  j.isKInjective_restrictTransport I
 
 /-- For an open immersion $j \colon U \to X$, the map of complexes
 $\mathcal{H}om^\bullet(A, I)|_U \to \mathcal{H}om^\bullet(A|_U, I|_U)$. -/
@@ -79,21 +68,8 @@ def restrictHomComplexMap :
     j.restrictTransportComplex.obj (RingedSite.sheafHomComplex (ringedSite X.sheaf) A I).obj ⟶
       (RingedSite.sheafHomComplex (ringedSite U.sheaf) (j.restrictTransportComplex.obj A)
         (j.restrictTransportComplex.obj I)).obj :=
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  RingedSite.transportComplexMapOfEq (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
-    j.opensRange j.siteEquivalenceOver j.siteEquivalenceOverRingHom j.restrictTransport
-      j.restrictTransport_eq A I
-
-/-- A section over $j(W)$ of a module on $X$ is a section over $W$ of its restriction. -/
-private lemma sectionOfEq_restrictTransport
-    (N : SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O)) (W : U.Opens)
-    (s : N.val.obj (op (j ''ᵁ W))) :
-    RingedSite.sectionOfEq (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
-      j.opensRange j.siteEquivalenceOver j.siteEquivalenceOverRingHom j.restrictTransport
-        j.restrictTransport_eq N W s = s := rfl
+  (RingedSite.pushforwardSheafHomComplexIso (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
+    j.siteFunctor j.siteRingHom A I).hom
 
 /-- On local homogeneous cochains the map `AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap` is
 the identity: a section $s$ of $\mathcal{H}om^\bullet(A, I)$ over $j(W)$, read as a section of
@@ -107,17 +83,9 @@ theorem restrictHomComplexMap_apply (W : U.Opens) (n p q : ℤ) (hpq : p + n = q
       (((j.restrictHomComplexMap A I).f n).val.app (op W) s)).v p q hpq).val.app
           (op (Over.mk g)) x =
     ((AddCommGrpCat.Hom.hom (((RingedSite.sheafHomComplex (ringedSite X.sheaf) A I).sectionsIso
-      (j ''ᵁ W)).hom.f n) s).v p q hpq).val.app (op (Over.mk (j.opensFunctor.map g))) x := by
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  refine RingedSite.transportComplexMapOfEq_apply (X := ringedSite X.sheaf)
-    (Y := ringedSite U.sheaf) j.opensRange j.siteEquivalenceOver j.siteEquivalenceOverRingHom
-    j.restrictTransport j.restrictTransport_eq A I W n p q hpq s g x s x _ ?_ ?_ ?_
-  · exact sectionOfEq_restrictTransport j _ W s
-  · exact sectionOfEq_restrictTransport j _ Z x
-  · exact sectionOfEq_restrictTransport j _ Z _
+      (j ''ᵁ W)).hom.f n) s).v p q hpq).val.app (op (Over.mk (j.opensFunctor.map g))) x :=
+  RingedSite.pushforwardSheafHomComplexIso_apply (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
+    j.siteFunctor j.siteRingHom A I W n p q hpq s g x
 
 variable {A I} [I.IsKInjective]
   {K L : DerivedCategory (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O))}
@@ -135,13 +103,15 @@ theorem restrictTransportDerivedSheafHomIso_hom_comp_modelIso :
           (RingedSite.derivedSheafHomModelIso (ringedSite X.sheaf) eA eI).hom ≫
         j.restrictTransport.mapDerivedCategoryFactors.hom.app _ ≫
           DerivedCategory.Q.map (j.restrictHomComplexMap A I) :=
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  RingedSite.transportDerivedSheafHomIsoOfEq_hom_comp_modelIso (X := ringedSite X.sheaf)
-    (Y := ringedSite U.sheaf) j.opensRange j.siteEquivalenceOver j.siteEquivalenceOverRingHom eA eI
-      j.restrictTransport j.restrictTransport_eq
+  have : PreservesFiniteLimits (SheafOfModules.pushforward.{u} j.siteRingHom) :=
+    instPreservesFiniteLimitsRestrictTransport j
+  have : PreservesFiniteColimits (SheafOfModules.pushforward.{u} j.siteRingHom) :=
+    instPreservesFiniteColimitsRestrictTransport j
+  have : ((RingedSite.pushforwardComplex (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
+      j.siteFunctor j.siteRingHom).obj I).IsKInjective := j.isKInjective_restrictTransport I
+  RingedSite.pushforwardDerivedSheafHomIso_hom_comp_modelIso (X := ringedSite X.sheaf)
+    (Y := ringedSite U.sheaf) j.siteFunctor j.siteRingHom
+      (fun I _ ↦ j.isKInjective_restrictTransport I) eA eI
 
 /-- For representatives $A$ of $K$ and $I$ of $L$, with $I$ K-injective, the restriction of the
 complex $\mathcal{H}om^\bullet(A, I)$ to $U$ represents $R\mathcal{H}om(K, L)|_U$. -/
@@ -153,12 +123,27 @@ def restrictHomComplexModelIso :
   j.restrictTransport.mapDerivedCategoryModelIso
     (RingedSite.derivedSheafHomModelIso (ringedSite X.sheaf) eA eI).symm
 
+/-- The isomorphism `restrictHomComplexModelIso` is the image under the restriction to $U$ of the
+isomorphism of $\mathcal{H}om^\bullet(A, I)$ with $R\mathcal{H}om(K, L)$. -/
+theorem restrictHomComplexModelIso_eq : j.restrictHomComplexModelIso eA eI =
+    j.restrictTransport.mapDerivedCategoryModelIso
+      (RingedSite.derivedSheafHomModelIso (ringedSite X.sheaf) eA eI).symm :=
+  rfl
+
 /-- The restriction to $U$ of a complex representing $K$ represents $K|_U$. -/
 def restrictModelIso {A : CochainComplex (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O)) ℤ}
     {K : DerivedCategory (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O))}
     (eA : DerivedCategory.Q.obj A ≅ K) : DerivedCategory.Q.obj (j.restrictTransportComplex.obj A) ≅
       j.restrictTransport.mapDerivedCategory.obj K :=
   j.restrictTransport.mapDerivedCategoryModelIso eA
+
+/-- The isomorphism `restrictModelIso` is that of the exact functor of restriction to $U$. -/
+theorem restrictModelIso_eq
+    {A : CochainComplex (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O)) ℤ}
+    {K : DerivedCategory (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O))}
+    (eA : DerivedCategory.Q.obj A ≅ K) :
+    j.restrictModelIso eA = j.restrictTransport.mapDerivedCategoryModelIso eA :=
+  rfl
 
 /-- For representatives $A$ of $K$ and $I$ of $L$, with $I$ K-injective, the complex
 $\mathcal{H}om^\bullet(A|_U, I|_U)$ represents $R\mathcal{H}om(K|_U, L|_U)$. -/

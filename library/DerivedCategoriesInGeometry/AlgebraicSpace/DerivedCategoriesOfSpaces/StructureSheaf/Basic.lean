@@ -13,6 +13,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Deri
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Bounded
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleStructureSheafPerfect
 import Preliminaries.DerivedCategories.SingleHomology
+public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
 
 /-!
 # The structure sheaf: tensor unit, morphisms and boundedness
@@ -74,9 +75,6 @@ open DCAG.AlgebraicSpace
 
 open scoped CategoryTheory.Prod
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (X : AlgebraicSpaces B S hS)
 
 /-- **`𝒪_X ∈ D_qc(X)`**: its only nonzero cohomology sheaf is `𝒪_X`, which is quasi-coherent
@@ -111,9 +109,6 @@ section
 
 open Opposite DCAG.AlgebraicSpace
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- `𝒪_X ⊗^L K ≅ K`: the braiding (`tensorBraiding`, Stacks 0FPT) followed by AxiomMath's right
@@ -129,23 +124,24 @@ section
 open CategoryTheory.Functor CategoryTheory.MonoidalCategory DCAG.AlgebraicSpace
     DCAG.Mates
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- `- ⊗^L K ≅ - ⊗^L K'` on `D_qc(X)` for an isomorphism `K ≅ K'`. -/
 def tensorQcRightMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory}
     (e : K ≅ K') : tensorQcRight K ≅ tensorQcRight K' :=
   letI := monoidalDqc X
   (curriedTensor (Dqc X).FullSubcategory).flip.mapIso e
 
+/-- The components of `tensorQcRightMapIso`. -/
+@[simp]
+theorem tensorQcRightMapIso_hom_app {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory}
+    (e : K ≅ K') (M : (Dqc X).FullSubcategory) :
+    (tensorQcRightMapIso e).hom.app M = (tensorQc M).map e.hom :=
+  rfl
+
 end
 
 section
 
 open CategoryTheory.Functor DCAG.AlgebraicSpace DCAG.IntegralTransform
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **`𝒪_X` is a perfect object of `D(𝒪_X)`** (Stacks 08G5; AxiomMath's
 `RingedSite.isPerfect_derivedStructureSheaf` on the small étale site of `X`). -/
@@ -164,9 +160,6 @@ section
 
 open CategoryTheory.Pretriangulated DCAG.AlgebraicSpace DCAG.IntegralTransform
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- **`𝒪_X ∈ D^b_coh(X)`**: in degree zero, quasi-coherent, and perfect hence pseudo-coherent
 (Stacks 08G8). -/
 theorem dbCoh_structureObj (X : AlgebraicSpaces B S hS) : DbCoh X (structureObj X) :=
@@ -182,8 +175,6 @@ section
 
 open DCAG.IntegralTransform
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 6000] hasInjectiveResolutions_modules
 
 variable (X : AlgebraicSpaces B S hS)

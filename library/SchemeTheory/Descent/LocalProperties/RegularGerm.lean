@@ -2,31 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalProperties/RegularGerm.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.ProductOfDomains
+public import Mathlib
 public import Preliminaries.MoreOnAlgebra.Etale.PermanenceOfProperties
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
 
 /-!
-# Regularity of germs along an étale morphism
+# Regular local rings along étale morphisms
 
-For an étale morphism of schemes, the local ring at a point of the source is regular if and
-only if the local ring at its image is regular.
-
-## Main results
-
-* `AlgebraicGeometry.isRegularLocalRing_stalk_iff_of_etale` shows that regularity of local
-  rings is invariant along an étale morphism.
-
-## Implementation notes
-
-Étaleness is read on a pair of affine opens around the point and its image, where the two
-stalks become the localizations of an étale ring map at a prime and the prime below it;
-regularity of those localizations is then compared by
-`isRegularLocalRing_localization_iff_of_etale`.
+`AlgebraicGeometry.isRegularLocalRing_stalk_iff_of_etale`: for an étale morphism, the local ring at
+a point of the source is regular if and only if the local ring at its image is.
 
 ## References
 
@@ -48,7 +38,7 @@ private theorem isRegularLocalRing_iff_localization_atPrime {R S : Type*} [CommR
   let e := (IsLocalization.algEquiv P.primeCompl (Localization.AtPrime P) S).toRingEquiv
   ⟨fun _ ↦ .of_ringEquiv e.symm, fun _ ↦ .of_ringEquiv e⟩
 
-/-- **Stacks Project, Tag 0AH7.** For an étale morphism of schemes, the local ring at a
+/-- For an étale morphism of schemes, the local ring at a
 point of the source is regular if and only if the local ring at its image is regular. -/
 @[stacks 0AH7]
 lemma isRegularLocalRing_stalk_iff_of_etale {U V : Scheme.{u}} (f : U ⟶ V) [Etale f] (u : U) :

@@ -2,39 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/Separable/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
-
-import Mathlib.FieldTheory.SeparablyGenerated
-import Preliminaries.Tags.StacksAttribute
 
 public import Preliminaries.CommutativeAlgebra.Separable.TFAE
 
 /-!
-# A separably generated field extension is separable
-
-Following [stacks, 030O], a field extension `K/k` is *separably generated* if there is a
-transcendence basis `s` of `K/k` such that `K` is separable algebraic over `k(s)` (a *separating*
-transcendence basis), and `K/k` is *separable* if every subextension `k ⊆ L ⊆ K` with `L` finitely
-generated over `k` is separably generated over `k`. A separating transcendence basis of `K/k` need
-not restrict to one of `L/k`; nevertheless a separably generated extension is separable: for every
-finitely generated subextension `L/k` there is a finite separating transcendence basis of `L/k`.
+# Separably generated field extensions
 
 ## Main results
 
-* `exists_isTranscendenceBasis_and_isSeparable_of_isSeparable_adjoin_of_essFiniteType`: if `K/k`
-  has a separating transcendence basis and `k ⊆ L ⊆ K` with `L/k` finitely generated, then `L/k`
-  has a finite separating transcendence basis.
-
-## Implementation notes
-
-"Separably generated" is spelled out as
-`∃ t, IsTranscendenceBasis k t ∧ Algebra.IsSeparable (IntermediateField.adjoin k t) L`, the shape
-used by `exists_isTranscendenceBasis_and_isSeparable_of_perfectField`; Mathlib's
-`Algebra.IsSeparable` is separability of an algebraic extension. The subextension is an abstract
-field `L` in a tower `k → L → K`, which specializes to `L : IntermediateField k K`, and "finitely
-generated field extension" is `Algebra.EssFiniteType k L` (`IntermediateField.fg_top_iff`).
+* `exists_isTranscendenceBasis_and_isSeparable_of_isSeparable_adjoin_of_essFiniteType`: a finitely
+  generated subextension of a separably generated extension is separably generated.
 
 ## References
 
@@ -63,13 +44,11 @@ private theorem exists_isTranscendenceBasis_and_isSeparable_of_isGeometricallyRe
   · have : CharZero k := charZero_of_expChar_one' k
     exact exists_isTranscendenceBasis_and_isSeparable_of_perfectField k L
 
-/-- A separably generated field extension is separable. Let `K/k` be a field extension with a
-separating transcendence basis `s`, that is, a transcendence basis of `K/k` such that `K` is
-separable algebraic over `k(s)`. Then every subextension `k ⊆ L ⊆ K` which is finitely generated
-over `k` again has a separating transcendence basis: there is a finite transcendence basis `t` of
-`L/k` such that `L` is separable algebraic over `k(t)`. -/
+/-- A separably generated field extension is separable: if `K/k` has a transcendence basis `s` such
+that `K` is separable algebraic over `k(s)`, then every finitely generated subextension `L/k` has a
+finite transcendence basis `t` such that `L` is separable algebraic over `k(t)`. -/
 @[stacks 030X]
-public theorem
+theorem
     _root_.exists_isTranscendenceBasis_and_isSeparable_of_isSeparable_adjoin_of_essFiniteType
     {k K L : Type*} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L] [Algebra L K]
     [IsScalarTower k L K] [Algebra.EssFiniteType k L] {s : Set K}
@@ -86,4 +65,3 @@ public theorem
   exact exists_isTranscendenceBasis_and_isSeparable_of_isGeometricallyReduced k L
 
 end DCAG.Separable.SeparablyGenerated
-

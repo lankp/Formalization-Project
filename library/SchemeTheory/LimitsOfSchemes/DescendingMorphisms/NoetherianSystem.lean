@@ -2,35 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/NoetherianSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Limits of directed systems of Noetherian schemes
 
-A limit-Noetherian situation is a nonempty directed preorder together with an inverse system of
-Noetherian schemes indexed by it whose transition morphisms are affine, and a chosen limit of
-that system. It is the standing setup for descending a scheme of finite type over the limit to a
-finite stage.
-
 ## Main definitions
 
-* `AlgebraicGeometry.LimitNoetherianSituation` bundles the directed inverse system and its chosen
-  limiting cone.
-* `AlgebraicGeometry.LimitNoetherianSituation.limitScheme` is the limit of the system.
-
-## Implementation notes
-
-The transition morphism `S_{i'} ⟶ S_i` for `i ≤ i'` is represented by the image under a functor
-from the opposite of the indexing preorder. The limiting scheme and all its canonical projections,
-including their naturality, are packaged as a cone, and `CategoryTheory.Limits.IsLimit` records
-its universal property. Noetherian means `AlgebraicGeometry.IsNoetherian`, hence includes both
-local Noetherianity and quasi-compactness.
+* `AlgebraicGeometry.LimitNoetherianSituation`: a directed inverse system of Noetherian schemes with
+  affine transition morphisms and a limit of it.
+* `AlgebraicGeometry.LimitNoetherianSituation.limitScheme`: the limit.
 
 ## References
 
@@ -45,8 +31,8 @@ universe v u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 0CNM.** A directed inverse system of Noetherian schemes with affine
-transition morphisms, equipped with a chosen limiting cone. -/
+/-- A directed inverse system of Noetherian schemes with affine transition morphisms and a chosen
+limiting cone. -/
 @[stacks 0CNM]
 structure LimitNoetherianSituation (I : Type v) [Preorder I] [Nonempty I]
     [IsDirected I (· ≤ ·)] where

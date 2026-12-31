@@ -2,117 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleAffineCokernelDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineOverlaps
-public import SchemeTheory.Descent.BigSiteColimits.AffineCechSheafCondition
-
 
 /-!
-# Descent along a covering family of the small étale site for a presheaf cokernel
-
-Let a sheaf of modules on a slice of the small étale site of an algebraic space be presented by a
-morphism `a` between two coproducts of copies of the structure sheaf, and let `π` exhibit a
-presheaf of modules as the cokernel of `a` computed object by object.  This file proves that
-restriction to the members of a covering family of an object whose underlying scheme is affine is
-*injective* on the sections of that presheaf cokernel, and reduces the sheaf condition for such a
-family to the case of a family whose image in schemes is a flat covering family.
-
-Over a single covering morphism `Y ⟶ Z` of objects with affine underlying scheme the sections of
-the presheaf cokernel over `Y` are the base change of its sections over `Z` along the induced map
-of rings of global functions
-(`SheafOfModules.exists_baseChangeEquiv_of_isPresheafCokernel`, whose bases come from
-`AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs`), and the base change carries
-`1 ⊗ₜ n` to the restriction of `n`.  Applying this to each member of a finite family separately
-turns the vanishing of all the restrictions of a section into the vanishing of `1 ⊗ₜ n` in the
-base change along every member; the tensor product commutes with a finite product of rings, so
-`1 ⊗ₜ n` vanishes in the base change along the product of the rings of global functions of the
-members; and that product is faithfully flat over the ring of global functions on the object
-covered, because the family is flat and jointly surjective
-(`AlgebraicGeometry.Space.SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`).
-
-Flatness is free here, in contrast to the fppf site.  A covering sieve of an object of a slice
-whose underlying scheme is affine contains a finite family of objects with affine underlying
-scheme which is *simultaneously* inside the sieve, covering, and flat in schemes
-(`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le_over`), because an
-étale morphism is flat; so the two refinement steps the fppf development has to keep apart, one
-producing affine members and one producing a flat family, are a single step.  An arbitrary
-covering family is reduced to such a refinement, each of whose members factors through a member
-of the given family.
-
-The second half of the file is the other half of the sheaf condition for a covering family, and it
-is reduced to the same flat case by the same refinement.  A sheaf condition does not descend along
-a refinement by itself — an amalgamation produced over the refinement restricts correctly along
-the refined arrows, not along the given ones — but it does once the presheaf is separated for the
-covering sieves of the *members* of the given family, which have affine underlying scheme, and
-that separatedness is what the injectivity above supplies.
+# Injectivity of restriction for a cokernel of presheaves of modules
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.algebra_isPushout_gamma_of_isPullback`: **the ring of global
-  functions on a fibre product of two objects of a slice of the small étale site with affine
-  underlying scheme is the tensor product of the rings of global functions of the two factors over
-  that of the object they lie over.**
-* `AlgebraicGeometry.Space.SmallEtale.isSeparatedFor_affine_of_injective_map`: **separatedness of a
-  presheaf for every covering sieve of an object with affine underlying scheme follows from
-  injectivity of restriction to the members of the finite covering families of objects with affine
-  underlying scheme.**
-* `AlgebraicGeometry.Space.SmallEtale.isSheafFor_affine_of_isSheafFor_fppf`: **the sheaf condition
-  for a covering family of objects with affine underlying scheme follows from the sheaf condition
-  for the finite covering families whose image in schemes is a flat covering family**, given
-  separatedness at the objects with affine underlying scheme.
-* `AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel_of_fppf`: **restriction
-  to the members of a finite family of objects with affine underlying scheme whose image in schemes
-  is a flat covering family is injective on the sections of the presheaf cokernel of a presentation
-  over an object with affine underlying scheme.**
-* `AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel`: the same for an
-  arbitrary covering family, flatness and affineness of the members no longer being assumed.
-* `AlgebraicGeometry.Space.SmallEtale.injective_map_cokernel_of_isAffineOver`: **the same for the
-  categorical cokernel of the presenting morphism computed in presheaves of modules.**
-* `AlgebraicGeometry.Space.SmallEtale.isSheafFor_cokernel_affine_of_isSheafFor_fppf`: **the sheaf
-  condition for the presheaf cokernel of a presentation, for an arbitrary finite covering family of
-  objects with affine underlying scheme, reduces to the case of a family which is flat in
-  schemes.**
-
-## Implementation notes
-
-The commutative rings are the rings of global functions on the underlying schemes, and the module
-structures on the sections over them are the structures over the rings of sections of the
-coefficient sheaf of rings, which are the same rings definitionally
-(`AlgebraicGeometry.Space.SmallEtale.ringSheaf_over_obj_obj`).  Over a member of the family the
-ring of global functions on the object covered acts through the induced map of global functions, so
-the restriction maps are linear rather than only semilinear; the algebra structure is the one that
-map defines, so the equation identifying its `algebraMap` with it holds by `rfl`.
-
-Two spellings of the objects of the small étale site occur, and the choice is forced in each case.
-The purely geometric statements, which assume nothing about a structure sheaf, take a chart of
-`AlgebraicGeometry.Space.SmallEtale`, which is the spelling for which the fibre products of a
-slice and the covering families are found by instance search; the statements mentioning a sheaf of
-modules take an object of the underlying category of
-`AlgebraicGeometry.Space.smallEtaleRingedSite`, which is the same type behind a structure
-projection and is the spelling for which `CategoryTheory.Category` on a slice, and hence the whole
-sheaves-of-modules API, is found.  Mixing the two inside one declaration is what does not work:
-instance search type-checks at a transparency which does not unfold the projection, so an
-instance found at one spelling does not apply at the other.  Crossing between them happens only
-where a statement is *applied*, which is checked at full transparency.
-
-The statements are for a morphism `π` with the property `PresheafOfModules.IsPresheafCokernel`
-rather than for the categorical cokernel, which is a `noncomputable` construction and so cannot
-appear in the definitions of the module structures the proof introduces; the categorical cokernel
-has the property by `PresheafOfModules.isPresheafCokernel_cokernelπ`.
-
-Both coproducts of the presentation carry their tautological generators and the witnesses that
-they are coproducts, because the base-change comparison for the presheaf cokernel uses the
-generators of the relations as well as the generators of the module.
+* `AlgebraicGeometry.Space.SmallEtale.algebra_isPushout_gamma_of_isPullback`: the ring of a fibre
+  product of affine charts is the pushout of their rings.
+* `AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_ofArrows_le_over`: every covering sieve
+  of an affine chart over `V` contains a finite covering by affine charts.
+* `AlgebraicGeometry.Space.SmallEtale.isSeparatedFor_affine_of_injective_map`: a presheaf is
+  separated for the coverings of an affine chart if restriction to finite coverings by affine charts
+  is injective.
+* `AlgebraicGeometry.Space.SmallEtale.isSheafFor_affine_of_isSheafFor_fppf`: the sheaf condition for
+  coverings by affine charts follows from that for coverings whose schemes are a flat covering.
+* `AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel_of_fppf`: the restriction
+  of the sections of a cokernel of presheaves to a finite flat covering by affine charts is
+  injective.
+* `AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel`: the restriction of the
+  sections of a cokernel of presheaves to a finite covering by affine charts is injective.
+* `AlgebraicGeometry.Space.SmallEtale.injective_map_cokernel_of_isAffineOver`: the statement of
+  `injective_map_of_isPresheafCokernel` for the cokernel in presheaves of modules.
+* `AlgebraicGeometry.Space.SmallEtale.isSheafFor_cokernel_affine_of_isSheafFor_fppf`: the statement
+  of `isSheafFor_affine_of_isSheafFor_fppf` for the cokernel in presheaves of modules.
 
 ## References
 
 * [Stacks Project, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 06WN](https://stacks.math.columbia.edu/tag/06WN)
 -/
 
 @[expose] public section
@@ -128,90 +51,59 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace SmallEtale
 
+/-- The scheme of a chart over `V`. -/
+local notation "Sch(" W ")" =>
+  Functor.obj (BigFppfOver.toScheme B S hS)
+    (Functor.obj (SmallEtale.toOver B S hS F) (Over.left W :))
+
 section Slice
 
 variable (hF : IsAlgebraicSpace B S hS F) {V : (smallEtaleRingedSite B S hS F hF).C}
 
 /-! ### The rings of the overlaps of a covering family as a pushout -/
 
-/-- **The ring of global functions on a fibre product of two objects of a slice of the small étale
-site whose underlying schemes are affine, over an object whose underlying scheme is affine, is the
-tensor product of the rings of global functions of the two factors over that of the object they
-lie over.**
-
-The square of underlying schemes is a fibre product square
-(`AlgebraicGeometry.Space.SmallEtale.isPullback_toScheme_of_isPullback`), so
-`AlgebraicGeometry.algebra_isPushout_appTop_of_isPullback` applies to it.
-
-This is the pushout form of
-`AlgebraicGeometry.Space.SmallEtale.exists_ringEquivTensorGamma_of_isPullback`, which returns the
-same identification as a ring isomorphism together with its two values on pure tensors.  The
-pushout form is what the degree-two term of an Amitsur complex is matched against, where the
-tensor product of the two rings of the members has to be recognised *as* the ring of the overlap
-rather than compared with it.
-
-As everywhere here the algebra structures are the consumer's own, identified with the maps of
-global functions by hypothesis. -/
+/-- The ring of a fibre product of affine charts is the pushout of their rings. -/
 theorem algebra_isPushout_gamma_of_isPullback {W Y D Pb : Over V}
     {fst : Pb ⟶ Y} {snd : Pb ⟶ D} {f : Y ⟶ W} {g : D ⟶ W} (h : IsPullback fst snd f g)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj W.left)))
-    (hY : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Y.left)))
-    (hD : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj D.left)))
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Y.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj D.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Y.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj D.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    [Algebra Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    [IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Y.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    [IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj D.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤)]
-    (hf : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Y.left), ⊤) =
+    (hW : IsAffine Sch(W))
+    (hY : IsAffine Sch(Y))
+    (hD : IsAffine Sch(D))
+    [Algebra Γ(Sch(W), ⊤)
+      Γ(Sch(Y), ⊤)]
+    [Algebra Γ(Sch(W), ⊤)
+      Γ(Sch(D), ⊤)]
+    [Algebra Γ(Sch(Y), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    [Algebra Γ(Sch(D), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    [Algebra Γ(Sch(W), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    [IsScalarTower Γ(Sch(W), ⊤)
+      Γ(Sch(Y), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    [IsScalarTower Γ(Sch(W), ⊤)
+      Γ(Sch(D), ⊤)
+      Γ(Sch(Pb), ⊤)]
+    (hf : algebraMap Γ(Sch(W), ⊤)
+        Γ(Sch(Y), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map f.left)).appTop.hom)
-    (hg : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj D.left), ⊤) =
+    (hg : algebraMap Γ(Sch(W), ⊤)
+        Γ(Sch(D), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map g.left)).appTop.hom)
-    (hfst : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Y.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) =
+    (hfst : algebraMap Γ(Sch(Y), ⊤)
+        Γ(Sch(Pb), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map fst.left)).appTop.hom)
-    (hsnd : algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj D.left), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) =
+    (hsnd : algebraMap Γ(Sch(D), ⊤)
+        Γ(Sch(Pb), ⊤) =
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map snd.left)).appTop.hom) :
-    Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Y.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj D.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Pb.left), ⊤) :=
+    Algebra.IsPushout Γ(Sch(W), ⊤)
+      Γ(Sch(Y), ⊤)
+      Γ(Sch(D), ⊤)
+      Γ(Sch(Pb), ⊤) :=
   have _ := hW
   have _ := hY
   have _ := hD
@@ -220,62 +112,31 @@ theorem algebra_isPushout_gamma_of_isPullback {W Y D Pb : Over V}
 
 /-! ### Finite affine flat refinements of a covering sieve -/
 
-/-- **A covering sieve of an object of a slice of the small étale site whose underlying scheme is
-affine contains a finite family of objects with affine underlying scheme which is inside the sieve,
-covering, and flat in schemes.**
-
-This is `AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le_over` with the
-object covered given as an object of the slice rather than as a morphism of charts, and with the
-objects of the site spelled through the projection of
-`AlgebraicGeometry.Space.smallEtaleRingedSite`, which is the spelling the sheaves of modules on the
-slice are indexed by.  The two spellings are definitionally equal; restating is what keeps the
-whole of the argument below inside one of them, so that instance search, which does not unfold the
-projection, succeeds throughout. -/
+/-- Every covering sieve of an affine chart over `V` contains a finite covering by affine charts. -/
 theorem exists_finite_affine_ofArrows_le_over (Z : Over V)
-    (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left)))
+    (hZ : IsAffine Sch(Z))
     (T : Sieve Z) (hT : T ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z) :
     ∃ (k : ℕ) (Y : Fin k → Over V) (g : ∀ i, Y i ⟶ Z),
-      (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left))) ∧ (∀ i, T (g i)) ∧
+      (∀ i, IsAffine Sch(Y i)) ∧ (∀ i, T (g i)) ∧
         Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z ∧
         Presieve.ofArrows
-            (fun i ↦ (BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS F).obj (Y i).left))
+            (fun i ↦ Sch(Y i))
             (fun i ↦ (BigFppfOver.toScheme B S hS).map
               ((SmallEtale.toOver B S hS F).map (g i).left)) ∈
-          Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj Z.left)) :=
+          Scheme.fppfPrecoverage Sch(Z) :=
   exists_finite_affine_etale_ofArrows_le_over B S hS F Z.hom hZ T hT
 
 /-! ### Separatedness and the sheaf condition at the objects with affine underlying scheme -/
 
-/-- **Separatedness of a presheaf for every covering sieve of an object of a slice of the small
-étale site whose underlying scheme is affine follows from injectivity of restriction to the members
-of the finite covering families of objects with affine underlying scheme.**
-
-A covering sieve of such an object contains a finite covering family of objects with affine
-underlying scheme, by
-`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le_over`;
-separatedness for a family of arrows of a sieve gives separatedness for the sieve
-(`CategoryTheory.Presheaf.isSeparatedFor_of_exists_isSeparatedFor_le`); and separatedness for a
-family of arrows is injectivity of restriction to its members
-(`CategoryTheory.Presieve.isSeparatedFor_ofArrows_of_injective`).
-
-This is the form in which separatedness of a presheaf cokernel is proved: there are no sieves and
-no topology left in the hypothesis, only injectivity of a restriction map between the sections over
-two objects with affine underlying scheme, which is what a base-change comparison along a flat
-covering family supplies. -/
+/-- A presheaf is separated for the coverings of an affine chart if restriction to finite coverings
+by affine charts is injective. -/
 theorem isSeparatedFor_affine_of_injective_map (G : (Over V)ᵒᵖ ⥤ Type z)
-    (hinj : ∀ Z : Over V, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left)) →
+    (hinj : ∀ Z : Over V, IsAffine Sch(Z) →
       ∀ (k : ℕ) (Y : Fin k → Over V) (g : ∀ i, Y i ⟶ Z),
-        (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left))) →
+        (∀ i, IsAffine Sch(Y i)) →
         Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z →
           Function.Injective fun s : G.obj (op Z) ↦ fun i ↦ G.map (g i).op s)
-    (Z : Over V) (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left)))
+    (Z : Over V) (hZ : IsAffine Sch(Z))
     (T : Sieve Z) (hT : T ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z) :
     Presieve.IsSeparatedFor G (T : Presieve Z) := by
   obtain ⟨k, Y, g, hYaff, hgT, hgcov, -⟩ :=
@@ -283,46 +144,24 @@ theorem isSeparatedFor_affine_of_injective_map (G : (Over V)ᵒᵖ ⥤ Type z)
   exact Presheaf.isSeparatedFor_of_exists_isSeparatedFor_le G T g hgT
     (Presieve.isSeparatedFor_ofArrows_of_injective g (hinj Z hZ k Y g hYaff hgcov))
 
-/-- **The sheaf condition for a covering family of objects of a slice of the small étale site with
-affine underlying scheme follows from the sheaf condition for the finite covering families whose
-image in schemes is a flat covering family**, given separatedness of the presheaf for the covering
-sieves of the objects with affine underlying scheme.
-
-The separatedness is what makes the reduction go, and without it the reduction is false: the
-amalgamation the flat case produces over the refinement
-(`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le_over`) restricts
-correctly along the arrows of the refinement, which are not the arrows of the given family.  What
-repairs that is that the restriction of the amalgamation along a member of the given family, and
-the section the family assigns to that member, agree after restriction along every arrow of the
-pullback along that member of the sieve generated by the refinement; that pullback is a covering
-sieve of an object with affine underlying scheme, and separatedness there identifies the two.
-Uniqueness of the amalgamation is separatedness at the object covered.
-
-The given family is not assumed flat, and indeed a finite covering family of objects with affine
-underlying scheme of the small étale site need not consist of flat morphisms of schemes: the
-morphisms of the site are étale over the base, not over each other. -/
+/-- The sheaf condition for coverings by affine charts follows from that for coverings whose schemes
+are a flat covering. -/
 theorem isSheafFor_affine_of_isSheafFor_fppf (G : (Over V)ᵒᵖ ⥤ Type z)
-    (hsep : ∀ Z : Over V, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left)) →
+    (hsep : ∀ Z : Over V, IsAffine Sch(Z) →
       ∀ T : Sieve Z, T ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z →
         Presieve.IsSeparatedFor G (T : Presieve Z))
-    (W : Over V) (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj W.left)))
+    (W : Over V) (hW : IsAffine Sch(W))
     (hfppf : ∀ (k : ℕ) (Y' : Fin k → Over V) (g' : ∀ j, Y' j ⟶ W),
-      (∀ j, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y' j).left))) →
+      (∀ j, IsAffine Sch(Y' j)) →
       Sieve.ofArrows Y' g' ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) W →
       Presieve.ofArrows
-          (fun j ↦ (BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj (Y' j).left))
+          (fun j ↦ Sch(Y' j))
           (fun j ↦ (BigFppfOver.toScheme B S hS).map
             ((SmallEtale.toOver B S hS F).map (g' j).left)) ∈
-        Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj W.left)) →
+        Scheme.fppfPrecoverage Sch(W) →
         Presieve.IsSheafFor G (Presieve.ofArrows Y' g'))
     {ιi : Type*} (Y : ιi → Over V) (g : ∀ i, Y i ⟶ W)
-    (hY : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left)))
+    (hY : ∀ i, IsAffine Sch(Y i))
     (hcov : Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) W) :
     Presieve.IsSheafFor G (Presieve.ofArrows Y g) := by
   have mc : ∀ {U U' U'' : Over V} (α : U ⟶ U') (β : U' ⟶ U'') (t : G.obj (op U'')),
@@ -341,28 +180,44 @@ theorem isSheafFor_affine_of_isSheafFor_fppf (G : (Over V)ᵒᵖ ⥤ Type z)
     exact hs (σ j₁) (σ j₂) Z₀ (k₁ ≫ hh j₁) (k₂ ≫ hh j₂) hcc
   obtain ⟨t, ht, -⟩ := (Presieve.isSheafFor_arrows_iff ..).1
     (hfppf k Y' g' hY'aff hcov' hfp) _ hs'
-  have key : ∀ i, G.map (g i).op t = s i := by
-    intro i
+  have key (i) : G.map (g i).op t = s i := by
     refine (hsep (Y i) (hY i) ((Sieve.ofArrows Y' g').pullback (g i))
-      (((smallEtaleRingedSite B S hS F hF).J.over V).pullback_stable _ hcov')).ext ?_
-    intro Z₀ f hf
+      (((smallEtaleRingedSite B S hS F hF).J.over V).pullback_stable _ hcov')).ext fun Z₀ f hf ↦ ?_
     obtain ⟨j, c, hc⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hf
     have hcomp : (c ≫ hh j) ≫ g (σ j) = f ≫ g i := by
       rw [Category.assoc, ← hfac j, ← hc]
     have h1 : G.map f.op (G.map (g i).op t) = G.map (c ≫ hh j).op (s (σ j)) := by
       rw [mc f (g i) t, hc, ← mc c (g' j) t, ht j, mc c (hh j) (s (σ j))]
     rw [h1, hs (σ j) i Z₀ (c ≫ hh j) f hcomp]
-  refine ⟨t, key, ?_⟩
-  change ∀ t' : G.obj (op W), (∀ i, G.map (g i).op t' = s i) → t' = t
-  intro t' ht'
-  refine (hsep W hW (Sieve.ofArrows Y g) hcov).ext ?_
-  intro Z₀ f hf
+  refine ⟨t, key, fun t' (ht' : ∀ i, G.map (g i).op t' = s i) ↦ ?_⟩
+  refine (hsep W hW (Sieve.ofArrows Y g) hcov).ext fun Z₀ f hf ↦ ?_
   obtain ⟨i, b, hb⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hf
   rw [hb, ← mc b (g i) t', ← mc b (g i) t, ht' i, key i]
 
 end Slice
 
-/-! ### Injectivity of restriction on the sections of a presheaf cokernel -/
+/-! ### The sections of a cokernel of presheaves over affine charts -/
+
+section Gamma
+
+variable (hF : IsAlgebraicSpace B S hS F) {V : (smallEtaleRingedSite B S hS F hF).C}
+
+/-- The regular functions of a chart `Z` as an algebra over those of `W`, for a morphism `Z ⟶ W`. -/
+abbrev gammaAlgebra {Z W : Over V} (h : Z ⟶ W) : Algebra Γ(Sch(W), ⊤) Γ(Sch(Z), ⊤) :=
+  RingHom.toAlgebra
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map h.left)).appTop.hom
+
+/-- The sections of a presheaf of modules over a chart as a module over the regular functions. -/
+abbrev gammaModule (M : PresheafOfModules.{t}
+      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V).obj)
+    (Z : Over V) : Module Γ(Sch(Z), ⊤) (M.obj (op Z)) :=
+  inferInstanceAs (Module
+    ((((DCAG.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS F hF).O)).over V).obj.obj (op Z)) (M.obj (op Z)))
+
+end Gamma
+
+/-! ### Injectivity of restriction -/
 
 section Injectivity
 
@@ -381,132 +236,70 @@ variable (hF : IsAlgebraicSpace B S hS F) {V : (smallEtaleRingedSite B S hS F hF
   (a : Q ⟶ P) (π : P.val ⟶ N) (hπ : PresheafOfModules.IsPresheafCokernel a.val π)
 
 include κ ι hQ hP hπ in
-/-- **Restriction to the members of a finite family of objects with affine underlying scheme whose
-image in schemes is a flat covering family is injective on the sections of the presheaf cokernel of
-a presentation over an object with affine underlying scheme.**
-
-Member by member the sections of the presheaf cokernel over a member are the base change of its
-sections over the object covered
-(`SheafOfModules.exists_baseChangeEquiv_of_isPresheafCokernel`, with the four bases supplied by
-`AlgebraicGeometry.Space.SmallEtale.tautBasisOfIsAffineCoeffs`); the product of the rings of global
-functions on the members is faithfully flat over the ring of global functions on the object covered
-(`AlgebraicGeometry.Space.SmallEtale.faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage`); and
-`PresheafOfModules.injective_map_of_forall_injective_baseChange` combines the two.
-
-Neither a coproduct of the family inside the site nor the first cohomology of anything occurs:
-what replaces the coproduct is the finite product of the rings of global functions. -/
-theorem injective_map_of_isPresheafCokernel_of_fppf {ιi : Type*} [Finite ιi] (Z : Over V)
-    (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left)))
-    (Y : ιi → Over V) (g : ∀ i, Y i ⟶ Z)
-    (hY : ∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left)))
-    (hfppf : Presieve.ofArrows
-        (fun i ↦ (BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left))
-        (fun i ↦ (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS F).map (g i).left)) ∈
-      Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left))) :
-    Function.Injective fun n : N.obj (op Z) ↦ fun i ↦ N.map (g i).op n := by
-  let alg : ∀ i, Algebra Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤) := fun i ↦
-    RingHom.toAlgebra ((BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS F).map (g i).left)).appTop.hom
-  have hff : Module.FaithfullyFlat Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-      (∀ i, Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)) :=
-    faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage B S hS F Y g hZ hY hfppf fun _ ↦ rfl
+/-- The sections of a cokernel of presheaves over an affine chart `Z ⟶ W` are the base change of
+those over the affine chart `W`. -/
+theorem exists_gammaBaseChangeEquiv {Z W : Over V} (h : Z ⟶ W) (hW : IsAffine Sch(W))
+    (hZ : IsAffine Sch(Z)) :
+    let _ := gammaAlgebra B S hS F hF h
+    let _ := gammaModule B S hS F hF N W
+    let _ := gammaModule B S hS F hF N Z
+    ∃ e : Γ(Sch(Z), ⊤) ⊗[Γ(Sch(W), ⊤)] N.obj (op W) ≃ₗ[Γ(Sch(Z), ⊤)] N.obj (op Z),
+      ∀ n, e ((1 : Γ(Sch(Z), ⊤)) ⊗ₜ n) = N.restrictₛₗ h.op n := by
+  intro _ _ _
   let R := ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V
-  let mZ : ∀ M : PresheafOfModules.{max t u} R.obj,
-      Module Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left), ⊤) (M.obj (op Z)) := fun M ↦
-    inferInstanceAs (Module (R.obj.obj (op Z)) (M.obj (op Z)))
-  let mY : ∀ (M : PresheafOfModules.{max t u} R.obj) i,
-      Module Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤) (M.obj (op (Y i))) := fun M i ↦
-    inferInstanceAs (Module (R.obj.obj (op (Y i))) (M.obj (op (Y i))))
-  let mY' : ∀ (M : PresheafOfModules.{max t u} R.obj) i,
-      Module Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left), ⊤) (M.obj (op (Y i))) := fun M i ↦
-    Module.compHom _ (algebraMap Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤))
-  have tw : ∀ (M : PresheafOfModules.{max t u} R.obj) i,
-      IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤) (M.obj (op (Y i))) :=
-    fun _ _ ↦ IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  have hall : ∀ i, ∃ e : Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)
-      ⊗[Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)] (N.obj (op Z))
-      ≃ₗ[Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)] (N.obj (op (Y i))),
-      ∀ n, e ((1 : Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)) ⊗ₜ n)
-        = N.restrictₛₗ (g i).op n := fun i ↦
-    SheafOfModules.exists_baseChangeEquiv_of_isPresheafCokernel (N := N) κ ι (g i)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤)
-      (tautBasisOfIsAffineCoeffs B S hS F hF κ hQ Z hZ
-        (sectionRingEquivGamma B S hS F hF Z) (fun _ _ ↦ rfl))
-      (tautBasisOfIsAffineCoeffs B S hS F hF κ hQ (Y i) (hY i)
-        (sectionRingEquivGamma B S hS F hF (Y i)) (fun _ _ ↦ rfl))
-      (tautBasisOfIsAffineCoeffs B S hS F hF ι hP Z hZ
-        (sectionRingEquivGamma B S hS F hF Z) (fun _ _ ↦ rfl))
-      (tautBasisOfIsAffineCoeffs B S hS F hF ι hP (Y i) (hY i)
-        (sectionRingEquivGamma B S hS F hF (Y i)) (fun _ _ ↦ rfl))
-      (fun k ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF κ hQ Z hZ _ _ k)
-      (fun k ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF κ hQ (Y i) (hY i) _ _ k)
-      (fun j ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF ι hP Z hZ _ _ j)
-      (fun j ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF ι hP (Y i) (hY i) _ _ j)
-      { toFun := fun q ↦ Q.val.map (g i).op q
-        map_add' := map_add (Q.val.map (g i).op).hom
-        map_smul' := fun c q ↦ (Q.val.map_smul (g i).op c q).symm ▸ rfl }
-      (fun _ ↦ rfl)
-      { toFun := fun q ↦ P.val.map (g i).op q
-        map_add' := map_add (P.val.map (g i).op).hom
-        map_smul' := fun c q ↦ (P.val.map_smul (g i).op c q).symm ▸ rfl }
-      (fun _ ↦ rfl)
-      { toFun := fun n ↦ N.map (g i).op n
-        map_add' := map_add (N.map (g i).op).hom
-        map_smul' := fun c n ↦ (N.map_smul (g i).op c n).symm ▸ rfl }
-      (fun _ ↦ rfl) a π hπ
-      (a.val.app (op Z)).hom (fun _ ↦ rfl)
-      (π.app (op Z)).hom (fun _ ↦ rfl)
-      (a.val.app (op (Y i))).hom (fun _ ↦ rfl)
-      (π.app (op (Y i))).hom (fun _ ↦ rfl)
-  choose e he using hall
-  exact PresheafOfModules.injective_map_of_forall_injective_baseChange g
-    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj Z.left), ⊤)
-    (fun i ↦ Γ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj (Y i).left), ⊤))
-    (fun i ↦ (e i).toLinearMap.toAddMonoidHom) (fun i ↦ (e i).injective) he
+  let _ : ∀ (M : PresheafOfModules.{max t u} R.obj) (X : Over V),
+      Module Γ(Sch(X), ⊤) (M.obj (op X)) := gammaModule B S hS F hF
+  let _ : ∀ M : PresheafOfModules.{max t u} R.obj, Module Γ(Sch(W), ⊤) (M.obj (op Z)) :=
+    fun M ↦ Module.compHom _ (algebraMap Γ(Sch(W), ⊤) Γ(Sch(Z), ⊤))
+  have _ : ∀ M : PresheafOfModules.{max t u} R.obj,
+      IsScalarTower Γ(Sch(W), ⊤) Γ(Sch(Z), ⊤) (M.obj (op Z)) :=
+    fun _ ↦ IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  let r : ∀ M : PresheafOfModules.{max t u} R.obj,
+      M.obj (op W) →ₗ[Γ(Sch(W), ⊤)] M.obj (op Z) := fun M ↦
+    { toFun := fun c ↦ M.map h.op c
+      map_add' := map_add (M.map h.op).hom
+      map_smul' := fun c u ↦ (M.map_smul h.op c u).symm ▸ rfl }
+  let bQ := fun X hX ↦ tautBasisOfIsAffineCoeffs B S hS F hF κ hQ X hX
+    (sectionRingEquivGamma B S hS F hF X) (fun _ _ ↦ rfl)
+  let bP := fun X hX ↦ tautBasisOfIsAffineCoeffs B S hS F hF ι hP X hX
+    (sectionRingEquivGamma B S hS F hF X) (fun _ _ ↦ rfl)
+  have hbQ := fun X hX ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF κ hQ X hX
+    (sectionRingEquivGamma B S hS F hF X) (fun _ _ ↦ rfl)
+  have hbP := fun X hX ↦ tautBasisOfIsAffineCoeffs_apply B S hS F hF ι hP X hX
+    (sectionRingEquivGamma B S hS F hF X) (fun _ _ ↦ rfl)
+  exact SheafOfModules.exists_baseChangeEquiv_of_isPresheafCokernel (N := N) κ ι h Γ(Sch(W), ⊤)
+    Γ(Sch(Z), ⊤) (bQ W hW) (bQ Z hZ) (bP W hW) (bP Z hZ) (hbQ W hW) (hbQ Z hZ) (hbP W hW)
+    (hbP Z hZ) (r Q.val) (fun _ ↦ rfl) (r P.val) (fun _ ↦ rfl) (r N) (fun _ ↦ rfl) a π hπ
+    (a.val.app (op W)).hom (fun _ ↦ rfl) (π.app (op W)).hom (fun _ ↦ rfl)
+    (a.val.app (op Z)).hom (fun _ ↦ rfl) (π.app (op Z)).hom (fun _ ↦ rfl)
 
 include κ ι hQ hP hπ in
-/-- **Restriction to the members of a covering family of an object with affine underlying scheme is
-injective on the sections of the presheaf cokernel of a presentation.**  Neither affineness nor
-flatness of the members is assumed.
+/-- The restriction of the sections of a cokernel of presheaves to a finite flat covering by affine
+charts is injective. -/
+theorem injective_map_of_isPresheafCokernel_of_fppf {ιi : Type*} [Finite ιi] (Z : Over V)
+    (hZ : IsAffine Sch(Z))
+    (Y : ιi → Over V) (g : ∀ i, Y i ⟶ Z)
+    (hY : ∀ i, IsAffine Sch(Y i))
+    (hfppf : Presieve.ofArrows
+        (fun i ↦ Sch(Y i))
+        (fun i ↦ (BigFppfOver.toScheme B S hS).map
+          ((SmallEtale.toOver B S hS F).map (g i).left)) ∈
+      Scheme.fppfPrecoverage Sch(Z)) :
+    Function.Injective fun n : N.obj (op Z) ↦ fun i ↦ N.map (g i).op n := by
+  let _ : ∀ i, Algebra Γ(Sch(Z), ⊤) Γ(Sch(Y i), ⊤) := fun i ↦ gammaAlgebra B S hS F hF (g i)
+  have := faithfullyFlat_pi_gamma_of_ofArrows_mem_fppfPrecoverage B S hS F Y g hZ hY hfppf
+    fun _ ↦ rfl
+  let _ : ∀ X : Over V, Module Γ(Sch(X), ⊤) (N.obj (op X)) := gammaModule B S hS F hF N
+  choose e he using fun i ↦ exists_gammaBaseChangeEquiv B S hS F hF κ ι hQ hP a π hπ (g i) hZ (hY i)
+  exact PresheafOfModules.injective_map_of_forall_injective_baseChange g Γ(Sch(Z), ⊤)
+    (fun i ↦ Γ(Sch(Y i), ⊤)) (fun i ↦ (e i).toLinearMap.toAddMonoidHom)
+    (fun i ↦ (e i).injective) he
 
-A covering sieve of such an object contains a finite family of objects with affine underlying
-scheme whose image in schemes is a flat covering family
-(`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le_over`), for which
-`AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel_of_fppf` applies; and every
-member of that refinement factors through a member of the given family, so a section whose
-restrictions along the given family agree has agreeing restrictions along the refinement.
-
-One refinement suffices, in contrast to the fppf site: a morphism of the small étale site is étale,
-hence flat, so the refinement by objects with affine underlying scheme is a flat family of schemes
-at the same time, and there is no second step. -/
+include κ ι hQ hP hπ in
+/-- The restriction of the sections of a cokernel of presheaves to a finite covering by affine
+charts is injective. -/
 theorem injective_map_of_isPresheafCokernel (Z : Over V)
-    (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj Z.left)))
+    (hZ : IsAffine Sch(Z))
     {ιi : Type*} (Y : ιi → Over V) (g : ∀ i, Y i ⟶ Z)
     (hcov : Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z) :
     Function.Injective fun n : N.obj (op Z) ↦ fun i ↦ N.map (g i).op n := by
@@ -540,21 +333,12 @@ variable (hF : IsAlgebraicSpace B S hS F) {V : (smallEtaleRingedSite B S hS F hF
   (hQ : IsColimit (Cofan.mk Q κ)) (hP : IsColimit (Cofan.mk P ι)) (a : Q ⟶ P)
 
 include κ ι hQ hP in
-/-- **Restriction to the members of a finite covering family of objects with affine underlying
-scheme is injective on the sections, over an object with affine underlying scheme, of the cokernel
-of a presenting morphism computed in presheaves of modules.**
-
-This is `AlgebraicGeometry.Space.SmallEtale.injective_map_of_isPresheafCokernel` for the
-categorical cokernel, whose projection has the required property by
-`PresheafOfModules.isPresheafCokernel_cokernelπ`.  It is stated in the shape the surjectivity
-criterion asks for it: no sieve and no topology occurs beyond membership of one covering family,
-and affineness of the members, which the refinement supplies for itself, is not used. -/
+/-- The statement of `injective_map_of_isPresheafCokernel` for the cokernel in presheaves of
+modules. -/
 theorem injective_map_cokernel_of_isAffineOver :
-    ∀ Z : Over V, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj Z.left)) →
+    ∀ Z : Over V, IsAffine Sch(Z) →
       ∀ (k : ℕ) (Y : Fin k → Over V) (g : ∀ i, Y i ⟶ Z),
-        (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj (Y i).left))) →
+        (∀ i, IsAffine Sch(Y i)) →
         Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) Z →
           Function.Injective fun s : (cokernel a.val).obj (op Z) ↦
             fun i ↦ (cokernel a.val).map (g i).op s :=
@@ -563,40 +347,23 @@ theorem injective_map_cokernel_of_isAffineOver :
       (PresheafOfModules.isPresheafCokernel_cokernelπ a.val) Z hZ Y g hcov
 
 include κ ι hQ hP in
-/-- **The sheaf condition for the cokernel of a presenting morphism computed in presheaves of
-modules, for an arbitrary finite covering family of objects with affine underlying scheme, reduces
-to the case of a family which is flat in schemes.**
-
-This is `AlgebraicGeometry.Space.SmallEtale.isSheafFor_affine_of_isSheafFor_fppf` for that presheaf
-cokernel, whose separatedness hypothesis at the objects with affine underlying scheme is discharged
-by `AlgebraicGeometry.Space.SmallEtale.isSeparatedFor_affine_of_injective_map` from
-`AlgebraicGeometry.Space.SmallEtale.injective_map_cokernel_of_isAffineOver`.
-
-So the whole of what the cokernel step of a global presentation still asks for is the sheaf
-condition for one finite covering family of objects with affine underlying scheme whose image in
-schemes is a flat covering family, which is what
-`PresheafOfModules.isSheafFor_ofArrows_of_amitsurDiff₀` computes from the Amitsur complex of the
-product of the rings of global functions on the members. -/
+/-- The statement of `isSheafFor_affine_of_isSheafFor_fppf` for the cokernel in presheaves of
+modules. -/
 theorem isSheafFor_cokernel_affine_of_isSheafFor_fppf (W : Over V)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS F).obj W.left)))
+    (hW : IsAffine Sch(W))
     (hfppf : ∀ (k : ℕ) (Y' : Fin k → Over V) (g' : ∀ j, Y' j ⟶ W),
-      (∀ j, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y' j).left))) →
+      (∀ j, IsAffine Sch(Y' j)) →
       Sieve.ofArrows Y' g' ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) W →
       Presieve.ofArrows
-          (fun j ↦ (BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj (Y' j).left))
+          (fun j ↦ Sch(Y' j))
           (fun j ↦ (BigFppfOver.toScheme B S hS).map
             ((SmallEtale.toOver B S hS F).map (g' j).left)) ∈
-        Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS F).obj W.left)) →
+        Scheme.fppfPrecoverage Sch(W) →
         Presieve.IsSheafFor
           ((cokernel a.val).presheaf ⋙ CategoryTheory.forget AddCommGrpCat.{max t u})
           (Presieve.ofArrows Y' g')) :
     ∀ (k : ℕ) (Y : Fin k → Over V) (g : ∀ i, Y i ⟶ W),
-      (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (Y i).left))) →
+      (∀ i, IsAffine Sch(Y i)) →
       Sieve.ofArrows Y g ∈ ((smallEtaleRingedSite B S hS F hF).J.over V) W →
         Presieve.IsSheafFor
           ((cokernel a.val).presheaf ⋙ CategoryTheory.forget AddCommGrpCat.{max t u})

@@ -2,39 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationGeneration/GeometryCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleTopos
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquare
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSumEffective
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcomp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.RingTheory.Noetherian.Nilpotent
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.Schemes.IdealSheafComapMul
 
 /-!
-# Charts factoring through an étale morphism, and the covering of an elementary square
-
-Let `g : Z ⟶ W` be an étale morphism of algebraic spaces and `T` an étale chart of `W`.  A point
-of the scheme of `T` whose image in `W` lies in the image of `g` is hit by a chart `T' ⟶ T` of
-`W` admitting a morphism to the postcomposition of a chart of `Z`: take a surjective étale chart
-`c` of `Z`, and for `T'` the representable fibre product of `T` with `c` over `W`.
-
-For an elementary distinguished square `(U ⊆ W, f : V ⟶ W)` every point of `W` lies on `U` or in
-the image of `f` (a point outside `U` lies on the reduced closed complement, over which `f` is an
-isomorphism), so the pointwise criterion
-`AlgebraicGeometry.Space.SmallEtale.mem_topology_iff_exists_mem_range` makes the sieve of the
-charts factoring through `U` or through `V` covering.
+# Charts through an étale morphism, and the points of an elementary square
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_hom_smallEtalePostcomp_of_mem_range`: the chart through an
-  étale morphism hitting a given point.
-* `AlgebraicGeometry.Space.mem_range_or_mem_range_of_isElementaryDistinguishedSquare`: the
-  points of the ambient space of a square lie on the open subspace or in the image of the étale
-  member.
+* `AlgebraicGeometry.Space.exists_hom_smallEtalePostcomp_of_mem_range`: let `g : Z ⟶ W` be étale and
+  `x` a point of a chart of `W` over the image of `g`; then a chart through `x` factors through a
+  chart of `Z`.
+* `AlgebraicGeometry.Space.mem_range_or_mem_range_of_isElementaryDistinguishedSquare`: the two
+  members of an elementary distinguished square cover the points of the space.
 -/
 
 @[expose] public section
@@ -47,10 +46,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A chart through an étale morphism hitting a point.**  For an étale `g : Z ⟶ W` of
-algebraic spaces, an étale chart `T` of `W` and a point `x` of the scheme of `T` whose image in
-`W` is in the image of `g`, some chart `T' ⟶ T` hitting `x` admits a morphism to the
-postcomposition of a chart of `Z`. -/
+/-- Let `g : Z ⟶ W` be an étale morphism of algebraic spaces, `T` an étale chart of `W` and `x` a
+point of `T` over the image of `g`. Then there is a morphism of charts `T' ⟶ T` with `x` in its
+image and a morphism from `T'` to a chart of `Z`, seen as a chart of `W`. -/
 theorem exists_hom_smallEtalePostcomp_of_mem_range {W Z : AlgebraicSpaces B S hS} (g : Z ⟶ W)
     (hg : IsEtale B S hS g.hom) (T : SmallEtale B S hS W.1)
     (x : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj T))
@@ -90,10 +88,8 @@ theorem exists_hom_smallEtalePostcomp_of_mem_range {W Z : AlgebraicSpaces B S hS
   rw [← h1]
   exact (pointsEquivScheme B S hS T.1.left).apply_symm_apply x
 
-/-- **The points of an elementary distinguished square.**  Every point of the ambient space
-lies on the open subspace or in the image of the étale member: a point outside the open
-subspace lies on the reduced closed complement, over which the étale member is an
-isomorphism. -/
+/-- Every point of the ambient space of an elementary distinguished square lies in the open subspace
+or in the image of the étale morphism. -/
 theorem mem_range_or_mem_range_of_isElementaryDistinguishedSquare
     {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hW : IsAlgebraicSpace B S hS W) (U : Subfunctor W) (f : V ⟶ W)
@@ -115,5 +111,3 @@ theorem mem_range_or_mem_range_of_isElementaryDistinguishedSquare
     rw [← pointsMap_comp_apply, ← Subfunctor.fromPreimage_ι, pointsMap_comp_apply, hp]
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleBaseChangeChartIdentification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,92 +14,25 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePush
 /-!
 # The base change map of a square, on the chart sections of the base-changed charts
 
-Let
-
-```
-X' --i--> X
-|f'       |f
-Y' --g--> Y
-```
-
-be a commutative square of algebraic spaces over a scheme `S` contained in a big fppf site `B`,
-with `f` and `f'` representable, let `K` be an `𝒪_X`-module and let `d` be a diagram of étale
-scheme charts over `g`.  Base change of charts turns `d` into the square of charts of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ModuleBaseChangeChartSquare.lean`,
-whose diagram over `i`
-is `AlgebraicGeometry.Space.chartDiagramOfSquare`.  This file assembles the pieces out of which
-the two sides of the chartwise identification of the base change map `g^*f_*K ⟶ f'_*(i^*K)` are
-built: **both sides are chart components of the two composite direct images around the square**,
-one along `i ≫ f` and one along `f' ≫ g`, and the file writes each of them in that form.
-
-Nothing is assumed of `K`, and the square is only required to commute.
+Let `f' ≫ g = g' ≫ f` be a commutative square of algebraic spaces with `f : X ⟶ Y`, `g : Y' ⟶ Y`,
+and let `K` be an `𝒪_X`-module. For a diagram `d` of charts over `g`, with base change `i` of its
+charts, the base change map `g^*f_*K ⟶ f'_*g'^*K` is computed on the sections `s` of `f_*K` over the
+chart `d.V`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.modulePushforwardSquareComparison_eq` and
   `AlgebraicGeometry.Space.modulePushforwardSquareComparison_app`: the comparison of the two
-  composite direct images around the square, as an equation between natural transformations and
-  at a module.
-* `AlgebraicGeometry.Space.modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv`: the
-  morphism of `𝒪_Y`-modules the base change map is built from, factored through the direct image
-  along `i ≫ f` and the transport along the equality of the two composites.
-* `AlgebraicGeometry.Space.counitApp_smallBaseChangeDiagram_comp`: the chart component along
-  `f'` at the base-changed chart of `d.U`, after the chart component along `g` at `d`, as the
-  chart component along `f' ≫ g` at the composite chart diagram.
-* `AlgebraicGeometry.Space.counitApp_chartDiagramOfSquare_comp`: the chart component along
-  `i ≫ f` at the composite of the diagram of the chart square and the base-changed chart of
-  `d.V`, as the chart component along `f` at the latter followed by the one along `i` at the
-  former.
-* `AlgebraicGeometry.Space.counitApp_chartDiagramOfSquare_unit`: that composite, applied to the
-  direct image along `f` of the unit of the Stacks 03D7 adjunction of `i`, **is the unit section
-  along `i` at the chart square** of the chart component along `f`.
-* `Space.counitApp_smallBaseChangeDiagram_comp_eq_counitApp_chartDiagramOfSquare_comp`:
-  the two sides meet.  The chart component along `f' ≫ g` at the left composite chart diagram,
-  read after the transport along the commutativity of the square, is the chart component along
-  `i ≫ f` at the right composite chart diagram.
-* `AlgebraicGeometry.Space.counitApp_val_app_moduleBaseChangeMap_modulePullbackUnitSection`:
-  **the chartwise identification of the base change map.**  The chart component along `f'` at
-  the base-changed chart of `d.U`, applied to the value of the base change map on the unit
-  section of a section `s` of `f_*K` over `d.V`, is the unit section along `i` at the chart
-  square of the chart component along `f` at the base-changed chart of `d.V`, applied to `s`.
-  Nothing is assumed: the square is only required to commute, `K` carries no hypothesis and the
-  two charts are arbitrary.
-
-## Implementation notes
-
-Every equation here is stated at the smallest type that carries it, and in particular the
-unfolding of `AlgebraicGeometry.Space.modulePushforwardSquareComparison` is stated between
-*natural transformations* and only then evaluated at a module by `congrArg`: asked for directly
-at a component, the same `rfl` makes the kernel take the component of the comparison apart,
-which it cannot do inside its budget.  For the same reason the morphisms the base change map
-factors through are composed, and their composites simplified, at the level of morphisms of
-modules.
-
-The two chart components of each side are glued by
-`AlgebraicGeometry.Space.modulePushforwardCounitApp_comp`, whose own two conversions are what
-`AlgebraicGeometry.Space.modulePushforwardHomFMap_app_mk` supplies: that equation is stated at a
-chart diagram given **unbundled**, by its two charts and its vertical morphism, which is what
-makes the two spellings of the middle chart comparable under a rigid head.  The transport
-between the two composite chart diagrams — one over `i ≫ f`, one over `f' ≫ g` — is
-`AlgebraicGeometry.Space.modulePushforwardCounitApp_congr`, whose two inputs are the
-commutativity of the square and the commutativity
-`AlgebraicGeometry.Space.baseChangeChartSquareMap_snd` of the chart square.
-
-**The two legs of the chartwise identification are stated with the comparison morphisms they
-compose as bare variables**,
-`AlgebraicGeometry.Space.counitApp_val_app_moduleBaseChangeMap_of_eq_comp` and
-`AlgebraicGeometry.Space.counitApp_chartDiagramOfSquare_comp_of_eq_comp`, with the
-factorisation they satisfy as a hypothesis.  That is what makes them affordable, and it is the
-one shape in which they are: the step each performs is reading a composite of morphisms of
-modules on a section, which is `AlgebraicGeometry.Space.val_app_apply_of_eq_comp`, a `rfl` at
-bare variables; instantiated at the component of the comparison of Stacks 03LU and at the
-transport `eqToHom` of the two composite direct images, the same conversion is a `whnf` timeout,
-because the unifier then unfolds the sheaf of modules of the comparison.  With the morphisms
-carried as variables every use is a substitution into a statement already checked, and the
-assembly supplies them at the concrete comparison together with the two factorisations, which
-are equations between *morphisms* and cost nothing.
-
-Nothing here raises a compiler limit or disables a linter.
+  composite direct images around the square, as a natural transformation and at a module.
+* `AlgebraicGeometry.Space.modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv`: a
+  factorization, through the direct image along `i ≫ f`, of the morphism of `𝒪_Y`-modules that
+  defines the base change map.
+* `AlgebraicGeometry.Space.counitApp_smallBaseChangeDiagram_comp` and
+  `AlgebraicGeometry.Space.counitApp_chartDiagramOfSquare_comp`: the chart components along `f' ≫ g`
+  and along `i ≫ f` as composites of chart components.
+* `AlgebraicGeometry.Space.counitApp_val_app_moduleBaseChangeMap_modulePullbackUnitSection`: the
+  base change map sends the unit section of `s` to the section whose chart component along `f'` is
+  the unit section along `i` of the chart component of `s` along `f`.
 
 ## References
 
@@ -120,10 +53,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' Y Y' : AlgebraicSpaces B S hS} (i : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
 
-/-- **A morphism of modules which factors reads on a section as the second factor applied to the
-value of the first.**  All three morphisms are variables and the factorisation is a hypothesis,
-so every use is a substitution into a statement already checked; see the implementation notes
-for why that matters here. -/
+/-- If a morphism of sheaves of modules is a composite `a ≫ b`, then its value at a section is the
+value of `b` at the value of `a`. -/
 theorem val_app_apply_of_eq_comp {Z : AlgebraicSpaces B S hS}
     {P Q R : Modules.{u, u} B S hS Z.1 Z.2} {m : P ⟶ R} (β : P ⟶ Q) (c : Q ⟶ R)
     (h : m = β ≫ c) (V : SmallEtale B S hS Z.1) (w : P.val.obj (op V)) :
@@ -132,14 +63,7 @@ theorem val_app_apply_of_eq_comp {Z : AlgebraicSpaces B S hS}
 
 /-! ### The comparison of the two composite direct images around the square -/
 
-/-- **The comparison of the two composite direct images around a commutative square.**  It is
-the comparison of Stacks 03LU for `i` then `f`, then the transport along the equality of the two
-composites, then the inverse of the comparison for `f'` then `g`: that is its definition, stated
-so that it can be used as an equation rather than unfolded by unification.
-
-Stating it at the natural transformations, and not at one of their components, is what makes it
-usable at all: asking for the same `rfl` at a component makes the kernel take the component of
-the comparison apart, which it cannot do inside its budget. -/
+/-- The comparison of the two composite direct images around a commutative square. -/
 theorem modulePushforwardSquareComparison_eq (comm : i ≫ f = f' ≫ g) :
     modulePushforwardSquareComparison B S hS i f' f g comm =
       (modulePushforwardCompIso B S hS i f).hom ≫
@@ -172,9 +96,9 @@ theorem modulePushforwardSquareComparison_app (comm : i ≫ f = f' ≫ g)
 
 variable (K : Modules.{u, u} B S hS X.1 X.2)
 
-/-- **The morphism of `𝒪_Y`-modules `f_*K ⟶ (i ≫ f)_*(i^*K)` the base change map is built
-from**: the direct image along `f` of the unit of the Stacks 03D7 adjunction of `i`, followed by
-the comparison of Stacks 03LU for `i` then `f`. -/
+/-- The direct image along `f` of the unit `K ⟶ i_*i^*K`, followed by the comparison of the two
+composite direct images around the square, factors through `(i ≫ f)_*(i^*K)` and the comparisons of
+Stacks 03LU. -/
 theorem modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv
     (comm : i ≫ f = f' ≫ g) :
     ((modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS i).unit.app K) ≫
@@ -190,10 +114,7 @@ theorem modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv
     ((modulePullback B S hS i).obj K)]
   simp only [Category.assoc]
 
-/-- The unit section along `i`, unfolded: the chart component of the direct image along `i`
-applied to the unit of the Stacks 03D7 adjunction.  This is the definition of
-`AlgebraicGeometry.Space.modulePullbackUnitSection`, stated so that it can be used as an
-equation rather than unfolded by unification. -/
+/-- The unit section along `i` is the chart component of the value of the unit of `i^* ⊣ i_*`. -/
 theorem modulePullbackUnitSection_eq_counitApp (q : ChartDiagram B S hS X'.1 X.1 i.hom)
     (y : K.val.obj (op q.V)) :
     modulePullbackUnitSection B S hS i K q y =
@@ -206,10 +127,9 @@ variable (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable f'.hom)
     (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
 
-/-- **The left-hand side of the identification as a chart component of `(f' ≫ g)_*`.**  The
-chart component along `f'` at the base-changed chart of `d.U`, after the chart component along
-`g` at `d`, is the chart component along `f' ≫ g` at the composite chart diagram, up to the
-inverse of the comparison of Stacks 03LU. -/
+/-- The chart component along `g` at `d` followed by the chart component along `f'` at the
+base-changed chart of `d.U` is the chart component along `f' ≫ g` at the composite chart diagram, up
+to the comparison of Stacks 03LU. -/
 theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.1 X'.2)
     (σ : ((modulePushforward B S hS (f' ≫ g)).obj N).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f' N (smallBaseChangeDiagram f' hf' d.U)
@@ -223,10 +143,9 @@ theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.1 X'
     (smallBaseChangeDiagram f' hf' d.U).g d.g
     (smallBaseChangeDiagram f' hf' d.U).comm d.comm N σ).symm
 
-/-- **The right-hand side of the identification as a chart component of `(i ≫ f)_*`.**  The
-chart component along `i ≫ f` at the composite of the diagram of the chart square and the
+/-- The chart component along `i ≫ f` at the composite of the diagram of the chart square and the
 base-changed chart of `d.V` is the chart component along `f` at the latter followed by the chart
-component along `i` at the former, up to the inverse of the comparison of Stacks 03LU. -/
+component along `i` at the former, up to the comparison of Stacks 03LU. -/
 theorem counitApp_chartDiagramOfSquare_comp (comm : i ≫ f = f' ≫ g)
     (ζ : ((modulePushforward B S hS (i ≫ f)).obj
       ((modulePullback B S hS i).obj K)).val.obj (op d.V)) :
@@ -251,11 +170,9 @@ theorem counitApp_chartDiagramOfSquare_comp (comm : i ≫ f = f' ≫ g)
     (chartDiagramOfSquare B S hS i f' f g hf hf' d comm).comm
     (smallBaseChangeDiagram f hf d.V).comm ((modulePullback B S hS i).obj K) ζ
 
-/-- **The unit section along `i` at the chart square, from the chart component along `f` at the
-base-changed chart.**  Naturality
-`AlgebraicGeometry.Space.modulePushforwardCounitApp_map_mk` of the chart component in the module,
-applied to the unit of the Stacks 03D7 adjunction of `i`, followed by the definition of the unit
-section. -/
+/-- For a section `s` of `f_*K` over `d.V`, the chart components along `f` and then along `i` of the
+image of `s` under the unit `K ⟶ i_*i^*K` give the unit section along `i` of the chart component of
+`s` along `f`. -/
 theorem counitApp_chartDiagramOfSquare_unit (comm : i ≫ f = f' ≫ g)
     (s : ((modulePushforward B S hS f).obj K).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS i ((modulePullback B S hS i).obj K)
@@ -285,20 +202,11 @@ theorem counitApp_chartDiagramOfSquare_unit (comm : i ≫ f = f' ≫ g)
       (modulePushforwardCounitApp B S hS f K
         (smallBaseChangeDiagram f hf d.V) s)).symm
 
-
 /-! ### The junction of the two sides, and the chartwise identification -/
 
-/-- **The two sides of the identification meet.**  The chart component along `f' ≫ g` at the
-composite of the base-changed chart of `d.U` and `d`, read after the transport along the
-commutativity of the square, is the chart component along `i ≫ f` at the composite of the
-diagram of the chart square and the base-changed chart of `d.V`.
-
-The two composite chart diagrams have the same chart of `X'` — the base change of `d.U` along
-`f'` is the upper chart of both — and the same chart of `Y`, namely `d.V`; their vertical
-morphisms of schemes are the two ways around the chart square, and those agree by
-`AlgebraicGeometry.Space.baseChangeChartSquareMap_snd`.  So this is
-`AlgebraicGeometry.Space.modulePushforwardCounitApp_congr` at the commutativity of the square
-and at that equality, and nothing else. -/
+/-- The chart component along `f' ≫ g` at the composite of the base-changed chart of `d.U` and `d`,
+after the transport along the commutativity of the square, is the chart component along `i ≫ f` at
+the composite of the diagram of the chart square and the base-changed chart of `d.V`. -/
 theorem counitApp_smallBaseChangeDiagram_comp_eq_counitApp_chartDiagramOfSquare_comp
     (comm : i ≫ f = f' ≫ g) (N : Modules.{u, u} B S hS X'.1 X'.2)
     (ζ : ((modulePushforward B S hS (i ≫ f)).obj N).val.obj (op d.V)) :
@@ -316,14 +224,8 @@ theorem counitApp_smallBaseChangeDiagram_comp_eq_counitApp_chartDiagramOfSquare_
   modulePushforwardCounitApp_congr B S hS comm N
     (baseChangeChartSquareMap_snd B S hS i f' f g hf hf' d comm) _ _ ζ
 
-/-- **The left-hand side of the chartwise identification, read on a unit section.**  The chart
-component along `f'` at the base-changed chart of `d.U`, applied to the value of the base change
-map on the unit section of `s`, is the chart component along `f' ≫ g` at the left composite
-chart diagram, applied to the section the two upper factors produce from `s`.
-
-The two upper factors `a` and `e` of the morphism the base change map is built from are
-variables and the factorisation is the hypothesis `hfac`; the assembly below supplies them at
-the comparison of Stacks 03LU and at the transport of the two composite direct images. -/
+/-- The chart component along `f'` of the value of the base change map at a unit section, when the
+morphism that defines the base change map is a composite `a ≫ e`. -/
 theorem counitApp_val_app_moduleBaseChangeMap_of_eq_comp (comm : i ≫ f = f' ≫ g)
     (a : (modulePushforward B S hS f).obj K ⟶
       (modulePushforward B S hS (i ≫ f)).obj ((modulePullback B S hS i).obj K))
@@ -353,14 +255,8 @@ theorem counitApp_val_app_moduleBaseChangeMap_of_eq_comp (comm : i ≫ f = f' �
   exact counitApp_smallBaseChangeDiagram_comp B S hS f' g hf' d
     ((modulePullback B S hS i).obj K) (e.val.app (op d.V) (a.val.app (op d.V) s))
 
-/-- **The right-hand side of the chartwise identification, read on a unit section.**  The chart
-component along `i ≫ f` at the right composite chart diagram, applied to the section the upper
-factor produces from `s`, is the unit section along `i` at the chart square of the chart
-component along `f` at the base-changed chart of `d.V`, applied to `s`.
-
-The upper factor `a` is a variable and the factorisation it satisfies — that followed by the
-inverse of the comparison of Stacks 03LU it is the direct image along `f` of the unit along
-`i` — is the hypothesis `hfac`. -/
+/-- The unit section along `i` of the chart component of a section of `f_*K` along `f`, when the
+unit composed with the comparison of direct images is a composite with first factor `a`. -/
 theorem counitApp_chartDiagramOfSquare_comp_of_eq_comp (comm : i ≫ f = f' ≫ g)
     (a : (modulePushforward B S hS f).obj K ⟶
       (modulePushforward B S hS (i ≫ f)).obj ((modulePullback B S hS i).obj K))
@@ -384,24 +280,9 @@ theorem counitApp_chartDiagramOfSquare_comp_of_eq_comp (comm : i ≫ f = f' ≫ 
       hfac d.V s]
   exact counitApp_chartDiagramOfSquare_unit B S hS i f' f g K hf hf' d comm s
 
-/-- **The chartwise identification of the base change map of a commutative square.**  On the
-chart of `Y'` of a commuting diagram `d` of étale scheme charts over `g`, the base change map
-`g^*f_*K ⟶ f'_*(i^*K)` carries the unit section of a section `s` of `f_*K` over `d.V` to the
-section of `f'_*(i^*K)` whose chart component along `f'` at the base-changed chart of `d.U` is
-the unit section along `i`, at the diagram of the chart square, of the chart component along `f`
-at the base-changed chart of `d.V` applied to `s`.
-
-Nothing is assumed: the square is only required to commute, `K` carries no quasi-coherence
-hypothesis, no morphism of the square carries one beyond the representability of `f` and `f'`
-which the base-changed charts need, and the two charts are arbitrary.
-
-Both sides are chart components of the two composite direct images around the square, by
-`AlgebraicGeometry.Space.counitApp_val_app_moduleBaseChangeMap_of_eq_comp` and
-`AlgebraicGeometry.Space.counitApp_chartDiagramOfSquare_comp_of_eq_comp`, and those two meet at
-`Space.counitApp_smallBaseChangeDiagram_comp_eq_counitApp_chartDiagramOfSquare_comp`.
-The two factorisations supplied are
-`AlgebraicGeometry.Space.modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv`
-reassociated, and the comparison of Stacks 03LU followed by its inverse. -/
+/-- The base change map of a commutative square on charts: for a section `s` of `f_*K` over `d.V`,
+the chart component along `f'` of the value of the base change map at the unit section of `s` along
+`g` is the unit section along `i` of the chart component of `s` along `f`. -/
 theorem counitApp_val_app_moduleBaseChangeMap_modulePullbackUnitSection
     (comm : i ≫ f = f' ≫ g)
     (s : ((modulePushforward B S hS f).obj K).val.obj (op d.V)) :
@@ -438,5 +319,3 @@ theorem counitApp_val_app_moduleBaseChangeMap_modulePullbackUnitSection
       (counitApp_chartDiagramOfSquare_comp_of_eq_comp B S hS i f' f g K hf hf' d comm _ hR s))
 
 end AlgebraicGeometry.Space
-
-end

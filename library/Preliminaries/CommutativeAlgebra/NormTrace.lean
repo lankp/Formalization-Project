@@ -12,7 +12,6 @@ public import Mathlib.RingTheory.Norm.Transitivity
 public import Mathlib.RingTheory.TensorProduct.IsBaseChangeFree
 public import Mathlib.RingTheory.Trace.Defs
 public import Mathlib.LinearAlgebra.Dimension.Free
-import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
 import Preliminaries.CommutativeAlgebra.Ideal.Quotient.Operations
 import Mathlib.LinearAlgebra.Charpoly.Basic
 import Mathlib.RingTheory.AdjoinRoot

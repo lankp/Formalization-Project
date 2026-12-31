@@ -2,31 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/KunnethLowDegree/PointPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AcyclicCoveringComputesDerivedSections
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.FlasqueComplexDerivedSections
 public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
-# Cohomology of a module pushed forward from a point
+# Cohomology of the direct image from a point
 
-Let `x : Spec K ⟶ X` be a morphism from the spectrum of a field. Every sheaf on the one-point
-space `Spec K` is flasque, hence so is its direct image along `x`; a flasque module has vanishing
-higher cohomology ([Stacks, Tag 09SY]). So `Hⁱ(X, x_* N) = 0` for `i > 0`, and more generally for
-the direct image along any morphism factoring through `x`.
+For a field `K`, a morphism `x : Spec K ⟶ X` and a module `N` on `Spec K`, the module `x_* N` is
+flasque, and `Hⁱ(X, x_* N) = 0` for `i > 0`.
 
 ## Main results
 
-* `DCAG.KunnethLowDegree.isFlasque_pushforward_of_spec_field`: `x_* N` is flasque.
-* `DCAG.KunnethLowDegree.isZero_H_pushforward_of_spec_field`: `Hⁱ(X, x_* N) = 0` for `i > 0`.
-* `DCAG.KunnethLowDegree.isZero_H_pushforward_pushforward_of_comp_eq`: the same for
-  `π_* i_* N` when `i ≫ π` factors through `x`.
+* `isFlasque_pushforward_of_spec_field`: the direct image is flasque.
+* `isZero_H_pushforward_of_spec_field`: its higher cohomology is zero.
+* `isZero_H_pushforward_pushforward_of_comp_eq`: the case of a morphism that factors through `x`.
 
 ## References
 
-* [Stacks Project, Tag 09SY](https://stacks.math.columbia.edu/tag/09SY)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 09SY
 -/
 
 @[expose] public noncomputable section
@@ -39,7 +37,7 @@ namespace DCAG.KunnethLowDegree
 
 variable {K : Type u} [Field K] {X : Scheme.{u}} (x : Spec (.of K) ⟶ X)
 
-/-- An open subset of the spectrum of a field is empty or everything. -/
+/-- An open of the spectrum of a field is empty or the whole space. -/
 theorem opens_spec_field_eq_bot_or_eq_top (V : (Spec (.of K)).Opens) : V = ⊥ ∨ V = ⊤ := by
   by_cases h : (V : Set (Spec (.of K))).Nonempty
   · right
@@ -50,10 +48,9 @@ theorem opens_spec_field_eq_bot_or_eq_top (V : (Spec (.of K)).Opens) : V = ⊥ �
   · left
     ext z
     simp only [Opens.coe_bot, Set.mem_empty_iff_false, iff_false]
-    exact fun hz => h ⟨z, hz⟩
+    exact fun hz ↦ h ⟨z, hz⟩
 
-/-- **The direct image of a module along a morphism out of the spectrum of a field is
-flasque.** -/
+/-- The direct image of a module along a morphism from the spectrum of a field is flasque. -/
 theorem isFlasque_pushforward_of_spec_field (N : (Spec (.of K)).Modules) :
     TopCat.Sheaf.IsFlasque
       ((SheafOfModules.toSheaf X.ringCatSheaf).obj ((Scheme.Modules.pushforward x).obj N)) where
@@ -74,14 +71,13 @@ theorem isFlasque_pushforward_of_spec_field (N : (Spec (.of K)).Modules) :
         infer_instance
       infer_instance
 
-/-- **The higher cohomology of a module pushed forward from a point vanishes.** -/
+/-- The higher cohomology of the direct image of a module on the spectrum of a field is zero. -/
 theorem isZero_H_pushforward_of_spec_field (N : (Spec (.of K)).Modules) (i : ℕ) (hi : 0 < i) :
     IsZero (((moduleGlobalSections X).rightDerived i).obj ((Scheme.Modules.pushforward x).obj N)) :=
   DCAG.Cech.Flasque.isZero_rightDerived_evaluation_of_isFlasque X.toTopCat X.ringCatSheaf ⊤ _
     (isFlasque_pushforward_of_spec_field x N) i hi
 
-/-- **The higher cohomology of a module pushed forward along a morphism factoring through a point
-vanishes**: if `i ≫ π = g ≫ x` with `x` out of the spectrum of a field, then
+/-- Let `i ≫ π = g ≫ x` for a morphism `x` from the spectrum of a field.  Then
 `Hⁿ(X, π_* i_* N) = 0` for `n > 0`. -/
 theorem isZero_H_pushforward_pushforward_of_comp_eq {Z T : Scheme.{u}} (i : Z ⟶ T) (π : T ⟶ X)
     (g : Z ⟶ Spec (.of K)) (h : i ≫ π = g ≫ x) (N : Z.Modules) (n : ℕ) (hn : 0 < n) :
@@ -94,5 +90,3 @@ theorem isZero_H_pushforward_pushforward_of_comp_eq {Z T : Scheme.{u}} (i : Z �
         ((Scheme.Modules.pushforwardComp g x).app N).symm))
 
 end DCAG.KunnethLowDegree
-
-end

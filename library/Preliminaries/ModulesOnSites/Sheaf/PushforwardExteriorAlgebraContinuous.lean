@@ -2,44 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardExteriorAlgebraContinuous.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExteriorAlgebra
+public import Preliminaries.ModulesOnSites.Sheaf.SliceExteriorAlgebra
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PushforwardSheafifyLocallyBijective
 
 /-!
-# The pushforward of an exterior algebra along a continuous functor of sites
-
-Let `Φ : Cs ⥤ Ct` be a continuous functor of sites and `A` an exterior algebra of a sheaf of
-modules `M` over `Ct`. If pushforward along `Φ` commutes with the sheafification of the
-sectionwise exterior powers of `M`, that is, if the comparison
-`DCAG.SheafOfModules.PushforwardSheafification.pushforwardSheafifyHom` is invertible at each of
-them, then the pushforward `Φ_*A` is an exterior algebra of `Φ_*M`. The hypothesis holds when `Φ`
-is cocontinuous (`DCAG.SheafOfModules.PushforwardSheafification.isIso_pushforwardSheafifyHom`).
-
-## Main definitions
-
-* `SheafOfModules.ContinuousPushforward.pushforwardGen`: the degree-one generator of `Φ_*A`.
-* `SheafOfModules.ContinuousPushforward.sectionwiseExtPowPushforwardIso`: the sheafified
-  sectionwise exterior power of `Φ_*M` over `Cs` is the pushforward of the one of `M` over `Ct`,
-  given the invertibility of the sheafification comparison.
-* `SheafOfModules.ContinuousPushforward.exteriorPushforwardIso`: the degreewise isomorphism
-  between `Φ_*A` and any exterior algebra of `Φ_*M`.
-
-## Main results
-
-* `SheafOfModules.ContinuousPushforward.exteriorDescSq_pushforward_app`: the comparison
-  homomorphism over the source site is the pushforward of the one over the target site.
-* `SheafOfModules.ContinuousPushforward.isExteriorAlgebra_pushforward`: the pushforward of an
-  exterior algebra of `M` is an exterior algebra of `Φ_*M`, for any continuous `Φ` along which
-  the sheafification comparison of every sectionwise exterior power of `M` is invertible.
+# The direct image of an exterior algebra along a functor of sites
 
 ## References
 
 * [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 0BR0](https://stacks.math.columbia.edu/tag/0BR0)
 -/
 
 @[expose] public section
@@ -67,7 +44,7 @@ variable {Cs : Type u} [Category.{v} Cs] {Ct : Type u'} [Category.{v'} Ct]
   (A : GradedAlgebra.{w, w} (toRingCat Jt Osharp)) (gen : M ⟶ A.piece 1)
   (hgen : GradedAlgebra.SquareZero gen)
 
-/-- The degree-one generator pushed forward along `Φ`. -/
+/-- The restriction of the generator `gen` along `Φ`. -/
 noncomputable def pushforwardGen :
     (sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj M ⟶
       (GradedAlgebra.pushforwardAlg.{w, w} Js Φ A).piece 1 :=
@@ -77,28 +54,24 @@ omit [Js.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Jt.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Jt AddCommGrpCat.{w}]
   [Js.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Js AddCommGrpCat.{w}] in
 include hgen in
-/-- The pushforward of a square-zero degree-one generator is square-zero. -/
+/-- The values of `pushforwardGen` square to zero. -/
 theorem squareZero_pushforwardGen :
     GradedAlgebra.SquareZero (pushforwardGen.{w} Js Φ M A gen) :=
-  fun V x => hgen (Φ.op.obj V) x
+  fun V x ↦ hgen (Φ.op.obj V) x
 
-/-- Pushforward along `Φ` in the two spellings, as an isomorphism. It is the identity: the two
-functors are equal (`sitePushforward_eq_presheafPushforwardFunctor`). -/
+/-- The two restrictions of presheaves of modules along `Φ` agree. -/
 noncomputable def pushforwardRestrictIso (P : PresheafOfModules.{w} (toRingCat Jt Osharp).obj) :
     (sitePushforward Φ (O := Osharp.obj)).obj P ≅
       (presheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj P := Iso.refl _
 
-/-- The isomorphism between the presheaf of sectionwise exterior powers of the pushforward of
-`M` and the pushforward, along `presheafPushforwardFunctor`, of the presheaf of sectionwise
-exterior powers of `M`. -/
+/-- The exterior powers of the restriction of `M` are the restrictions of those of `M`, on
+presheaves. -/
 noncomputable def extPowPushforwardPresheafIso (n : ℕ) :=
   (extPowPushforwardIso (O := Osharp.obj) Φ n M.val).symm ≪≫
     pushforwardRestrictIso.{w} Js Φ (Osharp := Osharp) (extPow n M.val)
 
-/-- Pushforward along `Φ` commutes with the sheafified sectionwise exterior power in degree `n`,
-as soon as the comparison `DCAG.SheafOfModules.PushforwardSheafification.pushforwardSheafifyHom`
-of the sheafification of the pushforward with the pushforward of the sheafification is
-invertible at the `n`-th sectionwise exterior power of `M`. -/
+/-- The exterior powers of the restriction of `M` are the restrictions of those of `M`, if
+sheafification commutes with the restriction of `⋀^n M`. -/
 noncomputable def sectionwiseExtPowPushforwardIso (n : ℕ)
     [IsIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))] :=
   (PresheafOfModules.sheafification.{w}
@@ -107,7 +80,7 @@ noncomputable def sectionwiseExtPowPushforwardIso (n : ℕ)
     asIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))
 
 omit [Js.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- `sectionwiseExtPowPushforwardIso` acts on sections as the composite of its two legs. -/
+/-- `sectionwiseExtPowPushforwardIso` on sections. -/
 theorem sectionwiseExtPowPushforwardIso_hom_val_app (n : ℕ)
     [IsIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))] (V : Csᵒᵖ)
     (x : ((PresheafOfModules.sheafification.{w}
@@ -121,9 +94,7 @@ theorem sectionwiseExtPowPushforwardIso_hom_val_app (n : ℕ)
             (extPowPushforwardPresheafIso.{w} Js Φ M n).hom).val.app V x) := rfl
 
 omit [Js.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- The comparison morphism `pushforwardSheafifyHom` carries the image of a local section over
-`V` under the sheafification unit over `Cs` to the image of the same section over `Φ V` under the
-sheafification unit over `Ct`. -/
+/-- `pushforwardSheafifyHom` respects the units of sheafification. -/
 theorem pushforwardSheafifyHom_sheafifyUnit (P : PresheafOfModules.{w} (toRingCat Jt Osharp).obj)
     (V : Csᵒᵖ)
     (y : ((presheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj P).obj V) :
@@ -141,9 +112,7 @@ theorem pushforwardSheafifyHom_sheafifyUnit (P : PresheafOfModules.{w} (toRingCa
     (pushforwardUnit.{w} Js Φ (toRingCat Jt Osharp) P) V y
 
 omit [Js.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- `sectionwiseExtPowPushforwardIso` carries the unit-image of a local section of the
-sectionwise exterior power over an object `V` of the source site to the unit-image of the
-corresponding section over `Φ V`. -/
+/-- `sectionwiseExtPowPushforwardIso` respects the units of sheafification. -/
 theorem sectionwiseExtPowPushforwardIso_hom_sheafifyUnit (n : ℕ)
     [IsIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))] (V : Csᵒᵖ)
     (z : (extPow (O := Φ.op ⋙ Osharp.obj) n
@@ -155,7 +124,7 @@ theorem sectionwiseExtPowPushforwardIso_hom_sheafifyUnit (n : ℕ)
       Hom.app (sheafifyUnit (𝟙 (toRingCat Jt Osharp).obj) (extPow n M.val)) (Φ.op.obj V)
         (Hom.app (extPowPushforwardPresheafIso.{w} Js Φ M n).hom V z) := by
   refine Eq.trans (sectionwiseExtPowPushforwardIso_hom_val_app.{w} Js Φ M n V _) ?_
-  refine Eq.trans (congrArg (fun t =>
+  refine Eq.trans (congrArg (fun t ↦
     (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val)).val.app V t)
     (PresheafOfModules.unit_naturality_apply
       (R₀ := (pushforwardRingSheaf Js Φ (toRingCat Jt Osharp)).obj)
@@ -168,8 +137,7 @@ theorem sectionwiseExtPowPushforwardIso_hom_sheafifyUnit (n : ℕ)
 omit [Js.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Jt.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Jt AddCommGrpCat.{w}]
   [Js.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify Js AddCommGrpCat.{w}] in
-/-- The ordered product of degree-one sections in the pushed-forward graded algebra is the
-ordered product in `A` over the image of the object under `Φ`. -/
+/-- The product of sections of degree one in the restriction of `A` is that in `A`. -/
 theorem homogeneousProd_pushforward (V : Csᵒᵖ) (n : ℕ)
     (z : Fin n → ((GradedAlgebra.pushforwardAlg.{w, w} Js Φ A).piece 1).val.obj V) :
     DCAG.GradedAlgebra.homogeneousProd.{v, u, w, w}
@@ -180,14 +148,12 @@ theorem homogeneousProd_pushforward (V : Csᵒᵖ) (n : ℕ)
   induction n with
   | zero => rfl
   | succ n ih =>
-      exact congrArg (fun y => (A.mul (n : ℤ) 1).app (Φ.op.obj V) y
-        (z (Fin.last n))) (ih fun i => z i.castSucc)
+      exact congrArg (fun y ↦ (A.mul (n : ℤ) 1).app (Φ.op.obj V) y
+        (z (Fin.last n))) (ih fun i ↦ z i.castSucc)
 
 include hgen in
-/-- In every degree `n` at which the sheafification comparison of the sectionwise exterior power
-is invertible, the comparison homomorphism `exteriorDescSq` over the source site is
-`sectionwiseExtPowPushforwardIso` followed by the pushforward of the comparison homomorphism
-over the target site. -/
+/-- The homomorphism from the exterior algebra of the restriction of `M` to the restriction of `A`
+is `sectionwiseExtPowPushforwardIso` in degree `n`. -/
 theorem exteriorDescSq_pushforward_app (n : ℕ)
     [IsIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))] :
     (exteriorDescSq (J := Js)
@@ -200,8 +166,8 @@ theorem exteriorDescSq_pushforward_app (n : ℕ)
         (sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).map
           ((exteriorDescSq M A gen hgen).app (n : ℤ)) := by
   refine PresheafOfModules.sheafification_hom_ext
-    (PresheafOfModules.hom_ext fun V => ModuleCat.hom_ext ?_)
-  refine ExteriorAlgebra.powExtₛₗ fun s => ?_
+    (PresheafOfModules.hom_ext fun V ↦ ModuleCat.hom_ext ?_)
+  refine ExteriorAlgebra.powExtₛₗ fun s ↦ ?_
   have hL := exteriorDescSq_sheafifyUnit_ιMulti (J := Js)
     (Osharp := _root_.DCAG.SheafOfModules.pushforwardCommRingSheaf Js Φ (Osharp := Osharp))
     ((sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj M)
@@ -211,7 +177,7 @@ theorem exteriorDescSq_pushforward_app (n : ℕ)
     (exteriorPower.ιMulti _ n s)
   have hR2 := exteriorDescSq_sheafifyUnit_ιMulti M A gen hgen n (Φ.op.obj V) s
   refine Eq.trans hL (Eq.symm ?_)
-  refine Eq.trans (congrArg (fun z =>
+  refine Eq.trans (congrArg (fun z ↦
     ((sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).map
       ((exteriorDescSq M A gen hgen).app (n : ℤ))).val.app V z) hR) ?_
   exact Eq.trans hR2 (homogeneousProd_pushforward.{w} Js Φ A V n _).symm
@@ -236,9 +202,8 @@ variable {Cs : Type u} [Category.{v} Cs] {Ct : Type u'} [Category.{v'} Ct]
   [∀ n : ℕ, IsIso (pushforwardSheafifyHom.{w} Js Φ (toRingCat Jt Osharp) (extPow n M.val))]
 
 include hA in
-/-- The comparison homomorphism `exteriorDescSq` over the source site is invertible in every
-degree, when the sheafification comparison of every sectionwise exterior power of `M` is
-invertible. -/
+/-- If sheafification commutes with the restriction of the `⋀^n M`, then the homomorphism from the
+exterior algebra of the restriction of `M` to the restriction of `A` is an isomorphism. -/
 theorem isIso_exteriorDescSq_pushforward_app (n : ℤ) :
     IsIso ((exteriorDescSq (J := Js)
       (Osharp := _root_.DCAG.SheafOfModules.pushforwardCommRingSheaf Js Φ (Osharp := Osharp))
@@ -265,10 +230,8 @@ theorem isIso_exteriorDescSq_pushforward_app (n : ℤ) :
         (exteriorPieceIso M A gen hA (m : ℤ))).isIso_hom)
 
 include hA in
-/-- The pushforward of an exterior algebra `A` of `M` along a continuous functor of sites `Φ` is
-an exterior algebra of the pushforward of `M`, on the pushed-forward generator, as soon as the
-comparison `DCAG.SheafOfModules.PushforwardSheafification.pushforwardSheafifyHom` is
-invertible at every sectionwise exterior power of `M`. -/
+/-- If sheafification commutes with the restriction of the `⋀^n M`, then the restriction of an
+exterior algebra of `M` is one of the restriction of `M`. -/
 theorem isExteriorAlgebra_pushforward :
     GradedAlgebra.IsExteriorAlgebra (GradedAlgebra.pushforwardAlg.{w, w} Js Φ A)
       (pushforwardGen.{w} Js Φ M A gen) := by
@@ -281,7 +244,7 @@ theorem isExteriorAlgebra_pushforward :
       ((sheafPushforwardFunctor.{w} Js Φ (toRingCat Jt Osharp)).obj M).val)
     (e.hom ≫ pushforwardGen.{w} Js Φ M A gen)
     (GradedAlgebra.squareZero_comp _ (squareZero_pushforwardGen.{w} Js Φ M A gen hA.1))
-    (fun n => isIso_exteriorDescSq_pushforward_app.{w} Js Φ M A gen hA n)
+    (fun n ↦ isIso_exteriorDescSq_pushforward_app.{w} Js Φ M A gen hA n)
   have h2 := GradedAlgebra.IsExteriorAlgebra.comp_iso huniv e.inv e.isIso_inv
   rwa [show e.inv ≫ e.hom ≫ pushforwardGen.{w} Js Φ M A gen = _ from
     Iso.inv_hom_id_assoc _ _] at h2
@@ -301,5 +264,3 @@ noncomputable def exteriorPushforwardIso (n : ℤ) :
 end PushforwardUniversal
 
 end SheafOfModules.ContinuousPushforward
-
-end

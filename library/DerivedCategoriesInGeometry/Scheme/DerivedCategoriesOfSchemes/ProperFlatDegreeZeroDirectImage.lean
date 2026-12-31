@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatDegreeZeroDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreOverField
-public import SchemeTheory.CohomologyOfSchemes.LerayAffineBase.Basic
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatRankOpen
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedPushforwardOpenBase
+public import Preliminaries.CohomologyOnSites.DerivedTensor.CanonicalBifunctorComparison
 public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
@@ -22,8 +21,7 @@ Let `π : Y ⟶ T` be a morphism of schemes and `ℱ` an `𝒪_Y`-module whose d
 * if `T` is affine and `π` quasi-compact and quasi-separated, then for `ℱ` quasi-coherent the
   cohomology `Hᵖ(Y, ℱ)` vanishes for `p > 0`.
 
-For `π` proper and `ℱ` of finite presentation and flat over the base, the hypothesis passes to an
-open of the base, by [Stacks, Tag 08FE].
+The hypothesis passes to an open of the base.
 
 ## Main results
 
@@ -37,15 +35,6 @@ open of the base, by [Stacks, Tag 08FE].
 * `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic.nonempty_iso_single_of_isOpenImmersion`:
   restriction of the hypothesis to an open of the base.
 
-## Implementation notes
-
-`Rπ_*ℱ` is computed on Mathlib's chosen injective resolution `J` of `ℱ`, as in
-`AlgebraicGeometry.DerivedFibreOverField.derivedPushforwardModuleIsoResolution` (which is the
-case of a base `Spec K`): `J` is K-injective, so `Rπ_*ℱ ≅ π_*J`, and Mathlib's `ℕ`-indexed
-`Rᵠπ_*` is the homology of `π_*J` too (`DCAG.DerivedIndexing.rightDerivedIsoRes`). The
-vanishing of cohomology over an affine base is the Leray degeneration
-`DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_hdi`.
-
 ## References
 
 * [Stacks Project, Tag 0B9X](https://stacks.math.columbia.edu/tag/0B9X)
@@ -53,14 +42,11 @@ vanishing of cohomology over an affine base is the Leray degeneration
 * [Stacks Project, Tag 01XK](https://stacks.math.columbia.edu/tag/01XK)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open RingedSpaceModuleAdjunction
@@ -75,7 +61,7 @@ namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 attribute [local instance] _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
   _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
 
-/-- **`Rg_*ℱ` is computed on the chosen injective resolution**, for an arbitrary morphism of
+/-- `Rg_*ℱ` is computed on the chosen injective resolution, for an arbitrary morphism of
 schemes `g`. -/
 def derivedPushforwardModuleIsoInjectiveResolution {Y T : Scheme.{u}} (g : Y ⟶ T)
     (F : Y.Modules) :
@@ -96,7 +82,7 @@ def derivedPushforwardModuleIsoInjectiveResolution {Y T : Scheme.{u}} (g : Y ⟶
     (asIso ((derivedPushforwardUnit g.toLRSHom.toShHom).app
       ((HomotopyCategory.quotient _ (.up ℤ)).obj (injectiveResolution F).cochainComplex))).symm
 
-/-- **The higher direct images are the cohomology sheaves of `Rg_*ℱ`.** -/
+/-- The higher direct images are the cohomology sheaves of `Rg_*ℱ`. -/
 def hdiIsoHomologyDerivedPushforwardModule {Y T : Scheme.{u}} (g : Y ⟶ T) (F : Y.Modules)
     (q : ℕ) :
     DCAG.AlgebraicGeometry.LerayAffineBase.hdi g q F ≅
@@ -112,7 +98,7 @@ def hdiIsoHomologyDerivedPushforwardModule {Y T : Scheme.{u}} (g : Y ⟶ T) (F :
 theorem isZero_hdi_of_iso_single {Y T : Scheme.{u}} {g : Y ⟶ T} {F : Y.Modules} {P : T.Modules}
     (e : derivedPushforwardModule g F ≅ (DerivedCategory.singleFunctor T.Modules 0).obj P)
     {q : ℕ} (hq : 0 < q) : IsZero (DCAG.AlgebraicGeometry.LerayAffineBase.hdi g q F) :=
-  (Scheme.Modules.isZero_homologyFunctor_singleFunctor_obj P (by omega)).of_iso
+  (Scheme.Modules.isZero_homologyFunctor_singleFunctor_obj P (by lia)).of_iso
     (hdiIsoHomologyDerivedPushforwardModule g F q ≪≫
       (DerivedCategory.homologyFunctor T.Modules q).mapIso e)
 
@@ -126,7 +112,7 @@ def pushforwardIsoOfIsoSingle {Y T : Scheme.{u}} {g : Y ⟶ T} {F : Y.Modules} {
     (DerivedCategory.homologyFunctor T.Modules 0).mapIso e ≪≫
     (DerivedCategory.singleFunctorCompHomologyFunctorIso T.Modules 0).app P
 
-/-- **No higher cohomology over an affine base.** If `T` is affine, `g` quasi-compact and
+/-- No higher cohomology over an affine base. If `T` is affine, `g` quasi-compact and
 quasi-separated, `ℱ` quasi-coherent and `Rg_*ℱ` a module placed in degree zero, then
 `Hᵖ(Y, ℱ) = 0` for `p > 0`. -/
 theorem subsingleton_rightDerived_of_iso_single {Y T : Scheme.{u}} [IsAffine T] {g : Y ⟶ T}
@@ -136,7 +122,7 @@ theorem subsingleton_rightDerived_of_iso_single {Y T : Scheme.{u}} [IsAffine T] 
     Subsingleton (((AlgebraicGeometry.moduleGlobalSections Y).rightDerived p).obj F) := by
   have h := DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_hdi g 1 F
     (DCAG.AlgebraicGeometry.LerayAffineBase.hasAcyclicDirectImages_of_isAffine g F)
-    (fun q hq _ => isZero_hdi_of_iso_single e hq) p hp hp
+    (fun q hq _ ↦ isZero_hdi_of_iso_single e hq) p hp hp
   exact ModuleCat.subsingleton_of_isZero
     (DCAG.Cohomology.Affine.isZero_rightDerived_evaluation_of_isZero_Hgroup
       (X := Y) (R := Y.ringCatSheaf) ⊤ p F h)
@@ -145,24 +131,24 @@ end AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
 namespace AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
 
-/-- **A module placed in degree zero restricts to an open immersion of the base.** Let `f` be
-proper and of finite presentation and `ℱ` of finite presentation and flat over `S`. If `Rf_*ℱ` is
-a module `P` placed in degree zero, then for an open immersion `g : T ⟶ S` with base change
-`f' : X' ⟶ T`, the derived direct image along `f'` of the pullback of `ℱ` is the restriction of
-`P` to `T` placed in degree zero. -/
+/-- Let `f` be proper and of finite presentation and `ℱ` of finite presentation and flat over `S`.
+If `Rf_*ℱ` is a module `P` placed in degree zero, then for an open immersion `g : T ⟶ S` with base
+change `f' : X' ⟶ T`, the derived direct image along `f'` of the pullback of `ℱ` is the restriction
+of `P` to `T` placed in degree zero. -/
 theorem nonempty_iso_single_of_isOpenImmersion {X S X' T : Scheme.{u}} (f : X ⟶ S) (g : T ⟶ S)
     [IsOpenImmersion g] (f' : X' ⟶ T) (g' : X' ⟶ X) (hsq : IsPullback g' f' f g)
-    (hfp : FinitePresentation f) [IsProper f] (F : X.Modules) (hF : F.IsFinitePresentation)
-    (hflat : IsFlatOver f.toLRSHom.toShHom F) {P : S.Modules}
+    (F : X.Modules) {P : S.Modules}
     (e : derivedPushforwardModule f F ≅ (DerivedCategory.singleFunctor S.Modules 0).obj P) :
     Nonempty (derivedPushforwardModule f' ((Scheme.Modules.pullback g').obj F) ≅
       (DerivedCategory.singleFunctor T.Modules 0).obj
         ((Scheme.Modules.restrictFunctor g).obj P)) := by
-  obtain ⟨e'⟩ := ProperFlatRankOpen.openImmersionBaseChangeDerivedPushforward f g f' g' hsq hfp
-    inferInstance F hF hflat
-  exact ⟨e'.symm ≪≫ (Scheme.Modules.restrictFunctor g).mapDerivedCategory.mapIso e ≪≫
+  have hg' : IsOpenImmersion g' := MorphismProperty.of_isPullback hsq.flip inferInstance
+  let e' := (schemeDerivedPushforward f').mapIso
+    ((DerivedCategory.singleFunctor X'.Modules 0).mapIso
+        ((Scheme.Modules.restrictFunctorIsoPullback g').app F).symm ≪≫
+      (((Scheme.Modules.restrictFunctor g').mapDerivedCategorySingleFunctor 0).app F).symm)
+  exact ⟨e' ≪≫ (schemeDerivedPushforwardRestrictOpenIso f g f' g' hsq _).symm ≪≫
+    (Scheme.Modules.restrictFunctor g).mapDerivedCategory.mapIso e ≪≫
     ((Scheme.Modules.restrictFunctor g).mapDerivedCategorySingleFunctor 0).app P⟩
 
 end AlgebraicGeometry.ProperFlatFibreEulerCharacteristic
-
-end

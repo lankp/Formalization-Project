@@ -2,31 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Modification/InvertibleFiltration.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
+public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Stability
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
-public import SchemeTheory.Divisors.ProjectiveBundle.TautologicalRankTwo
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
 public import SchemeTheory.WeilCohomologyTheories.WeilCohomology.ChernClasses.SplittingPrinciple
 
 /-!
-# Filtrations with invertible quotients after a modification
+# A criterion for a morphism to be birational
 
-On an integral scheme `X` a finite locally free module `ℰ` of rank `r` acquires, after pullback
-along a modification `f : X' ⟶ X`, a filtration of length `r` whose `r` successive quotients are
-invertible `𝒪_{X'}`-modules, provided every finite locally free module of rank at least two on
-an integral scheme admits a `DCAG.Divisors.BundleSplittingDatum`.
+A morphism of irreducible schemes through which a dominant open immersion factors is birational.
 
 ## Main results
 
-* `DCAG.Divisors.isBirational_of_isOpenImmersion_factorization`: a morphism of irreducible
-  schemes which a dominant open immersion factors through is birational.
+* `DCAG.Divisors.isBirational_of_isOpenImmersion_factorization`
 
 ## References
 
@@ -37,13 +34,9 @@ an integral scheme admits a `DCAG.Divisors.BundleSplittingDatum`.
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
 
-open scoped ZeroObject
-
 universe u
 
 namespace DCAG.Divisors
-
-/-! ### Modifications -/
 
 /-- A morphism of irreducible schemes through which a dominant open immersion factors is
 birational. -/
@@ -58,7 +51,7 @@ theorem isBirational_of_isOpenImmersion_factorization
       (genericPoint_spec A).image g.continuous
   have hf : f (genericPoint X) = genericPoint Y := by
     rw [← hmap i, ← hmap j]
-    exact congrArg (fun k : U ⟶ Y => k (genericPoint U)) h
+    exact congrArg (fun k : U ⟶ Y ↦ k (genericPoint U)) h
   refine ⟨?_, ?_⟩
   · rw [genericPoints_eq_singleton, genericPoints_eq_singleton]
     exact Set.bijOn_singleton.mpr hf

@@ -2,40 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackTensorComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackModulesIsoDerivedPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardModulesTransportMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedToposHomIsoTensor
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorTransport
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 
 /-!
-# Stacks 07A4 for algebraic spaces is compatible with composition
+# The derived pullback of a derived tensor product and composition
 
-For morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces, the compositor
-`c : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D carries the isomorphism of Stacks 07A4 for `f ≫ g`
-to `Lf^*` of the one for `g`, followed by the one for `f` and `c` in each tensor factor.
-
-The compositor is the compositor of the morphisms of small étale ringed topoi followed by the
-transport along the 2-isomorphism comparing their composite with the morphism of ringed topoi of
-`f ≫ g`; the first step is `derivedPullbackTensorIso_comp`, the second
-`derivedPullbackTensorIso_transport`, whose input is the compatibility of Stacks 03EL with the
-transport (`pullbackModulesIsoOfNatIso_hom_app_pullbackTensorIso`).
+For a morphism $f$ of algebraic spaces there is an isomorphism $Lf^*(M \otimes^L N) \cong Lf^*M
+\otimes^L Lf^*N$. These isomorphisms are compatible with $Lf^* Lg^* \cong L(g \circ f)^*$ and with
+commutative squares.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`: the compatibility with
+  composition.
+* `AlgebraicGeometry.Space.tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso`: the
+  compatibility with commutative squares.
 
 ## References
 
+* [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory
 open DCAG.Cohomology.DerivedPullbackOfToposHom
@@ -49,12 +51,14 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **Stacks 07A4 for algebraic spaces along the transport in the compositor.** -/
+/-- The isomorphism $Lh^*(M \otimes^L N) \cong Lh^*M \otimes^L Lh^*N$ is compatible with the
+identification of the composite of the morphisms of ringed topoi of $f$ and $g$ with that of $g
+\circ f$. -/
 theorem derivedPullbackTensorIso_pullbackModulesCompTransport (f : X ⟶ Y) (g : Y ⟶ Z) :
     Functor.whiskerLeft (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Z))
           (derivedPullbackIsoOfPullbackModulesIso
             (RingedToposHom.pullbackModulesIsoOfNatIso (smallEtaleRingedToposHomComp B S hS f g)
-              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeU_comp B S hS f g)
+              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeUComp B S hS f g)
               (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g))).hom ≫
         (derivedPullbackTensorIso (smallEtaleRingedToposHom B S hS (f ≫ g))
           (smallEtaleDerivedTensorProduct B S hS X) (smallEtaleDerivedTensorProduct B S hS Z)).hom =
@@ -63,19 +67,20 @@ theorem derivedPullbackTensorIso_pullbackModulesCompTransport (f : X ⟶ Y) (g :
         Functor.whiskerRight (NatTrans.prod
           (derivedPullbackIsoOfPullbackModulesIso
             (RingedToposHom.pullbackModulesIsoOfNatIso (smallEtaleRingedToposHomComp B S hS f g)
-              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeU_comp B S hS f g)
+              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeUComp B S hS f g)
               (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g))).hom
           (derivedPullbackIsoOfPullbackModulesIso
             (RingedToposHom.pullbackModulesIsoOfNatIso (smallEtaleRingedToposHomComp B S hS f g)
-              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeU_comp B S hS f g)
+              (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeUComp B S hS f g)
               (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g))).hom)
           (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X)) :=
   derivedPullbackTensorIso_pullbackModulesIsoOfNatIso (smallEtaleRingedToposHomComp B S hS f g)
-    (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeU_comp B S hS f g)
+    (smallEtaleRingedToposHom B S hS (f ≫ g)) (smallToposMorphismTypeUComp B S hS f g)
     (smallEtaleRingedToposHom_comp_fSharpRing B S hS f g)
     (smallEtaleDerivedTensorProduct B S hS X) (smallEtaleDerivedTensorProduct B S hS Z)
 
-/-- Composing a composition law with a transport law, for abstract transformations. -/
+/-- If natural transformations $c$ and $t$ of functors are compatible with tensor products, so is
+their composite. -/
 private lemma comp_law_comp_transport {CZ CY CX : Type*} [Category CZ] [Category CY]
     [Category CX] {TZ : CZ × CZ ⥤ CZ} {TY : CY × CY ⥤ CY} {TX : CX × CX ⥤ CX}
     {Lg : CZ ⥤ CY} {Lf : CY ⥤ CX} {Lc Lχ : CZ ⥤ CX}
@@ -96,12 +101,10 @@ private lemma comp_law_comp_transport {CZ CY CX : Type*} [Category CZ] [Category
     Functor.comp_obj] at e₁ e₂ ⊢
   rw [Category.assoc, e₂, ← Category.assoc, e₁]
   simp only [Category.assoc, ← Functor.map_comp]
-  rfl
+  exact congrArg (fun φ ↦ _ ≫ _ ≫ TX.map φ) (prod_comp _ _)
 
-/-- **Stacks 07A4 for algebraic spaces is compatible with composition.** For `f : X ⟶ Y` and
-`g : Y ⟶ Z`, the compositor `c : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D carries the isomorphism
-of Stacks 07A4 for `f ≫ g` to `Lf^*` of the one for `g`, followed by the one for `f` and `c` in
-each tensor factor. -/
+/-- The isomorphisms $Lf^*(M \otimes^L N) \cong Lf^*M \otimes^L Lf^*N$ are compatible with $Lf^*
+Lg^* \cong L(g \circ f)^*$ ([Stacks, Tag 07A4]). -/
 theorem smallEtaleDerivedPullbackTensorIso_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
     Functor.whiskerLeft (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Z))
           (smallEtaleDerivedModulePullbackCompIso B S hS f g).hom ≫
@@ -121,8 +124,7 @@ theorem smallEtaleDerivedPullbackTensorIso_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
       (smallEtaleDerivedTensorProduct B S hS Y) (smallEtaleDerivedTensorProduct B S hS Z))
     (derivedPullbackTensorIso_pullbackModulesCompTransport f g)
 
-/-- Moving an `eqToIso` from one side of a square to the other does not change the comparison of
-the two composites around it. -/
+/-- An identification of two functors may be moved from one side of a square to the other. -/
 private lemma squareCompositeIso_eqToIso {S T S' T' : Type*} [Category S] [Category T]
     [Category S'] [Category T'] {Lg : S ⥤ S'} {Lf' : S' ⥤ T'} {Lf : S ⥤ T} {Lg' : T ⥤ T'}
     {ι : Type*} (Φ : ι → (S ⥤ T')) {a b : ι} (e : b = a) (c₁ : Lg ⋙ Lf' ≅ Φ a)
@@ -132,8 +134,8 @@ private lemma squareCompositeIso_eqToIso {S T S' T' : Type*} [Category S] [Categ
   subst e
   simp only [DCAG.AffineProjectionFormula.squareCompositeIso, eqToIso_refl, Iso.trans_refl]
 
-/-- The compatibility of four comparisons around a square, after moving an `eqToIso` from one
-side of the square to the other. -/
+/-- The compatibility of a square with tensor products does not change if an identification of two
+functors is moved from one side of the square to the other. -/
 private lemma tensorComparisonCompatible_of_eqToIso {S T S' T' : Type*} [Category S]
     [Category T] [Category S'] [Category T'] {Lg : S ⥤ S'} {Lf' : S' ⥤ T'} {Lf : S ⥤ T}
     {Lg' : T ⥤ T'} {ι : Type*} (Φ : ι → (S ⥤ T')) {a b : ι} (e : b = a) (c₁ : Lg ⋙ Lf' ≅ Φ a)
@@ -150,10 +152,8 @@ private lemma tensorComparisonCompatible_of_eqToIso {S T S' T' : Type*} [Categor
 
 variable {X' Y' : AlgebraicSpaces B S hS}
 
-/-- **The four isomorphisms of Stacks 07A4 around a commutative square of algebraic spaces are
-compatible**, across the identifications of the two composites around the square used by the
-base change map `smallEtaleDerivedModuleBaseChangeMap`. This is the input of the hexagon of
-Stacks 0E48 for algebraic spaces. -/
+/-- For a commutative square $f \circ g' = g \circ f'$ of algebraic spaces, the isomorphisms $Lh^*(M
+\otimes^L N) \cong Lh^*M \otimes^L Lh^*N$ for the four sides are compatible. -/
 theorem tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
     (M N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
@@ -181,5 +181,3 @@ theorem tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso
       (smallEtaleDerivedPullbackTensorIso_comp g' f)) M N
 
 end AlgebraicGeometry.Space
-
-end

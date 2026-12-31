@@ -2,60 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningAffineFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Schemes.IdealSheafInclusion
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 
 /-!
-# A finitely generated piece of a thickening is a finite-order thickening
-
-[Stacks Project, Tag 06AD] says that any thickening of an affine scheme is affine.
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.ThickeningAffineFiniteOrder` reduces the
-**finite-order** case to the first-order case, by the adic filtration of the defining ideal
-sheaf. That reduction does not reach a general thickening: the defining ideal sheaf of a
-thickening is nil but need not be nilpotent, so the adic filtration need not terminate.
-
-This file supplies the step that closes that gap from the other side. The defining ideal sheaf
-`I` of a thickening has full support, hence so does every ideal sheaf below it; and an ideal
-sheaf with full support whose ideals are finitely generated on a *quasi-compact* scheme is
-nilpotent, because a finitely generated ideal inside the nilradical is nilpotent and finitely
-many affine opens suffice to pin a single exponent. Consequently every closed subscheme of `X'`
-cut out by a finitely generated ideal sheaf below `I` is a *finite-order* thickening of `X'`, so
-the finite-order reduction applies to it.
-
-The resulting statement,
-`DCAG.Thickenings.isAffine_of_isThickening_of_fg_isAffine_subscheme`, is [Stacks Project, Tag
-06AD] granted two inputs: the first-order case, and the existence of **one** finitely generated
-ideal sheaf below the defining ideal sheaf whose closed subscheme is affine. It therefore
-records exactly what the general case still needs beyond the first-order case: an approximation
-of the thickening by a finite-order one with affine source.
+# Ideal sheaves with full support
 
 ## Main results
 
-* `DCAG.Thickenings.exists_pow_eq_bot_of_fg_of_support_eq_top`: an ideal sheaf with full
-  support and finitely generated ideals on a quasi-compact scheme is nilpotent.
-
-## Implementation notes
-
-Full support is the ideal-sheaf form of nilness: by
-`AlgebraicGeometry.Scheme.IdealSheafData.le_support_iff_le_vanishingIdeal` and
-`AlgebraicGeometry.Scheme.IdealSheafData.vanishingIdeal_top`, an ideal sheaf has support `⊤`
-exactly when it lies below the nilradical, that is, when each of its ideals consists of
-nilpotents. For a *finitely generated* ideal that upgrades to an actual vanishing power by
-`Ideal.exists_pow_le_of_le_radical_of_fg`. The exponent depends on the affine open, which is why
-quasi-compactness is needed: a finite subcover of the affine opens bounds all the exponents at
-once, and `AlgebraicGeometry.Scheme.IdealSheafData.ext_of_iSup_eq_top` turns the chartwise
-vanishing on that subcover into the equality of ideal sheaves.
-
-The hypotheses are stated for an arbitrary ideal sheaf below the defining one rather than for a
-sub-thickening, because `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι` already provides
-the closed immersion and `AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι` identifies its
-defining ideal sheaf.
+* `DCAG.Thickenings.exists_pow_eq_bot_of_fg_of_support_eq_top`: on a quasi-compact scheme, an ideal
+  sheaf with full support and finitely generated ideals is nilpotent.
+* `DCAG.Thickenings.IsThickening.support_ker_eq_top`: the ideal sheaf of a thickening has full
+  support.
 
 ## References
 
@@ -73,10 +36,8 @@ namespace DCAG.Thickenings
 
 variable {X X' : Scheme.{u}}
 
-/-- **An ideal sheaf with full support and finitely generated ideals on a quasi-compact scheme is
-nilpotent.**  Full support means that every ideal of the sheaf lies in the nilradical, so a
-finitely generated one has a vanishing power; quasi-compactness bounds the exponents of finitely
-many affine opens covering the scheme at once. -/
+/-- On a quasi-compact scheme, an ideal sheaf with full support and finitely generated ideals is
+nilpotent. -/
 theorem exists_pow_eq_bot_of_fg_of_support_eq_top [CompactSpace X] {J : X.IdealSheafData}
     (hfg : ∀ U : X.affineOpens, (J.ideal U).FG) (hJ : J.support = ⊤) :
     ∃ n : ℕ, J ^ (n + 1) = ⊥ := by
@@ -102,9 +63,7 @@ theorem exists_pow_eq_bot_of_fg_of_support_eq_top [CompactSpace X] {J : X.IdealS
     exact le_bot_iff.mp (((Ideal.pow_le_pow_right
       (Nat.succ_le_succ (Finset.le_sup U.2))).trans (hn U.1).le))
 
-/-- **The defining ideal sheaf of a thickening has full support**, because the support of the
-kernel of a quasi-compact morphism is the closure of its range, and a thickening is surjective on
-points. -/
+/-- The ideal sheaf of a thickening has full support. -/
 theorem IsThickening.support_ker_eq_top {i : X ⟶ X'} (hi : IsThickening i) :
     i.ker.support = ⊤ := by
   have := hi.1
@@ -113,5 +72,3 @@ theorem IsThickening.support_ker_eq_top {i : X ⟶ X'} (hi : IsThickening i) :
   rw [h, Set.range_eq_univ.mpr hi.2, closure_univ, Closeds.coe_top]
 
 end DCAG.Thickenings
-
-end

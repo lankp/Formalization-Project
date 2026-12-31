@@ -2,52 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Jacobson/Nullstellensatz.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basis
-public import Mathlib.LinearAlgebra.TensorAlgebra.Basis
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.Algebraic.LinearIndependent
 public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
 public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
+public import Mathlib.RingTheory.Spectrum.Prime.Noetherian
 
 /-!
 # The Nullstellensatz over a large field
@@ -77,12 +42,6 @@ Let `K` be a field.
 -/
 
 @[expose] public section
-
-/-- Powers of a nonzero element of a domain lie in the non-zero-divisors. -/
-private lemma powers_le_nonZeroDivisors {R : Type*} [CommRing R] [IsDomain R]
-    {r : R} (hr : r ≠ 0) :
-    (Submonoid.powers r : Submonoid R) ≤ nonZeroDivisors R :=
-  powers_le_nonZeroDivisors_of_noZeroDivisors hr
 
 /-- A field of finite type over a commutative ring is algebraic over that ring. -/
 theorem Algebra.IsAlgebraic.of_finiteType {R K : Type*} [CommRing R] [Field K]
@@ -143,21 +102,11 @@ theorem exists_isField_localizationAway_and_finite_of_finiteType (R K : Type*)
     simp [hRK (hy.trans (map_zero _).symm)]
   have : IsDomain Rr :=
     IsLocalization.isDomain_localization (M := Submonoid.powers r)
-      (powers_le_nonZeroDivisors hr_ne)
+      (powers_le_nonZeroDivisors_of_noZeroDivisors hr_ne)
   exact ⟨r, (Algebra.IsIntegral.isField_iff_isField hRrK_inj).mpr (Field.toIsField K), algRrK,
     htower, Algebra.IsIntegral.finite⟩
 
-end
-
-@[expose] public section
-
 open Polynomial
-
-universe u v
-
-end
-
-@[expose] public section
 
 open scoped TensorProduct
 
@@ -226,7 +175,7 @@ variable {K : Type u} {A : Type v} [Field K] [CommRing A] [Algebra K A] (f : A)
 
 /-- The family `n ↦ 1/fⁿ` in `Localization.Away f`. -/
 noncomputable def Localization.Away.invPow : ℕ → Localization.Away f :=
-  fun n => IsLocalization.mk' (Localization.Away f) 1
+  fun n ↦ IsLocalization.mk' (Localization.Away f) 1
     ⟨f ^ n, pow_mem (Submonoid.mem_powers f) n⟩
 
 /-- The family `Localization.Away.invPow f` spans `Localization.Away f` over `A`: every element of
@@ -273,9 +222,8 @@ lemma exists_isMaximal_notMem_of_aleph0_mul_rank_lt {K : Type u} {A : Type v} [F
       (Ideal.quotientMap_injective' (H := le_rfl) le_rfl))), fun hmem ↦ ?_⟩
   exact hn.ne_top (Ideal.eq_top_of_isUnit_mem n hmem (IsLocalization.Away.algebraMap_isUnit f))
 
-/-- **Cardinality Nullstellensatz.** A `K`-algebra domain `A` whose `K`-rank is
-strictly smaller than `#K` has trivial Jacobson radical: the intersection of all
-its maximal ideals is `0`. -/
+/-- Cardinality Nullstellensatz. A `K`-algebra domain `A` whose `K`-rank is strictly smaller than
+`#K` has trivial Jacobson radical: the intersection of all its maximal ideals is `0`. -/
 lemma Ideal.jacobson_bot_eq_bot_of_rank_lt_card {K : Type u} {A : Type v} [Field K]
     [CommRing A] [IsDomain A] [Algebra K A]
     (hrank : lift.{u} (Module.rank K A) < lift.{v} #K) :
@@ -324,13 +272,3 @@ theorem isJacobsonRing_tensorProduct_of_card_lt (k : Type t) [CommSemiring k]
     (S : Type v) [CommRing S] [Algebra k S] (K : Type w) [Field K] [Algebra k K]
     (hcard : lift.{w} #S < lift.{v} #K) : IsJacobsonRing (K ⊗[k] S) :=
   isJacobsonRing_of_rank_lt_card (lift_rank_baseChange_lt k hcard)
-
-end
-
-@[expose] public section
-
-open Cardinal
-
-universe u v w
-
-end

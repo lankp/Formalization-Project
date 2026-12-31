@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/UnionBaseChangeTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AlgebraTransportFunctorial
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.BaseChangeCompAlgebra
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadrupleChartGlue
@@ -14,42 +16,28 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionBas
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionFunctor
 
 /-!
-# The base change of Tag 01NT for the union `F`: composition and transport
+# The functor of quadruples: base change and transport
 
-Let `S` be a scheme and `𝒜` a graded `𝒪_S`-algebra.  For a morphism `g : S' ⟶ S` the base change
-of Tag 01NT is the map `F'(T) → F(T)` of `...RelativeProjQcohSheaf.F.baseChangeUp`, from the union
-of the display 01NX for `g^*𝒜` to the union for `𝒜`: a point `(f', ℒ, ψ')` goes to
-`(g ∘ f', ℒ, ψ)`, with `ψ` read across the canonical identification `(f')^*g^*𝒜 = (g ∘ f')^*𝒜`.
-
-This file proves the two laws that describe how that map interacts with the rest of the
-structure:
-
-* it is **compatible with the transport along a homomorphism of graded algebras**: base changing
-  after transporting along the inverse image `g^*Φ` of a homomorphism `Φ : 𝒜 ⟶ ℬ` is transporting
-  along `Φ` after base changing;
-* it is **associative**: base changing along `q : T' ⟶ T` and then along `g : T ⟶ S` is base
-  changing along the composite `q ≫ g`, once the source is transported along the composition law
-  `q^*(g^*𝒜) ≅ (q ≫ g)^*𝒜` of the inverse image.
-
-Together with the composition law of the transport, these are exactly what is needed to compare
-the iterated base changes of a quadruple that arise when the restriction maps of the functor of
-quadruples of Stacks 084A are composed.
+Let `g : S' ⟶ S` be a morphism of schemes and `𝒜` a graded algebra on `S`. A quadruple for `g^*𝒜`
+over `T ⟶ S'` gives one for `𝒜` over the composite `T ⟶ S`. This is compatible with the transport
+along homomorphisms of graded algebras and with composition of morphisms.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.algebraTransport_algebraTransport`: the
-  transport of the union along a composite is the composite of the transports.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_algebraTransport`: base change
-  commutes with transport.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_baseChangeUp`: base change is
-  associative.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_injective`: over a fixed
-  morphism `f' : T ⟶ S'` the base change is injective.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.algebraTransport_algebraTransport`: the transport
+  along a composite.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_algebraTransport`: the compatibility
+  with transport.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_baseChangeUp`: the compatibility with
+  composition.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.baseChangeUp_injective`: injectivity over a fixed
+  morphism `T ⟶ S'`.
 
 ## References
 
 * [Stacks Project, Tag 01NT](https://stacks.math.columbia.edu/tag/01NT)
 * [Stacks Project, Tag 01NX](https://stacks.math.columbia.edu/tag/01NX)
+* [Stacks Project, Tag 085C](https://stacks.math.columbia.edu/tag/085C)
 -/
 
 @[expose] public noncomputable section
@@ -68,38 +56,34 @@ namespace Quadruple
 variable {S S' T W : Scheme.{u}}
   {A B : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
 
-/-- **Base change commutes with transport.** For `Φ : 𝒜 ⟶ ℬ`, reading a quadruple for `g^*ℬ`
-over `f'` as one for `g^*𝒜` along the inverse image `g^*Φ` and then base changing it to `𝒜` over
-`g ∘ f'` gives the same quadruple as base changing it to `ℬ` first and then transporting along
-`Φ`.  Degreewise this is the naturality of the contraction of an iterated pullback. -/
+/-- Let `Φ : 𝒜 ⟶ ℬ` be a unital homomorphism. The quadruple for `𝒜` that corresponds to the
+transport along `g^*Φ` of a quadruple for `g^*ℬ` is the transport along `Φ` of the corresponding
+quadruple for `ℬ`. -/
 theorem baseChangeUp_algebraTransport (g : S' ⟶ S) (f' : T ⟶ S')
     (Φ : SheafOfModules.GradedAlgebra.UnitalHom A B) (h : ∀ n : ℤ, IsIso (Φ.app n))
     (P : Quadruple f' (baseAlgebra g B) d) :
-    (algebraTransport (baseAlgebraMapHom g Φ) (fun n => haveI := h n; inferInstance)
+    (algebraTransport (baseAlgebraMapHom g Φ) (fun n ↦ haveI := h n; inferInstance)
         P).baseChangeUp g f' A d =
       algebraTransport Φ h (P.baseChangeUp g f' B d) :=
-  Quadruple.ext rfl fun i => heq_of_eq (by
+  Quadruple.ext rfl fun i ↦ heq_of_eq (by
     change compComparison f' g (A.piece (i * d)) ≫
         ((pullbackFunctor (ringedSpaceHom f')).map
           ((pullbackFunctor (ringedSpaceHom g)).map (Φ.app (i * d))) ≫ P.twisting.app i) =
       (pullbackFunctor (ringedSpaceHom (f' ≫ g))).map (Φ.app (i * d)) ≫
         (compComparison f' g (B.piece (i * d)) ≫ P.twisting.app i)
     exact (Category.assoc _ _ _).symm.trans
-      ((congrArg (fun z => z ≫ P.twisting.app i)
+      ((congrArg (fun z ↦ z ≫ P.twisting.app i)
         (compComparison_naturality f' g (Φ.app (i * d)))).trans (Category.assoc _ _ _)))
 
-/-- **Base change is associative.** For `q : T ⟶ S'`, `g : S' ⟶ S` and `π = q ≫ g`, a quadruple
-for `π^*𝒜` over `f'`, transported along the composition law `q^*(g^*𝒜) ≅ π^*𝒜`, base changed along
-`q` and then along `g`, is the quadruple base changed along `π` directly.  Degreewise this is the
-associativity of the contraction of an iterated pullback together with the fact that the
-composition law is its inverse. -/
+/-- Let `g ∘ q = π`. The quadruple for `𝒜` that corresponds to a quadruple for `π^*𝒜` is the one
+obtained in two steps, along `q` and along `g`, under `q^*(g^*𝒜) ≅ π^*𝒜`. -/
 theorem baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S) (hπ : q ≫ g = π)
     (f' : W ⟶ S') (P : Quadruple f' (baseAlgebra π A) d) :
-    HEq (((algebraTransport (baseAlgebraCompHomOf A q g π hπ) (fun _ => inferInstance)
+    HEq (((algebraTransport (baseAlgebraCompHomOf A q g π hπ) (fun _ ↦ inferInstance)
         P).baseChangeUp q f' (baseAlgebra g A) d).baseChangeUp g (f' ≫ q) A d)
       (P.baseChangeUp π f' A d) := by
   subst hπ
-  refine heq_of_eq (Quadruple.ext rfl fun i => heq_of_eq ?_)
+  refine heq_of_eq (Quadruple.ext rfl fun i ↦ heq_of_eq ?_)
   have hcan : (baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d) =
       inv (compComparison q g (A.piece (i * d))) :=
     (DCAG.AlgebraicGeometry.ModuleLimits.canHom_rfl q g (A.piece (i * d))).trans
@@ -110,7 +94,7 @@ theorem baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S) (
         ((baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d)) = 𝟙 _ := by
     have hhi : compComparison q g (A.piece (i * d)) ≫
         (baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d) = 𝟙 _ :=
-      (congrArg (fun z => compComparison q g (A.piece (i * d)) ≫ z) hcan).trans
+      (congrArg (fun z ↦ compComparison q g (A.piece (i * d)) ≫ z) hcan).trans
         (IsIso.hom_inv_id _)
     exact ((CategoryTheory.Functor.map_comp _ _ _).symm.trans
       (congrArg (pullbackFunctor (ringedSpaceHom f')).map hhi)).trans
@@ -121,29 +105,35 @@ theorem baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S) (
           ((baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d)) ≫ P.twisting.app i)) =
     compComparison f' (q ≫ g) (A.piece (i * d)) ≫ P.twisting.app i
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (fun z => z ≫ ((pullbackFunctor (ringedSpaceHom f')).map
+  refine (congrArg (fun z ↦ z ≫ ((pullbackFunctor (ringedSpaceHom f')).map
       ((baseAlgebraCompHomOf A q g (q ≫ g) rfl).app (i * d)) ≫ P.twisting.app i))
     (compComparison_assoc f' q g (A.piece (i * d)))).trans ?_
-  refine (Category.assoc _ _ _).trans (congrArg (fun z => compComparison f' (q ≫ g)
+  refine (Category.assoc _ _ _).trans (congrArg (fun z ↦ compComparison f' (q ≫ g)
     (A.piece (i * d)) ≫ z) ?_)
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun z => z ≫ P.twisting.app i) hcancel).trans (Category.id_comp _))
+    ((congrArg (fun z ↦ z ≫ P.twisting.app i) hcancel).trans (Category.id_comp _))
 
 end Quadruple
 
-/-! ### The union -/
+/-! ### Classes of quadruples -/
 
 variable {S S' T W : Scheme.{u}}
   {A B C : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)}
 
-/-- Quadruples over `f` that are equal give equal points of `F(T)` with the same degree. -/
+/-- Equal quadruples of degree `d` have the same class in `F(T)`. -/
 private theorem F.mk_quot_congr {f : T ⟶ S} (d : {d : ℤ // 0 < d})
     {R R' : Quadruple f A d.1} (h : R = R') :
     (⟨f, Quot.mk (UnionRel (f := f) (A := A)) ⟨d, R⟩⟩ : F A T) = ⟨f, Quot.mk _ ⟨d, R'⟩⟩ :=
   h ▸ rfl
 
-/-- **The transport of the union is functorial in the homomorphism**: transporting along `Φ`
-after transporting along `Ψ` is transporting along the composite. -/
+/-- The transports along equal homomorphisms are equal. -/
+theorem F.algebraTransport_congr {Φ Ψ : SheafOfModules.GradedAlgebra.UnitalHom A B} (e : Φ = Ψ)
+    (hΦ : ∀ n : ℤ, IsIso (Φ.app n)) (hΨ : ∀ n : ℤ, IsIso (Ψ.app n)) (ξ : F B T) :
+    F.algebraTransport Φ hΦ ξ = F.algebraTransport Ψ hΨ ξ := by
+  subst e
+  rfl
+
+/-- The transport along `Φ` after the transport along `Ψ` is the transport along the composite. -/
 theorem F.algebraTransport_algebraTransport (Φ : SheafOfModules.GradedAlgebra.UnitalHom A B)
     (Ψ : SheafOfModules.GradedAlgebra.UnitalHom B C) (hΦ : ∀ n : ℤ, IsIso (Φ.app n))
     (hΨ : ∀ n : ℤ, IsIso (Ψ.app n)) (hΦΨ : ∀ n : ℤ, IsIso ((Φ.comp Ψ).app n))
@@ -154,26 +144,25 @@ theorem F.algebraTransport_algebraTransport (Φ : SheafOfModules.GradedAlgebra.U
   | _ P =>
       exact F.mk_quot_congr P.1 (Quadruple.algebraTransport_comp Φ Ψ hΦ hΨ hΦΨ P.2)
 
-/-- **Base change commutes with transport** on the union: `F.baseChangeUp g A` of the transport
-along `baseAlgebraMapHom g Φ` equals the transport along `Φ` of `F.baseChangeUp g B`. -/
+/-- The element of `F(T)` for `𝒜` that corresponds to the transport along `g^*Φ` of an element for
+`g^*ℬ` is the transport along `Φ` of the corresponding element for `ℬ`. -/
 theorem F.baseChangeUp_algebraTransport (g : S' ⟶ S)
     (Φ : SheafOfModules.GradedAlgebra.UnitalHom A B) (h : ∀ n : ℤ, IsIso (Φ.app n))
     (ξ : F (baseAlgebra g B) T) :
     F.baseChangeUp g A (F.algebraTransport (baseAlgebraMapHom g Φ)
-        (fun n => haveI := h n; inferInstance) ξ) =
+        (fun n ↦ haveI := h n; inferInstance) ξ) =
       F.algebraTransport Φ h (F.baseChangeUp g B ξ) := by
   obtain ⟨f', q⟩ := ξ
   induction q using Quot.ind with
   | _ P =>
       exact F.mk_quot_congr P.1 (Quadruple.baseChangeUp_algebraTransport g f' Φ h P.2)
 
-/-- **Base change is associative**, on the union: base changing along `q` and then along `g`,
-after transporting along the composition law `q^*(g^*𝒜) ≅ π^*𝒜`, is base changing along the
-composite `π = q ≫ g`. -/
+/-- Let `g ∘ q = π`. The element for `𝒜` that corresponds to an element for `π^*𝒜` is the one
+obtained in two steps, along `q` and along `g`, under `q^*(g^*𝒜) ≅ π^*𝒜`. -/
 theorem F.baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S) (hπ : q ≫ g = π)
     (ξ : F (baseAlgebra π A) W) :
     F.baseChangeUp g A (F.baseChangeUp q (baseAlgebra g A)
-        (F.algebraTransport (baseAlgebraCompHomOf A q g π hπ) (fun _ => inferInstance) ξ)) =
+        (F.algebraTransport (baseAlgebraCompHomOf A q g π hπ) (fun _ ↦ inferInstance) ξ)) =
       F.baseChangeUp π A ξ := by
   subst hπ
   obtain ⟨f', c⟩ := ξ
@@ -182,9 +171,8 @@ theorem F.baseChangeUp_baseChangeUp (q : S' ⟶ T) (g : T ⟶ S) (π : S' ⟶ S)
       exact F.mk_quot_congr P.1
         (eq_of_heq (Quadruple.baseChangeUp_baseChangeUp q g (q ≫ g) rfl f' P.2))
 
-/-- **Over a fixed morphism the base change is injective**: two classes over `f' : T ⟶ S'` with
-the same image are equal, the inverse map `...RelativeProjQcohSheaf.F.baseChangeDownQ` recovering
-each of them. -/
+/-- Classes of quadruples for `g^*𝒜` over a morphism `T ⟶ S'` are equal if the corresponding classes
+for `𝒜` are equal. -/
 theorem F.baseChangeUp_injective (g : S' ⟶ S) {f' : T ⟶ S'}
     {a b : Quot (UnionRel (f := f') (A := baseAlgebra g A))}
     (h : F.baseChangeUp g A ⟨f', a⟩ = F.baseChangeUp g A ⟨f', b⟩) : a = b := by

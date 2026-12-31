@@ -2,91 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InternalHomSiteEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplex
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
+public import Preliminaries.SitesAndSheaves.GlobalSections
 public import Preliminaries.SitesAndSheaves.Localization.SlicePostContinuous
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Internal Hom is invariant under an equivalence of ringed sites
+# Slices of an equivalence of ringed sites
 
-Let `(C, O_C)` and `(D, O_D)` be ringed sites and let `e : C ≌ D` be an equivalence of the
-underlying sites, continuous in both directions, together with structure maps
-`φ : O_C ⟶ e_* O_D` and `ψ : O_D ⟶ (e^{-1})_* O_C` exhibiting the two pushforwards of modules as
-mutually inverse equivalences. Then the induced equivalence of categories of sheaves of modules
-carries the internal Hom sheaf of Stacks 03EM to the internal Hom sheaf,
-
-`φ_* Hom_{O_D}(A, B) ≅ Hom_{O_C}(φ_* A, φ_* B)`.
-
-The proof is the one of Stacks 0E8H, with the iterated-slice equivalence `(C/U)/V ≌ C/V` there
-replaced by the equivalence of slices `C/W ≌ D/e(W)` induced by `e`. Both sides have the same
-sections over an object `W` of `C`: on the left they are the morphisms `A|_{e(W)} ⟶ B|_{e(W)}` on
-`D/e(W)`, read as an `O_C(W)`-module along `φ`, and on the right the morphisms
-`(φ_* A)|_W ⟶ (φ_* B)|_W` on `C/W`. The equivalence of slices carries one to the other, and the
-comparison it induces is already a map of presheaves of modules, so it suffices to see that it
-is bijective on each such set of sections.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.InternalHom.siteEquivPhiOver` and `siteEquivPsiOver`: the two structure
-  maps, localized at an object `W` of `C`.
-* `DCAG.SheafOfModules.InternalHom.siteEquivModulesOver`: the equivalence between sheaves of
-  modules on `D/e(W)` and on `C/W`, induced by the equivalence of slices.
-* `DCAG.SheafOfModules.InternalHom.psiOfIso`: when `φ` is invertible, the inverse structure map
-  it determines, so that a consumer need supply only `φ`.
-
-## Main results
-
-* `DCAG.SheafOfModules.InternalHom.psiOfIso_counit` and
-  `DCAG.SheafOfModules.InternalHom.psiOfIso_unit`: the two compatibilities for `psiOfIso`, the
-  second of them the triangle identity of the equivalence of sites.
-
-## Implementation notes
-
-This is the statement of Stacks 0E8H for an equivalence of ringed sites rather than for
-restriction to a localization, and it is not the tag:
-`DCAG.SheafOfModules.InternalHom.internalHomOverIso` is, and neither statement is an instance of
-the other — there the comparison is along the slice projection `C/U ⥤ C`, which is not an
-equivalence, and here it is along an equivalence of sites, which need not be a localization.
-Nothing below therefore carries a `@[stacks]` attribute.
-
-The hypotheses are exactly the data of Mathlib's
-`SheafOfModules.pushforwardPushforwardEquivalence`, so that a consumer who already has such an
-equivalence — as `AlgebraicGeometry.Scheme.Modules.overEquiv` and
-`DCAG.SheafOfModules.InternalHom.sliceModulesEquiv` both are — can feed it in directly. Only `φ`
-enters the statement; `ψ` and the two compatibilities `H₁`, `H₂` are used
-solely to know that the localized pushforward is fully faithful, which is what makes the
-comparison on sections bijective. A consumer who has `φ` and knows it invertible — the usual
-situation, since the two compatibilities force it — can use `siteEquivInternalHomIsoOfIso`
-instead and let `psiOfIso` supply the rest. Its invertibility hypothesis is the *named*
-instance argument `hφ`, so that it can be passed by hand when the two interchangeable `Category`
-instances of `CategoryTheory.Sheaf` keep synthesis from finding it.
-
-The equivalence of slices is Mathlib's `CategoryTheory.Over.postEquiv`. Its continuity is
-`CategoryTheory.Functor.isContinuous_overPost` for the forward direction and that together with
-continuity of `CategoryTheory.Over.map` for the backward one; Mathlib has only the cocontinuous
-half as an instance, which is why the two instances below are supplied by hand.
-
-The localized structure maps are `φ` and `ψ` whiskered along the slice projections, which is
-possible because `Over.post e.functor ⋙ Over.forget (e(W))` and `Over.forget W ⋙ e.functor` are
-the same functor. With that choice the identification of `(φ_* A)|_W` with the transport of
-`A|_{e(W)}` is definitional, which is what keeps the comparison free of `eqToHom`.
-
-Two steps are not definitional and are the only places where the hypotheses on `φ` are used.
-That the comparison is `O_C(W)`-linear is the naturality of `φ` — over a slice object
-`T ⟶ W`, restricting a section of `O_C` over `W` and then pushing it along `φ` agrees with
-pushing it and then restricting. That the comparison is natural in `W` needs
-`e.functor.map (T.hom ≫ f) = e.functor.map T.hom ≫ e.functor.map f`, which identifies the two
-slice objects at which the local morphism is evaluated; the identification is transported
-through `eq_of_heq`, the two sides of the resulting equation having definitionally equal types.
+Let `e : Y.C ≌ X.C` be an equivalence of the sites of two ringed sites, continuous in both
+directions.
 
 ## References
 
-* [Stacks Project, Tag 0E8H](https://stacks.math.columbia.edu/tag/0E8H)
-* [Stacks Project, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM)
+* [Stacks Project, Tag 04J5](https://stacks.math.columbia.edu/tag/04J5)
 -/
 
 @[expose] public noncomputable section
@@ -102,14 +37,12 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   (e : C ≌ D) [e.functor.IsContinuous J K] [e.inverse.IsContinuous K J]
 
-/-- The forward functor of the equivalence of slices `C/W ≌ D/e(W)` is continuous for the
-localized topologies. -/
+/-- The functor `C/W ⥤ D/e(W)` of an equivalence of sites `e` is continuous. -/
 instance postEquivFunctorIsContinuous (W : C) :
     (Over.postEquiv (X := W) e).functor.IsContinuous (J.over W) (K.over (e.functor.obj W)) :=
   Functor.isContinuous_overPost J K e.functor W
 
-/-- The backward functor of the equivalence of slices `C/W ≌ D/e(W)` is continuous for the
-localized topologies: it is `Over.post e.inverse` followed by `Over.map` of the unit. -/
+/-- The inverse `D/e(W) ⥤ C/W` is continuous. -/
 instance postEquivInverseIsContinuous (W : C) :
     (Over.postEquiv (X := W) e).inverse.IsContinuous (K.over (e.functor.obj W)) (J.over W) := by
   have h₁ : (Over.post (X := e.functor.obj W) e.inverse).IsContinuous (K.over (e.functor.obj W))
@@ -123,7 +56,9 @@ end CategoryTheory.Over
 
 namespace DCAG.SheafOfModules.InternalHom
 
-variable {X Y : RingedSite.{u, v, w}} (eqv : Y.C ≌ X.C)
+section SliceEquivalence
+
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}} (eqv : Y.C ≌ X.C)
   [eqv.functor.IsContinuous Y.J X.J] [eqv.inverse.IsContinuous X.J Y.J]
   (φ : (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
     (eqv.functor.sheafPushforwardContinuous RingCat.{w} Y.J X.J).obj
@@ -132,10 +67,7 @@ variable {X Y : RingedSite.{u, v, w}} (eqv : Y.C ≌ X.C)
     (eqv.inverse.sheafPushforwardContinuous RingCat.{w} X.J Y.J).obj
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
 
-/-- The structure map `O_C ⟶ e_* O_D` of the equivalence, localized at an object `W` of `C`: it
-is `φ` whiskered along the slice projection, which is possible because restricting along the
-slice functor `C/W ⥤ D/e(W)` and then along `Over.forget` is restricting along
-`Over.forget` and then along `e`. -/
+/-- The morphism `φ : O_Y ⟶ e_* O_X` over an object `W`. -/
 def siteEquivPhiOver (W : Y.C) :
     ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O).over W) ⟶
       (((Over.postEquiv (X := W) eqv).functor).sheafPushforwardContinuous RingCat.{w}
@@ -143,7 +75,7 @@ def siteEquivPhiOver (W : Y.C) :
           ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over (eqv.functor.obj W)) :=
   ⟨Functor.whiskerLeft (Over.forget W).op φ.hom⟩
 
-/-- The structure map `O_D ⟶ (e^{-1})_* O_C` of the equivalence, localized at `W`. -/
+/-- The morphism `ψ : O_X ⟶ (e⁻¹)_* O_Y` over an object `W`. -/
 def siteEquivPsiOver (W : Y.C) :
     ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over (eqv.functor.obj W)) ⟶
       (((Over.postEquiv (X := W) eqv).inverse).sheafPushforwardContinuous RingCat.{w}
@@ -159,10 +91,7 @@ variable
     Functor.whiskerRight (NatTrans.op eqv.unit) (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj =
       𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj)
 
-/-- Sheaves of modules on the localization `D/e(W)` and on the localization `C/W` agree, along
-the equivalence of slices `C/W ≌ D/e(W)` induced by `e`. The two structure maps are `φ` and `ψ`
-whiskered along the slice projections, and the two compatibilities they must satisfy are those
-of `φ` and `ψ`, read at the underlying object of a slice object. -/
+/-- The modules on `X.C/e(W)` and on `Y.C/W` are equivalent. -/
 def siteEquivModulesOver (W : Y.C) :
     _root_.SheafOfModules.{m}
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over (eqv.functor.obj W)) ≌
@@ -171,57 +100,44 @@ def siteEquivModulesOver (W : Y.C) :
     (siteEquivPhiOver eqv φ W) (siteEquivPsiOver eqv ψ W)
     (by
       ext T : 2
-      exact congrArg (fun t => NatTrans.app t (op T.unop.left)) H₁)
+      exact congrArg (fun t ↦ NatTrans.app t (op T.unop.left)) H₁)
     (by
       ext T : 2
-      exact congrArg (fun t => NatTrans.app t (op T.unop.left)) H₂)
+      exact congrArg (fun t ↦ NatTrans.app t (op T.unop.left)) H₂)
 
-end DCAG.SheafOfModules.InternalHom
-
-namespace DCAG.SheafOfModules.InternalHom
+end SliceEquivalence
 
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
 
-variable {X Y : RingedSite.{u, v, w}} (eqv : Y.C ≌ X.C)
-  [eqv.functor.IsContinuous Y.J X.J] [eqv.inverse.IsContinuous X.J Y.J]
-  (φ : (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
-    (eqv.functor.sheafPushforwardContinuous RingCat.{w} Y.J X.J).obj
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+section OfIso
+
+variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
+  {J : GrothendieckTopology C} {K : GrothendieckTopology D}
+  (eqv : C ≌ D) [eqv.functor.IsContinuous J K] [eqv.inverse.IsContinuous K J]
+  {S : Sheaf J RingCat.{w}} {R : Sheaf K RingCat.{w}}
+  (φ : S ⟶ (eqv.functor.sheafPushforwardContinuous RingCat.{w} J K).obj R)
   [hφ : IsIso φ]
 
-/-- An invertible structure map of sheaves of rings is invertible on underlying presheaves:
-sheaves of rings are a full subcategory of presheaves of rings. -/
-instance isIso_hom_of_isIso : IsIso φ.hom :=
-  inferInstanceAs (IsIso ((sheafToPresheaf Y.J RingCat.{w}).map φ))
-
-/-- The inverse structure map determined by an invertible `φ`: transport along the counit of the
-equivalence of sites, then invert `φ`. -/
-def psiOfIso : (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⟶
-    (eqv.inverse.sheafPushforwardContinuous RingCat.{w} X.J Y.J).obj
-      (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) :=
-  ⟨Functor.whiskerRight (NatTrans.op eqv.counit) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj ≫
+/-- The morphism `R ⟶ (e⁻¹)_* S` that an isomorphism `φ : S ≅ e_* R` determines. -/
+def inverseStructureMapOfIso :
+    R ⟶ (eqv.inverse.sheafPushforwardContinuous RingCat.{w} K J).obj S :=
+  ⟨Functor.whiskerRight (NatTrans.op eqv.counit) R.obj ≫
     Functor.whiskerLeft eqv.inverse.op (inv φ.hom)⟩
 
-/-- The first compatibility, for the inverse structure map built from an invertible `φ`: it
-holds because `psiOfIso` was defined by cancelling `φ` off it. -/
-theorem psiOfIso_counit :
-    Functor.whiskerRight (NatTrans.op eqv.counit) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj =
-      (psiOfIso eqv φ).hom ≫ eqv.inverse.op.whiskerLeft φ.hom := by
+/-- The compatibility of `φ` and `inverseStructureMapOfIso` with the counit of `e`. -/
+theorem whiskerRight_counit_eq_inverseStructureMapOfIso :
+    Functor.whiskerRight (NatTrans.op eqv.counit) R.obj =
+      (inverseStructureMapOfIso eqv φ).hom ≫ eqv.inverse.op.whiskerLeft φ.hom := by
   ext W x
   exact (ConcreteCategory.congr_hom
     (NatTrans.congr_app (IsIso.inv_hom_id φ.hom) (eqv.inverse.op.obj W))
-    ((RingCat.Hom.hom ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map
-      (eqv.counit.app W.unop).op)) x)).symm
+    ((RingCat.Hom.hom (R.obj.map (eqv.counit.app W.unop).op)) x)).symm
 
-/-- The second compatibility, for the inverse structure map built from an invertible `φ`. Since
-`φ` is invertible it suffices to check the identity after composing with `φ` again, and then
-naturality of `φ` turns the statement into the triangle identity
-`e(η_W) ≫ ε_{e(W)} = 𝟙` of the equivalence of sites. -/
-theorem psiOfIso_unit :
-    φ.hom ≫ eqv.functor.op.whiskerLeft (psiOfIso eqv φ).hom ≫
-      Functor.whiskerRight (NatTrans.op eqv.unit) (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj =
-        𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj := by
+/-- The compatibility of `φ` and `inverseStructureMapOfIso` with the unit of `e`. -/
+theorem comp_inverseStructureMapOfIso_unit :
+    φ.hom ≫ eqv.functor.op.whiskerLeft (inverseStructureMapOfIso eqv φ).hom ≫
+      Functor.whiskerRight (NatTrans.op eqv.unit) S.obj = 𝟙 S.obj := by
   ext W : 2
   obtain ⟨W⟩ := W
   have hn := φ.hom.naturality (eqv.unit.app W).op
@@ -229,23 +145,76 @@ theorem psiOfIso_unit :
   have hi : (inv φ.hom).app (op (eqv.inverse.obj (eqv.functor.obj W))) ≫
       φ.hom.app (op (eqv.inverse.obj (eqv.functor.obj W))) = 𝟙 _ :=
     (asIso φ.hom).inv_hom_id_app _
-  simp only [psiOfIso, NatTrans.comp_app, Functor.whiskerLeft_app,
+  simp only [inverseStructureMapOfIso, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, NatTrans.op_app, NatTrans.id_app, Category.assoc]
   rw [← cancel_mono (φ.hom.app (op W))]
   dsimp only [Functor.id_obj, Functor.op_obj, unop_op, Functor.comp_obj]
   simp only [Category.assoc, Category.id_comp]
   rw [hn, ← Category.assoc ((inv φ.hom).app _) (φ.hom.app _), hi, Category.id_comp]
-  change φ.hom.app (op W) ≫
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map
-        (eqv.counit.app (eqv.functor.obj W)).op ≫
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.map (eqv.functor.map (eqv.unit.app W)).op =
-    φ.hom.app (op W)
+  change φ.hom.app (op W) ≫ R.obj.map (eqv.counit.app (eqv.functor.obj W)).op ≫
+      R.obj.map (eqv.functor.map (eqv.unit.app W)).op = φ.hom.app (op W)
   have ht : eqv.functor.map (eqv.unit.app W) ≫ eqv.counit.app (eqv.functor.obj W) = 𝟙 _ :=
     eqv.functor_unit_comp W
   rw [← Functor.map_comp, ← op_comp, ht]
   simp only [Functor.id_obj, Functor.op_obj, op_id, CategoryTheory.Functor.map_id]
   exact Category.comp_id (φ.hom.app (op W))
 
-end DCAG.SheafOfModules.InternalHom
+/-- The modules on `D/e(W)` and on `C/W` are equivalent, for an isomorphism `φ : S ≅ e_* R`. -/
+def siteEquivModulesOverOfIso (W : C) :
+    _root_.SheafOfModules.{m} (R.over (eqv.functor.obj W)) ≌
+      _root_.SheafOfModules.{m} (S.over W) :=
+  _root_.SheafOfModules.pushforwardPushforwardEquivalence (Over.postEquiv (X := W) eqv)
+    (⟨Functor.whiskerLeft (Over.forget W).op φ.hom⟩ :
+      (S.over W) ⟶ (((Over.postEquiv (X := W) eqv).functor).sheafPushforwardContinuous
+        RingCat.{w} (J.over W) (K.over (eqv.functor.obj W))).obj (R.over (eqv.functor.obj W)))
+    (⟨Functor.whiskerLeft (Over.forget (eqv.functor.obj W)).op
+        (inverseStructureMapOfIso eqv φ).hom⟩ :
+      (R.over (eqv.functor.obj W)) ⟶
+        (((Over.postEquiv (X := W) eqv).inverse).sheafPushforwardContinuous RingCat.{w}
+          (K.over (eqv.functor.obj W)) (J.over W)).obj (S.over W))
+    (by
+      ext T : 2
+      exact congrArg (fun t ↦ NatTrans.app t (op T.unop.left))
+        (whiskerRight_counit_eq_inverseStructureMapOfIso eqv φ))
+    (by
+      ext T : 2
+      exact congrArg (fun t ↦ NatTrans.app t (op T.unop.left))
+        (comp_inverseStructureMapOfIso_unit eqv φ))
 
-end
+end OfIso
+
+section PsiOfIso
+
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}} (eqv : Y.C ≌ X.C)
+  [eqv.functor.IsContinuous Y.J X.J] [eqv.inverse.IsContinuous X.J Y.J]
+  (φ : (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⟶
+    (eqv.functor.sheafPushforwardContinuous RingCat.{w} Y.J X.J).obj
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+  [hφ : IsIso φ]
+
+/-- An isomorphism of sheaves of rings is one of presheaves. -/
+instance isIso_hom_of_isIso : IsIso φ.hom :=
+  inferInstanceAs (IsIso ((sheafToPresheaf Y.J RingCat.{w}).map φ))
+
+/-- The morphism `O_X ⟶ (e⁻¹)_* O_Y` that an isomorphism `φ : O_Y ≅ e_* O_X` determines. -/
+def psiOfIso : (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⟶
+    (eqv.inverse.sheafPushforwardContinuous RingCat.{w} X.J Y.J).obj
+      (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) :=
+  inverseStructureMapOfIso eqv φ
+
+/-- The compatibility of `φ` and `psiOfIso` with the counit of `e`. -/
+theorem psiOfIso_counit :
+    Functor.whiskerRight (NatTrans.op eqv.counit) (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj =
+      (psiOfIso eqv φ).hom ≫ eqv.inverse.op.whiskerLeft φ.hom :=
+  whiskerRight_counit_eq_inverseStructureMapOfIso eqv φ
+
+/-- The compatibility of `φ` and `psiOfIso` with the unit of `e`. -/
+theorem psiOfIso_unit :
+    φ.hom ≫ eqv.functor.op.whiskerLeft (psiOfIso eqv φ).hom ≫
+      Functor.whiskerRight (NatTrans.op eqv.unit) (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj =
+        𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).obj :=
+  comp_inverseStructureMapOfIso_unit eqv φ
+
+end PsiOfIso
+
+end DCAG.SheafOfModules.InternalHom

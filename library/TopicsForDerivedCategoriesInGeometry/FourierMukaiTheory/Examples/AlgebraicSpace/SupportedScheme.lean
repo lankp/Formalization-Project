@@ -3,6 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.DerivedQuasiCoherentCompactGeneration
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.SchemeComparisonTriangulated
 
@@ -46,8 +53,6 @@ theorem derivedQuasiCoherent_compactlyGenerated_nonVacuity
 
 section Comparison
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -64,10 +69,10 @@ theorem quasiCoherentSupportedEquivalence_generator_nonVacuity (T : BigFppfOver 
           (ObjectProperty.singleton
             ((quasiCoherentSupportedEquivalence T Set.univ).functor.obj G)).triangEnvelope =
               IsCompactObject.{u} (C := DqcZ (representedSpace T)
-                (schemePointsHomeomorph B S hS T ⁻¹' Set.univ)) :=
-  let ⟨_, ⟨G, _, _, hG, hG'⟩, _⟩ :=
-    quasiCoherentSupported_compactlyGenerated _ Set.univ isClosed_univ (by simp)
-  ⟨G, hG, (isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff T _ G).2 hG,
+                (schemePointsHomeomorph B S hS T ⁻¹' Set.univ)) := by
+  obtain ⟨_, ⟨G, _, _, hG, hG'⟩, _⟩ := quasiCoherentSupported_compactlyGenerated
+    ((BigFppfOver.toScheme B S hS).obj T) Set.univ isClosed_univ (by simp)
+  exact ⟨G, hG, (isZeroDetecting_quasiCoherentSupportedEquivalence_functor_obj_iff T _ G).2 hG,
     (triangEnvelope_quasiCoherentSupportedEquivalence_functor_obj_eq_isCompactObject_iff
       T _ G).2 hG'⟩
 

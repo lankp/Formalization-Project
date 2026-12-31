@@ -65,12 +65,13 @@ variable [IsRegularLocalRing R] {xs : List R} (h : IsRegularSystemOfParametersLi
 
 include h
 
+/-- A regular system of parameters has as many elements as a minimal generating set of `𝔪`. -/
 theorem length_eq_spanFinrank : xs.length = (maximalIdeal R).spanFinrank := by
   have := IsRegularLocalRing.spanFinrank_maximalIdeal (R := R)
   rw [h.2] at this
   exact_mod_cast this.symm
 
-/-- **The members of a regular system of parameters are prime elements** ([Stacks, Tag 00NQ]). -/
+/-- The members of a regular system of parameters are prime elements ([Stacks, Tag 00NQ]). -/
 theorem prime_get (i : Fin xs.length) : Prime (xs.get i) :=
   IsRegularLocalRing.prime_of_mem_of_ofList_eq_maximalIdeal h.1 h.length_eq_spanFinrank
     (List.get_mem _ _)
@@ -99,8 +100,8 @@ theorem eq_of_get_dvd_get {i j : Fin xs.length} (hij : xs.get i ∣ xs.get j) : 
   have := i.pos
   exact absurd (h3.le.trans (h1.trans h2)) (by lia)
 
-/-- **The ideal of a product of members of a regular system of parameters** is the intersection of
-the prime ideals which they generate. -/
+/-- The ideal of a product of members of a regular system of parameters is the intersection of the
+prime ideals which they generate. -/
 theorem iInf_span_singleton_get {ι : Type*} [Fintype ι] (e : ι ↪ Fin xs.length) :
     ⨅ i, Ideal.span {xs.get (e i)} = Ideal.span {∏ i, xs.get (e i)} := by
   have := IsRegularLocalRing.isDomain R

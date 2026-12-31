@@ -2,66 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DirectImageAlgebraSectionsCutoff.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineAlgebraAntiEquivalenceObstruction
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.BoundedAffineAlgebraAntiEquivalence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDirectImageChartEqualizer
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FreeModuleQuasicoherent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SectionsCardinality
 
 /-!
-# The direct image of the structure sheaf has sections below the cutoff, for every morphism
-
-`AlgebraicGeometry.Space.AlgebraSheaf.SectionsBelowCutoff` is the size condition of the bounded
-form of Stacks 081V: a sheaf of `𝒪_X`-algebras satisfies it when its ring of sections over every
-étale scheme chart of `X` has fewer than `B.cutoff` elements. It holds for the direct-image
-algebra `f_* 𝒪_Y` of an arbitrary morphism `f : Y ⟶ X` of algebraic spaces of the site, with no
-hypothesis of affineness, quasi-compactness, quasi-separatedness or representability on `f`.
-
-For `V` an étale scheme chart of `X`, Tag 03H7 in the shape of
-`AlgebraicGeometry.Space.exists_smallEtaleDirectImageChartEqualizerEquiv` produces étale scheme
-charts `W`, `W'` of `Y` and two morphisms `a, b : W' ⟶ W` with
-
-`(f_* 𝒪_Y)(V) ≃ {y ∈ 𝒪_Y(W) | a^* y = b^* y}`,
-
-an equalizer and in particular a subtype of `𝒪_Y(W) = Γ(W, 𝒪_W)`. The chart `W` is an object
-of the site, so `AlgebraicGeometry.Space.mk_sections_lt_cutoff` bounds its regular functions by
-the cutoff, and a subtype is no larger.
+# The size of the sections of a direct image algebra
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mk_sections_smallEtaleDirectImage_lt_of_forall`: for a sheaf of sets
-  `P` and a cardinal `κ`, if the sections of `P` over every étale scheme chart of `Y` are fewer
-  than `κ`, then so are the sections of `AlgebraicGeometry.Space.smallEtaleDirectImage` of `P`
-  over every étale scheme chart of `X`.
-* `AlgebraicGeometry.Space.sectionsBelowCutoff_pushforwardAlgebra`: the size side-condition of
-  the bounded form of Stacks 081V holds for `f_* 𝒪_Y`, for every morphism `f`.
-
-## Implementation notes
-
-The sections over `V` of `AlgebraicGeometry.Space.pushforwardAlgebra` are, definitionally, the
-sections over `V` of `AlgebraicGeometry.Space.smallEtaleDirectImage` of the sheaf of sets
-underlying `𝒪_Y`: the algebra is `AlgebraicGeometry.Space.AlgebraSheaf.ofHom` of the structure
-map of `AlgebraicGeometry.Space.smallEtaleRingedToposHom`, whose codomain is the image of `𝒪_Y`
-under `DCAG.Sheaves.ToposPushforward.pushforwardCommRingFunctor`, and that functor transports
-the ring operations sectionwise onto the topos direct image of the underlying sheaf of sets.
-
-No identification of `(f_* 𝒪_Y)(V)` with regular functions is used; such a formula
-(`AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`, Stacks 03G8) needs `f` representable.
-`AlgebraicGeometry.Space.mk_sections_lt_cutoff` spends one power of two through
-`AlgebraicGeometry.Scheme.mk_sections_le_two_pow_size`, because the covering chart `W` of
-`Y ×_X V` need not be affine, and `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`
-absorbs it; no regularity of the cutoff is used.
+* `AlgebraicGeometry.Space.mk_sections_smallEtaleDirectImage_lt_of_forall`: a bound on the sections
+  of a sheaf over the étale charts holds for its direct image.
+* `AlgebraicGeometry.Space.sectionsBelowCutoff_pushforwardAlgebra`: a direct image algebra has fewer
+  sections over an étale chart than the bound of the site.
 
 ## References
 
 * [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
-* [Stacks Project, Tag 081V](https://stacks.math.columbia.edu/tag/081V)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
 
@@ -71,8 +36,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A bound on the sections of a sheaf over every étale scheme chart passes to its direct
-image**, along an arbitrary morphism of algebraic spaces. -/
+/-- Let $f \colon X \to Y$ be a morphism of algebraic spaces and $P$ a sheaf of sets on $X$ with
+fewer than $\kappa$ sections over each étale chart. Then $f_*P$ has fewer than $\kappa$ sections
+over each étale chart. -/
 theorem mk_sections_smallEtaleDirectImage_lt_of_forall {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) {κ : Cardinal.{u}}
     (hP : ∀ W : SmallEtale B S hS X.1, #(P.obj.obj (op W)) < κ)
@@ -82,9 +48,8 @@ theorem mk_sections_smallEtaleDirectImage_lt_of_forall {X Y : AlgebraicSpaces B 
     exists_smallEtaleDirectImageChartEqualizerEquiv B S hS f P V
   exact ((mk_congr e).trans_le (mk_subtype_le _)).trans_lt (hP W)
 
-/-- **The size side-condition of the bounded form of Stacks 081V, for an arbitrary morphism.**
-The direct-image algebra `f_* 𝒪_Y` of any morphism `f : Y ⟶ X` of algebraic spaces of the site
-has fewer than `B.cutoff` sections over every étale scheme chart of `X`. -/
+/-- For a morphism $f \colon Y \to X$ of algebraic spaces, $f_*\mathcal O_Y$ has fewer sections over
+each étale chart than the cardinal bound of the site. -/
 theorem sectionsBelowCutoff_pushforwardAlgebra {X : AlgebraicSpaces B S hS} (Y : Over X) :
     AlgebraSheaf.SectionsBelowCutoff B S hS (pushforwardAlgebra B S hS Y) := fun V ↦ by
   change #(((smallEtaleDirectImage B S hS Y.hom).obj
@@ -94,5 +59,3 @@ theorem sectionsBelowCutoff_pushforwardAlgebra {X : AlgebraicSpaces B S hS} (Y :
     (fun W ↦ mk_sections_lt_cutoff B W.obj.left.left.property ⊤) V
 
 end AlgebraicGeometry.Space
-
-end

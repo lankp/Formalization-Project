@@ -63,8 +63,6 @@ open DCAG.AlgebraicGeometry.ProjTwistTensorPow (twistOver)
 open DCAG.Duality
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 section Scheme
 
@@ -148,9 +146,9 @@ theorem projectiveSpaceSiteHom_left_hom :
 omit [CompactSpace ((BigFppfOver.toScheme B S hS).obj T)] in
 /-- The exact functor `ε^*` from the Zariski to the small étale site sends zero to zero. -/
 private theorem isZero_representedZariskiPullback_obj
-    {F : (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules} (h : IsZero F) :
-    IsZero ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj F) :=
-  (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).map_isZero h
+    {F : (representedScheme B S hS T).Modules} (h : IsZero F) :
+    IsZero ((representedZariskiModulePullback B S hS T).obj F) :=
+  (representedZariskiModulePullback B S hS T).map_isZero h
 
 /-- **The right adjoint of the direct image for projective space** ([Stacks, Tag 0A9W]), on the
 small étale site: for `T` affine, `p^×𝒪_T` is the pullback of `𝒪(-n-1)` to the small étale site,
@@ -161,14 +159,14 @@ theorem nonempty_upperTimes_structure_iso
     Nonempty (((upperTimes (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) hp).obj
         (derivedStructureSheaf B S hS (representedSpace T).1 (representedSpace T).2)).obj ≅
       (DerivedCategory.singleFunctor _ (-n)).obj
-          ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS
+          ((representedZariskiModulePullback B S hS
             (projectiveSpaceSite n T)).obj (twistOver n ((BigFppfOver.toScheme B S hS).obj T)
               (-(n : ℤ) - 1)))) := by
   have hYqc : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
     isQuasiCompactSpace_yoneda_obj B S hS inferInstance
   let ω := (upperTimes (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) hp).obj
     (derivedStructureSheaf B S hS (representedSpace T).1 (representedSpace T).2)
-  let e (i : ℤ) := C1764Prereq.homologyRightAdjointStructureSheafIso B.contains_terminal
+  let e (i : ℤ) := C1764Prereq.homologyRightAdjointStructureSheafIso
     (projectiveSpaceSiteHom n T) hp.srcQc hp.srcQs hYqc hp.tgtQs i
   have hz (i : ℤ) (hi : i ≠ -n) : IsZero ((DerivedCategory.homologyFunctor _ i).obj ω.obj) :=
     (isZero_representedZariskiPullback_obj _ (isZero_homology_twistedInverseImage n
@@ -178,7 +176,7 @@ theorem nonempty_upperTimes_structure_iso
   obtain ⟨e₀⟩ := nonempty_homology_twistedInverseImage_iso_twistOver n
     ((BigFppfOver.toScheme B S hS).obj T)
   exact ⟨DerivedCategory.isoSingleFunctorOfHomologyIso _ (-n) (e (-n) ≪≫
-    (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS _).mapIso e₀)⟩
+    (representedZariskiModulePullback B S hS _).mapIso e₀)⟩
 
 /-- Tensoring with `p^×𝒪_T` reflects zero objects, for the projection `p` of projective space over
 an affine scheme `T`. -/
@@ -243,7 +241,7 @@ theorem isZero_of_isZero_tensorObj_upperTimes_of_isPullback_projectiveSpace
     {Q Y : AlgebraicSpaces B S hS} {w : Q ⟶ representedSpace (projectiveSpaceSite n T)} {p : Q ⟶ Y}
     {h : Y ⟶ representedSpace T}
     (sq : IsPullback w p (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) h)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hp : IsQcqsHom p) {F : D B S hS Q}
+    (hYN : IsNoetherian B S hS Y.1) (hp : IsQcqsHom p) {F : D B S hS Q}
     (hF : AlgebraicSpace.Dqc Q F) (h₀ : IsZero (tensorObj F
       ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj)) : IsZero F := by
   obtain ⟨W, hsurj, haff, hN, hWN, -⟩ := exists_noetherian_chart Y hYN

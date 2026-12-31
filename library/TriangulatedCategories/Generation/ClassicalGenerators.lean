@@ -15,6 +15,7 @@ public import TriangulatedCategories.StacksBridges
 public import TriangulatedCategories.WeakApproximability.GeneratorBridge
 public import TriangulatedCategories.WeakApproximability.GluedNormalization
 public import TriangulatedCategories.WeakApproximability.Transport
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # Compact generators: classical and localizing generation
@@ -112,6 +113,7 @@ lemma isZero_of_rightOrthogonal_ofObj_punit_iff (G : D) :
     (∀ Y : D, ((ObjectProperty.ofObj (fun _ : PUnit.{v + 1} ↦ G)).shiftClosure ℤ).rightOrthogonal
       Y → IsZero Y) ↔ IsZeroDetecting G := by
   rw [ofObj_punit_shiftClosure]
+  rw [isZeroDetecting_iff]
   constructor
   · intro h E hE
     exact h E ((rightOrthogonal_shiftClosure_singleton_iff G E).2 hE)
@@ -150,7 +152,7 @@ private theorem isLocalizingGenerator_of_isZeroDetecting_homUniverse [HasCoprodu
     (hGc : IsCompactAb.{v} G) (hG : IsZeroDetecting G) :
     DCAG.CategoricalPreliminaries.ObjectProperty.IsLocalizingGenerator.{v}
       (ObjectProperty.singleton G) := by
-  intro Q hQ hQiso hQcolim hGQ X
+  refine ObjectProperty.isLocalizingGenerator_iff.2 fun Q hQ hQiso hQcolim hGQ X ↦ ?_
   have : IsCompactObject.{v} G := isCompactObject_of_isCompactAb hGc
   obtain ⟨F, ⟨p, q, hT⟩, h₀, hstep⟩ :=
     exists_isHomotopyColimit_of_compactlyGenerated (fun _ : PUnit.{v + 1} ↦ G)
@@ -193,9 +195,10 @@ theorem isLocalizingGenerator_of_isZeroDetecting [LocallySmall.{w} D] [HasCoprod
   have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence e
   have h := isLocalizingGenerator_of_isZeroDetecting_homUniverse
     ((isCompactAb_functor_obj_iff e G).2 hGc) (isZeroDetecting_functor_obj e hG)
-  intro Q hQ hQiso hQcolim hGQ X
-  refine Q.prop_of_iso (e.unitIso.app X).symm (h (Q.inverseImage e.inverse) inferInstance
-    inferInstance (fun _ ↦ inferInstance) (fun Y hY ↦ ?_) (e.functor.obj X))
+  refine ObjectProperty.isLocalizingGenerator_iff.2 fun Q hQ hQiso hQcolim hGQ X ↦ ?_
+  refine Q.prop_of_iso (e.unitIso.app X).symm
+    (ObjectProperty.isLocalizingGenerator_iff.1 h (Q.inverseImage e.inverse) inferInstance
+      inferInstance (fun _ ↦ inferInstance) (fun Y hY ↦ ?_) (e.functor.obj X))
   obtain rfl := (ObjectProperty.singleton_iff _ _).1 hY
   exact Q.prop_of_iso (e.unitIso.app G) (hGQ _ ((ObjectProperty.singleton_iff _ _).2 rfl))
 

@@ -2,39 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorComparisonChainIdentitySwap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorComparisonChainIdentityPieces
 
 /-!
-# The swap of the two composition isomorphisms in the chain identity behind [stacks 0E2A]
+# Extension of scalars around a square on pure tensors
 
-`Dualizing.chainExtendScalarsSwap` is the composite, on complexes, of the two composition
-isomorphisms of extensions of scalars around the square `R → A → A ⊗_R R' ← R' ← R`.  This file
-computes it on the pure tensors `1 ⊗ (u ⊗ k)`, which is the third piece of
-`Dualizing.chainIdentity`.
+For the square `R → A → A ⊗_R R' ← R' ← R` the two iterated extensions of scalars are isomorphic. On
+complexes the isomorphism `Dualizing.chainExtendScalarsSwap` maps `1 ⊗ (u ⊗ k)` to `u ⊗ (1 ⊗ k)`.
 
 ## Main results
 
-* `Dualizing.extendScalarsComp_swap_f_bcTmulC` — the value on pure tensors for an arbitrary
-  commutative square of ring maps.
-* `Dualizing.chainExtendScalarsSwap_f` — the components of `Dualizing.chainExtendScalarsSwap`.
-* `Dualizing.chainIdentity_piece₃` — the value of `Dualizing.chainExtendScalarsSwap` on
-  `1 ⊗ (u ⊗ k)`.
+* `Dualizing.extendScalarsComp_swap_f_bcTmulC`: the value for a commutative square of ring maps.
+* `Dualizing.chainExtendScalarsSwap_f_bcTmulC`: the value for the tensor product of algebras.
 
 ## Implementation notes
 
-Two kernel-level points decide the shape of the proofs.  The components of
-`Dualizing.chainExtendScalarsSwap` are obtained by `congrArg` from the equation of whole
-morphisms `Dualizing.chainExtendScalarsSwap_eq`, not by unfolding the definition under the
-projection `HomologicalComplex.Hom.f`, which the kernel does not finish.  And the square lemma is
-applied in the form `Dualizing.extendScalarsComp_swap_f_bcTmulC_tensorProduct`, whose target ring
-is `A ⊗_R R'` itself: instantiating the version over an arbitrary commutative ring `B` leaves the
-kernel to identify the ring structure `CommRing B` supplies on `A ⊗_R R'` with
-`Algebra.TensorProduct.instSemiring`, through which the composition isomorphisms are typed, and
-that identification does not finish either.
+`Dualizing.extendScalarsComp_swap_f_bcTmulC_tensorProduct` repeats the first statement for
+`B = A ⊗_R R'`: Lean's kernel does not identify the ring structure of `CommRing B` with that of the
+tensor product in reasonable time.
 
 ## References
 
@@ -58,35 +47,9 @@ attribute [local instance] extendScalarsAdditiveOfRingHom
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
   [Algebra R A] [Algebra R R']
-  (hTor : RingTheory.TorIndependence.TorIndependent R A R')
-  (baseChangeR :
-    DerivedCategory (ModuleCat.{max v uR uA uRp} R) ⥤
-      DerivedCategory (ModuleCat.{max v uR uA uRp} R'))
-  (comparisonR :
-    DerivedCategory.Q ⋙ baseChangeR ⟶
-      (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
-        (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-  (baseChangeA :
-    DerivedCategory (ModuleCat.{max v uR uA uRp} A) ⥤
-      DerivedCategory (ModuleCat.{max v uR uA uRp} (TensorProduct R A R')))
-  (comparisonA :
-    DerivedCategory.Q ⋙ baseChangeA ⟶
-      (ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp}
-        (algebraMap A (TensorProduct R A R'))).mapHomologicalComplex
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
 
-variable [hA : baseChangeA.IsLeftDerivedFunctor comparisonA
-    (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ))]
-  [hR : baseChangeR.IsLeftDerivedFunctor comparisonR
-    (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R) (ComplexShape.up ℤ))]
-
-variable (P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
-  (hP : CochainComplex.KFlat.{uR, max v uA uRp} P)
-  (p : P ⟶ algebraComplex.{max v uRp} (algebraMap R A)) [QuasiIso p]
-
-
-/-- The two composition isomorphisms of extensions of scalars around `R → A → B ← R' ← R`, on
-complexes, carry `1 ⊗ (u ⊗ k)` to `h(u) ⊗ (1 ⊗ k)`. -/
+/-- For a commutative square of ring maps `h : A → B`, `i : R' → B` over `R`, the isomorphism of the
+two iterated extensions of scalars maps `1 ⊗ (u ⊗ k)` to `h(u) ⊗ (1 ⊗ k)`. -/
 theorem extendScalarsComp_swap_f_bcTmulC {B : Type (max uA uRp)} [CommRing B] (h : A →+* B)
     (i : R' →+* B) (hc : R →+* B) (hfh : h.comp (algebraMap R A) = hc)
     (hgi : i.comp (algebraMap R R') = hc)
@@ -109,11 +72,9 @@ theorem extendScalarsComp_swap_f_bcTmulC {B : Type (max uA uRp)} [CommRing B] (h
   rw [one_mul] at h₁
   have h₂ := extendScalarsCompIsoOfEq_inv_app_bcTmul.{uR, uRp, max uA uRp, max v uA}
     (algebraMap R R') i hc hgi (K.X a) (h u) k
-  exact ModuleCat_hom_comp₂_eq h₁ h₂
+  exact hom_comp_apply_eq_of_eq h₁ h₂
 
-/-- `Dualizing.extendScalarsComp_swap_f_bcTmulC` with the target ring the pushout
-`A ⊗_R R'` itself, so that its ring structure is the one `Dualizing.chainExtendScalarsSwap` is
-typed with. -/
+/-- `extendScalarsComp_swap_f_bcTmulC` for `B = A ⊗_R R'`. -/
 theorem extendScalarsComp_swap_f_bcTmulC_tensorProduct (h : A →+* TensorProduct R A R')
     (i : R' →+* TensorProduct R A R') (hc : R →+* TensorProduct R A R')
     (hfh : h.comp (algebraMap R A) = hc)
@@ -134,8 +95,8 @@ theorem extendScalarsComp_swap_f_bcTmulC_tensorProduct (h : A →+* TensorProduc
         (bcTmul.{uR, uRp, max v uR uA uRp} (algebraMap R R') 1 k) :=
   extendScalarsComp_swap_f_bcTmulC h i hc hfh hgi K a u k
 
-/-- `Dualizing.chainExtendScalarsSwap` is the composite of the two composition isomorphisms of
-extensions of scalars on complexes it is defined as. -/
+/-- `chainExtendScalarsSwap` is the composite of the two isomorphisms of iterated extensions of
+scalars. -/
 theorem chainExtendScalarsSwap_eq (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) :
     chainExtendScalarsSwap.{uR, uA, uRp, v} K = (NatTrans.mapHomologicalComplex
       (RingTheory.TorIndependence.extendScalarsCompInvOfEq.{uR, uA, max uA uRp, max v uRp}
@@ -149,9 +110,7 @@ theorem chainExtendScalarsSwap_eq (K : CochainComplex (ModuleCat.{max v uR uA uR
         (algebraMap R (TensorProduct R A R')) algebraMap_tensorProduct_comp_right)
       (ComplexShape.up ℤ)).app K).inv := rfl
 
-/-- The component of `Dualizing.chainExtendScalarsSwap` in degree `a` is the composite of the
-components of the two composition isomorphisms. Obtained from `Dualizing.chainExtendScalarsSwap_eq`
-rather than by unfolding under the projection, which the kernel does not finish. -/
+/-- `chainExtendScalarsSwap` in degree `a`. -/
 theorem chainExtendScalarsSwap_f (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ) :
     (chainExtendScalarsSwap.{uR, uA, uRp, v} K).f a = ((NatTrans.mapHomologicalComplex
       (RingTheory.TorIndependence.extendScalarsCompInvOfEq.{uR, uA, max uA uRp, max v uRp}
@@ -164,12 +123,12 @@ theorem chainExtendScalarsSwap_f (K : CochainComplex (ModuleCat.{max v uR uA uRp
           R' →ₐ[R] TensorProduct R A R').toRingHom
         (algebraMap R (TensorProduct R A R')) algebraMap_tensorProduct_comp_right)
       (ComplexShape.up ℤ)).app K).inv).f a :=
-  (congrArg (fun φ => HomologicalComplex.Hom.f φ a) (chainExtendScalarsSwap_eq K)).trans
+  (congrArg (fun φ ↦ HomologicalComplex.Hom.f φ a) (chainExtendScalarsSwap_eq K)).trans
     (HomologicalComplex.comp_f _ _ a)
 
-/-- The third piece of the chain identity: the two composition isomorphisms of extensions of
-scalars carry `1 ⊗ (u ⊗ k)` to `u ⊗ (1 ⊗ k)`. -/
-theorem chainIdentity_piece₃ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
+/-- `chainExtendScalarsSwap` maps `1 ⊗ (u ⊗ k)` to `u ⊗ (1 ⊗ k)`. -/
+theorem chainExtendScalarsSwap_f_bcTmulC
+    (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (u : A) (k : K.X a) :
     ((chainExtendScalarsSwap.{uR, uA, uRp, v} K).f a).hom
       (bcTmulC.{uA, max uA uRp, max v uR uA uRp} (algebraMap A (TensorProduct R A R'))

@@ -2,64 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Slicing/SectionsOnIntersection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.CategoryTheory.Limits.Types.Colimits
-public import Mathlib.Topology.Sheaves.Functors
+public import Mathlib.AlgebraicGeometry.Restrict
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
-public import Preliminaries.SheavesOnSpaces.Functors.Pullback.SheafStalk
 public import Preliminaries.SheavesOnSpaces.Limits.DescendOpens
-public import Preliminaries.SheavesOnSpaces.Limits.GermPullback
 public import Preliminaries.SheavesOnSpaces.Limits.GermPullbackComparison
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Spectral.InverseLimits
+public import Preliminaries.SheavesOnSpaces.Limits.PullbackSections
+public import Preliminaries.Topology.Spectral.ConstructibleProfinite
 public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
 
 /-!
 # Sections on an intersection of quasi-compact opens
 
-Let `E` be the intersection of a nonempty family of quasi-compact open subsets `U i` of a
-quasi-separated scheme, directed under reverse inclusion. For every sheaf of sets on the
-scheme, the sections on `E` -- meaning the global sections of the inverse image of the sheaf
-along the inclusion of `E` with its subspace topology -- are the filtered colimit of the
-sections on the `U i`.
-
 ## Main definitions
 
-* `AlgebraicGeometry.intersectionIndex` is a family of opens regarded as an index type
-  ordered by reverse inclusion.
-* `AlgebraicGeometry.sectionsDiagram` is the diagram of sections of a sheaf on such a family.
-* `AlgebraicGeometry.sectionsOnSubset` is the space of global sections of the inverse image of
-  a sheaf to a subset.
-* `AlgebraicGeometry.stageToSubset` is the canonical restriction from one stage of the family
-  to the intersection.
-* `AlgebraicGeometry.pullbackGermIso` is the isomorphism
-  `DCAG.GermPullbackComparison.pullbackToGerm` from the inverse image of a sheaf of sets to the
-  germ model `GermPullback.sheaf` of that inverse image.
+* `AlgebraicGeometry.sectionsOnSubset`: the set `Γ(E, F)` of global sections of the inverse image of
+  a sheaf of sets `F` on a subset `E`.
 
 ## Main results
 
-* `AlgebraicGeometry.colimit_sections_equiv_sections_iInter` identifies the colimit of the
-  stage sections with the sections on the intersection, compatibly with every canonical map
-  from a stage.
-* `AlgebraicGeometry.spectralSpace_of_isCompact`: a quasi-compact open of a quasi-separated
-  scheme is a spectral space.
-* `AlgebraicGeometry.exists_opens_le_of_iInter_subset`: an open subset containing the
-  intersection already contains one of its stages.
-
-## Implementation notes
-
-The index category `intersectionIndex U` is a wrapper rather than a type synonym, so that the
-family `U` is determined by the type of an index.
-
-The equivalence is characterized on every colimit injection by the canonical map obtained from
-the pullback-pushforward unit, so it is the canonical map and not merely some bijection. The
-proof compares the inverse-image sheaf with the sheaf of compatible germs, for which the
-statement is a compactness argument on the inverse limit of the stages.
+* `AlgebraicGeometry.colimit_sections_equiv_sections_iInter`: `Γ(E, F) = colim Γ(U i, F)` for the
+  intersection `E` of a directed family of quasi-compact opens `U i` of a quasi-separated scheme.
 
 ## References
 
@@ -76,9 +77,7 @@ namespace AlgebraicGeometry
 
 open DCAG.GermPullbackComparison
 
-/-- A family of open subsets, regarded as an indexing type ordered by reverse
-inclusion.  This is a wrapper rather than a type synonym so that the family
-`U` is determined by the type of an index. -/
+/-- The index set of a family of opens, ordered by reverse inclusion. -/
 structure intersectionIndex {X I : Type u} [TopologicalSpace X] (U : I → Opens X) where
   /-- The index of the corresponding member of the family. -/
   val : I
@@ -96,28 +95,21 @@ instance {X I : Type u} [TopologicalSpace X] (U : I → Opens X) [Nonempty I] :
     Nonempty (intersectionIndex U) :=
   Nonempty.map (intersectionIndex.mk (U := U)) inferInstance
 
-/-- The diagram sending a member of a decreasing family of opens to the
-sections of a sheaf on that open. -/
+/-- The diagram of the sets `Γ(U i, F)`. -/
 def sectionsDiagram {X I : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X) :
     Functor (intersectionIndex U) (Type u) where
   obj i := F.obj.obj (op (U i.val))
-  map {i j} f := F.obj.map (homOfLE f.le).op
-  map_id i := by
-    rw [← F.obj.map_id]
-    rfl
-  map_comp f g := by
-    rw [← F.obj.map_comp]
-    rfl
+  map f := F.obj.map (homOfLE f.le).op
+  map_id _ := F.obj.map_id _
+  map_comp _ _ := F.obj.map_comp _ _
 
-/-- Sections on a subset are global sections of the inverse-image sheaf on
-the subset with its subspace topology. -/
+/-- The set `Γ(E, F)` of global sections of the inverse image of `F` on a subset `E`. -/
 noncomputable def sectionsOnSubset {X : Type u} [TopologicalSpace X] (E : Set X)
     (F : (TopCat.of X).Sheaf (Type u)) :=
   ((TopCat.Sheaf.pullback (Type u) (DCAG.subsetInclusion (TopCat.of X) E)).obj F).obj.obj (op ⊤)
 
-/-- The canonical map from sections on an open containing `E` to sections of
-the inverse-image sheaf on `E`. -/
+/-- The restriction `Γ(U i, F) ⟶ Γ(E, F)`, for `E ⊆ U i`. -/
 noncomputable def stageToSubset {X I : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X)
     (E : Set X) (hE : ∀ i, E ⊆ U i) (i : intersectionIndex U) :
@@ -128,8 +120,7 @@ noncomputable def stageToSubset {X I : Type u} [TopologicalSpace X]
         (DCAG.subsetInclusion (TopCat.of X) E)).unit.app F).hom.app
       (op (U i.val)) s) (homOfLE fun x _ ↦ hE i.val x.2)
 
-/-- A family of opens in which any two members contain a common member is filtered for reverse
-inclusion. -/
+/-- The index category of a nonempty directed family is filtered. -/
 lemma filtered_intersectionIndex {X I : Type u} [TopologicalSpace X]
     [Nonempty I] (U : I → Opens X)
     (hdir : ∀ i j, (∃ k, (U k : Set X) ⊆ U i ∩ U j)) :
@@ -139,8 +130,7 @@ lemma filtered_intersectionIndex {X I : Type u} [TopologicalSpace X]
     exact ⟨⟨k⟩, hk.trans Set.inter_subset_left, hk.trans Set.inter_subset_right⟩⟩
   infer_instance
 
-/-- The canonical maps from the stages to the intersection are compatible with the restriction
-maps between stages. -/
+/-- Restriction from `U i` to `U j` and then to `E` is restriction to `E`. -/
 private lemma stageToSubset_naturality {X I : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X)
     (E : Set X) (hE : ∀ i, E ⊆ U i)
@@ -166,44 +156,43 @@ private lemma stageToSubset_naturality {X I : Type u} [TopologicalSpace X]
   have hn' : η.app (op (U j.val)) (F.obj.map a s) =
       G.map aE (η.app (op (U i.val)) s) :=
     congrArg (fun h ↦ h s) hn
-  rw [hn', show bi = aE ≫ bj from Subsingleton.elim _ _, G.map_comp]
-  rfl
+  rw [hn', show bi = aE ≫ bj from Subsingleton.elim _ _]
+  exact (ConcreteCategory.congr_hom (G.map_comp aE bj) _).symm
 
-/-- The map out of the colimit of the stage sections determined by the canonical maps to the
-sections on the intersection. -/
+/-- The cocone of the restrictions `Γ(U i, F) ⟶ Γ(E, F)`. -/
+private noncomputable def sectionsCocone {X I : Type u} [TopologicalSpace X]
+    (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X)
+    (E : Set X) (hE : ∀ i, E ⊆ U i) : Cocone (sectionsDiagram F U) where
+  pt := sectionsOnSubset E F
+  ι :=
+    { app := fun i ↦ ↾stageToSubset F U E hE i
+      naturality := fun _ _ f ↦ by
+        ext s
+        exact stageToSubset_naturality F U E hE f s }
+
+/-- The map `colim Γ(U i, F) ⟶ Γ(E, F)`. -/
 private noncomputable def canonicalMap {X I : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X)
     (E : Set X) (hE : ∀ i, E ⊆ U i) :
     colimit (sectionsDiagram F U) ⟶ sectionsOnSubset E F :=
-  colimit.desc _
-    { pt := sectionsOnSubset E F
-      ι :=
-        { app := fun i ↦ ↾stageToSubset F U E hE i
-          naturality := by
-            intro i j f
-            ext s
-            change stageToSubset F U E hE j ((sectionsDiagram F U).map f s) =
-              stageToSubset F U E hE i s
-            exact stageToSubset_naturality F U E hE f s } }
+  colimit.desc _ (sectionsCocone F U E hE)
 
-/-- Restricting `canonicalMap` along a colimit injection gives the canonical map from that
-stage. -/
+/-- `canonicalMap` on the image of `Γ(U i, F)`. -/
 private lemma canonicalMap_ι {X I : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Sheaf (Type u)) (U : I → Opens X)
     (E : Set X) (hE : ∀ i, E ⊆ U i)
     (i : intersectionIndex U) (s : (sectionsDiagram F U).obj i) :
     canonicalMap F U E hE (colimit.ι (sectionsDiagram F U) i s) =
-      stageToSubset F U E hE i s := by
-  rw [canonicalMap, ← ConcreteCategory.comp_apply, colimit.ι_desc]
-  rfl
+      stageToSubset F U E hE i s :=
+  ConcreteCategory.congr_hom (colimit.ι_desc (sectionsCocone F U E hE) i) s
 
-/-- The intersection of a family of opens is contained in each member. -/
+/-- The intersection of a family is contained in each member. -/
 private lemma subset_of_eq_iInter {X I : Type u} [TopologicalSpace X] {U : I → Opens X}
     {E : Set X} (hE : E = ⋂ i, (U i : Set X)) (i : I) : E ⊆ U i :=
   hE ▸ Set.iInter_subset (fun i ↦ (U i : Set X)) i
 
-/-- On a spectral space, an open subset containing the intersection of a directed family of
-quasi-compact opens already contains one member of the family. -/
+/-- In a spectral space, an open that contains the intersection of a directed family of
+quasi-compact opens contains a member of the family. -/
 private lemma exists_opens_le_of_iInter_subset_of_spectralSpace {X I : Type u}
     [TopologicalSpace X] [SpectralSpace X] [Nonempty I]
     (U : I → Opens X) (hqc : ∀ i, IsCompact (U i : Set X))
@@ -213,7 +202,7 @@ private lemma exists_opens_le_of_iInter_subset_of_spectralSpace {X I : Type u}
   SpectralSubset.exists_subset_of_subset_isOpen (fun i ↦ (U i : Set X))
     (fun i ↦ ⟨(U i).isOpen, hqc i⟩) hdir E hE V V.isOpen hEV
 
-/-- On a spectral space, the intersection of a directed family of quasi-compact opens is
+/-- In a spectral space, the intersection of a directed family of quasi-compact opens is
 quasi-compact. -/
 private lemma isCompact_iInter_opens_of_spectralSpace {X I : Type u}
     [TopologicalSpace X] [SpectralSpace X] [Nonempty I]
@@ -224,7 +213,7 @@ private lemma isCompact_iInter_opens_of_spectralSpace {X I : Type u}
     ⟨I, inferInstance, (fun i ↦ (U i : Set X)),
       (fun i ↦ ⟨(U i).isOpen, hqc i⟩), hE, hdir⟩).1
 
-/-- A quasi-compact open subspace of a quasi-separated scheme is a spectral space. -/
+/-- A quasi-compact open of a quasi-separated scheme is a spectral space. -/
 lemma spectralSpace_of_isCompact {X : AlgebraicGeometry.Scheme.{u}}
     [QuasiSeparatedSpace X] (U : Opens X) (hU : IsCompact (U : Set X)) :
     SpectralSpace U := by
@@ -232,8 +221,8 @@ lemma spectralSpace_of_isCompact {X : AlgebraicGeometry.Scheme.{u}}
   let : QuasiSeparatedSpace U := U.isOpenEmbedding'.quasiSeparatedSpace
   exact SpectralSpace.mk
 
-/-- In a quasi-separated space, the preimage of a quasi-compact open subset in a quasi-compact
-open subspace `U` is quasi-compact. -/
+/-- In a quasi-separated space, the trace of a quasi-compact open on a quasi-compact open is
+quasi-compact. -/
 private lemma isCompact_preimage_val {X : Type u} [TopologicalSpace X]
     [QuasiSeparatedSpace X] (U : Opens X) (hU : IsCompact (U : Set X)) (A : Set X)
     (hAo : IsOpen A) (hA : IsCompact A) : IsCompact (Subtype.val ⁻¹' A : Set U) := by
@@ -241,26 +230,12 @@ private lemma isCompact_preimage_val {X : Type u} [TopologicalSpace X]
   rw [Set.image_preimage_eq_inter_range, Subtype.range_coe]
   exact QuasiSeparatedSpace.inter_isCompact _ _ hAo hA U.isOpen hU
 
-/-- On a quasi-separated space, the inclusion of a quasi-compact open subset into a larger open
-subset is a spectral map. -/
-private lemma isSpectralMap_opens_inclusion {X : Type u} [TopologicalSpace X]
-    [QuasiSeparatedSpace X] (U V : Opens X) (hUV : U ≤ V)
-    (hU : IsCompact (U : Set X)) :
-    IsSpectralMap (fun x : U ↦ (⟨x.1, hUV x.2⟩ : V)) := by
-  constructor
-  · exact Continuous.subtype_mk continuous_subtype_val (fun x ↦ hUV x.2)
-  · intro W hWo hWc
-    convert isCompact_preimage_val U hU _ (V.isOpenEmbedding'.isOpenMap W hWo)
-      (hWc.image continuous_subtype_val) using 1
-    ext x
-    exact (Subtype.val_injective.mem_set_image (s := W) (a := ⟨x.1, hUV x.2⟩)).symm
-
-/-- The preimage of an open subset of `X` in an open subspace `U₀`. -/
+/-- The trace of an open `V` on an open `U₀`. -/
 private def opensPreimageVal {X : Type u} [TopologicalSpace X] (U₀ V : Opens X) : Opens U₀ :=
   (Opens.map (TopCat.ofHom ⟨(Subtype.val : U₀ → X), continuous_subtype_val⟩)).obj V
 
-/-- Restricting a directed family of quasi-compact opens of a quasi-separated space to a member
-`U i₀` gives a directed family of quasi-compact opens with the restricted intersection. -/
+/-- The traces of a directed family of quasi-compact opens on a member form a directed family of
+quasi-compact opens, whose intersection is the trace of the intersection. -/
 private lemma restrict_family_to_stage {X I : Type u} [TopologicalSpace X]
     [QuasiSeparatedSpace X] (U : I → Opens X) (hqc : ∀ i, IsCompact (U i : Set X))
     (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j) (E : Set X)
@@ -274,8 +249,8 @@ private lemma restrict_family_to_stage {X I : Type u} [TopologicalSpace X]
   obtain ⟨k, hk⟩ := hdir i j
   exact ⟨k, fun x hx ↦ hk hx⟩
 
-/-- An open subset of a quasi-separated scheme containing the intersection of a directed family of
-quasi-compact opens already contains one member of the family. -/
+/-- Let `E` be the intersection of a nonempty directed family of quasi-compact opens `U i` of a
+quasi-separated scheme. Then every open that contains `E` contains some `U i`. -/
 lemma exists_opens_le_of_iInter_subset {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     [QuasiSeparatedSpace X] [Nonempty I]
     (U : I → Opens X) (hqc : ∀ i, IsCompact (U i : Set X))
@@ -295,8 +270,8 @@ lemma exists_opens_le_of_iInter_subset {X : AlgebraicGeometry.Scheme.{u}} {I : T
   obtain ⟨k, hk⟩ := hdir i i₀
   exact ⟨k, fun x hx ↦ hi (show (⟨x, (hk hx).2⟩ : U₀) ∈ U' i from (hk hx).1)⟩
 
-/-- The intersection of a directed family of quasi-compact opens of a quasi-separated scheme is
-quasi-compact. -/
+/-- Let `E` be the intersection of a nonempty directed family of quasi-compact opens `U i` of a
+quasi-separated scheme. Then `E` is quasi-compact. -/
 private lemma isCompact_iInter_opens {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     [QuasiSeparatedSpace X] [Nonempty I]
     (U : I → Opens X) (hqc : ∀ i, IsCompact (U i : Set X))
@@ -320,133 +295,6 @@ private lemma isCompact_iInter_opens {X : AlgebraicGeometry.Scheme.{u}} {I : Typ
       exact ⟨⟨x, hEsub hx⟩, hx, rfl⟩
   rw [← himage]
   exact hcompact.image continuous_subtype_val
-
-/-- A family of opens of a quasi-separated scheme, viewed as a cofiltered diagram of spectral
-spaces and spectral maps. -/
-private def openDiagram {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] (U : I → Opens X)
-    [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X)) :
-    SpectralDiagram ((intersectionIndex U)ᵒᵖ) where
-  F :=
-    { obj := fun i ↦ TopCat.of (U i.unop.val)
-      map := fun {j i} f ↦ TopCat.ofHom
-        ⟨fun x ↦ (⟨x.1, f.unop.le x.2⟩ : U i.unop.val),
-          Continuous.subtype_mk continuous_subtype_val (fun x ↦ f.unop.le x.2)⟩
-      map_id := by
-        intro i
-        apply TopCat.hom_ext
-        ext x
-        rfl
-      map_comp := by
-        intro i j k f g
-        apply TopCat.hom_ext
-        ext x
-        rfl }
-  isSpectralSpace := fun i ↦ spectralSpace_of_isCompact (U i.unop.val) (hqc _)
-  isSpectralMap := fun {j i} f ↦
-    isSpectralMap_opens_inclusion (U j.unop.val) (U i.unop.val)
-      f.unop.le (hqc _)
-
-/-- A point of the inverse limit of the stages has the same underlying point at every stage. -/
-private lemma openDiagram_proj_val_eq {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] (U : I → Opens X)
-    [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X))
-    (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
-    (x : (openDiagram U hqc).invLimit) (i j : I) :
-    ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).1 =
-      ((openDiagram U hqc).projFun (op (⟨j⟩ : intersectionIndex U)) x : U j).1 := by
-  obtain ⟨k, hk⟩ := hdir i j
-  let D := openDiagram U hqc
-  let a : (op (⟨k⟩ : intersectionIndex U)) ⟶ op (⟨i⟩ : intersectionIndex U) :=
-    (homOfLE (show (⟨i⟩ : intersectionIndex U) ≤ ⟨k⟩ from hk.trans Set.inter_subset_left)).op
-  let b : (op (⟨k⟩ : intersectionIndex U)) ⟶ op (⟨j⟩ : intersectionIndex U) :=
-    (homOfLE (show (⟨j⟩ : intersectionIndex U) ≤ ⟨k⟩ from hk.trans Set.inter_subset_right)).op
-  have ha := D.projFun_comp a x
-  have hb := D.projFun_comp b x
-  exact congrArg Subtype.val ha |>.trans (congrArg Subtype.val hb).symm
-
-/-- The intersection of the family, with its subspace topology, is a cone over the stages. -/
-private def openDiagram_cone {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] (U : I → Opens X)
-    [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X))
-    (E : Set X) (hE : E = ⋂ i, (U i : Set X)) : Cone (openDiagram U hqc).F where
-  pt := TopCat.of E
-  π :=
-    { app := fun j ↦ TopCat.ofHom
-        ⟨fun x ↦ (⟨x.1, subset_of_eq_iInter hE j.unop.val x.2⟩ : U j.unop.val),
-          Continuous.subtype_mk continuous_subtype_val
-            (fun x ↦ subset_of_eq_iInter hE j.unop.val x.2)⟩
-      naturality := by
-        intro j i f
-        apply TopCat.hom_ext
-        ext x
-        rfl }
-
-/-- The canonical map from the intersection to the inverse limit of the stages preserves
-underlying points. -/
-private lemma openDiagram_cone_lift_proj {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] (U : I → Opens X)
-    [IsFiltered (intersectionIndex U)] (hqc : ∀ i, IsCompact (U i : Set X))
-    (E : Set X) (hE : E = ⋂ i, (U i : Set X)) (i : I) (x : E) :
-    ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U))
-      (limit.lift (openDiagram U hqc).F (openDiagram_cone U hqc E hE) x) : U i).1 = x.1 :=
-  congrArg Subtype.val (congrArg (fun f : TopCat.of E ⟶ TopCat.of (U i) ↦ f x)
-    (limit.lift_π (openDiagram_cone U hqc E hE) (op (⟨i⟩ : intersectionIndex U))))
-
-/-- The intersection of the family, with its subspace topology, is the inverse limit of the
-stages. -/
-private noncomputable def openDiagram_limitHomeomorph
-    {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] [Nonempty I]
-    (U : I → Opens X) [IsFiltered (intersectionIndex U)]
-    (hqc : ∀ i, IsCompact (U i : Set X))
-    (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
-    (E : Set X) (hE : E = ⋂ i, (U i : Set X)) :
-    E ≃ₜ (openDiagram U hqc).invLimit := by
-  classical
-  let D := openDiagram U hqc
-  have hEi := subset_of_eq_iInter hE
-  let C := openDiagram_cone U hqc E hE
-  let φ : E → D.invLimit := limit.lift D.F C
-  have hφ (y : E) (i : I) :
-      (D.projFun (op (⟨i⟩ : intersectionIndex U)) (φ y) : U i).1 = y.1 :=
-    openDiagram_cone_lift_proj U hqc E hE i y
-  let i₀ : I := Classical.choice inferInstance
-  let ψ : D.invLimit → E := fun x ↦
-    ⟨((D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1), by
-      rw [hE]
-      simp only [Set.mem_iInter]
-      intro i
-      change ((openDiagram U hqc).projFun
-        (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1 ∈ U i
-      rw [openDiagram_proj_val_eq U hqc hdir x i₀ i]
-      exact (D.projFun (op (⟨i⟩ : intersectionIndex U)) x : U i).2⟩
-  have hψφ (y : E) : ψ (φ y) = y := Subtype.ext (hφ y i₀)
-  have hφψ (x : D.invLimit) : φ (ψ x) = x := by
-    apply D.projFun_injective_pi
-    intro j
-    apply Subtype.ext
-    rw [hφ, show (ψ x).1 = (D.projFun (op (⟨i₀⟩ : intersectionIndex U)) x : U i₀).1 from rfl]
-    exact openDiagram_proj_val_eq U hqc hdir x i₀ j.unop.val
-  exact
-    { toEquiv := ⟨φ, ψ, hψφ, hφψ⟩
-      continuous_toFun := (limit.lift D.F C).hom.continuous
-      continuous_invFun := Continuous.subtype_mk
-        ((D.projFun_continuous (op (⟨i₀⟩ : intersectionIndex U))).subtype_val)
-        (fun x ↦ (ψ x).2) }
-
-/-- The homeomorphism of the intersection with the inverse limit of the stages preserves
-underlying points. -/
-private lemma openDiagram_limitHomeomorph_proj
-    {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
-    [QuasiSeparatedSpace X] [Nonempty I]
-    (U : I → Opens X) [IsFiltered (intersectionIndex U)]
-    (hqc : ∀ i, IsCompact (U i : Set X))
-    (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
-    (E : Set X) (hE : E = ⋂ i, (U i : Set X)) (i : I) (x : E) :
-    ((openDiagram U hqc).projFun (op (⟨i⟩ : intersectionIndex U))
-      (openDiagram_limitHomeomorph U hqc hdir E hE x) : U i).1 = x.1 :=
-  openDiagram_cone_lift_proj U hqc E hE i x
 
 /-- `pullbackToGerm` carries the canonical map from a stage to the family of germs of the given
 section. -/
@@ -475,12 +323,9 @@ private lemma pullbackToGerm_stageToSubset {X I : Type u} [TopologicalSpace X]
     pullbackToGerm_unit g F (U i.val) s
   change m.app (op ⊤) (H.presheaf.map a.op t) = _
   rw [hp, hm]
-  apply GermPullback.ext
-  intro z
-  rfl
+  exact GermPullback.ext fun _ ↦ rfl
 
-/-- The locus where two sections of a presheaf, each defined on an open subset, have the same germ
-is open. -/
+/-- The points at which two sections have the same germ form an open. -/
 private lemma isOpen_germ_agree_two {X : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Presheaf (Type u)) (U V : Opens X)
     (s : F.obj (op U)) (t : F.obj (op V)) :
@@ -495,8 +340,8 @@ private lemma isOpen_germ_agree_two {X : Type u} [TopologicalSpace X]
   refine ⟨iU.le hy, iV.le hy, ?_⟩
   rw [← F.germ_res_apply iU y hy s, ← F.germ_res_apply iV y hy t, hw]
 
-/-- A section of the sheaf of compatible germs on the whole subset is, near each point, the family
-of germs of an ambient section. -/
+/-- A family of compatible germs on `E` is locally the family of germs of a section on an open of
+`X`. -/
 private lemma germPullback_local_section {X : Type u} [TopologicalSpace X]
     (F : (TopCat.of X).Presheaf (Type u)) (E : Set X)
     (σ : (GermPullback.sheaf
@@ -526,8 +371,8 @@ private lemma germPullback_local_section {X : Type u} [TopologicalSpace X]
     (⟨y.1, F.germ V y.1 hyV s⟩ : GermPullback.Germs F) at hσ
   exact hσ.trans (congrArg (fun ξ ↦ (⟨y.1, ξ⟩ : GermPullback.Germs F)) hg.symm)
 
-/-- On a scheme, the ambient section representing a section of the sheaf of compatible germs near
-a point may be taken on a quasi-compact open. -/
+/-- A family of compatible germs on a subset of a scheme is locally the family of germs of a section
+on a quasi-compact open. -/
 private lemma germPullback_local_compact_section
     {X : AlgebraicGeometry.Scheme.{u}} (F : X.toTopCat.Sheaf (Type u))
     (E : Set X)
@@ -550,75 +395,72 @@ private lemma germPullback_local_compact_section
   exact (hs y (hVW hyV)).trans (congrArg (fun ξ ↦ (⟨y.1, ξ⟩ : GermPullback.Germs F.presheaf))
     (F.presheaf.germ_res_apply (homOfLE hVW) y.1 hyV s).symm)
 
-/-- If every point of the inverse limit lying in a quasi-compact open lies in a given open, then
-the same already holds at some stage of the diagram. -/
-private lemma spectralDiagram_exists_stage_subset_open
-    {J : Type u} [SmallCategory J] [IsCofiltered J]
-    (D : SpectralDiagram.{u, u} J) (j : J)
-    (W : Opens (D.F.obj j)) (hW : IsCompact (W : Set (D.F.obj j)))
-    (S : Opens (D.F.obj j))
-    (h : ∀ (x : D.invLimit), D.projFun j x ∈ W → D.projFun j x ∈ S) :
-    ∃ (m : J) (c : m ⟶ j), ∀ (z : D.F.obj m),
-      D.mapFun c z ∈ W → D.mapFun c z ∈ S := by
-  classical
-  by_contra hc
-  push Not at hc
-  have hne (m : J) (c : m ⟶ j) :
-      (D.mapFun c ⁻¹' ((W : Set (D.F.obj j)) \ (S : Set (D.F.obj j)))).Nonempty :=
-    hc m c
-  obtain ⟨x, hxW, hxS⟩ := D.exists_projFun_mem_diff_of_forall_nonempty
-    W.isOpen hW S.isOpen hne
-  exact hxS (h x hxW)
-
-/-- Two sections whose germs agree at every point of the intersection already have agreeing germs
-on the overlap at some stage. -/
+/-- Two sections `s` and `t` on quasi-compact opens `V` and `W` with the same germs on `E ∩ V ∩ W`
+have the same germs on some `U k ∩ V ∩ W`. -/
 private lemma exists_stage_germ_agree_on_compact_overlap
     {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     [QuasiSeparatedSpace X] [Nonempty I]
     (F : X.toTopCat.Sheaf (Type u)) (U : I → Opens X)
-    [IsFiltered (intersectionIndex U)]
     (hqc : ∀ i, IsCompact (U i : Set X))
     (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
     (E : Set X) (hE : E = ⋂ i, (U i : Set X))
-    (i₀ : I) (V W : Opens X) (hV : IsCompact (V : Set X))
-    (hW : IsCompact (W : Set X))
+    (V W : Opens X) (hV : IsCompact (V : Set X)) (hW : IsCompact (W : Set X))
     (s : F.presheaf.obj (op V)) (t : F.presheaf.obj (op W))
     (h : ∀ (x : E) (hxV : x.1 ∈ V) (hxW : x.1 ∈ W),
       F.presheaf.germ V x.1 hxV s = F.presheaf.germ W x.1 hxW t) :
-    ∃ k : I, U k ≤ U i₀ ∧
-      ∀ (p : X) (_ : p ∈ U k) (hpV : p ∈ V) (hpW : p ∈ W),
-        F.presheaf.germ V p hpV s = F.presheaf.germ W p hpW t := by
-  let D := openDiagram U hqc
-  let j : (intersectionIndex U)ᵒᵖ := op ⟨i₀⟩
-  let f : TopCat.of (U i₀) ⟶ X.toTopCat :=
-    TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
-  let B : Opens (U i₀) := (Opens.map f).obj (V ⊓ W)
-  have hBc : IsCompact (B : Set (U i₀)) :=
-    isCompact_preimage_val (U i₀) (hqc i₀) _ (V ⊓ W).isOpen
-      (QuasiSeparatedSpace.inter_isCompact _ _ V.isOpen hV W.isOpen hW)
-  let S : Opens X := ⟨{p | ∃ (hpV : p ∈ V) (hpW : p ∈ W),
-      F.presheaf.germ V p hpV s = F.presheaf.germ W p hpW t},
-    isOpen_germ_agree_two F.presheaf V W s t⟩
-  let S₀ : Opens (U i₀) := (Opens.map f).obj S
-  have hlim (p : D.invLimit) : D.projFun j p ∈ B → D.projFun j p ∈ S₀ := by
-    intro hpB
-    let H := openDiagram_limitHomeomorph U hqc hdir E hE
-    let x : E := H.symm p
-    have hpx : (D.projFun j p : U i₀).1 = x.1 := by
-      rw [← H.apply_symm_apply p]
-      exact openDiagram_limitHomeomorph_proj U hqc hdir E hE i₀ x
-    have hxV : x.1 ∈ V := by rw [← hpx]; exact hpB.1
-    have hxW : x.1 ∈ W := by rw [← hpx]; exact hpB.2
-    change (D.projFun j p : U i₀).1 ∈ S
-    rw [hpx]
-    exact ⟨hxV, hxW, h x hxV hxW⟩
-  obtain ⟨m, c, hc⟩ := spectralDiagram_exists_stage_subset_open D j B hBc S₀ hlim
-  refine ⟨m.unop.val, c.unop.le, ?_⟩
-  intro p hp hpV hpW
-  exact (hc ⟨p, hp⟩ ⟨hpV, hpW⟩).2.2
+    ∃ k : I, ∀ (p : X) (_ : p ∈ U k) (hpV : p ∈ V) (hpW : p ∈ W),
+      F.presheaf.germ V p hpV s = F.presheaf.germ W p hpW t := by
+  have hVW : IsCompact ((V ⊓ W : Opens X) : Set X) :=
+    QuasiSeparatedSpace.inter_isCompact _ _ V.isOpen hV W.isOpen hW
+  obtain ⟨k, hk⟩ := exists_opens_le_of_iInter_subset (fun i ↦ U i ⊓ (V ⊓ W))
+    (fun i ↦ QuasiSeparatedSpace.inter_isCompact _ _ (U i).isOpen (hqc i) (V ⊓ W).isOpen hVW)
+    (fun i j ↦ (hdir i j).imp fun k hk x hx ↦ ⟨⟨(hk hx.1).1, hx.2⟩, (hk hx.1).2, hx.2⟩)
+    (E ∩ (V ⊓ W : Opens X)) (by rw [hE, Set.iInter_inter]; rfl)
+    ⟨_, isOpen_germ_agree_two F.presheaf V W s t⟩
+    fun x hx ↦ ⟨hx.2.1, hx.2.2, h ⟨x, hx.1⟩ hx.2.1 hx.2.2⟩
+  exact ⟨k, fun p hp hpV hpW ↦ (hk ⟨hp, hpV, hpW⟩).2.2⟩
 
-/-- Every section of the sheaf of compatible germs on the intersection comes from a section on
-some stage. -/
+/-- Every family of compatible germs on `E` is given by sections with the same germs on the members
+of an open covering of some `U i`. -/
+private lemma exists_stage_covering_of_germs
+    {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
+    [QuasiSeparatedSpace X] [Nonempty I]
+    (F : X.toTopCat.Sheaf (Type u)) (U : I → Opens X)
+    (hqc : ∀ i, IsCompact (U i : Set X))
+    (hdir : ∀ i j, ∃ k, (U k : Set X) ⊆ U i ∩ U j)
+    (E : Set X) (hE : E = ⋂ i, (U i : Set X))
+    (σ : (GermPullback.sheaf (ConcreteCategory.hom (DCAG.subsetInclusion (TopCat.of X) E))
+      F.presheaf).presheaf.obj (op ⊤)) :
+    ∃ (i : I) (T : Type u) (A : T → Opens X) (r : ∀ x, F.presheaf.obj (op (A x))),
+      (∀ x, A x ≤ U i) ∧ (∀ p ∈ U i, ∃ x, p ∈ A x) ∧
+      (∀ x y p (hx : p ∈ A x) (hy : p ∈ A y),
+        F.presheaf.germ (A x) p hx (r x) = F.presheaf.germ (A y) p hy (r y)) ∧
+      ∀ x (y : E) (hy : y.1 ∈ A x), σ.1 (⟨y, trivial⟩ : (⊤ : Opens E)) =
+        (⟨y.1, F.presheaf.germ (A x) y.1 hy (r x)⟩ : GermPullback.Germs F.presheaf) := by
+  have : IsDirectedOrder (intersectionIndex U) := ⟨fun i j ↦ (hdir i.val j.val).elim fun k hk ↦
+    ⟨⟨k⟩, hk.trans Set.inter_subset_left, hk.trans Set.inter_subset_right⟩⟩
+  choose V hVc hx s hs using fun x : E ↦ germPullback_local_compact_section F E σ x
+  obtain ⟨T, hT⟩ := (isCompact_iInter_opens U hqc hdir E hE).elim_finite_subcover
+    (fun x : E ↦ (V x : Set X)) (fun x ↦ (V x).isOpen) fun p hp ↦
+      Set.mem_iUnion.mpr ⟨⟨p, hp⟩, hx ⟨p, hp⟩⟩
+  obtain ⟨c, hc⟩ := exists_opens_le_of_iInter_subset U hqc hdir E hE
+    ⟨⋃ x ∈ T, (V x : Set X), isOpen_biUnion fun x _ ↦ (V x).isOpen⟩ hT
+  choose k hk using fun x y : T ↦ exists_stage_germ_agree_on_compact_overlap F U hqc hdir E hE
+    (V x.1) (V y.1) (hVc x.1) (hVc y.1) (s x.1) (s y.1) fun p hpX hpY ↦
+      SpectralSheafSystem.germs_snd_eq ((hs x.1 p hpX).symm.trans (hs y.1 p hpY))
+  obtain ⟨m, hm⟩ := Finite.exists_le fun a : Option (T × T) ↦
+    (⟨a.elim c fun xy ↦ k xy.1 xy.2⟩ : intersectionIndex U)
+  refine ⟨m.val, T, fun x ↦ U m.val ⊓ V x.1,
+    fun x ↦ F.presheaf.map (homOfLE inf_le_right).op (s x.1), fun x ↦ inf_le_left,
+    fun p hp ↦ ?_, fun x y p hpX hpY ↦ ?_, fun x y hy ↦ ?_⟩
+  · obtain ⟨x, hxT, hpV⟩ := Set.mem_iUnion₂.mp (hc (hm none hp))
+    exact ⟨⟨x, hxT⟩, hp, hpV⟩
+  · rw [F.presheaf.germ_res_apply, F.presheaf.germ_res_apply]
+    exact hk x y p (hm (some (x, y)) hpX.1) hpX.2 hpY.2
+  · rw [F.presheaf.germ_res_apply]
+    exact hs x.1 y hy.2
+
+/-- Every family of compatible germs on `E` comes from a section on some `U i`. -/
 private lemma germPullback_stage_surjective
     {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     [QuasiSeparatedSpace X] [Nonempty I]
@@ -632,71 +474,16 @@ private lemma germPullback_stage_surjective
       GermPullback.ofSection (g := ConcreteCategory.hom (DCAG.subsetInclusion (TopCat.of X) E))
         (W := ⊤) (V := U i)
         (fun z ↦ subset_of_eq_iInter hE i z.1.2) s = σ := by
-  classical
-  let : IsFiltered (intersectionIndex U) := filtered_intersectionIndex U hdir
-  let i₀ : I := Classical.choice inferInstance
-  choose V hVc hx s hs using fun x : E ↦
-    germPullback_local_compact_section F E σ x
-  have hcov : E ⊆ ⋃ x : E, (V x : Set X) := fun p hp ↦
-    Set.mem_iUnion.mpr ⟨⟨p, hp⟩, hx ⟨p, hp⟩⟩
-  obtain ⟨T, hT⟩ := (isCompact_iInter_opens U hqc hdir E hE).elim_finite_subcover
-    (fun x : E ↦ (V x : Set X)) (fun x ↦ (V x).isOpen) hcov
-  let C : Opens X := ⟨⋃ x ∈ T, (V x : Set X),
-    isOpen_biUnion fun x hxT ↦ (V x).isOpen⟩
-  obtain ⟨iC, hiC⟩ := exists_opens_le_of_iInter_subset U hqc hdir E hE C hT
-  choose k hkU hkAgree using fun x y : T ↦
-    exists_stage_germ_agree_on_compact_overlap F U hqc hdir E hE i₀
-      (V x.1) (V y.1) (hVc x.1) (hVc y.1)
-      (s x.1) (s y.1) (fun p hpX hpY ↦
-        SpectralSheafSystem.germs_snd_eq
-          ((hs x.1 p hpX).symm.trans (hs y.1 p hpY)))
-  let J := (intersectionIndex U)ᵒᵖ
-  let L : Finset J :=
-    insert (op (⟨iC⟩ : intersectionIndex U))
-      (insert (op (⟨i₀⟩ : intersectionIndex U))
-        (Finset.image (fun xy : T × T ↦ op (⟨k xy.1 xy.2⟩ : intersectionIndex U))
-          Finset.univ))
-  obtain ⟨m, hm⟩ := IsCofiltered.inf_objs_exists L
-  have hmC : U m.unop.val ≤ U iC :=
-    (Classical.choice (hm (Finset.mem_insert_self _ _))).unop.le
-  have hmPair (x y : T) : U m.unop.val ≤ U (k x y) :=
-    (Classical.choice (hm (Finset.mem_insert_of_mem
-      (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _
-        (Finset.mem_univ (x, y))))))).unop.le
-  let A (x : T) : Opens X := U m.unop.val ⊓ V x.1
-  let r (x : T) : F.presheaf.obj (op (A x)) :=
-    F.presheaf.map (homOfLE inf_le_right).op (s x.1)
-  have hA (x : T) : A x ≤ U m.unop.val := inf_le_left
-  have hAcov (p : X) (hp : p ∈ U m.unop.val) : ∃ x : T, p ∈ A x := by
-    have hpC : p ∈ C := hiC (hmC hp)
-    obtain ⟨x, hxT, hpV⟩ := Set.mem_iUnion₂.mp hpC
-    exact ⟨⟨x, hxT⟩, ⟨hp, hpV⟩⟩
-  have hAgree (x y : T) (p : X) (hpX : p ∈ A x) (hpY : p ∈ A y) :
-      F.presheaf.germ (A x) p hpX (r x) =
-        F.presheaf.germ (A y) p hpY (r y) := by
-    rw [F.presheaf.germ_res_apply, F.presheaf.germ_res_apply]
-    exact hkAgree x y p (hmPair x y hpX.1) hpX.2 hpY.2
-  obtain ⟨t, ht⟩ := SpectralSheafSystem.exists_section_of_germ_agree
-    F (U m.unop.val) A hA hAcov r hAgree
-  have hEm : E ⊆ U m.unop.val := subset_of_eq_iInter hE _
-  refine ⟨m.unop.val, t, ?_⟩
-  apply GermPullback.ext
-  intro z
-  obtain ⟨x, hxT, hzV⟩ := Set.mem_iUnion₂.mp (hT z.1.2)
-  let xT : T := ⟨x, hxT⟩
-  have hzA : z.1.1 ∈ A xT := ⟨hEm z.1.2, hzV⟩
-  have hst := ht xT z.1.1 hzA hzA.1
-  have hr : F.presheaf.germ (A xT) z.1.1 hzA (r xT) =
-      F.presheaf.germ (V x) z.1.1 hzV (s x) :=
-    F.presheaf.germ_res_apply (homOfLE inf_le_right) z.1.1 hzA (s x)
-  have hsigma := hs x z.1 hzV
-  change (⟨z.1.1, F.presheaf.germ (U m.unop.val) z.1.1 hzA.1 t⟩ :
-      GermPullback.Germs F.presheaf) = σ.1 z
-  rw [hst, hr]
-  exact hsigma.symm
+  obtain ⟨i, T, A, r, hA, hcov, hr, hσ⟩ := exists_stage_covering_of_germs F U hqc hdir E hE σ
+  obtain ⟨t, ht⟩ := SpectralSheafSystem.exists_section_of_germ_agree F (U i) A hA hcov r hr
+  refine ⟨i, t, GermPullback.ext fun z ↦ ?_⟩
+  have hz : z.1.1 ∈ U i := subset_of_eq_iInter hE i z.1.2
+  obtain ⟨x, hx⟩ := hcov _ hz
+  change (⟨z.1.1, F.presheaf.germ (U i) z.1.1 hz t⟩ : GermPullback.Germs F.presheaf) = σ.1 z
+  rw [ht x z.1.1 hx hz]
+  exact (hσ x z.1 hx).symm
 
-/-- Two stage sections with the same family of germs on the intersection have the same image in
-the colimit. -/
+/-- Two sections with the same germs on `E` are equal in `colim Γ(U i, F)`. -/
 private lemma colimit_sections_eq_of_germ_eq
     {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}
     [QuasiSeparatedSpace X] [Nonempty I]
@@ -745,10 +532,8 @@ private lemma colimit_sections_eq_of_germ_eq
   exact (F.presheaf.germ_res_apply (homOfLE hkI) p hp s).trans
     (hg.trans (F.presheaf.germ_res_apply (homOfLE hkJ) p hp t).symm)
 
-/-- Sections on the intersection of a nonempty directed family of
-quasi-compact opens of a quasi-separated scheme are the filtered colimit of
-the sections on those opens.  The equivalence commutes with every canonical
-map from a stage. -/
+/-- Let `E` be the intersection of a nonempty directed family of quasi-compact opens `U i` of a
+quasi-separated scheme. Then `Γ(E, F) = colim Γ(U i, F)` for every sheaf of sets `F`. -/
 @[stacks 0APH]
 theorem colimit_sections_equiv_sections_iInter
     {X : AlgebraicGeometry.Scheme.{u}} {I : Type u}

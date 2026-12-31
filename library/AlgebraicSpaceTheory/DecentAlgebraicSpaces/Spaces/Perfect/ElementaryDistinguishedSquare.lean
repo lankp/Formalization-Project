@@ -2,156 +2,133 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ElementaryDistinguishedSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.ReducedClosedSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Extension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Groupoids.More.FinitePart.Smallness
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.PointsRelocalized
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
-public import Mathlib.CategoryTheory.Subfunctor.Image
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleImageFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.PointsRelocalized
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Groupoids.More.FinitePart.Smallness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClopenPartRepresentable
 
 /-!
 # Elementary distinguished squares of algebraic spaces
 
-An *elementary distinguished square* on an algebraic space `W` over a scheme `S` consists of
-an open subspace `U` of `W` and an étale morphism `f : V ⟶ W` which restricts to an
-isomorphism over the reduced closed complement of `U`. Such squares are the induction data
-for algebraic spaces: a property of quasi-compact and quasi-separated algebraic spaces which
-holds on affine schemes and descends along elementary distinguished squares holds in general.
+An elementary distinguished square on an algebraic space `W` consists of an open subspace `U ⊆ W`
+and an étale morphism `V ⟶ W` that is an isomorphism over the reduced closed subspace on the
+complement of `U`.  A property of quasi-compact and quasi-separated algebraic spaces that holds for
+affine schemes and passes along these squares holds for all of them.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsElementaryDistinguishedSquare` is the elementary
-  distinguished square condition for an open subspace and a morphism of algebraic spaces.
+* `AlgebraicGeometry.Space.IsElementaryDistinguishedSquare`: elementary distinguished squares
+  (Stacks 08GM).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_openRestriction` restricts a
-  square to an open subspace of the source and a larger open subspace of the target: the
-  union of the two is an open subspace over which the restricted square is again elementary
-  distinguished.
-* `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_preimage` base changes a square
-  along a morphism of algebraic spaces.
-
-The last three are the three parts of Stacks 08GN.
+* `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_preimage`: base change (Stacks 08GN).
+* `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_openRestriction`: restriction to open
+  subspaces (Stacks 08GN).
 
 ## Implementation notes
 
-The open subspace is a `CategoryTheory.Subfunctor`, so its inclusion is `U.ι` and its point
-set is the range of `AlgebraicGeometry.Space.pointsMap` on that inclusion. The complement
-`T = W \ U` of the source is the set-theoretic complement of that range; the field
-`isClosedComplement` records that it is closed in the point topology, which is what allows
-the reduced closed subspace `AlgebraicGeometry.Space.reducedClosedSubspace` on it to be
-formed. The restriction `f^{-1}(T) ⟶ T` of the source is the canonical morphism
-`CategoryTheory.Subfunctor.fromPreimage` out of the preimage subspace, and the last field
-asks exactly that it be an isomorphism. The square `U ×_W V` of the source is the preimage
-of `U` along `f`; it is not part of the data, since it is determined by `U` and `f`.
-
-Each of the three parts of Stacks 08GN produces a morphism into the reduced closed subspace on
-the complement from a containment of point sets. That is the factorization criterion of Stacks
-03JJ, which for a general closed subspace needs the subspace to be *closed* — the inclusion to
-be representable by closed immersions. At the reduced closed subspace it does not:
-`AlgebraicGeometry.Space.exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset` proves it
-with no descent hypothesis, and
-`AlgebraicGeometry.Space.isAlgebraicSpace_reducedClosedSubspace` supplies the algebraic-space
-structure of the source of the lift, also unconditionally.
-
-The ambient presheaf `W` is required to be an algebraic space, because the reduced closed
-subspace is only constructed for one; `V` is required to be an algebraic space by a field of
-the structure rather than by a binder, so that the condition can be stated for an arbitrary
-morphism of presheaves into `W`.
+The space `U ×_W V` of the source is the preimage of `U` in `V`.  That `f : V ⟶ W` is an
+isomorphism over a subspace `T` says that every section of `T` is the image of exactly one section
+of `V` (`CategoryTheory.Subfunctor.isIso_fromPreimage_iff`).
 
 ## References
 
 * [Stacks Project, Tag 08GM](https://stacks.math.columbia.edu/tag/08GM)
 * [Stacks Project, Tag 08GN](https://stacks.math.columbia.edu/tag/08GN)
-* [Stacks Project, Tag 03IQ](https://stacks.math.columbia.edu/tag/03IQ)
-* [Stacks Project, Tag 03JJ](https://stacks.math.columbia.edu/tag/03JJ)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
 
-universe u
+universe w v u' u
+
+/-- A morphism `f` of functors to types is an isomorphism over a subfunctor `T` of its target if
+and only if every section of `T` is the image of exactly one section. -/
+theorem CategoryTheory.Subfunctor.isIso_fromPreimage_iff {C : Type u'} [Category.{v} C]
+    {X Y : C ⥤ Type w} (f : X ⟶ Y) (T : Subfunctor Y) :
+    IsIso (T.fromPreimage f) ↔ ∀ c, ∀ b ∈ T.obj c, ∃! a : X.obj c, f.app c a = b := by
+  simp only [NatTrans.isIso_iff_isIso_app, isIso_iff_bijective]
+  refine forall_congr' fun c ↦ ⟨fun h b hb ↦ ?_, fun h ↦ ⟨fun a a' haa ↦ ?_, fun b ↦ ?_⟩⟩
+  · obtain ⟨a, ha⟩ := h.2 ⟨b, hb⟩
+    refine ⟨a.1, congrArg Subtype.val ha, fun a' ha' ↦ ?_⟩
+    have hmem : a' ∈ (T.preimage f).obj c := (ha' ▸ hb : f.app c a' ∈ T.obj c)
+    exact congrArg Subtype.val (h.1 (a₁ := ⟨a', hmem⟩) (a₂ := a)
+      ((Subtype.ext ha' : (T.fromPreimage f).app c ⟨a', hmem⟩ = ⟨b, hb⟩).trans ha.symm))
+  · exact Subtype.ext ((h _ a.2).unique rfl (congrArg Subtype.val haa).symm)
+  · obtain ⟨a, ha, -⟩ := h b.1 b.2
+    exact ⟨⟨a, (ha ▸ b.2 : f.app c a ∈ T.obj c)⟩, Subtype.ext ha⟩
 
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- **Stacks 08GM.** An open subspace `U` of an algebraic space `W` together with an étale
-morphism `f : V ⟶ W` which is an isomorphism over the reduced closed subspace on the
-complement of `U` form an *elementary distinguished square*. -/
+/-- **Stacks 08GM**.  An open subspace `U` of an algebraic space `W` and an étale morphism `f : V ⟶
+W` form an elementary distinguished square if `f` is an isomorphism over the reduced closed
+subspace on the complement of `U`. -/
 @[stacks 08GM]
 structure IsElementaryDistinguishedSquare (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hW : IsAlgebraicSpace B S hS W) (U : Subfunctor W) (f : V ⟶ W) : Prop where
-  /-- The source of the étale morphism is an algebraic space over `S`. -/
+  /-- The source `V` is an algebraic space. -/
   isAlgebraicSpace : IsAlgebraicSpace B S hS V
-  /-- The subfunctor `U` is an open subspace of `W`. -/
+  /-- The subfunctor `U` is an open subspace. -/
   isOpenSubspace : IsOpenSubspace B S hS U
   /-- The morphism `f` is étale. -/
   isEtale : IsEtale B S hS f
-  /-- The complement of the point set of `U` is closed, so it carries a reduced closed
-  subspace. -/
+  /-- The complement of the points of `U` is closed. -/
   isClosedComplement : IsClosed (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ
-  /-- The morphism `f` restricts to an isomorphism over the reduced closed complement
+  /-- The morphism `f` is an isomorphism over the reduced closed subspace on the complement
   of `U`. -/
   isIsoOverComplement :
     IsIso ((reducedClosedSubspace B S hS W hW
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ isClosedComplement).fromPreimage f)
 
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- A morphism `p : W' ⟶ W` that maps the closed set `Z'` into the closed set `Z` maps the reduced
+closed subspace on `Z'` into the one on `Z`. -/
+private theorem reducedClosedSubspace_le_preimage {W W' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hW : IsAlgebraicSpace B S hS W) (hW' : IsAlgebraicSpace B S hS W') (p : W' ⟶ W)
+    {Z : Set (points B S hS W)} (hZ : IsClosed Z) {Z' : Set (points B S hS W')} (hZ' : IsClosed Z')
+    (h : Z' ⊆ pointsMap B S hS W' p ⁻¹' Z) :
+    reducedClosedSubspace B S hS W' hW' Z' hZ' ≤
+      (reducedClosedSubspace B S hS W hW Z hZ).preimage p := by
+  obtain ⟨g, hg⟩ := (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS W hW Z hZ
+    (isAlgebraicSpace_reducedClosedSubspace B S hS W' hW' Z' hZ')
+    (hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS W' hW' Z' hZ')
+    ((reducedClosedSubspace B S hS W' hW' Z' hZ').ι ≫ p)).2 (by
+      rintro _ ⟨x, rfl⟩
+      rw [pointsMap_comp_apply]
+      exact h ((range_pointsMap_ι_reducedClosedSubspace B S hS W' hW' Z' hZ').subset ⟨x, rfl⟩))
+  intro c b hb
+  have hgb : (g.app c ⟨b, hb⟩).1 = p.app c b :=
+    congrArg (fun φ : (reducedClosedSubspace B S hS W' hW' Z' hZ').toFunctor ⟶ W ↦
+      φ.app c ⟨b, hb⟩) hg
+  exact (hgb ▸ (g.app c ⟨b, hb⟩).2 : p.app c b ∈ _)
+
 /-! ### Base change -/
 
-/-- Points over a pullback square of algebraic spaces with a common image lift to the
-pullback. -/
-private theorem exists_point_of_isPullback_of_isAlgebraicSpace (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) {P X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace B S hS P) (hX : IsAlgebraicSpace B S hS X)
-    (hY : IsAlgebraicSpace B S hS Y) (hZ : IsAlgebraicSpace B S hS Z)
-    {p : P ⟶ X} {q : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (sq : IsPullback p q f g)
-    (x : points B S hS X) (y : points B S hS Y)
-    (h : pointsMap B S hS X f x = pointsMap B S hS Y g y) :
-    ∃ w : points B S hS P, pointsMap B S hS P p w = x ∧ pointsMap B S hS P q w = y :=
-  exists_point_of_isPullback B S hS (W := ⟨P, hP⟩) (Z := ⟨X, hX⟩) (X := ⟨Y, hY⟩)
-    (Y := ⟨Z, hZ⟩) (IsPullback.of_map_of_faithful
-      (ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS F)) sq) x y h
+/-- The points of the preimage of a subspace are the preimage of its points. -/
+private theorem range_pointsMap_preimage_ι {W W' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : W' ⟶ W)
+    (U : Subfunctor W) : Set.range (pointsMap B S hS _ (U.preimage p).ι) =
+      pointsMap B S hS W' p ⁻¹' Set.range (pointsMap B S hS _ U.ι) := by
+  simpa only [Set.image_univ, Set.preimage_univ] using
+    (preimage_image_pointsMap_of_isPullback B S hS (Subfunctor.isPullback_preimage p U)
+      Set.univ).symm
 
-/-- Étaleness is stable under base change along a pullback square of algebraic spaces. -/
-private theorem isEtale_of_isPullback_of_isAlgebraicSpace (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) {P X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace B S hS P) (hX : IsAlgebraicSpace B S hS X)
-    (hY : IsAlgebraicSpace B S hS Y) (hZ : IsAlgebraicSpace B S hS Z)
-    {p : P ⟶ X} {q : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (sq : IsPullback p q f g)
-    (hf : IsEtale B S hS f) : IsEtale B S hS q :=
-  isEtale_of_isPullback B S hS (X' := ⟨P, hP⟩) (X := ⟨X, hX⟩) (Z := ⟨Y, hY⟩) (Y := ⟨Z, hZ⟩)
-    (ObjectProperty.homMk p) (ObjectProperty.homMk q) (ObjectProperty.homMk f)
-    (ObjectProperty.homMk g) (IsPullback.of_map_of_faithful
-      (ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS F)) sq) hf
-
-/-- **Stacks 08GN, part (2).** An elementary distinguished square stays elementary
-distinguished after base change along any morphism of algebraic spaces: the open subspace is
-replaced by its preimage and the étale morphism by its base change. -/
+/-- **Stacks 08GN, part (2)**.  The base change of an elementary distinguished square along a
+morphism of algebraic spaces is an elementary distinguished square. -/
 @[stacks 08GN "base_change"]
 theorem isElementaryDistinguishedSquare_preimage (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S)
@@ -159,101 +136,121 @@ theorem isElementaryDistinguishedSquare_preimage (B : BigFppfSite.{u}) (S : Sche
     (hW' : IsAlgebraicSpace B S hS W') (U : Subfunctor W) (f : V ⟶ W)
     (h : IsElementaryDistinguishedSquare B S hS hW U f) (p : W' ⟶ W) :
     IsElementaryDistinguishedSquare B S hS hW' (U.preimage p) (Limits.pullback.snd f p) := by
-  classical
-  have hUalg : IsAlgebraicSpace B S hS U.toFunctor := h.isOpenSubspace.1
-  have hVAlg : IsAlgebraicSpace B S hS (Limits.pullback f p) :=
-    isAlgebraicSpace_pullback B S hS f p h.isAlgebraicSpace hW' hW
-  have hsqU : IsPullback (U.fromPreimage p) (U.preimage p).ι U.ι p :=
-    Subfunctor.isPullback_preimage p U
-  have hPreOpen : IsOpenSubspace B S hS (U.preimage p) :=
-    isOpenSubspace_preimage B S hS p U hW hW' h.isOpenSubspace
-  have hPreAlg : IsAlgebraicSpace B S hS (U.preimage p).toFunctor := hPreOpen.1
-  have hEtale : IsEtale B S hS (Limits.pullback.snd f p) :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS hVAlg h.isAlgebraicSpace hW' hW
-      (IsPullback.of_hasPullback f p) h.isEtale
-  -- The point set of the preimage is the preimage of the point set.
-  have hSupport : Set.range (pointsMap B S hS (U.preimage p).toFunctor (U.preimage p).ι) =
-      pointsMap B S hS W' p ⁻¹' Set.range (pointsMap B S hS U.toFunctor U.ι) := by
-    ext x
-    constructor
-    · rintro ⟨z, rfl⟩
-      refine ⟨pointsMap B S hS _ (U.fromPreimage p) z, ?_⟩
-      rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, U.fromPreimage_ι p]
-    · rintro ⟨z, hz⟩
-      obtain ⟨w, _, hw⟩ := exists_point_of_isPullback_of_isAlgebraicSpace B S hS hPreAlg hUalg
-        hW' hW hsqU z x hz
-      exact ⟨w, hw⟩
-  have hComplementClosed :
-      IsClosed (Set.range (pointsMap B S hS (U.preimage p).toFunctor (U.preimage p).ι))ᶜ := by
-    simpa only [hSupport, Set.preimage_compl] using
-      h.isClosedComplement.preimage (continuous_pointsMap B S hS p)
-  refine ⟨hVAlg, hPreOpen, hEtale, hComplementClosed, ?_⟩
-  -- The two reduced closed complements, and the lift of the new one into the old one.
-  set T : Subfunctor W :=
-    reducedClosedSubspace B S hS W hW (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ
-      h.isClosedComplement with hT
-  set T' : Subfunctor W' := reducedClosedSubspace B S hS W' hW'
-    (Set.range (pointsMap B S hS (U.preimage p).toFunctor (U.preimage p).ι))ᶜ
-    hComplementClosed with hT'
-  have hT'alg : IsAlgebraicSpace B S hS T'.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS W' hW' _ _
-  have hT'red : HasEtaleLocalProperty B S hS T'.toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
-    hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS W' hW' _ _
-  have hTsupp : Set.range (pointsMap B S hS T.toFunctor T.ι) =
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ :=
-    range_pointsMap_ι_reducedClosedSubspace B S hS W hW _ _
-  have hT'supp : Set.range (pointsMap B S hS T'.toFunctor T'.ι) =
-      (Set.range (pointsMap B S hS (U.preimage p).toFunctor (U.preimage p).ι))ᶜ :=
-    range_pointsMap_ι_reducedClosedSubspace B S hS W' hW' _ _
-  have hfactorPoints : Set.range (pointsMap B S hS T'.toFunctor (T'.ι ≫ p)) ⊆
-      Set.range (pointsMap B S hS T.toFunctor T.ι) := by
-    rw [pointsMap_comp, Set.range_comp, hT'supp, hTsupp, hSupport, ← Set.preimage_compl]
-    exact Set.image_preimage_subset _ _
-  obtain ⟨g, hg⟩ : ∃ g : T'.toFunctor ⟶ T.toFunctor, g ≫ T.ι = T'.ι ≫ p :=
-    (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS W hW
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ h.isClosedComplement hT'alg hT'red
-      (T'.ι ≫ p)).2 (hTsupp ▸ hfactorPoints)
-  -- The restriction of the base-changed morphism over the new complement is a base change of
-  -- the restriction of `f` over the old one, hence an isomorphism.
-  have hTiso : IsIso (T.fromPreimage f) := by rw [hT]; exact h.isIsoOverComplement
-  have h1 : T'.fromPreimage (Limits.pullback.snd f p) ≫ T'.ι =
-      (T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.snd f p :=
-    Subfunctor.fromPreimage_ι T' (Limits.pullback.snd f p)
-  have htf : ((T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.fst f p) ≫ f =
-      (T'.fromPreimage (Limits.pullback.snd f p) ≫ g) ≫ T.ι :=
-    calc ((T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.fst f p) ≫ f
-        = (T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.snd f p ≫ p := by
-          rw [Category.assoc, Limits.pullback.condition]
-      _ = (T'.fromPreimage (Limits.pullback.snd f p) ≫ T'.ι) ≫ p := by
-          rw [← Category.assoc, h1]
-      _ = (T'.fromPreimage (Limits.pullback.snd f p) ≫ g) ≫ T.ι := by
-          rw [Category.assoc, Category.assoc, hg]
-  have sqT : IsPullback (T.fromPreimage f) (T.preimage f).ι T.ι f :=
-    Subfunctor.isPullback_preimage f T
-  have hOuter : IsPullback ((T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.fst f p)
-      (T'.fromPreimage (Limits.pullback.snd f p)) f (g ≫ T.ι) := by
-    simpa only [hg] using
-      (Subfunctor.isPullback_preimage (Limits.pullback.snd f p) T').flip.paste_horiz
-        (IsPullback.of_hasPullback f p)
-  have hSmall : IsPullback
-      (sqT.lift (T'.fromPreimage (Limits.pullback.snd f p) ≫ g)
-        ((T'.preimage (Limits.pullback.snd f p)).ι ≫ Limits.pullback.fst f p) htf.symm)
-      (T'.fromPreimage (Limits.pullback.snd f p)) (T.fromPreimage f) g := by
-    refine IsPullback.of_right ?_ (sqT.lift_fst _ _ htf.symm) sqT.flip
-    simpa only [sqT.lift_snd _ _ htf.symm] using hOuter
-  exact hSmall.isIso_snd_of_isIso
+  have hr := range_pointsMap_preimage_ι B S hS p U
+  have hP := isAlgebraicSpace_pullback B S hS f p h.isAlgebraicSpace hW' hW
+  have hc : IsClosed (Set.range (pointsMap B S hS (U.preimage p).toFunctor (U.preimage p).ι))ᶜ := by
+    rw [hr, ← Set.preimage_compl]
+    exact h.isClosedComplement.preimage (continuous_pointsMap B S hS p)
+  refine ⟨hP, isOpenSubspace_preimage B S hS p U hW hW' h.isOpenSubspace,
+    isEtale_of_isPullback B S hS (X' := ⟨_, hP⟩) (X := ⟨V, h.isAlgebraicSpace⟩) (Z := ⟨W', hW'⟩)
+      (Y := ⟨W, hW⟩) (ObjectProperty.homMk (Limits.pullback.fst f p)) (ObjectProperty.homMk _)
+      (ObjectProperty.homMk f) (ObjectProperty.homMk p) (IsPullback.of_map_of_faithful
+        (ObjectProperty.ι _) (IsPullback.of_hasPullback f p)) h.isEtale, hc,
+    (Subfunctor.isIso_fromPreimage_iff _ _).2 fun c b hb ↦ ?_⟩
+  have hsq := (Limits.Types.isPullback_iff _ _ _ _).1
+    ((IsPullback.of_hasPullback f p).map ((evaluation _ _).obj c))
+  obtain ⟨a, ha, huniq⟩ := (Subfunctor.isIso_fromPreimage_iff f _).1 h.isIsoOverComplement c _
+    (reducedClosedSubspace_le_preimage B S hS hW hW' p h.isClosedComplement hc
+      (by rw [hr, Set.preimage_compl]) c hb)
+  obtain ⟨x, hx, hxb⟩ := hsq.2.2 a b ha
+  refine ⟨x, hxb, fun y hy ↦ hsq.2.1 _ _ ⟨(huniq _ ?_).trans hx.symm, hy.trans hxb.symm⟩⟩
+  exact (ConcreteCategory.congr_hom hsq.1 y).trans (congrArg (fun z ↦ p.app c z)
+    (hy : (Limits.pullback.snd f p).app c y = b))
 
 /-! ### Restriction to open subspaces -/
 
-/-- **Stacks 08GN, restriction to open subspaces.** Let `U ⊆ U'` be open subspaces of `W` and
-let `V'` be an open subspace of `V`. The union of the point set of `U'` with the image of the
-point set of `V'` is the point set of an open subspace `W'` of `W`; the morphism `V' ⟶ W`
-factors through `W'`, and the square formed by `U'` inside `W'` and that factorisation is
-again elementary distinguished.
+/-- Let `f : V ⟶ W` be an isomorphism over a subspace `T`.  Then the points of `V` over a point of
+`T` are equal. -/
+private theorem eq_of_pointsMap_eq_of_isIso_fromPreimage {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : V ⟶ W} {T : Subfunctor W} [IsIso (T.fromPreimage f)] {x y : points B S hS V}
+    (hx : pointsMap B S hS V f x ∈ Set.range (pointsMap B S hS _ T.ι))
+    (h : pointsMap B S hS V f x = pointsMap B S hS V f y) : x = y := by
+  obtain ⟨t, ht⟩ := hx
+  have sq := Subfunctor.isPullback_preimage f T
+  obtain ⟨x', hx', rfl⟩ := exists_points_of_isPullback B S hS sq t x ht
+  obtain ⟨y', hy', rfl⟩ := exists_points_of_isPullback B S hS sq t y (ht.trans h)
+  have : Mono (T.fromPreimage f) := IsIso.mono_of_iso _
+  rw [pointsMap_injective_of_mono B S hS (T.fromPreimage f) (hx'.trans hy'.symm)]
 
-The union is described by its set of points rather than as the range of `V'.ι ≫ f`, which
-need not be an open subspace, and `U'` is presented inside `W'` as the range of the canonical
-inclusion `U' ⟶ W'`. -/
+/-- Let `U ⊆ U' ⊆ W'` be subspaces of `W`.  A point of `W'` lies in `U'`, as a subspace of `W'`, if
+and only if its image in `W` lies in `U'`. -/
+theorem mem_range_pointsMap_range_homOfLe_iff {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {U W' : Subfunctor W} (h : U ≤ W') (x : points B S hS W'.toFunctor) :
+    x ∈ Set.range (pointsMap B S hS _ (Subfunctor.range (Subfunctor.homOfLe h)).ι) ↔
+      pointsMap B S hS _ W'.ι x ∈ Set.range (pointsMap B S hS _ U.ι) := by
+  have hr : Subfunctor.toRange (Subfunctor.homOfLe h) ≫
+      (Subfunctor.range (Subfunctor.homOfLe h)).ι ≫ W'.ι = U.ι := by
+    rw [← Category.assoc, Subfunctor.toRange_ι, Subfunctor.homOfLe_ι]
+  have hs := pointsMap_surjective_of_isIso B S hS (Subfunctor.toRange (Subfunctor.homOfLe h))
+  constructor
+  · rintro ⟨y, rfl⟩
+    obtain ⟨z, rfl⟩ := hs y
+    exact ⟨z, by rw [← hr, pointsMap_comp_apply, pointsMap_comp_apply]⟩
+  · rintro ⟨z, hz⟩
+    refine ⟨pointsMap B S hS _ (Subfunctor.toRange (Subfunctor.homOfLe h)) z,
+      pointsMap_injective_of_mono B S hS W'.ι ?_⟩
+    rw [← hz, ← hr, pointsMap_comp_apply, pointsMap_comp_apply]
+
+/-- Let `f : V ⟶ W` be an isomorphism over a subspace `T`.  Then a morphism to `W` whose sections
+lie in `T` lifts to `V`, and its points lie in `T`. -/
+private theorem exists_lift_of_isIso_fromPreimage {W V F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : V ⟶ W} {T : Subfunctor W} [IsIso (T.fromPreimage f)] (h : F ⟶ W)
+    (hT : Subfunctor.range h ≤ T) :
+    ∃ g : F ⟶ V, g ≫ f = h ∧ ∀ x, pointsMap B S hS F h x ∈ Set.range (pointsMap B S hS _ T.ι) := by
+  have hk : T.lift h hT ≫ T.ι = h := Subfunctor.lift_ι _ _
+  refine ⟨T.lift h hT ≫ inv (T.fromPreimage f) ≫ (T.preimage f).ι, ?_, fun x ↦
+    ⟨pointsMap B S hS F (T.lift h hT) x, by rw [← pointsMap_comp_apply, hk]⟩⟩
+  rw [Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι T f, IsIso.inv_hom_id_assoc, hk]
+
+/-- Let `(U, f : V ⟶ W)` be an elementary distinguished square and `W' ⊆ W` the union of an open
+subspace `U' ⊇ U` and the image of an open subspace `V' ⊆ V`.  Then `V' ⟶ W'` is an isomorphism
+over the reduced closed subspace on the complement of `U'`. -/
+private theorem isIso_fromPreimage_of_openRestriction {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {hW : IsAlgebraicSpace B S hS W} {U : Subfunctor W} {f : V ⟶ W}
+    (hsq : IsElementaryDistinguishedSquare B S hS hW U f) {V' : Subfunctor V}
+    (hV' : IsOpenSubspace B S hS V') {U' W' : Subfunctor W} (hUU' : U ≤ U') (hU'W' : U' ≤ W')
+    (hW' : IsAlgebraicSpace B S hS W'.toFunctor) {f' : V'.toFunctor ⟶ W'.toFunctor}
+    (hf' : f' ≫ W'.ι = V'.ι ≫ f)
+    (hr : Set.range (pointsMap B S hS _ W'.ι) ⊆ Set.range (pointsMap B S hS _ U'.ι) ∪
+      Set.range (pointsMap B S hS _ (V'.ι ≫ f)))
+    (hc : IsClosed (Set.range (pointsMap B S hS _
+      (Subfunctor.range (Subfunctor.homOfLe hU'W')).ι))ᶜ) :
+    IsIso ((reducedClosedSubspace B S hS _ hW' _ hc).fromPreimage f') := by
+  have := hsq.isIsoOverComplement
+  have hf := (Subfunctor.isIso_fromPreimage_iff f _).1 this
+  have hle := reducedClosedSubspace_le_preimage B S hS hW hW' W'.ι hsq.isClosedComplement hc
+    fun x hx ⟨u, hu⟩ ↦ hx ((mem_range_pointsMap_range_homOfLe_iff B S hS hU'W' x).2
+      ⟨pointsMap B S hS _ (Subfunctor.homOfLe hUU') u,
+        by rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι, hu]⟩)
+  let T := reducedClosedSubspace B S hS _ hW' _ hc
+  let T₀ := reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement
+  obtain ⟨g, hg, hT₀⟩ := exists_lift_of_isIso_fromPreimage B S hS (f := f) (T := T₀) (T.ι ≫ W'.ι)
+    (by rintro c _ ⟨x, rfl⟩; exact hle c x.2)
+  obtain ⟨g', hg'⟩ := (factorsThrough_openSubspace_iff_points B S hS hsq.isAlgebraicSpace
+    (isAlgebraicSpace_reducedClosedSubspace B S hS _ hW' _ hc) V' hV' g).2 (by
+      rintro _ ⟨t, rfl⟩
+      have hgt : pointsMap B S hS _ f (pointsMap B S hS _ g t) =
+          pointsMap B S hS _ W'.ι (pointsMap B S hS _ T.ι t) := by
+        rw [← pointsMap_comp_apply, hg, pointsMap_comp_apply]
+      have ht := (range_pointsMap_ι_reducedClosedSubspace B S hS _ hW' _ hc).subset ⟨t, rfl⟩
+      obtain hU | ⟨v, hv⟩ := hr ⟨pointsMap B S hS _ T.ι t, rfl⟩
+      · exact absurd ((mem_range_pointsMap_range_homOfLe_iff B S hS hU'W' _).2 hU) ht
+      · exact ⟨v, (eq_of_pointsMap_eq_of_isIso_fromPreimage B S hS (f := f) (T := T₀)
+          (by rw [← pointsMap_comp_apply, hg]; exact hT₀ t)
+          (by rw [hgt, ← hv, pointsMap_comp_apply])).symm⟩)
+  have hval (c) (a : V'.toFunctor.obj c) : f.app c a.1 = (f'.app c a).1 :=
+    congrArg (fun φ : V'.toFunctor ⟶ W ↦ φ.app c a) hf'.symm
+  refine (Subfunctor.isIso_fromPreimage_iff _ _).2 fun c b hb ↦ ?_
+  have ha : f.app c (g'.app c ⟨b, hb⟩).1 = b.1 :=
+    (congrArg (fun φ : T.toFunctor ⟶ V ↦ f.app c (φ.app c ⟨b, hb⟩)) hg').trans
+      (congrArg (fun φ : T.toFunctor ⟶ W ↦ φ.app c ⟨b, hb⟩) hg)
+  exact ⟨g'.app c ⟨b, hb⟩, Subtype.ext ((hval c _).symm.trans ha), fun a h ↦ Subtype.ext
+    ((hf c b.1 (hle c hb)).unique ((hval c a).trans (congrArg Subtype.val h)) ha)⟩
+
+/-- **Stacks 08GN, restriction to open subspaces**.  Let `(U, f : V ⟶ W)` be an elementary
+distinguished square, `U'` an open subspace of `W` with `U ⊆ U'` and `V'` an open subspace of
+`V`.  Then `W' = U' ∪ f(V')` is an open subspace of `W`, and `U' ⊆ W'` and `V' ⟶ W'` form an
+elementary distinguished square. -/
 @[stacks 08GN "open_restriction"]
 theorem isElementaryDistinguishedSquare_openRestriction (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -270,250 +267,21 @@ theorem isElementaryDistinguishedSquare_openRestriction (B : BigFppfSite.{u})
       (f' ≫ W'.ι = V'.ι ≫ f) ∧
       IsElementaryDistinguishedSquare B S hS hW'.1
         (Subfunctor.range (Subfunctor.homOfLe hU'W')) f' := by
-  classical
-  -- The open sets of points of `W` and of `V` corresponding to `U'` and to `V'`.
-  let eW := openSubspacesOrderIso B S hS W hW
-  let uo : {G : Subfunctor W // IsOpenSubspace B S hS G} := ⟨U', hU'⟩
-  let sU : TopologicalSpace.Opens (points B S hS W) := eW uo
-  let eV := openSubspacesOrderIso B S hS V hsq.isAlgebraicSpace
-  let vo : {G : Subfunctor V // IsOpenSubspace B S hS G} := ⟨V', hV'⟩
-  let sV : TopologicalSpace.Opens (points B S hS V) := eV vo
-  have hsU : (sU : Set (points B S hS W)) =
-      Set.range (pointsMap B S hS U'.toFunctor U'.ι) := by
-    simpa [sU, uo] using openSubspacesOrderIso_apply B S hS W hW uo
-  have hsV : (sV : Set (points B S hS V)) =
-      Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
-    simpa [sV, vo] using openSubspacesOrderIso_apply B S hS V hsq.isAlgebraicSpace vo
-  -- The image of the second is open, `f` being étale, so the union is an open subspace.
-  have hImgOpen : IsOpen (pointsMap B S hS V f '' (sV : Set (points B S hS V))) :=
-    isOpenMap_pointsMap_of_isEtale B S hS f hsq.isAlgebraicSpace hW hsq.isEtale _ sV.2
-  let sW : TopologicalSpace.Opens (points B S hS W) :=
-    ⟨(sU : Set (points B S hS W)) ∪
-      pointsMap B S hS V f '' (sV : Set (points B S hS V)), sU.2.union hImgOpen⟩
-  let wo : {G : Subfunctor W // IsOpenSubspace B S hS G} := eW.symm sW
-  let W' : Subfunctor W := wo.1
-  have hW' : IsOpenSubspace B S hS W' := wo.2
-  have hrangeComp : Set.range (pointsMap B S hS V'.toFunctor (V'.ι ≫ f)) =
-      pointsMap B S hS V f '' Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
-    rw [pointsMap_comp]
-    exact Set.range_comp _ _
-  have hWrange : Set.range (pointsMap B S hS W'.toFunctor W'.ι) =
-      Set.range (pointsMap B S hS U'.toFunctor U'.ι) ∪
-        Set.range (pointsMap B S hS V'.toFunctor (V'.ι ≫ f)) := by
-    calc Set.range (pointsMap B S hS W'.toFunctor W'.ι) = (eW wo).1 := by
-          simpa [W', wo, eW] using (openSubspacesOrderIso_apply B S hS W hW wo).symm
-      _ = sW.1 := by rw [eW.apply_symm_apply]
-      _ = Set.range (pointsMap B S hS U'.toFunctor U'.ι) ∪
-          Set.range (pointsMap B S hS V'.toFunctor (V'.ι ≫ f)) := by
-            dsimp only [sW]
-            rw [hsU, hrangeComp, ← hsV]
-  have hU'W' : U' ≤ W' := by
-    change uo ≤ wo
-    apply eW.le_iff_le.mp
-    have hwo : eW wo = sW := eW.apply_symm_apply sW
-    rw [hwo]
-    change sU.1 ⊆ sW.1
-    exact fun _ hx => Or.inl hx
-  -- `V' ⟶ W` lands in `W'`, so it factors through it.
-  have hpoints : Set.range (pointsMap B S hS V'.toFunctor (V'.ι ≫ f)) ⊆
-      Set.range (pointsMap B S hS W'.toFunctor W'.ι) := by
-    rw [hWrange]
-    intro x hx
-    exact Set.mem_union_right _ hx
-  obtain ⟨f', hf'⟩ := (factorsThrough_openSubspace_iff_points B S hS hW hV'.1 W' hW'
-    (V'.ι ≫ f)).2 hpoints
-  refine ⟨W', hW', hU'W', f', hWrange, hf', ?_⟩
-  let U'' := Subfunctor.range (Subfunctor.homOfLe hU'W')
-  have hU'' : IsOpenSubspace B S hS U'' := isOpenSubspace_of_le B S hS U' W' hU' hU'W'
-  have hClosed : IsClosed (Set.range (pointsMap B S hS U''.toFunctor U''.ι))ᶜ := by
-    refine isClosed_compl_iff.mpr ?_
-    rw [← openSubspacesOrderIso_apply B S hS W'.toFunctor hW'.1 ⟨U'', hU''⟩]
-    exact (openSubspacesOrderIso B S hS W'.toFunctor hW'.1 ⟨U'', hU''⟩).2
-  -- Étaleness of the factorisation: it is the inclusion of `V'` into the preimage of `W'`,
-  -- which is an open subspace, followed by the base change of `f` over `W'`.
-  have hRopen : IsOpenSubspace B S hS (W'.preimage f) :=
-    isOpenSubspace_preimage B S hS f W' hW hsq.isAlgebraicSpace hW'
-  have hpre : IsPullback (W'.fromPreimage f) (W'.preimage f).ι W'.ι f :=
-    Subfunctor.isPullback_preimage f W'
-  have hrEtale : IsEtale B S hS (W'.fromPreimage f) :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS hRopen.1 hsq.isAlgebraicSpace hW'.1 hW
-      hpre.flip hsq.isEtale
-  have hle : V' ≤ W'.preimage f := by
-    intro A x hx
-    change f.app A x ∈ W'.obj A
-    have heq := congrArg (fun k : V'.toFunctor ⟶ W => k.app A ⟨x, hx⟩) hf'
-    change (W'.ι.app A) (f'.app A ⟨x, hx⟩) = f.app A x at heq
-    rw [← heq]
-    exact (f'.app A ⟨x, hx⟩).property
-  have hlEtale : IsEtale B S hS (Subfunctor.homOfLe hle) := by
-    have h := isEtale_comp B S hS
-      (isEtale_of_isIso B S hS (Subfunctor.toRange (Subfunctor.homOfLe hle)))
-      (isEtale_ι_of_isOpenSubspace
-        (isOpenSubspace_of_le B S hS V' (W'.preimage f) hV' hle))
-    simpa only [Subfunctor.toRange_ι] using h
-  have hlf : Subfunctor.homOfLe hle ≫ W'.fromPreimage f = f' := by
-    apply (cancel_mono W'.ι).1
-    calc (Subfunctor.homOfLe hle ≫ W'.fromPreimage f) ≫ W'.ι = V'.ι ≫ f := by
-          rw [Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc,
-            Subfunctor.homOfLe_ι]
-      _ = f' ≫ W'.ι := hf'.symm
-  have hf'etale : IsEtale B S hS f' := by
-    rw [← hlf]
-    exact isEtale_comp B S hS hlEtale hrEtale
-  -- The two reduced closed complements and a lift of the new one into the old one.
-  let Tnew : Subfunctor W'.toFunctor := reducedClosedSubspace B S hS W'.toFunctor hW'.1
-    (Set.range (pointsMap B S hS U''.toFunctor U''.ι))ᶜ hClosed
-  let Told : Subfunctor W := reducedClosedSubspace B S hS W hW
-    (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hsq.isClosedComplement
-  have hTnewAlg : IsAlgebraicSpace B S hS Tnew.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS W'.toFunctor hW'.1 _ hClosed
-  have hToldAlg : IsAlgebraicSpace B S hS Told.toFunctor :=
-    isAlgebraicSpace_reducedClosedSubspace B S hS W hW _ hsq.isClosedComplement
-  have hTnewRed : HasEtaleLocalProperty B S hS Tnew.toFunctor
-      (fun Y : Scheme.{u} => IsReduced Y) :=
-    hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS W'.toFunctor hW'.1 _ hClosed
-  have hTnewSupport : Set.range (pointsMap B S hS Tnew.toFunctor Tnew.ι) =
-      (Set.range (pointsMap B S hS U''.toFunctor U''.ι))ᶜ :=
-    range_pointsMap_ι_reducedClosedSubspace B S hS W'.toFunctor hW'.1 _ hClosed
-  have hTnewAvoidsU' : Set.range (pointsMap B S hS Tnew.toFunctor (Tnew.ι ≫ W'.ι)) ⊆
-      (Set.range (pointsMap B S hS U'.toFunctor U'.ι))ᶜ := by
-    intro x hx
-    obtain ⟨p, rfl⟩ := hx
-    intro hpU'
-    obtain ⟨q, hq⟩ := hpU'
-    have hkW : Subfunctor.homOfLe hU'W' ≫ W'.ι = U'.ι := Subfunctor.homOfLe_ι hU'W'
-    have hEqW' : pointsMap B S hS Tnew.toFunctor Tnew.ι p =
-        pointsMap B S hS U'.toFunctor (Subfunctor.homOfLe hU'W') q := by
-      apply pointsMap_injective_of_mono B S hS W'.ι
-      simpa only [← pointsMap_comp_apply, hkW] using hq.symm
-    have hr : Subfunctor.toRange (Subfunctor.homOfLe hU'W') ≫ U''.ι =
-        Subfunctor.homOfLe hU'W' :=
-      Subfunctor.toRange_ι (Subfunctor.homOfLe hU'W')
-    have hU''map : pointsMap B S hS U''.toFunctor U''.ι
-          (pointsMap B S hS U'.toFunctor
-            (Subfunctor.toRange (Subfunctor.homOfLe hU'W')) q) =
-        pointsMap B S hS U'.toFunctor (Subfunctor.homOfLe hU'W') q := by
-      simp only [← pointsMap_comp_apply, hr]
-    have hptRange : pointsMap B S hS Tnew.toFunctor Tnew.ι p ∈
-        Set.range (pointsMap B S hS U''.toFunctor U''.ι) :=
-      ⟨pointsMap B S hS U'.toFunctor
-        (Subfunctor.toRange (Subfunctor.homOfLe hU'W')) q, hU''map.trans hEqW'.symm⟩
-    exact (hTnewSupport ▸ (show pointsMap B S hS Tnew.toFunctor Tnew.ι p ∈
-      Set.range (pointsMap B S hS Tnew.toFunctor Tnew.ι) from ⟨p, rfl⟩)) hptRange
-  have hTnewAvoidsU : Set.range (pointsMap B S hS Tnew.toFunctor (Tnew.ι ≫ W'.ι)) ⊆
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ := by
-    intro x hx hp
-    obtain ⟨q, hq⟩ := hp
-    refine hTnewAvoidsU' hx
-      ⟨pointsMap B S hS U.toFunctor (Subfunctor.homOfLe hUU') q, ?_⟩
-    calc _ = pointsMap B S hS U.toFunctor (Subfunctor.homOfLe hUU' ≫ U'.ι) q :=
-          (congrFun (pointsMap_comp B S hS U.toFunctor
-            (Subfunctor.homOfLe hUU') U'.ι) q).symm
-      _ = pointsMap B S hS U.toFunctor U.ι q := by rw [Subfunctor.homOfLe_ι]
-      _ = x := hq
-  obtain ⟨j, hj⟩ : ∃ j : Tnew.toFunctor ⟶ Told.toFunctor, j ≫ Told.ι = Tnew.ι ≫ W'.ι :=
-    (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS W hW
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hsq.isClosedComplement hTnewAlg hTnewRed
-      (Tnew.ι ≫ W'.ι)).2 hTnewAvoidsU
-  -- The preimage of the old complement in `V`, over which `f` is an isomorphism.
-  have hpreOld : IsPullback (Told.fromPreimage f) (Told.preimage f).ι Told.ι f :=
-    Subfunctor.isPullback_preimage f Told
-  have hOldPreAlg : IsAlgebraicSpace B S hS (Told.preimage f).toFunctor :=
-    _root_.AlgebraicGeometry.isAlgebraicSpace_of_iso B S hS hpreOld.isoPullback
-      (isAlgebraicSpace_pullback B S hS Told.ι f hToldAlg hsq.isAlgebraicSpace hW)
-  have hIsoOld : IsIso (Told.fromPreimage f) := hsq.isIsoOverComplement
-  let oldInv : Tnew.toFunctor ⟶ (Told.preimage f).toFunctor :=
-    j ≫ inv (Told.fromPreimage f)
-  let g : Tnew.toFunctor ⟶ V := oldInv ≫ (Told.preimage f).ι
-  have holdInv : oldInv ≫ Told.fromPreimage f = j := by simp [oldInv]
-  have hgf : g ≫ f = Tnew.ι ≫ W'.ι := by
-    calc g ≫ f = oldInv ≫ ((Told.preimage f).ι ≫ f) := by simp [g]
-      _ = oldInv ≫ (Told.fromPreimage f ≫ Told.ι) := by rw [← Subfunctor.fromPreimage_ι]
-      _ = (oldInv ≫ Told.fromPreimage f) ≫ Told.ι := by rw [← Category.assoc]
-      _ = Tnew.ι ≫ W'.ι := by rw [holdInv, hj]
-  -- That morphism lands in `V'`, because the new complement avoids `U'`.
-  have hgPoints : Set.range (pointsMap B S hS Tnew.toFunctor g) ⊆
-      Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
-    intro x hx
-    obtain ⟨p, rfl⟩ := hx
-    have hpW : pointsMap B S hS Tnew.toFunctor (Tnew.ι ≫ W'.ι) p ∈
-        Set.range (pointsMap B S hS W'.toFunctor W'.ι) :=
-      ⟨pointsMap B S hS Tnew.toFunctor Tnew.ι p,
-        (congrFun (pointsMap_comp B S hS Tnew.toFunctor Tnew.ι W'.ι) p).symm⟩
-    rw [hWrange] at hpW
-    rcases hpW with hpU' | hpV'
-    · exact absurd hpU' (hTnewAvoidsU' ⟨p, rfl⟩)
-    · obtain ⟨v, hv⟩ := hpV'
-      have hcompat : pointsMap B S hS Told.toFunctor Told.ι
-            (pointsMap B S hS Tnew.toFunctor j p) =
-          pointsMap B S hS V f (pointsMap B S hS V'.toFunctor V'.ι v) := by
-        simpa only [← pointsMap_comp_apply, hj] using hv.symm
-      obtain ⟨z, hzT, hzV⟩ := exists_point_of_isPullback_of_isAlgebraicSpace B S hS
-        hOldPreAlg hToldAlg hsq.isAlgebraicSpace hW hpreOld
-        (pointsMap B S hS Tnew.toFunctor j p)
-        (pointsMap B S hS V'.toFunctor V'.ι v) hcompat
-      have hOldInv : pointsMap B S hS (Told.preimage f).toFunctor (Told.fromPreimage f)
-            (pointsMap B S hS Tnew.toFunctor oldInv p) =
-          pointsMap B S hS Tnew.toFunctor j p := by
-        simp only [← pointsMap_comp_apply, holdInv]
-      have hMonoOld : Mono (Told.fromPreimage f) := inferInstance
-      have hz : pointsMap B S hS Tnew.toFunctor oldInv p = z :=
-        pointsMap_injective_of_mono B S hS (Told.fromPreimage f)
-          (hOldInv.trans hzT.symm)
-      refine ⟨v, ?_⟩
-      change pointsMap B S hS (Told.preimage f).toFunctor (Told.preimage f).ι z =
-        pointsMap B S hS V'.toFunctor V'.ι v at hzV
-      simpa only [g, pointsMap_comp_apply, hz] using hzV.symm
-  obtain ⟨g', hg'⟩ := (factorsThrough_openSubspace_iff_points B S hS
-    hsq.isAlgebraicSpace hTnewAlg V' hV' g).2 hgPoints
-  have hg'f : g' ≫ f' = Tnew.ι := by
-    apply (cancel_mono W'.ι).1
-    calc (g' ≫ f') ≫ W'.ι = (g' ≫ V'.ι) ≫ f := by
-          rw [Category.assoc, hf', ← Category.assoc]
-      _ = g ≫ f := by rw [hg']
-      _ = Tnew.ι ≫ W'.ι := hgf
-  -- The restriction of `f'` over the new complement is a split epimorphism onto it which is
-  -- also a monomorphism, hence an isomorphism.
-  have hpreNew : IsPullback (Tnew.fromPreimage f') (Tnew.preimage f').ι Tnew.ι f' :=
-    Subfunctor.isPullback_preimage f' Tnew
-  let sec : Tnew.toFunctor ⟶ (Tnew.preimage f').toFunctor :=
-    hpreNew.lift (𝟙 Tnew.toFunctor) g' hg'f.symm
-  have hsecMap : sec ≫ Tnew.fromPreimage f' = 𝟙 Tnew.toFunctor :=
-    hpreNew.lift_fst (𝟙 Tnew.toFunctor) g' hg'f.symm
-  have hsecIn : sec ≫ (Tnew.preimage f').ι = g' :=
-    hpreNew.lift_snd (𝟙 Tnew.toFunctor) g' hg'f.symm
-  have hcommOld : (Tnew.fromPreimage f' ≫ j) ≫ Told.ι =
-      ((Tnew.preimage f').ι ≫ V'.ι) ≫ f := by
-    rw [Category.assoc, hj, ← Category.assoc, hpreNew.w, Category.assoc, hf',
-      ← Category.assoc]
-  let kOld : (Tnew.preimage f').toFunctor ⟶ (Told.preimage f).toFunctor :=
-    hpreOld.lift (Tnew.fromPreimage f' ≫ j) ((Tnew.preimage f').ι ≫ V'.ι) hcommOld
-  have hkOldMap : kOld ≫ Told.fromPreimage f = Tnew.fromPreimage f' ≫ j :=
-    hpreOld.lift_fst _ _ hcommOld
-  have hkOldIn : kOld ≫ (Told.preimage f).ι = (Tnew.preimage f').ι ≫ V'.ι :=
-    hpreOld.lift_snd _ _ hcommOld
-  have hkOldInv : kOld = (Tnew.fromPreimage f' ≫ j) ≫ inv (Told.fromPreimage f) := by
-    calc kOld = (kOld ≫ Told.fromPreimage f) ≫ inv (Told.fromPreimage f) := by simp
-      _ = (Tnew.fromPreimage f' ≫ j) ≫ inv (Told.fromPreimage f) := by rw [hkOldMap]
-  have hnewMapG : Tnew.fromPreimage f' ≫ g = (Tnew.preimage f').ι ≫ V'.ι := by
-    calc Tnew.fromPreimage f' ≫ g =
-          ((Tnew.fromPreimage f' ≫ j) ≫ inv (Told.fromPreimage f)) ≫
-            (Told.preimage f).ι := by
-            simp [g, oldInv, Category.assoc]
-      _ = kOld ≫ (Told.preimage f).ι := by rw [← hkOldInv]
-      _ = (Tnew.preimage f').ι ≫ V'.ι := hkOldIn
-  have hnewFactor : Tnew.fromPreimage f' ≫ g' = (Tnew.preimage f').ι := by
-    apply (cancel_mono V'.ι).1
-    calc (Tnew.fromPreimage f' ≫ g') ≫ V'.ι = Tnew.fromPreimage f' ≫ (g' ≫ V'.ι) := by
-          rw [Category.assoc]
-      _ = Tnew.fromPreimage f' ≫ g := by rw [hg']
-      _ = (Tnew.preimage f').ι ≫ V'.ι := hnewMapG
-  have hnewPreId : Tnew.fromPreimage f' ≫ sec = 𝟙 (Tnew.preimage f').toFunctor := by
-    refine hpreNew.hom_ext ?_ ?_
-    · rw [Category.assoc, hsecMap, Category.comp_id, Category.id_comp]
-    · rw [Category.assoc, hsecIn, hnewFactor, Category.id_comp]
-  have hNewIso : IsIso (Tnew.fromPreimage f') := ⟨⟨sec, hnewPreId, hsecMap⟩⟩
-  exact ⟨hV'.1, hU'', hf'etale, hClosed, hNewIso⟩
+  have he : IsEtale B S hS (V'.ι ≫ f) :=
+    isEtale_comp B S hS (isEtale_ι_of_isOpenSubspace hV') hsq.isEtale
+  obtain ⟨W', hW', hr⟩ := exists_isOpenSubspace_range_pointsMap_eq B S hS hW _
+    ((isOpen_range_pointsMap_of_isOpenImmersion B S hS U'.ι hU'.2).union
+      (isOpen_range_pointsMap_of_isEtale B S hS _ hV'.1 hW he))
+  have hU'W' : U' ≤ W' :=
+    le_of_range_pointsMap_ι_subset B S hS hW' (hr ▸ Set.subset_union_left)
+  obtain ⟨f', hf'⟩ := (factorsThrough_openSubspace_iff_points B S hS hW hV'.1 W' hW' (V'.ι ≫ f)).2
+    (hr ▸ Set.subset_union_right)
+  have hU'' := isOpenSubspace_of_le B S hS U' W' hU' hU'W'
+  have hc := (isOpen_range_pointsMap_of_isOpenImmersion B S hS _ hU''.2).isClosed_compl
+  have : Mono W'.ι := inferInstance
+  exact ⟨W', hW', hU'W', f', hr, hf', hV'.1, hU'',
+    isEtale_of_comp_mono B S hS f' W'.ι (hf'.symm ▸ he), hc,
+    isIso_fromPreimage_of_openRestriction B S hS hsq hV' hUU' hU'W' hW'.1 hf' hr.subset hc⟩
 
 end AlgebraicGeometry.Space
 

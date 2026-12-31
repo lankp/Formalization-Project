@@ -2,50 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Modules/FpqcFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Mathlib.CategoryTheory.Adjunction.Limits
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 public import SchemeTheory.Descent.FlatBaseChange.Descent
 public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.ModuleLimits.Basic
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 
 /-!
 # Finite presentation descends along fpqc coverings
 
-A quasi-coherent module on a scheme is of finite presentation when its pullback to every member
-of an fpqc covering is of finite presentation.
-
 ## Main results
 
-* `AlgebraicGeometry.isFinitePresentation_of_pullback_fpqcCover`: finite presentation of a
-  quasi-coherent module descends from an fpqc covering.
-
-## Implementation notes
-
-An fpqc family is represented by a cover for `AlgebraicGeometry.Scheme.fpqcPrecoverage`, and
-pullback of modules is the functor `AlgebraicGeometry.Scheme.Modules.pullback`.
-
-The statement is local on the base, so it suffices to treat an affine base. There a
-quasi-compact fpqc covering is refined by a finite family of affine schemes flat over the base;
-their coproduct is affine, flat and surjective over the base, hence faithfully flat on global
-sections, and finite presentation of modules descends along a faithfully flat ring map.
-Assembling the affine pieces uses that a module with a finite global presentation on each member
-of an open cover is of finite presentation.
+* `AlgebraicGeometry.isFinitePresentation_of_pullback_fpqcCover`: a quasi-coherent module is of
+  finite presentation if its pullbacks to the members of an fpqc covering are.
 
 ## References
 
@@ -63,7 +36,7 @@ open CategoryTheory.Limits
 open DCAG.AlgebraicGeometry.FlatBaseChange
 open scoped TensorProduct
 
-/-- Finite presentation of the pullback along `f` passes to the pullback along `g ≫ f`. -/
+/-- If the pullback along `f` is of finite presentation, then so is the pullback along `g ≫ f`. -/
 private theorem isFinitePresentation_pullback_comp
     {X Y Z : Scheme.{u}} (g : X ⟶ Y) (f : Y ⟶ Z) (M : Z.Modules)
     (h : ((Scheme.Modules.pullback f).obj M).IsFinitePresentation) :
@@ -73,8 +46,8 @@ private theorem isFinitePresentation_pullback_comp
     ((Scheme.Modules.pullbackComp g f).app M)
     (DCAG.AlgebraicGeometry.ModuleLimits.isFinitePresentation_pullback g _)
 
-/-- Finite presentation of the pullbacks along a covering passes to the pullbacks along a
-refinement of it. -/
+/-- If the pullbacks to the members of a covering are of finite presentation, then so are those to
+the members of a refinement. -/
 private theorem isFinitePresentation_on_affine_refinement
     {S : Scheme.{u}} (M : S.Modules)
     (𝒰 : S.Cover.{v} Scheme.fpqcPrecoverage)
@@ -86,9 +59,9 @@ private theorem isFinitePresentation_on_affine_refinement
   rw [← f.w₀ j]
   exact isFinitePresentation_pullback_comp _ _ M (h _)
 
-/-- The associated sheaf of a module is finitely presented as soon as its pullback along a
-faithfully flat map of affine schemes is. -/
-@[ega "IV 2.5.3" "partial", sga "4½ Arcata 1.4.2"]
+/-- Let `S` be faithfully flat over `R`. If the pullback to `Spec S` of the module of `M` is of
+finite presentation, then so is the module of `M`. See also [EGA, IV 2.5.3],
+[SGA, 4½ Arcata 1.4.2]. -/
 private theorem tilde_isFinitePresentation_of_faithfullyFlat_baseChange
     {R S : CommRingCat.{u}} [Algebra R S] [Module.FaithfullyFlat R S]
     (M : ModuleCat.{u} R)
@@ -103,22 +76,30 @@ private theorem tilde_isFinitePresentation_of_faithfullyFlat_baseChange
   have hM : Module.FinitePresentation S ((ModuleCat.extendScalars (algebraMap R S)).obj M) :=
     (AlgebraicGeometry.tilde_isFinitePresentation_iff _).1 hS
   let T := (ModuleCat.restrictScalars (algebraMap R S)).obj (ModuleCat.of S S)
-  let : IsScalarTower R S T := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  let : IsScalarTower R S T := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let e : T ≃ₗ[S] S :=
     { toFun := id
       invFun := id
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
   have htensor : Module.FinitePresentation S (S ⊗[R] M) :=
     (TensorProduct.AlgebraTensorModule.congr e (LinearEquiv.refl R M)).finitePresentation_iff.mp hM
   exact Module.FinitePresentation.of_isBaseChange_of_faithfullyFlat
     (TensorProduct.mk R S M 1) (TensorProduct.isBaseChange R M S)
 
-/-- Finite presentation of a quasi-coherent module on an affine scheme descends along a flat
-surjective morphism of affine schemes. -/
-@[ega "IV 2.5.2" "(ii), special case", sga "1 VIII 1.10" "special case"]
+/-- A module on an affine scheme `X` is the pullback along `X ≅ Spec Γ(X)` of its pullback to
+`Spec Γ(X)`. -/
+private noncomputable def pullbackIsoSpecIso {X : Scheme.{u}} [IsAffine X] (M : X.Modules) :
+    (Scheme.Modules.pullback X.isoSpec.hom).obj ((Scheme.Modules.pullback X.isoSpec.inv).obj M) ≅
+      M :=
+  (Scheme.Modules.pullbackComp X.isoSpec.hom X.isoSpec.inv).app M ≪≫
+    (Scheme.Modules.pullbackCongr (by simp : X.isoSpec.hom ≫ X.isoSpec.inv = 𝟙 X)).app M ≪≫
+    (Scheme.Modules.pullbackId X).app M
+
+/-- Let `f` be a flat surjective morphism of affine schemes. A quasi-coherent module is of finite
+presentation if its pullback along `f` is. See also [EGA, IV 2.5.2], [SGA, 1 VIII 1.10]. -/
 private theorem isFinitePresentation_of_affine_flat_surjective
     {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (f : X ⟶ Y) [Flat f] [Surjective f]
@@ -133,19 +114,14 @@ private theorem isFinitePresentation_of_affine_flat_surjective
     (Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine f).mp ⟨‹Flat f›, ‹Surjective f›⟩
   let N : (Spec R).Modules := (Scheme.Modules.pullback Y.isoSpec.inv).obj M
   let : N.IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
       Y.isoSpec.inv M
   have hY : ((Scheme.Modules.pullback (X.isoSpec.inv ≫ f)).obj M).IsFinitePresentation :=
     isFinitePresentation_pullback_comp _ _ M h
-  have hN : ((Scheme.Modules.pullback (Spec.map φ)).obj N).IsFinitePresentation := by
-    have hY' : ((Scheme.Modules.pullback (Spec.map φ ≫ Y.isoSpec.inv)).obj
-        M).IsFinitePresentation := by
-      change ((Scheme.Modules.pullback (Spec.map f.appTop ≫ Y.isoSpec.inv)).obj
-        M).IsFinitePresentation
-      rw [Scheme.isoSpec_inv_naturality f]
-      exact hY
-    exact (SheafOfModules.isFinitePresentation (Spec S).ringCatSheaf).prop_of_iso
-      ((Scheme.Modules.pullbackComp (Spec.map φ) Y.isoSpec.inv).app M).symm hY'
+  rw [← Scheme.isoSpec_inv_naturality f] at hY
+  have hN : ((Scheme.Modules.pullback (Spec.map φ)).obj N).IsFinitePresentation :=
+    (SheafOfModules.isFinitePresentation (Spec S).ringCatSheaf).prop_of_iso
+      ((Scheme.Modules.pullbackComp (Spec.map φ) Y.isoSpec.inv).app M).symm hY
   let A : ModuleCat R := (modulesSpecToSheaf.obj N).presheaf.obj (.op ⊤)
   let e : tilde A ≅ N := asIso N.fromTildeΓ
   have hA : ((Scheme.Modules.pullback (Spec.map φ)).obj (tilde A)).IsFinitePresentation :=
@@ -157,14 +133,10 @@ private theorem isFinitePresentation_of_affine_flat_surjective
     (SheafOfModules.isFinitePresentation (Spec R).ringCatSheaf).prop_of_iso e htilde
   have hM : ((Scheme.Modules.pullback Y.isoSpec.hom).obj N).IsFinitePresentation :=
     DCAG.AlgebraicGeometry.ModuleLimits.isFinitePresentation_pullback Y.isoSpec.hom N
-  let eM : ((Scheme.Modules.pullback Y.isoSpec.hom).obj N) ≅ M :=
-    ((Scheme.Modules.pullbackComp Y.isoSpec.hom Y.isoSpec.inv).app M) ≪≫
-      ((Scheme.Modules.pullbackCongr (by simp : Y.isoSpec.hom ≫ Y.isoSpec.inv = 𝟙 Y)).app M) ≪≫
-      ((Scheme.Modules.pullbackId Y).app M)
-  exact (SheafOfModules.isFinitePresentation Y.ringCatSheaf).prop_of_iso eM hM
+  exact (SheafOfModules.isFinitePresentation Y.ringCatSheaf).prop_of_iso (pullbackIsoSpecIso M) hM
 
-/-- A finite global presentation of the restriction of a module to an open transports to the
-localization of the module at that open. -/
+/-- If the restriction of `M` to the open subscheme `U` has a finite global presentation, then so
+has `M.over U`. -/
 theorem over_has_finite_global_presentation
     {X : Scheme.{u}} (U : X.Opens) (M : X.Modules)
     (P : (M.restrict U.ι).Presentation) [P.IsFinite] :
@@ -187,8 +159,8 @@ theorem over_has_finite_global_presentation
     ⟨⟨‹P.IsFinite›.isFiniteType_generators.finite⟩, ⟨‹P.IsFinite›.isFiniteType_relations.finite⟩⟩
   exact ⟨P'.ofIsIso iso.hom, inferInstance⟩
 
-/-- A module whose restriction to an open admits a finite global presentation is finitely
-presented on the localization at that open. -/
+/-- If the restriction of `M` to the open subscheme `U` has a finite global presentation, then
+`M.over U` is of finite presentation. -/
 theorem over_isFinitePresentation_of_finite_global
     {X : Scheme.{u}} (U : X.Opens) (M : X.Modules)
     (P : (M.restrict U.ι).Presentation) [P.IsFinite] :
@@ -196,10 +168,10 @@ theorem over_isFinitePresentation_of_finite_global
   obtain ⟨Q, hQ⟩ := over_has_finite_global_presentation U M P
   let q := Q.quasicoherentData
   refine { exists_quasicoherentData := ⟨q.shrink, ?_⟩ }
-  exact { isFinite_presentation := fun _ =>
+  exact { isFinite_presentation := fun _ ↦
     ⟨⟨hQ.isFiniteType_generators.finite⟩, ⟨hQ.isFiniteType_relations.finite⟩⟩ }
 
-/-- A finitely presented quasi-coherent module on an affine scheme admits a finite global
+/-- A quasi-coherent module of finite presentation on an affine scheme has a finite global
 presentation. -/
 private theorem affine_has_finite_global_presentation
     {X : Scheme.{u}} [IsAffine X] (M : X.Modules)
@@ -208,7 +180,7 @@ private theorem affine_has_finite_global_presentation
   let R := Γ(X, ⊤)
   let N : (Spec R).Modules := (Scheme.Modules.pullback X.isoSpec.inv).obj M
   let : N.IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
       X.isoSpec.inv M
   let : N.IsFinitePresentation :=
     DCAG.AlgebraicGeometry.ModuleLimits.isFinitePresentation_pullback X.isoSpec.inv M
@@ -228,24 +200,17 @@ private theorem affine_has_finite_global_presentation
   have : P''.IsFinite :=
     ⟨⟨‹P'.IsFinite›.isFiniteType_generators.finite⟩, ⟨‹P'.IsFinite›.isFiniteType_relations.finite⟩⟩
   let eN : N.restrict X.isoSpec.hom ≅ M :=
-    ((Scheme.Modules.restrictFunctorIsoPullback X.isoSpec.hom).app N) ≪≫
-      ((Scheme.Modules.pullbackComp X.isoSpec.hom X.isoSpec.inv).app M) ≪≫
-      ((Scheme.Modules.pullbackCongr
-        (by simp : X.isoSpec.hom ≫ X.isoSpec.inv = 𝟙 X)).app M) ≪≫
-      ((Scheme.Modules.pullbackId X).app M)
+    (Scheme.Modules.restrictFunctorIsoPullback X.isoSpec.hom).app N ≪≫ pullbackIsoSpecIso M
   let Q := @SheafOfModules.Presentation.ofIsIso _ _ _ _ _ _ _ _
     eN.hom eN.isIso_hom P''
   exact ⟨Q, ⟨‹P''.IsFinite›.isFiniteType_generators.finite⟩,
     ⟨‹P''.IsFinite›.isFiniteType_relations.finite⟩⟩
 
-/-- A sheaf of modules on a site is finitely presented as soon as it is finitely presented on the
-localizations at the members of a covering of the final object. -/
+/-- If the `X i` cover the terminal object and every `M.over (X i)` is of finite presentation, then
+so is `M`. -/
 lemma isFinitePresentation_of_coversTop
     {C : Type u} [CategoryTheory.Category.{u} C]
     {J : CategoryTheory.GrothendieckTopology C} {R : CategoryTheory.Sheaf J RingCat.{u}}
-    [CategoryTheory.Limits.HasBinaryProducts C]
-    [CategoryTheory.HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ X, CategoryTheory.HasWeakSheafify (J.over X) AddCommGrpCat.{u}]
     [∀ X, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ X Y, CategoryTheory.HasWeakSheafify ((J.over X).over Y) AddCommGrpCat.{u}]
@@ -267,13 +232,10 @@ lemma isFinitePresentation_of_coversTop
   · exact inferInstanceAs (Finite ((D i.1).presentation i.2).generators.I)
   · exact inferInstanceAs (Finite ((D i.1).presentation i.2).relations.I)
 
-/-- The previous criterion for a covering family indexed by an arbitrary small type. -/
+/-- The same for a family indexed by a small type. -/
 private lemma isFinitePresentation_of_coversTop_small
     {C : Type u} [CategoryTheory.Category.{u} C]
     {J : CategoryTheory.GrothendieckTopology C} {R : CategoryTheory.Sheaf J RingCat.{u}}
-    [CategoryTheory.Limits.HasBinaryProducts C]
-    [CategoryTheory.HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ X, CategoryTheory.HasWeakSheafify (J.over X) AddCommGrpCat.{u}]
     [∀ X, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ X Y, CategoryTheory.HasWeakSheafify ((J.over X).over Y) AddCommGrpCat.{u}]
@@ -294,7 +256,8 @@ private lemma isFinitePresentation_of_coversTop_small
     inferInstanceAs ((M.over (X (e.symm j))).IsFinitePresentation)
   exact isFinitePresentation_of_coversTop M X' hX'
 
-/-- Finite presentation of a module on a scheme is local on an affine open cover. -/
+/-- If the pullbacks of `M` to the members of an affine open cover are of finite presentation, then
+so is `M`. -/
 private theorem isFinitePresentation_of_affineOpenCover
     {X : Scheme.{u}} (M : X.Modules)
     (𝒲 : X.OpenCover.{v}) [Small.{u} 𝒲.I₀] [∀ i, IsAffine (𝒲.X i)]
@@ -321,9 +284,8 @@ private theorem isFinitePresentation_of_affineOpenCover
     exact over_isFinitePresentation_of_finite_global (U i) M P
   exact isFinitePresentation_of_coversTop_small M U hU
 
-/-- Finite presentation of a quasi-coherent module on an affine scheme descends along an fpqc
-covering. -/
-@[ega "IV 2.5.2" "(ii), special case", sga "1 VIII 1.10" "special case"]
+/-- A quasi-coherent module on an affine scheme is of finite presentation if its pullbacks to the
+members of an fpqc covering are. See also [EGA, IV 2.5.2], [SGA, 1 VIII 1.10]. -/
 private theorem isFinitePresentation_of_fpqcCover_affine
     {S : Scheme.{u}} [IsAffine S] (M : S.Modules) [M.IsQuasicoherent]
     (𝒰 : S.Cover.{v} Scheme.fpqcPrecoverage)
@@ -343,7 +305,7 @@ private theorem isFinitePresentation_of_fpqcCover_affine
   let : Small.{u} 𝒲.I₀ := inferInstanceAs (Small.{u} 𝒱.cover.I₀)
   have (i : 𝒲.I₀) : IsAffine (𝒲.X i) := inferInstanceAs (IsAffine (Spec (𝒱.X i)))
   have hN : N.IsFinitePresentation := by
-    refine isFinitePresentation_of_affineOpenCover N 𝒲 fun i => ?_
+    refine isFinitePresentation_of_affineOpenCover N 𝒲 fun i ↦ ?_
     have hcomp : ((Scheme.Modules.pullback (𝒱.cover.f i)).obj M).IsFinitePresentation :=
       isFinitePresentation_on_affine_refinement M 𝒰 h 𝒱 f i
     rw [← CategoryTheory.Limits.Sigma.ι_comp_desc 𝒱.cover.f i] at hcomp
@@ -354,17 +316,17 @@ private theorem isFinitePresentation_of_fpqcCover_affine
   let : Surjective g := hsurj
   exact isFinitePresentation_of_affine_flat_surjective g M hN
 
-/-- A quasi-coherent module whose pullback to every member of an fpqc covering is finitely
-presented is itself finitely presented. -/
+/-- A quasi-coherent module is of finite presentation if its pullbacks to the members of an fpqc
+covering are. See also [EGA, IV 2.5.2]. -/
 @[stacks 05B0, sga "1 VIII 1.10" "finite presentation"]
-public theorem isFinitePresentation_of_pullback_fpqcCover
+theorem isFinitePresentation_of_pullback_fpqcCover
     {X : Scheme.{u}} (M : X.Modules) [M.IsQuasicoherent]
     (𝒰 : X.Cover.{v} Scheme.fpqcPrecoverage)
     (h : ∀ i, ((Scheme.Modules.pullback (𝒰.f i)).obj M).IsFinitePresentation) :
     M.IsFinitePresentation := by
   let 𝒲 := X.affineOpenCover.openCover
   have (i : 𝒲.I₀) : IsAffine (𝒲.X i) := inferInstanceAs (IsAffine (Spec (X.affineOpenCover.X i)))
-  refine isFinitePresentation_of_affineOpenCover M 𝒲 fun i => ?_
+  refine isFinitePresentation_of_affineOpenCover M 𝒲 fun i ↦ ?_
   let N : (𝒲.X i).Modules := (Scheme.Modules.pullback (𝒲.f i)).obj M
   let 𝒱 := 𝒰.pullback₁ (𝒲.f i)
   have h𝒱 : ∀ j, ((Scheme.Modules.pullback (𝒱.f j)).obj N).IsFinitePresentation := by

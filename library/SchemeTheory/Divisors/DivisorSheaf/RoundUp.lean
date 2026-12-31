@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+import SchemeTheory.LimitsOfSchemes.EventualMapEq
+import SchemeTheory.LimitsOfSchemes.ExtendScalarsCancel
 public import SchemeTheory.Divisors.DivisorSheaf.Defs
 public import SchemeTheory.Divisors.RatCartier.Pullback.Defs
 public import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Basic

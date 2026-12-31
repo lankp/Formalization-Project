@@ -2,51 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/Descent/PropertyB.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Pretopology
-public import Mathlib.CategoryTheory.Sites.EpiMono
 public import SchemeTheory.EtaleCohomology.BaseChangeContinuous
 public import SchemeTheory.EtaleCohomology.Descent.Basic
+import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 
 /-!
-# Direct image of sheaves of sets along a morphism with property (B)
-
-Let `f : X ⟶ Y` be a morphism of schemes with property (B): every étale covering of an étale
-base change `X ×ₗᵧ V` of `f` is refined, after a further étale covering of `V`, by disjoint
-union decompositions subordinate to it. Direct image along the induced morphism of small étale
-sites then carries surjections of sheaves of sets to surjections.
-
-The reason is that a surjection of sheaves on the small étale site of `X` is locally surjective,
-so a section of the target over `X ×ₗᵧ V` lifts over the members of some étale covering of
-`X ×ₗᵧ V`. Property (B) replaces that covering by an étale covering `{V_j ⟶ V}` over which
-`X ×ₗᵧ V_j` is a *disjoint union* of pieces subordinate to it. On a disjoint union the local
-lifts are automatically compatible, because an object mapping into two distinct summands has
-empty underlying scheme and hence only one section; so the sheaf condition glues them to a
-single lift over `X ×ₗᵧ V_j`, that is, to a lift of the section of the direct image over `V_j`.
-
-Property (B) itself, and the reduction of it to a pointwise condition on the base, are in
-`SchemeTheory.EtaleCohomology.Descent.Basic`.
+# Direct images along morphisms with property (B)
 
 ## Main results
 
-* `DCAG.EtaleCohomology.smallEtalePushforward_preservesEpimorphisms_of_hasPropertyB` — for a
-  morphism with property (B), direct image of sheaves of sets on small étale sites preserves
-  surjections.
-
-## Implementation notes
-
-Surjections of sheaves of sets are the epimorphisms, and they are detected by local
-surjectivity. The statement is universe polymorphic in the coefficients: when the coefficient
-universe is too small to contain the site, a sheaf of sets on the small étale site has at most
-one section over every object, and the assertion is vacuous.
+* `DCAG.EtaleCohomology.smallEtalePushforward_preservesEpimorphisms_of_hasPropertyB`: the direct
+  image of étale sheaves of sets along a morphism with property (B) preserves epimorphisms.
 
 ## References
 
 * [Stacks Project, Tag 04DO](https://stacks.math.columbia.edu/tag/04DO)
-* [Stacks Project, Tag 04D7](https://stacks.math.columbia.edu/tag/04D7)
 -/
 
 @[expose] public section
@@ -58,9 +33,8 @@ universe u v w
 
 namespace DCAG.EtaleCohomology
 
-/-- A sheaf of sets on the small étale site has at most one section over an object with empty
-underlying scheme, because the empty family covers such an object. -/
-public lemma subsingleton_sections_of_isEmpty {X : Scheme.{u}}
+/-- An étale sheaf of sets has at most one section over the empty scheme. -/
+lemma subsingleton_sections_of_isEmpty {X : Scheme.{u}}
     (F : Sheaf (smallEtaleTopology X) (Type w)) (Z : X.Etale) (hZ : IsEmpty Z.left) :
     Subsingleton (F.obj.obj (op Z)) := by
   classical
@@ -78,8 +52,7 @@ public lemma subsingleton_sections_of_isEmpty {X : Scheme.{u}}
   let : Unique (F.obj.obj (op Z)) := Types.isTerminalEquivUnique (F.obj.obj (op Z)) hterm
   exact inferInstance
 
-/-- The inclusions of a family of étale objects, composed with an isomorphism from the coproduct
-of their underlying schemes, cover the target. -/
+/-- The inclusions of the components of a disjoint union are an étale covering. -/
 private lemma ofArrows_mem_smallEtaleTopology_of_iso_sigma {X : Scheme.{u}} {I : Type u}
     {Z : X.Etale} (D : I → X.Etale) (k : ∀ i, D i ⟶ Z)
     (φ : ∐ (fun i ↦ (D i).left) ≅ Z.left)
@@ -96,8 +69,7 @@ private lemma ofArrows_mem_smallEtaleTopology_of_iso_sigma {X : Scheme.{u}} {I :
   rw [hk, Scheme.Hom.comp_apply, hz, ← Scheme.Hom.comp_apply]
   simp
 
-/-- Sections of a sheaf over the pieces `D i` of a disjoint union decomposition glue to a section
-over the whole, since sections over the empty overlaps of distinct pieces are unique. -/
+/-- Sections of an étale sheaf over the components of a disjoint union glue. -/
 private lemma exists_section_of_iso_sigma {X : Scheme.{u}}
     (F : Sheaf (smallEtaleTopology X) (Type w)) {I : Type u} {Z : X.Etale} (D : I → X.Etale)
     (k : ∀ i, D i ⟶ Z) (φ : ∐ (fun i ↦ (D i).left) ≅ Z.left)
@@ -122,10 +94,8 @@ private lemma exists_section_of_iso_sigma {X : Scheme.{u}}
     have := subsingleton_sections_of_isEmpty F T inferInstance
     exact Subsingleton.elim _ _
 
-/-- If some sheaf of sets on the small étale site of `X` has two distinct sections over an
-object `U`, then the coefficient universe is at least as large as the universe of `X`: an
-arbitrary index type `I` is encoded by the characteristic functions of its elements, glued over
-the covering of the `I`-fold disjoint union of `U` by its summands. -/
+/-- If a sheaf of sets in universe `v` has two sections over some étale scheme, then universe `v`
+contains that of the scheme. -/
 private lemma univLE_of_ne_sections {X : Scheme.{u}} (F : Sheaf (smallEtaleTopology X) (Type v))
     (U : X.Etale) (x y : F.obj.obj (op U)) (hxy : x ≠ y) : UnivLE.{u, v} := by
   classical
@@ -152,302 +122,131 @@ private lemma univLE_of_ne_sections {X : Scheme.{u}} (F : Sheaf (smallEtaleTopol
     obtain ⟨t, ht⟩ := hglue (indicator i)
     exact ⟨t, funext ht⟩
 
-/-- The heart of the matter: under property (B), a section of a sheaf of sets over a base change
-`X ×_Y V` which is locally in the image of a locally surjective map of sheaves is, after passing
-to a suitable étale covering of `V`, globally in the image over the corresponding base
-changes. -/
-private lemma sectionLifting_of_hasPropertyB {X Y : Scheme.{u}} (f : X ⟶ Y)
-    (hf : HasPropertyB f) :
-    ∀ {F G : Sheaf (smallEtaleTopology X) (Type v)} (η : F ⟶ G)
-      [Sheaf.IsLocallySurjective η] (V : Y.Etale)
-      (s : G.obj.obj (op ((smallEtaleBaseChange f).obj V))),
-      ∃ (I : Type (u + 1)) (W : I → Y.Etale) (g : ∀ i, W i ⟶ V),
-        Sieve.ofArrows W g ∈ smallEtaleTopology Y V ∧
-        ∀ i, ∃ t : F.obj.obj (op ((smallEtaleBaseChange f).obj (W i))),
-          η.hom.app (op ((smallEtaleBaseChange f).obj (W i))) t =
-            G.obj.map ((smallEtaleBaseChange f).map (g i)).op s := by
-  intro F G η hη V s
-  let P : X.Etale := (smallEtaleBaseChange f).obj V
-  let R : Sieve P := Presheaf.imageSieve η.hom s
-  have hR : R ∈ smallEtaleTopology X P := hη.imageSieve_mem s
-  let : MorphismProperty.RespectsIso (@Etale.{u} : MorphismProperty Scheme.{u}) := by
-    apply MorphismProperty.RespectsIso.mk <;>
-    · intro A B C i g hg
-      have : Etale g := hg
-      infer_instance
-  obtain ⟨𝒰, hOver, hEt, hle⟩ :=
-    (Scheme.mem_smallGrothendieckTopology (P := @Etale.{u}) (S := X) P R).1 hR
-  have : Etale V.hom := V.prop
-  let eSymm : P.left ≅ Limits.pullback f V.hom := pullbackSymmetry V.hom f
-  let : Etale eSymm.hom := inferInstance
-  let 𝒰' : (Limits.pullback f V.hom).Cover Scheme.etalePrecoverage :=
-    Scheme.Cover.mkOfCovers (P := @Etale.{u}) 𝒰.I₀ 𝒰.X (fun i ↦ 𝒰.f i ≫ eSymm.hom)
-      (fun x ↦ by
-        have hcover : ∀ z : P.left, ∃ i, z ∈ Set.range (𝒰.f i) :=
-          (Scheme.ofArrows_mem_precoverage_iff (P := @Etale.{u})
-            (X := 𝒰.X) (f := 𝒰.f)).1 𝒰.mem₀ |>.1
-        obtain ⟨i, y, hy⟩ := hcover (eSymm.inv x)
-        refine ⟨i, y, ?_⟩
-        rw [Scheme.Hom.comp_apply, hy, ← Scheme.Hom.comp_apply]
-        simp)
-      (fun i ↦ by
-        let : Etale (𝒰.f i) := 𝒰.map_prop i
-        infer_instance)
-  obtain ⟨𝒱, hpiece⟩ := hf V.hom 𝒰'
-  choose q hqfst hqsnd W e a hcomp using hpiece
-  let : Scheme.IsJointlySurjectivePreserving (@Etale : MorphismProperty Scheme.{u}) :=
-    Scheme.isJointlySurjectivePreserving @Etale
-  let : Scheme.etalePrecoverage.IsStableUnderBaseChange := by
-    let Q : MorphismProperty Scheme.{u} := @Etale
-    change (Scheme.precoverage Q).IsStableUnderBaseChange
-    let : Scheme.IsJointlySurjectivePreserving Q := Scheme.isJointlySurjectivePreserving Q
-    let : Q.IsStableUnderBaseChange := by infer_instance
-    exact inferInstance
-  let : 𝒰.Over X := hOver
-  let : Category.{u, u + 1}
-      (MorphismProperty.Over (@Etale : MorphismProperty Scheme.{u}) ⊤ X) := X.instCategoryEtale
-  let : OverClass P.left X := ⟨P.hom⟩
-  let (i : 𝒰.I₀) : OverClass (𝒰.X i) X := hOver.over i
-  let (i : 𝒰.I₀) : Hom.IsOver (𝒰.f i) X := hOver.isOver_map i
-  let (i : 𝒰.I₀) : Etale (𝒰.X i ↘ X) := hEt i
-  let liftArrow (i : 𝒰.I₀) : Etale.mk (𝒰.X i ↘ X) ⟶ P :=
-    @MorphismProperty.Over.homMk Scheme.{u} (inferInstance : Category.{u, u + 1} Scheme.{u})
-      (@Etale : MorphismProperty Scheme.{u}) (⊤ : MorphismProperty Scheme.{u}) X
-      (inferInstance : (⊤ : MorphismProperty Scheme.{u}).IsMultiplicative)
-      (Etale.mk (𝒰.X i ↘ X)) P (𝒰.f i) (hOver.isOver_map i).1 (by trivial)
-  have hlift (i : 𝒰.I₀) :
-      ∃ t : F.obj.obj (op (Etale.mk (𝒰.X i ↘ X))),
-        η.hom.app (op (Etale.mk (𝒰.X i ↘ X))) t = G.obj.map (liftArrow i).op s :=
-    hle ((𝒰.X i).asOverProp X (hEt i)) ((𝒰.f i).asOverProp X) ⟨i⟩
-  let g := V.hom
-  let I := ULift.{u + 1, u} 𝒱.I₀
-  let (j : 𝒱.I₀) : OverClass (𝒱.X j) Y := ⟨𝒱.f j ≫ g⟩
-  have hVjEt : ∀ j : 𝒱.I₀, Etale (𝒱.X j ↘ Y) := by
-    intro j
-    change Etale (𝒱.f j ≫ V.hom)
-    let : Etale (𝒱.f j) := 𝒱.map_prop j
-    let : Etale V.hom := V.prop
-    infer_instance
-  let Vj : I → Y.Etale := fun j ↦ by
-    let : Etale (𝒱.X j.down ↘ Y) := hVjEt j.down
-    exact Scheme.Etale.mk (𝒱.X j.down ↘ Y)
-  let fj : ∀ j, Vj j ⟶ V := fun j ↦
-    @MorphismProperty.Over.homMk Scheme.{u} (inferInstance : Category.{u, u + 1} Scheme.{u})
-      (@Etale : MorphismProperty Scheme.{u}) (⊤ : MorphismProperty Scheme.{u}) Y
-      (inferInstance : (⊤ : MorphismProperty Scheme.{u}).IsMultiplicative)
-      (Vj j) V (𝒱.f j.down) (by rfl) (by trivial)
-  have hcoverV : ∀ y : V.left, ∃ j, y ∈ Set.range (𝒱.f j) :=
-    (Scheme.ofArrows_mem_precoverage_iff (P := @Etale.{u})
-      (X := 𝒱.X) (f := 𝒱.f)).1 𝒱.mem₀ |>.1
-  have hpointsV : (⋃ j, Set.range (fj j).left) = Set.univ :=
-    Set.eq_univ_of_forall fun y ↦ by
-      obtain ⟨j, x, hx⟩ := hcoverV y
-      exact Set.mem_iUnion.mpr ⟨ULift.up j, x, hx⟩
-  have hcoverY : Sieve.ofArrows Vj fj ∈ smallEtaleTopology Y V :=
-    (Scheme.ofArrows_mem_smallEtaleTopology_iff fj).2 hpointsV
-  refine ⟨I, Vj, fj, hcoverY, ?_⟩
-  intro j
-  let j₀ := j.down
-  let Zs : Scheme := Limits.pullback f (𝒱.f j₀ ≫ g)
-  let Z : X.Etale := (smallEtaleBaseChange f).obj (Vj j)
-  let eJ : Z.left ≅ Zs := by
-    change Limits.pullback (𝒱.f j₀ ≫ g) f ≅ Limits.pullback f (𝒱.f j₀ ≫ g)
-    exact pullbackSymmetry (𝒱.f j₀ ≫ g) f
-  let qj := q j₀
-  let ej := e j₀
-  let Wj := W j₀
-  let aj := a j₀
-  let (i : 𝒰'.I₀) : OverClass (𝒰'.X i) X := hOver.over i
-  let (i : 𝒰'.I₀) : Etale (𝒰'.X i ↘ X) := hEt i
-  let Ui : 𝒰'.I₀ → X.Etale := fun i ↦ by
-    let : OverClass (𝒰.X i) X := hOver.over i
-    let : Etale (𝒰.X i ↘ X) := hEt i
-    exact Etale.mk (𝒰.X i ↘ X)
-  let Di : 𝒰'.I₀ → X.Etale := fun i ↦
-    Etale.mk (Limits.Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv ≫ Z.hom)
-  let ki : ∀ i, Di i ⟶ Z := fun i ↦
-    @MorphismProperty.Over.homMk Scheme.{u} (inferInstance : Category.{u, u + 1} Scheme.{u})
-      (@Etale : MorphismProperty Scheme.{u}) (⊤ : MorphismProperty Scheme.{u}) X
-      (inferInstance : (⊤ : MorphismProperty Scheme.{u}).IsMultiplicative)
-      (Di i) Z (Limits.Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) (by rfl) (by trivial)
-  let qEt : Z ⟶ P := (smallEtaleBaseChange f).map (fj j)
-  have hleft : qj ≫ eSymm.inv ≫ P.hom = pullback.fst f (𝒱.f j₀ ≫ g) := by
-    change qj ≫ (eSymm.inv ≫ pullback.snd V.hom f) = _
-    have hs' : eSymm.inv ≫ pullback.snd V.hom f = pullback.fst f V.hom := by
-      dsimp [eSymm]
-      exact pullbackSymmetry_inv_comp_snd V.hom f
-    rw [hs', hqfst j₀]
-  have hright : eJ.inv ≫ Z.hom = pullback.fst f (𝒱.f j₀ ≫ g) := by
-    change eJ.inv ≫ pullback.snd (Vj j).hom f = _
-    dsimp [eJ]
-    exact pullbackSymmetry_inv_comp_snd (𝒱.f j₀ ≫ g) f
-  have hUf (i : 𝒰'.I₀) : 𝒰'.f i = 𝒰.f i ≫ eSymm.hom := rfl
-  let liftArrow' : ∀ i : 𝒰'.I₀, Ui i ⟶ P := fun i ↦ liftArrow i
-  let ri : ∀ i, Di i ⟶ Ui i := fun i ↦ by
-    let base : (Di i).left ⟶ (Ui i).left := aj i
-    exact @MorphismProperty.Over.homMk Scheme.{u}
-      (inferInstance : Category.{u, u + 1} Scheme.{u})
-      (@Etale : MorphismProperty Scheme.{u}) (⊤ : MorphismProperty Scheme.{u}) X
-      (inferInstance : (⊤ : MorphismProperty Scheme.{u}).IsMultiplicative)
-      (Di i) (Ui i) base (by
-        let : OverClass (𝒰.X i) X := hOver.over i
-        have hOvercomp : 𝒰.f i ≫ P.hom = (𝒰.X i ↘ X) := (hOver.isOver_map i).comp_over
-        have hbase : base ≫ (Ui i).hom = (Di i).hom := by
-          change aj i ≫ (Ui i).hom = Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv ≫ Z.hom
-          calc
-            aj i ≫ (Ui i).hom = aj i ≫ 𝒰.f i ≫ P.hom := by
-              change aj i ≫ (𝒰.X i ↘ X) = _
-              rw [← hOvercomp]
-              rfl
-            _ = aj i ≫ 𝒰'.f i ≫ eSymm.inv ≫ P.hom := by
-              have hcancelP : 𝒰.f i ≫ P.hom = (𝒰.f i ≫ eSymm.hom) ≫ eSymm.inv ≫ P.hom := by
-                simp
-              exact congrArg (fun k ↦ aj i ≫ k) hcancelP
-            _ = (Sigma.ι Wj i ≫ ej.hom ≫ qj) ≫ eSymm.inv ≫ P.hom := by
-              have hc := congrArg (fun k ↦ k ≫ eSymm.inv ≫ P.hom) (hcomp j₀ i)
-              simpa only [aj, Category.assoc] using hc
-            _ = Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv ≫ Z.hom := by
-              have hbase := hleft.trans hright.symm
-              simpa only [Category.assoc] using
-                congrArg (fun k ↦ Sigma.ι Wj i ≫ ej.hom ≫ k) hbase
-        exact hbase)
-      (by trivial)
-  have hlift' (i : 𝒰'.I₀) :
-      ∃ t : F.obj.obj (op (Ui i)),
-        η.hom.app (op (Ui i)) t = G.obj.map (liftArrow' i).op s := by
-    simpa [Ui, liftArrow'] using hlift i
-  have hri : ∀ i, ri i ≫ liftArrow' i = ki i ≫ qEt := by
-    intro i
-    apply MorphismProperty.Over.Hom.ext
-    let : MorphismProperty.HasPullbacksAlong (@Etale : MorphismProperty Scheme.{u}) f :=
-      ⟨fun _ _ ↦ inferInstance⟩
-    let : MorphismProperty.IsStableUnderBaseChangeAlong
-        (@Etale : MorphismProperty Scheme.{u}) f :=
-      ⟨fun pb hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hg⟩
-    let : Category.{u, u + 1}
-      (MorphismProperty.Over (@Etale : MorphismProperty Scheme.{u}) ⊤ Y) := Y.instCategoryEtale
-    change (ri i).left ≫ (liftArrow' i).left = (ki i).left ≫ qEt.left
-    dsimp only [qEt, smallEtaleBaseChange]
-    change (ri i).left ≫ (liftArrow' i).left =
-      (ki i).left ≫
-        ((MorphismProperty.Over.pullback
-          (@Etale : MorphismProperty Scheme.{u}) ⊤ f).map (fj j)).left
-    rw [MorphismProperty.Over.pullback_map_left
-      (@Etale : MorphismProperty Scheme.{u}) ⊤ f (fj j)]
-    have hInvVj : eJ.inv ≫ pullback.fst (Vj j).hom f = pullback.snd f (Vj j).hom := by
-      dsimp [eJ]
-      exact pullbackSymmetry_inv_comp_fst (𝒱.f j₀ ≫ g) f
-    have hcoord :
-        aj i ≫ 𝒰.f i ≫ pullback.fst V.hom f =
-          (Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-            pullback.fst (Vj j).hom f ≫ (fj j).left := by
-      have hsymm : eSymm.hom ≫ pullback.snd f V.hom = pullback.fst V.hom f := by
-        dsimp [eSymm]
-        exact pullbackSymmetry_hom_comp_snd V.hom f
-      calc
-        _ = aj i ≫ 𝒰.f i ≫ eSymm.hom ≫ pullback.snd f V.hom := by rw [← hsymm]
-        _ = aj i ≫ 𝒰'.f i ≫ pullback.snd f V.hom := by
-          rw [hUf i]
-          exact congrArg (fun k ↦ k ≫ pullback.snd f V.hom) (Category.assoc _ _ _)
-        _ = Sigma.ι Wj i ≫ ej.hom ≫ qj ≫ pullback.snd f V.hom := by
-          change (a j₀ i ≫ 𝒰'.f i) ≫ pullback.snd f V.hom =
-            Sigma.ι (W j₀) i ≫ (e j₀).hom ≫ q j₀ ≫ pullback.snd f V.hom
-          rw [hcomp j₀ i]
-          rfl
-        _ = Sigma.ι Wj i ≫ ej.hom ≫ pullback.snd f (Vj j).hom ≫ (fj j).left := by
-          have hq := congrArg (fun k ↦ (Sigma.ι Wj i ≫ ej.hom) ≫ k) (hqsnd j₀)
-          change _ = (Sigma.ι Wj i ≫ ej.hom) ≫
-            pullback.snd f (𝒱.f j₀ ≫ V.hom) ≫ 𝒱.f j₀ at hq
-          change _ = (Sigma.ι Wj i ≫ ej.hom) ≫
-            pullback.snd f (𝒱.f j₀ ≫ V.hom) ≫ 𝒱.f j₀
-          simpa only [qj, Category.assoc] using hq
-        _ = Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv ≫
-            pullback.fst (Vj j).hom f ≫ (fj j).left := by
-          rw [← hInvVj]
-          rfl
-    have hcoordX :
-        (ri i).left ≫ (liftArrow' i).left ≫ pullback.snd V.hom f =
-          (ki i).left ≫ qEt.left ≫ pullback.snd V.hom f := by
-      calc
-        _ = (ri i).left ≫ (liftArrow' i).left ≫ P.hom := rfl
-        _ = (ri i).left ≫ (Ui i).hom := by rw [MorphismProperty.Over.w (liftArrow' i)]
-        _ = (Di i).hom := MorphismProperty.Over.w (ri i)
-        _ = (ki i).left ≫ Z.hom := (MorphismProperty.Over.w (ki i)).symm
-        _ = (ki i).left ≫ qEt.left ≫ P.hom := by rw [MorphismProperty.Over.w qEt]
-    apply pullback.hom_ext
-    · have hcompat :
-          (pullback.fst (Vj j).hom f ≫ (fj j).left) ≫ V.hom =
-            pullback.snd (Vj j).hom f ≫ f := by
-        calc
-          _ = pullback.fst (Vj j).hom f ≫ ((fj j).left ≫ V.hom) := by simp only [Category.assoc]
-          _ = pullback.fst (Vj j).hom f ≫ (Vj j).hom := by rw [MorphismProperty.Over.w (fj j)]
-          _ = pullback.snd (Vj j).hom f ≫ f := pullback.condition
-      have hlf := pullback.lift_fst (pullback.fst (Vj j).hom f ≫ (fj j).left)
-        (pullback.snd (Vj j).hom f) hcompat
-      change (aj i ≫ 𝒰.f i) ≫ pullback.fst V.hom f =
-        ((Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-          pullback.lift (pullback.fst (Vj j).hom f ≫ (fj j).left)
-            (pullback.snd (Vj j).hom f) hcompat) ≫ pullback.fst V.hom f
-      have hfirst := congrArg (fun k ↦ (Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫ k) hlf.symm
-      calc
-        _ = aj i ≫ 𝒰.f i ≫ pullback.fst V.hom f := rfl
-        _ = ((Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-              pullback.fst (Vj j).hom f) ≫ (fj j).left := hcoord
-        _ = (Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-              (pullback.fst (Vj j).hom f ≫ (fj j).left) := Category.assoc _ _ _
-        _ = (Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-              (pullback.lift (pullback.fst (Vj j).hom f ≫ (fj j).left)
-                (pullback.snd (Vj j).hom f) hcompat ≫ pullback.fst V.hom f) := hfirst
-        _ = ((Sigma.ι Wj i ≫ ej.hom ≫ eJ.inv) ≫
-              pullback.lift (pullback.fst (Vj j).hom f ≫ (fj j).left)
-                (pullback.snd (Vj j).hom f) hcompat) ≫ pullback.fst V.hom f :=
-          (Category.assoc _ _ _).symm
-    · exact hcoordX
-  have hlocal : ∀ i,
-      η.hom.app (op (Di i)) (F.obj.map (ri i).op (Classical.choose (hlift' i))) =
-        G.obj.map (ki i).op (G.obj.map qEt.op s) := by
-    intro i
-    have hn := η.hom.naturality (ri i).op
-    have hn' := ConcreteCategory.congr_hom hn (Classical.choose (hlift' i))
-    change η.hom.app (op (Di i)) (F.obj.map (ri i).op (Classical.choose (hlift i))) =
-      G.obj.map (ri i).op (η.hom.app (op (Ui i)) (Classical.choose (hlift i))) at hn'
-    calc
-      _ = G.obj.map (ri i).op (η.hom.app (op (Ui i)) (Classical.choose (hlift i))) := hn'
-      _ = G.obj.map (ri i).op (G.obj.map (liftArrow' i).op s) := by
-            rw [Classical.choose_spec (hlift' i)]
-      _ = G.obj.map (ri i ≫ liftArrow' i).op s := by rw [op_comp, Functor.map_comp_apply]
-      _ = G.obj.map (ki i ≫ qEt).op s := by rw [hri i]
-      _ = G.obj.map (ki i).op (G.obj.map qEt.op s) := by rw [op_comp, Functor.map_comp_apply]
-  let sec : ∀ i, F.obj.obj (op (Di i)) := fun i ↦
-    F.obj.map (ri i).op (Classical.choose (hlift' i))
-  let RZ : Sieve Z := Sieve.ofArrows Di ki
-  have hk : ∀ i, (ki i).left = Sigma.ι (fun i ↦ (Di i).left) i ≫ (ej ≪≫ eJ.symm).hom :=
-    fun _ ↦ rfl
-  have hRZ : RZ ∈ smallEtaleTopology X Z :=
-    ofArrows_mem_smallEtaleTopology_of_iso_sigma Di ki (ej ≪≫ eJ.symm) hk
-  obtain ⟨t, ht⟩ := exists_section_of_iso_sigma F Di ki (ej ≪≫ eJ.symm) hk sec
-  refine ⟨t, G.property.isSeparated Z RZ hRZ _ _ fun T k hk ↦ ?_⟩
-  obtain ⟨i, b, rfl⟩ := (Sieve.mem_ofArrows_iff Di ki k).1 hk
-  have hn := η.hom.naturality (b ≫ ki i).op
-  have hn' := ConcreteCategory.congr_hom hn t
-  change η.hom.app (op T) (F.obj.map (b ≫ ki i).op t) =
-    G.obj.map (b ≫ ki i).op (η.hom.app (op Z) t) at hn'
-  have hb := η.hom.naturality b.op
-  have hb' := ConcreteCategory.congr_hom hb (sec i)
-  change η.hom.app (op T) (F.obj.map b.op (sec i)) =
-    G.obj.map b.op (η.hom.app (op (Di i)) (sec i)) at hb'
-  calc
-    G.obj.map (b ≫ ki i).op (η.hom.app (op Z) t) =
-        η.hom.app (op T) (F.obj.map (b ≫ ki i).op t) := hn'.symm
-    _ = η.hom.app (op T) (F.obj.map b.op (sec i)) := by
-          rw [op_comp, Functor.map_comp_apply, ht i]
-    _ = G.obj.map b.op (η.hom.app (op (Di i)) (sec i)) := hb'
-    _ = G.obj.map b.op (G.obj.map (ki i).op (G.obj.map qEt.op s)) := by rw [hlocal i]
-    _ = G.obj.map (b ≫ ki i).op (G.obj.map qEt.op s) := by
-          rw [op_comp, Functor.map_comp_apply]
+/-- A section of `G` lifts along `η : F ⟶ G` if its restrictions to the components of a disjoint
+union do. -/
+private lemma exists_lift_of_iso_sigma {X : Scheme.{u}}
+    {F G : Sheaf (smallEtaleTopology X) (Type w)}
+    (η : F ⟶ G) {I : Type u} {Z : X.Etale} {D : I → Scheme.{u}} (φ : (∐ D) ≅ Z.left)
+    (s : G.obj.obj (op Z))
+    (h : ∀ i {T : X.Etale} (k : T ⟶ Z) (a : T.left ⟶ D i), a ≫ Sigma.ι D i ≫ φ.hom = k.left →
+      Presheaf.imageSieve η.hom s k) :
+    ∃ t : F.obj.obj (op Z), η.hom.app (op Z) t = s := by
+  have : Etale Z.hom := Z.prop
+  let D' (i : I) : X.Etale := Scheme.Etale.mk ((Sigma.ι D i ≫ φ.hom) ≫ Z.hom)
+  let k (i : I) : D' i ⟶ Z := MorphismProperty.Over.homMk (Sigma.ι D i ≫ φ.hom) rfl trivial
+  choose t ht using fun i ↦ h i (k i) (𝟙 _) (Category.id_comp _)
+  obtain ⟨t', ht'⟩ := exists_section_of_iso_sigma F D' k φ (fun _ ↦ rfl) t
+  refine ⟨t', G.property.isSeparated Z _
+    (ofArrows_mem_smallEtaleTopology_of_iso_sigma D' k φ fun _ ↦ rfl) _ _ fun T l hl ↦ ?_⟩
+  obtain ⟨i, b, rfl⟩ := (Sieve.mem_ofArrows_iff D' k l).1 hl
+  have hk : G.obj.map (k i).op (η.hom.app (op Z) t') = G.obj.map (k i).op s := by
+    rw [← NatTrans.naturality_apply, ht', ht]
+  rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply, hk]
 
-/-- Under property (B), direct image of a locally surjective map of sheaves of sets on small
-étale sites is again locally surjective. -/
+/-- A covering sieve of `P` on the small étale site contains the morphisms that factor through the
+members of some étale covering of the scheme `P`. -/
+private lemma exists_cover_of_mem_smallEtaleTopology {X : Scheme.{u}} {P : X.Etale} {R : Sieve P}
+    (hR : R ∈ smallEtaleTopology X P) :
+    ∃ 𝒰 : P.left.Cover.{u} Scheme.etalePrecoverage, ∀ i {T : X.Etale} (k : T ⟶ P)
+      (a : T.left ⟶ 𝒰.X i), a ≫ 𝒰.f i = k.left → R k := by
+  obtain ⟨𝒰, hO, hEt, hle⟩ :=
+    (Scheme.mem_smallGrothendieckTopology (P := @Etale.{u}) (S := X) P R).1 hR
+  let : OverClass P.left X := ⟨P.hom⟩
+  let (i : 𝒰.I₀) : OverClass (𝒰.X i) X := hO.over i
+  have (i : 𝒰.I₀) : Hom.IsOver (𝒰.f i) X := hO.isOver_map i
+  refine ⟨𝒰, fun i T k a h ↦ ?_⟩
+  let : Category (MorphismProperty.Over (@Etale : MorphismProperty Scheme.{u}) ⊤ X) :=
+    X.instCategoryEtale
+  let A : X.Etale := (𝒰.X i).asOverProp X (hEt i)
+  let l : T ⟶ A := MorphismProperty.Over.homMk a (by
+    change a ≫ (𝒰.X i ↘ X) = T.hom
+    rw [← comp_over (𝒰.f i) X, reassoc_of% h]
+    exact MorphismProperty.Over.w k) trivial
+  let m : A ⟶ P := (𝒰.f i).asOverProp X
+  have hl : l ≫ m = k := MorphismProperty.Over.Hom.ext h
+  exact hl ▸ R.downward_closed (hle _ _ ⟨i⟩) l
+
+/-- Base change of a morphism `h : W ⟶ V` in `Y.Etale` along `f`, for the two orders of the factors.
+-/
+private lemma pullbackSymmetry_hom_comp_eq {X Y : Scheme.{u}} (f : X ⟶ Y)
+    {W V : Y.Etale} (h : W ⟶ V)
+    {q : pullback f W.hom ⟶ pullback f V.hom} (h₁ : q ≫ pullback.fst f V.hom = pullback.fst f W.hom)
+    (h₂ : q ≫ pullback.snd f V.hom = pullback.snd f W.hom ≫ h.left) :
+    (pullbackSymmetry W.hom f).hom ≫ q =
+      ((smallEtaleBaseChange f).map h).left ≫ (pullbackSymmetry V.hom f).hom := by
+  have e₁ : ((smallEtaleBaseChange f).map h).left ≫ pullback.snd V.hom f = pullback.snd W.hom f :=
+    MorphismProperty.Over.w ((smallEtaleBaseChange f).map h)
+  have e₂ : ((smallEtaleBaseChange f).map h).left ≫ pullback.fst V.hom f =
+      pullback.fst W.hom f ≫ h.left := pullback.lift_fst _ _ _
+  apply pullback.hom_ext
+  · refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₁).trans
+      ((pullbackSymmetry_hom_comp_fst _ _).trans (e₁.symm.trans ?_)))
+    exact (congrArg (((smallEtaleBaseChange f).map h).left ≫ ·)
+      (pullbackSymmetry_hom_comp_fst _ _).symm).trans (Category.assoc _ _ _).symm
+  · refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) h₂).trans
+      ((pullbackSymmetry_hom_comp_snd_assoc _ _ _).trans (e₂.symm.trans ?_)))
+    exact (congrArg (((smallEtaleBaseChange f).map h).left ≫ ·)
+      (pullbackSymmetry_hom_comp_snd _ _).symm).trans (Category.assoc _ _ _).symm
+
+/-- Property (B) for an étale covering of `V ×_Y X` in place of `X ×_Y V`. -/
+private lemma exists_cover_of_hasPropertyB {X Y : Scheme.{u}} {f : X ⟶ Y} (hf : HasPropertyB f)
+    (V : Y.Etale)
+    (𝒰 : ((smallEtaleBaseChange f).obj V).left.Cover.{u} Scheme.etalePrecoverage) :
+    ∃ 𝒱 : V.left.Cover.{u} Scheme.etalePrecoverage, ∀ j,
+      ∃ q : pullback f (𝒱.f j ≫ V.hom) ⟶ pullback f V.hom,
+        q ≫ pullback.fst f V.hom = pullback.fst f (𝒱.f j ≫ V.hom) ∧
+        q ≫ pullback.snd f V.hom = pullback.snd f (𝒱.f j ≫ V.hom) ≫ 𝒱.f j ∧
+        ∃ (D : 𝒰.I₀ → Scheme.{u}) (e : (∐ D) ≅ pullback f (𝒱.f j ≫ V.hom))
+          (a : ∀ i, D i ⟶ 𝒰.X i),
+          ∀ i, a i ≫ 𝒰.f i ≫ (pullbackSymmetry V.hom f).hom = Sigma.ι D i ≫ e.hom ≫ q := by
+  have : Etale V.hom := V.prop
+  have : MorphismProperty.RespectsIso (@Etale.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  have h : MorphismProperty.IsMultiplicative (@Etale.{u}) := inferInstance
+  have := h.toContainsIdentities
+  have := h.toIsStableUnderComposition
+  let σ : ((smallEtaleBaseChange f).obj V).left ⟶ pullback f V.hom :=
+    (pullbackSymmetry V.hom f).hom
+  have : IsIso σ := Iso.isIso_hom (pullbackSymmetry V.hom f)
+  exact hf V.hom (𝒰.pushforwardIso σ)
+
+/-- Let `F ⟶ G` be a surjection of étale sheaves of sets on `X`, and let `f : X ⟶ Y` have property
+(B). Then a section of `f_*G` lifts to `f_*F` after an étale covering. -/
+private lemma sectionLifting_of_hasPropertyB {X Y : Scheme.{u}} (f : X ⟶ Y) (hf : HasPropertyB f)
+    {F G : Sheaf (smallEtaleTopology X) (Type v)} (η : F ⟶ G) [Sheaf.IsLocallySurjective η]
+    (V : Y.Etale) (s : G.obj.obj (op ((smallEtaleBaseChange f).obj V))) :
+    ∃ (I : Type u) (W : I → Y.Etale) (g : ∀ i, W i ⟶ V),
+      Sieve.ofArrows W g ∈ smallEtaleTopology Y V ∧
+      ∀ i, ∃ t : F.obj.obj (op ((smallEtaleBaseChange f).obj (W i))),
+        η.hom.app (op ((smallEtaleBaseChange f).obj (W i))) t =
+          G.obj.map ((smallEtaleBaseChange f).map (g i)).op s := by
+  obtain ⟨𝒰, h𝒰⟩ := exists_cover_of_mem_smallEtaleTopology
+    (P := (smallEtaleBaseChange f).obj V) (R := Presheaf.imageSieve η.hom s)
+    (Presheaf.imageSieve_mem _ η.hom s)
+  obtain ⟨𝒱, h𝒱⟩ := exists_cover_of_hasPropertyB hf V 𝒰
+  have : Etale V.hom := V.prop
+  have (j : 𝒱.I₀) : Etale (𝒱.f j) := 𝒱.map_prop j
+  let W (j : 𝒱.I₀) : Y.Etale := Scheme.Etale.mk (𝒱.f j ≫ V.hom)
+  let g (j : 𝒱.I₀) : W j ⟶ V := MorphismProperty.Over.homMk (𝒱.f j) rfl trivial
+  refine ⟨𝒱.I₀, W, g, (Scheme.ofArrows_mem_smallEtaleTopology_iff g).2
+    (Set.eq_univ_of_forall fun y ↦ Set.mem_iUnion.2 (𝒱.exists_eq y)), fun j ↦ ?_⟩
+  obtain ⟨q, hq₁, hq₂, D, e, a, ha⟩ := h𝒱 j
+  have hq := pullbackSymmetry_hom_comp_eq f (g j) hq₁ hq₂
+  let ψ : pullback f (𝒱.f j ≫ V.hom) ≅ ((smallEtaleBaseChange f).obj (W j)).left :=
+    (pullbackSymmetry (𝒱.f j ≫ V.hom) f).symm
+  refine exists_lift_of_iso_sigma η (e ≪≫ ψ) _ fun i T k b hk ↦ ?_
+  rw [← Presheaf.pullback_imageSieve]
+  refine h𝒰 i _ (b ≫ a i) ((cancel_mono (pullbackSymmetry V.hom f).hom).1 ?_)
+  have hψ : (e ≪≫ ψ).hom ≫ (pullbackSymmetry (𝒱.f j ≫ V.hom) f).hom ≫ q = e.hom ≫ q :=
+    (Category.assoc _ _ _).trans (congrArg (e.hom ≫ ·) (Iso.inv_hom_id_assoc _ q))
+  refine (Category.assoc _ _ _).trans ((Category.assoc _ _ _).trans
+    ((congrArg (b ≫ ·) (ha i)).trans ?_))
+  refine Eq.trans ?_ ((congrArg (k.left ≫ ·) hq).trans (Category.assoc _ _ _).symm)
+  rw [← hk]
+  exact ((Category.assoc _ _ _).trans (congrArg (b ≫ ·) ((Category.assoc _ _ _).trans
+    (congrArg (Sigma.ι D i ≫ ·) hψ)))).symm
+
+/-- The direct image along a morphism with property (B) preserves locally surjective morphisms. -/
 private lemma isLocallySurjective_pushforward_of_hasPropertyB {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : HasPropertyB f) {F G : Sheaf (smallEtaleTopology X) (Type v)} (η : F ⟶ G)
     [Sheaf.IsLocallySurjective η] :
@@ -470,9 +269,7 @@ private lemma isLocallySurjective_pushforward_of_hasPropertyB {X Y : Scheme.{u}}
     G.obj.map (b.map a).op (η.hom.app (op (b.obj (W i))) t) at hn
   rw [hn, hti, b.map_comp, op_comp, Functor.map_comp_apply]
 
-/-- Sheafification is available on the small étale site of a scheme for any coefficient universe
-large enough to contain the universe of the scheme: the site has an essentially small dense
-subsite, namely the affine objects. -/
+/-- Presheaves of sets on the small étale site have a sheafification. -/
 private lemma hasSheafify_smallEtaleTopology (X : Scheme.{u}) [UnivLE.{u, v}] :
     HasSheafify X.smallEtaleTopology (Type v) := by
   let : EssentiallySmall.{v} X.AffineEtale :=
@@ -484,9 +281,8 @@ private lemma hasSheafify_smallEtaleTopology (X : Scheme.{u}) [UnivLE.{u, v}] :
   exact Functor.IsDenseSubsite.hasSheafify_of_isEquivalence
     (AffineEtale.topology X) X.smallEtaleTopology (AffineEtale.Spec X) (A := Type v)
 
-/-- **Stacks Project, Tag 04DO.** Let `f : X ⟶ Y` be a morphism of schemes with property (B).
-Then direct image along the induced morphism of small étale sites transforms surjections of
-sheaves of sets into surjections. -/
+/-- The direct image of étale sheaves of sets along a morphism with property (B) preserves
+epimorphisms. -/
 @[stacks 04DO]
 theorem smallEtalePushforward_preservesEpimorphisms_of_hasPropertyB {X Y : Scheme.{u}}
     (f : X ⟶ Y) (hf : HasPropertyB f) :
@@ -506,5 +302,3 @@ theorem smallEtalePushforward_preservesEpimorphisms_of_hasPropertyB {X Y : Schem
     exact huv (univLE_of_ne_sections H U.unop _ _ hne)
 
 end DCAG.EtaleCohomology
-
-end

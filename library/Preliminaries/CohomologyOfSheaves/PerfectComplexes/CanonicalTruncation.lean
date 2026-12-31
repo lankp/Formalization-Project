@@ -2,63 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/CanonicalTruncation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Geometry.RingedSpace.OpenImmersion
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
 import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
 import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
 
 /-!
 # Canonical truncation and perfectness
 
-Tag 08CP deduces perfectness of a derived object `E` with Tor amplitude in `[a, b]` which is
-`(a-1)`-pseudo-coherent. The source's argument has two halves. The first is formal: near every
-point `E` is approximated by a strictly perfect complex `P` in degrees at least `a`, and the
-canonical truncation `σ^{≥a} P` is then a model of `E` there, provided its one new term -- the
-degree-`a` opcycles `coker(P^{a-1} → P^a)` -- is again a direct summand of a finite free module.
-The second half is the input that this term *is* such a summand, which is where Tor amplitude
-enters. This file proves the first half.
+Let `K` be a complex of `O_X`-modules without cohomology in degrees below `a` that locally has a
+strictly perfect approximation `P` in degrees `≥ a`. If the opcycles of `P` in degree `a` are
+locally a direct summand of a finite free module, then the truncation of `P` in degrees `≥ a` is
+locally a strictly perfect model of `K`, so `K` is perfect. This is a step in the proof of
+[Stacks, Tag 08CP].
 
 ## Main results
 
-* `DCAG.Cohomology.PerfectCanonicalTruncation.quasiIso_truncGEMap`: a map of complexes which is
-  an isomorphism on cohomology in
-  all degrees at least `n` becomes a quasi-isomorphism after canonical truncation at `n`.
-* `DCAG.Cohomology.PerfectCanonicalTruncation.isStrictlyPerfect_truncGE`: the canonical
-  truncation of a strictly perfect complex
-  is strictly perfect as soon as the degree-`a` opcycles is a direct summand of a finite free
+* `DCAG.Cohomology.PerfectCanonicalTruncation.quasiIso_truncGEMap`: a map that is an isomorphism on
+  cohomology in degrees `≥ n` is a quasi-isomorphism after truncation in degrees `≥ n`.
+* `DCAG.Cohomology.PerfectCanonicalTruncation.isStrictlyPerfect_truncGE`: the truncation of a
+  strictly perfect complex is strictly perfect if the opcycles are a direct summand of a finite free
   module.
-* `DCAG.Cohomology.PerfectCanonicalTruncation.isPerfectComplex_of_local_truncGE`: the
-  truncation step of Tag 08CP -- a complex with no cohomology below `a` which is locally
-  approximated in degrees at least `a` by a strictly perfect complex whose degree-`a` opcycles is
-  a summand of a finite free module is a perfect complex.
-* `DCAG.Cohomology.PerfectCanonicalTruncation.isPerfectComplex_of_local_truncGE_of_shrink`: the
-  same, with the condition on the opcycles required only after shrinking.
-* `DCAG.Cohomology.PerfectCanonicalTruncation.isPerfect_of_local_truncGE` and
-  `DCAG.Cohomology.PerfectCanonicalTruncation.isPerfect_of_local_truncGE_of_shrink`: the
-  corresponding statements for the object of `D(O_X)` the complex represents.
-
-## Implementation notes
-
-The source replaces `P` by the stupid truncation `σ_{≥a-1} P` and then reads off a cokernel.
-Working with Mathlib's *canonical* truncation `CochainComplex.truncGE` instead removes that step
-and with it the distinguished-triangle bookkeeping the source uses to identify the cone: the
-term of `P.truncGE a` in degree `a` is already `coker(P^{a-1} → P^a)`, the terms above are those
-of `P`, and the terms below vanish. The factorisation of the approximation through the truncation
-is then Mathlib's `CochainComplex.πTruncGE`, which is a quasi-isomorphism exactly because the
-target has no cohomology below `a` -- the source's `H^{a-1}(E) = 0`, and the only place the
-vanishing of `E` below `a` is used.
-
-The argument takes place at the level of complexes: near every point the truncations give a roof
-of quasi-isomorphisms between a strictly perfect complex and the restriction of `K`, and such
-roofs assemble into perfectness of `K`
-(`AlgebraicGeometry.RingedSpace.isPerfectComplex_of_local_roofs`). No derived category of an open
-subspace occurs, so the statements about `D(O_X)` hold for any model of that category.
-
-The formal statements are proved over an abstract abelian category, both for tidiness and because
-each then gets its own heartbeat budget.
+* `DCAG.Cohomology.PerfectCanonicalTruncation.isPerfect_of_local_approximation_of_opcycles`: the
+  criterion for objects of the derived category.
 
 ## References
 
@@ -77,10 +52,8 @@ section Abstract
 
 variable {C : Type u₁} [Category.{v₁} C] [Abelian C]
 
-/-- **Canonical truncation turns a cohomology isomorphism above `n` into a quasi-isomorphism.**
-A morphism of cochain complexes inducing an isomorphism on cohomology in every degree at least
-`n` becomes a quasi-isomorphism after applying `σ^{≥n}`: below `n` both truncations have no
-cohomology, and at and above `n` the cohomology is unchanged. -/
+/-- A map of complexes that is an isomorphism on cohomology in degrees `≥ n` is a quasi-isomorphism
+after canonical truncation in degrees `≥ n`. -/
 theorem quasiIso_truncGEMap {K L : CochainComplex C ℤ} (φ : K ⟶ L) (n : ℤ)
     (h : ∀ i : ℤ, n ≤ i → IsIso (HomologicalComplex.homologyMap φ i)) :
     QuasiIso (CochainComplex.truncGEMap φ n) := by
@@ -93,15 +66,8 @@ end Abstract
 
 variable {X : RingedSpace.{u, u}}
 
-/-- A zero module is a direct summand of the rank-zero finite free module. -/
-theorem isDirectSummandOfFiniteFree_of_isZero {M : OXMod.{u, u} X} (h : IsZero M) :
-    IsDirectSummandOfFiniteFree M :=
-  ⟨0, ⟨⟨0, 0, ((moduleULift.{u, u} X).map_isZero h).eq_of_src _ _⟩⟩⟩
-
-/-- **The canonical truncation of a strictly perfect complex is strictly perfect**, as soon as
-its single new term -- the degree-`a` opcycles `coker(P^{a-1} → P^a)` -- is a direct summand of a
-finite free module. Every other term of `P.truncGE a` is either zero (below `a`) or a term of `P`
-(above `a`), so boundedness and the summand condition are inherited. -/
+/-- The canonical truncation of a strictly perfect complex in degrees `≥ a` is strictly perfect if
+its opcycles in degree `a` are a direct summand of a finite free module. -/
 theorem isStrictlyPerfect_truncGE {P : CochainComplex (OXMod.{u, u} X) ℤ}
     (hP : IsStrictlyPerfect P) (a : ℤ)
     (hop : IsDirectSummandOfFiniteFree (HomologicalComplex.opcycles P a)) :
@@ -126,109 +92,81 @@ theorem isStrictlyPerfect_truncGE {P : CochainComplex (OXMod.{u, u} X) ℤ}
     · exact isDirectSummandOfFiniteFree_of_iso (P.truncGEXIsoOpcycles i) hop
     · exact isDirectSummandOfFiniteFree_of_iso (P.truncGEXIso a i h) (hP.directSummand i)
 
-/-- **The truncation step of Tag 08CP, for complexes.** Let `K` be a complex of `O_X`-modules
-with no cohomology in degrees below `a`. Suppose that near every point of `X` there is a strictly
-perfect complex `P` and a map `P ⟶ K|_U` which is an isomorphism on cohomology in every degree at
-least `a`, and that the degree-`a` opcycles of `P` is a direct summand of a finite free module.
-Then `K` is a perfect complex.
-
-Over `U` the canonical truncations give a roof of quasi-isomorphisms
-`P.truncGE a ⟶ (K|_U).truncGE a ⟵ K|_U`: the first map is a quasi-isomorphism by
-`DCAG.Cohomology.PerfectCanonicalTruncation.quasiIso_truncGEMap`, and the second because
-restriction is exact, so `K|_U` inherits the vanishing of the cohomology of `K` below `a`. The
-complex `P.truncGE a` is strictly perfect by
-`DCAG.Cohomology.PerfectCanonicalTruncation.isStrictlyPerfect_truncGE`, and the local roofs
-assemble by `AlgebraicGeometry.RingedSpace.isPerfectComplex_of_local_roofs`. -/
+/-- Let `K` be a complex of `O_X`-modules without cohomology in degrees below `a`. If near every
+point there are a strictly perfect complex `P` whose opcycles in degree `a` are a direct summand of
+a finite free module, and a map `P ⟶ K|_U` that is an isomorphism on cohomology in degrees `≥ a`,
+then `K` is perfect. -/
 theorem isPerfectComplex_of_local_truncGE (K : CochainComplex (OXMod.{u, u} X) ℤ) (a : ℤ)
     (hK : ∀ i : ℤ, i < a → IsZero (K.homology i))
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       ∃ P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ,
         IsStrictlyPerfect P ∧
         IsDirectSummandOfFiniteFree (HomologicalComplex.opcycles P a) ∧
-        ∃ α : P ⟶ AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U,
+        ∃ α : P ⟶ RingedSpace.restrictComplex K U,
           ∀ j : ℤ, a ≤ j → IsIso (HomologicalComplex.homologyMap α j)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfectComplex K := by
-  refine AlgebraicGeometry.RingedSpace.isPerfectComplex_of_local_roofs fun x => ?_
+  refine AlgebraicGeometry.RingedSpace.isPerfectComplex_of_local_roofs fun x ↦ ?_
   obtain ⟨U, hxU, P, hP, hop, α, hα⟩ := h x
   exact ⟨U, hxU, P.truncGE a, isStrictlyPerfect_truncGE hP a hop,
     CochainComplex.quasiIsoRoof_iff.2 ⟨_, CochainComplex.truncGEMap α a,
-      (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U).πTruncGE a,
+      (RingedSpace.restrictComplex K U).πTruncGE a,
       quasiIso_truncGEMap α a hα, (CochainComplex.quasiIso_πTruncGE_iff _ a).2
-        ((CochainComplex.isGE_iff _ a).2 fun i hi =>
+        ((CochainComplex.isGE_iff _ a).2 fun i hi ↦
           (HomologicalComplex.exactAt_iff_isZero_homology _ i).2
             (isZero_homology_restrictComplex K i (hK i hi)))⟩⟩
 
-/-- **The truncation step of Tag 08CP for complexes, with its module-theoretic input
-localised.** This is the form Tag 08CP needs: the condition on the degree-`a` opcycles is only
-required to hold *after shrinking*, which is how it comes out of flatness (the source appeals to
-Modules, Lemma 08BL, whose conclusion is local).
-
-Over the open subspace `X|_U` the data restricts to smaller opens `V`: `P|_V` is strictly
-perfect and `α|_V` is still an isomorphism on cohomology in degrees at least `a`, because
-restriction is exact. So `K|_U` is a perfect complex by
-`DCAG.Cohomology.PerfectCanonicalTruncation.isPerfectComplex_of_local_truncGE` on `X|_U`, and
-these assemble by
-`AlgebraicGeometry.RingedSpace.isPerfectComplex_of_forall_isPerfectComplex_restrict`. -/
+/-- The statement of `isPerfectComplex_of_local_truncGE` where the opcycles are only locally a
+direct summand of a finite free module. -/
 theorem isPerfectComplex_of_local_truncGE_of_shrink (K : CochainComplex (OXMod.{u, u} X) ℤ)
     (a : ℤ) (hK : ∀ i : ℤ, i < a → IsZero (K.homology i))
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       ∃ P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ,
         IsStrictlyPerfect P ∧
-        (∃ α : P ⟶ AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U,
+        (∃ α : P ⟶ RingedSpace.restrictComplex K U,
           ∀ j : ℤ, a ≤ j → IsIso (HomologicalComplex.homologyMap α j)) ∧
         ∀ y : (X.restrict U.isOpenEmbedding).carrier,
           ∃ V : Opens (X.restrict U.isOpenEmbedding).carrier, y ∈ V ∧
             IsDirectSummandOfFiniteFree
               (HomologicalComplex.opcycles
-                (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex P V) a)) :
+                (RingedSpace.restrictComplex P V) a)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfectComplex K := by
   refine AlgebraicGeometry.RingedSpace.isPerfectComplex_of_forall_isPerfectComplex_restrict
-    fun x => ?_
+    fun x ↦ ?_
   obtain ⟨U, hxU, P, hP, ⟨α, hα⟩, hshrink⟩ := h x
   refine ⟨U, hxU, isPerfectComplex_of_local_truncGE (X := X.restrict U.isOpenEmbedding)
-    (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U) a
-    (fun i hi => isZero_homology_restrictComplex K i (hK i hi)) fun y => ?_⟩
+    (RingedSpace.restrictComplex K U) a
+    (fun i hi ↦ isZero_homology_restrictComplex K i (hK i hi)) fun y ↦ ?_⟩
   obtain ⟨V, hyV, hop⟩ := hshrink y
-  let R := AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictModules.{u}
+  let R := AlgebraicGeometry.RingedSpace.restrictModules.{u, u, u}
     (X.restrict U.isOpenEmbedding) V
   exact ⟨V, hyV, _,
-    AlgebraicGeometry.RingedSpace.PseudoCoherence.isStrictlyPerfect_restrictComplex
-      (X.restrict U.isOpenEmbedding) V hP, hop,
-    (R.mapHomologicalComplex (ComplexShape.up ℤ)).map α, fun j hj =>
-      DCAG.PseudoCoherence.DerivedCharacterization.isIso_homologyMap_mapHomologicalComplex R α j
+    AlgebraicGeometry.RingedSpace.isStrictlyPerfect_restrictComplex hP V, hop,
+    (R.mapHomologicalComplex (ComplexShape.up ℤ)).map α, fun j hj ↦
+      CategoryTheory.isIso_homologyMap_mapHomologicalComplex R α j
         (hα j hj)⟩
 
-/-- **The truncation step of Tag 08CP, with its module-theoretic input localised.** Under the
-hypotheses of
-`DCAG.Cohomology.PerfectCanonicalTruncation.isPerfectComplex_of_local_truncGE_of_shrink`, `K`
-represents a perfect object of `D(O_X)`, in any model of that category. -/
+/-- The statement of `isPerfectComplex_of_local_truncGE_of_shrink` for the object of `D(O_X)` that
+`K` represents. -/
 theorem isPerfect_of_local_truncGE_of_shrink [HasDerivedCategory.{d} (OXMod.{u, u} X)]
     (K : CochainComplex (OXMod.{u, u} X) ℤ) (a : ℤ)
     (hK : ∀ i : ℤ, i < a → IsZero (K.homology i))
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       ∃ P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ,
         IsStrictlyPerfect P ∧
-        (∃ α : P ⟶ AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U,
+        (∃ α : P ⟶ RingedSpace.restrictComplex K U,
           ∀ j : ℤ, a ≤ j → IsIso (HomologicalComplex.homologyMap α j)) ∧
         ∀ y : (X.restrict U.isOpenEmbedding).carrier,
           ∃ V : Opens (X.restrict U.isOpenEmbedding).carrier, y ∈ V ∧
             IsDirectSummandOfFiniteFree
               (HomologicalComplex.opcycles
-                (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex P V) a)) :
+                (RingedSpace.restrictComplex P V) a)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect (DerivedCategory.Q.obj K) :=
   ⟨K, isPerfectComplex_of_local_truncGE_of_shrink K a hK h, ⟨Iso.refl _⟩⟩
 
-/-- **Tag 08CP, stated for a derived object, with its module-theoretic input localised.** Given a
-representative `K` of `E`, a local strictly perfect approximation of `K` in degrees at least `a`
-whose degree-`a` opcycles is -- after shrinking -- a direct summand of a finite free module, and
-the vanishing of the cohomology of `E` below `a`, the object `E` is perfect.
-
-Both remaining hypotheses are consequences of Tor amplitude in `[a, b]`: the vanishing below `a`
-comes from tensoring with the structure sheaf, and the opcycles condition from the flatness of
-`coker(P^{a-1} → P^a)` together with Modules, Lemma 08BL. The degree condition is written
-`a - 1 < j` so that the data produced by
-  `AlgebraicGeometry.RingedSpace.PseudoCoherence.IsPseudoCoherentComplexFrom K (a - 1)` can
-be fed in unchanged. -/
+/-- Let `E` be an object of `D(O_X)` without cohomology in degrees below `a`, represented by `K`. If
+near every point there are a strictly perfect complex `P` whose opcycles in degree `a` are locally a
+direct summand of a finite free module, and a map `P ⟶ K|_U` that is an isomorphism on cohomology in
+degrees above `a - 1`, then `E` is perfect. -/
 theorem isPerfect_of_local_approximation_of_opcycles [HasDerivedCategory.{d} (OXMod.{u, u} X)]
     (E : DerivedCategory (OXMod.{u, u} X)) (a : ℤ)
     (hE : ∀ i : ℤ, i < a →
@@ -237,22 +175,22 @@ theorem isPerfect_of_local_approximation_of_opcycles [HasDerivedCategory.{d} (OX
     (h : ∀ x : X.carrier, ∃ U : Opens X.carrier, x ∈ U ∧
       ∃ P : CochainComplex (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) ℤ,
         IsStrictlyPerfect P ∧
-        (∃ α : P ⟶ AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex K U,
+        (∃ α : P ⟶ RingedSpace.restrictComplex K U,
           ∀ j : ℤ, a - 1 < j → IsIso (HomologicalComplex.homologyMap α j)) ∧
         ∀ y : (X.restrict U.isOpenEmbedding).carrier,
           ∃ V : Opens (X.restrict U.isOpenEmbedding).carrier, y ∈ V ∧
             IsDirectSummandOfFiniteFree
               (HomologicalComplex.opcycles
-                (AlgebraicGeometry.RingedSpace.PseudoCoherence.restrictComplex P V) a)) :
+                (RingedSpace.restrictComplex P V) a)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect E := by
   refine DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso e ?_
-  refine isPerfect_of_local_truncGE_of_shrink K a (fun i hi => ?_) ?_
+  refine isPerfect_of_local_truncGE_of_shrink K a (fun i hi ↦ ?_) ?_
   · refine IsZero.of_iso (hE i hi) (Iso.trans ?_
       ((DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).mapIso e))
     exact ((DerivedCategory.homologyFunctorFactors (OXMod.{u, u} X) i).app K).symm
   · intro x
     obtain ⟨U, hxU, P, hP, ⟨α, hα⟩, hshrink⟩ := h x
-    exact ⟨U, hxU, P, hP, ⟨α, fun j hj => hα j (by omega)⟩, hshrink⟩
+    exact ⟨U, hxU, P, hP, ⟨α, fun j hj ↦ hα j (by lia)⟩, hshrink⟩
 
 end DCAG.Cohomology.PerfectCanonicalTruncation
 

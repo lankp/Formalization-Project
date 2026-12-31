@@ -2,43 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/FlatProjection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Category.CommAlgCat.CoconeOfRingCocone
-public import Mathlib.Algebra.Category.AlgCat.FilteredColimits
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.CategoryTheory.Presentable.Directed
+public import Mathlib.Algebra.Algebra.Subalgebra.Directed
+public import Mathlib.Algebra.Category.CommAlgCat.Basic
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Mathlib.RingTheory.Flat.EquationalCriterion
 
 /-!
-# Flatness of the projection from a cofiltered limit of schemes
+# Filtered colimits of flat algebras
 
-Let `D` be a cofiltered diagram of schemes whose transition morphisms are affine and flat, and
-let `S' = lim D` be a limit of it. Then every projection `S' ⟶ D i` is flat.
+## Main results
 
-Flatness is local on the target, so the claim may be checked over an affine open `U ⊆ D i`. Its
-inverse image in `S'` is the limit of the inverse images of `U` in the schemes `D j` for
-`j ⟶ i`, all of them affine, so the ring of functions on that inverse image is the filtered
-colimit of the rings of functions on those inverse images, as algebras over `Γ(U)`. Each member
-of that filtered system is a flat `Γ(U)`-algebra because the transition morphisms are flat, and
-a filtered colimit of flat algebras is flat by the equational criterion for flatness: a relation
-in the colimit comes from a relation at a finite stage, where it is trivial, and triviality is
-preserved by the colimit maps.
-
-## Implementation notes
-
-The diagram of inverse images of an open subscheme, its limit cone and the limiting property are
-those of `AlgebraicGeometry.opensDiagram`, `AlgebraicGeometry.opensCone` and
-`AlgebraicGeometry.isLimitOpensCone`; only the passage from schemes to algebras is carried out
-here. A cocone of commutative rings under a diagram of algebras is upgraded to a cocone of
-algebras by transporting the algebra structure along one leg, which is legitimate because the
-index category is filtered, so that any two legs agree after a further transition.
-
-The statement for a general index category is deduced from the statement for a small one by
-transporting along the equivalence with a small model, which is again cofiltered.
+* `AlgebraicGeometry.exists_lift_of_isColimit`, `AlgebraicGeometry.exists_fin_alg_lift`: finitely
+  many elements of a filtered colimit of algebras come from one stage.
+* `AlgebraicGeometry.flat_of_isColimit`: a filtered colimit of flat algebras is flat.
 
 ## References
 
@@ -63,35 +44,25 @@ private theorem ι_app_map_apply {A : Type u} [CommRing A]
     (c.ι.app k).hom ((F.map f).hom a) = (c.ι.app j).hom a := by
   simp
 
-/-- Every element of the vertex of a colimit cocone of commutative algebras comes from a finite
-stage: the elements that do form a subalgebra through which the colimit cocone factors. -/
+/-- Every element of a filtered colimit of commutative algebras comes from some stage. -/
 theorem exists_lift_of_isColimit {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     {F : J ⥤ CommAlgCat.{a} A} {c : Cocone F} (hc : IsColimit c)
     (x : c.pt) : ∃ (j : J) (y : F.obj j), (c.ι.app j).hom y = x := by
-  classical
-  let S : Subalgebra A c.pt :=
-    { carrier := {x | ∃ (j : J) (y : F.obj j), (c.ι.app j).hom y = x}
-      zero_mem' := ⟨IsFiltered.nonempty.some, 0, by simp⟩
-      one_mem' := ⟨IsFiltered.nonempty.some, 1, by simp⟩
-      add_mem' := by
-        rintro x y ⟨j, a, ha⟩ ⟨k, b, hb⟩
-        refine ⟨IsFiltered.max j k, (F.map (IsFiltered.leftToMax j k)).hom a +
-          (F.map (IsFiltered.rightToMax j k)).hom b, ?_⟩
-        simp only [map_add, ι_app_map_apply, ha, hb]
-      mul_mem' := by
-        rintro x y ⟨j, a, ha⟩ ⟨k, b, hb⟩
-        refine ⟨IsFiltered.max j k, (F.map (IsFiltered.leftToMax j k)).hom a *
-          (F.map (IsFiltered.rightToMax j k)).hom b, ?_⟩
-        simp only [map_mul, ι_app_map_apply, ha, hb]
-      algebraMap_mem' := fun r =>
-        ⟨IsFiltered.nonempty.some, algebraMap A (F.obj IsFiltered.nonempty.some) r,
-          (c.ι.app IsFiltered.nonempty.some).hom.commutes r⟩ }
+  have : Nonempty J := IsFiltered.nonempty
+  have hle {j k : J} (f : j ⟶ k) : (c.ι.app j).hom.range ≤ (c.ι.app k).hom.range := by
+    rintro _ ⟨y, rfl⟩
+    exact ⟨(F.map f).hom y, ι_app_map_apply c f y⟩
+  have hdir : Directed (α := Subalgebra A c.pt) (· ≤ ·) fun j ↦ (c.ι.app j).hom.range := by
+    intro j k
+    exact ⟨IsFiltered.max j k, hle (IsFiltered.leftToMax j k), hle (IsFiltered.rightToMax j k)⟩
+  -- the union `S` of the images is a subalgebra, and `c.pt → S → c.pt` is the identity
+  let S : Subalgebra A c.pt := ⨆ j, (c.ι.app j).hom.range
   let s : Cocone F :=
     { pt := CommAlgCat.of A S
       ι :=
-        { app := fun j => CommAlgCat.ofHom <|
-            (c.ι.app j).hom.codRestrict S (fun y => ⟨j, y, rfl⟩)
+        { app := fun j ↦ CommAlgCat.ofHom <| (c.ι.app j).hom.codRestrict S fun y ↦
+            le_iSup (α := Subalgebra A c.pt) (fun j ↦ (c.ι.app j).hom.range) j ⟨y, rfl⟩
           naturality := by
             intro j k f
             ext y
@@ -102,13 +73,12 @@ theorem exists_lift_of_isColimit {A : Type u} [CommRing A]
     intro j
     ext y
     simp [d, s]
-  refine ⟨(d.hom x).property.choose, (d.hom x).property.choose_spec.choose, ?_⟩
-  have hx := ConcreteCategory.congr_hom hid x
-  change (d.hom x : c.pt) = x at hx
-  exact (d.hom x).property.choose_spec.choose_spec.trans hx
+  have hx : (d.hom x : c.pt) = x := ConcreteCategory.congr_hom hid x
+  have h : (d.hom x : c.pt) ∈ (S : Set c.pt) := (d.hom x).2
+  rw [Subalgebra.coe_iSup_of_directed hdir, hx] at h
+  simpa using h
 
-/-- A finite family of elements of the vertex of a colimit cocone of commutative algebras comes
-from a single finite stage. -/
+/-- Finitely many elements of a filtered colimit of commutative algebras come from one stage. -/
 theorem exists_fin_alg_lift {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     {F : J ⥤ CommAlgCat.{a} A} {c : Cocone F} (hc : IsColimit c)
@@ -126,10 +96,7 @@ theorem exists_fin_alg_lift {A : Type u} [CommRing A]
       · simpa [ι_app_map_apply] using hz
       · simpa [ι_app_map_apply] using hy q
 
-/-- A filtered colimit of flat algebras is flat. By the equational criterion it suffices to make
-every relation trivial: a relation in the colimit lifts to a finite stage, becomes a relation
-after a further transition, is trivial there because that stage is flat, and its witnesses are
-carried to the colimit. -/
+/-- A filtered colimit of flat algebras is flat. -/
 theorem flat_of_isColimit {A : Type u} [CommRing A]
     {J : Type v} [Category.{w} J] [IsFiltered J]
     (F : J ⥤ CommAlgCat.{a} A) (c : Cocone F) (hc : IsColimit c)
@@ -160,5 +127,3 @@ theorem flat_of_isColimit {A : Type u} [CommRing A]
       simp
 
 end AlgebraicGeometry
-
-end

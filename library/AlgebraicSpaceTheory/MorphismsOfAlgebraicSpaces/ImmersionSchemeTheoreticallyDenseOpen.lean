@@ -2,52 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/ImmersionSchemeTheoreticallyDenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableAtlasTest
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImmersionFactorization
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactSchemeTheoreticDensity
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactSchemeTheoreticImageDense
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticDensity.Density
 public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
 
 /-!
 # An immersion is a dense open subspace of its scheme-theoretic image
 
-Let `S` be a scheme contained in a big fppf site `B` and let `h : Z ⟶ X` be an immersion of
-algebraic spaces over `S` which is either quasi-compact or has reduced source. Write
-`Z̄ ⊆ X` for the scheme-theoretic image of Stacks 082X. This file proves **Stacks 088G**: the
-morphism `Z ⟶ Z̄` is an open immersion, its range is an open subspace of `Z̄`, that open
-subspace is scheme-theoretically dense in `Z̄`, and the image of the points of `Z` is dense in
-the points of `Z̄`.
+Let $h \colon Z \to X$ be an immersion of algebraic spaces over `S` that is quasi-compact or has
+reduced source, with scheme-theoretic image $\overline Z \subseteq X$.  Then $Z \to \overline Z$ is
+an open immersion, its range is scheme-theoretically dense in $\overline Z$, and its image is dense
+on points.
 
 ## Main results
 
-* `schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced`: the
-  scheme-theoretic image of a morphism which is quasi-compact or has reduced source commutes
-  with étale base change of the target.
-* `isOpenImmersion_of_full_schemeTheoreticImage_of_qc_or_reduced`:
-  an immersion which is quasi-compact or has reduced source and whose scheme-theoretic image is
-  the whole target is an open immersion.
-* `isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced`:
-  **Stacks 088G**, the morphism onto the scheme-theoretic image is an open immersion.
-* `isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced`:
-  **Stacks 088G**, its range is an open subspace of the scheme-theoretic image.
-* `isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced`:
-  **Stacks 088G**, that open subspace is scheme-theoretically dense.
-* `denseRange_pointsMap_toSchemeTheoreticImage_of_qc_or_reduced`:
-  **Stacks 088G**, the source is topologically dense in the scheme-theoretic image.
+* `AlgebraicGeometry.Space.schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced`:
+  the scheme-theoretic image commutes with étale base change of the target.
+* `AlgebraicGeometry.Space.isOpenImmersion_of_full_schemeTheoreticImage_of_qc_or_reduced`: an
+  immersion whose scheme-theoretic image is the target is an open immersion.
+* `AlgebraicGeometry.Space.isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced`,
+  `AlgebraicGeometry.Space.isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced`,
+  `Space.isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced`,
+  `AlgebraicGeometry.Space.denseRange_pointsMap_toSchemeTheoreticImage_of_qc_or_reduced`: the four
+  assertions on $Z \to \overline Z$.
 
 ## References
 
-* [Stacks Project, Tag 01RG](https://stacks.math.columbia.edu/tag/01RG)
-* [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
-* [Stacks Project, Tag 082X](https://stacks.math.columbia.edu/tag/082X)
-* [Stacks Project, Tag 082Z](https://stacks.math.columbia.edu/tag/082Z)
-* [Stacks Project, Tag 0830](https://stacks.math.columbia.edu/tag/0830)
-* [Stacks Project, Tag 0834](https://stacks.math.columbia.edu/tag/0834)
 * [Stacks Project, Tag 088G](https://stacks.math.columbia.edu/tag/088G)
 -/
 
@@ -63,31 +52,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-/- Lean v4.35.0: instance search for these limits on presheaves of the big fppf site times out;
-supply them directly. -/
-local instance (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  functorCategoryHasLimitsOfShape
-
 /-! ### Étale localization under either hypothesis -/
 
 section EtaleLocal
 
 variable {Z X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The scheme-theoretic image commutes with étale base change of the target** for a morphism
-of algebraic spaces over `S` which is quasi-compact or whose source is reduced. -/
+/-- The scheme-theoretic image of a morphism that is quasi-compact or has reduced source commutes
+with étale base change of the target. -/
 theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced
     (hZ : IsAlgebraicSpace B S hS Z) (hX : IsAlgebraicSpace B S hS X) (f : Z ⟶ X)
     (hq_or_hr : IsQuasiCompact B S hS f ∨
-      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} => IsReduced W))
+      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} ↦ IsReduced W))
     (V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : V ⟶ X) (hV : IsAlgebraicSpace B S hS V)
     (hg : IsEtale B S hS g) :
     schemeTheoreticImageSubfunctor B S hS (pullback.snd f g) =
       (schemeTheoreticImageSubfunctor B S hS f).preimage g :=
   hq_or_hr.elim
-    (fun hq => schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_isQuasiCompact'
+    (fun hq ↦ schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_isQuasiCompact'
       B S hS f g hZ hX hV hq hg)
-    (fun hr => schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale B S hS f g hZ hX hV hr hg)
+    (fun hr ↦ schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale B S hS f g hZ hX hV hr hg)
 
 end EtaleLocal
 
@@ -97,8 +81,8 @@ section Criterion
 
 variable {Z X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The scheme-theoretic image of the second projection of a pullback square is the one of
-the canonical `pullback.snd`. -/
+/-- The scheme-theoretic image of the second projection of a cartesian square is that of
+`pullback.snd`. -/
 private theorem schemeTheoreticImageSubfunctor_eq_of_isPullback
     {P Q R T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : P ⟶ R} {g : Q ⟶ R} {a : T ⟶ P} {b : T ⟶ Q}
     (hsq : IsPullback a b f g) :
@@ -109,14 +93,14 @@ private theorem schemeTheoreticImageSubfunctor_eq_of_isPullback
     @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_hom _)
   exact schemeTheoreticImageSubfunctor_comp_of_epi B S hS _ _
 
-/-- The inverse of the isomorphism onto the range of a monomorphism `g` composes with `g` to the
-inclusion of the range. -/
+/-- The inverse of the isomorphism of the source of a monomorphism with its range, followed by the
+monomorphism, is the inclusion of the range. -/
 private theorem asIso_toRange_inv_comp {P Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : P ⟶ Q)
     [Mono g] : (asIso (Subfunctor.toRange g)).inv ≫ g = (Subfunctor.range g).ι :=
   (Iso.inv_comp_eq _).2 (Subfunctor.toRange_ι _).symm
 
-/-- **A morphism of the big fppf category over `S` whose scheme-theoretic image subfunctor is
-the whole target has vanishing kernel ideal sheaf.** -/
+/-- A morphism of schemes over `S` whose scheme-theoretic image is the target has zero kernel ideal
+sheaf. -/
 private theorem ker_eq_bot_of_schemeTheoreticImageSubfunctor_yoneda_eq_top
     {A U : BigFppfOver B S hS} (m : A ⟶ U)
     (hfull : schemeTheoreticImageSubfunctor B S hS (yoneda.map m) = ⊤) :
@@ -131,8 +115,8 @@ private theorem ker_eq_bot_of_schemeTheoreticImageSubfunctor_yoneda_eq_top
   rw [hid] at hle
   exact le_bot_iff.1 hle
 
-/-- **An immersion of schemes with vanishing kernel ideal sheaf which is quasi-compact or has
-reduced source is an open immersion.** -/
+/-- An immersion of schemes with zero kernel ideal sheaf that is quasi-compact or has reduced source
+is an open immersion. -/
 private theorem isOpenImmersion_of_ker_eq_bot {V W : Scheme.{u}} (m : V ⟶ W)
     [AlgebraicGeometry.IsImmersion m]
     (hq_or_hr : QuasiCompact m ∨ IsReduced V) (hker : m.ker = ⊥) :
@@ -144,52 +128,54 @@ private theorem isOpenImmersion_of_ker_eq_bot {V W : Scheme.{u}} (m : V ⟶ W)
   rw [← Scheme.Hom.toImage_imageι m]
   infer_instance
 
-/-- **An immersion of algebraic spaces over `S` which is quasi-compact or has reduced source and
-whose scheme-theoretic image is the whole target is an open immersion.** -/
+/-- The base change of a representable morphism that is quasi-compact or has reduced source along an
+étale chart of the target is quasi-compact or has reduced source. -/
+private theorem quasiCompact_or_isReduced_of_etale {f : Z ⟶ X} (hZ : IsAlgebraicSpace B S hS Z)
+    (hrep : yoneda.relativelyRepresentable f)
+    (hq_or_hr : IsQuasiCompact B S hS f ∨
+      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} ↦ IsReduced W))
+    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X)
+    (he : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf φ) :
+    QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd φ)) ∨
+      IsReduced ((BigFppfOver.toScheme B S hS).obj (hrep.pullback φ)) := by
+  refine hq_or_hr.imp
+    (fun hq ↦ (presheaf_quasiCompact_of_isQuasiCompact B S hS hrep hq).property_snd φ) fun hr ↦ ?_
+  have : MorphismProperty.IsStableUnderBaseChange
+      (MorphismProperty.presheaf (MorphismProperty.inverseImage
+        (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) :=
+    MorphismProperty.relative_isStableUnderBaseChange _
+  exact (exists_atlas_iff_forall_etale B S hS Z (fun W : Scheme.{u} ↦ IsReduced W) hZ).1 hr
+    (hrep.pullback φ) (hrep.fst φ)
+    (MorphismProperty.IsStableUnderBaseChange.of_isPullback (hrep.isPullback φ).flip he)
+
+/-- An immersion that is quasi-compact or has reduced source and whose scheme-theoretic image is the
+target is an open immersion. -/
 theorem isOpenImmersion_of_full_schemeTheoreticImage_of_qc_or_reduced
     (hZ : IsAlgebraicSpace B S hS Z) (hX : IsAlgebraicSpace B S hS X) (f : Z ⟶ X)
     (hf : IsImmersion B S hS f)
     (hq_or_hr : IsQuasiCompact B S hS f ∨
-      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} => IsReduced W))
+      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} ↦ IsReduced W))
     (hfull : schemeTheoreticImageSubfunctor B S hS f = ⊤) :
     IsOpenImmersion B S hS f := by
   obtain ⟨U, φ, hs, he⟩ := hX.exists_atlas
   have hrep : yoneda.relativelyRepresentable f := hf.rep
-  have him : AlgebraicGeometry.IsImmersion
+  have : AlgebraicGeometry.IsImmersion
     ((BigFppfOver.toScheme B S hS).map (hrep.snd φ)) := hf.property_snd φ
-  have hφ : IsEtale B S hS φ := isEtale_of_presheafEtale B S hS φ he
-  have hU : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
-  have hbc : schemeTheoreticImageSubfunctor B S hS (pullback.snd f φ) = ⊤ := by
-    rw [schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced B S hS hZ hX f
-      hq_or_hr _ φ hU hφ, hfull, Subfunctor.preimage_eq_top_iff]
-    exact le_top
-  have hsq : IsPullback (hrep.fst φ) (yoneda.map (hrep.snd φ)) f φ := hrep.isPullback φ
   have hfullm : schemeTheoreticImageSubfunctor B S hS (yoneda.map (hrep.snd φ)) = ⊤ := by
-    rw [schemeTheoreticImageSubfunctor_eq_of_isPullback B S hS hsq, hbc]
-  have hker := ker_eq_bot_of_schemeTheoreticImageSubfunctor_yoneda_eq_top B S hS (hrep.snd φ)
-    hfullm
-  have hcond : QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd φ)) ∨
-      IsReduced ((BigFppfOver.toScheme B S hS).obj (hrep.pullback φ)) := by
-    rcases hq_or_hr with hq | hr
-    · exact Or.inl ((presheaf_quasiCompact_of_isQuasiCompact B S hS hrep hq).property_snd φ)
-    · refine Or.inr ?_
-      have _hsbc : MorphismProperty.IsStableUnderBaseChange
-          (MorphismProperty.presheaf (MorphismProperty.inverseImage
-            (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) :=
-        MorphismProperty.relative_isStableUnderBaseChange _
-      exact (exists_atlas_iff_forall_etale B S hS Z (fun W : Scheme.{u} => IsReduced W) hZ).1 hr
-        (hrep.pullback φ) (hrep.fst φ)
-        (MorphismProperty.IsStableUnderBaseChange.of_isPullback hsq.flip he)
-  have hopen : AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (hrep.snd φ)) :=
-    isOpenImmersion_of_ker_eq_bot _ hcond hker
-  have _hsbc : MorphismProperty.IsStableUnderBaseChange
-      (@AlgebraicGeometry.IsOpenImmersion.{u}) := inferInstance
-  have _hlat : MorphismProperty.IsLocalAtTarget
+    rw [schemeTheoreticImageSubfunctor_eq_of_isPullback B S hS (hrep.isPullback φ),
+      schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced B S hS hZ hX f
+        hq_or_hr _ φ (isAlgebraicSpace_yoneda B S hS U) (isEtale_of_presheaf_etale B S hS he),
+      hfull, Subfunctor.preimage_eq_top_iff]
+    exact le_top
+  have : MorphismProperty.IsLocalAtTarget
       (@AlgebraicGeometry.IsOpenImmersion.{u}) Scheme.fppfPrecoverage :=
     MorphismProperty.IsLocalAtTarget.of_le Scheme.fppfPrecoverage_le_fpqcPrecoverage
   exact (presheaf_inverseImage_iff_atlas_snd B S hS
-    (@AlgebraicGeometry.IsOpenImmersion.{u}) f hrep U φ hs he).2 hopen
+    (@AlgebraicGeometry.IsOpenImmersion.{u}) f hrep U φ hs he).2
+      (isOpenImmersion_of_ker_eq_bot _
+        (quasiCompact_or_isReduced_of_etale B S hS hZ hrep hq_or_hr φ he)
+        (ker_eq_bot_of_schemeTheoreticImageSubfunctor_yoneda_eq_top B S hS (hrep.snd φ) hfullm))
 
 end Criterion
 
@@ -199,8 +185,8 @@ section Density
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **A subspace whose scheme-theoretic closure is everything and whose scheme-theoretic image
-commutes with étale base change of the ambient space is scheme-theoretically dense.** -/
+/-- A subspace is scheme-theoretically dense if its scheme-theoretic closure is the whole space and
+commutes with étale base change. -/
 theorem isSchemeTheoreticallyDense_of_schemeTheoreticClosure_eq_top
     (U : Subfunctor X)
     (h3 : ∀ (V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : V ⟶ X),
@@ -218,12 +204,12 @@ theorem isSchemeTheoreticallyDense_of_schemeTheoreticClosure_eq_top
 
 variable {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The range of a monomorphism of algebraic spaces over `S` whose scheme-theoretic image is
-everything, and which is quasi-compact or has reduced source, is scheme-theoretically dense.** -/
+/-- The range of a monomorphism that is quasi-compact or has reduced source is scheme-theoretically
+dense if the scheme-theoretic image is the target. -/
 theorem isSchemeTheoreticallyDense_range_of_qc_or_reduced
     (hZ : IsAlgebraicSpace B S hS Z) (hX : IsAlgebraicSpace B S hS X) (g : Z ⟶ X) [Mono g]
     (hq_or_hr : IsQuasiCompact B S hS g ∨
-      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} => IsReduced W))
+      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} ↦ IsReduced W))
     (hfull : schemeTheoreticImageSubfunctor B S hS g = ⊤) :
     IsSchemeTheoreticallyDense B S hS (Subfunctor.range g) := by
   have hrangeAlg : IsAlgebraicSpace B S hS (Subfunctor.range g).toFunctor :=
@@ -232,7 +218,7 @@ theorem isSchemeTheoreticallyDense_range_of_qc_or_reduced
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id, asIso_toRange_inv_comp]⟩
   have hcond : IsQuasiCompact B S hS (Subfunctor.range g).ι ∨
       HasEtaleLocalProperty B S hS (Subfunctor.range g).toFunctor
-        (fun W : Scheme.{u} => IsReduced W) :=
+        (fun W : Scheme.{u} ↦ IsReduced W) :=
     hq_or_hr.imp (isQuasiCompact_of_isPullback B S hS hsq)
       (hasEtaleLocalProperty_of_isEtale B S hS hrangeAlg hZ
         (isEtale_of_isIso B S hS (asIso (Subfunctor.toRange g)).inv))
@@ -247,7 +233,7 @@ theorem isSchemeTheoreticallyDense_range_of_qc_or_reduced
 
 end Density
 
-/-! ### Stacks 088G -/
+/-! ### The morphism onto the scheme-theoretic image -/
 
 section Main
 
@@ -255,13 +241,12 @@ variable {Z X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hZ : IsAlgebraicSpace B S hS Z) (hX : IsAlgebraicSpace B S hS X) (h : Z ⟶ X)
     (hh : IsImmersion B S hS h)
     (hq_or_hr : IsQuasiCompact B S hS h ∨
-      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} => IsReduced W))
+      HasEtaleLocalProperty B S hS Z (fun W : Scheme.{u} ↦ IsReduced W))
 
 include hZ hX hh hq_or_hr
 
-/-- **Stacks 088G, the first assertion.** The morphism from the source of an immersion of
-algebraic spaces over `S` which is quasi-compact or has reduced source onto its scheme-theoretic
-image is an open immersion. -/
+/-- An immersion that is quasi-compact or has reduced source is an open immersion onto its
+scheme-theoretic image [Stacks Project, Tag 088G]. -/
 theorem isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced :
     IsOpenImmersion B S hS (toSchemeTheoreticImage B S hS h) := by
   have hC : IsClosedSubspace B S hS (schemeTheoreticImageSubfunctor B S hS h) :=
@@ -279,8 +264,8 @@ theorem isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced :
     (hq_or_hr.imp (isQuasiCompact_of_isPullback B S hS hsq) id)
     (schemeTheoreticImageSubfunctor_toSchemeTheoreticImage_eq_top B S hS h hX)
 
-/-- **Stacks 088G, the second assertion.** The range of the morphism onto the scheme-theoretic
-image is an open subspace of that image. -/
+/-- The range of the morphism onto the scheme-theoretic image is an open subspace of the image
+[Stacks Project, Tag 088G]. -/
 theorem isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced :
     IsOpenSubspace B S hS (Subfunctor.range (toSchemeTheoreticImage B S hS h)) := by
   have hopen := isOpenImmersion_toSchemeTheoreticImage_of_qc_or_reduced B S hS hZ hX h hh hq_or_hr
@@ -291,8 +276,8 @@ theorem isOpenSubspace_range_toSchemeTheoreticImage_of_qc_or_reduced :
   rw [← asIso_toRange_inv_comp B S hS (toSchemeTheoreticImage B S hS h)]
   exact MorphismProperty.RespectsIso.precomp _ _ _ hopen
 
-/-- **Stacks 088G, the third assertion.** The open subspace of the scheme-theoretic image which
-the source is identified with is scheme-theoretically dense in that image. -/
+/-- The range of the morphism onto the scheme-theoretic image is scheme-theoretically dense in the
+image [Stacks Project, Tag 088G]. -/
 theorem isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced :
     IsSchemeTheoreticallyDense B S hS
       (Subfunctor.range (toSchemeTheoreticImage B S hS h)) := by
@@ -311,12 +296,11 @@ theorem isSchemeTheoreticallyDense_range_toSchemeTheoreticImage_of_qc_or_reduced
     (schemeTheoreticImageSubfunctor_toSchemeTheoreticImage_eq_top B S hS h hX) hV k hk
 
 omit hh in
-/-- **Stacks 088G, the fourth assertion.** The source of an immersion of algebraic spaces over
-`S` which is quasi-compact or has reduced source is topologically dense in its scheme-theoretic
-image. -/
+/-- The points of the source are dense in the points of the scheme-theoretic image
+[Stacks Project, Tag 088G]. -/
 theorem denseRange_pointsMap_toSchemeTheoreticImage_of_qc_or_reduced :
     DenseRange (pointsMap B S hS Z (toSchemeTheoreticImage B S hS h)) :=
-  denseRange_pointsMap_toSchemeTheoreticImage B S hS h hZ hX
+  denseRange_pointsMap_toSchemeTheoreticImage B S hS h hX
     (schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_qc_or_reduced B S hS hZ hX h
       hq_or_hr)
 

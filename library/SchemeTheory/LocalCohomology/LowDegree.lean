@@ -2,57 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalCohomology/LowDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.AlgebraicGeometry.StructureSheaf
 
 /-!
-# Sections on the complement of a zero locus in an affine scheme
+# The sheaf associated to a module in another universe
 
-Let `A` be a commutative ring and `I ⊆ A` an ideal, and let `U = Spec A \ V(I)` be the open
-complement of the zero locus of `I`. The low-degree exact sequence of local cohomology
-(Stacks 0DWR) compares an `A`-module `M` with the sections on `U` of the quasi-coherent
-module it generates. This file builds the geometric half of that comparison: the locally
-fractional sections of a module whose universe is unrelated to the universe of the ring,
-restriction of sheaves of modules along an open immersion with an independent section universe,
-and the `A`-module of global sections on `U`.
-
-Mathlib's `AlgebraicGeometry.tilde`, and the structure sheaf it is built from, force the module
-to live in the same universe as the ring. Local cohomology is applied to modules whose universe
-is independent of the ring's, so the locally-fractional construction is repeated here with that
-restriction removed: `moduleSections` is the `A`-module of locally fractional sections on an
-open of `Spec A` — Mathlib's `StructureSheaf.sectionsSubmodule` with the universes separated —
-and `associatedAbPresheaf` assembles them into a sheaf of abelian groups, functorially in the
-module. `associatedAbPresheaf_eq_tilde` and `restrictFunctor_eq` record that in a common
-universe these are definitionally Mathlib's constructions, so nothing is duplicated
-mathematically.
+Mathlib's `AlgebraicGeometry.tilde` takes an `A`-module in the universe of `A`. This file defines
+the underlying presheaf of abelian groups on `Spec A` for an `A`-module `M` in any universe: its
+sections on `U` are the families `(s_𝔭)`, `𝔭 ∈ U`, with `s_𝔭 ∈ M_𝔭` that are fractions locally on
+`U`.
 
 ## Main definitions
 
-* `DCAG.LocalCohomology.moduleSections` — locally fractional sections of a module on an
-  open of `Spec A`, as an `A`-submodule of the product of the localizations.
-* `DCAG.LocalCohomology.associatedAbPresheaf`, `associatedAbPresheafMap` — those sections as
-  a presheaf of abelian groups, functorially in the module.
-
-## Main results
-
-The structure-sheaf action on `moduleSections`, and hence the sheaf *of modules* associated to a
-module of independent universe, is in
-`library/SchemeTheory/LocalCohomology/LowDegree/ExactSequence.lean`, where it is assembled
-into `DCAG.LocalCohomology.associatedSheaf`.
+* `DCAG.LocalCohomology.moduleSections`: the `A`-module of sections on an open of `Spec A`.
+* `DCAG.LocalCohomology.associatedAbPresheaf`: the presheaf of abelian groups.
+* `DCAG.LocalCohomology.associatedAbPresheafMap`: the morphism of presheaves that a morphism of
+  modules induces.
 
 ## References
 
-* [Stacks Project, Tag 0DWR](https://stacks.math.columbia.edu/tag/0DWR)
-* [Stacks Project, Tag 08D0](https://stacks.math.columbia.edu/tag/08D0)
+* [Stacks Project, Tag 01HR](https://stacks.math.columbia.edu/tag/01HR)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory Opposite TopologicalSpace
-open AlgebraicGeometry
+open CategoryTheory Opposite TopologicalSpace AlgebraicGeometry
 
 universe u v
 
@@ -60,9 +39,8 @@ namespace DCAG.LocalCohomology
 
 variable {A : Type u} [CommRing A]
 
-/-- A family of elements of the localizations is a fraction if a single numerator and
-denominator represent it at every prime. This is the predicate used in Mathlib's `tilde`
-construction, with the ring and module universes allowed to differ. -/
+/-- A family `(s_𝔭)`, `𝔭 ∈ U`, with `s_𝔭 ∈ M_𝔭` is a fraction if there are `m ∈ M` and `a ∈ A` with
+`a ∉ 𝔭` and `s_𝔭 = m / a` for all `𝔭 ∈ U`. -/
 def moduleIsFractionPrelocal (M : ModuleCat.{v} A) :
     TopCat.PrelocalPredicate
       (fun x : PrimeSpectrum.Top A ↦ LocalizedModule x.asIdeal.primeCompl M) where
@@ -70,7 +48,8 @@ def moduleIsFractionPrelocal (M : ModuleCat.{v} A) :
     s x = LocalizedModule.mk m ⟨a, ha⟩
   res := by rintro V U i s ⟨m, a, h⟩; exact ⟨m, a, fun x ↦ h (i x)⟩
 
-/-- The `A`-module of locally fractional sections of `M` on an open of `Spec A`. -/
+/-- The `A`-module of families `(s_𝔭)`, `𝔭 ∈ U`, with `s_𝔭 ∈ M_𝔭` that are fractions locally on
+`U`. -/
 def moduleSections (M : ModuleCat.{v} A) (U : Opens (PrimeSpectrum.Top A)) :
     Submodule A (∀ x : U, LocalizedModule x.1.asIdeal.primeCompl M) where
   carrier := {s | (moduleIsFractionPrelocal M).sheafify.pred s}
@@ -89,9 +68,8 @@ def moduleSections (M : ModuleCat.{v} A) (U : Opens (PrimeSpectrum.Top A)) :
     exact ⟨V, m, i, r • ra, sa, fun x ↦ ⟨(wa x).1,
       congr(r • $((wa x).2)).trans (LocalizedModule.smul'_mk ..)⟩⟩
 
-/-- The presheaf of abelian groups underlying the associated sheaf of `M`, constructed as
-locally fractional sections exactly as in Mathlib's `tilde`, for an arbitrary module
-universe. -/
+/-- The presheaf of abelian groups `U ↦ moduleSections M U` on `Spec A`, which underlies the sheaf
+of modules associated to `M`. -/
 def associatedAbPresheaf (M : ModuleCat.{v} A) :
     TopCat.Presheaf AddCommGrpCat.{max u v} (PrimeSpectrum.Top A) where
   obj U := AddCommGrpCat.of (moduleSections M U.unop)
@@ -101,7 +79,8 @@ def associatedAbPresheaf (M : ModuleCat.{v} A) :
       map_zero' := rfl
       map_add' _ _ := rfl }
 
-/-- A module map acts on locally fractional sections by applying it to numerators. -/
+/-- The morphism `associatedAbPresheaf M ⟶ associatedAbPresheaf N` given by the localizations
+`g_𝔭 : M_𝔭 ⟶ N_𝔭` of a morphism `g : M ⟶ N`. -/
 def associatedAbPresheafMap {M N : ModuleCat.{v} A} (g : M ⟶ N) :
     associatedAbPresheaf M ⟶ associatedAbPresheaf N where
   app U := AddCommGrpCat.ofHom

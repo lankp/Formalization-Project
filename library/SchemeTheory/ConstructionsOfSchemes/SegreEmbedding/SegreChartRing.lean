@@ -2,95 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SegreEmbedding/SegreChartRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.PolyChart
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegreCharts
-public import Mathlib.RingTheory.TensorProduct.MvPolynomial
 
 /-!
 # The standard chart ring of the Segre product
 
-Stacks Tag 01WD still owes one isomorphism: `AlgebraicGeometry.Proj` of the Segre product
-identified with the product of two projective spaces; see
-`DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegre_of_projSegreIso`.  Its proof is a
-chart-by-chart argument over the loci `D₊(x_i y_j)`, which cover by
-`DCAG.AlgebraicGeometry.SegreCharts.iSup_basicOpen_genSub_eq_top` and are the spectra of the
-degree-zero homogeneous localisations of the Segre product at the generators.  This file computes
-those rings, which is the second step of that argument.
-
-## What is proved, and the route
-
-* `DCAG.AlgebraicGeometry.SegreChartRing.segreChartIso`: the degree-zero homogeneous
-  localisation of the Segre product at the generator `x_i y_j` is the polynomial ring on the
-  remaining `x` indices together with the remaining `y` indices.  The chart variables are the
-  ratios `x_k / x_i` and `y_l / y_j`, realised inside the Segre product as `(x_k y_j)/(x_i y_j)`
-  and `(x_i y_l)/(x_i y_j)` — `DCAG.AlgebraicGeometry.SegreChartRing.genSubQuot`.
-
-* `DCAG.AlgebraicGeometry.SegreChartRing.segreChartTensorIso` restates it as a tensor product
-  over `R` of two polynomial rings, through `MvPolynomial.tensorEquivSum`.  Combined with
-  `DCAG.AlgebraicGeometry.PolyChart.chartIso`, which identifies each standard chart ring of a
-  projective space with such a polynomial ring, this is the comparison of the Segre chart with
-  the product of the two corresponding charts.
-
-* The route is the one of
-  `library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/PolyChart.lean`.
-  `DCAG.AlgebraicGeometry.SegreChartRing.dehomAmbient` substitutes `1` for `x_i` and for `y_j`;
-  restricted to the Segre product it is
-  `DCAG.AlgebraicGeometry.SegreChartRing.segreDehom`, which sends the generator to `1`, hence
-  to a unit, so it extends over the localization and gives
-  `DCAG.AlgebraicGeometry.SegreChartRing.fromAwayS`.
-  `DCAG.AlgebraicGeometry.SegreChartRing.toAwayS` goes the other way.
-
-* The one new ingredient over the polynomial case is
-  `DCAG.AlgebraicGeometry.SegreChartRing.shiftHom_of_mem_grading`: on the degree-`n` component,
-  the substitution `x_k ↦ x_k y_j`, `y_l ↦ x_i y_l` is multiplication by the `n`-th power of the
-  generator.  This is where the two weights of the Segre grading are both used, and it is exactly
-  what the weighted scaling identity
-  `DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_pow_weight_of_isWeightedHomogeneous` is for: the
-  substitution multiplies each variable by `y_j ^ (weightLeft v) * x_i ^ (weightRight v)`, so
-  applying that identity once for each weight produces `y_j ^ n * x_i ^ n`, which is the `n`-th
-  power of `x_i y_j`.
-
-* `DCAG.AlgebraicGeometry.SegreChartRing.val_toAwayS_segreDehom` is then the analogue of the
-  polynomial case: for `a` in the degree-`n` component the image of its dehomogenisation is the
-  fraction `a / (x_i y_j) ^ n`.  The total degree of such an `a` is `n + n`, which is
-  `DCAG.AlgebraicGeometry.SegreChartRing.isHomogeneous_of_mem_gradePiece`, and that is the
-  exponent the unweighted scaling identity contributes.
-
-## Implementation notes
-
-The grading of the Segre product, `DCAG.RingTheory.SegreProduct.gradingGradedAlgebra`, is a
-definition rather than an instance, so it is taken here as an ordinary instance **binder**; a
-local instance introduced in a *statement* does not survive into its proof.
-
-The comparison is stated as a tensor product of two **polynomial** rings rather than of the two
-chart rings, because `HomogeneousLocalization` carries an algebra structure only over the
-degree-zero part of the grading and so no tensor product over `R` of two chart rings is available
-without inventing one.  The identification of each factor with a chart ring is
-`DCAG.AlgebraicGeometry.PolyChart.chartIso`, kept separate for the same reason.
-
-`DCAG.RingTheory.SegreProduct.segre` is a subalgebra, so every computation is done in the
-ambient polynomial ring and transferred once, as in
-`library/SchemeTheory/ConstructionsOfSchemes/SegreEmbedding/SegrePresentation.lean`.
-
-## What is not done
-
-Nothing here is geometric.  No morphism between `AlgebraicGeometry.Proj` of the Segre product and
-a product of projective spaces is constructed, in either direction, and no `Spec` or scheme
-appears.  Specifically, still owed for Tag 01WD:
-
-* the comparison of the affine chart of the product of the two projective spaces with `Spec` of
-  the tensor product computed here, for which `AlgebraicGeometry.pullbackSpecIso` and
-  `AlgebraicGeometry.Proj.awayι` are the tools;
-* the compatibility of these comparisons on the overlaps
-  `D₊(x_i y_j) ∩ D₊(x_k y_l) = D₊(x_i y_j x_k y_l)`, for which
-  `AlgebraicGeometry.Proj.basicOpen_mul` is the set-level statement and
-  `AlgebraicGeometry.Proj.pullbackAwayιIso` the scheme-level tool;
-* the gluing itself, in both directions, and that the two composites are the identity.
+The homogeneous localisation of the Segre product at `x_i y_j`, in degree zero, is the tensor
+product of two polynomial rings.
 -/
+
 @[expose] public section
 
 open MvPolynomial DCAG.RingTheory.SegreProduct DCAG.AlgebraicGeometry.SegreCharts
@@ -107,14 +33,14 @@ variable (R : Type u) [CommRing R] (X Y : Type v) [DecidableEq X] [DecidableEq Y
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- A polynomial of bidegree `(n, n)` is homogeneous of total degree `n + n`. -/
-public theorem isHomogeneous_of_mem_gradePiece {n : ℕ} {p : MvPolynomial (X ⊕ Y) R}
+theorem isHomogeneous_of_mem_gradePiece {n : ℕ} {p : MvPolynomial (X ⊕ Y) R}
     (hp : p ∈ gradePiece R X Y n) : p.IsHomogeneous (n + n) := by
   intro γ hγ
   have hsplit : Finsupp.weight (1 : (X ⊕ Y) → ℕ) γ =
       Finsupp.weight (weightLeft X Y) γ + Finsupp.weight (weightRight X Y) γ := by
     rw [Finsupp.weight_apply, Finsupp.weight_apply, Finsupp.weight_apply,
       Finsupp.sum, Finsupp.sum, Finsupp.sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun v _ => ?_
+    refine Finset.sum_congr rfl fun v _ ↦ ?_
     cases v <;> simp [weightLeft, weightRight]
   rw [hsplit, hp.1 hγ, hp.2 hγ]
 
@@ -122,93 +48,90 @@ public theorem isHomogeneous_of_mem_gradePiece {n : ℕ} {p : MvPolynomial (X �
 
 /-- Dehomogenisation of the ambient polynomial ring at the pair `(i, j)`: substitute `1` for
 `x_i` and for `y_j`, and the corresponding chart variable for every other variable. -/
-public noncomputable def dehomAmbient :
+noncomputable def dehomAmbient :
     MvPolynomial (X ⊕ Y) R →+* MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R :=
   MvPolynomial.eval₂Hom MvPolynomial.C
-    (Sum.elim (fun k => if h : k = i then 1 else MvPolynomial.X (Sum.inl ⟨k, h⟩))
-      (fun l => if h : l = j then 1 else MvPolynomial.X (Sum.inr ⟨l, h⟩)))
+    (Sum.elim (fun k ↦ if h : k = i then 1 else MvPolynomial.X (Sum.inl ⟨k, h⟩))
+      (fun l ↦ if h : l = j then 1 else MvPolynomial.X (Sum.inr ⟨l, h⟩)))
 
 /-- Dehomogenisation fixes the constants. -/
-@[simp] public theorem dehomAmbient_C (r : R) :
+@[simp] theorem dehomAmbient_C (r : R) :
     dehomAmbient R X Y i j (MvPolynomial.C r) = MvPolynomial.C r := by
   simp [dehomAmbient]
 
 /-- Dehomogenisation at `(i, j)` sends `x_i` to `1`. -/
-@[simp] public theorem dehomAmbient_X_inl_self :
+@[simp] theorem dehomAmbient_X_inl_self :
     dehomAmbient R X Y i j (MvPolynomial.X (Sum.inl i)) = 1 := by
   simp [dehomAmbient]
 
 /-- Dehomogenisation at `(i, j)` sends `y_j` to `1`. -/
-@[simp] public theorem dehomAmbient_X_inr_self :
+@[simp] theorem dehomAmbient_X_inr_self :
     dehomAmbient R X Y i j (MvPolynomial.X (Sum.inr j)) = 1 := by
   simp [dehomAmbient]
 
 /-- Dehomogenisation at `(i, j)` sends `x_k`, for `k ≠ i`, to the chart variable indexed by `k`. -/
-public theorem dehomAmbient_X_inl_of_ne {k : X} (h : k ≠ i) :
+theorem dehomAmbient_X_inl_of_ne {k : X} (h : k ≠ i) :
     dehomAmbient R X Y i j (MvPolynomial.X (Sum.inl k)) =
       MvPolynomial.X (Sum.inl ⟨k, h⟩) := by
   simp [dehomAmbient, h]
 
 /-- Dehomogenisation at `(i, j)` sends `y_l`, for `l ≠ j`, to the chart variable indexed by `l`. -/
-public theorem dehomAmbient_X_inr_of_ne {l : Y} (h : l ≠ j) :
+theorem dehomAmbient_X_inr_of_ne {l : Y} (h : l ≠ j) :
     dehomAmbient R X Y i j (MvPolynomial.X (Sum.inr l)) =
       MvPolynomial.X (Sum.inr ⟨l, h⟩) := by
   simp [dehomAmbient, h]
 
 /-- Dehomogenisation, restricted to the Segre product. -/
-public noncomputable def segreDehom :
+noncomputable def segreDehom :
     segre R X Y →+* MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R :=
   (dehomAmbient R X Y i j).comp (segre R X Y).val.toRingHom
 
 /-- `segreDehom` is `dehomAmbient` applied to the underlying polynomial. -/
-public theorem segreDehom_apply (a : segre R X Y) :
+theorem segreDehom_apply (a : segre R X Y) :
     segreDehom R X Y i j a = dehomAmbient R X Y i j (a : MvPolynomial (X ⊕ Y) R) := rfl
 
 /-- Dehomogenisation at `(i, j)` sends the generator `x_i y_j` to `1`. -/
-@[simp] public theorem segreDehom_genSub :
+@[simp] theorem segreDehom_genSub :
     segreDehom R X Y i j (genSub R X Y (i, j)) = 1 := by
   rw [segreDehom_apply]
   change dehomAmbient R X Y i j (gen R X Y (i, j)) = 1
   rw [gen_eq, map_mul, dehomAmbient_X_inl_self, dehomAmbient_X_inr_self, one_mul]
 
 /-- The dehomogenisation of the generator `x_i y_j` is a unit. -/
-public theorem isUnit_segreDehom_genSub :
+theorem isUnit_segreDehom_genSub :
     IsUnit (segreDehom R X Y i j (genSub R X Y (i, j))) := by
   rw [segreDehom_genSub]
   exact isUnit_one
 
-/-! ### Multiplying the two variable groups by the generator's complementary variable -/
+/-! ### The substitutions on the two groups of variables -/
 
 /-- The ring homomorphism `x_k ↦ x_k y_j`, `y_l ↦ x_i y_l` into the Segre product. -/
-public noncomputable def shiftHom : MvPolynomial (X ⊕ Y) R →+* segre R X Y :=
+noncomputable def shiftHom : MvPolynomial (X ⊕ Y) R →+* segre R X Y :=
   MvPolynomial.eval₂Hom (algebraMap R (segre R X Y))
-    (Sum.elim (fun k => genSub R X Y (k, j)) (fun l => genSub R X Y (i, l)))
+    (Sum.elim (fun k ↦ genSub R X Y (k, j)) (fun l ↦ genSub R X Y (i, l)))
 
 /-- A constant of the Segre product is the constant polynomial in the ambient ring. -/
 private theorem coe_algebraMap_segre_aux {S : Type u} [CommRing S] {P Q : Type v} (r : S) :
     ((algebraMap S (segre S P Q) r : segre S P Q) : MvPolynomial (P ⊕ Q) S) =
       MvPolynomial.C r := by
-  rw [← MvPolynomial.algebraMap_eq]
-  rfl
+  exact congr($(MvPolynomial.algebraMap_eq S (P ⊕ Q)) r)
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- In the ambient polynomial ring, `shiftHom` is the substitution `x_k ↦ x_k y_j`,
 `y_l ↦ x_i y_l`. -/
-public theorem val_comp_shiftHom :
+theorem val_comp_shiftHom :
     (segre R X Y).val.toRingHom.comp (shiftHom R X Y i j) =
       MvPolynomial.eval₂Hom MvPolynomial.C
-        (Sum.elim (fun k => gen R X Y (k, j)) (fun l => gen R X Y (i, l))) := by
-  refine MvPolynomial.ringHom_ext (fun r => ?_) (fun v => ?_)
+        (Sum.elim (fun k ↦ gen R X Y (k, j)) (fun l ↦ gen R X Y (i, l))) := by
+  refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun v ↦ ?_)
   · simp only [RingHom.comp_apply, shiftHom, MvPolynomial.eval₂Hom_C]
     exact coe_algebraMap_segre_aux r
   · cases v <;> simp [shiftHom, genSub]
 
 omit [DecidableEq X] [DecidableEq Y] in
-/-- **The key algebraic identity.**  On the degree-`n` piece, multiplying the `x` variables by
-`y_j` and the `y` variables by `x_i` is multiplication by the `n`-th power of the generator
-`x_i y_j`.  Both weights are used: `y_j` appears once for each `x` variable and `x_i` once for
-each `y` variable, so the two weighted scaling identities give `y_j ^ n` and `x_i ^ n`. -/
-public theorem shiftHom_of_mem_grading {n : ℕ} (a : segre R X Y) (ha : a ∈ grading R X Y n) :
+/-- On the part of degree `n` of the Segre product, multiplying the `x` variables by `y_j` and the
+`y` variables by `x_i` is multiplication by `(x_i y_j) ^ n`. -/
+theorem shiftHom_of_mem_grading {n : ℕ} (a : segre R X Y) (ha : a ∈ grading R X Y n) :
     shiftHom R X Y i j (a : MvPolynomial (X ⊕ Y) R) = a * genSub R X Y (i, j) ^ n := by
   have hp : (a : MvPolynomial (X ⊕ Y) R) ∈ gradePiece R X Y n := ha
   refine Subtype.ext ?_
@@ -217,13 +140,13 @@ public theorem shiftHom_of_mem_grading {n : ℕ} (a : segre R X Y) (ha : a ∈ g
   have hcoe : ((shiftHom R X Y i j (a : MvPolynomial (X ⊕ Y) R) : segre R X Y) :
       MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.eval₂ MvPolynomial.C
-        (Sum.elim (fun k => gen R X Y (k, j)) (fun l => gen R X Y (i, l)))
+        (Sum.elim (fun k ↦ gen R X Y (k, j)) (fun l ↦ gen R X Y (i, l)))
         (a : MvPolynomial (X ⊕ Y) R) := by
     rw [← MvPolynomial.coe_eval₂Hom]
     exact hval
-  have hfun : (Sum.elim (fun k => gen R X Y (k, j)) (fun l => gen R X Y (i, l)) :
+  have hfun : (Sum.elim (fun k ↦ gen R X Y (k, j)) (fun l ↦ gen R X Y (i, l)) :
       X ⊕ Y → MvPolynomial (X ⊕ Y) R) =
-      fun v => MvPolynomial.X (Sum.inr j) ^ weightLeft X Y v *
+      fun v ↦ MvPolynomial.X (Sum.inr j) ^ weightLeft X Y v *
         (MvPolynomial.X (Sum.inl i) ^ weightRight X Y v * MvPolynomial.X v) := by
     funext v
     cases v with
@@ -246,13 +169,13 @@ variable [GradedAlgebra (DCAG.RingTheory.SegreProduct.grading R X Y)]
 omit [DecidableEq X] [DecidableEq Y]
   [GradedAlgebra (DCAG.RingTheory.SegreProduct.grading R X Y)] in
 /-- The constants lie in the degree-zero part of the Segre product. -/
-public theorem algebraMap_mem_grading_zero (r : R) :
+theorem algebraMap_mem_grading_zero (r : R) :
     algebraMap R (segre R X Y) r ∈ grading R X Y 0 := by
   rw [mem_grading, coe_algebraMap_segre_aux]
   exact ⟨MvPolynomial.isWeightedHomogeneous_C _ _, MvPolynomial.isWeightedHomogeneous_C _ _⟩
 
 /-- The constants, as a ring homomorphism into the degree-zero part of the Segre product. -/
-public noncomputable def constHomSegre :
+noncomputable def constHomSegre :
     R →+* (DCAG.RingTheory.SegreProduct.grading R X Y 0) where
   toFun r := ⟨algebraMap R (segre R X Y) r, algebraMap_mem_grading_zero R X Y r⟩
   map_one' := Subtype.ext (by simp)
@@ -261,7 +184,7 @@ public noncomputable def constHomSegre :
   map_add' _ _ := Subtype.ext (by simp)
 
 /-- The fraction `(x_k y_l) / (x_i y_j)` in the chart ring. -/
-public noncomputable def genSubQuot (p : X × Y) :
+noncomputable def genSubQuot (p : X × Y) :
     HomogeneousLocalization.Away
       (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)) :=
   HomogeneousLocalization.Away.mk _ (genSub_mem_grading_one R X Y (i, j)) 1 (genSub R X Y p)
@@ -269,17 +192,17 @@ public noncomputable def genSubQuot (p : X × Y) :
 
 /-- The comparison homomorphism from the polynomial ring on the chart variables to the chart
 ring of the Segre product. -/
-public noncomputable def toAwayS :
+noncomputable def toAwayS :
     MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R →+*
       HomogeneousLocalization.Away
         (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)) :=
   MvPolynomial.eval₂Hom
     ((HomogeneousLocalization.fromZeroRingHom _ _).comp (constHomSegre R X Y))
-    (Sum.elim (fun k => genSubQuot R X Y i j (k.1, j))
-      (fun l => genSubQuot R X Y i j (i, l.1)))
+    (Sum.elim (fun k ↦ genSubQuot R X Y i j (k.1, j))
+      (fun l ↦ genSubQuot R X Y i j (i, l.1)))
 
 /-- The comparison homomorphism back, through the localization of the Segre product. -/
-public noncomputable def fromAwayS :
+noncomputable def fromAwayS :
     HomogeneousLocalization.Away
         (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)) →+*
       MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R :=
@@ -294,20 +217,20 @@ end Away
 /-! ### The two composites -/
 
 /-- `1 / (x_i y_j)`, in the localization of the Segre product at the generator. -/
-public noncomputable def invGen :
+noncomputable def invGen :
     Localization.Away (genSub R X Y (i, j)) :=
   IsLocalization.Away.invSelf (genSub R X Y (i, j))
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- `invGen` is the fraction `1 / (x_i y_j)`. -/
-public theorem invGen_eq_mk' :
+theorem invGen_eq_mk' :
     invGen R X Y i j = IsLocalization.mk' _ 1
       (⟨genSub R X Y (i, j), Submonoid.mem_powers _⟩ :
         Submonoid.powers (genSub R X Y (i, j))) := rfl
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- The generator `x_i y_j` times `invGen` is `1` in the localization. -/
-public theorem algebraMap_genSub_mul_invGen :
+theorem algebraMap_genSub_mul_invGen :
     algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j))) (genSub R X Y (i, j)) *
       invGen R X Y i j = 1 :=
   IsLocalization.Away.mul_invSelf _
@@ -318,7 +241,7 @@ variable [GradedAlgebra (DCAG.RingTheory.SegreProduct.grading R X Y)]
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- In the localization, `genSubQuot p` is `invGen` times the image of the generator at `p`. -/
-public theorem val_genSubQuot (p : X × Y) :
+theorem val_genSubQuot (p : X × Y) :
     (genSubQuot R X Y i j p).val = invGen R X Y i j *
       algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j))) (genSub R X Y p) := by
   rw [genSubQuot, HomogeneousLocalization.Away.val_mk, Localization.mk_eq_mk'_apply,
@@ -328,7 +251,7 @@ public theorem val_genSubQuot (p : X × Y) :
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- `toAwayS` sends a constant to its image in the localization. -/
-public theorem val_toAwayS_C (r : R) :
+theorem val_toAwayS_C (r : R) :
     (toAwayS R X Y i j (MvPolynomial.C r)).val =
       algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))
         (algebraMap R (segre R X Y) r) := by
@@ -336,23 +259,23 @@ public theorem val_toAwayS_C (r : R) :
   exact Localization.mk_one_eq_algebraMap _
 
 /-- The ambient evaluation sending each variable to its ratio with the generator. -/
-public noncomputable def evalInvGen :
+noncomputable def evalInvGen :
     MvPolynomial (X ⊕ Y) R →+* Localization.Away (genSub R X Y (i, j)) :=
   MvPolynomial.eval₂Hom
     ((algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))).comp
       (algebraMap R (segre R X Y)))
-    (fun v => invGen R X Y i j *
+    (fun v ↦ invGen R X Y i j *
       algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))
-        (Sum.elim (fun k => genSub R X Y (k, j)) (fun l => genSub R X Y (i, l)) v))
+        (Sum.elim (fun k ↦ genSub R X Y (k, j)) (fun l ↦ genSub R X Y (i, l)) v))
 
 /-- Dehomogenising at `(i, j)` and then mapping into the chart ring agrees, in the localization,
 with dividing each variable by the generator. -/
-public theorem comp_toAwayS_dehomAmbient_eq :
+theorem comp_toAwayS_dehomAmbient_eq :
     (algebraMap (HomogeneousLocalization.Away
         (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)))
       (Localization.Away (genSub R X Y (i, j)))).comp
         ((toAwayS R X Y i j).comp (dehomAmbient R X Y i j)) = evalInvGen R X Y i j := by
-  refine MvPolynomial.ringHom_ext (fun r => ?_) (fun v => ?_)
+  refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun v ↦ ?_)
   · simp only [RingHom.comp_apply, dehomAmbient_C, evalInvGen, MvPolynomial.eval₂Hom_C,
       HomogeneousLocalization.algebraMap_apply]
     exact val_toAwayS_C R X Y i j r
@@ -382,19 +305,19 @@ omit [DecidableEq X] [DecidableEq Y]
   [GradedAlgebra (DCAG.RingTheory.SegreProduct.grading R X Y)] in
 /-- Sending each variable to the image of its generator in the localization is `shiftHom`
 followed by the localization map. -/
-public theorem evalInvGen_base_eq :
+theorem evalInvGen_base_eq :
     MvPolynomial.eval₂Hom
       ((algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))).comp
         (algebraMap R (segre R X Y)))
-      (fun v => algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))
-        (Sum.elim (fun k => genSub R X Y (k, j)) (fun l => genSub R X Y (i, l)) v)) =
+      (fun v ↦ algebraMap (segre R X Y) (Localization.Away (genSub R X Y (i, j)))
+        (Sum.elim (fun k ↦ genSub R X Y (k, j)) (fun l ↦ genSub R X Y (i, l)) v)) =
       (algebraMap (segre R X Y)
         (Localization.Away (genSub R X Y (i, j)))).comp (shiftHom R X Y i j) := by
-  refine MvPolynomial.ringHom_ext (fun _ => ?_) (fun _ => ?_) <;> simp [shiftHom]
+  refine MvPolynomial.ringHom_ext (fun _ ↦ ?_) (fun _ ↦ ?_) <;> simp [shiftHom]
 
-/-- **The chart ring of the Segre product receives every homogeneous fraction.**  For `a` in the
-degree-`n` component, the image of its dehomogenisation is the fraction `a / (x_i y_j) ^ n`. -/
-public theorem val_toAwayS_segreDehom {n : ℕ} (a : segre R X Y) (ha : a ∈ grading R X Y n) :
+/-- For `a` of degree `n` in the Segre product, the image of its dehomogenisation is the fraction `a
+/ (x_i y_j) ^ n`. -/
+theorem val_toAwayS_segreDehom {n : ℕ} (a : segre R X Y) (ha : a ∈ grading R X Y n) :
     (toAwayS R X Y i j (segreDehom R X Y i j a)).val =
       Localization.mk a (⟨genSub R X Y (i, j) ^ n, n, rfl⟩ :
         Submonoid.powers (genSub R X Y (i, j))) := by
@@ -427,20 +350,20 @@ end Away2
 
 omit [DecidableEq X] [DecidableEq Y] in
 /-- A constant of the Segre product is the constant polynomial in the ambient ring. -/
-public theorem coe_algebraMap_segre (r : R) :
+theorem coe_algebraMap_segre (r : R) :
     ((algebraMap R (segre R X Y) r : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.C r :=
   coe_algebraMap_segre_aux r
 
 /-- Dehomogenisation at `(i, j)` sends the generator `x_k y_j` to the chart variable `k`. -/
-public theorem segreDehom_genSub_inl (k : {k : X // k ≠ i}) :
+theorem segreDehom_genSub_inl (k : {k : X // k ≠ i}) :
     segreDehom R X Y i j (genSub R X Y (k.1, j)) = MvPolynomial.X (Sum.inl k) := by
   rw [segreDehom_apply]
   change dehomAmbient R X Y i j (gen R X Y (k.1, j)) = _
   rw [gen_eq, map_mul, dehomAmbient_X_inl_of_ne R X Y i j k.2, dehomAmbient_X_inr_self, mul_one]
 
 /-- Dehomogenisation at `(i, j)` sends the generator `x_i y_l` to the chart variable `l`. -/
-public theorem segreDehom_genSub_inr (l : {l : Y // l ≠ j}) :
+theorem segreDehom_genSub_inr (l : {l : Y // l ≠ j}) :
     segreDehom R X Y i j (genSub R X Y (i, l.1)) = MvPolynomial.X (Sum.inr l) := by
   rw [segreDehom_apply]
   change dehomAmbient R X Y i j (gen R X Y (i, l.1)) = _
@@ -448,7 +371,7 @@ public theorem segreDehom_genSub_inr (l : {l : Y // l ≠ j}) :
 
 /-- The lift of `segreDehom` to the localization sends `a / (x_i y_j) ^ n` to the
 dehomogenisation of `a`. -/
-public theorem awayLift_segreDehom_mk (a : segre R X Y) (n : ℕ) :
+theorem awayLift_segreDehom_mk (a : segre R X Y) (n : ℕ) :
     Localization.awayLift (segreDehom R X Y i j) (genSub R X Y (i, j))
         (isUnit_segreDehom_genSub R X Y i j)
         (Localization.mk a (⟨genSub R X Y (i, j) ^ n, n, rfl⟩ :
@@ -462,10 +385,10 @@ variable [GradedAlgebra (DCAG.RingTheory.SegreProduct.grading R X Y)]
 
 /-- The chart ring maps onto the polynomial ring on the chart variables, with the comparison
 homomorphism as a section. -/
-public theorem fromAwayS_comp_toAwayS :
+theorem fromAwayS_comp_toAwayS :
     (fromAwayS R X Y i j).comp (toAwayS R X Y i j) =
       RingHom.id (MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R) := by
-  refine MvPolynomial.ringHom_ext (fun r => ?_) (fun v => ?_)
+  refine MvPolynomial.ringHom_ext (fun r ↦ ?_) (fun v ↦ ?_)
   · simp only [RingHom.comp_apply, RingHom.id_apply, fromAwayS,
       HomogeneousLocalization.algebraMap_apply, val_toAwayS_C]
     rw [IsLocalization.Away.lift_eq, segreDehom_apply, coe_algebraMap_segre, dehomAmbient_C]
@@ -480,7 +403,7 @@ public theorem fromAwayS_comp_toAwayS :
         awayLift_segreDehom_mk R X Y i j (genSub R X Y (i, l.1)) 1, segreDehom_genSub_inr]
 
 /-- Every element of the chart ring is the image of its own dehomogenisation. -/
-public theorem toAwayS_fromAwayS
+theorem toAwayS_fromAwayS
     (z : HomogeneousLocalization.Away
       (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j))) :
     toAwayS R X Y i j (fromAwayS R X Y i j z) = z := by
@@ -497,11 +420,10 @@ public theorem toAwayS_fromAwayS
   apply HomogeneousLocalization.val_injective
   rw [val_toAwayS_segreDehom R X Y i j a ha', HomogeneousLocalization.Away.val_mk]
 
-/-- **The standard chart ring of the Segre product.**  The degree-zero homogeneous localisation of
-the Segre product at the generator `x_i y_j` is the polynomial ring on the remaining `x` indices
-together with the remaining `y` indices: the chart variables are the ratios `x_k / x_i` and
-`y_l / y_j`, realised as `(x_k y_j) / (x_i y_j)` and `(x_i y_l) / (x_i y_j)`. -/
-public noncomputable def segreChartIso :
+/-- The degree-zero homogeneous localisation of the Segre product at `x_i y_j` is the polynomial
+ring on the remaining `x` indices and the remaining `y` indices. The variables are the ratios `x_k /
+x_i = (x_k y_j) / (x_i y_j)` and `y_l / y_j = (x_i y_l) / (x_i y_j)`. -/
+noncomputable def segreChartIso :
     HomogeneousLocalization.Away
         (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)) ≃+*
       MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R where
@@ -513,23 +435,20 @@ public noncomputable def segreChartIso :
   map_add' x y := map_add _ x y
 
 /-- `segreChartIso` is `fromAwayS`. -/
-@[simp] public theorem segreChartIso_apply
+@[simp] theorem segreChartIso_apply
     (z : HomogeneousLocalization.Away
       (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j))) :
     segreChartIso R X Y i j z = fromAwayS R X Y i j z := rfl
 
 /-- The inverse of `segreChartIso` is `toAwayS`. -/
-@[simp] public theorem segreChartIso_symm_apply
+@[simp] theorem segreChartIso_symm_apply
     (p : MvPolynomial ({k : X // k ≠ i} ⊕ {l : Y // l ≠ j}) R) :
     (segreChartIso R X Y i j).symm p = toAwayS R X Y i j p := rfl
 
-/-- **The chart ring of the Segre product is the tensor product of the two chart rings.**  The
-degree-zero homogeneous localisation of the Segre product at `x_i y_j` is the tensor product over
-`R` of the polynomial ring on the remaining `x` indices with the polynomial ring on the remaining
-`y` indices.  By `DCAG.AlgebraicGeometry.PolyChart.chartIso` those two factors are the standard
-chart rings of the two projective spaces, so this is the comparison the chart-by-chart
-identification of `Proj` of the Segre product with a product of projective spaces needs. -/
-public noncomputable def segreChartTensorIso :
+/-- The degree-zero homogeneous localisation of the Segre product at `x_i y_j` is the tensor product
+over `R` of the polynomial ring on the remaining `x` indices and that on the remaining `y` indices.
+-/
+noncomputable def segreChartTensorIso :
     HomogeneousLocalization.Away
         (DCAG.RingTheory.SegreProduct.grading R X Y) (genSub R X Y (i, j)) ≃+*
       TensorProduct R (MvPolynomial {k : X // k ≠ i} R) (MvPolynomial {l : Y // l ≠ j} R) :=
@@ -539,5 +458,3 @@ public noncomputable def segreChartTensorIso :
 end Away3
 
 end DCAG.AlgebraicGeometry.SegreChartRing
-
-end

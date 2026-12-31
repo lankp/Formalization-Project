@@ -2,34 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorMate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
+public import Preliminaries.MoreOnAlgebra.Dualizing.BaseChangeComparison
 
 /-!
 # The derived-Hom base-change map is the mate of a tensor comparison
 
-Let `f : R → A` be a homomorphism of commutative rings and let `F : D(R) ⥤ D(A)` be a model of
-derived extension of scalars. The derived-Hom base-change map of Stacks 0E1X is a morphism
-
-`F(RHom_R(L, K)) ⟶ RHom_A(F L, F K)`
-
-in `D(A)`. This file exhibits it as the mate, under the tensor--Hom adjunctions of Stacks 0A63
-over `R` and over `A`, of a *lax monoidal structure map* for `F`
-
-`μ_{X,Y} : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)`,
-
-and records the equation that identifies the two. That equation is what makes the base-change map
-computable: it rewrites `RHom`-base change as a tensor comparison followed by evaluation, which is
-the form needed to attack the one remaining commuting square of Stacks 0E2A
-(the `hComparison` hypothesis of
-`Dualizing.isIso_derivedHomBaseChange_app_of_isPerfect_of_mateSquare`).
-
-The construction is carried out for an arbitrary adjunction and an arbitrary comparison of
-internal-Hom bifunctors, and then specialized; the general statements are the ones that carry the
-mathematics.
+Let `f : R → A` be a homomorphism of commutative rings and `F : D(R) ⥤ D(A)` a model of derived
+extension of scalars.  The base-change map `F (RHom_R(L, K)) ⟶ RHom_A(F L, F K)` of Stacks 0E1X is
+the mate of a lax monoidal structure map `F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)`, under the tensor-Hom
+adjunctions of Stacks 0A63.
 
 ## Main definitions
 
@@ -56,42 +43,6 @@ mathematics.
 * `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMate_naturality` — the lax tensor
   comparison is natural in both variables.
 * `Dualizing.derivedTensorBaseChange_naturality` — `μ` is natural in both variables.
-
-## Implementation notes
-
-`μ` is *not* built from the monoidality of derived base change of Stacks 068I
-(`CochainComplex.DerivedTensor.derivedExtensionScalarsTensorIso`). That statement is phrased for
-`CochainComplex.DerivedTensor.DerivedTensorProductGeneral` data, of which the library has no
-instance at independent ring and module universes, whereas the tensor bifunctor of Stacks 0A63 is
-`DCAG.DerivedHom.DerivedHomAdjunction.transport`ed along `uliftDerivedEquivalence`; the two
-vocabularies are still unbridged. Instead `μ` is obtained from data that *is* available at these
-universes: the coevaluation of Stacks 0A63 over `R`, the unit of the adjunction of Stacks 0GMT,
-and the change-of-rings isomorphism of Stacks 0E1W — the last two packaged as
-`DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChangeMate`. Concretely `μ_{X,Y}` is the
-  transpose over `A` of the
-transpose over `f` of
-
-`X ⟶ RHom_R(Y, X ⊗ᴸ_R Y) ⟶ Res RHom_A(F Y, F(X ⊗ᴸ_R Y))`.
-
-So `μ` is canonical.  It is also invertible:
-`StacksFrontier.RingTheory.Dualizing.BaseChangeComparison.TensorBaseChangeStrong` proves `μ`
-invertible outright — `Dualizing.isIso_derivedTensorBaseChange`, with
-`Dualizing.derivedTensorBaseChangeSection` as an explicit two-sided inverse — with no appeal to
-Stacks 068I and no K-flat representative; its only input is that the change-of-rings isomorphism
-of Stacks 0E1W is an isomorphism, which it is unconditionally.  What a bridge to Stacks 068I would
-still buy is a *chain-level value* for `μ`, not its invertibility.
-
-The internal-Hom bifunctor of `DCAG.DerivedHom.derivedHomAdjunctionOverRing` is
-`DCAG.DerivedHom.ScalarTransportedInternalHom.hom` on the nose
-(`Dualizing.derivedHomAdjunctionOverRing_hom_eq`), which is what lets the statements below mix the
-0A63 vocabulary with the 0E1W/0E1X one with no comparison map. The module universe is taken above
-both ring universes, as it is in `DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange`.
-
-The abstract counterpart `DCAG.DerivedHom.ExtensionOfScalars.internalHomBaseChange` — the mate of
-`DCAG.DerivedHom.ExtensionOfScalars.tensorLeftComparison` for a lax monoidal functor between
-  closed monoidal categories —
-is not usable here: `D(R)` carries no `MonoidalCategory` instance in these universes, which is the
-whole reason the tensor--Hom adjunction of Stacks 0A63 is a bundled datum rather than a typeclass.
 
 ## References
 
@@ -123,9 +74,7 @@ noncomputable def tensorHomUnit (K L : DerivedCategory (ModuleCat.{v} R)) :
     K ⟶ d.hom.obj (Opposite.op L, d.tensor.obj (K, L)) :=
   (d.homEquiv K L (d.tensor.obj (K, L))).symm (𝟙 _)
 
-/-- The triangle identity of the tensor--Hom adjunction, read in the raw bifunctor spelling:
-coevaluation out of `RHom(L, M)`, followed by `RHom(L, -)` applied to evaluation, is the
-identity. -/
+/-- Coevaluation at `RHom(L, M)`, followed by `RHom(L, -)` of evaluation, is the identity. -/
 @[reassoc]
 theorem tensorHomUnit_comp_map_evaluation (L M : DerivedCategory (ModuleCat.{v} R)) :
     d.tensorHomUnit (d.hom.obj (Opposite.op L, M)) L ≫
@@ -184,7 +133,7 @@ noncomputable def laxTensorOfHomMate (X Y : DerivedCategory (ModuleCat.{v} R)) :
     ((a.homEquiv X (d'.hom.obj (Opposite.op (F.obj Y), F.obj (d.tensor.obj (X, Y))))).symm
       (d.tensorHomUnit X Y ≫ m.app (Opposite.op Y, d.tensor.obj (X, Y))))
 
-/-- **The mate identity.** The transpose along `a` of the component of `m` at `(L, K)` — i.e. the
+/-- The mate identity. The transpose along `a` of the component of `m` at `(L, K)` — i.e. the
 induced comparison `F (RHom(L, K)) ⟶ RHom(F L, F K)` — becomes, after transposing over `A`, the
 lax tensor comparison followed by `F` applied to evaluation. -/
 theorem homEquiv_laxTensorOfHomMate (L K : DerivedCategory (ModuleCat.{v} R)) :
@@ -212,8 +161,8 @@ theorem homEquiv_laxTensorOfHomMate (L K : DerivedCategory (ModuleCat.{v} R)) :
     simp only [CategoryTheory.Functor.map_id, Functor.op_map, unop_id, op_id] at hn
     rw [Category.assoc, hn, ← Category.assoc, d.tensorHomUnit_comp_map_evaluation,
       Category.id_comp]
-  rw [hkey, d'.homEquiv_naturality_right]
-  rfl
+  rw [hkey]
+  exact d'.homEquiv_naturality_right ..
 
 /-- The lax tensor comparison is natural in both variables. -/
 @[reassoc]
@@ -277,15 +226,9 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
   [F.IsLeftDerivedFunctor comparison
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
-/-- **The lax monoidal structure map of derived base change**, in the tensor vocabulary of
+/-- The lax monoidal structure map of derived base change, in the tensor vocabulary of
 Stacks 0A63: the canonical morphism `F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` for a model `F` of derived
-extension of scalars along `f : R → A`.
-
-It is `DCAG.DerivedHom.DerivedHomAdjunction.laxTensorOfHomMate` for the adjunction of
-Stacks 0GMT and the change-of-rings comparison
-  `DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChangeMate` of
-Stacks 0E1W, so it takes no monoidality input: concretely it is the transpose over `A` of the
-transpose along `f` of the coevaluation `X ⟶ RHom_R(Y, X ⊗ᴸ_R Y)` followed by that comparison. -/
+extension of scalars along `f : R → A`. -/
 noncomputable def derivedTensorBaseChange
     (X Y : DerivedCategory (ModuleCat.{max uR uA uM} R)) :
     (derivedHomAdjunctionOverRing.{uA, max uR uA uM, max uR uA uM + 1} A).tensor.obj
@@ -326,5 +269,3 @@ noncomputable def derivedTensorBaseChangeSquare
     (DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChangeMate.{uR, uA, uM} f F comparison) Y
 
 end Dualizing
-
-end

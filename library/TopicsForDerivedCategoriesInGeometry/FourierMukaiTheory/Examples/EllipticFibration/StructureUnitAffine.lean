@@ -5,12 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.HigherDirectImageAffineBase
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardQcqs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SingleCounitCompatibleOfAffine
 public import Preliminaries.Categories.Adjunction.UnitIso
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.LerayGlobalSectionsOfToposHomDerivedPullback
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.MorphismsToDirectImageOfKInjective
 public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleAcyclic
 public import SchemeTheory.CohomologyOfSchemes.DerivedSections
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.EndGlobalFunctions
@@ -58,8 +60,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 6000] hasInjectiveResolutions_modules
 attribute [local instance] abelianRepresentedStructureRingSheafAlong
   enoughInjectives_representedModules
@@ -131,7 +131,7 @@ theorem isIso_modulePushforwardSingleToDerived_app {X Y : AlgebraicSpaces B S hS
     (derivedModulePushforwardUnit B S hS g)
     (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
   have : (derivedModulePushforward B S hS g).IsTriangulated :=
-    DCAG.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
+    DCAG.Injectives.rightDerivedFunctor_isTriangulated
       (modulePushforward B S hS g) _ (derivedModulePushforwardUnit B S hS g)
   have e := NatTrans.congr_app (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS g _
     (derivedModulePushforwardUnit B S hS g)) M
@@ -173,9 +173,10 @@ theorem isIso_pull_map_structureMap_comp_counit {X Y : AlgebraicSpaces B S hS} (
         (smallEtaleToposPushforwardSingleUnit B S hS g).app (SheafOfModules.unit _))
     _ (𝟙 _) ((smallEtaleToposPushforwardSingleUnit B S hS g).app (SheafOfModules.unit _))
     (congrArg (_ ≫ ·) (Category.id_comp _).symm) rfl (by simp) rfl
-  have hc := DerivedPullbackOfToposHom.isIso_derivedPullbackComparison_app_single_unit
+  have hc := LerayOfToposHom.isIso_derivedPullbackComparison_app_single_unit
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS g)
+  rw [pullPushAdj_eq]
   refine IsIso.of_eq hv ?_
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ (Functor.map_isIso _ _) (@IsIso.comp_isIso _ _ _ _ _ _ _
     (@IsIso.comp_isIso _ _ _ _ _ _ _ (Functor.map_isIso _ _) (@IsIso.comp_isIso _ _ _ _ _ _ _ hc

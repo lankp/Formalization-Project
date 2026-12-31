@@ -5,17 +5,24 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePerfectGenerator
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.Duality.CompactGeneration.QcqsPerfectGenerator
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AmpleNonvanishing.TwistOrthogonalVanishing
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CompactPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.FlatPullbackTensorSingle
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectIsCompactCover
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTensorSingle
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerived.DirectSums
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerived.QcqsPerfectIsCompact
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackBraided
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorExact
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasicoherentWeakSerre
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AnyModelRightAdjoint.QcqsRightAdjointAnyModel
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleCoproduct
+public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroShift
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonGeneration
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
 public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.AmpleEmbedding
 public import SchemeTheory.CohomologyOfSchemes.AmpleNonvanishing.InvertibleTwistDerived
 public import SchemeTheory.PropertiesOfSchemes.AmpleLocalGeneration.FromExtension
@@ -114,9 +121,10 @@ noncomputable def tensorPowQCohSmallTensorIso (a : ℤ) :
 /-- The objects `ℒ^a[0]` are compact. -/
 theorem isCompactObject_tensorPowQCohSmall [CompactSpace X] [QuasiSeparatedSpace X] (a : ℤ) :
     IsCompactObject.{u} (tensorPowQCohSmall L a) :=
-  DCAG.Duality.PerfectCompact.isCompactObject_of_isPerfect X _
-    (isPerfect_singleFunctor_of_isFiniteLocallyFree X _
-      (DCAG.Algebraization.isFiniteLocallyFree_tensorPowModule L a))
+  DCAG.Duality.QcqsPerfect.isCompactObject_of_isPerfect X _
+    ((DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSpace _).2
+      (isPerfect_singleFunctor_of_isFiniteLocallyFree X _
+        (DCAG.Algebraization.isFiniteLocallyFree_tensorPowModule L a)))
 
 /-- The powers `ℒ^{-l}` with `l ≥ N` detect zero in `D_QCoh(𝒪_X)`. -/
 theorem isWeakTriangulatedGenerator_tensorPowQCohSmall_neg [CompactSpace X] [QuasiSeparatedSpace X]
@@ -165,9 +173,10 @@ theorem isWeakTriangulatedGenerator_tensorPowQCohSmall [CompactSpace X] [QuasiSe
       PreservesColimitsOfShape (Discrete J) (tensorRight M) :=
     preservesColimitsOfShape_of_natIso (quasiCoherentTensorRightIso M)
   exact ObjectProperty.isWeakTriangulatedGenerator_of_tensorObj_iso_tensorUnit.{u}
-    (DCAG.Duality.PerfectCompact.isCompactObject_of_isPerfect X
+    (DCAG.Duality.QcqsPerfect.isCompactObject_of_isPerfect X
       (DerivedPushforward.derivedStructureSheaf X)
-      (isPerfect_singleFunctor_of_isFiniteLocallyFree X _ (isFiniteLocallyFree_unit X))) _ _
+      ((DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSpace _).2
+        (isPerfect_singleFunctor_of_isFiniteLocallyFree X _ (isFiniteLocallyFree_unit X)))) _ _
     (fun l ↦ tensorPowQCohSmallTensorIso L (N + l.down))
     (ObjectProperty.localizingClosure_ofObj_eq_top.{u} _
       (fun _ ↦ isCompactObject_tensorPowQCohSmall L _)
@@ -196,7 +205,7 @@ instance locallySmall_quasiCoherentDerivedCategory :
     LocallySmall.{u} (quasiCoherentDerivedCategory X) := by
   have := SheafOfModules.isGrothendieckAbelianU.{u, u, u} X.ringCatSheaf
   have : LocallySmall.{u} (DerivedCategory X.Modules) :=
-    DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory X.Modules
+    DerivedCategory.locallySmall_of_isGrothendieckAbelian X.Modules
   exact locallySmall_of_faithful (ObjectProperty.ι _)
 
 /-- The powers `ℒ^l` with `l ≥ N` detect zero in `D_QCoh(𝒪_X)`. -/

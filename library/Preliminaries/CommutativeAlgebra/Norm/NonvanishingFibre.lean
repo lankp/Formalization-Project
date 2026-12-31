@@ -2,44 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Norm/NonvanishingFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.RingTheory.TensorProduct.Finite
 public import Preliminaries.CommutativeAlgebra.Norm.Projective
 
 /-!
-# Where the norm of a finite projective algebra vanishes
-
-Let `A` be a commutative `R`-algebra which is finite and projective as an `R`-module, and let
-`a : A`. The norm `Algebra.projectiveNorm R a` lies in a prime `p` of `R` exactly when `a` lies
-in some prime of `A` lying over `p`. Geometrically: the vanishing locus of the norm of a function
-is the set of points of `Spec R` over which the function vanishes somewhere on the fibre.
-
-## Main definitions
-
-No new definitions are introduced.
+# The zeros of the norm of a finite projective algebra
 
 ## Main results
 
-* `Algebra.projectiveNorm_mem_iff_exists_comap_eq` is the equivalence.
-
-## Implementation notes
-
-Both directions are read off the fibre algebra `κ(p) ⊗_R A` over the residue field of `p`, using
-that the norm commutes with base change (`Algebra.projectiveNorm_baseChange`) and that the
-kernel of `R ⟶ κ(p)` is `p` (`Ideal.ker_algebraMap_residueField`).
-
-The direction producing a prime of `A` needs no determinant theory beyond multiplicativity: if
-`1 ⊗ a` were a unit in the fibre algebra its norm would be a unit, so a vanishing norm makes
-`1 ⊗ a` a nonunit, and a nonunit lies in a maximal ideal. The contraction of that maximal ideal
-along `A ⟶ κ(p) ⊗_R A` lies over `p` because a nonzero element of `κ(p)` becomes a unit in the
-fibre algebra and so escapes every proper ideal.
-
-The other direction is `Algebra.projectiveNorm_eq_zero_of_field_hom` applied to the residue
-fields of the two primes, joined by `Ideal.ResidueField.map`.
+* `Algebra.projectiveNorm_mem_iff_exists_comap_eq`: let `A` be an `R`-algebra that is finite
+  projective as a module, and `a ∈ A`. The norm of `a` lies in a prime `p` of `R` if and only if `a`
+  lies in a prime of `A` over `p`.
 
 ## References
 
@@ -63,9 +40,41 @@ private theorem notMem_of_ne_zero_algebraMap_tensor (p : PrimeSpectrum R)
     (hc : c ≠ 0) : algebraMap p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] A) c ∉ m :=
   fun hmem ↦ hm (Ideal.eq_top_of_isUnit_mem m hmem ((isUnit_iff_ne_zero.mpr hc).map _))
 
-/-- **The vanishing locus of a norm.** For a finite projective `R`-algebra `A` and `a : A`, the
-norm of `a` lies in a prime `p` of `R` exactly when `a` lies in some prime of `A` lying over
-`p`. -/
+private theorem exists_comap_eq_and_mem_of_projectiveNorm_eq_zero [Module.Finite R A]
+    [Module.Projective R A] (p : PrimeSpectrum R) (a : A)
+    (hzero : projectiveNorm p.asIdeal.ResidueField ((1 : p.asIdeal.ResidueField) ⊗ₜ[R] a) = 0) :
+    ∃ q, PrimeSpectrum.comap (algebraMap R A) q = p ∧ a ∈ q.asIdeal := by
+  have hnotunit : ¬ IsUnit ((1 : p.asIdeal.ResidueField) ⊗ₜ[R] a) := fun hu ↦
+    zero_ne_one (isUnit_zero_iff.mp (hzero ▸ hu.map (projectiveNorm _)))
+  obtain ⟨m, hmmax, hle⟩ := Ideal.exists_le_maximal
+    (Ideal.span {(1 : p.asIdeal.ResidueField) ⊗ₜ[R] a})
+    fun h ↦ hnotunit (Ideal.span_singleton_eq_top.mp h)
+  have hxm : (1 : p.asIdeal.ResidueField) ⊗ₜ[R] a ∈ m :=
+    hle (Ideal.mem_span_singleton_self _)
+  have := hmmax.isPrime
+  let φ : A →+* p.asIdeal.ResidueField ⊗[R] A :=
+    (Algebra.TensorProduct.includeRight : A →ₐ[R] p.asIdeal.ResidueField ⊗[R] A).toRingHom
+  refine ⟨⟨m.comap φ, inferInstance⟩, PrimeSpectrum.ext ?_, hxm⟩
+  rw [PrimeSpectrum.comap_asIdeal, Ideal.comap_comap]
+  refine Ideal.ext fun r ↦ ?_
+  have hφ : (φ.comp (algebraMap R A)) r =
+      algebraMap p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] A)
+        (algebraMap R p.asIdeal.ResidueField r) := by
+    rw [← IsScalarTower.algebraMap_apply R p.asIdeal.ResidueField]
+    exact (Algebra.TensorProduct.includeRight :
+      A →ₐ[R] p.asIdeal.ResidueField ⊗[R] A).commutes r
+  rw [Ideal.mem_comap, hφ]
+  constructor
+  · intro hmem'
+    by_contra hne
+    exact notMem_of_ne_zero_algebraMap_tensor p hmmax.ne_top
+      (fun h ↦ hne (Ideal.algebraMap_residueField_eq_zero.mp h)) hmem'
+  · intro hr
+    rw [Ideal.algebraMap_residueField_eq_zero.mpr hr, map_zero]
+    exact m.zero_mem
+
+/-- For a finite projective `R`-algebra `A` and `a : A`, the norm of `a` lies in a prime `p` of `R`
+exactly when `a` lies in some prime of `A` lying over `p`. -/
 theorem projectiveNorm_mem_iff_exists_comap_eq [Module.Finite R A] [Module.Projective R A]
     (p : PrimeSpectrum R) (a : A) :
     projectiveNorm R a ∈ p.asIdeal ↔
@@ -76,34 +85,7 @@ theorem projectiveNorm_mem_iff_exists_comap_eq [Module.Finite R A] [Module.Proje
         ((1 : p.asIdeal.ResidueField) ⊗ₜ[R] a) = 0 := by
       rw [projectiveNorm_baseChange R a]
       exact Ideal.algebraMap_residueField_eq_zero.mpr hmem
-    have hnotunit : ¬ IsUnit ((1 : p.asIdeal.ResidueField) ⊗ₜ[R] a) := fun hu ↦
-      zero_ne_one (isUnit_zero_iff.mp (hzero ▸ hu.map (projectiveNorm _)))
-    obtain ⟨m, hmmax, hle⟩ := Ideal.exists_le_maximal
-      (Ideal.span {(1 : p.asIdeal.ResidueField) ⊗ₜ[R] a})
-      fun h ↦ hnotunit (Ideal.span_singleton_eq_top.mp h)
-    have hxm : (1 : p.asIdeal.ResidueField) ⊗ₜ[R] a ∈ m :=
-      hle (Ideal.mem_span_singleton_self _)
-    have := hmmax.isPrime
-    let φ : A →+* p.asIdeal.ResidueField ⊗[R] A :=
-      (Algebra.TensorProduct.includeRight : A →ₐ[R] p.asIdeal.ResidueField ⊗[R] A).toRingHom
-    refine ⟨⟨m.comap φ, inferInstance⟩, PrimeSpectrum.ext ?_, hxm⟩
-    rw [PrimeSpectrum.comap_asIdeal, Ideal.comap_comap]
-    refine Ideal.ext fun r ↦ ?_
-    have hφ : (φ.comp (algebraMap R A)) r =
-        algebraMap p.asIdeal.ResidueField (p.asIdeal.ResidueField ⊗[R] A)
-          (algebraMap R p.asIdeal.ResidueField r) := by
-      rw [← IsScalarTower.algebraMap_apply R p.asIdeal.ResidueField]
-      exact (Algebra.TensorProduct.includeRight :
-        A →ₐ[R] p.asIdeal.ResidueField ⊗[R] A).commutes r
-    rw [Ideal.mem_comap, hφ]
-    constructor
-    · intro hmem'
-      by_contra hne
-      exact notMem_of_ne_zero_algebraMap_tensor p hmmax.ne_top
-        (fun h ↦ hne (Ideal.algebraMap_residueField_eq_zero.mp h)) hmem'
-    · intro hr
-      rw [Ideal.algebraMap_residueField_eq_zero.mpr hr, map_zero]
-      exact m.zero_mem
+    exact exists_comap_eq_and_mem_of_projectiveNorm_eq_zero p a hzero
   · rintro ⟨q, hq, ha⟩
     have hcomap : p.asIdeal = q.asIdeal.comap (algebraMap R A) := by rw [← hq]; rfl
     have hsq : (algebraMap A q.asIdeal.ResidueField).comp (algebraMap R A) =
@@ -117,5 +99,3 @@ theorem projectiveNorm_mem_iff_exists_comap_eq [Module.Finite R A] [Module.Proje
         (Ideal.algebraMap_residueField_eq_zero.mpr ha))
 
 end Algebra
-
-end

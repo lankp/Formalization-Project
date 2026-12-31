@@ -2,64 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ChartTransNonNested/TwistCocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.PushforwardCocycle
-public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.NestedCocycleReduction
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.TwistCocycleSections
-public import SchemeTheory.ConstructionsOfSchemes.NestedCocycleReduction.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.DegreeSection
 
 /-!
-# The nested cocycle from the cocycle for Tag 01NO's twist isomorphism
+# The cocycle condition for the direct images of the twists
 
-`DCAG.AlgebraicGeometry.ChartTransRelativeProj.isNestedCocycle_of_pushNested_comp` reduces
-`IsNestedCocycle A n` — the one hypothesis the glued twist of Tag 01NR, and hence the twist
-`𝒪_{𝐏(E)}(1)` of Tag 01VM, is conditional on — to the single equation
-
-`pushNested A W' U ≫ pushNested A W W' = pushNested A W U`
-
-between morphisms of sheaves of modules on the relative Proj. This file reduces **that** to the
-cocycle condition on Tag 01NO's canonical twist isomorphism
-`DCAG.AlgebraicGeometry.ProjInclusionTwist.projInclusionTwistIso` alone, which is the third
-assertion of Stacks Tag 01MZ and the only mathematics left in the chain: no pushforward, no chart,
-no open of the relative Proj and no section occurs in it.
+Let `A` be a quasi-coherent graded algebra over a scheme `S` and `W ⊆ W' ⊆ U` affine opens. If the
+isomorphisms of the pullbacks of `𝒪(n)` between `Proj A(U)`, `Proj A(W')` and `Proj A(W)` satisfy
+the cocycle condition, so do the morphisms between the direct images on the relative `Proj`.
 
 ## Main results
 
-* `…ChartTransRelativeProj.projInclusionMap_comp'`: Tag 01NP's transitivity of the transition
-  morphisms, with the containment of the outer pair of affine opens a free argument.
-* `…ChartTransRelativeProj.pushNested_comp_aux`: the composition law for the two factors
-  separately, which is `…PushforwardCocycle.pushComparison_comp_of` at the chart data.
-* `…ChartTransRelativeProj.pushNested_comp_of`: **the equation the reduction asks for.** Its one
-  hypothesis is the cocycle condition on Tag 01NO's canonical twist isomorphisms, in which no
-  pushforward, no chart, no open of the relative Proj and no section occurs — the third assertion
-  of Stacks Tag 01MZ for the restriction maps of a quasi-coherent graded algebra.
-
-## Implementation notes
-
-**No reducibility attribute is set here, and that is what makes the file possible.** The sibling
-files in this directory open with
-`attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj`. With those
-attributes the single step `pushNested = pushNestedUnit ≫ pushNestedTail.hom` exceeds the
-**kernel's** deterministic timeout; without them it checks in about seventy-five seconds.
-
-**Each identification is a separate declaration, and the comparison is never identified in one
-step.** Asking for `pushNested A W U h hW hU n = pushComparison …` by `rfl` exceeds the
-elaborator's budget however the reducibility attributes are set, so the unit factor, the tail and
-their composite are identified separately —
-`DCAG.AlgebraicGeometry.ChartTransRelativeProj.pushNestedUnit_app_apply` and `pushNestedTail_eq`
-from the sibling `TwistCocycleSections.lean` for the first two, and
-`DCAG.AlgebraicGeometry.NestedCocycleReduction.pushNested_eq` for the third. For the same
-reason `pushNested_comp_aux` is split off from `pushNested_comp_of`: the
-application of `…PushforwardCocycle.pushComparison_comp_of`, with its twenty-six explicit
-arguments at this instance, needs a heartbeat budget of its own.
-
-Every containment proof is a free argument, as in `IsNestedCocycle`. `projInclusionMap_comp'`
-exists only to restate Tag 01NP's transitivity with the containment of the outer pair free; the
-two statements are definitionally equal by proof irrelevance.
+* `pushNested_comp_of`: if the isomorphisms of the twists satisfy the cocycle condition, so do the
+  morphisms between their direct images.
 
 ## References
 
@@ -67,22 +26,6 @@ two statements are definitionally equal by proof irrelevance.
 * [Stacks Project, Tag 01NO](https://stacks.math.columbia.edu/tag/01NO)
 * [Stacks Project, Tag 01NP](https://stacks.math.columbia.edu/tag/01NP)
 * [Stacks Project, Tag 01NR](https://stacks.math.columbia.edu/tag/01NR)
-
-## Not done here
-
-No tag is claimed. The cocycle condition on Tag 01NO's twist isomorphisms is a hypothesis of
-`pushNested_comp_of`; it is Tag 01MZ's third assertion for the restriction maps of a
-quasi-coherent graded algebra, and it is not proved in this file.
-
-The hypothesis is **not** packaged as a named predicate quantified over all triples of nested
-affine opens: a declaration whose hypothesis is such a predicate, or
-which feeds `pushNested_comp_of` into
-`DCAG.AlgebraicGeometry.ChartTransRelativeProj.isNestedCocycle_of_pushNested_comp`, exceeds the
-elaborator's deterministic budget at `whnf` in each of five spellings, including the predicate
-as a `def` and as an `abbrev`, the application in term mode and after `intro`, and the triple
-supplied before and after the degree. A consumer wanting `IsNestedCocycle A n` should therefore
-apply `isNestedCocycle_of_pushNested_comp` to a `fun` built from `pushNested_comp_of` at its own
-call site, where the surrounding declaration is small.
 -/
 
 @[expose] public noncomputable section
@@ -96,100 +39,62 @@ open DCAG.AlgebraicGeometry.PushforwardCocycle
 
 namespace DCAG.AlgebraicGeometry.ChartTransRelativeProj
 
-open DCAG.AlgebraicGeometry.NestedCocycleReduction (pushNested_eq)
+universe u w
 
-universe u
+/-- Let `α ≫ β = γ`. If `ψβ : β^* M ⟶ N'`, `ψα : α^* N' ⟶ N` and `ψγ : γ^* M ⟶ N` satisfy the
+cocycle condition, so do the morphisms between the direct images on `Z` which their adjoints define.
+-/
+theorem map_transpose_comp_of_cocycle {X X' Y Z : Scheme.{u}} (cY : Y ⟶ Z) (cX' : X' ⟶ Z)
+    (cX : X ⟶ Z) (α : X ⟶ X') (β : X' ⟶ Y) (γ : X ⟶ Y) (hγ : α ≫ β = γ) (hβ : β ≫ cY = cX')
+    (hα : α ≫ cX' = cX) (hc : γ ≫ cY = cX) {M : Y.Modules} {N' : X'.Modules} {N : X.Modules}
+    (ψβ : (Scheme.Modules.pullback β).obj M ⟶ N') (ψα : (Scheme.Modules.pullback α).obj N' ⟶ N)
+    (ψγ : (Scheme.Modules.pullback γ).obj M ⟶ N)
+    (hcoc : (Scheme.Modules.pullbackCongr hγ).inv.app M ≫
+        (Scheme.Modules.pullbackComp α β).inv.app M ≫
+        (Scheme.Modules.pullback α).map ψβ ≫ ψα = ψγ) :
+    ((Scheme.Modules.pushforward cY).map (transpose β M ψβ) ≫ pushforwardCompCongr β cY hβ N') ≫
+        ((Scheme.Modules.pushforward cX').map (transpose α N' ψα) ≫
+          pushforwardCompCongr α cX' hα N) =
+      (Scheme.Modules.pushforward cY).map (transpose γ M ψγ) ≫ pushforwardCompCongr γ cY hc N := by
+  refine comp_of_transpose_cocycle cY cX' cX α β γ hγ hβ hα hc M N' N _ _ _ ?_
+  refine Eq.trans (whisker_eq _ (whisker_eq _ ?_)) (transpose_cocycle α β γ hγ M _ _ ψβ ψα ψγ hcoc)
+  exact Scheme.Modules.hom_ext _ _ fun _ ↦ rfl
+
+/-- The cocycle condition for the direct images, for the twists on spectra of graded rings. -/
+private theorem map_transpose_comp_of_cocycle_twistingSheaf {R R' R'' : Type u} {σ σ' σ'' : Type w}
+    [CommRing R] [CommRing R'] [CommRing R''] [SetLike σ R] [AddSubgroupClass σ R] [SetLike σ' R']
+    [AddSubgroupClass σ' R'] [SetLike σ'' R''] [AddSubgroupClass σ'' R'']
+    (𝒜 : ℕ → σ) (ℬ : ℕ → σ') (𝒞 : ℕ → σ'') [GradedRing 𝒜] [GradedRing ℬ] [GradedRing 𝒞]
+    {Z : Scheme.{u}} (cY : AlgebraicGeometry.Proj 𝒜 ⟶ Z) (cX' : AlgebraicGeometry.Proj ℬ ⟶ Z)
+    (cX : AlgebraicGeometry.Proj 𝒞 ⟶ Z) (α : AlgebraicGeometry.Proj 𝒞 ⟶ AlgebraicGeometry.Proj ℬ)
+    (β : AlgebraicGeometry.Proj ℬ ⟶ AlgebraicGeometry.Proj 𝒜)
+    (γ : AlgebraicGeometry.Proj 𝒞 ⟶ AlgebraicGeometry.Proj 𝒜) (hγ : α ≫ β = γ) (hβ : β ≫ cY = cX')
+    (hα : α ≫ cX' = cX) (hc : γ ≫ cY = cX) (n : ℤ)
+    (ψβ : (Scheme.Modules.pullback β).obj (twistingSheaf 𝒜 n) ≅ twistingSheaf ℬ n)
+    (ψα : (Scheme.Modules.pullback α).obj (twistingSheaf ℬ n) ≅ twistingSheaf 𝒞 n)
+    (ψγ : (Scheme.Modules.pullback γ).obj (twistingSheaf 𝒜 n) ≅ twistingSheaf 𝒞 n)
+    (hcoc : (Scheme.Modules.pullbackCongr hγ).inv.app (twistingSheaf 𝒜 n) ≫
+        (Scheme.Modules.pullbackComp α β).inv.app (twistingSheaf 𝒜 n) ≫
+        (Scheme.Modules.pullback α).map ψβ.hom ≫ ψα.hom = ψγ.hom) :
+    ((Scheme.Modules.pushforward cY).map (transpose β (twistingSheaf 𝒜 n) ψβ.hom) ≫
+          pushforwardCompCongr β cY hβ (twistingSheaf ℬ n)) ≫
+        ((Scheme.Modules.pushforward cX').map (transpose α (twistingSheaf ℬ n) ψα.hom) ≫
+          pushforwardCompCongr α cX' hα (twistingSheaf 𝒞 n)) =
+      (Scheme.Modules.pushforward cY).map (transpose γ (twistingSheaf 𝒜 n) ψγ.hom) ≫
+        pushforwardCompCongr γ cY hc (twistingSheaf 𝒞 n) :=
+  map_transpose_comp_of_cocycle cY cX' cX α β γ hγ hβ hα hc _ _ _ hcoc
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
-/-! ### Tag 01NO's comparison as the variable-level pushed-forward comparison -/
+/-! ### The cocycle condition -/
 
-section Nested
-
-variable (W U : S.Opens) (h : W ≤ U) (hW : IsAffineOpen W) (hU : IsAffineOpen U) (n : ℤ)
-
-end Nested
-
-/-! ### The cocycle condition on Tag 01NO's twist isomorphism -/
-
-/-- **Tag 01NP's transitivity of the transition morphisms**, with the containment of the outer
-pair of affine opens a free argument. Definitionally the same statement as
-`DCAG.AlgebraicGeometry.RelativeProjTwistGlue.projInclusionMap_comp`, by proof irrelevance. -/
-public theorem projInclusionMap_comp' (W W' U : S.Opens) (hWW' : W ≤ W') (hW'U : W' ≤ U)
-    (hWU : W ≤ U) (hW : IsAffineOpen W) (hW' : IsAffineOpen W') (hU : IsAffineOpen U) :
-    projInclusionMap A W W' hWW' hW hW' ≫ projInclusionMap A W' U hW'U hW' hU
-      = projInclusionMap A W U hWU hW hU :=
-  RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU
-
-/-- **The equation the nested cocycle reduces to, from the cocycle for Tag 01NO's twist
-isomorphism.** The three pushed-forward comparisons compose because the three twist isomorphisms
-do; every structural factor is handled at the level of variables in
-`library/SchemeTheory/ConstructionsOfSchemes/ChartTransNonNested/PushforwardCocycle.lean`. -/
-public theorem pushNested_comp_aux (n : ℤ) (W W' U : S.Opens)
+/-- If the isomorphisms of the twists satisfy the cocycle condition, so do the morphisms between
+their direct images. -/
+theorem pushNested_comp_of (n : ℤ) (W W' U : S.Opens)
     (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) (hW : IsAffineOpen W) (hW' : IsAffineOpen W')
     (hU : IsAffineOpen U)
     (hcoc : (Scheme.Modules.pullbackCongr
-            (projInclusionMap_comp' A W W' U hWW' hW'U hWU hW hW' hU)).inv.app
-          (twistingSheaf (A.grading U) n) ≫
-        (Scheme.Modules.pullbackComp (projInclusionMap A W W' hWW' hW hW')
-            (projInclusionMap A W' U hW'U hW' hU)).inv.app
-          (twistingSheaf (A.grading U) n) ≫
-        (Scheme.Modules.pullback (projInclusionMap A W W' hWW' hW hW')).map
-          (ProjInclusionTwist.projInclusionTwistIso A W' U hW'U hW' hU n).hom ≫
-        (ProjInclusionTwist.projInclusionTwistIso A W W' hWW' hW hW' n).hom =
-      (ProjInclusionTwist.projInclusionTwistIso A W U hWU hW hU n).hom) :
-    (pushNestedUnit A W' U hW'U hW' hU n ≫ (pushNestedTail A W' U hW'U hW' hU n).hom) ≫
-        (pushNestedUnit A W W' hWW' hW hW' n ≫ (pushNestedTail A W W' hWW' hW hW' n).hom) =
-      pushNestedUnit A W U hWU hW hU n ≫ (pushNestedTail A W U hWU hW hU n).hom :=
-  pushComparison_comp_of ((relativeProj A).chart U hU)
-    ((relativeProj A).chart W' hW') ((relativeProj A).chart W hW)
-    (projInclusionMap A W W' hWW' hW hW') (projInclusionMap A W' U hW'U hW' hU)
-    (projInclusionMap A W U hWU hW hU)
-    (projInclusionMap_comp' A W W' U hWW' hW'U hWU hW hW' hU)
-    ((relativeProj A).chart_transition W' U hW'U hW' hU)
-    ((relativeProj A).chart_transition W W' hWW' hW hW')
-    ((relativeProj A).chart_transition W U hWU hW hU)
-    (twistingSheaf (A.grading U) n) (twistingSheaf (A.grading W') n)
-    (twistingSheaf (A.grading W) n)
-    (ProjInclusionTwist.projInclusionTwistIso A W' U hW'U hW' hU n)
-    (ProjInclusionTwist.projInclusionTwistIso A W W' hWW' hW hW' n)
-    (ProjInclusionTwist.projInclusionTwistIso A W U hWU hW hU n)
-    (pushNestedUnit A W' U hW'U hW' hU n) (pushNestedUnit A W W' hWW' hW hW' n)
-    (pushNestedUnit A W U hWU hW hU n)
-    (pushNestedTail A W' U hW'U hW' hU n) (pushNestedTail A W W' hWW' hW hW' n)
-    (pushNestedTail A W U hWU hW hU n)
-    (pushNestedUnit_app_apply A W' U hW'U hW' hU n)
-    (pushNestedUnit_app_apply A W W' hWW' hW hW' n)
-    (pushNestedUnit_app_apply A W U hWU hW hU n)
-    ((pushNestedTail_eq A W' U hW'U hW' hU n).trans
-      (pushComparisonTail_eq (projInclusionMap A W' U hW'U hW' hU)
-        ((relativeProj A).chart U hU)
-        ((relativeProj A).chart_transition W' U hW'U hW' hU)
-        (twistingSheaf (A.grading U) n) (twistingSheaf (A.grading W') n)
-        (ProjInclusionTwist.projInclusionTwistIso A W' U hW'U hW' hU n)).symm)
-    ((pushNestedTail_eq A W W' hWW' hW hW' n).trans
-      (pushComparisonTail_eq (projInclusionMap A W W' hWW' hW hW')
-        ((relativeProj A).chart W' hW')
-        ((relativeProj A).chart_transition W W' hWW' hW hW')
-        (twistingSheaf (A.grading W') n) (twistingSheaf (A.grading W) n)
-        (ProjInclusionTwist.projInclusionTwistIso A W W' hWW' hW hW' n)).symm)
-    ((pushNestedTail_eq A W U hWU hW hU n).trans
-      (pushComparisonTail_eq (projInclusionMap A W U hWU hW hU)
-        ((relativeProj A).chart U hU)
-        ((relativeProj A).chart_transition W U hWU hW hU)
-        (twistingSheaf (A.grading U) n) (twistingSheaf (A.grading W) n)
-        (ProjInclusionTwist.projInclusionTwistIso A W U hWU hW hU n)).symm)
-    hcoc
-
-/-- **The equation the nested cocycle reduces to, from the cocycle for Tag 01NO's twist
-isomorphism.** The three pushed-forward comparisons compose because the three twist isomorphisms
-do; every structural factor is handled at the level of variables in
-`library/SchemeTheory/ConstructionsOfSchemes/ChartTransNonNested/PushforwardCocycle.lean`. -/
-public theorem pushNested_comp_of (n : ℤ) (W W' U : S.Opens)
-    (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) (hW : IsAffineOpen W) (hW' : IsAffineOpen W')
-    (hU : IsAffineOpen U)
-    (hcoc : (Scheme.Modules.pullbackCongr
-            (projInclusionMap_comp' A W W' U hWW' hW'U hWU hW hW' hU)).inv.app
+            (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)).inv.app
           (twistingSheaf (A.grading U) n) ≫
         (Scheme.Modules.pullbackComp (projInclusionMap A W W' hWW' hW hW')
             (projInclusionMap A W' U hW'U hW' hU)).inv.app
@@ -200,11 +105,39 @@ public theorem pushNested_comp_of (n : ℤ) (W W' U : S.Opens)
       (ProjInclusionTwist.projInclusionTwistIso A W U hWU hW hU n).hom) :
     pushNested A W' U hW'U hW' hU n ≫ pushNested A W W' hWW' hW hW' n
       = pushNested A W U hWU hW hU n := by
-  refine Eq.trans (eq_whisker (pushNested_eq A W' U hW'U hW' hU n) _) ?_
-  refine Eq.trans (whisker_eq _
-    (pushNested_eq A W W' hWW' hW hW' n)) ?_
-  refine Eq.trans (pushNested_comp_aux A n W W' U hWW' hW'U hWU hW hW' hU hcoc) ?_
-  exact (pushNested_eq A W U hWU hW hU n).symm
+  obtain rfl : hWU = hWW'.trans hW'U := rfl
+  rw [pushNested_eq_transpose, pushNested_eq_transpose, pushNested_eq_transpose]
+  exact map_transpose_comp_of_cocycle_twistingSheaf (A.grading U) (A.grading W') (A.grading W)
+    ((relativeProj A).chart U hU) ((relativeProj A).chart W' hW') ((relativeProj A).chart W hW)
+    (projInclusionMap A W W' hWW' hW hW') (projInclusionMap A W' U hW'U hW' hU)
+    (projInclusionMap A W U (hWW'.trans hW'U) hW hU)
+    (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)
+    (projInclusionMap_comp_chart A W' U hW'U hW' hU)
+    (projInclusionMap_comp_chart A W W' hWW' hW hW')
+    (projInclusionMap_comp_chart A W U (hWW'.trans hW'U) hW hU) n
+    (ProjInclusionTwist.projInclusionTwistIso A W' U hW'U hW' hU n)
+    (ProjInclusionTwist.projInclusionTwistIso A W W' hWW' hW hW' n)
+    (ProjInclusionTwist.projInclusionTwistIso A W U (hWW'.trans hW'U) hW hU n) hcoc
+
+/-- For affine opens `W ⊆ W' ⊆ U`, the isomorphism `cmpNested` for `W ⊆ U` is the composite of those
+for `W' ⊆ U` and `W ⊆ W'` if this holds for the morphisms `pushNested`. -/
+theorem isComposite_cmpNested_of_pushNested_comp {S : Scheme.{u}} (A : SheafGradedAlgebra S)
+    (n : ℤ) (W W' U : S.Opens) (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U)
+    (hW : IsAffineOpen W) (hW' : IsAffineOpen W') (hU : IsAffineOpen U)
+    (h : pushNested A W' U hW'U hW' hU n ≫ pushNested A W W' hWW' hW hW' n
+      = pushNested A W U hWU hW hU n)
+    (V : (relativeProj A).scheme.Opens) (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W)
+    (hV' : V ≤ (relativeProj A).toBase ⁻¹ᵁ W') :
+    IsComposite (cmpNested A W' U hW'U hW' hU n) (cmpNested A W W' hWW' hW hW' n)
+      (cmpNested A W U hWU hW hU n) V hV hV' := by
+  intro s
+  refine Eq.trans (congrArg ((cmpNested A W W' hWW' hW hW' n).app V hV)
+    (cmpNested_app A W' U hW'U hW' hU n V hV' s)) ?_
+  refine Eq.trans (cmpNested_app A W W' hWW' hW hW' n V hV _) ?_
+  refine Eq.trans (PullbackUnit.comp_app_of (pushNested A W' U hW'U hW' hU n)
+    (pushNested A W W' hWW' hW hW' n) V rfl).symm ?_
+  refine Eq.trans (PullbackUnit.val_app_congr h (op V) s) ?_
+  exact (cmpNested_app A W U hWU hW hU n V hV s).symm
 
 end DCAG.AlgebraicGeometry.ChartTransRelativeProj
 

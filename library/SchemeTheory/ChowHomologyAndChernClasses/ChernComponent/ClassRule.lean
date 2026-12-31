@@ -7,20 +7,19 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernComponent.Trivialization
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.Invertible
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
 public import Mathlib.Topology.LocallyFinite
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
 public import Preliminaries.Topology.Dimension.Codimension
 public import Preliminaries.Topology.Dimension.SpecializingSurjection
-public import SchemeTheory.ChowHomologyAndChernClasses.Vocabulary
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
 public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import SchemeTheory.Divisors.Chow.Vocabulary.PrincipalCycle
 public import SchemeTheory.Divisors.Chow.GysinConstruction.ZeroScheme
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicCascade.Quasicoherent
 
 /-!
 # The first Chern class component rule of an invertible module
@@ -58,7 +57,7 @@ open DCAG.Divisors
 
 variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
   (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
 
 /-! ### Invertibility of pullbacks -/
 
@@ -66,13 +65,13 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 (Stacks, Tag 0B8L), with the structure sheaf of `X'` spelled as `Scheme.presheaf` and its sheaf
 condition as `Scheme.ringCatSheaf.2`. -/
 theorem isInvertible_presheaf_modulePullback {X' : Scheme.{u}} (f : X' ⟶ X) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+    DCAG.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
       ((Scheme.Modules.pullback f).obj L) :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X'.sheaf.obj X'.ringCatSheaf.property
+  have : DCAG.SheafOfModules.IsInvertible X'.sheaf.obj X'.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj L) :=
     DCAG.RingedSpace.modulePullback_isInvertible_algebraicGeometry f.toLRSHom.toShHom L
-      ‹AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›
-  isInvertible_presheaf _
+      ‹DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›
+  this
 
 end DCAG.Chow
 

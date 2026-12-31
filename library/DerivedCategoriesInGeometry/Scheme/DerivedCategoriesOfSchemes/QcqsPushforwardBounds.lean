@@ -2,53 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/Coherator/QcqsPushforwardBounds.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardBounds
 public import SchemeTheory.CohomologyOfSchemes.AffineCoverVanishing.PreimageUniformBound
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Upper cohomological bounds for the derived direct image along a qcqs morphism
+# Bounds for the derived direct image along a quasi-compact and quasi-separated morphism
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes with `Y`
-quasi-compact, and let `E` be an object of `D(𝒪_X)` whose cohomology sheaves are quasi-coherent.
-There is an integer `N = N(X, Y, f)`, depending on neither `E` nor the degree, such that `Rf_*E`
-lives in degrees `≤ b + N` as soon as `E` lives in degrees `≤ b`. This is part (2) of
-[Stacks, Tag 08D5].
-
-The cohomology sheaf `H ⁱ(Rf_*E)` is the sheafification of the presheaf `V ↦ H ⁱ(f⁻¹V, E)`
-([Stacks, Tag 0D66]), so it vanishes as soon as `H ⁱ(f⁻¹V, E)` vanishes for `V` in a basis of
-the topology of `Y`. There is one basis of affine opens and one `N` with `H ᵖ(f⁻¹V, ℱ) = 0` for
-every member `V`, every quasi-coherent `ℱ` and every `p ≥ N`, and part (3) of
-[Stacks, Tag 08D4] at the functor `Γ(f⁻¹V, -)` then bounds `RΓ(f⁻¹V, E)` by `b + N - 1`.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes and `Y` quasi-compact.
+There is an integer `N` such that `Rf_* E` lives in degrees `≤ b + N` for every object `E` of
+`D(𝒪_X)` with quasi-coherent cohomology in degrees `≤ b` [Stacks, Tag 08D5], part (2).
 
 ## Main results
 
-* `AlgebraicGeometry.isZero_rightDerivedPlus_preimageSections_of_isZero_hgroup`: the uniform
-  cohomology vanishing over `f⁻¹V`, read as vanishing of the higher right derived functors of
-  `Γ(f⁻¹V, -) : Mod(𝒪_X) ⥤ Mod(Γ(V, 𝒪_Y))`.
-* `AlgebraicGeometry.isLE_derivedPreimageSections_obj_of_isZero_hgroup`: [Stacks, Tag 08D4]
-  part (3) at `Γ(f⁻¹V, -)` with a general `N`: `RΓ(f⁻¹V, E)` lives in degrees `≤ b + N - 1`.
-* `AlgebraicGeometry.exists_isLE_derivedPushforward_obj`: [Stacks, Tag 08D5] part (2) for a
-  quasi-compact quasi-separated morphism with quasi-compact target.
-* `AlgebraicGeometry.exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ`: the
-  truncation comparison, [Stacks, Tag 08D4] part (2) read at `Rf_*`.
-
-## Implementation notes
-
-`AlgebraicGeometry.isLE_rightDerivedFunctor_obj_of_isZero_rightDerivedPlus` is stated with source
-category `SheafOfModules Y.ringCatSheaf` while `Γ(f⁻¹V, -)` is stated with source
-`SheafOfModules (structureSheafRing Y.toRingedSpace)`, and instance search does not cross the two
-definitionally equal spellings, so three of its instances are supplied positionally.
+* `AlgebraicGeometry.isLE_derivedPreimageSections_obj_of_isZero_hgroup`: a bound for
+  `RΓ(f⁻¹(V), E)`.
+* `AlgebraicGeometry.exists_isLE_derivedPushforward_obj`: the bound for `Rf_* E`.
+* `AlgebraicGeometry.exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ`:
+  `H^i(Rf_* E) ≅ H^i(Rf_*(τ_{≥ b} E))` for `i ≥ b + N`.
 
 ## References
 
-* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 0D66](https://stacks.math.columbia.edu/tag/0D66)
+* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 * [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
 -/
 
@@ -71,13 +52,11 @@ attribute [local instance]
 
 variable {X Y : Scheme.{u}}
 
-/-! ### Uniform vanishing for the sections over an inverse image -/
+/-! ### Sections over an inverse image -/
 
-/-- **Uniform vanishing for `Γ(f⁻¹V, -)`.** Suppose the cohomology `H ᵖ(f⁻¹V, ℱ)` vanishes for
-every quasi-coherent `𝒪_X`-module `ℱ` and every `p ≥ N`. Then the right derived functors of
-`Γ(f⁻¹V, -) : Mod(𝒪_X) ⥤ Mod(Γ(V, 𝒪_Y))` vanish on quasi-coherent modules in every degree
-`≥ N`. -/
-public theorem isZero_rightDerivedPlus_preimageSections_of_isZero_hgroup (f : X ⟶ Y)
+/-- If `H^p(f⁻¹(V), ℱ) = 0` for all quasi-coherent modules `ℱ` and `p ≥ N`, then the right derived
+functors of `Γ(f⁻¹(V), -)` vanish on quasi-coherent modules in degrees `≥ N`. -/
+theorem isZero_rightDerivedPlus_preimageSections_of_isZero_hgroup (f : X ⟶ Y)
     (V : Y.Opens) (N : ℕ)
     (hvan : ∀ F : X.Modules, F.IsQuasicoherent → ∀ q : ℕ, N ≤ q →
       IsZero (Hgroup X.ringCatSheaf (f ⁻¹ᵁ V) q F))
@@ -95,11 +74,9 @@ public theorem isZero_rightDerivedPlus_preimageSections_of_isZero_hgroup (f : X 
       (forget₂ (ModuleCat.{u} ((structureSheafRing Y.toRingedSpace).obj.obj (op V)))
         AddCommGrpCat.{u}) n).app M).symm))
 
-/-- **[Stacks, Tag 08D4] part (3) at the functor `Γ(f⁻¹V, -)`.** Let `V ⊆ Y` be an open over
-whose inverse image the cohomology of every quasi-coherent `𝒪_X`-module vanishes in all degrees
-`≥ N`, and let `E` be an object of `D(𝒪_X)` with quasi-coherent cohomology sheaves living in
-degrees `≤ b`. Then the hypercohomology `RΓ(f⁻¹V, E)` lives in degrees `≤ b + N - 1`. -/
-public theorem isLE_derivedPreimageSections_obj_of_isZero_hgroup (f : X ⟶ Y) (V : Y.Opens)
+/-- Let `H^p(f⁻¹(V), ℱ) = 0` for all quasi-coherent modules `ℱ` and `p ≥ N`. If `E` has
+quasi-coherent cohomology in degrees `≤ b`, then `RΓ(f⁻¹(V), E)` lives in degrees `≤ b + N - 1`. -/
+theorem isLE_derivedPreimageSections_obj_of_isZero_hgroup (f : X ⟶ Y) (V : Y.Opens)
     (N : ℕ)
     (hvan : ∀ F : X.Modules, F.IsQuasicoherent → ∀ q : ℕ, N ≤ q →
       IsZero (Hgroup X.ringCatSheaf (f ⁻¹ᵁ V) q F))
@@ -121,14 +98,12 @@ public theorem isLE_derivedPreimageSections_obj_of_isZero_hgroup (f : X ⟶ Y) (
     (fun M hM p hp ↦ isZero_rightDerivedPlus_preimageSections_of_isZero_hgroup f V N hvan M hM
       p hp) E hcoh b hE
 
-/-! ### The bound on the derived direct image -/
+/-! ### The derived direct image -/
 
-/-- **[Stacks, Tag 08D5] part (2).** Let `f : X ⟶ Y` be a quasi-compact and quasi-separated
-morphism of schemes with `Y` quasi-compact. There is an integer `N = N(X, Y, f)` such that for
-every object `E` of `D(𝒪_X)` with quasi-coherent cohomology sheaves living in degrees `≤ b`, the
-derived direct image `Rf_*E` lives in degrees `≤ b + N`. -/
+/-- Let `f` be quasi-compact and quasi-separated and `Y` quasi-compact. There is an integer `N` such
+that `Rf_* E` lives in degrees `≤ b + N` if `E` has quasi-coherent cohomology in degrees `≤ b`. -/
 @[ega "III 1.4.12" "more general"]
-public theorem exists_isLE_derivedPushforward_obj (f : X ⟶ Y)
+theorem exists_isLE_derivedPushforward_obj (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] [CompactSpace Y] :
     ∃ N : ℕ, ∀ E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)),
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -144,19 +119,31 @@ public theorem exists_isLE_derivedPushforward_obj (f : X ⟶ Y)
     f.toLRSHom.toShHom hB E i fun V hV ↦ ?_
   have hvan' : ∀ F : X.Modules, F.IsQuasicoherent → ∀ q : ℕ, N + 1 ≤ q →
       IsZero (Hgroup X.ringCatSheaf (f ⁻¹ᵁ V) q F) :=
-    fun F hF q hq ↦ hvan V hV F hF q (by omega)
+    fun F hF q hq ↦ hvan V hV F hF q (by lia)
   have := isLE_derivedPreimageSections_obj_of_isZero_hgroup f V (N + 1) hvan' E hcoh b hE
   refine DerivedCategory.isZero_of_isLE _ (b + ((N + 1 : ℕ) : ℤ) - 1) i ?_
   push_cast
-  omega
+  lia
 
-/-- **The derived direct image does not see a truncation from below in high degrees.** For a
-quasi-compact quasi-separated `f` with quasi-compact target there is an `N` such that for every
-object `E` of `D(𝒪_X)` with quasi-coherent cohomology sheaves and every `b`, the canonical map
-`H ⁱ(Rf_*E) ⟶ H ⁱ(Rf_*(τ_{≥ b}E))` is an isomorphism for every `i ≥ b + N`.
+/-- Let `F` be a triangulated functor of derived categories. If `F(τ_{≤ b-1} E)` lives in degrees
+`≤ c`, then `H^i(F(E)) ⟶ H^i(F(τ_{≥ b} E))` is an isomorphism for `i > c`. -/
+private lemma isIso_homologyFunctor_map_truncGEπ_of_isLE {A B : Type*} [Category* A] [Abelian A]
+    [HasDerivedCategory A] [Category* B] [Abelian B] [HasDerivedCategory B]
+    (F : DerivedCategory A ⥤ DerivedCategory B) [F.CommShift ℤ] [F.IsTriangulated]
+    (E : DerivedCategory A) (b c i : ℤ) (hi : c < i)
+    (h : (F.obj ((DerivedCategory.TStructure.t.truncLE (b - 1)).obj E)).IsLE c) :
+    IsIso ((DerivedCategory.homologyFunctor B i).map
+      (F.map ((DerivedCategory.TStructure.t.truncGEπ b).app E))) :=
+  DerivedCategory.isIso_homologyMap_mor₂ _
+    (F.map_distinguished _
+      (DerivedCategory.TStructure.t.triangleLEGE_distinguished (b - 1) b (by lia) E)) i
+    (@DerivedCategory.isZero_of_isLE _ _ _ _ _ c i hi h)
+    (@DerivedCategory.isZero_of_isLE _ _ _ _ _ c (i + 1) (hi.trans (lt_add_one i)) h)
 
-This is [Stacks, Tag 08D4] part (2) read at `Rf_*`. -/
-public theorem exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ (f : X ⟶ Y)
+/-- Let `f` be quasi-compact and quasi-separated and `Y` quasi-compact. There is an integer `N` such
+that `H^i(Rf_* E) ⟶ H^i(Rf_*(τ_{≥ b} E))` is an isomorphism for `i ≥ b + N` and all `E` with
+quasi-coherent cohomology. -/
+theorem exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] [CompactSpace Y] :
     ∃ N : ℕ, ∀ E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)),
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -168,6 +155,7 @@ public theorem exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ (f 
             ((DerivedCategory.TStructure.t.truncGEπ b).app E))) := by
   obtain ⟨N, hN⟩ := exists_isLE_derivedPushforward_obj f
   refine ⟨N + 1, fun E hcoh b i hi ↦ ?_⟩
+  have hi₀ : b - 1 + (N : ℤ) < i := by push_cast at hi; lia
   have hP := containsZero_isQuasicoherent X
   have _ := SheafOfModules.isGrothendieckAbelianU.{u, u, u} (structureSheafRing X.toRingedSpace)
   let _ := Functor.IsRightDerivedFunctor.commShift (derivedPushforward f.toLRSHom.toShHom)
@@ -177,31 +165,11 @@ public theorem exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ (f 
   have _ : (derivedPushforward f.toLRSHom.toShHom).IsTriangulated :=
     DCAG.Injectives.rightDerivedFunctor_isTriangulated
       (modulePushforward f.toLRSHom.toShHom) _ (derivedPushforwardUnit f.toLRSHom.toShHom)
-  let T := (derivedPushforward f.toLRSHom.toShHom).mapTriangle.obj
-    ((DerivedCategory.TStructure.t.triangleLEGE (b - 1) b (by omega)).obj E)
-  have hT : T ∈ distTriang
-      (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))) :=
-    (derivedPushforward f.toLRSHom.toShHom).map_distinguished _
-      (DerivedCategory.TStructure.t.triangleLEGE_distinguished (b - 1) b (by omega) E)
-  have hl : T.obj₁.IsLE (b - 1 + (N : ℤ)) :=
-    hN _ (@DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj _ _ _ _
+  exact isIso_homologyFunctor_map_truncGEπ_of_isLE (derivedPushforward f.toLRSHom.toShHom) E b
+    (b - 1 + (N : ℤ)) i hi₀ (hN _
+      (@DCAG.SmallDerivedCategory.prop_homologyFunctor_truncLE_obj _ _ _ _
         (SheafOfModules.isQuasicoherent (structureSheafRing X.toRingedSpace)) _ hP E hcoh (b - 1))
-      (b - 1) (DerivedCategory.TStructure.t.isLE_truncLE_obj E (b - 1) (b - 1) le_rfl)
-  have hz : ∀ j : ℤ, i ≤ j → IsZero ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) j).obj T.obj₁) :=
-    fun j hj ↦ T.obj₁.isZero_of_isLE (b - 1 + (N : ℤ)) j (by push_cast at hi ⊢; omega)
-  have : Mono ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).map T.mor₂) :=
-    (Functor.homologySequence_mono_shift_map_mor₂_iff (DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) 0) T hT i).2
-      ((hz i le_rfl).eq_of_src _ _)
-  have : Epi ((DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).map T.mor₂) :=
-    (Functor.homologySequence_epi_shift_map_mor₂_iff (DerivedCategory.homologyFunctor
-      (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) 0) T hT i (i + 1) rfl).2
-      ((hz _ (by omega)).eq_of_tgt _ _)
-  exact isIso_of_mono_of_epi ((DerivedCategory.homologyFunctor
-    (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).map T.mor₂)
+      (b - 1) (DerivedCategory.TStructure.t.isLE_truncLE_obj E (b - 1) (b - 1) le_rfl))
 
 end AlgebraicGeometry
 

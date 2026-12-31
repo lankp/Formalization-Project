@@ -8,10 +8,10 @@ module
 public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariablesComparison
 public import Preliminaries.DividedPowerAlgebra.TateResolution.OddVariableSequence
 public import Preliminaries.DividedPowerAlgebra.TateResolution.UniversalProperty
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenPolynomial
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.ExistsUnique
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionLeibniz
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionUnique
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.SignRule
 
 /-!
 # Extensions by one exterior variable
@@ -68,7 +68,7 @@ theorem DividedPowerStructure.dpow_eq_zero_or_one_of_mem_odd_grade {R C : Type*}
   · rcases eq_or_ne n 0 with rfl | hn
     · exact Or.inr (δ.dpow_zero hpos)
     · rw [eq_zero_of_mem_odd_grade_of_mem_positiveEvenPart 𝒞 ht hpos]
-      exact Or.inl (δ.dpow_zero_eq_zero hn)
+      exact Or.inl (dpow_zero_eq_zero δ hn)
   · exact Or.inl (δ.dpow_null hpos)
 
 /-- Two ring maps out of an extension of $A$ by a family of variables of one odd degree that agree
@@ -166,10 +166,10 @@ theorem exists_algHom_oddVariableExtension_of_isSetVariableExtension (B C : Tate
           ((OddVariableExtension.inclusionAlgHom B.algebra.grade (d + 1)).commutes c) }
   refine ⟨G, hbij, hG3, fun x ↦ ?_, hG1, hG2⟩
   refine hC.algHom_comm_differential C.dga
-    (oddExtensionDifferential_isDGA B.algebra.grade B.differential (d + 1) d.succ_pos hd.add_one z
-      hz.1 hz.2) C.compatible
-    (oddExtensionDifferential_compatible B.algebra.grade B.algebra.gamma B.differential (d + 1)
-      d.succ_pos hd.add_one z hz.1) G (fun m x ↦ (hG3 m x).2) hG4 (fun a ↦ ?_) (fun j ↦ ?_) x
+    (oddExtensionDifferential_isDGA B.algebra.grade B.differential d.succ_pos hd.add_one hz.1 hz.2)
+    C.compatible
+    (oddExtensionDifferential_compatible B.algebra.grade B.differential B.algebra.gamma
+      d.succ_pos hd.add_one hz.1) G (fun m x ↦ (hG3 m x).2) hG4 (fun a ↦ ?_) (fun j ↦ ?_) x
   · refine (congrArg G₀ (hι a)).trans ((hG1 _).trans (.trans ?_ (congrArg _ (hG1 a).symm)))
     exact (oddExtensionDifferential_inclusion B.algebra.grade B.differential (d + 1) _ a).symm
   · rw [Subsingleton.elim j default]

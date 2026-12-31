@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulDerivedSystemPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildePerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulDerivedSystem
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Perfect.KoszulSpreadingOut
 
 /-!
 # The stages of the derived Koszul system are perfect
@@ -25,21 +25,11 @@ object of `D(𝒪_X)`.
 * `Koszul.DerivedSystem.isPerfect_koszulDerivedSystem_obj`: each stage `Iₑ` is a perfect object
   of `D(𝒪_X)`.
 
-## Implementation notes
-
-`I^•(f)` is the Koszul complex of `f` with its degree-zero term deleted and the remaining terms
-shifted down, so its chain degree `n` *is* the `(n + 1)`st exterior power of `Aʳ`: finite free,
-and zero once `n ≥ r`. Extending along `ComplexShape.embeddingDownNat` places it in the
-cohomological degrees `-(r-1), …, 0`, where `-r` is used as the (non-tight) lower bound, and the
-argument for perfectness over `A` is the one `DCAG.Perfect.isPerfect_extend_koszul` makes
-for the untruncated complex. The passage to `D(𝒪_X)` is [Stacks, Tag 08EB], perfectness being
-preserved and reflected by derived sheafification on an affine scheme.
-
 ## References
 
-* [Stacks Project, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
-* [Stacks Project, Tag 08EB](https://stacks.math.columbia.edu/tag/08EB)
-* [Stacks Project, Tag 0657](https://stacks.math.columbia.edu/tag/0657)
+* [Stacks, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
+* [Stacks, Tag 08EB](https://stacks.math.columbia.edu/tag/08EB)
+* [Stacks, Tag 0657](https://stacks.math.columbia.edu/tag/0657)
 -/
 
 @[expose] public noncomputable section
@@ -58,7 +48,7 @@ variable {A : Type u} [CommRing A] {r : ℕ}
 power of a free module of rank `r`. -/
 theorem koszulIdealComplex_isZero_of_le (f : Fin r → A) (j : ℕ) (hj : r ≤ j) :
     IsZero ((koszulIdealComplex f).X j) :=
-  seqComplex_isZero_of_lt f (j + 1) (by omega)
+  seqComplex_isZero_of_lt f (j + 1) (by lia)
 
 /-- Every term of `I^•(f)` is a finite `A`-module: it is an exterior power of `Aʳ`. -/
 theorem finite_koszulIdealComplex_X (f : Fin r → A) (j : ℕ) :
@@ -97,7 +87,7 @@ private theorem isZero_extend_koszulIdealComplex_X (f : Fin r → A) (i : ℤ)
   rcases exists_iso_or_isZero_extend_koszulIdealComplex_X f i with ⟨j, hj, ⟨e⟩⟩ | h
   · have hr : r ≤ j := by
       change -(j : ℤ) = i at hj
-      rcases hi with hi | hi <;> omega
+      rcases hi with hi | hi <;> lia
     exact (koszulIdealComplex_isZero_of_le f j hr).of_iso e
   · exact h
 
@@ -118,7 +108,7 @@ theorem finite_extend_koszulIdealComplex_X (f : Fin r → A) (i : ℤ) :
   · have := ModuleCat.isZero_iff_subsingleton.mp h
     exact Module.Finite.of_finite
 
-/-- **The complex `I^•(f)` is a perfect object of `D(A)`.** Placed in the cohomological degrees
+/-- The complex `I^•(f)` is a perfect object of `D(A)`. Placed in the cohomological degrees
 `-r, …, 0` it is a bounded complex of finite projective modules, its term in degree `-j` being
 the `(j + 1)`st exterior power of `Aʳ`. -/
 theorem isPerfect_extend_koszulIdealComplex (f : Fin r → A) :
@@ -129,10 +119,10 @@ theorem isPerfect_extend_koszulIdealComplex (f : Fin r → A) :
     (koszulIdealComplex f).extend ComplexShape.embeddingDownNat
   have hge : P.IsStrictlyGE (-(r : ℤ)) := by
     rw [CochainComplex.isStrictlyGE_iff]
-    exact fun i hi => isZero_extend_koszulIdealComplex_X f i (Or.inl hi)
+    exact fun i hi ↦ isZero_extend_koszulIdealComplex_X f i (Or.inl hi)
   have hle : P.IsStrictlyLE 0 := by
     rw [CochainComplex.isStrictlyLE_iff]
-    exact fun i hi => isZero_extend_koszulIdealComplex_X f i (Or.inr hi)
+    exact fun i hi ↦ isZero_extend_koszulIdealComplex_X f i (Or.inr hi)
   have hproj (i : ℤ) : Module.Projective A (P.X i) := by
     have := projective_extend_koszulIdealComplex_X f i
     exact ModuleCat.projective_of_module_projective (P.X i)
@@ -140,7 +130,7 @@ theorem isPerfect_extend_koszulIdealComplex (f : Fin r → A) :
 
 namespace DerivedSystem
 
-/-- **Every stage of the derived Koszul system is a perfect object of `D(𝒪_X)`.** The stage with
+/-- Every stage of the derived Koszul system is a perfect object of `D(𝒪_X)`. The stage with
 exponent `e + 1` is the derived sheafification of `I^•(f₁^{e+1}, …, f_r^{e+1})`, which is a
 perfect object of `D(A)`; derived sheafification on an affine scheme preserves and reflects
 perfectness by [Stacks, Tag 08EB]. -/
@@ -157,5 +147,3 @@ theorem isPerfect_koszulDerivedSystem_obj {A : CommRingCat.{u}} {r : ℕ} (f : F
 end DerivedSystem
 
 end Koszul
-
-end

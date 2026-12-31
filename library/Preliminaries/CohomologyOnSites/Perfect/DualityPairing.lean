@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualityPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurrying
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
 import Preliminaries.Tags.StacksAttribute
 
@@ -163,9 +164,8 @@ variable (X : RingedSite.{u, u, u})
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
+  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u}
+    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
@@ -192,6 +192,12 @@ def derivedIdentitySection
   derivedStructureSheafGlobalSectionsEquiv X (((derivedSheafHomBifunctor X).obj (op K)).obj K)
     ((derivedSheafHomGlobalSectionsEquiv X K K).symm (𝟙 K))
 
+omit [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u}
+    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) ℤ),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
+    (ComplexShape.up ℤ)]
+  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive] in
 /-- **`derivedIdentitySection` is the section corresponding to `id_K`.** It is the class of the
 identity of `K` under the two identifications of Stacks 08JA, which pins it down: it is not an
 unconstrained morphism of its type, and since both identifications are bijections it is zero
@@ -228,6 +234,17 @@ theorem derivedDualEvaluation_eq
       derivedCurryHomEquiv X (derivedDual X K) K (derivedStructureSheaf X)
         (𝟙 (derivedDual X K)) :=
   rfl
+
+/-- The bijection `Hom(A, K^∨) ≃ Hom(A ⊗ᴸ K, O)` takes `c` to `c ⊗ 1` followed by the evaluation. -/
+@[stacks 08J8 "the bijection at the dual"]
+theorem derivedCurryHomEquiv_derivedDual_apply
+    {A : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (c : A ⟶ derivedDual X K) :
+    derivedCurryHomEquiv X A K (derivedStructureSheaf X) c =
+      ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map c).app K ≫
+        derivedDualEvaluation X K := by
+  rw [derivedCurryHomEquiv_apply, derivedSheafHomCounit_eq, derivedDualEvaluation_eq]
 
 /-- **The coevaluation map**, given that the comparison of Stacks 08JD at `K` is invertible.
 For an object `K` of `D(O)` whose comparison

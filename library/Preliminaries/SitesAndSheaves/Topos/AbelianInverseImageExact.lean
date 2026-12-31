@@ -2,31 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Topos/AbelianInverseImageExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.InverseImage.AbelianSheaf
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Monoidal.CommGrp_
+public import Mathlib.CategoryTheory.Sites.Limits
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 
 /-!
-# The functors and adjunction induced on commutative group objects
-
-A morphism of topoi induces functors and an adjunction on the commutative group objects of its
-two topoi: the inverse image preserves finite limits, its right adjoint preserves all limits, and
-`CategoryTheory.Functor.Braided.ofChosenFiniteProducts` makes both braided, so Mathlib's
-`CategoryTheory.Functor.mapCommGrp` and `CategoryTheory.Adjunction.mapCommGrp` apply.
-
-The abelian inverse image itself, and its exactness, are `CategoryTheory.Sites.abelianInverseImage`
-and `CategoryTheory.Sites.abelianInverseImage_exact`.
+# Commutative group objects and morphisms of topoi
 
 ## Main definitions
 
-* `DCAG.Topos.AbelianInverseImage.commGrpInverseImage`, `.commGrpPushforward`,
-  `.commGrpAdjunction`: the two functors and the adjunction.
+* `DCAG.Topos.AbelianInverseImage.commGrpInverseImage`,
+  `DCAG.Topos.AbelianInverseImage.commGrpPushforward`: the functors between the commutative group
+  objects of two topoi that a morphism of topoi induces.
+* `DCAG.Topos.AbelianInverseImage.commGrpAdjunction`: they are adjoint.
 
 ## References
 
-* [Stacks Project, Lemma 18.31.2 (Tag 04JC)](https://stacks.math.columbia.edu/tag/04JC)
+* [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
 @[expose] public section
@@ -40,17 +37,17 @@ universe v u v' u' w w'
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- The cartesian monoidal structure on sheaves of types given by finite products. -/
+/-- The cartesian monoidal structure of sheaves of sets given by finite products. -/
 noncomputable local instance : CartesianMonoidalCategory (Sheaf J (Type w)) :=
   .ofHasFiniteProducts
 
-/-- The symmetric braiding of the cartesian monoidal structure on sheaves of types. -/
+/-- The braiding of the cartesian monoidal structure of sheaves of sets. -/
 noncomputable local instance : BraidedCategory (Sheaf J (Type w)) :=
   .ofCartesianMonoidalCategory
 
 variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
 
-/-- The direct-image functor on commutative group objects induced by a morphism of topoi. -/
+/-- The direct image of commutative group objects along a morphism of topoi. -/
 noncomputable def commGrpPushforward
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w'))) :
     CommGrp (Sheaf J (Type w)) ⥤ CommGrp (Sheaf K (Type w')) := by
@@ -59,7 +56,7 @@ noncomputable def commGrpPushforward
   letI : f.pushforward.Braided := .ofChosenFiniteProducts _
   exact f.pushforward.mapCommGrp
 
-/-- The inverse-image functor on commutative group objects induced by a morphism of topoi. -/
+/-- The inverse image of commutative group objects along a morphism of topoi. -/
 noncomputable def commGrpInverseImage
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w'))) :
     CommGrp (Sheaf K (Type w')) ⥤ CommGrp (Sheaf J (Type w)) := by
@@ -67,7 +64,7 @@ noncomputable def commGrpInverseImage
   letI : f.inverseImage.Braided := .ofChosenFiniteProducts _
   exact f.inverseImage.mapCommGrp
 
-/-- The adjunction on commutative group objects induced by a morphism of topoi. -/
+/-- The inverse image of commutative group objects is left adjoint to the direct image. -/
 noncomputable def commGrpAdjunction
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w'))) :
     commGrpInverseImage J f ⊣ commGrpPushforward J f := by

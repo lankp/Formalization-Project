@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionIdealQuotient
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.BaseIdeal.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Koszul.Defs
@@ -63,8 +64,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- Let `N` be a bounded complex with finite cohomology over a Noetherian ring.  Then there is an
 arbitrarily large `n` with `N ∈ D^{≥ -n}`, and the shift `N[-n]` is of the same kind. -/
@@ -179,7 +178,7 @@ private theorem exists_hom_push_and_epi (hU : IsNoetherianSpace (Affine.space U)
 /-- The derived pullback `D(S) ⥤ D(Z)` is an exact functor. -/
 theorem exists_commShift_isTriangulated_pullAffine (p : Z ⟶ Affine.space U) :
     ∃ _ : (pullAffine p).CommShift ℤ, (pullAffine p).IsTriangulated := by
-  let _ : (pull p).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS p
+  let _ : (pull p).CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS p
   have : (pull p).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS p
   exact ⟨(inferInstance : (Affine.derivedAssociated U ⋙ pull p).CommShift ℤ),
     inferInstanceAs ((Affine.derivedAssociated U ⋙ pull p).IsTriangulated)⟩

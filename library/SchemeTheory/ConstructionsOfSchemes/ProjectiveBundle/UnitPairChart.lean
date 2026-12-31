@@ -67,7 +67,7 @@ theorem UnitSplitting.map_lift_comp_splitQuotientMap_unitPairInl (g : T ⟶ X)
     (Scheme.Modules.pullbackUnitIso g).hom ≫ Scheme.unitScalar
     (g.appTop r + g.appTop s * c PUnit.unit) := by
   rw [UnitSplitting.splitQuotientMap, Preadditive.comp_add, ← Functor.map_comp_assoc,
-    ← Functor.map_comp_assoc, ofCoordVector_freePUnitIso]
+    ← Functor.map_comp_assoc, UnitSplitting.ofCoordVector_freePUnitIso]
   simp only [UnitSplitting.unitPairInl, biprod.lift_fst, biprod.lift_snd,
     Scheme.pullback_map_unitScalar, Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc,
     Scheme.unitScalar_comp, Scheme.unitScalar_add, Preadditive.comp_add, Category.comp_id]
@@ -81,7 +81,7 @@ theorem UnitSplitting.map_lift_comp_splitQuotientMap_unitPairInr (g : T ⟶ X)
     (Scheme.Modules.pullbackUnitIso g).hom ≫ Scheme.unitScalar
     (g.appTop s + g.appTop r * c PUnit.unit) := by
   rw [UnitSplitting.splitQuotientMap, Preadditive.comp_add, ← Functor.map_comp_assoc,
-    ← Functor.map_comp_assoc, ofCoordVector_freePUnitIso]
+    ← Functor.map_comp_assoc, UnitSplitting.ofCoordVector_freePUnitIso]
   simp only [UnitSplitting.unitPairInr, biprod.lift_fst, biprod.lift_snd,
     Scheme.pullback_map_unitScalar, Category.assoc, Iso.inv_hom_id, Iso.inv_hom_id_assoc,
     Scheme.unitScalar_comp, Scheme.unitScalar_add, Preadditive.comp_add, Category.comp_id]
@@ -126,7 +126,7 @@ theorem UnitSplitting.range_subset_splitQuotientComplement_of_isUnit (h' : S'.σ
   have h1 := S.map_σ'_comp_overQuotientMap f rfl hf
   have h2 : S.splitCoordMap f rfl hf = (Scheme.Modules.pullbackUnitIso _).hom ≫
       Scheme.unitScalar (S.splitCoordVector Scheme.freePUnitIso f hf PUnit.unit) := by
-    rw [← ofCoordVector_freePUnitIso]
+    rw [← UnitSplitting.ofCoordVector_freePUnitIso]
     exact UnitSplitting.coordVector_injective Scheme.freePUnitIso _ (by
       rw [UnitSplitting.coordVector_ofCoordVector, S.coordVector_splitCoordMap])
   obtain ⟨c, hc⟩ := h
@@ -162,13 +162,10 @@ theorem UnitSplitting.mem_splitQuotientComplement_or_mem (h' : S'.σ = S.σ')
   have h2 : Epi (S'.splitHyperplaneMap f rfl) := epi_of_epi_fac h1.symm
   have h3 : IsIso (S'.splitHyperplaneMap f rfl) := by
     have := isInvertible_tautologicalDatumTwist F
-    have hL := (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
-      (AlgebraicGeometry.isInvertible_pullbackObj f (tautologicalDatumTwist F))
-    have hU := DCAG.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
-      (DCAG.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property)
-    have hE := (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr
-      (@AlgebraicGeometry.isInvertible_pullbackObj _ _ (f ≫ projectiveBundleToBase X F)
-        (Scheme.unitModule X) hU)
+    have hL := AlgebraicGeometry.isInvertible_pullbackObj f (tautologicalDatumTwist F)
+    have hU := DCAG.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
+    have hE := @AlgebraicGeometry.isInvertible_pullbackObj _ _ (f ≫ projectiveBundleToBase X F)
+        (Scheme.unitModule X) hU
     exact @DCAG.SheafOfModules.isIso_of_epi_of_isInvertible _ _ _
       (S'.splitHyperplaneMap f rfl) h2 hE hL
   exact (S'.isIso_splitHyperplaneMap_iff f rfl).mp h3 ⟨z, hz⟩

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleRankOne/SiteConverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,133 +11,18 @@ public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
 public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
-# An invertible module on a locally ringed site is finite locally free of rank one
+# Invertible sheaves of modules on a locally ringed site
 
-Let `(C, J, 𝒪)` be a ringed site which is *locally ringed* in the sense of
-[Stacks, Tag 04EU](https://stacks.math.columbia.edu/tag/04EU), and let `L` be an invertible sheaf
-of `𝒪`-modules. This file proves that `L` is finite locally free of rank one, which is the
-converse clause of [Stacks, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q): *"Any locally
-free `𝒪`-module of rank `1` is invertible. If `(C, 𝒪)` is locally ringed, then the converse holds
-as well (but in general this is not the case)."*
-
-## The argument
-
-Invertibility of `L` produces a presheaf of modules `N` and a pairing
-
-`ψ : L ⊗_𝒪 N ⟶ 𝒪`
-
-of *presheaves* of modules which is locally surjective and locally injective
-(`DCAG.SheafOfModules.exists_locallyBijective_pairing`, the engine of Tag 0B8N (b)). Local
-surjectivity applied to the unit section of `𝒪` over an object `U` produces, on a covering of
-`U`, an element `z` of `L(V) ⊗_{𝒪(V)} N(V)` with `ψ(z) = 1`; writing `z = ∑_j s_j ⊗ t_j` as a
-finite sum of pure tensors gives finitely many sections
-`a_j = ψ(s_j ⊗ t_j)` of `𝒪(V)` with `∑_j a_j = 1`.
-
-This is where local ringedness enters, and it is the only place it is used. The local-unit
-condition says that every section of `𝒪` is, on a covering, either a unit or has unit
-complement; an induction on the number of summands upgrades that to: finitely many sections
-summing to `1` admit a covering on each member of which *one of them* is a unit
-(`AlgebraicGeometry.RingedSite.locallyOnCovering_exists_isUnit_of_sum_eq_one`, the content of
-[Stacks, Tag 04ES](https://stacks.math.columbia.edu/tag/04ES) (1) ⟹ (2)). So after refining the
-covering once more, some `a_j` is a unit.
-
-Rescaling, `ψ(s ⊗ t) = 1` for a single pure tensor over some object `W`. Two consequences of
-that identity finish the proof. Pairing against `t` is a left inverse of `r ↦ r • s`, which gives
-injectivity, and surjectivity holds because for any section `x` the two sections `ψ(x ⊗ t) • s`
-and `x` have the same image under `ψ(· ⊗ t)`, hence agree locally — and `L` is a sheaf, so they
-agree. Thus `r ↦ r • s|_{V}` is bijective for *every* object `V` of the slice site `C/W`
-(`DCAG.SheafOfModules.bijective_smul_of_pairing_eq_one`), which is exactly a trivialization
-`L|_W ≅ 𝒪|_W` read on sections (`DCAG.SheafOfModules.overIsoUnitOfBijectiveSmul`).
+Let `L` be an invertible sheaf of modules on a locally ringed site.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.locallyOnCovering_exists_isUnit_of_sum_eq_one`: on a site whose
-  structure sheaf satisfies the local-unit condition, finitely many sections summing to `1` admit
-  a covering on each member of which one of them restricts to a unit.
-* `DCAG.SheafOfModules.overIsoUnitOfBijectiveSmul`: a section of `L` over `U` by which
-  multiplication is bijective over every object of `C/U` trivializes `L` on `U`.
-* `DCAG.SheafOfModules.bijective_smul_of_pairing_eq_one` and
-  `DCAG.SheafOfModules.exists_bijective_smul_of_isUnit_pairing`: a pure tensor whose pairing is
-  `1`, respectively a unit, produces such a section.
-* `DCAG.SheafOfModules.exists_cover_over_iso_unit`: **the local form of the converse clause.**
-  Every object of the site has a covering family on each member of which `L` is isomorphic to the
-  structure sheaf.
-* `DCAG.SheafOfModules.Invertible.isLocallyTrivial_of_locallyEitherUnit` and
-  `DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_locallyEitherUnit`:
-  the same conclusion in the two predicates of
-  `library/Preliminaries/ModulesOnSites/Sheaf/Invertible.lean`, which are stated over a
-  covering of the final object.
-
-## Implementation notes
-
-**Why the ringed-space proof does not transport, and what replaces it.** The converse clause for
-a ringed space is `DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_isInvertible`
-of `library/Preliminaries/ModulesOnSites/Sheaf/InvertibleRankOne/Converse.lean`. Its proof is
-about *stalks*: the stalk of `L` at a point is an invertible module over the local ring
-`𝒪_{X, x}`, hence free of rank one, and the trivializing pure tensor is spread out from the
-stalk to a neighbourhood. Both halves of that argument are unavailable on a site. A general site
-has no points, so there is no stalk to be invertible over and nothing to spread out from; and
-local ringedness of a site is *not* a condition on stalks — it is
-`AlgebraicGeometry.RingedSite.IsLocallyRinged`, whose second conjunct
-`AlgebraicGeometry.RingedSite.LocallyEitherUnit` is a condition on sections over a covering. The
-two agree only on a site with a conservative family of points
-(`AlgebraicGeometry.RingedSite.locallyUnitOrOneSubUnit_iff_stalksAreZeroOrLocal`). What replaces
-the stalk-theoretic step is the pair of refinements described above: the finite sum of pure
-tensors supplied by Tag 0B8N (b) plays the role of the finite sum representing `1` in the stalk,
-and the induction on the local-unit condition plays the role of "a sum of non-units in a local
-ring is a non-unit".
-
-**Only one conjunct of local ringedness is used.** `IsLocallyRinged` is the conjunction of
-`IsIso (oneIsNeverZero X)` — the sheaf-theoretic form of `1 ≠ 0` — with `LocallyEitherUnit X.O`,
-and only the second is needed. The reason is the padding in
-`DCAG.SheafOfModules.locallyOnCovering_nonempty_over_iso_unit`: the finite family of pure
-tensors is extended by a zero tensor, so that the family of sections summing to `1` is never
-empty and the unit-ideal induction never has to decide the degenerate case `0 = 1`. If `0 = 1`
-on an object then `𝒪|_V` is the zero sheaf of rings and `L|_V` is the zero module, which *is*
-free of rank one over it; so the degenerate case needs no exclusion and the results below assume
-only `LocallyEitherUnit`. The forms carrying `IsLocallyRinged` are stated for the reader who has
-the source's hypothesis to hand.
-
-**Why the local-unit induction is redone here.** `DCAG.Sheaves.LocallyRingedSite.Condition2` of
-`library/Preliminaries/ModulesOnSites/LocallyRingedSites/LocalUnitConditions.lean` is exactly
-the statement proved here, and `condition1_imp_condition2` is exactly this induction — but that
-development is written for `O : Sheaf J CommRingCat.{v}` on a site `C : Type u` with
-`Category.{v} C`, i.e. with the universe of the sections of the structure sheaf identified with
-the universe of the *morphisms* of the site. A ringed site has three independent universes, so
-`Condition2` is inapplicable to `X.O` unless `w = v`. The induction here is over
-`AlgebraicGeometry.RingedSite.LocallyEitherUnit`, the universe-independent spelling of the same
-condition, and it is the only part of the 04ES development that this file needs.
-
-**Which rank predicate.** Two different predicates in this library are called "finite locally
-free of rank `r`". `AlgebraicGeometry.RingedSite.IsFiniteLocallyFreeOfRank` is the rank clause of
-[Stacks, Tag 0409](https://stacks.math.columbia.edu/tag/0409): a covering family of *every*
-object of the site. `DCAG.SheafOfModules.Invertible.IsFiniteLocallyFreeOfRank` asks for local
-generators over a covering of the *final* object. The per-object statement
-`DCAG.SheafOfModules.exists_cover_over_iso_unit` yields both: the first directly, and the
-second because the objects on which `L` is trivial are themselves a family covering the final
-object, by the argument of `DCAG.SheafOfModules.coversTop_invertibleSummandObj`.
-
-**Universes.** `DCAG.SheafOfModules.exists_locallyBijective_pairing` leaves the universe `w` of
-the sections free, but it assumes `HasWeakSheafify J AddCommGrpCat.{w}` and
-`J.WEqualsLocallyBijective AddCommGrpCat.{w}`, which are not available for an arbitrary `w`. For
-`w = max u v` they are instances for every site, because `C` is then essentially small relative
-to the values; so the statements with no hypothesis at all are the ones at
-`RingedSite.{u, v, max u v}`, and the free-`w` statement
-`AlgebraicGeometry.RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'` carries those two
-instances as hypotheses. The Stacks attribute is attached only to the hypothesis-free forms.
-
-**Relation to the ringed-site development.** All three sentences of Tag 0B8Q are already proved
-in `library/Preliminaries/ModulesOnSites/InvertibleRankOne.lean`, where
-`AlgebraicGeometry.RingedSite.isInvertible_iff_isFiniteLocallyFreeOfRank_one` carries the
-characterization for locally ringed sites. That statement identifies the universe of the
-morphisms of the site with the universe of the sections of the structure sheaf, which a site
-whose objects live one universe above its morphisms does not satisfy. What this file adds is the
-same converse with those universes independent, so nothing here claims a clause of Tag 0B8Q
-afresh.
+* `DCAG.SheafOfModules.exists_cover_over_iso_unit`: `L` is isomorphic to the structure sheaf on a
+  covering of every object.
+* `AlgebraicGeometry.RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'`: `L` is finite
+  locally free of rank one.
 
 ## References
 
@@ -145,8 +31,7 @@ afresh.
   locally a direct summand of a finite free module.
 * [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K) — invertibility from a
   trivializing pairing.
-* [Stacks Project, Tag 04ES](https://stacks.math.columbia.edu/tag/04ES) — the local-unit
-  conditions.
+* [Stacks Project, Tag 04ES](https://stacks.math.columbia.edu/tag/04ES) — the local-unit conditions.
 * [Stacks Project, Tag 04EU](https://stacks.math.columbia.edu/tag/04EU) — locally ringed sites.
 * [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409) — finite locally free
   modules of a fixed rank on a ringed site.
@@ -169,66 +54,38 @@ section UnitIdeal
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- **Locally, one of finitely many sections summing to `1` is a unit.** If every section of a
-sheaf of commutative rings `O` is, on a covering, either a unit or has unit complement, and
-sections `a 0, …, a n` of `O` over `U` satisfy `∑ i, a i = 1`, then `U` has a covering on each
-member of which some `a i` restricts to a unit.
-
-This is the implication (1) ⟹ (2) of [Stacks, Tag 04ES](https://stacks.math.columbia.edu/tag/04ES)
-with the universe of the sections independent of the universes of the site; see the implementation
-notes. The index type is `Fin (n + 1)`, never empty: the statement is false for the empty family
-unless `U` is covered by the empty sieve, and the consumer below pads its family with a zero
-section rather than exclude that case.
-
-The induction is on the number of summands. If `a 0` restricts to a unit the covering is
-`U` itself; otherwise `1 - a 0 = ∑ i, a i.succ` restricts to a unit `u`, and the family
-`u⁻¹ • a i.succ` sums to `1`, so the inductive hypothesis applies over the member of the
-covering. -/
-theorem locallyOnCovering_exists_isUnit_of_sum_eq_one {O : Sheaf J CommRingCat.{w}}
-    (hO : LocallyEitherUnit O) :
-    ∀ (n : ℕ) (U : C) (a : Fin (n + 1) → O.obj.obj (op U)), ∑ i, a i = 1 →
+/-- If the sum of finitely many sections is a unit, then locally one of them is. -/
+private theorem locallyOnCovering_exists_isUnit_of_isUnit_sum {O : Sheaf J CommRingCat.{w}}
+    (hO : LocallyEitherUnit O) (n : ℕ) :
+    ∀ (U : C) (a : Fin (n + 1) → O.obj.obj (op U)), IsUnit (∑ i, a i) →
       DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering J U
         (fun {_} g ↦ ∃ i, IsUnit (O.obj.map g.op (a i))) := by
-  intro n
   induction n with
   | zero =>
-    intro U a ha
-    refine ⟨⊤, J.top_mem U, fun V g _ ↦ ⟨0, ?_⟩⟩
-    rw [show a 0 = 1 by simpa using ha, map_one]
-    exact isUnit_one
+    exact fun U a ha ↦ ⟨⊤, J.top_mem U, fun V g _ ↦ ⟨0, by simpa using ha.map (O.obj.map g.op).hom⟩⟩
   | succ n ih =>
-    intro U a ha
-    obtain ⟨S, hS, hSP⟩ := hO U (a 0)
-    refine DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering.refine _ S hS ?_
-    intro V g hg
-    have hsum : ∑ i : Fin (n + 1), a i.succ = 1 - a 0 := by
-      rw [Fin.sum_univ_succ] at ha
-      linear_combination ha
+    rintro U a ⟨c, hc⟩
+    obtain ⟨S, hS, hSP⟩ := hO U (↑c⁻¹ * a 0)
+    refine DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering.refine _ S hS fun V g hg ↦ ?_
     rcases hSP g hg with hu | hu
     · refine ⟨⊤, J.top_mem V, fun W g' _ ↦ ⟨0, ?_⟩⟩
-      have hcomp : O.obj.map (g' ≫ g).op (a 0) = O.obj.map g'.op (O.obj.map g.op (a 0)) := by
-        simp
-      rw [hcomp]
-      exact hu.map (O.obj.map g'.op).hom
-    · obtain ⟨uu, huu⟩ := hu
-      have hres : ∑ i : Fin (n + 1), O.obj.map g.op (a i.succ) = (uu : O.obj.obj (op V)) := by
-        rw [huu, ← map_sum, hsum]
-      set b : Fin (n + 1) → O.obj.obj (op V) :=
-        fun i ↦ ((uu⁻¹ : (O.obj.obj (op V))ˣ) : O.obj.obj (op V)) * O.obj.map g.op (a i.succ)
-        with hb
-      have hbsum : ∑ i, b i = 1 := by
-        rw [hb, ← Finset.mul_sum, hres]
-        exact uu.inv_mul
-      refine (ih V b hbsum).mono ?_
+      rw [map_mul] at hu
+      simpa using (isUnit_of_mul_isUnit_right hu).map (O.obj.map g'.op).hom
+    · have hsum : 1 - ↑c⁻¹ * a 0 = ↑c⁻¹ * ∑ i : Fin (n + 1), a i.succ := by
+        rw [← c.inv_mul, hc, Fin.sum_univ_succ]
+        ring
+      rw [hsum, map_mul, map_sum] at hu
+      refine (ih V _ (isUnit_of_mul_isUnit_right hu)).mono ?_
       rintro W g' ⟨i, hi⟩
-      refine ⟨i.succ, ?_⟩
-      have hmap : O.obj.map g'.op (b i) =
-          O.obj.map g'.op ((uu⁻¹ : (O.obj.obj (op V))ˣ) : O.obj.obj (op V)) *
-            O.obj.map (g' ≫ g).op (a i.succ) := by
-        rw [hb]
-        simp
-      rw [hmap] at hi
-      exact isUnit_of_mul_isUnit_right hi
+      exact ⟨i.succ, by simpa using hi⟩
+
+/-- Locally, one of finitely many sections summing to `1` is a unit. -/
+theorem locallyOnCovering_exists_isUnit_of_sum_eq_one {O : Sheaf J CommRingCat.{w}}
+    (hO : LocallyEitherUnit O) (n : ℕ) (U : C) (a : Fin (n + 1) → O.obj.obj (op U))
+    (ha : ∑ i, a i = 1) :
+    DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering J U
+      (fun {_} g ↦ ∃ i, IsUnit (O.obj.map g.op (a i))) :=
+  locallyOnCovering_exists_isUnit_of_isUnit_sum hO n U a (ha ▸ isUnit_one)
 
 end UnitIdeal
 
@@ -242,16 +99,7 @@ section Generator
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- **A section by which multiplication is bijective trivializes the module.** If `s` is a
-section of `L` over `U` such that `r ↦ r • s|_V` is a bijection from the sections of the
-structure sheaf over `V` onto the sections of `L` over `V`, for every object `V ⟶ U` of the slice
-site, then `s` is a basis of one element for `L|_U`, so `L|_U` is isomorphic to the structure
-sheaf of the slice site.
-
-The morphism `𝒪|_U ⟶ L|_U` is the one corresponding to `s` under
-`PresheafOfModules.unitHomEquiv`; its component at an object `V` of `C/U` is `r ↦ r • s|_V`, so
-the hypothesis says precisely that every component is bijective, and a morphism of presheaves of
-modules which is bijective on every object is an isomorphism. -/
+/-- A section by which multiplication is bijective trivializes the module. -/
 noncomputable def overIsoUnitOfBijectiveSmul (L : SheafOfModules.{w} R) (U : C)
     (s : L.val.obj (op U))
     (hs : ∀ (V : C) (f : V ⟶ U),
@@ -309,8 +157,8 @@ private theorem pairingMap_smul_tmul
     pairingMap ψ U ((r • s) ⊗ₜ t) = r * pairingMap ψ U (s ⊗ₜ t) := by
   rw [← TensorProduct.smul_tmul', map_smul, smul_eq_mul]
 
-/-- **A pure tensor pairing to `1` makes tensoring by its second factor injective.** Contracting
-`x ⊗ t` against `s` through the pairing recovers `x`, because `B (s ⊗ t) = 1`. -/
+/-- A pure tensor pairing to `1` makes tensoring by its second factor injective. Contracting `x ⊗ t`
+against `s` through the pairing recovers `x`, because `B (s ⊗ t) = 1`. -/
 private theorem injective_tmul_of_pairing_eq_one {Rg M N : Type*} [CommRing Rg]
     [AddCommGroup M] [Module Rg M] [AddCommGroup N] [Module Rg N]
     (B : TensorProduct Rg M N →ₗ[Rg] Rg) (s : M) (t : N) (h : B (s ⊗ₜ t) = 1) :
@@ -320,16 +168,7 @@ private theorem injective_tmul_of_pairing_eq_one {Rg M N : Type*} [CommRing Rg]
   intro x y hxy
   simpa [c, h] using congrArg c hxy
 
-/-- **A pure tensor pairing to the unit section makes its first factor a basis.** If `Lp` is a
-sheaf, the pairing `ψ` is locally injective and `ψ (s ⊗ t) = 1` over `U`, then multiplication by
-`s` is a bijection from the sections of `𝒪` over `U` onto the sections of `Lp` over `U`.
-
-Injectivity is contraction against `t`. For surjectivity, a section `x` and the section
-`ψ (x ⊗ t) • s` have equal images under `ψ (· ⊗ t)`, so local injectivity of `ψ` makes
-`x ⊗ t` and `(ψ (x ⊗ t) • s) ⊗ t` agree on a covering; on each member of that covering the
-restricted pairing still takes the value `1`, so `injective_tmul_of_pairing_eq_one` cancels `t`
-and the two sections of `Lp` agree there. They therefore agree on `U`, because `Lp` is a
-separated presheaf. -/
+/-- A pure tensor pairing to the unit section makes its first factor a basis. -/
 theorem bijective_smul_of_pairing_eq_one (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ]
@@ -354,10 +193,7 @@ theorem bijective_smul_of_pairing_eq_one (hLp : Presheaf.IsSheaf J Lp.presheaf)
     exact injective_tmul_of_pairing_eq_one (pairingMap ψ V)
       (Lp.map f.op s) (Np.map f.op t) hst' hf
 
-/-- **A pure tensor pairing to a unit produces a generating section over the whole slice site.**
-Rescaling the first factor by the inverse of the unit makes the pairing equal to `1`, and that
-identity restricts along every arrow into `U`, so `bijective_smul_of_pairing_eq_one` applies over
-each object of `C/U` at once. -/
+/-- A pure tensor pairing to a unit produces a generating section over the whole slice site. -/
 theorem exists_bijective_smul_of_isUnit_pairing (hLp : Presheaf.IsSheaf J Lp.presheaf)
     (ψ : Lp ⊗ Np ⟶ 𝟙_ (PresheafOfModules.{w} (ringPresheaf O)))
     [PresheafOfModules.IsLocallyInjective J ψ]
@@ -374,7 +210,7 @@ theorem exists_bijective_smul_of_isUnit_pairing (hLp : Presheaf.IsSheaf J Lp.pre
 
 end Pairing
 
-/-! ### The converse clause of Tag 0B8Q -/
+/-! ### Locally free sheaves of rank one are invertible -/
 
 section Main
 
@@ -386,16 +222,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (hO : Presheaf.IsSheaf J (ringPresheaf Osh.obj))
   (L : SheafOfModules.{w} (TensorSheafification.structureSheaf Osh.obj hO))
 
-/-- **An invertible module on a site with the local-unit condition is locally trivial over every
-object.** Each object of the site has a covering sieve on every member of which `L` is isomorphic
-to the structure sheaf.
-
-Invertibility supplies a locally bijective pairing `ψ : L ⊗ N ⟶ 𝒪` of presheaves of modules
-(Tag 0B8N (b)). Local surjectivity at the unit section gives, on a covering of the given object,
-a preimage of `1`, which is a finite sum of pure tensors; padding that finite family by a zero
-tensor makes it nonempty, so the local-unit induction refines the covering to one on which some
-summand pairs to a unit. `exists_bijective_smul_of_isUnit_pairing` and
-`overIsoUnitOfBijectiveSmul` turn that into a trivialization. -/
+/-- An invertible module on a site with the local-unit condition is locally trivial over every
+object. -/
 theorem locallyOnCovering_nonempty_over_iso_unit
     (hOloc : RingedSite.LocallyEitherUnit Osh) [IsInvertible Osh.obj hO L] (U : C) :
     DCAG.Sheaves.LocallyRingedSite.LocallyOnCovering J U
@@ -431,10 +259,8 @@ theorem locallyOnCovering_nonempty_over_iso_unit
   obtain ⟨e, he⟩ := exists_bijective_smul_of_isUnit_pairing L.isSheaf ψ W _ _ hj
   exact ⟨overIsoUnitOfBijectiveSmul L W e he⟩
 
-/-- **The local form of the converse clause of Tag 0B8Q.** On a site whose structure sheaf
-satisfies the local-unit condition, an invertible sheaf of modules is trivial on a covering
-*family* of every object. This is the previous result with the covering sieve presented by a
-family of arrows, which is the shape the rank predicates of Tag 0409 and of Tag 01C6 consume. -/
+/-- Let one of two functions with sum `1` be locally invertible. Then an invertible sheaf of modules
+is isomorphic to the structure sheaf on a covering of every object. -/
 theorem exists_cover_over_iso_unit
     (hOloc : RingedSite.LocallyEitherUnit Osh) [IsInvertible Osh.obj hO L] (U : C) :
     ∃ (I : Type (max u v)) (V : I → C) (f : ∀ i, V i ⟶ U),
@@ -447,12 +273,7 @@ theorem exists_cover_over_iso_unit
   rw [hVf]
   exact ⟨V i, 𝟙 _, f i, Presieve.ofArrows.mk i, Category.id_comp _⟩
 
-/-- **An invertible module on a site with the local-unit condition is locally trivial.** The
-objects on which `L` becomes isomorphic to the structure sheaf cover the final object: by
-`exists_cover_over_iso_unit` every object has a covering family whose members are among them, so
-the covering sieve it generates is contained in the sieve of objects of that family. This is the
-argument of `DCAG.SheafOfModules.coversTop_invertibleSummandObj`, and as there it needs no
-refinement of sieves and no choice. -/
+/-- An invertible module on a site with the local-unit condition is locally trivial. -/
 theorem Invertible.isLocallyTrivial_of_locallyEitherUnit
     (hOloc : RingedSite.LocallyEitherUnit Osh) [IsInvertible Osh.obj hO L] :
     Invertible.IsLocallyTrivial L := by
@@ -470,11 +291,8 @@ section Slice
 variable [∀ A : C, HasWeakSheafify (J.over A) AddCommGrpCat.{w}]
   [∀ A : C, (J.over A).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **The converse clause of Tag 0B8Q for the final-object rank predicate.** An invertible sheaf
-of modules on a site whose structure sheaf satisfies the local-unit condition is finite locally
-free of rank one in the sense of
-`DCAG.SheafOfModules.Invertible.IsFiniteLocallyFreeOfRank`, by local triviality and
-`DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_isLocallyTrivial`. -/
+/-- Let one of two functions with sum `1` be locally invertible. Then an invertible sheaf of modules
+is finite locally free of rank one. -/
 theorem Invertible.isFiniteLocallyFreeOfRank_one_of_locallyEitherUnit
     (hOloc : RingedSite.LocallyEitherUnit Osh) [IsInvertible Osh.obj hO L] :
     Invertible.IsFiniteLocallyFreeOfRank L 1 :=
@@ -491,19 +309,7 @@ namespace AlgebraicGeometry.RingedSite
 
 /-! ### The converse clause for a locally ringed site -/
 
-/-- **The converse clause of Tag 0B8Q, with the universe of the sections free.** On a ringed site
-which is locally ringed, an invertible sheaf of `𝒪`-modules is finite locally free of rank one in
-the sense of the rank clause of [Stacks, Tag 0409](https://stacks.math.columbia.edu/tag/0409): on
-a covering family of every object it is a coproduct of one copy of the structure sheaf.
-
-The trivializations of `DCAG.SheafOfModules.exists_cover_over_iso_unit` are exactly such
-coproduct presentations: a single morphism `𝒪|_V ⟶ L|_V` which is an isomorphism is a colimit
-cofan indexed by `Fin 1`.
-
-Only the local-unit conjunct of local ringedness is used; see the implementation notes. No Stacks
-attribute is attached here because of the two sheafification instances in the statement —
-`AlgebraicGeometry.RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible` is the form that
-carries it. -/
+/-- An invertible sheaf of modules on a locally ringed site is finite locally free of rank one. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible' (X : RingedSite.{u, v, w})
     [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))

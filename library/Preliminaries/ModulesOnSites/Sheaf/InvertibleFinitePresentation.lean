@@ -2,141 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandNoSliceSheafify
 
 /-!
-# An invertible sheaf of modules is of finite presentation, and the converse half of Tag 0B8M
-
-Let `(X, 𝒪_X)` be a ringed space all of whose structure-sheaf stalks are local rings, and let `L`
-be an invertible sheaf of `𝒪_X`-modules. This file proves the converse direction of
-[Stacks, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M): such an `L` is finite locally free
-of rank one. Together with the unconditional direction, already proved as
-`DCAG.SheafOfModules.isInvertible_of_isFiniteLocallyFreeOfRank_one` in
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/InvertibleRankOneLocal.lean`, this
-gives the tag's
-characterization `isInvertible_iff_isFiniteLocallyFreeOfRank_one`.
-
-Stacks' proof of the converse is a chain of four steps. Three of them were already in this
-library: the stalks of an invertible sheaf of modules are invertible modules
-(`DCAG.SheafOfModules.module_invertible_grpStalk`), hence free of rank one over a local ring
-(`DCAG.SheafOfModules.nonempty_grpStalk_linearEquiv`, Tag 0AFW), and a finitely presented sheaf
-of modules with free stalk at a point is free near that point
-(`DCAG.SheafOfModules.exists_iso_free_over_of_stalk_iso_free`, Tag 0B8J). The step that was
-missing is the third one, "`L` is of finite presentation", and it is the main content of this
-file; it is stated over an arbitrary site and is independent of Tag 0B8M.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.piUnitToFree` and `DCAG.SheafOfModules.freeToPiUnit`: the two
-  morphisms identifying a finite product of copies of the structure sheaf with the finite free
-  sheaf of modules on the lifted index type.
+# Invertible sheaves of modules are of finite presentation
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_isFinite_presentation_of_retract`: a retract of a finite free
-  sheaf of modules has a finite presentation, with the retraction itself as the generators and
-  the complementary idempotent as the relations.
-* `DCAG.SheafOfModules.exists_isFinite_presentation_of_isSplitMono_pi`: the same for a split
-  subobject of a finite product of copies of the structure sheaf, which is the shape in which
-  Tag 0B8N (b) delivers its conclusion.
-* `DCAG.SheafOfModules.isFinitePresentation_of_coversTop`: finite presentation is local on a
-  covering family of the terminal object.
-* `DCAG.SheafOfModules.isFinitePresentation_of_isInvertible`: **an invertible sheaf of modules
-  is of finite presentation.** This is the missing step of Tag 0B8M's converse, and the only
-  result here that is about invertibility over a general site.
-* `DCAG.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible` (in
-  `Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Converse`): the converse
-  direction of Tag 0B8M, in the form of local triviality.
-* `DCAG.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one` (in
-  `Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization`): **Tag
-  0B8M**, the characterization of invertibility on a ringed space whose structure-sheaf stalks
-  are local rings.
-
-## Implementation notes
-
-**Finite presentation from a retraction, not from a cokernel.** Stacks reads the conclusion of
-Tag 0B8K/0B8N — that `L` is locally a direct summand of a finite free module — as a finite
-presentation by exhibiting `L` as the cokernel of `1 - e` on the finite free module, `e` being the
-idempotent of the splitting. Mathlib's `SheafOfModules.Presentation` does not ask for a cokernel
-diagram: it asks for generating sections of `M` and generating sections of the kernel of the
-resulting `free ι ⟶ M`. For a retract `s ≫ r = 𝟙 M` of `free ι` both are immediate and no
-cokernel comparison is needed. The retraction `r` is a split epi, hence generates; and
-`1 - r ≫ s`, which kills `r`, factors through `kernel r` by a map which `kernel.ι r` *splits*
-(because `kernel.ι r ≫ r = 0` makes `kernel.ι r ≫ (1 - r ≫ s) = kernel.ι r`), hence is a split
-epi and generates the kernel. Only `Preadditive` and `HasKernels` are used, both of which hold
-for `SheafOfModules` under `HasWeakSheafify` alone, so nothing in this part needs
-`SheafOfModules R` to be abelian.
-
-**Why the product has to be turned into a coproduct by hand.** Tag 0B8N (b)
-(`DCAG.SheafOfModules.exists_cover_isDirectSummand_finiteFree`) produces a split mono into
-`∏ᶜ (fun _ : Fin n ↦ unit R)`, whereas `SheafOfModules.GeneratingSections` is a family of
-sections indexed by a `Type w`, i.e. a morphism out of `SheafOfModules.free ι = ∐ (fun _ : ι ↦
-unit R)`. The two differ in two ways: product versus coproduct, and the index type `Fin n`, which
-lives in `Type 0`, versus an index type in the module universe `w`. Going through
-`biproduct.isoProduct` and `Sigma.whiskerEquiv` fails, because the `HasColimit` instance that
-`SheafOfModules.free` was defined with and the one that the biproduct machinery supplies are
-different instances, so the two colimit objects are not interchangeable without unfolding
-`getColimitCocone`, which is not exposed. Instead `piUnitToFree` and `freeToPiUnit` are written
-down directly from the coordinates `DCAG.SheafOfModules.freeProj` and
-`SheafOfModules.ιFree` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/StalkFreeCover.lean`, and
-only the composite `piUnitToFree ≫ freeToPiUnit = 𝟙` is proved, which is all that transporting a
-split mono needs. The index type is `ULift.{w} (Fin n)`, matching the `ULift.{u} (Fin r)` that
-Tag 0B8J already uses.
-
-**Where the covering family comes from.** Tag 0B8N (b) gives, for *each* object `U`, a covering
-family of `U` trivializing `L` in the above sense, while `SheafOfModules.QuasicoherentData` asks
-for a single family covering the terminal object. The family used here is the union over all
-objects `U : C` of the families produced at `U`, indexed by `Σ U : C, Idx U`; it covers the
-terminal object because for each `U` the sieve generated by the family at `U` is already covering
-and is contained in `Sieve.ofObjects` of the union (`Sieve.ofArrows_le_ofObjects` composed with
-`Sieve.ofObjects_mono`). The resulting index type lives in `Type (max u v)` and is brought back
-into the universe of the site by `SheafOfModules.QuasicoherentData.shrink`, for which
-`isFinitePresentation_shrink` records that finiteness of the local presentations survives.
-
-**The two stalks of the structure sheaf.** `DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk
-  X x` is `X.presheaf.stalk x`,
-a filtered colimit taken in `CommRingCat`, and it is the ring over which the first two steps of
-the converse are stated; Tag 0B8J instead phrases its hypothesis with `R.presheaf.stalk x` for
-`R` the structure sheaf viewed in `RingCat`, which is the *same* filtered colimit taken in
-`RingCat`. The comparison of the two is not built here: it is
-`SemilinearStalk.commStalkRingEquiv` of
-`library/Preliminaries/SheavesOnSpaces/Functors/Module/SemilinearStalk.lean`, together with its germ
-formula `SemilinearStalk.commStalkRingEquiv_germ`, both universe-polymorphic.
-`SemilinearStalk.comm_smul_eq` in the same file is the statement that the two scalar actions on
-the stalk of a presheaf of modules agree, but it carries no universe parameter — the
-`PresheafOfModules` variable of its section introduced none, so every universe in it is fixed at
-`0` and it cannot be applied at the universe `u` of a `RingedSpace.{u, u}`. So `ringStalk_smul_eq`
-proves that statement here by germ induction, which is in any case what is needed: it is stated
-for the module structure `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`, the instance
-  in which the first two steps
-of the converse are phrased, rather than for Mathlib's, the two being equal but not
-definitionally so (`DCAG.SheafOfModules.stalkModule_eq`). Both actions are pinned down by the
-same germ formula, `PresheafOfModules.germ_ringCat_smul` for the `RingCat` one and
-`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule_germ_smul` for the `CommRingCat` one.
-
-**Universes.** Nothing is narrowed. The general results are stated for a site `C : Type u` with
-`Category.{v} C` and a module universe `w` unrelated to either, matching
-`library/Preliminaries/ModulesOnSites/Sheaf/InvertibleSummandSheafify.lean`. The ringed-space
-results are stated for `AlgebraicGeometry.RingedSpace.{u, u}` and `SheafOfModules.{u}`, which is
-the single universe the site `Opens X` forces and is the setting of
-Tag 01CB and of Tag 0B8J.
-
-**What is still not proved.** The parenthetical remark of Tag 0B8M, that the converse fails for a
-general ringed space, is not addressed here; see the implementation notes of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/InvertibleRankOneLocal.lean` for
-why the pinned
-Mathlib cannot supply a witness.
+* `DCAG.SheafOfModules.isFinitePresentation_of_isInvertible`: this statement.
+* `DCAG.SheafOfModules.isFinitePresentation_of_coversTop`: finite presentation is a local condition.
 
 ## References
 
@@ -165,20 +47,14 @@ section Retract
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The generating sections of `N` named by a split epimorphism `free ι ⟶ N`. -/
+/-- The generating sections of `N` of a split epimorphism `free ι ⟶ N`. -/
 private noncomputable abbrev generatingSectionsOfIsSplitEpi {ι : Type w} {N : SheafOfModules.{w} R}
     (f : free ι ⟶ N) [IsSplitEpi f] : N.GeneratingSections where
   I := ι
   s := N.freeHomEquiv f
   epi := by rw [Equiv.symm_apply_apply]; infer_instance
 
-/-- **A retract of a finite free sheaf of modules has a finite presentation.**
-
-The retraction `r` is a split epimorphism, so the family of sections it names generates `M`. The
-endomorphism `1 - r ≫ s` of `free ι` composes to zero with `r`, hence factors through
-`kernel r` through a morphism which `kernel.ι r` splits; so that morphism is a split
-epimorphism and the family of sections it names generates `kernel r`. Both families are indexed
-by `ι`, which is finite. -/
+/-- A retract of a finite free sheaf of modules has a finite presentation. -/
 theorem exists_isFinite_presentation_of_retract {ι : Type w} [Finite ι]
     {M : SheafOfModules.{w} R} (s : M ⟶ free ι) (r : free ι ⟶ M) (h : s ≫ r = 𝟙 M) :
     ∃ p : M.Presentation, p.IsFinite := by
@@ -211,8 +87,7 @@ noncomputable def freeToPiUnit (n : ℕ) :
   Pi.lift fun j : Fin n ↦ freeProj (ULift.up j)
 
 /-- A finite product of copies of the structure sheaf is a retract of the finite free sheaf of
-modules on the lifted index type. The two are in fact isomorphic, but only this one of the two
-composites is needed. -/
+modules on the lifted index type. -/
 lemma piUnitToFree_comp_freeToPiUnit (n : ℕ) :
     piUnitToFree (R := R) n ≫ freeToPiUnit n = 𝟙 (∏ᶜ fun _ : Fin n ↦ unit R) := by
   refine Pi.hom_ext _ _ fun k ↦ ?_
@@ -226,8 +101,8 @@ lemma piUnitToFree_comp_freeToPiUnit (n : ℕ) :
   rw [Finset.sum_eq_single k hz fun hk ↦ absurd (Finset.mem_univ k) hk, Category.assoc,
     ιFree_comp_freeProj_self, Category.comp_id]
 
-/-- **A split subobject of a finite product of copies of the structure sheaf has a finite
-presentation.** This is the form in which Tag 0B8N (b) delivers its conclusion. -/
+/-- A split subobject of a finite product of copies of the structure sheaf has a finite
+presentation. -/
 theorem exists_isFinite_presentation_of_isSplitMono_pi {n : ℕ} {M : SheafOfModules.{w} R}
     (s : M ⟶ ∏ᶜ fun _ : Fin n ↦ unit R) [IsSplitMono s] :
     ∃ p : M.Presentation, p.IsFinite := by
@@ -253,10 +128,8 @@ instance isFinitePresentation_shrink {M : SheafOfModules.{w} R} (q : M.Quasicohe
     [h : q.IsFinitePresentation] : q.shrink.IsFinitePresentation where
   isFinite_presentation i := h.isFinite_presentation i.2.choose
 
-/-- **Finite presentation is a local condition.** A sheaf of modules whose restriction to each
-member of a covering family of the terminal object has a finite presentation is of finite
-presentation. The index type of the family is arbitrary; it is brought into the universe of the
-site by `SheafOfModules.QuasicoherentData.shrink`. -/
+/-- A sheaf of modules is of finite presentation if it has a finite presentation over each member of
+a family of objects that covers the site. -/
 theorem isFinitePresentation_of_coversTop {M : SheafOfModules.{w} R} {I : Type*} (X : I → C)
     (hX : J.CoversTop X) (h : ∀ i, ∃ p : (M.over (X i)).Presentation, p.IsFinite) :
     M.IsFinitePresentation := by
@@ -280,15 +153,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [∀ Y : C, (J.over Y).WEqualsLocallyBijective AddCommGrpCat.{w}]
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
 
-/-- **An invertible sheaf of modules is of finite presentation.**
-
-This is the step of Tag 0B8M's converse that Stacks attributes to Tag 0B8K. By Tag 0B8N (b)
-every object of the site has a covering family on whose members `L` is a split subobject of a
-finite product of copies of the structure sheaf, hence has a finite presentation there; the union
-over all objects of those families covers the terminal object, and finite presentation is
-local.
-
-This is also the finite-presentation half of Tag 0B8N (a). -/
+/-- An invertible sheaf of modules is of finite presentation. -/
 @[stacks 0B8N "(a), the finite-presentation half"]
 theorem isFinitePresentation_of_isInvertible
     (hO : Presheaf.IsSheaf J (ringPresheaf O))

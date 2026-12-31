@@ -5,21 +5,16 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Varieties.BirationalForms
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.PointLocus
 
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.ComponentForms
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingSheafStalk
 import Preliminaries.CommutativeAlgebra.LinearAlgebra.SemilinearSpan
-import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
 import SchemeTheory.PropertiesOfSchemes.NormalAlongComponent
 import SchemeTheory.Varieties.CommonModification
 import SchemeTheory.Varieties.CommonNormalization
-import SchemeTheory.Varieties.Curve.ModificationCurve
 import SchemeTheory.Varieties.FormLattice
-import SchemeTheory.Varieties.NormalizationOfPoint
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.AdjointKernels
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.DualizingLattice
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.PointLocusIso
 

@@ -2,95 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/AssociatedModuleBaseChangeNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Homology.HomotopyCategory
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
+public import Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne
+public import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
+public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplexOne
+public import Preliminaries.SimplicialMethods.ConstantCofaceMapComplex
 public import SchemeTheory.Descent.Module.Amitsur
 public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
 
 /-!
-# The affine base-change comparison of the associated module is natural
+# The associated module on affine objects is a base change
 
-Let `S` be a scheme, `F` a quasi-coherent `𝒪_S`-module, `C` a site of schemes over `S`
-presented by `toOver : C ⥤ Over S`, and `Fᵃ` the associated module of [Stacks, Tag 03DU]
-(`DCAG.Sites.associatedPresheaf`).  Fix an object `T` of the site and write
-`R = Γ(T, 𝒪)`, `M = Fᵃ(T)`.  For every object `Z` of `Over T` there is a comparison map
-
-`Γ(Z, 𝒪) ⊗_R M ⟶ Fᵃ(Z)`,  `a ⊗ m ↦ a • m|_Z`,
-
-and this file proves the two things about it that [Stacks, Tag 03FJ] needs and that
-`library/SchemeTheory/TopologiesOnSchemes/AssociatedModuleAffineBaseChange.lean` does not
-supply:
-
-* it is **natural in `Z`**, on all of `(Over T)ᵒᵖ`;
-* it is an **isomorphism when `Z` has affine total space**.
-
-`DCAG.Sites.affineAssociatedBaseChangeIso` is the isomorphism at one fixed morphism, with no
-naturality; but the Čech comparison of Tag 03FJ identifies two *cosimplicial* objects, so it
-needs the comparison as a morphism of functors.  The naturality costs nothing beyond
-`DCAG.Sites.associatedPresheaf_map_smul` and functoriality of `Fᵃ`, because the comparison is
-given by the same formula `a ⊗ m ↦ a • m|_Z` at *every* object of `Over T`; only the
-isomorphism clause needs affineness.
-
-**That split is essential and not an artefact.**  The comparison is genuinely not an
-isomorphism at a non-affine object: for `R = k[x, y]`, `T = Spec R`, `F` the module of
-`M = R/(x, y)` and `Z = 𝔸² ∖ {0}` one has `Γ(Z, 𝒪) = R`, so `Γ(Z, 𝒪) ⊗_R M = M = k`, while the
-pullback of `F` to `Z` is a skyscraper at the origin — a point not in `Z` — so `Fᵃ(Z) = 0`.  A
-coefficient hypothesis of Tag 03FJ asking for the comparison on the whole slice is therefore
-unavailable; the usable form asks for it only at the fibre powers of an affine over an affine,
-which are affine.  See
-`DCAG.Descent.cechCosimplicialObjectIsoAmitsurOfPowerSections`.
+Let `S` be a scheme, `F` a quasi-coherent `𝒪_S`-module, `C` a category with a functor to `Over S`,
+and `Fᵃ` the associated presheaf of `F` on `C`. For an object `T` of `C` and `Z` over `T` there is
+the map `Γ(Z, 𝒪) ⊗ Fᵃ(T) ⟶ Fᵃ(Z)`, `a ⊗ m ↦ a • m|_Z`. It is natural in `Z`, and an isomorphism if
+`T` and `Z` are affine.
 
 ## Main definitions
 
-* `DCAG.Sites.gammaUnder` and `DCAG.Sites.gammaAlg`: the coordinate rings of the objects of
-  `Over T`, as rings under `Γ(T, 𝒪)` and as algebras over its universe lift — the base ring of
-  `AlgebraicTopology.algebraMapArrow`, hence of the Amitsur complex.
-* `DCAG.Sites.coeffFunctor`: the coefficient functor `A ↦ A ⊗_R M` of the Amitsur side, read
-  as a functor to abelian groups.
-* `DCAG.Sites.tensorToSections`: **the comparison**, as a morphism of functors on
-  `(Over T)ᵒᵖ`.
-* `DCAG.Sites.uliftBaseTensorAddEquiv`: `A ⊗_{ULift R} M ≃+ A ⊗_R M`.
-* `DCAG.Sites.affineBaseChangeIsoOfEq`: the affine base-change comparison of
-  [Stacks, Tag 02KH] in degree zero, with the ring map it extends scalars along taken as a
-  parameter equal to `q.appLE ⊤ ⊤`.
+* `DCAG.Sites.gammaAlg`: the coordinate rings of the objects over `T`, as algebras over the universe
+  lift of `Γ(T, 𝒪)`.
+* `DCAG.Sites.tensorToSections`: the comparison, as a morphism of functors.
 
 ## Main results
 
-* `DCAG.Sites.tensorToSectionsApp_naturality`: **the naturality**, on generators.
-* `DCAG.Sites.isIso_tensorToSectionsApp`: **the comparison is an isomorphism at an object
-  with affine total space.**
-* `DCAG.Sites.coeffRestrict_smul` and `DCAG.Sites.coeffMap_smul`: the semilinearity of the
-  restriction maps of `Fᵃ`, in the two spellings the comparison needs.
-* `DCAG.Sites.gammaMap_eq_appLE_top_top`: `Scheme.Γ.map f.op` and `f.appLE ⊤ ⊤` agree, which
-  is the coherence between the coordinate algebra and the affine base-change comparison.
+* `DCAG.Sites.isIso_tensorToSectionsApp`: it is an isomorphism at the affine objects.
 
 ## Implementation notes
 
-The coefficient functor lands in `AddCommGrpCat` rather than in `ModuleCat R`: the values of
-`Fᵃ` are modules over *varying* coordinate rings, and only their underlying abelian groups form
-a presheaf on the site.  `DCAG.Descent.amitsurCoefficients` is `ModuleCat R`-valued, so the
-two differ by `CategoryTheory.forget₂`; relating the Čech complexes of the two is a separate
-transport and is not done here.
-
-Three spellings of the same ring have to be kept apart, and each has its own instance:
-`Γ(-, ⊤)`, `AlgebraicGeometry.Scheme.Γ.obj (op -)`, and the carrier of the `CommAlgCat`
-produced by `DCAG.Sites.gammaAlg`.  They are definitionally equal — `gammaAlg_obj_carrier` is
-`rfl` — but instance search does not unfold `Scheme.Γ` or `gammaAlg`, so
-`DCAG.Sites.instModuleCoeff`, `DCAG.Sites.instModuleCoeffSections` and
-`DCAG.Sites.instModuleGammaAlg` register the same module structure three times, and the
-affineness proof inserts one `inferInstanceAs` to move the `ULift R`-action from the `gammaAlg`
-spelling to the `Γ(-, ⊤)` one.
-
-`DCAG.Sites.affineBaseChangeIsoOfEq` is stated for a bare morphism of schemes and an
-arbitrary quasi-coherent module, not for `g.left` and the pullback of `F` along `T.hom`.  That
-is not generality for its own sake: the transport `subst hφ` has to check a defeq between the
-two `CategoryTheory.ModuleCat.extendScalars` carriers, and at the specialized terms that check
-exhausts the default recursion depth, which the general statement avoids.  For the same reason
-the final generator computation is a term-level chain of `congrArg` and `map_smul` rather than
-a `rw`: the rewrite patterns do not match, the `Semiring Γ(W, ⊤)` instance reached through
-`CommRingCat` and the one reached through `ModuleCat.restrictScalars` being different terms.
+The rings `Γ(-, ⊤)`, `Scheme.Γ.obj (op -)` and the carrier of `DCAG.Sites.gammaAlg` agree by `rfl`,
+but instance search does not see it; the module structure of `Fᵃ(X)` is registered for each.
 
 ## References
 
@@ -99,6 +47,7 @@ a `rw`: the rewrite patterns do not match, the `Semiring Γ(W, ⊤)` instance re
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 * [Stacks Project, Tag 03FJ](https://stacks.math.columbia.edu/tag/03FJ)
 -/
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicTopology
@@ -114,20 +63,18 @@ variable (S : Scheme.{u}) (F : S.Modules) [F.IsQuasicoherent]
 /-! ### The coordinate algebras of the objects over a fixed object -/
 
 /-- The universe-lift isomorphism of a commutative ring, as a morphism of `CommRingCat`. -/
-public def uliftHom (R : CommRingCat.{u}) : CommRingCat.of (ULift.{u} R) ⟶ R :=
+def uliftHom (R : CommRingCat.{u}) : CommRingCat.of (ULift.{u} R) ⟶ R :=
   CommRingCat.ofHom (ULift.ringEquiv (R := R)).toRingHom
 
-/-- The coordinate rings of the objects of `Over T`, as rings under the coordinate ring of the
-scheme underlying `T`. -/
-public def gammaUnder : (Over T)ᵒᵖ ⥤ Under (Scheme.Γ.obj (op (toOver.obj T).left)) :=
+/-- The coordinate rings of the objects over `T`, as rings under the coordinate ring of `T`. -/
+def gammaUnder : (Over T)ᵒᵖ ⥤ Under (Scheme.Γ.obj (op (toOver.obj T).left)) :=
   (Over.post (toOver ⋙ Over.forget S)).op ⋙
     (Under.opEquivOpOver ((toOver ⋙ Over.forget S).obj T)).inverse ⋙
       Under.post Scheme.Γ
 
-/-- **The coordinate algebras of the objects over `T`.**  The object `Z` of `Over T` is sent to
-`Γ(Z, 𝒪)`, regarded as an algebra over the universe lift of `Γ(T, 𝒪)` — which is the base ring
-of `AlgebraicTopology.algebraMapArrow`, hence of the Amitsur complex. -/
-public def gammaAlg :
+/-- The coordinate rings of the objects over `T`, as algebras over the universe lift of `Γ(T, 𝒪)`,
+the base ring of `AlgebraicTopology.algebraMapArrow`. -/
+def gammaAlg :
     (Over T)ᵒᵖ ⥤ CommAlgCat.{u} (ULift.{u} (Scheme.Γ.obj (op (toOver.obj T).left))) :=
   gammaUnder S toOver T ⋙ Under.map (uliftHom (Scheme.Γ.obj (op (toOver.obj T).left))) ⋙
     (commAlgCatEquivUnder
@@ -135,55 +82,53 @@ public def gammaAlg :
 
 /-! ### The coefficient comparison -/
 
-/-- The coefficient module of the Amitsur side: the sections of `Fᵃ` over `T`. -/
-public abbrev coeffModule : Type u := (associatedPresheaf S F toOver).obj (op T)
+/-- The sections of `Fᵃ` over `T`. An abbreviation, so that their module structure is found. -/
+abbrev coeffModule : Type u := (associatedPresheaf S F toOver).obj (op T)
 
-/-- The base ring of the Amitsur side: the coordinate ring of the scheme underlying `T`,
-spelled as `DCAG.Sites.gammaAlg` spells it. -/
-public abbrev coeffBase : Type u := Scheme.Γ.obj (op (toOver.obj T).left)
+/-- The coordinate ring of `T`, in the form that `DCAG.Sites.gammaAlg` has. An abbreviation, so that
+its ring structure is found. -/
+abbrev coeffBase : Type u := Scheme.Γ.obj (op (toOver.obj T).left)
 
-/-- The sections of `Fᵃ` over an object of the site are a module over its coordinate ring, in
-the `AlgebraicGeometry.Scheme.Γ` spelling. -/
-public instance instModuleCoeff (X : C) :
+/-- The sections of `Fᵃ` over an object are a module over its coordinate ring, in the form
+`Scheme.Γ.obj`. -/
+instance instModuleCoeff (X : C) :
     Module (Scheme.Γ.obj (op (toOver.obj X).left) : Type u)
       ((associatedPresheaf S F toOver).obj (op X) : Type u) :=
   associatedPresheafModule S F toOver (op X)
 
-/-- The sections of `Fᵃ` over an object of the site are a module over its coordinate ring, in
-the `Γ(-, ⊤)` spelling, which is the one `DCAG.Sites.affineAssociatedBaseChangeIso` uses. -/
-public instance instModuleCoeffSections (X : C) :
+/-- The sections of `Fᵃ` over an object are a module over its coordinate ring, in the form `Γ(-,
+⊤)`. -/
+instance instModuleCoeffSections (X : C) :
     Module (Γ((toOver.obj X).left, ⊤) : Type u)
       ((associatedPresheaf S F toOver).obj (op X) : Type u) :=
   associatedPresheafModule S F toOver (op X)
 
-/-- The sections of `Fᵃ` over an object of `Over T` are a module over its coordinate algebra. -/
-public instance instModuleGammaAlg (Z : (Over T)ᵒᵖ) :
+/-- The sections of `Fᵃ` over an object `Z` over `T` are a module over its coordinate algebra. -/
+instance instModuleGammaAlg (Z : (Over T)ᵒᵖ) :
     Module (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u)
       ((associatedPresheaf S F toOver).obj (op Z.unop.left) : Type u) :=
   associatedPresheafModule S F toOver (op Z.unop.left)
 
-/-- **The coefficient functor of the Amitsur side, as a functor to abelian groups.**  Tensoring
-a coordinate algebra with the coefficient module over the base ring.  This is
-`DCAG.Descent.amitsurCoefficients` followed by the forgetful functor to abelian groups, which
-is the shape in which the comparison below can be stated: the values of `Fᵃ` are modules over
-*varying* coordinate rings, so only their underlying abelian groups form a presheaf. -/
-public abbrev coeffFunctor :
+/-- The functor `A ↦ A ⊗ Fᵃ(T)` from algebras over the lifted ring `Γ(T, 𝒪)` to abelian groups. An
+abbreviation, since it is only a name for the composite. -/
+abbrev coeffFunctor :
     CommAlgCat.{u} (ULift.{u} (coeffBase S toOver T)) ⥤ AddCommGrpCat.{u} :=
   tensorModuleFunctor (ULift.{u} (coeffBase S toOver T)) (coeffModule S F toOver T) ⋙
     ModuleCat.restrictScalars
         (algebraMap (coeffBase S toOver T) (ULift.{u} (coeffBase S toOver T))) ⋙
       forget₂ (ModuleCat.{u} (coeffBase S toOver T)) AddCommGrpCat.{u}
 
-/-- Restriction of a section of `Fᵃ` over `T` to an object of `Over T`. -/
-public abbrev coeffRestrict (Z : (Over T)ᵒᵖ) :
+/-- The restriction `Fᵃ(T) ⟶ Fᵃ(Z)` for an object `Z` over `T`. An abbreviation, since it is only a
+name for a value of `Fᵃ`. -/
+abbrev coeffRestrict (Z : (Over T)ᵒᵖ) :
     (associatedPresheaf S F toOver).obj (op T) ⟶
       (associatedPresheaf S F toOver).obj (op Z.unop.left) :=
   (associatedPresheaf S F toOver).map Z.unop.hom.op
 
-/-- Restriction is semilinear over the base ring, which acts on the sections at `Z` through the
-coordinate algebra of `Z`.  This is `DCAG.Sites.associatedPresheaf_map_smul` with the scalar
-read in the spelling `DCAG.Sites.gammaAlg` uses. -/
-public theorem coeffRestrict_smul (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBase S toOver T))
+omit [F.IsQuasicoherent] in
+/-- The restriction `Fᵃ(T) ⟶ Fᵃ(Z)` is semilinear over the structure map of the coordinate algebra.
+-/
+theorem coeffRestrict_smul (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBase S toOver T))
     (m : coeffModule S F toOver T) :
     coeffRestrict S F toOver T Z (c • m) =
       algebraMap (ULift.{u} (coeffBase S toOver T))
@@ -191,8 +136,9 @@ public theorem coeffRestrict_smul (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBase
         coeffRestrict S F toOver T Z m :=
   associatedPresheaf_map_smul S F toOver Z.unop.hom.op c.down m
 
-/-- The restriction maps of `Fᵃ` are semilinear for the coordinate-algebra actions. -/
-public theorem coeffMap_smul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
+omit [F.IsQuasicoherent] in
+/-- The restriction maps of `Fᵃ` are semilinear for the coordinate algebras. -/
+theorem coeffMap_smul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
     (a : (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
     (x : ((associatedPresheaf S F toOver).obj (op Z.unop.left) : Type u)) :
     (associatedPresheaf S F toOver).map g.unop.left.op (a • x) =
@@ -200,20 +146,21 @@ public theorem coeffMap_smul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
         (associatedPresheaf S F toOver).map g.unop.left.op x :=
   associatedPresheaf_map_smul S F toOver g.unop.left.op a x
 
-/-- The bilinear data of the coefficient comparison: `(a, m) ↦ a • m|_Z`. -/
-public def coeffBilin (Z : (Over T)ᵒᵖ) :
+/-- The biadditive map `(a, m) ↦ a • m|_Z`. -/
+def coeffBilin (Z : (Over T)ᵒᵖ) :
     (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u) →+
       (coeffModule S F toOver T →+
         ((associatedPresheaf S F toOver).obj (op Z.unop.left) : Type u)) where
   toFun a :=
-    { toFun := fun m => a • coeffRestrict S F toOver T Z m
+    { toFun := fun m ↦ a • coeffRestrict S F toOver T Z m
       map_zero' := by simp only [map_zero, smul_zero]
-      map_add' := fun x y => by simp only [map_add, smul_add] }
-  map_zero' := AddMonoidHom.ext fun m => zero_smul _ _
-  map_add' a b := AddMonoidHom.ext fun m => add_smul _ _ _
+      map_add' := fun x y ↦ by simp only [map_add, smul_add] }
+  map_zero' := AddMonoidHom.ext fun m ↦ zero_smul _ _
+  map_add' a b := AddMonoidHom.ext fun m ↦ add_smul _ _ _
 
-/-- The bilinear data is balanced over the base ring, so it descends to the tensor product. -/
-public theorem coeffBilin_balanced (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBase S toOver T))
+omit [F.IsQuasicoherent] in
+/-- The map `(a, m) ↦ a • m|_Z` is balanced over the base ring. -/
+theorem coeffBilin_balanced (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBase S toOver T))
     (a : (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
     (m : coeffModule S F toOver T) :
     coeffBilin S F toOver T Z (c • a) m = coeffBilin S F toOver T Z a (c • m) := by
@@ -221,32 +168,34 @@ public theorem coeffBilin_balanced (Z : (Over T)ᵒᵖ) (c : ULift.{u} (coeffBas
     a • coeffRestrict S F toOver T Z (c • m)
   rw [coeffRestrict_smul, Algebra.smul_def, smul_smul, mul_comm]
 
-/-- Two additive maps out of a tensor product agree as soon as they agree on the generators. -/
-public theorem addHom_ext_tmul {Rr Mm : Type u} {Nn Pp : Type*} [CommRing Rr]
+/-- Two additive maps out of a tensor product agree if they agree on the generators. -/
+theorem addHom_ext_tmul {Rr Mm : Type u} {Nn Pp : Type*} [CommRing Rr]
     [AddCommGroup Mm] [Module Rr Mm] [AddCommGroup Nn] [Module Rr Nn] [AddCommGroup Pp]
     {f h : Mm ⊗[Rr] Nn →+ Pp} (hfh : ∀ a m, f (a ⊗ₜ[Rr] m) = h (a ⊗ₜ[Rr] m)) : f = h := by
-  refine AddMonoidHom.ext fun x => ?_
+  refine AddMonoidHom.ext fun x ↦ ?_
   induction x using TensorProduct.inductionOn with
   | tmul a m => exact hfh a m
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
-/-- The component of the coefficient comparison at one object of `Over T`. -/
-public def tensorToSectionsApp (Z : (Over T)ᵒᵖ) :
+/-- The comparison `Γ(Z, 𝒪) ⊗ Fᵃ(T) ⟶ Fᵃ(Z)` at one object `Z` over `T`. -/
+def tensorToSectionsApp (Z : (Over T)ᵒᵖ) :
     (gammaAlg S toOver T ⋙ coeffFunctor S F toOver T).obj Z ⟶
       ((Over.forget T).op ⋙ associatedPresheaf S F toOver).obj Z :=
   AddCommGrpCat.ofHom (TensorProduct.liftAddHom (coeffBilin S F toOver T Z)
     (coeffBilin_balanced S F toOver T Z))
 
-/-- The comparison sends the generator `a ⊗ m` to `a • m|_Z`. -/
-public theorem tensorToSectionsApp_tmul (Z : (Over T)ᵒᵖ)
+omit [F.IsQuasicoherent] in
+/-- The comparison sends `a ⊗ m` to `a • m|_Z`. -/
+theorem tensorToSectionsApp_tmul (Z : (Over T)ᵒᵖ)
     (a : (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
     (m : coeffModule S F toOver T) :
     tensorToSectionsApp S F toOver T Z (a ⊗ₜ[ULift.{u} (coeffBase S toOver T)] m) =
       a • coeffRestrict S F toOver T Z m :=
   rfl
 
-/-- The structure maps of the source of the comparison act on the first tensor factor only. -/
-public theorem coeffFunctor_map_tmul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
+omit [F.IsQuasicoherent] in
+/-- The structure maps of the source of the comparison act on the first factor. -/
+theorem coeffFunctor_map_tmul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
     (a : (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
     (m : coeffModule S F toOver T) :
     (gammaAlg S toOver T ⋙ coeffFunctor S F toOver T).map g
@@ -254,11 +203,9 @@ public theorem coeffFunctor_map_tmul {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
       (gammaAlg S toOver T).map g a ⊗ₜ[ULift.{u} (coeffBase S toOver T)] m :=
   rfl
 
-/-- **Naturality of the coefficient comparison, on generators.**  Stated with the tensor
-product spelled out, so that the rewrites act on a type-correct goal: the additive structure
-`AddCommGrpCat` puts on the value of the composite functor and the one the tensor product
-carries are definitionally but not syntactically equal. -/
-public theorem tensorToSectionsApp_naturality {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
+omit [F.IsQuasicoherent] in
+/-- The comparison is natural, on generators. -/
+theorem tensorToSectionsApp_naturality {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶ Z')
     (a : (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
     (m : coeffModule S F toOver T) :
     tensorToSectionsApp S F toOver T Z'
@@ -270,17 +217,8 @@ public theorem tensorToSectionsApp_naturality {Z Z' : (Over T)ᵒᵖ} (g : Z ⟶
   simp only [coeffRestrict, ← ConcreteCategory.comp_apply,
     ← (associatedPresheaf S F toOver).map_comp, ← op_comp, Over.w g.unop]
 
-/-- **The coefficient comparison, on all of `(Over T)ᵒᵖ`.**  The map `a ⊗ m ↦ a • m|_Z` from the
-tensor product of the coordinate algebra of `Z` with the sections of `Fᵃ` over `T` to the
-sections of `Fᵃ` over `Z`.
-
-**This is the naturality that `DCAG.Sites.affineAssociatedBaseChangeIso` does not have.**  That
-isomorphism is pointwise at one morphism `g`, and the Čech comparison of [Stacks, Tag 03FJ]
-needs the comparison as a morphism of cosimplicial objects, hence natural in the object.  The
-naturality costs nothing beyond `DCAG.Sites.associatedPresheaf_map_smul` and functoriality of
-`Fᵃ`, because the comparison is defined by the formula `a ⊗ m ↦ a • m|_Z` on *every* object;
-only the statement that it is an isomorphism needs the object to have affine total space. -/
-public def tensorToSections :
+/-- The comparison `Γ(Z, 𝒪) ⊗ Fᵃ(T) ⟶ Fᵃ(Z)`, `a ⊗ m ↦ a • m|_Z`, natural in `Z`. -/
+def tensorToSections :
     gammaAlg S toOver T ⋙ coeffFunctor S F toOver T ⟶
       (Over.forget T).op ⋙ associatedPresheaf S F toOver where
   app Z := tensorToSectionsApp S F toOver T Z
@@ -290,42 +228,26 @@ public def tensorToSections :
       (Mm := (((gammaAlg S toOver T).obj Z : CommAlgCat.{u} _) : Type u))
       (Nn := coeffModule S F toOver T)
       (Pp := ((associatedPresheaf S F toOver).obj (op Z'.unop.left) : Type u))
-      (fun a m => ?_)
-    exact (congrArg (fun y => tensorToSectionsApp S F toOver T Z' y)
+      (fun a m ↦ ?_)
+    exact (congrArg (fun y ↦ tensorToSectionsApp S F toOver T Z' y)
         (coeffFunctor_map_tmul S F toOver T g a m)).trans
       (tensorToSectionsApp_naturality S F toOver T g a m)
 
 /-! ### The comparison is an isomorphism at an affine object -/
 
 /-- The full open is contained in the preimage of the full open. -/
-public theorem top_le_preimage_top {X Y : Scheme.{u}} (f : X ⟶ Y) :
+theorem top_le_preimage_top {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (⊤ : X.Opens) ≤ f ⁻¹ᵁ ⊤ := by simp
 
-/-- **`AlgebraicGeometry.Scheme.Hom.appLE` at the two full opens is the map `Scheme.Γ`
-induces.**  The restriction map that `AlgebraicGeometry.Scheme.Hom.appLE` composes `f.app ⊤`
-with is the identity, because `f ⁻¹ᵁ ⊤` *is* `⊤`.
-
-This is the coherence the comparison needs: `DCAG.Sites.affineAssociatedBaseChangeIso`
-extends scalars along `f.appLE ⊤ ⊤`, whereas the coordinate algebra `DCAG.Sites.gammaAlg` is
-an algebra over its base through `Scheme.Γ.map`. -/
-public theorem gammaMap_eq_appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) :
+/-- The map of global functions induced by `f` is `f.appLE ⊤ ⊤`. -/
+theorem gammaMap_eq_appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) :
     (Scheme.Γ.map f.op).hom = (f.appLE ⊤ ⊤ (top_le_preimage_top f)).hom :=
   congrArg CommRingCat.Hom.hom
     (((Scheme.Hom.appLE_eq_app f).trans (Scheme.Γ_map_op f).symm).symm)
 
-/-- **`A ⊗[ULift R] M ≃+ A ⊗[R] M`.**  Tensoring over a universe lift of the base ring is
-tensoring over the base ring, when the lifted ring acts through `ULift.down` on both factors.
-
-The two module structures over `R` are taken as explicit arguments, and the ones over
-`ULift R` are *forced* to be the ones they induce: with both an `R`- and a `ULift R`-structure
-in scope as instances, `SMul (ULift R) A` has two resolutions — `ULift.smulLeft` and the
-`ULift R`-module — and the statement would silently be about the wrong one.
-
-This is the one step of the comparison that is not already available: the Amitsur side of
-[Stacks, Tag 023L] tensors over `ULift R`, since `AlgebraicTopology.algebraMapArrow` lifts the
-base ring to a common universe with the algebra, while the affine base-change comparison
-tensors over `R` itself. -/
-public def uliftBaseTensorAddEquiv (Rr : Type u) [CommRing Rr] (Aa : Type u) [AddCommGroup Aa]
+/-- Tensoring over the universe lift of a ring is tensoring over the ring. The module structures
+over the ring are explicit, since those over the lift have to be the induced ones. -/
+def uliftBaseTensorAddEquiv (Rr : Type u) [CommRing Rr] (Aa : Type u) [AddCommGroup Aa]
     (Mm : Type*) [AddCommGroup Mm] (iA : Module Rr Aa) (iM : Module Rr Mm) :
     letI := iA
     letI := iM
@@ -335,12 +257,12 @@ public def uliftBaseTensorAddEquiv (Rr : Type u) [CommRing Rr] (Aa : Type u) [Ad
   letI := iM
   letI : Module (ULift.{u} Rr) Aa := ULift.module
   letI : Module (ULift.{u} Rr) Mm := ULift.module
-  haveI : SMulCommClass Rr (ULift.{u} Rr) Aa := ⟨fun r c a => smul_comm r c.down a⟩
-  haveI : SMulCommClass (ULift.{u} Rr) Rr Aa := ⟨fun c r a => smul_comm c.down r a⟩
+  haveI : SMulCommClass Rr (ULift.{u} Rr) Aa := ⟨fun r c a ↦ smul_comm r c.down a⟩
+  haveI : SMulCommClass (ULift.{u} Rr) Rr Aa := ⟨fun c r a ↦ smul_comm c.down r a⟩
   haveI : TensorProduct.CompatibleSMul Rr (ULift.{u} Rr) Aa Mm :=
-    ⟨fun c a m => TensorProduct.smul_tmul c.down a m⟩
+    ⟨fun c a m ↦ TensorProduct.smul_tmul c.down a m⟩
   haveI : TensorProduct.CompatibleSMul (ULift.{u} Rr) Rr Aa Mm :=
-    ⟨fun r a m => TensorProduct.smul_tmul (ULift.up.{u} r) a m⟩
+    ⟨fun r a m ↦ TensorProduct.smul_tmul (ULift.up.{u} r) a m⟩
   exact (TensorProduct.equivOfCompatibleSMul Rr (ULift.{u} Rr) Rr Aa Mm).toAddEquiv
 
 section AffineBaseChange
@@ -348,14 +270,10 @@ section AffineBaseChange
 variable {B W : Scheme.{u}} [IsAffine B] [IsAffine W] (N : B.Modules) [N.IsQuasicoherent]
   (q : W ⟶ B)
 
-/-- **The affine base-change comparison of [Stacks, Tag 02KH] in degree zero, with the extended
-ring map named.**  `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso` at the two full
-opens, stated for any ring map *equal* to `q.appLE ⊤ ⊤`, so that it can be composed with the
-coordinate algebra of `DCAG.Sites.gammaAlg`, whose base acts through `Scheme.Γ.map`: the two
-ring maps agree by `DCAG.Sites.gammaMap_eq_appLE_top_top`, but only propositionally, so the
-module structure `CategoryTheory.ModuleCat.extendScalars` builds from one is not the one the
-algebra provides. -/
-public def affineBaseChangeIsoOfEq (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
+/-- **Stacks 02KH** in degree zero: for a morphism `q : W ⟶ B` of affine schemes and a
+quasi-coherent module `N` on `B`, the global sections of `q⁺ N` are the base change of those of `N`,
+along any ring map equal to `q.appLE ⊤ ⊤`. -/
+def affineBaseChangeIsoOfEq (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
     (hφ : φ = (q.appLE ⊤ ⊤ (top_le_preimage_top q)).hom) :
     (ModuleCat.extendScalars φ).obj (ModuleCat.of Γ(B, ⊤) Γ(N, ⊤)) ≅
       ModuleCat.of Γ(W, ⊤) Γ((Scheme.Modules.pullback q).obj N, ⊤) := by
@@ -363,8 +281,8 @@ public def affineBaseChangeIsoOfEq (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
   exact affinePullbackSectionsBaseChangeIso q N (isAffineOpen_top B) (isAffineOpen_top W)
     (top_le_preimage_top q)
 
-/-- `DCAG.Sites.affineBaseChangeIsoOfEq` on the generators `1 ⊗ m`. -/
-public theorem affineBaseChangeIsoOfEq_one_tmul (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
+/-- `DCAG.Sites.affineBaseChangeIsoOfEq` sends `1 ⊗ m` to the pullback of `m`. -/
+theorem affineBaseChangeIsoOfEq_one_tmul (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
     (hφ : φ = (q.appLE ⊤ ⊤ (top_le_preimage_top q)).hom) (m : Γ(N, ⊤)) :
     (affineBaseChangeIsoOfEq N q φ hφ).hom ((1 : Γ(W, ⊤)) ⊗ₜ[Γ(B, ⊤), φ] m) =
       Scheme.Modules.pullbackSection q N ⊤ ⊤ (top_le_preimage_top q) m := by
@@ -372,32 +290,28 @@ public theorem affineBaseChangeIsoOfEq_one_tmul (φ : Γ(B, ⊤) →+* Γ(W, ⊤
   exact affinePullbackSectionsBaseChangeIso_one_tmul q N (isAffineOpen_top B)
     (isAffineOpen_top W) (top_le_preimage_top q) m
 
-/-- `DCAG.Sites.affineBaseChangeIsoOfEq` on a general generator `a ⊗ m`: the comparison is
-`Γ(W, 𝒪)`-linear, so the formula on `1 ⊗ m` determines it. -/
-public theorem affineBaseChangeIsoOfEq_tmul (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
+/-- `DCAG.Sites.affineBaseChangeIsoOfEq` on a generator `a ⊗ m`. -/
+theorem affineBaseChangeIsoOfEq_tmul (φ : Γ(B, ⊤) →+* Γ(W, ⊤))
     (hφ : φ = (q.appLE ⊤ ⊤ (top_le_preimage_top q)).hom) (a : Γ(W, ⊤)) (m : Γ(N, ⊤)) :
     (affineBaseChangeIsoOfEq N q φ hφ).hom (a ⊗ₜ[Γ(B, ⊤), φ] m) =
       a • (affineBaseChangeIsoOfEq N q φ hφ).hom ((1 : Γ(W, ⊤)) ⊗ₜ[Γ(B, ⊤), φ] m) := by
   let _ : Algebra (Γ(B, ⊤) : Type u) (Γ(W, ⊤) : Type u) := φ.toAlgebra
   have h1 : (a ⊗ₜ[Γ(B, ⊤), φ] m) = a • ((1 : Γ(W, ⊤)) ⊗ₜ[Γ(B, ⊤), φ] m) := by
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  exact (congrArg (fun y => (affineBaseChangeIsoOfEq N q φ hφ).hom y) h1).trans
+  exact (congrArg (fun y ↦ (affineBaseChangeIsoOfEq N q φ hφ).hom y) h1).trans
     ((affineBaseChangeIsoOfEq N q φ hφ).hom.hom.map_smul a
       ((1 : Γ(W, ⊤)) ⊗ₜ[Γ(B, ⊤), φ] m))
 
 end AffineBaseChange
 
-/-- The coordinate-ring map of the structure morphism of an object of `Over T`: the ring map
-the affine base-change comparison extends scalars along, and — by
-`DCAG.Sites.gammaAlg_algebraMap` — the one the lifted base ring acts on the coordinate
-algebra through. -/
-public abbrev coeffRingMap (Z : (Over T)ᵒᵖ) :
+/-- The map of coordinate rings of the structure morphism of an object over `T`. An abbreviation,
+since it is only a name for a value of `Scheme.Γ`. -/
+abbrev coeffRingMap (Z : (Over T)ᵒᵖ) :
     Γ((toOver.obj T).left, ⊤) →+* Γ((toOver.obj Z.unop.left).left, ⊤) :=
   (Scheme.Γ.map (toOver.map Z.unop.hom).left.op).hom
 
-/-- `DCAG.Sites.gammaMap_eq_appLE_top_top` at `DCAG.Sites.coeffRingMap`, in the spelling
-the affine base-change comparison asks for. -/
-public theorem coeffRingMap_eq (Z : (Over T)ᵒᵖ) :
+/-- `DCAG.Sites.coeffRingMap` as a value of `appLE`. -/
+theorem coeffRingMap_eq (Z : (Over T)ᵒᵖ) :
     coeffRingMap S toOver T Z =
       ((toOver.map Z.unop.hom).left.appLE ⊤ ⊤
         (top_le_preimage_top (toOver.map Z.unop.hom).left)).hom :=
@@ -405,16 +319,8 @@ public theorem coeffRingMap_eq (Z : (Over T)ᵒᵖ) :
 
 variable [IsAffine (toOver.obj T).left]
 
-/-- **The coefficient comparison is an isomorphism at an object of `Over T` with affine total
-space.**  Both sides are additive maps out of `Γ(Z, 𝒪) ⊗ Fᵃ(T)` and agree on the generators
-`a ⊗ m`, where `DCAG.Sites.affineBaseChangeIsoOfEq_one_tmul` and
-`DCAG.Sites.pullbackSectionsComparison_pullbackSection` identify the affine base-change
-comparison of [Stacks, Tag 02KH] with the restriction map of `Fᵃ`.
-
-This is the clause that genuinely needs affineness, and it is why the full-slice form of the
-coefficient hypothesis of [Stacks, Tag 03FJ] is unavailable: at a non-affine `Z` over an
-affine `T` the comparison is not an isomorphism. -/
-public theorem isIso_tensorToSectionsApp (Z : (Over T)ᵒᵖ)
+/-- The comparison `Γ(Z, 𝒪) ⊗ Fᵃ(T) ⟶ Fᵃ(Z)` is an isomorphism if `T` and `Z` are affine. -/
+theorem isIso_tensorToSectionsApp (Z : (Over T)ᵒᵖ)
     [IsAffine (toOver.obj Z.unop.left).left] :
     IsIso (tensorToSectionsApp S F toOver T Z) := by
   classical
@@ -442,17 +348,15 @@ public theorem isIso_tensorToSectionsApp (Z : (Over T)ᵒᵖ)
         (Mm := (Γ((toOver.obj Z.unop.left).left, ⊤) : Type u))
         (Nn := coeffModule S F toOver T)
         (Pp := (((Over.forget T).op ⋙ associatedPresheaf S F toOver).obj Z : Type u))
-        (fun a m => ?_)
+        (fun a m ↦ ?_)
       have h2 := affineBaseChangeIsoOfEq_tmul _ _ _ (coeffRingMap_eq S toOver T Z) a m
       have h3 := affineBaseChangeIsoOfEq_one_tmul _ _ _ (coeffRingMap_eq S toOver T Z) m
       have h4 := pullbackSectionsComparison_pullbackSection F (toOver.map Z.unop.hom)
         (top_le_preimage_top (toOver.map Z.unop.hom).left) m
-      have hstep := (congrArg (fun y => e y) h2).trans
-        ((map_smul e a _).trans (congrArg (fun y => a • y) ((congrArg (fun y => e y) h3).trans h4)))
+      have hstep := (congrArg (fun y ↦ e y) h2).trans
+        ((map_smul e a _).trans (congrArg (fun y ↦ a • y) ((congrArg (fun y ↦ e y) h3).trans h4)))
       exact (tensorToSectionsApp_tmul S F toOver T Z a m).trans hstep.symm
   rw [hΨ]
   exact (ConcreteCategory.isIso_iff_bijective _).2 hbij
 
 end DCAG.Sites
-
-end

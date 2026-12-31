@@ -2,92 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/Gate18/FlatTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Preliminaries.ModulesOnSites.Flat
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.Algebra.Colimit.TensorProduct
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
+public import Mathlib.Algebra.Colimit.TensorProduct
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
+public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The tensor product of two flat sheaves of modules is flat
 
-Let `(C, J)` be a site and `O` a sheaf of commutative rings on it. A sheaf of modules `F` over
-`O` is flat when tensoring on the right with `F` is an exact endofunctor (Stacks 03ER). This
-file proves Stacks 0G6Q: if `G` and `F` are flat, so is `G ⊗ F`.
-
-## Main results
-
-* `DCAG.SheafOfModules.FlatTensor.isFlat_tensor`: the tensor product of two flat sheaves of
-  modules is flat.
-
-## Implementation notes
-
-Tensoring with `G ⊗ F` is not literally the composite of tensoring with `G` and tensoring with
-`F`; the two agree up to the associativity isomorphism of the objectwise tensor product,
-transported through sheafification. So the work is the construction of that natural
-isomorphism, `sheafTensorAssocNatIsoZ`, after which the result follows because a functor
-isomorphic to a composite of exact functors is exact.
-
-Transporting associativity through sheafification needs to know that the sheafification of
-`PresheafOfModules.tensorHom f (𝟙 X)` is an isomorphism whenever the sheafification of `f` is —
-equivalently, that the class `J.W` of locally bijective maps of presheaves is stable under
-tensoring with a fixed factor. Both halves of that are already proved at these universes, and are
-used rather than redone:
-`DCAG.SheafOfModules.TensorColimits.TensorLocalization.W_whiskerRight` for the right factor, and
-`DCAG.SheafOfModules.TensorColimits.sheafification_inverts_tensorLeft` — which carries the
-symmetry of the objectwise tensor product internally — for the left one.
-
-The sheafification is the sealed `DCAG.SheafOfModules.Tensor.sheafification` that
-`DCAG.SheafOfModules.Tensor.sheafTensor` ends with, and the unit is that of its adjunction
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction`. Mathlib's criterion for a morphism to be
-inverted by sheafification,
-`PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms`, and
-`sheafification_inverts_tensorLeft` are stated for Mathlib's `PresheafOfModules.sheafification`;
-they pass to the sealed one along `DCAG.SheafOfModules.Tensor.sheafificationIso`, by
-`NatIso.isIso_map_iff`.
-
-The right adjoint of `sheafificationAdjunction` is `SheafOfModules.forget` followed by the
-restriction of scalars along the identity, so its unit at `P` lands in the restriction of scalars
-of `((sheafification O).obj P).val`, while `sheafTensor` tensors with
-`((sheafification O).obj P).val` itself. The two agree definitionally, but only after unfolding
-`PresheafOfModules.restrictScalars` and eta-expanding the presheaf. `toSheafifyZ` restates the
-unit with target `sheafifiedUnderlyingZ O P`, which is `((sheafification O).obj P).val`, so that
-this unfolding happens once, against the sheafification of a variable, and not in every
-comparison of the associator with an iterated `sheafTensor`, where unifying the two spellings
-unfolds `sheafTensor` over and over.
-
-Fixing the right factor of the tensor bifunctor is `Functor.flip`, so the endofunctor
-`G ↦ G ⊗_O F` is `(DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F` and its value on a
-morphism `φ` is `((sheafTensor O).map φ).app F`, which
-`DCAG.SheafOfModules.Tensor.sheafTensor_map_app` identifies with the sheafification of
-`PresheafOfModules.tensorHom φ.val (𝟙 F.val)`. The presheaf layer here is therefore the
-canonical `PresheafOfModules.tensorObj` and `PresheafOfModules.tensorHom`, so the associativity
-maps and the fixed-factor functors compose with no comparison in between.
-
-The module universe of the sheaves is independent of the ring universe and of the two site
-universes, which is exactly what `PresheafOfModules.tensorObj` and
-`PresheafOfModules.tensorHom` allow. Mathlib's monoidal structure on presheaves of modules, and
-with it `α_`, is available only when the module universe is the ring universe, so the
-associativity map of the objectwise tensor product, `tensorAssocMap`, is the one structural
-morphism that has to be built here rather than taken from elsewhere.
-
-Its proofs compute on honest pure tensors `x ⊗ₜ y` of local sections. The objectwise tensor
-product is semireducible, so `(PresheafOfModules.tensorObj A X).map i` does not expose such an
-element to the ordinary rewriting tactics without unfolding; making `tensorObj` locally
-reducible in the implicit band is what lets them run, and is narrower than relaxing
-transparency for the whole file.
-
 ## References
 
 * [Stacks Project, Tag 0G6Q](https://stacks.math.columbia.edu/tag/0G6Q)
-* [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER), the definition of
-  flatness used here.
 -/
 
 @[expose] public section
@@ -95,7 +31,6 @@ transparency for the whole file.
 open CategoryTheory
 open CategoryTheory.Limits
 open AlgebraicGeometry.SheafOfModules (ringPresheaf)
-
 
 universe v u w z
 
@@ -112,10 +47,7 @@ variable {C : Type u} [Category.{v} C]
 attribute [local implicit_reducible] PresheafOfModules.tensorObj
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- The sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification` inverts a morphism of
-presheaves of modules exactly when the underlying morphism of presheaves of abelian groups lies in
-`J.W`, the locally bijective morphisms: Mathlib's criterion for its own sheafification, passed to
-the sealed one along `DCAG.SheafOfModules.Tensor.sheafificationIso`. -/
+/-- The sheafification of `g` is an isomorphism if and only if `g` is locally bijective. -/
 private theorem isIso_sheafification_map_iff (O : Sheaf J CommRingCat.{w})
     {P Q : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O).obj} (g : P ⟶ Q) :
     IsIso ((DCAG.SheafOfModules.Tensor.sheafification O).map g) ↔
@@ -136,10 +68,6 @@ private theorem isIso_sheafify_map_whiskerRightZ (O : Sheaf J CommRingCat.{w})
     (hf : IsIso ((DCAG.SheafOfModules.Tensor.sheafification O).map f)) :
     IsIso ((DCAG.SheafOfModules.Tensor.sheafification O).map
       (PresheafOfModules.tensorHom (O := O.obj) f (𝟙 X))) :=
-  -- `rw [isIso_sheafification_map_iff]` cannot be used on the goal:
-  -- `PresheafOfModules.tensorHom (O := O.obj) f (𝟙 X)` is stated over `ringPresheaf O.obj`,
-  -- which agrees with `(Tensor.ringSheaf O).obj` only at default transparency, so apply the
-  -- equivalence by elaboration instead.
   (isIso_sheafification_map_iff O (PresheafOfModules.tensorHom (O := O.obj) f (𝟙 X))).2
     (DCAG.SheafOfModules.TensorColimits.TensorLocalization.W_whiskerRight
       O.obj f X ((isIso_sheafification_map_iff O f).1 hf))
@@ -155,14 +83,12 @@ private theorem isIso_sheafify_map_whiskerLeftZ (O : Sheaf J CommRingCat.{w})
     (DCAG.SheafOfModules.TensorColimits.sheafification_inverts_tensorLeft J O X f
       ((NatIso.isIso_map_iff (DCAG.SheafOfModules.Tensor.sheafificationIso O) f).2 hf))
 
-/-- The underlying presheaf of the sealed sheafification of `P`, spelled as
-`DCAG.SheafOfModules.Tensor.sheafTensor` spells the factors of an iterated tensor product. -/
+/-- The presheaf of the sheafification of `P`. -/
 private noncomputable abbrev sheafifiedUnderlyingZ (O : Sheaf J CommRingCat.{w})
     (P : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O).obj) :=
   ((DCAG.SheafOfModules.Tensor.sheafification O).obj P).val
 
-/-- The unit of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` at `P`, with target
-`sheafifiedUnderlyingZ O P` rather than its restriction of scalars along the identity. -/
+/-- The morphism from `P` to its sheafification. -/
 private noncomputable def toSheafifyZ (O : Sheaf J CommRingCat.{w})
     (P : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O).obj) :
     P ⟶ sheafifiedUnderlyingZ O P :=
@@ -204,7 +130,7 @@ private theorem toSheafifyZ_naturality
     f ≫ toSheafifyZ O Q =
       toSheafifyZ O P ≫ ((DCAG.SheafOfModules.Tensor.sheafification O).map f).val :=
   (DCAG.SheafOfModules.Tensor.unit_comp_map f).symm.trans
-    (congrArg (fun g => toSheafifyZ O P ≫ g)
+    (congrArg (fun g ↦ toSheafifyZ O P ≫ g)
       (restrictScalars_id_map O ((DCAG.SheafOfModules.Tensor.sheafification O).map f).val))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
@@ -228,13 +154,13 @@ private theorem sheafify_unit_whiskerRight_natural
         PresheafOfModules.tensorHom (O := O.obj) (u ≫ v) (𝟙 R) := by
     intro P' Q' R' u v
     refine Eq.trans (PresheafOfModules.tensorHom_comp (O := O.obj) u (𝟙 R) v (𝟙 R)) ?_
-    exact congrArg (fun k => PresheafOfModules.tensorHom (O := O.obj) (u ≫ v) k)
+    exact congrArg (fun k ↦ PresheafOfModules.tensorHom (O := O.obj) (u ≫ v) k)
       (Category.id_comp (𝟙 R))
   refine Eq.trans ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _).symm
     (Eq.trans (congrArg (DCAG.SheafOfModules.Tensor.sheafification O).map ?_)
       ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _))
   exact (right_comp _ _).trans
-    ((congrArg (fun k => PresheafOfModules.tensorHom (O := O.obj) k (𝟙 R))
+    ((congrArg (fun k ↦ PresheafOfModules.tensorHom (O := O.obj) k (𝟙 R))
       (toSheafifyZ_naturality O f).symm).trans
       (right_comp _ _).symm)
 
@@ -243,7 +169,7 @@ private noncomputable def tensorAssocMap
     (P Q R : PresheafOfModules.{z} (ringPresheaf 𝒪)) :
     PresheafOfModules.tensorObj (O := 𝒪) (PresheafOfModules.tensorObj (O := 𝒪) P Q) R ⟶
       PresheafOfModules.tensorObj (O := 𝒪) P (PresheafOfModules.tensorObj (O := 𝒪) Q R) := by
-  refine ⟨fun U => ModuleCat.ofHom
+  refine ⟨fun U ↦ ModuleCat.ofHom
     (TensorProduct.assoc ((ringPresheaf 𝒪).obj U)
       (P.obj U) (Q.obj U) (R.obj U)).toLinearMap, ?_⟩
   intro U V i
@@ -263,7 +189,7 @@ private noncomputable def tensorAssocMap
       refine Eq.trans (TensorProduct.assoc_tmul (R := (ringPresheaf 𝒪).obj V)
         (M := P.obj V) (N := Q.obj V) (P := R.obj V) _ _ _) ?_
       exact congrArg
-        (fun t => (P.map i).hom p ⊗ₜ[(ringPresheaf 𝒪).obj V] t)
+        (fun t ↦ (P.map i).hom p ⊗ₜ[(ringPresheaf 𝒪).obj V] t)
         (PresheafOfModules.tensorObj_restrictₛₗ_tmul (O := 𝒪) (F := Q) (G := R) i q r).symm
   | add x y hx hy =>
       simp only [LinearMap.compr₂ₛₗ_apply, TensorProduct.mk_apply] at hx hy ⊢
@@ -276,7 +202,7 @@ private noncomputable def tensorAssocMapInv
     (P Q R : PresheafOfModules.{z} (ringPresheaf 𝒪)) :
     PresheafOfModules.tensorObj (O := 𝒪) P (PresheafOfModules.tensorObj (O := 𝒪) Q R) ⟶
       PresheafOfModules.tensorObj (O := 𝒪) (PresheafOfModules.tensorObj (O := 𝒪) P Q) R := by
-  refine ⟨fun U => ModuleCat.ofHom
+  refine ⟨fun U ↦ ModuleCat.ofHom
     (TensorProduct.assoc ((ringPresheaf 𝒪).obj U)
       (P.obj U) (Q.obj U) (R.obj U)).symm.toLinearMap, ?_⟩
   intro U V i
@@ -295,7 +221,7 @@ private noncomputable def tensorAssocMapInv
               (P.obj U) (Q.obj U) (R.obj U)).symm (p ⊗ₜ (q ⊗ₜ r)))
       refine Eq.trans (TensorProduct.assoc_symm_tmul ((P.map i).hom p) ((Q.map i).hom q)
         ((R.map i).hom r)) ?_
-      exact congrArg (fun t => ((PresheafOfModules.tensorObj (O := 𝒪)
+      exact congrArg (fun t ↦ ((PresheafOfModules.tensorObj (O := 𝒪)
           (PresheafOfModules.tensorObj (O := 𝒪) P Q) R).map i).hom t)
         (TensorProduct.assoc_symm_tmul p q r).symm
   | add x y hx hy =>
@@ -410,6 +336,15 @@ private noncomputable def sheafTensorAssocIsoZ
     (DCAG.SheafOfModules.Tensor.sheafification O).mapIso (tensorAssocIso O.obj P Q R) ≪≫
       asIso uR
 
+/-- Three commutative squares, the first with invertible vertical sides, give one. -/
+private theorem comp_inv_comp_eq_of_commSq {D : Type*} [Category D] {a a' b b' c c' d d' : D}
+    {uX : b ⟶ a} {uY : b' ⟶ a'} [hX : IsIso uX] [hY : IsIso uY]
+    {s : a ⟶ a'} {r : b ⟶ b'} {aX : b ⟶ c}
+    {aY : b' ⟶ c'} {m : c ⟶ c'} {vX : c ⟶ d} {vY : c' ⟶ d'} {t : d ⟶ d'}
+    (h₁ : uX ≫ s = r ≫ uY) (h₂ : r ≫ aY = aX ≫ m) (h₃ : m ≫ vY = vX ≫ t) :
+    s ≫ inv uY ≫ aY ≫ vY = inv uX ≫ aX ≫ vX ≫ t := by
+  rw [IsIso.eq_inv_comp, reassoc_of% h₁, IsIso.hom_inv_id_assoc, reassoc_of% h₂, h₃]
+
 private noncomputable def sheafTensorAssocNatIsoZ
     (O : Sheaf J CommRingCat.{w})
     (G F : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
@@ -417,65 +352,22 @@ private noncomputable def sheafTensorAssocNatIsoZ
         (DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F ≅
       (DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj
         (((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F).obj G) := by
-  refine NatIso.ofComponents
-    (fun X => sheafTensorAssocIsoZ O X.val G.val F.val) ?_
+  refine NatIso.ofComponents (fun X ↦ sheafTensorAssocIsoZ O X.val G.val F.val) ?_
   intro X Y f
-  let aX := PresheafOfModules.tensorObj (O := O.obj) X.val G.val
-  let aY := PresheafOfModules.tensorObj (O := O.obj) Y.val G.val
-  let fA := PresheafOfModules.tensorHom (O := O.obj) f.val (𝟙 G.val)
-  let fASh := (DCAG.SheafOfModules.Tensor.sheafification O).map fA
-  let rawMap := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) fA (𝟙 F.val))
-  let sourceMap := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) fASh.val (𝟙 F.val))
-  let midMap := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) f.val
-      (𝟙 (PresheafOfModules.tensorObj (O := O.obj) G.val F.val)))
-  let targetMap := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) f.val
-      (𝟙 (sheafifiedUnderlyingZ O (PresheafOfModules.tensorObj (O := O.obj) G.val F.val))))
-  let uLX := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) (toSheafifyZ O aX) (𝟙 F.val))
-  let uLY := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) (toSheafifyZ O aY) (𝟙 F.val))
-  let assocX := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (tensorAssocMap O.obj X.val G.val F.val)
-  let assocY := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (tensorAssocMap O.obj Y.val G.val F.val)
-  let uRX := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) (𝟙 X.val)
-      (toSheafifyZ O (PresheafOfModules.tensorObj (O := O.obj) G.val F.val)))
-  let uRY := (DCAG.SheafOfModules.Tensor.sheafification O).map
-    (PresheafOfModules.tensorHom (O := O.obj) (𝟙 Y.val)
-      (toSheafifyZ O (PresheafOfModules.tensorObj (O := O.obj) G.val F.val)))
-  change sourceMap ≫ (sheafTensorAssocIsoZ O Y.val G.val F.val).hom =
-    (sheafTensorAssocIsoZ O X.val G.val F.val).hom ≫ targetMap
-  have hL : uLX ≫ sourceMap = rawMap ≫ uLY :=
-    sheafify_unit_whiskerRight_natural O fA F.val
-  have hAssoc : rawMap ≫ assocY = assocX ≫ midMap := by
-    refine Eq.trans ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _).symm
-      (Eq.trans (congrArg (DCAG.SheafOfModules.Tensor.sheafification O).map ?_)
-        ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _))
-    exact (tensorAssocMap_naturality O.obj f.val (𝟙 G.val) (𝟙 F.val)).trans
-      (congrArg (fun k => tensorAssocMap O.obj X.val G.val F.val ≫
-        PresheafOfModules.tensorHom (O := O.obj) f.val k)
-        (PresheafOfModules.tensorHom_id (O := O.obj) G.val F.val))
-  have hR : midMap ≫ uRY = uRX ≫ targetMap := by
-    refine Eq.trans ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _).symm
-      (Eq.trans (congrArg (DCAG.SheafOfModules.Tensor.sheafification O).map ?_)
-        ((DCAG.SheafOfModules.Tensor.sheafification O).map_comp _ _))
-    exact tensorHom_interchange O.obj f.val
-      (toSheafifyZ O (PresheafOfModules.tensorObj (O := O.obj) G.val F.val))
-  have hIsoLX : IsIso uLX :=
-    isIso_sheafify_map_whiskerRightZ O _ F.val (isIso_sheafify_map_toSheafifyZ O aX)
-  have hIsoLY : IsIso uLY :=
-    isIso_sheafify_map_whiskerRightZ O _ F.val (isIso_sheafify_map_toSheafifyZ O aY)
-  change sourceMap ≫ @inv _ _ _ _ uLY hIsoLY ≫ assocY ≫ uRY =
-    @inv _ _ _ _ uLX hIsoLX ≫ assocX ≫ uRX ≫ targetMap
-  have hLinv : sourceMap ≫ @inv _ _ _ _ uLY hIsoLY = @inv _ _ _ _ uLX hIsoLX ≫ rawMap :=
-    (IsIso.eq_inv_comp uLX).2 ((Category.assoc _ _ _).symm.trans ((IsIso.comp_inv_eq uLY).2 hL))
-  exact ((reassoc_of% hLinv) _).trans
-    (congrArg (_ ≫ ·) (((reassoc_of% hAssoc) _).trans (congrArg (assocX ≫ ·) hR)))
+  let S := DCAG.SheafOfModules.Tensor.sheafification O
+  have hL := sheafify_unit_whiskerRight_natural O
+    (PresheafOfModules.tensorHom (O := O.obj) f.val (𝟙 G.val)) F.val
+  have hAssoc := ((CommSq.mk ((tensorAssocMap_naturality O.obj f.val (𝟙 G.val) (𝟙 F.val)).trans
+    (congrArg (fun k ↦ tensorAssocMap O.obj X.val G.val F.val ≫
+      PresheafOfModules.tensorHom (O := O.obj) f.val k)
+        (PresheafOfModules.tensorHom_id (O := O.obj) G.val F.val)))).map S).w
+  have hR := ((CommSq.mk (tensorHom_interchange O.obj f.val
+    (toSheafifyZ O (PresheafOfModules.tensorObj (O := O.obj) G.val F.val)))).map S).w
+  have hX := isIso_sheafify_map_whiskerRightZ O _ F.val (isIso_sheafify_map_toSheafifyZ O
+    (PresheafOfModules.tensorObj (O := O.obj) X.val G.val))
+  have hY := isIso_sheafify_map_whiskerRightZ O _ F.val (isIso_sheafify_map_toSheafifyZ O
+    (PresheafOfModules.tensorObj (O := O.obj) Y.val G.val))
+  exact comp_inv_comp_eq_of_commSq (hX := hX) (hY := hY) hL hAssoc hR
 
 end AssociatorConstruction
 
@@ -484,11 +376,9 @@ variable {C : Type u} [Category.{v} C]
   [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
   [HasWeakSheafify J AddCommGrpCat.{z}]
 
-
-/-- **Stacks Project, Tag 0G6Q.** The tensor product of two flat sheaves of
-modules is flat. -/
+/-- The tensor product of two flat sheaves of modules is flat. -/
 @[stacks 0G6Q]
-public lemma isFlat_tensor {O : Sheaf J CommRingCat.{w}}
+lemma isFlat_tensor {O : Sheaf J CommRingCat.{w}}
     [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
     (G F : _root_.SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf O))
     (hG : AlgebraicGeometry.SheafOfModules.IsFlat G)

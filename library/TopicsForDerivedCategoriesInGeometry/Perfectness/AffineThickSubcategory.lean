@@ -52,8 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -261,7 +259,7 @@ theorem supp_eq_derivedFibreSupport_of_dbCoh
     (hX : IsNoetherianSpace X) {E : D B S hS X} (hE : DbCoh X E) :
     supp X E = AlgebraicSpace.derivedFibreSupport X E :=
   DCAG.AlgebraicSpace.supp_eq_derivedFibreSupport X hX E hE.1.2 fun j ↦
-    ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ B.contains_terminal hX E hE.1.2).1
+    ⟨hE.1.2 j, ((isPseudoCoherent_iff_of_isNoetherian B S hS _ _ hX E hE.1.2).1
       hE.2).2 j⟩
 
 /-- **Supports of objects finitely built from `P`**: on a Noetherian space the support of a perfect
@@ -273,7 +271,7 @@ theorem supp_subset_of_triangEnvelope
   rw [supp_eq_derivedFibreSupport_of_dbCoh hX (perf_le_dbCoh hX.1 E hE),
     supp_eq_derivedFibreSupport_of_dbCoh hX hP']
   rintro p ⟨x, hx, hxE⟩
-  let _ : (pull x.hom).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS x.hom
+  let _ : (pull x.hom).CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS x.hom
   have : (pull x.hom).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS x.hom
   exact ⟨x, hx, fun h ↦ hxE ((pull x.hom).isZero_obj_of_triangEnvelope_singleton h hPE)⟩
 
@@ -313,7 +311,7 @@ theorem triangEnvelope_of_supp_subset_of_isAffineSpace
     (isPerfect_smallEtaleDerivedModulePullback e.inv K hK) hsub
   have : (ObjectProperty.singleton ((pull e.inv).obj P)).Nonempty :=
     ObjectProperty.nonempty_of_prop ((ObjectProperty.singleton_iff _ _).2 rfl)
-  let _ : (pull e.hom).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS e.hom
+  let _ : (pull e.hom).CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS e.hom
   have : (pull e.hom).IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS e.hom
   have h' := ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map _ (pull e.hom) _ h
   have : (ObjectProperty.singleton P).Nonempty :=

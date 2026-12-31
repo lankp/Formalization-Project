@@ -2,21 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback/ModuleTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Algebra.Module.MinimalAxioms
-public import Mathlib.Algebra.Group.MinimalAxioms
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
 
 /-!
-# Transporting a module structure along a finite-product-preserving functor
+# The module structure on the image of a sheaf of modules
 
-The additive group operations and the scalar multiplication of a sheaf of modules on its
-underlying sheaf of sets, and the additive group and module structures `moduleObjAddCommGroup`,
-`moduleObjModule` they induce on the image of that sheaf under a finite-product-preserving
-functor to types, over the transported ring `ringObjRing`.
+Let `P` be a functor from sheaves of sets to types that preserves finite products.
+
+## Main definitions
+
+* `CategoryTheory.Sheaf.moduleSheafFunctor`: the functor from sheaves of modules to sheaves of sets.
+* `CategoryTheory.Sheaf.moduleAddHom`, `CategoryTheory.Sheaf.moduleSMulHom`: the operations of a
+  sheaf of modules as morphisms of sheaves of sets.
+* `CategoryTheory.Sheaf.moduleObjAddCommGroup`, `CategoryTheory.Sheaf.moduleObjModule`: the module
+  structure on the image under `P` of a sheaf of modules.
 -/
 
 @[expose] public section
@@ -251,7 +256,7 @@ lemma moduleSheafFunctor_map_smul (r : Z ⟶ ringSheaf R) (m : Z ⟶ moduleSheaf
 
 end ModuleOperations
 
-/-! ## Transporting the module structure along a finite-product-preserving functor -/
+/-! ## The module structure on the image -/
 
 section ModuleTransport
 
@@ -364,9 +369,7 @@ noncomputable def moduleObjAddCommGroup : AddCommGroup (P.obj (moduleSheaf R G))
       add_comm := moduleAddObj_comm R G P }
 
 /-- The image of the underlying sheaf of sets of a sheaf of modules is a module over the image of
-the underlying sheaf of sets of the sheaf of rings, with the transported scalar
-multiplication. This is the algebraic form of the main construction: inverse image, being left
-exact, transports the scalar action. -/
+the underlying sheaf of sets of the sheaf of rings, with the transported scalar multiplication. -/
 @[instance_reducible]
 noncomputable def moduleObjModule :
     letI := ringObjRing R P

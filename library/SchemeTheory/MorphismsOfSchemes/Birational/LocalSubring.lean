@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.NormalizationDescent
-import SchemeTheory.ChowHomologyAndChernClasses.Bivariant.Vanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
 import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
 import SchemeTheory.Varieties.BirationalCodimensionOne
 

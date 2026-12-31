@@ -2,70 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SiteCoproductLargeValued.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtalePresentation
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import Preliminaries.SitesAndSheaves.CoproductUniversality
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representability
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteProperties
-public import Mathlib.AlgebraicGeometry.Limits
 public import Preliminaries.SitesAndSheaves.UliftYonedaCoproduct
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The coproduct of a uniformly bounded family of the big fppf site, among sheaves of `Type (u+1)`
+# Coproducts in the big fppf site
 
-A big fppf site `B` contains the coproduct of a family of its schemes as soon as the index type
-and the components carry one common size bound below the cutoff, and the representable sheaf of
-that coproduct — formed among sheaves of `Type (u + 1)`, the value universe in which a formal
-algebraic space over `S` lives — is the coproduct of the representable sheaves of the members.
+Let `X` be a family of objects of the big fppf site of `S`, whose index set and members are bounded
+by one cardinal below the cutoff of the site. Then the coproduct of `X` is in the site, and its
+representable sheaf, with values in `Type (u + 1)`, is the coproduct of the representable sheaves of
+the members.
+
+## Main definitions
+
+* `AlgebraicGeometry.BigFppfOver.isColimitUliftYonedaCofan`: the sheaf of a coproduct is the
+  coproduct of the sheaves.
 
 ## Main results
 
-* `AlgebraicGeometry.BigFppfSite.contains_sigma_of_size_le`: a big fppf site contains the
-  coproduct of a family of its schemes of uniformly bounded size, indexed by a type of
-  cardinality below the same bound.
-* `AlgebraicGeometry.BigFppfOver.isColimitUliftYonedaCofan`: if the underlying scheme of an
-  object `V` of the big fppf site of `S` is the coproduct of the underlying schemes of a family
-  `X`, then the universe-lifted representable sheaf of `V` is the coproduct, among fppf sheaves
-  of `Type (u + 1)`, of the universe-lifted representable sheaves of the `X i`.
-* `AlgebraicGeometry.BigFppfOver.exists_isColimitUliftYoneda_of_size_le`: the two put together.
-  A uniformly bounded family of objects of the big fppf site of `S` has a coproduct `V` in that
-  site, computed on underlying schemes, whose injections are open immersions covering `V`, and
-  the universe-lifted representable sheaf of `V` is the coproduct of those of the members.
-* `AlgebraicGeometry.BigFppfOver.exists_surjective_etale_sigma_of_etaleCover`: a uniformly
-  bounded family of morphisms into an object of the site, étale on underlying schemes and
-  covering it, is refined by a single surjective étale morphism out of one object of the site,
-  namely the coproduct of the family.
-
-## Implementation notes
-
-*Why the size bound and not a cofinality bound.*
-`AlgebraicGeometry.BigFppfSite.contains_sigma` already puts the coproduct of a family of schemes
-of the site in the site, but under `AlgebraicGeometry.BigFppfSite.AdmitsCoproductIndex`, which
-asks for `#ι` below the *cofinality* of the cutoff. That hypothesis is the right one for a
-family whose members are known only to lie in the site, since a cutoff produced by Tag 000J need
-not be regular and a supremum of `#ι` many cardinals below it can reach it. It is the wrong one
-for the family this file is built for — the affine opens of a single object `T` of the site —
-because `#T.affineOpens` carries no cofinality bound. That family does carry a *uniform* bound:
-both the index type and every member have size at most `T.size`, which is below the cutoff, and
-`AlgebraicGeometry.schemeSize_coproduct_le` bounds the coproduct by it directly.
-
-*Why the value universe `Type (u + 1)`.*
-`AlgebraicGeometry.BigFppfOver.isColimit_yoneda_cofan` is the same statement for sheaves of
-`Type u`, the value universe of the site. A formal algebraic space over `S` is a sheaf of
-`Type (u + 1)`, so a coproduct of representables occurring in that theory is formed among
-sheaves of `Type (u + 1)` and the statement in the value universe of the site does not apply to
-it. The descent criterion behind both is the same;
-`CategoryTheory.GrothendieckTopology.isColimitCofanMkUliftYoneda` is its universe-raising form.
-
-*What makes the criterion apply.* The injections into a coproduct of schemes are open
-immersions, jointly surjective, pairwise disjoint and monomorphisms, and each of those four
-facts transports to `V` along the comparison isomorphism `∐ᵢ Xᵢ ≅ V` supplied by the hypothesis.
-Joint surjectivity by open immersions makes the injections generate a covering sieve of the fppf
-topology (`AlgebraicGeometry.BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion`), and
-disjointness makes the pairwise intersections initial, which is
-`AlgebraicGeometry.isEmpty_of_commSq_sigmaι_of_ne` read in the slice.
+* `AlgebraicGeometry.BigFppfSite.contains_sigma_of_size_le`: the site contains the coproduct.
+* `AlgebraicGeometry.BigFppfOver.exists_isColimitUliftYoneda_of_size_le`: the coproduct in the site.
+* `AlgebraicGeometry.BigFppfOver.exists_surjective_etale_sigma_of_etaleCover`: an étale covering is
+  refined by one surjective étale morphism.
 -/
 
 @[expose] public noncomputable section
@@ -76,27 +49,13 @@ universe v u
 
 namespace AlgebraicGeometry
 
-/-- The topology of the big fppf site over `S` is subcanonical, being the slice of the
-subcanonical topology of the big fppf site. -/
-@[sga "3 IV 4.5.3" "special case"]
-instance bigFppfOver_topology_subcanonical (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : (BigFppfOver.topology B S hS).Subcanonical := by
-  let : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
-  change (B.topology.over (B.obj hS)).Subcanonical
-  infer_instance
-
-/-- A big fppf site contains the coproduct of a family of schemes it contains carrying a
-uniform size bound below the cutoff, the index type being of cardinality at most that bound.
-
-Unlike `AlgebraicGeometry.BigFppfSite.contains_sigma` this asks nothing of the cofinality of the
-cutoff: the uniform bound already dominates the supremum of the component sizes, so
-`AlgebraicGeometry.schemeSize_coproduct_le` applies to the bound itself, enlarged to be
-infinite. -/
+/-- A big fppf site contains the coproduct of a family of schemes if the index set and the schemes
+have size at most one cardinal below the cutoff. -/
 theorem BigFppfSite.contains_sigma_of_size_le (B : BigFppfSite.{u}) {ι : Type u}
     (Y : ι → Scheme.{u}) {μ : Cardinal.{u}} (hμ : μ < B.cutoff) (hι : #ι ≤ μ)
     (hY : ∀ i, (Y i).size ≤ μ) : B.Contains (∐ Y) :=
   (schemeSize_coproduct_le Y (max μ ℵ₀) (le_max_right _ _) (hι.trans (le_max_left _ _))
-    fun i => (hY i).trans (le_max_left _ _)).trans_lt (max_lt hμ B.aleph0_lt_cutoff)
+    fun i ↦ (hY i).trans (le_max_left _ _)).trans_lt (max_lt hμ B.aleph0_lt_cutoff)
 
 namespace BigFppfOver
 
@@ -107,30 +66,27 @@ section Cofan
 variable {ι : Type v} [Small.{u} ι] (X : ι → BigFppfOver B S hS)
   {V : BigFppfOver B S hS} (j : ∀ i, X i ⟶ V)
   (hj : IsColimit (Cofan.mk ((toScheme B S hS).obj V)
-    fun i => (toScheme B S hS).map (j i)))
+    fun i ↦ (toScheme B S hS).map (j i)))
 
 include hj
 
-/-- The injections of a cofan of the big fppf site of `S` whose underlying scheme cofan is a
-coproduct are open immersions: each is the corresponding coproduct injection of schemes
-followed by the comparison isomorphism. -/
+/-- The injections of a coproduct of schemes in the site are open immersions. -/
 theorem isOpenImmersion_toScheme_map_of_isColimit (i : ι) :
     IsOpenImmersion ((toScheme B S hS).map (j i)) := by
-  set Y : ι → Scheme.{u} := fun k => (toScheme B S hS).obj (X k)
+  set Y : ι → Scheme.{u} := fun k ↦ (toScheme B S hS).obj (X k)
   have hfac : Sigma.ι Y i ≫ ((coproductIsCoproduct Y).coconePointUniqueUpToIso hj).hom =
       (toScheme B S hS).map (j i) :=
     IsColimit.comp_coconePointUniqueUpToIso_hom (coproductIsCoproduct Y) hj (Discrete.mk i)
   rw [← hfac]
   infer_instance
 
-/-- The injections of a cofan of the big fppf site of `S` whose underlying scheme cofan is a
-coproduct cover the underlying scheme of its vertex. -/
+/-- The injections of a coproduct of schemes in the site are jointly surjective. -/
 theorem exists_mem_range_toScheme_map_of_isColimit (x : (toScheme B S hS).obj V) :
     ∃ i, x ∈ Set.range ((toScheme B S hS).map (j i)) := by
-  set Y : ι → Scheme.{u} := fun k => (toScheme B S hS).obj (X k)
+  set Y : ι → Scheme.{u} := fun k ↦ (toScheme B S hS).obj (X k)
   set e : (∐ Y) ≅ (toScheme B S hS).obj V :=
     (coproductIsCoproduct Y).coconePointUniqueUpToIso hj
-  have hfac : ∀ i, Sigma.ι Y i ≫ e.hom = (toScheme B S hS).map (j i) := fun i =>
+  have hfac : ∀ i, Sigma.ι Y i ≫ e.hom = (toScheme B S hS).map (j i) := fun i ↦
     IsColimit.comp_coconePointUniqueUpToIso_hom (coproductIsCoproduct Y) hj (Discrete.mk i)
   obtain ⟨i, y, hy⟩ := (sigmaOpenCover Y).exists_eq (e.inv.base x)
   have hy' : (Sigma.ι Y (i : ι)) y = e.inv x := hy
@@ -141,21 +97,16 @@ theorem exists_mem_range_toScheme_map_of_isColimit (x : (toScheme B S hS).obj V)
     _ = e.hom (e.inv x) := by rw [hy']
     _ = x := by simp
 
-/-- **The coproduct of universe-lifted representables.** If the underlying scheme of an object
-`V` of the big fppf site of `S` is the coproduct of the underlying schemes of a family `X`, with
-the injections of the family as coproduct injections, then the universe-lifted representable
-sheaf of `V` is the coproduct, among fppf sheaves of `Type (u + 1)`, of the universe-lifted
-representable sheaves of the `X i`.
-
-No size hypothesis appears: the containment of the coproduct in the site is already carried by
-the existence of `V`. -/
+/-- Let `V` be an object of the site whose scheme is the coproduct of the schemes of a family `X`.
+Then the representable sheaf of `V`, with values in `Type (u + 1)`, is the coproduct of those of the
+`X i`. -/
 def isColimitUliftYonedaCofan :
     IsColimit (Cofan.mk ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V)
-      fun i => (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i)) := by
-  set Y : ι → Scheme.{u} := fun k => (toScheme B S hS).obj (X k) with hYdef
+      fun i ↦ (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i)) := by
+  set Y : ι → Scheme.{u} := fun k ↦ (toScheme B S hS).obj (X k) with hYdef
   set e : (∐ Y) ≅ (toScheme B S hS).obj V :=
     (coproductIsCoproduct Y).coconePointUniqueUpToIso hj with hedef
-  have hfac : ∀ i, Sigma.ι Y i ≫ e.hom = (toScheme B S hS).map (j i) := fun i =>
+  have hfac : ∀ i, Sigma.ι Y i ≫ e.hom = (toScheme B S hS).map (j i) := fun i ↦
     IsColimit.comp_coconePointUniqueUpToIso_hom (coproductIsCoproduct Y) hj (Discrete.mk i)
   have hmono : ∀ i, Mono (j i) := by
     intro i
@@ -164,7 +115,7 @@ def isColimitUliftYonedaCofan :
     change Mono ((toScheme B S hS).map (j i))
     rw [← hfac i]
     infer_instance
-  let _ : ∀ i, Mono ((Cofan.mk V j).inj i) := hmono
+  let : ∀ i, Mono ((Cofan.mk V j).inj i) := hmono
   refine (BigFppfOver.topology B S hS).isColimitCofanMkUliftYoneda (c := Cofan.mk V j) X
     (ofArrows_mem_topology_of_isOpenImmersion B S hS j
       (isOpenImmersion_toScheme_map_of_isColimit B S hS X j hj)
@@ -181,34 +132,23 @@ def isColimitUliftYonedaCofan :
     exact (cancel_mono e.hom).mp h
   have hZ : IsEmpty ((toScheme B S hS).obj Z) := isEmpty_of_commSq_sigmaι_of_ne ⟨hab'⟩ hii'
   exact ⟨Over.isInitialOfIsInitialLeft (Y := Z)
-    (isInitial_schemeBelow B (isInitial_iff_isEmpty.mpr hZ).some)⟩
+    (BigFppfSite.isInitialOfInclusion B (isInitial_iff_isEmpty.mpr hZ).some)⟩
 
-/-- A cofan of the big fppf site of `S` whose underlying scheme cofan is a coproduct is a
-coproduct: the inclusion of the site into schemes is the composite of a slice forgetful functor,
-which creates colimits, with a fully faithful functor, which reflects them. -/
+/-- A cofan in the big fppf site of `S` is a coproduct if the cofan of schemes is. -/
 def isColimitCofanOfIsColimitToScheme : IsColimit (Cofan.mk V j) := by
-  have hleft : IsColimit (Cofan.mk V.left fun i => (j i).left) := by
+  have hleft : IsColimit (Cofan.mk V.left fun i ↦ (j i).left) := by
     apply isColimitOfReflects B.inclusion
-    exact (Cofan.isColimitMapCoconeEquiv B.inclusion (fun i => (X i).left)
-      (Cofan.mk V.left fun i => (j i).left)).2 hj
+    exact (Cofan.isColimitMapCoconeEquiv B.inclusion (fun i ↦ (X i).left)
+      (Cofan.mk V.left fun i ↦ (j i).left)).2 hj
   exact isColimitOfReflects (Over.forget (B.obj hS))
     ((Cofan.isColimitMapCoconeEquiv (Over.forget (B.obj hS)) X (Cofan.mk V j)).symm hleft)
 
 end Cofan
 
-/-- **The coproduct of a uniformly bounded family of the big fppf site of `S`, and its
-representable sheaf of `Type (u + 1)`.**
-
-A family `X` of objects of the big fppf site of `S` whose index type and whose underlying
-schemes all have size at most one cardinal `μ` below the site's cutoff has a coproduct `V` in
-the site; the coproduct is computed on underlying schemes, its injections are open immersions
-covering `V`, and the universe-lifted representable sheaf of `V` is the coproduct, among fppf
-sheaves of `Type (u + 1)`, of the universe-lifted representable sheaves of the `X i`.
-
-The bound is the one an affine open covering of an object `T` of the site supplies: there are at
-most `T.size` affine opens of `T` (`AlgebraicGeometry.Scheme.mk_affineOpens_le_size`) and each
-has size at most `T.size` (`AlgebraicGeometry.Scheme.size_coe_opens_le`), so `μ := T.size` serves
-and is below the cutoff because `T` is in the site. No cofinality bound is needed. -/
+/-- Let `X` be a family of objects of the big fppf site of `S` such that the index set and the
+schemes have size at most one cardinal below the cutoff. Then `X` has a coproduct `V` in the site.
+It is the coproduct of the schemes, with jointly surjective open immersions as injections, and its
+representable sheaf, with values in `Type (u + 1)`, is the coproduct of those of the `X i`. -/
 theorem exists_isColimitUliftYoneda_of_size_le {ι : Type u} (X : ι → BigFppfOver B S hS)
     {μ : Cardinal.{u}} (hμ : μ < B.cutoff) (hι : #ι ≤ μ)
     (hX : ∀ i, ((toScheme B S hS).obj (X i)).size ≤ μ) :
@@ -216,28 +156,28 @@ theorem exists_isColimitUliftYoneda_of_size_le {ι : Type u} (X : ι → BigFppf
       (∀ i, IsOpenImmersion ((toScheme B S hS).map (j i))) ∧
       (∀ x : (toScheme B S hS).obj V, ∃ i, x ∈ Set.range ((toScheme B S hS).map (j i))) ∧
       Nonempty (IsColimit (Cofan.mk ((toScheme B S hS).obj V)
-        fun i => (toScheme B S hS).map (j i))) ∧
+        fun i ↦ (toScheme B S hS).map (j i))) ∧
       Nonempty (IsColimit (Cofan.mk V j)) ∧
       Nonempty (IsColimit (Cofan.mk ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V)
-        fun i => (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
-  set Y : ι → Scheme.{u} := fun i => (toScheme B S hS).obj (X i)
+        fun i ↦ (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
+  set Y : ι → Scheme.{u} := fun i ↦ (toScheme B S hS).obj (X i)
   have hcon : B.Contains (∐ Y) := B.contains_sigma_of_size_le Y hμ hι hX
   let V : BigFppfOver B S hS :=
     Over.mk (B.inclusion.preimage (X := B.obj hcon) (Y := B.obj hS)
-      (Sigma.desc fun i => B.inclusion.map (X i).hom))
-  let j : ∀ i, X i ⟶ V := fun i =>
+      (Sigma.desc fun i ↦ B.inclusion.map (X i).hom))
+  let j : ∀ i, X i ⟶ V := fun i ↦
     Over.homMk (B.inclusion.preimage (X := (X i).left) (Y := B.obj hcon) (Sigma.ι Y i)) (by
       apply B.inclusion.map_injective
       change B.inclusion.map (B.inclusion.preimage (X := (X i).left) (Y := B.obj hcon)
           (Sigma.ι Y i) ≫ B.inclusion.preimage (X := B.obj hcon) (Y := B.obj hS)
-          (Sigma.desc fun k => B.inclusion.map (X k).hom)) = _
+          (Sigma.desc fun k ↦ B.inclusion.map (X k).hom)) = _
       rw [Functor.map_comp, B.inclusion.map_preimage, B.inclusion.map_preimage]
       exact Sigma.ι_comp_desc _ i)
-  have hmap : ∀ i, (toScheme B S hS).map (j i) = Sigma.ι Y i := fun i =>
+  have hmap : ∀ i, (toScheme B S hS).map (j i) = Sigma.ι Y i := fun i ↦
     B.inclusion.map_preimage _
   have hj : IsColimit (Cofan.mk ((toScheme B S hS).obj V)
-      fun i => (toScheme B S hS).map (j i)) := by
-    refine IsColimit.ofIsoColimit (coproductIsCoproduct Y) (Cofan.ext (Iso.refl _) fun i => ?_)
+      fun i ↦ (toScheme B S hS).map (j i)) := by
+    refine IsColimit.ofIsoColimit (coproductIsCoproduct Y) (Cofan.ext (Iso.refl _) fun i ↦ ?_)
     simp only [Iso.refl_hom, Category.comp_id]
     exact (hmap i).symm
   exact ⟨V, j, isOpenImmersion_toScheme_map_of_isColimit B S hS X j hj,
@@ -245,20 +185,10 @@ theorem exists_isColimitUliftYoneda_of_size_le {ι : Type u} (X : ι → BigFppf
     ⟨isColimitCofanOfIsColimitToScheme B S hS X j hj⟩,
     ⟨isColimitUliftYonedaCofan B S hS X j hj⟩⟩
 
-/-- **A uniformly bounded étale covering of an object of the site is refined by a single
-surjective étale morphism out of one object of the site.**
-
-Given a family `g : X i ⟶ T` of morphisms étale on underlying schemes whose images cover `T`
-and whose index type and members are bounded by one cardinal below the cutoff, the coproduct
-`V` of the `X i` lies in the site and the induced `q : V ⟶ T` is surjective and étale; the
-universe-lifted representable sheaf of `V` is the coproduct, among fppf sheaves of
-`Type (u + 1)`, of those of the `X i`.
-
-This is the shape in which a *non-quasi-compact* object of the site supplies a covering by one
-object of the site: the covering family may be infinite, so no finite coproduct suffices, and
-only a uniform size bound — not a cofinality bound — is available for it. The members of the
-family need not be open immersions; the injections of the coproduct are, which is what makes
-étaleness of `q` local on its source. -/
+/-- Let `g i : X i ⟶ T` be a jointly surjective family of étale morphisms in the big fppf site of
+`S` such that the index set and the schemes have size at most one cardinal below the cutoff. Then
+the coproduct `V` of the `X i` is in the site, and the induced morphism `V ⟶ T` is surjective and
+étale. -/
 theorem exists_surjective_etale_sigma_of_etaleCover {ι : Type u} (X : ι → BigFppfOver B S hS)
     (T : BigFppfOver B S hS) (g : ∀ i, X i ⟶ T)
     (hg : ∀ i, Etale ((toScheme B S hS).map (g i)))
@@ -273,14 +203,14 @@ theorem exists_surjective_etale_sigma_of_etaleCover {ι : Type u} (X : ι → Bi
       Etale ((toScheme B S hS).map q) ∧
       Nonempty (IsColimit (Cofan.mk V j)) ∧
       Nonempty (IsColimit (Cofan.mk ((BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V)
-        fun i => (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
+        fun i ↦ (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.map (j i))) := by
   obtain ⟨V, j, hjopen, hjcov, -, ⟨hjsite⟩, hjsheaf⟩ :=
     exists_isColimitUliftYoneda_of_size_le B S hS X hμ hι hX
   have hfac (i : ι) : (toScheme B S hS).map (j i) ≫
       (toScheme B S hS).map (Cofan.IsColimit.desc hjsite g) = (toScheme B S hS).map (g i) := by
     rw [← Functor.map_comp]
     exact congrArg (toScheme B S hS).map (Cofan.IsColimit.fac hjsite g i)
-  refine ⟨V, j, Cofan.IsColimit.desc hjsite g, fun i => Cofan.IsColimit.fac hjsite g i,
+  refine ⟨V, j, Cofan.IsColimit.desc hjsite g, fun i ↦ Cofan.IsColimit.fac hjsite g i,
     hjopen, hjcov, ?_, ?_, ⟨hjsite⟩, hjsheaf⟩
   · rw [surjective_iff]
     intro t
@@ -293,14 +223,14 @@ theorem exists_surjective_etale_sigma_of_etaleCover {ι : Type u} (X : ι → Bi
       _ = t := hy
   · let 𝒰 : ((toScheme B S hS).obj V).OpenCover.{u} :=
       { I₀ := ι
-        X := fun i => (toScheme B S hS).obj (X i)
-        f := fun i => (toScheme B S hS).map (j i)
+        X := fun i ↦ (toScheme B S hS).obj (X i)
+        f := fun i ↦ (toScheme B S hS).map (j i)
         mem₀ := by
           rw [Scheme.presieve₀_mem_precoverage_iff]
           exact ⟨hjcov, hjopen⟩ }
     have : IsZariskiLocalAtSource (@Etale.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale.{u}) (Q := RingHom.Etale)
-    refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i => ?_
+    refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i ↦ ?_
     change Etale ((toScheme B S hS).map (j i) ≫ _)
     rw [hfac i]
     exact hg i

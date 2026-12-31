@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralClosedImageGenericLength
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntersectionNumberComponents
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.InverseImageDeltaDimension
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.TranscendenceDegreeBound
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Dimension.Relative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
@@ -152,8 +152,8 @@ theorem exists_hasTranscendenceDegreeAt_dimension {g : Y ⟶ X} (hX : IsNoetheri
   have h := topologicalKrullDim_closure_singleton_eq_add hX hg
     ((residueFieldTranscendenceDegreeAt_eq_iff B S hS g.hom Y.2 X.2 y _).1 rfl)
   have : Nonempty (closure ({ptsMap g y} : Set (Pts X))) := ⟨_, subset_closure rfl⟩
-  rw [topologicalKrullDim_eq_zero_of_subsingleton (Y := closure ({ptsMap g y} : Set (Pts X))),
-    zero_add, isGenericPoint_def.1 hy] at h
+  rw [topologicalKrullDim_eq_zero_of_discreteTopology_nonempty
+    (X := closure ({ptsMap g y} : Set (Pts X))), zero_add, isGenericPoint_def.1 hy] at h
   rw [← h, ← topologicalKrullDim_points_eq_dimension_of_isDecentSpace B S hS Y.2 hYd,
     topologicalKrullDim_eq_iSup_irreducibleComponents]
   exact le_antisymm (iSup₂_le hmax) (le_iSup₂_of_le C hC le_rfl)

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Depth/Acyclicity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,55 +11,21 @@ public import Preliminaries.CommutativeAlgebra.Depth.ShortExact
 /-!
 # The acyclicity lemma
 
-Let `R` be a Noetherian local ring with maximal ideal `𝔪` and let
-`0 → M_e → M_{e-1} → ⋯ → M_0` be a complex of finite `R`-modules with `depth(M_j) ≥ j` for every
-`j`. If `i > 0` is the largest index at which the complex fails to be exact, then its homology
-`H_i = Ker(M_i → M_{i-1})/Im(M_{i+1} → M_i)` has depth at least `1`, that is, `𝔪` is not an
-associated prime of `H_i`.
-
-Write `Z_j = Ker(M_j → M_{j-1})` for the cycles and `B_j = Im(M_{j+1} → M_j)` for the
-boundaries. The complex breaks into the short exact sequences `0 → Z_{j+1} → M_{j+1} → B_j → 0`
-and `0 → B_i → Z_i → H_i → 0`, and the depth inequalities of a short exact sequence
-(`Module.min_depth_le_depth_of_exact`) give, by descending induction:
-
-* `depth(Z_j) ≥ j + 1` for every `j > i`. Above `e` the module `M_j` vanishes and `Z_j = 0` has
-  depth `⊤`; and for `j > i` exactness at `j` turns `Z_j` into `B_j`, whose depth is bounded
-  below by `min {depth(M_{j+1}), depth(Z_{j+1}) - 1} ≥ j + 1`.
-* `depth(B_i) ≥ 2`, the same inequality one degree lower.
-* `depth(Z_i) ≥ 1`, because `Z_i ⊆ M_i` and `depth(M_i) ≥ i ≥ 1`.
-* `depth(H_i) ≥ min {depth(Z_i), depth(B_i) - 1} ≥ 1` from `0 → B_i → Z_i → H_i → 0`.
-
 ## Main results
 
-* `Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt`: the acyclicity
-  lemma.
+* `Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt`: let `R` be a
+  Noetherian local ring and let `0 → M_e → ⋯ → M_0` be a complex of finite `R`-modules with
+  `depth(M_i) ≥ i`. If `i > 0` is the largest index at which it is not exact, the homology at `M_i`
+  has depth at least `1`.
 
 ## Implementation notes
 
-The complex is a `ChainComplex (ModuleCat R) ℕ` with `M_j = 0` for `j > e`. The degree `e + 1`
-term being zero, `ExactAt e` is injectivity of `M_e → M_{e-1}`. In degree `0` the shape
-`ComplexShape.down ℕ` has no outgoing arrow, so `ExactAt 0` is surjectivity of `M_1 → M_0`; the
-hypothesis `i > 0` excludes this case, and it must be excluded: over a field `k` the complex with
-`M_0 = k` and `M_j = 0` for `j > 0` is exact at every `j ≥ 1` and not at `0`, and `H_0 = k` has
-depth `0`.
-
-The index `i` is pinned by `IsGreatest {j | ¬ C.ExactAt j} i`. Only its upper-bound half is used
-by the proof: what is needed is exactness at every degree above `i`.
-
-The homology in the statement is the ambient `HomologicalComplex.homology`, while the depth
-inequalities are stated for linear maps between plain modules. The two are matched by
-`CategoryTheory.ShortComplex.moduleCatHomologyIso`, which identifies the homology of a short
-complex of modules with `Ker(g) ⧸ Im(f)`, together with `HomologicalComplex.homologyIsoSc'`.
+The complex is a `ChainComplex (ModuleCat R) ℕ` that vanishes above degree `e`. Exactness at `0` is
+surjectivity of `M_1 → M_0`, which the condition `i > 0` leaves free.
 
 ## References
 
-* [StacksProject 00N0](https://stacks.math.columbia.edu/tag/00N0)
-* C. Peskine and L. Szpiro, *Dimension projective finie et cohomologie locale*, Lemma 1.8
-  [Peskine-Szpiro]
-
-## Tags
-
-acyclicity lemma, depth, complex, homology, exact, finite module
+* [Stacks Project, Tag 00N0](https://stacks.math.columbia.edu/tag/00N0)
 -/
 
 @[expose] public section
@@ -79,7 +45,7 @@ private theorem le_sub_one_of_add_one_le {a b : ℕ∞} (h : a + 1 ≤ b) : a �
     lift a to ℕ using ha
     have h' : a + 1 ≤ b := by exact_mod_cast h
     calc (a : ℕ∞) = ((a : ℕ) : ℕ∞) := rfl
-      _ ≤ ((b - 1 : ℕ) : ℕ∞) := by exact_mod_cast Nat.le_sub_one_of_lt (by omega)
+      _ ≤ ((b - 1 : ℕ) : ℕ∞) := by exact_mod_cast Nat.le_sub_one_of_lt (by lia)
       _ = (b : ℕ∞) - 1 := by rw [ENat.natCast_sub]; norm_num
 
 section Depth
@@ -116,14 +82,57 @@ private theorem one_le_depth_submodule (p : Submodule R M)
 
 end Depth
 
+/-- In a complex `M_•` of modules the image of `M_{n+2}` lies in the kernel of `M_{n+1} → M_n`. -/
+theorem _root_.ChainComplex.hom_d_mem_ker {R : Type u} [Ring R]
+    (C : ChainComplex (ModuleCat.{v} R) ℕ) (n : ℕ) (x : C.X (n + 2)) :
+    (C.d (n + 2) (n + 1)).hom x ∈ LinearMap.ker (C.d (n + 1) n).hom :=
+  DFunLike.congr_fun (ModuleCat.hom_ext_iff.1 (C.d_comp_d (n + 2) (n + 1) n)) x
+
+/-- The homology of a complex `M_•` of modules in degree `n + 1` is the quotient of the kernel of
+`M_{n+1} → M_n` by the image of `M_{n+2}`. -/
+noncomputable def _root_.ChainComplex.homologySuccLinearEquiv {R : Type u} [Ring R]
+    (C : ChainComplex (ModuleCat.{v} R) ℕ) (n : ℕ) :
+    C.homology (n + 1) ≃ₗ[R] LinearMap.ker (C.d (n + 1) n).hom ⧸ LinearMap.range
+      ((C.d (n + 2) (n + 1)).hom.codRestrict (LinearMap.ker (C.d (n + 1) n).hom)
+        (C.hom_d_mem_ker n)) :=
+  ((C.homologyIsoSc' (n + 2) (n + 1) n (by simp) (by simp)).trans
+    (C.sc' (n + 2) (n + 1) n).moduleCatHomologyIso).toLinearEquiv
+
 open CategoryTheory Limits in
-/-- **Acyclicity lemma.** Let `R` be a Noetherian local ring and let
-`0 → M_e → M_{e-1} → ⋯ → M_0` be a complex of finite `R`-modules, presented as a chain complex
-`C` of `R`-modules with `C.X j = 0` for `j > e`. Assume `depth(M_i) ≥ i` for `i ≤ e`. If `i` is
-the largest index at which `C` fails to be exact and `i > 0`, then
-`Ker(M_i → M_{i-1})/Im(M_{i+1} → M_i)` has depth at least `1`. -/
+/-- Let `M_•` be a complex of finite modules with `depth(M_j) ≥ j` for all `j`, zero in degrees
+above `e` and exact in degrees above `i`. Then `ker(M_{m+1} → M_m)` has depth at least `m + 2` for
+`m ≥ i`. -/
+private theorem add_two_le_depth_ker {R : Type u} [CommRing R] [IsNoetherianRing R] (I : Ideal R)
+    (C : ChainComplex (ModuleCat.{v} R) ℕ) [∀ j, Module.Finite R (C.X j)] {e i : ℕ}
+    (hC : ∀ j, e < j → Subsingleton (C.X j)) (hX : ∀ j : ℕ, (j : ℕ∞) ≤ Module.depth R I (C.X j))
+    (hex : ∀ j, i < j → C.ExactAt j) (k : ℕ) :
+    ∀ m, e ≤ m + k → i ≤ m →
+      (m : ℕ∞) + 2 ≤ Module.depth R I (LinearMap.ker (C.d (m + 1) m).hom) := by
+  have base (m : ℕ) (hm : e ≤ m) :
+      (m : ℕ∞) + 2 ≤ Module.depth R I (LinearMap.ker (C.d (m + 1) m).hom) := by
+    have := hC (m + 1) (by lia)
+    simp [Module.depth_eq_top_of_subsingleton]
+  induction k with
+  | zero => exact fun m hm _ ↦ base m hm
+  | succ k ih =>
+    intro m hm hmi
+    rcases le_or_gt e m with h | -
+    · exact base m h
+    · have h := hex (m + 1) (by lia)
+      rw [C.exactAt_iff' (m + 2) (m + 1) m (by simp) (by simp)] at h
+      have h' : LinearMap.range (C.d (m + 2) (m + 1)).hom = LinearMap.ker (C.d (m + 1) m).hom :=
+        h.moduleCat_range_eq_ker
+      rw [← h']
+      exact le_depth_range I _ (le_trans (le_of_eq (by push_cast; ring)) (hX (m + 2)))
+        (le_trans (le_of_eq (by push_cast; ring)) (ih (m + 1) (by lia) (by lia)))
+
+open CategoryTheory Limits in
+/-- **Stacks 00N0** (acyclicity lemma). Let `R` be a Noetherian local ring and let
+`0 → M_e → M_{e-1} → ⋯ → M_0` be a complex of finite `R`-modules with `depth(M_i) ≥ i`. If `i > 0`
+is the largest index at which the complex is not exact, then its homology at `M_i` has depth at
+least `1`. -/
 @[stacks 00N0]
-public theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt
+theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreatest_not_exactAt
     {R : Type u} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (C : ChainComplex (ModuleCat.{v} R) ℕ) [∀ j, Module.Finite R (C.X j)] (e : ℕ)
     (hC : ∀ j, e < j → IsZero (C.X j))
@@ -131,9 +140,8 @@ public theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreat
     {i : ℕ} (hi : IsGreatest {j : ℕ | ¬ C.ExactAt j} i) (hi0 : 0 < i) :
     1 ≤ Module.depth R (IsLocalRing.maximalIdeal R) (C.homology i) := by
   set 𝔪 := IsLocalRing.maximalIdeal R
-  have hzero : ∀ j : ℕ, e < j → Subsingleton (C.X j) := by
-    intro j hj
-    exact ModuleCat.isZero_iff_subsingleton.1 (hC j hj)
+  have hzero (j : ℕ) (hj : e < j) : Subsingleton (C.X j) :=
+    ModuleCat.isZero_iff_subsingleton.1 (hC j hj)
   have hX : ∀ j : ℕ, (j : ℕ∞) ≤ Module.depth R 𝔪 (C.X j) := by
     intro j
     rcases le_or_gt j e with h | h
@@ -143,63 +151,25 @@ public theorem _root_.Module.one_le_depth_homology_of_forall_le_depth_of_isGreat
   have hex : ∀ j : ℕ, i < j → C.ExactAt j := by
     intro j hj
     by_contra h
-    exact absurd (hi.2 h) (by omega)
-  have hcyc : ∀ m : ℕ, i < m + 1 → LinearMap.range (C.d (m + 2) (m + 1)).hom =
-      LinearMap.ker (C.d (m + 1) m).hom := by
-    intro m hm
-    have h := hex (m + 1) hm
-    rw [C.exactAt_iff' (m + 2) (m + 1) m (by simp) (by simp)] at h
-    exact h.moduleCat_range_eq_ker
-  have hZ : ∀ m : ℕ, i < m + 1 →
-      ((m : ℕ∞) + 2) ≤ Module.depth R 𝔪 (LinearMap.ker (C.d (m + 1) m).hom) := by
-    have base : ∀ m : ℕ, e ≤ m →
-        ((m : ℕ∞) + 2) ≤ Module.depth R 𝔪 (LinearMap.ker (C.d (m + 1) m).hom) := by
-      intro m hm
-      have := hzero (m + 1) (by omega)
-      have : Subsingleton (LinearMap.ker (C.d (m + 1) m).hom) := inferInstance
-      simp [Module.depth_eq_top_of_subsingleton]
-    have key : ∀ k m : ℕ, e ≤ m + k → i < m + 1 →
-        ((m : ℕ∞) + 2) ≤ Module.depth R 𝔪 (LinearMap.ker (C.d (m + 1) m).hom) := by
-      intro k
-      induction k with
-      | zero => intro m hm _; exact base m (by omega)
-      | succ k ih =>
-        intro m hm hmi
-        rcases le_or_gt e m with h | h
-        · exact base m h
-        · have hup := ih (m + 1) (by omega) (by omega)
-          rw [← hcyc m hmi]
-          exact le_depth_range 𝔪 _ (le_trans (le_of_eq (by push_cast; ring)) (hX (m + 2)))
-            (le_trans (le_of_eq (by push_cast; ring)) hup)
-    intro m hm
-    exact key e m (by omega) hm
-  obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by omega⟩
-  have hd : ∀ x : C.X (n + 2),
-      (C.d (n + 2) (n + 1)).hom x ∈ LinearMap.ker (C.d (n + 1) n).hom := by
-    intro x
-    have h := ModuleCat.hom_ext_iff.1 (C.d_comp_d (n + 2) (n + 1) n)
-    exact congrFun (congrArg DFunLike.coe h) x
+    exact absurd (hi.2 h) (by lia)
+  have hZ (m : ℕ) (hm : i ≤ m) := add_two_le_depth_ker 𝔪 C hzero hX hex e m (by lia) hm
+  obtain ⟨n, rfl⟩ : ∃ n, i = n + 1 := ⟨i - 1, by lia⟩
   set f : C.X (n + 2) →ₗ[R] LinearMap.ker (C.d (n + 1) n).hom :=
-    (C.d (n + 2) (n + 1)).hom.codRestrict (LinearMap.ker (C.d (n + 1) n).hom) hd with hf
+    (C.d (n + 2) (n + 1)).hom.codRestrict (LinearMap.ker (C.d (n + 1) n).hom)
+      (C.hom_d_mem_ker n) with hf
   have hB : 2 ≤ Module.depth R 𝔪 (LinearMap.range f) := by
     have h3 : (3 : ℕ∞) ≤ Module.depth R 𝔪 (LinearMap.ker f) := by
       rw [hf, LinearMap.ker_codRestrict]
-      refine le_trans ?_ (hZ (n + 1) (by omega))
-      exact_mod_cast (show (3 : ℕ) ≤ n + 1 + 2 by omega)
+      refine le_trans ?_ (hZ (n + 1) (by lia))
+      exact_mod_cast (show (3 : ℕ) ≤ n + 1 + 2 by lia)
     exact le_depth_range 𝔪 f
-      (le_trans (by exact_mod_cast (show (2 : ℕ) ≤ n + 2 by omega)) (hX (n + 2)))
+      (le_trans (by exact_mod_cast (show (2 : ℕ) ≤ n + 2 by lia)) (hX (n + 2)))
       (le_trans (by norm_num) h3)
   have hZi : 1 ≤ Module.depth R 𝔪 (LinearMap.ker (C.d (n + 1) n).hom) :=
     one_le_depth_submodule 𝔪 _
-      (le_trans (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (by omega)) (hX (n + 1)))
-  have heq : C.homology (n + 1) ≃ₗ[R]
-      (LinearMap.ker (C.d (n + 1) n).hom ⧸ LinearMap.range f) :=
-    ((C.homologyIsoSc' (n + 2) (n + 1) n (by simp) (by simp)).trans
-      (C.sc' (n + 2) (n + 1) n).moduleCatHomologyIso).toLinearEquiv
-  rw [Module.depth_eq_depth_of_linearEquiv 𝔪 heq]
+      (le_trans (by exact_mod_cast Nat.one_le_iff_ne_zero.2 (by lia)) (hX (n + 1)))
+  rw [Module.depth_eq_depth_of_linearEquiv 𝔪 (C.homologySuccLinearEquiv n)]
   exact le_trans (le_min hZi (le_sub_one_of_add_one_le (le_trans (by norm_num) hB)))
     (min_depth_le_depth_quotient 𝔪 (LinearMap.range f))
 
 end DCAG.Depth.AcyclicityLemma
-
-end

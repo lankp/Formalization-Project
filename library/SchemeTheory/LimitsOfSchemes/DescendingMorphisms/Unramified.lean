@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/Unramified.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,26 +11,19 @@ public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Diagonal
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Smooth
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Diagonal
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Unramified morphisms descend to a finite stage
 
-Let a scheme be the limit of a cofiltered diagram of schemes with affine transition morphisms. If
-a morphism over one stage is locally of finite type and becomes unramified after base change to
-the limit, then it is already unramified after base change to some later stage.
+Let a scheme be the limit of a cofiltered diagram of schemes with affine transition morphisms. If a
+morphism over one stage is locally of finite type and becomes unramified after base change to the
+limit, then it is already unramified after base change to some later stage.
 
 ## Main results
 
 * `AlgebraicGeometry.exists_unramified_baseChange_of_unramified_limitBaseChange`: a locally finite
-  type morphism whose base change to the limit is unramified is unramified after base change to
-  some finite stage.
-
-## Implementation notes
-
-Schemes over a fixed base and their base changes are represented by `CategoryTheory.Over` and
-`CategoryTheory.Over.pullback`. A morphism `g : i ⟶ i₀` expresses that `i` is a stage later than
-`i₀` in the cofiltered indexing category. The cone leg at `i₀` gives the base change to the limit.
+  type morphism whose base change to the limit is unramified is unramified after base change to some
+  finite stage.
 
 ## References
 
@@ -45,8 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Whether the base change of the diagonal of a morphism over a base is an open immersion is
-whether the diagonal of the base-changed morphism is. -/
+/-- The base change of the diagonal of a morphism over a base is an open immersion if and only if
+the diagonal of the base change is. -/
 private lemma isOpenImmersion_overPullback_diagonal_iff {S T : Scheme.{u}} (h : T ⟶ S)
     (X Y : Over S) (f : X ⟶ Y) :
     IsOpenImmersion ((Over.pullback h).map (pullback.diagonal f)).left ↔
@@ -74,7 +67,8 @@ private lemma isOpenImmersion_overPullback_diagonal_of_unramified {S T : Scheme.
     ((Over.pullback h).map f).left).mp hf
   exact FormallyUnramified.isOpenImmersion_diagonal ((Over.pullback h).map f).left
 
-/-- Openness of the diagonal descends from the limit to a finite stage. -/
+/-- A morphism locally of finite type over a stage whose diagonal becomes an open immersion over the
+limit has an open diagonal at some later stage. -/
 private lemma exists_isOpenImmersion_diagonal_baseChange {I : Type u} [Category.{u} I]
     (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I) (X₀ Y₀ : Over (D.obj i₀)) (f₀ : X₀ ⟶ Y₀)
     [IsCofiltered I] [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
@@ -106,9 +100,8 @@ private lemma exists_isOpenImmersion_diagonal_baseChange {I : Type u} [Category.
       (P := MorphismProperty.monomorphisms Scheme) (D.map g) _ inferInstance
   exact IsOpenImmersion.of_flat_of_mono fᵢ
 
-/-- If a morphism over a stage of a cofiltered inverse system is locally of finite type and its
-base change to the limit is unramified, then its base change to some later stage is
-unramified. -/
+/-- If a morphism over a stage of a cofiltered inverse system is locally of finite type and its base
+change to the limit is unramified, then its base change to some later stage is unramified. -/
 @[stacks 0C4W]
 theorem exists_unramified_baseChange_of_unramified_limitBaseChange
     {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I)

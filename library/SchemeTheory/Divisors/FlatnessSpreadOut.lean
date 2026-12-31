@@ -2,15 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RelativeRegularImmersion/FlatnessSpreadOut.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
+public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.Flat.Module
 public import SchemeTheory.LimitsOfSchemes.Invertible
 public import SchemeTheory.Divisors.StalkIdeal
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.Germ.Local
+public import SchemeTheory.Descent.Germ.Flat
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.ClosedComposition
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.RegularToQuasiRegular
+public import SchemeTheory.Divisors.RegularOpenIndependence
+public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.ModuleLimits.Basic
+public import SchemeTheory.MoreOnMorphisms.RegularIdealSheaf.ClosedBridge
 public import SchemeTheory.MoreOnFlatness.Morphisms.Flat.PointwiseOpenLocus
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 
 /-!
 # Spreading out flatness of a closed subscheme at a point
@@ -22,21 +39,11 @@ every smaller open.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.flat_stalkMap_comp_of_isOpenImmersion`: precomposing with an open
-  immersion does not change flatness of a stalk map.
-* `DCAG.AlgebraicGeometry.isOpenImmersion_subschemeMap_comap`: the comparison of the subscheme
-  of a restricted ideal sheaf with the subscheme itself is an open immersion.
-* `DCAG.AlgebraicGeometry.exists_mem_flat_subschemeι_comap`: the flatness half of Stacks tag
-  063W.
-
-## Implementation notes
-
-The flat locus of `T.subschemeι ≫ f` is open in `T.subscheme`
-(`AlgebraicGeometry.isOpen_setOf_isFlatAt`, Stacks tag 0399), and `T.subschemeι` is an
-embedding, so that locus is the preimage of an open `V` of `X`.  Over any open `U' ≤ V` the
-subscheme of `T.comap U'.ι` maps into the flat locus by an open immersion, so every stalk map of
-its structure morphism is flat, which is flatness of that morphism by
-`AlgebraicGeometry.Flat.iff_flat_stalkMap`.
+* `DCAG.AlgebraicGeometry.flat_stalkMap_comp_of_isOpenImmersion`: precomposition with an open
+  immersion preserves flatness of a stalk map
+* `DCAG.AlgebraicGeometry.isOpenImmersion_subschemeMap_comap`: the subscheme of a restricted ideal
+  sheaf sits inside the subscheme by an open immersion
+* `DCAG.AlgebraicGeometry.exists_mem_flat_subschemeι_comap`
 
 ## References
 
@@ -54,7 +61,7 @@ universe u
 
 variable {X S : Scheme.{u}}
 
-/-- **Precomposition with an open immersion preserves flatness of a stalk map.** -/
+/-- Precomposition with an open immersion preserves flatness of a stalk map. -/
 theorem flat_stalkMap_comp_of_isOpenImmersion {D Z : Scheme.{u}} (k : D ⟶ Z)
     [IsOpenImmersion k] (g : Z ⟶ S) (z : D) (hg : (g.stalkMap (k z)).hom.Flat) :
     ((k ≫ g).stalkMap z).hom.Flat := by
@@ -63,8 +70,7 @@ theorem flat_stalkMap_comp_of_isOpenImmersion {D Z : Scheme.{u}} (k : D ⟶ Z)
   exact RingHom.Flat.comp hg
     (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso (k.stalkMap z)))
 
-/-- **The subscheme of a restricted ideal sheaf sits inside the subscheme by an open
-immersion.** -/
+/-- The subscheme of a restricted ideal sheaf sits inside the subscheme by an open immersion. -/
 theorem isOpenImmersion_subschemeMap_comap (T : X.IdealSheafData) (U : X.Opens) :
     IsOpenImmersion ((T.comap U.ι).subschemeMap T U.ι (T.le_map_comap U.ι)) := by
   have hiso : (T.comapIso U.ι).hom ≫ pullback.snd U.ι T.subschemeι
@@ -74,9 +80,8 @@ theorem isOpenImmersion_subschemeMap_comap (T : X.IdealSheafData) (U : X.Opens) 
   exact hiso ▸ (inferInstance : IsOpenImmersion
     ((T.comapIso U.ι).hom ≫ pullback.snd U.ι T.subschemeι))
 
-/-- **The flatness half of Stacks tag 063W.**  If `T` is flat over `S` at a point `x`, then there
-is an open neighbourhood `V` of `x` such that over every open contained in `V` the restriction of
-`T` is flat over `S`. -/
+/-- If `T` is flat over `S` at a point `x`, then there is an open neighbourhood `V` of `x` such that
+over every open contained in `V` the restriction of `T` is flat over `S`. -/
 theorem exists_mem_flat_subschemeι_comap (f : X ⟶ S) [LocallyOfFinitePresentation f]
     (T : X.IdealSheafData) [LocallyOfFinitePresentation T.subschemeι] (x : X)
     (hx : x ∈ T.support)

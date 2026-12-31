@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/TruncationTower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,24 +12,10 @@ public import Preliminaries.DerivedCategories.DerivedCategory.Basic
 /-!
 # The tower of canonical truncations from below
 
-Let `A` be an abelian category with a derived category and let `E` be an object of `D(A)`. The
-canonical truncations `τ_{≥ -n} E` form an inverse system indexed by `ℕ`: the map
-`τ_{≥ -(n+1)} E ⟶ τ_{≥ -n} E` is the canonical comparison attached to `-(n+1) ≤ -n`. This file
-records that inverse system as a functor `ℕᵒᵖ ⥤ D(A)`.
-
 ## Main definitions
 
-* `DCAG.DerivedLimit.truncGETower`: the inverse system `n ↦ τ_{≥ -n} E` in `D(A)`.
-
-## Implementation notes
-
-The system is built by `CategoryTheory.Functor.ofOpSequence` from its objects and its successive
-transition maps, so the transition map attached to `homOfLE (Nat.le_succ n)` is definitionally
-the chosen comparison map; this is `DCAG.DerivedLimit.truncGETower_map_homOfLE_succ`.
-
-The truncation functors and their comparison maps are those of the canonical t-structure
-`DerivedCategory.TStructure.t` on `D(A)`. The universe of the derived category is left free rather
-than fixed to `HasDerivedCategory.standard`.
+* `DCAG.DerivedLimit.truncGETower`: for an object `E` of the derived category of an abelian
+  category, the inverse system `n ↦ τ_{≥ -n} E`.
 
 ## References
 
@@ -54,7 +40,7 @@ def truncGETower (E : DerivedCategory A) : ℕᵒᵖ ⥤ DerivedCategory A :=
   Functor.ofOpSequence
     (X := fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj E) fun n ↦
     (DerivedCategory.TStructure.t.natTransTruncGEOfLE
-      (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega)).app E
+      (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by lia)).app E
 
 /-- The `n`-th term of the truncation tower is the truncation `τ_{≥ -n} E`. -/
 @[simp]
@@ -68,9 +54,7 @@ truncations from below. -/
 theorem truncGETower_map_homOfLE_succ (E : DerivedCategory A) (n : ℕ) :
     (truncGETower A E).map (homOfLE (Nat.le_succ n)).op =
       (DerivedCategory.TStructure.t.natTransTruncGEOfLE
-        (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega)).app E :=
+        (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by lia)).app E :=
   Functor.ofOpSequence_map_homOfLE_succ _ n
 
 end DCAG.DerivedLimit
-
-end

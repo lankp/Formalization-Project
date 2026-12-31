@@ -2,69 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalSheafTensorUnitors.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import Preliminaries.ModulesOnSites.Sheaf.TensorUnitSections
 
 /-!
-# The unitors of the re-seated tensor product are the unitors of the tensor product sheaf
+# The unitors of the tensor product of sheaves of modules
 
-On a ringed site `(C, J, 𝒪)` the monoidal structure `SheafOfModules.monoidalCategorySheafTensor`
-has `DCAG.SheafOfModules.Tensor.sheafTensor` for its tensor product and `SheafOfModules.unit`
-for its unit, but its unitors are inherited from the localized structure and so have no
-description on local sections.  The unitors `ℱ ⊗_𝒪 𝒪 ≅ ℱ` and `𝒪 ⊗_𝒪 ℱ ≅ ℱ` of
-`Preliminaries.ModulesOnSites.Sheaf.TensorUnitSections` do have one, `x ⊗ r ↦ r • x`.
-This file identifies the two.
-
-## Main results
-
-* `SheafOfModules.rightUnitor_sheafTensor_eq` and `SheafOfModules.leftUnitor_sheafTensor_eq`:
-  **the unitors of the re-seated monoidal structure are
-  `DCAG.SheafOfModules.tensorSheafUnitRightIso` and
-  `DCAG.SheafOfModules.tensorSheafUnitLeftIso`.**
-* `DCAG.RingedSpace.rightUnitor_sheafTensor_eq` and
-  `DCAG.RingedSpace.leftUnitor_sheafTensor_eq`: the same on a ringed space, at the spelling of
-  [Stacks, Tag 0GMW].
-* `SheafOfModules.rightUnitor_sheafifyMod` and `SheafOfModules.leftUnitor_sheafifyMod`: the
-  unitors of the localized structure at a sheafified presheaf of modules are the tensorator of
-  sheafification followed by the sheafification of the presheaf unitor.
-
-## Implementation notes
-
-`Mod(𝒪)` carries the localized monoidal structure and the re-seated one at once, so the
-re-seated one is named by `@`-application throughout and never left to instance synthesis.
-
-The computation runs entirely inside the localized structure.  The unit comparison of
-sheafification there is the identity — the localization is performed with `Iso.refl` as its
-choice of unit — so the localized unitors at `ℱ^#` are the tensorator of sheafification followed
-by `ℱ^#` of the presheaf unitor, and the re-seated unitors are those conjugated by
-`SheafOfModules.sheafTensorIso`, `DCAG.SheafOfModules.Tensor.sheafTensorObjIso` and the counit
-`SheafOfModules.unitIso` at the unit.  The counit cancels against the counit inside
-`sheafTensorIso`, leaving Mathlib's sheafification of the presheaf unitor followed by the counit.
-The unitor of the tensor product sheaf is the same composite for the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification` that `sheafTensor` ends with; the two agree by
-naturality of `DCAG.SheafOfModules.Tensor.sheafificationIso` and by
-`SheafOfModules.sheafificationIso_hom_app_comp_sheafificationCounitIso_hom`, which matches the
-two counits.  Nothing about the sections of the sheafification is used.
-
-Three spellings of the sheafified presheaf unit are in play: `𝟙_ (Mod(𝒪))` for the localized
-structure, `(SheafOfModules.forget _).obj (SheafOfModules.unit _)`, and
-`𝟙_ (Mod_{pre}(𝒪))`.  They agree by `rfl` and not syntactically, so a `rw` or a `simp` whose
-pattern straddles two of them fails to unify; each lemma below therefore uses a single spelling
-and the passages between them are left to the conversion check of a term-mode `Eq.trans`.
+The unitors of the monoidal structure on sheaves of modules are the isomorphisms `A ⊗ O ≅ A` and `O
+⊗ A ≅ A`.
 
 ## References
 
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [The Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
+* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 -/
 
 @[expose] public noncomputable section
-
-
 
 open CategoryTheory Limits MonoidalCategory
 open Functor.LaxMonoidal Functor.Monoidal
@@ -81,8 +38,7 @@ attribute [local instance] monoidalCategory
 
 /-! ### The localized unitors at a sheafified presheaf of modules -/
 
-/-- The right unitor of the localized structure at `𝒫^#`: the unit comparison of sheafification
-is the identity, so only the tensorator and the sheafified presheaf unitor are left. -/
+/-- The right unitor of the localized structure at the sheafification of `P`. -/
 theorem rightUnitor_sheafifyMod
     (P : PresheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
     (ρ_ ((PresheafOfModules.sheafification
@@ -100,8 +56,7 @@ theorem rightUnitor_sheafifyMod
   (right_unitality _ P).trans
     (by rw [show _ ◁ ε _ = 𝟙 _ from MonoidalCategory.whiskerLeft_id _ _, Category.id_comp])
 
-/-- `SheafOfModules.rightUnitor_sheafifyMod` with a morphism appended, in the bracketing a
-rewrite inside a longer composite needs. -/
+/-- `rightUnitor_sheafifyMod` followed by a morphism. -/
 theorem rightUnitor_sheafifyMod_comp
     (P : PresheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
     {W : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
@@ -123,7 +78,7 @@ theorem rightUnitor_sheafifyMod_comp
             (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).map (ρ_ P).hom ≫ g :=
   by rw [rightUnitor_sheafifyMod, Category.assoc]
 
-/-- The left unitor of the localized structure at `𝒫^#`, obtained the same way. -/
+/-- The left unitor of the localized structure at the sheafification of `P`. -/
 theorem leftUnitor_sheafifyMod
     (P : PresheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
     (λ_ ((PresheafOfModules.sheafification
@@ -141,7 +96,7 @@ theorem leftUnitor_sheafifyMod
   (left_unitality _ P).trans
     (by rw [show ε _ ▷ _ = 𝟙 _ from MonoidalCategory.id_whiskerRight _ _, Category.id_comp])
 
-/-- `SheafOfModules.leftUnitor_sheafifyMod` with a morphism appended. -/
+/-- `leftUnitor_sheafifyMod` followed by a morphism. -/
 theorem leftUnitor_sheafifyMod_comp
     (P : PresheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
     {W : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
@@ -167,8 +122,7 @@ theorem leftUnitor_sheafifyMod_comp
 
 variable (A : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
 
-/-- `SheafOfModules.sheafTensorIso` at the unit in the second variable, written out: the two
-counits whiskered one after the other, followed by the tensorator of sheafification. -/
+/-- The isomorphism of the two tensor products `A ⊗ O`. -/
 theorem sheafTensorIso_unitRight_hom :
     (sheafTensorIso R A (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))).hom =
       (counitIso R A).inv ▷ unit (DCAG.SheafOfModules.Tensor.ringSheaf R) ≫
@@ -186,7 +140,7 @@ theorem sheafTensorIso_unitRight_hom :
             (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))) :=
   rfl
 
-/-- `SheafOfModules.sheafTensorIso` at the unit in the first variable, written out. -/
+/-- The isomorphism of the two tensor products `O ⊗ A`. -/
 theorem sheafTensorIso_unitLeft_hom :
     (sheafTensorIso R (unit (DCAG.SheafOfModules.Tensor.ringSheaf R)) A).hom =
       (counitIso R (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))).inv ▷ A ≫
@@ -205,9 +159,7 @@ theorem sheafTensorIso_unitLeft_hom :
           ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj A) :=
   rfl
 
-/-- The counit at `ℱ`, whiskered with the unit and followed by the comparison isomorphism, is
-the counit at the unit whiskered with `ℱ^#` followed by the tensorator: the two copies of the
-counit at `ℱ` cancel. -/
+/-- The counit at `A`, followed by the isomorphism of the two tensor products `A ⊗ O`. -/
 theorem counit_whiskerRight_comp_sheafTensorIso :
     (counitIso R A).hom ▷ unit (DCAG.SheafOfModules.Tensor.ringSheaf R) ≫
         (sheafTensorIso R A (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))).hom =
@@ -226,7 +178,7 @@ theorem counit_whiskerRight_comp_sheafTensorIso :
   rw [sheafTensorIso_unitRight_hom, ← comp_whiskerRight_assoc, Iso.hom_inv_id, id_whiskerRight,
     Category.id_comp]
 
-/-- `SheafOfModules.counit_whiskerRight_comp_sheafTensorIso` with a morphism appended. -/
+/-- `counit_whiskerRight_comp_sheafTensorIso` followed by a morphism. -/
 theorem counit_whiskerRight_comp_sheafTensorIso_comp
     {W : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
     (g : (PresheafOfModules.sheafification
@@ -253,8 +205,7 @@ theorem counit_whiskerRight_comp_sheafTensorIso_comp
   (Category.assoc _ _ _).symm.trans
     ((congrArg (· ≫ g) (counit_whiskerRight_comp_sheafTensorIso R A)).trans (Category.assoc _ _ _))
 
-/-- The left-handed counterpart of
-`SheafOfModules.counit_whiskerRight_comp_sheafTensorIso`. -/
+/-- The counit at `A`, followed by the isomorphism of the two tensor products `O ⊗ A`. -/
 theorem counit_whiskerLeft_comp_sheafTensorIso :
     unit (DCAG.SheafOfModules.Tensor.ringSheaf R) ◁ (counitIso R A).hom ≫
         (sheafTensorIso R (unit (DCAG.SheafOfModules.Tensor.ringSheaf R)) A).hom =
@@ -274,7 +225,7 @@ theorem counit_whiskerLeft_comp_sheafTensorIso :
   rw [sheafTensorIso_unitLeft_hom, whisker_exchange_assoc, ← whiskerLeft_comp_assoc,
     Iso.hom_inv_id, whiskerLeft_id, Category.id_comp]
 
-/-- `SheafOfModules.counit_whiskerLeft_comp_sheafTensorIso` with a morphism appended. -/
+/-- `counit_whiskerLeft_comp_sheafTensorIso` followed by a morphism. -/
 theorem counit_whiskerLeft_comp_sheafTensorIso_comp
     {W : SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
     (g : (PresheafOfModules.sheafification
@@ -305,16 +256,13 @@ theorem counit_whiskerLeft_comp_sheafTensorIso_comp
 /-! ### The counit of the sealed sheafification -/
 
 omit [HasWeakSheafify J AddCommGrpCat] [J.WEqualsLocallyBijective AddCommGrpCat] in
-/-- `DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso` is the identity at each sheaf
-of modules. -/
+/-- `forgetCompRestrictScalarsIdIso` is the identity at each sheaf of modules. -/
 private lemma forgetCompRestrictScalarsIdIso_inv_app :
     (DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso R).inv.app A =
       𝟙 ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj A) :=
   rfl
 
-/-- The counit of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at `ℱ` is that
-of `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, after
-`DCAG.SheafOfModules.Tensor.forgetCompRestrictScalarsIdIso`. -/
+/-- The counits of the two adjunctions of sheafification agree. -/
 private lemma sheafificationForgetAdjunction_counit_app :
     (DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction R).counit.app A =
       (DCAG.SheafOfModules.Tensor.sheafification R).map
@@ -323,9 +271,7 @@ private lemma sheafificationForgetAdjunction_counit_app :
   rw [← Adjunction.homEquiv_symm_id, DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction,
     Adjunction.homEquiv_ofNatIsoRight_symm_apply, Category.id_comp, Adjunction.homEquiv_counit]
 
-/-- The counit `DCAG.SheafOfModules.sheafificationCounitIso` of the sealed sheafification at
-`ℱ`, preceded by `DCAG.SheafOfModules.Tensor.sheafificationIso`, is the counit
-`SheafOfModules.counitIso` of Mathlib's sheafification. -/
+/-- The isomorphism of the two sheafifications respects the counits. -/
 theorem sheafificationIso_hom_app_comp_sheafificationCounitIso_hom :
     (DCAG.SheafOfModules.Tensor.sheafificationIso R).hom.app
           ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj A) ≫
@@ -337,9 +283,7 @@ theorem sheafificationIso_hom_app_comp_sheafificationCounitIso_hom :
     forgetCompRestrictScalarsIdIso_inv_app]
   exact (congrArg (· ≫ _) (CategoryTheory.Functor.map_id _ _)).trans (Category.id_comp _)
 
-/-- `DCAG.SheafOfModules.tensorSheafUnitRightIso`, read through
-`DCAG.SheafOfModules.Tensor.sheafTensorObjIso` on Mathlib's sheafification, is the sheafified
-presheaf unitor followed by the counit. -/
+/-- The isomorphism `A ⊗ O ≅ A` is the sheafification of that of presheaves. -/
 theorem sheafTensorObjIso_inv_comp_tensorSheafUnitRightIso_hom :
     (DCAG.SheafOfModules.Tensor.sheafTensorObjIso R A
           (unit (DCAG.SheafOfModules.Tensor.ringSheaf R))).inv ≫
@@ -355,8 +299,7 @@ theorem sheafTensorObjIso_inv_comp_tensorSheafUnitRightIso_hom :
       (ρ_ ((forget (DCAG.SheafOfModules.Tensor.ringSheaf R)).obj A)).hom _).symm.trans
     (congrArg (_ ≫ ·) (sheafificationIso_hom_app_comp_sheafificationCounitIso_hom R A))
 
-/-- The left-handed counterpart of
-`SheafOfModules.sheafTensorObjIso_inv_comp_tensorSheafUnitRightIso_hom`. -/
+/-- The isomorphism `O ⊗ A ≅ A` is the sheafification of that of presheaves. -/
 theorem sheafTensorObjIso_inv_comp_tensorSheafUnitLeftIso_hom :
     (DCAG.SheafOfModules.Tensor.sheafTensorObjIso R
           (unit (DCAG.SheafOfModules.Tensor.ringSheaf R)) A).inv ≫
@@ -374,8 +317,8 @@ theorem sheafTensorObjIso_inv_comp_tensorSheafUnitLeftIso_hom :
 
 /-! ### The re-seated unitors -/
 
-/-- The localized right unitor at `ℱ`, precomposed with the counit, is the tensorator of
-sheafification followed by the sheafified presheaf unitor and the counit. -/
+/-- The right unitor of the localized structure at `A` is the sheafification of that of presheaves.
+-/
 theorem counit_whiskerRight_comp_rightUnitor :
     (counitIso R A).hom ▷ unit (DCAG.SheafOfModules.Tensor.ringSheaf R) ≫
         (𝟙 A ⊗ₘ (unitIso R).inv) ≫ (ρ_ A).hom =
@@ -398,8 +341,8 @@ theorem counit_whiskerRight_comp_rightUnitor :
   rw [MonoidalCategory.id_tensorHom, ← whisker_exchange_assoc,
     MonoidalCategory.rightUnitor_naturality, rightUnitor_sheafifyMod_comp]
 
-/-- The left-handed counterpart of
-`SheafOfModules.counit_whiskerRight_comp_rightUnitor`. -/
+/-- The left unitor of the localized structure at `A` is the sheafification of that of presheaves.
+-/
 theorem counit_whiskerLeft_comp_leftUnitor :
     unit (DCAG.SheafOfModules.Tensor.ringSheaf R) ◁ (counitIso R A).hom ≫
         ((unitIso R).inv ⊗ₘ 𝟙 A) ≫ (λ_ A).hom =
@@ -423,8 +366,7 @@ theorem counit_whiskerLeft_comp_leftUnitor :
   rw [MonoidalCategory.tensorHom_id, whisker_exchange_assoc,
     MonoidalCategory.leftUnitor_naturality, leftUnitor_sheafifyMod_comp]
 
-/-- **The right unitor of the re-seated monoidal structure is the right unitor
-`ℱ ⊗_𝒪 𝒪 ≅ ℱ` of the tensor product sheaf**, whose action on local sections is `x ⊗ r ↦ r • x`. -/
+/-- The right unitor is the morphism `A ⊗ O ⟶ A`. -/
 theorem rightUnitor_sheafTensor_eq :
     (@MonoidalCategoryStruct.rightUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A).hom =
@@ -438,8 +380,7 @@ theorem rightUnitor_sheafTensor_eq :
           (sheafTensorObjIso_inv_comp_tensorSheafUnitRightIso_hom R A).symm).trans
         (Category.assoc _ _ _).symm))
 
-/-- **The left unitor of the re-seated monoidal structure is the left unitor
-`𝒪 ⊗_𝒪 ℱ ≅ ℱ` of the tensor product sheaf.** -/
+/-- The left unitor is the morphism `O ⊗ A ⟶ A`. -/
 theorem leftUnitor_sheafTensor_eq :
     (@MonoidalCategoryStruct.leftUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A).hom =
@@ -453,7 +394,7 @@ theorem leftUnitor_sheafTensor_eq :
           (sheafTensorObjIso_inv_comp_tensorSheafUnitLeftIso_hom R A).symm).trans
         (Category.assoc _ _ _).symm))
 
-/-- `SheafOfModules.rightUnitor_sheafTensor_eq`, as an equality of isomorphisms. -/
+/-- The right unitor is the isomorphism `A ⊗ O ≅ A`. -/
 theorem rightUnitor_sheafTensor_eq_iso :
     (@MonoidalCategoryStruct.rightUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A) =
@@ -461,7 +402,7 @@ theorem rightUnitor_sheafTensor_eq_iso :
         (DCAG.SheafOfModules.Tensor.ringSheaf R).property A :=
   Iso.ext (rightUnitor_sheafTensor_eq R A)
 
-/-- `SheafOfModules.leftUnitor_sheafTensor_eq`, as an equality of isomorphisms. -/
+/-- The left unitor is the isomorphism `O ⊗ A ≅ A`. -/
 theorem leftUnitor_sheafTensor_eq_iso :
     (@MonoidalCategoryStruct.leftUnitor _ _
         (monoidalCategorySheafTensor R).toMonoidalCategoryStruct A) =
@@ -480,8 +421,7 @@ universe w
 variable (Z : RingedSpace.{w, w})
   (A : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf ⟨Z.presheaf, Z.IsSheaf⟩))
 
-/-- **On a ringed space, the right unitor of the re-seated monoidal structure is
-`DCAG.RingedSpace.tensorSheafUnitRightIso`.** -/
+/-- The right unitor is the morphism `A ⊗ O ⟶ A`. -/
 theorem rightUnitor_sheafTensor_eq :
     (@MonoidalCategoryStruct.rightUnitor _ _
         (_root_.SheafOfModules.monoidalCategorySheafTensor
@@ -490,8 +430,7 @@ theorem rightUnitor_sheafTensor_eq :
       (tensorSheafUnitRightIso Z A).hom :=
   _root_.SheafOfModules.rightUnitor_sheafTensor_eq ⟨Z.presheaf, Z.IsSheaf⟩ A
 
-/-- **On a ringed space, the left unitor of the re-seated monoidal structure is
-`DCAG.RingedSpace.tensorSheafUnitLeftIso`.** -/
+/-- The left unitor is the morphism `O ⊗ A ⟶ A`. -/
 theorem leftUnitor_sheafTensor_eq :
     (@MonoidalCategoryStruct.leftUnitor _ _
         (_root_.SheafOfModules.monoidalCategorySheafTensor
@@ -501,5 +440,3 @@ theorem leftUnitor_sheafTensor_eq :
   _root_.SheafOfModules.leftUnitor_sheafTensor_eq ⟨Z.presheaf, Z.IsSheaf⟩ A
 
 end DCAG.RingedSpace
-
-end

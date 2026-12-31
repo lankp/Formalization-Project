@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumExists
 public import SchemeTheory.ConstructionsOfSchemes.SymmetricSituation.DegreeOneGeneration
 public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
@@ -53,6 +57,6 @@ theorem isProjective_projectiveBundleToBase [V.IsFiniteType] :
   rw [← bundlePresentationIso_inv_comp_toBase V]
   exact IsProjective.comp_iso (bundlePresentationIso V).symm
     (isProjective_relativeProj_toBase (DCAG.SymGraded.schemeSheafGradedAlgebra V hqc)
-      (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra V hqc) hfin)
+      (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra V) hfin)
 
 end DCAG.RelativeProj

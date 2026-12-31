@@ -2,25 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/BifunctorSingleLeftComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Bifunctor
 public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
-public import Mathlib.Algebra.Homology.Single
 
 /-!
 # `Tot(F(N[0], K))` is `F(N, -)` applied degreewise to `K`
 
-Let `F : C₁ ⥤ C₂ ⥤ D` be a bifunctor between preadditive categories preserving zero morphisms in
-each variable, let `N` be an object of `C₁` and let `K` be a cochain complex in `C₂`. In degree
-`i` the total complex `Tot(F(N[0], K))` is a biproduct over the pairs `(a, b)` with `a + b = i` of
-the objects `F(N[0]^a, K^b)`, and all of them vanish except the one at `(0, i)`; so the degree-`i`
-term is `F(N, K^i)`. The differential coming from the first variable vanishes because `N[0]` has
-zero differential, and the sign the second one carries at bidegree `(0, i)` is `+1`, so the
-comparison is an isomorphism of complexes onto the degreewise image of `K` under `F(N, -)`.
+Let `F : C₁ ⥤ C₂ ⥤ D` be a bifunctor between preadditive categories preserving zero morphisms, `N`
+an object of `C₁` and `K` a cochain complex in `C₂`.  Then `Tot(F(N[0], K))` is the complex with
+terms `F(N, K^i)`.
 
 ## Main results
 
@@ -52,8 +47,7 @@ instance preservesZeroMorphisms_flip_obj (Y : C₂) :
     (F.flip.obj Y).PreservesZeroMorphisms where
   map_zero X X' := by
     change (F.map (0 : X ⟶ X')).app Y = 0
-    rw [F.map_zero]
-    rfl
+    simp [F.map_zero]
 
 omit [∀ M : C₁, (F.obj M).PreservesZeroMorphisms] in
 /-- Away from degree zero in the first variable, the bifunctor applied to the terms of a complex
@@ -79,7 +73,7 @@ def singleLeftπ (i : ℤ) :
     (mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F
         (ComplexShape.up ℤ)).X i ⟶
       (F.obj (((CochainComplex.singleFunctor C₁ 0).obj N).X 0)).obj (K.X i) :=
-  mapBifunctorDesc fun a b hab =>
+  mapBifunctorDesc fun a b hab ↦
     if h : a = 0 then by
       subst h
       have hb : b = i := by simpa using hab
@@ -96,7 +90,7 @@ theorem singleLeftι_π (i : ℤ) :
 degree-`i` term of `Tot(F(N[0], K))`. -/
 theorem singleLeftπ_ι (i : ℤ) :
     singleLeftπ F N K i ≫ singleLeftι F N K i = 𝟙 _ := by
-  refine mapBifunctor.hom_ext fun a b hab => ?_
+  refine mapBifunctor.hom_ext fun a b hab ↦ ?_
   by_cases ha : a = 0
   · subst ha
     have hb : b = i := by simpa using hab
@@ -104,7 +98,7 @@ theorem singleLeftπ_ι (i : ℤ) :
     simp [singleLeftι, singleLeftπ]
   · exact (isZero_obj_obj_single_obj_X_left F N K a b ha).eq_of_src _ _
 
-/-- **The degree-`i` term of `Tot(F(N[0], K))` is `F(N, K^i)`**: the summand of bidegree `(0, i)`
+/-- The degree-`i` term of `Tot(F(N[0], K))` is `F(N, K^i)`: the summand of bidegree `(0, i)`
 is the whole biproduct. -/
 def singleLeftXIso (i : ℤ) :
     (mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F
@@ -134,7 +128,7 @@ theorem singleLeftι_singleLeftXIso_hom (i : ℤ) :
         (F.map (singleObjXSelf (ComplexShape.up ℤ) 0 N).hom).app (K.X i) := rfl
   rw [h, ← Category.assoc, singleLeftι_π, Category.id_comp]
 
-/-- **The total differential of `Tot(F(N[0], K))` is the differential of `K`.** The summand of
+/-- The total differential of `Tot(F(N[0], K))` is the differential of `K`. The summand of
 bidegree `(0, i)` is carried to the summand of bidegree `(0, i + 1)` by `F(N, d_K)`, with no sign;
 the first total differential vanishes because `N[0]` has zero differential. -/
 theorem singleLeftι_d (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
@@ -154,23 +148,21 @@ theorem singleLeftι_d (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
       0 hij j (by simp)]
   simp [singleLeftι]
 
-/-- **`F(N, -)` applied degreewise to `K` is `Tot(F(N[0], K))`.** -/
+/-- `F(N, -)` applied degreewise to `K` is `Tot(F(N[0], K))`. -/
 def singleLeftIsoMapBifunctor [(F.obj N).Additive] :
     ((F.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
       mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F (ComplexShape.up ℤ) :=
-  Hom.isoOfComponents (fun i => (singleLeftXIso F N K i).symm) fun i j hij => by
+  Hom.isoOfComponents (fun i ↦ (singleLeftXIso F N K i).symm) fun i j hij ↦ by
     rw [Iso.symm_hom, Iso.symm_hom, singleLeftXIso_inv, singleLeftXIso_inv,
       Category.assoc, singleLeftι_d F N K i j hij]
     simp only [Functor.mapHomologicalComplex_obj_d, ← Category.assoc]
-    exact congrArg (fun g => g ≫ singleLeftι F N K j)
+    exact congrArg (fun g ↦ g ≫ singleLeftι F N K j)
       (((F.map (singleObjXSelf (ComplexShape.up ℤ) 0 N).inv)).naturality (K.d i j)).symm
 
-/-- **`Tot(F(N[0], K))` is `F(N, -)` applied degreewise to `K`.** -/
+/-- `Tot(F(N[0], K))` is `F(N, -)` applied degreewise to `K`. -/
 def mapBifunctorSingleLeftIso [(F.obj N).Additive] :
     mapBifunctor ((CochainComplex.singleFunctor C₁ 0).obj N) K F (ComplexShape.up ℤ) ≅
       ((F.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K :=
   (singleLeftIsoMapBifunctor F N K).symm
 
 end HomologicalComplex
-
-end

@@ -2,21 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/ClassifiesDescent/Uniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOneRepresents
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.ClassifiesDescent.ExistsClassifies
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.MappingInSheafGraded
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.DegreeOneProductsGlue
+public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.ChartHom
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A section of `π` is determined by the quotient it classifies
+# Sections of a projective bundle are invertible quotients
 
-* Clause (a) at an arbitrary section of `π`, and the degree-one dictionary as a value of the
-  chart bijection.
-* `DCAG.RelativeProj.eq_of_classifies_tautologicalDatum`,
-  `DCAG.RelativeProj.isUniversal_tautologicalDatum` and
-  `DCAG.RelativeProj.projectiveBundleSectionsEquiv`.
+Let `F` be a quasi-coherent module on a scheme `X`. A section of `𝐏(F) ⟶ X` is determined by the
+invertible quotient of `F` that it classifies. Hence sections correspond bijectively to isomorphism
+classes of invertible quotients.
+
+Over an affine open `V` on which the quotient `q` is trivial, a section maps into the basic open of
+a section `m₀` of `F` with `e (q m₀) = 1`, and there it is given by the ring homomorphism that sends
+`m / m₀` to `e (q m)`.
+
+## Main definitions
+
+* `DCAG.RelativeProj.projectiveBundleSectionsEquiv`: the bijection.
+
+## Main results
+
+* `DCAG.RelativeProj.preimage_basicOpen_sectionChartMap_eq_top`: a section maps into the basic open
+  of `m₀`.
+* `DCAG.RelativeProj.chartHomEquiv_sectionChartMap_localDegreeOne`: the ring homomorphism on `m /
+  m₀`.
+* `DCAG.RelativeProj.eq_of_classifies_tautologicalDatum`: a section is determined by the quotient.
+* `DCAG.RelativeProj.isUniversal_tautologicalDatum`
+
+## References
+
+* [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
 -/
 
 @[expose] public noncomputable section
@@ -33,9 +59,9 @@ open DCAG.Divisors
 variable {X : Scheme.{u}} {F : X.Modules} [F.IsQuasicoherent]
 
 variable {L : X.Modules}
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+  [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
 
-/-! ### Clause (a) at an arbitrary section of `π` -/
+/-! ### The image of a section over an affine open -/
 
 section StandardOpen
 
@@ -57,19 +83,9 @@ variable (V : X.Opens) (hV : IsAffineOpen V) (q : F ⟶ L)
   (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
   (α : (Scheme.Modules.pullback σ).obj (tautologicalDatumTwist F) ≅ L)
 
-omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
-/-- **The degree-one dictionary at an arbitrary classified section, over `⊤` rather than over
-`V.ι ⁻¹ᵁ V`.**
-
-`classifyingTrivialisationOfSection_hom_pullbackSection` is stated over `V.ι ⁻¹ᵁ V`, because the
-pulled-back section the tautological map produces lives there;
-`AlgebraicGeometry.Scheme.Opens.ι_preimage_self` says that open is `⊤`, but *not*
-definitionally, so the transport is a genuine restriction map rather than a coincidence of terms.
-`DCAG.AlgebraicGeometry.ProjChartCocycleMatch.resTop_pullbackSectionHom` performs it on the
-source — restricting a pulled-back section is pulling it back to the smaller open — and
-`DCAG.Chow.GenuineChern.app_resTop` carries it past the trivialisation. The value is therefore
-the restriction of `e (q x)` along the same inclusion, and the consumer needs that only at an
-`x` whose value is `1`, where the restriction is `1` by `map_one`. -/
+omit [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+/-- Let a section `σ` classify `q`. The trivialization over `V` of the pullback of the twisting
+sheaf maps the pullback of the section given by `x` to the restriction of `e (q x)`. -/
 public theorem classifyingTrivialisationOfSection_hom_pullbackSection_top
     (hα : (tautologicalDatum F).pullbackQuotientMap σ hσ ≫ α.hom = q)
     (hf : V.ι ⁻¹ᵁ V ≤ sectionChartMap V σ hσ hV ⁻¹ᵁ ⊤)
@@ -92,8 +108,7 @@ public theorem classifyingTrivialisationOfSection_hom_pullbackSection_top
       (congrArg (resTop (SheafOfModules.unit V.toScheme.ringCatSheaf) V.ι_preimage_self.ge)
         (classifyingTrivialisationOfSection_hom_pullbackSection V hV q e σ hσ α hα hf x)))
 
-/-- A section of `𝒪_V` read in `Γ(V, ⊤)` through `V.ι_preimage_self` is `1` if its pushforward
-reading is `1`. -/
+/-- The restriction to `⊤` of a function on `V.ι ⁻¹ᵁ V` with value `1` is `1`. -/
 private theorem resTop_ofPushforwardUnit_eq_one {x : (pushforwardUnit V.ι).val.obj (op V)}
     (hx : ofPushforwardUnit V.ι x = 1) :
     resTop (SheafOfModules.unit V.toScheme.ringCatSheaf) V.ι_preimage_self.ge
@@ -101,36 +116,9 @@ private theorem resTop_ofPushforwardUnit_eq_one {x : (pushforwardUnit V.ι).val.
   (congrArg (resTop (SheafOfModules.unit V.toScheme.ringCatSheaf) V.ι_preimage_self.ge) hx).trans
     (map_one (V.toScheme.presheaf.map (homOfLE V.ι_preimage_self.ge).op).hom)
 
-omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
-/-- **Clause (a) of [Stacks, Tag 0B3V] at an arbitrary section of `π : 𝐏(ℰ) ⟶ X`**: the chart
-factorisation `DCAG.RelativeProj.sectionChartMap` of an arbitrary section `σ` lands wholly
-inside the standard open of the degree-one element of a section `m₀` of `ℰ` whose trivialised
-quotient is the unit.
-
-**This is item 3 of the degree-one route to
-`DCAG.RelativeProj.TautologicalDatum.IsUniversal.eq_of_classifies`, and it is where the
-geometry of that route is.** For the glued section
-`DCAG.RelativeProj.preimage_basicOpen_localDegreeOne_eq_top` gets it for nothing, because
-`DCAG.RelativeProj.localChartMap` is `AlgebraicGeometry.Proj.fromOfGlobalSections` of an
-explicit dehomogenisation and its preimages of standard opens are computed; `sectionChartMap` is
-produced by `DCAG.AlgebraicGeometry.RelativeProj.chartHomEquivOver` and nothing is known about
-it, so the standard open has to be reached through the *section* instead:
-
-* the pulled-back degree-one section of `m₀` is carried by an **isomorphism** of `𝒪_V`-modules to
-  `e (q m₀) = 1` — `classifyingTrivialisationOfSection_hom_pullbackSection_top`, which is item 2
-  transported from `V.ι ⁻¹ᵁ V` to `⊤` — hence vanishes nowhere
-  (`nonvanishingOpen_pullbackSection_eq_top`);
-* the preimage of the standard open *is* that nonvanishing open, by
-  `DCAG.AlgebraicGeometry.MorphismToProjUniversal.preimage_basicOpen_eq_nonvanishingOpen`,
-  which is stated for a morphism through `U_1` and is fed
-  `DCAG.AlgebraicGeometry.ProjDegreeOneRepresents.factorThroughDegreeOpenOne` at
-  `…ProjDegreeOneRepresents.degreeOpen_one_eq_top`, whose generation hypothesis is
-  `DCAG.SymGraded.adjoin_grading_one_eq_top` — `Sym(ℰ)` is generated in degree one over an
-  affine open.
-
-Such an `m₀` exists over an affine open on which `ℒ` is trivialised, by
-`DCAG.RelativeProj.exists_app_trivializedQuotientHom_eq_one` together with
-`DCAG.RelativeProj.surjective_app_of_isAffineOpen_of_epi`. -/
+omit [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+/-- Let a section `σ` classify `q` and let `e (q m₀) = 1`. Over `V` the section maps into the basic
+open of the element given by `m₀`. -/
 public theorem preimage_basicOpen_sectionChartMap_eq_top
     (hα : (tautologicalDatum F).pullbackQuotientMap σ hσ ≫ α.hom = q)
     {m₀ : Γ(F, V)}
@@ -155,7 +143,7 @@ public theorem preimage_basicOpen_sectionChartMap_eq_top
       htop (sectionChartMap V σ hσ hV)) ⁻¹ᵁ ⊤ := le_top
   refine (congrArg (fun k : V.toScheme ⟶ AlgebraicGeometry.Proj
       ((schemeSheafGradedAlgebra F
-        (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) =>
+        (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) ↦
       k ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen _ (localDegreeOne V m₀).1) hφ₀).symm.trans ?_
   refine (preimage_basicOpen_eq_nonvanishingOpen _ _ (localDegreeOne V m₀)).trans ?_
   refine nonvanishingOpen_pullbackSection_eq_top hφ₀ _
@@ -167,7 +155,7 @@ public theorem preimage_basicOpen_sectionChartMap_eq_top
 
 end StandardOpen
 
-/-! ### The degree-one dictionary as a value of the chart bijection -/
+/-! ### The ring homomorphism of a section over an affine open -/
 
 section ChartValue
 
@@ -181,23 +169,12 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf degreeSection)
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
-/-- **The scalar action on the unit module is multiplication.** True by `rfl`:
-`SheafOfModules.unit R` has `R` itself as its sections and the ring acting on itself. Named
-because the goal below is an equation in `Γ(unit 𝒪_Y, ⊤)` whose right-hand side has to be read
-in `Γ(Y, ⊤)`, and no lemma says the two actions agree. -/
+/-- Functions act on the unit module by multiplication. -/
 public theorem unit_smul_eq_mul {Y : Scheme.{u}} (U : Y.Opens) (c x : Γ(Y, U)) :
     c • (x : Γ(SheafOfModules.unit Y.ringCatSheaf, U)) = c * x := rfl
 
-/-- **Reading a scalar off a frame.** If a trivialisation `ε` of an `𝒪_Y`-module carries `u` to
-`r` and `u₀` to `w`, and `u` is `c` times `u₀`, then `c · w = r`.
-
-**Everything is a variable**, and the three identifications `hv`, `huv`, `hu0` are *arguments*:
-the consumer meets its two sections in two spellings — the one
-`DCAG.TwistPullbackRatio.pullbackSection_degreeSection_eq_smul` produces, over the standard
-open, and the one `classifyingTrivialisationOfSection_hom_pullbackSection_top` consumes, over
-`⊤` — and substituting between them at the projective bundle's twist is exactly the `congrArg`
-the heartbeat note of `comp_val_app_apply` measures as prohibitive. Here the module and the
-trivialisation are opaque, so each substitution is a metavariable assignment. -/
+/-- If a trivialization maps `u` to `r` and `u₀` to `w`, and `u` is `c` times `u₀`, then `c * w =
+r`. -/
 public theorem eq_of_smul_frame_app {Y : Scheme.{u}} (M : Y.Modules)
     (ε : M ≅ SheafOfModules.unit Y.ringCatSheaf)
     {v v₀ u u₀ : Γ(M, (⊤ : Y.Opens))} {c r w : Γ(Y, (⊤ : Y.Opens))}
@@ -217,26 +194,9 @@ variable (V : X.Opens) (hV : IsAffineOpen V) (q : F ⟶ L)
   (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
   (α : (Scheme.Modules.pullback σ).obj (tautologicalDatumTwist F) ≅ L)
 
-omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
-/-- **The degree-one dictionary at an arbitrary classified section, as a value of the chart
-bijection.** For a section `σ` of `π` classifying `q : ℰ ↠ ℒ` by `α`, a trivialisation `e` of `ℒ`
-over an affine open `V` and a section `m₀` of `ℰ` whose trivialised quotient is the unit, the
-chart homomorphism of `DCAG.RelativeProj.sectionChartMap` sends the fraction
-`localDegreeOne m / localDegreeOne m₀` to `e (q m)`.
-
-**This is the form the uniqueness clause consumes.**
-`DCAG.AlgebraicGeometry.ProjF1DegreeOneChart.eq_of_chartHomEquiv_eq` compares *chart
-homomorphisms*, and `classifyingTrivialisationOfSection_hom_pullbackSection_top` — item 2 of the
-degree-one route — computes a *section*; this is the bridge. The chart homomorphism appears as
-the scalar of `DCAG.TwistPullbackRatio.pullbackSection_degreeSection_eq_smul`, which is proved
-at an arbitrary morphism into `Proj` landing in a standard open and is therefore available at
-`sectionChartMap` as soon as `preimage_basicOpen_sectionChartMap_eq_top` — item 3 — supplies that
-hypothesis. Identifying that scalar with `e (q m)` is `eq_of_smul_frame_app` at the trivialisation
-`classifyingTrivialisationOfSection`, the frame being the pulled-back degree-one section of `m₀`,
-which item 2 carries to `1`.
-
-So no choice of frame and no pinning isomorphism is read off: the frame enters only through the
-value `1` that item 2 gives it. -/
+omit [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] in
+/-- Let a section `σ` classify `q` and let `e (q m₀) = 1`. The ring homomorphism of `σ` over `V`
+maps the fraction `m / m₀` to `e (q m)`. -/
 public theorem chartHomEquiv_sectionChartMap_localDegreeOne
     (hα : (tautologicalDatum F).pullbackQuotientMap σ hσ ≫ α.hom = q)
     {m₀ : Γ(F, V)}
@@ -259,7 +219,7 @@ public theorem chartHomEquiv_sectionChartMap_localDegreeOne
   have hsm := DCAG.TwistPullbackRatio.pullbackSection_degreeSection_eq_smul
     ((schemeSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)).grading V)
     (localDegreeOne V m).2 (localDegreeOne V m₀).2 (sectionChartMap V σ hσ hV) hg
-  have huv := fun x : Γ(F, V) =>
+  have huv := fun x : Γ(F, V) ↦
     (congrArg
         (Scheme.Modules.pullbackSection (sectionChartMap V σ hσ hV) _ ⊤ ⊤ ht)
         (chartDegreeOneSection_eq_degreeSection_localDegreeOne V hV x)).trans
@@ -273,7 +233,7 @@ public theorem chartHomEquiv_sectionChartMap_localDegreeOne
 
 end ChartValue
 
-/-! ### `eq_of_classifies` and the universal property -/
+/-! ### Uniqueness and the bijection -/
 
 section Uniqueness
 
@@ -285,15 +245,7 @@ open DCAG.SymGraded
 attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 
-/-- **Every degree-one element of the chart ring over `V` is `DCAG.RelativeProj.localDegreeOne`
-of a section of `ℰ` over `V`.** The degree-one part of `Γ(V, Sym ℰ)` is the sections of
-`Sym¹(ℰ)`, and the generator `ℰ ⟶ Sym¹(ℰ)` is an isomorphism
-(`AlgebraicGeometry.Scheme.Modules.symmetricAlgebraGenIso`), so the family
-`localDegreeOne V · ` already exhausts it. This is what turns the dictionary
-`chartHomEquiv_sectionChartMap_localDegreeOne`, which is indexed by sections of `ℰ`, into the
-hypothesis of
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.away_ringHom_ext_degree_one`,
-which quantifies over the degree-one part. -/
+/-- Every element of degree one of `Γ(V, Sym F)` is given by a section of `F` over `V`. -/
 public theorem exists_localDegreeOne_eq (V : X.Opens)
     {z : (schemeSheafGradedAlgebra F
       (isQuasicoherentPieces_of_isQuasicoherent F)).sectionRing V}
@@ -308,36 +260,11 @@ public theorem exists_localDegreeOne_eq (V : X.Opens)
       (Scheme.Modules.symmetricAlgebraGen X F) (op V) y).symm.trans
     (congrArg
       (fun φ : (Scheme.Modules.symmetricAlgebra X F).piece 1 ⟶
-          (Scheme.Modules.symmetricAlgebra X F).piece 1 => φ.val.app (op V) y)
+          (Scheme.Modules.symmetricAlgebra X F).piece 1 ↦ φ.val.app (op V) y)
       (Scheme.Modules.symmetricAlgebraGenIso X F).inv_hom_id)
 
-/-- **Two sections of `π : 𝐏(ℰ) ⟶ X` classifying the same invertible quotient agree over an
-affine open on which the quotient is trivialised.**
-
-This is the uniqueness clause of [Stacks, Tag 0B3V] localised on the base, and it is where the
-four items of the degree-one route meet:
-
-* a section `m₀` of `ℰ` over `V` whose trivialised quotient is the unit exists, by
-  `exists_app_trivializedQuotientHom_eq_one` at
-  `surjective_app_of_isAffineOpen_of_epi`;
-* `preimage_basicOpen_sectionChartMap_eq_top` — item 3 — puts both chart factorisations inside
-  the standard open of its degree-one element, so both are in the domain of
-  `DCAG.AlgebraicGeometry.ProjF1DegreeOneChart.chartHomEquiv`;
-* `chartHomEquiv_sectionChartMap_localDegreeOne` — items 1 and 2 — says that both chart
-  homomorphisms send `localDegreeOne m / localDegreeOne m₀` to the *same* value `e (q m)`, for
-  every section `m` of `ℰ`, and `exists_localDegreeOne_eq` says those `m` exhaust the degree-one
-  part;
-* `…RelativeProjBridge.SheafGradedAlgebra.away_ringHom_ext_degree_one` — item 4 — concludes that
-  the two chart homomorphisms are equal, which by
-  `…ProjF1DegreeOneChart.eq_of_chartHomEquiv_eq` makes the two chart factorisations equal.
-
-Composing with the chart (`sectionChartMap_comp_chart`) and cancelling the isomorphism
-`DCAG.RelativeProj.bundlePresentationIso` then gives `V.ι ≫ σ = V.ι ≫ σ'`.
-
-**`DCAG.AlgebraicGeometry.RelativeProj.comp_chart_injective` is not used**, and cannot be: it
-goes from an equality of the composites with the chart to an equality of the chart morphisms,
-whereas the route produces the chart morphisms' equality first and needs the composites' equality.
-The step in that direction is `congrArg` and `CategoryTheory.cancel_mono`. -/
+/-- Two sections of `𝐏(F) ⟶ X` that classify `q` agree over an affine open on which `L` is trivial.
+-/
 public theorem ι_comp_eq_of_classifies (V : X.Opens) (hV : IsAffineOpen V) (q : F ⟶ L) [Epi q]
     (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
@@ -362,7 +289,7 @@ public theorem ι_comp_eq_of_classifies (V : X.Opens) (hV : IsAffineOpen V) (q :
     refine CommRingCat.hom_ext
       (DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.away_ringHom_ext_degree_one
         _ V (adjoin_grading_one_eq_top F V (isQuasicoherentPieces_of_isQuasicoherent F) hV)
-        (localDegreeOne V m₀).2 fun z hz => ?_)
+        (localDegreeOne V m₀).2 fun z hz ↦ ?_)
     obtain ⟨m, hmz⟩ := exists_localDegreeOne_eq V hz
     subst hmz
     exact (chartHomEquiv_sectionChartMap_localDegreeOne V hV q e σ hσ α hα hm₀ m).trans
@@ -373,19 +300,11 @@ public theorem ι_comp_eq_of_classifies (V : X.Opens) (hV : IsAffineOpen V) (q :
   exact (cancel_mono (bundlePresentationIso F).inv).mp
     ((sectionChartMap_comp_chart V σ hσ hV).trans
       ((congrArg (fun k : V.toScheme ⟶ AlgebraicGeometry.Proj ((schemeSheafGradedAlgebra F
-            (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) =>
+            (isQuasicoherentPieces_of_isQuasicoherent F)).grading V) ↦
           k ≫ (symGradedBundle F).chart V hV) hmap).trans
         (sectionChartMap_comp_chart V σ' hσ' hV).symm))
 
-/-- **A section of `π : 𝐏(ℰ) ⟶ X` is determined by the invertible quotient it classifies.**
-
-This is the second field of `DCAG.RelativeProj.TautologicalDatum.IsUniversal` for the
-repository's own tautological datum, and the half of [Stacks, Tag 0B3V]'s bijection that
-`exists_classifies_tautologicalDatum` does not give.
-
-The trivialising affine opens of `ℒ` cover `X` (`exists_trivAffineOpen_mem_le`),
-`ι_comp_eq_of_classifies` gives the agreement over each of them, and a morphism out of a scheme
-is determined on an open cover (`AlgebraicGeometry.Scheme.Cover.hom_ext`). -/
+/-- Two sections of `𝐏(F) ⟶ X` that classify the same invertible quotient are equal. -/
 @[ega "II 4.2.3" "partial"]
 public theorem eq_of_classifies_tautologicalDatum (σ σ' : X ⟶ projectiveBundle X F)
     (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
@@ -393,41 +312,28 @@ public theorem eq_of_classifies_tautologicalDatum (σ σ' : X ⟶ projectiveBund
     (Q : DCAG.Divisors.InvertibleQuotient X F)
     (h : (tautologicalDatum F).Classifies σ hσ Q)
     (h' : (tautologicalDatum F).Classifies σ' hσ' Q) : σ = σ' := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property Q.L :=
+  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property Q.L :=
     Q.invertible
   have : Epi Q.q := Q.epi
   obtain ⟨α, hα⟩ := h
   obtain ⟨α', hα'⟩ := h'
-  have hcov : TopologicalSpace.IsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.1.1) :=
-    top_le_iff.mp fun x _ => by
+  have hcov : TopologicalSpace.IsOpenCover (fun Vt : TrivAffineOpens Q.L ↦ Vt.1.1) :=
+    top_le_iff.mp fun x _ ↦ by
       obtain ⟨Vt, hxV, -⟩ := exists_trivAffineOpen_mem_le (L := Q.L) (U := ⊤) (x := x) trivial
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨Vt, hxV⟩
   refine Scheme.Cover.hom_ext
-    (X.openCoverOfIsOpenCover (fun Vt : TrivAffineOpens Q.L => Vt.1.1) hcov) σ σ' fun Vt => ?_
+    (X.openCoverOfIsOpenCover (fun Vt : TrivAffineOpens Q.L ↦ Vt.1.1) hcov) σ σ' fun Vt ↦ ?_
   exact ι_comp_eq_of_classifies Vt.1.1 Vt.1.2 Q.q Vt.2.some σ hσ α hα σ' hσ' α' hα'
 
-/-- **The tautological datum of the projective bundle is universal.** Both fields are
-proved: `exists_classifies_tautologicalDatum` and `eq_of_classifies_tautologicalDatum`. With this
-instance `DCAG.RelativeProj.TautologicalDatum.bijective_sectionsMap`,
-`…TautologicalDatum.sectionsEquivInvertibleQuotients` and its two normalisation lemmas become
-unconditional for `DCAG.RelativeProj.tautologicalDatum`. -/
+/-- The tautological datum of a projective bundle is universal. -/
 @[ega "II 4.2.5" "special case"]
 public instance isUniversal_tautologicalDatum : (tautologicalDatum F).IsUniversal where
   exists_classifies := exists_classifies_tautologicalDatum
   eq_of_classifies := eq_of_classifies_tautologicalDatum
 
-/-- **[Stacks, Tag 0B3V]: the sections of `π : 𝐏(ℰ) ⟶ X` are in bijection with the invertible
-quotients of `ℰ` up to isomorphism**, for an arbitrary quasi-coherent `ℰ` on an arbitrary scheme
-`X`, with no hypothesis of any kind.
-
-The map is `DCAG.RelativeProj.TautologicalDatum.sectionsMap` of the repository's tautological
-datum, i.e. a section goes to the class of the invertible quotient it pulls back from the
-tautological one, so the bijection is normalised by the tautological quotient:
-`…TautologicalDatum.sectionsEquivInvertibleQuotients_eq_iff` says it sends `σ` to the class of
-`Q` exactly when `σ` classifies `Q`.
-
-Surjectivity is `exists_classifies_tautologicalDatum` and injectivity is
-`eq_of_classifies_tautologicalDatum`. -/
+/-- The bijection between the sections of `𝐏(F) ⟶ X` and the isomorphism classes of invertible
+quotients of `F`, for `F` quasi-coherent. A section `σ` corresponds to the pullback along `σ` of the
+tautological quotient. -/
 public def projectiveBundleSectionsEquiv :
     { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X } ≃
       DCAG.Divisors.InvertibleQuotientClass X F :=

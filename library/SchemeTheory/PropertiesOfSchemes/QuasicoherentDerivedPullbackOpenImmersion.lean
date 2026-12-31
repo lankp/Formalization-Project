@@ -2,27 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/QuasicoherentDerivedPullbackOpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.Composition
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.AbelianPushforwardExact
+public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.SpecFieldDerivedPullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
-public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
 public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# Derived pullback along an open immersion preserves quasi-coherent cohomology
-
-Along an open immersion of schemes `f : X ⟶ Y` degreewise pullback of sheaves of modules is exact,
-so the derived pullback `Lf^*` is degreewise pullback and `H^i(Lf^*E) = f^*H^i(E)`; pullback
-preserves quasi-coherence (Stacks 01BG). This is part (1) of Stacks 08DW for an open immersion,
-read at the standard model of the derived categories.
+# Derived pullback along an open immersion and quasi-coherence
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasicoherent_homology_derivedPullback_of_isOpenImmersion`.
+* `AlgebraicGeometry.isQuasicoherent_homology_derivedPullback_of_isOpenImmersion`: `Lf^*` preserves
+  complexes with quasi-coherent cohomology for an open immersion `f`; the case of an open immersion
+  of [Stacks, Tag 08DW] (1).
 
 ## References
 
@@ -42,8 +45,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Derived pullback along an open immersion of schemes preserves quasi-coherence of the
-cohomology sheaves.** -/
+/-- For an open immersion `f`, if the cohomology sheaves of `E` are quasi-coherent, then so are
+those of `Lf^* E`. -/
 theorem isQuasicoherent_homology_derivedPullback_of_isOpenImmersion {X Y : Scheme.{u}}
     (f : X ⟶ Y) [IsOpenImmersion f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)))
@@ -68,5 +71,3 @@ theorem isQuasicoherent_homology_derivedPullback_of_isOpenImmersion {X Y : Schem
         ((SpecField.derivedPullbackMapDerivedIso f.toLRSHom.toShHom).app E).symm) hq
 
 end AlgebraicGeometry
-
-end

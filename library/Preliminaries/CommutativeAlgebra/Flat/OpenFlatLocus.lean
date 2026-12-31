@@ -2,41 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/OpenFlatLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
 public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocusNoetherian
 public import Preliminaries.CommutativeAlgebra.SpreadingOut.ColimitSystem
 public import Preliminaries.CommutativeAlgebra.SpreadingOut.Flat
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Openness of the relative flat locus
+# Openness of the flat locus
 
-Let `R → S` be a finitely presented map of rings and let `M` be a finitely presented `S`-module.
-The set of primes `q` of `S` for which the localization `M_q` is flat over `R` is open in
-`Spec(S)`.
+Let `R → S` be of finite presentation and let `M` be an `S`-module of finite presentation.
 
 ## Main results
 
-* `Module.isOpen_setOf_flat_localizedModule_atPrime`: for `R → S` of finite presentation and `M`
-  a finitely presented `S`-module, the set of primes `q` of `S` with `M_q` flat over `R` is open.
-* `Module.isOpen_setOf_flat_localizedModule_atPrime_of_isNoetherianRing`: the case of a
-  Noetherian base and a finite type algebra.
-* `Algebra.FiniteTypeSystem.exists_flat_localized_stage`: flatness at a prime descends to a
-  finite stage of the directed system of finite type models of `S` over subrings of `R` of finite
-  type over `ℤ`.
-* `Algebra.FiniteTypeSystem.flat_localized_of_le`,
-  `Algebra.FiniteTypeSystem.flat_localized_of_stage`: flatness at a prime ascends along the
-  system and to its colimit.
-
-## Implementation notes
-
-The categorical diagrams need a common universe for `R` and `S`; since `S` is of finite type
-over `R` it is `R`-isomorphic to a ring in the universe of `R`, which removes the restriction.
+* `Module.isOpen_setOf_flat_localizedModule_atPrime`: the set of primes `q` of `S` with `M_q` flat
+  over `R` is open.
+* `Module.isOpen_setOf_flat_localizedModule_atPrime_of_isNoetherianRing`: the case of a Noetherian
+  ring `R`.
+* `Algebra.FiniteTypeSystem.exists_flat_localized_stage`: flatness at a prime descends to a stage of
+  the system of models over subrings of `R` of finite type over `ℤ`.
+* `Algebra.FiniteTypeSystem.flat_localized_of_le`: flatness at a prime passes to later stages.
 
 ## References
 
@@ -92,9 +82,8 @@ public theorem _root_.Module.flat_localizedModule_atPrime_comap_iff_of_surjectiv
       (LocalizedModule.mkLinearMap _ X)
       ((LocalizedModule.mkLinearMap q.primeCompl X).restrictScalars A)).restrictScalars R)
 
-/-- For a Noetherian ring `R`, a finite type
-`R`-algebra `S` and a finite `S`-module `M`, the locus of primes `q` of `S` at which `M_q` is flat
-over `R` is open. -/
+/-- For a Noetherian ring `R`, a finite type `R`-algebra `S` and a finite `S`-module `M`, the locus
+of primes `q` of `S` at which `M_q` is flat over `R` is open. -/
 public theorem _root_.Module.isOpen_setOf_flat_localizedModule_atPrime_of_isNoetherianRing
     {R S M : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [IsNoetherianRing R] [Algebra.FiniteType R S]
@@ -105,10 +94,10 @@ public theorem _root_.Module.isOpen_setOf_flat_localizedModule_atPrime_of_isNoet
     (inferInstance : Algebra.FiniteType R S)
   let : Algebra (MvPolynomial (Fin n) R) S := f.toRingHom.toAlgebra
   have : IsScalarTower R (MvPolynomial (Fin n) R) S :=
-    IsScalarTower.of_algebraMap_eq fun r => (f.commutes r).symm
+    IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
   let : Module (MvPolynomial (Fin n) R) M := Module.compHom M f.toRingHom
   have : IsScalarTower (MvPolynomial (Fin n) R) S M :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have : IsScalarTower R (MvPolynomial (Fin n) R) M :=
     IsScalarTower.to₁₂₄ R (MvPolynomial (Fin n) R) S M
   have : Module.Finite (MvPolynomial (Fin n) R) S :=
@@ -155,7 +144,7 @@ private theorem exists_map_eq_zero_of_isColimit {I : Type u} [Preorder I] [Nonem
 
 /-- The transition maps of a diagram of rings indexed by a preorder form a directed system. -/
 private theorem directedSystem_map_homOfLE {I : Type u} [Preorder I] (F : I ⥤ CommRingCat.{u}) :
-    DirectedSystem (fun i => ↑(F.obj i)) (fun i j (h : i ≤ j) => ⇑(F.map (homOfLE h)).hom) where
+    DirectedSystem (fun i ↦ ↑(F.obj i)) (fun i j (h : i ≤ j) ↦ ⇑(F.map (homOfLE h)).hom) where
   map_self i x := by simp
   map_map {i j k} h h' x :=
     (ConcreteCategory.congr_hom (F.map_comp (homOfLE h) (homOfLE h')) x).symm
@@ -199,7 +188,7 @@ private theorem localization_eventually_zero
     {I : Type*} [Preorder I] [IsDirectedOrder I]
     {A : I → Type*} [∀ i, CommRing (A i)]
     (f : ∀ i j, i ≤ j → A i →+* A j)
-    [DirectedSystem A (fun i j h => ⇑(f i j h))]
+    [DirectedSystem A (fun i j h ↦ ⇑(f i j h))]
     {R : Type*} [CommRing R] (g : ∀ i, A i →+* R)
     (hg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x)
     (hs : ∀ x, ∃ i y, g i y = x)
@@ -300,28 +289,28 @@ private theorem localizationCocone_algebraMap (i : I) (x : F.obj i) :
 private noncomputable def localizationIsColimit [Nonempty I] [IsDirectedOrder I]
     (hρ : IsColimit (Cocone.mk (CommRingCat.of R) ρ)) :
     IsColimit (localizationCocone F ρ q) := by
-  let f := fun i j (h : i ≤ j) => (F.map (homOfLE h)).hom
-  let g := fun i => (ρ.app i).hom
+  let f := fun i j (h : i ≤ j) ↦ (F.map (homOfLE h)).hom
+  let g := fun i ↦ (ρ.app i).hom
   have hg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x := by
     intro i j h x
     exact ConcreteCategory.congr_hom (ρ.naturality (homOfLE h)) x
   have hs : ∀ x, ∃ i y, g i y = x := Concrete.isColimit_exists_rep F hρ
   have hz : ∀ i x, g i x = 0 → ∃ (j : I) (h : i ≤ j), f i j h x = 0 :=
     exists_map_eq_zero_of_isColimit F hρ
-  have : DirectedSystem (fun i => ↑(F.obj i)) (fun i j h => ⇑(f i j h)) :=
+  have : DirectedSystem (fun i ↦ ↑(F.obj i)) (fun i j h ↦ ⇑(f i j h)) :=
     directedSystem_map_homOfLE F
   apply DCAG.SpreadingOut.LocalModuleSystem.isColimitCommRingCatOf
   · exact localization_jointly_surjective f g hg hs q
-      (fun i => Localization.AtPrime (q.comap (ρ.app i).hom)) (Localization.AtPrime q)
-      (fun i => ((localizationCocone F ρ q).ι.app i).hom)
+      (fun i ↦ Localization.AtPrime (q.comap (ρ.app i).hom)) (Localization.AtPrime q)
+      (fun i ↦ ((localizationCocone F ρ q).ι.app i).hom)
       (localizationCocone_algebraMap F ρ q)
   · intro i x hx
     obtain ⟨j, h, hj⟩ := localization_eventually_zero f g hg hs hz q
-      (fun i => Localization.AtPrime (q.comap (ρ.app i).hom)) (Localization.AtPrime q)
-      (fun i => ((localizationCocone F ρ q).ι.app i).hom)
+      (fun i ↦ Localization.AtPrime (q.comap (ρ.app i).hom)) (Localization.AtPrime q)
+      (fun i ↦ ((localizationCocone F ρ q).ι.app i).hom)
       (localizationCocone_algebraMap F ρ q)
-      (fun i j h => ((localizationDiagram F ρ q).map (homOfLE h)).hom)
-      (fun i j h x => localizationDiagram_map_algebraMap F ρ q (homOfLE h) x) i x hx
+      (fun i j h ↦ ((localizationDiagram F ρ q).map (homOfLE h)).hom)
+      (fun i j h x ↦ localizationDiagram_map_algebraMap F ρ q (homOfLE h) x) i x hx
     exact ⟨j, homOfLE h, hj⟩
 
 end LocalizedDiagram
@@ -335,49 +324,30 @@ private theorem isLocalization_atPrime_of_comp
     [IsLocalization p.primeCompl T] (g : R →+* S)
     (hg : (algebraMap S T).comp g = algebraMap R T)
     (he : Function.Injective (fun f : S →+*
-        Localization.AtPrime ((IsLocalRing.maximalIdeal T).comap (algebraMap S T)) =>
+        Localization.AtPrime ((IsLocalRing.maximalIdeal T).comap (algebraMap S T)) ↦
       f.comp g)) :
     IsLocalization ((IsLocalRing.maximalIdeal T).comap (algebraMap S T)).primeCompl T := by
   let q := (IsLocalRing.maximalIdeal T).comap (algebraMap S T)
   let L := Localization.AtPrime q
-  have hu : ∀ s : q.primeCompl, IsUnit (algebraMap S T s) :=
-    fun s => IsLocalRing.notMem_maximalIdeal.mp s.property
-  let u : L →+* T := IsLocalization.lift hu
-  have hv : ∀ r : p.primeCompl, IsUnit (((algebraMap S L).comp g) r) := by
-    intro r
-    rw [RingHom.comp_apply]
+  have hu (s : q.primeCompl) : IsUnit (algebraMap S T s) :=
+    IsLocalRing.notMem_maximalIdeal.mp s.property
+  have hv (r : p.primeCompl) : IsUnit (((algebraMap S L).comp g) r) := by
     refine IsLocalization.map_units L (⟨g r, ?_⟩ : q.primeCompl)
     rw [Ideal.mem_primeCompl_iff, Ideal.mem_comap, ← RingHom.comp_apply, hg]
     exact IsLocalRing.notMem_maximalIdeal.mpr (IsLocalization.map_units T r)
+  let u : L →+* T := IsLocalization.lift hu
   let v : T →+* L := IsLocalization.lift hv
-  have hu_map (s : S) : u (algebraMap S L s) = algebraMap S T s :=
-    IsLocalization.lift_eq _ _
-  have hv_map (r : R) : v (algebraMap R T r) = algebraMap S L (g r) :=
-    IsLocalization.lift_eq _ _
+  have hu' : u.comp (algebraMap S L) = algebraMap S T := IsLocalization.lift_comp hu
+  have hv' : v.comp (algebraMap R T) = (algebraMap S L).comp g := IsLocalization.lift_comp hv
   have huv : u.comp v = RingHom.id T := by
     apply IsLocalization.ringHom_ext p.primeCompl
-    ext r
-    rw [RingHom.comp_apply, RingHom.comp_apply, hv_map, hu_map, RingHom.id_comp]
-    exact DFunLike.congr_fun hg r
+    rw [RingHom.comp_assoc, hv', ← RingHom.comp_assoc, hu', hg, RingHom.id_comp]
   have hvu : v.comp u = RingHom.id L := by
     apply IsLocalization.ringHom_ext q.primeCompl
-    have h : v.comp (algebraMap S T) = algebraMap S L := by
-      apply he
-      ext r
-      dsimp only
-      rw [RingHom.comp_apply, RingHom.comp_apply,
-        show algebraMap S T (g r) = algebraMap R T r from DFunLike.congr_fun hg r, hv_map,
-        RingHom.comp_apply]
-    ext s
-    rw [RingHom.comp_apply, RingHom.comp_apply, hu_map, RingHom.id_comp]
-    exact DFunLike.congr_fun h s
-  let e : L ≃ₐ[S] T := {
-    __ := u
-    invFun := v
-    left_inv := fun x => DFunLike.congr_fun hvu x
-    right_inv := fun x => DFunLike.congr_fun huv x
-    commutes' := hu_map }
-  exact IsLocalization.isLocalization_of_algEquiv q.primeCompl e
+    rw [RingHom.comp_assoc, hu', RingHom.id_comp]
+    exact he ((RingHom.comp_assoc _ _ _).trans ((congrArg v.comp hg).trans hv'))
+  exact IsLocalization.isLocalization_of_algEquiv q.primeCompl
+    (AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom u v huv hvu) fun s ↦ RingHom.congr_fun hu' s)
 
 /-- A tensor product of localizations maps to a localization of the tensor product, which is then
 the localization at the preimage of its maximal ideal. -/
@@ -479,43 +449,32 @@ private noncomputable def tensorModuleIsColimit [Nonempty I] [IsDirectedOrder I]
     (hρ : IsColimit (Cocone.mk (CommRingCat.of T) ρ)) :
     IsColimit (tensorModuleCocone F hF P ρ hρA) := by
   letI (i : I) : Algebra (F.obj i) T := (ρ.app i).hom.toAlgebra
-  have (i : I) : IsScalarTower A (F.obj i) T :=
-    IsScalarTower.of_algebraMap_eq fun a => (hρA i a).symm
-  let f := fun i j (h : i ≤ j) => diagramAlgHom F hF (homOfLE h)
-  have : DirectedSystem (fun i => ↑(F.obj i)) (fun i j h => ⇑(f i j h)) :=
+  have (i : I) : IsScalarTower A (F.obj i) T := .of_algebraMap_eq fun a ↦ (hρA i a).symm
+  let f := fun i j (h : i ≤ j) ↦ diagramAlgHom F hF (homOfLE h)
+  have : DirectedSystem (fun i ↦ ↑(F.obj i)) (fun i j h ↦ ⇑(f i j h)) :=
     directedSystem_map_homOfLE F
-  have hg : ∀ i j (h : i ≤ j) x,
-      algebraMap (F.obj j) T (f i j h x) = algebraMap (F.obj i) T x := by
-    intro i j h x
-    exact ConcreteCategory.congr_hom (ρ.naturality (homOfLE h)) x
-  have hs : ∀ x : T, ∃ i y, algebraMap (F.obj i) T y = x :=
-    Concrete.isColimit_exists_rep F hρ
-  have hz : ∀ i x, algebraMap (F.obj i) T x = 0 →
-      ∃ (j : I) (h : i ≤ j), f i j h x = 0 :=
-    exists_map_eq_zero_of_isColimit F hρ
-  have hc := DCAG.ColimitPresentation.FPModules.isModuleColimit f hg hs hz P
+  have hg : ∀ i j (h : i ≤ j) x, algebraMap (F.obj j) T (f i j h x) = algebraMap (F.obj i) T x :=
+    fun i j h ↦ ConcreteCategory.congr_hom (ρ.naturality (homOfLE h))
+  have hc := DCAG.ColimitPresentation.FPModules.isModuleColimit f hg
+    (Concrete.isColimit_exists_rep F hρ) (exists_map_eq_zero_of_isColimit F hρ) P
   have hcan (i : I) (x : F.obj i ⊗[A] P) :
-      DCAG.FinitePresentation.ColimitDescent.canonMod (fun j => IsScalarTower.toAlgHom A (F.obj j)
+      DCAG.FinitePresentation.ColimitDescent.canonMod (fun j ↦ IsScalarTower.toAlgHom A (F.obj j)
         T) P i x =
         (tensorModuleCocone F hF P ρ hρA).ι.app i x := by
     induction x using TensorProduct.inductionOn with
     | tmul x p => rfl
     | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   have htrans {i j : I} (h : i ≤ j) (x : F.obj i ⊗[A] P) :
-      DCAG.FinitePresentation.ColimitDescent.transMod (fun i j h => f i j h) P h x =
+      DCAG.FinitePresentation.ColimitDescent.transMod (fun i j h ↦ f i j h) P h x =
         (tensorModuleDiagram F hF P).map (homOfLE h) x := by
     induction x using TensorProduct.inductionOn with
     | tmul x p => rfl
     | add x y hx hy => simpa only [map_add] using congrArg₂ (· + ·) hx hy
   apply DCAG.SpreadingOut.LocalModuleSystem.isColimitAddCommGrpCatOf
-  · intro x
-    obtain ⟨i, y, hy⟩ := hc.jointly_surjective x
-    exact ⟨i, y, (hcan i y).symm.trans hy⟩
+  · exact fun x ↦ (hc.jointly_surjective x).imp fun i ⟨y, hy⟩ ↦ ⟨y, (hcan i y).symm.trans hy⟩
   · intro i x hx
-    obtain ⟨j, hij, hj⟩ := hc.exists_eq_of_canonMod_eq i x 0 (by
-      rw [hcan, hcan, map_zero]; exact hx)
-    refine ⟨j, homOfLE hij, ?_⟩
-    rw [← htrans, hj, map_zero]
+    obtain ⟨j, hij, hj⟩ := hc.exists_eq_of_canonMod_eq i x 0 (by rwa [hcan, hcan, map_zero])
+    exact ⟨j, homOfLE hij, by rw [← htrans, hj, map_zero]⟩
 
 end TensorDiagram
 
@@ -634,6 +593,29 @@ private theorem exists_isLocalization_tensorProduct_of_isPushout
       Algebra.IsPushout.equiv_tmul, map_mul]
     exact congrArg₂ (· * ·) (DFunLike.congr_fun hBD b) (DFunLike.congr_fun hCD c)
 
+/-- Localizing a pushout square of rings at compatible primes gives a square whose corner is a
+localization of the pushout at a prime. -/
+private theorem exists_isLocalization_pushout_of_isPushout
+    {A B C D A' B' C' D' : CommRingCat.{u}} [IsLocalRing D'] {f : A ⟶ B} {g : A ⟶ C} {h : B ⟶ D}
+    {k : C ⟶ D} (hc : IsPushout f g h k) {f' : A' ⟶ B'} {g' : A' ⟶ C'} {h' : B' ⟶ D'}
+    {k' : C' ⟶ D'} (w : f' ≫ h' = g' ≫ k') [Algebra B B'] [Algebra C C'] [Algebra D D']
+    (U : Submonoid B) (V : Submonoid C) [IsLocalization U B'] [IsLocalization V C']
+    (q : Ideal D) [q.IsPrime] [IsLocalization q.primeCompl D'] (a : A →+* A')
+    (hf : (algebraMap B B').comp f.hom = f'.hom.comp a)
+    (hg : (algebraMap C C').comp g.hom = g'.hom.comp a)
+    (hh : h'.hom.comp (algebraMap B B') = (algebraMap D D').comp h.hom)
+    (hk : k'.hom.comp (algebraMap C C') = (algebraMap D D').comp k.hom) :
+    letI := (pushout.desc h' k' w).hom.toAlgebra
+    ∃ (p : Ideal ↑(pushout f' g')) (_ : p.IsPrime), IsLocalization p.primeCompl D' := by
+  algebraize [f.hom, g.hom, h.hom, k.hom, h.hom.comp f.hom, f'.hom, g'.hom, h'.hom, k'.hom,
+    h'.hom.comp f'.hom]
+  have : IsScalarTower A C D := .of_algebraMap_eq fun x ↦ ConcreteCategory.congr_hom hc.w x
+  have : IsScalarTower A' C' D' := .of_algebraMap_eq fun x ↦ ConcreteCategory.congr_hom w x
+  have : Algebra.IsPushout A B C D := CommRingCat.isPushout_iff_isPushout.mp hc
+  exact
+    DCAG.SpreadingOut.LocalModuleSystem.exists_isLocalization_primeCompl_pushout_of_tensorProduct
+      w (exists_isLocalization_tensorProduct_of_isPushout U V q a hf hg hh hk)
+
 /-- The localized systems inherit the pushout condition: if the square of `φ` at `h` is a pushout,
 the corresponding localized ring at `j` is a localization of the pushout of the localized square
 at a prime. -/
@@ -646,60 +628,113 @@ private theorem localizationNatTrans_isLocalization_pushout
     (hφ : ∀ i, φ.app i ≫ σ.app i = ρ.app i ≫ CommRingCat.ofHom f)
     (q : Ideal S) [q.IsPrime] {i j : I} (h : i ⟶ j)
     (hc : IsPushout (φ.app i) (F.map h) (G.map h) (φ.app j)) :
-    let locF := localizationDiagram F ρ (q.comap f)
-    let locG := localizationDiagram G σ q
-    let φL := localizationNatTrans ρ σ φ f hφ q
-    letI := (pushout.desc (locG.map h) (φL.app j) (φL.naturality h).symm).hom.toAlgebra
-    ∃ (p : Ideal ↑(pushout (φL.app i) (locF.map h))) (_ : p.IsPrime),
-      IsLocalization p.primeCompl ↑(locG.obj j) := by
-  let locF := localizationDiagram F ρ (q.comap f)
-  let locG := localizationDiagram G σ q
-  let φL := localizationNatTrans ρ σ φ f hφ q
-  let : Algebra (F.obj i) (G.obj i) := (φ.app i).hom.toAlgebra
-  let : Algebra (F.obj i) (F.obj j) := (F.map h).hom.toAlgebra
-  let : Algebra (G.obj i) (G.obj j) := (G.map h).hom.toAlgebra
-  let : Algebra (F.obj j) (G.obj j) := (φ.app j).hom.toAlgebra
-  let : Algebra (F.obj i) (G.obj j) := ((G.map h).hom.comp (φ.app i).hom).toAlgebra
-  have : IsScalarTower (F.obj i) (G.obj i) (G.obj j) :=
-    .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower (F.obj i) (F.obj j) (G.obj j) :=
-    .of_algebraMap_eq fun x => (ConcreteCategory.congr_hom (φ.naturality h) x).symm
-  have : Algebra.IsPushout (F.obj i) (G.obj i) (F.obj j) (G.obj j) :=
-    CommRingCat.isPushout_iff_isPushout.mp hc
-  let : Algebra (locF.obj i) (locG.obj i) := (φL.app i).hom.toAlgebra
-  let : Algebra (locF.obj i) (locF.obj j) := (locF.map h).hom.toAlgebra
-  let : Algebra (locG.obj i) (locG.obj j) := (locG.map h).hom.toAlgebra
-  let : Algebra (locF.obj j) (locG.obj j) := (φL.app j).hom.toAlgebra
-  let : Algebra (locF.obj i) (locG.obj j) :=
-    ((locG.map h).hom.comp (φL.app i).hom).toAlgebra
-  have : IsScalarTower (locF.obj i) (locG.obj i) (locG.obj j) :=
-    .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower (locF.obj i) (locF.obj j) (locG.obj j) :=
-    .of_algebraMap_eq fun x => (ConcreteCategory.congr_hom (φL.naturality h) x).symm
-  apply
-    DCAG.SpreadingOut.LocalModuleSystem.exists_isLocalization_primeCompl_pushout_of_tensorProduct
-    (φL.naturality h).symm
-  apply exists_isLocalization_tensorProduct_of_isPushout
-    (A := F.obj i) (B := G.obj i) (C := F.obj j) (D := G.obj j)
-    (A' := locF.obj i) (B' := locG.obj i) (C' := locF.obj j) (D' := locG.obj j)
-    (q.comap (σ.app i).hom).primeCompl
+    letI := (pushout.desc ((localizationDiagram G σ q).map h)
+      ((localizationNatTrans ρ σ φ f hφ q).app j)
+      ((localizationNatTrans ρ σ φ f hφ q).naturality h).symm).hom.toAlgebra
+    ∃ (p : Ideal ↑(pushout ((localizationNatTrans ρ σ φ f hφ q).app i)
+        ((localizationDiagram F ρ (q.comap f)).map h))) (_ : p.IsPrime),
+      IsLocalization p.primeCompl ↑((localizationDiagram G σ q).obj j) := by
+  refine exists_isLocalization_pushout_of_isPushout hc
+    ((localizationNatTrans ρ σ φ f hφ q).naturality h).symm (q.comap (σ.app i).hom).primeCompl
     ((q.comap f).comap (ρ.app j).hom).primeCompl (q.comap (σ.app j).hom)
-    (algebraMap (F.obj i) (locF.obj i))
-  · ext x
-    simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra]
-    exact (Localization.localRingHom_to_map _ _ _ (comap_comap_eq_of_comp_eq (hφ i) q) x).symm
-  · ext x
-    simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra]
-    exact (localizationDiagram_map_algebraMap F ρ (q.comap f) h x).symm
-  · ext x
-    simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra]
-    exact localizationDiagram_map_algebraMap G σ q h x
-  · ext x
-    simp only [RingHom.comp_apply, RingHom.algebraMap_toAlgebra]
-    exact Localization.localRingHom_to_map _ _ _ (comap_comap_eq_of_comp_eq (hφ j) q) x
+    (algebraMap (F.obj i) (Localization.AtPrime ((q.comap f).comap (ρ.app i).hom)))
+    ?_ ?_ ?_ ?_ <;> ext x
+  · exact (Localization.localRingHom_to_map _ _ _ (comap_comap_eq_of_comp_eq (hφ i) q) x).symm
+  · exact (localizationDiagram_map_algebraMap F ρ (q.comap f) h x).symm
+  · exact localizationDiagram_map_algebraMap G σ q h x
+  · exact Localization.localRingHom_to_map _ _ _ (comap_comap_eq_of_comp_eq (hφ j) q) x
 
-/-- **Descent of flatness at a prime along a directed system of finite type stages.** If
-`S_q ⊗_C P` is flat over `R`, then `(S_i)_{q_i} ⊗_C P` is flat over `R_i` for some stage `i`. -/
+/-- If `B_q ⊗_C P` is flat over `A_p`, where `p` is the preimage of `q`, then it is flat over
+`A`. -/
+private theorem flat_of_flat_localRingHom {A B C : Type*} [CommRing A] [CommRing B] [CommRing C]
+    [Algebra C B] (f : A →+* B) {p : Ideal A} [p.IsPrime] {q : Ideal B} [q.IsPrime]
+    (hpq : p = q.comap f) (P : Type*) [AddCommGroup P] [Module C P]
+    (h : letI := (Localization.localRingHom p q f hpq).toAlgebra
+      Module.Flat (Localization.AtPrime p) (Localization.AtPrime q ⊗[C] P)) :
+    letI := f.toAlgebra
+    Module.Flat A (Localization.AtPrime q ⊗[C] P) := by
+  let := f.toAlgebra
+  let := (Localization.localRingHom p q f hpq).toAlgebra
+  have : IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime q) :=
+    .of_algebraMap_eq fun a ↦ (Localization.localRingHom_to_map p q f hpq a).symm
+  exact .trans A (Localization.AtPrime p) _
+
+section FlatStage
+
+variable {I : Type u} [Preorder I] {R S C : Type u} [CommRing R] [CommRing S] [CommRing C]
+  [Algebra C S] {F G : I ⥤ CommRingCat.{u}} [∀ i, Algebra C (G.obj i)]
+  (ρ : F ⟶ (Functor.const I).obj (CommRingCat.of R))
+  (σ : G ⟶ (Functor.const I).obj (CommRingCat.of S)) (φ : F ⟶ G) (q : Ideal S) [q.IsPrime]
+
+omit [Algebra C S] in
+/-- If the transition maps of `G` are maps of `C`-algebras, then so are those of its
+localization. -/
+private theorem localizationDiagram_map_algebraMap_of_algebra
+    (hG : ∀ {i j} (h : i ⟶ j) c,
+      (G.map h).hom (algebraMap C (G.obj i) c) = algebraMap C (G.obj j) c) {i j : I} (h : i ⟶ j)
+    (c : C) :
+    ((localizationDiagram G σ q).map h).hom (algebraMap C ((localizationDiagram G σ q).obj i) c) =
+      algebraMap C ((localizationDiagram G σ q).obj j) c := by
+  rw [IsScalarTower.algebraMap_apply C (G.obj i) ((localizationDiagram G σ q).obj i),
+    IsScalarTower.algebraMap_apply C (G.obj j) ((localizationDiagram G σ q).obj j),
+    localizationDiagram_map_algebraMap, hG]
+
+/-- If the legs of `σ` are maps of `C`-algebras, then so are those of `localizationCocone`. -/
+private theorem localizationCocone_algebraMap_of_algebra
+    (hσC : ∀ i c, (σ.app i).hom (algebraMap C (G.obj i) c) = algebraMap C S c) (i : I) (c : C) :
+    ((localizationCocone G σ q).ι.app i).hom
+        (algebraMap C ((localizationDiagram G σ q).obj i) c) =
+      algebraMap C (Localization.AtPrime q) c := by
+  rw [IsScalarTower.algebraMap_apply C (G.obj i) ((localizationDiagram G σ q).obj i),
+    IsScalarTower.algebraMap_apply C S (Localization.AtPrime q), localizationCocone_algebraMap, hσC]
+
+/-- The localization of a map of finite type is essentially of finite type. -/
+private theorem essFiniteType_localizationNatTrans_app (f : R →+* S)
+    (hφ : ∀ i, φ.app i ≫ σ.app i = ρ.app i ≫ CommRingCat.ofHom f) (i : I)
+    (hi : (φ.app i).hom.FiniteType) :
+    ((localizationNatTrans ρ σ φ f hφ q).app i).hom.EssFiniteType := by
+  algebraize [(φ.app i).hom]
+  exact essFiniteType_localRingHom _ (RingHom.essFiniteType_algebraMap.mpr inferInstance) _ _
+    (comap_comap_eq_of_comp_eq (hφ i) q)
+
+/-- The localized map of diagrams is compatible with the localized cocones. -/
+private theorem localizationNatTrans_comp (f : R →+* S)
+    (hφ : ∀ i, φ.app i ≫ σ.app i = ρ.app i ≫ CommRingCat.ofHom f) (i : I) :
+    (localizationNatTrans ρ σ φ f hφ q).app i ≫ (localizationCocone G σ q).ι.app i =
+      (localizationCocone F ρ (q.comap f)).ι.app i ≫
+        CommRingCat.ofHom (Localization.localRingHom (q.comap f) q f rfl) := by
+  apply CommRingCat.hom_ext
+  dsimp only [localizationNatTrans, localizationCocone, CommRingCat.hom_comp, CommRingCat.hom_ofHom]
+  rw [← Localization.localRingHom_comp, ← Localization.localRingHom_comp]
+  congr 1
+  exact congrArg CommRingCat.Hom.hom (hφ i)
+
+omit [Algebra C S] in
+/-- The transition maps of `tensorModuleDiagram` are base changes. -/
+private theorem isBaseChange_tensorModuleDiagram_map
+    (hG : ∀ {i j} (h : i ⟶ j) c,
+      (G.map h).hom (algebraMap C (G.obj i) c) = algebraMap C (G.obj j) c)
+    (P : Type u) [AddCommGroup P] [Module C P] {i j : I} (h : i ⟶ j) :
+    letI : Algebra (G.obj i) (G.obj j) := (G.map h).hom.toAlgebra
+    letI : Module (G.obj i) (G.obj j ⊗[C] P) := Module.compHom _ (G.map h).hom
+    @IsBaseChange (G.obj i) _ _ (G.obj j) _ _ _ _ _ _ _ _ (.of_algebraMap_smul fun _ _ ↦ rfl)
+      ({ toFun := (tensorModuleDiagram G hG P).map h
+         map_add' := map_add _
+         map_smul' := tensorModuleDiagram_map_smul G hG P h } :
+        G.obj i ⊗[C] P →ₗ[G.obj i] G.obj j ⊗[C] P) := by
+  let : Algebra (G.obj i) (G.obj j) := (G.map h).hom.toAlgebra
+  have : IsScalarTower C (G.obj i) (G.obj j) := .of_algebraMap_eq fun c ↦ (hG h c).symm
+  refine @IsBaseChange.of_equiv _ _ _ _ _ _ _ _ _ _ _ _ (.of_algebraMap_smul fun _ _ ↦ rfl) _
+    (TensorProduct.AlgebraTensorModule.cancelBaseChange C (G.obj i) (G.obj j) (G.obj j) P)
+    fun x ↦ ?_
+  induction x using TensorProduct.inductionOn with
+  | tmul a p => simp [Algebra.smul_def, RingHom.algebraMap_toAlgebra, diagramAlgHom_apply]
+  | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, hx, hy]
+
+end FlatStage
+
+/-- If `S_q ⊗_C P` is flat over `R`, then `(S_i)_{q_i} ⊗_C P` is flat over `R_i` for some stage
+`i`. -/
 private theorem exists_flat_localized_stage
     {I : Type u} [Preorder I] [Nonempty I] [IsDirectedOrder I]
     {R S C P : Type u} [CommRing R] [CommRing S] [CommRing C]
@@ -723,90 +758,37 @@ private theorem exists_flat_localized_stage
       letI : Algebra (F.obj i) (G.obj i) := (φ.app i).hom.toAlgebra
       Module.Flat (F.obj i) (Localization.AtPrime (q.comap (σ.app i).hom) ⊗[C] P) := by
   let p := q.comap (algebraMap R S)
-  let locF := localizationDiagram F ρ p
   let locG := localizationDiagram G σ q
-  let locφ := localizationNatTrans ρ σ φ (algebraMap R S) hφ q
-  let locρ := (localizationCocone F ρ p).ι
-  let locσ := (localizationCocone G σ q).ι
-  have hlocG : ∀ {i j} (h : i ⟶ j) c,
-      (locG.map h).hom (algebraMap C (locG.obj i) c) = algebraMap C (locG.obj j) c := by
-    intro i j h c
-    rw [IsScalarTower.algebraMap_apply C (G.obj i) (locG.obj i),
-      IsScalarTower.algebraMap_apply C (G.obj j) (locG.obj j),
-      localizationDiagram_map_algebraMap, hG]
-  have hlocσC : ∀ i c, (locσ.app i).hom (algebraMap C (locG.obj i) c) =
-      algebraMap C (Localization.AtPrime q) c := by
-    intro i c
-    rw [IsScalarTower.algebraMap_apply C (G.obj i) (locG.obj i),
-      IsScalarTower.algebraMap_apply C S (Localization.AtPrime q),
-      localizationCocone_algebraMap, hσC]
-  let N := tensorModuleDiagram locG hlocG P
-  let ν := (tensorModuleCocone locG hlocG P locσ hlocσC).ι
+  have hG' {i j} (h : i ⟶ j) (c) := localizationDiagram_map_algebraMap_of_algebra σ q hG h c
+  have hσ' := localizationCocone_algebraMap_of_algebra σ q hσC
   let : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     (Localization.localRingHom p q (algebraMap R S) rfl).toAlgebra
-  have : IsScalarTower R (Localization.AtPrime p) (Localization.AtPrime q) :=
-    .of_algebraMap_eq fun r => (Localization.localRingHom_to_map p q
-      (algebraMap R S) rfl r).symm
+  have : IsScalarTower R (Localization.AtPrime p) (Localization.AtPrime q) := .of_algebraMap_eq
+    fun r ↦ (Localization.localRingHom_to_map p q (algebraMap R S) rfl r).symm
   have : Module.Flat (Localization.AtPrime p) (Localization.AtPrime q ⊗[C] P) :=
     (Module.flat_iff_of_isLocalization (Localization.AtPrime p) p.primeCompl _).mpr hq
-  have hlocφ : ∀ i, locφ.app i ≫ locσ.app i =
-      locρ.app i ≫ CommRingCat.ofHom
-        (algebraMap (Localization.AtPrime p) (Localization.AtPrime q)) := by
-    intro i
-    apply CommRingCat.hom_ext
-    dsimp only [locφ, locσ, locρ, localizationNatTrans, localizationCocone,
-      CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.algebraMap_toAlgebra]
-    rw [← Localization.localRingHom_comp, ← Localization.localRingHom_comp]
-    congr 1
-    exact congrArg CommRingCat.Hom.hom (hφ i)
-  have hlocφft : ∀ i, (locφ.app i).hom.EssFiniteType := by
-    intro i
-    have hi : (φ.app i).hom.EssFiniteType := by
-      let := (φ.app i).hom.toAlgebra
-      have : Algebra.FiniteType (F.obj i) (G.obj i) := hφft i
-      exact RingHom.essFiniteType_algebraMap.mpr inferInstance
-    exact essFiniteType_localRingHom _ hi _ _ (comap_comap_eq_of_comp_eq (hφ i) q)
   obtain ⟨j, _, hj⟩ := Module.Flat.exists_ge_flat_of_isColimit
     (R := Localization.AtPrime p) (S := Localization.AtPrime q)
-    (M := Localization.AtPrime q ⊗[C] P) (A := locF) (B := locG) (φ := locφ) (N := N)
-    (fun i => inferInstance) (fun {i j} h => tensorModuleDiagram_map_smul locG hlocG P h)
-    (localizationIsColimit F ρ p hρ) (localizationIsColimit G σ q hσ)
-    (tensorModuleIsColimit locG hlocG P locσ hlocσC (localizationIsColimit G σ q hσ))
-    hlocφ (tensorModuleCocone_smul locG hlocG P locσ hlocσC)
-    (fun i => inferInstance) (fun i => inferInstance)
-    (fun i => by dsimp [locφ, localizationNatTrans]; infer_instance)
-    (fun {i j} h => by dsimp [locF, localizationDiagram]; infer_instance)
-    (fun i => by
-      have := hFft i
-      exact essFiniteType_int_of_algebra _ _ (inferInstance :
-        Algebra.EssFiniteType ℤ (Localization.AtPrime (p.comap (ρ.app i).hom)))) hlocφft
-    (fun i => inferInstance)
-    (fun {i j} h =>
-      localizationNatTrans_isLocalization_pushout ρ σ φ (algebraMap R S) hφ q h (hc h))
-    (fun {i j} h => by
-      let : Algebra (locG.obj i) (locG.obj j) := (locG.map h).hom.toAlgebra
-      have : IsScalarTower C (locG.obj i) (locG.obj j) :=
-        .of_algebraMap_eq fun c => (hlocG h c).symm
-      refine @IsBaseChange.of_equiv _ _ _ _ _ _ _ _ _ _ _ _
-        (.of_algebraMap_smul fun _ _ => rfl) _
-        (TensorProduct.AlgebraTensorModule.cancelBaseChange C (locG.obj i) (locG.obj j)
-          (locG.obj j) P) fun x => ?_
-      induction x using TensorProduct.inductionOn with
-      | tmul a p =>
-        simp [Algebra.smul_def, RingHom.algebraMap_toAlgebra, N, diagramAlgHom_apply]
-      | add x y hx hy => rw [TensorProduct.tmul_add, map_add, map_add, hx, hy])
-    (Classical.arbitrary I)
-  refine ⟨j, ?_⟩
-  let : Algebra (F.obj j) (G.obj j) := (φ.app j).hom.toAlgebra
-  let : Algebra (locF.obj j) (locG.obj j) := (locφ.app j).hom.toAlgebra
-  have : IsScalarTower (F.obj j) (locF.obj j) (locG.obj j) :=
-    .of_algebraMap_eq fun a => (Localization.localRingHom_to_map _ _ (φ.app j).hom
-      (comap_comap_eq_of_comp_eq (hφ j) q) a).symm
-  have : Module.Flat (locF.obj j) (locG.obj j ⊗[C] P) := hj
-  exact Module.Flat.trans (F.obj j) (locF.obj j) (locG.obj j ⊗[C] P)
+    (M := Localization.AtPrime q ⊗[C] P) (A := localizationDiagram F ρ p) (B := locG)
+    (φ := localizationNatTrans ρ σ φ (algebraMap R S) hφ q)
+    (N := tensorModuleDiagram locG hG' P) (fun i ↦ inferInstance)
+    (fun _ _ ↦ tensorModuleDiagram_map_smul locG hG' P) (localizationIsColimit F ρ p hρ)
+    (localizationIsColimit G σ q hσ)
+    (tensorModuleIsColimit locG hG' P _ hσ' (localizationIsColimit G σ q hσ))
+    (localizationNatTrans_comp ρ σ φ q _ hφ) (tensorModuleCocone_smul locG hG' P _ hσ')
+    (fun i ↦ inferInstance) (fun i ↦ inferInstance)
+    (fun i ↦ by dsimp [localizationNatTrans]; infer_instance)
+    (fun {i j} h ↦ by dsimp [localizationDiagram]; infer_instance)
+    (fun i ↦ have := hFft i; essFiniteType_int_of_algebra _ _ (inferInstance :
+      Algebra.EssFiniteType ℤ (Localization.AtPrime (p.comap (ρ.app i).hom))))
+    (fun i ↦ essFiniteType_localizationNatTrans_app ρ σ φ q _ hφ i (hφft i))
+    (fun i ↦ inferInstance)
+    (fun {i j} h ↦ localizationNatTrans_isLocalization_pushout ρ σ φ _ hφ q h (hc h))
+    (fun {i j} h ↦ isBaseChange_tensorModuleDiagram_map hG' P h) (Classical.arbitrary I)
+  exact ⟨j, flat_of_flat_localRingHom (φ.app j).hom (comap_comap_eq_of_comp_eq (hφ j) q) _ hj⟩
 
-/-- **Flatness at a prime ascends along base change.** If `S = R ⊗_A B`, `q` is a prime of `S`
-and `B_{q ∩ B} ⊗_C P` is flat over `A`, then `S_q ⊗_C P` is flat over `R`. -/
+/-- If `S = R ⊗_A B`, `q` is a prime of `S` and `B_{q ∩ B} ⊗_C P` is flat over `A`, then `S_q ⊗_C P`
+is flat over `R`. -/
 public theorem _root_.Module.flat_localization_atPrime_tensor_of_isPushout
     {A R B S C P : Type*} [CommRing A] [CommRing R] [CommRing B]
     [CommRing S] [CommRing C] [AddCommGroup P] [Module C P]
@@ -820,7 +802,7 @@ public theorem _root_.Module.flat_localization_atPrime_tensor_of_isPushout
   let L := Localization.AtPrime p
   let T := Localization.AtPrime q
   let : Algebra L T := (Localization.localRingHom p q (algebraMap B S) rfl).toAlgebra
-  have : IsScalarTower B L T := .of_algebraMap_eq fun b =>
+  have : IsScalarTower B L T := .of_algebraMap_eq fun b ↦
     (Localization.localRingHom_to_map p q (algebraMap B S) rfl b).symm
   have : IsScalarTower C L T := .to₁₃₄ C B L T
   have : Module.Flat R (S ⊗[B] (L ⊗[C] P)) :=
@@ -886,7 +868,7 @@ attribute [local instance] Algebra.TensorProduct.rightAlgebra
 section RingDiagram
 variable {I : Type u} [Preorder I]
   {A : I → Type u} [∀ i, CommRing (A i)]
-  (f : ∀ i j, i ≤ j → A i →+* A j) [DirectedSystem A (fun i j h => ⇑(f i j h))]
+  (f : ∀ i j, i ≤ j → A i →+* A j) [DirectedSystem A (fun i j h ↦ ⇑(f i j h))]
   {B : Type u} [CommRing B] (g : ∀ i, A i →+* B)
   (hg : ∀ i j (h : i ≤ j) x, g j (f i j h x) = g i x)
 
@@ -927,20 +909,20 @@ variable {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
 
 /-- The base rings `R_λ` as a diagram in `CommRingCat`. -/
 private abbrev baseDiagram : Index R₀ ⥤ CommRingCat.{u} :=
-  ringDiagram (fun _ _ h => (baseMap R₀ h).toRingHom)
+  ringDiagram (fun _ _ h ↦ (baseMap R₀ h).toRingHom)
 
 /-- The rings `S_λ` as a diagram in `CommRingCat`. -/
 private abbrev ringDiagram' : Index R₀ ⥤ CommRingCat.{u} :=
-  ringDiagram (fun _ _ h => (ringMap R₀ S₀ h).toRingHom)
+  ringDiagram (fun _ _ h ↦ (ringMap R₀ S₀ h).toRingHom)
 
 /-- The inclusions `R_λ → R`, as a cocone. -/
 private abbrev baseCocone : baseDiagram R₀ ⟶ (Functor.const _).obj (CommRingCat.of R) :=
-  (ringDiagramCocone _ (fun i => (baseToRing R₀ i).toRingHom) (fun _ _ _ _ => rfl)).ι
+  (ringDiagramCocone _ (fun i ↦ (baseToRing R₀ i).toRingHom) (fun _ _ _ _ ↦ rfl)).ι
 
 /-- The maps `S_λ → S`, as a cocone. -/
 private abbrev ringCocone : ringDiagram' R₀ S₀ ⟶ (Functor.const _).obj (CommRingCat.of S) :=
-  (ringDiagramCocone _ (fun i => (ringToRing R₀ S₀ (S := S) i).toRingHom)
-    (fun _ _ h x => ring_cocone R₀ S₀ h x)).ι
+  (ringDiagramCocone _ (fun i ↦ (ringToRing R₀ S₀ (S := S) i).toRingHom)
+    (fun _ _ h x ↦ ring_cocone R₀ S₀ h x)).ι
 
 /-- The structure maps `R_λ → S_λ`, as a natural transformation. -/
 private abbrev structureMap : baseDiagram R₀ ⟶ ringDiagram' R₀ S₀ where
@@ -949,19 +931,18 @@ private abbrev structureMap : baseDiagram R₀ ⟶ ringDiagram' R₀ S₀ where
     ext x
     exact (ringMap_algebraMap R₀ S₀ h.le x).symm
 
-/-- **Descent of flatness at a prime to a finite stage.** If `M_q ≅ S_q ⊗_{S₀} P` is flat over
-`R`, then `(S_λ)_{q_λ} ⊗_{S₀} P` is flat over `R_λ` for some `λ`, where `q_λ` is the prime of
-`S_λ` under `q`. -/
+/-- If `M_q ≅ S_q ⊗_{S₀} P` is flat over `R`, then `(S_λ)_{q_λ} ⊗_{S₀} P` is flat over `R_λ` for
+some `λ`, where `q_λ` is the prime of `S_λ` under `q`. -/
 public theorem exists_flat_localized_stage (q : Ideal S) [q.IsPrime]
     (hq : Module.Flat R (Localization.AtPrime q ⊗[S₀] P)) :
     ∃ i, Module.Flat (Base R₀ i)
       (Localization.AtPrime (q.comap (algebraMap (Ring R₀ S₀ i) S)) ⊗[S₀] P) := by
   have hρcol : IsColimit (Cocone.mk (CommRingCat.of R) (baseCocone R₀)) :=
-    ringDiagramIsColimit _ _ (fun _ _ _ _ => rfl) (base_jointly_surjective R₀)
-      (fun i x hx => ⟨i, le_rfl, Subtype.ext hx⟩)
+    ringDiagramIsColimit _ _ (fun _ _ _ _ ↦ rfl) (base_jointly_surjective R₀)
+      (fun i x hx ↦ ⟨i, le_rfl, Subtype.ext hx⟩)
   have hσcol : IsColimit (Cocone.mk (CommRingCat.of S) (ringCocone R₀ S₀)) := by
-    refine ringDiagramIsColimit _ _ (fun _ _ h x => ring_cocone R₀ S₀ h x)
-      (ring_colimit R₀ S₀).1 fun i x hx => ?_
+    refine ringDiagramIsColimit _ _ (fun _ _ h x ↦ ring_cocone R₀ S₀ h x)
+      (ring_colimit R₀ S₀).1 fun i x hx ↦ ?_
     obtain ⟨j, h, hj⟩ := (ring_colimit R₀ S₀ (S := S)).2 i x 0 (by simpa using hx)
     exact ⟨j, h, by simpa using hj⟩
   have hφ : ∀ i, (structureMap R₀ S₀).app i ≫ (ringCocone R₀ S₀).app i =
@@ -975,11 +956,11 @@ public theorem exists_flat_localized_stage (q : Ideal S) [q.IsPrime]
     have : Fact (i ≤ j) := ⟨h.le⟩
     exact CommRingCat.isPushout_iff_isPushout.mpr (ringMap_isPushout R₀ S₀).symm
   obtain ⟨i, hi⟩ := OpenFlatLocus.exists_flat_localized_stage
-    (fun h c => (ringMapOver R₀ S₀ h.le).commutes c)
+    (fun h c ↦ (ringMapOver R₀ S₀ h.le).commutes c)
     (baseCocone R₀) (ringCocone R₀ S₀)
-    (fun i c => (IsScalarTower.algebraMap_apply S₀ (Ring R₀ S₀ i) S c).symm)
-    (structureMap R₀ S₀) hφ hρcol hσcol (fun _ => inferInstance)
-    (fun _ => RingHom.finiteType_algebraMap.mpr inferInstance) hc q hq
+    (fun i c ↦ (IsScalarTower.algebraMap_apply S₀ (Ring R₀ S₀ i) S c).symm)
+    (structureMap R₀ S₀) hφ hρcol hσcol (fun _ ↦ inferInstance)
+    (fun _ ↦ RingHom.finiteType_algebraMap.mpr inferInstance) hc q hq
   refine ⟨i, ?_⟩
   have h1 : ((ringCocone R₀ S₀).app i).hom = algebraMap (Ring R₀ S₀ i) S := rfl
   have h2 : ((structureMap R₀ S₀).app i).hom.toAlgebra =
@@ -988,9 +969,8 @@ public theorem exists_flat_localized_stage (q : Ideal S) [q.IsPrime]
 
 omit [Module.Finite S₀ P] [Algebra.FiniteType ℤ R₀] [Algebra.FiniteType R₀ S₀]
   [Algebra.IsPushout R₀ R S₀ S] in
-/-- **Flatness at a prime propagates up the system.** If `(S_λ)_{p} ⊗_{S₀} P` is flat over
-`R_λ`, where `p` is the prime of `S_λ` under a prime `p'` of `S_μ`, `λ ≤ μ`, then
-`(S_μ)_{p'} ⊗_{S₀} P` is flat over `R_μ`. -/
+/-- If `(S_λ)_{p} ⊗_{S₀} P` is flat over `R_λ`, where `p` is the prime of `S_λ` under a prime `p'`
+of `S_μ`, `λ ≤ μ`, then `(S_μ)_{p'} ⊗_{S₀} P` is flat over `R_μ`. -/
 public theorem flat_localized_of_le {i j : Index R₀} (h : i ≤ j) (p : Ideal (Ring R₀ S₀ j))
     [p.IsPrime] (hp : Module.Flat (Base R₀ i)
       (Localization.AtPrime (p.comap (ringMap R₀ S₀ h).toRingHom) ⊗[S₀] P)) :
@@ -1025,7 +1005,7 @@ private theorem isOpen_setOf_flat_localizedModule_atPrime_sameUniverse
   obtain ⟨U, hqU, hU, hUf⟩ := exists_open_flat_localized_tensor_of_isPushout
     (A := Algebra.FiniteTypeSystem.Base R₀ i) (R := R)
     (B := Algebra.FiniteTypeSystem.Ring R₀ S₀ i) (S := S) (C := S₀) (P := P) q hi
-  exact ⟨U, fun q' hq' =>
+  exact ⟨U, fun q' hq' ↦
     (Module.flat_localizedModule_atPrime_iff_of_isBaseChange (R := R) f hf q'.asIdeal).mpr
       (hUf q' hq'),
     hU, hqU⟩
@@ -1033,12 +1013,10 @@ private theorem isOpen_setOf_flat_localizedModule_atPrime_sameUniverse
 end OpenFlatLocus
 
 open OpenFlatLocus in
-/-- For a finitely presented ring map `R → S` and a finitely presented
-`S`-module `M`, the locus of primes `q` of `S` at which `M_q` is flat over `R` is open. -/
-@[stacks 00RC,
-  ega "IV 11.3.1" "U open, affine case",
-  sga "1 IV 6.10" "affine case",
-  ega "IV 11.1.6" "case C = B", ega "IV 11.3.3" "case C = B"]
+/-- For a finitely presented ring map `R → S` and a finitely presented `S`-module `M`, the locus of
+primes `q` of `S` at which `M_q` is flat over `R` is open. See also [EGA, IV 11.3.1],
+[SGA, 1 IV 6.10], [EGA, IV 11.1.6], [EGA, IV 11.3.3]. -/
+@[stacks 00RC]
 public theorem Module.isOpen_setOf_flat_localizedModule_atPrime
     {R : Type*} {S : Type*} {M : Type*}
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S]
@@ -1048,14 +1026,14 @@ public theorem Module.isOpen_setOf_flat_localizedModule_atPrime
   have : Small.{u_1} S := Algebra.FiniteType.small (R := R)
   let e : Shrink.{u_1} S ≃ₐ[R] S := Shrink.algEquiv R S
   let : Algebra (Shrink.{u_1} S) S := e.toRingHom.toAlgebra
-  have : IsScalarTower R (Shrink.{u_1} S) S := .of_algebraMap_eq fun r => (e.commutes r).symm
+  have : IsScalarTower R (Shrink.{u_1} S) S := .of_algebraMap_eq fun r ↦ (e.commutes r).symm
   let : Module (Shrink.{u_1} S) M := Module.compHom M e.toRingHom
-  have : IsScalarTower (Shrink.{u_1} S) S M := .of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower (Shrink.{u_1} S) S M := .of_algebraMap_smul fun _ _ ↦ rfl
   have : IsScalarTower R (Shrink.{u_1} S) M := .to₁₂₄ R (Shrink.{u_1} S) S M
   have : Algebra.FinitePresentation R (Shrink.{u_1} S) :=
     Algebra.FinitePresentation.equiv e.symm
   let e' : Shrink.{u_1} S ≃ₐ[Shrink.{u_1} S] S :=
-    { __ := e.toRingEquiv, commutes' := fun _ => rfl }
+    { __ := e.toRingEquiv, commutes' := fun _ ↦ rfl }
   have : Module.FinitePresentation (Shrink.{u_1} S) S :=
     Module.FinitePresentation.of_equiv e'.toLinearEquiv
   have : Module.FinitePresentation (Shrink.{u_1} S) M :=
@@ -1067,8 +1045,8 @@ public theorem Module.isOpen_setOf_flat_localizedModule_atPrime
   exact (Module.flat_localizedModule_atPrime_comap_iff_of_surjective (R := R)
     e.surjective M q.asIdeal).symm
 
-/-- **Openness of the relative flat locus gives a flat basic open neighbourhood.** If `M_q` is
-flat over `R` at a prime `q` of `S`, then `M_g` is flat over `R` for some `g ∉ q`. -/
+/-- If `M_q` is flat over `R` at a prime `q` of `S`, then `M_g` is flat over `R` for some
+`g ∉ q`. -/
 public theorem Module.exists_away_flat_of_flat_atPrime
     {R S N : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] [AddCommGroup N] [Module R N]

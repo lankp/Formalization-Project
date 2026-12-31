@@ -87,8 +87,8 @@ theorem homEquiv_symm_qcReflexMap (E A : (Dqc X).FullSubcategory) :
     ((tensorQcRightQcHomAdj adj ((qcHom adj E).obj A)).homEquiv E A).symm
         (qcReflexMap adj E A) =
       (AlgebraicSpace.braidQc E).hom.app _ ≫
-        (tensorQcRightQcHomAdj adj E).counit.app A :=
-  homEquiv_symm_qcReflexMapOfAdj _ _ _
+        (tensorQcRightQcHomAdj adj E).counit.app A := by
+  rw [qcReflexMap_eq, homEquiv_symm_qcReflexMapOfAdj]
 
 /-- **The evaluation of `D_qc(X)` is the evaluation of `D(X)` after the counit of `i ⊣ Q`**:
 `i(ev_qc) = (ε ⊗ E) ≫ ev`. -/
@@ -98,6 +98,7 @@ theorem ι_map_counit_tensorQcRightQcHomAdj (E A : (Dqc X).FullSubcategory) :
         evalMap E.obj A.obj := by
   have hE (F : (Dqc X).FullSubcategory) : Dqc X (((Dqc X).ι ⋙ (tensor X).flip.obj E.obj).obj F) :=
     qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property E.property
+  rw [tensorQcRightQcHomAdj_eq]
   refine (Adjunction.map_restrictFullyFaithful_counit_app (L := (Dqc X).lift _ hE)
     (adj.comp (tensorSheafHomAdj E.obj)) (Functor.FullyFaithful.id _)
     (ObjectProperty.fullyFaithfulι _)

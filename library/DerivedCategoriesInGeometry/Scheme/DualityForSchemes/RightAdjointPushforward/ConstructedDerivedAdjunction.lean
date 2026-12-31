@@ -2,71 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/ConstructedDerivedAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.DerivedInternalHom
-public import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.DerivedAdjunction
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.SheavesOfModules.Sheaves.Functors.Module.HomSheaf
 
 /-!
-# The derived internal-Hom adjunction, with no assumed data
+# The derived functors of `ℰom(f₊ 𝒪_Y, -)`
 
-Let `f : Y ⟶ X` be a morphism of schemes. The underived internal-Hom functor
-`ℰom_{𝒪_X}(f₊ 𝒪_Y, -) : Mod(𝒪_X) ⥤ Mod(f₊ 𝒪_Y)` and its adjunction with restriction of
-scalars are the ones constructed for Stacks, Tag 0BUZ, namely
-`RingedSpaceModuleAdjunction.homSheaf` and
-`RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction`. This file derives both sides:
-restriction of scalars is exact, so `Functor.mapDerivedCategory` already is its derived
-extension, and the internal-Hom functor acquires one from the K-injective resolutions of
-Stacks, Tag 079P. With all the functors constructed, Tags 0BV0 and 0BV1 hold with no assumed
-data.
+Let `f : Y ⟶ X` be a morphism of schemes.  The functor `ℰom(f₊ 𝒪_Y, -)` from `𝒪_X`-modules to
+`f₊ 𝒪_Y`-modules of [Stacks, Tag 0BUZ] is right adjoint to restriction of scalars, which is exact.
+This file has their derived functors.  The functor `R ℰom(f₊ 𝒪_Y, -)` is right adjoint to
+restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`, and followed by it is the derived functor of
+`ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules.
 
 ## Main definitions
 
-* `AlgebraicGeometry.derivedRestrictionOfScalars` is the functor `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` induced
-  by restriction of scalars.
-* `AlgebraicGeometry.derivedHomSheaf` is `R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)`, the total
-  right derived functor of `RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom`.
-* `AlgebraicGeometry.derivedInternalHomPushforward` is
-  `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(𝒪_X)`, the total right derived functor of the same
-  internal Hom read as a functor to `𝒪_X`-modules.
+* `AlgebraicGeometry.derivedRestrictionOfScalars`: restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`.
+* `AlgebraicGeometry.derivedHomSheaf`: the functor `R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)`.
+* `AlgebraicGeometry.derivedInternalHomPushforward`: the functor
+  `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedRestriction_adj_derivedHomSheaf` (Tag 0BV0): `R ℰom(f₊ 𝒪_Y, -)`
-  is right adjoint to the functor `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` induced by restriction of scalars.
-* `AlgebraicGeometry.derivedHomSheaf_comp_derivedRestriction_iso` (Tag 0BV1): following
-  `R ℰom(f₊ 𝒪_Y, -)` by that functor gives `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`, canonically.
+* `AlgebraicGeometry.derivedRestriction_adj_derivedHomSheaf`: `R ℰom(f₊ 𝒪_Y, -)` is right adjoint to
+  restriction of scalars.
+* `AlgebraicGeometry.derivedHomSheaf_comp_derivedRestriction_iso`: `R ℰom(f₊ 𝒪_Y, -)` followed by
+  restriction of scalars is `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`.
 
 ## Implementation notes
 
-The two results are the instances, at the constructed data, of the corresponding statements with
-the data assumed: `AlgebraicGeometry.derivedRestriction_adj_derivedSheafHom` and
-`AlgebraicGeometry.derivedSheafHom_comp_derivedRestriction_iso_derivedInternalHom`. Nothing here
-is hypothetical: `homSheaf` and its adjunction are built in
-`library/Preliminaries/SheavesOfModules/Sheaves/Functors/Module/HomSheaf.lean`, the derived
-extension of
-`homSheaf` exists because every complex of `𝒪_X`-modules has a K-injective resolution
-(`DCAG.Injectives.functorialKInjectiveResolution`), and the derived extension of restriction of
-scalars is `Functor.mapDerivedCategory`, restriction of scalars being exact.
-
-`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is taken in the sense of the source's "derived extension" of the left
-exact functor `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`, which is how the source introduces it, and not as a value
-of the derived internal-Hom bifunctor `DCAG.SheafOfModules.derivedSheafHom`; no comparison
-between the two is claimed here.
-
-The additivity and exactness of the two underived functors are supplied by name rather than by
-instance resolution: the `Preadditive` structure on `SheafOfModules.{u} X.ringCatSheaf` is
-reachable along several paths, so the `Additive` instances are not found automatically. For the
-same reason the functors below are packaged as definitions with those facts discharged inside,
-which keeps the two statements free of local instance bindings.
-
-The derived categories are the ones of `HasDerivedCategory.standard`, as in the two files whose
-statements are instantiated.
+The derived categories are the models `HasDerivedCategory.standard`.  The categories of sheaves of
+modules reach their preadditive structure on several paths, so the additivity and exactness of the
+functors are given by name.
 
 ## References
 
+* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
+* [Stacks Project, Tag 0BUZ](https://stacks.math.columbia.edu/tag/0BUZ)
 * [Stacks Project, Tag 0BV0](https://stacks.math.columbia.edu/tag/0BV0)
 * [Stacks Project, Tag 0BV1](https://stacks.math.columbia.edu/tag/0BV1)
 -/
@@ -82,61 +60,57 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every cochain complex of modules on a scheme admits a quasi-isomorphism into a K-injective
-complex; this is the functorial K-injective resolution of Stacks, Tag 079P. -/
-public theorem exists_isKInjective_quasiIso (Z : Scheme.{u})
+/-- Every complex of modules on a scheme has a quasi-isomorphism into a K-injective complex.  See
+also [Stacks, Tag 079P]. -/
+theorem exists_isKInjective_quasiIso (Z : Scheme.{u})
     (K : CochainComplex (SheafOfModules.{u} Z.ringCatSheaf) ℤ) :
     ∃ (I : CochainComplex (SheafOfModules.{u} Z.ringCatSheaf) ℤ) (q : K ⟶ I),
       I.IsKInjective ∧ QuasiIso q :=
-  let R := DCAG.Injectives.functorialKInjectiveResolution (SheafOfModules.{u} Z.ringCatSheaf)
-  ⟨R.functor.obj K, R.inclusion.app K, R.isKInjective K, R.quasiIso K⟩
+  DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _ K
 
-/-- Any functor out of the homotopy category of complexes of modules on a scheme has a pointwise
-right derived functor, K-injective resolutions being available. -/
-public instance hasPointwiseRightDerivedFunctor_schemeModules {Z : Scheme.{u}}
+/-- Every functor on the homotopy category of complexes of modules on a scheme has a pointwise right
+derived functor. -/
+instance hasPointwiseRightDerivedFunctor_schemeModules {Z : Scheme.{u}}
     {H : Type (u + 1)} [Category.{u + 1} H]
     (F : HomotopyCategory (SheafOfModules.{u} Z.ringCatSheaf) (ComplexShape.up ℤ) ⥤ H) :
     F.HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} Z.ringCatSheaf) (ComplexShape.up ℤ)) :=
-  (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{u,
-    u + 1, u + 1, u + 1, u + 1, u + 1} F (exists_isKInjective_quasiIso Z)).1
+  DCAG.DerivedFunctor.hasPointwiseRightDerivedFunctor_of_exists_isKInjective F
+    (exists_isKInjective_quasiIso Z)
 
 variable {X Y : Scheme.{u}} (f : Y ⟶ X)
 
-/-- Restriction of scalars along `f₊` is additive. -/
-public theorem restrictScalars_additive :
+/-- Restriction of scalars from `f₊ 𝒪_Y`-modules to `𝒪_X`-modules is additive. -/
+theorem restrictScalars_additive :
     (SheafOfModules.restrictScalars.{u} f.toRingCatSheafHom).Additive :=
   SheafOfModules.instAdditiveRestrictScalars f.toRingCatSheafHom
 
-/-- The internal-Hom functor `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` of Stacks, Tag 0BUZ is additive, being
-right adjoint to the additive functor of restriction of scalars. -/
-public theorem homSheaf_additive :
+/-- The functor `ℰom(f₊ 𝒪_Y, -)` from `𝒪_X`-modules to `f₊ 𝒪_Y`-modules [Stacks, Tag 0BUZ] is
+additive. -/
+theorem homSheaf_additive :
     (RingedSpaceModuleAdjunction.homSheaf.{u} f.toRingCatSheafHom).Additive :=
   have := restrictScalars_additive f
   (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction
     f.toRingCatSheafHom).right_adjoint_additive
 
-/-- The internal-Hom functor of Stacks, Tag 0BUZ, read as a functor to `𝒪_X`-modules, is
-additive. -/
-public theorem homSheaf_comp_restrictScalars_additive :
+/-- The functor `ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules is additive. -/
+theorem homSheaf_comp_restrictScalars_additive :
     (RingedSpaceModuleAdjunction.homSheaf.{u} f.toRingCatSheafHom ⋙
       SheafOfModules.restrictScalars.{u} f.toRingCatSheafHom).Additive :=
   have := restrictScalars_additive f
   have := homSheaf_additive f
   inferInstance
 
-/-- Restriction of scalars along `f₊` preserves finite colimits, being a left adjoint by Stacks,
-Tag 0BUZ. -/
-public theorem restrictScalars_preservesFiniteColimits :
+/-- Restriction of scalars from `f₊ 𝒪_Y`-modules to `𝒪_X`-modules preserves finite colimits. -/
+theorem restrictScalars_preservesFiniteColimits :
     Limits.PreservesFiniteColimits (SheafOfModules.restrictScalars.{u} f.toRingCatSheafHom) :=
   have : (SheafOfModules.restrictScalars.{u} f.toRingCatSheafHom).IsLeftAdjoint :=
     (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction
       f.toRingCatSheafHom).isLeftAdjoint
   inferInstance
 
-/-- The functor `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` induced by restriction of scalars. Restriction of scalars
-is exact, so this is already its derived extension. -/
-public noncomputable def derivedRestrictionOfScalars :
+/-- **Restriction of scalars `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`** on derived categories. -/
+noncomputable def derivedRestrictionOfScalars :
     DerivedCategory (SheafOfModules.{u} (pushforwardRingCatSheaf f)) ⥤
       DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) :=
   letI := restrictScalars_additive f
@@ -144,9 +118,9 @@ public noncomputable def derivedRestrictionOfScalars :
   letI := restrictScalars_preservesFiniteColimits f
   (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategory
 
-/-- `R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)`, the derived extension of the internal-Hom functor
-of Stacks, Tag 0BUZ. -/
-public noncomputable def derivedHomSheaf :
+/-- **The functor `R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)`**, the right derived functor of
+`ℰom(f₊ 𝒪_Y, -)`. -/
+noncomputable def derivedHomSheaf :
     DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.{u} (pushforwardRingCatSheaf f)) :=
   letI := homSheaf_additive f
@@ -154,9 +128,8 @@ public noncomputable def derivedHomSheaf :
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- The comparison map exhibiting `AlgebraicGeometry.derivedHomSheaf` as the derived extension of
-`ℰom(f₊ 𝒪_Y, -)`. -/
-public noncomputable def derivedHomSheafUnit :
+/-- The natural transformation from `ℰom(f₊ 𝒪_Y, -)` to its right derived functor. -/
+noncomputable def derivedHomSheafUnit :
     letI := homSheaf_additive f
     (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -166,58 +139,30 @@ public noncomputable def derivedHomSheafUnit :
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- `AlgebraicGeometry.derivedHomSheaf`, with the comparison map
-`AlgebraicGeometry.derivedHomSheafUnit`, is the right derived functor of `ℰom(f₊ 𝒪_Y, -)` with
-respect to the quasi-isomorphisms. -/
-public instance derivedHomSheaf_isRightDerivedFunctor :
+/-- The functor `R ℰom(f₊ 𝒪_Y, -)` is the right derived functor of `ℰom(f₊ 𝒪_Y, -)`. -/
+instance derivedHomSheaf_isRightDerivedFunctor :
     (derivedHomSheaf f).IsRightDerivedFunctor (derivedHomSheafUnit f)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) := by
   let := homSheaf_additive f
-  exact inferInstanceAs
-    ((((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom).mapHomotopyCategory
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf)
-          (ComplexShape.up ℤ))).IsRightDerivedFunctor
-      (((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom).mapHomotopyCategory
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)))
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)))
+  unfold derivedHomSheaf derivedHomSheafUnit
+  infer_instance
 
-/-- **Stacks 0BV0.** For a morphism of schemes `f : Y ⟶ X`, the derived internal-Hom functor
-`R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)` is right adjoint to the functor `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`
-induced by restriction of scalars. -/
+/-- **The functor `R ℰom(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(f₊ 𝒪_Y)` is right adjoint to restriction of
+scalars** [Stacks, Tag 0BV0]. -/
 @[stacks 0BV0]
-public theorem derivedRestriction_adj_derivedHomSheaf :
+theorem derivedRestriction_adj_derivedHomSheaf :
     Nonempty (derivedRestrictionOfScalars f ⊣ derivedHomSheaf f) := by
   let := restrictScalars_additive f
   let := homSheaf_additive f
   let := restrictionPreservesFiniteLimits f.toRingCatSheafHom
   let := restrictScalars_preservesFiniteColimits f
-  have hR : (HomotopyCategory.quasiIso
-        (SheafOfModules.{u} (pushforwardRingCatSheaf f)) (ComplexShape.up ℤ)).IsInvertedBy
-      ((SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
-        (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) := by
-    rw [MorphismProperty.IsInvertedBy.iff_of_iso _
-      (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.symm]
-    exact MorphismProperty.IsInvertedBy.of_comp _ DerivedCategory.Qh
-      (Localization.inverts _ _) _
-  let : (SheafOfModules.restrictScalars
-      f.toRingCatSheafHom).mapDerivedCategory.IsLeftDerivedFunctor
-      (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.hom
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{u} (pushforwardRingCatSheaf f)) (ComplexShape.up ℤ)) := by
-    apply (Functor.isLeftDerivedFunctor_iff_of_inverts _ _ hR).2
-    infer_instance
-  exact derivedRestriction_adj_derivedSheafHom f
-    (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom)
+  exact ⟨DCAG.DerivedFunctor.derivedAdjunction
     (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction f.toRingCatSheafHom)
-    (derivedHomSheaf f) (derivedHomSheafUnit f)
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategory
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.hom
+    (derivedHomSheaf f) (derivedHomSheafUnit f) (exists_isKInjective_quasiIso X)⟩
 
-/-- `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(𝒪_X)`, the derived extension of the internal-Hom
-functor of Stacks, Tag 0BUZ read as a functor to `𝒪_X`-modules. -/
-public noncomputable def derivedInternalHomPushforward :
+/-- **The functor `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -) : D(𝒪_X) ⥤ D(𝒪_X)`**, the right derived functor of
+`ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules. -/
+noncomputable def derivedInternalHomPushforward :
     DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) :=
   letI := homSheaf_comp_restrictScalars_additive f
@@ -226,9 +171,9 @@ public noncomputable def derivedInternalHomPushforward :
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- The comparison map exhibiting `AlgebraicGeometry.derivedInternalHomPushforward` as the
-derived extension of `ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`. -/
-public noncomputable def derivedInternalHomPushforwardUnit :
+/-- The natural transformation from `ℰom(f₊ 𝒪_Y, -)`, with values in `𝒪_X`-modules, to its right
+derived functor. -/
+noncomputable def derivedInternalHomPushforwardUnit :
     letI := homSheaf_comp_restrictScalars_additive f
     (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom ⋙
           SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
@@ -240,64 +185,94 @@ public noncomputable def derivedInternalHomPushforwardUnit :
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
 
-/-- `AlgebraicGeometry.derivedInternalHomPushforward`, with the comparison map
-`AlgebraicGeometry.derivedInternalHomPushforwardUnit`, is the right derived functor of
-`ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` with respect to the quasi-isomorphisms. -/
-public instance derivedInternalHomPushforward_isRightDerivedFunctor :
+/-- The functor `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)` is the right derived functor of `ℰom(f₊ 𝒪_Y, -)` with
+values in `𝒪_X`-modules. -/
+instance derivedInternalHomPushforward_isRightDerivedFunctor :
     (derivedInternalHomPushforward f).IsRightDerivedFunctor
       (derivedInternalHomPushforwardUnit f)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) := by
   let := homSheaf_comp_restrictScalars_additive f
-  exact inferInstanceAs
-    ((((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom ⋙
-              SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
-            (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf)
-          (ComplexShape.up ℤ))).IsRightDerivedFunctor
-      (((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom ⋙
-              SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
-            (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)))
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)))
+  unfold derivedInternalHomPushforward derivedInternalHomPushforwardUnit
+  infer_instance
 
-/-- The comparison map exhibiting the composite of `AlgebraicGeometry.derivedHomSheaf` and
-`AlgebraicGeometry.derivedRestrictionOfScalars` as a derived extension of
-`ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`. -/
-public noncomputable def compositeDerivedHomSheafUnit :
+/-- On homotopy categories, `ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules, followed by the
+localization, is `ℰom(f₊ 𝒪_Y, -)` followed by the localization and restriction of scalars
+`D(f₊ 𝒪_Y) ⥤ D(𝒪_X)`. -/
+noncomputable def homSheafCompRestrictScalarsHomotopyIso :
+    letI := homSheaf_additive f
+    letI := homSheaf_comp_restrictScalars_additive f
+    (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom ⋙
+          SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ≅
+      ((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom).mapHomotopyCategory
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙ derivedRestrictionOfScalars f :=
+  letI := restrictScalars_additive f
+  letI := homSheaf_additive f
+  letI := homSheaf_comp_restrictScalars_additive f
+  letI := restrictionPreservesFiniteLimits f.toRingCatSheafHom
+  letI := restrictScalars_preservesFiniteColimits f
+  isoWhiskerRight (Functor.mapHomotopyCategoryCompIso (Iso.refl _) (ComplexShape.up ℤ)).symm
+      DerivedCategory.Qh ≪≫
+    Functor.associator _ _ _ ≪≫
+    isoWhiskerLeft ((RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom).mapHomotopyCategory
+        (ComplexShape.up ℤ))
+      (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.symm ≪≫
+    (Functor.associator _ _ _).symm
+
+/-- The natural transformation from `ℰom(f₊ 𝒪_Y, -)`, with values in `𝒪_X`-modules, to
+`R ℰom(f₊ 𝒪_Y, -)` followed by restriction of scalars. -/
+noncomputable def compositeDerivedHomSheafUnit :
     letI := homSheaf_comp_restrictScalars_additive f
     (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom ⋙
           SheafOfModules.restrictScalars f.toRingCatSheafHom).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ (derivedHomSheaf f ⋙ derivedRestrictionOfScalars f) :=
-  letI := restrictScalars_additive f
-  letI := homSheaf_additive f
-  letI := restrictionPreservesFiniteLimits f.toRingCatSheafHom
-  letI := restrictScalars_preservesFiniteColimits f
-  compositeDerivedSheafHomComparison f
-    (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom)
-    (derivedHomSheaf f) (derivedHomSheafUnit f)
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategory
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.hom
+  (homSheafCompRestrictScalarsHomotopyIso f).hom ≫
+    whiskerRight (derivedHomSheafUnit f) (derivedRestrictionOfScalars f) ≫
+    (Functor.associator _ _ _).hom
 
-/-- **Stacks 0BV1.** Following `R ℰom(f₊ 𝒪_Y, -)` by the functor `D(f₊ 𝒪_Y) ⥤ D(𝒪_X)` induced
-by restriction of scalars gives `R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`. The displayed compatibility with the
-comparison maps characterizes the isomorphism uniquely. -/
-@[stacks 0BV1]
-public theorem derivedHomSheaf_comp_derivedRestriction_iso :
-    ∃! e : derivedHomSheaf f ⋙ derivedRestrictionOfScalars f ≅
-        derivedInternalHomPushforward f,
-      compositeDerivedHomSheafUnit f ≫ whiskerLeft DerivedCategory.Qh e.hom =
-        derivedInternalHomPushforwardUnit f := by
+/-- The functor `R ℰom(f₊ 𝒪_Y, -)` followed by restriction of scalars is the right derived functor
+of `ℰom(f₊ 𝒪_Y, -)` with values in `𝒪_X`-modules. -/
+instance isRightDerivedFunctor_derivedHomSheaf_comp_derivedRestrictionOfScalars :
+    (derivedHomSheaf f ⋙ derivedRestrictionOfScalars f).IsRightDerivedFunctor
+      (compositeDerivedHomSheafUnit f)
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ)) := by
   let := restrictScalars_additive f
   let := homSheaf_additive f
   let := homSheaf_comp_restrictScalars_additive f
   let := restrictionPreservesFiniteLimits f.toRingCatSheafHom
   let := restrictScalars_preservesFiniteColimits f
-  exact derivedSheafHom_comp_derivedRestriction_iso_derivedInternalHom f
-    (RingedSpaceModuleAdjunction.homSheaf f.toRingCatSheafHom)
-    (derivedHomSheaf f) (derivedHomSheafUnit f)
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategory
-    (SheafOfModules.restrictScalars f.toRingCatSheafHom).mapDerivedCategoryFactorsh.hom
-    (derivedInternalHomPushforward f) (derivedInternalHomPushforwardUnit f)
+  rw [Functor.isRightDerivedFunctor_iff_isLeftKanExtension]
+  refine (Functor.isLeftKanExtension_iff_of_iso₂ (α₁ := compositeDerivedHomSheafUnit f)
+    (α₂ := whiskerRight (derivedHomSheafUnit f) (derivedRestrictionOfScalars f) ≫
+      (Functor.associator _ _ _).hom)
+    (e := homSheafCompRestrictScalarsHomotopyIso f) (e' := Iso.refl _) ?_).2 ?_
+  · simp [compositeDerivedHomSheafUnit]
+  · exact (DCAG.DerivedFunctor.isRightDerivedFunctor_comp_mapDerivedCategory _
+      (derivedHomSheaf f) (derivedHomSheafUnit f) (SheafOfModules.restrictScalars
+        f.toRingCatSheafHom)
+      (exists_isKInjective_quasiIso X)).isLeftKanExtension
+
+/-- **The functor `R ℰom(f₊ 𝒪_Y, -)` followed by restriction of scalars is
+`R ℰom_{𝒪_X}(f₊ 𝒪_Y, -)`** [Stacks, Tag 0BV1], by a unique isomorphism compatible with the natural
+transformations from the underived functor. -/
+@[stacks 0BV1]
+theorem derivedHomSheaf_comp_derivedRestriction_iso :
+    ∃! e : derivedHomSheaf f ⋙ derivedRestrictionOfScalars f ≅
+        derivedInternalHomPushforward f,
+      compositeDerivedHomSheafUnit f ≫ whiskerLeft DerivedCategory.Qh e.hom =
+        derivedInternalHomPushforwardUnit f := by
+  let e := Functor.rightDerivedUnique (derivedHomSheaf f ⋙ derivedRestrictionOfScalars f)
+    (derivedInternalHomPushforward f) (compositeDerivedHomSheafUnit f)
+    (derivedInternalHomPushforwardUnit f)
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
+  have he : compositeDerivedHomSheafUnit f ≫ whiskerLeft DerivedCategory.Qh e.hom =
+      derivedInternalHomPushforwardUnit f := by
+    simp [e, Functor.rightDerivedUnique]
+  exact ⟨e, he, fun e' he' ↦ Iso.ext <| Functor.rightDerived_ext
+    (RF := derivedHomSheaf f ⋙ derivedRestrictionOfScalars f)
+    (α := compositeDerivedHomSheafUnit f)
+    (W := HomotopyCategory.quasiIso (SheafOfModules.{u} X.ringCatSheaf) (ComplexShape.up ℤ))
+    (derivedInternalHomPushforward f) e'.hom e.hom (he'.trans he.symm)⟩
 
 end AlgebraicGeometry

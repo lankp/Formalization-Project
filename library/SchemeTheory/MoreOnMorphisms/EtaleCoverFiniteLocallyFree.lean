@@ -5,8 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.DerivedCategories.ComponentIso
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchemePointsAffineHom
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchemePointsUnit
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedAffinePushforwardPerfect
 public import SchemeTheory.MoreOnMorphisms.Topologies.Etale.FiniteFreeDominationAffine
 
@@ -57,31 +59,29 @@ theorem faithfullyFlat_and_finitePresentation_of_isFiniteLocallyFree {T U : Sche
   exact ⟨hT, (Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine p).1 ⟨‹_›, ‹_›⟩,
     Module.FinitePresentation.of_finite_of_finitePresentation _ _⟩
 
-/-- The morphism of schemes underlying the inclusion of an open subset, on the big fppf site. -/
-theorem toScheme_map_siteOpenObjectInclusion (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    (BigFppfOver.toScheme B S hS).map (siteOpenObjectInclusion B S hS T W) = W.ι :=
-  B.inclusion.map_preimage _
-
 /-- Let `p : T ⟶ U` and `f : V ⟶ U` be morphisms of the big fppf site and `O` an open subset of `T`.
 A morphism of schemes `h : O ⟶ V` over `U` is the image of a morphism of the site. -/
 theorem exists_siteOpenObject_hom_comp_eq {T U V : BigFppfOver B S hS} (p : T ⟶ U) (f : V ⟶ U)
     (O : ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (h : O.toScheme ⟶ (BigFppfOver.toScheme B S hS).obj V)
     (hh : h ≫ (BigFppfOver.toScheme B S hS).map f = O.ι ≫ (BigFppfOver.toScheme B S hS).map p) :
-    ∃ g : siteOpenObject B S hS T O ⟶ V, g ≫ f = siteOpenObjectInclusion B S hS T O ≫ p := by
-  let j := siteOpenObjectInclusion B S hS T O
-  have hj : (BigFppfOver.toScheme B S hS).map j = O.ι := toScheme_map_siteOpenObjectInclusion T O
-  have hw : h ≫ B.inclusion.map V.hom = B.inclusion.map (siteOpenObject B S hS T O).hom := by
+    ∃ g : openSiteObject B S hS T O ⟶ V, g ≫ f = openSiteObjectHom B S hS T O ≫ p := by
+  let j := openSiteObjectHom B S hS T O
+  let k : (BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS T O) ⟶
+      (BigFppfOver.toScheme B S hS).obj V := h
+  have hk : k ≫ (BigFppfOver.toScheme B S hS).map f = (BigFppfOver.toScheme B S hS).map (j ≫ p) :=
+    hh.trans ((congrArg (· ≫ (BigFppfOver.toScheme B S hS).map p)
+      (map_openSiteObjectHom B S hS T O).symm).trans (Functor.map_comp _ _ _).symm)
+  have hw : k ≫ B.inclusion.map V.hom = B.inclusion.map (openSiteObject B S hS T O).hom := by
     have h₁ : B.inclusion.map V.hom =
         (BigFppfOver.toScheme B S hS).map f ≫ B.inclusion.map U.hom :=
       (congrArg B.inclusion.map (Over.w f).symm).trans (Functor.map_comp _ _ _)
-    have h₂ : B.inclusion.map (siteOpenObject B S hS T O).hom =
+    have h₂ : B.inclusion.map (openSiteObject B S hS T O).hom =
         (BigFppfOver.toScheme B S hS).map (j ≫ p) ≫ B.inclusion.map U.hom :=
       (congrArg B.inclusion.map (Over.w (j ≫ p)).symm).trans (Functor.map_comp _ _ _)
-    rw [h₁, h₂, Functor.map_comp, hj, ← Category.assoc, hh]
-  refine ⟨BigFppfOver.homOfCompEq B S hS h hw, (BigFppfOver.toScheme B S hS).map_injective ?_⟩
-  rw [Functor.map_comp, Functor.map_comp, BigFppfOver.toScheme_map_homOfCompEq, hh, hj]
+    rw [h₁, h₂, ← Category.assoc, hk]
+  refine ⟨BigFppfOver.homOfCompEq B S hS k hw, (BigFppfOver.toScheme B S hS).map_injective ?_⟩
+  rw [Functor.map_comp, BigFppfOver.toScheme_map_homOfCompEq, hk]
 
 /-- Let `T` have an open covering over which `p : T ⟶ X` lifts along `f : V ⟶ X`.  If `T` is
 quasi-compact, it has a finite covering, indexed by a nonempty set, by quasi-compact opens over
@@ -133,8 +133,8 @@ theorem exists_finiteLocallyFree_openCover_lift {V U : BigFppfOver B S hS}
         Module.FinitePresentation Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
           Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) ∧
       (⨆ i, O i) = ⊤ ∧ (∀ i, CompactSpace (O i).toScheme) ∧
-      ∀ i, ∃ g : siteOpenObject B S hS T (O i) ⟶ V,
-        g ≫ f = siteOpenObjectInclusion B S hS T (O i) ≫ p := by
+      ∀ i, ∃ g : openSiteObject B S hS T (O i) ⟶ V,
+        g ≫ f = openSiteObjectHom B S hS T (O i) ≫ p := by
   obtain ⟨T₀, p₀, hp₀, _, 𝒯, _, g, hg⟩ :=
     DCAG.Topologies.Etale.exists_isFiniteLocallyFree_surjective_finite_openCover_lift
       ((BigFppfOver.toScheme B S hS).map f)

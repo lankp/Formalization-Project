@@ -2,25 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/LocalizationTransportModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.EndomorphismUnit
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
 
 /-!
-# Exact extension of scalars on derived categories, at every model
+# Derived extension of scalars along a flat ring map
 
-`Dualizing.totalDerivedExtensionScalarsIsoExtendScalars` at arbitrary models of the two derived
-categories.
+If extension of scalars along a ring map `B → C` is exact, its total left derived functor is
+extension of scalars in each degree.  The two derived categories are taken at arbitrary models.
 
-## Main results
+## Main definitions
 
-* `Dualizing.totalDerivedExtensionScalarsIsoExtendScalarsOfModels`
+* `Dualizing.totalDerivedExtensionScalarsIsoExtendScalarsOfModels`: the isomorphism of functors.
+* `Dualizing.totalDerivedExtensionScalarsSingleIsoOfFlat`: its value at a module in degree zero, for
+  a flat ring map.
 -/
 
 @[expose] public section
@@ -35,11 +37,8 @@ namespace Dualizing
 variable {B C : Type u} [CommRing B] [CommRing C] (φ : B →+* C)
   [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} φ)]
 
-/-- For exact extension of scalars, the total derived functor of degreewise extension of scalars
-is the functor induced degreewise: the comparison of
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars` is invertible on every
-complex, not only on the K-flat ones. This holds at every model of the two derived
-categories. -/
+/-- If extension of scalars along `φ` is exact, its total left derived functor is extension of
+scalars in each degree. -/
 @[no_expose] noncomputable def totalDerivedExtensionScalarsIsoExtendScalarsOfModels
     [HasDerivedCategory.{w} (ModuleCat.{u} B)] [HasDerivedCategory.{w'} (ModuleCat.{u} C)] :
     (totalDerivedExtensionScalars.{u, u, u} φ).functor ≅
@@ -57,6 +56,18 @@ categories. -/
     (DerivedCategory.Q ⋙ D.functor) (DerivedCategory.Q ⋙ F.mapDerivedCategory) _ _
     (asIso D.comparison ≪≫ F.mapDerivedCategoryFactors.symm)
 
-end Dualizing
+attribute [local instance] HasDerivedCategory.standard
 
-end
+/-- Derived extension of scalars along a flat ring map takes a module `M` in degree zero to its base
+change in degree zero. -/
+noncomputable def totalDerivedExtensionScalarsSingleIsoOfFlat {R A : Type u} [CommRing R]
+    [CommRing A] (f : R →+* A) (hf : f.Flat) (M : ModuleCat.{u} R) :
+    (totalDerivedExtensionScalars.{u, u, u} f).functor.obj
+        ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M) ≅
+      (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
+        ((ModuleCat.extendScalars.{u, u, u} f).obj M) :=
+  let := ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+  (totalDerivedExtensionScalarsIsoExtendScalarsOfModels f).app _ ≪≫
+    ((ModuleCat.extendScalars.{u, u, u} f).mapDerivedCategorySingleFunctor 0).app M
+
+end Dualizing

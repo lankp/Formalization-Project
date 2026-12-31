@@ -89,7 +89,7 @@ variable {X Y : Scheme.{u}} (q : Y ⟶ X) [QuasiCompact q] [QuasiSeparated q] [C
 private theorem hom_eq_zero_of_isZero_pushforward {K : quasiCoherentDerivedCategory Y}
     (h : IsZero ((Rp q).obj K)) (a : ℤ) (f : (𝟙_ (quasiCoherentDerivedCategory Y))⟦a⟧ ⟶ K) :
     f = 0 := by
-  let := commShift_quasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
+  let := commShiftQuasiCoherentDerivedPullback q (isQuasicoherent_homology_derivedPullback' q)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
   let e := (shiftFunctor _ a).mapIso (Functor.Monoidal.εIso (Lp q)) ≪≫
     (((Lp q).commShiftIso a).app (𝟙_ _)).symm

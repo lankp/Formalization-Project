@@ -2,22 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/ExtensionByZeroTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.ExtensionByZeroTensor
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Preliminaries.Categories.Adjunction.ConjugateNaturality
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.CohomologyOnSites.DerivedTensor.TensorSymmetry
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
 public import Preliminaries.DerivedCategories.MapBifunctorNatIso
 public import Preliminaries.DerivedCategories.MapTotalComplex
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.ExtensionByZeroTensor
+public import Preliminaries.ModulesOnSites.LocalizationRingedSites.Morphism
+public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+import Preliminaries.Tags.StacksAttribute
 
 
 /-!

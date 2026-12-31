@@ -5,6 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.CanonicalDivisor.Existence
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Divisor
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Dualizing

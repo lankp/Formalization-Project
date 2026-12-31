@@ -2,15 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/TowerModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.RingHom.Flat
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Locality
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Tower
-
-@[expose] public section
 
 /-!
 # Relative pseudo-coherence of a module after flat extension of scalars
@@ -31,16 +40,13 @@ relative `m`-pseudo-coherence and relative pseudo-coherence over `R`.
   of `A` generate the unit ideal and each localization `A_{aᵢ}` is `m`-pseudo-coherent relative to
   `R` as a module over itself, then so is `A`.
 
-## Implementation notes
-
-The extension of scalars of `M` is written `TensorProduct A B M`; it is identified with
-`M ⊗[A] B` by `TensorProduct.comm`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.10 (067C)](https://stacks.math.columbia.edu/tag/067C)
 * [The Stacks Project, Lemma 15.82.12 (067E)](https://stacks.math.columbia.edu/tag/067E)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject
@@ -54,7 +60,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- When extension of scalars along `f` is exact, the derived extension of scalars along `f` is
 isomorphic to the functor that `ModuleCat.extendScalars f` induces on derived categories. -/
-public noncomputable def derivedExtensionIsoOfExact
+noncomputable def derivedExtensionIsoOfExact
     {S B : Type u} [CommRing S] [CommRing B] (f : S →+* B)
     [(ModuleCat.extendScalars.{u, u, u} f).Additive]
     [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} f)]
@@ -75,10 +81,10 @@ public noncomputable def derivedExtensionIsoOfExact
     (DerivedCategory.Q ⋙ D.functor) (DerivedCategory.Q ⋙ F.mapDerivedCategory) _ _
     (asIso D.comparison ≪≫ F.mapDerivedCategoryFactors.symm)
 
-/-- Flat derived extension agrees with the ordinary tensor product on a degree-zero module. -/
 -- The body names `private` helpers, so it must not be exposed to importers.
+/-- Flat derived extension agrees with the ordinary tensor product on a degree-zero module. -/
 @[no_expose]
-public noncomputable def derivedExtensionScalarsSingleIsoOfFlat {A B : Type u}
+noncomputable def derivedExtensionScalarsSingleIsoOfFlat {A B : Type u}
     [CommRing A] [CommRing B] [Algebra A B] [Algebra.FiniteType A B]
     [Module.Flat A B]
     (hB : IsModuleRelativelyPseudoCoherent (R := A) (A := B) B)
@@ -107,29 +113,7 @@ public noncomputable def derivedExtensionScalarsSingleIsoOfFlat {A B : Type u}
     (F.mapDerivedCategorySingleFunctor 0).app _ ≪≫
     (DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).mapIso eTensor
 
-/-- Relative `m`-pseudo-coherence transports along an isomorphism of objects of the derived
-category. -/
-lemma relativelyPseudoCoherentFrom_of_iso
-    {R : Type u} {B : Type u} [CommRing R] [CommRing B] [Algebra R B]
-    [Algebra.FiniteType R B] {K L : DerivedCategory (ModuleCat.{u} B)} {m : ℤ}
-    (e : K ≅ L) (h : IsRelativelyPseudoCoherentFrom (R := R) K m) :
-    IsRelativelyPseudoCoherentFrom (R := R) L m := by
-  intro n f hf
-  obtain ⟨E, hE, a, ha, ha'⟩ := h n f hf
-  let j := (ModuleCat.restrictScalars f.toRingHom).mapDerivedCategory.mapIso e
-  refine ⟨E, hE, a ≫ j.hom, ?_, ?_⟩
-  · intro i hi
-    have := ha i hi
-    simp only [Functor.map_comp]
-    infer_instance
-  · have := ha'
-    simp only [Functor.map_comp]
-    infer_instance
-
-/-! ### Relative pseudo-coherence of an algebra is local on a finite principal cover
-
-For the algebra itself in degree zero, the derived localization of `A` away from `a` is the
-localized algebra `A_a` in degree zero. -/
+/-! ### Relative pseudo-coherence of an algebra is local on a finite principal cover -/
 
 /-- Derived localization away from `a` of `A` placed in degree zero is `A_a` placed in degree
 zero. -/
@@ -141,9 +125,9 @@ private noncomputable def localizationAwaySingleIso {A : Type u} [CommRing A] (a
       (DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away a)) 0).obj
         (ModuleCat.of (Localization.Away a) (Localization.Away a)) := by
   let F := ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away a))
-  letI : F.Additive := extendScalars_additive.{u, u} _
+  letI : F.Additive := ModuleCat.additive_extendScalars.{u, u} _
   letI : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away a) (Submonoid.powers a)))
   letI : PreservesColimitsOfSize.{0, 0} F :=
@@ -159,7 +143,7 @@ private noncomputable def localizationAwaySingleIso {A : Type u} [CommRing A] (a
 /-- If finitely many elements of a finite-type `R`-algebra `A` generate the unit ideal and each
 localization `A_{aᵢ}` is `m`-pseudo-coherent relative to `R` as a module over itself, then so is
 `A`. -/
-public theorem moduleRelativelyPseudoCoherentFrom_of_span_eq_top
+theorem moduleRelativelyPseudoCoherentFrom_of_span_eq_top
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A] [Algebra.FiniteType R A]
     {ι : Type*} [Finite ι] (a : ι → A) (ha : Ideal.span (Set.range a) = ⊤) (m : ℤ)
     (h : ∀ i,
@@ -179,5 +163,6 @@ public theorem moduleRelativelyPseudoCoherentFrom_of_span_eq_top
   let : Algebra.FiniteType R (Localization.Away (a i)) :=
     Algebra.FiniteType.trans (R := R) (S := A)
       (A := Localization.Away (a i)) inferInstance inferInstance
-  exact relativelyPseudoCoherentFrom_of_iso (localizationAwaySingleIso (a i)).symm (h i)
+  exact IsRelativelyPseudoCoherentFrom.of_iso (localizationAwaySingleIso (a i)).symm _ (h i)
+
 end PseudoCoherence

@@ -83,7 +83,7 @@ noncomputable def adjoinEvenVariable (B : StrictCommDGAlgebra.{u, v} R) (d : ℕ
   { carrier := EvenVariableAlgebra B.carrier
     grade := EvenVariableAlgebra.grade B.grade (d + 1)
     differential := evenPolynomialDifferential B.grade B.differential (z : B.carrier)
-    dga := evenPolynomialDifferential_isDGA B.grade B.differential (d + 1) d.succ_pos _
+    dga := evenPolynomialDifferential_isDGA B.grade B.differential d.succ_pos
       (by simpa using (mem_cycles_iff.1 z.2).1) (mem_cycles_iff.1 z.2).2 }
 
 variable (B : StrictCommDGAlgebra.{u, v} R) (d : ℕ) (hd : Odd d) (z : B.cycles d)
@@ -151,7 +151,7 @@ theorem adjoinEvenVariableGenerator_mem_grade :
 theorem differential_adjoinEvenVariableGenerator :
     (B.adjoinEvenVariable d hd z).differential (B.adjoinEvenVariableGenerator d hd z) =
       (B.adjoinEvenVariableHom d hd z) z :=
-  evenPolynomialDifferential_generator B.grade B.differential _
+  evenPolynomialDifferential_generator B.grade B.differential
 
 /-- The differential graded algebra
 $A\langle x_1, \dots, x_r \mid \partial x_i = z_i\rangle$ obtained from $A$ by adjoining divided

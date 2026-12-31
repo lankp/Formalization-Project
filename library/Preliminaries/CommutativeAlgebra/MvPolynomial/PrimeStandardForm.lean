@@ -2,71 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/MvPolynomial/PrimeStandardForm.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
 public import Mathlib.Data.List.Indexes
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.Henselian
 public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
-public import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-universe u
 
 /-!
-# A prime of a polynomial ring in standard form after a finite change of coordinates
-
-Let `k` be a field, let `q ⊆ k[x_0, …, x_{n-1}]` be a prime ideal and let `r` be the
-transcendence degree over `k` of the residue field `κ(q)`. Then there is a finite `k`-algebra
-endomorphism `φ` of `k[x_0, …, x_{n-1}]` with `φ⁻¹(q) = (x_r, …, x_{n-1})`.
+# Primes of a polynomial ring in standard form
 
 ## Main results
 
-* `MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq` and
-  `MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq`: if
-  `Algebra.trdeg k q.ResidueField = r`, there is a finite `φ` with
-  `q.comap φ = Ideal.span (X '' {i | r ≤ (i : ℕ)})`.
+* `MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq`: for a prime `q` of
+  `k[x_0, …, x_{n-1}]` with `trdeg_k κ(q) = r` there is a finite endomorphism `φ` with
+  `φ⁻¹(q) = (x_r, …, x_{n-1})`.
 
 ## References
 
@@ -74,6 +28,8 @@ endomorphism `φ` of `k[x_0, …, x_{n-1}]` with `φ⁻¹(q) = (x_r, …, x_{n-1
 -/
 
 @[expose] public section
+
+universe u
 
 namespace DCAG.PolynomialRing.PrimeStandardForm
 
@@ -211,8 +167,7 @@ private lemma finite_comp {R A B C : Type*} [CommRing R] [CommRing A] [CommRing 
 
 /-- A ring map whose target is generated, as an algebra, by a single integral element is finite:
 `x` is exhibited as a root of the monic `p`, and `hgen` says that every element of the target is
-a polynomial in `x` with coefficients pulled back along `f`. -/
-@[ega "0 1.0.5" "special case"]
+a polynomial in `x` with coefficients pulled back along `f`. See also [EGA, 0 1.0.5]. -/
 private lemma finite_of_isIntegralElem {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     {x : S} {p : R[X]} (hp : p.Monic) (hpx : Polynomial.eval₂ f x p = 0)
     (hgen : ∀ y : S, ∃ q : R[X], Polynomial.eval₂ f x q = y) : f.Finite := by
@@ -251,39 +206,11 @@ private lemma finite_aeval_of_monic {A : Type*} [CommRing A] [Nontrivial A] {F :
 private lemma finite_mapAlgHom {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] {χ : A →ₐ[R] B} (h : χ.toRingHom.Finite) :
     (Polynomial.mapAlgHom χ).toRingHom.Finite := by
-  classical
-  algebraize [χ.toRingHom, (Polynomial.mapAlgHom χ).toRingHom]
-  obtain ⟨s, hs⟩ := Module.finite_def.1 (inferInstance : Module.Finite A B)
-  set t : Set B[X] := ↑(s.image (Polynomial.C : B →+* B[X])) with ht
-  have key : ∀ (n : ℕ) (b : B), (Polynomial.monomial n b : B[X]) ∈ Submodule.span A[X] t := by
-    intro n b
-    have hb : b ∈ Submodule.span A (s : Set B) := hs ▸ Submodule.mem_top
-    induction hb using Submodule.span_induction with
-    | mem c hc =>
-        have : (Polynomial.X ^ n : A[X]) • (Polynomial.C c : B[X]) =
-            Polynomial.monomial n c := by
-          rw [Algebra.smul_def]
-          change Polynomial.map (χ : A →+* B) (Polynomial.X ^ n) * Polynomial.C c = _
-          rw [Polynomial.map_pow, Polynomial.map_X, mul_comm,
-            Polynomial.C_mul_X_pow_eq_monomial]
-        rw [← this]
-        exact Submodule.smul_mem _ _ (Submodule.subset_span (by simpa [ht] using hc))
-    | zero => simp
-    | add u v _ _ hu hv =>
-        rw [show (Polynomial.monomial n (u + v) : B[X]) =
-          Polynomial.monomial n u + Polynomial.monomial n v from map_add _ _ _]
-        exact Submodule.add_mem _ hu hv
-    | smul a u _ hu =>
-        have : (Polynomial.C a : A[X]) • (Polynomial.monomial n u : B[X]) =
-            Polynomial.monomial n (a • u) := by
-          rw [Algebra.smul_def]
-          change Polynomial.map (χ : A →+* B) (Polynomial.C a) * Polynomial.monomial n u = _
-          rw [Polynomial.map_C, Polynomial.C_mul_monomial, Algebra.smul_def]
-          rfl
-        rw [← this]
-        exact Submodule.smul_mem _ _ hu
-  exact Module.finite_def.2 ⟨s.image (Polynomial.C : B →+* B[X]), top_le_iff.mp fun y _ ↦
-    Polynomial.induction_on' y (fun u v hu hv ↦ Submodule.add_mem _ hu hv) key⟩
+  algebraize [χ.toRingHom]
+  let : Algebra A[X] B[X] := Polynomial.algebra A B
+  have : Module.Finite A[X] B[X] := .equiv (IsBaseChange.equiv
+    (Algebra.IsPushout.out (R := A) (S := A[X]) (R' := B) (S' := B[X])))
+  exact RingHom.finite_algebraMap.mpr this
 
 end Finiteness
 
@@ -387,9 +314,9 @@ private lemma image_revPerm_setOf_lt {n r : ℕ} (h : r ≤ n) :
   refine ⟨?_, fun hi ↦ ⟨Fin.revPerm i, ?_, by simp⟩⟩
   · rintro ⟨j, hj, rfl⟩
     have := j.isLt
-    simpa [Fin.val_rev] using by omega
+    simpa [Fin.val_rev] using by lia
   · have := i.isLt
-    simpa [Fin.revPerm_apply, Fin.val_rev] using by omega
+    simpa [Fin.revPerm_apply, Fin.val_rev] using by lia
 
 /-- Renaming the variables along a permutation `e` carries the ideal generated by the variables
 indexed by `s` to the one generated by the variables indexed by `e '' s`. -/
@@ -508,9 +435,8 @@ private lemma natDegree_pos_of_monic_of_mem {A : Type*} [CommRing A] {Q : Ideal 
   Nat.pos_of_ne_zero fun h0 ↦ hQ <| Ideal.eq_top_of_isUnit_mem Q hFQ <| by
     simp [eq_one_of_monic_natDegree_zero hF h0]
 
-/-- A nonzero prime `q` of `k[x_0, …, x_m]` contains a polynomial monic of positive degree in
-the distinguished variable, after a `k`-algebra isomorphism
-`ε : k[x_1, …, x_m][X] ≃ k[x_0, …, x_m]`. -/
+/-- A nonzero prime `q` of `k[x_0, …, x_m]` contains a polynomial monic of positive degree in the
+distinguished variable, after a `k`-algebra isomorphism `ε : k[x_1, …, x_m][X] ≃ k[x_0, …, x_m]`. -/
 private lemma exists_monic_natDegree_pos_mem_comap {k : Type u} [Field k] {m : ℕ}
     (q : Ideal (MvPolynomial (Fin (m + 1)) k)) [q.IsPrime] (hq : q ≠ ⊥) :
     ∃ (ε : (MvPolynomial (Fin m) k)[X] ≃ₐ[k] MvPolynomial (Fin (m + 1)) k)
@@ -532,10 +458,9 @@ private lemma exists_monic_natDegree_pos_mem_comap {k : Type u} [Field k] {m : �
   have hQ : (q.comap ε.toAlgHom).IsPrime := Ideal.comap_isPrime _ _
   exact ⟨ε, F, hFm, natDegree_pos_of_monic_of_mem hQ.ne_top hFm hFQ, hFQ⟩
 
-/-- Let `F` be monic of positive degree in the ideal `Q ⊆ A[X]`, and let `χ` be a finite
-substitution of `A` contracting `p = Q ∩ A` to `J`. Then substituting `F` for the variable after
-applying `χ` to the coefficients is finite and contracts `Q` to the ideal of polynomials whose
-constant coefficient lies in `J`, that is to `J A[X] + (X)`. -/
+/-- Let `F` be monic of positive degree in an ideal `Q ⊆ A[X]`, and let `χ` be a finite endomorphism
+of `A` with `χ⁻¹(Q ∩ A) = J`. There is a finite endomorphism of `A[X]` for which the preimage of `Q`
+is the ideal of polynomials with constant coefficient in `J`. -/
 private lemma exists_finite_comap_eq_comap_constantCoeff {k A : Type*} [Field k] [CommRing A]
     [Nontrivial A] [Algebra k A] {Q : Ideal A[X]} {F : A[X]} (hF : F.Monic) (hFQ : F ∈ Q)
     (hd : 0 < F.natDegree) {χ : A →ₐ[k] A} (hχ : χ.toRingHom.Finite) {J : Ideal A}
@@ -559,7 +484,7 @@ private lemma exists_finite_comap_bot {k : Type u} [Field k] {n d r : ℕ} (hdr 
         Ideal.span (X '' {i : Fin n | (i : ℕ) < d}) := by
   obtain rfl : r = n := by
     exact_mod_cast hr.symm.trans (trdeg_residueField_bot k n)
-  obtain rfl : d = 0 := by omega
+  obtain rfl : d = 0 := by lia
   exact ⟨AlgHom.id k _, by simpa using RingHom.Finite.id _, by simp⟩
 
 /-- A prime of a polynomial ring in no variables over a field is `(0)`. -/
@@ -571,11 +496,10 @@ private lemma eq_bot_of_isEmpty {k : Type u} [Field k] {σ : Type*} [IsEmpty σ]
     Ideal.eq_bot_of_prime (q.map (e : MvPolynomial σ k →+* k))]
   exact Ideal.comap_bot_of_injective _ e.injective
 
-/-- If every prime `p` of `k[x_1, …, x_m]` whose residue field has transcendence degree `r` is
-contracted by some finite `χ` to the ideal generated by the first `d` variables whenever
-`d + r = m`, then the same holds for every nonzero prime `q` of `k[x_0, …, x_m]` and
-`d + r = m + 1`. -/
-private theorem key_step {k : Type u} [Field k] (m : ℕ)
+/-- The induction step of `MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq`: if the
+statement holds for all primes in `m` variables, then it holds for the nonzero primes in `m + 1`
+variables. -/
+private theorem exists_finite_comap_eq_span_X_succ {k : Type u} [Field k] (m : ℕ)
     (IH : ∀ (p : Ideal (MvPolynomial (Fin m) k)) [p.IsPrime] (d r : ℕ), d + r = m →
       Algebra.trdeg k p.ResidueField = (r : Cardinal.{u}) →
       ∃ χ : MvPolynomial (Fin m) k →ₐ[k] MvPolynomial (Fin m) k,
@@ -595,8 +519,8 @@ private theorem key_step {k : Type u} [Field k] (m : ℕ)
     rwa [trdeg_residueField_comap_C Q hFm hFQ, trdeg_residueField_eq_of_comap ε Q q hQ]
   have hrm : r ≤ m := by
     exact_mod_cast htr ▸ trdeg_residueField_le (Q.comap (Polynomial.C : A →+* A[X]))
-  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by omega⟩
-  obtain ⟨χ, hχfin, hχ⟩ := IH (Q.comap (Polynomial.C : A →+* A[X])) e r (by omega) htr
+  obtain ⟨e, rfl⟩ : ∃ e, d = e + 1 := ⟨d - 1, by lia⟩
+  obtain ⟨χ, hχfin, hχ⟩ := IH (Q.comap (Polynomial.C : A →+* A[X])) e r (by lia) htr
   obtain ⟨Θ, hΘfin, hΘ⟩ :=
     exists_finite_comap_eq_comap_constantCoeff hFm hFQ hFd hχfin hχ
   refine ⟨ε.toAlgHom.comp (Θ.comp (finSuccEquiv k m).toAlgHom),
@@ -608,7 +532,7 @@ private theorem key_step {k : Type u} [Field k] (m : ℕ)
 /-- Let `q` be a prime of `k[x_0, …, x_{n-1}]` whose residue field has transcendence degree `r`
 over `k`, and let `d + r = n`. Then some finite `k`-algebra endomorphism `φ` contracts `q` to the
 ideal generated by the first `d` variables. -/
-private theorem key {k : Type u} [Field k] (n : ℕ) :
+private theorem exists_finite_comap_eq_span_X {k : Type u} [Field k] (n : ℕ) :
     ∀ (q : Ideal (MvPolynomial (Fin n) k)) [q.IsPrime] (d r : ℕ), d + r = n →
       Algebra.trdeg k q.ResidueField = (r : Cardinal.{u}) →
       ∃ φ : MvPolynomial (Fin n) k →ₐ[k] MvPolynomial (Fin n) k,
@@ -622,19 +546,15 @@ private theorem key {k : Type u} [Field k] (n : ℕ) :
     intro q _ d r hdr hr
     rcases eq_or_ne q ⊥ with rfl | hq
     · exact exists_finite_comap_bot hdr hr
-    · exact key_step m IH q hq d r hdr hr
+    · exact exists_finite_comap_eq_span_X_succ m IH q hq d r hdr hr
 
 end Induction
 
-/-- Let `k` be a field, let `q ⊆ k[x_1, …, x_n]` be a prime ideal, and let `r` be the
-transcendence degree of the residue field `κ(q)` over `k`. Then there is a finite `k`-algebra map
-`φ : k[y_1, …, y_n] → k[x_1, …, x_n]` whose preimage of `q` is the ideal `(y_{r + 1}, …, y_n)`
-generated by the last `n - r` variables. -/
-@[stacks 051P "The two polynomial rings are the one type `MvPolynomial (Fin n) k`, with
-`(y_{r + 1}, …, y_n)` spelled `Ideal.span (X '' {i | r ≤ (i : ℕ)})`; `φ` is a `k`-algebra
-map, as the source's construction gives, and `κ(q)` is the canonical
-`Ideal.ResidueField`. See the module docstring."]
-public theorem _root_.MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq {k : Type u}
+/-- Let `q` be a prime of `k[x_1, …, x_n]` and let `r` be the transcendence degree of `κ(q)` over
+the field `k`. There is a finite map `φ : k[y_1, …, y_n] → k[x_1, …, x_n]` with
+`φ⁻¹(q) = (y_{r + 1}, …, y_n)`. -/
+@[stacks 051P]
+theorem _root_.MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_eq {k : Type u}
     [Field k]
     {n : ℕ} (q : Ideal (MvPolynomial (Fin n) k)) [q.IsPrime] {r : ℕ}
     (hr : Algebra.trdeg k q.ResidueField = r) :
@@ -643,7 +563,8 @@ public theorem _root_.MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_
   have hrn : r ≤ n := by exact_mod_cast hr ▸ trdeg_residueField_le q
   set σ := renameEquiv k (Fin.revPerm : Equiv.Perm (Fin n)) with hσ
   have : (q.comap σ.toAlgHom).IsPrime := Ideal.comap_isPrime _ _
-  obtain ⟨φ, hfin, hcomap⟩ := key n (q.comap σ.toAlgHom) (n - r) r (by omega)
+  obtain ⟨φ, hfin, hcomap⟩ := exists_finite_comap_eq_span_X n (q.comap σ.toAlgHom) (n - r) r
+    (by lia)
     ((trdeg_residueField_eq_of_comap σ (q.comap σ.toAlgHom) q rfl).trans hr)
   refine ⟨σ.toAlgHom.comp (φ.comp σ.toAlgHom),
     finite_comp (finite_comp (finite_of_algEquiv σ) hfin) (finite_of_algEquiv σ), ?_⟩
@@ -651,21 +572,3 @@ public theorem _root_.MvPolynomial.exists_finite_comap_eq_span_X_image_of_trdeg_
     Fin.revPerm_symm, image_revPerm_setOf_lt hrn]
 
 end DCAG.PolynomialRing.PrimeStandardForm
-
-end
-
-/-!
-### The statement for `k[y_1, …, y_n] → k[x_1, …, x_n]`
-
-Both polynomial rings are the one type `MvPolynomial (Fin n) k`, the variables `y_1, …, y_n`
-being `X 0, …, X (n - 1)`, so `(y_{r + 1}, …, y_n)` is `Ideal.span (X '' {i | r ≤ (i : ℕ)})`.
-The map `φ` is a `k`-algebra map, and `κ(q)` is the canonical `Ideal.ResidueField` of `q`.
--/
-
-@[expose] public section
-
-namespace MvPolynomial
-
-end MvPolynomial
-
-end

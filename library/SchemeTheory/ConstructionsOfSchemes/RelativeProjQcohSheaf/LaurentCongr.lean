@@ -2,64 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/LaurentCongr.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentPullback
 
 /-!
-# Transporting the Laurent algebra along an isomorphism of invertible modules
+# Tensor powers of isomorphic invertible modules
 
-Let `T` be a scheme, let `L` and `L'` be invertible `𝒪_T`-modules and let `e : L ≅ L'` be an
-isomorphism. This file constructs the comparison `L^{⊗ n} ≅ L'^{⊗ n}` for every integer `n`,
-between the tensor powers of Tag 01CU in the spelling the Laurent algebra `⨁_{n ∈ ℤ} L^{⊗ n}` of
-Section 01NS is graded by, together with its successor law, and proves that it is compatible with
-the multiplication of the Laurent algebra in every integral bidegree.
+Let `L` and `L'` be invertible modules on a scheme `T`.  An isomorphism `e : L ≅ L'` gives
+isomorphisms `L^{⊗ n} ≅ (L')^{⊗ n}` for all integers `n`, which are multiplicative.
 
 ## Main definitions
 
-* `CongrCmp`: the type of a comparison in a single degree, `L^{⊗ n} ≅ L'^{⊗ n}`.
-* `congrClimb`, `congrSucc` and `congrPred`: the splitting of the top tensor factor and the two
-  steps, raising and lowering the degree by one.
-* `congrIso`: the comparison `L^{⊗ n} ≅ L'^{⊗ n}` for every integer `n`.
-* `MulCompat`: the multiplicativity square in one bidegree.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr.congrIso`: the isomorphisms.
 
 ## Main results
 
-* `congrSucc_congrPred` and `congrPred_congrSucc`: the two steps are mutually inverse.
-* `congrIso_zero`, `congrIso_succ` and `congrIso_pred`: the degree-zero value and the successor law
-  in every integral degree.
-* `congrIso_succIso`: the successor law read as a commuting square against the successor comparison
-  of Tag 01CU.
-* `congrIso_one` and `congrIso_oneIso`: the value in degree one, and its compatibility with the
-  identification `L^{⊗ 1} = L` of Tag 01CU.
-* `congrIso_reindex` and `congrIso_reindex_inv`: compatibility with reindexing along an equality of
-  exponents.
-* `mulCompat_zero` and `mulCompat_one`: the square in the bidegrees `(n, 0)` and `(n, 1)`, for
-  every integer `n`.
-* `mulCompat_succ` and `mulCompat_of_succ`: the inductive step, upwards and downwards.
-* `congrIso_mul`: the comparison is multiplicative in every integral bidegree.
-
-## Implementation notes
-
-`congrIso` is defined by structural recursion on `ℤ`: the nonnegative half by the successor step
-`congrSucc`, the negative half by the cancellation step `congrPred`, since tensoring on the right
-by `L'` is fully faithful.
-
-`DCAG.SheafOfModules.TensorPower.tensorPowerCongr` is another isomorphism `L^{⊗ n} ≅ L'^{⊗ n}`
-induced by `e`. It satisfies no successor law, and the two are only known to agree in degrees `0`
-and `1`.
-
-The degree-zero pieces `(laurent L).piece 0`, `(laurent L').piece 0` and `𝟙_` are equal by
-definition but not syntactically, so an identity morphism at one of them is invisible to a `rw`
-whose pattern names another. `congrIso_one` crosses between them by definitional unfolding, and
-`mulCompat_zero` is derived from `mulCompat_one` so that no such identity morphism is written.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr.congrIso_oneIso`: in degree one the
+  isomorphism is `e`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr.congrIso_mul`: the isomorphisms are
+  multiplicative.
 
 ## References
 
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NU](https://stacks.math.columbia.edu/tag/01NU)
 -/
 
@@ -83,18 +53,14 @@ variable {T : Scheme.{u}}
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L']
 
-/-- A comparison in a single degree: an isomorphism `L^{⊗ n} ≅ L'^{⊗ n}` between the degree-`n`
-pieces of the Laurent algebras of `L` and of `L'`.
-
-The isomorphism `_e` does not occur in the body; it is an argument because it determines the
-implicit modules `L` and `L'`. -/
+/-- The isomorphisms `L^{⊗ n} ≅ (L')^{⊗ n}`.  The argument `e` is not used, but it determines `L`
+and `L'`. -/
 abbrev CongrCmp (_e : L ≅ L') (n : ℤ) : Type u :=
   (laurent L).piece n ≅ (laurent L').piece n
 
 variable (e : L ≅ L')
 
-/-- Splitting off the top factor and exchanging it: `L^{⊗ (n+1)} ≅ L^{⊗ n} ⊗ L'`, the successor
-comparison of Tag 01CU read backwards followed by `e` in the second factor. -/
+/-- The isomorphism `L^{⊗ (n + 1)} ≅ L^{⊗ n} ⊗ L'` given by `e`. -/
 def congrClimb (n : ℤ) :
     (laurent L).piece (n + 1) ≅
       ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨T.toRingedSpace.presheaf,
@@ -103,8 +69,7 @@ def congrClimb (n : ℤ) :
         ((laurent L).piece n) :=
   (succIso L n).symm ≪≫ MonoidalCategory.whiskerLeftIso ((laurent L).piece n) e
 
-/-- Raising the degree by one: split the extra factor off by `congrClimb`, apply the comparison at
-`n` in the first factor, and reassemble by the successor comparison on the `L'` side. -/
+/-- The isomorphism in degree `n + 1` given by one in degree `n`. -/
 def congrSucc (n : ℤ) (φ : CongrCmp e n) : CongrCmp e (n + 1) :=
   congrClimb e n ≪≫
     ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨T.toRingedSpace.presheaf,
@@ -112,9 +77,8 @@ def congrSucc (n : ℤ) (φ : CongrCmp e n) : CongrCmp e (n + 1) :=
           (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj L').mapIso φ ≪≫
     succIso L' n
 
-/-- Lowering the degree by one: the comparison at `n` whose tensor product with `L'` is, by Tag
-01CU, the given comparison at `n + 1`. It exists and is unique because tensoring on the right by
-`L'` is an equivalence, hence fully faithful. -/
+/-- The isomorphism in degree `n` given by one in degree `n + 1`: the one that corresponds to it
+under the equivalence `- ⊗ L'`. -/
 def congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) : CongrCmp e n :=
   haveI : ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨T.toRingedSpace.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ T.toRingedSpace.presheaf
@@ -125,9 +89,8 @@ def congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) : CongrCmp e n :=
         (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj L').preimageIso
     ((congrClimb e n).symm ≪≫ ψ ≪≫ (succIso L' n).symm)
 
-/-- Tensoring the lowering step by `L'` gives back
-`(congrClimb e n).symm ≪≫ ψ ≪≫ (succIso L' n).symm`. -/
-theorem mapIso_congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) :
+/-- The tensor product of `congrPred e n ψ` with `L'`. -/
+private theorem mapIso_congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨T.toRingedSpace.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ T.toRingedSpace.presheaf
           (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj L').mapIso
@@ -141,57 +104,42 @@ theorem mapIso_congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) :
     Presheaf.isSheaf_of_isSheaf_comp _ T.toRingedSpace.presheaf
       (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj L').map_preimage _)
 
-/-- Lowering and then raising the degree is the identity. -/
+/-- The construction `congrSucc` is left inverse to `congrPred`. -/
 @[simp] theorem congrSucc_congrPred (n : ℤ) (ψ : CongrCmp e (n + 1)) :
     congrSucc e n (congrPred e n ψ) = ψ := by
   simp only [congrSucc, mapIso_congrPred]
   exact iso_conj_left _ _ _
 
-/-- Whiskering on the right by an invertible module reflects equality of morphisms. -/
-private theorem eq_of_whiskerRight_eq
-    {M X Y : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
-    [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) M]
-    {f g : X ⟶ Y} (h : f ▷ M = g ▷ M) : f = g := by
-  have : ((DCAG.SheafOfModules.Tensor.sheafTensor ⟨T.toRingedSpace.presheaf,
-      Presheaf.isSheaf_of_isSheaf_comp _ T.toRingedSpace.presheaf
-        (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj M).IsEquivalence :=
-    DCAG.SheafOfModules.TensorPower.isEquivalence_tensorRightFunctor _ _ _
-  exact this.faithful.map_injective ((tensorRight_map (X := T) f M).trans
-    (h.trans (tensorRight_map (X := T) g M).symm))
-
-/-- The comparison in degree `0`: both sides are the structure sheaf, and the comparison is the
-identity. -/
+/-- The isomorphism in degree `0`: the identity. -/
 def congrZero : CongrCmp e 0 :=
   Iso.refl _
 
-/-- The comparison in the nonnegative degrees, by recursion. -/
+/-- The isomorphisms in nonnegative degrees, by recursion. -/
 def congrIsoNat : (j : ℕ) → CongrCmp e (j : ℤ)
   | 0 => congrZero e
   | j + 1 => congrSucc e (j : ℤ) (congrIsoNat j)
 
-/-- The comparison in the negative degrees, by recursion downwards from degree `0`. -/
+/-- The isomorphisms in negative degrees, by recursion. -/
 def congrIsoNeg : (j : ℕ) → CongrCmp e (Int.negSucc j)
   | 0 => congrPred e (Int.negSucc 0) (congrZero e)
   | j + 1 => congrPred e (Int.negSucc (j + 1)) (congrIsoNeg j)
 
-/-- The comparison `L^{⊗ n} ≅ L'^{⊗ n}` of the integral tensor powers of Tag 01CU induced by an
-isomorphism `e : L ≅ L'`, for every integer `n`, in the spelling the Laurent algebra of Section
-01NS is graded by. -/
+/-- The isomorphism `L^{⊗ n} ≅ (L')^{⊗ n}` given by `e : L ≅ L'`, for every integer `n`. -/
 def congrIso : (n : ℤ) → CongrCmp e n
   | Int.ofNat j => congrIsoNat e j
   | Int.negSucc j => congrIsoNeg e j
 
-/-- The comparison in a nonnegative degree is given by `congrIsoNat`. -/
+/-- In degree `j ≥ 0`, the isomorphism is `congrIsoNat e j`. -/
 @[simp] theorem congrIso_ofNat (j : ℕ) : congrIso e (j : ℤ) = congrIsoNat e j := rfl
 
-/-- The comparison in a negative degree is given by `congrIsoNeg`. -/
+/-- In degree `-(j + 1)`, the isomorphism is `congrIsoNeg e j`. -/
 @[simp] theorem congrIso_negSucc (j : ℕ) :
     congrIso e (Int.negSucc j) = congrIsoNeg e j := rfl
 
-/-- In degree `0` the comparison is the identity. -/
+/-- In degree `0`, the isomorphism is the identity. -/
 theorem congrIso_zero : congrIso e 0 = Iso.refl _ := rfl
 
-/-- The successor law: the comparison at `n + 1` is the comparison at `n` raised by `congrSucc`. -/
+/-- The isomorphism in degree `n + 1` is given by that in degree `n`. -/
 theorem congrIso_succ (n : ℤ) : congrIso e (n + 1) = congrSucc e n (congrIso e n) := by
   match n with
   | Int.ofNat j => rfl
@@ -199,9 +147,7 @@ theorem congrIso_succ (n : ℤ) : congrIso e (n + 1) = congrSucc e n (congrIso e
   | Int.negSucc (j + 1) =>
       exact (congrSucc_congrPred e (Int.negSucc (j + 1)) (congrIsoNeg e j)).symm
 
-/-! ### The successor law as a commuting square, and degree one -/
-
-/-- The comparison is compatible with the successor comparison of Tag 01CU. -/
+/-- The isomorphisms are compatible with `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}`. -/
 theorem congrIso_succIso (n : ℤ) :
     (succIso L n).hom ≫ (congrIso e (n + 1)).hom =
       ((laurent L).piece n ◁ e.hom) ≫ ((congrIso e n).hom ▷ L') ≫ (succIso L' n).hom := by
@@ -213,13 +159,13 @@ theorem congrIso_succIso (n : ℤ) :
                 (forget₂ CommRingCat RingCat) (isSheafStruct T)⟩).flip.obj L').map
             (congrIso e n).hom ≫ (succIso L' n).hom)) = _
   refine Eq.trans ?_ (congrArg
-    (fun z => ((laurent L).piece n ◁ e.hom) ≫ z ≫ (succIso L' n).hom)
+    (fun z ↦ ((laurent L).piece n ◁ e.hom) ≫ z ≫ (succIso L' n).hom)
     (bridge_tensorRight T.toRingedSpace.presheaf (isSheafStruct T)
       (congrIso e n).hom L').symm).symm
   simp only [Category.assoc]
   exact Iso.hom_inv_id_assoc (succIso L n) _
 
-/-- In degree one the comparison is `e` whiskered by the unit object. -/
+/-- In degree one, the isomorphism is `e` whiskered by the unit. -/
 theorem congrIso_one :
     (congrIso e 1).hom =
       𝟙_ (SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)) ◁ e.hom := by
@@ -234,16 +180,16 @@ theorem congrIso_one :
     Category.comp_id _
   have h := congrIso_succIso e 0
   rw [hsucc] at h
-  refine h.trans (Eq.trans (congrArg (fun z => ((laurent L).piece 0 ◁ e.hom) ≫ z)
-    (Eq.trans (congrArg (fun w => w ≫ (succIso L' 0).hom) hw) hb)) hc)
+  refine h.trans (Eq.trans (congrArg (fun z ↦ ((laurent L).piece 0 ◁ e.hom) ≫ z)
+    (Eq.trans (congrArg (fun w ↦ w ≫ (succIso L' 0).hom) hw) hb)) hc)
 
-/-- The comparison is compatible with the identification `L^{⊗ 1} = L` of Tag 01CU. -/
+/-- The isomorphisms are compatible with `L^{⊗ 1} ≅ L`. -/
 theorem congrIso_oneIso :
     (oneIsoL L).hom ≫ e.hom = (congrIso e 1).hom ≫ (oneIsoL L').hom := by
   rw [congrIso_one, oneIsoL_eq_leftUnitor, oneIsoL_eq_leftUnitor]
   exact (MonoidalCategory.leftUnitor_naturality e.hom).symm
 
-/-- The comparison is compatible with reindexing, read backwards. -/
+/-- The isomorphisms are compatible with those given by equal degrees. -/
 theorem congrIso_reindex_inv {n m : ℤ} (h : n = m) :
     (reindexIso L h).inv ≫ (congrIso e n).hom =
       (congrIso e m).hom ≫ (reindexIso L' h).inv := by
@@ -251,16 +197,12 @@ theorem congrIso_reindex_inv {n m : ℤ} (h : n = m) :
   change 𝟙 _ ≫ _ = _ ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id]
 
-/-! ### Multiplicativity of the comparison -/
-
-/-- The multiplicativity square of the comparison in bidegree `(n, m)`: multiplying in the Laurent
-algebra of `L` and then comparing in degree `n + m` agrees with comparing in degrees `n` and `m`
-and then multiplying in the Laurent algebra of `L'`. -/
+/-- The isomorphisms are compatible with the multiplication in the degrees `n` and `m`. -/
 abbrev MulCompat (n m : ℤ) : Prop :=
   (mulIso L n m).hom ≫ (congrIso e (n + m)).hom =
     ((congrIso e n).hom ⊗ₘ (congrIso e m).hom) ≫ (mulIso L' n m).hom
 
-/-- Multiplicativity in bidegree `(n, 1)`, for every integer `n`. -/
+/-- Compatibility in the degrees `n` and `1`. -/
 theorem mulCompat_one (n : ℤ) : MulCompat e n 1 := by
   change (mulIso L n 1).hom ≫ _ = _
   rw [mulIso_one_right, mulIso_one_right, Category.assoc, congrIso_succIso,
@@ -268,34 +210,30 @@ theorem mulCompat_one (n : ℤ) : MulCompat e n 1 := by
   simp only [tensorHom_def', Category.assoc, MonoidalCategory.whiskerLeft_comp]
   rw [whisker_exchange_assoc (congrIso e n).hom (oneIsoL L').hom]
 
-/-- The isomorphism `L'^{⊗ (n + m)} ⊗ L^{⊗ 1} ≅ L'^{⊗ (n + (m + 1))}`: the comparison in degree one
-on the second factor, followed by multiplication by the first power on the `L'` side and
-reindexing. -/
+/-- The isomorphism `(L')^{⊗ (n + m)} ⊗ L^{⊗ 1} ≅ (L')^{⊗ (n + (m + 1))}`. -/
 def mulTail (n m : ℤ) :
     (laurent L').piece (n + m) ⊗ (laurent L).piece 1 ≅
       (laurent L').piece (n + (m + 1)) :=
   MonoidalCategory.whiskerLeftIso _ (congrIso e 1) ≪≫
     (mulIso L' (n + m) 1 ≪≫ (reindexIso L' (Int.add_assoc n m 1).symm).symm)
 
-/-- The isomorphism `(L^{⊗ n} ⊗ L^{⊗ m}) ⊗ L^{⊗ 1} ≅ L^{⊗ n} ⊗ L^{⊗ (m + 1)}`: the associator
-followed by multiplication in bidegree `(m, 1)` on the second factor. -/
+/-- The isomorphism `(L^{⊗ n} ⊗ L^{⊗ m}) ⊗ L^{⊗ 1} ≅ L^{⊗ n} ⊗ L^{⊗ (m + 1)}`. -/
 def mulHead (n m : ℤ) :
     ((laurent L).piece n ⊗ (laurent L).piece m) ⊗ (laurent L).piece 1 ≅
       (laurent L).piece n ⊗ (laurent L).piece (m + 1) :=
   α_ ((laurent L).piece n) ((laurent L).piece m) ((laurent L).piece 1) ≪≫
     MonoidalCategory.whiskerLeftIso ((laurent L).piece n) (mulIso L m 1)
 
-/-- The forward morphism of `mulHead` is the associator followed by multiplication in bidegree
-`(m, 1)` on the second factor. -/
+/-- The morphism `mulHead` is the associator followed by the multiplication of the last two factors.
+-/
 theorem mulHead_hom (n m : ℤ) :
     (mulHead (L := L) n m).hom =
       (α_ ((laurent L).piece n) ((laurent L).piece m) ((laurent L).piece 1)).hom ≫
         ((laurent L).piece n ◁ (mulIso L m 1).hom) :=
   rfl
 
-/-- The left-hand side of the bidegree-`(n, m + 1)` multiplicativity square, precomposed with
-`mulHead`, is the left-hand side of the bidegree-`(n, m)` square whiskered by `L^{⊗ 1}`, followed
-by `mulTail`. -/
+/-- The left side of the compatibility in the degrees `n` and `m + 1`, in terms of that in the
+degrees `n` and `m`. -/
 theorem mulCompat_lhs (n m : ℤ) :
     (α_ ((laurent L).piece n) ((laurent L).piece m) ((laurent L).piece 1)).hom ≫
         ((laurent L).piece n ◁ (mulIso L m 1).hom) ≫
@@ -308,9 +246,8 @@ theorem mulCompat_lhs (n m : ℤ) :
   simp only [mulTail, Iso.trans_hom, Iso.symm_hom, MonoidalCategory.whiskerLeftIso_hom,
     Category.assoc, tensorHom_def, MonoidalCategory.comp_whiskerRight]
 
-/-- The right-hand side of the bidegree-`(n, m + 1)` multiplicativity square, precomposed with
-`mulHead`, is the right-hand side of the bidegree-`(n, m)` square whiskered by `L^{⊗ 1}`, followed
-by `mulTail`. -/
+/-- The right side of the compatibility in the degrees `n` and `m + 1`, in terms of that in the
+degrees `n` and `m`. -/
 theorem mulCompat_rhs (n m : ℤ) :
     (α_ ((laurent L).piece n) ((laurent L).piece m) ((laurent L).piece 1)).hom ≫
         ((laurent L).piece n ◁ (mulIso L m 1).hom) ≫
@@ -329,16 +266,16 @@ theorem mulCompat_rhs (n m : ℤ) :
     (mulIso L' (n + m) 1).hom (reindexIso L' (Int.add_assoc n m 1).symm).inv
     (mulIso_assoc_one L' n m)
 
-/-- Multiplicativity in bidegree `(n, m)` implies multiplicativity in bidegree `(n, m + 1)`. -/
+/-- Compatibility in the degrees `n` and `m` implies that in the degrees `n` and `m + 1`. -/
 theorem mulCompat_succ {n m : ℤ} (h : MulCompat e n m) : MulCompat e n (m + 1) := by
   refine (Iso.cancel_iso_hom_left (mulHead (L := L) n m) _ _).mp ?_
   rw [mulHead_hom]
   simp only [Category.assoc]
   rw [mulCompat_lhs, mulCompat_rhs, h]
 
-/-- Multiplicativity in bidegree `(n, m + 1)` implies multiplicativity in bidegree `(n, m)`. -/
+/-- Compatibility in the degrees `n` and `m + 1` implies that in the degrees `n` and `m`. -/
 theorem mulCompat_of_succ {n m : ℤ} (h : MulCompat e n (m + 1)) : MulCompat e n m := by
-  have h2 := congrArg (fun z => (mulHead (L := L) n m).hom ≫ z) h
+  have h2 := congrArg (fun z ↦ (mulHead (L := L) n m).hom ≫ z) h
   rw [mulHead_hom] at h2
   simp only [Category.assoc] at h2
   rw [mulCompat_lhs, mulCompat_rhs] at h2
@@ -347,15 +284,13 @@ theorem mulCompat_of_succ {n m : ℤ} (h : MulCompat e n (m + 1)) : MulCompat e 
       ((laurent L).piece 1) :=
     DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower T.toRingedSpace.presheaf
       (isSheafStruct T) L 1
-  exact eq_of_whiskerRight_eq (M := (laurent L).piece 1) h4
+  exact eq_of_whiskerRight_eq ((laurent L).piece 1) h4
 
-/-- Multiplicativity in bidegree `(n, 0)`, for every integer `n`. -/
+/-- Compatibility in the degrees `n` and `0`. -/
 theorem mulCompat_zero (n : ℤ) : MulCompat e n 0 :=
   mulCompat_of_succ e (mulCompat_one e n)
 
-/-- The comparison `congrIso e` induced by an isomorphism `e : L ≅ L'` is multiplicative in every
-integral bidegree: it intertwines the multiplication of Tag 01CU on the integral tensor powers of
-`L` with the one on those of `L'`. -/
+/-- The isomorphisms `L^{⊗ n} ≅ (L')^{⊗ n}` are multiplicative. -/
 theorem congrIso_mul (n m : ℤ) : MulCompat e n m := by
   induction m using Int.induction_on with
   | zero => exact mulCompat_zero e n
@@ -365,5 +300,3 @@ theorem congrIso_mul (n m : ℤ) : MulCompat e n m := by
       rwa [sub_add_cancel]
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.LaurentCongr
-
-end

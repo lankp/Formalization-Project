@@ -2,123 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricPowerSheafification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.ModulesOnSites.Presheaf.Tensor
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraGrading
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 
 /-!
-# Symmetric powers of a sheaf of modules, sectionwise, and their comparison map
+# Symmetric powers of a presheaf of modules
 
-Let `O` be a presheaf of commutative rings on a site and `F` a presheaf of `O`-modules. Stacks
-Tag 01CG says that the degree-`n` symmetric power `Symⁿ F` of a sheaf of modules on a ringed
-space is the **sheafification** of the presheaf
-
-`U ↦ Symⁿ_{O(U)}(F(U))`.
-
-This file builds that presheaf, builds its canonical comparison map to the degree-`n` piece of a
-graded algebra carrying a pairwise-commuting degree-one generator, and proves the two families
-of equations that characterize both — the restriction maps and the comparison map — on products
-of degree-one generators. The sheafification statement itself, that the comparison map becomes
-an isomorphism after sheafifying, is **not** proved here; see the implementation notes.
-
-The algebraic input is a gap in Mathlib: there is no functoriality of `SymmetricAlgebra`
-whatsoever, in either variable. `SymmetricAlgebra.mapₛₗ` supplies the semilinear base change
-along a ring homomorphism, which is exactly what the restriction maps of a presheaf of modules
-need, and `SymmetricAlgebra.liftComm` supplies the universal property of `SymmetricAlgebra` for
-a target ring that is *not* commutative but whose relevant image is.
+Let `F` be a presheaf of modules over a presheaf of commutative rings.
 
 ## Main definitions
 
-* `SymmetricAlgebra.mapₛₗ`: base change of the symmetric algebra along a ring homomorphism
-  `φ : R →+* S` and a `φ`-semilinear map `u : M →ₛₗ[φ] N`, as a ring homomorphism
-  `SymmetricAlgebra R M →+* SymmetricAlgebra S N`, and `SymPow.symMapₛₗ`, its restriction to the
-  degree-`n` pieces.
-* `SymmetricAlgebra.liftComm`: the extension of a linear map `γ : M →ₗ[R] T` into a ring whose
-  image consists of pairwise commuting elements to a ring homomorphism
-  `SymmetricAlgebra R M →+* T`.
-* `PresheafOfModules.symPow`: the presheaf of sectionwise symmetric powers, with
-  `PresheafOfModules.symPowSections` the sectionwise identification of its sections with
-  `Symⁿ_{O(U)}(F(U))`.
-* `DCAG.GradedAlgebra.homogeneousProd`: the ordered product of `n` degree-one local sections of
-  a graded algebra, as a homogeneous section of degree `n`.
-* `SheafOfModules.GradedAlgebra.ringSheafOfIsSheaf`: a presheaf of commutative rings whose
-  underlying presheaf of rings is a sheaf, read as a sheaf of rings, keeping that presheaf
-  syntactically `O ⋙ forget₂ CommRingCat RingCat`.
-
-## Main results
-
-* `SymPow.ext_of_prod_ι`: two semilinear maps out of `Symⁿ` agreeing on the products of `n`
-  degree-one generators are equal. With `SymmetricAlgebra.prod_ι_mem` this is what makes a
-  specification *on products of generators* — the form in which Tag 01CG states both of its
-  equation families — determine a map.
-* `PresheafOfModules.symPowSections_map_prod_ι`: the restriction maps of `symPow n F` carry the
-  product of the generators `s i` to the product of the generators `F.map f (s i)`.
-* `DCAG.GradedAlgebra.cmpSections_prod_ι` and
-  `SheafOfModules.GradedAlgebra.incl_symPowCmp_prod_ι`: the comparison map carries the product of
-  the generators `s i` to their ordered product in the graded algebra.
-* `DCAG.GradedAlgebra.cmpSections_naturality`: the comparison map is a morphism of presheaves
-  of modules, which is what `DCAG.GradedAlgebra.cmp` bundles.
-
-## Implementation notes
-
-**What is here and what is not.** Tag 01CG is the conjunction of three assertions about the
-presheaf `U ↦ Symⁿ_{O(U)}(F(U))`: the equations fixing its restriction maps, the equations fixing
-the comparison map to `Symⁿ F`, and the assertion that the comparison map becomes an isomorphism
-after sheafification. The first two are proved here, for an arbitrary graded algebra with a
-pairwise-commuting degree-one generator — which is more general than the source, since no
-universal property of the graded algebra is used. The third is not: it needs the sheafification
-of `n ↦ symPow n F` to be assembled into a *sheaf of graded algebras* and shown to satisfy
-`SheafOfModules.GradedAlgebra.IsSymmetricAlgebra`, from which the comparison with any other
-symmetric algebra of `F` follows by `IsUniversal.pieceIso`. Nothing in this file is specialized
-in anticipation of that; it is the missing piece, not a modification of these.
-
-**Universes.** The ring universe `w` and the module universe are *not* independent, and that is
-forced rather than chosen: `SymmetricAlgebra R M` for `R : Type w` and `M : Type a` lives in
-`Type (max w a)`, so the symmetric powers of a presheaf of modules in universe `a` form a
-presheaf of modules in universe `max w a`, and a comparison map to a graded piece requires that
-piece to be in the same universe as the symmetric powers. Everything here is therefore stated
-for modules in `max w a` with `w` the universe of the ring, which is the most general form in
-which the comparison typechecks; `a = w` recovers the equal-universe case, which is the one Tag
-01CG is stated in.
-
-**The two scalar structures on a ring of sections.** The base is a presheaf of *commutative*
-rings `O`, and the ring presheaf is `O ⋙ forget₂ CommRingCat RingCat`. The `CommRing` instance on
-its sections is the one from `Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal`; without that
-import, `SymmetricAlgebra` cannot even be formed over a ring of sections. See the implementation
-notes of `Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor` for the same point.
-
-**The base of the sheaf-level section.** `ringSheafOfIsSheaf` is used rather than
-`CategoryTheory.Sheaf.toRingCat` because the latter demands a sheaf of *commutative* rings plus
-`J.HasSheafCompose (forget₂ CommRingCat RingCat)`, while nothing here needs more than that the
-underlying presheaf of rings is a sheaf; using it would strengthen the hypotheses.
-`ringSheafOfIsSheaf_eq_toRingCat` proves the two coincide on the nose, so a consumer holding a
-`toRingCat` — as the ringed-space case does, `structureSheafRing X` being
-`toRingCat _ X.sheaf` — can use these results directly.
-
-**`homogeneousProd` multiplies on the right.** The recursion `Symⁿ⁺¹ = Symⁿ · Sym¹` gives a
-result of degree `(n : ℤ) + 1`, which is *definitionally* `((n + 1 : ℕ) : ℤ)`; the left-handed
-recursion gives `1 + (n : ℤ)`, which is not, and forces a transport along `Int.add_comm` into
-every statement about the product. The two products agree — they are both
-`List.prod (List.ofFn ...)` in the ungraded realization — but only the right-handed one is
-transport-free, and `DCAG.GradedAlgebra.incl_homogeneousProd` gives the transport-free
-characterization that identifies either of them.
-
-**Why `liftComm` rather than `SymmetricAlgebra.lift`.** The ungraded realization
-`DCAG.GradedAlgebra.Total` of a graded algebra is not commutative: only the degree-one sections
-in the image of the generator commute, and only by hypothesis. `SymmetricAlgebra.lift` needs a
-commutative target, so `liftComm` factors through the commutative subalgebra generated by that
-image. Its statement is existential (`SymmetricAlgebra.exists_liftComm`) so that the
-`Algebra R T` structure `r ↦ r • 1` used in the construction, which is not an instance and not
-canonical, stays inside the proof.
+* `SymmetricAlgebra.mapₛₗ`: the homomorphism of symmetric algebras of a semilinear map.
+* `PresheafOfModules.symPow`: the presheaf of `n`-th symmetric powers of the sections of `F`.
+* `DCAG.GradedAlgebra.cmpSections`: the map from the `n`-th symmetric power to the part of degree
+  `n` of a graded algebra with commuting generators from `F`.
 
 ## References
 
@@ -142,17 +46,13 @@ variable {R S : Type*} [CommRing R] [CommRing S]
   {M : Type*} [AddCommGroup M] [Module R M]
   {N : Type*} [AddCommGroup N] [Module S N]
 
-/-- `SymmetricAlgebra S N` viewed as an `R`-algebra by restricting scalars along a ring
-homomorphism `φ : R →+* S`.
-
-This is deliberately not an instance: it depends on `φ`, and for `R = S` it would be a second
-`Algebra R (SymmetricAlgebra R N)` structure competing with the canonical one. -/
+/-- `SymmetricAlgebra S N` viewed as an `R`-algebra by restricting scalars along a ring homomorphism
+`φ : R →+* S`. -/
 @[instance_reducible]
 noncomputable def algebraOfRingHom (φ : R →+* S) : Algebra R (SymmetricAlgebra S N) :=
   ((algebraMap S (SymmetricAlgebra S N)).comp φ).toAlgebra
 
-/-- The degree-one generator of `SymmetricAlgebra S N`, read along a semilinear map
-`u : M →ₛₗ[φ] N` as an `R`-linear map on `M`, where `R` acts through `φ`. -/
+/-- The linear map `M → SymmetricAlgebra S N` of a semilinear map `M → N`. -/
 noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     letI := algebraOfRingHom (N := N) φ
     M →ₗ[R] SymmetricAlgebra S N :=
@@ -164,9 +64,8 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 
-/-- **Base change of the symmetric algebra.** A ring homomorphism `φ : R →+* S` together with a
-`φ`-semilinear map `u : M →ₛₗ[φ] N` induces a ring homomorphism
-`SymmetricAlgebra R M →+* SymmetricAlgebra S N` carrying `ι R M m` to `ι S N (u m)`. -/
+/-- The homomorphism of rings `SymmetricAlgebra R M →+* SymmetricAlgebra S N` of a semilinear map `u
+: M → N`. It sends `ι m` to `ι (u m)`. -/
 @[ega "II 1.7.1" "partial", ega "II 1.7.2", ega "II 4.1.2" "special case"]
 noncomputable def mapₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     SymmetricAlgebra R M →+* SymmetricAlgebra S N :=
@@ -188,8 +87,8 @@ theorem mapₛₗ_algebraMap (φ : R →+* S) (u : M →ₛₗ[φ] N) (r : R) :
   let := algebraOfRingHom (N := N) φ
   (SymmetricAlgebra.lift (ιCompₛₗ φ u)).commutes r
 
-/-- Two ring homomorphisms out of a symmetric algebra agree as soon as they agree on the image
-of the base ring and on the degree-one generators. -/
+/-- Two homomorphisms of rings out of a symmetric algebra are equal if they agree on the ring and on
+the generators. -/
 theorem ringHom_ext {T : Type*} [Semiring T] {f g : SymmetricAlgebra R M →+* T}
     (h₁ : ∀ r : R, f (algebraMap R (SymmetricAlgebra R M) r) =
       g (algebraMap R (SymmetricAlgebra R M) r))
@@ -225,7 +124,8 @@ theorem mapₛₗ_eq_self {φ : R →+* R} (u : M →ₛₗ[φ] M) (hφ : ∀ r,
     (x : SymmetricAlgebra R M) : mapₛₗ φ u x = x :=
   congrFun (congrArg (fun g : SymmetricAlgebra R M →+* SymmetricAlgebra R M => g.toFun)
     (ringHom_ext (f := mapₛₗ φ u) (g := RingHom.id (SymmetricAlgebra R M))
-      (fun r => by rw [mapₛₗ_algebraMap, hφ]; rfl) fun m => by rw [mapₛₗ_ι, hu]; rfl)) x
+      (fun r => (mapₛₗ_algebraMap ..).trans (congrArg _ (hφ r)))
+      fun m => (mapₛₗ_ι ..).trans (congrArg _ (hu m)))) x
 
 /-- Base change carries a product of degree-one generators to the product of their images. -/
 private theorem mapₛₗ_prod_ι (φ : R →+* S) (u : M →ₛₗ[φ] N) {n : ℕ} (s : Fin n → M) :
@@ -259,19 +159,7 @@ variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
   {γ : M →ₗ[R] T} {hγ : ∀ m m' : M, γ m * γ m' = γ m' * γ m}
 
 open scoped IsMulCommutative in
-/-- **Lifting out of the symmetric algebra into a ring with commuting image.** A linear map
-`γ : M →ₗ[R] T` into a ring whose image consists of pairwise commuting elements extends to a
-ring homomorphism `SymmetricAlgebra R M →+* T` which carries `ι R M m` to `γ m` and is linear
-over `R`.
-
-`SymmetricAlgebra.lift` requires the target to be a *commutative* `R`-algebra. The target here
-is an arbitrary ring carrying a compatible `R`-module structure, and the construction factors
-through the commutative subalgebra generated by the image of `γ`. This is what lets the graded
-algebra of a sheaf of modules — whose sections do not commute across degrees — still receive
-the symmetric algebra of its degree-one part.
-
-The statement is existential so that the `Algebra R T` structure `r • 1`, which is not an
-instance and is not canonical, stays inside the proof; `liftComm` below names the map. -/
+/-- Lifting out of the symmetric algebra into a ring with commuting image. -/
 @[ega "II 1.7.14" "partial"]
 theorem exists_liftComm
     (h₁ : ∀ (r : R) (x y : T), r • x * y = r • (x * y))
@@ -301,8 +189,7 @@ theorem exists_liftComm
       exact Algebra.algebraMap_eq_smul_one (A := T) r
     rw [Algebra.smul_def, map_mul, hone, h₁, one_mul]
 
-/-- The ring homomorphism `SymmetricAlgebra R M →+* T` extending a linear map with pairwise
-commuting image; see `SymmetricAlgebra.exists_liftComm`. -/
+/-- The homomorphism of rings `SymmetricAlgebra R M →+* T` of a linear map whose values commute. -/
 noncomputable def liftComm
     (h₁ : ∀ (r : R) (x y : T), r • x * y = r • (x * y))
     (h₂ : ∀ (r : R) (x y : T), x * r • y = r • (x * y))
@@ -321,11 +208,7 @@ theorem liftComm_smul (r : R) (x : SymmetricAlgebra R M) :
   (exists_liftComm h₁ h₂ γ hγ).choose_spec.2 r x
 
 /-- The value of `liftComm` on a product of degree-one generators is the corresponding ordered
-product in the target. With `SymmetricAlgebra.symmetricPower_eq_span_prod_ι` this determines
-`liftComm` on every symmetric power.
-
-The product in the target is the ordered `List.prod`, not a `Finset.prod`: `T` is not assumed
-commutative, only the image of `γ` is. -/
+product in the target. -/
 theorem liftComm_prod_ι {n : ℕ} (s : Fin n → M) :
     liftComm h₁ h₂ γ hγ (∏ i : Fin n, SymmetricAlgebra.ι R M (s i)) =
       (List.ofFn fun i => γ (s i)).prod := by
@@ -340,9 +223,7 @@ end SymmetricAlgebra
 
 namespace SymPow
 
-/-- **Base change of the `n`-th symmetric power.** The restriction of
-`SymmetricAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear map
-`Sym^n_R(M) →ₛₗ[φ] Sym^n_S(N)`. -/
+/-- The semilinear map between `n`-th symmetric powers of a semilinear map. -/
 noncomputable def symMapₛₗ {R S : Type*} [CommRing R] [CommRing S]
     {M : Type*} [AddCommGroup M] [Module R M] {N : Type*} [AddCommGroup N] [Module S N]
     (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
@@ -399,7 +280,7 @@ noncomputable def symPowAb (n : ℕ) (F : PresheafOfModules.{max w a} (O ⋙ for
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
     exact SymmetricAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -417,18 +298,14 @@ noncomputable instance symPowAbModule (n : ℕ)
     (Module ((O ⋙ forget₂ _ RingCat).obj X)
       (SymPow.symmetricPower n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)))
 
-/-- **The presheaf of sectionwise symmetric powers.** Its sections over `X` are
-`Sym^n_{O(X)}(F(X))`, the degree-`n` submodule of the symmetric algebra of `F(X)` over `O(X)`,
-and its restriction maps are the symmetric powers of the restriction maps of `F`, in the
-semilinear sense of `SymPow.symMapₛₗ`. -/
+/-- The presheaf of `n`-th symmetric powers of the sections of `F`. -/
 noncomputable def symPow (n : ℕ) (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat) :=
   PresheafOfModules.ofPresheaf (symPowAb n F) fun {_ _} _ r _ => Subtype.ext
     (SymmetricAlgebra.mapₛₗ_smul _ _ r _)
 
-/-- **The sectionwise identification.** The sections of `symPow n F` over `X` are the `n`-th
-symmetric power of the sections of `F` over `X`. The equivalence is the identity: the presheaf
-is defined sectionwise, and this records the identification in the form a consumer needs. -/
+/-- The sections of `symPow n F` over `X` are the `n`-th symmetric power of the sections of `F` over
+`X`. -/
 noncomputable def symPowSections (n : ℕ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) (X : Cᵒᵖ) :
     (symPow n F).obj X ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X]
@@ -444,10 +321,7 @@ theorem symPowSections_map (n : ℕ) (F : PresheafOfModules.{max w a} (O ⋙ for
       SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map f).hom (F.restrictₛₗ f)
         (symPowSections n F X x) := rfl
 
-/-- **The restriction maps of `symPow n F` on products of degree-one generators.** If a section
-of `symPow n F` over `X` is the product of the generators `s i`, its restriction to `Y` is the
-product of the generators `F.map f (s i)`. Since those products span (`SymPow.ext_of_prod_ι`),
-this determines the restriction maps. -/
+/-- The restriction maps of `symPow n F` on products of degree-one generators. -/
 theorem symPowSections_map_prod_ι (n : ℕ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (s : Fin n → F.obj X) (x : (symPow n F).obj X)
@@ -467,9 +341,8 @@ end PresheafOfModules
 
 namespace SymPow
 
-/-- Two semilinear maps out of the `n`-th symmetric power which agree on the products of `n`
-degree-one generators are equal: those products span the symmetric power, by
-`SymmetricAlgebra.symmetricPower_eq_span_prod_ι`. -/
+/-- Two semilinear maps out of the `n`-th symmetric power are equal if they agree on products of `n`
+generators. -/
 theorem ext_of_prod_ι {R S : Type*} [CommRing R] [CommRing S] {M : Type*} [AddCommGroup M]
     [Module R M] {N : Type*} [AddCommGroup N] [Module S N] {φ : R →+* S} {n : ℕ}
     {f g : SymPow.symmetricPower n R M →ₛₗ[φ] N}
@@ -509,8 +382,7 @@ variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (A : DCAG.GradedAlgebra Pc) {F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
   (gen : F ⟶ Pc 1)
 
-/-- The degree-one local sections in the image of a generator `F ⟶ Pc 1` commute pairwise. This
-is the presheaf-level form of `SheafOfModules.GradedAlgebra.PairwiseCommutes`. -/
+/-- The sections in the image of a generator `F ⟶ Pc 1` commute. -/
 def GenCommutes : Prop :=
   ∀ (X : Cᵒᵖ) (x y : F.obj X),
     (A.mul 1 1).app X (gen.app X x) (gen.app X y) =
@@ -555,20 +427,15 @@ theorem proj_incl (X : Cᵒᵖ) (i : ℤ) (x : (Pc i).obj X) : A.proj X i (A.inc
     ((O ⋙ forget₂ _ RingCat).obj X) i x
 
 /-- The ordered product of `n` degree-one local sections of a graded algebra, as a homogeneous
-section of degree `n`. The empty product is the algebra unit.
-
-The recursion multiplies on the right, so the degree of the result is `(n : ℤ) + 1`, which is
-*definitionally* `((n + 1 : ℕ) : ℤ)`. Multiplying on the left would give `1 + (n : ℤ)` and force
-a transport along `Int.add_comm` into every statement about the product. -/
+section of degree `n`. -/
 noncomputable def homogeneousProd (X : Cᵒᵖ) :
     (n : ℕ) → (Fin n → (Pc 1).obj X) → (Pc (n : ℤ)).obj X
   | 0, _ => A.one.eval X
   | n + 1, z =>
       (A.mul (n : ℤ) 1).app X (homogeneousProd X n fun i => z i.castSucc) (z (Fin.last n))
 
-/-- The ordered product of degree-one sections, read in the ungraded realization, is the product
-of their images. This characterizes `homogeneousProd`, since `DCAG.GradedAlgebra.incl` is
-injective. -/
+/-- The ordered product of degree-one sections, read in the ungraded realization, is the product of
+their images. -/
 theorem incl_homogeneousProd (X : Cᵒᵖ) (n : ℕ) (z : Fin n → (Pc 1).obj X) :
     A.incl (n : ℤ) (A.homogeneousProd X n z) = (List.ofFn fun i => A.incl 1 (z i)).prod := by
   induction n with
@@ -588,12 +455,11 @@ theorem homogeneousProd_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) (n : ℕ) (z : 
   induction n with
   | zero => exact PresheafOfModules.sections_property A.one f
   | succ n ih =>
-      change (Pc ((n : ℤ) + 1)).map f ((A.mul (n : ℤ) 1).app X _ _) = _
-      rw [(A.mul (n : ℤ) 1).naturality f, ih fun i => z i.castSucc]
-      rfl
+      exact ((A.mul (n : ℤ) 1).naturality f _ _).trans
+        (congrArg ((A.mul (n : ℤ) 1).app Y · _) (ih fun i => z i.castSucc))
 
-/-- **The comparison map on sections.** The `n`-th symmetric power of the sections of `F` over
-`X` maps to the degree-`n` sections of the graded algebra, by multiplying out the generators. -/
+/-- The map from the `n`-th symmetric power of the sections of `F` to the sections of degree `n` of
+a graded algebra. It multiplies the images of the generators. -/
 noncomputable def cmpSections (hc : A.GenCommutes gen) (n : ℕ) (X : Cᵒᵖ) :
     SymPow.symmetricPower n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) →ₗ[(O ⋙ forget₂ _
       RingCat).obj X] (Pc (n : ℤ)).obj X :=
@@ -610,8 +476,7 @@ theorem cmpSections_apply (hc : A.GenCommutes gen) (n : ℕ) (X : Cᵒᵖ)
     (x : SymPow.symmetricPower n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     A.cmpSections gen hc n X x = A.proj X (n : ℤ) (A.liftTotal gen hc X x) := rfl
 
-/-- **The comparison map on products of generators.** This is the equation that Tag 01CG states
-the comparison by, and by `SymPow.ext_of_prod_ι` it determines the map. -/
+/-- The map `cmpSections` sends a product of generators to the product of their images. -/
 theorem cmpSections_prod_ι (hc : A.GenCommutes gen) (n : ℕ) (X : Cᵒᵖ) (s : Fin n → F.obj X) :
     A.cmpSections gen hc n X
         ⟨∏ i : Fin n, SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) (s i),
@@ -657,10 +522,7 @@ namespace SheafOfModules.GradedAlgebra
 
 section Sheaf
 
-/-- The sheaf of rings underlying a presheaf of commutative rings which happens to be a sheaf.
-Writing the base this way, rather than as `sheafCompose J (forget₂ CommRingCat RingCat)`, keeps
-the underlying presheaf of rings *syntactically* `O ⋙ forget₂ CommRingCat RingCat`, which is
-what the sectionwise symmetric powers are built over. -/
+/-- The sheaf of rings underlying a presheaf of commutative rings which happens to be a sheaf. -/
 abbrev ringSheafOfIsSheaf {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {O : Cᵒᵖ ⥤ CommRingCat.{w}}
     (hO : Presheaf.IsSheaf J (O ⋙ forget₂ CommRingCat RingCat)) : Sheaf J RingCat.{w} :=

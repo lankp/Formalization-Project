@@ -2,13 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/SiteEquivalenceTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomSiteEquivalence
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
 
 /-!
 # Perfectness and pseudo-coherence along an equivalence of ringed sites
@@ -25,7 +28,7 @@ as mutually inverse equivalences, the data of Mathlib's
 
 Both statements are instances of the transfer engines
 `AlgebraicGeometry.RingedSite.isPerfect_mapDerivedCategory_of_hypotheses` and
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_mapDerivedCategory_of_hypotheses`, with the
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_mapDerivedCategory`, with the
 continuous functor `e`, the exact functor `ψ_*` (an equivalence) and, on the slice over an object
 `W` of `C`, the inverse of the equivalence of slices
 `DCAG.SheafOfModules.InternalHom.siteEquivModulesOver`.  The localization square
@@ -36,7 +39,7 @@ every object of `D` is isomorphic to one of them.
 
 The transported unit of each slice is identified with the unit by Mathlib's
 `SheafOfModules.unitToPushforwardObjUnit`, which is an isomorphism because `ψ` is
-(`DCAG.SheafOfModules.isIso_unitToPushforwardObjUnit`).
+(`SheafOfModules.isIso_unitToPushforwardObjUnit`).
 
 ## Main results
 
@@ -116,7 +119,7 @@ def pushforwardUnitIso [hψ : IsIso ψ] (W : Y.C) :
     (siteEquivModulesOver.{u, v, w, w} eqv φ ψ H₁ H₂ W).inverse.obj
         (SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O).over W)) ≅
       SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over (eqv.functor.obj W)) :=
-  haveI := DCAG.SheafOfModules.isIso_unitToPushforwardObjUnit (siteEquivPsiOver eqv ψ W)
+  haveI := SheafOfModules.isIso_unitToPushforwardObjUnit (siteEquivPsiOver eqv ψ W)
   (asIso (SheafOfModules.unitToPushforwardObjUnit
     (F := (Over.postEquiv W eqv).inverse) (siteEquivPsiOver eqv ψ W))).symm
 
@@ -203,7 +206,7 @@ theorem isPseudoCoherentFrom_pushforward_of_siteEquivalence
     haveI := preservesFiniteLimits_pushforward_of_siteEquivalence eqv φ ψ H₁ H₂
     haveI := preservesFiniteColimits_pushforward_of_siteEquivalence eqv φ ψ H₁ H₂
     X.IsPseudoCoherentFrom ((SheafOfModules.pushforward.{w} ψ).mapDerivedCategory.obj E) m :=
-  isPseudoCoherentFrom_mapDerivedCategory_of_hypotheses eqv.functor
+  isPseudoCoherentFrom_mapDerivedCategory eqv.functor
     (SheafOfModules.pushforward.{w} ψ)
     (fun W => (siteEquivModulesOver.{u, v, w, w} eqv φ ψ H₁ H₂ W).inverse)
     (pushforward_additive_of_siteEquivalence eqv ψ)

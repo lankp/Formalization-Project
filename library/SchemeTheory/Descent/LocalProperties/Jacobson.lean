@@ -2,63 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalProperties/Jacobson.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Topology.JacobsonSpace
-public import SchemeTheory.Descent.LocalProperties.Criterion
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.FaithfullyFlatModel
-public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
-public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
-public import Mathlib.RingTheory.IntegralClosure.GoingDown
 public import Preliminaries.CommutativeAlgebra.Jacobson.Constructions
-public import Preliminaries.Topology.Jacobson.OpenCover
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.LocalProperties.Criterion
 
 /-!
 # Being Jacobson is local in the fppf topology
 
-A scheme is Jacobson if and only if the members of an fppf covering family are Jacobson.
-
 ## Main results
 
-* `AlgebraicGeometry.isJacobsonRing_of_faithfullyFlat_quasiFinite` descends the Jacobson
-  property of rings along a faithfully flat quasi-finite algebra.
-* `AlgebraicGeometry.jacobsonSpace_isLocal_fppf` gives fppf locality of the Jacobson
-  property.
-
-## Implementation notes
-
-Being Jacobson is `JacobsonSpace` on the underlying topological space of the scheme.
-Ascent is the Jacobson property of the source of a morphism of locally finite type.
-Descent factors a faithfully flat algebra of finite presentation through a quasi-finite
-faithfully flat one; on the quasi-finite part the fibres of the map of spectra are finite,
-while the characterization of Stacks Tag 034J makes a non-Jacobson base produce an infinite
-fibre.
+* `AlgebraicGeometry.isJacobsonRing_of_faithfullyFlat_quasiFinite`: a ring with a faithfully flat,
+  quasi-finite algebra that is Jacobson is Jacobson.
+* `AlgebraicGeometry.jacobsonSpace_isLocal_fppf`: being Jacobson is local in the fppf topology.
 
 ## References
 
@@ -73,7 +34,19 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 0368.** The Jacobson property of rings descends along a
+/-- If `p` is the only prime over `p` that does not contain `f`, then all primes over `q`, a prime
+lying over `p`, that do not contain the image of `f` lie over `p`. -/
+private theorem vCapD_subset_preimage {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
+    (p : PrimeSpectrum A) (q : PrimeSpectrum B) {f : A}
+    (hq : Ideal.comap (algebraMap A B) q.asIdeal = p.asIdeal) (hp : closureInterBasicOpen p f = {p})
+      :
+    closureInterBasicOpen q (algebraMap A B f) ⊆ PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p} := by
+  intro r hr
+  have hrp : PrimeSpectrum.comap (algebraMap A B) r ∈ closureInterBasicOpen p f :=
+    ⟨hq ▸ Ideal.comap_mono hr.1, hr.2⟩
+  rwa [hp] at hrp
+
+/-- The Jacobson property of rings descends along a
 faithfully flat quasi-finite algebra. -/
 theorem isJacobsonRing_of_faithfullyFlat_quasiFinite {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] [Module.FaithfullyFlat A B] [Algebra.QuasiFinite A B]
@@ -81,7 +54,7 @@ theorem isJacobsonRing_of_faithfullyFlat_quasiFinite {A B : Type*} [CommRing A] 
   classical
   by_contra hA
   obtain ⟨p, f, hp, hf, hsingleton, -⟩ :=
-    exists_prime_vCapD_singleton_isField_of_not_isJacobsonRing hA
+    exists_isField_localization_of_not_isJacobsonRing hA
   obtain ⟨m, hm, hpm⟩ := p.asIdeal.exists_le_maximal p.isPrime.ne_top
   have : p.asIdeal.IsPrime := p.isPrime
   have : m.IsPrime := hm.isPrime
@@ -100,37 +73,26 @@ theorem isJacobsonRing_of_faithfullyFlat_quasiFinite {A B : Type*} [CommRing A] 
     have hpeq : p.asIdeal = m := by rw [← hqcontract, hqeq, hm'ideal]
     exact hp (hpeq ▸ hm)
   have hfB : algebraMap A B f ∉ q := by rwa [← hqcontract, Ideal.mem_comap] at hf
-  have hsubset : vCapD q' (algebraMap A B f) ⊆
-      PrimeSpectrum.comap (algebraMap A B) ⁻¹' {p} := by
-    intro r hr
-    change q ≤ r.asIdeal ∧ algebraMap A B f ∉ r.asIdeal at hr
-    have hp_le : p.asIdeal ≤ Ideal.comap (algebraMap A B) r.asIdeal := by
-      rw [← hqcontract]
-      exact Ideal.comap_mono hr.1
-    have hf_not : f ∉ Ideal.comap (algebraMap A B) r.asIdeal := by
-      simpa [Ideal.mem_comap] using hr.2
-    have hrp : PrimeSpectrum.comap (algebraMap A B) r ∈ vCapD p f := ⟨hp_le, hf_not⟩
-    rwa [hsingleton, Set.mem_singleton_iff] at hrp
   exact (Algebra.QuasiFinite.finite_comap_preimage_singleton (R := A) (S := B) p).not_infinite
-    ((vCapD_infinite_of_isJacobsonRing hB q' (algebraMap A B f) hqnotmax hfB).mono hsubset)
+    ((infinite_closureInterBasicOpen hB q' (algebraMap A B f) hqnotmax hfB).mono
+      (vCapD_subset_preimage p q' hqcontract hsingleton))
 
 private instance jacobsonSpace_isClosedUnderIsomorphisms :
-    ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} => JacobsonSpace X) where
+    ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} ↦ JacobsonSpace X) where
   of_iso {X _Y} e hX :=
     have : JacobsonSpace X := hX
     JacobsonSpace.of_isClosedEmbedding (Scheme.homeoOfIso e.symm).isClosedEmbedding
 
 private instance jacobsonSpace_isLocal_zariski :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => JacobsonSpace X)
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ JacobsonSpace X)
       Scheme.zariskiPrecoverage :=
   isLocal_zariskiPrecoverage_of_openCover _
-    (fun {X} U hX =>
+    (fun {X} U hX ↦
       have : JacobsonSpace X := hX
       JacobsonSpace.of_isOpenEmbedding (X := U.toScheme) U.ι.isOpenEmbedding)
-    fun _ hU h => (jacobsonSpace_iff_of_isOpenCover hU).mpr h
+    fun _ hU h ↦ (TopologicalSpace.IsOpenCover.jacobsonSpace_iff hU).mpr h
 
 /-- The ring of global sections of an affine Jacobson scheme is a Jacobson ring. -/
-@[ega "IV 10.4.2" "special case"]
 private theorem isJacobsonRing_of_jacobsonSpace {X : Scheme.{u}} [IsAffine X]
     (hX : JacobsonSpace X) : IsJacobsonRing Γ(X, ⊤) :=
   have : JacobsonSpace X := hX
@@ -138,19 +100,18 @@ private theorem isJacobsonRing_of_jacobsonSpace {X : Scheme.{u}} [IsAffine X]
     (JacobsonSpace.of_isClosedEmbedding X.isoSpec.hom.homeomorph.symm.isClosedEmbedding)
 
 /-- An affine scheme whose ring of global sections is Jacobson is Jacobson. -/
-@[ega "IV 10.4.2" "special case"]
 private theorem jacobsonSpace_of_isJacobsonRing {X : Scheme.{u}} [IsAffine X]
     (hX : IsJacobsonRing Γ(X, ⊤)) : JacobsonSpace X :=
   have : JacobsonSpace (PrimeSpectrum Γ(X, ⊤)) :=
     PrimeSpectrum.isJacobsonRing_iff_jacobsonSpace.mp hX
   JacobsonSpace.of_isClosedEmbedding X.isoSpec.hom.homeomorph.isClosedEmbedding
 
-/-- **Stacks Project, Tag 0368.** Being Jacobson is local for fppf coverings of schemes. -/
+/-- Being Jacobson is local for fppf coverings of schemes. -/
 @[stacks 0368]
 instance jacobsonSpace_isLocal_fppf :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => JacobsonSpace X)
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ JacobsonSpace X)
       Scheme.fppfPrecoverage := by
-  refine isLocal_fppfPrecoverage_of_affine (fun X : Scheme.{u} => JacobsonSpace X) ?_ ?_
+  refine isLocal_fppfPrecoverage_of_affine (fun X : Scheme.{u} ↦ JacobsonSpace X) ?_ ?_
   · intro X S _ _ f _ hfp hSjac
     have : JacobsonSpace S := hSjac
     have : LocallyOfFinitePresentation f := hfp.locallyOfFinitePresentation

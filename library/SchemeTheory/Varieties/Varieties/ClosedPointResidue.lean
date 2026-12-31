@@ -2,14 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Varieties/ClosedPointResidue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.SetTheory.Cardinal.Order
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basis
+public import Mathlib.LinearAlgebra.TensorAlgebra.Basis
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.JacobsonSpace
 public import Preliminaries.CommutativeAlgebra.Jacobson.Nullstellensatz
 public import Preliminaries.SetTheory.Basic
 public import Preliminaries.Tags.StacksAttribute
@@ -17,34 +51,30 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Residue fields of closed points after a large field extension
 
-Let `X` be a scheme over a field `k`.  After base change to an extension field `K` of
-sufficiently large cardinality, the residue field of every closed point of `X_K` is algebraic
-over `K`.  The cardinal threshold is the size of `X` in the sense of Stacks Section 000H.
+Let `X` be a scheme over a field `k`. After base change to an extension field `K` of sufficiently
+large cardinality, the residue field of every closed point of `X_K` is algebraic over `K`. It is
+enough that the cardinality of `K` exceeds the size of `X`.
 
 ## Main definitions
 
-* `residueAlgebraMap g y`: the canonical `K`-algebra structure map on the residue field at a
-  point `y` of a scheme over `Spec K`.
-* `IsAlgebraicResidue g y`: the predicate that this makes the residue field algebraic over `K`.
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.residueAlgebraMap`: the canonical map from `K` to the
+  residue field at a point of a scheme over `Spec K`.
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.IsAlgebraicResidue`: the residue field at a point is
+  algebraic over `K`.
 
 ## Main results
 
-* `exists_cardinal_isAlgebraic_residueField_of_mem_closedPoints_baseChange` is Tag 0479: a
-  cardinal bound beyond which every closed point of the base change has algebraic residue
-  field.
-* `isAlgebraicResidue_pullback_fst` is the affine case, deduced from the ring-theoretic
-  Tag 046V (`Algebra.isAlgebraic_tensorProduct_quotient_of_card_lt`) through `pullbackSpecIso`.
-* `isAlgebraicResidue_pullback_opens` is the case of an affine open of `X`, and
-  `isoSpec_hom_comp_specMap` records that `V ≅ Spec Γ(X, V)` is a morphism over `Spec k`.
-
-## Implementation notes
-
-The base change is the categorical pullback along `Spec K ⟶ Spec k`, and the `K`-algebra
-structure on a residue field is the one induced by the second projection together with the
-standard identification of the residue field of the unique point of `Spec K` with `K`.  Since
-`residueAlgebraMap` is functorial (`residueAlgebraMap_comp`) and an open immersion induces an
-isomorphism of residue fields, algebraicity may be checked on any member of an open cover;
-this is what reduces the general statement to the affine one.
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.isAlgebraicResidue_pullback_fst`: the affine case,
+  which follows from [Stacks, Tag 046V].
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.isAlgebraicResidue_pullback_opens`: the case of an
+  affine open of `X`.
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.isAlgebraicResidue_of_mem_closedPoints_of_size_lt`: the
+  statement for `K` of cardinality greater than the size of `X`.
+* `DCAG.AlgebraicGeometry.ClosedPointResidue.exists_isAlgebraicResidue_of_mem_closedPoints`: there
+  is a cardinal such that the statement holds for all `K` of at least this cardinality.
+* The theorem
+  `exists_cardinal_isAlgebraic_residueField_of_mem_closedPoints_baseChange` in the same namespace:
+  [Stacks, Tag 0479], with the algebra structure on the residue field written out.
 
 ## References
 
@@ -61,25 +91,23 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.ClosedPointResidue
 
-/-- The canonical structure map making the residue field of a point of a `K`-scheme a
-`K`-algebra: it is the composition of the identification of `K` with the residue field of the
-unique point of `Spec K` with the induced map of residue fields. -/
+/-- The canonical homomorphism `K ⟶ κ(y)` to the residue field of a point `y` of a scheme over a
+field `K`: the identification of `K` with the residue field of `Spec K` followed by the map of
+residue fields. -/
 noncomputable def residueAlgebraMap {K : Type u} [Field K] {Y : Scheme.{u}}
     (g : Y ⟶ Spec (.of K)) (y : Y) : CommRingCat.of K ⟶ Y.residueField y :=
   letI : (g y).asIdeal.IsPrime := (g y).isPrime
   CommRingCat.ofHom (algebraMap K (g y).asIdeal.ResidueField) ≫
     (Scheme.Spec.residueFieldIso (.of K) (g y)).inv ≫ g.residueFieldMap y
 
-/-- The residue field at `y` is algebraic over `K` for the canonical `K`-algebra structure
-of `residueAlgebraMap`. -/
+/-- The residue field `κ(y)` of a point `y` of a scheme over a field `K` is algebraic over `K`. -/
 def IsAlgebraicResidue {K : Type u} [Field K] {Y : Scheme.{u}}
     (g : Y ⟶ Spec (.of K)) (y : Y) : Prop :=
   letI := (residueAlgebraMap g y).hom.toAlgebra
   Algebra.IsAlgebraic K (Y.residueField y)
 
-/-- For a morphism `e : Z ⟶ Y` of schemes and `g : Y ⟶ Spec K`, the `K`-algebra structure map
-on the residue field of `Z` at `z` is that of `Y` at `e z` followed by the induced map of residue
-fields. -/
+/-- Let `e : Z ⟶ Y` be a morphism of schemes over a field `K` and `z` a point of `Z`. The canonical
+homomorphism `K ⟶ κ(z)` is `K ⟶ κ(e z)` followed by the map of residue fields induced by `e`. -/
 lemma residueAlgebraMap_comp {K : Type u} [Field K] {Y Z : Scheme.{u}}
     (g : Y ⟶ Spec (.of K)) (e : Z ⟶ Y) (z : Z) :
     residueAlgebraMap (e ≫ g) z =
@@ -101,7 +129,7 @@ private lemma isAlgebraic_iff_of_comp_eq {K : Type u} [Field K] {A B : CommRingC
     Algebra.IsAlgebraic K A ↔ Algebra.IsAlgebraic K B := by
   let _ := g.hom.toAlgebra
   have hcomm : ∀ x : K, e.commRingCatIsoToRingEquiv (algebraMap K A x) = algebraMap K B x :=
-    fun x => congrArg (fun ψ : CommRingCat.of K ⟶ B => ψ.hom x) h
+    fun x ↦ congrArg (fun ψ : CommRingCat.of K ⟶ B ↦ ψ.hom x) h
   exact (AlgEquiv.ofRingEquiv hcomm).isAlgebraic_iff
 
 /-- The image of a closed point under an isomorphism of schemes is closed. -/
@@ -110,8 +138,9 @@ private lemma isClosed_singleton_hom_apply {X Y : Scheme.{u}} (e : X ≅ Y) {x :
   simpa using (e.hom.homeomorph.isClosedEmbedding.isClosed_iff_image_isClosed
     (s := ({x} : Set _))).mp hx
 
-/-- Algebraicity of residue fields transfers along a morphism of `K`-schemes which induces an
-isomorphism of residue fields at the point in question. -/
+/-- Let `e : Z ⟶ Y` be a morphism of schemes over a field `K` which induces an isomorphism of
+residue fields at a point `z` of `Z`. The residue field at `z` is algebraic over `K` if and only if
+the one at `e z` is. -/
 lemma isAlgebraicResidue_comp_iff {K : Type u} [Field K] {Y Z : Scheme.{u}}
     (g : Y ⟶ Spec (.of K)) (e : Z ⟶ Y) (z : Z) [IsIso (e.residueFieldMap z)] :
     IsAlgebraicResidue (e ≫ g) z ↔ IsAlgebraicResidue g (e z) := by
@@ -119,7 +148,9 @@ lemma isAlgebraicResidue_comp_iff {K : Type u} [Field K] {Y Z : Scheme.{u}}
   exact (isAlgebraic_iff_of_comp_eq _ (asIso (e.residueFieldMap z))
     (residueAlgebraMap_comp g e z).symm).symm
 
-/-- Algebraicity of residue fields is invariant under an isomorphism of `K`-schemes. -/
+/-- Let `Y` and `Z` be schemes over a field `K` and `e : Z ⟶ Y` a morphism over `K` which induces an
+isomorphism of residue fields at a point `z` of `Z`. The residue field at `z` is algebraic over `K`
+if and only if the one at `e z` is. -/
 lemma isAlgebraicResidue_iff_of_comp_eq {K : Type u} [Field K] {Y Z : Scheme.{u}}
     (gY : Y ⟶ Spec (.of K)) (gZ : Z ⟶ Spec (.of K)) (e : Z ⟶ Y)
     (he : e ≫ gY = gZ) (z : Z) [IsIso (e.residueFieldMap z)] :
@@ -127,9 +158,9 @@ lemma isAlgebraicResidue_iff_of_comp_eq {K : Type u} [Field K] {Y Z : Scheme.{u}
   subst he
   exact isAlgebraicResidue_comp_iff gY e z
 
-/-- For a `K`-algebra `T`, the canonical `K`-algebra structure on the scheme-theoretic residue
-field of `Spec T` at `q` agrees, through `Scheme.Spec.residueFieldIso`, with the `K`-algebra
-structure of the residue field of the prime `q`. -/
+/-- Let `T` be an algebra over a field `K` and `q` a prime of `T`. The canonical homomorphism from
+`K` to the residue field of the scheme `Spec T` at `q` is the structure map of the residue field of
+the prime `q`, up to the identification of the two residue fields. -/
 lemma residueAlgebraMap_specMap (K T : Type u) [Field K] [CommRing T] [Algebra K T]
     (q : Spec (CommRingCat.of T)) [q.asIdeal.IsPrime] :
     residueAlgebraMap (Spec.map (CommRingCat.ofHom (algebraMap K T))) q =
@@ -137,40 +168,33 @@ lemma residueAlgebraMap_specMap (K T : Type u) [Field K] [CommRing T] [Algebra K
         (Scheme.Spec.residueFieldIso (CommRingCat.of T) q).inv := by
   let φ : CommRingCat.of K ⟶ CommRingCat.of T := CommRingCat.ofHom (algebraMap K T)
   let b : Spec (CommRingCat.of T) ⟶ Spec (CommRingCat.of K) := Spec.map φ
-  let p : Spec (CommRingCat.of K) := b q
-  let _ : p.asIdeal.IsPrime := p.isPrime
+  let _ : (b q).asIdeal.IsPrime := (b q).isPrime
   calc residueAlgebraMap b q
       = (Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫
-          (Spec (CommRingCat.of K)).presheaf.germ ⊤ p (by simp) ≫
-          (Spec (CommRingCat.of K)).residue p ≫ b.residueFieldMap q :=
-        congrArg (fun z => z ≫ b.residueFieldMap q)
-          (Scheme.Spec.algebraMap_residueFieldIso_inv (CommRingCat.of K) p)
-    _ = (Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫
-          (Spec (CommRingCat.of K)).presheaf.germ ⊤ p (by simp) ≫
-          b.stalkMap q ≫ (Spec (CommRingCat.of T)).residue q := by
-        rw [Scheme.residue_residueFieldMap]
+          (Spec (CommRingCat.of K)).presheaf.germ ⊤ (b q) (by simp) ≫
+          (Spec (CommRingCat.of K)).residue (b q) ≫ b.residueFieldMap q :=
+        congrArg (· ≫ b.residueFieldMap q)
+          (Scheme.Spec.algebraMap_residueFieldIso_inv (CommRingCat.of K) (b q))
     _ = (Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ b.appTop ≫
           (Spec (CommRingCat.of T)).presheaf.germ ⊤ q (by simp) ≫
           (Spec (CommRingCat.of T)).residue q := by
-        rw [Scheme.Hom.germ_stalkMap_assoc]
+        rw [Scheme.residue_residueFieldMap, Scheme.Hom.germ_stalkMap_assoc]
         simp
     _ = φ ≫ (Scheme.ΓSpecIso (CommRingCat.of T)).inv ≫
           (Spec (CommRingCat.of T)).presheaf.germ ⊤ q (by simp) ≫
           (Spec (CommRingCat.of T)).residue q :=
-        congrArg (fun z => z ≫ (Spec (CommRingCat.of T)).presheaf.germ ⊤ q (by simp) ≫
+        congrArg (· ≫ (Spec (CommRingCat.of T)).presheaf.germ ⊤ q (by simp) ≫
             (Spec (CommRingCat.of T)).residue q)
           (Scheme.ΓSpecIso_inv_naturality φ).symm
     _ = φ ≫ (CommRingCat.ofHom (algebraMap T q.asIdeal.ResidueField) ≫
           (Scheme.Spec.residueFieldIso (CommRingCat.of T) q).inv) :=
-        congrArg (fun z => φ ≫ z)
-          (Scheme.Spec.algebraMap_residueFieldIso_inv (CommRingCat.of T) q).symm
-    _ = CommRingCat.ofHom (algebraMap K q.asIdeal.ResidueField) ≫
-          (Scheme.Spec.residueFieldIso (CommRingCat.of T) q).inv := by
+        congrArg (φ ≫ ·) (Scheme.Spec.algebraMap_residueFieldIso_inv (CommRingCat.of T) q).symm
+    _ = _ := by
         rw [IsScalarTower.algebraMap_eq K T q.asIdeal.ResidueField, CommRingCat.ofHom_comp]
         exact (Category.assoc φ _ _).symm
 
-/-- For a `K`-algebra `T` with `K` a field, algebraicity of the residue field of a prime of `T`
-over `K` gives algebraicity of the scheme-theoretic residue field of `Spec T` at that point. -/
+/-- Let `T` be an algebra over a field `K` and `q` a prime of `T`. If the residue field of the prime
+`q` is algebraic over `K`, then so is the residue field of the scheme `Spec T` at `q`. -/
 lemma isAlgebraicResidue_specMap (K T : Type u) [Field K] [CommRing T] [Algebra K T]
     (q : Spec (CommRingCat.of T)) [q.asIdeal.IsPrime]
     (h : Algebra.IsAlgebraic K q.asIdeal.ResidueField) :
@@ -180,8 +204,9 @@ lemma isAlgebraicResidue_specMap (K T : Type u) [Field K] [CommRing T] [Algebra 
   let ρ := Scheme.Spec.residueFieldIso (CommRingCat.of T) q
   exact (isAlgebraic_iff_of_comp_eq _ ρ.symm (residueAlgebraMap_specMap K T q).symm).mp h
 
-/-- **Stacks 046V, scheme form.** If `#R < #K`, every closed point of
-`Spec K ×_{Spec k} Spec R` has residue field algebraic over `K`. -/
+/-- Let `R` be an algebra over a field `k` and `K / k` an extension of fields with `#R < #K`. The
+residue field of every closed point of `Spec K ×_{Spec k} Spec R` is algebraic over `K`. This is
+[Stacks, Tag 046V] for schemes. -/
 lemma isAlgebraicResidue_pullback_fst (k K R : Type u) [Field k] [Field K] [Algebra k K]
     [CommRing R] [Algebra k R] (hcard : Cardinal.mk R < Cardinal.mk K)
     (x : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k K)))
@@ -231,13 +256,14 @@ lemma isoSpec_hom_comp_specMap {k : Type u} [Field k] {X : Scheme.{u}}
         Spec.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv
       = Scheme.Hom.resLE f ⊤ V hle ≫ (⊤ : (Spec (CommRingCat.of k)).Opens).toSpecΓ ≫
           Spec.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv :=
-        congrArg (fun q => q ≫ Spec.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv) hnat
+        congrArg (fun q ↦ q ≫ Spec.map (Scheme.ΓSpecIso (CommRingCat.of k)).inv) hnat
     _ = Scheme.Hom.resLE f ⊤ V hle ≫ (⊤ : (Spec (CommRingCat.of k)).Opens).ι :=
-        congrArg (fun q => Scheme.Hom.resLE f ⊤ V hle ≫ q) htop
+        congrArg (fun q ↦ Scheme.Hom.resLE f ⊤ V hle ≫ q) htop
     _ = V.ι ≫ f := by simp
 
-/-- Over a sufficiently large field extension, every closed point of the base change of an
-affine open of a `k`-scheme has residue field algebraic over `K`. -/
+/-- Let `V` be an affine open of a scheme `X` over a field `k` and `K / k` an extension of fields
+with `#Γ(X, V) < #K`. The residue field of every closed point of the base change of `V` to `K` is
+algebraic over `K`. -/
 lemma isAlgebraicResidue_pullback_opens {k K : Type u} [Field k] [Field K] [Algebra k K]
     {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of k)) {V : X.Opens} (hV : IsAffineOpen V)
     (hcard : Cardinal.mk Γ(X, V) < Cardinal.mk K)
@@ -245,22 +271,14 @@ lemma isAlgebraicResidue_pullback_opens {k K : Type u} [Field k] [Field K] [Alge
     (hy : IsClosed ({y} : Set _)) :
     IsAlgebraicResidue
       (pullback.snd (V.ι ≫ f) (Spec.map (CommRingCat.ofHom (algebraMap k K)))) y := by
-  let R : Type u := Γ(X, V)
   have hle : V ≤ f ⁻¹ᵁ (⊤ : (Spec (CommRingCat.of k)).Opens) := by simp
-  let _ : Algebra k R :=
+  let _ : Algebra k Γ(X, V) :=
     ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ f.appLE ⊤ V hle).hom.toAlgebra
   let σ : Spec (CommRingCat.of K) ⟶ Spec (CommRingCat.of k) :=
     Spec.map (CommRingCat.ofHom (algebraMap k K))
-  let fR : Spec (CommRingCat.of R) ⟶ Spec (CommRingCat.of k) :=
-    Spec.map (CommRingCat.ofHom (algebraMap k R))
-  have hα : CommRingCat.ofHom (algebraMap k R) =
-      (Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ f.appLE ⊤ V hle := by
-    ext a
-    rfl
-  have hfV : hV.isoSpec.hom ≫ fR = V.ι ≫ f := by
-    rw [show fR = Spec.map ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ f.appLE ⊤ V hle) from
-      congrArg Spec.map hα]
-    exact isoSpec_hom_comp_specMap f hV hle
+  let fR : Spec (CommRingCat.of Γ(X, V)) ⟶ Spec (CommRingCat.of k) :=
+    Spec.map (CommRingCat.ofHom (algebraMap k Γ(X, V)))
+  have hfV : hV.isoSpec.hom ≫ fR = V.ι ≫ f := isoSpec_hom_comp_specMap f hV hle
   have hY : IsPullback (pullback.fst (V.ι ≫ f) σ ≫ hV.isoSpec.hom)
       (pullback.snd (V.ι ≫ f) σ) fR σ :=
     (IsPullback.of_hasPullback (V.ι ≫ f) σ).of_iso (Iso.refl _) hV.isoSpec (Iso.refl _)
@@ -275,12 +293,11 @@ lemma isAlgebraicResidue_pullback_opens {k K : Type u} [Field k] [Field K] [Alge
       _ = pullback.snd (V.ι ≫ f) σ :=
           IsPullback.isoIsPullback_hom_snd _ _ hY (IsPullback.of_hasPullback fR σ)
   exact (isAlgebraicResidue_iff_of_comp_eq _ _ e₁.hom hsnd y).mpr
-    (isAlgebraicResidue_pullback_fst k K R hcard _ (isClosed_singleton_hom_apply e₁ hy))
+    (isAlgebraicResidue_pullback_fst k K Γ(X, V) hcard _ (isClosed_singleton_hom_apply e₁ hy))
 
-/-- **Closed points of a base change to a field larger than the scheme have algebraic residue
-fields.** Let `X` be a scheme over a field `k` and `K/k` an extension with `#K` above the size of
-`X`. Then the residue field of every closed point of `X_K` is algebraic over `K`: a closed point
-lies in the base change of an affine open of `X`, whose ring of sections is smaller than `K`. -/
+/-- Let `X` be a scheme over a field `k` and `K / k` an extension of fields whose cardinality is
+greater than the size of `X`. The residue field of every closed point of `X_K` is algebraic over
+`K`. -/
 theorem isAlgebraicResidue_of_mem_closedPoints_of_size_lt
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k))
     (K : Type u) [Field K] [Algebra k K] (hK : X.size < Cardinal.mk K)
@@ -290,7 +307,7 @@ theorem isAlgebraicResidue_of_mem_closedPoints_of_size_lt
     IsAlgebraicResidue (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) x := by
   let σ : Spec (CommRingCat.of K) ⟶ Spec (CommRingCat.of k) :=
     Spec.map (CommRingCat.ofHom (algebraMap k K))
-  let 𝒰 : X.OpenCover := X.openCoverOfIsOpenCover (fun V : X.affineOpens => (V : X.Opens))
+  let 𝒰 : X.OpenCover := X.openCoverOfIsOpenCover (fun V : X.affineOpens ↦ (V : X.Opens))
     (iSup_affineOpens_eq_top X)
   let 𝒱 : (pullback f σ).OpenCover := Scheme.Pullback.openCoverOfLeft 𝒰 f σ
   obtain ⟨V, y₀, hy₀⟩ := 𝒱.exists_eq x
@@ -314,9 +331,9 @@ theorem isAlgebraicResidue_of_mem_closedPoints_of_size_lt
     (isAlgebraicResidue_pullback_opens f W.2 hcard y hyclosed)
   rwa [hjy] at h
 
-/-- **Stacks Project, Tag 0479.** For every scheme over a field, after extending the field to one
-of sufficiently large cardinality, the residue field of every closed point of the base change is
-algebraic over the extended field. -/
+/-- For every scheme `X` over a field `k` there is a cardinal `κ` such that, for every extension
+field `K` of `k` with `#K ≥ κ`, the residue field of every closed point of `X_K` is algebraic over
+`K`. -/
 theorem exists_isAlgebraicResidue_of_mem_closedPoints
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k)) :
     ∃ κ : Cardinal.{u}, ∀ (K : Type u) [Field K] [Algebra k K], κ ≤ Cardinal.mk K →
@@ -325,13 +342,13 @@ theorem exists_isAlgebraicResidue_of_mem_closedPoints
             (pullback f (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme.{u}) →
           IsAlgebraicResidue
             (pullback.snd f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) x :=
-  ⟨Order.succ X.size, fun K _ _ hK =>
+  ⟨Order.succ X.size, fun K _ _ hK ↦
     isAlgebraicResidue_of_mem_closedPoints_of_size_lt k X f K
       (lt_of_lt_of_le (Order.lt_succ X.size) hK)⟩
 
-/-- For every scheme over a field, after extending the field to one of sufficiently large
-cardinality, the residue field of every closed point of the base change is algebraic over the
-extended field. -/
+/-- **[Stacks, Tag 0479]** For every scheme `X` over a field `k` there is a cardinal `κ` such that,
+for every extension field `K` of `k` with `#K ≥ κ`, the residue field of every closed point of `X_K`
+is algebraic over `K`, for the canonical homomorphism from `K` to the residue field. -/
 @[stacks 0479 "closed_point_residue_algebraic"]
 theorem exists_cardinal_isAlgebraic_residueField_of_mem_closedPoints_baseChange
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) :
@@ -350,5 +367,3 @@ theorem exists_cardinal_isAlgebraic_residueField_of_mem_closedPoints_baseChange
   exists_isAlgebraicResidue_of_mem_closedPoints k X f
 
 end DCAG.AlgebraicGeometry.ClosedPointResidue
-
-end

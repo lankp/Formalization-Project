@@ -2,53 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProEtale/Cohomology/MateCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import Mathlib.CategoryTheory.Adjunction.Restrict
 public import SchemeTheory.TopologiesOnSchemes.Etale.BaseChangeCommutation
 
 /-!
-# Coherence of the mates correspondence
+# Mates of squares of adjunctions
 
-The mates correspondence `CategoryTheory.mateEquiv` turns a 2-square of functors whose horizontal
-sides are left adjoints into a 2-square whose horizontal sides are the corresponding right
-adjoints. This file records three coherence statements about it.
-
-The first is a computation: for a cartesian square, the mate of the square of post-composition
-functors on slices (`CategoryTheory.overMapCommSquare`) with respect to the adjunctions
-`CategoryTheory.Over.mapPullbackAdj` along the vertical arrows is the inverse of
-`CategoryTheory.overPullbackBaseChangeIso`.
-
-The other two say that taking mates commutes with two ways of producing adjunctions:
-restriction of an adjunction along fully faithful inclusions
-(`CategoryTheory.Adjunction.restrictFullyFaithful`), and the pushforward of an adjunction between
-continuous functors of sites to the categories of sheaves
-(`CategoryTheory.Adjunction.sheafPushforwardContinuous`).
+The mates correspondence `CategoryTheory.mateEquiv` takes a 2-square whose sides are left adjoints
+to one whose sides are the right adjoints. This file computes mates for slice categories, for
+categories of sheaves and for restrictions of adjunctions.
 
 ## Main definitions
 
-* `CategoryTheory.overMapCommSquare`: for a commuting square, the square of post-composition
-  functors on slices.
+* `CategoryTheory.overMapCommSquare`: the square of composition functors on slice categories that a
+  commutative square defines.
 
 ## Main results
 
-* `CategoryTheory.mateEquiv_overMapCommSquare`: for a cartesian square, the mate of
-  `CategoryTheory.overMapCommSquare` with respect to the adjunctions
-  `CategoryTheory.Over.mapPullbackAdj` along the vertical arrows is the inverse of
-  `CategoryTheory.overPullbackBaseChangeIso`.
-* `CategoryTheory.mateEquiv_sheafPushforwardContinuousNatTrans`: taking mates commutes with
-  `CategoryTheory.Adjunction.sheafPushforwardContinuous`.
-* `CategoryTheory.mateEquiv_restrictFullyFaithful_app`: taking mates commutes with
-  `CategoryTheory.Adjunction.restrictFullyFaithful`, in the sense that the two mates agree after
-  transport along the given commutation isomorphisms.
-* `CategoryTheory.Adjunction.map_comm_restrictFullyFaithful_counit`: the transposed form of
-  `CategoryTheory.Adjunction.map_restrictFullyFaithful_counit_app`.
-* `CategoryTheory.comp_comp_eq_comp_comp_of_eq_id` and
-  `CategoryTheory.isIso_of_comp_comp_eq_comp_comp`: an equation, and an invertibility
-  statement, between composites whose outer factors are identities.
+* `CategoryTheory.mateEquiv_overMapCommSquare`: for a cartesian square, its mate is the inverse of
+  the base change isomorphism.
+* `CategoryTheory.mateEquiv_sheafPushforwardContinuousNatTrans`: mates commute with the passage from
+  continuous functors to categories of sheaves.
+* `CategoryTheory.mateEquiv_restrictFullyFaithful_app`: mates commute with the restriction of
+  adjunctions along fully faithful functors.
 
 ## References
 
@@ -61,8 +41,7 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory
 
-/-- An equality of morphisms, composed on each side with two morphisms that are identities: if
-`a = b` and `u = 𝟙 X`, `u' = 𝟙 X`, `v = 𝟙 Y`, `v' = 𝟙 Y`, then `u ≫ u' ≫ a = b ≫ v ≫ v'`. -/
+/-- If `a = b` and `u`, `u'`, `v`, `v'` are identities, then `u ≫ u' ≫ a = b ≫ v ≫ v'`. -/
 theorem comp_comp_eq_comp_comp_of_eq_id {C : Type*} [Category C] {X Y : C}
     {u u' : X ⟶ X} {v v' : Y ⟶ Y} {a b : X ⟶ Y} (hab : a = b)
     (hu : u = 𝟙 X) (hu' : u' = 𝟙 X) (hv : v = 𝟙 Y) (hv' : v' = 𝟙 Y) :
@@ -74,13 +53,13 @@ section OverBeckChevalley
 variable {C : Type*} [Category C] [Limits.HasPullbacks C] {T' T S' S : C}
   (g' : T' ⟶ T) (f' : T' ⟶ S') (f : T ⟶ S) (g : S' ⟶ S) (hw : g' ≫ f = f' ≫ g)
 
-/-- For a commuting square `g' ≫ f = f' ≫ g`, the two composites of post-composition functors
-on slices agree: both are post-composition with the diagonal of the square. -/
+/-- For a commutative square `g' ≫ f = f' ≫ g`, the isomorphism `f_! ∘ g'_! ≅ g_! ∘ f'_!` of
+functors on slice categories, where `f_!` is composition with `f`. -/
 def overMapCommSquare : Over.map g' ⋙ Over.map f ≅ Over.map f' ⋙ Over.map g :=
   (Over.mapComp g' f).symm ≪≫ eqToIso (congrArg Over.map hw) ≪≫ Over.mapComp f' g
 
-/-- For a cartesian square, the mate of `CategoryTheory.overMapCommSquare` with respect to the
-adjunctions `CategoryTheory.Over.mapPullbackAdj` along the two vertical arrows is the inverse of
+/-- For a cartesian square, the mate of `f_! ∘ g'_! ≅ g_! ∘ f'_!` for the adjunctions `f_! ⊣ f^*`
+and `f'_! ⊣ f'^*` is the inverse of the base change isomorphism
 `CategoryTheory.overPullbackBaseChangeIso`. -/
 theorem mateEquiv_overMapCommSquare (h : IsPullback g' f' f g) :
     mateEquiv (Over.mapPullbackAdj f') (Over.mapPullbackAdj f)
@@ -109,11 +88,9 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] {C₂ : Type u₂} [Category.
   [L₂.IsContinuous J₃ J₄] [R₂.IsContinuous J₄ J₃]
   [G.IsContinuous J₁ J₃] [H.IsContinuous J₂ J₄]
 
-/-- Taking mates commutes with pushforward to sheaves. Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be
-adjunctions between sites, all four functors being continuous, and let `G`, `H` be continuous
-functors forming a 2-square `α` with `L₁` and `L₂`. Pushing forward to sheaves reverses all four
-sides of the square, and the mate of the pushed-forward square is the pushforward of the mate
-of `α`. -/
+/-- Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be adjunctions of continuous functors between sites, and let `α` be
+a 2-square with sides `L₁`, `L₂` and continuous functors `G`, `H`. The mate of the square that `α`
+induces on categories of sheaves is the square that the mate of `α` induces. -/
 theorem mateEquiv_sheafPushforwardContinuousNatTrans (α : TwoSquare G L₁ L₂ H) :
     letI := Functor.isContinuous_comp G L₂ J₁ J₃ J₄
     letI := Functor.isContinuous_comp L₁ H J₁ J₂ J₄
@@ -132,9 +109,9 @@ theorem mateEquiv_sheafPushforwardContinuousNatTrans (α : TwoSquare G L₁ L₂
         (R₁.sheafPushforwardContinuous A J₂ J₁)
         (Functor.sheafPushforwardContinuousNatTrans
           (mateEquiv adj₁ adj₂ α) A J₂ J₃) := by
-  ext X
-  simp
-  rfl
+  ext X U : 5
+  simp [Functor.sheafPushforwardContinuousNatTrans]
+  dsimp [Functor.sheafPushforwardContinuous]
 
 end SheafPushforward
 
@@ -154,9 +131,8 @@ variable {C C' D D' E E' F F' : Type*}
   (c₁₂ : iE ⋙ L₂' ≅ L₂ ⋙ iF) (c₂₂ : iF ⋙ R₂' ≅ R₂ ⋙ iE)
   (cG : iC ⋙ G' ≅ G ⋙ iE) (cH : iD ⋙ H' ≅ H ⋙ iF)
 
-/-- Transposed form of `CategoryTheory.Adjunction.map_restrictFullyFaithful_counit_app`: the
-counit of a restricted adjunction, mapped into the ambient category, is obtained from the counit
-of the ambient adjunction by transport along the two commutation isomorphisms. -/
+/-- The counit of an adjunction restricted along fully faithful functors `iC` and `iD` is the counit
+of the given adjunction, up to the two isomorphisms that commute the functors with `iC` and `iD`. -/
 theorem Adjunction.map_comm_restrictFullyFaithful_counit (X : D) :
     L₁'.map (c₂₁.inv.app X) ≫ adj₁'.counit.app (iD.obj X) =
       c₁₁.hom.app (R₁.obj X) ≫
@@ -164,12 +140,9 @@ theorem Adjunction.map_comm_restrictFullyFaithful_counit (X : D) :
   rw [Adjunction.map_restrictFullyFaithful_counit_app]
   simp
 
-/-- Taking mates commutes with restriction along fully faithful inclusions. Let `adj₁'` and
-`adj₂'` be adjunctions, restricted along fully faithful `iC`, `iD` and `iE`, `iF` to adjunctions
-`adj₁` and `adj₂` by `CategoryTheory.Adjunction.restrictFullyFaithful`, and let `α`, `α'` be
-2-squares for the restricted and the ambient adjunctions which are compatible in the sense of
-`hα`. Then the mate of `α` agrees, componentwise and after transport along the commutation
-isomorphisms, with the mate of `α'`. -/
+/-- Let `adj₁'` and `adj₂'` be adjunctions and restrict them along fully faithful functors. If
+2-squares `α` and `α'` for the restricted and the given adjunctions agree, then so do their mates.
+-/
 theorem mateEquiv_restrictFullyFaithful_app
     (α : TwoSquare G L₁ L₂ H) (α' : TwoSquare G' L₁' L₂' H')
     (hα : ∀ c : C, L₂'.map (cG.hom.app c) ≫ c₁₂.hom.app (G.obj c) ≫
@@ -183,13 +156,13 @@ theorem mateEquiv_restrictFullyFaithful_app
         c₂₂.hom.app (H.obj d) := by
   have nat12 : ∀ {Y Y' : E} (φ : Y ⟶ Y'),
       L₂'.map (iE.map φ) ≫ c₁₂.hom.app Y' = c₁₂.hom.app Y ≫ iF.map (L₂.map φ) :=
-    fun φ => c₁₂.hom.naturality φ
+    fun φ ↦ c₁₂.hom.naturality φ
   have natα' : ∀ {X Y : C'} (χ : X ⟶ Y),
       L₂'.map (G'.map χ) ≫ α'.app Y = α'.app X ≫ H'.map (L₁'.map χ) :=
-    fun χ => α'.naturality χ
+    fun χ ↦ α'.naturality χ
   have natH : ∀ {X Y : D} (ψ : X ⟶ Y),
       cH.hom.app X ≫ iF.map (H.map ψ) = H'.map (iD.map ψ) ≫ cH.hom.app Y :=
-    fun ψ => (cH.hom.naturality ψ).symm
+    fun ψ ↦ (cH.hom.naturality ψ).symm
   rw [← cancel_mono (c₂₂.inv.app (H.obj d))]
   simp only [Category.assoc, Iso.hom_inv_id_app]
   apply (adj₂'.homEquiv _ _).symm.injective
@@ -204,5 +177,3 @@ theorem mateEquiv_restrictFullyFaithful_app
 end Restrict
 
 end CategoryTheory
-
-end

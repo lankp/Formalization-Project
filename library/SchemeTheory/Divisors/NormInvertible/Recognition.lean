@@ -2,98 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormInvertible/Recognition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.PropertiesOfSchemes.PullbackInvertible.Basic
 public import Preliminaries.SheavesOfModules.PicardGroup.Descent
 public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
 public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
 
 /-!
-# Recognizing the glue of a unit cocycle
+# Modules given by a cocycle of units
 
-Let `(X, 𝒪_X)` be a ringed space, let `U : ι → Opens X` be a family of opens covering `X`, and
-let `D` be a unit transition cocycle for `U`
-(`DCAG.SheafOfModules.UnitTransitionCocycle`), glued into an invertible sheaf of modules
-`D.glue`. This file proves the *recognition* statement for that construction: a sheaf of modules
-`P` carrying a generator `p i` over each `U i` whose pairwise transition units are exactly the
-units of `D` is isomorphic to `D.glue`.
-
-Gluing produces a module from a cocycle; recognition is the converse reading, and it is what lets
-a module given by *other* means be identified with a glue. In particular it is the step needed
-in the norm construction of
-[Stacks, Tag 0BCY](https://stacks.math.columbia.edu/tag/0BCY): the norm of an invertible module
-is defined there as the glue of the cocycle of normed transition units, so comparing the norm of
-a tensor product with the tensor product of the norms means comparing a glue with a tensor
-product, and nothing presents a tensor product as a glue. Recognition does: by
-`DCAG.SheafOfModules.tmulGenerator` the elementary tensors of the chart generators are chart
-generators of the tensor product, and by
-`DCAG.SheafOfModules.generatorRatioUnit_tmulGenerator` their transition units are the pointwise
-products.
-
-## The construction
-
-The comparison is built in the direction `P ⟶ D.glue`, which needs no gluing of morphisms. A
-section of `D.glue` over `W` is a compatible family of local coordinates
-`s i ∈ 𝒪_X(W ⊓ U i)`, so a section `t` of `P` over `W` determines one outright: take for `s i`
-the coordinate `DCAG.SheafOfModules.generatorCoordOfLE` of `t|_{W ⊓ U i}` in the frame `p i`. The
-compatibility condition is exactly `transition_mul_generatorCoordOfLE`, the statement that changing
-the frame multiplies the coordinate by the transition unit, which is where the hypothesis on the
-transition units of the `p i` is used and the only place. Additivity, semilinearity and
-compatibility with restriction are the corresponding properties of `generatorCoordOfLE`, checked
-coordinatewise.
-
-That the comparison is an isomorphism is read off over an open `B` inside a single chart `U i`:
-there the `i`-th coordinate carries all of the data
-(`DCAG.SheafOfModules.UnitTransitionCocycle.chartLinearEquiv`), the composite with it is the
-coordinate map in the frame `p i`, and that is a bijection because `p i` is a generator. The sheaf
-condition then propagates bijectivity to every open, by
-`DCAG.SheafOfModules.bijective_app_of_bijective_on_cover`.
+Let `P` be a sheaf of modules with a generator over each member of an open cover. The ratios of the
+generators form a cocycle of units.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.chartCoord`: the coordinates of a local section of `P` in a family of
-  chart frames.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.glueSection`: the section of the glued module whose
-  chart coordinates are those of a given section of `P`.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.glueHom`: the comparison morphism `P ⟶ D.glue`.
-* `DCAG.SheafOfModules.cocycleOfChartGenerators`: the cocycle of transition units of a family
-  of chart generators.
-* `DCAG.SheafOfModules.isoOfChartGenerators`: **two modules with chart generators on a common
-  cover and the same transition units are isomorphic.** This is the form in which recognition is
-  consumed, neither module being presented as a glue.
-
-## Main results
-
-* `DCAG.SheafOfModules.UnitTransitionCocycle.transition_mul_generatorCoordOfLE`: changing the
-  chart frame multiplies the coordinate of a section by the transition unit.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.bijective_glueHom_app_of_le`: the comparison is
-  bijective on the sections over an open inside a chart.
-* `DCAG.SheafOfModules.UnitTransitionCocycle.glueIsoOfChartGenerators`: **a module carrying
-  chart generators whose transition units are those of a unit cocycle is the glue of that
-  cocycle.**
-* `DCAG.SheafOfModules.glueCocycleIso`: a module carrying chart generators on a covering family
-  is the glue of the cocycle of their own transition units.
-
-## Implementation notes
-
-**Which sheaf of rings.** The module `P` is stated over `structureSheafRing X`, which is
-`@[instance_reducible]`, so that the scalar action of `Γ(X, V)` on `P(V)` is found by instance
-search. `DCAG.SheafOfModules.UnitTransitionCocycle.glue` is declared over the equal but opaque
-`structureSheaf X.sheaf`, and there instance search does *not* see through to `Γ(X, V)`; the
-scalar action on `D.glue(V)` has to be written with the scalar in that spelling. The two are
-`rfl`-equal, so `P ⟶ D.glue` elaborates and no bridge is needed, but a single equation whose two
-sides scale a section of `P` and a section of `D.glue` by one scalar cannot be *stated*: no
-spelling of the scalar type serves both. Semilinearity of `glueHom` is therefore discharged
-inside the structure literal, where the elaborator supplies the well-typed goal, and the
-reusable content is the coordinatewise
-`DCAG.SheafOfModules.chartCoord_smul` instead.
-
-Several steps are written entirely in term mode, with every argument supplied, because `rw` fails
-on them with *"the target expression is not type-correct under the `implicit` transparency
-level"* — the two readings of the section ring are definitionally but not reducibly equal, so
-`kabstract` cannot see the pattern. No transparency option is set anywhere here.
+* `DCAG.SheafOfModules.cocycleOfChartGenerators`: this cocycle.
+* `DCAG.SheafOfModules.chartCoord`: the coordinates of a section of `P` in the generators.
+* `DCAG.SheafOfModules.UnitTransitionCocycle.glueHom`: the map from `P` to the glued module, for a
+  cocycle with these ratios.
+* `DCAG.SheafOfModules.UnitTransitionCocycle.glueIsoOfChartGenerators`,
+  `DCAG.SheafOfModules.glueCocycleIso`: it is an isomorphism.
+* `DCAG.SheafOfModules.isoOfChartGenerators`: two modules with generators over a common cover with
+  the same ratios are isomorphic.
 
 ## References
 
@@ -142,13 +78,6 @@ noncomputable def chartCoord (p : ∀ i, GeneratorSections X P (U i))
   generatorCoordOfLE (p i) (inf_le_right : W ⊓ U i ≤ U i)
     (P.val.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op t)
 
-/-- Restricting a section in two steps is restricting it directly. -/
-private theorem map_map_homOfLE {A B C : Opens X.carrier} (h : B ≤ A) (k : C ≤ B)
-    (t : P.val.obj (op A)) (hC : C ≤ A) :
-    P.val.map (homOfLE k).op (P.val.map (homOfLE h).op t) = P.val.map (homOfLE hC).op t :=
-  (PresheafOfModules.map_comp_apply P.val (homOfLE h).op (homOfLE k).op t).symm.trans
-    (PresheafOfModules.congr_map_apply P.val (Subsingleton.elim _ _) t)
-
 /-- A chart coordinate restricted to a smaller open is the coordinate of the restricted
 section. -/
 theorem map_chartCoord (p : ∀ i, GeneratorSections X P (U i))
@@ -160,7 +89,7 @@ theorem map_chartCoord (p : ∀ i, GeneratorSections X P (U i))
   refine (generatorCoordOfLE_restrict (p i) (inf_le_right : W ⊓ U i ≤ U i) h
     (P.val.map (homOfLE (inf_le_left : W ⊓ U i ≤ W)).op t)).symm.trans ?_
   refine congrArg (generatorCoordOfLE (p i) (h.trans (inf_le_right : W ⊓ U i ≤ U i))) ?_
-  exact map_map_homOfLE _ _ t _
+  exact map_homOfLE_map_homOfLE P _ _ _ t
 
 /-- Over an open inside the `i`-th chart the `i`-th chart coordinate is the coordinate in the
 frame `p i` itself. -/
@@ -197,7 +126,7 @@ theorem chartCoord_restrict (p : ∀ i, GeneratorSections X P (U i))
       X.presheaf.map (homOfLE (inf_le_inf_right (U i) h)).op (chartCoord p t i) := by
   refine Eq.trans ?_ (map_chartCoord p t i (inf_le_inf_right (U i) h)).symm
   refine congrArg (generatorCoordOfLE (p i) (inf_le_right : W' ⊓ U i ≤ U i)) ?_
-  exact map_map_homOfLE _ _ t _
+  exact map_homOfLE_map_homOfLE P _ _ _ t
 
 end Chart
 
@@ -223,21 +152,19 @@ theorem generator_eq_transition_smul (i j : ι) {Z : Opens X.carrier}
       (generatorRestrict P hi (p i))).symm.trans (congrArg Units.val (hp i j Z hi hj))
   exact (generatorRatio_spec P Z (generatorRestrict P hj (p j))
     (generatorRestrict P hi (p i))).trans
-    (congrArg (fun z => z • (generatorRestrict P hj (p j)).val) hu)
+    (congrArg (fun z ↦ z • (generatorRestrict P hj (p j)).val) hu)
 
 include hp in
-/-- **Changing the chart frame multiplies the coordinate by the transition unit.** This is the
-cocycle condition for the chart coordinates of a section, and the only place the hypothesis on
-the transition units of the chart generators is used. -/
+/-- Changing the generator of a chart multiplies the coordinate by the transition unit. -/
 theorem transition_mul_generatorCoordOfLE (i j : ι) {Z : Opens X.carrier}
     (hi : Z ≤ U i) (hj : Z ≤ U j) (t : P.val.obj (op Z)) :
     (D.transition i j Z hi hj).val * generatorCoordOfLE (p i) hi t =
       generatorCoordOfLE (p j) hj t := by
   refine generatorCoordOfLE_unique (p j) hj t _ ?_
   refine Eq.trans ?_ (generatorCoordOfLE_smul (p i) hi t)
-  refine Eq.trans ?_ (congrArg (fun z : P.val.obj (op Z) => generatorCoordOfLE (p i) hi t • z)
+  refine Eq.trans ?_ (congrArg (fun z : P.val.obj (op Z) ↦ generatorCoordOfLE (p i) hi t • z)
     (generator_eq_transition_smul D p hp i j hi hj).symm)
-  refine Eq.trans (congrArg (fun r : X.presheaf.obj (op Z) =>
+  refine Eq.trans (congrArg (fun r : X.presheaf.obj (op Z) ↦
       r • (generatorRestrict P hj (p j)).val)
     (mul_comm (D.transition i j Z hi hj).val (generatorCoordOfLE (p i) hi t))) ?_
   exact mul_smul (generatorCoordOfLE (p i) hi t) (D.transition i j Z hi hj).val
@@ -247,8 +174,8 @@ include hp in
 /-- The section of the glued module whose chart coordinates are those of `t`. -/
 noncomputable def glueSection {W : Opens X.carrier} (t : P.val.obj (op W)) :
     D.glue.val.obj (op W) := by
-  refine ⟨chartCoord p t, fun i j => ?_⟩
-  exact ((congrArg (fun z : X.presheaf.obj (op (W ⊓ U i ⊓ (W ⊓ U j))) =>
+  refine ⟨chartCoord p t, fun i j ↦ ?_⟩
+  exact ((congrArg (fun z : X.presheaf.obj (op (W ⊓ U i ⊓ (W ⊓ U j))) ↦
         (D.transition i j (W ⊓ U i ⊓ (W ⊓ U j)) (inf_le_left.trans inf_le_right)
           (inf_le_right.trans inf_le_right)).val * z)
       (map_chartCoord p t i (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i))).trans
@@ -260,28 +187,28 @@ include hp in
 /-- `glueSection` is additive. -/
 theorem glueSection_add {W : Opens X.carrier} (t t' : P.val.obj (op W)) :
     glueSection D p hp (t + t') = glueSection D p hp t + glueSection D p hp t' :=
-  Subtype.ext (funext fun i => chartCoord_add p t t' i)
+  Subtype.ext (funext fun i ↦ chartCoord_add p t t' i)
 
 include hp in
 /-- `glueSection` commutes with restriction. -/
 theorem glueSection_restrict {W W' : Opens X.carrier} (h : W' ≤ W) (t : P.val.obj (op W)) :
     glueSection D p hp (W := W') (P.val.map (homOfLE h).op t) =
       D.glue.val.map (homOfLE h).op (glueSection D p hp t) :=
-  Subtype.ext (funext fun i =>
+  Subtype.ext (funext fun i ↦
     (chartCoord_restrict p h t i).trans (D.sectionsMap_val h (glueSection D p hp t) i).symm)
 
 include hp in
-/-- **The comparison morphism from `P` to the glue of the cocycle**, reading a section of `P` as
-its family of chart coordinates. -/
+/-- The comparison morphism from `P` to the glue of the cocycle, reading a section of `P` as its
+family of chart coordinates. -/
 noncomputable def glueHom : P ⟶ D.glue :=
   ⟨{ app A := ModuleCat.ofHom
         { toFun := glueSection D p hp (W := A.unop)
           map_add' := glueSection_add D p hp
-          map_smul' := fun r t => Subtype.ext (funext fun i => chartCoord_smul p r t i) }
+          map_smul' := fun r t ↦ Subtype.ext (funext fun i ↦ chartCoord_smul p r t i) }
      naturality := by
        intro A B f
        apply ModuleCat.hom_ext
-       refine LinearMap.ext fun t => ?_
+       refine LinearMap.ext fun t ↦ ?_
        change glueSection D p hp (W := B.unop) (P.val.map f t) =
          D.glue.val.map f (glueSection D p hp t)
        rw [PresheafOfModules.congr_map_apply P.val
@@ -317,7 +244,7 @@ theorem bijective_glueHom_app_of_le (i : ι) {B : Opens X.carrier} (hB : B ≤ U
 include hp in
 /-- The comparison is an isomorphism, by the sheaf condition. -/
 theorem isIso_glueHom (hU : (⊤ : Opens X.carrier) ≤ ⨆ i, U i) : IsIso (glueHom D p hp) := by
-  refine isIso_of_isIso_val_app _ fun A => ?_
+  refine isIso_of_isIso_val_app _ fun A ↦ ?_
   refine (ConcreteCategory.isIso_iff_bijective _).mpr ?_
   refine bijective_app_of_bijective_on_cover (glueHom D p hp) U
     (TopologicalSpace.IsOpenCover.mk (top_le_iff.1 hU)) ?_ A.unop
@@ -325,8 +252,8 @@ theorem isIso_glueHom (hU : (⊤ : Opens X.carrier) ≤ ⨆ i, U i) : IsIso (glu
   exact bijective_glueHom_app_of_le D p hp i hV
 
 include hp in
-/-- **A module carrying a generator over each member of a covering family, whose pairwise
-transition units are those of a unit transition cocycle, is the glue of that cocycle.** -/
+/-- A module carrying a generator over each member of a covering family, whose pairwise transition
+units are those of a unit transition cocycle, is the glue of that cocycle. -/
 noncomputable def glueIsoOfChartGenerators (hU : (⊤ : Opens X.carrier) ≤ ⨆ i, U i) :
     D.glue ≅ P :=
   haveI := isIso_glueHom D p hp hU
@@ -372,11 +299,10 @@ noncomputable def glueCocycleIso (p : ∀ i, GeneratorSections X P (U i))
     (hU : (⊤ : Opens X.carrier) ≤ ⨆ i, U i) :
     (cocycleOfChartGenerators p).glue ≅ P :=
   UnitTransitionCocycle.glueIsoOfChartGenerators (cocycleOfChartGenerators p) p
-    (fun _ _ _ _ _ => rfl) hU
+    (fun _ _ _ _ _ ↦ rfl) hU
 
-/-- **Two modules carrying generators over a common covering family, with the same pairwise
-transition units, are isomorphic.** This is the form in which recognition is consumed: neither
-module need be presented as a glue. -/
+/-- Two modules with generators over a common covering family and with the same transition units are
+isomorphic. -/
 noncomputable def isoOfChartGenerators
     (P Q : _root_.SheafOfModules.{u} (structureSheafRing X))
     (p : ∀ i, GeneratorSections X P (U i)) (q : ∀ i, GeneratorSections X Q (U i))

@@ -2,53 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/QuasiAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.IsIso
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.QuasiAffine
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The canonical morphism to the spectrum of global sections
-
-Let `X` be a quasi-compact and quasi-separated scheme and let `f` be a global section of its
-structure sheaf. If the basic open `X.basicOpen f` is affine, then the canonical morphism from
-`X` to the spectrum of its global sections identifies this basic open with the standard open
-defined by `f`.
-
-Consequently an open immersion between quasi-affine schemes is recovered by base change from
-the induced morphism between the spectra of their rings of global sections: the standard opens
-whose preimages are affine cover a quasi-affine scheme, and on each of them the canonical
-morphism is already an isomorphism.
+# The morphism to the spectrum of global sections
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_toSpecΓ_restrict_basicOpen` says that the restriction of the
-  canonical morphism to the standard open defined by `f` is an isomorphism.
-* `AlgebraicGeometry.isPullback_id_toSpecΓ_of_isOpenImmersion` states that the square formed by
-  an open immersion of quasi-affine schemes and the canonical morphisms to spectra of global
-  sections is cartesian.
-
-## Implementation notes
-
-The inverse image of `PrimeSpectrum.basicOpen f` under `X.toSpecΓ` is `X.basicOpen f` by
-`Scheme.toSpecΓ_preimage_basicOpen`. Thus Mathlib's `morphismRestrict` is precisely the
-morphism between the two opens occurring in the source.
-
-A morphism between affine schemes is an isomorphism as soon as it is one on global sections,
-because it is then isomorphic as an arrow to the spectrum of that map; this is recorded as
-`isIso_of_isAffine_of_isIso_appTop` and is what reduces the first result to the Qcqs lemma.
-Mathlib's `isIso_morphismRestrict_iff_isIso_app` is the same criterion for a restriction, but
-it assumes the ambient morphism is affine, which `X.toSpecΓ` is not known to be here; only the
-one basic open is assumed affine. So the restriction criterion is proved directly from the
-arrow isomorphism instead.
-
-In the cartesian square the lower horizontal arrow of the source diagram is displayed as two
-arrows; here it is written as their composite `f ≫ V.toSpecΓ`.
+* `AlgebraicGeometry.isIso_toSpecΓ_restrict_basicOpen`: let `X` be a quasi-compact and
+  quasi-separated scheme and `f` a global section whose basic open is affine. The morphism from `X`
+  to the spectrum of its global sections is an isomorphism over `D(f)` ([Stacks, Tag 01P8]).
+* `AlgebraicGeometry.isPullback_id_toSpecΓ_of_isOpenImmersion`: an open immersion of quasi-affine
+  schemes is a base change of the morphism on spectra of global sections ([Stacks, Tag 0ARY]).
 
 ## References
 
@@ -64,15 +34,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism between affine schemes which is an isomorphism on global sections is an
-isomorphism: as an arrow it is isomorphic to the spectrum of the map on global sections. -/
+/-- A morphism of affine schemes that is an isomorphism on global sections is an isomorphism. -/
 lemma isIso_of_isAffine_of_isIso_appTop {A B : Scheme.{u}} [IsAffine A] [IsAffine B]
     (g : A ⟶ B) (hg : IsIso g.appTop) : IsIso g :=
   (MorphismProperty.arrow_mk_iso_iff (MorphismProperty.isomorphisms Scheme.{u})
     (arrowIsoSpecΓOfIsAffine g)).mpr (inferInstanceAs (IsIso (Spec.map g.appTop)))
 
-/-- The restriction of a morphism to an affine open with affine preimage is an isomorphism as
-soon as it is one on the sections over that open. -/
+/-- Let `V` be an affine open with affine preimage. If `g` is an isomorphism on sections over `V`,
+then it is an isomorphism over `V`. -/
 private lemma isIso_morphismRestrict_of_isAffine {X Y : Scheme.{u}} (g : X ⟶ Y)
     (V : Y.Opens) [IsAffine V] (h₁ : IsAffine (g ⁻¹ᵁ V)) (h₂ : IsIso (g.app V)) :
     IsIso (g ∣_ V) := by
@@ -84,10 +53,9 @@ private lemma isIso_morphismRestrict_of_isAffine {X Y : Scheme.{u}} (g : X ⟶ Y
     (inferInstanceAs
       (IsIso (X.presheaf.map (eqToHom (image_morphismRestrict_preimage g V ⊤)).op)))
 
-/-- **Stacks Project, Tag 01P8.** If `X` is quasi-compact and quasi-separated
-and its basic open defined by `f` is affine, then the canonical morphism to
-`Spec Γ(X, ᵊ_X)` restricts to an isomorphism from that basic open onto the
-standard open defined by `f`. -/
+/-- Let `X` be a quasi-compact and quasi-separated scheme and `f` a global section whose basic open
+is affine. The morphism from `X` to the spectrum of its global sections is an isomorphism over
+`D(f)` ([Stacks, Tag 01P8]). -/
 @[stacks 01P8]
 lemma isIso_toSpecΓ_restrict_basicOpen (X : Scheme.{u}) [CompactSpace X]
     [QuasiSeparatedSpace X] (f : Γ(X, ⊤)) (hf : IsAffineOpen (X.basicOpen f)) :
@@ -98,29 +66,29 @@ lemma isIso_toSpecΓ_restrict_basicOpen (X : Scheme.{u}) [CompactSpace X]
     (by simpa only [Scheme.toSpecΓ_preimage_basicOpen, IsAffineOpen] using hf)
     (isIso_ΓSpec_adjunction_unit_app_basicOpen f)
 
-/-- An open immersion which factors as an isomorphism onto `φ ⁻¹ᵁ D` followed by `φ`, where
-`φ ∣_ D` is an isomorphism, has range `D`. -/
+/-- Let `φ` be an isomorphism over `D`. An open immersion that is the composite of an isomorphism to
+the preimage of `D` with `φ` has image `D`. -/
 private lemma opensRange_eq_of_isIso_morphismRestrict {X Y Z : Scheme.{u}} (φ : Y ⟶ Z) (D : Z.Opens)
     [IsIso (φ ∣_ D)] {b : X ⟶ Z} [IsOpenImmersion b] (e : X ≅ (φ ⁻¹ᵁ D).toScheme)
     (he : e.hom ≫ (φ ⁻¹ᵁ D).ι ≫ φ = b) : b.opensRange = D := by
   rw [show b.opensRange = (e.hom ≫ (φ ∣_ D) ≫ D.ι).opensRange from
-      TopologicalSpace.Opens.ext (congrArg (fun g : X ⟶ Z => Set.range g)
+      TopologicalSpace.Opens.ext (congrArg (fun g : X ⟶ Z ↦ Set.range g)
         (by rw [morphismRestrict_ι, he])),
     Scheme.Hom.opensRange_comp_of_isIso, Scheme.Hom.opensRange_comp_of_isIso,
     Scheme.Opens.opensRange_ι]
 
-/-- An open immersion maps the basic open of the pullback of a section onto the basic open of
-that section, provided the latter lies in its range. -/
+/-- An open immersion `f` maps the basic open of the pullback of a section `g` onto that of `g`, if
+the latter lies in the image of `f`. -/
 private lemma image_basicOpen_appTop_of_le_opensRange {U V : Scheme.{u}} (f : U ⟶ V)
     [IsOpenImmersion f] {g : Γ(V, ⊤)} (hg : V.basicOpen g ≤ f.opensRange) :
     f ''ᵁ U.basicOpen (f.appTop g) = V.basicOpen g := by
   rw [← Scheme.preimage_basicOpen_top, f.image_preimage_eq_opensRange_inf, inf_eq_right.mpr hg]
 
-/-- Under an open immersion of quasi-affine schemes, the canonical morphism from the basic open
-of the pullback of `g` to `Spec Γ(V, ⊤)` has range the standard open defined by `g`, provided
-`V.basicOpen g` is affine and lies in the range. -/
+/-- Let `f : U ⟶ V` be an open immersion to a quasi-affine scheme and `g` a global section of `V`
+whose basic open is affine and lies in the image of `f`. The image of the basic open of the pullback
+of `g` in the spectrum of the global sections of `V` is `D(g)`. -/
 private lemma opensRange_basicOpen_ι_comp_toSpecΓ {U V : Scheme.{u}} (f : U ⟶ V) [IsOpenImmersion f]
-    [U.IsQuasiAffine] [V.IsQuasiAffine] {g : Γ(V, ⊤)} (hg : IsAffineOpen (V.basicOpen g))
+    [V.IsQuasiAffine] {g : Γ(V, ⊤)} (hg : IsAffineOpen (V.basicOpen g))
     (hgr : V.basicOpen g ≤ f.opensRange) :
     ((U.basicOpen (f.appTop g)).ι ≫ f ≫ V.toSpecΓ).opensRange = PrimeSpectrum.basicOpen g := by
   have := isIso_toSpecΓ_restrict_basicOpen V g hg
@@ -130,47 +98,49 @@ private lemma opensRange_basicOpen_ι_comp_toSpecΓ {U V : Scheme.{u}} (f : U �
   simp only [Iso.trans_hom, Category.assoc]
   rw [reassoc_of% Scheme.isoOfEq_hom_ι, reassoc_of% Scheme.Hom.isoImage_hom_ι]
 
-/-- **Stacks Project, Tag 0ARY.** For an open immersion `U ⟶ V` between
-quasi-affine schemes, the canonical morphism from `U` to the spectrum of its
-global sections is the base change of the induced morphism on spectra along
-the canonical morphism from `V`. -/
+/-- If `U` is quasi-affine and `D(a)` is affine, the morphism from `D(a)` to the spectrum of the
+global sections of `U` has range `D(a)`. -/
+private lemma opensRange_basicOpen_ι_toSpecΓ (U : Scheme.{u}) [U.IsQuasiAffine] (a : Γ(U, ⊤))
+    (ha : IsAffineOpen (U.basicOpen a)) :
+    ((U.basicOpen a).ι ≫ U.toSpecΓ).opensRange = PrimeSpectrum.basicOpen a := by
+  have := isIso_toSpecΓ_restrict_basicOpen U a ha
+  exact opensRange_eq_of_isIso_morphismRestrict U.toSpecΓ _
+    (U.isoOfEq (U.toSpecΓ_preimage_basicOpen _).symm) 
+    (by rw [← Category.assoc, Scheme.isoOfEq_hom_ι])
+
+/-- For an open immersion `f : U ⟶ V` of quasi-affine schemes, `U` is covered by the preimages of
+the affine opens `D(g)` of `V` that lie in the range of `f`. -/
+private lemma iSup_basicOpen_appTop_eq_top {U V : Scheme.{u}} (f : U ⟶ V) [IsOpenImmersion f]
+    [V.IsQuasiAffine] :
+    ⨆ g : {g : Γ(V, ⊤) // IsAffineOpen (V.basicOpen g) ∧ V.basicOpen g ≤ f.opensRange},
+      U.basicOpen (f.appTop g.1) = ⊤ := by
+  refine top_unique fun x _ ↦ ?_
+  obtain ⟨_, ⟨_, ⟨g, hg, rfl⟩, rfl⟩, hxg, hgr⟩ :=
+    (Scheme.IsQuasiAffine.isBasis_basicOpen V).exists_subset_of_mem_open
+      (show f x ∈ f.opensRange by simp) f.opensRange.2
+  refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg, hgr⟩, ?_⟩
+  rwa [← Scheme.preimage_basicOpen_top]
+
+/-- An open immersion `U ⟶ V` of quasi-affine schemes is the base change of the morphism on spectra
+of global sections along the morphism from `V` to the spectrum of its global sections ([Stacks, Tag
+0ARY]). -/
 @[stacks 0ARY]
 lemma isPullback_id_toSpecΓ_of_isOpenImmersion (U V : Scheme.{u}) (f : U ⟶ V)
     [IsOpenImmersion f]
     [U.IsQuasiAffine] [V.IsQuasiAffine] :
     IsPullback (𝟙 U) U.toSpecΓ (f ≫ V.toSpecΓ) (Spec.map f.appTop) := by
-  let I := { g : Γ(V, ⊤) // IsAffineOpen (V.basicOpen g) ∧
-    V.basicOpen g ≤ f.opensRange }
-  let 𝒰 : U.OpenCover := U.openCoverOfIsOpenCover
-    (fun i : I ↦ U.basicOpen (f.appTop i.1)) <| top_le_iff.mp fun x _ ↦ by
-      obtain ⟨_, ⟨_, ⟨g, hg, rfl⟩, rfl⟩, hxg, hgr⟩ :=
-        (Scheme.IsQuasiAffine.isBasis_basicOpen V).exists_subset_of_mem_open
-          (show f x ∈ f.opensRange by simp) f.opensRange.2
-      refine TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg, hgr⟩, ?_⟩
-      rwa [← Scheme.preimage_basicOpen_top]
-  apply Scheme.isPullback_of_openCover (𝟙 U) U.toSpecΓ (f ≫ V.toSpecΓ)
-    (Spec.map f.appTop) 𝒰
-  intro i
-  have hWaff : IsAffine (U.basicOpen (f.appTop i.1)) :=
+  let 𝒰 : U.OpenCover := U.openCoverOfIsOpenCover _ (iSup_basicOpen_appTop_eq_top f)
+  refine Scheme.isPullback_of_openCover (𝟙 U) U.toSpecΓ (f ≫ V.toSpecΓ) (Spec.map f.appTop) 𝒰
+    fun i ↦ ?_
+  have hU : IsAffineOpen (U.basicOpen (f.appTop i.1)) :=
     (IsAffine.iff_of_isIso (f.isoImage _ ≪≫
       V.isoOfEq (image_basicOpen_appTop_of_le_opensRange f i.2.2)).hom).2 i.2.1
-  have := isIso_toSpecΓ_restrict_basicOpen U (f.appTop i.1) hWaff
-  have hRangeU : ((U.basicOpen (f.appTop i.1)).ι ≫ U.toSpecΓ).opensRange =
-      PrimeSpectrum.basicOpen (f.appTop i.1) :=
-    opensRange_eq_of_isIso_morphismRestrict U.toSpecΓ _
-      (U.isoOfEq (U.toSpecΓ_preimage_basicOpen _).symm)
-      (by rw [← Category.assoc, Scheme.isoOfEq_hom_ι])
-  have hfactor : (𝒰.pullback₁ (𝟙 U)).f i =
-      𝒰.pullbackHom (𝟙 U) i ≫ 𝒰.f i := by
-    change pullback.fst (𝟙 U) (𝒰.f i) =
-      pullback.snd (𝟙 U) (𝒰.f i) ≫ 𝒰.f i
-    rw [← pullback.condition]
-    simp
-  have : IsIso (𝒰.pullbackHom (𝟙 U) i) := by
-    dsimp [Scheme.Cover.pullbackHom]
-    exact pullback_snd_iso_of_left_iso (f := 𝟙 U) (g := 𝒰.f i)
-  have : IsOpenImmersion
-      (((𝒰.pullback₁ (𝟙 U)).f i) ≫ U.toSpecΓ) := by
+  have : IsAffine (U.basicOpen (f.appTop i.1)) := hU
+  have := isIso_toSpecΓ_restrict_basicOpen U (f.appTop i.1) hU
+  have hfactor : (𝒰.pullback₁ (𝟙 U)).f i = 𝒰.pullbackHom (𝟙 U) i ≫ 𝒰.f i :=
+    (Category.comp_id _).symm.trans pullback.condition
+  have : IsIso (𝒰.pullbackHom (𝟙 U) i) := pullback_snd_iso_of_left_iso (f := 𝟙 U) (g := 𝒰.f i)
+  have : IsOpenImmersion ((𝒰.pullback₁ (𝟙 U)).f i ≫ U.toSpecΓ) := by
     rw [hfactor]
     infer_instance
   apply IsOpenImmersion.isPullback
@@ -179,6 +149,6 @@ lemma isPullback_id_toSpecΓ_of_isOpenImmersion (U V : Scheme.{u}) (f : U ⟶ V)
       ((U.basicOpen (f.appTop i.1)).ι ≫ f ≫ V.toSpecΓ).opensRange = _
     rw [opensRange_basicOpen_ι_comp_toSpecΓ f i.2.1 i.2.2, SpecMap_preimage_basicOpen]
     simp only [hfactor, Category.assoc, Scheme.Hom.opensRange_comp_of_isIso]
-    exact hRangeU.symm
+    exact (opensRange_basicOpen_ι_toSpecΓ U _ hU).symm
 
 end AlgebraicGeometry

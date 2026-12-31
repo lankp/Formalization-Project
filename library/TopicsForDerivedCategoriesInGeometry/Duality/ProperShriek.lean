@@ -324,7 +324,7 @@ def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : 
       (hjprop.2.2 _ c.space.2 (𝟙 _))).isClosed_range
   have hjq : IsQcqsHom c.j :=
     ⟨hf.srcQc, hf.srcQs, hpq.srcQs, (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B
-      S hS) B.contains_terminal c.space.2 hpq.srcQs hf.srcQc c.j.hom,
+      S hS) c.space.2 hpq.srcQs hf.srcQc c.j.hom,
       isQuasiSeparated_of_isOpenImmersion c.j c.isOpenImmersion_j⟩
   have hjpq : IsQcqsHom (c.j ≫ c.p) := by rw [c.fac]; exact hf
   upperTimesCongr c.fac.symm hf hjpq ≪≫

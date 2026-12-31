@@ -2,43 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/FiniteOverSmooth/FibreDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Bounded
-public import Preliminaries.Topology.Dimension.Krull
-public import Preliminaries.CommutativeAlgebra.KrullDimension.FiniteTypeNeTop
 import Preliminaries.SetTheory.ENat.WithBotNatCast
 
 /-!
 # The local dimension of a fibre is a natural number
 
-A scheme of finite type over a field has finite local dimension at every point, so the local
-dimension of a fibre of a finite-type morphism at a point of the source is a natural number.
-This is what lets Stacks 052E be applied inside the proof of Stacks 057K, the former taking the
-relative dimension as a natural number together with the equation identifying it.
-
 ## Main results
 
-* `AlgebraicGeometry.exists_topologicalKrullDimAt_fiber_eq_nat`: the local dimension of the
-  fibre of a locally finite-type morphism at a point of the source is a natural number.
-
-## Implementation notes
-
-Finiteness of the dimension comes from the bound by `ringKrullDim Γ(Z, V)` on an affine open `V`
-containing the point, which is finite because `Γ(Z, V)` is a finite-type algebra over the base
-field and therefore a quotient of a polynomial ring in finitely many variables. Nonnegativity
-comes from `Order.krullDim_nonneg` applied to the nonempty poset of irreducible closed subsets
-of such a `V`.
+* `AlgebraicGeometry.exists_topologicalKrullDimAt_fiber_eq_nat`: the local dimension of a fibre of a
+  morphism locally of finite type at a point is finite.
 
 ## References
 
-* [Stacks Project, Tag 0A3V](https://stacks.math.columbia.edu/tag/0A3V)
+* [Stacks Project, Lemma 29.29.5 (Tag 0A3V)](https://stacks.math.columbia.edu/tag/0A3V)
 -/
 
 @[expose] public section
@@ -82,5 +63,3 @@ theorem exists_topologicalKrullDimAt_fiber_eq_nat {X S : Scheme.{u}} (f : X ⟶ 
     (f.fiberToSpecResidueField (f x)) (f.asFiber x)
 
 end AlgebraicGeometry
-
-end

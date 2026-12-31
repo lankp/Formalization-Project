@@ -2,89 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackFlatExtendScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsSheafification
 public import Preliminaries.ModulesOnSites.Sheaf.FlatChangeOfRings
 public import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingImageAdjunction
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Flat
 
-/-! # Flatness of a pullback: the extension-of-scalars half
+/-!
+# Flatness of the pullback and of the inverse image
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi and let `G` be a
-sheaf of `O_D`-modules. Stacks 05VD asserts that `f^*G` is a flat `O_C`-module whenever `G` is
-a flat `O_D`-module, and its proof in the source splits along the definition of the pullback
-(Stacks 03D6, part (2)),
-
-`f^*G = O_C ⊗_{f⁻¹O_D} f⁻¹G`,
-
-into two independent steps: that `f⁻¹G` is a flat `f⁻¹O_D`-module, and that extension of
-scalars preserves flatness (Stacks 05V4). This file carries out the **second** step at the
-pullback, so that what remains of Stacks 05VD is exactly the first.
-
-The mathematics of Stacks 05V4 is already formalized, as
-`DCAG.FlatChangeOfRings.isFlat_extendScalars`, for the extension-of-scalars
-functor `DCAG.Sheaves.ChangeOfRings.changeOfRings` of a morphism of sheaves of commutative
-rings on a fixed site. The pullback of Stacks 03D6 is built instead from
-`DCAG.Sheaves.RingedToposModules.extendScalarsFSharp`, which takes the structure map as a
-morphism of *presheaves* of commutative rings together with sheaf conditions on the underlying
-presheaves of rings. The two functors are the same functor — both are the objectwise tensor
-product of Tag 03CU followed by sheafification — and this file records that identity and reads
-Stacks 05V4 off through it.
-
-## Main definitions
-
-* `DCAG.Sheaves.RingedToposModules.inverseImageStructureCommRingSheaf`: `f⁻¹O_D`, as a sheaf
-  of commutative rings on the source site. Flatness of a sheaf of modules is indexed by a sheaf
-  of commutative rings, so this is what lets flatness over `f⁻¹O_D` be stated at all.
-* `DCAG.Sheaves.RingedToposModules.fSharpCommRingSheaf`: the inverse-image form
-  `f⁻¹O_D ⟶ O_C` of the structure map, read as a morphism of sheaves of commutative rings.
+Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi and `G` a sheaf of
+`O_D`-modules.
 
 ## Main results
 
-* `DCAG.Sheaves.RingedToposModules.extendScalarsFSharp_eq_changeOfRings`: the two spellings
-  of extension of scalars along `f♯` agree, by `rfl`.
-* `DCAG.Sheaves.RingedToposModules.isFlat_extendScalarsFSharp`: **Stacks 05V4** for the
-  extension of scalars along the structure map of a morphism of ringed topoi.
-* `DCAG.Sheaves.RingedToposModules.isFlat_pullbackModules_of_isFlat_inverseImageModules`:
-  **the reduction of Stacks 05VD to its inverse-image half.** If `f⁻¹G` is flat over `f⁻¹O_D`
-  then `f^*G` is flat over `O_C`.
-
-## Implementation notes
-
-Nothing here carries `@[stacks 05VD]`: the inverse-image half is not proved, so the tag would
-be premature. The tag `05V4` is likewise left where it is proved, on
-`isFlat_changeOfRings`; `isFlat_extendScalarsFSharp` is a re-spelling of it and not a second
-proof.
-
-**Every identification below is `rfl`, and that was checked before anything was written.**
-Three crossings occur, and none of them needs a bridge:
-
-* `DCAG.commRingSheafToRingSheaf (inverseImageStructureCommRingSheaf f)` and
-  `DCAG.Sheaves.ToposPushforward.inverseImageRingSheaf f.toToposHom
-  (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)`
-  are the same sheaf of rings: the first is `sheafCompose` applied to the inverse-image sheaf
-  of commutative rings, whose underlying presheaf of rings *is* the inverse-image presheaf of
-  rings (`ringPresheaf_inverseImageCommRingSheaf`), and the two sheaf conditions are proofs of
-  one proposition.
-* `DCAG.commRingSheafToRingSheaf X.O` and `DCAG.SheafOfModules.Tensor.ringSheaf X.O` are
-  the same abbreviation.
-* `extendScalarsFSharp f` and `DCAG.Sheaves.ChangeOfRings.changeOfRings X.J` of the
-  comm-ring-sheaf form of `f♯` unfold to the same composite.
-
-**Universes.** Both ringed topoi keep all three of their universes free and independent:
-`X : RingedTopos.{v, u, w}` and `Y : RingedTopos.{v', u', w'}`, the five parameters of Tag
-05VD. The source is not pinned to `RingedTopos.{v, u, u}`: its ring and module universe need not
-equal the universe of the objects of its site, and
-`DCAG.Sheaves.RingedToposModules.isFlat_pullbackModules_maxSectionUniverse` applies the whole
-chain at `RingedTopos.{v, u, max u v}` with the object universe free. What is assumed instead is
-the `variable` block's sheafification typeclasses; see that declaration for which Mathlib
-instance supplies each, and for the one — `HasWeakSheafify _ AddCommGrpCat.{w}` — whose
-availability does constrain `w`.
+* `DCAG.Sheaves.RingedToposModules.isFlat_pullbackModules_of_isFlat_inverseImageModules`: if `f⁻¹G`
+  is flat over `f⁻¹O_D`, then `f^*G` is flat.
 
 ## References
 
@@ -110,9 +45,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   (f : RingedToposHom X Y)
 
-/-- The inverse image `f⁻¹O_D` of the structure sheaf of the target, as a sheaf of commutative
-rings on the source site. Its underlying sheaf of rings is the inverse-image sheaf of rings of
-Stacks 03D2. -/
+/-- The inverse image `f⁻¹O_D` of the structure sheaf of the target, as a sheaf of commutative rings
+on the source site. -/
 abbrev inverseImageStructureCommRingSheaf : Sheaf X.J CommRingCat.{w} :=
   DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf X.J f.toToposHom.inverseImage Y.O
 
@@ -125,23 +59,14 @@ def fSharpCommRingSheaf : inverseImageStructureCommRingSheaf f ⟶ X.O :=
 variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Extension of scalars along the inverse-image form of the structure map, as used in the
-definition of the pullback of sheaves of modules, is the change-of-rings functor of Stacks 03CZ
-for the comm-ring-sheaf form of that map. Both are the objectwise tensor product of Tag 03CU
-followed by sheafification, so the identity holds by `rfl`; it is recorded because the two
-spellings carry their structure map in different shapes, and Stacks 05V4 is proved for the
-second. -/
+/-- Extension of scalars along the structure map in the definition of the pullback is the extension
+of scalars of sheaves of commutative rings. -/
 lemma extendScalarsFSharp_eq_changeOfRings :
     extendScalarsFSharp f =
       DCAG.FlatChangeOfRings.extendScalars (fSharpCommRingSheaf f) :=
   rfl
 
-/-- **Stacks Project, Tag 05V4**, for the structure map of a morphism of ringed topoi:
-extension of scalars along `f♯ : f⁻¹O_D ⟶ O_C` takes a flat `f⁻¹O_D`-module to a flat
-`O_C`-module.
-
-This is `DCAG.FlatChangeOfRings.isFlat_extendScalars` read through
-`extendScalarsFSharp_eq_changeOfRings`; the proof of Tag 05V4 is there, not here. -/
+/-- Extension of scalars along the structure map `f⁻¹O_D ⟶ O_C` preserves flatness. -/
 theorem isFlat_extendScalarsFSharp
     (G : _root_.SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
@@ -149,15 +74,7 @@ theorem isFlat_extendScalarsFSharp
     SheafOfModules.IsFlat (O := X.O) ((extendScalarsFSharp f).obj G) :=
   DCAG.FlatChangeOfRings.isFlat_extendScalars (fSharpCommRingSheaf f) G hG
 
-/-- **The reduction of Stacks 05VD to its inverse-image half.** For a morphism of ringed topoi
-`(f, f♯)` and a sheaf of `O_D`-modules `G`, the pullback `f^*G` is a flat `O_C`-module as soon
-as the inverse image `f⁻¹G` is a flat `f⁻¹O_D`-module.
-
-Stacks 05VD is this together with the flatness of `f⁻¹G`, which is **not** proved here: the
-pullback of Stacks 03D6 part (2) is the inverse image followed by extension of scalars, so
-Stacks 05V4 — `isFlat_extendScalarsFSharp` — disposes of the second factor and leaves the
-first. The source's proof takes exactly this step ("By Lemma 05V4 it suffices to prove that
-`f⁻¹F` is a flat `f⁻¹O_D`-module"). -/
+/-- If the inverse image `f⁻¹G` is flat over `f⁻¹O_D`, then the pullback `f^*G` is flat. -/
 theorem isFlat_pullbackModules_of_isFlat_inverseImageModules
     (G : _root_.SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (hG : SheafOfModules.IsFlat (O := inverseImageStructureCommRingSheaf f)

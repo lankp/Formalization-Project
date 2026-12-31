@@ -2,22 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectCompact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfectModel
-public import Preliminaries.DerivedCategories.DerivedCategory.ExactDerivedHomologyComposition
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsUnitCompact
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfectModel
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardDirectSums
-public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
 
 /-!
 # Perfect objects are compact in `D_QCoh` of a quasi-compact quasi-separated algebraic space
@@ -30,22 +23,6 @@ direct sums of objects of `D_QCoh(𝒪_X)`. This is one half of Stacks 09M8 for 
 
 * `AlgebraicGeometry.Space.perfectIsQcohCompact_of_isElementaryDistinguishedSquare`: the
   Mayer–Vietoris step of the induction principle of Stacks 08GP.
-
-## Implementation notes
-
-The step across an elementary distinguished square `(U ⊆ W, V → W)` with intersection `P` is the
-lower-shriek Mayer–Vietoris triangle of Stacks 08GV,
-`j_{P!}E|_P ⟶ j_{U!}E|_U ⊕ j_{V!}E|_V ⟶ E ⟶ (j_{P!}E|_P)[1]`: the restrictions of a perfect
-object along the étale morphisms `j` are perfect
-(`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`), extension by zero keeps
-relative compactness (`AlgebraicGeometry.Space.isQcohCompact_lowerShriek`), and relative
-compactness passes to the third vertex of a distinguished triangle.
-
-## References
-
-* [Stacks Project, Tag 09M8](https://stacks.math.columbia.edu/tag/09M8)
-* [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
-* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
 -/
 
 @[expose] public noncomputable section
@@ -118,12 +95,12 @@ end Square
 /-- A left adjoint whose right adjoint commutes with direct sums carries compact objects to
 compact objects. -/
 theorem isCompactObject_obj_of_adjunction {D E : Type*} [Category D] [Preadditive D]
-    [Category E] [Preadditive E] {L : D ⥤ E} {G : E ⥤ D} [L.Additive] [G.Additive]
+    [Category E] [Preadditive E] {L : D ⥤ E} {G : E ⥤ D} [L.Additive]
     (adj : L ⊣ G) [∀ I : Type u, PreservesColimitsOfShape (Discrete I) G] (K : D)
     (hK : IsCompactObject.{u} K) : IsCompactObject.{u} (L.obj K) := by
   classical
-  refine ⟨@fun I _ A _ => ?_⟩
-  have hc : IsColimit (Cofan.mk (G.obj (∐ A)) fun i => G.map (Sigma.ι A i)) :=
+  refine ⟨@fun I _ A _ ↦ ?_⟩
+  have hc : IsColimit (Cofan.mk (G.obj (∐ A)) fun i ↦ G.map (Sigma.ι A i)) :=
     (isColimitMapCoconeCofanMkEquiv G A (Sigma.ι A))
       (isColimitOfPreserves G (coproductIsCoproduct A))
   exact (bijective_cofanMap_map_iff_of_adjunction adj K (Sigma.ι A)).1
@@ -135,11 +112,9 @@ theorem isCompactObject_quasicoherentDerivedModulePullback {X Y : AlgebraicSpace
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (E : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hE : IsCompactObject.{u} E) :
     IsCompactObject.{u} ((quasicoherentDerivedModulePullback f).obj E) := by
-  have := fun I : Type u => preservesCoproducts_quasicoherentDerivedPushforward B S hS f hfqc hfqs I
+  have := fun I : Type u ↦ preservesCoproducts_quasicoherentDerivedPushforward B S hS f hfqc hfqs I
   have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) f).Additive :=
     (quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).left_adjoint_additive
-  have : (quasicoherentDerivedPushforward B S hS f hfqc hfqs).Additive :=
-    (quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs).right_adjoint_additive
   exact isCompactObject_obj_of_adjunction (quasicoherentDerivedModuleAdjunction B S hS f hfqc hfqs)
     E hE
 
@@ -183,22 +158,21 @@ end Affine
 /-- **Stacks 09M8, compact implies perfect.** On a quasi-separated algebraic space a compact
 object of `D_QCoh` is perfect. -/
 theorem isPerfect_of_isCompactObject (X : AlgebraicSpaces B S hS)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hE : IsCompactObject.{u} E) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E.obj := by
-  have hZ := B.contains_terminal
-  refine isPerfect_of_hasStrictlyPerfectModel_chart E.obj fun U =>
-    ⟨fun W _ => IsAffineChart B S hS X.1 W, generate_isAffineChart_mem_topology B S hS X U,
-      fun V g hV => ?_⟩
+  refine isPerfect_of_hasStrictlyPerfectModel_chart E.obj fun U ↦
+    ⟨fun W _ ↦ IsAffineChart B S hS X.1 W, generate_isAffineChart_mem_topology B S hS X U,
+      fun V g hV ↦ ?_⟩
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)) := hV
   let p := chartToSpace B S hS X V
   have hpqc : IsQuasiCompact B S hS p.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hqs
       (isQuasiCompactSpace_yoneda_obj B S hS (show CompactSpace ((BigFppfOver.toScheme B S hS).obj
         ((SmallEtale.toOver B S hS X.1).obj V)) from inferInstance)) p.hom
   have hpqs : IsQuasiSeparated B S hS p.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ (chartSpace B S hS X V).2
-      (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS (chartSpace B S hS X V).2
+      (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS
         (isAffineSpace_chartSpace B S hS X V hV)) p.hom
   exact hasStrictlyPerfectModel_of_isCompactObject_yoneda ((SmallEtale.toOver B S hS X.1).obj V)
     ((quasicoherentDerivedModulePullback p).obj E)

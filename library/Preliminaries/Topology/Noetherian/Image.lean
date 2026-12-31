@@ -2,34 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Noetherian/Image.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Topology.Noetherian.Defs
+public import Preliminaries.Topology.Dimension.DimensionFunctionCatenary
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Images of (locally) Noetherian spaces (Stacks 04Z8)
+# Images of locally Noetherian spaces
 
-Stacks 04Z8: for a continuous map `f : X → Y`, (1) if `X` is Noetherian then `f(X)` is
-Noetherian, and (2) if `X` is locally Noetherian and `f` is open then `f(X)` is locally
-Noetherian. The full statement, both parts, is
-`TopologicalSpace.NoetherianSpace.range_and_isLocallyNoetherianSpace_range`.
+The image of a locally Noetherian space under a continuous open map is locally Noetherian.
 
-Part (1) is Mathlib's `TopologicalSpace.NoetherianSpace.range`. For part (2), Mathlib has no
-notion of a locally Noetherian topological space, so the statement is made against the
-predicate `TopologicalSpace.IsLocallyNoetherianSpace` ("every point has a Noetherian open
-neighbourhood"); it is `TopologicalSpace.IsLocallyNoetherianSpace.range_of_isOpenMap`.
-Openness of `f` is needed, not merely continuity: the image of a Noetherian open neighbourhood
-`U` of `x` has to be an open neighbourhood of `f x` inside `Set.range f`.
+## Main results
+
+* `TopologicalSpace.IsLocallyNoetherianSpace.range_of_isOpenMap`: the image is locally Noetherian.
+* `TopologicalSpace.IsLocallyNoetherianSpace.of_isOpenMap_surjective`: the case of a surjection.
+
+## References
+
+* [Stacks Project, Tag 04Z8](https://stacks.math.columbia.edu/tag/04Z8)
 -/
 
 @[expose] public section
 
 namespace TopologicalSpace
 
-/-- The image of a locally Noetherian space under a continuous open map is locally
-Noetherian. -/
+/-- The image of a locally Noetherian space under a continuous open map is locally Noetherian. -/
+@[stacks 04Z8 "(2)"]
 theorem IsLocallyNoetherianSpace.range_of_isOpenMap {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] (hX : IsLocallyNoetherianSpace X)
     (f : X → Y) (hf : Continuous f) (hopen : IsOpenMap f) :
@@ -37,21 +38,18 @@ theorem IsLocallyNoetherianSpace.range_of_isOpenMap {X Y : Type*}
   intro y
   obtain ⟨x, hx⟩ := y.2
   obtain ⟨U, hU_open, hx_U, hU_noeth⟩ := hX x
-  -- The restricted map `g : ↥U → ↥(Set.range f)` sending `z ↦ ⟨f z.val, z.val, rfl⟩`.
-  set g : ↥U → ↥(Set.range f) := fun z => ⟨f z.val, z.val, rfl⟩
+  set g : ↥U → ↥(Set.range f) := fun z ↦ ⟨f z.val, z.val, rfl⟩
   have hg_cont : Continuous g := (hf.comp continuous_subtype_val).subtype_mk _
-  -- `Set.range g` corresponds (via `Subtype.val`) to the open set `f '' U`.
   have hg_range : Set.range g = Subtype.val ⁻¹' (f '' U) := by
     ext w
-    refine ⟨fun ⟨z, hz⟩ => ⟨z.val, z.property, by rw [← hz]⟩, ?_⟩
+    refine ⟨fun ⟨z, hz⟩ ↦ ⟨z.val, z.property, by rw [← hz]⟩, ?_⟩
     rintro ⟨x, hxU, hfx⟩
     exact ⟨⟨x, hxU⟩, Subtype.ext hfx⟩
   refine ⟨Set.range g, ?_, ⟨⟨x, hx_U⟩, Subtype.ext hx⟩, NoetherianSpace.range _ hg_cont⟩
   rw [hg_range]
   exact (hopen U hU_open).preimage continuous_subtype_val
 
-/-- Local Noetherianity transfers along a homeomorphism: the image of a Noetherian open
-neighbourhood is one. -/
+/-- A space homeomorphic to a locally Noetherian space is locally Noetherian. -/
 theorem IsLocallyNoetherianSpace.of_homeomorph {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] (hX : IsLocallyNoetherianSpace X) (e : X ≃ₜ Y) :
     IsLocallyNoetherianSpace Y := fun y ↦
@@ -60,9 +58,8 @@ theorem IsLocallyNoetherianSpace.of_homeomorph {X Y : Type*}
     ⟨e.symm y, h.choose_spec.2.1, e.apply_symm_apply y⟩,
     (noetherianSpace_iff_of_homeomorph (e.image h.choose)).mp h.choose_spec.2.2⟩
 
-/-- A continuous open surjection from a locally Noetherian space has locally Noetherian
-target: the target is the range of the map, which is locally Noetherian by
-`IsLocallyNoetherianSpace.range_of_isOpenMap`. -/
+/-- The target of a continuous open surjection from a locally Noetherian space is locally
+Noetherian. -/
 theorem IsLocallyNoetherianSpace.of_isOpenMap_surjective {X Y : Type*}
     [TopologicalSpace X] [TopologicalSpace Y] (hX : IsLocallyNoetherianSpace X) (f : X → Y)
     (hf : Continuous f) (hopen : IsOpenMap f) (hsurj : Function.Surjective f) :

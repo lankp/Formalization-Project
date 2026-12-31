@@ -2,22 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeModules
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobalUniverses
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtLocalToGlobal
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 
 /-!
 # Derived categories of modules on an algebraic space viewed over a larger base
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`, with
-lower-shriek extension `Λ X` over `S`. The equivalence `Mod(𝒪_X) ≌ Mod(𝒪_{Λ X})` of
-`AlgebraicGeometry.Space.relocalizeModulesEquivalence` is exact, so it induces an equivalence of
-derived categories `D(𝒪_X) ≌ D(𝒪_{Λ X})`, compatible with the localization functors and with the
-complexes concentrated in one degree.
+Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`. Let `Λ X` be
+`X` viewed over `S`. The equivalence `Mod(𝒪_X) ≌ Mod(𝒪_{Λ X})` of
+`AlgebraicGeometry.Space.relocalizeModulesEquivalence` gives an equivalence `D(𝒪_X) ≌ D(𝒪_{Λ X})`.
 
 ## Main definitions
 
@@ -27,8 +35,12 @@ complexes concentrated in one degree.
 
 * `AlgebraicGeometry.Space.isEquivalence_relocalizeDerivedFunctor`: it is an equivalence.
 * `AlgebraicGeometry.Space.relocalizeDerivedFunctorFactors`,
-  `AlgebraicGeometry.Space.relocalizeDerivedFunctorSingleIso`: compatibility with `Q` and with
-  `single n`.
+  `AlgebraicGeometry.Space.relocalizeDerivedFunctorSingleIso`: its values on complexes and on
+  modules in one degree.
+
+## Tags
+
+algebraic space, derived category, change of base
 -/
 
 @[expose] public noncomputable section
@@ -50,7 +62,7 @@ instance relocalizeModulesEquivalence_functor_additive :
     (relocalizeModulesEquivalence B hT hS g X hX).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- The functor `Mod(𝒪_{Λ X}) ⥤ Mod(𝒪_X)` inverse to the relocalization equivalence is additive. -/
+/-- The inverse `Mod(𝒪_{Λ X}) ⥤ Mod(𝒪_X)` of the relocalization equivalence is additive. -/
 instance relocalizeModulesEquivalence_inverse_additive :
     (relocalizeModulesEquivalence B hT hS g X hX).inverse.Additive :=
   Functor.additive_of_preserves_binary_products _
@@ -59,7 +71,8 @@ variable [HasDerivedCategory (Modules.{u, u} B T hT X hX)]
   [HasDerivedCategory (Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
     (isAlgebraicSpace_relocalize' B hT hS g X hX))]
 
-/-- **The derived functor of the relocalization of modules**, `D(𝒪_X) ⥤ D(𝒪_{Λ X})`. -/
+/-- **The relocalization of derived categories** `D(𝒪_X) ⥤ D(𝒪_{Λ X})`, for an algebraic space `X`
+over `T` and the same space `Λ X` over `S`. -/
 abbrev relocalizeDerivedFunctor :
     DerivedCategory (Modules.{u, u} B T hT X hX) ⥤
       DerivedCategory (Modules.{u, u} B S hS ((OverShriek.relocalizePresheafFunctor g).obj X)
@@ -69,8 +82,8 @@ abbrev relocalizeDerivedFunctor :
 /-- **The relocalization of derived categories is an equivalence.** -/
 instance isEquivalence_relocalizeDerivedFunctor :
     (relocalizeDerivedFunctor B hT hS g X hX).IsEquivalence :=
-  DCAG.SheafOfModules.mapDerivedCategory_isEquivalence_general
-    (relocalizeModulesEquivalence B hT hS g X hX)
+  DCAG.Injectives.mapDerivedCategory_isEquivalence
+    (relocalizeModulesEquivalence B hT hS g X hX).functor
 
 /-- The relocalization of derived categories, as an equivalence. -/
 abbrev relocalizeDerivedEquivalence :
@@ -79,16 +92,14 @@ abbrev relocalizeDerivedEquivalence :
         (isAlgebraicSpace_relocalize' B hT hS g X hX)) :=
   (relocalizeDerivedFunctor B hT hS g X hX).asEquivalence
 
-/-- The relocalization of derived categories on the image of a complex is the image of the
-relocalized complex. -/
+/-- The relocalization of a complex of modules is computed in each degree. -/
 abbrev relocalizeDerivedFunctorFactors :
     DerivedCategory.Q ⋙ relocalizeDerivedFunctor B hT hS g X hX ≅
       (relocalizeModulesEquivalence B hT hS g X hX).functor.mapHomologicalComplex
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   (relocalizeModulesEquivalence B hT hS g X hX).functor.mapDerivedCategoryFactors
 
-/-- The relocalization of derived categories on a module placed in degree `n` is the relocalized
-module placed in degree `n`. -/
+/-- The relocalization of a module in degree `n` is the relocalized module in degree `n`. -/
 abbrev relocalizeDerivedFunctorSingleIso (n : ℤ) :
     DerivedCategory.singleFunctor _ n ⋙ relocalizeDerivedFunctor B hT hS g X hX ≅
       (relocalizeModulesEquivalence B hT hS g X hX).functor ⋙ DerivedCategory.singleFunctor _ n :=

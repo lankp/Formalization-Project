@@ -2,83 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Leray/Assembled.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
-public import Preliminaries.HomologicalAlgebra.SpectralObjectFunctor
 public import Preliminaries.CohomologyOfSheaves.Leray.GrothendieckSequenceAbuts
+public import Preliminaries.HomologicalAlgebra.AbutsToTransport
 public import Preliminaries.Injectives.Sheaves.Cohomology.Leray.LowDegreeSequence
-public import Preliminaries.CohomologyOfSheaves.Leray.FunctorialSpectralObject
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
 
 /-!
 # The Leray spectral sequence of a morphism of ringed spaces
 
-For a morphism of ringed spaces `f : X ⟶ Y`, the Leray spectral sequence ([Stacks, Tag 01F2]) is
-a functor `D⁺(Mod(𝒪_X)) ⥤ E₂CohomologicalSpectralSequence (Γ(Y, 𝒪_Y)-Mod)` together with a
-natural identification of its second page with `H^p(Y, R^q f_* K)`, its abutment on the
-hypercohomology of `X` with scalars restricted along `f`, and the low-degree sequence for abelian
-sheaves on the underlying spaces. These four data form the structure
-`DCAG.Cohomology.LerayCard.LeraySpectralSequenceData`.
+Let `f : X ⟶ Y` be a morphism of ringed spaces. The Leray spectral sequence is a functor from the
+bounded below derived category of `𝒪_X`-modules to spectral sequences of `Γ(Y, 𝒪_Y)`-modules
+
+`E₂^{p,q} = H^p(Y, R^q f_* K) ⇒ H^{p+q}(X, K)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.LerayCard.LeraySpectralSequenceData`: the four data of
-  [Stacks, Tag 01F2].
-* `DCAG.Cohomology.LerayCard.pageTwoNatIso`: the natural identification of the second page of
-  the spectral sequence of the spectral object of a canonical truncation tower, pushed along a
-  triangulated functor.
-* `DCAG.Cohomology.LerayCard.leraySequence` and
-  `DCAG.Cohomology.LerayCard.leraySpectralSequencePageTwoIso`: the `sequence` and
-  `pageTwoIso` fields for a morphism of ringed spaces.
-* `DCAG.Cohomology.LerayCard.leraySpectralSequenceDataOfAbuts`: the whole structure, given
-  its convergence clause.
-* `DCAG.Cohomology.LerayCard.leraySpectralSequence`: **the Leray spectral sequence of a
-  morphism of ringed spaces**, with no hypothesis on `f`.
+* `DCAG.Cohomology.LerayCard.LeraySpectralSequenceData`: the data of [Stacks, Tag 01F2].
+* `DCAG.Cohomology.LerayCard.pageTwoNatIsoDerived`: the second page of the spectral sequence of the
+  truncations of an object, after a triangulated functor.
+* `DCAG.Cohomology.LerayCard.leraySequence`: the spectral sequence of a morphism of ringed spaces.
+* `DCAG.Cohomology.LerayCard.leraySpectralSequencePageTwoIso`: its second page.
+* `DCAG.Cohomology.LerayCard.leraySpectralSequence`: the Leray spectral sequence with these data.
 
 ## Main results
 
-* `DCAG.Cohomology.LerayCard.abutsTo_leraySequence`: the Leray spectral sequence abuts to the
-  hypercohomology of `X`, with scalars restricted along `f`.
+* `DCAG.Cohomology.LerayCard.abutsTo_leraySequence`: the spectral sequence abuts to the
+  hypercohomology of `X`.
 
 ## Implementation notes
 
-* `sequence` is `lerayCohomologySpectralObject f ⋙ E₂SpectralSequenceFunctor _`, the
-  truncation-tower spectral object
-  `DCAG.Cohomology.LerayTruncation.lerayCohomologySpectralObject` read through the functor
-  `CategoryTheory.Abelian.SpectralObject.E₂SpectralSequenceFunctor`.
-* `pageTwoIso` is the composite of three identifications: the natural first-page identification
-  of the spectral sequence of a spectral object (`spectralSequenceFirstPageXNatIso`, whose target
-  is the truncation composite `τ^{≥q} τ^{<q+1} ⋙ Φ ⋙ H^{p+q}`); the natural isomorphism
-  `τ^{≥q} τ^{<q+1} ≅ H^q ⋙ single q`; and the degree shift
-  `single q ⋙ Φ ⋙ H^{p+q} ≅ single 0 ⋙ Φ ⋙ H^p`, whose right-hand side is
-  `CategoryTheory.Functor.rightDerivedPlus` by definition.
-* `abelianLowDegree` is `DCAG.Cohomology.LerayLowDegree.abelianLerayLowDegreeData`. It is
-  available only when the coefficient universe of the abelian sheaves is that of the space:
-  the structure needs `(abelianPushforward.{u, max u v} f).PreservesInjectiveObjects`, and the
-  only instance is at `.{u, u}`
-  (`DCAG.Cohomology.LerayLowDegree.abelianPushforward_preservesInjectiveObjects`). This is a
-  universe constraint coming from Mathlib: the two routes to left exactness of the inverse image
-  at coefficients `AddCommGrpCat.{max u v}`, namely the instance of
-  `CategoryTheory.Functor.SmallCategories` for `sheafPullback` of a representably flat functor
-  and `CategoryTheory.Functor.sheafPullbackConstruction.preservesFiniteLimits` through
-  `CategoryTheory.lan_preservesFiniteLimits_of_flat`, both require
-  `Category.{u} AddCommGrpCat.{max u v}`, that is `max u v = u`. So
-  `leraySpectralSequenceDataOfAbuts` is stated at `.{u, u}` where [Stacks, Tag 01F2] has
-  `.{u, v}`.
-* `abuts` is `abutsTo_leraySequence`. Convergence is proved for the truncation-tower spectral
-  sequence directly, by `DCAG.Cohomology.LerayModules.abutsTo_lerayCohomologySpectralObject`,
-  whose only input is boundedness of the Leray spectral object, unconditional since a right
-  derived functor is left `t`-exact; the comparison of two spectral sequences in the proof of
-  [Stacks, Tag 01F2] is not used. The abutment family there is `n ↦ H^n(RΓ(Y, ⊤) (Rf_* K))`, and
-  it is identified degreewise with `n ↦ H^n(R(restrictScalars) (RΓ(X, f^{-1}⊤) K))` by the
-  derived square of [Stacks, Tag 01EZ],
-  `DCAG.Cohomology.DerivedPushforwardSections.rightDerivedSectionsRestrictionIso f ⊤`, moved
-  onto the abutment by `CategoryTheory.SpectralSequence.AbutsTo.of_iso`. The composition
-  isomorphism `R(Γ(Y, -) ∘ f_*) ≅ RΓ(Y, -) ∘ Rf_*` of [Stacks, Tag 015M] is not needed: the
-  truncation-tower abutment is already stated on the composite of the two derived functors.
+The spectral sequence comes from the canonical truncations of `Rf_* K`, not from a Cartan–Eilenberg
+resolution as in [Stacks, Tag 015N], since it is then a functor in `K`. The abelian sheaves of
+`abelianLowDegree` have coefficients in the universe of the space, where Mathlib has the exactness
+of the inverse image.
 
 ## References
 
@@ -99,13 +59,12 @@ namespace DCAG.Cohomology.LerayCard
 
 attribute [local instance] HasDerivedCategory.standard
 
--- Pointwise right derivability is found from `EnoughInjectives` by this instance, given
--- precedence over the one that would try to prove termwise injectivity of an unknown complex.
+-- Otherwise instance search tries to prove that the terms of an unknown complex are injective.
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
   LerayModules.evaluationAdditive
-  DerivedPushforwardSections.modulePushforward_additive
+  RingedSpaceModuleAdjunction.modulePushforward_additive
   LerayTruncation.commShiftRightDerivedFunctorPlus
   LerayTruncation.isTriangulatedRightDerivedFunctorPlus
 
@@ -114,10 +73,8 @@ section Generic
 variable {B : Type u} {C : Type u'} [Category.{v} B] [Category.{v'} C] [Abelian B] [Abelian C]
   [HasDerivedCategory.{w} B] [HasDerivedCategory.{w'} C]
 
-/-- **The second page of the spectral sequence of a cohomology spectral object, naturally.**
-At `(p, q)` the second page of the `E₂`-cohomological spectral sequence of
-`cohomologySpectralObjectFunctor Φ` is `H^{p+q}(Φ(τ^{≥q} τ^{<q+1} -))`, as a natural
-isomorphism of functors on `D⁺(ℬ)`. -/
+/-- The entry `(p, q)` of the second page of the spectral sequence given by the truncations of `K`
+and a triangulated functor `Φ` is `H^{p+q}(Φ(τ^{≥q} τ^{<q+1} K))`, naturally in `K`. -/
 def pageTwoNatIso (Φ : DerivedCategory.Plus B ⥤ DerivedCategory.Plus C)
     [Φ.CommShift ℤ] [Φ.IsTriangulated] (p q : ℤ) :
     cohomologySpectralObjectFunctor Φ ⋙ Abelian.SpectralObject.E₂SpectralSequenceFunctor C ⋙
@@ -129,10 +86,9 @@ def pageTwoNatIso (Φ : DerivedCategory.Plus B ⥤ DerivedCategory.Plus C)
       Abelian.SpectralObject.coreE₂Cohomological (p, q) (q : EInt) ((q + 1 : ℤ) : EInt)
       rfl rfl (p + q) rfl)
 
-/-- **The second page of the spectral sequence of a cohomology spectral object is a double
-derived functor.** At `(p, q)` it is `H^q` of the object followed by the `p`-th right derived
-functor computed by `Φ`, naturally in the object. -/
-@[sga "4 XVII 5.1.8.1" "partial"]
+/-- The entry `(p, q)` of the second page of the spectral sequence given by the truncations of `K`
+and a triangulated functor `Φ` is `H^p(Φ(H^q(K)))`, naturally in `K`. See also
+[SGA 4, Expose XVII, 5.1.8.1]. -/
 def pageTwoNatIsoDerived (Φ : DerivedCategory.Plus B ⥤ DerivedCategory.Plus C)
     [Φ.CommShift ℤ] [Φ.IsTriangulated] (p q : ℤ) :
     cohomologySpectralObjectFunctor Φ ⋙ Abelian.SpectralObject.E₂SpectralSequenceFunctor C ⋙
@@ -152,17 +108,16 @@ section Leray
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **The functorial Leray spectral sequence**: the `E₂`-cohomological spectral sequence of the
-Leray spectral object `DCAG.Cohomology.LerayTruncation.lerayCohomologySpectralObject`, as a
-functor on `D⁺(Mod(𝒪_X))`. -/
+/-- The Leray spectral sequence of a morphism of ringed spaces, as a functor on the bounded below
+derived category of `𝒪_X`-modules. -/
 def leraySequence :
     DerivedCategory.Plus (ModuleSheaves X) ⥤
       E₂CohomologicalSpectralSequence
         (ModuleCat.{u} ((structureSheafRing Y).obj.obj (op (⊤ : Opens Y.carrier)))) :=
   lerayCohomologySpectralObject f ⋙ Abelian.SpectralObject.E₂SpectralSequenceFunctor _
 
-/-- **The second page of the Leray spectral sequence is `H^p(Y, R^q f_* -)`, naturally**: at
-`(p, q)` it is `R^q f_*` followed by the `p`-th right derived functor of `Γ(Y, -)`. -/
+/-- The entry `(p, q)` of the second page of the Leray spectral sequence is `H^p(Y, R^q f_* K)`,
+naturally in `K`. -/
 def leraySpectralSequencePageTwoIso (p q : ℤ) :
     leraySequence f ⋙ SpectralSequence.pageFunctor _ _ 2 2 ⋙
         HomologicalComplex.eval _ _ (p, q) ≅
@@ -175,9 +130,8 @@ def leraySpectralSequencePageTwoIso (p q : ℤ) :
       (SheafOfModules.evaluation (structureSheafRing Y)
         (op (⊤ : Opens Y.carrier))).rightDerivedFunctorPlus p q)
 
-/-- **The Leray spectral sequence abuts to the hypercohomology of the source**: for every `K`,
-`leraySequence f` at `K` abuts to `n ↦ H^n(R(restrictScalars) (RΓ(X, f^{-1}⊤) K))`, the
-hypercohomology of `X` with scalars restricted along `f`. -/
+/-- The Leray spectral sequence at `K` abuts to the hypercohomology `H^n(X, K)`, with scalars
+restricted along `f`. -/
 theorem abutsTo_leraySequence (K : DerivedCategory.Plus (ModuleSheaves X)) :
     SpectralSequence.AbutsTo ((leraySequence f).obj K) (fun n ↦
       (DerivedCategory.Plus.homologyFunctor _ n).obj
@@ -193,11 +147,9 @@ theorem abutsTo_leraySequence (K : DerivedCategory.Plus (ModuleSheaves X)) :
 
 end Leray
 
-/-- **The data of [Stacks, Tag 01F2]** for a morphism of ringed spaces `f : X ⟶ Y`: the
-functorial Leray spectral sequence of `Γ(Y, 𝒪_Y)`-modules, its natural second-page
-identification with `H^p(Y, R^q f_* K)`, its abutment on the hypercohomology of `X` with
-scalars restricted along `f`, and the low-degree Leray sequence for abelian sheaves on the
-underlying spaces. -/
+/-- The data of [Stacks, Tag 01F2] for a morphism of ringed spaces `f : X ⟶ Y`: a functor to
+spectral sequences of `Γ(Y, 𝒪_Y)`-modules with second page `H^p(Y, R^q f_* K)` and abutment the
+hypercohomology of `X`, and the sequence in low degrees for sheaves of abelian groups. -/
 structure LeraySpectralSequenceData {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) where
   /-- The canonical low-degree sequence for abelian sheaves on the underlying spaces. -/
   abelianLowDegree : LerayLowDegree.AbelianLerayLowDegreeData.{u, v} f.hom.base
@@ -224,37 +176,16 @@ structure LeraySpectralSequenceData {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) whe
             ((structureSheafHom f).hom.app
               (op (⊤ : Opens Y.carrier))).hom).rightDerivedFunctorPlus).obj K))
 
-/-- **The Leray spectral sequence of a morphism of ringed spaces, given its convergence
-clause.** The functorial spectral sequence `leraySequence f`, its natural second-page
-identification, and the low-degree sequence for abelian sheaves, together with a given abutment
-of `leraySequence f` on the hypercohomology of `X`. -/
-def leraySpectralSequenceDataOfAbuts {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
-    (habuts : ∀ K : DerivedCategory.Plus (ModuleSheaves X),
-      SpectralSequence.AbutsTo ((leraySequence f).obj K) (fun n ↦
-        (DerivedCategory.Plus.homologyFunctor _ n).obj
-          (((SheafOfModules.evaluation (structureSheafRing X)
-              (op ((opensMap f).obj (⊤ : Opens Y.carrier)))).rightDerivedFunctorPlus ⋙
-            (ModuleCat.restrictScalars
-              ((structureSheafHom f).hom.app
-                (op (⊤ : Opens Y.carrier))).hom).rightDerivedFunctorPlus).obj K))) :
+/-- The Leray spectral sequence `H^p(Y, R^q f_* K) ⇒ H^{p+q}(X, K)` of a morphism of ringed spaces
+`f : X ⟶ Y`, functorial in `K`, with the sequence in low degrees for sheaves of abelian groups
+([Stacks, Tag 01F2]). The latter have coefficients in the universe of the space. -/
+@[stacks 01F2]
+def leraySpectralSequence {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     LeraySpectralSequenceData.{u, u} f where
   abelianLowDegree := LerayLowDegree.abelianLerayLowDegreeData.{u, u} f.hom.base
   sequence := leraySequence f
-  pageTwoIso p q := leraySpectralSequencePageTwoIso f p q
-  abuts := habuts
-
-/-- **The Leray spectral sequence of a morphism of ringed spaces**, [Stacks, Tag 01F2]. For
-`f : X ⟶ Y` a morphism of ringed spaces, this is the functorial `E₂`-cohomological spectral
-sequence of `Γ(Y, 𝒪_Y)`-modules on `D⁺(Mod(𝒪_X))` whose second page is `H^p(Y, R^q f_* K)`
-naturally in `K`, which abuts to `H^{p+q}(X, K)` with scalars restricted along `f`, together
-with the low-degree Leray sequence for abelian sheaves on the underlying spaces.
-
-The abelian sheaves have coefficients in the universe of the space, `.{u, u}`, where
-[Stacks, Tag 01F2] allows `.{u, v}`; see the implementation notes of this module. -/
-@[stacks 01F2]
-def leraySpectralSequence {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
-    LeraySpectralSequenceData.{u, u} f :=
-  leraySpectralSequenceDataOfAbuts f (abutsTo_leraySequence f)
+  pageTwoIso := leraySpectralSequencePageTwoIso f
+  abuts := abutsTo_leraySequence f
 
 end DCAG.Cohomology.LerayCard
 

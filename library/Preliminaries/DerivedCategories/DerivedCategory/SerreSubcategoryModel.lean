@@ -2,55 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/SerreSubcategoryModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelEquivalence
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparison
 
 /-!
-# `D_B(A)` does not depend on the chosen model of the derived category
+# `D_B(A)` and the choice of the derived category
 
-`HasDerivedCategory.{w} A` is the assumption that a localization of `CochainComplex A ℤ` at the
-quasi-isomorphisms has been *chosen*, with morphisms in `Type w`, and this library runs two
-choices side by side — the locally small one of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, with morphisms in `Type u`,
-and
-`CategoryTheory.HasDerivedCategory.standard`, with morphisms in `Type (u + 1)`.
-`DCAG.Perfect.derivedEquivalence` compares the two ambient derived categories. This file
-carries the subcategory `DerivedCategoryB.derivedCategoryB B` of
-`library/Preliminaries/DerivedCategories/DerivedCategory/SerreSubcategory.lean` across that
-comparison, so
-that a statement about `D_B(A)` proved at one model is available at the other.
+An instance of `HasDerivedCategory A` is a choice of the localization `D(A)`, and
+`DCAG.Perfect.derivedEquivalence` compares two choices. It commutes with cohomology and restricts to
+an equivalence of the subcategories `D_B(A)`.
 
 ## Main definitions
 
-* `DCAG.DerivedModel.modelHomologyFunctorIso` — the comparison equivalence commutes with
-  the cohomology functors of the derived category.
-* `DCAG.DerivedModel.derivedCategoryBModelEquiv` — **`D_B(A)` at one model is equivalent
-  to `D_B(A)` at any other**, by the restriction of `modelEquiv`.
+* `DCAG.DerivedModel.modelHomologyFunctorIso`: the comparison commutes with cohomology.
+* `DCAG.DerivedModel.derivedCategoryBModelEquiv`: the equivalence of `D_B(A)` for two choices.
 
 ## Main results
 
-* `DCAG.DerivedModel.derivedCategoryB_modelEquiv_functor_obj_iff` — an object lies in
-  `D_B(A)` if and only if its transport does.
-* `DCAG.DerivedModel.derivedCategoryBModelEquiv_functor_additive` — the equivalence of
-  `D_B(A)` at two models is additive.
-
-## Implementation notes
-
-`DerivedCategory.homologyFunctor` is not given by a universal property, but it is *determined* by
-one: `CategoryTheory.DerivedCategory.homologyFunctorFactors` exhibits it as the functor induced
-on the localization by `HomologicalComplex.homologyFunctor`, and
-`DCAG.DerivedModel.modelCompQIso` identifies the two localization functors out of
-`CochainComplex A ℤ`. So both `modelEquiv.functor ⋙ H^n` and `H^n` are liftings of
-`HomologicalComplex.homologyFunctor` through `DerivedCategory.Q` at the first model, and
-`CategoryTheory.Localization.liftNatIso` identifies them. Nothing else is needed: the two
-`HasDerivedCategory` instances are named explicitly throughout, as the implementation notes of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/ModelComparisonTransport.lean` ask, so no
-declaration here
-leaves a model to instance search.
+* `DCAG.DerivedModel.derivedCategoryB_modelEquiv_functor_obj_iff`: an object lies in `D_B(A)` if and
+  only if its image does.
+* `DCAG.DerivedModel.derivedCategoryBModelEquiv_functor_additive`: the equivalence is additive.
 -/
 
 @[expose] public noncomputable section
@@ -64,9 +40,7 @@ namespace DCAG.DerivedModel
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
 
-/-- **The comparison of two models of the derived category commutes with cohomology.** Both
-`modelEquiv h₁ h₂ ⋙ H^n` and `H^n` are liftings of `HomologicalComplex.homologyFunctor` through
-the localization `DerivedCategory.Q` at the first model, so they are isomorphic. -/
+/-- The comparison of two choices of the derived category commutes with cohomology. -/
 def modelHomologyFunctorIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A)
     (n : ℤ) :
     (derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n ≅
@@ -91,9 +65,8 @@ def modelHomologyFunctorIso (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerived
     ((derivedEquivalence h₁ h₂).functor ⋙ @DerivedCategory.homologyFunctor A _ _ h₂ n)
     (@DerivedCategory.homologyFunctor A _ _ h₁ n) (Iso.refl _)
 
-/-- **Membership in `D_B(A)` is independent of the chosen model.** An object of the derived
-category at one model has all of its cohomology objects in `B` exactly when its transport to the
-other model does. -/
+/-- For a second choice of the derived category, an object lies in `D_B(A)` if and only if its image
+under the comparison does. -/
 theorem derivedCategoryB_modelEquiv_functor_obj_iff (B : ObjectProperty A)
     [B.IsClosedUnderIsomorphisms] (h₁ : HasDerivedCategory.{w} A)
     (h₂ : HasDerivedCategory.{z} A) (K : @DerivedCategory A _ _ h₁) :
@@ -102,9 +75,8 @@ theorem derivedCategoryB_modelEquiv_functor_obj_iff (B : ObjectProperty A)
   forall_congr' fun n ↦
     B.prop_iff_of_iso ((modelHomologyFunctorIso h₁ h₂ n).app K)
 
-/-- **`D_B(A)` does not depend on the chosen model of the derived category.** The comparison
-equivalence `DCAG.Perfect.derivedEquivalence` restricts to an equivalence of the two
-subcategories of complexes with cohomology in `B`. -/
+/-- The comparison of two choices of the derived category restricts to an equivalence of the
+subcategories `D_B(A)`. -/
 def derivedCategoryBModelEquiv (B : ObjectProperty A) [B.IsClosedUnderIsomorphisms]
     (h₁ : HasDerivedCategory.{w} A) (h₂ : HasDerivedCategory.{z} A) :
     (@DerivedCategoryB.derivedCategoryB A _ _ h₁ B).FullSubcategory ≌
@@ -115,13 +87,11 @@ def derivedCategoryBModelEquiv (B : ObjectProperty A) [B.IsClosedUnderIsomorphis
   (derivedEquivalence h₁ h₂).congrFullSubcategory
     (funext fun K ↦ propext (derivedCategoryB_modelEquiv_functor_obj_iff B h₁ h₂ K))
 
-/-- The comparison equivalence of `D_B(A)` at two models is additive: it is the restriction of the
-comparison equivalence of the two derived categories, which is additive
-(`DCAG.DerivedModel.modelEquiv_functor_additive`).
+/-- The equivalence of the subcategories `D_B(A)` for two choices of the derived category is
+additive.
 
-Like that statement it is a theorem rather than an instance: when `B` is stated over a category
-only definitionally equal to `A`, such as `SheafOfModules.isQuasicoherent X.ringCatSheaf` with
-`A = X.Modules`, instance search does not unify it with the goal. -/
+It is no instance: `B` is often given over a category equal to `A` only by unfolding, as
+`SheafOfModules.isQuasicoherent` over `X.Modules`. -/
 theorem derivedCategoryBModelEquiv_functor_additive (B : ObjectProperty A)
     [B.IsClosedUnderIsomorphisms] (h₁ : HasDerivedCategory.{w} A)
     (h₂ : HasDerivedCategory.{z} A) : (derivedCategoryBModelEquiv B h₁ h₂).functor.Additive where

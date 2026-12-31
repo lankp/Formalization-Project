@@ -2,25 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorComparisonChainIdentityPieces.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.ComparisonSquareOfProjection
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Dualizing.BaseChangeComparison.AlgebraBaseChangeResolution
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
+public import Preliminaries.Categories.Adjunction.UniqueCompApp
+public import Preliminaries.MoreOnAlgebra.BaseChangeSquareModels
+public import Preliminaries.MoreOnAlgebra.ComparisonSquareOfProjection
+public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
+public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeIdentification
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangeUnitChainValue
-public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
-public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnitSquare
-public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
+public import Preliminaries.MoreOnAlgebra.Tor.InDegree
 
 /-!
-# Pieces of the chain-level identity behind [stacks 0E2A]
+# Values on pure tensors for the base change of a derived tensor product
 
-Pure tensors of extensions of scalars, typed as elements of the extended modules
-(`Dualizing.bcTmul`, `Dualizing.bcTmulC`), and the values on them of the maps composing the two
-sides of `Dualizing.chainIdentity`: the composition isomorphisms of extensions of scalars, the
-chain-level projection formula, the comparison of [stacks 0661] and the base change of the
-algebra resolution.
+Let `R → A` and `R → R'` be homomorphisms of commutative rings, and `P` a K-flat resolution of `A`
+over `R`. The compatibility of derived tensor products with base change comes down to an equation
+between two chain maps of complexes of `R'`-modules. This file computes the maps that compose the
+two sides on pure tensors.
+
+## Main definitions
+
+* `Dualizing.bcTmul`, `Dualizing.bcTmulC`: a pure tensor as an element of an extension of scalars.
+* `Dualizing.chainBaseChangeComparison`: the map `R' ⊗_R X ⟶ (A ⊗_R R') ⊗_A X` for a complex `X`.
+* `Dualizing.chainExtendScalarsSwap`: the isomorphism
+  `(A ⊗_R R') ⊗_A (A ⊗_R K) ≅ (A ⊗_R R') ⊗_{R'} (R' ⊗_R K)`.
+
+## Main results
+
+* `Dualizing.extendScalars_tensor_hom_ext`: a map out of a tensor product of extensions of scalars
+  is determined by its values on `(1 ⊗ m) ⊗ (1 ⊗ n)`.
+* `Dualizing.chainIdentity_piece₁`, `Dualizing.chainIdentity_piece₂`,
+  `Dualizing.chainIdentity_piece₄`, `Dualizing.chainIdentity_rhs`: the values of the maps in the
+  equation.
+
+## References
+
+* [Stacks Project, Tag 0E2A](https://stacks.math.columbia.edu/tag/0E2A)
+* [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 -/
 
 @[expose] public noncomputable section
@@ -66,9 +90,18 @@ variable (P : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ)
   (hP : CochainComplex.KFlat.{uR, max v uA uRp} P)
   (p : P ⟶ algebraComplex.{max v uRp} (algebraMap R A)) [QuasiIso p]
 
+/-- The value of a composition of two homomorphisms of modules on an element, from the values of the
+two. -/
+theorem hom_comp_apply_eq_of_eq {T : Type*} [Ring T] {X₀ X₁ X₂ : ModuleCat T}
+    {f₀ : X₀ ⟶ X₁} {f₁ : X₁ ⟶ X₂} {y : X₀} {w₁ : X₁} {w₂ : X₂}
+    (h₁ : f₀.hom y = w₁) (h₂ : f₁.hom w₁ = w₂) :
+    (f₀ ≫ f₁).hom y = w₂ := by
+  subst h₁ h₂
+  rfl
+
 section ExtendScalarsComp
 
-/-- A pure tensor of the base change `(extendScalars f).obj M`, typed as an element of it. -/
+/-- The pure tensor `t ⊗ m`, as an element of the extension of scalars of `M`. -/
 def bcTmul {S : Type uR} {T : Type uA} [CommRing S] [CommRing T] (f : S →+* T)
     {M : ModuleCat.{v} S} (t : T) (m : M) :
     (ModuleCat.extendScalars.{uR, uA, v} f).obj M :=
@@ -89,7 +122,7 @@ theorem bcTmul_smul_right (t : T) (s : S) (m : M) :
     bcTmul.{uR, uA, v} f t (s • m) = bcTmul.{uR, uA, v} f (f s * t) m := by
   have key : ∀ (t' : (ModuleCat.restrictScalars.{uA, uR, uA} f).obj (ModuleCat.of T T))
       (x : M), (t' ⊗ₜ[S] (s • x) : TensorProduct S _ _) = (s • t') ⊗ₜ[S] x :=
-    fun t' x => TensorProduct.tmul_smul s t' x
+    fun t' x ↦ TensorProduct.tmul_smul s t' x
   exact key t m
 
 /-- A pure tensor `t ⊗ m` equals `t • (1 ⊗ m)`. -/
@@ -105,8 +138,7 @@ theorem extendScalars_map_bcTmul {N : ModuleCat.{v} S} (g : M ⟶ N) (t : T) (m 
 
 end BcTmul
 
-/-- A pure tensor of a degree of the termwise base change of a complex, typed as an element of
-that degree. -/
+/-- The pure tensor `t ⊗ m`, as an element of a term of the extension of scalars of a complex. -/
 def bcTmulC {S : Type uR} {T : Type uA} [CommRing S] [CommRing T] (f : S →+* T)
     (X : CochainComplex (ModuleCat.{v} S) ℤ) (i : ℤ) (t : T) (m : X.X i) :
     (((ModuleCat.extendScalars.{uR, uA, v} f).mapHomologicalComplex
@@ -128,12 +160,12 @@ variable {R₀ : Type uR} {A₀ : Type uA} {B₀ : Type uRp} [CommRing R₀] [Co
 `x ⊗ m ↦ x ⊗ (1 ⊗ m)`. -/
 theorem extendScalarsComp_hom_app_bcTmul (f : R₀ →+* A₀) (g : A₀ →+* B₀)
     (M : ModuleCat.{max v uR uA uRp} R₀) (x : B₀) (m : M) :
-    ((DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v} f g).hom.app
+    ((ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v} f g).hom.app
         M).hom (bcTmul.{uR, uRp, max v uR uA uRp} (g.comp f) x m) =
       bcTmul.{uA, uRp, max v uR uA uRp} g x (bcTmul.{uR, uA, max v uR uA uRp} f 1 m) := by
   have h₁ := ConcreteCategory.congr_hom
-    (DCAG.DerivedExtensionScalarsModelComp.unit_extendScalarsComp.{uR, uA, uRp, v} f g M) m
-  have h₂ : ((DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v}
+    (ModuleCat.unit_extendScalarsCompLarge.{uR, uA, uRp, v} f g M) m
+  have h₂ : ((ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v}
       f g).hom.app M).hom (bcTmul.{uR, uRp, max v uR uA uRp} (g.comp f) 1 m) =
       bcTmul.{uA, uRp, max v uR uA uRp} g 1 (bcTmul.{uR, uA, max v uR uA uRp} f 1 m) := h₁
   rw [bcTmul_eq_smul, _root_.map_smul, h₂, bcTmul_smul, mul_one]
@@ -141,19 +173,20 @@ theorem extendScalarsComp_hom_app_bcTmul (f : R₀ →+* A₀) (g : A₀ →+* B
 /-- The inverse of the composition isomorphism on a pure tensor: `x ⊗ (a ⊗ m) ↦ x g(a) ⊗ m`. -/
 theorem extendScalarsComp_inv_app_bcTmul (f : R₀ →+* A₀) (g : A₀ →+* B₀)
     (M : ModuleCat.{max v uR uA uRp} R₀) (x : B₀) (a : A₀) (m : M) :
-    ((DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v} f g).inv.app
+    ((ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v} f g).inv.app
         M).hom (bcTmul.{uA, uRp, max v uR uA uRp} g x (bcTmul.{uR, uA, max v uR uA uRp} f a m)) =
       bcTmul.{uR, uRp, max v uR uA uRp} (g.comp f) (x * g a) m := by
-  have h : ((DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v}
+  have h : ((ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v}
       f g).hom.app M).hom (bcTmul.{uR, uRp, max v uR uA uRp} (g.comp f) (x * g a) m) =
       bcTmul.{uA, uRp, max v uR uA uRp} g x (bcTmul.{uR, uA, max v uR uA uRp} f a m) := by
     rw [extendScalarsComp_hom_app_bcTmul, bcTmul_eq_smul f a, bcTmul_smul_right, mul_comm]
   rw [← h]
   exact ConcreteCategory.congr_hom
-    (((DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uRp, v}
+    (((ModuleCat.extendScalarsCompLarge.{uR, uA, uRp, v}
       f g).app M).hom_inv_id) _
 
-/-- `RingTheory.TorIndependence.extendScalarsCompInvOfEq` on a pure tensor. -/
+/-- The isomorphism of an iterated extension of scalars with one extension carries `x ⊗ (a ⊗ m)` to
+`x h(a) ⊗ m`. -/
 theorem extendScalarsCompInvOfEq_app_bcTmul (f : R₀ →+* A₀) (h : A₀ →+* B₀) (hc : R₀ →+* B₀)
     (hfh : h.comp f = hc) (M : ModuleCat.{max v uR uA uRp} R₀) (x : B₀) (a : A₀) (m : M) :
     ((RingTheory.TorIndependence.extendScalarsCompInvOfEq.{uR, uA, uRp, v} f h hc hfh).app
@@ -164,7 +197,7 @@ theorem extendScalarsCompInvOfEq_app_bcTmul (f : R₀ →+* A₀) (h : A₀ →+
     Category.comp_id]
   exact extendScalarsComp_inv_app_bcTmul f h M x a m
 
-/-- The inverse of `Dualizing.extendScalarsCompIsoOfEq` on a pure tensor: `y ⊗ m ↦ y ⊗ (1 ⊗ m)`. -/
+/-- The inverse of `extendScalarsCompIsoOfEq` carries `y ⊗ m` to `y ⊗ (1 ⊗ m)`. -/
 theorem extendScalarsCompIsoOfEq_inv_app_bcTmul (f : R₀ →+* A₀) (h : A₀ →+* B₀) (hc : R₀ →+* B₀)
     (hfh : h.comp f = hc) (M : ModuleCat.{max v uR uA uRp} R₀) (y : B₀) (m : M) :
     ((extendScalarsCompIsoOfEq.{uR, uA, uRp, v} f h hc hfh).inv.app M).hom
@@ -182,9 +215,8 @@ section ChainProjection
 variable {S : Type uR} {T : Type uA} [CommRing S] [CommRing T] (φ : S →+* T)
   (K : CochainComplex (ModuleCat.{max v uR uA} S) ℤ)
 
-/-- The degree-`n` component of the chain-level projection formula
-`Dualizing.extendRestrictComplexIso`: the flip `t ⊗ m ↦ m ⊗ t`, then the inclusion of the summand
-of bidegree `(n, 0)`. -/
+/-- The component of `extendRestrictComplexIso` in degree `n` is `t ⊗ m ↦ m ⊗ t`, followed by the
+inclusion of the summand of bidegree `(n, 0)`. -/
 theorem extendRestrictComplexIso_hom_f (n : ℤ) :
     haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} φ)
     (extendRestrictComplexIso.{v} φ K).hom.f n =
@@ -196,7 +228,7 @@ theorem extendRestrictComplexIso_hom_f (n : ℤ) :
           (algebraModule.{v} φ) n :=
   rfl
 
-/-- `Dualizing.extendRestrictComplexIso` on a pure tensor. -/
+/-- The value of `extendRestrictComplexIso` on a pure tensor. -/
 theorem extendRestrictComplexIso_hom_f_tmul (n : ℤ) (t : T) (m : K.X n) :
     haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} φ)
     letI := φ.toModule
@@ -206,10 +238,10 @@ theorem extendRestrictComplexIso_hom_f_tmul (n : ℤ) (t : T) (m : K.X n) :
           (algebraModule.{v} φ) n).hom
         (m ⊗ₜ[S] (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
           (algebraModule.{v} φ)).inv.hom (ULift.up t : ULift.{max v uR uA} T)) := by
-  rw [extendRestrictComplexIso_hom_f]
-  rfl
+  exact ConcreteCategory.congr_hom (extendRestrictComplexIso_hom_f φ K n)
+    (bcTmul.{uR, uA, max v uR uA} φ t m)
 
-/-- The inverse of `Dualizing.extendRestrictComplexIso` on the summand of bidegree `(n, 0)`. -/
+/-- The value of the inverse of `extendRestrictComplexIso` on the summand of bidegree `(n, 0)`. -/
 theorem extendRestrictComplexIso_inv_f_singleRightι (n : ℤ) (m : K.X n)
     (x : ((algebraComplex.{v} φ).X 0 : Type _)) :
     haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} φ)
@@ -235,8 +267,7 @@ theorem extendRestrictComplexIso_inv_f_singleRightι (n : ℤ) (m : K.X n)
   rw [HomologicalComplex.comp_f, HomologicalComplex.id_f] at h
   exact ConcreteCategory.congr_hom h _
 
-/-- `Dualizing.extendRestrictComplexIso_inv_f_singleRightι`, with the pure tensor written with
-`Dualizing.bcTmul`. -/
+/-- The value of the inverse of `extendRestrictComplexIso`, as an element `bcTmul`. -/
 theorem extendRestrictComplexIso_inv_f_singleRightι_bcTmul (n : ℤ) (m : K.X n)
     (x : ((algebraComplex.{v} φ).X 0 : Type _)) :
     haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} φ)
@@ -248,8 +279,7 @@ theorem extendRestrictComplexIso_inv_f_singleRightι_bcTmul (n : ℤ) (m : K.X n
           (algebraModule.{v} φ)).hom.hom x).down : T) m :=
   extendRestrictComplexIso_inv_f_singleRightι φ K n m x
 
-/-- `Dualizing.extendRestrictComplexIso_hom_f_tmul`, with the pure tensor written with
-`Dualizing.bcTmul`. -/
+/-- The value of `extendRestrictComplexIso` on an element `bcTmul`. -/
 theorem extendRestrictComplexIso_hom_f_bcTmul (n : ℤ) (t : T) (m : K.X n) :
     haveI := moduleTensor_flip_obj_additive.{max v uR uA, uR} (algebraModule.{v} φ)
     ((extendRestrictComplexIso.{v} φ K).hom.f n).hom (bcTmul.{uR, uA, max v uR uA} φ t m) =
@@ -262,68 +292,86 @@ theorem extendRestrictComplexIso_hom_f_bcTmul (n : ℤ) (t : T) (m : K.X n) :
 
 end ChainProjection
 
-set_option linter.checkUnivs false in
 /-- Two maps out of `(T ⊗ M) ⊗_T (T ⊗ N)` agree as soon as they agree on `(1 ⊗ m) ⊗ (1 ⊗ n)`. -/
-theorem extendScalars_tensor_hom_ext {S : Type uR} {T : Type uRp} [CommRing S] [CommRing T]
-    (f : S →+* T) {M N : ModuleCat.{max v uR uA uRp} S}
-    {Z : ModuleCat.{max v uR uA uRp} T}
-    (α β : ((CochainComplex.Tor.moduleTensorBifunctor.{uRp, max v uR uA} T).obj
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)).obj
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ⟶ Z)
-    (h : ∀ (m : M) (x : N), α.hom (bcTmul.{uR, uRp, max v uR uA uRp} f 1 m ⊗ₜ[T]
-        bcTmul.{uR, uRp, max v uR uA uRp} f 1 x) =
-      β.hom (bcTmul.{uR, uRp, max v uR uA uRp} f 1 m ⊗ₜ[T]
-        bcTmul.{uR, uRp, max v uR uA uRp} f 1 x)) :
+theorem extendScalars_tensor_hom_ext.{u₁, u₂, w} {S : Type u₁} {T : Type u₂} [CommRing S]
+    [CommRing T] (f : S →+* T) {M N : ModuleCat.{max u₁ u₂ w} S}
+    {Z : ModuleCat.{max u₁ u₂ w} T}
+    (α β : ((CochainComplex.Tor.moduleTensorBifunctor.{u₂, max u₁ w} T).obj
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)).obj
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N) ⟶ Z)
+    (h : ∀ (m : M) (x : N), α.hom (bcTmul.{u₁, u₂, max u₁ u₂ w} f 1 m ⊗ₜ[T]
+        bcTmul.{u₁, u₂, max u₁ u₂ w} f 1 x) =
+      β.hom (bcTmul.{u₁, u₂, max u₁ u₂ w} f 1 m ⊗ₜ[T]
+        bcTmul.{u₁, u₂, max u₁ u₂ w} f 1 x)) :
     α = β := by
-  have h₁ : ∀ (m : M) (y' : (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N),
+  have h₁ : ∀ (m : M) (y' : (ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N),
       α (((1 : T) ⊗ₜ[S, f] m) ⊗ₜ[T] y') = β (((1 : T) ⊗ₜ[S, f] m) ⊗ₜ[T] y') := by
     intro m y'
     have := ModuleCat.ExtendScalars.hom_ext
-      (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)
+      (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N)
         (Y := Z) (α.hom ∘ₗ TensorProduct.mk T
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
-      (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)
+          ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
+          ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
+      (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N)
         (Y := Z) (β.hom ∘ₗ TensorProduct.mk T
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-          ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
-      (fun x => h m x)
-    exact congrArg (fun φ => φ.hom y') this
+          ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
+          ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N) ((1 : T) ⊗ₜ[S, f] m)))
+      (fun x ↦ h m x)
+    exact congrArg (fun φ ↦ φ.hom y') this
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro y y'
   have := ModuleCat.ExtendScalars.hom_ext
-    (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
+    (α := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
       (Y := Z) (α.hom ∘ₗ (TensorProduct.mk T
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)).flip y'))
-    (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N)).flip y'))
+    (β := ModuleCat.ofHom (X := (ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
       (Y := Z) (β.hom ∘ₗ (TensorProduct.mk T
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj M)
-        ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).obj N)).flip y'))
-    (fun m => h₁ m y')
-  exact congrArg (fun φ => φ.hom y) this
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj M)
+        ((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).obj N)).flip y'))
+    (fun m ↦ h₁ m y')
+  exact congrArg (fun φ ↦ φ.hom y) this
 
-set_option linter.checkUnivs false in
-/-- `Dualizing.extendScalars_tensor_hom_ext` for the degrees of two termwise base changes. -/
-theorem extendScalars_tensor_hom_ext_complex {S : Type uR} {T : Type uRp} [CommRing S]
-    [CommRing T] (f : S →+* T) (X Y : CochainComplex (ModuleCat.{max v uR uA uRp} S) ℤ) (a b : ℤ)
-    {Z : ModuleCat.{max v uR uA uRp} T}
-    (α β : ((CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} T).obj
-        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).mapHomologicalComplex
+/-- Two maps out of the tensor product of a term of `T ⊗ X` and a term of `T ⊗ Y` agree as soon as
+they agree on `(1 ⊗ m) ⊗ (1 ⊗ n)`. -/
+theorem extendScalars_tensor_hom_ext_complex.{u₁, u₂, w} {S : Type u₁} {T : Type u₂} [CommRing S]
+    [CommRing T] (f : S →+* T) (X Y : CochainComplex (ModuleCat.{max u₁ u₂ w} S) ℤ) (a b : ℤ)
+    {Z : ModuleCat.{max u₁ u₂ w} T}
+    (α β : ((CochainComplex.Tor.moduleTensorBifunctor.{u₂, max u₁ w} T).obj
+        ((((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj X).X a)).obj
-        ((((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} f).mapHomologicalComplex
+        ((((ModuleCat.extendScalars.{u₁, u₂, max u₁ u₂ w} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj Y).X b) ⟶ Z)
     (h : ∀ (m : X.X a) (x : Y.X b),
-      α.hom (bcTmulC.{uR, uRp, max v uR uA uRp} f X a 1 m ⊗ₜ[T]
-        bcTmulC.{uR, uRp, max v uR uA uRp} f Y b 1 x) =
-      β.hom (bcTmulC.{uR, uRp, max v uR uA uRp} f X a 1 m ⊗ₜ[T]
-        bcTmulC.{uR, uRp, max v uR uA uRp} f Y b 1 x)) :
+      α.hom (bcTmulC.{u₁, u₂, max u₁ u₂ w} f X a 1 m ⊗ₜ[T]
+        bcTmulC.{u₁, u₂, max u₁ u₂ w} f Y b 1 x) =
+      β.hom (bcTmulC.{u₁, u₂, max u₁ u₂ w} f X a 1 m ⊗ₜ[T]
+        bcTmulC.{u₁, u₂, max u₁ u₂ w} f Y b 1 x)) :
     α = β :=
-  extendScalars_tensor_hom_ext.{uR, uA, uRp, v} f α β h
+  extendScalars_tensor_hom_ext.{u₁, u₂, w} f α β h
 
-/-- `Dualizing.algebraBaseChangeChain` in degree zero, on `1 ⊗ x`: it carries the class of
-`a ∈ A` to the class of `a ⊗ 1 ∈ A ⊗_R R'`. -/
+/-- The base change `R' ⊗_R M ⟶ (A ⊗_R R') ⊗_A M` carries `1 ⊗ m` to `1 ⊗ m`. -/
+theorem derivedBaseChangeComparison_fst_app_bcTmul (M : ModuleCat.{max v uR uA uRp} A) (m : M) :
+    ((RingTheory.TorIndependence.derivedBaseChangeComparison
+        (algebraMap R A) (algebraMap R R')
+        (algebraMap A (TensorProduct R A R')) (algebraMap R' (TensorProduct R A R'))
+        ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
+          (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
+        baseChangeR baseChangeA comparisonR comparisonA).1.app M).hom
+      (bcTmul.{uR, uRp, max v uR uA uRp}
+        (M := (ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).obj M)
+        (algebraMap R R') 1 m) =
+      bcTmul.{uA, max uA uRp, max v uR uA uRp} (algebraMap A (TensorProduct R A R')) 1 m := by
+  have := ModuleCat.instIsLeftAdjointExtendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')
+  have := ModuleCat.instIsLeftAdjointExtendScalars.{uA, max uA uRp, max v uR uA uRp}
+    (algebraMap A (TensorProduct R A R'))
+  exact (RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul.{uR, uA, uRp,
+    max uA uRp, v} _ _ _ _ _ _ _ _ _ M 1 m).trans
+      (congrArg (fun t ↦ bcTmul.{uA, max uA uRp, max v uR uA uRp}
+        (algebraMap A (TensorProduct R A R')) t m) (map_one _))
+
+/-- In degree zero `algebraBaseChangeChain` carries `1 ⊗ a` to `a ⊗ 1 ∈ A ⊗_R R'`. -/
 theorem algebraBaseChangeChain_f_zero_bcTmul
     (x : ((algebraComplex.{max v uRp} (algebraMap R A)).X 0 : Type _)) :
     ((algebraBaseChangeChain.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
@@ -335,57 +383,16 @@ theorem algebraBaseChangeChain_f_zero_bcTmul
         (ULift.up (algebraMap A (TensorProduct R A R')
           ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
             (algebraModule.{max v uRp} (algebraMap R A))).hom.hom x).down)) := by
-  have := ModuleCat.instIsLeftAdjointExtendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')
-  have := ModuleCat.instIsLeftAdjointExtendScalars.{uA, max uA uRp, max v uR uA uRp}
-    (algebraMap A (TensorProduct R A R'))
-  let X : ModuleCat.{max v uR uA uRp} A := ModuleCat.of A (ULift.{max v uR uA uRp} A)
-  let M := ((HomologicalComplex.single (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ) 0).obj
-    X).X 0
-  let τ := (RingTheory.TorIndependence.derivedBaseChangeComparison.{uR, uA, uRp, max uA uRp, v}
-    (algebraMap R A) (algebraMap R R')
-    (algebraMap A (TensorProduct R A R')) (algebraMap R' (TensorProduct R A R'))
-    ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
-      (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
-    baseChangeR baseChangeA comparisonR comparisonA).1
-  let Φ₁ := ((((ModuleCat.restrictScalars.{max v uR uA uRp}
-    (algebraMap R A)).mapCochainComplexSingleFunctor 0).inv.app X).f 0)
-  let T₃ := (((ModuleCat.restrictScalars.{max v uR uA uRp}
-        (algebraMap R' (TensorProduct R A R'))).mapHomologicalComplex (ComplexShape.up ℤ)).map
-      (((HomologicalComplex.singleMapHomologicalComplex
-          (ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp}
-            (algebraMap A (TensorProduct R A R'))) (ComplexShape.up ℤ) 0).app X).hom ≫
-        (HomologicalComplex.single (ModuleCat.{max v uR uA uRp} (TensorProduct R A R'))
-          (ComplexShape.up ℤ) 0).map
-          (extendScalarsULiftUnitIso.{uA, max uA uRp, max v uR uRp}
-            (algebraMap A (TensorProduct R A R'))).hom)).f 0 ≫
-    (((ModuleCat.restrictScalars.{max v uR uA uRp}
-        (algebraMap R' (TensorProduct R A R'))).mapCochainComplexSingleFunctor 0).hom.app
-      (ModuleCat.of (TensorProduct R A R') (ULift.{max v uR uA uRp} (TensorProduct R A R')))).f 0
-  have hchain : (algebraBaseChangeChain.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
-      comparisonA).f 0 =
-      (ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).map Φ₁ ≫
-        τ.app M ≫ T₃ := rfl
-  have hτ : (τ.app M).hom (bcTmul.{uR, uRp, max v uR uA uRp} (algebraMap R R') 1 (Φ₁.hom x)) =
-      bcTmul.{uA, max uA uRp, max v uR uA uRp} (algebraMap A (TensorProduct R A R')) 1
-        (Φ₁.hom x) := by
-    refine (RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul.{uR, uA, uRp,
-      max uA uRp, v} _ _ _ _ _ _ _ _ _ M 1 (Φ₁.hom x)).trans ?_
-    rw [map_one]
-    rfl
-  have hT₃ : T₃.hom (bcTmul.{uA, max uA uRp, max v uR uA uRp} (algebraMap A (TensorProduct R A R'))
-      1 (Φ₁.hom x)) =
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-        ((ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R' (TensorProduct R A R'))).obj
-          (ModuleCat.of (TensorProduct R A R')
-            (ULift.{max v uR uA uRp} (TensorProduct R A R'))))).inv.hom
-        (ULift.up (algebraMap A (TensorProduct R A R')
-          ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
-            (algebraModule.{max v uRp} (algebraMap R A))).hom.hom x).down * 1)) :=
-    rfl
-  rw [hchain, ModuleCat.hom_comp, ModuleCat.hom_comp, LinearMap.comp_apply, LinearMap.comp_apply,
-    extendScalars_map_bcTmul, hτ, hT₃, mul_one]
+  refine hom_comp_apply_eq_of_eq rfl (hom_comp_apply_eq_of_eq
+    (derivedBaseChangeComparison_fst_app_bcTmul.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
+      comparisonA _ _) ?_)
+  exact congrArg (fun r ↦ (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
+    ((ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R' (TensorProduct R A R'))).obj
+      (ModuleCat.of (TensorProduct R A R')
+        (ULift.{max v uR uA uRp} (TensorProduct R A R'))))).inv.hom (ULift.up r)) (mul_one _)
 
-/-- The map of total tensor complexes induced by two chain maps, on a pure tensor of a summand. -/
+/-- The map of tensor products of complexes given by `f₁` and `f₂` carries `x ⊗ y` to `f₁ x ⊗ f₂ y`.
+-/
 theorem mapBifunctorMap_f_ι_tmul.{u₁, w₁} {S : Type u₁} [CommRing S]
     {K₁ K₂ L₁ L₂ : CochainComplex (ModuleCat.{max u₁ w₁} S) ℤ} (f₁ : K₁ ⟶ K₂) (f₂ : L₁ ⟶ L₂)
     (a b n : ℤ) (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, b) = n)
@@ -402,8 +409,7 @@ theorem mapBifunctorMap_f_ι_tmul.{u₁, w₁} {S : Type u₁} [CommRing S]
       (ComplexShape.up ℤ) a b n hab) (x ⊗ₜ[S] y)
   exact h
 
-/-- The comparison of [stacks 0661] on complexes, typed with the two composites of
-`mapHomologicalComplex` written out. -/
+/-- The base change map `R' ⊗_R X ⟶ (A ⊗_R R') ⊗_A X` for a complex `X` of `A`-modules. -/
 def chainBaseChangeComparison (X : CochainComplex (ModuleCat.{max v uR uA uRp} A) ℤ) :
     ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
@@ -424,8 +430,8 @@ def chainBaseChangeComparison (X : CochainComplex (ModuleCat.{max v uR uA uRp} A
       baseChangeR baseChangeA comparisonR comparisonA).1
     (ComplexShape.up ℤ)).app X
 
-/-- The two composition isomorphisms of extensions of scalars on complexes, typed with the
-composites of `mapHomologicalComplex` written out. -/
+/-- The isomorphism `(A ⊗_R R') ⊗_A (A ⊗_R K) ⟶ (A ⊗_R R') ⊗_{R'} (R' ⊗_R K)` for a complex `K` of
+`R`-modules. -/
 def chainExtendScalarsSwap (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) :
     ((ModuleCat.extendScalars.{uA, max uA uRp, max v uR uA uRp}
         (algebraMap A (TensorProduct R A R'))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -449,16 +455,9 @@ def chainExtendScalarsSwap (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) �
         (algebraMap R (TensorProduct R A R')) algebraMap_tensorProduct_comp_right)
       (ComplexShape.up ℤ)).app K).inv
 
-/-- A composite of two morphisms of modules on an element, computed one step at a time. -/
-theorem ModuleCat_hom_comp₂_eq {T : Type*} [Ring T] {X₀ X₁ X₂ : ModuleCat T}
-    {f₀ : X₀ ⟶ X₁} {f₁ : X₁ ⟶ X₂} {y : X₀} {w₁ : X₁} {w₂ : X₂}
-    (h₁ : f₀.hom y = w₁) (h₂ : f₁.hom w₁ = w₂) :
-    (f₀ ≫ f₁).hom y = w₂ := by
-  subst h₁ h₂
-  rfl
-
 omit [QuasiIso p] in
-/-- The first piece of the chain identity on a pure tensor of the summand of bidegree `(a, 0)`. -/
+/-- The value of `K ⊗ P ⟶ K ⊗ A ≅ A ⊗_R K`, after extension of scalars to `R'`, on a pure tensor of
+bidegree `(a, 0)`. -/
 theorem chainIdentity_piece₁ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
     (k : K.X a) (z : P.X 0) :
@@ -484,17 +483,17 @@ theorem chainIdentity_piece₁ (K : CochainComplex (ModuleCat.{max v uR uA uRp} 
         (bcTmul.{uR, uA, max v uR uA uRp} (algebraMap R A)
           ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0
             (algebraModule.{max v uRp} (algebraMap R A))).hom.hom ((p.f 0).hom z)).down k) := by
-    rw [mapHomologicalComplex_map_f_bcTmulC, HomologicalComplex.comp_f, ModuleCat.hom_comp,
-      LinearMap.comp_apply, mapBifunctorMap_f_ι_tmul, HomologicalComplex.id_f, ModuleCat.id_apply]
-    rw [show HomologicalComplex.ιMapBifunctor K (algebraComplex.{max v uRp} (algebraMap R A))
-        (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ)
-            a 0 a hab =
-      HomologicalComplex.singleRightι
-          (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) K
-        (algebraModule.{max v uRp} (algebraMap R A)) a from rfl,
-      extendRestrictComplexIso_inv_f_singleRightι_bcTmul]
+  rw [mapHomologicalComplex_map_f_bcTmulC, HomologicalComplex.comp_f, ModuleCat.hom_comp,
+    LinearMap.comp_apply, mapBifunctorMap_f_ι_tmul, HomologicalComplex.id_f, ModuleCat.id_apply]
+  rw [show HomologicalComplex.ιMapBifunctor K (algebraComplex.{max v uRp} (algebraMap R A))
+      (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) (ComplexShape.up ℤ)
+          a 0 a hab =
+    HomologicalComplex.singleRightι
+        (CochainComplex.Tor.moduleTensorBifunctor.{uR, max (max v uRp) uR uA} R) K
+      (algebraModule.{max v uRp} (algebraMap R A)) a from rfl,
+    extendRestrictComplexIso_inv_f_singleRightι_bcTmul]
 
-/-- The second piece of the chain identity: the comparison of [stacks 0661] on `1 ⊗ m`. -/
+/-- The value of `chainBaseChangeComparison` on `1 ⊗ m`. -/
 theorem chainIdentity_piece₂ (X : CochainComplex (ModuleCat.{max v uR uA uRp} A) ℤ) (a : ℤ)
     (m : X.X a) :
     ((chainBaseChangeComparison.{uR, uA, uRp, v} baseChangeR comparisonR baseChangeA
@@ -503,19 +502,10 @@ theorem chainIdentity_piece₂ (X : CochainComplex (ModuleCat.{max v uR uA uRp} 
         (((ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj X) a 1 m) =
       bcTmulC.{uA, max uA uRp, max v uR uA uRp} (algebraMap A (TensorProduct R A R')) X a 1 m := by
-  have := ModuleCat.instIsLeftAdjointExtendScalars.{uR, uRp, max v uR uA uRp} (algebraMap R R')
-  have := ModuleCat.instIsLeftAdjointExtendScalars.{uA, max uA uRp, max v uR uA uRp}
-    (algebraMap A (TensorProduct R A R'))
-  refine (RingTheory.TorIndependence.derivedBaseChangeComparison_fst_app_tmul.{uR, uA, uRp,
-    max uA uRp, v} (algebraMap R A) (algebraMap R R')
-      (algebraMap A (TensorProduct R A R')) (algebraMap R' (TensorProduct R A R'))
-      ((IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm.trans
-        (IsScalarTower.algebraMap_eq R R' (TensorProduct R A R')))
-      baseChangeR baseChangeA comparisonR comparisonA (X.X a) 1 m).trans ?_
-  rw [map_one]
-  rfl
+  exact derivedBaseChangeComparison_fst_app_bcTmul.{uR, uA, uRp, v} baseChangeR comparisonR
+    baseChangeA comparisonA (X.X a) m
 
-/-- The fourth piece of the chain identity: the chain-level projection formula over `R'`. -/
+/-- The value of `extendRestrictComplexIso` over `R'` on `t ⊗ (1 ⊗ k)`. -/
 theorem chainIdentity_piece₄ (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (t : TensorProduct R A R') (k : K.X a) :
     ((extendRestrictComplexIso.{max v uR}
@@ -542,7 +532,8 @@ theorem chainIdentity_piece₄ (K : CochainComplex (ModuleCat.{max v uR uA uRp} 
   extendRestrictComplexIso_hom_f_bcTmul _ _ a t _
 
 omit [QuasiIso p] in
-/-- The right side of the chain identity on a pure tensor of the summand of bidegree `(a, 0)`. -/
+/-- The value of the tensor product of the identity and the base change of the resolution on a pure
+tensor of bidegree `(a, 0)`. -/
 theorem chainIdentity_rhs (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ) (a : ℤ)
     (hab : (ComplexShape.up ℤ).π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (a, 0) = a)
     (k : K.X a) (z : P.X 0) :
@@ -577,9 +568,9 @@ theorem chainIdentity_rhs (K : CochainComplex (ModuleCat.{max v uR uA uRp} R) �
               ULift.{max v uR uA uRp} (TensorProduct R A R'))) := by
   have hCH := algebraBaseChangeChain_f_zero_bcTmul baseChangeR comparisonR baseChangeA
     comparisonA ((p.f 0).hom z)
-  refine ModuleCat_hom_comp₂_eq rfl
+  refine hom_comp_apply_eq_of_eq rfl
     ((mapBifunctorMap_f_ι_tmul.{uRp, max (max v uR) uRp (max uA uRp)} _ _ a 0 a hab _ _).trans ?_)
-  exact congrArg (fun w => (HomologicalComplex.singleRightι
+  exact congrArg (fun w ↦ (HomologicalComplex.singleRightι
           (CochainComplex.Tor.moduleTensorBifunctor.{uRp, max (max v uR) uRp (max uA uRp)} R')
           (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp}
             (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)

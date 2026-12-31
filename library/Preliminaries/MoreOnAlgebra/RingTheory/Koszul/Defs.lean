@@ -2,33 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
+public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
 # The Koszul complex and Koszul regularity
 
-Let `R` be a commutative ring and `E` an `R`-module. A functional `φ : E →ₗ[R] R`
-contracts the exterior algebra `⋀(E)`, and this contraction is an antiderivation of
-degree `-1` squaring to zero. The resulting chain complex, with `⋀ⁿ E` in homological
-degree `n`, is the Koszul complex of `φ` (Stacks 0622). For a finite sequence
-`f₁, …, f_r ∈ R` one takes `E = Rʳ` and the functional `eᵢ ↦ fᵢ`, giving the Koszul
-complex `K_•(f₁, …, f_r)` of the sequence (Stacks 0623), optionally tensored with a
-coefficient module `M`.
-
-The sequence is *Koszul-regular* when the Koszul complex is acyclic away from degree
-`0`, and *`H₁`-regular* when only its first homology vanishes; both notions have a
-version with coefficients in `M` (Stacks 062E).
+Let `R` be a commutative ring and `E` an `R`-module. A functional `φ : E →ₗ[R] R` contracts the
+exterior algebra `⋀(E)`, and this contraction is an antiderivation of degree `-1` squaring to zero.
+The resulting chain complex, with `⋀ⁿ E` in homological degree `n`, is the Koszul complex of `φ`
+(Stacks 0622).
 
 ## Main definitions
 
@@ -42,6 +33,8 @@ version with coefficients in `M` (Stacks 062E).
 * `Koszul.IsKoszulRegularOn`, `Koszul.IsH1RegularOn`, `Koszul.IsKoszulRegular`,
   `Koszul.IsH1Regular`: the four regularity predicates.
 -/
+
+@[expose] public section
 
 open scoped ExteriorAlgebra TensorProduct
 open CategoryTheory
@@ -128,7 +121,7 @@ theorem contraction_ιMulti (φ : Module.Dual R E) (q : ℕ) (v : Fin (q + 1) �
 `Koszul.contraction φ` to exterior powers. -/
 noncomputable def d (φ : Module.Dual R E) (n : ℕ) : (⋀[R]^(n + 1) E) →ₗ[R] (⋀[R]^n E) :=
   LinearMap.codRestrict _ (contraction φ ∘ₗ (⋀[R]^(n + 1) E).subtype)
-    (fun x => contraction_mem φ n x.2)
+    (fun x ↦ contraction_mem φ n x.2)
 
 /-- As an element of `⋀(E)`, the Koszul differential of `x` is the contraction of `x` by `φ`. -/
 @[simp]
@@ -138,15 +131,15 @@ theorem d_apply_coe (φ : Module.Dual R E) (n : ℕ) (x : ⋀[R]^(n + 1) E) :
 
 /-- The Koszul differential squares to zero: `d φ n ∘ d φ (n + 1) = 0`. -/
 theorem d_comp_d (φ : Module.Dual R E) (n : ℕ) : (d φ n).comp (d φ (n + 1)) = 0 :=
-  LinearMap.ext fun x => Subtype.ext <|
+  LinearMap.ext fun x ↦ Subtype.ext <|
     CliffordAlgebra.contractLeft_contractLeft φ (x : ExteriorAlgebra R E)
 
 /-- The Koszul complex `K_•(φ)` of a functional `φ : E →ₗ[R] R`: the chain complex of
 `R`-modules with `⋀ⁿ E` in degree `n` and the contraction differential. -/
 noncomputable def complex (φ : Module.Dual R E) : ChainComplex (ModuleCat.{max u v} R) ℕ :=
-  ChainComplex.of (fun n => ModuleCat.of R (⋀[R]^n E))
-    (fun n => ModuleCat.ofHom (d φ n))
-    (fun n => by
+  ChainComplex.of (fun n ↦ ModuleCat.of R (⋀[R]^n E))
+    (fun n ↦ ModuleCat.ofHom (d φ n))
+    (fun n ↦ by
       apply ModuleCat.hom_ext
       rw [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_zero,
         d_comp_d])
@@ -154,7 +147,7 @@ noncomputable def complex (φ : Module.Dual R E) : ChainComplex (ModuleCat.{max 
 /-- The differential of `Koszul.complex φ` from degree `n + 1` to degree `n` is `Koszul.d φ n`. -/
 theorem complex_d (φ : Module.Dual R E) (n : ℕ) :
     (complex φ).d (n + 1) n = ModuleCat.ofHom (d φ n) :=
-  ChainComplex.of_d (fun n => ModuleCat.of R (⋀[R]^n E)) (fun n => ModuleCat.ofHom (d φ n)) n
+  ChainComplex.of_d (fun n ↦ ModuleCat.of R (⋀[R]^n E)) (fun n ↦ ModuleCat.ofHom (d φ n)) n
 
 variable {r : ℕ}
 
@@ -182,7 +175,7 @@ theorem seqDual_apply_single (f : Fin r → R) (i : Fin r) (c : R) :
 `Rʳ` weighted by the `fᵢ`. -/
 theorem seqDual_eq_sum_smul_proj (f : Fin r → R) :
     seqDual f = ∑ i, f i • (LinearMap.proj i : (Fin r → R) →ₗ[R] R) := by
-  refine LinearMap.ext fun v => ?_
+  refine LinearMap.ext fun v ↦ ?_
   simp [seqDual_apply, LinearMap.sum_apply, mul_comm]
 
 /-- The Koszul complex `K_•(f₁, …, f_r)` of a sequence of elements of `R`: the Koszul
@@ -212,9 +205,9 @@ theorem seqComplex_isZero_of_lt (f : Fin r → R) (j : ℕ) (hj : r < j) :
 `d ⊗ id`. -/
 noncomputable def seqComplexTensor (f : Fin r → R) (M : Type w)
     [AddCommGroup M] [Module R M] : ChainComplex (ModuleCat.{max u w} R) ℕ :=
-  ChainComplex.of (fun n => ModuleCat.of R ((⋀[R]^n (Fin r → R)) ⊗[R] M))
-    (fun n => ModuleCat.ofHom (LinearMap.rTensor M (d (seqDual f) n)))
-    (fun n => by
+  ChainComplex.of (fun n ↦ ModuleCat.of R ((⋀[R]^n (Fin r → R)) ⊗[R] M))
+    (fun n ↦ ModuleCat.ofHom (LinearMap.rTensor M (d (seqDual f) n)))
+    (fun n ↦ by
       apply ModuleCat.hom_ext
       rw [ModuleCat.hom_comp, ModuleCat.hom_ofHom, ModuleCat.hom_ofHom, ModuleCat.hom_zero,
         ← LinearMap.rTensor_comp, d_comp_d, LinearMap.rTensor_zero])
@@ -223,8 +216,8 @@ noncomputable def seqComplexTensor (f : Fin r → R) (M : Type w)
 `Koszul.d (Koszul.seqDual f) n ⊗ id_M`. -/
 theorem seqComplexTensor_d (f : Fin r → R) (M : Type w) [AddCommGroup M] [Module R M] (n : ℕ) :
     (seqComplexTensor f M).d (n + 1) n = ModuleCat.ofHom (LinearMap.rTensor M (d (seqDual f) n)) :=
-  ChainComplex.of_d (fun n => ModuleCat.of R ((⋀[R]^n (Fin r → R)) ⊗[R] M))
-    (fun n => ModuleCat.ofHom (LinearMap.rTensor M (d (seqDual f) n))) n
+  ChainComplex.of_d (fun n ↦ ModuleCat.of R ((⋀[R]^n (Fin r → R)) ⊗[R] M))
+    (fun n ↦ ModuleCat.ofHom (LinearMap.rTensor M (d (seqDual f) n))) n
 
 /-- A sequence `f₁, …, f_r` is `M`-Koszul-regular if `Hᵢ(K_•(f) ⊗_R M) = 0` for all
 `i ≠ 0`. -/
@@ -253,7 +246,7 @@ theorem rid_toModuleIso_naturality {A B : Type u} [AddCommGroup A] [Module R A]
     (TensorProduct.rid R A).toModuleIso.hom ≫ ModuleCat.ofHom g
       = ModuleCat.ofHom (LinearMap.rTensor R g) ≫ (TensorProduct.rid R B).toModuleIso.hom := by
   apply ModuleCat.hom_ext
-  refine TensorProduct.ext' fun x y => ?_
+  refine TensorProduct.ext' fun x y ↦ ?_
   simp
 
 /-- Taking coefficients in `R` itself changes nothing: `K_•(f) ⊗_R R ≅ K_•(f)`,
@@ -261,8 +254,8 @@ degreewise the right unitor `⋀ⁿ(Rʳ) ⊗[R] R ≃ₗ[R] ⋀ⁿ(Rʳ)`. -/
 noncomputable def seqComplexTensorSelfIso (f : Fin r → R) :
     seqComplexTensor f R ≅ seqComplex f :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (TensorProduct.rid R (⋀[R]^n (Fin r → R))).toModuleIso)
-    (fun i j hij => by
+    (fun n ↦ (TensorProduct.rid R (⋀[R]^n (Fin r → R))).toModuleIso)
+    (fun i j hij ↦ by
       obtain rfl : j + 1 = i := hij
       rw [seqComplexTensor_d, seqComplex_d]
       exact rid_toModuleIso_naturality (d (seqDual f) j))
@@ -274,11 +267,11 @@ noncomputable def homologySelfIso (f : Fin r → R) (i : ℕ) :
 
 /-- A sequence is `R`-`H₁`-regular if and only if it is `H₁`-regular. -/
 theorem isH1RegularOn_self_iff (f : Fin r → R) : IsH1RegularOn f R ↔ IsH1Regular f :=
-  ⟨fun h => h.of_iso (homologySelfIso f 1).symm, fun h => h.of_iso (homologySelfIso f 1)⟩
+  ⟨fun h ↦ h.of_iso (homologySelfIso f 1).symm, fun h ↦ h.of_iso (homologySelfIso f 1)⟩
 
 /-- A sequence is `R`-Koszul-regular if and only if it is Koszul-regular. -/
 theorem isKoszulRegularOn_self_iff (f : Fin r → R) : IsKoszulRegularOn f R ↔ IsKoszulRegular f :=
-  ⟨fun h i hi => (h i hi).of_iso (homologySelfIso f i).symm,
-    fun h i hi => (h i hi).of_iso (homologySelfIso f i)⟩
+  ⟨fun h i hi ↦ (h i hi).of_iso (homologySelfIso f i).symm,
+    fun h i hi ↦ (h i hi).of_iso (homologySelfIso f i)⟩
 
 end Koszul

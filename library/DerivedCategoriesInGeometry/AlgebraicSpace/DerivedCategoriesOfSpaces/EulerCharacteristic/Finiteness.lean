@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Basic
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseModuleTransport
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.CohomologyOverBaseUniverseLift
@@ -12,15 +13,14 @@ import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperModuleCohomologyFinite
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentCohomologyUniformVanishing
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.FormalAlgebraization
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EulerCharacteristic.Basic
 import Mathlib.CategoryTheory.EssentiallySmall
 import Mathlib.CategoryTheory.Sites.CoversTop.Basic
 import Mathlib.Logic.Small.Set
-import Preliminaries.CohomologyOnSites.Topologies.CoherentSectionUniverseLift
+import Preliminaries.ModulesOnSites.Topologies.CoherentSectionUniverseLift
 import Preliminaries.ModulesOnSites.Sheaf.FreeSectionsTuples
+import Preliminaries.ModulesOnSites.Sheaf.TensorSheafOverSlice
 import Preliminaries.ModulesOnSites.Sheaf.UliftForPresentationSmallSections
 import Preliminaries.ModulesOnSites.Sheaf.UniverseLift
 import Preliminaries.ModulesOnSites.Stacks.Quasicoherent.SectionUniverseLiftDescent
@@ -121,7 +121,7 @@ theorem exists_forall_isZero_fieldCohomology (hf : IsProperHom f) :
       ∀ q, N ≤ q → IsZero (fieldCohomology f F q) := by
   have hN := isNoetherianSpace_spaceOverSmallerBase hf
   obtain ⟨N, h⟩ := exists_forall_isZero_rightDerived_globalSections_of_qcqs k B hk
-    B.contains_terminal _ (spaceOverSmallerBase B _ S hk hS ⟨σ⟩ P f.hom).2 hN.1 hN.2.1
+    _ (spaceOverSmallerBase B _ S hk hS ⟨σ⟩ P f.hom).2 hN.1 hN.2.1
   exact ⟨N, fun F hF q hq ↦ .of_iso
     ((isZero_cohomologyOverBase_uliftForPresentation_iff_rightDerived.{u, u + 1} k B hk _ _ _ q).2
       (h _ (isQuasicoherentOnSite_smallerBaseModules B _ S hk hS ⟨σ⟩ P f.hom F hF) q hq))

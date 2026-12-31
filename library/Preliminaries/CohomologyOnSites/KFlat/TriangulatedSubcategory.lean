@@ -2,231 +2,92 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/KFlat/TriangulatedSubcategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Localization.Resolution
-public import Preliminaries.DerivedCategories.Localization.Pretriangulated
-public import Preliminaries.DerivedCategories.Localization.IndexCategory
-public import Preliminaries.DerivedCategories.Localization.Resolutions
-public import Preliminaries.CohomologyOnSites.KFlat.TensorPreservesQuasiIso
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.Four
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.Order.CompletePartialOrder
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# K-flat complexes form a triangulated subcategory of the homotopy category
-
-Let `(C, O)` be a ringed site. The K-flat complexes of `O`-modules, viewed as objects of the
-homotopy category `K(Mod(O))`, form a full pre-triangulated subcategory: the zero complex is
-K-flat, K-flatness is stable under shifts, and in a distinguished triangle two K-flat vertices
-force the third. The last of these is Stacks 07A3.
-
-The argument is the one in the source: for each fixed acyclic complex `M` the functor
-`K ↦ Tot(M ⊗_O K)` on `K(Mod(O))` is exact (Stacks 06YM), so the preimage under it of the
-acyclic objects is a triangulated subcategory, and K-flatness of `K` is exactly membership of
-`K` in all of those preimages. An intersection of triangulated subcategories inherits each of
-the three closure properties, which is how they are checked here, one acyclic `M` at a time.
+# The K-flat complexes on a ringed site form a triangulated subcategory
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.kFlatObjects`: K-flatness as a property of objects of the homotopy
-  category, with `DCAG.SheafOfModules.kFlatObjects_as` unfolding it.
-* `DCAG.SheafOfModules.kFlatQuasiIso`: the quasi-isomorphisms between K-flat complexes.
-* `DCAG.SheafOfModules.kFlatLocalizer`: the inclusion of the K-flat complexes, as a morphism
-  of localizers from the quasi-isomorphisms between K-flat complexes to the
-  quasi-isomorphisms of `K(Mod(O))`.
+* `DCAG.SheafOfModules.kFlatObjects`: the K-flat complexes, as a property of the objects of the
+  homotopy category.
+* `DCAG.SheafOfModules.kFlatQ`: the functor from the K-flat complexes to the derived category.
 
 ## Main results
 
-* `DCAG.SheafOfModules.kFlatObjects_isTriangulated`: the K-flat objects form a
-  pre-triangulated subcategory. The two-out-of-three part is Stacks 07A3.
-* `DCAG.SheafOfModules.kFlatObjects_isClosedUnderIsomorphisms`: K-flatness of an object of
-  the homotopy category is invariant under isomorphism.
-* `DCAG.SheafOfModules.quasiIso_isSaturated_and_isCompatibleWithTriangulation`: the
-  quasi-isomorphisms of `K(Mod(O))` are a saturated multiplicative system compatible with the
-  triangulated structure.
-
-## Implementation notes
-
-The functor `K ↦ Tot(M ⊗_O K)` on the homotopy category is
-`DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi`, with the fixed complex `M` in the left
-  tensor slot,
-which is the slot `DCAG.SheafOfModules.IsKFlat` quantifies over; its exactness is
-`DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated` and its commutation with the
-  shift is
-`DCAG.SheafOfModules.Tensor.Reduction.bifunctorXi`, both of which have to be introduced as local
-  instances
-before the subcategory API applies.
-
-That the quasi-isomorphisms are saturated and compatible with the triangulated structure is
-obtained from the degree-zero homology functor of the homotopy category, by the general
-criterion for the class of morphisms a homological functor inverts
-(Stacks 05R5, formalized as
-`CategoryTheory.Functor.isSaturated_and_isCompatibleWithTriangulation`).
-
-`kFlatLocalizer` exists so that the comparison of the localization of the K-flat complexes
-with the derived category can be stated; that it is a localized equivalence needs the
-existence of K-flat resolutions and so is proved elsewhere.
+* `DCAG.SheafOfModules.kFlatObjects_isTriangulated`: the K-flat complexes of modules over a sheaf of
+  commutative rings on a site form a triangulated subcategory of the homotopy category.
 
 ## References
 
 * [Stacks Project, Tag 07A3](https://stacks.math.columbia.edu/tag/07A3)
-* [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
-* [Stacks Project, Tag 05R5](https://stacks.math.columbia.edu/tag/05R5)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open CategoryTheory
 
-universe u v w
+universe u v w d
 
 namespace DCAG.SheafOfModules
 
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  (R : Sheaf J CommRingCat.{w})
-  [HasSheafify J AddCommGrpCat.{w}]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{w})
+  [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [(Tensor.sheafTensor.{u, v, w, w, w} R).Additive]
+  [∀ M, ((Tensor.sheafTensor.{u, v, w, w, w} R).obj M).Additive]
+  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) ℤ),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor R) (ComplexShape.up ℤ)]
 
-/-- The quasi-isomorphisms of `K(Mod(O))` form a saturated multiplicative system compatible
-with the triangulated structure, being the morphisms inverted by all the shifts of the
-degree-zero homology functor. -/
-theorem quasiIso_isSaturated_and_isCompatibleWithTriangulation :
-    MorphismProperty.IsSaturated
-        (HomotopyCategory.quasiIso
-          (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) (ComplexShape.up ℤ)) ∧
-      MorphismProperty.IsCompatibleWithTriangulation
-        (HomotopyCategory.quasiIso
-          (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) (ComplexShape.up ℤ)) := by
-  let A := SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} R)
-  let W := HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
-  let H := HomotopyCategory.homologyFunctor A (ComplexShape.up ℤ) 0
-  have hS : ∀ ⦃X Y : HomotopyCategory A (ComplexShape.up ℤ)⦄ (f : X ⟶ Y),
-      W f ↔ ∀ i : ℤ, IsIso (H.map (f⟦i⟧')) := by
-    intro X Y f
-    let _ : H.ShiftSequence ℤ := Functor.ShiftSequence.tautological H ℤ
-    dsimp [W]
-    rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
-    exact H.mem_homologicalKernel_trW_iff f
-  exact Functor.isSaturated_and_isCompatibleWithTriangulation H W hS
-
-variable
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R).Additive]
-  [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R).obj M).Additive]
-  [∀ (K₁ K₂ : CochainComplex
-      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} R)) ℤ),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor R)
-      (ComplexShape.up ℤ)]
-
-/-- The homotopy category of cochain complexes of sheaves of modules on the ringed site. -/
-abbrev HomotopyModules :=
-  HomotopyCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} R))
-    (ComplexShape.up ℤ)
-
-/-- K-flatness as a property of objects of the homotopy category. -/
-def kFlatObjects : ObjectProperty (HomotopyModules.{u, v, w} R) :=
-  fun K ↦ IsKFlat R K.as
-
-/-- For a fixed acyclic complex `M`, the objects `K` of the homotopy category with
-`Tot(M ⊗_O K)` acyclic. K-flatness is membership in all of these. It is an abbreviation so
-that, once the exactness of `Tot(M ⊗_O -)` is in scope, the pre-triangulated subcategory API
-for a preimage applies to it directly. -/
-abbrev acyclicTensorPreimage
-    (M : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ) :
-    ObjectProperty (HomotopyModules.{u, v, w} R) :=
-  (HomotopyCategory.subcategoryAcyclic
-      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R))).inverseImage
-    (DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi (DCAG.SheafOfModules.Tensor.sheafTensor
-      R) M)
-
-/-- For every complex `M`, the objects with `Tot(M ⊗_O K)` acyclic form a triangulated
-subcategory, as the preimage of the acyclic objects under an exact functor. -/
-private theorem acyclicTensorPreimage_isTriangulated
-    (M : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ) :
-    (acyclicTensorPreimage.{u, v, w} R M).IsTriangulated := by
-  let _ := DCAG.SheafOfModules.Tensor.Reduction.bifunctorXi
-    (DCAG.SheafOfModules.Tensor.sheafTensor R) M
-  let _ := DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated
-    (DCAG.SheafOfModules.Tensor.sheafTensor R) M
-  infer_instance
-
-/-- K-flatness of an object of the homotopy category is membership in every
-`acyclicTensorPreimage M`, for `M` acyclic. -/
-theorem kFlatObjects_iff (K : HomotopyModules.{u, v, w} R) :
-    kFlatObjects R K ↔
-      ∀ M : CochainComplex
-        (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ,
-          M.Acyclic → acyclicTensorPreimage R M K := by
-  constructor
-  · intro hK M hM
-    change HomotopyCategory.subcategoryAcyclic _
-      ((HomotopyCategory.quotient _ _).obj
-        (((DCAG.SheafOfModules.Tensor.tensorComplex R).obj M).obj K.as))
-    exact (HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic _).2 (hK M hM)
-  · exact fun hK M hM ↦
-      (HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic _).1 (hK M hM)
-
-/-- K-flatness of an object of the homotopy category is invariant under isomorphism: an
-isomorphism of the homotopy category is a homotopy equivalence, and acyclicity of the total
-tensor complex is invariant under it. -/
-instance kFlatObjects_isClosedUnderIsomorphisms :
-    (kFlatObjects.{u, v, w} R).IsClosedUnderIsomorphisms where
-  of_iso {K K'} e hK := by
-    rw [kFlatObjects_iff] at hK ⊢
-    intro M hM
-    let _ := DCAG.SheafOfModules.Tensor.Reduction.bifunctorXi
-      (DCAG.SheafOfModules.Tensor.sheafTensor R) M
-    let _ := DCAG.SheafOfModules.Tensor.Reduction.bifunctorPhi_isTriangulated
-      (DCAG.SheafOfModules.Tensor.sheafTensor R) M
-    exact (acyclicTensorPreimage R M).prop_of_iso e (hK M hM)
-
-/-- The K-flat complexes form a pre-triangulated subcategory of the homotopy category: the
-zero complex is K-flat, K-flatness is stable under shifts, and in a distinguished triangle
-two K-flat vertices force the third. The last assertion is Stacks 07A3. -/
-@[stacks 07A3 "two out of three in a distinguished triangle"]
-theorem kFlatObjects_isTriangulated : (kFlatObjects.{u, v, w} R).IsTriangulated := by
-  refine { exists_zero := ?_, isStableUnderShiftBy := ?_, ext₂' := ?_ }
-  · have hZ : IsZero ((HomotopyCategory.quotient _ _).obj
-        (HomologicalComplex.zero :
-          CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ)) :=
-      (HomotopyCategory.quotient _ _).map_isZero HomologicalComplex.isZero_zero
-    refine ⟨_, hZ, ?_⟩
-    rw [kFlatObjects_iff]
-    intro M _
-    have := acyclicTensorPreimage_isTriangulated R M
-    exact (acyclicTensorPreimage R M).prop_of_isZero hZ
-  · intro n
-    refine ⟨fun K hK ↦ ?_⟩
-    change kFlatObjects R (K⟦n⟧)
-    rw [kFlatObjects_iff] at hK ⊢
-    intro M hM
-    have := acyclicTensorPreimage_isTriangulated R M
-    exact (acyclicTensorPreimage R M).le_shift n K (hK M hM)
-  · intro T hT h₁ h₃
-    apply (kFlatObjects R).le_isoClosure
-    rw [kFlatObjects_iff] at h₁ h₃ ⊢
-    intro M hM
-    have := acyclicTensorPreimage_isTriangulated R M
-    exact (acyclicTensorPreimage R M).ext_of_isTriangulatedClosed₂ T hT (h₁ M hM) (h₃ M hM)
-
-attribute [instance] kFlatObjects_isTriangulated
+/-- The K-flat complexes, as a property of the objects of the homotopy category. -/
+abbrev kFlatObjects :
+    ObjectProperty (HomotopyCategory (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R))
+      (ComplexShape.up ℤ)) :=
+  CochainComplex.KFlatBifunctor.kFlatObjects (Tensor.sheafTensor R)
 
 /-- The quasi-isomorphisms between K-flat complexes. -/
-abbrev kFlatQuasiIso :
-    MorphismProperty (kFlatObjects.{u, v, w} R).FullSubcategory :=
-  (HomotopyCategory.quasiIso
-      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) (ComplexShape.up
-        ℤ)).inverseImage
-    (kFlatObjects R).ι
+abbrev kFlatQuasiIso : MorphismProperty (kFlatObjects.{u, v, w} R).FullSubcategory :=
+  CochainComplex.KFlatBifunctor.kFlatQuasiIso (Tensor.sheafTensor R)
 
-/-- The inclusion of the K-flat complexes into the homotopy category, as a morphism of
-localizers. -/
-def kFlatLocalizer :
-    LocalizerMorphism (kFlatQuasiIso.{u, v, w} R)
-      (HomotopyCategory.quasiIso
-        (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) (ComplexShape.up ℤ)) where
-  functor := (kFlatObjects R).ι
-  map _ _ _ hf := hf
+/-- The functor from the K-flat complexes, as a subcategory of the homotopy category, to the derived
+category. -/
+noncomputable abbrev kFlatQ
+    [HasDerivedCategory.{d} (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R))] :
+    (kFlatObjects.{u, v, w} R).FullSubcategory ⥤
+      DerivedCategory (SheafOfModules.{w} (Tensor.ringSheaf.{u, v, w} R)) :=
+  CochainComplex.KFlatBifunctor.kFlatQ (Tensor.sheafTensor R)
+
+/-- A complex isomorphic to a K-flat complex in the homotopy category is K-flat. -/
+instance kFlatObjects_isClosedUnderIsomorphisms :
+    (kFlatObjects R).IsClosedUnderIsomorphisms where
+  of_iso {K L} e hK :=
+    (CochainComplex.KFlatBifunctor.kFlatObjects_iff _ L).2 fun M hM ↦
+      (CochainComplex.KFlatBifunctor.acyclicPreimage _ M).prop_of_iso e
+        ((CochainComplex.KFlatBifunctor.kFlatObjects_iff _ K).1 hK M hM)
+
+/-- The K-flat complexes of `R`-modules form a triangulated subcategory of the homotopy category:
+the zero complex is K-flat, shifts of K-flat complexes are K-flat, and in a distinguished triangle
+two K-flat vertices force the third. -/
+@[stacks 07A3 "two out of three in a distinguished triangle"]
+instance kFlatObjects_isTriangulated :
+    (kFlatObjects R).IsTriangulated :=
+  CochainComplex.KFlatBifunctor.kFlatObjects_isTriangulated _
 
 end DCAG.SheafOfModules
 

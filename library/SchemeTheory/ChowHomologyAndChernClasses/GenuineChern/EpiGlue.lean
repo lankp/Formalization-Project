@@ -2,35 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/GenuineChern/EpiGlue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Bicategory.Functor.Cat.ObjectProperty
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import Mathlib.CategoryTheory.Sites.Descent.Precoverage
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.Descent.QuasiCoherent.Zariski
 public import SchemeTheory.Divisors.InvertibleQuotient.EpiIso
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
 
 /-!
-# Factoring one quotient through another, locally on the target
+# Quotients of a module that agree locally
 
-Let `q₁ : F ⟶ L₁` be an epimorphism and `q₂ : F ⟶ L₂` a morphism of sheaves of modules on a
-scheme `Y`. If, on each member of a family of open immersions covering `Y`, the pullback of `q₂`
-factors through the pullback of `q₁`, then `q₂` factors through `q₁`, uniquely. The local
-factorizations need not agree with one another, nor be isomorphisms: the kernel of `q₁` is killed
-by `q₂` because it is killed locally, and `q₁` is the cokernel of its kernel.
-
-When `q₂` is also an epimorphism and both targets are invertible, the factorization is an
-isomorphism, being a surjection between invertible modules. This is how two invertible quotients
-of one module are identified from local identifications: the tautological quotients of two
-projective bundles, for instance, which are identified chart by chart.
+Let `q₁ : F ⟶ L₁` be an epimorphism and `q₂ : F ⟶ L₂` a morphism of modules on a scheme `Y`. If `q₂`
+factors through `q₁` on an open cover of `Y`, then it does so on `Y`, uniquely.
 
 ## Main results
 
-* `DCAG.Chow.GenuineChern.existsUnique_comp_eq_of_pullback`: the factorization, from local
-  factorizations of the pullbacks along a covering family of open immersions.
-* `DCAG.Chow.GenuineChern.existsUnique_iso_of_pullback` and
-  `DCAG.Chow.GenuineChern.existsUnique_iso_of_restrict`: for two invertible quotients the
-  factorization is an isomorphism.
+* `DCAG.Chow.GenuineChern.existsUnique_comp_eq_of_pullback`: a morphism out of `F` factors through
+  an epimorphism out of `F` as soon as it does so locally.
+* `DCAG.Chow.GenuineChern.isIso_of_epi_of_isInvertible`: a surjection between two invertible modules
+  on a scheme is an isomorphism.
+* `DCAG.Chow.GenuineChern.existsUnique_iso_of_pullback`: two invertible quotients of one module that
+  agree locally are isomorphic, by a unique isomorphism over the module.
 -/
 
 @[expose] public noncomputable section
@@ -45,52 +45,50 @@ variable {Y : Scheme.{u}} {F L₁ L₂ : Y.Modules} {I : Type v} {Z : I → Sche
   (j : ∀ i, Z i ⟶ Y) [∀ i, IsOpenImmersion (j i)] (hj : ⨆ i, (j i).opensRange = ⊤)
 
 include hj in
-/-- **A morphism out of `F` factors through an epimorphism out of `F` as soon as it does so
-locally.** The local factorizations are arbitrary morphisms, not required to be compatible. -/
+/-- A morphism out of `F` factors through an epimorphism out of `F` as soon as it does so
+locally. -/
 theorem existsUnique_comp_eq_of_pullback (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂)
     (h : ∀ i, ∃ ψ : (Scheme.Modules.pullback (j i)).obj L₁ ⟶
         (Scheme.Modules.pullback (j i)).obj L₂,
       (Scheme.Modules.pullback (j i)).map q₁ ≫ ψ = (Scheme.Modules.pullback (j i)).map q₂) :
     ∃! φ : L₁ ⟶ L₂, q₁ ≫ φ = q₂ := by
   have hz : kernel.ι q₁ ≫ q₂ = 0 := by
-    refine DCAG.Descent.hom_ext_of_pullback_map_eq j hj fun i => ?_
+    refine DCAG.Descent.hom_ext_of_pullback_map_eq j hj fun i ↦ ?_
     obtain ⟨ψ, hψ⟩ := h i
     rw [Functor.map_comp, Functor.map_zero, ← hψ, ← Category.assoc, ← Functor.map_comp,
       kernel.condition, Functor.map_zero, zero_comp]
   exact ⟨Abelian.epiDesc q₁ q₂ hz, Abelian.comp_epiDesc q₁ q₂ hz,
-    fun φ hφ => (cancel_epi q₁).1 (hφ.trans (Abelian.comp_epiDesc q₁ q₂ hz).symm)⟩
+    fun φ hφ ↦ (cancel_epi q₁).1 (hφ.trans (Abelian.comp_epiDesc q₁ q₂ hz).symm)⟩
 
 /-- A surjection between two invertible modules on a scheme is an isomorphism. -/
 theorem isIso_of_epi_of_isInvertible {M N : Y.Modules} (φ : M ⟶ N) [hφ : Epi φ]
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
-    (hN : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N) :
+    (hM : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
+    (hN : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N) :
     IsIso φ := by
-  have hMs : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hM
-  have hNs : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hN
+  have hMs : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M := hM
+  have hNs : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N := hN
   exact @DCAG.SheafOfModules.isIso_of_epi_of_isInvertible Y.toRingedSpace M N φ hφ hMs hNs
 
 /-- A unique factorization of an epimorphism `q₂` through an epimorphism `q₁` between invertible
 modules is a unique isomorphism. -/
 private theorem existsUnique_iso_of_existsUnique_comp_eq (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂)
     [Epi q₂]
-    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
-    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
+    (h₁ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
+    (h₂ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
     (h : ∃! φ : L₁ ⟶ L₂, q₁ ≫ φ = q₂) : ∃! φ : L₁ ≅ L₂, q₁ ≫ φ.hom = q₂ := by
   obtain ⟨φ, hφ, huniq⟩ := h
   have : Epi φ := by
     have : Epi (q₁ ≫ φ) := by rw [hφ]; infer_instance
     exact epi_of_epi q₁ φ
   have : IsIso φ := isIso_of_epi_of_isInvertible φ h₁ h₂
-  exact ⟨asIso φ, hφ, fun ψ hψ => Iso.ext (huniq ψ.hom hψ)⟩
+  exact ⟨asIso φ, hφ, fun ψ hψ ↦ Iso.ext (huniq ψ.hom hψ)⟩
 
 include hj in
-/-- **Two invertible quotients of one module that agree locally are isomorphic**, by a unique
-isomorphism over the module. The local factorizations are arbitrary morphisms. -/
+/-- Two invertible quotients of one module that agree locally are isomorphic, by a unique
+isomorphism over the module. -/
 theorem existsUnique_iso_of_pullback (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F ⟶ L₂) [Epi q₂]
-    (h₁ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
-    (h₂ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
+    (h₁ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₁)
+    (h₂ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L₂)
     (h : ∀ i, ∃ ψ : (Scheme.Modules.pullback (j i)).obj L₁ ⟶
         (Scheme.Modules.pullback (j i)).obj L₂,
       (Scheme.Modules.pullback (j i)).map q₁ ≫ ψ = (Scheme.Modules.pullback (j i)).map q₂) :
@@ -99,5 +97,3 @@ theorem existsUnique_iso_of_pullback (q₁ : F ⟶ L₁) [Epi q₁] (q₂ : F �
     (existsUnique_comp_eq_of_pullback j hj q₁ q₂ h)
 
 end DCAG.Chow.GenuineChern
-
-end

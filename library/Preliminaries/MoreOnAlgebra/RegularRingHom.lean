@@ -2,107 +2,81 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Regular/RegularRingHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Ideal
+public import Preliminaries.MoreOnAlgebra.FlatQuotient
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Concatenation.KoszulRegularQuotient
+public import Preliminaries.MoreOnAlgebra.Concatenation.GeneratorIndependence
+public import Preliminaries.CommutativeAlgebra.Syntomic.SyntomicAt
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Preliminaries.CommutativeAlgebra.Flat.RegularSequenceOverBase
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Mathlib
-public import Mathlib.Algebra.Category.AlgCat.FilteredColimits
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
-public import Mathlib.CategoryTheory.Filtered.Basic
-public import Mathlib.Data.List.TFAE
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.RingTheory.Localization.Submodule
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.Smooth.Basic
-public import Preliminaries.CommutativeAlgebra.Separable.Defs
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
-public import Preliminaries.MoreOnAlgebra.Etale.IndEtaleFibres
 public import Preliminaries.CommutativeAlgebra.Flat.DirectLimit
 public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterion
-public import Preliminaries.CommutativeAlgebra.FormallySmooth.Field
-public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TFAE
 public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.BaseFieldExtension
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs
 public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.FaithfullyFlatDescent
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.FieldExtension
-public import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
-public import Mathlib.RingTheory.LocalProperties.Reduced
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Colimit
-public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
-public import Preliminaries.CommutativeAlgebra.Serre.FlatAscent
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.ClosedPointRegularity
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
-public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import Preliminaries.CommutativeAlgebra.Smooth.LocusBaseChange
-
-@[expose] public section
+public import Preliminaries.MoreOnAlgebra.Etale.IndEtaleFibres
 
 /-!
 # Regular ring maps
 
 A ring homomorphism `f : R →+* S` is *regular* if it is flat and, for every prime `p` of `R`, the
 fibre `p.Fiber S = p.ResidueField ⊗[R] S` is Noetherian and geometrically regular over
-`p.ResidueField`. Regularity is local on the target, is preserved by finite type base change and
-by composition when the composite has Noetherian fibres, descends along flat maps surjective on
-prime spectra, holds for a filtered colimit of smooth algebras with Noetherian fibres, and for a
-field extension is equivalent to separability.
+`p.ResidueField`.
 
 ## Main definitions
 
-* `IsRegularRingHom`: the predicate that a ring homomorphism is regular.
+* `RingHom.IsRegular`: the predicate that a ring homomorphism is regular.
 
 ## Main results
 
-* `isRegularRingHom_algebraMap_iff`: regularity of an algebra map in terms of the fibres formed
+* `RingHom.isRegular_algebraMap_iff`: regularity of an algebra map in terms of the fibres formed
   with the ambient algebra structure.
 * `Algebra.IsGeometricallyRegular.isNoetherianRing`: a geometrically regular algebra over a field
   is Noetherian.
 * `Algebra.IsGeometricallyRegular.of_isLocalization`: geometric regularity of a `k`-algebra
   passes to every localization of it.
-* `IsRegularRingHom.comp_ringEquiv`: a regular ring map composed with a ring equivalence is
+* `RingHom.IsRegular.comp_ringEquiv`: a regular ring map composed with a ring equivalence is
   regular.
-* `isRegularRingHom_tfae_localizations`: for a ring homomorphism with Noetherian target,
+* `RingHom.isRegular_tfae_localizations`: for a ring homomorphism with Noetherian target,
   regularity can be checked on the induced maps of local rings at corresponding prime ideals, or
   only at maximal ideals of the target and their contractions.
-* `isRegularRingHom_comp`: the composite of two regular ring homomorphisms is regular when the
+* `RingHom.IsRegular.comp`: the composite of two regular ring homomorphisms is regular when the
   composite has Noetherian fibres.
-* `isRegularRingHom_of_filteredColimit_smooth`: a filtered colimit of smooth algebras with
+* `RingHom.isRegular_of_filteredColimit_smooth`: a filtered colimit of smooth algebras with
   Noetherian fibres is regular over the base.
-* `isRegularRingHom_of_comp_of_flat_of_surjectiveOnSpec`: regularity descends through a flat map
+* `RingHom.isRegular_of_comp_of_flat_of_surjectiveOnSpec`: regularity descends through a flat map
   that is surjective on prime spectra.
 * `DCAG.RegularRingHom.isRegularRingHom_of_ringEquiv`: regularity of a structure morphism
   transports along compatible ring isomorphisms of the base and of the algebra.
 
 ## References
 
-* [Stacks Project, Tag 07BZ](https://stacks.math.columbia.edu/tag/07BZ)
-* [Stacks Project, Tag 07C0](https://stacks.math.columbia.edu/tag/07C0)
-* [Stacks Project, Tag 07C1](https://stacks.math.columbia.edu/tag/07C1)
-* [Stacks Project, Tag 07QI](https://stacks.math.columbia.edu/tag/07QI)
-* [Stacks Project, Tag 07EP](https://stacks.math.columbia.edu/tag/07EP)
-* [Stacks Project, Tag 07EQ](https://stacks.math.columbia.edu/tag/07EQ)
-* [Stacks Project, Tag 07NT](https://stacks.math.columbia.edu/tag/07NT)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 07BZ, 07C0, 07C1, 07QI, 07EP, 07EQ, 07NT
 -/
+
+@[expose] public section
 
 /-! ### Regular ring homomorphisms -/
 
 section
 
-@[expose] public section
+section
 
 universe u v
 
 /-- A ring homomorphism is *regular* if it is flat and, over every prime of its source, its
 residue-field fibre is Noetherian and geometrically regular over that residue field. -/
 @[stacks 07BZ]
-public def IsRegularRingHom {R : Type u} {S : Type v} [CommRing R] [CommRing S]
+def RingHom.IsRegular {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (f : R →+* S) : Prop :=
   letI : Algebra R S := f.toAlgebra
   f.Flat ∧ ∀ (p : Ideal R) [p.IsPrime],
@@ -111,13 +85,13 @@ public def IsRegularRingHom {R : Type u} {S : Type v} [CommRing R] [CommRing S]
 
 /-- For an algebra map, regularity can be checked using the fibres formed with the ambient
 algebra structure. -/
-public theorem isRegularRingHom_algebraMap_iff
+theorem RingHom.isRegular_algebraMap_iff
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] :
-    IsRegularRingHom (algebraMap R S) ↔
+    RingHom.IsRegular (algebraMap R S) ↔
       (algebraMap R S).Flat ∧ ∀ (p : Ideal R) [p.IsPrime],
         IsNoetherianRing (p.Fiber S) ∧
           Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber S) := by
-  unfold IsRegularRingHom
+  unfold RingHom.IsRegular
   rw [toAlgebra_algebraMap]
 
 end
@@ -143,9 +117,9 @@ theorem Algebra.IsGeometricallyRegular.isNoetherianRing {k B : Type*} [Field k] 
     (Algebra.TensorProduct.lid k B).surjective
 
 /-- A regular ring map stays regular after composition with a ring equivalence. -/
-theorem IsRegularRingHom.comp_ringEquiv {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
-    {f : R →+* S} (hf : IsRegularRingHom f) (e : S ≃+* T) :
-    IsRegularRingHom (e.toRingHom.comp f) := by
+theorem RingHom.IsRegular.comp_ringEquiv {R S T : Type*} [CommRing R] [CommRing S] [CommRing T]
+    {f : R →+* S} (hf : RingHom.IsRegular f) (e : S ≃+* T) :
+    RingHom.IsRegular (e.toRingHom.comp f) := by
   let : Algebra R S := f.toAlgebra
   let : Algebra R T := (e.toRingHom.comp f).toAlgebra
   refine ⟨RingHom.Flat.comp hf.1 (RingHom.Flat.of_bijective e.bijective), fun p _ ↦ ?_⟩
@@ -210,8 +184,8 @@ theorem Algebra.IsGeometricallyRegular.of_isLocalization {k : Type u} {A : Type 
   refine ⟨fun K _ _ _ ↦ ?_⟩
   let := tensorMapAlgebra k A B K
   have := (isLocalization_tensorMapAlgebra (R := k) (B := B) (K := K) M).2
-  exact _root_.IsRegularRing.of_isLocalization
-    (M.map (Algebra.TensorProduct.includeRight (R := k) (A := K))) (K ⊗[k] B)
+  exact isRegularRing_of_isLocalization
+    (M.map (Algebra.TensorProduct.includeRight (R := k) (A := K)))
 
 /-- Geometric regularity over a field is invariant under an algebra equivalence. -/
 theorem Algebra.IsGeometricallyRegular.of_algEquiv {k : Type u} {A : Type v}
@@ -369,6 +343,27 @@ private theorem geometricallyRegular_fiber_congr
   cases hpq
   exact h
 
+/-- If the local homomorphism of `f` at `m'` is regular and `p` is contained in the preimage of
+`m'`, then the fibre of the localization of `S` at `m'` over `p` is geometrically regular. -/
+private theorem geometricallyRegular_fiber_atPrime_of_regular
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] (m' : Ideal S) [m'.IsPrime]
+    (h : RingHom.IsRegular
+      (Localization.localRingHom (m'.comap (algebraMap R S)) m' (algebraMap R S) rfl))
+    (p : Ideal R) [p.IsPrime] (hpm : p ≤ m'.comap (algebraMap R S)) :
+    Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber (Localization.AtPrime m')) := by
+  let m : Ideal R := m'.comap (algebraMap R S)
+  let r : Ideal (Localization.AtPrime m) := p.map (algebraMap R (Localization.AtPrime m))
+  have : r.IsPrime := Ideal.isPrime_map_of_isLocalizationAtPrime m hpm
+  have hr : r.comap (algebraMap R (Localization.AtPrime m)) = p :=
+    Ideal.under_map_of_isLocalizationAtPrime m hpm
+  let : Algebra (Localization.AtPrime m) (Localization.AtPrime m') :=
+    (Localization.localRingHom m m' (algebraMap R S) rfl).toAlgebra
+  have : IsScalarTower R (Localization.AtPrime m) (Localization.AtPrime m') :=
+    IsScalarTower.of_algebraMap_eq fun x ↦
+      (Localization.localRingHom_to_map m m' (algebraMap R S) rfl x).symm
+  exact geometricallyRegular_fiber_congr hr
+    (geometricallyRegular_fiber_of_localized_source m.primeCompl r (h.2 r).2)
+
 /-- Geometric regularity of every local homomorphism over maximal target ideals implies geometric
 regularity of each fibre of the original homomorphism. -/
 private theorem geometricallyRegular_fiber_of_maximal_localizations
@@ -376,7 +371,7 @@ private theorem geometricallyRegular_fiber_of_maximal_localizations
     (f : R →+* S)
     (h : ∀ (m : Ideal R) [m.IsPrime] (m' : Ideal S) [m'.IsMaximal]
       (hm : m = m'.comap f),
-      IsRegularRingHom (Localization.localRingHom m m' f hm))
+      RingHom.IsRegular (Localization.localRingHom m m' f hm))
     (p : Ideal R) [p.IsPrime] :
     letI : Algebra R S := f.toAlgebra
     Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber S) := by
@@ -393,24 +388,8 @@ private theorem geometricallyRegular_fiber_of_maximal_localizations
   obtain ⟨m', hm', hqm'⟩ := Ideal.exists_le_maximal q
     (inferInstance : q.IsPrime).ne_top
   have : m'.IsPrime := hm'.isPrime
-  let m : Ideal R := m'.comap f
-  have hpm : p ≤ m := by rw [hqp]; exact Ideal.comap_mono hqm'
-  let r : Ideal (Localization.AtPrime m) := p.map (algebraMap R (Localization.AtPrime m))
-  have : r.IsPrime := Ideal.isPrime_map_of_isLocalizationAtPrime m hpm
-  have hr : r.comap (algebraMap R (Localization.AtPrime m)) = p :=
-    Ideal.under_map_of_isLocalizationAtPrime m hpm
-  let g : Localization.AtPrime m →+* Localization.AtPrime m' :=
-    Localization.localRingHom m m' f rfl
-  let : Algebra (Localization.AtPrime m) (Localization.AtPrime m') := g.toAlgebra
-  have : IsScalarTower R (Localization.AtPrime m) (Localization.AtPrime m') :=
-    IsScalarTower.of_algebraMap_eq fun x ↦ (Localization.localRingHom_to_map m m' f rfl x).symm
-  have hreg : IsRegularRingHom g := h m m' rfl
-  have hgeo : Algebra.IsGeometricallyRegular r.ResidueField
-      (r.Fiber (Localization.AtPrime m')) := (hreg.2 r).2
-  have : Algebra.IsGeometricallyRegular p.ResidueField
-      (p.Fiber (Localization.AtPrime m')) :=
-    geometricallyRegular_fiber_congr hr
-      (geometricallyRegular_fiber_of_localized_source m.primeCompl r hgeo)
+  have : Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber (Localization.AtPrime m')) :=
+    geometricallyRegular_fiber_atPrime_of_regular m' (h _ m' rfl) p (hqp ▸ Ideal.comap_mono hqm')
   let := tensorMapAlgebra R S (Localization.AtPrime m') p.ResidueField
   let M : Submonoid (p.Fiber S) :=
     m'.primeCompl.map
@@ -428,10 +407,10 @@ ideals. -/
 private theorem regular_localRingHom_of_regular
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (f : R →+* S) [IsNoetherianRing S]
-    (h : IsRegularRingHom f)
+    (h : RingHom.IsRegular f)
     (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime]
     (hpq : p = q.comap f) :
-    IsRegularRingHom (Localization.localRingHom p q f hpq) := by
+    RingHom.IsRegular (Localization.localRingHom p q f hpq) := by
   let : Algebra R S := f.toAlgebra
   let g : Localization.AtPrime p →+* Localization.AtPrime q :=
     Localization.localRingHom p q f hpq
@@ -468,17 +447,16 @@ private theorem flat_of_flat_localRingHom_maximal
 local rings at corresponding prime ideals are regular, and if and only if this holds for
 maximal ideals of the target and their contractions. -/
 @[stacks 07C0]
-public theorem isRegularRingHom_tfae_localizations
+theorem RingHom.isRegular_tfae_localizations
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (f : R →+* S) [IsNoetherianRing S] :
     List.TFAE [
-      IsRegularRingHom f,
+      RingHom.IsRegular f,
       ∀ (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime] (h : p = q.comap f),
-        IsRegularRingHom (Localization.localRingHom p q f h),
+        RingHom.IsRegular (Localization.localRingHom p q f h),
       ∀ (m : Ideal R) [m.IsPrime] (m' : Ideal S) [m'.IsMaximal]
         (h : m = m'.comap f),
-        IsRegularRingHom (Localization.localRingHom m m' f h)] :=
-  by
+        RingHom.IsRegular (Localization.localRingHom m m' f h)] := by
     tfae_have 1 → 2 := fun h p _ q _ hpq ↦ regular_localRingHom_of_regular f h p q hpq
     tfae_have 2 → 3 := fun h m _ m' _ hmeq ↦ h m m' hmeq
     tfae_have 3 → 1 := by
@@ -501,7 +479,7 @@ section
 
 section
 
-@[expose] public section
+section
 
 open Algebra
 open scoped TensorProduct
@@ -535,8 +513,7 @@ private theorem isGeometricallyRegular_fiber_tensorProduct_right
       P.ResidueField ⊗[q.ResidueField] q.Fiber C :=
     AlgEquiv.ofRingEquiv (f := e₁.toRingEquiv.trans e₂.toRingEquiv) (fun x ↦ by
       change e₂ (e₁ (algebraMap P.ResidueField _ x)) = algebraMap P.ResidueField _ x
-      rw [show e₁ (algebraMap P.ResidueField _ x) =
-          algebraMap P.ResidueField _ x by
+      rw [show e₁ (algebraMap P.ResidueField _ x) = algebraMap P.ResidueField _ x by
         simp [e₁, Algebra.TensorProduct.algebraMap_apply]]
       exact e₂.commutes x)
   have : Algebra.EssFiniteType q.ResidueField P.ResidueField := by
@@ -562,61 +539,18 @@ section
 
 section
 
-set_option maxRecDepth 4096
-
 open scoped TensorProduct
 
 universe u v w
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Regularity ascends along a flat map with regular fibres and Noetherian target. -/
-private theorem isRegularRing_of_flat_of_fibers
-    (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
-    [IsNoetherianRing S] [Module.Flat R S] [IsRegularRing R]
-    (hfib : ∀ (p : Ideal R) [p.IsPrime], IsRegularRing (p.Fiber S)) :
-    IsRegularRing S := by
-  rw [isRegularRing_iff]
-  intro q hq
+/-- The local ring at a prime is regular if the local ring of the base and that of the fibre are. -/
+private theorem isRegularLocalRing_atPrime_of_fiber {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [IsNoetherianRing S] [Module.Flat R S] [IsRegularRing R] {q : Ideal S} [q.IsPrime]
+    [(q.comap (algebraMap R S)).IsPrime]
+    (hclosed : IsRegularLocalRing ((Localization.AtPrime q) ⧸ Ideal.map (algebraMap S
+      (Localization.AtPrime q)) (Ideal.map (algebraMap R S) (q.comap (algebraMap R S))))) :
+    IsRegularLocalRing (Localization.AtPrime q) := by
   let p : Ideal R := q.comap (algebraMap R S)
-  have : p.IsPrime := Ideal.IsPrime.comap _
-  have : q.LiesOver p := ⟨rfl⟩
-  have hq_mem : q ∈ p.primesOver S := ⟨hq, inferInstance⟩
-  let P : PrimeSpectrum (p.Fiber S) :=
-    PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq_mem⟩
-  let e : (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) ≃ₐ[R] p.Fiber S :=
-    Algebra.TensorProduct.comm R S (IsLocalRing.ResidueField (Localization.AtPrime p))
-  let q' : Ideal (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) :=
-    P.asIdeal.comap e.toRingHom
-  have : q'.IsPrime := Ideal.IsPrime.comap _
-  have hrq : q'.comap
-      (algebraMap S (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p))) = q := by
-    have hP : P.asIdeal.comap (Algebra.TensorProduct.includeRight
-        (R := R) (A := IsLocalRing.ResidueField (Localization.AtPrime p)) (B := S)) = q := by
-      have hsymm := (PrimeSpectrum.primesOverOrderIsoFiber R S p).symm_apply_apply ⟨q, hq_mem⟩
-      have h1 := PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply_coe
-        (R := R) (S := S) (p := p) P
-      apply SetLike.ext'
-      rw [Ideal.coe_comap, ← h1]
-      exact congrArg (fun (x : p.primesOver S) ↦ ((x : Ideal S) : Set S)) hsymm
-    have hcomp : e.toRingHom.comp
-        (algebraMap S (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p))) =
-        (Algebra.TensorProduct.includeRight
-          (R := R) (A := IsLocalRing.ResidueField (Localization.AtPrime p))
-          (B := S)).toRingHom := by
-      ext s
-      simp [e]
-    change (P.asIdeal.comap e.toRingHom).comap _ = q
-    rwa [Ideal.comap_comap, hcomp]
-  have : IsRegularRing (p.Fiber S) := hfib p
-  have : IsRegularRing (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) :=
-    IsRegularRing.of_ringEquiv e.symm.toRingEquiv
-  have : IsRegularRing (Localization.AtPrime q') :=
-    IsRegularRing.of_isLocalization q'.primeCompl (Localization.AtPrime q')
-  have hclosed : IsRegularLocalRing
-      ((Localization.AtPrime q) ⧸
-        Ideal.map (algebraMap S (Localization.AtPrime q))
-          (Ideal.map (algebraMap R S) p)) :=
-    IsRegularLocalRing.of_ringEquiv (fibreAlgEquivAux₂ p q' q hrq).toRingEquiv
   let algRpSq : Algebra (Localization.AtPrime p) (Localization.AtPrime q) :=
     (Localization.localRingHom p q (algebraMap R S) rfl).toAlgebra
   have hAM : algebraMap (Localization.AtPrime p) (Localization.AtPrime q) =
@@ -645,18 +579,80 @@ private theorem isRegularRing_of_flat_of_fibers
     (Localization.AtPrime p) (Localization.AtPrime q)
     (_root_.IsRegularRing.isRegularLocalRing_of_isLocalization p _) hclosed
 
+/-- The prime of the fibre lies over `q`. -/
+private theorem comap_fiber_prime_eq {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
+    {q : Ideal S} {p : Ideal R} [p.IsPrime] (hq_mem : q ∈ p.primesOver S) :
+    ((PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq_mem⟩).asIdeal.comap
+      (Algebra.TensorProduct.comm R S
+      (IsLocalRing.ResidueField (Localization.AtPrime p))).toRingHom).comap
+      (algebraMap S (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p))) = q := by
+  let P : PrimeSpectrum (p.Fiber S) := PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq_mem⟩
+  let e : S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p) ≃ₐ[R] p.Fiber S :=
+    Algebra.TensorProduct.comm R S (IsLocalRing.ResidueField (Localization.AtPrime p))
+  have hP : P.asIdeal.comap (Algebra.TensorProduct.includeRight
+      (R := R) (A := IsLocalRing.ResidueField (Localization.AtPrime p)) (B := S)) = q := by
+    have hsymm := (PrimeSpectrum.primesOverOrderIsoFiber R S p).symm_apply_apply ⟨q, hq_mem⟩
+    have h1 := PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply_coe
+      (R := R) (S := S) (p := p) P
+    apply SetLike.ext'
+    rw [Ideal.coe_comap, ← h1]
+    exact congrArg (fun (x : p.primesOver S) ↦ ((x : Ideal S) : Set S)) hsymm
+  have hcomp : e.toRingHom.comp
+      (algebraMap S (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p))) =
+      (Algebra.TensorProduct.includeRight
+        (R := R) (A := IsLocalRing.ResidueField (Localization.AtPrime p))
+        (B := S)).toRingHom := by
+    ext s
+    simp [e]
+  change (P.asIdeal.comap e.toRingHom).comap _ = q
+  rwa [Ideal.comap_comap, hcomp]
+
+/-- Regularity ascends along a flat map with regular fibres and Noetherian target. -/
+private theorem isRegularRing_of_flat_of_fibers
+    (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+    [IsNoetherianRing S] [Module.Flat R S] [IsRegularRing R]
+    (hfib : ∀ (p : Ideal R) [p.IsPrime], IsRegularRing (p.Fiber S)) :
+    IsRegularRing S := by
+  rw [isRegularRing_iff]
+  intro q hq
+  let p : Ideal R := q.comap (algebraMap R S)
+  have : p.IsPrime := Ideal.IsPrime.comap _
+  have : q.LiesOver p := ⟨rfl⟩
+  have hq_mem : q ∈ p.primesOver S := ⟨hq, inferInstance⟩
+  let P : PrimeSpectrum (p.Fiber S) :=
+    PrimeSpectrum.primesOverOrderIsoFiber R S p ⟨q, hq_mem⟩
+  let e : (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) ≃ₐ[R] p.Fiber S :=
+    Algebra.TensorProduct.comm R S (IsLocalRing.ResidueField (Localization.AtPrime p))
+  let q' : Ideal (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) :=
+    P.asIdeal.comap e.toRingHom
+  have : q'.IsPrime := Ideal.IsPrime.comap _
+  have hrq : q'.comap
+      (algebraMap S (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p))) = q :=
+        comap_fiber_prime_eq hq_mem
+  have : IsRegularRing (p.Fiber S) := hfib p
+  have : IsRegularRing (S ⊗[R] IsLocalRing.ResidueField (Localization.AtPrime p)) :=
+    IsRegularRing.of_ringEquiv e.symm.toRingEquiv
+  have : IsRegularRing (Localization.AtPrime q') :=
+    isRegularRing_of_isLocalization q'.primeCompl
+  have hclosed : IsRegularLocalRing
+      ((Localization.AtPrime q) ⧸
+        Ideal.map (algebraMap S (Localization.AtPrime q))
+          (Ideal.map (algebraMap R S) p)) :=
+    IsRegularLocalRing.of_ringEquiv (localizationFibreRingAlgEquiv p q' q hrq).toRingEquiv
+  exact isRegularLocalRing_atPrime_of_fiber hclosed
+
 /-- Fibres of an essentially finite-type base change of a regular map are regular. -/
 private theorem isRegularRing_fiber_baseChange_of_essFiniteType
     {B : Type u} {C : Type v} {D : Type*}
     [CommRing B] [CommRing C] [CommRing D] [Algebra B C] [Algebra B D]
     [Algebra.EssFiniteType B D]
-    (hg : IsRegularRingHom (algebraMap B C))
+    (hg : RingHom.IsRegular (algebraMap B C))
     (P : Ideal D) [P.IsPrime] :
     let : Algebra D (C ⊗[B] D) := Algebra.TensorProduct.rightAlgebra
     IsRegularRing (P.Fiber (C ⊗[B] D)) := by
   let : Algebra D (C ⊗[B] D) := Algebra.TensorProduct.rightAlgebra
   have := isGeometricallyRegular_fiber_tensorProduct_right (B := B) (C := C) P
-    ((isRegularRingHom_algebraMap_iff.mp hg).2 _).2
+    ((RingHom.isRegular_algebraMap_iff.mp hg).2 _).2
   exact IsRegularRing.of_ringEquiv
     ((Algebra.TensorProduct.lid P.ResidueField (P.Fiber (C ⊗[B] D))).toRingEquiv)
 
@@ -666,7 +662,7 @@ private theorem isRegularRing_baseChange_of_essFiniteType
     {B : Type u} {C : Type v} {D : Type*}
     [CommRing B] [CommRing C] [CommRing D] [Algebra B C] [Algebra B D]
     [Algebra.EssFiniteType B D] [IsRegularRing D] [IsNoetherianRing (C ⊗[B] D)]
-    (hg : IsRegularRingHom (algebraMap B C)) :
+    (hg : RingHom.IsRegular (algebraMap B C)) :
     IsRegularRing (C ⊗[B] D) := by
   let : Algebra D (C ⊗[B] D) := Algebra.TensorProduct.rightAlgebra
   have : Module.Flat B C := RingHom.flat_algebraMap_iff.mp hg.1
@@ -676,76 +672,47 @@ private theorem isRegularRing_baseChange_of_essFiniteType
   exact isRegularRing_of_flat_of_fibers D (C ⊗[B] D)
     (isRegularRing_fiber_baseChange_of_essFiniteType hg)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- Base change of a fibre to an extension of the residue field is base change to the extension. -/
+private noncomputable def tensorFiberEquiv {A : Type u} [CommRing A] (p : Ideal A) [p.IsPrime]
+    (K : Type*) [Field K] [Algebra p.ResidueField K] [Algebra A K]
+    [IsScalarTower A p.ResidueField K] (T : Type*) [CommRing T] [Algebra A T] :
+    K ⊗[p.ResidueField] p.Fiber T ≃+* T ⊗[A] K :=
+  (Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K T).toRingEquiv.trans
+    (Algebra.TensorProduct.comm A K T).toRingEquiv
+
 /-- The composite of two regular ring homomorphisms is regular if all its fibres are
 Noetherian. -/
 @[stacks 07QI]
-public theorem isRegularRingHom_comp
+theorem RingHom.IsRegular.comp
     {A : Type u} {B : Type v} {C : Type w} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
-    (hf : IsRegularRingHom f) (hg : IsRegularRingHom g)
+    (hf : RingHom.IsRegular f) (hg : RingHom.IsRegular g)
     (hNoetherian : ∀ (p : Ideal A) [p.IsPrime],
       let : Algebra A C := (g.comp f).toAlgebra
       IsNoetherianRing (p.Fiber C)) :
-    IsRegularRingHom (g.comp f) := by
+    RingHom.IsRegular (g.comp f) := by
   let : Algebra A B := f.toAlgebra
   let : Algebra B C := g.toAlgebra
   let : Algebra A C := (g.comp f).toAlgebra
   have : IsScalarTower A B C := IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
-  refine ⟨RingHom.Flat.comp hf.1 hg.1, fun p _ ↦ ⟨hNoetherian p, ?_⟩⟩
-  let : Algebra B (p.Fiber B) := Algebra.TensorProduct.rightAlgebra
+  refine ⟨RingHom.Flat.comp hf.1 hg.1, fun p _ ↦ ⟨hNoetherian p, ⟨fun K _ _ _ ↦ ?_⟩⟩⟩
   have : Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber B) := (hf.2 p).2
-  refine ⟨fun K _ _ _ ↦ ?_⟩
-  let : CommRing (K ⊗[p.ResidueField] p.Fiber B) :=
-    Algebra.TensorProduct.instCommRing
-  let : Algebra (p.Fiber B) (K ⊗[p.ResidueField] p.Fiber B) :=
-    Algebra.TensorProduct.rightAlgebra
-  let hBD : B →+* (K ⊗[p.ResidueField] p.Fiber B) :=
-    ((Algebra.TensorProduct.includeRight
-        (R := p.ResidueField) (A := K) (B := p.Fiber B)).toRingHom.comp
-      (algebraMap B (p.Fiber B)))
-  let : Algebra B (K ⊗[p.ResidueField] p.Fiber B) := hBD.toAlgebra
-  have : IsRegularRing (K ⊗[p.ResidueField] p.Fiber B) :=
-    Algebra.IsGeometricallyRegular.isRegularRing_tensorProduct K
-  have : Algebra.EssFiniteType B (p.Fiber B) :=
-    (Algebra.EssFiniteType.iff_of_algEquiv
-      (Algebra.TensorProduct.commRight A B p.ResidueField)).mp inferInstance
-  have : Algebra.EssFiniteType (p.Fiber B)
-      (K ⊗[p.ResidueField] p.Fiber B) := by
-    let : CommRing (p.Fiber B ⊗[p.ResidueField] K) :=
-      Algebra.TensorProduct.instCommRing
-    apply (Algebra.EssFiniteType.iff_of_algEquiv
-      (Algebra.TensorProduct.commRight p.ResidueField (p.Fiber B) K)).mp
-    infer_instance
-  have : IsScalarTower B (p.Fiber B) (K ⊗[p.ResidueField] p.Fiber B) :=
-    IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
-  have : Algebra.EssFiniteType B (K ⊗[p.ResidueField] p.Fiber B) := .comp B (p.Fiber B) _
+  have : IsNoetherianRing (p.Fiber C) := hNoetherian p
   let : Algebra A K :=
     ((algebraMap p.ResidueField K).comp (algebraMap A p.ResidueField)).toAlgebra
-  have : IsScalarTower A p.ResidueField K :=
-    IsScalarTower.of_algebraMap_eq (fun _ ↦ rfl)
-  let eDB : (K ⊗[p.ResidueField] p.Fiber B) ≃ₐ[B] B ⊗[A] K :=
-    AlgEquiv.ofRingEquiv
-      (f := (Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K B).toRingEquiv.trans
-        (Algebra.TensorProduct.comm A K B).toRingEquiv) (fun b ↦ by
-          change (Algebra.TensorProduct.comm A K B)
-            ((Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K B)
-              (1 ⊗ₜ[p.ResidueField] (1 ⊗ₜ[A] b))) = b ⊗ₜ[A] 1
-          simp)
-  let e : (C ⊗[B] (K ⊗[p.ResidueField] p.Fiber B)) ≃+*
-      K ⊗[p.ResidueField] p.Fiber C :=
-    (Algebra.TensorProduct.congr (AlgEquiv.refl : C ≃ₐ[B] C) eDB).toRingEquiv.trans
-      ((Algebra.TensorProduct.cancelBaseChange A B C C K).toRingEquiv.trans
-        ((Algebra.TensorProduct.comm A C K).toRingEquiv.trans
-          (Algebra.TensorProduct.cancelBaseChange A p.ResidueField K K C).symm.toRingEquiv))
-  have : IsNoetherianRing (p.Fiber C) := hNoetherian p
+  have : IsScalarTower A p.ResidueField K := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : Algebra.EssFiniteType A K := .comp A p.ResidueField K
+  let e' : C ⊗[B] (B ⊗[A] K) ≃+* K ⊗[p.ResidueField] p.Fiber C :=
+    (Algebra.TensorProduct.cancelBaseChange A B C C K).toRingEquiv.trans
+      (tensorFiberEquiv p K C).symm
+  have : IsRegularRing (K ⊗[p.ResidueField] p.Fiber B) :=
+    Algebra.IsGeometricallyRegular.isRegularRing_tensorProduct K
+  have : IsRegularRing (B ⊗[A] K) := IsRegularRing.of_ringEquiv (tensorFiberEquiv p K B)
   have : IsNoetherianRing (K ⊗[p.ResidueField] p.Fiber C) :=
     isNoetherianRing_tensorProduct_of_essFiniteType
-  have : IsNoetherianRing (C ⊗[B] (K ⊗[p.ResidueField] p.Fiber B)) :=
-    isNoetherianRing_of_ringEquiv _ e.symm
-  have : IsRegularRing (C ⊗[B] (K ⊗[p.ResidueField] p.Fiber B)) :=
-    isRegularRing_baseChange_of_essFiniteType hg
-  exact IsRegularRing.of_ringEquiv e
+  have : IsNoetherianRing (C ⊗[B] (B ⊗[A] K)) := isNoetherianRing_of_ringEquiv _ e'.symm
+  have : IsRegularRing (C ⊗[B] (B ⊗[A] K)) := isRegularRing_baseChange_of_essFiniteType hg
+  exact IsRegularRing.of_ringEquiv e'
 
 end
 
@@ -756,8 +723,6 @@ end
 section
 
 section
-
-set_option maxRecDepth 4096
 
 open CategoryTheory Limits
 open scoped TensorProduct
@@ -777,56 +742,68 @@ private lemma app_algebraMap_eq {R : Type u} [CommRing R] {J : Type w}
   rw [h j (IsFiltered.leftToMax j k), h k (IsFiltered.rightToMax j k)]
   simp
 
+/-- The vertex of a cocone of rings under a filtered diagram of `R`-algebras is an `R`-algebra. -/
+private lemma exists_algebra_pt {R : Type u} [CommRing R] {J : Type w}
+    [Category J] [IsFiltered J] {F : J ⥤ CommAlgCat.{v} R}
+    (s : Cocone (F ⋙ forget₂ (CommAlgCat.{v} R) CommRingCat.{v})) :
+    ∃ _ : Algebra R s.pt, ∀ (j : J) (r : R),
+      (s.ι.app j).hom (algebraMap R (F.obj j) r) = algebraMap R s.pt r := by
+  obtain ⟨j₀⟩ : Nonempty J := IsFiltered.nonempty
+  refine ⟨((s.ι.app j₀).hom.comp (algebraMap R (F.obj j₀))).toAlgebra, fun j r ↦ ?_⟩
+  simpa [RingHom.algebraMap_toAlgebra] using app_algebraMap_eq s j j₀ r
+
+/-- Forgetting the algebra structure takes the colimit of a filtered diagram of `R`-algebras to a
+colimit of rings. -/
 private noncomputable def isColimitForget₂
     {R : Type u} [CommRing R] {J : Type w} [Category J] [IsFiltered J]
     {A : CommAlgCat.{v} R} (pres : ColimitPresentation J A) :
     IsColimit ((forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).mapCocone pres.cocone) := by
-  classical
   have key : ∀ s : Cocone (pres.diag ⋙ forget₂ (CommAlgCat.{v} R) CommRingCat.{v}),
       ∃! l : ((forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).mapCocone pres.cocone).pt ⟶ s.pt,
         ∀ j, ((forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).mapCocone pres.cocone).ι.app j ≫ l =
           s.ι.app j := by
     intro s
-    have hw : ∀ {j k : J} (f : j ⟶ k) (x : pres.diag.obj j),
-        (s.ι.app k).hom ((pres.diag.map f).hom x) = (s.ι.app j).hom x := by
-      intro j k f x
-      conv_rhs => rw [← s.w f]
-      simp
-    obtain ⟨j₀⟩ : Nonempty J := IsFiltered.nonempty
-    let _algs : Algebra R s.pt :=
-      ((s.ι.app j₀).hom.comp (algebraMap R (pres.diag.obj j₀))).toAlgebra
-    have hmap : ∀ (j : J) (r : R),
-        (s.ι.app j).hom (algebraMap R (pres.diag.obj j) r) = algebraMap R s.pt r := fun j r ↦ by
-      simpa [RingHom.algebraMap_toAlgebra] using app_algebraMap_eq s j j₀ r
+    obtain ⟨_, hmap⟩ := exists_algebra_pt s
     let t : Cocone pres.diag :=
       { pt := CommAlgCat.of R s.pt
         ι := { app := fun j ↦ CommAlgCat.ofHom { __ := (s.ι.app j).hom, commutes' := hmap j }
-               naturality := fun j k f ↦ by ext x; simpa using hw f x } }
+               naturality := fun j k f ↦ by ext x; simpa using congr($(s.w f) x) } }
     refine ⟨(forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).map (pres.isColimit.desc t), ?_, ?_⟩
     · intro j
       simp only [Functor.mapCocone_ι_app, ← Functor.map_comp]
-      rw [pres.isColimit.fac t j]
-      rfl
+      exact congrArg (forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).map (pres.isColimit.fac t j)
     · intro m hm
-      have hmj : ∀ (j : J) (x : pres.diag.obj j),
+      have hmj (j : J) (x : pres.diag.obj j) :
           m.hom ((pres.ι.app j).hom x) = (s.ι.app j).hom x := by
-        intro j x
         simpa [Functor.mapCocone_ι_app] using
           DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (hm j)) x
-      have hcomm : ∀ r : R, m.hom (algebraMap R A r) = algebraMap R s.pt r := fun r ↦ by
-        have h1 : (algebraMap R A) r =
-            (pres.ι.app j₀).hom (algebraMap R (pres.diag.obj j₀) r) :=
-          ((pres.ι.app j₀).hom.commutes r).symm
-        rw [h1]
-        conv_rhs => rw [← hmap j₀ r]
-        exact hmj j₀ _
+      obtain ⟨j₀⟩ : Nonempty J := IsFiltered.nonempty
+      have hcomm (r : R) : m.hom (algebraMap R A r) = algebraMap R s.pt r := by
+        rw [← hmap j₀ r, ← hmj j₀]
+        exact congrArg m.hom ((pres.ι.app j₀).hom.commutes r).symm
       have huniq := pres.isColimit.uniq t
-        (CommAlgCat.ofHom { __ := m.hom, commutes' := hcomm }) fun j ↦ by
-          ext x; exact hmj j x
+        (CommAlgCat.ofHom { __ := m.hom, commutes' := hcomm }) fun j ↦ by ext x; exact hmj j x
       exact congrArg (forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).map huniq
   choose l hl hl' using key
   exact ⟨l, hl, hl'⟩
 
+/-- A map out of a direct limit is bijective if each element comes from a stage and each element of
+a stage that maps to zero vanishes at a later stage. -/
+private theorem bijective_directLimit_lift {R ι P : Type*} [CommRing R] [Preorder ι]
+    [IsDirectedOrder ι] [Nonempty ι] [DecidableEq ι] {G : ι → Type*} [∀ i, AddCommGroup (G i)]
+    [∀ i, Module R (G i)] (f : ∀ i j, i ≤ j → G i →ₗ[R] G j)
+    [AddCommGroup P] [Module R P] (g : ∀ i, G i →ₗ[R] P)
+    (hg : ∀ i j hij x, g j (f i j hij x) = g i x) (hs : ∀ x, ∃ i y, g i y = x)
+    (hi : ∀ i y, g i y = 0 → ∃ j hij, f i j hij y = 0) :
+    Function.Bijective (Module.DirectLimit.lift R ι G f g hg) := by
+  refine ⟨(injective_iff_map_eq_zero _).mpr fun x hx ↦ ?_, fun x ↦ ?_⟩
+  · obtain ⟨i, y, rfl⟩ := Module.DirectLimit.exists_of x
+    obtain ⟨j, hij, h⟩ := hi i y (by simpa using hx)
+    rw [← Module.DirectLimit.of_f (hij := hij), h, map_zero]
+  · obtain ⟨i, y, rfl⟩ := hs x
+    exact ⟨Module.DirectLimit.of R ι G f i y, Module.DirectLimit.lift_of ..⟩
+
+/-- A directed colimit of flat algebras is flat. -/
 private theorem flat_of_isColimit
     {R : Type u} [CommRing R]
     {J : Type w} [Preorder J] [IsDirectedOrder J] [Nonempty J]
@@ -846,40 +823,21 @@ private theorem flat_of_isColimit
     · intro i j k hij hjk x
       change (F.map (homOfLE hjk)).hom ((F.map (homOfLE hij)).hom x) =
         (F.map (homOfLE (hij.trans hjk))).hom x
-      rw [← CommAlgCat.comp_apply, ← F.map_comp]
-      rfl
-  let ψ : Module.DirectLimit G f →ₗ[R] c.pt :=
-    Module.DirectLimit.lift R J G f (fun i ↦ (c.ι.app i).hom.toLinearMap)
-      fun i j hij x ↦ congr($(c.w (homOfLE hij)) x)
+      simp [← CommAlgCat.comp_apply, ← F.map_comp]
   have hforget : IsColimit ((forget CommRingCat.{v}).mapCocone
       ((forget₂ (CommAlgCat.{v} R) CommRingCat.{v}).mapCocone c)) :=
     isColimitOfPreserves _ (isColimitForget₂
       ({ diag := F, ι := c.ι, isColimit := hc } : ColimitPresentation J c.pt))
-  have hsurj : Function.Surjective ψ := by
-    intro x
-    obtain ⟨i, y, hy⟩ := Types.jointly_surjective_of_isColimit hforget x
-    refine ⟨Module.DirectLimit.of R J G f i y, ?_⟩
-    simpa [ψ] using hy
-  have hinj : Function.Injective ψ := by
-    rw [injective_iff_map_eq_zero]
-    intro x hx
-    obtain ⟨i, y, rfl⟩ := Module.DirectLimit.exists_of x
-    have hy : (c.ι.app i).hom y = (c.ι.app i).hom 0 := by simpa [ψ] using hx
-    obtain ⟨j, a, hab⟩ :=
-      (Types.FilteredColimit.isColimit_eq_iff' hforget y 0).mp hy
-    have hz : (F.map a).hom y = 0 := by simpa using hab
-    have ha : a = homOfLE (leOfHom a) := Subsingleton.elim _ _
-    calc
-      Module.DirectLimit.of R J G f i y =
-          Module.DirectLimit.of R J G f j (f i j (leOfHom a) y) :=
-        (Module.DirectLimit.of_f (R := R) (f := f) (hij := leOfHom a)).symm
-      _ = 0 := by
-        change Module.DirectLimit.of R J G f j
-          ((F.map (homOfLE (leOfHom a))).hom y) = 0
-        rw [← ha, hz, map_zero]
-  have : Module.Flat R (Module.DirectLimit G f) :=
-    directLimit_flat f hflat
-  exact Module.Flat.of_linearEquiv (LinearEquiv.ofBijective ψ ⟨hinj, hsurj⟩).symm
+  let g (i : J) : G i →ₗ[R] c.pt := (c.ι.app i).hom.toLinearMap
+  have hg (i j : J) (hij : i ≤ j) (x : G i) : g j (f i j hij x) = g i x :=
+    DFunLike.congr_fun (congrArg CommAlgCat.Hom.hom (c.w (homOfLE hij))) x
+  have hψ := bijective_directLimit_lift f g hg
+    (Types.jointly_surjective_of_isColimit hforget) fun i y hy ↦ by
+      obtain ⟨j, a, hab⟩ := (Types.FilteredColimit.isColimit_eq_iff' hforget y 0).mp
+        (hy.trans (map_zero (c.ι.app i).hom).symm)
+      exact ⟨j, leOfHom a, hab.trans (map_zero (F.map a).hom)⟩
+  have : Module.Flat R (Module.DirectLimit G f) := directLimit_flat f hflat
+  exact Module.Flat.of_linearEquiv (LinearEquiv.ofBijective _ hψ).symm
 
 /-- A colimit computed on elements has its universal property for algebras in any universe. -/
 private theorem exists_algHom_of_isColimit
@@ -924,13 +882,15 @@ section BaseChange
 variable {R : Type u} [CommRing R] {J : Type w} [Category J]
   (K : Type*) [CommRing K] [Algebra R K]
 
+/-- The base change `B ↦ K ⊗[R] B` of commutative algebras. -/
 private noncomputable abbrev baseChangeFunctor : CommAlgCat.{v} R ⥤ CommAlgCat K where
   obj A := CommAlgCat.of K (K ⊗[R] A)
   map f := CommAlgCat.ofHom (Algebra.TensorProduct.map (AlgHom.id K K) f.hom)
   map_id A := by ext : 1; ext x; simp
   map_comp f g := by ext : 1; ext x; simp
 
-private noncomputable def isColimit_baseChange [IsFiltered J]
+/-- Base change preserves filtered colimits of algebras. -/
+private noncomputable def isColimitBaseChange [IsFiltered J]
     {F : J ⥤ CommAlgCat.{v} R} {c : Cocone F}
     (hc : IsColimit ((forget (CommAlgCat.{v} R)).mapCocone c)) :
     IsColimit ((baseChangeFunctor K).mapCocone c) := by
@@ -965,6 +925,7 @@ section Localization
 variable {J : Type w} [Category J]
   {F : J ⥤ CommRingCat.{v}} (c : Cocone F) (q : Ideal c.pt) [q.IsPrime]
 
+/-- The preimage in `F j` of the prime `q` of the colimit. -/
 private abbrev prime (j : J) : Ideal (F.obj j) := q.comap (c.ι.app j).hom
 
 omit [q.IsPrime] in
@@ -974,6 +935,7 @@ private lemma prime_map {i j : J} (a : i ⟶ j) :
   change (c.ι.app i).hom x ∈ q ↔ (c.ι.app j).hom ((F.map a).hom x) ∈ q
   rw [← CommRingCat.comp_apply, c.w a]
 
+/-- The diagram of the local rings of the `F j` at the preimages of `q`. -/
 private noncomputable abbrev localDiagram : J ⥤ CommRingCat.{v} where
   obj j := CommRingCat.of (Localization.AtPrime (prime c q j))
   map a := CommRingCat.ofHom (Localization.localRingHom _ _ (F.map a).hom (prime_map c q a))
@@ -990,6 +952,7 @@ private noncomputable abbrev localDiagram : J ⥤ CommRingCat.{v} where
     intro x
     simp [Localization.localRingHom_to_map]
 
+/-- The local ring of the colimit at `q`, as a cocone over the diagram of local rings. -/
 private noncomputable abbrev localCocone : Cocone (localDiagram c q) where
   pt := CommRingCat.of (Localization.AtPrime q)
   ι := { app := fun j ↦ CommRingCat.ofHom
@@ -1008,6 +971,7 @@ private noncomputable abbrev localCocone : Cocone (localDiagram c q) where
            exact congrArg (algebraMap c.pt (Localization.AtPrime q))
              (congr($(c.w a) x)) }
 
+/-- The cocone over `F` obtained from a cocone over the diagram of local rings. -/
 private noncomputable abbrev unlocalizedCocone (s : Cocone (localDiagram c q)) : Cocone F where
   pt := s.pt
   ι := { app := fun j ↦ CommRingCat.ofHom
@@ -1041,45 +1005,57 @@ private lemma baseDesc_units (hc : IsColimit c)
     exact hfac
   exact hfac'.symm ▸ hu.map (s.ι.app j).hom
 
+/-- The map from the local ring of the colimit to the point of a cocone over the diagram of local
+rings. -/
 private noncomputable abbrev localDesc (hc : IsColimit c)
     [PreservesColimit F (forget CommRingCat.{v})] (s : Cocone (localDiagram c q)) :
     (localCocone c q).pt ⟶ s.pt :=
   CommRingCat.ofHom (IsLocalization.lift (baseDesc_units c q hc s))
 
-private noncomputable def isColimit_localCocone (hc : IsColimit c)
-    [PreservesColimit F (forget CommRingCat.{v})] : IsColimit (localCocone c q) := by
-  classical
-  refine ⟨localDesc c q hc, ?_, ?_⟩
-  · intro s j
+/-- `localDesc` is compatible with the maps from the stages. -/
+private lemma localCocone_ι_app_comp_localDesc (hc : IsColimit c)
+    [PreservesColimit F (forget CommRingCat.{v})] (s : Cocone (localDiagram c q)) (j : J) :
+    (localCocone c q).ι.app j ≫ localDesc c q hc s = s.ι.app j := by
+  apply CommRingCat.hom_ext
+  apply IsLocalization.ringHom_ext (prime c q j).primeCompl
+  apply RingHom.ext
+  intro x
+  change (localDesc c q hc s).hom
+    ((Localization.localRingHom _ _ (c.ι.app j).hom rfl)
+      (algebraMap (F.obj j) (Localization.AtPrime (prime c q j)) x)) = _
+  rw [Localization.localRingHom_to_map]
+  change IsLocalization.lift (baseDesc_units c q hc s)
+    (algebraMap c.pt (Localization.AtPrime q) ((c.ι.app j).hom x)) = _
+  rw [IsLocalization.lift_eq]
+  exact congr($(hc.fac (unlocalizedCocone c q s) j) x)
+
+/-- `localDesc` is the only map compatible with the maps from the stages. -/
+private lemma eq_localDesc (hc : IsColimit c)
+    [PreservesColimit F (forget CommRingCat.{v})] (s : Cocone (localDiagram c q))
+    (m : (localCocone c q).pt ⟶ s.pt) (hm : ∀ j, (localCocone c q).ι.app j ≫ m = s.ι.app j) :
+    m = localDesc c q hc s := by
+  apply CommRingCat.hom_ext
+  apply IsLocalization.ringHom_ext q.primeCompl
+  have H : CommRingCat.ofHom (m.hom.comp (algebraMap c.pt (Localization.AtPrime q))) =
+      hc.desc (unlocalizedCocone c q s) := by
+    apply hc.hom_ext
+    intro j
     apply CommRingCat.hom_ext
-    apply IsLocalization.ringHom_ext (prime c q j).primeCompl
     apply RingHom.ext
     intro x
-    change (localDesc c q hc s).hom
-      ((Localization.localRingHom _ _ (c.ι.app j).hom rfl)
-        (algebraMap (F.obj j) (Localization.AtPrime (prime c q j)) x)) = _
-    rw [Localization.localRingHom_to_map]
-    change IsLocalization.lift (baseDesc_units c q hc s)
-      (algebraMap c.pt (Localization.AtPrime q) ((c.ι.app j).hom x)) = _
-    rw [IsLocalization.lift_eq]
-    exact congr($(hc.fac (unlocalizedCocone c q s) j) x)
-  · intro s m hm
-    apply CommRingCat.hom_ext
-    apply IsLocalization.ringHom_ext q.primeCompl
-    have H : CommRingCat.ofHom (m.hom.comp (algebraMap c.pt (Localization.AtPrime q))) =
-        hc.desc (unlocalizedCocone c q s) := by
-      apply hc.hom_ext
-      intro j
-      apply CommRingCat.hom_ext
-      apply RingHom.ext
-      intro x
-      simpa [localCocone, localDiagram, Localization.localRingHom_to_map] using
-        congr($(hm j) (algebraMap (F.obj j) (Localization.AtPrime (prime c q j)) x))
-    calc
-      m.hom.comp (algebraMap c.pt (Localization.AtPrime q)) =
-          (hc.desc (unlocalizedCocone c q s)).hom := congrArg CommRingCat.Hom.hom H
-      _ = (localDesc c q hc s).hom.comp (algebraMap c.pt (Localization.AtPrime q)) :=
-        RingHom.ext fun x ↦ (IsLocalization.lift_eq (baseDesc_units c q hc s) x).symm
+    simpa [localCocone, localDiagram, Localization.localRingHom_to_map] using
+      congr($(hm j) (algebraMap (F.obj j) (Localization.AtPrime (prime c q j)) x))
+  calc
+    m.hom.comp (algebraMap c.pt (Localization.AtPrime q)) =
+        (hc.desc (unlocalizedCocone c q s)).hom := congrArg CommRingCat.Hom.hom H
+    _ = (localDesc c q hc s).hom.comp (algebraMap c.pt (Localization.AtPrime q)) :=
+      RingHom.ext fun x ↦ (IsLocalization.lift_eq (baseDesc_units c q hc s) x).symm
+
+/-- The localization at `q` of a colimit of rings is the colimit of the localizations at the
+preimages of `q`. -/
+private noncomputable def isColimitLocalCocone (hc : IsColimit c)
+    [PreservesColimit F (forget CommRingCat.{v})] : IsColimit (localCocone c q) :=
+  ⟨localDesc c q hc, localCocone_ι_app_comp_localDesc c q hc, eq_localDesc c q hc⟩
 
 end Localization
 
@@ -1114,7 +1090,7 @@ private theorem isRegularRing_of_isColimit
   · intro i j a
     change IsLocalHom (Localization.localRingHom _ _ (F.map a).hom (prime_map c q a))
     infer_instance
-  · exact isColimit_localCocone c q hc
+  · exact isColimitLocalCocone c q hc
 
 private theorem geometricallyRegular_fibre_of_isColimit
     {R : Type u} [CommRing R]
@@ -1137,7 +1113,7 @@ private theorem geometricallyRegular_fibre_of_isColimit
     isNoetherianRing_tensorProduct_of_essFiniteType
   have : IsNoetherianRing (K ⊗[R] c.pt) := isNoetherianRing_of_ringEquiv _ e.toRingEquiv
   let d := (baseChangeFunctor K).mapCocone c
-  have hd := isColimit_baseChange K hforget
+  have hd := isColimitBaseChange K hforget
   have hd' : IsColimit ((forget₂ (CommAlgCat K) CommRingCat).mapCocone d) :=
     isColimitForget₂ ({ diag := F ⋙ baseChangeFunctor K, ι := d.ι, isColimit := hd } :
       ColimitPresentation J d.pt)
@@ -1157,7 +1133,7 @@ private theorem geometricallyRegular_fibre_of_isColimit
 /-- The colimit of a small nonempty directed system of smooth `R`-algebras, computed on
 underlying sets, whose residue-field fibres are Noetherian is regular over `R`. -/
 @[stacks 07EP]
-public theorem isRegularRingHom_of_filteredColimit_smooth
+theorem RingHom.isRegular_of_filteredColimit_smooth
     {R : Type u} [CommRing R]
     {J : Type w} [Preorder J] [IsDirectedOrder J] [Nonempty J] [Small.{max u v} J]
     (F : J ⥤ CommAlgCat.{v} R) (c : Cocone F) (hc : IsColimit c)
@@ -1165,8 +1141,8 @@ public theorem isRegularRingHom_of_filteredColimit_smooth
       (forget CommRingCat.{v})]
     (hsm : ∀ j, Algebra.Smooth R (F.obj j))
     (hnoeth : ∀ (p : Ideal R) [p.IsPrime], IsNoetherianRing (p.Fiber c.pt)) :
-    IsRegularRingHom (algebraMap R c.pt) := by
-  rw [isRegularRingHom_algebraMap_iff]
+    RingHom.IsRegular (algebraMap R c.pt) := by
+  rw [RingHom.isRegular_algebraMap_iff]
   refine ⟨?_, fun p _ ↦ ⟨hnoeth p, ?_⟩⟩
   · exact RingHom.flat_algebraMap_iff.mpr (flat_of_isColimit F c hc fun j ↦ by
       have := hsm j
@@ -1191,14 +1167,14 @@ open TensorProduct
 /-- If a composite ring homomorphism is regular and the second homomorphism is flat and
 surjective on prime spectra, then the first homomorphism is regular. -/
 @[stacks 07NT]
-public theorem isRegularRingHom_of_comp_of_flat_of_surjectiveOnSpec
+theorem RingHom.isRegular_of_comp_of_flat_of_surjectiveOnSpec
     {A : Type u} {B : Type v} {C : Type w}
     [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
-    (hgf : IsRegularRingHom (g.comp f))
+    (hgf : RingHom.IsRegular (g.comp f))
     (hgflat : g.Flat)
     (hgsurj : Function.Surjective (PrimeSpectrum.comap g)) :
-    IsRegularRingHom f := by
+    RingHom.IsRegular f := by
   let : Algebra A B := f.toAlgebra
   let : Algebra B C := g.toAlgebra
   let : Algebra A C := (g.comp f).toAlgebra
@@ -1229,15 +1205,51 @@ end
 
 namespace DCAG.RegularRingHom
 
+/-- The fibres of the transported map are Noetherian and geometrically regular. -/
+private theorem fiber_isNoetherianRing_and_isGeometricallyRegular {R A S B : Type*} [CommRing R]
+    [CommRing A] [CommRing S] [CommRing B] [Algebra R A] [Algebra S B] {e : R ≃+* S} {f : A ≃+* B}
+    (hf : ∀ r, f (algebraMap R A r) = algebraMap S B (e r))
+    (h : (algebraMap R A).Flat ∧ ∀ (p : Ideal R) [p.IsPrime], IsNoetherianRing (p.Fiber A)
+      ∧ Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber A)) {q : Ideal S} (hq : q.IsPrime) :
+    IsNoetherianRing (q.Fiber B) ∧ Algebra.IsGeometricallyRegular q.ResidueField (q.Fiber B) := by
+  let p := q.comap e.toRingHom
+  let ek := Ideal.residueFieldRingEquiv p q e rfl
+  obtain ⟨E, hE⟩ := DCAG.FormalFibres.exists_fiber_ringEquiv e f hf q
+  let : Algebra p.ResidueField q.ResidueField := ek.toRingHom.toAlgebra
+  let : Algebra q.ResidueField (q.Fiber B) := Algebra.TensorProduct.leftAlgebra
+  let : Algebra p.ResidueField (q.Fiber B) :=
+    Algebra.compHom (q.Fiber B) (algebraMap p.ResidueField q.ResidueField)
+  have hTower : IsScalarTower p.ResidueField q.ResidueField (q.Fiber B) :=
+    IsScalarTower.of_algebraMap_eq (R := p.ResidueField) (S := q.ResidueField)
+      (A := q.Fiber B) fun _ ↦ rfl
+  let ek' : p.ResidueField ≃ₐ[p.ResidueField] q.ResidueField :=
+    { ek with commutes' := fun _ ↦ rfl }
+  have hSep : Algebra.IsSeparable p.ResidueField q.ResidueField :=
+    AlgEquiv.Algebra.isSeparable ek'
+  let E' : p.Fiber A ≃ₐ[p.ResidueField] q.Fiber B :=
+    { E with commutes' := hE }
+  have : Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber A) := (h.2 p).2
+  have : Algebra.IsGeometricallyRegular p.ResidueField (q.Fiber B) :=
+    Algebra.IsGeometricallyRegular.of_algEquiv E'
+  have hiff := @Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable
+    p.ResidueField q.ResidueField (q.Fiber B)
+    (inferInstance : Field p.ResidueField) (inferInstance : Field q.ResidueField)
+    (inferInstance : CommRing (q.Fiber B))
+    (inferInstance : Algebra p.ResidueField q.ResidueField)
+    (inferInstance : Algebra p.ResidueField (q.Fiber B))
+    (inferInstance : Algebra q.ResidueField (q.Fiber B)) hTower hSep
+  have : IsNoetherianRing (p.Fiber A) := (h.2 p).1
+  exact ⟨isNoetherianRing_of_ringEquiv (p.Fiber A) E, hiff.mp inferInstance⟩
+
 /-- Regularity of the structure morphism of an algebra transports along a pair of ring
 isomorphisms of the base and of the algebra which are compatible with the structure morphisms. -/
-public theorem isRegularRingHom_of_ringEquiv
+theorem isRegularRingHom_of_ringEquiv
     {R A S B : Type*} [CommRing R] [CommRing A] [CommRing S] [CommRing B]
     [Algebra R A] [Algebra S B] (e : R ≃+* S) (f : A ≃+* B)
     (hf : ∀ r, f (algebraMap R A r) = algebraMap S B (e r))
-    (h : IsRegularRingHom (algebraMap R A)) :
-    IsRegularRingHom (algebraMap S B) := by
-  rw [isRegularRingHom_algebraMap_iff] at h ⊢
+    (h : RingHom.IsRegular (algebraMap R A)) :
+    RingHom.IsRegular (algebraMap S B) := by
+  rw [RingHom.isRegular_algebraMap_iff] at h ⊢
   have hmap : algebraMap S B =
       f.toRingHom.comp ((algebraMap R A).comp e.symm.toRingHom) := by
     ext s
@@ -1246,33 +1258,6 @@ public theorem isRegularRingHom_of_ringEquiv
   · rw [hmap]
     exact (RingHom.Flat.comp (RingHom.Flat.of_bijective e.symm.bijective) h.1).comp
       (RingHom.Flat.of_bijective f.bijective)
-  · let p := q.comap e.toRingHom
-    let ek := Ideal.residueFieldRingEquiv p q e rfl
-    obtain ⟨E, hE⟩ := DCAG.FormalFibres.exists_fiber_ringEquiv e f hf q
-    let : Algebra p.ResidueField q.ResidueField := ek.toRingHom.toAlgebra
-    let : Algebra q.ResidueField (q.Fiber B) := Algebra.TensorProduct.leftAlgebra
-    let : Algebra p.ResidueField (q.Fiber B) :=
-      Algebra.compHom (q.Fiber B) (algebraMap p.ResidueField q.ResidueField)
-    have hTower : IsScalarTower p.ResidueField q.ResidueField (q.Fiber B) :=
-      IsScalarTower.of_algebraMap_eq (R := p.ResidueField) (S := q.ResidueField)
-        (A := q.Fiber B) fun _ ↦ rfl
-    let ek' : p.ResidueField ≃ₐ[p.ResidueField] q.ResidueField :=
-      { ek with commutes' := fun _ ↦ rfl }
-    have hSep : Algebra.IsSeparable p.ResidueField q.ResidueField :=
-      AlgEquiv.Algebra.isSeparable ek'
-    let E' : p.Fiber A ≃ₐ[p.ResidueField] q.Fiber B :=
-      { E with commutes' := hE }
-    have : Algebra.IsGeometricallyRegular p.ResidueField (p.Fiber A) := (h.2 p).2
-    have : Algebra.IsGeometricallyRegular p.ResidueField (q.Fiber B) :=
-      Algebra.IsGeometricallyRegular.of_algEquiv E'
-    have hiff := @Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable
-      p.ResidueField q.ResidueField (q.Fiber B)
-      (inferInstance : Field p.ResidueField) (inferInstance : Field q.ResidueField)
-      (inferInstance : CommRing (q.Fiber B))
-      (inferInstance : Algebra p.ResidueField q.ResidueField)
-      (inferInstance : Algebra p.ResidueField (q.Fiber B))
-      (inferInstance : Algebra q.ResidueField (q.Fiber B)) hTower hSep
-    have : IsNoetherianRing (p.Fiber A) := (h.2 p).1
-    exact ⟨isNoetherianRing_of_ringEquiv (p.Fiber A) E, hiff.mp inferInstance⟩
+  · exact fiber_isNoetherianRing_and_isGeometricallyRegular hf h hq
 
 end DCAG.RegularRingHom

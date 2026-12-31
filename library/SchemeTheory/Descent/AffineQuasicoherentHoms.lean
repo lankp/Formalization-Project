@@ -2,41 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AffineQuasicoherentHoms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SitesAndSheaves.Descent.SingletonCoalgebra
 public import SchemeTheory.Descent.FpqcQuasicoherent
-public import SchemeTheory.Descent.QuasiCoherent.Effective
 
 /-!
-# Descent of morphisms along one faithfully flat morphism of affine schemes
+# Morphisms of quasi-coherent modules and faithfully flat ring maps
 
-For a faithfully flat morphism `φ : R ⟶ S` of commutative rings, the Eilenberg–Moore comparison
-functor of the adjunction `DCAG.Descent.pullbackQcohAdjunction` between pullback and
-pushforward of quasi-coherent modules along `Spec.map φ` is an equivalence, hence bijective on
-hom-sets. After forgetting quasi-coherence, the functors and the unit of this adjunction are those
-of `AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction`.
+Let `φ : R ⟶ S` be a faithfully flat map of commutative rings.
 
 ## Main results
 
-* `DCAG.Descent.isEquivalence_comparison_pullbackQcohAdjunction`: the comparison functor of
-  `DCAG.Descent.pullbackQcohAdjunction` is an equivalence for a faithfully flat morphism.
-* `DCAG.Descent.bijective_comparison_map_pullbackQcoh`: the comparison functor of
-  `DCAG.Descent.pullbackQcohAdjunction` is bijective on hom-sets.
-* `DCAG.Descent.pullbackQcoh_map_hom`, `DCAG.Descent.pushforwardQcoh_map_hom` and
-  `DCAG.Descent.unit_pullbackQcohAdjunction_app_hom`: the functors and the unit of
-  `DCAG.Descent.pullbackQcohAdjunction` are those of
-  `AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction` on underlying sheaves of
-  modules.
-
-## Implementation notes
-
-`DCAG.Descent.isEquivalence_comparison_pullbackQcohAdjunction` is stated for the named
-adjunction `DCAG.Descent.pullbackQcohAdjunction`, not for `CategoryTheory.comonadicAdjunction`,
-whose right adjoint is chosen by `CategoryTheory.Functor.rightAdjoint`: the Eilenberg–Moore
-coalgebra condition depends on the unit of the adjunction it is read over.
+* `DCAG.Descent.isEquivalence_comparison_pullbackQcohAdjunction`: quasi-coherent modules on `Spec R`
+  are the same as quasi-coherent modules on `Spec S` with a coaction of the comonad of `φ`.
+* `DCAG.Descent.bijective_comparison_map_pullbackQcoh`: the statement for morphisms.
 
 ## References
 
@@ -54,37 +35,35 @@ namespace DCAG.Descent
 
 variable {R S : CommRingCat.{u}} (φ : R ⟶ S)
 
-/-- The Eilenberg–Moore comparison functor of `DCAG.Descent.pullbackQcohAdjunction` along a
-faithfully flat morphism of affine schemes is an equivalence. -/
+/-- For `φ` faithfully flat, the category of quasi-coherent modules on `Spec R` is equivalent to
+that of the coalgebras of the comonad of `φ` on `Spec S`. -/
 lemma isEquivalence_comparison_pullbackQcohAdjunction (hφ : φ.hom.FaithfullyFlat) :
     (Comonad.comparison (pullbackQcohAdjunction φ)).IsEquivalence :=
   (comonadicPullbackQcoh φ hφ).eqv
 
-/-- For a faithfully flat `φ : R ⟶ S`, a morphism of quasi-coherent modules on `Spec R` is the same
-thing as a morphism of their pullbacks to `Spec S` compatible with the coalgebra structure of the
-comonad of `DCAG.Descent.pullbackQcohAdjunction`. -/
+/-- For `φ` faithfully flat, the morphisms of quasi-coherent modules on `Spec R` are the morphisms
+of the pullbacks to `Spec S` compatible with the coactions. -/
 lemma bijective_comparison_map_pullbackQcoh (hφ : φ.hom.FaithfullyFlat)
     (M N : (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory) :
     Function.Bijective ((Comonad.comparison (pullbackQcohAdjunction φ)).map : (M ⟶ N) → _) := by
   have := isEquivalence_comparison_pullbackQcohAdjunction φ hφ
   exact (Functor.FullyFaithful.ofFullyFaithful _).map_bijective M N
 
-/-- Pullback of quasi-coherent modules is pullback of sheaves of modules on morphisms. -/
+/-- The pullback of quasi-coherent modules is that of all modules on morphisms. -/
 @[simp]
 lemma pullbackQcoh_map_hom
     {M N : (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory} (g : M ⟶ N) :
     ((pullbackQcoh φ).map g).hom = (Scheme.Modules.pullback (Spec.map φ)).map g.hom :=
   rfl
 
-/-- Pushforward of quasi-coherent modules is pushforward of sheaves of modules on morphisms. -/
+/-- The pushforward of quasi-coherent modules is that of all modules on morphisms. -/
 @[simp]
 lemma pushforwardQcoh_map_hom
     {M N : (SheafOfModules.isQuasicoherent (Spec S).ringCatSheaf).FullSubcategory} (g : M ⟶ N) :
     ((pushforwardQcoh φ).map g).hom = (Scheme.Modules.pushforward (Spec.map φ)).map g.hom :=
   rfl
 
-/-- After forgetting quasi-coherence, the unit of the adjunction on quasi-coherent modules is
-the unit of the adjunction on all sheaves of modules. -/
+/-- The unit of the adjunction for quasi-coherent modules is that for all modules. -/
 @[simp]
 lemma unit_pullbackQcohAdjunction_app_hom
     (M : (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).FullSubcategory) :
@@ -102,5 +81,3 @@ lemma unit_pullbackQcohAdjunction_app_hom
   exact h
 
 end DCAG.Descent
-
-end

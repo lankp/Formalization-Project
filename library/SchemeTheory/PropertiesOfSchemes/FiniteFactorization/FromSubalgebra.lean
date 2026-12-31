@@ -2,18 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteFactorization/FromSubalgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecEssSurj.Basic
 public import SchemeTheory.MoreOnMorphisms.Morphisms.Affine.QuasiAffineQuasiFinite
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.UniversalProperty
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.UniversalProperty
 public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Finiteness
 
-/-! # scratch -/
+/-!
+# Closed immersions over an affine open
+
+## Main results
+
+* `DCAG.FiniteFactorization.isClosedImmersion_morphismRestrict`: a morphism `h : X ⟶ Y` is a closed
+  immersion over an affine open `Z` if `h⁻¹(Z)` is affine and the map on sections over `Z` is
+  surjective.
+-/
 
 @[expose] public section
 
@@ -23,16 +31,16 @@ universe u
 
 namespace DCAG.FiniteFactorization
 
-/-- Surjectivity passes to a composite of ring maps. -/
+/-- A composite of surjective ring homomorphisms is surjective. -/
 theorem surjective_comp {R₁ R₂ R₃ : CommRingCat.{u}} {p : R₁ ⟶ R₂} {q : R₂ ⟶ R₃}
     (hp : Function.Surjective p) (hq : Function.Surjective q) :
-    Function.Surjective (p ≫ q) := fun z => by
+    Function.Surjective (p ≫ q) := fun z ↦ by
   obtain ⟨y, hy⟩ := hq z
   obtain ⟨x, hx⟩ := hp y
   exact ⟨x, by rw [ConcreteCategory.comp_apply, hx, hy]⟩
 
-/-- A morphism restricted to an affine open of the target, over which its source is affine and
-the map on sections is surjective, is a closed immersion. -/
+/-- Let `Z` be an affine open of the target of `h` whose inverse image is affine. If the map on
+sections over `Z` is surjective, then `h` is a closed immersion over `Z`. -/
 theorem isClosedImmersion_morphismRestrict {X Y : Scheme.{u}} (h : X ⟶ Y) (Z : Y.Opens)
     (hZ : IsAffineOpen Z) (hXZ : IsAffineOpen (h ⁻¹ᵁ Z))
     (hs : Function.Surjective (h.app Z)) : IsClosedImmersion (h ∣_ Z) := by
@@ -46,5 +54,3 @@ theorem isClosedImmersion_morphismRestrict {X Y : Scheme.{u}} (h : X ⟶ Y) (Z :
     (X.presheaf.map (eqToHom (image_morphismRestrict_preimage h Z ⊤)).op)).2
 
 end DCAG.FiniteFactorization
-
-end

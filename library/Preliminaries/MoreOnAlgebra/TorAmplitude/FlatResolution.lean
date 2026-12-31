@@ -2,71 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/FlatResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.Flat.Equalizer
-public import Preliminaries.DerivedCategories.Embedding.TruncLEDegreewise
-public import Preliminaries.DerivedCategories.QuasiIsoRoof
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.EpiResData
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
 public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
-public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
-public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
-public import Mathlib.CategoryTheory.Abelian.Pseudoelements
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
-public import Mathlib.Algebra.Order.Star.Int
-public import Mathlib.Order.SuccPred.Int
-public import Mathlib.Tactic.Ring.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.Algebra.Order.Star.Int
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.DerivedCategories.QuasiIsoRoof
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Flat representatives of objects of the derived category
@@ -91,15 +38,12 @@ amplitude in `[a, b]`, and conversely.
   finite Tor dimension if and only if a bounded complex of flat modules is joined to `M[0]` by a
   roof of quasi-isomorphisms, a condition that mentions no derived category.
 
-## Implementation notes
-
-The statements that involve `D(R)` take its model as an instance argument, so they hold for any
-model.
-
 ## References
 
 * [Stacks Project, Tag 0654](https://stacks.math.columbia.edu/tag/0654)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -107,12 +51,10 @@ namespace DCAG.TorAmplitude
 
 universe u v w
 
-@[expose] public section
-
 /-- An object `K` of `D(R)` *has a flat representative in `[a, b]`* if there is a cochain
 complex `E` of flat `R`-modules with `E^i = 0` for `i ∉ [a, b]` and an isomorphism
 `K ≅ Q E` in the derived category. -/
-public def HasFlatRepresentative {R : Type u} [CommRing R]
+def HasFlatRepresentative {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
     (K : DerivedCategory (ModuleCat.{max u v} R)) (a b : ℤ) : Prop :=
   ∃ E : CochainComplex (ModuleCat.{max u v} R) ℤ,
@@ -120,7 +62,7 @@ public def HasFlatRepresentative {R : Type u} [CommRing R]
       Nonempty (K ≅ DerivedCategory.Q.obj E)
 
 /-- Having a flat representative in `[a, b]` only depends on the isomorphism class in `D(R)`. -/
-public theorem hasFlatRepresentative_of_iso {R : Type u} [CommRing R]
+theorem hasFlatRepresentative_of_iso {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
     {K L : DerivedCategory (ModuleCat.{max u v} R)} (e : K ≅ L) {a b : ℤ}
     (h : HasFlatRepresentative K a b) : HasFlatRepresentative L a b := by
@@ -129,7 +71,7 @@ public theorem hasFlatRepresentative_of_iso {R : Type u} [CommRing R]
 
 /-- Tor amplitude in `[a, b]`, for a certified derived tensor product, only depends on the
 isomorphism class of the object in `D(R)`. -/
-public theorem hasTorAmplitude_of_iso {R : Type u} [CommRing R]
+theorem hasTorAmplitude_of_iso {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{v} R)]
     {derivedTensor :
       DerivedCategory (ModuleCat.{v} R) ⥤
@@ -159,7 +101,7 @@ public theorem hasTorAmplitude_of_iso {R : Type u} [CommRing R]
 
 /-- An object of `D(R)` whose cohomology vanishes above `b` is represented by a complex of
 projective modules with terms vanishing above `b`. -/
-public theorem exists_projective_representative_of_isLE {R : Type u} [CommRing R]
+theorem exists_projective_representative_of_isLE {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (K : DerivedCategory (ModuleCat.{u} R)) (b : ℤ)
     (hK : ∀ i : ℤ, b < i →
@@ -168,14 +110,14 @@ public theorem exists_projective_representative_of_isLE {R : Type u} [CommRing R
       (∀ i, Projective (P.X i)) ∧ P.IsStrictlyLE b ∧
         Nonempty (K ≅ DerivedCategory.Q.obj P) := by
   obtain ⟨L, e, hL⟩ := (DerivedCategory.isLE_iff K b).2 hK
-  obtain ⟨P, _⟩ := ProjectiveResolutionLemma.statement3 b L hL
+  obtain ⟨P, _⟩ := CochainComplex.exists_projectiveResolutionLE_epi b L hL
   have : QuasiIso P.α := P.quasiIso
   exact ⟨P.complex, P.projective, P.boundedAbove,
     ⟨e ≪≫ (asIso (DerivedCategory.Q.map P.α)).symm⟩⟩
 
 /-- In a short exact sequence of modules whose middle and right terms are flat, the left term
 is flat. -/
-public theorem flat_of_shortExact_left {R : Type u} [CommRing R]
+theorem flat_of_shortExact_left {R : Type u} [CommRing R]
     (S : ShortComplex (ModuleCat.{v} R)) (hS : S.ShortExact)
     [Module.Flat R S.X₂] [Module.Flat R S.X₃] :
     Module.Flat R S.X₁ := by
@@ -191,9 +133,9 @@ public theorem flat_of_shortExact_left {R : Type u} [CommRing R]
   rw [← LinearMap.coe_comp, hEq] at hcomp
   exact fun x y hxy ↦ hcomp (congrArg (S.f.hom.lTensor N') hxy)
 
-/-- Above the truncation degree the canonical truncation `τ^{≥ a}` agrees with the complex. -/
-@[sga "4 XVII 1.1.13" "clause, special case"]
-public theorem isIso_πTruncGE_f {R : Type u} [CommRing R]
+/-- Above the truncation degree the canonical truncation `τ^{≥ a}` agrees with the complex. See
+also [SGA, 4 XVII 1.1.13]. -/
+theorem isIso_πTruncGE_f {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (a i : ℤ) (hi : a < i) :
     IsIso ((K.πTruncGE a).f i) := by
   have h : (ComplexShape.embeddingUpIntGE a).f (i - a).natAbs = i := by
@@ -206,7 +148,7 @@ public theorem isIso_πTruncGE_f {R : Type u} [CommRing R]
 
 /-- The canonical truncation `τ^{≥ a}` of a termwise flat complex is termwise flat as soon as
 its degree-`a` opcycles are flat. -/
-public theorem flat_truncGE {R : Type u} [CommRing R]
+theorem flat_truncGE {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (a : ℤ)
     [∀ i, Module.Flat R (K.X i)] [Module.Flat R (K.opcycles a)] :
     ∀ i, Module.Flat R ((K.truncGE a).X i) := by
@@ -221,7 +163,7 @@ public theorem flat_truncGE {R : Type u} [CommRing R]
 
 /-- The canonical truncation `τ^{≥ a}` of a complex vanishing above `b` again vanishes
 above `b`. -/
-public theorem truncGE_isStrictlyLE {R : Type u} [CommRing R]
+theorem truncGE_isStrictlyLE {R : Type u} [CommRing R]
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ) (hP : P.IsStrictlyLE b) :
     (P.truncGE a).IsStrictlyLE b := by
   rw [CochainComplex.isStrictlyLE_iff] at hP ⊢
@@ -234,9 +176,9 @@ public theorem truncGE_isStrictlyLE {R : Type u} [CommRing R]
 /-! ### Tensoring with the unit -/
 
 /-- Tensoring on the right by `R` itself is the identity functor on `R`-modules. -/
-public noncomputable def tensorModuleRightUnitIso {R : Type u} [CommRing R] :
+noncomputable def tensorModuleRightUnitIso {R : Type u} [CommRing R] :
     tensorModuleRight (ModuleCat.of R R) ≅ 𝟭 (ModuleCat.{u} R) :=
-  NatIso.ofComponents (fun N => (TensorProduct.rid R N).toModuleIso) (by
+  NatIso.ofComponents (fun N ↦ (TensorProduct.rid R N).toModuleIso) (by
     intro X Y f
     apply ModuleCat.hom_ext
     apply TensorProduct.ext
@@ -246,7 +188,7 @@ public noncomputable def tensorModuleRightUnitIso {R : Type u} [CommRing R] :
     simp)
 
 /-- Termwise tensoring a cochain complex by `R` itself is the identity. -/
-public noncomputable def tensorModuleRightUnitComplexIso {R : Type u} [CommRing R] :
+noncomputable def tensorModuleRightUnitComplexIso {R : Type u} [CommRing R] :
     (tensorModuleRight (ModuleCat.of R R)).mapHomologicalComplex (ComplexShape.up ℤ) ≅
       𝟭 (CochainComplex (ModuleCat.{u} R) ℤ) :=
   NatIso.mapHomologicalComplex tensorModuleRightUnitIso (ComplexShape.up ℤ) ≪≫
@@ -254,7 +196,7 @@ public noncomputable def tensorModuleRightUnitComplexIso {R : Type u} [CommRing 
 
 /-- The natural transformation from `Q` to termwise tensoring by `R` itself followed by `Q`,
 given at each complex by the localisation of the inverse of the unit isomorphism. -/
-public noncomputable def tensorModuleRightUnitComparison {R : Type u} [CommRing R]
+noncomputable def tensorModuleRightUnitComparison {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
     DerivedCategory.Q ⋙ 𝟭 (DerivedCategory (ModuleCat.{u} R)) ⟶
       (tensorModuleRight (ModuleCat.of R R)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -267,7 +209,7 @@ public noncomputable def tensorModuleRightUnitComparison {R : Type u} [CommRing 
 
 /-- The natural transformation `tensorModuleRightUnitComparison` is an isomorphism at every
 complex. -/
-public instance {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+instance {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) :
     IsIso ((tensorModuleRightUnitComparison (R := R)).app K) := by
   dsimp only [tensorModuleRightUnitComparison]
@@ -275,7 +217,7 @@ public instance {R : Type u} [CommRing R] [HasDerivedCategory.{w} (ModuleCat.{u}
 
 /-- If `Q K` has Tor amplitude in `[a, b]` for some certified derived tensor product, then the
 cohomology of `K` vanishes outside `[a, b]`. -/
-public theorem isZero_homology_of_hasTorAmplitude {R : Type u} [CommRing R]
+theorem isZero_homology_of_hasTorAmplitude {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
       DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
@@ -321,10 +263,44 @@ public theorem isZero_homology_of_hasTorAmplitude {R : Type u} [CommRing R]
 
 /-! ### Tor amplitude and flat representatives -/
 
+/-- The cohomology of an object with Tor amplitude in `[a, b]` vanishes outside `[a, b]`. -/
+private theorem isZero_homology_of_hasTorAmplitude' {R : Type u} [CommRing R]
+    [HasDerivedCategory.{w} (ModuleCat.{u} R)]
+    {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
+      DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
+    (comparison : ∀ N : ModuleCat.{u} R,
+      DerivedCategory.Q ⋙ derivedTensor.flip.obj
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj N) ⟶
+        (tensorModuleRight N).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
+    (isLeftDerived : ∀ N : ModuleCat.{u} R,
+      (derivedTensor.flip.obj
+        ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj N)).IsLeftDerivedFunctor
+          (comparison N)
+          (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)))
+    (K : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ)
+    (hK : HasTorAmplitude derivedTensor comparison isLeftDerived K a b) (i : ℤ)
+    (hi : i < a ∨ b < i) :
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) :=
+  (isZero_homology_of_hasTorAmplitude comparison isLeftDerived
+      (DerivedCategory.Q.objPreimage K) a b
+      ((hasTorAmplitude_of_iso (DerivedCategory.Q.objObjPreimageIso K) a b).mpr hK) i hi).of_iso
+    ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
+        (DerivedCategory.Q.objObjPreimageIso K).symm ≪≫
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app _)
+
+/-- If the cokernel of `d^{a - 1}` is flat, then so is the module of opcycles in degree `a`. -/
+private theorem flat_opcycles {R : Type u} [CommRing R] (P : CochainComplex (ModuleCat.{u} R) ℤ)
+    (a : ℤ) [Module.Flat R (cokernel (P.d (a - 1) a) : ModuleCat.{u} R)] :
+    Module.Flat R (P.opcycles a) := by
+  let e : P.opcycles a ≅ (cokernel (P.d (a - 1) a) : ModuleCat.{u} R) :=
+    IsColimit.coconePointUniqueUpToIso (P.opcyclesIsCokernel (a - 1) a (by simp))
+      (colimit.isColimit _)
+  exact Module.Flat.of_linearEquiv e.toLinearEquiv
+
 /-- For a certified derived tensor product, an object `K` of `D(R)` has Tor amplitude in `[a, b]`
 if and only if it is represented by a complex of flat `R`-modules concentrated in degrees
 `[a, b]`. -/
-public theorem hasTorAmplitude_iff_hasFlatRepresentative {R : Type u} [CommRing R]
+theorem hasTorAmplitude_iff_hasFlatRepresentative {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
       DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
@@ -342,19 +318,10 @@ public theorem hasTorAmplitude_iff_hasFlatRepresentative {R : Type u} [CommRing 
       HasFlatRepresentative K a b := by
   constructor
   · intro hK
-    have hKLE : ∀ i : ℤ, b < i →
-        IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) := by
-      intro i hi
-      have hL := (hasTorAmplitude_of_iso
-        (DerivedCategory.Q.objObjPreimageIso K) a b).mpr hK
-      exact (isZero_homology_of_hasTorAmplitude comparison isLeftDerived
-          (DerivedCategory.Q.objPreimage K) a b hL i (Or.inr hi)).of_iso
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).mapIso
-            (DerivedCategory.Q.objObjPreimageIso K).symm ≪≫
-          (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).app _)
-    obtain ⟨P, hproj, hBound, ⟨eP⟩⟩ := exists_projective_representative_of_isLE K b hKLE
+    obtain ⟨P, hproj, hBound, ⟨eP⟩⟩ := exists_projective_representative_of_isLE K b
+      fun i hi ↦ isZero_homology_of_hasTorAmplitude' comparison isLeftDerived K a b hK i (Or.inr hi)
     have hP := (hasTorAmplitude_of_iso eP a b).mp hK
-    have hflat : ∀ i : ℤ, Module.Flat R (P.X i) := fun i => by
+    have hflat : ∀ i : ℤ, Module.Flat R (P.X i) := fun i ↦ by
       have := hproj i
       infer_instance
     have hbdd : ∃ n : ℤ, ∀ i : ℤ, n < i → IsZero (P.X i) :=
@@ -364,14 +331,8 @@ public theorem hasTorAmplitude_iff_hasFlatRepresentative {R : Type u} [CommRing 
     have hGE : P.IsGE a := (CochainComplex.isGE_iff P a).2 fun i hi ↦
       (P.exactAt_iff_isZero_homology i).2
         (isZero_homology_of_hasTorAmplitude comparison isLeftDerived P a b hP i (Or.inl hi))
-    have hcok : Module.Flat R (cokernel (P.d (a - 1) a) : ModuleCat.{u} R) :=
-      DCAG.TorAmplitude.Termwise.cokernel_flat_of_termwise_torAmplitude P a b hflat htw
-    have hopc : Module.Flat R (P.opcycles a) := by
-      have e₂ : P.opcycles a ≅ (cokernel (P.d (a - 1) a) : ModuleCat.{u} R) :=
-        IsColimit.coconePointUniqueUpToIso (P.opcyclesIsCokernel (a - 1) a (by simp))
-          (colimit.isColimit _)
-      exact Module.Flat.of_linearEquiv e₂.toLinearEquiv
-    have : QuasiIso (P.πTruncGE a) := inferInstance
+    have := DCAG.TorAmplitude.Termwise.cokernel_flat_of_termwise_torAmplitude P a b hflat htw
+    have := flat_opcycles P a
     exact ⟨P.truncGE a, flat_truncGE P a, inferInstance,
       truncGE_isStrictlyLE P a b hBound,
       ⟨eP ≪≫ asIso (DerivedCategory.Q.map (P.πTruncGE a))⟩⟩
@@ -389,7 +350,7 @@ public theorem hasTorAmplitude_iff_hasFlatRepresentative {R : Type u} [CommRing 
 /-- Finite Tor dimension of a module, read off any certified derived tensor product on any model
 of `D(R)`, is the existence of a bounded complex of flat modules joined to `M[0]` by a roof of
 quasi-isomorphisms; the right-hand side mentions no derived category. -/
-public theorem moduleHasFiniteTorDimension_iff_exists_flat_roof {R : Type u} [CommRing R]
+theorem moduleHasFiniteTorDimension_iff_exists_flat_roof {R : Type u} [CommRing R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
       DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
@@ -408,14 +369,12 @@ public theorem moduleHasFiniteTorDimension_iff_exists_flat_roof {R : Type u} [Co
         E.IsStrictlyGE a ∧ E.IsStrictlyLE b ∧
           CochainComplex.QuasiIsoRoof E
             ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) := by
-  refine exists₂_congr fun a b => ?_
+  refine exists₂_congr fun a b ↦ ?_
   rw [hasTorAmplitude_iff_hasFlatRepresentative comparison isLeftDerived]
-  refine exists_congr fun E => and_congr_right fun _ => and_congr_right fun _ =>
-    and_congr_right fun _ => ?_
+  refine exists_congr fun E ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
+    and_congr_right fun _ ↦ ?_
   rw [CochainComplex.quasiIsoRoof_iff_nonempty_iso]
   let e := (DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} R) 0).app M
-  exact ⟨fun ⟨f⟩ => ⟨f.symm ≪≫ e⟩, fun ⟨f⟩ => ⟨e ≪≫ f.symm⟩⟩
-
-end
+  exact ⟨fun ⟨f⟩ ↦ ⟨f.symm ≪≫ e⟩, fun ⟨f⟩ ↦ ⟨e ≪≫ f.symm⟩⟩
 
 end DCAG.TorAmplitude

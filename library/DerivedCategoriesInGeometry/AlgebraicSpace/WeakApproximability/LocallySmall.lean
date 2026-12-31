@@ -5,6 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.NonVacuity
 
@@ -18,7 +27,7 @@ the form that fits it,
 asks the three categories of the recollement to be locally `u`-small.
 
 The proofs use AxiomMath's
-`DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory` (Stacks 079Q).
+`DerivedCategory.locallySmall_of_isGrothendieckAbelian` (Stacks 079Q).
 
 ## Main results
 
@@ -47,9 +56,6 @@ open DCAG.AlgebraicSpace
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Local smallness, in the instance context of
@@ -61,13 +67,13 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **`D(𝒪_X)` is locally `u`-small** (Stacks 079Q,
-`DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`): AxiomMath's derived
+`DerivedCategory.locallySmall_of_isGrothendieckAbelian`): AxiomMath's derived
 category of an algebraic space, whose morphisms are in `Type (u + 1)`, has `u`-small morphism types.
 -/
 instance locallySmall_D (X : AlgebraicSpaces B S hS) : LocallySmall.{u}
     (AlgebraicSpace.D B S hS X) :=
   have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
+  DerivedCategory.locallySmall_of_isGrothendieckAbelian _
 
 end D
 
@@ -85,13 +91,13 @@ attribute [local instance] isTriangulated_qcohDerived_represented
 attribute [instance] DCAG.WeakApproximability.locallySmall_dqcZ
 
 /-- **`D_qc(X)` is locally `u`-small** (Stacks 079Q,
-`DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`; a full subcategory of
+`DerivedCategory.locallySmall_of_isGrothendieckAbelian`; a full subcategory of
 `D(𝒪_X)`). -/
 instance locallySmall_qcohDerived (X : AlgebraicSpaces B S hS) :
     LocallySmall.{u} (AlgebraicGeometry.Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   have := isGrothendieckAbelian_modules B S hS X.1 X.2
   have : LocallySmall.{u} (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :=
-    DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
+    DerivedCategory.locallySmall_of_isGrothendieckAbelian _
   inferInstance
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`) on algebraic spaces.  Let

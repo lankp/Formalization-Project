@@ -2,44 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalAlgebra/GradedPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import Preliminaries.SheavesOnSpaces.PullbackTensor.GradedAlgebra
 public import SchemeTheory.Schemes.PullbackSections.Affine
-public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 
 /-!
-# Pullback of a sheaf of graded algebras along a morphism of schemes
-
-`DCAG.RingedSpace.pullbackGradedAlgebra` pulls a sheaf of `ℤ`-graded algebras back along a
-morphism of ringed spaces. This file reads that construction in the vocabulary of schemes,
-where `Scheme.Modules.pullback` and `DCAG.RingedSpace.pullbackFunctor` are the same functor,
-and proves that the pieces stay quasi-coherent ([Stacks, Tag 01BG]) and that vanishing pieces
-stay vanishing.
+# Pullback of sheaves of graded algebras
 
 ## Main definitions
 
-* `DCAG.Conormal.gradedPullback`: the pullback of a sheaf of graded algebras along a morphism
-  of schemes.
+* `DCAG.Conormal.gradedPullback`: the pullback of a sheaf of graded algebras along a morphism of
+  schemes.
 
 ## Main results
 
-* `DCAG.Conormal.gradedPullback_mul_pullbackSection` and
-  `DCAG.Conormal.gradedPullback_one_eval`: **the identification of the pulled-back algebra.**
-  The product of the pullbacks of two homogeneous sections is the pullback of their product,
-  and the unit is the pullback of the unit.
-* `DCAG.Conormal.gradedPullback_isQuasicoherent` and
-  `DCAG.Conormal.gradedPullback_negative_isZero`: the pieces of the pullback are
-  quasi-coherent, and are zero wherever the pieces of the source are.
-
-## Implementation notes
-
-`Scheme.Modules.pullback g` and `DCAG.RingedSpace.pullbackFunctor g.toLRSHom.toShHom` are
-equal by `rfl`, as are `X.ringCatSheaf` and
-`DCAG.RingedSpace.structureRingSheaf X.toRingedSpace`, the unit of the two adjunctions, and
-`g ⁻¹ᵁ U` and `(RingedSpaceModuleAdjunction.opensMap g.toLRSHom.toShHom).obj U`.
+* `DCAG.Conormal.gradedPullback_mul_pullbackSection`, `DCAG.Conormal.gradedPullback_one_eval`:
+  products and the unit are those of the pulled back sections.
+* `DCAG.Conormal.gradedPullback_isQuasicoherent`: the pieces stay quasi-coherent.
 
 ## References
 
@@ -63,15 +49,14 @@ under the unit of `g^* ⊣ g_*`. -/
 lemma pullbackSection_self (M : X.Modules) (U : X.Opens) (a : M.val.obj (op U)) :
     Scheme.Modules.pullbackSection g M U (g ⁻¹ᵁ U) le_rfl a =
       ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app M).val.app (op U) a := by
-  unfold Scheme.Modules.pullbackSection
   have hid : (homOfLE (le_refl (g ⁻¹ᵁ U))).op = 𝟙 (op (g ⁻¹ᵁ U)) := Subsingleton.elim _ _
-  rw [hid]
-  simp
-  rfl
+  exact ConcreteCategory.congr_hom
+    ((congrArg ((Scheme.Modules.pullback g).obj M).presheaf.map hid).trans
+      (((Scheme.Modules.pullback g).obj M).presheaf.map_id _)) _
 
 variable (A : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf)
 
-/-- **The pullback of a sheaf of graded algebras along a morphism of schemes.** -/
+/-- The pullback of a sheaf of graded algebras along a morphism of schemes. -/
 noncomputable def gradedPullback : SheafOfModules.GradedAlgebra.{u, u} Z.ringCatSheaf :=
   DCAG.RingedSpace.pullbackGradedAlgebra g.toLRSHom.toShHom A
 
@@ -79,20 +64,20 @@ noncomputable def gradedPullback : SheafOfModules.GradedAlgebra.{u, u} Z.ringCat
 @[simp] lemma gradedPullback_piece (n : ℤ) :
     (gradedPullback g A).piece n = (Scheme.Modules.pullback g).obj (A.piece n) := rfl
 
-/-- The pieces of the pullback are quasi-coherent as soon as the pieces are. This is
-[Stacks, Tag 01BG]. -/
+/-- The graded pieces of the pullback are quasi-coherent if the given pieces are ([Stacks, Tag
+01BG]). -/
 lemma gradedPullback_isQuasicoherent (hA : ∀ n : ℤ, (A.piece n).IsQuasicoherent) (n : ℤ) :
     ((gradedPullback g A).piece n).IsQuasicoherent :=
   have := hA n
-  DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback g (A.piece n)
+  AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback g (A.piece n)
 
 /-- A piece of the pullback is zero wherever the corresponding piece is. -/
 lemma gradedPullback_isZero {n : ℤ} (hn : Limits.IsZero (A.piece n)) :
     Limits.IsZero ((gradedPullback g A).piece n) :=
   (Scheme.Modules.pullback g).map_isZero hn
 
-/-- **The pulled-back multiplication on pulled-back sections.** The product of the pullbacks of
-two homogeneous sections over an open `U` of the target is the pullback of their product. -/
+/-- The product of the pullbacks of two homogeneous sections over an open `U` of the target is the
+pullback of their product. -/
 lemma gradedPullback_mul_pullbackSection (i j : ℤ) (U : X.Opens)
     (a : (A.piece i).val.obj (op U)) (b : (A.piece j).val.obj (op U)) :
     ((gradedPullback g A).mul i j).app (op (g ⁻¹ᵁ U))
@@ -104,7 +89,7 @@ lemma gradedPullback_mul_pullbackSection (i j : ℤ) (U : X.Opens)
     pullbackSection_self g (A.piece (i + j)) U ((A.mul i j).app (op U) a b)]
   exact DCAG.RingedSpace.pullbackGradedAlgebra_mul_pullbackUnit g.toLRSHom.toShHom A i j U a b
 
-/-- **The unit of the pulled-back algebra is the pullback of the unit.** -/
+/-- The unit of the pulled-back algebra is the pullback of the unit. -/
 lemma gradedPullback_one_eval (U : X.Opens) :
     (gradedPullback g A).one.eval (op (g ⁻¹ᵁ U)) =
       Scheme.Modules.pullbackSection g (A.piece 0) U (g ⁻¹ᵁ U) le_rfl (A.one.eval (op U)) := by

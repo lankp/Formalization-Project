@@ -6,22 +6,27 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.SmoothOverField
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.ChartFibreComplete
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.ChartSplitLift
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.Cancellation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.SmoothLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IdentityMorphismProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothMorphismProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Valuative.Criterion
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Residual
 public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import SchemeTheory.ConstructionsOfSchemes.F6Rank89.IdealSheafStalk
+public import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
 public import SchemeTheory.MorphismsOfSchemes.Smooth.LocusBaseChange
+public import SchemeTheory.PropertiesOfSchemes.RegularIsomorphism
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 public import SchemeTheory.TopologiesOnSchemes.ResidueFieldInBigSite
 public import SchemeTheory.Varieties.GeometricFieldChange.Regular
 public import SchemeTheory.Varieties.Geometrically.RegularSmooth
 public import SchemeTheory.Varieties.OneDimensional.SmoothNormalizationPurelyInseparable
+public import SchemeTheory.Varieties.SmoothOverField.DenseSeparableClosedPoints
 
 /-!
 # Smooth morphisms of algebraic spaces, tested on points

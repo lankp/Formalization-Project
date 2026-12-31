@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/InvariantBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.BaseChangeComparison
 public import SchemeTheory.GroupoidSchemes.InvariantSpectrum
-public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineBasis
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
 
 /-!
@@ -23,25 +21,11 @@ changing it along `Spec C' ⟶ Spec C` for an extension `C ⟶ C'` therefore pro
 scheme over `Spec C'` whose object and arrow rings are `A ⊗[C] C'` and `B ⊗[C] C'`, and whose
 source and target maps are the scalar extensions of those of `G`.
 
-`AlgebraicGeometry.GroupoidScheme.AffineInvariantBaseChange`, defined in
-`SchemeTheory.GroupoidSchemes.InvariantSpectrum`, packages that groupoid together
-with the identifications of its coordinate rings, the cartesian squares exhibiting it as a base
-change, and the compatibility of every structure map with the projection to `G`. This file
-constructs one.
-
 ## Main results
 
 * `AlgebraicGeometry.GroupoidScheme.source_comp_objectsToInvariantSpectrum`: the structure
   morphism to the invariant spectrum coequalizes the source and the target map.
 * `AlgebraicGeometry.GroupoidScheme.exists_affineInvariantBaseChange`: the base change exists.
-
-## Implementation notes
-
-The groupoid over `Spec C` is built by hand rather than by transporting `G` along a functor:
-its object and arrow schemes are those of `G`, re-read as schemes over `Spec C`, and all its
-structure maps are those of `G`. The base change along `Spec C' ⟶ Spec C` is then supplied by
-`AlgebraicGeometry.GroupoidScheme.exists_baseChange`, and the affine comparison identifies the
-resulting fibre products with the spectra of the two tensor products.
 
 ## References
 
@@ -63,8 +47,7 @@ namespace AlgebraicGeometry.GroupoidScheme
 
 /-- The morphism to the spectrum of the invariant ring coequalizes the source and the target
 map. -/
-theorem source_comp_objectsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] [IsAffine G.arrows.left] :
+theorem source_comp_objectsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidScheme S) :
     G.source.left ≫ objectsToInvariantSpectrum G =
       G.target.left ≫ objectsToInvariantSpectrum G := by
   apply AlgebraicGeometry.ext_of_isAffine
@@ -82,8 +65,7 @@ private theorem identity_comp_arrowsToInvariantSpectrum {S : Scheme.{u}} (G : Gr
   rw [G.source_identity]
   simp
 
-private theorem inverse_comp_arrowsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] [IsAffine G.arrows.left] :
+private theorem inverse_comp_arrowsToInvariantSpectrum {S : Scheme.{u}} (G : GroupoidScheme S) :
     G.inverse.left ≫ arrowsToInvariantSpectrum G = arrowsToInvariantSpectrum G := by
   change (G.inverse ≫ G.source).left ≫ objectsToInvariantSpectrum G = _
   rw [G.source_inverse]
@@ -93,8 +75,7 @@ private theorem comp_comp_arrowsToInvariantSpectrum {S : Scheme.{u}} (G : Groupo
     G.comp.left ≫ arrowsToInvariantSpectrum G =
       (pullback.snd G.source G.target).left ≫ arrowsToInvariantSpectrum G := by
   change (G.comp ≫ G.source).left ≫ objectsToInvariantSpectrum G = _
-  rw [G.source_comp, Over.comp_left]
-  rfl
+  rw [G.source_comp, Over.comp_left, Category.assoc, arrowsToInvariantSpectrum]
 
 /-! ### The groupoid structure over the invariant spectrum -/
 
@@ -106,8 +87,6 @@ variable {S : Scheme.{u}} (G : GroupoidScheme S)
 private def invariantBaseSource :
     Over.mk (arrowsToInvariantSpectrum G) ⟶ Over.mk (objectsToInvariantSpectrum G) :=
   Over.homMk G.source.left rfl
-
-variable [IsAffine G.objects.left] [IsAffine G.arrows.left]
 
 /-- The target map, read in schemes over the spectrum of the invariant ring. -/
 private def invariantBaseTarget :
@@ -250,7 +229,7 @@ private theorem invariantBaseLift_comp_compMap {T : Over (Spec (.of (invariantRi
       (pullback.lift p q hw).left ≫ G.comp.left := by
   rw [invariantBaseCompMap, ← Category.assoc, invariantBaseLift_comp_composables]
   simpa [hp, hq] using
-    congrArg (fun k => k ≫ G.comp.left) (overFibreProduct_lift_left G.source G.target p q hw).symm
+    congrArg (fun k ↦ k ≫ G.comp.left) (overFibreProduct_lift_left G.source G.target p q hw).symm
 
 /-- Composition over the invariant spectrum, computed through any equation satisfied by
 composition over `S`. -/
@@ -281,6 +260,21 @@ private def invariantBaseComp :
       Over.mk (arrowsToInvariantSpectrum G) :=
   Over.homMk (invariantBaseCompMap G) (invariantBaseCompMap_over G)
 
+/-- The source of a composite over the invariant spectrum is the source of its second member. -/
+private theorem invariantBaseCompMap_source :
+    invariantBaseCompMap G ≫ G.source.left =
+      (pullback.snd (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.source.left := by
+  rw [invariantBaseCompMap, Category.assoc, ← invariantBaseComposables_snd G, Category.assoc]
+  exact congrArg (invariantBaseComposables G ≫ ·) (congrArg Over.Hom.left G.source_comp)
+
+/-- The target of a composite over the invariant spectrum is the target of its first member. -/
+private theorem invariantBaseCompMap_target :
+    invariantBaseCompMap G ≫ G.target.left =
+      (pullback.fst (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.target.left := by
+  rw [invariantBaseCompMap, Category.assoc, ← invariantBaseComposables_fst G, Category.assoc]
+  exact congrArg (invariantBaseComposables G ≫ ·) (congrArg Over.Hom.left G.target_comp)
+
+/-- Composition over the invariant spectrum is associative. -/
 private theorem invariantBaseGroupoid_assoc {T : Over (Spec (.of (invariantRing G)))}
     (f g h : T ⟶ Over.mk (arrowsToInvariantSpectrum G))
     (wfg : f ≫ invariantBaseSource G = g ≫ invariantBaseTarget G)
@@ -291,45 +285,25 @@ private theorem invariantBaseGroupoid_assoc {T : Over (Spec (.of (invariantRing 
       (pullback.lift g h wgh ≫ invariantBaseComp G) ≫ invariantBaseTarget G) :
     pullback.lift (pullback.lift f g wfg ≫ invariantBaseComp G) h w₁ ≫ invariantBaseComp G =
       pullback.lift f (pullback.lift g h wgh ≫ invariantBaseComp G) w₂ ≫ invariantBaseComp G := by
-  let T₀ := invariantBaseTestObject f
   let f₀ := invariantBaseTestArrow f
   let g₀ := invariantBaseCompatibleArrow f g wfg
-  have hBase : f.left ≫ G.arrows.hom = h.left ≫ G.arrows.hom :=
-    (invariantBaseCompatibleArrow_over f g wfg).symm.trans
-      (invariantBaseCompatibleArrow_over g h wgh).symm
-  let h₀ : T₀ ⟶ G.arrows := Over.homMk h.left hBase.symm
+  let h₀ : invariantBaseTestObject f ⟶ G.arrows :=
+    Over.homMk h.left ((invariantBaseCompatibleArrow_over g h wgh).trans
+      (invariantBaseCompatibleArrow_over f g wfg))
   have wfg₀ : f₀ ≫ G.source = g₀ ≫ G.target :=
     invariantBaseCompatibleArrow_source_target f g wfg
   have wgh₀ : g₀ ≫ G.source = h₀ ≫ G.target :=
     Over.OverMorphism.ext (invariantBaseTestArrows_composable g h wgh)
   have w₁₀ : (pullback.lift f₀ g₀ wfg₀ ≫ G.comp) ≫ G.source = h₀ ≫ G.target := by
-    simp only [Category.assoc, G.source_comp, pullback.lift_snd_assoc]
-    exact wgh₀
+    simpa only [Category.assoc, G.source_comp, pullback.lift_snd_assoc] using wgh₀
   have w₂₀ : f₀ ≫ G.source = (pullback.lift g₀ h₀ wgh₀ ≫ G.comp) ≫ G.target := by
-    simp only [Category.assoc, G.target_comp, pullback.lift_fst_assoc]
-    exact wfg₀
-  let c₁ := pullback.lift f₀ g₀ wfg₀ ≫ G.comp
-  let c₂ := pullback.lift g₀ h₀ wgh₀ ≫ G.comp
-  let n₁ := pullback.lift f g wfg ≫ invariantBaseComp G
-  let n₂ := pullback.lift g h wgh ≫ invariantBaseComp G
-  have hn₁ : n₁.left = c₁.left := by
-    dsimp only [n₁, c₁]
-    exact invariantBaseLift_comp_compMap f g f wfg f₀ g₀ rfl rfl wfg₀
-  have hn₂ : n₂.left = c₂.left := by
-    dsimp only [n₂, c₂]
-    exact invariantBaseLift_comp_compMap g h f wgh g₀ h₀ rfl rfl wgh₀
-  have hOld := G.assoc T₀ f₀ g₀ h₀ wfg₀ wgh₀ w₁₀ w₂₀
-  have hLeft : (pullback.lift n₁ h w₁).left ≫ invariantBaseCompMap G =
-      (pullback.lift c₁ h₀ w₁₀).left ≫ G.comp.left :=
-    invariantBaseLift_comp_compMap n₁ h f w₁ c₁ h₀ hn₁.symm rfl w₁₀
-  have hRight : (pullback.lift f n₂ w₂).left ≫ invariantBaseCompMap G =
-      (pullback.lift f₀ c₂ w₂₀).left ≫ G.comp.left :=
-    invariantBaseLift_comp_compMap f n₂ f w₂ f₀ c₂ rfl hn₂.symm w₂₀
-  have hOldAssoc : (pullback.lift c₁ h₀ w₁₀).left ≫ G.comp.left =
-      (pullback.lift f₀ c₂ w₂₀).left ≫ G.comp.left := by
-    simpa [c₁, c₂] using congrArg Over.Hom.left hOld
-  exact (Over.forget (Spec (.of (invariantRing G)))).map_injective
-    (hLeft.trans (hOldAssoc.trans hRight.symm))
+    simpa only [Category.assoc, G.target_comp, pullback.lift_fst_assoc] using wfg₀
+  have hfg := invariantBaseLift_comp_compMap f g f wfg f₀ g₀ rfl rfl wfg₀
+  have hgh := invariantBaseLift_comp_compMap g h f wgh g₀ h₀ rfl rfl wgh₀
+  refine Over.OverMorphism.ext ?_
+  exact (invariantBaseLift_comp_compMap_eq _ h f w₁ _ h₀ hfg.symm rfl w₁₀
+    (G.assoc _ f₀ g₀ h₀ wfg₀ wgh₀ w₁₀ w₂₀)).trans
+    (invariantBaseLift_comp_compMap f _ f w₂ f₀ _ rfl hgh.symm w₂₀).symm
 
 /-- The object and arrow schemes of an affine groupoid scheme, read as schemes over the spectrum
 of the invariant ring, form a groupoid scheme with the same structure maps. -/
@@ -341,79 +315,25 @@ private def invariantBaseGroupoid : GroupoidScheme (Spec (.of (invariantRing G))
   comp := invariantBaseComp G
   identity := invariantBaseIdentity G
   inverse := invariantBaseInverse G
-  source_identity := by
-    apply Over.OverMorphism.ext
-    change (G.identity ≫ G.source).left = 𝟙 G.objects.left
-    exact congrArg Over.Hom.left G.source_identity
-  target_identity := by
-    apply Over.OverMorphism.ext
-    change (G.identity ≫ G.target).left = 𝟙 G.objects.left
-    exact congrArg Over.Hom.left G.target_identity
-  source_inverse := by
-    apply Over.OverMorphism.ext
-    change (G.inverse ≫ G.source).left = G.target.left
-    exact congrArg Over.Hom.left G.source_inverse
-  target_inverse := by
-    apply Over.OverMorphism.ext
-    change (G.inverse ≫ G.target).left = G.source.left
-    exact congrArg Over.Hom.left G.target_inverse
-  source_comp := by
-    apply Over.OverMorphism.ext
-    change invariantBaseCompMap G ≫ G.source.left =
-      (pullback.snd (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.source.left
-    calc
-      invariantBaseCompMap G ≫ G.source.left =
-          invariantBaseComposables G ≫
-            ((pullback.snd G.source G.target).left ≫ G.source.left) := by
-        rw [invariantBaseCompMap, Category.assoc]
-        exact congrArg (invariantBaseComposables G ≫ ·)
-          (congrArg Over.Hom.left G.source_comp)
-      _ = (pullback.snd (invariantBaseSource G) (invariantBaseTarget G)).left ≫
-            G.source.left := by
-        rw [← Category.assoc, invariantBaseComposables_snd G]
-  target_comp := by
-    apply Over.OverMorphism.ext
-    change invariantBaseCompMap G ≫ G.target.left =
-      (pullback.fst (invariantBaseSource G) (invariantBaseTarget G)).left ≫ G.target.left
-    calc
-      invariantBaseCompMap G ≫ G.target.left =
-          invariantBaseComposables G ≫
-            ((pullback.fst G.source G.target).left ≫ G.target.left) := by
-        rw [invariantBaseCompMap, Category.assoc]
-        exact congrArg (invariantBaseComposables G ≫ ·)
-          (congrArg Over.Hom.left G.target_comp)
-      _ = (pullback.fst (invariantBaseSource G) (invariantBaseTarget G)).left ≫
-            G.target.left := by
-        rw [← Category.assoc, invariantBaseComposables_fst G]
-  left_identity := by
-    intro T f w
-    apply Over.OverMorphism.ext
-    let q := invariantBaseTestArrow f
-    let p := q ≫ G.target ≫ G.identity
-    have wOld : p ≫ G.source = q ≫ G.target := by simp [p, G.source_identity]
-    exact invariantBaseLift_comp_compMap_eq _ f f w p q rfl rfl wOld (G.left_identity _ q wOld)
-  right_identity := by
-    intro T f w
-    apply Over.OverMorphism.ext
-    let p := invariantBaseTestArrow f
-    let q := p ≫ G.source ≫ G.identity
-    have wOld : p ≫ G.source = q ≫ G.target := by simp [q, G.target_identity]
-    exact invariantBaseLift_comp_compMap_eq f _ f w p q rfl rfl wOld (G.right_identity _ p wOld)
-  left_inverse := by
-    intro T f w
-    apply Over.OverMorphism.ext
-    let q := invariantBaseTestArrow f
-    let p := q ≫ G.inverse
-    have wOld : p ≫ G.source = q ≫ G.target := by simp [p, G.source_inverse]
-    exact invariantBaseLift_comp_compMap_eq _ f f w p q rfl rfl wOld (G.left_inverse _ q wOld)
-  right_inverse := by
-    intro T f w
-    apply Over.OverMorphism.ext
-    let p := invariantBaseTestArrow f
-    let q := p ≫ G.inverse
-    have wOld : p ≫ G.source = q ≫ G.target := by simp [q, G.target_inverse]
-    exact invariantBaseLift_comp_compMap_eq f _ f w p q rfl rfl wOld (G.right_inverse _ p wOld)
-  assoc := fun _ f g h wfg wgh w₁ w₂ => invariantBaseGroupoid_assoc G f g h wfg wgh w₁ w₂
+  source_identity := Over.OverMorphism.ext (congrArg Over.Hom.left G.source_identity :)
+  target_identity := Over.OverMorphism.ext (congrArg Over.Hom.left G.target_identity :)
+  source_inverse := Over.OverMorphism.ext (congrArg Over.Hom.left G.source_inverse :)
+  target_inverse := Over.OverMorphism.ext (congrArg Over.Hom.left G.target_inverse :)
+  source_comp := Over.OverMorphism.ext (invariantBaseCompMap_source G)
+  target_comp := Over.OverMorphism.ext (invariantBaseCompMap_target G)
+  left_identity _ f w := Over.OverMorphism.ext <|
+    invariantBaseLift_comp_compMap_eq _ f f w (invariantBaseTestArrow f ≫ G.target ≫ G.identity)
+      _ rfl rfl (by simp [G.source_identity]) (G.left_identity _ (invariantBaseTestArrow f) _)
+  right_identity _ f w := Over.OverMorphism.ext <|
+    invariantBaseLift_comp_compMap_eq f _ f w _ (invariantBaseTestArrow f ≫ G.source ≫ G.identity)
+      rfl rfl (by simp [G.target_identity]) (G.right_identity _ (invariantBaseTestArrow f) _)
+  left_inverse _ f w := Over.OverMorphism.ext <|
+    invariantBaseLift_comp_compMap_eq _ f f w (invariantBaseTestArrow f ≫ G.inverse) _ rfl rfl
+      (by simp [G.source_inverse]) (G.left_inverse _ (invariantBaseTestArrow f) _)
+  right_inverse _ f w := Over.OverMorphism.ext <|
+    invariantBaseLift_comp_compMap_eq f _ f w _ (invariantBaseTestArrow f ≫ G.inverse) rfl rfl
+      (by simp [G.target_inverse]) (G.right_inverse _ (invariantBaseTestArrow f) _)
+  assoc := fun _ f g h wfg wgh w₁ w₂ ↦ invariantBaseGroupoid_assoc G f g h wfg wgh w₁ w₂
 
 end InvariantBase
 
@@ -421,235 +341,125 @@ end InvariantBase
 
 section Comparison
 
-/-- The arrow scheme, read over the spectrum of the invariant ring, is the spectrum of the arrow
-ring viewed as an algebra over the invariant ring through the source map. -/
-private theorem arrowsToInvariantSpectrum_eq_specMap {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] :
-    arrowsToInvariantSpectrum G =
-      G.arrows.left.isoSpec.hom ≫
+/-- For an affine scheme `X` over `Spec C`, the spectrum of `Γ(X) ⊗[C] C'` is the fibre product of
+`X` with `Spec C'` over `Spec C`. -/
+private theorem isPullback_spec_tensorProduct {C : Type u} [CommRing C] (C' : Type u) [CommRing C']
+    [Algebra C C'] {X : Scheme.{u}} [IsAffine X] [Algebra C Γ(X, ⊤)] (p : X ⟶ Spec (.of C))
+    (hp : p = X.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap C Γ(X, ⊤)))) :
+    IsPullback
+      (Spec.map (CommRingCat.ofHom
+        (Algebra.TensorProduct.includeLeft : Γ(X, ⊤) →ₐ[C] Γ(X, ⊤) ⊗[C] C').toRingHom) ≫
+          X.isoSpec.inv)
+      (Spec.map (CommRingCat.ofHom
+        (Algebra.TensorProduct.includeRight : C' →ₐ[C] Γ(X, ⊤) ⊗[C] C').toRingHom))
+      p (Spec.map (CommRingCat.ofHom (algebraMap C C'))) :=
+  (isPullback_SpecMap_of_isPushout _ _ _ _
+    (CommRingCat.isPushout_tensorProduct C Γ(X, ⊤) C')).of_iso
+      (Iso.refl _) X.isoSpec.symm (Iso.refl _) (Iso.refl _) (Category.id_comp _).symm (by simp)
+    (by simp [hp]) (by simp)
+
+/-- The spectrum of `A ⊗[C] C'` is the base change of the object scheme. -/
+private theorem isPullback_objectSchemeBaseChange {S : Scheme.{u}} (G : GroupoidScheme S)
+    [IsAffine G.objects.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
+    IsPullback (Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
+      Γ(G.objects.left, ⊤) →ₐ[invariantRing G] objectRingBaseChange G C').toRingHom) ≫
+        G.objects.left.isoSpec.inv) (objectSchemeBaseChange G C').hom
+      (objectsToInvariantSpectrum G) (invariantSpectrumMap G C') :=
+  isPullback_spec_tensorProduct C' _ rfl
+
+/-- The spectrum of `B ⊗[C] C'` is the base change of the arrow scheme. -/
+private theorem isPullback_arrowSchemeBaseChange {S : Scheme.{u}} (G : GroupoidScheme S)
+    [IsAffine G.arrows.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
+    letI := invariantRingAlgebraArrow G
+    IsPullback (Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
+      Γ(G.arrows.left, ⊤) →ₐ[invariantRing G] arrowRingBaseChange G C').toRingHom) ≫
+        G.arrows.left.isoSpec.inv) (arrowSchemeBaseChange G C').hom
+      (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
+  let := invariantRingAlgebraArrow G
+  refine isPullback_spec_tensorProduct C' _ ?_
+  change G.source.left ≫ G.objects.left.toSpecΓ ≫ Spec.map _ = _
+  exact (Scheme.toSpecΓ_naturality_assoc _ _).trans
+    (congrArg (G.arrows.left.toSpecΓ ≫ ·) (Spec.map_comp _ _).symm)
+
+/-- In coordinates, a morphism `k'` over `Spec C'` which is the base change of a morphism
+`k : R ⟶ U` of groupoid structure maps is the scalar extension of `k`. -/
+private theorem baseChange_eq_specMap {S : Scheme.{u}} (G : GroupoidScheme S)
+    [IsAffine G.objects.left] [IsAffine G.arrows.left] (C' : Type u) [CommRing C']
+    [Algebra (invariantRing G) C'] {U' R' : Over (Spec (.of C'))} {pU : U'.left ⟶ G.objects.left}
+    {pR : R'.left ⟶ G.arrows.left}
+    (hU : IsPullback pU U'.hom (objectsToInvariantSpectrum G) (invariantSpectrumMap G C'))
+    (hR : IsPullback pR R'.hom (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C'))
+    (k : G.arrows ⟶ G.objects) (k' : R' ⟶ U') (hk : pR ≫ k.left = k'.left ≫ pU) :
+    letI := invariantRingAlgebraArrow G
+    ∀ φ : Γ(G.objects.left, ⊤) →ₐ[invariantRing G] Γ(G.arrows.left, ⊤),
+      φ.toRingHom = k.left.appTop.hom →
+      k'.left = (hR.isoIsPullback _ _ (isPullback_arrowSchemeBaseChange G C')).hom ≫
         Spec.map (CommRingCat.ofHom
-          (RingHom.comp (sourceMap G) (invariantRing G).subtype)) := by
-  change G.source.left ≫ G.objects.left.toSpecΓ ≫
-      Spec.map (CommRingCat.ofHom (invariantRing G).subtype) = _
-  rw [Scheme.toSpecΓ_naturality_assoc G.source.left, ← Spec.map_comp]
-  rfl
-
-/-- The fibre product of the object scheme with `Spec C'` over the invariant spectrum is the
-spectrum of `A ⊗[C] C'`. -/
-private def objectsPullbackTensorIso {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    pullback (objectsToInvariantSpectrum G) (invariantSpectrumMap G C') ≅
-      Spec (.of (objectRingBaseChange G C')) :=
-  asIso (pullback.map (objectsToInvariantSpectrum G) (invariantSpectrumMap G C')
-    (Spec.map (CommRingCat.ofHom (algebraMap (invariantRing G) Γ(G.objects.left, ⊤))))
-    (Spec.map (CommRingCat.ofHom (algebraMap (invariantRing G) C')))
-    G.objects.left.isoSpec.hom (𝟙 _) (𝟙 _) (by rfl) (by rfl)) ≪≫
-    pullbackSpecIso (invariantRing G) Γ(G.objects.left, ⊤) C'
-
-/-- The fibre product of the arrow scheme with `Spec C'` over the invariant spectrum is the
-spectrum of `B ⊗[C] C'`. -/
-private def arrowsPullbackTensorIso {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    pullback (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C') ≅
-      Spec (.of (arrowRingBaseChange G C')) :=
-  letI := invariantRingAlgebraArrow G
-  asIso (pullback.map (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C')
-    (Spec.map (CommRingCat.ofHom
-      (RingHom.comp (sourceMap G) (invariantRing G).subtype)))
-    (Spec.map (CommRingCat.ofHom (algebraMap (invariantRing G) C')))
-    G.arrows.left.isoSpec.hom (𝟙 _) (𝟙 _)
-    (by rw [arrowsToInvariantSpectrum_eq_specMap]; simp) (by rfl)) ≪≫
-    pullbackSpecIso (invariantRing G) Γ(G.arrows.left, ⊤) C'
-
-/-- The projection from `Spec (A ⊗[C] C')` to the object scheme. -/
-private def objectsTensorProjection {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    Spec (.of (objectRingBaseChange G C')) ⟶ G.objects.left :=
-  Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
-    Γ(G.objects.left, ⊤) →ₐ[invariantRing G] objectRingBaseChange G C').toRingHom) ≫
-    G.objects.left.isoSpec.inv
-
-/-- The projection from `Spec (B ⊗[C] C')` to the arrow scheme. -/
-private def arrowsTensorProjection {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    Spec (.of (arrowRingBaseChange G C')) ⟶ G.arrows.left :=
-  letI := invariantRingAlgebraArrow G
-  Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
-    Γ(G.arrows.left, ⊤) →ₐ[invariantRing G] arrowRingBaseChange G C').toRingHom) ≫
-    G.arrows.left.isoSpec.inv
-
-private theorem objectsPullbackTensorIso_projection {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    (objectsPullbackTensorIso G C').hom ≫ objectsTensorProjection G C' =
-      pullback.fst (objectsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
-  have h : (pullbackSpecIso (invariantRing G) Γ(G.objects.left, ⊤) C').hom ≫
-      Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
-        Γ(G.objects.left, ⊤) →ₐ[invariantRing G] objectRingBaseChange G C').toRingHom) =
-      pullback.fst _ _ := pullbackSpecIso_hom_fst _ _ _
-  dsimp only [objectsPullbackTensorIso, objectsTensorProjection, Iso.trans_hom, asIso_hom]
-  rw [Category.assoc, ← Category.assoc _ _ G.objects.left.isoSpec.inv, h]
-  dsimp only [pullback.map]
-  rw [pullback.lift_fst_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-
-private theorem arrowsPullbackTensorIso_projection {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    (arrowsPullbackTensorIso G C').hom ≫ arrowsTensorProjection G C' =
-      pullback.fst (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
-  let : Algebra (invariantRing G) Γ(G.arrows.left, ⊤) := invariantRingAlgebraArrow G
-  have h : (pullbackSpecIso (invariantRing G) Γ(G.arrows.left, ⊤) C').hom ≫
-      Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeft :
-        Γ(G.arrows.left, ⊤) →ₐ[invariantRing G] arrowRingBaseChange G C').toRingHom) =
-      pullback.fst _ _ := pullbackSpecIso_hom_fst _ _ _
-  dsimp only [arrowsPullbackTensorIso, arrowsTensorProjection, Iso.trans_hom, asIso_hom]
-  rw [Category.assoc, ← Category.assoc _ _ G.arrows.left.isoSpec.inv, h]
-  dsimp only [pullback.map]
-  rw [pullback.lift_fst_assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-
-private theorem objectsPullbackTensorIso_over {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    (objectsPullbackTensorIso G C').hom ≫ (objectSchemeBaseChange G C').hom =
-      pullback.snd (objectsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
-  have h : (pullbackSpecIso (invariantRing G) Γ(G.objects.left, ⊤) C').hom ≫
-      (objectSchemeBaseChange G C').hom = pullback.snd _ _ := pullbackSpecIso_hom_snd _ _ _
-  dsimp only [objectsPullbackTensorIso, Iso.trans_hom, asIso_hom]
-  rw [Category.assoc, h]
-  dsimp only [pullback.map]
-  rw [pullback.lift_snd, Category.comp_id]
-
-private theorem arrowsPullbackTensorIso_over {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
-    (arrowsPullbackTensorIso G C').hom ≫ (arrowSchemeBaseChange G C').hom =
-      pullback.snd (arrowsToInvariantSpectrum G) (invariantSpectrumMap G C') := by
-  let : Algebra (invariantRing G) Γ(G.arrows.left, ⊤) := invariantRingAlgebraArrow G
-  have h : (pullbackSpecIso (invariantRing G) Γ(G.arrows.left, ⊤) C').hom ≫
-      (arrowSchemeBaseChange G C').hom = pullback.snd _ _ := pullbackSpecIso_hom_snd _ _ _
-  dsimp only [arrowsPullbackTensorIso, Iso.trans_hom, asIso_hom]
-  rw [Category.assoc, h]
-  dsimp only [pullback.map]
-  rw [pullback.lift_snd, Category.comp_id]
+          (Algebra.TensorProduct.map φ (AlgHom.id (invariantRing G) C')).toRingHom) ≫
+        (hU.isoIsPullback _ _ (isPullback_objectSchemeBaseChange G C')).inv := by
+  intro φ hφ
+  let := invariantRingAlgebraArrow G
+  have hφ' : CommRingCat.ofHom φ.toRingHom = k.left.appTop := CommRingCat.hom_ext hφ
+  refine hU.hom_ext ?_ ?_
+  · rw [Category.assoc, Category.assoc, IsPullback.isoIsPullback_inv_fst]
+    refine (hk.symm.trans (congrArg (· ≫ k.left)
+      (hR.isoIsPullback_hom_fst _ _ (isPullback_arrowSchemeBaseChange G C')).symm)).trans ?_
+    rw [Category.assoc, Category.assoc, ← Scheme.isoSpec_inv_naturality, ← hφ',
+      ← Spec.map_comp_assoc, ← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
+      ← CommRingCat.ofHom_comp]
+    congr 4
+  · rw [Category.assoc, Category.assoc, IsPullback.isoIsPullback_inv_snd]
+    refine ((Over.w k').trans
+      (hR.isoIsPullback_hom_snd _ _ (isPullback_arrowSchemeBaseChange G C')).symm).trans ?_
+    refine congrArg (_ ≫ ·) ?_
+    change Spec.map _ = Spec.map _ ≫ Spec.map _
+    rw [← Spec.map_comp, ← CommRingCat.ofHom_comp]
+    congr 2
+    ext x
+    simp
 
 end Comparison
 
 /-! ### Existence of the base change -/
 
-/-- **Stacks Project, Tag 03BK.** Extending the coordinate rings of an affine groupoid scheme
-from its invariant ring produces the indicated groupoid scheme, with finite locally free source
-and target. -/
+/-- Extending the coordinate rings of an affine groupoid scheme from its invariant ring produces a
+groupoid scheme with finite locally free source and target. -/
 @[stacks 03BK "base_changed_groupoid"]
 theorem exists_affineInvariantBaseChange {S : Scheme.{u}} (G : GroupoidScheme S)
     [IsAffine G.objects.left] [IsAffine G.arrows.left]
     [IsFiniteLocallyFree G.source.left] [IsFiniteLocallyFree G.target.left]
     (C' : Type u) [CommRing C'] [Algebra (invariantRing G) C'] :
     Nonempty (AffineInvariantBaseChange G C') := by
-  let : Algebra (invariantRing G) Γ(G.arrows.left, ⊤) := invariantRingAlgebraArrow G
   obtain ⟨bc⟩ := exists_baseChange (invariantSpectrumMap G C') (invariantBaseGroupoid G)
-  let pO : bc.groupoid.objects.left ⟶ G.objects.left := bc.projection.mapObjects.left
-  let pA : bc.groupoid.arrows.left ⟶ G.arrows.left := bc.projection.mapArrows.left
-  have hpbO : IsPullback pO bc.groupoid.objects.hom (objectsToInvariantSpectrum G)
-      (invariantSpectrumMap G C') := bc.isPullback_objects
-  have hpbA : IsPullback pA bc.groupoid.arrows.hom (arrowsToInvariantSpectrum G)
-      (invariantSpectrumMap G C') := bc.isPullback_arrows
-  set eO : bc.groupoid.objects.left ≅ Spec (.of (objectRingBaseChange G C')) :=
-    hpbO.isoPullback ≪≫ objectsPullbackTensorIso G C' with heO
-  set eA : bc.groupoid.arrows.left ≅ Spec (.of (arrowRingBaseChange G C')) :=
-    hpbA.isoPullback ≪≫ arrowsPullbackTensorIso G C' with heA
-  have hOproj : eO.hom ≫ objectsTensorProjection G C' = pO := by
-    rw [heO, Iso.trans_hom, Category.assoc, objectsPullbackTensorIso_projection]
-    exact hpbO.isoPullback_hom_fst
-  have hAproj : eA.hom ≫ arrowsTensorProjection G C' = pA := by
-    rw [heA, Iso.trans_hom, Category.assoc, arrowsPullbackTensorIso_projection]
-    exact hpbA.isoPullback_hom_fst
-  have hOover : eO.hom ≫ (objectSchemeBaseChange G C').hom = bc.groupoid.objects.hom := by
-    rw [heO, Iso.trans_hom, Category.assoc, objectsPullbackTensorIso_over]
-    exact hpbO.isoPullback_hom_snd
-  have hAover : eA.hom ≫ (arrowSchemeBaseChange G C').hom = bc.groupoid.arrows.hom := by
-    rw [heA, Iso.trans_hom, Category.assoc, arrowsPullbackTensorIso_over]
-    exact hpbA.isoPullback_hom_snd
-  have hOinvproj : eO.inv ≫ pO = objectsTensorProjection G C' := by rw [← hOproj]; simp
-  have hOinvBase : eO.inv ≫ bc.groupoid.objects.hom = (objectSchemeBaseChange G C').hom := by
-    rw [← hOover]; simp
-  have tensorFormula (k' : bc.groupoid.arrows ⟶ bc.groupoid.objects) (k : G.arrows ⟶ G.objects)
-      (φ : Γ(G.objects.left, ⊤) →ₐ[invariantRing G] Γ(G.arrows.left, ⊤))
-      (hφ : φ.toRingHom = k.left.appTop.hom)
-      (hk : pA ≫ k.left = k'.left ≫ pO) :
-      k'.left = eA.hom ≫ Spec.map (CommRingCat.ofHom
-        (Algebra.TensorProduct.map φ (AlgHom.id (invariantRing G) C')).toRingHom) ≫ eO.inv := by
-    set m : Spec (.of (arrowRingBaseChange G C')) ⟶ Spec (.of (objectRingBaseChange G C')) :=
-      Spec.map (CommRingCat.ofHom
-        (Algebra.TensorProduct.map φ (AlgHom.id (invariantRing G) C')).toRingHom) with hm
-    have hmBase : m ≫ (objectSchemeBaseChange G C').hom =
-        (arrowSchemeBaseChange G C').hom := by
-      rw [hm]
-      dsimp only [objectSchemeBaseChange, arrowSchemeBaseChange, Over.mk_hom]
-      rw [← Spec.map_comp]
-      congr 1
-      ext x
-      simp
-    have hmLeft : m ≫ Spec.map (CommRingCat.ofHom
-          (Algebra.TensorProduct.includeLeft : Γ(G.objects.left, ⊤) →ₐ[invariantRing G]
-            objectRingBaseChange G C').toRingHom) =
-        Spec.map (CommRingCat.ofHom
-          (Algebra.TensorProduct.includeLeft : Γ(G.arrows.left, ⊤) →ₐ[invariantRing G]
-            arrowRingBaseChange G C').toRingHom) ≫ Spec.map k.left.appTop := by
-      rw [hm, ← Spec.map_comp, ← Spec.map_comp]
-      congr 1
-      ext x
-      simp [← hφ]
-    have hmProj : m ≫ objectsTensorProjection G C' =
-        arrowsTensorProjection G C' ≫ k.left := by
-      dsimp only [objectsTensorProjection, arrowsTensorProjection]
-      rw [← Category.assoc m, hmLeft]
-      simp only [Category.assoc, Scheme.isoSpec_inv_naturality]
-    refine hpbO.hom_ext ?_ ?_
-    · calc
-        k'.left ≫ pO = pA ≫ k.left := hk.symm
-        _ = (eA.hom ≫ arrowsTensorProjection G C') ≫ k.left :=
-          congrArg (fun z => z ≫ k.left) hAproj.symm
-        _ = (eA.hom ≫ m ≫ eO.inv) ≫ pO := by
-          simp only [Category.assoc, hOinvproj, hmProj]
-    · calc
-        k'.left ≫ bc.groupoid.objects.hom = bc.groupoid.arrows.hom := Over.w k'
-        _ = (eA.hom ≫ m ≫ eO.inv) ≫ bc.groupoid.objects.hom := by
-          simp only [Category.assoc, hOinvBase, hmBase, hAover]
   exact ⟨{
     groupoid := bc.groupoid
-    objectsIso := eO
-    arrowsIso := eA
-    objectsIso_over := hOover
-    arrowsIso_over := hAover
-    objectsProjection := pO
-    arrowsProjection := pA
-    objects_isPullback := hpbO
-    arrows_isPullback := hpbA
+    objectsIso := bc.isPullback_objects.isoIsPullback _ _ (isPullback_objectSchemeBaseChange G C')
+    arrowsIso := bc.isPullback_arrows.isoIsPullback _ _ (isPullback_arrowSchemeBaseChange G C')
+    objectsIso_over := bc.isPullback_objects.isoIsPullback_hom_snd _ _ _
+    arrowsIso_over := bc.isPullback_arrows.isoIsPullback_hom_snd _ _ _
+    objectsProjection := bc.projection.mapObjects.left
+    arrowsProjection := bc.projection.mapArrows.left
+    objects_isPullback := bc.isPullback_objects
+    arrows_isPullback := bc.isPullback_arrows
     projection_source := congrArg Over.Hom.left bc.projection.map_source
     projection_target := congrArg Over.Hom.left bc.projection.map_target
     projection_identity := congrArg Over.Hom.left bc.projection.map_identity
     projection_inverse := (congrArg Over.Hom.left bc.projection.map_inverse).symm
     composableProjection := bc.projection.composablesMap ≫ invariantBaseComposables G
-    composableProjection_fst :=
-      (Category.assoc _ _ _).trans
-        ((congrArg (bc.projection.composablesMap ≫ ·) (invariantBaseComposables_fst G)).trans
-          bc.projection.composablesMap_fst)
-    composableProjection_snd :=
-      (Category.assoc _ _ _).trans
-        ((congrArg (bc.projection.composablesMap ≫ ·) (invariantBaseComposables_snd G)).trans
-          bc.projection.composablesMap_snd)
+    composableProjection_fst := (Category.assoc _ _ _).trans
+      ((congrArg _ (invariantBaseComposables_fst G)).trans bc.projection.composablesMap_fst)
+    composableProjection_snd := (Category.assoc _ _ _).trans
+      ((congrArg _ (invariantBaseComposables_snd G)).trans bc.projection.composablesMap_snd)
     projection_comp := bc.projection.comp_left.trans (Category.assoc _ _ _).symm
-    baseRingMap_invariant := fun x =>
-      congrArg (fun k => k.hom x) (congrArg
-        (fun k => (Scheme.ΓSpecIso (.of C')).inv ≫ Scheme.Hom.appTop k)
-        ((Over.w bc.groupoid.source).trans (Over.w bc.groupoid.target).symm))
-    source_eq := tensorFormula bc.groupoid.source G.source (sourceAlgHom G) rfl
-      (congrArg Over.Hom.left bc.projection.map_source)
-    target_eq := tensorFormula bc.groupoid.target G.target (targetAlgHom G) rfl
-      (congrArg Over.Hom.left bc.projection.map_target)
-    source_isFiniteLocallyFree :=
-      MorphismProperty.IsStableUnderBaseChange.of_isPullback bc.source_isPullback
-        (show IsFiniteLocallyFree G.source.left from inferInstance)
-    target_isFiniteLocallyFree :=
-      MorphismProperty.IsStableUnderBaseChange.of_isPullback bc.target_isPullback
-        (show IsFiniteLocallyFree G.target.left from inferInstance)
-  }⟩
+    baseRingMap_invariant := fun x ↦ congrArg
+      (fun k ↦ ((Scheme.ΓSpecIso (.of C')).inv ≫ Scheme.Hom.appTop k).hom x)
+      ((Over.w bc.groupoid.source).trans (Over.w bc.groupoid.target).symm)
+    source_eq := baseChange_eq_specMap G C' bc.isPullback_objects bc.isPullback_arrows G.source
+      bc.groupoid.source (congrArg Over.Hom.left bc.projection.map_source) (sourceAlgHom G) rfl
+    target_eq := baseChange_eq_specMap G C' bc.isPullback_objects bc.isPullback_arrows G.target
+      bc.groupoid.target (congrArg Over.Hom.left bc.projection.map_target) (targetAlgHom G) rfl
+    source_isFiniteLocallyFree := MorphismProperty.of_isPullback bc.source_isPullback ‹_›
+    target_isFiniteLocallyFree := MorphismProperty.of_isPullback bc.target_isPullback ‹_› }⟩
 
 end AlgebraicGeometry.GroupoidScheme
 

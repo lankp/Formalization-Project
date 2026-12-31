@@ -2,45 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/GluedEtaleQuotientTransition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import SchemeTheory.GroupoidSchemes.QuotientSheaf.BigSitePullbackSquare
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.GluedEtaleQuotient
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
-public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheaf
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
+public import SchemeTheory.GroupoidSchemes.QuotientSheaf.BigSitePullbackSquare
 
 /-!
 # Transition morphisms between glued étale quotients
 
-Two instances of the construction of `AlgebraicGeometry.Space.GluedEtaleQuotient` — `V/R` and
-`V'/R'` — together with compatible maps `U' ⟶ U`, `W' ⟶ W` and `V' ⟶ V` induce maps
-`Q' ⟶ Q`, `R' ⟶ R` and `V'/R' ⟶ V/R`. When `W' = W ×_U U'` and `W' = W ×_V V'`, the square
-of relations over the source maps is cartesian (Stacks 07SV) and hence so is the square of
-quotient maps (Stacks 07S3): `V' = V ×_{V/R} V'/R'`.
-
-When moreover `V' ⟶ V` is affine, so is `V'/R' ⟶ V/R`.
+Let `V/R` and `V'/R'` be two glued étale quotients. Compatible morphisms `U' ⟶ U`, `W' ⟶ W` and
+`V' ⟶ V` induce a morphism `V'/R' ⟶ V/R`. If `W' = W ×_U U'` and `W' = W ×_V V'`, then
+`V' = V ×_{V/R} V'/R'`. If moreover `V' ⟶ V` is affine, then so is `V'/R' ⟶ V/R`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.kernelMap`: the induced map `Q' ⟶ Q` of kernel pairs.
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.relationMap`: the induced map `R' ⟶ R` of relations.
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.quotientHom`: the induced map `V'/R' ⟶ V/R` of
-  quotients.
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.kernelMap`: the induced map of kernel pairs
+  `Q' = W' ×_{U'} W' ⟶ Q = W ×_U W`.
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.relationMap`: the induced map of relations
+  `R' = V' ⊔_{W'} Q' ⟶ R = V ⊔_W Q`.
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.quotientHom`: the induced map of quotients
+  `V'/R' ⟶ V/R`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.qmap_quotientHom`: compatibility with the
-  quotient maps.
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.qmap_quotientHom`: the induced map of quotients
+  commutes with the quotient maps.
 * `AlgebraicGeometry.Space.GluedEtaleQuotient.isPullback_qmap_quotientHom`: the square of quotient
-  maps is cartesian when the square of relations over the source maps is.
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.isPullback_relationMap`: the square of relations
-  over the source maps is cartesian when `W' = W ×_U U'` and `W' = W ×_V V'`.
-* `AlgebraicGeometry.Space.GluedEtaleQuotient.isAffineHom_quotientHom`: the map of quotients is
-  affine when `V' ⟶ V` is.
+  maps is cartesian if the square of relations over the source maps is ([Stacks Project, Tag 07S3]).
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.isPullback_relationMap`: the square of relations over
+  the source maps is cartesian ([Stacks Project, Tag 07SV]), if `W' = W ×_U U'` and `W' = W ×_V V'`.
+* `AlgebraicGeometry.Space.GluedEtaleQuotient.isAffineHom_quotientHom`: the transition morphism of
+  quotients is affine if the transition morphism `V' ⟶ V` of charts is.
 
 ## References
 
@@ -57,24 +51,24 @@ universe u
 
 namespace AlgebraicGeometry.Space.GluedEtaleQuotient
 
-variable {B : BigFppfSite.{u}} {hZ : B.Contains (⊤_ Scheme.{u})}
-  {U U' : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
-  {W V W' V' : BigFppfOver B (⊤_ Scheme.{u}) hZ}
+variable {B : BigFppfSite.{u}}
+  {U U' : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
+  {W V W' V' : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
   (w : yoneda.obj W ⟶ U)
   (hw : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-    (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ)).presheaf w)
+    (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal)).presheaf w)
   (ι : W ⟶ V) [AlgebraicGeometry.IsOpenImmersion
-    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι)]
+    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι)]
   (w' : yoneda.obj W' ⟶ U')
   (hw' : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-    (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ)).presheaf w')
+    (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal)).presheaf w')
   (ι' : W' ⟶ V') [AlgebraicGeometry.IsOpenImmersion
-    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι')]
+    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι')]
   (u : U' ⟶ U) (ω : W' ⟶ W) (v : V' ⟶ V)
   (hwu : w' ≫ u = yoneda.map ω ≫ w) (hιv : ι' ≫ v = ω ≫ ι)
 
 include hwu in
-/-- **The induced map of kernel pairs** `Q' = W' ×_{U'} W' ⟶ Q = W ×_U W`. -/
+/-- The induced map of kernel pairs `Q' = W' ×_{U'} W' ⟶ Q = W ×_U W`. -/
 noncomputable def kernelMap : kernelObj w' hw' ⟶ kernelObj w hw :=
   hw.rep.lift' (kp₁ w' hw' ≫ ω) (kp₂ w' hw' ≫ ω) (by
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, Category.assoc,
@@ -96,19 +90,20 @@ theorem diag_kernelMap : diag w' hw' ≫ kernelMap w hw w' hw' u ω hwu = ω ≫
   apply hw.rep.hom_ext' <;> simp
 
 include hιv in
-/-- **The induced map of relations** `R' = V' ⊔_{W'} Q' ⟶ R = V ⊔_W Q`. -/
+/-- The induced map of relations `R' = V' ⊔_{W'} Q' ⟶ R = V ⊔_W Q`. -/
 noncomputable def relationMap : relationObj w' hw' ι' ⟶ relationObj w hw ι :=
   homOfScheme (pushout.desc
-    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v ≫
-      pushout.inl ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι)
-        ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (diag w hw)))
-    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (kernelMap w hw w' hw' u ω hwu) ≫
-      pushout.inr ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι)
-        ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (diag w hw)))
+    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v ≫
+      pushout.inl ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι)
+        ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (diag w hw)))
+    ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map
+      (kernelMap w hw w' hw' u ω hwu) ≫
+      pushout.inr ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι)
+        ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (diag w hw)))
     (by
       rw [← Category.assoc, ← Category.assoc,
-        ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_comp,
-        ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_comp, hιv,
+        ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_comp,
+        ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_comp, hιv,
         diag_kernelMap, Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc,
         pushout.condition]))
 
@@ -116,7 +111,7 @@ noncomputable def relationMap : relationObj w' hw' ι' ⟶ relationObj w hw ι :
 @[reassoc (attr := simp)]
 theorem inlV_relationMap :
     inlV w' hw' ι' ≫ relationMap w hw ι w' hw' ι' u ω v hwu hιv = v ≫ inlV w hw ι := by
-  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_injective
+  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_injective
   rw [Functor.map_comp, Functor.map_comp]
   simp only [relationMap, toScheme_map_homOfScheme, pushout.inl_desc]
 
@@ -125,19 +120,20 @@ theorem inlV_relationMap :
 theorem inrQ_relationMap :
     inrQ w' hw' ι' ≫ relationMap w hw ι w' hw' ι' u ω v hwu hιv =
       kernelMap w hw w' hw' u ω hwu ≫ inrQ w hw ι := by
-  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_injective
+  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_injective
   rw [Functor.map_comp, Functor.map_comp]
   simp only [relationMap, toScheme_map_homOfScheme, pushout.inr_desc]
 
-/-- Two morphisms out of the relation object agree as soon as they agree on the two charts. -/
-theorem relation_hom_ext {Z : BigFppfOver B (⊤_ Scheme.{u}) hZ} {a b : relationObj w hw ι ⟶ Z}
+/-- Two morphisms out of the relation object agree if they agree on the two charts. -/
+theorem relation_hom_ext {Z : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal}
+    {a b : relationObj w hw ι ⟶ Z}
     (hl : inlV w hw ι ≫ a = inlV w hw ι ≫ b) (hr : inrQ w hw ι ≫ a = inrQ w hw ι ≫ b) :
     a = b := by
-  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_injective
+  apply (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_injective
   apply pushout.hom_ext
-  · have := congrArg (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map hl
+  · have := congrArg (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map hl
     rwa [Functor.map_comp, Functor.map_comp, toScheme_map_homOfScheme] at this
-  · have := congrArg (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map hr
+  · have := congrArg (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map hr
     rwa [Functor.map_comp, Functor.map_comp, toScheme_map_homOfScheme] at this
 
 /-- The induced map of relations commutes with the source maps `R' ⟶ V'` and `R ⟶ V`. -/
@@ -161,8 +157,8 @@ theorem relationMap_tgt :
 /-- The relation maps commute with the source maps, in the category of schemes over the base. -/
 theorem relationMap_source :
     (Over.post B.inclusion).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv) ≫
-        (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι)).source =
-      (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι')).source ≫
+        (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι)).source =
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι')).source ≫
         (Over.post B.inclusion).map v := by
   simp only [DCAG.Groupoids.PreRelation.source, prod.lift_snd]
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, relationMap_src]
@@ -170,42 +166,46 @@ theorem relationMap_source :
 /-- The relation maps commute with the target maps, in the category of schemes over the base. -/
 theorem relationMap_target :
     (Over.post B.inclusion).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv) ≫
-        (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι)).target =
-      (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι')).target ≫
+        (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι)).target =
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι')).target ≫
         (Over.post B.inclusion).map v := by
   simp only [DCAG.Groupoids.PreRelation.target, prod.lift_fst]
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp, relationMap_tgt]
 
-/-- **The induced map of quotients** `V'/R' ⟶ V/R`, as a morphism of sheaves. -/
+/-- The induced map of quotients `V'/R' ⟶ V/R`, as a morphism of sheaves. -/
 noncomputable abbrev quotientSheafHom :=
-  DCAG.Groupoids.quotientSheafMap (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ)
-    (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι'))
-    (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))
+  DCAG.Groupoids.quotientSheafMap (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
+    (Over.post B.inclusion)
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι'))
+    (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))
     ((Over.post B.inclusion).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
     ((Over.post B.inclusion).map v) (relationMap_source w hw ι w' hw' ι' u ω v hwu hιv)
     (relationMap_target w hw ι w' hw' ι' u ω v hwu hιv)
 
-/-- **The induced map of quotients** `V'/R' ⟶ V/R`. -/
+/-- The induced map of quotients `V'/R' ⟶ V/R`. -/
 noncomputable abbrev quotientHom : quotient w' hw' ι' ⟶ quotient w hw ι :=
   (quotientSheafHom w hw ι w' hw' ι' u ω v hwu hιv).hom
 
 /-- The quotient map evaluated at a point of the site is the class of that point. -/
-theorem qmap_app {T' : BigFppfOver B (⊤_ Scheme.{u}) hZ} (f : T' ⟶ V) :
+theorem qmap_app {T' : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal} (f : T' ⟶ V) :
     (qmap w hw ι).app (op T') f =
-      (DCAG.Groupoids.toQuotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ)
-        (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))).app
+      (DCAG.Groupoids.toQuotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
+        (Over.post B.inclusion)
+          (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))).app
         (op T') ((Over.post B.inclusion).map f) := by
-  change (DCAG.Groupoids.quotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ)
-      (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))).obj.map
-        f.op ((DCAG.Groupoids.toQuotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ)
-          (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) hZ (src w hw ι)
+  change (DCAG.Groupoids.quotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
+      (Over.post B.inclusion)
+        (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))).obj.map
+        f.op ((DCAG.Groupoids.toQuotientSheaf
+          (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
+          (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι)
             (tgt w hw ι))).app (op V) (𝟙 ((Over.post B.inclusion).obj V))) = _
   exact (NatTrans.naturality_apply (DCAG.Groupoids.toQuotientSheaf
-    (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ) (Over.post B.inclusion)
-    (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))) (op f)
+    (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal) (Over.post B.inclusion)
+    (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))) (op f)
     (𝟙 ((Over.post B.inclusion).obj V))).symm
 
-/-- **The induced map of quotients commutes with the quotient maps.** -/
+/-- The induced map of quotients commutes with the quotient maps. -/
 @[reassoc]
 theorem qmap_quotientHom :
     qmap w' hw' ι' ≫ quotientHom w hw ι w' hw' ι' u ω v hwu hιv =
@@ -215,11 +215,11 @@ theorem qmap_quotientHom :
   change (quotientHom w hw ι w' hw' ι' u ω v hwu hιv).app _ ((qmap w' hw' ι').app _ (𝟙 V')) =
     (qmap w hw ι).app _ v
   rw [qmap_app, qmap_app]
-  have h := congrArg (fun m => m.app (op V') ((Over.post B.inclusion).map (𝟙 V')))
+  have h := congrArg (fun m ↦ m.app (op V') ((Over.post B.inclusion).map (𝟙 V')))
     (DCAG.Groupoids.toQuotientSheaf_comp_quotientSheafMap
-      (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ) (Over.post B.inclusion)
-      (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι'))
-      (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))
+      (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal) (Over.post B.inclusion)
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι'))
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))
       ((Over.post B.inclusion).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
       ((Over.post B.inclusion).map v) (relationMap_source w hw ι w' hw' ι' u ω v hwu hιv)
       (relationMap_target w hw ι w' hw' ι' u ω v hwu hιv))
@@ -230,50 +230,52 @@ theorem qmap_quotientHom :
 
 /-! ### The cartesian square of quotient maps -/
 
-/-- The functor of points of an object of the site, read through the inclusion into schemes over
-the base, is its Yoneda presheaf. -/
-noncomputable def pointsIso (X : BigFppfOver B (⊤_ Scheme.{u}) hZ) :
+/-- The Yoneda presheaf of an object of the site is isomorphic to its functor of points through the
+inclusion into schemes over the base. -/
+noncomputable def pointsIso (X : BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal) :
     yoneda.obj X ≅
       DCAG.Groupoids.points (Over.post B.inclusion) ((Over.post B.inclusion).obj X) :=
-  NatIso.ofComponents (fun T => Equiv.toIso
+  NatIso.ofComponents (fun T ↦ Equiv.toIso
       ((Functor.FullyFaithful.ofFullyFaithful (Over.post B.inclusion)).homEquiv
         (X := T.unop) (Y := X)))
-    (fun f => by
+    (fun f ↦ by
       ext x
       exact ((Over.post B.inclusion).map_comp f.unop x).symm)
 
-/-- The quotient map `V ⟶ V/R` is the canonical map to the quotient sheaf, precomposed with the
-identification of the Yoneda presheaf of `V` with its functor of points. -/
+/-- The quotient map `V ⟶ V/R` is the canonical map to the quotient sheaf, precomposed with
+`pointsIso`. -/
 theorem qmap_eq : qmap w hw ι = (pointsIso V).hom ≫
-    DCAG.Groupoids.toQuotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) hZ)
-      (Over.post B.inclusion) (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι)) := by
+    DCAG.Groupoids.toQuotientSheaf (BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal)
+      (Over.post B.inclusion)
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι)) := by
   ext T f
   exact qmap_app w hw ι f
 
 include hιv in
-/-- **The square of quotient maps is cartesian** as soon as the square of relations over the
-source maps is (Stacks 07S3). -/
+/-- The square of quotient maps is cartesian if the square of relations over the source maps is
+([Stacks Project, Tag 07S3]). -/
 theorem isPullback_qmap_quotientHom
     (hcart : IsPullback
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (src w' hw' ι'))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (src w hw ι))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v)) :
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map
+        (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (src w' hw' ι'))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (src w hw ι))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v)) :
     IsPullback (qmap w' hw' ι') (yoneda.map v) (quotientHom w hw ι w' hw' ι' u ω v hwu hιv)
       (qmap w hw ι) := by
-  let J := BigFppfOver.topology B (⊤_ Scheme.{u}) hZ
+  let J := BigFppfOver.topology B (⊤_ Scheme.{u}) B.contains_terminal
   let _ : B.topology.Subcanonical := BigFppfSite.subcanonical_topology B
   let _ : J.Subcanonical := inferInstance
   have hcart' : IsPullback ((Over.post B.inclusion).map
         (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
-      (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι')).source
-      (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι)).source
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι')).source
+      (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι)).source
       ((Over.post B.inclusion).map v) := by
     simp only [DCAG.Groupoids.PreRelation.source, prod.lift_snd]
     exact IsPullback.of_map_of_faithful (Over.forget _) hcart
   have h := DCAG.Groupoids.isPullback_toQuotientSheaf_of_subcanonical J (Over.post B.inclusion)
-    (relation B (⊤_ Scheme.{u}) hZ (src w' hw' ι') (tgt w' hw' ι'))
-    (relation B (⊤_ Scheme.{u}) hZ (src w hw ι) (tgt w hw ι))
+    (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w' hw' ι') (tgt w' hw' ι'))
+    (relation B (⊤_ Scheme.{u}) B.contains_terminal (src w hw ι) (tgt w hw ι))
     ((Over.post B.inclusion).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
     ((Over.post B.inclusion).map v) (relationMap_source w hw ι w' hw' ι' u ω v hwu hιv)
     (relationMap_target w hw ι w' hw' ι' u ω v hwu hιv) hcart'
@@ -291,13 +293,14 @@ theorem isPullback_qmap_quotientHom
 
 /-! ### The cartesian squares, from `W' = W ×_U U'` and `W' = W ×_V V'` -/
 
-/-- **The square of kernel pairs over the first projections is cartesian** as soon as
-`W' = W ×_U U'`, that is, `(W ×_U W) ×_W W' = W' ×_{U'} W'`. -/
+/-- The square of kernel pairs over the first projections is cartesian if `W' = W ×_U U'`, that is,
+`(W ×_U W) ×_W W' = W' ×_{U'} W'`. -/
 theorem isPullback_kernelMap (hWU : IsPullback (yoneda.map ω) w' w u) :
-    IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (kernelMap w hw w' hw' u ω hwu))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (kp₁ w' hw'))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (kp₁ w hw))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ω) := by
+    IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map
+      (kernelMap w hw w' hw' u ω hwu))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (kp₁ w' hw'))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (kp₁ w hw))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ω) := by
   have H' : IsPullback (yoneda.map (kernelMap w hw w' hw' u ω hwu) ≫ yoneda.map (kp₂ w hw))
       (yoneda.map (kp₁ w' hw')) w (yoneda.map ω ≫ w) := by
     rw [← CategoryTheory.Functor.map_comp, kernelMap_kp₂, CategoryTheory.Functor.map_comp, ← hwu]
@@ -311,25 +314,26 @@ theorem isPullback_kernelMap (hWU : IsPullback (yoneda.map ω) w' w u) :
   exact (IsPullback.of_map yoneda (kernelMap_kp₁ _ _ _ _ _ _ _) hY).map _
 
 include hιv in
-/-- **The square of relations over the source maps is cartesian** (Stacks 07SV), as soon as
+/-- The square of relations over the source maps is cartesian ([Stacks Project, Tag 07SV]), if
 `W' = W ×_U U'` and `W' = W ×_V V'`. -/
 theorem isPullback_relationMap (hWU : IsPullback (yoneda.map ω) w' w u)
-    (hWV : IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ω)
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι')
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι)
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v)) :
+    (hWV : IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ω)
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι')
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι)
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v)) :
     IsPullback
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (src w' hw' ι'))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map (src w hw ι))
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v) := by
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map
+        (relationMap w hw ι w' hw' ι' u ω v hwu hιv))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (src w' hw' ι'))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map (src w hw ι))
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v) := by
   rw [toScheme_map_homOfScheme, toScheme_map_homOfScheme]
   refine isPullback_gluedRelationSource_of_isPullback hWV
     (isPullback_kernelMap w hw w' hw' u ω hwu hWU)
-    (by rw [← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_comp, diag_kp₁,
-      (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_id])
-    (by rw [← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_comp,
-      ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map_comp, diag_kernelMap])
+    (by rw [← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_comp, diag_kp₁,
+      (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_id])
+    (by rw [← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_comp,
+      ← (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map_comp, diag_kernelMap])
     (IsPushout.of_hasPushout _ _) (IsPushout.of_hasPushout _ _)
     (GluedRelation.inl_fst _ _ _ _) (GluedRelation.inr_fst _ _ _ _)
     (GluedRelation.inl_fst _ _ _ _) (GluedRelation.inr_fst _ _ _ _) ?_ ?_
@@ -339,45 +343,48 @@ theorem isPullback_relationMap (hWU : IsPullback (yoneda.map ω) w' w u)
 /-! ### Affineness of the transition morphisms -/
 
 /-- The quotient map `V ⟶ V/R` is étale. -/
-theorem isEtale_qmap : IsEtale B (⊤_ Scheme.{u}) hZ (qmap w hw ι) :=
-  (isEtale_iff_presheaf_of_yoneda B (⊤_ Scheme.{u}) hZ _).mpr (qmap_etale w hw ι)
+theorem isEtale_qmap : IsEtale B (⊤_ Scheme.{u}) B.contains_terminal (qmap w hw ι) :=
+  (isEtale_iff_presheaf_of_yoneda B (⊤_ Scheme.{u}) B.contains_terminal _).mpr (qmap_etale w hw ι)
 
 /-- The quotient map `V ⟶ V/R` is surjective. -/
-theorem isSurjective_qmap : IsSurjective B (⊤_ Scheme.{u}) hZ (qmap w hw ι) :=
-  isSurjective_of_presheafSurjective B (⊤_ Scheme.{u}) hZ _ (qmap_surjective w hw ι)
+theorem isSurjective_qmap : IsSurjective B (⊤_ Scheme.{u}) B.contains_terminal (qmap w hw ι) :=
+  isSurjective_of_presheafSurjective B (⊤_ Scheme.{u}) B.contains_terminal _
+    (qmap_surjective w hw ι)
 
 include hιv in
-/-- **The transition morphism of quotients is affine** when the transition morphism `V' ⟶ V` of
-charts is (Stacks 03WG: the base change along the surjective étale chart `V ⟶ V/R` is
-`V' ⟶ V`). -/
+/-- The transition morphism of quotients is affine if the transition morphism `V' ⟶ V` of charts is.
+-/
 theorem isAffineHom_quotientHom (hWU : IsPullback (yoneda.map ω) w' w u)
-    (hWV : IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ω)
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι')
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map ι)
-      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v))
-    [_root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v)] :
-    IsAffineHom B (⊤_ Scheme.{u}) hZ (quotientHom w hw ι w' hw' ι' u ω v hwu hιv) := by
+    (hWV : IsPullback ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ω)
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι')
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map ι)
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v))
+    [_root_.AlgebraicGeometry.IsAffineHom
+      ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v)] :
+    IsAffineHom B (⊤_ Scheme.{u}) B.contains_terminal
+      (quotientHom w hw ι w' hw' ι' u ω v hwu hιv) := by
   have hsq := isPullback_qmap_quotientHom w hw ι w' hw' ι' u ω v hwu hιv
     (isPullback_relationMap w hw ι w' hw' ι' u ω v hwu hιv hWU hWV)
-  have hv : IsAffineHom B (⊤_ Scheme.{u}) hZ (yoneda.map v) := by
-    have := inverseImage_isStableUnderBaseChange B (⊤_ Scheme.{u}) hZ
+  have hv : IsAffineHom B (⊤_ Scheme.{u}) B.contains_terminal (yoneda.map v) := by
+    have := inverseImage_isStableUnderBaseChange B (⊤_ Scheme.{u}) B.contains_terminal
       (P := @_root_.AlgebraicGeometry.IsAffineHom.{u}) inferInstance
     apply isAffineHom_of_presheaf
     exact (MorphismProperty.relative_map_iff (F := yoneda)
       (P := MorphismProperty.inverseImage
         (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ))).mpr
-      (show _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) hZ).map v)
+        (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal))).mpr
+      (show _root_.AlgebraicGeometry.IsAffineHom
+        ((BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal).map v)
         from inferInstance)
   have hsnd : pullback.snd (quotientHom w hw ι w' hw' ι' u ω v hwu hιv) (qmap w hw ι) =
       hsq.isoPullback.inv ≫ yoneda.map v := by
     rw [IsPullback.isoPullback_inv_snd]
-  have key := (isAffineHom_tfae_of_isAlgebraicSpace B (⊤_ Scheme.{u}) hZ
+  have key := (isAffineHom_tfae_of_isAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal
     (quotientHom w hw ι w' hw' ι' u ω v hwu hιv) (isAlgebraicSpace_quotient w' hw' ι')
     (isAlgebraicSpace_quotient w hw ι)).out 4 2
   refine key.mp ⟨V, qmap w hw ι, isSurjective_qmap w hw ι, isEtale_qmap w hw ι, ?_⟩
   rw [hsnd]
-  exact isAffineHom_comp B (⊤_ Scheme.{u}) hZ _ _ (isAffineHom_of_isIso _) hv
+  exact isAffineHom_comp B (⊤_ Scheme.{u}) B.contains_terminal _ _ (isAffineHom_of_isIso _) hv
 
 end AlgebraicGeometry.Space.GluedEtaleQuotient
 

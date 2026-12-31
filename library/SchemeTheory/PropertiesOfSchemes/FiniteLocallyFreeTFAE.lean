@@ -2,52 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/FiniteLocallyFreeTFAE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.Varieties.CurveTensorEuler.Basic
+public import SchemeTheory.PropertiesOfSchemes.Stalk
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.CategoryTheory.Limits.EpiMono
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.Tactic.ENatToNat
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeLocallySurjective
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.SheavesOfModules.Flat.Stalk
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 public import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeSite
-public import Preliminaries.SheavesOfModules.LocallyFree
-public import Preliminaries.SheavesOfModules.Flat.Stalk
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.Topology.Sheaves.LocallySurjective
-public import Mathlib.Data.List.TFAE
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyFreeRank
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeLocallySurjective
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import SchemeTheory.PropertiesOfSchemes.Stalk
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Varieties.CurveTensorEuler.Basic
 
 /-!
-# Finite locally free sheaves on schemes
-
-For a quasi-coherent module on a scheme, flatness and finite presentation, finite
-local freeness, and the corresponding conditions on stalks and fibre ranks are
-equivalent.
-
-## Main definitions
-
-* `fiberRank` is the dimension of the residue-field fibre of a module
-  at a point.
+# Finite locally free modules on schemes
 
 ## Main results
 
-* `finiteLocallyFree_tfae` gives the five characterizations of a finite
-  locally free quasi-coherent module.
-
-## Implementation notes
-
-The five entries of `List.TFAE` are the conditions in the source, in order.
-The rank in the fifth entry is natural-number valued rather than integer-valued;
-the source assumes finite type there, so all its values are finite nonnegative
-integers. Local constancy is unchanged by the embedding into the integers.
+* `DCAG.FiniteLocallyFree.ModuleTFAE.finiteLocallyFree_tfae`: for a quasi-coherent module on a
+  scheme, being flat and finitely presented, being finitely presented with free stalks, being finite
+  locally free, and being of finite type with free stalks and locally constant fibre rank are
+  equivalent ([Stacks, Tag 05P2]).
 
 ## References
 
@@ -67,18 +55,19 @@ universe u v w
 
 namespace DCAG.FiniteLocallyFree.ModuleTFAE
 
-/-- A local generator family covers every point of the base. -/
+/-- The opens of a family of local generators cover the space. -/
 private theorem exists_mem_localGeneratorsData {X : Scheme.{u}} {F : X.Modules}
     (q : F.LocalGeneratorsData.{u}) (x : X) : ∃ i, x ∈ q.X i :=
   ((Opens.coversTop_iff X q.X).mp q.coversTop).exists_mem x
 
-/-- An isomorphism `F|_U ≅ free I` in the over-category gives one on the restriction. -/
+/-- A module that is free over the localized site `Over U` is free on the open subscheme `U`. -/
 private theorem nonempty_restrict_iso_free {X : Scheme.{u}} (F : X.Modules) (U : X.Opens)
     {I : Type u} (e : F.over U ≅ SheafOfModules.free I) :
     Nonempty (F.restrict U.ι ≅ SheafOfModules.free I) :=
   ⟨((Scheme.Modules.overFunctorEquiv U).app F).symm ≪≫
     (Scheme.Modules.overEquiv U).functor.mapIso e ≪≫ (DCAG.Modules.freeOverEquivIso U I).symm⟩
 
+/-- A module with local generators that are bases is locally free. -/
 private theorem localGeneratorsData_to_pointwiseLocallyFree
     {X : Scheme.{u}} (F : X.Modules) (q : F.LocalGeneratorsData.{u})
     (hq : q.IsLocallyFreeData) : F.IsLocallyFree := by
@@ -88,6 +77,7 @@ private theorem localGeneratorsData_to_pointwiseLocallyFree
   exact ⟨q.X i, hxi, (q.generators i).I,
     nonempty_restrict_iso_free F _ (asIso (q.generators i).π).symm⟩
 
+/-- A module with finite local generators that are bases is finitely presented. -/
 private theorem finitePresentation_of_finiteLocallyFreeData
     {X : Scheme.{u}} (F : X.Modules) (q : F.LocalGeneratorsData.{u})
     (hq : q.IsLocallyFreeData) (hfinite : q.IsFiniteType) :
@@ -107,6 +97,7 @@ private theorem finitePresentation_of_finiteLocallyFreeData
       exact Finite.of_equiv Empty Equiv.ulift.symm
     exact ⟨hrel⟩
 
+/-- Local generators that are bases give trivializations. -/
 private noncomputable def localGeneratorsTrivialization
     {X : Scheme.{u}} (F : X.Modules)
     (q : F.LocalGeneratorsData.{u}) (hq : q.IsLocallyFreeData) (i : q.I) :
@@ -125,104 +116,78 @@ private noncomputable def localGeneratorsTrivialization
   exact (eFree ≪≫ E.functor.mapIso e ≪≫
     LocallyFreeRank.restrictModIsoOver X.toTopCat U R F).symm
 
+/-- The action of the local ring at `x` on the stalk of a module. -/
+private instance instModuleStalk {X : Scheme.{u}} (F : X.Modules) (x : X) :
+    Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
+  PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+    (R := X.presheaf) F.val x
 
-private lemma finite_stalk_of_finiteType
-    {Y : TopCat.{u}} (R : Sheaf (Opens.grothendieckTopology Y) CommRingCat.{u})
-    (F : SheafOfModules.{u} ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R))
-    [F.IsFiniteType] (x : Y) :
-    letI : Module (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-        ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier F.val x
-    Module.Finite (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-        ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x)
-      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) := by
-  let : Module (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-      ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x)
-      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier F.val x
-  obtain ⟨σ, hσ⟩ := SheafOfModules.IsFiniteType.exists_localGeneratorsData F
-  obtain ⟨U₀, _, ⟨i, ⟨g₀⟩⟩, hxU₀⟩ := σ.coversTop ⊤ x (by trivial)
-  let V := σ.X i
-  have hxV : x ∈ V := (leOfHom g₀) hxU₀
-  let gs := σ.generators i
-  have : Finite gs.I := (hσ.isFiniteType i).finite
-  let : Fintype gs.I := Fintype.ofFinite _
-  let s (j : gs.I) : ↑(TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-    TopCat.Presheaf.germ F.val.presheaf V x hxV
-      ((gs.s j).val (op (Over.mk (𝟙 V))))
-  let S := Submodule.span
-    (TopCat.Presheaf.stalk (C := CommRingCat.{u})
-      ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x) (Set.range s)
-  have hS : S = ⊤ := by
-    apply top_unique
-    intro m _
-    obtain ⟨U, hUV, hxU, t, ht⟩ :=
-      TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hxV
-    have := SheafOfModules.isLocallySurjective_toSheaf_of_epi gs.π
-    have hmem := Presheaf.imageSieve_mem ((Opens.grothendieckTopology Y).over V)
-      ((SheafOfModules.toSheaf _).map gs.π).hom (U := op (Over.mk (homOfLE hUV))) t
-    rw [GrothendieckTopology.mem_over_iff] at hmem
-    obtain ⟨W, f, ⟨Z, g, h, ⟨a, ha⟩, hf⟩, hxW⟩ := hmem x hxU
-    have hWU : W ≤ U := leOfHom f
-    let Wo : Over V := Over.mk (homOfLE (le_trans hWU hUV))
-    let k : Wo ⟶ Z := Over.homMk h (Subsingleton.elim _ _)
-    let a' := (SheafOfModules.free (R :=
-      ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R).over V)
-      gs.I).val.presheaf.map k.op a
-    have hbase : ∀ u : ToType (F.val.presheaf.obj (op U)),
-        F.val.presheaf.map h.op (F.val.presheaf.map ((Over.forget V).map g).op u)
-          = F.val.presheaf.map f.op u := by
-      intro u
-      rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, hf]
-    have key : gs.π.val.app (op Wo) a' = F.val.presheaf.map f.op t := by
-      have hn := congrArg (fun q => q a)
-        (((SheafOfModules.toSheaf _).map gs.π).hom.naturality k.op)
-      dsimp only [ConcreteCategory.comp_apply] at hn
-      exact hn.trans
-        ((congrArg (fun b => (F.over V).val.presheaf.map k.op b) ha).trans (hbase t))
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp
-      (SheafOfModules.free_image_mem_span gs.s (op Wo) a')
-    have hm : TopCat.Presheaf.germ F.val.presheaf W x hxW
-        (F.val.presheaf.map f.op t) = m := by
-      rw [TopCat.Presheaf.germ_res_apply]
-      exact ht
-    let e (j : gs.I) : ↑(((sheafCompose (Opens.grothendieckTopology Y)
-      (forget₂ CommRingCat RingCat.{u})).obj R).obj.obj (op W)) := c j
-    let τ (j : gs.I) : ↑(F.val.obj (op W)) := (gs.s j).val (op Wo)
-    have hjg : ∀ j : gs.I, TopCat.Presheaf.germ F.val.presheaf W x hxW (τ j) = s j := by
-      intro j
-      change TopCat.Presheaf.germ F.val.presheaf W x hxW ((gs.s j).val (op Wo)) = s j
-      have hj := PresheafOfModules.sections_property (gs.s j)
-        (Over.homMk (homOfLE (le_trans hWU hUV)) : Wo ⟶ Over.mk (𝟙 V)).op
-      rw [← hj]
-      exact TopCat.Presheaf.germ_res_apply _ _ _ _ _
-    have hc' : (∑ j : gs.I, e j • τ j) = F.val.presheaf.map f.op t := hc.trans key
-    have hgs : ∀ j : gs.I, TopCat.Presheaf.germ F.val.presheaf W x hxW (e j • τ j)
-        = @SMul.smul
-            ↑(TopCat.Presheaf.stalk (C := CommRingCat.{u})
-              ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x)
-            ↑(TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) _
-            (TopCat.Presheaf.germ (C := CommRingCat.{u})
-              ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) W x hxW (e j))
-            (TopCat.Presheaf.germ F.val.presheaf W x hxW (τ j)) := fun j =>
-      PresheafOfModules.germ_smul F.val x W hxW (e j) (τ j)
-    have hmsum : m = ∑ j : gs.I, @SMul.smul
-        ↑(TopCat.Presheaf.stalk (C := CommRingCat.{u})
-          ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) x)
-        ↑(TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) _
-        (TopCat.Presheaf.germ (C := CommRingCat.{u})
-          ((sheafToPresheaf (Opens.grothendieckTopology Y) CommRingCat).obj R) W x hxW (e j))
-        (TopCat.Presheaf.germ F.val.presheaf W x hxW (τ j)) :=
-      hm.symm.trans
-        ((congrArg (fun z => TopCat.Presheaf.germ F.val.presheaf W x hxW z) hc'.symm).trans
-          ((map_sum _ _ _).trans (Finset.sum_congr rfl fun j _ => hgs j)))
-    rw [hmsum]
-    refine S.sum_mem fun j _ => S.smul_mem _ ?_
-    rw [hjg j]
-    exact Submodule.subset_span ⟨j, rfl⟩
-  exact ⟨hS ▸ Submodule.fg_span (Set.finite_range s)⟩
+/-- Germs are compatible with the action of the sections of the structure sheaf. -/
+private lemma germ_smul_section {X : Scheme.{u}} (F : X.Modules)
+    (x : X) (U : X.Opens) (hx : x ∈ U) (r : X.ringCatSheaf.obj.obj (op U))
+    (m : F.val.obj (op U)) :
+    TopCat.Presheaf.germ F.val.presheaf U x hx (r • m) =
+      X.presheaf.germ U x hx r • TopCat.Presheaf.germ F.val.presheaf U x hx m :=
+  PresheafOfModules.germ_smul (R := X.presheaf) F.val x U hx r m
 
+/-- The germ of a restriction is the germ of the section. -/
+private lemma germ_map_section {X : Scheme.{u}} (F : X.Modules)
+    {U V : X.Opens} (f : U ⟶ V) (x : X) (hx : x ∈ U) (s : F.val.obj (op V)) :
+    TopCat.Presheaf.germ F.val.presheaf U x hx (F.val.map f.op s) =
+      TopCat.Presheaf.germ F.val.presheaf V x (leOfHom f hx) s :=
+  TopCat.Presheaf.germ_res_apply F.val.presheaf f x hx s
+
+/-- The germ of a multiple of a restriction is the multiple of the germ. -/
+private lemma germ_smul_map_section {X : Scheme.{u}} (F : X.Modules)
+    {U V : X.Opens} (f : U ⟶ V) (x : X) (hx : x ∈ U) (r : X.ringCatSheaf.obj.obj (op U))
+    (s : F.val.obj (op V)) :
+    TopCat.Presheaf.germ F.val.presheaf U x hx (r • F.val.map f.op s) =
+      X.presheaf.germ U x hx r •
+        TopCat.Presheaf.germ F.val.presheaf V x (leOfHom f hx) s :=
+  (germ_smul_section F x U hx r _).trans
+    (congrArg _ (germ_map_section F f x hx s))
+
+/-- Restricting a section twice is restricting it once. -/
+private lemma val_map_comp_apply {X : Scheme.{u}} (F : X.Modules) {U V W : X.Opens}
+    (f : W ⟶ V) (g : V ⟶ U) (s : F.val.obj (op U)) :
+    F.val.presheaf.map f.op (F.val.presheaf.map g.op s)
+      = F.val.presheaf.map (f ≫ g).op s := by
+  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
+
+/-- Sections that generate a module locally on an open generate its stalks at the points of the
+open. -/
+private lemma span_germs_of_local_generators {X : Scheme.{u}} (F : X.Modules)
+    {J : Type u} [Fintype J] {V : X.Opens} (t : J → F.val.obj (op V))
+    (ht : DCAG.SheafOfModules.LocallySurjective.LocalLinComb (X := X.toRingedSpace) V t)
+    (y : X) (hy : y ∈ V) :
+    Submodule.span (X.presheaf.stalk y)
+      (Set.range fun j ↦ TopCat.Presheaf.germ F.val.presheaf V y hy (t j)) = ⊤ := by
+  refine Submodule.eq_top_iff'.mpr fun m ↦ ?_
+  obtain ⟨U, hUV, hyU, s, hs⟩ := TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hy
+  obtain ⟨W, hWU, hyW, c, hc⟩ := ht U hUV s y hyU
+  have hm : m = ∑ j : J, X.presheaf.germ W y hyW (c j) •
+      TopCat.Presheaf.germ F.val.presheaf V y hy (t j) := by
+    refine hs.symm.trans ?_
+    refine (TopCat.Presheaf.germ_res_apply F.val.presheaf (homOfLE hWU) y hyW s).symm.trans ?_
+    refine (congrArg (fun z ↦ TopCat.Presheaf.germ F.val.presheaf W y hyW z) hc).trans ?_
+    refine (map_sum _ _ _).trans ?_
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    exact germ_smul_map_section F (homOfLE (le_trans hWU hUV)) y hyW (c j) (t j)
+  rw [hm]
+  exact Submodule.sum_mem _ fun j _ ↦
+    Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+
+/-- The stalks of a module of finite type are finite. -/
+private lemma finite_stalk_of_finiteType {X : Scheme.{u}} (F : X.Modules) [F.IsFiniteType]
+    (x : X) :
+    Module.Finite (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) := by
+  obtain ⟨V, hxV, J, hJ, t, ht⟩ :=
+    DCAG.SheafOfModules.LocallySurjective.exists_local_generators
+      (X := X.toRingedSpace) (F := F) inferInstance x
+  let := hJ
+  exact ⟨span_germs_of_local_generators F t ht x hxV ▸ Submodule.fg_span (Set.finite_range _)⟩
+
+/-- The generating sections given by an isomorphism with a free module are a basis. -/
 theorem isIso_generatingSections_equivOfIso
     {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
@@ -236,7 +201,8 @@ theorem isIso_generatingSections_equivOfIso
   change IsIso (𝟙 (SheafOfModules.free I) ≫ e.hom)
   simpa only [Category.id_comp] using e.isIso_hom
 
-public noncomputable def localGeneratorsDataOfTrivializations
+/-- The local generators given by trivializations of a module near every point. -/
+noncomputable def localGeneratorsDataOfTrivializations
     {X : Scheme.{u}} (F : X.Modules) (U : X → X.Opens)
     (hU : ∀ x, x ∈ U x) (I : X → Type u)
     (e : ∀ x, Nonempty (F.restrict (U x).ι ≅ SheafOfModules.free (I x))) :
@@ -248,7 +214,7 @@ public noncomputable def localGeneratorsDataOfTrivializations
     intro x _
     simp only [TopologicalSpace.Opens.mem_iSup]
     exact ⟨x, hU x⟩
-  generators := fun x => by
+  generators := fun x ↦ by
     let G := (Scheme.Modules.overEquiv (U x)).functor
     let eFree := DCAG.Modules.freeOverEquivIso (U x) (I x)
     let eOver : SheafOfModules.free (I x) ≅ F.over (U x) :=
@@ -256,7 +222,8 @@ public noncomputable def localGeneratorsDataOfTrivializations
         ((Scheme.Modules.overFunctorEquiv (U x)).app F).symm)
     exact (SheafOfModules.free.generatingSections (I x)).equivOfIso eOver }
 
-public theorem localGeneratorsDataOfTrivializations_isLocallyFreeData
+/-- The local generators given by trivializations are local bases. -/
+theorem localGeneratorsDataOfTrivializations_isLocallyFreeData
     {X : Scheme.{u}} (F : X.Modules) (U : X → X.Opens)
     (hU : ∀ x, x ∈ U x) (I : X → Type u)
     (e : ∀ x, Nonempty (F.restrict (U x).ι ≅ SheafOfModules.free (I x))) :
@@ -284,6 +251,8 @@ private theorem isLocallyFree_iff_pointwiseLocallyFree
       ⟨localGeneratorsDataOfTrivializations F U hU I e,
         localGeneratorsDataOfTrivializations_isLocallyFreeData F U hU I e⟩
 
+/-- On germs, the actions of the stalk of the presheaf of commutative rings and of the stalk of the
+underlying presheaf of rings agree. -/
 private theorem comm_smul_germ_at_stalk
     {V : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} V)
     (M : PresheafOfModules (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
@@ -296,6 +265,8 @@ private theorem comm_smul_germ_at_stalk
   rw [← PresheafOfModules.germ_smul M x U hx r m]
   exact PresheafOfModules.germ_ringCat_smul M x U hx r m
 
+/-- The stalk of the presheaf of rings underlying a presheaf of commutative rings is the stalk of
+the latter. -/
 private noncomputable def commStalkRingEquivU
     {V : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} V) (x : V) :
     TopCat.Presheaf.stalk (C := RingCat.{u})
@@ -304,6 +275,7 @@ private noncomputable def commStalkRingEquivU
   (preservesColimitIso (forget₂ CommRingCat.{u} RingCat.{u})
     ((OpenNhds.inclusion x).op ⋙ R)).symm.ringCatIsoToRingEquiv
 
+/-- The isomorphism `commStalkRingEquivU` is compatible with germs. -/
 private theorem commStalkRingEquivU_germ
     {V : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} V) (x : V)
     (U : Opens V) (hx : x ∈ U) (r : R.obj (op U)) :
@@ -312,8 +284,9 @@ private theorem commStalkRingEquivU_germ
         (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}) U x hx r) = R.germ U x hx r := by
   have h := ι_preservesColimitIso_inv (forget₂ CommRingCat.{u} RingCat.{u})
     ((OpenNhds.inclusion x).op ⋙ R) (op ⟨U, hx⟩)
-  exact congrArg (fun φ => (ConcreteCategory.hom φ) r) h
+  exact congrArg (fun φ ↦ (ConcreteCategory.hom φ) r) h
 
+/-- The actions of the two stalks on the stalk of a module agree. -/
 private theorem comm_smul_eq_at_stalk
     {V : TopCat.{u}} (R : TopCat.Presheaf CommRingCat.{u} V) (x : V)
     (M : PresheafOfModules (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
@@ -340,16 +313,12 @@ private theorem comm_smul_eq_at_stalk
   rw [← hr', ← hm', commStalkRingEquivU_germ]
   exact comm_smul_germ_at_stalk R M (U₁ ⊓ U₂) x hmem _ _
 
-/-- The index type of `localGeneratorsTrivialization` is the generating family it was built
-from. Isolated as its own declaration because the projection unfolds a tactic-built
-structure through the scheme-to-ringed-space restriction diagram. -/
+/-- The index type of `localGeneratorsTrivialization` is that of the local generators. -/
 private lemma localGeneratorsTrivialization_ι {X : Scheme.{u}} (F : X.Modules)
     (q : F.LocalGeneratorsData.{u}) (hq : q.IsLocallyFreeData) (i : q.I) :
     (localGeneratorsTrivialization F q hq i).ι = (q.generators i).I := rfl
 
-/-- The stalk of a trivialised sheaf at a point of the trivialising open has a basis indexed
-by any type identified with the index type of the trivialisation. The trivialisation is a
-variable here so that nothing has to be unfolded. -/
+/-- A trivialization on an open gives bases of the stalks at its points. -/
 private lemma nonempty_stalk_basis_of {X : Scheme.{u}} (F : X.Modules)
     {U : X.Opens} (x : X) (hxU : x ∈ U) (ι : Type u)
     (t : LocallyFreeRank.Trivialization X.toTopCat
@@ -361,8 +330,7 @@ private lemma nonempty_stalk_basis_of {X : Scheme.{u}} (F : X.Modules)
   subst hι
   exact ⟨Finsupp.basisSingleOne.map a.symm⟩
 
-/-- A trivialised sheaf of finite type has a finite index set on the trivialising open. The
-trivialisation is a variable so that the instance work is done with nothing to unfold. -/
+/-- The index type of a trivialization of a module of finite type on a nonempty open is finite. -/
 private lemma finite_generators_of_trivialization {X : Scheme.{u}} (F : X.Modules)
     [F.IsFiniteType] {U : X.Opens} (x : X) (hxU : x ∈ U) (ι : Type u)
     (t : LocallyFreeRank.Trivialization X.toTopCat
@@ -371,16 +339,18 @@ private lemma finite_generators_of_trivialization {X : Scheme.{u}} (F : X.Module
   let : IsLocalRing (ToType (X.presheaf.stalk x)) := X.isLocalRing x
   let : Module.Finite (ToType (X.presheaf.stalk x))
       (ToType (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)) :=
-    finite_stalk_of_finiteType X.sheaf F x
+    finite_stalk_of_finiteType F x
   obtain ⟨b⟩ := nonempty_stalk_basis_of F x hxU ι t hι
   exact Module.Finite.finite_basis b
 
+/-- Local generators of a module of finite type that are bases on a nonempty open are finite. -/
 private lemma finite_generators_of_locallyFree {X : Scheme.{u}} (F : X.Modules)
     [F.IsFiniteType] (q : F.LocalGeneratorsData.{u}) (hq : q.IsLocallyFreeData)
     (i : q.I) (x : X) (hxi : x ∈ q.X i) : Finite (q.generators i).I :=
   finite_generators_of_trivialization F x hxi (q.generators i).I
     (localGeneratorsTrivialization F q hq i) (localGeneratorsTrivialization_ι F q hq i)
 
+/-- A locally free module of finite type is finite locally free. -/
 private theorem finiteLocallyFree_of_locallyFree_finiteType
     {X : Scheme.{u}} (F : X.Modules) (hfree : F.IsLocallyFree)
     [F.IsFiniteType] :
@@ -393,11 +363,12 @@ private theorem finiteLocallyFree_of_locallyFree_finiteType
   have hq : q.IsLocallyFreeData :=
     localGeneratorsDataOfTrivializations_isLocallyFreeData F U hU I e
   have hfinite : q.IsFiniteType :=
-    { isFiniteType := fun i => ⟨finite_generators_of_locallyFree F q hq i i (hU i)⟩ }
+    { isFiniteType := fun i ↦ ⟨finite_generators_of_locallyFree F q hq i i (hU i)⟩ }
   exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
     (C := TopologicalSpace.Opens X) (J := Opens.grothendieckTopology X)
     (R := X.ringCatSheaf) (M := F) ⟨q, hq, hfinite⟩
 
+/-- The stalks of a module with local bases are free. -/
 theorem finiteLocallyFreeData_stalkFree
     {X : Scheme.{u}} (F : X.Modules) (q : F.LocalGeneratorsData.{u})
     (hq : q.IsLocallyFreeData) (x : X) :
@@ -416,9 +387,10 @@ theorem finiteLocallyFreeData_stalkFree
   let b : Module.Basis t.ι k (t.ι →₀ k) := Finsupp.basisSingleOne
   exact Module.Free.of_basis (b.map e.symm)
 
+/-- A module with local generators that are bases is flat. -/
 private theorem finiteLocallyFreeData_flat
     {X : Scheme.{u}} (F : X.Modules) (q : F.LocalGeneratorsData.{u})
-    (hq : q.IsLocallyFreeData) [F.IsQuasicoherent] :
+    (hq : q.IsLocallyFreeData) :
     AlgebraicGeometry.SheafOfModules.IsFlat (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) F := by
   apply (AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat X.sheaf F).2
@@ -434,7 +406,7 @@ private theorem finiteLocallyFreeData_flat
   change Module.Flat R M
   exact Module.Flat.of_free
 
-/-- The fibre rank at `x` is the cardinality of any basis of the stalk at `x`. -/
+/-- The fibre rank at `x` is the cardinality of a basis of the stalk at `x`. -/
 private theorem fiberRank_eq_card_of_basis {X : Scheme.{u}} (F : X.Modules) (x : X)
     {ι : Type u} [Finite ι]
     (b : Module.Basis ι (ToType (X.presheaf.stalk x))
@@ -449,8 +421,8 @@ private theorem fiberRank_eq_card_of_basis {X : Scheme.{u}} (F : X.Modules) (x :
   rw [Nat.card_eq_fintype_card]
   exact Module.finrank_eq_card_basis (b.baseChange (X.residueField x))
 
-/-- The fibre rank of a trivialised sheaf at a point of the trivialising open is the size of
-the index set. The trivialisation is a variable so that nothing has to be unfolded. -/
+/-- The fibre rank at a point of an open is the cardinality of the index type of a trivialization on
+it. -/
 private theorem fiberRank_eq_card_of_trivializationAux {X : Scheme.{u}} (F : X.Modules)
     {U : X.Opens} (x : X) (hxU : x ∈ U) (ι : Type u) [Finite ι]
     (t : LocallyFreeRank.Trivialization X.toTopCat
@@ -459,7 +431,9 @@ private theorem fiberRank_eq_card_of_trivializationAux {X : Scheme.{u}} (F : X.M
   obtain ⟨bF⟩ := nonempty_stalk_basis_of F x hxU ι t hι
   exact fiberRank_eq_card_of_basis F x bF
 
-public theorem fiberRank_eq_card_of_trivialization
+/-- The fibre rank of a module with local bases at a point `x` is the number of elements of a finite
+basis on an open that contains `x`. -/
+theorem fiberRank_eq_card_of_trivialization
     {X : Scheme.{u}} (F : X.Modules) (q : F.LocalGeneratorsData.{u})
     (hq : q.IsLocallyFreeData) (i : q.I) (x : X) (hxi : x ∈ q.X i)
     [Finite (q.generators i).I] :
@@ -469,6 +443,7 @@ public theorem fiberRank_eq_card_of_trivialization
 
 section
 
+/-- Finitely many germs at a point are the germs of sections over one open neighbourhood. -/
 private lemma finite_germ_lifts {C : Type v} [Category.{u} C] [HasColimits C]
     {FC : C → C → Type*} {CC : C → Type u}
     [∀ A B, FunLike (FC A B) (CC A) (CC B)] [ConcreteCategory C FC]
@@ -479,70 +454,30 @@ private lemma finite_germ_lifts {C : Type v} [Category.{u} C] [HasColimits C]
       (s : I → ToType (G.obj (op U))),
       ∀ i, (ConcreteCategory.hom (G.germ U x hxU)) (s i) = m i := by
   classical
-  choose U hU s hs using fun i => G.exists_germ_eq (m i)
+  choose U hU s hs using fun i ↦ G.exists_germ_eq (m i)
   let W := V ⊓ ⨅ i, U i
   have hxW : x ∈ W := ⟨hxV, by
     rw [Opens.coe_iInf]; exact Set.mem_iInter.mpr hU⟩
   have hWU (i : I) : W ≤ U i := inf_le_right.trans (iInf_le U i)
   refine ⟨W, inf_le_left, hxW,
-    fun i => (ConcreteCategory.hom (G.map (homOfLE (hWU i)).op)) (s i), ?_⟩
+    fun i ↦ (ConcreteCategory.hom (G.map (homOfLE (hWU i)).op)) (s i), ?_⟩
   intro i
   rw [TopCat.Presheaf.germ_res_apply]
   exact hs i
 
-private lemma germ_smul_section {X : Scheme.{u}} (F : X.Modules)
-    (x : X) (U : X.Opens) (hx : x ∈ U) (r : X.ringCatSheaf.obj.obj (op U))
-    (m : F.val.obj (op U)) :
-    letI : Module (X.presheaf.stalk x)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-    TopCat.Presheaf.germ F.val.presheaf U x hx (r • m) =
-      X.presheaf.germ U x hx r • TopCat.Presheaf.germ F.val.presheaf U x hx m :=
-  PresheafOfModules.germ_smul (R := X.presheaf) F.val x U hx r m
-
-private lemma germ_map_section {X : Scheme.{u}} (F : X.Modules)
-    {U V : X.Opens} (f : U ⟶ V) (x : X) (hx : x ∈ U) (s : F.val.obj (op V)) :
-    TopCat.Presheaf.germ F.val.presheaf U x hx (F.val.map f.op s) =
-      TopCat.Presheaf.germ F.val.presheaf V x (leOfHom f hx) s :=
-  TopCat.Presheaf.germ_res_apply F.val.presheaf f x hx s
-
-private lemma germ_smul_map_section {X : Scheme.{u}} (F : X.Modules)
-    {U V : X.Opens} (f : U ⟶ V) (x : X) (hx : x ∈ U) (r : X.ringCatSheaf.obj.obj (op U))
-    (s : F.val.obj (op V)) :
-    letI : Module (X.presheaf.stalk x)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-    TopCat.Presheaf.germ F.val.presheaf U x hx (r • F.val.map f.op s) =
-      X.presheaf.germ U x hx r •
-        TopCat.Presheaf.germ F.val.presheaf V x (leOfHom f hx) s :=
-  (germ_smul_section F x U hx r _).trans
-    (congrArg _ (germ_map_section F f x hx s))
-
-private lemma val_map_comp_apply {X : Scheme.{u}} (F : X.Modules) {U V W : X.Opens}
-    (f : W ⟶ V) (g : V ⟶ U) (s : F.val.obj (op U)) :
-    F.val.presheaf.map f.op (F.val.presheaf.map g.op s)
-      = F.val.presheaf.map (f ≫ g).op s := by
-  rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
-
+/-- If the germ of a section at `x` is a combination of the germs of sections `s i`, then the
+section is a combination of them near `x`. -/
 private lemma exists_combination_of_germ_mem_span {X : Scheme.{u}} (F : X.Modules)
     {I : Type u} [Fintype I] {V U : X.Opens} (s : I → F.val.obj (op V))
     (t : F.val.obj (op U)) (x : X) (hxV : x ∈ V) (hxU : x ∈ U)
     (h :
-      letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
       TopCat.Presheaf.germ F.val.presheaf U x hxU t ∈ Submodule.span (X.presheaf.stalk x)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf V x hxV (s i))) :
+        (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf V x hxV (s i))) :
     ∃ (W : X.Opens) (hWU : W ≤ U) (hWV : W ≤ V), x ∈ W ∧
       ∃ c : I → X.ringCatSheaf.obj.obj (op W),
         F.val.map (homOfLE hWU).op t =
           ∑ i, @HSMul.hSMul ↑(X.ringCatSheaf.obj.obj (op W)) ↑(F.val.obj (op W))
             ↑(F.val.obj (op W)) _ (c i) (F.val.map (homOfLE hWV).op (s i)) := by
-  let : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-    (R := X.presheaf) F.val x
   obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp h
   obtain ⟨W, hW, hxW, a, ha⟩ := finite_germ_lifts X.presheaf x c
     (V := U ⊓ V) ⟨hxU, hxV⟩
@@ -557,105 +492,66 @@ private lemma exists_combination_of_germ_mem_span {X : Scheme.{u}} (F : X.Module
     rw [ha' i]
   have hz : TopCat.Presheaf.germ F.val.presheaf W x hxW (∑ i, aW i • sW i) =
       TopCat.Presheaf.germ F.val.presheaf U x hxU t :=
-    (map_sum _ _ _).trans ((Finset.sum_congr rfl fun i _ => hterm i).trans hc)
+    (map_sum _ _ _).trans ((Finset.sum_congr rfl fun i _ ↦ hterm i).trans hc)
   obtain ⟨W', hxW', f, g, heq⟩ := TopCat.Presheaf.germ_eq F.val.presheaf x hxW hxU
     (∑ i, aW i • sW i) t hz
   refine ⟨W', leOfHom g, (leOfHom f).trans hWV, hxW',
-    fun i => X.ringCatSheaf.obj.map f.op (aW i), ?_⟩
-  refine (congrArg (fun q : W' ⟶ U => F.val.presheaf.map q.op t)
+    fun i ↦ X.ringCatSheaf.obj.map f.op (aW i), ?_⟩
+  refine (congrArg (fun q : W' ⟶ U ↦ F.val.presheaf.map q.op t)
     (Subsingleton.elim (homOfLE (leOfHom g)) g)).trans ?_
   refine heq.symm.trans ?_
   refine (map_sum _ _ _).trans ?_
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   refine (PresheafOfModules.map_smul F.val f.op (aW i) (sW i)).trans ?_
-  refine congrArg (fun w : ↑(F.val.obj (op W')) =>
+  refine congrArg (fun w : ↑(F.val.obj (op W')) ↦
     X.ringCatSheaf.obj.map f.op (aW i) • w) ?_
   refine (val_map_comp_apply F f (homOfLE hWV) (s i)).trans ?_
-  exact congrArg (fun q : W' ⟶ V => F.val.presheaf.map q.op (s i))
+  exact congrArg (fun q : W' ⟶ V ↦ F.val.presheaf.map q.op (s i))
     (Subsingleton.elim (f ≫ homOfLE hWV) (homOfLE ((leOfHom f).trans hWV)))
 
-private lemma span_germs_of_local_generators {X : Scheme.{u}} (F : X.Modules)
-    {J : Type u} [Fintype J] {V : X.Opens} (t : J → F.val.obj (op V))
-    (ht : DCAG.SheafOfModules.LocallySurjective.LocalLinComb (X := X.toRingedSpace) V t)
-    (y : X) (hy : y ∈ V) :
-    letI : Module (X.presheaf.stalk y) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) F.val y
-    Submodule.span (X.presheaf.stalk y)
-      (Set.range fun j => TopCat.Presheaf.germ F.val.presheaf V y hy (t j)) = ⊤ := by
-  let : Module (X.presheaf.stalk y) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-    (R := X.presheaf) F.val y
-  refine Submodule.eq_top_iff'.mpr fun m => ?_
-  obtain ⟨U, hUV, hyU, s, hs⟩ := TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hy
-  obtain ⟨W, hWU, hyW, c, hc⟩ := ht U hUV s y hyU
-  have hm : m = ∑ j : J, X.presheaf.germ W y hyW (c j) •
-      TopCat.Presheaf.germ F.val.presheaf V y hy (t j) := by
-    refine hs.symm.trans ?_
-    refine (TopCat.Presheaf.germ_res_apply F.val.presheaf (homOfLE hWU) y hyW s).symm.trans ?_
-    refine (congrArg (fun z => TopCat.Presheaf.germ F.val.presheaf W y hyW z) hc).trans ?_
-    refine (map_sum _ _ _).trans ?_
-    refine Finset.sum_congr rfl fun j _ => ?_
-    exact germ_smul_map_section F (homOfLE (le_trans hWU hUV)) y hyW (c j) (t j)
-  rw [hm]
-  exact Submodule.sum_mem _ fun j _ =>
-    Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
+/-- If a section `t` is a combination of restrictions of sections `s i`, then its germs are
+combinations of the germs of the `s i`. -/
+private lemma germ_mem_span_of_eq_sum {X : Scheme.{u}} (F : X.Modules) {I : Type u} [Fintype I]
+    {U V W : X.Opens} (hWU : W ≤ U) (hWV : W ≤ V) (s : I → F.val.obj (op U))
+    (t : F.val.obj (op V)) (c : I → X.ringCatSheaf.obj.obj (op W))
+    (hc : F.val.map (homOfLE hWV).op t = ∑ i, @HSMul.hSMul ↑(X.ringCatSheaf.obj.obj (op W))
+      ↑(F.val.obj (op W)) ↑(F.val.obj (op W)) _ (c i) (F.val.map (homOfLE hWU).op (s i)))
+    (y : X) (hy : y ∈ W) :
+    TopCat.Presheaf.germ F.val.presheaf V y (hWV hy) t ∈ Submodule.span (X.presheaf.stalk y)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf U y (hWU hy) (s i)) := by
+  rw [← germ_map_section F (homOfLE hWV) y hy t, hc, map_sum]
+  refine Submodule.sum_mem _ fun i _ ↦ ?_
+  have h : TopCat.Presheaf.germ F.val.presheaf W y hy (@HSMul.hSMul
+      ↑(X.ringCatSheaf.obj.obj (op W)) ↑(F.val.obj (op W)) ↑(F.val.obj (op W)) _ (c i)
+        (F.val.map (homOfLE hWU).op (s i))) = X.presheaf.germ W y hy (c i) •
+      TopCat.Presheaf.germ F.val.presheaf U y (hWU hy) (s i) :=
+    germ_smul_map_section F (homOfLE hWU) y hy (c i) (s i)
+  exact h ▸ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
+/-- Sections of a module of finite type that generate the stalk at `x` generate the stalks at all
+points near `x`. -/
 private lemma span_germs_near {X : Scheme.{u}} (F : X.Modules) [F.IsFiniteType]
-    {I : Type u} [Finite I] {U : X.Opens} (s : I → F.val.obj (op U))
-    (x : X) (hxU : x ∈ U)
-    (hx :
-      letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      Submodule.span (X.presheaf.stalk x)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf U x hxU (s i)) = ⊤) :
-    ∃ (W : X.Opens) (hWU : W ≤ U), x ∈ W ∧ ∀ y (hy : y ∈ W),
-      letI : Module (X.presheaf.stalk y) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val y
-      Submodule.span (X.presheaf.stalk y)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf U y (hWU hy) (s i)) = ⊤ := by
-  classical
+    {I : Type u} [Finite I] {U : X.Opens} (s : I → F.val.obj (op U)) (x : X) (hxU : x ∈ U)
+    (hx : Submodule.span (X.presheaf.stalk x)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hxU (s i)) = ⊤) :
+    ∃ (W : X.Opens) (hWU : W ≤ U), x ∈ W ∧ ∀ y (hy : y ∈ W), Submodule.span (X.presheaf.stalk y)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf U y (hWU hy) (s i)) = ⊤ := by
   let : Fintype I := Fintype.ofFinite _
   obtain ⟨V, hxV, J, hJ, t, ht⟩ :=
     DCAG.SheafOfModules.LocallySurjective.exists_local_generators
       (X := X.toRingedSpace) (F := F) inferInstance x
   let := hJ
-  have hmem (j : J) :
-      letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      TopCat.Presheaf.germ F.val.presheaf V x hxV (t j) ∈ Submodule.span (X.presheaf.stalk x)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf U x hxU (s i)) := by
-    rw [hx]; trivial
-  choose W hWV hWU hxW c hc using fun j =>
-    exists_combination_of_germ_mem_span F s (t j) x hxU hxV (hmem j)
-  let Z := (U ⊓ V) ⊓ ⨅ j, W j
-  have hZU : Z ≤ U := inf_le_left.trans inf_le_left
-  have hZV : Z ≤ V := inf_le_left.trans inf_le_right
-  have hZW (j : J) : Z ≤ W j := inf_le_right.trans (iInf_le W j)
-  refine ⟨Z, hZU, ⟨⟨hxU, hxV⟩, by
-    rw [Opens.coe_iInf]; exact Set.mem_iInter.mpr hxW⟩, ?_⟩
-  intro y hy
-  let : Module (X.presheaf.stalk y) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-    (R := X.presheaf) F.val y
-  rw [← top_le_iff, ← span_germs_of_local_generators F t ht y (hZV hy)]
-  apply Submodule.span_le.mpr
+  choose W hWV hWU hxW c hc using fun j ↦
+    exists_combination_of_germ_mem_span F s (t j) x hxU hxV (hx ▸ Submodule.mem_top)
+  refine ⟨(U ⊓ V) ⊓ ⨅ j, W j, inf_le_left.trans inf_le_left, ⟨⟨hxU, hxV⟩, by
+    rw [Opens.coe_iInf]; exact Set.mem_iInter.mpr hxW⟩, fun y hy ↦ ?_⟩
+  rw [← top_le_iff, ← span_germs_of_local_generators F t ht y hy.1.2, Submodule.span_le]
   rintro _ ⟨j, rfl⟩
-  change TopCat.Presheaf.germ F.val.presheaf V y (hZV hy) (t j) ∈ _
-  rw [← germ_map_section F (homOfLE (hWV j)) y (hZW j hy) (t j), hc j, map_sum]
-  refine Submodule.sum_mem _ fun i _ => ?_
-  have hterm : TopCat.Presheaf.germ F.val.presheaf (W j) y (hZW j hy)
-      (@HSMul.hSMul ↑(X.ringCatSheaf.obj.obj (op (W j))) ↑(F.val.obj (op (W j)))
-        ↑(F.val.obj (op (W j))) _ (c j i) (F.val.map (homOfLE (hWU j)).op (s i)))
-      = X.presheaf.germ (W j) y (hZW j hy) (c j i) •
-        TopCat.Presheaf.germ F.val.presheaf U y (hZU hy) (s i) :=
-    germ_smul_map_section F (homOfLE (hWU j)) y (hZW j hy) (c j i) (s i)
-  rw [hterm]
-  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+  exact germ_mem_span_of_eq_sum F (hWU j) (hWV j) s (t j) (c j) (hc j) y
+    ((inf_le_right.trans (iInf_le W j) : _ ≤ W j) hy)
 
+/-- In a finite free module of rank `n`, a generating family of `n` elements is linearly
+independent. -/
 private lemma linearIndependent_of_span_of_card_eq {R : Type*} [CommRing R] [Nontrivial R]
     {M : Type*} [AddCommGroup M] [Module R M] [Module.Free R M] [Module.Finite R M]
     {I : Type*} [Fintype I] (s : I → M)
@@ -669,123 +565,120 @@ private lemma linearIndependent_of_span_of_card_eq {R : Type*} [CommRing R] [Non
     rw [Module.finrank_finsupp_self]; exact hr)
   have hinj := Module.End.injective_of_surjective R (I →₀ R)
     (f := e.symm.toLinearMap.comp f) (e.symm.surjective.comp hf)
-  exact fun a b hab => hinj (congrArg e.symm hab)
+  exact fun a b hab ↦ hinj (congrArg e.symm hab)
 
+/-- A section of `F` over `U`, as a global section of `F` over the localized site `Over U`. -/
 private def sectionOver {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
     (s : F.val.obj (op U)) : (F.over U).sections :=
   PresheafOfModules.sectionsMk
-    (fun V => F.val.map V.unop.hom.op s) (by
+    (fun V ↦ F.val.map V.unop.hom.op s) (by
       intro V W f
       change F.val.presheaf.map f.unop.left.op (F.val.presheaf.map V.unop.hom.op s) = _
       rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp, Over.w]
       rfl)
 
+/-- The morphism from the free module given by sections `s i` maps the basis to the restrictions of
+the `s i`. -/
 private lemma freeHomOver_apply {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
     {I : Type u} (s : I → F.val.obj (op U)) (i : I) (V : (Over U)ᵒᵖ) :
-    ((F.over U).freeHomEquiv.symm (fun i => sectionOver F (s i))).val.app V
+    ((F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))).val.app V
       ((SheafOfModules.freeSection i).val V) = F.val.map V.unop.hom.op (s i) := by
   have h := SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection
-    (fun i => sectionOver F (s i)) i
-  exact congrArg (fun t => t.val V) h
+    (fun i ↦ sectionOver F (s i)) i
+  exact congrArg (fun t ↦ t.val V) h
 
-private lemma isIso_freeHomOver_of_stalkwise_basis {X : Scheme.{u}} (F : X.Modules)
+/-- If the germs of the sections `s i` over `U` are linearly independent at every point of an open
+`V` of `U`, then so are the restrictions of the `s i` to `V`. -/
+private lemma eq_zero_of_sum_smul_restrict_eq_zero {X : Scheme.{u}} (F : X.Modules)
+    {U V : X.Opens} (i : V ⟶ U) {I : Type u} [Fintype I] (s : I → F.val.obj (op U))
+    (hli : ∀ x (hx : x ∈ U), LinearIndependent (X.presheaf.stalk x)
+      (fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hx (s i)))
+    (c : I → X.ringCatSheaf.obj.obj (op V))
+    (hc : ∑ j, @HSMul.hSMul ↑(X.ringCatSheaf.obj.obj (op V)) ↑(F.val.obj (op V))
+      ↑(F.val.obj (op V)) _ (c j) (F.val.map i.op (s j)) = 0) (j : I) : c j = 0 := by
+  refine TopCat.Presheaf.section_ext X.sheaf V _ _ fun x hx ↦ ?_
+  have hg := congrArg (TopCat.Presheaf.germ F.val.presheaf V x hx) hc
+  have hterm (j : I) : TopCat.Presheaf.germ F.val.presheaf V x hx (@HSMul.hSMul
+      ↑(X.ringCatSheaf.obj.obj (op V)) ↑(F.val.obj (op V)) ↑(F.val.obj (op V)) _ (c j)
+        (F.val.map i.op (s j))) = X.presheaf.germ V x hx (c j) •
+      TopCat.Presheaf.germ F.val.presheaf U x (leOfHom i hx) (s j) :=
+    germ_smul_map_section F i x hx (c j) (s j)
+  simp only [map_sum, map_zero, hterm] at hg
+  exact (Fintype.linearIndependent_iff.mp (hli x (leOfHom i hx)) _ hg j).trans (map_zero _).symm
+
+/-- If the germs of the sections `s i` are linearly independent at every point of `U`, then the
+morphism from the free module given by the `s i` is a monomorphism. -/
+private lemma mono_freeHomOver {X : Scheme.{u}} (F : X.Modules)
     {U : X.Opens} {I : Type u} [Finite I] (s : I → F.val.obj (op U))
-    (hs : ∀ x (hx : x ∈ U),
-      letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      Submodule.span (X.presheaf.stalk x)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf U x hx (s i)) = ⊤)
-    (hli : ∀ x (hx : x ∈ U),
-      letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      LinearIndependent (X.presheaf.stalk x)
-        (fun i => TopCat.Presheaf.germ F.val.presheaf U x hx (s i))) :
-    IsIso ((F.over U).freeHomEquiv.symm (fun i => sectionOver F (s i))) := by
-  classical
+    (hli : ∀ x (hx : x ∈ U), LinearIndependent (X.presheaf.stalk x)
+      (fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hx (s i))) :
+    Mono ((F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))) := by
   let : Fintype I := Fintype.ofFinite _
   let P := SheafOfModules.free (R := X.ringCatSheaf.over U) I
-  let f : P ⟶ F.over U := (F.over U).freeHomEquiv.symm (fun i => sectionOver F (s i))
-  have hf (i : I) (V : (Over U)ᵒᵖ) :
-      f.val.app V ((SheafOfModules.freeSection i).val V) =
-        F.val.map V.unop.hom.op (s i) := freeHomOver_apply F s i V
+  let f : P ⟶ F.over U := (F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))
   have hinj (V : (Over U)ᵒᵖ) : Function.Injective (f.val.app V) := by
-    apply (injective_iff_map_eq_zero _).2
-    intro a ha
+    have hf (i : I) : f.val.app V ((SheafOfModules.freeSection i).val V) =
+      F.val.map V.unop.hom.op (s i) := freeHomOver_apply F s i V
+    refine (injective_iff_map_eq_zero _).2 fun a ha ↦ ?_
     have hspan := SheafOfModules.free_image_mem_span
-      (R := X.ringCatSheaf.over U) (M := P) (fun i : I => SheafOfModules.freeSection i) V a
-    have hid : P.freeHomEquiv.symm (fun i : I => SheafOfModules.freeSection i) = 𝟙 P :=
-      P.freeHomEquiv.symm_apply_apply (𝟙 P)
-    rw [hid] at hspan
+      (R := X.ringCatSheaf.over U) (M := P) (fun i : I ↦ SheafOfModules.freeSection i) V a
+    rw [show P.freeHomEquiv.symm (fun i : I ↦ SheafOfModules.freeSection i) = 𝟙 P from
+      P.freeHomEquiv.symm_apply_apply (𝟙 P)] at hspan
     change a ∈ _ at hspan
     obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hspan
-    let cV (i : I) : ↑(X.ringCatSheaf.obj.obj (op V.unop.left)) := c i
-    let sV (i : I) : ↑(F.val.obj (op V.unop.left)) := F.val.map V.unop.hom.op (s i)
-    have heq : (∑ i, cV i • sV i) = 0 := by
-      have h := congrArg (f.val.app V) hc
-      simp only [map_sum, map_smul, hf, ha] at h
-      exact h
-    have hc0 (i : I) : c i = 0 := by
-      apply TopCat.Presheaf.section_ext X.sheaf V.unop.left
-      intro x hx
-      let : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      have hg := congrArg (TopCat.Presheaf.germ F.val.presheaf V.unop.left x hx) heq
-      have hterm (j : I) :
-          TopCat.Presheaf.germ F.val.presheaf V.unop.left x hx (cV j • sV j) =
-          X.presheaf.germ V.unop.left x hx (cV j) •
-            TopCat.Presheaf.germ F.val.presheaf U x (leOfHom V.unop.hom hx) (s j) := by
-        exact germ_smul_map_section F V.unop.hom x hx (cV j) (s j)
-      simp only [map_sum, map_zero, hterm] at hg
-      have hz := (Fintype.linearIndependent_iff.mp (hli x (leOfHom V.unop.hom hx))) _ hg i
-      change X.presheaf.germ V.unop.left x hx (cV i) =
-        X.presheaf.germ V.unop.left x hx 0
-      exact hz.trans (map_zero _).symm
+    have h := congrArg (f.val.app V) hc
+    simp only [map_sum, map_smul, hf, ha] at h
+    have hc0 (i : I) : c i = 0 := eq_zero_of_sum_smul_restrict_eq_zero F V.unop.hom s hli c h i
     rw [← hc]
     simp [hc0]
-  have : Mono f.val := PresheafOfModules.mono_of_injective (fun {V} => hinj V)
-  have : Mono f := (SheafOfModules.forget _).mono_of_mono_map (show Mono f.val from inferInstance)
+  have : Mono f.val := PresheafOfModules.mono_of_injective (fun {V} ↦ hinj V)
+  exact (SheafOfModules.forget _).mono_of_mono_map (show Mono f.val from inferInstance)
+
+/-- If the germs of the sections `s i` generate the stalks at the points of `U`, then the morphism
+from the free module given by the `s i` is an epimorphism. -/
+private lemma epi_freeHomOver {X : Scheme.{u}} (F : X.Modules)
+    {U : X.Opens} {I : Type u} [Finite I] (s : I → F.val.obj (op U))
+    (hs : ∀ x (hx : x ∈ U), Submodule.span (X.presheaf.stalk x)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hx (s i)) = ⊤) :
+    Epi ((F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))) := by
+  let : Fintype I := Fintype.ofFinite _
+  let P := SheafOfModules.free (R := X.ringCatSheaf.over U) I
+  let f : P ⟶ F.over U := (F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))
   let A := SheafOfModules.toSheaf (X.ringCatSheaf.over U)
-  have : Presheaf.IsLocallySurjective ((Opens.grothendieckTopology X).over U)
-      (A.map f).hom := by
-    constructor
-    intro V t
+  have : Presheaf.IsLocallySurjective ((Opens.grothendieckTopology X).over U) (A.map f).hom := by
+    refine ⟨fun {V} t ↦ ?_⟩
     rw [GrothendieckTopology.mem_over_iff]
     intro x hx
-    have hmem :
-        letI : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-        TopCat.Presheaf.germ F.val.presheaf V.left x hx t ∈ Submodule.span (X.presheaf.stalk x)
-          (Set.range fun i =>
-            TopCat.Presheaf.germ F.val.presheaf U x (leOfHom V.hom hx) (s i)) := by
-      rw [hs]; trivial
-    obtain ⟨W, hWV, hWU, hxW, c, hc⟩ :=
-      exists_combination_of_germ_mem_span F s t x (leOfHom V.hom hx) hx hmem
+    obtain ⟨W, hWV, hWU, hxW, c, hc⟩ := exists_combination_of_germ_mem_span F s t x
+      (leOfHom V.hom hx) hx (hs x _ ▸ Submodule.mem_top)
     let W' : Over U := Over.mk (homOfLE hWU)
-    let g : W' ⟶ V := Over.homMk (homOfLE hWV)
     let cW (i : I) : ↑((X.ringCatSheaf.over U).obj.obj (op W')) := c i
-    refine ⟨W, homOfLE hWV, ?_, hxW⟩
-    refine ⟨W', g, 𝟙 W, ?_, rfl⟩
-    let a : P.val.obj (op W') := ∑ i,
-      @SMul.smul ((X.ringCatSheaf.over U).obj.obj (op W')) (P.val.obj (op W'))
-        (P.val.obj (op W')).isModule.toSMul (c i)
+    let a : P.val.obj (op W') := ∑ i, @SMul.smul ((X.ringCatSheaf.over U).obj.obj (op W'))
+      (P.val.obj (op W')) (P.val.obj (op W')).isModule.toSMul (c i)
         ((SheafOfModules.freeSection (R := X.ringCatSheaf.over U) i).val (op W'))
-    refine ⟨a, ?_⟩
-    change f.val.app (op W') a = F.val.map (homOfLE hWV).op t
-    dsimp only [a]
-    rw [map_sum]
-    refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) hc.symm
-    refine ((f.val.app (op W')).hom.map_smul (cW i) _).trans ?_
-    exact congrArg (fun m : ↑((F.over U).val.obj (op W')) => cW i • m) (hf i (op W'))
+    refine ⟨W, homOfLE hWV, ⟨W', Over.homMk (homOfLE hWV), 𝟙 W, ⟨a, ?_⟩, rfl⟩, hxW⟩
+    refine (map_sum (f.val.app (op W')).hom _ _).trans ?_
+    refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) hc.symm
+    exact ((f.val.app (op W')).hom.map_smul (cW i) _).trans (congrArg
+      (fun m : ↑((F.over U).val.obj (op W')) ↦ cW i • m) (freeHomOver_apply F s i (op W')))
   have : Epi (A.map f) :=
     (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat (A.map f)).mp inferInstance
-  have : Epi f := A.epi_of_epi_map inferInstance
-  exact isIso_of_mono_of_epi f
+  exact A.epi_of_epi_map inferInstance
 
-/-- For a finite type module with free stalk at `x`, the fibre rank at `x` is the rank of the
+/-- If the germs of the sections `s i` over `U` form a basis of the stalk at every point of `U`,
+then the morphism from the free module given by the `s i` is an isomorphism. -/
+private lemma isIso_freeHomOver_of_stalkwise_basis {X : Scheme.{u}} (F : X.Modules)
+    {U : X.Opens} {I : Type u} [Finite I] (s : I → F.val.obj (op U))
+    (hs : ∀ x (hx : x ∈ U), Submodule.span (X.presheaf.stalk x)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hx (s i)) = ⊤)
+    (hli : ∀ x (hx : x ∈ U), LinearIndependent (X.presheaf.stalk x)
+      (fun i ↦ TopCat.Presheaf.germ F.val.presheaf U x hx (s i))) :
+    IsIso ((F.over U).freeHomEquiv.symm (fun i ↦ sectionOver F (s i))) :=
+  have := mono_freeHomOver F s hli
+  have := epi_freeHomOver F s hs
+  isIso_of_mono_of_epi _
+
+/-- For a module of finite type whose stalk at `x` is free, the fibre rank at `x` is the rank of the
 stalk. -/
 lemma fiberRank_eq_finrank {X : Scheme.{u}} (F : X.Modules) (x : X)
     [F.IsFiniteType]
@@ -804,89 +697,96 @@ lemma fiberRank_eq_finrank {X : Scheme.{u}} (F : X.Modules) (x : X)
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val x
   let : Module.Free A M := hfree
-  let : Module.Finite A M := finite_stalk_of_finiteType X.sheaf F x
+  let : Module.Finite A M := finite_stalk_of_finiteType F x
   let : IsLocalRing A := X.isLocalRing x
   let b := Module.Free.chooseBasis A M
   exact (fiberRank_eq_card_of_basis F x b).trans (Module.finrank_eq_nat_card_basis b).symm
 
+/-- A module of finite type with free stalks and locally constant fibre rank is locally free. -/
 private lemma locallyFree_of_free_stalks_of_locallyConstant_fiberRank
     {X : Scheme.{u}} (F : X.Modules) [F.IsFiniteType]
-    (hfree : ∀ x : X,
-      letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val x
-      Module.Free (X.presheaf.stalk x) (F.presheaf.stalk x))
+    (hfree : ∀ x : X, Module.Free (X.presheaf.stalk x)
+      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x))
     (hrank : IsLocallyConstant (fiberRank F)) : F.IsLocallyFree := by
-  classical
   intro x
-  let A := ToType (X.presheaf.stalk x)
-  let M := ToType (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
-  let : Module A M :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) F.val x
-  let : Module.Free A M := hfree x
-  let : Module.Finite A M := finite_stalk_of_finiteType X.sheaf F x
-  let : IsLocalRing A := X.isLocalRing x
-  let b := Module.Free.chooseBasis A M
-  let I := Module.Free.ChooseBasisIndex A M
+  have := hfree x
+  have := finite_stalk_of_finiteType F x
+  let b := Module.Free.chooseBasis (X.presheaf.stalk x)
+    (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
+  let I := Module.Free.ChooseBasisIndex (X.presheaf.stalk x)
+    (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
   let : Fintype I := Fintype.ofFinite _
   obtain ⟨V, hVo, hxV, hV⟩ := (IsLocallyConstant.iff_exists_open _).mp hrank x
   obtain ⟨U, hUV, hxU, s, hs⟩ :=
-    finite_germ_lifts F.val.presheaf x (fun i : I => b i) (V := ⟨V, hVo⟩) hxV
-  obtain ⟨W, hWU, hxW, hW⟩ := span_germs_near F s x hxU (by
-    simpa only [hs] using b.span_eq)
-  let t : I → F.val.obj (op W) := fun i => F.val.map (homOfLE hWU).op (s i)
-  have htspan (y : X) (hy : y ∈ W) :
-      letI : Module (X.presheaf.stalk y)
-          (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val y
-      Submodule.span (X.presheaf.stalk y)
-        (Set.range fun i => TopCat.Presheaf.germ F.val.presheaf W y hy (t i)) = ⊤ := by
+    finite_germ_lifts F.val.presheaf x (fun i : I ↦ b i) (V := ⟨V, hVo⟩) hxV
+  obtain ⟨W, hWU, hxW, hW⟩ := span_germs_near F s x hxU (by simpa only [hs] using b.span_eq)
+  let t : I → F.val.obj (op W) := fun i ↦ F.val.map (homOfLE hWU).op (s i)
+  have htspan (y : X) (hy : y ∈ W) : Submodule.span (X.presheaf.stalk y)
+      (Set.range fun i ↦ TopCat.Presheaf.germ F.val.presheaf W y hy (t i)) = ⊤ := by
     simpa only [t, germ_map_section] using hW y hy
-  have htli (y : X) (hy : y ∈ W) :
-      letI : Module (X.presheaf.stalk y)
-          (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-        PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-          (R := X.presheaf) F.val y
-      LinearIndependent (X.presheaf.stalk y)
-        (fun i => TopCat.Presheaf.germ F.val.presheaf W y hy (t i)) := by
-    let : Module (X.presheaf.stalk y)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val y
-    let : Module.Free (X.presheaf.stalk y)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) := hfree y
-    let : Module.Finite (X.presheaf.stalk y)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y) :=
-      finite_stalk_of_finiteType X.sheaf F y
-    let : IsLocalRing (X.presheaf.stalk y) := X.isLocalRing y
-    apply linearIndependent_of_span_of_card_eq
-      (R := ToType (X.presheaf.stalk y))
-      (M := ToType (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf y)) _ (htspan y hy)
-    calc
-      Fintype.card I = Module.finrank A M := (Module.finrank_eq_card_basis b).symm
-      _ = fiberRank F x := (fiberRank_eq_finrank F x (hfree x)).symm
-      _ = fiberRank F y := (hV y (hUV (hWU hy))).symm
-      _ = _ := fiberRank_eq_finrank F y (hfree y)
-  let f := (F.over W).freeHomEquiv.symm (fun i => sectionOver F (t i))
-  have : IsIso f := isIso_freeHomOver_of_stalkwise_basis F t htspan htli
-  exact ⟨W, hxW, I, nonempty_restrict_iso_free F W (asIso f).symm⟩
+  have htli (y : X) (hy : y ∈ W) : LinearIndependent (X.presheaf.stalk y)
+      (fun i ↦ TopCat.Presheaf.germ F.val.presheaf W y hy (t i)) := by
+    have := hfree y
+    have := finite_stalk_of_finiteType F y
+    refine linearIndependent_of_span_of_card_eq _ (htspan y hy) ?_
+    exact (Module.finrank_eq_card_basis b).symm.trans
+      ((fiberRank_eq_finrank F x (hfree x)).symm.trans
+        ((hV y (hUV (hWU hy))).symm.trans (fiberRank_eq_finrank F y (hfree y))))
+  have := isIso_freeHomOver_of_stalkwise_basis F t htspan htli
+  exact ⟨W, hxW, I, nonempty_restrict_iso_free F W (asIso
+    ((F.over W).freeHomEquiv.symm fun i ↦ sectionOver F (t i))).symm⟩
+
+/-- A finitely presented module with free stalks is locally free. -/
+private lemma locallyFree_of_free_stalks {X : Scheme.{u}} (F : X.Modules)
+    [hfp : F.IsFinitePresentation]
+    (hfree : ∀ x : X, Module.Free (X.presheaf.stalk x)
+      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)) :
+    F.IsLocallyFree := by
+  have : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} F
+  intro x
+  have := hfree x
+  have := finite_stalk_of_finiteType F x
+  let B := ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
+    (X.sheaf.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}) x)
+  let : Module B (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
+    PresheafOfModules.instModuleCarrierStalkRingCatCarrierAbPresheafOpensCarrier F.val x
+  let e := commStalkRingEquivU X.sheaf.obj x
+  let b := (Module.Free.chooseBasis (X.presheaf.stalk x)
+    (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)).mapCoeffs e.symm fun a m ↦
+      (comm_smul_eq_at_stalk X.sheaf.obj x F.val (e.symm a) m).symm.trans
+        (congrArg (fun r : X.presheaf.stalk x ↦ r • m) (e.apply_symm_apply a))
+  obtain ⟨U, hxU, ⟨e⟩⟩ := DCAG.SheafOfModules.exists_iso_free_over_of_stalk_iso_free F hfp x _
+    ⟨(b.reindex ((Finite.equivFin _).trans Equiv.ulift.symm)).repr⟩
+  exact ⟨U, hxU, _, nonempty_restrict_iso_free F U e⟩
+
+/-- A flat module of finite type has free stalks. -/
+private lemma free_stalk_of_flat {X : Scheme.{u}} (F : X.Modules) [F.IsFiniteType]
+    (hflat : AlgebraicGeometry.SheafOfModules.IsFlat F) (x : X) :
+    Module.Free (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
+  have := finite_stalk_of_finiteType F x
+  have : Module.Flat (X.presheaf.stalk x)
+      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
+    (AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat X.sheaf F).mp hflat x
+  Module.free_of_flat_of_isLocalRing
+
+/-- The fibre rank of a module with finite local generators that are bases is locally constant. -/
+private lemma isLocallyConstant_fiberRank {X : Scheme.{u}} (F : X.Modules)
+    (q : F.LocalGeneratorsData.{u}) (hq : q.IsLocallyFreeData) (hfinite : q.IsFiniteType) :
+    IsLocallyConstant (fiberRank F) := by
+  refine (IsLocallyConstant.iff_exists_open _).mpr fun x ↦ ?_
+  obtain ⟨i, hxi⟩ := exists_mem_localGeneratorsData q x
+  have := (hfinite.isFiniteType i).finite
+  exact ⟨q.X i, (q.X i).isOpen, hxi, fun y hy ↦
+    (fiberRank_eq_card_of_trivialization F q hq i y hy).trans
+      (fiberRank_eq_card_of_trivialization F q hq i x hxi).symm⟩
 
 end
 
-/-- A quasi-coherent sheaf of modules on a scheme is finite locally free exactly
-when it satisfies any of the five equivalent flatness, presentation, stalk, or
-rank conditions.
-
-`AlgebraicGeometry.Scheme.Modules.flat_finitePresentation_locallyFree_fiberRank_tfae` in
-`SchemeTheory.PropertiesOfSchemes.FiberRank.LocallyFree` carries the tag too, and states the same
-list of five conditions without assuming quasi-coherence, so it implies this statement outright.
-Both carry the tag: a Stacks tag is registered once per clause or part of its statement, and more
-than one carrier is expected rather than a defect. -/
+/-- For a module on a scheme the following are equivalent: it is flat and finitely presented; it is
+finitely presented with free stalks; it is locally free of finite type; it is finite locally free;
+it is of finite type with free stalks and locally constant fibre rank ([Stacks, Tag 05P2]). -/
 @[stacks 05P2, ega "III 7.3.4"]
-theorem finiteLocallyFree_tfae {X : Scheme.{u}} (F : X.Modules)
-    [F.IsQuasicoherent] :
+theorem finiteLocallyFree_tfae {X : Scheme.{u}} (F : X.Modules) :
     List.TFAE [
       AlgebraicGeometry.SheafOfModules.IsFlat F ∧ F.IsFinitePresentation,
       F.IsFinitePresentation ∧
@@ -904,128 +804,25 @@ theorem finiteLocallyFree_tfae {X : Scheme.{u}} (F : X.Modules)
               (R := X.presheaf) F.val x
           Module.Free (X.presheaf.stalk x) (F.presheaf.stalk x)) ∧
         IsLocallyConstant (fiberRank F)] := by
-  tfae_have 4 → 3 := by
-    intro h
-    obtain ⟨q : F.LocalGeneratorsData.{u}, hfree, hfinite⟩ :=
-      h.exists_isFiniteLocallyFreeData
-    let : q.IsLocallyFreeData := hfree
-    have htype : SheafOfModules.IsFiniteType.{u, u, u} F := by
-      exact SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨q, hfinite⟩
-    exact ⟨SheafOfModules.IsLocallyFree.mk.{u, u, u} (M := F) ⟨q, hfree⟩, htype⟩
-  tfae_have 3 → 4 := by
-    rintro ⟨hfree, htype⟩
-    let : F.IsFiniteType := htype
-    exact finiteLocallyFree_of_locallyFree_finiteType F
+  tfae_have 1 → 2 := fun ⟨hflat, hfp⟩ ↦
+    have : F.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} F
+    ⟨hfp, free_stalk_of_flat F hflat⟩
+  tfae_have 2 → 3 := fun ⟨hfp, hstalk⟩ ↦
+    ⟨(isLocallyFree_iff_pointwiseLocallyFree F).mpr (locallyFree_of_free_stalks F hstalk),
+      SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} F⟩
+  tfae_have 3 → 4 := fun ⟨hfree, htype⟩ ↦
+    finiteLocallyFree_of_locallyFree_finiteType F
       ((isLocallyFree_iff_pointwiseLocallyFree F).mp hfree)
-  tfae_have 2 → 3 := by
-    rintro ⟨hfp, hstalk⟩
-    let : F.IsFinitePresentation := hfp
-    let : F.IsFiniteType :=
-      SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} F
-    refine ⟨(isLocallyFree_iff_pointwiseLocallyFree F).mpr ?_, inferInstance⟩
-    intro x
-    let A := ToType (X.presheaf.stalk x)
-    let B := ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
-      (X.sheaf.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u}) x)
-    let M := ToType (F.presheaf.stalk x)
-    let : Module A M :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-    let : Module B M :=
-      PresheafOfModules.instModuleCarrierStalkRingCatCarrierAbPresheafOpensCarrier
-        F.val x
-    let : Module.Finite A M := finite_stalk_of_finiteType X.sheaf F x
-    let eBA : B ≃+* A := commStalkRingEquivU X.sheaf.obj x
-    let eAB := eBA.symm
-    let : RingHomInvPair (↑eAB : A →+* B) (↑eBA : B →+* A) :=
-      RingHomInvPair.of_ringEquiv eAB
-    let : RingHomInvPair (↑eBA : B →+* A) (↑eAB : A →+* B) :=
-      RingHomInvPair.of_ringEquiv eBA
-    have hsmul (s : B) (m : M) : eBA s • m = s • m :=
-      comm_smul_eq_at_stalk X.sheaf.obj x F.val s m
-    let eM : M ≃ₛₗ[(↑eAB : A →+* B)] M := {
-      toFun := id
-      invFun := id
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := by
-        intro a m
-        have h := hsmul (eAB a) m
-        change eBA (eAB a) • m = eAB a • m at h
-        calc
-          a • m = eBA (eAB a) • m := by rw [RingEquiv.apply_symm_apply]
-          _ = eAB a • m := h }
-    let : Module.Free A M := hstalk x
-    have hfreeB : Module.Free B M := Module.Free.of_equiv eM
-    have hfiniteB : Module.Finite B M :=
-      Module.Finite.of_surjective (R := A) (S := B) (M := M) (P := M)
-        (σ := (↑eAB : A →+* B)) eM eM.surjective
-    let : Module.Free B M := hfreeB
-    let : Module.Finite B M := hfiniteB
-    let b := Module.Free.chooseBasis B M
-    let I := Module.Free.ChooseBasisIndex B M
-    let : Fintype I := Fintype.ofFinite _
-    let r := Fintype.card I
-    let e := (Fintype.equivFin I).trans Equiv.ulift.symm
-    have hx : Nonempty (M ≃ₗ[B] (ULift.{u} (Fin r) →₀ B)) :=
-      ⟨(b.reindex e).repr⟩
-    obtain ⟨U, hxU, hIso⟩ := DCAG.SheafOfModules.exists_iso_free_over_of_stalk_iso_free
-      F hfp x r hx
-    obtain ⟨hIso⟩ := hIso
-    exact ⟨U, hxU, ULift.{u} (Fin r), nonempty_restrict_iso_free F U hIso⟩
-  tfae_have 1 → 2 := by
-    rintro ⟨hflat, hfp⟩
-    let : F.IsFinitePresentation := hfp
-    let : F.IsFiniteType :=
-      SheafOfModules.instIsFiniteTypeOfIsFinitePresentation.{u, u, u} F
-    refine ⟨hfp, ?_⟩
-    intro x
-    let A := ToType (X.presheaf.stalk x)
-    let M := ToType (F.presheaf.stalk x)
-    let : Module A M :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-    let : Module.Finite A M := finite_stalk_of_finiteType X.sheaf F x
-    have hflatx := (AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat X.sheaf F).mp hflat x
-    let : Module.Flat A M := hflatx
-    let : IsLocalRing A := X.isLocalRing x
-    exact Module.free_of_flat_of_isLocalRing
-  tfae_have 4 → 2 := by
-    intro h
-    obtain ⟨q : F.LocalGeneratorsData.{u}, hfree, hfinite⟩ :=
-      h.exists_isFiniteLocallyFreeData
-    refine ⟨finitePresentation_of_finiteLocallyFreeData F q hfree hfinite, ?_⟩
-    intro x
-    exact finiteLocallyFreeData_stalkFree F q hfree x
-  tfae_have 4 → 5 := by
-    intro h
-    obtain ⟨q : F.LocalGeneratorsData.{u}, hfree, hfinite⟩ :=
-      h.exists_isFiniteLocallyFreeData
-    have htype : F.IsFiniteType := by
-      exact SheafOfModules.IsFiniteType.mk.{u, u, u}
-        ⟨q, hfinite⟩
-    refine ⟨htype, ?_, ?_⟩
-    · intro x
-      exact finiteLocallyFreeData_stalkFree F q hfree x
-    · rw [IsLocallyConstant.iff_exists_open]
-      intro x
-      obtain ⟨i, hxi⟩ := exists_mem_localGeneratorsData q x
-      let : Finite (q.generators i).I := hfinite.isFiniteType i |>.finite
-      refine ⟨q.X i, (q.X i).isOpen, hxi, ?_⟩
-      intro y hy
-      exact (fiberRank_eq_card_of_trivialization F q hfree i y hy).trans
-        (fiberRank_eq_card_of_trivialization F q hfree i x hxi).symm
-  tfae_have 4 → 1 := by
-    intro h
-    obtain ⟨q : F.LocalGeneratorsData.{u}, hfree, hfinite⟩ :=
-      h.exists_isFiniteLocallyFreeData
-    exact ⟨finiteLocallyFreeData_flat F q hfree,
+  tfae_have 4 → 1 := fun h ↦
+    let ⟨q, hfree, hfinite⟩ := h.exists_isFiniteLocallyFreeData
+    ⟨finiteLocallyFreeData_flat F q hfree,
       finitePresentation_of_finiteLocallyFreeData F q hfree hfinite⟩
-  tfae_have 5 → 3 := by
-    rintro ⟨htype, hfree, hrank⟩
-    let : F.IsFiniteType := htype
-    exact ⟨(isLocallyFree_iff_pointwiseLocallyFree F).mpr
+  tfae_have 4 → 5 := fun h ↦
+    let ⟨q, hfree, hfinite⟩ := h.exists_isFiniteLocallyFreeData
+    ⟨SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨q, hfinite⟩,
+      finiteLocallyFreeData_stalkFree F q hfree, isLocallyConstant_fiberRank F q hfree hfinite⟩
+  tfae_have 5 → 3 := fun ⟨htype, hfree, hrank⟩ ↦
+    ⟨(isLocallyFree_iff_pointwiseLocallyFree F).mpr
       (locallyFree_of_free_stalks_of_locallyConstant_fiberRank F hfree hrank), htype⟩
   tfae_finish
 

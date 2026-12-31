@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.Module.HomComplexExtGeneral
+public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalAcyclic
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeLift
 
 /-!
@@ -16,11 +16,6 @@ semi-free right differential graded `B`-module [Avr98, §1.3].  This file proves
 `Hom` of [Avr98, Proposition 1.3.2]: a quasi-isomorphism `β : U ⟶ V` induces bijections
 `Hom_K(F, U⟦n⟧) → Hom_K(F, V⟦n⟧)` on homotopy classes of morphisms.
 
-A homomorphism from `F` to an acyclic module `C`, such as the mapping cone of `β`, is homotopic to
-zero: it is a lifting of `F ⟶ 0` through the surjective quasi-isomorphism `C ⟶ 0`, as the zero
-homomorphism is, and two liftings are homotopic by [Avr98, Proposition 1.3.1].  Hence
-`Hom(F, β)`, whose mapping cone is `Hom(F, C(β))`, is a quasi-isomorphism.
-
 ## Main results
 
 * `DifferentialGradedModule.IsSemiFree.homotopic_zero_of_acyclic`: homomorphisms from a semi-free
@@ -28,20 +23,9 @@ homomorphism is, and two liftings are homotopic by [Avr98, Proposition 1.3.1].  
 * `DifferentialGradedModule.IsSemiFree.bijective_comp_of_quasiIso`: [Avr98, Proposition 1.3.2],
   the statement on `Hom`.
 
-## Implementation notes
-
-The mapping cone enters through the homotopy category: `β` is a quasi-isomorphism exactly when its
-cone is acyclic (`DifferentialGradedModule.acyclic_trW_eq_quasiIsomorphisms` of AxiomMath), and
-the long exact sequence of `Hom(F, -)` for the triangle of the cone gives the bijections
-(Mathlib's `CategoryTheory.ObjectProperty.isColocal_trW`).
-
 ## References
 
 * [Avr98] L. L. Avramov, *Infinite free resolutions*, §1.3.
-
-## Tags
-
-differential graded module, semi-free, homotopy category, quasi-isomorphism, mapping cone
 -/
 
 public section
@@ -55,9 +39,7 @@ namespace DifferentialGradedModule
 variable {R : Type u} [CommRing R] {B : DifferentialGradedAlgebra.{u, v} R}
   {F U V : DifferentialGradedModule.{u, v, w} B}
 
-/-- Every homomorphism from a semi-free module to an acyclic module `C` is homotopic to zero: it
-and the zero homomorphism are liftings of `F ⟶ 0` through the surjective quasi-isomorphism
-`C ⟶ 0`. -/
+/-- Every homomorphism from a semi-free module to an acyclic module `C` is homotopic to zero. -/
 theorem IsSemiFree.homotopic_zero_of_acyclic [F.IsSemiFree]
     {C : DifferentialGradedModule.{u, v, w} B} (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
     (hC : C.toCochainComplex.Acyclic) (φ : F ⟶ C) : Homotopic φ 0 := by
@@ -73,31 +55,27 @@ theorem IsSemiFree.homotopic_zero_of_acyclic [F.IsSemiFree]
     (fun z ↦ ⟨0, (map_zero _).trans (hZM z).symm⟩) hq
     (hZ.eq_of_tgt _ _)
 
-/-- **Proposition 1.3.2** [Avr98], the statement on `Hom`. A quasi-isomorphism `β : U ⟶ V` induces
-bijections on the homotopy classes of morphisms of every degree from a semi-free module.
+/-- A quasi-isomorphism `β : U ⟶ V` induces bijections between the homotopy classes of morphisms of
+every degree from a semi-free module.
 
 Source statement: "If $F$ is a semi-free DG module, then each quasi-isomorphism $\beta\colon U\to V$
 of DG modules over $A$ induces quasi-isomorphisms $\operatorname{Hom}_A(F,\beta)\colon
 \operatorname{Hom}_A(F,U)\to\operatorname{Hom}_A(F,V)$; $F\otimes_A\beta\colon F\otimes_AU\to
-F\otimes_AV$."
-
-This is the first assertion, read on cohomology: by
-`DifferentialGradedModule.General.homComplexHomologyEquiv` of AxiomMath (Stacks Tag 09LC) the `n`-th
+F\otimes_AV$." This is the first assertion of [Avr98, Proposition 1.3.2] on cohomology: the `n`-th
 cohomology of $\operatorname{Hom}_A(F,U)$ is the group of morphisms `F ⟶ U⟦n⟧` in the homotopy
-category, on which $\operatorname{Hom}_A(F,\beta)$ acts by composition with `β⟦n⟧`. The hypothesis
-`hB` is the source's standing convention that $A_i = 0$ for $i < 0$, in the cohomological
-grading. -/
+category. The hypothesis `hB` is the convention there that $A_i = 0$ for $i < 0$. -/
 @[paper Avr98 "1.3.2" "(the statement on Hom)"]
 theorem IsSemiFree.bijective_comp_of_quasiIso [F.IsSemiFree]
     (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (n : ℤ) :
     Function.Bijective fun f : (toHomotopyCategory B).obj F ⟶ ((toHomotopyCategory B).obj U)⟦n⟧ ↦
       f ≫ ((toHomotopyCategory B).map β)⟦n⟧' := by
-  have hF' := fun C hC φ ↦ IsSemiFree.homotopic_zero_of_acyclic (F := F) (C := C) hB hC φ
-  rw [← General.leftOrthogonal_acyclic_iff, ← ObjectProperty.isColocal_trW] at hF'
+  have hF := (leftOrthogonal_acyclic_iff F).2 fun C hC φ ↦ IsSemiFree.homotopic_zero_of_acyclic hB
+    hC φ
+  rw [← ObjectProperty.isColocal_trW] at hF
   have h : (acyclic B).trW ((toHomotopyCategory B).map β) := by
     rw [acyclic_trW_eq_quasiIsomorphisms]
     exact (quasiIsomorphisms_map_iff B β).2 hβq
-  exact hF' _ ((MorphismProperty.IsCompatibleWithShift.iff (acyclic B).trW _ n).2 h)
+  exact hF _ ((MorphismProperty.IsCompatibleWithShift.iff (acyclic B).trW _ n).2 h)
 
 end DifferentialGradedModule

@@ -2,41 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AffineStandardFpqcDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.Descent.AffineHomDescentCocycle
 public import SchemeTheory.Descent.PullbackFullyFaithful.DescentIso
 public import SchemeTheory.Descent.Scheme.SingleMorphism
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.DescentFullyFaithful
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Basic
 
 /-!
-# Effective descent for affine morphisms along a flat surjection of affine schemes
+# Descent for affine morphisms along surjective flat morphisms of affine schemes
 
-Let `a : X ⟶ S` be a surjective flat morphism of affine schemes, so that `Γ(S) → Γ(X)` is a
-faithfully flat ring map, and let `(V, φ)` be a descent datum relative to `a` whose structure
-morphism `V ⟶ X` is affine. Then the datum is effective: there is a scheme `U` over `S` with
-`(V, φ) ≅ (X ×_S U, can)` as descent data.
+A descent datum relative to a surjective flat morphism of affine schemes is effective if its
+structure morphism is affine.
 
 ## Main results
 
-* `AlgebraicGeometry.comp_isoSpec_hom_SpecMap_congr`: two morphisms out of an affine scheme into
-  an affine scheme `V` agree after the morphism `V ⟶ Spec C` attached to a ring map `C ⟶ Γ(V)`
-  as soon as the two composite ring maps agree.
-* `AlgebraicGeometry.DescentData.comp_gluingPullbackIso_inv_fst`: the inverse gluing action
-  evaluated at a generalised point of `X ×_S V`.
-* `AlgebraicGeometry.DescentData.actInv_eq_act`: the inverse gluing action *is* the gluing
-  action, with its two arguments exchanged.
-* `AlgebraicGeometry.DescentData.isoOfIsPullback_of_actInvariant`: two descent data relative to
-  one morphism are isomorphic as soon as the underlying scheme of the first is the fibre product
-  presented by the second and the comparison morphism is invariant for the gluing action.
-* `AlgebraicGeometry.DescentDatum.isEffective_of_isAffineHom_of_surjective_of_flat`: **effective
-  descent for affine morphisms along a flat surjection of affine schemes.** A descent datum
-  relative to a surjective flat morphism of affine schemes whose structure morphism is affine is
-  effective.
+* `AlgebraicGeometry.DescentData.actInv_eq_act`: the inverse of the gluing isomorphism gives the
+  gluing action with exchanged arguments.
+* `AlgebraicGeometry.DescentData.isoOfIsPullbackOfActInvariant`: isomorphisms between descent data
+  from invariant morphisms.
+* `AlgebraicGeometry.DescentDatum.isEffective_of_isAffineHom_of_surjective_of_flat`: effectivity.
 
 ## References
 
@@ -58,9 +48,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace AlgebraicGeometry
 
-/-- Two morphisms out of an affine scheme `T` into an affine scheme `V`, followed by the morphism
-`V ⟶ Spec C` attached to a ring map `p : C ⟶ Γ(V)`, agree as soon as the two composite ring maps
-`C ⟶ Γ(V) ⟶ Γ(T)` agree. -/
+/-- Two morphisms `h₁, h₂ : T ⟶ V` of affine schemes agree after the morphism `V ⟶ Spec C` given
+by `p : C ⟶ Γ(V)` if the ring maps `C ⟶ Γ(T)` agree. -/
 theorem comp_isoSpec_hom_SpecMap_congr {T V : Scheme.{u}} [IsAffine T] [IsAffine V]
     {C : CommRingCat.{u}} (p : C ⟶ Γ(V, ⊤)) {h₁ h₂ : T ⟶ V}
     (h : p ≫ h₁.appTop = p ≫ h₂.appTop) :
@@ -73,8 +62,8 @@ namespace DescentData
 
 variable {S X : Scheme.{u}} {a : X ⟶ S} (D : DescentData (fun _ : Unit ↦ a))
 
-/-- The inverse gluing action of a descent datum relative to a single morphism, evaluated at a
-generalised point of `X ×_S V` given by its two components. -/
+/-- The inverse of the gluing isomorphism on a `T`-valued point of `X ×_S V` is `actInv` of its
+components. -/
 theorem comp_gluingPullbackIso_inv_fst {T : Scheme.{u}}
     (t : T ⟶ pullback a ((D.obj ()).hom ≫ a)) :
     t ≫ (D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a =
@@ -85,9 +74,8 @@ theorem comp_gluingPullbackIso_inv_fst {T : Scheme.{u}}
   congr 1
   apply pullback.hom_ext <;> simp
 
-/-- **The inverse gluing action is the gluing action.** For a descent datum relative to a single
-morphism, the point that `φ⁻¹` attaches to `(x, v)` is the translate `act v x` of `v` to the
-fibre over `x`. -/
+/-- For a descent datum relative to one morphism, `actInv x v` is the translate `act v x` of `v`
+to `x`. -/
 theorem actInv_eq_act {T : Scheme.{u}} (x : T ⟶ X) (v : T ⟶ (D.obj ()).left)
     (h : x ≫ a = v ≫ (D.obj ()).hom ≫ a) :
     D.actInv x v h = D.act v x h.symm := by
@@ -104,10 +92,9 @@ theorem actInv_eq_act {T : Scheme.{u}} (x : T ⟶ X) (v : T ⟶ (D.obj ()).left)
     (D.act_congr rfl hw.symm).trans (D.act_self (D.actInv x v h))
   exact hR.symm.trans (hcc.symm.trans hL)
 
-/-- **The cocycle identity for the inverse gluing action.** Let `ω₁, ω₂` present an object over
-`X ×_S (X ×_S V)`, let `l` be the morphism to `X ×_S V` with components `ω₁` and the action of
-`ω₂`, and let `l'` be the one with components `ω₁` and the projection of `ω₂`. Then `l` and `l'`
-have the same action. -/
+/-- The cocycle condition for the inverse of the gluing isomorphism. Let `l` have the components
+`ω₁` and the translate of `ω₂`, and `l'` the components `ω₁` and the second projection of `ω₂`.
+Then `l` and `l'` have the same translate. -/
 theorem actInv_cocycle {W : Scheme.{u}} (ω₁ : W ⟶ X)
     (ω₂ : W ⟶ pullback a ((D.obj ()).hom ≫ a))
     (hω : ω₁ ≫ a = ω₂ ≫ pullback.fst a ((D.obj ()).hom ≫ a) ≫ a)
@@ -135,13 +122,10 @@ theorem actInv_cocycle {W : Scheme.{u}} (ω₁ : W ⟶ X)
   exact (D.act_congr (h' := hmid) hl₂ hl₁).trans
     ((D.act_act_of (hwy := hmid) (key ω₂) rfl hxz).trans (D.act_congr hl₂'.symm hl₁'.symm))
 
-/-- **Recognising a descent datum as a given one.** Let `D` and `E` be descent data relative to
-`a : X ⟶ S`, let `u : Uo ⟶ S`, and suppose the underlying scheme of `E` is identified with the
-fibre product `Uo ×_S X` by `ι`, compatibly with the structure morphism, in such a way that the
-gluing action of `E` does not move the coordinate in `Uo`. If the underlying scheme of `D` is
-also a fibre product of `u` and `a`, by a morphism `toU` invariant for the gluing action of `D`,
-then `D` and `E` are isomorphic as descent data. -/
-def isoOfIsPullback_of_actInvariant {E : DescentData (fun _ : Unit ↦ a)}
+/-- Let the scheme of `E` be the fibre product `Uo ×_S X`, and let the gluing action of `E`
+preserve the projection to `Uo`. If the scheme of `D` is that fibre product by a morphism `toU`
+invariant for the gluing action of `D`, then `D` and `E` are isomorphic. -/
+def isoOfIsPullbackOfActInvariant {E : DescentData (fun _ : Unit ↦ a)}
     {Uo : Scheme.{u}} {u : Uo ⟶ S} (ι : (E.obj ()).left ≅ pullback u a)
     (hιsnd : ι.hom ≫ pullback.snd u a = (E.obj ()).hom)
     (hEact : E.actOn ≫ ι.hom ≫ pullback.fst u a =
@@ -177,9 +161,8 @@ open DescentData
 
 variable {S X : Scheme.{u}} [IsAffine S] [IsAffine X] {a : X ⟶ S}
 
-/-- Effectivity of a descent datum of affine schemes from the descended ring: given a ring `C`
-under `Γ(S)` and over `Γ(V)` which presents `Γ(V)` as the pushout, and whose image in `Γ(V)` is
-invariant for the gluing action, the datum is effective. -/
+/-- A descent datum of affine schemes is effective if there is a ring `C` over `Γ(S)` with
+`Γ(V) = Γ(X) ⊗ C` whose image in `Γ(V)` is invariant for the gluing action. -/
 private theorem isEffective_of_isPushout (D : DescentDatum a) [IsAffine (D.obj ()).left]
     [IsAffine (pullback ((D.obj ()).hom ≫ a) a)] {C : CommRingCat.{u}} (k : Γ(S, ⊤) ⟶ C)
     (p : C ⟶ Γ((D.obj ()).left, ⊤))
@@ -208,79 +191,54 @@ private theorem isEffective_of_isPushout (D : DescentDatum a) [IsAffine (D.obj (
         (asIso (P.objIso T).hom.left).hom ≫ pullback.fst U.hom a := by
     simpa only [DescentData.actOn, asIso_hom, Category.assoc] using
       DescentData.canonical_gluingPullbackIso_hom_snd_fst a P U
-  exact ⟨U, ⟨(D.isoOfIsPullback_of_actInvariant (asIso (P.objIso T).hom.left) hιsnd hEact hpb
+  exact ⟨U, ⟨(D.isoOfIsPullbackOfActInvariant (asIso (P.objIso T).hom.left) hιsnd hEact hpb
     (comp_isoSpec_hom_SpecMap_congr p hinv)).symm⟩⟩
 
-/-- **Effective descent for affine morphisms along a flat surjection of affine schemes.** Let
-`a : X ⟶ S` be a surjective flat morphism of affine schemes and let `D` be a descent datum
-relative to `a` whose structure morphism `V ⟶ X` is affine. Then `D` is effective: there is a
-scheme `U` over `S` whose canonical descent datum relative to `a` is isomorphic to `D`. -/
-@[sga "3 IX 2.3" "partial",
-  sga "3 VIII 1.7.2" "(ii), special case",
-  sga "3 X 5.4" "special case",
-  sga "3 XXIV 3.11.2" "special case"]
-theorem isEffective_of_isAffineHom_of_surjective_of_flat (hsurj : Surjective a) (hflat : Flat a)
-    (D : DescentDatum a) (haff : IsAffineHom (D.obj ()).hom) :
-    DescentData.IsEffective D := by
-  have := haff
-  have : IsAffine (D.obj ()).left := isAffine_of_isAffineHom (f := (D.obj ()).hom)
-  have sq₁ : IsPullback (pullback.fst ((D.obj ()).hom ≫ a) a)
-      (pullback.snd ((D.obj ()).hom ≫ a) a) ((D.obj ()).hom ≫ a) a :=
-    IsPullback.of_hasPullback _ _
-  have sq₂ : IsPullback (pullback.fst a ((D.obj ()).hom ≫ a))
-      (pullback.snd a ((D.obj ()).hom ≫ a)) a ((D.obj ()).hom ≫ a) :=
-    IsPullback.of_hasPullback _ _
-  have sq₃ : IsPullback (pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a))
-      (pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a)) a
-      (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) :=
-    IsPullback.of_hasPullback _ _
-  have : IsAffine (pullback ((D.obj ()).hom ≫ a) a) := IsAffine.of_isPullback sq₁
-  have hs₁ : ((D.gluingPullbackIso () ()).inv ≫
-      pullback.fst ((D.obj ()).hom ≫ a) a) ≫ (D.obj ()).hom =
-      pullback.fst a ((D.obj ()).hom ≫ a) :=
-    (Category.assoc _ _ _).trans D.gluingPullbackIso_inv_fst
+/-- Let `D` be a descent datum relative to a surjective flat morphism `a : X ⟶ S` of affine schemes,
+with affine scheme `V` over `X`. There is a ring `C` over `Γ(S)` with `Γ(V) = Γ(X) ⊗ C`, whose image
+in `Γ(V)` is invariant for the gluing isomorphism. -/
+private theorem exists_isPushout_invariant (hsurj : Surjective a) (hflat : Flat a)
+    (D : DescentDatum a) [IsAffine (D.obj ()).left] :
+    ∃ (C : CommRingCat.{u}) (k : Γ(S, ⊤) ⟶ C) (p : C ⟶ Γ((D.obj ()).left, ⊤)),
+      p ≫ ((D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a).appTop =
+        p ≫ (pullback.snd a ((D.obj ()).hom ≫ a)).appTop ∧
+      IsPushout a.appTop k (D.obj ()).hom.appTop p := by
   have hcond : pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫ a =
       pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫
         pullback.fst a ((D.obj ()).hom ≫ a) ≫ a := pullback.condition
-  have hlw : pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫ a =
+  have hl : pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫ a =
       (pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫
         (D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a) ≫
           (D.obj ()).hom ≫ a := by
     simpa only [Category.assoc, D.gluingPullbackIso_inv_fst_assoc] using hcond
-  have hlw' : pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫ a =
+  have hl' : pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫ a =
       (pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫
         pullback.snd a ((D.obj ()).hom ≫ a)) ≫ (D.obj ()).hom ≫ a := by
     rwa [Category.assoc, ← pullback.condition]
-  have hcoc : (pullback.lift (f := a) (g := (D.obj ()).hom ≫ a)
-        (pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a))
-        (pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫
-          (D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a) hlw) ≫
-      ((D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a) =
-      (pullback.lift (f := a) (g := (D.obj ()).hom ≫ a)
-        (pullback.fst a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a))
-        (pullback.snd a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a) ≫
-          pullback.snd a ((D.obj ()).hom ≫ a)) hlw') ≫
-      ((D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a) :=
-    D.actInv_cocycle _ _ hcond _ _ (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
-      (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
-  obtain ⟨C, k, p, -, hinvar, po⟩ :=
-    exists_descentPushout_of_isPullback hsurj hflat sq₁ sq₂ sq₃
-      (s := (D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a)
-      (φ := D.gluingPullbackIso () ()) hs₁ rfl D.gluingPullbackIso_inv_snd
-      (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
-      (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) hcoc
-  have h₁ : (pullback.fst ((D.obj ()).hom ≫ a) a).appTop =
-      ((D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a).appTop ≫
-        (D.gluingPullbackIso () ()).hom.appTop := by
-    rw [← Scheme.Hom.comp_appTop, Iso.hom_inv_id_assoc]
-  have h₂ : D.actOn.appTop = (pullback.snd a ((D.obj ()).hom ≫ a)).appTop ≫
-      (D.gluingPullbackIso () ()).hom.appTop := by
-    rw [← Scheme.Hom.comp_appTop]
-    rfl
+  obtain ⟨C, k, p, -, hinv, po⟩ := exists_descentPushout_of_isPullback hsurj hflat
+    (.of_hasPullback ((D.obj ()).hom ≫ a) a) (.of_hasPullback a ((D.obj ()).hom ≫ a))
+    (.of_hasPullback a (pullback.fst a ((D.obj ()).hom ≫ a) ≫ a)) (φ := D.gluingPullbackIso () ())
+    ((Category.assoc _ _ _).trans D.gluingPullbackIso_inv_fst) rfl D.gluingPullbackIso_inv_snd
+    (pullback.lift_fst _ _ hl) (pullback.lift_snd _ _ hl)
+    (pullback.lift_fst _ _ hl') (pullback.lift_snd _ _ hl')
+    (D.actInv_cocycle _ _ hcond _ _ (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
+      (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _))
+  exact ⟨C, k, p, hinv, po⟩
+
+/-- A descent datum relative to a surjective flat morphism of affine schemes is effective if its
+structure morphism is affine. -/
+theorem isEffective_of_isAffineHom_of_surjective_of_flat (hsurj : Surjective a) (hflat : Flat a)
+    (D : DescentDatum a) (haff : IsAffineHom (D.obj ()).hom) :
+    DescentData.IsEffective D := by
+  have : IsAffine (D.obj ()).left := isAffine_of_isAffineHom (f := (D.obj ()).hom)
+  have : IsAffine (pullback ((D.obj ()).hom ≫ a) a) :=
+    IsAffine.of_isPullback (.of_hasPullback ((D.obj ()).hom ≫ a) a)
+  obtain ⟨C, k, p, hinv, po⟩ := exists_isPushout_invariant hsurj hflat D
   refine isEffective_of_isPushout D k p ?_ po
-  rw [h₁, h₂]
-  simp only [← Category.assoc]
-  rw [hinvar]
+  have h : pullback.fst ((D.obj ()).hom ≫ a) a = (D.gluingPullbackIso () ()).hom ≫
+      (D.gluingPullbackIso () ()).inv ≫ pullback.fst ((D.obj ()).hom ≫ a) a :=
+    (Iso.hom_inv_id_assoc _ _).symm
+  rw [h, actOn, Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, reassoc_of% hinv]
 
 end DescentDatum
 

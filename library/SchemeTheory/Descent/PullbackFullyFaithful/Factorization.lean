@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/Factorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,21 +10,18 @@ public import SchemeTheory.Descent.PullbackFullyFaithful.BaseChangeComparison
 public import SchemeTheory.Descent.PullbackFullyFaithful.DescentIso
 
 /-!
-# Pullback of descent data along a factorisation
+# Pullback of descent data along a composite
 
-If the upper horizontal arrow of a commutative square factors as `j ≫ p`, then the pullback
-functor on descent data it induces is isomorphic to the composite of the pullback functors
-along `p` and along `j`.
+Pullback of descent data along `j ≫ p` is isomorphic to pullback along `p` followed by pullback
+along `j`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.pullbackCompIso` compares the iterated base change with the
-  base change along the composite.
-* `AlgebraicGeometry.DescentData.pullbackFactorizationIso` is the resulting isomorphism of
-  pullback functors on descent data. Its three bases and three base maps vary independently, so
-  it is equivalently the composition law for the pullback functors of two stacked squares.
-* `AlgebraicGeometry.DescentData.identityPullbackFunctor` is the pullback functor of the
-  identity square, whose functor is the identity.
+* `AlgebraicGeometry.DescentData.pullbackCompIso`: the same for one object over the base.
+* `AlgebraicGeometry.DescentData.pullbackFactorizationIso`: the isomorphism of functors on descent
+  data, for two squares side by side.
+* `AlgebraicGeometry.DescentData.identityPullbackFunctor`: the pullback functor of the identity
+  square, which is the identity.
 
 ## References
 
@@ -169,7 +166,7 @@ functors. -/
 def pullbackFactorizationIso : P₀.functor ≅ P₂.functor ⋙ Pⱼ.functor :=
   (NatIso.ofComponents (factorizationDatumIso P₀ P₂ Pⱼ) (by
     intro D E g
-    refine DescentData.hom_ext fun ⟨⟩ => ?_
+    refine DescentData.hom_ext fun ⟨⟩ ↦ ?_
     change ((Pⱼ.functor.map (P₂.functor.map g)).hom ()) ≫
         (factorizationObjIso P₀ P₂ Pⱼ E).hom =
       (factorizationObjIso P₀ P₂ Pⱼ D).hom ≫ ((P₀.functor.map g).hom ())

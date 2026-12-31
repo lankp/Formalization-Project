@@ -56,6 +56,14 @@ def resEval : Mates.resFunctor G hG ⟶ 𝟭 Q.FullSubcategory where
     change G.map φ.hom ≫ α.app A'.obj ≫ τ.app A'.obj = (α.app A.obj ≫ τ.app A.obj) ≫ φ.hom
     rw [reassoc_of% h1, h2, Category.assoc]
 
+omit [Preadditive D₀] [HasZeroObject D₀] [HasShift D₀ ℤ] [∀ n : ℤ, (shiftFunctor D₀ n).Additive]
+  [Pretriangulated D₀] [Q.IsTriangulated] in
+/-- The components of `resEval`. -/
+@[simp]
+theorem resEval_app_hom (A : Q.FullSubcategory) :
+    ((resEval Q hG α τ).app A).hom = α.app A.obj ≫ τ.app A.obj :=
+  rfl
+
 include hτ in
 /-- The morphism `𝟭 ⟶ T` on `Q`: the inverse of `τ` followed by `β`. -/
 def resUnit : 𝟭 Q.FullSubcategory ⟶ Mates.resFunctor T hT where

@@ -2,66 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/ImmersionEtaleDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEffectiveDescent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.DescentDatumSaturation
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Effective descent of immersions along a surjective étale chart
+# Immersions of algebraic spaces and effective descent
 
-`AlgebraicGeometry.Space.IsEffectiveDescentAlongSurjectiveEtale B S hS P` is the geometric
-hypothesis of Stacks 03I2. This file proves it for `P = AlgebraicGeometry.IsImmersion`, by
-combining the cases of open immersions and of closed immersions
-(`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`).
-
-The combination is the factorization of an immersion through the open subscheme on the coborder
-of its image, performed *on the base*. The underlying locally closed subset of the datum descends
-by `AlgebraicGeometry.Space.exists_isLocallyClosed_preimage_eq_range_of_isImmersion`: there is a
-locally closed `V ⊆ a` with `q⁻¹ V` the image of the datum. Its coborder `W` is open, `V` is
-closed in `W`, and — because a surjective étale morphism of schemes is open — `q⁻¹ W` is the
-coborder of `q⁻¹ V`. So over the open subscheme `b₁` of `a` on `W` the datum is a
-*closed*-immersion datum, and the closed-immersion case applies there; while the descended fibre
-product over `a` coincides with the one over `b₁`, because every section of it already lands in
-`W`.
+Immersions of schemes descend effectively along the surjective étale morphisms of the big fppf site
+of `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isImmersion`: immersions
-  descend effectively along surjective étale morphisms of the big fppf site.
-* `AlgebraicGeometry.Space.isImmersion_tfae_of_isAlgebraicSpace`: the equivalent
-  characterizations of an immersion of algebraic spaces by its base changes.
-
-## Implementation notes
-
-*Where the two halves meet.* The restricted problem lives over `b₁`, and two things have to be
-matched up. On the datum side, the leg `w : v ⟶ c` of the given datum factors through the open
-`c₁ = b₁ ×_a c` of the chart, by `AlgebraicGeometry.exists_comp_eq_of_isOpenImmersion`, and the
-factorization `w₁ : v ⟶ c₁` is a closed immersion: it is an immersion by
-`AlgebraicGeometry.IsImmersion.of_comp`, and its image is `(j₁ ≫ q)⁻¹ V`, which equals
-`(j₁ ≫ q)⁻¹ (closure V)` because `j₁ ≫ q` lands in `W` and `closure V ∩ W = V`. On the
-conclusion side, the comparison `X ×[Y] yoneda.obj b₁ ⟶ X ×[Y] yoneda.obj a` is a monomorphism,
-being a base change of `yoneda.map i₁`, and it is split by the factorization of
-`pullback.snd f h` through `yoneda.map i₁`, so it is an isomorphism. The factorization itself is
-`AlgebraicGeometry.Space.range_subset_image_range` — every section of the descended fibre product
-lands in the image of the datum, hence in `V`, hence in `W`.
-
-*Why the datum square only has to be pasted.* The representing object of the datum is
-`hr.rep.pullback (𝟙 _)`, and the square which presents it over `c₁` rather than over `c` is
-obtained by pasting two squares onto `hr.rep.isPullback (𝟙 _)`: the square identifying
-`yoneda.obj v` with its own base change along the *monomorphism* `yoneda.map j₁`, which is
-Cartesian by `CategoryTheory.IsPullback.of_horiz_isIso_mono`, and the given descent square. No
-fibre product has to be computed.
+* `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isImmersion`: effective descent.
+* `AlgebraicGeometry.Space.isImmersion_tfae_of_isAlgebraicSpace`: five equivalent conditions for a
+  morphism of algebraic spaces to be an immersion.
 
 ## References
 
 * [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
 * [Stacks Project, Tag 03M4](https://stacks.math.columbia.edu/tag/03M4)
-* [Stacks Project, Tag 07TW](https://stacks.math.columbia.edu/tag/07TW)
-* [Stacks Project, Tag 02W8](https://stacks.math.columbia.edu/tag/02W8)
 -/
 
 @[expose] public section
@@ -74,203 +38,154 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Effective descent of immersions along surjective étale morphisms.** Immersions of schemes
-descend effectively along the surjective étale morphisms of the big fppf site of `S`: whenever a
-morphism `f : X ⟶ Y` of sheaves becomes representable by an immersion after base change along a
-surjective étale morphism `q : c ⟶ a` of the site, its base change along `h : yoneda.obj a ⟶ Y`
-is already representable by an immersion.
+/-- Let `q : C ⟶ A` be a morphism and `V ⊆ A` a subset with `q⁻¹ V` the image of an immersion `w : Z
+⟶ C`. If `w` factors through an open subscheme of `C` that `q` maps into the coborder of `V`, then
+`Z` is closed in the open subscheme. -/
+private theorem isClosedImmersion_of_comp_eq {Z C₁ C A : Scheme.{u}} (q : C ⟶ A) (j : C₁ ⟶ C)
+    [_root_.AlgebraicGeometry.IsOpenImmersion j] {w : Z ⟶ C}
+    (hw : _root_.AlgebraicGeometry.IsImmersion w) {w₁ : Z ⟶ C₁} (h : w₁ ≫ j = w) {V : Set A}
+    (hV : q.base ⁻¹' V = Set.range w.base) (hj : ∀ x, q.base (j.base x) ∈ coborder V) :
+    _root_.AlgebraicGeometry.IsClosedImmersion w₁ := by
+  subst h
+  have : _root_.AlgebraicGeometry.IsImmersion w₁ := .of_comp w₁ j
+  refine .of_isPreimmersion _ ?_
+  have hr : Set.range w₁.base = j.base ⁻¹' (q.base ⁻¹' closure V) := by
+    refine Set.Subset.antisymm ?_ fun x hx ↦ ?_
+    · rintro _ ⟨y, rfl⟩
+      have hy : (w₁ ≫ j).base y ∈ q.base ⁻¹' V := hV ▸ ⟨y, rfl⟩
+      rw [Scheme.Hom.comp_apply] at hy
+      exact subset_closure hy
+    · have hxV : q.base (j.base x) ∈ closure V ∩ coborder V := ⟨hx, hj x⟩
+      rw [closure_inter_coborder] at hxV
+      obtain ⟨y, hy⟩ := hV.le hxV
+      exact ⟨y, j.isOpenEmbedding.injective ((Scheme.Hom.comp_apply _ _ _).symm.trans hy)⟩
+  rw [hr]
+  exact (isClosed_closure.preimage q.continuous).preimage j.continuous
 
-The proof restricts the problem to the open subscheme of `a` on the coborder of the descended
-subset, where the datum is a closed-immersion datum, and applies
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`. -/
+/-- If the outer rectangle over a monomorphism `i` is cartesian, then so is the square before `i`.
+-/
+private theorem isPullback_of_comp_mono_left {C : Type*} [Category* C] {P X Y Z W : C} {fst : P ⟶ X}
+    {l : P ⟶ W} {i : W ⟶ Z} {f : X ⟶ Y} {h : Z ⟶ Y} [Mono i] (sq : IsPullback fst (l ≫ i) f h) :
+    IsPullback fst l f (i ≫ h) :=
+  ⟨⟨by rw [sq.w, Category.assoc]⟩, ⟨PullbackCone.IsLimit.mk _
+    (fun s ↦ sq.lift s.fst (s.snd ≫ i) (by rw [s.condition, Category.assoc]))
+    (fun s ↦ sq.lift_fst _ _ _)
+    (fun s ↦ (cancel_mono i).1 (by rw [Category.assoc, sq.lift_snd]))
+    (fun s g h₁ h₂ ↦ sq.hom_ext (by rw [h₁, sq.lift_fst])
+      (by rw [← Category.assoc, h₂, sq.lift_snd]))⟩⟩
+
+/-- Let `A` be the base change of `f` along `yoneda.map q ≫ h`, represented by an object `v` over
+`c`, and let `i : b ⟶ a` be a morphism. If `v ⟶ c` factors through a monomorphism `b ×_a c ⟶ c`,
+then `v` also represents the base change of `f` along `b ×_a c ⟶ b ⟶ a`. -/
+private theorem isPullback_restrict {X Y A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
+    {a b c : BigFppfOver B S hS} {h : yoneda.obj a ⟶ Y} {q : c ⟶ a} {m : A ⟶ X}
+    {r : A ⟶ yoneda.obj c} (sq : IsPullback m r f (yoneda.map q ≫ h))
+    (hrep : yoneda.relativelyRepresentable r) (i : b ⟶ a) [Mono (pullback.snd i q)]
+    {w : hrep.pullback (𝟙 (yoneda.obj c)) ⟶ Limits.pullback i q}
+    (hw : w ≫ pullback.snd i q = hrep.snd (𝟙 (yoneda.obj c))) :
+    IsPullback (hrep.fst (𝟙 (yoneda.obj c)) ≫ m) (yoneda.map w) f
+      (yoneda.map (pullback.fst i q) ≫ yoneda.map i ≫ h) := by
+  have H := (hrep.isPullback (𝟙 (yoneda.obj c))).paste_horiz sq
+  rw [Category.id_comp, ← hw, Functor.map_comp] at H
+  have H' := isPullback_of_comp_mono_left H
+  rwa [← Functor.map_comp_assoc, ← pullback.condition, Functor.map_comp_assoc] at H'
+
+/-- If `pullback.snd f h` factors through an open immersion `i : b ⟶ a` and the base change of `f`
+along `yoneda.map i ≫ h` is a closed immersion, then `pullback.snd f h` is an immersion. -/
+private theorem isImmersion_pullback_snd_of_comp_eq {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : X ⟶ Y} {a b : BigFppfOver B S hS} {h : yoneda.obj a ⟶ Y} (i : b ⟶ a) [Mono i]
+    (hi : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i))
+    {l : Limits.pullback f h ⟶ yoneda.obj b} (hl : l ≫ yoneda.map i = pullback.snd f h)
+    (hc : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsClosedImmersion.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f (yoneda.map i ≫ h))) :
+    (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsImmersion.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f h) := by
+  have : MorphismProperty.RespectsIso (@_root_.AlgebraicGeometry.IsImmersion.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  have : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsImmersion.{u}) (BigFppfOver.toScheme B S hS))).RespectsIso :=
+    (MorphismProperty.relative_isStableUnderBaseChange (F := yoneda) _).respectsIso
+  have : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsImmersion.{u})
+      (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
+    ⟨fun g₁ g₂ (_ : _root_.AlgebraicGeometry.IsImmersion _)
+      (_ : _root_.AlgebraicGeometry.IsImmersion _) ↦
+        show _root_.AlgebraicGeometry.IsImmersion ((BigFppfOver.toScheme B S hS).map (g₁ ≫ g₂)) by
+          rw [Functor.map_comp]
+          infer_instance⟩
+  have sq : IsPullback (pullback.fst f h) l f (yoneda.map i ≫ h) :=
+    isPullback_of_comp_mono_left (hl ▸ IsPullback.of_hasPullback f h)
+  rw [← hl, ← sq.isoPullback_hom_snd, Category.assoc]
+  refine MorphismProperty.RespectsIso.precomp _ _ _ (MorphismProperty.comp_mem _ _ _ ?_
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i).2
+      (inferInstance : _root_.AlgebraicGeometry.IsImmersion _)))
+  exact MorphismProperty.relative_monotone (MorphismProperty.monotone_inverseImage _
+    fun _ _ g (_ : _root_.AlgebraicGeometry.IsClosedImmersion g) ↦
+      (inferInstance : _root_.AlgebraicGeometry.IsImmersion g)) _ hc
+
+/-- Let the base change of `f` along `yoneda.map q ≫ h` be an immersion whose image in `c` is the
+inverse image of `V ⊆ a`, and let `i : b ⟶ a` be the open subscheme on the coborder of `V`. Then the
+base change of `f` along `yoneda.map i ≫ h` is a closed immersion. -/
+private theorem isClosedImmersion_pullback_snd_of_coborder {X Y A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {f : X ⟶ Y} (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
+    (hY : Presheaf.IsSheaf (BigFppfOver.topology B S hS) Y) {a b c : BigFppfOver B S hS}
+    {h : yoneda.obj a ⟶ Y} {q : c ⟶ a} (hqs : Surjective ((BigFppfOver.toScheme B S hS).map q))
+    (hqe : Etale ((BigFppfOver.toScheme B S hS).map q)) {m : A ⟶ X} {r : A ⟶ yoneda.obj c}
+    (sq : IsPullback m r f (yoneda.map q ≫ h)) (hrep : yoneda.relativelyRepresentable r)
+    (hr : _root_.AlgebraicGeometry.IsImmersion
+      ((BigFppfOver.toScheme B S hS).map (hrep.snd (𝟙 (yoneda.obj c)))))
+    {V : Set ((BigFppfOver.toScheme B S hS).obj a)}
+    (hV : ((BigFppfOver.toScheme B S hS).map q).base ⁻¹' V =
+      Set.range ((BigFppfOver.toScheme B S hS).map (hrep.snd (𝟙 (yoneda.obj c)))).base)
+    (i : b ⟶ a)
+    (hi : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i))
+    (hrange : Set.range ((BigFppfOver.toScheme B S hS).map i).base = coborder V) :
+    (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsClosedImmersion.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f (yoneda.map i ≫ h)) := by
+  have : Mono i := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
+  have pmap := (IsPullback.of_hasPullback i q).map (BigFppfOver.toScheme B S hS)
+  have hj : _root_.AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (pullback.snd i q)) :=
+    MorphismProperty.of_isPullback pmap hi
+  have hjV : Set.range ((BigFppfOver.toScheme B S hS).map (pullback.snd i q)).base =
+      ((BigFppfOver.toScheme B S hS).map q).base ⁻¹' coborder V := by
+    rw [range_snd_of_isPullback pmap, hrange]
+  obtain ⟨w, hw⟩ := BigFppfOver.exists_factor_of_range_le (pullback.snd i q) hj
+    (hrep.snd (𝟙 (yoneda.obj c))) (by
+      rw [hjV, ← hV]
+      exact Set.preimage_mono subset_coborder)
+  have hwc := isClosedImmersion_of_comp_eq _ _ hr (by rw [← Functor.map_comp, hw]) hV
+    fun x ↦ hjV.le ⟨x, rfl⟩
+  exact isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS f hX hY
+    (yoneda.map i ≫ h) (pullback.fst i q) (MorphismProperty.of_isPullback pmap.flip hqs)
+    (MorphismProperty.of_isPullback pmap.flip hqe) _ _ (isPullback_restrict sq hrep i hw)
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ w).2 hwc)
+
+/-- Immersions of schemes descend effectively along the surjective étale morphisms of the big fppf
+site of `S`: the condition of [Stacks, Tag 03I2] holds for them. -/
 theorem isEffectiveDescentAlongSurjectiveEtale_isImmersion
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     IsEffectiveDescentAlongSurjectiveEtale B S hS
       (@_root_.AlgebraicGeometry.IsImmersion.{u}) := by
   intro X Y f hX hY a c h q hqs hqe A m r sq hr
-  have _hriI : MorphismProperty.RespectsIso
-      (@_root_.AlgebraicGeometry.IsImmersion.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have hRIpre : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsImmersion.{u})
-      (BigFppfOver.toScheme B S hS))).RespectsIso :=
-    (MorphismProperty.relative_isStableUnderBaseChange (F := yoneda) _).respectsIso
-  have _hcompI : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsImmersion.{u})
-      (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
-    ⟨fun g₁ g₂ hg₁ hg₂ => by
-      have h₁ : _root_.AlgebraicGeometry.IsImmersion
-          ((BigFppfOver.toScheme B S hS).map g₁) := hg₁
-      have h₂ : _root_.AlgebraicGeometry.IsImmersion
-          ((BigFppfOver.toScheme B S hS).map g₂) := hg₂
-      have hcomp : _root_.AlgebraicGeometry.IsImmersion
-          ((BigFppfOver.toScheme B S hS).map g₁ ≫
-            (BigFppfOver.toScheme B S hS).map g₂) := inferInstance
-      rwa [← Functor.map_comp] at hcomp⟩
-  -- the descended locally closed subset of the base, and its coborder
-  obtain ⟨V, hVlc, hVpre⟩ :=
-    exists_isLocallyClosed_preimage_eq_range_of_isImmersion sq hqs hqe hr
-  have hwimm : _root_.AlgebraicGeometry.IsImmersion ((BigFppfOver.toScheme B S hS).map
-      (hr.rep.snd (𝟙 (yoneda.obj c)))) := hr.property_snd _
-  obtain ⟨b₁, i₁, hi₁oi, hi₁range, hi₁univ⟩ := exists_restrict_bigFppfOver a
+  obtain ⟨V, hVlc, hV⟩ := exists_isLocallyClosed_preimage_eq_range_of_isImmersion sq hqs hqe hr
+  obtain ⟨b, i, hi, hrange, huniv⟩ := exists_restrict_bigFppfOver a
     ⟨coborder V, hVlc.isOpen_coborder⟩
-  have hi₁range' : Set.range ((BigFppfOver.toScheme B S hS).map i₁).base =
-      coborder V := hi₁range
-  have hmonoy : ∀ {u v : BigFppfOver B S hS} (g : u ⟶ v),
-      _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map g) →
-        Mono (yoneda.map g) := fun g _ =>
-    have : Mono g := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
-    inferInstance
-  have hmonoyi := hmonoy i₁ hi₁oi
-  -- the restricted chart
-  set q₁ : Limits.pullback i₁ q ⟶ b₁ := pullback.fst i₁ q with hq₁def
-  set j₁ : Limits.pullback i₁ q ⟶ c := pullback.snd i₁ q with hj₁def
-  have psite : IsPullback q₁ j₁ i₁ q := IsPullback.of_hasPullback i₁ q
-  have pmap : IsPullback ((BigFppfOver.toScheme B S hS).map q₁)
-      ((BigFppfOver.toScheme B S hS).map j₁) ((BigFppfOver.toScheme B S hS).map i₁)
-      ((BigFppfOver.toScheme B S hS).map q) := psite.map (BigFppfOver.toScheme B S hS)
-  have hj₁oi : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map j₁) :=
-    MorphismProperty.of_isPullback pmap hi₁oi
-  have hq₁s : Surjective ((BigFppfOver.toScheme B S hS).map q₁) :=
-    MorphismProperty.of_isPullback pmap.flip hqs
-  have hq₁e : Etale ((BigFppfOver.toScheme B S hS).map q₁) :=
-    MorphismProperty.of_isPullback pmap.flip hqe
-  have hj₁range : Set.range ((BigFppfOver.toScheme B S hS).map j₁).base =
-      ((BigFppfOver.toScheme B S hS).map q).base ⁻¹'
-        Set.range ((BigFppfOver.toScheme B S hS).map i₁).base := by
-    simpa using Scheme.image_preimage_eq_of_isPullback pmap Set.univ
-  -- the leg of the datum factors through the restricted chart, as a closed immersion
-  obtain ⟨w₁, hw₁⟩ := exists_comp_eq_of_isOpenImmersion j₁ hj₁oi
-    (hr.rep.snd (𝟙 (yoneda.obj c))) (by
-      rw [hj₁range, hi₁range', ← hVpre]
-      exact Set.preimage_mono (Set.preimage_mono subset_coborder))
-  have hcompimm : _root_.AlgebraicGeometry.IsImmersion
-      ((BigFppfOver.toScheme B S hS).map w₁ ≫ (BigFppfOver.toScheme B S hS).map j₁) := by
-    rw [← Functor.map_comp, hw₁]; exact hwimm
-  have himm1 : _root_.AlgebraicGeometry.IsImmersion
-      ((BigFppfOver.toScheme B S hS).map w₁) :=
-    _root_.AlgebraicGeometry.IsImmersion.of_comp
-      ((BigFppfOver.toScheme B S hS).map w₁) ((BigFppfOver.toScheme B S hS).map j₁)
-  have hbase : ∀ y, ((BigFppfOver.toScheme B S hS).map j₁).base
-      (((BigFppfOver.toScheme B S hS).map w₁).base y) =
-      ((BigFppfOver.toScheme B S hS).map (hr.rep.snd (𝟙 (yoneda.obj c)))).base y := by
-    intro y
-    rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, hw₁]
-  have hrange1 : Set.range ((BigFppfOver.toScheme B S hS).map w₁).base =
-      ((BigFppfOver.toScheme B S hS).map j₁).base ⁻¹'
-        Set.range ((BigFppfOver.toScheme B S hS).map
-          (hr.rep.snd (𝟙 (yoneda.obj c)))).base := by
-    refine Set.Subset.antisymm ?_ ?_
-    · rintro x ⟨y, rfl⟩
-      exact ⟨y, (hbase y).symm⟩
-    · rintro x ⟨y, hy⟩
-      exact ⟨y, ((BigFppfOver.toScheme B S hS).map j₁).isOpenEmbedding.injective
-        ((hbase y).trans hy)⟩
-  have hinW : ∀ x, ((BigFppfOver.toScheme B S hS).map q).base
-      (((BigFppfOver.toScheme B S hS).map j₁).base x) ∈ coborder V := by
-    intro x
-    rw [← hi₁range']
-    refine ⟨((BigFppfOver.toScheme B S hS).map q₁).base x, ?_⟩
-    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← Functor.map_comp, ← Functor.map_comp,
-      psite.w]
-  have hclosed1 : IsClosed (Set.range ((BigFppfOver.toScheme B S hS).map w₁).base) := by
-    rw [hrange1, ← hVpre]
-    have key : ((BigFppfOver.toScheme B S hS).map j₁).base ⁻¹'
-        (((BigFppfOver.toScheme B S hS).map q).base ⁻¹' V) =
-        ((BigFppfOver.toScheme B S hS).map j₁).base ⁻¹'
-          (((BigFppfOver.toScheme B S hS).map q).base ⁻¹' closure V) := by
-      refine Set.Subset.antisymm (fun x hx => subset_closure hx) fun x hx => ?_
-      rw [Set.mem_preimage, Set.mem_preimage] at hx ⊢
-      have hmem : ((BigFppfOver.toScheme B S hS).map q).base
-          (((BigFppfOver.toScheme B S hS).map j₁).base x) ∈ closure V ∩ coborder V :=
-        ⟨hx, hinW x⟩
-      rwa [closure_inter_coborder] at hmem
-    rw [key]
-    exact (isClosed_closure.preimage ((BigFppfOver.toScheme B S hS).map q).continuous).preimage
-      ((BigFppfOver.toScheme B S hS).map j₁).continuous
-  have hci1 : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map w₁) :=
-    _root_.AlgebraicGeometry.IsClosedImmersion.of_isPreimmersion _ hclosed1
-  -- the restricted descent datum
-  have osq : IsPullback (𝟙 (yoneda.obj (hr.rep.pullback (𝟙 (yoneda.obj c)))))
-      (yoneda.map w₁) (yoneda.map (hr.rep.snd (𝟙 (yoneda.obj c)))) (yoneda.map j₁) :=
-    haveI := hmonoy j₁ hj₁oi
-    IsPullback.of_horiz_isIso_mono
-      ⟨by rw [Category.id_comp, ← Functor.map_comp, hw₁]⟩
-  have heq : yoneda.map q₁ ≫ (yoneda.map i₁ ≫ h) =
-      yoneda.map j₁ ≫ yoneda.map q ≫ h := by
-    rw [← Category.assoc, ← Functor.map_comp, psite.w, Functor.map_comp, Category.assoc]
-  have dsq : IsPullback (hr.rep.fst (𝟙 (yoneda.obj c)) ≫ m) (yoneda.map w₁) f
-      (yoneda.map q₁ ≫ (yoneda.map i₁ ≫ h)) := by
-    have H := (osq.paste_horiz (hr.rep.isPullback (𝟙 (yoneda.obj c)))).paste_horiz sq
-    rw [heq]
-    simpa using H
-  have hr₁ : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsClosedImmersion.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map w₁) :=
-    (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ w₁).2 hci1
-  have hCI := isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS f hX hY
-    (yoneda.map i₁ ≫ h) q₁ hq₁s hq₁e _ _ dsq hr₁
-  -- every section of the descended fibre product lands in the coborder
-  have hlr : Subfunctor.range (pullback.snd f h) ≤ Subfunctor.range (yoneda.map i₁) := by
-    intro T s hs
-    obtain ⟨x, rfl⟩ := hs
-    have hsub := range_subset_image_range sq hr.rep hqs (yonedaEquiv.symm x)
-      (yonedaEquiv_symm_comp_pullback_snd x)
-    rw [← hVpre] at hsub
-    obtain ⟨g, hg⟩ := hi₁univ ((pullback.snd f h).app T x)
-      (hsub.trans ((Set.image_preimage_subset _ _).trans subset_coborder))
-    exact ⟨g, hg⟩
-  obtain ⟨l₁, hl₁⟩ : ∃ l₁ : Limits.pullback f h ⟶ yoneda.obj b₁,
-      l₁ ≫ yoneda.map i₁ = pullback.snd f h := by
-    have h1 : inv (Subfunctor.toRange (yoneda.map i₁)) ≫ yoneda.map i₁ =
-        (Subfunctor.range (yoneda.map i₁)).ι :=
-      (IsIso.inv_comp_eq _).2 (Subfunctor.toRange_ι (yoneda.map i₁)).symm
-    refine ⟨Subfunctor.lift (pullback.snd f h) hlr ≫
-      inv (Subfunctor.toRange (yoneda.map i₁)), ?_⟩
-    rw [Category.assoc, h1, Subfunctor.lift_ι]
-  -- so the two fibre products agree
-  obtain ⟨θ, hθ⟩ : ∃ θ : Limits.pullback f (yoneda.map i₁ ≫ h) ⟶ Limits.pullback f h,
-      IsPullback θ (pullback.snd f (yoneda.map i₁ ≫ h)) (pullback.snd f h)
-        (yoneda.map i₁) :=
-    ⟨_, (IsPullback.of_hasPullback f (yoneda.map i₁ ≫ h)).of_right'
-      (IsPullback.of_hasPullback f h)⟩
-  have hmonoθ : Mono θ :=
-    MorphismProperty.of_isPullback (P := MorphismProperty.monomorphisms _) hθ.flip
-      hmonoyi
-  have hσθ : hθ.lift (𝟙 (Limits.pullback f h)) l₁
-      (by rw [Category.id_comp, ← hl₁]) ≫ θ = 𝟙 _ := hθ.lift_fst _ _ _
-  have hθiso : IsIso θ :=
-    ⟨⟨hθ.lift (𝟙 (Limits.pullback f h)) l₁ (by rw [Category.id_comp, ← hl₁]),
-      (cancel_mono θ).1 (by rw [Category.assoc, hσθ, Category.comp_id, Category.id_comp]),
-      hσθ⟩⟩
-  have himmP : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsImmersion.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf
-        (pullback.snd f (yoneda.map i₁ ≫ h) ≫ yoneda.map i₁) :=
-    MorphismProperty.comp_mem _ _ _
-      (MorphismProperty.relative_monotone
-        (MorphismProperty.monotone_inverseImage (BigFppfOver.toScheme B S hS)
-          (fun _ _ g hg => by
-            have := hg; exact (inferInstance : _root_.AlgebraicGeometry.IsImmersion g))) _ hCI)
-      ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i₁).2
-        (inferInstance :
-          _root_.AlgebraicGeometry.IsImmersion ((BigFppfOver.toScheme B S hS).map i₁)))
-  rw [show pullback.snd f h =
-      inv θ ≫ (pullback.snd f (yoneda.map i₁ ≫ h) ≫ yoneda.map i₁) from
-    by rw [← hθ.w, IsIso.inv_hom_id_assoc]]
-  exact MorphismProperty.RespectsIso.precomp _ _ _ himmP
+  have : Mono i := (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
+  obtain ⟨l, hl⟩ := exists_comp_yoneda_map_eq i (pullback.snd f h) fun T x ↦ huniv _
+    ((range_subset_image_range sq hr.rep hqs (yonedaEquiv.symm x)
+      (yonedaEquiv_symm_comp_pullback_snd x)).trans (by
+        rw [← hV]
+        exact (Set.image_preimage_subset _ _).trans subset_coborder))
+  exact isImmersion_pullback_snd_of_comp_eq i hi hl
+    (isClosedImmersion_pullback_snd_of_coborder hX hY hqs hqe sq hr.rep
+      (hr.property_snd (𝟙 (yoneda.obj c))) hV i hi hrange)
 
-/-- A morphism of algebraic spaces over `S` is an immersion exactly when every one of its base
-changes to a representable presheaf is, exactly when every one of its base changes to an affine
-object of the site is, exactly when its base change along one surjective étale scheme chart of
-the target is, and exactly when its base changes along the members of some Zariski covering of
-the target are.
-
-This is `AlgebraicGeometry.Space.isImmersion_tfae` with its hypothesis `hdesc` supplied by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isImmersion`. -/
-@[stacks 03M4 "immersions", ega "I 4.2.4" "(a) immersion case"]
+/-- **Stacks 03M4, immersions.** For a morphism of algebraic spaces over `S` the following are
+equivalent: it is an immersion; every base change of it to an object of the site is one; every base
+change of it to an affine object of the site is one; its base change along some surjective étale
+chart of the target is one; its base changes to the members of some Zariski covering of the target
+are immersions. See also [EGA, I 4.2.4]. -/
+@[stacks 03M4 "immersions"]
 theorem isImmersion_tfae_of_isAlgebraicSpace
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) :

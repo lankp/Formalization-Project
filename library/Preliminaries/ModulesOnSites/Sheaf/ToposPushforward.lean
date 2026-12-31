@@ -2,151 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
-public import Mathlib.CategoryTheory.Monoidal.Types.Basic
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
-public import Mathlib.Algebra.Module.RingHom
-public import Mathlib.Algebra.Module.TransferInstance
-public import Mathlib.Algebra.Ring.TransferInstance
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+public import Mathlib.CategoryTheory.Monoidal.Mod
+public import Mathlib.CategoryTheory.Monoidal.Ring
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
 
 /-!
-# Direct images of sheaves of modules, and internal modules over an internal ring
+# Direct images of sheaves of modules
 
-Let `f : Sh(C) → Sh(D)` be a morphism of topoi and let `O` be a sheaf of rings on `C`. The
-direct image `f_*` is a right adjoint, hence preserves finite products, so `f_*` applied to
-the multiplication map `O × F ⟶ F` of a sheaf of `O`-modules, read through the product
-comparison `f_*(O × F) ≅ f_*O × f_*F`, makes `f_*F` a sheaf of modules over a sheaf of rings
-`f_*O`, functorially in `F`. That is Stacks 03D1, and it is the second half of this file.
-
-The construction reuses the engine of Stacks 03D2 in
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback.lean`: that engine is stated for
-an arbitrary functor `Φ : Sheaf K (Type w') ⥤ Sheaf J (Type w)` with
-`[PreservesFiniteProducts Φ]` and assumes *no* adjointness, so instantiating `Φ := f.pushforward`
-gives the direct image at once. In particular no transport of algebraic structure along a
-morphism of topoi in the sense of Stacks 00YV is needed, and the unit `O ⟶ f_*f⁻¹O` as a map
-of sheaves of *rings* — the one place where the Stacks proof of 03D3 appeals to 00YV — is
-built here as `ringUnit`.
-
-The first half of the file is an independent internal-algebra substrate: a morphism of topoi
-has no site data, so the direct image of a sheaf of modules cannot be described on sections,
-and what survives is that it carries the *internal* algebraic structure of a sheaf — its
-operations read as morphisms out of finite products — to internal algebraic structure on the
-image. This file supplies the internal module theory that such a transport needs, and the
-comparisons that turn a sheaf of modules into internal data and back.
-
-Mathlib has internal ring objects (`CategoryTheory.RingObj`, `CategoryTheory.CommRingObj`)
-and the action of a monoid object on an object (`CategoryTheory.ModObj`), but no internal
-*modules* over a ring object: `ModObj` records only the multiplicative action, with neither
-the additive group structure of the module nor the two distributive laws. Mathlib also has
-no transport of ring or module objects along a functor —
-`Mathlib/CategoryTheory/Monoidal/Mon.lean` carries an explicit `TODO: mapMod`. Both gaps are filled
-here.
+Let `f` be a morphism of topoi and `O` a sheaf of rings on its source.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.modObjObj`, `.ringObjObj`, `.moduleObjObj`: the image of an action,
-  of a ring object and of a module object under a finite-product-preserving functor.
-* `DCAG.sheafCartesian`, `DCAG.sheafMonoidal`, `DCAG.sheafMonoidalStruct`,
-  `DCAG.sheafBraided`, `DCAG.inclusionBraided`: the cartesian monoidal structure on sheaves
-  of sets given by the chosen products `⨯`, and the braidings over it. These are not global
-  instances (Mathlib's sectionwise structure is the default); `open scoped DCAG.SheafLimitsProd`
-  makes the whole suite the instance.
-* `DCAG.Sheaves.ToposPushforward.pushforwardRingSheaf`: the direct image of a sheaf of rings
-  along a morphism of topoi, with `pushforwardRingSheafIso` identifying its underlying sheaf of
-  sets with the direct image of the underlying sheaf of sets.
-* `DCAG.Sheaves.ToposPushforward.pushforwardModuleObj`, `.pushforwardModuleFunctor`: the
-  direct image of a sheaf of modules, and its functoriality.
-* `DCAG.Sheaves.ToposPushforward.PushforwardModuleData`: the data packaging the direct-image
-  ring, the functor on modules, their identifications with ordinary direct images, and the
-  equations identifying every transported operation with the direct image of the original one.
-* `DCAG.Sheaves.ToposPushforward.pushforwardProdIso`: the product comparison
-  `f_*(A × B) ≅ f_*A × f_*B`, which is the isomorphism Stacks 03D1 applies to the
-  multiplication map.
-* `DCAG.Sheaves.ToposPushforward.ringUnit`: the unit `O ⟶ f_*f⁻¹O` as a morphism of sheaves
-  of rings.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPushforward.pushforwardModule` (Stacks 03D1): the direct image of a
-  sheaf of `O`-modules along a morphism of topoi is a sheaf of modules over the direct-image
-  ring, with scalar multiplication the direct image of the original scalar multiplication read
-  through the product comparison, functorially in the module.
-* `DCAG.Sheaves.ToposPushforward.PushforwardModuleData.action_eq`: the same equation solved
-  for the action, exhibiting it as built from `f_*` of the multiplication map.
-* `DCAG.Sheaves.ToposPushforward.ringAddObj_comp`, `.ringMulObj_comp`, `.ringNegObj_comp`,
-  `.ringZeroObj_comp`, `.ringOneObj_comp`: transporting a ring structure in two steps, along
-  `Φ` and then along `Ψ`, gives the same operations as transporting it in one step along
-  `Φ ⋙ Ψ`. This is what makes `ringUnit` a ring map.
-
-## Implementation notes
-
-The distributive laws are stated as single equations of morphisms at the universal generalized
-elements, exactly as `CategoryTheory.RingObj` states `mul_add` and `add_mul`, rather than as
-universally quantified statements about generalized elements. This keeps `ModuleObj` a
-structure with finitely much data, and the `_iff` lemmas convert in both directions.
-
-`ModuleObj R M` *extends* `AddGrpObj M` and `IsCommAddMonObj M` rather than taking them as
-instance parameters, mirroring `RingObj`. This is what makes transport along a functor
-expressible: the transported additive structure and the transported action have to be
-assembled together, and a module object over the transported ring object is then a single
-piece of data rather than a structure over an instance that must be supplied separately.
-
-`forgetCommRingSheaf` assumes `J.HasSheafCompose (forget₂ CommRingCat RingCat)` instead of
-deriving it. Deriving it requires `PreservesLimit F (forget CommRingCat)` for index categories
-of the site's size, and in the pinned Mathlib every `PreservesLimitsOfSize` instance for the
-ring forgetful functors carries `[UnivLE.{v, u}]`; at an arbitrary site size that is the
-hypothesis `UnivLE.{v, w}`, comparing the site's hom universe with the universe of sections.
-Assuming the `HasSheafCompose` instance is how the sibling statements in this development
-carry it, and it restricts no intended application.
-
-The two sites and the section universes are independent throughout: nothing here relates the
-universe of the site to the universe in which sections live, and no universe is specialized.
-
-The direct image is stated for a sheaf of *rings*, matching the Stacks statement of 03D1 and
-the library's statement of the companion Tag 03D2; commutativity is nowhere used and nowhere
-asserted. `PushforwardModuleData` is a field-for-field mirror of
-`DCAG.Sheaves.ToposPullback.PullbackModuleData`, which is forced: its `ringIso` and
-`moduleIso` are `Iso.refl` here too, because the underlying sheaf of sets of the direct-image
-ring **is** `f_*` of the underlying sheaf, on the nose.
-
-`MorphismOfTopoi.preservesFiniteProductsPushforward` is registered as an instance rather than
-produced by a local `haveI` at each use. This is forced by `ringUnit`, whose *type* mentions
-`inverseImageRingSheaf`, which depends on the instance; a local `haveI` would make the two
-occurrences of the instance distinct terms. Both new instances are keyed on
-`MorphismOfTopoi.pushforward`/`.inverseImage` and so cannot fire anywhere else.
-
-`Sheaf.ringSheaf (pullbackRingSheaf J Φ O)` and `Φ.obj (Sheaf.ringSheaf O)` are definitionally
-equal, but only at default transparency: seeing it requires unfolding `pullbackRingSheaf`.
-`rw` and `simp`, which work at instance transparency, therefore cannot bridge the two
-spellings, which is why the `*_comp` lemmas below are assembled from explicitly typed `have`
-steps rather than proved by rewriting.
+* `DCAG.Sheaves.ToposPushforward.pushforwardRingSheaf`: the sheaf of rings `f_*O`.
+* `DCAG.Sheaves.ToposPushforward.pushforwardModuleFunctor`: the direct image from sheaves of
+  `O`-modules to sheaves of `f_*O`-modules.
+* `DCAG.Sheaves.ToposPushforward.pushforwardModulesAlong`: its composition with restriction of
+  scalars along `O' ⟶ f_*O`.
+* `DCAG.forgetCommRingSheaf`: the functor from sheaves of commutative rings to sheaves of rings.
 
 ## References
 
-* [Stacks Project, Tag 03D1](https://stacks.math.columbia.edu/tag/03D1), the direct image of a
-  sheaf of modules along a morphism of topoi, whose scalar action is obtained from
-  preservation of binary products.
-* [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2), the inverse image,
-  whose engine is reused here.
-* [Stacks Project, Tag 00YV](https://stacks.math.columbia.edu/tag/00YV), that a morphism of
-  topoi transports algebraic structure. Not used: see the module introduction.
+* [Stacks Project, Tag 03D1](https://stacks.math.columbia.edu/tag/03D1), the direct image of a sheaf
+  of modules along a morphism of topoi, whose scalar action is obtained from preservation of binary
+  products.
+* [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2), the inverse image, whose
+  engine is reused here.
+* [Stacks Project, Tag 00YV](https://stacks.math.columbia.edu/tag/00YV), that a morphism of topoi
+  transports algebraic structure. Not used: see the module introduction.
 
 Tags covered: 03D1.
 -/
@@ -237,13 +126,7 @@ open scoped MonObj AddMonObj CommRingObj RingObj
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.HasSheafCompose (forget CommRingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
-/-- Forgetting commutativity in a sheaf of commutative rings. This is the functor over whose
-values Mathlib's sheaves of modules are taken.
-
-The hypothesis `J.HasSheafCompose (forget₂ CommRingCat RingCat)` is assumed rather than
-derived: deriving it needs `PreservesLimit F (forget CommRingCat)` for index categories of
-the site's size, which in the pinned Mathlib holds only under `UnivLE.{v, w}` relating the
-site's hom universe to the universe of sections. -/
+/-- Forgetting commutativity in a sheaf of commutative rings. -/
 noncomputable abbrev forgetCommRingSheaf
     [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] :
     Sheaf J CommRingCat.{w} ⥤ Sheaf J RingCat.{w} :=
@@ -258,22 +141,9 @@ noncomputable abbrev underlyingModuleSheaf {O : Sheaf J RingCat.{w'}}
     (G : SheafOfModules.{w} O) : Sheaf J (Type w) :=
   (sheafCompose J (forget AddCommGrpCat.{w})).obj ((SheafOfModules.toSheaf O).obj G)
 
-/-! ### The internal-object cartesian structure on sheaves of sets
+/-! ### The cartesian structure on sheaves of sets -/
 
-The default cartesian monoidal structure on `Sheaf J (Type w)` is Mathlib's
-(`Mathlib/CategoryTheory/Sites/CartesianMonoidal.lean`): products are computed sectionwise, as
-the full subcategory of presheaves. The internal ring and module objects of this file and of its
-consumers are written instead against the chosen products `⨯` of `HasFiniteProducts`. That
-structure is kept here as a named suite which is *not* a global instance: a development that
-needs it opens it with `open scoped DCAG.SheafLimitsProd`, which makes `sheafCartesian`, the
-monoidal structure and its `MonoidalCategoryStruct` read off from it, the braiding and the
-braided inclusion into presheaves instances of high priority, so that every class on the path
-`MonoidalCategoryStruct → MonoidalCategory → CartesianMonoidalCategory → BraidedCategory` is
-answered by the same structure. -/
-
-/-- Finite products `⨯` make the category of sheaves of sets cartesian monoidal. Not an instance:
-Mathlib's sectionwise structure is the default, and this one is activated by
-`open scoped DCAG.SheafLimitsProd`. -/
+/-- Finite products `⨯` make the category of sheaves of sets cartesian monoidal. -/
 @[instance_reducible]
 noncomputable def sheafCartesian : CartesianMonoidalCategory (Sheaf J (Type w)) :=
   .ofHasFiniteProducts
@@ -319,16 +189,13 @@ open CategoryTheory Limits
 variable {E : Type uu} [Category.{vv} E] {F : Type uu'} [Category.{vv'} F]
   (f : MorphismOfTopoi E F)
 
-/-- The inverse image of a morphism of topoi is left exact. This is the `preservesFiniteLimits`
-field, made available to instance search. -/
+/-- The inverse image of a morphism of topoi is left exact. -/
 noncomputable instance preservesFiniteLimitsInverseImage :
     PreservesFiniteLimits f.inverseImage :=
   f.preservesFiniteLimits
 
 /-- The direct image of a morphism of topoi preserves finite products, because it is a right
-adjoint. No left exactness of `f⁻¹` is used: this is the only property of `f_*` that the
-transport of algebraic structure below needs, and it is what puts the direct image on the same
-footing as the inverse image. -/
+adjoint. -/
 @[sga "4 IV 3.1.2" "partial"]
 noncomputable instance preservesFiniteProductsPushforward :
     PreservesFiniteProducts f.pushforward :=
@@ -354,17 +221,12 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
   (O : Sheaf J RingCat.{ww})
 
-/-- The direct image of a sheaf of rings along a morphism of topoi. Its underlying sheaf of
-sets is the direct image of the underlying sheaf of sets of `O`.
-
-This is `DCAG.Sheaves.ToposPullback.pullbackRingSheaf` applied to `f.pushforward`: that
-construction is stated for an arbitrary finite-product-preserving functor between categories
-of sheaves of sets, with no adjointness assumed, so the direct image is an instance of it. -/
+/-- The direct image of a sheaf of rings along a morphism of topoi. -/
 noncomputable def pushforwardRingSheaf : Sheaf K RingCat.{ww'} :=
   pullbackRingSheaf K f.pushforward O
 
-/-- **Stacks 03D1.** Direct image along a morphism of topoi, as a functor from sheaves of
-`O`-modules to sheaves of modules over the direct-image sheaf of rings. -/
+/-- The direct image along a morphism of topoi, from sheaves of `O`-modules to sheaves of
+`f_*O`-modules. -/
 noncomputable def pushforwardModuleFunctor :
     SheafOfModules.{ww} O ⥤ SheafOfModules.{ww'} (pushforwardRingSheaf f O) :=
   pullbackModuleFunctor K f.pushforward O
@@ -384,23 +246,25 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
 
-/-- The canonical comparison identifying the direct image of a binary product with the product
-of the direct images. This is the isomorphism that Stacks 03D1 applies to the multiplication
-map: it exists because `f_*` is a right adjoint, hence preserves finite products. -/
+/-- The canonical comparison identifying the direct image of a binary product with the product of
+the direct images. -/
 noncomputable def pushforwardProdIso (A B : Sheaf J (Type ww)) :
     f.pushforward.obj (A ⨯ B) ≅ f.pushforward.obj A ⨯ f.pushforward.obj B :=
   PreservesLimitPair.iso f.pushforward A B
 
+/-- The morphism `pushforwardProdIso.hom` is the comparison of products. -/
 lemma pushforwardProdIso_hom (A B : Sheaf J (Type ww)) :
     (pushforwardProdIso f A B).hom = Limits.prodComparison f.pushforward A B :=
   PreservesLimitPair.iso_hom _ _ _
 
+/-- The first projection of `pushforwardProdIso`. -/
 @[simp]
 lemma pushforwardProdIso_hom_fst (A B : Sheaf J (Type ww)) :
     (pushforwardProdIso f A B).hom ≫ Limits.prod.fst =
       f.pushforward.map Limits.prod.fst := by
   rw [pushforwardProdIso_hom, Limits.prodComparison_fst]
 
+/-- The second projection of `pushforwardProdIso`. -/
 @[simp]
 lemma pushforwardProdIso_hom_snd (A B : Sheaf J (Type ww)) :
     (pushforwardProdIso f A B).hom ≫ Limits.prod.snd =
@@ -443,15 +307,7 @@ open scoped DCAG.SheafLimitsProd
 universe tt ww ww' vv uu vv' uu'
 
 /-- The data asserting that direct image along a morphism of topoi carries modules over `O` to
-modules over the direct-image ring. The natural isomorphisms identify the underlying ring and
-module sheaves with their ordinary direct images, and the operation equations identify their
-algebraic structures with the transported original structures. The displayed `action` is the
-scalar multiplication of the resulting sheaf of modules.
-
-This mirrors `DCAG.Sheaves.ToposPullback.PullbackModuleData` field for field, with
-`f.inverseImage` replaced by `f.pushforward`. In particular the ring is a sheaf of rings over
-the target site, built here rather than quoted from an identification with an externally
-supplied direct-image ring functor. -/
+modules over the direct-image ring. -/
 structure PushforwardModuleData
     {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -526,9 +382,8 @@ structure PushforwardModuleData
     f.pushforward.map (Sheaf.moduleZeroHom O G) =
       Limits.terminalComparison f.pushforward ≫
         Sheaf.moduleZeroHom ring (moduleFunctor.obj G) ≫ (moduleIso.app G).hom
-  /-- The action is the direct image of the original scalar multiplication, using the canonical
-  binary-product comparison. This is the content of Stacks 03D1: `f_*` of the multiplication
-  map `O × F ⟶ F`, read through the product comparison, is the action. -/
+  /-- The action is the direct image of the original scalar multiplication, read through the
+  comparison of binary products. -/
   action_map (G : SheafOfModules.{ww} O) :
     f.pushforward.map (Sheaf.moduleSMulHom O G) =
       Limits.prodComparison f.pushforward (Sheaf.ringSheaf O) (Sheaf.moduleSheaf O G) ≫
@@ -540,10 +395,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})]
   [K.HasSheafCompose (forget AddCommGrpCat.{ww'})]
 
-/-- **Stacks 03D1.** The direct image of a sheaf of `O`-modules under a morphism of topoi is
-naturally a sheaf of modules over the direct-image ring, with scalar multiplication the direct
-image of the original scalar multiplication read through the product comparison, and this
-construction is functorial in the module. -/
+/-- The direct image of a sheaf of `O`-modules with the maps that characterize its operations,
+functorial in the module. -/
 @[stacks 03D1]
 noncomputable def pushforwardModule
     (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
@@ -583,10 +436,9 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
   {O : Sheaf J RingCat.{ww}}
 
-/-- The action of a `PushforwardModuleData`, solved for: it is the product comparison followed
-by the direct image of the original scalar multiplication, conjugated by the two identifying
-isomorphisms. This is `action_map` rewritten in the direction that exhibits the action as
-constructed from `f_*` of the multiplication map. -/
+/-- The action of a `PushforwardModuleData`, solved for: it is the product comparison followed by
+the direct image of the original scalar multiplication, conjugated by the two identifying
+isomorphisms. -/
 lemma PushforwardModuleData.action_eq (P : PushforwardModuleData J K f O)
     (G : SheafOfModules.{ww} O) :
     P.action G =
@@ -684,13 +536,12 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww')))
   (O : Sheaf K RingCat.{ww'})
 
-/-- The inverse-image sheaf of rings, named for use alongside the direct image. -/
+/-- The inverse image of a sheaf of rings. -/
 noncomputable abbrev inverseImageRingSheaf : Sheaf J RingCat.{ww} :=
   pullbackRingSheaf J f.inverseImage O
 
-/-- The unit of the adjunction `f⁻¹ ⊣ f_*`, whiskered with the sections functor over a fixed
-object of the target site. This is the natural transformation that the transported ring
-structures are compared along. -/
+/-- The unit of the adjunction `f⁻¹ ⊣ f_*`, whiskered with the sections functor over a fixed object
+of the target site. -/
 noncomputable def unitSections (X : Dᵒᵖ) :
     Sheaf.sectionsFunctor K X ⟶
       (f.inverseImage ⋙ f.pushforward) ⋙ Sheaf.sectionsFunctor K X where
@@ -700,10 +551,7 @@ noncomputable def unitSections (X : Dᵒᵖ) :
     rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp]
     exact congrArg _ (f.adj.unit.naturality m)
 
-/-- The unit `O ⟶ f_*f⁻¹O`, on sections over a fixed object, as a map of rings. The underlying
-map of sets is the unit of `f⁻¹ ⊣ f_*` at the underlying sheaf of sets of `O`; that it respects
-the operations is the comparison between transporting the ring structure in one step along
-`f⁻¹ ⋙ f_*` and in two steps. -/
+/-- The unit `O ⟶ f_*f⁻¹O`, on sections over a fixed object, as a map of rings. -/
 noncomputable def ringUnitApp (X : Dᵒᵖ) :
     O.obj.obj X ⟶ (pushforwardRingSheaf f (inverseImageRingSheaf f O)).obj.obj X :=
   letI := Sheaf.ringObjRing (inverseImageRingSheaf f O)
@@ -735,10 +583,7 @@ noncomputable def ringUnitApp (X : Dᵒᵖ) :
             (ringOneObj_comp J f.inverseImage O
               (f.pushforward ⋙ Sheaf.sectionsFunctor K X)).symm) }
 
-/-- The unit `O ⟶ f_*f⁻¹O` as a morphism of sheaves of rings. This is the map along which
-`f_*` of a sheaf of `f⁻¹O`-modules is restricted to an `O`-module in Stacks 03D3, and it is
-supplied here directly from the adjunction, without the ring-level adjunction of Stacks
-00YV. -/
+/-- The unit `O ⟶ f_*f⁻¹O` as a morphism of sheaves of rings. -/
 noncomputable def ringUnit : O ⟶ pushforwardRingSheaf f (inverseImageRingSheaf f O) where
   hom :=
     { app := fun X ↦ ringUnitApp f O X
@@ -748,7 +593,7 @@ noncomputable def ringUnit : O ⟶ pushforwardRingSheaf f (inverseImageRingSheaf
 
 end DCAG.Sheaves.ToposPushforward
 
-/-! ## The direct image of sheaves of modules restricted along a map of sheaves of rings -/
+/-! ## The direct image with restricted scalars -/
 
 namespace DCAG.Sheaves.ToposPushforward
 
@@ -760,15 +605,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
-/-- **The direct image of sheaves of modules along a morphism of topoi, restricted along a map of
-sheaves of rings** `φ : O' ⟶ f_*O`: the Stacks 03D1 direct image `pushforwardModuleFunctor`,
-followed by restriction of scalars along `φ`.
-
-This is the one construction behind the direct images of sheaves of modules along morphisms of
-ringed topoi: `AlgebraicGeometry.RingedToposHom.pushforwardModules` (at the structure map) and
-`DCAG.Sheaves.RingedToposModules.directImageModules` (the right adjoint of Stacks 03D3, at the
-unit `O ⟶ f_*f⁻¹O`) are defined as it. The two section universes are free and independent; no
-commutativity is assumed. -/
+/-- The direct image of sheaves of modules along a morphism of topoi, with scalars restricted along
+`φ : O' ⟶ f_*O`. -/
 noncomputable def pushforwardModulesAlong
     (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w'))) (O : Sheaf J RingCat.{w})
     {O' : Sheaf K RingCat.{w'}} (φ : O' ⟶ pushforwardRingSheaf f O) :

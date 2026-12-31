@@ -2,49 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/TransposeConjugate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforward
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Mathlib.Geometry.RingedSpace.Basic
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.Algebra.Homology.Monoidal
+public import Mathlib.Algebra.Homology.HomotopyCategory.SingleFunctors
 public import Preliminaries.ModulesOnSites.Sheaf.InternalHomMapLeftConjugate
 
 /-!
-# Changing the adjunction an inverse adjoint transpose is taken along
+# Transposes for two adjunctions with a morphism of left adjoints
 
-Let `adj₁ : L₁ ⊣ R₁` and `adj₂ : L₂ ⊣ R₂` be adjunctions and `α : L₂ ⟶ L₁` a comparison of their
-left adjoints. A morphism `g : X ⟶ R₁.obj Y` has an inverse adjoint transpose along `adj₁`, a
-morphism `L₁.obj X ⟶ Y`; it has none along `adj₂`, whose transposes come out of `L₂.obj X`. What
-it has along `adj₂` is a transpose of `g` followed by the conjugate of `α`, and this file records
-that the two transposes differ by `α` and by nothing else:
-
-`(adj₂.homEquiv X Y).symm (g ≫ (conjugateEquiv adj₁ adj₂ α).app Y) = α.app X ≫
-  (adj₁.homEquiv X Y).symm g`.
-
-This is the step that a transpose has to be put through whenever the adjunction it was produced by
-is not the one a criterion consumes — for instance when a composite of two pullback–pushforward
-adjunctions of schemes has to be exchanged for the adjunction of the composite morphism, whose
-right adjoint is the composite's pushforward rather than the composite of the pushforwards. The
-two left adjoints are then isomorphic, so the corollary below moves invertibility across.
+Let `adj₁ : L₁ ⊣ R₁` and `adj₂ : L₂ ⊣ R₂` be adjunctions and let `α : L₂ ⟶ L₁` be a natural
+transformation with conjugate `R₁ ⟶ R₂`. For `g : X ⟶ R₁ Y` the transpose of `g` followed by the
+conjugate of `α` is `α` followed by the transpose of `g`.
 
 ## Main results
 
-* `CategoryTheory.homEquiv_symm_conjugateEquiv`: **the identity.** It is
-  `CategoryTheory.homEquiv_comp_conjugateEquiv` read on inverse transposes rather than on
-  transposes, and so needs only the units of the two adjunctions.
-
-## Implementation notes
-
-The identity is stated with the conjugate `CategoryTheory.conjugateEquiv adj₁ adj₂ α` applied to
-`g` rather than with an arbitrary natural transformation of right adjoints, because the conjugate
-is the only transformation for which it holds —
-`CategoryTheory.conjugateEquiv_eq_of_homEquiv` is that converse.
-
-No triangle identity is used, and neither counit appears: `conjugateEquiv` is pinned down on the
-nose by its compatibility with the units.
-
-## References
-
-* [Stacks Project, Tag 01MY](https://stacks.math.columbia.edu/tag/01MY)
+* `CategoryTheory.homEquiv_symm_conjugateEquiv`: the equation between the two transposes
 -/
 
 @[expose] public noncomputable section
@@ -56,12 +46,8 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C}
 
-/-- **The inverse adjoint transposes along two adjunctions whose left adjoints are comparable
-differ by the comparison.** For `α : L₂ ⟶ L₁` and `g : X ⟶ R₁.obj Y`, the transpose along `adj₂`
-of `g` followed by the conjugate of `α` is the transpose along `adj₁` of `g`, preceded by `α`.
-
-This is `CategoryTheory.homEquiv_comp_conjugateEquiv` with both sides read through the inverse of
-the hom-equivalence. -/
+/-- Let `α : L₂ ⟶ L₁` and `g : X ⟶ R₁ Y`. The transpose under `L₂ ⊣ R₂` of `g` followed by the
+conjugate of `α` is `α` followed by the transpose of `g` under `L₁ ⊣ R₁`. -/
 public theorem homEquiv_symm_conjugateEquiv (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : L₂ ⟶ L₁)
     {X : C} {Y : D} (g : X ⟶ R₁.obj Y) :
     (adj₂.homEquiv X Y).symm (g ≫ (conjugateEquiv adj₁ adj₂ α).app Y) =

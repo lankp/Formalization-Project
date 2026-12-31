@@ -242,9 +242,16 @@ theorem nonempty_perfTransform_comp_rightAdjoint_iso
   let j : (Perf Y₁).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory :=
     (Dqc Y₁).lift (Perf Y₁).ι fun P ↦
       qcohDerived_of_isPerfect_derivedCategoryB Y₁ _ P.property
-  exact ⟨NatIso.ofComponents
-    (fun P ↦ ObjectProperty.isoMk _ ((Dqc Y₁).ι.mapIso (e.app (j.obj P))))
-    fun x ↦ ObjectProperty.hom_ext _ (congrArg (fun y ↦ y.hom) (e.hom.naturality (j.map x)))⟩
+  let a : (perfTransform f₁ f₂ hpf ⋙ rightAdjointPerfTransform hS' hf₁ hf₂ hK h adjZ) ⋙
+      (Perf Y₁).ι ≅
+        j ⋙ (dqcTransform hq.prop_obj ⋙ rightAdjointDqcTransform hS' hf₁ hf₂ hK adjZ) ⋙
+          (Dqc Y₁).ι :=
+    Functor.isoWhiskerRight (perfTransformCompιIso f₁ f₂ hpf)
+      (spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
+        (BaseChange.rightAdjointKernel f₁ f₂
+          (BaseChange.isQcqsHom_snd_of_isProperHom f₁ f₂ hS' hf₁ hf₂) adjZ ⟨K, hK.dqc⟩).obj)
+  exact ⟨((Perf Y₁).fullyFaithfulι.whiskeringRight _).preimageIso
+    (a ≪≫ Functor.isoWhiskerLeft j (Functor.isoWhiskerRight e (Dqc Y₁).ι))⟩
 
 /-- `Φ_K : Perf(Y₁) ⥤ Perf(Y₂)` for a kernel `K` whose integral transform restricts to an
 equivalence on `D^b_coh`.  An abbreviation, so that the results on `perfTransform` apply. -/

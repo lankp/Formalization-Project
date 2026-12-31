@@ -2,7 +2,9 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/ProjectionFormulaMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; the map with the
+counit in the second factor taken in from
+StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardTensorMap.lean.
 -/
 module
 
@@ -11,38 +13,13 @@ public import Mathlib.CategoryTheory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Products.Basic
 
 /-!
-# The projection-formula map of an adjunction
+# The map of the projection formula
 
-Let `L ⊣ R` be an adjunction, let `A` be a bifunctor on the source of `L` and `B` one on its
-target, and let `α : A ⋙ L ⟶ L.prod L ⋙ B` compare them. Then there is a canonical map
-
-  `A(R G, H) ⟶ R (B(G, L H))`,
-
-the adjoint transpose of `α` composed with the counit in the first factor. Every projection
-formula in the library is an instance of it: `A` and `B` are tensor products and `L`, `R` are a
-pullback–pushforward pair, and the projection formula is the assertion that this map is an
-isomorphism.
-
-## Main definitions
-
-* `CategoryTheory.adjunctionTensorMap`: the map itself.
-
-## Main results
-
-* `CategoryTheory.map_adjunctionTensorMap_comp_counit`: the defining equation with the transpose
-  carried out — applying `L` to the map and following with the counit gives the composite the map
-  is the transpose of.
-* `CategoryTheory.adjunctionTensorMap_eq_unit_comp`: the map written through the unit.
-* `CategoryTheory.adjunctionTensorMap_natural`: it is natural in both arguments.
-* `CategoryTheory.adjunctionTensorMap_unit`: tensoring with the unit and then applying it is the
-  adjoint transpose of the comparison.
-* `CategoryTheory.bifunctor_map_comp_left`, `CategoryTheory.bifunctor_map_comp_right`,
-  `CategoryTheory.bifunctor_map_comp_both`: a composition in one or in both factors of a
-  bifunctor splits.
-* `CategoryTheory.bifunctor_comparison_naturality` (in
-  `Preliminaries.Categories.BifunctorProdMap`): naturality of `α`, written one factor at a
-  time.
--/
+Let `L ⊣ R` be an adjunction, `A` and `B` bifunctors on the source and the target of `L`, and
+`α : A ⋙ L ⟶ L.prod L ⋙ B` a comparison. The map `A(R G, H) ⟶ R (B(G, L H))` is the adjoint
+transpose of `α` followed by the counit in the first factor. With the counit in the second factor
+it is a map `A(H, R G) ⟶ R (B(L H, G))`. For tensor products and a pullback–pushforward pair the
+projection formula says that these are isomorphisms. -/
 
 @[expose] public section
 
@@ -54,24 +31,14 @@ variable {C : Type*} {D : Type*} [Category C] [Category D]
   {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R)
   (A : C × C ⥤ C) (B : D × D ⥤ D) (α : A ⋙ L ⟶ L.prod L ⋙ B)
 
-/-- The canonical map `A(R G, H) ⟶ R (B(G, L H))`: the adjoint transpose of the comparison
-followed by the counit in the first factor. -/
+/-- The map `A(R G, H) ⟶ R (B(G, L H))`: the adjoint transpose of the comparison followed by the
+counit in the first factor. -/
 public def adjunctionTensorMap (G : D) (H : C) :
     A.obj (R.obj G, H) ⟶ R.obj (B.obj (G, L.obj H)) :=
   adj.homEquiv _ _ (α.app (R.obj G, H) ≫ B.map (adj.counit.app G ×ₘ 𝟙 (L.obj H)))
 
-/-- **The defining equation of the canonical map, transposed.**  Applying `L` to
-`adjunctionTensorMap` and following with the counit of `L ⊣ R` gives the composite the map is the
-transpose of: `α` at `(R G, H)`, followed by `B` of the counit at `G` in the first variable and
-the identity in the second.
-
-This is the characterization `adjunctionTensorMap` is defined by, written without
-`Adjunction.homEquiv` so that it can be used as a rewrite rule in the middle of a composite.
-The transpose must not be taken at the point of use: unfolding `adjunctionTensorMap` and
-rewriting with `Adjunction.homEquiv_symm_apply` in a concrete instance leaves the two sides of
-the equivalence to be matched by unification, and on the instance at the derived categories of a
-ringed space that unification exhausts the default heartbeat limit.  Stated here, in bare
-categories and with both sides written out, there is nothing left to unify. -/
+/-- The transpose of `adjunctionTensorMap` is `α` at `(R G, H)` followed by `B` of the counit in the
+first variable. -/
 @[reassoc]
 public lemma map_adjunctionTensorMap_comp_counit (G : D) (H : C) :
     L.map (adjunctionTensorMap adj A B α G H) ≫ adj.counit.app (B.obj (G, L.obj H)) =
@@ -120,12 +87,32 @@ public lemma adjunctionTensorMap_unit (F H : C) :
   rw [homEquiv_symm_map_comp_adjunctionTensorMap, ← B.map_comp]
   simp [← CategoryTheory.prod_id]
 
-/- `bifunctor_map_comp_left`, `bifunctor_map_comp_right` and `bifunctor_map_comp_both` stood
-here, stated for one category `D` and `B : D × D ⥤ D`. They are the same three statements as
-the ones in `Preliminaries.Categories.BifunctorProdMap`, publicly imported above, which
-proves them for a bifunctor `C₁ × C₂ ⥤ C₃` between three categories and so subsumes them at
-`C₁ = C₂ = C₃ = D`. One copy is kept, under the same fully qualified names, and this file
-carries it through to every consumer that had them from here. -/
+/-- The map `A(H, R G) ⟶ R (B(L H, G))`: the adjoint transpose of the comparison followed by the
+counit in the second factor. -/
+public def adjunctionTensorMapSnd (H : C) (G : D) :
+    A.obj (H, R.obj G) ⟶ R.obj (B.obj (L.obj H, G)) :=
+  adj.homEquiv _ _ (α.app (H, R.obj G) ≫ B.map (𝟙 (L.obj H) ×ₘ adj.counit.app G))
+
+/-- The transpose of `adjunctionTensorMapSnd` is `α` at `(H, R G)` followed by `B` of the counit in
+the second variable. -/
+@[reassoc]
+public lemma map_adjunctionTensorMapSnd_comp_counit (H : C) (G : D) :
+    L.map (adjunctionTensorMapSnd adj A B α H G) ≫ adj.counit.app (B.obj (L.obj H, G)) =
+      α.app (H, R.obj G) ≫ B.map (𝟙 (L.obj H) ×ₘ adj.counit.app G) := by
+  exact (adj.homEquiv_counit ..).symm.trans (Equiv.symm_apply_apply _ _)
+
+/-- The map with the counit in the second factor is natural in both arguments. -/
+public lemma adjunctionTensorMapSnd_natural {H H' : C} {G G' : D} (k : H ⟶ H') (g : G ⟶ G') :
+    A.map (k ×ₘ R.map g) ≫ adjunctionTensorMapSnd adj A B α H' G' =
+      adjunctionTensorMapSnd adj A B α H G ≫ R.map (B.map (L.map k ×ₘ g)) := by
+  rw [adjunctionTensorMapSnd, adjunctionTensorMapSnd, ← Adjunction.homEquiv_naturality_left,
+    ← Adjunction.homEquiv_naturality_right, ← Category.assoc,
+    bifunctor_comparison_naturality A B α k (R.map g), Category.assoc, Category.assoc,
+    ← B.map_comp, ← B.map_comp]
+  congr 3
+  apply Prod.ext
+  · simp
+  · exact adj.counit.naturality g
 
 end CategoryTheory
 

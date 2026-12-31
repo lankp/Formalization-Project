@@ -10,6 +10,9 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 public import Mathlib.RingTheory.DualNumber
 public import Preliminaries.CommutativeAlgebra.TrivSqZeroExt
+public import SchemeTheory.AlgebraicCurves.GenusCurve.Basic
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Charts
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.GradedNaturality
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.HochschildSheafSections
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.CompleteIntersection.DualNumberBetti
 

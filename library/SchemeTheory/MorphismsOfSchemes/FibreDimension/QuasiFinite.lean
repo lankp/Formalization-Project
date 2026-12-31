@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/QuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -15,28 +15,16 @@ public import SchemeTheory.PropertiesOfSchemes.Dimension
 import SchemeTheory.MoreOnMorphisms.CohenMacaulaySlice.FiberSequence
 
 /-!
-# Quasi-finiteness and relative dimension zero
+# Quasi-finite morphisms and the dimension of fibres
 
-A morphism locally of finite type is quasi-finite at a point exactly when the dimension of its
-fibre at that point is zero: the fibre is locally Noetherian there, and in a locally Noetherian
-space a point has local dimension zero precisely when it is isolated. Globally, such a morphism
-is locally quasi-finite exactly when it has relative dimension zero — the fibres are then
-discrete, hence equidimensional of dimension zero, and conversely dimension zero makes each
-fibre locally Artinian and so discrete.
+Let `f` be a morphism locally of finite type.
 
 ## Main results
 
-* `AlgebraicGeometry.quasiFiniteAt_iff_fiberDimensionAt_eq_zero` characterizes quasi-finiteness
-  at a point by the local dimension of the fibre.
-* `AlgebraicGeometry.locallyQuasiFinite_iff_relativeDimension_zero` characterizes locally
-  quasi-finite morphisms by relative dimension zero.
-
-## Implementation notes
-
-The dimension at `x` of the fibre over `f x` is expressed using `topologicalKrullDimAt` and the
-canonical point `f.asFiber x`. The source's two conclusions are stated separately. Under the
-standing local finite-type hypothesis, Mathlib's `LocallyQuasiFinite` is the remaining
-fibre-isolation condition in the source's notion of a locally quasi-finite morphism.
+* `AlgebraicGeometry.quasiFiniteAt_iff_fiberDimensionAt_eq_zero`: `f` is quasi-finite at `x` if and
+  only if its fibre has dimension zero at `x`.
+* `AlgebraicGeometry.locallyQuasiFinite_iff_relativeDimension_zero`: `f` is locally quasi-finite if
+  and only if it has relative dimension zero.
 
 ## References
 
@@ -51,10 +39,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A fibre of a morphism locally of finite type is a locally Noetherian scheme. -/
-private alias fiber_isLocallyNoetherian := DCAG.AlgebraicGeometry.isLocallyNoetherian_fiber
-
-/-- A discrete space is equidimensional: every irreducible closed subset is a point. -/
+/-- A discrete space is equidimensional. -/
 private lemma equidimensional_of_discreteTopology
     (Y : Type*) [TopologicalSpace Y] [DiscreteTopology Y] :
     TopologicalSpace.Equidimensional Y := by
@@ -65,19 +50,20 @@ private lemma equidimensional_of_discreteTopology
   exact (topologicalKrullDim_eq_zero_of_discreteTopology_nonempty (X := Z)).trans
     (topologicalKrullDim_eq_zero_of_discreteTopology_nonempty (X := W)).symm
 
-/-- A morphism locally of finite type is quasi-finite at a point if and only if the local
-dimension of its fibre at that point is zero. -/
+/-- **Stacks 0397, at a point.** A morphism `f` locally of finite type is quasi-finite at `x` if and
+only if the fibre through `x` has dimension zero at `x`. -/
 @[stacks 0397 "pointwise characterization"]
 public theorem quasiFiniteAt_iff_fiberDimensionAt_eq_zero
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (x : X) :
     quasiFiniteAt f x ↔
       topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = 0 := by
-  let _ : IsLocallyNoetherian (f.fiber (f x)) := fiber_isLocallyNoetherian f (f x)
+  let _ : IsLocallyNoetherian (f.fiber (f x)) :=
+    DCAG.AlgebraicGeometry.isLocallyNoetherian_fiber f (f x)
   simpa only [topologicalKrullDimAt_eq_zero_iff_isIsolatedPoint] using
     (quasiFiniteAt_tfae f x).out 1 2
 
-/-- A morphism locally of finite type is locally quasi-finite if and only if it has relative
-dimension zero. -/
+/-- **Stacks 0397, globally.** A morphism locally of finite type is locally quasi-finite if and only
+if it has relative dimension zero. -/
 @[stacks 0397 "global characterization"]
 public theorem locallyQuasiFinite_iff_relativeDimension_zero
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] :
@@ -95,7 +81,8 @@ public theorem locallyQuasiFinite_iff_relativeDimension_zero
     refine (key s).mpr ?_
     rcases isEmpty_or_nonempty (f.fiber s) with _ | hs
     · infer_instance
-    · have : IsLocallyNoetherian (f.fiber s) := fiber_isLocallyNoetherian f s
+    · have : IsLocallyNoetherian (f.fiber s) :=
+        DCAG.AlgebraicGeometry.isLocallyNoetherian_fiber f s
       have : IsLocallyArtinian (f.fiber s) :=
         IsLocallyArtinian.of_topologicalKrullDim_le_zero (hrel s hs).2.le
       infer_instance

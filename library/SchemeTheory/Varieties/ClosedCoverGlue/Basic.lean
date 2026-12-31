@@ -2,70 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedCoverGlue/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 public import Mathlib.CategoryTheory.Sites.LocalProperties
 public import Mathlib.Topology.DiscreteSubset
-public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Sheaf
+public import Preliminaries.Categories.Limits.SigmaDesc
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LocallyTrivialInvertible.Basic
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
+public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Sheaf
+public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
-public import SchemeTheory.Varieties.PicSurjectiveFinite.Basic
-public import SchemeTheory.MorphismsOfSchemes.FiniteCoproduct
-public import Preliminaries.Topology.Irreducible.DisjointComponentLocus
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import Preliminaries.SheavesOnSpaces.Glueing.AlgebraicStructure
 public import Preliminaries.SheavesOnSpaces.Glueing.Sheaf
-public import Preliminaries.SheavesOfModules.Invertible
-public import Preliminaries.SheavesOfModules.LocallyFree
+public import Preliminaries.Topology.Irreducible.DisjointComponentLocus
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Local
+public import SchemeTheory.MorphismsOfSchemes.FiniteCoproduct
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
+public import SchemeTheory.Varieties.PicSurjectiveFinite.Basic
 
 /-!
-# Glueing an invertible module from a finite closed cover with discrete overlaps
+# Finite closed covers with discrete overlaps
 
-Let `X` be a reduced scheme covered set-theoretically by finitely many closed subschemes
-`f i : Z i ⟶ X`, and suppose two distinct members meet in a *discrete* space. [Stacks,
-Tag 09NE] asserts that invertible modules `L i` on the `Z i` glue to an invertible module on
-`X` restricting to each `L i`. This file proves that existence assertion.
+Let `f i : Z i ⟶ X` be finitely many closed immersions that cover `X` as a set. The overlap locus is
+the union of the intersections of two distinct members. It is closed, and discrete if the
+intersections are; away from it `X` is locally a single member of the cover if `X` is reduced.
+Modules on the `Z i` give a module on the coproduct `∐ Z`, which is locally free of rank one if they
+are invertible.
 
-## The construction
+## Main definitions
 
-Write `T` for the *overlap locus* `⋃_{i ≠ j} f i '' Z i ∩ f j '' Z j` — the complement of
-`DCAG.Topology.Irreducible.disjointLocus` of the ranges, recorded as
-`DCAG.ClosedCoverGlue.overlapLocus_eq_compl_disjointLocus`. The cover is closed, so `T` is closed,
-and
-the pairwise discreteness hypothesis makes `T` itself discrete: a finite union of closed
-discrete sets is discrete.
+* `DCAG.ClosedCoverGlue.overlapLocus`: the overlap locus of a family of morphisms.
+* `DCAG.ClosedCoverGlue.moduleOnSchemeSigma`: the module on `∐ Z` given by modules on the `Z i`.
 
-The glueing then goes through [Stacks, Tag 0C0T], in the form
-`DCAG.PicFinite.exists_isInvertible_modulePullback_iso`, applied to the single morphism
-`g = Sigma.desc f : ∐ Z ⟶ X` out of the coproduct, with the open `U = Tᶜ`:
+## Main results
 
-* `g` is finite, because each `f i` is a closed immersion and the index type is finite;
-* `g ∣_ U` is an isomorphism (`isIso_sigmaDesc_morphismRestrict_complement_overlap`). Over `U`
-  the members of the cover are pairwise disjoint, hence — being finitely many closed sets
-  covering `U` — each is *open* in `U`, so each closed immersion is an open immersion onto a
-  clopen piece and the coproduct map is an iso by
-  `isIso_of_isClosedImmersion_of_surjective`, `X` being reduced;
-* `Uᶜ = T` is discrete.
-
-The module fed to 0C0T is `moduleOnSchemeSigma`, the coproduct of the extensions by zero of the
-`L i` along the summand immersions; `pullback_moduleOnSchemeSigma` identifies its restriction to
-the `i`-th summand with `L i`, the other summands contributing zero because the summands are
-pairwise disjoint opens. It is invertible because it is finite locally free of rank one, which
-is checked pointwise through `localGeneratorsDataOfTrivializations` and then converted by
-[Stacks, Tag 0B8M].
+* `DCAG.ClosedCoverGlue.exists_open_neighborhood_isIso_component_of_not_overlap`: around a point
+  outside the overlap locus one member of the cover is an isomorphism and the others are empty.
+* `DCAG.ClosedCoverGlue.moduleOnSchemeSigma_exists_local_free`: the module on `∐ Z` given by
+  invertible modules is locally free of rank one.
 
 ## References
 
 * [Stacks Project, Tag 09NE](https://stacks.math.columbia.edu/tag/09NE)
-* [Stacks Project, Tag 0C0T](https://stacks.math.columbia.edu/tag/0C0T)
-* [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
 -/
 
 @[expose] public section
@@ -78,47 +72,33 @@ universe u v
 
 namespace DCAG.ClosedCoverGlue
 
-open DCAG.FiniteLocallyFree.ModuleTFAE
-  (localGeneratorsDataOfTrivializations localGeneratorsDataOfTrivializations_isLocallyFreeData)
-
-/-- The `DCAG` spelling of invertibility, available from the `AlgebraicGeometry` one on a
-scheme. Tag 01CS's class exists under both names; the two are equivalent by
-`DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`, and 09NE's statement is written in
-the `AlgebraicGeometry` spelling (forced by Tag 0C0T) while the Tag 01CY and Tag 0B8M results it
-consumes are stated in the `DCAG` one. Supplying the crossing as an instance is what keeps
-that from appearing at every call site. -/
-public instance isInvertible_stacks_of_isInvertible (Y : Scheme.{u}) (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] :
+/-- An invertible module on a scheme, in the sense of `AlgebraicGeometry.SheafOfModules`, is
+invertible in the sense of `DCAG.SheafOfModules`. -/
+instance isInvertible_stacks_of_isInvertible (Y : Scheme.{u}) (L : Y.Modules)
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] :
     DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
-      (structureSheafRing Y.toRingedSpace).property L
-        :=
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry Y.toRingedSpace.presheaf
-    (structureSheafRing Y.toRingedSpace).property L).2
-      ‹_›
+      (structureSheafRing Y.toRingedSpace).property L := ‹_›
 
-/-! ### Free sheaves on an open subscheme -/
-
-/-- The free sheaf on an open `U` of a scheme, read through the equivalence between sheaves of
-modules over the restricted structure sheaf and sheaves of modules on `U` as a scheme. -/
-public noncomputable def freeOverEquivIso {X : Scheme.{u}} (U : X.Opens) (I : Type u) :
+/-- The equivalence between modules over the restriction of `𝒪_X` to an open `U` and modules on the
+scheme `U` takes free modules to free modules. -/
+noncomputable def freeOverEquivIso {X : Scheme.{u}} (U : X.Opens) (I : Type u) :
     SheafOfModules.free (R := U.toScheme.ringCatSheaf) I ≅
       (Scheme.Modules.overEquiv U).functor.obj
         (SheafOfModules.free (R := X.ringCatSheaf.over U) I) := by
   let F := (Scheme.Modules.overEquiv U).functor
-  haveI : PreservesColimitsOfShape.{u, u} (Discrete I) F :=
+  have : PreservesColimitsOfShape.{u, u} (Discrete I) F :=
     Functor.instPreservesColimitsOfShapeOfIsLeftAdjoint.{u, u, u, u + 1, u, u + 1} F
   exact @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ F I this (Iso.refl _)
 
-/-! ### The overlap locus -/
-
-/-- The overlap locus of a family of morphisms into `X`: the union of the pairwise intersections
-`range (f i) ∩ range (f j)` over distinct indices `i ≠ j`. -/
-public def overlapLocus {ι : Type v} (X : Scheme.{u}) (Z : ι → Scheme.{u})
+/-- The overlap locus of a family of morphisms into `X`: the union of the intersections of the
+images of two distinct members. -/
+def overlapLocus {ι : Type v} (X : Scheme.{u}) (Z : ι → Scheme.{u})
     (f : ∀ i, Z i ⟶ X) : Set X :=
   ⋃ p ∈ {p : ι × ι | p.1 ≠ p.2}, Set.range (f p.1) ∩ Set.range (f p.2)
 
-/-- A finite union of the pairwise intersections in a closed cover is still discrete. -/
-public theorem overlapLocus_discrete {ι : Type v} [Finite ι] (X : Scheme.{u})
+/-- The overlap locus of a finite family of closed immersions is discrete if the intersections of
+two distinct members are. -/
+theorem overlapLocus_discrete {ι : Type v} [Finite ι] (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (hdiscrete : ∀ i j, i ≠ j → DiscreteTopology
       (↥(Set.range (f i) ∩ Set.range (f j) : Set X))) :
@@ -131,151 +111,63 @@ public theorem overlapLocus_discrete {ι : Type v} [Finite ι] (X : Scheme.{u})
   · rintro ⟨i, j⟩ hp
     exact (f i).isClosedEmbedding.isClosed_range.inter (f j).isClosedEmbedding.isClosed_range
 
-/-- The overlap locus is the complement of the disjointness locus of the ranges: this is one
-notion, not two, and every statement below may be read through
-`DCAG.Topology.Irreducible.disjointLocus`. -/
-public theorem overlapLocus_eq_compl_disjointLocus {ι : Type v} (X : Scheme.{u})
+/-- The overlap locus is the complement of the set of points that lie on at most one image. -/
+theorem overlapLocus_eq_compl_disjointLocus {ι : Type v} (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) :
     overlapLocus X Z f =
-      (DCAG.Topology.Irreducible.disjointLocus fun i => Set.range (f i))ᶜ := by
+      (DCAG.Topology.Irreducible.disjointLocus fun i ↦ Set.range (f i))ᶜ := by
   ext x
   simp only [overlapLocus, Set.mem_iUnion, Set.mem_compl_iff,
     DCAG.Topology.Irreducible.mem_disjointLocus, not_forall, not_not,
     Set.mem_ofPred_eq, exists_prop]
-  exact ⟨fun ⟨p, hp, hx⟩ => ⟨p.1, p.2, hp, hx⟩, fun ⟨i, j, hij, hx⟩ => ⟨(i, j), hij, hx⟩⟩
+  exact ⟨fun ⟨p, hp, hx⟩ ↦ ⟨p.1, p.2, hp, hx⟩, fun ⟨i, j, hij, hx⟩ ↦ ⟨(i, j), hij, hx⟩⟩
 
-/-- The pairwise intersection locus is closed, so its complement is an open neighborhood of
-every point lying on exactly one member of the cover. This is
-`DCAG.Topology.Irreducible.isOpen_disjointLocus` read through
-`overlapLocus_eq_compl_disjointLocus`. -/
-public theorem overlapLocus_closed {ι : Type v} [Finite ι] (X : Scheme.{u})
+/-- The overlap locus of a finite family of closed immersions is closed. -/
+theorem overlapLocus_closed {ι : Type v} [Finite ι] (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)] :
     IsClosed (overlapLocus X Z f) := by
   rw [overlapLocus_eq_compl_disjointLocus, isClosed_compl_iff]
-  exact DCAG.Topology.Irreducible.isOpen_disjointLocus fun i =>
+  exact DCAG.Topology.Irreducible.isOpen_disjointLocus fun i ↦
     (f i).isClosedEmbedding.isClosed_range
 
-/-- The discrete complement hypothesis in `0C0T` holds after removing the overlap locus. -/
-public theorem overlapComplement_discrete {ι : Type v} [Finite ι] (X : Scheme.{u})
+/-- The complement of the complement of the overlap locus is discrete if the intersections of two
+distinct members are. -/
+theorem overlapComplement_discrete {ι : Type v} [Finite ι] (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (hdiscrete : ∀ i j, i ≠ j → DiscreteTopology
       (↥(Set.range (f i) ∩ Set.range (f j) : Set X))) :
     let U : X.Opens := ⟨(overlapLocus X Z f)ᶜ, (overlapLocus_closed X Z f).isOpen_compl⟩
     DiscreteTopology (Uᶜ : Set X) := by
-  dsimp only
-  let U : X.Opens := ⟨(overlapLocus X Z f)ᶜ, (overlapLocus_closed X Z f).isOpen_compl⟩
-  have hU : (Uᶜ : Set X) = overlapLocus X Z f := by
-    ext x
-    simp [U]
-  rw [hU]
-  exact overlapLocus_discrete X Z f hdiscrete
+  intro U
+  have hU : (Uᶜ : Set X) = overlapLocus X Z f := compl_compl _
+  exact hU ▸ overlapLocus_discrete X Z f hdiscrete
 
-/-- An invertible module on a scheme is trivial on some open neighborhood of each point. -/
-public theorem exists_open_trivialization_of_invertible (Y : Scheme.{u}) (L : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] (x : Y) :
-    ∃ U : Y.Opens, x ∈ U ∧ Nonempty
-      (L.over U ≅ SheafOfModules.unit (Y.ringCatSheaf.over U)) := by
-  obtain ⟨q, hq, hrank⟩ :=
-    (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible
-      Y L).exists_isFiniteLocallyFreeOfRankData
-  have hxcover : x ∈ ⨆ i, q.X i := by
-    rw [(Opens.coversTop_iff Y q.X).mp q.coversTop]
-    simp
-  rw [TopologicalSpace.Opens.mem_iSup] at hxcover
-  obtain ⟨i, hxi⟩ := hxcover
-  let : IsIso (q.generators i).π := hq.isIso i
-  let eIndex : (q.generators i).I ≃ PUnit.{u + 1} :=
-    (hrank i).some.trans (Equiv.equivPUnit _)
-  let eFree := (SheafOfModules.freeFunctor
-    (R := Y.ringCatSheaf.over (q.X i))).mapIso eIndex.toIso
-  let eUnit := Limits.coproductUniqueIso
-    (fun _ : PUnit.{u + 1} => SheafOfModules.unit (Y.ringCatSheaf.over (q.X i)))
-  let e : L.over (q.X i) ≅ SheafOfModules.unit (Y.ringCatSheaf.over (q.X i)) :=
-    (asIso (q.generators i).π).symm ≪≫ eFree ≪≫ eUnit
-  exact ⟨q.X i, hxi, ⟨e⟩⟩
-
-/-- Outside the pairwise intersection locus, a point in a closed cover belongs to a unique
-member. -/
-public theorem existsUnique_mem_range_of_not_overlap {ι : Type v} (X : Scheme.{u})
+/-- A point outside the overlap locus of a cover lies on exactly one member. -/
+theorem existsUnique_mem_range_of_not_overlap {ι : Type v} (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (hcover : ∀ x : X, ∃ i z, f i z = x) {x : X}
     (hx : x ∉ overlapLocus X Z f) : ∃! i, x ∈ Set.range (f i) := by
-  obtain ⟨i, z, rfl⟩ := hcover x
-  refine ⟨i, ⟨z, rfl⟩, ?_⟩
-  intro j hj
-  by_contra hij
-  have hij' : i ≠ j := fun h => hij h.symm
-  obtain ⟨z', hz'⟩ := hj
-  apply hx
-  simp only [overlapLocus, Set.mem_iUnion]
-  exact ⟨(i, j), hij', ⟨z, rfl⟩, ⟨z', hz'⟩⟩
+  obtain ⟨i, hi⟩ := hcover x
+  refine ⟨i, hi, fun j hj ↦ by_contra fun hij ↦ hx ?_⟩
+  exact Set.mem_biUnion (x := (i, j)) (Ne.symm hij) ⟨hi, hj⟩
 
-/-- An open neighborhood in a closed subscheme is induced by an open neighborhood in the
-ambient scheme. -/
-public theorem exists_open_in_ambient_of_open_in_closed {Y X : Scheme.{u}} (f : Y ⟶ X)
-    [IsClosedImmersion f] (V : Y.Opens) {y : Y} (hy : y ∈ V) :
-    ∃ W : X.Opens, f y ∈ W ∧ f ⁻¹ᵁ W = V := by
-  have hind := f.isClosedEmbedding.isEmbedding.isInducing
-  obtain ⟨W, hW, hpre⟩ := hind.isOpen_iff.mp V.2
-  refine ⟨⟨W, hW⟩, ?_, ?_⟩
-  · change f y ∈ W
-    change y ∈ f ⁻¹' W
-    rw [hpre]
-    exact hy
-  · ext z
-    change f z ∈ W ↔ z ∈ V
-    change z ∈ f ⁻¹' W ↔ z ∈ V
-    rw [hpre]
-    rfl
-
-/-- Finitely many local neighborhoods on the closed pieces can be imposed by one ambient open
-neighborhood. -/
-public theorem exists_open_shrinking_component_preimages {ι : Type v} [Finite ι]
+/-- Let `V i` be opens of the members of a finite closed cover that contain every point over a
+subset `T` of `X`.  Then `T` has an open neighbourhood whose preimages lie in the `V i`. -/
+theorem exists_open_preimage_le {ι : Type v} [Finite ι]
     (X : Scheme.{u}) (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
-    [∀ i, IsClosedImmersion (f i)] {x : X} (V : ∀ i, (Z i).Opens)
-    (hV : ∀ i (z : Z i), f i z = x → z ∈ V i) :
-    ∃ U : X.Opens, x ∈ U ∧ ∀ i, f i ⁻¹ᵁ U ≤ V i := by
-  classical
-  let W : ∀ i, X.Opens := fun i => if hxi : ∃ z, f i z = x then
-      Classical.choose (exists_open_in_ambient_of_open_in_closed (f i) (V i)
-        (hV i (Classical.choose hxi) (Classical.choose_spec hxi)))
-    else ⟨(Set.range (f i))ᶜ, (f i).isClosedEmbedding.isClosed_range.isOpen_compl⟩
-  let U : X.Opens := ⨅ i, W i
-  refine ⟨U, ?_, ?_⟩
-  · change x ∈ (U : Set X)
-    simp only [U, Opens.coe_iInf, Set.mem_iInter]
-    intro i
-    by_cases hxi : ∃ z, f i z = x
-    · have hxEq : (f i) (Classical.choose hxi) = x := Classical.choose_spec hxi
-      have hxW := (Classical.choose_spec (exists_open_in_ambient_of_open_in_closed
-        (f i) (V i) (hV i (Classical.choose hxi) hxEq))).1
-      simpa [W, hxi, hxEq] using hxW
-    · simp [W, hxi]
-  · intro i z hz
-    change (f i) z ∈ (U : Set X) at hz
-    simp only [U, Opens.coe_iInf, Set.mem_iInter] at hz
-    have hzW : (f i) z ∈ W i := hz i
-    by_cases hxi : ∃ z, f i z = x
-    · let z₀ : Z i := Classical.choose hxi
-      have hz₀ : f i z₀ = x := Classical.choose_spec hxi
-      have hpre := (Classical.choose_spec (exists_open_in_ambient_of_open_in_closed
-        (f i) (V i) (hV i z₀ hz₀))).2
-      have hzW' : (f i) z ∈ Classical.choose (exists_open_in_ambient_of_open_in_closed
-          (f i) (V i) (hV i z₀ hz₀)) := by
-        simpa [W, hxi] using hzW
-      have hzpre : z ∈ (f i) ⁻¹ᵁ Classical.choose (exists_open_in_ambient_of_open_in_closed
-          (f i) (V i) (hV i z₀ hz₀)) := hzW'
-      rw [hpre] at hzpre
-      exact hzpre
-    · have hzrange : (f i) z ∈ Set.range (f i) := ⟨z, rfl⟩
-      have hnot : (f i) z ∈ (Set.range (f i))ᶜ := by
-        simp only [W, hxi, dite_eq_right, not_false_eq_true] at hzW
-        exact hzW
-      exact (hnot hzrange).elim
+    [∀ i, IsClosedImmersion (f i)] {T : Set X} (V : ∀ i, (Z i).Opens)
+    (hV : ∀ i (z : Z i), f i z ∈ T → z ∈ V i) :
+    ∃ U : X.Opens, T ⊆ U ∧ ∀ i, f i ⁻¹ᵁ U ≤ V i := by
+  have hC : IsClosed (⋃ i, f i '' (V i : Set (Z i))ᶜ) := isClosed_iUnion_of_finite fun i ↦
+    (f i).isClosedEmbedding.isClosedMap _ (V i).isOpen.isClosed_compl
+  refine ⟨⟨_, hC.isOpen_compl⟩, fun x hx hxC ↦ ?_, fun i z hz ↦ by_contra fun hzV ↦ ?_⟩
+  · obtain ⟨i, z, hz, rfl⟩ := Set.mem_iUnion.mp hxC
+    exact hz (hV i z hx)
+  · exact hz (Set.mem_iUnion.mpr ⟨i, z, hzV, rfl⟩)
 
-/-- A prescribed section on a member of the cover is nonvanishing at every point of that
-member which lies in the overlap locus. -/
-public theorem nonvanishing_of_mem_overlap {ι : Type v} (X : Scheme.{u})
+/-- Let `s i` be sections of modules on the members that do not vanish at the points lying on
+another member. Then `s i` does not vanish at the points of `Z i` over the overlap locus. -/
+theorem nonvanishing_of_mem_overlap {ι : Type v} (X : Scheme.{u})
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     (L : ∀ i, (Z i).Modules) (s : ∀ i, (L i).sections)
     (hs : ∀ i j, i ≠ j → ∀ z : Z i,
@@ -283,25 +175,14 @@ public theorem nonvanishing_of_mem_overlap {ι : Type v} (X : Scheme.{u})
         z ∈ DCAG.SheafOfModules.nonvanishingLocus (X := (Z i).toRingedSpace) (L i) (s i))
     {i : ι} {z : Z i} (hz : (f i) z ∈ overlapLocus X Z f) :
     z ∈ DCAG.SheafOfModules.nonvanishingLocus (X := (Z i).toRingedSpace) (L i) (s i) := by
-  change (f i) z ∈ ⋃ p ∈ {p : ι × ι | p.1 ≠ p.2},
-    Set.range (f p.1) ∩ Set.range (f p.2) at hz
-  obtain ⟨p, hp⟩ := Set.mem_iUnion.mp hz
-  obtain ⟨hp, hleft, hright⟩ := Set.mem_iUnion.mp hp
-  rcases hleft with ⟨z₁, hz₁⟩
-  rcases hright with ⟨z₂, hz₂⟩
-  rcases p with ⟨j, k⟩
-  change j ≠ k at hp
-  by_cases hi₁ : i = j
-  · subst j
-    exact hs i k hp z ⟨z₂, hz₂⟩
-  · by_cases hi₂ : i = k
-    · subst k
-      exact hs i j hp.symm z ⟨z₁, hz₁⟩
-    · exact hs i j hi₁ z ⟨z₁, hz₁⟩
+  obtain ⟨⟨j, k⟩, hjk, hj, hk⟩ := Set.mem_iUnion₂.mp hz
+  by_cases hi : i = j
+  · exact hs i k (hi ▸ hjk) z hk
+  · exact hs i j hi z hj
 
-/-- Away from the overlap locus, a closed cover is locally just one of its members: after
-shrinking around such a point, the unique member maps isomorphically to the neighborhood. -/
-public theorem exists_open_neighborhood_isIso_component_of_not_overlap
+/-- Let `X` be reduced.  A point outside the overlap locus of a finite closed cover has an open
+neighbourhood over which one member is an isomorphism and the others are empty. -/
+theorem exists_open_neighborhood_isIso_component_of_not_overlap
     {ι : Type v} [Finite ι] (X : Scheme.{u}) [IsReduced X] (Z : ι → Scheme.{u})
     (f : ∀ i, Z i ⟶ X) [∀ i, IsClosedImmersion (f i)]
     (hcover : ∀ x : X, ∃ i z, f i z = x) {x : X}
@@ -309,54 +190,36 @@ public theorem exists_open_neighborhood_isIso_component_of_not_overlap
     ∃ (i : ι) (U : X.Opens), x ∈ U ∧ IsIso ((f i) ∣_ U) ∧
       ∀ j, j ≠ i → f j ⁻¹ᵁ U = ⊥ := by
   classical
-  obtain ⟨i, hi, huniq⟩ := existsUnique_mem_range_of_not_overlap X Z f hcover hx
-  let V : ∀ j, (Z j).Opens := fun j => if j = i then ⊤ else ⊥
-  have hV : ∀ j (z : Z j), f j z = x → z ∈ V j := by
-    intro j z hz
-    by_cases hji : j = i
-    · simp [V, hji]
-    · exact (hji (huniq j ⟨z, hz⟩)).elim
-  obtain ⟨U, hxU, hpre⟩ := exists_open_shrinking_component_preimages X Z f V hV
-  refine ⟨i, U, hxU, ?_, ?_⟩
-  · have hsurj : Surjective ((f i) ∣_ U) := by
-      constructor
-      intro y
-      obtain ⟨j, z, hz⟩ := hcover y.1
-      by_cases hji : j = i
-      · subst j
-        have hzU : z ∈ f i ⁻¹ᵁ U := by
-          change f i z ∈ U
-          rw [hz]
-          exact y.2
-        exact ⟨⟨z, hzU⟩, U.ι.isOpenEmbedding.injective
-          ((morphismRestrict_base_coe (f i) U ⟨z, hzU⟩).trans hz)⟩
-      · have hzU : z ∈ f j ⁻¹ᵁ U := by
-          change f j z ∈ U
-          rw [hz]
-          exact y.2
-        have hzero : f j ⁻¹ᵁ U ≤ (⊥ : (Z j).Opens) := by
-          simpa [V, hji] using hpre j
-        have hbot : z ∈ (⊥ : (Z j).Opens) := hzero hzU
-        simp at hbot
-    let : IsClosedImmersion ((f i) ∣_ U) := inferInstance
-    let : IsReduced U.toScheme := inferInstance
-    exact isIso_of_isClosedImmersion_of_surjective ((f i) ∣_ U)
-  · intro j hji
-    exact le_antisymm (by simpa [V, hji] using hpre j) bot_le
+  obtain ⟨i, -, huniq⟩ := existsUnique_mem_range_of_not_overlap X Z f hcover hx
+  obtain ⟨U, hxU, hpre⟩ := exists_open_preimage_le X Z f (T := {x})
+    (fun j ↦ if j = i then ⊤ else ⊥) fun j z hz ↦ by
+      rw [ite_eq_left (huniq j ⟨z, hz⟩)]
+      trivial
+  have hbot (j : ι) (hji : j ≠ i) : f j ⁻¹ᵁ U = ⊥ :=
+    le_bot_iff.mp (by simpa [hji] using hpre j)
+  refine ⟨i, U, hxU rfl, ?_, hbot⟩
+  have : Surjective ((f i) ∣_ U) := ⟨fun y ↦ by
+    obtain ⟨j, z, hz⟩ := hcover y.1
+    have hzU : z ∈ f j ⁻¹ᵁ U := by
+      change f j z ∈ U
+      exact hz ▸ y.2
+    obtain rfl : j = i := by_contra fun hji ↦ by simp [hbot j hji] at hzU
+    exact ⟨⟨z, hzU⟩, Subtype.ext ((morphismRestrict_base_coe (f j) U ⟨z, hzU⟩).trans hz)⟩⟩
+  exact isIso_of_isClosedImmersion_of_surjective ((f i) ∣_ U)
 
-/-- The coproduct descent of `f` sends the `i`-th summand inclusion of a point to `f i`. -/
+/-- The morphism `∐ Z ⟶ X` given by the `f i` takes a point `z` of `Z i` to `f i z`. -/
 private theorem sigmaDesc_sigmaι_apply {ι : Type v} [Small.{u} ι] {X : Scheme.{u}}
     (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X) (i : ι) (z : Z i) :
     Limits.Sigma.desc f (Limits.Sigma.ι Z i z) = f i z := by
   change (Limits.Sigma.ι Z i ≫ Limits.Sigma.desc f) z = _
   rw [Limits.Sigma.ι_comp_desc]
 
-/-- A disjoint open cover of schemes with common target presents that target as their
-coproduct. -/
-public theorem isIso_sigmaDesc_of_disjointOpenCover {ι : Type v} [Small.{u} ι]
+/-- If `X` is covered by the images of open immersions `f i : Z i ⟶ X` and these are pairwise
+disjoint, then `∐ Z ⟶ X` is an isomorphism. -/
+theorem isIso_sigmaDesc_of_disjointOpenCover {ι : Type v} [Small.{u} ι]
     {X : Scheme.{u}} (Z : ι → Scheme.{u}) (f : ∀ i, Z i ⟶ X)
     [∀ i, IsOpenImmersion (f i)]
-    (hdisjoint : Pairwise (Function.onFun Disjoint (fun i => Set.range ⇑(f i))))
+    (hdisjoint : Pairwise (Function.onFun Disjoint (fun i ↦ Set.range ⇑(f i))))
     (hcover : ∀ x : X, ∃ i z, f i z = x) : IsIso (Limits.Sigma.desc f) := by
   have hopen : IsOpenImmersion (Limits.Sigma.desc f) := isOpenImmersion_sigmaDesc Z f hdisjoint
   have hsurjective : Surjective (Limits.Sigma.desc f) := by
@@ -366,36 +229,27 @@ public theorem isIso_sigmaDesc_of_disjointOpenCover {ι : Type v} [Small.{u} ι]
     exact ⟨Limits.Sigma.ι Z i z, sigmaDesc_sigmaι_apply Z f i z⟩
   exact (isIso_iff_isOpenImmersion_and_surjective _).2 ⟨hopen, hsurjective⟩
 
-/-- Every member of a finite disjoint closed cover is open. -/
-public theorem isOpen_of_finite_disjoint_closed_cover_piece {ι : Type v} [Finite ι]
+/-- Every member of a finite cover of a space by pairwise disjoint closed sets is open. -/
+theorem isOpen_of_finite_disjoint_closed_cover_piece {ι : Type v} [Finite ι]
     {α : Type u} [TopologicalSpace α] (S : ι → Set α)
     (hclosed : ∀ i, IsClosed (S i))
     (hdisjoint : Pairwise (Function.onFun Disjoint S))
     (hcover : (⋃ i, S i) = Set.univ) (i : ι) : IsOpen (S i) := by
   have hcompl : (S i)ᶜ = ⋃ j : {j : ι // j ≠ i}, S j.1 := by
     ext x
-    constructor
-    · intro hx
-      have hxcover : x ∈ ⋃ j, S j := by rw [hcover]; trivial
-      obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hxcover
-      have hji : j ≠ i := fun h ↦ hx (h ▸ hj)
-      exact Set.mem_iUnion.mpr ⟨⟨j, hji⟩, hj⟩
-    · intro hx hxsi
-      obtain ⟨⟨j, hji⟩, hxj⟩ := Set.mem_iUnion.mp hx
-      exact (Set.disjoint_right.mp (hdisjoint hji)) hxsi hxj
-  have hclosedCompl : IsClosed ((S i)ᶜ) := by
-    rw [hcompl]
-    convert (Set.toFinite (Set.univ : Set {j : ι // j ≠ i})).isClosed_biUnion
-      (fun j hj => hclosed j.1) using 1
-    simp
-  simpa using hclosedCompl.isOpen_compl
+    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hcover ▸ Set.mem_univ x)
+    refine ⟨fun hx ↦ Set.mem_iUnion.mpr ⟨⟨j, fun h ↦ hx (h ▸ hj)⟩, hj⟩, fun hx hxi ↦ ?_⟩
+    obtain ⟨⟨k, hk⟩, hxk⟩ := Set.mem_iUnion.mp hx
+    exact Set.disjoint_right.mp (hdisjoint hk) hxi hxk
+  rw [← isClosed_compl_iff, hcompl]
+  exact isClosed_iUnion_of_finite fun j ↦ hclosed j.1
 
-/-- Every point of a scheme coproduct lies in one of its summands. -/
-public theorem exists_component_point_of_sigma {ι : Type v} [Finite ι] [Small.{u} ι]
+/-- Every point of a finite coproduct of schemes lies on one of the summands. -/
+theorem exists_component_point_of_sigma {ι : Type v} [Finite ι] [Small.{u} ι]
     (Z : ι → Scheme.{u}) (x : ↥(∐ Z)) : ∃ i z, Limits.Sigma.ι Z i z = x := by
   classical
   let e : ι ≃ Shrink.{u} ι := equivShrink.{u} ι
-  let Z' : Shrink.{u} ι → Scheme.{u} := fun i => Z (e.symm i)
+  let Z' : Shrink.{u} ι → Scheme.{u} := fun i ↦ Z (e.symm i)
   let E : (∐ Z') ≅ ∐ Z := Limits.Sigma.reindex e.symm Z
   have hι (i : Shrink.{u} ι) :
       Limits.Sigma.ι Z' i ≫ E.hom = Limits.Sigma.ι Z (e.symm i) := by
@@ -407,175 +261,114 @@ public theorem exists_component_point_of_sigma {ι : Type v} [Finite ι] [Small.
   rw [← hι i]
   simpa [sigmaMk_mk] using congrArg E.hom hp
 
-/-- Along an open immersion `f`, the pullback of the pushforward of a module `M` is `M` again:
-the restriction along `f` composed with the counit of the restriction-pushforward adjunction. -/
-public noncomputable def pullback_pushforward_self {Y X : Scheme.{u}} (f : Y ⟶ X)
+/-- For an open immersion `f : Y ⟶ X` and a module `M` on `Y` the module `f^* f_* M` is `M`. -/
+noncomputable def pullbackPushforwardIso {Y X : Scheme.{u}} (f : Y ⟶ X)
     [IsOpenImmersion f] (M : Y.Modules) :
-    (Scheme.Modules.pullback f).obj ((Scheme.Modules.pushforward f).obj M) ≅ M := by
-  exact ((Scheme.Modules.restrictFunctorIsoPullback f).app
+    (Scheme.Modules.pullback f).obj ((Scheme.Modules.pushforward f).obj M) ≅ M :=
+  ((Scheme.Modules.restrictFunctorIsoPullback f).app
       ((Scheme.Modules.pushforward f).obj M)).symm ≪≫
     (Scheme.Modules.restrictFunctorAdjCounitIso f).app M
 
-/-- A module over the zero ring is a subsingleton. -/
-public theorem subsingleton_module_of_subsingleton_ring {R M : Type u} [Ring R]
-    [AddCommGroup M] [Module R M] [Subsingleton R] : Subsingleton M :=
-  Module.subsingleton R M
+/-- A module is zero if its sections over every open are. -/
+theorem isZero_of_subsingleton_sections {X : Scheme.{u}} (M : X.Modules)
+    (h : ∀ U : X.Opens, Subsingleton Γ(M, U)) : IsZero M := by
+  refine (IsZero.iff_id_eq_zero _).mpr (Scheme.Modules.hom_ext _ _ fun U ↦ ?_)
+  ext x
+  exact (h U).elim _ _
 
-/-- Restricting along an open immersion `f` a module pushed forward along an open immersion `g`
-with range disjoint from that of `f` gives the zero module. -/
-public theorem restrict_pushforward_isZero_of_disjoint {Y Z X : Scheme.{u}}
-    (f : Y ⟶ X) (g : Z ⟶ X) [IsOpenImmersion f] [IsOpenImmersion g]
+/-- Let `f : Y ⟶ X` be an open immersion and `g : Z ⟶ X` a morphism whose image does not meet that
+of `f`. Then the restriction of `g_* M` along `f` is zero. -/
+theorem restrict_pushforward_isZero_of_disjoint {Y Z X : Scheme.{u}}
+    (f : Y ⟶ X) (g : Z ⟶ X) [IsOpenImmersion f]
     (hdisjoint : Disjoint (Set.range ⇑f) (Set.range ⇑g)) (M : Z.Modules) :
     Limits.IsZero
       ((Scheme.Modules.restrictFunctor f).obj ((Scheme.Modules.pushforward g).obj M)) := by
-  let Q := (Scheme.Modules.restrictFunctor f).obj ((Scheme.Modules.pushforward g).obj M)
-  have hpre (V : Y.Opens) : g ⁻¹ᵁ (f ''ᵁ V) = ⊥ := by
-    refine le_antisymm (fun z hz ↦ ?_) bot_le
-    change g z ∈ f ''ᵁ V at hz
-    obtain ⟨y, hyV, hy⟩ := hz
-    exact (Set.disjoint_left.mp hdisjoint ⟨y, rfl⟩ ⟨z, hy.symm⟩).elim
-  have hsections (V : Y.Opens) : Subsingleton (Γ(Q, V)) := by
-    rw [Scheme.Modules.restrict_obj, Scheme.Modules.pushforward_obj_obj, hpre]
-    let : Subsingleton Γ(Z, (⊥ : Z.Opens)) := inferInstance
-    exact @subsingleton_module_of_subsingleton_ring
-      (Γ(Z, (⊥ : Z.Opens))) (Γ(M, (⊥ : Z.Opens))) _ _ _ inferInstance
-  let Q' := (Scheme.Modules.toPresheafOfModules Y).obj Q
-  have hQ' : Limits.IsZero Q' := by
-    refine ⟨?_, ?_⟩
-    · intro N
-      refine ⟨⟨⟨(0 : Q' ⟶ N)⟩, ?_⟩⟩
-      intro φ
-      apply PresheafOfModules.hom_ext
-      intro V
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      have hx : x = 0 := hsections V.unop |>.elim x 0
-      simp [hx]
-    · intro N
-      refine ⟨⟨⟨(0 : N ⟶ Q')⟩, ?_⟩⟩
-      intro φ
-      apply PresheafOfModules.hom_ext
-      intro V
-      apply ModuleCat.hom_ext
-      apply LinearMap.ext
-      intro x
-      exact hsections V.unop |>.elim _ _
-  exact Limits.IsZero.of_full_of_faithful_of_isZero
-    (Scheme.Modules.toPresheafOfModules Y) Q hQ'
+  refine isZero_of_subsingleton_sections _ fun V ↦ ?_
+  have hpre : g ⁻¹ᵁ (f ''ᵁ V) = ⊥ := by
+    refine le_bot_iff.mp fun z hz ↦ ?_
+    obtain ⟨y, -, hy⟩ := hz
+    exact Set.disjoint_left.mp hdisjoint ⟨y, rfl⟩ ⟨z, hy.symm⟩
+  rw [Scheme.Modules.restrict_obj, Scheme.Modules.pushforward_obj_obj, hpre]
+  exact Module.subsingleton Γ(Z, (⊥ : Z.Opens)) _
 
-/-- The module on the coproduct `∐ Z` assembled from modules `L i` on the summands: the
-coproduct of their pushforwards along the summand inclusions. -/
-public noncomputable def moduleOnSchemeSigma {ι : Type v} [Finite ι] [Small.{u} ι]
+/-- The module on `∐ Z` given by modules `L i` on the `Z i`: the coproduct of their direct images.
+-/
+noncomputable def moduleOnSchemeSigma {ι : Type v} [Finite ι] [Small.{u} ι]
     (Z : ι → Scheme.{u}) (L : ∀ i, (Z i).Modules) : (∐ Z).Modules :=
-  ∐ fun i => (Scheme.Modules.pushforward (Limits.Sigma.ι Z i)).obj (L i)
+  ∐ fun i ↦ (Scheme.Modules.pushforward (Limits.Sigma.ι Z i)).obj (L i)
 
-/-- The pullback of `moduleOnSchemeSigma Z L` to the `i`-th summand is `L i`. -/
-public noncomputable def pullback_moduleOnSchemeSigma {ι : Type v} [Finite ι]
+/-- The restriction of `moduleOnSchemeSigma Z L` to the `i`-th summand is `L i`. -/
+noncomputable def pullbackModuleOnSchemeSigmaIso {ι : Type v} [Finite ι]
     [Small.{u} ι] (Z : ι → Scheme.{u}) (L : ∀ i, (Z i).Modules) (i : ι) :
     (Scheme.Modules.pullback (Limits.Sigma.ι Z i)).obj (moduleOnSchemeSigma Z L) ≅ L i := by
   classical
-  let A : ι → (∐ Z).Modules := fun j =>
-    (Scheme.Modules.pushforward (Limits.Sigma.ι Z j)).obj (L j)
+  let A (j : ι) : (∐ Z).Modules := (Scheme.Modules.pushforward (Limits.Sigma.ι Z j)).obj (L j)
   let F := Scheme.Modules.pullback (Limits.Sigma.ι Z i)
-  let B : ι → (Z i).Modules := fun j => F.obj (A j)
-  have hdisjoint (j k : ι) (hjk : j ≠ k) :
-      Disjoint (Set.range ⇑(Limits.Sigma.ι Z j)) (Set.range ⇑(Limits.Sigma.ι Z k)) := by
-    refine Set.disjoint_left.mpr ?_
-    rintro _ ⟨yj, rfl⟩ ⟨yk, hyk⟩
-    exact hjk (congrArg Sigma.fst ((sigmaι_eq_iff Z j k yj yk).mp hyk.symm))
-  have hzero (j : ι) (hji : j ≠ i) : Limits.IsZero (B j) := by
-    let hR := restrict_pushforward_isZero_of_disjoint (Limits.Sigma.ι Z i)
-      (Limits.Sigma.ι Z j) (hdisjoint i j (Ne.symm hji)) (L j)
-    exact Limits.IsZero.of_iso hR
+  have hzero (j : ι) (hji : j ≠ i) : IsZero (F.obj (A j)) := by
+    have hdisjoint : Disjoint (Set.range (Limits.Sigma.ι Z i))
+        (Set.range (Limits.Sigma.ι Z j)) := by
+      refine Set.disjoint_left.mpr ?_
+      rintro _ ⟨y, rfl⟩ ⟨z, hz⟩
+      exact hji (congrArg Sigma.fst ((sigmaι_eq_iff Z j i z y).mp hz))
+    exact (restrict_pushforward_isZero_of_disjoint _ _ hdisjoint (L j)).of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback (Limits.Sigma.ι Z i)).app (A j)).symm
-  let eSelf : B i ≅ L i := pullback_pushforward_self (Limits.Sigma.ι Z i) (L i)
-  let inj : ∀ j, B j ⟶ L i := fun j => if hji : j = i then
-    eqToHom (by subst j; rfl) ≫ eSelf.hom else (hzero j hji).to_ (L i)
-  let hpres := preservesColimitIso F (Discrete.functor A)
-  let D := Discrete.functor A ⋙ F
-  let c' : Cocone D := Cocone.mk (L i) (Discrete.natTrans fun j => inj j.as)
-  have hc' : IsColimit c' := by
-    refine IsColimit.mk (fun s => eSelf.inv ≫ s.ι.app ⟨i⟩) ?_ ?_
-    · intro s j
-      by_cases hji : j.as = i
-      · have hj : j = ⟨i⟩ := Discrete.ext hji
-        subst j
-        simp [c', inj, eSelf]
-      · exact (hzero j.as hji).eq_of_src _ _
-    · intro s m hm
-      have hmi : eSelf.hom ≫ m = s.ι.app ⟨i⟩ := by
-        simpa [c', inj, eSelf] using hm ⟨i⟩
-      simp [← hmi]
-  let hstd := colimit.isColimit D
-  let eCofan := IsColimit.coconePointUniqueUpToIso hc' hstd
-  exact hpres ≪≫ eCofan.symm
+  have hπ : IsIso (F.map (Limits.Sigma.π A i)) := by
+    refine isIso_map_sigmaDesc_of_isZero F A i hzero _ ?_
+    rw [Function.update_self]
+    infer_instance
+  exact @asIso _ _ _ _ _ hπ ≪≫
+    pullbackPushforwardIso (Limits.Sigma.ι Z i) (L i)
 
-/-- If every `L i` is invertible, then `moduleOnSchemeSigma Z L` is free of rank one on a
-neighbourhood of each point of `∐ Z`. -/
-public theorem moduleOnSchemeSigma_exists_local_free
+/-- Let the restriction of `M` along an open immersion `k : T ⟶ X` be isomorphic to the restriction
+of an invertible module along an open immersion `g : T ⟶ Y`.  Then `M` is trivial on an open
+neighbourhood of `k z`, for every point `z` of `T`. -/
+theorem exists_trivialization_of_local_comparison {X Y T : Scheme.{u}}
+    (k : T ⟶ X) (g : T ⟶ Y) [IsOpenImmersion k] [IsOpenImmersion g]
+    (M : X.Modules) (L : Y.Modules)
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
+    (e : M.restrict k ≅ L.restrict g) (z : T) :
+    ∃ U : X.Opens, k z ∈ U ∧ Nonempty
+      (M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf) := by
+  obtain ⟨V₀, hz, ⟨e₀⟩⟩ := InvertibleRankOneScheme.exists_mem_isoUnit_over Y L (g z)
+  let V := g ⁻¹ᵁ V₀
+  let h := g ∣_ V₀
+  let eL : L.restrict V₀.ι ≅ SheafOfModules.unit V₀.toScheme.ringCatSheaf :=
+    ((Scheme.Modules.overFunctorEquiv V₀).app L).symm ≪≫
+      (Scheme.Modules.overEquiv V₀).functor.mapIso e₀
+  let eS : (L.restrict g).restrict V.ι ≅ SheafOfModules.unit V.toScheme.ringCatSheaf :=
+    ((Scheme.Modules.restrictFunctorComp V.ι g).app L).symm ≪≫
+      (Scheme.Modules.restrictFunctorCongr (morphismRestrict_ι g V₀).symm).app L ≪≫
+      (Scheme.Modules.restrictFunctorComp h V₀.ι).app L ≪≫
+      (Scheme.Modules.restrictFunctor h).mapIso eL ≪≫ Scheme.Modules.restrictUnitIso h
+  let l := V.ι ≫ k
+  let el : M.restrict l ≅ SheafOfModules.unit V.toScheme.ringCatSheaf :=
+    (Scheme.Modules.restrictFunctorComp V.ι k).app M ≪≫
+      (Scheme.Modules.restrictFunctor V.ι).mapIso e ≪≫ eS
+  let U := l.opensRange
+  let eU : M.restrict U.ι ≅ SheafOfModules.unit U.toScheme.ringCatSheaf :=
+    ((Scheme.Modules.restrictFunctorCongr l.isoOpensRange_inv_comp).app M).symm ≪≫
+      (Scheme.Modules.restrictFunctorComp l.isoOpensRange.inv l).app M ≪≫
+      (Scheme.Modules.restrictFunctor l.isoOpensRange.inv).mapIso el ≪≫
+      Scheme.Modules.restrictUnitIso l.isoOpensRange.inv
+  exact ⟨U, ⟨⟨z, hz⟩, rfl⟩, ⟨eU⟩⟩
+
+/-- If every `L i` is invertible, then `moduleOnSchemeSigma Z L` is free of rank one on an open
+neighbourhood of each point. -/
+theorem moduleOnSchemeSigma_exists_local_free
     {ι : Type v} [Finite ι] [Small.{u} ι]
     (Z : ι → Scheme.{u}) (L : ∀ i, (Z i).Modules)
-    [∀ i, AlgebraicGeometry.SheafOfModules.IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
+    [∀ i, DCAG.SheafOfModules.IsInvertible (Z i).presheaf (Z i).ringCatSheaf.2 (L i)]
     (x : ↥(∐ Z)) :
     ∃ (U : (∐ Z).Opens) (_ : x ∈ U) (I : Type u),
       Nonempty ((moduleOnSchemeSigma Z L).restrict U.ι ≅ SheafOfModules.free I) ∧
       Nonempty (I ≃ Fin 1) := by
-  classical
-  obtain ⟨i, y, hy⟩ := exists_component_point_of_sigma Z x
-  let Yi := Z i
-  let Mi := L i
-  obtain ⟨q, hq, hrank⟩ :=
-    (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible
-      Yi Mi).exists_isFiniteLocallyFreeOfRankData
-  have hycover : y ∈ ⨆ j, q.X j := by
-    rw [(Opens.coversTop_iff Yi q.X).mp q.coversTop]
-    simp
-  rw [TopologicalSpace.Opens.mem_iSup] at hycover
-  obtain ⟨j, hyV⟩ := hycover
-  let V : (Z i).Opens := q.X j
-  let : IsIso (q.generators j).π := hq.isIso j
-  let G := (Scheme.Modules.overEquiv V).functor
-  let eFree := freeOverEquivIso V (q.generators j).I
-  let eV : Mi.restrict V.ι ≅ SheafOfModules.free (q.generators j).I :=
-    (eFree ≪≫ G.mapIso (asIso (q.generators j).π) ≪≫
-      (Scheme.Modules.overFunctorEquiv V).app Mi).symm
-  let eI : (q.generators j).I ≃ Fin 1 := (hrank j).some
-  let f := Limits.Sigma.ι Z i
-  let U : (∐ Z).Opens := f ''ᵁ V
-  let eImg := f.isoImage V
-  let N := (moduleOnSchemeSigma Z L).restrict U.ι
-  let GF := Scheme.Modules.restrictFunctor eImg.hom
-  let GG := Scheme.Modules.restrictFunctor eImg.inv
-  let eCompFiber : (Scheme.Modules.restrictFunctor f).obj
-      (moduleOnSchemeSigma Z L) ≅ Mi :=
-    (Scheme.Modules.restrictFunctorIsoPullback f).app (moduleOnSchemeSigma Z L) ≪≫
-      pullback_moduleOnSchemeSigma Z L i
-  let eComp : (Scheme.Modules.restrictFunctor (V.ι ≫ f)).obj
-      (moduleOnSchemeSigma Z L) ≅ Mi.restrict V.ι :=
-    (Scheme.Modules.restrictFunctorComp V.ι f).app (moduleOnSchemeSigma Z L) ≪≫
-      (Scheme.Modules.restrictFunctor V.ι).mapIso eCompFiber
-  have hEq : eImg.hom ≫ U.ι = V.ι ≫ f := Scheme.Hom.isoImage_hom_ι f V
-  let eToComp : GF.obj N ≅ Mi.restrict V.ι :=
-    ((Scheme.Modules.restrictFunctorComp eImg.hom U.ι).app (moduleOnSchemeSigma Z L)).symm ≪≫
-      (Scheme.Modules.restrictFunctorCongr hEq).app (moduleOnSchemeSigma Z L) ≪≫
-      eComp
-  let eFiber : GF.obj N ≅ SheafOfModules.free (q.generators j).I := eToComp ≪≫ eV
-  let eRound : N ≅ GG.obj (GF.obj N) :=
-    ((Scheme.Modules.restrictFunctorId (X := U.toScheme)).app N).symm ≪≫
-      ((Scheme.Modules.restrictFunctorCongr eImg.inv_hom_id).app N).symm ≪≫
-      (Scheme.Modules.restrictFunctorComp eImg.inv eImg.hom).app N
-  have : PreservesColimitsOfShape (Discrete (q.generators j).I) GG :=
-    Functor.instPreservesColimitsOfShapeOfIsLeftAdjoint GG
-  let eFreeInv := @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _ GG
-    (q.generators j).I ‹PreservesColimitsOfShape (Discrete (q.generators j).I) GG›
-    (Scheme.Modules.restrictUnitIso eImg.inv).symm
-  let eU : N ≅ SheafOfModules.free (q.generators j).I :=
-    eRound ≪≫ GG.mapIso eFiber ≪≫ eFreeInv.symm
-  exact ⟨U, by
-    change x ∈ f '' V
-    exact ⟨y, hyV, hy⟩,
-    (q.generators j).I, ⟨eU⟩, ⟨eI⟩⟩
+  obtain ⟨i, y, rfl⟩ := exists_component_point_of_sigma Z x
+  let e : (moduleOnSchemeSigma Z L).restrict (Limits.Sigma.ι Z i) ≅ (L i).restrict (𝟙 (Z i)) :=
+    (Scheme.Modules.restrictFunctorIsoPullback _).app _ ≪≫
+      pullbackModuleOnSchemeSigmaIso Z L i ≪≫ (Scheme.Modules.restrictFunctorId.app (L i)).symm
+  obtain ⟨U, hU, ⟨eU⟩⟩ := exists_trivialization_of_local_comparison _ _ _ (L i) e y
+  exact ⟨U, hU, PUnit, ⟨eU ≪≫ (coproductUniqueIso fun _ : PUnit.{u + 1} ↦
+    SheafOfModules.unit U.toScheme.ringCatSheaf).symm⟩, ⟨Equiv.ofUnique _ _⟩⟩
 
 end DCAG.ClosedCoverGlue
 

@@ -2,50 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentPushforwardQcqs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.EtaleRelationChart
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedRelationSystem
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StagesReindex
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentReduction
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePushforwardPresentationExactSequence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae03KM
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardAffineGeometry
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardRelation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffinePushforwardQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Descent.LocalProperties.Noetherian
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.NoetherianSystem
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 
 /-!
-# The direct image along a quasi-compact quasi-separated morphism of algebraic spaces
+# The direct image along a quasi-compact quasi-separated morphism
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces over a
-scheme `S` contained in a big fppf site `B`.  **Stacks 03M9** asserts that `f_*` carries
-quasi-coherent `𝒪_X`-modules to quasi-coherent `𝒪_Y`-modules.
-
-The source reduces to an affine base and there exhibits `f_*F` as the kernel of a morphism
-`a_*(F|_U) ⟶ b_*(F|_R)` attached to an affine étale chart `U` of `X` and its relation
-`R = U ×_X U`, by the exact sequence of Stacks 03M8.  Over an affine base `V` the first term is
-the direct image along a morphism of affine schemes, hence quasi-coherent.  The relation `R` is a
-quasi-compact scheme but need not be affine; instead of computing `b_*(F|_R)` we embed it, by the
-same exact sequence applied to `b` and an affine étale chart of `R`, into the direct image along a
-morphism of affine schemes.  A kernel is unchanged by composing with a monomorphism, so `f_*F` is
-the kernel of a morphism of quasi-coherent modules, and therefore quasi-coherent.
-
-## Main results
-
-* `AlgebraicGeometry.Space.exists_chart_relation_of_isQuasiCompactSpace`: a quasi-compact
-  algebraic space has a surjective étale chart with affine underlying scheme, together with the
-  relation chart `R = U ×_X U` in the shape Stacks 03M8 consumes.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_chartToSpace_comp`: the direct
-  image along a morphism from an affine étale chart to an affine represented algebraic space
-  preserves quasi-coherence.
-* `AlgebraicGeometry.Space.exists_mono_isQuasicoherentOnSite_of_isQuasiCompactSpace`: over an
-  affine base, the direct image of a quasi-coherent module from a quasi-compact algebraic space
-  embeds into a quasi-coherent module.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_affine_target`: Stacks 03M9
-  over an affine base.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_qcqs`: **Stacks 03M9**.
+The direct image along a quasi-compact and quasi-separated morphism of algebraic spaces preserves
+quasi-coherence (Stacks 03M9).
 
 ## References
 
@@ -66,11 +50,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **An affine étale chart of a quasi-compact algebraic space, with its relation.**  A
-quasi-compact algebraic space `X` has an étale scheme chart `U` with affine underlying scheme
-which is surjective on points (Stacks 03H6), and an étale scheme chart `R` with two morphisms
-`t, s : R ⟶ U` exhibiting `R` as `U ×_X U`, both as presheaves and in the spaces-étale site of
-`X`, which is the form in which Stacks 03M8 takes it. -/
+/-- A quasi-compact algebraic space `X` has a surjective étale chart `U` that is affine, and `U ×_X
+U` is an étale chart `R` of `X`. -/
 theorem exists_chart_relation_of_isQuasiCompactSpace {X : AlgebraicSpaces B S hS}
     (hX : IsQuasiCompactSpace B S hS X.1) :
     ∃ (U R : SmallEtale B S hS X.1) (t s : R ⟶ U),
@@ -78,8 +59,8 @@ theorem exists_chart_relation_of_isQuasiCompactSpace {X : AlgebraicSpaces B S hS
       IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map t))
         (yoneda.map ((SmallEtale.toOver B S hS X.1).map s)) U.1.hom U.1.hom ∧
       IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
-        ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
-        ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)) := by
+        ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U))
+        ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)) := by
   obtain ⟨W, p, hW, hsurj, het⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
   have hp := (isEtale_iff_presheaf_of_yoneda B S hS p).1 het
@@ -94,18 +75,14 @@ theorem exists_chart_relation_of_isQuasiCompactSpace {X : AlgebraicSpaces B S hS
   refine ⟨U, R, tR, sR, hW, isSurjective_of_presheafSurjective B S hS p hsurj, hpb', ?_⟩
   refine IsPullback.of_map_of_faithful (SpacesEtale.toSpaces B S hS X ⋙ ObjectProperty.ι _) ?_
   have hfrom : (SpacesEtale.toSpaces B S hS X ⋙ ObjectProperty.ι _).map
-        ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U)) =
+        ((SpacesEtale.isTerminalFinal B S hS X).from ((comparisonFunctor B S hS X).obj U)) =
       U.1.hom :=
-    congrArg (fun k => k.hom)
+    congrArg (fun k ↦ k.hom)
       (SpacesEtale.toSpaces_map_from_idObj B S hS ((comparisonFunctor B S hS X).obj U))
   rwa [hfrom]
 
-/-- **The direct image along a morphism from an affine étale chart to an affine represented
-algebraic space preserves quasi-coherence.**  The composite of the structure morphism of the
-chart with `g` is a morphism of represented algebraic spaces whose underlying morphism of
-schemes goes between affine schemes, hence is affine, and the direct image along such a morphism
-preserves quasi-coherence by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap`. -/
+/-- Let `U` be an affine étale chart of `X` and `X ⟶ V` a morphism to an affine scheme. The direct
+image along `U ⟶ V` preserves quasi-coherence. -/
 theorem isQuasicoherentOnSite_modulePushforward_chartToSpace_comp {X : AlgebraicSpaces B S hS}
     (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U)) {V : BigFppfOver B S hS}
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
@@ -132,10 +109,8 @@ private theorem isQuasicoherentOnSite_chart_pullback {X : AlgebraicSpaces B S hS
       F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_etaleModulePullback B S hS _ ((comparisonFunctor B S hS X).obj U).2 F hF
 
-/-- **The direct image of a quasi-coherent module from a quasi-compact algebraic space to an
-affine base embeds into a quasi-coherent module.**  With `U` an affine surjective étale chart of
-`X` and `R = U ×_X U`, the first arrow `g_*F ⟶ a_*(F|_U)` of the exact sequence of Stacks 03M8
-is a monomorphism, and `a_*(F|_U)` is the direct image along a morphism of affine schemes. -/
+/-- Let `g : X ⟶ V` be a morphism from a quasi-compact algebraic space to an affine scheme. The
+direct image of a quasi-coherent module embeds into a quasi-coherent module. -/
 theorem exists_mono_isQuasicoherentOnSite_of_isQuasiCompactSpace {X : AlgebraicSpaces B S hS}
     (hX : IsQuasiCompactSpace B S hS X.1) {V : BigFppfOver B S hS}
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
@@ -149,18 +124,8 @@ theorem exists_mono_isQuasicoherentOnSite_of_isQuasiCompactSpace {X : AlgebraicS
     (isQuasicoherentOnSite_chart_pullback B S hS U F hF), _,
     (exact_moduleChartDirectImage B S hS g hsurj hR F).2⟩
 
-/-- **Stacks 03M9 over an affine base.**  Let `g : X ⟶ V` be a quasi-separated morphism from a
-quasi-compact algebraic space to an algebraic space represented by an affine object of the site.
-Then `g_*F` is quasi-coherent for every quasi-coherent `𝒪_X`-module `F`.
-
-Choose an affine surjective étale chart `U` of `X` and its relation `R = U ×_X U`.  By the exact
-sequence of Stacks 03M8, `g_*F` is the kernel of `t^* - s^* : a_*(F|_U) ⟶ b_*(F|_R)`.  The first
-term is quasi-coherent by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_chartToSpace_comp`.  Since `g`
-is quasi-separated, `R` is quasi-compact, so `b_*(F|_R)` embeds into a quasi-coherent module `N`
-by `AlgebraicGeometry.Space.exists_mono_isQuasicoherentOnSite_of_isQuasiCompactSpace`; composing
-with the embedding does not change the kernel, which is therefore a kernel of a morphism of
-quasi-coherent modules. -/
+/-- Let `g : X ⟶ V` be a quasi-separated morphism from a quasi-compact algebraic space to an affine
+scheme. The direct image of a quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherentOnSite_modulePushforward_of_affine_target {X : AlgebraicSpaces B S hS}
     (hX : IsQuasiCompactSpace B S hS X.1) {V : BigFppfOver B S hS}
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
@@ -176,7 +141,7 @@ theorem isQuasicoherentOnSite_modulePushforward_of_affine_target {X : AlgebraicS
     have := hV
     exact (isQuasiCompactSpace_selfPullback B S hS U.1.hom g.hom
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS V)
-      (isQuasiCompactSpace_yoneda B S hS _
+      (isQuasiCompact_yoneda_of_compact B S hS _
         (by
           have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
           infer_instance))
@@ -195,15 +160,8 @@ theorem isQuasicoherentOnSite_modulePushforward_of_affine_target {X : AlgebraicS
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **Stacks 03M9.**  Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of
-algebraic spaces over `S`.  Then the direct image `f_*F` of a quasi-coherent `𝒪_X`-module `F` is
-quasi-coherent.
-
-Quasi-coherence of `f_*F` is tested on the affine étale charts `V` of `Y`, over which `f_*F`
-restricts to the direct image along the base change `V ×_Y X ⟶ V` of the restriction of `F`
-(`AlgebraicGeometry.Space.pushforward_isQuasicoherentOnSite_of_forall_affine_chart`); that base
-change is quasi-separated with quasi-compact source, and the affine-base case is
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_affine_target`. -/
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces. The direct
+image of a quasi-coherent module is quasi-coherent. -/
 @[stacks 03M9]
 theorem isQuasicoherentOnSite_modulePushforward_of_qcqs (f : X ⟶ Y)
     (quasiCompact : IsQuasiCompact B S hS f.hom)

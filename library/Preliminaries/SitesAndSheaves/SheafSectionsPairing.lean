@@ -2,32 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/SheafSectionsPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
+public import Mathlib.CategoryTheory.Sites.Continuous
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
 
 /-!
 # Pairings of sheaves of sets on sections, along functors preserving binary products
 
-For two finite-product-preserving functors `Φ ≅ Φ''` between categories of sheaves of sets, the
-composite of the inverse product comparison of `Φ` with `Φ` of a pairing `q : P ⨯ Q ⟶ N` is carried
-by the isomorphism to the same composite for `Φ''`, after the product of the two components. For
-`Φ''` restriction along a continuous functor `F`, that composite is, on a pair of local sections
-over `U`, the pairing `q` itself over `F U`.
+A product-preserving functor `Φ` between categories of sheaves of sets carries a pairing
+`q : P ⨯ Q ⟶ N` to the pairing `Φ(P) ⨯ Φ(Q) ≅ Φ(P ⨯ Q) ⟶ Φ(N)`. Isomorphisms of such functors are
+compatible with these pairings, and for restriction along a continuous functor `F` the pairing
+over `U` is `q` over `F(U)`.
 
 ## Main results
 
-* `CategoryTheory.Limits.preservesLimitPair_iso_inv_map_comp_natIso`: an isomorphism of
-  product-preserving functors carries the inverse product comparison followed by the image of a
-  pairing to the same composite for the other functor.
-* `DCAG.SheafSections.sectionsFunctor_map_pairing_natIso`: the same statement on a pair of local
-  sections of sheaves of sets.
-* `DCAG.SheafSections.sectionsFunctor_map_pairing_sheafPushforwardContinuous`: for restriction
-  along a continuous functor `F`, the pairing on local sections over `U` is `q` over `F U`.
+* `CategoryTheory.Limits.preservesLimitPair_iso_inv_map_comp_natIso`: compatibility with an
+  isomorphism of functors.
+* `DCAG.SheafSections.sectionsFunctor_map_pairing_natIso`: the same on a pair of local sections.
+* `DCAG.SheafSections.sectionsFunctor_map_pairing_sheafPushforwardContinuous`: the pairing for
+  restriction along a continuous functor.
 -/
 
 @[expose] public noncomputable section
@@ -36,9 +33,8 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 namespace CategoryTheory.Limits
 
-/-- An isomorphism of product-preserving functors carries the inverse product comparison followed
-by the image of a pairing to the same composite for the other functor, after the product of its
-components. -/
+/-- An isomorphism `ε : Φ ≅ Φ''` of product-preserving functors carries the pairing `Φ(P) ⨯ Φ(Q) ≅
+Φ(P ⨯ Q) ⟶ Φ(N)` to the corresponding pairing for `Φ''`. -/
 theorem preservesLimitPair_iso_inv_map_comp_natIso {D E : Type*} [Category D] [Category E]
     [HasFiniteProducts D] [HasFiniteProducts E] {Φ Φ'' : D ⥤ E}
     [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ''] (ε : Φ ≅ Φ'') {P Q N : D}
@@ -51,7 +47,6 @@ theorem preservesLimitPair_iso_inv_map_comp_natIso {D E : Type*} [Category D] [C
     prodComparison_natural_of_natTrans, ← Category.assoc, ← PreservesLimitPair.iso_hom,
     Iso.inv_hom_id, Category.id_comp]
 
-
 end CategoryTheory.Limits
 
 namespace DCAG.SheafSections
@@ -63,7 +58,8 @@ universe w u₁ v₁ u₂ v₂
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
   {C' : Type u₂} [Category.{v₂} C'] {J' : GrothendieckTopology C'}
 
-/-- The image of a product of two morphisms of sheaves of sets on a pair of local sections. -/
+/-- The product of two morphisms of sheaves of sets sends a pair of local sections to the pair of
+their images. -/
 theorem sectionsFunctor_map_prodMap_prodObjMk {U : Cᵒᵖ} {P P' Q Q' : Sheaf J (Type w)}
     (α : P ⟶ P') (β : Q ⟶ Q') (x : (Sheaf.sectionsFunctor J U).obj P)
     (y : (Sheaf.sectionsFunctor J U).obj Q) :
@@ -72,9 +68,9 @@ theorem sectionsFunctor_map_prodMap_prodObjMk {U : Cᵒᵖ} {P P' Q Q' : Sheaf J
         ((Sheaf.sectionsFunctor J U).map β y) := by
   rw [Functor.map_prodMap_apply, Functor.map_fst_prodObjMk, Functor.map_snd_prodObjMk]
 
-/-- An isomorphism `ε : Φ ≅ Φ''` of product-preserving functors of sheaves of sets carries the
-value on a pair of local sections of the pairing `Φ(P) ⨯ Φ(Q) ≅ Φ(P ⨯ Q) ⟶ Φ(N)` to the value of
-the same pairing for `Φ''` on the pair of transported sections. -/
+/-- An isomorphism `ε : Φ ≅ Φ''` of product-preserving functors of sheaves of sets carries the value
+of the pairing `Φ(P) ⨯ Φ(Q) ⟶ Φ(N)` at two local sections to the value of the pairing for `Φ''` at
+their images. -/
 theorem sectionsFunctor_map_pairing_natIso
     {Φ Φ'' : Sheaf J' (Type w) ⥤ Sheaf J (Type w)}
     [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ''] (ε : Φ ≅ Φ'')
@@ -90,9 +86,8 @@ theorem sectionsFunctor_map_pairing_natIso
   rw [← Functor.map_comp_apply, Limits.preservesLimitPair_iso_inv_map_comp_natIso,
     Functor.map_comp_apply, sectionsFunctor_map_prodMap_prodObjMk]
 
-/-- For restriction of sheaves of sets along a continuous functor `F`, the pairing
-`F_*P ⨯ F_*Q ≅ F_*(P ⨯ Q) ⟶ F_*N` on a pair of local sections over `U` is the pairing `q` on the
-same pair of sections over `F U`. -/
+/-- For restriction along a continuous functor `F`, the pairing `F_*P ⨯ F_*Q ≅ F_*(P ⨯ Q) ⟶ F_*N` on
+sections over `U` is the pairing `q` on sections over `F(U)`. -/
 theorem sectionsFunctor_map_pairing_sheafPushforwardContinuous
     (F : C ⥤ C') [F.IsContinuous J J']
     [PreservesFiniteProducts (F.sheafPushforwardContinuous (Type w) J J')]
@@ -131,7 +126,3 @@ theorem sectionsFunctor_map_pairing_sheafPushforwardContinuous
 end Sets
 
 end DCAG.SheafSections
-
-
-
-end

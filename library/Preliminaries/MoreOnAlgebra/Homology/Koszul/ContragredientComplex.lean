@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/Koszul/ContragredientComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules and docstrings.
 -/
 module
 
@@ -12,31 +12,19 @@ public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.CategoryTheory.Functor.OfSequence
 
 /-!
-# Contragredient complexes of the truncated Koszul complexes
+# Contragredient Koszul complexes
 
-Let `A` be a commutative ring and `K` a nonnegatively graded chain complex of `A`-modules.
-Applying `Hom_A(-, M)` termwise to `K` turns it into a nonnegatively graded cochain complex of
-abelian groups, the *contragredient complex* of `K` with coefficients in `M`, whose differential
-is precomposition with the differential of `K`. The construction is contravariant in `K` and
-covariant in `M`.
-
-Applied to the inverse system `I^•(f) ← I^•(f²) ← ⋯` of truncated Koszul complexes attached to a
-finite family `f` in `A`, it produces a direct system of cochain complexes indexed by `ℕ`.
+The contragredient complex of a chain complex `K` of `A`-modules with coefficients in a module `M`
+is the cochain complex `Hom(K, M)`, whose differential is precomposition with that of `K`.
 
 ## Main definitions
 
-* `Koszul.koszulHomComplex`: the contragredient cochain complex `Hom_A(K_•, M)`.
-* `Koszul.koszulHomComplexMap`: its functoriality in the coefficient module.
-* `Koszul.koszulHomComplexPrecomp`: its contravariant functoriality in the source complex.
-* `Koszul.koszulHomDiagram`: the direct system obtained from the inverse system of truncated
+* `Koszul.koszulHomComplex`: the contragredient complex.
+* `Koszul.koszulHomComplexMap`, `Koszul.koszulHomComplexPrecomp`: its functoriality in `M` and `K`.
+* `Koszul.koszulHomDiagram`: the direct system of the contragredient complexes of the truncated
   Koszul complexes on the powers of a finite family.
-* `Koszul.koszulHomDiagramMap`: its functoriality in the coefficient module.
-* `Koszul.koszulHomColimitMap`: the induced map of colimits of these direct systems.
-
-## Main results
-
-* `Koszul.koszulHomComplexPrecomp_naturality`: precomposition in the source and postcomposition
-  in the target commute.
+* `Koszul.koszulHomDiagramMap`, `Koszul.koszulHomColimitMap`: the maps of direct systems and of
+  their colimits induced by a map of coefficients.
 
 ## References
 
@@ -54,8 +42,7 @@ universe u v w
 
 variable {A : Type u} [CommRing A]
 
-/-- The cochain complex obtained by applying `Hom_A(-, M)` to a chain complex.
-Its differential is precomposition by the differential of the chain complex. -/
+/-- The contragredient complex `Hom(K, M)` of a chain complex `K`. -/
 noncomputable def koszulHomComplex (K : ChainComplex (ModuleCat.{w} A) ℕ)
     (M : ModuleCat.{v} A) : CochainComplex AddCommGrpCat.{max w v} ℕ :=
   CochainComplex.of
@@ -71,8 +58,7 @@ noncomputable def koszulHomComplex (K : ChainComplex (ModuleCat.{w} A) ℕ)
       rw [K.d_comp_d]
       simp)
 
-/-- The differential of the contragredient complex is precomposition with the differential of
-the source complex. -/
+/-- The differential of the contragredient complex is precomposition with that of `K`. -/
 theorem koszulHomComplex_d (K : ChainComplex (ModuleCat.{w} A) ℕ) (M : ModuleCat.{v} A)
     (n : ℕ) :
     (koszulHomComplex K M).d n (n + 1) =
@@ -87,7 +73,7 @@ theorem koszulHomComplex_d (K : ChainComplex (ModuleCat.{w} A) ℕ) (M : ModuleC
         map_zero' := rfl
         map_add' := fun _ _ ↦ rfl }) n
 
-/-- A map of target modules induces a map of contragredient cochain complexes. -/
+/-- The map of contragredient complexes induced by a map of coefficients. -/
 noncomputable def koszulHomComplexMap (K : ChainComplex (ModuleCat.{w} A) ℕ)
     {M N : ModuleCat.{v} A} (f : M ⟶ N) : koszulHomComplex K M ⟶ koszulHomComplex K N :=
   CochainComplex.ofHom
@@ -101,8 +87,7 @@ noncomputable def koszulHomComplexMap (K : ChainComplex (ModuleCat.{w} A) ℕ)
       simp only [CochainComplex.of_d]
       rfl)
 
-/-- Precomposition turns a map of chain complexes into a map of the associated
-contragredient cochain complexes. -/
+/-- The map of contragredient complexes induced by a map of chain complexes. -/
 noncomputable def koszulHomComplexPrecomp
     {K L : ChainComplex (ModuleCat.{w} A) ℕ} (f : K ⟶ L) (M : ModuleCat.{v} A) :
     koszulHomComplex L M ⟶ koszulHomComplex K M :=
@@ -120,7 +105,7 @@ noncomputable def koszulHomComplexPrecomp
         t ((f.f (n + 1) ≫ L.d (n + 1) n) x)
       rw [f.comm])
 
-/-- Precomposition in the source and postcomposition in the target commute. -/
+/-- The maps induced by a map of chain complexes and by a map of coefficients commute. -/
 theorem koszulHomComplexPrecomp_naturality
     {K L : ChainComplex (ModuleCat.{w} A) ℕ} (h : K ⟶ L)
     {M N : ModuleCat.{v} A} (g : M ⟶ N) :
@@ -129,34 +114,33 @@ theorem koszulHomComplexPrecomp_naturality
   ext n t
   rfl
 
-/-- Precomposition along the identity is the identity. -/
+/-- The identity of `K` induces the identity. -/
 theorem koszulHomComplexPrecomp_id (K : ChainComplex (ModuleCat.{w} A) ℕ)
     (M : ModuleCat.{v} A) : koszulHomComplexPrecomp (𝟙 K) M = 𝟙 _ := by
   ext n : 2
   rfl
 
-/-- Postcomposition with the identity is the identity. -/
+/-- The identity of `M` induces the identity. -/
 theorem koszulHomComplexMap_id (K : ChainComplex (ModuleCat.{w} A) ℕ)
     (M : ModuleCat.{v} A) : koszulHomComplexMap K (𝟙 M) = 𝟙 _ := by
   ext n : 2
   rfl
 
-/-- The direct system of contragredient complexes associated to the inverse system of Koszul
-ideal complexes on powers of `f`; its stage `e` is the contragredient complex of the Koszul
-ideal complex on the `(e + 1)`-st powers of `f`. -/
+/-- The direct system of the contragredient complexes of the truncated Koszul complexes on the
+powers `f, f², …`. -/
 noncomputable def koszulHomDiagram {r : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A) :
     ℕ ⥤ CochainComplex AddCommGrpCat.{max u v} ℕ :=
   Functor.ofSequence (fun e ↦ koszulHomComplexPrecomp
     ((koszulIdealComplexSystem f).transition e) M)
 
-/-- The successor transition of the direct system is precomposition with the transition of the
-inverse system of truncated Koszul complexes. -/
+/-- The transition maps of the direct system are those induced by the transition maps of the Koszul
+complexes. -/
 theorem koszulHomDiagram_map_succ {r : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A) (e : ℕ) :
     (koszulHomDiagram f M).map (homOfLE (Nat.le_add_right e 1)) =
       koszulHomComplexPrecomp ((koszulIdealComplexSystem f).transition e) M :=
   Functor.ofSequence_map_homOfLE_succ _ e
 
-/-- The natural transformation of direct systems induced by a map of coefficient modules. -/
+/-- The map of direct systems induced by a map of coefficients. -/
 noncomputable def koszulHomDiagramMap {r : ℕ} (f : Fin r → A)
     {M N : ModuleCat.{v} A} (g : M ⟶ N) :
     koszulHomDiagram f M ⟶ koszulHomDiagram f N :=
@@ -167,7 +151,7 @@ noncomputable def koszulHomDiagramMap {r : ℕ} (f : Fin r → A)
       exact koszulHomComplexPrecomp_naturality
         ((koszulIdealComplexSystem f).transition e) g)
 
-/-- The map of colimits induced by a map of target modules. -/
+/-- The map of colimits induced by a map of coefficients. -/
 noncomputable def koszulHomColimitMap {r : ℕ} (f : Fin r → A)
     {M N : ModuleCat.{v} A} (g : M ⟶ N) :
     colimit (koszulHomDiagram f M) ⟶ colimit (koszulHomDiagram f N) :=

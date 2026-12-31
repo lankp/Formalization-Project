@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/AssemblyStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
 public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
+public import SchemeTheory.GroupoidSchemes.OverField.AbelianVariety
+public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
 
 /-!
 # The structure sheaf of a base is the direct image of the structure sheaf of a product
@@ -22,9 +21,8 @@ quasi-separated open `V ⊆ T`, flat base change in degree zero
 `AlgebraicGeometry.isIso_pushoutSection_of_isCompact_of_flat_right_of_ringHomFlat`) identifies
 `Γ(X ×_S V, 𝒪)` with `Γ(X, 𝒪) ⊗_{Γ(S, 𝒪)} Γ(V, 𝒪) = Γ(V, 𝒪)`, and the affine opens form a basis.
 
-This is the input `𝒪_Z = p_*𝒪_P` of the last step of the proof of the theorem of the cube over a
-field (step 4 of the cube proof), for `P = (A × A) × A ⟶ Z = A` with `A` an abelian variety,
-where `Γ(A × A, 𝒪) = k` is the same statement applied once more.
+For an abelian variety `A` over a field this gives `𝒪_A = p_*𝒪` for the third projection
+`p : A × A × A ⟶ A`.
 
 ## Main results
 
@@ -42,7 +40,7 @@ universe u
 
 namespace DCAG.Groupoids
 
-/-- **Degree-zero flat base change of `Γ(X, 𝒪) = Γ(S, 𝒪)`, over a qcqs open.** For `S` affine,
+/-- Degree-zero flat base change of `Γ(X, 𝒪) = Γ(S, 𝒪)`, over a qcqs open. For `S` affine,
 `f : X ⟶ S` qcqs with `Γ(S, 𝒪) ≅ Γ(X, 𝒪)` and `g : T ⟶ S` flat, the projection
 `p : X ×_S T ⟶ T` induces an isomorphism `Γ(V, 𝒪_T) ≅ Γ(p⁻¹V, 𝒪)` for every quasi-compact
 quasi-separated open `V ⊆ T`. -/
@@ -70,21 +68,20 @@ theorem isIso_app_pullback_snd_of_isIso_appTop {S X T : Scheme.{u}} [IsAffine S]
       (pullback.snd f g).app V := Scheme.Hom.appLE_eq_app _
   rwa [e'] at h
 
-/-- **`𝒪_T ⟶ p_*𝒪_{X ×_S T}` is an isomorphism** for `S` affine, `f : X ⟶ S` qcqs with
-`Γ(S, 𝒪) ≅ Γ(X, 𝒪)` and `g : T ⟶ S` flat: it is so on every affine open of `T`
-(`isIso_app_pullback_snd_of_isIso_appTop`), and the affine opens form a basis. -/
+/-- `𝒪_T ⟶ p_*𝒪_{X ×_S T}` is an isomorphism for `S` affine, `f : X ⟶ S` qcqs with
+`Γ(S, 𝒪) ≅ Γ(X, 𝒪)` and `g : T ⟶ S` flat. -/
 theorem isIso_structureSheafHom_pullback_snd_of_isIso_appTop {S X T : Scheme.{u}} [IsAffine S]
     (f : X ⟶ S) (g : T ⟶ S) [Flat g] [CompactSpace X] [QuasiSeparatedSpace X]
     [IsIso f.appTop] :
     IsIso (RingedSpaceModuleAdjunction.structureSheafHom
       (pullback.snd f g).toLRSHom.toShHom) := by
   let p := pullback.snd f g
-  have hB : Opens.IsBasis (Set.range (fun i : T.affineOpens => (i : T.Opens))) := by
+  have hB : Opens.IsBasis (Set.range (fun i : T.affineOpens ↦ (i : T.Opens))) := by
     rw [Subtype.range_coe]
     exact T.isBasis_affineOpens
   let ψ : T.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat p.base).obj (pullback f g).sheaf :=
     ⟨p.c⟩
-  have hψ : IsIso ψ := TopCat.Sheaf.isIso_iff_isIso_basis hB (fun i => by
+  have hψ : IsIso ψ := TopCat.Sheaf.isIso_iff_isIso_basis hB (fun i ↦ by
     change IsIso (p.app i.1)
     exact isIso_app_pullback_snd_of_isIso_appTop f g i.1 i.2.isCompact i.2.isQuasiSeparated)
   rw [← isIso_iff_of_reflects_iso _ (sheafToPresheaf _ _)]
@@ -94,14 +91,15 @@ theorem isIso_structureSheafHom_pullback_snd_of_isIso_appTop {S X T : Scheme.{u}
 
 variable {k : Type u} [Field k] (A : Over (Spec (.of k))) [GrpObj A]
 
-/-- **`Γ(A × A, 𝒪) = k`** for an abelian variety `A` over `k`: `Γ(A, 𝒪) = k`
-([Stacks, Tag 0BUG]) and flat base change (`isIso_app_pullback_snd_of_isIso_appTop` at the
-top open). -/
+/-- `Γ(A, 𝒪) = k` for an abelian variety `A` over `k` ([Stacks, Tag 0BUG]). -/
+theorem isIso_appTop_hom [AlgebraicGeometry.IsAbelianVariety k A] : IsIso A.hom.appTop := by
+  have h := isIso_globalSections_of_geometricallyIntegral k A.hom
+  exact IsIso.of_isIso_comp_left (Scheme.ΓSpecIso (.of k)).inv A.hom.appTop
+
+/-- `Γ(A × A, 𝒪) = k` for an abelian variety `A` over `k`. -/
 theorem isIso_appTop_tensorObj_hom [AlgebraicGeometry.IsAbelianVariety k A] :
     IsIso (A ⊗ A).hom.appTop := by
-  have hA : IsIso A.hom.appTop := by
-    have h := isIso_globalSections_of_geometricallyIntegral k A.hom
-    exact IsIso.of_isIso_comp_left (Scheme.ΓSpecIso (.of k)).inv A.hom.appTop
+  have := isIso_appTop_hom A
   have : CompactSpace A.left := QuasiCompact.compactSpace_of_compactSpace A.hom
   have : QuasiSeparatedSpace A.left := quasiSeparatedSpace_of_quasiSeparated A.hom
   change IsIso (pullback.fst A.hom A.hom ≫ A.hom).appTop
@@ -111,7 +109,7 @@ theorem isIso_appTop_tensorObj_hom [AlgebraicGeometry.IsAbelianVariety k A] :
       (by simpa using isCompact_univ) (by simpa using isQuasiSeparated_univ)
   infer_instance
 
-/-- **`𝒪_A ⟶ p_*𝒪_{A × A × A}` is an isomorphism** for the third projection
+/-- `𝒪_A ⟶ p_*𝒪_{A × A × A}` is an isomorphism for the third projection
 `p : A × A × A ⟶ A` of an abelian variety. -/
 theorem isIso_structureSheafHom_cubeProj₃ [AlgebraicGeometry.IsAbelianVariety k A] :
     IsIso (RingedSpaceModuleAdjunction.structureSheafHom

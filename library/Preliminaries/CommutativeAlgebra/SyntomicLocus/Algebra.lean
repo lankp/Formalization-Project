@@ -2,42 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SyntomicLocus/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.BaseChange
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Preliminaries.CommutativeAlgebra.Syntomic.SyntomicAt
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The closed fibre of a local ring map, and when it is a complete intersection
+# The closed fibre of a local ring map and complete intersections
 
-Let `R → A` be a ring map, let `q` be a prime of `A` lying over the prime `p` of `R`, and let
-`Rp`, `Aq` be *abstract* localizations of `R` at `p` and of `A` at `q`, forming a commuting
-square with `R → A`.  The *closed fibre* of the local ring map `Rp → Aq` is
-`κ(Rp) ⊗_{Rp} Aq`, where `κ(Rp)` is the residue field of `Rp`.  This file identifies the
-condition that the closed fibre be a complete intersection over `κ(Rp)` with the condition
-appearing in item (3) of Stacks Lemma 00SY, namely that `κ(p) ⊗_R A_q` be a complete
-intersection over `κ(p)`.
-
-The point of working with abstract localizations is that the stalks of a scheme are abstract
-localizations of the sections over any affine open neighbourhood, so the resulting predicate on
-a morphism of schemes at a point does not refer to a choice of affine chart.
+Let `R → A` be a ring map, `q` a prime of `A` over `p`, and `Rp → Aq` the map of localizations.
 
 ## Main results
 
-* `IsCompleteIntersection.of_ringEquiv`: being a complete intersection is transported by a pair
-  of ring isomorphisms, one of the base field and one of the algebra, which commute with the
-  structure maps.  This is the form needed because both the base field and the fibre change when
-  an abstract localization is replaced by a concrete one.
-* `isCompleteIntersection_closedFibre_iff`: the closed fibre of `Rp → Aq` is a complete
-  intersection over `κ(Rp)` if and only if `κ(p) ⊗_R A_q` is a complete intersection over `κ(p)`.
-* `exists_notMem_syntomic_iff_isCompleteIntersection_fiber`: for a flat ring map of finite
-  presentation, `R → A` is syntomic on a neighbourhood of `q` if and only if `κ(p) ⊗_R A_q` is a
-  complete intersection over `κ(p)`.  This is the local form of Stacks Lemma 01UE at the level of
-  rings.
+* `IsCompleteIntersection.of_ringEquiv`: being a complete intersection is invariant under
+  isomorphisms of the field and the algebra.
+* `isCompleteIntersection_closedFibre_iff`: `κ(Rp) ⊗_{Rp} Aq` is a complete intersection if and only
+  if `κ(p) ⊗_R A_q` is.
+* `exists_notMem_syntomic_iff_isCompleteIntersection_fiber`: if `R → A` is flat of finite
+  presentation, then it is syntomic near `q` if and only if `κ(p) ⊗_R A_q` is a complete
+  intersection.
+
+## Implementation notes
+
+The localizations are arbitrary, so that the results apply to stalks of schemes.
 
 ## References
 
@@ -64,11 +53,8 @@ private theorem ringEquiv_symm_algebraMap {k l : Type u} [Field k] [Field l]
     (a : l) : eD.symm (algebraMap l E a) = algebraMap k D (ek.symm a) := by
   rw [eD.symm_apply_eq, h, RingEquiv.apply_symm_apply]
 
-/-- Being a complete intersection over a field is transported by a pair of ring isomorphisms
-`k ≃+* l` and `D ≃+* E` which commute with the two structure maps.  Unlike
-`IsCompleteIntersection.of_algEquiv`, the base field is allowed to change; it must stay in the
-same universe, because the auxiliary regular local ring of Definition 00SD is quantified in the
-universe of the base field. -/
+/-- Let `k ≃ l` and `D ≃ E` be compatible isomorphisms of fields and algebras over them. If `D` is a
+complete intersection over `k`, then `E` is one over `l`. -/
 theorem IsCompleteIntersection.of_ringEquiv {k l : Type u} [Field k] [Field l]
     {D E : Type v} [CommRing D] [CommRing E] [Algebra k D] [Algebra l E]
     (ek : k ≃+* l) (eD : D ≃+* E)
@@ -135,10 +121,8 @@ theorem closedFibreRingEquiv_algebraMap (a : ResidueField Rp) :
     Algebra.TensorProduct.equivOfCompatibleSMul, Algebra.TensorProduct.map_tmul]
 
 omit [q.LiesOver p] in
-/-- **The closed fibre of the stalk map, computed in an affine chart.**  The closed fibre
-`κ(Rp) ⊗_{Rp} Aq` of the local ring map `Rp → Aq` is a complete intersection over the residue
-field `κ(Rp)` if and only if `κ(p) ⊗_R A_q` is a complete intersection over `κ(p)`, the
-condition appearing in item (3) of Lemma 00SY. -/
+/-- The closed fibre `κ(Rp) ⊗_{Rp} Aq` is a complete intersection over `κ(Rp)` if and only if
+`κ(p) ⊗_R A_q` is one over `κ(p)`. -/
 theorem isCompleteIntersection_closedFibre_iff :
     IsCompleteIntersection (ResidueField Rp) (ResidueField Rp ⊗[Rp] Aq) ↔
       IsCompleteIntersection p.ResidueField (p.Fiber (Localization.AtPrime q)) := by
@@ -151,13 +135,8 @@ theorem isCompleteIntersection_closedFibre_iff :
 
 end
 
-/-- **The local syntomic criterion, Stacks Lemma 01UE (1) ⟺ (3).**  Let `R → A` be flat and of
-finite presentation and let `q` be a prime of `A` lying over `p`.  Then `R → A` becomes syntomic
-after inverting a single element outside `q` if and only if the fibre `κ(p) ⊗_R A_q` is a
-complete intersection over `κ(p)`.
-
-This is Lemma 00SY (1) ⟺ (3) with the finite presentation and flatness conditions of item (3)
-supplied by the global hypotheses. -/
+/-- Let `R → A` be flat of finite presentation and `q` a prime of `A` over `p`. Then `R → A_g` is
+syntomic for some `g ∉ q` if and only if `κ(p) ⊗_R A_q` is a complete intersection over `κ(p)`. -/
 theorem exists_notMem_syntomic_iff_isCompleteIntersection_fiber
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [Algebra.FinitePresentation R A] [Module.Flat R A]

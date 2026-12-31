@@ -2,31 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechAcyclicity/FlasquePushforwardVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInjectives
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Adjunction.Limits
-public import Mathlib.Topology.Sheaves.Flasque
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.CohomologyOfSheaves.ModulePushforwardComparison.HigherDirectImages
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueModulesAreAcyclic
+import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.PushforwardOfAnInjective
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
+import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueModulesAreAcyclic
+import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
 import Preliminaries.Tags.StacksAttribute
 import all Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 
@@ -37,27 +58,13 @@ Let `f : X ⟶ Y` be a morphism of ringed spaces and let `F` be a sheaf of `O_X`
 underlying sheaf of abelian groups is flasque. Tag 09T0 says that all positive higher direct
 images `R^p f_* F` vanish.
 
-The proof reduces to the absolute case. The `i`-th cohomology sheaf of the derived pushforward
-is the sheafification of the presheaf `V ↦ H^i(f⁻¹ V, F)` (Tag 01E4), so it suffices that this
-presheaf vanishes, i.e. that `F` is acyclic for sections over every open. Acyclicity for
-sections of a sheaf of *modules* over an open is Tag 09SY; what has to be added is that it may
-be computed after forgetting to abelian groups, which holds because the forgetful functor
-`Mod R ⥤ Ab` is exact, hence its own right derived functor, and composites of derived functors
-may be evaluated one at a time at an object acyclic for the inner functor.
+The `p`-th higher direct image is the sheafification of `V ↦ H^p(f⁻¹ V, F)` [Stacks, Tag 01E4], and
+these groups vanish because `F` is acyclic for sections over every open [Stacks, Tag 09SY].
 
 ## Main results
 
 * `DCAG.Cohomology.FlasquePushforward.isZero_rightDerivedPlus_modulePushforward_of_isFlasque`:
   the positive higher direct images of a flasque sheaf of modules are zero.
-
-## Implementation notes
-
-The higher direct image `R^p f_*` is `Functor.rightDerivedPlus p` of the module pushforward
-functor, and vanishing is expressed by `CategoryTheory.IsZero` rather than by an equality with
-a chosen zero object. Flasqueness is imposed on the underlying sheaf of abelian groups, as in
-the source.
-
-`HasDerivedCategory.standard` is made a local instance because there is no global one.
 
 ## References
 
@@ -76,50 +83,61 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] preservesBinaryBiproducts_of_preservesBinaryProducts
 
--- Seated from `PushforwardOfAnInjective`, not restated. The `Abelian` instance in particular is a
--- memoising shortcut: without it the same goal inside the `HasRightDerivedFunctor` elaboration
--- exhausts its 20000-heartbeat budget rather than failing to synthesize.
-attribute [local instance]
-  DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
-private lemma map_plus_quasiIso_of_preservesHomology
-    {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
-    (G : A ⥤ B) [G.Additive] [G.PreservesHomology]
-    {X Y : HomotopyCategory.Plus A} (f : X ⟶ Y)
-    (hf : HomotopyCategory.Plus.quasiIso A f) :
-    HomotopyCategory.Plus.quasiIso B (G.mapHomotopyCategoryPlus.map f) := by
-  obtain ⟨K, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective X
-  obtain ⟨L, rfl⟩ := HomotopyCategory.Plus.quotient_obj_surjective Y
-  obtain ⟨g, rfl⟩ := (HomotopyCategory.Plus.quotient A).map_surjective f
-  rw [HomotopyCategory.Plus.quasiIso_iff, HomotopyCategory.Plus.quotient_map_hom] at hf
-  have : QuasiIso g.hom := (HomotopyCategory.quotient_map_mem_quasiIso_iff g.hom).1 hf
-  rw [HomotopyCategory.Plus.quasiIso_iff]
-  dsimp only [Functor.mapHomotopyCategoryPlus, ObjectProperty.lift_map,
-    ObjectProperty.homMk_hom, Functor.comp_map, ObjectProperty.ι_map,
-    HomotopyCategory.Plus.quotient_map_hom]
-  exact (HomotopyCategory.quotient_map_mem_quasiIso_iff _).2
-    (HomologicalComplex.quasiIso_map_of_preservesHomology g.hom G)
+-- Without this shortcut the search for `HasRightDerivedFunctor` runs out of heartbeats.
+attribute [local instance] DCAG.Cohomology.PushforwardAcyclic.sheafOfModules_abelian
 
-private lemma rightDerivedFunctorPlusUnit_isIso_of_preservesHomology
-    {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
-    [HasDerivedCategory A] [HasDerivedCategory B]
-    (G : A ⥤ B) [G.Additive] [EnoughInjectives A] [G.PreservesHomology] :
-    IsIso G.rightDerivedFunctorPlusUnith := by
-  have hW : (HomotopyCategory.Plus.quasiIso A).IsInvertedBy
-      (G.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) := by
-    intro X Y f hf
-    exact Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso B)
-      (G.mapHomotopyCategoryPlus.map f) (map_plus_quasiIso_of_preservesHomology G f hf)
-  exact Functor.isIso_of_isRightDerivedFunctor_of_inverts G.rightDerivedFunctorPlus
-    G.rightDerivedFunctorPlusUnith hW
+/-- An object acyclic for `E` is acyclic for the composite of `E` with an exact functor. -/
+private lemma isIso_rightDerivedFunctorPlusUnit_comp_app
+    {A B C : Type*} [Category* A] [Category* B] [Category* C] [Abelian A] [Abelian B] [Abelian C]
+    [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory C] [EnoughInjectives A]
+    [EnoughInjectives B] (E : A ⥤ B) (G : B ⥤ C) [E.Additive] [G.Additive]
+    [IsIso G.rightDerivedFunctorPlusUnith] (K : HomotopyCategory.Plus A)
+    [IsIso (E.rightDerivedFunctorPlusUnith.app K)] :
+    IsIso ((E ⋙ G).rightDerivedFunctorPlusUnith.app K) := by
+  let S := E ⋙ G
+  let β : S.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
+      DerivedCategory.Plus.Qh ⋙ E.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
+    Functor.whiskerRight (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl S)).inv
+        DerivedCategory.Plus.Qh ≫
+      Functor.whiskerLeft E.mapHomotopyCategoryPlus G.rightDerivedFunctorPlusUnith ≫
+      Functor.whiskerRight E.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlus
+  let t := S.rightDerivedFunctorPlus.rightDerivedDesc S.rightDerivedFunctorPlusUnith
+    (HomotopyCategory.Plus.quasiIso A)
+    (E.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus) β
+  have ht : S.rightDerivedFunctorPlusUnith ≫ Functor.whiskerLeft DerivedCategory.Plus.Qh t = β :=
+    Functor.rightDerived_fac _ _ _ _ _
+  have : IsIso t := (Functor.isIso_iff_rightAcyclic_obj_injective E G t ht).2 fun I _ ↦
+    NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnith _
+  have hβ : IsIso (β.app K) := by
+    dsimp [β]
+    have hcoh : IsIso (DerivedCategory.Plus.Qh.map
+        ((Functor.mapHomotopyCategoryPlusCompIso (Iso.refl S)).inv.app K)) := by
+      infer_instance
+    have hG : IsIso (G.rightDerivedFunctorPlusUnith.app (E.mapHomotopyCategoryPlus.obj K)) :=
+      NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnith _
+    exact IsIso.comp_isIso' hcoh (IsIso.comp_isIso' hG inferInstance)
+  have hfac : S.rightDerivedFunctorPlusUnith.app K ≫
+      t.app (DerivedCategory.Plus.Qh.obj K) = β.app K := by
+    simpa using congrArg (fun α ↦ α.app K) ht
+  exact IsIso.of_isIso_fac_right hfac
 
-private lemma forget_rightDerivedFunctorPlusUnit_isIso {R : Type u} [Ring R] :
-    IsIso (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).rightDerivedFunctorPlusUnith := by
-  let G := forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}
-  have : G.PreservesHomology := by
-    have : PreservesFiniteLimits G := inferInstance
-    have : PreservesFiniteColimits G := inferInstance
-    exact Functor.preservesHomologyOfExact G
-  exact rightDerivedFunctorPlusUnit_isIso_of_preservesHomology G
+/-- The right derived functor of `S` at an `S`-acyclic object has no homology in positive
+degrees. -/
+private lemma isZero_homology_rightDerivedFunctorPlus
+    {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
+    [HasDerivedCategory A] [HasDerivedCategory B] [EnoughInjectives A] (S : A ⥤ B) [S.Additive]
+    (F : A)
+    [IsIso (S.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor A 0).obj F))]
+    (i : ℤ) (hi : 0 < i) :
+    IsZero ((S.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor B i).obj
+      (DerivedCategory.Plus.Qh.obj ((HomotopyCategory.Plus.singleFunctor A 0).obj F))) := by
+  have hsingle : IsZero ((DerivedCategory.Plus.homologyFunctor B i).obj
+      ((DerivedCategory.Plus.singleFunctor B 0).obj (S.obj F))) :=
+    DerivedCategory.Plus.isZero_homology_of_isLE _ 0 i hi
+  exact (hsingle.of_iso ((DerivedCategory.Plus.homologyFunctor B i).mapIso
+    ((Functor.mapSingleFunctorCompQhIso S).app F))).of_iso
+      (asIso ((DerivedCategory.Plus.homologyFunctor B i).map
+        (S.rightDerivedFunctorPlusUnith.app _))).symm
 
 private lemma isZero_sectionsDerivedPlus_of_isFlasque
     {X : RingedSpace.{u, u}}
@@ -131,63 +149,27 @@ private lemma isZero_sectionsDerivedPlus_of_isFlasque
       (DerivedCategory.Plus.Qh.obj
         ((HomotopyCategory.Plus.singleFunctor
           (SheafOfModules.{u} (structureSheafRing X)) 0).obj F))) := by
-  let E := SheafOfModules.evaluation (structureSheafRing X) (op U)
+  let E := _root_.SheafOfModules.evaluation (structureSheafRing X) (op U)
   let G := forget₂ (ModuleCat.{u}
     ((structureSheafRing X).obj.obj (op U))) AddCommGrpCat.{u}
   let S := E ⋙ G
   let K := (HomotopyCategory.Plus.singleFunctor
     (SheafOfModules.{u} (structureSheafRing X)) 0).obj F
-  have : E.Additive := evaluation_additive
-    (R := structureSheafRing X) (op U)
-  let Eplus := E.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh
-  have : Eplus.HasPointwiseRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso (SheafOfModules
-        (structureSheafRing X))) :=
-    (HomotopyCategory.Plus.localizerMorphism_derives Eplus).hasPointwiseRightDerivedFunctor
-  have : Eplus.HasRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso (SheafOfModules
-        (structureSheafRing X))) :=
-    Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor Eplus _
+  have : (E.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+      (HomotopyCategory.Plus.quasiIso (SheafOfModules (structureSheafRing X))) :=
+    Functor.HasRightDerivedFunctor.mk' E.rightDerivedFunctorPlus E.rightDerivedFunctorPlusUnith
   have hE : E.rightAcyclic F :=
     rightAcyclic_evaluation_of_isFlasque (F := F) (U := U)
       (R := structureSheafRing X) (by infer_instance)
-  have : IsIso G.rightDerivedFunctorPlusUnith := forget_rightDerivedFunctorPlusUnit_isIso
-  let β : S.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⟶
-      DerivedCategory.Plus.Qh ⋙ E.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus :=
-    Functor.whiskerRight (Functor.mapHomotopyCategoryPlusCompIso (Iso.refl S)).inv
-        DerivedCategory.Plus.Qh ≫
-      Functor.whiskerLeft E.mapHomotopyCategoryPlus G.rightDerivedFunctorPlusUnith ≫
-      Functor.whiskerRight E.rightDerivedFunctorPlusUnith G.rightDerivedFunctorPlus
-  let t := S.rightDerivedFunctorPlus.rightDerivedDesc S.rightDerivedFunctorPlusUnith
-    (HomotopyCategory.Plus.quasiIso (SheafOfModules (structureSheafRing X)))
-    (E.rightDerivedFunctorPlus ⋙ G.rightDerivedFunctorPlus) β
-  have ht : S.rightDerivedFunctorPlusUnith ≫ Functor.whiskerLeft DerivedCategory.Plus.Qh t = β :=
-    Functor.rightDerived_fac _ _ _ _ _
-  have : IsIso t := (Functor.isIso_iff_rightAcyclic_obj_injective E G t ht).2 fun I _ =>
-    NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnith _
-  have hβ : IsIso (β.app K) := by
-    dsimp [β]
-    have hcoh : IsIso (DerivedCategory.Plus.Qh.map
-        ((Functor.mapHomotopyCategoryPlusCompIso (Iso.refl S)).inv.app K)) := by
-      infer_instance
-    have hG : IsIso (G.rightDerivedFunctorPlusUnith.app (E.mapHomotopyCategoryPlus.obj K)) :=
-      NatIso.isIso_app_of_isIso G.rightDerivedFunctorPlusUnith _
-    have : IsIso (E.rightDerivedFunctorPlusUnith.app K) := hE
-    exact IsIso.comp_isIso' hcoh (IsIso.comp_isIso' hG inferInstance)
-  have hfac : S.rightDerivedFunctorPlusUnith.app K ≫
-      t.app (DerivedCategory.Plus.Qh.obj K) = β.app K := by
-    simpa using congrArg (fun α => α.app K) ht
-  have : IsIso (S.rightDerivedFunctorPlusUnith.app K) := IsIso.of_isIso_fac_right hfac
-  have hsingle : IsZero ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).obj
-      ((DerivedCategory.Plus.singleFunctor AddCommGrpCat.{u} 0).obj (S.obj F))) :=
-    DerivedCategory.Plus.isZero_homology_of_isLE _ 0 i hi
-  have hsource : IsZero ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).obj
-      ((S.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).obj K)) :=
-    IsZero.of_iso hsingle ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).mapIso
-      ((Functor.mapSingleFunctorCompQhIso S).app F))
-  exact IsZero.of_iso hsource
-    (asIso ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).map
-      (S.rightDerivedFunctorPlusUnith.app K))).symm
+  have : PreservesFiniteLimits G := inferInstance
+  have : PreservesFiniteColimits G := inferInstance
+  have : G.PreservesHomology := Functor.preservesHomologyOfExact G
+  have : IsIso G.rightDerivedFunctorPlusUnith :=
+    G.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
+  have : IsIso (E.rightDerivedFunctorPlusUnith.app K) := hE
+  have : IsIso (S.rightDerivedFunctorPlusUnith.app K) :=
+    isIso_rightDerivedFunctorPlusUnit_comp_app E G K
+  exact isZero_homology_rightDerivedFunctorPlus S F i hi
 
 private lemma isZero_preimageHypercohomologyPresheaf_of_isFlasque
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
@@ -211,7 +193,7 @@ private lemma isZero_preimageHypercohomologyPresheaf_of_isFlasque
         PresheafOfModules.toPresheaf (structureSheafRing Y).obj ⋙
         (evaluation (Opens Y.carrier)ᵒᵖ AddCommGrpCat.{u}).obj (op V.unop)).obj K) :=
       IsZero.of_iso (isZero_sectionsDerivedPlus_of_isFlasque F U i hi)
-        ((preimageHypercohomologyPresheaf_evaluation_iso f V.unop i).app K)
+        ((preimageHypercohomologyPresheafEvaluationIso f V.unop i).app K)
     have hgroups' : IsZero (G.obj (P.obj V)) := by
       change IsZero (((PresheafOfModules.toPresheaf
         (structureSheafRing Y).obj).obj
@@ -225,7 +207,7 @@ private lemma isZero_preimageHypercohomologyPresheaf_of_isFlasque
     exact (IsZero.iff_id_eq_zero _).mpr
       (G.map_injective (by simpa using (IsZero.iff_id_eq_zero _).mp hgroups'))
   exact (IsZero.iff_id_eq_zero _).mpr
-    (PresheafOfModules.hom_ext fun V => (IsZero.iff_id_eq_zero _).mp (hPobj V))
+    (PresheafOfModules.hom_ext fun V ↦ (IsZero.iff_id_eq_zero _).mp (hPobj V))
 
 /-- A flasque sheaf of modules has vanishing positive higher direct images under any
 morphism of ringed spaces. -/
@@ -244,7 +226,7 @@ public lemma isZero_rightDerivedPlus_modulePushforward_of_isFlasque
       (Functor.map_isZero (PresheafOfModules.sheafification
         (𝟙 (structureSheafRing Y).obj))
         (isZero_preimageHypercohomologyPresheaf_of_isFlasque f F p hp))
-      ((derivedPushforwardPlus_homology_iso_sheafify_preimageHypercohomology f p).app K)
+      ((derivedPushforwardPlusHomologyIsoSheafifyPreimageHypercohomology f p).app K)
   have eTarget :
       (((RingedSpaceModuleAdjunction.modulePushforward f).rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor _ p).obj K) ≅

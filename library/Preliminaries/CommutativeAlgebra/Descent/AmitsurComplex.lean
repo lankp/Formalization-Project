@@ -2,40 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Descent/AmitsurComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Descent.FaithfullyFlatModules
 
 /-!
-# Degree-one exactness of the Amitsur complex
+# The Amitsur complex in degree one
 
-Let `R → S` be a ring map and let `M` be an `R`-module. The *Amitsur complex* (or descent complex,
-or Čech complex) of `M` along `R → S` is
-
-`0 → M → S ⊗[R] M → S ⊗[R] S ⊗[R] M → S ⊗[R] S ⊗[R] S ⊗[R] M → ⋯`,
-
-where the differential in degree `n` is the alternating sum of the `n + 2` maps inserting a `1`
-into one of the `S`-slots. This file constructs the complex up to degree two and proves that for
-`S` faithfully flat over `R` it is exact in degree one: every `1`-cocycle is a coboundary.
-
-The proof is by an explicit contracting homotopy. After base changing to `S` the complex becomes
-split: the map multiplying together the two leading tensor factors is a homotopy between the
-identity and zero, with no flatness hypothesis whatsoever. Faithful flatness enters only through
-`Module.FaithfullyFlat.lTensor_reflects_exact`, which transports the resulting exactness back down
-to `R`. The same homotopy argument, with the leading tensor factor absorbed into the coefficient
-module instead, shows that the complex of an `S`-module is split exact over any base.
-
-Exactness in degree zero is `Module.Descent.exact_mk_one`, restated here as
-`Module.Descent.exact_amitsur_degree_zero` so that both degrees are available in the same
-notation.
+Let `S` be an `R`-algebra and `M` an `R`-module. The *Amitsur complex* is
+`0 → M → S ⊗ M → S ⊗ S ⊗ M → ⋯`, whose differentials are the alternating sums of the maps that
+insert `1`. This file defines it up to degree two. If `S` is faithfully flat, or if `M` is an
+`S`-module, then it is exact in degree one.
 
 ## Main definitions
 
-* `Module.Descent.amitsurAug`: the augmentation `M →ₗ[R] S ⊗[R] M`, `m ↦ 1 ⊗ₜ m`.
-* `Module.Descent.amitsurDiff₀`: the differential `S ⊗[R] M →ₗ[R] S ⊗[R] (S ⊗[R] M)` from degree
-  zero to degree one.
+* `Module.Descent.amitsurAug`: the map `M → S ⊗[R] M`, `m ↦ 1 ⊗ m`.
+* `Module.Descent.amitsurDiff₀`: the differential `S ⊗[R] M → S ⊗[R] (S ⊗[R] M)`.
 
 ## References
 

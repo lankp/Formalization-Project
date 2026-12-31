@@ -2,62 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/StandardShrinking.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.BaseChange
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
 
 /-!
 # Standard shrinkings of a complete dévissage
 
-A standard shrinking of a complete dévissage at a point chooses standard opens in the base,
-in the source, and in the closed subscheme and the smooth scheme of every stage, containing
-the base point, the source point and the distinguished points of the stages, in such a way
-that the restricted system is again a complete dévissage at the same point.
+A standard shrinking of a complete dévissage at a point consists of standard opens of the base, of
+the source and of the schemes of every stage, containing the distinguished points, to which the
+dévissage restricts.
 
 ## Main definitions
 
-* `AlgebraicGeometry.StageIsStandardRestriction`: a stage of a complete dévissage is the
-  restriction of another one to standard opens.
-* `AlgebraicGeometry.PointedStageIsStandardRestriction`: the compatibility of the
-  distinguished points of two such stages.
-* `AlgebraicGeometry.PointedChainIsStandardRestriction`: the same at every stage of a chain.
-* `AlgebraicGeometry.NonemptyCompleteDevissageAt.StandardShrinking`: a standard shrinking of a
-  complete dévissage at a point.
-
-## Implementation notes
-
-The source says that the shrunk system is a *one-step* dévissage of `𝓕'/X'/S'` at `x`; since
-that system is the whole system `(Z'ₖ, Y'ₖ, i'ₖ, π'ₖ, 𝓖'ₖ, α'ₖ, zₖ, yₖ)` indexed by
-`k = 1, …, n` and carries the maps `α'ₖ`, this is read as *complete* dévissage, which is also
-how Stacks 05HM uses the definition.
-
-A stage of the shrunk dévissage is related to the original stage by open immersions `j_Z`,
-`j_Y` of its closed subscheme and its smooth scheme, rather than by a heterogeneous equality
-with the scheme of an open subset: the restricted stage is then only determined up to a
-unique isomorphism, which is what makes the comparison of the free-module maps expressible.
-Standardness of the two opens is the statement that the range of the open immersion is a
-basic open; the two schemes are affine, so this is the source's condition.
-
-The maps `i'ₖ`, `π'ₖ`, `g'ₖ` are pinned down as the restrictions of `iₖ`, `πₖ`, `gₖ` by the
-commuting squares, and `𝓖'ₖ` as the restriction of `𝓖ₖ`. The restriction of `αₖ` is the
-composite of the canonical comparison of a restricted direct image with the direct image of
-the restriction — which is
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans`, the base-change morphism of
-the commuting square, needing no cartesianness — with the canonical identification
-`AlgebraicGeometry.Scheme.Modules.pullbackFreeIso` of the inverse image of a free module with
-a free module of the same rank; no isomorphism is existentially quantified, so `α'ₖ` is not
-allowed an arbitrary change of basis. The square relating `πₖ` and `π'ₖ` is *not* required to
-be cartesian: the source only asks for standard opens whose restricted maps again form a
-complete dévissage, and `Z'ₖ` need not be all of `πₖ⁻¹(Y'ₖ)`.
-
-The distinguished points are required to be the original ones, as in the source: the points
-of the shrunk system map to `zₖ`, `yₖ` and `x` under the open immersions.
+* `AlgebraicGeometry.StageIsStandardRestriction`: a stage is the restriction of another one to
+  standard opens
+* `AlgebraicGeometry.PointedStageIsStandardRestriction`,
+  `AlgebraicGeometry.PointedChainIsStandardRestriction`: the same with distinguished points, for a
+  stage and for a chain
+* `AlgebraicGeometry.NonemptyCompleteDevissageAt.StandardShrinking`: a standard shrinking
 
 ## References
 
@@ -73,8 +38,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A stage of a complete dévissage which is the restriction of another stage to standard
-opens of its closed subscheme and of its smooth scheme. -/
+/-- A stage of a complete dévissage is the restriction of another one to standard opens. -/
 structure StageIsStandardRestriction {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'}
     {F : X.Modules} {F' : X'.Modules} {s : S} {s' : S'}
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
@@ -121,8 +85,8 @@ structure StageIsStandardRestriction {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' 
         (fun i : ULift.{u} (Fin D.rank) => ULift.up (Fin.cast rank_eq.symm i.down)) ≫
         D'.alpha
 
-/-- The distinguished points of a stage and of its standard restriction are the same points:
-those of the restriction map to those of the original stage. -/
+/-- The distinguished points of the restriction of a stage to standard opens map to those of the
+stage. -/
 structure PointedStageIsStandardRestriction {X S X' S' : Scheme.{u}} {f : X ⟶ S}
     {f' : X' ⟶ S'} {F : X.Modules} {F' : X'.Modules} {s : S} {s' : S'}
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
@@ -143,8 +107,8 @@ structure PointedStageIsStandardRestriction {X S X' S' : Scheme.{u}} {f : X ⟶ 
   /-- `z'` is the distinguished point of the closed subscheme recorded by `pointed'`. -/
   z'_is_pointed : HEq pointed'.atPoint.z z'
 
-/-- Every stage of a pointed complete dévissage is the standard restriction, with the same
-distinguished points, of the corresponding stage of another one. -/
+/-- Every stage of a chain with distinguished points is the restriction of the corresponding stage
+of another one to standard opens, with the same distinguished points. -/
 inductive PointedChainIsStandardRestriction {S S' : Scheme.{u}} {s : S} {s' : S'}
     (jS : S' ⟶ S) :
     {X : Scheme.{u}} → {f : X ⟶ S} → {F : X.Modules} → {hl : LocallyOfFiniteType f} →
@@ -194,9 +158,9 @@ inductive PointedChainIsStandardRestriction {S S' : Scheme.{u}} {s : S} {s' : S'
 
 namespace NonemptyCompleteDevissageAt
 
-/-- A standard shrinking of a complete dévissage of `F/X/S` at `x`: standard opens of the
-base and of the source, and standard opens in every stage, containing the distinguished
-points, whose restricted system is again a complete dévissage at `x`. -/
+/-- A standard shrinking of a complete dévissage of `F/X/S` at `x`: standard opens of the base, of
+the source and of the schemes of every stage, containing the distinguished points, such that the
+restrictions are a complete dévissage at `x`. -/
 @[stacks 05HL]
 structure StandardShrinking {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
     [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]

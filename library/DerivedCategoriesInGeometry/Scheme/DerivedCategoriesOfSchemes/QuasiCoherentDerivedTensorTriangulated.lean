@@ -1,16 +1,18 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentDerivedTensorTriangulated.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorExact
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidalUnitors
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorExact
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 
 /-!
 # Tensoring and derived pullback on `D_QCoh` are exact functors
@@ -22,21 +24,21 @@ exact functor of the ambient derived categories to the triangulated subcategorie
 
 ## Main results
 
-* `DCAG.Duality.commShift_quasiCoherentDerivedTensor_flip_obj` and
+* `DCAG.Duality.commShift_quasiCoherentDerivedTensor_flip_obj`,
   `DCAG.Duality.isTriangulated_quasiCoherentDerivedTensor_flip_obj`: `- ⊗ᴸ L` on `D_QCoh(𝒪_X)`.
-* `DCAG.Duality.commShift_quasiCoherentDerivedPullback_restrict` and
+* `DCAG.Duality.commShift_quasiCoherentDerivedPullback_restrict`,
   `DCAG.Duality.isTriangulated_quasiCoherentDerivedPullback`: `Lf^*` on `D_QCoh`.
 * `DCAG.Duality.isTriangulated_quasiCoherentDerivedPullback_comp_tensor`: `Lf^*(-) ⊗ᴸ M`.
+
+## References
+
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
 
@@ -50,16 +52,16 @@ section Tensor
 
 variable (Z : Scheme.{u}) (L : quasiCoherentDerivedCategory Z)
 
-/-- **`- ⊗ᴸ L` commutes with the shift on `D_QCoh(𝒪_Z)`**, as the restriction of the derived
-tensor product of [Stacks, Tag 06YU], which commutes with the shift in each variable. -/
+/-- `- ⊗ᴸ L` commutes with the shift on `D_QCoh(𝒪_Z)`, as the restriction of the derived tensor
+product of [Stacks, Tag 06YU], which commutes with the shift in each variable. -/
 instance commShift_quasiCoherentDerivedTensor_flip_obj :
     ((quasiCoherentDerivedTensor Z).flip.obj L).CommShift ℤ :=
   letI : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
     (DCAG.Cohomology.TorAmplitude.derTensor Z.toRingedSpace).commShift_left L.obj
   Functor.CommShift.ofComp (quasiCoherentDerivedTensorFlipObjCompιIso Z L) ℤ
 
-/-- **`- ⊗ᴸ L` is an exact functor on `D_QCoh(𝒪_Z)`**: the derived tensor product is exact in
-each variable, and `D_QCoh(𝒪_Z)` is a triangulated subcategory of `D(𝒪_Z)`. -/
+/-- `- ⊗ᴸ L` is an exact functor on `D_QCoh(𝒪_Z)`: the derived tensor product is exact in each
+variable, and `D_QCoh(𝒪_Z)` is a triangulated subcategory of `D(𝒪_Z)`. -/
 instance isTriangulated_quasiCoherentDerivedTensor_flip_obj :
     ((quasiCoherentDerivedTensor Z).flip.obj L).IsTriangulated := by
   let : ((derivedTensor Z).flip.obj L.obj).CommShift ℤ :=
@@ -82,15 +84,15 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     ((DerivedCategory.homologyFunctor X.Modules i).obj
       ((derivedPullback f).obj K.obj)).IsQuasicoherent)
 
-/-- **The restriction of `Lf^*` to `D_QCoh` commutes with the shift**: `Lf^*` does on `D(𝒪)`,
-being left adjoint to `Rf_*`, and `D_QCoh` is stable under the shift. -/
+/-- The restriction of `Lf^*` to `D_QCoh` commutes with the shift: `Lf^*` does on `D(𝒪)`, being left
+adjoint to `Rf_*`, and `D_QCoh` is stable under the shift. -/
 instance commShift_quasiCoherentDerivedPullback_restrict :
     (quasiCoherentDerivedPullback f hpull).CommShift ℤ :=
   letI := (derivedAdjunction f).leftAdjointCommShift ℤ
   Functor.CommShift.ofComp (quasiCoherentDerivedPullbackCompιIso f hpull) ℤ
 
-/-- **The restriction of `Lf^*` to `D_QCoh` is exact**: `Lf^*` is exact on `D(𝒪)`, being left
-adjoint to the exact functor `Rf_*`, and `D_QCoh` is a triangulated subcategory on either side. -/
+/-- The restriction of `Lf^*` to `D_QCoh` is exact: `Lf^*` is exact on `D(𝒪)`, being left adjoint to
+the exact functor `Rf_*`, and `D_QCoh` is a triangulated subcategory on either side. -/
 instance isTriangulated_quasiCoherentDerivedPullback :
     (quasiCoherentDerivedPullback f hpull).IsTriangulated := by
   let := (derivedAdjunction f).leftAdjointCommShift ℤ
@@ -101,7 +103,7 @@ instance isTriangulated_quasiCoherentDerivedPullback :
   exact (Functor.isTriangulated_iff_comp_right (quasiCoherentDerivedPullbackCompιIso f hpull)).2
     inferInstance
 
-/-- **`K ↦ Lf^*K ⊗ᴸ M` is exact** on `D_QCoh`, as a composite of exact functors. -/
+/-- `K ↦ Lf^*K ⊗ᴸ M` is exact on `D_QCoh`, as a composite of exact functors. -/
 instance isTriangulated_quasiCoherentDerivedPullback_comp_tensor
     (M : quasiCoherentDerivedCategory X) :
     (quasiCoherentDerivedPullback f hpull ⋙
@@ -112,5 +114,3 @@ instance isTriangulated_quasiCoherentDerivedPullback_comp_tensor
 end Pullback
 
 end DCAG.Duality
-
-end

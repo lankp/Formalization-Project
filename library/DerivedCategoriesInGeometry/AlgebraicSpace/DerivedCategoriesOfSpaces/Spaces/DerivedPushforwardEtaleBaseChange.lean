@@ -2,47 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedPushforwardEtaleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
-public import Preliminaries.Categories.Localization.AbsoluteLeftDerivedAdjunction
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
 
 /-!
-# Étale base change for the canonical derived direct image of algebraic spaces
+# Étale base change for the derived direct image
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces and `g : Y' ⟶ Y` an étale morphism, with
-`X' = Y' ×_Y X`, projections `i : X' ⟶ X` and `f' : X' ⟶ Y'`. The derived direct image
-`Rf_* = AlgebraicGeometry.Space.derivedModulePushforward f` commutes with restriction along `g`:
-`(Rf_* E)|_{Y'} ≅ Rf'_*(E|_{X'})`, naturally in `E`. This is [Stacks, Tag 08GE], which the library
-proves for arbitrary right derived functors of the direct image `modulePushforward`
-(`AlgebraicGeometry.Space.derivedModulePushforwardEtaleRestrictIso`); this file reads it off for
-the canonical `Rf_*`, a right derived functor of `modulePushforward` by
-`AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward`.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `g : Y' ⟶ Y` an étale morphism, with `X' = Y'
+×_Y X` and projection `f' : X' ⟶ Y'`.  Then `(Rf_* E)|_{Y'} ≅ Rf'_*(E|_{X'})`, naturally in `E`.
 
-As a consequence, for an étale monomorphism `j : U ⟶ X` (an open immersion) the counit
-`(Rj_* E)|_U ⟶ E` of the derived adjunction `(-)|_U ⊣ Rj_*` is an isomorphism.
+## Main definitions
+
+* `AlgebraicGeometry.Space.derivedPushforwardEtaleBaseChangeIso`
+* `AlgebraicGeometry.Space.derivedModulePushforwardIdIso`: `R(𝟙_X)_* ≅ 𝟭`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.derivedPushforwardEtaleBaseChangeIso`: the natural isomorphism
-  `Rf_* ⋙ (-)|_{Y'} ≅ (-)|_{X'} ⋙ Rf'_*` of functors `D(𝒪_X) ⥤ D(𝒪_{Y'})`.
-* `AlgebraicGeometry.Space.derivedModulePushforwardIdIso`: `R(𝟙_X)_* ≅ 𝟭`.
-* `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`: for an étale
-  monomorphism the counit of `(-)|_U ⊣ Rj_*` is an isomorphism.
+* `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`: the counit `(Rj_*
+  E)|_U ⟶ E` is an isomorphism for an étale monomorphism `j`
 
-## Implementation notes
+## References
 
-Restriction along an étale morphism on derived categories is the functor
-`(etaleModulePullback f hf).mapDerivedCategory` induced by the exact restriction functor; it is
-the left adjoint of `Rf_*` by `AlgebraicGeometry.Space.etaleDerivedModuleAdjunction`. No new
-registration of [Stacks, Tag 08GE] is made.
+* [Stacks Project, Tag 08GE](https://stacks.math.columbia.edu/tag/08GE)
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +80,8 @@ section Square
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {i : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y}
   {g : Y' ⟶ Y}
 
-/-- **Étale base change for the canonical derived direct image** ([Stacks, Tag 08GE], read off
-`AlgebraicGeometry.Space.derivedModulePushforwardEtaleRestrictIso`). For a cartesian square
-`X' = Y' ×_Y X` with `g : Y' ⟶ Y` étale, `(Rf_* E)|_{Y'} ≅ Rf'_*(E|_{X'})`, naturally in `E`. -/
+/-- For a cartesian square `X' = Y' ×_Y X` with `Y' ⟶ Y` étale, `(Rf_* E)|_{Y'} ≅ Rf'_*(E|_{X'})`,
+naturally in `E`. -/
 def derivedPushforwardEtaleBaseChangeIso (sq : IsPullback i f' f g) (hg : IsEtale B S hS g.hom) :
     derivedModulePushforward B S hS f ⋙
         (etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory ≅
@@ -90,24 +102,23 @@ def derivedPushforwardEtaleBaseChangeIso (sq : IsPullback i f' f g) (hg : IsEtal
 
 end Square
 
-/-- Restriction along the identity, on derived categories, is the identity. -/
+/-- Restriction along the identity of `X` is the identity of `D(𝒪_X)`. -/
 def etaleRestrictIdIso (X : AlgebraicSpaces B S hS) (h : IsEtale B S hS (𝟙 X : X ⟶ X).hom) :
     (etaleModulePullback.{u, u} B S hS (𝟙 X) h).mapDerivedCategory ≅
       𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
-  Dualizing.mapDerivedCategoryNatIso _ _ (etaleModulePullbackIdIso B S hS h) ≪≫
-    DCAG.DerivedRingIso.mapDerivedCategoryIdIso
+  DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+      (etaleModulePullbackIdIso B S hS h) ≪≫
+    DCAG.Homology.mapDerivedCategoryIdIso
 
-/-- **The derived direct image along the identity is the identity**: `R(𝟙_X)_*` is right adjoint
-to restriction along `𝟙_X`, which is the identity. -/
+/-- The derived direct image along the identity of `X` is the identity of `D(𝒪_X)`. -/
 def derivedModulePushforwardIdIso (X : AlgebraicSpaces B S hS) :
     derivedModulePushforward B S hS (𝟙 X) ≅ 𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
   have h : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_id B S hS X.1
   (((etaleDerivedModuleAdjunction B S hS (𝟙 X) h).ofNatIsoLeft
     (etaleRestrictIdIso B S hS X h)).rightAdjointUniq Adjunction.id)
 
-/-- **The counit of `(-)|_U ⊣ Rj_*` is invertible for an étale monomorphism `j`**, that is for
-an open immersion: base change along the cartesian square `U ×_X U = U` identifies
-`(Rj_* E)|_U` with `E`. -/
+/-- For an étale monomorphism `j : U ⟶ X` of algebraic spaces, the counit `(Rj_* E)|_U ⟶ E` is an
+isomorphism. -/
 theorem isIso_etaleDerivedModuleAdjunction_counit_of_mono {U X : AlgebraicSpaces B S hS}
     (j : U ⟶ X) (hj : IsEtale B S hS j.hom) [Mono j] :
     IsIso (etaleDerivedModuleAdjunction B S hS j hj).counit := by
@@ -118,5 +129,3 @@ theorem isIso_etaleDerivedModuleAdjunction_counit_of_mono {U X : AlgebraicSpaces
       derivedModulePushforwardIdIso B S hS U)
 
 end AlgebraicGeometry.Space
-
-end

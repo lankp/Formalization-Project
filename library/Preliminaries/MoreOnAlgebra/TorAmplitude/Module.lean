@@ -2,13 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/Module.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Tor dimension of a module and finite flat resolutions
@@ -23,18 +21,12 @@ In length `0` the condition says exactly that `M` itself is flat.
 * `DCAG.TorAmplitude.hasFlatRepresentative_single_zero_iff`: a module placed in degree `0`
   has a flat representative concentrated in `[0, 0]` if and only if the module is flat.
 
-## Implementation notes
-
-A flat resolution is recorded as `HasFlatRepresentative`, the flat-representative predicate of
-Stacks 0654: the derived-category form of the augmented exact sequence of the source. The
-degree-`0` case uses that a complex concentrated in degree `0` is isomorphic to a module placed
-in degree `0`, and that the functor placing a module in degree `0` is fully faithful, so an
-isomorphism in `D(R)` between two such complexes comes from an isomorphism of modules.
-
 ## References
 
 * [Stacks Project, Tag 066F](https://stacks.math.columbia.edu/tag/066F)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -44,19 +36,14 @@ universe u v
 
 attribute [local instance] HasDerivedCategory.standard
 
-@[expose] public section
-
 /-- Flatness transfers along an isomorphism of modules. -/
 private theorem flat_of_iso {R : Type u} [CommRing R] {X Y : ModuleCat.{max u v} R}
     (hX : Module.Flat R X) (e : X ≅ Y) : Module.Flat R Y :=
   @Module.Flat.of_linearEquiv R X Y _ _ _ _ _ hX e.symm.toLinearEquiv
 
 /-- A module placed in cohomological degree `0` has a flat representative concentrated in
-`[0, 0]` exactly when the module is flat.
-
-This is the degree-zero case of Stacks 066F: a flat resolution of length `0` of `M` is nothing
-but a flat structure on `M` itself. -/
-public theorem hasFlatRepresentative_single_zero_iff {R : Type u} [CommRing R]
+`[0, 0]` exactly when the module is flat. -/
+theorem hasFlatRepresentative_single_zero_iff {R : Type u} [CommRing R]
     (M : ModuleCat.{max u v} R) :
     HasFlatRepresentative
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} R) 0).obj M) 0 0 ↔
@@ -88,15 +75,8 @@ public theorem hasFlatRepresentative_single_zero_iff {R : Type u} [CommRing R]
 /-- The general form of Stacks 066F: an `R`-module `M` has Tor dimension at most `d` if and only
 if it admits a flat resolution of length `d`, that is, a complex of flat modules concentrated in
 degrees `[-d, 0]` representing `M[0]`. In particular `M` has Tor dimension at most `0` if and
-only if `M` is flat.
-
-Stated over an arbitrary certified derived tensor product, so that the proof depends on no
-particular construction of one. The tag sits on the specialisation to the canonical derived
-tensor product,
-`DCAG.TorAmplitude.hasTorDimensionLECanonical_iff_hasFlatRepresentative` in
-`Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate`. -/
-@[sga "4 XVII 4.1.9" "(i) ⇔ (iii) for K = M[0]", sga "6 I 5.4" "For all d, special case"]
-public theorem hasTorDimensionLE_iff_hasFlatRepresentative {R : Type u} [CommRing R]
+only if `M` is flat. See also [SGA, 6 I 5.4]. See also [SGA, 4 XVII 4.1.9]. -/
+theorem hasTorDimensionLE_iff_hasFlatRepresentative {R : Type u} [CommRing R]
     {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
       DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
     (comparison : ∀ N : ModuleCat.{u} R,
@@ -118,7 +98,5 @@ public theorem hasTorDimensionLE_iff_hasFlatRepresentative {R : Type u} [CommRin
   refine ⟨hasTorAmplitude_iff_hasFlatRepresentative comparison isLeftDerived _ _ _, ?_⟩
   rw [hasTorAmplitude_iff_hasFlatRepresentative comparison isLeftDerived]
   exact hasFlatRepresentative_single_zero_iff M
-
-end
 
 end DCAG.TorAmplitude

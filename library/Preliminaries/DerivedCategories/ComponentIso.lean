@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/ComponentIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,25 +10,19 @@ public import Mathlib.Algebra.Category.Grp.Preadditive
 public import Mathlib.Algebra.Homology.HomologicalComplex
 
 /-!
-# A single degree of an isomorphism of complexes of abelian groups
+# The components of an isomorphism of complexes of abelian groups
 
-An isomorphism `e : A ≅ B` of homological complexes of abelian groups is in particular, in each
-degree `n`, an isomorphism `A.X n ≅ B.X n` of abelian groups, namely the image of `e` under the
-evaluation functor in degree `n`. This file names that isomorphism and records the two
-round-trip identities on elements, stated for the degreewise components `e.hom.f n` and
-`e.inv.f n`, and the injectivity of its forward map.
+An isomorphism `A ≅ B` of complexes of abelian groups is in each degree an isomorphism of groups.
 
 ## Main definitions
 
-* `DCAG.Homology.componentIso`: the degree-`n` component of an isomorphism of homological
-  complexes of abelian groups, as an isomorphism of abelian groups.
+* `DCAG.Homology.componentIso`: the isomorphism in degree `n`.
 
 ## Main results
 
-* `DCAG.Homology.componentIso_inv_hom_apply` and
-  `DCAG.Homology.componentIso_hom_inv_apply`: the two round-trip identities on elements.
-* `DCAG.Homology.componentIso_hom_injective`: in each degree the forward map of an
-  isomorphism of complexes of abelian groups is injective on elements.
+* `DCAG.Homology.componentIso_inv_hom_apply`, `DCAG.Homology.componentIso_hom_inv_apply`: its two
+  directions are inverse to each other on elements.
+* `DCAG.Homology.componentIso_hom_injective`: it is injective.
 -/
 
 @[expose] public section
@@ -39,28 +33,25 @@ universe u
 
 namespace DCAG.Homology
 
-/-- A degree of an isomorphism of complexes of abelian groups, as an isomorphism of abelian
-groups. -/
+/-- The isomorphism in degree `n` of an isomorphism of complexes of abelian groups. An abbreviation,
+so that it unfolds to its components. -/
 abbrev componentIso {c : ComplexShape ℤ} {A B : HomologicalComplex AddCommGrpCat.{u} c}
     (e : A ≅ B) (n : ℤ) : A.X n ≅ B.X n :=
   (HomologicalComplex.eval AddCommGrpCat c n).mapIso e
 
-/-- In a fixed degree, the inverse of an isomorphism of complexes of abelian groups is a
-section of its direct image on elements. -/
+/-- In each degree `e.inv` followed by `e.hom` is the identity on elements. -/
 lemma componentIso_inv_hom_apply {c : ComplexShape ℤ}
     {A B : HomologicalComplex AddCommGrpCat.{u} c} (e : A ≅ B) (n : ℤ) (x : B.X n) :
     (e.hom.f n).hom ((e.inv.f n).hom x) = x :=
   (componentIso e n).inv_hom_id_apply x
 
-/-- In a fixed degree, the inverse of an isomorphism of complexes of abelian groups is a
-retraction of its direct image on elements. -/
+/-- In each degree `e.hom` followed by `e.inv` is the identity on elements. -/
 lemma componentIso_hom_inv_apply {c : ComplexShape ℤ}
     {A B : HomologicalComplex AddCommGrpCat.{u} c} (e : A ≅ B) (n : ℤ) (x : A.X n) :
     (e.inv.f n).hom ((e.hom.f n).hom x) = x :=
   (componentIso e n).hom_inv_id_apply x
 
-/-- In a fixed degree, an isomorphism of complexes of abelian groups is injective on
-elements. -/
+/-- In each degree `e.hom` is injective. -/
 lemma componentIso_hom_injective {c : ComplexShape ℤ}
     {A B : HomologicalComplex AddCommGrpCat.{u} c} (e : A ≅ B) (n : ℤ) :
     Function.Injective (e.hom.f n).hom := by

@@ -2,30 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/MvPolynomial/FiberAtPrime.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Over
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.MvPolynomial.Ideal
 
 /-!
 # The closed fibre of a localized polynomial ring
 
-Let `R₀` be a ring, let `Q` be a prime of `R₀[x_i]` and let `p₀ = Q ∩ R₀`. The fibre of the
-local ring `R₀[x_i]_Q` over `(R₀)_{p₀}` is the quotient `F = R₀[x_i]_Q / p₀ R₀[x_i]_Q`. This file
-shows that `F` is the localization of the polynomial ring `κ(p₀)[x_i]` over the residue field at
-a prime, namely at the preimage of the maximal ideal of `F`.
+Let `Q` be a prime of `R₀[x_i]` over `p₀`.
 
 ## Main definitions
 
-* `MvPolynomial.FiberAtPrime Q`: the ring `R₀[x_i]_Q / p₀ R₀[x_i]_Q`.
-* `MvPolynomial.FiberAtPrime.mk Q`: the canonical map `R₀[x_i] → F`.
-* `MvPolynomial.FiberAtPrime.ofResidueField Q`: the map `κ(p₀)[x_i] → F`.
-* `MvPolynomial.FiberAtPrime.basePrime Q`: the prime of `κ(p₀)[x_i]` below the maximal ideal of
-  `F`.
+* `MvPolynomial.FiberAtPrime Q`: the ring `F = R₀[x_i]_Q / p₀ R₀[x_i]_Q`.
+* `MvPolynomial.FiberAtPrime.basePrime Q`: the prime of `κ(p₀)[x_i]` below the maximal ideal of `F`.
 
 ## Main results
 
@@ -161,7 +152,7 @@ theorem mk_mem_maximalIdeal {g : MvPolynomial ι R₀} (hg : g ∈ Q) :
   rw [sub_sub_cancel] at h3
   exact IsLocalRing.notMem_maximalIdeal.2 isUnit_one h3
 
-/-- An element of `R₀[x_i]` maps into the maximal ideal of `F` exactly when it lies in `Q`. -/
+/-- An element of `R₀[x_i]` maps into the maximal ideal of `F` if and only if it lies in `Q`. -/
 theorem mk_mem_maximalIdeal_iff {g : MvPolynomial ι R₀} :
     mk Q g ∈ IsLocalRing.maximalIdeal (FiberAtPrime Q) ↔ g ∈ Q := by
   refine ⟨fun h ↦ ?_, mk_mem_maximalIdeal Q⟩
@@ -187,8 +178,8 @@ theorem ker_residueMap :
   rw [residueMap, MvPolynomial.ker_map, Ideal.ker_algebraMap_residueField,
     MvPolynomial.algebraMap_eq]
 
-/-- **Clearing denominators over the residue field.** Every polynomial over `κ(p₀)` becomes the
-reduction of a polynomial over `R₀` after multiplication by a nonzero constant `d ∉ p₀`. -/
+/-- Every polynomial over `κ(p₀)` becomes the reduction of a polynomial over `R₀` after
+multiplication by a nonzero constant `d ∉ p₀`. -/
 theorem exists_C_mul_eq_residueMap (w : MvPolynomial ι (Ideal.under R₀ Q).ResidueField) :
     ∃ d ∉ Ideal.under R₀ Q,
       ∃ a : MvPolynomial ι R₀,
@@ -216,24 +207,12 @@ theorem exists_C_mul_eq_residueMap (w : MvPolynomial ι (Ideal.under R₀ Q).Res
     refine
       ⟨d₁ * d₂, fun h ↦ ((Ideal.IsPrime.mem_or_mem inferInstance h).elim hd₁ hd₂),
         MvPolynomial.C d₂ * a₁ + MvPolynomial.C d₁ * a₂, ?_⟩
-    have e1 :
-      residueMap Q (MvPolynomial.C d₂ * a₁ + MvPolynomial.C d₁ * a₂) =
-        MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d₂) * residueMap Q a₁ +
-          MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d₁) * residueMap Q a₂ := by
-      rw [map_add, map_mul, map_mul, MvPolynomial.map_C, MvPolynomial.map_C]
-    have e2 :
-      (MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField (d₁ * d₂)) :
-          MvPolynomial ι (Ideal.under R₀ Q).ResidueField) =
-        MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d₁) *
-          MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d₂) := by
-      rw [map_mul, MvPolynomial.C_mul]
-    rw [e1, e2, ← ha₁, ← ha₂]
+    rw [map_add (residueMap Q), map_mul (residueMap Q), map_mul (residueMap Q), MvPolynomial.map_C,
+      MvPolynomial.map_C, map_mul (algebraMap _ _), MvPolynomial.C_mul, ← ha₁, ← ha₂]
     ring
   | mul_X p j hp =>
     obtain ⟨d, hd, a, ha⟩ := hp
-    exact
-      ⟨d, hd, a * MvPolynomial.X j, by
-        rw [map_mul, MvPolynomial.map_X, ← ha]; ring⟩
+    exact ⟨d, hd, a * MvPolynomial.X j, by rw [map_mul, MvPolynomial.map_X, ← ha]; ring⟩
 
 /-- `ψ : κ(p₀)[x_i] → F` is injective. -/
 theorem ofResidueField_injective : Function.Injective (ofResidueField Q) := by
@@ -250,31 +229,20 @@ theorem ofResidueField_injective : Function.Injective (ofResidueField Q) := by
   obtain ⟨⟨⟨b, hb⟩, s⟩, e⟩ := (IsLocalization.mem_map_algebraMap_iff Q.primeCompl _).mp h1
   rw [← map_mul, IsLocalization.eq_iff_exists Q.primeCompl (Localization.AtPrime Q)] at e
   obtain ⟨c, hc⟩ := e
-  have hJ :
-    (c : MvPolynomial ι R₀) * b ∈
-      Ideal.map (algebraMap R₀ (MvPolynomial ι R₀)) (Ideal.under R₀ Q) :=
-    Ideal.mul_mem_left _ _ hb
   have hprod :
     residueMap Q ((c : MvPolynomial ι R₀) * (s : MvPolynomial ι R₀)) * residueMap Q a = 0 := by
-    rw [← map_mul]
-    have :
-      ((c : MvPolynomial ι R₀) * (s : MvPolynomial ι R₀)) * a = (c : MvPolynomial ι R₀) * b := by
-      rw [← hc]; ring
-    rw [this, ← RingHom.mem_ker, ker_residueMap]
-    exact hJ
+    rw [← map_mul, show (c * s : MvPolynomial ι R₀) * a = c * b by rw [← hc]; ring,
+      ← RingHom.mem_ker, ker_residueMap]
+    exact Ideal.mul_mem_left _ _ hb
   have hs0 : residueMap Q ((c : MvPolynomial ι R₀) * (s : MvPolynomial ι R₀)) ≠ 0 := by
     intro h
     rw [← RingHom.mem_ker, ker_residueMap] at h
     exact (Q.primeCompl.mul_mem c.2 s.2) (Ideal.map_le_iff_le_comap.2 le_rfl h)
   have hta : residueMap Q a = 0 := (mul_eq_zero.1 hprod).resolve_left hs0
-  have hdne :
-    MvPolynomial.C (algebraMap R₀ (Ideal.under R₀ Q).ResidueField d) ≠
-      (0 : MvPolynomial ι (Ideal.under R₀ Q).ResidueField) := by
-    simpa [MvPolynomial.C_eq_zero] using hd
   rw [hta] at ha
-  exact (mul_eq_zero.1 ha).resolve_left hdne
+  exact (mul_eq_zero.1 ha).resolve_left (by simpa [MvPolynomial.C_eq_zero] using hd)
 
-/-- **`F` is the localization of `κ(p₀)[x_i]` at `q̄`.** -/
+/-- `F` is the localization of `κ(p₀)[x_i]` at `q̄`. -/
 theorem isLocalization :
     letI := algebra Q
     IsLocalization.AtPrime (FiberAtPrime Q) (basePrime Q) := by

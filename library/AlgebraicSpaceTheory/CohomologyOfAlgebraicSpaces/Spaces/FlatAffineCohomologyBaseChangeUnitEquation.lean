@@ -2,63 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatAffineCohomologyBaseChangeUnitEquation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartDiagramBaseChangeComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartProjectionSpellingAgreement
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Size.BigFppfSite
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeCanonical
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeChartUnitTransport
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageChartProjectionAgreement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeChartUnit
+public import Preliminaries.DifferentialGradedAlgebra.DifferentialGraded.HomRepresentation
 public import Preliminaries.ModulesOnSites.Sheaf.TensorByBaseModuleUnitSection
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# `s ↦ s ⊗ 1` is the unit of `(g')^* ⊣ g'_*`
+# The morphism `s ↦ s ⊗ 1` is the unit of the inverse image
 
-For the cartesian square of **Stacks 073J**
-
-```
-X' --g'--> X
- |         |
- f'        f
- v         v
-Y' --g-->  Y
-```
-
-with `Y = Spec(A)` and `Y' = Spec(B)` affine, the second part of **Stacks 073K** identifies
-`𝓕 ⊗_A B` with `g'_*𝓕'`.  Under that identification the canonical map `s ↦ s ⊗ 1` of
-`AlgebraicGeometry.Space.BaseChangeDiagram.tensorOneMap` *is* the unit of the adjunction
-`(g')^* ⊣ g'_*`:
-
-```
-tensorOneMap ≫ (pushforwardTensorChartIso).hom
-  = (modulePullbackAdjunction g').unit.app 𝓕 ≫ (modulePushforwardChartIso.app pulledBack).hom
-```
-
-## Main results
-
-* `DCAG.TensorByBaseModule.unitIso_inv_comp_map_spanHom_app`: the inverse of `𝓕 ⊗_R R ≅ 𝓕`
-  followed by the functor applied to `DCAG.FlatDevissage.spanHom m` carries a section `s` to
-  `s ⊗ₜ (1 ⊗ₜ m)`.
-* `DCAG.TensorByBaseModule.tensorOne_presheaf_eq`: an identification of `s ↦ s ⊗ m` followed by
-  a presheaf-level comparison with a morphism of sheaves follows from the corresponding statement
-  on sections.
-* `DCAG.TensorByBaseModule.tensorOne_comp_eqToHom_iso_of_hom_eq`: the same identification after
-  gluing, for a comparison transported along an equality of coefficient maps.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.pushforwardTensorAppLinear_one_tmul_one`: over a
-  chart `W` of `X` the comparison of sections carries `s ⊗ (1 ⊗ 1)` to the chart component of the
-  unit at `s`.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.unitChartIso_val_app`: so does the unit of
-  `(g')^* ⊣ g'_*` read across `AlgebraicGeometry.Space.modulePushforwardChartIso`.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.tensorOneMap_comp_pushforwardTensorChartIso`: the
-  equation displayed above.
+Under the isomorphism `𝓕 ⊗_A B ≅ g'_* 𝓕'` of a base change of affine bases, the morphism `𝓕 ⟶ 𝓕 ⊗_A
+B` with `s ↦ s ⊗ 1` is the unit `𝓕 ⟶ g'_* (g')^* 𝓕`.
 
 ## References
 
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 073J](https://stacks.math.columbia.edu/tag/073J)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
 @[expose] public noncomputable section
@@ -81,9 +58,7 @@ variable {C : Type u₂} [CategoryTheory.Category.{v₂} C] (R : Type w₂) [Com
   (𝓕 : SheafOfModules.{w₂} (ringSheaf J O)) (θ : constantRingPresheaf (C := C) R ⟶ O.obj)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **`s ↦ s ⊗ m` on sections.**  The inverse of `𝓕 ⊗_R R ≅ 𝓕` followed by the presheaf-level
-tensor functor applied to `DCAG.FlatDevissage.spanHom m` carries a section `s` of `𝓕` over `X`
-to `s ⊗ₜ (1 ⊗ₜ m)`. -/
+/-- The morphism of presheaves `𝓕 ≅ 𝓕 ⊗_R R ⟶ 𝓕 ⊗_R M` of `m ∈ M` takes `s` to `s ⊗ (1 ⊗ m)`. -/
 theorem unitIso_inv_comp_map_spanHom_app (M : ModuleCat.{w₂} R) (m : M) (X : Cᵒᵖ)
     (s : 𝓕.val.obj X) :
     letI := coefficientAlgebraOfHom R J O θ X
@@ -105,20 +80,19 @@ theorem unitIso_inv_comp_map_spanHom_app (M : ModuleCat.{w₂} R) (m : M) (X : C
   have h4 := cofHom_app_tmul θ ((constantModulePresheaf R).map (spanHom m)) X
     (1 : O.obj.obj X) (1 : (ringPresheaf (constantRingPresheaf (C := C) R)).obj X)
   refine Eq.trans (congrArg
-    (fun z => Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X
+    (fun z ↦ Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X
       (Hom.app ((changeOfRings θ).map (constantModuleUnitIso (C := C) R).inv) X z))
     ((changeOfRingsUnitIso_inv_app_one R J O θ X).trans hunit)) ?_
   refine Eq.trans (congrArg
-    (fun z => Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X z)
+    (fun z ↦ Hom.app ((changeOfRings θ).map ((constantModulePresheaf R).map (spanHom m))) X z)
     h3) ?_
   let : Module R (((constantModulePresheaf R).obj M).obj X) := M.isModule
   refine h4.trans ?_
   exact congrArg (TensorProduct.tmul R (1 : O.obj.obj X)) (one_smul R m)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **`s ↦ s ⊗ m` followed by a presheaf-level comparison, from its effect on sections.**  If `Φ`
-carries `s ⊗ (1 ⊗ m)` to `ψ s` for every section `s`, then the inverse of `𝓕 ⊗_R R ≅ 𝓕`
-followed by the tensor functor applied to `spanHom m` and by `Φ` is `ψ`. -/
+/-- If a morphism of presheaves `Φ` on `𝓕 ⊗_R M` takes `s ⊗ (1 ⊗ m)` to `ψ s`, then `𝓕 ⟶ 𝓕 ⊗_R M`,
+followed by `Φ`, is `ψ`. -/
 theorem tensorOne_presheaf_eq (M : ModuleCat.{w₂} R) (m : M)
     (G : SheafOfModules.{w₂} (ringSheaf J O))
     (Φ : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M ⟶
@@ -134,7 +108,7 @@ theorem tensorOne_presheaf_eq (M : ModuleCat.{w₂} R) (m : M)
         (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).map (spanHom m) ≫ Φ =
       (SheafOfModules.forget (ringSheaf J O) ⋙
         PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).map ψ := by
-  refine PresheafOfModules.hom_ext fun X => ModuleCat.hom_ext (LinearMap.ext fun s => ?_)
+  refine PresheafOfModules.hom_ext fun X ↦ ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_)
   exact (congrArg (Hom.app Φ X)
     (unitIso_inv_comp_map_spanHom_app R J O 𝓕 θ M m X s)).trans (h X s)
 
@@ -142,9 +116,9 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{w₂}]
   [CategoryTheory.HasWeakSheafify J AddCommGrpCat.{w₂}]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- `DCAG.TensorByBaseModule.tensorOneSheafify` with the glued comparison written as the
-adjoint transpose of `Φ` under sheafification. -/
-theorem tensorOneSheafifyHomEquiv (M : ModuleCat.{w₂} R) (m : M)
+/-- If `𝓕 ⟶ 𝓕 ⊗_R M`, followed by a morphism of presheaves `Φ`, is `ψ`, then the same holds for the
+morphism of sheaves adjoint to `Φ`. -/
+theorem map_spanHom_comp_sheafificationHomEquiv_symm (M : ModuleCat.{w₂} R) (m : M)
     (G : SheafOfModules.{w₂} (ringSheaf J O))
     (Φ : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M ⟶
       (PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).obj
@@ -172,8 +146,7 @@ theorem tensorOneSheafifyHomEquiv (M : ModuleCat.{w₂} R) (m : M)
       (tensorByBaseModulePresheafOfHomUnitIso R J O 𝓕 θ).hom)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **`s ↦ s ⊗ m` followed by a glued comparison is `ψ`.**  The comparison is taken as an
-isomorphism `E` together with the equation identifying it with the adjoint transpose of `Φ`. -/
+/-- `map_spanHom_comp_sheafificationHomEquiv_symm` for an isomorphism that is adjoint to `Φ`. -/
 theorem tensorOne_comp_iso_of_hom_eq (M : ModuleCat.{w₂} R) (m : M)
     (G : SheafOfModules.{w₂} (ringSheaf J O))
     (Φ : (tensorByBaseModulePresheafOfHom R J O 𝓕 θ).obj M ⟶
@@ -187,11 +160,10 @@ theorem tensorOne_comp_iso_of_hom_eq (M : ModuleCat.{w₂} R) (m : M)
           PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).map ψ) :
     (tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).inv ≫
         (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m) ≫ E.hom = ψ := by
-  rw [hE, tensorOneSheafifyHomEquiv R J O 𝓕 θ M m G Φ ψ h, Iso.inv_hom_id_assoc]
+  rw [hE, map_spanHom_comp_sheafificationHomEquiv_symm R J O 𝓕 θ M m G Φ ψ h, Iso.inv_hom_id_assoc]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **`s ↦ s ⊗ m` followed by a glued comparison transported along an equality of coefficient
-maps.** -/
+/-- `tensorOne_comp_iso_of_hom_eq` along an equality `θ = θ'`, with `eqToHom`. -/
 theorem tensorOne_comp_eqToHom_iso_of_hom_eq
     {θ θ' : constantRingPresheaf (C := C) R ⟶ O.obj} (hθ : θ = θ')
     (M : ModuleCat.{w₂} R) (m : M) (G : SheafOfModules.{w₂} (ringSheaf J O))
@@ -206,7 +178,7 @@ theorem tensorOne_comp_eqToHom_iso_of_hom_eq
           PresheafOfModules.restrictScalars (𝟙 (ringSheaf J O).obj)).map ψ) :
     ((tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).inv ≫
           (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m)) ≫
-        (eqToHom (congrArg (fun α => (tensorByBaseModuleOfHom R J O 𝓕 α).obj M) hθ) ≫ E.hom) =
+        (eqToHom (congrArg (fun α ↦ (tensorByBaseModuleOfHom R J O 𝓕 α).obj M) hθ) ≫ E.hom) =
       ψ := by
   subst hθ
   refine Eq.trans ?_ (tensorOne_comp_iso_of_hom_eq R J O 𝓕 θ M m G Φ ψ E hE h)
@@ -215,8 +187,7 @@ theorem tensorOne_comp_eqToHom_iso_of_hom_eq
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ E.hom) (Category.comp_id _))))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **`s ↦ s ⊗ m` followed by a transported glued comparison is `ψ`**, with both factors of the
-composite carried as arguments. -/
+/-- `tensorOne_comp_iso_of_hom_eq` along an equality `θ = θ'`, with `eqToIso`. -/
 theorem tensorOne_comp_eqToIso_of_hom_eq
     {θ θ' : constantRingPresheaf (C := C) R ⟶ O.obj} (hθ : θ = θ')
     (M : ModuleCat.{w₂} R) (m : M) (G : SheafOfModules.{w₂} (ringSheaf J O))
@@ -229,7 +200,7 @@ theorem tensorOne_comp_eqToIso_of_hom_eq
     (ht : t = (tensorByBaseModuleOfHomUnitIso R J O 𝓕 θ).inv ≫
       (tensorByBaseModuleOfHom R J O 𝓕 θ).map (spanHom m))
     (c : (tensorByBaseModuleOfHom R J O 𝓕 θ).obj M ≅ G)
-    (hc : c = eqToIso (congrArg (fun α => (tensorByBaseModuleOfHom R J O 𝓕 α).obj M) hθ) ≪≫ E)
+    (hc : c = eqToIso (congrArg (fun α ↦ (tensorByBaseModuleOfHom R J O 𝓕 α).obj M) hθ) ≪≫ E)
     (h : (tensorByBaseModulePresheafOfHomUnitIso R J O 𝓕 θ').inv ≫
           (tensorByBaseModulePresheafOfHom R J O 𝓕 θ').map (spanHom m) ≫ Φ =
         (SheafOfModules.forget (ringSheaf J O) ⋙
@@ -252,7 +223,7 @@ variable {B S hS} (D : BaseChangeDiagram B S hS)
   (V₀ : SmallEtale B S hS D.Y.1) [IsIso V₀.obj.hom]
   (V₀' : SmallEtale B S hS D.Y'.1) [IsIso V₀'.obj.hom]
 
-/-- **The comparison of sections carries `s ⊗ (1 ⊗ 1)` to the chart component of the unit.** -/
+/-- On sections over a chart, the map `𝓕 ⊗_A B ⟶ g'_* 𝓕'` takes `s ⊗ (1 ⊗ 1)` to `(g')^* s`. -/
 theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.1)
     (s : D.F.val.obj (op W)) :
     letI := D.chartBaseAlgebra V₀ W
@@ -274,15 +245,15 @@ theorem pushforwardTensorAppLinear_one_tmul_one (W : SmallEtale B S hS D.X.1)
       (TensorProduct.tmul (baseChartRing B S hS D.Y V₀)
         (1 : chartRing B S hS D.X.1 D.X.2 W) (1 : baseChartRing B S hS D.Y' V₀')) = 1 :=
     (D.chartRingTensorHom_tmul hg' V₀ V₀' W 1 1).trans
-      ((congrArg (fun y => (1 : chartRing B S hS D.X.1 D.X.2 W) • y)
+      ((congrArg (fun y ↦ (1 : chartRing B S hS D.X.1 D.X.2 W) • y)
         (map_one (D.baseChangeChartBaseHom hg' V₀' W))).trans (one_smul _ _))
-  refine Eq.trans (congrArg (fun c => modulePullbackChartBaseChange B S hS D.g' D.F
+  refine Eq.trans (congrArg (fun c ↦ modulePullbackChartBaseChange B S hS D.g' D.F
     (D.baseChangeChartDiagram hg' W) (TensorProduct.tmul _ c s)) hc) ?_
   exact (modulePullbackChartBaseChange_tmul B S hS D.g' D.F
     (D.baseChangeChartDiagram hg' W) 1 s).trans (one_smul _ _)
 
-/-- **The unit of `(g')^* ⊣ g'_*` read across the chart comparison is the chart component of the
-unit.** -/
+/-- The unit `𝓕 ⟶ g'_* 𝓕'` takes a section `s` over `W` to the section `(g')^* s` over `W ×_X X'`.
+-/
 theorem modulePushforwardChartIso_unit_val_app (W : SmallEtale B S hS D.X.1)
     (s : D.F.val.obj (op W)) :
     ((modulePushforwardChartIso B S hS D.g' hg').hom.app D.pulledBack).val.app (op W)
@@ -295,19 +266,19 @@ theorem modulePushforwardChartIso_unit_val_app (W : SmallEtale B S hS D.X.1)
     (moduleSetSheaf B S hS D.X' D.pulledBack) W _).trans ?_
   rfl
 
-/-- The unit of `(g')^* ⊣ g'_*` followed by the chart comparison, as one morphism `𝓕 ⟶ g'_*𝓕'`,
-is the chart component of the unit on sections. -/
+/-- The unit `𝓕 ⟶ g'_* 𝓕'`, as a morphism to the direct image by base change of charts, takes `s` to
+`(g')^* s`. -/
 theorem unitChartIso_val_app (W : (SmallEtale B S hS D.X.1)ᵒᵖ) (s : D.F.val.obj W) :
     PresheafOfModules.Hom.app
         ((modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
           ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom).val W s =
       modulePullbackChartSection B S hS D.g' D.F (D.baseChangeChartDiagram hg' W.unop) s :=
-  (DCAG.Sheaves.RingedToposModules.comp_val_app_apply
+  (SheafOfModules.comp_val_app_apply
       ((modulePullbackAdjunction B S hS D.g').unit.app D.F)
       ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom W s).trans
     (D.modulePushforwardChartIso_unit_val_app hg' W.unop s)
 
-/-- **`s ↦ s ⊗ 1` followed by the presheaf-level comparison is the unit of `(g')^* ⊣ g'_*`.** -/
+/-- The morphism of presheaves `𝓕 ⟶ 𝓕 ⊗_A B ⟶ g'_* 𝓕'` is the unit. -/
 theorem pushforwardTensorComparison_tensorOne :
     (tensorByBaseModulePresheafOfHomUnitIso (baseChartRing B S hS D.Y V₀)
           (SmallEtale.topology B S hS D.X.1) (structureSheaf B S hS D.X.1 D.X.2) D.F
@@ -329,14 +300,11 @@ theorem pushforwardTensorComparison_tensorOne :
     (1 : baseChartRing B S hS D.Y' V₀') (D.pushforwardPulledBack hg')
     (D.pushforwardTensorComparison hg' V₀ V₀')
     ((modulePullbackAdjunction B S hS D.g').unit.app D.F ≫
-      ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom) (fun W s => ?_)
+      ((modulePushforwardChartIso B S hS D.g' hg').app D.pulledBack).hom) (fun W s ↦ ?_)
   refine Eq.trans ?_ (D.unitChartIso_val_app hg' W s).symm
   exact D.pushforwardTensorAppLinear_one_tmul_one hg' V₀ V₀' W.unop s
 
-/-- **`s ↦ s ⊗ 1` is the unit of `(g')^* ⊣ g'_*`.**  Under the identification
-`𝓕 ⊗_A B ≅ g'_*𝓕'` of `AlgebraicGeometry.Space.BaseChangeDiagram.pushforwardTensorChartIso`, the
-canonical map `AlgebraicGeometry.Space.BaseChangeDiagram.tensorOneMap` is the unit of the
-adjunction `(g')^* ⊣ g'_*` followed by the comparison of the two spellings of the direct image. -/
+/-- The morphism `𝓕 ⟶ 𝓕 ⊗_A B ≅ g'_* 𝓕'` is the unit. -/
 theorem tensorOneMap_comp_pushforwardTensorChartIso (hV₀ : IsTerminal V₀)
     [IsAffine (chartScheme V₀)] [IsAffine (chartScheme V₀')] :
     D.tensorOneMap V₀ V₀' hV₀ ≫ (D.pushforwardTensorChartIso hg' V₀ V₀' hV₀).hom =
@@ -357,5 +325,3 @@ theorem tensorOneMap_comp_pushforwardTensorChartIso (hV₀ : IsTerminal V₀)
 end BaseChangeDiagram
 
 end AlgebraicGeometry.Space
-
-end

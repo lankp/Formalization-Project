@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjLeftGradedTensorGlueChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,68 +11,24 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjLeftGradedTensorGl
 public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaRestrictionSections
 
 /-!
-# The chart comparison of property (6) of Tag 01O7, transported onto the glued sheaves
+# Sections of the sheaf of a graded module on nested charts
 
-Let `s` be a relative `Proj` situation and let `ℳ`, `𝒩` be left graded modules over its graded
-algebra with quasi-coherent homogeneous pieces. Property (6) of Tag 01O7 asks for a morphism
-`ℳ̃ ⊗_𝒪 𝒩̃ ⟶ (ℳ ⊗_𝒜 𝒩)~` on the relative projective spectrum, and
-`DCAG.RelativeProj.Situation.moduleSheafTensorChartMap` is the member of that morphism over an
-affine open `W` of the base: the chart comparison
-`DCAG.RelativeProj.Situation.moduleChartTensorMap`, conjugated by the identification of the
-restriction of a tensor product with the tensor product of the restrictions
-(`DCAG.ProjectionFormula.restrictTensorIso` and
-`DCAG.ProjectionFormula.tensorSheafIsoMk`) and by the chart identifications
-`DCAG.RelativeProj.Situation.moduleSheafChartIso` of the two factors and of the target.
-
-This file reads that conjugated morphism on a pure tensor of honest sections of `ℳ̃` and `𝒩̃`,
-which is what the glueing of the chart members has to compare.
+Let `ℳ` be a graded module with quasi-coherent pieces over the graded algebra of a relative `Proj`,
+and `ℳ̃` its sheaf.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.modulePushforwardMap_chartSectionsIso`: **reading a section of
-  `ℳ̃` on the chart over the larger of two nested affine opens of the base and then comparing the
-  chart sheaves is reading it on the chart over the smaller one.** This identifies the transition
-  of the glueing datum of `ℳ̃` with `DCAG.RelativeProj.Situation.modulePushforwardMap`.
-* `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp_apply`: the action of
-  `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp` on a section, as
-  `DCAG.AlgebraicGeometry.ModuleHomGlue.appImage` conjugated by the restriction maps along the
-  equality of opens that `localApp` transports along.
-
-## Implementation notes
-
-The two comparisons named `restrictTensorIso` — `DCAG.ProjectionFormula.restrictTensorIso`,
-which the chart member is built from, and
-`DCAG.AlgebraicGeometry.RestrictionSections.restrictTensorIso`, which has the description on
-local sections — are the same term, and the second one's description applies to the first with no
-bridge. The equality of the two *isomorphisms* is not provable within the heartbeat budget, but
-the equality of their values on the image of a pure tensor is, and that is all that is used:
-`DCAG.RelativeProj.Situation.restrictTensorIso_app_toTensorSheafSection_tmul` states it at the
-`DCAG.ProjectionFormula` spelling and proves it by the `RestrictionSections` lemma.
-
-Heartbeats are counted cumulatively over a declaration, and two steps here each cost most of a
-budget on their own: the elaborator's decomposition of the four-term composite defining the chart
-member, and the identification of the two spellings of the restriction comparison. Each is
-therefore a declaration of its own — proved by `rfl` and by a single lemma application
-respectively — and the main result composes them. Written as `have`s inside one proof the
-declaration exceeds the budget, and the limit cannot be raised in this library.
-
-`AlgebraicGeometry.ProjectiveSpectrum.isPrime` is installed as a local instance at file scope, as
-in the files proving the fibre and glue identities: an `attribute [local instance]` inside a
-namespace does not survive the `end`.
+* `DCAG.AlgebraicGeometry.ModuleHomGlue.localApp_apply`: the action of a morphism of the
+  restrictions to an open immersion on the sections over an open of the image.
+* `DCAG.RelativeProj.Situation.modulePushforwardMap_chartSectionsIso`: for `W ⊆ W'` the
+  identifications of the sections of `ℳ̃` with those of the sheaves on the charts over `W` and `W'`
+  are compatible with the comparison of these sheaves.
 
 ## References
 
 * [Stacks Project, Tag 01O7](https://stacks.math.columbia.edu/tag/01O7)
 * [Stacks Project, Tag 01MK](https://stacks.math.columbia.edu/tag/01MK)
 * [Stacks Project, Tag 00AM](https://stacks.math.columbia.edu/tag/00AM)
-
-## Not done here
-
-No Stacks tag is carried. The morphism of property (6) of Tag 01O7 is not constructed: the
-identity proved here is about one chart member on the image of a pure tensor, and the hypothesis
-`hψ` of `DCAG.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` compares two
-chart members on an arbitrary section. Nothing here passes from pure tensors to arbitrary
-sections.
 -/
 
 @[expose] public noncomputable section
@@ -94,15 +51,16 @@ namespace DCAG.AlgebraicGeometry.ModuleHomGlue
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] {M N : Y.Modules}
   (ψ : M.restrict f ⟶ N.restrict f)
 
-/-- `localApp` is `appImage` conjugated by the restriction maps along the equality of opens. -/
-public theorem localApp_apply {W : X.Opens} {V : Y.Opens} (hWV : f ''ᵁ W = V)
+/-- The morphism `localApp f ψ hWV` on the sections over `V = f(W)` is the morphism `ψ` on the
+sections over `W`, up to the restriction maps for `V = f(W)`. -/
+theorem localApp_apply {W : X.Opens} {V : Y.Opens} (hWV : f ''ᵁ W = V)
     (x : ToType (M.val.obj (op V))) :
     localApp f ψ hWV x =
       N.presheaf.map (eqToHom hWV.symm).op
         (appImage f ψ W (M.presheaf.map (eqToHom hWV).op x)) := by
   subst hWV
-  simp
-  rfl
+  simp only [localApp, eqToHom_refl, op_id, CategoryTheory.Functor.map_id]
+  exact congrArg (appImage f ψ W) (id_eq x).symm
 
 end DCAG.AlgebraicGeometry.ModuleHomGlue
 
@@ -113,9 +71,10 @@ open DCAG.SheafOfModules
 variable {s : Situation.{u}} (ℳ : SheafOfModules.LeftGradedModule.{u, u, u} s.algebra)
   [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
 
-/-- Reading a section of `ℳ̃` on the chart over the bigger open and then comparing the chart
-sheaves is reading it on the chart over the smaller open. -/
-public theorem modulePushforwardMap_chartSectionsIso {W W' : s.base.affineOpens} (h : W ≤ W')
+/-- Let `W ⊆ W'` be affine opens of the base and `x` a section of `ℳ̃` over an open of the chart
+over `W`. The comparison of the sheaves on the two charts sends the section given by `x` on the
+chart over `W'` to the one given by `x` on the chart over `W`. -/
+theorem modulePushforwardMap_chartSectionsIso {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (hV : V ≤ (relativeProjChart s W).opensRange)
     (x : ToType ((moduleSheaf ℳ).val.obj (op V))) :
     ((modulePushforwardMap ℳ h).val.app (op V)).hom

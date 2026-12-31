@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/Projective/Determinant/Basic/Det.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -27,13 +28,15 @@ line by a unique scalar: its *determinant*.
   multiplicativity and agreement with the determinant of a matrix.
 -/
 
+@[expose] public section
+
 namespace ProjectiveDeterminant
 
 section
 
 universe u v w
 
-@[expose] public section
+section
 
 open scoped BigOperators
 
@@ -51,9 +54,19 @@ private theorem rankIdempotent_eq_of_rankLocus_eq [Module.Finite R M] [Module.Pr
     (PrimeSpectrum.existsUnique_idempotent_basicOpen_eq_of_isClopen
       (rankLocus_isClopen (R := R) (M := M) n))).2 e ⟨he, h⟩).symm
 
+/-- The map of exterior algebras takes the `n`-th exterior power into the `n`-th exterior power. -/
+private theorem map_exteriorPower_le {f : M →ₗ[R] N} {n : ℕ} :
+    (⋀[R]^n M).map (ExteriorAlgebra.map f).toLinearMap ≤ ⋀[R]^n N := by
+  rw [← ExteriorAlgebra.ιMulti_span_fixedDegree (R := R) (M := M) n,
+    ← ExteriorAlgebra.ιMulti_span_fixedDegree (R := R) (M := N) n,
+    Submodule.map_span]
+  apply Submodule.span_mono
+  rintro _ ⟨a, ⟨v, rfl⟩, rfl⟩
+  exact ⟨f ∘ v, by simp⟩
+
 /-- Exterior algebra maps preserve determinant lines when source and target have the same
 rank at every prime. -/
-public theorem map_mem [Module.Finite R M] [Module.Projective R M]
+theorem map_mem [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N]
     (h : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = Module.rankAtStalk N p)
     (f : M →ₗ[R] N) (x : module (R := R) (M := M)) :
@@ -67,13 +80,7 @@ public theorem map_mem [Module.Finite R M] [Module.Projective R M]
     exact rankIdempotent_eq_of_rankLocus_eq (rankIdempotent_spec (R := R) (M := N) n).1
       (hs.trans (rankIdempotent_spec (R := R) (M := N) n).2)
   have hp (n : ℕ) : (⋀[R]^n M).map (ExteriorAlgebra.map f).toLinearMap ≤
-      ⋀[R]^n N := by
-    rw [← ExteriorAlgebra.ιMulti_span_fixedDegree (R := R) (M := M) n,
-      ← ExteriorAlgebra.ιMulti_span_fixedDegree (R := R) (M := N) n,
-      Submodule.map_span]
-    apply Submodule.span_mono
-    rintro _ ⟨a, ⟨v, rfl⟩, rfl⟩
-    exact ⟨f ∘ v, by simp⟩
+      ⋀[R]^n N := map_exteriorPower_le
   have hcomp (n : ℕ) :
       (component (R := R) (M := M) n).map (ExteriorAlgebra.map f).toLinearMap ≤
         component (R := R) (M := N) n := by
@@ -88,12 +95,12 @@ public theorem map_mem [Module.Finite R M] [Module.Projective R M]
     change (⨆ n, component (R := R) (M := M) n).map
       (ExteriorAlgebra.map f).toLinearMap ≤ _
     rw [Submodule.map_iSup]
-    exact iSup_le fun n => (hcomp n).trans (component_le_submodule n)
+    exact iSup_le fun n ↦ (hcomp n).trans (component_le_submodule n)
   exact hsub (Submodule.mem_map_of_mem x.2)
 
 /-- The determinant map induced by a linear map between finite projective modules having
 equal rank at every prime. -/
-public noncomputable def map [Module.Finite R M] [Module.Projective R M]
+noncomputable def map [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N]
     (h : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = Module.rankAtStalk N p)
     (f : M →ₗ[R] N) : module (R := R) (M := M) →ₗ[R] module (R := R) (M := N) :=
@@ -101,36 +108,35 @@ public noncomputable def map [Module.Finite R M] [Module.Projective R M]
     (submodule (R := R) (M := N)) (map_mem h f)
 
 /-- Determinant maps respect composition. -/
-public theorem map_comp {P : Type*} [AddCommGroup P] [Module R P]
+theorem map_comp {P : Type*} [AddCommGroup P] [Module R P]
     [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N]
     [Module.Finite R P] [Module.Projective R P]
     (hMN : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = Module.rankAtStalk N p)
     (hNP : ∀ p : PrimeSpectrum R, Module.rankAtStalk N p = Module.rankAtStalk P p)
     (f : M →ₗ[R] N) (g : N →ₗ[R] P) :
-    map (M := M) (N := P) (fun p => (hMN p).trans (hNP p)) (g.comp f) =
+    map (M := M) (N := P) (fun p ↦ (hMN p).trans (hNP p)) (g.comp f) =
       (map hNP g).comp (map hMN f) := by
   apply LinearMap.ext
   intro x
   apply Subtype.ext
   change ExteriorAlgebra.map (g.comp f) x.1 =
     ExteriorAlgebra.map g (ExteriorAlgebra.map f x.1)
-  rw [← ExteriorAlgebra.map_comp_map]
-  rfl
+  simp [← ExteriorAlgebra.map_comp_map]
 
 /-- Linearly equivalent finite projective modules have the same rank at every prime. -/
-public theorem rankAtStalk_congr [Module.Finite R M] [Module.Projective R M]
+theorem rankAtStalk_congr [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N)
     (p : PrimeSpectrum R) : Module.rankAtStalk M p = Module.rankAtStalk N p := by
   exact congrFun (Module.rankAtStalk_eq_of_equiv e) p
 
 /-- The determinant map of a linear equivalence is bijective. -/
-public theorem map_bijective [Module.Finite R M] [Module.Projective R M]
+theorem map_bijective [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N) :
     Function.Bijective
-      (map (fun p => rankAtStalk_congr e p) e.toLinearMap) := by
-  let F := map (fun p => rankAtStalk_congr e p) e.toLinearMap
-  let G := map (fun p => (rankAtStalk_congr e p).symm) e.symm.toLinearMap
+      (map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap) := by
+  let F := map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap
+  let G := map (fun p ↦ (rankAtStalk_congr e p).symm) e.symm.toLinearMap
   have hGF (x : module (R := R) (M := M)) : G (F x) = x := by
     apply Subtype.ext
     change ExteriorAlgebra.map e.symm.toLinearMap
@@ -143,19 +149,19 @@ public theorem map_bijective [Module.Finite R M] [Module.Projective R M]
       (ExteriorAlgebra.map e.symm.toLinearMap y.1) = y.1
     rw [← AlgHom.comp_apply, ExteriorAlgebra.map_comp_map]
     simp
-  exact ⟨fun x y h => (hGF x).symm.trans ((congrArg G h).trans (hGF y)),
-    fun y => ⟨G y, hFG y⟩⟩
+  exact ⟨fun x y h ↦ (hGF x).symm.trans ((congrArg G h).trans (hGF y)),
+    fun y ↦ ⟨G y, hFG y⟩⟩
 
 /-- The canonical equivalence of determinant lines induced by an equivalence of finite
 projective modules. -/
-public noncomputable def mapEquiv [Module.Finite R M] [Module.Projective R M]
+noncomputable def mapEquiv [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N] (e : M ≃ₗ[R] N) :
     module (R := R) (M := M) ≃ₗ[R] module (R := R) (M := N) :=
-  LinearEquiv.ofBijective (map (fun p => rankAtStalk_congr e p) e.toLinearMap)
+  LinearEquiv.ofBijective (map (fun p ↦ rankAtStalk_congr e p) e.toLinearMap)
     (map_bijective e)
 
 /-- An endomorphism of an invertible module is scalar multiplication by a unique scalar. -/
-public theorem existsUnique_scalar [Module.Finite R M] [Module.Projective R M]
+theorem existsUnique_scalar [Module.Finite R M] [Module.Projective R M]
     (f : module (R := R) (M := M) →ₗ[R] module (R := R) (M := M)) :
     ∃! r : R, f = r • LinearMap.id := by
   let := invertible (R := R) (M := M)
@@ -174,34 +180,71 @@ public theorem existsUnique_scalar [Module.Finite R M] [Module.Projective R M]
     exact hs.symm.trans (by simpa only [hsmul] using hr.symm)
 
 /-- The scalar determinant of an endomorphism of a finite projective module. -/
-public noncomputable def det [Module.Finite R M] [Module.Projective R M]
+noncomputable def det [Module.Finite R M] [Module.Projective R M]
     (f : M →ₗ[R] M) : R :=
-  Classical.choose (existsUnique_scalar (M := M) (map (fun _ => rfl) f))
+  Classical.choose (existsUnique_scalar (M := M) (map (fun _ ↦ rfl) f))
 
 /-- The determinant line map of an endomorphism is multiplication by its determinant. -/
 private theorem map_eq_det_smul [Module.Finite R M] [Module.Projective R M]
-    (f : M →ₗ[R] M) : map (fun _ => rfl) f = det f • LinearMap.id :=
-  (Classical.choose_spec (existsUnique_scalar (M := M) (map (fun _ => rfl) f))).1
+    (f : M →ₗ[R] M) : map (fun _ ↦ rfl) f = det f • LinearMap.id :=
+  (Classical.choose_spec (existsUnique_scalar (M := M) (map (fun _ ↦ rfl) f))).1
 
 /-- The determinant of a composite is the product of the determinants. -/
-public theorem det_comp [Module.Finite R M] [Module.Projective R M]
+theorem det_comp [Module.Finite R M] [Module.Projective R M]
     (f g : M →ₗ[R] M) : det (g.comp f) = det g * det f := by
-  have hresult : map (fun _ => rfl) (g.comp f) =
+  have hresult : map (fun _ ↦ rfl) (g.comp f) =
       (det g * det f) • LinearMap.id := by
-    rw [map_comp (fun _ => rfl) (fun _ => rfl), map_eq_det_smul f, map_eq_det_smul g]
+    rw [map_comp (fun _ ↦ rfl) (fun _ ↦ rfl), map_eq_det_smul f, map_eq_det_smul g]
     ext x
     simp [mul_smul]
   exact (existsUnique_scalar (M := M) _).unique (map_eq_det_smul _) hresult
 
 /-- On the unique rank stratum of a finite free module, the canonical rank idempotent is one. -/
-public theorem rankIdempotent_eq_one_of_free [Module.Finite R M] [Module.Free R M] :
+theorem rankIdempotent_eq_one_of_free [Module.Finite R M] [Module.Free R M] :
     rankIdempotent (R := R) (M := M) (Module.finrank R M) = 1 := by
   refine rankIdempotent_eq_of_rankLocus_eq (by simp [IsIdempotentElem]) ?_
   ext p
   simp [rankLocus]
 
+/-- The determinant acts on the top exterior power by the usual determinant. -/
+private theorem det_eq_linearMap_det_of_ιMulti [Module.Finite R M] [Module.Projective R M] {n : ℕ}
+    {b : Module.Basis (Fin n) R M} {f : M →ₗ[R] M}
+    (hwdeg : (ExteriorAlgebra.ιMulti R n b) ∈ ⋀[R]^n M)
+    (hw' : ExteriorAlgebra.ιMulti R n (f ∘ b) = det f • ExteriorAlgebra.ιMulti R n b)
+    (hleft : ExteriorAlgebra.ιMulti R n (f ∘ b) ∈ ⋀[R]^n M) :
+    det f = (LinearMap.det : (M →ₗ[R] M) → R) f := by
+  let s : Set.powersetCard (Fin n) n := ⟨Finset.univ, by simp [Set.powersetCard.mem_iff]⟩
+  have hright : det f • ExteriorAlgebra.ιMulti R n b ∈ ⋀[R]^n M :=
+    (Submodule.smul_mem _ _ hwdeg)
+  have heq : (⟨_, hleft⟩ : ⋀[R]^n M) = ⟨_, hright⟩ := Subtype.ext hw'
+  have hcoeff := congrArg (exteriorPower.ιMultiDual R n b s) heq
+  change exteriorPower.ιMultiDual R n b s (exteriorPower.ιMulti R n (f ∘ b)) =
+    exteriorPower.ιMultiDual R n b s (det f • exteriorPower.ιMulti R n b) at hcoeff
+  rw [exteriorPower.ιMultiDual_apply_ιMulti, map_smul,
+    exteriorPower.ιMultiDual_apply_ιMulti] at hcoeff
+  have hs (i : Fin n) : Set.powersetCard.ofFinEmbEquiv.symm s i = i := by
+    change Finset.orderEmbOfFin Finset.univ _ i = i
+    exact (congrFun (Finset.orderEmbOfFin_unique (by simp) (fun _ ↦ Finset.mem_univ _)
+      strictMono_id) i).symm
+  have hmatrix :
+      Matrix.of (fun i j ↦ b.coord (Set.powersetCard.ofFinEmbEquiv.symm s j) (f (b i))) =
+        Matrix.transpose (LinearMap.toMatrix b b f) := by
+    ext i j
+    simp [hs, LinearMap.toMatrix_apply]
+  simp only [Function.comp_apply] at hcoeff
+  rw [hmatrix, Matrix.det_transpose, LinearMap.det_toMatrix] at hcoeff
+  have hident : Matrix.of (fun i j ↦ b.coord
+      (Set.powersetCard.ofFinEmbEquiv.symm s j) (b i)) = 1 := by
+    ext i j
+    by_cases h : i = j
+    · subst j
+      simp [hs]
+    · simp [hs, h]
+  rw [hident, Matrix.det_one, smul_eq_mul, mul_one] at hcoeff
+  exact hcoeff.symm
+
 /-- For a finite free module, the projective determinant agrees with the usual determinant. -/
-public theorem det_eq_linearMap_det_of_basis [Nontrivial R]
+theorem det_eq_linearMap_det_of_basis [Nontrivial R]
     [Module.Finite R M] [Module.Projective R M]
     {n : ℕ} (b : Module.Basis (Fin n) R M) (f : M →ₗ[R] M) :
     det f = LinearMap.det f := by
@@ -222,9 +265,8 @@ public theorem det_eq_linearMap_det_of_basis [Nontrivial R]
     simp
   let x : module (R := R) (M := M) :=
     ⟨w, component_le_submodule (R := R) (M := M) n hwcomp⟩
-  have hmap : map (M := M) (N := M) (fun _ => rfl) f x = det f • x := by
-    rw [map_eq_det_smul f]
-    rfl
+  have hmap : map (M := M) (N := M) (fun _ ↦ rfl) f x = det f • x := by
+    simp [map_eq_det_smul f]
   have hw : ExteriorAlgebra.map f w = det f • w := by
     exact congrArg Subtype.val hmap
   have hw' : ExteriorAlgebra.ιMulti R n (f ∘ b) = det f • ExteriorAlgebra.ιMulti R n b := by
@@ -232,39 +274,11 @@ public theorem det_eq_linearMap_det_of_basis [Nontrivial R]
   let s : Set.powersetCard (Fin n) n := ⟨Finset.univ, by simp⟩
   have hleft : ExteriorAlgebra.ιMulti R n (f ∘ b) ∈ ⋀[R]^n M :=
     ExteriorAlgebra.ιMulti_range R n ⟨f ∘ b, rfl⟩
-  have hright : det f • ExteriorAlgebra.ιMulti R n b ∈ ⋀[R]^n M :=
-    (Submodule.smul_mem _ _ hwdeg)
-  have heq : (⟨_, hleft⟩ : ⋀[R]^n M) = ⟨_, hright⟩ := Subtype.ext hw'
-  have hcoeff := congrArg (exteriorPower.ιMultiDual R n b s) heq
-  change exteriorPower.ιMultiDual R n b s (exteriorPower.ιMulti R n (f ∘ b)) =
-    exteriorPower.ιMultiDual R n b s (det f • exteriorPower.ιMulti R n b) at hcoeff
-  rw [exteriorPower.ιMultiDual_apply_ιMulti, map_smul,
-    exteriorPower.ιMultiDual_apply_ιMulti] at hcoeff
-  have hs (i : Fin n) : Set.powersetCard.ofFinEmbEquiv.symm s i = i := by
-    change Finset.orderEmbOfFin Finset.univ _ i = i
-    symm
-    exact congrFun (Finset.orderEmbOfFin_unique (by simp) (fun _ => Finset.mem_univ _)
-      strictMono_id) i
-  have hmatrix :
-      Matrix.of (fun i j => b.coord (Set.powersetCard.ofFinEmbEquiv.symm s j) (f (b i))) =
-        Matrix.transpose (LinearMap.toMatrix b b f) := by
-    ext i j
-    simp [hs, LinearMap.toMatrix_apply]
-  simp only [Function.comp_apply] at hcoeff
-  rw [hmatrix, Matrix.det_transpose, LinearMap.det_toMatrix] at hcoeff
-  have hident : Matrix.of (fun i j => b.coord
-      (Set.powersetCard.ofFinEmbEquiv.symm s j) (b i)) = 1 := by
-    ext i j
-    by_cases h : i = j
-    · subst j
-      simp [hs]
-    · simp [hs, h]
-  rw [hident, Matrix.det_one, smul_eq_mul, mul_one] at hcoeff
-  exact hcoeff.symm
+  exact det_eq_linearMap_det_of_ιMulti hwdeg hw' hleft
 
 /-- The projective determinant satisfies the Weinstein--Aronszajn identity on finite free
 modules. The chosen bases may have different finite cardinalities. -/
-public theorem det_one_add_comp_comm_of_basis [Nontrivial R]
+theorem det_one_add_comp_comm_of_basis [Nontrivial R]
     [Module.Finite R M] [Module.Projective R M]
     [Module.Finite R N] [Module.Projective R N]
     {m n : ℕ} (bM : Module.Basis (Fin m) R M) (bN : Module.Basis (Fin n) R N)
@@ -276,9 +290,9 @@ public theorem det_one_add_comp_comm_of_basis [Nontrivial R]
   rw [LinearMap.toMatrix_comp bM bN bM, LinearMap.toMatrix_comp bN bM bN]
   exact Matrix.det_one_add_mul_comm (LinearMap.toMatrix bN bM b) (LinearMap.toMatrix bM bN a)
 
-/-- For a finite free module the determinant line is its top exterior power. -/
-@[sga "6 X 6.2" "special case"]
-public theorem submodule_eq_exteriorPower_of_free
+/-- For a finite free module the determinant line is its top exterior power. See also
+[SGA, 6 X 6.2]. -/
+theorem submodule_eq_exteriorPower_of_free
     [Module.Finite R M] [Module.Free R M] :
     submodule (R := R) (M := M) = ⋀[R]^(Module.finrank R M) M := by
   classical

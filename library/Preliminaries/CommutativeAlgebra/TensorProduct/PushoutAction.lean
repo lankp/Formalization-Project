@@ -2,62 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/TensorProduct/PushoutAction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.TensorProduct.BaseChangeCancellation
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The action of `A ⊗_R B` on `M ⊗_R N`, and the cancellation as an `A ⊗_R B`-linear equivalence
+# The action of `A ⊗_R B` on `M ⊗_R N`
 
-Let `A` and `B` be commutative algebras over a commutative ring `R`, let `M` be an `A`-module and
-`N` a `B`-module, and write `T = A ⊗_R B`. The tensor product `M ⊗_R N` carries an action of `T`
-in which `A` acts through `M` and `B` through `N`: `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`. With
-that action, the `R`-linear equivalence `DCAG.TensorProductPushout.cancelBaseChange` is
-`T`-linear.
+Let `M` be a module over the `R`-algebra `A`, `N` a module over the `R`-algebra `B`, and
+`T = A ⊗_R B`. Then `T` acts on `M ⊗_R N` by `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`.
 
 ## Main definitions
 
-* `DCAG.TensorProductPushout.rightModule`: the action of `B` on `M ⊗_R N` through the right
-  factor, `b • (m ⊗ n) = m ⊗ (b • n)`.
-* `DCAG.TensorProductPushout.pushoutModule`: the action of `T = A ⊗_R B` on `M ⊗_R N`, obtained
-  from the commuting `A`- and `B`-actions by `TensorProduct.Algebra.module`.
-* `DCAG.TensorProductPushout.cancelBaseChangePushout`: the cancellation
-  `(T ⊗_A M) ⊗_T (T ⊗_B N) ≃ M ⊗_R N` as a `T`-linear equivalence.
-
-## Main results
-
-* `DCAG.TensorProductPushout.pushoutModule_smul_tmul_tmul`: the compatibility
-  `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`.
-* `DCAG.TensorProductPushout.pushoutModule_algebraMap_apply`: the structure map
-  `B → T` is `b ↦ 1 ⊗ b`.
-* `DCAG.TensorProductPushout.cancelBaseChange_smul` and
-  `DCAG.TensorProductPushout.cancelBaseChange_symm_smul`: `cancelBaseChange` and its inverse
-  commute with the `T`-action.
+* `DCAG.TensorProductPushout.rightModule`: the action of `B` on `M ⊗_R N`.
+* `DCAG.TensorProductPushout.pushoutModule`: the action of `T` on `M ⊗_R N`.
+* `DCAG.TensorProductPushout.cancelBaseChangePushout`: the `T`-linear isomorphism
+  `(T ⊗_A M) ⊗_T (T ⊗_B N) ≃ M ⊗_R N`.
 
 ## Implementation notes
 
-None of the scalar structures used here is a global Mathlib instance, and for a good reason:
-`Algebra.TensorProduct.rightAlgebra` and `TensorProduct.Algebra.module` would make the action of
-`S` on `S ⊗_R S` ambiguous. They are installed with `attribute [local instance]`, and are
-*named* `def`s here so that a consumer can install exactly the same ones.
-
-`DCAG.TensorProductPushout.rightModule` is installed at a low priority. Its statement
-`Module B (M ⊗[R] N)` matches *any* goal `Module ? (? ⊗[?] ?)`; at the default priority it is
-picked for `Module R (M ⊗[R] N)` — where `R` acts through `N` rather than through `M` — and the
-resulting structure, while equal to the canonical one, is not definitionally equal to it, which
-breaks every subsequent `rfl`. At a low priority it is only ever used where nothing else applies,
-which is exactly the `B`-action it is meant to supply.
-
-The `T`-linearity is proved on the inverse map, where the induction is two levels deep
-(`c = a ⊗ b` and `z = m ⊗ n`) because `DCAG.TensorProductPushout.cancelBaseChange_symm_tmul`
-evaluates the inverse on a pure tensor of `M ⊗_R N`; proving it on the forward map directly would
-need a six-level induction through `(T ⊗_A M) ⊗_T (T ⊗_B N)`. The forward statement is then
-obtained by transporting along the equivalence, and the `T`-linear equivalence is assembled by
-replacing the `map_smul'` field, so no `Module` instance is ever rewritten and the kernel sees no
-`Eq.mpr`.
+The actions are local instances, since they would give two actions of `S` on `S ⊗_R S`. The instance
+`rightModule` has low priority: it also matches the action of `R` on `M ⊗_R N`, to which it is not
+equal by definition.
 -/
 
 @[expose] public noncomputable section
@@ -123,10 +93,7 @@ attribute [local instance] smulCommClass_right
 
 /-! ### The action of `A ⊗_R B` on `M ⊗_R N` -/
 
-/-- The action of `A ⊗[R] B` on `M ⊗[R] N`, with `A` acting through the left factor and `B`
-through the right factor: `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`. It is
-`TensorProduct.Algebra.module` for the commuting actions `TensorProduct.leftModule` and
-`DCAG.TensorProductPushout.rightModule`. -/
+/-- The action of `A ⊗[R] B` on `M ⊗[R] N` given by `(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`. -/
 @[instance_reducible, ega "III 6.4.1" "special case"]
 def pushoutModule : Module (A ⊗[R] B) (M ⊗[R] N) :=
   TensorProduct.Algebra.module
@@ -155,7 +122,7 @@ theorem pushoutModule_algebraMap_apply (b : B) :
 /-- The `B`-action on `M ⊗[R] N` is the restriction of the `A ⊗[R] B`-action along
 `b ↦ 1 ⊗ b`. -/
 theorem pushoutModule_isScalarTower : IsScalarTower B (A ⊗[R] B) (M ⊗[R] N) :=
-  IsScalarTower.of_algebraMap_smul fun b x => by
+  IsScalarTower.of_algebraMap_smul fun b x ↦ by
     rw [pushoutModule_algebraMap_apply (A := A), pushoutModule_smul_apply, one_smul]
 
 attribute [local instance] pushoutModule_isScalarTower
@@ -194,15 +161,7 @@ theorem cancelBaseChange_smul (c : A ⊗[R] B)
 
 variable (M N)
 
-/-- **Cancelling both base changes to `A ⊗_R B`, `A ⊗_R B`-linearly.** For commutative
-`R`-algebras `A` and `B`, an `A`-module `M` and a `B`-module `N`, the tensor product over
-`T = A ⊗_R B` of the base changes of `M` and of `N` to `T` is the tensor product of `M` and `N`
-over `R`, as `T`-modules — `T` acting on `M ⊗_R N` by
-`(a ⊗ b) • (m ⊗ n) = (a • m) ⊗ (b • n)`.
-
-This is `DCAG.TensorProductPushout.cancelBaseChange`, which is stated `R`-linearly, with its
-`map_smul'` field replaced; so the underlying function, its inverse, and all of its computation
-rules are unchanged. -/
+/-- The isomorphism `cancelBaseChange` as an `A ⊗[R] B`-linear map. -/
 def cancelBaseChangePushout :
     ((A ⊗[R] B) ⊗[A] M) ⊗[A ⊗[R] B] ((A ⊗[R] B) ⊗[B] N) ≃ₗ[A ⊗[R] B] M ⊗[R] N :=
   { cancelBaseChange R A B M N with map_smul' := cancelBaseChange_smul R A B }
@@ -229,5 +188,3 @@ theorem cancelBaseChangePushout_one_tmul (m : M) (n : N) :
   cancelBaseChange_one_tmul R A B m n
 
 end DCAG.TensorProductPushout
-
-end

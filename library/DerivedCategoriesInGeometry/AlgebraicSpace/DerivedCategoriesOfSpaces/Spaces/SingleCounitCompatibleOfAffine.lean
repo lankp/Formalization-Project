@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SingleCounitCompatibleOfAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -10,33 +10,23 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleToposPushforwardSingleUnit
 
 /-!
-# The derived counit against a map into an affine direct image, in degree zero: the proof
-
-For an affine morphism `f : X ⟶ Y` of algebraic spaces, a quasi-coherent `𝒪_X`-module `M` and a
-map `a : G ⟶ f_*M` whose transpose `f^*G ⟶ M` is an isomorphism, the map
-`Lf^*(G[0]) ⟶ Lf^*((f_*M)[0]) ≅ Lf^*Rf_*(M[0]) ⟶ M[0]` is the comparison
-`Lf^*(G[0]) ⟶ (f^*G)[0]` followed by an isomorphism (Stacks 0FPI in degree `0`). This is
-`AlgebraicGeometry.Space.SingleCounitCompatible`, proved here as
-`AlgebraicGeometry.Space.singleCounitCompatible`.
+# The counit of derived pullback and direct image for modules and affine morphisms
 
 ## Main results
 
 * `DCAG.DerivedSingleCounit.exists_single_counit_comparison_of_singleUnit`: the statement for
-  abstract data. The canonical map `(f_*M)[0] ⟶ Rf_*(M[0])` is given as a morphism `x`,
-  with a formula expressing it through `DCAG.DerivedFunctor.singleUnit` of a second
-  direct image `F = w`.
-* `AlgebraicGeometry.Space.singleCounitCompatible`: the statement for an affine morphism of
-  algebraic spaces.
+  abstract functors.
+* `AlgebraicGeometry.Space.singleCounitCompatible`: the condition `SingleCounitCompatible` holds for
+  affine morphisms.
 
 ## Implementation notes
 
-The statement of `AlgebraicGeometry.Space.SingleCounitCompatible` mixes the site and the topos
-spellings of the module categories. The abstract lemma is applied with the morphism `x` of
-that statement as it stands. Its formula is proved factor by factor. The site map
-`AlgebraicGeometry.Space.modulePushforwardSingleToDerived` is rewritten into the topos map
-`AlgebraicGeometry.Space.smallEtaleToposPushforwardSingleUnit` by `NatTrans.congr_app` of a
-comparison of natural transformations, at the module `M` shared by both sides. This keeps every
-identification between the two spellings at the level of natural transformations.
+The two spellings of the categories of modules are compared by natural transformations. Comparing
+the components of differently spelled terms is much slower.
+
+## References
+
+* [Stacks Project, Tag 0FPI](https://stacks.math.columbia.edu/tag/0FPI)
 -/
 
 @[expose] public noncomputable section
@@ -50,11 +40,8 @@ namespace DCAG.DerivedSingleCounit
 variable {A Bc : Type*} [Category A] [Abelian A] [HasDerivedCategory A]
   [Category Bc] [Abelian Bc] [HasDerivedCategory Bc]
 
-/-- **`DCAG.DerivedSingleCounit.exists_single_counit_comparison` with the canonical map given
-through `DCAG.DerivedFunctor.singleUnit`.** The composite `a[0] ≫ (canonical map)` is a
-morphism `x = φ₁ ≫ φ₂ ≫ φ₃`. Here `φ₁` is `a[0]`, `φ₂` the identification
-`(w M)[0] ≅ (F M)[0]` along `F = w`, and `φ₃` the unit `(F M)[0] ⟶ R(M[0])` of `R` as a right
-derived functor of `F`. -/
+/-- The theorem `DCAG.DerivedSingleCounit.exists_single_counit_comparison`, with the map `(w M)[0] ⟶
+R(M[0])` given by `DCAG.DerivedFunctor.singleUnit` of a functor `F` equal to `w`. -/
 theorem exists_single_counit_comparison_of_singleUnit (F w : A ⥤ Bc) [F.Additive] [w.Additive]
     (hF : F = w) (P mp : Bc ⥤ A) (hP : P.Additive) (hmp : mp.Additive) (adjT : P ⊣ F)
     (adjM : mp ⊣ w) (L : DerivedCategory Bc ⥤ DerivedCategory A)
@@ -63,7 +50,8 @@ theorem exists_single_counit_comparison_of_singleUnit (F w : A ⥤ Bc) [F.Additi
     (cmp : DerivedCategory.Qh ⋙ L ⟶ P.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
     (h0 : ∀ K, L.map (u.app K) ≫ adjD.counit.app (DerivedCategory.Qh.obj K) =
       cmp.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
-        DerivedCategory.Qh.map ((adjT.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app K))
+        DerivedCategory.Qh.map
+          ((adjT.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app K))
     {G : Bc} {M : A} (a : G ⟶ w.obj M) (ha : IsIso ((adjM.homEquiv _ _).symm a))
     (i₁ : (DerivedCategory.singleFunctor Bc 0).obj G ⟶ (DerivedCategory.singleFunctor Bc 0).obj G)
     (hi₁ : i₁ = 𝟙 _)
@@ -105,15 +93,12 @@ end DCAG.DerivedSingleCounit
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-  AlgebraicGeometry.Space.modules_abelian
+attribute [-instance] AlgebraicGeometry.Space.modules_abelian
 attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
-/-- `a[0]` in the site spelling, read through `AlgebraicGeometry.Space.spaceToToposDerived`, is
-`a[0]` in the topos spelling. -/
+/-- The functor `spaceToToposDerived` maps `a[0]` to `a[0]`. -/
 theorem spaceToToposDerived_map_spaceDerivedSingle (Y : AlgebraicSpaces B S hS)
     {G G' : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ G') :
     (spaceToToposDerived Y).map ((spaceDerivedSingle B S hS Y 0).map a) =
@@ -121,19 +106,17 @@ theorem spaceToToposDerived_map_spaceDerivedSingle (Y : AlgebraicSpaces B S hS)
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) 0).map a :=
   rfl
 
-/-- **Stacks 0FPI in degree `0` for an affine morphism of algebraic spaces**: for an affine
-`f : X ⟶ Y`, a quasi-coherent `𝒪_X`-module `M` and a map `a : G ⟶ f_*M` whose transpose
-`f^*G ⟶ M` is an isomorphism, `AlgebraicGeometry.Space.SingleCounitCompatible` holds: the map
-`Lf^*(G[0]) ⟶ Lf^*((f_*M)[0]) ≅ Lf^*Rf_*(M[0]) ⟶ M[0]` is the comparison
-`Lf^*(G[0]) ⟶ (f^*G)[0]` followed by an isomorphism. -/
-theorem singleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ (modulePushforward B S hS f).obj M)
-    (ha : IsIso (((modulePullbackAdjunction B S hS f).homEquiv _ _).symm a)) :
-    SingleCounitCompatible f hf M hM a := by
-  have e₀ : (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS f hf M hM).inv =
-      (modulePushforwardSingleToDerived B S hS f).app M := rfl
-  have e₁ : modulePushforwardSingleToDerived B S hS f =
+/-- A functor maps `a ≫ b ≫ c` to the composite of the images. The composite `b ≫ c` is given as a
+map `t` equal to it. -/
+private theorem map_comp_of_eq_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {W X Y Z : C} (a : W ⟶ X) {b : X ⟶ Y} {c : Y ⟶ Z} {t : X ⟶ Z} (h : t = b ≫ c) :
+    F.map (a ≫ t) = F.map a ≫ F.map b ≫ F.map c := by
+  rw [h, F.map_comp, F.map_comp]
+
+/-- The map `(f_* M)[0] ⟶ Rf_* (M[0])` is the map `DCAG.DerivedFunctor.singleUnit` of the direct
+image of modules on the small étale topoi. -/
+private theorem modulePushforwardSingleToDerived_eq_singleUnit (f : X ⟶ Y) :
+    modulePushforwardSingleToDerived B S hS f =
       (Functor.isoWhiskerRight
         (@eqToIso (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) ⥤
           SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) _ _ _
@@ -157,13 +140,23 @@ theorem singleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
             (smallEtaleRingedToposHom B S hS f)).totalRightDerivedUnit DerivedCategory.Qh
               (DCAG.Cohomology.DerivedPushforward.sourceQuasiIso
                 (smallEtaleRingedTopos B S hS X))) :=
-    (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS f _ _).trans
-      (DCAG.DerivedFunctor.singleUnit_eqToHom_comp _ _
-        (hw₁ := modulePushforward_additive B S hS f)
-        (hw₂ := (RingedToposHom.pullbackAdjPushforwardModules
-          (smallEtaleRingedToposHom B S hS f)).right_adjoint_additive)
-        (pushforwardModules_eq_modulePushforward B S hS f) _ _ _)
-  have e₂ := (NatTrans.congr_app e₁ M).trans (NatTrans.comp_app _ _ M)
+  (modulePushforwardSingleToRightDerived_eq_singleUnit B S hS f _ _).trans
+    (DCAG.DerivedFunctor.singleUnit_eqToHom_comp _ _
+      (hw₁ := modulePushforward_additive B S hS f)
+      (hw₂ := (RingedToposHom.pullbackAdjPushforwardModules
+        (smallEtaleRingedToposHom B S hS f)).right_adjoint_additive)
+      (pushforwardModules_eq_modulePushforward B S hS f) _ _ _)
+
+/-- Let `f : X ⟶ Y` be affine, `M` a quasi-coherent `𝒪_X`-module and `a : G ⟶ f_* M` a map whose
+adjoint `f^* G ⟶ M` is an isomorphism. The composite `Lf^* G ⟶ Lf^* f_* M ≅ Lf^* Rf_* M ⟶ M` is the
+map `Lf^* G ⟶ f^* G` followed by an isomorphism. -/
+theorem singleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
+    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    {G : Modules.{u, u} B S hS Y.1 Y.2} (a : G ⟶ (modulePushforward B S hS f).obj M)
+    (ha : IsIso (((modulePullbackAdjunction B S hS f).homEquiv _ _).symm a)) :
+    SingleCounitCompatible f hf M hM a := by
+  have e := (NatTrans.congr_app (modulePushforwardSingleToDerived_eq_singleUnit f) M).trans
+    (NatTrans.comp_app _ _ M)
   unfold SingleCounitCompatible
   refine Exists.elim (@DCAG.DerivedSingleCounit.exists_single_counit_comparison_of_singleUnit
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
@@ -188,9 +181,7 @@ theorem singleCounitCompatible (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
     (derivedPushforwardSpaceToToposIso_hom_app f _)
     ((spaceToToposDerived Y).map ((spaceDerivedSingle B S hS Y 0).map a ≫
       (derivedModulePushforwardSingleIsoOfIsAffineHom B S hS f hf M hM).inv)) _ _ _
-    ((congrArg (fun t => (spaceToToposDerived Y).map ((spaceDerivedSingle B S hS Y 0).map a ≫ t))
-        (e₀.trans e₂)).trans (((spaceToToposDerived Y).map_comp _ _).trans
-          (congrArg (_ ≫ ·) ((spaceToToposDerived Y).map_comp _ _))))
+    (map_comp_of_eq_comp (spaceToToposDerived Y) ((spaceDerivedSingle B S hS Y 0).map a) e)
     (spaceToToposDerived_map_spaceDerivedSingle Y a)
     (spaceToToposDerived_map Y _) (spaceToToposDerived_map Y _))
     (fun v hv => ⟨v, hv⟩)

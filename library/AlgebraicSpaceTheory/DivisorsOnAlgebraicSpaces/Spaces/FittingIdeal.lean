@@ -2,55 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FittingIdeal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Fitting ideals of modules on an algebraic space
 
-The `r`-th *Fitting ideal sheaf* of an `𝒪_F`-module on an algebraic space `F` is the smallest
-sheaf of ideals of `𝒪_F` whose sections over every affine étale chart contain the
-module-theoretic Fitting ideal of the sections of the module over that chart.
+The `r`-th Fitting ideal sheaf of an `𝒪_F`-module on an algebraic space `F` is the smallest sheaf of
+ideals of `𝒪_F` whose sections over every affine étale chart contain the Fitting ideal of the
+sections of the module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.fittingIdealOnChart` is the module-theoretic Fitting ideal of the
-  sections of an `𝒪_F`-module over one étale chart.
-* `AlgebraicGeometry.Space.fittingIdeal` is the Fitting ideal sheaf: the infimum of all sheaf
-  submodules of `𝒪_F` whose sections contain the chartwise Fitting ideals on affine charts.
+* `AlgebraicGeometry.Space.chartRing` is the commutative ring `𝒪_F(U)` for an étale chart `U`.
+* `AlgebraicGeometry.Space.fittingIdealOnChart` is the Fitting ideal of the sections over one chart.
+* `AlgebraicGeometry.Space.fittingIdeal` is the Fitting ideal sheaf.
 
 ## Main results
 
-* `SheafOfModules.Submodule.mem_sInf_obj` computes membership in an infimum of sheaf
-  submodules sectionwise.
 * `AlgebraicGeometry.Space.fittingIdeal_le` and
-  `AlgebraicGeometry.Space.mem_fittingIdeal_of_mem_fittingIdealOnChart` are the two halves of
-  the universal property of the Fitting ideal sheaf: it is contained in every sheaf submodule
-  containing the chartwise Fitting ideals, and it contains each of them.
+  `AlgebraicGeometry.Space.mem_fittingIdeal_of_mem_fittingIdealOnChart`: the universal property of
+  the Fitting ideal sheaf.
 
 ## Implementation notes
 
-A sheaf of ideals of `𝒪_F` is a `SheafOfModules.Submodule` of the unit module
-`SheafOfModules.unit` of the structure sheaf; `SheafOfModules.Submodule` is a complete lattice
-whose infima are computed sectionwise, which is what makes the generated ideal sheaf a genuine
-construction rather than a choice.
-
-The chartwise ideal is only defined once the sections of the module over the chart are a finite
-module over the sections of the structure sheaf, so the defining condition of the generated
-ideal sheaf is guarded by a `dite` on that hypothesis; `AlgebraicGeometry.Space.fittingIdeal_le`
-and `AlgebraicGeometry.Space.mem_fittingIdeal_iff` state the condition in the equivalent
-unguarded form, which is what consumers should use.
-
-The structure sheaf of the small étale ringed site is `RingCat`-valued, so the commutativity
-needed to speak of an `Ideal` is recovered by `change`-ing to the `CommRingCat`-valued
-`AlgebraicGeometry.Space.structureSheaf` it is built from; the two are the same ring.
+`AlgebraicGeometry.Space.fittingIdeal` is an infimum in the complete lattice of sheaf submodules.
+The Fitting ideal over a chart is defined only if the sections over the chart are a finite module,
+so the condition in the infimum is a `dite`.
 
 ## References
 
@@ -68,12 +55,10 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-! ### Sections of an infimum of sheaf submodules -/
-
 namespace Submodule
 
-/-- An infimum of submodules of a sheaf of modules is computed sectionwise: a section lies in
-it exactly when it lies in each member. -/
+/-- A section lies in an infimum of submodules of a sheaf of modules if and only if it lies in each
+of them. -/
 theorem mem_sInf_obj {M : SheafOfModules.{m} R} (s : Set M.Submodule) (X : Cᵒᵖ)
     (x : M.val.obj X) :
     x ∈ (sInf s).toSubmodule.obj X ↔ ∀ N ∈ s, x ∈ N.toSubmodule.obj X := by
@@ -88,53 +73,33 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
+/-! ### The ring of sections over a chart -/
+
+/-- The ring `𝒪_F(U)` of sections of the structure sheaf over an étale chart `U` of `F`. -/
+noncomputable abbrev chartRing (U : SmallEtale B S hS F) : Type u :=
+  ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U)
+
+/-- The ring `𝒪_F(U)` is commutative. Its `Ring` structure is that of the structure sheaf, over
+which the sections of an `𝒪_F`-module are modules. -/
+noncomputable instance instCommRingChartRing (U : SmallEtale B S hS F) :
+    CommRing (chartRing B S hS F hF U) :=
+  letI r : Ring (chartRing B S hS F hF U) := inferInstance
+  { r with mul_comm := fun a b ↦ mul_comm (G := (structureSheaf B S hS F hF).obj.obj (op U)) a b }
+
 /-! ### The Fitting ideal on one chart -/
 
-/-- The module-theoretic Fitting ideal of the sections of an `𝒪_F`-module over an étale chart
-of `F`, as an ideal of the sections of the structure sheaf over that chart.
-
-The ring is the `RingCat`-valued structure sheaf of the small étale ringed site; it is
-commutative because it is the `CommRingCat`-valued `AlgebraicGeometry.Space.structureSheaf`
-with its commutativity forgotten. -/
+/-- The `r`-th Fitting ideal of the sections of an `𝒪_F`-module over an étale chart `U`, an ideal of
+`𝒪_F(U)`. -/
 noncomputable def fittingIdealOnChart
     (G : Modules.{u, m} B S hS F hF) (r : ℕ) (U : SmallEtale B S hS F)
-    [Module.Finite
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U))] :
-    Ideal (((DCAG.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U)) := by
-  let moduleInst : Module
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U)) := inferInstance
-  let finiteInst : Module.Finite
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U)) := inferInstance
-  letI : CommRing
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U)) := by
-    change CommRing ((structureSheaf B S hS F hF).obj.obj (op U))
-    infer_instance
-  letI : Module
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U)) := moduleInst
-  letI : Module.Finite
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U)) := finiteInst
-  exact _root_.fittingIdeal (M := G.val.obj (op U)) (r : ℤ)
+    [Module.Finite (chartRing B S hS F hF U) (G.val.obj (op U))] :
+    Ideal (chartRing B S hS F hF U) :=
+  Module.fittingIdeal (M := G.val.obj (op U)) (r : ℤ)
 
 /-! ### The Fitting ideal sheaf -/
 
-/-- The `r`-th Fitting ideal sheaf of an `𝒪_F`-module: the smallest sheaf submodule of `𝒪_F`
-whose sections over every affine étale chart contain the chartwise Fitting ideal.
-
-It is the infimum of all such sheaf submodules, so it is a construction and not a choice; its
-universal property is `AlgebraicGeometry.Space.fittingIdeal_le` together with
-`AlgebraicGeometry.Space.mem_fittingIdeal_of_mem_fittingIdealOnChart`. -/
+/-- The `r`-th Fitting ideal sheaf of an `𝒪_F`-module: the smallest sheaf submodule of `𝒪_F` whose
+sections over every affine étale chart contain the Fitting ideal of the sections of the module. -/
 noncomputable def fittingIdeal (G : Modules.{u, m} B S hS F hF) (r : ℕ) :
     (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -142,56 +107,43 @@ noncomputable def fittingIdeal (G : Modules.{u, m} B S hS F hF) (r : ℕ) :
   classical
   exact sInf { I | ∀ U : SmallEtale B S hS F,
     IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U) →
-    ∀ a, (if h : Module.Finite
-        (((DCAG.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-        (G.val.obj (op U)) then
+    ∀ a, (if h : Module.Finite (chartRing B S hS F hF U) (G.val.obj (op U)) then
         letI := h
         a ∈ fittingIdealOnChart B S hS F hF G r U
       else False) → a ∈ I.toSubmodule.obj (op U) }
 
 variable {B S hS F hF}
 
-/-- The Fitting ideal sheaf is contained in every sheaf submodule of `𝒪_F` whose sections over
-each affine étale chart contain the chartwise Fitting ideal. -/
+/-- The Fitting ideal sheaf is contained in every sheaf submodule of `𝒪_F` whose sections over each
+affine étale chart contain the Fitting ideal on that chart. -/
 theorem fittingIdeal_le (G : Modules.{u, m} B S hS F hF) (r : ℕ)
     {I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule}
     (hI : ∀ V : SmallEtale B S hS F,
       IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj V) →
-      ∀ (b : ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op V))
-        (_ : Module.Finite
-          (((DCAG.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op V))
-          (G.val.obj (op V))),
+      ∀ (b : chartRing B S hS F hF V)
+        (_ : Module.Finite (chartRing B S hS F hF V) (G.val.obj (op V))),
         b ∈ fittingIdealOnChart B S hS F hF G r V → b ∈ I.toSubmodule.obj (op V)) :
     fittingIdeal B S hS F hF G r ≤ I := by
-  refine sInf_le ?_
-  intro V hV b hb
+  refine sInf_le fun V hV b hb ↦ ?_
   split at hb
-  next finiteSections => exact hI V hV b finiteSections hb
-  next notFiniteSections => exact hb.elim
+  · exact hI V hV b ‹_› hb
+  · exact hb.elim
 
-/-- Every section of the chartwise Fitting ideal over an affine étale chart is a section of the
-Fitting ideal sheaf over that chart. -/
+/-- The Fitting ideal on an affine étale chart is contained in the sections of the Fitting ideal
+sheaf over that chart. -/
 theorem mem_fittingIdeal_of_mem_fittingIdealOnChart (G : Modules.{u, m} B S hS F hF) (r : ℕ)
     (U : SmallEtale B S hS F)
     (hU : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U))
-    [Module.Finite
-      (((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
-      (G.val.obj (op U))]
-    (a : ((DCAG.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS F hF).O)).obj.obj (op U))
+    [Module.Finite (chartRing B S hS F hF U) (G.val.obj (op U))]
+    (a : chartRing B S hS F hF U)
     (ha : a ∈ fittingIdealOnChart B S hS F hF G r U) :
     a ∈ (fittingIdeal B S hS F hF G r).toSubmodule.obj (op U) := by
   classical
   refine (SheafOfModules.Submodule.mem_sInf_obj
     (M := SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O))) _ (op U) a).mpr ?_
-  intro I hI
+        (smallEtaleRingedSite B S hS F hF).O))) _ (op U) a).mpr fun I hI ↦ ?_
   exact hI U hU a (by simpa using ⟨‹_›, ha⟩)
 
 end AlgebraicGeometry.Space

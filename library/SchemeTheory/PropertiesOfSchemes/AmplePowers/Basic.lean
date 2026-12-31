@@ -2,99 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmplePowers/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.AmplePowers.ModuleStalk
 public import Mathlib.AlgebraicGeometry.AffineScheme
+public import Preliminaries.SheavesOfModules.AmplePowers.ModuleStalk
 
 /-!
-# Ample invertible sheaves
+# The nonvanishing locus of a section, and ampleness for a family of powers
 
-Stacks Tag 01PS defines an invertible `𝒪_X`-module `L` on a scheme `X` to be *ample* when
-
-1. `X` is quasi-compact, and
-2. for every `x ∈ X` there are `n ≥ 1` and `s ∈ Γ(X, L^{⊗ n})` with `x ∈ X_s` and `X_s` affine,
-
-where `X_s = {x ∈ X ∣ s ∉ 𝔪_x L_x}` is the nonvanishing locus of the global section `s`, open by
-Stacks Tag 01CY.
-
-This file defines `X_s` for an arbitrary `𝒪_X`-module (`DCAG.Ample.nonvanishingLocus`),
-develops its API, and defines ampleness (`DCAG.Ample.IsAmpleForPowers`).
+An invertible module `L` on a scheme `X` is ample ([Stacks, Tag 01PS]) if `X` is quasi-compact and
+every point lies in an affine open `X_s = {x ∈ X ∣ s ∉ 𝔪_x L_x}`, for a global section `s` of a
+power `L^{⊗ n}` with `n ≥ 1`. Here `X_s` is defined for every module, and ampleness for every family
+of modules indexed by the integers.
 
 ## Main definitions
 
-* `DCAG.Ample.nonvanishingLocus M s`: the set `X_s` of points where the germ of the global
-  section `s` of `M` avoids `𝔪_x M_x`.
-* `DCAG.Ample.IsAmpleForPowers X pow`: ampleness, condition (1) and (2) above, read off a
-  family `pow : ℤ → X.Modules` of tensor powers.
+* `DCAG.Ample.nonvanishingLocus M s`: the set `X_s`.
+* `DCAG.Ample.IsAmpleForPowers X pow`: ampleness, for the family `pow : ℤ → X.Modules`.
 
 ## Main results
 
-* `DCAG.Ample.nonvanishingLocus_smul`:
-  `X_{r · s} = X.basicOpen r ∩ X_s` for `r` a global section of the structure sheaf. This is the
-  Stacks remark `X_s ∩ X_{s'} = X_{s s'}` preceding Tag 01PS, in the case `s' ∈ Γ(X, 𝒪_X)`.
-* `DCAG.Ample.nonvanishingLocus_congr`: `X_s` is unchanged by transporting `s` along an
-  isomorphism of `𝒪_X`-modules.
-
-## Design choices, and how this differs from the Stacks statement
-
-Four decisions were forced, and each is a deliberate departure in *spelling* only. A direct
-transcription of Tag 01PS reads `IsAmple (X : Scheme) (L : X.Modules) [IsInvertible … L]`; the
-differences are:
-
-**1. The tensor powers are a parameter, not a construction.** Ampleness quantifies over
-`Γ(X, L^{⊗ n})`, so it needs the integer tensor powers of `L`, which are Stacks Tag 01CU and are
-being built elsewhere in this repository (`AlgebraicGeometry.SheafOfModules.tensorPow` in
-`library/Preliminaries/SheavesOfModules/TensorPowers/Basic.lean`). Rather than duplicate that
-construction, `IsAmpleForPowers X pow` takes the family `pow : ℤ → X.Modules` as an explicit
-argument. `tensorPow` has exactly this shape once its base sheaf is written as
-`DCAG.SheafInternalHom.structureSheaf_eq_ringCatSheaf` allows, so the intended instantiation is
-a one-liner, and `isAmpleForPowers_congr` shows nothing depends on which construction of the
-powers is used. The hazard of an explicit parameter is that it can be instantiated with a family
-that is *not* the tensor powers, in which case `IsAmpleForPowers` says something else; this is
-the price of not duplicating Tag 01CU, and `isAmpleForPowers_congr` is the mitigation.
-
-**2. Global sections are `Γ(M, ⊤)`, not the categorical `M.sections`.** The direct transcription
-uses `SheafOfModules.sections`, a compatible family of sections over every open, and evaluates it at
-`⊤`. For a *sheaf* the two are equivalent, and `Γ(M, ⊤)` is literally the `Γ(X, L)` of the source.
-A consumer holding `s : M.sections` passes `s.eval (Opposite.op ⊤)`.
-
-**3. The affine open is produced existentially instead of by `Opens`-packaging a sorried
-openness theorem.** The direct transcription writes
-`x ∈ nonvanishingOpen X L s ∧ IsAffineOpen (nonvanishingOpen
-X L s)`, where `nonvanishingOpen` is `X_s` bundled with the openness theorem of Tag 01CY. That
-theorem is not available in the library: it needs an invertible module to be locally free
-of rank one, which is clause 2 of Tag 0B8M, and the library's form of that clause
-(`DCAG.InvertibleRankOne.exists_trivialization_of_tensorLeft`) is hypothesised on invertibility
-of the *presheaf* tensor functor, a different hypothesis from
-`AlgebraicGeometry.SheafOfModules.IsInvertible`. So condition (2) is phrased as
-`∃ U : X.Opens, ↑U = X_s ∧ x ∈ U ∧ IsAffineOpen U`. This is not a weakening: `U` is forced to be
-`X_s` by the first conjunct, so the condition *implies* that `X_s` is open, and
-`isAmpleForPowers_iff_isOpen` proves — with no hypothesis — that the result is equivalent to the
-transcription's literal shape.
-
-**4. No invertibility hypothesis.** The direct transcription carries `[IsInvertible … L]` because
-`nonvanishingOpen` cannot be written without it. `nonvanishingLocus` needs no such hypothesis, so
-none appears here. This is strictly more general and loses nothing: as in the source, the
-predicate is only the Stacks notion of ampleness when applied to the tensor powers of an
-invertible module, and a consumer that wants to record invertibility states it alongside.
-
-## Implementation notes
-
-`nonvanishingLocus` is stated with `TopCat.Presheaf.Γgerm`, as in the direct transcription. The
-module structure on the stalk, and the submodule `𝔪_x M_x`, come from
-`library/Preliminaries/SheavesOfModules/AmplePowers/ModuleStalk.lean`, whose `scoped instance` must
-be in
-scope to *unfold* the definition — hence the `open DCAG.ModuleStalk` below. Statements that
-only mention `nonvanishingLocus` as a black box, as every result in the ampleness section does,
-do not need it.
-
-The arithmetic of `nonvanishingLocus_smul` lives entirely in
-`DCAG.ModuleStalk.smul_mem_maximalSmul_iff`; here it is only combined with
-`AlgebraicGeometry.Scheme.mem_basicOpen_top`, which is Mathlib's identification of the basic open
-of a global section with the locus where its germ is a unit.
+* `DCAG.Ample.nonvanishingLocus_smul`: `X_{r · s} = X.basicOpen r ∩ X_s` for `r ∈ Γ(X, 𝒪_X)`.
+* `DCAG.Ample.nonvanishingLocus_congr`: `X_s` is invariant under isomorphisms of modules.
 
 ## References
 
@@ -102,22 +34,6 @@ of a global section with the locus where its germ is a unit.
 * [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [EGA II, Definition 4.5.3]
-
-## What is not done
-
-Openness of `X_s` (Stacks Tag 01CY) is not proved here; see design choice 3. It is proved in
-`../NonvanishingOpen/Basic.lean`, as `DCAG.NonvanishingOpen.isOpen_nonvanishingLocus`. The remark
-`X_s ∩ X_{s'} = X_{s ⊗ s'}` is proved only in the case where `s'` is a section of the structure
-sheaf, because the general case is a statement about the tensor product of two modules and so
-belongs with Tag 01CU. Nothing downstream of Tag 01PS is proved here: not Tag 01PT (`L` is ample
-iff `L^{⊗ n}` is), not Tag 01Q2 (a positive twist is ample on a quasi-compact open of `Proj`), not
-Tag 01Q3 (the ten equivalent characterisations), not Tag 01QE (`X` is quasi-affine iff `𝒪_X` is
-ample). Of those, Tag 01Q2 is proved elsewhere in the repository, as
-`DCAG.AlgebraicGeometry.ProjAmpleTwist.exists_isAmple_pullback_twistingSheaf`, and so are Tags
-01PT and 01QE; Tag 01Q3 is not proved anywhere. Getting Tag 01QE out of the material of this file
-would instead need the stalk of the structure sheaf *as an abelian group* identified with `𝒪_{X,x}`
-*as a ring*, so that `X_r` for `r ∈ Γ(X, 𝒪_X)` could be computed to be `X.basicOpen r`;
-`nonvanishingLocus_smul` is the half of that computation which does not need the identification.
 -/
 
 @[expose] public section
@@ -132,9 +48,8 @@ variable {X : Scheme.{u}} {M N : X.Modules}
 
 /-! ### The nonvanishing locus of a global section -/
 
-/-- The nonvanishing locus `X_s` of a global section `s` of an `𝒪_X`-module `M`: the points at
-which the germ of `s` is not in `𝔪_x M_x`. For `M` invertible this is the open set of Stacks
-Tag 01CY, on which `s` trivialises `M`; openness is not proved here. -/
+/-- The nonvanishing locus `X_s` of a global section `s` of a module `M`: the points at which the
+germ of `s` is not in `𝔪_x M_x`. -/
 noncomputable def nonvanishingLocus (M : X.Modules) (s : Γ(M, ⊤)) : Set X :=
   {x | (M.presheaf.Γgerm x).hom s ∉ maximalSmul M x}
 
@@ -153,7 +68,7 @@ theorem mem_nonvanishingLocus_iff (M : X.Modules) (s : Γ(M, ⊤)) (x : X) :
 /-- A section whose germ at `x` vanishes does not belong to its own nonvanishing locus. -/
 theorem Γgerm_ne_zero_of_mem_nonvanishingLocus {M : X.Modules} {s : Γ(M, ⊤)} {x : X}
     (hx : x ∈ nonvanishingLocus M s) : (M.presheaf.Γgerm x).hom s ≠ 0 :=
-  fun h => hx (h ▸ Submodule.zero_mem _)
+  fun h ↦ hx (h ▸ Submodule.zero_mem _)
 
 /-- A sum of sections can only fail to vanish where one of the summands does. -/
 theorem nonvanishingLocus_add_subset (M : X.Modules) (s t : Γ(M, ⊤)) :
@@ -163,9 +78,8 @@ theorem nonvanishingLocus_add_subset (M : X.Modules) (s t : Γ(M, ⊤)) :
   simp only [Set.mem_union, not_or, mem_nonvanishingLocus_iff, not_not] at hc
   exact hx (map_add (M.presheaf.Γgerm x).hom s t ▸ Submodule.add_mem _ hc.1 hc.2)
 
-/-- **The Stacks remark `X_s ∩ X_{s'} = X_{s s'}`, for `s'` a section of the structure sheaf.**
-Scaling a section by `r ∈ Γ(X, 𝒪_X)` intersects its nonvanishing locus with the basic open of
-`r`. -/
+/-- For `r ∈ Γ(X, 𝒪_X)`, the nonvanishing locus of `r • s` is the intersection of the basic open of
+`r` with that of `s`. -/
 theorem nonvanishingLocus_smul (M : X.Modules) (r : Γ(X, ⊤)) (s : Γ(M, ⊤)) :
     nonvanishingLocus M (r • s) = ↑(X.basicOpen r) ∩ nonvanishingLocus M s := by
   ext x
@@ -173,8 +87,7 @@ theorem nonvanishingLocus_smul (M : X.Modules) (r : Γ(X, ⊤)) (s : Γ(M, ⊤))
   rw [mem_nonvanishingLocus_iff, Γgerm_smul, Set.mem_inter_iff, SetLike.mem_coe, hb,
     mem_nonvanishingLocus_iff, smul_mem_maximalSmul_iff, not_or, not_not]
 
-/-- The nonvanishing locus is unchanged by transporting the section along an isomorphism of
-`𝒪_X`-modules. -/
+/-- The nonvanishing locus is invariant under isomorphisms of modules. -/
 theorem nonvanishingLocus_congr (e : M ≅ N) (s : Γ(M, ⊤)) :
     nonvanishingLocus N (e.hom.app ⊤ s) = nonvanishingLocus M s := by
   ext x
@@ -183,35 +96,29 @@ theorem nonvanishingLocus_congr (e : M ≅ N) (s : Γ(M, ⊤)) :
 
 /-! ### Ampleness -/
 
-/-- **Stacks Tag 01PS.** An invertible `𝒪_X`-module is *ample* when `X` is quasi-compact and
-every point of `X` lies in an affine nonvanishing locus of a global section of a positive tensor
-power. Here the family of tensor powers is the explicit argument `pow`, and the affine open is
-produced existentially rather than by bundling the nonvanishing locus with the openness theorem
-of Tag 01CY; see the design choices in the module documentation, and
-`isAmpleForPowers_iff_isOpen` for the equivalence with the bundled shape. -/
+/-- Ampleness for a family `pow` of modules in the place of the tensor powers of an invertible
+module ([Stacks, Tag 01PS]): `X` is quasi-compact, and every point lies in an affine open which is
+the nonvanishing locus of a global section of `pow n` for some `n ≥ 1`. -/
 def IsAmpleForPowers (X : Scheme.{u}) (pow : ℤ → X.Modules) : Prop :=
   CompactSpace X ∧ ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧ ∃ s : Γ(pow (n : ℤ), ⊤), ∃ U : X.Opens,
     (U : Set X) = nonvanishingLocus (pow (n : ℤ)) s ∧ x ∈ U ∧ IsAffineOpen U
 
-/-- Unfolding of `IsAmpleForPowers`: `X` is quasi-compact and every point lies in an affine open
-equal to the nonvanishing locus of a global section of a positive tensor power. -/
+/-- `IsAmpleForPowers`, unfolded. -/
 theorem isAmpleForPowers_iff (X : Scheme.{u}) (pow : ℤ → X.Modules) :
     IsAmpleForPowers X pow ↔ CompactSpace X ∧ ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧
       ∃ s : Γ(pow (n : ℤ), ⊤), ∃ U : X.Opens,
         (U : Set X) = nonvanishingLocus (pow (n : ℤ)) s ∧ x ∈ U ∧ IsAffineOpen U :=
   Iff.rfl
 
-/-- The underlying space of a scheme carrying an ample invertible sheaf is quasi-compact. -/
+/-- A scheme with an ample family of powers is quasi-compact. -/
 theorem IsAmpleForPowers.compactSpace {X : Scheme.{u}} {pow : ℤ → X.Modules}
     (h : IsAmpleForPowers X pow) : CompactSpace X := h.1
 
-/-- Every point of `X` lies in an affine nonvanishing locus of a global section of a positive
-tensor power. -/
+/-- Every point of `X` lies in an affine open which is the nonvanishing locus of a global section of
+a positive power. -/
 theorem IsAmpleForPowers.exists_affine_nonvanishingLocus {X : Scheme.{u}} {pow : ℤ → X.Modules}
     (h : IsAmpleForPowers X pow) (x : X) :
     ∃ n : ℕ, 1 ≤ n ∧ ∃ s : Γ(pow (n : ℤ), ⊤), ∃ U : X.Opens,
       (U : Set X) = nonvanishingLocus (pow (n : ℤ)) s ∧ x ∈ U ∧ IsAffineOpen U := h.2 x
 
 end DCAG.Ample
-
-end

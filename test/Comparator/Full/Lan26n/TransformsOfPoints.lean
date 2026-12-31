@@ -147,7 +147,7 @@ theorem lem_family [QuasiCompact a] [IsProper b]
     (m : {z : Z // IsClosed ({z} : Set Z)} → ℤ)
     (h : ∀ z, Nonempty ((dpull (fibreInclusion a b z.2)).obj E ≅ (skyscraperObj Y (y z))⟦m z⟧)) :
     ∃ (g : Z ⟶ Y) (w : g ≫ b = a) (L : Z.Modules) (s : LocallyConstant Z ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       (∀ z, g z.1 = y z ∧ s z.1 = m z) ∧
       Nonempty (E ≅ (dpush (pullback.lift (f := a) (g := b) (𝟙 Z) g (by simp [w]))).obj
         (Scheme.Modules.locallyConstantShift L s)) :=

@@ -2,103 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/AnyModelRightAdjoint/QcqsRightAdjointAnyModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import Mathlib.CategoryTheory.ObjectProperty.Equivalence
+public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonHomology
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
-public import Preliminaries.MoreOnAlgebra.Perfect.RegularAnyModel
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Perfect.CompactObjectAnyModel
+public import Preliminaries.MoreOnAlgebra.Perfect.Regular
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import SchemeTheory.Descent.FlatBaseChange
 
 /-!
-# The right adjoint of `Rf_*` on `D_QCoh`, at an arbitrary chosen derived category
+# The category `D_QCoh` at two models of the derived category
 
-[Stacks, Tag 0A9E] says that for a morphism `f : X ⟶ Y` between quasi-compact and quasi-separated
-schemes the functor `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint — the twisted inverse
-image `f^×`. The source's proof is Brown representability ([Stacks, Tag 0A8G]) and is carried out
-in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/QcqsCompactGeneration.lean`,
-as
-`DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs`.
-
-That proof can only be run at a **locally small** model of the derived categories.
-`HasDerivedCategory.{w} C`
-carries the localized category as *data*, and Brown representability asks for direct sums indexed
-by the morphism universe of the category; at `CategoryTheory.HasDerivedCategory.standard` that
-universe is `u + 1` while direct sums of `𝒪_X`-modules are indexed by `Type u`, so the hypothesis
-is false there rather than merely unavailable. The Brown proof is therefore pinned to
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`, whose morphisms live in `Type u`.
-
-A statement proved at one model says nothing about another until it is transported, and the
-consumers of the adjoint in this development — the sheafy trace map of [Stacks, Tag 0B6H] and
-[Stacks, Tag 0B6I] in `StacksFrontier/AlgebraicGeometry/Duality/SheafyTrace.lean` and
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/SheafyTraceGlobalHom.lean` — run at
-`HasDerivedCategory.standard` and take the adjoint as a hypothesis for exactly this reason. This
-file removes the pin: the conclusion of [Stacks, Tag 0A9E] holds at **every** chosen model, in
-particular at the standard one.
-
-## The transport
-
-Two chosen models of `D(𝒪_Z)` are compared by `DCAG.Perfect.derivedEquivalence`, the
-equivalence coming from the uniqueness of the localization of the homotopy category, and that
-equivalence identifies the cohomology functors of the two models
-(`DCAG.DerivedModel.modelEquivCompHomologyFunctorIso`). So it carries the objects with
-quasi-coherent cohomology to the objects with quasi-coherent cohomology, in both directions, and
-restricts to an equivalence `D_QCoh(𝒪_Z)` at the one model `≌` `D_QCoh(𝒪_Z)` at the other. It
-also intertwines the two readings of `Rf_*`, both being total right derived functors of degreewise
-direct image followed by a localization
-(`DCAG.DerivedModel.rightDerivedModelIso`). The square of those four functors commutes, so
-a left adjoint at one model is, up to the two equivalences, a left adjoint at the other.
+Let `Z` be a scheme. The categories `D_QCoh(𝒪_Z)` for two
+localizations `HasDerivedCategory` of the complexes of `𝒪_Z`-modules are equivalent.
 
 ## Main definitions
 
-* `DCAG.Duality.AnyModel.quasiCoherentModelEquiv` — `D_QCoh(𝒪_Z)` read at two chosen models of
-  `D(𝒪_Z)`: the restriction of the comparison equivalence.
-* `DCAG.Duality.AnyModel.derivedPushforwardModelIso` — `Rf_*` read at two chosen models.
-* `DCAG.Duality.AnyModel.quasiCoherentDerivedPushforwardModelIso` — the restriction of `Rf_*` to
-  `D_QCoh` read at two chosen models: the commuting square the transport uses.
-
-## Main results
-
-* `DCAG.Duality.AnyModel.isQuasicoherent_homology_derivedPushforward_of_qcqs` — part (1) of
-  [Stacks, Tag 08D5] at an arbitrary chosen model, in the spelling of the hypothesis `hpush` of
-  `DCAG.Duality.quasiCoherentDerivedPushforward`, so that the restricted functor can be written
-  down at any model with nothing supplied.
-* `DCAG.Duality.AnyModel.isLeftAdjoint_quasiCoherentDerivedPushforward_of_model` — the transport
-  itself: a right adjoint of the restricted `Rf_*` at one model gives one at any other.
-* `DCAG.Duality.AnyModel.isLeftAdjoint_quasiCoherentDerivedPushforward_of_qcqs` — the conclusion
-  of [Stacks, Tag 0A9E] at an arbitrary chosen model, for the restriction of `Rf_*` formed with an
-  arbitrary proof that it preserves quasi-coherence of cohomology.
-* `DCAG.Duality.AnyModel.isLeftAdjoint_restrictedDerivedPushforward` —
-  **[Stacks, Tag 0A9E] at an arbitrary chosen model** of the two derived categories, for the
-  canonical restriction.
-* `DCAG.Duality.AnyModel.twistedInverseImage` and
-  `DCAG.Duality.AnyModel.twistedInverseImageAdjunction` — the adjoint and the adjunction
-  themselves, at an arbitrary chosen model.
-
-## Implementation notes
-
-**Nothing is assumed.** The only input about the geometry of `f` is
-[Stacks, Tag 0A9E] at the locally small model and part (1) of [Stacks, Tag 08D5] at an arbitrary
-model, `AlgebraicGeometry.AnyModel.isQuasicoherent_homologyFunctor_derivedPushforward_of_qcqs`;
-both are unconditional. The hypotheses of the statements below are `CompactSpace` and
-`QuasiSeparatedSpace` on the two schemes, which is the tag's hypothesis that `X` and `Y` be
-quasi-compact and quasi-separated; the quasi-compactness and quasi-separatedness of the *morphism*
-that the proof uses are derived from them by instance search
-(`AlgebraicGeometry.quasiCompact_of_compactSpace`,
-`AlgebraicGeometry.QuasiSeparated.of_quasiSeparatedSpace`), which is the source's own step through
-[Stacks, Tag 01KV] and [Stacks, Tag 03GI].
-
-**The two models are not required to have the same morphism universe.** `D_QCoh(𝒪_X)` and
-`D_QCoh(𝒪_Y)` at one model are compared with the same two at another, and the two models may be
-any pair; what is required is that the chosen models of `D(𝒪_X)` and `D(𝒪_Y)` have the *same*
-morphism universe as each other, which is what writing down `Rf_*` needs.
-
-**All `HasDerivedCategory` arguments are explicit.** The import closure carries the locally small
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` as a global instance, so a left implicit
-argument would silently elaborate at that model and the statements would say nothing new.
+* `DCAG.Duality.AnyModel.quasiCoherentModelEquiv`: the equivalence between `D_QCoh(𝒪_Z)` at two
+  models of `D(𝒪_Z)`.
 
 ## References
 
@@ -121,11 +51,7 @@ namespace DCAG.Duality.AnyModel
 
 /-! ### `D_QCoh(𝒪_Z)` at two chosen models -/
 
-/-- Quasi-coherence of a sheaf of modules on a scheme is closed under isomorphism: it is the first
-of the three conditions in
-`DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre`, spelled at
-`AlgebraicGeometry.Scheme.Modules`, which is the spelling the quasi-coherent derived category is
-cut out in. -/
+/-- Quasi-coherence of a sheaf of modules on a scheme is closed under isomorphism. -/
 theorem isClosedUnderIsomorphisms_isQuasicoherent (Z : Scheme.{u}) :
     (SheafOfModules.isQuasicoherent Z.ringCatSheaf :
       ObjectProperty Z.Modules).IsClosedUnderIsomorphisms :=
@@ -149,7 +75,7 @@ theorem isClosedUnderIsomorphisms_quasiCoherentProp (Z : Scheme.{u})
     (isClosedUnderIsomorphisms_isQuasicoherent Z).of_iso
       ((@DerivedCategory.homologyFunctor Z.Modules _ _ h n).mapIso e) (hK n)
 
-/-- **Quasi-coherence of all cohomology sheaves is model-independent.** The comparison equivalence
+/-- Quasi-coherence of all cohomology sheaves is model-independent. The comparison equivalence
 of two chosen models of `D(𝒪_Z)` identifies their cohomology functors, so an object of the first
 model has quasi-coherent cohomology exactly when its image in the second does. -/
 theorem inverseImage_quasiCoherentProp (Z : Scheme.{u})
@@ -157,11 +83,11 @@ theorem inverseImage_quasiCoherentProp (Z : Scheme.{u})
     (quasiCoherentProp Z h₂).inverseImage (Perfect.derivedEquivalence h₁ h₂).functor =
       quasiCoherentProp Z h₁ := by
   funext K
-  exact propext (forall_congr' fun n =>
+  exact propext (forall_congr' fun n ↦
     @prop_iff_of_iso _ _ _ (isClosedUnderIsomorphisms_isQuasicoherent Z) _ _
     ((modelEquivCompHomologyFunctorIso h₁ h₂ n).app K))
 
-/-- **`D_QCoh(𝒪_Z)` read at two chosen models of `D(𝒪_Z)`.** The comparison equivalence of the two
+/-- `D_QCoh(𝒪_Z)` read at two chosen models of `D(𝒪_Z)`. The comparison equivalence of the two
 models restricts to the full subcategories of objects with quasi-coherent cohomology, that
 property being model-independent. -/
 def quasiCoherentModelEquiv (Z : Scheme.{u}) (h₁ : HasDerivedCategory.{w} Z.Modules)
@@ -330,5 +256,3 @@ def twistedInverseImageAdjunction (hX : HasDerivedCategory.{w} X.Modules)
 end Qcqs
 
 end DCAG.Duality.AnyModel
-
-end

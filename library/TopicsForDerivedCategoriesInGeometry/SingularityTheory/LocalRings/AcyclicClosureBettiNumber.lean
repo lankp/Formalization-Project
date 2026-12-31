@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
 public import Preliminaries.CommutativeAlgebra.MvPolynomial.LocalRing
 public import Preliminaries.CommutativeAlgebra.PolynomialGrowth.WeightedVariables
 public import Preliminaries.DividedPowerAlgebra.TateResolution.StageHomologyBounded

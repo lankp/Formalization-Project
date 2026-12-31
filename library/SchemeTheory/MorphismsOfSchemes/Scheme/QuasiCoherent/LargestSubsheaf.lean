@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherent/LargestSubsheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Differentials
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
@@ -19,28 +23,9 @@ public import SchemeTheory.Schemes.QcohLimits.Basic
 /-!
 # The largest quasi-coherent subsheaf
 
-Every submodule of a quasi-coherent module on a scheme contains a unique largest quasi-coherent
-submodule. It is characterized by the fact that every morphism from a quasi-coherent module
-factors uniquely through it.
-
-The candidate is the supremum of all quasi-coherent subobjects of the given one. The supremum of
-a set of subobjects is the image of the canonical morphism out of their coproduct, so it is
-quasi-coherent because quasi-coherence is closed under coproducts and under images; the universal
-property then forces uniqueness.
-
-## Main results
-
-* `AlgebraicGeometry.existsUnique_quasicoherentSubobject`: existence and uniqueness of the
-  largest quasi-coherent subobject contained in a given subobject.
-
-## Implementation notes
-
-Submodules are represented categorically as subobjects. The universal property is stated as
-bijectivity of composition with the subobject arrow; this records both existence and uniqueness
-of the factorization.
-
-The set of quasi-coherent subobjects need not be small, so the coproduct is taken over its image
-under `equivShrink`, as `CategoryTheory.Subobject.smallCoproductDesc` requires.
+* `AlgebraicGeometry.existsUnique_quasicoherentSubobject`: a submodule of a quasi-coherent module on
+  a scheme contains exactly one quasi-coherent submodule through which every morphism from a
+  quasi-coherent module factors.
 
 ## References
 
@@ -55,8 +40,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The image subobject of a morphism from a quasi-coherent module into a subobject of a
-quasi-coherent module is quasi-coherent. -/
+/-- The image of a morphism from a quasi-coherent module to a submodule of a quasi-coherent module
+is quasi-coherent. -/
 private lemma isQuasicoherent_imageSubobject (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent] (G : Subobject F) (H : X.Modules) [H.IsQuasicoherent]
     (f : H ⟶ (G : X.Modules)) :
@@ -66,7 +51,7 @@ private lemma isQuasicoherent_imageSubobject (X : Scheme.{u}) (F : X.Modules)
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     (e.symm ≪≫ (imageSubobjectIso f).symm) (isQuasicoherent_image (f ≫ G.arrow))
 
-/-- A supremum of quasi-coherent subobjects is quasi-coherent. -/
+/-- The supremum of a set of quasi-coherent submodules is quasi-coherent. -/
 private lemma isQuasicoherent_sSup_subobject (X : Scheme.{u}) (F : X.Modules)
     [F.IsQuasicoherent] (G : Subobject F) (S : Set (Subobject (G : X.Modules)))
     (hS : ∀ P ∈ S, (P : X.Modules).IsQuasicoherent) :
@@ -80,9 +65,9 @@ private lemma isQuasicoherent_sSup_subobject (X : Scheme.{u}) (F : X.Modules)
       (Discrete.functor A) (fun j ↦ hA j.as)
   exact isQuasicoherent_imageSubobject X F G (∐ A) (Subobject.smallCoproductDesc S)
 
-/-- A subobject of a quasi-coherent module on a scheme contains a unique
-quasi-coherent subobject through which every morphism from a quasi-coherent
-module factors uniquely. -/
+/-- **Stacks 01QZ.** A submodule of a quasi-coherent module on a scheme contains exactly one
+quasi-coherent submodule through which every morphism from a quasi-coherent module factors uniquely.
+-/
 @[stacks 01QZ]
 public lemma existsUnique_quasicoherentSubobject (X : AlgebraicGeometry.Scheme.{u})
     (F : X.Modules) [F.IsQuasicoherent] (G : Subobject F) :

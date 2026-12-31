@@ -2,128 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/ReducedSingleton.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
-modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; reduced to the
+declarations that this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImageSiteOpen
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
-public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
-public import SchemeTheory.Descent.LocalProperties.Noetherian
-public import SchemeTheory.Descent.LocalProperties.Regular
-public import SchemeTheory.Descent.SchemeProperty.Reduced
-public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
-public import SchemeTheory.Schemes.Points.FieldValued
-public import Preliminaries.SetTheory.Monomorphism
-public import Preliminaries.SetTheory.OpenCover
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEtaleDescent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceAt
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Properties.Regular
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatComposition
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MonoToZeroDimensionalLocalSpectra
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.ClosedImmersionLocalCriterion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.ImmersionEtaleDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation.Surjective
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MonoToZeroDimensionalLocalSpectra
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpaceAt
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.LocalProperties.Noetherian
 
 /-!
 # Reduced algebraic spaces with one point
 
-An algebraic space over a scheme `S` is reduced with exactly one point exactly when it admits
-a surjective flat morphism from the spectrum of a field, and such a cover may always be chosen
-locally of finite type.  Adding local Noetherianity on one side matches local finite
-presentation of the cover on the other, and a reduced locally Noetherian singleton space is
-regular.
+An algebraic space `F` over `S` is reduced with exactly one point if and only if there is a
+surjective flat morphism `Spec k ⟶ F` from the spectrum of a field, which may be chosen locally of
+finite type.  It is moreover locally Noetherian if and only if there is one that is locally of
+finite presentation.  Then every monomorphism to `F` has an empty source or is an isomorphism.
 
-Reducedness, local Noetherianity and regularity of an algebraic space are the étale-local
-scheme properties of Stacks 03E6, and "exactly one point" says that the point set of
-Stacks 03BU is nonempty and a subsingleton.
-
-Such a space, monomorphically over an algebraic space `X` and carried by a single point `x` of
-`|X|`, is a *residual space* of `X` at `x`. For a locally Noetherian `X` the point `x` is
-closed in `|X|` exactly when a residual space at `x` is a closed subspace of `X`, and then it
-is the reduced closed subspace of `X` on `{x}`.
-
-A space carrying a flat, surjective, locally finitely presented cover by a field spectrum
-admits no proper nonempty subobjects: a monomorphism into it is either empty or an
-isomorphism. The same dichotomy for a monomorphism into a field spectrum itself is the input
-for that statement.
+The *residual space* of an algebraic space `X` at a point `x` is such a space with a monomorphism to
+`X` whose image is `{x}`.  At a closed point of a locally Noetherian space it is the reduced closed
+subspace on `{x}`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HasFlatFieldCover`: there is a surjective flat morphism to the space
-  from an object of the site whose underlying scheme is the spectrum of a field.
-* `AlgebraicGeometry.Space.HasLocallyOfFiniteTypeFlatFieldCover`: such a cover which is
-  moreover locally of finite type.
-* `AlgebraicGeometry.Space.HasLocallyOfFinitePresentationFlatFieldCover`: such a cover which is
-  moreover locally of finite presentation.
-* `AlgebraicGeometry.Space.IsResidualSpaceAt`: a monomorphism exhibiting its source as a
-  residual space of an algebraic space at a point of its point set, Stacks 06R0.
+* `AlgebraicGeometry.Space.HasFlatFieldCover`: there is a surjective flat morphism from the spectrum
+  of a field.
+* `AlgebraicGeometry.Space.HasLocallyOfFiniteTypeFlatFieldCover`,
+  `AlgebraicGeometry.Space.HasLocallyOfFinitePresentationFlatFieldCover`: one that is locally of
+  finite type, or of finite presentation.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isReduced_and_singleton_points_iff_hasFlatFieldCover` and
-  `AlgebraicGeometry.Space.hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover` are the
-  three equivalent conditions of Stacks 06QW.
-* `AlgebraicGeometry.Space.isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`
-  is Stacks 06QX.
-* `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_to_fieldSpectrum` is Stacks 06MG: a
-  monomorphism of algebraic spaces into the spectrum of a field is either empty or an
-  isomorphism.
-* `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_of_hasFinitePresentationCover` is
-  Stacks 06QY: a monomorphism into an algebraic space with a flat, surjective, locally finitely
-  presented cover by a field spectrum is either empty or an isomorphism.
-* `AlgebraicGeometry.Space.isClosed_singleton_iff_isClosedImmersion_of_isResidualSpaceAt` is
-  Stacks 0H1U: a point of a locally Noetherian algebraic space is closed exactly when its
-  residual space is a closed subspace.
-  `AlgebraicGeometry.Space.isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion`
-  is the same equivalence phrased through the existence of such a residual space, and
-  `AlgebraicGeometry.Space.isResidualSpaceAt_ι_reducedClosedSubspace` identifies the residual
-  space at a closed point with the reduced closed subspace on that point.
+* `AlgebraicGeometry.Space.isReduced_and_singleton_points_iff_hasFlatFieldCover`,
+  `AlgebraicGeometry.Space.hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover`: Stacks 06QW.
+* `AlgebraicGeometry.Space.isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover`:
+  Stacks 06QX.
+* `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_to_fieldSpectrum`,
+  `AlgebraicGeometry.Space.isEmpty_points_or_isIso_of_mono_of_hasFinitePresentationCover`:
+  Stacks 06MG and 06QY, on monomorphisms.
+* `AlgebraicGeometry.Space.isResidualSpaceAt_ι_reducedClosedSubspace`: the residual space at a
+  closed point.
+* `AlgebraicGeometry.Space.isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion`: a
+  point of a locally Noetherian space is closed if and only if it has a residual space that is a
+  closed subspace.
 
 ## Implementation notes
 
-A field spectrum over the base is presented as an object of the chosen big fppf site whose
-underlying scheme is isomorphic to the spectrum of a field, rather than as that spectrum
-itself; the site is only prescribed up to its size cutoff, so the two differ.
-
-A residual space is described by a predicate on a monomorphism `f : Z ⟶ X` rather than by a
-subobject of `X`, matching the formulation of Stacks 06QZ; the point `x` it sits over is
-recorded by asking that every point of `|Z|` map to `x`, which together with nonemptiness and
-subsingletonness of `|Z|` says that the image of `|Z| → |X|` is `{x}`.
-
-Stacks 06QZ — that a residual space at a point exists and is unique up to isomorphism over
-`X` — is not available here. Existence at a *closed* point is proved along the way, as the
-reduced closed subspace on that point. Uniqueness is not, and the implication of Stacks 0H1U
-that produces a closed immersion out of a closed point consumes it: it is what identifies an
-arbitrary residual space at `x` with that reduced closed subspace. It is therefore carried as
-the hypothesis `huniq` of
-`AlgebraicGeometry.Space.isClosed_singleton_iff_isClosedImmersion_of_isResidualSpaceAt`, and
-avoided altogether in
-`AlgebraicGeometry.Space.isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion`.
-
-Emptiness of an algebraic space is expressed as emptiness of its point set of Stacks 03BU, and
-the conclusion "`Z' = Z`" of Stacks 06QY as the given monomorphism `Z' ⟶ Z` being an
-isomorphism, which is the statement that survives without choosing a subobject of `Z`.
+The spectrum of a field over `S` is an object of the site whose scheme is isomorphic to `Spec k`:
+the site has all schemes up to a bound on their size, but not each of them as an object.
 
 ## References
 
@@ -181,17 +119,10 @@ abbrev HasLocallyOfFinitePresentationFlatFieldCover
       ∃ f : yoneda.obj T ⟶ F, IsLocallyOfFinitePresentation B S hS f ∧
         IsSurjective B S hS f ∧ IsFlat B S hS f
 
-/-! ### Auxiliary scheme-level facts -/
+/-! ### Morphisms from the spectrum of a residue field -/
 
-private theorem flat_fromSpecResidueField_of_isField_stalk
-    {X : Scheme.{u}} (x : X) (hx : IsField (X.presheaf.stalk x)) :
-    Flat (X.fromSpecResidueField x) := by
-  rw [Flat.iff_flat_stalkMap]
-  intro y
-  have hy : (X.fromSpecResidueField x) y = x :=
-    Scheme.fromSpecResidueField_apply x y
-  exact RingHom.Flat.of_isField (hy.symm ▸ hx) _
-
+/-- The spectrum of the residue field at `f y` is locally of finite type over `X`, for `f` an open
+immersion and `y` a closed point of its source. -/
 private theorem residueFieldMap_locallyOfFiniteType_of_isClosed_singleton
     {X Y : Scheme.{u}} (f : Y ⟶ X) [_root_.AlgebraicGeometry.IsOpenImmersion f] (y : Y)
     (hy : IsClosed ({y} : Set Y)) :
@@ -204,23 +135,6 @@ private theorem residueFieldMap_locallyOfFiniteType_of_isClosed_singleton
     rw [f.SpecMap_residueFieldMap_fromSpecResidueField y]
     infer_instance
   simpa using (inferInstance : LocallyOfFiniteType (inv ρ ≫ ρ ≫ X.fromSpecResidueField (f y)))
-
-private theorem isReduced_of_etale_over_field
-    {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (hf : Etale f) :
-    IsReduced X := by
-  obtain ⟨I, K, hK, _hAlg, _hFinite, _hSeparable, e, _he⟩ :=
-    (etale_iff_iso_coproduct_spectra_finite_separable k f).mp hf
-  let : ∀ i, Field (K i) := hK
-  have hsum : IsReduced (∐ fun i : I => Spec (.of (K i))) := by
-    let 𝒰 := sigmaOpenCover (fun i : I => Spec (.of (K i)))
-    have hcomp : ∀ i : 𝒰.I₀, IsReduced (𝒰.X i) := by
-      intro i
-      let : Field (K i) := hK i
-      change IsReduced (Spec (.of (K i)))
-      infer_instance
-    exact IsReduced.of_openCover _ 𝒰
-  have : IsReduced (∐ fun i : I => Spec (.of (K i))) := hsum
-  exact isReduced_of_isOpenImmersion e.hom
 
 /-! ### Transferring properties between the site and its presheaves -/
 
@@ -255,31 +169,46 @@ private theorem isFlat_yonedaMap {U V : BigFppfOver B S hS} (f : U ⟶ V)
     (hf : Flat ((BigFppfOver.toScheme B S hS).map f)) :
     IsFlat B S hS (yoneda.map f) :=
   holdsOnEveryEtaleChart_yonedaMap B S hS @Flat Flat.isEtaleLocalOnSourceAndTarget
-    (fun _ hf => have := hf; inferInstance) f hf
+    (fun _ hf ↦ have := hf; inferInstance) f hf
 
 private theorem isLocallyOfFiniteType_yonedaMap {U V : BigFppfOver B S hS} (f : U ⟶ V)
     (hf : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map f)) :
     IsLocallyOfFiniteType B S hS (yoneda.map f) :=
   holdsOnEveryEtaleChart_yonedaMap B S hS @LocallyOfFiniteType
     LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget
-    (fun _ hf => have := hf; inferInstance) f hf
+    (fun _ hf ↦ have := hf; inferInstance) f hf
+
+/-- An object of the site for the spectrum of a field with a morphism `h` to the scheme of `U`. -/
+private noncomputable abbrev specObj (U : BigFppfOver B S hS) {k : Type u} [Field k]
+    (hk : B.Contains (Spec (.of k))) (h : Spec (.of k) ⟶ (BigFppfOver.toScheme B S hS).obj U) :
+    BigFppfOver B S hS :=
+  Over.mk (B.inclusion.preimage (X := B.obj hk) (Y := U.left) h ≫ U.hom)
+
+/-- The morphism `h : Spec k ⟶ U` as a morphism of the site. -/
+private noncomputable abbrev specHom (U : BigFppfOver B S hS) {k : Type u} [Field k]
+    (hk : B.Contains (Spec (.of k))) (h : Spec (.of k) ⟶ (BigFppfOver.toScheme B S hS).obj U) :
+    specObj B S hS U hk h ⟶ U :=
+  Over.homMk (B.inclusion.preimage (X := B.obj hk) (Y := U.left) h)
+
+private theorem toScheme_map_specHom {P : MorphismProperty Scheme.{u}} (U : BigFppfOver B S hS)
+    {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
+    (h : Spec (.of k) ⟶ (BigFppfOver.toScheme B S hS).obj U) (hP : P h) :
+    P ((BigFppfOver.toScheme B S hS).map (specHom B S hS U hk h)) := by
+  change P (B.inclusion.map (B.inclusion.preimage (X := B.obj hk) (Y := U.left) h))
+  rwa [B.inclusion.map_preimage]
+
+/-- If an algebraic space has at most one point, then every morphism to it from the spectrum of a
+field is surjective. -/
+private theorem isSurjective_of_subsingleton_points {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hsub : Subsingleton (points B S hS F)) (U : BigFppfOver B S hS) {k : Type u} [Field k]
+    (hk : B.Contains (Spec (.of k))) (h : Spec (.of k) ⟶ (BigFppfOver.toScheme B S hS).obj U)
+    (g : yoneda.obj (specObj B S hS U hk h) ⟶ F) : IsSurjective B S hS g := fun _ ↦
+  ⟨FieldValuedPoint.class B S hS (yoneda.obj (specObj B S hS U hk h))
+    { carrier := k, field := inferInstance, contained := hk
+      toBase := B.inclusion.map (B.inclusion.preimage (X := B.obj hk) (Y := U.left) h ≫ U.hom)
+      value := 𝟙 _ }, hsub.elim _ _⟩
 
 /-! ### The equivalent conditions -/
-
-/-- A morphism of the site whose underlying morphism of schemes is étale is étale on every
-étale chart, as a morphism of presheaves. -/
-private theorem presheaf_etale_yonedaMap {U V : BigFppfOver B S hS} (s : U ⟶ V)
-    (hs : Etale ((BigFppfOver.toScheme B S hS).map s)) :
-    (MorphismProperty.inverseImage (@Etale.{u}) (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map s) := by
-  have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) := by
-    apply comp_preservesLimitsOfShape
-  have : MorphismProperty.IsStableUnderBaseChange
-      (MorphismProperty.inverseImage (@Etale.{u}) (BigFppfOver.toScheme B S hS)) :=
-    ⟨fun hpb hf =>
-      MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @Etale)
-        (hpb.map (BigFppfOver.toScheme B S hS)) hf⟩
-  exact MorphismProperty.relative_map hs
 
 /-- A morphism from an object of the site to an algebraic space which is surjective on étale
 charts is surjective on points. -/
@@ -291,238 +220,164 @@ private theorem pointsMap_surjective_of_isSurjective
     Function.Surjective (pointsMap B S hS (yoneda.obj U) a) := by
   have : HasBinaryProducts (BigFppfOver B S hS) :=
     hasBinaryProducts_of_hasTerminal_and_pullbacks _
-  exact (surjective_iff_pointsMap_surjective B S hS (isAlgebraicSpace_yoneda B S hS U) hF a
+  exact (presheafSurjective_iff_isSurjective B S hS (isAlgebraicSpace_yoneda B S hS U) hF a
     (hF.diagonal_representable.of_diag a)).mp ha
 
-/-- If an algebraic space has at most one point, then a morphism to it from an object of the site
-is surjective as soon as the source carries a field-valued point. -/
-private theorem isSurjective_of_subsingleton_points
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hsub : Subsingleton (points B S hS F))
-    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ F)
-    (pt : FieldValuedPoint B S hS (yoneda.obj T)) : IsSurjective B S hS g := fun _ =>
-  ⟨pt.class B S hS (yoneda.obj T), hsub.elim _ _⟩
+/-- A reduced algebraic space with one point has a flat surjective morphism from the spectrum of a
+field: the residue field at a generic point of an atlas. -/
+private theorem hasFlatFieldCover_of_isReduced {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F)
+    (hred : HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsReduced X))
+    (hne : Nonempty (points B S hS F)) (hsub : Subsingleton (points B S hS F)) :
+    HasFlatFieldCover B S hS F := by
+  obtain ⟨U, a, haSurj, haEtale⟩ := hF.exists_atlas
+  let W := (BigFppfOver.toScheme B S hS).obj U
+  have : IsReduced W := (exists_atlas_iff_forall_etale B S hS F
+    (fun X : Scheme.{u} ↦ IsReduced X) hF).mp hred U a haEtale
+  obtain ⟨z⟩ := hne
+  obtain ⟨q, -⟩ := pointsMap_surjective_of_isSurjective B S hS hF haSurj z
+  let x₀ : W := pointsToScheme B S hS U q
+  let c : {s : Set W // s ∈ irreducibleComponents W} :=
+    ⟨irreducibleComponent x₀, irreducibleComponent_mem_irreducibleComponents x₀⟩
+  let x : W := genericPoints.ofComponent c
+  have hx : IsField (W.presheaf.stalk x) :=
+    isField_stalk_of_closure_mem_irreducibleComponents W x
+      ((genericPoints.isGenericPoint_ofComponent c).def ▸ c.property)
+  let hk : B.Contains (Spec (W.residueField x)) := B.residueField_spec_contains U.left.property x
+  let α := specHom B S hS U hk (W.fromSpecResidueField x)
+  have hα : Flat ((BigFppfOver.toScheme B S hS).map α) :=
+    toScheme_map_specHom B S hS (P := @Flat) U hk _
+      (flat_of_isField_stalk _ fun y ↦ (Scheme.fromSpecResidueField_apply x y).symm ▸ hx)
+  exact ⟨_, W.residueField x, inferInstance, ⟨Iso.refl _⟩, yoneda.map α ≫ a,
+    isSurjective_of_subsingleton_points B S hS hsub U hk _ _,
+    isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS U) hF
+      (yoneda.map α) a (isFlat_yonedaMap B S hS α hα)
+      (isFlat_of_isEtale B S hS (isEtale_of_presheaf_etale B S hS haEtale))⟩
 
-/-- **Stacks 06QW**, conditions (1) and (2).  A reduced algebraic space over `S` has exactly
-one point if and only if it admits a surjective flat morphism from the spectrum of a field. -/
+/-- An algebraic space with a flat surjective morphism from a reduced scheme is reduced if all
+schemes étale over the source are. -/
+private theorem hasEtaleLocalProperty_isReduced_of_cover {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) (T : BigFppfOver B S hS)
+    (hT : IsReduced ((BigFppfOver.toScheme B S hS).obj T)) (f : yoneda.obj T ⟶ F)
+    (hsurj : IsSurjective B S hS f) (hflat : IsFlat B S hS f) :
+    HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsReduced X) := by
+  let hrep : yoneda.relativelyRepresentable f := hF.diagonal_representable.of_diag f
+  have hs := (presheafSurjective_iff_isSurjective B S hS (isAlgebraicSpace_yoneda B S hS T) hF f
+    hrep).mpr hsurj
+  refine (exists_atlas_iff_forall_etale B S hS F (fun X : Scheme.{u} ↦ IsReduced X) hF).mpr
+    fun V g hg ↦ ?_
+  let i : hrep.pullback g ⟶ T := hrep.fst' g
+  let j : hrep.pullback g ⟶ V := hrep.snd g
+  have hpb : IsPullback (yoneda.map i) (yoneda.map j) f g := hrep.isPullback' g
+  have hi : Etale ((BigFppfOver.toScheme B S hS).map i) := hg.property f (yoneda.map j) i hpb.flip
+  have := isReduced_of_etale ((BigFppfOver.toScheme B S hS).map i)
+  have : Flat ((BigFppfOver.toScheme B S hS).map j) := hflat _ V (yoneda.map i) g j
+    (presheaf_yoneda_map_of_inverseImage B S hS Etale.etale_isStableUnderBaseChange _ hi) hg
+    hpb.w.symm
+  have : Surjective ((BigFppfOver.toScheme B S hS).map j) := hs.property g (yoneda.map i) j hpb
+  exact _root_.AlgebraicGeometry.isReduced_of_flat_of_surjective
+    ((BigFppfOver.toScheme B S hS).map j)
+
+/-- **Stacks 06QW**, (1) and (2).  An algebraic space over `S` is reduced with exactly one point if
+and only if it has a surjective flat morphism from the spectrum of a field. -/
 @[stacks 06QW "conditions (1) and (2)"]
 theorem isReduced_and_singleton_points_iff_hasFlatFieldCover
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
-    (HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} => IsReduced X) ∧
+    (HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsReduced X) ∧
       Nonempty (points B S hS F) ∧ Subsingleton (points B S hS F)) ↔
         HasFlatFieldCover B S hS F := by
-  constructor
-  · rintro ⟨hred, hnonempty, hsub⟩
-    obtain ⟨U, a, haSurj, haEtale⟩ := hF.exists_atlas
-    let W := (BigFppfOver.toScheme B S hS).obj U
-    have hredW : IsReduced W :=
-      (exists_atlas_iff_forall_etale B S hS F (fun X : Scheme.{u} => IsReduced X) hF).mp
-        hred U a haEtale
-    obtain ⟨z⟩ := hnonempty
-    obtain ⟨q, -⟩ := pointsMap_surjective_of_isSurjective B S hS hF haSurj z
-    obtain ⟨qrep⟩ := Quot.exists_rep q
-    let x₀ : W :=
-      (BigFppfOver.toScheme B S hS).map qrep.value (IsLocalRing.closedPoint qrep.carrier)
-    let c : {s : Set W // s ∈ irreducibleComponents W} :=
-      ⟨irreducibleComponent x₀, irreducibleComponent_mem_irreducibleComponents x₀⟩
-    let x : W := genericPoints.ofComponent c
-    have hxcomp : closure ({x} : Set W) ∈ irreducibleComponents W := by
-      rw [(genericPoints.isGenericPoint_ofComponent c).def]
-      exact c.property
-    have : IsReduced W := hredW
-    have hxfield : IsField (W.presheaf.stalk x) :=
-      isField_stalk_of_closure_mem_irreducibleComponents W x hxcomp
-    let hk : B.Contains (Spec (W.residueField x)) :=
-      B.residueField_spec_contains U.left.property x
-    let i : B.obj hk ⟶ U.left :=
-      B.inclusion.preimage (X := B.obj hk) (Y := U.left) (W.fromSpecResidueField x)
-    let T : BigFppfOver B S hS := Over.mk (i ≫ U.hom)
-    let α : T ⟶ U := Over.homMk i
-    let g : yoneda.obj T ⟶ F := yoneda.map α ≫ a
-    have hαflatScheme : Flat ((BigFppfOver.toScheme B S hS).map α) := by
-      change Flat (B.inclusion.map i)
-      rw [B.inclusion.map_preimage]
-      exact flat_fromSpecResidueField_of_isField_stalk x hxfield
-    have haflat : IsFlat B S hS a :=
-      isFlat_of_isEtale B S hS (isEtale_of_presheafEtale B S hS a haEtale)
-    have hgflat : IsFlat B S hS g :=
-      isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS T)
-        (isAlgebraicSpace_yoneda B S hS U) hF (yoneda.map α) a
-        (isFlat_yonedaMap B S hS α hαflatScheme) haflat
-    let pt : FieldValuedPoint B S hS (yoneda.obj T) :=
-      { carrier := W.residueField x
-        field := inferInstance
-        contained := hk
-        toBase := B.inclusion.map (i ≫ U.hom)
-        value := 𝟙 T }
-    exact ⟨T, W.residueField x, inferInstance, ⟨Iso.refl _⟩, g,
-      isSurjective_of_subsingleton_points B S hS hsub g pt, hgflat⟩
-  · rintro ⟨T, k, hk, ⟨e⟩, f, hsurj, hflat⟩
-    let : Field k := hk
-    let q := BigFppfOver.toScheme B S hS
-    have : HasBinaryProducts (BigFppfOver B S hS) :=
-      hasBinaryProducts_of_hasTerminal_and_pullbacks _
-    let hrep : yoneda.relativelyRepresentable f := hF.diagonal_representable.of_diag f
-    have hsurjRel : (MorphismProperty.inverseImage (@Surjective.{u}) q).presheaf f :=
-      (surjective_iff_pointsMap_surjective B S hS (isAlgebraicSpace_yoneda B S hS T) hF f
-        hrep).mpr hsurj
-    have hred : HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} => IsReduced X) := by
-      refine (exists_atlas_iff_forall_etale B S hS F
-        (fun X : Scheme.{u} => IsReduced X) hF).mpr ?_
-      intro V g hg
-      let W := hrep.pullback g
-      let i : W ⟶ T := hrep.fst' g
-      let j : W ⟶ V := hrep.snd g
-      have hpb : IsPullback (yoneda.map i) (yoneda.map j) f g := hrep.isPullback' g
-      have hiEtale : Etale (q.map i) := hg.property f (yoneda.map j) i hpb.flip
-      have hiEtalePresheaf := presheaf_etale_yonedaMap B S hS i hiEtale
-      have : IsReduced (q.obj W) := by
-        refine isReduced_of_etale_over_field (q.map i ≫ e.hom) ?_
-        have : Etale (q.map i) := hiEtale
-        infer_instance
-      have : Flat (q.map j) := hflat W V (yoneda.map i) g j hiEtalePresheaf hg hpb.w.symm
-      have : Surjective (q.map j) := hsurjRel.property g (yoneda.map i) j hpb
-      exact _root_.AlgebraicGeometry.isReduced_of_flat_of_surjective (q.map j)
-    have : Subsingleton (Spec (.of k)) := inferInstance
-    have hTsub : Subsingleton (q.obj T) := ⟨fun x y => by
-      simpa using congrArg e.inv (Subsingleton.elim (e.hom x) (e.hom y))⟩
-    refine ⟨hred, ⟨pointsMap B S hS (yoneda.obj T) f
-      ((schemePointRepresentative B S hS T (e.inv (IsLocalRing.closedPoint k))).class B S hS
-        (yoneda.obj T))⟩, ?_⟩
-    have := (pointsEquivScheme B S hS T).subsingleton
-    exact hsurj.subsingleton
+  refine ⟨fun ⟨hred, hne, hsub⟩ ↦ hasFlatFieldCover_of_isReduced B S hS hF hred hne hsub, ?_⟩
+  rintro ⟨T, k, hk, ⟨e⟩, f, hsurj, hflat⟩
+  let : Field k := hk
+  have hT : IsReduced ((BigFppfOver.toScheme B S hS).obj T) := isReduced_of_isOpenImmersion e.hom
+  have : Subsingleton (Spec (.of k)) := inferInstance
+  have hTsub : Subsingleton ((BigFppfOver.toScheme B S hS).obj T) :=
+    (Scheme.homeoOfIso e).toEquiv.subsingleton
+  refine ⟨hasEtaleLocalProperty_isReduced_of_cover B S hS hF T hT f hsurj hflat,
+    ⟨pointsMap B S hS (yoneda.obj T) f ((pointsEquivScheme B S hS T).symm
+      (e.inv (IsLocalRing.closedPoint k)))⟩, ?_⟩
+  have := (pointsEquivScheme B S hS T).subsingleton
+  exact hsurj.subsingleton
 
-/-- **Stacks 06QW**, conditions (2) and (3).  A surjective flat morphism to an algebraic space
-over `S` from the spectrum of a field may be replaced by one that is in addition locally of
-finite type. -/
+/-- A nonempty scheme has a point `x` such that the spectrum of its residue field is locally of
+finite type over the scheme. -/
+private theorem exists_locallyOfFiniteType_fromSpecResidueField (X : Scheme.{u}) [Nonempty X] :
+    ∃ x : X, LocallyOfFiniteType (X.fromSpecResidueField x) := by
+  obtain ⟨p⟩ := ‹Nonempty X›
+  obtain ⟨_, ⟨(V : X.Opens), hV, rfl⟩, hpV, -⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ p) isOpen_univ
+  have : IsAffine V := hV
+  have : Nonempty V := ⟨⟨p, hpV⟩⟩
+  obtain ⟨y, -, hy⟩ := (isClosed_univ (X := V.toScheme)).exists_closed_singleton Set.univ_nonempty
+  exact ⟨V.ι y, residueFieldMap_locallyOfFiniteType_of_isClosed_singleton V.ι y hy⟩
+
+/-- **Stacks 06QW**, (2) and (3).  If an algebraic space over `S` has a surjective flat morphism
+from the spectrum of a field, then it has one that is locally of finite type. -/
 @[stacks 06QW "conditions (2) and (3)"]
 theorem hasFlatFieldCover_iff_hasLocallyOfFiniteTypeFlatFieldCover
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
     HasFlatFieldCover B S hS F ↔ HasLocallyOfFiniteTypeFlatFieldCover B S hS F := by
-  constructor
-  · intro hcover
-    have hpointsSub : Subsingleton (points B S hS F) :=
-      ((isReduced_and_singleton_points_iff_hasFlatFieldCover B S hS F hF).2 hcover).2.2
-    rcases hcover with ⟨T₀, k₀, hk₀, ⟨e₀⟩, f₀, hsurj₀, hflat₀⟩
-    let : Field k₀ := hk₀
-    have hk₀' : B.Contains (Spec (.of k₀)) := by
-      change (Spec (.of k₀)).size < B.cutoff
-      rw [← Scheme.size_congr e₀]
-      exact T₀.left.property
-    obtain ⟨U, a, haSurj, haEtale⟩ := hF.exists_atlas
-    obtain ⟨qpoint, -⟩ := pointsMap_surjective_of_isSurjective B S hS hF haSurj
-      (pointsMap B S hS (yoneda.obj T₀) f₀
-        ((schemePointRepresentative B S hS T₀ (e₀.inv (IsLocalRing.closedPoint k₀))).class B S hS
-          (yoneda.obj T₀)))
-    obtain ⟨p, -⟩ := Quot.exists_rep qpoint
-    let X := (BigFppfOver.toScheme B S hS).obj U
-    obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, -⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
-      (Set.mem_univ (schemePoint B S hS U p)) isOpen_univ
-    let W := X.restrict V.isOpenEmbedding
-    have : IsAffine W := by
-      change IsAffine (V : X.Opens)
-      exact hVaff
-    let R := Γ(W, ⊤)
-    have : Nontrivial R :=
-      PrimeSpectrum.nontrivial (W.isoSpec.hom ⟨schemePoint B S hS U p, hxV⟩)
-    obtain ⟨m, hm⟩ := Ideal.exists_maximal R
-    let y : Spec R := ⟨m, hm.isPrime⟩
-    have hy : IsClosed ({y} : Set (Spec R)) :=
-      (PrimeSpectrum.isClosed_singleton_iff_isMaximal y).2 hm
-    let fX : Spec R ⟶ X := W.isoSpec.inv ≫ X.ofRestrict V.isOpenEmbedding
-    have : _root_.AlgebraicGeometry.IsOpenImmersion fX := inferInstance
-    let k := X.residueField (fX y)
-    let hk : B.Contains (Spec (X.residueField (fX y))) :=
-      B.residueField_spec_contains U.left.property (fX y)
-    let i : B.obj hk ⟶ U.left :=
-      B.inclusion.preimage (X := B.obj hk) (Y := U.left) (X.fromSpecResidueField (fX y))
-    let T : BigFppfOver B S hS := Over.mk (i ≫ U.hom)
-    let α : T ⟶ U := Over.homMk i
-    let g : yoneda.obj T ⟶ F := yoneda.map α ≫ a
-    have hαlftScheme : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map α) := by
-      change LocallyOfFiniteType (B.inclusion.map i)
-      rw [B.inclusion.map_preimage]
-      exact residueFieldMap_locallyOfFiniteType_of_isClosed_singleton fX y hy
-    have haEtale' := isEtale_of_presheafEtale B S hS a haEtale
-    have hgLft : IsLocallyOfFiniteType B S hS g :=
-      isLocallyOfFiniteType_comp B S hS (isAlgebraicSpace_yoneda B S hS T)
-        (isAlgebraicSpace_yoneda B S hS U) hF (yoneda.map α) a
-        (isLocallyOfFiniteType_yonedaMap B S hS α hαlftScheme)
-        (isLocallyOfFiniteType_of_isEtale B S hS hF haEtale')
-    let i₀ : B.obj hk₀' ⟶ T₀.left :=
-      B.inclusion.preimage (X := B.obj hk₀') (Y := T₀.left) e₀.inv
-    let T₀' : BigFppfOver B S hS := Over.mk (i₀ ≫ T₀.hom)
-    let α₀ : T₀' ⟶ T₀ := Over.homMk i₀
-    let f₀' : yoneda.obj T₀' ⟶ F := yoneda.map α₀ ≫ f₀
-    let b₀ : Spec (.of k₀) ⟶ S := B.inclusion.map (i₀ ≫ T₀.hom)
-    let b : Spec (.of k) ⟶ S := B.inclusion.map (i ≫ U.hom)
-    have hα₀flatScheme : Flat ((BigFppfOver.toScheme B S hS).map α₀) := by
-      change Flat (B.inclusion.map i₀)
-      rw [B.inclusion.map_preimage]
-      infer_instance
-    have hf₀'flat : IsFlat B S hS f₀' :=
-      isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS T₀')
-        (isAlgebraicSpace_yoneda B S hS T₀) hF (yoneda.map α₀) f₀
-        (isFlat_yonedaMap B S hS α₀ hα₀flatScheme) hflat₀
-    let pt₀ : FieldValuedPoint B S hS (yoneda.obj T₀') :=
-      { carrier := k₀, field := inferInstance, contained := hk₀', toBase := b₀,
-        value := 𝟙 T₀' }
-    let pt : FieldValuedPoint B S hS (yoneda.obj T) :=
-      { carrier := k, field := inferInstance, contained := hk, toBase := b, value := 𝟙 T }
-    have hf₀'surj := isSurjective_of_subsingleton_points B S hS hpointsSub f₀' pt₀
-    have hgsurj := isSurjective_of_subsingleton_points B S hS hpointsSub g pt
-    exact ⟨T, k, inferInstance, ⟨Iso.refl _⟩, g, hgLft, hgsurj,
-      isFlat_of_fieldCover B S hS F hF k₀ hk₀' b₀ f₀' hf₀'surj hf₀'flat k hk b g⟩
-  · rintro ⟨T, k, hk, hT, f, -, hsurj, hflat⟩
-    exact ⟨T, k, hk, hT, f, hsurj, hflat⟩
+  refine ⟨fun hcover ↦ ?_, fun ⟨T, k, hk, hT, f, _, hsurj, hflat⟩ ↦ ⟨T, k, hk, hT, f, hsurj, hflat⟩⟩
+  obtain ⟨-, ⟨z⟩, hsub⟩ :=
+    (isReduced_and_singleton_points_iff_hasFlatFieldCover B S hS F hF).2 hcover
+  obtain ⟨T₀, k₀, hk₀, ⟨e₀⟩, f₀, -, hflat₀⟩ := hcover
+  let : Field k₀ := hk₀
+  have hk₀' : B.Contains (Spec (.of k₀)) := (Scheme.size_congr e₀).symm.trans_lt T₀.left.property
+  obtain ⟨U, a, haSurj, haEtale⟩ := hF.exists_atlas
+  obtain ⟨q, -⟩ := pointsMap_surjective_of_isSurjective B S hS hF haSurj z
+  have : Nonempty ((BigFppfOver.toScheme B S hS).obj U) := ⟨pointsToScheme B S hS U q⟩
+  obtain ⟨x, hx⟩ := exists_locallyOfFiniteType_fromSpecResidueField
+    ((BigFppfOver.toScheme B S hS).obj U)
+  let hk := B.residueField_spec_contains U.left.property x
+  let α := specHom B S hS U hk (((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField x)
+  have hα : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map α) :=
+    toScheme_map_specHom B S hS (P := @LocallyOfFiniteType) U hk _ hx
+  let α₀ := specHom B S hS T₀ hk₀' e₀.inv
+  have hα₀ : Flat ((BigFppfOver.toScheme B S hS).map α₀) :=
+    toScheme_map_specHom B S hS (P := @Flat) T₀ hk₀' _ (inferInstanceAs (Flat e₀.inv))
+  have hflat := isFlat_comp B S hS (isAlgebraicSpace_yoneda B S hS _)
+    (isAlgebraicSpace_yoneda B S hS T₀) hF (yoneda.map α₀) f₀ (isFlat_yonedaMap B S hS α₀ hα₀)
+      hflat₀
+  exact ⟨_, _, inferInstance, ⟨Iso.refl _⟩, yoneda.map α ≫ a,
+    isLocallyOfFiniteType_comp B S hS (isAlgebraicSpace_yoneda B S hS _)
+      (isAlgebraicSpace_yoneda B S hS U) hF (yoneda.map α) a
+      (isLocallyOfFiniteType_yonedaMap B S hS α hα)
+      (isLocallyOfFiniteType_of_isEtale B S hS hF (isEtale_of_presheaf_etale B S hS haEtale)),
+    isSurjective_of_subsingleton_points B S hS hsub U hk _ _,
+    isFlat_of_fieldCover B S hS F k₀ hk₀' _ _
+      (isSurjective_of_subsingleton_points B S hS hsub T₀ hk₀' _ _) hflat _ hk _ _⟩
 
-/-- Local Noetherianity of an algebraic space over `S` follows from a flat, surjective,
-locally finitely presented cover by a locally Noetherian object of the site. -/
+/-- An algebraic space with a flat, surjective, locally finitely presented morphism from a locally
+Noetherian scheme is locally Noetherian. -/
 private theorem hasEtaleLocalProperty_isLocallyNoetherian_of_cover
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
-    (T : BigFppfOver B S hS)
-    (hT : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T))
-    (f : yoneda.obj T ⟶ F) (hflat : IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) (T : BigFppfOver B S hS)
+    (hT : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)) (f : yoneda.obj T ⟶ F)
+    (hflat : IsFlat B S hS f) (hsurj : IsSurjective B S hS f)
     (hlfp : IsLocallyOfFinitePresentation B S hS f) :
-    HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} => IsLocallyNoetherian X) := by
-  have : HasBinaryProducts (BigFppfOver B S hS) :=
-    hasBinaryProducts_of_hasTerminal_and_pullbacks _
+    HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) := by
   refine (exists_atlas_iff_forall_etale B S hS F
-    (fun X : Scheme.{u} => IsLocallyNoetherian X) hF).mpr ?_
-  intro V g hg
-  have hgr : yoneda.relativelyRepresentable g := hF.diagonal_representable.of_diag g
-  let W := hgr.pullback f
-  let p := hgr.fst f
-  let s : W ⟶ T := hgr.snd f
-  have hpull := hgr.isPullback f
-  let r : W ⟶ V := yoneda.preimage p
-  have hr : yoneda.map r = p := yoneda.map_preimage p
-  have hsquare : yoneda.map r ≫ g = yoneda.map s ≫ f := by simpa [hr] using hpull.w
-  have hsEtale : Etale ((BigFppfOver.toScheme B S hS).map s) :=
-    hg.property f p s (by simpa [hr] using hpull)
-  have hW : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) := by
-    have : Etale ((BigFppfOver.toScheme B S hS).map s) := hsEtale
-    have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) := hT
-    exact LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map s)
-  have hsEtaleChart := presheaf_etale_yonedaMap B S hS s hsEtale
-  have hrflat : Flat ((BigFppfOver.toScheme B S hS).map r) :=
-    hflat W V (yoneda.map s) g r hsEtaleChart hg hsquare
-  have hrlfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map r) :=
-    hlfp W V (yoneda.map s) g r hsEtaleChart hg hsquare
-  have hrsurj : Surjective ((BigFppfOver.toScheme B S hS).map r) :=
-    ((surjective_iff_surjective_pointsMap B S hS F hF T f).mpr hsurj).property g
-      (yoneda.map s) r (by simpa [hr] using hpull.flip)
-  have hcover : Presieve.ofArrows (fun _ : Unit => (BigFppfOver.toScheme B S hS).obj W)
-      (fun _ => (BigFppfOver.toScheme B S hS).map r) ∈
+    (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) hF).mpr fun V g hg ↦ ?_
+  let hrep : yoneda.relativelyRepresentable f := hF.diagonal_representable.of_diag f
+  let s : hrep.pullback g ⟶ T := hrep.fst' g
+  let r : hrep.pullback g ⟶ V := hrep.snd g
+  have hpb : IsPullback (yoneda.map s) (yoneda.map r) f g := hrep.isPullback' g
+  have hs : Etale ((BigFppfOver.toScheme B S hS).map s) := hg.property f (yoneda.map r) s hpb.flip
+  have hs' := presheaf_yoneda_map_of_inverseImage B S hS Etale.etale_isStableUnderBaseChange _ hs
+  have hW : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj (hrep.pullback g)) :=
+    LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map s)
+  have hr : Surjective ((BigFppfOver.toScheme B S hS).map r) :=
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS F hF T f).mpr hsurj).property g
+      (yoneda.map s) r hpb
+  have hcover : Presieve.ofArrows (fun _ : Unit ↦ (BigFppfOver.toScheme B S hS).obj _)
+      (fun _ ↦ (BigFppfOver.toScheme B S hS).map r) ∈
       Scheme.fppfPrecoverage ((BigFppfOver.toScheme B S hS).obj V) := by
     rw [Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
-    refine ⟨fun x => ?_, fun _ => ⟨hrflat, hrlfp⟩⟩
-    have : Surjective ((BigFppfOver.toScheme B S hS).map r) := hrsurj
-    exact ⟨(), ((BigFppfOver.toScheme B S hS).map r).surjective x⟩
-  refine ObjectProperty.of_presieve (P := fun X : Scheme.{u} => IsLocallyNoetherian X)
-    hcover ?_
-  rintro Y f ⟨i⟩
-  cases i
-  simpa using hW
+    exact ⟨fun x ↦ ⟨(), hr.surj x⟩, fun _ ↦
+      ⟨hflat _ V (yoneda.map s) g r hs' hg hpb.w.symm,
+        hlfp _ V (yoneda.map s) g r hs' hg hpb.w.symm⟩⟩
+  refine ObjectProperty.of_presieve (P := fun X : Scheme.{u} ↦ IsLocallyNoetherian X) hcover ?_
+  rintro Y f ⟨_⟩
+  exact hW
 
 /-- **Stacks 06QX.** A reduced, locally Noetherian algebraic space over `S` has exactly one
 point if and only if it admits a flat, surjective, locally finitely presented morphism from the
@@ -530,8 +385,8 @@ spectrum of a field. -/
 @[stacks 06QX]
 theorem isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
-    (HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} => IsReduced X) ∧
-      HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} => IsLocallyNoetherian X) ∧
+    (HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsReduced X) ∧
+      HasEtaleLocalProperty B S hS F (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) ∧
       Nonempty (points B S hS F) ∧ Subsingleton (points B S hS F)) ↔
     HasLocallyOfFinitePresentationFlatFieldCover B S hS F := by
   constructor
@@ -549,7 +404,7 @@ theorem isReduced_locallyNoetherian_singleton_iff_hasFinitePresentationCover
       ⟨T, k, hk, e, f, hsurj, hflat⟩
     have hT : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) := by
       obtain ⟨e⟩ := e
-      exact ObjectProperty.prop_of_iso (fun X : Scheme.{u} => IsLocallyNoetherian X) e.symm
+      exact ObjectProperty.prop_of_iso (fun X : Scheme.{u} ↦ IsLocallyNoetherian X) e.symm
         (by infer_instance)
     exact ⟨hredsingle.1, hasEtaleLocalProperty_isLocallyNoetherian_of_cover B S hS F hF T hT f
       hflat hsurj hlfp, hredsingle.2.1, hredsingle.2.2⟩
@@ -567,32 +422,24 @@ theorem isEmpty_points_or_isIso_of_mono_to_fieldSpectrum
   classical
   have hrepF : F.IsRepresentable :=
     isRepresentable_of_mono_to_coproduct_spec_zeroDimensional B S hS hF f T (Iso.refl _)
-      PUnit (fun _ => CommRingCat.of k) (fun _ => inferInstance)
-      (fun _ => ringKrullDim_eq_zero_of_field k)
-      (e.trans (coproductUniqueIso (fun _ : PUnit => Spec (CommRingCat.of k))).symm)
+      PUnit (fun _ ↦ CommRingCat.of k) (fun _ ↦ inferInstance)
+      (fun _ ↦ ringKrullDim_eq_zero_of_field k)
+      (e.trans (coproductUniqueIso (fun _ : PUnit ↦ Spec (CommRingCat.of k))).symm)
   obtain ⟨V, hV⟩ := hrepF.has_representation
   let ε : yoneda.obj V ≅ F := Functor.representableByEquiv (Classical.choice hV)
   let g : V ⟶ T := yoneda.preimage (ε.hom ≫ f)
   have hg : yoneda.map g = ε.hom ≫ f := yoneda.map_preimage _
-  have : Mono ε.hom := IsIso.mono_of_iso _
-  have hεf : Mono (ε.hom ≫ f) := mono_comp _ _
-  have : Mono (yoneda.map g) := by rw [hg]; exact hεf
-  have : Mono g := yoneda.mono_of_mono_map inferInstance
-  have : Mono ((BigFppfOver.toScheme B S hS).map g) :=
-    Functor.map_mono (BigFppfOver.toScheme B S hS) g
-  rcases isEmpty_or_nonempty ((BigFppfOver.toScheme B S hS).obj V) with hV₀ | hV₁
+  rcases isEmpty_or_nonempty ((BigFppfOver.toScheme B S hS).obj V) with _ | _
   · have : IsEmpty (points B S hS (yoneda.obj V)) := (pointsEquivScheme B S hS V).isEmpty
-    exact Or.inl (Function.isEmpty (pointsMap B S hS F ε.inv))
-  · right
-    have : Nonempty ((BigFppfOver.toScheme B S hS).obj V) := hV₁
+    exact .inl (Function.isEmpty (pointsMap B S hS F ε.inv))
+  · have : Mono (yoneda.map g) := hg ▸ mono_comp _ _
+    have : Mono g := yoneda.mono_of_mono_map inferInstance
     have : IsIso ((BigFppfOver.toScheme B S hS).map g ≫ e.hom) :=
       AlgebraicGeometry.isIso_of_mono_to_spec_field ((BigFppfOver.toScheme B S hS).map g ≫ e.hom)
     have : IsIso ((BigFppfOver.toScheme B S hS).map g) := IsIso.of_isIso_comp_right _ e.hom
-    have : (BigFppfOver.toScheme B S hS).ReflectsIsomorphisms := inferInstance
     have : IsIso g := isIso_of_reflects_iso g (BigFppfOver.toScheme B S hS)
-    have : IsIso (yoneda.map g) := Functor.map_isIso yoneda g
-    have : IsIso (ε.hom ≫ f) := by rw [← hg]; infer_instance
-    exact IsIso.of_isIso_comp_left ε.hom f
+    have : IsIso (ε.hom ≫ f) := hg ▸ inferInstance
+    exact .inr (IsIso.of_isIso_comp_left ε.hom f)
 
 /-- A surjective, flat, locally finitely presented morphism to an algebraic space over `S` from
 an object of the site is locally surjective for the fppf topology. -/
@@ -611,7 +458,7 @@ private theorem isLocallySurjective_of_fppfFieldCover
   exact isLocallySurjective_of_representable_flat_locallyOfFinitePresentation_surjective
     B S hS (F := ⟨yoneda.obj T, (isAlgebraicSpace_yoneda B S hS T).isSheaf⟩)
     (G := ⟨F, hF.isSheaf⟩) (ObjectProperty.homMk p)
-    ⟨hrep, fun _ _ h fst snd hsq =>
+    ⟨hrep, fun _ _ h fst snd hsq ↦
       ⟨hf'.2 h fst snd hsq, hl'.2 h fst snd hsq, hs'.2 h fst snd hsq⟩⟩
 
 /-- **Stacks 06QY.** Let `f : Z' ⟶ Z` be a monomorphism of algebraic spaces over `S`, and
@@ -623,24 +470,17 @@ theorem isEmpty_points_or_isIso_of_mono_of_hasFinitePresentationCover
     (hZ' : IsAlgebraicSpace B S hS Z') (hZ : IsAlgebraicSpace B S hS Z) (f : Z' ⟶ Z) [Mono f]
     (hcover : HasLocallyOfFinitePresentationFlatFieldCover B S hS Z) :
     IsEmpty (points B S hS Z') ∨ IsIso f := by
-  classical
   obtain ⟨T, k, hk, ⟨e⟩, p, hlfp, hsurj, hflat⟩ := hcover
   let _ : Field k := hk
-  rcases isEmpty_or_nonempty (points B S hS Z') with h₀ | h₁
-  · exact Or.inl h₀
-  right
-  obtain ⟨z'⟩ := h₁
+  refine (isEmpty_or_nonempty (points B S hS Z')).imp id fun ⟨z'⟩ ↦ ?_
   have hW : IsAlgebraicSpace B S hS (Limits.pullback f p) :=
     isAlgebraicSpace_pullback B S hS f p hZ' (isAlgebraicSpace_yoneda B S hS T) hZ
-  have hsq : IsPullback (Limits.pullback.fst f p) (Limits.pullback.snd f p) f p :=
-    IsPullback.of_hasPullback f p
   obtain ⟨t, ht⟩ := hsurj (pointsMap B S hS Z' f z')
-  obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS hsq z' t ht.symm
-  have : IsIso (Limits.pullback.snd f p) := by
-    rcases isEmpty_points_or_isIso_of_mono_to_fieldSpectrum B S hS T e hW
-      (Limits.pullback.snd f p) with hempty | hiso
-    · exact (hempty.false w).elim
-    · exact hiso
+  obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS (IsPullback.of_hasPullback f p) z' t
+    ht.symm
+  have : IsIso (Limits.pullback.snd f p) :=
+    (isEmpty_points_or_isIso_of_mono_to_fieldSpectrum B S hS T e hW _).resolve_left
+      fun h ↦ h.false w
   have hfac : (inv (Limits.pullback.snd f p) ≫ Limits.pullback.fst f p) ≫ f = p := by
     rw [Category.assoc, Limits.pullback.condition, ← Category.assoc, IsIso.inv_hom_id,
       Category.id_comp]
@@ -649,7 +489,7 @@ theorem isEmpty_points_or_isIso_of_mono_of_hasFinitePresentationCover
   have hfsurj : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f :=
     Presheaf.isLocallySurjective_of_isLocallySurjective_fac _ hfac
   have hfinj : Presheaf.IsLocallyInjective (BigFppfOver.topology B S hS) f :=
-    Presheaf.isLocallyInjective_of_injective _ f fun U =>
+    Presheaf.isLocallyInjective_of_injective _ f fun U ↦
       (mono_iff_injective (f.app U)).mp ((NatTrans.mono_iff_mono_app f).mp inferInstance U)
   let fSh : (⟨Z', hZ'.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
       (⟨Z, hZ.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) :=
@@ -670,7 +510,7 @@ theorem range_pointsMap_of_isResidualSpaceAt {x : points B S hS X} (f : Z ⟶ X)
   obtain ⟨-, -, -, -, ⟨z₀⟩, -, hsupp⟩ := hf
   ext y
   simp only [Set.mem_range, Set.mem_singleton_iff]
-  exact ⟨fun ⟨z, hz⟩ => hz ▸ hsupp z, fun hy => ⟨z₀, (hsupp z₀).trans hy.symm⟩⟩
+  exact ⟨fun ⟨z, hz⟩ ↦ hz ▸ hsupp z, fun hy ↦ ⟨z₀, (hsupp z₀).trans hy.symm⟩⟩
 
 /-- **Stacks 0H1U**, the implication that needs no local Noetherianity: if a residual space of
 `X` at `x` is a closed subspace of `X`, then `x` is a closed point of `|X|`. -/
@@ -684,7 +524,7 @@ theorem isClosed_singleton_of_isClosedImmersion_of_isResidualSpaceAt
 /-- **The residual space at a closed point of a locally Noetherian algebraic space exists**,
 and is the reduced closed subspace of Stacks 03IQ on that point. -/
 theorem isResidualSpaceAt_ι_reducedClosedSubspace (hX : IsAlgebraicSpace B S hS X)
-    (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (x : points B S hS X) (hx : _root_.IsClosed ({x} : Set (points B S hS X))) :
     IsResidualSpaceAt B S hS X x (reducedClosedSubspace B S hS X hX {x} hx).ι := by
   set W := reducedClosedSubspace B S hS X hX {x} hx
@@ -708,56 +548,22 @@ theorem isResidualSpaceAt_ι_reducedClosedSubspace (hX : IsAlgebraicSpace B S hS
   · have hmem : x ∈ Set.range (pointsMap B S hS W.toFunctor W.ι) := by rw [hrange]; rfl
     obtain ⟨z₀, -⟩ := hmem
     exact ⟨z₀⟩
-  · exact ⟨fun a b => (isEmbedding_pointsMap_of_isImmersion B S hS hX W.ι himm).injective
+  · exact ⟨fun a b ↦ (isEmbedding_pointsMap_of_isImmersion B S hS hX W.ι himm).injective
       ((hsupp a).trans (hsupp b).symm)⟩
 
-/-- **Stacks Project, Tag 0H1U.** Let `S` be a scheme, let `X` be an algebraic space over `S`
-which is locally Noetherian, let `x` be a point of `|X|`, and let `f : Z ⟶ X` be a residual
-space of `X` at `x`. Then `x` is a closed point of `|X|` if and only if `f` is a closed
-immersion. The hypothesis `huniq` is the uniqueness part of Stacks 06QZ: every residual space
-of `X` at `x` is isomorphic to `f` over `X`. -/
-@[stacks 0H1U]
-theorem isClosed_singleton_iff_isClosedImmersion_of_isResidualSpaceAt
-    (hX : IsAlgebraicSpace B S hS X)
-    (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (x : points B S hS X) (f : Z ⟶ X) (hf : IsResidualSpaceAt B S hS X x f)
-    (huniq : ∀ (W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : W ⟶ X),
-      IsResidualSpaceAt B S hS X x g → ∃ e : W ≅ Z, e.hom ≫ f = g) :
-    _root_.IsClosed ({x} : Set (points B S hS X)) ↔ IsClosedImmersion B S hS f := by
-  refine ⟨fun hx => ?_, isClosed_singleton_of_isClosedImmersion_of_isResidualSpaceAt
-    B S hS hX x f hf⟩
-  obtain ⟨e, he⟩ := huniq _ (reducedClosedSubspace B S hS X hX {x} hx).ι
-    (isResidualSpaceAt_ι_reducedClosedSubspace B S hS hX hN x hx)
-  have hfeq : f = e.inv ≫ (reducedClosedSubspace B S hS X hX {x} hx).ι := by
-    rw [← he, Iso.inv_hom_id_assoc]
-  rw [hfeq]
-  have _ : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).RespectsIso :=
-    MorphismProperty.RespectsIso.inverseImage _ _
-  exact MorphismProperty.RespectsIso.precomp
-    (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) e.inv _
-    (isClosedImmersion_ι_reducedClosedSubspace B S hS hX {x} hx)
-
-/-- **Stacks Project, Tag 0H1U**, phrased so as not to refer to the uniqueness of the residual
-space: a point `x` of the point set of a locally Noetherian algebraic space `X` over `S` is
-closed exactly when some residual space of `X` at `x` is a closed subspace of `X`. -/
-@[stacks 0H1U "the equivalence through the existence of a residual space"]
+/-- A point `x` of a locally Noetherian algebraic space `X` over `S` is closed if and only if a
+residual space of `X` at `x` is a closed subspace of `X`. -/
 theorem isClosed_singleton_iff_exists_isResidualSpaceAt_isClosedImmersion
     (hX : IsAlgebraicSpace B S hS X)
-    (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hN : HasEtaleLocalProperty B S hS X (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (x : points B S hS X) :
     _root_.IsClosed ({x} : Set (points B S hS X)) ↔
       ∃ (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (f : Y ⟶ X),
         IsResidualSpaceAt B S hS X x f ∧ IsClosedImmersion B S hS f := by
-  refine ⟨fun hx => ⟨_, (reducedClosedSubspace B S hS X hX {x} hx).ι,
+  refine ⟨fun hx ↦ ⟨_, (reducedClosedSubspace B S hS X hX {x} hx).ι,
     isResidualSpaceAt_ι_reducedClosedSubspace B S hS hX hN x hx,
     isClosedImmersion_ι_reducedClosedSubspace B S hS hX {x} hx⟩, ?_⟩
   rintro ⟨Y, f, hf, hcl⟩
   exact isClosed_singleton_of_isClosedImmersion_of_isResidualSpaceAt B S hS hX x f hf hcl
 
 end AlgebraicGeometry.Space
-
-end

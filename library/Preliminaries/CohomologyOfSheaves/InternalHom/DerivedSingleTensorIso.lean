@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedSingleTensorIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,54 +11,20 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorKFlatOn
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorSingleBothFactors
 
 /-!
-# The derived tensor product of two modules in degree zero, when one of them is flat
+# The derived tensor product with a flat module
 
-Let `O` be a sheaf of commutative rings on a ringed site and `M`, `N` two sheaves of `O`-modules
-with `M` flat.  Then
-
-`M[0] ⊗^𝐋 N[0] ≅ (M ⊗_O N)[0]`
-
-in `D(Mod(O))`, for the derived tensor product of [Stacks, Tag 0FPB].  This is the
-identification that carries a statement about *sheaves* of modules into the derived category,
-and it is the transport the off-diagonal terms of the implication `(2) ⟹ (1)` of [Stacks, Tag
-0FPG] need: a retract between sheaves of modules becomes a retract in `D(𝒪_X)`.
-
-Flatness of the **first** argument only is assumed, and it is needed: without it the statement
-is false — `ℤ/2 ⊗^𝐋 ℤ/2` over `ℤ` has nonvanishing `Tor₁`, so its degree `-1` cohomology does not
-vanish and it is not a module in degree zero.  The second argument is arbitrary.
+Let `M` and `N` be sheaves of modules on a ringed site, with `M` flat. Then
+`M[0] ⊗^𝐋 N[0] ≅ (M ⊗ N)[0]`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedMonoidal.tensorObjSingleIso`: the identification at the level of
-  *complexes*, `Tot(M[0] ⊗ N[0]) ≅ (M ⊗_O N)[0]`, with no flatness at all.
-* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso`: the identification in
-  `D(Mod(O))`, for `M` flat.
-* `DCAG.Cohomology.MonoidalDerived.derivedTensorSingleIso`: the same on a ringed space.
-
-## Implementation notes
-
-Both halves are composites of existing identifications.  At the level of complexes the double
-complex attached to `M[0]` and `N[0]` is concentrated in the spot `(0, 0)`, which is
-`CochainComplex.KFlatBifunctor.mapBifunctorSingleBothIso`; the monoidal structure of `Complexes O`
-has `HomologicalComplex.mapBifunctor` of `curriedTensor (Mod O)` as its tensor product on the nose,
-so the generic statement applies with no transport.  Passing to the derived category is the
-one-sided K-flat comparison `CochainComplex.KFlatMonoidal.derivedTensorLeftKFlatIso`, whose
-hypothesis is K-flatness of the *first* argument only and which
-`DCAG.SheafOfModules.KFlatResolution.kFlat_single_of_isFlat` supplies from flatness of `M`;
-`DerivedCategory.Q` of the complex-level identification finishes it.
-
-A ringed space is a ringed site and `DCAG.Cohomology.MonoidalDerived`
-`.derivedCategoryMonoidalCategory X` is the ringed-site structure `derivedMonoidal X.sheaf` at
-the site of opens of `X`, so the ringed-space statement is a definitional specialisation, the
-same bridge `isZero_derivedTensor_of_isZero_tensor_of_isFlat_left` uses.
+* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleIso`: the isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 0FPB](https://stacks.math.columbia.edu/tag/0FPB) — the derived tensor
-  product on `D(𝒪_X)`.
-* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG) — the implication
-  `(2) ⟹ (1)`, which consumes this transport.
-* [Stacks Project, Tag 06YN](https://stacks.math.columbia.edu/tag/06YN) — K-flat complexes.
+* [Stacks Project, Tag 0FPB](https://stacks.math.columbia.edu/tag/0FPB)
+* [Stacks Project, Tag 0FPG](https://stacks.math.columbia.edu/tag/0FPG)
+* [Stacks Project, Tag 06YN](https://stacks.math.columbia.edu/tag/06YN)
 -/
 
 @[expose] public noncomputable section
@@ -81,12 +48,8 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
 variable [HasSheafify J AddCommGrpCat.{u}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The total tensor product of two modules placed in degree zero is their tensor product
-placed in degree zero**, with no flatness hypothesis.  The double complex is concentrated in the
-spot `(0, 0)`, which is `CochainComplex.KFlatBifunctor.mapBifunctorSingleBothIso`.
-
-This is the isomorphism of which `isZero_tensorObj_single_of_isZero` is the vanishing
-consequence. -/
+/-- The total tensor product of two modules in degree zero is their tensor product in degree
+zero. -/
 public def tensorObjSingleIso (M N : Mod R) :
     MonoidalCategory.tensorObj (C := Complexes R)
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj M)
@@ -98,13 +61,7 @@ public def tensorObjSingleIso (M N : Mod R) :
 
 variable [HasDerivedCategory.{d} (Mod R)]
 
-/-- **The derived tensor product of two modules in degree zero, the first one flat, is their
-tensor product in degree zero**, on a ringed site.
-
-`M[0]` is K-flat because `M` is flat, so the one-sided comparison
-`CochainComplex.KFlatMonoidal.derivedTensorLeftKFlatIso` identifies `M[0] ⊗^𝐋 N[0]` with
-`Q(Tot(M[0] ⊗ N[0]))`, and `Q` of `tensorObjSingleIso` identifies that with `(M ⊗_O N)[0]`.
-Nothing is assumed of `N`. -/
+/-- The isomorphism `M[0] ⊗^𝐋 N[0] ≅ (M ⊗ N)[0]` for modules on a ringed site with `M` flat. -/
 public def derivedTensorSingleIso (M N : Mod R)
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) M) :
     letI := derivedMonoidal R

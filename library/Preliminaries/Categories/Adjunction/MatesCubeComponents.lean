@@ -2,43 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/MatesCubeComponents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Adjunction.MatesChangeOfCategories
 
 /-!
-# The cube identity for mates, with its hypothesis read on components
+# The cube identity for mates, on components
 
-`DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms` asks for an equality of two
-pastings of 2-squares.  A consumer never has that equality in that form: what it has is, for each
-object, an equation between two composites of morphisms.  This file performs the translation once,
-at variable functors, so that a consumer pays only an instantiation.
-
-The translation is the component formula for `CategoryTheory.TwoSquare.vComp`,
-`CategoryTheory.TwoSquare.whiskerLeft` and `CategoryTheory.TwoSquare.whiskerRight`, whose
-associators contribute identities.
-
-## Main results
-
-* `DCAG.CategoryTheory.cubeFaces_of_app`: the cube hypothesis from its components.
-* `DCAG.CategoryTheory.isIso_mateEquiv_symm_of_app`: the invertibility transfer
-  `DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms` with its hypothesis in
-  that form, and with the five invertibility side conditions as explicit arguments: at the
-  concrete functors of a consumer, instance search does not find them.
-
-## Implementation notes
-
-Doing this at variable functors is not a convenience. At the concrete functors of a sheaf-theoretic
-application, both the `simp only` that unfolds the pastings and the kernel check of its result are
-out of budget; at variable functors they are immediate, and the instantiation is first-order
-matching.
-
-## References
-
-* [nLab, *mate*](https://ncatlab.org/nlab/show/mate)
--/
+The hypothesis of `DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms` is an equality
+of two pastings of squares. It holds if it holds at every object. -/
 
 @[expose] public section
 
@@ -61,11 +35,8 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {F : Type u₄}
   (σG : G ⋙ ΦE ⟶ ΦC ⋙ G') (σH : ΦD ⋙ H' ⟶ H ⋙ ΦF)
   (β : TwoSquare R₁ H G R₂) (β' : TwoSquare R₁' H' G' R₂')
 
-/-- **The cube hypothesis of `DCAG.CategoryTheory.mateEquiv_symm_hComp_eq`, from its
-components.**  For every object of the upper right corner of the front face, the comparison of
-the two vertical functors, the mate of the comparison of the two horizontal left adjoints over
-the first face, the back 2-cell and the second vertical comparison compose to the front 2-cell
-followed by the mate over the second face. -/
+/-- The equality of pastings in `DCAG.CategoryTheory.mateEquiv_symm_hComp_eq` holds if it holds at
+every object. -/
 theorem cubeFaces_of_app
     (h : ∀ d : D, σG.app (R₁.obj d) ≫ G'.map ((mateEquiv adj₁ adj₁' τ₁).app d) ≫
           β'.app (ΦD.obj d) ≫ R₂'.map (σH.app d) =
@@ -78,10 +49,8 @@ theorem cubeFaces_of_app
     Functor.associator_inv_app, Category.id_comp, Category.comp_id, Category.assoc]
   exact h d
 
-/-- **Invertibility of a mate transports along a change of the four categories of its square**,
-with the cube hypothesis read on components.  This is
-`DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms` composed with
-`DCAG.CategoryTheory.cubeFaces_of_app`. -/
+/-- `DCAG.CategoryTheory.isIso_mateEquiv_symm_of_reflectsIsomorphisms`, with its hypothesis on
+components: the mate of `β` is an isomorphism if that of `β'` is. -/
 theorem isIso_mateEquiv_symm_of_app (hΦF : ΦF.ReflectsIsomorphisms)
     (hτ₁ : IsIso τ₁) (hτ₂ : IsIso τ₂) (hσG : IsIso σG) (hσH : IsIso σH)
     (hβ' : IsIso ((mateEquiv adj₁' adj₂').symm β'))

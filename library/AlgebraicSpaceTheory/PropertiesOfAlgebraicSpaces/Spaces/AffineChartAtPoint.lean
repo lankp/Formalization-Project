@@ -2,71 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineChartAtPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SheafCoproduct
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineBaseChangeLocal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 
 /-!
-# An affine étale chart through a prescribed point of an algebraic space
-
-Stacks 03H6 produces an *affine* surjective étale chart of an algebraic space only when the
-space is quasi-compact. Stacks 082H nevertheless says "we may and do assume `Y` is an affine
-scheme" for an arbitrary target, after choosing an étale morphism of *pointed* spaces
-`(U, u) ⟶ (Y, y)`. What makes that legitimate is the statement proved here: every point of an
-algebraic space, quasi-compact or not, lies in the image of an étale morphism from an object
-of the site whose underlying scheme is affine.
-
-## Main definitions
-
-No new definitions are introduced.
+# An affine étale chart through a point of an algebraic space
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`: an affine object of the site
-  with an étale morphism to the algebraic space whose image on points contains the prescribed
-  point.
-
-## Implementation notes
-
-Surjectivity is dropped, and that is the whole point: a single affine chart cannot be
-surjective onto a non-quasi-compact space, while a single affine chart *through* a given point
-always exists. The result is therefore not a weakening of Stacks 03H6 but the complementary
-statement, and it needs no quasi-compactness hypothesis.
-
-The input is `AlgebraicGeometry.IsAlgebraicSpace.exists_affine_coproduct_atlas`, the form of
-Stacks 03FX which keeps the affine summands of the chart as objects of the site together with
-their open immersions `j i` into it. Three steps then suffice.
-
-* The chart is surjective on points by Stacks 03H5
-  (`AlgebraicGeometry.Space.isSurjective_of_presheafSurjective`), so the prescribed point of
-  the space is the image of a point of the chart, and
-  `AlgebraicGeometry.Space.pointsToScheme` turns that into a point of the chart's underlying
-  scheme.
-* That scheme point lies in the image of one summand. This is the second conclusion of
-  `AlgebraicGeometry.isOpenImmersion_cover_disjoint_of_iso_sigma`, which is stated for exactly
-  the data the atlas supplies: an isomorphism out of a coproduct of schemes together with the
-  identities `Sigma.ι _ i ≫ e.hom = (BigFppfOver.toScheme B S hS).map (j i)`.
-* The point of the summand needed in the conclusion is the one `w` names under the comparison
-  bijection of Stacks 03BX clause (1), and
-  `AlgebraicGeometry.Space.pointsToScheme_pointsMap_yoneda` together with injectivity of that
-  comparison identifies its image in the chart with the chosen point, whence its image in the
-  space is the prescribed one.
-
-Étaleness of the composite `yoneda.map (j i) ≫ f` is not re-derived: it is one of the
-conclusions of `AlgebraicGeometry.IsAlgebraicSpace.exists_affine_coproduct_atlas`.
+* `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`: every point of an algebraic space is
+  in the image of an étale morphism from an affine scheme.
 
 ## References
 
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
 * [Stacks Project, Tag 03FX](https://stacks.math.columbia.edu/tag/03FX)
-* [Stacks Project, Tag 03H5](https://stacks.math.columbia.edu/tag/03H5)
 * [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
-* [Stacks Project, Tag 082H](https://stacks.math.columbia.edu/tag/082H)
 -/
 
 @[expose] public section
@@ -79,16 +37,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **An affine étale chart through a prescribed point.** Every point of an algebraic space
-over `S` lies in the image on points of an étale morphism from an object of the big fppf site
-whose underlying scheme is affine.
-
-No quasi-compactness is assumed and no surjectivity is asserted: Stacks 03H6
-(`AlgebraicGeometry.Space.isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`) gives
-an affine chart which is *surjective* and needs the space to be quasi-compact for it, whereas a
-single affine chart through one point always exists. This is what licenses the reduction "we
-may and do assume `Y` is an affine scheme" in the proof of Stacks 082H, where the target is an
-arbitrary algebraic space and only a chart at the chosen point `y` of it is wanted. -/
+/-- Every point of an algebraic space is in the image of an étale morphism from an affine scheme. -/
 theorem exists_affine_etale_chart_at_point (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) :
     ∃ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ F),

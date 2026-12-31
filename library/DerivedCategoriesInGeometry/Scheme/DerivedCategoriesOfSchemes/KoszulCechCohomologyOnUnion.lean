@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulCechCohomologyOnUnion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Homology.Koszul.AlternatingCechTotal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCechIdentification
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCohomologyComparison
@@ -78,8 +82,8 @@ theorem isAffineOpen_iInf_unionCover (f : Fin r → A) {p : ℕ}
   rw [Scheme.Opens.opensRange_ι]
   exact le_trans (iInf_le _ 0) (le_iSup (basicOpens f) (s 0).down)
 
-/-- **The alternating Čech complex of the covering of `U` by the basic opens computes derived
-global sections on `U`**, at every complex of quasi-coherent modules. -/
+/-- The alternating Čech complex of the covering of `U` by the basic opens computes derived
+global sections on `U`, at every complex of quasi-coherent modules. -/
 theorem isIso_alternatingCechToDerivedComparison_unionCover (f : Fin r → A)
     (K : CochainComplex (SheafOfModules.{u} (openSubscheme f).ringCatSheaf) ℤ)
     (hK : ∀ q : ℤ, (K.X q).IsQuasicoherent) :
@@ -146,7 +150,7 @@ def restrictionPresheafComplexIso (f : Fin r → A) :
     ⟨by intros; rfl⟩
   exact NatIso.mapHomologicalComplex (restrictionPresheafIso f) (ComplexShape.up ℤ)
 
-/-- **The total alternating Čech complex of the basic opens is that of the covering of `U`.** -/
+/-- The total alternating Čech complex of the basic opens is that of the covering of `U`. -/
 def cechRestrictionIso (f : Fin r → A) :
     DCAG.Cech.underlyingPresheafComplexFunctor _ (Spec A).ringCatSheaf ⋙
         DCAG.Cech.alternatingCechTotalComplexFunctor
@@ -209,8 +213,8 @@ theorem subspaceSections_hasRightDerivedFunctor (f : Fin r → A) :
 
 attribute [local instance] subspaceSections_hasRightDerivedFunctor
 
-/-- **The total alternating Čech complex of the covering of `U` computes derived sections over
-`U`** of a complex of sheaves coming from a complex of `A`-modules. -/
+/-- The total alternating Čech complex of the covering of `U` computes derived sections over
+`U` of a complex of sheaves coming from a complex of `A`-modules. -/
 def cechDerivedSectionsIso (f : Fin r → A) :
     Koszul.alternatingCechTotalFunctor f ⋙ DerivedCategory.Q ≅
       tildeComplexFunctor A ⋙ restrictionComplexFunctor f ⋙ DerivedCategory.Q ⋙
@@ -250,8 +254,8 @@ def restrictionComplexDerivedIso (f : Fin r → A) :
     J.mapDerivedCategoryFactors.symm ≪≫
     Functor.isoWhiskerLeft DerivedCategory.Q (derivedRestrictionIso O U).symm
 
-/-- **The degree-zero cohomology of the total alternating Čech complex is degree-zero
-hypercohomology over `U`.** -/
+/-- The degree-zero cohomology of the total alternating Čech complex is degree-zero
+hypercohomology over `U`. -/
 def cechCohomologyIso (f : Fin r → A) :
     Koszul.alternatingCechTotalFunctor f ⋙
         HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℤ) 0 ≅
@@ -268,5 +272,3 @@ def cechCohomologyIso (f : Fin r → A) :
       (cohomologyOnOpenIsoRestriction (Spec A).ringCatSheaf (unionOfBasicOpens f) 0).symm
 
 end Koszul.DerivedSystem
-
-end

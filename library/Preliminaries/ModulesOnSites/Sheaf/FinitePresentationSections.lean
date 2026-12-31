@@ -2,65 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FinitePresentationSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.ModulesOnSites.Sheaf.RelationsKernel
 public import Preliminaries.ModulesOnSites.Sheaf.SliceScalarRestriction
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackLocalGeneration
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationData
 
 /-!
-# A finite presentation from section-level presentation data
-
-Stacks 03DL states finite presentation of a sheaf of modules on a ringed site in terms of
-sections: over an object `V` there are finitely many sections `s` of `M` which generate locally,
-and finitely many tuples `t j` of sections of the structure sheaf, each a relation among the
-`s`, such that every relation among the `s` is locally a combination of the `t j`. Mathlib's
-`SheafOfModules.Presentation` is instead a pair of `SheafOfModules.GeneratingSections`, one for
-the module and one for the kernel of the resulting morphism out of a free sheaf of modules.
-This file shows that the section-level data over `V` yields a finite `(M.over V).Presentation`.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.overTerminalSection`: a section over the terminal object
-  `Over.mk (𝟙 V)` of a sheaf of modules on the slice site at `V`, read as a global section.
-* `DCAG.SheafOfModules.generatorsOfGeneratesLocally`: the generating sections of `M.over V`
-  given by a finite locally generating family of sections of `M` over `V`.
+# Finite presentations from sections and relations
 
 ## Main results
 
-* `DCAG.SheafOfModules.generatesLocally_of_locallySpans`: a family of sections which
-  `DCAG.Sheaves.LocalGeneration.LocallySpans` generates locally in the sense of
-  `DCAG.SheafOfModules.GeneratesLocally`.
-* `DCAG.SheafOfModules.coordsOver_sum_smul`: the coordinates of a linear combination of
-  sections of a free sheaf of modules on a slice site are the combination of their coordinates,
-  with the scalars read in the base.
-* `DCAG.SheafOfModules.generatorsOfGeneratesLocally_π`: the morphism out of the free sheaf
-  given by those generators is `DCAG.SheafOfModules.freeToOver`.
-* `DCAG.SheafOfModules.exists_isFinite_presentation_over_of_relations`: section-level finite
-  presentation data for `M` over `V` yields a finite `(M.over V).Presentation`.
-* `DCAG.SheafOfModules.exists_isFinite_presentation_over_of_locallySpans`: the same with local
-  generation in the `DCAG.Sheaves.LocalGeneration.LocallySpans` form.
-* `DCAG.SheafOfModules.exists_isFinite_presentation_over_of_isPresentationData`: the same for
-  data satisfying `DCAG.Sheaves.LocalGeneration.IsPresentationData`.
-
-## Implementation notes
-
-The generators come from local generation of `s` through
-`DCAG.SheafOfModules.epi_freeHomEquiv_symm_mkOver`. Each row of `t` lies in
-`DCAG.SheafOfModules.relationsSubmodule` over the terminal object of the slice site, hence lifts
-to a section of the kernel there by `DCAG.SheafOfModules.exists_kernel_section_coordsOver_eq`,
-which `overTerminalSection` turns into a global section. These global sections span the kernel
-locally, and the generating sections of the kernel are given by
-`DCAG.Sheaves.LocalGeneration.exists_generatingSections_of_locally_spanning_sections` on the
-slice site.
-
-Both index types are `ULift (Fin _)`, since `GeneratingSections.I` lives in the module universe.
-The relations are stated with scalars in `R(Z)` and `R(W)`; the slice spelling
-`(R.over V).obj.obj (op W)` is reached through `coordsOver` and
-`DCAG.SheafOfModules.overScalarsHom`.
+* `DCAG.SheafOfModules.exists_isFinite_presentation_over_of_relations`: a sheaf of modules has a
+  finite presentation over `V` if finitely many sections over `V` generate it locally and finitely
+  many relations generate the relations between these locally.
 
 ## References
 
@@ -78,7 +36,7 @@ universe u v u'
 
 namespace DCAG.SheafOfModules
 
-/-! ### Local generation in the two spellings -/
+/-! ### Local generation -/
 
 section Bridge
 
@@ -98,26 +56,6 @@ theorem generatesLocally_of_locallySpans {n : ℕ} (s : Fin n → ToType (N.val.
       (restr_restr N f.op g.op (s i)).symm)
 
 end Bridge
-
-/-! ### Coordinates of a linear combination -/
-
-section Coords
-
-variable {C : Type u'} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
-  {U : C} [HasWeakSheafify (J.over U) AddCommGrpCat.{u}]
-  [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] {ι : Type u} [DecidableEq ι]
-
-/-- Taking coordinates in the base commutes with linear combinations, the scalars in `R(W.left)`
-acting through `DCAG.SheafOfModules.overScalarsHom`. -/
-lemma coordsOver_sum_smul (W : Over U) {κ : Type*} (d : Finset κ)
-    (c : κ → ToType (R.obj.obj (op W.left)))
-    (e : κ → ToType ((free (R := R.over U) ι).val.obj (op W))) (i : ι) :
-    coordsOver W (∑ k ∈ d, (overScalarsHom R U).app (op W) (c k) • e k) i
-      = ∑ k ∈ d, c k * coordsOver W (e k) i :=
-  (map_sum ((freeProj (S := R.over U) i).val.app (op W)).hom _ d).trans
-    (Finset.sum_congr rfl fun k _ => coordsOver_smul W (c k) (e k) i)
-
-end Coords
 
 /-! ### Global sections from a section over the terminal object of a slice site -/
 
@@ -151,8 +89,8 @@ variable {C : Type u'} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf 
   [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
   [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The generating sections of `N.over V` named by a finite family of sections of `N` over `V`
-which generates locally, indexed by `ULift (Fin n)`. -/
+/-- The generating sections of `N.over V` of a finite family of sections over `V` that generates `N`
+locally. -/
 noncomputable def generatorsOfGeneratesLocally (N : SheafOfModules.{u} R) {V : C} {n : ℕ}
     (s : Fin n → ToType (N.val.obj (op V))) (hs : GeneratesLocally J N.val s) :
     (N.over V).GeneratingSections where
@@ -168,11 +106,40 @@ lemma generatorsOfGeneratesLocally_π (N : SheafOfModules.{u} R) {V : C} {n : �
     (generatorsOfGeneratesLocally N s hs).π
       = freeToOver N (fun i : ULift.{u} (Fin n) => s i.down) := rfl
 
-/-- Section-level finite presentation data over `V` yields a finite presentation of `N.over V`.
-The data is `n` sections `s` of `N` over `V` and `m` tuples `t j` of sections of
-the structure sheaf over `V`, subject to: each `t j` is a relation among the `s`; the `s`
-generate `N` locally over `V`; and every relation among the restrictions of the `s` is, on a
-covering sieve, a combination of the restrictions of the `t j`. -/
+/-- Let `t j` be relations between the sections `s` that locally generate all of them, and let `w j`
+be the sections of the kernel `K` of the morphism from the free sheaf given by `s` with coordinates
+`t j`. Then the `w j` generate `K` locally. -/
+private theorem spanSieve_overTerminalSection_mem (N : SheafOfModules.{u} R) {V : C} {m : ℕ}
+    {I : Type u} [DecidableEq I] [Fintype I] (s : I → ToType (N.val.obj (op V)))
+    (t : Fin m → I → ToType (R.obj.obj (op V)))
+    (hall : ∀ (W : Over V) (a : I → ToType (R.obj.obj (op W.left))),
+      a ∈ relationsSubmodule N.val s W →
+      ∃ S : Sieve W.left, S ∈ J W.left ∧ ∀ (Z : C) (h : Z ⟶ W.left), S h →
+        ∃ c : Fin m → ToType (R.obj.obj (op Z)),
+          ∀ i, resR R h (a i) = ∑ j, c j * resR R (h ≫ W.hom) (t j i))
+    (w : Fin m → ToType ((kernel (freeToOver N s)).val.obj (op (Over.mk (𝟙 V)))))
+    (hw : ∀ j, coordsOver (Over.mk (𝟙 V))
+      ((kernel.ι (freeToOver N s)).val.app (op (Over.mk (𝟙 V))) (w j)) = t j)
+    (W : Over V) (x : ToType ((kernel (freeToOver N s)).val.obj (op W))) :
+    spanSieve (kernel (freeToOver N s)) (fun j => (overTerminalSection (w j)).val (op W)) x ∈
+      (J.over V) W := by
+  obtain ⟨S, hS, hc⟩ := hall W _ (coordsOver_kernel_mem_relationsSubmodule N s W x)
+  refine (J.over V).superset_covering ?_ (J.overEquiv_symm_mem_over W S hS)
+  intro W' f hf
+  obtain ⟨c, hcc⟩ := hc W'.left f.left hf
+  refine ⟨fun j => c j, injective_app_kernel_ι (freeToOver N s) (op W') ?_⟩
+  refine (coordsOver_bijective W').injective (funext fun i => ?_)
+  have hcoord (j : Fin m) : coordsOver W' ((kernel.ι (freeToOver N s)).val.app (op W')
+      (restr (kernel (freeToOver N s)) f.op ((overTerminalSection (w j)).val (op W)))) i =
+        resR R (f.left ≫ W.hom) (t j i) := by
+    refine (coordsOver_app_map _ f _ i).trans ?_
+    rw [overTerminalSection_val, coordsOver_app_map, hw]
+    exact resR_resR R W.hom f.left (t j i)
+  refine (coordsOver_app_sum_smul _ W' Finset.univ c _ i).trans ?_
+  refine Eq.trans ?_ (coordsOver_app_map _ f x i).symm
+  exact (Finset.sum_congr rfl fun j _ => congrArg (c j * ·) (hcoord j)).trans (hcc i).symm
+
+/-- Section-level finite presentation data over `V` yields a finite presentation of `N.over V`. -/
 theorem exists_isFinite_presentation_over_of_relations (N : SheafOfModules.{u} R) {V : C}
     {n m : ℕ} (s : Fin n → ToType (N.val.obj (op V)))
     (t : Fin m → Fin n → ToType (R.obj.obj (op V)))
@@ -186,73 +153,20 @@ theorem exists_isFinite_presentation_over_of_relations (N : SheafOfModules.{u} R
     ∃ P : (N.over V).Presentation, P.IsFinite := by
   set s' : ULift.{u} (Fin n) → ToType (N.val.obj (op V)) := fun i => s i.down with hs'
   set gen := generatorsOfGeneratesLocally N s hgen with hgen'
-  have hπ : gen.π = freeToOver N s' := rfl
-  set K := kernel (freeToOver N s') with hK
-  set t' : Fin m → ULift.{u} (Fin n) → ToType (R.obj.obj (op (Over.mk (𝟙 V)).left)) :=
-    fun j i => t j i.down with ht'
-  have hmemRel : ∀ (W : Over V) (a : ULift.{u} (Fin n) → ToType (R.obj.obj (op W.left))),
+  have hmemRel (W : Over V) (a : ULift.{u} (Fin n) → ToType (R.obj.obj (op W.left))) :
       a ∈ relationsSubmodule N.val s' W ↔ ∑ i : Fin n, a (ULift.up i) • res N W.hom (s i) = 0 := by
-    intro W a
     rw [LinearMap.mem_ker, Fintype.linearCombination_apply]
     exact Iff.of_eq (congrArg (· = 0) (Fintype.sum_equiv Equiv.ulift _ _ fun _ => rfl))
-  have hrow : ∀ j, t' j ∈ relationsSubmodule N.val s' (Over.mk (𝟙 V)) := fun j =>
-    (hmemRel _ _).2 (by simpa [t', res_id] using hrel j)
+  have hrow (j : Fin m) : (fun i => t j i.down) ∈ relationsSubmodule N.val s' (Over.mk (𝟙 V)) :=
+    (hmemRel _ _).2 (by simpa [res_id] using hrel j)
   choose w hw using fun j => exists_kernel_section_coordsOver_eq N s' (Over.mk (𝟙 V)) _ (hrow j)
-  set ρ : Fin m → K.sections := fun j => overTerminalSection (w j) with hρ
-  have hspan : ∀ (W : Over V) (x : ToType (K.val.obj (op W))),
-      spanSieve K (fun j => (ρ j).val (op W)) x ∈ (J.over V) W := by
-    intro W x
-    set z := (kernel.ι (freeToOver N s')).val.app (op W) x with hz
-    have hsyz := (hmemRel W _).1 (coordsOver_kernel_mem_relationsSubmodule N s' W x)
-    obtain ⟨S, hS, hc⟩ := hall W.left W.hom _ hsyz
-    refine (J.over V).superset_covering ?_ (J.overEquiv_symm_mem_over W S hS)
-    intro W' f hf
-    obtain ⟨c, hcc⟩ := hc W'.left f.left hf
-    refine ⟨fun j => c j, ?_⟩
-    refine injective_app_kernel_ι (freeToOver N s') (op W') ?_
-    refine Eq.trans ?_ (PresheafOfModules.naturality_apply
-      (kernel.ι (freeToOver N s')).val f.op x).symm
-    refine (coordsOver_bijective W').injective (funext fun i => ?_)
-    have hcoord : ∀ (j : Fin m) (i : ULift.{u} (Fin n)),
-        coordsOver W' ((kernel.ι (freeToOver N s')).val.app (op W')
-            (restr K f.op ((ρ j).val (op W)))) i
-          = resR R (f.left ≫ W.hom) (t j i.down) := by
-      intro j i
-      have e₁ : (kernel.ι (freeToOver N s')).val.app (op W') (restr K f.op ((ρ j).val (op W)))
-          = (free (R := R.over V) (ULift.{u} (Fin n))).val.map f.op
-              ((free (R := R.over V) (ULift.{u} (Fin n))).val.map
-                (Over.homMk W.hom (Category.comp_id _) : W ⟶ Over.mk (𝟙 V)).op
-                ((kernel.ι (freeToOver N s')).val.app (op (Over.mk (𝟙 V))) (w j))) :=
-        (PresheafOfModules.naturality_apply (kernel.ι (freeToOver N s')).val f.op
-            ((ρ j).val (op W))).trans
-          (congrArg (fun y => (free (R := R.over V) (ULift.{u} (Fin n))).val.map f.op y)
-            ((congrArg ((kernel.ι (freeToOver N s')).val.app (op W))
-                (overTerminalSection_val (w j) W)).trans
-              (PresheafOfModules.naturality_apply (kernel.ι (freeToOver N s')).val
-                (Over.homMk W.hom (Category.comp_id _) : W ⟶ Over.mk (𝟙 V)).op (w j))))
-      have e₂ := coordsOver_map (U := V) (ι := ULift.{u} (Fin n)) f
-        ((free (R := R.over V) (ULift.{u} (Fin n))).val.map
-          (Over.homMk W.hom (Category.comp_id _) : W ⟶ Over.mk (𝟙 V)).op
-          ((kernel.ι (freeToOver N s')).val.app (op (Over.mk (𝟙 V))) (w j))) i
-      have e₃ := coordsOver_map (U := V) (ι := ULift.{u} (Fin n))
-        (Over.homMk W.hom (Category.comp_id _) : W ⟶ Over.mk (𝟙 V))
-        ((kernel.ι (freeToOver N s')).val.app (op (Over.mk (𝟙 V))) (w j)) i
-      refine (congrArg (fun y => coordsOver W' y i) e₁).trans (e₂.trans ?_)
-      refine (congrArg (resR R f.left) (e₃.trans
-        (congrArg (resR R W.hom) (congrFun (hw j) i)))).trans ?_
-      exact resR_resR R W.hom f.left (t j i.down)
-    refine Eq.trans ?_ (coordsOver_map (U := V) (ι := ULift.{u} (Fin n)) f z i).symm
-    refine Eq.trans ?_ ((Finset.sum_congr rfl fun j _ =>
-      congrArg (fun y => c j * y) (hcoord j i)).trans (hcc i.down).symm)
-    refine Eq.trans (congrArg (fun e => coordsOver W' e i)
-      (map_sum ((kernel.ι (freeToOver N s')).val.app (op W')).hom _ Finset.univ)) ?_
-    refine Eq.trans (congrArg (fun e => coordsOver W' e i)
-      (Finset.sum_congr rfl fun j _ =>
-        ((kernel.ι (freeToOver N s')).val.app (op W')).hom.map_smul (c j) _)) ?_
-    exact coordsOver_sum_smul W' Finset.univ c
-      (fun j => (kernel.ι (freeToOver N s')).val.app (op W')
-        (restr K f.op ((ρ j).val (op W)))) i
-  obtain ⟨rel, hrelEquiv⟩ := exists_generatingSections_of_locally_spanning_sections K m ρ hspan
+  obtain ⟨rel, hrelEquiv⟩ := exists_generatingSections_of_locally_spanning_sections
+    (kernel (freeToOver N s')) m (fun j => overTerminalSection (w j))
+    (spanSieve_overTerminalSection_mem N s' (fun j i => t j i.down) (fun W a ha => by
+      obtain ⟨S, hS, hc⟩ := hall W.left W.hom _ ((hmemRel W a).1 ha)
+      refine ⟨S, hS, fun Z h hh => ?_⟩
+      obtain ⟨c, hcc⟩ := hc Z h hh
+      exact ⟨c, fun i => hcc i.down⟩) w hw)
   exact ⟨⟨gen, rel⟩,
     { isFiniteType_generators := ⟨inferInstanceAs (Finite (ULift.{u} (Fin n)))⟩
       isFiniteType_relations := ⟨Finite.of_equiv (Fin m) hrelEquiv.some.symm⟩ }⟩

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/ProperRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
@@ -15,17 +16,30 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # The twisted inverse image of a proper morphism commutes with restriction to opens
 
-Let `Y` be a Noetherian scheme, `f : X ⟶ Y` a proper morphism and `V ⊆ Y` an open with inverse
-image `U`. [Stacks, Tag 0A9P] (2) says that the canonical map `(j')^* ∘ a ⟶ a' ∘ j^*` of
-[Stacks, Tag 0A9L] is invertible on `D^+_QCoh(𝒪_Y)`, where `a`, `a'` are the right adjoints of
-`Rf_*`, `R(f|_U)_*`. Part (1), for `f` flat and of finite presentation, is in
-`Duality/TwistedInverseImage/ProperFlatRestriction.lean`.
+Let `Y` be a Noetherian scheme, `f : X ⟶ Y` a proper morphism, `j : V ⟶ Y` an open immersion with
+base change `j' : U ⟶ X`, and `a`, `a'` the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh`.  The map
+`(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)` ([Stacks, Tag 0A9P],
+part (2)).  More generally this holds for `f` quasi-compact and quasi-separated if `Rf_*` maps
+compact objects to pseudo-coherent ones.
+
+## Main results
+
+* `DCAG.Duality.isZero_restrict_twistedInverseImage_of_isPseudoCoherent`: `a` preserves the
+  vanishing on `V` of bounded below objects.
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isPseudoCoherent`: the map is
+  invertible on `D⁺_QCoh(𝒪_Y)` if `Rf_*` maps compact objects to pseudo-coherent ones.
+* `DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_isProper`: [Stacks, Tag 0A9P],
+  part (2).
+
+## References
+
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- `D(R)` for a sheaf of rings and `D(𝒪_X)` in the locally small models, which are not global
+-- instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -40,10 +54,9 @@ namespace DCAG.Duality
 
 open OpenImmersion
 
-/-- **Killing a morphism into `E` on a neighbourhood suffices.** Let `j : U ⟶ X` be a quasi-compact
-open immersion into a quasi-compact quasi-separated scheme. If every morphism `g : c ⟶ E` out of a
-compact object of `D_QCoh(𝒪_X)` is killed by some `φ : M ⟶ c` invertible on `U`, then `E|_U = 0`.
--/
+/-- Let `j : U ⟶ X` be a quasi-compact open immersion into a quasi-compact and quasi-separated
+scheme.  If every morphism `g : c ⟶ E` from a compact object of `D_QCoh(𝒪_X)` has `φ ≫ g = 0` for
+some `φ : M ⟶ c` invertible on `U`, then `E|_U = 0`. -/
 theorem isZero_restrict_of_forall_exists_comp_eq_zero {X U : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (j : U ⟶ X) [IsOpenImmersion j] [AlgebraicGeometry.QuasiCompact j]
     (E : quasiCoherentDerivedCategory X)
@@ -51,19 +64,15 @@ theorem isZero_restrict_of_forall_exists_comp_eq_zero {X U : Scheme.{u}} [Compac
       ∃ (M : quasiCoherentDerivedCategory X) (φ : M ⟶ c),
         IsIso ((restrictedDerivedRestrict j).map φ) ∧ φ ≫ g = 0) :
     IsZero ((restrictedDerivedRestrict j).obj E) := by
-  refine SupportedGeneration.isZero_restrict_of_forall_isCompactObject j E fun c hc g => ?_
+  refine SupportedGeneration.isZero_restrict_of_forall_isCompactObject j E fun c hc g ↦ ?_
   obtain ⟨M, φ, hφ, hφg⟩ := h c hc g
   rw [← cancel_epi ((restrictedDerivedRestrict j).map φ), ← Functor.map_comp, hφg,
     Functor.map_zero, comp_zero]
 
-/-- **A morphism into `a(Q)` killed through a natural comparison.** Let `G ⊣ a`, let
-`π : Ψ ⟶ Φ ⋙ G` be a natural transformation invertible at `J`, let `u : J ⟶ I`, `θ : Φ I ⟶ M`
-and `g : M ⟶ a(Q)`. If the transpose `t : G M ⟶ Q` of `g` is killed by
-`Ψ J ⟶ Ψ I ⟶ G (Φ I) ⟶ G M`, then `g` is killed by `Φ J ⟶ Φ I ⟶ M`.
-
-This is the formal half of the proof of [Stacks, Tag 0A9P]: with `Ψ = - ⊗ Rf_*M`,
-`Φ = M ⊗ Lf^*(-)` and `π` the projection formula, it moves the vanishing provided on the base by
-[Stacks, Tag 0A9C] up to the source. -/
+/-- Let `G ⊣ a`, let `π : Ψ ⟶ Φ ⋙ G` be a natural transformation invertible at `J`, and let
+`u : J ⟶ I`, `θ : Φ I ⟶ M` and `g : M ⟶ a(Q)`.  If the composite
+`Ψ J ⟶ Ψ I ⟶ G (Φ I) ⟶ G M ⟶ Q` with the transpose of `g` is zero, then so is
+`Φ J ⟶ Φ I ⟶ M ⟶ a(Q)`. -/
 theorem _root_.CategoryTheory.Adjunction.comp_eq_zero_of_natTrans {C D : Type*} [Category C]
     [Category D] [Preadditive C] [Preadditive D] {G : D ⥤ C} {a : C ⥤ D} (adj : G ⊣ a)
     {Ψ : C ⥤ C} {Φ : C ⥤ D} (π : Ψ ⟶ Φ ⋙ G) {J I : C} [IsIso (π.app J)] (u : J ⟶ I) {M : D}
@@ -80,8 +89,7 @@ theorem _root_.CategoryTheory.Adjunction.comp_eq_zero_of_natTrans {C D : Type*} 
 
 section Noetherian
 
-/-- An open subscheme of a Noetherian scheme is Noetherian. -/
-@[ega "I 6.1.4" "special case"]
+/-- An open subscheme of a Noetherian scheme is Noetherian.  See also [EGA, I, 6.1.4]. -/
 theorem isNoetherian_of_isOpenImmersion {V Y : Scheme.{u}} (j : V ⟶ Y) [IsOpenImmersion j]
     [IsNoetherian Y] : IsNoetherian V :=
   have := isLocallyNoetherian_of_isOpenImmersion j
@@ -98,17 +106,74 @@ theorem isNoetherian_of_isProper {X Y : Scheme.{u}} (f : X ⟶ Y) [IsProper f] [
 
 end Noetherian
 
+section ProjectionFormula
+
+variable {X Y : Scheme.{u}} (f : X ⟶ Y) (c : quasiCoherentDerivedCategory X)
+
+/-- The functor `J ↦ c ⊗ᴸ Lf^*J` from `D_QCoh(𝒪_Y)` to `D_QCoh(𝒪_X)`. -/
+private def tensorPullback :
+    quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X :=
+  ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedPullback f ⋙ (derivedTensor X).obj c.obj)
+    (fun J i ↦ isQuasicoherent_homology_derivedTensor X c
+      ⟨_, isQuasicoherent_homology_derivedPullback' f J⟩ i)
+
+/-- The isomorphism `c ⊗ᴸ Lf^*𝒪_Y ≅ c`. -/
+private def tensorPullbackUnitIso : (tensorPullback f c).obj (𝟙_ _) ≅ c :=
+  ObjectProperty.isoMk _ (((derivedTensor X).obj c.obj).mapIso
+      ((derivedPullback f).mapIso (eqToIso (congrArg ObjectProperty.FullSubcategory.obj
+        (tensorUnit_quasiCoherentDerivedCategory Y))) ≪≫ derivedPullbackStructureSheafIso f) ≪≫
+    (ObjectProperty.ι _).mapIso ((quasiCoherentDerivedTensorRightUnitor X).app c))
+
+/-- If `u` is invertible on `V`, then `c ⊗ᴸ Lf^*u` is invertible on the inverse image `U`. -/
+private theorem isIso_restrictedDerivedRestrict_tensorPullback_map {U V : Scheme.{u}}
+    {j' : U ⟶ X} {f' : U ⟶ V} {j : V ⟶ Y} (sq : IsPullback j' f' f j) [IsOpenImmersion j']
+    [IsOpenImmersion j] {I J : quasiCoherentDerivedCategory Y} (u : I ⟶ J)
+    (hu : IsIso ((derivedRestrict j).map ((ObjectProperty.ι _).map u))) :
+    IsIso ((restrictedDerivedRestrict j').map ((tensorPullback f c).map u)) := by
+  have : IsIso ((ObjectProperty.ι _).map
+      ((restrictedDerivedRestrict j').map ((tensorPullback f c).map u))) :=
+    ProjectionFormulaLocallySmall.isIso_derivedRestrict_tensor_pullback_map f sq c.obj
+      ((ObjectProperty.ι _).map u) hu
+  exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
+
+variable [CompactSpace Y] [AlgebraicGeometry.QuasiCompact f] [QuasiSeparated f]
+
+/-- The projection formula map `J ⊗ᴸ Rf_*c ⟶ Rf_*(c ⊗ᴸ Lf^*J)`, natural in `J ∈ D_QCoh(𝒪_Y)`. -/
+private def tensorPushforwardNatTrans :
+    MonoidalCategory.tensorRight ((quasiCoherentDerivedPushforward f
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f)).obj c) ⟶
+      tensorPullback f c ⋙ quasiCoherentDerivedPushforward f
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f) where
+  app J := ObjectProperty.homMk
+    (((ProjectionFormulaLocallySmall.tensorSwapIso Y ((derivedPushforward f).obj c.obj)).inv ≫
+      ProjectionFormulaLocallySmall.natTrans f c.obj).app J.obj)
+  naturality _ _ h := ObjectProperty.hom_ext _
+    (((ProjectionFormulaLocallySmall.tensorSwapIso Y ((derivedPushforward f).obj c.obj)).inv ≫
+      ProjectionFormulaLocallySmall.natTrans f c.obj).naturality h.hom)
+
+/-- The projection formula map `J ⊗ᴸ Rf_*c ⟶ Rf_*(c ⊗ᴸ Lf^*J)` is invertible
+([Stacks, Tag 08EU]). -/
+private theorem isIso_tensorPushforwardNatTrans_app (J : quasiCoherentDerivedCategory Y) :
+    IsIso ((tensorPushforwardNatTrans f c).app J) := by
+  have := ProjectionFormulaLocallySmall.isIso_natTrans_app f c.obj J.obj c.2 J.2
+  have : IsIso ((ObjectProperty.ι _).map ((tensorPushforwardNatTrans f c).app J)) :=
+    inferInstanceAs (IsIso
+      ((ProjectionFormulaLocallySmall.tensorSwapIso Y ((derivedPushforward f).obj c.obj)).inv.app
+          J.obj ≫ (ProjectionFormulaLocallySmall.natTrans f c.obj).app J.obj))
+  exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
+
+end ProjectionFormula
+
 section PseudoCoherentPushforward
 
 variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y)
   [IsOpenImmersion j] [CompactSpace Y] [QuasiSeparatedSpace Y] [AlgebraicGeometry.QuasiCompact f]
   [QuasiSeparated f] [AlgebraicGeometry.QuasiCompact j]
 
-/-- **A map out of a compact object into `a(Q)` is killed on a neighbourhood.** Let `f : X ⟶ Y` be
-quasi-compact and quasi-separated over a quasi-compact quasi-separated `Y`, let `V ⊆ Y` be a
-quasi-compact open with inverse image `U`, and let `Q ∈ D^+_QCoh(𝒪_Y)` vanish on `V`. If `c` is an
-object of `D_QCoh(𝒪_X)` with `Rf_*c` pseudo-coherent, every `g : c ⟶ a(Q)` is killed by some
-`φ : M ⟶ c` invertible on `U`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated over a quasi-compact and quasi-separated
+`Y`, `j : V ⟶ Y` a quasi-compact open immersion with base change `U`, and `Q ∈ D⁺_QCoh(𝒪_Y)` with
+`Q|_V = 0`.  If `Rf_*c` is pseudo-coherent for `c ∈ D_QCoh(𝒪_X)`, then every `g : c ⟶ a(Q)` has
+`φ ≫ g = 0` for some `φ : M ⟶ c` invertible on `U`. -/
 theorem exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent (sq : IsPullback j' f' f j)
     (Q : quasiCoherentDerivedCategory Y) (hQb : DerivedCategoryB.IsBoundedBelow Q.obj)
     (hQ : IsZero ((derivedRestrict j).obj Q.obj)) (c : quasiCoherentDerivedCategory X)
@@ -127,60 +192,21 @@ theorem exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent (sq : IsPull
   let hpush := isQuasicoherent_homology_derivedPushforward_of_qcqs f
   let G := quasiCoherentDerivedPushforward f hpush
   let adj := twistedInverseImageAdjunction f hpush
-  let ιX := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := X.Modules)
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf))
-  let ιY := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := Y.Modules)
-      (SheafOfModules.isQuasicoherent Y.ringCatSheaf))
-  let P := G.obj c
-  let Φ : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X :=
-    ObjectProperty.lift _ (ιY ⋙ derivedPullback f ⋙ (derivedTensor X).obj c.obj)
-      (fun J i => isQuasicoherent_homology_derivedTensor X c
-        ⟨_, isQuasicoherent_homology_derivedPullback' f J⟩ i)
-  let πa := (ProjectionFormulaLocallySmall.tensorSwapIso Y P.obj).inv ≫
-    ProjectionFormulaLocallySmall.natTrans f c.obj
-  let π : MonoidalCategory.tensorRight P ⟶ Φ ⋙ G :=
-    { app := fun J => ObjectProperty.homMk (πa.app J.obj)
-      naturality := fun J J' h => by
-        ext
-        exact πa.naturality (ιY.map h) }
-  let θa : (Φ.obj (𝟙_ _)).obj ≅ c.obj :=
-    ((derivedTensor X).obj c.obj).mapIso
-        ((derivedPullback f).mapIso (eqToIso (congrArg ObjectProperty.FullSubcategory.obj
-          (tensorUnit_quasiCoherentDerivedCategory Y))) ≪≫
-          derivedPullbackStructureSheafIso f) ≪≫
-      (ιX.mapIso ((quasiCoherentDerivedTensorRightUnitor X).app c))
-  let θ : Φ.obj (𝟙_ _) ≅ c := ObjectProperty.isoMk _ θa
   obtain ⟨I, u, -, hu, hz⟩ := exists_isPerfect_whiskerRight_comp_eq_zero j
-    ((λ_ P).inv ≫ π.app _ ≫ G.map θ.hom ≫ (adj.homEquiv _ _).symm g) hQ (Or.inr ⟨hc, hQb⟩)
-  have : IsIso (π.app I) := by
-    have : IsIso (πa.app I.obj) := by
-      have := ProjectionFormulaLocallySmall.isIso_natTrans_app f c.obj I.obj c.2 I.2
-      exact (inferInstance : IsIso
-        ((ProjectionFormulaLocallySmall.tensorSwapIso Y P.obj).inv.app I.obj ≫
-          (ProjectionFormulaLocallySmall.natTrans f c.obj).app I.obj))
-    have : IsIso (ιY.map (π.app I)) := this
-    exact isIso_of_reflects_iso _ ιY
+    ((λ_ (G.obj c)).inv ≫ (tensorPushforwardNatTrans f c).app _ ≫
+      G.map (tensorPullbackUnitIso f c).hom ≫ (adj.homEquiv _ _).symm g) hQ (Or.inr ⟨hc, hQb⟩)
+  have := isIso_tensorPushforwardNatTrans_app f c I
   simp only [Iso.hom_inv_id_assoc] at hz
-  refine ⟨Φ.obj I, Φ.map u ≫ θ.hom, ?_, adj.comp_eq_zero_of_natTrans π u θ.hom g hz⟩
-  have h3 := ProjectionFormulaLocallySmall.isIso_derivedRestrict_tensor_pullback_map f sq c.obj
-    (ιY.map u) hu
-  have : IsIso ((derivedRestrict j').map (ιX.map (Φ.map u ≫ θ.hom))) := by
-    rw [Functor.map_comp, Functor.map_comp]
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ h3 (Functor.map_isIso _ (ιX.map θ.hom))
-  have : IsIso ((ObjectProperty.ι _).map
-      ((restrictedDerivedRestrict j').map (Φ.map u ≫ θ.hom))) := this
-  exact isIso_of_reflects_iso _ (ObjectProperty.ι _)
+  refine ⟨_, (tensorPullback f c).map u ≫ (tensorPullbackUnitIso f c).hom, ?_,
+    adj.comp_eq_zero_of_natTrans (tensorPushforwardNatTrans f c) u _ g hz⟩
+  have := isIso_restrictedDerivedRestrict_tensorPullback_map f c sq u hu
+  rw [Functor.map_comp]
+  infer_instance
 
-/-- **The support half of [Stacks, Tag 0A9P], in the generality of its footnote.** Let `Y` be
-quasi-compact and quasi-separated, `f : X ⟶ Y` quasi-compact and quasi-separated such that `Rf_*`
-carries compact (that is, perfect) objects of `D_QCoh(𝒪_X)` to pseudo-coherent objects, and let
-`V ⊆ Y` be a quasi-compact open with inverse image `U`. If `Q ∈ D^+_QCoh(𝒪_Y)` vanishes on `V`,
-then `a(Q)` vanishes on `U`, where `a` is the right adjoint of `Rf_*`.
-
-Following the source: a map `g : c ⟶ a(Q)` out of a compact `c` is adjoint to `Rf_*c ⟶ Q`; as
-`Rf_*c` is pseudo-coherent, [Stacks, Tag 0A9C] gives a perfect `u : I ⟶ 𝒪_Y`, invertible on `V`,
-killing `I ⊗ Rf_*c ⟶ Q`; the projection formula ([Stacks, Tag 08EU]) carries this to
-`c ⊗ Lf^*I ⟶ c ⟶ a(Q)` being zero, and `c ⊗ Lf^*I ⟶ c` is invertible on `U`. -/
+/-- Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` quasi-compact and quasi-separated
+such that `Rf_*` maps compact objects of `D_QCoh(𝒪_X)` to pseudo-coherent ones, and `j : V ⟶ Y` a
+quasi-compact open immersion with base change `U`.  If `Q ∈ D⁺_QCoh(𝒪_Y)` and `Q|_V = 0`, then
+`a(Q)|_U = 0`. -/
 theorem isZero_restrict_twistedInverseImage_of_isPseudoCoherent (sq : IsPullback j' f' f j)
     (hpc : ∀ c : quasiCoherentDerivedCategory X, IsCompactObject.{u} c →
       RingedSpace.IsPseudoCoherent (X := Y.toRingedSpace) ((derivedPushforward f).obj c.obj))
@@ -196,14 +222,13 @@ theorem isZero_restrict_twistedInverseImage_of_isPseudoCoherent (sq : IsPullback
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
   exact (ObjectProperty.ι _).map_isZero (isZero_restrict_of_forall_exists_comp_eq_zero j' _
-    fun c hc => exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent j' f' f j sq Q hQb hQ c
+    fun c hc ↦ exists_comp_eq_zero_twistedInverseImage_of_isPseudoCoherent j' f' f j sq Q hQb hQ c
       (hpc c hc))
 
-/-- **The conclusion of [Stacks, Tag 0A9P], in the generality of its footnote.** Let `Y` be
-quasi-compact and quasi-separated, `f : X ⟶ Y` quasi-compact and quasi-separated such that `Rf_*`
-carries compact objects of `D_QCoh(𝒪_X)` to pseudo-coherent objects, and `j : V ⟶ Y` a
-quasi-compact open immersion with base change `j' : U ⟶ X`. The map `(j')^* ∘ a ⟶ a' ∘ j^*` of
-[Stacks, Tag 0A9L] is invertible on `D^+_QCoh(𝒪_Y)`. -/
+/-- **The conclusion of [Stacks, Tag 0A9P] if `Rf_*` maps compact objects to pseudo-coherent
+ones.**  Let `Y` be quasi-compact and quasi-separated, `f : X ⟶ Y` quasi-compact and quasi-separated
+with this property, and `j : V ⟶ Y` a quasi-compact open immersion with base change `j' : U ⟶ X`.
+The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
 theorem isIso_twistedInverseImageRestrictionMap_app_of_isPseudoCoherent
     (sq : IsPullback j' f' f j)
     (hpc : ∀ c : quasiCoherentDerivedCategory X, IsCompactObject.{u} c →
@@ -244,8 +269,7 @@ section Proper
 variable {U X V Y : Scheme.{u}} (j' : U ⟶ X) (f' : U ⟶ V) (f : X ⟶ Y) (j : V ⟶ Y)
   [IsOpenImmersion j] [IsNoetherian Y] [IsProper f]
 
-/-- For `f` proper over a Noetherian scheme, `Rf_*` carries compact objects to pseudo-coherent
-objects. -/
+/-- For `f` proper over a Noetherian scheme, `Rf_*` maps compact objects to pseudo-coherent ones. -/
 private theorem isPseudoCoherent_derivedPushforward_of_isCompactObject {X Y : Scheme.{u}}
     (f : X ⟶ Y) [IsNoetherian Y] [IsProper f] (c : quasiCoherentDerivedCategory X)
     (hc : IsCompactObject.{u} c) :
@@ -254,11 +278,10 @@ private theorem isPseudoCoherent_derivedPushforward_of_isCompactObject {X Y : Sc
   DCAG.AlgebraicGeometry.ProperSupportCoherent.isPseudoCoherent_derivedPushforward_of_isProper
     f c.obj (isPseudoCoherent_of_isCompactObject c hc)
 
-/-- **[Stacks, Tag 0A9P] (2).** Let `Y` be Noetherian, `f : X ⟶ Y` proper and `j : V ⟶ Y` an open
-immersion with base change `j' : U ⟶ X`. The map `(j')^* ∘ a ⟶ a' ∘ j^*` of [Stacks, Tag 0A9L]
-is invertible on `D^+_QCoh(𝒪_Y)`. Part (1) is
-`DCAG.Duality.isIso_twistedInverseImageRestrictionMap_app_of_flat`. -/
-@[stacks 0A9P "(2): Y Noetherian"]
+/-- **[Stacks, Tag 0A9P], part (2).**  Let `Y` be Noetherian, `f : X ⟶ Y` proper and `j : V ⟶ Y` an
+open immersion with base change `j' : U ⟶ X`.  The map `(j')^* ∘ a ⟶ a' ∘ j^*` of
+[Stacks, Tag 0A9L] is invertible on `D⁺_QCoh(𝒪_Y)`. -/
+@[stacks 0A9P "part (2)"]
 theorem isIso_twistedInverseImageRestrictionMap_app_of_isProper (sq : IsPullback j' f' f j)
     (K : quasiCoherentDerivedCategory Y) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     haveI : IsOpenImmersion j' := MorphismProperty.of_isPullback sq.flip inferInstance

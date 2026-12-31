@@ -2,44 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/SuccessiveCentre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.Divisors.CompositeCentre
-public import SchemeTheory.Divisors.SecondCentreFactors
+public import SchemeTheory.Divisors.SecondCentreExistence
 
 /-!
-# Two successive admissible centres amalgamate into one
+# Two successive blowups are one
 
-Let `Y` be a quasi-compact and quasi-separated scheme, `U ⊆ Y` an open, `I` a finitely presented
-centre on `Y` supported away from `U`, and `Z'` a finitely presented centre on the blowup
-`b : Bl_I(Y) ⟶ Y` supported away from `b⁻¹(U)`. There is then a single finitely presented centre
-`K` on `Y`, supported away from `U`, with
-
-* `Supp K = Supp I ∪ b(Supp Z')`, and
-* the two-step blowup `Bl_{Z'}(Bl_I(Y)) ⟶ Y` isomorphic over `Y` to `Bl_K(Y) ⟶ Y`.
-
-Those two clauses are exactly the hypotheses `hK` and `e` of [Stacks, Tag 080I], so this is the
-package that every amalgamation of two successive blowups consumes: the composition of admissible
-blowups, the amalgamation of two successive flattening centres, and the successive reduction of
-[Stacks, Tag 080Y].
+Let `Y` be a quasi-compact and quasi-separated scheme, `b` the blowup of `Y` in a center `I` of
+finite presentation, and `Z'` such a center on the blowup. The composite of the two blowups is the
+blowup of `Y` in a center of finite presentation with support `Supp I ∪ b (Supp Z')`.
 
 ## Main results
 
-* `DCAG.Blowup.exists_centre_of_successive`: the statement above.
-
-## Implementation notes
-
-The centre is the product `I · J` of [Stacks, Tag 080B], for `(d, J)` the pair supplied by
-`DCAG.Blowup.SecondCentreFactorization`. That hypothesis is still carried here rather than
-discharged. The only proof of it is `DCAG.Blowup.exists_factorization_blowUp` of
-`library/SchemeTheory/Divisors/SecondCentreFactorization.lean`, which is visible from
-here and is what makes `DCAG.Blowup.IsAdmissibleBlowup.comp` unconditional, so this statement
-could be made unconditional the same way. The named discharge
-`AlgebraicGeometry.secondCentreFactorization` in
-`library/SchemeTheory/Divisors/SecondCentre.lean` delegates to that same theorem, and
-cannot be used here anyway because that file imports this one.
+* `DCAG.Blowup.exists_centre_of_successive`
 
 ## References
 
@@ -56,18 +35,12 @@ universe u
 
 namespace DCAG.Blowup
 
-/-- **Two successive admissible centres amalgamate into one.** Let `I` be a finitely presented
-centre on a quasi-compact and quasi-separated scheme `Y`, supported away from an open `U`, and
-let `Z'` be a finitely presented centre on the blowup of `Y` in `I`, supported away from the
-inverse image of `U`. Then there is a single finitely presented centre `K` on `Y`, supported
-away from `U`, whose support is `Supp I ∪ b(Supp Z')` and whose blowup is the two-step blowup
-over `Y`.
-
-The centre is the product `I · J` of [Stacks, Tag 080B], for `(d, J)` the pair supplied by
-`DCAG.Blowup.SecondCentreFactorization`. The last two clauses are exactly the hypotheses `hK`
-and `e` of [Stacks, Tag 080I]. -/
-public theorem exists_centre_of_successive {Y : Scheme.{u}} [CompactSpace Y]
-    [QuasiSeparatedSpace Y] (factorization : SecondCentreFactorization.{u}) (U : Y.Opens)
+/-- Let `Y` be quasi-compact and quasi-separated, `I` a center on `Y` of finite presentation with
+support outside `U`, and `Z'` a center of finite presentation on the blowup `b` with support outside
+`b⁻¹ U`. The composite of the two blowups is the blowup of `Y` in a center of finite presentation
+with support `Supp I ∪ b (Supp Z')`, which lies outside `U`. -/
+theorem exists_centre_of_successive {Y : Scheme.{u}} [CompactSpace Y]
+    [QuasiSeparatedSpace Y] (U : Y.Opens)
     (I : Y.IdealSheafData) (hI : FinitePresentation I.subschemeι)
     (hUI : Disjoint (U : Set Y) (I.support : Set Y))
     (Z' : (AlgebraicGeometry.blowUp I).IdealSheafData)
@@ -81,7 +54,9 @@ public theorem exists_centre_of_successive {Y : Scheme.{u}} [CompactSpace Y]
           (AlgebraicGeometry.blowUpToBase I).base '' Z'.supportSet ∧
         Nonempty (Over.mk (AlgebraicGeometry.blowUpToBase Z' ≫
           AlgebraicGeometry.blowUpToBase I) ≅ Over.mk (AlgebraicGeometry.blowUpToBase K)) := by
-  obtain ⟨d, J, -, hJft, -, -, hcomap⟩ := factorization I hI Z' hZ'
+  obtain ⟨d, J, -, hJft, -, hcomap⟩ := exists_secondCentre I
+    ((DCAG.Flatness.finitePresentation_subschemeι_iff I).mp hI) Z'
+    ((DCAG.Flatness.finitePresentation_subschemeι_iff Z').mp hZ')
   have hsupp : (I * J).supportSet =
       I.supportSet ∪ (AlgebraicGeometry.blowUpToBase I).base '' Z'.supportSet :=
     AlgebraicGeometry.supportSet_mul_eq_union_image I Z' d J hcomap

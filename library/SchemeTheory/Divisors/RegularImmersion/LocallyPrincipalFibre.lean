@@ -2,17 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RegularImmersion/LocallyPrincipalFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.Divisors.Chart
 public import SchemeTheory.Divisors.DivisorFlatPullback.Basic
+public import SchemeTheory.Divisors.EffectiveCartier.RelativeDifference
 public import SchemeTheory.Divisors.IdealSheafSections
-public import SchemeTheory.Divisors.Picard.RelativeEffectiveCartier
 public import SchemeTheory.Divisors.RegularImmersion.FibrePrincipalDictionary
-public import SchemeTheory.GroupoidSchemes.IdealSheafComap
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # A locally principal closed subscheme with Cartier fibre
@@ -24,13 +24,8 @@ neighbourhood of `x`, with a relative effective Cartier divisor over `S`.
 
 ## Main results
 
-* `DCAG.Divisors.exists_affineOpen_isRegular_flat_quotient_of_mem_ideal`: a section of the
-  ideal of `Z` near `x` whose germ is a nonzerodivisor in the local ring of the fibre is, on a
-  smaller affine open lying over an affine open `W` of the base, a nonzerodivisor with quotient
-  flat over `Γ(S, W)`.
-* `DCAG.Divisors.isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres`: a locally
-  principal closed subscheme all of whose fibres are effective Cartier divisors is a relative
-  effective Cartier divisor over `S`.
+* `DCAG.Divisors.exists_affineOpen_isRegular_flat_quotient_of_mem_ideal`
+* `DCAG.Divisors.isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres`
 
 ## References
 
@@ -51,71 +46,63 @@ namespace DCAG.Divisors
 
 variable {X S : Scheme.{u}}
 
-/-! ### The affine-chart criterion -/
-
-/-- **Flatness of a surjection with prescribed kernel, read on the quotient.**  If `ψ` is
-surjective with kernel `I`, then `ψ ∘ φ` is flat exactly when the projection onto `B ⧸ I`
-composed with `φ` is. -/
-private theorem ringHom_flat_comp_of_ker_eq {A B T : Type*} [CommRing A] [CommRing B]
-    [CommRing T] (φ : A →+* B) (ψ : B →+* T) (hψ : Function.Surjective ψ) (I : Ideal B)
-    (hker : RingHom.ker ψ = I)
-    (hflat : RingHom.Flat ((Ideal.Quotient.mk I).comp φ)) : RingHom.Flat (ψ.comp φ) := by
-  set e : (B ⧸ I) ≃+* T :=
-    (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hψ) with he
-  have hemk : ∀ z : B, e (Ideal.Quotient.mk I z) = ψ z := by
-    intro z
-    change (RingHom.quotientKerEquivOfSurjective hψ)
-      (Ideal.quotEquivOfEq hker.symm (Ideal.Quotient.mk I z)) = ψ z
-    rw [Ideal.quotEquivOfEq_mk]
-    exact RingHom.kerLift_mk ψ z
-  have hcomp : ψ.comp φ = e.toRingHom.comp ((Ideal.Quotient.mk I).comp φ) := by
-    refine RingHom.ext fun z => ?_
-    simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe]
-    exact (hemk (φ z)).symm
-  rw [hcomp]
-  exact (RingHom.Flat.comp_iff_of_bijective_left e.bijective).mpr hflat
-
-/-- **Flatness of the closed subscheme over the base, from the affine chart.**  Under the
-hypotheses of `DCAG.Divisors.isRelativeEffectiveCartierDivisor_comap_of_ideal_eq_span`, the
-structure morphism of the closed subscheme is flat over `S` after restricting its source to the
-part lying over `V` and its target to `W`. -/
-theorem flat_resLE_subschemeι_of_ideal_eq_span (f : X ⟶ S) (Z : X.IdealSheafData)
-    {W : S.Opens} (hW : IsAffineOpen W) {V : X.Opens} (hV : IsAffineOpen V)
-    (hVW : V ≤ f ⁻¹ᵁ W) (a : Γ(X, V)) (hideal : Z.ideal ⟨V, hV⟩ = Ideal.span {a})
-    (hflat : RingHom.Flat
-      ((Ideal.Quotient.mk (Ideal.span {a})).comp (f.appLE W V hVW).hom)) :
-    Flat ((Z.subschemeι ≫ f).resLE W (Z.subschemeι ⁻¹ᵁ V) (fun _ hz => hVW hz)) := by
-  have hWa : IsAffine W.toScheme := hW
-  have hPa : IsAffine (Z.subschemeι ⁻¹ᵁ V).toScheme := hV.preimage Z.subschemeι
-  rw [HasRingHomProperty.iff_of_isAffine (P := @Flat)]
-  have hres : ((Z.subschemeι ≫ f).resLE W (Z.subschemeι ⁻¹ᵁ V) (fun _ hz => hVW hz)).appTop
-      = W.topIso.hom ≫ (Z.subschemeι ≫ f).appLE W (Z.subschemeι ⁻¹ᵁ V) (fun _ hz => hVW hz)
-        ≫ (Z.subschemeι ⁻¹ᵁ V).topIso.inv :=
-    Scheme.Hom.resLE_app_top (Z.subschemeι ≫ f) (fun _ hz => hVW hz)
-  have happ : (Z.subschemeι ≫ f).appLE W (Z.subschemeι ⁻¹ᵁ V) (fun _ hz => hVW hz)
-      = f.appLE W V hVW ≫ Z.subschemeι.app V := by
-    rw [Scheme.Hom.app_eq_appLE]
-    exact (Scheme.Hom.appLE_comp_appLE Z.subschemeι f W V (Z.subschemeι ⁻¹ᵁ V) hVW le_rfl).symm
-  rw [hres, happ]
-  simp only [Category.assoc, CommRingCat.hom_comp]
-  have hkey : RingHom.Flat ((Z.subschemeι.app V).hom.comp (f.appLE W V hVW).hom) :=
-    ringHom_flat_comp_of_ker_eq (f.appLE W V hVW).hom (Z.subschemeι.app V).hom
-      (Z.subschemeι_app_surjective ⟨V, hV⟩) (Ideal.span {a})
-      ((Z.ker_subschemeι_app ⟨V, hV⟩).trans hideal) hflat
-  have hfull := (RingHom.Flat.comp
-    (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso W.topIso.hom)) hkey).comp
-      (RingHom.Flat.of_bijective
-        (ConcreteCategory.bijective_of_isIso (Z.subschemeι ⁻¹ᵁ V).topIso.inv))
-  simpa only [RingHom.comp_assoc] using hfull
-
 /-! ### The chart -/
 
-/-- **An affine chart for a prescribed section of the ideal.** Let `f : X ⟶ S` be flat and locally
-of finite presentation, let `Z` be a closed subscheme of `X`, let `x` be a point of `Z`, and let
-`c` be a section of the ideal of `Z` on an affine open neighbourhood `U₀` of `x` whose germ is a
-nonzerodivisor in the local ring of the fibre through `x`. Then there is an affine open `V` with
-`x ∈ V ≤ U₀`, lying over an affine open `W` of the base, on which the restriction of `c` is a
-nonzerodivisor whose quotient is flat over `Γ(S, W)`. -/
+/-- Let `O` be the localization of the `A`-algebra `B` at the prime `q`. An element of `B` which is
+a nonzerodivisor on the fibre of `O` over `A ∩ q` is one on the fibre of `B_q`. -/
+private theorem isSMulRegular_fibre_atPrime {A B O : Type*} [CommRing A] [CommRing B] [CommRing O]
+    [Algebra A B] [Algebra A O] [Algebra B O] [IsScalarTower A B O] (q : Ideal B) [q.IsPrime]
+    [IsLocalization.AtPrime O q] (h : B) (P : Ideal O)
+    (hP : P = (q.comap (algebraMap A B)).map (algebraMap A O))
+    (hreg : IsSMulRegular (O ⧸ P) (Ideal.Quotient.mk P (algebraMap B O h))) :
+    IsSMulRegular (Localization.AtPrime q ⧸
+      (q.comap (algebraMap A B)).map (algebraMap A (Localization.AtPrime q)))
+        (algebraMap B (Localization.AtPrime q) h) := by
+  let e := IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) O
+  have hmap : P = ((q.comap (algebraMap A B)).map (algebraMap A (Localization.AtPrime q))).map
+      (e : Localization.AtPrime q →+* O) := by
+    rw [hP, Ideal.map_map]
+    exact congrArg (Ideal.map · _) ((e.restrictScalars A).toAlgHom.comp_algebraMap).symm
+  let e' := Ideal.quotientEquivAlg _ P e hmap
+  have hO : ∀ w : O ⧸ P, Ideal.Quotient.mk P (algebraMap B O h) • w = h • w := fun w =>
+    (algebraMap_smul (O ⧸ P) (algebraMap B O h) w).trans (algebraMap_smul O h w)
+  intro y z hyz
+  refine e'.injective (hreg ?_)
+  simpa only [hO, ← map_smul, algebraMap_smul] using congrArg e' hyz
+
+/-- Let `U ⊆ f⁻¹W` with `U`, `W` affine, and let `g`, `h` be sections over `U`. If `h` is a
+nonzerodivisor in `Γ(X, U)_g` with quotient flat over `Γ(S, W)`, then so is its restriction to
+`D(g)`. -/
+private theorem isRegular_and_flat_quotient_res_basicOpen (f : X ⟶ S) {W : S.Opens} {U : X.Opens}
+    (hU : IsAffineOpen U) (hUW : U ≤ f ⁻¹ᵁ W) (g h : Γ(X, U)) [Algebra Γ(S, W) Γ(X, U)]
+    (halg : algebraMap Γ(S, W) Γ(X, U) = (f.appLE W U hUW).hom)
+    (hreg : IsSMulRegular (Localization.Away g) (algebraMap Γ(X, U) (Localization.Away g) h))
+    (hflat : Module.Flat Γ(S, W)
+      (Localization.Away g ⧸ Ideal.span {algebraMap Γ(X, U) (Localization.Away g) h}))
+    {a : Γ(X, X.basicOpen g)} (ha : a = (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom h) :
+    IsRegular a ∧ RingHom.Flat ((Ideal.Quotient.mk (Ideal.span {a})).comp
+      (f.appLE W (X.basicOpen g) ((X.basicOpen_le g).trans hUW)).hom) := by
+  have _ := hU.isLocalization_basicOpen g
+  let _ : Algebra Γ(S, W) Γ(X, X.basicOpen g) :=
+    (f.appLE W (X.basicOpen g) ((X.basicOpen_le g).trans hUW)).hom.toAlgebra
+  have _ : IsScalarTower Γ(S, W) Γ(X, U) Γ(X, X.basicOpen g) := .of_algebraMap_eq' <| by
+    rw [halg]
+    exact congrArg CommRingCat.Hom.hom (f.appLE_map hUW (homOfLE (X.basicOpen_le g)).op).symm
+  let e := IsLocalization.algEquiv (.powers g) (Localization.Away g) Γ(X, X.basicOpen g)
+  have he : e (algebraMap Γ(X, U) (Localization.Away g) h) = a := (e.commutes h).trans ha.symm
+  have hspan : Ideal.span {a} = (Ideal.span {algebraMap Γ(X, U) (Localization.Away g) h}).map
+      (e : Localization.Away g →+* Γ(X, X.basicOpen g)) := by
+    rw [Ideal.map_span, Set.image_singleton]
+    exact congrArg (fun b => Ideal.span {b}) he.symm
+  refine ⟨he ▸ isRegular_ringEquiv e.toRingEquiv (isRegular_of_isSMulRegular hreg), ?_⟩
+  exact RingHom.flat_algebraMap_iff.mpr (Module.Flat.of_linearEquiv (Ideal.quotientEquivAlg _ _
+    (e.restrictScalars Γ(S, W)) hspan).symm.toLinearEquiv)
+
+/-- Let `f : X ⟶ S` be flat and locally of finite presentation, let `Z` be a closed subscheme of
+`X`, let `x` be a point of `Z`, and let `c` be a section of the ideal of `Z` on an affine open
+neighbourhood `U₀` of `x` whose germ is a nonzerodivisor in the local ring of the fibre through `x`.
+Then there is an affine open `V` with `x ∈ V ≤ U₀`, lying over an affine open `W` of the base, on
+which the restriction of `c` is a nonzerodivisor whose quotient is flat over `Γ(S, W)`. -/
 theorem exists_affineOpen_isRegular_flat_quotient_of_mem_ideal (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] (Z : X.IdealSheafData) (x : X) (hx : x ∈ Z.support)
     {U₀ : X.Opens} (hU₀ : IsAffineOpen U₀) (hxU₀ : x ∈ U₀) (c : Γ(X, U₀))
@@ -131,161 +118,40 @@ theorem exists_affineOpen_isRegular_flat_quotient_of_mem_ideal (f : X ⟶ S) [Fl
       (hVW : V ≤ f ⁻¹ᵁ W) (hVU₀ : V ≤ U₀), x ∈ V ∧ ∃ a : Γ(X, V),
         a = (X.presheaf.map (homOfLE hVU₀).op).hom c ∧ IsRegular a ∧ RingHom.Flat
           ((Ideal.Quotient.mk (Ideal.span {a})).comp (f.appLE W V hVW).hom) := by
-  classical
   obtain ⟨W, hW, hxW, -⟩ := Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens
     (show f x ∈ (⊤ : S.Opens) from trivial)
   obtain ⟨U, hU, hxU, hUle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (show x ∈ U₀ ⊓ f ⁻¹ᵁ W from ⟨hxU₀, hxW⟩)
   have hUU₀ : U ≤ U₀ := fun _ hz => (hUle hz).1
   have hUW : U ≤ f ⁻¹ᵁ W := fun _ hz => (hUle hz).2
-  set h : Γ(X, U) := (X.presheaf.map (homOfLE hUU₀).op).hom c with hhdef
+  let h : Γ(X, U) := (X.presheaf.map (homOfLE hUU₀).op).hom c
   have hhU : h ∈ Z.ideal ⟨U, hU⟩ := by
-    rw [hhdef, ← Z.map_ideal (U := ⟨U, hU⟩) (V := ⟨U₀, hU₀⟩) hUU₀]
+    rw [← Z.map_ideal (U := ⟨U, hU⟩) (V := ⟨U₀, hU₀⟩) hUU₀]
     exact Ideal.mem_map_of_mem _ hc
-  have hgerm : (X.presheaf.germ U x hxU).hom h = (X.presheaf.germ U₀ x hxU₀).hom c := by
-    rw [hhdef, ← CommRingCat.comp_apply, X.presheaf.germ_res (homOfLE hUU₀) x hxU]
   let _ : Algebra Γ(S, W) Γ(X, U) := (f.appLE W U hUW).hom.toAlgebra
   have _ : Module.Flat Γ(S, W) Γ(X, U) := f.flat_appLE hW hU hUW
   have _ : Algebra.FinitePresentation Γ(S, W) Γ(X, U) := f.finitePresentation_appLE hW hU hUW
-  set q : Ideal Γ(X, U) := (hU.primeIdealOf (⟨x, hxU⟩ : ↥U)).asIdeal with hqdef
-  have _ : q.IsPrime := (hU.primeIdealOf (⟨x, hxU⟩ : ↥U)).isPrime
-  have hhq : h ∈ q := ideal_le_primeIdealOf Z hU hxU hx hhU
+  have _ := (hU.primeIdealOf (⟨x, hxU⟩ : ↥U)).isPrime
   let _ : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  have _ : IsLocalization.AtPrime (X.presheaf.stalk x) q := hU.isLocalization_stalk ⟨x, hxU⟩
+  have _ : IsLocalization.AtPrime (X.presheaf.stalk x)
+      (hU.primeIdealOf (⟨x, hxU⟩ : ↥U)).asIdeal := hU.isLocalization_stalk ⟨x, hxU⟩
   let _ : Algebra Γ(S, W) (X.presheaf.stalk x) :=
     ((X.presheaf.germ U x hxU).hom.comp (f.appLE W U hUW).hom).toAlgebra
   have _ : IsScalarTower Γ(S, W) Γ(X, U) (X.presheaf.stalk x) := .of_algebraMap_eq fun _ => rfl
-  have halg : ∀ t : Γ(S, W), algebraMap Γ(S, W) (X.presheaf.stalk x) t
-      = (f.stalkMap x).hom ((S.presheaf.germ W (f x) hxW).hom t) := fun t =>
-    (RingHom.congr_fun (stalkMap_hom_comp_germ f hUW hxU hxW) t).symm
-  have hcomap : q.comap (algebraMap Γ(S, W) Γ(X, U))
-      = (hW.primeIdealOf (⟨f x, hxW⟩ : ↥W)).asIdeal :=
-    congrArg PrimeSpectrum.asIdeal
-      (IsAffineOpen.comap_primeIdealOf_appLE W hW U hU hUW hxU)
-  let _ : Algebra Γ(S, W) (S.presheaf.stalk (f x)) :=
-    S.presheaf.algebra_section_stalk ⟨f x, hxW⟩
-  have _ : IsLocalization.AtPrime (S.presheaf.stalk (f x))
-      (hW.primeIdealOf (⟨f x, hxW⟩ : ↥W)).asIdeal := hW.isLocalization_stalk ⟨f x, hxW⟩
-  have _ : (hW.primeIdealOf (⟨f x, hxW⟩ : ↥W)).asIdeal.IsPrime :=
-    (hW.primeIdealOf (⟨f x, hxW⟩ : ↥W)).isPrime
-  let _ : Algebra (S.presheaf.stalk (f x)) (X.presheaf.stalk x) := (f.stalkMap x).hom.toAlgebra
-  have _ : IsScalarTower Γ(S, W) (S.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
-    .of_algebraMap_eq halg
-  have hP : Ideal.map (f.stalkMap x).hom
-        (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x)))
-      = (q.comap (algebraMap Γ(S, W) Γ(X, U))).map
-          (algebraMap Γ(S, W) (X.presheaf.stalk x)) := by
-    rw [hcomap]
-    exact map_maximalIdeal_eq_map_of_isLocalization _
-  have hregO : IsSMulRegular
-      (X.presheaf.stalk x ⧸ Ideal.map (f.stalkMap x).hom
-        (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x))))
-      (Ideal.Quotient.mk
-        (Ideal.map (f.stalkMap x).hom
-          (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x))))
-        (algebraMap Γ(X, U) (X.presheaf.stalk x) h)) := by
-    rw [show algebraMap Γ(X, U) (X.presheaf.stalk x) h
-      = (X.presheaf.germ U₀ x hxU₀).hom c from hgerm]
-    exact hreg
-  set p : Ideal Γ(S, W) := q.comap (algebraMap Γ(S, W) Γ(X, U)) with hpdef
-  set eL : Localization.AtPrime q ≃ₐ[Γ(X, U)] X.presheaf.stalk x :=
-    IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) (X.presheaf.stalk x) with heL
-  have heLbase : ∀ t : Γ(S, W), eL (algebraMap Γ(S, W) (Localization.AtPrime q) t)
-      = algebraMap Γ(S, W) (X.presheaf.stalk x) t := by
-    intro t
-    rw [IsScalarTower.algebraMap_apply Γ(S, W) Γ(X, U) (Localization.AtPrime q),
-      IsScalarTower.algebraMap_apply Γ(S, W) Γ(X, U) (X.presheaf.stalk x)]
-    exact eL.commutes _
-  have hPmap : Ideal.map (f.stalkMap x).hom
-        (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x)))
-      = Ideal.map (eL : Localization.AtPrime q →+* X.presheaf.stalk x)
-        (p.map (algebraMap Γ(S, W) (Localization.AtPrime q))) := by
-    rw [hP, Ideal.map_map]
-    exact congrArg (fun φ : Γ(S, W) →+* X.presheaf.stalk x => Ideal.map φ p)
-      (RingHom.ext heLbase).symm
-  set PK : Ideal (Localization.AtPrime q) :=
-    p.map (algebraMap Γ(S, W) (Localization.AtPrime q)) with hPK
-  set PO : Ideal (X.presheaf.stalk x) := Ideal.map (f.stalkMap x).hom
-    (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x))) with hPO
-  set eQ : (Localization.AtPrime q ⧸ PK) ≃+* (X.presheaf.stalk x ⧸ PO) :=
-    Ideal.quotientEquiv PK PO eL.toRingEquiv hPmap with heQ
-  have hfibreg : IsSMulRegular (Localization.AtPrime q ⧸ PK)
-      (algebraMap Γ(X, U) (Localization.AtPrime q) h) := by
-    have hmk : eQ (Ideal.Quotient.mk PK (algebraMap Γ(X, U) (Localization.AtPrime q) h))
-        = Ideal.Quotient.mk PO (algebraMap Γ(X, U) (X.presheaf.stalk x) h) :=
-      congrArg (Ideal.Quotient.mk PO) (eL.commutes h)
-    have hregQ : IsRegular (Ideal.Quotient.mk PK
-        (algebraMap Γ(X, U) (Localization.AtPrime q) h)) := by
-      have h1 : IsRegular (eQ (Ideal.Quotient.mk PK
-          (algebraMap Γ(X, U) (Localization.AtPrime q) h))) := by
-        rw [hmk]
-        exact isRegular_of_isSMulRegular hregO
-      have h2 := isRegular_ringEquiv eQ.symm h1
-      rwa [eQ.symm_apply_apply] at h2
-    refine isSMulRegular_of_isRegular_algebraMap (R := Localization.AtPrime q)
-      (A := Localization.AtPrime q ⧸ PK) ?_
-    rw [Ideal.Quotient.algebraMap_eq]
-    exact hregQ
-  obtain ⟨g, hgq, hgreg, hgflat⟩ :=
-    exists_notMem_isSMulRegular_and_flat_quotient_away (A := Γ(S, W)) q h hhq hfibreg
-  have hV : IsAffineOpen (X.basicOpen g) := hU.basicOpen g
-  have hVU : X.basicOpen g ≤ U := X.basicOpen_le g
-  have hxV : x ∈ X.basicOpen g := by
-    rw [X.mem_basicOpen g x hxU]
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff (X.presheaf.stalk x) q g).mpr hgq
-  have hVW : X.basicOpen g ≤ f ⁻¹ᵁ W := hVU.trans hUW
-  set a : Γ(X, X.basicOpen g) := (X.presheaf.map (homOfLE hVU).op).hom h with hadef
-  have hadef' : a = (X.presheaf.map (homOfLE (hVU.trans hUU₀)).op).hom c := by
-    rw [hadef, hhdef, ← CommRingCat.comp_apply, ← Functor.map_comp]
-    rfl
-  have _ : IsLocalization.Away g Γ(X, X.basicOpen g) := hU.isLocalization_basicOpen g
-  let _ : Algebra Γ(S, W) Γ(X, X.basicOpen g) :=
-    ((X.presheaf.map (homOfLE hVU).op).hom.comp (f.appLE W U hUW).hom).toAlgebra
-  have _ : IsScalarTower Γ(S, W) Γ(X, U) Γ(X, X.basicOpen g) :=
-    .of_algebraMap_eq fun _ => rfl
-  set eA : Localization.Away g ≃ₐ[Γ(X, U)] Γ(X, X.basicOpen g) :=
-    IsLocalization.algEquiv (Submonoid.powers g) (Localization.Away g)
-      Γ(X, X.basicOpen g) with heA
-  have halgbo : algebraMap Γ(X, U) Γ(X, X.basicOpen g)
-      = (X.presheaf.map (homOfLE hVU).op).hom := RingHom.algebraMap_toAlgebra _
-  have hamap : (eA : Localization.Away g →+* Γ(X, X.basicOpen g))
-      (algebraMap Γ(X, U) (Localization.Away g) h) = a := by
-    rw [hadef, halgbo.symm]
-    exact eA.commutes h
-  refine ⟨W, hW, X.basicOpen g, hV, hVW, hVU.trans hUU₀, hxV, a, hadef', ?_, ?_⟩
-  · -- `a` is a nonzerodivisor
-    have h1 : IsRegular ((eA : Localization.Away g →+* Γ(X, X.basicOpen g))
-        (algebraMap Γ(X, U) (Localization.Away g) h)) :=
-      isRegular_ringEquiv eA.toRingEquiv (isRegular_of_isSMulRegular hgreg)
-    rwa [hamap] at h1
-  · -- the quotient of the chart is flat over the base
-    have hspan : Ideal.span {a}
-        = Ideal.map (eA : Localization.Away g →+* Γ(X, X.basicOpen g))
-          (Ideal.span {algebraMap Γ(X, U) (Localization.Away g) h}) := by
-      rw [Ideal.map_span, Set.image_singleton, hamap]
-    have hflatmod : Module.Flat Γ(S, W) (Γ(X, X.basicOpen g) ⧸ Ideal.span {a}) := by
-      have _ := hgflat
-      exact Module.Flat.of_linearEquiv (Ideal.quotientEquivAlg
-        (Ideal.span {algebraMap Γ(X, U) (Localization.Away g) h}) (Ideal.span {a})
-        (eA.restrictScalars Γ(S, W)) hspan).symm.toLinearEquiv
-    have hmk : (Ideal.Quotient.mk (Ideal.span {a})).comp (f.appLE W (X.basicOpen g) hVW).hom
-        = algebraMap Γ(S, W) (Γ(X, X.basicOpen g) ⧸ Ideal.span {a}) := by
-      refine RingHom.ext fun t => ?_
-      rw [IsScalarTower.algebraMap_apply Γ(S, W) Γ(X, X.basicOpen g)
-        (Γ(X, X.basicOpen g) ⧸ Ideal.span {a}), Ideal.Quotient.algebraMap_eq]
-      refine congrArg (Ideal.Quotient.mk (Ideal.span {a})) ?_
-      have hmapLE := congrArg CommRingCat.Hom.hom
-        (f.appLE_map (U := W) (V := U) hUW (homOfLE hVU).op)
-      exact (RingHom.congr_fun hmapLE t).symm
-    rw [hmk, RingHom.flat_algebraMap_iff]
-    exact hflatmod
+  rw [← X.presheaf.germ_res_apply (homOfLE hUU₀) x hxU] at hreg
+  obtain ⟨g, hg, hgreg, hgflat⟩ := exists_notMem_isSMulRegular_and_flat_quotient_away
+    (A := Γ(S, W)) _ h (ideal_le_primeIdealOf Z hU hxU hx hhU) (isSMulRegular_fibre_atPrime _ h _
+      (map_maximalIdeal_stalk_eq_map_comap_primeIdealOf f hW hU hUW hxU hxW) hreg)
+  exact ⟨W, hW, X.basicOpen g, hU.basicOpen g, _, (X.basicOpen_le g).trans hUU₀,
+    (X.mem_basicOpen g x hxU).mpr (isUnit_germ_of_notMem_primeIdealOf hU hxU hg), _, rfl,
+    isRegular_and_flat_quotient_res_basicOpen f hU hUW g h rfl hgreg hgflat
+      (ConcreteCategory.congr_hom (X.presheaf.map_comp _ _) c)⟩
 
-/-- **An affine chart for a locally principal ideal.** Let `f : X ⟶ S` be flat and locally of
-finite presentation, let `Z` be a closed subscheme of `X` and let `x` be a point of `Z` whose fibre
-over `f x` is an effective Cartier divisor in a neighbourhood of `x`. If the ideal of `Z` is
-principal on some affine open neighbourhood of `x`, then there is an affine open `V ∋ x` lying over
-an affine open `W` of the base on which the ideal of `Z` is generated by a nonzerodivisor with flat
-quotient. -/
+/-- Let `f : X ⟶ S` be flat and locally of finite presentation, let `Z` be a closed subscheme of `X`
+and let `x` be a point of `Z` whose fibre over `f x` is an effective Cartier divisor in a
+neighbourhood of `x`. If the ideal of `Z` is principal on some affine open neighbourhood of `x`,
+then there is an affine open `V ∋ x` lying over an affine open `W` of the base on which the ideal of
+`Z` is generated by a nonzerodivisor with flat quotient. -/
 theorem exists_affineOpen_isRegular_ideal_eq_span_of_fibre (f : X ⟶ S) [Flat f]
     [LocallyOfFinitePresentation f] (Z : X.IdealSheafData) (x : X) (hx : x ∈ Z.support)
     (hprin : ∃ U : X.affineOpens, x ∈ (U : X.Opens) ∧ (Z.ideal U).IsPrincipal)
@@ -306,9 +172,7 @@ theorem exists_affineOpen_isRegular_ideal_eq_span_of_fibre (f : X ⟶ S) [Flat f
     exists_affineOpen_isRegular_flat_quotient_of_mem_ideal f Z x hx U₀.2 hxU₀ h₀ hc
       (isSMulRegular_quotient_of_isEffectiveCartierDivisor_fibre f Z x hx hfib _ hstalk)
   refine ⟨W, hW, V, hV, hVW, hxV, a, hareg, ?_, hflat⟩
-  rw [hadef, ← Z.map_ideal (U := ⟨V, hV⟩) (V := U₀) hVU₀, hh₀, Ideal.map_span,
-    Set.image_singleton]
-  rfl
+  exact (ideal_eq_span_res (W := ⟨V, hV⟩) hVU₀ hh₀).trans (congrArg (Ideal.span {·}) hadef.symm)
 
 /-! ### The global statement -/
 
@@ -331,22 +195,9 @@ theorem isRelativeEffectiveCartierDivisor_of_isLocallyPrincipal_of_fibres (f : X
   refine ⟨isEffectiveCartierDivisor_of_forall_mem_support Z fun x hx => ?_, ?_⟩
   · obtain ⟨W, hW, V, hV, hVW, hxV, a, hareg, hideal, -⟩ := hchart x hx
     exact ⟨⟨V, hV⟩, a, hxV, hideal, isRegular_iff_mem_nonZeroDivisors.mp hareg⟩
-  · let _ : IsZariskiLocalAtSource (@Flat) :=
-      HasRingHomProperty.instIsZariskiLocalAtSource (P := @Flat) (Q := RingHom.Flat)
-    choose W hW V hV hVW hxV a hareg hideal hflat using
-      fun z : Z.subscheme => hchart (Z.subschemeι z) z.2
-    refine IsZariskiLocalAtSource.of_iSup_eq_top (P := @Flat)
-      (fun z : Z.subscheme => Z.subschemeι ⁻¹ᵁ V z) ?_ fun z => ?_
-    · refine eq_top_iff.2 fun w _ => TopologicalSpace.Opens.mem_iSup.2 ⟨w, hxV w⟩
-    · have h1 := flat_resLE_subschemeι_of_ideal_eq_span f Z (hW z) (hV z) (hVW z) (a z)
-        (hideal z) (hflat z)
-      have h2 : (Z.subschemeι ⁻¹ᵁ V z).ι ≫ Z.subschemeι ≫ f
-          = (Z.subschemeι ≫ f).resLE (W z) (Z.subschemeι ⁻¹ᵁ V z)
-            (fun w hw => hVW z hw) ≫ (W z).ι :=
-        (Scheme.Hom.resLE_comp_ι (Z.subschemeι ≫ f) (fun w hw => hVW z hw)).symm
-      rw [h2]
-      have _ := h1
-      infer_instance
+  · refine flat_subschemeι_comp_of_forall_exists f Z fun x hx => ?_
+    obtain ⟨W, hW, V, hV, hVW, hxV, a, -, hideal, hflat⟩ := hchart x hx
+    exact ⟨⟨W, hW⟩, ⟨V, hV⟩, hVW, hxV, hideal ▸ hflat⟩
 
 end DCAG.Divisors
 

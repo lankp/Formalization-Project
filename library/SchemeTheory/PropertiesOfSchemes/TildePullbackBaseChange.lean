@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/TildePullbackBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
-# Invertibility of a pullback of associated sheaves is bijectivity of a base change
+# Pullback of associated sheaves and base change
 
-Let `φ : R → S` be a homomorphism of commutative rings and let `g : M ⟶ N` be a homomorphism of
-`R`-modules. Pullback along `Spec φ` carries the associated sheaf `M^~` to the associated sheaf
-of the extension of scalars `S ⊗_R M`, naturally in `M`
-(`AlgebraicGeometry.pullbackTildeIso`), and the associated-sheaf functor is fully faithful. So
-the pullback of `g^~` along `Spec φ` is invertible **exactly** when `S ⊗_R g` is bijective.
-
-The implication from bijectivity to invertibility is
-`AlgebraicGeometry.isIso_pullback_map_tilde`
-(`library/SchemeTheory/MoreOnFlatness/Devissage/OneStep/FreeMap.lean`), stated there for `S` a
-field because that is the case its consumer needs. This file supplies the converse, which the
-dictionary between the scheme-theoretic and the ring-theoretic complete dévissage needs in order
-to read the generic-fibre condition of `AlgebraicGeometry.DevissageStage` as the bijectivity
-condition of `Module.CompleteDevissage`.
+For a ring homomorphism `R → S` and a map `g : M ⟶ N` of `R`-modules, if the pullback of `g^~` to
+`Spec S` is an isomorphism, then `S ⊗_R g` is bijective.
 
 ## Main results
 
-* `AlgebraicGeometry.bijective_baseChange_of_isIso_pullback_map_tilde`: if the pullback along
-  `Spec φ` of the associated sheaf of `g` is invertible then `S ⊗_R g` is bijective.
-* `AlgebraicGeometry.bijective_rTensor_of_isIso_pullback_map_tilde`: the same, with the base
-  change written as `LinearMap.rTensor`, which is the form
-  `AlgebraicGeometry.isIso_pullback_map_tilde` is stated in.
-
-## Implementation notes
-
-No hypothesis on `S` is used: the converse holds for an arbitrary homomorphism of commutative
-rings, and in particular needs neither a field nor a flatness assumption. The field hypothesis of
-`AlgebraicGeometry.isIso_pullback_map_tilde` is likewise not used by its proof; the two together
-are a biconditional for any `φ`.
-
-The argument is the forward one read backwards. Naturality of
-`AlgebraicGeometry.pullbackTildeIso` turns the hypothesis into invertibility of
-`(extendScalars φ ⋙ tilde.functor S).map g`; the associated-sheaf functor is fully faithful by
-`AlgebraicGeometry.tilde.fullyFaithfulFunctor`, hence reflects isomorphisms, so
-`(extendScalars φ).map g` is invertible; and an invertible morphism of module categories is a
-bijective map by `CategoryTheory.ConcreteCategory.isIso_iff_bijective`.
+* `AlgebraicGeometry.bijective_baseChange_of_isIso_pullback_map_tilde`,
+  `AlgebraicGeometry.bijective_rTensor_of_isIso_pullback_map_tilde`: this statement, for
+  `LinearMap.baseChange` and for `LinearMap.rTensor`.
 
 ## References
 
@@ -60,10 +34,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **A pullback of associated sheaves is invertible only if the base change of the map is
-bijective.** This is the converse of `AlgebraicGeometry.isIso_pullback_map_tilde`, and holds for
-an arbitrary homomorphism of commutative rings. -/
-public theorem bijective_baseChange_of_isIso_pullback_map_tilde (R S : Type u) [CommRing R]
+/-- If the pullback of `g^~` along `Spec S ⟶ Spec R` is an isomorphism, then `S ⊗_R g` is bijective.
+-/
+theorem bijective_baseChange_of_isIso_pullback_map_tilde (R S : Type u) [CommRing R]
     [CommRing S] (f : R →+* S) (M N : ModuleCat.{u} R) (g : M ⟶ N)
     (h : IsIso ((Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom f))).map
       ((tilde.functor (CommRingCat.of R)).map g))) :
@@ -82,10 +55,9 @@ public theorem bijective_baseChange_of_isIso_pullback_map_tilde (R S : Type u) [
     ((ModuleCat.extendScalars (CommRingCat.ofHom f).hom).map g)
   rwa [ConcreteCategory.isIso_iff_bijective] at hext
 
-/-- **A pullback of associated sheaves is invertible only if the base change of the map is
-bijective**, with the base change written as a right tensor as in
-`AlgebraicGeometry.isIso_pullback_map_tilde`. -/
-public theorem bijective_rTensor_of_isIso_pullback_map_tilde (R S : Type u) [CommRing R]
+/-- If the pullback of `g^~` along `Spec S ⟶ Spec R` is an isomorphism, then `g ⊗_R S` is bijective.
+-/
+theorem bijective_rTensor_of_isIso_pullback_map_tilde (R S : Type u) [CommRing R]
     [CommRing S] (f : R →+* S) (M N : ModuleCat.{u} R) (g : M ⟶ N)
     (h : IsIso ((Scheme.Modules.pullback (Spec.map (CommRingCat.ofHom f))).map
       ((tilde.functor (CommRingCat.of R)).map g))) :
@@ -97,5 +69,3 @@ public theorem bijective_rTensor_of_isIso_pullback_map_tilde (R S : Type u) [Com
   exact (LinearMap.lTensor_bij_iff_rTensor_bij S g.hom).1 hb
 
 end AlgebraicGeometry
-
-end

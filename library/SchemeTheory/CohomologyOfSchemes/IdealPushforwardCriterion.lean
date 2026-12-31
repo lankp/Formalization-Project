@@ -2,62 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentDevissage/IdealPushforwardCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.DevissageFiltration
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.GenericStalk
+public import SchemeTheory.CohomologyOfSchemes.Devissage
 public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
-public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.SubobjectChains
 
 /-!
-# The initial dévissage criterion for properties of coherent modules
+# Properties of coherent modules and ideals of integral closed subschemes
 
-[Stacks, Tag 01YG] checks a property `P` of coherent modules on a Noetherian scheme `X` on a
-single family of test objects: the direct images `i_* I` of quasi-coherent ideals
-`I ⊆ 𝒪_Z` along the closed immersions `i : Z ⟶ X` of integral closed subschemes. If `P` holds
-on those, holds on the zero module, and is stable under extensions, then `P` holds on every
-coherent module.
-
-The proof combines two ingredients.
-`DCAG.AlgebraicGeometry.CoherentDevissage.hasIdealFiltration` is [Stacks, Tag 01YF]: every
-coherent module carries a finite filtration by coherent submodules whose successive quotients are
-such direct images. The induction along such a filtration is
-`DCAG.AlgebraicGeometry.CoherentDevissage.property_of_forall_hasIdealFiltration`, which takes
-the existence of these filtrations as a hypothesis; Tag 01YF supplies it.
+Let `X` be a Noetherian scheme.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentDevissage.property_of_isCoherent`: a property `P` of coherent
-  modules on a Noetherian scheme holds on every coherent module as soon as it holds on the zero
-  module and on the direct images `i_* I`, and is stable under extensions.
-
-## Implementation notes
-
-**The hypothesis on the zero module is not redundant.** The source lists only extension
-stability and the test family, but with those two alone the lemma is false: on
-`Spec` of the zero ring — a Noetherian scheme — there is no integral closed subscheme at all,
-since an integral scheme is irreducible and hence nonempty, so the test family is empty and the
-extension hypothesis is vacuous, while the zero module is coherent. Taking `P` to be
-`fun _ => False` satisfies both hypotheses and fails the conclusion. The hypothesis
-`P (⊤_ X.Modules)` is what the source's own induction starts from — its filtration begins at
-`0 = F_0` — and it is the form the project's statement of this tag uses. It is also the only
-thing the two-out-of-three variants [Stacks, Tag 01YH] and [Stacks, Tag 01YL] have to supply
-before they can call this criterion: their stronger exactness hypothesis implies it.
-
-**`_root_.SheafOfModules.IsCoherent` is written out.** Coherence has two declarations, and
-inside the `Stacks.` namespace an unqualified spelling can resolve to
-`DCAG.SheafOfModules.IsCoherent`. The dévissage engine is stated against the root constant, so
-a relative name would state a different theorem.
+* `DCAG.AlgebraicGeometry.CoherentDevissage.property_of_isCoherent`: a property of the zero module
+  and of the direct images of the quasi-coherent ideals of the integral closed subschemes which is
+  stable under extensions holds for all coherent modules on `X`.
 
 ## References
 
 * [Stacks Project, Tag 01YF](https://stacks.math.columbia.edu/tag/01YF)
 * [Stacks Project, Tag 01YG](https://stacks.math.columbia.edu/tag/01YG)
-* [Stacks Project, Tag 01YH](https://stacks.math.columbia.edu/tag/01YH)
-* [Stacks Project, Tag 01YL](https://stacks.math.columbia.edu/tag/01YL)
 -/
 
 @[expose] public section
@@ -70,14 +36,9 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.CoherentDevissage
 
-/-- Let `X` be a Noetherian scheme and let `P` be a property of
-coherent `𝒪_X`-modules which holds on the zero module, is stable under extensions of coherent
-modules, and holds on the direct image `i_* I` of every quasi-coherent ideal `I ⊆ 𝒪_Z` along
-the closed immersion of every integral closed subscheme `i : Z ⟶ X`. Then `P` holds on every
-coherent `𝒪_X`-module.
-
-Every coherent module is filtered by such direct images ([Stacks, Tag 01YF]), and extension
-stability propagates `P` along the filtration. -/
+/-- **Stacks 01YG.** Let `P` be a property of the coherent modules on a Noetherian scheme `X` which
+holds for the zero module and for the direct images of the quasi-coherent ideals of the integral
+closed subschemes, and is stable under extensions. Then `P` holds for all coherent modules. -/
 @[stacks 01YG]
 public theorem property_of_isCoherent (X : Scheme.{u}) [IsNoetherian X]
     (P : X.Modules → Prop) (hzero : P (⊤_ X.Modules))
@@ -88,9 +49,25 @@ public theorem property_of_isCoherent (X : Scheme.{u}) [IsNoetherian X]
       (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule),
       I.toSheafOfModules.IsQuasicoherent →
       P ((Scheme.Modules.pushforward i).obj I.toSheafOfModules)) :
-    ∀ F : X.Modules, _root_.SheafOfModules.IsCoherent F → P F :=
-  property_of_forall_hasIdealFiltration P
-    (fun F hF => @hasIdealFiltration X _ F hF) hzero hext hideal
+    ∀ F : X.Modules, _root_.SheafOfModules.IsCoherent F → P F := by
+  intro F hF
+  have h (V : Subobject F) (hV : Relation.ReflTransGen IsIntegralIdealStep ⊥ V) :
+      P (V : X.Modules) := by
+    induction hV with
+    | refl =>
+      exact property_of_iso P hzero hext (isZero_terminal.iso
+        ((isZero_zero _).of_iso Subobject.botCoeIsoZero)) isCoherent_terminal hzero
+    | @tail V W hV hs ih =>
+      have hVc := isCoherent_of_chain hV
+      have hWc := isCoherent_of_chain (hV.tail hs)
+      obtain ⟨h, Z, i, _, _, I, hI, -, ⟨e⟩⟩ := hs
+      have hc := DCAG.SheafOfModules.isCoherent_cokernel (Subobject.ofLE V W h)
+      exact hext _ (shortExact_cokernel (Subobject.ofLE V W h)) hVc hWc hc ih
+        (property_of_iso P hzero hext e.symm (@isCoherent_of_iso _ _ _ _ _ e.symm hc)
+          (hideal i I (SheafOfModules.isQuasicoherent_of_isCoherent _)))
+  have hF := hasIntegralFiltration F
+  exact property_of_iso P hzero hext (asIso (⊤ : Subobject F).arrow) (isCoherent_of_chain hF)
+    (h ⊤ hF)
 
 end DCAG.AlgebraicGeometry.CoherentDevissage
 

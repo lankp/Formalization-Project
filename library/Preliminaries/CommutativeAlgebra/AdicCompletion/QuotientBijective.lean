@@ -2,20 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/QuotientBijective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import Mathlib.RingTheory.AdicCompletion.Completeness
 
 /-!
 # The quotient of an adic completion by a finitely generated ideal
 
-For a finitely generated ideal `I` of a ring `R`, the completion map induces an isomorphism
-`R ⧸ I ≃ AdicCompletion I R ⧸ I · AdicCompletion I R`. The content is Mathlib's
-`AdicCompletion.ker_evalOneₐ_eq_map`, which identifies the kernel of `AdicCompletion.evalOneₐ`
-with the extension of `I`; this packages it as bijectivity of `Ideal.quotientMap`.
+For a finitely generated ideal `I` of `R`, the map
+`R ⧸ I → AdicCompletion I R ⧸ I · AdicCompletion I R` is bijective.
 -/
 
 @[expose] public section
@@ -34,7 +31,7 @@ theorem quotientMap_bijective {R : Type*} [CommRing R] (I : Ideal R) (hI : I.FG)
   have he (x : R ⧸ I) : E (q x) = x := by
     obtain ⟨r, rfl⟩ := Ideal.Quotient.mk_surjective x
     rfl
-  refine ⟨fun x y hxy => (he x).symm.trans ((congrArg E hxy).trans (he y)),
-    fun y => ⟨E y, E.injective (he _)⟩⟩
+  refine ⟨fun x y hxy ↦ (he x).symm.trans ((congrArg E hxy).trans (he y)),
+    fun y ↦ ⟨E y, E.injective (he _)⟩⟩
 
 end AdicCompletion

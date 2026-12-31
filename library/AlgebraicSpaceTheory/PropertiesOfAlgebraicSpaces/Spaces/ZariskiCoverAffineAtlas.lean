@@ -2,32 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ZariskiCoverAffineAtlas.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleImageSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiCoveringPoints
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Zariski coverings of an algebraic space by subspaces with affine étale atlases
-
-Every algebraic space over a scheme `S` admits a Zariski covering by open subspaces, each of
-which has a surjective étale atlas from an affine scheme and maps into an affine open of the
-base.
-
-Tag 03FX supplies a surjective étale atlas `U ⟶ F` whose underlying scheme is a disjoint
-union of affine schemes `Y i`, each lying over an affine open of `S`. Each summand gives an
-étale chart of `F`, open on points, so its image is an open subspace of `F` by Tag 03BZ; the
-summands cover `|F|` because the atlas is surjective on points, and the chart factors through
-its image as a surjective étale morphism by Tag 06NF.
+# Zariski coverings by subspaces with affine étale atlases
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_zariski_cover_affine_etale_atlas` is **Stacks 03FY**.
+* `AlgebraicGeometry.Space.exists_zariski_cover_affine_etale_atlas`: an algebraic space over `S` has
+  a Zariski covering by open subspaces, each with a surjective étale atlas from an affine scheme and
+  mapping to an affine open of `S`.
 
 ## References
 
@@ -44,9 +37,29 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- **Stacks 03FY.** An algebraic space over `S` has a Zariski covering by open subspaces,
-each of which admits a surjective étale atlas from an affine scheme and maps into an affine
-open of `S`. -/
+/-- Morphisms of the big fppf site over `S` commute with the structure morphisms. -/
+private theorem toScheme_map_comp_structure {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {P Q : BigFppfOver B S hS} (m : P ⟶ Q) :
+    (BigFppfOver.toScheme B S hS).map m ≫ B.inclusion.map Q.hom = B.inclusion.map P.hom :=
+  (B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map (Over.w m))
+
+/-- If a scheme `U` over `S` maps to an open `V` of `S` and has a morphism to `X` with surjective
+base changes along schemes, then every scheme over `S` with a morphism to `X` maps to `V`. -/
+private theorem structure_mem_of_presheafSurjective {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : BigFppfOver B S hS}
+    {f : yoneda.obj U ⟶ X} (hf : (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf f) {V : S.Opens}
+    (hV : ∀ y : (BigFppfOver.toScheme B S hS).obj U, (B.inclusion.map U.hom) y ∈ V)
+    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ X) (t : (BigFppfOver.toScheme B S hS).obj T) :
+    (B.inclusion.map T.hom) t ∈ V := by
+  obtain ⟨w, rfl⟩ := (hf.property_snd g).surj t
+  rw [← Scheme.Hom.comp_apply, toScheme_map_comp_structure,
+    ← toScheme_map_comp_structure (yoneda.preimage (hf.rep.fst g)), Scheme.Hom.comp_apply]
+  exact hV _
+
+/-- An algebraic space over `S` has a Zariski covering by open subspaces, each of which has a
+surjective étale atlas from an affine scheme and maps to an affine open of `S`. -/
 @[stacks 03FY]
 theorem exists_zariski_cover_affine_etale_atlas
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -64,91 +77,32 @@ theorem exists_zariski_cover_affine_etale_atlas
         IsAffineOpen V ∧
         ∀ (T : BigFppfOver B S hS) (_ : (X i).toFunctor.obj (Opposite.op T))
           (t : (BigFppfOver.toScheme B S hS).obj T), (B.inclusion.map T.hom) t ∈ V := by
-  classical
-  set G := BigFppfOver.toScheme B S hS
-  obtain ⟨U, f, I, Y, e, hsurj, hetale, hYaff, hbase⟩ :=
-    exists_etale_surjective_coproduct_affine_cover B S hS F hF
-  -- Each summand of the atlas is an object of the site over `S`, étale over `F`.
-  have hcoprod : B.Contains (∐ Y) := by
-    change (∐ Y).size < B.cutoff
-    rw [Scheme.size_congr e]
-    exact U.left.property
-  have hYsmall (i : I) : B.Contains (Y i) :=
-    Scheme.size_lt_of_isOpenImmersion (Sigma.ι Y i) hcoprod
-  set giMap : ∀ i, B.obj (hYsmall i) ⟶ U.left := fun i ↦
-    B.inclusion.preimage
-      (show B.inclusion.obj (B.obj (hYsmall i)) ⟶ B.inclusion.obj U.left from
-        Sigma.ι Y i ≫ e.hom)
-  set Ui : I → BigFppfOver B S hS := fun i ↦ Over.mk (giMap i ≫ U.hom)
-  set gi : ∀ i, Ui i ⟶ U := fun i ↦ Over.homMk (giMap i)
-  have hmapgi (i : I) : G.map (gi i) = Sigma.ι Y i ≫ e.hom := B.inclusion.map_preimage _
-  have hfiEtale (i : I) : (MorphismProperty.inverseImage
-      (@Etale.{u} : MorphismProperty Scheme.{u}) G).presheaf (yoneda.map (gi i) ≫ f) :=
-    etale_comp_of_scheme B S hS (gi i) f (by rw [hmapgi]; infer_instance) hetale
-  have hfiOpen (i : I) :
-      IsOpen (Set.range (pointsMap B S hS (yoneda.obj (Ui i)) (yoneda.map (gi i) ≫ f))) := by
-    rw [← Set.image_univ]
-    exact isOpenMap_pointsMap_of_etale B S hS hF (Ui i) _ (hfiEtale i) _ isOpen_univ
-  -- The image of each summand is an open subspace, with that image as its point set.
-  set X : I → Subfunctor F := fun i ↦ openSubspaceOfPoints B S hS F
-    (Set.range (pointsMap B S hS (yoneda.obj (Ui i)) (yoneda.map (gi i) ≫ f)))
-  have hXopen (i : I) : IsOpenSubspace B S hS (X i) :=
-    isOpenSubspace_openSubspaceOfPoints B S hS hF _ (hfiOpen i)
+  obtain ⟨U, f, I, W, j, e, hsurj, -, haff, hj, -, hetale, hbase⟩ :=
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS F hF
+  have hopen (i : I) : IsOpen (Set.range (pointsMap B S hS _ (yoneda.map (j i) ≫ f))) :=
+    (isOpenMap_pointsMap_of_presheafEtale B S hS _ (hetale i)).isOpen_range
+  let X (i : I) : Subfunctor F := openSubspaceOfPoints B S hS F
+    (Set.range (pointsMap B S hS _ (yoneda.map (j i) ≫ f)))
+  have hX (i : I) : IsOpenSubspace B S hS (X i) :=
+    isOpenSubspace_openSubspaceOfPoints B S hS hF _ (hopen i)
   have hXrange (i : I) : Set.range (pointsMap B S hS (X i).toFunctor (X i).ι) =
-      Set.range (pointsMap B S hS (yoneda.obj (Ui i)) (yoneda.map (gi i) ≫ f)) :=
+      Set.range (pointsMap B S hS _ (yoneda.map (j i) ≫ f)) :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS _
-  refine ⟨I, X, ?_, ?_⟩
-  · -- The summands cover the point space, since the atlas does and each point of the atlas
-    -- lies on some summand.
-    rw [isZariskiCover_iff_iUnion_points B S hS F hF I X hXopen]
-    refine Set.eq_univ_iff_forall.mpr fun x ↦ ?_
-    obtain ⟨p, hp⟩ := (surjective_iff_surjective_pointsMap B S hS F hF U f).mp hsurj x
-    have htop : (⨆ i : I, (Sigma.ι Y i).opensRange) = ⊤ := (sigmaOpenCover Y).iSup_opensRange
-    have hmem : e.inv (pointsToScheme B S hS U p) ∈ ⨆ i : I, (Sigma.ι Y i).opensRange := by
-      rw [htop]
-      trivial
-    obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hmem
-    obtain ⟨y, hy⟩ := Scheme.Hom.mem_opensRange.mp hi
-    obtain ⟨q, hq⟩ := exists_pointsMap_yonedaMap_eq_of_mem_range B S hS (gi i) p
-      ⟨y, by rw [hmapgi]; change e.hom ((Sigma.ι Y i) y) = _; rw [hy]; simp⟩
-    refine Set.mem_iUnion.mpr ⟨i, ?_⟩
-    rw [hXrange i]
-    exact ⟨q, by rw [pointsMap_comp_apply, hq, hp]⟩
-  · -- Each summand factors through its image as a surjective étale atlas of that image.
-    intro i
-    obtain ⟨V, hV, hmapV⟩ := hbase i
-    set f' := factorThroughEtaleImage B S hS hF (Ui i) (yoneda.map (gi i) ≫ f)
-      (X i) (hXopen i) (hXrange i)
-    have hfactor := factorThroughEtaleImage_comp B S hS hF (Ui i) (yoneda.map (gi i) ≫ f)
-      (X i) (hXopen i) (hXrange i)
-    have hf'surj := surjective_factor_through_etaleImage B S hS (Ui i)
-      (yoneda.map (gi i) ≫ f) (X i) (hXopen i) (hXrange i) f' hfactor
-    refine ⟨Ui i, f', V, hYaff i, hf'surj,
-      etale_factor_through_etaleImage B S hS (Ui i) (yoneda.map (gi i) ≫ f) (hfiEtale i)
-        (X i) (hXopen i) f' hfactor, hV, ?_⟩
-    -- The structure morphism of a test object of the image factors through the summand.
-    intro T x t
-    set g : yoneda.obj T ⟶ (X i).toFunctor := yonedaEquiv.symm x
-    set W := hf'surj.rep.pullback g
-    set q : W ⟶ T := hf'surj.rep.snd g
-    set a : W ⟶ Ui i := yoneda.preimage (hf'surj.rep.fst g)
-    have hqsurj : Surjective (G.map q) := hf'surj.property_snd g
-    obtain ⟨w, hw⟩ := (G.map q).surjective t
-    have hbaseOf {P Q : BigFppfOver B S hS} (m : P ⟶ Q) :
-        B.inclusion.map m.left ≫ B.inclusion.map Q.hom = B.inclusion.map P.hom := by
-      rw [← Functor.map_comp]
-      exact congrArg B.inclusion.map (Over.w m)
-    have hUibase : B.inclusion.map (Ui i).hom =
-        Sigma.ι Y i ≫ e.hom ≫ B.inclusion.map U.hom := by
-      change B.inclusion.map (giMap i ≫ U.hom) = _
-      rw [Functor.map_comp, B.inclusion.map_preimage, Category.assoc]
-    have key : (B.inclusion.map T.hom) t = (B.inclusion.map (Ui i).hom) ((G.map a) w) :=
-      calc (B.inclusion.map T.hom) t
-          = (B.inclusion.map T.hom) ((G.map q) w) := by rw [hw]
-        _ = (B.inclusion.map W.hom) w := by rw [← hbaseOf q]; rfl
-        _ = (B.inclusion.map (Ui i).hom) ((G.map a) w) := by rw [← hbaseOf a]; rfl
-    rw [key, hUibase]
-    exact hmapV _
+  refine ⟨I, X, (isZariskiCover_iff_iUnion_points B S hS F hF I X hX).2
+    (Set.eq_univ_iff_forall.mpr fun x ↦ ?_), fun i ↦ ?_⟩
+  · obtain ⟨p, rfl⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U f).mp hsurj x
+    obtain ⟨i, y, hy⟩ := (sigmaOpenCover fun i ↦ (BigFppfOver.toScheme B S hS).obj (W i)).exists_eq
+      (e.inv (pointsToScheme B S hS U p))
+    obtain ⟨q, rfl⟩ := exists_pointsMap_yonedaMap_eq_of_mem_range B S hS (j i) p
+      ⟨y, (congrArg (fun k : _ ⟶ (BigFppfOver.toScheme B S hS).obj U ↦ k y) (hj i)).symm.trans
+        ((Scheme.Hom.comp_apply _ e.hom y).trans ((congrArg e.hom hy).trans (by simp)))⟩
+    exact Set.mem_iUnion.mpr ⟨i, (hXrange i).ge ⟨q, pointsMap_comp_apply B S hS _ f q⟩⟩
+  · obtain ⟨V, hV, hWV⟩ := hbase i
+    have hfac := factorThroughEtaleImage_comp B S hS hF (W i) _ (X i) (hX i) (hXrange i)
+    have hs := surjective_factor_through_etaleImage B S hS (W i) _ (X i) (hX i) (hXrange i) _ hfac
+    exact ⟨W i, _, V, haff i, hs, etale_factor_through_etaleImage B S hS (W i) _ (hetale i)
+      (X i) (hX i) _ hfac, hV, fun T x ↦ structure_mem_of_presheafSurjective hs
+        (fun y ↦ toScheme_map_comp_structure (j i) ▸ hWV y) (yonedaEquiv.symm x)⟩
 
 end AlgebraicGeometry.Space
 

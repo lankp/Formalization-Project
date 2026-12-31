@@ -89,8 +89,6 @@ theorem isEquivalenceOn_iff_of_square {C D C' D' : Type*} [Category* C] [Categor
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T₁ T₂ P : BigFppfOver B S hS}
   (f : T₁ ⟶ P) (g : T₂ ⟶ P)
@@ -166,11 +164,13 @@ theorem isEquivalenceOn_transformOver_schemeKernel_iff
           ((schemeAssociated (BigFppfOver.fibreProduct f g)).obj K) :=
     Functor.isoWhiskerLeft (ObjectProperty.ιOfLE hle) (representedDerivedAssociatedModuleSpanIso
       (BigFppfOver.fibreProductFst f g) (BigFppfOver.fibreProductSnd f g) K hK)
-  refine (fFOrEquivOn_spanTransform_iff true (fun X ↦ DbCoh X) (fun _ ↦ inferInstance)
+  refine (((fFOrEquivOn_true _ _ _).symm.to_iff.trans
+    (fFOrEquivOn_spanTransform_iff true (fun X ↦ DbCoh X) (fun _ ↦ inferInstance)
     (fun i _ hE ↦ dbCoh_pull_iso i hE) _ _ _ (schemeSpaceMap (BigFppfOver.fibreProductFst f g))
     (schemeSpaceMap (BigFppfOver.fibreProductSnd f g))
     ((schemeAssociated (BigFppfOver.fibreProduct f g)).obj K)
-    (Iso.refl _) (Iso.refl _) e ?_ ?_ (pullPullInvIso e _).symm).symm.trans
+    (Iso.refl _) (Iso.refl _) e ?_ ?_ (pullPullInvIso e _).symm).symm).trans
+      (fFOrEquivOn_true _ _ _).to_iff).trans
     (isEquivalenceOn_iff_of_square (isEquivalenceOn_schemeAssociated T₁)
       (isEquivalenceOn_schemeAssociated T₂)
       α fun M hM ↦ (dbCoh_schemeAssociated_obj_iff T₂ _ (isQuasicoherent_homology_fourierMukai

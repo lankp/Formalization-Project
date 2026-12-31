@@ -83,10 +83,10 @@ theorem isCompactGeneratorQc_pull
   refine DCAG.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom f hf
     hYqc hYqs hXqs E hE (hG.2 _
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f
-      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
+      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
         X.2 hXqs
       hYqc f.hom) ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B
-        S hS) B.contains_terminal Y.2 hYqs f.hom) E hE) fun n g ↦ ?_)
+        S hS) Y.2 hYqs f.hom) E hE) fun n g ↦ ?_)
   have : Subsingleton (((pull f).obj (qcObj G))⟦n⟧ ⟶ E) :=
     ⟨fun a b ↦ (horth n a).trans (horth n b).symm⟩
   have := (homEquivPushShift f (qcObj G) E n).subsingleton

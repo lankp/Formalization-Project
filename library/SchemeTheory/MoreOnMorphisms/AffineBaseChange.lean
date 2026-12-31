@@ -2,47 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/EtaleNeighbourhood/AffineBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.RingTheory.Flat.Localization
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Schemes.Pullback.StalkFromSpecStalk
 public import SchemeTheory.Varieties.Pullback.StalkTensor
 
 /-!
-# An affine local model for a base change of the ground field
-
-Let `X` be a scheme over a field `k` and let `K / k` be a field extension. Above an affine open
-neighbourhood `U` of a point of `X`, the base change of `X` to `K` is the spectrum of
-`Γ(X, U) ⊗[k] K`. Under this description the map on local rings is the localization of the
-inclusion of the left tensor factor, and the canonical map from the pushout `𝒪_{X,x} ⊗[k] K` to
-the local ring of the base change is a localization at the contracted maximal ideal. This is the
-local computation behind the description of the local rings of a base change in Tag 0C4Y.
+# Local rings of a base change of the ground field
 
 ## Main results
 
-* `AlgebraicGeometry.stalkBaseChange_isLocalization` identifies the canonical map from the pushout
-  `𝒪_{X,x} ⊗[k] K` to the target stalk as localization at its contracted maximal ideal.
-
-## Implementation notes
-
-The inverse image of `U` in the chosen pullback is used as the base-changed open. Equality with
-an affine spectrum is represented by an isomorphism commuting with the projection to `U`. The
-local-ring assertion is represented by an isomorphism in the arrow category, which records
-simultaneously the identifications of both stalks and of the map between them. The pushout
-characterization additionally records the maps from both tensor factors and uses
-`IsLocalization.AtPrime` with the algebra structure induced by their canonical map to the stalk.
-All rings lie in the universe of `CommRingCat` used by `Scheme`.
+* `AlgebraicGeometry.stalkBaseChange_isLocalization`: let `X` be a scheme over a field `k`, `K` a
+  field extension of `k`, and `y` a point of `X ×[k] K` over `x`.  Then the local ring at `y` is the
+  localization of `𝒪_{X, x} ⊗[k] K` at a prime.
 
 ## References
 
-* [Stacks Project, Tag 0C4Y](https://stacks.math.columbia.edu/tag/0C4Y), whose proof this is the
-  local input to
+* [Stacks Project, Tag 0C4Y](https://stacks.math.columbia.edu/tag/0C4Y)
 -/
 
 @[expose] public section
@@ -54,20 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! The statement that used to stand here as `specMap_fieldToStalk` is
-`AlgebraicGeometry.specMap_stalkStructureMap` of
-`library/SchemeTheory/Varieties/Pullback/StalkTensor.lean`, which is public and has the same
-statement and the same proof. The copy is deleted and the two consumers below use it. -/
-
-/- `stalkMap_isIso_of_flat_preimmersion` stood here, one of four private copies of one
-statement. All four are replaced by the public
-`AlgebraicGeometry.isIso_stalkMap_of_flat_isPreimmersion`,
-`library/SchemeTheory/Schemes/Pullback/StalkFromSpecStalk.lean:68`, whose proof is the same
-and which every one of the four modules already imported. -/
-
-/-- If `Y.fromSpecStalk y` factors as `Spec.map φ ≫ w` through a flat preimmersion
-`w : Spec A ⟶ Y`, then `𝒪_{Y,y}` is the localization of `A` at the contraction of its maximal
-ideal. -/
+/-- Let `w : Spec A ⟶ Y` be a flat preimmersion through which `Spec 𝒪_{Y, y} ⟶ Y` factors.  Then
+`𝒪_{Y, y}` is the localization of `A` at the inverse image of its maximal ideal. -/
 theorem isLocalization_atPrime_of_SpecMap_comp_eq_fromSpecStalk {A : CommRingCat.{u}}
     {Y : Scheme.{u}} {y : Y} (φ : A ⟶ Y.presheaf.stalk y) (w : Spec A ⟶ Y) [Flat w]
     [IsPreimmersion w] (hfac : Spec.map φ ≫ w = Y.fromSpecStalk y) :
@@ -96,17 +62,42 @@ theorem isLocalization_atPrime_of_SpecMap_comp_eq_fromSpecStalk {A : CommRingCat
     (asIso ρ).commRingCatIsoToRingEquiv
   let : Algebra A C := φ.hom.toAlgebra
   let ae : ((Spec A).presheaf.stalk q : Type u) ≃ₐ[A] C :=
-    AlgEquiv.ofRingEquiv (f := e) (fun r => DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hmap) r)
+    AlgEquiv.ofRingEquiv (f := e) (fun r ↦ DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp hmap) r)
   have : q.asIdeal.IsPrime := q.2
   have : IsLocalization.AtPrime ((Spec A).presheaf.stalk q) q.asIdeal :=
     StructureSheaf.IsLocalization.to_stalk A q
   exact IsLocalization.isLocalization_of_algEquiv q.asIdeal.primeCompl ae
 
-/-- The canonical map `𝒪_{X,x} ⊗[k] K → 𝒪_{Y,y}`, represented by a pushout in
-`CommRingCat`, is localization at the inverse image of the maximal ideal of `𝒪_{Y,y}`.
-The two equations characterize the canonical map on both factors. This contracted ideal is
-also the kernel of the composite to `κ(y)`, hence the inverse image of the prime in
-`κ(x) ⊗[k] K` appearing in Tag 0C4Y. -/
+/-- Let `a : k ⟶ 𝒪_{X, x}` be the structure map of a scheme `X` over `k`.  The base change to `X
+×[k] K` of the morphism `Spec 𝒪_{X, x} ⟶ X` is a flat preimmersion of the spectrum of `𝒪_{X, x} ⊗[k]
+K`. -/
+private lemma exists_flat_isPreimmersion_pushout
+    (k K : Type u) [Field k] [Field K] [Algebra k K] (X : Scheme.{u}) (p : X ⟶ Spec (.of k)) (x : X)
+    (a : CommRingCat.of k ⟶ X.presheaf.stalk x) (ha : Spec.map a = X.fromSpecStalk x ≫ p) :
+    ∃ w : Spec (pushout a (CommRingCat.ofHom (algebraMap k K))) ⟶
+        pullback p (Spec.map (CommRingCat.ofHom (algebraMap k K))),
+      w ≫ pullback.fst _ _ = Spec.map (pushout.inl _ _) ≫ X.fromSpecStalk x ∧
+        w ≫ pullback.snd _ _ = Spec.map (pushout.inr _ _) ∧ Flat w ∧ IsPreimmersion w := by
+  let b := CommRingCat.ofHom (algebraMap k K)
+  let w : Spec (pushout a b) ⟶ pullback p (Spec.map b) := pullback.lift
+    (Spec.map (pushout.inl a b) ≫ X.fromSpecStalk x) (Spec.map (pushout.inr a b)) (by
+      rw [Category.assoc, ← ha, ← Spec.map_comp, ← Spec.map_comp, pushout.condition])
+  have hwf : w ≫ pullback.fst _ _ = Spec.map (pushout.inl a b) ≫ X.fromSpecStalk x :=
+    pullback.lift_fst _ _ _
+  have hwg : w ≫ pullback.snd _ _ = Spec.map (pushout.inr a b) := pullback.lift_snd _ _ _
+  have hw : IsPullback w (Spec.map (pushout.inl a b)) (pullback.fst p (Spec.map b))
+      (X.fromSpecStalk x) := by
+    apply IsPullback.of_right (h₁₂ := pullback.snd p (Spec.map b)) (h₂₂ := p) (v₁₃ := Spec.map b)
+      _ hwf (IsPullback.of_hasPullback p (Spec.map b)).flip
+    rw [hwg, ← ha]
+    exact (isPullback_SpecMap_pushout a b).flip
+  have : Flat (X.fromSpecStalk x) := flat_fromSpecStalk X x
+  exact ⟨w, hwf, hwg, MorphismProperty.IsStableUnderBaseChange.of_isPullback hw.flip inferInstance,
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback hw.flip inferInstance⟩
+
+/-- Let `Y` be the base change of a scheme `X` over `k` to a field extension `K`, and let `y` be a
+point of `Y` over `x`.  Then the canonical map `𝒪_{X, x} ⊗[k] K → 𝒪_{Y, y}`, written with a pushout,
+is the localization at the inverse image of the maximal ideal. -/
 theorem stalkBaseChange_isLocalization
     (k K : Type u) [Field k] [Field K] [Algebra k K]
     (X : Scheme.{u}) (p : X ⟶ Spec (.of k))
@@ -132,33 +123,13 @@ theorem stalkBaseChange_isLocalization
     simp only [Spec.map_comp, ha, hc, ← Category.assoc]
     rw [Scheme.SpecMap_stalkMap_fromSpecStalk, Category.assoc, Category.assoc]
     exact congrArg (Y.fromSpecStalk y ≫ ·) pullback.condition
-  let φ : pushout a b ⟶ Y.presheaf.stalk y := pushout.desc (f.stalkMap y) c hab
-  have hleft : pushout.inl a b ≫ φ = f.stalkMap y := pushout.inl_desc _ _ _
-  have hright : pushout.inr a b ≫ φ = c := pushout.inr_desc _ _ _
-  refine ⟨φ, hleft, hright, ?_⟩
-  let A := pushout a b
-  let w : Spec A ⟶ Y := pullback.lift
-    (Spec.map (pushout.inl a b) ≫ X.fromSpecStalk (f y))
-    (Spec.map (pushout.inr a b)) (by
-      rw [Category.assoc, ← ha, ← Spec.map_comp, ← Spec.map_comp, pushout.condition])
-  have hwleft : w ≫ f = Spec.map (pushout.inl a b) ≫ X.fromSpecStalk (f y) :=
-    pullback.lift_fst _ _ _
-  have hwright : w ≫ g = Spec.map (pushout.inr a b) := pullback.lift_snd _ _ _
-  have hw : IsPullback w (Spec.map (pushout.inl a b)) f (X.fromSpecStalk (f y)) := by
-    apply IsPullback.of_right (h₁₂ := g) (h₂₂ := p) (v₁₃ := Spec.map b) _ hwleft
-      (IsPullback.of_hasPullback p (Spec.map b)).flip
-    rw [hwright, ← ha]
-    exact (isPullback_SpecMap_pushout a b).flip
-  have : Flat (X.fromSpecStalk (f y)) := flat_fromSpecStalk X (f y)
-  have : Flat w := MorphismProperty.IsStableUnderBaseChange.of_isPullback hw.flip inferInstance
-  have : IsPreimmersion w :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback hw.flip inferInstance
-  have hfac : Spec.map φ ≫ w = Y.fromSpecStalk y := by
-    apply pullback.hom_ext
-    · rw [Category.assoc, hwleft, ← Category.assoc, ← Spec.map_comp, hleft]
-      exact Scheme.SpecMap_stalkMap_fromSpecStalk f
-    · rw [Category.assoc, hwright, ← Spec.map_comp, hright]
-      exact hc
-  exact isLocalization_atPrime_of_SpecMap_comp_eq_fromSpecStalk φ w hfac
+  obtain ⟨w, hwf, hwg, _, _⟩ := exists_flat_isPreimmersion_pushout k K X p (f y) a ha
+  refine ⟨pushout.desc (f.stalkMap y) c hab, pushout.inl_desc _ _ _, pushout.inr_desc _ _ _,
+    isLocalization_atPrime_of_SpecMap_comp_eq_fromSpecStalk _ w ?_⟩
+  apply pullback.hom_ext
+  · rw [Category.assoc, hwf, ← Category.assoc, ← Spec.map_comp, pushout.inl_desc]
+    exact Scheme.SpecMap_stalkMap_fromSpecStalk f
+  · rw [Category.assoc, hwg, ← Spec.map_comp, pushout.inr_desc]
+    exact hc
 
 end AlgebraicGeometry

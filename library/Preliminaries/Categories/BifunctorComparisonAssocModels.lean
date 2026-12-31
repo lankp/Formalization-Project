@@ -2,58 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/BifunctorComparisonAssocModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.BifunctorComparisonConstraints
 
 /-!
-# The associativity models of a comparison of bifunctors, in five bundles
+# Comparisons of bifunctors and associativity constraints on models
 
-`CategoryTheory.bifunctor_comparison_assoc_of_models` takes nine hypotheses, and in a geometric
-application each of them is a long equation between composites in a derived category.  This file
-groups them into five propositions — the laws relating the models to the two constraints, the
-model identifications of the comparison at the two *pairs*, the two model identifications at the
-*triples*, and the identity linking the two models of the triple tensor product — and restates
-the chase for the five bundles.
+Let `P : C ⥤ D` be a functor and let `α : P(A(X, Y)) ⟶ B(P X, P Y)` be a comparison of bifunctors
+with associativity constraints. Suppose that at three objects the values of `P`, `A` and `B` map to
+models, on which the constraints and `α` are given by explicit morphisms. Then `α` is compatible
+with the associativity constraints at these objects.
 
 ## Main definitions
 
-* `CategoryTheory.AssocModelLaws`: the associativity law of the source models, the associativity
-  law of the target models, and the naturality of the target constraint.
-* `CategoryTheory.AssocModelPairs`: the model identifications of the comparison at `(X, Y)` and
-  at `(Y, Z)`.
-* `CategoryTheory.AssocModelTripleLeft`, `CategoryTheory.AssocModelTripleRight`: the model
-  identifications at `(XY', Z)` and at `(X, YZ')`.
-* `CategoryTheory.AssocModelLink`: the identity linking the two models of the triple tensor
-  product.
+* `CategoryTheory.AssocModelLaws`: the constraints on the models
+* `CategoryTheory.AssocModelPairs`: the comparison on the models of `A(X, Y)` and `A(Y, Z)`
+* `CategoryTheory.AssocModelTripleLeft`, `CategoryTheory.AssocModelTripleRight`: the comparison on
+  the models of `A(A(X, Y), Z)` and `A(X, A(Y, Z))`
+* `CategoryTheory.AssocModelLink`: the two models of the triple product
 
 ## Main results
 
-* `CategoryTheory.bifunctor_comparison_assoc_of_bundles`:
-  `CategoryTheory.bifunctor_comparison_assoc_of_models`, with its nine hypotheses read off the
-  five bundles.
-
-## Implementation notes
-
-*Why the bundles exist.*  The reason is mechanical and not mathematical: the chase is applied
-once, to a comparison of derived tensor bifunctors on the derived categories of modules on two
-ringed spaces, and elaborating the nine arguments of that one application in a single
-declaration exceeds the heartbeat budget, which is per declaration.  Nothing can be dropped and
-no argument is ill-typed; the application simply has to be paid for in instalments.  Each bundle
-is built in its own declaration, and the arguments of
-`CategoryTheory.bifunctor_comparison_assoc_of_bundles` are then terms whose types are already
-fully elaborated, so the implicit objects and maps are read off them by matching rather than
-solved for.  How finely the nine have to be grouped is a measurement and not a judgement: with
-the two model identifications at the triples and the linking identity in one bundle the budget
-is still exceeded, and with each of the three in a bundle of its own it is not.
-
-*Why the objects and maps are explicit parameters of the bundles.*  So that a caller can name
-them once, in a declaration of its own, and the five bundles it then proves carry no
-metavariables.  With them implicit the caller would be back to solving for all eleven objects
-and sixteen maps while checking the fields, which is the cost the bundles exist to split.
--/
+* `CategoryTheory.bifunctor_comparison_assoc_of_bundles`: the comparison is compatible with the
+  associativity constraints -/
 
 @[expose] public section
 
@@ -68,11 +42,8 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
 /-! ### The five bundles -/
 
-/-- **The two associativity laws of the models, and the naturality of the target constraint.**
-`aA` and `aB` are the two associativity constraints and `aBP` is the target one read at the
-images of `P`; the four model comparisons on each side are related to the constraints by `hA` and
-`hB`, and `ha` is the naturality of `aB` in all three variables.  Nothing here mentions the
-comparison `α`. -/
+/-- The associativity constraints of `A` and `B` are given on the models by `gA` and `gB`, and the
+constraint of `B` is natural. -/
 structure AssocModelLaws {X Y Z : C} {XY' YZ' XYZ' X_YZ' : C} {X' Y' Z' XY YZ XYZ X_YZ : D}
     (aA : A.obj (A.obj (X, Y), Z) ⟶ A.obj (X, A.obj (Y, Z)))
     (aB : B.obj (B.obj (X', Y'), Z') ⟶ B.obj (X', B.obj (Y', Z')))
@@ -91,8 +62,7 @@ structure AssocModelLaws {X Y Z : C} {XY' YZ' XYZ' X_YZ' : C} {X' Y' Z' XY YZ XY
   /-- The target constraint is natural in all three variables. -/
   ha : B.map (B.map (nX ×ₘ nY) ×ₘ nZ) ≫ aB = aBP ≫ B.map (nX ×ₘ B.map (nY ×ₘ nZ))
 
-/-- **The model identifications of the comparison at the two pairs** the associativity square
-tensors: `(X, Y)` and `(Y, Z)`. -/
+/-- The comparison `α` at `(X, Y)` and at `(Y, Z)` is given on the models by `nXY` and `nYZ`. -/
 structure AssocModelPairs (α : A ⋙ P ⟶ P.prod P ⋙ B) {X Y Z : C} {XY' YZ' : C}
     {X' Y' Z' XY YZ : D}
     (nX : P.obj X ⟶ X') (nY : P.obj Y ⟶ Y') (nZ : P.obj Z ⟶ Z')
@@ -104,9 +74,7 @@ structure AssocModelPairs (α : A ⋙ P ⟶ P.prod P ⋙ B) {X Y Z : C} {XY' YZ'
   /-- `α` at `(Y, Z)` is computed by the models. -/
   hYZ : α.app (Y, Z) ≫ B.map (nY ×ₘ nZ) ≫ cYZ = P.map cA' ≫ nYZ
 
-/-- **The model identification of the comparison at the triple `(XY', Z)`.**  The model
-comparison out of `A.obj (XY', Z)` is read against the model `XY` of `A.obj (X, Y)`, not against
-the image of `XY'`, which is why `nXY` occurs. -/
+/-- The comparison `α` at `(XY', Z)` is given on the models by `nXYZ`. -/
 structure AssocModelTripleLeft (α : A ⋙ P ⟶ P.prod P ⋙ B) {Z : C} {XY' XYZ' : C}
     {Z' XY XYZ : D}
     (nZ : P.obj Z ⟶ Z') (cA'' : A.obj (XY', Z) ⟶ XYZ') (cXYZ : B.obj (XY, Z') ⟶ XYZ)
@@ -114,8 +82,7 @@ structure AssocModelTripleLeft (α : A ⋙ P ⟶ P.prod P ⋙ B) {Z : C} {XY' XY
   /-- `α` at `(XY', Z)` is computed by the models. -/
   hXYZ : α.app (XY', Z) ≫ B.map (nXY ×ₘ nZ) ≫ cXYZ = P.map cA'' ≫ nXYZ
 
-/-- **The model identification of the comparison at the triple `(X, YZ')`**; the companion of
-`CategoryTheory.AssocModelTripleLeft`. -/
+/-- The comparison `α` at `(X, YZ')` is given on the models by `nX_YZ`. -/
 structure AssocModelTripleRight (α : A ⋙ P ⟶ P.prod P ⋙ B) {X : C} {YZ' X_YZ' : C}
     {X' YZ X_YZ : D}
     (nX : P.obj X ⟶ X') (cA''' : A.obj (X, YZ') ⟶ X_YZ') (cX_YZ : B.obj (X', YZ) ⟶ X_YZ)
@@ -123,10 +90,8 @@ structure AssocModelTripleRight (α : A ⋙ P ⟶ P.prod P ⋙ B) {X : C} {YZ' X
   /-- `α` at `(X, YZ')` is computed by the models. -/
   hX_YZ : α.app (X, YZ') ≫ B.map (nX ×ₘ nYZ) ≫ cX_YZ = P.map cA''' ≫ nX_YZ
 
-/-- **The identity linking the two models of the triple tensor product.**  The two model
-comparisons out of `A.obj (A.obj (X, Y), Z)` and `A.obj (X, A.obj (Y, Z))` land in different
-objects, and this matches the re-bracketing `gA` of the source models with the re-bracketing
-`gB` of the target ones. -/
+/-- The maps `gA` and `gB` between the two models of the triple product are compatible with `nXYZ`
+and `nX_YZ`. -/
 structure AssocModelLink {XYZ' X_YZ' : C} {XYZ X_YZ : D} (gA : XYZ' ⟶ X_YZ') (gB : XYZ ⟶ X_YZ)
     (nXYZ : P.obj XYZ' ⟶ XYZ) (nX_YZ : P.obj X_YZ' ⟶ X_YZ) : Prop where
   /-- The two re-bracketings of the triple tensor product agree on the models. -/
@@ -136,11 +101,9 @@ structure AssocModelLink {XYZ' X_YZ' : C} {XYZ X_YZ : D} (gA : XYZ' ⟶ X_YZ') (
 
 variable {P A B}
 
-/-- **A comparison of bifunctors carries an associativity constraint to an associativity
-constraint, as soon as its models do** — `CategoryTheory.bifunctor_comparison_assoc_of_models`
-with its nine hypotheses read off `CategoryTheory.AssocModelLaws`,
-`CategoryTheory.AssocModelPairs`, `CategoryTheory.AssocModelTripleLeft`,
-`CategoryTheory.AssocModelTripleRight` and `CategoryTheory.AssocModelLink`. -/
+/-- Let the constraints and the comparison `α` be given on models, and let the map from
+`B(P X, B(P Y, P Z))` to its model be a monomorphism. Then `α` is compatible with the associativity
+constraints. -/
 lemma bifunctor_comparison_assoc_of_bundles {α : A ⋙ P ⟶ P.prod P ⋙ B} {X Y Z : C}
     {XY' YZ' XYZ' X_YZ' : C} {X' Y' Z' XY YZ XYZ X_YZ : D}
     {aA : A.obj (A.obj (X, Y), Z) ⟶ A.obj (X, A.obj (Y, Z))}

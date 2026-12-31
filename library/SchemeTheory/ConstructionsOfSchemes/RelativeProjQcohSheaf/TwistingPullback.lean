@@ -2,127 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/TwistingPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackCompMonoidal
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparisonBraided
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCoherenceUnique
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerMapSuccessor
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerPullbackMultiplication
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Basic
 
 /-!
-# Pulling back the map `ψ` of a quadruple along a morphism of test schemes
+# The pullback of the graded map of a quadruple
 
-Let `S` be a scheme and `𝒜` a graded `𝒪_S`-algebra (Situation 01NN). Section 01NS attaches to
-each `d ≥ 1` the quadruples `(d, f : T → S, L, ψ)` over a test scheme `T`, and the display 01NX
-assembles their classes into `F(T) = ⋃_{d ≥ 1} F_d(T)`. Tag 01NY asserts that `F` is
-representable by a scheme.
-
-Representability is a statement about a **functor**, and in this repository `F` is only the
-family of its values: `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F` is defined on each test
-scheme separately, because the pullback of a quadruple along a morphism `g : T' ⟶ T` of test
-schemes was not available. Three sibling modules record that absence as the reason — the
-implementation notes of `...RelativeProjQcohSheaf.Quadruple`,
-`...RelativeProjQcohSheaf.BaseChange` and `...RelativeProjQcohSheaf.Union` — and each names the
-same two missing inputs: the comparison `g^*(L^{⊗ n}) ≅ (g^*L)^{⊗ n}` of the **integral** tensor
-powers of Tag 01CU compatibly with the coherent multiplication, and the comparison
-`(g ∘ f)^* ≅ g^* ∘ f^*` of pullbacks of sheaves of modules.
-
-Both are now available: the first is `DCAG.TensorPowerPullback.pullbackIntPowIso` with its
-multiplicativity `DCAG.TensorPowerPullback.pullbackIntPowIso_coherentMulIso`, the second is
-`DCAG.PullbackCompMonoidal.comparison` with its compatibility
-`DCAG.PullbackCompMonoidal.comparison_tensor`. This file puts them together and pulls the map
-`ψ` of a quadruple back along `g`, **multiplicatively in every pair of integer degrees**, which
-is every field of a map of quadruples over `g ≫ f` except the unit normalisation.
+Let `𝒜` be a graded algebra on a scheme `S` and `T` a scheme over `S`.  Let `g : T' ⟶ T` be
+a morphism.  The pullback along `g` of the graded map `ψ : f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}` is a family of
+morphisms from `(g ≫ f)^*𝒜_{id}` to `(g^*L)^{⊗ i}`.  It is multiplicative, and surjective where `ψ`
+is.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentMul`: the coherent multiplication
-  `L^{⊗ i} ⊗ L^{⊗ j} ⟶ L^{⊗ (i + j)}` of Tag 01CU, ascribed at the spelling the Laurent algebra
-  of Section 01NS is graded by.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentPullback`: the comparison
-  `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` of Tag 01CU, likewise ascribed.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.compComparison`: the comparison
-  `(g ∘ f)^*M ⟶ g^*(f^*M)` of `DCAG.PullbackCompMonoidal.comparison`, ascribed at the spelling
-  a quadruple over `g ≫ f` is indexed by.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.pullbackApp`: **the degreewise
-  pullback of the map `ψ` of a quadruple along a morphism `g : T' ⟶ T` of test schemes**, the
-  family of morphisms `(g ∘ f)^*𝒜_{id} ⟶ (g^*L)^{⊗ i}`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentMul`: the multiplication of the tensor
+  powers.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.compComparison`: the isomorphism
+  `(g ≫ f)^*M ⟶ g^*f^*M`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentPullback`: the isomorphism
+  `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.pullbackApp`: the components of the
+  pullback of `ψ`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurent_mulSheaf_eq`: the multiplication of the
-  Laurent algebra of an invertible module, as a morphism out of the tensor product sheaf, is the
-  coherent multiplication of Tag 01CU. This is the bridge between the vocabulary a `Twisting` is
-  stated in and the vocabulary the multiplicativity of the tensor-power pullback is stated in.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurentPullback_mul`: the comparison of the
-  integral tensor powers is multiplicative, in that vocabulary.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.pullbackApp_mul`: **the pullback of
-  `ψ` is multiplicative in every pair of integer degrees**, exactly the condition
-  `Twisting.app_mul` demands of the map `ψ` of a quadruple over `g ≫ f`.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.epi_pullbackApp`: the pullback of `ψ`
-  keeps a surjective homogeneous component surjective, which is the remaining condition
-  `Quadruple.epi_app_one` demands.
-
-## Implementation notes
-
-The homogeneous pieces of the Laurent algebra are spelled through
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` while the pullback of sheaves of
-modules is spelled through `DCAG.RingedSpace.structureRingSheaf`; the two are equal by `rfl`
-and are not syntactically equal, so a term mixing them is not type-correct at `implicit`
-transparency and `rw` refuses any goal containing it, reporting a pattern rather than the cause.
-The cure prescribed in this directory and in
-`Preliminaries.ModulesOnSites.Sheaf.PullbackCompMonoidal` is a `def` with an
-**ascribed** type: `laurentMul`, `laurentPullback` and `compComparison` are the three crossings,
-each made once inside a proof given by `:=`, and every statement below is written with them. The
-same applies to the two spellings `ringedSpaceHom g ≫ ringedSpaceHom f` and
-`ringedSpaceHom (g ≫ f)` of the morphism of ringed spaces underlying a composite, which is why
-`compComparison` is ascribed at the second.
-
-`pullbackTensorComparison_naturality_tensorHom` is the naturality of the comparison of Tag 01CD
-in both variables at once. The repository has the two whiskered halves; the monoidal tensor
-product of two morphisms is their composite by `MonoidalCategory.tensorHom_def`, which is how the
-two halves combine.
-
-## Not done here
-
-* **The pullback of a *quadruple* is not constructed here.** The remaining field of
-  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting`, the unit normalisation `app_one`, is
-  stated through `DCAG.PullbackGradedAlgebra.pullbackOne`, which is the unit morphism of the
-  monoidal structure `DCAG.PullbackGradedAlgebra.pullbackStrictMonoidal` on `f^*` composed with
-  the unit of `𝒜`; transporting it along `g` is the unit coherence of `compComparison` for that
-  structure, whereas `DCAG.PullbackCompMonoidal.comparison_unit` proves the coherence for the
-  structure-sheaf comparison `DCAG.PullbackTensorCoherence.pullbackUnitComparison` of Tag 01CD.
-  The two are identified in
-  `Preliminaries.ModulesOnSites.Sheaf.PullbackStrictUnit`, and
-  `SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadruplePullback` uses that to
-  transport
-  `app_one` and to build `Quadruple.pullback`. Only the *unit* halves of the two monoidal
-  structures are identified; their tensorators are still not, so the identification sought in
-  `Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCoherence` and
-  `Preliminaries.ModulesOnSites.Sheaf.PullbackCompMonoidal` is only half closed.
-* The discrepancy could not have been absorbed by correcting the degree-zero component of
-  `Twisting.pullbackApp`: such a correction is an invertible endomorphism `t` of the unit object,
-  and `Twisting.pullbackApp_mul` in bidegree `(0, 0)` then reads `t ⊗ t = t`, so `t` is trivial.
-  This remark is not formalised; it explains why no such correction is made.
-* **`F` is a functor**, `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.F.functor` of
-  `SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionFunctor`, whose map on morphisms
-  is
-  the `F(T) → F(T')` of
-  `SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionPullback`. What is *not* proved is
-  the representability of `F` by a scheme, nor the identification of that scheme with the
-  relative Proj of `𝒜`: neither half of a representability statement — the functor-of-points
-  comparison and its bijectivity — is stated.
-* The surjectivity of the degree-one component of `ψ`, which Section 01NS requires of a
-  quadruple, plays no part in the multiplicativity below; it is transported separately, by
-  `Twisting.epi_pullbackApp`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.pullbackApp_mul`: the pullback is
+  multiplicative.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.epi_pullbackApp`: it is surjective where
+  `ψ` is.
 
 ## References
 
 * [Stacks Project, Tag 01NY](https://stacks.math.columbia.edu/tag/01NY)
 * [Stacks Project, Tag 01NX](https://stacks.math.columbia.edu/tag/01NX)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
@@ -142,33 +63,22 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
-/-- **The coherent multiplication `L^{⊗ i} ⊗ L^{⊗ j} ⟶ L^{⊗ (i + j)}` of Tag 01CU**, ascribed at
-the spelling the Laurent algebra `⨁_{n ∈ ℤ} L^{⊗ n}` of Section 01NS is graded by. -/
+/-- The multiplication `L^{⊗ i} ⊗ L^{⊗ j} ⟶ L^{⊗ (i + j)}` of the tensor powers. -/
 def laurentMul {T : Scheme.{u}} (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] (i j : ℤ) :
     (laurent L).piece i ⊗ (laurent L).piece j ⟶ (laurent L).piece (i + j) :=
   (coherentMulIso T.toRingedSpace.presheaf (isSheafStruct T) L i j).hom
 
-/-- **The multiplication of the Laurent algebra is the coherent multiplication of Tag 01CU.**
-`SheafOfModules.GradedAlgebra.mulSheaf` is the morphism out of the tensor product sheaf that a
-bilinear multiplication of local sections descends to, and the multiplication of
-`DCAG.SheafOfModules.TensorPower.laurentAlgebra` was read off from
-`DCAG.SheafOfModules.TensorPower.coherentMulIso`; so the two agree.
-
-This is the bridge the pullback of a map `ψ` needs: `Twisting.app_mul` is stated with `mulSheaf`
-and the multiplicativity of the tensor-power pullback with `coherentMulIso`. -/
+/-- The multiplication of the Laurent algebra is `laurentMul`. -/
 theorem laurent_mulSheaf_eq {T : Scheme.{u}}
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] (i j : ℤ) :
     (laurent L).mulSheaf i j = laurentMul L i j :=
-  tensor_hom_ext fun U x y =>
+  tensor_hom_ext fun U x y ↦
     (SheafOfModules.GradedAlgebra.mulSheaf_unit (laurent L) i j U x y).trans
       (mulBilinear_app T.toRingedSpace.presheaf (isSheafStruct T) L i j U x y)
 
-/-- **Naturality of the comparison of Tag 01CD in both variables at once**: it carries the
-pullback of a tensor product of two morphisms to the tensor product of their pullbacks. The
-repository has the two whiskered halves, and a monoidal tensor product of morphisms is their
-composite. -/
+/-- The comparison of the pullback of a tensor product is natural in both variables. -/
 theorem pullbackTensorComparison_naturality_tensorHom {X Y : RingedSpace.{u, u}} (h : X ⟶ Y)
     {A A' B B' : SheafOfModules.{u} (structureRingSheaf Y)} (u : A ⟶ A') (v : B ⟶ B') :
     (pullbackFunctor h).map (u ⊗ₘ v) ≫ pullbackTensorComparison h A' B' =
@@ -180,10 +90,7 @@ theorem pullbackTensorComparison_naturality_tensorHom {X Y : RingedSpace.{u, u}}
 
 variable {T' T S : Scheme.{u}}
 
-/-- **The comparison `(g ∘ f)^*M ⟶ g^*(f^*M)` of an iterated pullback**, ascribed at the
-spelling `ringedSpaceHom (g ≫ f)` of the composite that a quadruple over `g ≫ f` is indexed by.
-It is `DCAG.PullbackCompMonoidal.comparison`; the ascription is what makes a goal mentioning it
-type-correct at `implicit` transparency. -/
+/-- The isomorphism `(g ≫ f)^*M ⟶ g^*f^*M`. -/
 def compComparison (g : T' ⟶ T) (f : T ⟶ S)
     (M : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)) :
     (pullbackFunctor (ringedSpaceHom (g ≫ f))).obj M ⟶
@@ -191,13 +98,13 @@ def compComparison (g : T' ⟶ T) (f : T ⟶ S)
         ((pullbackFunctor (ringedSpaceHom f)).obj M) :=
   DCAG.PullbackCompMonoidal.comparison (ringedSpaceHom f) (ringedSpaceHom g) M
 
-/-- The comparison `(g ∘ f)^*M ⟶ g^*(f^*M)` of an iterated pullback is an isomorphism. -/
+/-- The morphism `(g ≫ f)^*M ⟶ g^*f^*M` is an isomorphism. -/
 instance isIso_compComparison (g : T' ⟶ T) (f : T ⟶ S)
     (M : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)) :
     IsIso (compComparison g f M) :=
   DCAG.PullbackCompMonoidal.isIso_comparison (ringedSpaceHom f) (ringedSpaceHom g) M
 
-/-- Naturality of the comparison of an iterated pullback, at the ascribed spelling. -/
+/-- The morphism `(g ≫ f)^*M ⟶ g^*f^*M` is natural in `M`. -/
 theorem compComparison_naturality (g : T' ⟶ T) (f : T ⟶ S)
     {M N : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)} (φ : M ⟶ N) :
     compComparison g f M ≫ (pullbackFunctor (ringedSpaceHom g)).map
@@ -205,8 +112,8 @@ theorem compComparison_naturality (g : T' ⟶ T) (f : T ⟶ S)
       (pullbackFunctor (ringedSpaceHom (g ≫ f))).map φ ≫ compComparison g f N :=
   DCAG.PullbackCompMonoidal.comparison_naturality (ringedSpaceHom f) (ringedSpaceHom g) φ
 
-/-- The comparison of an iterated pullback is compatible with the comparison of Tag 01CD, at the
-ascribed spelling. -/
+/-- The morphism `(g ≫ f)^*M ⟶ g^*f^*M` is compatible with the comparison of the pullback of a
+tensor product. -/
 theorem compComparison_tensor (g : T' ⟶ T) (f : T ⟶ S)
     (M N : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)) :
     compComparison g f (M ⊗ N) ≫
@@ -219,14 +126,7 @@ theorem compComparison_tensor (g : T' ⟶ T) (f : T ⟶ S)
         (compComparison g f M ⊗ₘ compComparison g f N) :=
   DCAG.PullbackCompMonoidal.comparison_tensor (ringedSpaceHom f) (ringedSpaceHom g) M N
 
-/-- **`compComparison_tensor` solved for the inverses of the comparisons of Tag 01CD.** Every
-morphism occurring in `compComparison_tensor` other than the two contractions is an
-isomorphism, so the compatibility can be read as an identity between the two ways of passing
-from the pullback along `g ≫ f` of a tensor product to the pullback along `g` of the tensor
-product of the pullbacks along `f`.
-
-This is the form the multiplicativity law of a quadruple is stated in: there the comparison of
-Tag 01CD appears inverted, as the morphism **out of** a tensor product of pullbacks. -/
+/-- The form of `compComparison_tensor` for the inverses of the comparisons. -/
 theorem inv_pullbackTensorComparison_comp_compComparison (g : T' ⟶ T) (f : T ⟶ S)
     (M N : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)) :
     inv (pullbackTensorComparison (ringedSpaceHom (g ≫ f)) M N) ≫ compComparison g f (M ⊗ N) =
@@ -240,17 +140,8 @@ theorem inv_pullbackTensorComparison_comp_compComparison (g : T' ⟶ T) (f : T �
     ← compComparison_tensor g f M N]
   simp
 
-/-- **The two comparisons move a morphism out of a tensor product across an iterated pullback.**
-Given a morphism `m : M ⊗ N ⟶ K` on `S`, a morphism `a` out of its inverse image on `T` and a
-morphism `l` out of the inverse image of the target on `T'`, the composite built on `T'` from
-`m`, `a` and `l` using the comparison of Tag 01CD along `g ≫ f` and the contraction of the
-iterated pullback agrees with the inverse image along `g` of the composite built on `T` from `m`
-and `a`, conjugated by the tensor product of the two contractions and by the inverse of the
-comparison of Tag 01CD along `g`.
-
-Every object and morphism is free, which is what makes the statement usable at the two spellings
-of the structure sheaf: it is `inv_pullbackTensorComparison_comp_compComparison` followed by
-`compComparison_naturality`. -/
+/-- The form of `inv_pullbackTensorComparison_comp_compComparison` for a morphism `m` from the
+tensor product and morphisms `a` and `l` from the pullbacks of its target. -/
 theorem inv_pullbackTensorComparison_comp_map_comp_compComparison (g : T' ⟶ T) (f : T ⟶ S)
     {M N K : SheafOfModules.{u} (structureRingSheaf S.toRingedSpace)} (m : M ⊗ N ⟶ K)
     {P : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
@@ -272,17 +163,14 @@ theorem inv_pullbackTensorComparison_comp_map_comp_compComparison (g : T' ⟶ T)
   slice_lhs 1 2 => rw [inv_pullbackTensorComparison_comp_compComparison g f M N]
   simp only [Category.assoc]
 
-/-- **The comparison `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` of the integral tensor powers of Tag 01CU**,
-ascribed at the spelling the Laurent algebra of Section 01NS is graded by. It is
-`DCAG.TensorPowerPullback.pullbackIntPowIso`. -/
+/-- The morphism `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}`. -/
 def laurentPullback (g : T' ⟶ T) (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] (i : ℤ) :
     (pullbackFunctor (ringedSpaceHom g)).obj ((laurent L).piece i) ⟶
       (laurent ((pullbackFunctor (ringedSpaceHom g)).obj L)).piece i :=
   (DCAG.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom g) L i).hom
 
-/-- The comparison `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` of the integral tensor powers is an
-isomorphism. -/
+/-- The morphism `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` is an isomorphism. -/
 instance isIso_laurentPullback (g : T' ⟶ T)
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] (i : ℤ) :
@@ -291,10 +179,7 @@ instance isIso_laurentPullback (g : T' ⟶ T)
     (DCAG.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom g) L i).hom_inv_id,
     (DCAG.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom g) L i).inv_hom_id⟩
 
-/-- **The comparison of the integral tensor powers is multiplicative.** This is
-`DCAG.TensorPowerPullback.pullbackIntPowIso_coherentMulIso`, read in the vocabulary of the
-Laurent algebra: the comparison carries the coherent multiplication of Tag 01CU for `L` to the
-one for `g^*L`, through the comparison of Tag 01CD. -/
+/-- The morphisms `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` are multiplicative. -/
 theorem laurentPullback_mul (g : T' ⟶ T)
     (L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace))
     [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L] (i j : ℤ) :
@@ -309,7 +194,7 @@ theorem laurentPullback_mul (g : T' ⟶ T)
       (laurentPullback g L i ⊗ₘ laurentPullback g L j) :=
     DCAG.SheafOfModules.tensorSheafMapIso_hom_eq _ _ _ _
   ((DCAG.TensorPowerPullback.pullbackIntPowIso_coherentMulIso (ringedSpaceHom g) L i j).trans
-    (congrArg (fun φ => pullbackTensorComparison (ringedSpaceHom g) ((laurent L).piece i)
+    (congrArg (fun φ ↦ pullbackTensorComparison (ringedSpaceHom g) ((laurent L).piece i)
         ((laurent L).piece j) ≫ φ ≫
           laurentMul ((pullbackFunctor (ringedSpaceHom g)).obj L) i j) hmap)).symm
 
@@ -320,32 +205,14 @@ variable {f : T ⟶ S}
   {L : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)}
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
 
-/-- **The degreewise pullback of the map `ψ` of a quadruple along a morphism `g : T' ⟶ T` of
-test schemes**: the component in degree `i` is the contraction of the iterated pullback, followed
-by the pullback of `ψ_i`, followed by the comparison `g^*(L^{⊗ i}) ⟶ (g^*L)^{⊗ i}` of the
-integral tensor powers of Tag 01CU.
-
-This is the only candidate: a quadruple over `g ≫ f` built from one over `f` has invertible
-module `g^*L`, so its map must land in the Laurent algebra of `g^*L`, and the composite above is
-the image of `ψ` under the three canonical comparisons available. -/
+/-- The component of degree `i` of the pullback of `ψ` along `g : T' ⟶ T`. -/
 def pullbackApp (ψ : Twisting f A d L) (g : T' ⟶ T) (i : ℤ) :
     (pullbackFunctor (ringedSpaceHom (g ≫ f))).obj (A.piece (i * d)) ⟶
       (laurent ((pullbackFunctor (ringedSpaceHom g)).obj L)).piece i :=
   compComparison g f (A.piece (i * d)) ≫
     (pullbackFunctor (ringedSpaceHom g)).map (ψ.app i) ≫ laurentPullback g L i
 
-/-- **Stacks Project, display 01NX, the multiplicativity that makes the pullback of a quadruple
-a quadruple.** The pullback of the map `ψ` of a quadruple along a morphism `g : T' ⟶ T` of
-test schemes is **multiplicative in every pair of integer degrees**: it carries the
-multiplication of `(g ∘ f)^*𝒜^{(d)}` to the multiplication of the Laurent algebra of `g^*L`.
-This is exactly the condition `Twisting.app_mul` demands of the map of a quadruple over `g ≫ f`
-with invertible module `g^*L`.
-
-The proof is the composite of three compatibilities, each of them available: the multiplicativity
-of the comparison of integral tensor powers of Tag 01CU (`laurentPullback_mul`), the naturality
-of the comparison of Tag 01CD (`pullbackTensorComparison_naturality_tensorHom`), and the
-compatibility of the contraction of an iterated pullback with that comparison
-(`compComparison_tensor`) together with its naturality (`compComparison_naturality`). -/
+/-- The pullback of `ψ` along `g` is multiplicative. -/
 theorem pullbackApp_mul (ψ : Twisting f A d L) (g : T' ⟶ T) (i j : ℤ) :
     (ψ.pullbackApp g i ⊗ₘ ψ.pullbackApp g j) ≫
         (laurent ((pullbackFunctor (ringedSpaceHom g)).obj L)).mulSheaf i j =
@@ -372,12 +239,7 @@ theorem pullbackApp_mul (ψ : Twisting f A d L) (g : T' ⟶ T) (i j : ℤ) :
         eqToHom (congrArg A.piece (by ring : i * d + j * d = (i + j) * d)))]
   simp only [Category.assoc]
 
-/-- **The pullback of `ψ` keeps a surjective homogeneous component surjective.** Section 01NS
-requires the degree-one component of the map of a quadruple to be an epimorphism, and
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.epi_app_one` records it; the pullback
-of sheaves of modules is a left adjoint, hence preserves epimorphisms, and the two comparisons
-`compComparison` and `laurentPullback` through which the pullback of `ψ` is built are
-isomorphisms. -/
+/-- If `ψ` is surjective in degree `i`, so is its pullback. -/
 theorem epi_pullbackApp (ψ : Twisting f A d L) (g : T' ⟶ T) (i : ℤ) (hi : Epi (ψ.app i)) :
     Epi (ψ.pullbackApp g i) := by
   have : (pullbackFunctor (ringedSpaceHom g)).IsLeftAdjoint :=
@@ -390,5 +252,3 @@ theorem epi_pullbackApp (ψ : Twisting f A d L) (g : T' ⟶ T) (i : ℤ) (hi : E
 end Twisting
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
-
-end

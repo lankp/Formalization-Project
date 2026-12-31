@@ -1,131 +1,127 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/Restriction.lean
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/Restriction.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/LocalTorAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.BoundedFlatRepresentative
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
-public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen
+import Preliminaries.CohomologyOfSheaves.KFlat.Representative
+import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictZero
+import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
 
 /-!
-# Tor amplitude is inherited by the restriction to an open subspace
+# Tor amplitude and open subspaces
 
-Let `(X, O_X)` be a ringed space, `U ⊆ X` open and `E` an object of `D(O_X)` of Tor amplitude in
-`[a, b]`. Then the restriction of `E` to the open subspace `(U, O_X|_U)` again has Tor amplitude
-in `[a, b]`.
-
-This is the step every local argument about Tor amplitude begins with: the source phrases it as
-"after replacing `X` by a member of a covering", which is legitimate only because the hypothesis
-survives the replacement. It is what lets the local data coming from pseudo-coherence and the
-local data coming from finite Tor dimension be used on a common open.
+Let `X` be a ringed space. The restriction of an object of Tor amplitude in `[a, b]` to an open
+subspace has Tor amplitude in `[a, b]`, and Tor amplitude in `[a, b]` may be tested on an open
+covering.
 
 ## Main results
 
-* `DCAG.Cohomology.TorAmplitude.isFlat_restrictModules`: **restriction to an open subspace
-  preserves flatness of a sheaf of modules**, at the spelling of restriction that the
-  pseudo-coherence development uses.
-* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_restrictModules`: **Tor amplitude in `[a, b]`
-  is inherited by the restriction to an open subspace.**
-
-## Implementation notes
-
-The proof goes through the bounded flat representative of Stacks 08CI rather than through the
-definition, exactly as the ringed-site analogue
-`DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_derivedRestriction` does. Tor
-amplitude on the subspace is measured against the derived tensor product of the subspace, and no
-datum on `X` measures anything on `X|_U`, so a proof that unfolded the definition would have to
-compare the two operations. There is nothing to compare if the representative is produced first:
-Stacks 08CI turns Tor amplitude in `[a, b]` into a complex of flat `O_X`-modules concentrated in
-`[a, b]` representing `E`; restriction to an open subspace is exact, preserves flatness by
-`AlgebraicGeometry.SheafOfModules.isFlat_restrictMod`, and carries a zero module to a zero
-module, so the restricted complex is again flat and concentrated in `[a, b]`; and the easy
-direction of Stacks 08CI on the subspace, which needs no comparison, concludes.
-
-Flatness is *not* transported here across the slice-to-subspace equivalence of module categories
-from Stacks 0E8J, whose conclusion is flatness over the slice sheaf of rings `O_X|_U` on
-`Over U`: an equivalence of categories of modules need not carry one tensor product to the
-other, so that route would owe a comparison of tensor products. The route taken instead is the
-stalkwise criterion of Stacks 05NE; see
-`library/Preliminaries/ModulesOnSites/Sheaf/FlatOpenRestriction.lean`.
-
-The universes of the space, its structure sheaf and its modules all coincide, as they already
-must for `StrictlyPerfect.OXMod` and for Stacks 08CI; the derived category's hom universe is
-taken to be the same for `X` and for its open subspaces, because the representative is carried
-from one to the other by a single functor on derived categories.
-
-## References
-
-* [Stacks Project, Tag 08CG](https://stacks.math.columbia.edu/tag/08CG)
-* [Stacks Project, Tag 08CI](https://stacks.math.columbia.edu/tag/08CI)
-* [Stacks Project, Tag 0E8J](https://stacks.math.columbia.edu/tag/0E8J)
-* [Stacks Project, Tag 05NE](https://stacks.math.columbia.edu/tag/05NE)
+* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_restrictModules` and
+  `DCAG.Cohomology.TorAmplitude.hasFiniteTorDimension_restrictModules`: restriction to an open
+  subspace.
+* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_of_iSup_eq_top`: locality.
 -/
 
-@[expose] public noncomputable section
+public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
-open StrictlyPerfect AlgebraicGeometry.RingedSpace.PseudoCoherence
+open CategoryTheory CategoryTheory.Limits TopologicalSpace
+open AlgebraicGeometry RingedSpace StrictlyPerfect
 
 namespace DCAG.Cohomology.TorAmplitude
 
-universe u d
+universe u d d'
 
-/-- **Restriction to an open subspace preserves flatness**, at the spelling of restriction that
-the pseudo-coherence development of Tag 08CB uses.
-
-This is `AlgebraicGeometry.SheafOfModules.isFlat_restrictMod`: restriction of modules to an open
-subspace is the pushforward along the inclusion of the opens of the subspace, and the structure
-sheaf of the subspace is the restriction of the structure sheaf, so the two statements are the
-same one. -/
-theorem isFlat_restrictModules (X : RingedSpace.{u, u}) (U : Opens X.carrier) (M : OXMod.{u} X)
+/-- The restriction of a flat module to an open subspace is flat. -/
+theorem isFlat_restrictModules (X : RingedSpace.{u, u}) (U : Opens X.carrier) (M : OXMod.{u, u} X)
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) M) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
-      (O := (X.restrict U.isOpenEmbedding).sheaf)
-      ((restrictModules.{u} X U).obj M) :=
+    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := (X.restrict U.isOpenEmbedding).sheaf)
+      ((RingedSpace.restrictModules.{u, u, u} X U).obj M) :=
   AlgebraicGeometry.SheafOfModules.isFlat_restrictMod U X.sheaf M hM
 
-variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u} X)]
-variable [∀ U : Opens X.carrier,
-  HasDerivedCategory.{d} (OXMod.{u} (X.restrict U.isOpenEmbedding))]
+variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u, u} X)]
+  [∀ U : Opens X.carrier, HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict U.isOpenEmbedding))]
 
-attribute [local instance] restrictModules_preservesFiniteLimits
-  restrictModules_preservesFiniteColimits
-
-/-- **Tor amplitude restricts to an open subspace.** If an object `E` of `D(O_X)` has Tor
-amplitude in `[a, b]`, then so does its restriction to the open subspace `X|_U`.
-
-Stacks 08CI represents `E` by a complex of flat `O_X`-modules concentrated in `[a, b]`;
-restriction keeps the terms flat, by `isFlat_restrictModules`, and keeps the complex
-concentrated in `[a, b]`, restriction preserving zero objects; and a complex of that shape has
-Tor amplitude in `[a, b]` by the direction of Stacks 08CI which needs no input. -/
+/-- The restriction of an object of Tor amplitude in `[a, b]` to an open subspace
+has Tor amplitude in `[a, b]`. -/
 theorem hasTorAmplitude_restrictModules (U : Opens X.carrier)
-    (E : DerivedCategory (OXMod.{u} X)) (a b : ℤ) (hab : a ≤ b)
+    (E : DerivedCategory (OXMod.{u, u} X)) (a b : ℤ)
     (hamp : HasTorAmplitude X E a b) :
-    HasTorAmplitude (X.restrict U.isOpenEmbedding)
-      ((restrictModules.{u} X U).mapDerivedCategory.obj E) a b := by
-  obtain ⟨K, hflat, hzero, ⟨e⟩⟩ :=
-    BoundedFlatRepresentative.exists_flat_representative_of_hasTorAmplitude E a b hab hamp
-  refine DCAG.TorAmplitude.FlatRepresentative.hasTorAmplitude_of_flat_representative
-    _ a b (restrictComplex K U) (fun i => ?_) (fun i hi => ?_) ?_
-  · exact isFlat_restrictModules X U (K.X i) (hflat i)
-  · exact (restrictModules.{u} X U).map_isZero (hzero i hi)
-  · exact ((restrictModules.{u} X U).mapDerivedCategoryFactors.app K).symm ≪≫
-      (restrictModules.{u} X U).mapDerivedCategory.mapIso e
+    HasTorAmplitude (X.restrict U.isOpenEmbedding) ((derivedRestrictModules X U).obj E) a b := by
+  obtain ⟨K, hflat, hzero, ⟨e⟩⟩ := (hasTorAmplitude_iff_exists_flat_representative E a b).1 hamp
+  exact hasTorAmplitude_of_flat_representative _ a b (RingedSpace.restrictComplex K U)
+    (fun i ↦ isFlat_restrictModules X U (K.X i) (hflat i))
+    (fun i hi ↦ (RingedSpace.restrictModules.{u, u, u} X U).map_isZero (hzero i hi))
+    ((derivedRestrictModulesObjQIso X U K).symm ≪≫ (derivedRestrictModules X U).mapIso e)
 
-/-- **Finite Tor dimension restricts to an open subspace.** An interval containing the Tor
-amplitude of `E` contains that of every restriction of `E`; the interval may be taken nonempty
-by widening it. -/
+/-- The restriction of an object of finite Tor dimension to an open subspace has finite Tor
+dimension. -/
 theorem hasFiniteTorDimension_restrictModules (U : Opens X.carrier)
-    (E : DerivedCategory (OXMod.{u} X)) (h : HasFiniteTorDimension X E) :
-    HasFiniteTorDimension (X.restrict U.isOpenEmbedding)
-      ((restrictModules.{u} X U).mapDerivedCategory.obj E) := by
+    (E : DerivedCategory (OXMod.{u, u} X)) (h : HasFiniteTorDimension X E) :
+    HasFiniteTorDimension (X.restrict U.isOpenEmbedding) ((derivedRestrictModules X U).obj E) := by
   obtain ⟨a, b, hamp⟩ := h
-  exact ⟨min a b, max a b, hasTorAmplitude_restrictModules U E (min a b) (max a b) min_le_max
-    (fun F i hi => hamp F i (fun hmem => hi ⟨(min_le_left a b).trans hmem.1,
-      hmem.2.trans (le_max_right a b)⟩))⟩
+  exact ⟨a, b, hasTorAmplitude_restrictModules U E a b hamp⟩
+
+attribute [local instance] hasDerivedCategoryModules
+
+/-- Let `K` be K-flat. The restriction of `K ⊗^L L` to an open subspace is the derived tensor
+product of the restrictions. -/
+private noncomputable def derivedTensorRestrictIsoOfKFlatLeft (U : Opens X.carrier)
+    (K L : CochainComplex (OXMod.{u, u} X) ℤ) (hK : KFlatDerivedPullback.KFlat X K) :
+    (derivedRestrictModules X U).obj
+        (((derTensor X).tensor.obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L)) ≅
+      ((derTensor (X.restrict U.isOpenEmbedding)).tensor.obj
+          (DerivedCategory.Q.obj (RingedSpace.restrictComplex K U))).obj
+        (DerivedCategory.Q.obj (RingedSpace.restrictComplex L U)) :=
+  (derivedRestrictModules X U).mapIso ((derTensor X).comparisonLeft K L hK) ≪≫
+    derivedRestrictModulesObjQIso X U _ ≪≫
+    DerivedCategory.Q.mapIso (RestrictionTensor.restrictComplexTensorIso X U K L) ≪≫
+    ((derTensor (X.restrict U.isOpenEmbedding)).comparisonLeft _ _
+      (KFlatDerivedPullback.kFlat_restrictComplex U K hK)).symm
+
+/-- The restriction of `E ⊗^L F[0]` to an open subspace is the derived tensor product of the
+restrictions. -/
+private theorem nonempty_derivedTensorRestrictIso (U : Opens X.carrier)
+    (E : DerivedCategory (OXMod.{u, u} X)) (F : OXMod.{u, u} X) :
+    Nonempty ((derivedRestrictModules X U).obj (((derTensor X).tensor.obj E).obj
+        ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj F)) ≅
+      ((derTensor (X.restrict U.isOpenEmbedding)).tensor.obj
+          ((derivedRestrictModules X U).obj E)).obj
+        ((DerivedCategory.singleFunctor (OXMod.{u, u} (X.restrict U.isOpenEmbedding)) 0).obj
+          ((RingedSpace.restrictModules X U).obj F))) := by
+  obtain ⟨K, hK, ⟨e⟩⟩ : ∃ K : CochainComplex (OXMod.{u, u} X) ℤ,
+      KFlatDerivedPullback.KFlat X K ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) :=
+    DCAG.SheafOfModules.exists_kFlat_representative X.sheaf E
+  let L := (HomologicalComplex.single (OXMod.{u, u} X) (ComplexShape.up ℤ) 0).obj F
+  let T := (derTensor (X.restrict U.isOpenEmbedding)).tensor
+  exact ⟨(derivedRestrictModules X U).mapIso (((derTensor X).tensor.mapIso e.symm).app _) ≪≫
+    derivedTensorRestrictIsoOfKFlatLeft U K L hK ≪≫
+    (T.mapIso ((derivedRestrictModulesObjQIso X U K).symm ≪≫
+      (derivedRestrictModules X U).mapIso e)).app _ ≪≫
+    (T.obj _).mapIso ((derivedRestrictModulesObjQIso X U L).symm ≪≫
+      derivedRestrictSingleFunctorIso U 0 F)⟩
+
+/-- An object of `D(O_X)` whose restrictions to the members of an open covering have Tor amplitude
+in `[a, b]` has Tor amplitude in `[a, b]`. -/
+theorem hasTorAmplitude_of_iSup_eq_top (E : DerivedCategory (OXMod.{u, u} X)) (a b : ℤ)
+    {ι : Type*} (V : ι → Opens X.carrier) (hV : iSup V = ⊤)
+    (h : ∀ i : ι, HasTorAmplitude (X.restrict (V i).isOpenEmbedding)
+      ((derivedRestrictModules X (V i)).obj E) a b) :
+    HasTorAmplitude X E a b := by
+  intro F n hn
+  refine isZero_of_restrictModules X _ V (fun x ↦ Opens.mem_iSup.1 (hV ▸ Opens.mem_top x))
+    fun i ↦ ?_
+  obtain ⟨e⟩ := nonempty_derivedTensorRestrictIso (V i) E F
+  exact (h i ((RingedSpace.restrictModules X (V i)).obj F) n hn).of_iso
+    ((derivedRestrictHomologyIso (V i) n _).symm ≪≫
+      (DerivedCategory.homologyFunctor _ n).mapIso e)
 
 end DCAG.Cohomology.TorAmplitude
 

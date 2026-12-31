@@ -2,62 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/DirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
-public import Mathlib.CategoryTheory.Sites.CoverLifting
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Direct image of (pre)sheaves of modules along a functor of sites
+# The right adjoint of restriction along a functor of sites
 
-Let `f : C ⥤ D` be a functor and let `R : Dᵒᵖ ⥤ RingCat` be a presheaf of rings. Mathlib's
-`PresheafOfModules.pushforward₀ f R` is the *inverse* image: it sends a presheaf of `R`-modules
-to the presheaf of `f.op ⋙ R`-modules obtained by precomposition with `f.op`. This file
-constructs its right adjoint, the direct image, as the pointwise right Kan extension along
-`f.op`, computed by compatible families of sections indexed by `StructuredArrow x f.op`.
-
-On the sheaf side, if `C` and `D` carry Grothendieck topologies `J` and `K` for which `f` is
-both continuous and cocontinuous and `O` is a sheaf of rings on `D`, the direct image of a sheaf
-of modules is again a sheaf: any pointwise right Kan extension along `f.op` of a sheaf is a
-sheaf when `f` is cocontinuous. This yields the adjunction between the inverse image
-`SheafOfModules.pushforward (𝟙 _)` and the direct image.
-
-Over a terminal object the direct image computes the global sections of its argument: if `U` is
-terminal in `C` and `X` is terminal in `D`, then the sections of the direct image over `X` are
-the sections over `U`, as modules over the ring of global sections `R(X)`.
-
-A functor `e : C₁ ⥤ C₂` over `D` induces a comparison `f_* f^{-1} ⟶ (e ∘ f)_* (e ∘ f)^{-1}`,
-strictly functorial in `e`, obtained by restricting a compatible family of sections along the
-functor of indexing categories; and the direct image along a composite of functors of sites is
-the composite of the direct images.
+Let `f : C ⥤ D` be a functor and `R` a presheaf of rings on `D`. Mathlib's
+`PresheafOfModules.pushforward₀ f R` restricts presheaves of `R`-modules along `f`.
 
 ## Main definitions
 
-* `PresheafOfModules.directImageSections`: the compatible families of sections indexed by
-  `StructuredArrow x f.op` which form the value of the direct image at `x`.
-* `PresheafOfModules.directImageObj`: the direct image of a presheaf of modules.
-* `PresheafOfModules.directImage`: the direct image functor on presheaves of modules.
-* `PresheafOfModules.directImageCounit`: the counit of the right Kan extension, on underlying
-  presheaves of abelian groups.
-* `PresheafOfModules.restrictScalarsId`: restriction of scalars along an identity morphism of
-  presheaves of rings is the identity functor.
-* `SheafOfModules.directImage`: the direct image functor on sheaves of modules.
-
-## Main results
-
-* `PresheafOfModules.isPointwiseRightKanExtension_directImageCounit`: the direct image is the
-  pointwise right Kan extension along `f.op`.
-* `PresheafOfModules.pushforward₀DirectImageAdjunction` and
-  `PresheafOfModules.pushforwardDirectImageAdjunction`: the inverse image of presheaves of
-  modules is left adjoint to the direct image, and
-  `PresheafOfModules.directImageUnit_directImageCounit` is the triangle identity between them
-  on underlying presheaves of abelian groups.
-* `SheafOfModules.pushforwardDirectImageAdjunction`,
-  `SheafOfModules.pushforward₀DirectImageAdjunction` and their `OfEq` variants: the inverse
-  image of sheaves of modules is left adjoint to the direct image.
+* `PresheafOfModules.directImage`: its right adjoint, the pointwise right Kan extension along
+  `f.op`.
+* `PresheafOfModules.pushforward₀DirectImageAdjunction`: the adjunction.
+* `SheafOfModules.directImage`: the functor on sheaves of modules, for a continuous and cocontinuous
+  `f`.
 -/
 
 @[expose] public noncomputable section
@@ -98,9 +63,7 @@ lemma restrictScalarsId_inv_app_apply (M : PresheafOfModules.{w} R) (X : Cᵒᵖ
     Hom.app ((restrictScalarsId.{r, w} R).inv.app M) X x = x :=
   rfl
 
-/-- On underlying presheaves of abelian groups, `PresheafOfModules.restrictScalarsId` is the
-identity: restriction of scalars along an identity does not touch the underlying presheaf, only
-the scalar action, and the comparison of the two actions is the identity on sections. -/
+/-- On abelian presheaves, `restrictScalarsId` is the identity. -/
 @[simp]
 lemma toPresheaf_map_restrictScalarsId_hom_app (M : PresheafOfModules.{w} R) :
     (toPresheaf.{w} R).map ((restrictScalarsId.{r, w} R).hom.app M) = 𝟙 _ :=
@@ -112,17 +75,8 @@ lemma toPresheaf_map_restrictScalarsId_inv_app (M : PresheafOfModules.{w} R) :
     (toPresheaf.{w} R).map ((restrictScalarsId.{r, w} R).inv.app M) = 𝟙 _ :=
   rfl
 
-/-- **Restriction of scalars along an identity is invisible on underlying presheaves of abelian
-groups.** For a morphism `f` of presheaves of modules, `(restrictScalars (𝟙 R)).map f` and `f`
-have the *same* underlying morphism of presheaves of abelian groups, on the nose.
-
-This is the cheap way past `PresheafOfModules.restrictScalars (𝟙 R)`: it is an equality the
-kernel accepts by `rfl` with no reduction of the `Module.compHom` instance, where the
-corresponding comparison inside `PresheafOfModules` has to be made by the transport
-`PresheafOfModules.restrictScalars_id_map`. Since `PresheafOfModules.toPresheaf` is faithful, an
-equation between morphisms of presheaves of modules with `(restrictScalars (𝟙 R)).map f`
-occurring inside it can be checked after applying `PresheafOfModules.toPresheaf`, and there the
-occurrence simply disappears. -/
+/-- Restriction of scalars along an identity is invisible on underlying presheaves of abelian
+groups. -/
 @[simp]
 lemma toPresheaf_map_restrictScalars_id_map {M N : PresheafOfModules.{w} R} (f : M ⟶ N) :
     (toPresheaf.{w} R).map ((restrictScalars.{w} (𝟙 R)).map f) = (toPresheaf.{w} R).map f :=
@@ -136,14 +90,14 @@ variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   (f : C ⥤ D) (R : Dᵒᵖ ⥤ RingCat.{r}) (N : PresheafOfModules.{max uC vD w} (f.op ⋙ R))
 
 /-- The families of sections, indexed by the objects of `StructuredArrow x f.op`, that are
-compatible with the morphisms of that category. This is the value at `x` of the direct image
-along `f` of a presheaf of modules `N`, as a subgroup of the product of all its values. -/
+compatible with the morphisms of that category. -/
 def directImageSections (x : Dᵒᵖ) :
     AddSubgroup (∀ j : StructuredArrow x f.op, N.obj j.right) where
   carrier s := ∀ ⦃j k : StructuredArrow x f.op⦄ (g : j ⟶ k), N.map g.right (s j) = s k
   zero_mem' := by intro j k g; exact (N.map g.right).hom.map_zero
-  add_mem' := by intro s t hs ht j k g; rw [Pi.add_apply, map_add, hs g, ht g]; rfl
-  neg_mem' := by intro s hs j k g; rw [Pi.neg_apply, map_neg, hs g]; rfl
+  add_mem' hs ht _ _ g :=
+    ((N.map g.right).hom.map_add _ _).trans (congrArg₂ (· + ·) (hs g) (ht g))
+  neg_mem' hs _ _ g := ((N.map g.right).hom.map_neg _).trans (congrArg Neg.neg (hs g))
 
 /-- A compatible family of sections of `N` over `StructuredArrow x f.op` can be multiplied by a
 section of `R` over `x`, the scalar being transported to the index by the structural morphism. -/
@@ -158,39 +112,22 @@ instance directImageSectionsModule (x : Dᵒᵖ) :
     change R.map (f.op.map g.right) (R.map j.hom a) • N.map g.right (s.val j) = _
     rw [hr]
     exact congrArg (fun z ↦ R.map k.hom a • z) (s.property g)⟩
-  one_smul s := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom 1 • s.val j = s.val j
-    rw [(R.map j.hom).hom.map_one, one_smul]
-  mul_smul a b s := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom (a * b) • s.val j =
-      (R.map j.hom).hom a • (R.map j.hom).hom b • s.val j
-    rw [(R.map j.hom).hom.map_mul, mul_smul]
-  smul_zero a := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom a • (0 : N.obj j.right) = 0
-    simp
-  smul_add a s t := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom a • (s.val j + t.val j) = _
-    exact smul_add _ _ _
-  add_smul a b s := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom (a + b) • s.val j =
-      (R.map j.hom).hom a • s.val j + (R.map j.hom).hom b • s.val j
-    rw [(R.map j.hom).hom.map_add, add_smul]
-  zero_smul s := by
-    apply Subtype.ext; funext j
-    change (R.map j.hom).hom 0 • s.val j = 0
-    rw [(R.map j.hom).hom.map_zero, zero_smul]
+  one_smul s := Subtype.ext (funext fun j ↦
+    (congrArg (· • s.val j) (R.map j.hom).hom.map_one).trans (one_smul _ _))
+  mul_smul a b s := Subtype.ext (funext fun j ↦
+    (congrArg (· • s.val j) ((R.map j.hom).hom.map_mul a b)).trans (mul_smul _ _ _))
+  smul_zero a := Subtype.ext (funext fun j ↦ smul_zero ((R.map j.hom).hom a))
+  smul_add a s t := Subtype.ext (funext fun j ↦ smul_add ((R.map j.hom).hom a) (s.val j) (t.val j))
+  add_smul a b s := Subtype.ext (funext fun j ↦
+    (congrArg (· • s.val j) ((R.map j.hom).hom.map_add a b)).trans (add_smul _ _ _))
+  zero_smul s := Subtype.ext (funext fun j ↦
+    (congrArg (· • s.val j) (R.map j.hom).hom.map_zero).trans (zero_smul _ _))
 
 /-- The direct image along `f` of a presheaf of modules, on objects: its sections over `x` are
 the compatible families of sections indexed by `StructuredArrow x f.op`. -/
 def directImageObj : PresheafOfModules.{max uC vD w} R where
   obj x := ModuleCat.of (R.obj x) (directImageSections f R N x)
-  map {x y} a := ModuleCat.ofHom
-    (Y := (ModuleCat.restrictScalars (R.map a).hom).obj
+  map {x y} a := ModuleCat.ofHom (Y := (ModuleCat.restrictScalars (R.map a).hom).obj
       (ModuleCat.of (R.obj y) (directImageSections f R N y)))
     { toFun := fun s ↦ ⟨fun j ↦ s.val ((StructuredArrow.map a).obj j),
         fun {_ _} g ↦ s.property ((StructuredArrow.map a).map g)⟩
@@ -217,8 +154,7 @@ def directImageObj : PresheafOfModules.{max uC vD w} R where
     change s.val ((StructuredArrow.map (a ≫ b)).obj j) =
       s.val ((StructuredArrow.map a).obj ((StructuredArrow.map b).obj j))
     rcases j with ⟨⟨⟨⟩⟩, j, c⟩
-    change s.val (StructuredArrow.mk ((a ≫ b) ≫ c)) =
-      s.val (StructuredArrow.mk (a ≫ b ≫ c))
+    change s.val (StructuredArrow.mk ((a ≫ b) ≫ c)) = s.val (StructuredArrow.mk (a ≫ b ≫ c))
     rw [Category.assoc]
 
 /-- The counit of the direct image, as a morphism of presheaves of abelian groups: a compatible
@@ -256,7 +192,7 @@ lemma directImageCounit_apply (x : Dᵒᵖ) (j : StructuredArrow x f.op)
 
 /-- The direct image of a presheaf of modules is the pointwise right Kan extension of its
 underlying presheaf of abelian groups along `f.op`. -/
-def isPointwiseRightKanExtension_directImageCounit :
+def isPointwiseRightKanExtensionDirectImageCounit :
     (Functor.RightExtension.mk _
       (directImageCounit.{r, w} f R N)).IsPointwiseRightKanExtension := by
   intro x
@@ -345,18 +281,14 @@ def directImageUnit : 𝟭 (PresheafOfModules.{max uC vD w} R) ⟶
     funext j
     exact (PresheafOfModules.naturality_apply g j.hom t).symm
 
-/-- The counit of the adjunction between the inverse and direct images of presheaves of
-modules: the morphism of presheaves of modules whose underlying morphism of presheaves of
-abelian groups is `PresheafOfModules.directImageCounit`. -/
+/-- The counit of the adjunction for presheaves of modules. -/
 def directImageModuleCounit :
     directImage.{r, w} f R ⋙ pushforward₀ f R ⟶
       𝟭 (PresheafOfModules.{max uC vD w} (f.op ⋙ R)) where
   app N := PresheafOfModules.homMk (directImageCounit.{r, w} f R N) (by
     intro x a s
-    change R.map (𝟙 (f.op.obj x)) a • s.val (StructuredArrow.mk (𝟙 _)) =
-      a • s.val (StructuredArrow.mk (𝟙 _))
-    rw [R.map_id]
-    rfl)
+    exact congrArg (fun t : R.obj (f.op.obj x) ↦ t • s.val (StructuredArrow.mk (𝟙 _)))
+      (ConcreteCategory.congr_hom (R.map_id (f.op.obj x)) a))
   naturality := by intros; rfl
 
 /-- The inverse image of presheaves of modules is left adjoint to the direct image. -/
@@ -366,9 +298,7 @@ def pushforward₀DirectImageAdjunction :
   counit := directImageModuleCounit.{r, w} f R
   left_triangle_components M := by
     ext x t
-    change M.map (𝟙 (f.op.obj x)) t = t
-    rw [M.map_id]
-    rfl
+    exact ConcreteCategory.congr_hom (M.map_id (f.op.obj x)) t
   right_triangle_components N := by
     ext x s
     apply Subtype.ext
@@ -401,11 +331,11 @@ variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
 
 /-- The underlying presheaf of abelian groups of the direct image of a presheaf of modules is
 a right Kan extension along `f.op`, by
-`PresheafOfModules.isPointwiseRightKanExtension_directImageCounit`. -/
+`PresheafOfModules.isPointwiseRightKanExtensionDirectImageCounit`. -/
 instance isRightKanExtension_directImageCounit :
     (((directImage.{r, w} f R).obj N).presheaf).IsRightKanExtension
       (directImageCounit.{r, w} f R N) :=
-  (isPointwiseRightKanExtension_directImageCounit.{r, w} f R N).isRightKanExtension
+  (isPointwiseRightKanExtensionDirectImageCounit.{r, w} f R N).isRightKanExtension
 
 end RanComparison
 
@@ -417,10 +347,10 @@ variable {C : Type uC} [Category.{vC} C] {D : Type uD} [Category.{vD} D]
   (f : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
   [f.IsContinuous J K] [f.IsCocontinuous J K] (O : Sheaf K RingCat.{r})
 
-/-- The direct image functor on sheaves of modules along a functor of sites which is both
-continuous and cocontinuous: the underlying presheaf of modules is the direct image of
-presheaves of modules, which is a sheaf because it is a pointwise right Kan extension along
-`f.op` of a sheaf and `f` is cocontinuous. -/
+/-- The direct image functor on sheaves of modules along a functor of sites which is both continuous
+and cocontinuous: the underlying presheaf of modules is the direct image of presheaves of modules,
+which is a sheaf because it is a pointwise right Kan extension along `f.op` of a sheaf and `f` is
+cocontinuous. -/
 def directImage :
     SheafOfModules.{max uC vD w} ((f.sheafPushforwardContinuous RingCat.{r} J K).obj O) ⥤
       SheafOfModules.{max uC vD w} O where
@@ -430,7 +360,7 @@ def directImage :
         rw [Presheaf.isSheaf_iff_multifork]
         intro X S
         exact ⟨RanIsSheafOfIsCocontinuous.isLimitMultifork N.isSheaf
-          (PresheafOfModules.isPointwiseRightKanExtension_directImageCounit.{r, w}
+          (PresheafOfModules.isPointwiseRightKanExtensionDirectImageCounit.{r, w}
             f O.obj N.val) S⟩ }
   map g := ⟨PresheafOfModules.directImageMap f O.obj g.val⟩
   map_id := by intros; rfl

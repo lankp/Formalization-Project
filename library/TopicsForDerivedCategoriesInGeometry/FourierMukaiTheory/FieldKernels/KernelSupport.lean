@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportFlatBaseChangeIso
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.LocallyBoundedBelow
 public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.FamilyOfPoints
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.FieldKernels.InverseKernels
@@ -66,13 +66,16 @@ theorem derivedSupp_relativeDual_subset {X Y : Scheme.{u}} [AlgebraicGeometry.Is
     exact Set.eq_empty_of_forall_notMem fun x hx ↦ x.2 hx
   have hD : IsZero ((dpull V.ι).obj (g.relativeDual E)) := by
     refine IsZero.of_iso ?_ (Scheme.Modules.derivedPullbackDerivedSheafHomIso V.ι E _
-      ((DCAG.Cohomology.TorAmplitude.isPseudoCoherent_iff_isPseudoCoherent' E).2
-        (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE))
+      (isPseudoCoherent_of_derivedCategoryBBounded_isCoherent X E hE)
       (RingedSpace.isLocallyBoundedBelow_of_isBoundedBelow (X := X.toRingedSpace) _
         (g.isBoundedBelow_twistedInverseImageQc_obj _
           (DerivedCategoryB.isBoundedBelow_singleFunctor_zero_obj _))))
-    exact DCAG.Cohomology.RestrictionSupport.isZero_derivedSheafHom_of_isZero
-      (DCAG.SheafOfModules.ringedSite V.toScheme.sheaf) _ hV
+    have := RingedSite.additive_derivedSheafHom_flip_obj
+      (DCAG.SheafOfModules.ringedSite V.toScheme.sheaf)
+      ((dpull V.ι).obj g.twistedStructureSheaf.obj)
+    exact Functor.map_isZero ((RingedSite.derivedSheafHomBifunctor
+      (DCAG.SheafOfModules.ringedSite V.toScheme.sheaf)).flip.obj
+        ((dpull V.ι).obj g.twistedStructureSheaf.obj)) hV.op
   intro p hp
   by_contra h
   have h' := (Scheme.Modules.derivedSupp_derivedPullback_of_isOpenImmersion V.ι

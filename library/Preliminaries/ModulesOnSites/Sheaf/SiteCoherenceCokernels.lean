@@ -2,91 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceCokernels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; names of modules,
+docstrings. It was changed by Pat Lank in 2026.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeLocality
 
 /-!
-# Cokernels of maps of coherent sheaves of modules on a site
-
-Stacks 01BY (3) says that kernels, cokernels and finite direct sums of coherent sheaves of
-modules are coherent.  Over a ringed *site* the predicate is
-`SheafOfModules.IsCoherentOnSite`, Stacks 03DL(8); the kernel clause is
-`DCAG.SheafOfModules.isCoherentOnSite_kerObj`, the direct sum clause is
-`DCAG.SheafOfModules.isCoherentOnSite_of_split`, and this file proves the cokernel clause.
-
-## Main results
-
-* `DCAG.SheafOfModules.isFiniteType_relations_of_lift`: **the relations among a finite family
-  of sections of a quotient presheaf of modules form a presheaf of finite type, as soon as the
-  family lifts to the source, the kernel has finitely many generators, and the source has
-  finite-type relations.**  This is the whole content of the cokernel clause, stated for
-  presheaves of modules and for an arbitrary map, with its kernel given as a submodule of the
-  source.
-* `DCAG.SheafOfModules.exists_cover_preimage_of_epi`: an epimorphism of sheaves of modules is
-  surjective on sections after restriction to the members of a covering sieve.
-* `DCAG.SheafOfModules.isFiniteType_presheaf_cokernel`: the underlying presheaf of modules of
-  a cokernel of a map of sheaves of modules whose target is sectionwise of finite type is
-  sectionwise of finite type.
-* `DCAG.SheafOfModules.isFiniteType_kerObj_cokernelπ`: **the kernel of the projection onto a
-  cokernel — that is, the image of the map — is sectionwise of finite type when the source
-  is.**
-* `DCAG.SheafOfModules.isCoherentOnSite_cokernel`: **the cokernel of a map of coherent sheaves
-  of modules on a site is coherent.**  This is Stacks 01BY (3) for cokernels.
-
-## Implementation notes
-
-**The comparison with the relations of a lift is an equality, not a local statement.**  Let
-`p : N ⟶ Q` be the projection onto the cokernel and let `t₁, …, t_n` be sections of `Q` over
-`U` which lift to sections `t'₁, …, t'_n` of `N`.  A coefficient tuple `a` is a relation among
-the `t_j` over `V` exactly when `∑ a_j t'_j|_V` lies in the *sectionwise* kernel `L` of `p`,
-and for a map of sheaves of modules the sectionwise kernel is the kernel, so that is an
-equality of submodules and not merely a local statement.  The locality that the sheaf cokernel
-does introduce sits in two other places, and both are discharged by the lemmas of
-`Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeLocality`.
-
-**First locality: the comparison with the relations of the *enlarged* family.**  Picking finitely
-many generators `l₁, …, l_q` of `L` over `U`, a relation among `t'₁, …, t'_n, l₁, …, l_q` in `N`
-projects to a relation among the `t_j`; that is `relComparison`, and
-`DCAG.SheafOfModules.imageSubmodule` of it is a subpresheaf of the relations among the `t_j`
-which is of finite type because `N` is coherent.  The inclusion is *not* an equality: `a` being
-a relation among the `t_j` says `∑ a_j t'_j|_V ∈ L(V)`, and the generators of `L` express a
-section of `L` as a combination of the `l_k` only *locally*.  So the subpresheaf has locally
-trivial quotient, which is exactly the hypothesis of
-`DCAG.SheafOfModules.isFiniteType_of_locallyMem`.  That lemma is the keystone, and it is why
-no presheaf of coefficient tuples and no direct sum has to be constructed here.
-
-**Second locality: a family of sections of a cokernel lifts only locally.**  The hypotheses of
-`isFiniteType_relations_of_lift` ask for a lift over `U` itself and for generators of `L` over
-`U`, and a cokernel supplies neither: the projection is only locally surjective, and finite type
-of `L` only gives generators on a covering family.  Both are obtained on the intersection of the
-`n` image sieves of the `t_j` with the sieve of objects carrying generators of `L`, and
-`DCAG.SheafOfModules.isFiniteType_relations_of_cover` assembles the resulting proofs over the
-members of that sieve into the statement over `U`.
-
-**Where the image of the map enters.**  The submodule `L` is the sectionwise kernel of the
-projection onto the cokernel, so it is the image of `φ`, and all that is needed of it is that it
-be sectionwise of finite type.  That is `isFiniteType_kerObj_cokernelπ`: the canonical map from
-the source to `ker(coker φ)` is an epimorphism — it is `CategoryTheory.Abelian.factorThruImage`
-up to the comparison of the sectionwise kernel with the categorical one — hence locally
-surjective, so a generating family of the source maps to a generating family of `L` by
-`DCAG.SheafOfModules.isFiniteType_of_locallySurjective`.  **Coherence of `L` is never needed**,
-only its finite type.
-
-**Universes.** `PresheafOfModules.relations` always lands at the ring universe `w`, so
-`isFiniteType_relations_of_lift` leaves the module universe `m` of `N` and `Q` free; it is the
-sheaf-level statements that are restricted to `SheafOfModules.{w} R`, because the abelian
-structure and the identification of epimorphisms with locally surjective maps both need the
-module universe to be the universe of the abelian groups being sheafified.
-
-**Which cokernel.** The abelian structure used is Mathlib's `SheafOfModules.instAbelian`,
-supplied by the `HasSheafify` and `WEqualsLocallyBijective` hypotheses; the lower-priority
-`AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules` is not selected, so this is the
-same cokernel as in
-`DCAG.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel`, Stacks 0H98.
+# Cokernels of morphisms of coherent sheaves of modules
 
 ## References
 
@@ -104,17 +30,13 @@ universe u v w m
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {S : Cᵒᵖ ⥤ RingCat.{w}}
 
-/-! ### The relations clause for a quotient, given a lift -/
-
-/-- A map of presheaves of modules commutes with restriction of sections. -/
+/-- A morphism of presheaves of modules commutes with restriction. -/
 private theorem app_restrictₛₗ {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (x : N.obj X) :
     p.app Y (N.restrictₛₗ f x) = Q.restrictₛₗ f (p.app X x) :=
   PresheafOfModules.naturality_apply p f x
 
-/-- A relation among a family of sections of `N` enlarged by sections of the kernel of `p`
-projects to a relation among the images of the original sections: the coefficients of the
-sections of the kernel contribute nothing after applying `p`. -/
+/-- A relation among lifts and sections of the kernel gives one among the images. -/
 private theorem comb_append_eq {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q) (L : N.Submodule)
     (hL : ∀ (X : Cᵒᵖ) (x : N.obj X), x ∈ L.obj X ↔ p.app X x = 0)
     {U : C} {n q : ℕ} (t : Fin n → Q.obj (op U)) (t' : Fin n → N.obj (op U))
@@ -131,9 +53,7 @@ private theorem comb_append_eq {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q) (L 
     Finset.sum_const_zero, add_zero] at h
   exact h
 
-/-- Conversely, a coefficient tuple whose combination of the restricted sections `t'` is a
-combination of the restricted sections of the kernel extends, by the negatives of the latter
-coefficients, to a relation among the enlarged family. -/
+/-- A relation among the images extends to one among lifts and sections of the kernel. -/
 private theorem append_comb_eq_zero {N : PresheafOfModules.{m} S} (L : N.Submodule)
     {U : C} {n q : ℕ} (t' : Fin n → N.obj (op U))
     (l : Fin q → L.toPresheafOfModules.obj (op U))
@@ -152,10 +72,8 @@ private theorem append_comb_eq_zero {N : PresheafOfModules.{m} S} (L : N.Submodu
     exact Finset.sum_congr rfl fun i _ ↦ by rw [neg_smul]
   rw [h2, add_neg_cancel]
 
-/-- The projection of a relation among the lifted family enlarged by finitely many sections of
-the kernel of `p` onto its first `n` coefficients, as a map from the relations presheaf of the
-enlarged family in `N` to the relations presheaf of the original family in `Q`.  It is the
-identity on coefficients, so it is natural on the nose. -/
+/-- The morphism from the relations among lifts and sections of the kernel to those among the
+images. -/
 private noncomputable def relComparison {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q)
     (L : N.Submodule)
     (hL : ∀ (X : Cᵒᵖ) (x : N.obj X), x ∈ L.obj X ↔ p.app X x = 0)
@@ -177,13 +95,7 @@ private noncomputable def relComparison {N Q : PresheafOfModules.{m} S} (p : N �
     intro c
     rfl
 
-/-- **Every relation among the images of the lifted family is locally in the image of
-`relComparison`.**  A relation `a` among the `t_j` makes `∑ a_j t'_j` a section of the kernel
-`L`, which on a covering sieve is a combination of the generators `l_k` of `L`; the coefficients
-of that combination, negated, extend `a` to a relation among the enlarged family.
-
-This is the one place where the locality of the sheaf cokernel appears, and it is why the
-comparison is an inclusion with locally trivial quotient rather than an isomorphism. -/
+/-- A relation among the images lies locally in the image of `relComparison`. -/
 private theorem locallyMem_relComparison {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q)
     (L : N.Submodule)
     (hL : ∀ (X : Cᵒᵖ) (x : N.obj X), x ∈ L.obj X ↔ p.app X x = 0)
@@ -224,18 +136,8 @@ private theorem locallyMem_relComparison {N Q : PresheafOfModules.{m} S} (p : N 
       Eq.trans (Fin.append_left (fun j ↦ ConcreteCategory.hom (S.map h.left.op) (xv j))
         (fun k ↦ -(b k)) j) (relations_coe_restrict t h.op ⟨xv, hxv⟩ j).symm)
 
-/-- **The relations clause of coherence for a quotient, from a lift of the family of sections.**
-Let `p : N ⟶ Q` be a map of presheaves of modules whose sectionwise kernel is a submodule `L` of
-`N`, let `t₁, …, t_n` be sections of `Q` over `U` lifting to sections `t'₁, …, t'_n` of `N`, and
-let `l₁, …, l_q` be a finite generating family of `L` over `U`.  If every finite family of
-sections of `N` has a finite-type presheaf of relations — that is, if the relations condition of
-coherence holds for `N` — then the relations among the `t_j` form a presheaf of finite type on
-the slice site over `U`.
-
-The relations among the `t_j` contain the projections of the relations among
-`t'₁, …, t'_n, l₁, …, l_q`, which form a presheaf of finite type by the hypothesis on `N`; and
-they contain them with locally trivial quotient, by `locallyMem_relComparison`, which is enough
-by `isFiniteType_of_locallyMem`. -/
+/-- Let `p : N ⟶ Q` have a kernel generated by finitely many sections. If the relations among these
+and lifts of the `t j` are of finite type, then so are those among the `t j`. -/
 theorem isFiniteType_relations_of_lift {N Q : PresheafOfModules.{m} S} (p : N ⟶ Q)
     (L : N.Submodule)
     (hL : ∀ (X : Cᵒᵖ) (x : N.obj X), x ∈ L.obj X ↔ p.app X x = 0)
@@ -249,54 +151,37 @@ theorem isFiniteType_relations_of_lift {N Q : PresheafOfModules.{m} S} (p : N �
     (locallyMem_relComparison p L hL t t' ht l hl)
     (isFiniteType_imageSubmodule _ (hN U (n + q) _))
 
-/-! ### Stacks 01BY (3) for cokernels -/
-
 section Cokernel
 
 variable {R : Sheaf J RingCat.{w}}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}]
 
-/-- A section of a presheaf of modules read as a section of the underlying presheaf of abelian
-groups. -/
+/-- A section as one of the presheaf of abelian groups. -/
 private abbrev abGroupSection {N : PresheafOfModules.{w} R.obj} (X : Cᵒᵖ) (x : N.obj X) :
     ((PresheafOfModules.toPresheaf R.obj).obj N).obj X := x
 
-/-- **An epimorphism of sheaves of modules is surjective on sections after restriction to the
-members of a covering sieve.**  This is
-`DCAG.SheafOfModules.LocalCokernel.locallySurjective_of_epi` read on sections, which is the
-form in which `DCAG.SheafOfModules.isFiniteType_of_locallySurjective` asks for it; the
-covering sieve is the image sieve of the section. -/
+/-- A section of the target of an epimorphism of sheaves of modules lifts on a covering sieve. -/
 theorem exists_cover_preimage_of_epi {M N : SheafOfModules.{w} R} (f : M ⟶ N) [Epi f]
     (V : C) (x : N.val.obj (op V)) :
     ∃ T : Sieve V, T ∈ J V ∧ ∀ (W : C) (g : W ⟶ V), T g →
       ∃ y : M.val.obj (op W), f.val.app (op W) y = N.val.restrictₛₗ g.op x := by
   have hls : Presheaf.IsLocallySurjective J
       ((PresheafOfModules.toPresheaf R.obj).map f.val) :=
-    LocalCokernel.locallySurjective_of_epi f
+    DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi f
   refine ⟨Presheaf.imageSieve ((PresheafOfModules.toPresheaf R.obj).map f.val)
     (abGroupSection (op V) x), Presheaf.imageSieve_mem J _ _, ?_⟩
   intro W g hg
   obtain ⟨y, hy⟩ := hg
   exact ⟨y, hy⟩
 
-/-- **The underlying presheaf of modules of a cokernel is of finite type as soon as that of the
-target is.**  The projection onto the cokernel is an epimorphism, hence locally surjective, so a
-generating family of the target maps to a generating family of the cokernel.  This is condition
-(1) of coherence for a cokernel. -/
+/-- The cokernel of a morphism to a sheaf of finite type is of finite type. -/
 theorem isFiniteType_presheaf_cokernel {M N : SheafOfModules.{w} R} (φ : M ⟶ N)
     (hN : PresheafOfModules.IsFiniteType J N.val) :
     PresheafOfModules.IsFiniteType J (cokernel φ).val :=
   isFiniteType_of_locallySurjective (cokernel.π φ).val
     (exists_cover_preimage_of_epi (cokernel.π φ)) hN
 
-/-- **The kernel of the projection onto a cokernel is of finite type as soon as the source
-is.**  That kernel is the image of `φ`, and the canonical map to it from the source is an
-epimorphism: it agrees with `CategoryTheory.Abelian.factorThruImage` through the comparison of
-the sectionwise kernel `SheafOfModules.kerObj` with the categorical one.  So the statement is
-`isFiniteType_of_locallySurjective` applied to `SheafOfModules.kerLift`.
-
-This is the only property of the image that the cokernel clause uses; coherence of the image is
-never needed. -/
+/-- The image of a morphism from a sheaf of finite type is of finite type. -/
 theorem isFiniteType_kerObj_cokernelπ {M N : SheafOfModules.{w} R} (φ : M ⟶ N)
     (hM : PresheafOfModules.IsFiniteType J M.val) :
     PresheafOfModules.IsFiniteType J (SheafOfModules.kerObj (cokernel.π φ)).val := by
@@ -318,17 +203,7 @@ theorem isFiniteType_kerObj_cokernelπ {M N : SheafOfModules.{w} R} (φ : M ⟶ 
   exact isFiniteType_of_locallySurjective (SheafOfModules.kerLift φ (cokernel.condition φ)).val
     (exists_cover_preimage_of_epi (SheafOfModules.kerLift φ (cokernel.condition φ))) hM
 
-/-- **Stacks Project, Tag 01BY (3), for cokernels, on a site.**  The cokernel of a map of
-coherent sheaves of modules on a site is coherent.
-
-Condition (1) is `isFiniteType_presheaf_cokernel`.  For condition (2), fix a finite family `t`
-of sections of the cokernel over `U`.  Each `t_j` lifts to the target of `φ` on its image sieve,
-because the projection onto the cokernel is locally surjective; and the kernel of that
-projection — the image of `φ` — is of finite type by `isFiniteType_kerObj_cokernelπ`, so it has
-finitely many generators over the members of a covering family.  On the intersection of those
-`n + 1` covering sieves both pieces of data are available, and
-`isFiniteType_relations_of_lift` gives the relations condition there; the intersection is
-covering, so `isFiniteType_relations_of_cover` lifts the conclusion to `U`. -/
+/-- The cokernel of a morphism of coherent sheaves of modules is coherent. -/
 theorem isCoherentOnSite_cokernel {M N : SheafOfModules.{w} R} (φ : M ⟶ N)
     (hM : SheafOfModules.IsCoherentOnSite M) (hN : SheafOfModules.IsCoherentOnSite N) :
     SheafOfModules.IsCoherentOnSite (cokernel φ) := by
@@ -361,10 +236,8 @@ theorem isCoherentOnSite_cokernel {M N : SheafOfModules.{w} R} (φ : M ⟶ N)
     (SheafOfModules.kerSubmodule (cokernel.π φ)).toSubmodule
     (SheafOfModules.mem_kerSubmodule (cokernel.π φ))
     _ t' ht' (fun k ↦ (SheafOfModules.kerObj (cokernel.π φ)).val.restrictₛₗ a.op (l k))
-    (generates_restrict a l hl) hN.kernel_isFiniteType
+    (Sectionwise.generates_restrict a l hl) hN.kernel_isFiniteType
 
 end Cokernel
 
 end DCAG.SheafOfModules
-
-end

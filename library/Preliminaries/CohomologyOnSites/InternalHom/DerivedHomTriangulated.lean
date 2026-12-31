@@ -1,107 +1,196 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomTriangulated.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedHomTriangulated.lean and
+DerivedHomSourceTriangulated.lean of the same folder
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedInternalHom
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSourceCommShift
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexFunctoriality
 public import Preliminaries.CohomologyOnSites.InternalHom.TermwiseSplitShortExact
-public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.DerivedCategory.DegreewiseSplitTriangle
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived internal Hom of a distinguished triangle
+# The derived internal Hom is triangulated in its source
 
-Let `(C, O)` be a ringed site.  Stacks 08JC says that `RSheafHom(-, -)` carries distinguished
-triangles of `D(O)` to distinguished triangles in either variable.  This file proves the
-contravariant half in full: for an arbitrary distinguished triangle and an arbitrary object in
-the fixed slot.
+Let `(C, O)` be a ringed site and `M` an object of `D(O)`. The functor
+`RSheafHom(-, M) : D(O)ᵒᵖ ⥤ D(O)` carries distinguished triangles to distinguished triangles.
 
-The route is the one the source's proof indicates and the one the ring-level analogue of this
-development takes.  A termwise split short exact sequence of complexes stays short exact after
-applying the internal Hom complex — `DCAG.Cohomology.InternalHom.internalHom_shortExact_first`
-— and a short exact sequence of complexes gives a distinguished triangle in the derived category
-by `CategoryTheory.DerivedCategory.triangleOfSES_distinguished`.  Comparing that triangle with
-the one built from the derived internal Hom is exactly the naturality of the K-injective model
-comparison, `AlgebraicGeometry.RingedSite.derivedSheafHomComparison_naturality`.
+Every distinguished triangle of `D(O)` comes from a short complex `S` of complexes that splits in
+every degree, and `SheafHom(-, N)` carries the opposite of the triangle of `S` to the triangle of
+`SheafHom(S, N)`.
+
+## Main definitions
+
+* `AlgebraicGeometry.RingedSite.mapTriangleOpTriangleOfDegreewiseSplitIso`: the isomorphism of these
+  two triangles.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.derivedSheafHomComparison_naturality_id`: the K-injective model
-  comparison intertwines the map induced on derived internal Hom by a morphism of the source with
-  the induced map of internal Hom complexes, in the `sheafHomComplexMap` spelling.
-* `AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom_of_ses`: **Stacks 08JC in the
-  contravariant variable**, for a triangle presented by a termwise split short exact sequence and
-  a K-injective object in the fixed slot.
-* `AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom_of_ses_obj`: the same with an
-  **arbitrary** object in the fixed slot, by passing to its K-injective model.
-* `AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom`: **Stacks 08JC in the
-  contravariant variable**, for an arbitrary distinguished triangle, since every distinguished
-  triangle is presented by a termwise split short exact sequence of complexes.
-
-## Implementation notes
-
-The statement is the "there is a connecting morphism making the image a distinguished triangle"
-form rather than a `CategoryTheory.Functor.IsTriangulated` instance, and that is deliberate.
-`Functor.IsTriangulated` is defined relative to a chosen `CategoryTheory.Functor.CommShift`, and
-no `CommShift` exists for the derived internal Hom in the **contravariant** variable in this
-development — the covariant one is
-`AlgebraicGeometry.RingedSite.commShift_derivedSheafHom`, transported along
-`AlgebraicGeometry.RingedSite.derivedTensorHomAdjunction`; the
-ring-level analogue of this result,
-`DCAG.DerivedHom.exists_distinguished_derivedHom` in
-`library/Preliminaries/MoreOnAlgebra/HomComplex/Evaluation/Iterated.lean`, takes the same form for
-the same
-reason.
-
-`derivedSheafHomComparison_naturality_id` is where the two parallel spellings of the induced map
-of internal Hom complexes have to be identified: the comparison's naturality is stated for
-`AlgebraicGeometry.RingedSite.homMap`, while short exactness above is stated for
-`DCAG.Cohomology.InternalHom.sheafHomComplexMap`.  That identification is
-`DCAG.Cohomology.InternalHom.homMap_eq_sheafHomComplexMap`.
-
-The reduction to an arbitrary object in the fixed slot is carried out by the K-injective model
-`AlgebraicGeometry.RingedSite.kInjectiveModel` and its isomorphism, transported again by
-`CategoryTheory.Pretriangulated.exists_distinguished_of_iso`.  That statement names the ambient
-category in `distTriang` explicitly rather than writing `distTriang _`: with the placeholder, the
-existential binder for the connecting morphism enters the instance problem and the search for
-`CategoryTheory.Abelian (SheafOfModules X.ringSheaf)` exhausts its heartbeats.
-
-Tag 08JC asserts the statement in *both* variables, so its covering set is two declarations:
-the contravariant one below and the covariant
-`AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom_second` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/Exactness.lean`.
-
-The two variables are not symmetric.  The comparison requires the **target** to be K-injective
-and allows an arbitrary source, so contravariantly the fixed slot carries that condition and the
-triangle varies in the source, where none is needed; covariantly the triangle varies in the
-target, which is why the covariant half presents it by a termwise split short exact sequence of
-K-injective complexes.
+* `AlgebraicGeometry.RingedSite.derivedSheafHomFlipIsTriangulated`: `RSheafHom(-, M)` is
+  triangulated.
+* `AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom`: the triangle of
+  `RSheafHom(T, E)` for a distinguished triangle `T`.
 
 ## References
 
 * [Stacks Project, Tag 08JC](https://stacks.math.columbia.edu/tag/08JC)
-* [Stacks Project, Tag 0A95](https://stacks.math.columbia.edu/tag/0A95)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
+open CategoryTheory CategoryTheory.Pretriangulated CategoryTheory.Pretriangulated.Opposite
+  CochainComplex CochainComplex.HomComplex DCAG.Homology.DegreewiseSplitTriangle
+  DCAG.SheafOfModules.Tensor Opposite
 
 universe u d
 
 namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J AddCommGrpCat.{u}]
-variable [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
+variable (X : RingedSite.{u, u, u})
 
-/-- The K-injective model comparison, natural in the source at a fixed K-injective target, in the
-`DCAG.Cohomology.InternalHom.sheafHomComplexMap` spelling.  This is
-`AlgebraicGeometry.RingedSite.derivedSheafHomComparison_naturality` at an identity target, with
-the two spellings of the induced map identified. -/
+section Complexes
+
+variable (S : ShortComplex (CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ))
+  (σ : ∀ n, (S.map (HomologicalComplex.eval _ _ n)).Splitting)
+  (N : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+
+/-- The restriction to `U` of the component `s ≫ d ≫ r` of the third morphism of the triangle. -/
+private lemma over_s_comp_d_comp_r (U : X.C) (p : ℤ) :
+    SheafOfModules.Hom.over ((σ (p + -1)).s ≫ S.X₂.d (p + -1) p ≫ (σ p).r) U =
+      SheafOfModules.Hom.over (σ (p + -1)).s U ≫
+        (restrictComplex X S.X₂ U).d (p + -1) p ≫ SheafOfModules.Hom.over (σ p).r U :=
+  ((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map_comp _ _).trans
+    (congrArg (_ ≫ ·) ((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map_comp _ _))
+
+/-- `SheafHom(-, N)` carries the third morphism of the opposite of the triangle of `S` to that of
+the triangle of `SheafHom(S, N)`, up to the shift of the source. -/
+lemma homMap_shiftHomOfDegreewiseSplit :
+    homMap X (shiftHomOfDegreewiseSplit S σ) (𝟙 N) =
+      homOfDegreewiseSplit (internalHomShortComplex X S N) (internalHomTermwiseSplitting X S N σ) ≫
+        (sheafHomSourceShiftIso X (K := S.X₃) (M := N) (-1) 1 (by lia)).hom := by
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ SheafHomComplex.hom_ext _ fun U s ↦ ?_
+  have h : (homOfDegreewiseSplit (internalHomShortComplex X S N)
+      (internalHomTermwiseSplitting X S N σ)).f n =
+        homDegreeMap X (fun p ↦ (σ p).r) (fun q ↦ 𝟙 (N.X q)) n ≫
+          (sheafHomComplex X S.X₂ N).obj.d n (n + 1) ≫
+            homDegreeMap X (fun p ↦ (σ p).s) (fun q ↦ 𝟙 (N.X q)) (n + 1) :=
+    homOfDegreewiseSplit_f _ _ _
+  rw [HomologicalComplex.comp_f, homMap_f, h, sheafHomSourceShiftIso_hom_f,
+    sectionsEquiv_homDegreeMap, comp_val_app_apply, comp_val_app_apply, comp_val_app_apply,
+    sectionsEquiv_sourceShiftHom, sectionsEquiv_homDegreeMap, SheafHomComplex.sectionsEquiv_d,
+    sectionsEquiv_homDegreeMap]
+  refine Cochain.ext _ _ fun p q hpq ↦ ?_
+  rw [cochainConj_v, cochainSourceShift_v, cochainConj_v,
+    δ_v n (n + 1) rfl _ (p + -1) q (by lia) (q - 1) p (by lia) (by lia), cochainConj_v]
+  have hsr : (show S.X₃.X (p + -1) ⟶ S.X₂.X (p + -1) from (σ (p + -1)).s).over U ≫
+      (show S.X₂.X (p + -1) ⟶ S.X₁.X (p + -1) from (σ (p + -1)).r).over U = 0 :=
+    over_hom_ext X fun _ _ x ↦
+      congrArg (fun f : S.X₃.X (p + -1) ⟶ S.X₁.X (p + -1) ↦ f.val.app _ x) (σ (p + -1)).s_r
+  have hsign : (-1 * n + -1 * (-1 - 1) / 2).negOnePow * (n + 1).negOnePow = 1 := by
+    rw [← Int.negOnePow_add, show -1 * n + -1 * (-1 - 1) / 2 + (n + 1) = 2 by lia]
+    exact Int.negOnePow_even 2 even_two
+  simp only [Preadditive.add_comp, Preadditive.comp_add, Category.assoc, Linear.units_smul_comp,
+    Linear.comp_units_smul, reassoc_of% hsr, Limits.zero_comp, zero_add, smul_smul, hsign, one_smul,
+    cochainConj_v]
+  have hid : SheafOfModules.Hom.over (𝟙 (N.X q)) U = 𝟙 _ :=
+    (SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).map_id _
+  rw [shiftHomOfDegreewiseSplit_f, HomologicalComplex.id_f, hid, over_s_comp_d_comp_r,
+    Category.assoc, Category.assoc]
+  exact congrArg (_ ≫ _ ≫ _ ≫ _ ≫ ·) (Category.comp_id _).symm
+
+/-- `SheafHom(-, N)` carries the opposite of the triangle of `S` to the triangle of
+`SheafHom(S, N)`. -/
+def mapTriangleOpTriangleOfDegreewiseSplitIso :
+    ((sheafHomComplexBifunctor X).flip.obj N).mapTriangle.obj
+        ((triangleOpEquivalence _).functor.obj (op (triangleOfDegreewiseSplit S σ))) ≅
+      triangleOfDegreewiseSplit (internalHomShortComplex X S N)
+        (internalHomTermwiseSplitting X S N σ) :=
+  Triangle.isoMk _ _ (Iso.refl (sheafHomComplex X S.X₃ N).obj)
+    (Iso.refl (sheafHomComplex X S.X₂ N).obj) (Iso.refl (sheafHomComplex X S.X₁ N).obj)
+    ((Category.comp_id (homMap X S.g (𝟙 N))).trans (Category.id_comp _).symm)
+    ((Category.comp_id (homMap X S.f (𝟙 N))).trans (Category.id_comp _).symm) <| by
+      refine (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans <|
+        (Category.comp_id _).trans <| Eq.trans ?_ (Category.id_comp _).symm
+      refine (Iso.comp_inv_eq (sheafHomSourceShiftIso X (K := S.X₃) (M := N) (-1) 1 (by lia))).2 ?_
+      exact (congrArg (homMap X · (𝟙 N))
+        (opTriangle_triangleOfDegreewiseSplit_mor₃_unop S σ)).trans
+          (homMap_shiftHomOfDegreewiseSplit X S σ N)
+
+end Complexes
+
+section Derived
+
+open DerivedCategory
+
+variable [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
+
+attribute [local instance] derivedSheafHomFlipLifting derivedSheafHomModelFlipCommShift
+  derivedSheafHomFlipCommShiftOfQ
+
+/-- `RSheafHom(-, N)` is triangulated for a complex `N`. -/
+private theorem isTriangulated_derivedSheafHomFlip_of_Q
+    (N : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
+    ((derivedSheafHomBifunctor X).flip.obj (Q.obj N)).IsTriangulated := by
+  refine ⟨fun T hT ↦ ?_⟩
+  obtain ⟨T₀, hT₀, ⟨eT⟩⟩ := (mem_distTriang_op_iff' T).1 hT
+  obtain ⟨S, σ, ⟨e₀⟩⟩ := exists_iso_Q_mapTriangle_triangleOfDegreewiseSplit T₀ hT₀
+  refine isomorphic_distinguished _
+    (Q_mapTriangle_triangleOfDegreewiseSplit_distinguished
+      (internalHomShortComplex X S ((kInjectiveResolution X).obj N))
+      (internalHomTermwiseSplitting X S ((kInjectiveResolution X).obj N) σ)) _ ?_
+  have := Functor.CommShift.ofIso_compatibility (derivedSheafHomModelFlipIso X N) ℤ
+  exact ((derivedSheafHomBifunctor X).flip.obj (Q.obj N)).mapTriangle.mapIso
+      (eT ≪≫ (triangleOpEquivalence _).functor.mapIso (Iso.op e₀.symm) ≪≫
+        DCAG.CategoryTheory.OppositeShift.opTriangleMapTriangleIso Q
+          (triangleOfDegreewiseSplit S σ)) ≪≫
+    ((Functor.mapTriangleCompIso Q.op
+        ((derivedSheafHomBifunctor X).flip.obj (Q.obj N))).app _).symm ≪≫
+    (Functor.mapTriangleIso (Localization.Lifting.iso Q.op
+        (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ)).op
+        ((derivedSheafHomModel X).flip.obj N)
+        ((derivedSheafHomBifunctor X).flip.obj (Q.obj N)))).app _ ≪≫
+    (Functor.mapTriangleIso (derivedSheafHomModelFlipIso X N)).symm.app _ ≪≫
+    (Functor.mapTriangleCompIso
+      ((sheafHomComplexBifunctor X).flip.obj ((kInjectiveResolution X).obj N)) Q).app _ ≪≫
+    Q.mapTriangle.mapIso
+      (mapTriangleOpTriangleOfDegreewiseSplitIso X S σ ((kInjectiveResolution X).obj N))
+
+/-- `RSheafHom(-, M)` carries distinguished triangles to distinguished triangles. -/
+instance derivedSheafHomFlipIsTriangulated
+    (M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
+    ((derivedSheafHomBifunctor X).flip.obj M).IsTriangulated := by
+  let e := (derivedSheafHomBifunctor X).flip.mapIso (Q.objObjPreimageIso M)
+  have := isTriangulated_derivedSheafHomFlip_of_Q X (Q.objPreimage M)
+  have := Functor.CommShift.ofIso_compatibility e ℤ
+  exact Functor.isTriangulated_of_iso e
+
+/-- Let `T` be a distinguished triangle of `D(O)` and `E` an object. The morphisms
+`RSheafHom(T.obj₃, E) ⟶ RSheafHom(T.obj₂, E) ⟶ RSheafHom(T.obj₁, E)` are the first two morphisms of
+a distinguished triangle. -/
+@[stacks 08JC "contravariant variable"]
+theorem exists_distinguished_derivedSheafHom
+    (E : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
+    (T : Triangle (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))))
+    (hT : T ∈ distTriang (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))) :
+    ∃ δ : ((derivedSheafHomBifunctor X).flip.obj E).obj (op T.obj₁) ⟶
+        (((derivedSheafHomBifunctor X).flip.obj E).obj (op T.obj₃))⟦(1 : ℤ)⟧,
+      Triangle.mk
+        (((derivedSheafHomBifunctor X).flip.obj E).map T.mor₂.op)
+        (((derivedSheafHomBifunctor X).flip.obj E).map T.mor₁.op)
+        δ ∈ distTriang (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :=
+  ⟨_, ((derivedSheafHomBifunctor X).flip.obj E).map_distinguished _ (op_distinguished T hT)⟩
+
+end Derived
+
+variable [HasDerivedCategory.{d} (SheafOfModules.{u} (ringSheaf X.O))]
+
+/-- The comparison of `RSheafHom(K, M)`, for `M` K-injective, with the complex `SheafHom(K, M)` is
+natural in `K`. -/
 theorem derivedSheafHomComparison_naturality_id
     {K K' M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
     [M.IsKInjective]
@@ -109,114 +198,10 @@ theorem derivedSheafHomComparison_naturality_id
     ((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map f).op).app
         (DerivedCategory.Q.obj M) ≫ (derivedSheafHomComparison X K' M).hom =
       (derivedSheafHomComparison X K M).hom ≫
-        DerivedCategory.Q.map (DCAG.Cohomology.InternalHom.sheafHomComplexMap X f (𝟙 M)) := by
+        DerivedCategory.Q.map (AlgebraicGeometry.RingedSite.homMap X f (𝟙 M)) := by
   have h := derivedSheafHomComparison_naturality X f (𝟙 M)
   rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp] at h
-  rw [h, DCAG.Cohomology.InternalHom.homMap_eq_sheafHomComplexMap]
-
-/-- **Stacks 08JC, contravariant variable**, for a triangle presented by a termwise split short
-exact sequence of complexes and a K-injective object in the fixed slot: the two morphisms induced
-on derived internal Hom extend to a distinguished triangle of `D(O)`.
-
-Note the reversal of order, which is the contravariance: the morphism induced by `S.g` comes
-first. -/
-theorem exists_distinguished_derivedSheafHom_of_ses
-    (S : ShortComplex
-      (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ))
-    (hS : ∀ n, Nonempty
-      ((S.map (HomologicalComplex.eval
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-          (ComplexShape.up ℤ) n)).Splitting))
-    (M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    [M.IsKInjective] :
-    ∃ δ, Triangle.mk
-      (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map S.g).op).app
-        (DerivedCategory.Q.obj M))
-      (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map S.f).op).app
-        (DerivedCategory.Q.obj M))
-      δ ∈ distTriang _ := by
-  obtain ⟨w, hSE⟩ := DCAG.Cohomology.InternalHom.internalHom_shortExact_first X S hS M
-  exact exists_distinguished_of_iso _ _ _ (DerivedCategory.triangleOfSES_distinguished hSE)
-    (derivedSheafHomComparison X S.X₃ M) (derivedSheafHomComparison X S.X₂ M)
-    (derivedSheafHomComparison X S.X₁ M)
-    (derivedSheafHomComparison_naturality_id X S.g)
-    (derivedSheafHomComparison_naturality_id X S.f)
-
-/-- **Stacks 08JC, contravariant variable, arbitrary object in the fixed slot.**  The same as
-`AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom_of_ses`, with the K-injective
-hypothesis discharged by passing to the K-injective model of the given object. -/
-theorem exists_distinguished_derivedSheafHom_of_ses_obj
-    (S : ShortComplex
-      (CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ))
-    (hS : ∀ n, Nonempty
-      ((S.map (HomologicalComplex.eval
-        (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-          (ComplexShape.up ℤ) n)).Splitting))
-    (E : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
-    ∃ δ : ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj S.X₁))).obj E ⟶
-        (((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj S.X₃))).obj E)⟦(1 : ℤ)⟧,
-      Triangle.mk
-        (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map S.g).op).app E)
-        (((derivedSheafHomBifunctor X).map (DerivedCategory.Q.map S.f).op).app E)
-        δ ∈ distTriang
-          (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) := by
-  obtain ⟨δ, hδ⟩ := exists_distinguished_derivedSheafHom_of_ses X S hS (kInjectiveModel X E)
-  let c := (derivedSheafHomBifunctor X).flip.mapIso (kInjectiveModelIso X E).symm
-  exact exists_distinguished_of_iso _ _ _ hδ
-    (c.app (op (DerivedCategory.Q.obj S.X₃)))
-    (c.app (op (DerivedCategory.Q.obj S.X₂)))
-    (c.app (op (DerivedCategory.Q.obj S.X₁)))
-    (c.hom.naturality (DerivedCategory.Q.map S.g).op)
-    (c.hom.naturality (DerivedCategory.Q.map S.f).op)
-
-/-- **Stacks 08JC, contravariant variable.**  The derived internal Hom into a fixed object carries
-a distinguished triangle of `D(O)` to a distinguished triangle: for any distinguished `T` and any
-`E`, the two morphisms `RSheafHom(T.obj₃, E) ⟶ RSheafHom(T.obj₂, E) ⟶ RSheafHom(T.obj₁, E)`
-induced by `T.mor₂` and `T.mor₁` extend by a connecting morphism to a distinguished triangle.
-
-Every distinguished triangle is presented by a termwise split short exact sequence of complexes,
-so this follows from
-`AlgebraicGeometry.RingedSite.exists_distinguished_derivedSheafHom_of_ses_obj`. -/
-@[stacks 08JC "contravariant variable"]
-theorem exists_distinguished_derivedSheafHom
-    (E : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
-    (T : Triangle
-      (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))))
-    (hT : T ∈ distTriang
-      (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))) :
-    ∃ δ : ((derivedSheafHomBifunctor X).flip.obj E).obj (op T.obj₁) ⟶
-        (((derivedSheafHomBifunctor X).flip.obj E).obj (op T.obj₃))⟦(1 : ℤ)⟧,
-      Triangle.mk
-        (((derivedSheafHomBifunctor X).flip.obj E).map T.mor₂.op)
-        (((derivedSheafHomBifunctor X).flip.obj E).map T.mor₁.op)
-        δ ∈ distTriang
-          (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) := by
-  obtain ⟨A, B, f, ⟨e⟩⟩ := (DerivedCategory.mem_distTriang_iff T.invRotate).mp
-    (inv_rot_of_distTriang _ hT)
-  let S := CochainComplex.mappingCone.triangleRotateShortComplex f
-  let σ := CochainComplex.mappingCone.triangleRotateShortComplexSplitting f
-  let e' : T ≅ DerivedCategory.Q.mapTriangle.obj (CochainComplex.triangleOfDegreewiseSplit S σ) :=
-    (invRotCompRot.app T).symm ≪≫ (rotate _).mapIso e ≪≫
-      DerivedCategory.Q.mapTriangleRotateIso.app (CochainComplex.mappingCone.triangle f) ≪≫
-      DerivedCategory.Q.mapTriangle.mapIso
-        (CochainComplex.mappingCone.triangleRotateIsoTriangleOfDegreewiseSplit f)
-  let H := (derivedSheafHomBifunctor X).flip.obj E
-  obtain ⟨δ, hδ⟩ := exists_distinguished_derivedSheafHom_of_ses_obj X S (fun n => ⟨σ n⟩) E
-  let i₁ : T.obj₁ ≅ DerivedCategory.Q.obj S.X₁ :=
-    ⟨e'.hom.hom₁, e'.inv.hom₁, e'.hom_inv_id_triangle_hom₁, e'.inv_hom_id_triangle_hom₁⟩
-  let i₂ : T.obj₂ ≅ DerivedCategory.Q.obj S.X₂ :=
-    ⟨e'.hom.hom₂, e'.inv.hom₂, e'.hom_inv_id_triangle_hom₂, e'.inv_hom_id_triangle_hom₂⟩
-  let i₃ : T.obj₃ ≅ DerivedCategory.Q.obj S.X₃ :=
-    ⟨e'.hom.hom₃, e'.inv.hom₃, e'.hom_inv_id_triangle_hom₃, e'.inv_hom_id_triangle_hom₃⟩
-  have key : ∀ {A B C D : DerivedCategory
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-      {a : A ⟶ B} {b : C ⟶ D} {u : A ⟶ C} {v : B ⟶ D} (_ : a ≫ v = u ≫ b),
-      H.map v.op ≫ H.map a.op = H.map b.op ≫ H.map u.op := fun h => by
-    rw [← H.map_comp, ← H.map_comp, ← op_comp, ← op_comp, h]
-  refine exists_distinguished_of_iso _ _ _ hδ
-    (H.mapIso i₃.symm.op) (H.mapIso i₂.symm.op) (H.mapIso i₁.symm.op) ?_ ?_
-  · exact (key e'.inv.comm₂).symm
-  · exact (key e'.inv.comm₁).symm
+  exact h
 
 end AlgebraicGeometry.RingedSite
 

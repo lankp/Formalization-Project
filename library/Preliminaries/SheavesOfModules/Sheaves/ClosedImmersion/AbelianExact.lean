@@ -2,85 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/ClosedImmersion/AbelianExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Sheafify
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Abelian
 public import Preliminaries.SheavesOfModules.ClosedImmersion.DerivedPushforwardComparison
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Abelian
 
 /-!
-# Stacks 01AX — closed immersions and abelian sheaves
-
-Let `i : Z ⟶ X` be a closed embedding of topological spaces. Stacks 01AX states four things
-about the pushforward `i_* : Ab(Z) ⥤ Ab(X)` on sheaves of abelian groups: it is exact, it is
-fully faithful, its essential image consists exactly of the abelian sheaves whose support is
-contained in the image of `i`, and `i^{-1}` is a left inverse to it.
-
-The two clauses proved here are exactness and the essential-image description. The other two
-are already in the library, for an *inducing* map and for an arbitrary value category
-(`Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward`), and are registered against this
-tag at the end of the file.
+# Direct images of abelian sheaves along a closed immersion
 
 ## Main definitions
 
-* `DCAG.AbelianSheaf.support` is the support of a sheaf of abelian groups: the set of points
-  at which its stalk fails to be a zero object.
-* `DCAG.ClosedImmersion.stalkPushforwardNatIso` is the natural isomorphism identifying the
-  stalk of `i_* 𝒜` at `i z` with the stalk of `𝒜` at `z`.
+* `DCAG.AbelianSheaf.support`: the support of a sheaf of abelian groups: the points at which its
+  stalk is not zero.
+* `DCAG.ClosedImmersion.stalkPushforwardNatIso`: the stalk of `i_* F` at `i z` is that of `F` at
+  `z`, if `i` induces the topology.
 
 ## Main results
 
-* `DCAG.ClosedImmersion.exactFunctor_closedInclusionPushforward`: `i_*` is exact.
-* `DCAG.ClosedImmersion.essImage_closedInclusionPushforward_iff_forall_stalk_isZero` and
-  `DCAG.ClosedImmersion.essImage_closedInclusionPushforward_iff_support_subset`: the
-  essential image of `i_*` consists exactly of the abelian sheaves supported on the image
-  of `i`.
-
-## Implementation notes
-
-Exactness is checked on stalks. `TopCat.Sheaf.exact_iff_stalkFunctor_map_exact` reduces
-exactness of a short complex of abelian sheaves on `X` to exactness of every stalk complex.
-At a point `i z` of the image, `TopCat.Presheaf.stalkPushforward` is an isomorphism because a
-closed embedding is inducing, and it is natural in the sheaf
-(`DCAG.ClosedImmersion.stalkPushforward_naturality`); assembling the two gives a natural
-isomorphism of `i_* ⋙ (stalk at i z)` with `stalk at z`, so the stalk complex at `i z` is
-isomorphic to the stalk complex at `z`, which is exact by hypothesis. At a point off the image
-the stalk of `i_* 𝒜` is a zero object by Stacks 00AE
-(`closedInclusion_pushforward_stalk_isZero_of_not_mem_range`), so the stalk complex is exact
-for trivial reasons. The passage from "preserves exact short complexes" to
-"preserves finite limits and finite colimits" is `CategoryTheory.Functor.exact_tfae`, for which
-`i_*` must be known to be additive; on underlying presheaves `i_*` is precomposition with
-`Opens.map i`, so additivity is `rfl`.
-
-The essential-image description is proved by exhibiting the sheafification `ℱ` of `i^{-1} G` as
-a preimage: the morphism `G ⟶ i_* ℱ` obtained from the unit of `i^{-1} ⊣ i_*` followed by
-`i_*` of the sheafification map is an isomorphism. Again this is checked on stalks. Off the
-image both stalks are zero. At `i z` the composite of the stalk of that morphism with
-`stalkPushforward` is the stalk-pullback isomorphism followed by the stalk of the
-sheafification map, which is
-`DCAG.ClosedImmersion.stalkFunctor_map_unit_comp_stalkPushforward` — a *definitional*
-identity once the naturality of `stalkPushforward` has been applied, since
-`TopCat.Presheaf.stalkPullbackHom` is by definition the stalk of the unit followed by
-`stalkPushforward`. Both outer factors are isomorphisms, hence so is the stalk of the
-morphism.
-
-`TopCat.Presheaf.stalk` is *defined* as `(stalkFunctor C x).obj`, but not reducibly, so the
-two spellings are not interchangeable at the `implicit` transparency that `rw` uses when
-checking type-correctness of a motive. The two declarations that mix them are therefore
-written under `attribute [local implicit_reducible]`, as
-`DCAG.ClosedImmersion.stalkPushforward_naturality` already is.
+* `DCAG.AbelianSheaf.support_subset_iff`: the support of `G` is contained in `S` if and only if the
+  stalks outside `S` are zero.
+* `DCAG.ClosedImmersion.exactFunctor_closedInclusionPushforward`: the direct image along a closed
+  immersion is exact.
+* `DCAG.ClosedImmersion.stalkFunctor_map_unit_comp_stalkPushforward`: the stalk at `i z` of the
+  canonical morphism `G ⟶ i_* ℱ` built from the unit of `i^{-1} ⊣ i_*` followed by `i_*` of a
+  morphism `α : i^{-1} G ⟶ ℱ`, composed with the comparison `(i_* ℱ)_{i z} ⟶ ℱ_z`, is the
+  stalk-pullback isomorphism followed by the stalk of `α`.
+* `DCAG.ClosedImmersion.essImage_closedInclusionPushforward_iff_forall_stalk_isZero`: a sheaf is a
+  direct image along a closed immersion `i` if and only if its stalks outside the image of `i` are
+  zero.
+* `DCAG.ClosedImmersion.essImage_closedInclusionPushforward_iff_support_subset`: a sheaf is a direct
+  image along a closed immersion `i` if and only if its support is contained in the image of `i`.
 
 ## References
 
-* [Stacks Project, Lemma 17.6.1 (Tag 01AX)](https://stacks.math.columbia.edu/tag/01AX)
-* [Stacks Project, Lemma 6.32.1 (Tag 00AG)](https://stacks.math.columbia.edu/tag/00AG)
-* [Stacks Project, Lemma 6.31.4 (Tag 00AE)](https://stacks.math.columbia.edu/tag/00AE)
+* [Stacks Project, Tag 01AX](https://stacks.math.columbia.edu/tag/01AX)
 -/
 
 @[expose] public section
@@ -91,18 +51,15 @@ universe u
 
 namespace DCAG.AbelianSheaf
 
-/-- The **support** of a sheaf of abelian groups: the set of points at which its stalk is not a
-zero object. Stacks 01AX describes the essential image of pushforward along a closed embedding
-in terms of this set. -/
+/-- The support of a sheaf of abelian groups: the points at which its stalk is not zero. -/
 def support {X : TopCat.{u}} (G : TopCat.Sheaf AddCommGrpCat.{u} X) : Set X :=
   {x | ¬ IsZero (G.presheaf.stalk x)}
 
-/-- The support of `G` is contained in a set `S` exactly when the stalk of `G` vanishes at
-every point outside `S`. -/
+/-- The support of `G` is contained in `S` if and only if the stalks outside `S` are zero. -/
 lemma support_subset_iff {X : TopCat.{u}} (G : TopCat.Sheaf AddCommGrpCat.{u} X) (S : Set X) :
     support G ⊆ S ↔ ∀ x : X, x ∉ S → IsZero (G.presheaf.stalk x) := by
   constructor
-  · exact fun h x hx => not_not.mp fun hz => hx (h hz)
+  · exact fun h x hx ↦ not_not.mp fun hz ↦ hx (h hz)
   · intro h x hx
     by_contra hxS
     exact hx (h x hxS)
@@ -115,33 +72,24 @@ variable {Z X : TopCat.{u}} (i : Z ⟶ X)
 
 /-! ### Stalks of `i_*` over the image -/
 
-/-- For an inducing map `i` and a point `z` of `Z`, taking the stalk at `i z` of the
-pushforward is naturally isomorphic to taking the stalk at `z`. The isomorphism is
-`TopCat.Presheaf.stalkPushforward`, which is invertible because `i` is inducing and natural in
-the sheaf by `DCAG.ClosedImmersion.stalkPushforward_naturality`. -/
+/-- The stalk of `i_* F` at `i z` is that of `F` at `z`, if `i` induces the topology. -/
 noncomputable def stalkPushforwardNatIso (hi : IsInducing i.hom) (z : Z) :
     closedInclusionPushforward Z X i ⋙
         TopCat.Sheaf.forget AddCommGrpCat.{u} X ⋙ stalkFunctor AddCommGrpCat.{u} (i.hom z) ≅
       TopCat.Sheaf.forget AddCommGrpCat.{u} Z ⋙ stalkFunctor AddCommGrpCat.{u} z :=
   NatIso.ofComponents
-    (fun 𝒜 => @asIso _ _ _ _ (stalkPushforward AddCommGrpCat.{u} i 𝒜.1 z)
+    (fun 𝒜 ↦ @asIso _ _ _ _ (stalkPushforward AddCommGrpCat.{u} i 𝒜.1 z)
       (stalkPushforward.stalkPushforward_iso_of_isInducing (C := AddCommGrpCat.{u}) hi 𝒜.1 z))
-    (fun {_ _} φ => DCAG.ClosedImmersion.stalkPushforward_naturality i φ.hom z)
+    (fun {_ _} φ ↦ DCAG.ClosedImmersion.stalkPushforward_naturality i φ.hom z)
 
 /-! ### Exactness -/
 
-/-- Pushforward of sheaves of abelian groups along a (closed) inclusion is additive: on
-underlying presheaves it is precomposition with `Opens.map i`. -/
+/-- The direct image is an additive functor. -/
 instance additive_closedInclusionPushforward :
     (closedInclusionPushforward Z X i).Additive where
   map_add := by intros; rfl
 
-/-- **Stacks 01AX, exactness.** Pushforward of sheaves of abelian groups along a closed
-embedding `i : Z ⟶ X` is an exact functor `Ab(Z) ⥤ Ab(X)`.
-
-Exactness is detected on stalks. Over a point of the image of `i` the stalk of `i_* 𝒜` is the
-stalk of `𝒜`, naturally in `𝒜`, because a closed embedding is inducing; over a point off the
-image the stalk of `i_* 𝒜` vanishes. -/
+/-- The direct image along a closed immersion is exact. -/
 @[stacks 01AX "exactness"]
 theorem exactFunctor_closedInclusionPushforward (hi : IsClosedEmbedding i.hom) :
     exactFunctor (TopCat.Sheaf AddCommGrpCat.{u} Z) (TopCat.Sheaf AddCommGrpCat.{u} X)
@@ -161,14 +109,7 @@ theorem exactFunctor_closedInclusionPushforward (hi : IsClosedEmbedding i.hom) :
 /-! ### The essential image -/
 
 attribute [local implicit_reducible] TopCat.Presheaf.stalk TopCat.Presheaf.stalkFunctor in
-/-- The stalk at `i z` of the canonical morphism `G ⟶ i_* ℱ` built from the unit of
-`i^{-1} ⊣ i_*` followed by `i_*` of a morphism `α : i^{-1} G ⟶ ℱ`, composed with the
-comparison `(i_* ℱ)_{i z} ⟶ ℱ_z`, is the stalk-pullback isomorphism followed by the stalk
-of `α`.
-
-Once the naturality of `TopCat.Presheaf.stalkPushforward` has been used this is definitional:
-`TopCat.Presheaf.stalkPullbackHom` *is* the stalk of the unit followed by
-`stalkPushforward`. -/
+/-- On stalks at `i z`, the morphism `G ⟶ i_* ℱ` of `α : i⁻¹ G ⟶ ℱ` is `α` at `z`. -/
 theorem stalkFunctor_map_unit_comp_stalkPushforward (G : X.Presheaf AddCommGrpCat.{u})
     {ℱ : Z.Presheaf AddCommGrpCat.{u}}
     (α : (TopCat.Presheaf.pullback AddCommGrpCat.{u} i).obj G ⟶ ℱ) (z : Z) :
@@ -182,23 +123,14 @@ theorem stalkFunctor_map_unit_comp_stalkPushforward (G : X.Presheaf AddCommGrpCa
     ← Category.assoc]
   rfl
 
-/-- **Stacks 01AX, essential image.** A sheaf `G` of abelian groups on `X` is in the essential
-image of pushforward along the closed embedding `i : Z ⟶ X` if and only if the stalk of `G`
-vanishes at every point outside the image of `i`.
-
-The forward direction is Stacks 00AG
-(`closedInclusion_pushforward_essImage_stalk_isZero`). For the converse the preimage is the
-sheafification `ℱ` of `i^{-1} G`; the canonical morphism `η : G ⟶ i_* ℱ` is an isomorphism
-because it is one on every stalk: off the image of `i` both stalks vanish, and at `i z` the
-composite of the stalk of `η` with the isomorphism `(i_* ℱ)_{i z} ⟶ ℱ_z` is an isomorphism by
-`stalkFunctor_map_unit_comp_stalkPushforward` together with
-`TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso`. -/
+/-- A sheaf is a direct image along a closed immersion `i` if and only if its stalks outside the
+image of `i` are zero. -/
 @[stacks 01AX "essential image", ega "0 4.2.5" "Ψ_*M is zero outside X"]
 theorem essImage_closedInclusionPushforward_iff_forall_stalk_isZero
     (hi : IsClosedEmbedding i.hom) (G : TopCat.Sheaf AddCommGrpCat.{u} X) :
     (closedInclusionPushforward Z X i).essImage G ↔
       ∀ x : X, x ∉ Set.range i.hom → IsZero (G.presheaf.stalk x) := by
-  refine ⟨closedInclusion_pushforward_essImage_stalk_isZero Z X i hi G, fun hG => ?_⟩
+  refine ⟨closedInclusion_pushforward_essImage_stalk_isZero Z X i hi G, fun hG ↦ ?_⟩
   set P := (TopCat.Presheaf.pullback AddCommGrpCat.{u} i).obj G.presheaf with hP
   set ℱ : TopCat.Sheaf AddCommGrpCat.{u} Z :=
     (presheafToSheaf (Opens.grothendieckTopology Z) AddCommGrpCat.{u}).obj P with hℱ
@@ -218,19 +150,15 @@ theorem essImage_closedInclusionPushforward_iff_forall_stalk_isZero
       refine @IsIso.of_isIso_comp_right _ _ _ _ _
         ((stalkFunctor AddCommGrpCat.{u} (i.hom z)).map η.hom)
         (ℱ.presheaf.stalkPushforward AddCommGrpCat.{u} i z) hs ?_
-      erw [stalkFunctor_map_unit_comp_stalkPushforward i G.presheaf α z]
-      exact @IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) hα'
+      have : IsIso ((TopCat.Presheaf.stalkPullbackIso AddCommGrpCat.{u} i G.presheaf z).hom ≫
+          (stalkFunctor AddCommGrpCat.{u} z).map α) := IsIso.comp_isIso' inferInstance hα'
+      exact (stalkFunctor_map_unit_comp_stalkPushforward i G.presheaf α z).symm ▸ this
     · exact (hG x hx).isIso
         (closedInclusion_pushforward_stalk_isZero_of_not_mem_range Z X i hi ℱ x hx) _
   exact ⟨ℱ, ⟨(asIso η).symm⟩⟩
 
-/-- **Stacks 01AX, essential image.** The essential image of pushforward along a closed
-embedding `i : Z ⟶ X` consists exactly of the sheaves of abelian groups whose support is
-contained in the image of `i`.
-
-This is the source's phrasing of
-`essImage_closedInclusionPushforward_iff_forall_stalk_isZero`, since the support of an abelian
-sheaf is by definition the set of points with nonzero stalk. -/
+/-- A sheaf is a direct image along a closed immersion `i` if and only if its support is contained
+in the image of `i`. -/
 @[stacks 01AX "essential image, in terms of the support", ega "0 4.2.5" "Ψ_*M is zero outside X"]
 theorem essImage_closedInclusionPushforward_iff_support_subset
     (hi : IsClosedEmbedding i.hom) (G : TopCat.Sheaf AddCommGrpCat.{u} X) :

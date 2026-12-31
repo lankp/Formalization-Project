@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/HomologyComparisonCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,28 +10,22 @@ public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.HomologyCompar
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 
 /-!
-# The counit of an adjunction on cochain complexes, in cohomology
+# The counit of an adjunction on complexes, in cohomology
 
-Let `G₀ ⊣ H₀` be an adjunction between abelian categories, with `G₀ : B ⥤ A` exact and
-`H₀ : A ⥤ B` left exact.  For a cochain complex `K` of `A` the counit
-`G₀(H₀ K) ⟶ K` of the induced adjunction on complexes
-(`CategoryTheory.Adjunction.mapHomologicalComplexAdjunction`) is, in degree-`q` cohomology, the
-composite
-
-`H^q(G₀ H₀ K) ≅ G₀(H^q(H₀ K)) ⟶ G₀ H₀ (H^q K) ⟶ H^q K`
-
-of the homology comparison of the exact functor `G₀`, `G₀` applied to the homology comparison of
-`H₀`, and the counit at `H^q K`.  So it is invertible in cohomology as soon as the comparison of
-`H₀` at `K` and the counit at `H^q K` are.
+Let `G₀ ⊣ H₀` be an adjunction of additive functors of abelian categories, with `G₀` exact, and let
+`K` be a complex. In cohomology the counit `G₀(H₀ K) ⟶ K` is the composite
+`H^q(G₀ H₀ K) ≅ G₀(H^q(H₀ K)) ⟶ G₀ H₀ (H^q K) ⟶ H^q K` of the comparisons for `G₀` and `H₀` with the
+counit at `H^q K`.
 
 ## Main results
 
-All in the namespace `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison`:
-
-* `isIso_homologyComparison_of_exact`: the homology comparison of an exact functor is invertible.
-* `homologyMap_counit_eq`: the factorisation above.
-* `isIso_homologyMap_counit_of_isIso_homologyComparison`: the counit is invertible in
-  degree-`q` cohomology when the comparison of `H₀` at `K` and the counit at `H^q K` are.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_exact`: for an
+  exact functor `F` the comparison `H^q(F K) ⟶ F(H^q K)` is an isomorphism.
+* `DCAG.Cohomology.HypercohomologyEdge.HomologyComparison.homologyMap_counit_eq`: the description of
+  the counit in cohomology.
+* `HomologyComparison.isIso_homologyMap_counit_of_isIso_homologyComparison`:
+  if the comparison for `H₀` and the counit at `H^q K` are isomorphisms, then so is the counit at
+  `K` in degree `q`.
 -/
 
 @[expose] public noncomputable section
@@ -45,8 +39,7 @@ section Exact
 variable {A B : Type*} [Category* A] [Abelian A] [Category* B] [Abelian B]
   (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- **The homology comparison of an exact functor is invertible**: an exact functor carries the
-cokernel presentation `K^{q-1} ⟶ Z^q K ⟶ H^q K ⟶ 0` to a cokernel presentation. -/
+/-- For an exact functor `F` the comparison `H^q(F K) ⟶ F(H^q K)` is an isomorphism. -/
 theorem isIso_homologyComparison_of_exact (K : CochainComplex A ℤ) (q : ℤ) :
     IsIso (homologyComparison F K q) := by
   obtain ⟨hex, -⟩ := (ShortComplex.exact_and_epi_g_iff_g_is_cokernel
@@ -62,8 +55,8 @@ variable {A B : Type*} [Category* A] [Abelian A] [Category* B] [Abelian B]
   [PreservesFiniteColimits G₀] [H₀.Additive] [PreservesFiniteLimits H₀] (adj : G₀ ⊣ H₀)
 
 omit [PreservesFiniteColimits G₀] in
-/-- On cycles, a morphism of complexes `G₀(H₀ K) ⟶ K` which is the counit in every degree is the
-composite of the two cycles comparisons with the counit at the cycles. -/
+/-- A morphism of complexes `G₀(H₀ K) ⟶ K` that is the counit in every degree is, on cycles, the
+composite of the comparisons for `G₀` and `H₀` with the counit at `Z^q K`. -/
 lemma cyclesMap_eq_of_f_eq_counit (K : CochainComplex A ℤ)
     (c : (G₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       ((H₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ⟶ K)
@@ -77,9 +70,8 @@ lemma cyclesMap_eq_of_f_eq_counit (K : CochainComplex A ℤ)
     cyclesComparison_comp_map_iCycles, cyclesComparison_comp_map_iCycles_assoc]
 
 omit [PreservesFiniteColimits G₀] in
-/-- In degree-`q` cohomology, a morphism of complexes `G₀(H₀ K) ⟶ K` which is the counit in every
-degree is the composite of the homology comparison of `G₀` at `H₀ K`, `G₀` applied to the
-homology comparison of `H₀` at `K`, and the counit at `H^q K`. -/
+/-- A morphism of complexes `G₀(H₀ K) ⟶ K` that is the counit in every degree is, in cohomology, the
+composite of the comparisons for `G₀` and `H₀` with the counit at `H^q K`. -/
 theorem homologyMap_eq_of_f_eq_counit (K : CochainComplex A ℤ)
     (c : (G₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       ((H₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ⟶ K)
@@ -96,18 +88,17 @@ theorem homologyMap_eq_of_f_eq_counit (K : CochainComplex A ℤ)
   exact (adj.counit.naturality (K.homologyπ q)).symm
 
 omit [PreservesFiniteColimits G₀] in
-/-- **The counit of the adjunction on complexes, in degree-`q` cohomology**, is the composite of
-the homology comparison of `G₀` at `H₀ K`, `G₀` applied to the homology comparison of `H₀` at `K`,
-and the counit at `H^q K`. -/
+/-- The counit of the adjunction on complexes is, in cohomology, the composite of the comparisons
+for `G₀` and `H₀` with the counit at `H^q K`. -/
 theorem homologyMap_counit_eq (K : CochainComplex A ℤ) (q : ℤ) :
     HomologicalComplex.homologyMap
         ((Adjunction.mapHomologicalComplexAdjunction adj (ComplexShape.up ℤ)).counit.app K) q =
       homologyComparison G₀ ((H₀.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) q ≫
         G₀.map (homologyComparison H₀ K q) ≫ adj.counit.app (K.homology q) :=
-  homologyMap_eq_of_f_eq_counit adj K _ (fun _ => rfl) q
+  homologyMap_eq_of_f_eq_counit adj K _ (fun _ ↦ rfl) q
 
-/-- **The counit of the adjunction on complexes is invertible in degree-`q` cohomology** when the
-homology comparison of `H₀` at `K` and the counit at `H^q K` are invertible. -/
+/-- If the comparison `H^q(H₀ K) ⟶ H₀(H^q K)` and the counit at `H^q K` are isomorphisms, then the
+counit of the adjunction on complexes at `K` is an isomorphism in degree `q`. -/
 theorem isIso_homologyMap_counit_of_isIso_homologyComparison (K : CochainComplex A ℤ) (q : ℤ)
     (h₁ : IsIso (homologyComparison H₀ K q)) (h₂ : IsIso (adj.counit.app (K.homology q))) :
     IsIso (HomologicalComplex.homologyMap

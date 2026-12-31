@@ -2,75 +2,69 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/UniquePrimeOver.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
+
 public import Mathlib.RingTheory.Ideal.GoingDown
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
 
 /-!
-# Localizing below a unique prime lying over a given prime
-
-Let `R → S` be a ring map and `p ⊂ R` a prime. Suppose there is a unique prime `q ⊂ S`
-lying over `p`, and suppose that either going up holds for `R → S`, or going down holds
-for `R → S` and there is at most one prime of `S` above every prime of `R`. Then
-`S_p = S_q`.
-
-## Conventions
-
-The ring map `R → S` is carried by `[Algebra R S]`. Uniqueness of the prime over `p` is
-the hypothesis `huniq`. Going up is supplied as an explicit proposition, there being no
-general going-up predicate available; going down is `Algebra.HasGoingDown R S` together
-with injectivity of contraction along `R → S` on primes. The conclusion `S_p = S_q` is
-expressed by saying that `S_p`, the localization of `S` at the image of `R ∖ p`, is
-*also* a localization of `S` at the complement of `q`.
+# Localization at a prime with one prime above it
 
 ## Main results
 
-* `localization_eq_of_unique_prime_over`: under these hypotheses, the localization of `S` at the
-  image of `R ∖ p` is a localization of `S` at the complement of `q`.
+* `isLocalization_primeCompl_of_forall_eq`: let `q` be the only prime of `S` over the prime `p` of
+  `R`. Suppose that `R → S` satisfies going up, or that it satisfies going down and is injective on
+  spectra. Then `S_p = S_q`.
+
+## References
+
+* [Stacks Project, Tag 00EA](https://stacks.math.columbia.edu/tag/00EA)
 -/
 
 @[expose] public section
 
 open scoped Pointwise
 
-/-- If `p` is a prime of `R` with a unique prime `q` of `S` lying over it, and `R → S`
-satisfies going up (or going down together with injectivity of contraction on primes),
-then the localization of `S` at the image of `R ∖ p` is also a localization of `S` at
-the complement of `q`; that is, `S_p = S_q`. -/
+private theorem isUnit_algebraMap_of_mem_primeCompl {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime]
+    (key : ∀ q' : Ideal S, q'.IsPrime → q'.under R ≤ p → q' ≤ q) :
+    ∀ r ∈ q.primeCompl, IsUnit
+      (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl)) r) := by
+  intro n hn
+  by_contra hnu
+  have hne :
+      (Ideal.span {algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl)) n}
+        : Ideal _) ≠ ⊤ := by
+    rw [Ne, Ideal.span_singleton_eq_top]; exact hnu
+  obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
+  have : m.IsPrime := hm.isPrime
+  set q' : Ideal S :=
+    Ideal.comap (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))) m
+    with hq'def
+  have hq'p : q'.IsPrime := inferInstance
+  have hn_in : n ∈ q' :=
+    hle (Ideal.subset_span (Set.mem_singleton _))
+  have hsub : q'.under R ≤ p := by
+    intro r hr
+    by_contra hrp
+    have hMmem :
+        algebraMap R S r ∈ Algebra.algebraMapSubmonoid S p.primeCompl := ⟨r, hrp, rfl⟩
+    have hunit :
+        IsUnit (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))
+          (algebraMap R S r)) :=
+      IsLocalization.map_units _ ⟨algebraMap R S r, hMmem⟩
+    have hmem :
+        algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))
+          (algebraMap R S r) ∈ m := hr
+    exact hm.ne_top (Ideal.eq_top_of_isUnit_mem m hmem hunit)
+  exact hn (key q' hq'p hsub hn_in)
+
+/-- Let `q` be the only prime of `S` over the prime `p` of `R`. Suppose that `R → S` satisfies going
+up, or that it satisfies going down and is injective on spectra. Then the localization of `S` at the
+image of `R ∖ p` is a localization at the complement of `q`. -/
 @[stacks 00EA]
-theorem localization_eq_of_unique_prime_over
+theorem isLocalization_primeCompl_of_forall_eq
     {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime] [q.LiesOver p]
     (huniq : ∀ q' : Ideal S, q'.IsPrime → q'.LiesOver p → q' = q)
@@ -93,38 +87,10 @@ theorem localization_eq_of_unique_prime_over
     · obtain ⟨P, hPle, hPp, hPover⟩ :=
         Ideal.exists_ideal_le_liesOver_of_le (p := q'.under R) (q := p) q hsub
       exact hone P q' hPp hq'p (P.over_def (q'.under R)).symm ▸ hPle
-  have h_le : Algebra.algebraMapSubmonoid S p.primeCompl ≤ q.primeCompl := fun _ hx =>
+  have h_le : Algebra.algebraMapSubmonoid S p.primeCompl ≤ q.primeCompl := fun _ hx ↦
     Set.disjoint_left.mp (Ideal.disjoint_primeCompl_of_liesOver (C := S) (p := p) (𝔓 := q)) hx
   have h_units : ∀ r ∈ q.primeCompl,
-      IsUnit (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl)) r) := by
-    intro n hn
-    by_contra hnu
-    have hne :
-        (Ideal.span {algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl)) n}
-          : Ideal _) ≠ ⊤ := by
-      rw [Ne, Ideal.span_singleton_eq_top]; exact hnu
-    obtain ⟨m, hm, hle⟩ := Ideal.exists_le_maximal _ hne
-    have : m.IsPrime := hm.isPrime
-    set q' : Ideal S :=
-      Ideal.comap (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))) m
-      with hq'def
-    have hq'p : q'.IsPrime := inferInstance
-    have hn_in : n ∈ q' :=
-      hle (Ideal.subset_span (Set.mem_singleton _))
-    have hsub : q'.under R ≤ p := by
-      intro r hr
-      by_contra hrp
-      have hMmem :
-          algebraMap R S r ∈ Algebra.algebraMapSubmonoid S p.primeCompl := ⟨r, hrp, rfl⟩
-      have hunit :
-          IsUnit (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))
-            (algebraMap R S r)) :=
-        IsLocalization.map_units _ ⟨algebraMap R S r, hMmem⟩
-      have hmem :
-          algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl))
-            (algebraMap R S r) ∈ m := hr
-      exact hm.ne_top (Ideal.eq_top_of_isUnit_mem m hmem hunit)
-    exact hn (key q' hq'p hsub hn_in)
+      IsUnit (algebraMap S (Localization (Algebra.algebraMapSubmonoid S p.primeCompl)) r) :=
+    isUnit_algebraMap_of_mem_primeCompl p q key
   exact IsLocalization.of_le (M := Algebra.algebraMapSubmonoid S p.primeCompl)
     q.primeCompl h_le h_units
-

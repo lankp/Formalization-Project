@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/TransportBifunctorComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -15,10 +15,10 @@ public import Mathlib.CategoryTheory.Whiskering
 
 Let `L_s : C_s ⥤ D_s` and `L_l : C_l ⥤ D_l` be functors carrying bifunctors `T_s, T_l` to
 `T'_s, T'_l`, related by functors `G_C : C_s ⥤ C_l`, `G_D : D_s ⥤ D_l` and isomorphisms
-`L_s ⋙ G_D ≅ G_C ⋙ L_l`, `G_C ⋙ T_l ⋙ (- ⋙ G_C) ≅ T_s ⋙ (- ⋙ G_C)` and the same on `D`. A natural
+`L_s ⋙ G_D ≅ G_C ⋙ L_l`, `G_C ⋙ T_l ⋙ (- ⋙ G_C) ≅ T_s ⋙ (- ⋙ G_C)` and the same on `D`.  A natural
 comparison `L_s(T_s(K, L)) ⟶ T'_s(L_s K, L_s L)` then has a transport to the `G_C`-images, and a
 natural comparison `L_l(T_l(K, L)) ⟶ T'_l(L_l K, L_l L)` agrees with that transport at all images
-as soon as it does at the images of a family of objects to which every object is isomorphic.
+if it does at the images of a family of objects to which every object is isomorphic.
 -/
 
 @[expose] public section
@@ -37,8 +37,9 @@ variable {Cs Cl Ds Dl : Type*} [Category Cs] [Category Cl] [Category Ds] [Catego
   (δs : uncurry.obj Ts ⋙ Ls ⟶ Ls.prod Ls ⋙ uncurry.obj Ts')
 
 /-- The action of a bifunctor on a pair of morphisms is functorial in the pair. -/
-lemma bifunctor_map_comp_map {C E : Type*} [Category C] [Category E] (T : C ⥤ C ⥤ E)
-    {K₁ K₂ K₃ L₁ L₂ L₃ : C} (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (c : K₂ ⟶ K₃) (d : L₂ ⟶ L₃) :
+lemma bifunctor_map_comp_map {A B E : Type*} [Category A] [Category B] [Category E]
+    (T : A ⥤ B ⥤ E) {K₁ K₂ K₃ : A} {L₁ L₂ L₃ : B} (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (c : K₂ ⟶ K₃)
+    (d : L₂ ⟶ L₃) :
     (T.map a).app L₁ ≫ (T.obj K₂).map b ≫ (T.map c).app L₂ ≫ (T.obj K₃).map d =
       (T.map (a ≫ c)).app L₁ ≫ (T.obj K₃).map (b ≫ d) := by
   rw [← NatTrans.naturality_assoc]
@@ -96,16 +97,15 @@ lemma transportBifunctorComparison_natural {K K' L L' : Cs} (u : K ⟶ K') (v : 
     have hu := pb.hom.naturality u
     have hv := pb.hom.naturality v
     dsimp at hu hv
-    simp only [← NatTrans.comp_app_assoc, ← Functor.map_comp, hu, NatTrans.naturality_assoc, hv]
-    rfl
+    simp [← NatTrans.comp_app_assoc, ← Functor.map_comp, hu, NatTrans.naturality_assoc, hv]
   dsimp at e2 e3
   simp only [transportBifunctorComparison, Category.assoc]
   rw [← Ll.map_comp_assoc, Category.assoc, e1, Ll.map_comp_assoc, reassoc_of% e2,
     ← GD.map_comp_assoc, e3, GD.map_comp_assoc, reassoc_of% e4, e5]
   rfl
 
-/-- **A natural comparison agrees with the transport of `δs` at all images as soon as it does at
-the images of a family of objects to which every object is isomorphic.** -/
+/-- A natural comparison agrees with the transport of `δs` at all images as soon as it does at
+the images of a family of objects to which every object is isomorphic. -/
 theorem eq_transportBifunctorComparison
     (δl : ∀ K L : Cl, Ll.obj ((Tl.obj K).obj L) ⟶ (Tl'.obj (Ll.obj K)).obj (Ll.obj L))
     (hδl : ∀ {K K' L L' : Cl} (u : K ⟶ K') (v : L ⟶ L'),
@@ -139,4 +139,3 @@ theorem eq_comp_of_squares {C : Type*} [Category C]
   rw [reassoc_of% f₁, f₂, f₃, reassoc_of% f₄, reassoc_of% f₅, reassoc_of% f₆]
 
 end CategoryTheory.Functor
-

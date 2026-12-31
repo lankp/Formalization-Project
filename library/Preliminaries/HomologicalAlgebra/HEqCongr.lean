@@ -2,39 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Tactic/HEqCongr.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public meta import Lean
 
 /-!
-# Heterogeneous equality of morphisms by congruence, checked by the kernel
+# Heterogeneous equality of morphisms by congruence
 
-Two morphisms of a category can be the same term up to the *spelling* of the objects and
-categories they mention: `(F ⋙ G).obj X` against `G.obj (F.obj X)`, `(𝟭 C).obj X` against `X`,
-or two proofs of the same proposition inside an index.  Such morphisms are heterogeneously equal,
-and `HEq.refl` proves it, but asking the elaborator to check that by unification can be
-prohibitively expensive in large categories of sheaves of modules: the unifier compares the two
-terms by unfolding the definitions they are built from rather than their arguments.
+## Main definitions
 
-This file provides two tactics that build such proofs by congruence, so that the only
-definitional checks left are between objects, categories and functors, and leaves those checks to
-the kernel.
-
-* `heq_congr` closes a goal `HEq a b` where `a` and `b` are the same morphism up to spelling: it
-  decomposes both sides through composition, images under functors, components of natural
-  transformations and the two halves of an isomorphism, using the congruence lemmas of
-  `Lean.Meta.mkHCongrWithArity`, and closes every remaining comparison by `HEq.refl`.
-* `heq_congr_full` does the same through every common head, comparing proof arguments (such as
-  instances spelled in two ways) by proof irrelevance, with a cache on shared subterms.
-* `heq_split_map_comp` rewrites a goal `HEq (G.map (f ≫ g)) b` into
-  `HEq (G.map f ≫ G.map g) b` by `CategoryTheory.Functor.map_comp`, reading the arguments off the
-  goal.
-
-Both tactics assign their proof term without asking the elaborator to unify it with the goal;
-the kernel checks it when the declaration is added, so a wrong application is an error at that
-point and never an unsound result.
+* `heq_congr`: closes a goal `HEq a b` for two morphisms that agree up to proofs and up to the
+  form of their objects and categories.
+* `heq_congr_full`: the same by congruence through every common head.
+* `heq_split_map_comp`: replaces `G.map (f ≫ g)` by `G.map f ≫ G.map g` on the left of a
+  heterogeneous equality.
 -/
 
 @[expose] public section
@@ -50,20 +33,14 @@ def structuralHeads : List Name :=
   [`CategoryTheory.Functor.map, `CategoryTheory.NatTrans.app,
     `CategoryTheory.CategoryStruct.comp, `CategoryTheory.Iso.hom, `CategoryTheory.Iso.inv]
 
-/-- `HEq.refl a`, at the type of `a`. -/
-def mkHEqReflAt (a : Expr) : MetaM Expr := do
-  let ty ← inferType a
-  return mkApp2 (mkConst ``HEq.refl [← getLevel ty]) ty a
-
-/-- A proof of `HEq a b` for two morphisms `a` and `b` that are the same up to proofs and up to
-the spelling of the objects and categories they mention, built by congruence through the heads
-`structuralHeads` to depth at most `fuel`; every other comparison is closed by `HEq.refl` and
-left to the kernel. -/
+/-- A proof of `HEq a b` for morphisms that agree up to proofs and up to the form of their objects
+and categories, by congruence through the heads `structuralHeads` to the depth `fuel`; the rest is
+left to `HEq.refl`. -/
 def heqByCongrAux : Nat → Expr → Expr → MetaM Expr
-  | 0, a, _ => mkHEqReflAt a
+  | 0, a, _ => mkHEqRefl a
   | fuel + 1, a, b => do
     if a == b then
-      return ← mkHEqReflAt a
+      return ← mkHEqRefl a
     if ← isProof a then
       return mkApp4 (mkConst ``proof_irrel_heq) (← inferType a) (← inferType b) a b
     let fa := a.getAppFn
@@ -79,86 +56,79 @@ def heqByCongrAux : Nat → Expr → Expr → MetaM Expr
         match thm.argKinds[i]! with
         | .eq =>
           let ty ← inferType as[i]!
+          let lvl ← getLevel ty
           let h ← heqByCongrAux fuel as[i]! bs[i]!
           pf := mkApp3 pf as[i]! bs[i]!
-            (mkApp4 (mkConst ``eq_of_heq [← getLevel ty]) ty as[i]! bs[i]! h)
+            (mkApp4 (mkConst ``eq_of_heq [lvl]) ty as[i]! bs[i]! h)
         | .heq => pf := mkApp3 pf as[i]! bs[i]! (← heqByCongrAux fuel as[i]! bs[i]!)
         | _ => pf := mkApp pf as[i]!
       return pf
-    mkHEqReflAt a
+    mkHEqRefl a
 
-/-- `heqByCongrAux` with a depth bound far beyond the nesting of the morphisms it is used on. -/
+/-- The proof `heqByCongrAux` to the depth 256. -/
 def heqByCongr (a b : Expr) : MetaM Expr :=
   heqByCongrAux 256 a b
 
-/-- A proof of `HEq a b` built by congruence through every application whose two sides have the
-same head and the same number of arguments, with a cache on pairs of subterms. Arguments that are
-proofs are compared by proof irrelevance (`proof_irrel_heq`), so instance arguments spelled
-differently cost nothing. Below a head that is not in `structuralHeads`, the congruence proof is
-used only when every argument was matched exactly; otherwise the whole application is left to the
-kernel by `HEq.refl`. The second component records whether no comparison was left to the kernel. -/
+/-- The congruence theorem for the head `f` and `n` arguments, from the cache if it is there. -/
+def cachedHCongr (ccache : IO.Ref (Std.HashMap (Expr × Nat) CongrTheorem)) (f : Expr) (n : Nat) :
+    MetaM CongrTheorem := do
+  if let some t := (← ccache.get)[(f, n)]? then
+    return t
+  let t ← mkHCongrWithArity f n
+  ccache.modify (·.insert (f, n) t)
+  return t
+
+/-- A proof of `HEq a b` for two applications with the same head and number of arguments, from
+proofs `rec` for the arguments, and whether all of these are exact. -/
+def heqOfArgs (ccache : IO.Ref (Std.HashMap (Expr × Nat) CongrTheorem))
+    (rec : Expr → Expr → MetaM (Expr × Bool)) (a b : Expr) : MetaM (Expr × Bool) := do
+  let n := a.getAppNumArgs
+  let thm ← cachedHCongr ccache a.getAppFn n
+  let info ← getFunInfoNArgs a.getAppFn n
+  let mut pf := thm.proof
+  let mut exact := true
+  for i in [0:n], x in a.getAppArgs, y in b.getAppArgs do
+    if thm.argKinds[i]! matches .eq | .heq then
+      let (h, e) ← if x == y then pure (← mkHEqRefl x, true)
+        else if (info.paramInfo[i]?.map (·.isProp)).getD false then
+          pure (mkApp4 (mkConst ``proof_irrel_heq) (← inferType x) (← inferType y) x y, true)
+        else rec x y
+      exact := exact && e
+      let ty ← inferType x
+      let lvl ← getLevel ty
+      pf := mkApp3 pf x y <| if thm.argKinds[i]! matches .eq then
+        mkApp4 (mkConst ``eq_of_heq [lvl]) ty x y h else h
+    else
+      unless x == y do throwError "fixed argument differs"
+      pf := mkApp pf x
+  return (pf, exact)
+
+/-- A proof of `HEq a b` by congruence through every application whose sides have the same head and
+number of arguments, with a cache, and whether it closes every pair of subterms. -/
 def heqFullAux (cache : IO.Ref (Std.HashMap (Expr × Expr) (Expr × Bool)))
     (ccache : IO.Ref (Std.HashMap (Expr × Nat) CongrTheorem)) :
     Nat → Expr → Expr → MetaM (Expr × Bool)
-  | 0, a, _ => return (← mkHEqReflAt a, false)
+  | 0, a, _ => return (← mkHEqRefl a, false)
   | fuel + 1, a, b => do
     if a == b then
-      return (← mkHEqReflAt a, true)
+      return (← mkHEqRefl a, true)
     if let some r := (← cache.get)[(a, b)]? then
       return r
-    let r ← (do
-      let fa := a.getAppFn
-      let fb := b.getAppFn
-      let n := a.getAppNumArgs
-      let sameHead := (fa.isConst && fb.isConst && fa.constName! == fb.constName! &&
-          fa.constLevels! == fb.constLevels!) || (fa.isFVar && fa == fb)
-      if sameHead && n > 0 && n == b.getAppNumArgs then
-        try
-          let structural := fa.isConst && structuralHeads.contains fa.constName!
-          let thm ← match (← ccache.get)[(fa, n)]? with
-            | some t => pure t
-            | none => do
-              let t ← mkHCongrWithArity fa n
-              ccache.modify (·.insert (fa, n) t)
-              pure t
-          let info ← getFunInfoNArgs fa n
-          let as := a.getAppArgs
-          let bs := b.getAppArgs
-          let mut pf := thm.proof
-          let mut exact := true
-          for i in [0:n] do
-            let isP := i < info.paramInfo.size && info.paramInfo[i]!.isProp
-            match thm.argKinds[i]! with
-            | .eq =>
-              let ty ← inferType as[i]!
-              let (h, e) ← if as[i]! == bs[i]! then pure (← mkHEqReflAt as[i]!, true)
-                else if isP then pure (mkApp4 (mkConst ``proof_irrel_heq) ty
-                  (← inferType bs[i]!) as[i]! bs[i]!, true)
-                else heqFullAux cache ccache fuel as[i]! bs[i]!
-              exact := exact && e
-              pf := mkApp3 pf as[i]! bs[i]!
-                (mkApp4 (mkConst ``eq_of_heq [← getLevel ty]) ty as[i]! bs[i]! h)
-            | .heq =>
-              let (h, e) ← if as[i]! == bs[i]! then pure (← mkHEqReflAt as[i]!, true)
-                else if isP then pure (mkApp4 (mkConst ``proof_irrel_heq) (← inferType as[i]!)
-                  (← inferType bs[i]!) as[i]! bs[i]!, true)
-                else heqFullAux cache ccache fuel as[i]! bs[i]!
-              exact := exact && e
-              pf := mkApp3 pf as[i]! bs[i]! h
-            | _ =>
-              unless as[i]! == bs[i]! do throwError "fixed argument differs"
-              pf := mkApp pf as[i]!
-          if exact || structural then
-            return (pf, exact)
-          else
-            return (← mkHEqReflAt a, false)
-        catch _ => return (← mkHEqReflAt a, false)
-      else
-        return (← mkHEqReflAt a, false) : MetaM (Expr × Bool))
+    let fa := a.getAppFn
+    let fb := b.getAppFn
+    let sameHead := (fa.isConst && fb.isConst && fa.constName! == fb.constName! &&
+      fa.constLevels! == fb.constLevels!) || (fa.isFVar && fa == fb)
+    let mut r := (← mkHEqRefl a, false)
+    if sameHead && a.getAppNumArgs > 0 && a.getAppNumArgs == b.getAppNumArgs then
+      try
+        let (pf, exact) ← heqOfArgs ccache (heqFullAux cache ccache fuel) a b
+        if exact || (fa.isConst && structuralHeads.contains fa.constName!) then
+          r := (pf, exact)
+      catch _ => pure ()
     cache.modify (·.insert (a, b) r)
     return r
 
-/-- The four arguments of a goal `@HEq α a β b`. -/
+/-- The levels and the four arguments of a goal `@HEq α a β b`. -/
 def heqGoalArgs (g : MVarId) : MetaM (List Level × Array Expr) := do
   let t := (← instantiateMVars (← g.getType)).consumeMData
   unless t.isAppOfArity ``HEq 4 do throwError "the goal is not a heterogeneous equality"

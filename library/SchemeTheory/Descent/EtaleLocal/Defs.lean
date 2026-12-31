@@ -2,35 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Properties of morphisms étale local on the source and target
-
-A property of morphisms of schemes is étale local on the source and target if it is preserved
-by precomposition with étale morphisms and by étale base change, and if it can be checked in
-étale neighbourhoods of every point of the source.
+# Properties of morphisms étale local on source and target
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget` expresses that a morphism property is
-  étale local on both source and target.
-
-## Main results
-
-There are no results beyond the definition.
-
-## Implementation notes
-
-The fibre product in the base-change condition is Mathlib's chosen categorical pullback. The
-locality condition retains both étale vertical maps, their commutative square, and a point
-above the specified source point. The structure fields form the API used downstream.
+* `AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget`: a property of morphisms of schemes is étale
+  local on source and target.
 
 ## References
 
@@ -45,20 +29,18 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-- A property of morphisms of schemes is étale local on the source and target if it is
-preserved by étale precomposition and étale base change, and can be checked in a commutative
-square of étale neighbourhoods around every point of the source. -/
+/-- A property of morphisms of schemes is étale local on source and target if it is preserved by
+precomposition with étale morphisms and by étale base change, and holds for a morphism as soon as it
+holds in étale neighbourhoods of every point of the source. -/
 @[stacks 04QZ]
 structure IsEtaleLocalOnSourceAndTarget (P : MorphismProperty Scheme.{u}) : Prop where
-  /-- Precomposing a morphism having the property with an étale morphism preserves the
-  property. -/
+  /-- The property is preserved by precomposition with étale morphisms. -/
   precomp : P.RespectsLeft (@Etale : MorphismProperty Scheme.{u})
-  /-- Base change of a morphism having the property along an étale morphism preserves the
-  property. -/
+  /-- The property is preserved by base change along étale morphisms. -/
   pullbackSnd_of_etale : ∀ {X Y Y' : Scheme.{u}} (f : X ⟶ Y), P f →
     ∀ (g : Y' ⟶ Y), Etale g → P (pullback.snd f g)
-  /-- The property holds exactly when every source point has étale source and target
-  neighbourhoods on which the induced morphism has the property. -/
+  /-- A morphism has the property if and only if every point of the source has étale neighbourhoods
+  in source and target on which it holds. -/
   iff_forall_exists_etale_neighborhood : ∀ {X Y : Scheme.{u}} (f : X ⟶ Y),
     P f ↔ ∀ x : X,
       ∃ (U V : Scheme.{u}) (a : U ⟶ X) (b : V ⟶ Y) (h : U ⟶ V) (u : U),

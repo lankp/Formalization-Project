@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/FiniteTypeOverField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -35,16 +35,15 @@ Let `k` be a field and `S` a domain of finite type over `k` with fraction field 
 * [Stacks Project, Tag 00P0](https://stacks.math.columbia.edu/tag/00P0)
 -/
 
-universe u v w x
-
 @[expose] public section
+
+universe u v w x
 
 namespace DCAG.KrullDimension.TranscendenceDegree
 
 open Cardinal in
 /-- If `A` is a domain algebraic over `S` and `R ⊆ S ⊆ A` is a tower of rings with injective
-structure maps, then a transcendence degree `n : ℕ` of `S` over `R` is also that of `A`
-over `R`. -/
+structure maps, then a transcendence degree `n : ℕ` of `S` over `R` is also that of `A` over `R`. -/
 private lemma trdeg_eq_natCast_of_isAlgebraic (R : Type*) (S : Type v) (A : Type w)
     [CommRing R] [Nontrivial R] [CommRing S] [CommRing A] [NoZeroDivisors A] [Algebra R S]
     [Algebra R A] [Algebra S A] [IsScalarTower R S A] [FaithfulSMul R S] [FaithfulSMul S A]
@@ -81,7 +80,7 @@ private lemma height_eq_of_isMaximal_mvPolynomial (k : Type u) [Field k] {r : �
   | succ r ih =>
     have e := (MvPolynomial.finSuccEquiv k r).toRingEquiv
     have : (Ideal.map e 𝔮).IsMaximal := Ideal.map_isMaximal_of_equiv e
-    rw [← RingEquiv.height_map e 𝔮, height_eq_of_isMaximal_polynomial fun p hp => @ih p hp]
+    rw [← RingEquiv.height_map e 𝔮, height_eq_of_isMaximal_polynomial fun p hp ↦ @ih p hp]
     push_cast
     ring
 
@@ -104,10 +103,8 @@ private lemma height_eq_of_module_finite_mvPolynomial (k : Type u) [Field k] {r 
 and let `K` be its field of fractions. Then the Krull dimension of `S` is the transcendence
 degree of `K` over `k`, and the local ring of `S` at every maximal ideal has that same
 dimension. -/
-@[stacks 00P0 "The transcendence degree is compared through `Cardinal.toENat`, the field of
-fractions is an abstract `IsFractionRing` and the local ring an abstract
-`IsLocalization.AtPrime`.", ega "IV 5.5.8" "special case"]
-public theorem _root_.ringKrullDim_eq_trdeg_and_ringKrullDim_localization_eq_trdeg
+@[stacks 00P0, ega "IV 5.5.8" "special case"]
+theorem _root_.ringKrullDim_eq_trdeg_and_ringKrullDim_localization_eq_trdeg
     (k : Type u) [Field k] (S : Type v) [CommRing S] [IsDomain S] [Algebra k S]
     [Algebra.FiniteType k S] (K : Type w) [Field K] [Algebra S K] [IsFractionRing S K]
     [Algebra k K] [IsScalarTower k S K] :
@@ -122,7 +119,7 @@ public theorem _root_.ringKrullDim_eq_trdeg_and_ringKrullDim_localization_eq_trd
   have : Algebra.IsAlgebraic S K := IsLocalization.isAlgebraic K (nonZeroDivisors S)
   let inst : Algebra (MvPolynomial (Fin r) k) S := (MvPolynomial.aeval y : _ →ₐ[k] S).toAlgebra
   have : IsScalarTower k (MvPolynomial (Fin r) k) S :=
-    IsScalarTower.of_algebraMap_eq fun x => by simp [inst, RingHom.algebraMap_toAlgebra]
+    IsScalarTower.of_algebraMap_eq fun x ↦ by simp [inst, RingHom.algebraMap_toAlgebra]
   have : Module.Finite (MvPolynomial (Fin r) k) S := hfin
   have : FaithfulSMul (MvPolynomial (Fin r) k) S :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr hinj
@@ -132,22 +129,16 @@ public theorem _root_.ringKrullDim_eq_trdeg_and_ringKrullDim_localization_eq_trd
   have htr : Cardinal.toENat (Algebra.trdeg k K) = (r : ℕ∞) := by
     rw [trdeg_eq_natCast_of_isAlgebraic k S K hS]
     simp
-  refine ⟨?_, fun 𝔪 _ A _ _ _ => ?_⟩
-  · rw [hdim, htr]
-    rfl
+  refine ⟨?_, fun 𝔪 _ A _ _ _ ↦ ?_⟩
+  · simp [hdim, htr]
   · rw [IsLocalization.AtPrime.ringKrullDim_eq_height 𝔪 A, htr,
       height_eq_of_module_finite_mvPolynomial k hdim 𝔪]
 
 end DCAG.KrullDimension.TranscendenceDegree
 
-@[expose] public section
-
-end
-
 namespace DCAG.KrullDimension.Equidimensional
 
-/-- Height grows by at least one at each step of a strictly increasing chain: the height of the
-last term is at least the length of the chain plus the height of the first. -/
+/-- The length of a chain plus the height of its first member is at most the height of its last. -/
 private lemma length_add_height_head_le_height_last {α : Type*} [Preorder α] (l : LTSeries α) :
     (l.length : ℕ∞) + Order.height l.head ≤ Order.height l.last := by
   have : Nonempty { p : LTSeries α // p.last = l.head } := ⟨RelSeries.singleton _ _, rfl⟩
@@ -155,8 +146,7 @@ private lemma length_add_height_head_le_height_last {α : Type*} [Preorder α] (
   exact iSup_le fun p ↦ by
     simpa [add_comm] using Order.length_le_height_last (p := p.1.smash l p.2)
 
-/-- `Spec` of a surjective ring map, as an order embedding of prime spectra: Mathlib's
-`Ideal.primeSpectrumOrderIsoZeroLocusOfSurj` read in the ambient `Spec R`. -/
+/-- The order embedding `Spec S → Spec R` of a surjective ring map `R → S`. -/
 private noncomputable def comapOrderEmbedding {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : Function.Surjective f) : PrimeSpectrum S ↪o PrimeSpectrum R :=
   (Ideal.primeSpectrumOrderIsoZeroLocusOfSurj f hf rfl).toOrderEmbedding.trans
@@ -191,8 +181,8 @@ private lemma finiteRingKrullDim_mvPolynomial (k : Type u) [Field k] (ι : Type*
   rw [← WithBot.coe_natCast, ← WithBot.coe_top, ne_eq, WithBot.coe_inj]
   exact ENat.natCast_ne_top _
 
-/-- **Stacks 00P0**, read as a statement about heights: in a finite type domain over a field every
-maximal ideal has height the dimension of the ring, since `dim S_𝔪 = dim S`. -/
+/-- **Stacks 00P0.** Every maximal ideal of a domain of finite type over a field has height the
+dimension of the ring. -/
 private lemma ringKrullDim_eq_height_of_isMaximal (k : Type u) [Field k] (T : Type v) [CommRing T]
     [IsDomain T] [Algebra k T] [Algebra.FiniteType k T] (𝔪 : Ideal T) [𝔪.IsMaximal] :
     ringKrullDim T = (𝔪.height : WithBot ℕ∞) := by
@@ -201,14 +191,10 @@ private lemma ringKrullDim_eq_height_of_isMaximal (k : Type u) [Field k] (T : Ty
   rw [h₁, ← h₂ 𝔪 (Localization.AtPrime 𝔪),
     IsLocalization.AtPrime.ringKrullDim_eq_height 𝔪 (Localization.AtPrime 𝔪)]
 
-/-- **The heart of Stacks 00OS.** Let `S` be a quotient of a regular ring `R` of finite Krull
-dimension, along `f`, and let `t` be a chain of primes of `S` all of whose steps are covering
-pairs, running from the zero ideal to a prime whose preimage in `R` has the largest possible
-height, `dim R`. Then the length of `t` is `dim S`.
-
-Pushing `t` forward to `R` gives `length t + height (f⁻¹ t.head) = dim R` by Stacks 00OR, while an
-arbitrary chain of primes of `S` pushed forward gives `length + height (f⁻¹ t.head) ≤ dim R`;
-cancelling the finite `height (f⁻¹ t.head)` shows `t` is at least as long as every chain. -/
+/-- Let `S` be a quotient of a regular ring `R` of finite Krull dimension, along `f`, and let `t` be
+a chain of primes of `S` all of whose steps are covering pairs, running from the zero ideal to a
+prime whose preimage in `R` has the largest possible height, `dim R`. Then the length of `t` is
+`dim S`. -/
 private lemma length_eq_ringKrullDim_of_covBy {R : Type*} {S : Type*} [CommRing R] [CommRing S]
     [IsRegularRing R] [FiniteRingKrullDim R] (f : R →+* S) (hf : Function.Surjective f)
     (t : RelSeries {(p, q) : PrimeSpectrum S × PrimeSpectrum S | p ⋖ q})
@@ -244,11 +230,8 @@ private lemma length_eq_ringKrullDim_of_covBy {R : Type*} {S : Type*} [CommRing 
 domain. Then `dim S = dim S_𝔪 = height 𝔪` for every maximal ideal `𝔪` of `S`, and every maximal
 chain of primes of `S` — one starting at a minimal prime, ending at a maximal ideal, and with all
 steps covering pairs — has length `dim S`. -/
-@[stacks 00OS "`dim(S_𝔪)` is written `𝔪.height`, the Krull dimension of any model of the local
-ring at `𝔪`; the source's \"in words\" clause is kept as a second conjunct, a maximal chain of
-primes being a `RelSeries` for the covering relation `⋖` on `PrimeSpectrum S` whose head is
-minimal and whose last is maximal."]
-public theorem
+@[stacks 00OS]
+theorem
     _root_.Algebra.FiniteType.ringKrullDim_eq_height_of_isMaximal_and_length_eq_ringKrullDim
       (k : Type*)
     [Field k] (S : Type*) [CommRing S] [IsDomain S] [Algebra k S] [Algebra.FiniteType k S] :
@@ -267,11 +250,3 @@ public theorem
     (ringKrullDim_eq_height_of_isMaximal k _ _).symm
 
 end DCAG.KrullDimension.Equidimensional
-
-@[expose] public section
-
-namespace Algebra.FiniteType
-
-end Algebra.FiniteType
-
-end

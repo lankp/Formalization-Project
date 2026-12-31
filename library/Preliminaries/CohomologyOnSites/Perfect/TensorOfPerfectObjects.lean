@@ -2,23 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/TensorOfPerfectObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.RestrictionToSlice
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.Representatives
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectApproximations
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.TensorOfStrictlyPerfectComplexes
 public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
 import Preliminaries.Tags.StacksAttribute
 
@@ -53,9 +62,7 @@ it are replaced here: restriction along an arrow of the site preserves finite li
 colimits at every universe of the sections
 (`DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits` and
 `DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits`), and so does strict
-perfectness (`DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general`); the
-preservation of sequential colimits by restriction to a slice is obtained from the preservation
-of colimits of size `u` by `CategoryTheory.Limits.preservesColimitsOfSize_shrink`. The universe
+perfectness (`SheafOfModules.isStrictlyPerfect_overMap`). The universe
 of the objects and the morphisms of the site must still agree, because Stacks 08G6 (1) rests on
 Stacks 08FR, which needs it; the sections are put in the same universe because the derived
 tensor product of Stacks 06YU on a ringed site is constructed there.
@@ -86,44 +93,13 @@ variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
 variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] preservesFiniteLimitsOverFunctor preservesFiniteColimitsOverFunctor
 
 attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits
   DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits
+  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
+  DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
 /-! ### A representative which is K-flat on the site and on every slice -/
-
-/-- **The restriction to a slice of a sequential colimit of bounded above complexes of flat
-`O`-modules is K-flat**: restriction commutes with the colimit degreewise, and each stage
-restricts to a bounded above complex of flat `O|_V`-modules.
-
-This is `DCAG.SheafOfModules.KFlatRestriction.kFlat_restriction_of_isColimit` without the
-hypothesis that the site have binary products; see the implementation notes. -/
-private theorem kFlat_restrictComplex_of_isColimit (V : X.C)
-    (D : ℕ ⥤ CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-    (c : Cocone D) (hc : IsColimit c)
-    (hLE : ∀ n : ℕ, ∃ b : ℤ, (D.obj n).IsStrictlyLE b)
-    (hflat : ∀ (n : ℕ) (i : ℤ), AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
-      (O := X.O) ((D.obj n).X i)) :
-    DCAG.SheafOfModules.KFlat (X.O.over V) (restrictComplex X c.pt V) := by
-  have h₁ : PreservesColimitsOfSize.{u, u}
-      (DCAG.SheafOfModules.KFlatRestriction.restriction X.O V) :=
-    DCAG.SheafOfModules.pushforward_preservesColimits
-      (J := X.J.over V) (K := X.J) (Over.forget V)
-      (𝟙 ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V))
-  have h₀ : PreservesColimitsOfSize.{0, 0}
-      (DCAG.SheafOfModules.KFlatRestriction.restriction X.O V) :=
-    preservesColimitsOfSize_shrink _
-  have hp := CochainComplex.KFlat.preservesColimit_mapHomologicalComplex D
-    (DCAG.SheafOfModules.KFlatRestriction.restriction X.O V)
-  refine CochainComplex.KFlatBifunctor.kFlat_of_isColimit (sheafTensor (X.O.over V))
-    ((DCAG.SheafOfModules.KFlatRestriction.restrictionComplexFunctor X.O V).mapCocone c)
-    (hp.preserves hc).some
-    (DCAG.SheafOfModules.KFlatResolution.hF_sheafTensor (X.O.over V))
-    (DCAG.SheafOfModules.KFlatResolution.hexact_sheafOfModules (X.O.over V)) fun n => ?_
-  obtain ⟨b, _⟩ := hLE n
-  exact DCAG.SheafOfModules.KFlatRestriction.kFlat_restriction_of_isStrictlyLE X.O V
-    (D.obj n) b (hflat n)
 
 /-- **Every complex of `O`-modules receives a quasi-isomorphism from one which is K-flat and
 whose restriction to every slice of the site is K-flat.**
@@ -142,8 +118,8 @@ private theorem exists_sliceKFlat_resolution
   exact ⟨colimit D, f, hqis,
     DCAG.SheafOfModules.KFlatResolution.kFlat_colimit_of_isStrictlyLE_of_isFlat X.O D
       hLE hflat,
-    fun V => kFlat_restrictComplex_of_isColimit X V D (colimit.cocone D) (colimit.isColimit D)
-      hLE hflat⟩
+    fun V => DCAG.SheafOfModules.KFlatRestriction.kFlat_restriction_of_isColimit X.O V D
+      (colimit.cocone D) (colimit.isColimit D) hLE hflat⟩
 
 /-! ### The local model of the derived tensor product -/
 
@@ -177,7 +153,8 @@ private def modelOfArrow
     (P : CochainComplex
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) ℤ)
     (e : DerivedCategory.Q.obj P ≅ DerivedCategory.Q.obj (restrictComplex X M V)) :
-    DerivedCategory.Q.obj ((restrictCochainAlong X g).obj P) ≅
+    DerivedCategory.Q.obj (((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+      g).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≅
       DerivedCategory.Q.obj (restrictComplex X M W) :=
   ((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
       g).mapDerivedCategoryFactors.app P).symm ≪≫
@@ -268,13 +245,15 @@ theorem isPerfect_tensor_of_isPerfect
   · rintro V g ⟨⟨V₁, u₁, f₁, hf₁, -⟩, ⟨V₂, u₂, f₂, hf₂, -⟩⟩
     obtain ⟨P₁, hP₁, α, hα⟩ := hd₁ f₁ hf₁
     obtain ⟨P₂, hP₂, β, hβ⟩ := hd₂ f₂ hf₂
-    let Q₁ := (restrictCochainAlong X u₁).obj P₁
-    let Q₂ := (restrictCochainAlong X u₂).obj P₂
+    let Q₁ := ((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+      u₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj P₁
+    let Q₂ := ((SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+      u₂).mapHomologicalComplex (ComplexShape.up ℤ)).obj P₂
     have hQ₁ : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) Q₁ :=
-      DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+      SheafOfModules.isStrictlyPerfect_overMap
         (DCAG.SheafOfModules.Tensor.ringSheaf X.O) u₁ hP₁
     have hQ₂ : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V) Q₂ :=
-      DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+      SheafOfModules.isStrictlyPerfect_overMap
         (DCAG.SheafOfModules.Tensor.ringSheaf X.O) u₂ hP₂
     have e₁ : DerivedCategory.Q.obj Q₁ ≅ DerivedCategory.Q.obj (restrictComplex X A V) :=
       modelOfArrow X E u₁ P₁ (_root_.CochainComplex.derivedIsoOfQuasiIso α hα) ≪≫

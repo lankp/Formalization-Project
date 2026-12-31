@@ -2,29 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Topology/Compact/LocallyQuasiCompact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Compactness.LocallyCompact
+public import Mathlib.Topology.Compactness.Compact
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Locally quasi-compact spaces
 
-Stacks 0068 defines a topological space to be *locally quasi-compact* if every point has a
-fundamental system of quasi-compact neighbourhoods.
-
-This is Mathlib's `LocallyCompactSpace`, whose single field
-`∀ x, ∀ n ∈ 𝓝 x, ∃ s ∈ 𝓝 x, s ⊆ n ∧ IsCompact s` spells out that condition. Note that Mathlib's
-`WeaklyLocallyCompactSpace` is instead the weaker convention, mentioned in the Stacks footnote,
-that each point merely has *some* quasi-compact neighbourhood.
+A space is locally quasi-compact if every point has a fundamental system of quasi-compact
+neighbourhoods; this is Mathlib's `LocallyCompactSpace`.
 
 ## Main results
 
-* `LocallyCompactSpace` (Stacks 0068): the class of locally quasi-compact spaces.
-* `IsOpenMap.hasBasis_nhds_isOpen_isCompact`: a fundamental system of quasi-compact *open*
-  neighbourhoods is carried along a continuous open surjection, by taking images.
+* `IsOpenMap.hasBasis_nhds_isOpen_isCompact`: a continuous open surjection preserves the existence
+  of fundamental systems of quasi-compact open neighbourhoods.
 
 ## References
 
@@ -35,9 +29,8 @@ that each point merely has *some* quasi-compact neighbourhood.
 
 add_to_stacks 0068 "a locally quasi-compact space" LocallyCompactSpace
 
-/-- A continuous open surjection carries a fundamental system of quasi-compact open
-neighbourhoods to one: the image of such a neighbourhood of a preimage of `y` is open because
-the map is open, quasi-compact because it is continuous, and contains `y`. -/
+/-- Let `f : X → Y` be a continuous open surjection. If the quasi-compact open neighbourhoods of
+each point of `X` form a fundamental system, so do those of each point of `Y`. -/
 theorem IsOpenMap.hasBasis_nhds_isOpen_isCompact {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {f : X → Y} (hopen : IsOpenMap f) (hcont : Continuous f)
     (hsurj : Function.Surjective f)

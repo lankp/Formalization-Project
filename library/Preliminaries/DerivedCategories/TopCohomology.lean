@@ -38,7 +38,7 @@ theorem DerivedCategory.exists_ne_zero_of_homology (E : DerivedCategory C) (n : 
     ∃ f : E ⟶ (singleFunctor C n).obj M, f ≠ 0 := by
   let e := truncGEIsoSingleHomologyOfIsLE E n
   refine ⟨(TStructure.t.truncGEπ n).app E ≫ e.hom ≫ (singleFunctor C n).map g, fun h ↦ hg ?_⟩
-  have := isIso_homologyMap_truncGEπ_app (C := C) n n le_rfl E
+  have := DerivedCategory.isIso_homologyMap_truncGEπ_app (C := C) n n le_rfl E
   have h' : (homologyFunctor C n).map ((singleFunctor C n).map g) = 0 := by
     have h' := congrArg (homologyFunctor C n).map h
     rw [Functor.map_comp, Functor.map_comp, Functor.map_zero] at h'

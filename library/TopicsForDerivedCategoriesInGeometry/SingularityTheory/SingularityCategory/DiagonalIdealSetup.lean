@@ -62,8 +62,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -83,8 +81,9 @@ theorem prop_spanTransform_sheafHomObj_of_distinguished {T : Triangle (D B S hS 
       (sheafHomObj T.obj₂ M)).obj A))
     (h₃ : P ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
       (sheafHomObj T.obj₃ M)).obj A)) :
-    P ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) (sheafHomObj T.obj₁ M)).obj A) :=
-  P.ext_of_isTriangulatedClosed₃ _
+    P ((spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) (sheafHomObj T.obj₁ M)).obj A) := by
+  rw [spanTransform_obj] at h₂ h₃ ⊢
+  exact P.ext_of_isTriangulatedClosed₃ _
     ((kernelFunctor (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) A).map_distinguished _
       (((smallEtaleDerivedSheafHom B S hS (pullback f₁ f₂)).flip.obj M).map_distinguished _
         (op_distinguished T hT))) h₃ h₂
@@ -137,17 +136,18 @@ theorem isRelPerfOver_properRightAdjointKernel_of_distinguished
   have hd₃ := dbCoh_rightAdjointKernel f₁ f₂ hS' hf₁ hf₂ E₃ hE₃ h₃ adjZ
   have hp₂ := dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hd₂ hR₂.1 hR₂.2
   have hp₃ := dbCoh_le_and_perf_le_inverseImage_spanTransform f₁ f₂ hS' hf₁ hf₂ hd₃ hR₃.1 hR₃.2
-  let k (A : D B S hS Y₂) := kernelFunctor (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) A
+  let k {K K' : D B S hS (pullback f₁ f₂)} (e : K ≅ K') :=
+    spanTransformMapIso (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) e
   refine isRelPerfOver_of_spanTransform_preserves f₁ f₂ hS' hf₁ hf₂ hd₁ (fun A hA ↦ ?_)
     fun A hA ↦ ?_
-  · exact (DbCoh Y₁).prop_of_iso ((k A).mapIso e₁.symm)
+  · exact (DbCoh Y₁).prop_of_iso ((k e₁.symm).app A)
       (prop_spanTransform_sheafHomObj_of_distinguished f₁ f₂ hT _ (DbCoh Y₁)
-        ((DbCoh Y₁).prop_of_iso ((k A).mapIso e₂) (hp₂.1 A hA))
-        ((DbCoh Y₁).prop_of_iso ((k A).mapIso e₃) (hp₃.1 A hA)))
-  · exact (Perf Y₁).prop_of_iso ((k A).mapIso e₁.symm)
+        ((DbCoh Y₁).prop_of_iso ((k e₂).app A) (hp₂.1 A hA))
+        ((DbCoh Y₁).prop_of_iso ((k e₃).app A) (hp₃.1 A hA)))
+  · exact (Perf Y₁).prop_of_iso ((k e₁.symm).app A)
       (prop_spanTransform_sheafHomObj_of_distinguished f₁ f₂ hT _ (Perf Y₁)
-        ((Perf Y₁).prop_of_iso ((k A).mapIso e₂) (hp₂.2 A hA))
-        ((Perf Y₁).prop_of_iso ((k A).mapIso e₃) (hp₃.2 A hA)))
+        ((Perf Y₁).prop_of_iso ((k e₂).app A) (hp₂.2 A hA))
+        ((Perf Y₁).prop_of_iso ((k e₃).app A) (hp₃.2 A hA)))
 
 end Distinguished
 
@@ -190,8 +190,9 @@ theorem isRelPerfOver_properRightAdjointKernel_diagKernel
   obtain ⟨adj⟩ := nonempty_transform_adjunction f f hS' hf hf ⟨diagKernel f, hKq⟩ h.1 h.2.2 adjZ
   let e : qcTransform f f hS' hf hf ⟨diagKernel f, hKq⟩ ≅ 𝟭 _ :=
     ((Dqc Y).fullyFaithfulι.whiskeringRight _).preimageIso
-      (diagKernelTransformIso f hf ≪≫ (Functor.leftUnitor _).symm)
-  let r := Functor.isoWhiskerRight ((adj.ofNatIsoLeft e).rightAdjointUniq Adjunction.id) (Dqc Y).ι
+      (transformCompιIso _ _ _ _ _ ≪≫ diagKernelTransformIso f hf ≪≫ (Functor.leftUnitor _).symm)
+  let r := (transformCompιIso _ _ _ _ _).symm ≪≫
+    Functor.isoWhiskerRight ((adj.ofNatIsoLeft e).rightAdjointUniq Adjunction.id) (Dqc Y).ι
   exact isRelPerfOver_of_spanTransform_preserves f f hS' hf hf
     (dbCoh_rightAdjointKernel f f hS' hf hf ⟨diagKernel f, hKq⟩ h.1 h.2.2 adjZ)
     (fun A hA ↦ (DbCoh Y).prop_of_iso (r.app ⟨A, dbCoh_le_dqc _ hA⟩).symm hA)

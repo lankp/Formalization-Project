@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Final.Type
+public import Preliminaries.Topology.Noetherian.Defs
+public import Preliminaries.Topology.Noetherian.LocallyConnected
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsAlgebra

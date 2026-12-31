@@ -2,14 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraInverseImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Homology.Homotopy
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
 # Inverse image of a sheaf of graded algebras along a morphism of topoi
@@ -77,25 +117,25 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
 
 /-- Two morphisms of sheaves of sets with propositionally equal targets are heterogeneously
 equal as soon as they agree on sections heterogeneously. -/
-public lemma heq_sheafHom_of_sections {Z L R : Sheaf K (Type w')} (hLR : L = R)
+lemma heq_sheafHom_of_sections {Z L R : Sheaf K (Type w')} (hLR : L = R)
     (left : Z ⟶ L) (right : Z ⟶ R)
     (h : ∀ (V : Dᵒᵖ) (s : (sectionsFunctor K V).obj Z),
       HEq ((sectionsFunctor K V).map left s) ((sectionsFunctor K V).map right s)) :
     HEq left right := by
   subst hLR
-  refine heq_of_eq (hom_ext_sections fun V s => ?_)
+  refine heq_of_eq (hom_ext_sections fun V s ↦ ?_)
   exact eq_of_heq (h V s)
 
 /-- Equal morphisms of sheaves of sets act equally on sections, read through any functor to
 types. -/
-public lemma sheafHom_map_apply_congr {Z W : Sheaf K (Type w')} {left right : Z ⟶ W}
+lemma sheafHom_map_apply_congr {Z W : Sheaf K (Type w')} {left right : Z ⟶ W}
     (h : left = right) (P : Sheaf K (Type w') ⥤ Type t) (s : P.obj Z) :
     P.map left s = P.map right s := by
   rw [h]
 
 /-- A heterogeneous equality of morphisms of sheaves of sets is carried to sections by any
 functor to types. -/
-public lemma heq_map_of_heq_hom {Z L R : Sheaf K (Type w')} (hLR : L = R)
+lemma heq_map_of_heq_hom {Z L R : Sheaf K (Type w')} (hLR : L = R)
     {left : Z ⟶ L} {right : Z ⟶ R} (h : HEq left right)
     (P : Sheaf K (Type w') ⥤ Type t) (s : P.obj Z) :
     HEq (P.map left s) (P.map right s) := by
@@ -122,7 +162,7 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   {O : Sheaf K RingCat.{w'}}
 
 /-- The underlying sheaf of sets of a homogeneous piece. -/
-public noncomputable abbrev pieceSheaf (A : SheafOfModules.GradedAlgebra.{w', w'} O) (n : ℤ) :
+noncomputable abbrev pieceSheaf (A : SheafOfModules.GradedAlgebra.{w', w'} O) (n : ℤ) :
     Sheaf K (Type w') :=
   moduleSheaf O (A.piece n)
 
@@ -130,19 +170,19 @@ variable (A : SheafOfModules.GradedAlgebra.{w', w'} O)
 
 /-- Multiplication of homogeneous sections, as a morphism out of the product of the underlying
 sheaves of sets. -/
-public noncomputable def mulSheafHom (i j : ℤ) :
+noncomputable def mulSheafHom (i j : ℤ) :
     pieceSheaf A i ⨯ pieceSheaf A j ⟶ pieceSheaf A (i + j) :=
-  binaryOpHom (fun X x y => (A.mul i j).app X x y)
-    (fun g x y => (A.mul i j).naturality g x y)
+  binaryOpHom (fun X x y ↦ (A.mul i j).app X x y)
+    (fun g x y ↦ (A.mul i j).naturality g x y)
 
 /-- The unit of a sheaf of graded algebras, as a morphism out of the terminal sheaf of sets. -/
-public noncomputable def oneSheafHom :
+noncomputable def oneSheafHom :
     (⊤_ (Sheaf K (Type w'))) ⟶ pieceSheaf A 0 :=
-  constHom (fun X => A.one.eval X) (fun g => PresheafOfModules.sections_property A.one g)
+  constHom (fun X ↦ A.one.eval X) (fun g ↦ PresheafOfModules.sections_property A.one g)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- On sections, `mulSheafHom` is the multiplication of homogeneous sections. -/
-public lemma sections_mulSheafHom (i j : ℤ) (X : Dᵒᵖ)
+lemma sections_mulSheafHom (i j : ℤ) (X : Dᵒᵖ)
     (x : (sectionsFunctor K X).obj (pieceSheaf A i))
     (y : (sectionsFunctor K X).obj (pieceSheaf A j)) :
     (sectionsFunctor K X).map (mulSheafHom A i j) (Functor.prodObjMk x y) =
@@ -151,7 +191,7 @@ public lemma sections_mulSheafHom (i j : ℤ) (X : Dᵒᵖ)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- On sections, `oneSheafHom` is the unit section of the graded algebra. -/
-public lemma sections_oneSheafHom (X : Dᵒᵖ)
+lemma sections_oneSheafHom (X : Dᵒᵖ)
     (p : (sectionsFunctor K X).obj (⊤_ (Sheaf K (Type w')))) :
     (sectionsFunctor K X).map (oneSheafHom A) p = A.one.eval X :=
   sectionsFunctor_map_constHom _ _ X p
@@ -162,51 +202,51 @@ variable {Z : Sheaf K (Type w')}
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- Additivity of the multiplication in the first variable. -/
-public lemma mulSheafHom_add_left (i j : ℤ) (x y : Z ⟶ pieceSheaf A i)
+lemma mulSheafHom_add_left (i j : ℤ) (x y : Z ⟶ pieceSheaf A i)
     (z : Z ⟶ pieceSheaf A j) :
     prod.lift (prod.lift x y ≫ moduleAddHom O (A.piece i)) z ≫ mulSheafHom A i j =
       prod.lift (prod.lift x z ≫ mulSheafHom A i j) (prod.lift y z ≫ mulSheafHom A i j) ≫
         moduleAddHom O (A.piece (i + j)) := by
-  refine hom_ext_sections fun V s => ?_
+  refine hom_ext_sections fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply, sectionsFunctor_map_moduleAddHom]
   rw [sections_mulSheafHom, sections_mulSheafHom, sections_mulSheafHom]
-  exact (congrArg (fun φ : (A.piece j).val.obj V →+ (A.piece (i + j)).val.obj V =>
+  exact (congrArg (fun φ : (A.piece j).val.obj V →+ (A.piece (i + j)).val.obj V ↦
       φ ((sectionsFunctor K V).map z s))
     (map_add ((A.mul i j).app V) ((sectionsFunctor K V).map x s)
       ((sectionsFunctor K V).map y s))).trans (AddMonoidHom.add_apply _ _ _)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- Additivity of the multiplication in the second variable. -/
-public lemma mulSheafHom_add_right (i j : ℤ) (x : Z ⟶ pieceSheaf A i)
+lemma mulSheafHom_add_right (i j : ℤ) (x : Z ⟶ pieceSheaf A i)
     (y z : Z ⟶ pieceSheaf A j) :
     prod.lift x (prod.lift y z ≫ moduleAddHom O (A.piece j)) ≫ mulSheafHom A i j =
       prod.lift (prod.lift x y ≫ mulSheafHom A i j) (prod.lift x z ≫ mulSheafHom A i j) ≫
         moduleAddHom O (A.piece (i + j)) := by
-  refine hom_ext_sections fun V s => ?_
+  refine hom_ext_sections fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply, sectionsFunctor_map_moduleAddHom]
   rw [sections_mulSheafHom, sections_mulSheafHom, sections_mulSheafHom]
   exact map_add ((A.mul i j).app V ((sectionsFunctor K V).map x s))
     ((sectionsFunctor K V).map y s) ((sectionsFunctor K V).map z s)
 
 /-- Linearity of the multiplication in the first variable. -/
-public lemma mulSheafHom_smul_left (i j : ℤ) (r : Z ⟶ Sheaf.ringSheaf O)
+lemma mulSheafHom_smul_left (i j : ℤ) (r : Z ⟶ Sheaf.ringSheaf O)
     (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j) :
     prod.lift (prod.lift r x ≫ moduleSMulHom O (A.piece i)) y ≫ mulSheafHom A i j =
       prod.lift r (prod.lift x y ≫ mulSheafHom A i j) ≫
         moduleSMulHom O (A.piece (i + j)) := by
-  refine hom_ext_sections fun V s => ?_
+  refine hom_ext_sections fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply, sectionsFunctor_map_moduleSMulHom]
   rw [sections_mulSheafHom, sections_mulSheafHom]
   exact (A.mul i j).map_smul_left V ((sectionsFunctor K V).map r s)
     ((sectionsFunctor K V).map x s) ((sectionsFunctor K V).map y s)
 
 /-- Linearity of the multiplication in the second variable. -/
-public lemma mulSheafHom_smul_right (i j : ℤ) (r : Z ⟶ Sheaf.ringSheaf O)
+lemma mulSheafHom_smul_right (i j : ℤ) (r : Z ⟶ Sheaf.ringSheaf O)
     (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j) :
     prod.lift x (prod.lift r y ≫ moduleSMulHom O (A.piece j)) ≫ mulSheafHom A i j =
       prod.lift r (prod.lift x y ≫ mulSheafHom A i j) ≫
         moduleSMulHom O (A.piece (i + j)) := by
-  refine hom_ext_sections fun V s => ?_
+  refine hom_ext_sections fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply, sectionsFunctor_map_moduleSMulHom]
   rw [sections_mulSheafHom, sections_mulSheafHom]
   exact (A.mul i j).map_smul_right V ((sectionsFunctor K V).map r s)
@@ -214,30 +254,30 @@ public lemma mulSheafHom_smul_right (i j : ℤ) (r : Z ⟶ Sheaf.ringSheaf O)
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- Associativity of the multiplication. -/
-public lemma mulSheafHom_assoc (i j k : ℤ) (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j)
+lemma mulSheafHom_assoc (i j k : ℤ) (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j)
     (z : Z ⟶ pieceSheaf A k) :
     HEq (prod.lift (prod.lift x y ≫ mulSheafHom A i j) z ≫ mulSheafHom A (i + j) k)
       (prod.lift x (prod.lift y z ≫ mulSheafHom A j k) ≫ mulSheafHom A i (j + k)) := by
   refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (add_assoc i j k)) _ _
-    fun V s => ?_
+    fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply]
   rw [sections_mulSheafHom, sections_mulSheafHom, sections_mulSheafHom, sections_mulSheafHom]
   exact A.mul_assoc i j k V _ _ _
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- The unit is a left identity for the multiplication. -/
-public lemma mulSheafHom_one_mul (i : ℤ) (x : Z ⟶ pieceSheaf A i) :
+lemma mulSheafHom_one_mul (i : ℤ) (x : Z ⟶ pieceSheaf A i) :
     HEq (prod.lift (terminal.from Z ≫ oneSheafHom A) x ≫ mulSheafHom A 0 i) x := by
-  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (zero_add i)) _ _ fun V s => ?_
+  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (zero_add i)) _ _ fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply]
   rw [sections_mulSheafHom, sections_oneSheafHom]
   exact A.one_mul i V _
 
 omit [K.HasSheafCompose (forget RingCat.{w'})] in
 /-- The unit is a right identity for the multiplication. -/
-public lemma mulSheafHom_mul_one (i : ℤ) (x : Z ⟶ pieceSheaf A i) :
+lemma mulSheafHom_mul_one (i : ℤ) (x : Z ⟶ pieceSheaf A i) :
     HEq (prod.lift x (terminal.from Z ≫ oneSheafHom A) ≫ mulSheafHom A i 0) x := by
-  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (add_zero i)) _ _ fun V s => ?_
+  refine heq_sheafHom_of_sections (congrArg (pieceSheaf A) (add_zero i)) _ _ fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply]
   rw [sections_mulSheafHom, sections_oneSheafHom]
   exact A.mul_one i V _
@@ -252,12 +292,12 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
 
 /-- A homomorphism of sheaves of graded algebras commutes with the multiplication read on the
 underlying sheaves of sets. -/
-public lemma mulSheafHom_map (i j : ℤ) (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j) :
+lemma mulSheafHom_map (i j : ℤ) (x : Z ⟶ pieceSheaf A i) (y : Z ⟶ pieceSheaf A j) :
     (prod.lift x y ≫ mulSheafHom A i j) ≫
         (Sheaf.moduleSheafFunctor O).map (g.app (i + j)) =
       prod.lift (x ≫ (Sheaf.moduleSheafFunctor O).map (g.app i))
           (y ≫ (Sheaf.moduleSheafFunctor O).map (g.app j)) ≫ mulSheafHom B i j := by
-  refine hom_ext_sections fun V s => ?_
+  refine hom_ext_sections fun V s ↦ ?_
   simp only [Functor.map_comp_apply, Functor.map_lift_apply]
   rw [sections_mulSheafHom, sections_mulSheafHom]
   exact g.map_mul i j V _ _
@@ -278,21 +318,19 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (Φ : Sheaf K (Type w') ⥤ Sheaf J (Type w)) [PreservesFiniteProducts Φ]
   {O : Sheaf K RingCat.{w'}}
 
-/-- Sections over an object of the source site of the transport of a sheaf of sets. A pair of
-such sections for two sheaves is the same thing as one for their product, which is what lets
-the operations of a graded algebra be transported. -/
-public noncomputable def transportSections (X : Cᵒᵖ) : Sheaf K (Type w') ⥤ Type w :=
+/-- The sections over `X` of the image of a sheaf of sets under `Φ`. -/
+noncomputable def transportSections (X : Cᵒᵖ) : Sheaf K (Type w') ⥤ Type w :=
   Φ ⋙ sectionsFunctor J X
 
 /-- The sections functor of a transport preserves finite products, being the composite of two
 functors that do. -/
-public noncomputable instance transportSections_preservesFiniteProducts (X : Cᵒᵖ) :
+noncomputable instance transportSections_preservesFiniteProducts (X : Cᵒᵖ) :
     PreservesFiniteProducts (transportSections J Φ X) := by
   delta transportSections
   infer_instance
 
 /-- Restriction of sections of a transport, as a natural transformation. -/
-public noncomputable def transportRestrict {X Y : Cᵒᵖ} (g : X ⟶ Y) :
+noncomputable def transportRestrict {X Y : Cᵒᵖ} (g : X ⟶ Y) :
     transportSections J Φ X ⟶ transportSections J Φ Y :=
   Functor.whiskerLeft Φ (sectionsRestrict g)
 
@@ -300,14 +338,14 @@ variable (A : SheafOfModules.GradedAlgebra.{w', w'} O)
 
 /-- A transported homogeneous piece, as a sheaf of modules over the transported sheaf of
 rings. -/
-public noncomputable abbrev transportPiece (n : ℤ) :
+noncomputable abbrev transportPiece (n : ℤ) :
     SheafOfModules.{w} (pullbackRingSheaf J Φ O) :=
   pullbackModuleObj J Φ O (A.piece n)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- The addition of sections of a transported sheaf of modules is the transport of the addition
 of the original sheaf of modules. -/
-public lemma transportSections_add (n : ℤ) (X : Cᵒᵖ)
+lemma transportSections_add (n : ℤ) (X : Cᵒᵖ)
     (x y : (transportPiece J Φ A n).val.obj X) :
     (transportSections J Φ X).map (moduleAddHom O (A.piece n)) (Functor.prodObjMk x y) =
       x + y :=
@@ -317,7 +355,7 @@ public lemma transportSections_add (n : ℤ) (X : Cᵒᵖ)
 
 /-- The scalar multiplication of sections of a transported sheaf of modules is the transport of
 the scalar multiplication of the original sheaf of modules. -/
-public lemma transportSections_smul (n : ℤ) (X : Cᵒᵖ)
+lemma transportSections_smul (n : ℤ) (X : Cᵒᵖ)
     (r : (pullbackRingSheaf J Φ O).obj.obj X)
     (x : (transportPiece J Φ A n).val.obj X) :
     (transportSections J Φ X).map (moduleSMulHom O (A.piece n)) (Functor.prodObjMk r x) =
@@ -327,7 +365,7 @@ public lemma transportSections_smul (n : ℤ) (X : Cᵒᵖ)
       (pullbackModuleObj J Φ O (A.piece n)) X r x)
 
 /-- Multiplication of sections of the transported homogeneous pieces. -/
-public noncomputable def transportMulApp (i j : ℤ) (X : Cᵒᵖ)
+noncomputable def transportMulApp (i j : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j)) :
     (transportSections J Φ X).obj (pieceSheaf A (i + j)) :=
@@ -336,7 +374,7 @@ public noncomputable def transportMulApp (i j : ℤ) (X : Cᵒᵖ)
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication is additive in the first variable. -/
-public lemma transportMulApp_add_left (i j : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_add_left (i j : ℤ) (X : Cᵒᵖ)
     (x y : (transportSections J Φ X).obj (pieceSheaf A i))
     (z : (transportSections J Φ X).obj (pieceSheaf A j)) :
     transportMulApp J Φ A i j X
@@ -355,7 +393,7 @@ public lemma transportMulApp_add_left (i j : ℤ) (X : Cᵒᵖ)
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication is additive in the second variable. -/
-public lemma transportMulApp_add_right (i j : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_add_right (i j : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y z : (transportSections J Φ X).obj (pieceSheaf A j)) :
     transportMulApp J Φ A i j X x
@@ -373,7 +411,7 @@ public lemma transportMulApp_add_right (i j : ℤ) (X : Cᵒᵖ)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication is linear in the first variable. -/
-public lemma transportMulApp_smul_left (i j : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_smul_left (i j : ℤ) (X : Cᵒᵖ)
     (r : (transportSections J Φ X).obj (Sheaf.ringSheaf O))
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j)) :
@@ -391,7 +429,7 @@ public lemma transportMulApp_smul_left (i j : ℤ) (X : Cᵒᵖ)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication is linear in the second variable. -/
-public lemma transportMulApp_smul_right (i j : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_smul_right (i j : ℤ) (X : Cᵒᵖ)
     (r : (transportSections J Φ X).obj (Sheaf.ringSheaf O))
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j)) :
@@ -410,7 +448,7 @@ public lemma transportMulApp_smul_right (i j : ℤ) (X : Cᵒᵖ)
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication commutes with restriction of sections. -/
-public lemma transportMulApp_naturality (i j : ℤ) {X Y : Cᵒᵖ} (g : X ⟶ Y)
+lemma transportMulApp_naturality (i j : ℤ) {X Y : Cᵒᵖ} (g : X ⟶ Y)
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j)) :
     (transportRestrict J Φ g).app (pieceSheaf A (i + j))
@@ -423,14 +461,14 @@ public lemma transportMulApp_naturality (i j : ℤ) {X Y : Cᵒᵖ} (g : X ⟶ Y
 
 /-- The unit of the transported graded algebra, on sections over an object of the source
 site. -/
-public noncomputable def transportOneApp (X : Cᵒᵖ) :
+noncomputable def transportOneApp (X : Cᵒᵖ) :
     (transportSections J Φ X).obj (pieceSheaf A 0) :=
   (transportSections J Φ X).map (oneSheafHom A) default
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported unit commutes with restriction of sections. -/
-public lemma transportOneApp_naturality {X Y : Cᵒᵖ} (g : X ⟶ Y) :
+lemma transportOneApp_naturality {X Y : Cᵒᵖ} (g : X ⟶ Y) :
     (transportRestrict J Φ g).app (pieceSheaf A 0) (transportOneApp J Φ A X) =
       transportOneApp J Φ A Y := by
   rw [transportOneApp, transportOneApp,
@@ -440,7 +478,7 @@ public lemma transportOneApp_naturality {X Y : Cᵒᵖ} (g : X ⟶ Y) :
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported multiplication is associative. -/
-public lemma transportMulApp_assoc (i j k : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_assoc (i j k : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j))
     (z : (transportSections J Φ X).obj (pieceSheaf A k)) :
@@ -456,7 +494,7 @@ public lemma transportMulApp_assoc (i j k : ℤ) (X : Cᵒᵖ)
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported unit is a left identity for the transported multiplication. -/
-public lemma transportMulApp_one_mul (i : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_one_mul (i : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i)) :
     HEq (transportMulApp J Φ A 0 i X (transportOneApp J Φ A X) x) x := by
   refine heq_of_map_eq_of_heq_hom (congrArg (pieceSheaf A) (zero_add i))
@@ -468,7 +506,7 @@ public lemma transportMulApp_one_mul (i : ℤ) (X : Cᵒᵖ)
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported unit is a right identity for the transported multiplication. -/
-public lemma transportMulApp_mul_one (i : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_mul_one (i : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i)) :
     HEq (transportMulApp J Φ A i 0 X x (transportOneApp J Φ A X)) x := by
   refine heq_of_map_eq_of_heq_hom (congrArg (pieceSheaf A) (add_zero i))
@@ -481,41 +519,39 @@ public lemma transportMulApp_mul_one (i : ℤ) (X : Cᵒᵖ)
 
 /-- The transported multiplication in two fixed degrees, as a bilinear map of the transported
 homogeneous pieces. -/
-public noncomputable def transportMul (i j : ℤ) :
+noncomputable def transportMul (i j : ℤ) :
     SheafOfModules.BilinearMap (transportPiece J Φ A i) (transportPiece J Φ A j)
       (transportPiece J Φ A (i + j)) where
   app X := AddMonoidHom.mk'
-    (fun x => AddMonoidHom.mk' (fun y => transportMulApp J Φ A i j X x y)
-      (fun y z => ((congrArg (fun u => transportMulApp J Φ A i j X x u)
+    (fun x ↦ AddMonoidHom.mk' (fun y ↦ transportMulApp J Φ A i j X x y)
+      (fun y z ↦ ((congrArg (fun u ↦ transportMulApp J Φ A i j X x u)
             (transportSections_add J Φ A j X y z).symm).trans
           (transportMulApp_add_right J Φ A i j X x y z)).trans
         (transportSections_add J Φ A (i + j) X _ _)))
-    (fun x y => AddMonoidHom.ext fun z =>
-      ((congrArg (fun u => transportMulApp J Φ A i j X u z)
+    (fun x y ↦ AddMonoidHom.ext fun z ↦
+      ((congrArg (fun u ↦ transportMulApp J Φ A i j X u z)
             (transportSections_add J Φ A i X x y).symm).trans
           (transportMulApp_add_left J Φ A i j X x y z)).trans
         (transportSections_add J Φ A (i + j) X _ _))
   map_smul_left X r x y :=
-    ((congrArg (fun u => transportMulApp J Φ A i j X u y)
+    ((congrArg (fun u ↦ transportMulApp J Φ A i j X u y)
           (transportSections_smul J Φ A i X r x).symm).trans
         (transportMulApp_smul_left J Φ A i j X r x y)).trans
       (transportSections_smul J Φ A (i + j) X r _)
   map_smul_right X r x y :=
-    ((congrArg (fun u => transportMulApp J Φ A i j X x u)
+    ((congrArg (fun u ↦ transportMulApp J Φ A i j X x u)
           (transportSections_smul J Φ A j X r y).symm).trans
         (transportMulApp_smul_right J Φ A i j X r x y)).trans
       (transportSections_smul J Φ A (i + j) X r _)
   naturality g x y := transportMulApp_naturality J Φ A i j g x y
 
 /-- The unit of the transported graded algebra. -/
-public noncomputable def transportOne : (transportPiece J Φ A 0).sections :=
-  PresheafOfModules.sectionsMk (fun X => transportOneApp J Φ A X)
-    (fun {_ _} g => transportOneApp_naturality J Φ A g)
+noncomputable def transportOne : (transportPiece J Φ A 0).sections :=
+  PresheafOfModules.sectionsMk (fun X ↦ transportOneApp J Φ A X)
+    (fun {_ _} g ↦ transportOneApp_naturality J Φ A g)
 
-/-- **Transport of a sheaf of graded algebras.** The homogeneous pieces are the transports of
-the original homogeneous pieces, and the multiplication and unit are the transports of the
-original ones. -/
-public noncomputable def transportGradedAlgebra :
+/-- The image of a sheaf of graded algebras under a functor `Φ` that preserves finite products. -/
+noncomputable def transportGradedAlgebra :
     SheafOfModules.GradedAlgebra.{w, w} (pullbackRingSheaf J Φ O) where
   piece n := transportPiece J Φ A n
   mul i j := transportMul J Φ A i j
@@ -541,7 +577,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w'})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The transported degreewise morphisms preserve the transported multiplication. -/
-public lemma transportMulApp_map (i j : ℤ) (X : Cᵒᵖ)
+lemma transportMulApp_map (i j : ℤ) (X : Cᵒᵖ)
     (x : (transportSections J Φ X).obj (pieceSheaf A i))
     (y : (transportSections J Φ X).obj (pieceSheaf A j)) :
     (transportSections J Φ X).map ((Sheaf.moduleSheafFunctor O).map (g.app (i + j)))
@@ -556,22 +592,22 @@ public lemma transportMulApp_map (i j : ℤ) (X : Cᵒᵖ)
       (Functor.prodObjMk x y)
 
 /-- The transport of a homomorphism of sheaves of graded algebras. -/
-public noncomputable def transportHom :
+noncomputable def transportHom :
     transportGradedAlgebra J Φ A ⟶ transportGradedAlgebra J Φ B where
   app n := (pullbackModuleFunctor J Φ O).map (g.app n)
   map_mul i j X x y := transportMulApp_map J Φ g i j X x y
 
-/-- **Transport of sheaves of graded algebras, as a functor.** -/
-public noncomputable def transportGradedAlgebraFunctor :
+/-- `transportGradedAlgebra` as a functor. -/
+noncomputable def transportGradedAlgebraFunctor :
     SheafOfModules.GradedAlgebra.{w', w'} O ⥤
       SheafOfModules.GradedAlgebra.{w, w} (pullbackRingSheaf J Φ O) where
   obj A := transportGradedAlgebra J Φ A
   map g := transportHom J Φ g
   map_id A := by
-    refine SheafOfModules.GradedAlgebra.Hom.ext fun n => ?_
+    refine SheafOfModules.GradedAlgebra.Hom.ext fun n ↦ ?_
     exact (pullbackModuleFunctor J Φ O).map_id (A.piece n)
   map_comp g h := by
-    refine SheafOfModules.GradedAlgebra.Hom.ext fun n => ?_
+    refine SheafOfModules.GradedAlgebra.Hom.ext fun n ↦ ?_
     exact (pullbackModuleFunctor J Φ O).map_comp (g.app n) (h.app n)
 
 end TransportFunctor
@@ -588,19 +624,14 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
   (O : Sheaf K RingCat.{w'}) (A : SheafOfModules.GradedAlgebra.{w', w'} O)
 
-/-- **The inverse image of a sheaf of graded algebras** along a morphism of topoi, a sheaf of
-graded `f⁻¹O`-algebras. Its homogeneous pieces are the inverse images of the homogeneous pieces
-of the original graded algebra, and its multiplication and unit are the inverse images of the
-original ones. This is part (2) of Stacks 0FQX at the level of the underlying topoi, before
-extension of scalars along the structure map of a morphism of ringed topoi. -/
-public noncomputable def inverseImageGradedAlgebra :
+/-- The inverse image of a sheaf of graded algebras. -/
+noncomputable def inverseImageGradedAlgebra :
     SheafOfModules.GradedAlgebra.{w, w} (inverseImageRingSheaf f O) :=
   letI : PreservesFiniteLimits f.inverseImage := f.preservesFiniteLimits
   transportGradedAlgebra J f.inverseImage A
 
-/-- **The inverse image of sheaves of graded algebras, as a functor.** Its degreewise components
-are the inverse images of the degreewise components. -/
-public noncomputable def inverseImageGradedAlgebraFunctor :
+/-- The inverse image of sheaves of graded algebras, as a functor. -/
+noncomputable def inverseImageGradedAlgebraFunctor :
     SheafOfModules.GradedAlgebra.{w', w'} O ⥤
       SheafOfModules.GradedAlgebra.{w, w} (inverseImageRingSheaf f O) :=
   letI : PreservesFiniteLimits f.inverseImage := f.preservesFiniteLimits

@@ -2,88 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardGroup/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackInvertible.Basic
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Picard classes of pullbacks
-
-Let `φ : X ⟶ Y` be a morphism of schemes and let `L` be an invertible `𝒪_Y`-module. Then `φ^*L`
-is an invertible `𝒪_X`-module (Tag 0B8L), so it has a class in `Pic(X)`. This file records that
-class and the computation rules it obeys: it depends only on the isomorphism class of `L`, it is
-additive in `L` for the tensor product (Tag 01CD), it kills the structure sheaf, and it turns a
-composite of morphisms into an iterated pullback.
-
-Together these say that `L ↦ [φ^*L]` is the composite of a pullback homomorphism
-`Pic(Y) ⟶ Pic(X)` with the class map, but they are stated one at a time rather than through
-such a homomorphism. The homomorphism cannot be obtained here from the monoidal functoriality
-of `φ^*`: the monoidal structure on sheaves of modules that
-`DCAG.PullbackMonoidalSheaf.pullbackMonoidal` is stated for localises the unit comparison at
-`DCAG.SheafOfModules.sheafifyUnitIso`, whereas the one
-`DCAG.SheafPicardGroup.classMonoidHom` consumes localises it at `Iso.refl`, so the two have
-different unit objects and a `Functor.Monoidal` structure for one is not one for the other. The
-rules below mention no monoidal structure at all and so are free of that mismatch.
+# Inverse images in the Picard group
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.schemeTensor`: the tensor product sheaf on a scheme, in the spelling
-  the Picard group is stated at.
-* `DCAG.SheafOfModules.pullbackPicardClass`: the class in `Pic(X)` of the pullback along
-  `φ : X ⟶ Y` of an invertible `𝒪_Y`-module.
+* `DCAG.SheafOfModules.pullbackPicardClass`: the class of `φ^* L` in the Picard group of `X`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pullbackPicardClass_congr`: isomorphic modules have the same pullback
-  class.
-* `DCAG.SheafOfModules.pullbackPicardClass_comp`: the class for a composite `φ ≫ ψ` is the
-  class for `φ` of the pullback along `ψ`.
-* `DCAG.SheafOfModules.pullbackPicardClass_tensorSheaf`: the pullback class is additive for
-  the tensor product sheaf.
-* `DCAG.SheafOfModules.pullbackPicardClass_id`: the pullback class along the identity is the
-  Picard class.
-* `DCAG.SheafOfModules.pullbackPicardClass_unit`: the pullback class of the structure sheaf
-  vanishes.
-* `DCAG.SheafOfModules.picardClass_eq_neg_of_isTrivial_tensorSheaf` and
-  `DCAG.SheafOfModules.pullbackPicardClass_eq_neg_of_isTrivial_tensorSheaf`: two invertible
-  modules whose tensor product is trivial have opposite classes, and opposite pullback
-  classes.
-* `DCAG.SheafOfModules.exists_invertible_isTrivial_tensorSheaf`: an invertible module has an
-  invertible tensor inverse.
-* `DCAG.SheafOfModules.picardClass_schemeTensor₃`, `picardClass_schemeTensor₄`,
-  `pullbackPicardClass_schemeTensor₃` and `pullbackPicardClass_schemeTensor₄`: the class, and
-  the pullback class, of a three- or four-fold left-nested tensor product.
-* `DCAG.SheafOfModules.pullbackPicardClass_eq_zero_iff`: the pullback class vanishes exactly
-  when the pullback is trivial.
-
-## Implementation notes
-
-Invertibility is carried as an explicit argument, not as an instance. Instance search cannot
-supply it: the invertibility classes of the library are keyed on
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO`, while the sheaves produced by
-`RingedSpaceModuleAdjunction.modulePullback` live over `DCAG.RingedSpace.ringSheaf X`, and
-`structureSheafRing` is a plain `def`. The two are equal by `rfl`, but instance search runs at
-reducible transparency and so does not cross that boundary: `inferInstance` does not find
-`IsInvertible X.presheaf X.ringCatIsSheaf` for the unit module
-`SheafOfModules.unit (structureSheafRing X.toRingedSpace)` even though
-`DCAG.SheafOfModules.isInvertible_unit` is an instance, and likewise for the tensor product
-sheaf of two modules of that type. Elaboration of an explicit argument unfolds at default
-transparency and crosses it.
-
-Because the argument is a proof of a `Prop`, two spellings of it are definitionally equal, so
-no rewrite below is sensitive to which one is supplied; the hypothesis slots may be left as `_`
-in a `rw` and are solved by matching.
+* `DCAG.SheafOfModules.pullbackPicardClass_comp`: the class of `(φ ≫ ψ)^* L` is that of `φ^*(ψ^*
+  L)`.
+* `DCAG.SheafOfModules.pullbackPicardClass_tensorSheaf`: the class of `φ^*(L ⊗ N)` is the sum of
+  those of `φ^* L` and `φ^* N`.
+* `DCAG.SheafOfModules.exists_invertible_isTrivial_tensorSheaf`: an invertible module `L` has an
+  invertible module `N` such that `L ⊗ N` is trivial.
 
 ## References
 
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 * [Stacks Project, Tag 01CX](https://stacks.math.columbia.edu/tag/01CX)
-* [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
 * [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
 -/
 
@@ -95,8 +43,7 @@ universe u
 
 namespace DCAG.SheafOfModules
 
-/-- `M ⊗_{𝒪_X} N`, for sheaves of modules on a scheme, in the spelling the Picard group is
-stated at. -/
+/-- The tensor product of two modules on a scheme. -/
 noncomputable abbrev schemeTensor (X : Scheme.{u})
     (M N : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) :
     SheafOfModules.{u} (structureSheafRing X.toRingedSpace) :=
@@ -106,9 +53,7 @@ noncomputable abbrev schemeTensor (X : Scheme.{u})
 
 variable {X Y Z : Scheme.{u}}
 
-/-- **The class in `Pic(X)` of the pullback of an invertible `𝒪_Y`-module along `φ : X ⟶ Y`.**
-The pullback is invertible by Stacks Tag 0B8L. -/
-@[ega "0 5.4.8" "partial"]
+/-- The class of `φ^* L` in the Picard group of `X`. -/
 noncomputable def pullbackPicardClass (φ : X ⟶ Y)
     (L : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L) :
@@ -118,8 +63,7 @@ noncomputable def pullbackPicardClass (φ : X ⟶ Y)
     ((modulePullback φ.toLRSHom.toShHom).obj L)
     (DCAG.RingedSpace.modulePullback_isInvertible _ L)
 
-/-- The tensor product sheaf of two invertible modules on a scheme is invertible, Stacks
-Tag 01CT, with the invertibility hypotheses explicit. -/
+/-- The tensor product of two invertible modules is invertible. -/
 theorem isInvertible_schemeTensor (X : Scheme.{u})
     (M N : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf M)
@@ -129,8 +73,7 @@ theorem isInvertible_schemeTensor (X : Scheme.{u})
   have := hN
   DCAG.SheafOfModules.tensorProduct_isInvertible X.presheaf X.ringCatIsSheaf M N
 
-/-- The pullback class of `L` along `φ` is the Picard class of `φ^*L`, for any proof `h` that
-`φ^*L` is invertible. -/
+/-- The class `pullbackPicardClass` is the Picard class of `φ^* L`. -/
 theorem pullbackPicardClass_eq_picardClass (φ : X ⟶ Y)
     (L : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L)
@@ -141,7 +84,7 @@ theorem pullbackPicardClass_eq_picardClass (φ : X ⟶ Y)
         ((modulePullback φ.toLRSHom.toShHom).obj L) h :=
   rfl
 
-/-- **The pullback class vanishes exactly when the pullback is trivial.** -/
+/-- The class of `φ^* L` is zero if and only if `φ^* L` is trivial. -/
 theorem pullbackPicardClass_eq_zero_iff (φ : X ⟶ Y)
     (L : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L) :
@@ -150,7 +93,7 @@ theorem pullbackPicardClass_eq_zero_iff (φ : X ⟶ Y)
         ((modulePullback φ.toLRSHom.toShHom).obj L) :=
   DCAG.SheafOfModules.picardClass_eq_zero_iff X.presheaf X.ringCatIsSheaf _ _
 
-/-- **Isomorphic invertible modules have the same pullback class.** -/
+/-- Isomorphic modules have the same class. -/
 theorem pullbackPicardClass_congr (φ : X ⟶ Y)
     (L N : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L)
@@ -159,7 +102,7 @@ theorem pullbackPicardClass_congr (φ : X ⟶ Y)
   (X.picardClass_eq_iff _ _ _ _).mpr
     ⟨(modulePullback φ.toLRSHom.toShHom).mapIso e⟩
 
-/-- **The pullback class of a composite is the pullback class of the pullback.** -/
+/-- The class of `(φ ≫ ψ)^* L` is that of `φ^*(ψ^* L)`. -/
 theorem pullbackPicardClass_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z)
     (L : SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatIsSheaf L)
@@ -171,7 +114,7 @@ theorem pullbackPicardClass_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z)
     ⟨(RingedSpaceModuleAdjunction.modulePullbackComp φ.toLRSHom.toShHom
       ψ.toLRSHom.toShHom).app L⟩
 
-/-- **The pullback class along the identity is the Picard class.** -/
+/-- The class of `𝟙^* M` is that of `M`. -/
 theorem pullbackPicardClass_id (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf M) :
     pullbackPicardClass (𝟙 X) M hM =
@@ -179,7 +122,7 @@ theorem pullbackPicardClass_id (M : SheafOfModules.{u} (structureSheafRing X.toR
   (X.picardClass_eq_iff _ _ _ _).mpr
     ⟨(RingedSpaceModuleAdjunction.modulePullbackId X.toRingedSpace).app M⟩
 
-/-- **The pullback class of the structure sheaf vanishes.** -/
+/-- The class of `φ^* 𝒪` is zero. -/
 theorem pullbackPicardClass_unit (φ : X ⟶ Y)
     (h : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf
       (SheafOfModules.unit (structureSheafRing Y.toRingedSpace))) :
@@ -187,7 +130,7 @@ theorem pullbackPicardClass_unit (φ : X ⟶ Y)
   rw [pullbackPicardClass_eq_zero_iff]
   exact ⟨modulePullbackObjUnitIso φ.toLRSHom.toShHom⟩
 
-/-- **The pullback class is additive for the tensor product sheaf**, by Stacks Tag 01CD. -/
+/-- The class of `φ^*(L ⊗ N)` is the sum of those of `φ^* L` and `φ^* N`. -/
 theorem pullbackPicardClass_tensorSheaf (φ : X ⟶ Y)
     (L N : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L)
@@ -217,8 +160,7 @@ theorem pullbackPicardClass_tensorSheaf (φ : X ⟶ Y)
     DCAG.SheafOfModules.picardClass_tensorSheaf X.presheaf X.ringCatIsSheaf _ _ hpL hpN htens]
   exact (X.picardClass_eq_iff _ _ _ _).mpr ⟨e⟩
 
-/-- **If the tensor product of two invertible modules is trivial, their pullback classes are
-negatives of one another.** -/
+/-- If `L ⊗ N` is trivial, then the class of `φ^* N` is the negative of that of `φ^* L`. -/
 theorem pullbackPicardClass_eq_neg_of_isTrivial_tensorSheaf (φ : X ⟶ Y)
     (L N : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf L)
@@ -241,7 +183,7 @@ theorem pullbackPicardClass_eq_neg_of_isTrivial_tensorSheaf (φ : X ⟶ Y)
 Invertibility, Picard classes and pullback classes of the three- and four-fold left-nested
 tensor products. -/
 
-/-- A three-fold left-nested tensor product of invertible modules is invertible. -/
+/-- The tensor product of three invertible modules is invertible. -/
 theorem isInvertible_schemeTensor₃ (X : Scheme.{u})
     (M N P : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf M)
@@ -251,7 +193,7 @@ theorem isInvertible_schemeTensor₃ (X : Scheme.{u})
       (schemeTensor X (schemeTensor X M N) P) :=
   isInvertible_schemeTensor X _ P (isInvertible_schemeTensor X M N hM hN) hP
 
-/-- A four-fold left-nested tensor product of invertible modules is invertible. -/
+/-- The tensor product of four invertible modules is invertible. -/
 theorem isInvertible_schemeTensor₄ (X : Scheme.{u})
     (M N P Q : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf M)
@@ -262,7 +204,7 @@ theorem isInvertible_schemeTensor₄ (X : Scheme.{u})
       (schemeTensor X (schemeTensor X (schemeTensor X M N) P) Q) :=
   isInvertible_schemeTensor X _ Q (isInvertible_schemeTensor₃ X M N P hM hN hP) hQ
 
-/-- The pullback class of a tensor product is the sum of the pullback classes. -/
+/-- The statement of `pullbackPicardClass_tensorSheaf` without the hypothesis on `L ⊗ N`. -/
 theorem pullbackPicardClass_schemeTensor (φ : X ⟶ Y)
     (M N : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf M)
@@ -271,7 +213,8 @@ theorem pullbackPicardClass_schemeTensor (φ : X ⟶ Y)
       pullbackPicardClass φ M hM + pullbackPicardClass φ N hN :=
   pullbackPicardClass_tensorSheaf φ M N hM hN (isInvertible_schemeTensor Y M N hM hN)
 
-/-- The pullback class of a three-fold tensor product. -/
+/-- The class of the inverse image of a tensor product of three modules is the sum of the classes.
+-/
 theorem pullbackPicardClass_schemeTensor₃ (φ : X ⟶ Y)
     (M N P : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf M)
@@ -283,7 +226,7 @@ theorem pullbackPicardClass_schemeTensor₃ (φ : X ⟶ Y)
   by rw [pullbackPicardClass_schemeTensor φ _ P (isInvertible_schemeTensor Y M N hM hN) hP,
     pullbackPicardClass_schemeTensor φ M N hM hN]
 
-/-- The pullback class of a four-fold tensor product. -/
+/-- The class of the inverse image of a tensor product of four modules is the sum of the classes. -/
 theorem pullbackPicardClass_schemeTensor₄ (φ : X ⟶ Y)
     (M N P Q : SheafOfModules.{u} (structureSheafRing Y.toRingedSpace))
     (hM : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatIsSheaf M)
@@ -297,9 +240,7 @@ theorem pullbackPicardClass_schemeTensor₄ (φ : X ⟶ Y)
   by rw [pullbackPicardClass_schemeTensor φ _ Q (isInvertible_schemeTensor₃ Y M N P hM hN hP) hQ,
     pullbackPicardClass_schemeTensor₃ φ M N P hM hN hP]
 
-/-- **An invertible sheaf of modules on a scheme has an invertible tensor inverse**: a module
-`N`, itself invertible, whose tensor product with `L` is trivial. This is the existence half of
-Stacks Tag 0B8K together with the cancellation of an invertible factor. -/
+/-- An invertible module `L` has an invertible module `N` such that `L ⊗ N` is trivial. -/
 theorem exists_invertible_isTrivial_tensorSheaf
     (L : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatIsSheaf L) :
@@ -311,7 +252,7 @@ theorem exists_invertible_isTrivial_tensorSheaf
   refine ⟨N, ?_, ⟨e⟩⟩
   have h1 : DCAG.SheafOfModules.IsTrivial X.presheaf X.ringCatIsSheaf (schemeTensor X N L) :=
     ⟨DCAG.SheafOfModules.tensorSheafBraiding X.presheaf X.ringCatIsSheaf N L ≪≫ e⟩
-  exact DCAG.SheafOfModules.isInvertible_of_tensorSheaf_isInvertible X.presheaf
+  exact DCAG.SheafOfModules.isInvertible_of_tensor_isInvertible X.presheaf
     X.ringCatIsSheaf N L (DCAG.SheafOfModules.isInvertible_of_isTrivial h1)
 
 end DCAG.SheafOfModules

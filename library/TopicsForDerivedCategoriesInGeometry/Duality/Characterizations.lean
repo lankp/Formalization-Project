@@ -63,7 +63,7 @@ theorem upperTimesBaseChange_eq (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsQuasiSeparatedSpace Y)
     (hv : IsFlat B S hS v.hom) :
     upperTimesBaseChange sq hg hYqc hYqs hv =
-      quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hg.srcQc hg.srcQs
+      quasicoherentDerivedRightAdjointBaseChangeMap sq hg.srcQc hg.srcQs
         hg.tgtQs hYqc hYqs (torIndependent_of_isFlat_left v g hv).symm :=
   rfl
 
@@ -77,8 +77,8 @@ variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : 
 /-- A functor `F` inverts the base change morphism `Lu^* f^! E ⟶ f'^! Lv^* E` once it inverts the
 pullback, along the open immersion of the base change of `c`, of the base change map of the proper
 part of `c`. -/
-theorem isIso_map_shriekBaseChange_app (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1) (hvf : IsFlat B S hS v.hom)
+theorem isIso_map_shriekBaseChange_app (hXN : IsNoetherian B S hS X.1)
+    (hX'N : IsNoetherian B S hS X'.1) (hvf : IsFlat B S hS v.hom)
     (hp : IsQcqsHom c.p) {C : Type*} [Category* C]
     (F : (AlgebraicSpace.Dqc Y').FullSubcategory ⥤ C) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsIso (F.map ((pullQc (compactificationBaseChangeJ sq c)).map ((upperTimesBaseChange
@@ -98,7 +98,7 @@ section Tensor
 theorem chi_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f)
     (E G : (AlgebraicSpace.Dqc Y).FullSubcategory) :
     chi f hf E G =
-      quasicoherentDerivedCompareWithPullbackTensor B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
+      quasicoherentDerivedCompareWithPullbackTensor f hf.srcQc hf.srcQs hf.tgtQs
         E G :=
   rfl
 
@@ -130,8 +130,8 @@ end Tensor
 /-- `ρ_E` is an isomorphism once `Lj₁^* Li^*` of the base change map of `(u', p', p₃, j₂)` at
 `p₂^× E` is one: the other constituents of `ρ` are isomorphisms. -/
 theorem isIso_rhoOfIso_app {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X}
-    (D : RhoData f g) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hi : IsQcqsHom D.i)
+    (D : RhoData f g) (hXN : IsNoetherian B S hS X.1)
+    (hYN : IsNoetherian B S hS Y.1) (hi : IsQcqsHom D.i)
     (e : upperTimes D.i hi ≅ pullQc D.i) (hp₂ : IsQcqsHom D.c₂.p) (hp₃ : IsQcqsHom D.c₃.p)
     (hj₂ : IsFlat B S hS D.c₂.j.hom) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsIso ((pullQc D.c₁.j).map ((pullQc D.i).map

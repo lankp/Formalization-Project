@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
+public import Preliminaries.Categories.EqToHomAbsorption
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AdjoinHomogeneousCycles
 public import Preliminaries.MoreOnAlgebra.ComparisonCellFiltration
 

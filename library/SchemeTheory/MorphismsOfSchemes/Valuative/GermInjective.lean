@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Valuative/GermInjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,27 +13,11 @@ public import Mathlib.Topology.Irreducible
 public import Preliminaries.CommutativeAlgebra.Localization.AwayToAtPrime
 
 /-!
-# Germ injectivity on reduced schemes with finitely many components
+# Injectivity of germs on reduced schemes
 
-On a reduced scheme with only finitely many irreducible components, every point has an affine
-open neighbourhood on which the canonical germ map from sections to the local ring is
-injective. Mathlib supplies the same conclusion for integral schemes and for locally
-Noetherian schemes; this file covers the remaining case.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.isGermInjective_of_isReduced_of_finite_irreducibleComponents`
-  establishes `Scheme.IsGermInjective` for a reduced scheme with finitely many irreducible
-  components.
-
-## Implementation notes
-
-The affine case is reduced to the spectrum of the ring of global sections, where the
-injectivity of a localization away from an element is supplied by
-`exists_injective_localizationAwayToAtPrime_of_isReduced_finite_minimalPrimes`; the minimal
-primes are matched with the irreducible components of the spectrum. The general case follows
-by covering the scheme with affine opens, using that an open embedding cannot increase the
-number of irreducible components.
+* `AlgebraicGeometry.Scheme.isGermInjective_of_isReduced_of_finite_irreducibleComponents`: on a
+  reduced scheme with finitely many irreducible components, every point has an affine open
+  neighbourhood whose ring of sections injects into the local ring of the point.
 
 ## References
 
@@ -48,7 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An open embedding does not increase the number of irreducible components. -/
+/-- A space with an open embedding into a space with finitely many irreducible components has
+finitely many irreducible components. -/
 lemma finite_irreducibleComponents_of_isOpenEmbedding
     {Y Z : Type*} [TopologicalSpace Y] [TopologicalSpace Z]
     (f : Y → Z) (hf : Topology.IsOpenEmbedding f)
@@ -64,8 +49,7 @@ lemma finite_irreducibleComponents_of_isOpenEmbedding
   exact ⟨D, hD, (Set.Subset.antisymm hsub (hC.2 (preimage_mem_irreducibleComponents
     hD hf ⟨f y, hsub hy, y, rfl⟩).1 hsub)).symm⟩
 
-/-- The spectrum of a reduced ring whose spectrum has finitely many irreducible components is
-germ injective. -/
+/-- The spectrum of a reduced ring with finitely many irreducible components is germ injective. -/
 private lemma isGermInjective_Spec_of_isReduced_finite_irreducibleComponents
     (R : CommRingCat.{u}) [_root_.IsReduced R]
     (hR : (irreducibleComponents (PrimeSpectrum R)).Finite) :
@@ -88,7 +72,7 @@ private lemma isGermInjective_Spec_of_isReduced_finite_irreducibleComponents
   obtain ⟨⟨z, n, rfl⟩, hn⟩ := hxAway
   exact ⟨n, hn⟩
 
-/-- An affine reduced scheme with finitely many irreducible components is germ injective. -/
+/-- A reduced affine scheme with finitely many irreducible components is germ injective. -/
 private lemma isGermInjective_of_isAffine_isReduced_finite_irreducibleComponents
     (Y : Scheme.{u}) [IsAffine Y] [IsReduced Y]
     (hY : (irreducibleComponents Y).Finite) : Y.IsGermInjective := by
@@ -103,9 +87,8 @@ private lemma isGermInjective_of_isAffine_isReduced_finite_irreducibleComponents
   have : Y.IsGermInjectiveAt (Y.isoSpec.inv (Y.isoSpec.hom y)) := inferInstance
   simpa using this
 
-/-- A reduced scheme with only finitely many irreducible components is germ injective: every
-point has an affine open neighbourhood whose ring of sections injects into the local ring at
-that point. -/
+/-- A reduced scheme with finitely many irreducible components is germ injective: every point has an
+affine open neighbourhood whose ring of sections injects into the local ring of the point. -/
 lemma Scheme.isGermInjective_of_isReduced_of_finite_irreducibleComponents
     (X : Scheme.{u}) [IsReduced X]
     (hX : (irreducibleComponents X).Finite) : X.IsGermInjective :=

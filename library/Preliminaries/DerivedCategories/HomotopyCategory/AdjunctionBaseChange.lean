@@ -2,32 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomotopyCategory/AdjunctionBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Adjunction.BaseChangeSquare
-public import Preliminaries.DerivedCategories.HomotopyCategory.Adjunction
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
-
 public import Preliminaries.Categories.Adjunction.BaseChangeSquareMates
-/-!
-# The base change map of the adjunctions induced on homotopy categories
 
-Let `pf ⊣ qf` and `pf' ⊣ qf'` be adjunctions of additive functors between preadditive
-categories, and `eg : pg ⋙ pf' ≅ pc`, `ef : pf ⋙ pg' ≅ pc` isomorphisms identifying the two
-composites around a square.  The base change map `pg (qf K) ⟶ qf' (pg' K)` of
-`DCAG.CategoryTheory.BaseChange.map` can be formed degreewise on complexes, or on the
-homotopy categories from the adjunctions `CategoryTheory.Adjunction.mapHomotopyCategory`.  This
-file records that the second is the image of the first, so that it is invertible as soon as the
-base change map of the underlying functors is.
+/-!
+# Base change maps on homotopy categories
+
+Consider a square of additive functors with adjunctions `pf ⊣ qf` and `pf' ⊣ qf'` and with
+isomorphisms `pg ⋙ pf' ≅ pc` and `pf ⋙ pg' ≅ pc`. Its base change map `pg (qf M) ⟶ qf' (pg' M)` is
+defined for the functors themselves and for those that they induce on homotopy categories. On a
+complex, the second is the first in each degree.
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.map_mapHomotopyCategory_quotient_obj`: the base change map
-  on homotopy categories is the image of the degreewise one.
-* `DCAG.CategoryTheory.BaseChange.isIso_map_mapHomotopyCategory`: it is invertible when the
-  base change map of the underlying functors is invertible at every object.
+* `DCAG.CategoryTheory.BaseChange.map_mapHomotopyCategory_quotient_obj`: the comparison of the two
+  maps.
+* `DCAG.CategoryTheory.BaseChange.isIso_map_mapHomotopyCategory`: if the base change maps of the
+  functors are isomorphisms, so are those on homotopy categories.
 -/
 
 @[expose] public noncomputable section
@@ -45,9 +42,10 @@ variable {ι : Type*} (c : ComplexShape ι)
   [pc.Additive]
   (a : pf ⊣ qf) (a' : pf' ⊣ qf') (eg : pg ⋙ pf' ≅ pc) (ef : pf ⋙ pg' ≅ pc)
 
-/-- **The base change map on homotopy categories is the image of the degreewise one.** -/
+/-- The base change map on homotopy categories, at a complex, is the base change map of the functors
+in each degree. -/
 theorem map_mapHomotopyCategory_quotient_obj (K : HomologicalComplex VX c) :
-    map (a.mapHomotopyCategory c) (a'.mapHomotopyCategory c)
+    map (a.mapHomotopyCategoryAdjunction c) (a'.mapHomotopyCategoryAdjunction c)
         (Functor.mapHomotopyCategoryCompIso eg c) (Functor.mapHomotopyCategoryCompIso ef c)
         ((HomotopyCategory.quotient VX c).obj K) =
       (HomotopyCategory.quotient VY' c).map
@@ -73,73 +71,58 @@ variable {VY VX VY' VX' : Type*} [Category* VY] [Category* VX] [Category* VY'] [
   {pg : VY ⥤ VY'} {pg' : VX ⥤ VX'}
   [pf.Additive] [qf.Additive] [pf'.Additive] [qf'.Additive] [pg.Additive] [pg'.Additive]
 
-/-- The comparison for a composite followed by the image of an isomorphism is the comparison for
-the composite isomorphism. -/
-theorem mapHomotopyCategoryCompIso_trans {pc pc' : VY ⥤ VX'} [pc.Additive] [pc'.Additive]
-    (e : pg ⋙ pf' ≅ pc) (e' : pc ≅ pc') :
-    Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ) ≪≫
-        DCAG.Homology.mapHomotopyCategoryIso e' (ComplexShape.up ℤ) =
-      Functor.mapHomotopyCategoryCompIso (e ≪≫ e') (ComplexShape.up ℤ) := by
-  ext ⟨K⟩
-  refine ((HomotopyCategory.quotient VX' (ComplexShape.up ℤ)).map_comp _ _).symm.trans
-    (congrArg (HomotopyCategory.quotient VX' (ComplexShape.up ℤ)).map ?_)
-  ext n
-  simp
-
-/-- **Invertibility of the base change map on homotopy categories of `ℤ`-indexed complexes, at
-one complex**, for identifications of the composites around the square that are composition
-isomorphisms followed by transports in a family `P t` along `t₁ = t₂`: it is invertible at a
-complex `K` as soon as the base change map of the underlying functors is invertible at every term
-of `K`. -/
+/-- If the base change map of the functors is an isomorphism at each term of a complex `K`, then the
+base change map on homotopy categories is an isomorphism at `K`. The isomorphisms of the square are
+given as composites, one of them with the identification `P t₁ = P t₂` for `t₁ = t₂`. -/
 theorem isIso_map_mapHomotopyCategory_quotient_obj {T : Sort*} (P : T → (VY ⥤ VX'))
     [∀ t, (P t).Additive] {t₁ t₂ : T} (h : t₁ = t₂)
     {pcg pcf : VY ⥤ VX'} [pcg.Additive] [pcf.Additive] (a : pf ⊣ qf) (a' : pf' ⊣ qf')
     (eg₀ : pg ⋙ pf' ≅ pcg) (eg₁ : pcg ≅ P t₂) (ef₀ : pf ⋙ pg' ≅ pcf) (ef₁ : pcf ≅ P t₁)
     (K : CochainComplex VX ℤ)
     (hiso : ∀ n, IsIso (map a a' (eg₀ ≪≫ eg₁) ((ef₀ ≪≫ ef₁) ≪≫ eqToIso (congrArg P h)) (K.X n))) :
-    IsIso (map (a.mapHomotopyCategory (ComplexShape.up ℤ))
-      (a'.mapHomotopyCategory (ComplexShape.up ℤ))
+    IsIso (map (a.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ))
+      (a'.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ))
       (Functor.mapHomotopyCategoryCompIso eg₀ (ComplexShape.up ℤ) ≪≫
         DCAG.Homology.mapHomotopyCategoryIso eg₁ (ComplexShape.up ℤ))
       ((Functor.mapHomotopyCategoryCompIso ef₀ (ComplexShape.up ℤ) ≪≫
         DCAG.Homology.mapHomotopyCategoryIso ef₁ (ComplexShape.up ℤ)) ≪≫
-          eqToIso (congrArg (fun t => (P t).mapHomotopyCategory (ComplexShape.up ℤ)) h))
+          eqToIso (congrArg (fun t ↦ (P t).mapHomotopyCategory (ComplexShape.up ℤ)) h))
       ((HomotopyCategory.quotient VX (ComplexShape.up ℤ)).obj K)) := by
   subst h
   simp only [eqToIso_refl, Iso.trans_refl] at hiso ⊢
-  rw [mapHomotopyCategoryCompIso_trans, mapHomotopyCategoryCompIso_trans,
+  rw [DCAG.Homology.mapHomotopyCategoryCompIso_trans_mapHomotopyCategoryIso,
+    DCAG.Homology.mapHomotopyCategoryCompIso_trans_mapHomotopyCategoryIso,
     map_mapHomotopyCategory_quotient_obj]
   have : ∀ n, IsIso (((NatTrans.mapHomologicalComplex
       (twoSquare a a' (eg₀ ≪≫ eg₁) (ef₀ ≪≫ ef₁)) (ComplexShape.up ℤ)).app K).f n) :=
-    fun n => hiso n
+    fun n ↦ hiso n
   have : IsIso ((NatTrans.mapHomologicalComplex (twoSquare a a' (eg₀ ≪≫ eg₁) (ef₀ ≪≫ ef₁))
       (ComplexShape.up ℤ)).app K) :=
     HomologicalComplex.Hom.isIso_of_components _
   exact Functor.map_isIso _ _
 
-/-- **Invertibility of the base change map on homotopy categories of `ℤ`-indexed complexes**,
-for identifications of the composites around the square that are composition isomorphisms
-followed by transports in a family `P t` along `t₁ = t₂`: it is invertible at every object as
-soon as the base change map of the underlying functors is invertible at every object. -/
+/-- If the base change map of the functors is an isomorphism at every object, so is that on homotopy
+categories. The isomorphisms of the square are given as in
+`isIso_map_mapHomotopyCategory_quotient_obj`. -/
 theorem isIso_map_mapHomotopyCategory {T : Sort*} (P : T → (VY ⥤ VX')) [∀ t, (P t).Additive]
     {t₁ t₂ : T} (h : t₁ = t₂)
     {pcg pcf : VY ⥤ VX'} [pcg.Additive] [pcf.Additive] (a : pf ⊣ qf) (a' : pf' ⊣ qf')
     (eg₀ : pg ⋙ pf' ≅ pcg) (eg₁ : pcg ≅ P t₂) (ef₀ : pf ⋙ pg' ≅ pcf) (ef₁ : pcf ≅ P t₁)
     (hiso : ∀ M, IsIso (map a a' (eg₀ ≪≫ eg₁) ((ef₀ ≪≫ ef₁) ≪≫ eqToIso (congrArg P h)) M))
     (K : HomotopyCategory VX (ComplexShape.up ℤ)) :
-    IsIso (map (a.mapHomotopyCategory (ComplexShape.up ℤ))
-      (a'.mapHomotopyCategory (ComplexShape.up ℤ))
+    IsIso (map (a.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ))
+      (a'.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ))
       (Functor.mapHomotopyCategoryCompIso eg₀ (ComplexShape.up ℤ) ≪≫
         DCAG.Homology.mapHomotopyCategoryIso eg₁ (ComplexShape.up ℤ))
       ((Functor.mapHomotopyCategoryCompIso ef₀ (ComplexShape.up ℤ) ≪≫
         DCAG.Homology.mapHomotopyCategoryIso ef₁ (ComplexShape.up ℤ)) ≪≫
-          eqToIso (congrArg (fun t => (P t).mapHomotopyCategory (ComplexShape.up ℤ)) h)) K) := by
+          eqToIso (congrArg (fun t ↦ (P t).mapHomotopyCategory (ComplexShape.up ℤ)) h)) K) := by
   obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
   exact isIso_map_mapHomotopyCategory_quotient_obj P h a a' eg₀ eg₁ ef₀ ef₁ K
-    (fun n => hiso (K.X n))
+    (fun n ↦ hiso (K.X n))
 
 omit [pf.Additive] [pf'.Additive] in
-/-- The base change map of additive functors is invertible at a zero object. -/
+/-- The base change map of additive functors is an isomorphism at a zero object. -/
 theorem isIso_map_of_isZero [Limits.HasZeroObject VY'] {pc : VY ⥤ VX'} (a : pf ⊣ qf)
     (a' : pf' ⊣ qf') (eg : pg ⋙ pf' ≅ pc) (ef : pf ⋙ pg' ≅ pc) {M : VX} (hM : Limits.IsZero M) :
     IsIso (map a a' eg ef M) :=

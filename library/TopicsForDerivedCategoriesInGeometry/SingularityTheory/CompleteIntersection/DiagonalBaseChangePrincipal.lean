@@ -57,10 +57,12 @@ lemma shortExact_mulEnd_mkQ {d : B} (hd : d ∈ B⁰) :
     (ShortComplex.mk (mulEnd d) (ModuleCat.ofHom (Ideal.span {d}).mkQ)
       (mulEnd_comp_mkQ d)).ShortExact where
   exact := exact_mulEnd_mkQ d
-  mono_f := (ModuleCat.mono_iff_injective _).2 fun _ _ h ↦
-    (mul_cancel_left_mem_nonZeroDivisors hd).1 h
+  mono_f := (ModuleCat.mono_iff_injective _).2 fun x y h ↦
+    (mul_cancel_left_mem_nonZeroDivisors hd).1
+      ((mulEnd_apply d x).symm.trans (h.trans (mulEnd_apply d y)))
   epi_g := (ModuleCat.epi_iff_surjective _).2 (Submodule.mkQ_surjective _)
 
+open scoped ChangeOfRings in
 /-- Extension of scalars along `f` carries the multiplication by `d` to the multiplication by
 `f d`. -/
 lemma objSelfIso_hom_comp_mulEnd (f : B →+* S) (d : B) :
@@ -70,8 +72,12 @@ lemma objSelfIso_hom_comp_mulEnd (f : B →+* S) (d : B) :
   refine ExtendScalars.hom_ext fun (b : B) ↦ ?_
   have h₁ := ExtendScalars.objSelfIso_hom_tmul f 1 b
   have h₂ := ExtendScalars.objSelfIso_hom_tmul f 1 (d * b)
-  exact (congrArg (f d * ·) h₁).trans ((by rw [map_mul]; ring : f d * (1 * f b) =
-    1 * f (d * b)).trans h₂.symm)
+  have h₃ : (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] (mulEnd d b)) =
+      (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] (d * b)) :=
+    congrArg (fun x : B ↦ (RingHom.extendScalarsRingIso f).hom ((1 : S) ⊗ₜ[B, f] x))
+      (mulEnd_apply d b)
+  refine (congrArg (mulEnd (f d)).hom h₁).trans ((mulEnd_apply (f d) _).trans ?_)
+  exact (by rw [map_mul]; ring : f d * (1 * f b) = 1 * f (d * b)).trans (h₂.symm.trans h₃.symm)
 
 end ModuleCat
 
@@ -184,9 +190,9 @@ lemma extensionTensorMap_quotientXSqExtension (k : Type u) [Field k] :
   refine (map_sub (extensionTensorMap (quotientXSqExtension k)) _ _).trans ?_
   exact congrArg₂ (· - ·)
     ((extensionTensorMap_tmul (quotientXSqExtension k) _ _).trans
-      (congrArg (quotientXSqRoot k ⊗ₜ[k] ·) (map_one (algebraMap k[X] _))))
+      (congrArg₂ (· ⊗ₜ[k] ·) (quotientXSqRoot_eq k).symm (map_one (algebraMap k[X] _))))
     ((extensionTensorMap_tmul (quotientXSqExtension k) _ _).trans
-      (congrArg (· ⊗ₜ[k] quotientXSqRoot k) (map_one (algebraMap k[X] _))))
+      (congrArg₂ (· ⊗ₜ[k] ·) (map_one (algebraMap k[X] _)) (quotientXSqRoot_eq k).symm))
 
 /-- **Remark 4.3** (`rmk:bar_notation`), the example.  For `A = k[t]` and `R = k[t] / (t²)` over a
 field `k`, and `S = R ⊗[k] R`, the object $\mathcal T_{R/A}$ is isomorphic in `D(S)` to the complex
@@ -228,7 +234,7 @@ theorem exists_algEquiv_tensor_quotientXSq (k : Type u) [Field k] :
         e (Ideal.Quotient.mk _ (MvPolynomial.X 1)) = 1 ⊗ₜ[k] Ideal.Quotient.mk _ Polynomial.X := by
   have h : idealPair ((Polynomial.X : k[X]) ^ 2) (Polynomial.X ^ 2) = Ideal.span
       {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) ^ 2, MvPolynomial.X 1 ^ 2} := by
-    simp [idealPair]
+    simp [idealPair_eq]
   rw [← h]
   exact ⟨quotientTensorQuotientEquiv _ _, quotientTensorQuotientEquiv_X_zero _ _,
     quotientTensorQuotientEquiv_X_one _ _⟩

@@ -82,7 +82,6 @@ open DCAG.AlgebraicSpace DCAG.Duality DCAG.IntegralTransform
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -122,10 +121,10 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
     (hT₁ : TorIndependent Y.2 X'.2 X.2 f.hom g₁.hom)
     (hT₂ : TorIndependent Y.2 X'.2 X.2 f.hom g₂.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (h₁ : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq₁ hYqc hYqs
+    (h₁ : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq₁ hYqc hYqs
       hXqs hX'qc hX'qs
       hT₁).app E)) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq₂ hYqc hYqs hXqs
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq₂ hYqc hYqs hXqs
       hX'qc hX'qs
       hT₂).app E) := by
   subst hu hg
@@ -148,16 +147,16 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz
     (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
     (hT' : TorIndependent Y'.2 X''.2 X'.2 f'.hom t.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hYqc hYqs hXqs
+    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq hYqc hYqs hXqs
       hX'qc hX'qs
       hT).app E))
-    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq' hY'qc hY'qs
+    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq' hY'qc hY'qs
       hX'qs hX''qc
       hX''qs hT').app ((quasicoherentDerivedModulePullback g).obj E))) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal (sq'.paste_horiz sq)
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap (sq'.paste_horiz sq)
       hYqc hYqs hXqs
       hX''qc hX''qs (torIndependent_rectangle_horizontal sq hT hT')).app E) := by
-  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal B.contains_terminal sq sq' hYqc hYqs
+  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal sq sq' hYqc hYqs
     hXqs hY'qc
     hY'qs hX'qc hX'qs hX''qc hX''qs hT hT' E]
   exact IsIso.comp_isIso'
@@ -186,23 +185,23 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz
     (hT' : TorIndependent Y'.2 X''.2 X'.2 f'.hom t.hom)
     (ht'f : IsFlat B S hS t'.hom) (ht's : IsSurjective B S hS t'.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal
+    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap
       (sq'.paste_horiz sq) hYqc hYqs
       hXqs hX''qc hX''qs (torIndependent_rectangle_horizontal sq hT hT')).app E))
-    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq' hY'qc hY'qs
+    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq' hY'qc hY'qs
       hX'qs hX''qc
       hX''qs hT').app ((quasicoherentDerivedModulePullback g).obj E))) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hYqc hYqs hXqs
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq hYqc hYqs hXqs
       hX'qc hX'qs
       hT).app E) := by
-  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal B.contains_terminal sq sq' hYqc hYqs
+  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal sq sq' hYqc hYqs
     hXqs hY'qc
     hY'qs hX'qc hX'qs hX''qc hX''qs hT hT' E] at h
   have h1 := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _
     (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso t' g').app _).inv)) h
   have h2 := @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (IsIso.comp_isIso' h'
     (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso t g).app E).hom)) h1
-  let φ := (quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq hYqc hYqs hXqs
+  let φ := (quasicoherentDerivedRightAdjointBaseChangeMap sq hYqc hYqs hXqs
     hX'qc hX'qs
     hT).app E
   have hφ : IsIso ((pull t').map φ.hom) :=
@@ -210,11 +209,10 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz
   have : IsIso ((ObjectProperty.ι _).map φ) :=
     DCAG.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'f ht's
       φ.hom
-      (by exact ((quasicoherentDerivedRightAdjoint B.contains_terminal f hYqc hYqs hXqs ⋙
+      (by exact ((quasicoherentDerivedRightAdjoint f hYqc hYqs hXqs ⋙
         quasicoherentDerivedModulePullback g').obj E).property)
       (by exact ((quasicoherentDerivedModulePullback g ⋙ quasicoherentDerivedRightAdjoint
-        B.contains_terminal f'
-        hY'qc hY'qs hX'qs).obj E).property) hφ
+        f' hY'qc hY'qs hX'qs).obj E).property) hφ
   exact isIso_of_reflects_iso φ (ObjectProperty.ι _)
 
 /-- **Upper shriek base change along a flat morphism** (GL26 Lemma 2.23, `lem:neeman188`, for `f`
@@ -222,12 +220,12 @@ proper, flat and of finite presentation): in a fibered square of Noetherian alge
 `g` flat, `β_{f,g}(E)` is invertible for every `E ∈ D_qc(X)`. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
-    {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1) (hf : IsProper B S hS f.hom)
+    {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g) (hXN : IsNoetherian B S hS X.1)
+    (hX'N : IsNoetherian B S hS X'.1) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hg : IsFlat B S hS g.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq
       (isNoetherianSpace_of_isProperHom f hXN hf).1
       (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) :=
@@ -245,12 +243,12 @@ presentation `r : W ⟶ X'` by an affine scheme, `β_{b,r ≫ a}(E)` is invertib
 change of `r`. -/
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace
     {X Y X' Y' : AlgebraicSpaces B S hS} {b : Y ⟶ X} {a : X' ⟶ X} {b' : Y' ⟶ X'}
-    {a' : Y' ⟶ Y} (sq : IsPullback a' b' b a) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hXaff : IsAffineSpace B S hS X.1) (hX'N : IsNoetherian B S hS B.contains_terminal X'.1)
+    {a' : Y' ⟶ Y} (sq : IsPullback a' b' b a) (hXN : IsNoetherian B S hS X.1)
+    (hXaff : IsAffineSpace B S hS X.1) (hX'N : IsNoetherian B S hS X'.1)
     (hb : IsProper B S hS b.hom) (hbfl : IsFlat B S hS b.hom)
     (hbfp : IsFinitePresentation B S hS b.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq
       (isNoetherianSpace_of_isProperHom b hXN hb).1
       (isNoetherianSpace_of_isProperHom b hXN hb).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left b a hbfl)).app E) := by
@@ -270,7 +268,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_i
     hYN.2.1 hXN.2.1 hY'N.1 hY'N.2.1 hX'N.1 hX'N.2.1 hWN.1 hWN.2.1 _
     (torIndependent_of_isFlat_left b' r hb'fl) (isFlatHom_of_isPullback sqW.flip hrfl)
     (isSurjective_of_isPullback B S hS sqW.flip hrsurj) E
-    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat B.contains_terminal
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat
       (sqW.paste_horiz sq) hb
       hbfl hbfp hXaff (isAffineSpace_yoneda B S hS _ hWaff) E)
     (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat sqW hX'N hWN
@@ -284,14 +282,14 @@ the squares over `s` (GL26 Lemma 2.23, `lem:neeman188`) and over `a`
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_comp_of_isEtale
     {X Y U V V' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {s : U ⟶ X} {a : V ⟶ U} {b' : V' ⟶ V}
     {w : V' ⟶ Y} (sq : IsPullback w b' f (a ≫ s)) (hXN :
-      IsNoetherian B S hS B.contains_terminal X.1)
-    (hUN : IsNoetherian B S hS B.contains_terminal U.1) (hVN :
-      IsNoetherian B S hS B.contains_terminal V.1)
+      IsNoetherian B S hS X.1)
+    (hUN : IsNoetherian B S hS U.1) (hVN :
+      IsNoetherian B S hS V.1)
     (hUaff : IsAffineSpace B S hS U.1) (hs : IsEtale B S hS s.hom)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq
       (isNoetherianSpace_of_isProperHom f hXN hf).1
       (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hVN.1 hVN.2.1 (torIndependent_of_isFlat_left f (a ≫ s) hfl)).app E) := by
@@ -330,12 +328,12 @@ of upper shriek functors is that of Stacks 0E5D for `f^×`. -/
 @[paper GL26 "lem:base_change_relative_formula"]
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y X' Y' :
     AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
-    {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1) (hf : IsProper B S hS f.hom)
+    {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g) (hXN : IsNoetherian B S hS X.1)
+    (hX'N : IsNoetherian B S hS X'.1) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq
       (isNoetherianSpace_of_isProperHom f hXN hf).1
       (isNoetherianSpace_of_isProperHom f hXN hf).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) := by

@@ -2,23 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Localization/AtPrimeQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.Ideal
 
 /-!
-# Localizing at a prime commutes with passing to a quotient
-
-If `Bq` is the localization of `B` at a prime `𝔫`, and `𝔮` is a prime of `B ⧸ J` contracting to
-`𝔫`, then `Bq ⧸ J Bq` is the localization of `B ⧸ J` at `𝔮`.
+# Localization at a prime and quotients
 
 ## Main results
 
-* `isLocalization_atPrime_quotient`: the quotient of the localization at a prime `𝔫` is the
-  localization of the quotient at a prime lying over `𝔫`.
+* `isLocalization_atPrime_quotient`: let `Bq` be the localization of `B` at a prime `𝔫`, and `𝔮` a
+  prime of `B ⧸ J` over `𝔫`. Then `Bq ⧸ J Bq` is the localization of `B ⧸ J` at `𝔮`.
 -/
 
 @[expose] public section

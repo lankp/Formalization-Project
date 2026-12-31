@@ -5,9 +5,13 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SymmetricAlgebraSheafQuasicoherence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AlgebraSheafRingSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SymmetricAlgebraPieceQuasicoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.CompactGeneration
 public import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
 
 /-!
 # The standard `t`-structure on `D_{qc,S}(X)` (LP26, remark before Definition 5.3)
@@ -89,9 +93,6 @@ theorem hasInducedTStructure_inverseImage (t : TStructure C) (P : ObjectProperty
   exact ⟨(key n (n + 1) rfl).1, (key (n - 1) n (by lia)).2⟩
 
 end General
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify

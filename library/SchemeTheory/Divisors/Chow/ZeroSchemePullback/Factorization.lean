@@ -2,15 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/ZeroSchemePullback/Factorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineSpace
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackGlobalSections
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
+public import SchemeTheory.CohomologyOfSchemes.Variety.EulerChar.BaseChange
 public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSectionsEqualizer.GlobalSections
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSchemePullback.LocalEquation
-public import SchemeTheory.ChowHomologyAndChernClasses.ZeroSchemeBaseChange.PullbackSections
-public import Preliminaries.Topology.OpensMapFinal
-import SchemeTheory.Divisors.ZeroSchemeFactorization
+public import SchemeTheory.Divisors.IdealOfClosedSubscheme.Basic
+public import SchemeTheory.Divisors.ZeroSchemeFactorization
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
 
 /-!
 # Factorization through the zero scheme of a section
@@ -21,8 +28,9 @@ is the universal property of `Z(s)` as the zero locus of `s`.
 
 ## Main results
 
-* `DCAG.Divisors.pullbackSection_eq_zero_iff_factorsThrough_zeroScheme` — the pulled-back
-  section vanishes if and only if the morphism factors through the zero scheme.
+* `DCAG.Divisors.pullbackSection_eq_zero_iff_factorsThrough_zeroScheme`: a global section `s` of an
+  invertible module `L` on `X` vanishes after pullback along `f : Y ⟶ X` if and only if `f` factors
+  through the zero scheme of `s`
 
 ## References
 
@@ -44,7 +52,7 @@ namespace DCAG.Divisors
 /-- Trivializing affine opens of an invertible module are cofinal: every point of every open has
 a trivializing affine neighbourhood inside that open. -/
 private theorem exists_affine_frame_subset (X : Scheme.{u}) (L : X.Modules)
-    [h : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+    [h : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (x : X) (V : X.Opens) (hx : x ∈ V) :
     ∃ (U : X.affineOpens)
       (_eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1)),
@@ -108,8 +116,7 @@ public theorem pullbackGlobalSections_naturality {X Y : Scheme.{u}}
 pullback `f^# s` in the ordinary sense. -/
 public theorem pullbackGlobalSections_unit_appTop {X Y : Scheme.{u}}
     (f : X ⟶ Y) (s : Γ(Y, ⊤))
-    [(SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint]
-    [(TopologicalSpace.Opens.map f.base).Final] :
+    [(SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint] :
     ((SheafOfModules.pullbackObjUnitToUnit f.toRingCatSheafHom).val.app (Opposite.op ⊤))
         (pullbackGlobalSections f (SheafOfModules.unit Y.ringCatSheaf) s) =
       f.app (⊤ : Y.Opens) s := by
@@ -139,17 +146,13 @@ public theorem pullbackGlobalSections_unit_appTop {X Y : Scheme.{u}}
     congrArg (fun z => (η.val.app (Opposite.op ⊤)) z)
       (ConcreteCategory.congr_hom
         (pullbackGlobalSections_eq_unit f (SheafOfModules.unit Y.ringCatSheaf)) s)
-  refine hbridge.trans ?_
-  convert h' using 1
-  simp [adj, η, ModuleCat.Hom.hom, ConcreteCategory.hom]
-  rfl
+  exact hbridge.trans h'
 
 /-- For a trivialized module, the comparison map `f^* 𝒪_Y ⟶ 𝒪_X` carries the pullback of a
 section to the pullback of the function representing it. -/
 public theorem pullbackGlobalSections_frame_appTop {X Y : Scheme.{u}}
     (f : X ⟶ Y) (M : Y.Modules) (e : M ≅ SheafOfModules.unit Y.ringCatSheaf) (s : Γ(M, ⊤))
-    [(SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint]
-    [(TopologicalSpace.Opens.map f.base).Final] :
+    [(SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint] :
     ((SheafOfModules.pullbackObjUnitToUnit f.toRingCatSheafHom).val.app
           (Opposite.op (f ⁻¹ᵁ (⊤ : Y.Opens))))
         (((Scheme.Modules.pullback f).map e.hom).app (f ⁻¹ᵁ (⊤ : Y.Opens))
@@ -188,7 +191,6 @@ private theorem pullbackGlobalSections_eq_zero_iff_frame_appTop
     {X Y : Scheme.{u}} (f : X ⟶ Y) (M : Y.Modules)
     (e : M ≅ SheafOfModules.unit Y.ringCatSheaf) (s : Γ(M, ⊤))
     [(SheafOfModules.pushforward f.toRingCatSheafHom).IsRightAdjoint]
-    [(TopologicalSpace.Opens.map f.base).Final]
     [IsIso (SheafOfModules.pullbackObjUnitToUnit f.toRingCatSheafHom)] :
     pullbackGlobalSections f M s = 0 ↔ f.app (⊤ : Y.Opens) (e.hom.app ⊤ s) = 0 := by
   have h := pullbackGlobalSections_frame_appTop f M e s
@@ -315,7 +317,8 @@ private theorem pullbackGlobalSections_local_frame_iff
     (ConcreteCategory.bijective_of_isIso
       (Y.presheaf.map (eqToHom (image_morphismRestrict_preimage f U ⊤)).op)).injective
 
-/-- Vanishing of the restriction of a section to an open depends only on that open. -/
+/-- For equal opens `U` and `V`, a global section vanishes on `U` if and only if it vanishes on `V`.
+-/
 private theorem restriction_eq_zero_congr {X : Scheme.{u}} (M : X.Modules)
     {U V : X.Opens} (hUV : U = V) (s : Γ(M, ⊤)) :
     M.presheaf.map (homOfLE (show U ≤ ⊤ from le_top)).op s = 0 ↔
@@ -327,7 +330,7 @@ private theorem restriction_eq_zero_congr {X : Scheme.{u}} (M : X.Modules)
 when the ideal of the zero scheme on `U` is carried to zero by `f`. -/
 private theorem pullbackGlobalSections_local_ideal_iff
     {X Y : Scheme.{u}} (f : Y ⟶ X) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (U : X.affineOpens)
     (e : L.restrict U.1.ι ≅ SheafOfModules.unit U.1.toScheme.ringCatSheaf) :
     ((Scheme.Modules.pullback f).obj L).presheaf.map
@@ -349,8 +352,8 @@ private theorem pullbackGlobalSections_local_ideal_iff
   exact (restriction_eq_zero_congr ((Scheme.Modules.pullback f).obj L)
     (Scheme.Opens.ι_image_top (f ⁻¹ᵁ U.1)).symm (pullbackGlobalSections f L s)).trans h
 
-/-- An ideal sheaf is contained in the kernel of a morphism as soon as that holds locally on the
-source: the sections of the structure sheaf of the source glue. -/
+/-- An ideal sheaf is contained in the kernel of a morphism as soon as every point has, inside each
+affine neighbourhood, an affine neighbourhood on which this holds. -/
 private theorem ideal_le_ker_of_locally
     {X Y : Scheme.{u}} (f : Y ⟶ X) (I : X.IdealSheafData)
     (h : ∀ (W : X.affineOpens) (x : X), x ∈ W.1 →
@@ -383,7 +386,7 @@ private theorem ideal_le_ker_of_locally
 @[stacks 02OR "factorization"]
 theorem pullbackSection_eq_zero_iff_factorsThrough_zeroScheme
     (X : Scheme.{u}) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) {Y : Scheme.{u}} (f : Y ⟶ X) :
     pullbackGlobalSections f L s = 0 ↔
       ∃ g : Y ⟶ (_root_.DCAG.Divisors.zeroScheme X L s).subscheme,

@@ -2,19 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedPushforwardReflectsIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensorIso
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 
 /-!
 # The derived direct image to an affine source reflects isomorphisms of `D_QCoh`
 
-Let `g : Y' ⟶ Y` be a morphism of algebraic spaces with `Y'` affine.  The derived direct image
-`Rg_*` reflects isomorphisms between objects of `D_QCoh(𝒪_{Y'})`: the cone `C` of a morphism
-inverted by `Rg_*` has `Rg_*C = 0`, so `Hom(𝒪_{Y'}[n], C) = Hom(Lg^*𝒪_Y[n], C) = Hom(𝒪_Y[n], Rg_*C)`
-vanishes for every `n`, and `𝒪_{Y'}` is a weak generator of `D_QCoh(𝒪_{Y'})`.
+Let `g : Y' ⟶ Y` be a morphism of algebraic spaces with `Y'` affine. The derived direct image `Rg_*`
+reflects isomorphisms between objects of `D_QCoh(𝒪_{Y'})`.
 
 ## Main results
 
@@ -28,8 +32,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -54,7 +56,7 @@ theorem isIso_of_isIso_derivedModulePushforward_map (g : Y' ⟶ Y)
   have hRT := R.map_distinguished _ hT
   have hRZ : IsZero (R.obj Z) :=
     (Triangle.isZero₃_iff_isIso₁ _ hRT).2 h
-  have hzero : ∀ (q : ℤ) (k : structureDerived Y' ⟶ Z⟦q⟧), k = 0 := fun q k => by
+  have hzero : ∀ (q : ℤ) (k : structureDerived Y' ⟶ Z⟦q⟧), k = 0 := fun q k ↦ by
     let adj := smallEtaleDerivedModuleAdjunction B S hS g
     let e : (smallEtaleDerivedModulePullback B S hS g).obj (structureDerived Y) ≅
         structureDerived Y' :=
@@ -73,7 +75,7 @@ theorem isIso_of_isIso_derivedModulePushforward_map (g : Y' ⟶ Y)
   have hTa : IsAffineChart B S hS Y'.1 (chartOfIso B S hS T₀ i) := hT₀
   have hZ0 : IsZero Z :=
     isZero_of_forall_homFromUnit_eq_zero (X := Y'.1) (hX := Y'.2) _ hTt hTa Z hZ
-      fun q k => hzero q k
+      fun q k ↦ hzero q k
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 hZ0
 
 end AlgebraicGeometry.Space

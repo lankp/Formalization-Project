@@ -2,62 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBifunctorCompare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TensorBifunctorIso
+public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
 public import Preliminaries.MoreOnAlgebra.TensorBifunctorIsoGeneral
 
 /-!
-# Any two derived tensor products of [stacks 068I] agree as bifunctors
+# Uniqueness of the derived tensor product
 
-A derived tensor product on `D(R)` in the sense of [stacks 068I] is recorded by
-`CochainComplex.DerivedTensor.DerivedTensorProductGeneral`: a bifunctor on the derived category
-together with a comparison with the ordinary total tensor product of K-flat representatives,
-natural in both representatives, and exactness in each variable.
-
-Any two such data are isomorphic as functors `D(R) ⥤ D(R) ⥤ D(R)`, naturally in both variables at
-once. In particular the canonical derived tensor product over `R` itself and the
-universe-polymorphic one at the ring's own module universe agree as bifunctors; the latter is
-built over `ULift R` and transported along the scalar equivalence, so it is **not**
-`CochainComplex.DerivedTensor.DerivedTensorProduct.toGeneral` of the former.
+A derived tensor product on `D(R)` is a bifunctor that is exact in each variable, together with a
+natural isomorphism with the total tensor product on K-flat complexes. Any two of them are
+isomorphic as bifunctors.
 
 ## Main results
 
-* `Dualizing.uniqueDerivedTensorGeneralNatIso` — **the uniqueness statement**: any two derived
-  tensor products of [stacks 068I] at one universe are isomorphic as bifunctors.
-* `Dualizing.derivedHomAdjunctionTensorNatIsoCompare` — the consequence: the tensor of
-  `DCAG.DerivedHom.derivedHomAdjunction`, the same-universe model of [stacks 0A63], and
-  the tensor of `DCAG.DerivedHom.derivedHomAdjunctionOverRing` at the ring's own module
-  universe agree as bifunctors on the product category.
-
-## Implementation notes
-
-Both data carry a K-flat comparison with the *same* target, the localization of the ordinary
-total tensor product, and both comparisons are natural in chain maps between K-flat complexes.
-So the two bifunctors are canonically identified on K-flat pairs, by
-`Dualizing.kFlatGeneralCompare`, and the identification descends one variable at a time with
-`ModuleSystemRlimTensor.natTransOfResolutions`, exactly as in
-`Preliminaries.MoreOnAlgebra.TensorBifunctorIso`: that instrument
-descends in a single variable and its target category is arbitrary, so the second pass is run
-with the target taken to be the functor category `D(R) ⥤ D(R)`.
-
-Working with transformations rather than isomorphisms throughout is what keeps the component
-formula `ModuleSystemRlimTensor.natTransOfResolutions_app` available, which is what exhibits
-every component as a composite of isomorphisms.
-
-Stating the comparison for two arbitrary data of [stacks 068I], rather than for the two canonical
-ones, is what keeps the K-flatness hypotheses and the comparison targets *syntactically* the same
-on both sides.  At the ring's own module universe the universe-polymorphic K-flatness predicate
-`CochainComplex.DerivedTensor.IsKFlat` and the comparison target
-`CochainComplex.DerivedTensor.tensorComplex` agree with the one-universe
-`CochainComplex.KFlat` and `K ⊗ L` only up to an unfolding that `rw` and `simp` do not perform,
-so a comparison written directly between
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct` and
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProductGeneral` elaborates but cannot be
-rewritten in.  The instantiation is done once, at the end, through
-`CochainComplex.DerivedTensor.DerivedTensorProduct.toGeneral`.
+* `Dualizing.uniqueDerivedTensorGeneralNatIso`: any two derived tensor products are isomorphic
+* `Dualizing.derivedHomAdjunctionTensorNatIsoCompare`: the derived tensor products of the two
+  tensor-Hom adjunctions, over `R` and over its lift to a larger universe, are isomorphic
 
 ## References
 
@@ -80,14 +44,11 @@ namespace Dualizing
 
 variable {R : Type u} [CommRing R]
 
-/-- The universe-polymorphic K-flatness of [stacks 068I] as a predicate on cochain complexes,
-spelled once so that every appeal to the descent lemmas of `ModuleSystemRlimTensor` uses the same
-resolving class. -/
+/-- The K-flat complexes. It is an abbreviation, since it is a predicate of the library. -/
 private abbrev isKFlatProp (R : Type u) [CommRing R] :
-    CochainComplex (ModuleCat.{u} R) ℤ → Prop := fun L => IsKFlat.{u, u} L
+    CochainComplex (ModuleCat.{u} R) ℤ → Prop := fun L ↦ IsKFlat.{u, u} L
 
-/-- Every cochain complex of `R`-modules has a K-flat resolution: [stacks 06Y4], in the shape the
-descent lemmas of `ModuleSystemRlimTensor` ask for. -/
+/-- Every complex has a K-flat resolution. -/
 private lemma exists_isKFlat (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     ∃ (L : CochainComplex (ModuleCat.{u} R) ℤ) (s : L ⟶ M), isKFlatProp R L ∧ QuasiIso s := by
   obtain ⟨K, f, hK, -, hf, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u} M
@@ -95,16 +56,15 @@ private lemma exists_isKFlat (M : CochainComplex (ModuleCat.{u} R) ℤ) :
 
 variable (T₁ T₂ : DerivedTensorProductGeneral.{u, u} R)
 
-/-- On a pair of K-flat complexes both derived tensor products are computed by the ordinary total
-tensor product, so they agree there. -/
+/-- Two derived tensor products agree on K-flat complexes. -/
 noncomputable def kFlatGeneralCompare (K L : CochainComplex (ModuleCat.{u} R) ℤ)
     (hK : IsKFlat.{u, u} K) (hL : IsKFlat.{u, u} L) :
     (T₁.tensor.obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ≅
       (T₂.tensor.obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) :=
   T₁.comparison K L hK hL ≪≫ (T₂.comparison K L hK hL).symm
 
-/-- Two isomorphisms into a common target, each natural against the same map `m`, compose to an
-isomorphism `X ≅ Y` natural against the two source maps. -/
+/-- If two isomorphisms to a common target are natural, then so is the isomorphism of their sources.
+-/
 private lemma comp_symm_hom_naturality {C : Type*} [Category C] {X X' Y Y' Z Z' : C}
     (c₁ : X ≅ Z) (c₁' : X' ≅ Z') (c₂ : Y ≅ Z) (c₂' : Y' ≅ Z') (a : X ⟶ X') (b : Y ⟶ Y')
     (m : Z ⟶ Z') (hc : a ≫ c₁'.hom = c₁.hom ≫ m) (hg : b ≫ c₂'.hom = c₂.hom ≫ m) :
@@ -114,7 +74,7 @@ private lemma comp_symm_hom_naturality {C : Type*} [Category C] {X X' Y Y' Z Z' 
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [hg, Iso.inv_hom_id_assoc, hc]
 
-/-- The K-flat comparison of two derived tensor products is natural in the first variable. -/
+/-- The isomorphism on K-flat complexes is natural in the first factor. -/
 @[reassoc]
 private lemma kFlatGeneralCompare_naturality_left
     {K K' : CochainComplex (ModuleCat.{u} R) ℤ} (L : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -129,7 +89,7 @@ private lemma kFlatGeneralCompare_naturality_left
   simp only [CategoryTheory.Functor.map_id, Category.id_comp] at hc hg
   exact comp_symm_hom_naturality _ _ _ _ _ _ _ hc hg
 
-/-- The K-flat comparison of two derived tensor products is natural in the second variable. -/
+/-- The isomorphism on K-flat complexes is natural in the second factor. -/
 @[reassoc]
 private lemma kFlatGeneralCompare_naturality_right
     (K : CochainComplex (ModuleCat.{u} R) ℤ) {L L' : CochainComplex (ModuleCat.{u} R) ℤ}
@@ -144,17 +104,16 @@ private lemma kFlatGeneralCompare_naturality_right
   simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at hc hg
   exact comp_symm_hom_naturality _ _ _ _ _ _ _ hc hg
 
-/-- The comparison in the second variable, descended from K-flat complexes to all of `D(R)`, with
-the first variable a K-flat complex. -/
+/-- The transformation of the two derived tensor products with a K-flat first factor `K`. -/
 private noncomputable def generalNatTransRight (K : CochainComplex (ModuleCat.{u} R) ℤ)
     (hK : IsKFlat.{u, u} K) :
     T₁.tensor.obj (DerivedCategory.Q.obj K) ⟶ T₂.tensor.obj (DerivedCategory.Q.obj K) :=
   natTransOfResolutions (isKFlatProp R) exists_isKFlat
     (T₁.tensor.obj (DerivedCategory.Q.obj K)) (T₂.tensor.obj (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatGeneralCompare T₁ T₂ K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatGeneralCompare_naturality_right T₁ T₂ K g hK hL hL')
+    (fun L hL ↦ (kFlatGeneralCompare T₁ T₂ K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatGeneralCompare_naturality_right T₁ T₂ K g hK hL hL')
 
-/-- The component formula for the second-variable descent. -/
+/-- The value of the transformation on an object, through a K-flat resolution. -/
 private lemma generalNatTransRight_app (K : CochainComplex (ModuleCat.{u} R) ℤ)
     (hK : IsKFlat.{u, u} K) (X : DerivedCategory (ModuleCat.{u} R)) :
     (generalNatTransRight T₁ T₂ K hK).app X =
@@ -166,24 +125,22 @@ private lemma generalNatTransRight_app (K : CochainComplex (ModuleCat.{u} R) ℤ
           (resolutionIso (isKFlatProp R) exists_isKFlat X).hom :=
   natTransOfResolutions_app (isKFlatProp R) exists_isKFlat
     (T₁.tensor.obj (DerivedCategory.Q.obj K)) (T₂.tensor.obj (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatGeneralCompare T₁ T₂ K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatGeneralCompare_naturality_right T₁ T₂ K g hK hL hL') X
+    (fun L hL ↦ (kFlatGeneralCompare T₁ T₂ K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatGeneralCompare_naturality_right T₁ T₂ K g hK hL hL') X
 
-/-- Every component of the second-variable descent is an isomorphism. -/
+/-- The transformation with a K-flat first factor is an isomorphism on each object. -/
 private instance generalNatTransRight_app_isIso (K : CochainComplex (ModuleCat.{u} R) ℤ)
     (hK : IsKFlat.{u, u} K) (X : DerivedCategory (ModuleCat.{u} R)) :
     IsIso ((generalNatTransRight T₁ T₂ K hK).app X) := by
   rw [generalNatTransRight_app]
   infer_instance
 
-/-- The second-variable descent is an isomorphism of functors. -/
+/-- The transformation with a K-flat first factor is an isomorphism. -/
 private instance generalNatTransRight_isIso (K : CochainComplex (ModuleCat.{u} R) ℤ)
     (hK : IsKFlat.{u, u} K) : IsIso (generalNatTransRight T₁ T₂ K hK) :=
   NatIso.isIso_of_isIso_app _
 
-/-- The second-variable descents are natural in chain maps between K-flat first complexes:
-checked componentwise, where the resolution isomorphism of the component cancels and leaves the
-first-variable K-flat naturality. -/
+/-- The transformation with a K-flat first factor is natural in this factor. -/
 @[reassoc]
 private lemma generalNatTransRight_naturality {K K' : CochainComplex (ModuleCat.{u} R) ℤ}
     (f : K ⟶ K') (hK : IsKFlat.{u, u} K) (hK' : IsKFlat.{u, u} K') :
@@ -198,14 +155,13 @@ private lemma generalNatTransRight_naturality {K K' : CochainComplex (ModuleCat.
     (resolutionComplex_prop (isKFlatProp R) exists_isKFlat X)]
   rw [← NatTrans.naturality]
 
-/-- The comparison of the two derived tensor products, descended in the first variable too: a
-morphism of bifunctors. -/
+/-- The transformation of the two derived tensor products. -/
 private noncomputable def generalNatTrans : T₁.tensor ⟶ T₂.tensor :=
   natTransOfResolutions (isKFlatProp R) exists_isKFlat T₁.tensor T₂.tensor
-    (fun K hK => generalNatTransRight T₁ T₂ K hK)
-    (fun _K _K' hK hK' f => generalNatTransRight_naturality T₁ T₂ f hK hK')
+    (fun K hK ↦ generalNatTransRight T₁ T₂ K hK)
+    (fun _K _K' hK hK' f ↦ generalNatTransRight_naturality T₁ T₂ f hK hK')
 
-/-- The component formula for the first-variable descent. -/
+/-- The value of the transformation on a first factor, through a K-flat resolution. -/
 private lemma generalNatTrans_app (X : DerivedCategory (ModuleCat.{u} R)) :
     (generalNatTrans T₁ T₂).app X =
       T₁.tensor.map (resolutionIso (isKFlatProp R) exists_isKFlat X).inv ≫
@@ -213,47 +169,33 @@ private lemma generalNatTrans_app (X : DerivedCategory (ModuleCat.{u} R)) :
           (resolutionComplex_prop (isKFlatProp R) exists_isKFlat X) ≫
         T₂.tensor.map (resolutionIso (isKFlatProp R) exists_isKFlat X).hom :=
   natTransOfResolutions_app (isKFlatProp R) exists_isKFlat T₁.tensor T₂.tensor
-    (fun K hK => generalNatTransRight T₁ T₂ K hK)
-    (fun _K _K' hK hK' f => generalNatTransRight_naturality T₁ T₂ f hK hK') X
+    (fun K hK ↦ generalNatTransRight T₁ T₂ K hK)
+    (fun _K _K' hK hK' f ↦ generalNatTransRight_naturality T₁ T₂ f hK hK') X
 
-/-- Every component of the first-variable descent is an isomorphism of functors. -/
+/-- The transformation is an isomorphism for each first factor. -/
 private instance generalNatTrans_app_isIso (X : DerivedCategory (ModuleCat.{u} R)) :
     IsIso ((generalNatTrans T₁ T₂).app X) := by
   rw [generalNatTrans_app]
   infer_instance
 
-/-- The first-variable descent is an isomorphism. -/
+/-- The transformation of the two derived tensor products is an isomorphism. -/
 private instance generalNatTrans_isIso : IsIso (generalNatTrans T₁ T₂) :=
   NatIso.isIso_of_isIso_app _
 
-/-- **Any two derived tensor products of [stacks 068I] agree as bifunctors on `D(R)`.**
-`DCAG.Duality.derivedTensorGeneralCompare` and `Dualizing.derivedTensorGeneralObjIso` identify
-them object by object, from chosen K-flat resolutions.  This is the bifunctorial upgrade: one
-isomorphism of functors `D(R) ⥤ D(R) ⥤ D(R)`, hence natural in both variables simultaneously.
-Its value on a pair of K-flat complexes is `Dualizing.kFlatGeneralCompare`, the composite of the
-two data's own K-flat comparisons. -/
+/-- Any two derived tensor products on `D(R)` are isomorphic as bifunctors. -/
 @[no_expose] noncomputable def uniqueDerivedTensorGeneralNatIso : T₁.tensor ≅ T₂.tensor :=
   asIso (generalNatTrans T₁ T₂)
 
-/-- The canonical derived tensor product over `R` and the universe-polymorphic one at the ring's
-own module universe agree as bifunctors.  The second is transported along the scalar equivalence
-from the derived tensor product over `ULift R`, so this is an instance of
-`Dualizing.uniqueDerivedTensorGeneralNatIso` and not a definitional identity. -/
+/-- The canonical derived tensor product over `R` is isomorphic to the one built over the lift of
+`R` to a larger universe. -/
 @[no_expose] noncomputable def canonicalDerivedTensorGeneralNatIso (R : Type u) [CommRing R] :
     (canonicalDerivedTensorProduct R).tensor ≅
       (canonicalDerivedTensorProductGeneral.{u, u} R).tensor :=
   uniqueDerivedTensorGeneralNatIso (canonicalDerivedTensorProduct R).toGeneral
     (canonicalDerivedTensorProductGeneral.{u, u} R)
 
-/-- **The two spellings of the derived tensor product of [stacks 0A63] at one universe agree as
-bifunctors.**  The tensor of `DCAG.DerivedHom.derivedHomAdjunction`, the same-universe
-model, and the tensor of `DCAG.DerivedHom.derivedHomAdjunctionOverRing` at the ring's own
-module universe are isomorphic as functors on the product category `D(R) × D(R)`.
-
-The two are connected to the two canonical derived tensor products of [stacks 068I] by
-`Dualizing.derivedHomAdjunctionTensorNatIso` and
-`Dualizing.derivedHomAdjunctionTensorNatIsoGeneral`, each natural in both variables, and those
-two canonical data are identified by `Dualizing.canonicalDerivedTensorGeneralNatIso`. -/
+/-- The derived tensor products of the two tensor-Hom adjunctions, over `R` and over its lift to a
+larger universe, are isomorphic as bifunctors. -/
 @[no_expose] noncomputable def derivedHomAdjunctionTensorNatIsoCompare (R : Type u)
     [CommRing R] :
     (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor ≅
@@ -263,5 +205,3 @@ two canonical data are identified by `Dualizing.canonicalDerivedTensorGeneralNat
     derivedHomAdjunctionTensorNatIsoGeneral.{u, u} R
 
 end Dualizing
-
-end

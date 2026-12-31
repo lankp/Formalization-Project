@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Descent.FlatBaseChange
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.DimensionOfExact
 public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
 public import SchemeTheory.Varieties.EulerCharAdditivity.Basic

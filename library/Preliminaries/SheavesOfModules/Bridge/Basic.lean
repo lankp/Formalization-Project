@@ -2,65 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Bridge/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Pushforward of modules along a closed immersion of ringed spaces is fully faithful
+# Direct images of modules along closed immersions of ringed spaces
 
-Let `i : Z ⟶ X` be a morphism of ringed spaces whose underlying continuous map is a closed
-embedding and whose comorphism of structure sheaves `i^♯ : 𝒪_X ⟶ i_* 𝒪_Z` is surjective as a
-morphism of sheaves. This file proves that `i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` is fully faithful.
-This is the full-faithfulness assertion of Stacks Tag 08KS.
+A closed immersion of ringed spaces is a closed embedding whose homomorphism `𝒪_X ⟶ i_* 𝒪_Z` is
+locally surjective.
 
 ## Main results
 
-* `DCAG.ClosedImmersionPushforward.modulePushforward_fullyFaithful`: **Stacks 08KS**, full
-  faithfulness of
-  `RingedSpaceModuleAdjunction.modulePushforward i`, as a `Nonempty`-truncated
-  `CategoryTheory.Functor.FullyFaithful`.
-* `DCAG.ClosedImmersionPushforward.modulePushforward_full` and
-  `DCAG.ClosedImmersionPushforward.modulePushforward_faithful`:
-  the two halves, as the typeclasses the category-theoretic API consumes.
-
-## Implementation notes
-
-Fullness factors into two independent steps, matching the two hypotheses.
-
-Faithfulness and the *presheaf-level* fullness come from the closed embedding alone: the
-underlying presheaf of abelian groups of `i_* F` is the presheaf pushforward of that of `F`
-(Mathlib's `PresheafOfModules.pushforwardCompToPresheaf` is `Iso.refl`), and presheaf
-pushforward along an inducing map is fully faithful
-(`ClosedImmersionSheaves.presheafPushforwardFullyFaithful`). So an `𝒪_X`-linear map between
-pushforwards has a unique additive preimage, and the only thing to check is that the preimage
-is `𝒪_Z`-linear. That is checked open by open, using
-`Topology.IsInducing.map_functorObj` to realize an arbitrary open of `Z` as the preimage of an
-open of `X`, where linearity is the hypothesis.
-
-Surjectivity of `i^♯` enters only to turn an `𝒪_X`-linear morphism between pushforwards into
-an `i_*𝒪_Z`-linear one, via `PresheafOfModules.restrictHomEquivOfIsLocallySurjective`; this is
-where the sheaf condition on the target is used.
-
-The statement is deliberately phrased with the closed-embedding and local-surjectivity
-hypotheses as explicit arguments on a bare morphism of ringed spaces rather than bundled into
-a structure, so that it applies to a closed immersion of schemes with no transport: see
-`library/Preliminaries/SheavesOfModules/Bridge/SchemeBridge.lean`.
-
-`Functor.FullyFaithful` carries a choice of inverse on every hom-set, so its existence is
-propositionally truncated with `Nonempty`; the two instance-shaped corollaries are what
-callers actually use.
+* `DCAG.ClosedImmersionPushforward.modulePushforward_fullyFaithful`: the direct image of modules
+  along a closed immersion of ringed spaces is fully faithful.
+* `DCAG.ClosedImmersionPushforward.modulePushforward_full`: the direct image of modules along a
+  closed immersion of ringed spaces is full.
+* `DCAG.ClosedImmersionPushforward.modulePushforward_faithful`: the direct image of modules along a
+  closed immersion of ringed spaces is faithful.
 
 ## References
 
 * [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
-* [Stacks Project, Tag 00AE](https://stacks.math.columbia.edu/tag/00AE)
 -/
 
 @[expose] public section
@@ -72,12 +39,8 @@ universe u
 
 namespace DCAG.ClosedImmersionPushforward
 
-/-- For an inducing continuous map, a morphism of presheaves of modules between pushforwards
-has an `𝒪_Z`-linear preimage.
-
-The additive preimage exists because presheaf pushforward along an inducing map is fully
-faithful. Linearity over an arbitrary open `W` of `Z` is read off from linearity over
-`IsInducing.functor.obj W`, whose preimage is `W` on the nose. -/
+/-- If `i` induces the topology of `Z`, then the direct image of presheaves of modules, over the
+direct image of the rings, is full. -/
 private lemma pushforward₀_full_of_isInducing
     {X Z : TopCat.{u}} (i : Z ⟶ X)
     (hi : Topology.IsInducing (ConcreteCategory.hom i))
@@ -97,7 +60,7 @@ private lemma pushforward₀_full_of_isInducing
       (m : M.obj (op ((Opens.map i).obj U))) :
       hAb.app _ (r • m) = r • hAb.app _ m := by
     have hraw : hAb.app (op ((Opens.map i).obj U)) = gAb.app (op U) :=
-      congrArg (fun t => t.app (op U)) hh
+      congrArg (fun t ↦ t.app (op U)) hh
     rw [hraw]
     exact (g.app (op U)).hom.map_smul r m
   let h : M ⟶ N := PresheafOfModules.homMk hAb (by
@@ -111,20 +74,17 @@ private lemma pushforward₀_full_of_isInducing
 
 variable {Z X : RingedSpace.{u, u}} (i : Z ⟶ X)
 
-/-- Surjectivity of the comorphism of structure sheaves, in the form
-`CategoryTheory.SheafOfModules.restrictScalars` consumes: local surjectivity of the
-`RingCat`-valued `RingedSpaceModuleAdjunction.structureSheafHom`. -/
+/-- If the homomorphism of structure sheaves is locally surjective, then so is the one of the
+sheaves of rings. -/
 private lemma isLocallySurjective_structureSheafHom
     (hs : TopCat.Presheaf.IsLocallySurjective i.hom.c) :
     Presheaf.IsLocallySurjective (Opens.grothendieckTopology X.carrier)
       (structureSheafHom i).hom := by
   change Presheaf.IsLocallySurjective _
     (whiskerRight i.hom.c (forget₂ CommRingCat RingCat))
-  exact ⟨fun s => hs.imageSieve_mem s⟩
+  exact ⟨fun s ↦ hs.imageSieve_mem s⟩
 
-/-- **Stacks Project, Tag 08KS.** Pushforward of sheaves of modules along a morphism of ringed
-spaces whose underlying continuous map is a closed embedding and whose comorphism of structure
-sheaves is surjective is fully faithful. -/
+/-- The direct image of modules along a closed immersion of ringed spaces is fully faithful. -/
 @[stacks 08KS "full_faithfulness"]
 theorem modulePushforward_fullyFaithful
     (hi : Topology.IsClosedEmbedding i.hom.base)
@@ -155,12 +115,11 @@ theorem modulePushforward_fullyFaithful
     apply (PresheafOfModules.toPresheaf _).map_injective
     apply (ClosedImmersionSheaves.presheafPushforwardFullyFaithful
       (C := AddCommGrpCat.{u}) hi.isInducing).map_injective
-    exact congrArg (fun k : F.obj M ⟶ F.obj N =>
+    exact congrArg (fun k : F.obj M ⟶ F.obj N ↦
       (PresheafOfModules.toPresheaf _).map k.val) h⟩
   exact ⟨Functor.FullyFaithful.ofFullyFaithful F⟩
 
-/-- **Stacks Project, Tag 08KS.** Pushforward of sheaves of modules along a closed immersion of
-ringed spaces is full. -/
+/-- The direct image of modules along a closed immersion of ringed spaces is full. -/
 @[stacks 08KS "full_faithfulness"]
 theorem modulePushforward_full
     (hi : Topology.IsClosedEmbedding i.hom.base)
@@ -168,8 +127,7 @@ theorem modulePushforward_full
     (modulePushforward i).Full :=
   (Classical.choice (modulePushforward_fullyFaithful i hi hs)).full
 
-/-- **Stacks Project, Tag 08KS.** Pushforward of sheaves of modules along a closed immersion of
-ringed spaces is faithful. -/
+/-- The direct image of modules along a closed immersion of ringed spaces is faithful. -/
 @[stacks 08KS "full_faithfulness"]
 theorem modulePushforward_faithful
     (hi : Topology.IsClosedEmbedding i.hom.base)

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Triangulated.Defs
 public import Mathlib.CategoryTheory.Adjunction.Restrict
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Central
@@ -80,8 +81,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 section Restriction
 
@@ -363,14 +362,16 @@ theorem isEquivalence_resFunctor_diagCone
       (spanTransformShiftIso (pullback.fst π π) (pullback.snd π π)
         (structureObj (pullback π π)) 1).hom)
     (diagTrans π) hτ
-    (fun A _ ↦ spanTransform_distinguished (pullback.fst π π) (pullback.snd π π)
-      _
-      (mk_structureUnit_distinguished (pullback.diagonal π)) A)
+    (fun A _ ↦ by
+      simp only [transformOverMap_eq]
+      exact spanTransform_distinguished (pullback.fst π π) (pullback.snd π π) _
+        (mk_structureUnit_distinguished (pullback.diagonal π)) A)
     (pullPushDbAdj π hpull hpush) (structureLiftDb π hpull hpush hG lam)
     (fun A ↦ by
       apply (DbCoh C).ι.map_injective
       rw [map_pullPushDbAdj_counit_app]
-      exact NatTrans.congr_app hlam A.obj)
+      exact (congrArg (lam.app A.obj ≫ ·)
+        (resEval_app_hom (DbCoh C) hG _ (diagTrans π) A)).trans (NatTrans.congr_app hlam A.obj))
     (pullStructureShiftIso π hpull)
     (hom_structureShiftDb_eq_zero hext) (exists_indHom_structureShiftDb π hpull hs.end_surjective)
     (exists_isColimit_pushDb π hpush hsplit)

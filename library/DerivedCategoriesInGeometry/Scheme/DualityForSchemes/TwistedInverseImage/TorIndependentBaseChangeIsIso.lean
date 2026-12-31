@@ -2,44 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/TorIndependentBaseChangeIsIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineConservative
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonBaseChange
-public import SchemeTheory.CohomologyOfSchemes.BaseChange.TorIndependence.GlobalBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorIndependentBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineConservative
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsPushforwardAnyModel
 
 /-!
-# Tor independent base change on `D_QCoh` at the locally small model
+# Tor independent base change on `D_QCoh`
 
-For a cartesian square of schemes with `f` quasi-compact and quasi-separated and `X`, `S'` Tor
-independent over `S`, the base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` of the derived adjunctions
-at the locally small model is invertible for `K` with quasi-coherent cohomology
-([Stacks, Tag 08IB]).
+For a cartesian square of schemes
+
+```
+X' --g'--> X
+|          |
+f'         f
+v          v
+S' --g---> S
+```
+
+with `f` quasi-compact and quasi-separated and `X`, `S'` Tor independent over `S`, the base change
+map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` is invertible for `K ∈ D_QCoh(𝒪_X)` ([Stacks, Tag 08IB]).  So the
+transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` of the twisted inverse images is invertible
+([Stacks, Tag 0A9K]).
 
 ## Main results
 
-* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange` — the ambient base change map at
-  `K ∈ D_QCoh(𝒪_X)` is invertible.
-* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange_natTrans` — the base change transformation
-  `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on the quasi-coherent derived categories is invertible.
-* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange_transpose` — the same for the transposed
-  square, on `D_QCoh(𝒪_{S'})`.
-* `DCAG.Duality.isIso_quasiCoherentTransposedUnitBaseChange` — the transposed base change map
-  `Lf^*Rg_*𝟙' ⟶ Rg'_*𝟙''` at a unit is invertible.
-* `DCAG.Duality.isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent` —
-  [Stacks, Tag 0A9K].
+* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange`: the base change map at `K ∈ D_QCoh(𝒪_X)` is
+  invertible.
+* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange_natTrans`,
+  `DCAG.Duality.isIso_twoSquare_of_torIndependent`: the base change map
+  `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on `D_QCoh` is invertible.
+* `DCAG.Duality.isIso_quasiCoherentDerivedBaseChange_transpose`,
+  `DCAG.Duality.isIso_quasiCoherentTransposedUnitBaseChange`: the same for the transposed square.
+* `DCAG.Duality.isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent`: `ξ` is
+  invertible.
+
+## References
+
+* [Stacks Project, Tag 08HY](https://stacks.math.columbia.edu/tag/08HY)
+* [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
+* [Stacks Project, Tag 0A9K](https://stacks.math.columbia.edu/tag/0A9K)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- `D(R)` for a sheaf of rings and `D(𝒪_X)` in the locally small models, which are not global
+-- instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -51,24 +62,24 @@ universe u
 
 namespace DCAG.Duality
 
-/-- Two transports of derived pullback along the commutativity of a square of schemes agree. -/
-theorem eqToIso_derivedPullback_inv_eq {X S : Scheme.{u}} {h₁ h₂ : X ⟶ S} (e : h₁ = h₂)
+/-- For equal morphisms of schemes, two forms of the isomorphism of the derived pullbacks agree. -/
+private theorem eqToIso_derivedPullback_inv_eq {X S : Scheme.{u}} {h₁ h₂ : X ⟶ S} (e : h₁ = h₂)
     (e' : h₂.toLRSHom.toShHom = h₁.toLRSHom.toShHom) :
-    (eqToIso (congrArg (fun h => derivedPullback h) e)).inv =
+    (eqToIso (congrArg (fun h ↦ derivedPullback h) e)).inv =
       (DCAG.DerivedModel.derivedPullbackCongr e').hom := by
   subst e
   rfl
 
 /-- If `T.inv = T'.hom`, then `A.hom ≫ (B ≪≫ T).inv = (A ≪≫ T').hom ≫ B.inv`. -/
-theorem hom_comp_trans_inv_eq {C D : Type*} [Category C] [Category D] {F₁ F₂ G₁ G₂ : C ⥤ D}
+private theorem hom_comp_trans_inv_eq {C D : Type*} [Category C] [Category D] {F₁ F₂ G₁ G₂ : C ⥤ D}
     (A : F₁ ≅ G₁) (B : F₂ ≅ G₂) (T : G₂ ≅ G₁) (T' : G₁ ≅ G₂) (h : T.inv = T'.hom) :
     A.hom ≫ (B ≪≫ T).inv = (A ≪≫ T').hom ≫ B.inv := by
   simp [h]
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- **The base change map of the derived adjunctions at the locally small model is invertible at
-`K` when the derived base change map of [Stacks, Tag 08HY] at the standard model is.** -/
+/-- The base change map at `K ∈ D_QCoh(𝒪_X)` for the locally small derived categories is invertible
+if the derived base change map of [Stacks, Tag 08HY] for the standard ones is. -/
 theorem isIso_quasiCoherentDerivedBaseChange_of_standard (sq : g' ≫ f = f' ≫ g)
     (K : quasiCoherentDerivedCategory X)
     (h : IsIso (DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap g'.toLRSHom.toShHom
@@ -77,12 +88,12 @@ theorem isIso_quasiCoherentDerivedBaseChange_of_standard (sq : g' ≫ f = f' ≫
         (SheafOfModules.{u} (structureSheafRing X.toSheafedSpace)))))) :
     IsIso (DCAG.CategoryTheory.BaseChange.map (derivedAdjunction f) (derivedAdjunction f')
       (derivedPullbackCompIso f' g)
-      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) sq))
+      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) sq))
       K.obj) := by
   have h' := DCAG.DerivedModel.isIso_baseChangeMap_of_isIso_derivedBaseChangeMap _ _ _ _
     (comp_toShHom_of_comm sq) _ h
   have heq : (derivedPullbackCompIso f' g).hom ≫
-      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) sq)).inv =
+      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) sq)).inv =
       (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f'.toLRSHom.toShHom
           g.toLRSHom.toShHom ≪≫
         DCAG.DerivedModel.derivedPullbackCongr (comp_toShHom_of_comm sq).symm).hom ≫
@@ -92,70 +103,45 @@ theorem isIso_quasiCoherentDerivedBaseChange_of_standard (sq : g' ≫ f = f' ≫
   rw [DCAG.CategoryTheory.BaseChange.map_eq_of_hom_comp_inv_eq _ _ _ _ _ _ heq K.obj]
   exact h'
 
-/-- **Tor independent base change at the locally small model.** For a cartesian square with `f`
+/-- **Tor independent base change**, [Stacks, Tag 08IB].  For a cartesian square with `f`
 quasi-compact and quasi-separated and `X`, `S'` Tor independent over `S`, the base change map
-`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` of the derived adjunctions is invertible for every `K` in
-`D_QCoh(𝒪_X)` ([Stacks, Tag 08IB]). -/
+`Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` is invertible for every `K ∈ D_QCoh(𝒪_X)`. -/
 theorem isIso_quasiCoherentDerivedBaseChange (sq : IsPullback g' f' f g) [QuasiCompact f]
     [QuasiSeparated f] (hTor : TorIndependent f g) (K : quasiCoherentDerivedCategory X) :
     IsIso (DCAG.CategoryTheory.BaseChange.map (derivedAdjunction f) (derivedAdjunction f')
       (derivedPullbackCompIso f' g)
-      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) sq.w))
+      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) sq.w))
       K.obj) :=
   isIso_quasiCoherentDerivedBaseChange_of_standard sq.w K
-    (isIso_derivedBaseChangeMap_of_torIndependent sq hTor K.obj fun n =>
+    (isIso_derivedBaseChangeMap_of_torIndependent sq hTor K.obj fun n ↦
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
         ((homologyFunctorModelIso _ n).app K.obj) (K.property n))
-
-end DCAG.Duality
-
-end
-
-noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-universe u
-
-namespace DCAG.Duality
-
-variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
 /-- The comparison of the composite derived pullbacks with the transport written as an inverse. -/
 private theorem derivedPullbackCompIso_hom_comp_eqToHom_eq (w : g' ≫ f = f' ≫ g) :
     (derivedPullbackCompIso f' g).hom ≫
-        eqToHom (congrArg (fun h : X' ⟶ S => derivedPullback h) w.symm) ≫
+        eqToHom (congrArg (fun h : X' ⟶ S ↦ derivedPullback h) w.symm) ≫
           (derivedPullbackCompIso g' f).inv =
       (derivedPullbackCompIso f' g).hom ≫
-        (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) w)).inv := by
+        (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) w)).inv := by
   rw [Iso.trans_inv, eqToIso.inv]
 
-/-- The comparison of the composite derived pullbacks on `D_QCoh` has the ambient components. -/
+/-- The isomorphism of the composite derived pullbacks on `D_QCoh` has the components of the one on
+`D(𝒪)`. -/
 private theorem quasiCoherentDerivedPullbackCompIso_hom_comp_inv_app_hom (w : g' ≫ f = f' ≫ g)
     (K : quasiCoherentDerivedCategory S) :
     (((quasiCoherentDerivedPullbackCompIso f' g).hom ≫
       (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr w).inv).app
         K).hom =
       ((derivedPullbackCompIso f' g).hom ≫
-        (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) w)).inv).app
+        (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) w)).inv).app
           K.obj :=
   (squareCompositeIso_quasiCoherentDerivedPullbackCompIso_hom_app_hom g' f' f g w K).trans
-    (congrArg (fun t => NatTrans.app t K.obj) (derivedPullbackCompIso_hom_comp_eqToHom_eq w))
+    (congrArg (fun t ↦ NatTrans.app t K.obj) (derivedPullbackCompIso_hom_comp_eqToHom_eq w))
 
-end DCAG.Duality
+section BaseChange
 
-end
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-universe u
-
-namespace DCAG.Duality
-
-variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
-  (hpushg' : ∀ (K : quasiCoherentDerivedCategory X') (i : ℤ),
+variable (hpushg' : ∀ (K : quasiCoherentDerivedCategory X') (i : ℤ),
     ((DerivedCategory.homologyFunctor X.Modules i).obj
       ((derivedPushforward g').obj K.obj)).IsQuasicoherent)
   (hpushf : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
@@ -168,13 +154,12 @@ variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S}
     ((DerivedCategory.homologyFunctor S.Modules i).obj
       ((derivedPushforward g).obj K.obj)).IsQuasicoherent)
 
-/-- **The base change map on `D_QCoh` is invertible at `K` when the ambient one is**: its
-underlying morphism is the ambient base change map. -/
+/-- The base change map on `D_QCoh` is invertible at `K` if the one on `D(𝒪_X)` is. -/
 theorem isIso_quasiCoherentDerivedBaseChange_app_of_isIso (w : g' ≫ f = f' ≫ g)
     (K : quasiCoherentDerivedCategory X)
     [hK : IsIso (DCAG.CategoryTheory.BaseChange.map (derivedAdjunction f) (derivedAdjunction f')
       (derivedPullbackCompIso f' g)
-      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) w))
+      (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) w))
       K.obj)] :
     IsIso ((quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg
       (isQuasicoherent_homology_derivedPullback' g) (isQuasicoherent_homology_derivedPullback' g')
@@ -185,7 +170,7 @@ theorem isIso_quasiCoherentDerivedBaseChange_app_of_isIso (w : g' ≫ f = f' ≫
     (isQuasicoherent_homology_derivedPullback' f') hpushf'
     (isQuasicoherent_homology_derivedPullback' g) (isQuasicoherent_homology_derivedPullback' g')
     (derivedPullbackCompIso f' g)
-    (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h => derivedPullback h) w))
+    (derivedPullbackCompIso g' f ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) w))
     (quasiCoherentDerivedPullbackCompIso f' g)
     (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr w)
     (quasiCoherentDerivedPullbackCompIso_hom_comp_inv_app_hom w) K
@@ -193,9 +178,9 @@ theorem isIso_quasiCoherentDerivedBaseChange_app_of_isIso (w : g' ≫ f = f' ≫
   exact @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _ (ObjectProperty.fullyFaithfulι _) _ _ _
     hK
 
-/-- **Tor independent base change on `D_QCoh`**: for a cartesian square with `f` quasi-compact
-and quasi-separated and `X`, `S'` Tor independent over `S`, the base change transformation
-`Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` of the quasi-coherent derived categories is invertible. -/
+/-- **Tor independent base change on `D_QCoh`.**  For a cartesian square with `f` quasi-compact and
+quasi-separated and `X`, `S'` Tor independent over `S`, the base change map
+`Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` on `D_QCoh` is invertible. -/
 theorem isIso_quasiCoherentDerivedBaseChange_natTrans (sq : IsPullback g' f' f g)
     [QuasiCompact f] [QuasiSeparated f] (hTor : TorIndependent f g) :
     IsIso (quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg
@@ -203,72 +188,69 @@ theorem isIso_quasiCoherentDerivedBaseChange_natTrans (sq : IsPullback g' f' f g
       sq.w) := by
   have : ∀ K, IsIso ((quasiCoherentDerivedBaseChange g' f' f g hpushg' hpushf hpushf' hpushg
       (isQuasicoherent_homology_derivedPullback' g) (isQuasicoherent_homology_derivedPullback' g')
-      sq.w).app K) := fun K => by
+      sq.w).app K) := fun K ↦ by
     have := isIso_quasiCoherentDerivedBaseChange sq hTor K
     exact isIso_quasiCoherentDerivedBaseChange_app_of_isIso hpushg' hpushf hpushf' hpushg sq.w K
   exact NatIso.isIso_of_isIso_app _
 
-end DCAG.Duality
+end BaseChange
 
-end
+/-- **Tor independent base change on `D_QCoh`** for quasi-compact and quasi-separated schemes: the
+base change map `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*`, as `DCAG.CategoryTheory.BaseChange.twoSquare`, is
+invertible. -/
+theorem isIso_twoSquare_of_torIndependent [CompactSpace X'] [QuasiSeparatedSpace X']
+    [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace S'] [QuasiSeparatedSpace S']
+    [CompactSpace S] [QuasiSeparatedSpace S] (sq : IsPullback g' f' f g)
+    (hTor : TorIndependent f g) :
+    IsIso (DCAG.CategoryTheory.BaseChange.twoSquare
+      (quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
+      (quasiCoherentDerivedAdjunction f' (isQuasicoherent_homology_derivedPullback' f')
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs f'))
+      (quasiCoherentDerivedPullbackCompIso f' g)
+      (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)) := by
+  have h := isIso_quasiCoherentDerivedBaseChange_natTrans
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs g')
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs f)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs f')
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs g) sq hTor
+  rwa [quasiCoherentDerivedBaseChange_eq_twoSquare] at h
 
-noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-universe u
-
-namespace DCAG.Duality
-
-variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
-
-/-- The comparison of the composite derived pullbacks on `D_QCoh` read across the transposed
-square has the ambient components. -/
+/-- For the transposed square, the isomorphism of the composite derived pullbacks on `D_QCoh` has
+the components of the one on `D(𝒪)`. -/
 private theorem quasiCoherentDerivedPullbackCompIso_congr_hom_comp_inv_app_hom
     (w : g' ≫ f = f' ≫ g) (w' : f' ≫ g = g' ≫ f) (K : quasiCoherentDerivedCategory S) :
     (((quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr w).hom ≫
       (quasiCoherentDerivedPullbackCompIso f' g).inv).app K).hom =
       ((derivedPullbackCompIso g' f).hom ≫
         (derivedPullbackCompIso f' g ≪≫
-          eqToIso (congrArg (fun h => derivedPullback h) w')).inv).app K.obj := by
+          eqToIso (congrArg (fun h ↦ derivedPullback h) w')).inv).app K.obj := by
   have e : ((derivedPullbackCompIso g' f).hom ≫
       (derivedPullbackCompIso f' g ≪≫
-        eqToIso (congrArg (fun h => derivedPullback h) w')).inv).app K.obj =
+        eqToIso (congrArg (fun h ↦ derivedPullback h) w')).inv).app K.obj =
       (derivedPullbackCompIso g' f).hom.app K.obj ≫
-        eqToHom (congrArg (fun h : X' ⟶ S => (derivedPullback h).obj K.obj) w'.symm) ≫
+        eqToHom (congrArg (fun h : X' ⟶ S ↦ (derivedPullback h).obj K.obj) w'.symm) ≫
           (derivedPullbackCompIso f' g).inv.app K.obj := by
     rw [Iso.trans_inv, eqToIso.inv, NatTrans.comp_app, NatTrans.comp_app, eqToHom_app]
   rw [e, NatTrans.comp_app, Iso.trans_hom, NatTrans.comp_app,
     ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
     quasiCoherentDerivedPullbackCompIso_hom_app_hom,
-    quasiCoherentDerivedPullbackCompIso_inv_app_hom, Category.assoc]
-  rfl
+    quasiCoherentDerivedPullbackCompIso_inv_app_hom]
+  exact Category.assoc _ _ _
 
-end DCAG.Duality
+section Transposed
 
-end
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-universe u
-
-namespace DCAG.Duality
-
-variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
-  (hpushg' : ∀ (K : quasiCoherentDerivedCategory X') (i : ℤ),
+variable (hpushg' : ∀ (K : quasiCoherentDerivedCategory X') (i : ℤ),
     ((DerivedCategory.homologyFunctor X.Modules i).obj
       ((derivedPushforward g').obj K.obj)).IsQuasicoherent)
   (hpushg : ∀ (K : quasiCoherentDerivedCategory S') (i : ℤ),
     ((DerivedCategory.homologyFunctor S.Modules i).obj
       ((derivedPushforward g).obj K.obj)).IsQuasicoherent)
 
-/-- **Tor independent base change on `D_QCoh` across the transposed square**: for a cartesian
-square with `g` quasi-compact and quasi-separated and `X`, `S'` Tor independent over `S`, the base
-change map `Lf^*Rg_*K ⟶ Rg'_*L(f')^*K` of the adjunctions `Lg^* ⊣ Rg_*` and `L(g')^* ⊣ Rg'_*` on
-the quasi-coherent derived categories is invertible for every `K` in `D_QCoh(𝒪_{S'})`
-([Stacks, Tag 08IB] for the transposed square). -/
+/-- **Tor independent base change on `D_QCoh` for the transposed square.**  For a cartesian square
+with `g` quasi-compact and quasi-separated and `X`, `S'` Tor independent over `S`, the base change
+map `Lf^*Rg_*K ⟶ Rg'_*L(f')^*K` is invertible for every `K ∈ D_QCoh(𝒪_{S'})` ([Stacks, Tag 08IB]).
+-/
 theorem isIso_quasiCoherentDerivedBaseChange_transpose (sq : IsPullback g' f' f g)
     [QuasiCompact g] [QuasiSeparated g] (hTor : TorIndependent f g)
     (K : quasiCoherentDerivedCategory S') :
@@ -283,7 +265,7 @@ theorem isIso_quasiCoherentDerivedBaseChange_transpose (sq : IsPullback g' f' f 
     (isQuasicoherent_homology_derivedPullback' g') hpushg'
     (isQuasicoherent_homology_derivedPullback' f) (isQuasicoherent_homology_derivedPullback' f')
     (derivedPullbackCompIso g' f)
-    (derivedPullbackCompIso f' g ≪≫ eqToIso (congrArg (fun h => derivedPullback h) sq.flip.w))
+    (derivedPullbackCompIso f' g ≪≫ eqToIso (congrArg (fun h ↦ derivedPullback h) sq.flip.w))
     (quasiCoherentDerivedPullbackCompIso g' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
     (quasiCoherentDerivedPullbackCompIso f' g)
     (quasiCoherentDerivedPullbackCompIso_congr_hom_comp_inv_app_hom sq.w sq.flip.w) K
@@ -291,10 +273,9 @@ theorem isIso_quasiCoherentDerivedBaseChange_transpose (sq : IsPullback g' f' f 
   exact @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _ (ObjectProperty.fullyFaithfulι _) _ _ _
     hK
 
-/-- **The transposed base change map at a unit is invertible** on `D_QCoh`: for a cartesian
-square with `g` quasi-compact and quasi-separated and `X`, `S'` Tor independent over `S`, and an
-isomorphism `u : L(f')^*𝟙' ⟶ 𝟙''`, the map `τ : Lf^*Rg_*𝟙' ⟶ Rg'_*L(f')^*𝟙' ⟶ Rg'_*𝟙''` of
-`DCAG.CategoryTheory.BaseChange.transposedUnitBaseChange` is invertible. -/
+/-- For a cartesian square with `g` quasi-compact and quasi-separated and `X`, `S'` Tor independent
+over `S`, and an isomorphism `u : L(f')^*𝟙' ⟶ 𝟙''`, the map `Lf^*Rg_*𝟙' ⟶ Rg'_*L(f')^*𝟙' ⟶ Rg'_*𝟙''`
+on `D_QCoh` is invertible. -/
 theorem isIso_quasiCoherentTransposedUnitBaseChange (sq : IsPullback g' f' f g)
     [QuasiCompact g] [QuasiSeparated g] (hTor : TorIndependent f g)
     (o' : quasiCoherentDerivedCategory S') (o'' : quasiCoherentDerivedCategory X')
@@ -309,33 +290,13 @@ theorem isIso_quasiCoherentTransposedUnitBaseChange (sq : IsPullback g' f' f g)
   unfold DCAG.CategoryTheory.BaseChange.transposedUnitBaseChange
   infer_instance
 
-end DCAG.Duality
+end Transposed
 
-end
+/-! ### The twisted inverse image -/
 
-/-! ### [Stacks, Tag 0A9K] -/
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-
-universe u
-
-namespace DCAG.Duality
-
-/-- **[Stacks, Tag 0A9K].** Let
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-Y' --g---> Y
-```
-be a cartesian square of quasi-compact and quasi-separated schemes (Situation [Stacks, Tag 0A9J]:
-all four schemes), and let `a`, `a'` be the right adjoints of `Rf_*`, `Rf'_*` on `D_QCoh`
-([Stacks, Tag 0A9E]). If `f` and `g` are Tor independent (for instance if `g` is flat,
-`AlgebraicGeometry.torIndependent_of_flat_right`), the transformation
-`ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` is invertible. -/
+/-- **[Stacks, Tag 0A9K].**  For a cartesian square of quasi-compact and quasi-separated schemes
+with `f` and `g` Tor independent, the transformation `ξ : Rg'_* ∘ a' ⟶ a ∘ Rg_*` between the right
+adjoints `a`, `a'` of `Rf_*`, `Rf'_*` on `D_QCoh` is invertible. -/
 @[stacks 0A9K]
 theorem isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent
     {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [CompactSpace X]

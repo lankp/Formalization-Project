@@ -2,54 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/SupportedSubmodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Subobject.Basic
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Preliminaries.SheavesOfModules.Support
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The submodule of sections supported on a subset
-
-Let `R` be a sheaf of rings on a topological space `X` and let `F` be a sheaf of `R`-modules.
-For a subset `Z` of `X`, the sections of `F` over an open `U` whose germs vanish at every point
-of `U` outside `Z` form a submodule of `F`, and membership in it is a local condition. This file
-builds that submodule.
+# The submodule of sections with support in a subset
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.supportedSectionsSubmodule` is the submodule of `F` whose
-  sections over `U` are those whose germs vanish outside `Z`.
+* `AlgebraicGeometry.SheafOfModules.supportedSectionsSubmodule`: the sections of a module `F` on a
+  ringed space whose germs outside `Z` vanish.  Nothing is asked of `Z` or `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.mem_supportedSectionsSubmodule_iff` characterizes its local
-  sections by vanishing of germs off `Z`.
+* `AlgebraicGeometry.SheafOfModules.mem_supportedSectionsSubmodule_iff_map_eq_zero`
 
 ## Implementation notes
 
-The construction is made as a `SheafOfModules.Submodule`, so it carries its canonical inclusion
-into `F` and its own sheaf of modules. It needs nothing of `Z` and nothing of `F`: neither
-closedness of `Z`, nor retrocompactness of its complement, nor quasi-coherence of `F`. Those
-hypotheses belong to Stacks tag 07ZP, which is what makes the resulting submodule
-quasi-coherent, and they are not needed to define it.
-
-The base is bound as `CategoryTheory.Sheaf (Opens.grothendieckTopology ↥X) RingCat` rather than
-as the definitionally equal `TopCat.Sheaf RingCat X`, and the proofs are terms rather than
-rewrites. Both choices are load-bearing: the `TopCat.Sheaf` spelling is only reducibly the
-sheaf category that `SheafOfModules` expects, and the membership condition elaborates its
-sections at `F.val.obj U` while the germ maps expect `F.val.presheaf.obj (op U)` — also only
-reducibly the same type. A `rw` of a germ lemma therefore cannot build its motive, whereas a
-term proof, which is checked at default transparency, goes through directly.
+The sheaf of rings has the type `CategoryTheory.Sheaf`, which `SheafOfModules` expects, not
+`TopCat.Sheaf`.
 
 ## References
 
-* [Stacks Project, Tag 01AY](https://stacks.math.columbia.edu/tag/01AY)
-* [Stacks Project, Tag 07ZP](https://stacks.math.columbia.edu/tag/07ZP)
 * [Stacks Project, Tag 084L](https://stacks.math.columbia.edu/tag/084L)
+* [Stacks Project, Tag 07ZP](https://stacks.math.columbia.edu/tag/07ZP)
 -/
 
 @[expose] public section
@@ -62,10 +76,10 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {X : TopCat.{u}} {R : CategoryTheory.Sheaf (Opens.grothendieckTopology ↥X) RingCat.{u}}
 
-/-- The submodule of sections of `F` supported on `Z`: its sections over an open `U` are the
-sections of `F` over `U` all of whose germs at points of `U` outside `Z` vanish. -/
+/-- The submodule of `F` of sections with support in `Z`: the sections over `U` whose germs at the
+points of `U` outside `Z` vanish. -/
 @[stacks 084L]
-public noncomputable def supportedSectionsSubmodule (Z : Set X)
+noncomputable def supportedSectionsSubmodule (Z : Set X)
     (F : _root_.SheafOfModules.{u} R) : F.Submodule where
   toSubmodule :=
     { obj := fun U ↦
@@ -87,9 +101,9 @@ public noncomputable def supportedSectionsSubmodule (Z : Set X)
     obtain ⟨W, g, hg, hxW⟩ := hs x hx
     exact (TopCat.Presheaf.germ_res_apply F.val.presheaf g x hxW s).symm.trans (hg x hxW hxZ)
 
-/-- A section over `U` is supported on `Z` exactly when it restricts to zero on any open `W`
-whose points are the points of `U` outside `Z`. -/
-public lemma mem_supportedSectionsSubmodule_iff_map_eq_zero (Z : Set X)
+/-- A section over `U` has support in `Z` if and only if its restriction to the open `W = U \ Z` is
+zero. -/
+lemma mem_supportedSectionsSubmodule_iff_map_eq_zero (Z : Set X)
     (F : _root_.SheafOfModules.{u} R) {U W : Opens X} (i : op U ⟶ op W)
     (hW : (W : Set X) = (U : Set X) ∩ Zᶜ) (s : F.val.obj (op U)) :
     s ∈ (supportedSectionsSubmodule Z F).toSubmodule.obj (op U) ↔
@@ -108,5 +122,3 @@ public lemma mem_supportedSectionsSubmodule_iff_map_eq_zero (Z : Set X)
     rw [hs, map_zero]
 
 end AlgebraicGeometry.SheafOfModules
-
-end

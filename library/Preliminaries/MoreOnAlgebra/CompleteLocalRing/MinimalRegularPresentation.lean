@@ -2,39 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteLocalRing/MinimalRegularPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Blowup.Defs
 public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.CohenStructureTheorem.CoefficientRing
 public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.CohenStructureTheorem.PowerSeriesRing
 public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.CohenStructureTheorem.RegularSubring
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
 public import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Colimit
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Smooth
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.SmoothCurve
+public import SchemeTheory.PropertiesOfSchemes.RegularStalk
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # A complete local ring is a quotient of a regular local ring of its embedding dimension
 
-Let `(R, 𝔪)` be a Noetherian complete local ring. By the Cohen structure theorem (Stacks 032A)
-`R` is a quotient of `Λ[[x_1, …, x_n]]` with `Λ` a field or a Cohen ring, which is a regular local
-ring. This file shrinks such a presentation until the regular local ring has the same embedding
-dimension as `R`: the minimal number of generators of its maximal ideal, which is its dimension,
-equals that of `𝔪`. No coefficient field is needed, so the statement holds in mixed
-characteristic.
-
-The shrinking step is the same in every characteristic. Let `φ : S → R` be a surjection from a
-regular local ring. If `ker φ ⊆ 𝔪_S²`, then lifting a minimal generating set of `𝔪` to `S` gives a
-set generating `𝔪_S` modulo `ker φ ⊆ 𝔪_S²`, hence generating `𝔪_S` by Nakayama, so `S` and `R` have
-the same embedding dimension. Otherwise pick `x ∈ ker φ` outside `𝔪_S²`; then `S/xS` is regular
-local of embedding dimension one less, and `φ` factors through it. Induction on the embedding
-dimension of `S` concludes. The first case is `DCAG.spanFinrank_maximalIdeal_le_of_ker_le_sq`.
+By the Cohen structure theorem a Noetherian complete local ring is a quotient of a regular local
+ring.  Here the regular local ring is chosen such that its maximal ideal needs as many generators as
+that of the quotient.  No coefficient field is needed, so the result holds in mixed characteristic.
 
 ## Main results
 
-* `IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq`: a local ring which is a
-  quotient of a regular local ring is a quotient of one of its own embedding dimension.
+* `IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq`: a quotient of a regular local
+  ring is a quotient of one of its own embedding dimension.
 * `IsLocalRing.exists_isRegularLocalRing_surjective_spanFinrank_maximalIdeal_eq`: a Noetherian
   complete local ring is a quotient of a regular local ring of its embedding dimension.
 
@@ -44,25 +45,21 @@ dimension of `S` concludes. The first case is `DCAG.spanFinrank_maximalIdeal_le_
 * [Stacks Project, Tag 00NR](https://stacks.math.columbia.edu/tag/00NR)
 -/
 
-@[expose] public section
+public section
 
 open IsLocalRing
 
 universe u v
 
-/-- **A quotient of a regular local ring is a quotient of one of its own embedding dimension.**
-If a local ring `R` is a quotient of a regular local ring `S`, then it is a quotient of a regular
-local ring `S'` whose maximal ideal needs exactly as many generators as that of `R`. The ring `S'`
-is `S/(x_1, …, x_k)` for elements `x_i` of the kernel which are successively not in the square of
-the maximal ideal. -/
+/-- A local ring that is a quotient of a regular local ring is a quotient of a regular local ring
+whose maximal ideal needs as many generators as its own. -/
 theorem IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq {S : Type v}
     {R : Type v} [CommRing S] [CommRing R] [IsRegularLocalRing S] [IsLocalRing R]
     (φ : S →+* R) (hφ : Function.Surjective φ) :
     ∃ (S' : Type v) (_ : CommRing S') (_ : IsRegularLocalRing S') (ψ : S' →+* R),
       Function.Surjective ψ ∧
         (maximalIdeal S').spanFinrank = (maximalIdeal R).spanFinrank := by
-  obtain ⟨N, hN⟩ : ∃ N, (maximalIdeal S).spanFinrank = N := ⟨_, rfl⟩
-  induction N using Nat.strong_induction_on generalizing S with
+  induction hN : (maximalIdeal S).spanFinrank using Nat.strong_induction_on generalizing S with
   | _ N ih =>
     by_cases hker : RingHom.ker φ ≤ maximalIdeal S ^ 2
     · refine ⟨S, inferInstance, inferInstance, φ, hφ,
@@ -80,14 +77,12 @@ theorem IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq {S : Ty
         (Ideal.Quotient.mk (Ideal.span {x})) Ideal.Quotient.mk_surjective hx hx2
         (Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_span_singleton_self x))
       have hspan : Ideal.span {x} ≤ RingHom.ker φ := (Ideal.span_singleton_le_iff_mem _).mpr hxker
-      have H : ∀ a ∈ Ideal.span {x}, φ a = 0 := fun a ha => RingHom.mem_ker.mp (hspan ha)
-      exact ih _ (by omega) (Ideal.Quotient.lift (Ideal.span {x}) φ H)
+      have H : ∀ a ∈ Ideal.span {x}, φ a = 0 := fun a ha ↦ RingHom.mem_ker.mp (hspan ha)
+      exact ih _ (by lia) (Ideal.Quotient.lift (Ideal.span {x}) φ H)
         (Ideal.Quotient.lift_surjective_of_surjective _ H hφ) rfl
 
-/-- **A Noetherian complete local ring is a quotient of a regular local ring of its embedding
-dimension**, in every characteristic. The Cohen structure theorem (Stacks 032A) presents `R` as a
-quotient of `Λ[[x_1, …, x_n]]` with `Λ` a field or a Cohen ring, which is regular local, and
-`IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq` cuts it down. -/
+/-- A Noetherian complete local ring is a quotient of a regular local ring of the same embedding
+dimension. -/
 @[sga "2 IV 4.8",
   sga "2 IX 1.5",
   sga "2 IX 2.3",
@@ -106,7 +101,7 @@ theorem IsLocalRing.exists_isRegularLocalRing_surjective_spanFinrank_maximalIdea
     rcases hΛ with hΛ | hΛ
     · let := hΛ.toField
       infer_instance
-    · have := hΛ.isDVR
+    · have := hΛ.toIsDiscreteValuationRing
       infer_instance
   have := MvPowerSeries.isRegularLocalRing Λ n
   exact IsRegularLocalRing.exists_surjective_spanFinrank_maximalIdeal_eq φ hφ

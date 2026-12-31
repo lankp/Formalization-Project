@@ -2,49 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/FiniteOverSmooth/PurelyTranscendental.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.FieldTheory.MvRatFunc.Rank
+public import Mathlib.RingTheory.MvPolynomial
 public import Preliminaries.Fields.AlgebraicClosure
-public import Preliminaries.Fields.MvRatFunc.Algebra
 public import Preliminaries.Fields.PurelyTranscendental
 
 /-!
-# A purely transcendental extension is relatively algebraically closed
+# A field is algebraically closed in a purely transcendental extension
 
-A field is algebraically closed in a purely transcendental extension of it: an element of
-`MvRatFunc σ k` algebraic over `k` generates a finite subextension, and every finite
-subextension of `MvRatFunc σ k` is trivial, because passing from `k` to it does not change the
-rational function field.
-
-Pure transcendence is also transported here along a pair of ring isomorphisms forming a
-commutative square with the two algebra maps; this is the form in which Tag 057K moves the
-purely transcendental residue field extension of Tag 052E across the identifications made by its
-étale neighbourhoods, where no common base field is available to make the isomorphisms algebra
-maps.
+An element of a field of rational functions over `k` which is algebraic over `k` lies in `k`: the
+extension that it generates does not change the degree over the field of rational functions.
 
 ## Main results
 
-* `IsAlgClosedIn.of_purelyTranscendental`: a field is algebraically closed in any purely
-  transcendental extension of it.
-* `PurelyTranscendental.of_ringEquiv_square`: transport of pure transcendence along a
-  commutative square of ring isomorphisms.
-
-## Implementation notes
-
-The key computation is `Module.finrank k L = 1` for a finite subextension `L` of
-`MvRatFunc σ k`: the rank of `MvRatFunc σ L` over `MvRatFunc σ k` equals the rank of `L` over
-`k` by Tag 0G1M, while `MvRatFunc σ L` is isomorphic to `MvRatFunc σ k` as a
-`MvRatFunc σ k`-algebra, because the variables are already algebraically independent over `L`
-inside `MvRatFunc σ k` and generate it.
+* `IsAlgClosedIn.of_purelyTranscendental`
+* `PurelyTranscendental.of_ringEquiv_square`: pure transcendence is invariant under isomorphisms of
+  extensions with varying base field.
 
 ## References
 
-* [Stacks Project, Tag 037I](https://stacks.math.columbia.edu/tag/037I)
-* [Stacks Project, Tag 030E](https://stacks.math.columbia.edu/tag/030E)
-* [Stacks Project, Tag 0G1M](https://stacks.math.columbia.edu/tag/0G1M)
+* [Stacks Project, Definition 9.26.9 (Tag 037I)](https://stacks.math.columbia.edu/tag/037I)
+* [Stacks Project, Definition 9.26.1 (Tag 030E)](https://stacks.math.columbia.edu/tag/030E)
+* [Stacks Project, Lemma 9.26.10 (Tag 0G1M)](https://stacks.math.columbia.edu/tag/0G1M)
 -/
 
 @[expose] public section
@@ -53,8 +35,8 @@ open IntermediateField
 
 universe u
 
-/-- The rational function field over a finite subextension of a rational function field is
-finite over the rational function field of the base. -/
+/-- The rational function field over a finite subextension of a rational function field is finite
+over the rational function field of the base. -/
 private theorem finite_mvRatFunc_of_finite (k L σ : Type u) [Field k] [Field L] [Algebra k L]
     [FiniteDimensional k L] :
     let : Algebra (MvRatFunc σ k) (MvRatFunc σ L) := MvRatFunc.algebra k L σ
@@ -74,56 +56,43 @@ theorem MvRatFunc.algebraicIndependent_algebraMap_X (k σ : Type u) [Field k] :
   rw [heval]
   exact IsFractionRing.injective (MvPolynomial σ k) (MvRatFunc σ k)
 
-/-- For a finite subextension `L` of `MvRatFunc σ k`, the variables stay algebraically
-independent over `L` and generate, so `MvRatFunc σ L` is `MvRatFunc σ k` itself. -/
+/-- The variables of `MvRatFunc σ k` stay algebraically independent over a finite subextension
+`L`. -/
+private theorem injective_eval₂Hom_X (k : Type u) [Field k] (σ : Type u)
+    (L : IntermediateField k (MvRatFunc σ k)) [FiniteDimensional k L] :
+    Function.Injective (MvPolynomial.eval₂Hom (algebraMap L (MvRatFunc σ k))
+      fun i ↦ algebraMap (MvPolynomial σ k) (MvRatFunc σ k) (.X i)) :=
+  algebraicIndependent_iff_injective_aeval.mp
+    ((MvRatFunc.algebraicIndependent_algebraMap_X k σ).extendScalars L)
+
+/-- For a finite subextension `L` of `MvRatFunc σ k`, the variables stay algebraically independent
+over `L` and generate, so `MvRatFunc σ L` is `MvRatFunc σ k` itself. -/
 private theorem exists_mvRatFunc_equiv (k : Type u) [Field k] (σ : Type u)
     (L : IntermediateField k (MvRatFunc σ k)) [FiniteDimensional k L] :
     let : Algebra (MvRatFunc σ k) (MvRatFunc σ L) := MvRatFunc.algebra k L σ
     Nonempty (MvRatFunc σ L ≃ₐ[MvRatFunc σ k] MvRatFunc σ k) := by
-  classical
   let M := MvRatFunc σ k
-  let x : σ → M := fun i ↦ algebraMap (MvPolynomial σ k) M (MvPolynomial.X i)
-  have : Algebra.IsAlgebraic k L := inferInstance
-  let : Algebra L M := L.val.toRingHom.toAlgebra
-  let : IsScalarTower k L M := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  let q : MvPolynomial σ L →ₐ[L] M := MvPolynomial.aeval x
-  have hq : Function.Injective q := algebraicIndependent_iff_injective_aeval.mp
-    ((MvRatFunc.algebraicIndependent_algebraMap_X k σ).extendScalars L)
   let M' := MvRatFunc σ L
-  let : Algebra L M' :=
-    ((algebraMap (MvPolynomial σ L) M').comp (algebraMap L (MvPolynomial σ L))).toAlgebra
-  let : SMul L M' := Algebra.toSMul
-  let : Algebra (MvRatFunc σ k) M' := MvRatFunc.algebra k L σ
-  let : IsScalarTower k (MvPolynomial σ L) M' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  let : IsScalarTower L (MvPolynomial σ L) M' := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  let j₀ : M' →ₐ[L] M := IsFractionRing.liftAlgHom hq
-  let : IsScalarTower k L (MvPolynomial σ L) := inferInstance
-  let : IsScalarTower k L M' := IsScalarTower.to₁₂₄ k L (MvPolynomial σ L) M'
-  have hj₀ (p : MvPolynomial σ k) :
-      j₀ (algebraMap M M' (algebraMap (MvPolynomial σ k) M p)) =
-        MvPolynomial.aeval x (MvPolynomial.map (algebraMap k L) p) := by
+  let : Algebra M M' := MvRatFunc.algebra k L σ
+  let j₀ : M' →+* M := IsFractionRing.lift (injective_eval₂Hom_X k σ L)
+  have hj₀ (p : MvPolynomial σ k) : j₀ (algebraMap M M' (algebraMap (MvPolynomial σ k) M p)) =
+      MvPolynomial.eval₂Hom (algebraMap L M) (fun i ↦ algebraMap (MvPolynomial σ k) M (.X i))
+        (MvPolynomial.map (algebraMap k L) p) := by
     have : algebraMap M M' (algebraMap (MvPolynomial σ k) M p) =
         algebraMap (MvPolynomial σ L) M' (MvPolynomial.map (algebraMap k L) p) := by
       simp [M, M']
     rw [this]
-    exact IsFractionRing.lift_algebraMap hq _
-  let j : M' →ₐ[M] M :=
-    { toRingHom := j₀.toRingHom
-      commutes' := by
-        intro r
-        have hbase : j₀.toRingHom.comp (algebraMap M M') = RingHom.id M := by
-          apply MvRatFunc.ext_ringHom
-          · ext a
-            have := hj₀ (.C a)
-            rw [MvPolynomial.map_C, MvPolynomial.aeval_C] at this
-            exact this.trans (IsScalarTower.algebraMap_apply k L M a).symm
-          · intro i
-            simpa [x] using hj₀ (.X i)
-        exact RingHom.congr_fun hbase r }
-  have hj : Function.Bijective j := by
-    refine ⟨j.injective, fun m ↦ ⟨algebraMap M M' m, ?_⟩⟩
-    simp [j]
-  exact ⟨AlgEquiv.ofBijective j hj⟩
+    exact IsFractionRing.lift_algebraMap _ _
+  have hbase : j₀.comp (algebraMap M M') = RingHom.id M := by
+    apply MvRatFunc.ext_ringHom
+    · ext a
+      have := hj₀ (.C a)
+      rw [MvPolynomial.map_C, MvPolynomial.coe_eval₂Hom, MvPolynomial.eval₂_C] at this
+      exact this.trans (IsScalarTower.algebraMap_apply k L M a).symm
+    · intro i
+      simpa using hj₀ (.X i)
+  let j : M' →ₐ[M] M := { j₀ with commutes' := RingHom.congr_fun hbase }
+  exact ⟨AlgEquiv.ofBijective j ⟨j.injective, fun m ↦ ⟨algebraMap M M' m, j.commutes m⟩⟩⟩
 
 /-- A finite subextension of a rational function field is trivial. -/
 private theorem finrank_intermediateField_mvRatFunc_eq_one (k : Type u) [Field k] (σ : Type u)
@@ -157,8 +126,7 @@ private theorem isAlgClosedIn_mvRatFunc (k : Type u) [Field k] (σ : Type u) :
     (finrank_intermediateField_mvRatFunc_eq_one k σ L)) ▸
       (subset_adjoin k ({z} : Set M) (Set.mem_singleton z) : z ∈ L)
 
-/-- **Stacks Project, Tag 037I.** A field is algebraically closed in every purely transcendental
-extension of it. -/
+/-- A field is algebraically closed in every purely transcendental extension of it. -/
 theorem IsAlgClosedIn.of_purelyTranscendental (k K : Type u) [Field k] [Field K] [Algebra k K]
     [PurelyTranscendental k K] : IsAlgClosedIn k K := by
   obtain ⟨σ, ⟨e⟩⟩ := PurelyTranscendental.exists_algEquiv_mvRatFunc k K
@@ -167,30 +135,22 @@ theorem IsAlgClosedIn.of_purelyTranscendental (k K : Type u) [Field k] [Field K]
   rw [← algebraicClosure.map_eq_of_algEquiv e, h]
   exact IntermediateField.map_bot _
 
-/-- **Stacks Project, Tag 030E.** Pure transcendence transports along a commutative square of
-ring isomorphisms: no common base field is needed, only that the two algebra maps are
-intertwined. -/
-theorem PurelyTranscendental.of_ringEquiv_square {k K k' K' : Type u} [Field k] [Field K]
+/-- Pure transcendence transports along a commutative square of ring isomorphisms. -/
+theorem PurelyTranscendental.of_ringEquiv_square {k K k' K' : Type*} [Field k] [Field K]
     [Field k'] [Field K'] [Algebra k K] [Algebra k' K'] (e : k ≃+* k') (E : K ≃+* K')
     (hc : (algebraMap k' K').comp e.toRingHom = E.toRingHom.comp (algebraMap k K))
     [PurelyTranscendental k K] : PurelyTranscendental k' K' := by
-  obtain ⟨s, hs, hgen⟩ := PurelyTranscendental.exists_basis k K
-  have hv : AlgebraicIndependent k (Subtype.val : s → K) := hs
-  refine PurelyTranscendental.of_algebraicIndependent
-    (hv.ringHom_of_comp_eq e E e.surjective E.injective hc) ?_
-  let L' := IntermediateField.adjoin k' (Set.range (E ∘ (Subtype.val : s → K)))
-  let L : IntermediateField k K :=
-    { L'.toSubfield.comap E.toRingHom with
-      algebraMap_mem' := fun a ↦ by
-        change E (algebraMap k K a) ∈ L'
-        rw [show E (algebraMap k K a) = algebraMap k' K' (e a) from (RingHom.congr_fun hc a).symm]
-        exact L'.algebraMap_mem (e a) }
-  have hL : IntermediateField.adjoin k s ≤ L := by
-    rw [IntermediateField.adjoin_le_iff]
-    exact fun z hz ↦ IntermediateField.subset_adjoin k' _ ⟨⟨z, hz⟩, rfl⟩
-  rw [hgen] at hL
-  refine top_unique fun z _ ↦ ?_
-  obtain ⟨w, rfl⟩ := E.surjective z
-  exact hL (IntermediateField.mem_top : w ∈ (⊤ : IntermediateField k K))
-
-end
+  obtain ⟨s, ⟨ψ⟩⟩ := PurelyTranscendental.exists_algEquiv_mvRatFunc k K
+  let μ : MvRatFunc s k' ≃+* MvRatFunc s k :=
+    IsFractionRing.ringEquivOfRingEquiv (MvPolynomial.mapEquiv s e.symm)
+  refine (AlgEquiv.ofRingEquiv (f := μ.trans (ψ.toRingEquiv.trans E)) fun a ↦
+    ?_).purelyTranscendental
+  have h : μ (algebraMap k' (MvRatFunc s k') a) = algebraMap k (MvRatFunc s k) (e.symm a) := by
+    rw [IsScalarTower.algebraMap_apply k' (MvPolynomial s k') (MvRatFunc s k'),
+      IsFractionRing.ringEquivOfRingEquiv_algebraMap,
+      IsScalarTower.algebraMap_apply k (MvPolynomial s k) (MvRatFunc s k)]
+    congr 1
+    simp [MvPolynomial.algebraMap_eq]
+  change E (ψ (μ (algebraMap k' (MvRatFunc s k') a))) = _
+  rw [h, ψ.commutes]
+  exact (RingHom.congr_fun hc (e.symm a)).symm.trans (congrArg _ (e.apply_symm_apply a))

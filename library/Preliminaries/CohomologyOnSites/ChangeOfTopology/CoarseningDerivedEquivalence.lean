@@ -1,459 +1,291 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedEquivalence.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedEquivalence.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedUnitDegreeZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; two files joined; the statement on
+the derived unit follows from the one on the right derived functor at an acyclic object; docstrings.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.ChangeOfTopology.CoarseningDerivedUnitDegreeZero
-public import Preliminaries.CohomologyOnSites.CohomologicalDescent.UnboundedEquivalenceRelativeSituation
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicPreservesHomology
-public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
-public import Preliminaries.SitesAndSheaves.PushforwardFullyFaithful
-public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.SemiRepresentable.Family.Flat
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.CompactSections
+public import Preliminaries.CohomologyOnSites.ChangeOfTopology.CoarseningMorphismOfRingedSites
+public import Preliminaries.CohomologyOnSites.CohomologicalDescent.UnboundedEquivalence
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleAcyclic
+public import Preliminaries.ModulesOnSites.InverseImage.AbelianSheaf
+public import Preliminaries.SetTheory.Cardinal.SizeBound
+public import Preliminaries.SitesAndSheaves.Cocontinuous.MorphismsOfTopoi
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Presheaf.Functoriality.StructuredArrowCompletion
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
+public import Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismDefs
+public import Preliminaries.Topology.Compact.LocallyQuasiCompact
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The second conclusion of Stacks 07A8: the derived equivalence for a coarsening
+# The derived categories for two topologies
 
-Let `C` be a category with two topologies `J' ≤ J`, let `R` be a sheaf of rings for `J` and let
-`ε : (C_J, R) ⟶ (C_{J'}, R)` be the comparison morphism of ringed sites. This file proves the
-second conclusion of [Stacks, Tag 07A8]: for a weak Serre subcategory `A` of `Mod(R_τ)` whose
-objects have vanishing higher `τ`-cohomology on a family which `τ'`-covers every object, derived
-pullback and derived pushforward are quasi-inverse equivalences
+Let `(C, J, O)` be a ringed site, `J' ≤ J` a coarser topology and `ε : (C, J, O) ⟶ (C, J', O)` the
+morphism of ringed sites that the identity of `C` defines. Let `A` be a weak Serre subcategory of
+the modules for `J`, and suppose that every object of `C` has a `J'`-covering by objects over which
+the modules in `A` have no higher cohomology. Then `ε^*` is an equivalence of the derived category
+of the complexes for `J'` with cohomology in `ε_* A` with that of the complexes for `J` with
+cohomology in `A`, and `Rε_*` is its inverse.
 
-`D_{A'}(R_τ') ≌ D_A(R_τ)`
+## Main definitions
 
-between the unbounded derived categories, where `A'` is the image class of the first conclusion.
+* `DCAG.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfLE`: the equivalence.
+* `DCAG.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfBot`: the equivalence for the
+  chaotic topology `J'`, where the sheaves for `J'` are the presheaves.
 
 ## Main results
 
-* `DCAG.Cohomology.cofinalCoveringSystemOfBasis`: a cofinal system of coverings of an object,
-  all of whose members belong to a class which covers every object.
-* `AlgebraicGeometry.RingedSite.isIso_fSharp_auxHomH_coarseningHom` and
-  `AlgebraicGeometry.RingedSite.isFlatMapULift_fSharp_auxHomH_coarseningHom`: **`ε` is flat** —
-  its structure map in inverse-image form is invertible, which is assumption (1) of
-  [Stacks, Tag 0D7W].
-* `DCAG.Cohomology.CompareTopologies.exact_map_pushforward_of_vanishing`: **the dévissage
-  step** — `ε_*` carries an exact short complex with terms in `A` to an exact short complex.
-  This is the hypothesis `hdev` of
-  `DCAG.Cohomology.CompareTopologies.isWeakSerre_imageOfLE`, here discharged.
-* `DCAG.Cohomology.CompareTopologies.isWeakSerreClass_imageOfLE_of_vanishing`: **the first
-  conclusion of [Stacks, Tag 07A8]** with that hypothesis gone.
-* `DCAG.Cohomology.CompareTopologies.isEquivalence_liftPullbackTopos`: **`ε^*` restricts to an
-  equivalence `A' ⟶ A`**, which is assumption (2) of [Stacks, Tag 0D7W].
-* `DCAG.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfLE`: **the second
-  conclusion of [Stacks, Tag 07A8]**, the equivalence `D_{A'}(R_τ') ≌ D_A(R_τ)`, together with
-  `derivedPullbackEquivalenceImageOfLE_functor_comp_ι` and
-  `derivedPullbackEquivalenceImageOfLE_inverse_comp_ι` identifying its two functors with the
-  restrictions of `Lε^*` and of `Rε_*`.
-* `DCAG.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfBot`: the same
-  equivalence for the coarsening of a topology to the **chaotic** topology, which is the shape
-  of the comparison (3) ≃ (4) of [Stacks, Tag 0GZZ]. There `B` is the class of all objects, so
-  the only hypothesis left is the vanishing of `H^p_τ(U, F)` for every `U`, every `p > 0` and
-  every `F` of `A`.
-
-## The argument
-
-The source deduces the second conclusion from [Stacks, Tag 0D7W], which is available here as
-`DCAG.Cohomology.CohomologicalDescent.derivedPullbackEquivalenceUnboundedRelative`. Its five
-assumptions are discharged as follows.
-
-1. **Flatness.** The structure map of `ε` in direct-image form is the identity, so its
-   inverse-image form is the counit of the adjunction between `J'`-sheaves and `J`-sheaves of
-   commutative rings along the identity functor of `C`. That functor is its own left adjoint and
-   is fully faithful, so the counit is invertible by
-   `CategoryTheory.Functor.isIso_counit_of_fullyFaithful_leftAdjoint`; an isomorphism of sheaves
-   of commutative rings is flat.
-2. **The equivalence `A' ⟶ A`.** `ε_*` corestricted to `A'` is an equivalence
-   (`DCAG.Cohomology.CompareTopologies.isEquivalence_liftPushforward`), and `ε^*` corestricted
-   to `A` is a left adjoint of it, by restricting the adjunction `ε^* ⊣ ε_*` along the two fully
-   faithful inclusions. A left adjoint of an equivalence is isomorphic to its quasi-inverse,
-   hence is itself an equivalence.
-3. **The unit.** This is
-   `DCAG.Cohomology.CompareTopologies.isIso_derivedUnit_app_singleFunctor_obj_imageOfLE`.
-4. **and 5. The two standing hypotheses.** Both are discharged by the same datum, as in the
-   source: the degree bound is `0` on every object of `B`, and the cofinal system of coverings
-   attached to an object of `B` consists of the coverings all of whose members lie in `B`. That
-   system is cofinal because every object has a covering by members of `B` — for `J` a fortiori
-   from the `J'`-covering of the hypothesis — so any covering is refined by binding such a
-   covering into each of its members. The vanishing demanded on the members of a distinguished
-   covering is then exactly the hypothesis that `H^p_τ(U, F) = 0` for `U` in `B` and `p > 0`.
-
-## The dévissage
-
-Nothing is carried as a hypothesis: the statements below assume exactly what the source does.
-In particular the hypothesis `hdev` of
-`DCAG.Cohomology.CompareTopologies.isWeakSerre_imageOfLE` — that `ε_*` preserves exactness of
-a short complex with terms in `A` — is proved here rather than assumed, which is also what
-removes it from the first conclusion. The module docstring of
-`library/Preliminaries/CohomologyOnSites/ChangeOfTopology/WeakSerreAcrossTopologies.lean`
-describes it as needing the long exact sequence of the right derived functors of `ε_*` and a
-dévissage of an exact complex into short exact sequences; what it in fact needs is the half of
-Leray's acyclicity argument already in the library,
-`CategoryTheory.Functor.rightAcyclic_cycles_and_preservesLeftHomologyOf`, together with the
-vanishing `R^pε_*F = 0` of Tag 072W. Those two meet above the import level of
-`WeakSerreAcrossTopologies.lean`, which is why the hypothesis is discharged here and not there.
+* `DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.isIso_derivedUnit_app_singleFunctor_obj`:
+  for a morphism `f` of ringed topoi with `f^*` exact, `N ⟶ Rf_* f^* N` is an isomorphism if
+  `N ⟶ f_* f^* N` is one and `R^p f_* f^* N = 0` for `p > 0`.
 
 ## References
 
 * [Stacks Project, Tag 07A8](https://stacks.math.columbia.edu/tag/07A8)
-* [Stacks Project, Tag 0D7W](https://stacks.math.columbia.edu/tag/0D7W)
-* [Stacks Project, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
-* [Stacks Project, Tag 0D6R](https://stacks.math.columbia.edu/tag/0D6R)
-* [Stacks Project, Tag 0D6V](https://stacks.math.columbia.edu/tag/0D6V)
-* [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
-* [Stacks Project, Tag 015D](https://stacks.math.columbia.edu/tag/015D)
-* [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
+open DCAG.SheafOfModules.Tensor (ringSheaf)
+open DerivedCategoryB (derivedCategoryB)
 
 universe u
 
+/-! ### Coverings by objects of a set -/
+
 namespace DCAG.Cohomology
 
-/-! ### A cofinal system of coverings with members in a given class -/
-
-/-- **The coverings of an object all of whose members lie in `B`.** -/
-def coveringsWithMembersIn {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
-    (B : Set C) (V : C) : Set (PreZeroHypercover.{u} V) :=
-  {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)}
-
-/-- **Binding a covering into each member of a covering is a covering.** -/
-theorem sieve₀_bind_mem {C : Type u} [Category.{u} C] (J : GrothendieckTopology C) {V : C}
-    (𝒰 : PreZeroHypercover.{u} V) (h𝒰 : 𝒰.sieve₀ ∈ J V)
-    (𝒱 : ∀ i, PreZeroHypercover.{u} (𝒰.X i)) (h𝒱 : ∀ i, (𝒱 i).sieve₀ ∈ J (𝒰.X i)) :
-    (𝒰.bind 𝒱).sieve₀ ∈ J V := by
-  have key := J.bindOfArrows (Z := 𝒰.X) (f := 𝒰.f) (R := fun i ↦ (𝒱 i).presieve₀) h𝒰 h𝒱
-  rwa [Presieve.bindOfArrows_ofArrows] at key
-
-/-- **The refinement of a covering by one whose members lie in `B`.** -/
-def bindHom {C : Type u} [Category.{u} C] {V : C} (𝒰 : PreZeroHypercover.{u} V)
-    (𝒱 : ∀ i, PreZeroHypercover.{u} (𝒰.X i)) : (𝒰.bind 𝒱).Hom 𝒰 where
-  s₀ p := p.1
-  h₀ p := (𝒱 p.1).f p.2
-
-/-- **The coverings with members in `B` form a cofinal system**, as soon as every object of the
-site has a covering whose members lie in `B`: any covering family is refined by the family
-obtained by covering each of its members by members of `B`. -/
+/-- If every object has a covering by objects of `B`, then the coverings by objects of `B` form a
+cofinal system. -/
 def cofinalCoveringSystemOfBasis {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
-    (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
+    (B : Set C) (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
     (V : C) : CofinalCoveringSystem J V where
-  cov := coveringsWithMembersIn J B V
+  cov := {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)}
   isCover _ h := h.1
   cofinal 𝒰 h𝒰 := by
     choose 𝒱 h𝒱 hB𝒱 using fun i ↦ hB (𝒰.X i)
-    exact ⟨𝒰.bind 𝒱, ⟨sieve₀_bind_mem J 𝒰 h𝒰 𝒱 h𝒱, fun p ↦ hB𝒱 p.1 p.2⟩, ⟨bindHom 𝒰 𝒱⟩⟩
+    have h := J.bindOfArrows (Z := 𝒰.X) (f := 𝒰.f) (R := fun i ↦ (𝒱 i).presieve₀) h𝒰 h𝒱
+    rw [Presieve.bindOfArrows_ofArrows] at h
+    exact ⟨𝒰.bind 𝒱, ⟨h, fun p ↦ hB𝒱 p.1 p.2⟩, ⟨{ s₀ p := p.1, h₀ p := (𝒱 p.1).f p.2 }⟩⟩
 
-/-- **The one-member covering of an object by its identity is a covering family for every
-topology**, the chaotic one included: the sieve it generates is the maximal sieve. -/
+/-- The identity of an object is a covering. -/
 theorem sieve₀_singleton_id_mem {C : Type u} [Category.{u} C] (J : GrothendieckTopology C)
-    (U : C) : (PreZeroHypercover.singleton.{u} (𝟙 U)).sieve₀ ∈ J U := by
-  refine J.superset_covering (fun V g _ ↦ ?_) (J.top_mem U)
-  exact ⟨U, g, 𝟙 U, Presieve.ofArrows.mk PUnit.unit, Category.comp_id g⟩
+    (U : C) : (PreZeroHypercover.singleton.{u} (𝟙 U)).sieve₀ ∈ J U :=
+  J.superset_covering (fun _ g _ ↦ ⟨U, g, 𝟙 U, Presieve.ofArrows.mk PUnit.unit, Category.comp_id g⟩)
+    (J.top_mem U)
 
 end DCAG.Cohomology
 
-/-! ### Flatness of the coarsening morphism -/
+/-! ### The derived unit at a module -/
 
-namespace AlgebraicGeometry.RingedSite
-
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance]
-  AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
-
-variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
-
-/-- **The structure map of the coarsening morphism `ε` in inverse-image form is invertible.**
-The structure map in direct-image form is the identity, so its adjunct is the counit of the
-adjunction between `J'`-sheaves and `J`-sheaves of commutative rings along the identity functor
-of `C`; the identity functor is its own left adjoint and is fully faithful, so that counit is
-invertible.
-
-This is the sentence of the proof of [Stacks, Tag 07A8] that `ε^{-1}𝒪_{τ'} = 𝒪_τ`. -/
-theorem isIso_fSharp_auxHomH_coarseningHom :
-    IsIso (DCAG.PullbackFactorization.auxHomH
-      (S.coarseningHom h).toRingedToposSiteHom).fSharp := by
-  have hcont : (𝟭 S.C).IsContinuous J' S.J := Functor.isContinuous_id_of_le J' S.J h
-  have hcounit : IsIso (((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).counit) :=
-    Functor.isIso_counit_of_fullyFaithful_leftAdjoint CommRingCat.{u} (𝟭 S.C)
-      Adjunction.id J' S.J _
-  have heq : (DCAG.PullbackFactorization.auxHomH
-      (S.coarseningHom h).toRingedToposSiteHom).fSharp =
-      ((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).counit.app S.O := by
-    change (((𝟭 S.C).sheafAdjunctionContinuous CommRingCat.{u} J' S.J).homEquiv _ _).symm
-        (𝟙 _) = _
-    rw [Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id, Category.id_comp]
-  rw [heq]
-  exact NatIso.isIso_app_of_isIso _ _
-
-/-- **The coarsening morphism `ε` is flat**, which is assumption (1) of [Stacks, Tag 0D7W]: its
-structure map in inverse-image form is an isomorphism of sheaves of commutative rings, and an
-isomorphism of sheaves of commutative rings is flat ([Stacks, Tag 03ER]). -/
-theorem isFlatMapULift_fSharp_auxHomH_coarseningHom :
-    SheafOfModules.IsFlatMapULift.{u, u, u} (DCAG.PullbackFactorization.auxHomH
-      (S.coarseningHom h).toRingedToposSiteHom).fSharp := by
-  have := S.isIso_fSharp_auxHomH_coarseningHom h
-  unfold AlgebraicGeometry.SheafOfModules.IsFlatMapULift
-  exact SheafOfModules.isFlatMap_of_isIso
-    ((AlgebraicGeometry.SheafOfModules.sheafULift _).map (DCAG.PullbackFactorization.auxHomH
-      (S.coarseningHom h).toRingedToposSiteHom).fSharp)
-
-end AlgebraicGeometry.RingedSite
-
-/-! ### The dévissage: `ε_*` preserves exactness on `A` -/
-
-namespace DCAG.Cohomology.CompareTopologies
-
-section Devissage
+namespace DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
 
 attribute [local instance] HasDerivedCategory.standard
--- As in `library/Preliminaries/DerivedCategories/DerivedCategory/AcyclicPreservesHomology.lean`:
--- stating
--- `Functor.rightAcyclic` sends instance search after a `HasRightDerivedFunctor` whose default
--- route tries to prove termwise injectivity of an unknown complex, so the cheap instance
--- coming from `EnoughInjectives` is given precedence.
-attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-universe v r m
+/-- If a natural transformation of additive functors is an isomorphism at `N`, then it is one at the
+terms of the complex `N` in degree zero. -/
+private lemma isIso_app_singleFunctor_obj_X {C D : Type*} [Category* C] [Category* D] [Abelian C]
+    [Abelian D] {F G : C ⥤ D} [F.Additive] [G.Additive] (η : F ⟶ G) (N : C) (h : IsIso (η.app N))
+    (n : ℤ) : IsIso (η.app (((CochainComplex.singleFunctor C 0).obj N).X n)) := by
+  by_cases hn : n = 0
+  · subst hn
+    exact (NatTrans.isIso_app_iff_of_iso η
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 N).symm).1 h
+  · have hz : IsZero (((CochainComplex.singleFunctor C 0).obj N).X n) :=
+      HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 N n hn
+    exact ⟨0, (F.map_isZero hz).eq_of_src _ _, (G.map_isZero hz).eq_of_src _ _⟩
 
-variable {C : Type u} [Category.{v} C] {J J' : GrothendieckTopology C} (h : J' ≤ J)
-  (R : Sheaf J RingCat.{r})
-  [HasSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-  [HasSheafify J' AddCommGrpCat.{m}] [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
-  [EnoughInjectives (_root_.SheafOfModules.{m} R)]
-  [J'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{m})]
+variable {X Y : RingedTopos.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
+  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] (f : RingedToposSiteHom X Y)
 
-/-- `ε_*` preserves finite limits, being the right adjoint of `ε^*`. -/
-instance preservesFiniteLimits_pushforward :
-    PreservesFiniteLimits (pushforward.{u, v, r, m} h R) :=
-  have : PreservesLimitsOfSize.{0, 0} (pushforward.{u, v, r, m} h R) :=
-    (adjunction.{u, v, r, m} h R).rightAdjoint_preservesLimits
-  inferInstance
+/-- If `N ⟶ f_* f^* N` is an isomorphism, then the unit for the homotopy categories is one at the
+complex `N` in degree zero. -/
+private lemma isIso_homotopyUnit_app_singleFunctor_obj (N : SheafOfModules.{u} (ringSheaf Y.O))
+    (hN : IsIso (f.pullbackPushforwardAdjunctionTopos.unit.app N)) :
+    IsIso ((homotopyPullbackPushforwardAdjunction f).unit.app
+      ((HomotopyCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N)) := by
+  let η := (Adjunction.mapHomologicalComplexAdjunction f.pullbackPushforwardAdjunctionTopos
+    (ComplexShape.up ℤ)).unit.app ((CochainComplex.singleFunctor _ 0).obj N)
+  have : ∀ n : ℤ, IsIso (η.f n) :=
+    isIso_app_singleFunctor_obj_X f.pullbackPushforwardAdjunctionTopos.unit N hN
+  have : IsIso η := HomologicalComplex.Hom.isIso_of_components η
+  exact inferInstanceAs (IsIso ((HomotopyCategory.quotient _ _).map η))
 
-variable (A : ObjectProperty (_root_.SheafOfModules.{m} R)) (B : Set C)
-  (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-  (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : _root_.SheafOfModules.{m} R, A F →
-    IsZero (DCAG.Cohomology.moduleCohomology R U p F))
+variable [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [EnoughInjectives (SheafOfModules.{u} (ringSheaf X.O))]
+  [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pullbackTopos]
+  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf Y.O)) (ComplexShape.up ℤ))]
 
-include hB hvan in
-/-- **Every object of `A` is `ε_*`-acyclic**, under assumptions (2) and (3) of
-[Stacks, Tag 07A8]. Right acyclicity for a left exact functor is the vanishing of its positive
-right derived functors ([Stacks, Tag 015C]), and that vanishing is Tag 072W for `ε`,
-`DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj_of_weakSerre`. -/
-theorem rightAcyclic_pushforward_of_vanishing
-    (F : _root_.SheafOfModules.{m} R) (hF : A F) :
-    (pushforward.{u, v, r, m} h R).rightAcyclic F :=
-  (CategoryTheory.rightAcyclic_iff_isZero_rightDerived (pushforward.{u, v, r, m} h R) F).2
-    fun p hp ↦
-      DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj_of_weakSerre.{u,
-        v, r, m} h R A B hB hvan p hp F hF
+/-- The morphism `f_* M ⟶ Rf_* M` is an isomorphism for a module `M` with `R^p f_* M = 0` for
+`p > 0`. -/
+theorem isIso_derivedPushforwardUnit_app_singleFunctor_obj
+    (M : SheafOfModules.{u} (ringSheaf X.O))
+    (hM : ∀ p : ℕ, 0 < p → IsZero ((f.pushforwardTopos.rightDerived p).obj M)) :
+    IsIso ((derivedPushforwardUnit f).app
+      ((HomotopyCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).obj M)) := by
+  have := SheafOfModules.isGrothendieckAbelianU (ringSheaf X.O)
+  have : PreservesLimitsOfSize.{0, 0} f.pushforwardTopos :=
+    f.pullbackPushforwardAdjunctionTopos.rightAdjoint_preservesLimits
+  let := Functor.IsRightDerivedFunctor.commShift (derivedPushforward f) (derivedPushforwardUnit f)
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ)) ℤ
+  have : (derivedPushforward f).IsTriangulated :=
+    DCAG.Injectives.rightDerivedFunctor_isTriangulated f.pushforwardTopos
+      (derivedPushforward f) (derivedPushforwardUnit f)
+  have h : IsIso _ := DCAG.DerivedFunctor.isIso_singleUnit_app f.pushforwardTopos
+    (derivedPushforward f) (derivedPushforwardUnit f)
+    (fun _ ↦ CohomologicalDescent.isGE_derivedPushforward_obj f _ 0 inferInstance)
+    Localization.enoughKInjectives M hM
+  rw [DCAG.DerivedFunctor.singleUnit, NatTrans.comp_app, NatTrans.comp_app] at h
+  have h := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance h
+  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ inferInstance h
 
-include hB hvan in
-/-- **`ε_*` carries an exact short complex with terms in `A` to an exact short complex.** This is
-the dévissage step of the proof of [Stacks, Tag 07A8] — the hypothesis `hdev` of
-`DCAG.Cohomology.CompareTopologies.isWeakSerre_imageOfLE`, here discharged.
+/-- If `N ⟶ f_* f^* N` is an isomorphism and `R^p f_* f^* N = 0` for `p > 0`, then the unit
+`N ⟶ Rf_* Lf^* N` is an isomorphism. -/
+theorem isIso_derivedUnit_app_singleFunctor_obj (N : SheafOfModules.{u} (ringSheaf Y.O))
+    (hN : IsIso (f.pullbackPushforwardAdjunctionTopos.unit.app N))
+    (hvan : ∀ p : ℕ, 0 < p → IsZero ((f.pushforwardTopos.rightDerived p).obj
+      (f.pullbackTopos.obj N))) :
+    IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
+      ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N)) := by
+  let K := (HomotopyCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N
+  refine (NatTrans.isIso_app_iff_of_iso _
+    ((DerivedCategory.singleFunctorIsoCompQh _ 0).app N)).2
+    (?_ : IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
+      (DerivedCategory.Qh.obj K)))
+  have := isIso_homotopyUnit_app_singleFunctor_obj f N hN
+  have := CohomologicalDescent.isIso_derivedPullbackComparison f
+  have : IsIso ((derivedPushforwardUnit f).app
+      ((f.pullbackTopos.mapHomotopyCategory (ComplexShape.up ℤ)).obj K)) :=
+    (NatTrans.isIso_app_iff_of_iso _ ((HomotopyCategory.quotient _ _).mapIso
+      ((HomologicalComplex.singleMapHomologicalComplex f.pullbackTopos (ComplexShape.up ℤ) 0).app
+        N)).symm).1 (isIso_derivedPushforwardUnit_app_singleFunctor_obj f _ hvan)
+  have h := derivedPullbackPushforwardAdjunction_unit_fac f ⊤ (hasResolutions_top Y)
+    (pullbackInvertsQuasiIso_top f) K
+  have : IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
+      (DerivedCategory.Qh.obj K) ≫
+        (derivedPushforward f).map ((derivedPullbackComparison f).app K)) :=
+    (congrArg (fun k ↦ IsIso k) h).mpr inferInstance
+  exact IsIso.of_isIso_comp_right _
+    ((derivedPushforward f).map ((derivedPullbackComparison f).app K))
 
-Write `T = (X₁ → X₂ → X₃)`, exact at `X₂`, and let `K` be the kernel of `T.f`, which lies in `A`
-because a weak Serre subcategory is closed under kernels. Every object of `A` is `ε_*`-acyclic by
-`rightAcyclic_pushforward_of_vanishing`, and `T.homology` is a zero object because `T` is exact,
-so `ε_*` preserves the left homology of `T` by
-`CategoryTheory.Functor.rightAcyclic_cycles_and_preservesLeftHomologyOf` — the half of Leray's
-acyclicity argument which only needs the kernel of `T.toCycles`, and that kernel is `K` because
-`T.iCycles` is a monomorphism. A functor preserving the left homology of an exact short complex
-carries it to an exact short complex. -/
-theorem exact_map_pushforward_of_vanishing [A.IsWeakSerreClass]
-    (T : ShortComplex (_root_.SheafOfModules.{m} R)) (hT : T.Exact)
-    (h₁ : A T.X₁) (h₂ : A T.X₂) :
-    (T.map (pushforward.{u, v, r, m} h R)).Exact := by
-  have wk : kernel.ι T.f ≫ T.f = 0 := kernel.condition T.f
-  have w : kernel.ι T.f ≫ T.toCycles = 0 := by
-    rw [← cancel_mono T.iCycles, Category.assoc, T.toCycles_i, zero_comp, wk]
-  have hk : IsLimit (KernelFork.ofι (kernel.ι T.f) w) :=
-    isKernelOfComp T.iCycles T.f (kernelIsKernel T.f) w T.toCycles_i
-  have hac := rightAcyclic_pushforward_of_vanishing h R A B hB hvan
-  have := ((pushforward.{u, v, r, m} h R).rightAcyclic_cycles_and_preservesLeftHomologyOf T
-    (kernel.ι T.f) w hk (hac _ (A.prop_kernel T.f h₁ h₂)) (hac _ h₁)
-    (hac _ (A.prop_of_isZero (T.exact_iff_isZero_homology.1 hT)))).2
-  exact hT.map_of_preservesLeftHomologyOf _
+end DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
 
-include hB hvan in
-/-- **[Stacks, Tag 07A8], first conclusion, with no hypothesis beyond the source's.** The image
-`A'` of `A` under `ε_*` is a weak Serre subcategory of `Mod(R_τ')`. This is
-`DCAG.Cohomology.CompareTopologies.isWeakSerreClass_imageOfLE` with its dévissage hypothesis
-`hdev` discharged by `exact_map_pushforward_of_vanishing`. -/
-@[stacks 07A8 "the weak Serre subcategory for the coarser topology, with the dévissage step \
-discharged"]
-theorem isWeakSerreClass_imageOfLE_of_vanishing [A.IsWeakSerreClass] :
-    (imageOfLE.{u, v, r, m} h R A).IsWeakSerreClass :=
-  isWeakSerreClass_imageOfLE h R A (WeakSerre.isWeakSerre_of_isWeakSerreClass A) B hB hvan
-    fun _ _ T hT h₁ h₂ _ ↦ exact_map_pushforward_of_vanishing h R A B hB hvan T hT h₁ h₂
-
-end Devissage
-
-end DCAG.Cohomology.CompareTopologies
-
-/-! ### The equivalence `ε^* : A' ⟶ A` -/
+/-! ### The equivalence -/
 
 namespace DCAG.Cohomology.CompareTopologies
 
-attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ S.J)
   [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  (A : ObjectProperty (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O)))
+  (A : ObjectProperty (SheafOfModules.{u} (ringSheaf S.O)))
 
-/-- **`ε^*` carries `A'` into `A`**, in the spelling of the inverse image of the morphism of
-ringed topoi presented by the coarsening morphism. -/
-theorem prop_pullbackTopos_obj_imageOfLE (hA : A.IsClosedUnderIsomorphisms)
-    {N : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE h)}
-    (hN : imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A N) :
+/-- If `N` is in `ε_* A`, then `ε^* N` is in `A`. -/
+theorem prop_pullbackTopos_obj_imageOfLE [A.IsClosedUnderIsomorphisms]
+    {N : SheafOfModules.{u} ((ringSheaf S.O).ofLE h)} (hN : imageOfLE h (ringSheaf S.O) A N) :
     A ((S.coarseningHom h).toRingedToposSiteHom.pullbackTopos.obj N) :=
-  hA.of_iso ((S.pullbackToposCoarseningHomIso h).app N).symm
-    (prop_pullback_obj h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A hA hN)
+  A.prop_of_iso ((S.pullbackToposCoarseningHomIso h).app N).symm
+    (prop_pullback_obj h (ringSheaf S.O) A hN)
 
-/-- **The adjunction `ε^* ⊣ ε_*` restricted to `A'` and `A`.** Both functors preserve the two
-classes — `ε^*` by `prop_pullbackTopos_obj_imageOfLE` and `ε_*` by the definition of `A'` — and
-the two inclusions are fully faithful. -/
-def liftPullbackToposAdjLiftPushforwardTopos (hA : A.IsClosedUnderIsomorphisms) :
-    A.lift ((imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A).ι ⋙
-        (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos)
-        (fun N ↦ prop_pullbackTopos_obj_imageOfLE S h A hA N.property) ⊣
-      (imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A).lift
-        (A.ι ⋙ (S.coarseningHom h).toRingedToposSiteHom.pushforwardTopos)
-        (fun M ↦ imageOfLE_pushforward_obj h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A
-          M.property) :=
-  (S.coarseningHom h).toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos.restrictFullyFaithful
-    (imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A).fullyFaithfulι A.fullyFaithfulι
-    (Iso.refl _) (Iso.refl _)
-
-/-- **`ε^*` corestricted to `A` is an equivalence `A' ⟶ A`**, which is assumption (2) of
-[Stacks, Tag 0D7W] for the coarsening morphism `ε`.
-
-`ε_*` corestricted to `A'` is an equivalence
-(`DCAG.Cohomology.CompareTopologies.isEquivalence_liftPushforward`), and the restriction of
-the adjunction `ε^* ⊣ ε_*` exhibits the corestriction of `ε^*` as a left adjoint of it; a left
-adjoint of an equivalence is isomorphic to its quasi-inverse, hence is an equivalence. -/
-theorem isEquivalence_liftPullbackTopos (hA : A.IsClosedUnderIsomorphisms) :
-    (A.lift ((imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A).ι ⋙
+/-- The functor `ε^*` is an equivalence of `ε_* A` with `A`. -/
+theorem isEquivalence_liftPullbackTopos [A.IsClosedUnderIsomorphisms] :
+    (A.lift ((imageOfLE h (ringSheaf S.O) A).ι ⋙
       (S.coarseningHom h).toRingedToposSiteHom.pullbackTopos)
-      (fun N ↦ prop_pullbackTopos_obj_imageOfLE S h A hA N.property)).IsEquivalence := by
-  have hG := isEquivalence_liftPushforward h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A
-  exact Functor.isEquivalence_of_iso (Adjunction.leftAdjointUniq
-    (@Functor.asEquivalence _ _ _ _ _ hG).symm.toAdjunction
-    (liftPullbackToposAdjLiftPushforwardTopos S h A hA))
+      (fun N ↦ prop_pullbackTopos_obj_imageOfLE S h A N.property)).IsEquivalence := by
+  have := isEquivalence_liftPushforward h (ringSheaf S.O) A
+  let ε := (S.coarseningHom h).toRingedToposSiteHom
+  let adj : A.lift ((imageOfLE h (ringSheaf S.O) A).ι ⋙ ε.pullbackTopos)
+        (fun N ↦ prop_pullbackTopos_obj_imageOfLE S h A N.property) ⊣
+      (imageOfLE h (ringSheaf S.O) A).lift (A.ι ⋙ SheafOfModules.ofLE.{u, u, u, u} h _)
+        (fun M ↦ imageOfLE_pushforward_obj h (ringSheaf S.O) A M.property) :=
+    ε.pullbackPushforwardAdjunctionTopos.restrictFullyFaithful
+      (imageOfLE h (ringSheaf S.O) A).fullyFaithfulι A.fullyFaithfulι (Iso.refl _) (Iso.refl _)
+  exact adj.isEquivalence_left_of_isEquivalence_right
 
-/-! ### The second conclusion of Stacks 07A8 -/
+variable [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [EnoughInjectives (SheafOfModules.{u} (ringSheaf S.O))]
+  [J'.HasSheafCompose (forget AddCommGrpCat.{u})] (B : Set S.C)
+  (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
+  (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p → ∀ F : SheafOfModules.{u} (ringSheaf S.O), A F →
+    IsZero (moduleCohomology (ringSheaf S.O) U p F))
 
-section Equivalence
+include hB hvan in
+/-- If `N` is in `ε_* A`, then `N ⟶ Rε_* ε^* N` is an isomorphism. -/
+theorem isIso_derivedUnit_app_singleFunctor_obj_imageOfLE [A.IsClosedUnderIsomorphisms]
+    (N : SheafOfModules.{u} ((ringSheaf S.O).ofLE h)) (hN : imageOfLE h (ringSheaf S.O) A N) :
+    letI := S.hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom h
+    IsIso ((derivedPullbackPushforwardAdjunctionOfExact
+        (S.coarseningHom h).toRingedToposSiteHom).unit.app
+      ((DerivedCategory.singleFunctor
+        (SheafOfModules.{u} ((ringSheaf S.O).ofLE h)) 0).obj N)) := by
+  let := S.hasLeftDerivedFunctor_pullbackOnHomotopy_coarseningHom h
+  let ε := (S.coarseningHom h).toRingedToposSiteHom
+  have : ε.pushforwardTopos.Full :=
+    inferInstanceAs (SheafOfModules.ofLE.{u, u, u, u} h (ringSheaf S.O)).Full
+  have : ε.pushforwardTopos.Faithful :=
+    inferInstanceAs (SheafOfModules.ofLE.{u, u, u, u} h (ringSheaf S.O)).Faithful
+  have hu : IsIso (ε.pullbackPushforwardAdjunctionTopos.unit.app N) :=
+    let ⟨M, _, e⟩ := hN
+    (Adjunction.isIso_unit_app_iff_mem_essImage ε.pullbackPushforwardAdjunctionTopos).2 ⟨M, e⟩
+  exact isIso_derivedUnit_app_singleFunctor_obj ε N hu fun p hp ↦
+    S.isZero_rightDerived_pushforwardTopos_coarseningHom_obj h p _ B hB fun U hU ↦
+      hvan U hU p hp _ (prop_pullbackTopos_obj_imageOfLE S h A hN)
 
-attribute [local instance] HasDerivedCategory.standard
-
-open DCAG.Cohomology.CohomologicalDescent in
-/-- **[Stacks, Tag 07A8], second conclusion.** Let `J' ≤ S.J` be two topologies on the category
-of a ringed site `S`, so that the identity functor of that category is the comparison morphism
-of ringed sites `ε : (C_τ, 𝒪_τ) ⟶ (C_τ', 𝒪_τ')`. Let `A` be a weak Serre subcategory of
-`Mod(𝒪_τ)` and let `B` be a set of objects such that every object has a `τ'`-covering by members
-of `B` and `H^p_τ(U, F)` vanishes for `U` in `B`, `p > 0` and `F` in `A`. Then derived pullback
-and derived pushforward are quasi-inverse equivalences of the unbounded derived categories
-
-`D_{A'}(𝒪_τ') ≌ D_A(𝒪_τ)`,
-
-where `A'` is the image class of the first conclusion,
-`DCAG.Cohomology.CompareTopologies.imageOfLE`.
-
-The five assumptions of [Stacks, Tag 0D7W] are discharged as described in the module docstring.
-Nothing is carried: the hypotheses above are exactly the source's own, the dévissage hypothesis
-`hdev` of `DCAG.Cohomology.CompareTopologies.isWeakSerre_imageOfLE` being proved rather than
-assumed, as `exact_map_pushforward_of_vanishing`. -/
-@[stacks 07A8 "the equivalence of derived categories given by ε^* and Rε_*"]
-def derivedPullbackEquivalenceImageOfLE
-    [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [EnoughInjectives (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O))]
-    [EnoughInjectives (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE h))]
-    [J'.HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
-    [A.IsWeakSerreClass] (B : Set S.C)
-    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p →
-      ∀ F : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O), A F →
-      IsZero (DCAG.Cohomology.moduleCohomology
-        (DCAG.SheafOfModules.Tensor.ringSheaf S.O) U p F)) :
-    (DerivedCategoryB.derivedCategoryB
-      (imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A)).FullSubcategory ≌
-      (DerivedCategoryB.derivedCategoryB A).FullSubcategory :=
-  haveI hAiso : A.IsClosedUnderIsomorphisms := inferInstance
-  -- The `Abelian` instance of the target category is found at the `ringSheaf (S.ofLe h).O`
-  -- spelling; the two spellings of the sheaf of rings agree definitionally but not
-  -- syntactically, so instance search needs the ascription.
-  haveI hA' : @ObjectProperty.IsWeakSerreClass
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (S.ofLe h).O)) _ _
-      (imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A) :=
-    isWeakSerreClass_imageOfLE_of_vanishing h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A B
-      hB hvan
-  letI hBJ : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, B (𝒰.X i) := fun U ↦
-    ⟨(hB U).choose, h U (hB U).choose_spec.1, (hB U).choose_spec.2⟩
-  haveI := hA'
-  derivedPullbackEquivalenceUnboundedRelative (S.coarseningHom h)
-    (S.isFlatMapULift_fSharp_auxHomH_coarseningHom h) A
-    (imageOfLE h (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A)
-    (fun _ hM ↦ prop_pullbackTopos_obj_imageOfLE S h A hAiso hM)
-    (isEquivalence_liftPullbackTopos S h A hAiso)
-    B hBJ (fun _ _ ↦ 0)
-    (fun V _ ↦ DCAG.Cohomology.cofinalCoveringSystemOfBasis S.J B hBJ V)
+/-- **Tag 07A8, the equivalence.** Let `(C, J, O)` be a ringed site, `J' ≤ J` a coarser topology and
+`A` a weak Serre subcategory of the modules for `J`. Suppose that every object of `C` has a
+`J'`-covering by objects in `B`, and that `H^p(U, F) = 0` for `U` in `B`, `F` in `A` and `p > 0`.
+Then `ε^*` is an equivalence of `D_{ε_* A}(C, J', O)` with `D_A(C, J, O)`, with inverse `Rε_*`. -/
+@[stacks 07A8 "the equivalence of derived categories"]
+def derivedPullbackEquivalenceImageOfLE [A.IsWeakSerreClass] :
+    (derivedCategoryB (imageOfLE h (ringSheaf S.O) A)).FullSubcategory ≌
+      (derivedCategoryB A).FullSubcategory :=
+  haveI : ObjectProperty.IsWeakSerreClass
+      (C := SheafOfModules.{u} (ringSheaf (S.ofLe h).O)) (imageOfLE h (ringSheaf S.O) A) :=
+    isWeakSerreClass_imageOfLE h (ringSheaf S.O) A B hB hvan
+  have hBJ (U : S.C) : ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ S.J U ∧ ∀ i, B (𝒰.X i) :=
+    let ⟨𝒰, h𝒰, h𝒰'⟩ := hB U
+    ⟨𝒰, h U h𝒰, h𝒰'⟩
+  CohomologicalDescent.derivedPullbackEquivalenceUnboundedRelative (S.coarseningHom h)
+    (S.isFlatMapULift_fSharp_auxHomH_coarseningHom h) A (imageOfLE h (ringSheaf S.O) A)
+    (fun _ hM ↦ prop_pullbackTopos_obj_imageOfLE S h A hM) (isEquivalence_liftPullbackTopos S h A)
+    B hBJ (fun _ _ ↦ 0) (fun V _ ↦ cofinalCoveringSystemOfBasis S.J B hBJ V)
     (fun _ _ _ h𝒰 i p hp F hF ↦ hvan _ (h𝒰.2 i) p (by exact_mod_cast hp) F hF)
-    B hB (fun _ _ ↦ 0)
-    (fun V _ ↦ DCAG.Cohomology.cofinalCoveringSystemOfBasis J' B hB V)
+    B hB (fun _ _ ↦ 0) (fun V _ ↦ cofinalCoveringSystemOfBasis J' B hB V)
     (fun _ _ _ h𝒰 i p hp F hF ↦ hvan _ (h𝒰.2 i) p (by exact_mod_cast hp) F hF)
-    (fun _ hM ↦ isIso_derivedUnit_app_singleFunctor_obj_imageOfLE S h A hAiso B hB hvan _ hM)
+    (fun _ hM ↦ isIso_derivedUnit_app_singleFunctor_obj_imageOfLE S h A B hB hvan _ hM)
 
-end Equivalence
-
-section Chaotic
-
-attribute [local instance] HasDerivedCategory.standard
-
-/-- **The derived equivalence of [Stacks, Tag 07A8] for the coarsening to the chaotic
-topology**, which is the shape of the comparison (3) ≃ (4) of [Stacks, Tag 0GZZ]: reading a
-ringed site with the chaotic topology, for which every presheaf is a sheaf, is a coarsening, so
-the equivalence applies to it with `B` the class of *all* objects. What is then asked of `A` is
-that `H^p_τ(U, F)` vanish for every object `U`, every `p > 0` and every `F` of `A` — for the
-affine site of a scheme and `A` the quasi-coherent modules, Serre's vanishing on an affine.
-
-No tag is attached: this is a special case of [Stacks, Tag 07A8], not the tag itself, and it is
-not the whole of any numbered clause of [Stacks, Tag 0GZZ] either, the identification of the two
-subcategories with (3) and (4) of that tag not being made here. -/
+/-- **Tag 07A8, the equivalence**, for the chaotic topology. If `H^p(U, F) = 0` for every object
+`U`, every `F` in `A` and `p > 0`, then the derived category of the complexes of presheaves of
+modules with cohomology in `ε_* A` is equivalent to that of the complexes of sheaves of modules with
+cohomology in `A`. -/
 def derivedPullbackEquivalenceImageOfBot (S : RingedSite.{u, u, u})
     [HasSheafify S.J AddCommGrpCat.{u}] [S.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [HasSheafify (⊥ : GrothendieckTopology S.C) AddCommGrpCat.{u}]
     [(⊥ : GrothendieckTopology S.C).WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [EnoughInjectives (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O))]
-    [EnoughInjectives (SheafOfModules.{u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf S.O).ofLE
-        (bot_le : (⊥ : GrothendieckTopology S.C) ≤ S.J)))]
-    [(⊥ : GrothendieckTopology S.C).HasSheafCompose (CategoryTheory.forget AddCommGrpCat.{u})]
-    (A : ObjectProperty (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O)))
-    [A.IsWeakSerreClass]
-    (hvan : ∀ (U : S.C) (p : ℕ), 0 < p →
-      ∀ F : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf S.O), A F →
-      IsZero (DCAG.Cohomology.moduleCohomology
-        (DCAG.SheafOfModules.Tensor.ringSheaf S.O) U p F)) :
-    (DerivedCategoryB.derivedCategoryB (imageOfLE
-        (bot_le : (⊥ : GrothendieckTopology S.C) ≤ S.J)
-        (DCAG.SheafOfModules.Tensor.ringSheaf S.O) A)).FullSubcategory ≌
-      (DerivedCategoryB.derivedCategoryB A).FullSubcategory :=
+    [EnoughInjectives (SheafOfModules.{u} (ringSheaf S.O))]
+    [(⊥ : GrothendieckTopology S.C).HasSheafCompose (forget AddCommGrpCat.{u})]
+    (A : ObjectProperty (SheafOfModules.{u} (ringSheaf S.O))) [A.IsWeakSerreClass]
+    (hvan : ∀ (U : S.C) (p : ℕ), 0 < p → ∀ F : SheafOfModules.{u} (ringSheaf S.O), A F →
+      IsZero (moduleCohomology (ringSheaf S.O) U p F)) :
+    (derivedCategoryB (imageOfLE (bot_le : ⊥ ≤ S.J) (ringSheaf S.O) A)).FullSubcategory ≌
+      (derivedCategoryB A).FullSubcategory :=
   derivedPullbackEquivalenceImageOfLE S bot_le A Set.univ
-    (fun U ↦ ⟨PreZeroHypercover.singleton.{u} (𝟙 U),
-      DCAG.Cohomology.sieve₀_singleton_id_mem _ U, fun _ ↦ trivial⟩)
-    fun U _ p hp F hF ↦ hvan U p hp F hF
-
-end Chaotic
+    (fun U ↦ ⟨PreZeroHypercover.singleton.{u} (𝟙 U), sieve₀_singleton_id_mem _ U, fun _ ↦ trivial⟩)
+    fun U _ ↦ hvan U
 
 end DCAG.Cohomology.CompareTopologies
 

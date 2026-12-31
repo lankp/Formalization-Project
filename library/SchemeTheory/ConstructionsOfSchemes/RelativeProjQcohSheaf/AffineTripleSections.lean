@@ -2,71 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/AffineTripleSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexVanishingDifferential
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.CoherentMulSections
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleClassifyingMorphism
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleDegreeZeroScalar
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTripleUnitSection
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionComponent
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineTwisting
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeronese
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.GluedRepresents
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.Basic
 
 /-!
-# A triple over an affine base, as the linear data a twisting is recovered from
+# The graded map of sheaves given by a triple over an affine base
 
-Let `S` be an **affine** scheme, `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN),
-`A = Γ(S, 𝒜)` its graded ring of global sections, `d ≥ 1`, `T` a test scheme and `L` an
-invertible `𝒪_T`-module. A *triple* of Section 01N4 over `T` is such an `L` together with a graded
-map `ψ : A^{(d)} ⟶ Γ_*(T, L)` whose degree-`d` values generate `L`.
-
-To a triple over an affine base this file attaches the morphism `f : T ⟶ S` determined by the
-composite ring map `Γ(S, 𝒪_S) → A_0 → Γ(T, 𝒪_T)` through [Stacks, Tag 01I1]; for each `i : ℤ`, a
-`Γ(S, 𝒪_S)`-linear map `Γ(𝒜_{id}, S) ⟶ Γ(f_*L^{⊗ i}, S)`, the scalars acting on the target
-through `f^♯`, the family being multiplicative across degrees and unital; and the twisting
-`f^*𝒜^{(d)} ⟶ ⨁_{n ∈ ℤ} L^{⊗ n}` these maps determine.
+Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent pieces, `A` its graded
+ring of global sections and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree
+`d`.  A triple over `T` is an invertible module `L` with a graded map `ψ` from `A^{(d)}` to its ring
+of sections whose values in degree one generate `L`.  In degree `0` it gives a morphism `f : T ⟶ S`,
+and `ψ` is a family of linear maps on global sections.  These extend to a homomorphism
+`f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}` of graded algebras.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.structureHom`: the
-  morphism `T ⟶ S` of the quadruple attached to a triple.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sectionsMap`: the
-  degreewise `Γ(S, 𝒪_S)`-linear maps of a triple, for the nonnegative degrees.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sectionsMapInt`: the same
-  family over all of `ℤ`, zero in the negative degrees.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.twisting`: the twisting of
-  a triple over an affine base.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.structureHom`: the morphism
+  `T ⟶ S`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sectionsMapInt`: the linear
+  maps on global sections, in every integral degree.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.twisting`: the homomorphism of
+  graded algebras.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.structureHom_appTop`: the
-  recovered morphism induces the degree-zero ring map of the triple on global sections.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sectionsMap_apply`: the
-  degreewise map is the value of `ψ` on the corresponding element of the internal grading, read on
-  the integral tensor power through the comparison of [Stacks, Tag 01CU].
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sections_eq_zero_of_neg`:
-  for `d > 0` a negative Veronese degree of `𝒜` has no nonzero global section.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.laurentMul_sectionsMapInt`:
-  the family is multiplicative across degrees.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.sectionsMapInt_algebraOne`:
-  the family carries the unit of `𝒜^{(d)}` to the unit of the Laurent algebra.
-
-## Implementation notes
-
-The source of the degree-`n` map is spelled as the global sections of a homogeneous piece of
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.situationAlgebra`, as
-`DCAG.AlgebraicGeometry.AffineTwisting.ofSections` requires; it is the module
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.sectionPieces` of degree-`nd`
-homogeneous sections definitionally
-(`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.sectionPieces_eq_globalSectionHom_domain`). The
-target, the global sections of `f_*L^{⊗ n}`, is that of `L^{⊗ n}` definitionally
-(`DCAG.AlgebraicGeometry.AffineHomRecovery.pushforward_sectionsTop_eq`).
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.twisting_app_pullbackUnit`: its
+  values on the pullbacks of global sections.
 
 ## References
 
 * [Stacks Project, Tag 01NU](https://stacks.math.columbia.edu/tag/01NU)
-* [Stacks Project, Section 01N4](https://stacks.math.columbia.edu/tag/01N4)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01N4](https://stacks.math.columbia.edu/tag/01N4)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01I1](https://stacks.math.columbia.edu/tag/01I1)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
@@ -106,44 +89,32 @@ variable {T S : Scheme.{u}} (B : SheafGradedAlgebra S) {d : ℕ} {L : T.Modules}
   (hgen : (⨆ g : B.grading (⊤ : S.Opens) d,
     nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) ψ g)) = ⊤)
 
-/-- **The structure map `R → A_0` of the graded `R`-algebra `A = Γ(S, 𝒜)`**, `R = Γ(S, 𝒪_S)`,
-as a morphism of `CommRingCat`: the degree-zero scalars of
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.gradeZeroHom`. -/
+/-- The map from the functions on `S` to the part of degree zero of `A`. -/
 def structureRingHom : Γ(S, ⊤) ⟶ CommRingCat.of (B.grading (⊤ : S.Opens) 0) :=
   CommRingCat.ofHom (B.gradeZeroHom ⊤)
 
 include hgen
 
-/-- **The unit axiom of a triple's graded ring map**: if the degree-`d` values of `ψ` generate
-`L`, then `ψ` sends `1` to the unit global section `unitGlobal L`. -/
+/-- If the values of `ψ` in degree one generate `L`, then `ψ` sends `1` to the unit section. -/
 theorem toFun_zero_eq_unitGlobal (a : B.grading (⊤ : S.Opens) (0 * d))
     (ha : (a : B.sectionRing (⊤ : S.Opens)) = 1) : ψ.toFun 0 a = unitGlobal L :=
   DCAG.AlgebraicGeometry.ProjTripleUnitSection.toFun_zero_eq_unitGlobal
     (B.grading (⊤ : S.Opens)) ψ hgen a ha
 
-/-- **The morphism `T ⟶ S` of the quadruple attached to a triple.** It is the morphism that the
-composite ring map `Γ(S, 𝒪_S) → A_0 → Γ(T, 𝒪_T)` — the structure map of the graded algebra
-followed by the degree-zero part of `ψ` — determines through the affine adjunction of [Stacks, Tag
-01I1]. -/
+/-- The morphism `T ⟶ S` given by the composite `Γ(S, 𝒪_S) → A₀ → Γ(T, 𝒪_T)`. -/
 def structureHom [IsAffine S] : T ⟶ S :=
   ProjTripleDegreeZeroScalar.structureMorphism (B.grading (⊤ : S.Opens)) ψ
     (toFun_zero_eq_unitGlobal B ψ hgen) (structureRingHom B)
 
-/-- **The recovered morphism induces, on global sections, the structure map of the graded algebra
-followed by the degree-zero ring map of the triple.** By [Stacks, Tag 01I1] this characterises
-it. -/
+/-- The map that `structureHom` induces on functions. -/
 theorem structureHom_appTop [IsAffine S] :
     (structureHom B ψ hgen).appTop
       = structureRingHom B ≫ CommRingCat.ofHom
           (degreeZeroHom (B.grading (⊤ : S.Opens)) ψ (toFun_zero_eq_unitGlobal B ψ hgen)) :=
   ProjTripleDegreeZeroScalar.structureMorphism_appTop _ _ _ _
 
-/-! ### The degreewise linear maps -/
-
-/-- **The degreewise `Γ(S, 𝒪_S)`-linear maps of a triple over an affine base**, for the
-nonnegative degrees. In degree `n` this sends a homogeneous section of `𝒜_{nd}` over `S` to the
-value of `ψ` on the element of the internal grading it names, read as a global section of the
-integral tensor power `L^{⊗ n}` of [Stacks, Tag 01CU] rather than of the iterated one. -/
+/-- The linear map from the global sections of `𝒜_{nd}` to those of `L^{⊗ n}` given by `ψ`, for a
+natural number `n`. -/
 def sectionsMap [IsAffine S] (n : ℕ) :
     Γ(AffineTwisting.pieceMod (situationAlgebra B) ((n : ℤ) * (d : ℤ)), ⊤) →ₗ[Γ(S, ⊤)]
       AffineTwisting.laurentSections (structureHom B ψ hgen) L (n : ℤ) where
@@ -161,8 +132,7 @@ def sectionsMap [IsAffine S] (n : ℕ) :
     exact (congrArg ((powCompare L n).hom.app ⊤) key).trans
       ((Scheme.Modules.Hom.app_smul (powCompare L n).hom _ _).trans rfl)
 
-/-- The degree-`n` map `sectionsMap` sends `y` to the value of `ψ` on the element of the internal
-grading `y` names, read on the integral tensor power through `powCompare`. -/
+/-- The value of `sectionsMap` is that of `ψ`, read in the integral tensor power. -/
 @[simp]
 theorem sectionsMap_apply [IsAffine S] (n : ℕ)
     (y : Γ(AffineTwisting.pieceMod (situationAlgebra B) ((n : ℤ) * (d : ℤ)), ⊤)) :
@@ -170,37 +140,31 @@ theorem sectionsMap_apply [IsAffine S] (n : ℕ)
       = (powCompare L n).hom.app ⊤ (ψ.toFun n (B.ofGrading ⊤ (n * d) y)) :=
   rfl
 
-/-! ### The negative degrees, and the family over `ℤ` -/
-
 omit hgen in
-/-- **The negative Veronese degrees of `𝒜` have no nonzero global sections**: for `d > 0` and
-`i < 0`, every global section of `𝒜_{id}` is zero. -/
+/-- For `d > 0` and `i < 0`, the global sections of `𝒜_{id}` are zero. -/
 theorem sections_eq_zero_of_neg (hd : 0 < d) {i : ℤ} (hi : i < 0)
     (y : Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤)) : y = 0 :=
   DCAG.SheafOfModules.section_eq_zero_of_isZero
     (B.negative_isZero (i * (d : ℤ)) (mul_neg_of_neg_of_pos hi (by exact_mod_cast hd)))
     (op (⊤ : Opens S.toRingedSpace.carrier)) y
 
-/-- **The degreewise `Γ(S, 𝒪_S)`-linear maps of a triple, over all of `ℤ`.** In a nonnegative
-degree this is `sectionsMap`; in a negative degree it is the zero map. -/
+/-- The linear map from the global sections of `𝒜_{id}` to those of `L^{⊗ i}`, for every integer
+`i`.  It is zero for `i < 0`. -/
 def sectionsMapInt [IsAffine S] : ∀ i : ℤ,
     Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤) →ₗ[Γ(S, ⊤)]
       AffineTwisting.laurentSections (structureHom B ψ hgen) L i
   | .ofNat n => sectionsMap B ψ hgen n
   | .negSucc _ => 0
 
-/-- In a nonnegative degree `n`, `sectionsMapInt` is `sectionsMap` in degree `n`. -/
+/-- In degree `n ≥ 0`, the map `sectionsMapInt` is `sectionsMap`. -/
 @[simp]
 theorem sectionsMapInt_natCast [IsAffine S] (n : ℕ) :
     sectionsMapInt B ψ hgen (n : ℤ) = sectionsMap B ψ hgen n :=
   rfl
 
-/-! ### Multiplicativity across degrees -/
-
 omit hgen in
-/-- **The summand inclusion absorbs the Veronese degree transport.** Transporting a homogeneous
-section along an equality of degrees and then including it as a summand is including it in the
-original degree. -/
+/-- The inclusions of the pieces into the graded ring are compatible with the isomorphisms given by
+equal degrees. -/
 theorem of_eqToHom_piece {i j : ℕ} (hij : i = j)
     (p : (situationAlgebra B).piece ((i : ℕ) : ℤ) = (situationAlgebra B).piece ((j : ℕ) : ℤ))
     (w : B.sectionPieces ⊤ i) :
@@ -208,12 +172,10 @@ theorem of_eqToHom_piece {i j : ℕ} (hij : i = j)
         ((eqToHom p).val.app (op (⊤ : Opens S.toRingedSpace.carrier)) w)
       = DirectSum.of (B.sectionPieces ⊤) i w := by
   subst hij
-  rw [eqToHom_refl]
   rfl
 
 omit hgen in
-/-- **The multiplication of the `d`-th Veronese regrading of `𝒜` on global sections is the
-product of the graded ring `A = Γ(S, 𝒜)`.** -/
+/-- The product of global sections of `𝒜^{(d)}` is the product in `A`. -/
 theorem coe_ofGrading_algebraMul (n m : ℕ)
     (s : Γ(AffineTwisting.pieceMod (situationAlgebra B) ((n : ℤ) * (d : ℤ)), ⊤))
     (t : Γ(AffineTwisting.pieceMod (situationAlgebra B) ((m : ℤ) * (d : ℤ)), ⊤)) :
@@ -225,9 +187,7 @@ theorem coe_ofGrading_algebraMul (n m : ℕ)
   (of_eqToHom_piece B (add_mul n m d).symm _ _).trans
     (DirectSum.of_mul_of (A := B.sectionPieces ⊤) s t).symm
 
-/-- **The family is multiplicative across degrees**: the product in the Laurent algebra of the
-values in degrees `i` and `j` is the value in degree `i + j` on the product of the two
-homogeneous sections. -/
+/-- The maps `sectionsMapInt` are multiplicative. -/
 theorem laurentMul_sectionsMapInt [IsAffine S] (hd : 0 < d) (i j : ℤ)
     (s : Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤))
     (t : Γ(AffineTwisting.pieceMod (situationAlgebra B) (j * (d : ℤ)), ⊤)) :
@@ -253,10 +213,7 @@ theorem laurentMul_sectionsMapInt [IsAffine S] (hd : 0 < d) (i j : ℤ)
         (ψ.toFun n (B.ofGrading ⊤ (n * d) s)) (ψ.toFun m (B.ofGrading ⊤ (m * d) t))) ?_
       exact congrArg ((powCompare L (n + m)).hom.app ⊤) hmul.symm
 
-/-! ### The unit -/
-
-/-- **The unit condition**: the family carries the unit of `𝒜^{(d)}` to the unit of the Laurent
-algebra. -/
+/-- The map `sectionsMapInt` of degree `0` preserves the unit. -/
 theorem sectionsMapInt_algebraOne [IsAffine S] :
     sectionsMapInt B ψ hgen 0 (AffineTwisting.algebraOne (situationAlgebra B) (d : ℤ))
       = AffineTwisting.laurentOne (structureHom B ψ hgen) L := by
@@ -272,20 +229,15 @@ theorem sectionsMapInt_algebraOne [IsAffine S] :
     toFun_zero_eq_unitGlobal B ψ hgen _ h1
   exact (congrArg ((powCompare L 0).hom.app ⊤) h2).trans hcomp
 
-/-! ### The twisting -/
-
-/-- **The twisting `ψ : f^*𝒜^{(d)} ⟶ ⨁_{n ∈ ℤ} L^{⊗ n}` of a triple over an affine base**, the
-datum `ψ` of a quadruple of Section 01NS: `DCAG.AlgebraicGeometry.AffineTwisting.ofSections`
-applied to the degreewise linear maps `sectionsMapInt` of the triple, over `structureHom`. -/
+/-- The homomorphism `f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}` of graded algebras given by a triple. -/
 def twisting [IsAffine S] (hd : 0 < d) :
     Twisting (structureHom B ψ hgen) (situationAlgebra B) (d : ℤ) L :=
   AffineTwisting.ofSections (structureHom B ψ hgen) (situationAlgebra B) (d : ℤ) L
-    (fun i => B.isQuasicoherent i) (sectionsMapInt B ψ hgen)
+    (fun i ↦ B.isQuasicoherent i) (sectionsMapInt B ψ hgen)
     (laurentMul_sectionsMapInt B ψ hgen hd) (sectionsMapInt_algebraOne B ψ hgen)
 
-/-- **The twisting realises the triple's degreewise maps on global sections**: its degree-`i`
-component sends the pullback-unit image of a homogeneous section of `𝒜_{id}` over `S` to the value
-of `ψ` on it, read on the integral tensor power. -/
+/-- The value of `twisting` on the pullback of a global section `x` of `𝒜_{id}` is
+`sectionsMapInt B ψ hgen i x`. -/
 theorem twisting_app_pullbackUnit [IsAffine S] (hd : 0 < d) (i : ℤ)
     (x : Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤)) :
     ((twisting B ψ hgen hd).app i).val.app
@@ -295,9 +247,7 @@ theorem twisting_app_pullbackUnit [IsAffine S] (hd : 0 < d) (i : ℤ)
           ((situationAlgebra B).piece (i * (d : ℤ))) (op ⊤) x)
       = sectionsMapInt B ψ hgen i x :=
   AffineTwisting.ofSections_app_pullbackUnit (structureHom B ψ hgen) (situationAlgebra B) (d : ℤ) L
-    (fun j => B.isQuasicoherent j) (sectionsMapInt B ψ hgen)
+    (fun j ↦ B.isQuasicoherent j) (sectionsMapInt B ψ hgen)
     (laurentMul_sectionsMapInt B ψ hgen hd) (sectionsMapInt_algebraOne B ψ hgen) i x
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections
-
-end

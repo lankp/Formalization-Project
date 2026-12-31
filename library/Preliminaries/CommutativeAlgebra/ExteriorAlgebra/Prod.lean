@@ -2,20 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/ExteriorAlgebra/Prod.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.TensorProduct.Graded.Internal
 public import Mathlib.Tactic.NoncommRing
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.Presentation
 import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 /-!
 # The exterior algebra of a direct sum
@@ -26,6 +23,10 @@ degreewise form `⋀ⁿ(Fin (r + s) → R) ≃ ⊕_{p+q=n} ⋀ᵖ V ⊗ ⋀^q W`
 these isomorphisms on decomposable elements, together with the graded Leibniz rule and the
 naturality of contraction on exterior powers.
 -/
+
+@[expose] public section
+
+set_option backward.isDefEq.respectTransparency false
 
 open scoped DirectSum
 
@@ -42,8 +43,8 @@ noncomputable def finAppendProdEquiv (r s : ℕ) :
 algebras (`V = Fin r → R`, `W = Fin s → R`).  Its degree-`n` part is
 `⊕_{p+q=n} ⋀^p V ⊗ ⋀^q W`; multiplication carries the Koszul sign `(-1)^{|y||x'|}`. -/
 abbrev gradedTensorAppend (R : Type*) [CommRing R] (r s : ℕ) : Type _ :=
-  GradedTensorProduct R (fun p : ℕ => (⋀[R]^p (Fin r → R)))
-    (fun q : ℕ => (⋀[R]^q (Fin s → R)))
+  GradedTensorProduct R (fun p : ℕ ↦ (⋀[R]^p (Fin r → R)))
+    (fun q : ℕ ↦ (⋀[R]^q (Fin s → R)))
 
 /-- The universal `R`-linear map `η : V × W → Λ V ⊗̂ Λ W`,
 `η(v,w) = ι_V v ⊗ 1 + 1 ⊗ ι_W w` (`includeLeft ∘ ι ∘ fst + includeRight ∘ ι ∘ snd`). -/
@@ -67,10 +68,10 @@ theorem etaAppend_sq_zero (r s : ℕ) (a : (Fin r → R) × (Fin s → R)) :
   simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
     AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply]
   set L := (GradedTensorProduct.includeLeft (R := R)
-    (fun p : ℕ => (⋀[R]^p (Fin r → R))) (fun q : ℕ => (⋀[R]^q (Fin s → R))))
+    (fun p : ℕ ↦ (⋀[R]^p (Fin r → R))) (fun q : ℕ ↦ (⋀[R]^q (Fin s → R))))
       ((ExteriorAlgebra.ι R) v) with hL
   set Rr := (GradedTensorProduct.includeRight (R := R)
-    (fun p : ℕ => (⋀[R]^p (Fin r → R))) (fun q : ℕ => (⋀[R]^q (Fin s → R))))
+    (fun p : ℕ ↦ (⋀[R]^p (Fin r → R))) (fun q : ℕ ↦ (⋀[R]^q (Fin s → R))))
       ((ExteriorAlgebra.ι R) w) with hRr
   have hLL : L * L = 0 := by
     rw [hL, ← map_mul, ExteriorAlgebra.ι_sq_zero, map_zero]
@@ -94,7 +95,7 @@ theorem etaAppend_sq_zero (r s : ℕ) (a : (Fin r → R) × (Fin s → R)) :
 
 /-- The forward `R`-algebra hom `F : Λ(V×W) → Λ V ⊗̂ Λ W`, `F(ι_M(v,w)) = ι_V v ⊗ 1 + 1 ⊗ ι_W w`,
 induced by `η` via the universal property of the exterior algebra. -/
-noncomputable def exteriorAppend_toTensor (r s : ℕ) :
+noncomputable def exteriorProdToTensor (r s : ℕ) :
     ExteriorAlgebra R ((Fin r → R) × (Fin s → R)) →ₐ[R] gradedTensorAppend R r s :=
   ExteriorAlgebra.lift R ⟨etaAppend r s, etaAppend_sq_zero r s⟩
 
@@ -166,15 +167,15 @@ theorem embed_commute (r s : ℕ) :
     (map_mem_extPow_aux _ _ _ b.2)
 
 /-- The backward `R`-algebra hom `G : Λ V ⊗̂ Λ W → Λ(V×W)`, `x ⊗ y ↦ (Λ jV)(x)·(Λ jW)(y)`. -/
-noncomputable def tensorAppend_toExterior (r s : ℕ) :
+noncomputable def tensorToExteriorProd (r s : ℕ) :
     gradedTensorAppend R r s →ₐ[R] ExteriorAlgebra R ((Fin r → R) × (Fin s → R)) :=
   GradedTensorProduct.lift _ _
     (ExteriorAlgebra.map (jVAppend r s)) (ExteriorAlgebra.map (jWAppend r s))
     (embed_commute r s)
 
-/-- `G ∘ F = id`: `tensorAppend_toExterior` is a left inverse of `exteriorAppend_toTensor`. -/
-theorem exteriorAppend_left_inv (r s : ℕ) :
-    (tensorAppend_toExterior r s).comp (exteriorAppend_toTensor (R := R) r s)
+/-- `G ∘ F = id`: `tensorToExteriorProd` is a left inverse of `exteriorProdToTensor`. -/
+theorem exteriorProdEquivTensor_left_inv (r s : ℕ) :
+    (tensorToExteriorProd r s).comp (exteriorProdToTensor (R := R) r s)
       = AlgHom.id R _ := by
   apply ExteriorAlgebra.hom_ext
   apply LinearMap.ext
@@ -182,18 +183,18 @@ theorem exteriorAppend_left_inv (r s : ℕ) :
   obtain ⟨v, w⟩ := x
   simp only [AlgHom.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
     AlgHom.toLinearMap_apply, AlgHom.id_apply]
-  rw [exteriorAppend_toTensor, ExteriorAlgebra.lift_ι_apply]
+  rw [exteriorProdToTensor, ExteriorAlgebra.lift_ι_apply]
   simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
     AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply]
   rw [map_add, GradedTensorProduct.includeLeft_apply, GradedTensorProduct.includeRight_apply,
-    tensorAppend_toExterior, GradedTensorProduct.lift_tmul, GradedTensorProduct.lift_tmul]
+    tensorToExteriorProd, GradedTensorProduct.lift_tmul, GradedTensorProduct.lift_tmul]
   simp only [map_one, mul_one, one_mul]
   rw [ExteriorAlgebra.map_apply_ι, ExteriorAlgebra.map_apply_ι, jVAppend, jWAppend, ← map_add]
   simp
 
-/-- `F ∘ G = id`: `tensorAppend_toExterior` is a right inverse of `exteriorAppend_toTensor`. -/
-theorem exteriorAppend_right_inv (r s : ℕ) :
-    (exteriorAppend_toTensor r s).comp (tensorAppend_toExterior (R := R) r s)
+/-- `F ∘ G = id`: `tensorToExteriorProd` is a right inverse of `exteriorProdToTensor`. -/
+theorem exteriorProdEquivTensor_right_inv (r s : ℕ) :
+    (exteriorProdToTensor r s).comp (tensorToExteriorProd (R := R) r s)
       = AlgHom.id R _ := by
   apply GradedTensorProduct.algHom_ext
   · apply ExteriorAlgebra.hom_ext
@@ -201,10 +202,10 @@ theorem exteriorAppend_right_inv (r s : ℕ) :
     intro v
     simp only [AlgHom.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
       AlgHom.toLinearMap_apply, AlgHom.id_apply]
-    rw [GradedTensorProduct.includeLeft_apply, tensorAppend_toExterior,
+    rw [GradedTensorProduct.includeLeft_apply, tensorToExteriorProd,
       GradedTensorProduct.lift_tmul]
     simp only [map_one, mul_one]
-    rw [ExteriorAlgebra.map_apply_ι, jVAppend, exteriorAppend_toTensor,
+    rw [ExteriorAlgebra.map_apply_ι, jVAppend, exteriorProdToTensor,
       ExteriorAlgebra.lift_ι_apply]
     simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
       AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply,
@@ -216,10 +217,10 @@ theorem exteriorAppend_right_inv (r s : ℕ) :
     intro w
     simp only [AlgHom.comp_toLinearMap, LinearMap.coe_comp, Function.comp_apply,
       AlgHom.toLinearMap_apply, AlgHom.id_apply]
-    rw [GradedTensorProduct.includeRight_apply, tensorAppend_toExterior,
+    rw [GradedTensorProduct.includeRight_apply, tensorToExteriorProd,
       GradedTensorProduct.lift_tmul]
     simp only [map_one, one_mul]
-    rw [ExteriorAlgebra.map_apply_ι, jWAppend, exteriorAppend_toTensor,
+    rw [ExteriorAlgebra.map_apply_ι, jWAppend, exteriorProdToTensor,
       ExteriorAlgebra.lift_ι_apply]
     simp only [etaAppend, LinearMap.add_apply, LinearMap.coe_comp, Function.comp_apply,
       AlgHom.toLinearMap_apply, LinearMap.fst_apply, LinearMap.snd_apply,
@@ -228,13 +229,13 @@ theorem exteriorAppend_right_inv (r s : ℕ) :
     simp
 
 /-- The canonical `R`-algebra isomorphism `Λ(V×W) ≅ Λ V ⊗̂ Λ W` onto the Koszul-signed graded
-tensor product, with forward map `exteriorAppend_toTensor` and inverse
-`tensorAppend_toExterior`. -/
+tensor product, with forward map `exteriorProdToTensor` and inverse
+`tensorToExteriorProd`. -/
 @[sga "6 V 2.2.1" "special case"]
-noncomputable def exteriorAppend_algEquiv (r s : ℕ) :
+noncomputable def exteriorProdEquivTensor (r s : ℕ) :
     ExteriorAlgebra R ((Fin r → R) × (Fin s → R)) ≃ₐ[R] gradedTensorAppend R r s :=
-  AlgEquiv.ofAlgHom (exteriorAppend_toTensor r s) (tensorAppend_toExterior r s)
-    (exteriorAppend_right_inv r s) (exteriorAppend_left_inv r s)
+  AlgEquiv.ofAlgHom (exteriorProdToTensor r s) (tensorToExteriorProd r s)
+    (exteriorProdEquivTensor_right_inv r s) (exteriorProdEquivTensor_left_inv r s)
 
 /-- The `R`-linear equivalence `⋀^n M ≃ ⋀^n N` induced by a linear equivalence `M ≃ N`. -/
 @[ega "0 4.1.5" "special case"]
@@ -251,25 +252,25 @@ theorem exteriorPowerCongr_coe (n : ℕ) {M N : Type*} [AddCommGroup M] [Module 
     [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) (z : ⋀[R]^n M) :
     ((exteriorPowerCongr n e z : ⋀[R]^n N) : ExteriorAlgebra R N)
       = ExteriorAlgebra.map (e : M →ₗ[R] N) (z : ExteriorAlgebra R M) := by
-  rw [exteriorPowerCongr, LinearEquiv.coe_ofLinearMap, ExtPow.map_coe]
+  rw [exteriorPowerCongr, LinearEquiv.coe_ofLinearMap, exteriorPower.coe_map]
 
 /-- The `R`-linear isomorphism `Λ V ⊗ Λ W ≃ ⨁_{(p,q) : ℕ × ℕ} ⋀^p V ⊗ ⋀^q W` induced by the
 grading decompositions of the two exterior algebras. -/
-noncomputable def Phi_full (r s : ℕ) :
+noncomputable def tensorEquivDirectSum (r s : ℕ) :
     (gradedTensorAppend R r s) ≃ₗ[R]
       (⨁ (pq : ℕ × ℕ), TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) :=
   (TensorProduct.congr
-      (DirectSum.decomposeLinearEquiv (fun p : ℕ => (⋀[R]^p (Fin r → R))))
-      (DirectSum.decomposeLinearEquiv (fun q : ℕ => (⋀[R]^q (Fin s → R)))))
+      (DirectSum.decomposeLinearEquiv (fun p : ℕ ↦ (⋀[R]^p (Fin r → R))))
+      (DirectSum.decomposeLinearEquiv (fun q : ℕ ↦ (⋀[R]^q (Fin s → R)))))
     ≪≫ₗ (TensorProduct.directSum R R
-      (fun p : ℕ => (⋀[R]^p (Fin r → R))) (fun q : ℕ => (⋀[R]^q (Fin s → R))))
+      (fun p : ℕ ↦ (⋀[R]^p (Fin r → R))) (fun q : ℕ ↦ (⋀[R]^q (Fin s → R))))
 
 /-- The `R`-linear isomorphism `Λ(V×W) ≃ ⨁_{(p,q) : ℕ × ℕ} ⋀^p V ⊗ ⋀^q W`, the composite of
-`exteriorAppend_algEquiv` and `Phi_full`. -/
-noncomputable def Psi_full (r s : ℕ) :
+`exteriorProdEquivTensor` and `tensorEquivDirectSum`. -/
+noncomputable def exteriorProdEquivDirectSum (r s : ℕ) :
     ExteriorAlgebra R ((Fin r → R) × (Fin s → R)) ≃ₗ[R]
       (⨁ (pq : ℕ × ℕ), TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) :=
-  (exteriorAppend_algEquiv r s).toLinearEquiv ≪≫ₗ Phi_full r s
+  (exteriorProdEquivTensor r s).toLinearEquiv ≪≫ₗ tensorEquivDirectSum r s
 
 /-- The projection of the `ℕ × ℕ`-indexed direct sum onto the total-degree-`n` block
 `⨁_{p+q=n}`, sending the components with `p + q ≠ n` to zero. -/
@@ -277,19 +278,19 @@ noncomputable def blockProj (n : ℕ)
     (X : ℕ × ℕ → Type*) [∀ pq, AddCommGroup (X pq)] [∀ pq, Module R (X pq)] :
     (⨁ (pq : ℕ × ℕ), X pq) →ₗ[R]
       (⨁ (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}), X pq.1) :=
-  DirectSum.toModule R _ _ (fun pq =>
+  DirectSum.toModule R _ _ (fun pq ↦
     if h : pq.1 + pq.2 = n then
-      DirectSum.lof R _ (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} => X pq.1) ⟨pq, h⟩
+      DirectSum.lof R _ (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} ↦ X pq.1) ⟨pq, h⟩
     else 0)
 
 /-- The degree-`n` extraction map `⋀^n(V×W) →ₗ ⨁_{p+q=n} ⋀^p V ⊗ ⋀^q W`: include `⋀^n(V×W)`
-into `Λ(V×W)`, apply `Psi_full`, and project onto the `{p+q=n}` block. -/
-noncomputable def extPow_fwd (r s n : ℕ) :
+into `Λ(V×W)`, apply `exteriorProdEquivDirectSum`, and project onto the `{p+q=n}` block. -/
+noncomputable def exteriorPowerProdToDirectSum (r s n : ℕ) :
     (⋀[R]^n ((Fin r → R) × (Fin s → R)))
       →ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-        (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
-  (blockProj n (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))).comp
-    ((Psi_full r s).toLinearMap.comp
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
+  (blockProj n (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))).comp
+    ((exteriorProdEquivDirectSum r s).toLinearMap.comp
       (Submodule.subtype (⋀[R]^n ((Fin r → R) × (Fin s → R)))))
 
 /-- Inclusion of the total-degree-`n` block back into the global ℕ×ℕ-indexed direct
@@ -299,7 +300,7 @@ noncomputable def blockIncl (n : ℕ)
     (⨁ (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n}), X pq.1) →ₗ[R]
       (⨁ (pq : ℕ × ℕ), X pq) :=
   DirectSum.toModule R _ _
-    (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} =>
+    (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n} ↦
       (DirectSum.lof R (ℕ × ℕ) X pq.1 : X pq.1 →ₗ[R] (⨁ (pq : ℕ × ℕ), X pq)))
 
 /-- `blockProj ∘ blockIncl = id` on the total-degree-`n` block. -/
@@ -325,60 +326,60 @@ private theorem blockProj_blockIncl_apply (n : ℕ)
 /-- The composite of `TensorProduct.congr` of the two grading decompositions with
 `TensorProduct.directSum` sends `↑a ⊗ₜ ↑b`, for `a ∈ ⋀^p V` and `b ∈ ⋀^q W`, to
 `lof (p, q) (a ⊗ₜ b)`. -/
-theorem Phi_full_congr_directSum (r s p q : ℕ)
+theorem tensorEquivDirectSum_congr_directSum (r s p q : ℕ)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (TensorProduct.directSum R R (fun p => (⋀[R]^p (Fin r → R)))
-        fun q => (⋀[R]^q (Fin s → R)))
-      ((TensorProduct.congr (DirectSum.decomposeLinearEquiv fun p => ⋀[R]^p (Fin r → R))
-          (DirectSum.decomposeLinearEquiv fun q => ⋀[R]^q (Fin s → R)))
+    (TensorProduct.directSum R R (fun p ↦ (⋀[R]^p (Fin r → R)))
+        fun q ↦ (⋀[R]^q (Fin s → R)))
+      ((TensorProduct.congr (DirectSum.decomposeLinearEquiv fun p ↦ ⋀[R]^p (Fin r → R))
+          (DirectSum.decomposeLinearEquiv fun q ↦ ⋀[R]^q (Fin s → R)))
         ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))))
       = DirectSum.lof R (ℕ × ℕ)
-          (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
           (p, q) (a ⊗ₜ[R] b) := by
   rw [TensorProduct.congr_tmul, DirectSum.decomposeLinearEquiv_apply_coe,
     DirectSum.decomposeLinearEquiv_apply_coe, TensorProduct.directSum_lof_tmul_lof]
 
-/-- `Phi_full` sends `↑a ⊗ₜ ↑b` (for `a ∈ ⋀^p V`, `b ∈ ⋀^q W`) to the single
+/-- `tensorEquivDirectSum` sends `↑a ⊗ₜ ↑b` (for `a ∈ ⋀^p V`, `b ∈ ⋀^q W`) to the single
 component `lof (p,q) (a ⊗ b)` of the bigraded direct sum. -/
-theorem Phi_full_tmul (r s p q : ℕ)
+theorem tensorEquivDirectSum_tmul (r s p q : ℕ)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (Phi_full r s)
+    (tensorEquivDirectSum r s)
         ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))
           : gradedTensorAppend R r s)
       = DirectSum.lof R (ℕ × ℕ)
-          (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
           (p, q) (a ⊗ₜ[R] b) := by
-  rw [Phi_full, LinearEquiv.trans_apply]
-  exact Phi_full_congr_directSum r s p q a b
+  rw [tensorEquivDirectSum, LinearEquiv.trans_apply]
+  exact tensorEquivDirectSum_congr_directSum r s p q a b
 
-/-- The value of `Psi_full.symm` on a block generator: it is the embedded decomposable
-`(map jV ↑a)·(map jW ↑b)`. -/
+/-- The value of `exteriorProdEquivDirectSum.symm` on a block generator: it is the embedded
+decomposable `(map jV ↑a)·(map jW ↑b)`. -/
 private theorem psi_symm_lof_tmul_eq_aux (r s n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (Psi_full r s).symm (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+    (exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = (ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
           * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R)) := by
-  have hPhi : (Phi_full r s).symm
+  have hPhi : (tensorEquivDirectSum r s).symm
       (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))
           : gradedTensorAppend R r s) := by
     rw [LinearEquiv.symm_apply_eq]
     simp only [blockIncl, DirectSum.toModule_lof]
-    rw [Phi_full_tmul]
-  rw [Psi_full, LinearEquiv.trans_symm, LinearEquiv.trans_apply, hPhi,
+    rw [tensorEquivDirectSum_tmul]
+  rw [exteriorProdEquivDirectSum, LinearEquiv.trans_symm, LinearEquiv.trans_apply, hPhi,
     ← AlgEquiv.toLinearEquiv_symm, AlgEquiv.coe_toLinearEquiv]
-  change (tensorAppend_toExterior r s)
+  change (tensorToExteriorProd r s)
       ((a : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (b : ExteriorAlgebra R (Fin s → R))
         : gradedTensorAppend R r s) = _
-  rw [tensorAppend_toExterior]
+  rw [tensorToExteriorProd]
   exact GradedTensorProduct.lift_tmul _ _ _ _ _ _ _
 
 /-- For `p + q = n`, the embedded decomposable `(map jV ↑a)·(map jW ↑b)` lies in `⋀^n(V×W)`. -/
@@ -394,14 +395,14 @@ private theorem map_jV_mul_map_jW_mem (r s : ℕ) {n p q : ℕ} (h : p + q = n)
   have := Submodule.mul_mem_mul ha hb
   rwa [← pow_add, h] at this
 
-/-- For `p + q = n`, `a ∈ ⋀^p V` and `b ∈ ⋀^q W`, the preimage under `Psi_full` of the block
-generator `lof ⟨(p, q), h⟩ (a ⊗ₜ b)` lies in `⋀^n(V×W)`. -/
+/-- For `p + q = n`, `a ∈ ⋀^p V` and `b ∈ ⋀^q W`, the preimage under `exteriorProdEquivDirectSum` of
+the block generator `lof ⟨(p, q), h⟩ (a ⊗ₜ b)` lies in `⋀^n(V×W)`. -/
 theorem Psi_symm_lof_tmul_mem (r s n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (Psi_full r s).symm (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+    (exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R))) := by
   rw [psi_symm_lof_tmul_eq_aux]
@@ -411,10 +412,10 @@ theorem Psi_symm_lof_tmul_mem (r s n p q : ℕ) (h : p + q = n)
 theorem Psi_symm_blockIncl_mem (r s n : ℕ)
     (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n})
     (t : TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :
-    (Psi_full r s).symm (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+    (exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) pq t))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) pq t))
       ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R))) := by
   obtain ⟨⟨p, q⟩, h⟩ := pq
   induction t using TensorProduct.inductionOn with
@@ -423,29 +424,29 @@ theorem Psi_symm_blockIncl_mem (r s n : ℕ)
       exact Submodule.add_mem _ hx hy
   | tmul a b => exact Psi_symm_lof_tmul_mem r s n p q h a b
 
-/-- The degree-`n` extraction map `extPow_fwd` is surjective. -/
-theorem extPow_fwd_surjective (r s n : ℕ) :
-    Function.Surjective (extPow_fwd (R := R) r s n) := by
+/-- The degree-`n` extraction map `exteriorPowerProdToDirectSum` is surjective. -/
+theorem exteriorPowerProdToDirectSum_surjective (r s n : ℕ) :
+    Function.Surjective (exteriorPowerProdToDirectSum (R := R) r s n) := by
   intro y
   classical
   have hmem : ∀ z : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))),
-      (Psi_full r s).symm (blockIncl (R := R) n
-          (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) z)
+      (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))),
+      (exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) z)
         ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R))) := by
     intro z
     induction z using DirectSum.induction_on with
     | zero => simp
     | of pq t => exact Psi_symm_blockIncl_mem r s n pq t
     | add x w hx hw => rw [map_add, map_add]; exact Submodule.add_mem _ hx hw
-  refine ⟨⟨(Psi_full r s).symm (blockIncl (R := R) n
-      (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) y),
+  refine ⟨⟨(exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+      (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) y),
       hmem y⟩, ?_⟩
-  rw [extPow_fwd]
+  rw [exteriorPowerProdToDirectSum]
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe,
     LinearEquiv.apply_symm_apply]
   exact blockProj_blockIncl_apply n
-    (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) y
+    (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))) y
 
 /-- The bidegree-`k` span inside `gradedTensorAppend R r s`: the submodule generated
 by the pure tensors `↑a ⊗ₜ ↑b` with `a ∈ ⋀^p V`, `b ∈ ⋀^q W` and `p + q = k`. -/
@@ -472,17 +473,17 @@ theorem tmul_mem_bidegSpan (r s : ℕ) {p q : ℕ} (a : ⋀[R]^p (Fin r → R))
   rw [bidegSpan_eq]
   exact Submodule.subset_span ⟨p, q, rfl, a, b, rfl⟩
 
-/-- `Phi_full` sends the bidegree-`k` span into the total-degree-`k` block (range of
+/-- `tensorEquivDirectSum` sends the bidegree-`k` span into the total-degree-`k` block (range of
 `blockIncl`). -/
-theorem Phi_full_bidegSpan_le (r s k : ℕ) :
-    Submodule.map (Phi_full r s).toLinearMap (bidegSpan r s k) ≤
+theorem tensorEquivDirectSum_bidegSpan_le (r s k : ℕ) :
+    Submodule.map (tensorEquivDirectSum r s).toLinearMap (bidegSpan r s k) ≤
       LinearMap.range (blockIncl (R := R) k
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))) := by
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))) := by
   rw [bidegSpan_eq, Submodule.map_span, Submodule.span_le]
   rintro _ ⟨z, ⟨p, q, h, a, b, rfl⟩, rfl⟩
-  rw [SetLike.mem_coe, LinearEquiv.coe_toLinearMap, Phi_full_tmul]
+  rw [SetLike.mem_coe, LinearEquiv.coe_toLinearMap, tensorEquivDirectSum_tmul]
   refine ⟨DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
-      (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+      (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
       ⟨(p, q), h⟩ (a ⊗ₜ[R] b), ?_⟩
   simp only [blockIncl, DirectSum.toModule_lof]
 
@@ -500,53 +501,19 @@ theorem one_mem_bidegSpan (r s : ℕ) :
 theorem bidegSpan_mul_le (r s p q : ℕ) :
     (bidegSpan r s p : Submodule R (gradedTensorAppend R r s)) * bidegSpan r s q
       ≤ bidegSpan r s (p + q) := by
-  apply Submodule.mul_le.mpr
   rw [bidegSpan_eq r s p, bidegSpan_eq r s q]
-  intro u hu v hv
-  induction hu using Submodule.span_induction with
-  | mem u hu =>
-      induction hv using Submodule.span_induction with
-      | mem v hv =>
-          obtain ⟨i, j, rfl, a, b, rfl⟩ := hu
-          obtain ⟨i', j', rfl, a', b', rfl⟩ := hv
-          change GradedTensorProduct.tmul R (a : ExteriorAlgebra R (Fin r → R))
-              (b : ExteriorAlgebra R (Fin s → R))
-            * GradedTensorProduct.tmul R (a' : ExteriorAlgebra R (Fin r → R))
-              (b' : ExteriorAlgebra R (Fin s → R))
-            ∈ bidegSpan r s ((i + j) + (i' + j'))
-          rw [GradedTensorProduct.tmul_coe_mul_coe_tmul]
-          have maa := SetLike.mul_mem_graded a.2 a'.2
-          have mbb := SetLike.mul_mem_graded b.2 b'.2
-          set aa : ⋀[R]^(i + i') (Fin r → R) :=
-            ⟨(a : ExteriorAlgebra R (Fin r → R)) * (a' : ExteriorAlgebra R (Fin r → R)), maa⟩
-            with haa
-          set bb : ⋀[R]^(j + j') (Fin s → R) :=
-            ⟨(b : ExteriorAlgebra R (Fin s → R)) * (b' : ExteriorAlgebra R (Fin s → R)), mbb⟩
-            with hbb
-          have hmem : (((aa : ExteriorAlgebra R (Fin r → R))
-                ⊗ₜ[R] (bb : ExteriorAlgebra R (Fin s → R)))
-              : gradedTensorAppend R r s) ∈ bidegSpan r s ((i + j) + (i' + j')) := by
-            have hd := tmul_mem_bidegSpan r s aa bb
-            have hdeg : (i + i') + (j + j') = (i + j) + (i' + j') := by omega
-            rwa [hdeg] at hd
-          have key : ((-1 : ℤˣ) ^ (j * i')) •
-              ((((a : ExteriorAlgebra R (Fin r → R)) * (a' : ExteriorAlgebra R (Fin r → R)))
-                ⊗ₜ[R] ((b : ExteriorAlgebra R (Fin s → R)) * (b' : ExteriorAlgebra R (Fin s → R))))
-                : gradedTensorAppend R r s)
-              ∈ bidegSpan r s ((i + j) + (i' + j')) := Submodule.smul_mem _ _ hmem
-          rw [show (((a : ExteriorAlgebra R (Fin r → R)) * (a' : ExteriorAlgebra R (Fin r → R)))
-                ᵍ⊗ₜ[R] ((b : ExteriorAlgebra R (Fin s → R)) * (b' : ExteriorAlgebra R (Fin s → R)))
-                : gradedTensorAppend R r s)
-              = (((a : ExteriorAlgebra R (Fin r → R)) * (a' : ExteriorAlgebra R (Fin r → R)))
-                ⊗ₜ[R] ((b : ExteriorAlgebra R (Fin s → R)) * (b' : ExteriorAlgebra R (Fin s → R))))
-              from rfl]
-          exact key
-      | zero => rw [mul_zero]; exact Submodule.zero_mem _
-      | add v₁ v₂ _ _ ih₁ ih₂ => rw [mul_add]; exact Submodule.add_mem _ ih₁ ih₂
-      | smul c v _ ih => rw [mul_smul_comm]; exact Submodule.smul_mem _ _ ih
-  | zero => rw [zero_mul]; exact Submodule.zero_mem _
-  | add u₁ u₂ _ _ ih₁ ih₂ => rw [add_mul]; exact Submodule.add_mem _ ih₁ ih₂
-  | smul c u _ ih => rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ ih
+  refine (Submodule.span_mul_span (A := gradedTensorAppend R r s) R _ _).trans_le
+    (Submodule.span_le.mpr ?_)
+  rintro _ ⟨_, ⟨i, j, rfl, a, b, rfl⟩, _, ⟨i', j', rfl, a', b', rfl⟩, rfl⟩
+  change GradedTensorProduct.tmul R (a : ExteriorAlgebra R (Fin r → R))
+      (b : ExteriorAlgebra R (Fin s → R)) *
+    GradedTensorProduct.tmul R (a' : ExteriorAlgebra R (Fin r → R))
+      (b' : ExteriorAlgebra R (Fin s → R)) ∈ bidegSpan r s ((i + j) + (i' + j'))
+  rw [GradedTensorProduct.tmul_coe_mul_coe_tmul]
+  have h := tmul_mem_bidegSpan r s ⟨_, SetLike.mul_mem_graded a.2 a'.2⟩
+    ⟨_, SetLike.mul_mem_graded b.2 b'.2⟩
+  rw [show (i + i') + (j + j') = (i + j) + (i' + j') by lia] at h
+  exact Submodule.smul_mem (bidegSpan r s ((i + j) + (i' + j'))) _ h
 
 /-- `etaAppend` lands in the bidegree-`1` span. -/
 theorem etaAppend_mem_bidegSpan (r s : ℕ) (vw : (Fin r → R) × (Fin s → R)) :
@@ -573,12 +540,12 @@ theorem etaAppend_mem_bidegSpan (r s : ℕ) (vw : (Fin r → R) × (Fin s → R)
         = ((1 : ExteriorAlgebra R (Fin r → R)) ⊗ₜ[R] (ExteriorAlgebra.ι R w)) from rfl]
     exact h
 
-/-- The forward algebra hom `exteriorAppend_toTensor` carries `⋀^k(V×W)` into the
+/-- The forward algebra hom `exteriorProdToTensor` carries `⋀^k(V×W)` into the
 bidegree-`k` span. -/
-theorem exteriorAppend_toTensor_mem_bidegSpan (r s : ℕ) :
+theorem exteriorProdToTensor_mem_bidegSpan (r s : ℕ) :
     ∀ {k : ℕ} (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R))),
       x ∈ (LinearMap.range (ExteriorAlgebra.ι R)) ^ k →
-        exteriorAppend_toTensor r s x ∈ bidegSpan r s k := by
+        exteriorProdToTensor r s x ∈ bidegSpan r s k := by
   intro k x hx
   induction hx using Submodule.pow_induction_on_left' with
   | algebraMap c =>
@@ -589,65 +556,65 @@ theorem exteriorAppend_toTensor_mem_bidegSpan (r s : ℕ) :
   | mem_mul m hm i x hx ih =>
       obtain ⟨vw, rfl⟩ := hm
       rw [map_mul]
-      have hηmem : exteriorAppend_toTensor r s (ExteriorAlgebra.ι R vw)
+      have hηmem : exteriorProdToTensor r s (ExteriorAlgebra.ι R vw)
           ∈ bidegSpan r s 1 := by
-        rw [exteriorAppend_toTensor, ExteriorAlgebra.lift_ι_apply]
+        rw [exteriorProdToTensor, ExteriorAlgebra.lift_ι_apply]
         exact etaAppend_mem_bidegSpan r s vw
       have hle := bidegSpan_mul_le (R := R) r s 1 i (Submodule.mul_mem_mul hηmem ih)
       rwa [Nat.add_comm] at hle
 
-/-- The degree-`n` extraction map `extPow_fwd` is injective. -/
-theorem extPow_fwd_injective (r s n : ℕ) :
-    Function.Injective (extPow_fwd (R := R) r s n) := by
+/-- The degree-`n` extraction map `exteriorPowerProdToDirectSum` is injective. -/
+theorem exteriorPowerProdToDirectSum_injective (r s n : ℕ) :
+    Function.Injective (exteriorPowerProdToDirectSum (R := R) r s n) := by
   rw [injective_iff_map_eq_zero]
   intro x hx
-  rw [extPow_fwd] at hx
+  rw [exteriorPowerProdToDirectSum] at hx
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe] at hx
-  have hsupp : (Psi_full r s) (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))
+  have hsupp : (exteriorProdEquivDirectSum r s) (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))
       ∈ LinearMap.range (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))) := by
-    have halg : exteriorAppend_toTensor r s
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))) := by
+    have halg : exteriorProdToTensor r s
         (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R))) ∈ bidegSpan r s n :=
-      exteriorAppend_toTensor_mem_bidegSpan r s _ x.2
-    have hmap : (Psi_full r s) (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))
-        = (Phi_full r s) (exteriorAppend_toTensor r s
-            (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))) := by
-      rw [Psi_full, LinearEquiv.trans_apply]
-      rfl
+      exteriorProdToTensor_mem_bidegSpan r s _ x.2
+    have hmap : (exteriorProdEquivDirectSum r s) (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))
+        = (tensorEquivDirectSum r s) (exteriorProdToTensor r s
+            (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))) :=
+      LinearEquiv.trans_apply ..
     rw [hmap]
-    exact Phi_full_bidegSpan_le r s n ⟨_, halg, rfl⟩
+    exact tensorEquivDirectSum_bidegSpan_le r s n ⟨_, halg, rfl⟩
   obtain ⟨w, hw⟩ := hsupp
   have hwzero : w = 0 := by
     have hxx : (blockProj (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))))
-        ((Psi_full r s) (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R)))) = 0 := hx
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R))))
+        ((exteriorProdEquivDirectSum r s) (x : ExteriorAlgebra R ((Fin r → R) ×
+    (Fin s → R)))) = 0 := hx
     rw [← hw] at hxx
     rwa [blockProj_blockIncl_apply] at hxx
   rw [hwzero, map_zero] at hw
   have hxval : (x : ExteriorAlgebra R ((Fin r → R) × (Fin s → R))) = 0 := by
-    apply (Psi_full r s).injective
+    apply (exteriorProdEquivDirectSum r s).injective
     rw [map_zero, ← hw]
   exact Subtype.ext hxval
 
-/-- The degree-`n` extraction `⋀^n(V×W) ≃ₗ ⨁_{p+q=n} ⋀^p V ⊗ ⋀^q W` of `exteriorAppend_algEquiv`,
-as a linear equivalence with forward map `extPow_fwd`. -/
+/-- The degree-`n` extraction `⋀^n(V×W) ≃ₗ ⨁_{p+q=n} ⋀^p V ⊗ ⋀^q W` of `exteriorProdEquivTensor`,
+as a linear equivalence with forward map `exteriorPowerProdToDirectSum`. -/
 @[sga "5 III 6.9" "6.9.0", sga "6 V 2.2.1" "special case"]
-noncomputable def extPow_prod_equiv_directSum (r s : ℕ) (n : ℕ) :
+noncomputable def exteriorPowerProdEquivDirectSum (r s : ℕ) (n : ℕ) :
     (⋀[R]^n ((Fin r → R) × (Fin s → R)))
       ≃ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-        (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
-  LinearEquiv.ofBijective (extPow_fwd r s n)
-    ⟨extPow_fwd_injective r s n, extPow_fwd_surjective r s n⟩
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
+  LinearEquiv.ofBijective (exteriorPowerProdToDirectSum r s n)
+    ⟨exteriorPowerProdToDirectSum_injective r s n, exteriorPowerProdToDirectSum_surjective r s n⟩
 
 /-- For each `n`, the `R`-linear isomorphism
 `⋀^n (Fin (r + s) → R) ≃ ⊕_{p+q=n} ⋀^p (Fin r → R) ⊗ ⋀^q (Fin s → R)`: the degree-`n` part of
-`exteriorAppend_algEquiv`, transported along `finAppendProdEquiv`. -/
+`exteriorProdEquivTensor`, transported along `finAppendProdEquiv`. -/
 @[sga "5 III 6.9" "6.9.0", sga "6 V 2.2.1" "special case"]
-noncomputable def exteriorPower_append_equiv_directSum {r s : ℕ} (n : ℕ) :
+noncomputable def exteriorPowerAppendEquivDirectSum {r s : ℕ} (n : ℕ) :
     (⋀[R]^n (Fin (r+s) → R))
       ≃ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-        (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
-  (exteriorPowerCongr n (finAppendProdEquiv r s)) ≪≫ₗ extPow_prod_equiv_directSum r s n
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R))) :=
+  (exteriorPowerCongr n (finAppendProdEquiv r s)) ≪≫ₗ exteriorPowerProdEquivDirectSum r s n
 
 /-- Graded Leibniz rule for `contractLeft`: if `u ∈ (range ι)^p` then
 `contractLeft φ (u * v) = (contractLeft φ u) * v + (-1)^p • (u * contractLeft φ v)`. -/
@@ -714,48 +681,49 @@ theorem map_contractLeft_pow {N₁ N₂ : Type*} [AddCommGroup N₁] [Module R N
       · intro x y hx hy
         rw [map_add, map_add, map_add, map_add, hx, hy]
 
-/-- The value of `Psi_full.symm` on a block generator: it is the embedded decomposable
-`(map jV ↑a)·(map jW ↑b)`. -/
+/-- The value of `exteriorProdEquivDirectSum.symm` on a block generator: it is the embedded
+decomposable `(map jV ↑a)·(map jW ↑b)`. -/
 theorem Psi_symm_lof_tmul_eq (r s n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (Psi_full r s).symm (blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+    (exteriorProdEquivDirectSum r s).symm (blockIncl (R := R) n
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)))
       = (ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
           * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R)) :=
   psi_symm_lof_tmul_eq_aux r s n p q h a b
 
-/-- The forward map `Psi_full` sends the embedded decomposable `(map jV ↑a)·(map jW ↑b)`
-to the block generator `blockIncl (lof ⟨(p,q),h⟩ (a⊗ₜb))`. -/
-theorem Psi_full_embed (r s n p q : ℕ) (h : p + q = n)
+/-- The forward map `exteriorProdEquivDirectSum` sends the embedded decomposable
+`(map jV ↑a)·(map jW ↑b)` to the block generator `blockIncl (lof ⟨(p,q),h⟩ (a⊗ₜb))`. -/
+theorem exteriorProdEquivDirectSum_embed (r s n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (Psi_full r s) ((ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
+    (exteriorProdEquivDirectSum r s) ((ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R
+          (Fin r → R))
           * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R)))
       = blockIncl (R := R) n
-        (fun pq => TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
+        (fun pq ↦ TensorProduct R (⋀[R]^pq.1 (Fin r → R)) (⋀[R]^pq.2 (Fin s → R)))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)) := by
   rw [← Psi_symm_lof_tmul_eq r s n p q h a b, LinearEquiv.apply_symm_apply]
 
-/-- The degree-`n` extraction `extPow_fwd` sends the embedded decomposable
+/-- The degree-`n` extraction `exteriorPowerProdToDirectSum` sends the embedded decomposable
 `⟨(map jV ↑a)·(map jW ↑b), _⟩` to the block generator `lof ⟨(p,q),h⟩ (a⊗ₜb)`. -/
-theorem extPow_fwd_embed (r s n p q : ℕ) (h : p + q = n)
+theorem exteriorPowerProdToDirectSum_embed (r s n p q : ℕ) (h : p + q = n)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R)))
     (mem : (ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
         * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R))
         ∈ (⋀[R]^n ((Fin r → R) × (Fin s → R)))) :
-    extPow_fwd (R := R) r s n
+    exteriorPowerProdToDirectSum (R := R) r s n
         ⟨(ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
           * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R)), mem⟩
       = DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b) := by
-  rw [extPow_fwd]
+  rw [exteriorPowerProdToDirectSum]
   simp only [LinearMap.comp_apply, Submodule.subtype_apply, LinearEquiv.coe_coe]
-  rw [Psi_full_embed r s n p q h a b]
+  rw [exteriorProdEquivDirectSum_embed r s n p q h a b]
   exact blockProj_blockIncl_apply n _ _
 
 /-- `finAppendProdEquiv.symm (x, y) = Fin.append x y`. -/
@@ -766,34 +734,34 @@ theorem finAppendProdEquiv_symm_apply (r s : ℕ) (x : Fin r → R) (y : Fin s �
     simp [finAppendProdEquiv, LinearEquiv.funCongrLeft, LinearEquiv.sumArrowLequivProdArrow,
       Fin.append_left, Fin.append_right]
 
-/-- The coercion of `(exteriorPower_append_equiv_directSum k).symm` applied to a block
+/-- The coercion of `(exteriorPowerAppendEquivDirectSum k).symm` applied to a block
 generator `lof ⟨(p,q),h⟩ (a⊗ₜb)` (with `p+q=k`), as an element of the exterior algebra
 `ExteriorAlgebra R (Fin (r+s) → R)`: it is the embedded decomposable
 `map (e.symm ∘ jV) ↑a · map (e.symm ∘ jW) ↑b`. -/
-theorem exteriorPower_append_equiv_directSum_symm_lof_coe (r s k p q : ℕ) (h : p + q = k)
+theorem exteriorPowerAppendEquivDirectSum_symm_lof_coe (r s k p q : ℕ) (h : p + q = k)
     (a : (⋀[R]^p (Fin r → R))) (b : (⋀[R]^q (Fin s → R))) :
-    (((exteriorPower_append_equiv_directSum (R := R) (r := r) (s := s) k).symm
+    (((exteriorPowerAppendEquivDirectSum (R := R) (r := r) (s := s) k).symm
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b)) : ExteriorAlgebra R (Fin (r + s) → R)))
       = ExteriorAlgebra.map ((finAppendProdEquiv r s).symm.toLinearMap.comp (jVAppend r s))
           (a : ExteriorAlgebra R (Fin r → R))
         * ExteriorAlgebra.map ((finAppendProdEquiv r s).symm.toLinearMap.comp (jWAppend r s))
           (b : ExteriorAlgebra R (Fin s → R)) := by
   have hmem := map_jV_mul_map_jW_mem r s h a b
-  have hP : (extPow_prod_equiv_directSum r s k).symm
+  have hP : (exteriorPowerProdEquivDirectSum r s k).symm
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
-          (fun pq => TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
+          (fun pq ↦ TensorProduct R (⋀[R]^pq.1.1 (Fin r → R)) (⋀[R]^pq.1.2 (Fin s → R)))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b))
       = ⟨(ExteriorAlgebra.map (jVAppend r s)) (a : ExteriorAlgebra R (Fin r → R))
           * (ExteriorAlgebra.map (jWAppend r s)) (b : ExteriorAlgebra R (Fin s → R)), hmem⟩ := by
     rw [LinearEquiv.symm_apply_eq]
-    change _ = extPow_fwd r s k _
-    rw [extPow_fwd_embed r s k p q h a b hmem]
-  rw [exteriorPower_append_equiv_directSum, LinearEquiv.trans_symm, LinearEquiv.trans_apply, hP,
+    change _ = exteriorPowerProdToDirectSum r s k _
+    rw [exteriorPowerProdToDirectSum_embed r s k p q h a b hmem]
+  rw [exteriorPowerAppendEquivDirectSum, LinearEquiv.trans_symm, LinearEquiv.trans_apply, hP,
     exteriorPowerCongr]
   simp only [LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap]
-  rw [ExtPow.map_coe, Submodule.coe_mk, map_mul, ← ExteriorAlgebra.map_comp_map,
+  rw [exteriorPower.coe_map, Submodule.coe_mk, map_mul, ← ExteriorAlgebra.map_comp_map,
     ← ExteriorAlgebra.map_comp_map]
   rfl
 
@@ -802,14 +770,14 @@ theorem finAppendProdEquiv_comp_ιV (r s : ℕ) :
     (finAppendProdEquiv (R := R) r s).toLinearMap.comp
         ((finAppendProdEquiv r s).symm.toLinearMap.comp (jVAppend r s))
       = jVAppend r s :=
-  LinearMap.ext fun x => by simp
+  LinearMap.ext fun x ↦ by simp
 
 /-- `e ∘ ιW = jW` where `ιW = e.symm ∘ jW`. -/
 theorem finAppendProdEquiv_comp_ιW (r s : ℕ) :
     (finAppendProdEquiv (R := R) r s).toLinearMap.comp
         ((finAppendProdEquiv r s).symm.toLinearMap.comp (jWAppend r s))
       = jWAppend r s :=
-  LinearMap.ext fun x => by simp
+  LinearMap.ext fun x ↦ by simp
 
 /-- `map e (map ιV X * map ιW Y) = map jV X * map jW Y`. -/
 theorem map_e_embed (r s : ℕ) (X : ExteriorAlgebra R (Fin r → R))

@@ -2,24 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/SingleQuasiCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
 public import Preliminaries.DerivedCategories.Duality.AffineVanishing.UpperBounds
 public import Preliminaries.DerivedCategories.Duality.QuasiCoherentPushforwardAdjoint
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
+public import SchemeTheory.Schemes.RelativeMayerVietoris.Restriction
 
 /-!
-# A quasi-coherent module in a single degree, as an object of `D_QCoh`
+# Quasi-coherent modules in one degree
 
-For a scheme `X` and a quasi-coherent `𝒪_X`-module `F`, the complex `F[-n]` (the module placed in
-cohomological degree `n`) has quasi-coherent cohomology sheaves: `F` in degree `n` and zero in
-every other degree. So it is an object of `D_QCoh(𝒪_X)`.
+A quasi-coherent module `F` on a scheme `X`, placed in degree `n`, is an object of `D_QCoh(𝒪_X)`.
 
 ## Main definitions
 
-* `DCAG.Duality.singleQuasiCoherent`: `F` placed in degree `n`, as an object of
-  `DCAG.Duality.quasiCoherentDerivedCategory X`, at any model of `D(𝒪_X)`.
+* `DCAG.Duality.singleQuasiCoherent`: this object.
 -/
 
 @[expose] public noncomputable section
@@ -32,11 +34,10 @@ namespace DCAG.Duality
 
 variable {X : Scheme.{u}} [HasDerivedCategory.{w} X.Modules]
 
-/-- **A quasi-coherent `𝒪_X`-module placed in degree `n`, as an object of `D_QCoh(𝒪_X)`**: its
-cohomology sheaf is the module in degree `n` and a zero object in every other degree. -/
+/-- The quasi-coherent module `F` in degree `n`, as an object of `D_QCoh(𝒪_X)`. -/
 def singleQuasiCoherent (F : X.Modules) (hF : F.IsQuasicoherent) (n : ℤ) :
     quasiCoherentDerivedCategory X :=
-  ⟨(DerivedCategory.singleFunctor X.Modules n).obj F, fun i => by
+  ⟨(DerivedCategory.singleFunctor X.Modules n).obj F, fun i ↦ by
     have := containsZero_isQuasicoherent X
     rcases lt_trichotomy i n with h | rfl | h
     · exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_isZero
@@ -46,8 +47,7 @@ def singleQuasiCoherent (F : X.Modules) (hF : F.IsQuasicoherent) (n : ℤ) :
     · exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_isZero
         (DerivedCategory.isZero_of_isLE ((DerivedCategory.singleFunctor X.Modules n).obj F) n i h)⟩
 
-/-- The underlying object of `D(𝒪_X)` of `singleQuasiCoherent F hF n` is `F` placed in degree
-`n`. -/
+/-- The object of `D(𝒪_X)` underlying `singleQuasiCoherent F hF n` is `F` in degree `n`. -/
 @[simp]
 theorem singleQuasiCoherent_obj (F : X.Modules) (hF : F.IsQuasicoherent) (n : ℤ) :
     (singleQuasiCoherent F hF n).obj = (DerivedCategory.singleFunctor X.Modules n).obj F :=

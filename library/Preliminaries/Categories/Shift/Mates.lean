@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/Mates.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,40 +10,19 @@ public import Mathlib.CategoryTheory.Adjunction.Mates
 public import Mathlib.CategoryTheory.Shift.Adjunction
 
 /-!
-# Mates of shift-compatible squares are shift-compatible
+# Mates and shifts
 
-Let
-
-```
-      L₁                  R₁
-   C --→ D             C ←-- D
- G ↓  ↗  ↓ H         G ↓  ↘  ↓ H
-   E --→ F             E ←-- F
-      L₂                  R₂
-```
-
-be a square of functors whose horizontal sides are adjunctions `L₁ ⊣ R₁` and `L₂ ⊣ R₂`, all six
-functors commuting with a shift by `A`, and let the two adjunctions be compatible with that shift
-(`CategoryTheory.Adjunction.CommShift`). Then the mates correspondence
-`CategoryTheory.mateEquiv` carries shift-compatible transformations to shift-compatible
-transformations, in both directions.
-
-This is immediate once the mate is unfolded: `CategoryTheory.mateEquiv` is a composite of
-associators, unitors, whiskerings and the unit and the counit of the two adjunctions, and each of
-those has `CategoryTheory.NatTrans.CommShift`. What makes a separate statement worth having is
-that instance search cannot do the unfolding — the mate is an application of a function given by
-an `Equiv` literal, and no amount of instance-reducible unfolding gets to the composite. Stating
-it for abstract functors also keeps the search small: applied directly to a concrete square built
-out of derived functors, the same search runs over nine factors whose endpoints are large
-composites and does not terminate.
+Let `L₁ ⊣ R₁` and `L₂ ⊣ R₂` be adjunctions that are compatible with shifts by `A`, and let `G` and
+`H` be functors that commute with the shifts. The bijection between the transformations
+`G ⋙ L₂ ⟶ L₁ ⋙ H` and `R₁ ⋙ G ⟶ H ⋙ R₂` preserves those that commute with the shifts, in both
+directions.
 
 ## Main results
 
-* `CategoryTheory.NatTrans.commShift_mateEquiv_symm`: the mate `G ⋙ L₂ ⟶ L₁ ⋙ H` of a
-  shift-compatible `R₁ ⋙ G ⟶ H ⋙ R₂`.
-* `CategoryTheory.NatTrans.commShift_mateEquiv`: the mate `R₁ ⋙ G ⟶ H ⋙ R₂` of a
-  shift-compatible `G ⋙ L₂ ⟶ L₁ ⋙ H`.
--/
+* `CategoryTheory.NatTrans.commShift_mateEquiv`: the mate of `G ⋙ L₂ ⟶ L₁ ⋙ H` commutes with the
+  shifts
+* `CategoryTheory.NatTrans.commShift_mateEquiv_symm`: the mate of `R₁ ⋙ G ⟶ H ⋙ R₂` commutes with
+  the shifts -/
 
 @[expose] public noncomputable section
 
@@ -64,15 +43,7 @@ variable {A : Type*} [AddMonoid A]
 
 namespace NatTrans
 
-/-- **The mate of a shift-compatible 2-square is shift-compatible.** The mate is
-`adj₁.unit`, then the given square whiskered with `L₁` and `L₂`, then `adj₂.counit`, with
-associators and unitors in between; `CategoryTheory.Adjunction.CommShift` supplies the
-compatibility of the unit and of the counit, and the rest have it unconditionally.
-
-The square is taken as a bare natural transformation rather than as a term of type
-`CategoryTheory.TwoSquare`: `TwoSquare` is an ordinary definition, so a hypothesis
-`NatTrans.CommShift β A` on a `β : TwoSquare R₁ H G R₂` is not matched by instance search
-against the whiskering of `β` that occurs in the mate. -/
+/-- If `R₁ ⋙ G ⟶ H ⋙ R₂` commutes with the shifts, then so does its mate `G ⋙ L₂ ⟶ L₁ ⋙ H`. -/
 instance commShift_mateEquiv_symm (β : R₁ ⋙ G ⟶ H ⋙ R₂) [NatTrans.CommShift β A] :
     NatTrans.CommShift
       ((mateEquiv adj₁ adj₂).symm (TwoSquare.mk _ _ _ _ β)) A := by
@@ -80,7 +51,7 @@ instance commShift_mateEquiv_symm (β : R₁ ⋙ G ⟶ H ⋙ R₂) [NatTrans.Com
   dsimp only [TwoSquare.mk]
   infer_instance
 
-/-- **The mate in the other direction of a shift-compatible 2-square is shift-compatible.** -/
+/-- The mate in the other direction of a shift-compatible 2-square is shift-compatible. -/
 instance commShift_mateEquiv (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.CommShift α A] :
     NatTrans.CommShift (mateEquiv adj₁ adj₂ (TwoSquare.mk _ _ _ _ α)) A := by
   rw [mateEquiv_apply]

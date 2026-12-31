@@ -2,57 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/RelativeConditionComparisons.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiCompactMonomorphicPoint
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableImpliesFiniteFibres
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ZariskiLocallyQuasiSeparatedVeryReasonable
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandNoSliceSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Degree
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# Implications between the finiteness conditions on a morphism of algebraic spaces
-
-The conditions of Stacks 03KZ on a morphism `f : X ⟶ Y` of algebraic spaces over `S` —
-property `(β)`, decency, reasonableness and very reasonableness — are each the corresponding
-absolute condition on every base change of `f` along a morphism from a representable
-presheaf. The implications between them are therefore the implications between the absolute
-conditions of Stacks 03JX, read on each such base change, which is an algebraic space by
-Stacks 02X2.
-
-This file carries three of the five implications of the diagram of Stacks 03M5: the arrow into
-very reasonableness from representability, and the two at the decent end.
+# Reasonable morphisms of algebraic spaces are decent
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isDecent_of_isReasonable`: a reasonable morphism is decent.
-
-## Implementation notes
-
-Decency of an algebraic space is spelled with condition (4) of Stacks 03JV and property
-`(γ)` with condition (1), so each step passes through
-`AlgebraicGeometry.Space.isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint`.
-
-A represented base change of a representable morphism is itself represented, so the arrow from
-representability is the composite `(θ) ⇒ (ζ) ⇒ (ε)` of Stacks 03JX read on each base change.
-The condition `(ζ)` in between is an absolute separation condition, stated for a big fppf site
-containing the terminal scheme; that is no extra assumption, because
-`AlgebraicGeometry.BigFppfSite.contains_terminal` discharges it for every big fppf site.
-
-The other two implications of Stacks 03M5 are elsewhere, each beside the absolute statement it
-is read off: `quasi-separated ⇒ very reasonable` is
-`AlgebraicGeometry.Space.isVeryReasonable_of_isQuasiSeparated` in
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/QuasiSeparatedVeryReasonable.lean`, and
-`very reasonable ⇒ reasonable` is
-`AlgebraicGeometry.Space.isReasonable_of_isVeryReasonable` in
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/VeryReasonableImpliesReasonable.lean`.
+* `AlgebraicGeometry.Space.isDecent_of_isReasonable`: the statement above (Stacks 03M5).
 
 ## References
 
 * [Stacks Project, Tag 03JX](https://stacks.math.columbia.edu/tag/03JX)
-* [Stacks Project, Tag 03KZ](https://stacks.math.columbia.edu/tag/03KZ)
+* [Stacks Project, Tag 03L4](https://stacks.math.columbia.edu/tag/03L4)
 * [Stacks Project, Tag 03M5](https://stacks.math.columbia.edu/tag/03M5)
 -/
 
@@ -67,40 +56,19 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A base change of a morphism of algebraic spaces along a representable presheaf is an
-algebraic space. -/
-private theorem isAlgebraicSpace_pullback_yoneda (hX : IsAlgebraicSpace B S hS X)
-    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {T : BigFppfOver B S hS}
-    (g : yoneda.obj T ⟶ Y) : IsAlgebraicSpace B S hS (pullback g f) :=
-  isAlgebraicSpace_pullback B S hS g f (isAlgebraicSpace_yoneda B S hS T) hX hY
-
-/-- **Stacks 03M5, reasonable implies decent.** A reasonable morphism of algebraic spaces
-over `S` is decent: each of its represented base changes is a reasonable algebraic space,
-hence satisfies property `(γ)` of Stacks 03JX by the implication `(δ) ⇒ (γ)`, which is
-decency. -/
+/-- **Stacks 03M5**.  A reasonable morphism of algebraic spaces is decent. -/
 @[stacks 03M5 "reasonable implies decent"]
 theorem isDecent_of_isReasonable (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsReasonable B S hS f) :
     IsDecent B S hS f := by
   intro T g
-  have halg := isAlgebraicSpace_pullback_yoneda B S hS hX hY f g
+  have halg := isAlgebraicSpace_pullback B S hS g f (isAlgebraicSpace_yoneda B S hS T) hX hY
   exact (isDecentSpace_iff_hasFiniteChartAndRelationFibersAtEveryPoint B S hS _ halg).mpr
-    (hasFiniteChartAndRelationFibersAtEveryPoint_of_isReasonableSpace B S hS _ halg (hf T g))
+    (hasFiniteChartAndRelationFibersAtEveryPoint_of_isReasonableSpace B S hS _ (hf T g))
 
 end AlgebraicGeometry.Space
 
-/-! ### Remark 68.17.10
-
-Stacks 03L4 states no proposition of its own. Of its four sentences one compares the
-conditions — "being reasonable is a bit stronger" than being decent — and that comparison is
-sharp as the implication `reasonable ⇒ decent` of Stacks 03M5, which is the first theorem
-above. Its other mathematical sentence, that a morphism has one of the conditions when, in the
-source's words "(very) loosely speaking", the fibres do, is sharp as Stacks 03L3 and carries
-the tag in `AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeLocalCriteria`. -/
-
-add_to_stacks 03L4 "Remark 68.17.10, which states no proposition of its own: its comparative
-  sentence, that being reasonable is a bit stronger than being decent, is sharp only as the
-  implication `reasonable ⇒ decent` of Stacks 03M5, which is this theorem."
+add_to_stacks 03L4 "being reasonable is stronger than being decent"
   AlgebraicGeometry.Space.isDecent_of_isReasonable
 
 end

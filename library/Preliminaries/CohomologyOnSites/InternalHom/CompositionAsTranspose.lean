@@ -2,79 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CompositionAsTranspose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.Sites.Cohomology.InternalHom.CompositionMorphism
-public import Preliminaries.CohomologyOnSites.InternalHom.CochainEvaluationLocalSections
+public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
 public import Preliminaries.CohomologyOnSites.InternalHom.CurryingIsomorphism
 public import Preliminaries.CohomologyOnSites.InternalHom.DiagonalMorphism
 public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparisonSections
 
 /-!
-# Composition of internal Hom complexes is the transpose of the double contraction
+# The composition of `SheafHom` as a transpose
 
-Let `(C, O)` be a ringed site and let `K`, `L`, `M` be complexes of `O`-modules.  Write
-`H = SheafHom(L, M)` and `G = SheafHom(K, L)`.  There are two constructions of a composition
-law for internal Hom complexes:
+Let `X` be a ringed site and let `K`, `L`, `M` be complexes of `O`-modules. The composition
+`Tot(SheafHom(L, M) ⊗ SheafHom(K, L)) ⟶ SheafHom(K, M)` is the transpose of the morphism
+`SheafHom(L, M) ⟶ SheafHom(SheafHom(K, L), SheafHom(K, M))` with `β ↦ (γ ↦ β ∘ γ)`, which is given
+by the evaluation `Tot(SheafHom(K, L) ⊗ K) ⟶ L`.
 
-* the **composition morphism of Stacks 0A91**,
-  `cmp : Tot(H ⊗_O G) ⟶ SheafHom(K, M)`
-  (`AlgebraicGeometry.RingedSite.compositionMap`), built from the composition of homogeneous
-  local Hom sections;
-* the **transpose of the double contraction**: contract `G` against `K` by the cochain-level
-  evaluation morphism of Stacks 0A90
-  (`AlgebraicGeometry.RingedSite.cochainEvaluation`), use it to precompose into `H`, and uncurry
-  the result by the currying isomorphism of Stacks 0A90
-  (`AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso`) — giving a morphism
-  `H ⟶ SheafHom(G, SheafHom(K, M))`, which the currying bijection on morphism groups
-  (`AlgebraicGeometry.RingedSite.curryHomEquiv`) turns into a morphism
-  `Tot(H ⊗_O G) ⟶ SheafHom(K, M)`.
+## Main definitions
 
-The two agree, for arbitrary `K`, `L`, `M`, with no hypothesis and no sign.  This is the
-chain-level form of the statement that the composition morphism of Stacks 0A8V is the transpose,
-under the bijection of Stacks 08DI, of the double contraction against the application morphism of
-Stacks 08J8.
+* `AlgebraicGeometry.RingedSite.doubleContraction`: the morphism `β ↦ (γ ↦ β ∘ γ)`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.doubleContraction`: the morphism
-  `SheafHom(L, M) ⟶ SheafHom(SheafHom(K, L), SheafHom(K, M))` obtained by precomposing with the
-  cochain-level evaluation of `SheafHom(K, L)` against `K` and uncurrying.
-* `AlgebraicGeometry.RingedSite.applyHomSectionOver_curryHomEquiv_doubleContraction` and
-  `AlgebraicGeometry.RingedSite.applyHomSectionOver_compositionMap`: the two sides on a
-  homogeneous local pure tensor `β ⊗ γ`, evaluated at a local section `x` of `K`.  Both are
-  `β(γ(x))`, with no sign.
-* `AlgebraicGeometry.RingedSite.curryHomEquiv_doubleContraction`: **the composition morphism of
-  Stacks 0A91 is the transpose of the double contraction.**
-
-## Implementation notes
-
-The statement transposes once more than the derived-category statement above, so that both sides
-are morphisms out of `Tot(H ⊗_O G)` into `SheafHom(K, M)` and no associator is needed: the total
-tensor complex of this development carries none.
-
-`compositionMap` is a morphism out of `AlgebraicGeometry.RingedSite.tensorTotal` and
-`curryHomEquiv` a bijection onto morphisms out of `DCAG.SheafOfModules.Tensor.tensorComplex`;
-the statement identifies the two by `AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex`.
-
-The intermediate degrees are carried as variables (`u` with `e + (b + g) = u`, and `g + e`), so
-that the two sides meet without `Int` arithmetic inside a section type.
+* `AlgebraicGeometry.RingedSite.curryHomEquiv_doubleContraction`: its transpose is the composition.
 
 ## References
 
 * [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
 * [Stacks Project, Tag 0A91](https://stacks.math.columbia.edu/tag/0A91)
-* [Stacks Project, Tag 0A8V](https://stacks.math.columbia.edu/tag/0A8V)
-* [Stacks Project, Tag 08DI](https://stacks.math.columbia.edu/tag/08DI)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
-* [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -85,32 +48,17 @@ attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCa
 
 variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
-  (K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+  (K L M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-/-- **The double contraction** `SheafHom(L, M) ⟶ SheafHom(SheafHom(K, L), SheafHom(K, M))`:
-precompose into `SheafHom(L, M)` with the cochain-level evaluation morphism of Stacks 0A90
-`Tot(SheafHom(K, L) ⊗_O K) ⟶ L`, then uncurry by the currying isomorphism of Stacks 0A90.
-
-On a degree-`b` local Hom section `β` of `SheafHom(L, M)` it is the section carrying a degree-`g`
-local Hom section `γ` of `SheafHom(K, L)` to the section `x ↦ β(γ(x))` of `SheafHom(K, M)`. -/
+/-- The morphism `SheafHom(L, M) ⟶ SheafHom(SheafHom(K, L), SheafHom(K, M))` with `β ↦ (γ ↦ β ∘ γ)`:
+the composition with the evaluation `Tot(SheafHom(K, L) ⊗ K) ⟶ L`, uncurried. -/
 def doubleContraction :
     (sheafHomComplex X L M).obj ⟶
       (sheafHomComplex X (sheafHomComplex X K L).obj (sheafHomComplex X K M).obj).obj :=
   homMap X (cochainEvaluation X K L) (𝟙 M) ≫
     (sheafHomTensorCurryIso X (sheafHomComplex X K L).obj K M).inv
 
-/-- **The transpose of the double contraction on a homogeneous local pure tensor, evaluated.**
-The transpose `Tot(SheafHom(L, M) ⊗_O SheafHom(K, L)) ⟶ SheafHom(K, M)` of the double
-contraction takes the local pure tensor of a degree-`b` section `β` of `SheafHom(L, M)` and a
-degree-`g` section `γ` of `SheafHom(K, L)` to the Hom section whose value on a degree-`e` local
-section `x` of `K` is `β(γ(x))`, with no sign. -/
+/-- The transpose of the morphism `β ↦ (γ ↦ β ∘ γ)` takes `β ⊗ γ` to `x ↦ β(γ(x))`. -/
 lemma applyHomSectionOver_curryHomEquiv_doubleContraction
     (b g e u : ℤ) (heu : e + (b + g) = u) (W V : X.C) (i : V ⟶ W)
     (β : ((sheafHomComplex X L M).obj.X b).val.obj (op W))
@@ -120,23 +68,21 @@ lemma applyHomSectionOver_curryHomEquiv_doubleContraction
         ((((curryHomEquiv X (sheafHomComplex X L M).obj (sheafHomComplex X K L).obj
             (sheafHomComplex X K M).obj) (doubleContraction X K L M)).f (b + g)).val.app (op W)
           (tensorComplexSection X b g (b + g) rfl β γ)) x =
-      applyHomSectionOver X (sheafHomComplex X L M) W V i b (g + e) u (by omega) β
-        (applyHomSectionOver X (sheafHomComplex X K L) W V i g e (g + e) (by omega) γ x) := by
+      applyHomSectionOver X (sheafHomComplex X L M) W V i b (g + e) u (by lia) β
+        (applyHomSectionOver X (sheafHomComplex X K L) W V i g e (g + e) (by lia) γ x) := by
   have h1 := applyHomSectionOver_applyHomSectionOver_uncurryFun X W
     (((homMap X (cochainEvaluation X K L) (𝟙 M)).f b).val.app (op W) β)
-    g (b + g) (by omega) e u heu (𝟙 W) i γ x
+    g (b + g) (by lia) e u heu (𝟙 W) i γ x
   have h2 := applyHomSectionOver_homMap X (cochainEvaluation X K L) (𝟙 M) W V i b (g + e) u
-    (by omega) β (tensorComplexSection X g e (g + e) rfl (restrictSection X i γ) x)
-  have h3 := cochainEvaluation_val_app_tensorComplexSection X K L (g + e) g e rfl (by omega) V
+    (by lia) β (tensorComplexSection X g e (g + e) rfl (restrictSection X i γ) x)
+  have h3 := cochainEvaluation_val_app_tensorComplexSection X K L (g + e) g e rfl (by lia) V
     (restrictSection X i γ) x
-  have h4 := applyHomSectionOver_restrict X (sheafHomComplex X K L) W V i g e (g + e) (by omega)
+  have h4 := applyHomSectionOver_restrict X (sheafHomComplex X K L) W V i g e (g + e) (by lia)
     γ x
   rw [Category.comp_id, h2, h3, ← h4, id_f_val_app_apply] at h1
-  rwa [curryHomEquiv_val_app_tensorComplexSection X _ _ _ _ (b + g) b g rfl (by omega) W β γ]
+  rwa [curryHomEquiv_val_app_tensorComplexSection X _ _ _ _ (b + g) b g rfl (by lia) W β γ]
 
-/-- **The composition morphism of Stacks 0A91 on a homogeneous local pure tensor, evaluated.**
-It takes the local pure tensor of `β` and `γ` to their composite, whose value on `x` is
-`β(γ(x))`. -/
+/-- The composition of `SheafHom` takes `β ⊗ γ` to `x ↦ β(γ(x))`. -/
 lemma applyHomSectionOver_compositionMap
     (b g e u : ℤ) (heu : e + (b + g) = u) (W V : X.C) (i : V ⟶ W)
     (β : ((sheafHomComplex X L M).obj.X b).val.obj (op W))
@@ -146,23 +92,15 @@ lemma applyHomSectionOver_compositionMap
         ((((tensorTotalIsoTensorComplex X (sheafHomComplex X L M).obj
             (sheafHomComplex X K L).obj).inv ≫ compositionMap X K L M).f (b + g)).val.app (op W)
           (tensorComplexSection X b g (b + g) rfl β γ)) x =
-      applyHomSectionOver X (sheafHomComplex X L M) W V i b (g + e) u (by omega) β
-        (applyHomSectionOver X (sheafHomComplex X K L) W V i g e (g + e) (by omega) γ x) := by
+      applyHomSectionOver X (sheafHomComplex X L M) W V i b (g + e) u (by lia) β
+        (applyHomSectionOver X (sheafHomComplex X K L) W V i g e (g + e) (by lia) γ x) := by
   rw [HomologicalComplex.comp_f, comp_val_app_apply,
     tensorTotalIsoTensorComplex_inv_tensorComplexSection, tensorTotalSectionAt_self,
     compositionMap_tensorTotalSection]
-  exact compositionSection_applyOver X W V i b g (b + g) e (g + e) u rfl (by omega) (by omega)
+  exact compositionSection_applyOver X W V i b g (b + g) e (g + e) u rfl (by lia) (by lia)
     β γ x
 
-/-- **The composition morphism of Stacks 0A91 is the transpose of the double contraction.**
-
-For complexes `K`, `L`, `M` of `O`-modules, the currying bijection of Stacks 0A90 carries
-
-`SheafHom(L, M) ⟶ SheafHom(SheafHom(K, L), SheafHom(K, M))`,
-
-the double contraction, to the composition morphism of internal Hom complexes
-
-`Tot(SheafHom(L, M) ⊗_O SheafHom(K, L)) ⟶ SheafHom(K, M)`. -/
+/-- The composition of `SheafHom` is the transpose of the morphism `β ↦ (γ ↦ β ∘ γ)`. -/
 theorem curryHomEquiv_doubleContraction :
     (curryHomEquiv X (sheafHomComplex X L M).obj (sheafHomComplex X K L).obj
         (sheafHomComplex X K M).obj) (doubleContraction X K L M) =

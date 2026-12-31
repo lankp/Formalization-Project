@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleSourceModuleFMapChartHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,81 +11,24 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSourc
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdentity
 
 /-!
-# Linear maps of sections along an étale morphism, as morphisms out of the étale restriction
+# Morphisms of modules along an étale morphism
 
-Let `p_U : X' ⟶ X` be an **étale** morphism of algebraic spaces over a scheme `S` of a big fppf
-site `B`.  For an `𝒪_X`-module `P` and an `𝒪_{X'}`-module `N` this file identifies
-
-`P|_{X'} ⟶ N`   with   `AlgebraicGeometry.Space.ModuleFMap` along `p_U` from `N` to `P`,
-
-the restriction on the left being `AlgebraicGeometry.Space.etaleModulePullback`.  This is the
-chart form of the adjunction between étale restriction of modules and the direct image, and it is
-**elementary**: no comparison of inverse images enters, and in particular neither the comparison
-of Stacks 03LU nor the identification of Stacks 03LW appears.
-
-The reason it is elementary is that a chart diagram over an étale `p_U` *is* a morphism of charts
-of `X`.  Its vertical morphism commutes with the two structure morphisms to `X`, so it is a
-morphism from the postcomposition of its chart of `X'` — which is a chart of `X` with the same
-underlying scheme — to its chart of `X`
-(`AlgebraicGeometry.Space.ChartDiagram.etaleSourceMap`).  Restricting along that morphism and
-applying a morphism out of the étale restriction gives a linear map of sections; conversely the
-value of a linear map of sections at a diagram is *forced*, by its own naturality for the
-morphism of diagrams which is the identity on the chart of `X'` and that morphism of charts on
-the chart of `X`, to be its value at the identity-vertical diagram
-`AlgebraicGeometry.Space.ChartDiagram.etaleUnit` after that restriction.
+Let `pU : X' ⟶ X` be an étale morphism of algebraic spaces, `P` an `𝒪_X`-module and `N` an
+`𝒪_{X'}`-module. A chart diagram over `pU` is a morphism of étale charts of `X`. Hence morphisms
+`P|_{X'} ⟶ N` correspond to morphisms from `P` to `N` along `pU`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.ChartDiagram.etaleSourceMap`: the morphism of charts of `X` which a
-  chart diagram over the étale `p_U` is.
-* `AlgebraicGeometry.Space.ChartDiagram.etaleSourceOfId`: a chart diagram over `𝟙 X'` is one
-  over `p_U`, its chart of `X` being the postcomposition of its chart of `X'`.
-* `AlgebraicGeometry.Space.moduleFMapOfEtaleRestrictHom`: the linear map of sections along `p_U`
-  attached to a morphism out of the étale restriction.
-* `AlgebraicGeometry.Space.moduleFMapIdOfEtaleSource` and
-  `AlgebraicGeometry.Space.etaleRestrictHomOfModuleFMap`: the inverse assignment, factored
-  through linear maps of sections along `𝟙 X'` and
-  `AlgebraicGeometry.Space.moduleHomOfModuleFMapId`.
-* `AlgebraicGeometry.Space.moduleFMapEtaleRestrictHomEquiv`: **the bijection.**
-
-## Main results
-
-* `AlgebraicGeometry.Space.moduleFMapOfEtaleRestrictHom_app_etaleUnit`: at an identity-vertical
-  diagram the linear map of sections of a morphism is that morphism on sections.  This is the
-  value the consumers use.
-* `AlgebraicGeometry.Space.etaleRestrictHom_moduleFMapOfEtaleRestrictHom` and
-  `AlgebraicGeometry.Space.moduleFMapOfEtaleRestrictHom_etaleRestrictHom`: the two assignments
-  are mutually inverse.
-
-## Implementation notes
-
-The inverse assignment is **not** built by writing a morphism of sheaves of modules out of the
-étale restriction by hand.  Doing so asks for the module structure on the sections of
-`AlgebraicGeometry.Space.etaleModulePullback` over a chart as a module over the ring of regular
-functions of that chart of `X'`; the two are the same ring, but the sections are spelt through
-`PresheafOfModules.pushforward₀` and instance search does not find the action at that spelling.
-Instead the linear map of sections along `p_U` is turned into one along `𝟙 X'`
-(`AlgebraicGeometry.Space.moduleFMapIdOfEtaleSource`, pure chart-diagram bookkeeping: the
-vertical morphism is unchanged, so the coefficient map
-`AlgebraicGeometry.Space.chartDiagramPullback` is literally the same) and
-`AlgebraicGeometry.Space.moduleHomOfModuleFMapId` supplies the morphism.
-
-Two elaboration constraints shape the proofs.  First, `ext` on an equality of morphisms of
-sheaves of modules at these types exhausts the heartbeat budget; the explicit
-`SheafOfModules.hom_ext (PresheafOfModules.hom_ext …)` followed by
-`ModuleCat.hom_ext (LinearMap.ext …)` is instant.  Second, the two halves of the mutual
-inverse are stated as named theorems rather than inlined as the `left_inv` and `right_inv`
-fields: inlined, the fields are elaborated inside the structure instance and the whole
-`CategoryTheory.Equiv` diverges without reporting which step did.
-
-Nothing here raises a compiler limit or disables a linter.
+* `AlgebraicGeometry.Space.ChartDiagram.etaleSourceMap`: the morphism of charts of `X` that a chart
+  diagram over `pU` defines.
+* `AlgebraicGeometry.Space.moduleFMapEtaleRestrictHomEquiv`: the bijection above.
 
 ## References
 
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
+* [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
+* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 @[expose] public section
 
@@ -97,15 +41,13 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (hU : IsEtale B S hS pU.hom)
 
-/-- **A chart diagram over an étale `p_U` is a morphism of charts of `X`** from the
-postcomposition of its chart of `X'` to its chart of `X`: its vertical morphism commutes with
-the two structure morphisms to `X`, which is exactly the commutation of the diagram. -/
+/-- A chart diagram `d` over an étale morphism `pU : X' ⟶ X`, as a morphism of étale charts of `X`
+from `d.U` to `d.V`. -/
 def ChartDiagram.etaleSourceMap (d : ChartDiagram B S hS X'.1 X.1 pU.hom) :
     (smallEtalePostcomp B S hS pU hU).obj d.U ⟶ d.V :=
   ObjectProperty.homMk (CostructuredArrow.homMk d.g d.comm.symm)
 
-/-- The morphisms of charts of two diagrams joined by a morphism of diagrams form a commuting
-square. -/
+/-- The morphism `ChartDiagram.etaleSourceMap` is natural in the chart diagram. -/
 theorem ChartDiagram.etaleSourceMap_naturality
     (d d' : ChartDiagram B S hS X'.1 X.1 pU.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
     (h : (SmallEtale.toOver B S hS X'.1).map i ≫ d.g =
@@ -115,41 +57,48 @@ theorem ChartDiagram.etaleSourceMap_naturality
       ChartDiagram.etaleSourceMap B S hS pU hU d' ≫ j :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
 
-/-! ### Linear maps of sections along an étale morphism -/
-
 section Equiv
 
 variable (N : Modules.{u, u} B S hS X'.1 X'.2) (P : Modules.{u, u} B S hS X.1 X.2)
 
-/-- **The linear map of sections along the étale `p_U` attached to a morphism out of the étale
-restriction**: at a chart diagram, restrict the section along the morphism of charts the diagram
-is and apply the morphism.  The sections of `P|_{X'}` over the chart of `X'` are the sections of
-`P` over its postcomposition, so no comparison of inverse images enters. -/
+/-- The maps `P(d.V) ⟶ N(d.U)` that a morphism `P|_{X'} ⟶ N` defines are natural in the chart
+diagram `d`. -/
+private theorem val_app_map_etaleSourceMap_naturality
+    (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N)
+    (d d' : ChartDiagram B S hS X'.1 X.1 pU.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X'.1).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS X.1).map j) (t : P.val.obj (op d.V)) :
+    u.val.app (op d'.U) (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d').op
+        (P.val.map j.op t)) =
+      N.val.map i.op (u.val.app (op d.U)
+        (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)) := by
+  have e : j.op ≫ (ChartDiagram.etaleSourceMap B S hS pU hU d').op =
+      (ChartDiagram.etaleSourceMap B S hS pU hU d).op ≫
+        ((smallEtalePostcomp B S hS pU hU).map i).op := by
+    rw [← op_comp, ← op_comp, ChartDiagram.etaleSourceMap_naturality B S hS pU hU d d' i j h]
+  refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
+    (PresheafOfModules.map_comp_apply P.val j.op
+      (ChartDiagram.etaleSourceMap B S hS pU hU d').op t).symm) ?_
+  refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
+    (PresheafOfModules.congr_map_apply P.val e t)) ?_
+  refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
+    (PresheafOfModules.map_comp_apply P.val (ChartDiagram.etaleSourceMap B S hS pU hU d).op
+      ((smallEtalePostcomp B S hS pU hU).map i).op t)) ?_
+  refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
+    (QuasiCoherentDescent.etaleModulePullback_val_map_apply B S hS pU hU P i
+      (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)).symm) ?_
+  exact PresheafOfModules.naturality_apply u.val i.op
+    (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)
+
+/-- The morphism along `pU` that a morphism `P|_{X'} ⟶ N` defines: a section of `P` over `d.V` is
+restricted to `d.U` and then mapped to `N`. -/
 noncomputable def moduleFMapOfEtaleRestrictHom
     (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N) :
     ModuleFMap B S hS pU N P where
   app d t := u.val.app (op d.U)
     (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)
   naturality d d' i j h t := by
-    have e3 : j.op ≫ (ChartDiagram.etaleSourceMap B S hS pU hU d').op =
-        (ChartDiagram.etaleSourceMap B S hS pU hU d).op ≫
-          ((smallEtalePostcomp B S hS pU hU).map i).op := by
-      rw [← op_comp, ← op_comp,
-        ChartDiagram.etaleSourceMap_naturality B S hS pU hU d d' i j h]
-    refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
-      (PresheafOfModules.map_comp_apply P.val j.op
-        (ChartDiagram.etaleSourceMap B S hS pU hU d').op t).symm) ?_
-    refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
-      (PresheafOfModules.congr_map_apply P.val e3 t)) ?_
-    refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
-      (PresheafOfModules.map_comp_apply P.val
-        (ChartDiagram.etaleSourceMap B S hS pU hU d).op
-        ((smallEtalePostcomp B S hS pU hU).map i).op t)) ?_
-    refine Eq.trans (congrArg (fun x ↦ u.val.app (op d'.U) x)
-      (QuasiCoherentDescent.etaleModulePullback_val_map_apply B S hS pU hU P i
-        (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)).symm) ?_
-    exact PresheafOfModules.naturality_apply u.val i.op
-      (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t)
+    exact val_app_map_etaleSourceMap_naturality B S hS pU hU N P u d d' i j h t
   map_add d s t :=
     Eq.trans (congrArg (fun x ↦ u.val.app (op d.U) x)
         ((P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op).hom.map_add s t))
@@ -160,8 +109,7 @@ noncomputable def moduleFMapOfEtaleRestrictHom
           (ChartDiagram.etaleSourceMap B S hS pU hU d).op r s))
       ((u.val.app (op d.U)).hom.map_smul _ _)
 
-/-- The values of that linear map of sections.  This is the definition, stated so that it can be
-rewritten with. -/
+/-- The values of `moduleFMapOfEtaleRestrictHom`. -/
 theorem moduleFMapOfEtaleRestrictHom_app
     (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N)
     (d : ChartDiagram B S hS X'.1 X.1 pU.hom) (t : P.val.obj (op d.V)) :
@@ -170,8 +118,8 @@ theorem moduleFMapOfEtaleRestrictHom_app
         (P.val.map (ChartDiagram.etaleSourceMap B S hS pU hU d).op t) :=
   rfl
 
-/-- At an identity-vertical diagram the linear map of sections of a morphism out of the étale
-restriction is that morphism on sections. -/
+/-- At the diagram of the identity of `W`, `moduleFMapOfEtaleRestrictHom` is the given morphism on
+the sections over `W`. -/
 theorem moduleFMapOfEtaleRestrictHom_app_etaleUnit
     (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N) (W : SmallEtale B S hS X'.1)
     (t : P.val.obj (op ((smallEtalePostcomp B S hS pU hU).obj W))) :
@@ -189,9 +137,7 @@ theorem moduleFMapOfEtaleRestrictHom_app_etaleUnit
     (P.val.map_id (op ((smallEtalePostcomp B S hS pU hU).obj W)))
 
 include hU in
-/-- **A chart diagram over the identity of `X'` is one over the étale `p_U`**, its chart of `X`
-being the postcomposition of its chart of `X'`.  The vertical morphism is unchanged, so the
-pullback of regular functions along it is literally the same map. -/
+/-- A chart diagram over the identity of `X'` as a chart diagram over `pU`. -/
 def ChartDiagram.etaleSourceOfId (d : ChartDiagram B S hS X'.1 X'.1 (𝟙 X'.1)) :
     ChartDiagram B S hS X'.1 X.1 pU.hom where
   U := d.U
@@ -201,13 +147,8 @@ def ChartDiagram.etaleSourceOfId (d : ChartDiagram B S hS X'.1 X'.1 (𝟙 X'.1))
     change d.U.1.hom ≫ pU.hom = yoneda.map d.g ≫ d.V.1.hom ≫ pU.hom
     rw [← Category.assoc, ← d.comm, Category.comp_id]
 
-/-- **A linear map of sections along the étale `p_U` is one along `𝟙 X'` into the étale
-restriction.**  At a diagram over `𝟙 X'` it is the given map at the diagram over `p_U` whose
-chart of `X` is the postcomposed chart of `X'`.
-
-All four fields are the four fields of the given linear map of sections at those diagrams:
-postcomposition leaves the underlying object of a chart, hence its sections, its ring of regular
-functions and the pullback of regular functions along the vertical morphism, unchanged. -/
+/-- A morphism from `P` to `N` along `pU` as a morphism from `P|_{X'}` to `N` along the identity of
+`X'`. -/
 def moduleFMapIdOfEtaleSource (η : ModuleFMap B S hS pU N P) :
     ModuleFMap B S hS (𝟙 X') N ((etaleModulePullback B S hS pU hU).obj P) where
   app d := η.app (ChartDiagram.etaleSourceOfId B S hS pU hU d)
@@ -218,14 +159,13 @@ def moduleFMapIdOfEtaleSource (η : ModuleFMap B S hS pU N P) :
   map_add d := η.map_add (ChartDiagram.etaleSourceOfId B S hS pU hU d)
   map_smul d := η.map_smul (ChartDiagram.etaleSourceOfId B S hS pU hU d)
 
-/-- **The morphism out of the étale restriction attached to a linear map of sections along the
-étale `p_U`**: evaluate it at the identity-vertical chart diagram of each chart. -/
+/-- The morphism `P|_{X'} ⟶ N` that a morphism from `P` to `N` along `pU` defines. -/
 noncomputable def etaleRestrictHomOfModuleFMap (η : ModuleFMap B S hS pU N P) :
     (etaleModulePullback B S hS pU hU).obj P ⟶ N :=
   moduleHomOfModuleFMapId B S hS (moduleFMapIdOfEtaleSource B S hS pU hU N P η)
 
-/-- The values of that morphism on sections: it is the given linear map of sections at the
-identity-vertical diagram. -/
+/-- The values of `etaleRestrictHomOfModuleFMap` are those of the given morphism at the diagrams of
+the identities. -/
 theorem etaleRestrictHomOfModuleFMap_val_app (η : ModuleFMap B S hS pU N P)
     (W : (SmallEtale B S hS X'.1)ᵒᵖ)
     (t : ((etaleModulePullback B S hS pU hU).obj P).val.obj W) :
@@ -233,8 +173,7 @@ theorem etaleRestrictHomOfModuleFMap_val_app (η : ModuleFMap B S hS pU N P)
       η.app (ChartDiagram.etaleUnit B S hS pU hU W.unop) t :=
   moduleHomOfModuleFMapId_app B S hS (moduleFMapIdOfEtaleSource B S hS pU hU N P η) W t
 
-/-- The morphism attached to the linear map of sections of a morphism is that morphism: at a
-chart the identity-vertical diagram's morphism of charts is the identity. -/
+/-- The map `etaleRestrictHomOfModuleFMap` is a left inverse of `moduleFMapOfEtaleRestrictHom`. -/
 theorem etaleRestrictHom_moduleFMapOfEtaleRestrictHom
     (u : (etaleModulePullback B S hS pU hU).obj P ⟶ N) :
     etaleRestrictHomOfModuleFMap B S hS pU hU N P
@@ -245,10 +184,7 @@ theorem etaleRestrictHom_moduleFMapOfEtaleRestrictHom
     (moduleFMapOfEtaleRestrictHom B S hS pU hU N P u) W t) ?_
   exact moduleFMapOfEtaleRestrictHom_app_etaleUnit B S hS pU hU N P u W.unop t
 
-/-- The linear map of sections of the morphism attached to a linear map of sections is that
-linear map of sections: its value at a diagram is forced by its own naturality for the morphism
-of diagrams which is the identity on the chart of `X'` and the diagram's own morphism of charts
-on the chart of `X`. -/
+/-- The map `etaleRestrictHomOfModuleFMap` is a right inverse of `moduleFMapOfEtaleRestrictHom`. -/
 theorem moduleFMapOfEtaleRestrictHom_etaleRestrictHom
     (η : ModuleFMap B S hS pU N P) :
     moduleFMapOfEtaleRestrictHom B S hS pU hU N P
@@ -263,15 +199,8 @@ theorem moduleFMapOfEtaleRestrictHom_etaleRestrictHom
     ((Category.id_comp _).trans (Category.comp_id _).symm) t) ?_
   exact congrArg (fun k ↦ (ConcreteCategory.hom k) (η.app d t)) (N.val.map_id (op d.U))
 
-/-- **Morphisms of `𝒪_{X'}`-modules out of the étale restriction of `P` are exactly the linear
-maps of sections along the étale `p_U` from `N` to `P`.**
-
-This is the chart form of the adjunction between étale restriction and the direct image, and it
-is elementary: a chart diagram over `p_U` is a morphism of charts of `X` out of the
-postcomposition of its chart of `X'`, and the value of a linear map of sections at the diagram
-is forced, by its own naturality, to be its value at the identity-vertical diagram after
-restriction along that morphism.  Neither the comparison of Stacks 03LU nor the identification
-of Stacks 03LW appears. -/
+/-- For an étale morphism `pU : X' ⟶ X`, morphisms `P|_{X'} ⟶ N` correspond to morphisms from `P` to
+`N` along `pU`. -/
 noncomputable def moduleFMapEtaleRestrictHomEquiv :
     ((etaleModulePullback B S hS pU hU).obj P ⟶ N) ≃ ModuleFMap B S hS pU N P where
   toFun := moduleFMapOfEtaleRestrictHom B S hS pU hU N P
@@ -282,5 +211,3 @@ noncomputable def moduleFMapEtaleRestrictHomEquiv :
 end Equiv
 
 end AlgebraicGeometry.Space
-
-end

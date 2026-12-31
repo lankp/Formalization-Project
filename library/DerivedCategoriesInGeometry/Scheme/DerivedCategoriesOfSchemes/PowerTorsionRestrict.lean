@@ -2,22 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/PowerTorsionRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EventualExtVanishing
-public import Preliminaries.CohomologyOfSheaves.MayerVietoris.PowerTorsionGlobalSection
-public import Preliminaries.ModulesOnSites.Sheaf.BaseRingLinear
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PowerTorsionAffineSheaf
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.PowerTorsionRestriction
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsOfASpace
+public import Preliminaries.CommutativeAlgebra.ModuleLimits.MapDescent
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import SchemeTheory.LimitsOfSchemes.AffineTilde
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.IndexHomUniverse
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
 # Power-torsion morphism groups and restriction along an open immersion of schemes
 
-Let `g : X ⟶ Y` be an open immersion of schemes and let `f ∈ Γ(Y, 𝒪_Y)`. The derived restriction
-functor `DCAG.Duality.OpenImmersion.derivedRestrict g` is semilinear for the pair of scalars `f`
-and `g^*f`: `(f • φ)|_X = (g^*f) • (φ|_X)`. Consequently power torsion of morphism groups in the
-derived category can be transported along an isomorphism of schemes.
+Let `g : X ⟶ Y` be an open immersion of schemes and `f ∈ Γ(Y, 𝒪_Y)`. Derived restriction satisfies
+`(f • φ)|_X = (g^*f) • (φ|_X)`. Hence power torsion of morphism groups can be tested after
+restriction along an isomorphism of schemes.
 
 ## Main results
 
@@ -31,9 +40,9 @@ derived category can be transported along an isomorphism of schemes.
 
 ## References
 
-* [Stacks Project, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
-* [Stacks Project, Tag 08EF](https://stacks.math.columbia.edu/tag/08EF)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
+* [Stacks, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
+* [Stacks, Tag 08EF](https://stacks.math.columbia.edu/tag/08EF)
+* [Stacks, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
 -/
 
 @[expose] public noncomputable section
@@ -66,11 +75,7 @@ namespace DCAG.DerivedQCoh
 open DCAG.Koszul.PowerLift
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] preservesFiniteLimits_restrictFunctor
-
-/-- Equal scalars act equally. -/
-private theorem smul_congr_scalar {R : Type*} [Ring R] (M : Type*) [AddCommGroup M]
-    [Module R M] {r s : R} (h : r = s) (x : M) : r • x = s • x := by rw [h]
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-! ### The scalar: restriction of a global section along an open immersion -/
 
@@ -80,11 +85,10 @@ public theorem map_top_comp_appIso_hom {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenI
     (V : X.Opens) :
     Y.presheaf.map (isTerminalTop.from (g ''ᵁ V)).op ≫ (g.appIso V).hom =
       g.appTop ≫ X.presheaf.map (isTerminalTop.from V).op := by
-  rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
-  rfl
+  rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE, Scheme.Hom.appLE]
+  exact congrArg (g.appTop ≫ X.presheaf.map ·) (Quiver.Hom.unop_inj (Subsingleton.elim _ _))
 
-/-- The global scalar of `f` read over the image `g(V)` is the global scalar of `g^*f` read over
-`V`, transported along `(g.appIso V).inv`. -/
+/-- The global scalar of `f` over the image `g(V)` is the global scalar of `g^*f` over `V`. -/
 public theorem globalScalar_val_image {X Y : Scheme.{u}} (g : X ⟶ Y) [IsOpenImmersion g]
     (f : Γ(Y, ⊤)) (V : X.Opens) :
     (globalScalar Y.ringCatSheaf f).val (op (g ''ᵁ V)) =
@@ -109,9 +113,8 @@ public theorem restrictFunctor_map_globalSmul {X Y : Scheme.{u}} (g : X ⟶ Y) [
   apply Scheme.Modules.hom_ext
   intro V
   ext m
-  exact smul_congr_scalar
-    ↥((show SheafOfModules.{u} Y.ringCatSheaf from M).val.obj (op (g ''ᵁ V)))
-    (globalScalar_val_image g f V) m
+  let m' : ↥((show SheafOfModules.{u} Y.ringCatSheaf from M).val.obj (op (g ''ᵁ V))) := m
+  exact congrArg (· • m') (globalScalar_val_image g f V)
 
 /-- `DCAG.DerivedQCoh.restrictFunctor_map_globalSmul` written with scalar endomorphisms. -/
 public theorem restrictFunctor_map_globalScalar_smul_id {X Y : Scheme.{u}} (g : X ⟶ Y)
@@ -130,13 +133,14 @@ public theorem restrictFunctor_map_globalScalar_smul_id {X Y : Scheme.{u}} (g : 
       ((Scheme.Modules.restrictFunctor g).obj M)
   rw [h₁, restrictFunctor_map_globalSmul, h₂]
 
-/-- Restriction along an open immersion is semilinear degreewise on complexes. -/
+/-- Restriction of complexes of modules along an open immersion `g` takes multiplication by `f` on
+`K` to multiplication by `g^*f` on the restriction of `K`. -/
 public theorem mapHomologicalComplex_restrictFunctor_globalScalar_smul_id {X Y : Scheme.{u}}
     (g : X ⟶ Y) [IsOpenImmersion g] (f : Γ(Y, ⊤)) (K : CochainComplex Y.Modules ℤ) :
     ((Scheme.Modules.restrictFunctor g).mapHomologicalComplex (ComplexShape.up ℤ)).map
         (globalScalar Y.ringCatSheaf f • 𝟙 K) =
       globalScalar X.ringCatSheaf (g.appTop f) • 𝟙 _ :=
-  HomologicalComplex.hom_ext _ _ fun i => by
+  HomologicalComplex.hom_ext _ _ fun i ↦ by
     simpa using restrictFunctor_map_globalScalar_smul_id g f (K.X i)
 
 /-- Derived restriction takes the scalar endomorphism of an object in the image of the
@@ -161,7 +165,7 @@ public theorem derivedRestrict_map_globalScalar_smul_id_Q {X Y : Scheme.{u}} (g 
   refine (cancel_mono
     ((Scheme.Modules.restrictFunctor g).mapDerivedCategoryFactors.hom.app K)).1 ?_
   rw [hnat, Linear.smul_comp, Category.id_comp]
-  exact congrArg (fun z => globalScalar X.ringCatSheaf (g.appTop f) • z) (Category.comp_id _)
+  exact congrArg (fun z ↦ globalScalar X.ringCatSheaf (g.appTop f) • z) (Category.comp_id _)
 
 /-- Derived restriction takes the scalar endomorphism of any object to the scalar endomorphism
 of the pulled-back section. -/
@@ -209,18 +213,16 @@ public theorem homPowerTorsion_of_derivedRestrict {A B : Scheme.{u}} (e : A ≅ 
     refine (cancel_epi ((((derivedRestrict e.inv).commShiftIso n).app E).inv)).1
       (Eq.trans ?_ comp_zero.symm)
     refine (Linear.comp_smul _ _ _ _ _ _).trans ?_
-    exact (congrArg (fun s => s • ((((derivedRestrict e.inv).commShiftIso n).app E).inv ≫
+    exact (congrArg (fun s ↦ s • ((((derivedRestrict e.inv).commShiftIso n).app E).inv ≫
       (derivedRestrict e.inv).map φ)) hb).trans hk
   refine ⟨k, (derivedRestrict e.inv).map_injective ?_⟩
   calc (derivedRestrict e.inv).map (globalScalar A.ringCatSheaf f ^ k • φ)
       = (derivedRestrict e.inv).map (globalScalar A.ringCatSheaf (f ^ k) • φ) :=
         congrArg (derivedRestrict e.inv).map
-          (congrArg (fun s => s • φ) (globalScalar_pow A.ringCatSheaf f k).symm)
+          (congrArg (fun s ↦ s • φ) (globalScalar_pow A.ringCatSheaf f k).symm)
     _ = globalScalar B.ringCatSheaf (e.inv.appTop (f ^ k)) • (derivedRestrict e.inv).map φ :=
         derivedRestrict_map_globalScalar_smul e.inv (f ^ k) φ
     _ = 0 := hzero
     _ = (derivedRestrict e.inv).map 0 := (CategoryTheory.Functor.map_zero _ _ _).symm
 
 end DCAG.DerivedQCoh
-
-end

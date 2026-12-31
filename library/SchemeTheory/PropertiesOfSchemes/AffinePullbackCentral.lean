@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/AffinePullbackCentral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Preliminaries.Categories.Functor.NatEndCentral
 public import Preliminaries.ModulesOnSites.ExtendScalarsCentral
 public import SchemeTheory.LimitsOfSchemes.AffineTilde
@@ -14,20 +15,15 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 
 /-!
-# Natural endomorphisms of the inverse image along a morphism of affine schemes
+# Natural endomorphisms of the pullback along a morphism of affine schemes
 
-For a morphism `g : X ⟶ Y` of affine schemes, every natural endomorphism of the inverse image
-`g^*` on quasi-coherent `𝒪_Y`-modules commutes with every morphism `g^*M ⟶ g^*N` of
-`𝒪_X`-modules, also with those that are not inverse images. Under `QCoh(Spec A) ≃ Mod(A)` the
-inverse image along `Spec B ⟶ Spec A` is extension of scalars, whose natural endomorphisms are
-multiplications by elements of `B` (`ModuleCat.ExtendScalars.natTrans_app_eq_smul`).
+For a morphism `g : X ⟶ Y` of affine schemes, every natural endomorphism of `g^*` on quasi-coherent
+modules commutes with every morphism `g^* M ⟶ g^* N`.
 
 ## Main results
 
-* `ModuleCat.extendScalars_natEndCentral`: extension of scalars has central natural
-  endomorphisms.
-* `AlgebraicGeometry.Scheme.Modules.natEndCentral_pullback_of_isAffine`: so has the inverse
-  image along a morphism of affine schemes, restricted to quasi-coherent modules.
+* `ModuleCat.extendScalars_natEndCentral`: the same for extension of scalars
+* `AlgebraicGeometry.Scheme.Modules.natEndCentral_pullback_of_isAffine`
 -/
 
 @[expose] public section
@@ -36,8 +32,8 @@ open CategoryTheory
 
 universe u
 
-/-- Extension of scalars along a homomorphism of commutative rings has central natural
-endomorphisms. -/
+/-- The natural endomorphisms of extension of scalars along a homomorphism of commutative rings are
+central. -/
 theorem ModuleCat.extendScalars_natEndCentral {A B : Type u} [CommRing A] [CommRing B]
     (f : A →+* B) : (ModuleCat.extendScalars.{u, u, u} f).NatEndCentral := fun δ M N φ ↦
   ModuleCat.ExtendScalars.natTrans_app_comp_eq (P := ⊤) trivial
@@ -46,18 +42,18 @@ theorem ModuleCat.extendScalars_natEndCentral {A B : Type u} [CommRing A] [CommR
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The inverse image along the morphism of spectra of a ring homomorphism, restricted to
-quasi-coherent modules, has central natural endomorphisms. -/
+/-- The natural endomorphisms of the pullback of quasi-coherent modules along `Spec S ⟶ Spec R` are
+central. -/
 theorem natEndCentral_pullback_specMap {R S : CommRingCat.{u}} (f : R ⟶ S) :
     ((SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).ι ⋙
       Scheme.Modules.pullback (Spec.map f)).NatEndCentral := by
   let P := SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf
-  have hP : ∀ M : ModuleCat.{u} R, P ((tilde.functor R).obj M) := fun M => by
+  have hP : ∀ M : ModuleCat.{u} R, P ((tilde.functor R).obj M) := fun M ↦ by
     change (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf) _
     rw [← essImage_tilde]
     exact (tilde.functor R).obj_mem_essImage M
   let e : ModuleCat.{u} R ⥤ P.FullSubcategory := P.lift (tilde.functor R) hP
-  have : e.EssSurj := ⟨fun N => by
+  have : e.EssSurj := ⟨fun N ↦ by
     have hN : (tilde.functor R).essImage N.obj := by
       rw [essImage_tilde]
       exact N.property
@@ -67,9 +63,8 @@ theorem natEndCentral_pullback_specMap {R S : CommRingCat.{u}} (f : R ⟶ S) :
       Functor.isoWhiskerRight (P.liftCompιIso (tilde.functor R) hP) _ ≪≫ pullbackTildeIso R S f)
     ((ModuleCat.extendScalars_natEndCentral f.hom).comp tilde.fullyFaithfulFunctor)
 
-/-- **The inverse image along a morphism of affine schemes, restricted to quasi-coherent
-modules, has central natural endomorphisms**: every natural endomorphism of `g^*` commutes with
-every morphism `g^*M ⟶ g^*N`. -/
+/-- The natural endomorphisms of the pullback of quasi-coherent modules along a morphism `g` of
+affine schemes are central: they commute with every morphism `g^* M ⟶ g^* N`. -/
 theorem natEndCentral_pullback_of_isAffine {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (g : X ⟶ Y) :
     ((SheafOfModules.isQuasicoherent Y.ringCatSheaf).ι ⋙
@@ -77,10 +72,10 @@ theorem natEndCentral_pullback_of_isAffine {X Y : Scheme.{u}} [IsAffine X] [IsAf
   let PY := SheafOfModules.isQuasicoherent Y.ringCatSheaf
   let PS := SheafOfModules.isQuasicoherent (Spec Γ(Y, ⊤)).ringCatSheaf
   have hP : ∀ M : PS.FullSubcategory, PY ((Scheme.Modules.pullback Y.isoSpec.hom).obj M.obj) :=
-    fun M => DCAG.Modules.isQuasicoherent_pullback _ _ M.property
+    fun M ↦ DCAG.Modules.isQuasicoherent_pullback _ _ M.property
   let e : PS.FullSubcategory ⥤ PY.FullSubcategory :=
     PY.lift (PS.ι ⋙ Scheme.Modules.pullback Y.isoSpec.hom) hP
-  have : e.EssSurj := ⟨fun N =>
+  have : e.EssSurj := ⟨fun N ↦
     let M : PS.FullSubcategory := ⟨(Scheme.Modules.pullback Y.isoSpec.inv).obj N.obj,
       DCAG.Modules.isQuasicoherent_pullback _ _ N.property⟩
     ⟨M, ⟨PY.fullyFaithfulι.preimageIso (X := e.obj M) (Y := N)
@@ -96,5 +91,3 @@ theorem natEndCentral_pullback_of_isAffine {X Y : Scheme.{u}} [IsAffine X] [IsAf
     (pullbackEquivOfIso X.isoSpec).fullyFaithfulFunctor
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

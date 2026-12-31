@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -87,7 +87,7 @@ import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.Induce
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.RelativelyPerfectFree
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.PartnersEquivalence
 import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.FiniteTorDimensionComparison
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineFinitePresentationFibreProduct
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationIdentity
 
 /-!
 # Supports, internal Homs and kernels: the solution of the comparator for [GL26]
@@ -112,8 +112,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -231,7 +229,7 @@ theorem remark_2_12_first_map :
       (hL : Dqc (affineLineAlgebraicSpace B _ B.contains_terminal)
         (IntegralTransform.structureObj _))
       (hK : Dqc (affineBaseSpace B _ B.contains_terminal) (IntegralTransform.structureObj _)),
-      ¬ IsIso (smallEtalePushforwardTrace B.contains_terminal
+      ¬ IsIso (smallEtalePushforwardTrace
         (affineLineMap B _ B.contains_terminal) hXqc hXqs hYqs
         ⟨_, hL⟩ ⟨_, hK⟩) :=
   DCAG.AlgebraicSpace.not_isIso_smallEtalePushforwardTrace_affineLineMap

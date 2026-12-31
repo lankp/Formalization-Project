@@ -2,36 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackTensorIsoSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorIsoTransport
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorTransport
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackAssociativity
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.SitesAndSheaves.SheafSectionsPairing
+import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 
 /-!
-# The comparison of Stacks 03EL on local sections
-
-For a morphism of ringed topoi `f`, the inverse of the comparison `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of
-Stacks 03EL sends the sheafified pure tensor of two units of Tag 03CZ to the unit of the canonical
-pairing. This file records that formula, its reading through an isomorphism `f^* ≅ F` (and through
-the `eqToIso` of an equation of two morphisms of ringed topoi), and the transport of the canonical
-pairing along an identification of the inverse image of sheaves of sets with a restriction.
-
-## Main results
-
-* `pullbackTensorIso_inv_val_app_toSheafify_unit`: the inverse of the comparison of Stacks 03EL
-  sends the sheafified pure tensor of two units of Tag 03CZ to the unit of the canonical pairing.
-* `tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toSheafify`: for a
-  morphism `g₁` equal to `g₂`, the inverse comparison read through the `eqToIso` of the equation
-  and `e : g₂^* ≅ F` is computed by the comparison of `g₂`.
-* `sectionsFunctor_map_invImageCanonicalPairing`: an identification of the inverse image of
-  sheaves of sets with a restriction carries the canonical pairing over `U` to the canonical
-  pairing over `F U`.
-* `pullbackTensorIso_inv_val_app_toSheafify_pushforward`: when `f^*` is identified with a
-  pushforward `F_*` compatibly with the units of Tag 03CZ, the inverse of 03EL sends the
-  sheafified pure tensor `x ⊗ y` over `U` to `x ⊗ y` over `F U`.
+# The isomorphism `f^*(F ⊗ G) ≅ f^* F ⊗ f^* G` on sections
 
 ## References
 
@@ -61,9 +44,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- **The inverse of the comparison of Stacks 03EL on local pure tensors of units**: it sends the
-sheafified pure tensor `(1 ⊗ a) ⊗ (1 ⊗ b)` of two units of Tag 03CZ to the unit of the canonical
-pairing of `a` and `b`. -/
+/-- The inverse of `pullbackTensorIso` takes `(1 ⊗ a) ⊗ (1 ⊗ b)` to `1 ⊗ (a ⊗ b)`. -/
 theorem pullbackTensorIso_inv_val_app_toSheafify_unit
     (F G : _root_.SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))) (U : X.Cᵒᵖ)
     (a : (Sheaf.sectionsFunctor X.J U).obj (Sheaf.moduleSheaf
@@ -90,11 +71,10 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_unit
           (invImageCanonicalPairing f F G) U a b) :=
   (congrArg (fun z ↦ ((DCAG.SheafOfModules.pullbackTensorIso f).inv.app (F, G)).val.app U z)
       (comparison_val_app_unit_canonicalPairing f F G U a b).symm).trans
-    (inv_val_app_hom_val_app ((DCAG.SheafOfModules.pullbackTensorIso f).app (F, G)) U _)
+    (SheafOfModules.iso_inv_hom_app_apply ((DCAG.SheafOfModules.pullbackTensorIso f).app (F, G)) U
+      _)
 
-
-/-- The sealed sheafification of a morphism of presheaves commutes with the units, on local
-sections. -/
+/-- The unit of sheafification is natural, on sections. -/
 private theorem sheafification_map_app_toSheafify
     {X : RingedTopos.{v, u, w}} [HasWeakSheafify X.J AddCommGrpCat.{w}]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -109,7 +89,7 @@ private theorem sheafification_map_app_toSheafify
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- Tensoring a morphism in the first factor, on a sheafified local pure tensor. -/
+/-- `φ ⊗ N` takes `x ⊗ y` to `φ(x) ⊗ y`. -/
 theorem sheafTensor_map_app_val_app_toSheafify
     {A A' : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))} (φ : A ⟶ A')
     (N : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))) (U : X.Cᵒᵖ)
@@ -123,7 +103,7 @@ theorem sheafTensor_map_app_val_app_toSheafify
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- Tensoring a morphism in the second factor, on a sheafified local pure tensor. -/
+/-- `A ⊗ ψ` takes `x ⊗ y` to `x ⊗ ψ(y)`. -/
 theorem sheafTensor_obj_map_val_app_toSheafify
     (A : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     {N N' : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
@@ -136,9 +116,7 @@ theorem sheafTensor_obj_map_val_app_toSheafify
           (A.val ⊗ N'.val)).app U (x ⊗ₜ ψ.val.app U y) :=
   sheafification_map_app_toSheafify (MonoidalCategory.whiskerLeft A.val ψ.val) U (x ⊗ₜ y)
 
-
-/-- The inverse of the comparison of Stacks 03EL read through an isomorphism `e : f^* ≅ F`, at a
-pair of modules: `e⁻¹ ⊗ e⁻¹`, then the inverse comparison, then `e`. -/
+/-- The inverse of `pullbackTensorIso` through an isomorphism `e : f^* ≅ F`. -/
 theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_app
     {Fe : _root_.SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ⥤
       _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
@@ -164,9 +142,7 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_app
   simp only [Iso.symm_inv, Iso.symm_hom, NatIso.ofComponents_inv_app, Category.assoc]
   rfl
 
-
-/-- The inverse of the comparison of Stacks 03EL read through an isomorphism `e : f^* ≅ F`, on a
-sheafified local pure tensor `x ⊗ y`. -/
+/-- The inverse of `pullbackTensorIso` through an isomorphism `e : f^* ≅ F`, on `x ⊗ y`. -/
 theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
     {Fe : _root_.SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ⥤
       _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
@@ -195,7 +171,8 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
                   ((RingedToposHom.pullbackModules f).obj M).val)).app U
             ((e.inv.app A).val.app U x ⊗ₜ (e.inv.app M).val.app U y))) := by
   rw [tensorIsoOfNatIsoRight_pullbackTensorIso_inv_app]
-  exact (comp_val_app_apply (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} X.O).map
+  exact (SheafOfModules.comp_val_app_apply
+    (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} X.O).map
         (e.inv.app A)).app (Fe.obj M)) _ U _).trans
     ((congrArg (fun w ↦ (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
           ((RingedToposHom.pullbackModules f).obj A)).map (e.inv.app M) ≫
@@ -204,15 +181,15 @@ theorem tensorIsoOfNatIsoRight_pullbackTensorIso_inv_val_app_toSheafify
             (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w', w'} Y.O).obj A).obj
               M)).val.app U w)
       (sheafTensor_map_app_val_app_toSheafify (e.inv.app A) (Fe.obj M) U x y)).trans
-    ((comp_val_app_apply (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
+    ((SheafOfModules.comp_val_app_apply (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
           ((RingedToposHom.pullbackModules f).obj A)).map (e.inv.app M)) _ U _).trans
     ((congrArg (fun w ↦ ((DCAG.SheafOfModules.pullbackTensorIso f).inv.app (A, M) ≫
         e.hom.app (((DCAG.SheafOfModules.Tensor.sheafTensor Y.O).obj A).obj M)).val.app U w)
       (sheafTensor_obj_map_val_app_toSheafify ((RingedToposHom.pullbackModules f).obj A)
           (e.inv.app M) U
         ((e.inv.app A).val.app U x) y)).trans
-    (comp_val_app_apply ((DCAG.SheafOfModules.pullbackTensorIso f).inv.app (A, M)) _ U _))))
-
+    (SheafOfModules.comp_val_app_apply ((DCAG.SheafOfModules.pullbackTensorIso f).inv.app (A, M)) _
+      U _))))
 
 section SameUniverse
 
@@ -227,9 +204,8 @@ variable {X Y : RingedTopos.{v, u, w}}
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
 omit [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- If the inverse image of sheaves of sets is identified by `ε` with restriction along a
-continuous functor `F`, then `ε` carries the canonical pairing of two inverse images, on a pair of
-local sections over `U`, to the canonical pairing over `F U` of the transported sections. -/
+/-- If `f⁻¹` is the restriction along a functor of sites, then the pairing of inverse images is that
+of the restrictions. -/
 theorem sectionsFunctor_map_invImageCanonicalPairing (F : X.C ⥤ Y.C) [F.IsContinuous X.J Y.J]
     (ε : f.toToposHom.inverseImage ≅ F.sheafPushforwardContinuous (Type w) X.J Y.J)
     (A M : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))) (U : X.Cᵒᵖ)
@@ -257,9 +233,8 @@ theorem sectionsFunctor_map_invImageCanonicalPairing (F : X.C ⥤ Y.C) [F.IsCont
 
 end SameUniverse
 
-
-/-- The same, for a comparison `μ` of a morphism `g₁` equal to `g₂`, read through the composite of
-the `eqToIso` of the equation with `e : g₂^* ≅ F`: it is computed by the comparison of `g₂`. -/
+/-- The inverse of `pullbackTensorIso` through an equality `g₁ = g₂` and an isomorphism, on `x ⊗ y`.
+-/
 theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toSheafify
     {g₁ g₂ : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y} (hg : g₁ = g₂)
     {Fe : _root_.SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ⥤
@@ -313,11 +288,8 @@ variable {X Y : RingedTopos.{v, u, w}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- **The inverse of the comparison of Stacks 03EL through a restriction.** Let `e : f^* ≅ F_*`
-identify the pullback with the pushforward along a continuous functor `F`, compatibly with an
-identification `ε : f⁻¹ ≅ F_*` of sheaves of sets on the units of Tag 03CZ. Then the inverse of
-the comparison, read through `e`, sends the sheafified pure tensor `x ⊗ y` over `U` to the
-sheafified pure tensor `x ⊗ y` over `F U`. -/
+/-- If `f^*` is the restriction along a functor of sites, then the inverse of `pullbackTensorIso`
+takes `x ⊗ y` to `x ⊗ y`. -/
 theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
     (F : X.C ⥤ Y.C) [F.IsContinuous X.J Y.J]
     (ε : f.toToposHom.inverseImage ≅ F.sheafPushforwardContinuous (Type w) X.J Y.J)
@@ -362,7 +334,7 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
     (congrArg (fun q ↦ (e.inv.app G).val.app U q)
         ((he G U _).trans (hε (Sheaf.moduleSheaf
             ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) G) z))).symm.trans
-      (inv_val_app_hom_val_app (e.app G) U _)
+      (SheafOfModules.iso_inv_hom_app_apply (e.app G) U _)
   refine (congrArg (fun z ↦
       (e.hom.app
           (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, _, w, w} Y.O).obj A).obj
@@ -381,8 +353,7 @@ theorem pullbackTensorIso_inv_val_app_toSheafify_pushforward
     (hε (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) M) y)).trans ?_
   exact pairingApp_canonicalPairing _ A M (F.op.obj U) x y
 
-/-- The same, for the comparison of a morphism `g₁` equal to `g₂`, read through the composite of
-the `eqToIso` of the equation with `e`. -/
+/-- The same for a morphism `g₁ = g₂`. -/
 theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toSheafify_pushforward
     {g₁ g₂ : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y} (hg : g₁ = g₂)
     (e₁ : RingedToposHom.pullbackModules g₁ ≅ RingedToposHom.pullbackModules g₂)
@@ -433,6 +404,3 @@ theorem tensorIsoOfNatIsoRight_trans_eqToIso_pullbackTensorIso_inv_val_app_toShe
 end SameUniverse
 
 end DCAG.SheafOfModules.RingedToposPullback
-
-
-end

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Functoriality
 public import Preliminaries.DividedPowerAlgebra.TateResolution.AcyclicClosure
 public import Preliminaries.DividedPowerAlgebra.TateResolution.BoundaryKernel
 public import Preliminaries.DividedPowerAlgebra.TateResolution.CycleTower

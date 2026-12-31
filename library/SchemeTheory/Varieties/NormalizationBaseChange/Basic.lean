@@ -2,57 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationBaseChange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Functorial
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Scheme
-public import SchemeTheory.Varieties.Curve.Normalization
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Irreducible.GenericPoints
+public import Preliminaries.Topology.Sober.Generization
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Functorial
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Relative
+public import SchemeTheory.MorphismsOfSchemes.Normalization.Scheme
+public import SchemeTheory.Varieties.Curve.Normalization
 
 /-!
-# Normalization and extension of the ground field
+# Generic points under flat morphisms
 
-Let `X` be a scheme locally of finite type over a field `k` and let `K/k` be an extension of
-fields.  The normalization of the base change `X_K` maps canonically to the base change of the
-normalization of `X`.
-
-The construction is the one of the source: a flat morphism carries generic points to generic
-points, so it induces a morphism on the coproducts of the generic-point residue spectra, and
-functoriality of relative normalization then supplies a morphism of normalizations over it.
-Applying this to the projection `X_K ⟶ X`, which is flat because `Spec K ⟶ Spec k` is, and
-pairing the result with the structure morphism of `X_K` gives the comparison morphism into the
-fibre product.
-
-## Main definitions
-
-* `AlgebraicGeometry.baseChangeNormalization` is the base change to `K` of the normalization
-  morphism of `X`.
+A map of sober spaces along which generalizations lift carries generic points of irreducible
+components to such points.  Flat morphisms of schemes are of this kind.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_genericPoints_of_generalizingMap`: a map along which generalizations
-  lift carries generic points to generic points.
-
-## Implementation notes
-
-Schemes over a field are represented as objects of the over category, and base change is the
-pullback functor on that category.  Local finite type over a field implies local
-Noetherianness, which supplies the finiteness of irreducible components of quasi-compact opens
-required to normalize; this is
-`AlgebraicGeometry.finite_irreducibleComponents_of_locallyOfFiniteType`.
-
-The source deduces that the projection `X_K ⟶ X` carries generic points to generic points from
-the fact that it is surjective, open and generizing.  Openness is not needed: lifting
-generalizations alone gives the conclusion, and a flat morphism lifts generalizations by
-`AlgebraicGeometry.Flat.generalizingMap`.  Flatness of the projection is base change from
-`Spec K ⟶ Spec k`, which is flat because every module over a field is flat.
-
-The two remaining assertions of Tag 0C3N — that the comparison is a universal homeomorphism in
-general, and an isomorphism for a separable extension — are not proved here.
+* `AlgebraicGeometry.mem_genericPoints_of_generalizingMap`
+* `AlgebraicGeometry.Scheme.Hom.mem_genericPoints_of_flat`
 
 ## References
 
@@ -66,8 +39,6 @@ open CategoryTheory CategoryTheory.Limits TopologicalSpace
 universe u
 
 namespace AlgebraicGeometry
-
-/-! ### Generic points and lifting of generalizations -/
 
 /-- A map along which generalizations lift carries generic points of irreducible components to
 generic points of irreducible components. -/

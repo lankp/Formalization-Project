@@ -2,54 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/WeaklyEtale/Flat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Homotopy
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.RingTheory.Flat.Basic
+public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Basic
 
 /-!
-# Flatness over `B` from flatness over `A` and flatness of the multiplication map
+# Flatness over `B` from flatness over `A` and flatness of `B ⊗[A] B → B`
 
-Let `A → B` be a map of commutative rings and let `μ : B ⊗[A] B → B` be the multiplication
-map. If `B` is flat as a `(B ⊗[A] B)`-module via `μ`, then every `B`-module `N` that is flat
-over `A` is flat over `B`.
-
-For `B`-modules `N` and `P`, the module `N ⊗[A] P` is a `(B ⊗[A] B)`-module via
-`(b₁ ⊗ b₂) • (n ⊗ p) = (b₁ • n) ⊗ (b₂ • p)`, and there is a natural isomorphism
+Let `A → B` be a map of commutative rings.  For `B`-modules `N` and `P`, the module `N ⊗[A] P` is a
+module over `B ⊗[A] B` by `(b₁ ⊗ b₂) • (n ⊗ p) = (b₁ • n) ⊗ (b₂ • p)`, and
 `(N ⊗[A] P) ⊗[B ⊗[A] B] B ≃ N ⊗[B] P`.
-
-The constructions used to build that isomorphism live in the `DCAG.WeaklyEtale.Flat` namespace.
 
 ## Main definitions
 
-* `DCAG.WeaklyEtale.Flat.actAlg`: the `A`-algebra map `B ⊗[A] B → Module.End A (N ⊗[A] P)`
-  given by the actions of `B` on both factors.
-* `DCAG.WeaklyEtale.Flat.moduleBB`: the `(B ⊗[A] B)`-module structure on `N ⊗[A] P` induced by
-  `actAlg`.
-* `DCAG.WeaklyEtale.Flat.qmap`: the canonical `A`-linear map `N ⊗[A] P → N ⊗[B] P`.
-* `DCAG.WeaklyEtale.Flat.phiAdd`, `DCAG.WeaklyEtale.Flat.psiAdd`: the mutually inverse
-  additive maps between `(N ⊗[A] P) ⊗[B ⊗[A] B] B` and `N ⊗[B] P`.
-* `DCAG.WeaklyEtale.Flat.lTensorBB`: the map `N ⊗[A] N' → N ⊗[A] N''` induced by a `B`-linear
-  map `N' → N''`, as a `(B ⊗[A] B)`-linear map.
+* `DCAG.WeaklyEtale.Flat.moduleBB`: the module structure over `B ⊗[A] B` on `N ⊗[A] P`.
+* `DCAG.WeaklyEtale.Flat.phiAdd`, `DCAG.WeaklyEtale.Flat.psiAdd`: the inverse bijections between
+  `(N ⊗[A] P) ⊗[B ⊗[A] B] B` and `N ⊗[B] P`.
 
 ## Main results
 
-* `DCAG.WeaklyEtale.Flat.lTensor_injective_of_injective`: under the hypotheses above,
-  `N ⊗[B] -` preserves injective `B`-linear maps.
-* `flat_of_flat_of_mul_flat`: If `μ` is flat and `N` is `A`-flat, then `N` is `B`-flat.
+* `Module.Flat.of_flat_of_mulFlat`: a `B`-module that is flat over `A` is flat over `B` if
+  `B ⊗[A] B → B` is flat.
 
 ## References
 
-* [Stacks, Tag 092C](https://stacks.math.columbia.edu/tag/092C)
+* [Stacks Project, Tag 092C](https://stacks.math.columbia.edu/tag/092C)
 -/
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 open scoped TensorProduct
 
@@ -66,20 +49,20 @@ variable (P : Type*) [AddCommGroup P] [Module B P] [Module A P] [IsScalarTower A
 noncomputable def actNAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
   toFun b := LinearMap.rTensor P (Algebra.lsmul A A N b)
   map_one' := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_one, Module.End.one_eq_id, LinearMap.rTensor_id, LinearMap.id_coe, id_eq]
   map_mul' x y := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_mul, Module.End.mul_eq_comp, LinearMap.rTensor_comp,
       LinearMap.comp_apply]
   map_zero' := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_zero, LinearMap.rTensor_zero, LinearMap.zero_apply]
   map_add' x y := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_add, LinearMap.rTensor_add, LinearMap.add_apply]
   commutes' a := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [Algebra.algebraMap_eq_smul_one, map_smul, map_one,
       Module.End.one_eq_id, LinearMap.rTensor_smul, LinearMap.rTensor_id,
       LinearMap.smul_apply, LinearMap.id_coe, id_eq]
@@ -89,20 +72,20 @@ noncomputable def actNAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
 noncomputable def actPAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
   toFun b := LinearMap.lTensor N (Algebra.lsmul A A P b)
   map_one' := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_one, Module.End.one_eq_id, LinearMap.lTensor_id, LinearMap.id_coe, id_eq]
   map_mul' x y := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_mul, Module.End.mul_eq_comp, LinearMap.lTensor_comp,
       LinearMap.comp_apply]
   map_zero' := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_zero, LinearMap.lTensor_zero, LinearMap.zero_apply]
   map_add' x y := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [map_add, LinearMap.lTensor_add, LinearMap.add_apply]
   commutes' a := by
-    refine LinearMap.ext fun t => ?_
+    refine LinearMap.ext fun t ↦ ?_
     simp only [Algebra.algebraMap_eq_smul_one, map_smul, map_one,
       Module.End.one_eq_id, LinearMap.lTensor_smul, LinearMap.lTensor_id,
       LinearMap.smul_apply, LinearMap.id_coe, id_eq]
@@ -111,7 +94,7 @@ noncomputable def actPAlg : B →ₐ[A] Module.End A (N ⊗[A] P) where
 lemma actNAlg_commute_actPAlg (x y : B) :
     Commute (actNAlg A B N P x) (actPAlg A B N P y) := by
   change actNAlg A B N P x * actPAlg A B N P y = actPAlg A B N P y * actNAlg A B N P x
-  refine LinearMap.ext fun t => ?_
+  refine LinearMap.ext fun t ↦ ?_
   simp only [actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk, MonoidHom.coe_mk,
     OneHom.coe_mk, Module.End.mul_apply]
   induction t with
@@ -124,27 +107,24 @@ noncomputable def actAlg : (B ⊗[A] B) →ₐ[A] Module.End A (N ⊗[A] P) :=
   Algebra.TensorProduct.lift (actNAlg A B N P) (actPAlg A B N P)
     (actNAlg_commute_actPAlg A B N P)
 
-/-- The `(B ⊗[A] B)`-module structure on `N ⊗[A] P`.
-
-Mathlib's `TensorProduct.Algebra.module` does not apply: it needs two distinct algebras
-acting on the module, whereas here both tensor factors are the same ring `B` acting on
-`N ⊗[A] P` through different legs. -/
+/-- The `(B ⊗[A] B)`-module structure on `N ⊗[A] P`, by the actions of `B` on both factors.  It is
+an `abbrev` since it is used as a local instance. -/
 noncomputable abbrev moduleBB : Module (B ⊗[A] B) (N ⊗[A] P) :=
   Module.compHom (N ⊗[A] P) (actAlg A B N P).toRingHom
 
 /-- The canonical `A`-linear quotient map `N ⊗[A] P → N ⊗[B] P`. -/
 noncomputable def qmap : N ⊗[A] P →ₗ[A] N ⊗[B] P :=
   TensorProduct.lift
-    { toFun := fun n =>
-        { toFun := fun p => n ⊗ₜ[B] p
-          map_add' := fun x y => by simp [TensorProduct.tmul_add]
+    { toFun := fun n ↦
+        { toFun := fun p ↦ n ⊗ₜ[B] p
+          map_add' := fun x y ↦ by simp [TensorProduct.tmul_add]
           map_smul' := by
             intro a x
             simp only [RingHom.id_apply]
             rw [← IsScalarTower.algebraMap_smul B a x,
               ← IsScalarTower.algebraMap_smul B a (n ⊗ₜ[B] x),
               ← TensorProduct.smul_tmul, TensorProduct.smul_tmul'] }
-      map_add' := fun x y => by
+      map_add' := fun x y ↦ by
         ext p
         simp [TensorProduct.add_tmul]
       map_smul' := by
@@ -161,8 +141,7 @@ noncomputable def qmap : N ⊗[A] P →ₗ[A] N ⊗[B] P :=
 /-- The endomorphism `actAlg (b₁ ⊗ₜ b₂)` sends `n ⊗ₜ p` to `(b₁ • n) ⊗ₜ (b₂ • p)`. -/
 @[simp] lemma actAlg_tmul (b₁ b₂ : B) (n : N) (p : P) :
     actAlg A B N P (b₁ ⊗ₜ[A] b₂) (n ⊗ₜ[A] p) = (b₁ • n) ⊗ₜ[A] (b₂ • p) := by
-  unfold actAlg
-  rw [Algebra.TensorProduct.lift_tmul]
+  rw [actAlg, Algebra.TensorProduct.lift_tmul]
   simp only [Module.End.mul_apply, actNAlg, actPAlg, AlgHom.coe_mk, RingHom.coe_mk,
     MonoidHom.coe_mk, OneHom.coe_mk]
   rw [LinearMap.lTensor_tmul, LinearMap.rTensor_tmul]
@@ -219,11 +198,11 @@ lemma qmap_actAlg (r : B ⊗[A] B) (x : N ⊗[A] P) :
 /-- The inner additive map `b ↦ b • qmap x` used to build `phiAdd`, for fixed
 `x : N ⊗[A] P`. -/
 noncomputable def phiInner (x : N ⊗[A] P) : B →+ (N ⊗[B] P) :=
-  AddMonoidHom.mk' (fun b => b • qmap A B N P x) (fun b₁ b₂ => add_smul b₁ b₂ _)
+  AddMonoidHom.mk' (fun b ↦ b • qmap A B N P x) (fun b₁ b₂ ↦ add_smul b₁ b₂ _)
 
 /-- The outer additive map `x ↦ phiInner x` used to build `phiAdd`. -/
 noncomputable def phiOuter : (N ⊗[A] P) →+ (B →+ (N ⊗[B] P)) :=
-  AddMonoidHom.mk' (fun x => phiInner A B N P x) (by
+  AddMonoidHom.mk' (fun x ↦ phiInner A B N P x) (by
     intro x y
     ext b
     simp only [phiInner, AddMonoidHom.mk'_apply, AddMonoidHom.add_apply, map_add, smul_add])
@@ -260,8 +239,8 @@ noncomputable def psiInner (n : N) :
     letI := alg; letI := moduleBB A B N P;
     P →+ ((N ⊗[A] P) ⊗[B ⊗[A] B] B) :=
   letI := alg; letI := moduleBB A B N P
-  AddMonoidHom.mk' (fun p => (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] (1:B))
-    (fun p₁ p₂ => by
+  AddMonoidHom.mk' (fun p ↦ (n ⊗ₜ[A] p) ⊗ₜ[B ⊗[A] B] (1:B))
+    (fun p₁ p₂ ↦ by
       change (n ⊗ₜ[A] (p₁ + p₂)) ⊗ₜ[B ⊗[A] B] (1:B)
         = (n ⊗ₜ[A] p₁) ⊗ₜ[B ⊗[A] B] (1:B) + (n ⊗ₜ[A] p₂) ⊗ₜ[B ⊗[A] B] (1:B)
       rw [TensorProduct.tmul_add, TensorProduct.add_tmul])
@@ -271,8 +250,8 @@ noncomputable def psiOuter :
     letI := alg; letI := moduleBB A B N P;
     N →+ (P →+ ((N ⊗[A] P) ⊗[B ⊗[A] B] B)) :=
   letI := alg; letI := moduleBB A B N P
-  AddMonoidHom.mk' (fun n => psiInner A B alg N P n)
-    (fun n₁ n₂ => by
+  AddMonoidHom.mk' (fun n ↦ psiInner A B alg N P n)
+    (fun n₁ n₂ ↦ by
       ext p
       change (psiInner A B alg N P (n₁ + n₂)) p
         = (psiInner A B alg N P n₁) p + (psiInner A B alg N P n₂) p
@@ -298,8 +277,7 @@ lemma phiAdd_tmul (x : N ⊗[A] P) (b : B) :
     (letI := alg; letI := moduleBB A B N P;
       phiAdd A B alg hμ N P (x ⊗ₜ[B ⊗[A] B] b)) = b • qmap A B N P x := by
   let := alg; let := moduleBB A B N P
-  rw [phiAdd, TensorProduct.liftAddHom_tmul]
-  rfl
+  exact TensorProduct.liftAddHom_tmul ..
 
 include hμ in
 /-- `psiAdd` sends `n ⊗ₜ[B] p` to `(n ⊗ₜ[A] p) ⊗ₜ 1`. -/
@@ -378,8 +356,7 @@ lemma lTensorBB_tmul (n : N) (n' : N') :
       lTensorBB A B N N' N'' f (n ⊗ₜ[A] n')) = n ⊗ₜ[A] (f n') := by
   let := moduleBB A B N N'; let := moduleBB A B N N''
   change LinearMap.lTensor N (f.restrictScalars A) (n ⊗ₜ[A] n') = _
-  rw [LinearMap.lTensor_tmul]
-  rfl
+  simp [LinearMap.lTensor_tmul]
 
 end Assembly
 
@@ -429,12 +406,10 @@ end Final
 end DCAG.WeaklyEtale.Flat
 
 open TensorProduct in
-/-- **Stacks Tag 092C.** Let `A → B` be a ring map such that the multiplication
-map `μ : B ⊗_A B → B` makes `B` a flat `(B ⊗_A B)`-module. Let `N` be a
-`B`-module. If `N` is flat as an `A`-module, then `N` is flat as a
-`B`-module. -/
+/-- If the multiplication map `B ⊗[A] B → B` is flat, a `B`-module that is flat over `A` is flat
+over `B`. -/
 @[stacks 092C]
-theorem flat_of_flat_of_mul_flat
+theorem Module.Flat.of_flat_of_mulFlat
     (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     (hB : Algebra.MulFlat A B)
     (N : Type*) [AddCommGroup N] [Module B N]
@@ -447,8 +422,7 @@ theorem flat_of_flat_of_mul_flat
   intro N' N'' _ _ _ _ f hf
   let : Module A N' := Module.compHom N' (algebraMap A B)
   let : Module A N'' := Module.compHom N'' (algebraMap A B)
-  let : IsScalarTower A B N' := IsScalarTower.of_algebraMap_smul (fun a x => rfl)
-  let : IsScalarTower A B N'' := IsScalarTower.of_algebraMap_smul (fun a x => rfl)
-  exact DCAG.WeaklyEtale.Flat.lTensor_injective_of_injective A B alg (RingHom.algebraMap_toAlgebra
-    _) hB N
-    hN N' N'' f hf
+  let : IsScalarTower A B N' := IsScalarTower.of_algebraMap_smul (fun a x ↦ rfl)
+  let : IsScalarTower A B N'' := IsScalarTower.of_algebraMap_smul (fun a x ↦ rfl)
+  exact DCAG.WeaklyEtale.Flat.lTensor_injective_of_injective A B alg
+    (RingHom.algebraMap_toAlgebra _) hB N hN N' N'' f hf

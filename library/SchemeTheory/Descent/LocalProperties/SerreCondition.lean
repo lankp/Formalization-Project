@@ -2,40 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalProperties/SerreCondition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
 public import Preliminaries.CommutativeAlgebra.Serre.FaithfullyFlatDescent
-public import Preliminaries.CommutativeAlgebra.Serre.FlatAscent
 public import SchemeTheory.Descent.LocalProperties.Criterion
-public import SchemeTheory.MoreOnMorphisms.LocalRing
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Basic
 public import SchemeTheory.PropertiesOfSchemes.Serre
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Serre's condition `(Sₖ)` is local in the syntomic topology
+# Condition `(Sₖ)` is local in the syntomic topology
 
-For every natural number `k`, being locally Noetherian and satisfying Serre's condition
-`(Sₖ)` is local for syntomic coverings of schemes.
-
-## Main results
-
-* `AlgebraicGeometry.minDepth_iff_of_stalkMap` transports the `(Sₖ)` inequality at a point
-  along a morphism which is an isomorphism on the stalk there.
-* `AlgebraicGeometry.isLocallyNoetherian_and_hasPropertySk_isLocal_syntomic` gives syntomic
-  locality of the combined property.
-
-## Implementation notes
-
-The witness of local Noetherianity is bundled into the property as an existential, since
-`AlgebraicGeometry.HasPropertySk` takes it as an instance argument. On an affine scheme the
-condition is the inequality at every prime of the ring of global sections; ascent is then the
-flat ascent criterion applied to the complete-intersection fibres of a syntomic ring map, and
-descent is the faithfully flat descent of `(Sₖ)`.
+`AlgebraicGeometry.isLocallyNoetherian_and_hasPropertySk_isLocal_syntomic`: being locally Noetherian
+with Serre's condition `(Sₖ)` is local in the syntomic topology.
 
 ## References
 
@@ -51,7 +33,6 @@ universe u
 namespace AlgebraicGeometry
 
 /-- Serre's condition `(Sₖ)` at every prime of a commutative ring. -/
-@[ega "IV 7.5.3"]
 private def MinDepthAtPrimes (R : Type*) [CommRing R] (k : ℕ) : Prop :=
   ∀ (q : Ideal R) [q.IsPrime],
     min (k : WithBot ℕ∞) (ringKrullDim (Localization.AtPrime q)) ≤
@@ -114,12 +95,12 @@ on all stalks. -/
 private lemma hasPropertySk_of_isIso_stalkMap {X Y : Scheme.{u}} [IsLocallyNoetherian X]
     [IsLocallyNoetherian Y] (f : X ⟶ Y) [∀ x, IsIso (f.stalkMap x)] (k : ℕ)
     (h : HasPropertySk Y k) : HasPropertySk X k :=
-  hasPropertySk_iff X k |>.2 fun x =>
+  hasPropertySk_iff X k |>.2 fun x ↦
     (minDepth_iff_of_stalkMap f x k).mpr (hasPropertySk_iff Y k |>.1 h (f x))
 
 private instance hasPropertySk_isClosedUnderIsomorphisms (k : ℕ) :
     ObjectProperty.IsClosedUnderIsomorphisms
-      (fun X : Scheme.{u} => ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k) where
+      (fun X : Scheme.{u} ↦ ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k) where
   of_iso {X Y} e hX := by
     have : IsLocallyNoetherian X := hX.1
     have hY : IsLocallyNoetherian Y := isLocallyNoetherian_of_isOpenImmersion e.inv
@@ -127,7 +108,7 @@ private instance hasPropertySk_isClosedUnderIsomorphisms (k : ℕ) :
 
 private instance hasPropertySk_isLocal_zariski (k : ℕ) :
     ObjectProperty.IsLocal
-      (fun X : Scheme.{u} => ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k)
+      (fun X : Scheme.{u} ↦ ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k)
       Scheme.zariskiPrecoverage := by
   refine isLocal_zariskiPrecoverage_of_openCover _ ?_ ?_
   · intro X U hX
@@ -136,8 +117,8 @@ private instance hasPropertySk_isLocal_zariski (k : ℕ) :
     exact ⟨hU, hasPropertySk_of_isIso_stalkMap U.ι k hX.2⟩
   · intro X U hU h
     have hN : IsLocallyNoetherian X :=
-      (isLocallyNoetherian_iff_openCover (X.openCoverOfIsOpenCover U hU)).2 fun x => (h x).1
-    refine ⟨hN, hasPropertySk_iff X k |>.2 fun x => ?_⟩
+      (isLocallyNoetherian_iff_openCover (X.openCoverOfIsOpenCover U hU)).2 fun x ↦ (h x).1
+    refine ⟨hN, hasPropertySk_iff X k |>.2 fun x ↦ ?_⟩
     obtain ⟨i, hxi⟩ := hU.exists_mem x
     let y : (U i).toScheme := ⟨x, hxi⟩
     have : IsLocallyNoetherian (U i).toScheme := (h i).1
@@ -155,18 +136,27 @@ private lemma minDepth_of_isLocalCompleteIntersection {K A : Type*} [Field K] [C
   convert min_le_right (k : WithBot ℕ∞) (ringKrullDim (Localization.AtPrime Q)) using 1
   exact hA.isMaximalCohenMacaulay_localization Q
 
-/-- **Stacks Project, Tag 036A.** Being locally Noetherian and satisfying `(Sₖ)` is local
+/-- The map on global sections of a syntomic morphism of affine schemes is syntomic. -/
+private lemma algebraSyntomic_appLE_top {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S)
+    (hf : Syntomic f) :
+    letI : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appLE ⊤ ⊤ (by simp)).hom.toAlgebra
+    Algebra.Syntomic Γ(S, ⊤) Γ(X, ⊤) := by
+  have hiff : Syntomic f ↔ ∀ (U : X.Opens) (_ : IsAffineOpen U) (V : S.Opens)
+      (_ : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V),
+        letI : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
+        Algebra.Syntomic Γ(S, V) Γ(X, U) := (syntomic_tfae f).out 1 2
+  exact hiff.mp hf ⊤ (isAffineOpen_top X) ⊤ (isAffineOpen_top S) (by simp)
+
+/-- Being locally Noetherian and satisfying `(Sₖ)` is local
 for syntomic coverings. -/
 @[stacks 036A]
 instance isLocallyNoetherian_and_hasPropertySk_isLocal_syntomic (k : ℕ) :
     ObjectProperty.IsLocal
-      (fun X : Scheme.{u} => ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k)
+      (fun X : Scheme.{u} ↦ ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k)
       (Scheme.precoverage @Syntomic) := by
   refine isLocal_syntomicPrecoverage_of_affine
-    (fun X : Scheme.{u} => ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k) ?_ ?_
-  · intro X S hX hS f hf hSprop
-    let : IsAffine X := hX
-    let : IsAffine S := hS
+    (fun X : Scheme.{u} ↦ ∃ h : IsLocallyNoetherian X, @HasPropertySk X h k) ?_ ?_
+  · intro X S _ _ f hf hSprop
     let : IsLocallyNoetherian S := hSprop.1
     let : LocallyOfFinitePresentation f := locallyOfFinitePresentation hf
     let : LocallyOfFiniteType f :=
@@ -174,38 +164,25 @@ instance isLocallyNoetherian_and_hasPropertySk_isLocal_syntomic (k : ℕ) :
     have hNoethX : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     have : IsNoetherianRing Γ(X, ⊤) := hNoethX.component_noetherian ⟨⊤, isAffineOpen_top X⟩
     have : IsNoetherianRing Γ(S, ⊤) := hSprop.1.component_noetherian ⟨⊤, isAffineOpen_top S⟩
-    have hUV : (⊤ : X.Opens) ≤ f ⁻¹ᵁ (⊤ : S.Opens) := by simp
-    let : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appLE ⊤ ⊤ hUV).hom.toAlgebra
-    have hAlg : Algebra.Syntomic Γ(S, ⊤) Γ(X, ⊤) := by
-      have hiff : Syntomic f ↔ ∀ (U : X.Opens) (_ : IsAffineOpen U) (V : S.Opens)
-          (_ : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V),
-            letI : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-            Algebra.Syntomic Γ(S, V) Γ(X, U) := (syntomic_tfae f).out 1 2
-      exact hiff.mp hf ⊤ (isAffineOpen_top X) ⊤ (isAffineOpen_top S) hUV
+    let : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appLE ⊤ ⊤ (by simp)).hom.toAlgebra
+    have := algebraSyntomic_appLE_top f hf
     refine ⟨hNoethX, hasPropertySk_iff_minDepthAtPrimes X k |>.2 ?_⟩
-    refine min_le_depth_atPrime_of_flat (fun p hp Q hQ => ?_)
+    refine min_le_depth_atPrime_of_flat (fun p hp Q hQ ↦ ?_)
       (hasPropertySk_iff_minDepthAtPrimes S k |>.1 hSprop.2)
     exact minDepth_of_isLocalCompleteIntersection
       (Algebra.Syntomic.isLocalCompleteIntersection_fiber (R := Γ(S, ⊤)) (S := Γ(X, ⊤)) p) Q k
-  · intro X S hX hS f hf hsurj hXprop
-    let : IsAffine X := hX
-    let : IsAffine S := hS
+  · intro X S _ _ f hf hsurj hXprop
     let : IsLocallyNoetherian X := hXprop.1
     have hff : (f.appTop).hom.FaithfullyFlat :=
       (Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine f).mp ⟨flat hf, hsurj⟩
     let : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appTop).hom.toAlgebra
     have : IsNoetherianRing Γ(X, ⊤) := hXprop.1.component_noetherian ⟨⊤, isAffineOpen_top X⟩
-    have : Module.FaithfullyFlat Γ(S, ⊤) Γ(X, ⊤) := by
-      rw [← RingHom.faithfullyFlat_algebraMap_iff]
-      simpa [RingHom.algebraMap_toAlgebra] using hff
+    have : Module.FaithfullyFlat Γ(S, ⊤) Γ(X, ⊤) := hff
     obtain ⟨hNoethR, hRsk⟩ :=
       isNoetherianRing_and_min_le_depth_atPrime_of_faithfullyFlat
         (R := Γ(S, ⊤)) (S := Γ(X, ⊤)) (k := k)
         (hasPropertySk_iff_minDepthAtPrimes X k |>.1 hXprop.2)
-    have hNoethS : IsLocallyNoetherian S :=
-      (isLocallyNoetherian_iff_of_iSup_eq_top
-        (S := fun _ : Unit => ⟨⊤, isAffineOpen_top S⟩) (by simp)).2 fun _ => by
-          simpa using hNoethR
+    have hNoethS := isLocallyNoetherian_of_isNoetherianRing_Γ S hNoethR
     exact ⟨hNoethS, hasPropertySk_iff_minDepthAtPrimes S k |>.2 hRsk⟩
 
 end AlgebraicGeometry

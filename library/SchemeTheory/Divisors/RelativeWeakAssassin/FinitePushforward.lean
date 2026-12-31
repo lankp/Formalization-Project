@@ -2,48 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RelativeWeakAssassin/FinitePushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.CohomologyOfSchemes.Variety.EulerChar.BaseChange
 public import SchemeTheory.Divisors.AssociatedPoints.Mono
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
 public import SchemeTheory.Divisors.AssociatedPoints.RelativeWeakAssassin
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
 public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
 public import SchemeTheory.Divisors.MorphismWeaklyAssociated.Pushforward
 public import SchemeTheory.MoreOnMorphisms.SourceMap
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
 # The relative weak assassin of a finite direct image
 
-Let `f : X ⟶ S` be a morphism of schemes, let `i : Z ⟶ X` be a finite morphism and let `F` be a
-quasi-coherent `𝒪_Z`-module.  The relative weak assassin `WeakAss_{X/S}(i_* F)` is the image
-under `i` of `WeakAss_{Z/S}(F)`.
+Let `f : X ⟶ S` be a morphism of schemes, `i : Z ⟶ X` a finite morphism and `F` a quasi-coherent
+module on `Z`. The relative weak assassin of `i_* F` over `S` is the image under `i` of that of `F`.
+On the fibers of `f` this is affine base change and the computation of the weakly associated points
+of a finite direct image.
+
+## Main definitions
+
+* `AlgebraicGeometry.pullbackPushforwardFiberIso`: affine base change `g^* f_* F ≅ f'_* g'^* F`.
 
 ## Main results
 
-* `AlgebraicGeometry.weaklyAssociatedPoints_congr`: isomorphic modules have the same weakly
-  associated points.
-* `AlgebraicGeometry.pullbackPushforwardFiberIso`: for a base-change square with affine right
-  edge, the comparison isomorphism `g^* f_* 𝓕 ≅ f'_* (g')^* 𝓕`.
-* `AlgebraicGeometry.relativeWeaklyAssociatedPoints_pushforward_eq_image` computes the relative
-  weak assassin of a finite direct image.
-
-## Implementation notes
-
-The structure morphism of the source over the base is the composite `i ≫ f`, so over a point
-`s` of the base the fibre of `i ≫ f` is the base change of `i` along the fibre inclusion of
-`f`; this is `AlgebraicGeometry.Scheme.Hom.isPullback_fiberMap`.  The restriction of `i_* F` to
-the fibre of `f` is then the direct image, along that base change, of the restriction of `F` —
-this is affine base change, the second assertion of Stacks Tag 02KG, available here as
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom` — and
-Stacks Tag 05EZ computes the weakly associated points of that direct image.
+* `AlgebraicGeometry.weaklyAssociatedPoints_congr`
+* `AlgebraicGeometry.relativeWeaklyAssociatedPoints_pushforward_eq_image`
 
 ## References
 
@@ -60,17 +59,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Isomorphic sheaves of modules on a scheme have the same weakly associated points. -/
+/-- Isomorphic modules have the same weakly associated points. -/
 theorem weaklyAssociatedPoints_congr {X : Scheme.{u}} {F G : X.Modules} (e : F ≅ G) :
     DCAG.Divisors.weaklyAssociatedPoints F = DCAG.Divisors.weaklyAssociatedPoints G :=
   Set.Subset.antisymm
     (weaklyAssociatedPoints_subset_of_mono e.hom)
     (weaklyAssociatedPoints_subset_of_mono e.inv)
 
-/-- **Affine base change**, the second assertion of Stacks Tag 02KG, as an isomorphism: for a
-cartesian square of schemes whose right-hand edge `f` is affine and a quasi-coherent module
-`𝓕` on its upper-right corner, the canonical morphism `g^* f_* 𝓕 ⟶ f'_* (g')^* 𝓕` is an
-isomorphism. -/
+/-- The base change isomorphism `g^* f_* F ≅ f'_* g'^* F` for a cartesian square with `f` affine and
+`F` quasi-coherent. -/
 noncomputable def pullbackPushforwardFiberIso (d : BaseChangeDiagram.{u}) [IsAffineHom d.f] :
     (Scheme.Modules.pullback d.g).obj ((Scheme.Modules.pushforward d.f).obj d.F) ≅
       (Scheme.Modules.pushforward d.f').obj d.pulledBack :=
@@ -79,8 +76,8 @@ noncomputable def pullbackPushforwardFiberIso (d : BaseChangeDiagram.{u}) [IsAff
     d.isPullback d.F
   asIso ((DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans d.isPullback.w).app d.F)
 
-/-- The weakly associated points of the restriction of a finite direct image to a fibre of the
-base. -/
+/-- On the fiber of `f` over `s`, the weakly associated points of `i_* F` are the images of those of
+`F` on the fiber of `i ≫ f`. -/
 private theorem fiberWeaklyAssociatedPoints_pushforward_eq_image
     {Z X S : Scheme.{u}} (f : X ⟶ S) (i : Z ⟶ X) [IsFinite i]
     (F : Z.Modules) [F.IsQuasicoherent] (s : S) :
@@ -111,8 +108,8 @@ private theorem fiberWeaklyAssociatedPoints_pushforward_eq_image
   refine Set.image_congr fun x _ ↦ ?_
   simpa only [Scheme.Hom.comp_apply] using congrArg (fun g ↦ g x) hpull.w.symm
 
-/-- **Stacks Project, Tag 0CUD.**  The relative weak assassin of a finite direct image is the
-image of the relative weak assassin on the source. -/
+/-- The relative weak assassin of the direct image `i_* F` along a finite morphism is the image of
+the relative weak assassin of `F`. -/
 @[stacks 0CUD]
 theorem relativeWeaklyAssociatedPoints_pushforward_eq_image
     {Z X S : Scheme.{u}} (f : X ⟶ S) (i : Z ⟶ X) [IsFinite i]

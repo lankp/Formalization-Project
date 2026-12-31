@@ -2,28 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModelPseudoCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelDerivedEquivalence
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlongAnEquivalence
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
 
 /-!
-# Pseudo-coherence and boundedness across the equi-universe model of an algebraic space
-
-The derived equivalence `E : D(𝒪_X) ≌ D(𝒪_model)` of an algebraic space with its equi-universe
-model carries pseudo-coherent objects (Stacks 08FT) to pseudo-coherent objects, and cohomologically
-bounded below objects to cohomologically bounded below objects: it is induced by an equivalence
-of ringed sites, and it commutes with the cohomology sheaves.
+# Pseudo-coherent and bounded below complexes on the small model of an algebraic space
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj`.
-* `AlgebraicGeometry.Space.isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj`.
+* `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj`,
+  `AlgebraicGeometry.Space.isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj`: the
+  equivalence of the derived categories of an algebraic space and of the small model of its étale
+  site preserves pseudo-coherent and bounded below objects.
 
 ## References
 
@@ -42,8 +43,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- **The derived equivalence with the model carries pseudo-coherent objects to pseudo-coherent
-objects.** -/
+/-- The equivalence of derived categories with the model preserves pseudo-coherent objects. -/
 theorem isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) E) :
@@ -58,8 +58,8 @@ theorem isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj
       (𝟙 _) (hρ := IsIso.id _) E n
       ((RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1 hE n)
 
-/-- **The derived equivalence with the model carries cohomologically bounded below objects to
-cohomologically bounded below objects**: it commutes with the cohomology sheaves. -/
+/-- The equivalence of derived categories with the model preserves objects that are bounded below.
+-/
 theorem isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hK : DerivedCategoryB.IsBoundedBelow K) :

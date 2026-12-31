@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/CompactGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,26 +12,19 @@ public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
 public import Preliminaries.DerivedCategories.CoproductComparison
 
 /-!
-# Glueing objects and compact objects across two localizations
+# Gluing objects and compact objects
 
-This file isolates the formal half of the inductive step of the theorem of Bondal–van den Bergh,
-[Stacks, Tag 09IS], in the form [Stacks, Tag 08DG] and [Stacks, Tag 09IM] use it. Let `T` be a
-pretriangulated category — `D_QCoh(𝒪_X)` for a scheme `X = U ∪ V` — together with two
-"restrictions" `a_U : T ⥤ T_U` and `a_V : T ⥤ T_V`, each left adjoint to a fully faithful
-functor `R_U`, `R_V` (the derived direct images), and two further restrictions
-`b_U : T_U ⥤ T_W`, `b_V : T_V ⥤ T_W` to the overlap, left adjoint to fully faithful `S_U`, `S_V`.
+Let `T` be a pretriangulated category with functors `a_U : T ⥤ T_U` and `a_V : T ⥤ T_V` that have
+fully faithful right adjoints `R_U` and `R_V`, and let `b_U : T_U ⥤ T_W` and `b_V : T_V ⥤ T_W` have
+right adjoints `S_U` and `S_V`. An example are the restrictions of the derived categories of
+quasi-coherent modules for a scheme `X = U ∪ V` with `W = U ∩ V`.
 
-* `CategoryTheory.Pretriangulated.exists_glue` — **glueing**. If `a_V R_U ≅ S_V b_U` and
-  `a_U R_V ≅ S_U b_V` objectwise (base change for the two open immersions), then for objects
-  `A` of `T_U` and `Q` of `T_V` with `b_U A ≅ b_V Q` there is an object `R` of `T` with
-  `a_U R ≅ A` and `a_V R ≅ Q`. It is the fibre of a map `R_U A ⊞ R_V Q ⟶ R_V S_V b_V Q`.
-* `CategoryTheory.Pretriangulated.isCompactObject_of_isCompactObject_restrict` — **compactness
-  is local**. If every object killed by `a_V` is in the essential image of `R_U` and the `R`'s
-  commute with direct sums, an object whose two restrictions are compact is compact.
+## Main results
 
-The only triangulated input of the glueing is the elementary
-`CategoryTheory.Pretriangulated.isIso_comp_fst_of_isIso_inr_comp`: the fibre of a morphism out of
-a direct sum which is invertible on one summand is the other summand.
+* `CategoryTheory.Pretriangulated.exists_glue`: objects `A` of `T_U` and `Q` of `T_V` with
+  `b_U(A) ≅ b_V(Q)` are the images of one object of `T`.
+* `CategoryTheory.Pretriangulated.isCompactObject_of_isCompactObject_restrict`: an object of `T`
+  with compact images in `T_U` and `T_V` is compact.
 
 ## References
 
@@ -55,70 +48,31 @@ section Fibre
 variable {D : Type u₁} [Category.{v₁} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
-/-- **The fibre of a map out of a direct sum which is invertible on the second summand is the
-first summand.** Let `R ⟶ M₁ ⊕ M₂ ⟶ M₃ ⟶ R⟦1⟧` be a distinguished triangle whose second map is
-invertible on `M₂`. Then `R ⟶ M₁ ⊕ M₂ ⟶ M₁` is an isomorphism.
-
-An automorphism of `M₁ ⊕ M₂` turns the second map into the projection to `M₂` followed by an
-isomorphism, and the fibre of the projection is the split triangle of the direct sum. -/
+/-- Let `R ⟶ M₁ ⊞ M₂ ⟶ M₃ ⟶ R⟦1⟧` be a distinguished triangle such that `M₂ ⟶ M₃` is an isomorphism.
+Then `R ⟶ M₁` is an isomorphism. -/
 lemma isIso_comp_fst_of_isIso_inr_comp {R M₁ M₂ M₃ : D} (B : BinaryBicone M₁ M₂)
     (hB : B.fst ≫ B.inl + B.snd ≫ B.inr = 𝟙 B.pt) (u : R ⟶ B.pt) (d : B.pt ⟶ M₃)
     (w : M₃ ⟶ R⟦(1 : ℤ)⟧) (hT : Triangle.mk u d w ∈ distTriang D) (hd : IsIso (B.inr ≫ d)) :
     IsIso (u ≫ B.fst) := by
-  set e := B.inr ≫ d with he
-  let ψ : B.pt ⟶ B.pt := 𝟙 _ - B.fst ≫ B.inl ≫ d ≫ inv e ≫ B.inr
-  let ψ' : B.pt ⟶ B.pt := 𝟙 _ + B.fst ≫ B.inl ≫ d ≫ inv e ≫ B.inr
-  have hψψ' : ψ ≫ ψ' = 𝟙 _ := by
-    simp only [ψ, ψ', sub_comp, comp_add, id_comp, comp_id, assoc, BinaryBicone.inr_fst_assoc,
-      zero_comp, comp_zero]
-    abel
-  have hψ'ψ : ψ' ≫ ψ = 𝟙 _ := by
-    simp only [ψ, ψ', add_comp, comp_sub, id_comp, comp_id, assoc, BinaryBicone.inr_fst_assoc,
-      zero_comp, comp_zero]
-    abel
-  have : IsIso ψ := ⟨⟨ψ', hψψ', hψ'ψ⟩⟩
-  have hd' : d = B.fst ≫ B.inl ≫ d + B.snd ≫ e := by
-    conv_lhs => rw [← id_comp d, ← hB]
-    simp [he, add_comp]
-  have hψd : ψ ≫ d = B.snd ≫ e := by
-    have h₁ : ψ ≫ d = d - B.fst ≫ B.inl ≫ d := by
-      simp only [ψ, sub_comp, id_comp, assoc, ← he, IsIso.inv_hom_id, comp_id]
-    rw [h₁]
-    nth_rw 1 [hd']
-    abel
-  let eB : B.pt ≅ M₁ ⊞ M₂ :=
-    { hom := biprod.lift B.fst B.snd
-      inv := biprod.desc B.inl B.inr
-      hom_inv_id := by rw [biprod.lift_desc, hB]
-      inv_hom_id := by apply biprod.hom_ext' <;> apply biprod.hom_ext <;> simp }
-  have hinl : B.inl ≫ eB.hom = biprod.inl := by apply biprod.hom_ext <;> simp [eB]
-  have hT₀ : Triangle.mk B.inl B.snd (0 : M₂ ⟶ M₁⟦(1 : ℤ)⟧) ∈ distTriang D := by
-    refine isomorphic_distinguished _ (binaryBiproductTriangle_distinguished M₁ M₂) _ ?_
-    refine Triangle.isoMk _ _ (Iso.refl _) eB (Iso.refl _) ?_ ?_ ?_
-    · exact hinl.trans (id_comp _).symm
-    · simp [eB, binaryBiproductTriangle]
-    · simp [binaryBiproductTriangle]
-  obtain ⟨a, ha₁, ha₂⟩ := complete_distinguished_triangle_morphism₁ _ _ hT₀ hT ψ e hψd.symm
-  let φ : Triangle.mk B.inl B.snd (0 : M₂ ⟶ M₁⟦(1 : ℤ)⟧) ⟶ Triangle.mk u d w :=
-    { hom₁ := a
-      hom₂ := ψ
-      hom₃ := e
-      comm₁ := ha₁
-      comm₂ := hψd.symm
-      comm₃ := ha₂ }
-  have : IsIso a := isIso₁_of_isIso₂₃ φ hT₀ hT (by dsimp [φ]; infer_instance)
-    (by dsimp [φ]; infer_instance)
-  have hau : a ≫ u ≫ B.fst = 𝟙 _ := by
-    have : a ≫ u = B.inl ≫ ψ := ha₁.symm
-    rw [← assoc, this]
-    simp [ψ, sub_comp]
-  have : u ≫ B.fst = inv a := by
-    rw [← cancel_epi a, hau, IsIso.hom_inv_id]
-  rw [this]
-  infer_instance
+  have hud : u ≫ d = 0 := comp_distTriang_mor_zero₁₂ _ hT
+  have hu : u ≫ B.fst ≫ B.inl + u ≫ B.snd ≫ B.inr = u := by rw [← comp_add, hB, comp_id]
+  have : Epi d := epi_of_epi_fac (rfl : B.inr ≫ d = _)
+  have : Mono u := (Triangle.mor₃_eq_zero_iff_mono₁ _ hT).1
+    ((Triangle.mor₃_eq_zero_iff_epi₂ _ hT).2 ‹_›)
+  have hsnd : u ≫ B.fst ≫ B.inl ≫ d ≫ inv (B.inr ≫ d) = -(u ≫ B.snd) := by
+    rw [eq_neg_iff_add_eq_zero, ← cancel_mono (B.inr ≫ d), add_comp, zero_comp]
+    simpa [hud] using congrArg (· ≫ d) hu
+  obtain ⟨a, ha⟩ := Triangle.coyoneda_exact₂ _ hT
+    (B.inl - B.inl ≫ d ≫ inv (B.inr ≫ d) ≫ B.inr) (by simp)
+  dsimp at a ha
+  refine ⟨a, ?_, ?_⟩
+  · rw [← cancel_mono u, assoc, assoc, ← ha, id_comp, comp_sub, comp_sub, reassoc_of% hsnd,
+      neg_comp, sub_neg_eq_add, assoc, hu]
+  · rw [← assoc, ← ha, sub_comp, B.inl_fst]
+    simp
 
-/-- **The fibre of a map out of a direct sum which is invertible on the first summand is the
-second summand**: `isIso_comp_fst_of_isIso_inr_comp` for the swapped bicone. -/
+/-- Let `R ⟶ M₁ ⊞ M₂ ⟶ M₃ ⟶ R⟦1⟧` be a distinguished triangle such that `M₁ ⟶ M₃` is an isomorphism.
+Then `R ⟶ M₂` is an isomorphism. -/
 lemma isIso_comp_snd_of_isIso_inl_comp {R M₁ M₂ M₃ : D} (B : BinaryBicone M₁ M₂)
     (hB : B.fst ≫ B.inl + B.snd ≫ B.inr = 𝟙 B.pt) (u : R ⟶ B.pt) (d : B.pt ⟶ M₃)
     (w : M₃ ⟶ R⟦(1 : ℤ)⟧) (hT : Triangle.mk u d w ∈ distTriang D) (hd : IsIso (B.inl ≫ d)) :
@@ -136,18 +90,20 @@ section Unit
 variable {C : Type u₁} [Category.{v₁} C] {E : Type u₂} [Category.{v₂} E]
   {a : C ⥤ E} {R : E ⥤ C} (adj : a ⊣ R)
 
-/-- For an adjunction with invertible counit, the left adjoint inverts the unit. -/
+/-- If the counit of an adjunction is an isomorphism, then so is the image of the unit under the
+left adjoint. -/
 private lemma isIso_map_unit_app [IsIso adj.counit] (X : C) : IsIso (a.map (adj.unit.app X)) :=
   isIso_of_comp_hom_eq_id (adj.counit.app (a.obj X)) (adj.left_triangle_components X)
 
 include adj in
-/-- For an adjunction with invertible counit, the unit is invertible at every object in the image
-of the right adjoint: the triangle identity exhibits it as the inverse of `R ε`. -/
+/-- If the counit of an adjunction is an isomorphism, then so is the unit at the objects in the
+image of the right adjoint. -/
 lemma isIso_unit_app_obj [IsIso adj.counit] (Y : E) : IsIso (adj.unit.app (R.obj Y)) :=
   isIso_of_comp_hom_eq_id (R.map (adj.counit.app Y)) (adj.right_triangle_components Y)
 
 include adj in
-/-- Invertibility of the unit is invariant under isomorphism of the object. -/
+/-- If the unit of an adjunction is an isomorphism at an object, then so it is at every isomorphic
+one. -/
 lemma isIso_unit_app_of_iso {X X' : C} (e : X ≅ X') (h : IsIso (adj.unit.app X')) :
     IsIso (adj.unit.app X) := by
   have hη : adj.unit.app X = e.hom ≫ adj.unit.app X' ≫ R.map (a.map e.inv) := by
@@ -159,8 +115,8 @@ lemma isIso_unit_app_of_iso {X X' : C} (e : X ≅ X') (h : IsIso (adj.unit.app X
   infer_instance
 
 include adj in
-/-- For an adjunction with invertible counit whose right adjoint commutes with the shift, the
-objects at which the unit is invertible are closed under the shift. -/
+/-- Let the counit of an adjunction be an isomorphism and let the right adjoint commute with the
+shift. If the unit is an isomorphism at `X`, then so it is at `X⟦n⟧`. -/
 lemma isIso_unit_app_shift [IsIso adj.counit] [HasShift C ℤ] [HasShift E ℤ] [R.CommShift ℤ]
     {X : C} (h : IsIso (adj.unit.app X)) (n : ℤ) : IsIso (adj.unit.app (X⟦n⟧)) :=
   isIso_unit_app_of_iso adj
@@ -168,25 +124,25 @@ lemma isIso_unit_app_shift [IsIso adj.counit] [HasShift C ℤ] [HasShift E ℤ] 
     (isIso_unit_app_obj adj _)
 
 include adj in
-/-- If the right adjoint preserves a direct sum, the objects at which the unit is invertible are
-closed under that direct sum. -/
+/-- Let the right adjoint preserve a coproduct. If the unit is an isomorphism at the summands, then
+so it is at the coproduct. -/
 lemma isIso_unit_app_of_isColimit {I : Type*} {A : I → C} {S : C} (j : ∀ i, A i ⟶ S)
     (hc : IsColimit (Cofan.mk S j)) [PreservesColimitsOfShape (Discrete I) R]
     (hA : ∀ i, IsIso (adj.unit.app (A i))) : IsIso (adj.unit.app S) := by
   have := adj.leftAdjoint_preservesColimits
-  let hc' : IsColimit (Cofan.mk ((a ⋙ R).obj S) fun i => (a ⋙ R).map (j i)) :=
+  let hc' : IsColimit (Cofan.mk ((a ⋙ R).obj S) fun i ↦ (a ⋙ R).map (j i)) :=
     isColimitCofanMkObjOfIsColimit (a ⋙ R) A j hc
-  let ψ : (a ⋙ R).obj S ⟶ S := Cofan.IsColimit.desc hc' fun i => inv (adj.unit.app (A i)) ≫ j i
-  have hψ : ∀ i, R.map (a.map (j i)) ≫ ψ = inv (adj.unit.app (A i)) ≫ j i := fun i =>
+  let ψ : (a ⋙ R).obj S ⟶ S := Cofan.IsColimit.desc hc' fun i ↦ inv (adj.unit.app (A i)) ≫ j i
+  have hψ : ∀ i, R.map (a.map (j i)) ≫ ψ = inv (adj.unit.app (A i)) ≫ j i := fun i ↦
     Cofan.IsColimit.fac hc' _ i
-  have hnat : ∀ i, j i ≫ adj.unit.app S = adj.unit.app (A i) ≫ R.map (a.map (j i)) := fun i =>
+  have hnat : ∀ i, j i ≫ adj.unit.app S = adj.unit.app (A i) ≫ R.map (a.map (j i)) := fun i ↦
     adj.unit.naturality (j i)
   refine ⟨ψ, ?_, ?_⟩
-  · refine Cofan.IsColimit.hom_ext hc _ _ fun i => ?_
+  · refine Cofan.IsColimit.hom_ext hc _ _ fun i ↦ ?_
     change j i ≫ _ = j i ≫ _
     rw [reassoc_of% (hnat i), hψ, IsIso.hom_inv_id_assoc]
     exact (comp_id _).symm
-  · refine Cofan.IsColimit.hom_ext hc' _ _ fun i => ?_
+  · refine Cofan.IsColimit.hom_ext hc' _ _ fun i ↦ ?_
     change R.map (a.map (j i)) ≫ _ = R.map (a.map (j i)) ≫ _
     rw [reassoc_of% (hψ i), hnat, IsIso.inv_hom_id_assoc]
     exact (comp_id _).symm
@@ -208,18 +164,23 @@ variable {T : Type u₁} [Category.{v₁} T] [Preadditive T] [HasZeroObject T] [
   {aU : T ⥤ TU} {aV : T ⥤ TV} {RU : TU ⥤ T} {RV : TV ⥤ T}
   {bU : TU ⥤ TW} {bV : TV ⥤ TW} {SU : TW ⥤ TU} {SV : TW ⥤ TV}
 
-/-- **Glueing along two localizations** ([Stacks, Tag 08DG]). Let `a_U ⊣ R_U`, `a_V ⊣ R_V`,
-`b_V ⊣ S_V` be adjunctions with invertible counits between pretriangulated categories, with the
-`a`'s, `b_V` and `R_V` exact, and assume the base change isomorphisms `a_V R_U ≅ S_V b_U` and
-`a_U R_V ≅ S_U b_V` objectwise. Then for `A` in `T_U`, `Q` in `T_V` and an isomorphism
-`b_U A ≅ b_V Q` there is an object `R` of `T` with `a_U R ≅ A` and `a_V R ≅ Q`.
+/-- Let the counit of `b_V ⊣ S_V` be an isomorphism, and let `a_U(R_V(Q)) ≅ S_U(b_V(Q))` for all
+`Q`. Then the image under `a_U` and `R_V` of the unit of `b_V ⊣ S_V` is an isomorphism. -/
+private lemma isIso_map_map_unit_app (adjV' : bV ⊣ SV) [SU.PreservesZeroMorphisms]
+    [aU.CommShift ℤ] [aU.IsTriangulated] [bV.CommShift ℤ] [bV.IsTriangulated]
+    [RV.CommShift ℤ] [RV.IsTriangulated] [IsIso adjV'.counit]
+    (βUV : ∀ Q : TV, aU.obj (RV.obj Q) ≅ SU.obj (bV.obj Q)) (Q : TV) :
+    IsIso (aU.map (RV.map (adjV'.unit.app Q))) := by
+  obtain ⟨C, g, h, hC⟩ := distinguished_cocone_triangle (adjV'.unit.app Q)
+  have hbC : IsZero (bV.obj C) := Triangle.isZero₃_of_isIso₁ _ (bV.map_distinguished _ hC)
+    (isIso_map_unit_app adjV' Q)
+  exact (Triangle.isZero₃_iff_isIso₁ _ (aU.map_distinguished _ (RV.map_distinguished _ hC))).1
+    ((SU.map_isZero hbC).of_iso (βUV C))
 
-`R` is the fibre of `(d₁, d₂) : R_U A ⊕ R_V Q ⟶ R_V S_V b_V Q`, where `d₂ = R_V(η)` for the unit
-`η : Q ⟶ S_V b_V Q` and `d₁` is adjoint to `a_V R_U A ≅ S_V b_U A ≅ S_V b_V Q`. Restricted to `U`,
-`d₂` becomes invertible, because its cone is `R_V` of an object killed by `b_V`, which `a_U`
-kills by base change; restricted to `V`, `d₁` is invertible by construction. In both cases
-`CategoryTheory.Pretriangulated.isIso_comp_fst_of_isIso_inr_comp` identifies the restriction of
-the fibre with the other summand. -/
+/-- Let `a_U ⊣ R_U`, `a_V ⊣ R_V` and `b_V ⊣ S_V` be adjunctions such that the counits are
+isomorphisms and `a_U`, `a_V`, `b_V` and `R_V` are exact, with `a_V(R_U(A)) ≅ S_V(b_U(A))` and
+`a_U(R_V(Q)) ≅ S_U(b_V(Q))` for all `A` and `Q`. Then objects `A` of `T_U` and `Q` of `T_V` with
+`b_U(A) ≅ b_V(Q)` are the images of one object of `T`. -/
 theorem exists_glue (adjU : aU ⊣ RU) (adjV : aV ⊣ RV) (adjV' : bV ⊣ SV)
     [aU.Additive] [aV.Additive] [SU.PreservesZeroMorphisms]
     [aU.CommShift ℤ] [aU.IsTriangulated] [aV.CommShift ℤ] [aV.IsTriangulated]
@@ -238,14 +199,7 @@ theorem exists_glue (adjU : aU ⊣ RU) (adjV : aV ⊣ RV) (adjV' : bV ⊣ SV)
     rw [aU.map_add, aU.map_comp, aU.map_comp, aU.map_id] at hB
     have hd : IsIso (aU.map biprod.inr ≫ aU.map (biprod.desc d₁ d₂)) := by
       rw [← aU.map_comp, biprod.inr_desc]
-      obtain ⟨C, g, h, hC⟩ := distinguished_cocone_triangle (adjV'.unit.app Q)
-      have hbη : IsIso (bV.map (adjV'.unit.app Q)) := isIso_map_unit_app adjV' Q
-      have hbC : IsZero (bV.obj C) :=
-        Triangle.isZero₃_of_isIso₁ _ (bV.map_distinguished _ hC) hbη
-      have haC : IsZero (aU.obj (RV.obj C)) :=
-        (SU.map_isZero hbC).of_iso (βUV C)
-      exact (Triangle.isZero₃_iff_isIso₁ _
-        (aU.map_distinguished _ (RV.map_distinguished _ hC))).1 haC
+      exact isIso_map_map_unit_app adjV' βUV Q
     have : IsIso (aU.map u ≫ aU.map biprod.fst) :=
       isIso_comp_fst_of_isIso_inr_comp (aU.mapBinaryBicone (BinaryBiproduct.bicone _ _)) hB
         (aU.map u) (aU.map (biprod.desc d₁ d₂)) _ (aU.map_distinguished _ hT) hd
@@ -276,19 +230,18 @@ variable {T : Type u₁} [Category.{v₁} T] [Preadditive T]
   {TU : Type u₂} [Category.{v₂} TU] [Preadditive TU]
   {a : T ⥤ TU} {R : TU ⥤ T}
 
-/-- **Compactness against objects in the image of a fully faithful right adjoint.** Let `a ⊣ R`
-be an adjunction of additive functors and `K` an object whose image `a K` is compact. Then the
-compactness map of `K` is bijective against every direct sum, indexed by `Type w`, of objects at
-which the unit is invertible, provided the unit is invertible at the direct sum too. -/
+/-- Let `a ⊣ R` be an adjunction of additive functors and `K` an object with `a(K)` compact. Then
+`Hom(K, -)` preserves a coproduct if the unit is an isomorphism at the summands and at the
+coproduct. -/
 lemma bijective_cofanMap_of_isIso_unit (adj : a ⊣ R) [a.Additive] [R.Additive] (K : T)
     (hK : IsCompactObject.{w} (a.obj K)) {I : Type w} [DecidableEq I] {A : I → T} {S : T}
     (j : ∀ i, A i ⟶ S) (hc : IsColimit (Cofan.mk S j))
     (hA : ∀ i, IsIso (adj.unit.app (A i))) (hS : IsIso (adj.unit.app S)) :
     Function.Bijective (cofanMap K j) := by
   have := adj.leftAdjoint_preservesColimits
-  refine bijective_cofanMap_of_iso K _ j (fun i => (asIso (adj.unit.app (A i))).symm)
-    (asIso (adj.unit.app S)).symm (fun i => ?_)
-    (bijective_cofanMap_of_adjunction adj K hK (fun i => a.map (j i))
+  refine bijective_cofanMap_of_iso K _ j (fun i ↦ (asIso (adj.unit.app (A i))).symm)
+    (asIso (adj.unit.app S)).symm (fun i ↦ ?_)
+    (bijective_cofanMap_of_adjunction adj K hK (fun i ↦ a.map (j i))
       (isColimitCofanMkObjOfIsColimit a A j hc))
   have := adj.unit.naturality (j i)
   dsimp at this ⊢
@@ -301,19 +254,10 @@ variable [HasZeroObject T] [HasShift T ℤ] [∀ n : ℤ, (shiftFunctor T n).Add
   [∀ n : ℤ, (shiftFunctor TV n).Additive] [Pretriangulated TV] [HasShift TU ℤ]
   {aU : T ⥤ TU} {aV : T ⥤ TV} {RU : TU ⥤ T} {RV : TV ⥤ T}
 
-/-- **Compactness is local for two localizations.** Let `a_U ⊣ R_U` and `a_V ⊣ R_V` be
-adjunctions of additive functors with invertible counits, with `a_V` exact, `R_U` commuting with
-the shift, both `R`'s commuting with direct sums indexed by `Type w`, and suppose that every
-object killed by `a_V` lies in the essential image of `R_U`, i.e. the unit of `a_U ⊣ R_U` is
-invertible there. Then an object `K` of `T` whose images `a_U K` and `a_V K` are compact is
-compact.
-
-Every object `E` sits in the triangle `E ⟶ R_V a_V E ⟶ N ⟶ E⟦1⟧` of the unit, with `a_V N = 0`;
-the compactness map of `K` is bijective against direct sums of objects of the shape `R_V a_V E`
-and against direct sums of shifts of objects like `N`, by
-`CategoryTheory.Pretriangulated.bijective_cofanMap_of_isIso_unit`; and a direct sum of
-distinguished triangles is distinguished, so the four lemma
-`CategoryTheory.surjective_cofanMap_of_triangleHom` concludes. -/
+/-- Let `a_U ⊣ R_U` and `a_V ⊣ R_V` be adjunctions of additive functors such that the counits are
+isomorphisms, `a_V` is exact, `R_U` commutes with the shift, and `R_U` and `R_V` preserve
+coproducts. Let the unit of `a_U ⊣ R_U` be an isomorphism at the objects `N` with `a_V(N) = 0`. Then
+an object `K` with `a_U(K)` and `a_V(K)` compact is compact. -/
 theorem isCompactObject_of_isCompactObject_restrict [HasCoproducts.{w} T]
     (adjU : aU ⊣ RU) (adjV : aV ⊣ RV) [aU.Additive] [aV.Additive] [RU.Additive] [RV.Additive]
     [aV.CommShift ℤ] [aV.IsTriangulated] [RU.CommShift ℤ]
@@ -327,30 +271,30 @@ theorem isCompactObject_of_isCompactObject_restrict [HasCoproducts.{w} T]
   intro I _ E _
   change Function.Bijective (cofanMap K (Limits.Sigma.ι E))
   refine ⟨injective_cofanMap K _ (coproductIsCoproduct E), ?_⟩
-  choose N g h hT using fun i => distinguished_cocone_triangle (adjV.unit.app (E i))
-  let Tt : I → Triangle T := fun i => Triangle.mk (adjV.unit.app (E i)) (g i) (h i)
-  let φ : ∀ i, Tt i ⟶ coproductTriangle Tt := fun i =>
-    { hom₁ := Limits.Sigma.ι (fun i => (Tt i).obj₁) i
-      hom₂ := Limits.Sigma.ι (fun i => (Tt i).obj₂) i
-      hom₃ := Limits.Sigma.ι (fun i => (Tt i).obj₃) i
+  choose N g h hT using fun i ↦ distinguished_cocone_triangle (adjV.unit.app (E i))
+  let Tt : I → Triangle T := fun i ↦ Triangle.mk (adjV.unit.app (E i)) (g i) (h i)
+  let φ : ∀ i, Tt i ⟶ coproductTriangle Tt := fun i ↦
+    { hom₁ := Limits.Sigma.ι (fun i ↦ (Tt i).obj₁) i
+      hom₂ := Limits.Sigma.ι (fun i ↦ (Tt i).obj₂) i
+      hom₃ := Limits.Sigma.ι (fun i ↦ (Tt i).obj₃) i
       comm₁ := by simp [coproductTriangle]
       comm₂ := by simp [coproductTriangle]
       comm₃ := by simp [coproductTriangle] }
-  have hNzero : ∀ i, IsZero (aV.obj (N i)) := fun i =>
+  have hNzero : ∀ i, IsZero (aV.obj (N i)) := fun i ↦
     Triangle.isZero₃_of_isIso₁ _ (aV.map_distinguished _ (hT i)) (isIso_map_unit_app adjV _)
-  have hNU : ∀ i, IsIso (adjU.unit.app (N i)) := fun i => hker _ (hNzero i)
+  have hNU : ∀ i, IsIso (adjU.unit.app (N i)) := fun i ↦ hker _ (hNzero i)
   have hsumN : IsIso (adjU.unit.app (∐ N)) :=
     isIso_unit_app_of_isColimit adjU _ (coproductIsCoproduct N) hNU
   refine surjective_cofanMap_of_triangleHom K Tt (coproductTriangle Tt) φ hT
     (coproductTriangle_distinguished Tt hT) ?_ (injective_cofanMap K _ (coproductIsCoproduct _)) ?_
   · exact (bijective_cofanMap_of_isIso_unit adjV K hV _ (coproductIsCoproduct _)
-      (fun i => isIso_unit_app_obj adjV _) (isIso_unit_app_of_isColimit adjV _
-        (coproductIsCoproduct _) fun i => isIso_unit_app_obj adjV _)).2
+      (fun i ↦ isIso_unit_app_obj adjV _) (isIso_unit_app_of_isColimit adjV _
+        (coproductIsCoproduct _) fun i ↦ isIso_unit_app_obj adjV _)).2
   · have hc : IsColimit (Cofan.mk ((∐ N)⟦(-1 : ℤ)⟧)
-        fun i => (Limits.Sigma.ι N i)⟦(-1 : ℤ)⟧') :=
+        fun i ↦ (Limits.Sigma.ι N i)⟦(-1 : ℤ)⟧') :=
       isColimitCofanMkObjOfIsColimit (shiftFunctor T (-1 : ℤ)) N _ (coproductIsCoproduct N)
     exact (bijective_cofanMap_of_isIso_unit adjU K hU _ hc
-      (fun i => isIso_unit_app_shift adjU (hNU i) _) (isIso_unit_app_shift adjU hsumN _)).2
+      (fun i ↦ isIso_unit_app_shift adjU (hNU i) _) (isIso_unit_app_shift adjU hsumN _)).2
 
 end Compact
 

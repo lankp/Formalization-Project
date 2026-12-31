@@ -2,47 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleBaseChangeHorizontal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleBaseChangeHorizontalScaffolding
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSquareCoherence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSiteBaseChangeHorizontal
 
 /-!
-# Horizontal pasting of the comparison of composite inverse images, at the module spelling
-
-Two commutative squares of algebraic spaces sharing a vertical edge paste to a commutative
-rectangle:
-
-```
-        g''        g'
-  X'' ———→ X' ———→ X
-   | f''     | f'    | f
-   v         v       v
-  Y'' ———→ Y' ———→ Y
-         h         g
-```
-
-The comparison of the two composite inverse images of `𝒪`-modules around the rectangle is the
-horizontal pasting of the comparisons of its two squares, read through the comparisons of
-Stacks 03LU for the two composite horizontal legs.  This is the geometric content of the
-degree-zero horizontal pasting law of Stacks 0E47 for sheaves of modules.
+# Horizontal pasting of the comparison of composite inverse images
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePullbackSquareComparison_horizontal`: the comparison of the
-  two composite inverse images around a rectangle is the horizontal pasting of the comparisons
-  of its two squares.
-
-## Implementation notes
-
-The five hypotheses of `DCAG.Cohomology.DerivedBaseChangePasting.squareComparison_horizontal`
-are discharged in `ModuleBaseChangeHorizontalScaffolding`, where the result is assembled as
-`AlgebraicGeometry.Space.modulePasting_factors`.  The three square comparisons are kept opaque:
-`DCAG.CategoryTheory.squareComparison_app_of_eq` takes them together with the equations
-`AlgebraicGeometry.Space.modulePullbackSquareComparison_inv_eq` identifying each with its three
-factors, and passes to components where the functors are variables.
+* `AlgebraicGeometry.Space.modulePullbackSquareComparison_horizontal`: for two commutative squares
+  of algebraic spaces with a common vertical edge, the comparison of the two composite inverse
+  images around the rectangle is the horizontal pasting of the comparisons of the two squares.
 
 ## References
 
@@ -67,8 +41,8 @@ section Horizontal
 variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶ Y')
     (f'' : X'' ⟶ Y'') (g : Y' ⟶ Y) (g' : X' ⟶ X) (h : Y'' ⟶ Y') (g'' : X'' ⟶ X')
 
-/-- The comparison of the two composite inverse images around a rectangle is the horizontal
-pasting of the comparisons of its two squares, read through the comparisons
+/-- The comparison of the two composite inverse images around a rectangle is the horizontal pasting
+of the comparisons of its two squares, up to the comparisons
 `AlgebraicGeometry.Space.modulePullbackCompIso` of Stacks 03LU. -/
 theorem modulePullbackSquareComparison_horizontal (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h) (M : Modules.{u, u} B S hS Y.1 Y.2) :
@@ -86,9 +60,9 @@ theorem modulePullbackSquareComparison_horizontal (comm : g' ≫ f = f' ≫ g)
     (modulePullbackCompIso B S hS f'' h) (modulePullbackCompIso B S hS g'' f')
     (modulePullbackCompIso B S hS f'' (h ≫ g))
     (modulePullbackCompIso B S hS (g'' ≫ g') f)
-    (congrArg (fun k : X' ⟶ Y => modulePullback B S hS k) comm).symm
-    (congrArg (fun k : X'' ⟶ Y' => modulePullback B S hS k) comm').symm
-    (congrArg (fun k : X'' ⟶ Y => modulePullback B S hS k)
+    (congrArg (fun k : X' ⟶ Y ↦ modulePullback B S hS k) comm).symm
+    (congrArg (fun k : X'' ⟶ Y' ↦ modulePullback B S hS k) comm').symm
+    (congrArg (fun k : X'' ⟶ Y ↦ modulePullback B S hS k)
       (pasteBaseComm f g f' g' h f'' g'' comm comm')).symm
     (modulePullbackSquareComparison f g f' g' comm).inv
     (modulePullbackSquareComparison f' h f'' g'' comm').inv
@@ -105,5 +79,3 @@ theorem modulePullbackSquareComparison_horizontal (comm : g' ≫ f = f' ≫ g)
 end Horizontal
 
 end AlgebraicGeometry.Space
-
-end

@@ -3,6 +3,16 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.BetaBaseChangeMap
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperShriekBaseChange
 
@@ -42,7 +52,6 @@ section UpperShriekBaseChange
 open DCAG.AlgebraicSpace DCAG.Duality DCAG.IntegralTransform
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -59,14 +68,14 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonV
     ∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-          (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+          (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (hf : IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom)
       (hfl : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         _).hom)
       (_ : IsFinitePresentation B S hS
         (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶ _).hom),
-      ∀ E, IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap B.contains_terminal sq
+      ∀ E, IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap sq
         (isNoetherianSpace_of_isProperHom _ hN hf).1
         (isNoetherianSpace_of_isProperHom _ hN hf).2.1
         hN.2.1 hN.1 hN.2.1 (torIndependent_of_isFlat_left _ _ hfl)).app E) := by
@@ -92,7 +101,6 @@ section BetaBaseChangeMap
 open DCAG.AlgebraicSpace DCAG.IntegralTransform DCAG.Mates
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -110,7 +118,7 @@ theorem isIso_upperTimesBeta_app_of_isProper_nonVacuity [IsAffine S]
         (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom)
       (hθ : IsIso (dqcPullPushData.theta
         (commSq_of_isPullback sq))),
-      IsNoetherian B S hS B.contains_terminal X.obj.1 ∧ IsProper B S hS (𝟙 X : X ⟶ X).hom.hom ∧
+      IsNoetherian B S hS X.obj.1 ∧ IsProper B S hS (𝟙 X : X ⟶ X).hom.hom ∧
       IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧ IsFinitePresentation B S hS (𝟙 X : X ⟶ X).hom.hom ∧
       TorIndependent X.obj.2 X.obj.2 X.obj.2 (𝟙 X : X ⟶ X).hom.hom (𝟙 X : X ⟶ X).hom.hom ∧
       ∀ E : (AlgebraicSpace.Dqc X.obj).FullSubcategory,

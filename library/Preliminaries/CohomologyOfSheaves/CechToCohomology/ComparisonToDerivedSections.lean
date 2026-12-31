@@ -2,12 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechToCohomology/ComparisonToDerivedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.QuasiIsoToDerivedCechCohomology
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.AugmentationIsAKernel
+public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.QuasiIsoToDerivedCechCohomology
+public import Preliminaries.ModulesOnSites.Sheaf.EvaluationConservative
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -31,37 +33,17 @@ augmentations,
 and the transformation is `Q(β) ≫ Q(α)⁻¹` followed by the identification of the sections of an
 injective resolution with derived sections.
 
-## Implementation notes
+The columns of the Čech bicomplex are the Čech complexes of the injective sheaves `J^q`, so `α` is a
+quasi-isomorphism ([Stacks, Tags 01EP and 0133]).  The rows need not be exact, so `β` is only a
+morphism of complexes.
 
-Only `α` is a quasi-isomorphism here, and only `α` has to be: the columns of the Čech bicomplex
-are the Čech complexes of the injective sheaves `J^q`, whose augmented Čech complexes are exact
-by [Stacks, Tag 01EP] -- the degree-zero half because a sheaf satisfies the sheaf condition for
-the cover, the positive-degree half because `J^q` is injective -- so [Stacks, Tag 0133] applies
-to the columns.  The *rows* are a different matter.  For presheaves of modules the Čech cochain
-functors are exact, and that is what makes the companion augmentation `β` of the presheaf case,
-[Stacks, Tag 01EN], a quasi-isomorphism; for sheaves of modules it
-fails, because an injective resolution of sheaves is not exact on sections.  So `β` is here
-only a morphism of complexes, constructed from the functoriality of the Čech complex and the
-vanishing of `F ⟶ J⁰ ⟶ J¹`, and the transformation it produces is a natural transformation and
-not an isomorphism.  That is all the source asserts in this generality.
+## Main definitions
 
-Naturality in the sheaf and independence of the chosen resolution come from the same three
-facts as in the presheaf case: both augmentations are natural in the resolution, the comparison
-of the sections of a resolution with derived sections is natural in the resolution, and
-`CategoryTheory.InjectiveResolution.desc_commutes` is an equality rather than a homotopy, so no
-homotopy bookkeeping is needed.
-
-The Čech complex is extended by zero from `ℕ` to `ℤ` and the resolution is bounded below, so
-the Čech bicomplex is supported in a quadrant, its antidiagonals are finite, and the total
-complex exists.
-
-The degree-zero Čech augmentation is `DCAG.Cohomology.CechSheaf.cechAugmentation`, the
-degree-zero half of [Stacks, Tag 01EP],
-whose source is the module of sections at the terminal object of the slice over `U`;
-`DCAG.Cohomology.CechSheaf.sectionsTerminalFunctorIso` identifies that with
-`SheafOfModules.evaluation`, which is the presentation used throughout here.  The two carry the
-same underlying abelian group but different `O(U)`-actions on the nose, so they are crossed
-exactly once, inside `cechDegreeZeroRestriction`, and never mixed again.
+* `cechComplexNatFunctor`, `cechComplexIntFunctor`, `cechComplexPlusFunctor`: the Čech complex of
+  the cover as a functor, in natural degrees, in integer degrees, and bounded below.
+* `cechBicomplex`, `cechAlpha`, `cechBeta`: the Čech bicomplex and its two augmentations.
+* `derivedGlobalSectionsFunctor`: the functor `RΓ(U, -)` on sheaves of modules.
+* `cechToDerivedGlobalSections`, `cechCohomologyToCohomology`: [Stacks, Tag 01EQ].
 
 ## References
 
@@ -75,8 +57,9 @@ exactly once, inside `cechDegreeZeroRestriction`, and never mixed again.
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
 open DCAG.CategoryTheory.CechComplex
 open DCAG.Cohomology.CechSheaf
-open DCAG.Cohomology.CechTotalComparison (resolutionAug resolutionAug_comp_d isIso_kernelLift_resolutionAug resolutionMap resolutionAug_naturality comp_iso_inv_eq comp_inv_eq_inv_comp isIso_kernelLift_of_mono_of_exact resolutionDerivedComparison_naturality)
-
+open DCAG.Cohomology.CechTotalComparison (resolutionAug resolutionAug_comp_d resolutionMap
+  resolutionAug_naturality comp_iso_inv_eq comp_inv_eq_inv_comp isIso_kernelLift_of_mono_of_exact
+  resolutionDerivedComparison_naturality)
 open DCAG.Cohomology.HigherDirectImagePresheaf (resolutionDerivedComparison
   resolutionDerivedComparison_inv resolutionDerivedIso Q_map_resolutionSingleHom)
 
@@ -102,8 +85,8 @@ instance preservesZeroMorphisms_cechComplexFunctor {C' : Type*} [Category* C']
     [HasFiniteProducts C'] {κ : Type u} (W : κ → C') {A' : Type*} [Category* A']
     [Preadditive A'] [HasProducts.{u} A'] :
     (CategoryTheory.cechComplexFunctor W (A := A')).PreservesZeroMorphisms where
-  map_zero P Q := HomologicalComplex.hom_ext _ _ fun n =>
-    hom_ext W Q fun x => (cech_map_comp_π W (0 : P ⟶ Q) n x).trans (by simp)
+  map_zero P Q := HomologicalComplex.hom_ext _ _ fun n ↦
+    hom_ext W Q fun x ↦ (cech_map_comp_π W (0 : P ⟶ Q) n x).trans (by simp)
 
 /-- The Čech complex functor of the cover `Ui` of `U` preserves zero morphisms. -/
 instance preservesZeroMorphisms_cechComplexFunctorOfCover :
@@ -111,14 +94,7 @@ instance preservesZeroMorphisms_cechComplexFunctorOfCover :
   dsimp only [cechComplexFunctorOfCover]
   infer_instance
 
-/-- **Evaluating a sheaf of modules on an open subset is additive.**
-`SheafOfModules.evaluation` is a plain definition, so it has to be unfolded before instance
-search can see the additive functors it is composed of. -/
-instance additive_evaluation : (SheafOfModules.evaluation.{u} O (op U)).Additive := by
-  dsimp [SheafOfModules.evaluation]
-  infer_instance
-
-/-- **The Čech complex functor of the cover**, at the spelling of [Stacks, Tag 01EP]. -/
+/-- **The Čech complex functor of the cover**, in natural degrees. -/
 def cechComplexNatFunctor :
     SheafOfModules.{u} O ⥤ CochainComplex (ModuleCat.{u} (SectionRing O U)) ℕ :=
   cechComplexFunctorOfCover.{u, u, u} (R := O) (ι := I) U Ui hU
@@ -150,16 +126,15 @@ def cechComplexPlusFunctor :
     infer_instance⟩)
 
 /-- **The restriction map from sections on the covered open to degree zero of the Čech
-complex.**  It is the Čech augmentation of [Stacks, Tag 01EP], with its source read as
-`SheafOfModules.evaluation`. -/
+complex.** -/
 def cechDegreeZeroRestriction (F : SheafOfModules.{u} O) :
-    (SheafOfModules.evaluation.{u} O (op U)).obj F ⟶
+    (_root_.SheafOfModules.evaluation.{u} O (op U)).obj F ⟶
       ((cechComplexNatFunctor O U Ui hU).obj F).X 0 :=
   (sectionsTerminalFunctorIso (R := O) U).inv.app F ≫ cechAugmentation U Ui hU F
 
 /-- **The degree-zero restriction map, read in integer degrees.** -/
 def cechAugmentationInt (F : SheafOfModules.{u} O) :
-    (SheafOfModules.evaluation.{u} O (op U)).obj F ⟶
+    (_root_.SheafOfModules.evaluation.{u} O (op U)).obj F ⟶
       ((cechComplexIntFunctor O U Ui hU).obj F).X 0 :=
   cechDegreeZeroRestriction O U Ui hU F ≫
     (HomologicalComplex.extendXIso _ embeddingUpNat (i := 0) rfl).inv
@@ -176,7 +151,7 @@ lemma isZero_cechComplexIntFunctor_X (F : SheafOfModules.{u} O) (p : ℤ) (hp : 
     IsZero (((cechComplexIntFunctor O U Ui hU).obj F).X p) := by
   dsimp only [cechComplexIntFunctor, Functor.comp_obj, Embedding.extendFunctor_obj]
   exact HomologicalComplex.isZero_extend_X _ embeddingUpNat p
-    (fun i => by change ((i : ℕ) : ℤ) ≠ p; omega)
+    (fun i ↦ by change ((i : ℕ) : ℤ) ≠ p; lia)
 
 /-- A term of the Čech bicomplex vanishes if the resolved complex vanishes in that resolution
 degree, or if the Čech degree is negative. -/
@@ -188,27 +163,22 @@ lemma isZero_cechBicomplex_X_X (J : CochainComplex (SheafOfModules.{u} O) ℤ) (
       ((cechComplexIntFunctor O U Ui hU).map_isZero h)
   · exact isZero_cechComplexIntFunctor_X O U Ui hU (J.X q) p h
 
-/-- **The antidiagonals of the Čech bicomplex are finite.**  Both indices are bounded below --
-the Čech degree because the Čech complex is extended by zero from `ℕ`, the resolution degree
-because the resolved complex is bounded below -- so only finitely many summands survive in each
-total degree. -/
+/-- **The antidiagonals of the Čech bicomplex are finite.** -/
 lemma diagonalFinite_cechBicomplex (J : CochainComplex (SheafOfModules.{u} O) ℤ) (a : ℤ)
-    [J.IsStrictlyGE a] : DiagonalFinite (cechBicomplex O U Ui hU J) := by
-  intro n
-  refine (Set.finite_Icc a n).subset ?_
-  intro q hq
+    [J.IsStrictlyGE a] : HomologicalComplex₂.DiagonalFinite (cechBicomplex O U Ui hU J) := by
+  refine fun n ↦ (Set.finite_Icc a n).subset fun q hq ↦ ?_
   simp only [Set.mem_ofPred_eq] at hq
   refine Set.mem_Icc.2 ⟨?_, ?_⟩
   · by_contra h
     exact hq (isZero_cechBicomplex_X_X O U Ui hU J q (n - q)
-      (Or.inl (J.isZero_of_isStrictlyGE a q (by omega))))
+      (Or.inl (J.isZero_of_isStrictlyGE a q (by lia))))
   · by_contra h
-    exact hq (isZero_cechBicomplex_X_X O U Ui hU J q (n - q) (Or.inr (by omega)))
+    exact hq (isZero_cechBicomplex_X_X O U Ui hU J q (n - q) (Or.inr (by lia)))
 
 /-- The Čech bicomplex of a complex bounded below in degree `0` has a total complex. -/
 instance hasTotal_cechBicomplex (J : CochainComplex (SheafOfModules.{u} O) ℤ)
     [J.IsStrictlyGE 0] : (cechBicomplex O U Ui hU J).HasTotal (up ℤ) :=
-  hasTotal_of_diagonalFinite _ (diagonalFinite_cechBicomplex O U Ui hU J 0)
+  HomologicalComplex₂.hasTotal_of_diagonalFinite _ (diagonalFinite_cechBicomplex O U Ui hU J 0)
 
 /-! ### The Čech augmentation in integer degrees, as a natural transformation -/
 
@@ -226,7 +196,7 @@ def extendEvalZeroIso :
 /-- **The degree-zero Čech augmentation in integer degrees, as a natural transformation** of
 functors of the sheaf of modules. -/
 def cechAugmentationIntNat :
-    SheafOfModules.evaluation.{u} O (op U) ⟶
+    _root_.SheafOfModules.evaluation.{u} O (op U) ⟶
       cechComplexIntFunctor O U Ui hU ⋙
         HomologicalComplex.eval (ModuleCat.{u} (SectionRing O U)) (up ℤ) (0 : ℤ) :=
   (sectionsTerminalFunctorIso (R := O) U).inv ≫ cechAugmentationNatTrans U Ui hU ≫
@@ -241,7 +211,7 @@ theorem cechAugmentationIntNat_app (F : SheafOfModules.{u} O) :
 modules.** -/
 theorem cechAugmentationInt_naturality {F G : SheafOfModules.{u} O} (f : F ⟶ G) :
     cechAugmentationInt O U Ui hU F ≫ ((cechComplexIntFunctor O U Ui hU).map f).f 0 =
-      (SheafOfModules.evaluation.{u} O (op U)).map f ≫ cechAugmentationInt O U Ui hU G := by
+      (_root_.SheafOfModules.evaluation.{u} O (op U)).map f ≫ cechAugmentationInt O U Ui hU G := by
   have h := (cechAugmentationIntNat O U Ui hU).naturality f
   rw [cechAugmentationIntNat_app, cechAugmentationIntNat_app] at h
   exact h.symm
@@ -251,8 +221,8 @@ theorem cechAugmentationInt_naturality {F G : SheafOfModules.{u} O} (f : F ⟶ G
 /-- **The augmentation `α`**, as a morphism into the zeroth row of the Čech bicomplex: in
 resolution degree `q` it is the Čech augmentation of `J^q`. -/
 def cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ) :
-    ((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J ⟶
-      rowZero (cechBicomplex O U Ui hU J) where
+    ((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J ⟶
+      HomologicalComplex₂.rowZero (cechBicomplex O U Ui hU J) where
   f q := cechAugmentationInt O U Ui hU (J.X q)
   comm' q q' _ := cechAugmentationInt_naturality O U Ui hU (J.d q q')
 
@@ -261,10 +231,9 @@ def cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ) :
 lemma cechAlphaRow_f (J : CochainComplex (SheafOfModules.{u} O) ℤ) (q : ℤ) :
     (cechAlphaRow O U Ui hU J).f q = cechAugmentationInt O U Ui hU (J.X q) := rfl
 
-/-- **The kernel clause for an augmentation, transported to the extension by zero.**  The
-extended complex has no term in degree `-1`, so nothing changes: the augmentation is still a
-kernel of the first differential, up to the identifications of the two extended terms and an
-isomorphism of the source. -/
+/-- **The kernel condition for an augmentation, after extension by zero.**  If `ξ` is a kernel of
+the first differential of a complex in natural degrees, then it is one for the extended complex, up
+to an isomorphism of the source. -/
 lemma inducesIsoKernel_extendAugmentation {B : Type*} [Category* B] [Abelian B]
     (C : CochainComplex B ℕ) {T T' : B} (ξ : T ⟶ C.X 0) (hξ : ξ ≫ C.d 0 1 = 0) (hmono : Mono ξ)
     (hex : (ShortComplex.mk ξ (C.d 0 1) hξ).Exact) (eT : T' ≅ T)
@@ -291,9 +260,8 @@ lemma inducesIsoKernel_extendAugmentation {B : Type*} [Category* B] [Abelian B]
       (C.extendXIso embeddingUpNat h₁).symm (by simp [hζ]) (by simp [hd])
   exact isIso_kernelLift_of_mono_of_exact _ _ _ (ShortComplex.exact_of_iso e hex)
 
-/-- **The kernel clause of Stacks 0133 for the Čech bicomplex**: in each resolution degree the
-Čech augmentation is a kernel of the first Čech differential.  This is the degree-zero clause
-of [Stacks, Tag 01EP]. -/
+/-- **The kernel condition of [Stacks, Tag 0133] for the Čech bicomplex**: in each resolution degree
+the Čech augmentation is a kernel of the first Čech differential. -/
 lemma inducesIsoKernel_cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ) (q : ℤ) :
     ∃ hα : (cechAlphaRow O U Ui hU J).f q ≫ ((cechBicomplex O U Ui hU J).X q).d 0 1 = 0,
       IsIso (kernel.lift (((cechBicomplex O U Ui hU J).X q).d 0 1)
@@ -306,28 +274,26 @@ lemma inducesIsoKernel_cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) �
     (cechAugmentationInt O U Ui hU (J.X q)) (Category.assoc _ _ _)
 
 /-- **The columns of the Čech bicomplex of a complex of injective sheaves are exact away from
-Čech degree zero.**  In negative degree the column is supported away from it; in positive
-degree this is the positive-degree clause of [Stacks, Tag 01EP], transported along the
-extension by zero. -/
+Čech degree zero.** -/
 lemma exactAt_cechBicomplex_X (J : CochainComplex (SheafOfModules.{u} O) ℤ)
     (hinj : ∀ q, Injective (J.X q)) (q p : ℤ) (hp : p ≠ 0) :
     ((cechBicomplex O U Ui hU J).X q).ExactAt p := by
   rcases lt_trichotomy p 0 with h | h | h
   · exact HomologicalComplex.extend_exactAt _ embeddingUpNat p
-      fun j => by change ((j : ℕ) : ℤ) ≠ p; omega
+      fun j ↦ by change ((j : ℕ) : ℤ) ≠ p; lia
   · exact absurd h hp
-  · have hk : embeddingUpNat.f p.toNat = p := by change ((p.toNat : ℕ) : ℤ) = p; omega
+  · have hk : embeddingUpNat.f p.toNat = p := by change ((p.toNat : ℕ) : ℤ) = p; lia
     refine (HomologicalComplex.extend_exactAt_iff _ embeddingUpNat hk).2 ?_
     have := hinj q
     exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2
-      (isZero_cechComplex_homology_of_injective U Ui hU (J.X q) p.toNat (by omega))
+      (isZero_cechComplex_homology_of_injective U Ui hU (J.X q) p.toNat (by lia))
 
 /-- **The hypotheses of Stacks 0133 for the Čech bicomplex of a bounded-below complex of
 injective sheaves of modules**, with the Čech augmentation in each resolution degree. -/
 theorem hypotheses_cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ)
     [J.IsStrictlyGE 0] (hinj : ∀ q, Injective (J.X q)) :
-    Hypotheses
-      (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J)
+    HomologicalComplex₂.IsColumnResolution
+      (((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J)
       (cechBicomplex O U Ui hU J) (cechAlphaRow O U Ui hU J) where
   diagonalFinite := diagonalFinite_cechBicomplex O U Ui hU J 0
   zero_of_neg q p hp := isZero_cechBicomplex_X_X O U Ui hU J q p (Or.inr hp)
@@ -340,29 +306,24 @@ theorem hypotheses_cechAlphaRow (J : CochainComplex (SheafOfModules.{u} O) ℤ)
 modules include into the total complex of its Čech bicomplex, in the `(q, 0)` corner. -/
 def cechAlpha (J : CochainComplex (SheafOfModules.{u} O) ℤ) [J.IsStrictlyGE 0]
     (hinj : ∀ q, Injective (J.X q)) :
-    ((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J ⟶
+    ((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj J ⟶
       (cechBicomplex O U Ui hU J).total (up ℤ) :=
-  comparisonMapP _ _ _ (hypotheses_cechAlphaRow O U Ui hU J hinj)
+  HomologicalComplex₂.comparisonMapP _ _ _ (hypotheses_cechAlphaRow O U Ui hU J hinj)
 
 /-- **The component formula for `α`.** -/
 lemma cechAlpha_f (J : CochainComplex (SheafOfModules.{u} O) ℤ) [J.IsStrictlyGE 0]
     (hinj : ∀ q, Injective (J.X q)) (q : ℤ) :
     (cechAlpha O U Ui hU J hinj).f q = cechAugmentationInt O U Ui hU (J.X q) ≫
       (cechBicomplex O U Ui hU J).ιTotal (up ℤ) q 0 q (by simp) :=
-  comparisonMapP_f _ _ _ _ q
+  HomologicalComplex₂.comparisonMapP_f _ _ _ _ q
 
-/-- **`α` is a quasi-isomorphism**, by [Stacks, Tag 0133]: the columns of the Čech bicomplex
-are the Čech complexes of the injective sheaves `J^q`, whose augmented Čech complexes are
-exact. -/
+/-- **`α` is a quasi-isomorphism.** -/
 instance quasiIso_cechAlpha (J : CochainComplex (SheafOfModules.{u} O) ℤ) [J.IsStrictlyGE 0]
     (hinj : ∀ q, Injective (J.X q)) : QuasiIso (cechAlpha O U Ui hU J hinj) :=
-  quasiIso_comparisonMapP _ _ _ _
+  HomologicalComplex₂.quasiIso_comparisonMapP _ _ _ _
 
 /-- **A morphism into the column `0` of a double complex which the first horizontal
-differential kills is a morphism into the total complex.**  On the summand `(0, p)` the
-differential of the total complex is `d₁ + (-1)^0 d₂` ([Stacks, Tag 012Z]); the `d₁` term dies
-because the given morphism is killed by the first horizontal differential, and the `d₂` term is
-the vertical differential of the column, with which the given morphism commutes. -/
+differential kills is a morphism into the total complex.** -/
 def totalColumnZeroMap {A' : Type*} [Category* A'] [Preadditive A']
     (Z : HomologicalComplex₂ A' (up ℤ) (up ℤ)) [Z.HasTotal (up ℤ)]
     (W : CochainComplex A' ℤ) (g : W ⟶ Z.X 0) (hg : g ≫ Z.d 0 1 = 0) :
@@ -373,7 +334,7 @@ def totalColumnZeroMap {A' : Type*} [Category* A'] [Preadditive A']
     have hg' : g.f p ≫ (Z.d 0 (0 + 1)).f p = 0 := by
       rw [show (0 : ℤ) + 1 = 1 from zero_add 1, ← HomologicalComplex.comp_f, hg,
         HomologicalComplex.zero_f]
-    rw [Category.assoc, Z.ιTotal_d_up_ℤ 0 p p (by omega), Preadditive.comp_add,
+    rw [Category.assoc, Z.ιTotal_d_up_ℤ 0 p p (by lia), Preadditive.comp_add,
       ← Category.assoc, hg', zero_comp, zero_add, Int.negOnePow_zero, one_smul,
       ← Category.assoc, g.comm p (p + 1), Category.assoc]
 
@@ -385,11 +346,7 @@ lemma totalColumnZeroMap_f {A' : Type*} [Category* A'] [Preadditive A']
     (totalColumnZeroMap Z W g hg).f p = g.f p ≫ Z.ιTotal (up ℤ) 0 p p (by simp) := rfl
 
 /-- **The augmentation `β`**: the Čech complex of the resolved sheaf of modules includes into
-the total complex of the Čech bicomplex of the resolution, in the `(0, p)` corner.
-
-Unlike `α` this is only a morphism of complexes: the rows of the Čech bicomplex of an injective
-resolution of sheaves of modules are not exact, since an injective resolution of sheaves need
-not be exact on sections. -/
+the total complex of the Čech bicomplex of the resolution, in the `(0, p)` corner. -/
 def cechBeta (J : CochainComplex (SheafOfModules.{u} O) ℤ) [J.IsStrictlyGE 0]
     {F : SheafOfModules.{u} O} (ξ : F ⟶ J.X 0) (hz : ξ ≫ J.d 0 1 = 0) :
     (cechComplexIntFunctor O U Ui hU).obj F ⟶ (cechBicomplex O U Ui hU J).total (up ℤ) :=
@@ -441,31 +398,27 @@ private lemma comp_ιTotal_comp_cechTotalMap {J J' : CochainComplex (SheafOfModu
   rw [Category.assoc, ιTotal_comp_cechTotalMap]
   exact (Category.assoc _ _ _).symm.trans (((congrArg (· ≫ _) hab)).trans (Category.assoc _ _ _))
 
-/-- **`α` is natural in the resolved complex.**  Its components are the Čech augmentation,
-which is natural, so the square is that naturality read inside the `(q, 0)` summand of the
-total complex. -/
+/-- **`α` is natural in the resolved complex.** -/
 lemma cechAlpha_comp_cechTotalMap (J J' : CochainComplex (SheafOfModules.{u} O) ℤ)
     [J.IsStrictlyGE 0] [J'.IsStrictlyGE 0] (hinj : ∀ q, Injective (J.X q))
     (hinj' : ∀ q, Injective (J'.X q)) (φ : J ⟶ J') :
     cechAlpha O U Ui hU J hinj ≫ cechTotalMap O U Ui hU φ =
-      ((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map φ ≫
+      ((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map φ ≫
         cechAlpha O U Ui hU J' hinj' :=
-  HomologicalComplex.hom_ext _ _ fun q => by
+  HomologicalComplex.hom_ext _ _ fun q ↦ by
     rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, cechAlpha_f, cechAlpha_f]
     exact comp_ιTotal_comp_cechTotalMap O U Ui hU φ q 0 q _ _ _ _
       (cechAugmentationInt_naturality O U Ui hU (φ.f q))
 
 /-- **`β` is natural in the resolution**, over any morphism of sheaves of modules compatible
-with the two augmentations.  Its components are the Čech cochains of the augmentation, so the
-square is the image under the Čech complex functor of the compatibility `hξ`, read inside the
-`(0, p)` summand of the total complex. -/
+with the two augmentations. -/
 lemma cechBeta_comp_cechTotalMap (J J' : CochainComplex (SheafOfModules.{u} O) ℤ)
     [J.IsStrictlyGE 0] [J'.IsStrictlyGE 0] {F G : SheafOfModules.{u} O} (f : F ⟶ G)
     (ξ : F ⟶ J.X 0) (hz : ξ ≫ J.d 0 1 = 0) (ξ' : G ⟶ J'.X 0) (hz' : ξ' ≫ J'.d 0 1 = 0)
     (φ : J ⟶ J') (hξ : ξ ≫ φ.f 0 = f ≫ ξ') :
     cechBeta O U Ui hU J ξ hz ≫ cechTotalMap O U Ui hU φ =
       (cechComplexIntFunctor O U Ui hU).map f ≫ cechBeta O U Ui hU J' ξ' hz' :=
-  HomologicalComplex.hom_ext _ _ fun p => by
+  HomologicalComplex.hom_ext _ _ fun p ↦ by
     have hcomp : ((cechComplexIntFunctor O U Ui hU).map ξ).f p ≫
           ((cechComplexIntFunctor O U Ui hU).map (φ.f 0)).f p =
         ((cechComplexIntFunctor O U Ui hU).map f).f p ≫
@@ -487,7 +440,7 @@ variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
 def derivedGlobalSectionsFunctor :
     SheafOfModules.{u} O ⥤ DerivedCategory.Plus (ModuleCat.{u} (SectionRing O U)) :=
   DerivedCategory.Plus.singleFunctor (SheafOfModules.{u} O) 0 ⋙
-    (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus
+    (_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus
 
 /-- **An injective resolution identifies a sheaf of modules in degree zero with its
 resolution** in the bounded-below derived category. -/
@@ -498,21 +451,20 @@ def injectiveResolutionIso (F : SheafOfModules.{u} O) (J : InjectiveResolution F
     ((DerivedCategory.isIso_Q_map_iff_quasiIso _ J.ι').2 inferInstance))
 
 /-- **The canonical identification of the sections of an injective resolution with derived
-sections**, using the unit of the right derived functor and the resolution
-quasi-isomorphism. -/
+sections**, by the unit of the right derived functor. -/
 def injectiveResolutionToDerivedGlobalSections (F : SheafOfModules.{u} O)
     (J : InjectiveResolution F) :
     DerivedCategory.Q.obj
-      (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj
+      (((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj
         J.cochainComplex) ⟶ ((derivedGlobalSectionsFunctor O U).obj F).obj :=
   (DerivedCategory.quotientCompQhIso _).inv.app _ ≫
-  ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith.app
+  ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlusUnith.app
     ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} O)).obj
       ⟨J.cochainComplex, 0, inferInstance⟩)).hom ≫
-  ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+  ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
     (ObjectProperty.homMk ((DerivedCategory.quotientCompQhIso _).hom.app
       J.cochainComplex))).hom ≫
-  ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.mapIso
+  ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.mapIso
     (injectiveResolutionIso O F J)).inv.hom
 
 /-! ### The two augmentations at an injective resolution -/
@@ -523,14 +475,14 @@ variable {F : SheafOfModules.{u} O} (J : InjectiveResolution F)
 
 /-- **The augmentation `α` at an injective resolution.** -/
 def cechAlphaRes :
-    ((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj
+    ((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).obj
         J.cochainComplex ⟶
       (cechBicomplex O U Ui hU J.cochainComplex).total (up ℤ) :=
-  cechAlpha O U Ui hU J.cochainComplex (fun _ => inferInstance)
+  cechAlpha O U Ui hU J.cochainComplex (fun _ ↦ inferInstance)
 
 /-- The augmentation `cechAlphaRes` at an injective resolution is a quasi-isomorphism. -/
 instance quasiIso_cechAlphaRes : QuasiIso (cechAlphaRes O U Ui hU J) :=
-  quasiIso_cechAlpha O U Ui hU J.cochainComplex (fun _ => inferInstance)
+  quasiIso_cechAlpha O U Ui hU J.cochainComplex (fun _ ↦ inferInstance)
 
 /-- **The augmentation `β` at an injective resolution.** -/
 def cechBetaRes :
@@ -550,10 +502,8 @@ def resolutionQhQ :
     ((DerivedCategory.quotientCompQhIso (SheafOfModules.{u} O)).hom.app J.cochainComplex)
 
 omit [EnoughInjectives (SheafOfModules.{u} O)] in
-/-- **The two comparisons of `F` with its injective resolution agree.**  The one used here,
-`injectiveResolutionIso`, is the image under `DerivedCategory.Q` of the augmentation; the one
-used by the comparison with the right derived functor is built in the homotopy category and
-lands in `Qh ∘ quotient`.  They differ exactly by `resolutionQhQ`. -/
+/-- **The two comparisons of `F` with its injective resolution agree**, up to the identification
+`resolutionQhQ` of `Qh ∘ quotient` with `Q`. -/
 lemma resolutionDerivedIso_hom_comp :
     (resolutionDerivedIso J).hom ≫ resolutionQhQ O J =
       (injectiveResolutionIso O F J).hom :=
@@ -566,35 +516,33 @@ lemma resolutionDerivedIso_inv_eq :
     (resolutionDerivedIso J).inv =
       resolutionQhQ O J ≫ (injectiveResolutionIso O F J).inv :=
   (Iso.eq_comp_inv (injectiveResolutionIso O F J)).2
-    ((congrArg (fun φ => (resolutionDerivedIso J).inv ≫ φ)
+    ((congrArg (fun φ ↦ (resolutionDerivedIso J).inv ≫ φ)
         (resolutionDerivedIso_hom_comp O J).symm).trans
       (Iso.inv_hom_id_assoc (resolutionDerivedIso J) (resolutionQhQ O J)))
 
 /-- **The identification of the sections of an injective resolution with derived sections is
-the inverse of `resolutionDerivedComparison`.**  Both are the same composite; the only
-difference is which of the two spellings of the comparison of `F` with its resolution is
-used. -/
+the inverse of `resolutionDerivedComparison`.** -/
 lemma injectiveResolutionToDerivedGlobalSections_eq :
     injectiveResolutionToDerivedGlobalSections O U F J =
-      (resolutionDerivedComparison (SheafOfModules.evaluation.{u} O (op U)) J).inv := by
-  have step : (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+      (resolutionDerivedComparison (_root_.SheafOfModules.evaluation.{u} O (op U)) J).inv := by
+  have step : (_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
         (resolutionQhQ O J) ≫
-      ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.mapIso
+      ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.mapIso
         (injectiveResolutionIso O F J)).inv =
-      (SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+      (_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
         (resolutionDerivedIso J).inv := by
-    rw [Functor.mapIso_inv, ← Functor.map_comp, ← resolutionDerivedIso_inv_eq O J]
-    rfl
-  have h2 := congrArg (fun φ => DerivedCategory.Plus.ι.map φ) step
+    rw [Functor.mapIso_inv, ← Functor.map_comp]
+    exact congrArg _ (resolutionDerivedIso_inv_eq O J).symm
+  have h2 := congrArg (fun φ ↦ DerivedCategory.Plus.ι.map φ) step
   rw [resolutionDerivedComparison_inv]
   exact whisker_eq _ (whisker_eq _ h2)
 
 /-- **The identification of the sections of an injective resolution with derived sections is an
-isomorphism**, being the inverse of one. -/
+isomorphism.** -/
 instance isIso_injectiveResolutionToDerivedGlobalSections :
     IsIso (injectiveResolutionToDerivedGlobalSections O U F J) := by
   rw [injectiveResolutionToDerivedGlobalSections_eq O U J]
-  exact ⟨(resolutionDerivedComparison (SheafOfModules.evaluation.{u} O (op U)) J).hom,
+  exact ⟨(resolutionDerivedComparison (_root_.SheafOfModules.evaluation.{u} O (op U)) J).hom,
     Iso.inv_hom_id _, Iso.hom_inv_id _⟩
 
 end Resolution
@@ -615,23 +563,24 @@ instance isIso_Q_map_cechAlphaRes {F : SheafOfModules.{u} O} (J : InjectiveResol
 the resolution.** -/
 lemma Q_map_comp_injectiveResolutionToDerivedGlobalSections :
     DerivedCategory.Q.map
-        (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
+        (((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
           (resolutionMap f JF JG)) ≫
       injectiveResolutionToDerivedGlobalSections O U G JG =
       injectiveResolutionToDerivedGlobalSections O U F JF ≫
         DerivedCategory.Plus.ι.map
-          ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+          ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
             ((DerivedCategory.Plus.singleFunctor (SheafOfModules.{u} O) 0).map f)) :=
-  (congrArg (fun m => DerivedCategory.Q.map
-      (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
+  (congrArg (fun m ↦ DerivedCategory.Q.map
+      (((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
         (resolutionMap f JF JG)) ≫ m)
     (injectiveResolutionToDerivedGlobalSections_eq O U JG)).trans
     ((comp_iso_inv_eq _ _ _ _
-        (resolutionDerivedComparison_naturality (SheafOfModules.evaluation.{u} O (op U)) f JF JG
+        (resolutionDerivedComparison_naturality
+          (_root_.SheafOfModules.evaluation.{u} O (op U)) f JF JG
           (InjectiveResolution.desc f JG JF)
           (InjectiveResolution.desc_commutes f JG JF).symm)).trans
-      (congrArg (fun m => m ≫ DerivedCategory.Plus.ι.map
-          ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+      (congrArg (fun m ↦ m ≫ DerivedCategory.Plus.ι.map
+          ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
             ((DerivedCategory.Plus.singleFunctor (SheafOfModules.{u} O) 0).map f)))
         (injectiveResolutionToDerivedGlobalSections_eq O U JF).symm))
 
@@ -644,13 +593,12 @@ def cechComparison {F : SheafOfModules.{u} O} (J : InjectiveResolution F) :
     inv (DerivedCategory.Q.map (cechAlphaRes O U Ui hU J)) ≫
     injectiveResolutionToDerivedGlobalSections O U F J
 
-/-- **The comparison is natural in the sheaf of modules.**  Both augmentations are natural in
-the resolution and the identification with derived sections is too, so the composite is. -/
+/-- **The comparison is natural in the sheaf of modules.** -/
 lemma cechComparison_naturality :
     DerivedCategory.Q.map ((cechComplexIntFunctor O U Ui hU).map f) ≫
         cechComparison O U Ui hU JG =
       cechComparison O U Ui hU JF ≫ DerivedCategory.Plus.ι.map
-        ((SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
+        ((_root_.SheafOfModules.evaluation.{u} O (op U)).rightDerivedFunctorPlus.map
           ((DerivedCategory.Plus.singleFunctor (SheafOfModules.{u} O) 0).map f)) := by
   have hβ : cechBetaRes O U Ui hU JF ≫ cechTotalMap O U Ui hU (resolutionMap f JF JG) =
       (cechComplexIntFunctor O U Ui hU).map f ≫ cechBetaRes O U Ui hU JG :=
@@ -658,42 +606,26 @@ lemma cechComparison_naturality :
       (resolutionAug JF) (resolutionAug_comp_d JF) (resolutionAug JG) (resolutionAug_comp_d JG)
       (resolutionMap f JF JG) (resolutionAug_naturality f JF JG)
   have hα : cechAlphaRes O U Ui hU JF ≫ cechTotalMap O U Ui hU (resolutionMap f JF JG) =
-      ((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
+      ((_root_.SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
         (resolutionMap f JF JG) ≫ cechAlphaRes O U Ui hU JG :=
     cechAlpha_comp_cechTotalMap O U Ui hU JF.cochainComplex JG.cochainComplex
-      (fun _ => inferInstance) (fun _ => inferInstance) (resolutionMap f JF JG)
-  have hQα : DerivedCategory.Q.map (cechAlphaRes O U Ui hU JF) ≫
-      DerivedCategory.Q.map (cechTotalMap O U Ui hU (resolutionMap f JF JG)) =
-      DerivedCategory.Q.map
-          (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
-            (resolutionMap f JF JG)) ≫
-        DerivedCategory.Q.map (cechAlphaRes O U Ui hU JG) :=
-    by rw [← Functor.map_comp, ← Functor.map_comp, hα]
-  have hconj := comp_inv_eq_inv_comp
-    (DerivedCategory.Q.map (cechAlphaRes O U Ui hU JF))
-    (DerivedCategory.Q.map (cechTotalMap O U Ui hU (resolutionMap f JF JG)))
-    (DerivedCategory.Q.map
-      (((SheafOfModules.evaluation.{u} O (op U)).mapHomologicalComplex (up ℤ)).map
-        (resolutionMap f JF JG)))
-    (DerivedCategory.Q.map (cechAlphaRes O U Ui hU JG)) hQα
+      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (resolutionMap f JF JG)
+  have hinv := comp_inv_eq_inv_comp _ _ _ _
+    (((DerivedCategory.Q.map_comp _ _).symm.trans (congrArg _ hα)).trans
+      (DerivedCategory.Q.map_comp _ _))
   dsimp only [cechComparison]
-  rw [← Category.assoc (DerivedCategory.Q.map ((cechComplexIntFunctor O U Ui hU).map f)),
-    ← Functor.map_comp, ← hβ, Functor.map_comp]
+  rw [← Functor.map_comp_assoc, ← hβ, Functor.map_comp]
   simp only [Category.assoc]
-  rw [reassoc_of% hconj,
-    Q_map_comp_injectiveResolutionToDerivedGlobalSections O U f JF JG]
-  rfl
+  rw [reassoc_of% hinv]
+  exact whisker_eq _ (whisker_eq _
+    (Q_map_comp_injectiveResolutionToDerivedGlobalSections O U f JF JG))
 
 end Comparison
 
-/-! ### The three clauses -/
+/-! ### Čech cohomology and cohomology -/
 
 /-- **The canonical natural transformation from the Čech complex of an open cover to derived
-global sections on the covered open.**
-
-It is built at an injective resolution chosen for each sheaf of modules; it is natural because
-the two augmentations and the identification of the sections of a resolution with derived
-sections are each natural in the resolution. -/
+global sections on the covered open.** -/
 @[stacks 01EQ "the derived transformation", ega "0 12.1.2" "A-linear Č^p → H^p maps"]
 def cechToDerivedGlobalSections :
     cechComplexPlusFunctor O U Ui hU ⋙ DerivedCategory.Plus.Q ⟶

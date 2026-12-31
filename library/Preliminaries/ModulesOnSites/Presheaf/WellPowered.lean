@@ -2,82 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/WellPowered.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Submodule
-public import Mathlib.Algebra.Category.ModuleCat.Subobject
+public import Mathlib.CategoryTheory.Subobject.WellPowered
 
 /-!
-# Presheaves of modules are well-powered, at independent universes
+# Presheaves of modules are well-powered
 
-Let `R : Cᵒᵖ ⥤ RingCat.{u}` be a presheaf of rings on a category `C : Type u₁` with
-morphisms in `Type v₁`, and let `M : PresheafOfModules.{v} R`. We show that the
-subobjects of `M` in `PresheafOfModules.{v} R` are exactly the families of submodules
-of the `M.obj X` that are stable under restriction, i.e. the terms of
-`PresheafOfModules.Submodule M`. Since that type lives in `Type (max u₁ v)`, this
-gives `WellPowered.{max u₁ v} (PresheafOfModules.{v} R)` with the ring universe `u` and
-the morphism universe `v₁` of the site completely free.
-
-Mathlib has `PresheafOfModules.wellPowered`, but only in the totally collapsed case: it
-requires `C₀ : Type u` with `[SmallCategory C₀]` and `R₀ : C₀ᵒᵖ ⥤ RingCat.{u}`, and
-concludes `WellPowered.{u} (PresheafOfModules.{u} R₀)`. All four universes (objects and
-morphisms of the site, sections of the ring, sections of the module) are the same `u`
-there. That is forced by the route it takes, not by the mathematics: it deduces
-well-poweredness from the detecting family `PresheafOfModules.freeYoneda R₀`, whose
-objects are `(free R₀).obj (yoneda.obj X)`; `PresheafOfModules.free` only exists as
-`(Cᵒᵖ ⥤ Type u) ⥤ PresheafOfModules.{u} R` for `R : Cᵒᵖ ⥤ RingCat.{u}` (the free module
-functor pins the ring universe to the module universe), and `yoneda.obj X` is a presheaf
-of types in the morphism universe (which pins that one too).
-
-The route taken here avoids the free module functor entirely, so none of those
-identifications arise.
+The subobjects of a presheaf of modules are its families of submodules that are stable under
+restriction. The universes of the site, the rings and the modules are independent, while Mathlib's
+`PresheafOfModules.wellPowered` has one universe.
 
 ## Main definitions
 
-* `PresheafOfModules.Submodule.range`: the family of pointwise `LinearMap.range`s of a
-  morphism of presheaves of modules, as a `PresheafOfModules.Submodule` of the target.
-* `PresheafOfModules.factorThru`: the factorization of `f : M₁ ⟶ M` through a
-  monomorphism `g : M₂ ⟶ M` whose pointwise ranges dominate those of `f`.
-* `PresheafOfModules.subobjectSubmodule`: the order isomorphism between `Subobject M`
-  and `PresheafOfModules.Submodule M`.
+* `PresheafOfModules.subobjectSubmodule`: this bijection.
 
 ## Main results
 
-* `PresheafOfModules.mk_le_mk_iff_range_le`: two subobjects presented by monomorphisms
-  are comparable exactly when their pointwise ranges are.
-* `PresheafOfModules.wellPowered'`: `WellPowered.{max u₁ v} (PresheafOfModules.{v} R)`,
-  for `C : Type u₁` with `[Category.{v₁} C]` and `R : Cᵒᵖ ⥤ RingCat.{u}`.
-
-## Implementation notes
-
-What is forced and what is chosen:
-
-* The bound `max u₁ v` is forced and is optimal: `PresheafOfModules.Submodule M` is a
-  family indexed by `Cᵒᵖ : Type u₁` of submodules of the `M.obj X : Type v`, and the
-  morphisms of `PresheafOfModules.{v} R` live in `Type (max u₁ v)` as well, so
-  `LocallySmall.{max u₁ v}` (needed even to state `WellPowered.{max u₁ v}`) is the
-  sharpest available. The ring universe `u` and the morphism universe `v₁` of the site do
-  not enter, which is the whole point of the file.
-* The name `wellPowered'` is primed because Mathlib's `PresheafOfModules.wellPowered` is
-  already in scope in the same namespace; the two are not comparable instances (neither
-  universe signature is an instance of the other), so both are kept.
-* The factorization `factorThru` is built pointwise from
-  `LinearEquiv.ofInjective` on the monomorphism `g`, whose pointwise injectivity comes
-  from `PresheafOfModules.injective_of_mono`. Its naturality square is proved by
-  composing with `g` and using injectivity; the chain is written in term mode on purpose,
-  because `rw` cannot be used across the `ModuleCat.restrictScalars` coercion that the
-  naturality field of `PresheafOfModules.Hom` carries (`kabstract` reports the target as
-  not type-correct under `implicit` transparency).
+* `PresheafOfModules.wellPowered'`: presheaves of modules are well-powered.
 
 ## References
 
-This is the smallness input to
-[Stacks Project, Tag 040B](https://stacks.math.columbia.edu/tag/040B) (the isomorphism
-classes of invertible modules on a ringed site form a set), whose site, morphism and
-section universes are independent; see also
-[Stacks Project, Tag 01CW](https://stacks.math.columbia.edu/tag/01CW).
+This is the smallness input to [Stacks Project, Tag 040B](https://stacks.math.columbia.edu/tag/040B)
+(the isomorphism classes of invertible modules on a ringed site form a set), whose site, morphism
+and section universes are independent; see also [Stacks Project, Tag
+01CW](https://stacks.math.columbia.edu/tag/01CW).
 -/
 
 @[expose] public section
@@ -94,8 +46,7 @@ section Range
 
 variable {M₀ M₁ M₂ M : PresheafOfModules.{v} R}
 
-/-- The family of pointwise ranges of a morphism of presheaves of modules. It is stable
-under restriction by naturality, hence is a `PresheafOfModules.Submodule` of the target. -/
+/-- The family of pointwise ranges of a morphism of presheaves of modules. -/
 def Submodule.range (f : M₁ ⟶ M₂) : M₂.Submodule where
   obj X := LinearMap.range (Hom.app f X).hom
   map {_ _} g := by
@@ -180,8 +131,7 @@ section Subobject
 
 variable {M : PresheafOfModules.{v} R}
 
-/-- Two subobjects of a presheaf of modules, presented by monomorphisms, are comparable
-exactly when their families of pointwise ranges are. -/
+/-- Two subobjects are comparable if and only if the images of their monomorphisms are. -/
 lemma mk_le_mk_iff_range_le {M₁ M₂ : PresheafOfModules.{v} R} (f : M₁ ⟶ M) (g : M₂ ⟶ M)
     [Mono f] [Mono g] :
     Subobject.mk f ≤ Subobject.mk g ↔ Submodule.range f ≤ Submodule.range g :=
@@ -197,10 +147,7 @@ lemma Submodule.range_mk_arrow {M₁ : PresheafOfModules.{v} R} (f : M₁ ⟶ M)
   (Submodule.range_isIso_comp (Subobject.underlyingIso f).inv (Subobject.mk f).arrow).symm.trans
     (congrArg Submodule.range (Subobject.underlyingIso_arrow f))
 
-/-- The subobjects of a presheaf of modules `M` are exactly the families of submodules of
-the `M.obj X` stable under restriction. This is the presheaf-of-modules analogue of
-`ModuleCat.subobjectModule`, and unlike the route through the free module functor it
-leaves the ring universe and the morphism universe of the site free. -/
+/-- The subobjects of `M` are the families of submodules that are stable under restriction. -/
 noncomputable def subobjectSubmodule (M : PresheafOfModules.{v} R) :
     Subobject M ≃o M.Submodule where
   toFun P := Submodule.range P.arrow
@@ -215,9 +162,7 @@ noncomputable def subobjectSubmodule (M : PresheafOfModules.{v} R) :
     (mk_le_mk_iff_range_le P.arrow Q.arrow).symm.trans
       (by rw [Subobject.mk_arrow, Subobject.mk_arrow])
 
-/-- Presheaves of modules are well-powered with the universe of the sections of the ring
-and the universe of the morphisms of the site both free. Compare Mathlib's
-`PresheafOfModules.wellPowered`, which collapses all four universes to one. -/
+/-- The category of presheaves of modules is well-powered. -/
 instance wellPowered' : WellPowered.{max u₁ v} (PresheafOfModules.{v} R) where
   subobject_small M := small_of_injective (subobjectSubmodule M).injective
 

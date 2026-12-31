@@ -9,40 +9,15 @@ module
 public import SchemeTheory.Varieties.ComponentDegrees.Rank
 public import SchemeTheory.MorphismsOfSchemes.FiberRank.ConstantRank
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.KernelConstantRank
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Morphisms.FormallyUnramified
-public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.AffineIdentification
-public import SchemeTheory.Divisors.ConormalAlgebra.ReesPullback
-public import SchemeTheory.Divisors.NormalCone.Functoriality.AffineChartMap
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
-public import Preliminaries.CommutativeAlgebra.Filtration.AssociatedGraded
 public import Preliminaries.ModulesOnSites.Sheaf.FlatRelationSheaves
-public import SchemeTheory.MorphismsOfSchemes.Conormal.IdealLift
-public import SchemeTheory.MorphismsOfSchemes.Conormal.AffineSections
 public import SchemeTheory.MorphismsOfSchemes.PartTwo.Basic
-public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
-public import SchemeTheory.MorphismsOfSchemes.Thickenings.ConormalSheaf
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import SchemeTheory.MoreOnMorphisms.Thickenings
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Module.CharacterModule
-public import Mathlib.Algebra.TrivSqZeroExt.Basic
-public import Mathlib.RingTheory.Extension.Cotangent.Basic
-public import Mathlib.RingTheory.Ideal.Cotangent
-public import Mathlib.RingTheory.Unramified.Basic
 public import SchemeTheory.MorphismsOfSchemes.Smooth.ThickeningRestriction
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.Topology.Sheaves.SheafCondition.Sites
-public import SchemeTheory.ConstructionsOfSchemes.Conormal.Charts
 public import Preliminaries.SheavesOnSpaces.Basis.ModuleHomOnBasis
-public import SchemeTheory.Divisors.ConormalAlgebra.GradedPullback
-public import SchemeTheory.Divisors.NormalSheaf
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.GroupoidSchemes.IdealSheafComap
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOfModules.EvaluationZero
+public import SchemeTheory.MorphismsOfSchemes.Affine.MorphismRestrictAppTop
+public import SchemeTheory.MorphismsOfSchemes.Conormal.ModulePushforwardIso
 
 /-!
 # The rank of the conormal sheaf is detected by a flat base change

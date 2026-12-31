@@ -2,37 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CurryingAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.CochainEvaluationLocalSections
 public import Preliminaries.CohomologyOnSites.InternalHom.CurryingDoubleEvaluation
+public import Preliminaries.CohomologyOnSites.InternalHom.CurryingHomEquiv
 
 /-!
 # Associativity of the currying bijection
 
-Let `(C, O)` be a ringed site and let `A`, `B`, `C`, `D` be complexes of `O`-modules.  Write
-`unc` for the currying bijection `(A ⟶ SheafHom(B, D)) ≃ (Tot(A ⊗_O B) ⟶ D)`
-(`AlgebraicGeometry.RingedSite.curryHomEquiv`) and `cur` for the currying isomorphism
-`SheafHom(B, SheafHom(C, D)) ≅ SheafHom(Tot(B ⊗_O C), D)`.  For a morphism of complexes
-`g : A ⟶ SheafHom(B, SheafHom(C, D))`,
-
-`unc (unc g) = α ≫ unc (g ≫ cur)`
-
-as morphisms `Tot(Tot(A ⊗_O B) ⊗_O C) ⟶ D`, where `α` is any morphism reassociating the
-iterated local pure tensors; the associator of the total tensor complex is one.
+Let `X` be a ringed site and let `A`, `B`, `C`, `D` be complexes of `O`-modules. A morphism
+`g : A ⟶ SheafHom(B, SheafHom(C, D))` has two transposes `Tot(Tot(A ⊗ B) ⊗ C) ⟶ D` and
+`Tot(A ⊗ Tot(B ⊗ C)) ⟶ D`. They correspond under the associativity of the tensor product.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.curryHomEquiv_curryHomEquiv_of_reassociate`:
-  `unc (unc g) = α ≫ unc (g ≫ cur)` for every morphism `α` reassociating the iterated local pure
-  tensors.
+* `AlgebraicGeometry.RingedSite.curryHomEquiv_curryHomEquiv_of_reassociate`: this correspondence.
+
+## References
+
+* [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf tensorComplex)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -40,93 +36,56 @@ universe u
 
 variable (X : RingedSite.{u, u, u}) [HasWeakSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
 
-omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)] in
-/-- The composite of two morphisms of sheaves of modules acts on sections by composition. -/
-private lemma comp_val_app_apply_aux
-    {P Q S : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (φ : P ⟶ Q)
-    (ψ : Q ⟶ S) (W : X.Cᵒᵖ) (x : P.val.obj W) :
-    (φ ≫ ψ).val.app W x = ψ.val.app W (φ.val.app W x) := rfl
+/-- Morphisms out of `Tot(Tot(A ⊗ B) ⊗ C)` which agree on the sections `(x ⊗ y) ⊗ z` are equal. -/
+lemma tensorComplexSection_hom_ext₂
+    {A B C D : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    {e e' : ((tensorComplex X.O).obj (((tensorComplex X.O).obj A).obj B)).obj C ⟶ D}
+    (h : ∀ (W : X.C) (a b d j : ℤ) (h : a + b + d = j) (x : (A.X a).val.obj (op W))
+      (y : (B.X b).val.obj (op W)) (z : (C.X d).val.obj (op W)),
+      (e.f j).val.app (op W)
+          (tensorComplexSection X (a + b) d j h (tensorComplexSection X a b (a + b) rfl x y) z) =
+        (e'.f j).val.app (op W)
+          (tensorComplexSection X (a + b) d j h (tensorComplexSection X a b (a + b) rfl x y) z)) :
+    e = e' := by
+  obtain ⟨g, rfl⟩ := (curryHomEquiv X (((tensorComplex X.O).obj A).obj B) C D).surjective e
+  obtain ⟨g', rfl⟩ := (curryHomEquiv X (((tensorComplex X.O).obj A).obj B) C D).surjective e'
+  refine congrArg (curryHomEquiv X (((tensorComplex X.O).obj A).obj B) C D)
+    (tensorComplexSection_hom_ext X A B (sheafHomComplex X C D).obj fun c t r htr W a b ↦ ?_)
+  subst htr
+  refine homSection_ext X (sheafHomComplex X C D) W (t + r) fun p q hpq V i x ↦ ?_
+  rw [applyHomSectionOver_restrict, applyHomSectionOver_restrict,
+    ← PresheafOfModules.naturality_apply (g.f (t + r)).val i.op,
+    ← PresheafOfModules.naturality_apply (g'.f (t + r)).val i.op, ← tensorComplexSection_restrict,
+    ← curryHomEquiv_val_app_tensorComplexSection X _ C D g q (t + r) p (by lia) hpq V,
+    ← curryHomEquiv_val_app_tensorComplexSection X _ C D g' q (t + r) p (by lia) hpq V]
+  exact h V t r p q (by lia) _ _ x
 
-/-- For complexes `A`, `B`, `C`, `D` of `O`-modules, a morphism
-`g : A ⟶ SheafHom(B, SheafHom(C, D))`, and a morphism
-`e : Tot(Tot(A ⊗_O B) ⊗_O C) ⟶ Tot(A ⊗_O Tot(B ⊗_O C))` carrying every iterated homogeneous
-local pure tensor `(x ⊗ y) ⊗ z` to `x ⊗ (y ⊗ z)`,
-
-`unc (unc g) = e ≫ unc (g ≫ cur)`,
-
-where `unc` is `AlgebraicGeometry.RingedSite.curryHomEquiv` and `cur` is
-`AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso`. -/
+/-- Let `e : Tot(Tot(A ⊗ B) ⊗ C) ⟶ Tot(A ⊗ Tot(B ⊗ C))` take `(x ⊗ y) ⊗ z` to `x ⊗ (y ⊗ z)`. The
+double transpose of `g : A ⟶ SheafHom(B, SheafHom(C, D))` is `e` followed by the transpose of the
+morphism `A ⟶ SheafHom(Tot(B ⊗ C), D)` given by `g`. -/
 theorem curryHomEquiv_curryHomEquiv_of_reassociate
-    (A B C D : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (A B C D : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
     (g : A ⟶ (sheafHomComplex X B (sheafHomComplex X C D).obj).obj)
-    (e : ((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B)).obj C ⟶
-      ((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj B).obj C))
+    (e : ((tensorComplex X.O).obj (((tensorComplex X.O).obj A).obj B)).obj C ⟶
+      ((tensorComplex X.O).obj A).obj (((tensorComplex X.O).obj B).obj C))
     (he : ∀ (W : X.C) (a b d j : ℤ) (h : a + b + d = j) (h' : a + (b + d) = j)
       (x : (A.X a).val.obj (op W)) (y : (B.X b).val.obj (op W)) (z : (C.X d).val.obj (op W)),
       (e.f j).val.app (op W)
           (tensorComplexSection X (a + b) d j h (tensorComplexSection X a b (a + b) rfl x y) z) =
         tensorComplexSection X a (b + d) j h' x (tensorComplexSection X b d (b + d) rfl y z)) :
-    curryHomEquiv X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B) C D
+    curryHomEquiv X (((tensorComplex X.O).obj A).obj B) C D
         (curryHomEquiv X A B (sheafHomComplex X C D).obj g) =
-      e ≫ curryHomEquiv X A (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj B).obj C) D
+      e ≫ curryHomEquiv X A (((tensorComplex X.O).obj B).obj C) D
         (g ≫ (sheafHomTensorCurryIso X B C D).hom) := by
-  set χ := (curryHomEquiv X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B)
-    C D).symm (e ≫ curryHomEquiv X A (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj B).obj
-      C) D (g ≫ (sheafHomTensorCurryIso X B C D).hom)) with hχ
-  have hχ' : curryHomEquiv X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B)
-      C D χ = e ≫ curryHomEquiv X A
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj B).obj C) D
-        (g ≫ (sheafHomTensorCurryIso X B C D).hom) :=
-    Equiv.apply_symm_apply _ _
-  rw [← hχ']
-  refine congrArg (curryHomEquiv X (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B)
-    C D) ?_
-  refine tensorComplexSection_hom_ext X A B (sheafHomComplex X C D).obj
-    fun c t r htr W a b ↦ ?_
-  subst htr
-  refine homSection_ext X (sheafHomComplex X C D) W (t + r) fun p q hpq V i x ↦ ?_
-  have key : ∀ (a' : (A.X t).val.obj (op V)) (b' : (B.X r).val.obj (op V)),
-      applyHomSection X (sheafHomComplex X C D) V (t + r) p q hpq
-          ((((curryHomEquiv X A B (sheafHomComplex X C D).obj) g).f (t + r)).val.app (op V)
-            (tensorComplexSection X t r (t + r) rfl a' b')) x =
-        applyHomSection X (sheafHomComplex X C D) V (t + r) p q hpq
-          ((χ.f (t + r)).val.app (op V) (tensorComplexSection X t r (t + r) rfl a' b')) x := by
-    intro a' b'
-    rw [curryHomEquiv_val_app_tensorComplexSection X A B (sheafHomComplex X C D).obj g
-        (t + r) t r rfl (by omega) V a' b',
-      ← curryHomEquiv_val_app_tensorComplexSection X
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj B) C D χ q (t + r) p
-        (by omega) hpq V, hχ', HomologicalComplex.comp_f, comp_val_app_apply_aux,
-      he V t r p q (by omega) (by omega),
-      curryHomEquiv_val_app_tensorComplexSection X A
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj B).obj C) D _ q t (r + p)
-        (by omega) (by omega) V, HomologicalComplex.comp_f, comp_val_app_apply_aux,
-      sheafHomTensorCurryIso_hom_f, curryHom_app]
-    exact (applyHomSectionOver_curryFun_tensorComplexSection X V _ r p (r + p) q (t + r) rfl
-      (by omega) (by omega) hpq _ x).symm
-  rw [applyHomSectionOver_restrict X (sheafHomComplex X C D) W V i (t + r) p q hpq,
-    applyHomSectionOver_restrict X (sheafHomComplex X C D) W V i (t + r) p q hpq,
-    ← PresheafOfModules.naturality_apply
-      (((curryHomEquiv X A B (sheafHomComplex X C D).obj) g).f (t + r)).val i.op,
-    ← PresheafOfModules.naturality_apply (χ.f (t + r)).val i.op,
-    ← tensorComplexSection_restrict]
-  exact key _ _
+  refine tensorComplexSection_hom_ext₂ X fun W a b d j h x y z ↦ ?_
+  rw [HomologicalComplex.comp_f, comp_val_app_apply, he W a b d j h (by lia),
+    curryHomEquiv_val_app_tensorComplexSection X _ C D _ j (a + b) d h (by lia) W,
+    curryHomEquiv_val_app_tensorComplexSection X A B _ g (a + b) a b rfl (by lia) W x y,
+    curryHomEquiv_val_app_tensorComplexSection X A _ D _ j a (b + d) (by lia) (by lia) W,
+    HomologicalComplex.comp_f, comp_val_app_apply, sheafHomTensorCurryIso_hom_f, curryHom_app]
+  exact (applyHomSectionOver_curryFun_tensorComplexSection X W _ b d (b + d) j (a + b) rfl
+    (by lia) (by lia) (by lia) _ z).symm
 
 end AlgebraicGeometry.RingedSite
 

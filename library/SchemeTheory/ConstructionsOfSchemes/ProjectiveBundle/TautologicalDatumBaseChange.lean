@@ -2,125 +2,96 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/TautologicalDatumBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.BundleBaseChangeTwist
+public import Preliminaries.CommutativeAlgebra.Artinian.Basic
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.Existence
+public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
+public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import Preliminaries.HomologicalAlgebra.Abelian.GrothendieckGroup
+public import Preliminaries.SheavesOfModules.StalkTensor
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.ClosedSubscheme
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.BundleBaseChangeDegreeOne
+public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.TwistPullbackIso
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PullbackStalk
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.ConstructionsOfSchemes.CompactOpenSuperset
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumExists
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSectionsEqualizer.GlobalSections
+public import SchemeTheory.Divisors.EffectiveCartier.Codimension
+public import SchemeTheory.Divisors.Meromorphic.DenominatorRule
+public import SchemeTheory.Divisors.MeromorphicStalk.ModuleStalk
+public import SchemeTheory.Divisors.ProjectiveBundle.Proper
 public import SchemeTheory.Divisors.ProjectiveBundle.SectionsBaseChange
+public import SchemeTheory.Divisors.ReesAlgebra.Proper
+public import SchemeTheory.Divisors.Reflexive.HullExtension
+public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
+public import SchemeTheory.Divisors.RegularSectionAssociatedPoints
+public import SchemeTheory.Divisors.RegularSectionExistence
+public import SchemeTheory.Divisors.Transform.GenericPoints
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.MoreOnMorphisms.BaseChangeFiberMap
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueFieldDegree
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.Support.StalkIdeal
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.StalkSupport
+public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
+public import SchemeTheory.PropertiesOfSchemes.UnitStalk
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.SemistableReduction.Curves.Models.SpecialFiberPrincipal
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.ComponentMultiplicity.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.Defs.Fibre
+public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The base change of the canonical tautological datum is the canonical tautological datum
+# Base change of the twisting sheaf of a projective bundle
 
-Let `g : X' ⟶ X`, let `E` be a quasi-coherent `𝒪_X`-module, `E'` a quasi-coherent
-`𝒪_{X'}`-module and `hE : E' ≅ g^*E`. Write `b : 𝐏(E') ⟶ 𝐏(E)` for
-`DCAG.RelativeProj.projectiveBundleBaseChange`.
-
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/TautologicalDatumExists.lean` builds
-the
-canonical tautological datum `DCAG.RelativeProj.tautologicalDatum` of `𝐏(F)` for every
-quasi-coherent `F`, by transporting the `𝒪(1)` of the `SheafGradedAlgebra` substrate
-along `DCAG.ProjectiveBundle.presentationIso`.
-`library/SchemeTheory/Divisors/ProjectiveBundle/TautologicalBaseChange.lean` pulls an arbitrary
-datum on `𝐏(E)` back along `b` to one on `𝐏(E')`, as
-`DCAG.RelativeProj.TautologicalDatum.baseChange`, and its implementation notes single out
-exactly the statement that the base-changed datum is `𝐏(E')`'s own canonical one.
-
-**This file supplies that identification**, so that Tag 0B3V's base-change clause — which is
-proved for the base-changed datum in `TautologicalBaseChange.lean` and, for the bijection, in
-`library/SchemeTheory/Divisors/ProjectiveBundle/SectionsBaseChange.lean` — can be read at the
-canonical datum on both bundles.
+Let `g : X' ⟶ X` be a morphism of schemes, `ℰ` a quasi-coherent sheaf on `X`, `ℰ'` one on `X'` and
+`ℰ' ≅ g^* ℰ`. The inverse image of `𝒪(1)` under the morphism `b : ℙ(ℰ') ⟶ ℙ(ℰ)` is `𝒪(1)`.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.symTwistBaseChangeIso`: the comparison
-  `(baseChangeHom)^*𝒪(1) ≅ 𝒪(1)` on the `SheafGradedAlgebra` substrate. This is
-  `DCAG.Chow.GenuineChern.twistPullbackIso` with its chart hypothesis discharged by
-  `DCAG.ProjectiveBundle.exists_chart_baseChangeHom`, so it is unconditional in `g` and `E`.
-* `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso`: **the comparison
-  `b^*𝒪_{𝐏(E)}(1) ≅ 𝒪_{𝐏(E')}(1)`** on `DCAG.RelativeProj.projectiveBundle`, the previous one
-  transported along the two presentation comparisons.
+* `DCAG.RelativeProj.symTwistBaseChangeIso`: the isomorphism for the relative `Proj` of the
+  symmetric algebras.
+* `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso`: the isomorphism `b^* 𝒪(1) ≅ 𝒪(1)` on
+  `ℙ(ℰ')`.
 
 ## Main results
 
-* `DCAG.Modules.squarePaste_coherence`: **the pasting coherence of the pullback pseudofunctor
-  at two commuting squares**, stated for arbitrary schemes with no projective bundle in sight.
-  It is `DCAG.Modules.sectionSquare_coherence` with its two identity morphisms replaced by
-  arbitrary ones, and like it the proof is three instances of
-  `DCAG.Modules.pullbackComp_congr_assoc`, here with no unitality coherence needed. It is the
-  last input the compatibility of the comparison below with the two universal surjections
-  requires; see `Not done here`.
-* `DCAG.RelativeProj.projectiveBundleBaseChange_comp_bundlePresentationIso_inv`: the square
-  relating the base-change morphism of the two substrates, `b ≫ c⁻¹ = (c')⁻¹ ≫ h`. This is what
-  the transport runs along, and it is immediate from
-  `DCAG.ProjectiveBundle.baseChangeHom` being *defined* as `c' ≫ b ≫ c⁻¹`.
-* `DCAG.RelativeProj.symTwistBaseChangeIso_spec`: the comparison on the `SheafGradedAlgebra`
-  substrate carries the pulled-back tautological quotient to the tautological quotient, which is
-  the property that pins it uniquely (`DCAG.Chow.GenuineChern.existsUnique_twistIso`).
-
-## Why the chosen witness would not do
-
-`AlgebraicGeometry.projectiveBundlePresentationsAgree` is a bare existential with no uniqueness
-clause, so a witness drawn from it by `Exists.choose` is an opaque function of the module and no
-relation between the witness at `E` and the witness at `E'` is provable. Since an automorphism
-of `𝐏(E)` over the base need not carry the universal quotient to the universal quotient, the
-datum built from a chosen witness is not even isomorphic *as a datum* to the one built at `E'`,
-and the identification below would be false rather than merely unproved. That is why
-`DCAG.RelativeProj.bundlePresentationIso` is `DCAG.ProjectiveBundle.presentationIso`.
-
-## Not done here
-
-**That the comparison is an isomorphism of tautological *data*** — the equation
-
-`((tautologicalDatum E).baseChange g E E' hE).univ ≫ (tautologicalDatumTwistBaseChangeIso …).hom
-  = (tautologicalDatum E').univ`
-
-— is **proved**, in
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/TautologicalDatumBaseChangeSpec.lean`,
-as
-`DCAG.RelativeProj.tautologicalDatum_baseChange_univ_comp_`
-`tautologicalDatumTwistBaseChangeIso_hom`. Tag 0B3V's clause on the universal quotient of the
-canonical base-change comparison is read off there, at the canonical datum on both bundles, and
-carries the attribute. The description below is
-the shape of that proof.
-
-Writing `c` and `c'` for the two presentation comparisons, `h` for
-`DCAG.ProjectiveBundle.baseChangeHom`, `S` for
-`DCAG.Chow.GenuineChern.twistPullbackSourceIso` and `N` for the composite natural isomorphism
-`(pullback c⁻¹ ⋙ pullback b) ≅ (pullback h ⋙ pullback (c')⁻¹)` whose components are the first
-three factors of `tautologicalDatumTwistBaseChangeIso`, the equation is equivalent, after
-composing with `tautologicalBaseChangeIso` on the left, to three reductions and one residue:
-
-1. the naturality of `N` at `DCAG.ProjectiveBundleSplitting.tautologicalMap E`, which moves
-   `b^*(c⁻¹)^*` past it to `(c')^*h^*`;
-2. `DCAG.RelativeProj.symTwistBaseChangeIso_spec`, which replaces `h^*(tautologicalMap E)`
-   followed by the twist comparison by `S⁻¹` followed by
-   `DCAG.Chow.GenuineChern.twistQuotientTarget`;
-3. the naturality of `pullbackCongr ∘ pullbackComp` at `hE.inv`, which strips `hE` from both
-   sides;
-
-leaving exactly `DCAG.Modules.squarePaste_coherence` at the square
-`b ≫ c⁻¹ = (c')⁻¹ ≫ h`, `h ≫ Q = q ≫ g` with the factorizations `c⁻¹ ≫ Q = π` and
-`(c')⁻¹ ≫ q = π'`, read with every factor inverted. That residue is the lemma proved above, so
-what the companion file adds is the inversion — `DCAG.Modules.squarePaste_flip` — and the three
-reductions, not a new coherence.
-
-Two obstacles apply to that bookkeeping:
-`rw` and `simp only` do not find `Category.assoc` or `Functor.map_comp` on these composites,
-because `(TautologicalDatum.baseChange …).twist` is `(Scheme.Modules.pullback b).obj D.twist`
-only after unfolding the structure instance, so the three crossings of that identification must
-be made in term mode with `Eq.trans`, `CategoryTheory.whisker_eq` and an explicit
-`(Scheme.Modules.pullback g).map_comp`; and an `Iso.trans` of these factors must be decomposed
-through named factors with declared types rather than inlined, as
-`StacksFrontier/AlgebraicGeometry/InvertibleQuotient/ConormalSource.lean` also records.
+* `DCAG.Modules.squarePaste_coherence`: the comparisons of inverse images of modules agree on two
+  commutative squares side by side.
+* `DCAG.RelativeProj.symTwistBaseChangeIso_spec`: the isomorphism carries the inverse image of the
+  tautological quotient of `ℰ` to that of `ℰ'`.
 
 ## References
 
-* [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
-* [Stacks Project, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
-* [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
+* [Stacks, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
+* [Stacks, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
 -/
 
 @[expose] public noncomputable section
@@ -134,15 +105,9 @@ namespace DCAG.Modules
 
 variable {P' P S S' Z Z' : Scheme.{u}}
 
-/-- **The pasting coherence of the pullback pseudofunctor at two commuting squares.** The outer
-square `b ≫ π = p ≫ g` is pasted from `b ≫ s = s' ≫ r` and `r ≫ t = q ≫ g` through the two
-factorizations `s ≫ t = π` and `s' ≫ q = p`; this says the two resulting identifications of
-`b^*π^*M` with `s'^*q^*g^*M` agree. No projective bundle appears: it is
-`DCAG.Modules.sectionSquare_coherence` with the two identity morphisms replaced by arbitrary
-ones, and like it the proof is three instances of
-`DCAG.Modules.pullbackComp_congr_assoc` -- at the triples `(b, s, t)`, `(s', r, t)` and
-`(s', q, g)`. The unitality coherences that `sectionSquare_coherence` needs do not appear here,
-because no identity does. -/
+/-- Let the commutative square `b ≫ π = p ≫ g` be composed of `b ≫ s = s' ≫ r` and `r ≫ t = q ≫ g`,
+with `s ≫ t = π` and `s' ≫ q = p`. The two isomorphisms from `b^* s^* t^* M` to `(p ≫ g)^* M`,
+through the outer square and through the two inner ones, are equal. -/
 theorem squarePaste_coherence (b : P' ⟶ P) (s : P ⟶ S) (t : S ⟶ Z) (s' : P' ⟶ S')
     (r : S' ⟶ S) (q : S' ⟶ Z') (g : Z' ⟶ Z) (hb : b ≫ s = s' ≫ r) (hr : r ≫ t = q ≫ g)
     (π : P ⟶ Z) (hs : s ≫ t = π) (p : P' ⟶ Z') (hq : s' ≫ q = p)
@@ -182,11 +147,8 @@ namespace DCAG.RelativeProj
 variable {X X' : Scheme.{u}} (g : X' ⟶ X) (E : X.Modules) [E.IsQuasicoherent]
   (E' : X'.Modules) [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
 
-/-- **The base-change square of the two presentations**: the base-change morphism of
-`DCAG.RelativeProj.projectiveBundle`, followed by the inverse presentation comparison at `E`,
-is the inverse presentation comparison at `E'` followed by the base-change morphism of the
-`SheafGradedAlgebra` substrate. Immediate from the definition of
-`DCAG.ProjectiveBundle.baseChangeHom`. -/
+/-- The morphisms `ℙ(ℰ') ⟶ ℙ(ℰ)` for the two presentations of the projective bundle commute with the
+isomorphisms of the presentations. -/
 @[reassoc] theorem projectiveBundleBaseChange_comp_bundlePresentationIso_inv :
     projectiveBundleBaseChange g E E' hE ≫ (bundlePresentationIso E).inv =
       (bundlePresentationIso E').inv ≫
@@ -201,12 +163,8 @@ is the inverse presentation comparison at `E'` followed by the base-change morph
         E' (isQuasicoherentPieces_of_isQuasicoherent E') hE
   rw [DCAG.ProjectiveBundle.baseChangeHom, Iso.inv_hom_id_assoc]
 
-/-- **The comparison of the tautological twists on the `SheafGradedAlgebra` substrate**,
-`h^*𝒪(1) ≅ 𝒪(1)` for `h` the base-change morphism of that substrate. This is
-`DCAG.Chow.GenuineChern.twistPullbackIso` at `u = hE⁻¹`, whose chart hypothesis is discharged
-by `DCAG.ProjectiveBundle.exists_chart_baseChangeHom`; so it is unconditional in `g`, `E` and
-`E'`, and by `DCAG.Chow.GenuineChern.existsUnique_twistIso` it is the only isomorphism with
-the property recorded in `DCAG.RelativeProj.symTwistBaseChangeIso_spec`. -/
+/-- The isomorphism `h^* 𝒪(1) ≅ 𝒪(1)` for the morphism `h` from the relative `Proj` of `Sym ℰ'` to
+that of `Sym ℰ`. -/
 @[ega "II 4.1.3" "(1), special case"]
 def symTwistBaseChangeIso :
     (Scheme.Modules.pullback
@@ -226,9 +184,8 @@ def symTwistBaseChangeIso :
       (isQuasicoherentPieces_of_isQuasicoherent E) E'
       (isQuasicoherentPieces_of_isQuasicoherent E') hE)
 
-/-- **The comparison of the tautological twists is pinned**: it carries the pulled-back
-tautological quotient of `E` to the tautological quotient of `E'` read through `hE`. By
-`DCAG.Chow.GenuineChern.existsUnique_twistIso` it is the only isomorphism that does. -/
+/-- The isomorphism `DCAG.RelativeProj.symTwistBaseChangeIso` carries the inverse image of the
+tautological quotient of `ℰ` to the tautological quotient of `ℰ'`. -/
 @[reassoc] theorem symTwistBaseChangeIso_spec :
     DCAG.Chow.GenuineChern.twistQuotientPullback g
           (isQuasicoherentPieces_of_isQuasicoherent E)
@@ -241,11 +198,7 @@ tautological quotient of `E` to the tautological quotient of `E'` read through `
         (isQuasicoherentPieces_of_isQuasicoherent E') hE.inv :=
   DCAG.Chow.GenuineChern.twistQuotientPullback_comp_twistPullbackIso g _ _ hE.inv _ _ _
 
-/-- **The comparison of the tautological twists on `DCAG.RelativeProj.projectiveBundle`**:
-`b^*𝒪_{𝐏(E)}(1) ≅ 𝒪_{𝐏(E')}(1)`, unconditionally in `g`, `E` and `E'`. The two presentation
-comparisons carry `b` to the base-change morphism of the `SheafGradedAlgebra` substrate, by
-`DCAG.RelativeProj.projectiveBundleBaseChange_comp_bundlePresentationIso_inv`, and the
-comparison of the twists there is `DCAG.RelativeProj.symTwistBaseChangeIso`. -/
+/-- The isomorphism `b^* 𝒪(1) ≅ 𝒪(1)` for the morphism `b : ℙ(ℰ') ⟶ ℙ(ℰ)`. -/
 @[ega "II 4.1.3" "(1), special case"]
 def tautologicalDatumTwistBaseChangeIso :
     (Scheme.Modules.pullback (projectiveBundleBaseChange g E E' hE)).obj

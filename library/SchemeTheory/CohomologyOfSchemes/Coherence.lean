@@ -2,52 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentDevissage/Coherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.HigherDirectImageCoherent.Basic
+public import SchemeTheory.CohomologyOfSchemes.HigherDirectImage.Basic
 
 /-!
-# Coherence transport on a ringed space, in an arbitrary universe
+# Coherent modules and isomorphisms
 
-`SheafOfModules.IsCoherent` (the coherence predicate of [Stacks, Tag 01BV]) is
-stated for `M : SheafOfModules.{u} R` over a sheaf of rings `R` on an arbitrary topological
-space `X : Type u`. The transport lemmas for it that this repository already carries —
-`DCAG.AlgebraicGeometry.HigherDirectImageCoherent.isCoherent_of_iso` and
-`isCoherent_of_isZero` — were written before that class was widened off `Type`, and so are
-available only in universe `0`. Nothing in their proofs is universe-specific, and the two
-statements are needed in universe `u` by every argument about coherent modules on a general
-`Scheme.{u}`. They are therefore restated here in the general form.
-
-`DCAG.AlgebraicGeometry.HigherDirectImageCoherent.isFiniteType_of_iso` is already stated for
-an arbitrary site and an arbitrary universe, and is reused rather than restated.
+Coherence of a sheaf of modules on a ringed space is invariant under isomorphisms, and a zero sheaf
+of modules is coherent.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.CoherentDevissage.isZero_over_of_isZero`: restriction to an open
-  preserves zero sheaves of modules.
-* `DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso`: coherence is invariant under
-  isomorphism.
-* `DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_isZero`: a zero sheaf of modules is
-  coherent.
-
-## Implementation notes
-
-The universe variable of `isFiniteType_of_iso` is not inferable from the isomorphism alone at
-every use site — elaboration defaults it to `0` and the application then fails with a universe
-mismatch — so each application passes the ring sheaf explicitly as `(R := R)`, which pins it.
-In the coherence-condition field the relevant ring sheaf is the restricted one, `R.over U`, not
-`R`; passing `R` there is a type error rather than a universe error.
-
-`PreservesColimitsOfSize.{u, u} (overFunctor R U)` has to be produced by hand from
-`SheafOfModules.overPushforwardOverAdj`: at universe `0` instance search found it, but the
-instance is not found for a general `u`, and without it `mapFreeIso` does not apply.
-
-No tag attribute is attached: [Stacks, Tag 01BV] is the definition of coherence, the class
-`SheafOfModules.IsCoherent`, and these are transport lemmas for it rather than any
-tag's statement.
+* `DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_iso`: a module isomorphic to a coherent
+  one is coherent.
+* `DCAG.AlgebraicGeometry.CoherentDevissage.isCoherent_of_isZero`: a zero module is coherent.
+* `DCAG.AlgebraicGeometry.CoherentDevissage.isZero_over_of_isZero`: the restriction of a zero module
+  to an open is zero.
 
 ## References
 
@@ -67,9 +44,7 @@ namespace DCAG.AlgebraicGeometry.CoherentDevissage
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-/-- **Restriction to an open preserves zero sheaves of modules.** A zero sheaf of modules is
-the free sheaf on the empty index type, which the restriction functor preserves because that
-functor is a left adjoint and so preserves coproducts. -/
+/-- Restriction to an open preserves zero sheaves of modules. -/
 theorem isZero_over_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) (U : Opens X) :
     IsZero (M.over U) := by
   have h1 : PreservesColimitsOfSize.{u, u} (overFunctor R U) :=
@@ -78,23 +53,19 @@ theorem isZero_over_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) (U : Op
     ((overFunctor R U).mapIso (hM.iso (isZero_free_pempty (R := R))) ≪≫
       (mapFreeIso (overFunctor R U) PEmpty.{u + 1} (Iso.refl _)).symm)
 
-/-- **Coherence is invariant under isomorphism.** Both conditions of [Stacks, Tag 01BV]
-transport: finite type by `isFiniteType_of_iso`, and the finite-type kernel condition because
-postcomposing a map out of a free sheaf with an isomorphism leaves its kernel unchanged. -/
+/-- Coherence is invariant under isomorphism. -/
 theorem isCoherent_of_iso {M N : SheafOfModules.{u} R} (e : M ≅ N) [N.IsCoherent] :
     M.IsCoherent where
   isFiniteType :=
-    have := SheafOfModules.IsCoherent.isFiniteType (M := N)
+    have := IsCoherent.isFiniteType (M := N)
     isFiniteType_of_iso (R := R) e
   kernel_isFiniteType U I hI φ := by
-    have := SheafOfModules.IsCoherent.kernel_isFiniteType (M := N) U I hI
+    have := IsCoherent.kernel_isFiniteType (M := N) U I hI
       (φ ≫ ((overFunctor R U).mapIso e).hom)
     exact isFiniteType_of_iso (R := R.over U)
       (kernelCompMono φ ((overFunctor R U).mapIso e).hom).symm
 
-/-- **A zero sheaf of modules is coherent.** It is of finite type, being the free sheaf on the
-empty index type, and every map out of a free sheaf into it is zero, so the kernels occurring
-in the coherence condition are the free sheaves themselves, which are of finite type. -/
+/-- A zero sheaf of modules is coherent. -/
 theorem isCoherent_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) : M.IsCoherent where
   isFiniteType := isFiniteType_of_iso (R := R) (hM.iso (isZero_free_pempty (R := R)))
   kernel_isFiniteType U I hI φ := by

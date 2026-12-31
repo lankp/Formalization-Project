@@ -99,6 +99,7 @@ regularity and perfectness; each must report only `propext`,
 #print axioms DCAG.Perfectness.isRegularRing_of_isRegularSpace
 #print axioms DCAG.Perfectness.isPerfect_chartSections
 #print axioms DCAG.Perfectness.perf_pull_of_isPerfect_chartSections
+#print axioms DCAG.Perfectness.dbCoh_le_perf_of_isAffineSpace
 #print axioms DCAG.Perfectness.dbCoh_le_perf_of_isRegularSpace
 #print axioms DCAG.Perfectness.triangEnvelope_structureObj_eq_dbCoh
 #print axioms DCAG.Perfectness.triangEnvelope_structureObj_eq_dbCoh_yonedaSpace
@@ -209,12 +210,12 @@ variable {R : Type u} {A : Type v} [CommRing R] [Ring A] [Algebra R A]
   [IsDifferentialGradedAlgebra 𝒜 dA] (d : ℕ) (z : A) (hz : z ∈ 𝒜 d) (hdz : dA z = 0)
 
 example (hd : Even d) (n : ℕ) :
-    haveI := oddExtensionDifferential_isDGA 𝒜 dA (d + 1) d.succ_pos hd.add_one z hz hdz
+    haveI := oddExtensionDifferential_isDGA 𝒜 dA d.succ_pos hd.add_one hz hdz
     LinearMap.range (OddVariableExtension.homologyCoeff 𝒜 dA d
         (oddExtensionDifferential 𝒜 dA (d + 1) z)
         (oddExtensionDifferential_inclusion 𝒜 dA (d + 1) z) n) =
       LinearMap.ker (gradeHomologyMulLeft 𝒜 dA z hz hdz n) :=
-  haveI := oddExtensionDifferential_isDGA 𝒜 dA (d + 1) d.succ_pos hd.add_one z hz hdz
+  haveI := oddExtensionDifferential_isDGA 𝒜 dA d.succ_pos hd.add_one hz hdz
   OddVariableExtension.range_homologyCoeff_eq_ker_gradeHomologyMulLeft 𝒜 dA d _ _ z hz hdz
     (oddExtensionDifferential_generator 𝒜 dA (d + 1) z) n
 
@@ -797,12 +798,23 @@ end VariableHomologySequence
 -- One-dimensional abelian varieties and their Poincaré sheaf, twisted kernels and the transform of
 -- the structure sheaf of a section ([Lan26k, Example 5.3])
 #print axioms AlgebraicGeometry.nonempty_relativeDifferentials_iso_unit_of_isAbelianVariety
+#print axioms DCAG.KunnethLowDegree.isZero_H1_of_isZero_H1_pullback
+#print axioms DCAG.KunnethLowDegree.isZero_H1_tensor_pullback
+#print axioms DCAG.Perfect.exists_free_complex_of_isPerfect
+#print axioms CochainComplex.nonempty_homology_one_iso_residueField
+#print axioms AlgebraicGeometry.isZero_homology_and_nonempty_iso_residueField
+#print axioms DCAG.Examples.nonempty_poincareSheaf_kernel_iso
+#print axioms DCAG.Examples.nonempty_derivedPushforward_poincareSheaf_iso
+#print axioms AlgebraicGeometry.subsingleton_sections_of_isTrivial_tensor_pullback
+#print axioms DCAG.Examples.eq_one_of_isTrivial_pullback_poincareSheaf
+#print axioms DCAG.Examples.isZero_cohomologyOverField_pullback_point_poincareSheaf
+#print axioms DCAG.Examples.nonempty_directImagePoincare_iso
+#print axioms DCAG.Examples.isEquivalenceOn_transformOver_poincareKernel_of_isos
 #print axioms AlgebraicGeometry.genus_eq_one_of_isAbelianVariety
 #print axioms DCAG.Groupoids.isInvertible_poincareSheaf
 #print axioms DCAG.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf
 #print axioms DCAG.Groupoids.isTrivial_pullbackOver_id_one_mumfordSheaf
 #print axioms DCAG.Groupoids.nonempty_pullbackOver_point_mumfordSheaf_iso
-#print axioms DCAG.Groupoids.nonempty_poincareSheaf_iso
 #print axioms DCAG.IntegralTransform.nonempty_transformOver_twistedKernel_iso
 #print axioms DCAG.IntegralTransform.isEquivalenceOn_transformOver_twistedKernel
 #print axioms DCAG.IntegralTransform.nonempty_transformOver_push_section_iso
@@ -819,7 +831,6 @@ end VariableHomologySequence
 #print axioms DCAG.Examples.Elliptic.nonempty_schemeModule_diagonal_iso
 #print axioms DCAG.Examples.nonempty_pull_squareModule_iso
 #print axioms DCAG.Examples.isEllipticFibration_of_isAbelianVariety
-#print axioms DCAG.Examples.nonempty_poincareKernel_iso
 #print axioms DCAG.Examples.isEquivalenceOn_transformOver_poincareKernel
 #print axioms DCAG.IntegralTransform.perf_of_tensorObj_iso
 #print axioms DCAG.Examples.exists_spacePoint_eq

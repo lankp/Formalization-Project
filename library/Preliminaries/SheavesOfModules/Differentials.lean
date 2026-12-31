@@ -2,72 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/Differentials.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.Algebra.Category.Ring.Limits
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Topology.Sheaves.Sheaf
 public import Preliminaries.ModulesOnSites.Differentials
-import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The sheaf of relative differentials on a topological space
-
-For a morphism `O₁ ⟶ O₂` of sheaves of commutative rings on a topological space, the
-derivations of `O₂` relative to `O₁` with values in a sheaf of `O₂`-modules are represented
-by a sheaf of modules, the sheaf of relative differentials.
+# The sheaf of differentials
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.SheafDerivation`: relative derivations with values in a
-  sheaf of modules.
-* `AlgebraicGeometry.SheafOfModules.IsUniversal`: the universal property of a relative
-  derivation.
-* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentials`: the representing sheaf.
-* `AlgebraicGeometry.SheafOfModules.universalDerivation`: its universal relative derivation.
-* `AlgebraicGeometry.SheafOfModules.sectionwiseDifferentialsSheaf`: the sheafification of the
-  sectionwise Kähler differentials.
-* `AlgebraicGeometry.SheafOfModules.sectionwiseDerivation`: the derivation sending a local
-  section to its differential in that sheaf.
+* `AlgebraicGeometry.SheafOfModules.underlyingRingSheaf`: the sheaf of rings of a sheaf of
+  commutative rings.
+* `AlgebraicGeometry.SheafOfModules.SheafDerivation`: the derivations relative to `φ : O₁ ⟶ O₂` into
+  a sheaf of modules.
+* `AlgebraicGeometry.SheafOfModules.IsUniversal`: a derivation is universal if every derivation
+  factors through it in exactly one way.
+* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentials`: the sheaf of differentials of `φ : O₁ ⟶
+  O₂`.
+* `AlgebraicGeometry.SheafOfModules.universalDerivation`: the universal derivation `d : O₂ ⟶ Ω`.
+* `AlgebraicGeometry.SheafOfModules.sectionwiseDifferentialsSheaf`: the sheafification of `U ↦
+  Ω_{O₂(U)/O₁(U)}`.
+* `AlgebraicGeometry.SheafOfModules.sectionwiseDerivation`: the derivation of `O₂` into the
+  sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}`.
+* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise`: the sheaf of differentials
+  is the sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}`.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.universalDerivation_isUniversal`: the unique
-  factorization through the universal derivation.
-* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise` identifies the
-  representing sheaf with the sectionwise sheafification.
-* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise_compatible` identifies
-  the universal derivation with the sheafified sectionwise derivation.
-
-## Implementation notes
-
-Representability is stated by its universal element: postcomposition with the universal
-derivation is a bijection from morphisms out of `moduleOfDifferentials` to relative
-derivations. These bijections commute with postcomposition, so this unique-factorization
-statement is exactly a corepresentation of the derivations functor, the covariant convention
-for representability.
-
-The representing object comes from the corepresentability of the derivations functor on a
-general site. The sectionwise presentation then follows from the universal property of
-presheaf differentials together with the sheafification adjunction, with the compatibility
-needed to transport its generators. The sectionwise construction lies in the same universe as
-the rings, as in Mathlib's `relativeDifferentials'`, while the abstract representing object
-still allows a larger coefficient universe.
-
-`underlyingRingSheaf` is the open-cover-site case of the site-level
-`DCAG.SheafOfModules.Tensor.ringSheaf`. The two are kept apart because `TopCat.Sheaf` is a
-`def` rather than an abbreviation, so the elaborator will not unify the two spellings of the
-sheaf type on its own.
+* `AlgebraicGeometry.SheafOfModules.derivationsFunctor_isCorepresentable_topCat`: the functor of
+  derivations is corepresentable.
+* `AlgebraicGeometry.SheafOfModules.universalDerivation_isUniversal`: the derivation `d : O₂ ⟶ Ω` is
+  universal.
+* `AlgebraicGeometry.SheafOfModules.sectionwiseDerivation_isUniversal`: the derivation into the
+  sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}` is universal.
+* `AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsIsoSectionwise_compatible`: the isomorphism
+  `moduleOfDifferentialsIsoSectionwise` is compatible with the derivations.
 
 ## References
 
 * [Stacks Project, Tag 08RM](https://stacks.math.columbia.edu/tag/08RM)
+* [Stacks Project, Tag 08RP](https://stacks.math.columbia.edu/tag/08RP)
+* [Stacks Project, Tag 08TD](https://stacks.math.columbia.edu/tag/08TD)
 -/
 
 @[expose] public section
@@ -80,22 +64,21 @@ namespace AlgebraicGeometry.SheafOfModules
 
 attribute [local instance 1100] CategoryTheory.CategoryStruct.toQuiver
 
-/-- The sheaf of rings underlying a sheaf of commutative rings on a topological space. -/
+/-- The sheaf of rings of a sheaf of commutative rings. -/
 noncomputable abbrev underlyingRingSheaf {X : TopCat.{u}}
     (O : TopCat.Sheaf CommRingCat.{max u v} X) :
     TopCat.Sheaf RingCat.{max u v} X :=
   (sheafCompose (Opens.grothendieckTopology X)
     (forget₂ CommRingCat.{max u v} RingCat.{max u v})).obj O
 
-/-- Relative derivations of sheaves, expressed on their underlying presheaves. -/
+/-- The derivations relative to `φ : O₁ ⟶ O₂` into a sheaf of modules. -/
 @[ega "IV 16.5.1" "more general"]
 abbrev SheafDerivation {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂)
     (M : _root_.SheafOfModules.{max u v w} (underlyingRingSheaf O₂)) :=
   PresheafOfModulesOfCommRing.Derivation' M.val φ.hom
 
-/-- A relative derivation into a sheaf of modules is universal if every relative
-derivation factors through it by a unique morphism of sheaves of modules. -/
+/-- A derivation is universal if every derivation factors through it in exactly one way. -/
 def IsUniversal {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} {φ : O₁ ⟶ O₂}
     {Ω : _root_.SheafOfModules.{max u v w} (underlyingRingSheaf O₂)}
@@ -104,31 +87,27 @@ def IsUniversal {X : TopCat.{u}}
     (D : SheafDerivation φ F),
     ∃! f : Ω ⟶ F, (d.postcomp f.val : SheafDerivation φ F) = D
 
-/-- The derivations functor on the open-cover site is corepresentable. Instance search does
-not unfold the definition `TopCat.Sheaf`, so it cannot see the general site-level instance
-through that spelling of the sheaf type; this records it at the shape the search does see. -/
+/-- The functor of derivations is corepresentable. -/
 instance derivationsFunctor_isCorepresentable_topCat {X : TopCat.{u}}
     (O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X) (φ : O₁ ⟶ O₂) :
     (derivationsFunctor.{w} O₁ O₂ φ).IsCorepresentable :=
   derivationsFunctor_isCorepresentable.{w} O₁ O₂ φ
 
-/-- The sheaf of relative differentials representing derivations along `φ`. -/
+/-- The sheaf of differentials of `φ : O₁ ⟶ O₂`. -/
 @[stacks 08RP "the module of differentials"]
 noncomputable def moduleOfDifferentials {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     _root_.SheafOfModules.{max u v w} (underlyingRingSheaf O₂) :=
   (derivationsFunctor.{w} O₁ O₂ φ).coreprX
 
-/-- The universal relative derivation into `moduleOfDifferentials φ`. -/
+/-- The universal derivation `d : O₂ ⟶ Ω`. -/
 @[stacks 08RP "the module of differentials", ega "IV 16.3.6" "dt", ega "IV 16.5.3" "(i)"]
 noncomputable def universalDerivation {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     SheafDerivation.{u, v, u_1} φ (moduleOfDifferentials.{u, v, u_1} φ) :=
   (derivationsFunctor.{u_1} O₁ O₂ φ).coreprx
 
-/-- **Stacks Project, Tag 08RM.** Postcomposition with the universal
-derivation gives the unique morphism from the module of relative
-differentials to any coefficient sheaf. -/
+/-- The derivation `d : O₂ ⟶ Ω` is universal. -/
 @[stacks 08RM,
   stacks 01UR "postcomposition with the universal derivation is bijective onto the derivations",
   stacks 04BV "the factorization D = d o theta of a derivation through the universal derivation",
@@ -147,8 +126,7 @@ theorem universalDerivation_isUniversal {X : TopCat.{u}}
   · intro f hf
     exact e.homEquiv.injective ((heq f).trans (hf.trans (e.homEquiv.apply_symm_apply D).symm))
 
-/-- The sheaf associated to the presheaf whose sections on `U` are the
-Kähler differentials of `O₂(U)` over `O₁(U)`. -/
+/-- The sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}`. -/
 noncomputable abbrev sectionwiseDifferentialsSheaf {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     _root_.SheafOfModules.{max u v} (underlyingRingSheaf O₂) := by
@@ -163,7 +141,7 @@ noncomputable abbrev sectionwiseDifferentialsSheaf {X : TopCat.{u}}
     (𝟙 (underlyingRingSheaf O₂).obj)).obj
     (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
 
-/-- The sectionwise differential followed by the unit of sheafification. -/
+/-- The derivation of `O₂` into the sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}`. -/
 noncomputable def sectionwiseDerivation {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     SheafDerivation φ (sectionwiseDifferentialsSheaf φ) := by
@@ -179,18 +157,14 @@ noncomputable def sectionwiseDerivation {X : TopCat.{u}}
       (𝟙 (underlyingRingSheaf O₂).obj)).unit.app
         (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom))
 
-/-- Sheafifying the universal sectionwise derivation represents derivations
-with values in sheaves. -/
+/-- The derivation into the sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}` is universal. -/
 theorem sectionwiseDerivation_isUniversal {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     IsUniversal (sectionwiseDerivation φ) := by
-  let : HasSheafify (Opens.grothendieckTopology X)
-      AddCommGrpCat.{max u v} :=
+  let : HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{max u v} :=
     hasSheafifyEssentiallySmallSite.{_, _, _, _, max u v} _ _
-  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective
-      AddCommGrpCat.{max u v} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{
-      _, _, _, _, max u v} _
+  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{max u v} :=
+    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, max u v} _
   let R := underlyingRingSheaf O₂
   let P := PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom
   let S : _root_.SheafOfModules.{max u v} R := sectionwiseDifferentialsSheaf φ
@@ -203,8 +177,7 @@ theorem sectionwiseDerivation_isUniversal {X : TopCat.{u}}
   intro F D
   let e := PresheafOfModulesOfCommRing.DifferentialsConstruction.isUniversal' φ.hom
   let g : P ⟶ (_root_.SheafOfModules.forget R).obj F := e.desc D
-  let f : S ⟶ F :=
-    (PresheafOfModules.sheafificationHomEquiv (𝟙 R.obj)).symm g
+  let f : S ⟶ F := (PresheafOfModules.sheafificationHomEquiv (𝟙 R.obj)).symm g
   have hf : (dS.postcomp f.val : SheafDerivation φ F) = D := by
     change dP.postcomp (η ≫ f.val) = D
     have hmap : η ≫ f.val = g := by
@@ -218,8 +191,7 @@ theorem sectionwiseDerivation_isUniversal {X : TopCat.{u}}
   exact (PresheafOfModulesOfCommRing.Derivation.congr_d hf' x).trans
     (PresheafOfModulesOfCommRing.Derivation.congr_d hf x).symm
 
-/-- The representing module is canonically the sheafification of sectionwise
-Kähler differentials, with its specified universal derivation. -/
+/-- The sheaf of differentials is the sheafification of `U ↦ Ω_{O₂(U)/O₁(U)}`. -/
 noncomputable def moduleOfDifferentialsIsoSectionwise {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :
     moduleOfDifferentials.{u, v, max u v} φ ≅
@@ -244,8 +216,7 @@ noncomputable def moduleOfDifferentialsIsoSectionwise {X : TopCat.{u}}
       (PresheafOfModulesOfCommRing.Derivation.congr_d hg x) |>.trans
         (PresheafOfModulesOfCommRing.Derivation.congr_d hf x)
 
-/-- The comparison carries the universal derivation to the image of the
-sectionwise derivation under the unit of sheafification. -/
+/-- The isomorphism `moduleOfDifferentialsIsoSectionwise` is compatible with the derivations. -/
 @[simp]
 theorem moduleOfDifferentialsIsoSectionwise_compatible {X : TopCat.{u}}
     {O₁ O₂ : TopCat.Sheaf CommRingCat.{max u v} X} (φ : O₁ ⟶ O₂) :

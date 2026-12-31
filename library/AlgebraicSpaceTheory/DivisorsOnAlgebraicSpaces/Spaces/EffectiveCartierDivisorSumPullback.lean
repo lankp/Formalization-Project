@@ -2,83 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EffectiveCartierDivisorSumPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+import SchemeTheory.PropertiesOfSchemes.FreeSections
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
+import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisorSumEffective
-public import SchemeTheory.Descent.SurjectiveEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.LocallyPrincipalPullback
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.LocallyPrincipalPullback
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+import SchemeTheory.GroupoidSchemes.InvariantSubobject
+import SchemeTheory.Schemes.IdealSheafComapMul
 
 /-!
-# The inverse image of a sum of effective Cartier divisors
+# The inverse image of a sum of closed subspaces
 
-Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B` and let `D₁, D₂ ⊆ X` be closed subspaces.  Following Stacks 0840 the inverse image of
-the sum `D₁ + D₂` of Stacks 083U is the sum of the inverse images,
-
-`f⁻¹(D₁ + D₂) = f⁻¹(D₁) + f⁻¹(D₂)`,
-
-and consequently the pullback of `D₁ + D₂` is defined as soon as the pullbacks of `D₁` and `D₂`
-are: those pullbacks are then effective Cartier divisors on `Y`, and so is their sum by
-Stacks 083V.
+Let `f : Y ⟶ X` be a morphism of algebraic spaces and `D₁`, `D₂` closed subspaces of `X`. Then
+`f⁻¹(D₁ + D₂) = f⁻¹(D₁) + f⁻¹(D₂)`. So the pullback of `D₁ + D₂` is defined if those of `D₁` and
+`D₂` are.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.preimage_sumClosedSubspaces` is the second assertion of
-  **Stacks 0840**, `f^*(D₁ + D₂) = f^*D₁ + f^*D₂`, for arbitrary closed subspaces.
-* `AlgebraicGeometry.Space.isPullbackDefined_sumClosedSubspaces` is the first assertion of
-  **Stacks 0840**: the pullback of `D₁ + D₂` is defined when those of `D₁` and `D₂` are.
-* `AlgebraicGeometry.Space.chartKer_preimage`: on an étale scheme chart of the source lying over
-  a chart of the target, the chart ideal sheaf of an inverse image is the inverse image of the
-  chart ideal sheaf.
-* `AlgebraicGeometry.Space.chartKer_sumClosedSubspaces`: on the chart carrying the sum, the
-  chart ideal sheaf of `D₁ + D₂` is the product of those of `D₁` and `D₂`.
-* `AlgebraicGeometry.Space.sumChartOver`: a surjective étale scheme chart of `Y` lying over the
-  chart of `Y` carrying the sum and, along `f`, over the chart of `X` carrying the sum.
-
-## Implementation notes
-
-Neither assertion needs `D₁` and `D₂` to be effective Cartier divisors on `X`: the inverse image
-commutes with the sum for arbitrary closed subspaces, and the definedness of the pullback of the
-sum uses only that the two inverse images are effective Cartier divisors on `Y`, which is what
-`AlgebraicGeometry.Space.IsPullbackDefined` asserts.  This is the same widening as in
-Stacks 083U, where the sum itself is formed for arbitrary closed subspaces.
-
-The whole argument is the computation of both sides on one surjective étale scheme chart of `Y`.
-The sum of Stacks 083U is formed on the chart `AlgebraicGeometry.Space.sumAtlasChart`, and what
-is known about it on a chart `A` is the formula
-`AlgebraicGeometry.Space.definingIdealAt_sumClosedSubspaces_of_isAffine`, which needs `A` to lie
-over that chart; the inverse image, on the other hand, is computed on a chart `A` of `Y` lying
-over a chart of `X` by `AlgebraicGeometry.Space.schemeKer_snd_preimage` together with
-`AlgebraicGeometry.Space.schemeKer_snd_comp`.  So the chart used is
-`AlgebraicGeometry.Space.sumChartOver`, the base change to `Y` of the chart of `X` carrying the
-sum taken over the chart of `Y` carrying the sum, which lies over both; it is surjective because
-both of its factors are, and étale by part (1) of Stacks 03EC.
-
-On that chart the identity is the multiplicativity of the inverse image of ideal sheaves of
-schemes, `DCAG.IdealSheaf.comap_mul`: the chart ideal sheaf of `D₁ + D₂` on the chart of `X`
-is the product of those of `D₁` and `D₂`, and taking inverse images along the chart morphism
-turns that product into the product of the chart ideal sheaves of the two inverse images.
-Passing between chart ideal sheaves and the defining ideals of Stacks 083B is
-`AlgebraicGeometry.Space.ker_rep_snd_eq_ofIdealTop_definingIdealAt` on the affine charts, so the
-two closed subspaces have the same defining ideal sheaf and hence agree.
+* `AlgebraicGeometry.Space.chartKer_sumClosedSubspaces`: on the chart on which the sum is formed,
+  the ideal sheaf of the sum is the product of the ideal sheaves.
+* `AlgebraicGeometry.Space.chartKer_preimage`: on a chart of the source over a chart of the target,
+  the ideal sheaf of an inverse image is the inverse image of the ideal sheaf.
+* `AlgebraicGeometry.Space.preimage_sumClosedSubspaces` and
+  `AlgebraicGeometry.Space.isPullbackDefined_sumClosedSubspaces`: the two statements above.
 
 ## References
 
 * [Stacks Project, Tag 0840](https://stacks.math.columbia.edu/tag/0840)
-* [Stacks Project, Tag 083U](https://stacks.math.columbia.edu/tag/083U)
 * [Stacks Project, Tag 083V](https://stacks.math.columbia.edu/tag/083V)
 * [Stacks Project, Tag 083Y](https://stacks.math.columbia.edu/tag/083Y)
-* [Stacks Project, Tag 083Q](https://stacks.math.columbia.edu/tag/083Q)
-* [Stacks Project, Tag 083B](https://stacks.math.columbia.edu/tag/083B)
-* [Stacks Project, Tag 03EC](https://stacks.math.columbia.edu/tag/03EC)
 -/
 
 @[expose] public section
@@ -93,8 +54,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The chart ideal sheaf of a sum -/
 
-/-- **On the chart carrying the sum, the chart ideal sheaf of `D₁ + D₂` is the product of those
-of `D₁` and `D₂`.** -/
+/-- On the chart on which the sum is formed, the ideal sheaf of `D₁ + D₂` is the product of the
+ideal sheaves of `D₁` and `D₂`. -/
 theorem chartKer_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
     (D₁ D₂ : ClosedSubspaces B S hS X.1) :
     chartKer B S hS X (sumClosedSubspaces B S hS X D₁ D₂) (atlasHom B S hS X) =
@@ -132,11 +93,9 @@ theorem chartKer_sumClosedSubspaces (X : AlgebraicSpaces B S hS)
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **The chart ideal sheaf of an inverse image is the inverse image of the chart ideal
-sheaf.** Let `f : Y ⟶ X` be a morphism of algebraic spaces, `Z ⊆ X` a closed subspace, `A` an
-étale scheme chart of `Y` and `r : A ⟶ W` a morphism of the site to a chart `p : W ⟶ X` lying
-over `f`.  Then the chart ideal sheaf of `f⁻¹(Z)` at `A` is the inverse image along `r` of the
-chart ideal sheaf of `Z` at `W`. -/
+/-- Let `f : Y ⟶ X` be a morphism of algebraic spaces, `Z ⊆ X` a closed subspace and `r : A ⟶ W` a
+morphism over `f` from an étale chart of `Y` to a chart of `X`. The ideal sheaf of `f⁻¹(Z)` at `A`
+is the inverse image along `r` of the ideal sheaf of `Z` at `W`. -/
 theorem chartKer_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
     (A : SmallEtale B S hS Y.1) {W : BigFppfOver B S hS} (p : yoneda.obj W ⟶ X.1)
     (r : A.1.left ⟶ W) (hr : yoneda.map r ≫ p = A.1.hom ≫ f.hom) :
@@ -146,47 +105,28 @@ theorem chartKer_preimage (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
   rw [chartKer_eq, chartKer_eq, schemeKer_snd_preimage B S hS f Z A, ← hr,
     schemeKer_snd_comp B S hS Z p r]
 
-/-- **The defining ideal of a closed subspace is read off its chart ideal sheaf.** On an affine
-étale chart, the defining ideal of Stacks 083B is the ideal of global functions killed by the
-closed subscheme that the chart ideal sheaf cuts out. -/
-theorem definingIdealAt_eq_ker_appTop_of_chartKer_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (A : SmallEtale B S hS X.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left)]
-    (I : ((BigFppfOver.toScheme B S hS).obj A.1.left).IdealSheafData)
-    (h : chartKer B S hS X Z A.1.hom = I) :
-    definingIdealAt B S hS X Z (op A) = RingHom.ker (I.subschemeι.appTop).hom :=
-  (@Scheme.IdealSheafData.ker_appTop_subschemeι_ofIdealTop
-      ((BigFppfOver.toScheme B S hS).obj A.1.left) inferInstance
-      (definingIdealAt B S hS X Z (op A))).symm.trans
-    (congrArg (fun J => RingHom.ker (J.subschemeι.appTop).hom)
-      ((ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS X Z A).symm.trans h))
-
 /-! ### A chart of the source lying over both charts carrying the sums -/
 
-/-- The base change to `Y` of the chart of `X` carrying the sum, formed over the chart of `Y`
-carrying the sum: a scheme chart of `Y` which lies over the latter and, along `f`, over the
-former. -/
+/-- The base change to `Y` of the chart of `X` on which the sum is formed, over the chart of `Y` on
+which the sum is formed. -/
 noncomputable def sumChartOver (f : Y ⟶ X) : SmallEtale B S hS Y.1 :=
   ⟨CostructuredArrow.mk (yoneda.map ((sumAtlasChart B S hS X).2.rep.snd
         ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)) ≫ (sumAtlasChart B S hS Y).1.hom),
     etale_comp_of_scheme B S hS _ (sumAtlasChart B S hS Y).1.hom
       ((sumAtlasChart B S hS X).2.property_snd _) (sumAtlasChart B S hS Y).2⟩
 
-/-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `Y` carrying the
-sum. -/
+/-- The projection of `sumChartOver` to the chart of `Y` on which the sum is formed. -/
 noncomputable def sumChartOverToTarget (f : Y ⟶ X) :
     sumChartOver B S hS f ⟶ sumAtlasChart B S hS Y :=
   ObjectProperty.homMk (CostructuredArrow.homMk ((sumAtlasChart B S hS X).2.rep.snd
     ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)) rfl)
 
-/-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `X` carrying the
-sum. -/
+/-- The projection of `sumChartOver` to the chart of `X` on which the sum is formed. -/
 noncomputable def sumChartOverToSource (f : Y ⟶ X) :
     (sumChartOver B S hS f).1.left ⟶ (sumAtlasChart B S hS X).1.left :=
   (sumAtlasChart B S hS X).2.rep.fst' ((sumAtlasChart B S hS Y).1.hom ≫ f.hom)
 
-/-- The projection of `AlgebraicGeometry.Space.sumChartOver` to the chart of `X` lies over
-`f`. -/
+/-- The projection of `sumChartOver` to the chart of `X` lies over `f`. -/
 theorem sumChartOverToSource_w (f : Y ⟶ X) :
     yoneda.map (sumChartOverToSource B S hS f) ≫ atlasHom B S hS X =
       (sumChartOver B S hS f).1.hom ≫ f.hom := by
@@ -198,7 +138,7 @@ theorem sumChartOverToSource_w (f : Y ⟶ X) :
     ← Category.assoc]
   rfl
 
-/-- The chart `AlgebraicGeometry.Space.sumChartOver` is surjective on points. -/
+/-- The chart `sumChartOver` is surjective. -/
 theorem sumChartOver_isSurjective (f : Y ⟶ X) :
     IsSurjective B S hS (sumChartOver B S hS f).1.hom :=
   isSurjective_comp B S hS
@@ -208,10 +148,9 @@ theorem sumChartOver_isSurjective (f : Y ⟶ X) :
           ((sumAtlasChart B S hS Y).1.hom ≫ f.hom))))
     (sumAtlasChart_isSurjective B S hS Y)
 
-/-! ### Stacks 0840 -/
+/-! ### The inverse image of the sum -/
 
-/-- **Stacks 0840.** The inverse image of a sum of closed subspaces is the sum of the inverse
-images: `f^*(D₁ + D₂) = f^*D₁ + f^*D₂` for the sum of Stacks 083U. -/
+/-- The inverse image of a sum of closed subspaces is the sum of the inverse images. -/
 @[stacks 0840 "the inverse image commutes with the sum"]
 theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.1) :
     (⟨(sumClosedSubspaces B S hS X D₁ D₂).1.preimage f.hom,
@@ -222,7 +161,7 @@ theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B
         ⟨D₂.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D₂.1 X.2 Y.2 D₂.2⟩ := by
   refine definingIdealSheaf_injective B S hS Y ?_
   refine structureSubmodule_ext_of_forall_isAffine_hom B S hS Y (sumChartOver B S hS f)
-    (sumChartOver_isSurjective B S hS f) _ _ fun A hA m => ?_
+    (sumChartOver_isSurjective B S hS f) _ _ fun A hA m ↦ ?_
   have hAff : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
   have hw : yoneda.map ((SmallEtale.toOver B S hS Y.1).map m) ≫
       (sumChartOver B S hS f).1.hom = A.1.hom := CostructuredArrow.w m.1
@@ -230,30 +169,27 @@ theorem preimage_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B
       sumChartOverToSource B S hS f) ≫ atlasHom B S hS X =
       A.1.hom ≫ f.hom := by
     rw [Functor.map_comp, Category.assoc, sumChartOverToSource_w B S hS f, ← Category.assoc, hw]
-  have hprod : chartKer B S hS Y ⟨(sumClosedSubspaces B S hS X D₁ D₂).1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom (sumClosedSubspaces B S hS X D₁ D₂).1 X.2 Y.2
-          (sumClosedSubspaces B S hS X D₁ D₂).2⟩ A.1.hom =
-      chartKer B S hS Y ⟨D₁.1.preimage f.hom,
-          isClosedSubspace_preimage B S hS f.hom D₁.1 X.2 Y.2 D₁.2⟩ A.1.hom *
-        chartKer B S hS Y ⟨D₂.1.preimage f.hom,
-          isClosedSubspace_preimage B S hS f.hom D₂.1 X.2 Y.2 D₂.2⟩ A.1.hom := by
-    rw [chartKer_preimage B S hS f _ A (atlasHom B S hS X) _ hr,
-      chartKer_preimage B S hS f D₁ A (atlasHom B S hS X) _ hr,
-      chartKer_preimage B S hS f D₂ A (atlasHom B S hS X) _ hr,
-      chartKer_sumClosedSubspaces B S hS X D₁ D₂, DCAG.IdealSheaf.comap_mul]
-  have e : ∀ D : ClosedSubspaces B S hS X.1, chartKer B S hS Y ⟨D.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ A.1.hom =
-      Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS Y
-        ⟨D.1.preimage f.hom, isClosedSubspace_preimage B S hS f.hom D.1 X.2 Y.2 D.2⟩ (op A)) :=
-    fun D => ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y _ A
-  refine Eq.trans ?_ (definingIdealAt_sumClosedSubspaces_of_isAffine B S hS Y _ _ A
-    (m ≫ sumChartOverToTarget B S hS f)).symm
-  exact (definingIdealAt_eq_ker_appTop_of_chartKer_eq B S hS Y _ A _
-    (hprod.trans (by rw [e D₁, e D₂]; exact Scheme.IdealSheafData.ofIdealTop_mul _ _))).trans
-    (Scheme.IdealSheafData.ker_appTop_subschemeι_ofIdealTop _)
+  have e : ∀ Z : ClosedSubspaces B S hS Y.1, chartKer B S hS Y Z A.1.hom =
+      Scheme.IdealSheafData.ofIdealTop (definingIdealAt B S hS Y Z (op A)) :=
+    fun Z ↦ ker_rep_snd_eq_ofIdealTop_definingIdealAt B S hS Y Z A
+  have h : Scheme.IdealSheafData.ofIdealTop (X := (BigFppfOver.toScheme B S hS).obj A.1.left)
+      (definingIdealAt B S hS Y (preimageClosedSubspace f (sumClosedSubspaces B S hS X D₁ D₂))
+        (op A)) =
+      Scheme.IdealSheafData.ofIdealTop
+        (definingIdealAt B S hS Y (preimageClosedSubspace f D₁) (op A) *
+          definingIdealAt B S hS Y (preimageClosedSubspace f D₂) (op A)) := by
+    have k (D : ClosedSubspaces B S hS X.1) := chartKer_preimage B S hS f D A
+      (atlasHom B S hS X) _ hr
+    refine Eq.trans ?_ (Scheme.IdealSheafData.ofIdealTop_mul _ _)
+    rw [← e, ← e, ← e]
+    refine (k _).trans (Eq.trans ?_ (congrArg₂ (· * ·) (k D₁) (k D₂)).symm)
+    rw [chartKer_sumClosedSubspaces, DCAG.IdealSheaf.comap_mul]
+  exact (Scheme.IdealSheafData.ofIdealTop_injective h).trans
+    (definingIdealAt_sumClosedSubspaces_of_isAffine B S hS Y _ _ A
+      (m ≫ sumChartOverToTarget B S hS f)).symm
 
-/-- **Stacks 0840.** If the pullbacks of two closed subspaces along `f : Y ⟶ X` are defined,
-then so is the pullback of their sum. -/
+/-- If the pullbacks of two closed subspaces along `f : Y ⟶ X` are defined, so is the pullback of
+their sum. -/
 @[stacks 0840 "the pullback of the sum is defined"]
 theorem isPullbackDefined_sumClosedSubspaces (f : Y ⟶ X) (D₁ D₂ : ClosedSubspaces B S hS X.1)
     (h₁ : IsPullbackDefined B S hS f D₁) (h₂ : IsPullbackDefined B S hS f D₂) :

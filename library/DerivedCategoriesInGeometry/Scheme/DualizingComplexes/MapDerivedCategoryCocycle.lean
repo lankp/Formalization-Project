@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/MapDerivedCategoryCocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
@@ -11,29 +12,20 @@ public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.MapDerivedCa
 /-!
 # The cocycle and unit laws for the comparison of composite derived functors
 
-`Dualizing.mapDerivedCategoryCompNatIso` turns an isomorphism `e : F ⋙ G ≅ H` of exact functors
-between abelian categories into an isomorphism
-`F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ H.mapDerivedCategory`. This file proves that the
-construction respects composition and units, as soon as the chain-level isomorphisms do:
+An isomorphism `e : F ⋙ G ≅ H` of exact functors between abelian categories induces an isomorphism
+`F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ H.mapDerivedCategory`,
+`Dualizing.mapDerivedCategoryCompNatIso`.  This construction respects composition and units.
 
-* for three composable exact functors, the two ways of comparing `F₃ ∘ F₂ ∘ F₁` with a fourth
-  functor `G` through the intermediate composites agree on derived categories when they agree on
-  objects;
-* an isomorphism `ε : F ≅ 𝟭` lifts to `F.mapDerivedCategory ≅ 𝟭`, and the comparison built from
-  `ε` whiskered by a second functor is that lift whiskered.
+## Main definitions
+
+* `Dualizing.mapDerivedCategoryIdNatIso`: the isomorphism `F.mapDerivedCategory ≅ 𝟭` induced by an
+  isomorphism `ε : F ≅ 𝟭`.
 
 ## Main results
 
-* `Dualizing.mapDerivedCategoryCompNatIso_cocycle`: the cocycle law.
-* `Dualizing.mapDerivedCategoryIdNatIso`: the lift of `ε : F ≅ 𝟭`.
-* `Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit`: the unit law.
-
-## Implementation notes
-
-Both laws are equalities of natural transformations out of a derived category, so by
-`CategoryTheory.Localization.natTrans_ext` it suffices to compare them at the class `Q(A)` of a
-cochain complex, where `Dualizing.mapDerivedCategoryCompNatIso_hom_app_Q` computes every
-comparison through the factorisations `CategoryTheory.Functor.mapDerivedCategoryFactors`.
+* `Dualizing.mapDerivedCategoryCompNatIso_cocycle`: the cocycle law for three functors.
+* `Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit`,
+  `Dualizing.mapDerivedCategoryCompNatIso_hom_app_of_unit'`: the two unit laws.
 -/
 
 @[expose] public noncomputable section
@@ -52,6 +44,27 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   {C₃ : Type u₃} [Category.{v₃} C₃] [Abelian C₃] [HasDerivedCategory.{w₃} C₃]
   {C₄ : Type u₄} [Category.{v₄} C₄] [Abelian C₄] [HasDerivedCategory.{w₄} C₄]
 
+/-- A natural isomorphism is cancelled by its inverse after a functor is applied. -/
+@[reassoc]
+private theorem map_inv_app_comp_map_hom_app {C D E : Type*} [Category* C] [Category* D]
+    [Category* E] {F G : C ⥤ D} (H : D ⥤ E) (e : F ≅ G) (X : C) :
+    H.map (e.inv.app X) ≫ H.map (e.hom.app X) = 𝟙 _ := by
+  rw [← H.map_comp, Iso.inv_hom_id_app, H.map_id]
+
+/-- The components of `Dualizing.mapDerivedCategoryCompNatIso` at two isomorphic objects are
+conjugate. -/
+private theorem mapDerivedCategoryCompNatIso_hom_app_of_iso (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
+    (H : C₁ ⥤ C₃) [F.Additive] [G.Additive] [H.Additive]
+    [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+    [PreservesFiniteLimits H] [PreservesFiniteColimits H]
+    (e : F ⋙ G ≅ H) {X Y : DerivedCategory C₁} (φ : X ≅ Y) :
+    (mapDerivedCategoryCompNatIso F G H e).hom.app X =
+      (F.mapDerivedCategory ⋙ G.mapDerivedCategory).map φ.hom ≫
+        (mapDerivedCategoryCompNatIso F G H e).hom.app Y ≫ H.mapDerivedCategory.map φ.inv := by
+  simpa using ((mapDerivedCategoryCompNatIso F G H e).hom.naturality φ.hom =≫
+    H.mapDerivedCategory.map φ.inv).symm
+
 section Cocycle
 
 variable (F₁ : C₁ ⥤ C₂) (F₂ : C₂ ⥤ C₃) (F₃ : C₃ ⥤ C₄) (G₁₂ : C₁ ⥤ C₃) (G₂₃ : C₂ ⥤ C₄)
@@ -63,6 +76,66 @@ variable (F₁ : C₁ ⥤ C₂) (F₂ : C₂ ⥤ C₃) (F₃ : C₃ ⥤ C₄) (G
   [PreservesFiniteLimits G₁₂] [PreservesFiniteColimits G₁₂]
   [PreservesFiniteLimits G₂₃] [PreservesFiniteColimits G₂₃]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
+
+omit [HasDerivedCategory.{w₁} C₁] [HasDerivedCategory.{w₂} C₂] [HasDerivedCategory.{w₃} C₃]
+  [PreservesFiniteLimits F₁] [PreservesFiniteColimits F₁]
+  [PreservesFiniteLimits F₂] [PreservesFiniteColimits F₂]
+  [PreservesFiniteLimits F₃] [PreservesFiniteColimits F₃]
+  [PreservesFiniteLimits G₁₂] [PreservesFiniteColimits G₁₂]
+  [PreservesFiniteLimits G₂₃] [PreservesFiniteColimits G₂₃]
+  [PreservesFiniteLimits G] [PreservesFiniteColimits G] in
+/-- The cocycle law on the class of a complex, with the functors applied in each degree. -/
+private theorem map_mapHomologicalComplexCompIso_cocycle (e₁₂ : F₁ ⋙ F₂ ≅ G₁₂)
+    (e₂₃ : F₂ ⋙ F₃ ≅ G₂₃) (e : G₁₂ ⋙ F₃ ≅ G) (e' : F₁ ⋙ G₂₃ ≅ G)
+    (h : ∀ M : C₁, F₃.map (e₁₂.hom.app M) ≫ e.hom.app M =
+      e₂₃.hom.app (F₁.obj M) ≫ e'.hom.app M)
+    (A : CochainComplex C₁ ℤ) :
+    DerivedCategory.Q.map ((Functor.mapHomologicalComplex F₃ (ComplexShape.up ℤ)).map
+        ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) ≫
+      DerivedCategory.Q.map
+        ((Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)).hom.app A) =
+      DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso e₂₃ (ComplexShape.up ℤ)).hom.app
+          ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A)) ≫
+        DerivedCategory.Q.map
+          ((Functor.mapHomologicalComplexCompIso e' (ComplexShape.up ℤ)).hom.app A) := by
+  rw [← Functor.map_comp, ← Functor.map_comp]
+  congr 1
+  ext n
+  simpa using h (A.X n)
+
+/-- The cocycle law at the class of a complex. -/
+private theorem mapDerivedCategoryCompNatIso_cocycle_Q (e₁₂ : F₁ ⋙ F₂ ≅ G₁₂) (e₂₃ : F₂ ⋙ F₃ ≅ G₂₃)
+    (e : G₁₂ ⋙ F₃ ≅ G) (e' : F₁ ⋙ G₂₃ ≅ G)
+    (h : ∀ M : C₁, F₃.map (e₁₂.hom.app M) ≫ e.hom.app M =
+      e₂₃.hom.app (F₁.obj M) ≫ e'.hom.app M)
+    (A : CochainComplex C₁ ℤ) :
+    F₃.mapDerivedCategory.map ((mapDerivedCategoryCompNatIso F₁ F₂ G₁₂ e₁₂).hom.app
+        (DerivedCategory.Q.obj A)) ≫
+      (mapDerivedCategoryCompNatIso G₁₂ F₃ G e).hom.app (DerivedCategory.Q.obj A) =
+    (mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom.app
+        (F₁.mapDerivedCategory.obj (DerivedCategory.Q.obj A)) ≫
+      (mapDerivedCategoryCompNatIso F₁ G₂₃ G e').hom.app (DerivedCategory.Q.obj A) := by
+  have hdeg := map_mapHomologicalComplexCompIso_cocycle F₁ F₂ F₃ G₁₂ G₂₃ G e₁₂ e₂₃ e e' h A
+  have hnat' : F₃.mapDerivedCategory.map (DerivedCategory.Q.map
+        ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) ≫
+      F₃.mapDerivedCategoryFactors.hom.app ((G₁₂.mapHomologicalComplex (ComplexShape.up ℤ)).obj A) =
+      F₃.mapDerivedCategoryFactors.hom.app ((F₂.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+          ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A)) ≫
+        DerivedCategory.Q.map ((Functor.mapHomologicalComplex F₃ (ComplexShape.up ℤ)).map
+          ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) :=
+    (F₃.mapDerivedCategoryFactors.hom.naturality
+      ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A))
+  rw [mapDerivedCategoryCompNatIso_hom_app_of_iso F₂ F₃ G₂₃ e₂₃
+      (X := F₁.mapDerivedCategory.obj (DerivedCategory.Q.obj A))
+      (Y := DerivedCategory.Q.obj ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A))
+      (F₁.mapDerivedCategoryFactors.app A),
+    mapDerivedCategoryCompNatIso_hom_app_Q F₁ F₂ G₁₂ e₁₂,
+    mapDerivedCategoryCompNatIso_hom_app_Q G₁₂ F₃ G e,
+    mapDerivedCategoryCompNatIso_hom_app_Q F₂ F₃ G₂₃ e₂₃,
+    mapDerivedCategoryCompNatIso_hom_app_Q F₁ G₂₃ G e']
+  simp only [Functor.comp_map, Iso.app_hom, Iso.app_inv, Category.assoc, Functor.map_comp,
+    Iso.inv_hom_id_app_assoc, map_inv_app_comp_map_hom_app_assoc, ← reassoc_of% hnat',
+    ← reassoc_of% hdeg]
 
 /-- **The cocycle law for `Dualizing.mapDerivedCategoryCompNatIso`.** Let `F₁, F₂, F₃` be
 composable exact functors and let `e₁₂ : F₁ ⋙ F₂ ≅ G₁₂`, `e₂₃ : F₂ ⋙ F₃ ≅ G₂₃`,
@@ -86,70 +159,10 @@ theorem mapDerivedCategoryCompNatIso_cocycle (e₁₂ : F₁ ⋙ F₂ ≅ G₁�
       G.mapDerivedCategory :=
     Functor.whiskerLeft F₁.mapDerivedCategory (mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom ≫
       (mapDerivedCategoryCompNatIso F₁ G₂₃ G e').hom
-  suffices hτ : τ₁ = τ₂ from congrArg (fun τ => τ.app K) hτ
+  suffices hτ : τ₁ = τ₂ from congrArg (fun τ ↦ τ.app K) hτ
   apply Localization.natTrans_ext DerivedCategory.Q
     (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
-  intro A
-  have hdeg : DerivedCategory.Q.map ((Functor.mapHomologicalComplex F₃ (ComplexShape.up ℤ)).map
-        ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) ≫
-      DerivedCategory.Q.map
-        ((Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)).hom.app A) =
-      DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso e₂₃ (ComplexShape.up ℤ)).hom.app
-          ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A)) ≫
-        DerivedCategory.Q.map
-          ((Functor.mapHomologicalComplexCompIso e' (ComplexShape.up ℤ)).hom.app A) := by
-    rw [← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-    ext n
-    simpa using h (A.X n)
-  have hnat' : F₃.mapDerivedCategory.map (DerivedCategory.Q.map
-        ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) ≫
-      F₃.mapDerivedCategoryFactors.hom.app ((G₁₂.mapHomologicalComplex (ComplexShape.up ℤ)).obj A) =
-      F₃.mapDerivedCategoryFactors.hom.app ((F₂.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-          ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A)) ≫
-        DerivedCategory.Q.map ((Functor.mapHomologicalComplex F₃ (ComplexShape.up ℤ)).map
-          ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A)) :=
-    (F₃.mapDerivedCategoryFactors.hom.naturality
-      ((Functor.mapHomologicalComplexCompIso e₁₂ (ComplexShape.up ℤ)).hom.app A))
-  change F₃.mapDerivedCategory.map ((mapDerivedCategoryCompNatIso F₁ F₂ G₁₂ e₁₂).hom.app
-        (DerivedCategory.Q.obj A)) ≫
-      (mapDerivedCategoryCompNatIso G₁₂ F₃ G e).hom.app (DerivedCategory.Q.obj A) =
-    (mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom.app
-        (F₁.mapDerivedCategory.obj (DerivedCategory.Q.obj A)) ≫
-      (mapDerivedCategoryCompNatIso F₁ G₂₃ G e').hom.app (DerivedCategory.Q.obj A)
-  have conj : ∀ {Xo Yo : DerivedCategory C₂} (φ : Xo ≅ Yo),
-      (mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom.app Xo =
-        (F₂.mapDerivedCategory ⋙ F₃.mapDerivedCategory).map φ.hom ≫
-          (mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom.app Yo ≫
-            G₂₃.mapDerivedCategory.map φ.inv := fun φ => by
-    simpa using ((mapDerivedCategoryCompNatIso F₂ F₃ G₂₃ e₂₃).hom.naturality φ.hom =≫
-      G₂₃.mapDerivedCategory.map φ.inv).symm
-  have mih : ∀ {Zo : DerivedCategory C₄}
-      (k : F₃.mapDerivedCategory.obj
-        ((G₁₂.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj A) ⟶ Zo),
-      F₃.mapDerivedCategory.map (G₁₂.mapDerivedCategoryFactors.inv.app A) ≫
-        F₃.mapDerivedCategory.map (G₁₂.mapDerivedCategoryFactors.hom.app A) ≫ k = k :=
-    fun k => by
-      rw [← F₃.mapDerivedCategory.map_comp_assoc, Iso.inv_hom_id_app,
-        CategoryTheory.Functor.map_id, Category.id_comp]
-  have mih' : ∀ {Zo : DerivedCategory C₄}
-      (k : G₂₃.mapDerivedCategory.obj
-        ((F₁.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).obj A) ⟶ Zo),
-      G₂₃.mapDerivedCategory.map (F₁.mapDerivedCategoryFactors.inv.app A) ≫
-        G₂₃.mapDerivedCategory.map (F₁.mapDerivedCategoryFactors.hom.app A) ≫ k = k :=
-    fun k => by
-      rw [← G₂₃.mapDerivedCategory.map_comp_assoc, Iso.inv_hom_id_app,
-        CategoryTheory.Functor.map_id, Category.id_comp]
-  rw [conj (Xo := F₁.mapDerivedCategory.obj (DerivedCategory.Q.obj A))
-    (Yo := DerivedCategory.Q.obj ((F₁.mapHomologicalComplex (ComplexShape.up ℤ)).obj A))
-    (F₁.mapDerivedCategoryFactors.app A)]
-  rw [mapDerivedCategoryCompNatIso_hom_app_Q F₁ F₂ G₁₂ e₁₂,
-    mapDerivedCategoryCompNatIso_hom_app_Q G₁₂ F₃ G e,
-    mapDerivedCategoryCompNatIso_hom_app_Q F₂ F₃ G₂₃ e₂₃,
-    mapDerivedCategoryCompNatIso_hom_app_Q F₁ G₂₃ G e']
-  simp only [Functor.comp_map, Iso.app_hom, Iso.app_inv, Category.assoc, Functor.map_comp,
-    Iso.inv_hom_id_app_assoc, mih, mih', ← reassoc_of% hnat',
-    ← reassoc_of% hdeg]
+  exact fun A ↦ mapDerivedCategoryCompNatIso_cocycle_Q F₁ F₂ F₃ G₁₂ G₂₃ G e₁₂ e₂₃ e e' h A
 
 end Cocycle
 
@@ -160,9 +173,8 @@ variable (F : C₁ ⥤ C₁) (G : C₂ ⥤ C₁)
   [PreservesFiniteLimits F] [PreservesFiniteColimits F]
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
-/-- An isomorphism `ε : F ≅ 𝟭` of an exact endofunctor with the identity lifts to an isomorphism
-`F.mapDerivedCategory ≅ 𝟭` on the derived category: the lift along the localisation of the
-factorisation of `F` followed by `ε` read degreewise. -/
+/-- An isomorphism `ε : F ≅ 𝟭` of an exact endofunctor with the identity induces an isomorphism
+`F.mapDerivedCategory ≅ 𝟭` on the derived category. -/
 def mapDerivedCategoryIdNatIso (ε : F ≅ 𝟭 C₁) : F.mapDerivedCategory ≅ 𝟭 (DerivedCategory C₁) :=
   Localization.liftNatIso DerivedCategory.Q
     (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
@@ -173,9 +185,8 @@ def mapDerivedCategoryIdNatIso (ε : F ≅ 𝟭 C₁) : F.mapDerivedCategory ≅
         Functor.mapHomologicalComplexIdIso C₁ (ComplexShape.up ℤ)) DerivedCategory.Q ≪≫
       Functor.leftUnitor _)
 
-/-- At the image `Q A` of a cochain complex `A`, the component of `mapDerivedCategoryIdNatIso F ε`
-is the factorisation isomorphism of `F` at `A` followed by `Q` applied to `ε` read degreewise
-on `A`. -/
+/-- The component of `mapDerivedCategoryIdNatIso F ε` at the class `Q(A)` of a cochain complex is
+the comparison of `F` with its derived functor at `A`, followed by `ε` in each degree. -/
 theorem mapDerivedCategoryIdNatIso_hom_app_Q (ε : F ≅ 𝟭 C₁) (A : CochainComplex C₁ ℤ) :
     (mapDerivedCategoryIdNatIso F ε).hom.app (DerivedCategory.Q.obj A) =
       F.mapDerivedCategoryFactors.hom.app A ≫
@@ -194,7 +205,7 @@ theorem mapDerivedCategoryCompNatIso_hom_app_of_unit (ε : F ≅ 𝟭 C₁) (e :
     (mapDerivedCategoryCompNatIso G F G e).hom
   let τ₂ : G.mapDerivedCategory ⋙ F.mapDerivedCategory ⟶ G.mapDerivedCategory :=
     Functor.whiskerLeft G.mapDerivedCategory (mapDerivedCategoryIdNatIso F ε).hom
-  suffices hτ : τ₁ = τ₂ from congrArg (fun τ => τ.app K) hτ
+  suffices hτ : τ₁ = τ₂ from congrArg (fun τ ↦ τ.app K) hτ
   apply Localization.natTrans_ext DerivedCategory.Q
     (HomologicalComplex.quasiIso C₂ (ComplexShape.up ℤ))
   intro A
@@ -209,7 +220,7 @@ theorem mapDerivedCategoryCompNatIso_hom_app_of_unit (ε : F ≅ 𝟭 C₁) (e :
   have conj : ∀ {Xo Yo : DerivedCategory C₁} (φ : Xo ≅ Yo),
       (mapDerivedCategoryIdNatIso F ε).hom.app Xo =
         F.mapDerivedCategory.map φ.hom ≫ (mapDerivedCategoryIdNatIso F ε).hom.app Yo ≫ φ.inv :=
-    fun φ => by simp
+    fun φ ↦ by simp
   rw [conj (Xo := G.mapDerivedCategory.obj (DerivedCategory.Q.obj A))
     (Yo := DerivedCategory.Q.obj ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj A))
     (G.mapDerivedCategoryFactors.app A), mapDerivedCategoryCompNatIso_hom_app_Q G F G e,
@@ -237,7 +248,7 @@ theorem mapDerivedCategoryCompNatIso_hom_app_of_unit' (ε : F ≅ 𝟭 C₁) (e 
     (mapDerivedCategoryCompNatIso F G G e).hom
   let τ₂ : F.mapDerivedCategory ⋙ G.mapDerivedCategory ⟶ G.mapDerivedCategory :=
     Functor.whiskerRight (mapDerivedCategoryIdNatIso F ε).hom G.mapDerivedCategory
-  suffices hτ : τ₁ = τ₂ from congrArg (fun τ => τ.app K) hτ
+  suffices hτ : τ₁ = τ₂ from congrArg (fun τ ↦ τ.app K) hτ
   apply Localization.natTrans_ext DerivedCategory.Q
     (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
   intro A
@@ -262,5 +273,3 @@ theorem mapDerivedCategoryCompNatIso_hom_app_of_unit' (ε : F ≅ 𝟭 C₁) (e 
 end UnitRight
 
 end Dualizing
-
-end

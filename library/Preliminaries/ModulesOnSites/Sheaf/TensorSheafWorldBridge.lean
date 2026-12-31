@@ -2,155 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorSheafWorldBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 
 /-!
-# The tensor product bifunctor is the tensor product sheaf of Tag 05NA
+# The monoidal structure of sheaves of modules on sections
 
-The tensor product of sheaves of modules `DCAG.SheafOfModules.Tensor.sheafTensor Osharp` is a
-bifunctor on sheaves of modules over the sheaf of rings `CategoryTheory.Sheaf.toRingCat J O♯`
-underlying a sheaf of commutative rings; the graded-algebra machinery and the presentations of
-symmetric and exterior powers are stated over it. The monoidal structure of Tag 01CA, whose
-structural morphisms `Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections`
-computes on local sections, is stated over the sheaf of rings
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO` built from a presheaf of
-commutative rings together with a sheaf condition.
-
-**The two are the same construction, and this file records how they agree** — by `rfl` on the
-ring sheaf, on objects and (at the level of presheaves of modules) on morphisms. The tensor
-product sheafifies with the sealed `DCAG.SheafOfModules.Tensor.sheafification`, so the
-morphism exhibiting it as a sheafification is the Tag 05NA unit followed by the comparison
-`DCAG.SheafOfModules.Tensor.sheafificationIso` of the two sheafifications. The section formulas
-for the associator and the unitors of Tag 01CA are restated here in the tensor-bifunctor
-spelling with `:=`, not along an isomorphism.
-
-The remainder of the file is the infrastructure that identification unlocks. The multiplication
-of a sheaf of graded algebras is recorded by `SheafOfModules.GradedAlgebra` as a bilinear map on
-local sections, in each pair of degrees, with associativity an `HEq` between its values at
-arbitrary local sections. Here it is turned into a morphism out of the tensor product sheaf in
-two *general* degrees, `mulSheaf`, and that sectionwise associativity is turned into an equality
-of morphisms, `mulSheaf_assoc`. The two inputs that makes possible are an extensionality
-principle for a twice-iterated tensor product of sheaves of modules, `tensorSheaf_hom_ext₂`,
-and the section formulas for the structural morphisms and the whiskerings of Tag 01CA, read in
-the tensor-bifunctor spelling.
+The sheaf of rings is that of a sheaf of commutative rings.
 
 ## Main definitions
 
-* `DCAG.TensorSheafWorld.monoidalCategory`: the monoidal structure of Tag 01CA, named once at
-  the `CategoryTheory.Sheaf.toRingCat` spelling of the ring sheaf so that instance resolution
-  finds it there.
-* `SheafOfModules.GradedAlgebra.mulPresheaf` and `SheafOfModules.GradedAlgebra.mulSheaf`:
-  multiplication in degrees `i` and `j`, `A_i ⊗ A_j ⟶ A_{i+j}`, as a morphism out of the
-  objectwise tensor product of the underlying presheaves of modules and as a morphism out of the
+* `DCAG.TensorSheafWorld.monoidalCategory`: the monoidal structure whose tensor product is the
   tensor product sheaf.
+* `SheafOfModules.GradedAlgebra.mulSheaf`: the morphism out of a tensor product of a bilinear
+  multiplication.
 
 ## Main results
 
-* `DCAG.TensorSheafWorld.tensorSheafBifunctor_map_val_app_tensorSheafUnit`: the tensor product
-  bifunctor on morphisms, computed on a local pure tensor.
-* `DCAG.TensorSheafWorld.associator_hom_val_app_tensorSheafUnit`,
-  `DCAG.TensorSheafWorld.associator_inv_val_app_tensorSheafUnit`,
-  `DCAG.TensorSheafWorld.leftUnitor_hom_val_app_tensorSheafUnit` and
-  `DCAG.TensorSheafWorld.rightUnitor_hom_val_app_tensorSheafUnit`: the section formulas of
-  `Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections` for the structural
-  morphisms of Tag 01CA, in the tensor-bifunctor spelling.
-* `DCAG.TensorSheafWorld.whiskerRight_val_app_tensorSheafUnit` and
-  `DCAG.TensorSheafWorld.whiskerLeft_val_app_tensorSheafUnit`: the same for the two
-  whiskerings.
-* `DCAG.TensorSheafWorld.heq_eqToHom_val_app`: transport of a degreewise family of sheaves of
-  modules along an equality of degrees acts on local sections as the identity, up to `HEq`.
-* `PresheafOfModules.tensorObj_hom_ext₂` and
-  `PresheafOfModules.tensorObj_hom_ext_of_isLocallySurjective`: the two presheaf-level
-  extensionality principles for a twice-iterated objectwise tensor product.
-* `PresheafOfModules.tensorSheaf_hom_ext₂`: **a morphism out of `(F ⊗ G) ⊗ H` is determined by
-  its values on the images of the triple pure tensors of local sections.** This is the two-level
-  form of `PresheafOfModules.tensorSheaf_hom_ext`.
-* `SheafOfModules.GradedAlgebra.mulSheaf_unit`: `mulSheaf` computes the product of two
-  homogeneous local sections.
-* `DCAG.TensorSheafWorld.mulSheaf_assoc`: **the multiplication of a sheaf of graded algebras
-  is associative as an equality of morphisms out of `(A_i ⊗ A_j) ⊗ A_k`.** The structure
-  `SheafOfModules.GradedAlgebra` states associativity only sectionwise, and a monoidal
-  coherence argument cannot supply this: coherence is about the structural morphisms, and
-  nothing identifies `mulSheaf` with any of them. The route is instead to evaluate both
-  composites on a local pure tensor, using the section formulas for the associator and the
-  whiskerings, and to appeal to `tensorSheaf_hom_ext₂` for the converse direction.
-
-## Implementation notes
-
-**What is forced.** Nothing here is a choice of mathematical definition: every object named is
-already fixed, and most of the content is that two names denote one object. The only genuinely
-new constructions are `mulSheaf`, which is forced by the multiplication of
-`SheafOfModules.GradedAlgebra`, and the extensionality principles, which are forced by the
-tensor product.
-
-**Why `mulSheaf_assoc` has to be proved on sections.** Associativity of the *structural*
-morphisms of a monoidal category is the pentagon, and Mathlib's `monoidal` tactic proves it.
-That is of no use here: `SheafOfModules.GradedAlgebra.mul` is a `DCAG.BilinearMap` on local
-sections and its `mul_assoc` field is an `HEq` between values at *arbitrary* local sections,
-while the multiplication of a graded algebra is not a structural morphism of anything. The
-bridge between the two levels is the section formula for the associator, which is why that had
-to exist first; the statement is then assembled by evaluating both composites on the image of a
-triple pure tensor and quoting `mul_assoc` there.
-
-**What is chosen: one spelling per instance.**
-  `DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO` and
-`CategoryTheory.Sheaf.toRingCat J O♯` are definitionally equal — `structureSheaf_eq` — but they
-are different `DiscrTree` keys, so an instance declared for one is invisible at the other.
-`DCAG.TensorSheafWorld.monoidalCategory` therefore names the monoidal structure of Tag 01CA
-once, at the `toRingCat` spelling, taking the sheaf condition in the one form `Osharp` itself
-determines, `(toRingCat J Osharp).property`; every argument of it is then recoverable from its
-type, so it can be registered as a local instance, which
-`DCAG.SheafOfModules.Strict.monoidalCategory` cannot be at this spelling. Because the sheaf
-condition is a proposition, this is definitionally the structure for *any* proof `hO`, which is
-why the section formulas below transfer by `:=`.
-
-**The sheaf-level morphism identification is not stated.** The tensor product bifunctor on a
-pair of morphisms is `(DCAG.SheafOfModules.Tensor.sheafification Osharp).map (f.val ⊗ₘ g.val)`
-(`DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map`), the sealed sheafification of the
-presheaf-level tensor product, and the presheaf-level half, `tensorHom_eq_monoidalTensorHom`, is
-`rfl`. `tensorSheafBifunctor_map_val_app_tensorSheafUnit` gives the value of the sheaf-level
-morphism on a local pure tensor; with `PresheafOfModules.tensorSheaf_hom_ext` that determines
-the morphism, so no statement is lost.
-
-**Universes.** The bridge and the section formulas keep the site `C : Type u` with
-`Category.{v} C` arbitrary and put the ring sheaf and the modules in a single universe `w`.
-That is inherited, not narrowed: Mathlib's monoidal structure on presheaves of modules, and
-hence everything about the associator of Tag 01CA, exists only in that form. The
-graded-algebra multiplication and the extensionality principles, which involve no monoidal unit,
-keep the module universe `a` free and independent of the ring universe `w`, exactly as
-`DCAG.SheafOfModules.Tensor.sheafTensor` and `SheafOfModules.GradedAlgebra.generatorMul` do.
-`tensorObj` of two presheaves of modules in universes `z` and `z₁` lands in `max z z₁`, so an
-iterated tensor product forces its three arguments and its target into one universe; that is a
-typing constraint of the construction, not a restriction imposed here. `mulSheaf_assoc` names
-the associator, hence a monoidal unit, so there the graded pieces are back in `w`.
-
-**Three spelling hazards, and what defeated them.** All three are instances of the pattern
-already recorded in this area: `(A_i ⊗ A_j) ⊗ A_k` and
-`((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj
-  (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj A_i).obj A_j)).obj A_k` are
-definitionally equal and not syntactically so, and a term that mixes them elaborates while the
-unifier then struggles. (i) Applying `tensorSheaf_hom_ext₂` to a goal in the `⊗` spelling leaves
-its four sheaf arguments as metavariables to be solved across that boundary, and `isDefEq` exhausts
-its budget; passing all four explicitly turns the same check into a metavariable-free one that
-succeeds at once. (ii) Assembling the right-hand composite as a single nested `congrArg` chain
-reaches the recursion depth limit; the identical argument split into four `have`s with ascribed
-types succeeds. (iii) No `rw` or `simp` appears in `mulSheaf_assoc`: every step is `Eq.trans` or
-`congrArg`, because a rewrite across the boundary is not type-correct at `implicit` transparency.
-No limit is raised anywhere.
+* `DCAG.TensorSheafWorld.associator_hom_val_app_tensorSheafUnit`: the associator on sections `(m ⊗ₜ
+  n) ⊗ₜ p`.
+* `PresheafOfModules.tensorSheaf_hom_ext₂`: two morphisms out of a triple tensor product are
+  equal if they agree on such sections.
 
 ## References
 
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor product of
   sheaves of modules.
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA) — sheafification and
-  tensor products.
+* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA) — sheafification and tensor
+  products.
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW) — sheaves of graded
   algebras.
 -/
@@ -182,14 +67,14 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCom
 variable {F' G' : SheafOfModules.{w} (toRingCat J Osharp)}
 
 omit hO in
-/-- **The tensor product bifunctor on morphisms, computed on a local pure tensor.** -/
+/-- The tensor product bifunctor on morphisms, computed on a local pure tensor. -/
 theorem tensorSheafBifunctor_map_val_app_tensorSheafUnit (f : F ⟶ F') (g : G ⟶ G') (V : Cᵒᵖ)
     (x : F.val.obj V) (y : G.val.obj V) :
     ((((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).map f).app _ ≫
       ((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj _).map g)).val.app V
         ((tensorSheafUnit F G).app V (x ⊗ₜ y)) =
       (tensorSheafUnit F' G').app V (f.val.app V x ⊗ₜ g.val.app V y) := by
-  refine (PresheafOfModules.hom_congr_apply'
+  refine (PresheafOfModules.hom_congr_apply
     (congrArg (SheafOfModules.forget
       (DCAG.SheafOfModules.Tensor.ringSheaf Osharp)).map
       (DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map Osharp f g)) V
@@ -208,10 +93,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (Osharp : Sheaf J CommRingCat.{w})
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- The monoidal structure of Tag 01CA, named once at the `CategoryTheory.Sheaf.toRingCat`
-spelling of the ring sheaf. Every argument is determined by the type, so this can be registered
-as an instance; `DCAG.SheafOfModules.Strict.monoidalCategory` cannot be, at this spelling,
-because the sheaf condition it takes is not recoverable from `toRingCat J Osharp`. -/
+/-- The monoidal structure on sheaves of modules over the sheaf of rings of a sheaf of commutative
+rings. -/
 @[instance_reducible]
 noncomputable def monoidalCategory :
     MonoidalCategory (SheafOfModules.{w} (toRingCat J Osharp)) :=
@@ -225,7 +108,7 @@ variable (hO : Presheaf.IsSheaf J (ringPresheaf
 
 include hO
 
-/-- **The associator of Tag 01CA on local pure tensors**, in the tensor-bifunctor spelling. -/
+/-- The associator sends `(m ⊗ₜ n) ⊗ₜ p` to `m ⊗ₜ (n ⊗ₜ p)`. -/
 theorem associator_hom_val_app_tensorSheafUnit
     (m : M.val.obj V) (n : N.val.obj V) (p : P.val.obj V) :
     (α_ M N P).hom.val.app V
@@ -233,7 +116,7 @@ theorem associator_hom_val_app_tensorSheafUnit
       (tensorSheafUnit M (N ⊗ P)).app V (m ⊗ₜ (tensorSheafUnit N P).app V (n ⊗ₜ p)) :=
   DCAG.SheafOfModules.associator_hom_val_app_tmul Osharp.obj hO M N P V m n p
 
-/-- **The left unitor of Tag 01CA on local pure tensors**, in the tensor-bifunctor spelling. -/
+/-- The left unitor sends `r ⊗ₜ m` to `r • m`. -/
 theorem leftUnitor_hom_val_app_tensorSheafUnit (r : (toRingCat J Osharp).obj.obj V)
     (m : M.val.obj V) :
     (λ_ M).hom.val.app V
@@ -241,7 +124,7 @@ theorem leftUnitor_hom_val_app_tensorSheafUnit (r : (toRingCat J Osharp).obj.obj
       r • m :=
   DCAG.SheafOfModules.leftUnitor_hom_val_app_tmul Osharp.obj hO M V r m
 
-/-- **The right unitor of Tag 01CA on local pure tensors**, in the tensor-bifunctor spelling. -/
+/-- The right unitor sends `m ⊗ₜ r` to `r • m`. -/
 theorem rightUnitor_hom_val_app_tensorSheafUnit (m : M.val.obj V)
     (r : (toRingCat J Osharp).obj.obj V) :
     (ρ_ M).hom.val.app V
@@ -261,7 +144,7 @@ private theorem val_app_unit_of_eq_sheafify_map
   (congrArg (fun φ : M₁ ⊗ N₁ ⟶ M₂ ⊗ N₂ ↦ φ.val.app V ((tensorSheafUnit M₁ N₁).app V a)) h).trans
     (DCAG.SheafOfModules.Tensor.unit_naturality_apply ψ V a)
 
-/-- **Right whiskering of Tag 01CA on local pure tensors**, in the tensor-bifunctor spelling. -/
+/-- The morphism `f ▷ N` sends `m ⊗ₜ n` to `f m ⊗ₜ n`. -/
 theorem whiskerRight_val_app_tensorSheafUnit {M M' : SheafOfModules.{w} (toRingCat J Osharp)}
     (f : M ⟶ M') (Z : SheafOfModules.{w} (toRingCat J Osharp)) (m : M.val.obj V)
     (z : Z.val.obj V) :
@@ -270,7 +153,7 @@ theorem whiskerRight_val_app_tensorSheafUnit {M M' : SheafOfModules.{w} (toRingC
   val_app_unit_of_eq_sheafify_map Osharp V _ _
     (DCAG.SheafOfModules.whiskerRight_eq_sheafify_map Osharp.obj hO f Z) _
 
-/-- **Left whiskering of Tag 01CA on local pure tensors**, in the tensor-bifunctor spelling. -/
+/-- The morphism `M ◁ g` sends `m ⊗ₜ n` to `m ⊗ₜ g n`. -/
 theorem whiskerLeft_val_app_tensorSheafUnit (Z : SheafOfModules.{w} (toRingCat J Osharp))
     {M M' : SheafOfModules.{w} (toRingCat J Osharp)} (f : M ⟶ M') (z : Z.val.obj V)
     (m : M.val.obj V) :
@@ -293,20 +176,16 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   {F G H T Q : PresheafOfModules.{a} (O ⋙ forget₂ CommRingCat RingCat)}
 
-/-- Two morphisms out of a twice-iterated objectwise tensor product of presheaves of modules
-which agree on the triple pure tensors `(x ⊗ₜ y) ⊗ₜ z` of local sections are equal. This is the
-two-level form of `PresheafOfModules.tensorObj_hom_ext`. -/
+/-- Two morphisms out of a twice-iterated objectwise tensor product of presheaves of modules which
+agree on the triple pure tensors `(x ⊗ₜ y) ⊗ₜ z` of local sections are equal. -/
 theorem tensorObj_hom_ext₂ {φ ψ : tensorObj (tensorObj F G) H ⟶ Q}
     (h : ∀ (U : Cᵒᵖ) (x : F.obj U) (y : G.obj U) (z : H.obj U),
       Hom.app φ U ((x ⊗ₜ y) ⊗ₜ z) = Hom.app ψ U ((x ⊗ₜ y) ⊗ₜ z)) :
     φ = ψ :=
   hom_ext fun U ↦ ModuleCat.hom_ext (TensorProduct.ext_threefold (h U))
 
-/-- Two morphisms out of `tensorObj T H` agreeing on the pure tensors `η (x ⊗ₜ y) ⊗ₜ z` are
-equal, provided the target is separated and `η : tensorObj F G ⟶ T` is locally surjective. The
-first variable is handled by `DCAG.BilinearMap.app_eq_of_isLocallySurjective`, which lifts the
-agreement from the image of `η` to all of `T`, and the agreement on that image is
-`tensorObj_hom_ext₂`. -/
+/-- Two morphisms out of `tensorObj T H` agreeing on the pure tensors `η (x ⊗ₜ y) ⊗ₜ z` are equal,
+provided the target is separated and `η : tensorObj F G ⟶ T` is locally surjective. -/
 theorem tensorObj_hom_ext_of_isLocallySurjective (hQ : Presheaf.IsSeparated J Q.presheaf)
     (η : tensorObj F G ⟶ T) [IsLocallySurjective J η] {φ ψ : tensorObj T H ⟶ Q}
     (h : ∀ (U : Cᵒᵖ) (x : F.obj U) (y : G.obj U) (z : H.obj U),
@@ -331,14 +210,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{a}] [HasWeakSheafify J AddCommGrpCat.{a}]
   {F G H Q : SheafOfModules.{a} (toRingCat J Osharp)}
 
-/-- **Two morphisms out of a twice-iterated tensor product of sheaves of modules which agree on
-the images of the triple pure tensors of local sections are equal.** This is the two-level form
-of `PresheafOfModules.tensorSheaf_hom_ext`.
-
-The sections of the shape `η (η (x ⊗ₜ y) ⊗ₜ z)` do not exhaust `((F ⊗ G) ⊗ H)(U)`, and the
-two levels are handled differently. The outer one is sheafification, which
-`tensorSheaf_hom_ext` already reduces away; the inner one is local surjectivity of
-`tensorSheafUnit F G`, which is `tensorObj_hom_ext_of_isLocallySurjective`. -/
+/-- Two morphisms out of a twice-iterated tensor product of sheaves of modules which agree on the
+images of the triple pure tensors of local sections are equal. -/
 theorem tensorSheaf_hom_ext₂
     {φ ψ : ((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj
         (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj F).obj G)).obj H ⟶ Q}
@@ -354,7 +227,7 @@ theorem tensorSheaf_hom_ext₂
     DCAG.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app Osharp
       (tensorObj F.val G.val)
   refine tensorSheaf_hom_ext fun U t z ↦ ?_
-  exact hom_congr_apply' (tensorObj_hom_ext_of_isLocallySurjective Q.isSheaf.isSeparated
+  exact hom_congr_apply (tensorObj_hom_ext_of_isLocallySurjective Q.isSheaf.isSeparated
     (tensorSheafUnit F G)
     (φ := tensorSheafUnit (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj F).obj G) H ≫
         φ.val)
@@ -393,12 +266,8 @@ theorem mulPresheaf_tmul (i j : ℤ) (U : Cᵒᵖ) (x : (A.piece i).val.obj U)
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{a}] [HasWeakSheafify J AddCommGrpCat.{a}]
 
-/-- **Multiplication in degrees `i` and `j`, `A_i ⊗ A_j ⟶ A_{i+j}`, as a morphism of sheaves of
-modules out of the tensor product sheaf.** The multiplication of a sheaf of graded algebras is
-given on local sections, as a bilinear map; this is the morphism out of the tensor product
-sheaf that it descends to. `SheafOfModules.GradedAlgebra.generatorMul` is the special case in
-which the first degree is `1` and the first factor is pulled back along a degree-one
-generator. -/
+/-- Multiplication in degrees `i` and `j`, `A_i ⊗ A_j ⟶ A_{i+j}`, as a morphism of sheaves of
+modules out of the tensor product sheaf. -/
 noncomputable def mulSheaf (i j : ℤ) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj (A.piece i)).obj (A.piece j) ⟶ A.piece (i
         + j) :=
@@ -447,12 +316,45 @@ variable (hO : Presheaf.IsSheaf J (ringPresheaf
 
 include hO
 
-/-- **The multiplication of a sheaf of graded algebras is associative as a morphism out of the
-twice-iterated tensor product sheaf.** The structure `SheafOfModules.GradedAlgebra` records
-associativity as an `HEq` between the values of its multiplication at *arbitrary* local
-sections, which is weaker-looking than an equality of morphisms only because a morphism out of
-a tensor product sheaf is not determined by its values on local pure tensors alone; the two are
-equivalent, and `PresheafOfModules.tensorSheaf_hom_ext₂` is what makes them so. -/
+/-- The composite of two multiplications, bracketed from the left, on a tensor of three sections. -/
+private lemma whiskerRight_mulSheaf_comp_app (U : Cᵒᵖ) (x : (A.piece i).val.obj U)
+    (y : (A.piece j).val.obj U) (z : (A.piece k).val.obj U) :
+    (MonoidalCategoryStruct.whiskerRight (C := SheafOfModules.{w} (toRingCat J Osharp))
+        (mulSheaf A i j) (A.piece k) ≫ mulSheaf A (i + j) k).val.app U
+        ((tensorSheafUnit (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj (A.piece i)).obj
+            (A.piece j)) (A.piece k)).app U
+          ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y) ⊗ₜ z)) =
+      (A.mul (i + j) k).app U ((A.mul i j).app U x y) z :=
+  (congrArg ((mulSheaf A (i + j) k).val.app U)
+      ((whiskerRight_val_app_tensorSheafUnit Osharp hO U (mulSheaf A i j) (A.piece k)
+          ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y)) z).trans
+        (congrArg (fun t ↦ (tensorSheafUnit (A.piece (i + j)) (A.piece k)).app U (t ⊗ₜ z))
+          (mulSheaf_unit A i j U x y)))).trans
+    (mulSheaf_unit A (i + j) k U ((A.mul i j).app U x y) z)
+
+/-- The composite of two multiplications, bracketed from the right, on a tensor of three sections.
+-/
+private lemma whiskerLeft_mulSheaf_comp_app (U : Cᵒᵖ) (x : (A.piece i).val.obj U)
+    (y : (A.piece j).val.obj U) (z : (A.piece k).val.obj U) :
+    (mulSheaf A i (j + k)).val.app U ((A.piece i ◁ mulSheaf A j k).val.app U
+        ((α_ (A.piece i) (A.piece j) (A.piece k)).hom.val.app U
+          ((tensorSheafUnit (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj
+              (A.piece i)).obj (A.piece j)) (A.piece k)).app U
+            ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y) ⊗ₜ z)))) =
+      (A.mul i (j + k)).app U x ((A.mul j k).app U y z) :=
+  (congrArg (fun w ↦ (mulSheaf A i (j + k)).val.app U
+      ((A.piece i ◁ mulSheaf A j k).val.app U w))
+    (associator_hom_val_app_tensorSheafUnit Osharp hO (A.piece i) (A.piece j) (A.piece k)
+      U x y z)).trans
+  ((congrArg ((mulSheaf A i (j + k)).val.app U)
+    ((whiskerLeft_val_app_tensorSheafUnit Osharp hO U (A.piece i) (mulSheaf A j k) x
+        ((tensorSheafUnit (A.piece j) (A.piece k)).app U (y ⊗ₜ z))).trans
+      (congrArg (fun t ↦ (tensorSheafUnit (A.piece i) (A.piece (j + k))).app U (x ⊗ₜ t))
+        (mulSheaf_unit A j k U y z)))).trans
+    (mulSheaf_unit A i (j + k) U x ((A.mul j k).app U y z)))
+
+/-- The multiplication of a sheaf of graded algebras is associative as a morphism out of the
+twice-iterated tensor product sheaf. -/
 theorem mulSheaf_assoc :
     MonoidalCategoryStruct.whiskerRight (C := SheafOfModules.{w} (toRingCat J Osharp))
         (mulSheaf A i j) (A.piece k) ≫ mulSheaf A (i + j) k =
@@ -460,51 +362,15 @@ theorem mulSheaf_assoc :
         mulSheaf A i (j + k) ≫ eqToHom (congrArg A.piece (add_assoc i j k).symm) := by
   refine PresheafOfModules.tensorSheaf_hom_ext₂ (Osharp := Osharp) (F := A.piece i)
     (G := A.piece j) (H := A.piece k) (Q := A.piece (i + j + k)) fun U x y z ↦ ?_
-  have hL : (MonoidalCategoryStruct.whiskerRight (C := SheafOfModules.{w} (toRingCat J Osharp))
-        (mulSheaf A i j) (A.piece k) ≫ mulSheaf A (i + j) k).val.app U
-        ((tensorSheafUnit (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj (A.piece i)).obj
-            (A.piece j)) (A.piece k)).app U
-          ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y) ⊗ₜ z)) =
-      (A.mul (i + j) k).app U ((A.mul i j).app U x y) z :=
-    (congrArg ((mulSheaf A (i + j) k).val.app U)
-        ((whiskerRight_val_app_tensorSheafUnit Osharp hO U (mulSheaf A i j) (A.piece k)
-            ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y)) z).trans
-          (congrArg (fun t ↦ (tensorSheafUnit (A.piece (i + j)) (A.piece k)).app U (t ⊗ₜ z))
-            (mulSheaf_unit A i j U x y)))).trans
-      (mulSheaf_unit A (i + j) k U ((A.mul i j).app U x y) z)
-  have h1 : (α_ (A.piece i) (A.piece j) (A.piece k)).hom.val.app U
-        ((tensorSheafUnit (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj (A.piece i)).obj
-            (A.piece j)) (A.piece k)).app U
-          ((tensorSheafUnit (A.piece i) (A.piece j)).app U (x ⊗ₜ y) ⊗ₜ z)) =
-      (tensorSheafUnit (A.piece i) (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj (A.piece
-          j)).obj (A.piece k))).app U
-        (x ⊗ₜ (tensorSheafUnit (A.piece j) (A.piece k)).app U (y ⊗ₜ z)) :=
-    associator_hom_val_app_tensorSheafUnit Osharp hO (A.piece i) (A.piece j) (A.piece k) U x y z
-  have h2 : (A.piece i ◁ mulSheaf A j k).val.app U
-        ((tensorSheafUnit (A.piece i) (((DCAG.SheafOfModules.Tensor.sheafTensor Osharp).obj
-            (A.piece j)).obj (A.piece k))).app U
-          (x ⊗ₜ (tensorSheafUnit (A.piece j) (A.piece k)).app U (y ⊗ₜ z))) =
-      (tensorSheafUnit (A.piece i) (A.piece (j + k))).app U (x ⊗ₜ (A.mul j k).app U y z) :=
-    (whiskerLeft_val_app_tensorSheafUnit Osharp hO U (A.piece i) (mulSheaf A j k) x
-        ((tensorSheafUnit (A.piece j) (A.piece k)).app U (y ⊗ₜ z))).trans
-      (congrArg (fun t ↦ (tensorSheafUnit (A.piece i) (A.piece (j + k))).app U (x ⊗ₜ t))
-        (mulSheaf_unit A j k U y z))
-  have h3 : (mulSheaf A i (j + k)).val.app U
-        ((tensorSheafUnit (A.piece i) (A.piece (j + k))).app U
-          (x ⊗ₜ (A.mul j k).app U y z)) =
-      (A.mul i (j + k)).app U x ((A.mul j k).app U y z) :=
-    mulSheaf_unit A i (j + k) U x ((A.mul j k).app U y z)
   have h4 : (A.mul (i + j) k).app U ((A.mul i j).app U x y) z =
       (eqToHom (congrArg A.piece (add_assoc i j k).symm)).val.app U
         ((A.mul i (j + k)).app U x ((A.mul j k).app U y z)) :=
     eq_of_heq ((A.mul_assoc i j k U x y z).trans
       (heq_eqToHom_val_app A.piece (add_assoc i j k).symm U
         ((A.mul i (j + k)).app U x ((A.mul j k).app U y z))).symm)
-  refine hL.trans (h4.trans ?_)
-  refine congrArg ((eqToHom (congrArg A.piece (add_assoc i j k).symm)).val.app U) ?_
-  exact (h3.symm.trans (congrArg ((mulSheaf A i (j + k)).val.app U) h2.symm)).trans
-    (congrArg (fun w ↦ (mulSheaf A i (j + k)).val.app U
-      ((A.piece i ◁ mulSheaf A j k).val.app U w)) h1.symm)
+  refine (whiskerRight_mulSheaf_comp_app Osharp hO A i j k U x y z).trans (h4.trans ?_)
+  exact congrArg ((eqToHom (congrArg A.piece (add_assoc i j k).symm)).val.app U)
+    (whiskerLeft_mulSheaf_comp_app Osharp hO A i j k U x y z).symm
 
 end Assoc
 

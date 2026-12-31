@@ -2,46 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/PolynomialExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.Defs
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 
 /-!
-# Derived base change along the polynomial algebra of a presentation
+# Derived base change to the polynomial algebra of a presentation
 
-Let `p` be a polynomial presentation of `f : R →+* A`, with polynomial algebra `P`.  Since `P` is
-flat over `R`, the derived base change `- ⊗_R^L P` carried by
-`Dualizing.PolynomialPresentation.derivedExtension` is computed degreewise: its cohomology is the
-extension of scalars of the cohomology.  Consequently it preserves cohomological boundedness on
-either side, and preserves finiteness of the cohomology modules.
+Let `P` be the polynomial algebra of a polynomial presentation of a ring homomorphism `R → A`.  As
+`P` is flat over `R`, the cohomology of `K ⊗_R^L P` is `Hⁱ(K) ⊗_R P`.  So `- ⊗_R^L P` preserves
+boundedness on each side and finiteness of the cohomology, as used in [Stacks, Tag 0BZK].
 
 ## Main definitions
 
-There are no new definitions beyond the comparison isomorphism below.
+* `Dualizing.PolynomialPresentation.derivedExtensionHomologyIso`: `Hⁱ(K ⊗_R^L P) ≅ Hⁱ(K) ⊗_R P`.
 
 ## Main results
 
-* `Dualizing.PolynomialPresentation.derivedExtensionHomologyIso` — the degreewise comparison
-  `Hⁱ(K ⊗_R^L P) ≅ Hⁱ(K) ⊗_R P`.
-* `Dualizing.PolynomialPresentation.derivedExtension_isBoundedBelow` and
-  `Dualizing.PolynomialPresentation.derivedExtension_isBoundedAbove` — preservation of
-  cohomological boundedness.
-* `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryB`,
-  `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryBPlus`,
-  `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryBMinus` and
-  `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryBBounded` — preservation of
-  `D_Coh`, `D⁺_Coh`, `D⁻_Coh` and `D^b_Coh`.
+* `Dualizing.PolynomialPresentation.derivedExtension_isBoundedBelow`: bounded below complexes.
+* `Dualizing.PolynomialPresentation.derivedExtension_isBoundedAbove`: bounded above complexes.
+* `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryB`: `D_Coh`.
+* `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryBPlus`: `D⁺_Coh`.
+* `Dualizing.PolynomialPresentation.derivedExtension_derivedCategoryBMinus`: `D⁻_Coh`.
 
 ## Implementation notes
 
-Coherence is taken here to be `Module.Finite`, which is what coherence means for a module over a
-Noetherian ring; the subcategories `D^?_Coh` are then the `DerivedCategoryB.derivedCategoryB?`
-associated with that object property.  The preservation statements themselves need no Noetherian
-hypothesis, since base change along any ring map carries finite modules to finite modules.
+A coherent module is a finite one, as over a Noetherian ring.  No ring is assumed Noetherian.
 
 ## References
 
@@ -62,8 +55,8 @@ namespace PolynomialPresentation
 
 variable {R A : Type u} [CommRing R] [CommRing A] {f : R →+* A}
 
-/-- Derived base change along the polynomial algebra `P` of a presentation is computed
-degreewise: `Hⁱ(K ⊗_R^L P) ≅ Hⁱ(K) ⊗_R P`, because `P` is flat over `R`. -/
+/-- **The cohomology of `K ⊗_R^L P` is `Hⁱ(K) ⊗_R P`** for the polynomial algebra `P` of a
+presentation. -/
 noncomputable def derivedExtensionHomologyIso (p : PolynomialPresentation f)
     (K : DerivedCategory (ModuleCat.{max v u} R)) (i : ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{max v u} p.Poly) i).obj
@@ -72,11 +65,11 @@ noncomputable def derivedExtensionHomologyIso (p : PolynomialPresentation f)
         ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj K) :=
   letI : PreservesFiniteLimits
       (ModuleCat.extendScalars.{u, u, max v u} (MvPolynomial.C : R →+* p.Poly)) :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _ p.flat_C
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v} _ p.flat_C
   (DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso
     (ModuleCat.extendScalars.{u, u, max v u} (MvPolynomial.C : R →+* p.Poly)) i).app K
 
-/-- Vanishing of the `i`-th cohomology is preserved by derived base change along `P`. -/
+/-- If `Hⁱ(K) = 0`, then `Hⁱ(K ⊗_R^L P) = 0`. -/
 private theorem isZero_homology_derivedExtension (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)} {i : ℤ}
     (h : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj K)) :
@@ -86,24 +79,21 @@ private theorem isZero_homology_derivedExtension (p : PolynomialPresentation f)
     (MvPolynomial.C : R →+* p.Poly)).map_isZero h).of_iso
       (p.derivedExtensionHomologyIso.{u, v} K i)
 
-/-- Derived base change along the polynomial algebra of a presentation preserves cohomological
-boundedness below. -/
+/-- If `K` is bounded below, so is `K ⊗_R^L P`. -/
 theorem derivedExtension_isBoundedBelow (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.IsBoundedBelow K) :
-    DerivedCategoryB.IsBoundedBelow (p.derivedExtension.{u, v}.obj K) := by
-  exact hK.imp fun _ h i hi ↦ p.isZero_homology_derivedExtension.{u, v} (h i hi)
+    DerivedCategoryB.IsBoundedBelow (p.derivedExtension.{u, v}.obj K) :=
+  hK.imp fun _ h i hi ↦ p.isZero_homology_derivedExtension.{u, v} (h i hi)
 
-/-- Derived base change along the polynomial algebra of a presentation preserves cohomological
-boundedness above. -/
+/-- If `K` is bounded above, so is `K ⊗_R^L P`. -/
 theorem derivedExtension_isBoundedAbove (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.IsBoundedAbove K) :
-    DerivedCategoryB.IsBoundedAbove (p.derivedExtension.{u, v}.obj K) := by
-  exact hK.imp fun _ h i hi ↦ p.isZero_homology_derivedExtension.{u, v} (h i hi)
+    DerivedCategoryB.IsBoundedAbove (p.derivedExtension.{u, v}.obj K) :=
+  hK.imp fun _ h i hi ↦ p.isZero_homology_derivedExtension.{u, v} (h i hi)
 
-/-- Derived base change along the polynomial algebra of a presentation preserves coherence of
-the cohomology modules: base change of a finite module is finite. -/
+/-- If the cohomology modules of `K` are finite, so are those of `K ⊗_R^L P`. -/
 theorem derivedExtension_derivedCategoryB (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryB
@@ -122,8 +112,7 @@ theorem derivedExtension_derivedCategoryB (p : PolynomialPresentation f)
       ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) i).obj K)
   exact Module.Finite.equiv (p.derivedExtensionHomologyIso.{u, v} K i).symm.toLinearEquiv
 
-/-- Derived base change along the polynomial algebra of a presentation preserves bounded-below
-complexes with coherent cohomology. -/
+/-- If `K` is in `D⁺_Coh(R)`, then `K ⊗_R^L P` is in `D⁺_Coh(P)`. -/
 theorem derivedExtension_derivedCategoryBPlus (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBPlus
@@ -133,8 +122,7 @@ theorem derivedExtension_derivedCategoryBPlus (p : PolynomialPresentation f)
       (p.derivedExtension.{u, v}.obj K) :=
   ⟨p.derivedExtension_isBoundedBelow.{u, v} hK.1, p.derivedExtension_derivedCategoryB.{u, v} hK.2⟩
 
-/-- Derived base change along the polynomial algebra of a presentation preserves bounded-above
-complexes with coherent cohomology. -/
+/-- If `K` is in `D⁻_Coh(R)`, then `K ⊗_R^L P` is in `D⁻_Coh(P)`. -/
 theorem derivedExtension_derivedCategoryBMinus (p : PolynomialPresentation f)
     {K : DerivedCategory (ModuleCat.{max v u} R)}
     (hK : DerivedCategoryB.derivedCategoryBMinus

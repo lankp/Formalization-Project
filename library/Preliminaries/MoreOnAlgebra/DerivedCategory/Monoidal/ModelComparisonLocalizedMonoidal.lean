@@ -2,25 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/ModelComparisonLocalizedMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.DerivedRestrictUnit
+public import Mathlib.CategoryTheory.Localization.Monoidal.Functor
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
 public import Preliminaries.DerivedCategories.DerivedCategory.Monoidal.ModelComparisonMonoidal
-import all Preliminaries.DerivedCategories.DerivedCategory.Monoidal.ModelComparisonMonoidal
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctor
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
 
 /-!
-# The model comparison as a localized monoidal functor
+# The monoidal structures of two models of the derived category
 
-Declarations built on
-`Preliminaries.DerivedCategories.DerivedCategory.Monoidal.ModelComparisonMonoidal`.
+Let two models of the derived category of `A` be given, and a functor `Φ` between them that commutes
+with the localization functors. Then `Φ` is monoidal for the structures `derivedMonoidal`.
 
-## Main results
+## Main definitions
 
-* `modelComparisonLocalized`
-* `modelComparisonLifting`
-* `modelComparisonMonoidal`
+* `CochainComplex.KFlatMonoidal.modelComparisonMonoidal`: the monoidal structure on `Φ`.
+
+## References
+
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -49,14 +57,13 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [MonoidalCategory A]
   (Φ : @DerivedCategory A _ _ h₁ ⥤ @DerivedCategory A _ _ h₂)
   (e : @DerivedCategory.Qh A _ _ h₁ ⋙ Φ ≅ @DerivedCategory.Qh A _ _ h₂)
 
-/-- `Φ`, retyped between the type synonyms carrying the localized monoidal structures of the two
-models. -/
+/-- The functor `Φ` between the synonyms of the two models. It is an abbreviation, since it is `Φ`.
+-/
 abbrev modelComparisonLocalized :
     @DerivedLocalized A _ _ _ _ _ _ _ _ _ _ _ h₁ _ hres ⥤
       @DerivedLocalized A _ _ _ _ _ _ _ _ _ _ _ h₂ _ hres := Φ
 
-/-- The lifting of `Φ` along the K-flat localization of the first model, to the K-flat
-localization of the second. -/
+/-- The functor `Φ` extends the localization functor of the second model. -/
 @[instance_reducible]
 def modelComparisonLifting :
     letI := @kFlatQ_isLocalization A A A _ _ _ _ _ _ (curriedTensor A) _ _ _ h₁ hres
@@ -74,8 +81,8 @@ def modelComparisonLifting :
       (modelComparisonLocalized h₁ h₂ hres Φ) :=
   ⟨Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ e⟩
 
-/-- **A comparison of two models of `D(A)` is monoidal**, for
-`CochainComplex.KFlatMonoidal.derivedMonoidal` at both models. -/
+/-- A functor between two models of the derived category that commutes with the localization
+functors is monoidal. -/
 @[instance_reducible]
 def modelComparisonMonoidal :
     letI := @derivedMonoidal A _ _ _ _ _ _ _ _ _ _ _ h₁ _ hres
@@ -98,5 +105,3 @@ def modelComparisonMonoidal :
     (modelComparisonLocalized h₁ h₂ hres Φ).Monoidal)
 
 end CochainComplex.KFlatMonoidal
-
-end

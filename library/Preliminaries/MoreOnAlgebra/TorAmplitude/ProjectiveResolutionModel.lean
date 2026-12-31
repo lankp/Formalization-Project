@@ -2,24 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/ProjectiveResolutionModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.Projective.Extend
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
 
 /-!
 # The projective-resolution model of the derived tensor product
 
-Let `R` be a commutative ring and `P` a bounded above cochain complex of flat `R`-modules. There
-are two ways of computing `H^i(P ⊗ᴸ_R M)` for an `R`-module `M`: resolve `M` by projectives and
-take the cohomology of `P ⊗ P_M`, which is
-`DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomology`, or evaluate at `P` and `M[0]` a
-derived tensor product certified as in Stacks 0652. This file identifies the two, and with them the
-corresponding two Tor-amplitude predicates.
+Let `P` be a bounded above complex of flat modules over a commutative ring `R`.  The Tor amplitude
+of `P` by projective resolutions of the modules `M` is its Tor amplitude in `D(R)`.
 
 ## Main definitions
 
@@ -38,6 +33,8 @@ corresponding two Tor-amplitude predicates.
 * [Stacks Project, Tag 0DJF](https://stacks.math.columbia.edu/tag/0DJF)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
   CategoryTheory.MonoidalCategory HomologicalComplex
 
@@ -47,12 +44,9 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-set_option backward.isDefEq.respectTransparency false
-
-@[expose] public section
+section
 
 /-! ### Exchanging the two factors of a tensor product of cochain complexes -/
-
 
 variable {R : Type u} [CommRing R]
 
@@ -75,9 +69,7 @@ private noncomputable def derivedTensorHomologyIsoTermwise
       (DCAG.TorAmplitude.Termwise.tensorComplex P M).homology i := by
   have : QuasiIso ((tensorLeft P).map (ProjectiveResolution.of M).π') :=
     quasiIso_tensorLeft_map P hP _
-  have : IsIso (homologyMap ((tensorLeft P).map (ProjectiveResolution.of M).π') i) :=
-    (quasiIsoAt_iff_isIso_homologyMap _ i).1 inferInstance
-  exact asIso (homologyMap ((tensorLeft P).map (ProjectiveResolution.of M).π') i) ≪≫
+  exact isoOfQuasiIsoAt ((tensorLeft P).map (ProjectiveResolution.of M).π') i ≪≫
     (homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) i).mapIso
       (tensorSwapIso P ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) ≪≫
         DCAG.TorAmplitude.FaithfullyFlat.singleTensorLeftMapHomologicalComplexIso M P ≪≫
@@ -87,7 +79,7 @@ private noncomputable def derivedTensorHomologyIsoTermwise
 /-- For a K-flat, bounded above complex `P` of flat `R`-modules, Tor amplitude of `Q P` in
 `[a, b]` for an arbitrary certified derived tensor product (Stacks 0652) is the
 projective-resolution Tor amplitude of `P` in `[a, b]` (Stacks 0DJF). -/
-public theorem hasTorAmplitude_iff_hasTorAmplitude0DJF
+theorem hasTorAmplitude_iff_hasTorAmplitude0DJF
     {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
       DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R)}
     (comparison : ∀ N : ModuleCat.{u} R,
@@ -105,8 +97,8 @@ public theorem hasTorAmplitude_iff_hasTorAmplitude0DJF
     HasTorAmplitude derivedTensor comparison isLeftDerived (DerivedCategory.Q.obj P) a b ↔
       DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude P a b := by
   rw [hasTorAmplitude_iff_termwise_of_flat comparison isLeftDerived P hbounded hflat a b]
-  exact ⟨fun h M i hi => (derivedTensorHomologyIsoTermwise P hKFlat M i).isZero_iff.2 (h M i hi),
-    fun h M i hi => (derivedTensorHomologyIsoTermwise P hKFlat M i).isZero_iff.1 (h M i hi)⟩
+  exact ⟨fun h M i hi ↦ (derivedTensorHomologyIsoTermwise P hKFlat M i).isZero_iff.2 (h M i hi),
+    fun h M i hi ↦ (derivedTensorHomologyIsoTermwise P hKFlat M i).isZero_iff.1 (h M i hi)⟩
 
 end
 

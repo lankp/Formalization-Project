@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/QuasiCompact/LocallySurjectiveTransfer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,21 +14,14 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Quasi-compactness passes along surjections of sheaves of sets
 
-A sheaf of sets `F` on a site is quasi-compact when every surjection `∐_{i ∈ I} G_i ⟶ F` restricts
-to a surjection from the coproduct over a finite subset of `I`. If `φ : F ⟶ G` is a surjection of
-sheaves of sets and `F` is quasi-compact, then `G` is quasi-compact. In particular, if a morphism
-`U ⟶ V` of the site induces a surjection `h_U^# ⟶ h_V^#` of sheafified representables and `h_U^#`
-is quasi-compact, then so is `h_V^#`.
-
 ## Main results
 
-* `CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_iff`: a family of morphisms of sheaves of
-  sets induces a surjection out of the coproduct exactly when every section of the target lies,
-  locally, in the image of a single member of the family.
-* `CategoryTheory.Sheaf.exists_pullback_section`: two sections of `H` and of `F` over `V` with the
-  same image in `G` come from a section of `H ×_G F` over `V`.
-* `CategoryTheory.Sheaf.isQuasiCompact_of_isLocallySurjective`: quasi-compactness of a sheaf of
-  sets passes along a surjection.
+* `CategoryTheory.Sheaf.isLocallySurjective_sigmaDesc_iff`: `∐ G i ⟶ F` is a surjection if and
+  only if every section of `F` is locally in the image of one of the `G i`.
+* `CategoryTheory.Sheaf.exists_pullback_section`: sections of `H` and `F` with the same image in
+  `G` come from a section of `H ×_G F`.
+* `CategoryTheory.Sheaf.isQuasiCompact_of_isLocallySurjective`: if `F ⟶ G` is a surjection and `F`
+  is quasi-compact, then `G` is quasi-compact.
 
 ## References
 
@@ -44,36 +38,34 @@ namespace CategoryTheory.Sheaf
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-! ### Surjections out of a coproduct of sheaves of sets -/
-
-/-- A morphism of sheaves of sets that a surjection factors through is itself a surjection. -/
-public lemma isLocallySurjective_of_fac {F₁ F₂ F₃ : Sheaf J (Type max u v)} {f₁ : F₁ ⟶ F₂}
+/-- If `f₁ ≫ f₂` is a surjection of sheaves of sets, then so is `f₂`. -/
+lemma isLocallySurjective_of_fac {F₁ F₂ F₃ : Sheaf J (Type max u v)} {f₁ : F₁ ⟶ F₂}
     {f₂ : F₂ ⟶ F₃} {f₃ : F₁ ⟶ F₃} (fac : f₁ ≫ f₂ = f₃) [IsLocallySurjective f₃] :
     IsLocallySurjective f₂ := by
   refine Presheaf.isLocallySurjective_of_isLocallySurjective_fac J
     (f₁ := f₁.hom) (f₃ := f₃.hom) ?_
   rw [← ObjectProperty.FullSubcategory.comp_hom, fac]
 
-/-- Precomposing a map out of a coproduct of sheaves of sets with `p` acts componentwise. -/
+/-- The composite of a morphism from a coproduct with `p` is given by the composites of the
+components with `p`. -/
 private theorem sigmaDesc_comp {I : Type max u v} {G : I → Sheaf J (Type max u v)}
     {F F' : Sheaf J (Type max u v)} (g : ∀ i, G i ⟶ F) (p : F ⟶ F') :
     Sigma.desc g ≫ p = Sigma.desc fun i ↦ g i ≫ p :=
   Sigma.hom_ext _ _ fun i ↦ by rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc]
 
-/-- If every member of a family of morphisms of sheaves of sets factors through a common
-`p : F' ⟶ F`, and the family induces a surjection `∐_{i ∈ I} G_i ⟶ F`, then `p` is a surjection. -/
-public lemma isLocallySurjective_of_sigmaDesc_fac {I : Type max u v}
+/-- If all components of a surjection `∐ G i ⟶ F` factor through `p : F' ⟶ F`, then `p` is a
+surjection. -/
+lemma isLocallySurjective_of_sigmaDesc_fac {I : Type max u v}
     {G : I → Sheaf J (Type max u v)} {F F' : Sheaf J (Type max u v)} {f : ∀ i, G i ⟶ F}
     (hf : IsLocallySurjective (Sigma.desc f)) {p : F' ⟶ F} (g : ∀ i, G i ⟶ F')
     (fac : ∀ i, g i ≫ p = f i) :
-    IsLocallySurjective p := by
-  exact isLocallySurjective_of_fac (f₁ := Sigma.desc g) (f₃ := Sigma.desc f)
+    IsLocallySurjective p :=
+  isLocallySurjective_of_fac (f₁ := Sigma.desc g) (f₃ := Sigma.desc f)
     (by simp only [sigmaDesc_comp, fac])
 
-/-- Let `(f_i : G_i ⟶ F)_{i ∈ I}` induce a surjection
-`∐_{i ∈ I} G_i ⟶ F` of sheaves of sets and let `T` be a subpresheaf of `F` containing the image of
-every `f_i`. Then `T` contains every section of `F` locally, i.e. `T^# = ⊤`. -/
-public lemma sheafify_eq_top_of_range_le {I : Type max u v} {G : I → Sheaf J (Type max u v)}
+/-- If a subpresheaf `T` of `F` contains the images of all components of a surjection `∐ G i ⟶ F`,
+then every section of `F` lies locally in `T`. -/
+lemma sheafify_eq_top_of_range_le {I : Type max u v} {G : I → Sheaf J (Type max u v)}
     {F : Sheaf J (Type max u v)} {f : ∀ i, G i ⟶ F}
     (hf : IsLocallySurjective (Sigma.desc f)) (T : Subfunctor F.obj)
     (hT : ∀ i, Subfunctor.range (f i).hom ≤ T) :
@@ -92,9 +84,8 @@ public lemma sheafify_eq_top_of_range_le {I : Type max u v} {G : I → Sheaf J (
     (T.sheafify J).ι).1 inferInstance
   rwa [Subfunctor.range_ι, T.sheafify_sheafify hF] at h
 
-/-- A family `(f_i : G_i ⟶ F)_{i ∈ I}` of morphisms of sheaves
-of sets induces a surjection `∐_{i ∈ I} G_i ⟶ F` if and only if every section of `F` lies, locally,
-in the image of a single `f_i`. -/
+/-- The morphism `∐ G i ⟶ F` given by the `f i` is a surjection if and only if every section of `F`
+lies locally in the image of one `f i`. -/
 @[sga "3 IV 4.4.8" "(v), (vi)"]
 theorem isLocallySurjective_sigmaDesc_iff {I : Type max u v} {G : I → Sheaf J (Type max u v)}
     {F : Sheaf J (Type max u v)} (f : ∀ i, G i ⟶ F) :
@@ -124,11 +115,8 @@ theorem isLocallySurjective_sigmaDesc_iff {I : Type max u v} {G : I → Sheaf J 
     rw [← ht, ← NatTrans.comp_app_apply, ← ObjectProperty.FullSubcategory.comp_hom,
       Sigma.ι_comp_desc]
 
-/-! ### Base change of a surjection along a morphism of sheaves -/
-
-/-- A section `h` of `H`
-and a section `t` of `F` over the same object `V` which have the same image in `G` come from a
-section of `H ×_G F` over `V`. -/
+/-- Sections of `H` and `F` over `V` with the same image in `G` come from a section of `H ×_G F`
+over `V`. -/
 theorem exists_pullback_section {F G H : Sheaf J (Type max u v)} (ψ : H ⟶ G) (φ : F ⟶ G) {V : C}
     (h : H.obj.obj (op V)) (t : F.obj.obj (op V))
     (heq : ψ.hom.app (op V) h = φ.hom.app (op V) t) :
@@ -140,9 +128,7 @@ theorem exists_pullback_section {F G H : Sheaf J (Type max u v)} (ψ : H ⟶ G) 
   · rw [← sectionEquiv_comp, pullback.lift_fst, Equiv.apply_symm_apply]
   · rw [← sectionEquiv_comp, pullback.lift_snd, Equiv.apply_symm_apply]
 
-/-- If a family `(ψ_i : H_i ⟶ G)_{i ∈ I}` of
-morphisms of sheaves of sets induces a surjection, then so does the family of second projections
-`(H_i ×_G F ⟶ F)_{i ∈ I}` obtained by pulling it back along any `φ : F ⟶ G`. -/
+/-- If `∐ H i ⟶ G` is a surjection, then so is `∐ H i ×_G F ⟶ F` for every `φ : F ⟶ G`. -/
 theorem isLocallySurjective_sigmaDesc_pullback_snd {F G : Sheaf J (Type max u v)} (φ : F ⟶ G)
     {I : Type max u v} {H : I → Sheaf J (Type max u v)} (ψ : ∀ i, H i ⟶ G)
     (hψ : IsLocallySurjective (Sigma.desc ψ)) :
@@ -155,9 +141,8 @@ theorem isLocallySurjective_sigmaDesc_pullback_snd {F G : Sheaf J (Type max u v)
   obtain ⟨k, -, hk⟩ := exists_pullback_section (ψ i) φ h (F.obj.map g.op s) heq
   exact ⟨i, k, hk⟩
 
-/-! ### Quasi-compactness along surjections -/
-
-/-- Quasi-compactness of a sheaf of sets passes along a surjection `φ : F ⟶ G`. -/
+/-- If `φ : F ⟶ G` is a surjection of sheaves of sets and `F` is quasi-compact, then `G` is
+quasi-compact. -/
 @[stacks 0GMP "(2)"]
 theorem isQuasiCompact_of_isLocallySurjective {F G : Sheaf J (Type max u v)} (φ : F ⟶ G)
     (hφ : IsLocallySurjective φ) (hF : IsQuasiCompact F) :

@@ -2,37 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/BaseChangeSquareModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Square
 public import Preliminaries.MoreOnAlgebra.BridgeA.Basic
+public import Preliminaries.MoreOnAlgebra.Dualizing.BaseChangeComparison
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsModelComp
 
 /-!
 # The base-change square of models of derived extension of scalars
 
-Let `R → A` and `R → R'` be two ring homomorphisms and let `A' = A ⊗_R R'` be the pushout.  The
-square
-
-```
-  R ---→ A
-  |      |
-  v      v
-  R' --→ A ⊗_R R'
-```
-
-of ring homomorphisms commutes, both composites being the structure map of `A ⊗_R R'` as an
-`R`-algebra.  For *arbitrary* models `Ff`, `baseChangeA`, `baseChangeR`, `Fi` of derived
-extension of scalars along the four edges there is a canonical isomorphism
-
-`Ff ⋙ baseChangeA ≅ baseChangeR ⋙ Fi`
-
-of functors `D(R) ⥤ D(A ⊗_R R')`, together with the equation it satisfies against the two
-composite comparisons to degreewise extension of scalars along `R → A ⊗_R R'`.
-
-Nothing is assumed about the models beyond being total left derived functors of degreewise
-extension of scalars, and Tor independence is not needed.
+For ring maps `R → A` and `R → R'` and any models `Ff`, `baseChangeA`, `baseChangeR`, `Fi` of
+derived extension of scalars along the edges of the pushout square,
+`Ff ⋙ baseChangeA ≅ baseChangeR ⋙ Fi`.
 
 ## Main definitions
 
@@ -43,15 +27,6 @@ extension of scalars, and Tor independence is not needed.
 * `Dualizing.derivedBaseChangeSquareIso_hom_app_comp_comparison`: its characterizing equation.
 * `Dualizing.derivedBaseChangeSquare_hom_ext`: two morphisms into `Ff ⋙ baseChangeA` agree as
   soon as they agree against that composite comparison at every cochain complex.
-
-## Implementation notes
-
-The four rings occupy four independent universes: `R` in `uR`, `A` in `uA`, `R'` in `uR'` and
-`A ⊗_R R'` in `max uA uR'`, with a common module universe `max v uR uA uR'`, the generality of
-`DCAG.DerivedExtensionScalarsModelComp.modelSquareIso`. The composition isomorphisms of
-`DCAG.DerivedExtensionScalarsComp` and of
-`CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp` are available only at
-equal ring universes and only at the chosen models, so neither applies here.
 -/
 
 @[expose] public noncomputable section
@@ -72,14 +47,14 @@ section Square
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
   [Algebra R A] [Algebra R R']
 
-/-- **The top-and-right edge of the base-change square.**  Extending scalars from `R` to `A` and
+/-- The top-and-right edge of the base-change square.  Extending scalars from `R` to `A` and
 then to `A ⊗_R R'` is extending them from `R` to `A ⊗_R R'`. -/
 theorem algebraMap_tensorProduct_comp_left :
     (algebraMap A (TensorProduct R A R')).comp (algebraMap R A) =
       algebraMap R (TensorProduct R A R') :=
   (IsScalarTower.algebraMap_eq R A (TensorProduct R A R')).symm
 
-/-- **The left-and-bottom edge of the base-change square.**  Extending scalars from `R` to `R'`
+/-- The left-and-bottom edge of the base-change square.  Extending scalars from `R` to `R'`
 and then along the inclusion `R' → A ⊗_R R'` is extending them from `R` to `A ⊗_R R'`: the
 inclusion is a homomorphism of `R`-algebras. -/
 theorem algebraMap_tensorProduct_comp_right :
@@ -127,18 +102,8 @@ variable [hf : Ff.IsLeftDerivedFunctor alphaf
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} R') (ComplexShape.up ℤ))]
 
 include hf hA hR hi in
-/-- **The base-change square of models of derived extension of scalars.**  For arbitrary models
-of derived extension of scalars along the four edges of
-
-```
-  R ---→ A
-  |      |
-  v      v
-  R' --→ A ⊗_R R'
-```
-
-the two composites `D(R) ⥤ D(A ⊗_R R')` are canonically isomorphic, both being total left
-derived functors of degreewise extension of scalars along `R → A ⊗_R R'`. -/
+/-- The base-change square of models of derived extension of scalars.  For arbitrary models
+of derived extension of scalars along the four edges of -/
 def derivedBaseChangeSquareIso : Ff ⋙ baseChangeA ≅ baseChangeR ⋙ Fi :=
   @DCAG.DerivedExtensionScalarsModelComp.modelSquareIso.{uR, uA, uRp, v,
       max v uR uA uRp + 1, max v uR uA uRp + 1, max v uR uA uRp + 1}
@@ -150,7 +115,7 @@ def derivedBaseChangeSquareIso : Ff ⋙ baseChangeA ≅ baseChangeR ⋙ Fi :=
     Ff alphaf baseChangeA comparisonA baseChangeR comparisonR Fi alphai hf hA hR hi
 
 include hf hA hR hi in
-/-- **The characterizing equation of the base-change square isomorphism.**  Composing it with
+/-- The characterizing equation of the base-change square isomorphism.  Composing it with
 the composite comparison along `R → R' → A ⊗_R R'` returns the composite comparison along
 `R → A → A ⊗_R R'`, at every cochain complex of `R`-modules. -/
 theorem derivedBaseChangeSquareIso_hom_app_comp_comparison
@@ -183,8 +148,8 @@ theorem derivedBaseChangeSquareIso_hom_app_comp_comparison
     Ff alphaf baseChangeA comparisonA baseChangeR comparisonR Fi alphai hf hA hR hi P
 
 include hf hA in
-/-- **Two morphisms into the top-and-right composite agree as soon as they agree against its
-comparison.**  Two morphisms into `Ff ⋙ baseChangeA` are equal as soon as their composites with
+/-- Two morphisms into the top-and-right composite agree as soon as they agree against its
+comparison.  Two morphisms into `Ff ⋙ baseChangeA` are equal as soon as their composites with
 the composite comparison along `R → A → A ⊗_R R'` agree at every cochain complex. -/
 theorem derivedBaseChangeSquare_hom_ext
     (H : DerivedCategory (ModuleCat.{max v uR uA uRp} R) ⥤
@@ -218,5 +183,3 @@ theorem derivedBaseChangeSquare_hom_ext
 end Square
 
 end Dualizing
-
-end

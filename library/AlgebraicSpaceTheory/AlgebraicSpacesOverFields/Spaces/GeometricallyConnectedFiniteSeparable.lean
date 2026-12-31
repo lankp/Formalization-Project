@@ -2,42 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricallyConnectedFiniteSeparable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Algebraic.Cardinality
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.PointsRelocalized
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralUniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocallyCompactPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FactorThroughOpenSubspace
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GeometricallyConnected
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
+public import Mathlib.RingTheory.Algebraic.Cardinality
+public import Preliminaries.CommutativeAlgebra.GeometricallyConnected
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Varieties.Geometrically.ConnectedAffine
+public import SchemeTheory.Varieties.Geometrically.IrreducibleGaloisAction
 public import SchemeTheory.Varieties.Geometrically.QuasiCompactOpen
 
 /-!
-# Geometric connectedness is tested by finite separable extensions
-
-An algebraic space `X` over a field `k` is geometrically connected exactly when the base change
-`X_{k'}` is connected for every *finite separable* extension `k'/k`.
+# Quasi-compact open subspaces and field-valued points
 
 ## Main results
 
-* `AlgebraicGeometry.Space.FieldValuedPoint.mem_obj_iff_class_mem_range`: a field-valued point
-  lies in an open subspace exactly when the point it represents does.
+* `AlgebraicGeometry.Space.FieldValuedPoint.mem_obj_iff_class_mem_range`: a field-valued point lies
+  in an open subspace if and only if its class does
+* `AlgebraicGeometry.Space.exists_isQuasiCompactSpace_isOpenSubspace_range_subset`: the
+  quasi-compact open subspaces give a basis of the topology of `|F|`
 
 ## References
 
 * [Stacks Project, Tag 0A17](https://stacks.math.columbia.edu/tag/0A17)
-* [Stacks Project, Tag 0A13](https://stacks.math.columbia.edu/tag/0A13)
-* [Stacks Project, Tag 0A15](https://stacks.math.columbia.edu/tag/0A15)
 * [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
-* [Stacks Project, Tag 04NN](https://stacks.math.columbia.edu/tag/04NN)
-* [Stacks Project, Tag 06DN](https://stacks.math.columbia.edu/tag/06DN)
-* [Stacks Project, Tag 0415](https://stacks.math.columbia.edu/tag/0415)
 -/
 
 @[expose] public section
@@ -56,7 +55,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A field-valued point lies in an open subspace exactly when the point it represents does. -/
+/-- A field-valued point of an algebraic space `F` lies in an open subspace `V` if and only if its
+class in `|F|` lies in the image of `|V|`. -/
 theorem FieldValuedPoint.mem_obj_iff_class_mem_range
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (V : Subfunctor F)
     (hV : IsOpenSubspace B S hS V) (p : FieldValuedPoint B S hS F) :
@@ -72,8 +72,8 @@ theorem FieldValuedPoint.mem_obj_iff_class_mem_range
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply] at hval
   exact hval ▸ (yonedaEquiv f).property
 
-/-- Every point of an open subset of the point space of an algebraic space over `S` has a
-quasi-compact open subspace whose point set contains it and is contained in that open subset. -/
+/-- Every point of an open subset `U` of `|F|` lies in the image of `|V|` for a quasi-compact open
+subspace `V` whose image is contained in `U`. -/
 theorem exists_isQuasiCompactSpace_isOpenSubspace_range_subset
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (U : Set (points B S hS F)) (hU : IsOpen U) (x : points B S hS F) (hx : x ∈ U) :
@@ -92,5 +92,3 @@ theorem exists_isQuasiCompactSpace_isOpenSubspace_range_subset
 end OpenSubspace
 
 end AlgebraicGeometry.Space
-
-end

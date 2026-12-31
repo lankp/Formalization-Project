@@ -2,16 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/EffectiveCartier/CodimensionOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.RingTheory.Ideal.UFD
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.Codimension
-public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import SchemeTheory.Divisors.EffectiveCartier.StalkwiseRegular
 
 /-!
@@ -23,9 +19,9 @@ Cartier divisor.
 
 ## Main results
 
-* `AlgebraicGeometry.isEffectiveCartierDivisor_of_codimension_one_of_uniqueFactorizationMonoid`:
-  an integral closed subscheme of codimension one along which the local rings of `X` are unique
-  factorization domains is an effective Cartier divisor.
+* `AlgebraicGeometry.isEffectiveCartierDivisor_of_codimension_one_of_uniqueFactorizationMonoid`: a
+  codimension-one integral closed subscheme is an effective Cartier divisor when the ambient local
+  rings along it are UFDs
 
 ## References
 
@@ -91,89 +87,50 @@ private lemma primeIdealOf_mem_zeroLocus_iff {X : Scheme.{u}} (I : X.IdealSheafD
   rw [U.2.fromSpec_primeIdealOf]
   exact (I.mem_support_iff_of_mem hw).symm
 
-private theorem affineIdeal_eq_genericPrime_of_integral
-    {X : Scheme.{u}} (I : X.IdealSheafData) [IsIntegral I.subscheme]
-    (x : X) (hx : x ∈ I.support) (U : X.affineOpens) (hxU : x ∈ U.1)
+/-- The height of the prime of a point `y` in an affine open is the codimension of the closure of
+`y`. -/
+private lemma height_primeIdealOf_eq_codimension {X : Scheme.{u}} {U : X.Opens}
+    (hU : IsAffineOpen U)
+    {y : X} (hy : y ∈ U) :
+    (hU.primeIdealOf ⟨y, hy⟩).asIdeal.height =
+      codimension (IrreducibleCloseds.closureSingleton y) := by
+  have h : IrreducibleCloseds.closureSingleton y = (irreducibleSetEquivPoints (α := X)).symm y :=
+    IrreducibleCloseds.ext rfl
+  let y' : U.toScheme := ⟨y, hy⟩
+  have h₁ : Order.coheight (hU.isoSpec.hom y') = Order.coheight y' :=
+    coheight_eq_of_isOpenImmersion hU.isoSpec.hom
+  have h₂ : Order.coheight (U.ι y') = Order.coheight y' := coheight_eq_of_isOpenImmersion U.ι
+  rw [codimension_eq_coheight, h, Order.coheight_orderIso]
+  exact (idealHeight_eq_coheight (CommRingCat.of Γ(X, U)) (hU.primeIdealOf ⟨y, hy⟩)).trans
+    (h₁.trans h₂.symm)
+
+/-- Let `I` cut out an integral closed subscheme of codimension one. On an affine open `U` meeting
+it, the ideal of `I` is a prime of height one. -/
+private theorem isPrime_ideal_and_height_eq_one {X : Scheme.{u}} (I : X.IdealSheafData)
+    [IsIntegral I.subscheme] (x : X) (hx : x ∈ I.support) (U : X.affineOpens) (hxU : x ∈ U.1)
     (hcodim : codimension (IrreducibleCloseds.closureSingleton
       (I.subschemeι (_root_.genericPoint I.subscheme))) = 1) :
-    I.ideal U = (U.2.primeIdealOf
-      ⟨I.subschemeι (_root_.genericPoint I.subscheme),
-        genericPoint_mem_of_mem_support I hx hxU⟩).asIdeal ∧
-      (I.ideal U).IsPrime ∧ (I.ideal U).height = 1 := by
-  let η := _root_.genericPoint I.subscheme
-  let y := I.subschemeι η
+    (I.ideal U).IsPrime ∧ (I.ideal U).height = 1 := by
   have hU : IsAffineOpen U.1 := U.2
-  have hyGen : IsGenericPoint y (I.support : Set X) := isGenericPoint_subschemeι_genericPoint I
-  have hyU : y ∈ U.1 := genericPoint_mem_of_mem_support I hx hxU
-  let q := hU.primeIdealOf ⟨y, hyU⟩
-  let V : I.subscheme.Opens := I.subschemeι ⁻¹ᵁ U.1
-  have hηV : η ∈ V := hyU
-  have _ : Nonempty V := ⟨⟨η, hηV⟩⟩
-  have hdomV : IsDomain Γ(I.subscheme, V) := inferInstance
-  let e := (I.subschemeObjIso U).commRingCatIsoToRingEquiv
-  have hdomQ : IsDomain (Γ(X, U) ⧸ I.ideal U) := e.isDomain_iff.mp (by
-    simpa [V] using hdomV)
-  let _ : IsDomain (Γ(X, U) ⧸ I.ideal U) := hdomQ
-  have hIprime : (I.ideal U).IsPrime := (Ideal.Quotient.isDomain_iff_prime (I.ideal U)).mp hdomQ
-  have hgenV : IsGenericPoint ⟨y, hyU⟩ (Subtype.val ⁻¹' (I.support : Set X)) := by
-    rw [isGenericPoint_iff_specializes]
-    intro z
-    rw [subtype_specializes_iff]
-    exact hyGen.specializes_iff_mem
-  let f : U.1 → PrimeSpectrum Γ(X, U) := fun z => hU.primeIdealOf z
-  have hf : Continuous f := by
-    change Continuous (fun z : U.1 => hU.isoSpec.hom z)
-    exact Scheme.Hom.continuous hU.isoSpec.hom
-  have himage : f '' (Subtype.val ⁻¹' (I.support : Set X)) =
-      PrimeSpectrum.zeroLocus (I.ideal U) := by
-    ext z
-    constructor
-    · rintro ⟨⟨w, hwU⟩, hwS, rfl⟩
-      exact (primeIdealOf_mem_zeroLocus_iff I U hwU).mpr hwS
-    · intro hz
-      let zS : Spec Γ(X, U) := z
-      let w := hU.fromSpec zS
-      have hwU : w ∈ U.1 := by
-        have hwR : w ∈ Set.range hU.fromSpec := ⟨zS, rfl⟩
-        rwa [hU.range_fromSpec] at hwR
-      rw [← hU.fromSpec_preimage_zeroLocus] at hz
-      refine ⟨⟨w, hwU⟩, (I.mem_support_iff_of_mem hwU).mpr hz, ?_⟩
-      change hU.isoSpec.hom ⟨w, hwU⟩ = z
-      have hsub : (⟨w, hwU⟩ : U.1.toScheme) = hU.isoSpec.inv zS :=
-        Subtype.ext rfl
-      rw [hsub]
-      change hU.isoSpec.hom (hU.isoSpec.inv zS) = zS
-      simp
-  have hgenQ : IsGenericPoint q (PrimeSpectrum.zeroLocus (I.ideal U)) := by
-    have h := hgenV.image hf
-    rwa [himage, (PrimeSpectrum.isClosed_zeroLocus (I.ideal U : Set Γ(X, U))).closure_eq] at h
-  let q0 : PrimeSpectrum Γ(X, U) := ⟨I.ideal U, hIprime⟩
-  have hgenQ0 : IsGenericPoint q0 (PrimeSpectrum.zeroLocus (I.ideal U)) := by
-    have hid : (I.ideal U : Ideal Γ(X, U)) = PrimeSpectrum.vanishingIdeal ({q0} : Set _) := by
-      rw [PrimeSpectrum.vanishingIdeal_singleton]
-    rw [hid, PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
-    exact isGenericPoint_closure
-  have hq : q = q0 := hgenQ.eq hgenQ0
-  have hIdeal : I.ideal U = q.asIdeal := by
-    simpa [q0] using congrArg PrimeSpectrum.asIdeal hq.symm
-  have hcodim' : Order.coheight (IrreducibleCloseds.closureSingleton y) = 1 := by
-    simpa [codimension_eq_coheight, y] using hcodim
-  have hycodim : Order.coheight y = 1 := by
-    have hEq : (irreducibleSetEquivPoints (α := X)).symm y =
-        IrreducibleCloseds.closureSingleton y := IrreducibleCloseds.ext rfl
-    rw [← hEq, Order.coheight_orderIso (irreducibleSetEquivPoints (α := X)).symm] at hcodim'
-    exact hcodim'
-  let uPoint : U.1.toScheme := ⟨y, hyU⟩
-  have hheightQ : q.asIdeal.height = 1 := by
-    rw [idealHeight_eq_coheight (CommRingCat.of (Γ(X, U))) q]
-    change Order.coheight (hU.isoSpec.hom uPoint) = 1
-    calc
-      Order.coheight (hU.isoSpec.hom uPoint) = Order.coheight uPoint :=
-        coheight_eq_of_isOpenImmersion hU.isoSpec.hom
-      _ = Order.coheight (Scheme.Opens.ι U.1 uPoint) :=
-        (coheight_eq_of_isOpenImmersion (Scheme.Opens.ι U.1) (x := uPoint)).symm
-      _ = 1 := by simpa [uPoint, y] using hycodim
-  exact ⟨hIdeal, hIprime, by simpa [hIdeal] using hheightQ⟩
+  have hyU := genericPoint_mem_of_mem_support I hx hxU
+  have hgen := isGenericPoint_subschemeι_genericPoint I
+  have _ : Nonempty (I.subschemeι ⁻¹ᵁ U.1) := ⟨⟨_, hyU⟩⟩
+  have hprime : (I.ideal U).IsPrime := (Ideal.Quotient.isDomain_iff_prime _).mp
+    ((I.subschemeObjIso U).commRingCatIsoToRingEquiv.isDomain_iff.mp inferInstance)
+  have hIdeal : (hU.primeIdealOf ⟨_, hyU⟩).asIdeal = I.ideal U := by
+    refine le_antisymm ?_ ((primeIdealOf_mem_zeroLocus_iff I U hyU).mpr hgen.mem)
+    let z : PrimeSpectrum Γ(X, U) := ⟨I.ideal U, hprime⟩
+    have hzU : hU.fromSpec z ∈ U.1 :=
+      (Set.ext_iff.1 hU.range_fromSpec _).1 ⟨z, rfl⟩
+    have hz : hU.primeIdealOf ⟨_, hzU⟩ = z :=
+      hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf _)
+    have hzI : hU.fromSpec z ∈ I.support := (primeIdealOf_mem_zeroLocus_iff I U hzU).mp
+      (hz.symm ▸ (PrimeSpectrum.mem_zeroLocus _ _).mpr le_rfl)
+    refine (PrimeSpectrum.le_iff_specializes _ z).mpr
+      (hU.fromSpec.isOpenEmbedding.isInducing.specializes_iff.mp ?_)
+    rw [hU.fromSpec_primeIdealOf]
+    exact hgen.specializes hzI
+  exact ⟨hprime, by rw [← hIdeal, height_primeIdealOf_eq_codimension, hcodim]⟩
 
 /-- A codimension-one integral closed subscheme is an effective Cartier
 divisor when the ambient local rings along it are UFDs. -/
@@ -191,7 +148,7 @@ theorem isEffectiveCartierDivisor_of_codimension_one_of_uniqueFactorizationMonoi
     exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := x) (by simp)
   let U : X.affineOpens := ⟨W, hW⟩
   have hxU : x ∈ U.1 := hxW
-  obtain ⟨-, hprime, hheight⟩ := affineIdeal_eq_genericPrime_of_integral I x hx U hxU hcodim
+  obtain ⟨hprime, hheight⟩ := isPrime_ideal_and_height_eq_one I x hx U hxU hcodim
   have hqx := (primeIdealOf_mem_zeroLocus_iff I U hxU).mpr hx
   exact affine_prime_height_one_gives_stalk_regular I x U hxU (I.ideal U) hprime
     ((PrimeSpectrum.mem_zeroLocus _ _).mp hqx) hheight (hUFD x hx) rfl

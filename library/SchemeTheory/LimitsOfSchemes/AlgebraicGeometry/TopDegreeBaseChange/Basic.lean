@@ -2,51 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
 
 /-!
-# The standing data for base change in top degree
-
-[Stacks, Tag 0EX3] fixes a morphism `f : X ⟶ Y` of quasi-compact quasi-separated schemes and a
-bound `d ≥ 0` above which every quasi-coherent module has vanishing higher direct image, and then
-considers an arbitrary cartesian base-change square along `g : Y' ⟶ Y`. All three conclusions
-(a), (b), (c) of the tag, and Tag 0E7D which invokes them, are statements about that one package
-of data, so it is recorded once here.
+# Base change in top degree: the situation
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChangeSituation`: the morphism, the finiteness
-  hypotheses, the vanishing hypothesis and the cartesian square.
-
-## Implementation notes
-
-The bound is a natural number, which is how the source's hypothesis that it is nonnegative is
-recorded. Quasi-compactness and quasi-separatedness are properties of the underlying topological
-spaces. The higher direct images are
-`CategoryTheory.Functor.rightDerivedPlus` of
-`AlgebraicGeometry.Scheme.Modules.pushforward`, indexed by `ℤ`, so that the vanishing hypothesis
-can be stated for all degrees above `d` without a coercion in the quantifier.
-
-## References
-
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChangeSituation`: a morphism whose higher direct images of
+  quasi-coherent modules vanish above a degree `d`, with a cartesian base-change square.
 -/
 
 @[expose] public section
@@ -62,9 +67,9 @@ noncomputable section
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The standing situation for top-degree base change: a morphism `f : X ⟶ Y` of quasi-compact
-quasi-separated schemes whose higher direct images of quasi-coherent modules vanish above the
-degree `d`, together with a cartesian base-change square. -/
-public structure TopDegreeBaseChangeSituation where
+quasi-separated schemes whose higher direct images of quasi-coherent modules vanish above the degree
+`d`, together with a cartesian base-change square. -/
+structure TopDegreeBaseChangeSituation where
   /-- The source scheme. -/
   X : Scheme.{u}
   /-- The target scheme. -/

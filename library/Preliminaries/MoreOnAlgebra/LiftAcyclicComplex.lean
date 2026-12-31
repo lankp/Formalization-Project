@@ -2,30 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/LiftAcyclicComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import Mathlib.CategoryTheory.ExtremalEpi
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Mathlib.RingTheory.PicardGroup
 
 /-!
 # Lifting bounded above acyclic complexes modulo an ideal
 
-Let `R` be a commutative ring, `I ⊆ R` an ideal, and `𝒫` a class of `R`-modules such that every
-member of `𝒫` is projective, `𝒫` is closed under complementary direct summands, and an
-`R`-linear map between members of `𝒫` is surjective as soon as its reduction modulo `I` is.
-Then every bounded above acyclic complex `E^•` of `R/I`-modules whose terms are of the form
-`P/IP` with `P ∈ 𝒫` lifts to a bounded above acyclic complex `P^•` of `R`-modules with terms in
-`𝒫` and `P^•/IP^• ≅ E^•`.
+Let `I` be an ideal of a commutative ring `R` and `𝒫` a class of projective `R`-modules, closed
+under complementary direct summands, such that a map in `𝒫` is surjective if it is so modulo `I`.  A
+bounded above acyclic complex with terms `P/IP`, `P ∈ 𝒫`, lifts to a bounded above acyclic complex
+with terms in `𝒫`.
 
 ## Main definitions
 
@@ -42,15 +39,6 @@ Then every bounded above acyclic complex `E^•` of `R/I`-modules whose terms ar
   with terms of the form `P/IP`, `P ∈ 𝒫`, lifts to a bounded above acyclic complex with terms
   in `𝒫`.
 
-## Implementation notes
-
-Complexes are `CochainComplex (ModuleCat R) ℤ`; `IM` is `I • (⊤ : Submodule R M)`. "Bounded
-above" is `∃ b, C.IsStrictlyLE b` and "acyclic" is `∀ i, C.ExactAt i`. The class `𝒫` is a
-predicate on `ModuleCat R` that is not assumed to be closed under isomorphism, so the lift is
-built with terms the given modules `M` with `E^i ≅ M/IM`: one first shows that `E^•` is
-contractible, and then lifts the differentials and the contracting homotopy simultaneously by
-descending recursion.
-
 ## References
 
 * [Stacks Project, Tag 0BC9](https://stacks.math.columbia.edu/tag/0BC9)
@@ -58,6 +46,7 @@ descending recursion.
 
 @[expose] public section
 
+-- The terms of the lifted complex are defined by recursion; they agree after unfolding.
 set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory
@@ -163,9 +152,9 @@ theorem isZero_of_isZero_redFunctor_obj {P : ModuleCat.{v} R → Prop}
     (h0 : Limits.IsZero ((redFunctor I).obj M)) : Limits.IsZero M := by
   have hsub0 : Subsingleton ((redFunctor I).obj M) := ModuleCat.isZero_iff_subsingleton.mp h0
   have hsurj : Function.Surjective ((0 : M ⟶ M)).hom :=
-    hP.surjective_of_reduction M M 0 hM hM fun _ => ⟨0, Subsingleton.elim _ _⟩
+    hP.surjective_of_reduction M M 0 hM hM fun _ ↦ ⟨0, Subsingleton.elim _ _⟩
   rw [ModuleCat.isZero_iff_subsingleton]
-  refine ⟨fun a b => ?_⟩
+  refine ⟨fun a b ↦ ?_⟩
   obtain ⟨a', ha'⟩ := hsurj a
   obtain ⟨b', hb'⟩ := hsurj b
   rw [ModuleCat.hom_zero] at ha' hb'
@@ -182,7 +171,7 @@ theorem exists_redFunctor_map_eq {X Y : ModuleCat.{v} R} [CategoryTheory.Project
   refine ⟨Projective.factorThru (qX ≫ gbar) qY, ?_⟩
   ext x
   obtain ⟨m, rfl⟩ := Submodule.mkQ_surjective (I • (⊤ : Submodule R X)) x
-  exact congrArg (fun (φ : X ⟶ (redFunctor I).obj Y) => φ.hom m)
+  exact congrArg (fun (φ : X ⟶ (redFunctor I).obj Y) ↦ φ.hom m)
     (Projective.factorThru_comp (qX ≫ gbar) qY)
 
 /-- The reduction modulo `I` of a zero module is zero. -/
@@ -204,13 +193,13 @@ theorem nonempty_homotopy_id_zero_of_contracting {C : Type*} [Category C] [Pread
     (K : CochainComplex C ℤ) (s : ∀ j, K.X (j + 1) ⟶ K.X j)
     (hs : ∀ j, s j ≫ K.d j (j + 1) + K.d (j + 1) (j + 1 + 1) ≫ s (j + 1) = 𝟙 (K.X (j + 1))) :
     Nonempty (Homotopy (𝟙 K) 0) := by
-  refine ⟨Homotopy.mk (fun i j => if h : i = j + 1 then by subst h; exact s j else 0) ?_ ?_⟩
+  refine ⟨Homotopy.mk (fun i j ↦ if h : i = j + 1 then by subst h; exact s j else 0) ?_ ?_⟩
   · intro i j hij
     simp only [ComplexShape.up_Rel] at hij
     dsimp only
-    rw [dite_eq_right]; omega
+    rw [dite_eq_right]; lia
   · intro i
-    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by lia⟩
     dsimp only [HomologicalComplex.id_f]
     rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel (j + 1) (j + 1 + 1) from by simp),
       prevD_eq _ (show (ComplexShape.up ℤ).Rel j (j + 1) from by simp),
@@ -240,7 +229,7 @@ theorem smul_top_eq_bot_of_hasTermsForm {P : ModuleCat.{v} R → Prop}
 
 /-- A module `A` with `I • (⊤ : Submodule R A) = ⊥` is torsion by the set `I`. -/
 theorem isTorsionBySet_of_smul_top_eq_bot (A : Type v) [AddCommGroup A] [Module R A]
-    (h : (I • (⊤ : Submodule R A)) = ⊥) : Module.IsTorsionBySet R A (I : Set R) := fun x r => by
+    (h : (I • (⊤ : Submodule R A)) = ⊥) : Module.IsTorsionBySet R A (I : Set R) := fun x r ↦ by
   have hmem : (r : R) • (x : A) ∈ (I • (⊤ : Submodule R A)) :=
     Submodule.smul_mem_smul r.2 Submodule.mem_top
   simpa [h] using hmem
@@ -271,14 +260,14 @@ theorem exists_comp_eq_of_hasTermsForm {P : ModuleCat.{v} R → Prop} (hP : Lift
   let pl : (Y : Type v) →ₗ[R ⧸ I] (W : Type v) := LinearMap.extendScalarsOfSurjective hq p.hom
   let ul : (E.X i : Type v) →ₗ[R ⧸ I] (W : Type v) := LinearMap.extendScalarsOfSurjective hq u.hom
   obtain ⟨tl, htl⟩ := Module.projective_lifting_property pl ul hp
-  exact ⟨ModuleCat.ofHom (tl.restrictScalars R), ModuleCat.hom_ext <| LinearMap.ext fun x =>
+  exact ⟨ModuleCat.ofHom (tl.restrictScalars R), ModuleCat.hom_ext <| LinearMap.ext fun x ↦
     LinearMap.congr_fun htl x⟩
 
 /-- If every element of the kernel of `f` is hit by `g`, then `g` lifts to a surjection onto
 the kernel of `f`. -/
 private theorem surjective_kernel_lift_of_forall {X Y Z : ModuleCat.{v} R} (f : X ⟶ Y)
     (g : Z ⟶ X) (hg : g ≫ f = 0) (h : ∀ x, f.hom x = 0 → ∃ a, g.hom a = x) :
-    Function.Surjective (Limits.kernel.lift f g hg).hom := fun z => by
+    Function.Surjective (Limits.kernel.lift f g hg).hom := fun z ↦ by
   obtain ⟨a, ha⟩ := h ((Limits.kernel.ι f).hom z) (by simp)
   exact ⟨a, (ModuleCat.mono_iff_injective (Limits.kernel.ι f)).1 inferInstance
     (by simpa using ha)⟩
@@ -303,6 +292,16 @@ theorem smul_top_eq_bot_of_injective {K M : ModuleCat.{v} R} (f : K ⟶ M)
   have : r • (f.hom x) ∈ (I • (⊤ : Submodule R M)) := Submodule.smul_mem_smul hr trivial
   simpa [hM] using this
 
+/-- The lift composed with the differential is zero. -/
+private theorem lift_comp_d_eq_zero {E : CochainComplex (ModuleCat.{v} R) ℤ} {i : ℤ}
+    {s : ∀ j, E.X (j + 1) ⟶ E.X j}
+    (hkey : s (i + 1) ≫ E.d (i + 1) (i + 1 + 1) =
+      𝟙 (E.X (i + 1 + 1)) - E.d (i + 1 + 1) (i + 1 + 1 + 1) ≫ s (i + 1 + 1)) :
+    (𝟙 (E.X (i + 1)) - E.d (i + 1) (i + 1 + 1) ≫ s (i + 1)) ≫ E.d (i + 1) (i + 1 + 1) = 0 := by
+  rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hkey,
+    Preadditive.comp_sub, Category.comp_id, ← Category.assoc, E.d_comp_d, Limits.zero_comp,
+    sub_zero, sub_self]
+
 /-- The inductive step of `nonempty_homotopy_id_zero_of_smul_top_eq_bot`: a contracting
 homotopy from degree `i + 1` on extends to one from degree `i` on, changing it only in
 degree `i`. -/
@@ -324,15 +323,10 @@ theorem exists_contracting_homotopy_step (E : CochainComplex (ModuleCat.{v} R) �
   let w : E.X (i+1) ⟶ E.X (i+1) := 𝟙 (E.X (i+1)) - E.d (i+1) (i+1+1) ≫ s (i+1)
   have hkey : s (i+1) ≫ E.d (i+1) (i+1+1) = 𝟙 (E.X
       (i+1+1)) - E.d (i+1+1) (i+1+1+1) ≫ s (i+1+1) :=
-    eq_sub_iff_add_eq.2 (hInv (i+1) (by omega))
-  have hwker : w ≫ E.d (i+1) (i+1+1) = 0 := by
-    change (𝟙 (E.X (i+1)) - E.d (i+1) (i+1+1) ≫ s (i+1)) ≫ E.d (i+1) (i+1+1) = 0
-    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hkey,
-      Preadditive.comp_sub, Category.comp_id, ← Category.assoc, E.d_comp_d, Limits.zero_comp,
-      sub_zero, sub_self]
+    eq_sub_iff_add_eq.2 (hInv (i+1) (by lia))
   let K : ModuleCat.{v} R := Limits.kernel (E.d (i+1) (i+1+1))
   let pK : E.X i ⟶ K := Limits.kernel.lift (E.d (i+1) (i+1+1)) (E.d i (i+1)) hddi
-  let wK : E.X (i+1) ⟶ K := Limits.kernel.lift (E.d (i+1) (i+1+1)) w hwker
+  let wK : E.X (i+1) ⟶ K := Limits.kernel.lift (E.d (i+1) (i+1+1)) w (lift_comp_d_eq_zero hkey)
   have hpKsurj : Function.Surjective pK.hom :=
     surjective_kernel_lift_d_of_exactAt E i (hac (i+1)) hddi
   have hKkilled : (I • (⊤ : Submodule R K)) = ⊥ :=
@@ -344,17 +338,17 @@ theorem exists_contracting_homotopy_step (E : CochainComplex (ModuleCat.{v} R) �
       congrArg (· ≫ Limits.kernel.ι (E.d (i+1) (i+1+1))) ht
   let s' : ∀ j, E.X (j+1) ⟶ E.X j := Function.update s i t
   have hs'i : s' i = t := Function.update_self i t s
-  have hs'ne : ∀ j, j ≠ i → s' j = s j := fun j hj => Function.update_of_ne hj t s
-  refine ⟨s', ?_, fun j hj => hs'ne j hj⟩
+  have hs'ne : ∀ j, j ≠ i → s' j = s j := fun j hj ↦ Function.update_of_ne hj t s
+  refine ⟨s', ?_, fun j hj ↦ hs'ne j hj⟩
   intro j hj
   rcases eq_or_lt_of_le hj with hji | hji
   · subst hji
-    rw [hs'i, hs'ne (i+1) (by omega), htw]
+    rw [hs'i, hs'ne (i+1) (by lia), htw]
     change (𝟙 (E.X (i+1)) - E.d (i+1) (i+1+1) ≫ s (i+1)) + E.d (i+1) (i+1+1) ≫ s (i+1) = 𝟙 (E.X
         (i+1))
     abel
-  · rw [hs'ne j (by omega), hs'ne (j+1) (by omega)]
-    exact hInv j (by omega)
+  · rw [hs'ne j (by lia), hs'ne (j+1) (by lia)]
+    exact hInv j (by lia)
 
 /-- A sequence of dependent functions `F n` that changes at stage `n` only at the index `b - n` is
 constant at every index `j` from stage `(b + 1 - j).toNat` on. -/
@@ -362,11 +356,11 @@ theorem stage_stable_of_update_at {X : ℤ → Sort*} (b : ℤ) (F : ℕ → ∀
     (hagree : ∀ (n : ℕ) (j : ℤ), j ≠ b - n → F (n + 1) j = F n j) (j : ℤ) {m : ℕ}
     (hm : (b + 1 - j).toNat ≤ m) : F m j = F (b + 1 - j).toNat j := by
   induction m with
-  | zero => rw [show (b + 1 - j).toNat = 0 by omega]
+  | zero => rw [show (b + 1 - j).toNat = 0 by lia]
   | succ k ih =>
     rcases Nat.lt_or_ge (b + 1 - j).toNat (k + 1) with hlt | hge
-    · exact (hagree k j (by omega)).trans (ih (by omega))
-    · rw [show (b + 1 - j).toNat = k + 1 by omega]
+    · exact (hagree k j (by lia)).trans (ih (by lia))
+    · rw [show (b + 1 - j).toNat = k + 1 by lia]
 
 /-- For a sequence as in `stage_stable_of_update_at`, the value at `j + 1` is already final at the
 stage `(b + 1 - j).toNat` where the index `j` stabilizes. -/
@@ -374,10 +368,10 @@ theorem stage_succ_eq_of_update_at {X : ℤ → Sort*} (b : ℤ) (F : ℕ → �
     (hagree : ∀ (n : ℕ) (j : ℤ), j ≠ b - n → F (n + 1) j = F n j) (j : ℤ) :
     F (b + 1 - j).toNat (j + 1) = F (b + 1 - (j + 1)).toNat (j + 1) := by
   by_cases hjb : j ≤ b
-  · exact stage_stable_of_update_at b F hagree (j + 1) (by omega)
-  · rw [show (b + 1 - j).toNat = 0 by omega, show (b + 1 - (j + 1)).toNat = 0 by omega]
+  · exact stage_stable_of_update_at b F hagree (j + 1) (by lia)
+  · rw [show (b + 1 - j).toNat = 0 by lia, show (b + 1 - (j + 1)).toNat = 0 by lia]
 
-/-- **Descending recursion on `ℤ`.** Let `Q j` relate the values in degrees `j` and `j + 1` of a
+/-- Descending recursion on `ℤ`. Let `Q j` relate the values in degrees `j` and `j + 1` of a
 dependent family. If some family satisfies `Q` in all degrees above `b`, and every family
 satisfying `Q` from degree `i + 1` on can be modified in degree `i` alone so as to satisfy `Q`
 from degree `i` on, then some family satisfies `Q` in every degree. -/
@@ -388,23 +382,23 @@ theorem exists_forall_of_descending_recursion {X : ℤ → Sort*} (Q : ∀ j, X 
     ∃ F : ∀ j, X j, ∀ j, Q j (F j) (F (j + 1)) := by
   classical
   let Bdl : ℕ → Sort _ :=
-    fun n => Σ' F : ∀ j, X j, ∀ j, b + 1 - (n : ℤ) ≤ j → Q j (F j) (F (j + 1))
-  let stepFun : ∀ n : ℕ, Bdl n → Bdl (n + 1) := fun n prev =>
-    let res := hstep (b - (n : ℤ)) prev.1 fun j hj => prev.2 j (by omega)
-    ⟨res.choose, fun j hj => res.choose_spec.1 j (by omega)⟩
-  let coreF : ∀ n, Bdl n := fun n =>
-    Nat.rec (⟨hbase.choose, fun j hj => hbase.choose_spec j (by omega)⟩ : Bdl 0) stepFun n
+    fun n ↦ Σ' F : ∀ j, X j, ∀ j, b + 1 - (n : ℤ) ≤ j → Q j (F j) (F (j + 1))
+  let stepFun : ∀ n : ℕ, Bdl n → Bdl (n + 1) := fun n prev ↦
+    let res := hstep (b - (n : ℤ)) prev.1 fun j hj ↦ prev.2 j (by lia)
+    ⟨res.choose, fun j hj ↦ res.choose_spec.1 j (by lia)⟩
+  let coreF : ∀ n, Bdl n := fun n ↦
+    Nat.rec (⟨hbase.choose, fun j hj ↦ hbase.choose_spec j (by lia)⟩ : Bdl 0) stepFun n
   have hagree : ∀ (n : ℕ) (j : ℤ), j ≠ b - (n : ℤ) → (coreF (n + 1)).1 j = (coreF n).1 j := by
     intro n j hj
-    exact (hstep (b - (n : ℤ)) (coreF n).1 fun k hk =>
-      (coreF n).2 k (by omega)).choose_spec.2 j hj
+    exact (hstep (b - (n : ℤ)) (coreF n).1 fun k hk ↦
+      (coreF n).2 k (by lia)).choose_spec.2 j hj
   have hsucc : ∀ j : ℤ, (coreF (b + 1 - j).toNat).1 (j + 1)
       = (coreF (b + 1 - (j + 1)).toNat).1 (j + 1) :=
-    stage_succ_eq_of_update_at b (fun n => (coreF n).1) hagree
-  refine ⟨fun j => (coreF (b + 1 - j).toNat).1 j, fun j => ?_⟩
+    stage_succ_eq_of_update_at b (fun n ↦ (coreF n).1) hagree
+  refine ⟨fun j ↦ (coreF (b + 1 - j).toNat).1 j, fun j ↦ ?_⟩
   change Q j ((coreF (b + 1 - j).toNat).1 j) ((coreF (b + 1 - (j + 1)).toNat).1 (j + 1))
   rw [← hsucc j]
-  exact (coreF (b + 1 - j).toNat).2 j (by omega)
+  exact (coreF (b + 1 - j).toNat).2 j (by lia)
 
 /-- A bounded above acyclic complex whose terms are annihilated by `I` and have the lifting
 property against surjections between modules annihilated by `I` is contractible: its identity is
@@ -422,11 +416,11 @@ theorem nonempty_homotopy_id_zero_of_smul_top_eq_bot (E : CochainComplex (Module
   obtain ⟨b, hbE⟩ := hbdd
   have hzero : ∀ i, b < i → Limits.IsZero (E.X i) := by
     rwa [CochainComplex.isStrictlyLE_iff] at hbE
-  obtain ⟨s, hs⟩ := exists_forall_of_descending_recursion (X := fun j => E.X (j + 1) ⟶ E.X j)
-    (fun j sj sj' => sj ≫ E.d j (j + 1) + E.d (j + 1) (j + 1 + 1) ≫ sj' = 𝟙 (E.X (j + 1))) b
-    ⟨fun _ => 0, fun j hj => by
+  obtain ⟨s, hs⟩ := exists_forall_of_descending_recursion (X := fun j ↦ E.X (j + 1) ⟶ E.X j)
+    (fun j sj sj' ↦ sj ≫ E.d j (j + 1) + E.d (j + 1) (j + 1 + 1) ≫ sj' = 𝟙 (E.X (j + 1))) b
+    ⟨fun _ ↦ 0, fun j hj ↦ by
       simpa only [Limits.zero_comp, Limits.comp_zero, add_zero] using
-        ((hzero (j + 1) (by omega)).eq_of_src _ _).symm⟩
+        ((hzero (j + 1) (by lia)).eq_of_src _ _).symm⟩
     (exists_contracting_homotopy_step I E hac hkilled hlift)
   exact nonempty_homotopy_id_zero_of_contracting E s hs
 
@@ -452,11 +446,11 @@ theorem exists_preimage_of_apply_eq_zero {P : ModuleCat.{v} R → Prop}
     hP.surjective_of_reduction M M (σ ≫ δ₁ + δ₂ ≫ s) hM hM hΘ
   have hdd' : ∀ a : A, δ₂.hom (δ₁.hom a) = 0 := by
     intro a
-    have := congrArg (fun g => g.hom a) hdd
+    have := congrArg (fun g ↦ g.hom a) hdd
     simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using this
   have hsB' : ∀ x : M, δ₂.hom (s.hom (δ₂.hom x)) = δ₂.hom x := by
     intro x
-    have := congrArg (fun g => g.hom x) hsB
+    have := congrArg (fun g ↦ g.hom x) hsB
     simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using this
   intro z hz
   obtain ⟨m, hm⟩ := hΘsurj z
@@ -535,23 +529,67 @@ theorem LiftInvariant.update (M : ℤ → ModuleCat.{v} R)
     (hRHi : (redFunctor I).map si = h i) :
     LiftInvariant I M g h (Function.update δ i δi) (Function.update s i si) i := by
   obtain ⟨hD, hR, hC, hRH⟩ := hinv
-  have hδne : ∀ j, j ≠ i → Function.update δ i δi j = δ j := fun _ hj =>
+  have hδne : ∀ j, j ≠ i → Function.update δ i δi j = δ j := fun _ hj ↦
     Function.update_of_ne hj _ _
-  have hsne : ∀ j, j ≠ i → Function.update s i si j = s j := fun _ hj =>
+  have hsne : ∀ j, j ≠ i → Function.update s i si j = s j := fun _ hj ↦
     Function.update_of_ne hj _ _
-  refine ⟨fun j hj => ?_, fun j hj => ?_, fun j hj => ?_, fun j hj => ?_⟩ <;>
+  refine ⟨fun j hj ↦ ?_, fun j hj ↦ ?_, fun j hj ↦ ?_, fun j hj ↦ ?_⟩ <;>
     rcases eq_or_lt_of_le hj with rfl | hji
-  · rwa [Function.update_self, hδne (i + 1) (by omega)]
-  · rw [hδne j (by omega), hδne (j + 1) (by omega)]
-    exact hD j (by omega)
+  · rwa [Function.update_self, hδne (i + 1) (by lia)]
+  · rw [hδne j (by lia), hδne (j + 1) (by lia)]
+    exact hD j (by lia)
   · rwa [Function.update_self]
-  · rw [hδne j (by omega)]; exact hR j (by omega)
-  · rwa [Function.update_self, Function.update_self, hδne (i + 1) (by omega),
-      hsne (i + 1) (by omega)]
-  · rw [hsne j (by omega), hδne j (by omega), hδne (j + 1) (by omega), hsne (j + 1) (by omega)]
-    exact hC j (by omega)
+  · rw [hδne j (by lia)]; exact hR j (by lia)
+  · rwa [Function.update_self, Function.update_self, hδne (i + 1) (by lia),
+      hsne (i + 1) (by lia)]
+  · rw [hsne j (by lia), hδne j (by lia), hδne (j + 1) (by lia), hsne (j + 1) (by lia)]
+    exact hC j (by lia)
   · rwa [Function.update_self]
-  · rw [hsne j (by omega)]; exact hRH j (by omega)
+  · rw [hsne j (by lia)]; exact hRH j (by lia)
+
+/-- The differential times the homotopy times the differential is the differential. -/
+private theorem LiftInvariant.d_comp_homotopy_comp_d {M : ℤ → ModuleCat.{v} R} {i : ℤ}
+    {δ : ∀ j, M j ⟶ M (j + 1)} {s : ∀ j, M (j + 1) ⟶ M j}
+    (hD : ∀ (j : ℤ), i + 1 ≤ j → δ j ≫ δ (j + 1) = 0)
+    (hC : ∀ (j : ℤ), i + 1 ≤ j → s j ≫ δ j + δ (j + 1) ≫ s (j + 1) = 𝟙 (M (j + 1))) :
+    δ (i + 1) ≫ s (i + 1) ≫ δ (i + 1) = δ (i + 1) := by
+  have hkey : s (i + 1) ≫ δ (i + 1) = 𝟙 (M (i + 1 + 1)) - δ (i + 1 + 1) ≫ s (i + 1 + 1) :=
+    eq_sub_iff_add_eq.2 (hC (i + 1) (by lia))
+  rw [hkey, Preadditive.comp_sub, Category.comp_id,
+    ← Category.assoc, hD (i + 1) (by lia), Limits.zero_comp, sub_zero]
+
+/-- The differential `g i` lifts to a map whose composite with `δ (i + 1)` vanishes. -/
+private theorem LiftInvariant.exists_d {P : ModuleCat.{v} R → Prop} (hP : LiftingHypotheses I P)
+    {M : ℤ → ModuleCat.{v} R} (hM : ∀ i, P (M i))
+    {g : ∀ i, (redFunctor I).obj (M i) ⟶ (redFunctor I).obj (M (i + 1))}
+    {h : ∀ j, (redFunctor I).obj (M (j + 1)) ⟶ (redFunctor I).obj (M j)}
+    (hgg : ∀ i, g i ≫ g (i + 1) = 0) {i : ℤ} {δ : ∀ j, M j ⟶ M (j + 1)}
+    {s : ∀ j, M (j + 1) ⟶ M j} (hinv : LiftInvariant I M g h δ s (i + 1)) :
+    ∃ δi : M i ⟶ M (i + 1), (redFunctor I).map δi = g i ∧ δi ≫ δ (i + 1) = 0 := by
+  obtain ⟨hD, hR, hC, hRH⟩ := hinv
+  have hproj : ∀ i, Module.Projective R (M i : Type v) := fun i ↦ hP.projective (M i) (hM i)
+  obtain ⟨δtil, hδtil⟩ := exists_redFunctor_map_eq I (X := M i) (Y := M (i + 1)) (g i)
+  refine ⟨δtil ≫ (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1)), ?_, ?_⟩
+  · rw [Functor.map_comp, Functor.map_sub, (redFunctor I).map_id, Functor.map_comp,
+      hR (i + 1) (by lia), hRH (i + 1) (by lia), hδtil, Preadditive.comp_sub, Category.comp_id,
+      ← Category.assoc, hgg i, Limits.zero_comp, sub_zero]
+  · rw [Category.assoc, Preadditive.sub_comp, Category.id_comp, Category.assoc,
+      LiftInvariant.d_comp_homotopy_comp_d hD hC, sub_self, Limits.comp_zero]
+
+/-- If every cycle of `d` is in the image of `δ`, then the projection `𝟙 - d ≫ s` onto the cycles
+factors through `δ`. -/
+private theorem exists_comp_eq_id_sub {X Y Z : ModuleCat.{v} R} [Projective Y] {δ : X ⟶ Y}
+    {d : Y ⟶ Z} {s : Z ⟶ Y} (hδ : δ ≫ d = 0) (hd : d ≫ s ≫ d = d)
+    (hcyc : ∀ z : Y, d.hom z = 0 → ∃ a : X, δ.hom a = z) :
+    ∃ t : Y ⟶ X, t ≫ δ = 𝟙 Y - d ≫ s := by
+  have hw : (𝟙 Y - d ≫ s) ≫ d = 0 := by
+    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hd, sub_self]
+  have : Epi (Limits.kernel.lift d δ hδ) := (ModuleCat.epi_iff_surjective _).2
+    (surjective_kernel_lift_of_forall _ _ hδ hcyc)
+  refine ⟨Projective.factorThru (Limits.kernel.lift d _ hw) (Limits.kernel.lift d δ hδ), ?_⟩
+  have h := congrArg (· ≫ Limits.kernel.ι d)
+    (Projective.factorThru_comp (Limits.kernel.lift d _ hw) (Limits.kernel.lift d δ hδ))
+  simpa only [Category.assoc, Limits.kernel.lift_ι] using h
 
 /-- The inductive step of `exists_lift_families`: the invariant in degree `i + 1` extends to
 degree `i`, changing `δ` and `s` only in degree `i`. -/
@@ -565,67 +603,30 @@ theorem LiftInvariant.step {P : ModuleCat.{v} R → Prop} (hP : LiftingHypothese
     (hinv : LiftInvariant I M g h δ s (i + 1)) :
     ∃ δ' s', LiftInvariant I M g h δ' s' i ∧ (∀ j, j ≠ i → δ' j = δ j) ∧
       (∀ j, j ≠ i → s' j = s j) := by
+  obtain ⟨δi, hRi, hDi⟩ := LiftInvariant.exists_d I hP hM hgg hinv
   obtain ⟨hD, hR, hC, hRH⟩ := hinv
-  have hproj : ∀ i, Module.Projective R (M i : Type v) := fun i => hP.projective (M i) (hM i)
-  obtain ⟨δtil, hδtil⟩ := exists_redFunctor_map_eq I (X := M i) (Y := M (i + 1)) (g i)
-  let δi : M i ⟶ M (i + 1) := δtil ≫ (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1))
-  have hRi : (redFunctor I).map δi = g i := by
-    have h1 : (redFunctor I).map (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1))
-        = 𝟙 _ - g (i + 1) ≫ h (i + 1) := by
-      rw [Functor.map_sub, (redFunctor I).map_id, (redFunctor I).map_comp, hR (i + 1) (by omega),
-        hRH (i + 1) (by omega)]
-    change (redFunctor I).map (δtil ≫ (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1))) = g i
-    rw [(redFunctor I).map_comp, hδtil, h1, Preadditive.comp_sub, Category.comp_id,
-      ← Category.assoc, hgg i, Limits.zero_comp, sub_zero]
-  have hsB : δ (i + 1) ≫ s (i + 1) ≫ δ (i + 1) = δ (i + 1) := by
-    have hkey : s (i + 1) ≫ δ (i + 1) = 𝟙 (M (i + 1 + 1)) - δ (i + 1 + 1) ≫ s (i + 1 + 1) :=
-      eq_sub_iff_add_eq.2 (hC (i + 1) (by omega))
-    rw [hkey, Preadditive.comp_sub, Category.comp_id,
-      ← Category.assoc, hD (i + 1) (by omega), Limits.zero_comp, sub_zero]
-  have hDi : δi ≫ δ (i + 1) = 0 := by
-    change (δtil ≫ (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1))) ≫ δ (i + 1) = 0
-    rw [Category.assoc, Preadditive.sub_comp, Category.id_comp, Category.assoc, hsB, sub_self,
-      Limits.comp_zero]
+  have hproj : ∀ i, Module.Projective R (M i : Type v) := fun i ↦ hP.projective (M i) (hM i)
   obtain ⟨σ, hσ⟩ := exists_redFunctor_map_eq I (X := M (i + 1)) (Y := M i) (h i)
-  let w : M (i + 1) ⟶ M (i + 1) := 𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1)
   have hΘ : Function.Surjective
       ((redFunctor I).map (σ ≫ δi + δ (i + 1) ≫ s (i + 1))).hom := by
     have hredΘ : (redFunctor I).map (σ ≫ δi + δ (i + 1) ≫ s (i + 1))
         = 𝟙 ((redFunctor I).obj (M (i + 1))) := by
       rw [(redFunctor I).map_add, (redFunctor I).map_comp σ δi,
         (redFunctor I).map_comp (δ (i + 1)) (s (i + 1)), hσ, hRi,
-        hR (i + 1) (by omega), hRH (i + 1) (by omega)]
+        hR (i + 1) (by lia), hRH (i + 1) (by lia)]
       exact hredId i
     rw [hredΘ]
-    exact fun y => ⟨y, rfl⟩
-  have hsurjcyc : ∀ z : M (i + 1), (δ (i + 1)).hom z = 0 → ∃ a : M i, δi.hom a = z :=
-    exists_preimage_of_apply_eq_zero I hP (hM (i + 1)) δi (δ (i + 1)) (s (i + 1)) σ hDi hsB hΘ
-  have hwker : w ≫ δ (i + 1) = 0 := by
-    change (𝟙 (M (i + 1)) - δ (i + 1) ≫ s (i + 1)) ≫ δ (i + 1) = 0
-    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hsB, sub_self]
-  let K : ModuleCat.{v} R := Limits.kernel (δ (i + 1))
-  let δK : M i ⟶ K := Limits.kernel.lift (δ (i + 1)) δi hDi
-  have hδKι : δK ≫ Limits.kernel.ι (δ (i + 1)) = δi := Limits.kernel.lift_ι _ _ _
-  let wK : M (i + 1) ⟶ K := Limits.kernel.lift (δ (i + 1)) w hwker
-  have hwKι : wK ≫ Limits.kernel.ι (δ (i + 1)) = w := Limits.kernel.lift_ι _ _ _
-  have hδKepi : Epi δK := (ModuleCat.epi_iff_surjective _).2
-    (surjective_kernel_lift_of_forall _ _ hDi hsurjcyc)
-  let si : M (i + 1) ⟶ M i := Projective.factorThru wK δK
-  have hsiδK : si ≫ δK = wK := Projective.factorThru_comp wK δK
-  have hsiδi : si ≫ δi = w := by
-    rw [← hδKι, ← Category.assoc, hsiδK, hwKι]
-  have hredId' : h i ≫ (redFunctor I).map δi
-      + (redFunctor I).map (δ (i + 1)) ≫ (redFunctor I).map (s (i + 1))
-        = 𝟙 ((redFunctor I).obj (M (i + 1))) := by
-    rw [hRi, hR (i + 1) (by omega), hRH (i + 1) (by omega)]; exact hredId i
-  obtain ⟨c, hcδi, hcRH⟩ :=
-    exists_homotopy_correction I hP (hM (i + 1)) δi (δ (i + 1)) (s (i + 1)) si (h i) hDi hsiδi
-      hredId'
-  have hsicδi : (si + c) ≫ δi = w := by
-    rw [Preadditive.add_comp, hcδi, add_zero, hsiδi]
+    exact fun y ↦ ⟨y, rfl⟩
+  have hd := LiftInvariant.d_comp_homotopy_comp_d hD hC
+  obtain ⟨si, hsi⟩ := exists_comp_eq_id_sub hDi hd
+    (exists_preimage_of_apply_eq_zero I hP (hM (i + 1)) δi (δ (i + 1)) (s (i + 1)) σ hDi hd hΘ)
+  obtain ⟨c, hc, hcRH⟩ :=
+    exists_homotopy_correction I hP (hM (i + 1)) δi (δ (i + 1)) (s (i + 1)) si (h i) hDi hsi (by
+      rw [hRi, hR (i + 1) (by lia), hRH (i + 1) (by lia)]
+      exact hredId i)
   exact ⟨_, _, LiftInvariant.update I M g h i δ s ⟨hD, hR, hC, hRH⟩ δi (si + c) hDi hRi
-    (by rw [hsicδi, sub_add_cancel]) hcRH,
-    fun j hj => Function.update_of_ne hj _ _, fun j hj => Function.update_of_ne hj _ _⟩
+    (by rw [Preadditive.add_comp, hc, add_zero, hsi, sub_add_cancel]) hcRH,
+    fun j hj ↦ Function.update_of_ne hj _ _, fun j hj ↦ Function.update_of_ne hj _ _⟩
 
 /-- Given modules `M i` satisfying `P` and vanishing above `b`, together with families `g` of
 reduced differentials and `h` of reduced contracting homotopies, there are families `δ` and `s`
@@ -645,29 +646,40 @@ theorem exists_lift_families {P : ModuleCat.{v} R → Prop} (hP : LiftingHypothe
       (∀ j, (redFunctor I).map (s j) = h j) := by
   classical
   have hredMzero : ∀ j, b < j → Limits.IsZero ((redFunctor I).obj (M j)) :=
-    fun j hj => isZero_redFunctor_obj I (hzero j hj)
+    fun j hj ↦ isZero_redFunctor_obj I (hzero j hj)
   obtain ⟨F, hF⟩ := exists_forall_of_descending_recursion
-    (X := fun j => (M j ⟶ M (j + 1)) × (M (j + 1) ⟶ M j))
-    (fun j p q => p.1 ≫ q.1 = 0 ∧ (redFunctor I).map p.1 = g j ∧
+    (X := fun j ↦ (M j ⟶ M (j + 1)) × (M (j + 1) ⟶ M j))
+    (fun j p q ↦ p.1 ≫ q.1 = 0 ∧ (redFunctor I).map p.1 = g j ∧
       p.2 ≫ p.1 + q.1 ≫ q.2 = 𝟙 (M (j + 1)) ∧ (redFunctor I).map p.2 = h j) b
     (by
-      refine ⟨fun _ => ⟨0, 0⟩, fun j hj => ⟨by simp, ?_, ?_, ?_⟩⟩
-      · simpa only [Functor.map_zero] using ((hredMzero j (by omega)).eq_of_src _ _).symm
+      refine ⟨fun _ ↦ ⟨0, 0⟩, fun j hj ↦ ⟨by simp, ?_, ?_, ?_⟩⟩
+      · simpa only [Functor.map_zero] using ((hredMzero j (by lia)).eq_of_src _ _).symm
       · simpa only [Limits.zero_comp, Limits.comp_zero, add_zero] using
-          ((hzero (j + 1) (by omega)).eq_of_src _ _).symm
-      · simpa only [Functor.map_zero] using (hredMzero j (by omega)).eq_of_tgt _ _)
-    (fun i F hInv => by
+          ((hzero (j + 1) (by lia)).eq_of_src _ _).symm
+      · simpa only [Functor.map_zero] using (hredMzero j (by lia)).eq_of_tgt _ _)
+    (fun i F hInv ↦ by
       obtain ⟨δ', s', hinv', hδ', hs'⟩ := LiftInvariant.step I hP M hM g h hgg hredId i
-        (fun j => (F j).1) (fun j => (F j).2)
-        ⟨fun j hj => (hInv j hj).1, fun j hj => (hInv j hj).2.1,
-          fun j hj => (hInv j hj).2.2.1, fun j hj => (hInv j hj).2.2.2⟩
-      exact ⟨fun j => (δ' j, s' j), fun j hj => ⟨hinv'.d_comp_d j hj, hinv'.red_d j hj,
+        (fun j ↦ (F j).1) (fun j ↦ (F j).2)
+        ⟨fun j hj ↦ (hInv j hj).1, fun j hj ↦ (hInv j hj).2.1,
+          fun j hj ↦ (hInv j hj).2.2.1, fun j hj ↦ (hInv j hj).2.2.2⟩
+      exact ⟨fun j ↦ (δ' j, s' j), fun j hj ↦ ⟨hinv'.d_comp_d j hj, hinv'.red_d j hj,
         hinv'.homotopy_id j hj, hinv'.red_s j hj⟩,
-        fun j hj => by
+        fun j hj ↦ by
           change (δ' j, s' j) = F j
           rw [hδ' j hj, hs' j hj]⟩)
-  exact ⟨fun j => (F j).1, fun j => (F j).2, fun j => (hF j).1, fun j => (hF j).2.2.1,
-    fun j => (hF j).2.1, fun j => (hF j).2.2.2⟩
+  exact ⟨fun j ↦ (F j).1, fun j ↦ (F j).2, fun j ↦ (hF j).1, fun j ↦ (hF j).2.2.1,
+    fun j ↦ (hF j).2.1, fun j ↦ (hF j).2.2.2⟩
+
+/-- A contracting homotopy at `X₂` is carried by isomorphisms of the three terms to another. -/
+private theorem homotopy_id_conj {C : Type*} [Category C] [Preadditive C] {X₁ X₂ X₃ Y₁ Y₂ Y₃ : C}
+    (e₁ : Y₁ ≅ X₁) (e₂ : Y₂ ≅ X₂) (e₃ : Y₃ ≅ X₃) {d₁ : X₁ ⟶ X₂} {d₂ : X₂ ⟶ X₃} {h₁ : X₂ ⟶ X₁}
+    {h₂ : X₃ ⟶ X₂} (H : h₁ ≫ d₁ + d₂ ≫ h₂ = 𝟙 X₂) :
+    (e₂.hom ≫ h₁ ≫ e₁.inv) ≫ (e₁.hom ≫ d₁ ≫ e₂.inv) +
+      (e₂.hom ≫ d₂ ≫ e₃.inv) ≫ (e₃.hom ≫ h₂ ≫ e₂.inv) = 𝟙 Y₂ := by
+  have h : e₂.hom ≫ (h₁ ≫ d₁ + d₂ ≫ h₂) ≫ e₂.inv = 𝟙 Y₂ := by
+    rw [H, Category.id_comp, Iso.hom_inv_id]
+  simpa only [Category.assoc, Iso.inv_hom_id_assoc, Preadditive.add_comp, Preadditive.comp_add]
+    using h
 
 /-- Let `E` be strictly bounded above by `b`, with identity homotopic to zero and terms of the
 form `M/IM` with `P M`. Then there are modules `M i` satisfying `P` and vanishing above `b`, maps
@@ -688,41 +700,26 @@ theorem exists_lift_bundle {P : ModuleCat.{v} R → Prop} (hP : LiftingHypothese
   classical
   let M : ℤ → ModuleCat.{v} R := hterms.witness
   have hM : ∀ i, P (M i) := hterms.witness_prop
-  let ε : ∀ i, (redFunctor I).obj (M i) ≅ E.X i := fun i => (hterms.witnessIso i).symm
+  let ε : ∀ i, (redFunctor I).obj (M i) ≅ E.X i := fun i ↦ (hterms.witnessIso i).symm
   have hzero : ∀ i, b < i → Limits.IsZero (M i) := by
     intro i hi
     rw [CochainComplex.isStrictlyLE_iff] at hbE
     exact isZero_of_isZero_redFunctor_obj I hP (M i) (hM i) ((hbE i hi).of_iso (ε i))
   let g : ∀ i, (redFunctor I).obj (M i) ⟶ (redFunctor I).obj (M (i + 1)) :=
-    fun i => (ε i).hom ≫ E.d i (i + 1) ≫ (ε (i + 1)).inv
+    fun i ↦ (ε i).hom ≫ E.d i (i + 1) ≫ (ε (i + 1)).inv
   let h : ∀ j, (redFunctor I).obj (M (j + 1)) ⟶ (redFunctor I).obj (M j) :=
-    fun j => (ε (j + 1)).hom ≫ hHE.hom (j + 1) j ≫ (ε j).inv
-  have hgg : ∀ i, g i ≫ g (i + 1) = 0 := by
-    intro i
-    simp only [g, Category.assoc, Iso.inv_hom_id_assoc]
-    rw [← Category.assoc (E.d i (i + 1)), HomologicalComplex.d_comp_d]
-    simp
+    fun j ↦ (ε (j + 1)).hom ≫ hHE.hom (j + 1) j ≫ (ε j).inv
+  have hgg : ∀ i, g i ≫ g (i + 1) = 0 := fun i ↦ by
+    simp only [g, Category.assoc, Iso.inv_hom_id_assoc, HomologicalComplex.d_comp_d_assoc,
+      Limits.zero_comp, Limits.comp_zero]
   have hredId : ∀ j, h j ≫ g j + g (j + 1) ≫ h (j + 1) = 𝟙 ((redFunctor I).obj (M (j + 1))) := by
     intro j
     have hcomm := hHE.comm (j + 1)
     rw [HomologicalComplex.id_f,
       dNext_eq hHE.hom (show (ComplexShape.up ℤ).Rel (j + 1) (j + 1 + 1) from by simp),
       prevD_eq hHE.hom (show (ComplexShape.up ℤ).Rel j (j + 1) from by simp),
-      HomologicalComplex.zero_f, add_zero] at hcomm
-    simp only [g, h, Category.assoc, Iso.inv_hom_id_assoc]
-    have key : hHE.hom (j + 1) j ≫ E.d j (j + 1) ≫ (ε (j + 1)).inv
-        + E.d (j + 1) (j + 1 + 1) ≫ hHE.hom (j + 1 + 1) (j + 1) ≫ (ε (j + 1)).inv
-        = (ε (j + 1)).inv := by
-      rw [← Category.assoc (hHE.hom (j + 1) j), ← Category.assoc (E.d (j + 1) (j + 1 + 1)),
-        ← Preadditive.add_comp, add_comm (hHE.hom (j + 1) j ≫ E.d j (j + 1)),
-        ← hcomm, Category.id_comp]
-    rw [show (ε (j + 1)).hom ≫ hHE.hom (j + 1) j ≫ E.d j (j + 1) ≫ (ε (j + 1)).inv
-          + (ε (j + 1)).hom ≫ E.d (j + 1) (j + 1 + 1) ≫ hHE.hom (j + 1 + 1) (j + 1) ≫ (ε (j +
-              1)).inv
-        = (ε (j + 1)).hom ≫ (hHE.hom (j + 1) j ≫ E.d j (j + 1) ≫ (ε (j + 1)).inv
-          + E.d (j + 1) (j + 1 + 1) ≫ hHE.hom (j + 1 + 1) (j + 1) ≫ (ε (j + 1)).inv)
-        from by rw [Preadditive.comp_add]]
-    rw [key, Iso.hom_inv_id]
+      HomologicalComplex.zero_f, add_zero, add_comm (E.d _ _ ≫ _)] at hcomm
+    exact homotopy_id_conj (ε j) (ε (j + 1)) (ε (j + 1 + 1)) hcomm.symm
   obtain ⟨δ, s, hdd, hC, hRred, _⟩ :=
     exists_lift_families I hP M hM b hzero g h hgg hredId
   refine ⟨M, δ, s, ε, hM, hzero, hdd, hC, ?_⟩
@@ -749,7 +746,7 @@ theorem exists_lift_data {P : ModuleCat.{v} R → Prop} (hP : LiftingHypotheses 
   refine ⟨M, δ, hdd, hPM, hzero, ?_, ?_⟩
   · have hd : ∀ k, (CochainComplex.of M δ hdd).d k (k + 1) = δ k := by
       intro k; apply CochainComplex.of_d
-    refine nonempty_homotopy_id_zero_of_contracting _ s fun j => ?_
+    refine nonempty_homotopy_id_zero_of_contracting _ s fun j ↦ ?_
     rw [hd j, hd (j + 1)]
     exact hC j
   · refine ⟨HomologicalComplex.Hom.isoOfComponents ε ?_⟩
@@ -803,10 +800,11 @@ theorem exists_lift_of_exactAt {P : ModuleCat.{v} R → Prop} (hP : LiftingHypot
     nonempty_homotopy_id_zero_of_hasTermsForm I hP hbdd hac hterms
   obtain ⟨PC, hterm, hb, ⟨H⟩, hiso⟩ :=
     exists_lift_of_homotopy_id_zero I hP hbdd hHE hterms
-  exact ⟨PC, hterm, hb, fun i => exactAt_of_homotopy_id_zero H i, hiso⟩
+  exact ⟨PC, hterm, hb, fun i ↦ exactAt_of_homotopy_id_zero H i, hiso⟩
 
 open scoped ChangeOfRings
 
+/-- Restriction of scalars along `R → R ⧸ I` is full. -/
 private noncomputable instance quotientRestrictFull :
     (ModuleCat.restrictScalars.{max v u, u, u} (Ideal.Quotient.mk I)).Full where
   map_surjective {M N} f := by
@@ -822,12 +820,14 @@ private noncomputable instance quotientRestrictFull :
     ext x
     rfl
 
+/-- The module `M ⊗ R ⧸ I`, regarded over `R`, is the reduction `M ⧸ I M`. -/
 private noncomputable def redCompIso (M : ModuleCat.{max v u} R) :
     (ModuleCat.restrictScalars.{max v u, u, u} (Ideal.Quotient.mk I)).obj
       ((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).obj M) ≅
       (redFunctor I).obj M :=
   LinearEquiv.toModuleIso (TensorProduct.quotTensorEquivQuotSMul M I)
 
+/-- Extension of scalars to `R ⧸ I` followed by restriction is the reduction modulo `I`. -/
 private noncomputable def redCompNatIso :
     (ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)) ⋙
       (ModuleCat.restrictScalars.{max v u, u, u} (Ideal.Quotient.mk I)) ≅
@@ -878,7 +878,7 @@ private lemma extension_surjective_of_reduction_surjective
   exact (ModuleCat.epi_iff_surjective _).mp
     ((epi_comp_iff_of_isIso ((G ⋙ F).map f) (α.app N).hom).mp hcomp)
 
-/-- **Stacks 0BC9**.
+/-- Stacks 0BC9.
 A bounded above acyclic complex of `R/I`-modules with terms of the form `P/IP` has a bounded
 above acyclic lift over `R` with terms satisfying `P`, whose reduction is isomorphic to the given
 complex as a complex of `R/I`-modules. -/
@@ -907,10 +907,10 @@ theorem exists_lift_acyclic_complex
   let GR := G.mapHomologicalComplex (ComplexShape.up ℤ)
   let FR := F.mapHomologicalComplex (ComplexShape.up ℤ)
   let ER : CochainComplex (ModuleCat.{max v u} R) ℤ := FR.obj E
-  have hP : LiftingHypotheses I P := ⟨hPprojective, hPcomplement, fun M N f hM hN hf =>
+  have hP : LiftingHypotheses I P := ⟨hPprojective, hPcomplement, fun M N f hM hN hf ↦
     hPsurjective M N f hM hN (extension_surjective_of_reduction_surjective I f hf)⟩
   have hbddR : ∃ b, ER.IsStrictlyLE b :=
-    hbdd.imp fun b => (E.isStrictlyLE_mapHomologicalComplex_obj_iff F b).2
+    hbdd.imp fun b ↦ (E.isStrictlyLE_mapHomologicalComplex_obj_iff F b).2
   have hacR : ∀ i, ER.ExactAt i := by
     intro i
     rw [HomologicalComplex.exactAt_iff]

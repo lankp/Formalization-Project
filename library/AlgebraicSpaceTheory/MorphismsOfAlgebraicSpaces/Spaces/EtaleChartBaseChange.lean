@@ -2,114 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleChartBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
+public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
 
 /-!
-# Base change of an every-étale-chart property of morphisms of algebraic spaces
+# Base change of étale-local properties of morphisms of algebraic spaces
 
-A property of morphisms of algebraic spaces over `S` of the form
-`AlgebraicGeometry.Space.HoldsOnEveryEtaleChart` — condition (1) of Stacks 03MJ, the shape
-taken by local finite type, local quasi-finiteness, flatness and smoothness — is stable under
-base change. This file proves that in two strengths, which are useful in different places.
-
-The cheap half asks nothing of the property but restricts the *base* of the base change: if
-the morphism one base-changes along is étale after every representable base change, then an
-étale chart of the base-changed source composes with the base-changed morphism to an étale
-chart of the original source, and an étale chart of the new target composes to an étale chart
-of the old one, so a chart square for the base change is literally a chart square for the
-original morphism. Nothing of Stacks 03MJ is needed. That covers every use made of base change
-in a Zariski- or étale-localisation argument, where the base of the base change is an open
-immersion or an étale chart.
-
-The full half is Stacks 0AMM: for a property of morphisms of schemes which is étale local on
-the source and target (Stacks 04QZ) and stable under base change, the induced property of
-morphisms of algebraic spaces is stable under base change along an *arbitrary* morphism. This
-is the route the general tags take — Stacks 03XH for local finite type, 03XL for local
-quasi-finiteness, 03MO for flatness and 03ZE for smoothness — and it goes through the
-equivalence of conditions (1) and (2) of Stacks 03MJ.
-
-## Main definitions
-
-There are no new definitions.
+A property of morphisms of schemes which is étale local on the source and target and stable under
+base change induces a property of morphisms of algebraic spaces with the same stability. Along
+morphisms which are étale after every representable base change, no locality is needed.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_of_isPullback` is the relatively-étale base
-  change statement for an arbitrary property of scheme morphisms, and
-  `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_pullback_fst` is its form for the canonical
-  pullback.
-* `AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isPullback`,
-  `AlgebraicGeometry.Space.isLocallyQuasiFinite_of_isPullback` and
-  `AlgebraicGeometry.Space.isFlat_of_isPullback` are the three instances of it which the
-  localisation arguments use.
-* `AlgebraicGeometry.Space.presheaf_etale_of_isOpenImmersion` supplies the hypothesis for
-  an open immersion, which is the case a Zariski localisation produces.
-* `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_isStableUnderBaseChange`: **Stacks 0AMM**,
-  base change along an arbitrary morphism for an étale-local, base-change stable property.
-* `AlgebraicGeometry.Space.isSmooth_isStableUnderBaseChange_of_isEtaleLocal`: the
-  specialisation to smoothness, Stacks 03ZE *conditional on* étale locality of smoothness of
-  morphisms of schemes.
-* `AlgebraicGeometry.Space.isSmooth_isStableUnderBaseChange_of_isLocalAtSource`: the same,
-  conditional only on smoothness of morphisms of schemes being local on the source for the
-  étale topology.
-
-## Implementation notes
-
-In the relatively-étale half the hypothesis on the base of the base change is the relative
-property `CategoryTheory.MorphismProperty.presheaf` of étaleness rather than
-`AlgebraicGeometry.Space.IsEtale`, for two reasons. It is the weaker of the two to assume
-in the presence of a representable source — `AlgebraicGeometry.Space.IsEtale` is recovered
-from it by `AlgebraicGeometry.Space.isEtale_of_presheaf_etale` and conversely by
-`AlgebraicGeometry.Space.presheaf_etale_of_isEtale` — and it is the form that is stable
-under base change and composition, which is exactly what the argument consumes. The two
-closure properties come from `CategoryTheory.MorphismProperty.relative`:
-`AlgebraicGeometry.Space.presheaf_of_isPullback` for base change and
-`AlgebraicGeometry.Space.isMultiplicative_presheaf_etale` for composition, the latter
-assembled by hand where it is proved because synthesis does not find it. No algebraicity
-hypothesis appears in that half: the statement is about chart squares of presheaves and the
-argument never forms an atlas.
-
-Stacks 0AMM is stated as a `CategoryTheory.MorphismProperty.IsStableUnderBaseChange` on the
-category of algebraic spaces over `S`, so it applies to an arbitrary cartesian square rather
-than to a chosen fibre product; the chosen fibre product of Stacks 02X2 is used inside the
-proof only to name one, and the given square is compared to it by
-`CategoryTheory.IsPullback.isoIsPullback`. Its proof is the one Stacks 0AMM points to. Given a
-cartesian square with `g' : Y' ⟶ X` the base change of `g : Y ⟶ Z` along `f : X ⟶ Z`, choose a
-surjective étale scheme atlas `b` of `Z` and lift it through `g` to a surjective étale atlas
-`a` of `Y` (Stacks 02X1); the square over `h : U ⟶ V` that this produces carries `P`, by the
-hypothesis on `g`. Choose also an atlas `d` of `X`. Pulling `b` back along `d ≫ f` and then `h`
-back along that gives a single commuting square of étale charts of `g'` whose chart of the
-source is surjective — the chart being assembled by the universal property of the two fibre
-products involved — and whose underlying morphism of schemes is a base change of `h`, hence
-has `P`. Stacks 03MJ then upgrades that one surjective square to every square.
-
-`AlgebraicGeometry.Space.isSmooth_isStableUnderBaseChange_of_isEtaleLocal` is **not** tagged
-`03ZE`, because it carries a hypothesis that Stacks 03ZE does not: that smoothness of morphisms
-of schemes is étale local on the source and target, which is Stacks 04R3 for smoothness and is
-not available. Supplying that one term turns this into 03ZE with no further work; it is the
-only input the Stacks 03MJ to 0AMM to 03ZE chain still lacks.
+* `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_of_isPullback`: base change along a representable
+  étale morphism.
+* `AlgebraicGeometry.Space.holdsOnEveryEtaleChart_isStableUnderBaseChange`: base change along an
+  arbitrary morphism.
+* `AlgebraicGeometry.Space.isEtale_of_isOpenImmersion`: an open immersion is étale.
 
 ## References
 
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
+* [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
 * [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
-* [Stacks Project, Tag 03XH](https://stacks.math.columbia.edu/tag/03XH)
-* [Stacks Project, Tag 03XL](https://stacks.math.columbia.edu/tag/03XL)
-* [Stacks Project, Tag 03ZE](https://stacks.math.columbia.edu/tag/03ZE)
-* [Stacks Project, Tag 04QZ](https://stacks.math.columbia.edu/tag/04QZ)
 * [Stacks Project, Tag 0AMM](https://stacks.math.columbia.edu/tag/0AMM)
 -/
 
@@ -125,8 +51,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Open immersions are relatively étale -/
 
-/-- A morphism of the big fppf category over `S` whose underlying morphism of schemes is an
-open immersion is étale: an open immersion of schemes is étale. -/
+/-- Morphisms of the site whose underlying morphism of schemes is an open immersion are étale. -/
 theorem inverseImage_isOpenImmersion_le_inverseImage_etale :
     MorphismProperty.inverseImage
         (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
@@ -138,8 +63,8 @@ theorem inverseImage_isOpenImmersion_le_inverseImage_etale :
   have : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i) := hi
   exact inferInstanceAs (AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map i))
 
-/-- An open immersion of algebraic spaces over `S` in the sense of Stacks 02YU is étale
-after every representable base change. -/
+/-- An open immersion of algebraic spaces over `S` is étale after every representable base change.
+-/
 theorem presheaf_etale_of_isOpenImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
     (hf : IsOpenImmersion B S hS f) :
     (MorphismProperty.inverseImage
@@ -148,21 +73,16 @@ theorem presheaf_etale_of_isOpenImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   MorphismProperty.relative_monotone
     (inverseImage_isOpenImmersion_le_inverseImage_etale B S hS) _ hf
 
-/-- An open immersion of algebraic spaces over `S`, in the sense of Stacks 02YU part (1), is
-étale: an open immersion of schemes is étale, so every representable base change of an open
-immersion of presheaves is étale, which is the étale-chart definition of étaleness. -/
+/-- An open immersion of algebraic spaces over `S` is étale. -/
 theorem isEtale_of_isOpenImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
     (hf : IsOpenImmersion B S hS f) : IsEtale B S hS f :=
   isEtale_of_presheaf_etale B S hS (presheaf_etale_of_isOpenImmersion B S hS hf)
 
 /-! ### Base change of condition (1) of Stacks 03MJ along a relatively étale morphism -/
 
-/-- A property of scheme morphisms which holds on every étale chart of `f : X ⟶ Y` holds on
-every étale chart of the base change of `f` along a morphism `g : Z ⟶ Y` which is étale
-after every representable base change.
-
-The square is the one with `p` over `f` and `q` over `g`, so `p : W ⟶ Z` is the base change
-of `f` and `q : W ⟶ X` is the base change of `g`. -/
+/-- A property of morphisms of schemes which holds on every étale chart of `f : X ⟶ Y` holds on
+every étale chart of its base change along a morphism `g : Z ⟶ Y` which is étale after every
+representable base change. -/
 theorem holdsOnEveryEtaleChart_of_isPullback {P : MorphismProperty Scheme.{u}}
     {W X Z Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {p : W ⟶ Z} {q : W ⟶ X} {g : Z ⟶ Y} {f : X ⟶ Y}
@@ -180,14 +100,8 @@ theorem holdsOnEveryEtaleChart_of_isPullback {P : MorphismProperty Scheme.{u}}
     (MorphismProperty.comp_mem _ b g hb hg) ?_
   rw [← Category.assoc, hcomm, Category.assoc, sq.w, Category.assoc]
 
-/-! ### The three properties of this shape -/
-
-/-- **Stacks 03MO for a relatively étale base change.** The base change of a flat morphism
-of algebraic spaces over `S` along a morphism which is étale after every representable base
-change is flat.
-
-This is weaker than the tag, which allows an arbitrary morphism of algebraic spaces as the
-base of the base change. -/
+/-- The base change of a flat morphism of algebraic spaces over `S` along a morphism which is étale
+after every representable base change is flat. The general case is [Stacks, Tag 03MO]. -/
 theorem isFlat_of_isPullback
     {W X Z Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {p : W ⟶ Z} {q : W ⟶ X} {g : Z ⟶ Y} {f : X ⟶ Y}
@@ -201,134 +115,73 @@ theorem isFlat_of_isPullback
 
 /-! ### Base change along an arbitrary morphism, for an étale-local property -/
 
-/-- A property of morphisms of schemes which is étale local on the source and
-target and stable under base change induces a base-change stable property of morphisms of
-algebraic spaces over `S`, namely the condition that it hold on every commuting square of etale
-charts. -/
+/-- In a category with fibre products let `W = X ×[Z] Y` be a fibre product, and let `H` be the
+fibre product over `Z` of `a : U ⟶ Y` and `d : D ⟶ X`. The induced morphism `H ⟶ W` has every
+property of `a` and `d` which is stable under base change and composition. -/
+private theorem exists_comp_eq_of_isPullback {C : Type*} [Category* C] [HasPullbacks C]
+    {W X Y Z U D H : C} {p : W ⟶ Y} {q : W ⟶ X} {g : Y ⟶ Z} {f : X ⟶ Z} (sq : IsPullback p q g f)
+    {a : U ⟶ Y} {d : D ⟶ X} {r : H ⟶ U} {s : H ⟶ D} (sqH : IsPullback r s (a ≫ g) (d ≫ f)) :
+    ∃ c : H ⟶ W, c ≫ q = s ≫ d ∧ ∀ Q : MorphismProperty C,
+      Q.IsStableUnderBaseChange → Q.IsStableUnderComposition → Q a → Q d → Q c := by
+  have hJ : IsPullback (pullback.fst q d) (pullback.snd q d) q d := IsPullback.of_hasPullback q d
+  have hJY : IsPullback (pullback.fst q d ≫ p) (pullback.snd q d) g (d ≫ f) := hJ.paste_horiz sq
+  let j : H ⟶ pullback q d := hJY.lift (r ≫ a) s (by simpa only [Category.assoc] using sqH.w)
+  have hj : j ≫ pullback.snd q d = s := hJY.lift_snd _ _ _
+  have hHJ : IsPullback r j a (pullback.fst q d ≫ p) := by simpa [j] using sqH.of_bot' hJY
+  refine ⟨j ≫ pullback.fst q d, ?_, fun Q _ _ ha hd ↦ MorphismProperty.comp_mem Q _ _
+    (MorphismProperty.of_isPullback hHJ ha) (MorphismProperty.of_isPullback hJ.flip hd)⟩
+  rw [Category.assoc, pullback.condition, reassoc_of% hj]
+
+/-- The property of morphisms of presheaves given by a property of schemes stable under base change
+and composition is stable under both. -/
+private theorem isStableUnder_presheaf (P : MorphismProperty Scheme.{u})
+    (hb : P.IsStableUnderBaseChange) (hc : P.IsStableUnderComposition) :
+    (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderBaseChange ∧
+      (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderComposition :=
+  have := inverseImage_isStableUnderBaseChange B S hS hb
+  have := inverseImage_isStableUnderComposition B S hS hc
+  ⟨MorphismProperty.relative_isStableUnderBaseChange _,
+    MorphismProperty.relative_isStableUnderComposition _⟩
+
+/-- **Stacks 0AMM.** Let `P` be a property of morphisms of schemes which is étale local on the
+source and target and stable under base change. Then the property of morphisms of algebraic spaces
+over `S` that `P` holds on every étale chart is stable under base change. -/
 @[stacks 0AMM]
 theorem holdsOnEveryEtaleChart_isStableUnderBaseChange
     (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P)
     [P.IsStableUnderBaseChange] :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
         HoldsOnEveryEtaleChart B S hS P f.hom) := by
-  refine ⟨?_⟩
-  intro X Y Y' Z f g f' g' sq hf
+  refine ⟨fun {X Y Y' Z f g f' g'} sq hf ↦ ?_⟩
   let T := BigFppfOver.toScheme B S hS
-  let QEtale : MorphismProperty (BigFppfOver B S hS) :=
-    MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) T
-  let QSurjective : MorphismProperty (BigFppfOver B S hS) :=
-    MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u}) T
-  let E := QEtale.presheaf
-  let R := QSurjective.presheaf
-  have : QEtale.IsStableUnderBaseChange :=
-    inverseImage_isStableUnderBaseChange B S hS
-      AlgebraicGeometry.Etale.etale_isStableUnderBaseChange
-  have : QSurjective.IsStableUnderBaseChange :=
-    inverseImage_isStableUnderBaseChange B S hS inferInstance
-  have : QEtale.IsStableUnderComposition :=
-    inverseImage_isStableUnderComposition B S hS etale_isStableUnderComposition.{u}
-  have : QSurjective.IsStableUnderComposition :=
-    inverseImage_isStableUnderComposition B S hS surjective_isStableUnderComposition.{u}
-  have : E.IsStableUnderBaseChange := MorphismProperty.relative_isStableUnderBaseChange QEtale
-  have : R.IsStableUnderBaseChange := MorphismProperty.relative_isStableUnderBaseChange QSurjective
-  have : E.IsStableUnderComposition := MorphismProperty.relative_isStableUnderComposition QEtale
-  have : R.IsStableUnderComposition :=
-    MorphismProperty.relative_isStableUnderComposition QSurjective
+  obtain ⟨hEb, hEc⟩ := isStableUnder_presheaf B S hS (@AlgebraicGeometry.Etale.{u})
+    AlgebraicGeometry.Etale.etale_isStableUnderBaseChange etale_isStableUnderComposition.{u}
+  obtain ⟨hRb, hRc⟩ := isStableUnder_presheaf B S hS (@AlgebraicGeometry.Surjective.{u})
+    inferInstance surjective_isStableUnderComposition.{u}
   obtain ⟨V, b, hbSurj, hbEtale⟩ := Z.property.exists_atlas
   obtain ⟨U, a, h, hab, haSurj, haEtale⟩ :=
     exists_surjective_etale_presentation_lift B S hS Y.property Z.property g.hom V b
       hbSurj hbEtale
-  have hPchart : P (T.map h) := hf U V a b h haEtale hbEtale hab.symm
   obtain ⟨D, d, hdSurj, hdEtale⟩ := X.property.exists_atlas
-  let rObj := hbEtale.rep.pullback (d ≫ f.hom)
-  let rV : rObj ⟶ V := hbEtale.rep.fst' (d ≫ f.hom)
-  let rD : rObj ⟶ D := hbEtale.rep.snd (d ≫ f.hom)
-  have hrD_etale : AlgebraicGeometry.Etale (T.map rD) :=
-    hbEtale.property (d ≫ f.hom) (yoneda.map rV) rD
-      (hbEtale.rep.isPullback' (d ≫ f.hom))
-  let H := Limits.pullback h rV
-  let hU : H ⟶ U := Limits.pullback.fst h rV
-  let hR : H ⟶ rObj := Limits.pullback.snd h rV
-  have hpbH : IsPullback (yoneda.map hU) (yoneda.map hR) (yoneda.map h) (yoneda.map rV) :=
-    (IsPullback.of_hasPullback h rV).map yoneda
+  let rV := hbEtale.rep.fst' (d ≫ f.hom)
+  let rD := hbEtale.rep.snd (d ≫ f.hom)
   have hpbR : IsPullback (yoneda.map rV) (yoneda.map rD) b (d ≫ f.hom) :=
     hbEtale.rep.isPullback' (d ≫ f.hom)
-  have hpbOuter : IsPullback (yoneda.map hU)
-      (yoneda.map (hR ≫ rD)) (a ≫ g.hom) (d ≫ f.hom) := by
-    simpa only [Functor.map_comp, ← hab] using hpbH.paste_vert hpbR
-  let Yc := AlgebraicSpaces.fiberProduct B S hS f g
-  let fC : Yc ⟶ Y := ObjectProperty.homMk (Limits.pullback.snd f.hom g.hom)
-  let gC : Yc ⟶ X := ObjectProperty.homMk (Limits.pullback.fst f.hom g.hom)
-  have hsq : IsPullback fC.hom gC.hom g.hom f.hom :=
-    (IsPullback.of_hasPullback f.hom g.hom).flip
-  have hpbC : IsPullback fC gC g f := (AlgebraicSpaces.isPullback_fiberProduct B S hS f g).flip
-  let e : Y' ≅ Yc := sq.isoIsPullback _ _ hpbC
-  have he : e.hom ≫ gC = g' := sq.isoIsPullback_hom_snd _ _ hpbC
-  let J := Limits.pullback gC.hom d
-  let jYc := Limits.pullback.fst gC.hom d
-  let jD := Limits.pullback.snd gC.hom d
-  have hpbJ : IsPullback jYc jD gC.hom d := IsPullback.of_hasPullback gC.hom d
-  have hpbJY : IsPullback (jYc ≫ fC.hom) jD g.hom (d ≫ f.hom) := hpbJ.paste_horiz hsq
-  let j : yoneda.obj H ⟶ J := hpbJY.lift (yoneda.map hU ≫ a)
-    (yoneda.map (hR ≫ rD)) (by simpa only [Category.assoc] using hpbOuter.w)
-  have hpbHJ : IsPullback (yoneda.map hU) j a (jYc ≫ fC.hom) := by
-    simpa [j] using hpbOuter.of_bot' hpbJY
-  have hbEtale' : E (yoneda.map rD ≫ d) :=
-    MorphismProperty.comp_mem E _ _ (MorphismProperty.relative_map (F := yoneda) hrD_etale) hdEtale
-  have hPbase : P (T.map hR) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      ((IsPullback.of_hasPullback h rV).map T) hPchart
-  let c : yoneda.obj H ⟶ Y'.obj := (j ≫ jYc) ≫ e.inv.hom
-  have hchart : ∀ Q : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u),
-      Q.IsStableUnderBaseChange → Q.IsStableUnderComposition → Q a → Q d → Q c :=
-    fun Q _ _ ha hd => MorphismProperty.RespectsIso.postcomp Q e.inv.hom (j ≫ jYc)
-      (MorphismProperty.comp_mem Q j jYc
-        (MorphismProperty.IsStableUnderBaseChange.of_isPullback hpbHJ ha)
-        (MorphismProperty.IsStableUnderBaseChange.of_isPullback hpbJ.flip hd))
-  have hc' : E c := hchart E inferInstance inferInstance haEtale hdEtale
-  have hs' : R c := hchart R inferInstance inferInstance haSurj hdSurj
-  have heInvHom : e.inv.hom ≫ g'.hom = gC.hom := by
-    rw [← he]
-    simp
-  have hcomm : c ≫ g'.hom = yoneda.map hR ≫ (yoneda.map rD ≫ d) := by
-    rw [Category.assoc, heInvHom, Category.assoc, hpbJ.w,
-      reassoc_of% (hpbJY.lift_snd _ _ _ : j ≫ jD = _)]
-    simp only [Functor.map_comp, Category.assoc]
-  exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS P hP Y'.property X.property
-    g'.hom).mpr ⟨H, rObj, c, yoneda.map rD ≫ d, hR, hc', hbEtale', hs', hcomm.symm, hPbase⟩
-
-/-- The specialisation of Stacks 0AMM to smoothness: granted that smoothness of morphisms of
-schemes is étale local on the source and target, smoothness of morphisms of algebraic spaces
-over `S` is stable under base change.
-
-This is Stacks 03ZE together with its one missing input. The hypothesis is Stacks 04R3 for
-smoothness; smoothness of morphisms of schemes is already stable under base change in Mathlib,
-so that is all that is needed. -/
-theorem isSmooth_isStableUnderBaseChange_of_isEtaleLocal
-    (hP : IsEtaleLocalOnSourceAndTarget (@AlgebraicGeometry.Smooth.{u})) :
-    MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsSmooth B S hS f.hom) :=
-  holdsOnEveryEtaleChart_isStableUnderBaseChange B S hS
-    (@AlgebraicGeometry.Smooth.{u} : MorphismProperty Scheme.{u}) hP
-
-/-- Stacks 03ZE reduced to a single statement about morphisms of *schemes*: if smoothness of
-morphisms of schemes is local on the source for the étale topology, then smoothness of
-morphisms of algebraic spaces over `S` is stable under base change.
-
-Everything between the two is supplied here: Stacks 04R3 for smoothness follows from the
-hypothesis by `AlgebraicGeometry.smooth_isEtaleLocalOnSourceAndTarget`,
-bypassing Stacks 04R2, and Stacks 03MJ and 0AMM carry it to algebraic spaces. The hypothesis
-is Stacks 036U restricted to étale coverings; it is the only input the chain lacks. -/
-theorem isSmooth_isStableUnderBaseChange_of_isLocalAtSource
-    (hsrc : MorphismProperty.IsLocalAtSource
-      (@AlgebraicGeometry.Smooth.{u}) Scheme.etalePrecoverage) :
-    MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsSmooth B S hS f.hom) :=
-  isSmooth_isStableUnderBaseChange_of_isEtaleLocal B S hS
-    (let := hsrc; smooth_isEtaleLocalOnSourceAndTarget)
+  have hpbH : IsPullback (yoneda.map (pullback.fst h rV)) (yoneda.map (pullback.snd h rV ≫ rD))
+      (a ≫ g.hom) (d ≫ f.hom) := by
+    simpa only [Functor.map_comp, ← hab] using
+      ((IsPullback.of_hasPullback h rV).map yoneda).paste_vert hpbR
+  obtain ⟨c, hc, hQ⟩ :=
+    exists_comp_eq_of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq) hpbH
+  have hrD := hEb.of_isPullback hpbR hbEtale
+  have hPbase : P (T.map (pullback.snd h rV)) :=
+    MorphismProperty.of_isPullback ((IsPullback.of_hasPullback h rV).map T)
+      (hf U V a b h haEtale hbEtale hab.symm)
+  exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS P hP Y'.property X.property g'.hom).mpr
+    ⟨_, _, c, yoneda.map rD ≫ d, pullback.snd h rV, hQ _ hEb hEc haEtale hdEtale,
+      hEc.comp_mem _ _ hrD hdEtale, hQ _ hRb hRc haSurj hdSurj, by simp [hc], hPbase⟩
 
 end AlgebraicGeometry.Space
 

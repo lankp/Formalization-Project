@@ -2,40 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TotalDirectImage/BoundedCohomologicalDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImageAffine.BasisVanishing
-public import Preliminaries.DerivedCategories.TotalDirectImage.DerivedUpperBound
-public import SchemeTheory.CohomologyOfSchemes.TotalDirectImage.PreimageSectionsVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
+public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.Cohomology.UniformVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import Preliminaries.SetTheory.Pullback
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationHomology
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
+public import SchemeTheory.Schemes.RelativeMayerVietoris.Restriction
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyPresheafSheafification
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.LerayForDerivedSections
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImageAffine.BasisVanishing
+public import Preliminaries.CohomologyOfSheaves.RingedSpace.DerivedPushforward
+public import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
+public import SchemeTheory.CohomologyOfSchemes.TotalDirectImage.PreimageSectionsVanishing
 
 /-!
 # Bounded cohomological dimension of a quasi-compact quasi-separated morphism
 
-Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes with `S`
-quasi-compact. There is an integer `N`, depending only on `f`, such that for every object `E` of
-the unbounded derived category of `𝒪_X`-modules with quasi-coherent cohomology sheaves and
-`H^m(E) = 0` for `m > 0` one has `H^m(Rf_* E) = 0` for `m ≥ N`.
+Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes with `S` quasi-compact.
+There is an integer `N`, depending only on `f`, such that `H^m(Rf_* E) = 0` for `m ≥ b + N` if `E`
+has quasi-coherent cohomology sheaves and `H^m(E) = 0` for `m > b` [Stacks, Tag 08D5].
 
 ## Main results
 
-* `AlgebraicGeometry.isZero_homology_derivedPushforward_of_isBasis`: for an arbitrary morphism
-  `f`, if the higher cohomology of quasi-coherent `𝒪_X`-modules over the preimages of a basis of
-  the opens of `S` vanishes from degree `N` onwards, then `H^m(Rf_* E) = 0` for `m ≥ b + N` and
-  every `E` with quasi-coherent cohomology sheaves and `H^m(E) = 0` for `m > b`.
-* `AlgebraicGeometry.exists_isZero_homology_derivedPushforward_of_isLE_zero`: the uniform upper
-  bound on the cohomology sheaves of a derived direct image.
+* `AlgebraicGeometry.isZero_homology_derivedPushforward_of_isBasis`: the bound holds for every
+  morphism `f`, if the cohomology of quasi-coherent modules over the preimages of a basis of opens
+  of `S` vanishes in degrees `≥ N`.
+* `AlgebraicGeometry.exists_isZero_homology_derivedPushforward`: the bound for a quasi-compact and
+  quasi-separated morphism.
 
 ## References
 
 * [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 0BKJ](https://stacks.math.columbia.edu/tag/0BKJ)
 * [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
 -/
 
@@ -47,8 +53,9 @@ open DCAG.Cohomology.DerivedSectionsLeray
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPushforward)
 open DCAG.Cohomology.OpenSubspace (derivedSectionsOnOpen)
 open DCAG.Cohomology.SiteCohomologyPresheaf (totalRightDerivedMapDerivedCategoryIso)
-open DCAG.Cohomology.CohomologyPresheaf (cohomologyPresheaf cohomologyPresheafEvaluationIso
-  sheafificationCohomologyPresheafIso)
+open DCAG.Cohomology.HypercohomologyEdge
+  (derivedSectionsPresheaf sheafificationCohomologyPresheafIso)
+open DCAG.Cohomology.OpenSubspace (cohomologyPresheafEvaluationIso)
 
 universe u
 
@@ -97,10 +104,10 @@ private def derivedSectionsOnPreimageGroupIso :
         (forget₂ (ModuleCat.{u} ((structureSheafRing S.toRingedSpace).obj.obj (op V)))
           AddCommGrpCat.{u}))
 
-/-- Let `f : X ⟶ S` be a morphism of schemes, let `B` be a basis of the opens of `S` and let `N`
-be a degree from which the higher cohomology of every quasi-coherent `𝒪_X`-module over `f⁻¹ V`
-vanishes, for every `V ∈ B`. Then `H^m(Rf_* E) = 0` for `m ≥ b + N` and every `E` in `D(𝒪_X)`
-with quasi-coherent cohomology sheaves living in degrees `≤ b`. -/
+/-- Let `f : X ⟶ S` be a morphism of schemes and `B` a basis of the opens of `S` such that the
+cohomology of quasi-coherent `𝒪_X`-modules over `f⁻¹ V` vanishes in degrees `≥ N` for `V ∈ B`. Then
+`H^m(Rf_* E) = 0` for `m ≥ b + N` if `E` has quasi-coherent cohomology sheaves and lies in degrees
+`≤ b`. -/
 theorem isZero_homology_derivedPushforward_of_isBasis {N : ℕ} {B : Set S.Opens}
     (hB : Opens.IsBasis B)
     (hvan : ∀ V ∈ B, ∀ M : X.Modules, M.IsQuasicoherent → ∀ p : ℤ, (N : ℤ) ≤ p →
@@ -112,8 +119,10 @@ theorem isZero_homology_derivedPushforward_of_isBasis {N : ℕ} {B : Set S.Opens
       ((derivedPushforward f.toLRSHom.toShHom).obj E)) := by
   set O := S.ringCatSheaf
   set K := (derivedPushforward f.toLRSHom.toShHom).obj E
-  have hPre (W) (hW : W ∈ B) : IsZero ((cohomologyPresheaf O K m).presheaf.obj (op W)) := by
-    have h := isLE_rightDerivedFunctor_obj_addCommGrpCat X (sectionsOnPreimageGroup f W)
+  let P : PresheafOfModules O.obj :=
+    (DerivedCategory.homologyFunctor _ m).obj ((derivedSectionsPresheaf O).obj K)
+  have hPre (W) (hW : W ∈ B) : IsZero (P.presheaf.obj (op W)) := by
+    have h := isLE_rightDerivedFunctor_obj_of_isZero X (sectionsOnPreimageGroup f W)
       (derivedSectionsOnPreimageGroup f W)
       (((sectionsOnPreimageGroup f W).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
@@ -121,29 +130,27 @@ theorem isZero_homology_derivedPushforward_of_isBasis {N : ℕ} {B : Set S.Opens
       N (fun M hM p hp ↦ hvan W hW M hM p hp) E hcoh b hE
     have hz : IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} m).obj
         ((derivedSectionsOnPreimageGroup f W).obj E)) :=
-      DerivedCategory.isZero_of_isLE _ (b + (N : ℤ) - 1) m (by omega)
+      DerivedCategory.isZero_of_isLE _ (b + (N : ℤ) - 1) m (by lia)
     exact (hz.of_iso (((DerivedCategory.homologyFunctor AddCommGrpCat.{u} m).mapIso
       ((derivedSectionsOnPreimageGroupIso f W).app E)).symm)).of_iso
       ((cohomologyPresheafEvaluationIso O W m).app K)
   exact (DCAG.Topology.BasisVanishing.isZero_sheafification_of_isZero_on_basis
-    (R := O) (cohomologyPresheaf O K m) hB hPre).of_iso
+    (R := O) P hB hPre).of_iso
     ((sheafificationCohomologyPresheafIso O m).app K).symm
 
-/-- Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes with `S`
-quasi-compact. There is an integer `N`, depending only on `f`, such that every object `E` of
-`D(𝒪_X)` with quasi-coherent cohomology sheaves and vanishing cohomology in positive degrees has
-`H^m(Rf_* E) = 0` for all `m ≥ N`. -/
-@[stacks 08D5 "bounded_cohomological_dimension"]
-theorem exists_isZero_homology_derivedPushforward_of_isLE_zero
-    [QuasiCompact f] [QuasiSeparated f] [CompactSpace S] :
-    ∃ N : ℤ, ∀ E : DerivedCategory.{u + 1} X.Modules,
-      (∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsQuasicoherent) →
-      E.IsLE 0 → ∀ m : ℤ, N ≤ m →
-        IsZero ((DerivedCategory.homologyFunctor S.Modules m).obj
-          ((derivedPushforward f.toLRSHom.toShHom).obj E)) := by
+/-- For a quasi-compact and quasi-separated morphism `f : X ⟶ S` with `S` quasi-compact there is an
+integer `N` such that `H^m(Rf_* E) = 0` for `m ≥ b + N` if `E` has quasi-coherent cohomology sheaves
+and lies in degrees `≤ b`. -/
+@[stacks 08D5 "part (2)"]
+theorem exists_isZero_homology_derivedPushforward (f : X ⟶ S) [QuasiCompact f]
+    [QuasiSeparated f] [CompactSpace S] :
+    ∃ N : ℤ, ∀ E : DerivedCategory X.Modules,
+      (∀ j : ℤ, ((DerivedCategory.homologyFunctor X.Modules j).obj E).IsQuasicoherent) →
+      ∀ b : ℤ, E.IsLE b → ∀ m : ℤ, b + N ≤ m →
+      IsZero ((DerivedCategory.homologyFunctor S.Modules m).obj
+        ((RingedSpace.derivedPushforward f.toLRSHom.toShHom).obj E)) := by
   obtain ⟨N, B, hB, hvan⟩ := exists_isBasis_isZero_rightDerivedPlus_sectionsOnPreimage f
-  exact ⟨(N : ℤ), fun E hcoh hE m hm ↦
-    isZero_homology_derivedPushforward_of_isBasis f hB hvan E hcoh 0 hE m (by omega)⟩
+  exact ⟨N, isZero_homology_derivedPushforward_of_isBasis f hB hvan⟩
 
 end AlgebraicGeometry
 

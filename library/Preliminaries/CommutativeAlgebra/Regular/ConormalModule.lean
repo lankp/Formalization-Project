@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
 public import Mathlib.RingTheory.Extension.Cotangent.Basic
 public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.DegreeOne
 public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
@@ -94,6 +95,11 @@ lemma apply_mem_ker (i : Fin c) : f i ∈ P.ker := by
 an extension. -/
 def conormalClass (i : Fin c) : P.Cotangent :=
   Cotangent.mk ⟨f i, apply_mem_ker hker i⟩
+
+/-- The class `conormalClass hker i` is the class of `f i`. -/
+lemma conormalClass_eq (i : Fin c) :
+    conormalClass hker i = Cotangent.mk ⟨f i, apply_mem_ker hker i⟩ :=
+  rfl
 
 /-- If the family `f₁, …, f_c` generates the kernel `I` of an extension of `R`, the classes of the
 `f_i` generate `I / I²` over `R`. -/
@@ -216,5 +222,14 @@ def ofSurjectiveHom {S B B' : Type u} [CommRing S] [CommRing B] [CommRing B'] [A
   toRingHom := (ψ : B →+* B')
   toRingHom_algebraMap := ψ.commutes
   algebraMap_toRingHom := h
+
+/-- The morphism of extensions given by `ψ` is `ψ` on elements. -/
+@[simp]
+lemma ofSurjectiveHom_toAlgHom_apply {S B B' : Type u} [CommRing S] [CommRing B] [CommRing B']
+    [Algebra k S] [Algebra k B] [Algebra k B'] [Algebra S R] {φ : B →ₐ[k] S}
+    (hφ : Function.Surjective φ) {φ' : B' →ₐ[k] R} (hφ' : Function.Surjective φ') (ψ : B →ₐ[k] B')
+    (h : ∀ b, φ' (ψ b) = algebraMap S R (φ b)) (b : B) :
+    (ofSurjectiveHom hφ hφ' ψ h).toAlgHom b = ψ b :=
+  rfl
 
 end Algebra.Extension

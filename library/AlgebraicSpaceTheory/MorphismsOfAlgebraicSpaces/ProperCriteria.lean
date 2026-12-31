@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/ProperCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionSemicontinuity
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
@@ -15,47 +17,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Local criteria for properness of a morphism of algebraic spaces
 
-Properness of a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` is the conjunction
-of three conditions (Stacks 03ZM): separatedness, finite type and universal closedness. Each of
-the three can be tested locally on the target, and this file assembles those three criteria
-into the one criterion for properness, Stacks 083R: `f` is proper exactly when its base change
-along every morphism to `Y` from a scheme over `S` is proper, exactly when the same holds for
-the affine schemes, exactly when it holds for one surjective étale scheme chart of `Y`, and
-exactly when it holds over the members of a Zariski covering of `Y`.
+A morphism is proper if and only if its base changes along all morphisms from schemes, from affine
+schemes, along one surjective étale chart, or over the members of a Zariski covering are proper.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isProper_tfae`: **Stacks 083R**, the five equivalent conditions.
-* `AlgebraicGeometry.Space.isProper_pullback_fst` is the implication (1) ⇒ (2), which is
-  **Stacks 04WP** read at the chosen fibre product of presheaves.
-* `AlgebraicGeometry.Space.isSeparated_pullback_fst_of_snd` and
-  `AlgebraicGeometry.Space.isSeparated_pullback_snd_of_fst` exchange the two projections of a
-  fibre product of presheaves, for separatedness.
-
-## Implementation notes
-
-The proof is conjunct by conjunct, from the local criteria for the three conjuncts of
-properness:
-`AlgebraicGeometry.Space.isSeparated_iff_affine`,
-`AlgebraicGeometry.Space.isSeparated_of_etaleChart` and
-`AlgebraicGeometry.Space.isSeparated_of_zariskiCover` of Stacks 03KM,
-`AlgebraicGeometry.Space.isLocallyOfFiniteType_tfae` of Stacks 040Y,
-`AlgebraicGeometry.Space.isQuasiCompact_tfae` of Stacks 03KG and
-`AlgebraicGeometry.Space.universallyClosed_tfae` of Stacks 03IT.
-
-Two differences of shape are absorbed. Separatedness is stated in Stacks 03KM on the
-*second* projection `X ×_Y Z ⟶ Z` of a fibre product, where the other three conjuncts are
-stated on the first projection `Z ×_Y X ⟶ Z`; the two are exchanged by composing with
-`CategoryTheory.Limits.pullbackSymmetry`, which is separated because it is an isomorphism.
-And the Zariski criterion of Stacks 040Y quantifies over coverings of the inverse images in
-`X` of the members of a covering of `Y`, rather than over the base changes of `f`; the inverse
-image is the fibre product by Stacks 083Q, so the base change over a member is locally of
-finite type exactly when the canonical morphism out of the inverse image is, and the trivial
-covering of that inverse image by itself finishes the comparison.
+* `AlgebraicGeometry.Space.isProper_tfae`: the five equivalent conditions.
+* `AlgebraicGeometry.Space.isProper_pullback_fst`: the base change of a proper morphism is proper.
 
 ## References
 
 * [Stacks Project, Tag 083R](https://stacks.math.columbia.edu/tag/083R)
+* [Stacks Project, Tag 04WP](https://stacks.math.columbia.edu/tag/04WP)
 -/
 
 @[expose] public section
@@ -71,9 +44,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Exchanging the two projections of a fibre product -/
 
-/-- Separatedness of the first projection `Z ×_Y X ⟶ Z` of a fibre product of presheaves on
-the big fppf site of `S`, from separatedness of the second projection `X ×_Y Z ⟶ Z` of the
-symmetric fibre product. -/
+/-- The first projection of a fibre product is separated if the second projection of the symmetric
+fibre product is. -/
 theorem isSeparated_pullback_fst_of_snd (f : X ⟶ Y) (g : Z ⟶ Y)
     (h : IsSeparated B S hS (pullback.snd f g)) :
     IsSeparated B S hS (pullback.fst g f) := by
@@ -81,9 +53,8 @@ theorem isSeparated_pullback_fst_of_snd (f : X ⟶ Y) (g : Z ⟶ Y)
     (isSeparated_of_isIso B S hS _) h
   rwa [pullbackSymmetry_hom_comp_snd] at h'
 
-/-- Separatedness of the second projection `X ×_Y Z ⟶ Z` of a fibre product of presheaves on
-the big fppf site of `S`, from separatedness of the first projection `Z ×_Y X ⟶ Z` of the
-symmetric fibre product. -/
+/-- The second projection of a fibre product is separated if the first projection of the symmetric
+fibre product is. -/
 theorem isSeparated_pullback_snd_of_fst (f : X ⟶ Y) (g : Z ⟶ Y)
     (h : IsSeparated B S hS (pullback.fst g f)) :
     IsSeparated B S hS (pullback.snd f g) := by
@@ -93,11 +64,7 @@ theorem isSeparated_pullback_snd_of_fst (f : X ⟶ Y) (g : Z ⟶ Y)
 
 /-! ### The base change of a proper morphism -/
 
-/-- **Stacks 083R, (1) implies (2).** The base change of a proper morphism of algebraic spaces
-over `S` along an arbitrary morphism from an algebraic space over `S` is proper.
-
-This is **Stacks 04WP**, which is stated in the category of algebraic spaces over `S`, read at
-the chosen fibre product of presheaves. -/
+/-- The base change of a proper morphism is proper [Stacks Project, Tag 04WP]. -/
 theorem isProper_pullback_fst (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hZ : IsAlgebraicSpace B S hS Z) (f : X ⟶ Y) (g : Z ⟶ Y) (hf : IsProper B S hS f) :
     IsProper B S hS (pullback.fst g f) :=
@@ -106,12 +73,9 @@ theorem isProper_pullback_fst (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraic
       (ObjectProperty.homMk g : (⟨Z, hZ⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)
       (ObjectProperty.homMk f : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩)).flip hf
 
-/-! ### Comparison of shapes for the other three conjuncts -/
+/-! ### Quasi-compactness and finite type -/
 
-/-- A quasi-compact base change of `f : X ⟶ Y` along a morphism from a presheaf represented by
-an object of the site with affine underlying scheme has quasi-compact source: the represented
-presheaf is a quasi-compact algebraic space, so it is an admissible test object for
-quasi-compactness in the sense of Stacks 03HE. -/
+/-- A quasi-compact base change along a morphism from an affine scheme has quasi-compact source. -/
 private theorem isQuasiCompactSpace_pullback_of_isQuasiCompact (f : X ⟶ Y)
     (W : BigFppfOver B S hS) (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W))
     (g : yoneda.obj W ⟶ Y) (h : IsQuasiCompact B S hS (pullback.fst g f)) :
@@ -123,13 +87,9 @@ private theorem isQuasiCompactSpace_pullback_of_isQuasiCompact (f : X ⟶ Y)
       ((isQuasiCompactSpace_iff_compactSpace_points B S hS _
         (isAlgebraicSpace_yoneda B S hS W)).mpr (compactSpace_points_yoneda B S hS W)) (𝟙 _))
 
-/-- **Stacks 083R, the finite-type half of (5) implies (1).** If the base change of
-`f : X ⟶ Y` over each member of a Zariski covering of `Y` is locally of finite type, then `f`
-is locally of finite type.
-
-This is the Zariski criterion of Stacks 040Y, whose inner covering of the inverse image of a
-member is taken to be the trivial covering by the inverse image itself. -/
-private theorem isLocallyOfFiniteType_of_isZariskiCover (hX : IsAlgebraicSpace B S hS X)
+/-- A morphism is locally of finite type if its base changes over the members of a Zariski covering
+of the target are. -/
+private theorem isLocallyOfFiniteType_of_isZariskiCover_target (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {I : Type u} (U : I → Subfunctor Y)
     (hU : IsZariskiCover B S hS I U)
     (h : ∀ i, IsLocallyOfFiniteType B S hS (pullback.fst (U i).ι f)) :
@@ -149,14 +109,44 @@ private theorem isLocallyOfFiniteType_of_isZariskiCover (hX : IsAlgebraicSpace B
   exact isLocallyOfFiniteType_comp B S hS (isOpenSubspace_top hP).1 hP (hU.1 i).1 _ _
     (isLocallyOfFiniteType_of_isEtale B S hS hP (isEtale_of_isIso B S hS _)) hfp
 
-/-! ### Stacks 083R -/
+/-! ### The criteria -/
 
-/-- **Stacks 083R.** For a morphism `f : X ⟶ Y` of algebraic spaces over `S` the following are
-equivalent: `f` is proper; the base change of `f` along every morphism to `Y` from a presheaf
-represented by an object of the site is proper; the same for the objects with affine underlying
-scheme; the base change of `f` along some surjective étale morphism to `Y` from a represented
-presheaf is proper; and there is a Zariski covering of `Y` along each member of which the base
-change of `f` is proper. -/
+/-- A morphism of algebraic spaces is proper if its base change along a surjective étale chart of
+the target is. -/
+private theorem isProper_of_etale_cover (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {V : BigFppfOver B S hS} (g : yoneda.obj V ⟶ Y)
+    (hgsurj : IsSurjective B S hS g) (hgetale : IsEtale B S hS g)
+    (hp : IsProper B S hS (pullback.fst g f)) : IsProper B S hS f :=
+  ⟨isSeparated_of_etaleChart B S hS hX
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y hY V g).mpr hgsurj)
+      (presheaf_etale_of_isEtale B S hS hgetale)
+      (isSeparated_pullback_snd_of_fst B S hS f g hp.1),
+    ⟨((isLocallyOfFiniteType_tfae B S hS hX hY f).out 5 1).mp
+        (by exact ⟨V, g, hgsurj, hgetale, hp.2.1.1⟩),
+      ((isQuasiCompact_tfae B S hS hX hY f).out 4 1).mp
+        (by exact ⟨V, g, hgsurj, hgetale, hp.2.1.2⟩)⟩,
+    ((universallyClosed_tfae B S hS hX hY f).out 4 1).mp
+      (by exact ⟨V, g, hgsurj, hgetale, hp.2.2⟩)⟩
+
+/-- A morphism of algebraic spaces is proper if its base changes to the members of a Zariski cover
+of the target are. -/
+private theorem isProper_of_isZariskiCover (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {I : Type u} (U : I → Subfunctor Y)
+    (hU : IsZariskiCover B S hS I U) (hp : ∀ i, IsProper B S hS (pullback.fst (U i).ι f)) :
+    IsProper B S hS f :=
+  ⟨isSeparated_of_zariskiCover B S hS hX hU
+      fun i ↦ isSeparated_pullback_snd_of_fst B S hS f (U i).ι (hp i).1,
+    ⟨isLocallyOfFiniteType_of_isZariskiCover_target B S hS hX hY f U hU
+        fun i ↦ (hp i).2.1.1,
+      ((isQuasiCompact_tfae B S hS hX hY f).out 6 1).mp
+        (by exact ⟨I, U, hU, fun i ↦ (hp i).2.1.2⟩)⟩,
+    ((universallyClosed_tfae B S hS hX hY f).out 5 1).mp
+      (by exact ⟨I, U, hU, fun i ↦ (hp i).2.2⟩)⟩
+
+/-- For a morphism `f : X ⟶ Y` of algebraic spaces the following are equivalent: `f` is proper; its
+base change along every morphism from a scheme is proper; the same for affine schemes; its base
+change along one surjective étale morphism from a scheme is proper; its base change over each member
+of some Zariski covering of `Y` is proper. -/
 @[stacks 083R]
 theorem isProper_tfae (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (f : X ⟶ Y) :
@@ -188,34 +178,15 @@ theorem isProper_tfae (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B 
           (hf W g hW).2.2⟩
   tfae_have 1 → 4 := fun hf ↦ by
     obtain ⟨V, g, hgsurj, hgetale⟩ := hY.exists_atlas
-    exact ⟨V, g, (surjective_iff_surjective_pointsMap B S hS Y hY V g).mp hgsurj,
+    exact ⟨V, g, (presheafSurjective_iff_isSurjective_yoneda B S hS Y hY V g).mp hgsurj,
       isEtale_of_presheaf_etale B S hS hgetale,
       isProper_pullback_fst B S hS hX hY (isAlgebraicSpace_yoneda B S hS V) f g hf⟩
-  tfae_have 4 → 1 := fun hf ↦ by
-    obtain ⟨V, g, hgsurj, hgetale, hp⟩ := hf
-    exact ⟨isSeparated_of_etaleChart B S hS hX
-        ((surjective_iff_surjective_pointsMap B S hS Y hY V g).mpr hgsurj)
-        (presheaf_etale_of_isEtale B S hS hgetale)
-        (isSeparated_pullback_snd_of_fst B S hS f g hp.1),
-      ⟨((isLocallyOfFiniteType_tfae B S hS hX hY f).out 5 1).mp
-          (by exact ⟨V, g, hgsurj, hgetale, hp.2.1.1⟩),
-        ((isQuasiCompact_tfae B S hS hX hY f).out 4 1).mp
-          (by exact ⟨V, g, hgsurj, hgetale, hp.2.1.2⟩)⟩,
-      ((universallyClosed_tfae B S hS hX hY f).out 4 1).mp
-        (by exact ⟨V, g, hgsurj, hgetale, hp.2.2⟩)⟩
+  tfae_have 4 → 1 := fun ⟨_, _, hgsurj, hgetale, hp⟩ ↦
+    isProper_of_etale_cover B S hS hX hY f _ hgsurj hgetale hp
   tfae_have 1 → 5 := fun hf ↦
     ⟨PUnit.{u + 1}, fun _ ↦ ⊤, isZariskiCover_top hY,
       fun _ ↦ isProper_pullback_fst B S hS hX hY (isOpenSubspace_top hY).1 f _ hf⟩
-  tfae_have 5 → 1 := fun hf ↦ by
-    obtain ⟨I, U, hU, hp⟩ := hf
-    exact ⟨isSeparated_of_zariskiCover B S hS hX hU
-        fun i ↦ isSeparated_pullback_snd_of_fst B S hS f (U i).ι (hp i).1,
-      ⟨isLocallyOfFiniteType_of_isZariskiCover B S hS hX hY f U hU
-          fun i ↦ (hp i).2.1.1,
-        ((isQuasiCompact_tfae B S hS hX hY f).out 6 1).mp
-          (by exact ⟨I, U, hU, fun i ↦ (hp i).2.1.2⟩)⟩,
-      ((universallyClosed_tfae B S hS hX hY f).out 5 1).mp
-        (by exact ⟨I, U, hU, fun i ↦ (hp i).2.2⟩)⟩
+  tfae_have 5 → 1 := fun ⟨_, U, hU, hp⟩ ↦ isProper_of_isZariskiCover B S hS hX hY f U hU hp
   tfae_finish
 
 end AlgebraicGeometry.Space

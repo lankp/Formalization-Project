@@ -56,9 +56,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `D^-_coh(X)` is closed under isomorphisms (`DCAG.SheafOfModules.isCoherentOnSite_of_iso`). -/
@@ -100,7 +97,7 @@ theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace X) (E : D B S hS X)
     exact ⟨BaseChange.dminusCoh_of_isPseudoCoherent hX hE.dqc hE.isPseudoCoherent, a, ha⟩
   · rintro ⟨hE, a, ha⟩
     obtain ⟨b, hb⟩ := hE.1
-    exact ⟨(Perfectness.dbqc_iff _).2
+    exact dbCoh_iff.2 ⟨(Perfectness.dbqc_iff _).2
       ⟨⟨a, b, ha, (DerivedCategory.isLE_iff _ b).2 hb⟩, BaseChange.dqc_of_dminusCoh hE⟩,
       BaseChange.isPseudoCoherent_of_dminusCoh hX hE⟩
 

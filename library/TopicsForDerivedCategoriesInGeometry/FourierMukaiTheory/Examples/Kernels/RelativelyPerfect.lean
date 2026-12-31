@@ -3,6 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.CubeComposition
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Invariance.FourierMukaiKernel
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Defs
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
+import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
 import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.BaseChangeCoherent
 import TopicsForDerivedCategoriesInGeometry.BaseChange.BoundedCoherent.PreservationCriterion
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.CoherentTestObjects
@@ -53,8 +65,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {k : Type u} [Field k]
   (hk : B.Contains (Spec (.of k))) (hε : B.Contains (Spec (.of k[ε]))) (σ : Spec (.of k[ε]) ⟶ S)

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/SpectralSequence/SpectralObjectFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,59 +10,20 @@ public import Mathlib.Algebra.Homology.SpectralObject.FirstPage
 import all Mathlib.Algebra.Homology.SpectralObject.SpectralSequence
 
 /-!
-# The spectral sequence of a spectral object is functorial
-
-For a spectral object `X` in an abelian category `C` indexed by a preorder `ι` and
-`data : CategoryTheory.Abelian.SpectralObject.SpectralSequenceDataCore ι c r₀`, Mathlib
-constructs the spectral sequence `X.spectralSequence data`. This file shows that it is
-functorial in `X`: it constructs the functor
-```
-CategoryTheory.Abelian.SpectralObject C ι ⥤ CategoryTheory.SpectralSequence C c r₀
-```
-and its `E₂`-cohomological specialisation for spectral objects indexed by `EInt`. On the
-objects `X.E f₁ f₂ f₃ n₀ n₁ n₂` from which the pages are built, a morphism of spectral objects
-induces the map `CategoryTheory.Abelian.SpectralObject.EMap`, which commutes with the
-functoriality of `E` in `ComposableArrows ι 3` and with the differentials.
+# Functoriality of the spectral sequence of a spectral object
 
 ## Main definitions
 
-* `CategoryTheory.Abelian.SpectralObject.EMap`: functoriality of `E` in the spectral object.
-* `CategoryTheory.Abelian.SpectralObject.SpectralSequence.pageMap`: the induced morphism of
-  `r`-th pages.
-* `CategoryTheory.Abelian.SpectralObject.spectralSequenceMap`: the induced morphism of spectral
-  sequences.
-* `CategoryTheory.Abelian.SpectralObject.spectralSequenceFunctor`: the functor
-  `SpectralObject C ι ⥤ SpectralSequence C c r₀`.
-* `CategoryTheory.Abelian.SpectralObject.E₂SpectralSequenceFunctor`: its specialisation to
-  spectral objects indexed by `EInt` and `coreE₂Cohomological`, a functor
-  `SpectralObject C EInt ⥤ E₂CohomologicalSpectralSequence C`.
-
-## Main results
-
-* `CategoryTheory.Abelian.SpectralObject.map_EMap` and
-  `CategoryTheory.Abelian.SpectralObject.d_EMap`: `EMap` commutes with the functoriality of `E`
-  in `ComposableArrows ι 3` and with the differentials.
-* `CategoryTheory.Abelian.SpectralObject.spectralSequenceFirstPageXIso_hom_naturality` and
-  `CategoryTheory.Abelian.SpectralObject.spectralSequenceFirstPageXNatIso`: the identification
-  of the objects of the starting page with objects `X.H n` is natural in the spectral object,
-  as a natural isomorphism of functors on `SpectralObject C ι`.
-
-## Implementation notes
-
-* `import all` of `Mathlib.Algebra.Homology.SpectralObject.SpectralSequence` is needed because
-  `CategoryTheory.Abelian.SpectralObject.SpectralSequence.homologyData` has private auxiliary
-  proofs in its arguments, so a declaration of this module that mentions it does not typecheck
-  against the public interface alone.
-* `unseal spectralSequence` is used where the `@[irreducible]` definition
-  `CategoryTheory.Abelian.SpectralObject.spectralSequence` must be unfolded to see its pages as
-  `SpectralSequence.page`; Mathlib's own file does the same for `spectralSequencePageXIso` and
-  `spectralSequence_page_d_eq`.
-* Nothing here is specific to this development: this is material for
-  `Mathlib/Algebra/Homology/SpectralObject/`.
-
-## References
-
-* [Jean-Louis Verdier, *Des catégories dérivées des catégories abéliennes*, II.4]
+* `CategoryTheory.Abelian.SpectralObject.EMap`: the morphism `E^n(f₁, f₂, f₃)` induced by a
+  morphism of spectral objects.
+* `CategoryTheory.Abelian.SpectralObject.spectralSequenceMap`: the morphism of spectral sequences
+  induced by a morphism of spectral objects.
+* `CategoryTheory.Abelian.SpectralObject.spectralSequenceFunctor`: the spectral sequence as a
+  functor of the spectral object.
+* `CategoryTheory.Abelian.SpectralObject.E₂SpectralSequenceFunctor`: the cohomological `E₂`
+  spectral sequence of a spectral object indexed by `EInt`.
+* `CategoryTheory.Abelian.SpectralObject.spectralSequenceFirstPageXNatIso`: the terms of the first
+  page as functors of the spectral object.
 -/
 
 @[expose] public section
@@ -74,9 +35,7 @@ open CategoryTheory Limits
 variable {C : Type*} [Category* C] [Abelian C]
   {ιc : Type*} {cc : ComplexShape ιc} {K L : HomologicalComplex C cc}
 
-/-- **`HomologicalComplex.homologyIsoSc'` is natural in the complex.**  The isomorphism
-`K.homology j ≅ (K.sc' i j k).homology` commutes with the maps induced by a morphism
-`ψ : K ⟶ L` of complexes. -/
+/-- The isomorphism `HomologicalComplex.homologyIsoSc'` is natural in the complex. -/
 @[reassoc]
 lemma homologyMap_homologyIsoSc'_hom (ψ : K ⟶ L) (i j k : ιc)
     (hi : cc.prev j = i) (hk : cc.next j = k) :
@@ -107,12 +66,7 @@ section
 
 variable {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l) (n₀ n₁ n₂ : ℤ)
 
-/-- **Functoriality of `E` in the spectral object.**  A morphism `φ : X ⟶ Y` of spectral
-objects induces `X.E f₁ f₂ f₃ n₀ n₁ n₂ ⟶ Y.E f₁ f₂ f₃ n₀ n₁ n₂`.
-
-It is the map induced, through the universal property of `X.E` as a cokernel
-(`CategoryTheory.Abelian.SpectralObject.descE`), by `(φ.hom n₁).app (mk₁ (f₁ ≫ f₂))` followed
-by the projection of `Y`. -/
+/-- The morphism `E^{n₁}(f₁, f₂, f₃)` induced by a morphism of spectral objects. -/
 noncomputable def EMap (φ : X ⟶ Y)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     X.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ⟶ Y.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ :=
@@ -128,8 +82,7 @@ noncomputable def EMap (φ : X ⟶ Y)
       simp)
     hn₂
 
-/-- **The equation characterising `EMap`.**  Precomposed with the epimorphism
-`toCycles ≫ πE : H^{n₁}(f₁₂) ⟶ E^{n₁}(f₁, f₂, f₃)`, the map `EMap φ` is `(φ.hom n₁)`. -/
+/-- The morphism `EMap φ` is induced by `φ` on `H^{n₁}(f₁ ≫ f₂)`. -/
 @[reassoc]
 lemma toCycles_πE_EMap (φ : X ⟶ Y) (f₁₂ : i ⟶ k) (h₁₂ : f₁ ≫ f₂ = f₁₂)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
@@ -140,14 +93,15 @@ lemma toCycles_πE_EMap (φ : X ⟶ Y) (f₁₂ : i ⟶ k) (h₁₂ : f₁ ≫ f
   subst h₁₂
   exact X.toCycles_πE_descE f₁ f₂ f₃ (f₁ ≫ f₂) rfl n₀ n₁ n₂ _ _ hn₁ _ hn₂
 
-/-- Two maps out of `X.E f₁ f₂ f₃` agree if they agree after `toCycles ≫ πE`. -/
+/-- Morphisms from `E^{n₁}(f₁, f₂, f₃)` are equal if their compositions with
+`H^{n₁}(f₁ ≫ f₂) ⟶ E^{n₁}(f₁, f₂, f₃)` are. -/
 private lemma E_hom_ext_of_toCycles_πE {T : C} (hn₁ : n₀ + 1 = n₁) (hn₂ : n₁ + 1 = n₂)
     {X : SpectralObject C ι} {u v : X.E f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ⟶ T}
     (h : X.toCycles f₁ f₂ _ rfl n₁ ≫ X.πE f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≫ u =
       X.toCycles f₁ f₂ _ rfl n₁ ≫ X.πE f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂ ≫ v) : u = v :=
   (cancel_epi (X.toCycles f₁ f₂ _ rfl n₁ ≫ X.πE f₁ f₂ f₃ n₀ n₁ n₂ hn₁ hn₂)).1 (by simpa using h)
 
-/-- `EMap` sends the identity to the identity. -/
+/-- The morphism `EMap` of an identity is the identity. -/
 @[simp]
 lemma EMap_id (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     EMap f₁ f₂ f₃ n₀ n₁ n₂ (𝟙 X) hn₁ hn₂ = 𝟙 _ := by
@@ -155,7 +109,7 @@ lemma EMap_id (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by
   rw [toCycles_πE_EMap f₁ f₂ f₃ n₀ n₁ n₂ (𝟙 X) _ rfl hn₁ hn₂]
   simp
 
-/-- `EMap` is compatible with composition. -/
+/-- The morphism `EMap` of a composition is the composition. -/
 @[reassoc (attr := simp)]
 lemma EMap_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
@@ -175,7 +129,7 @@ variable {i j k l : ι} (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l)
   {i' j' k' l' : ι} (f₁' : i' ⟶ j') (f₂' : j' ⟶ k') (f₃' : k' ⟶ l')
   (α : mk₃ f₁ f₂ f₃ ⟶ mk₃ f₁' f₂' f₃') (n₀ n₁ n₂ : ℤ)
 
-/-- **`EMap` commutes with the functoriality of `E` in `ComposableArrows ι 3`.** -/
+/-- The morphism `EMap φ` is natural in `(f₁, f₂, f₃)`. -/
 @[reassoc]
 lemma map_EMap (φ : X ⟶ Y)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
@@ -205,7 +159,7 @@ section
 variable {i₀ i₁ i₂ i₃ i₄ i₅ : ι} (f₁ : i₀ ⟶ i₁) (f₂ : i₁ ⟶ i₂) (f₃ : i₂ ⟶ i₃)
   (f₄ : i₃ ⟶ i₄) (f₅ : i₄ ⟶ i₅) (n₀ n₁ n₂ n₃ : ℤ)
 
-/-- **`EMap` commutes with the differentials of a spectral object.** -/
+/-- The morphism `EMap φ` commutes with the differentials. -/
 @[reassoc]
 lemma d_EMap (φ : X ⟶ Y)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia)
@@ -225,7 +179,7 @@ section
 
 variable {i j : ι} (f : i ⟶ j) (n₀ n₁ n₂ : ℤ)
 
-/-- **`EMap` is compatible with the identification `E^{n₁}(𝟙, f, 𝟙) ≅ H^{n₁}(f)`.** -/
+/-- Under the isomorphism `E^{n₁}(𝟙, f, 𝟙) ≅ H^{n₁}(f)`, the morphism `EMap φ` is `φ`. -/
 @[reassoc]
 lemma EMap_EIsoH_hom (φ : X ⟶ Y)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
@@ -244,7 +198,7 @@ section HObj
 
 variable {ι : Type*} [Category* ι]
 
-/-- **Evaluating `H^n` at a fixed arrow is a functor in the spectral object.** -/
+/-- The object `H^n(D)` as a functor of the spectral object. -/
 @[simps]
 noncomputable def HObjFunctor (n : ℤ) (D : ComposableArrows ι 1) :
     SpectralObject C ι ⥤ C where
@@ -260,14 +214,14 @@ namespace SpectralSequence
 variable {ι κ : Type*} [Preorder ι] {X Y Z : SpectralObject C ι}
   {c : ℤ → ComplexShape κ} {r₀ : ℤ} (data : SpectralSequenceDataCore ι c r₀)
 
-/-- **The map induced on the object of the `r`-th page in position `pq`.**  It is `EMap` at the
-four indices `data` assigns to `(r, pq)`. -/
+/-- The morphism of the terms of the page `r` in the position `pq` induced by a morphism of
+spectral objects. -/
 noncomputable def pageXMap (φ : X ⟶ Y) (r : ℤ) (pq : κ) (hr : r₀ ≤ r) :
     pageX X data r pq hr ⟶ pageX Y data r pq hr :=
   EMap (homOfLE (data.le₀₁ r pq)) (homOfLE (data.le₁₂ pq)) (homOfLE (data.le₂₃ r pq))
     (data.deg pq - 1) (data.deg pq) (data.deg pq + 1) φ (by lia) (by lia)
 
-/-- **`pageXMap` is `EMap` across the reindexing isomorphism `pageXIso`.** -/
+/-- Under the isomorphism `pageXIso`, the morphism `pageXMap φ` is `EMap φ`. -/
 @[reassoc]
 lemma pageXIso_hom_EMap (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) (pq : κ)
     {i₀ i₁ i₂ i₃ : ι} (le₀₁ : i₀ ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
@@ -283,7 +237,7 @@ lemma pageXIso_hom_EMap (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) (pq : κ)
   subst h hn₂ h₀ h₁ h₂ h₃
   exact (Category.id_comp _).trans (Category.comp_id _).symm
 
-/-- The inverse form of `pageXIso_hom_EMap`. -/
+/-- The inverse of the isomorphism `pageXIso` commutes with `EMap φ` and `pageXMap φ`. -/
 @[reassoc]
 lemma EMap_pageXIso_inv (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) (pq : κ)
     {i₀ i₁ i₂ i₃ : ι} (le₀₁ : i₀ ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
@@ -299,7 +253,7 @@ lemma EMap_pageXIso_inv (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) (pq : κ)
   subst h hn₂ h₀ h₁ h₂ h₃
   exact (Category.comp_id _).trans (Category.id_comp _).symm
 
-/-- **The morphism of `r`-th pages induced by a morphism of spectral objects.** -/
+/-- The morphism of the pages `r` induced by a morphism of spectral objects. -/
 noncomputable def pageMap (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) :
     page X data r hr ⟶ page Y data r hr where
   f pq := pageXMap data φ r pq hr
@@ -325,13 +279,13 @@ noncomputable def pageMap (φ : X ⟶ Y) (r : ℤ) (hr : r₀ ≤ r) :
       pageXIso_hom_EMap_assoc data φ r hr pq _ _ _ _ _ _ _
         (data.deg pq - 1) (data.deg pq) (data.deg pq + 1) _ (by lia) (by lia)]
 
-/-- `pageMap` sends the identity to the identity. -/
+/-- The morphism of pages induced by an identity is the identity. -/
 @[simp]
 lemma pageMap_id (r : ℤ) (hr : r₀ ≤ r) : pageMap data (𝟙 X) r hr = 𝟙 _ := by
   ext pq
   exact EMap_id ..
 
-/-- `pageMap` is compatible with composition. -/
+/-- The morphism of pages induced by a composition is the composition. -/
 @[reassoc (attr := simp)]
 lemma pageMap_comp (φ : X ⟶ Y) (ψ : Y ⟶ Z) (r : ℤ) (hr : r₀ ≤ r) :
     pageMap data (φ ≫ ψ) r hr = pageMap data φ r hr ≫ pageMap data ψ r hr := by
@@ -351,8 +305,8 @@ variable (W : SpectralObject C ι) [W.HasSpectralSequence data]
     (hi₃ : i₃ = data.i₃ r pq') (hi₃' : i₃' = data.i₃ r' pq')
     (n₀ n₁ n₂ : ℤ) (hn₁' : n₁ = data.deg pq')
 
-/-- The monomorphism of the left homology datum of a page of the spectral sequence of a
-spectral object, written out: it is `mapFourδ₁Toδ₀'` followed by a reindexing. -/
+/-- The inclusion of the cycles in the homology data of a page is `mapFourδ₁Toδ₀'` followed by the
+inverse of `pageXIso`. -/
 lemma homologyData_left_i_eq (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     (homologyData W data r r' hrr' hr pq pq' pq'' hpq hpq'
         i₀' i₀ i₁ i₂ i₃ i₃' hi₀' hi₀ hi₁ hi₂ hi₃ hi₃' n₀ n₁ n₂ hn₁' hn₁ hn₂).left.i =
@@ -362,8 +316,8 @@ lemma homologyData_left_i_eq (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ +
       (pageXIso W data r hr pq' i₀ i₁ i₂ i₃ hi₀ hi₁ hi₂ hi₃ n₀ n₁ n₂ hn₁' hn₁ hn₂).inv :=
   rfl
 
-/-- The epimorphism of the left homology datum of a page of the spectral sequence of a spectral
-object, written out: it is `mapFourδ₄Toδ₃'`. -/
+/-- The projection from the cycles to the homology in the homology data of a page is
+`mapFourδ₄Toδ₃'`. -/
 lemma homologyData_left_π_eq (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     (homologyData W data r r' hrr' hr pq pq' pq'' hpq hpq'
         i₀' i₀ i₁ i₂ i₃ i₃' hi₀' hi₀ hi₁ hi₂ hi₃ hi₃' n₀ n₁ n₂ hn₁' hn₁ hn₂).left.π =
@@ -386,7 +340,8 @@ variable (φ : X ⟶ Y)
   (hi₃ : i₃ = data.i₃ r pq') (hi₃' : i₃' = data.i₃ r' pq')
   (n₀ n₁ n₂ : ℤ) (hn₁' : n₁ = data.deg pq')
 
-/-- **`EMap` commutes with the monomorphism of the left homology datum of a page.** -/
+/-- The morphism `EMap φ` commutes with the inclusion of the cycles in the homology data of a
+page. -/
 lemma EMap_homologyData_left_i (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     EMap (homOfLE le₀₁) (homOfLE le₁₂) (homOfLE le₂₃) n₀ n₁ n₂ φ hn₁ hn₂ ≫
@@ -404,7 +359,8 @@ lemma EMap_homologyData_left_i (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ 
     (data.le₀₁' r hr pq' hi₀ hi₁) (data.le₁₂' pq' hi₁ hi₂)
     (data.le₂₃' r hr pq' hi₂ hi₃) hi₀ hi₁ hi₂ hi₃ n₀ n₁ n₂ hn₁' hn₁ hn₂)
 
-/-- **`EMap` commutes with the epimorphism of the left homology datum of a page.** -/
+/-- The morphism `EMap φ` commutes with the projection from the cycles to the homology in the
+homology data of a page. -/
 lemma homologyData_left_π_EMap (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
     (le₂₃' : i₂ ≤ i₃') (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
       (homologyData X data r r' hrr' hr pq pq' pq'' hpq hpq'
@@ -419,8 +375,7 @@ lemma homologyData_left_π_EMap (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤
       (hn₁ := hn₁) (hn₂ := hn₂) (W := Y)]
   exact map_EMap ..
 
-/-- **The map on cycles of the left homology data is `EMap`.**  The map induced by `pageMap` on
-the cycles of the left homology data of a page is `EMap`. -/
+/-- On the cycles of the homology data of a page, `pageMap φ` induces `EMap φ`. -/
 lemma cyclesMap'_eq_EMap (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
     (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     ShortComplex.cyclesMap'
@@ -436,8 +391,7 @@ lemma cyclesMap'_eq_EMap (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ i₂) 
   exact (EMap_homologyData_left_i data φ r r' hrr' hr pq pq' pq'' hpq hpq'
     i₀' i₀ i₁ i₂ i₃ i₃' hi₀' hi₀ hi₁ hi₂ hi₃ hi₃' n₀ n₁ n₂ hn₁' le₀₁ le₁₂ le₂₃ hn₁ hn₂).symm
 
-/-- **The map on left homology of the left homology data is `EMap`.**  The map induced by
-`pageMap` on the left homology of the left homology data of a page is `EMap`. -/
+/-- On the homology of the homology data of a page, `pageMap φ` induces `EMap φ`. -/
 lemma leftHomologyMap'_eq_EMap (le₀₁ : i₀' ≤ i₁) (le₁₂ : i₁ ≤ i₂) (le₂₃ : i₂ ≤ i₃)
     (le₂₃' : i₂ ≤ i₃') (hn₁ : n₀ + 1 = n₁ := by lia) (hn₂ : n₁ + 1 = n₂ := by lia) :
     ShortComplex.leftHomologyMap'
@@ -468,10 +422,8 @@ variable {ι κ : Type*} [Preorder ι] {c : ℤ → ComplexShape κ} {r₀ : ℤ
 variable (W : SpectralObject C ι) [W.HasSpectralSequence data]
 
 unseal spectralSequence in
-/-- **Mathlib's `spectralSequence_iso`, with the composite written out.**  The page-to-page
-isomorphism of the spectral sequence of a spectral object is the composite of
-`HomologicalComplex.homologyIsoSc'`, the `homologyIso` of the left homology datum, and the
-reindexing isomorphism `SpectralSequence.pageXIso` of the next page. -/
+/-- The isomorphism from the homology of the page `r` to the page `r + 1` is that given by the
+homology data of the page, followed by the inverse of `pageXIso`. -/
 lemma spectralSequence_iso_hom (r r' : ℤ) (hrr' : r + 1 = r') (hr : r₀ ≤ r)
     (pq pq' pq'' : κ) (hpq : (c r).prev pq' = pq) (hpq' : (c r).next pq' = pq'')
     (i₀' i₀ i₁ i₂ i₃ i₃' : ι)
@@ -492,8 +444,8 @@ lemma spectralSequence_iso_hom (r r' : ℤ) (hrr' : r + 1 = r') (hr : r₀ ≤ r
   rfl
 
 unseal spectralSequence in
-/-- **The morphism of spectral sequences induced by a morphism of spectral objects.**  Its
-morphisms of pages are `SpectralSequence.pageMap`. -/
+/-- The morphism of spectral sequences induced by a morphism of spectral objects, with `pageMap φ`
+on the pages. -/
 noncomputable def spectralSequenceMap (φ : X ⟶ Y) :
     X.spectralSequence data ⟶ Y.spectralSequence data where
   hom r hr := SpectralSequence.pageMap data φ r hr
@@ -525,8 +477,8 @@ noncomputable def spectralSequenceMap (φ : X ⟶ Y) :
       (data.deg pq - 1) (data.deg pq) (data.deg pq + 1) rfl
 
 unseal spectralSequence in
-/-- **The spectral sequence of a spectral object, as a functor.**  The hypothesis is that every
-spectral object of `C` indexed by `ι` has the spectral sequence of `data`. -/
+/-- The spectral sequence as a functor of the spectral object, if every spectral object of `C`
+indexed by `ι` has one. -/
 noncomputable def spectralSequenceFunctor
     [∀ (W : SpectralObject C ι), W.HasSpectralSequence data] :
     SpectralObject C ι ⥤ SpectralSequence C c r₀ where
@@ -539,17 +491,14 @@ noncomputable def spectralSequenceFunctor
     _root_.CategoryTheory.SpectralSequence.hom_ext
       (fun r hr ↦ SpectralSequence.pageMap_comp data φ ψ r hr)
 
-/-- **The `E₂`-cohomological spectral sequence of a spectral object indexed by `EInt`, as a
-functor.** -/
+/-- The cohomological `E₂` spectral sequence as a functor of a spectral object indexed by `EInt`.
+Reducible, so that the lemmas on `spectralSequenceFunctor` apply. -/
 noncomputable abbrev E₂SpectralSequenceFunctor (D : Type*) [Category* D] [Abelian D] :
     SpectralObject D EInt ⥤ E₂CohomologicalSpectralSequence D :=
   spectralSequenceFunctor coreE₂Cohomological
 
 unseal spectralSequence in
-/-- **The first-page identification is natural in the spectral object.**  When `data` has a
-first-page computation, the isomorphism
-`((X.spectralSequence data).page r₀).X pq ≅ (X.H n).obj (mk₁ _)` of
-`spectralSequenceFirstPageXIso` is natural in `X`. -/
+/-- The isomorphism of the terms of the first page with `H^n` is natural in the spectral object. -/
 lemma spectralSequenceFirstPageXIso_hom_naturality [data.HasFirstPageComputation] (φ : X ⟶ Y)
     (pq : κ) (i₁ i₂ : ι) (hi₁ : i₁ = data.i₁ pq) (hi₂ : i₂ = data.i₂ pq)
     (n : ℤ) (hn : n = data.deg pq) :
@@ -566,10 +515,8 @@ lemma spectralSequenceFirstPageXIso_hom_naturality [data.HasFirstPageComputation
       (_ ≫= EMap_EIsoH_hom (homOfLE (data.le₁₂' pq hi₁ hi₂)) (n - 1) n (n + 1) φ
         (by lia) (by lia))
 
-/-- **The objects of the starting page, as a natural isomorphism of functors.**  Composing the
-functor `spectralSequenceFunctor` with "take the `r₀`-th page at `pq`" is naturally isomorphic
-to "take `H^n` at the arrow `data.i₁ pq ≤ data.i₂ pq`", with components
-`spectralSequenceFirstPageXIso`. -/
+/-- The term of the first page in the position `pq` is `H^n(i₁ ⟶ i₂)`, as functors of the spectral
+object. -/
 noncomputable def spectralSequenceFirstPageXNatIso [data.HasFirstPageComputation]
     [∀ (W : SpectralObject C ι), W.HasSpectralSequence data]
     (pq : κ) (i₁ i₂ : ι) (hi₁ : i₁ = data.i₁ pq) (hi₂ : i₂ = data.i₂ pq)
@@ -589,5 +536,3 @@ end SpectralObject
 end Abelian
 
 end CategoryTheory
-
-end

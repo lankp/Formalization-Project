@@ -2,48 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/FiniteDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Colimit.DirectLimit
+public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
+import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.RingColimit
 
 /-!
-# Descent of linear maps, idempotent complexes and flatness
+# Descent of modules with idempotents and of flatness
 
-Simultaneous descent of finite families of linear maps to a stage, complexes built from
-idempotent endomorphisms of a total module, and descent of flatness of a finitely presented
-module to a stage.
+Let `R` be the colimit of a filtered diagram of `R₀`-algebras `R_i`, and `A₀` a flat `R₀`-algebra.
+Put `A_i = R_i ⊗ A₀` and `A = R ⊗ A₀`.
 
-This is part 3 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
+A bounded complex of modules is one module with a differential and an idempotent for each degree. So
+the descent of a complex from `A` to some `A_i` is that of a module with finitely many endomorphisms
+and finitely many relations between them. A finitely presented module over some `A_i` whose base
+change to `A` is flat over `R` is flat over `R_j` after base change to some `A_j`.
+
+## References
+
+* [Stacks Project, Tag 05N7](https://stacks.math.columbia.edu/tag/05N7)
+* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
-open CochainComplex.DerivedExtensionScalars
-open DCAG.TorAmplitude
+open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
-
-open DCAG.HomologyColimit
 
 namespace PseudoCoherence
 
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
-
 universe uI uJ uR uA uM
-
-attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
 
 section FiniteSimultaneousDescent
 
 universe u v w t s k
 
+/-- The projections of a base change of a finite power are the base changes of the projections. -/
 private lemma baseChange_proj_piRight {A : Type u} [CommRing A]
     (R : Type v) [CommRing R] [Algebra A R] {ι : Type t} [Fintype ι] [DecidableEq ι]
     (N : Type w) [AddCommGroup N] [Module A N] (a : ι) (x : R ⊗[A] (ι → N)) :
@@ -53,6 +53,7 @@ private lemma baseChange_proj_piRight {A : Type u} [CommRing A]
   | tmul r n => rfl
   | add x y hx hy => simp [hx, hy]
 
+/-- The base change of a linear map is natural in the algebra. -/
 private lemma rTensor_baseChange {A : Type u} [CommRing A]
     {R : Type v} [CommRing R] [Algebra A R]
     {S : Type w} [CommRing S] [Algebra A S]
@@ -65,6 +66,8 @@ private lemma rTensor_baseChange {A : Type u} [CommRing A]
   | tmul r m => rfl
   | add x y hx hy => simp [hx, hy]
 
+/-- Finitely many linear maps between base changes to `R` come from one `S_j`, if this holds for
+each map to a finite power. -/
 private theorem exists_linearMap_family_baseChange
     {A : Type u} [CommRing A] {R : Type v} [CommRing R] [Algebra A R]
     {J : Type k} {S : J → Type w} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -90,6 +93,8 @@ private theorem exists_linearMap_family_baseChange
   rw [rTensor_baseChange, baseChange_proj_piRight] at h₁
   simpa [e] using h₁
 
+/-- Finitely many equalities between base changes to `R` hold over one `S_j`, if this holds for each
+equality between maps to a finite power. -/
 private theorem exists_baseChange_family_eq
     {A : Type u} [CommRing A] {R : Type v} [CommRing R] [Algebra A R]
     {J : Type k} {S : J → Type w} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -115,7 +120,7 @@ private theorem exists_baseChange_family_eq
     (LinearMap.proj a : (ι → N) →ₗ[A] N).baseChange (S j) ∘ₗ f) hj
   simpa only [← LinearMap.baseChange_comp, LinearMap.proj_pi] using hc
 
-
+/-- The isomorphism of an iterated base change on pure tensors. -/
 private lemma cancelBaseChange_tmul_eq_smul_rTensor
     {A : Type u} [CommRing A] {S : Type v} [CommRing S] [Algebra A S]
     {R : Type w} [CommRing R] [Algebra A R] [Algebra S R] [IsScalarTower A S R]
@@ -126,6 +131,8 @@ private lemma cancelBaseChange_tmul_eq_smul_rTensor
   | tmul s m => simp [TensorProduct.smul_tmul', Algebra.smul_def, mul_comm]
   | add x y hx hy => simp [TensorProduct.tmul_add, hx, hy]
 
+/-- If `f` induces `g`, then the base change of `f` is `g`, up to the isomorphisms of an iterated
+base change. -/
 private lemma baseChange_eq_conjugate_of_rTensor_comm
     {A : Type u} [CommRing A] {S : Type v} [CommRing S] [Algebra A S]
     {R : Type w} [CommRing R] [Algebra A R] [Algebra S R] [IsScalarTower A S R]
@@ -144,6 +151,8 @@ private lemma baseChange_eq_conjugate_of_rTensor_comm
     LinearEquiv.apply_symm_apply, cancelBaseChange_tmul_eq_smul_rTensor, map_smul]
   exact congrArg (fun y ↦ r • y) (h x).symm
 
+/-- If the base changes to `R` of `e n` and `d` are idempotents and a differential, then so are
+those to some `S_j`. -/
 theorem exists_baseChange_complex_relations
     {A : Type u} [CommRing A] {R : Type v} [CommRing R] [Algebra A R]
     {J : Type k} {S : J → Type w} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -178,26 +187,18 @@ theorem exists_baseChange_complex_relations
         using he n
     · simpa [lhs, rhs, LinearMap.baseChange_comp] using hd n
   obtain ⟨j, hj⟩ := exists_baseChange_family_eq (h (T → M)) lhs rhs hlim
-  have he' : ∀ n ∈ t, IsIdempotentElem ((e n).baseChange (S j)) := by
-    intro n hn
-    simpa [lhs, rhs, LinearMap.baseChange_comp, IsIdempotentElem, Module.End.mul_eq_comp]
-      using hj (some (false, ⟨n, hn⟩))
-  have hd' : ∀ n ∈ t, d.baseChange (S j) ∘ₗ (e n).baseChange (S j) =
-      (e (n + 1)).baseChange (S j) ∘ₗ d.baseChange (S j) := by
-    intro n hn
-    simpa [lhs, rhs, LinearMap.baseChange_comp] using hj (some (true, ⟨n, hn⟩))
   have hz : ∀ n, n ∉ t → e n = 0 ∧ e (n + 1) = 0 := fun n hn ↦
     ⟨hs n fun hns ↦ hn (Finset.mem_union_left _ hns),
-      hs _ fun hns ↦ hn (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨n + 1, hns, by omega⟩))⟩
-  refine ⟨j, fun n ↦ ?_, fun n ↦ ?_, ?_⟩
-  · by_cases hn : n ∈ t
-    · exact he' n hn
-    · simp [(hz n hn).1, IsIdempotentElem]
-  · by_cases hn : n ∈ t
-    · exact hd' n hn
-    · simp [(hz n hn).1, (hz n hn).2]
-  · simpa [lhs, rhs, LinearMap.baseChange_comp] using hj none
+      hs _ fun hns ↦ hn (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨n + 1, hns, by lia⟩))⟩
+  refine ⟨j, fun n ↦ ?_, fun n ↦ ?_, by simpa [lhs, rhs, LinearMap.baseChange_comp] using hj none⟩
+  all_goals by_cases hn : n ∈ t
+  · simpa [lhs, rhs, LinearMap.baseChange_comp, IsIdempotentElem, Module.End.mul_eq_comp]
+      using hj (some (false, ⟨n, hn⟩))
+  · simp [(hz n hn).1, IsIdempotentElem]
+  · simpa [lhs, rhs, LinearMap.baseChange_comp] using hj (some (true, ⟨n, hn⟩))
+  · simp [(hz n hn).1, (hz n hn).2]
 
+/-- Finitely many endomorphisms of a base change to `R` come from one `S_j`. -/
 private theorem exists_endomorphism_family_baseChange
     {A : Type u} [CommRing A] {R : Type v} [CommRing R] [Algebra A R]
     {J : Type k} {S : J → Type w} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -223,8 +224,7 @@ private theorem exists_endomorphism_family_baseChange
 
 end FiniteSimultaneousDescent
 
-/-- The range of an idempotent endomorphism of a finitely presented module is finitely
-presented: it is a quotient by the finitely generated range of `1 - e`. -/
+/-- The range of an idempotent endomorphism of a finitely presented module is finitely presented. -/
 private theorem finitePresentation_range_of_isIdempotentElem {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.FinitePresentation R M] {e : M →ₗ[R] M}
     (he : IsIdempotentElem e) : Module.FinitePresentation R (LinearMap.range e) := by
@@ -232,8 +232,7 @@ private theorem finitePresentation_range_of_isIdempotentElem {R M : Type*} [Comm
   rw [LinearMap.ker_rangeRestrict, LinearMap.IsIdempotentElem.ker_eq_range he]
   exact (Module.Finite.iff_fg).1 inferInstance
 
-/-- The range of an idempotent endomorphism is a retract, hence inherits flatness over any
-base of scalars. -/
+/-- The range of an idempotent endomorphism of a flat module is flat. -/
 private theorem flat_range_of_isIdempotentElem {S R M : Type*} [CommRing R] [CommRing S]
     [Algebra S R] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower S R M]
     [Module.Flat S M] {e : M →ₗ[R] M} (he : IsIdempotentElem e) :
@@ -245,8 +244,8 @@ private theorem flat_range_of_isIdempotentElem {S R M : Type*} [CommRing R] [Com
       exact congrArg Subtype.val (Subtype.ext
         ((LinearMap.IsIdempotentElem.mem_range_iff he).1 x.2) : e.rangeRestrict x = x))
 
-/-- The cochain complex with terms the ranges of idempotents `eₙ` of `M` and differential
-induced by an endomorphism `d` with `d ∘ eₙ = eₙ₊₁ ∘ d` and `d ∘ d = 0`. -/
+/-- The complex whose terms are the ranges of idempotents `e n` of a module, with the differential
+of an endomorphism `d` with `d ∘ e n = e (n + 1) ∘ d` and `d ∘ d = 0`. -/
 private def complexOfIdempotents.{u, v} {S : Type u} [Ring S] (M : Type v) [AddCommGroup M]
     [Module S M] (e : ℤ → M →ₗ[S] M) (d : M →ₗ[S] M)
     (hd : ∀ n, d ∘ₗ e n = e (n + 1) ∘ₗ d) (hdd : d ∘ₗ d = 0) :
@@ -261,6 +260,8 @@ private def complexOfIdempotents.{u, v} {S : Type u} [Ring S] (M : Type v) [AddC
       ext ⟨x, hx⟩
       simpa using LinearMap.congr_fun hdd x)
 
+/-- An isomorphism that intertwines two endomorphisms maps the range of one onto that of the other.
+-/
 private lemma map_range_eq_of_intertwines {S M N : Type*} [Ring S]
     [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
     (f : M ≃ₗ[S] N) (e : M →ₗ[S] M) (e' : N →ₗ[S] N)
@@ -273,6 +274,7 @@ private lemma map_range_eq_of_intertwines {S M N : Type*} [Ring S]
   · rintro ⟨x, rfl⟩
     exact ⟨e (f.symm x), ⟨f.symm x, rfl⟩, by simpa using h (f.symm x)⟩
 
+/-- `complexOfIdempotents` is functorial for isomorphisms of modules with these endomorphisms. -/
 private def complexOfIdempotentsCongr.{u, v} {S : Type u} [Ring S]
     {M N : Type v} [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
     (f : M ≃ₗ[S] N) {e : ℤ → M →ₗ[S] M} {d : M →ₗ[S] M}
@@ -295,7 +297,7 @@ private def complexOfIdempotentsCongr.{u, v} {S : Type u} [Ring S]
           ⟨d x.1, _⟩ : N)
       simpa only [LinearEquiv.ofSubmodules_apply] using (hf x.1).symm)
 
-
+/-- The term of `complexOfIdempotents` is zero in a degree whose idempotent is zero. -/
 private lemma isZero_complexOfIdempotents_X.{u, v} {S : Type u} [Ring S]
     {M : Type v} [AddCommGroup M] [Module S M]
     {e : ℤ → M →ₗ[S] M} {d : M →ₗ[S] M}
@@ -307,6 +309,7 @@ private lemma isZero_complexOfIdempotents_X.{u, v} {S : Type u} [Ring S]
   rw [hn, LinearMap.range_zero]
   infer_instance
 
+/-- `complexOfIdempotents` is bounded below if the idempotents are. -/
 private lemma isStrictlyGE_complexOfIdempotents.{u, v} {S : Type u} [Ring S]
     {M : Type v} [AddCommGroup M] [Module S M]
     {e : ℤ → M →ₗ[S] M} {d : M →ₗ[S] M}
@@ -316,6 +319,7 @@ private lemma isStrictlyGE_complexOfIdempotents.{u, v} {S : Type u} [Ring S]
   (CochainComplex.isStrictlyGE_iff _ _).mpr fun n hn ↦
     isZero_complexOfIdempotents_X hd hdd n (ha n hn)
 
+/-- `complexOfIdempotents` is bounded above if the idempotents are. -/
 private lemma isStrictlyLE_complexOfIdempotents.{u, v} {S : Type u} [Ring S]
     {M : Type v} [AddCommGroup M] [Module S M]
     {e : ℤ → M →ₗ[S] M} {d : M →ₗ[S] M}
@@ -325,8 +329,7 @@ private lemma isStrictlyLE_complexOfIdempotents.{u, v} {S : Type u} [Ring S]
   (CochainComplex.isStrictlyLE_iff _ _).mpr fun n hn ↦
     isZero_complexOfIdempotents_X hd hdd n (hb n hn)
 
-
-/-- Base change preserves idempotent endomorphisms. -/
+/-- The base change of an idempotent endomorphism is idempotent. -/
 private theorem isIdempotentElem_baseChange.{u, v} {S : Type u} [CommRing S]
     (T : Type*) [CommRing T]
     [Algebra S T] {M : Type v} [AddCommGroup M] [Module S M] {e : M →ₗ[S] M}
@@ -335,7 +338,7 @@ private theorem isIdempotentElem_baseChange.{u, v} {S : Type u} [CommRing S]
   unfold IsIdempotentElem at *
   rw [Module.End.mul_eq_comp, ← LinearMap.baseChange_comp, ← Module.End.mul_eq_comp, he]
 
-/-- The comparison from the base change of the range of `e` to the range of `e.baseChange T`. -/
+/-- The map from the base change of the range of `e` to the range of the base change of `e`. -/
 private def baseChangeRange.{u, v} {S : Type u} [CommRing S] (T : Type*) [CommRing T]
     [Algebra S T] {M : Type v} [AddCommGroup M] [Module S M] (e : M →ₗ[S] M) :
     T ⊗[S] LinearMap.range e →ₗ[T] LinearMap.range (e.baseChange T) :=
@@ -346,7 +349,7 @@ private def baseChangeRange.{u, v} {S : Type u} [CommRing S] (T : Type*) [CommRi
       exact ⟨t ⊗ₜ z, by simp⟩
     | add x y hx hy => rw [map_add]; exact add_mem hx hy)
 
-/-- For an idempotent `e`, base change commutes with taking the range of `e`. -/
+/-- `baseChangeRange` is bijective for an idempotent endomorphism. -/
 private theorem bijective_baseChangeRange.{u, v} {S : Type u} [CommRing S]
     (T : Type*) [CommRing T]
     [Algebra S T] {M : Type v} [AddCommGroup M] [Module S M] {e : M →ₗ[S] M}
@@ -371,12 +374,14 @@ private theorem bijective_baseChangeRange.{u, v} {S : Type u} [CommRing S]
     rw [← LinearMap.comp_apply, ← LinearMap.baseChange_comp]
     rfl
 
+/-- Composition of linear maps is additive on the left. -/
 private lemma linearMap_sum_comp {S : Type*} [Ring S] {M N Q : Type*} [AddCommGroup M] [Module S M]
     [AddCommGroup N] [Module S N] [AddCommGroup Q] [Module S Q] {ι : Type*} (t : Finset ι)
     (f : ι → N →ₗ[S] Q) (g : M →ₗ[S] N) : (∑ i ∈ t, f i) ∘ₗ g = ∑ i ∈ t, f i ∘ₗ g := by
   ext x
   simp [LinearMap.sum_apply]
 
+/-- Composition of linear maps is additive on the right. -/
 private lemma linearMap_comp_sum {S : Type*} [Ring S] {M N Q : Type*} [AddCommGroup M] [Module S M]
     [AddCommGroup N] [Module S N] [AddCommGroup Q] [Module S Q] {ι : Type*} (t : Finset ι)
     (f : N →ₗ[S] Q) (g : ι → M →ₗ[S] N) : f ∘ₗ (∑ i ∈ t, g i) = ∑ i ∈ t, f ∘ₗ g i := by
@@ -391,6 +396,7 @@ private theorem flat_pi_of_finite {S : Type*} [CommRing S] {ι : Type*} [Finite 
   have := Fintype.ofFinite ι
   exact Module.Flat.of_linearEquiv (DFinsupp.linearEquivFunOnFintype (R := S) (M := M)).symm
 
+/-- The base changes of `d` and `e n` satisfy the relation of `d` and `e n`. -/
 private lemma baseChange_comp_eq_of_comp_eq {S : Type*} [CommRing S] (T : Type*) [CommRing T]
   [Algebra S T]
     {M : Type*} [AddCommGroup M] [Module S M] {e : ℤ → M →ₗ[S] M} {d : M →ₗ[S] M}
@@ -398,13 +404,14 @@ private lemma baseChange_comp_eq_of_comp_eq {S : Type*} [CommRing S] (T : Type*)
     d.baseChange T ∘ₗ (e n).baseChange T = (e (n + 1)).baseChange T ∘ₗ d.baseChange T := by
   rw [← LinearMap.baseChange_comp, hd, LinearMap.baseChange_comp]
 
+/-- The base change of a differential is a differential. -/
 private lemma baseChange_comp_self_eq_zero {S : Type*} [CommRing S] (T : Type*) [CommRing T]
     [Algebra S T]
     {M : Type*} [AddCommGroup M] [Module S M] {d : M →ₗ[S] M} (hdd : d ∘ₗ d = 0) :
     d.baseChange T ∘ₗ d.baseChange T = 0 := by
   rw [← LinearMap.baseChange_comp, hdd, LinearMap.baseChange_zero]
 
-/-- Extension of scalars of the complex of idempotent ranges. -/
+/-- Extension of scalars commutes with `complexOfIdempotents`. -/
 private def extendScalarsComplexOfIdempotentsIso.{u, v} {S T : Type u} [CommRing S]
     [CommRing T] (f : S →+* T) {M : Type (max u v)} [AddCommGroup M] [Module S M]
     {e : ℤ → M →ₗ[S] M}
@@ -432,16 +439,21 @@ universe u v
 
 variable {S : Type u} [Ring S] (P : CochainComplex (ModuleCat.{v} S) ℤ) (s : Finset ℤ)
 
+/-- The product of the terms of a complex in the degrees of `s`. It is an abbreviation, since it is
+a product. -/
 private abbrev totalModule := ∀ n : s, P.X n
 
+/-- The inclusion of the term in degree `n` into the product. -/
 private def totalInc (n : ℤ) : P.X n →ₗ[S] totalModule P s :=
   if h : n ∈ s then LinearMap.single S (fun m : s ↦ P.X m) (⟨n, h⟩ : s) else 0
 
+/-- The projection of the product onto the term in degree `n`. -/
 private def totalPr (n : ℤ) : totalModule P s →ₗ[S] P.X n :=
   if h : n ∈ s then LinearMap.proj (⟨n, h⟩ : s) else 0
 
 variable {P s}
 
+/-- The inclusion of a term followed by its projection is the identity. -/
 private lemma totalPr_comp_totalInc (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     totalPr P s n ∘ₗ totalInc P s n = LinearMap.id := by
   by_cases h : n ∈ s
@@ -451,6 +463,7 @@ private lemma totalPr_comp_totalInc (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n 
     ext x
     exact Subsingleton.elim _ _
 
+/-- The inclusion of a term followed by the projection onto another is zero. -/
 private lemma totalPr_comp_totalInc_of_ne {n m : ℤ} (hnm : n ≠ m) :
     totalPr P s m ∘ₗ totalInc P s n = 0 := by
   by_cases hn : n ∈ s
@@ -465,14 +478,17 @@ private lemma totalPr_comp_totalInc_of_ne {n m : ℤ} (hnm : n ≠ m) :
 
 variable (P s)
 
+/-- The differential of a complex as an endomorphism of the product. -/
 private def totalDiff : totalModule P s →ₗ[S] totalModule P s :=
   ∑ n ∈ s, totalInc P s (n + 1) ∘ₗ (P.d n (n + 1)).hom ∘ₗ totalPr P s n
 
+/-- The idempotent of the product with range the term in degree `n`. -/
 private def totalIdem (n : ℤ) : totalModule P s →ₗ[S] totalModule P s :=
   totalInc P s n ∘ₗ totalPr P s n
 
 variable {P s}
 
+/-- `totalDiff` restricts to the differential of the complex on each term. -/
 private lemma totalDiff_comp_totalInc (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     totalDiff P s ∘ₗ totalInc P s n = totalInc P s (n + 1) ∘ₗ (P.d n (n + 1)).hom := by
   rw [totalDiff, linearMap_sum_comp]
@@ -492,6 +508,7 @@ private lemma totalDiff_comp_totalInc (hs : ∀ n ∉ s, Subsingleton (P.X n)) (
       rw [LinearMap.comp_assoc, LinearMap.comp_assoc, totalPr_comp_totalInc_of_ne hmn]
       simp
 
+/-- `totalDiff` induces the differential of the complex on each projection. -/
 private lemma totalPr_comp_totalDiff (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     totalPr P s (n + 1) ∘ₗ totalDiff P s = (P.d n (n + 1)).hom ∘ₗ totalPr P s n := by
   rw [totalDiff, linearMap_comp_sum]
@@ -499,21 +516,23 @@ private lemma totalPr_comp_totalDiff (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n
   · rw [Finset.sum_eq_single n]
     · rw [← LinearMap.comp_assoc, totalPr_comp_totalInc hs, LinearMap.id_comp]
     · intro m _ hmn
-      rw [← LinearMap.comp_assoc, totalPr_comp_totalInc_of_ne (by omega)]
+      rw [← LinearMap.comp_assoc, totalPr_comp_totalInc_of_ne (by lia)]
       simp
     · exact fun h ↦ (h hn).elim
   · rw [Finset.sum_eq_zero]
     · simp [totalPr, hn]
     · intro m hm
-      have hmn : m + 1 ≠ n + 1 := fun h ↦ hn (by rw [show n = m by omega]; exact hm)
+      have hmn : m + 1 ≠ n + 1 := fun h ↦ hn (by rw [show n = m by lia]; exact hm)
       rw [← LinearMap.comp_assoc, totalPr_comp_totalInc_of_ne hmn]
       simp
 
+/-- `totalDiff` maps the term in degree `n` into that in degree `n + 1`. -/
 private lemma totalDiff_comp_totalIdem (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     totalDiff P s ∘ₗ totalIdem P s n = totalIdem P s (n + 1) ∘ₗ totalDiff P s := by
   rw [totalIdem, totalIdem, ← LinearMap.comp_assoc, totalDiff_comp_totalInc hs,
     LinearMap.comp_assoc, LinearMap.comp_assoc, totalPr_comp_totalDiff hs]
 
+/-- `totalDiff` is a differential. -/
 private lemma totalDiff_comp_totalDiff (hs : ∀ n ∉ s, Subsingleton (P.X n)) :
     totalDiff P s ∘ₗ totalDiff P s = 0 := by
   have h : totalDiff P s ∘ₗ totalDiff P s = totalDiff P s ∘ₗ
@@ -524,19 +543,23 @@ private lemma totalDiff_comp_totalDiff (hs : ∀ n ∉ s, Subsingleton (P.X n)) 
     ← LinearMap.comp_assoc (f := totalPr P s n), ← ModuleCat.hom_comp, P.d_comp_d]
   simp
 
+/-- `totalIdem` is idempotent. -/
 private lemma isIdempotentElem_totalIdem (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     IsIdempotentElem (totalIdem P s n) := by
   rw [IsIdempotentElem, Module.End.mul_eq_comp, totalIdem, LinearMap.comp_assoc,
     ← LinearMap.comp_assoc (f := totalPr P s n) (g := totalInc P s n), totalPr_comp_totalInc hs,
     LinearMap.id_comp]
 
+/-- The inclusion of a term outside `s` is zero. -/
 private lemma totalInc_eq_zero {n : ℤ} (hn : n ∉ s) : totalInc P s n = 0 := by
   simp [totalInc, hn]
 
+/-- The inclusion of a term followed by its projection is the identity, on elements. -/
 private lemma totalPr_totalInc_apply (hs : ∀ n ∉ s, Subsingleton (P.X n)) {n : ℤ} (y : P.X n) :
     totalPr P s n (totalInc P s n y) = y :=
   LinearMap.congr_fun (totalPr_comp_totalInc hs n) y
 
+/-- The projection followed by the inclusion is the identity on the range of `totalIdem`. -/
 private lemma totalInc_totalPr_of_mem_range (hs : ∀ n ∉ s, Subsingleton (P.X n)) {n : ℤ}
     {x : totalModule P s} (hx : x ∈ LinearMap.range (totalIdem P s n)) :
     totalInc P s n (totalPr P s n x) = x := by
@@ -544,7 +567,7 @@ private lemma totalInc_totalPr_of_mem_range (hs : ∀ n ∉ s, Subsingleton (P.X
   simp only [totalIdem, LinearMap.comp_apply]
   rw [totalPr_totalInc_apply hs]
 
-/-- The range of the `n`-th idempotent is the `n`-th term of the complex. -/
+/-- The range of `totalIdem` in degree `n` is the term in degree `n`. -/
 private def rangeTotalIdemEquiv (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : ℤ) :
     LinearMap.range (totalIdem P s n) ≃ₗ[S] P.X n where
   toFun x := totalPr P s n x.1
@@ -556,8 +579,8 @@ private def rangeTotalIdemEquiv (hs : ∀ n ∉ s, Subsingleton (P.X n)) (n : �
   left_inv x := Subtype.ext (totalInc_totalPr_of_mem_range hs x.2)
   right_inv y := totalPr_totalInc_apply hs y
 
-/-- The complex rebuilt from the total module, its differential and its idempotents is
-isomorphic to the original complex. -/
+/-- A complex that is zero outside the degrees of `s` is the complex of the idempotents of the
+product of its terms. -/
 private def complexOfIdempotentsTotalIso (hs : ∀ n ∉ s, Subsingleton (P.X n)) :
     complexOfIdempotents (totalModule P s) (totalIdem P s) (totalDiff P s)
       (totalDiff_comp_totalIdem hs) (totalDiff_comp_totalDiff hs) ≅ P :=
@@ -576,6 +599,8 @@ section EventualFlatness
 
 universe uK
 
+/-- The map from a directed colimit of algebras to `R` is bijective if and only if every element of
+`R` comes from some term and every element of a term that is zero in `R` is zero in a later term. -/
 private theorem directLimit_algebra_lift_bijective_iff
     {J : Type*} [Preorder J] [Nonempty J] [IsDirectedOrder J] {A : Type*} [CommRing A]
     {S : J → Type*} [∀ j, CommRing (S j)] [∀ j, Algebra A (S j)]
@@ -601,6 +626,7 @@ private theorem directLimit_algebra_lift_bijective_iff
   · rintro ⟨hsurj, hinj⟩
     exact directLimit_algebra_lift_bijective f g hf hsurj hinj
 
+/-- Every element of `R` comes from some `R_l` with `l` above `k`. -/
 private theorem exists_directed_stage_element {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -614,6 +640,7 @@ private theorem exists_directed_stage_element {R₀ : Type uR} [CommRing R₀]
   refine ⟨m, hkm, (F.map (t ≫ G.map (homOfLE hlm))).hom y, ?_⟩
   exact congrArg (fun q : F.obj i ⟶ c.pt ↦ q.hom y) (c.w (t ≫ G.map (homOfLE hlm)))
 
+/-- An element of `R_k` that is zero in `R` is zero in some `R_l` with `l` above `k`. -/
 private theorem exists_directed_stage_eq_zero {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -633,15 +660,7 @@ private theorem exists_directed_stage_eq_zero {R₀ : Type uR} [CommRing R₀]
   rw [hmap, ← he]
   simp [Functor.map_comp, hf]
 
-
-/-- `rTensor` of a composite of maps agreeing pointwise with a third map. -/
-private lemma rTensor_rTensor_of_comp_eq {A : Type*} [CommRing A] {X Y Z : Type*}
-    [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] [AddCommGroup Z] [Module A Z]
-    (M : Type*) [AddCommGroup M] [Module A M] (p : X →ₗ[A] Y) (q : Y →ₗ[A] Z) (r : X →ₗ[A] Z)
-    (h : ∀ x, q (p x) = r x) (x : X ⊗[A] M) :
-    LinearMap.rTensor M q (LinearMap.rTensor M p x) = LinearMap.rTensor M r x := by
-  rw [← LinearMap.rTensor_comp_apply, (LinearMap.ext h : q ∘ₗ p = r)]
-
+/-- The semilinear map `S ⊗ M → T ⊗ M` of a homomorphism of algebras `S → T`. -/
 private def tensorProductMapSemilinear {A S T : Type*} [CommRing A] [CommRing S] [CommRing T]
     [Algebra A S] [Algebra A T] (f : S →ₐ[A] T)
     (M : Type*) [AddCommGroup M] [Module A M] : S ⊗[A] M →ₛₗ[f.toRingHom] T ⊗[A] M where
@@ -653,7 +672,45 @@ private def tensorProductMapSemilinear {A S T : Type*} [CommRing A] [CommRing S]
     | tmul s m => simp [TensorProduct.smul_tmul']
     | add x y hx hy => simpa only [smul_add, map_add] using congrArg₂ (· + ·) hx hy
 
--- elaborating the composite natural transformations of derived functors below
+/-- `tensorProductMapSemilinear` is functorial. -/
+private lemma tensorProductMapSemilinear_comp {A S T U : Type*} [CommRing A] [CommRing S]
+    [CommRing T] [CommRing U] [Algebra A S] [Algebra A T] [Algebra A U] (f : S →ₐ[A] T)
+    (g : T →ₐ[A] U) (h : S →ₐ[A] U) (hh : ∀ x, g (f x) = h x) (M : Type*) [AddCommGroup M]
+    [Module A M] (x : S ⊗[A] M) :
+    tensorProductMapSemilinear g M (tensorProductMapSemilinear f M x) =
+      tensorProductMapSemilinear h M x := by
+  change LinearMap.rTensor M g.toLinearMap (LinearMap.rTensor M f.toLinearMap x) =
+    LinearMap.rTensor M h.toLinearMap x
+  rw [← LinearMap.rTensor_comp_apply,
+    (LinearMap.ext hh : g.toLinearMap ∘ₗ f.toLinearMap = h.toLinearMap)]
+
+/-- A semilinear map `N → N'` along `S → T` with an isomorphism `T ⊗ N ≅ N'` is a base change. -/
+private lemma isBaseChange_of_semilinearMap {S T N N' : Type*} [CommRing S] [CommRing T]
+    (f : S →+* T) [AddCommGroup N] [Module S N] [AddCommGroup N'] [Module T N'] (n : N →ₛₗ[f] N')
+    (e : letI := f.toAlgebra; T ⊗[S] N ≃ₗ[T] N')
+    (he : letI := f.toAlgebra; ∀ x : N, e (1 ⊗ₜ[S] x) = n x) :
+    letI := f.toAlgebra
+    letI := Module.compHom N' f
+    letI : IsScalarTower S T N' := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+    IsBaseChange T (⟨n.toAddHom, n.map_smul'⟩ : N →ₗ[S] N') :=
+  letI := f.toAlgebra
+  letI := Module.compHom N' f
+  letI : IsScalarTower S T N' := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  IsBaseChange.of_equiv e he
+
+/-- The isomorphism `T ⊗ (S ⊗ M) ≅ T ⊗ M` extends `tensorProductMapSemilinear`. -/
+private lemma cancelBaseChange_one_tmul {A S T : Type*} [CommRing A] [CommRing S] [CommRing T]
+    [Algebra A S] [Algebra A T] (f : S →ₐ[A] T) (M : Type*) [AddCommGroup M] [Module A M] :
+    letI := f.toRingHom.toAlgebra
+    letI : IsScalarTower A S T := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
+    ∀ x : S ⊗[A] M, TensorProduct.AlgebraTensorModule.cancelBaseChange A S T T M (1 ⊗ₜ[S] x) =
+      tensorProductMapSemilinear f M x := by
+  let := f.toRingHom.toAlgebra
+  let : IsScalarTower A S T := IsScalarTower.of_algebraMap_eq fun x ↦ (f.commutes x).symm
+  exact fun x ↦ (cancelBaseChange_tmul_eq_smul_rTensor 1 x).trans (one_smul _ _)
+
+/-- A finitely presented module over `A_k` whose base change to `A` is flat over `R` is flat over
+`R_l` after base change to some `A_l`. -/
 private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I] {F : I ⥤ CommAlgCat.{uR} R₀}
     {c : Cocone F}
@@ -698,13 +755,10 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
   let σ := fun i : J ↦ (g i).toRingHom
   let γ := fun i : J ↦ (Algebra.TensorProduct.includeLeftRingHom : A i →+* B i)
   have ha : DirectedSystem A (fun i j h ↦ a i j h) := by
-    constructor
-    · intro i x
-      simp [a]
-    · intro i j l hij hjl x
-      change (F.map (G.map (homOfLE hjl))).hom ((F.map (G.map (homOfLE hij))).hom x) = _
-      rw [← CommAlgCat.comp_apply, ← F.map_comp, ← G.map_comp]
-      rfl
+    have := directedSystem_commAlgCat (G ⋙ F)
+    let q := fun (i j : K) (h : i ≤ j) ↦ ⇑((G ⋙ F).map (homOfLE h)).hom
+    exact ⟨fun i x ↦ DirectedSystem.map_self (f := q) (i := i.1) x,
+      fun _ _ i hij hjl x ↦ DirectedSystem.map_map (f := q) (i := i.1) hij hjl x⟩
   have hg : ∀ i j (h : i ≤ j), (γ j).comp (a i j h) = (b i j h).comp (γ i) := by
     intro i j h
     ext x
@@ -733,31 +787,19 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
   obtain ⟨i, hi⟩ := h02 J inferInstance inferInstance inferInstance A B N
     (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
     a b ha hsys γ n ρ σ ν hg
-    (by
-      intro i x
-      change LinearMap.rTensor M (f i i le_rfl).toLinearMap x = x
+    (fun i x ↦ by
       have hf : f i i le_rfl = AlgHom.id Bk (B i) := AlgHom.ext fun x ↦
         DirectedSystem.map_self (f := fun i j h ↦ ⇑(f i j h)) x
-      rw [hf]
-      change LinearMap.rTensor M (LinearMap.id : B i →ₗ[Bk] B i) x = x
-      simp)
-    (by
-      intro i j l hij hjl x
-      change LinearMap.rTensor M (f j l hjl).toLinearMap
-        (LinearMap.rTensor M (f i j hij).toLinearMap x) =
-          LinearMap.rTensor M (f i l (hij.trans hjl)).toLinearMap x
-      exact rTensor_rTensor_of_comp_eq M _ _ _
-        (DirectedSystem.map_map (f := fun i j h ↦ ⇑(f i j h)) hij hjl) x)
+      change LinearMap.rTensor M (f i i le_rfl).toLinearMap x = x
+      rw [hf, AlgHom.toLinearMap_id, LinearMap.rTensor_id_apply])
+    (fun i j l hij hjl x ↦ tensorProductMapSemilinear_comp _ _ _
+      (DirectedSystem.map_map (f := fun i j h ↦ ⇑(f i j h)) hij hjl) M x)
     (by
       intro i j h
       funext x
       exact congrArg (fun q : F.obj (G.obj i.1) ⟶ c.pt ↦ q.hom x) (c.w (G.map (homOfLE h))))
     (by intro i j h; funext x; exact hfg i j h x)
-    (by
-      intro i j h x
-      change LinearMap.rTensor M (g j).toLinearMap (LinearMap.rTensor M (f i j h).toLinearMap x) =
-        LinearMap.rTensor M (g i).toLinearMap x
-      exact rTensor_rTensor_of_comp_eq M _ _ _ (hfg i j h) x)
+    (fun i j h x ↦ tensorProductMapSemilinear_comp _ _ _ (hfg i j h) M x)
     hσγ
     (by
       intro i x m
@@ -803,28 +845,13 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
         simp [hf₀, stageDirectedMap])
       convert! hp using 1 <;> first
       | (apply Algebra.algebra_ext; intro x; rfl))
-    (by
-      intro i j h
+    (fun i j h ↦ by
       let := (b i j h).toAlgebra
       let : IsScalarTower Bk (B i) (B j) :=
         IsScalarTower.of_algebraMap_eq fun x ↦ ((f i j h).commutes x).symm
-      let : Module (B i) (N j) := Module.compHom (N j) (b i j h)
-      let htN : IsScalarTower (B i) (B j) (N j) :=
-        IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-      let u : N i →ₗ[B i] N j :=
-        ⟨(n i j h).toAddHom, fun x y ↦ (n i j h).map_smul' x y⟩
-      change @IsBaseChange (B i) (N i) (N j) (B j) _ _ _ _ _ _ _ _ htN u
-      refine @IsBaseChange.of_equiv (B i) (N i) (N j) (B j) _ _ _ _ _ _ _ _ htN u
-        (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M) ?_
-      intro x
-      induction x using TensorProduct.inductionOn with
-      | tmul r m =>
-        change (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M)
-          (1 ⊗ₜ[B i] (r ⊗ₜ[Bk] m)) = f i j h r ⊗ₜ[Bk] m
-        simp only [TensorProduct.AlgebraTensorModule.cancelBaseChange_tmul, Algebra.smul_def,
-          mul_one]
-        rfl
-      | add x y hx hy => simpa only [TensorProduct.tmul_add, map_add] using congrArg₂ (· + ·) hx hy)
+      exact isBaseChange_of_semilinearMap (b i j h) (n i j h)
+        (TensorProduct.AlgebraTensorModule.cancelBaseChange Bk (B i) (B j) (B j) M)
+        (cancelBaseChange_one_tmul (f i j h) M))
   have hm : Module.compHom (N i) (γ i) = (inferInstance : Module (A i) (N i)) := by
     apply Module.ext'
     intro r x
@@ -833,9 +860,6 @@ private theorem exists_stage_flat_baseChange {R₀ : Type uR} [CommRing R₀]
   rw [hm] at hfi
   exact ⟨i.1, i.2, hfi⟩
 
-
 end EventualFlatness
 
 end PseudoCoherence
-
-end

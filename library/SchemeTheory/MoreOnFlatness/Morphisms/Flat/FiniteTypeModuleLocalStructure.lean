@@ -2,54 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/FiniteTypeModuleLocalStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.Order.CompactlyGenerated.Basic
 public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
-public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import Preliminaries.SheavesOfModules.FiniteType
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import Preliminaries.SheavesOfModules.FiniteType
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# The local structure of a finite type module
+# Modules of finite type on closed subschemes of finite presentation
 
-Let `f : X ⟶ S` be a finite type morphism of affine schemes and let `F` be a quasi-coherent
-`𝒪_X`-module of finite type. Then `F` is the direct image of a quasi-coherent finite type module
-from a closed subscheme `Z ⊆ X` which is of **finite presentation** over `X`, and which can be
-chosen so that its fibre over a prescribed point `s` of `S` is exactly the support of the
-restriction of `F` to the fibre `X_s`.
-
-The point of the statement is the finite presentation: the obvious closed subscheme carrying `F`
-is the one cut out by the annihilator of the module of sections, which is finitely generated only
-under a Noetherian hypothesis.  The fibre `κ(s) ⊗ Γ(X, ⊤)` of a finite type morphism *is*
-Noetherian, so finitely many elements of the annihilator already generate its image there; the
-subscheme they cut out still carries `F`, and is of finite presentation by construction.
+Let $f : X → S$ be a morphism of finite type of affine schemes, let $F$ be a quasi-coherent module
+of finite type on $X$ and let $s$ be a point of $S$. Then $F$ is the direct image of a module on a
+closed subscheme $Z$ of finite presentation, whose fibre over $s$ is the support of $F$ on the fibre
+$X_s$.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finitePresentation_closedSubscheme_fiber_eq_supp`: the closed
-  subscheme of finite presentation carrying `F`, with the prescribed fibre.
-
-## Implementation notes
-
-The closed subscheme is produced as `AlgebraicGeometry.Scheme.IdealSheafData.ofIdealTop J` for a
-finitely generated ideal `J` of `Γ(X, ⊤)` contained in the annihilator of `Γ(F, ⊤)`.  That `F` is
-then a direct image from it is `DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero`, the
-consumer-facing form of [Stacks, Tag 08KS]: it asks that the kernel of the comorphism annihilate
-`F` section by section, over **every** open, and that is reduced to the basic opens — where the
-sections of `F` are a localization of `Γ(F, ⊤)` — by the sheaf property of `F`.
-
-Equality of the fibre of the subscheme with the support on the fibre is stated as an equality of
-the two subsets of `X` they map onto, which is how the source reads `Z_s = \operatorname{Supp}
-(F_s)`.
+* `AlgebraicGeometry.exists_finitePresentation_closedSubscheme_fiber_eq_supp`
 
 ## References
 
@@ -65,40 +41,20 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A finitely generated subideal of `I` whose image under `φ` is all of `I·S`, available
-whenever the target of `φ` is Noetherian: the image `I·S` is a compact element of the lattice
-of ideals of `S`, hence is already covered by finitely many of the principal ideals generated
-by the images of elements of `I`. -/
+/-- Every ideal of `R` has a finitely generated subideal with the same extension to a Noetherian
+ring `S`. -/
 private theorem exists_span_le_map_eq {R S : Type*} [CommRing R] [CommRing S]
     [IsNoetherianRing S] (φ : R →+* S) (I : Ideal R) :
     ∃ t : Finset R, Ideal.span (t : Set R) ≤ I ∧
       Ideal.map φ (Ideal.span (t : Set R)) = Ideal.map φ I := by
   classical
-  have hc : IsCompactElement (Ideal.map φ I) :=
-    (Submodule.fg_iff_compact _).mp (Ideal.fg_of_isNoetherianRing _)
-  have hle : Ideal.map φ I ≤ ⨆ x : I, Ideal.span ({φ x.1} : Set S) := by
-    rw [show Ideal.map φ I = Ideal.span (φ '' (I : Set R)) by
-      rw [← Ideal.map_span φ (I : Set R)]; simp, Ideal.span_le]
-    rintro y ⟨x, hx, rfl⟩
-    exact Submodule.mem_iSup_of_mem (⟨x, hx⟩ : I) (Ideal.mem_span_singleton_self _)
-  obtain ⟨s, hs⟩ :=
-    hc.exists_finset_of_le_iSup _ hle
-  have hsub : Ideal.span ((s.image Subtype.val : Finset R) : Set R) ≤ I :=
-    Ideal.span_le.mpr fun x hx => by
-      obtain ⟨y, _, rfl⟩ := Finset.mem_image.mp hx
-      exact y.2
-  refine ⟨s.image Subtype.val, hsub, le_antisymm (Ideal.map_mono hsub) ?_⟩
-  rw [Ideal.map_span]
-  calc
-    Ideal.map φ I ≤ ⨆ x : I, ⨆ (_ : x ∈ s), Ideal.span ({φ x.1} : Set S) := hs
-    _ ≤ Ideal.span (φ '' ((s.image Subtype.val : Finset R) : Set R)) := by
-      refine iSup_le fun x => iSup_le fun hx => Ideal.span_le.mpr ?_
-      rintro _ rfl
-      exact Ideal.subset_span ⟨x.1, Finset.mem_image.mpr ⟨x, hx, rfl⟩, rfl⟩
+  obtain ⟨t', ht', h⟩ := (Submodule.fg_span_iff_fg_span_finset_subset _).mp
+    (Ideal.fg_of_isNoetherianRing (Ideal.span (φ '' I)))
+  obtain ⟨t, htI, rfl⟩ := Finset.subset_set_image_iff.mp ht'
+  exact ⟨t, Ideal.span_le.mpr htI, by rw [Ideal.map_span, ← Finset.coe_image]; exact h.symm⟩
 
-/-- Two ideals of `B` with the same image in the fibre `κ(p) ⊗_A B` are contained in exactly the
-same primes of `B` lying over `p`: such a prime is the contraction of a prime of the fibre, and
-containment in a contraction is containment of the image. -/
+/-- Two ideals of `B` with the same extension to `κ(p) ⊗[A] B` lie in the same primes of `B` over
+`p`. -/
 private theorem le_iff_of_map_includeRight_eq {A B : Type*} [CommRing A] [CommRing B]
     [Algebra A B] (p : PrimeSpectrum A) (I J : Ideal B)
     (h : I.map (Algebra.TensorProduct.includeRight
@@ -116,21 +72,17 @@ private theorem le_iff_of_map_includeRight_eq {A B : Type*} [CommRing A] [CommRi
 
 variable {X : Scheme.{u}}
 
-/-- On an affine scheme, a point lies in the vanishing locus of an ideal of global sections
-exactly when the ideal is contained in the corresponding prime. -/
+/-- A point of an affine scheme lies in the vanishing locus of an ideal if and only if the ideal
+lies in its prime. -/
 private theorem mem_zeroLocus_top_iff [IsAffine X] (I : Ideal Γ(X, ⊤)) (x : X) :
     x ∈ X.zeroLocus (U := ⊤) (I : Set Γ(X, ⊤)) ↔
       I ≤ ((isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩).asIdeal := by
-  refine Iff.trans (Iff.of_eq (congrArg
-      (fun y : X => y ∈ X.zeroLocus (U := ⊤) (I : Set Γ(X, ⊤)))
-      ((isAffineOpen_top X).fromSpec_primeIdealOf ⟨x, trivial⟩).symm)) ?_
-  refine Iff.trans (Iff.of_eq (congrArg
-      (fun t : Set (Spec Γ(X, ⊤)) => (isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩ ∈ t)
-      ((isAffineOpen_top X).fromSpec_preimage_zeroLocus (I : Set Γ(X, ⊤))))) ?_
-  exact PrimeSpectrum.mem_zeroLocus _ _
+  have h := (isAffineOpen_top X).fromSpec_primeIdealOf ⟨x, trivial⟩
+  have h' := (isAffineOpen_top X).fromSpec_preimage_zeroLocus (I : Set Γ(X, ⊤))
+  exact (Iff.of_eq (congrArg (· ∈ X.zeroLocus (U := ⊤) (I : Set Γ(X, ⊤))) h.symm)).trans
+    ((Set.ext_iff.mp h' _).trans (PrimeSpectrum.mem_zeroLocus _ _))
 
-/-- The closed subscheme cut out by an ideal of global sections of an affine scheme has as its
-set of points the primes containing that ideal. -/
+/-- The points of the closed subscheme of an ideal are the primes containing the ideal. -/
 private theorem mem_range_subschemeι_ofIdealTop_iff [IsAffine X] (J : Ideal Γ(X, ⊤)) (x : X) :
     x ∈ Set.range (Scheme.IdealSheafData.ofIdealTop J).subschemeι ↔
       J ≤ ((isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩).asIdeal := by
@@ -138,8 +90,8 @@ private theorem mem_range_subschemeι_ofIdealTop_iff [IsAffine X] (J : Ideal Γ(
     Scheme.IdealSheafData.coe_support_ofIdealTop]
   exact mem_zeroLocus_top_iff J x
 
-/-- On an affine scheme, the support of a quasi-coherent module of finite type is the vanishing
-locus of the annihilator of its module of global sections. -/
+/-- The support of a quasi-coherent module of finite type on an affine scheme is the vanishing locus
+of the annihilator of the global sections. -/
 private theorem mem_supp_iff_annihilator_le [IsAffine X] (F : X.Modules) [F.IsQuasicoherent]
     [F.IsFiniteType] (x : X) :
     x ∈ SheafOfModules.supp F ↔
@@ -150,8 +102,7 @@ private theorem mem_supp_iff_annihilator_le [IsAffine X] (F : X.Modules) [F.IsQu
   rw [← Scheme.Modules.mem_support_sections_iff_mem_supp F ⟨⊤, isAffineOpen_top X⟩ x trivial]
   exact Module.mem_support_iff_of_finite
 
-/-- The prime of `Γ(S, ⊤)` under the prime of `Γ(X, ⊤)` attached to a point of `X` is the one
-attached to its image in `S`. -/
+/-- The prime of a point lies over the prime of its image. -/
 private theorem comap_primeIdealOf_appTop {S : Scheme.{u}} (f : X ⟶ S) [IsAffine X] [IsAffine S]
     (x : X) :
     PrimeSpectrum.comap (f.appTop).hom ((isAffineOpen_top X).primeIdealOf ⟨x, trivial⟩) =
@@ -162,10 +113,8 @@ private theorem comap_primeIdealOf_appTop {S : Scheme.{u}} (f : X ⟶ S) [IsAffi
   rwa [show f.appLE (⊤ : S.Opens) (⊤ : X.Opens) hle = f.appTop from
     Scheme.Hom.appLE_eq_app (f := f) (U := (⊤ : S.Opens))] at h
 
-/-- Sections of an ideal of global sections of an affine scheme annihilate the sections of a
-quasi-coherent module over a basic open, provided the ideal annihilates the global sections of
-the module: over a basic open the sections of the module are a localization of the global ones,
-and the annihilator of a localization contains the image of the annihilator. -/
+/-- An ideal that annihilates the global sections of a quasi-coherent module annihilates its
+sections over a basic open. -/
 private theorem smul_eq_zero_of_mem_map_basicOpen [IsAffine X] (F : X.Modules)
     [F.IsQuasicoherent] (J : Ideal Γ(X, ⊤))
     (hJ : J ≤ Module.annihilator Γ(X, ⊤) Γ(F, ⊤)) (g : Γ(X, ⊤))
@@ -195,10 +144,8 @@ private theorem smul_eq_zero_of_mem_map_basicOpen [IsAffine X] (F : X.Modules)
   change (algebraMap Γ(X, ⊤) Γ(X, X.basicOpen g)) j • z = 0
   rwa [IsScalarTower.algebraMap_smul]
 
-/-- The kernel of the comorphism of the closed immersion cut out by `J` annihilates a
-quasi-coherent module whose global sections are annihilated by `J`, section by section over an
-arbitrary open: a section is zero as soon as all its germs are, and every germ is read on a
-basic open, where `smul_eq_zero_of_mem_map_basicOpen` applies. -/
+/-- Let `J` annihilate the global sections of a quasi-coherent module. Then the functions that
+vanish on the closed subscheme of `J` annihilate the sections of the module. -/
 private theorem smul_eq_zero_of_app_eq_zero [IsAffine X] (F : X.Modules) [F.IsQuasicoherent]
     (J : Ideal Γ(X, ⊤)) (hJ : J ≤ Module.annihilator Γ(X, ⊤) Γ(F, ⊤)) (U : X.Opens)
     (a : Γ(X, U))
@@ -229,20 +176,19 @@ private theorem smul_eq_zero_of_app_eq_zero [IsAffine X] (F : X.Modules) [F.IsQu
   change (TopCat.Presheaf.germ F.presheaf U x hx).hom (a • m) = 0
   rw [← TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hgU) x hxg (a • m), hres, map_zero]
 
-/-- The image in `X` of the fibre over `s` of a composite `Z ⟶ X ⟶ S` is the part of the fibre
-of `X` over `s` lying in the image of `Z`. -/
+/-- The image in `X` of the fibre of `Z` over `s` is the part of the image of `Z` over `s`. -/
 private theorem range_comp_fiberι {Z S : Scheme.{u}} (i : Z ⟶ X) (f : X ⟶ S) (s : S) :
     Set.range (fun z : (i ≫ f).fiber s => i ((i ≫ f).fiberι s z)) =
       Set.range i ∩ f ⁻¹' {s} := by
   have h : Set.range (fun z : (i ≫ f).fiber s => i ((i ≫ f).fiberι s z)) =
       i '' ((i ≫ f) ⁻¹' {s}) := by
-    rw [← Scheme.Hom.range_fiberι, ← Set.range_comp]
-    rfl
+    exact (Set.range_comp i ((i ≫ f).fiberι s)).trans
+      (congrArg (i '' ·) (Scheme.Hom.range_fiberι (i ≫ f) s))
   rw [h, Set.inter_comm]
   exact Set.image_preimage_eq_inter_range (f := i) (t := f ⁻¹' {s})
 
-/-- The closed subscheme of an affine scheme cut out by a finitely generated ideal of global
-sections is of finite presentation over it. -/
+/-- The closed subscheme of a finitely generated ideal of an affine scheme is of finite
+presentation. -/
 private theorem finitePresentation_subschemeι_ofIdealTop_of_fg [IsAffine X] {J : Ideal Γ(X, ⊤)}
     (hJ : J.FG) : FinitePresentation (Scheme.IdealSheafData.ofIdealTop J).subschemeι := by
   set K : X.IdealSheafData := Scheme.IdealSheafData.ofIdealTop J with hK
@@ -258,14 +204,34 @@ private theorem finitePresentation_subschemeι_ofIdealTop_of_fg [IsAffine X] {J 
     (K.ker_subschemeι_app ⟨⊤, isAffineOpen_top X⟩).trans hKideal]
   exact hJ
 
-/-- **[Stacks, Tag 057Q].** Let `f : X ⟶ S` be a finite type morphism of affine schemes and let
-`F` be a quasi-coherent `𝒪_X`-module of finite type. For every point `s` of `S` there is a closed
-immersion `i : Z ⟶ X` of finite presentation and a quasi-coherent finite type `𝒪_Z`-module `G`
-with `i_* G ≅ F` whose fibre over `s` is the support of the restriction of `F` to the fibre of
-`X` over `s`.
+/-- A quasi-coherent module of finite type on `X` is annihilated by a finitely generated ideal whose
+vanishing locus over `s` is the support of the module over `s`. -/
+private theorem exists_fg_le_annihilator_range_inter_eq {S : Scheme.{u}} (f : X ⟶ S)
+    [IsAffine X] [IsAffine S] [LocallyOfFiniteType f] (F : X.Modules) [F.IsFiniteType]
+    [F.IsQuasicoherent] (s : S) :
+    ∃ J : Ideal Γ(X, ⊤), J.FG ∧ J ≤ Module.annihilator Γ(X, ⊤) Γ(F, ⊤) ∧
+      Set.range (Scheme.IdealSheafData.ofIdealTop J).subschemeι ∩ f ⁻¹' {s} =
+        SheafOfModules.supp F ∩ f ⁻¹' {s} := by
+  let _ : Algebra Γ(S, ⊤) Γ(X, ⊤) := f.appTop.hom.toAlgebra
+  have : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) := RingHom.finiteType_algebraMap.mp
+    (HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance)
+  let p : PrimeSpectrum Γ(S, ⊤) := (isAffineOpen_top S).primeIdealOf ⟨s, trivial⟩
+  have : Algebra.FiniteType p.asIdeal.ResidueField (p.asIdeal.Fiber Γ(X, ⊤)) :=
+    Algebra.FiniteType.baseChange _
+  have : IsNoetherianRing (p.asIdeal.Fiber Γ(X, ⊤)) :=
+    Algebra.FiniteType.isNoetherianRing p.asIdeal.ResidueField _
+  obtain ⟨t, htI, hmap⟩ := exists_span_le_map_eq (Algebra.TensorProduct.includeRight
+    (R := Γ(S, ⊤)) (A := p.asIdeal.ResidueField) (B := Γ(X, ⊤))).toRingHom
+    (Module.annihilator Γ(X, ⊤) Γ(F, ⊤))
+  refine ⟨_, Submodule.fg_span t.finite_toSet, htI, Set.ext fun x ↦ and_congr_left ?_⟩
+  rintro rfl
+  rw [mem_range_subschemeι_ofIdealTop_iff, mem_supp_iff_annihilator_le]
+  exact le_iff_of_map_includeRight_eq p _ _ hmap _ (comap_primeIdealOf_appTop f x)
 
-The equality of the fibre with the support is an equality of subsets of `X`: the image of the
-fibre of `Z` is the image of the support of the pullback of `F` to the fibre of `X`. -/
+/-- Let `f : X ⟶ S` be a morphism of finite type of affine schemes and let `F` be a quasi-coherent
+module of finite type on `X`. For every point `s` of `S`, there are a closed immersion `i : Z ⟶ X`
+of finite presentation and a quasi-coherent module `G` of finite type on `Z` with `i_* G ≅ F` such
+that the fibre of `Z` over `s` is the support of `F` on the fibre of `X`. -/
 @[stacks 057Q]
 theorem exists_finitePresentation_closedSubscheme_fiber_eq_supp {S : Scheme.{u}} (f : X ⟶ S)
     [IsAffine X] [IsAffine S] [LocallyOfFiniteType f] [QuasiCompact f] (F : X.Modules)
@@ -275,42 +241,17 @@ theorem exists_finitePresentation_closedSubscheme_fiber_eq_supp {S : Scheme.{u}}
       IsClosedImmersion i ∧ FinitePresentation i ∧ G.IsQuasicoherent ∧ G.IsFiniteType ∧
         Set.range (fun z : (i ≫ f).fiber s => i ((i ≫ f).fiberι s z)) =
           f.fiberι s '' SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι s)).obj F) := by
-  classical
-  let _ : Algebra Γ(S, ⊤) Γ(X, ⊤) := (f.appTop).hom.toAlgebra
-  have _ : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) := RingHom.finiteType_algebraMap.mp
-    (HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance)
-  set p : PrimeSpectrum Γ(S, ⊤) := (isAffineOpen_top S).primeIdealOf ⟨s, trivial⟩ with hp
-  have _ : Algebra.FiniteType p.asIdeal.ResidueField (p.asIdeal.Fiber Γ(X, ⊤)) :=
-    Algebra.FiniteType.baseChange _
-  have _ : IsNoetherianRing (p.asIdeal.Fiber Γ(X, ⊤)) :=
-    Algebra.FiniteType.isNoetherianRing p.asIdeal.ResidueField _
-  set I₀ : Ideal Γ(X, ⊤) := Module.annihilator Γ(X, ⊤) Γ(F, ⊤) with hI₀
-  obtain ⟨t, htI, hmap⟩ := exists_span_le_map_eq (Algebra.TensorProduct.includeRight
-    (R := Γ(S, ⊤)) (A := p.asIdeal.ResidueField) (B := Γ(X, ⊤))).toRingHom I₀
-  set J : Ideal Γ(X, ⊤) := Ideal.span (t : Set Γ(X, ⊤)) with hJ
-  set K : X.IdealSheafData := Scheme.IdealSheafData.ofIdealTop J with hK
-  have hunit : IsIso ((Scheme.Modules.pullbackPushforwardAdjunction K.subschemeι).unit.app F) :=
-    DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero K.subschemeι F fun U a ha m =>
-      smul_eq_zero_of_app_eq_zero F J htI U a (hK ▸ ha) m
-  have hGft : ((Scheme.Modules.pullback K.subschemeι).obj F).IsFiniteType :=
-    @SheafOfModules.pullback_isFiniteType _ _ K.subschemeι.toLRSHom.toShHom F ‹F.IsFiniteType›
-  have hsupport : Set.range K.subschemeι ∩ f ⁻¹' {s} =
-      SheafOfModules.supp F ∩ f ⁻¹' {s} := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff, and_congr_left_iff]
-    intro hx
-    rw [mem_range_subschemeι_ofIdealTop_iff, mem_supp_iff_annihilator_le, ← hI₀]
-    refine le_iff_of_map_includeRight_eq p J I₀ hmap _ ?_
-    rw [show (algebraMap Γ(S, ⊤) Γ(X, ⊤)) = (f.appTop).hom from rfl,
-      comap_primeIdealOf_appTop f x, hp]
-    exact congrArg (fun y : S => (isAffineOpen_top S).primeIdealOf ⟨y, trivial⟩) hx
+  obtain ⟨J, hJ, hJF, hJs⟩ := exists_fg_le_annihilator_range_inter_eq f F s
+  let K : X.IdealSheafData := .ofIdealTop J
+  have : IsIso ((Scheme.Modules.pullbackPushforwardAdjunction K.subschemeι).unit.app F) :=
+    DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero K.subschemeι F
+      (smul_eq_zero_of_app_eq_zero F J hJF)
   refine ⟨K.subscheme, K.subschemeι, (Scheme.Modules.pullback K.subschemeι).obj F,
     (asIso ((Scheme.Modules.pullbackPushforwardAdjunction K.subschemeι).unit.app F)).symm,
-    inferInstance,
-    finitePresentation_subschemeι_ofIdealTop_of_fg (Submodule.fg_span t.finite_toSet),
-    inferInstance, hGft, ?_⟩
+    inferInstance, finitePresentation_subschemeι_ofIdealTop_of_fg hJ, inferInstance,
+    SheafOfModules.pullback_isFiniteType K.subschemeι.toLRSHom.toShHom F, ?_⟩
   rw [range_comp_fiberι, DCAG.Modules.supp_pullback (f.fiberι s) F,
-    Set.image_preimage_eq_inter_range, Scheme.Hom.range_fiberι, hsupport, Set.inter_comm]
+    Set.image_preimage_eq_inter_range, Scheme.Hom.range_fiberι, hJs]
 
 end AlgebraicGeometry
 

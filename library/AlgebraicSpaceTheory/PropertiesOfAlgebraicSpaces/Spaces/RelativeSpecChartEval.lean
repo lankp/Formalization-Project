@@ -2,44 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeSpecChartEval.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeSpecPoints
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmallBaseChangeOverMapPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.BoundedAffineAlgebraFull
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AlgebraHomPoints
 
 /-!
-# Reading a morphism of algebras into a direct image at a chart
+# The values of a morphism of algebras into a direct image
 
-Let `X` be an algebraic space over a scheme `S` of a big fppf site, `𝒜` a sheaf of commutative
-`𝒪_X`-algebras, `T` an object of the site with a point `x ∈ X(T)`, and
-`α : 𝒜 ⟶ x_* 𝒪_T` a morphism of `𝒪_X`-algebras.  If `x` factors through an étale chart `V` of `X`
-by a morphism `v : T ⟶ V`, then `α` has a reading at `V`: a ring map `𝒜(V) ⟶ Γ(T, 𝒪_T)`.  It is
-`α` at `V`, followed by the identification of the sections of `x_* 𝒪_T` over `V` with the regular
-functions on `T ×_X V`, followed by pullback along the graph `T ⟶ T ×_X V` of `v`.
+Let $X$ be an algebraic space, $\mathcal A$ a sheaf of algebras on $X$ and $x \colon T \to X$ a
+scheme over $X$. If $x$ factors through an étale chart $V$ as $v \colon T \to V$, a morphism $\alpha
+\colon \mathcal A \to x_*\mathcal O_T$ defines a ring map $\mathcal A(V) \to \Gamma(T)$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartEval`: the reading `𝒜(V) ⟶ Γ(T, 𝒪_T)` of `α` at `V` along `v`.
-* `AlgebraicGeometry.Space.chartGraph`: the graph `T ⟶ T ×_X V` of `v`.
+* `AlgebraicGeometry.Space.pointSectionsIso`: the isomorphism $(x_*\mathcal O_T)(V) \cong \Gamma(T
+  \times_X V)$.
+* `AlgebraicGeometry.Space.chartEval`: the ring map $\mathcal A(V) \to \Gamma(T)$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartEval_compPushforwardAlgebraMap`: **naturality in `T`.**  Reading
-  the pullback of `α` along `g : T' ⟶ T` at `V` along `g ≫ v` is reading `α` and then pulling the
-  functions back along `g`.
-* `AlgebraicGeometry.Space.map_comp_chartEval`: **naturality in the chart.**  For a morphism of
-  charts `k : V₁ ⟶ V₂`, restricting from `V₂` to `V₁` and reading along `v₁` is reading along
-  `v₁ ≫ k`.
-* `AlgebraicGeometry.Space.chartEval_algebraMap`: the reading is compatible with the structure
-  maps: on the image of `𝒪_X(V) = Γ(V)` it is pullback of functions along `v`.
+* `AlgebraicGeometry.Space.chartEval_compPushforwardAlgebraMap`: it is natural in $T$.
+* `AlgebraicGeometry.Space.map_comp_chartEval`: it is natural in $V$.
+* `AlgebraicGeometry.Space.chartEval_algebraMap`: on $\mathcal O(V)$ it is the pullback along $v$.
 
 ## References
 
-* [Stacks Project, Tag 081W](https://stacks.math.columbia.edu/tag/081W)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
+* [Stacks Project, Tag 081W](https://stacks.math.columbia.edu/tag/081W)
 -/
 
 @[expose] public noncomputable section
@@ -52,19 +45,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-section ChartEval
-
 variable {X : AlgebraicSpaces B S hS}
 
-/-- The structure morphism of `specPointOver T x` is representable, `X` being an algebraic
-space. -/
+/-- The morphism $x \colon T \to X$ from a scheme to an algebraic space is representable. -/
 theorem relativelyRepresentable_specPointOver (T : BigFppfOver B S hS) (x : X.1.obj (op T)) :
     yoneda.relativelyRepresentable (specPointOver B S hS T x).hom.hom :=
   (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.1)).1
     X.2.diagonal_representable _
 
-/-- **The graph of `v : T ⟶ V`** as a morphism `T ⟶ T ×_X V` into the fibre product of the point
-`x` of `X` with the chart `V`, when `x` is the composite of `v` with the chart. -/
+/-- The section $T \to T \times_X V$ defined by $v \colon T \to V$ over $X$. -/
 def chartGraph (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
     (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     T ⟶ (relativelyRepresentable_specPointOver B S hS T x).pullback V.obj.hom :=
@@ -72,7 +61,7 @@ def chartGraph (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V
     rw [Category.id_comp]
     exact hxv)
 
-/-- The graph of `v` followed by the first projection `T ×_X V ⟶ T` is the identity. -/
+/-- The composite of the section with the projection to $T$ is the identity. -/
 @[reassoc (attr := simp)]
 theorem chartGraph_fst (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
     (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
@@ -80,7 +69,7 @@ theorem chartGraph_fst (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v :
         (relativelyRepresentable_specPointOver B S hS T x).fst V.obj.hom = 𝟙 _ :=
   Functor.relativelyRepresentable.lift_fst _ _ _ _
 
-/-- The graph of `v` followed by the second projection `T ×_X V ⟶ V` is `v`. -/
+/-- The composite of the section with the projection to $V$ is $v$. -/
 @[reassoc (attr := simp)]
 theorem chartGraph_snd (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
     (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
@@ -88,15 +77,13 @@ theorem chartGraph_snd (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v :
       v :=
   Functor.relativelyRepresentable.lift_snd _ _ _ _
 
-/-- Pullback of global functions along a composite of morphisms of the site, in the order the
-chart readings produce it. -/
+/-- The pullback of global functions along a composite is the composite of the pullbacks. -/
 theorem appTop_map_comp_appTop_map {T₁ T₂ T₃ : BigFppfOver B S hS} (f : T₁ ⟶ T₂) (g : T₂ ⟶ T₃) :
     ((BigFppfOver.toScheme B S hS).map g).appTop ≫ ((BigFppfOver.toScheme B S hS).map f).appTop =
       ((BigFppfOver.toScheme B S hS).map (f ≫ g)).appTop := by
   rw [Functor.map_comp, Scheme.Hom.comp_appTop]
 
-/-- The component of `compPushforwardAlgebraMap α f` at a chart is the component of `α` followed by
-that of the map of direct images. -/
+/-- The composite of $\alpha$ with a map of direct images, on the sections over a chart. -/
 theorem compPushforwardAlgebraMap_right_app {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
     {P Q : Over X} (α : A ⟶ pushforwardAlgebra B S hS P) (f : Q ⟶ P)
     (U : (SmallEtale B S hS X.1)ᵒᵖ) :
@@ -104,9 +91,7 @@ theorem compPushforwardAlgebraMap_right_app {A : AlgebraSheaf.{u, u} B S hS X.1 
       α.right.hom.app U ≫ (pushforwardRingMap B S hS f).hom.app U :=
   rfl
 
-/-- **The sections of `x_* 𝒪_T` over a chart `V` are the regular functions on `T ×_X V`**, with
-the fibre product written as the representing object `hx.pullback V` of the representable morphism
-`x`. -/
+/-- The isomorphism $(x_*\mathcal O_T)(V) \cong \Gamma(T \times_X V)$ for an étale chart $V$. -/
 def pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) :
     (pushforwardAlgebra B S hS (specPointOver B S hS T x)).right.obj.obj (op V) ≅
       Γ((BigFppfOver.toScheme B S hS).obj
@@ -114,8 +99,8 @@ def pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T)) (V : SmallEta
   pushforwardAlgebraSectionsIso B S hS (specPointOver B S hS T x)
     (relativelyRepresentable_specPointOver B S hS T x) V
 
-/-- The map of direct images induced by `specPointOverMap g x`, read through `pointSectionsIso`, is
-pullback of functions along the base-changed morphism `T' ×_X V ⟶ T ×_X V`. -/
+/-- For $g \colon T' \to T$, the map of the direct images on sections over $V$ is the pullback of
+functions along $T' \times_X V \to T \times_X V$. -/
 theorem pointSectionsIso_inv_comp_pushforwardRingMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
     (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) :
     (pushforwardRingMap B S hS (specPointOverMap B S hS g x)).hom.app (op V) ≫
@@ -129,7 +114,7 @@ theorem pointSectionsIso_inv_comp_pushforwardRingMap {T T' : BigFppfOver B S hS}
     (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
     (relativelyRepresentable_specPointOver B S hS T x) V)
 
-/-- `pointSectionsIso_inv_comp_pushforwardRingMap`, followed by a further morphism `h`. -/
+/-- The same formula, followed by a morphism $h$. -/
 theorem pointSectionsIso_inv_comp_pushforwardRingMap_assoc {T T' : BigFppfOver B S hS}
     (g : T' ⟶ T) (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) {Z : CommRingCat.{u}}
     (h : Γ((BigFppfOver.toScheme B S hS).obj
@@ -144,8 +129,8 @@ theorem pointSectionsIso_inv_comp_pushforwardRingMap_assoc {T T' : BigFppfOver B
             (relativelyRepresentable_specPointOver B S hS T x) V)).appTop ≫ h := by
   rw [← Category.assoc, pointSectionsIso_inv_comp_pushforwardRingMap, Category.assoc]
 
-/-- `pointSectionsIso` is natural in the chart: for `k : V₁ ⟶ V₂` the restriction of `x_* 𝒪_T` is
-pullback along the base change of `k`. -/
+/-- For $k \colon V_1 \to V_2$, the restriction map of $x_*\mathcal O_T$ is the pullback of
+functions along $T \times_X V_1 \to T \times_X V_2$. -/
 theorem map_comp_pointSectionsIso {T : BigFppfOver B S hS} (x : X.1.obj (op T))
     {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
     (a : (relativelyRepresentable_specPointOver B S hS T x).pullback V₁.obj.hom ⟶
@@ -160,7 +145,7 @@ theorem map_comp_pointSectionsIso {T : BigFppfOver B S hS} (x : X.1.obj (op T))
   pushforwardAlgebraSectionsIso_naturality B S hS (specPointOver B S hS T x)
     (relativelyRepresentable_specPointOver B S hS T x) k a ha₁ ha₂
 
-/-- `map_comp_pointSectionsIso`, followed by a further morphism `h`. -/
+/-- The same formula, followed by a morphism $h$. -/
 theorem map_comp_pointSectionsIso_assoc {T : BigFppfOver B S hS} (x : X.1.obj (op T))
     {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
     (a : (relativelyRepresentable_specPointOver B S hS T x).pullback V₁.obj.hom ⟶
@@ -177,8 +162,8 @@ theorem map_comp_pointSectionsIso_assoc {T : BigFppfOver B S hS} (x : X.1.obj (o
       (pointSectionsIso B S hS T x V₂).hom ≫ ((BigFppfOver.toScheme B S hS).map a).appTop ≫ h := by
   rw [← Category.assoc, map_comp_pointSectionsIso B S hS x k a ha₁ ha₂, Category.assoc]
 
-/-- On the image of the structure sheaf, `pointSectionsIso` is pullback along the projection
-`T ×_X V ⟶ V`. -/
+/-- The structure map $\mathcal O(V) \to (x_*\mathcal O_T)(V)$ is the pullback of functions along $T
+\times_X V \to V$. -/
 theorem fSharp_app_comp_pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T))
     (V : SmallEtale B S hS X.1) :
     (smallEtaleRingedToposHom B S hS (specPointOver B S hS T x).hom).fSharp.hom.app (op V) ≫
@@ -190,9 +175,8 @@ theorem fSharp_app_comp_pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (
 
 variable (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
 
-/-- **The reading of `α : 𝒜 ⟶ x_* 𝒪_T` at a chart `V` along `v : T ⟶ V`**: the ring map
-`𝒜(V) ⟶ Γ(T, 𝒪_T)` obtained from `α` at `V`, the identification of the sections of `x_* 𝒪_T` over
-`V` with the regular functions on `T ×_X V`, and pullback along the graph of `v`. -/
+/-- The ring map $\mathcal A(V) \to \Gamma(T)$ defined by $\alpha \colon \mathcal A \to x_*\mathcal
+O_T$ and $v \colon T \to V$ over $X$. -/
 def chartEval (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
     (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
@@ -202,9 +186,7 @@ def chartEval (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.
 
 variable {A}
 
-/-- **Naturality of the chart reading in the test object.**  Pulling `α` back along
-`g : T' ⟶ T` and reading at `V` along `g ≫ v` is reading `α` along `v` and then pulling the
-functions back along `g`. -/
+/-- The ring map $\mathcal A(V) \to \Gamma(T)$ is natural in $T$. -/
 theorem chartEval_compPushforwardAlgebraMap (V : SmallEtale B S hS X.1)
     {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
@@ -236,9 +218,7 @@ theorem chartEval_compPushforwardAlgebraMap (V : SmallEtale B S hS X.1)
     pointSectionsIso_inv_comp_pushforwardRingMap_assoc, appTop_map_comp_appTop_map,
     appTop_map_comp_appTop_map, hgr]
 
-/-- **Naturality of the chart reading in the chart.**  For a morphism of charts `k : V₁ ⟶ V₂`,
-restricting a section of `𝒜` from `V₂` to `V₁` and reading along `v₁` is reading along
-`v₁ ≫ k`. -/
+/-- The ring map $\mathcal A(V) \to \Gamma(T)$ is natural in $V$. -/
 theorem map_comp_chartEval {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
     {T : BigFppfOver B S hS} (v₁ : T ⟶ V₁.obj.left) (x : X.1.obj (op T))
     (h₁ : yonedaEquiv.symm x = yoneda.map v₁ ≫ V₁.obj.hom)
@@ -268,9 +248,7 @@ theorem map_comp_chartEval {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V�
       (Functor.relativelyRepresentable.lift_snd _ _ _ _),
     appTop_map_comp_appTop_map, hgr]
 
-/-- **The chart reading is compatible with the structure maps**: on a function `r ∈ Γ(V)`, read as
-a section of `𝒪_X` over the chart `V` and mapped into `𝒜(V)`, the reading of `α` is the pullback of
-`r` along `v`. -/
+/-- The composite $\mathcal O(V) \to \mathcal A(V) \to \Gamma(T)$ is the pullback along $v$. -/
 theorem chartEval_algebraMap (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS}
     (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
@@ -286,7 +264,7 @@ theorem chartEval_algebraMap (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS
       ((BigFppfOver.toScheme B S hS).map (chartGraph B S hS V v x hxv)).appTop =
         ((BigFppfOver.toScheme B S hS).map v).appTop := by
     refine (Category.assoc _ _ _).symm.trans ?_
-    refine (congrArg (fun t => t ≫ ((BigFppfOver.toScheme B S hS).map
+    refine (congrArg (fun t ↦ t ≫ ((BigFppfOver.toScheme B S hS).map
       (chartGraph B S hS V v x hxv)).appTop)
         (fSharp_app_comp_pointSectionsIso B S hS T x V)).trans ?_
     refine (appTop_map_comp_appTop_map B S hS _ _).trans ?_
@@ -295,8 +273,4 @@ theorem chartEval_algebraMap (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS
   rw [ConcreteCategory.comp_apply, hα]
   exact ConcreteCategory.congr_hom e r
 
-end ChartEval
-
 end AlgebraicGeometry.Space
-
-end

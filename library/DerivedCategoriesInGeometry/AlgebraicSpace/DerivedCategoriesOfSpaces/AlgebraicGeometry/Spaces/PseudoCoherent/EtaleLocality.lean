@@ -2,46 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PseudoCoherent/EtaleLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.SiteEquivalence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSectionsComparison
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeAmple
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteLocallyFreeChartComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAffineComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Tor.IndependenceFlatModule
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlongAnExactFunctor
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.SiteEquivalence
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.Topology.Bases.QuasiCompactOpens
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import SchemeTheory.Descent.QuasiCoherent.Zariski
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohEquivalence.Basic
+public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
 
 /-!
 # Pseudo-coherence on an algebraic space is étale local
 
-Let `X` be an algebraic space over a scheme `S` and let `K` be a complex of `𝒪_X`-modules on the
-small étale site. This file proves that `m`-pseudo-coherence of `K` (Stacks 08FT) is local for
-the étale topology in the two forms the descent arguments for algebraic spaces use:
-
-* restriction along an étale morphism `f : Y ⟶ X` of algebraic spaces preserves it;
-* if every chart `U` of `X` has a covering `{V ⟶ U}` such that `K` restricted to each algebraic
-  space `V` is `m`-pseudo-coherent, then `K` is `m`-pseudo-coherent.
+For an étale morphism `f : Y ⟶ X` and an étale chart `W` of `Y`, the slices of the small étale sites
+of `Y` and `X` at `W` are equivalent. So strictly perfect approximations over `W` of a complex on
+`X` and of its restriction to `Y` correspond.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPseudoCoherentComplexFrom_etaleModulePullback`: étale restriction
-  preserves `m`-pseudo-coherence of a complex.
-* `AlgebraicGeometry.Space.isPseudoCoherentComplexFrom_of_charts`: `m`-pseudo-coherence of a
-  complex can be checked on the charts of coverings.
-
-## Implementation notes
-
-Both statements rest on the slice form of Stacks 04M0: for an étale `f : Y ⟶ X` and a chart `W`
-of `Y`, postcomposition with `f` is an equivalence of the slice of the small étale site of `Y`
-at `W` with the slice of the small étale site of `X` at the composite chart
-(`AlgebraicGeometry.Space.smallEtaleRingedSitePostcompOverEquivalence`), and the restriction of
-the étale pullback of a module to the slice at `W` is, on the nose, the reindexing of the
-restriction of the module to the slice at the composite chart. So the local data of
-pseudo-coherence correspond (`DCAG.SheafOfModules.hasStrictlyPerfectApproximation_reindex_iff`)
-and only the covering families need to be moved, by cover lifting along postcomposition in one
-direction and by cover preservation in the other.
+* `AlgebraicGeometry.Space.isPseudoCoherentComplexFrom_etaleModulePullback`: the restriction along
+  an étale morphism preserves `m`-pseudo-coherent complexes.
+* `AlgebraicGeometry.Space.isPseudoCoherentComplexFrom_of_charts`: a complex is `m`-pseudo-coherent
+  if its restrictions to the charts of coverings are.
 
 ## References
 
@@ -66,8 +76,8 @@ attribute [local instance] etaleModulePullback_additive
 
 /-! ### Étale restriction -/
 
-/-- Having a strictly perfect approximation of the étale restriction `f^*K` at an object `W` of the
-small étale site of `Y` is equivalent to having one of `K` at the composite chart `f ∘ W`. -/
+/-- The restriction `f^* K` has a strictly perfect approximation over an étale chart `W` of `Y` if
+and only if `K` has one over the chart `W ⟶ Y ⟶ X`. -/
 private theorem hasStrictlyPerfectApproximation_pullback_iff {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
@@ -77,7 +87,7 @@ private theorem hasStrictlyPerfectApproximation_pullback_iff {X Y : AlgebraicSpa
         W ↔
       (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectApproximation K m
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj W) :=
-  exists_strictlyPerfect_approximation_reindex_iff
+  _root_.SheafOfModules.hasStrictlyPerfectApproximation_reindex_iff
     (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over W)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf W)
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
@@ -89,9 +99,8 @@ section Etale
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
 
-/-- **Étale restriction preserves `m`-pseudo-coherence.** If `K` is an `m`-pseudo-coherent
-complex of `𝒪_X`-modules and `f : Y ⟶ X` is étale, then the étale restriction `f^*K` is an
-`m`-pseudo-coherent complex of `𝒪_Y`-modules. -/
+/-- Let `K` be an `m`-pseudo-coherent complex of modules on `X` and `f : Y ⟶ X` étale. Then `f^* K`
+is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentComplexFrom_etaleModulePullback
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
     (hK : RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
@@ -110,7 +119,7 @@ theorem isPseudoCoherentComplexFrom_etaleModulePullback
     exact SmallEtale.smallEtalePostcomp_cover_lift B S hS f hf U _ hT
   · rintro W g ⟨W₀, a, g₀, hg₀, -⟩
     exact (hasStrictlyPerfectApproximation_pullback_iff B S hS f hf K m W).2
-      (RingedSite.hasStrictlyPerfectApproximation_of_hom _ K m a (hdata g₀ hg₀))
+      (RingedSite.HasStrictlyPerfectApproximation.of_hom _ (hdata g₀ hg₀) a)
 
 end Etale
 
@@ -120,8 +129,8 @@ section Charts
 
 variable {X : AlgebraicSpaces B S hS}
 
-/-- The identity chart of the algebraic space represented by a chart `V` of `X` becomes `V`
-itself under postcomposition with the structure morphism of `V`. -/
+/-- The identity chart of the algebraic space of a chart `V` of `X`, composed with `V ⟶ X`, is `V`.
+-/
 def postcompIdEtaleChartIso (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     (smallEtaleRingedSitePostcomp B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj
@@ -130,22 +139,21 @@ def postcompIdEtaleChartIso (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
     simp only [Iso.refl_hom]
     exact (Category.id_comp _).symm))
 
-/-- The sieve of all arrows into `U` whose source carries a strictly perfect approximation of
-the restriction of `K` in degrees `≥ m`. -/
+/-- The sieve on `U` of the morphisms from objects over which `K` has a strictly perfect
+approximation in degrees `≥ m`. -/
 def approximationSieve (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
     (U : (smallEtaleRingedSite B S hS X.1 X.2).C) : Sieve U where
   arrows Z _ := (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectApproximation K m Z
-  downward_closed hZ g := RingedSite.hasStrictlyPerfectApproximation_of_hom _ K m g hZ
+  downward_closed hZ g := RingedSite.HasStrictlyPerfectApproximation.of_hom _ hZ g
 
-/-- The pullback of `approximationSieve K m U` along `f : V ⟶ U` is `approximationSieve K m V`. -/
+/-- The pullback of `approximationSieve K m U` along `V ⟶ U` is `approximationSieve K m V`. -/
 theorem approximationSieve_pullback (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (m : ℤ) {U V : (smallEtaleRingedSite B S hS X.1 X.2).C} (f : V ⟶ U) :
     (approximationSieve B S hS K m U).pullback f = approximationSieve B S hS K m V :=
   rfl
 
-/-- If the restriction of `K` to the algebraic space represented by a chart `V` is
-`m`-pseudo-coherent, then the objects over which `K` admits a strictly perfect approximation
-cover `V`. -/
+/-- If the restriction of `K` to a chart `V` is `m`-pseudo-coherent, then the objects over which `K`
+has a strictly perfect approximation cover `V`. -/
 theorem approximationSieve_mem_of_chart (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
     (m : ℤ) (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
     (hV : RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
@@ -167,11 +175,10 @@ theorem approximationSieve_mem_of_chart (K : CochainComplex (Modules.{u, u} B S 
   rintro Z k ⟨W, g, h, ⟨W₀, c, g₀, hg₀, rfl⟩, -⟩
   have h₀ := (hasStrictlyPerfectApproximation_pullback_iff B S hS φ hφ K m W₀).1
     (hdata g₀ hg₀)
-  exact RingedSite.hasStrictlyPerfectApproximation_of_hom _ K m (h ≫ ψ.map c) h₀
+  exact RingedSite.HasStrictlyPerfectApproximation.of_hom _ h₀ (h ≫ ψ.map c)
 
-/-- **`m`-pseudo-coherence can be checked on charts.** If every chart `U` of `X` admits a
-covering `{V ⟶ U}` such that the restriction of `K` to each algebraic space `V` is
-`m`-pseudo-coherent, then `K` is `m`-pseudo-coherent. -/
+/-- Let every chart `U` of `X` have a covering by charts `V` such that the restriction of `K` to `V`
+is `m`-pseudo-coherent. Then `K` is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentComplexFrom_of_charts
     (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
     (h : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C, ∃ T : Presieve U,

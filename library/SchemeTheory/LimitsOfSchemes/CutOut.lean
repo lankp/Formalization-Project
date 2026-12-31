@@ -2,57 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitApproxClose/CutOut.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.StageColimit
+public import SchemeTheory.Schemes.LimitApproxFunctor.Stage
 
 /-!
-# A diagram cut out by the images of a natural transformation is that transformation's source
+# A diagram cut out by the images of a natural transformation
 
-Let `ν : E ⟶ D` be a natural transformation of diagrams of schemes whose components are open
-immersions, and let `V` be a compatible family of opens of `D` with `V j` the image of `ν.app j`
-for every `j`. Then the subdiagram of `D` cut out by `V` is naturally isomorphic to `E`.
-
-Applied to the glueing `AlgebraicGeometry.gluePairFunctor` of two diagrams along a common open
-subdiagram, this identifies the subdiagrams cut out by the images of the two legs, and by their
-intersection, with the two diagrams and with the common diagram respectively.
+If `ν : E ⟶ D` has open immersions as components and their images form a compatible family of opens
+of `D`, the subdiagram they cut out is isomorphic to `E`. This is applied to the two legs of a glued
+diagram and their intersection.
 
 ## Main definitions
 
-* `AlgebraicGeometry.compatibleOpensDiagramIso`: the natural isomorphism between `E` and the
-  subdiagram of `D` cut out by a compatible family of opens equal to the images of `ν`.
+* `AlgebraicGeometry.compatibleOpensDiagramIso`: the natural isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.gluePair_opensRange_inf`: inside a glueing, the images of the two
-  legs meet exactly in the image of the common open subscheme.
-* `AlgebraicGeometry.compatibleOpens_gluePairFunctorInl`,
-  `AlgebraicGeometry.compatibleOpens_gluePairFunctorInr`,
-  `AlgebraicGeometry.compatibleOpens_gluePairFunctorInter`: the images of the first leg, of the
-  second leg, and their intersections, are compatible families of opens of the glued diagram.
-
-## Implementation notes
-
-The family of opens is an argument of `AlgebraicGeometry.compatibleOpensDiagramIso`, together
-with a pointwise identification of it with the images, so that it may be taken to be an
-intersection of two families of images. Stagewise the isomorphism is
-`AlgebraicGeometry.IsOpenImmersion.isoOfRangeEq`, and its naturality uses only the naturality of
-`ν`.
-
-## What is NOT done here
-
-Nothing here produces a cone, a limit, or an inhabitant of
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation`: the cone of step (iii) and the three limiting
-restricted cones it feeds are not built.  Tag 07RN is not proved and no tag attribute is attached
-to anything in this file.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01YT](https://stacks.math.columbia.edu/tag/01YT)
-* [Stacks Project, Tag 01JA](https://stacks.math.columbia.edu/tag/01JA)
+* `AlgebraicGeometry.Scheme.gluePair_opensRange_inf`: inside a glueing, the images of the two legs
+  meet in the image of the common open subscheme.
 -/
 
 @[expose] public section
@@ -63,9 +34,8 @@ universe v w u
 
 namespace AlgebraicGeometry
 
-/-- **A diagram cut out by the images of a natural transformation is that transformation's
-source.** Here `V` is a compatible family of opens of `D` equal stagewise to the images
-of `ν`. -/
+/-- The isomorphism of `E` with the subdiagram of `D` cut out by a compatible family of opens equal
+to the images of the components of `ν : E ⟶ D`. -/
 noncomputable def compatibleOpensDiagramIso {J : Type w} [Category.{v} J]
     {D E : J ⥤ Scheme.{u}} (ν : E ⟶ D) [∀ j, IsOpenImmersion (ν.app j)]
     (V : ∀ j, (D.obj j).Opens) (hV : ∀ ⦃j k : J⦄ (u : j ⟶ k), D.map u ⁻¹ᵁ V k = V j)
@@ -80,8 +50,8 @@ noncomputable def compatibleOpensDiagramIso {J : Type w} [Category.{v} J]
         Scheme.Hom.resLE_comp_ι, ← Category.assoc, IsOpenImmersion.isoOfRangeEq_hom_fac,
         ν.naturality u]
 
-/-- The defining equation of the components of
-`AlgebraicGeometry.compatibleOpensDiagramIso`. -/
+/-- The components of `AlgebraicGeometry.compatibleOpensDiagramIso` followed by the inclusions are
+the components of `ν`. -/
 @[simp]
 lemma compatibleOpensDiagramIso_hom_app_ι {J : Type w} [Category.{v} J]
     {D E : J ⥤ Scheme.{u}} (ν : E ⟶ D) [∀ j, IsOpenImmersion (ν.app j)]
@@ -95,7 +65,7 @@ namespace Scheme
 
 variable {W X Y : Scheme.{u}} (f : W ⟶ X) (g : W ⟶ Y) [IsOpenImmersion f] [IsOpenImmersion g]
 
-/-- **Inside a glueing the two legs meet exactly in the image of the common open subscheme.** -/
+/-- Inside a glueing the two legs meet exactly in the image of the common open subscheme. -/
 lemma gluePair_opensRange_inf :
     (gluePairInl f g).opensRange ⊓ (gluePairInr f g).opensRange =
       (f ≫ gluePairInl f g).opensRange := by

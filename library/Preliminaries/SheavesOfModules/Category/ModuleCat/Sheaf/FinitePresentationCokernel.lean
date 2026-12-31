@@ -2,57 +2,85 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FinitePresentationCokernel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.CategoryTheory.Sites.Spaces
+import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposComp
+import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackUnit
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
+import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.Basic
+import Preliminaries.ModulesOnSites.Sheaf.GlobalTypesUnderComparison
+import Preliminaries.ModulesOnSites.Sheaf.DirectImage
+import Preliminaries.ModulesOnSites.RingedSite
+import Preliminaries.ModulesOnSites.Presheaf.PullbackUnivLE
+import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.Categories.Functor.Bifunctor
+import Mathlib.Tactic.NormNum.RealSqrt
+import Mathlib.Tactic.NormNum.Prime
+import Mathlib.Tactic.NormNum.Parity
+import Mathlib.Tactic.NormNum.Ordinal
+import Mathlib.Tactic.NormNum.NatSqrt
+import Mathlib.Tactic.NormNum.NatLog
+import Mathlib.Tactic.NormNum.NatFib
+import Mathlib.Tactic.NormNum.ModEq
+import Mathlib.Tactic.NormNum.LegendreSymbol
+import Mathlib.Tactic.NormNum.IsSquare
+import Mathlib.Tactic.NormNum.IsCoprime
+import Mathlib.Tactic.NormNum.Irrational
+import Mathlib.Tactic.Echelon.Zsqrtd
+import Mathlib.RingTheory.Radical.NatInt
+import Mathlib.NumberTheory.SelbergSieve
+import Mathlib.NumberTheory.LucasLehmer
+import Mathlib.NumberTheory.Height.Projectivization
+import Mathlib.NumberTheory.Height.NumberField
+import Mathlib.NumberTheory.Chebyshev
+import Mathlib.Geometry.Euclidean.Altitude
+import Mathlib.Data.Nat.Choose.Multinomial
+import Mathlib.Data.NNRat.Floor
+import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+import Mathlib.Combinatorics.Enumerative.DyckWord
+import Mathlib.CategoryTheory.Subterminal
+import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+import Mathlib.CategoryTheory.Adjunction.Triple
+import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.SpecialFunctions.Bernstein
+import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+import Mathlib.Algebra.Order.Interval.Basic
+import Mathlib.Algebra.Order.Floor.Extended
+import Mathlib.Algebra.Homology.Homotopy
+import Mathlib.Algebra.Category.Ring.FilteredColimits
+import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import Mathlib.Basic.Finite.Sum
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 import Preliminaries.ModulesOnSites.Sheaf.PresentationUnderFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
 
 /-!
-# Cokernels of maps from finite-type sheaves of modules
-
-Let `R` be a sheaf of rings on a topological space, `F` a sheaf of `R`-modules of finite
-presentation and `G` a sheaf of `R`-modules of finite type. The cokernel of any morphism `G ⟶ F`
-is again of finite presentation.
-
-Finite presentation is a local condition, so the proof may work over the members of a cover and
-reduce twice: first to the case where `F` carries a finite presentation outright, then, using
-local generators of `G`, to the case where the source is a finite free module. In that case the
-cokernel is computed from a presentation: writing `F` as the cokernel of a map between finite
-free modules and `G` through a finite free module, the map
-`R^{σ} ⊕ R^{P} ⟶ F` assembled from `G ⟶ F` and from the generators of `F` is an epimorphism,
-its kernel is of finite type (Stacks 01BP), and projecting that kernel to the second summand
-gives a map whose cokernel is the cokernel of `G ⟶ F` — this last identification is
-`cokernel_kernel_projection_iso`, a purely abelian-category statement. The cokernel of a
-finite-type module into a finite free one is of finite presentation
-(`isFinitePresentation_cokernel_finiteType_to_free`), which closes the induction.
+# Cokernels of modules of finite presentation
 
 ## Main results
 
-* `DCAG.SheafOfModules.isFinitePresentation_cokernel`: the cokernel of a morphism from a sheaf
-  of modules of finite type to one of finite presentation is of finite presentation.
-
-## Implementation notes
-
-The structure sheaf is an arbitrary sheaf of rings `R` on the site of opens of a topological
-space, so no commutativity is assumed. The cokernel is the categorical cokernel in
-`SheafOfModules R`.
+* `DCAG.SheafOfModules.isFinitePresentation_cokernel`: the cokernel of a morphism from a module of
+  finite type into one of finite presentation is of finite presentation.
 
 ## References
 
 * [Stacks Project, Tag 0H96](https://stacks.math.columbia.edu/tag/0H96)
-* [Stacks Project, Tag 01BP](https://stacks.math.columbia.edu/tag/01BP), the kernel of an
-  epimorphism from a finite free module.
+* [Stacks Project, Tag 01BP](https://stacks.math.columbia.edu/tag/01BP)
 -/
 
 @[expose] public section
@@ -66,59 +94,41 @@ namespace DCAG.SheafOfModules
 variable {X : Type u} [TopologicalSpace X]
   {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
 
-private noncomputable def cokernel_kernel_projection_iso
-    {C : Type u₁} [Category.{v₁} C] [Abelian C]
-    {A B F Q : C} (f : A ⟶ F) (e : B ⟶ F) [Epi e]
-    (α : Q ≅ A ⨿ B) :
-    let θ : Q ⟶ F := α.hom ≫ coprod.desc f e
-    let p : kernel θ ⟶ B := kernel.ι θ ≫ α.hom ≫ coprod.desc 0 (𝟙 B)
-    cokernel p ≅ cokernel f := by
-  classical
-  dsimp
-  let θ : Q ⟶ F := α.hom ≫ coprod.desc f e
-  let pr : A ⨿ B ⟶ B := coprod.desc 0 (𝟙 B)
-  let p : kernel θ ⟶ B := kernel.ι θ ≫ α.hom ≫ pr
+/-- The projection of the kernel of `A ⨿ B ⟶ F` to `B` has composition zero with `B ⟶ F/A`. -/
+private theorem kernel_projection_comp_eq_zero {C : Type u₁} [Category.{v₁} C] [Abelian C]
+    {A B F Q : C} (f : A ⟶ F) (e : B ⟶ F) (α : Q ≅ A ⨿ B) :
+    (kernel.ι (α.hom ≫ coprod.desc f e) ≫ α.hom ≫ coprod.desc 0 (𝟙 B)) ≫ e ≫ cokernel.π f = 0 := by
+  have hc : coprod.desc 0 (𝟙 B) ≫ e ≫ cokernel.π f = coprod.desc f e ≫ cokernel.π f := by
+    apply coprod.hom_ext <;> simp
+  rw [Category.assoc, Category.assoc, hc, ← Category.assoc α.hom, ← Category.assoc (kernel.ι _),
+    kernel.condition, zero_comp]
+
+/-- For an epimorphism `B ⟶ F`, the cokernel of the kernel of `A ⨿ B ⟶ F` in `B` is that of
+`A ⟶ F`. -/
+private noncomputable def cokernelKernelProjectionIso {C : Type u₁} [Category.{v₁} C] [Abelian C]
+    {A B F Q : C} (f : A ⟶ F) (e : B ⟶ F) [Epi e] (α : Q ≅ A ⨿ B) :
+    cokernel (kernel.ι (α.hom ≫ coprod.desc f e) ≫ α.hom ≫ coprod.desc 0 (𝟙 B)) ≅ cokernel f := by
   have : Epi (coprod.desc f e) := epi_of_epi_fac (coprod.inr_desc f e)
-  have : Epi θ := by
-    dsimp [θ]
-    infer_instance
-  let g : B ⟶ cokernel f := e ≫ cokernel.π f
-  have hc : (coprod.desc f e) ≫ cokernel.π f = pr ≫ g := by
-    apply coprod.hom_ext <;> simp [pr, g]
-  have hp : p ≫ g = 0 := by
-    calc
-      p ≫ g = (kernel.ι θ ≫ α.hom) ≫ (pr ≫ g) := by simp [p, Category.assoc]
-      _ = (kernel.ι θ ≫ θ) ≫ cokernel.π f := by
-        rw [← hc]
-        simp only [θ, Category.assoc]
-      _ = 0 := by simp
-  have : Epi g := by
-    dsimp [g]
-    infer_instance
-  have H : IsColimit (CokernelCofork.ofπ g hp) := by
-    apply CokernelCofork.IsColimit.ofπ' g hp
-    intro T t ht
-    let h : Q ⟶ T := α.hom ≫ coprod.desc 0 t
-    have hpr : coprod.desc 0 t = pr ≫ t := by
-      apply coprod.hom_ext <;> simp [pr]
-    have hh : kernel.ι θ ≫ h = 0 := by
-      dsimp [h, p] at *
-      rw [hpr]
-      simpa [Category.assoc] using ht
-    let w : F ⟶ T := Abelian.epiDesc θ h hh
-    have hw : θ ≫ w = h := Abelian.comp_epiDesc θ h hh
-    have hfw : f ≫ w = 0 := by
-      simpa only [θ, h, Category.assoc, Iso.inv_hom_id_assoc, coprod.inl_desc_assoc,
-        coprod.inl_desc] using coprod.inl ≫= α.inv ≫= hw
-    have hew : e ≫ w = t := by
-      simpa only [θ, h, Category.assoc, Iso.inv_hom_id_assoc, coprod.inr_desc_assoc,
-        coprod.inr_desc] using coprod.inr ≫= α.inv ≫= hw
-    refine ⟨cokernel.desc f w hfw, ?_⟩
-    simp [g, hew]
-  exact (cokernelIsCokernel p).coconePointUniqueUpToIso H
+  have : Epi (α.hom ≫ coprod.desc f e) := epi_comp _ _
+  have : Epi (e ≫ cokernel.π f) := epi_comp _ _
+  refine (cokernelIsCokernel _).coconePointUniqueUpToIso
+    (CokernelCofork.IsColimit.ofπ' _ (kernel_projection_comp_eq_zero f e α) fun {T} t ht ↦ ?_)
+  have hpr : (coprod.desc 0 t : A ⨿ B ⟶ T) = coprod.desc 0 (𝟙 B) ≫ t := by
+    apply coprod.hom_ext <;> simp
+  have hh : kernel.ι (α.hom ≫ coprod.desc f e) ≫ α.hom ≫ coprod.desc 0 t = 0 := by
+    rw [hpr]
+    simpa only [Category.assoc] using ht
+  have hw := Abelian.comp_epiDesc _ _ hh
+  have hfw : f ≫ Abelian.epiDesc _ _ hh = 0 := by
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc, coprod.inl_desc_assoc,
+      coprod.inl_desc] using coprod.inl ≫= α.inv ≫= hw
+  have hew : e ≫ Abelian.epiDesc _ _ hh = t := by
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc, coprod.inr_desc_assoc,
+      coprod.inr_desc] using coprod.inr ≫= α.inv ≫= hw
+  exact ⟨cokernel.desc f _ hfw, by simp [hew]⟩
 
 private theorem isFinitePresentation_cokernel_free_of_generators
-    {C : Type u₁} [Category.{v₁} C] [HasBinaryProducts C]
+    {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasSheafify J AddCommGrpCat.{u}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -139,7 +149,7 @@ private theorem isFinitePresentation_cokernel_free_of_generators
   exact SliceFinite.isFinitePresentation_of_presentation P
 
 private theorem isFinitePresentation_cokernel_finiteType_to_free
-    {C : Type u} [Category.{u} C] [HasPullbacks C] [HasBinaryProducts C]
+    {C : Type u} [Category.{u} C] [HasBinaryProducts C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasSheafify J AddCommGrpCat.{u}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -162,14 +172,45 @@ private theorem isFinitePresentation_cokernel_finiteType_to_free
     T.map p ≫ e.inv
   have : (q.generators i).IsFiniteType :=
     SheafOfModules.LocalGeneratorsData.IsFiniteType.isFiniteType i
-  let _ : HasBinaryProducts (Over (q.X i)) :=
-    Over.ConstructProducts.over_binaryProduct_of_pullback
   have : (cokernel p').IsFinitePresentation :=
     isFinitePresentation_cokernel_free_of_generators (q.generators i) p'
   let z : (cokernel p).over (q.X i) ≅ cokernel p' :=
     (PreservesCokernel.iso T p).trans <|
       cokernel.mapIso (T.map p) p' (Iso.refl _) e.symm (by simp [p'])
   exact (SheafOfModules.isFinitePresentation (R.over (q.X i))).prop_of_iso z.symm inferInstance
+
+/-- The cokernel of a morphism from a finite free module to a module with a finite presentation is
+of finite presentation. -/
+private theorem isFinitePresentation_cokernel_free_of_presentation
+    {C : Type u} [Category.{u} C] [HasPullbacks C] [HasBinaryProducts C]
+    {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
+    [HasSheafify J AddCommGrpCat.{u}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ X, HasSheafify (J.over X) AddCommGrpCat.{u}]
+    [∀ X, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [∀ X Y, HasSheafify ((J.over X).over Y) AddCommGrpCat.{u}]
+    [∀ X Y, ((J.over X).over Y).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    {F : SheafOfModules.{u} R} (P : F.Presentation) [P.IsFinite] [F.IsFinitePresentation]
+    [∀ (V : C) (Z : Over V), PreservesColimitsOfSize.{u, u}
+      (SheafOfModules.overFunctor.{u} (R.over V) Z)]
+    {I : Type u} [Finite I] (f : SheafOfModules.free I ⟶ F) :
+    (cokernel f).IsFinitePresentation := by
+  let e : SheafOfModules.free P.generators.I ⟶ F := P.generators.π
+  let α : SheafOfModules.free (R := R) (I ⊕ P.generators.I) ≅
+      SheafOfModules.free (R := R) I ⨿
+        SheafOfModules.free (R := R) P.generators.I :=
+    (SheafOfModules.freeSumIso (R := R) I P.generators.I).symm
+  let θ := α.hom ≫ coprod.desc f e
+  have : Epi (coprod.desc f e) := epi_of_epi_fac (coprod.inr_desc f e)
+  have : Epi θ := epi_comp α.hom (coprod.desc f e)
+  have : (kernel θ).IsFiniteType :=
+    LocalKernel.kernel_isFiniteType_of_epi_from_finite_free θ
+  let p : kernel θ ⟶ SheafOfModules.free (R := R) P.generators.I :=
+    kernel.ι θ ≫ α.hom ≫ coprod.desc 0 (𝟙 _)
+  have : (cokernel p).IsFinitePresentation :=
+    isFinitePresentation_cokernel_finiteType_to_free (p := p)
+  exact (SheafOfModules.isFinitePresentation R).prop_of_iso
+    (cokernelKernelProjectionIso f e α) inferInstance
 
 private theorem isFinitePresentation_cokernel_of_presentation
     {C : Type u} [Category.{u} C] [HasPullbacks C] [HasBinaryProducts C]
@@ -191,7 +232,7 @@ private theorem isFinitePresentation_cokernel_of_presentation
     ⟨_, q.X, q.coversTop, fun i ↦ ?_⟩
   let T := SheafOfModules.pushforward (𝟙 (R.over (q.X i)))
   let P' : (T.obj F).Presentation := P.map T (Iso.refl _)
-  have : P'.IsFinite := presentation_map_isFinite T (Iso.refl _) P
+  have : P'.IsFinite := Presentation.isFinite_map P T (Iso.refl _)
   let _ : HasBinaryProducts (Over (q.X i)) :=
     Over.ConstructProducts.over_binaryProduct_of_pullback
   let _ : ∀ (V : Over (q.X i)) (Z : Over V), PreservesColimitsOfSize.{u, u}
@@ -205,27 +246,14 @@ private theorem isFinitePresentation_cokernel_of_presentation
   let σ := q.generators i
   have : σ.IsFiniteType := SheafOfModules.LocalGeneratorsData.IsFiniteType.isFiniteType i
   let f : SheafOfModules.free σ.I ⟶ T.obj F := σ.π ≫ T.map φ
-  let e : SheafOfModules.free P'.generators.I ⟶ T.obj F := P'.generators.π
-  let α : SheafOfModules.free (R := R.over (q.X i)) (σ.I ⊕ P'.generators.I) ≅
-      SheafOfModules.free (R := R.over (q.X i)) σ.I ⨿
-        SheafOfModules.free (R := R.over (q.X i)) P'.generators.I :=
-    (SheafOfModules.freeSumIso (R := R.over (q.X i)) σ.I P'.generators.I).symm
-  let θ := α.hom ≫ coprod.desc f e
-  have : Epi (coprod.desc f e) := epi_of_epi_fac (coprod.inr_desc f e)
-  have : Epi θ := epi_comp α.hom (coprod.desc f e)
-  have : (kernel θ).IsFiniteType :=
-    LocalKernel.kernel_isFiniteType_of_epi_from_finite_free θ
-  let p : kernel θ ⟶ SheafOfModules.free (R := R.over (q.X i)) P'.generators.I :=
-    kernel.ι θ ≫ α.hom ≫ coprod.desc 0 (𝟙 _)
-  have : (cokernel p).IsFinitePresentation :=
-    isFinitePresentation_cokernel_finiteType_to_free (p := p)
-  let z : cokernel p ≅ T.obj (cokernel φ) :=
-    (cokernel_kernel_projection_iso f e α).trans <|
-      (cokernelEpiComp σ.π (T.map φ)).trans (PreservesCokernel.iso T φ).symm
+  have : (cokernel f).IsFinitePresentation :=
+    isFinitePresentation_cokernel_free_of_presentation P' f
+  let z : cokernel f ≅ T.obj (cokernel φ) :=
+    (cokernelEpiComp σ.π (T.map φ)).trans (PreservesCokernel.iso T φ).symm
   exact (SheafOfModules.isFinitePresentation (R.over (q.X i))).prop_of_iso z inferInstance
 
-/-- The cokernel of a morphism from a finite type sheaf of modules to a finitely presented sheaf
-of modules is finitely presented. -/
+/-- The cokernel of a morphism from a module of finite type into one of finite presentation is of
+finite presentation. -/
 @[stacks 0H96, instance]
 theorem isFinitePresentation_cokernel {F G : SheafOfModules.{u} R} (φ : G ⟶ F)
     [F.IsFinitePresentation] [G.IsFiniteType] :

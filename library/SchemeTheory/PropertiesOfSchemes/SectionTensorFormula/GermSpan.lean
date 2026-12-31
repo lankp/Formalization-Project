@@ -2,58 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionTensorFormula/GermSpan.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
 public import Preliminaries.SheavesOfModules.SectionTensorFormula.Scheme
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Ample
-public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Stalk
 
 /-!
-# Germs of a product of sections span the stalk of a tensor product
+# Germs of products of sections span the stalk of a tensor product
 
-Let `F` and `G` be `𝒪_X`-modules on a scheme `X` with `G` invertible, let `n` be a global section
-of `G` and let `x` be a point where `n` does not vanish. If a family of sections `t i` of `F` over
-an open `V ∋ x` has germs spanning the stalk `F_x`, then the germs at `x` of the products
-`t i ⊗ₛ n|_V` span the stalk `(F ⊗ G)_x`.
+Let `F` and `G` be modules on a scheme, `G` invertible with a global section `n`.
 
 ## Main definitions
 
-* `DCAG.SectionTensorFormula.mulPre`: multiplication by a global section of `G`, as a morphism
-  of presheaves of modules `F.val ⟶ (F ⊗ G).val`.
-* `DCAG.SectionTensorFormula.mulSec`: the same as a morphism `F ⟶ F ⊗ G` of `𝒪_X`-modules.
-* `DCAG.SectionTensorFormula.preTensor`: the sectionwise tensor product of the underlying
-  presheaves.
+* `DCAG.SectionTensorFormula.mulSec`: multiplication by `n`, as a morphism `F ⟶ F ⊗ G`.
 
 ## Main results
 
-* `DCAG.SectionTensorFormula.surjective_pstalkHom_toTensorSection`: the comparison
-  `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on every stalk.
-* `DCAG.SectionTensorFormula.surjStalk_mulSec`: multiplication by a global section of an
-  invertible module is surjective on the stalk at every point where the section does not vanish.
-* `DCAG.SectionTensorFormula.span_transport`: a spanning family of germs stays spanning along a
-  morphism that is surjective on the stalk.
-* `DCAG.SectionTensorFormula.span_germ_tensorSection_eq_top`: the germs of the products
-  `t i ⊗ₛ n|_V` span the stalk, for sections `t i` of `F` over an open and a global section `n`
-  of `G`.
-
-## Implementation notes
-
-The span is taken over the stalk of the `RingCat`-valued structure sheaf, with the scoped
-instance `DCAG.FinGenFromCover.ringStalkModule`, which is the ring
-`AlgebraicGeometry.generates_iff_stalkwise_generates` and
-`DCAG.AmpleLocalGeneration.IsFinGenOn` use.
-
-`mulSec` is defined sectionwise rather than through the right unitor `F ≅ F ⊗ 𝒪_X`: the monoidal
-structure `DCAG.SheafInternalHom.schemeMonoidalCategory` is a
-`CategoryTheory.LocalizedMonoidal` lift, and its right unitor has no sectionwise formula here.
-
-Only surjectivity of the comparison `F_x ⊗ G_x → (F ⊗ G)_x` is used, never its injectivity, so
-the stalk comparison of [Stacks, Tag 01CB] is not needed: a germ of a section of `F ⊗ G` comes
-from a germ of a section of the sectionwise tensor product, a finite sum of pure tensors, and each
-pure tensor is handled by `DCAG.SectionProduct.exists_smul_Γgerm`, which needs `n` to be a
-global section.
+* `DCAG.SectionTensorFormula.surjective_pstalkHom_toTensorSection`: the morphism
+  `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on stalks.
+* `DCAG.SectionTensorFormula.surjStalk_mulSec`: multiplication by `n` is surjective on the stalks
+  where `n` does not vanish.
+* `DCAG.SectionTensorFormula.span_germ_tensorSection_eq_top`: if the germs of the sections `t i`
+  span `F_x` and `n` does not vanish at `x`, then the germs of the products of `t i` and `n` span
+  `(F ⊗ G)_x`.
 
 ## References
 
@@ -89,23 +64,19 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}}
 
-/-! ### Restriction of a global section -/
-
 /-- The germ of the restriction of a global section is its germ. -/
 lemma germ_resTop (G : X.Modules) (n : Γ(G, ⊤)) (U : X.Opens) (x : X) (hx : x ∈ U) :
     (G.presheaf.germ U x hx).hom (DCAG.SectionExtension.resTop U n) =
       (G.presheaf.Γgerm x).hom n :=
   TopCat.Presheaf.germ_res_apply G.presheaf (homOfLE (le_top : U ≤ ⊤)) x hx n
 
-/-! ### Multiplication by a global section, as a morphism -/
-
-/-- **Multiplication by a global section `n : Γ(G, ⊤)`, at the level of presheaves of modules.**
-Over an open `U` it is `m ↦ m ⊗ₛ n|_U`. -/
+/-- Multiplication by a global section `n` of `G`, as a morphism of presheaves of modules: over `U`
+it sends `m` to the product of `m` and `n|_U`. -/
 def mulPre (F G : X.Modules) (n : Γ(G, ⊤)) : F.val ⟶ (F ⊗ G).val where
   app U := ModuleCat.ofHom
-    { toFun := fun m => tensorSection F G m (DCAG.SectionExtension.resTop U.unop n)
-      map_add' := fun m m' => tensorSection_add_left F G m m' _
-      map_smul' := fun r m => tensorSection_smul_left F G r m _ }
+    { toFun := fun m ↦ tensorSection F G m (DCAG.SectionExtension.resTop U.unop n)
+      map_add' := fun m m' ↦ tensorSection_add_left F G m m' _
+      map_smul' := fun r m ↦ tensorSection_smul_left F G r m _ }
   naturality := by
     intro U V f
     ext m
@@ -113,22 +84,19 @@ def mulPre (F G : X.Modules) (n : Γ(G, ⊤)) : F.val ⟶ (F ⊗ G).val where
       = (F ⊗ G).presheaf.map f
         (tensorSection F G m (DCAG.SectionExtension.resTop (unop U) n))
     exact ((map_tensorSection F G f.unop m (DCAG.SectionExtension.resTop (unop U) n)).trans
-      (congrArg (fun y => tensorSection F G (F.presheaf.map f.unop.op m) y)
+      (congrArg (fun y ↦ tensorSection F G (F.presheaf.map f.unop.op m) y)
         (DCAG.SectionExtension.res_resTop n f.unop.le))).symm
 
-/-- **Multiplication by a global section `n : Γ(G, ⊤)`, as a morphism `F ⟶ F ⊗ G`** of
-`𝒪_X`-modules. -/
+/-- Multiplication by a global section of `G`, as a morphism `F ⟶ F ⊗ G`. -/
 def mulSec (F G : X.Modules) (n : Γ(G, ⊤)) : F ⟶ F ⊗ G :=
   ⟨mulPre F G n⟩
 
-/-- **The section formula for `mulSec`**: over `U` it multiplies by `n|_U`. -/
+/-- Over `U` the morphism `mulSec F G n` sends `m` to the product of `m` and `n|_U`. -/
 lemma mulSec_app (F G : X.Modules) (n : Γ(G, ⊤)) (U : X.Opens) (m : Γ(F, U)) :
     (mulSec F G n).app U m = tensorSection F G m (DCAG.SectionExtension.resTop U n) := rfl
 
-/-! ### The stalk map of `mulSec` is surjective where the section does not vanish -/
-
-/-- The germ at `x` of a product `m ⊗ₛ q` of sections over `U` lies in the image of the stalk map
-of `mulSec F G n`, when `G` is invertible and `n` does not vanish at `x`. -/
+/-- If `G` is invertible and `n` does not vanish at `x`, then the germ at `x` of a product of
+sections of `F` and `G` lies in the image of multiplication by `n`. -/
 lemma mem_range_germ_tensorSection (F G : X.Modules) [IsInvertibleModule X G] (n : Γ(G, ⊤))
     {x : X} (hx : x ∈ nonvanishingLocus G n) (U : X.Opens) (hxU : x ∈ U)
     (m : Γ(F, U)) (q : Γ(G, U)) :
@@ -150,19 +118,20 @@ lemma mem_range_germ_tensorSection (F G : X.Modules) [IsInvertibleModule X G] (n
   have hqres : G.presheaf.map iU.op q = b • DCAG.SectionExtension.resTop W' n := by
     refine heq.trans (Eq.trans (PresheafOfModules.map_smul G.val iW.op a
       (DCAG.SectionExtension.resTop W n)) ?_)
-    exact congrArg (fun y : Γ(G, W') => b • y) (DCAG.SectionExtension.res_resTop n iW.le)
+    exact congrArg (fun y : Γ(G, W') ↦ b • y) (DCAG.SectionExtension.res_resTop n iW.le)
   refine ⟨(F.presheaf.germ W' x hxW').hom (b • F.presheaf.map iU.op m), ?_⟩
   rw [DCAG.ModuleStalk.map_apply, DCAG.ModuleStalk.mapFun_germ, mulSec_app,
     tensorSection_smul_left, ← TopCat.Presheaf.germ_res_apply (F ⊗ G).presheaf iU x hxW'
     (tensorSection F G m q), map_tensorSection, hqres, tensorSection_smul_right]
 
-/-- The sectionwise tensor product of the presheaves of modules underlying `F` and `G`. -/
+/-- The tensor product of the presheaves of modules of `F` and `G`. It is an abbreviation, so that
+instance search sees the tensor product. -/
 abbrev preTensor (F G : X.Modules) :
     PresheafOfModules (ringPresheaf X.presheaf) :=
   (F.val : PresheafOfModules (ringPresheaf X.presheaf)) ⊗
     (G.val : PresheafOfModules (ringPresheaf X.presheaf))
 
-/-- **The comparison `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on every stalk.** -/
+/-- The morphism `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on stalks. -/
 theorem surjective_pstalkHom_toTensorSection (F G : X.Modules) (x : X) :
     Function.Surjective
       (pstalkHom (toTensorSection X.presheaf (ringCatIsSheaf X) F G) x) := by
@@ -180,8 +149,8 @@ theorem surjective_pstalkHom_toTensorSection (F G : X.Modules) (x : X) :
     ((congrArg (pstalkHom
       (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x) hv).trans hy)⟩
 
-/-- Every germ of a section of the sectionwise tensor product, read in `F ⊗ G`, lies in the image
-of the stalk map of `mulSec`. -/
+/-- If `G` is invertible and `n` does not vanish at `x`, then the germ at `x` of the image in
+`F ⊗ G` of an element of `F(U) ⊗ G(U)` lies in the image of multiplication by `n`. -/
 lemma mem_range_germ_tensorSectionLinear (F G : X.Modules) [IsInvertibleModule X G]
     (n : Γ(G, ⊤)) {x : X} (hx : x ∈ nonvanishingLocus G n) (U : X.Opens) (hxU : x ∈ U)
     (w : TensorProduct Γ(X, U) Γ(F, U) Γ(G, U)) :
@@ -193,8 +162,8 @@ lemma mem_range_germ_tensorSectionLinear (F G : X.Modules) [IsInvertibleModule X
       rw [map_add, map_add]
       exact Submodule.add_mem _ hw hw'
 
-/-- **Multiplication by a global section of an invertible module is surjective on the stalk at
-every point where the section does not vanish.** -/
+/-- Multiplication by a global section of an invertible module is surjective on the stalk at every
+point where the section does not vanish. -/
 theorem surjStalk_mulSec (F G : X.Modules) [IsInvertibleModule X G] (n : Γ(G, ⊤)) {x : X}
     (hx : x ∈ nonvanishingLocus G n) : SurjStalk (mulSec F G n) x := by
   intro z
@@ -204,25 +173,24 @@ theorem surjStalk_mulSec (F G : X.Modules) [IsInvertibleModule X G] (n : Γ(G, �
   exact ⟨v, hv.trans ((pstalkHom_pgerm (toTensorSection X.presheaf (ringCatIsSheaf X) F G)
     x U hxU w).symm.trans hz')⟩
 
-/-! ### The span statement -/
-
-/-- **Transport of a spanning family of germs along a morphism surjective on the stalk.** -/
+/-- A morphism that is surjective on the stalk at `x` sends sections whose germs span the stalk to
+sections whose germs span the stalk. -/
 theorem span_transport {F H : X.Modules} (μ : F ⟶ H) {x : X} (hsurj : SurjStalk μ x)
     (V : X.Opens) (hxV : x ∈ V) {I : Type u} (t : I → Γ(F, V))
     (hspan : Submodule.span (R := (TopCat.Presheaf.stalk X.ringCatSheaf.obj x : RingCat))
-      (Set.range fun i => (F.presheaf.germ V x hxV).hom (t i)) = ⊤) :
+      (Set.range fun i ↦ (F.presheaf.germ V x hxV).hom (t i)) = ⊤) :
     Submodule.span (R := (TopCat.Presheaf.stalk X.ringCatSheaf.obj x : RingCat))
-      (Set.range fun i => (H.presheaf.germ V x hxV).hom (μ.app V (t i))) = ⊤ := by
+      (Set.range fun i ↦ (H.presheaf.germ V x hxV).hom (μ.app V (t i))) = ⊤ := by
   set R := (TopCat.Presheaf.stalk X.ringCatSheaf.obj x : RingCat) with hR
   set L := ((SheafOfModules.stalkFunctor X.ringCatSheaf x).map μ).hom with hL
   have himg : ∀ i, L ((F.presheaf.germ V x hxV).hom (t i))
       = (H.presheaf.germ V x hxV).hom (μ.app V (t i)) :=
-    fun i => DCAG.ModuleStalk.mapFun_germ μ x V hxV (t i)
+    fun i ↦ DCAG.ModuleStalk.mapFun_germ μ x V hxV (t i)
   have hspan' : Submodule.span R
       (M := ((SheafOfModules.stalkFunctor X.ringCatSheaf x).obj F : Type u))
-      (Set.range fun i => (F.presheaf.germ V x hxV).hom (t i)) = ⊤ := hspan
-  have hrange : (Set.range fun i => (H.presheaf.germ V x hxV).hom (μ.app V (t i)))
-      = L '' (Set.range fun i => (F.presheaf.germ V x hxV).hom (t i)) := by
+      (Set.range fun i ↦ (F.presheaf.germ V x hxV).hom (t i)) = ⊤ := hspan
+  have hrange : (Set.range fun i ↦ (H.presheaf.germ V x hxV).hom (μ.app V (t i)))
+      = L '' (Set.range fun i ↦ (F.presheaf.germ V x hxV).hom (t i)) := by
     apply Set.eq_of_subset_of_subset
     · rintro - ⟨i, rfl⟩
       exact ⟨_, ⟨i, rfl⟩, himg i⟩
@@ -230,24 +198,22 @@ theorem span_transport {F H : X.Modules} (μ : F ⟶ H) {x : X} (hsurj : SurjSta
       exact ⟨i, (himg i).symm⟩
   have key : Submodule.span R
       (M := ((SheafOfModules.stalkFunctor X.ringCatSheaf x).obj H : Type u))
-      (L '' (Set.range fun i => (F.presheaf.germ V x hxV).hom (t i))) = ⊤ := by
+      (L '' (Set.range fun i ↦ (F.presheaf.germ V x hxV).hom (t i))) = ⊤ := by
     rw [Submodule.span_image, hspan', Submodule.map_top, LinearMap.range_eq_top]
     exact hsurj
   exact hrange ▸ key
 
-/-- Let `G` be an invertible `𝒪_X`-module, `n` a global section of `G` not vanishing at `x`, and
-`t : I → Γ(F, V)` a family of sections over an open `V ∋ x` whose germs span the stalk of `F` at
-`x`. Then the germs at `x` of the products `t i ⊗ₛ n|_V` span the stalk of `F ⊗ G` at `x`. -/
+/-- Let `G` be invertible with a global section `n` that does not vanish at `x`. If the germs at `x`
+of the sections `t i` of `F` over `V` span the stalk of `F`, then the germs of the products of `t i`
+and `n|_V` span the stalk of `F ⊗ G`. -/
 theorem span_germ_tensorSection_eq_top (F G : X.Modules) [IsInvertibleModule X G]
     {I : Type u} (V : X.Opens) (t : I → Γ(F, V)) (n : Γ(G, ⊤)) {x : X} (hxV : x ∈ V)
     (hx : x ∈ nonvanishingLocus G n)
     (hspan : Submodule.span (R := (TopCat.Presheaf.stalk X.ringCatSheaf.obj x : RingCat))
-      (Set.range fun i => (F.presheaf.germ V x hxV).hom (t i)) = ⊤) :
+      (Set.range fun i ↦ (F.presheaf.germ V x hxV).hom (t i)) = ⊤) :
     Submodule.span (R := (TopCat.Presheaf.stalk X.ringCatSheaf.obj x : RingCat))
-      (Set.range fun i => ((F ⊗ G).presheaf.germ V x hxV).hom
+      (Set.range fun i ↦ ((F ⊗ G).presheaf.germ V x hxV).hom
         (tensorSection F G (t i) (DCAG.SectionExtension.resTop V n))) = ⊤ :=
   span_transport (mulSec F G n) (surjStalk_mulSec F G n hx) V hxV t hspan
 
 end DCAG.SectionTensorFormula
-
-end

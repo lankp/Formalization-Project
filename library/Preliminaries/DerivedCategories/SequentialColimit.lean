@@ -329,12 +329,13 @@ theorem isSequentialColimit_of_sequentialUnions {P : ObjectProperty A} [P.IsClos
       ((shiftFunctorAdd' (DerivedCategory A) b 1 (b + 1) rfl).symm.app E) ≪≫
         (shiftFunctorCompIsoId (DerivedCategory A) (b + 1) (-1 - b) (by lia)).app E
 
-/-- The derived category of a Grothendieck abelian category has countable direct sums. -/
+omit [IsGrothendieckAbelian.{w} A] in
+/-- The derived category of an abelian category with exact colimits over `ℕ` has countable direct
+sums. -/
 theorem hasCountableCoproducts : HasCountableCoproducts (DerivedCategory A) :=
-  have h : HasCountableCoproducts A := inferInstance
-  have : HasFiniteBiproducts A := HasFiniteBiproducts.of_hasFiniteProducts
-  have := CountableAB4.of_countableAB5 A
-  derivedCategory_hasCountableCoproducts A ⟨h, fun _ _ ↦ ⟨inferInstance, inferInstance⟩⟩
+  have := hasCountableCoproducts_of_hasColimitsOfShape_nat (A := A)
+  have := countableAB4_of_hasExactColimitsOfShape_nat (A := A)
+  DerivedCategory.hasCountableCoproducts_of_countableAB4 A
 
 omit [IsGrothendieckAbelian.{w} A] in
 /-- A sequential colimit of objects with cohomology in `P` is the homotopy colimit of a sequence of

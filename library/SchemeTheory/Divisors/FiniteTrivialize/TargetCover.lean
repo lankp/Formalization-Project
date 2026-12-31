@@ -2,72 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteTrivialize/TargetCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.ModulesOnSites.Flat
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
+public import SchemeTheory.Divisors.FiniteTrivialize.Basic
 public import SchemeTheory.Divisors.NormInvertible.Basic
 public import SchemeTheory.PropertiesOfSchemes.AffineGlobalGeneration.Basic
 public import SchemeTheory.PropertiesOfSchemes.PullbackInvertible.Basic
 
 /-!
-# An invertible module is trivial above a neighbourhood of any point of the target
-
-Let `f : X ⟶ Y` be a finite morphism of schemes, let `L` be an invertible `𝒪_X`-module and let
-`y ∈ Y`. Then some open neighbourhood `V ∋ y` has `L` trivial on `f^{-1}(V)` [Stacks, Tag 0BUT];
-equivalently, `f` satisfies `DCAG.Divisors.HasTrivializingTargetCover` for `L`.
-
-## The argument
-
-Stacks reduces to the affine case. Choose an affine open `U ∋ y`; since `f` is finite, `f^{-1}U`
-is an affine open of `X`, and it is presented here as the image of the open immersion
-`hB.fromSpec : Spec Γ(X, f^{-1}U) ⟶ X` so that the affine scheme in play is literally a
-spectrum. The fibre `f^{-1}(y)` is finite, so by clauses 2 and 3 of [Stacks, Tag 0F20] on a
-spectrum
-(`AlgebraicGeometry.Scheme.Modules.exists_sections_finite_subset_nonvanishingOpen_of_spec`) there
-is a section `s` of `L` upstairs whose nonvanishing locus `N` contains the whole fibre. Its image
-`A ⊆ X` is then an open neighbourhood of the fibre on which `L` is trivialized by `s` (Tag 01CY),
-and because a finite morphism is closed the tube lemma gives an open `V ∋ y` with `f^{-1}V ⊆ A`.
+# Invertible modules along a finite morphism
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.restrictIsoUnitOfLE`: triviality of a restriction passes to a smaller
-  open.
-* `DCAG.SheafOfModules.restrictIsoUnitOfIsoOver`: triviality of a restriction transports along
-  an isomorphism of schemes over `X`.
+* `DCAG.SheafOfModules.restrictIsoUnitOfLE`: a trivialization over an open restricts to smaller
+  opens.
+* `DCAG.SheafOfModules.restrictIsoUnitOfIsoOver`: a trivialization is transported along an
+  isomorphism of schemes over `X`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.nonempty_restrictIsoUnit_of_le_nonvanishingOpen`: an invertible module
-  is trivial on every open subscheme inside the nonvanishing locus of a global section.
-* `DCAG.Divisors.hasTrivializingTargetCover_of_isFinite`: **Stacks Project, Tag 0BUT**, in the
-  form the norm construction consumes.
-
-## Implementation notes
-
-The affine open `f^{-1}U` is *not* used through its own open subscheme `(f ⁻¹ᵁ U).toScheme`, but
-through `IsAffineOpen.fromSpec`. The reason is that global generation is available on `Spec A`
-and transporting it to an abstract affine scheme would mean comparing germs across
-`Scheme.isoSpec`; routing the whole argument through the spectrum avoids that comparison, at the
-cost of one isomorphism of *opens of `X`* at the end, which `Scheme.Hom.isoImage` supplies.
-
-Moving the trivialization from `N`, an open of the spectrum, to `f^{-1}V`, an open of `X`, is
-done by the two reusable lemmas above rather than inline: `restrictIsoUnitOfIsoOver` crosses
-`Scheme.Hom.isoImage`, and `restrictIsoUnitOfLE` descends the inclusion `f^{-1}V ≤ A`. Both are
-built only from Mathlib's `restrictFunctorComp`, `restrictFunctorCongr`, `restrictFunctorId` and
-`restrictUnitIso`; no sections are computed.
-
-**Which `IsInvertible`.** `DCAG.SheafOfModules.IsInvertible` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/TensorInvertible.lean`, the class
-carrying
-`@[stacks 01CS "invertible"]` and the one the Tag 01CY nonvanishing-locus API is stated in. Its
-invariance under isomorphism, needed to read `Scheme.Modules.pullback` invertibility
-(`DCAG.Modules.isInvertible_pullback`) as `Scheme.Modules.restrictFunctor` invertibility, is
-`DCAG.SheafOfModules.isInvertible_of_iso`; the superficially similarly named
-`DCAG.SheafOfModules.Invertible.isInvertible_of_iso` is about the *other* copy of the class,
-`AlgebraicGeometry.SheafOfModules.IsInvertible`, and does not apply.
+* `DCAG.SheafOfModules.nonempty_restrictIsoUnit_of_le_nonvanishingOpen`: an invertible module is
+  trivial over the opens where a global section does not vanish.
+* `DCAG.Divisors.hasTrivializingTargetCover_of_isFinite`: for a finite morphism `f : X ⟶ Y`, an
+  invertible module on `X` is trivial over the preimage of a neighbourhood of each point of `Y`.
 
 ## References
 
@@ -112,17 +75,17 @@ noncomputable def restrictIsoUnitOfIsoOver {X Z₁ Z₂ : Scheme.{u}} (L : X.Mod
     (Scheme.Modules.restrictFunctor ε.inv).mapIso e₁ ≪≫
     Scheme.Modules.restrictUnitIso ε.inv
 
-/-- **Tag 01CY on an open subscheme.** An invertible module is trivial on every open subscheme
-contained in the nonvanishing locus of a global section. -/
+/-- An invertible module is trivial on every open subscheme contained in the nonvanishing locus of a
+global section ([Stacks, Tag 01CY]). -/
 theorem nonempty_restrictIsoUnit_of_le_nonvanishingOpen (Z : Scheme.{u}) (L : Z.Modules)
     [IsInvertible Z.presheaf (structureSheafRing Z.toRingedSpace).property L]
     (s : L.sections) (V : Z.Opens)
     (hV : V ≤ nonvanishingOpen (X := Z.toRingedSpace) L s) :
     Nonempty (L.restrict V.ι ≅ _root_.SheafOfModules.unit V.toScheme.ringCatSheaf) := by
   have hlocal : ∀ z : Z.toRingedSpace.carrier, IsLocalRing (ringStalk Z.toRingedSpace z) :=
-    fun z => Z.isLocalRing z
+    fun z ↦ Z.isLocalRing z
   refine ⟨DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictIsoUnitOfOverIsoUnit _ L
-    (isoUnitOver (X := Z.toRingedSpace) L V (s.eval (op V)) fun W hW => ?_)⟩
+    (isoUnitOver (X := Z.toRingedSpace) L V (s.eval (op V)) fun W hW ↦ ?_)⟩
   exact (PresheafOfModules.sections_property s (homOfLE hW).op).symm ▸
     bijective_smul_eval_of_le_nonvanishingOpen (X := Z.toRingedSpace) L s W (hW.trans hV)
 
@@ -132,12 +95,37 @@ namespace DCAG.Divisors
 
 open DCAG.SheafOfModules
 
-/-- **Stacks Project, Tag 0BUT.** Let `f : X ⟶ Y` be a finite morphism of schemes and `L` an
-invertible `𝒪_X`-module. Then every point of `Y` has an open neighbourhood `V` such that `L` is
-trivial on `f^{-1}(V)`.
+/-- An invertible module is trivial on an open neighbourhood of any finite set of points contained
+in an affine open. -/
+private theorem exists_opens_superset_nonempty_restrict_iso_unit {X : Scheme.{u}} (L : X.Modules)
+    [IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L] {B : X.Opens}
+    (hB : IsAffineOpen B) {E : Set X} (hE : E.Finite) (hEB : E ⊆ B) :
+    ∃ A : X.Opens, E ⊆ A ∧
+      Nonempty (L.restrict A.ι ≅ _root_.SheafOfModules.unit A.toScheme.ringCatSheaf) := by
+  have : IsOpenImmersion hB.fromSpec := hB.isOpenImmersion_fromSpec
+  have : L.IsQuasicoherent := Scheme.isQuasicoherent_of_isInvertible X L
+  have : IsInvertible (Spec Γ(X, B)).presheaf
+      (structureSheafRing (Spec Γ(X, B)).toRingedSpace).property (L.restrict hB.fromSpec) := by
+    have := DCAG.Modules.isInvertible_pullback hB.fromSpec L
+    exact isInvertible_of_iso (Spec Γ(X, B)).presheaf
+      (structureSheafRing (Spec Γ(X, B)).toRingedSpace).property
+      ((Scheme.Modules.restrictFunctorIsoPullback hB.fromSpec).app L).symm
+  obtain ⟨s, hEs, -⟩ :=
+    AlgebraicGeometry.Scheme.Modules.exists_sections_finite_subset_nonvanishingOpen_of_spec
+      (L.restrict hB.fromSpec) (hE.preimage hB.fromSpec.isOpenEmbedding.injective.injOn) ⊤
+      fun _ _ ↦ trivial
+  let N : (Spec Γ(X, B)).Opens :=
+    nonvanishingOpen (X := (Spec Γ(X, B)).toRingedSpace) (L.restrict hB.fromSpec) s
+  obtain ⟨eN⟩ := nonempty_restrictIsoUnit_of_le_nonvanishingOpen
+    (Spec Γ(X, B)) (L.restrict hB.fromSpec) s N le_rfl
+  refine ⟨hB.fromSpec ''ᵁ N, fun x hx ↦ ?_, ⟨restrictIsoUnitOfIsoOver L (hB.fromSpec.isoImage N)
+    (Scheme.Hom.isoImage_hom_ι hB.fromSpec N)
+    ((Scheme.Modules.restrictFunctorComp N.ι hB.fromSpec).app L ≪≫ eN)⟩⟩
+  obtain ⟨z, rfl⟩ := hB.range_fromSpec.superset (hEB hx)
+  exact ⟨z, hEs hx, rfl⟩
 
-This discharges the hypothesis `DCAG.Divisors.HasTrivializingTargetCover` carried by every
-result of `StacksDraft/AlgebraicGeometry/F3b/NormInvertible/`. -/
+/-- Let `f : X ⟶ Y` be a finite morphism of schemes and `L` an invertible `𝒪_X`-module. Then every
+point of `Y` has an open neighbourhood `V` such that `L` is trivial on `f^{-1}(V)`. -/
 theorem hasTrivializingTargetCover_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f]
     (L : X.Modules)
     [IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property L] :
@@ -145,46 +133,10 @@ theorem hasTrivializingTargetCover_of_isFinite {X Y : Scheme.{u}} (f : X ⟶ Y) 
   intro y
   obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
-  have hB : IsAffineOpen (f ⁻¹ᵁ U) := hU.preimage f
-  have hji : IsOpenImmersion hB.fromSpec := hB.isOpenImmersion_fromSpec
-  have hLq : L.IsQuasicoherent := Scheme.isQuasicoherent_of_isInvertible X L
-  have hL'i : IsInvertible (Spec Γ(X, f ⁻¹ᵁ U)).presheaf
-      (structureSheafRing (Spec Γ(X, f ⁻¹ᵁ U)).toRingedSpace).property
-      (L.restrict hB.fromSpec) := by
-    have := DCAG.Modules.isInvertible_pullback hB.fromSpec L
-    exact isInvertible_of_iso (Spec Γ(X, f ⁻¹ᵁ U)).presheaf
-      (structureSheafRing (Spec Γ(X, f ⁻¹ᵁ U)).toRingedSpace).property
-      ((Scheme.Modules.restrictFunctorIsoPullback hB.fromSpec).app L).symm
-  have hE : (hB.fromSpec.base ⁻¹' (f.base ⁻¹' {y})).Finite :=
-    (f.finite_preimage_singleton y).preimage hB.fromSpec.isOpenEmbedding.injective.injOn
-  obtain ⟨s, hEs, -⟩ :=
-    AlgebraicGeometry.Scheme.Modules.exists_sections_finite_subset_nonvanishingOpen_of_spec
-      (L.restrict hB.fromSpec) hE ⊤ fun _ _ => trivial
-  set N : (Spec Γ(X, f ⁻¹ᵁ U)).Opens :=
-    nonvanishingOpen (X := (Spec Γ(X, f ⁻¹ᵁ U)).toRingedSpace) (L.restrict hB.fromSpec) s with hN
-  set A : X.Opens := hB.fromSpec ''ᵁ N with hA
-  have hfibA : f.base ⁻¹' {y} ⊆ (A : Set X) := by
-    intro x hx
-    have hxB : x ∈ (f ⁻¹ᵁ U : X.Opens) := by
-      change f.base x ∈ U
-      rw [show f.base x = y from hx]
-      exact hyU
-    obtain ⟨z, hz⟩ : ∃ z, hB.fromSpec.base z = x := by
-      rw [← hB.opensRange_fromSpec] at hxB
-      exact hxB
-    exact ⟨z, hEs (show hB.fromSpec.base z ∈ f.base ⁻¹' {y} from hz ▸ hx), hz⟩
-  obtain ⟨V, hVopen, hyV, hVA⟩ :=
-    exists_isOpen_mem_preimage_subset f.isClosedMap A.isOpen hfibA
-  refine ⟨⟨V, hVopen⟩, hyV, ?_⟩
-  obtain ⟨eN⟩ := nonempty_restrictIsoUnit_of_le_nonvanishingOpen
-    (Spec Γ(X, f ⁻¹ᵁ U)) (L.restrict hB.fromSpec) s N le_rfl
-  have e₀ : L.restrict (N.ι ≫ hB.fromSpec) ≅
-      _root_.SheafOfModules.unit N.toScheme.ringCatSheaf :=
-    (Scheme.Modules.restrictFunctorComp N.ι hB.fromSpec).app L ≪≫ eN
-  have eA : L.restrict A.ι ≅ _root_.SheafOfModules.unit A.toScheme.ringCatSheaf :=
-    restrictIsoUnitOfIsoOver L (hB.fromSpec.isoImage N)
-      (Scheme.Hom.isoImage_hom_ι hB.fromSpec N) e₀
-  exact ⟨restrictIsoUnitOfLE L (A := A) hVA eA⟩
+  obtain ⟨A, hA, ⟨e⟩⟩ := exists_opens_superset_nonempty_restrict_iso_unit L (hU.preimage f)
+    (f.finite_preimage_singleton y) fun x (hx : f x = y) ↦ (hx ▸ hyU : f x ∈ U)
+  obtain ⟨V, hVopen, hyV, hVA⟩ := exists_isOpen_mem_preimage_subset f.isClosedMap A.isOpen hA
+  exact ⟨⟨V, hVopen⟩, hyV, ⟨restrictIsoUnitOfLE L (A := A) hVA e⟩⟩
 
 end DCAG.Divisors
 

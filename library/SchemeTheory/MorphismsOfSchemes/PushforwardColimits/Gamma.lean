@@ -2,57 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PushforwardColimits/Gamma.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 
 /-!
-# Global sections and direct images on spectra commute with colimits of quasi-coherent modules
+# Colimits of quasi-coherent modules and direct images between spectra
 
-Let `R` be a commutative ring.  Taking global sections of an `𝒪_{Spec R}`-module is a right
-adjoint, so there is no reason for it to commute with colimits; on *quasi-coherent* modules it
-does, because `AlgebraicGeometry.tildeEquiv` identifies them with `ModuleCat R` and the global
-section functor with the inverse of that equivalence.  This file proves that, and deduces that
-the direct image along a morphism of spectra commutes with colimits of quasi-coherent modules.
-
-The second statement is the affine input for the fact that the direct image along an affine
-morphism of schemes commutes with coproducts, which is what the equivalence assertion of Stacks
-Tag 01SB needs at free modules.
+On the spectrum of a ring, global sections commute with colimits of quasi-coherent modules. So does
+the direct image along a morphism of spectra.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_map_colimit_post`: the piece of general
-  category theory used throughout.  If `G` preserves the colimit of `D ⋙ F` and `F ⋙ G`
-  preserves the colimit of `D`, then `G` carries the colimit comparison morphism of `D` and `F`
-  to an isomorphism.  This is how a statement about `F` is extracted from statements about `G`
-  and `F ⋙ G`.
-* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_moduleSpecΓFunctor`: on a
-  spectrum, `AlgebraicGeometry.moduleSpecΓFunctor` preserves the colimit of a diagram of
-  quasi-coherent modules.
-* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_specMap`: the
-  direct image along `Spec.map φ` preserves the colimit of a diagram of quasi-coherent modules.
-
-## Implementation notes
-
-The proof that global sections preserve such a colimit is the one used for
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_of_isColimit_spec`: a diagram
-`D` of quasi-coherent modules is isomorphic to `E ⋙ tilde.functor R`, where
-`E = D ⋙ tildeEquiv.inverse` is a diagram of `R`-modules, and on a diagram of that form the
-colimit may be computed in `ModuleCat R`, where `tilde.functor R ⋙ moduleSpecΓFunctor` is the
-identity up to `AlgebraicGeometry.tilde.toTildeΓNatIso`.
-
-For the direct image the comparison of global sections is already available: by
-`DCAG.AlgebraicGeometry.SectionsColimit.pullbackSectionsIso` the composite
-`Scheme.Modules.pushforward (Spec.map φ) ⋙ moduleSpecΓFunctor` is isomorphic to
-`moduleSpecΓFunctor ⋙ ModuleCat.restrictScalars φ`, and restriction of scalars for modules over
-a ring is a left adjoint.  So both hypotheses of `isIso_map_colimit_post` hold with
-`G = moduleSpecΓFunctor`, and the resulting invertibility on global sections is upgraded to
-invertibility by `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_moduleSpecΓ`, whose
-two quasi-coherence hypotheses are the closure of quasi-coherence under colimits and under
-direct images along morphisms of spectra.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_map_colimit_post`: if `G` preserves the colimit
+  of `D ⋙ F` and `F ⋙ G` that of `D`, then `G` sends the comparison morphism for `F` to an
+  isomorphism.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_moduleSpecΓFunctor`: global sections
+  on a spectrum preserve colimits of quasi-coherent modules.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_specMap`: the direct
+  image along a morphism of spectra preserves colimits of quasi-coherent modules.
 
 ## References
 
@@ -77,11 +49,8 @@ section Cancellation
 variable {K : Type u₂} [Category.{v₂} K] {C₁ : Type*} [Category C₁] {C₂ : Type*} [Category C₂]
   {C₃ : Type*} [Category C₃]
 
-/-- If `G` preserves the colimit of `D ⋙ F` and `F ⋙ G` preserves the colimit of `D`, then the
-image under `G` of the colimit comparison morphism `colimit (D ⋙ F) ⟶ F.obj (colimit D)` is
-invertible.  Both of the two comparison morphisms in
-`CategoryTheory.Limits.colimit.post_post` are then invertible, and the statement is the
-cancellation of the first from the composite. -/
+/-- If `G` preserves the colimit of `D ⋙ F` and `F ⋙ G` preserves the colimit of `D`, then `G` sends
+the comparison morphism `colimit (D ⋙ F) ⟶ F.obj (colimit D)` to an isomorphism. -/
 theorem isIso_map_colimit_post (D : K ⥤ C₁) (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
     [HasColimit D] [HasColimit (D ⋙ F)] [HasColimit ((D ⋙ F) ⋙ G)]
     [PreservesColimit (D ⋙ F) G] [PreservesColimit D (F ⋙ G)] :
@@ -97,9 +66,7 @@ end Cancellation
 
 variable {K : Type u₂} [Category.{v₂} K]
 
-/-- **On a spectrum the global section functor preserves colimits of quasi-coherent modules.**
-The diagram is isomorphic to a diagram of the form `E ⋙ tilde.functor R`, and
-`tilde.functor R ⋙ moduleSpecΓFunctor` is isomorphic to the identity. -/
+/-- Global sections on `Spec R` preserve colimits of quasi-coherent modules. -/
 theorem preservesColimit_moduleSpecΓFunctor (R : CommRingCat.{u})
     [HasColimitsOfShape K (ModuleCat.{u} R)] {D : K ⥤ (Spec R).Modules}
     (hD : ∀ k, (D.obj k).IsQuasicoherent) :
@@ -124,11 +91,7 @@ theorem preservesColimit_moduleSpecΓFunctor (R : CommRingCat.{u})
 variable [HasColimitsOfShape K AddCommGrpCat.{u}]
   [∀ R : CommRingCat.{u}, HasColimitsOfShape K (ModuleCat.{u} R)]
 
-/-- **Direct image along a morphism of spectra preserves colimits of quasi-coherent modules.**
-Both hypotheses of `isIso_map_colimit_post` hold for `G = moduleSpecΓFunctor`, by
-`preservesColimit_moduleSpecΓFunctor` and by the identification
-`DCAG.AlgebraicGeometry.SectionsColimit.pullbackSectionsIso` of the global sections of a direct
-image with the global sections with scalars restricted. -/
+/-- The direct image along a morphism of spectra preserves colimits of quasi-coherent modules. -/
 theorem preservesColimit_pushforward_specMap {R T : CommRingCat.{u}} (φ : R ⟶ T)
     [HasColimitsOfShape K ((Spec R).Modules)] [HasColimitsOfShape K ((Spec T).Modules)]
     {D : K ⥤ (Spec T).Modules} (hD : ∀ k, (D.obj k).IsQuasicoherent) :
@@ -160,11 +123,9 @@ theorem preservesColimit_pushforward_specMap {R T : CommRingCat.{u}} (φ : R ⟶
     isIso_map_colimit_post D (Scheme.Modules.pushforward (Spec.map φ))
       (moduleSpecΓFunctor (R := R))
   have hiso : IsIso (colimit.post D (Scheme.Modules.pushforward (Spec.map φ))) :=
-    @AffineBaseChange.isIso_of_isIso_moduleSpecΓ _ _ _ hqc1 hqc2 _ hpost
+    @AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_moduleSpecΓ _ _ _ hqc1 hqc2 _ hpost
   exact preservesColimit_of_isIso_post (Scheme.Modules.pushforward (Spec.map φ)) D
 
 end DCAG.AlgebraicGeometry.PushforwardColimits
-
-end
 
 end

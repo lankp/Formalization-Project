@@ -2,140 +2,84 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/InverseSystem/ModuleRlimTensorLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.CategoryTheory.Limits.HasLimits
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
-public import Preliminaries.DerivedCategories.DerivedCategory.Products
-public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleInverseLimitFunctor.MittagLefflerPrefix
-public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-public import Mathlib.Algebra.Homology.Double
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.Algebra.Homology.HomotopyCategory
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.CategoryTheory.Category.Preorder
-public import Mathlib.CategoryTheory.CofilteredSystem
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions.Fractions
-public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Constructor
-public import Mathlib.Tactic
-public import Preliminaries.DerivedCategories.DerivedCategory.AcyclicObjects
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedBoundedCohomologicalDimension
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.InverseLimit
-public import Preliminaries.Categories.EssentiallyConstant.IndObject
-public import Preliminaries.Categories.MittagLefflerSections
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.DoubleResolution
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRightDerivedLimit
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Category.ModuleCat.LeftResolution
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Generator
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.Functor
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.FunctorCategory
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.PresheafOfModules
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.PCellularComplexes
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
-public import Preliminaries.MoreOnAlgebra.Homology.KFlat
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleKFlatComparison.TensorModel
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib
 public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
-public import Mathlib.CategoryTheory.Localization.Bifunctor
-public import Preliminaries.ModulesOnSites.Monoidal.LargeUniverse
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.Categories.Limits.InverseSystemDifference
+public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
+public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.Exactness
+public import Preliminaries.CommutativeAlgebra.Homology.Resolution.Existence
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryEquivalence
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedBoundedCohomologicalDimension
 public import Preliminaries.DerivedCategories.MapTotalComplex
-public import Preliminaries.MoreOnAlgebra.HomologyColimit
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Functoriality
+public import Preliminaries.HomologicalAlgebra.HomologicalFiltration
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.DoubleResolution
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedComparison
 public import Preliminaries.MoreOnAlgebra.KFlat.Iso
-public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
-public import Preliminaries.MoreOnAlgebra.TensorComplex.Monoidal
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
-public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologicalComplexKernels
-public import Mathlib.Algebra.Homology.HomotopyFiber
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
 
 /-!
-# Functorial derived limits of derived tensor products
+# Natural transformations on a derived category from a class of resolutions
 
-An inverse system `E` in `D(A)` lifts to an object of `D(ℕ, A)`. Tensoring this lift with
-constant systems and applying the derived inverse-limit functor gives an exact functor of `K`.
-Its value is a derived limit of the pointwise tensor products, with their induced transitions.
+Let `P` be a class of cochain complexes over an abelian category `B` such that every complex
+receives a quasi-isomorphism from one in `P`.  Morphisms `F(QK) ⟶ G(QK)` for the complexes `K`
+in `P`, natural in the maps of complexes, extend to a natural transformation `F ⟶ G` of functors on
+`D(B)`.
 
-Here `D(ℕ, A)` is the derived category of compatible module systems over the constant ring
-system, as in Stacks 091D, 091H and 091I. Stacks 0CQD supplies the canonical derived-limit
-triangle.
+## Main definitions
+
+* `ModuleSystemRlimTensor.resolutionComplex`, `ModuleSystemRlimTensor.resolutionIso`: a resolution
+  in `P` of an object of `D(B)`.
+* `ModuleSystemRlimTensor.natTransOfResolutions`: the natural transformation.
+* `ModuleSystemRlimTensor.natIsoOfResolutions`: the natural isomorphism, if the given morphisms are
+  isomorphisms.
+
+## Main results
+
+* `ModuleSystemRlimTensor.map_comp_eq_of_resolutions`: the given morphisms are natural in all
+  morphisms of `D(B)`.
 
 ## References
 
-* [The Stacks Project, Tag 091J](https://stacks.math.columbia.edu/tag/091J)
-* [The Stacks Project, Tag 091K](https://stacks.math.columbia.edu/tag/091K)
+* [Stacks Project, Tag 091K](https://stacks.math.columbia.edu/tag/091K)
 -/
-
-namespace ModuleSystemRlimTensor
-
-section Construction
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open CategoryTheory.Functor
-open CategoryTheory.MonoidalCategory
-open scoped TensorProduct
+open CategoryTheory
 
-attribute [local instance 2000] HasDerivedCategory.standard
+namespace ModuleSystemRlimTensor
 
-universe u v
-
-/-- A complex satisfying `P` resolving a chosen representative of `X`, supplied by `hP`. -/
-public def resolutionComplex {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
+/-- A complex in the class `P` that is isomorphic to `X` in the derived category. -/
+def resolutionComplex {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
     (X : DerivedCategory B) : CochainComplex B ℤ :=
   (hP (DerivedCategory.Q.objPreimage X)).choose
 
-/-- The complex `resolutionComplex P hP X` satisfies `P`. -/
-public theorem resolutionComplex_prop {B : Type*} [Category* B] [Abelian B]
+/-- The complex `resolutionComplex P hP X` belongs to `P`. -/
+theorem resolutionComplex_prop {B : Type*} [Category* B] [Abelian B]
     [HasDerivedCategory B] (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
     (X : DerivedCategory B) : P (resolutionComplex P hP X) :=
   (hP (DerivedCategory.Q.objPreimage X)).choose_spec.choose_spec.1
 
-/-- The resolution of `X` by a complex satisfying `P` becomes an isomorphism in `D(B)`. -/
-public def resolutionIso {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
+/-- The isomorphism in `D(B)` of the class of `resolutionComplex P hP X` with `X`. -/
+def resolutionIso {B : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
     (X : DerivedCategory B) : DerivedCategory.Q.obj (resolutionComplex P hP X) ≅ X :=
@@ -144,10 +88,9 @@ public def resolutionIso {B : Type*} [Category* B] [Abelian B] [HasDerivedCatego
   haveI : QuasiIso s := (hP (DerivedCategory.Q.objPreimage X)).choose_spec.choose_spec.2
   asIso (DerivedCategory.Q.map s) ≪≫ DerivedCategory.Q.objObjPreimageIso X
 
-/-- A family of maps on the complexes satisfying `P`, natural in chain maps between them, is
-natural in all of the morphisms of `D(B)` between their images: a morphism of `D(B)` between
-two such images is a fraction, and `P` resolves the complex in its denominator. -/
-public theorem map_comp_eq_of_resolutions {B D : Type*} [Category* B] [Abelian B]
+/-- Morphisms on the complexes in `P` that are natural in the maps of complexes are natural in all
+morphisms of `D(B)`. -/
+theorem map_comp_eq_of_resolutions {B D : Type*} [Category* B] [Abelian B]
     [HasDerivedCategory B] [Category* D]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
@@ -178,16 +121,9 @@ public theorem map_comp_eq_of_resolutions {B D : Type*} [Category* B] [Abelian B
     _ = F.map (DerivedCategory.Q.map a) ≫ e K hK ≫ G.map f := by
       rw [← Category.assoc, he N K hN hK a, Category.assoc, ← G.map_comp, hab]
 
-/-- A family of morphisms on a resolving class of complexes descends to a natural transformation
-on all of `D(B)`.
-
-If every cochain complex admits a quasi-isomorphism from one satisfying `P`, then a family of
-morphisms `F (Q K) ⟶ G (Q K)` for `P K`, natural in chain maps between complexes satisfying `P`,
-determines a natural transformation `F ⟶ G` of functors on all of `D(B)`: the component at `X` is
-conjugated from the component at a resolution of `X` by the resolution isomorphism, and
-well-definedness is naturality along the fractions of the localization. No invertibility of the
-given family is assumed; see `natIsoOfResolutions` for the version producing an isomorphism. -/
-public def natTransOfResolutions
+/-- The natural transformation `F ⟶ G` on `D(B)` given by morphisms `F(QK) ⟶ G(QK)` for the
+complexes `K` in `P` that are natural in the maps of complexes. -/
+def natTransOfResolutions
     {B D : Type*} [Category* B] [Abelian B] [HasDerivedCategory B] [Category* D]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
@@ -206,9 +142,9 @@ public def natTransOfResolutions
     apply (cancel_mono (G.map (resolutionIso P hP Y).inv)).mp
     simpa [Functor.map_comp, Category.assoc] using h
 
-/-- The components of `natTransOfResolutions` are conjugates of the given family by the resolution
-isomorphisms. -/
-public theorem natTransOfResolutions_app
+/-- The component of `natTransOfResolutions` at `X` is the given morphism at the resolution of `X`,
+conjugated by `resolutionIso`. -/
+theorem natTransOfResolutions_app
     {B D : Type*} [Category* B] [Abelian B] [HasDerivedCategory B] [Category* D]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
@@ -221,10 +157,9 @@ public theorem natTransOfResolutions_app
       F.map (resolutionIso P hP X).inv ≫ e _ (resolutionComplex_prop P hP X) ≫
         G.map (resolutionIso P hP X).hom := rfl
 
-/-- A family of isomorphisms on a resolving class of complexes descends to an isomorphism of
-functors on all of `D(B)`: the underlying natural transformation is
-`natTransOfResolutions`, whose components are isomorphisms because the given family is. -/
-public def natIsoOfResolutions
+/-- The natural isomorphism `F ≅ G` on `D(B)` given by isomorphisms `F(QK) ≅ G(QK)` for the
+complexes `K` in `P` that are natural in the maps of complexes. -/
+def natIsoOfResolutions
     {B D : Type*} [Category* B] [Abelian B] [HasDerivedCategory B] [Category* D]
     (P : CochainComplex B ℤ → Prop)
     (hP : ∀ K, ∃ (L : CochainComplex B ℤ) (s : L ⟶ K), P L ∧ QuasiIso s)
@@ -234,22 +169,11 @@ public def natIsoOfResolutions
       F.map (DerivedCategory.Q.map f) ≫ (e L hL).hom =
         (e K hK).hom ≫ G.map (DerivedCategory.Q.map f)) : F ≅ G :=
   haveI h (X : DerivedCategory B) :
-      IsIso ((natTransOfResolutions P hP F G (fun K hK => (e K hK).hom) he).app X) := by
+      IsIso ((natTransOfResolutions P hP F G (fun K hK ↦ (e K hK).hom) he).app X) := by
     rw [natTransOfResolutions_app]
     infer_instance
   haveI := NatIso.isIso_of_isIso_app
-    (natTransOfResolutions P hP F G (fun K hK => (e K hK).hom) he)
-  asIso (natTransOfResolutions P hP F G (fun K hK => (e K hK).hom) he)
-
-end
-end Construction
-
-section Exactness
-
-@[expose] public noncomputable section
-
-end
-
-end Exactness
+    (natTransOfResolutions P hP F G (fun K hK ↦ (e K hK).hom) he)
+  asIso (natTransOfResolutions P hP F G (fun K hK ↦ (e K hK).hom) he)
 
 end ModuleSystemRlimTensor

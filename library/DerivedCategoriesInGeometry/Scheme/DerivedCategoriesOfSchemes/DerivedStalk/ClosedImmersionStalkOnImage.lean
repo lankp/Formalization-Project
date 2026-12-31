@@ -6,10 +6,11 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleStalkFunctor
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.StalkPushforwardModule
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbedding
 
 /-!
 # The derived stalk of `Ri_*` on the image of a closed immersion

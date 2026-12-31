@@ -2,105 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeRestrictionEtalePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeRestrictionBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 
 /-!
-# The chart restriction of a module is the identity-chart restriction of its étale pullback
+# The restriction of a module to the scheme of a chart and étale pullback
 
-Let `X` be an algebraic space over a scheme `S` of a big fppf site `B`, let `M` be an
-`𝒪_X`-module on the small étale site of `X` and let `V` be an étale scheme chart of `X`.  There
-are two readings of "restrict `M` to the Zariski site of the scheme of `V`":
-`AlgebraicGeometry.Space.restrictToChartScheme` at the chart `V` of `X`, and the same
-construction at the *identity* chart of the algebraic space `AlgebraicGeometry.Space.chartSpace`
-represented by `V`, applied to the étale pullback of `M` along the structure morphism of `V`.
-
-This file proves that the two are **the same module**, not merely isomorphic ones, and draws the
-three consequences that the pullback statement of Stacks 060S needs: Zariski quasi-coherence of
-a chart restriction, its compatibility with base change along a morphism of charts, and its
-compatibility with base change along a commuting square of charts over a morphism of algebraic
-spaces.
+The restriction of a module on an algebraic space `X` to the scheme of an étale chart `V` equals the
+restriction of its pullback to the algebraic space `V` along the identity chart. So the restrictions
+to the schemes of charts are compatible with base change.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pushforward_ulift_pushforward_id`: a direct image along `G`, pushed
-  forward along `F` after the universe of its sections is raised, is the direct image along
-  `F ⋙ G`.
-* `AlgebraicGeometry.Space.restrictToChartScheme_etaleModulePullback_idEtaleChart`: **the chart
-  restriction of `M` at `V` is the identity-chart restriction of its étale pullback to the chart
-  space of `V`.**
-* `AlgebraicGeometry.Space.nonempty_restrictToChartScheme_chartBaseChange`: **base change of the
-  chart restriction along a morphism of étale charts.**
-
-## Implementation notes
-
-**Why the identification is an equality.**  `AlgebraicGeometry.Space.restrictToChartScheme` is
-the Zariski sheafification of the sections of the module restricted along
-`AlgebraicGeometry.Space.openChartFunctor`, with scalars extended along
-`AlgebraicGeometry.Space.chartSchemeRestrictionRingHom` and the sections first raised to
-`max u m` by `SheafOfModules.uliftForPresentation`.  Three things hold on the nose: the index
-functor of the identity chart of the chart space, composed with
-`AlgebraicGeometry.Space.smallEtalePostcomp` along the structure morphism, *is* the index functor
-of the chart; the structure presheaf of the chart space *is* the restriction of the structure
-presheaf of `X` along that postcomposition; and therefore the two change-of-scalars maps are the
-same term.  The étale pullback `AlgebraicGeometry.Space.etaleModulePullback` is itself a
-`CategoryTheory.SheafOfModules.pushforward` along the postcomposition with the identity as its
-structure map, so what remains is that two presheaf pushforwards collapse to one — which is
-`CategoryTheory.PresheafOfModules.pushforwardComp`, an `CategoryTheory.Iso.refl` — and that
-raising the universe of the sections commutes with a pushforward.
-
-**The collapse is stated for bare data.**  Instantiating it directly at the chart exhausts the
-heartbeat budget: the definitional check then runs through the whole of
-`restrictToChartScheme`.  `DCAG.SheafOfModules.pushforward_ulift_pushforward_id` is about four
-bare pieces of data, so the check it performs is small, and
-`AlgebraicGeometry.Space.restrictToChartScheme_eq_sheafification` — the definition of the chart
-restriction, read back as an equation — is what lets it be applied under the sheafification by a
-single `congrArg`.  The continuity instance of the postcomposition is passed positionally for
-the same reason that `AlgebraicGeometry.Space.restrictToChartSchemeIsoPushforward` takes its
-own: the topologies of the chart space admit two spellings and instance search is syntactic.
-
-**What the three consequences consume.**  Quasi-coherence is Descent, Proposition 03DX for the
-scheme of the chart, in the form
-`AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule`, reached through
-`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartIso`; the two base changes are
-`AlgebraicGeometry.Space.nonempty_restrictToChartScheme_baseChange_of_isQuasicoherent`, which is
-stated for identity charts of represented algebraic spaces and is exactly what the equality
-above makes applicable at an arbitrary chart.  The module comparisons that cross between the
-inverse image of Stacks 03LU and étale restriction are Stacks 03LW,
-`AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`, together with the composition
-comparison `AlgebraicGeometry.Space.modulePullbackCompIso`; quasi-coherence of an inverse image
-is Stacks 03GA.
-
-**Only the existence of an isomorphism is produced by the two base-change statements**, as in
-`AlgebraicGeometry.Space.nonempty_restrictToChartScheme_baseChange_of_isQuasicoherent`: the
-module there is obtained from the counit of an equivalence of categories, so no canonicity of
-the comparison is available, and none is needed by the consumers, local projectivity being
-invariant under isomorphism.
-
-No declaration here carries a `stacks` tag: these are inputs to Stacks 060Q and 060S, not
-assertions of a tag, and the clauses of Stacks 03DX, 03GA, 03LU and 03LW used are already
-covered in the tree.
+* `AlgebraicGeometry.Space.restrictToChartScheme_etaleModulePullback_idEtaleChart`: the equality of
+  the two restrictions.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_etaleModulePullback_chartToSpace`: the pullback of
+  a quasi-coherent module to a chart is quasi-coherent.
+* `AlgebraicGeometry.Space.nonempty_restrictToChartScheme_chartBaseChange`: base change along a
+  morphism of charts.
 
 ## References
 
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 * [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
-* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
-* [Stacks Project, Tag 060Q](https://stacks.math.columbia.edu/tag/060Q)
 * [Stacks Project, Tag 060S](https://stacks.math.columbia.edu/tag/060S)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory TopologicalSpace
 
@@ -115,14 +57,8 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {R : CategoryTheory.Sheaf L RingCat.{w}}
     {F : C ⥤ D} {RC : Cᵒᵖ ⥤ RingCat.{w}}
 
-/-- **A direct image along `G`, pushed forward along `F` after the universe of its sections is
-raised, is the direct image along `F ⋙ G`.**
-
-The structure map of the inner direct image is the identity, so the composite change of scalars
-is the outer one and the two pushforwards collapse by
-`CategoryTheory.PresheafOfModules.pushforwardComp`; raising the universe of the sections is
-objectwise, so it commutes with a pushforward.  Both steps are definitional, and stating them
-for bare data is what keeps the check they perform small enough to instantiate. -/
+/-- The pushforward along `F` of the direct image along `G`, with sections lifted to a larger
+universe, is the pushforward along `F ⋙ G`. -/
 theorem pushforward_ulift_pushforward_id
     (ρ : RC ⟶ (F ⋙ G).op ⋙ R.obj) (N : _root_.SheafOfModules.{m} R) :
     (PresheafOfModules.pushforward (F := F) ρ).obj
@@ -138,13 +74,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The restriction of an `𝒪_X`-module to the scheme of an étale chart `V` is the restriction,
-along the identity chart, of its étale pullback to the algebraic space represented by `V`.**
-
-No hypothesis on the module is needed and the two sides are equal, not merely isomorphic: the
-index functor of the identity chart of the chart space, composed with postcomposition along the
-structure morphism of `V`, is the index functor of `V`, and the two changes of scalars are the
-same term, so the statement is the collapse of two pushforwards of presheaves of modules. -/
+/-- The restriction of a module to the scheme of a chart `V` equals the restriction along the
+identity chart of its pullback to `V`. -/
 theorem restrictToChartScheme_etaleModulePullback_idEtaleChart
     (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.1 X.2)
     (V : SmallEtale B S hS X.1) :
@@ -182,9 +113,7 @@ theorem restrictToChartScheme_etaleModulePullback_idEtaleChart
   exact congrArg
     (PresheafOfModules.sheafification (𝟙 (chartScheme V).ringCatSheaf.obj)).obj key
 
-/-- The étale pullback of a quasi-coherent `𝒪_X`-module to a chart space is quasi-coherent: it
-is the inverse image of Stacks 03LU along the structure morphism of the chart, by Stacks 03LW,
-and the inverse image preserves quasi-coherence by Stacks 03GA. -/
+/-- The pullback of a quasi-coherent module to an étale chart is quasi-coherent. -/
 theorem isQuasicoherentOnSite_etaleModulePullback_chartToSpace
     (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
@@ -196,13 +125,9 @@ theorem isQuasicoherentOnSite_etaleModulePullback_chartToSpace
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (chartToSpace B S hS X V) M hM)
 
-/-- The étale pullback of `M` to the chart space of `V'` is the inverse image, along the
-represented morphism of chart spaces, of its étale pullback to the chart space of `V`.
-
-Both are inverse images of Stacks 03LU — by Stacks 03LW — along the two sides of
-`AlgebraicGeometry.Space.chartMap_comp_chartToSpace`, so the comparison is the composition
-comparison of Stacks 03LU. -/
-noncomputable def modulePullbackChartMapEtaleModulePullbackIso
+/-- For a morphism of charts `V' ⟶ V`, the pullback to `V'` of the pullback of `M` to `V` is the
+pullback of `M` to `V'`. -/
+def modulePullbackChartMapEtaleModulePullbackIso
     (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
     {V' V : SmallEtale B S hS X.1} (g : V' ⟶ V) :
     (modulePullback B S hS (chartMap B S hS X g)).obj
@@ -215,13 +140,13 @@ noncomputable def modulePullbackChartMapEtaleModulePullbackIso
         (isEtale_chartToSpace B S hS X V)).app M).symm ≪≫
     (modulePullbackCompIso B S hS (chartMap B S hS X g)
       (chartToSpace B S hS X V)).app M ≪≫
-    eqToIso (congrArg (fun k => (modulePullback B S hS k).obj M)
+    eqToIso (congrArg (fun k ↦ (modulePullback B S hS k).obj M)
       (chartMap_comp_chartToSpace B S hS X g)) ≪≫
     (modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS X V')
       (isEtale_chartToSpace B S hS X V')).app M
 
-/-- A comparison of the étale pullbacks to the chart spaces over a morphism `ψ` of charts gives the
-Zariski base change of chart restrictions, by the equality of the identity-chart restrictions. -/
+/-- An isomorphism of the pullback of `G|_V` along a morphism `U ⟶ V` of charts with `N|_U` gives
+one of the restrictions to the schemes of the charts. -/
 private theorem nonempty_restrictToChartScheme_of_iso_etaleModulePullback
     {X Y : AlgebraicSpaces B S hS} (G : Modules.{u, u} B S hS Y.1 Y.2)
     (hG : G.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
@@ -245,15 +170,8 @@ private theorem nonempty_restrictToChartScheme_of_iso_etaleModulePullback
       (chartSpace B S hS X U).2
       (idEtaleChart B S hS (chartFppfObject B S hS X U))).mapIso e).symm ≪≫ e'⟩
 
-/-- **Base change of the chart restriction along a morphism of étale charts.**  For a
-quasi-coherent `𝒪_X`-module `M` and a morphism `g : V' ⟶ V` of étale charts, the Zariski
-pullback of `M|_V` along the morphism of chart schemes is `M|_{V'}`.
-
-Both chart restrictions are identity-chart restrictions of étale pullbacks to the two chart
-spaces, so this is
-`AlgebraicGeometry.Space.nonempty_restrictToChartScheme_baseChange_of_isQuasicoherent` at the
-morphism of the underlying objects of the big fppf site, transported along the comparison of the
-two étale pullbacks. -/
+/-- For a quasi-coherent module `M` and a morphism `V' ⟶ V` of étale charts, the pullback of the
+restriction of `M` to the scheme of `V` is the restriction to the scheme of `V'`. -/
 theorem nonempty_restrictToChartScheme_chartBaseChange
     (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) {V' V : SmallEtale B S hS X.1} (g : V' ⟶ V) :
@@ -266,5 +184,3 @@ theorem nonempty_restrictToChartScheme_chartBaseChange
   exact ⟨e.symm⟩
 
 end AlgebraicGeometry.Space
-
-end

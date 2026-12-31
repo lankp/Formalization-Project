@@ -2,49 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Etale/FiniteFreeDominationAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Cover.Open
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Preliminaries.CommutativeAlgebra.Etale.FiniteFlatCover
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
 
 /-!
-# A surjective étale morphism of affine schemes is dominated by a finite locally free one
-
-This file proves [Stacks, Tag 02LH]: if `f : U ⟶ S` is a surjective étale morphism of affine
-schemes, then there are a surjective finite locally free morphism `p : T ⟶ S` and a *finite*
-open covering of `T` each of whose members maps to `U` over `S`.
-
-The whole mathematical content sits in commutative algebra and is already available as
-[Stacks, Tag 00UG], `Algebra.Etale.exists_finite_faithfullyFlat_forall_exists_comp_eq`: for an
-étale, faithfully flat ring map `R → A` there is a finite, finitely presented, faithfully flat
-`R`-algebra `S'` such that for every prime `q'` of `S'` there is a `g' ∉ q'` through which
-`R → S'_{g'}` factors over `A`. Taking `T = Spec S'` and the basic opens `D(g')` turns that
-into the geometric statement; the covering is made finite by quasi-compactness of `T`.
+# Finite locally free morphisms over an étale morphism of affine schemes
 
 ## Main results
 
-* `DCAG.Topologies.Etale.exists_isFiniteLocallyFree_surjective_finite_openCover_lift` is
-  [Stacks, Tag 02LH].
-
-## Implementation notes
-
-The affine schemes are not assumed to be literal spectra, so the construction is carried out
-on `Spec Γ(S, ⊤)` and `Spec Γ(U, ⊤)` and transported through `AlgebraicGeometry.Scheme.isoSpec`.
-The one identity this needs is `AlgebraicGeometry.Scheme.toSpecΓ_naturality`, recorded here as
-`DCAG.Topologies.Etale.isoSpec_inv_comp`.
-
-Finite local freeness of the constructed morphism is established through
-`DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation`
-([Stacks, Tag 02KB]) rather than directly from the sheaf-level definition, since the three
-conditions it reduces to are exactly `Module.Finite`, `Module.Flat` and
-`Algebra.FinitePresentation` of the algebra produced by Tag 00UG.
+* `DCAG.Topologies.Etale.exists_isFiniteLocallyFree_surjective_finite_openCover_lift`: for a
+  surjective étale morphism `U ⟶ S` of affine schemes there is a surjective finite locally free
+  morphism `T ⟶ S` that lifts to `U` on the members of a finite open covering of `T`.
 
 ## References
 
@@ -61,13 +34,9 @@ universe u
 
 namespace DCAG.Topologies.Etale
 
-/-- **Stacks Project, Tag 00UG, in covering form.** For an étale, faithfully flat ring map
-`R → A` there are a finite, finitely presented, faithfully flat `R`-algebra `S'` and *finitely
-many* elements `c i` of `S'` whose basic opens cover `Spec S'`, such that each localization
-`S'_{c i}` receives `A` compatibly with the maps from `R`.
-
-This is `Algebra.Etale.exists_finite_faithfullyFlat_forall_exists_comp_eq` together with
-quasi-compactness of `Spec S'`. -/
+/-- Let `R → A` be étale and faithfully flat.  Then there are a finite, finitely presented and
+faithfully flat `R`-algebra `S'` and finitely many basic opens `D(c i)` that cover `Spec S'`, with
+maps `A → S'_{c i}` over `R`.  See also [Stacks, Tag 00UG]. -/
 theorem exists_finite_faithfullyFlat_finite_away_cover (R A : Type u) [CommRing R] [CommRing A]
     [Algebra R A] [Algebra.Etale R A] [Module.FaithfullyFlat R A] :
     ∃ (S' : Type u) (_ : CommRing S') (_ : Algebra R S'),
@@ -96,15 +65,58 @@ theorem exists_finite_faithfullyFlat_finite_away_cover (R A : Type u) [CommRing 
   exact (Set.iUnion_subtype (fun q : PrimeSpectrum S' ↦ q ∈ J)
     fun q ↦ (PrimeSpectrum.basicOpen (c q.1) : Set (PrimeSpectrum S'))).symm
 
-/-- Transporting a morphism of affine schemes to the spectra of its global sections. -/
+/-- A morphism of affine schemes corresponds to `Spec` of its map of global sections. -/
 theorem isoSpec_inv_comp {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y) :
     X.isoSpec.inv ≫ f = Spec.map f.appTop ≫ Y.isoSpec.inv := by
   rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
   simpa only [Scheme.isoSpec_hom] using Scheme.toSpecΓ_naturality f
 
-/-- **Stacks Project, Tag 02LH.** A surjective étale morphism of affine schemes is dominated
-by a surjective finite locally free morphism whose source has a finite open covering lifting
-to the given étale cover. -/
+/-- The global sections of a surjective étale morphism of affine schemes form an étale and
+faithfully flat algebra. -/
+private theorem etale_and_faithfullyFlat_appTop {U S : Scheme.{u}} [IsAffine U] [IsAffine S]
+    (f : U ⟶ S) [Etale f] [Surjective f] :
+    letI := f.appTop.hom.toAlgebra
+    Algebra.Etale Γ(S, ⊤) Γ(U, ⊤) ∧ Module.FaithfullyFlat Γ(S, ⊤) Γ(U, ⊤) := by
+  let : Algebra Γ(S, ⊤) Γ(U, ⊤) := f.appTop.hom.toAlgebra
+  have : Algebra.Etale Γ(S, ⊤) Γ(U, ⊤) := HasRingHomProperty.iff_of_isAffine.mp ‹Etale f›
+  have hspec : Spec.map f.appTop = U.isoSpec.inv ≫ f ≫ S.isoSpec.hom := by
+    rw [← Category.assoc, isoSpec_inv_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  have hsurj : Surjective (Spec.map f.appTop) := by
+    rw [hspec]
+    infer_instance
+  exact ⟨this, Module.FaithfullyFlat.of_comap_surjective ((surjective_iff _).mp hsurj)⟩
+
+/-- Let `R'` be a finite, finitely presented and faithfully flat `R`-algebra and `S ≅ Spec R`.  Then
+`Spec R' ⟶ S` is finite locally free and surjective. -/
+private theorem isFiniteLocallyFree_and_surjective_specMap_comp {R R' : Type u} [CommRing R]
+    [CommRing R'] [Algebra R R'] [Module.Finite R R'] [Algebra.FinitePresentation R R']
+    [Module.FaithfullyFlat R R'] {S : Scheme.{u}} (e : Spec (.of R) ⟶ S) [IsIso e] :
+    DCAG.Morphisms.IsFiniteLocallyFree (Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ e) ∧
+      Surjective (Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ e) := by
+  have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap R R'))) :=
+    (IsFinite.SpecMap_iff _).mpr (RingHom.finite_algebraMap.mpr inferInstance)
+  have : Flat (Spec.map (CommRingCat.ofHom (algebraMap R R'))) :=
+    HasRingHomProperty.Spec_iff.mpr (RingHom.flat_algebraMap_iff.mpr inferInstance)
+  have : LocallyOfFinitePresentation (Spec.map (CommRingCat.ofHom (algebraMap R R'))) :=
+    HasRingHomProperty.Spec_iff.mpr (RingHom.finitePresentation_algebraMap.mpr inferInstance)
+  have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap R R'))) :=
+    (surjective_iff _).mpr PrimeSpectrum.comap_surjective_of_faithfullyFlat
+  rw [DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation]
+  exact ⟨⟨inferInstance, inferInstance, inferInstance⟩, inferInstance⟩
+
+/-- The open covering of `Spec R` by the `Spec R_{c i}`, for basic opens `D(c i)` that cover it. -/
+private noncomputable def awayOpenCover {R ι : Type u} [CommRing R] (c : ι → R)
+    (hc : (⋃ i, (PrimeSpectrum.basicOpen (c i) : Set (PrimeSpectrum R))) = Set.univ) :
+    (Spec (CommRingCat.of R)).OpenCover :=
+  Scheme.Cover.mkOfCovers (P := @IsOpenImmersion) ι
+    (fun i ↦ Spec (CommRingCat.of (Localization.Away (c i))))
+    (fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap R (Localization.Away (c i))))) fun x ↦ by
+      obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hc.ge (Set.mem_univ (x : PrimeSpectrum R)))
+      exact ⟨i, (PrimeSpectrum.localization_away_comap_range (Localization.Away (c i)) (c i)).ge hi⟩
+
+/-- Let `U ⟶ S` be a surjective étale morphism of affine schemes.  Then there are a surjective
+finite locally free morphism `T ⟶ S` and a finite open covering of `T` whose members map to `U` over
+`S`. -/
 @[stacks 02LH]
 theorem exists_isFiniteLocallyFree_surjective_finite_openCover_lift
     {U S : Scheme.{u}} [IsAffine U] [IsAffine S] (f : U ⟶ S) [Etale f] [Surjective f] :
@@ -112,55 +124,19 @@ theorem exists_isFiniteLocallyFree_surjective_finite_openCover_lift
       DCAG.Morphisms.IsFiniteLocallyFree p ∧ Surjective p ∧
         ∃ 𝒯 : T.OpenCover.{u}, Finite 𝒯.I₀ ∧
           ∃ g : ∀ i, 𝒯.X i ⟶ U, ∀ i, 𝒯.f i ≫ p = g i ≫ f := by
-  classical
-  let _ : Algebra ↑Γ(S, ⊤) ↑Γ(U, ⊤) := f.appTop.hom.toAlgebra
-  have hetale : Algebra.Etale ↑Γ(S, ⊤) ↑Γ(U, ⊤) :=
-    HasRingHomProperty.iff_of_isAffine.mp ‹Etale f›
-  have hspec : Spec.map f.appTop = U.isoSpec.inv ≫ f ≫ S.isoSpec.hom := by
-    rw [← Category.assoc, isoSpec_inv_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  have hcomap : Function.Surjective
-      (PrimeSpectrum.comap (algebraMap ↑Γ(S, ⊤) ↑Γ(U, ⊤))) := by
-    have : Surjective (Spec.map f.appTop) := by rw [hspec]; infer_instance
-    rwa [surjective_iff] at this
-  have : Module.FaithfullyFlat ↑Γ(S, ⊤) ↑Γ(U, ⊤) :=
-    Module.FaithfullyFlat.of_comap_surjective hcomap
-  obtain ⟨S', _, _, hfin, hfp, hff, ι, hι, c, hcov, ψ, hψ⟩ :=
-    exists_finite_faithfullyFlat_finite_away_cover ↑Γ(S, ⊤) ↑Γ(U, ⊤)
-  refine ⟨Spec (CommRingCat.of S'),
-    Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S')) ≫ S.isoSpec.inv, ?_, ?_, ?_⟩
-  · rw [DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation]
-    have : IsFinite (Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S'))) :=
-      (IsFinite.SpecMap_iff _).mpr (RingHom.finite_algebraMap.mpr hfin)
-    have : Flat (Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S'))) :=
-      HasRingHomProperty.Spec_iff.mpr (RingHom.flat_algebraMap_iff.mpr hff.toFlat)
-    have : LocallyOfFinitePresentation
-        (Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S'))) :=
-      HasRingHomProperty.Spec_iff.mpr (RingHom.finitePresentation_algebraMap.mpr hfp)
-    exact ⟨inferInstance, inferInstance, inferInstance⟩
-  · have : Surjective (Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S'))) := by
-      rw [surjective_iff]
-      exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
-    infer_instance
-  · have hcovers : ∀ x : ↥(Spec (CommRingCat.of S')), ∃ (i : ι)
-        (y : ↥(Spec (CommRingCat.of (Localization.Away (c i))))),
-        Spec.map (CommRingCat.ofHom (algebraMap S' (Localization.Away (c i)))) y = x := by
-      intro x
-      have hx : (x : PrimeSpectrum S') ∈
-          ⋃ i, (PrimeSpectrum.basicOpen (c i) : Set (PrimeSpectrum S')) := by
-        rw [hcov]; trivial
-      obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
-      exact ⟨i, (PrimeSpectrum.localization_away_comap_range (Localization.Away (c i)) (c i)).ge hi⟩
-    refine ⟨Scheme.Cover.mkOfCovers (P := @IsOpenImmersion) ι
-      (fun i ↦ Spec (CommRingCat.of (Localization.Away (c i))))
-      (fun i ↦ Spec.map (CommRingCat.ofHom (algebraMap S' (Localization.Away (c i))))) hcovers,
-      hι, fun i ↦ Spec.map (CommRingCat.ofHom (ψ i)) ≫ U.isoSpec.inv, fun i ↦ ?_⟩
-    change Spec.map (CommRingCat.ofHom (algebraMap S' (Localization.Away (c i)))) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap ↑Γ(S, ⊤) S')) ≫ S.isoSpec.inv =
-      (Spec.map (CommRingCat.ofHom (ψ i)) ≫ U.isoSpec.inv) ≫ f
-    rw [Category.assoc, isoSpec_inv_comp, ← Spec.map_comp_assoc, ← Spec.map_comp_assoc]
-    congr 2
-    exact (CommRingCat.hom_ext (hψ i)).symm
+  let : Algebra Γ(S, ⊤) Γ(U, ⊤) := f.appTop.hom.toAlgebra
+  obtain ⟨_, _⟩ := etale_and_faithfullyFlat_appTop f
+  obtain ⟨S', _, _, _, _, _, ι, hι, c, hcov, ψ, hψ⟩ :=
+    exists_finite_faithfullyFlat_finite_away_cover Γ(S, ⊤) Γ(U, ⊤)
+  obtain ⟨hfree, hsurj⟩ :=
+    isFiniteLocallyFree_and_surjective_specMap_comp (R' := S') S.isoSpec.inv
+  refine ⟨Spec (CommRingCat.of S'), _, hfree, hsurj, awayOpenCover c hcov, hι,
+    fun i ↦ Spec.map (CommRingCat.ofHom (ψ i)) ≫ U.isoSpec.inv, fun i ↦ ?_⟩
+  change Spec.map (CommRingCat.ofHom (algebraMap S' (Localization.Away (c i)))) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap Γ(S, ⊤) S')) ≫ S.isoSpec.inv =
+    (Spec.map (CommRingCat.ofHom (ψ i)) ≫ U.isoSpec.inv) ≫ f
+  rw [Category.assoc, isoSpec_inv_comp, ← Spec.map_comp_assoc, ← Spec.map_comp_assoc]
+  congr 2
+  exact (CommRingCat.hom_ext (hψ i)).symm
 
 end DCAG.Topologies.Etale
-
-end

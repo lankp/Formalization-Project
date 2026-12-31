@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Separation/IsolatedPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,22 +11,22 @@ public import Mathlib.Topology.Defs.Basic
 /-!
 # Isolated points
 
-## Main results
+## Main definitions
 
-* `IsIsolatedPoint` (Stacks 06RM): a point of a topological space is isolated when the singleton it
-  spans is open.
-* `isIsolatedPoint_iff`: unfolding of the definition.
+* `IsIsolatedPoint`: a point `x` such that `{x}` is open.
+
+## References
+
+* [Stacks Project, Tag 06RM](https://stacks.math.columbia.edu/tag/06RM)
 -/
 
 @[expose] public section
 
-/-- **Stacks 06RM.** A point `x` of a topological space `X` is *isolated* if `{x}` is open in
-`X`. -/
+/-- A point `x` of a topological space is isolated if `{x}` is open. -/
 @[stacks 06RM]
 def IsIsolatedPoint {X : Type*} [TopologicalSpace X] (x : X) : Prop :=
   IsOpen ({x} : Set X)
 
-/-- A point is isolated exactly when the singleton it spans is open; this unfolds
-`IsIsolatedPoint`. -/
+/-- A point `x` is isolated if and only if `{x}` is open. -/
 theorem isIsolatedPoint_iff {X : Type*} [TopologicalSpace X] (x : X) :
     IsIsolatedPoint x ↔ IsOpen ({x} : Set X) := Iff.rfl

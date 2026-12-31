@@ -2,241 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalGeometry/Completion/AdicQuotientDerivedLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import SchemeTheory.AlgebraicAndFormalGeometry.AdicInverseSystem.Sections
-public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
+public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Preliminaries.DerivedCategories.HomotopyLimit
-public import Preliminaries.CohomologyOfSheaves.Locality.CohomologyVanishesLocally
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.DerivedCategories.DerivedCategory.Products
 public import Mathlib.Topology.Sheaves.LocallySurjective
-public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.CategoryTheory.Abelian.Injective.Extend
-public import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
-public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MilnorShortExact
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.DerivedCategories.Embedding.ExtendMap
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Preliminaries.Categories.Limits.InverseSystemDifference
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.SheafifiedCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
-public import Preliminaries.SheavesOnSpaces.Functors.Module.EnoughInjectives
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.AlgebraicAndFormalGeometry.ComparisonInjectivity
-public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientSystem
 public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.Quasicoherent.IdealPowerMultiple
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
-public import SchemeTheory.Schemes.Duality.ExtensionZeroCoherent.SheafSubmodule
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import SchemeTheory.AlgebraicAndFormalGeometry.IdealPowerQuotient
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+import SchemeTheory.AlgebraicAndFormalGeometry.AdicInverseSystem.Sections
+import SchemeTheory.AlgebraicAndFormalGeometry.Completion.IdealPowerQuasicoherent
 
 /-!
-# Ordinary and derived limits of coherent adic quotients
-
-On a locally Noetherian scheme, the ordinary inverse limit of the quotients of a coherent module
-by the powers of a quasi-coherent ideal sheaf is their derived inverse limit, and that limit has
-no cohomology in positive degree over an affine open.
-
-## Main definitions
-
-* `DCAG.Algebraization.powerQuotientSystem` realizes that specification for a quasi-coherent
-  module, by the tower `DCAG.Algebraization.adicQuotientSystem`.
+# Sections of `F / I ^ n F` on affine opens
 
 ## Main results
 
-* `DCAG.Algebraization.isDerivedLimit_single_limit_powerQuotients` identifies the ordinary
-  limit with the derived limit; this is the tag's part (4).
-* `DCAG.Algebraization.kernelSubmodule_cokernel_π` identifies the sectionwise kernel of a
-  quotient projection with the submodule quotiented out.
-
-## Implementation notes
-
-An ideal sheaf is represented by `Scheme.IdealSheafData`. The quotient tower is specified by its
-epimorphic quotient maps, their kernels on affine opens, and compatibility with the transition
-maps. The equation with the derived limit is expressed by `IsDerivedLimit` after placing the
-ordinary limit in degree zero; existence of the required product is part of the conclusion.
-
-Both registered results are about the ordinary limit `lim ℱ/ℐⁿℱ` itself and not about the
-derived completion `ℱ^∧`. That is the form in which [Stacks, Tag 0A0K] proves its parts (4) and
-(5), both being read off [Stacks, Tag 0A0J] for the quotient tower. The identification of
-`lim ℱ/ℐⁿℱ` with `ℱ^∧` is the tag's own part (3). It is now proved at the tag's own hypotheses,
-as `DCAG.Algebraization.isIso_comparisonDerivedCompletionLimitAdicQuotient` of
-`Completion/AdicQuotientSliceTowerKoszul.lean`; part (2) is
-`DCAG.Algebraization.nonempty_iso_homology_derivedCompletion_limit_adicQuotientSystem` of
-`Completion/AdicQuotientLimitSheafIso.lean`, and part (5) on `ℱ^∧` itself is
-`DCAG.Algebraization.isZero_homology_derivedSections_derivedCompletion_of_isAffineOpen` of
-`Completion/CoherentCompletionAffineVanishing.lean`. The paragraphs below record the route
-analysis as it stood before those proofs, and the obstructions they describe have been overcome.
-
-*The derived completion along the tag's own ideal exists.* The derived-completeness predicate
-`AlgebraicGeometry.RingedSite.IsDerivedComplete` of `DerivedCompletionRinged/Basic.lean` is
-stated at an arbitrary ideal subsheaf of the structure sheaf of a ringed site;
-`DCAG.Algebraization.idealSheafSiteSubmodule` of `Completion/IdealSheafSiteSubmodule.lean`
-reads a `Scheme.IdealSheafData` as such a subsheaf, and
-`DCAG.Algebraization.isFiniteType_idealSheafSiteSubmodule` of
-`Completion/IdealSheafSiteFiniteType.lean` shows that it is of finite type on a locally
-Noetherian scheme. That is the single hypothesis of [Stacks, Tag 099F],
-`AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete` of
-`DerivedCompletionRinged/FiniteTypeReflector.lean`, so the reflector `(-)^∧` onto the
-derived-complete objects of `D(𝒪_X)` — and with it the object `ℱ^∧` the tag speaks of — is
-available along an arbitrary quasi-coherent sheaf of ideals of a locally Noetherian scheme.
-Prose elsewhere in this subtree saying that [Stacks, Tags 099D, 099E, 099F] stand between this
-library and that object is out of date: [Stacks, Tag 099E] is
-`AlgebraicGeometry.RingedSite.exists_isGlobalExtendedCech` of
-`DerivedCompletionRinged/FiniteTypeExtendedCech.lean`, and [Stacks, Tag 0CQI] — the one step of
-the source's own route to parts (2) and (3) — is
-`AlgebraicGeometry.RingedSite.nonempty_iso_derivedSectionsOverObject_derivedCompletion` of
-`DerivedCompletionRinged/LocalCalculationFiniteType.lean`, at a finite-type ideal sheaf and with
-nothing assumed.
-
-*What part (3) still needs.* [Stacks, Tag 0A0E] computes `ℱ^∧` as a derived limit of a Koszul
-tower; at a finite-type ideal sheaf it does so after restriction to a slice over an object
-carrying a finite generating family
-(`RingedSite.isDerivedLimit_tensorDerivedDualSystem_koszulPowerSystem_derivedCompletion_over`),
-and on the site itself for an ideal sheaf generated by finitely many global sections. Part (4)
-above presents `lim ℱ/ℐⁿℱ` as a derived limit of the quotient tower, and the two towers are
-pro-isomorphic on a quasi-compact locally Noetherian scheme
-(`DCAG.Algebraization.koszulAdicProIso`); that is how
-`DCAG.Algebraization.nonempty_iso_completion_limit_adicQuotientSystem` proves part (3) there.
-
-Two things separate that from the tag's own hypotheses, and both are about the shape of the
-argument rather than about a missing input.
-
-* The comparison it produces is non-canonical: [Stacks, Tag 0H9L],
-  `_root_.Rlim.Pro.nonempty_iso_of_isDerivedLimit_of_pro_isomorphism`, turns a pro-isomorphism of
-  towers into `Nonempty` of an isomorphism of their derived limits and no more. The source works
-  locally and concludes by locality of invertibility, which needs a *canonical* comparison
-  `ℱ^∧ ⟶ (lim ℱ/ℐⁿℱ)[0]`; there is one as soon as the target is known to be derived complete,
-  because the completion unit is then universal
-  (`AlgebraicGeometry.RingedSite.exists_iso_derivedCompletion_of_bijective_precomp` and
-  `hom_ext_derivedCompletionUnit` of `DerivedCompletionRinged/ReflectorCompletion.lean`).
-  Locality of invertibility is `DCAG.SheafOfModules.isIso_of_coversTop_mapDerivedCategory` of
-  `CategoryTheory/Sites/Cohomology/Slice/DerivedIsomorphismLocality.lean`, and the restriction of
-  the completion to a slice is [Stacks, Tag 0A0F],
-  `AlgebraicGeometry.RingedSite.derivedCompletionRestrictIso`.
-* Quasi-compactness is genuine for the pro-isomorphism, and only for it: the Artin–Rees level
-  making the Koszul cohomology sheaves pro-zero below the top degree is produced one per member
-  of an affine cover, and the proof maximises over a finite cover
-  (`DCAG.KoszulProZero.exists_koszulPowerComplexOnDown_homologyMap_eq_zero_of_coherent`). With
-  infinitely many charts no single level need exist, so it is the pro-vanishing — not part (3) —
-  that fails there. An argument by locality would not use it.
-
-So what stands between this file and part (3) at the tag's own hypotheses is that
-`(DerivedCategory.singleFunctor X.Modules 0).obj (limit (adicQuotientSystem I F))` be derived
-complete along `ℐ`, and that the canonical map to it from `ℱ^∧` be invertible after restriction
-to each affine open. The second is where the mathematics is: the per-slice comparisons the
-Koszul route supplies are not canonical, and the Artin–Rees input they rest on is stated for
-schemes rather than for a slice of the ringed site.
-
-*The first of those two is settled*, in `Completion/AdicQuotientLimitComplete.lean`:
-`DCAG.Algebraization.isDerivedComplete_single_limit_adicQuotientSystem` is the derived
-completeness of `(lim ℱ/ℐⁿℱ)[0]` along `ℐ`, on a locally Noetherian scheme and at an arbitrary
-quasi-coherent sheaf of ideals, and
-`DCAG.Algebraization.existsUnique_comparison_derivedCompletion_limit_adicQuotientSystem` is the
-canonical comparison `ℱ^∧ ⟶ (lim ℱ/ℐⁿℱ)[0]` it then produces, unique with respect to the two
-units. The work there is sectionwise: [Stacks, Tag 0999] quantifies over every object of the
-site, while `DCAG.AlgebraicGeometry.IdealPower.idealPowerMultiple` is an infimum and describes
-`ℐⁿℱ` only on the affine opens, so the annihilation of `ℱ/ℐⁿℱ` by powers of local sections of `ℐ`
-is carried from the affine description to every open by the locality of membership in a
-`SheafOfModules.Submodule`. Only the invertibility of that comparison on affine opens remains.
-
-*Part (1) is proved, and it needed no canonical comparison.*
-`DCAG.Algebraization.isDerivedLimit_derivedTensor_adicQuotientSystem_completion` of
-`Completion/KoszulAdicDerivedTensorLimit.lean` is `K^∧ = R lim (K ⊗^𝐋_𝒪 𝒪/ℐⁿ)` for an arbitrary
-object `K` of `D(𝒪_X)`, on a quasi-compact locally Noetherian scheme and at an ideal sheaf
-generated by finitely many global sections. The reason it does not need what part (3) needs is
-that `R lim` is a predicate: the assertion is that the *object* `K^∧` is a derived limit of the
-tower, and there is no comparison map in it to be canonical about, so the non-canonical
-[Stacks, Tag 0H9L] suffices — through
-`CategoryTheory.Pretriangulated.IsDerivedLimit.of_proIso`, which transfers the predicate across
-a pro-isomorphism of towers. Quasi-compactness there is the same Artin–Rees input as above.
-
-*What part (2) still needs.* Part (2) is [Stacks, Tag 0A0L] over every affine open, whose two
-equalities are registered in `Completion/FormalFunctionsPseudoCoherent.lean` with the
-identification `RΓ(U, K^∧) = RΓ(U, K)^∧` of [Stacks, Tag 0CQI] as an input. That input is
-available in general, and the comparison of the two models of `RΓ(U, -)` the two tags are stated
-in — the ringed-space `DCAG.Cohomology.HypercohomologyEdge.derivedSections` and the ringed-site
-`AlgebraicGeometry.RingedSite.derivedSectionsOverObject` — is the identity
-`DCAG.Algebraization.derivedSectionsOverObject_eq_derivedSections` of
-`Completion/CoherentCompletionAffineSections.lean`, which is an identity. What remains is the
-passage from a statement about affine sections to one about cohomology sheaves.
-
-That passage does not need the hypercohomology edge morphism at
-`K^∧` — that `H^q(U, K^∧)` be identified with `Γ(U, H^q(K^∧))`, which
-`DCAG.Cohomology.AcyclicOpen.isIso_hypercohomologyEdge_app_of_isBasis` gives only once the
-cohomology sheaves of `K^∧` are acyclic over the affine opens, and the formal completion of a
-coherent module is not quasi-coherent. That acyclicity is needed for the edge morphism but is
-irrelevant to part (2), because the cohomology sheaf
-never has to be evaluated: `DCAG.Cohomology.HypercohomologyEdge`
-`.sheafificationCohomologyPresheafIso`, which carries no acyclicity hypothesis at all, says that
-`H^q(K^∧)` **is** the sheafification of the hypercohomology presheaf `U ↦ H^q(U, K^∧)`. So the
-affine-section statement feeds part (2) by sheafification, and the acyclicity of the cohomology
-sheaves of `K^∧` is a *consequence* of part (2) rather than an input to it.
-
-The real obstruction is **naturality in `U`**. Sheafification consumes a morphism of presheaves
-(`DCAG.AlgebraicGeometry.MeromorphicConstantModule.isIso_sheafification_map_of_bijective_basis`)
-and gluing on a basis consumes a compatible family
-(`DCAG.BasisRestriction.moduleSheafIsoOfSectionIsoOnBasis`), while [Stacks, Tag 0A0L] is
-formalized
-as `Nonempty (… ≅ …)` separately for each `U`, and a family of non-canonical isomorphisms
-sheafifies to nothing. What supplies the naturality is a *canonical* affine comparison, and three
-results of the library make one available:
-
-* `DCAG.Algebraization.adicCompletionExtend` of
-  `Completion/AdicCompleteComparisonBijective.lean` is the canonical map
-  `lim H^q(U, K)/IⁿH^q(U, K) ⟶ H^q(U, K^∧)` — note the direction: on a derived tensor the natural
-  map runs `H^q(N) ⊗ A/Iⁿ ⟶ H^q(N ⊗^𝐋 A/Iⁿ)` and is only injective, so there is no canonical map
-  the other way — and `DCAG.Algebraization.eq_adicCompletionExtend` says it is the *only*
-  linear extension of `H^q(RΓ(U, η))` over the completion, which is what makes it natural in `U`
-  wherever `H^q(RΓ(U, η))` is.
-* `DCAG.Algebraization.bijective_adicCompletionExtend` inverts it, given the non-canonical
-  identification of [Stacks, Tag 0A0L] used only for the *properties* it transports and the
-  density of `H^q(RΓ(U, η))` modulo `I`.
-* That density is
-  `DCAG.Algebraization.range_homologyMap_adicCompletionUnit_sup_smul_eq_top_degree` of
-  `Completion/CompletionUnitDenseAnyDegree.lean`, transported along a form of [Stacks, Tag 0CQI]
-  that is compatible with the completion units — which the `Nonempty` form is not, and
-  which `CategoryTheory.ObjectProperty.isoReflectionMap_of_nonempty_iso` of
-  `Completion/ReflectionAlongTriangulatedFunctor.lean` produces out of it. The source gets that
-  compatibility from [Stacks, Tag 0A0G] at the morphism of ringed topoi `(𝒞, 𝒪) ⟶ (pt, A)`, a
-  route unavailable here because `RΓ(U, -)` is not a derived pushforward along a morphism of
-  ringed sites — `AlgebraicGeometry.RingedSite`
-  `.derivedCompletionUnit_comp_derivedCompletionPushforwardComparison` is exactly the needed
-  square but only for such a pushforward; the cited engine runs the same argument at the
-  generality of a triangulated functor instead.
-
-The cohomology of part (5) is the derived-functor model `Hgroup` of the sections over an open, so
-the degrees are natural numbers and `p ≠ 0` reads as `0 < p`. The vanishing comes from
-`DCAG.Cohomology.SpaceInverseLimits.isZero_cohomology_limit_of_isBasis` on the basis of affine
-opens, whose two hypotheses are the same two the derived-limit statement consumes.
-
-The kernel clause of the specification is where quasi-coherence of the module enters: the sections
-of `I ^ n F` over an affine open `U` are `I(U) ^ n F(U)` only then, and that is
-`DCAG.Algebraization.idealPowerMultiple_toSubmodule_obj_affine`. The remaining clauses hold for
-an arbitrary sheaf of modules.
-
-`AlgebraicGeometry.Scheme.Modules` is a `def` for `SheafOfModules X.ringCatSheaf` and the two
-presentations carry separately declared instances, so the lattice of submodules and the
-monomorphism property of a submodule inclusion are supplied at the `X.Modules` spelling the
-elaborator meets, by the two `attribute [local instance]` lines below; both name an existing
-declaration rather than introducing anything.
+* `DCAG.Algebraization.cokernel_π_idealPowerMultiple_app_eq_zero_iff`: the kernel of `F ⟶ F / I ^ n
+  F` on sections over an affine open.
 
 ## References
 
@@ -255,41 +59,28 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace DCAG.Algebraization
 
--- Mathlib's `Mono N.ι` is stated at the `SheafOfModules X.ringCatSheaf` presentation, which
--- instance resolution does not find through the `def` `AlgebraicGeometry.Scheme.Modules`; this
--- is the same instance restated at the `X.Modules` spelling.
-attribute [local instance] monoSubmoduleι
 
-/-- The category of `𝒪_X`-modules on a scheme `X` has enough injectives. -/
+/-- The category of `𝒪_X`-modules has enough injectives. -/
 noncomputable local instance modulesEnoughInjectives (X : Scheme.{u}) :
     EnoughInjectives X.Modules := by
   let _ : IsGrothendieckAbelian.{u} X.Modules := inferInstance
   exact IsGrothendieckAbelian.enoughInjectives
 
-/-- The derived category of `𝒪_X`-modules on a scheme `X`, in its standard construction. -/
+/-- The derived category of `𝒪_X`-modules. -/
 noncomputable local instance modulesHasDerivedCategory (X : Scheme.{u}) :
     HasDerivedCategory X.Modules :=
   HasDerivedCategory.standard _
 
-/-! ### The sections of a sheaf quotient -/
-
-/-- The sectionwise kernel of the projection onto the quotient by a submodule is that submodule.
-An ingredient of [Stacks, Tag 0A0K]. An alias of
-`DCAG.Algebraization.kernelSubmodule_cokernel_π_ι`. -/
-public alias kernelSubmodule_cokernel_π := kernelSubmodule_cokernel_π_ι
-
-/-- A section of a quasi-coherent module over an affine open `U` dies in `F / I ^ n F` exactly when
-it lies in `I(U) ^ n F(U)`. The kernel clause of [Stacks, Tag 0A0K]. -/
-public lemma cokernel_π_idealPowerMultiple_app_eq_zero_iff {X : Scheme.{u}}
+/-- A section of a quasi-coherent module `F` on an affine open `U` is zero in `F / I ^ n F` if and
+only if it lies in `I(U) ^ n F(U)`. -/
+lemma cokernel_π_idealPowerMultiple_app_eq_zero_iff {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (F : X.Modules) [F.IsQuasicoherent] (U : X.affineOpens)
     (s : Γ(F, U)) :
     (cokernel.π (C := X.Modules) (idealPowerMultiple I n F).ι).app U.1 s = 0 ↔
       s ∈ I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(F, U)) := by
   rw [← idealPowerMultiple_toSubmodule_obj_affine I n F U]
-  conv_rhs => rw [← kernelSubmodule_cokernel_π (idealPowerMultiple I n F),
+  conv_rhs => rw [← kernelSubmodule_cokernel_π_ι (idealPowerMultiple I n F),
     kernelSubmodule_toSubmodule_obj]
   exact Iff.rfl
 
 end DCAG.Algebraization
-
-end

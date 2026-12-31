@@ -2,94 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatAffineCohomologyBaseChangeMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.BaseChangeGlobalSectionsRingHom
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyPullback
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CohomologyBaseChange
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GlobalSectionsRingHomComposition
 public import Preliminaries.SitesAndSheaves.GlobalSections.CommRing
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The comparison map of Stacks 073K, part (2)
+# The flat base-change map on cohomology over affine bases
 
-For the cartesian square of **Stacks 073J**
+Consider the cartesian square of `BaseChangeDiagram`
 
 ```
 X' --g'--> X
- |         |
- f'        f
- v         v
+|          |
+f'         f
+|          |
 Y' --g-->  Y
 ```
 
-with `Y = Spec(A)` and `Y' = Spec(B)` affine and `g` flat, **Stacks 073K, part (2)** asserts
-that `H^i(X, 𝓕) ⊗_A B = H^i(X', 𝓕')`.  This file forms that comparison map.
-
-The two sides are modules over `B = Γ(Y', 𝒪_{Y'})`: the right hand side through `f'`, and the
-left hand side because it is the extension of scalars along `A = Γ(Y, 𝒪_Y) ⟶ B` of
-`H^i(X, 𝓕)` read over `A` through `f`.  The map itself is the pullback map on cohomology along
-`g'` of `AlgebraicGeometry.Space.cohomologyPullbackMap` — which is available because `g'` is
-flat and affine, both inherited from `g` across the square — read over `A` and then transposed
-across the adjunction between extension and restriction of scalars.  That transposition is
-exactly where the commuting square of global function rings
-`AlgebraicGeometry.Space.BaseChangeDiagram.globalSectionsRingHomSite_sq` enters: it is what
-identifies the `A`-module `H^i(X', 𝓕')` obtained through `g'` and `f` with the one obtained
-through `f'` and `g`.
+with `Y` and `Y'` affine and `g` flat, and write `A = Γ(Y, 𝒪_Y)`, `B = Γ(Y', 𝒪_{Y'})`.  This file
+defines the map `H^i(X, 𝓕) ⊗_A B ⟶ H^i(X', 𝓕')` of [Stacks, Tag 073K], part (2).
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologySource` and
-  `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyTarget`: the two sides
-  `H^i(X, 𝓕) ⊗_A B` and `H^i(X', 𝓕')` of part (2), as `Γ(Y', 𝒪_{Y'})`-modules.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeMap`: **the comparison
-  map of part (2)**, `H^i(X, 𝓕) ⊗_A B ⟶ H^i(X', 𝓕')`.
+* `BaseChangeDiagram.affineCohomologySource`, `BaseChangeDiagram.affineCohomologyTarget`: the two
+  sides, as `B`-modules.
+* `BaseChangeDiagram.affineCohomologyBaseChangeMap`: the map.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAffineHom_of_isAffineSpace`: a morphism of affine algebraic spaces
-  is an affine morphism.
-* `AlgebraicGeometry.Space.BaseChangeDiagram.isAffineHom_g'` and
-  `AlgebraicGeometry.Space.BaseChangeDiagram.isFlat_g'`: for affine `Y` and `Y'` and flat `g`,
-  the projection `g'` is affine and flat, which is what makes the pullback map on cohomology
-  along it exist.
-
-## Implementation notes
-
-*Why `Γ(Y, 𝒪_Y)` and not `A`.*  The coordinate ring of an affine algebraic space `Y` is its
-ring of global regular functions, so `A` and `B` of the source are
-`DCAG.Cohomology.SiteModules.GlobalSectionRing` of the structure sheaves of `Y` and `Y'`, and
-the ring map `A ⟶ B` is `AlgebraicGeometry.Space.globalSectionsRingHomSite` of `g`.  The
-affineness of `Y` and `Y'` is carried as the hypotheses it is in the source, and is used for
-exactly one thing: it is what makes `g`, and hence `g'`, an affine morphism, which is what the
-pullback map on cohomology of
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyPullback` requires.
-
-*Commutativity of the scalars.*  Extension of scalars is defined only between commutative
-rings, and `Γ(Y, 𝒪_Y) = RingCat.sectionsSubring _` is commutative only by a lemma, the sheaf of
-rings over which modules are taken being the structure sheaf with commutativity forgotten.
-`AlgebraicGeometry.RingedSite.globalSectionsCommRing` supplies it and is activated locally
-here; see the implementation notes of
-`Preliminaries.SitesAndSheaves.GlobalSections.CommRing` for why it is not a global instance.
-
-*The two restrictions of scalars.*  Both ways round the square give `H^i(X', 𝓕')` the structure
-of a `Γ(Y, 𝒪_Y)`-module, and `ModuleCat.restrictScalarsComp'` identifies each
-with restriction along the composite ring map.  The two composites agree by
-`AlgebraicGeometry.Space.BaseChangeDiagram.globalSectionsRingHomSite_sq`, and that is the only
-place commutativity of the square of spaces is used.
+* `isAffineHom_of_isAffineSpace`: a morphism of affine algebraic spaces is affine.
+* `BaseChangeDiagram.isAffineHom_g'`, `BaseChangeDiagram.isFlat_g'`: `g'` is affine and flat.
+* `BaseChangeDiagram.globalSectionsRingHomSite_sq`: the two ring maps `A ⟶ Γ(X', 𝒪_{X'})` agree.
 
 ## References
 
-* [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 073J](https://stacks.math.columbia.edu/tag/073J)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
-* [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
-* [Stacks Project, Tag 03WI](https://stacks.math.columbia.edu/tag/03WI)
-* [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03MO, 03WF, 03WI, 0732, 073J, 073K
 -/
 
 @[expose] public section
@@ -109,11 +65,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A morphism of affine algebraic spaces is an affine morphism.**  Both source and target
-are isomorphic to presheaves represented by affine objects of the site, the morphism between
-those is represented by a morphism of the site by full faithfulness of the Yoneda embedding,
-and a morphism of affine objects of the site is affine by
-`AlgebraicGeometry.Space.isAffineHom_yoneda_map`. -/
+/-- A morphism of affine algebraic spaces is an affine morphism. -/
 theorem isAffineHom_of_isAffineSpace {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (hX : IsAffineSpace B S hS X) (hY : IsAffineSpace B S hS Y) :
     IsAffineHom B S hS f := by
@@ -138,22 +90,24 @@ namespace BaseChangeDiagram
 
 variable (D : BaseChangeDiagram B S hS)
 
-/-- **The projection `g' : X' ⟶ X` of the square is an affine morphism** when the two bases are
-affine.  A morphism of affine algebraic spaces is affine, and affineness of a morphism is
-stable under base change (**Stacks 03WI**). -/
+/-- For affine `Y` and `Y'` the projection `g' : X' ⟶ X` is an affine morphism. -/
 theorem isAffineHom_g' (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) :
     IsAffineHom B S hS D.g'.hom :=
   isAffineHom_hom_of_isPullback D.isPullback.flip
     (isAffineHom_of_isAffineSpace B S hS D.g.hom hY' hY)
 
-/-- **The projection `g' : X' ⟶ X` of the square is flat** when `g` is.  This is **Stacks
-03MO**, flatness being stable under base change. -/
+/-- For flat `g` the projection `g' : X' ⟶ X` is flat. -/
 theorem isFlat_g' (hg : IsFlat B S hS D.g.hom) : IsFlat B S hS D.g'.hom :=
   (isFlat_isStableUnderBaseChange B S hS).of_isPullback D.isPullback.flip hg
 
-/-- The ring map `A = Γ(Y, 𝒪_Y) ⟶ Γ(X', 𝒪_{X'})` obtained by going along the top of the square
-and then down: it is also the one obtained by going down and then along the bottom, by
-`AlgebraicGeometry.Space.BaseChangeDiagram.globalSectionsRingHomSite_sq`. -/
+/-- The ring maps `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X) ⟶ Γ(X', 𝒪_{X'})` and `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'}) ⟶ Γ(X',
+𝒪_{X'})` agree. -/
+theorem globalSectionsRingHomSite_sq :
+    (globalSectionsRingHomSite B S hS D.g').comp (globalSectionsRingHomSite B S hS D.f) =
+      (globalSectionsRingHomSite B S hS D.f').comp (globalSectionsRingHomSite B S hS D.g) :=
+  AlgebraicGeometry.Space.globalSectionsRingHomSite_sq B S hS D.g' D.f D.f' D.g D.isPullback.w
+
+/-- The ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X', 𝒪_{X'})` of the diagonal of the square. -/
 abbrev globalSectionsRingHomSiteDiag :
     RingCat.sectionsSubring
         (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O).obj →+*
@@ -161,10 +115,8 @@ abbrev globalSectionsRingHomSiteDiag :
         (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O).obj :=
   (globalSectionsRingHomSite B S hS D.g').comp (globalSectionsRingHomSite B S hS D.f)
 
-/-- Reading a `Γ(X', 𝒪_{X'})`-module over `A = Γ(Y, 𝒪_Y)` through the top-then-down route of the
-square is reading it over `A` through the down-then-bottom route.  This is
-`AlgebraicGeometry.Space.BaseChangeDiagram.globalSectionsRingHomSite_sq` turned into an
-isomorphism of restriction-of-scalars functors. -/
+/-- Restriction of scalars from `Γ(X', 𝒪_{X'})` to `Γ(Y, 𝒪_Y)` through `Γ(X, 𝒪_X)` is that through
+`Γ(Y', 𝒪_{Y'})`. -/
 def restrictScalarsSquareIso :
     globalSectionsRestrictScalars B S hS D.g' ⋙ globalSectionsRestrictScalars B S hS D.f ≅
       globalSectionsRestrictScalars B S hS D.f' ⋙ globalSectionsRestrictScalars B S hS D.g :=
@@ -174,8 +126,7 @@ def restrictScalarsSquareIso :
       (globalSectionsRingHomSite B S hS D.f') D.globalSectionsRingHomSiteDiag
       D.globalSectionsRingHomSite_sq
 
-/-- `H^i(X, 𝓕)` read as an `A = Γ(Y, 𝒪_Y)`-module through `f`.  This is the left hand side of
-**Stacks 073K**, part (2) before extension of scalars. -/
+/-- The cohomology `H^i(X, 𝓕)` as a module over `A = Γ(Y, 𝒪_Y)`. -/
 abbrev affineCohomologyOverBase (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
     ModuleCat.{u + 1} (RingCat.sectionsSubring
@@ -185,9 +136,7 @@ abbrev affineCohomologyOverBase (i : ℕ) :
     (((globalSectionsFunctor.{u + 1, u, u, u}
       (ringSheaf (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).rightDerived i).obj D.F)
 
-/-- **The left hand side of Stacks 073K, part (2)**: `H^i(X, 𝓕) ⊗_A B`, the extension of
-scalars along `A = Γ(Y, 𝒪_Y) ⟶ B = Γ(Y', 𝒪_{Y'})` of the cohomology of `𝓕` read as an
-`A`-module through `f`. -/
+/-- The `B`-module `H^i(X, 𝓕) ⊗_A B`, for `A = Γ(Y, 𝒪_Y)` and `B = Γ(Y', 𝒪_{Y'})`. -/
 abbrev affineCohomologySource (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
     ModuleCat.{u + 1} (RingCat.sectionsSubring
@@ -196,8 +145,7 @@ abbrev affineCohomologySource (i : ℕ) :
   (ModuleCat.extendScalars.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS D.g)).obj (D.affineCohomologyOverBase i)
 
-/-- **The right hand side of Stacks 073K, part (2)**: `H^i(X', 𝓕')` read as a
-`B = Γ(Y', 𝒪_{Y'})`-module through `f'`. -/
+/-- The cohomology `H^i(X', 𝓕')` as a module over `B = Γ(Y', 𝒪_{Y'})`. -/
 abbrev affineCohomologyTarget (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
     ModuleCat.{u + 1} (RingCat.sectionsSubring
@@ -208,12 +156,8 @@ abbrev affineCohomologyTarget (i : ℕ) :
       (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).obj
       D.pulledBack)
 
-/-- The pullback map on cohomology along `g'`, read as a map of `A = Γ(Y, 𝒪_Y)`-modules and
-then across the square: `H^i(X, 𝓕) ⟶ H^i(X', 𝓕')` over `A`, the right hand side read through
-`f'` and `g`.
-
-This is the transpose of the comparison map of **Stacks 073K**, part (2) across the adjunction
-between extension and restriction of scalars along `A ⟶ B`. -/
+/-- The pullback map `H^i(X, 𝓕) ⟶ H^i(X', 𝓕')` along `g'`, over `A = Γ(Y, 𝒪_Y)`, with `H^i(X', 𝓕')`
+an `A`-module through `Γ(Y', 𝒪_{Y'})`. -/
 def affineCohomologyPullbackOverBase (hg : IsFlat B S hS D.g.hom)
     (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
@@ -232,16 +176,8 @@ def affineCohomologyPullbackOverBase (hg : IsFlat B S hS D.g.hom)
         (ringSheaf (smallEtaleRingedSite B S hS D.X'.1 D.X'.2).O)).rightDerived i).obj
         D.pulledBack))
 
-/-- **The comparison map of Stacks 073K, part (2)**: the canonical
-`B = Γ(Y', 𝒪_{Y'})`-linear map `H^i(X, 𝓕) ⊗_A B ⟶ H^i(X', 𝓕')` for a cartesian square of
-algebraic spaces with affine bases and flat `g`.
-
-It is the transpose, across the adjunction between extension and restriction of scalars along
-`A ⟶ B`, of the pullback map on cohomology along `g'`; see
-`AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeMap_adjoint`.
-
-This map is an isomorphism:
-`AlgebraicGeometry.Space.BaseChangeDiagram.isIso_affineCohomologyBaseChangeMap`. -/
+/-- The base-change map `H^i(X, 𝓕) ⊗_A B ⟶ H^i(X', 𝓕')` over `B = Γ(Y', 𝒪_{Y'})`, with `A = Γ(Y,
+𝒪_Y)`, for a flat `g` and affine `Y` and `Y'`. -/
 def affineCohomologyBaseChangeMap (hg : IsFlat B S hS D.g.hom)
     (hY : IsAffineSpace B S hS D.Y.1) (hY' : IsAffineSpace B S hS D.Y'.1) (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2

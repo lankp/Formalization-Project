@@ -2,81 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleLocalRingEtaleInvariance.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleNeighborhood
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcomp
-public import Mathlib.CategoryTheory.Filtered.Final
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The étale local ring is unchanged by an étale morphism
-
-Let `φ : Y ⟶ X` be an étale morphism of algebraic spaces over `S` and let `ȳ` be a geometric
-point of `Y`, with image `x̄ = φ ∘ ȳ`.  The étale local ring of `Y` at `ȳ` is canonically
-isomorphic to the étale local ring of `X` at `x̄`.  Specialized to the structure morphism of an
-étale scheme chart this is the first equality of Stacks 04KF: for an étale neighbourhood
-`(U, ū)` of `x̄` with `U` a scheme, `𝒪_{U, ū} = 𝒪_{X, x̄}`.
-
-The comparison is a cofinality statement.  The étale local ring at a geometric point is a
-colimit over the small étale neighbourhoods of that point, and postcomposition with `φ` is a
-functor from the neighbourhoods of `ȳ` to those of `x̄` along which the two diagrams of
-sections agree *on the nose*, because postcomposition leaves the underlying object of the big
-fppf site — hence the ring of global regular functions — unchanged.  So the only thing to
-prove is that the postcomposition functor is initial, and then the colimit comparison of
-`CategoryTheory.Functor.Final.colimitIso` is an isomorphism.
+# The étale local ring under an étale morphism
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.EtaleNeighborhood.postcomp` and
-  `AlgebraicGeometry.Space.SmallEtaleNeighborhood.postcomp` are postcomposition with `φ` on
-  the general étale neighbourhoods of Stacks 04JV and on the small étale neighbourhoods of
-  Stacks 04JY.
+* `AlgebraicGeometry.Space.EtaleNeighborhood.postcomp`: Composition with an étale morphism `Y ⟶ X`,
+  from the étale neighbourhoods of a point of `Y` to those of its image.
+* `AlgebraicGeometry.Space.EtaleNeighborhood.ofSource`: the source of an étale morphism, as an étale
+  neighbourhood of the image of a point.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.postcomp`: Composition with an étale morphism `Y ⟶
+  X`, from the étale neighbourhoods of a point of `Y` to those of its image.
+* `AlgebraicGeometry.Space.etaleLocalRingIsoOfIsEtale`: an étale morphism induces an isomorphism of
+  étale local rings.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.EtaleNeighborhood.initial_ofSmallEtale`: the comparison from the
-  small étale neighbourhoods to all étale neighbourhoods is initial.
-* `AlgebraicGeometry.Space.EtaleNeighborhood.initial_postcomp` and
-  `AlgebraicGeometry.Space.SmallEtaleNeighborhood.initial_postcomp`: postcomposition with an
-  étale morphism is initial on étale neighbourhoods, and on small étale neighbourhoods.
-* `AlgebraicGeometry.Space.etaleLocalRingIsoOfIsEtale`: the étale local ring is unchanged by
-  an étale morphism of algebraic spaces.
-
-## Implementation notes
-
-Initiality is proved for the *general* étale neighbourhoods first and transported to the small
-ones, rather than the other way round.  The general neighbourhoods are closed under the two
-constructions the criterion
-`CategoryTheory.Functor.initial_of_exists_of_isCofiltered` asks for — a neighbourhood of `x̄`
-with a map to a given one and to `Y`, and a refinement equalizing two maps — because
-cofilteredness of the general neighbourhoods
-(`AlgebraicGeometry.Space.EtaleNeighborhood.instIsCofiltered`) produces both, and Stacks 03FV
-(`AlgebraicGeometry.Space.isEtale_of_isEtale_over`) turns the resulting map to `Y` into an
-étale structure morphism, which is exactly what makes the result a neighbourhood of `ȳ`.  No
-fibre product is constructed by hand here.
-
-Transporting to the small neighbourhoods uses that
-`AlgebraicGeometry.Space.EtaleNeighborhood.ofSmallEtale` is fully faithful and initial, that
-the square of the two postcomposition functors with the two comparisons *commutes strictly*,
-and `CategoryTheory.Functor.initial_of_comp_full_faithful`.  Strict commutativity holds
-because `AlgebraicGeometry.Space.smallEtalePostcomp` changes nothing but the structure arrow
-of a chart, and the comparison to general neighbourhoods changes nothing at all.
-
-The same strictness is what makes the diagrams of sections literally equal, so no
-`CategoryTheory.eqToHom` enters the colimit comparison beyond the single
-`CategoryTheory.eqToIso` identifying `φ ∘ ū` with the given geometric point in the chart
-statement; there the two geometric points differ only in their section, and they agree by the
-compatibility `point_comp` carried by the neighbourhood.
+* `AlgebraicGeometry.Space.EtaleNeighborhood.initial_postcomp`: Composition with an étale morphism
+  is initial on étale neighbourhoods.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.postcomp_comp_ofSmallEtale`: Composition with an
+  étale morphism is the same on étale neighbourhoods by charts and on all.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.initial_postcomp`: Composition with an étale
+  morphism is initial on étale neighbourhoods.
+* `AlgebraicGeometry.Space.SmallEtaleNeighborhood.postcomp_op_comp_sections`: Composition with an
+  étale morphism preserves the sections of the structure sheaf.
 
 ## References
 
-* [Stacks Project, Tag 04KF](https://stacks.math.columbia.edu/tag/04KF)
 * [Stacks Project, Tag 04JV](https://stacks.math.columbia.edu/tag/04JV)
-* [Stacks Project, Tag 04JY](https://stacks.math.columbia.edu/tag/04JY)
-* [Stacks Project, Tag 03FV](https://stacks.math.columbia.edu/tag/03FV)
-* [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
+* [Stacks Project, Tag 04KF](https://stacks.math.columbia.edu/tag/04KF)
 -/
 
 @[expose] public section
@@ -91,25 +56,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The small étale neighbourhoods are initial among all étale neighbourhoods -/
 
-/-- The comparison from the small étale neighbourhoods of a geometric point to all its étale
-neighbourhoods is initial: it is fully faithful into a cofiltered category every object of
-which is refined by one in its image, which is Stacks 04JW. -/
-theorem EtaleNeighborhood.initial_ofSmallEtale
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
-    (x : GeometricPoint B S hS F) :
-    (EtaleNeighborhood.ofSmallEtale hF x).Initial :=
-  Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful
-    (EtaleNeighborhood.ofSmallEtale hF x)
-    (fun U => by
-      obtain ⟨V, hV⟩ := EtaleNeighborhood.exists_smallEtaleNeighborhood_refinement U
-      exact ⟨V, hV⟩)
-
 /-! ### Postcomposition on the general étale neighbourhoods -/
 
-/-- Postcomposition with an étale morphism `φ : Y ⟶ X` of algebraic spaces over `S`, as a
-functor from the étale neighbourhoods of a geometric point `ȳ` of `Y` to the étale
-neighbourhoods of its image in `X`.  Only the structure morphism to the base changes: the
-neighbourhood, and the lift of the geometric point to it, are unchanged. -/
+/-- Composition with an étale morphism `Y ⟶ X`, from the étale neighbourhoods of a point of `Y` to
+those of its image. -/
 def EtaleNeighborhood.postcomp
     {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hX : IsAlgebraicSpace B S hS X) (φ : Y ⟶ X) (hφ : IsEtale B S hS φ)
@@ -130,9 +80,7 @@ def EtaleNeighborhood.postcomp
   map_id _ := EtaleNeighborhood.Hom.ext rfl
   map_comp _ _ := EtaleNeighborhood.Hom.ext rfl
 
-/-- The source of an étale morphism `φ : Y ⟶ X` of algebraic spaces over `S`, read as an étale
-neighbourhood of the image in `X` of a geometric point of `Y`.  It is the terminal object of
-the étale neighbourhoods of that geometric point *in* `Y`, pushed to `X`. -/
+/-- The source of an étale morphism, as an étale neighbourhood of the image of a point. -/
 def EtaleNeighborhood.ofSource
     {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hX : IsAlgebraicSpace B S hS X) (φ : Y ⟶ X) (hφ : IsEtale B S hS φ)
@@ -145,8 +93,8 @@ def EtaleNeighborhood.ofSource
   point := y.val.value
   point_comp := rfl
 
-/-- A neighbourhood of the image of `ȳ` in `X` with a map `g` to `Y` compatible with the
-structure morphisms and with the lifts is a neighbourhood of `ȳ`, by Stacks 03FV. -/
+/-- An étale neighbourhood of the image with a morphism to `Y` over `X`, as an étale neighbourhood
+of the point of `Y`. -/
 private def EtaleNeighborhood.ofHomToSource
     {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hX : IsAlgebraicSpace B S hS X) (φ : Y ⟶ X) (hφ : IsEtale B S hS φ)
@@ -162,19 +110,13 @@ private def EtaleNeighborhood.ofHomToSource
   point := W.point
   point_comp := hp
 
-/-- Postcomposition with an étale morphism is initial on étale neighbourhoods.
-
-Given a neighbourhood `M` of the image point, cofilteredness of the étale neighbourhoods of
-that point gives a common refinement `W` of `M` and of `Y` itself; the map `W ⟶ Y` is étale by
-Stacks 03FV, so `W` is a neighbourhood of `ȳ` whose image maps to `M`.  Two maps out of the
-image of a neighbourhood are equalized the same way, by the refinement that cofilteredness
-produces for them. -/
+/-- Composition with an étale morphism is initial on étale neighbourhoods. -/
 theorem EtaleNeighborhood.initial_postcomp
     {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hX : IsAlgebraicSpace B S hS X) (φ : Y ⟶ X) (hφ : IsEtale B S hS φ)
     (y : GeometricPoint B S hS Y) :
     (EtaleNeighborhood.postcomp B S hS hY hX φ hφ y).Initial := by
-  refine Functor.initial_of_exists_of_isCofiltered _ (fun M => ?_) (fun {_ A} s s' => ?_)
+  refine Functor.initial_of_exists_of_isCofiltered _ (fun M ↦ ?_) (fun {_ A} s s' ↦ ?_)
   · obtain ⟨W, a, b, -⟩ :=
       IsCofilteredOrEmpty.cone_objs M (EtaleNeighborhood.ofSource B S hS hY hX φ hφ y)
     exact ⟨EtaleNeighborhood.ofHomToSource B S hS hY hX φ hφ y W b.hom b.over b.point_comp,
@@ -195,11 +137,7 @@ theorem EtaleNeighborhood.initial_postcomp
 
 /-! ### Postcomposition on the small étale neighbourhoods -/
 
-/-- Postcomposition with an étale morphism `φ : Y ⟶ X` of algebraic spaces over `S`, as a
-functor from the small étale neighbourhoods of a geometric point `ȳ` of `Y` to the small étale
-neighbourhoods of its image in `X`.  On charts it is
-`AlgebraicGeometry.Space.smallEtalePostcomp`, and the lift of the geometric point is
-unchanged. -/
+/-- Composition with an étale morphism, on the étale neighbourhoods by charts. -/
 def SmallEtaleNeighborhood.postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     SmallEtaleNeighborhood y ⥤ SmallEtaleNeighborhood (geometricPointMap φ.hom y) where
@@ -216,9 +154,7 @@ def SmallEtaleNeighborhood.postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X
   map_comp f g := SmallEtaleNeighborhood.Hom.ext
     ((smallEtalePostcomp B S hS φ hφ).map_comp f.hom g.hom)
 
-/-- The square of the two postcomposition functors and the two comparisons with the general
-étale neighbourhoods commutes strictly: postcomposition changes nothing but the structure
-arrow of a chart, and the comparison changes nothing at all. -/
+/-- Composition with an étale morphism is the same on étale neighbourhoods by charts and on all. -/
 theorem SmallEtaleNeighborhood.postcomp_comp_ofSmallEtale {Y X : AlgebraicSpaces B S hS}
     (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     SmallEtaleNeighborhood.postcomp B S hS φ hφ y ⋙
@@ -227,14 +163,10 @@ theorem SmallEtaleNeighborhood.postcomp_comp_ofSmallEtale {Y X : AlgebraicSpaces
         EtaleNeighborhood.postcomp B S hS Y.2 X.2 φ.hom hφ y :=
   rfl
 
-/-- Postcomposition with an étale morphism is initial on small étale neighbourhoods: it is so
-after composing with the fully faithful comparison to the general étale neighbourhoods, by
-`AlgebraicGeometry.Space.EtaleNeighborhood.initial_postcomp` and
-`AlgebraicGeometry.Space.EtaleNeighborhood.initial_ofSmallEtale`. -/
+/-- Composition with an étale morphism is initial on étale neighbourhoods by charts. -/
 theorem SmallEtaleNeighborhood.initial_postcomp {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).Initial := by
-  have h₁ := EtaleNeighborhood.initial_ofSmallEtale B S hS Y.2 y
   have h₂ := EtaleNeighborhood.initial_postcomp B S hS Y.2 X.2 φ.hom hφ y
   have h₃ : (SmallEtaleNeighborhood.postcomp B S hS φ hφ y ⋙
       EtaleNeighborhood.ofSmallEtale X.2 (geometricPointMap φ.hom y)).Initial := by
@@ -245,8 +177,7 @@ theorem SmallEtaleNeighborhood.initial_postcomp {Y X : AlgebraicSpaces B S hS} (
 
 /-! ### The étale local ring is unchanged -/
 
-/-- Postcomposition carries the diagram of sections of the structure presheaf of `X` to the
-diagram of sections of the structure presheaf of `Y`, on the nose. -/
+/-- Composition with an étale morphism preserves the sections of the structure sheaf. -/
 theorem SmallEtaleNeighborhood.postcomp_op_comp_sections {Y X : AlgebraicSpaces B S hS}
     (φ : Y ⟶ X) (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     (SmallEtaleNeighborhood.postcomp B S hS φ hφ y).op ⋙
@@ -255,12 +186,7 @@ theorem SmallEtaleNeighborhood.postcomp_op_comp_sections {Y X : AlgebraicSpaces 
       SmallEtaleNeighborhood.sections (x := y) (liftedStructurePresheaf B S hS Y.1) :=
   rfl
 
-/-- The étale local ring of an algebraic space at a geometric point is unchanged by an étale
-morphism: the stalk of the structure sheaf of `Y` at `ȳ` is the stalk of the structure sheaf of
-`X` at the image of `ȳ`.
-
-This is the first equality of Stacks 04KF, before the restriction to scheme charts; it is also
-the remark opening the proof of Stacks 08IQ. -/
+/-- An étale morphism induces an isomorphism of étale local rings. -/
 noncomputable def etaleLocalRingIsoOfIsEtale {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     etaleLocalRing B S hS Y.1 y ≅

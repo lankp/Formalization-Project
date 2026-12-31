@@ -5,13 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ConormalAlgebraFunctorial
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.KernelIdealSheaf
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.ScalarMultiplication
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.BaseIdeal.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AdicFiniteAlgebraization.ClosedImmersionBaseChangeIdentification
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionBaseChangeIdealQuotient
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionFactorization
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPointsInjective
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationCancellation
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.KernelIdealVanishing
@@ -62,8 +63,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V W : AlgebraicSpaces B S hS}
   {U : BigFppfOver B S hS}
@@ -223,7 +222,8 @@ theorem range_ptsMap_specQuotientHom (J : Ideal Γ((toScheme B S hS).obj U, ⊤)
       PrimeSpectrum.zeroLocus (I : Set Γ((toScheme B S hS).obj U, ⊤))) Ideal.mk_ker
   have h (p) : e.hom (schemePointsHomeomorph B S hS U (ptsMap (specQuotientHom J) p)) =
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J)) (schemePointsHomeomorph B S hS _ p) :=
-    (congrArg e.hom (pointsToScheme_pointsMap B S hS (specQuotientSiteHom B S hS U J) p)).trans
+    (congrArg e.hom
+      (pointsToScheme_pointsMap_yoneda B S hS (specQuotientSiteHom B S hS U J) p)).trans
       (Scheme.inv_hom_apply e _)
   ext x
   change _ ↔ e.hom (schemePointsHomeomorph B S hS U x) ∈ PrimeSpectrum.zeroLocus _

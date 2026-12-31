@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationStrongSplitting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Birational.DenseOpenIso
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EtaleLocalizationSplittingExistence
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.FunctorialitySourceTargetCartesian
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
@@ -493,7 +495,7 @@ subfunctor is an open subspace because `Z_univ ⟶ R'` is an open immersion of a
 spaces. -/
 theorem isOpenSubspace_range_toRestriction (F : FinitePartUniversalOpen G) :
     IsOpenSubspace C S hS (Subfunctor.range F.toRestriction.hom) :=
-  isOpenSubspace_range_of_isAlgebraicSpace C S hS F.arrows.property _
+  isOpenSubspace_subfunctorRange C S hS F.arrows.property
     F.isOpenImmersion_toRestriction
 
 /-- Evaluating a commuting triangle `f ≫ g = h` of presheaves at a section. -/

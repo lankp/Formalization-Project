@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/InvertibleObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,21 +14,26 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Invertible objects of a monoidal category
 
-An object `X` of a monoidal category `C` is invertible when there is an object `X'` with
-`X ⊗ X' ≅ 𝟙_ C` and `X' ⊗ X ≅ 𝟙_ C`. This holds exactly when `tensorLeft X` is an equivalence
-of categories, and exactly when `tensorRight X` is.
+An object `X` is invertible if there is an object `X'` with `X ⊗ X' ≅ 𝟙_ C` and `X' ⊗ X ≅ 𝟙_ C`.
+Equivalently, `tensorLeft X` or `tensorRight X` is an equivalence.
 
 ## Main definitions
 
-* `CategoryTheory.MonoidalCategory.HasInverse`: a two-sided tensor inverse of an object.
-* `CategoryTheory.MonoidalCategory.IsInvertible`: an object admitting a two-sided tensor inverse.
+* `CategoryTheory.MonoidalCategory.HasInverse`: an inverse of an object
+* `CategoryTheory.MonoidalCategory.IsInvertible`: the object has an inverse
+* `CategoryTheory.MonoidalCategory.hasInverseOfTensorLeftIsEquivalence`: the inverse of `X` if
+  `tensorLeft X` is an equivalence
+* `CategoryTheory.MonoidalCategory.hasInverseOfIso`: the inverse of an object that is isomorphic to
+  an object with an inverse
 
 ## Main results
 
-* `CategoryTheory.MonoidalCategory.HasInverse.inv_iso`: a two-sided tensor inverse is unique up
-  to isomorphism.
-* `CategoryTheory.MonoidalCategory.invertible_tfae`: `X` is invertible if and only if
-  `tensorLeft X` is an equivalence, if and only if `tensorRight X` is.
+* `CategoryTheory.MonoidalCategory.isInvertible_of_iso`: an object that is isomorphic to an
+  invertible object is invertible
+
+## References
+
+* [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 -/
 
 @[expose] public section
@@ -49,8 +55,7 @@ structure HasInverse (X : C) where
   /-- The isomorphism `inv ⊗ X ≅ 𝟙_ C`. -/
   isoRight : inv ⊗ X ≅ 𝟙_ C
 
-/-- An object `X` of a monoidal category is *invertible* if it admits a two-sided tensor
-inverse, i.e. an object `X'` with `X ⊗ X' ≅ 𝟙_ C` and `X' ⊗ X ≅ 𝟙_ C`. -/
+/-- An object of a monoidal category is *invertible* if it has a two-sided tensor inverse. -/
 @[stacks 0FFN]
 def IsInvertible (X : C) : Prop := Nonempty (HasInverse X)
 
@@ -58,7 +63,7 @@ namespace HasInverse
 
 /-- Two two-sided tensor inverses `X'` and `X''` of `X` are isomorphic, via
 `X' ≅ X' ⊗ 𝟙_ C ≅ X' ⊗ (X ⊗ X'') ≅ (X' ⊗ X) ⊗ X'' ≅ 𝟙_ C ⊗ X'' ≅ X''`. -/
-noncomputable def inv_iso {X : C} (h₁ h₂ : HasInverse X) : h₁.inv ≅ h₂.inv :=
+noncomputable def invIso {X : C} (h₁ h₂ : HasInverse X) : h₁.inv ≅ h₂.inv :=
   (ρ_ h₁.inv).symm ≪≫ tensorIso (Iso.refl h₁.inv) h₂.isoLeft.symm ≪≫
     (α_ h₁.inv X h₂.inv).symm ≪≫ tensorIso h₁.isoRight (Iso.refl h₂.inv) ≪≫ λ_ h₂.inv
 
@@ -88,7 +93,7 @@ end HasInverse
 
 /-- If `tensorLeft X` is an equivalence, then an essential preimage of `𝟙_ C` is a
 two-sided tensor inverse of `X`. -/
-noncomputable def hasInverse_of_tensorLeft_isEquivalence {X : C}
+noncomputable def hasInverseOfTensorLeftIsEquivalence {X : C}
     [(tensorLeft X).IsEquivalence] : HasInverse X :=
   let X' : C := (tensorLeft X).objPreimage (𝟙_ C)
   let isoLeft : X ⊗ X' ≅ 𝟙_ C := (tensorLeft X).objObjPreimageIso (𝟙_ C)
@@ -102,7 +107,7 @@ noncomputable def hasInverse_of_tensorLeft_isEquivalence {X : C}
 
 /-- If `tensorRight X` is an equivalence, then an essential preimage of `𝟙_ C` is a
 two-sided tensor inverse of `X`. -/
-noncomputable def hasInverse_of_tensorRight_isEquivalence {X : C}
+noncomputable def hasInverseOfTensorRightIsEquivalence {X : C}
     [(tensorRight X).IsEquivalence] : HasInverse X :=
   let X' : C := (tensorRight X).objPreimage (𝟙_ C)
   let isoRight : X' ⊗ X ≅ 𝟙_ C := (tensorRight X).objObjPreimageIso (𝟙_ C)
@@ -123,10 +128,20 @@ theorem invertible_tfae (X : C) :
     [ (tensorLeft X).IsEquivalence,
       (tensorRight X).IsEquivalence,
       IsInvertible X ].TFAE := by
-  tfae_have 1 → 3 := fun _ => ⟨hasInverse_of_tensorLeft_isEquivalence⟩
-  tfae_have 2 → 3 := fun _ => ⟨hasInverse_of_tensorRight_isEquivalence⟩
+  tfae_have 1 → 3 := fun _ => ⟨hasInverseOfTensorLeftIsEquivalence⟩
+  tfae_have 2 → 3 := fun _ => ⟨hasInverseOfTensorRightIsEquivalence⟩
   tfae_have 3 → 1 := fun ⟨h⟩ => h.tensorLeftEquivalence.isEquivalence_functor
   tfae_have 3 → 2 := fun ⟨h⟩ => h.tensorRightEquivalence.isEquivalence_functor
   tfae_finish
+
+/-- If `X ≅ X'`, then an inverse of `X` is an inverse of `X'`. -/
+def hasInverseOfIso {X X' : C} (e : X ≅ X') (h : HasInverse X) : HasInverse X' where
+  inv := h.inv
+  isoLeft := whiskerRightIso e.symm h.inv ≪≫ h.isoLeft
+  isoRight := whiskerLeftIso h.inv e.symm ≪≫ h.isoRight
+
+/-- An object that is isomorphic to an invertible object is invertible. -/
+theorem isInvertible_of_iso {X X' : C} (e : X ≅ X') (h : IsInvertible X) : IsInvertible X' :=
+  Nonempty.elim h fun hX ↦ ⟨hasInverseOfIso e hX⟩
 
 end CategoryTheory.MonoidalCategory

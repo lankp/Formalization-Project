@@ -2,66 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.Ring.Basic
 public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.Algebra.Ring.Subring.Basic
-public import Mathlib.CategoryTheory.Filtered.Basic
-public import Mathlib.CategoryTheory.Limits.HasLimits
-public import Mathlib.RingTheory.TensorProduct.Basic
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Finitely presented modules over a filtered colimit of rings
 
-Let `G : K ⥤ CommRingCat` be a filtered diagram of commutative rings with a colimit cocone
-`d`.  This file proves that every finitely presented `d.pt`-module is the base change of a
-finitely presented `G.obj k`-module for some `k`.
+A finitely presented module over a filtered colimit of commutative rings is the extension of scalars
+of a finitely presented module at some stage.
 
 ## Main definitions
 
-* `DCAG.RingFilteredColimits.img`: the image of a leg of a cocone of commutative rings, as
-  a subring of the apex.
-* `DCAG.ModuleDescent.relA` and `DCAG.ModuleDescent.relB`: a finite family of relations
-  `w₀ : Fin m → (Fin n → A)` spans a submodule of `Fin n → A`, and its image spans a submodule
-  of `Fin n → B`.
-* `DCAG.ModuleDescent.descentEquiv`: the resulting comparison
-  `B ⊗[A] ((Fin n → A) ⧸ relA w₀) ≃ₗ[B] (Fin n → B) ⧸ relB B w₀`.
+* `DCAG.ModuleDescent.descentEquiv`: `B ⊗[A] ((Fin n → A) ⧸ relA w₀) ≃ₗ[B] (Fin n → B) ⧸ relB B w₀`
+  for a finite family `w₀` of relations.
 
 ## Main results
 
-* `DCAG.RingFilteredColimits.exists_forall_mem_img`: finitely many elements of the colimit
-  all come from a single stage.
-* `DCAG.ModuleDescent.exists_extendScalars_iso_of_isColimit`: a finitely presented module over a
-  filtered colimit of rings is the extension of scalars of a finitely presented module at
-  some stage.
-
-## Implementation notes
-
-No statement here is about a *constructed* colimit, so the index category need not be small:
-its objects and morphisms live in universes unrelated to the universe of the rings.  For such a
-shape `K` Mathlib records neither `HasColimitsOfShape K CommRingCat.{u}` nor
-`PreservesColimitsOfShape K (forget CommRingCat.{u})`.
-
-Consequently joint surjectivity is proved through the universal property rather than through a
-description of the underlying set of the colimit: the legs corestrict to the supremum of their
-images, which is a second cocone, so the universal property retracts the inclusion of that
-supremum.  Filteredness makes the images directed, and `Subring.mem_iSup_of_directed` turns the
-supremum back into the union.
-
-The comparison `descentEquiv` is built by hand from the two maps `theta` and `psibar` rather
-than from `TensorProduct.lTensor.equiv`, because the latter is only linear over the base ring
-`A` while the statement needs an isomorphism of `B`-modules.  Both composites are checked on
-the generators `Pi.single k 1`, the only computation being
-`psi_algebraMap`: the image under `psi` of a tuple of elements of `A` is `1 ⊗ₜ` its class.
-
-## References
-
-* [Stacks Project, Tag 05N7](https://stacks.math.columbia.edu/tag/05N7)
+* `DCAG.RingFilteredColimits.exists_forall_mem_img`: finitely many elements of the colimit come from
+  a single stage.
+* `DCAG.ModuleDescent.exists_extendScalars_iso_of_isColimit`: the descent of a finitely presented
+  module.
 -/
 
 @[expose] public section
@@ -111,7 +78,7 @@ def coconeRange (d : Cocone G) : Cocone G where
   pt := CommRingCat.of (⨆ k, img d k : Subring d.pt)
   ι :=
     { app := legRange d
-      naturality := fun _ _ f => by simpa using legRange_naturality d f }
+      naturality := fun _ _ f ↦ by simpa using legRange_naturality d f }
 
 /-- The inclusion of the supremum of the images of the legs of `d` into the apex of `d`. -/
 def inclRange (d : Cocone G) : (coconeRange d).pt ⟶ d.pt :=
@@ -121,9 +88,9 @@ def inclRange (d : Cocone G) : (coconeRange d).pt ⟶ d.pt :=
 lemma iSup_img_eq_top {d : Cocone G} (hd : IsColimit d) :
     (⨆ k, img d k) = (⊤ : Subring d.pt) := by
   have key : hd.desc (coconeRange d) ≫ inclRange d = CategoryStruct.id d.pt := by
-    refine hd.hom_ext fun k => ?_
+    refine hd.hom_ext fun k ↦ ?_
     rw [← Category.assoc, hd.fac, Category.comp_id]
-    rfl
+    aesop
   rw [eq_top_iff]
   intro x _
   have h := ConcreteCategory.congr_hom key x
@@ -132,8 +99,8 @@ lemma iSup_img_eq_top {d : Cocone G} (hd : IsColimit d) :
 
 variable [IsFiltered K]
 
-/-- Over a filtered index category, the images of the legs of a cocone form a directed family
-of subrings. -/
+/-- Over a filtered index category, the images of the legs of a cocone form a directed family of
+subrings. -/
 lemma directed_img (d : Cocone G) : Directed (· ≤ ·) (img d) := by
   intro k l
   refine ⟨IsFiltered.max k l, ?_, ?_⟩
@@ -155,11 +122,11 @@ lemma exists_forall_mem_img {κ : Type*} [Finite κ] {d : Cocone G} (hd : IsColi
     (x : κ → d.pt) : ∃ k : K, ∀ j, x j ∈ img d k := by
   classical
   have : Fintype κ := Fintype.ofFinite κ
-  choose kk hkk using fun j => exists_mem_img hd (x j)
+  choose kk hkk using fun j ↦ exists_mem_img hd (x j)
   obtain ⟨m, hm⟩ := IsFiltered.sup_objs_exists (Finset.image kk Finset.univ)
-  have f : ∀ j : κ, kk j ⟶ m := fun j =>
+  have f : ∀ j : κ, kk j ⟶ m := fun j ↦
     (hm (Finset.mem_image_of_mem kk (Finset.mem_univ j))).some
-  refine ⟨m, fun j => ?_⟩
+  refine ⟨m, fun j ↦ ?_⟩
   obtain ⟨y, hy⟩ := hkk j
   exact ⟨G.map (f j) y, by rw [app_map_apply, hy]⟩
 
@@ -177,7 +144,7 @@ def relA : Submodule A (Fin n → A) := Submodule.span A (Set.range w₀)
 
 /-- The submodule of `Fin n → B` spanned by the image of a finite family of relations. -/
 def relB : Submodule B (Fin n → B) :=
-  Submodule.span B (Set.range fun (j : Fin m) (k : Fin n) => algebraMap A B (w₀ j k))
+  Submodule.span B (Set.range fun (j : Fin m) (k : Fin n) ↦ algebraMap A B (w₀ j k))
 
 /-- The `B`-linear map `(Fin n → B) → B ⊗[A] ((Fin n → A) ⧸ relA w₀)` sending `b` to
 `∑ k, b k ⊗ₜ [Pi.single k 1]`. -/
@@ -196,13 +163,13 @@ lemma mkQ_eq_sum_single {R : Type*} [CommRing R] (p : Submodule R (Fin n → R))
 
 /-- `psi` sends the image in `Fin n → B` of a tuple `a : Fin n → A` to `1 ⊗ₜ [a]`. -/
 lemma psi_algebraMap (a : Fin n → A) :
-    psi B w₀ (fun k => algebraMap A B (a k)) = 1 ⊗ₜ[A] ((relA w₀).mkQ a) := by
+    psi B w₀ (fun k ↦ algebraMap A B (a k)) = 1 ⊗ₜ[A] ((relA w₀).mkQ a) := by
   change ∑ k, (algebraMap A B (a k)) ⊗ₜ[A]
     (Submodule.Quotient.mk (Pi.single k 1) : ((Fin n → A) ⧸ relA w₀)) = _
   rw [mkQ_eq_sum_single (relA w₀) a, TensorProduct.tmul_sum]
-  refine Finset.sum_congr rfl fun k _ => ?_
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [← TensorProduct.smul_tmul, Algebra.algebraMap_eq_smul_one]
-  rfl
+  simp
 
 /-- The `A`-linear map `(Fin n → A) ⧸ relA w₀ → (Fin n → B) ⧸ relB B w₀`. -/
 noncomputable def l0 : ((Fin n → A) ⧸ relA w₀) →ₗ[A] ((Fin n → B) ⧸ relB B w₀) := by
@@ -217,7 +184,7 @@ noncomputable def l0 : ((Fin n → A) ⧸ relA w₀) →ₗ[A] ((Fin n → B) �
 
 /-- `l0` sends the class of `a : Fin n → A` to the class of its image in `Fin n → B`. -/
 lemma l0_mkQ (a : Fin n → A) :
-    l0 B w₀ ((relA w₀).mkQ a) = (relB B w₀).mkQ (fun k => algebraMap A B (a k)) := rfl
+    l0 B w₀ ((relA w₀).mkQ a) = (relB B w₀).mkQ (fun k ↦ algebraMap A B (a k)) := rfl
 
 /-- The comparison map `B ⊗[A] ((Fin n → A) ⧸ relA w₀) → (Fin n → B) ⧸ relB B w₀`. -/
 noncomputable def theta : B ⊗[A] ((Fin n → A) ⧸ relA w₀) →ₗ[B] ((Fin n → B) ⧸ relB B w₀) :=
@@ -231,7 +198,7 @@ lemma relB_le_ker_psi : relB B w₀ ≤ LinearMap.ker (psi B w₀) := by
   have h0 : (relA w₀).mkQ (w₀ j) = 0 := by
     rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, relA]
     exact Submodule.subset_span ⟨j, rfl⟩
-  change psi B w₀ (fun k => algebraMap A B (w₀ j k)) = 0
+  change psi B w₀ (fun k ↦ algebraMap A B (w₀ j k)) = 0
   rw [psi_algebraMap B w₀ (w₀ j), h0, TensorProduct.tmul_zero]
 
 /-- The `B`-linear map `(Fin n → B) ⧸ relB B w₀ → B ⊗[A] ((Fin n → A) ⧸ relA w₀)` induced by
@@ -242,7 +209,7 @@ noncomputable def psibar :
 
 /-- `psibar` is a right inverse of `theta`. -/
 lemma theta_psibar : (theta B w₀).comp (psibar B w₀) = LinearMap.id := by
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   obtain ⟨b, rfl⟩ := Submodule.Quotient.mk_surjective _ x
   change theta B w₀ (psi B w₀ b) = _
   change theta B w₀ (∑ k, b k ⊗ₜ[A]
@@ -259,12 +226,12 @@ lemma theta_psibar : (theta B w₀).comp (psibar B w₀) = LinearMap.id := by
     congr 1
     ext k'
     simp [Pi.single_apply]
-  rw [Finset.sum_congr rfl fun k _ => key k, ← mkQ_eq_sum_single (relB B w₀) b]
-  rfl
+  rw [Finset.sum_congr rfl fun k _ ↦ key k, ← mkQ_eq_sum_single (relB B w₀) b]
+  simp
 
 /-- `psibar` is a left inverse of `theta`. -/
 lemma psibar_theta : (psibar B w₀).comp (theta B w₀) = LinearMap.id := by
-  refine LinearMap.ext fun x => ?_
+  refine LinearMap.ext fun x ↦ ?_
   simp only [LinearMap.comp_apply, LinearMap.id_apply]
   induction x using TensorProduct.inductionOn with
   | add u v hu hv => simp only [map_add] at hu hv ⊢; rw [hu, hv]
@@ -273,7 +240,7 @@ lemma psibar_theta : (psibar B w₀).comp (theta B w₀) = LinearMap.id := by
       rw [theta, LinearMap.liftBaseChange_tmul]
       rw [show (Submodule.Quotient.mk a : ((Fin n → A) ⧸ relA w₀)) = (relA w₀).mkQ a from rfl,
         l0_mkQ, map_smul]
-      change b • psi B w₀ (fun k => algebraMap A B (a k)) = _
+      change b • psi B w₀ (fun k ↦ algebraMap A B (a k)) = _
       rw [psi_algebraMap B w₀ a, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
 
 /-- Base change of a presentation by a finite family of relations:
@@ -293,10 +260,8 @@ instance finitePresentation_quotient_relA :
 /-! ### Descent of a finitely presented module along a filtered colimit of rings -/
 
 open DCAG.RingFilteredColimits in
-/-- A finitely presented module over a filtered colimit of commutative rings is the extension
-of scalars of a finitely presented module at some stage.  This is the module-theoretic content
-of [Stacks Project, Tag 05N7] (1), stated for a colimit cocone of a filtered diagram rather
-than for a directed system. -/
+/-- A finitely presented module over a filtered colimit of commutative rings is the extension of
+scalars of a finitely presented module at some stage (compare [Stacks, Tag 05N7]). -/
 @[ega "IV 5.13.7.1" "more general"]
 theorem exists_extendScalars_iso_of_isColimit {K : Type w} [Category.{v} K] [IsFiltered K]
     {G : K ⥤ CommRingCat.{u}} {d : Cocone G} (hd : IsColimit d)
@@ -306,12 +271,12 @@ theorem exists_extendScalars_iso_of_isColimit {K : Type w} [Category.{v} K] [IsF
   classical
   obtain ⟨n, P, e, hP⟩ := Module.FinitePresentation.exists_fin (d.pt) M
   obtain ⟨m, w, hw⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hP
-  obtain ⟨k, hk⟩ := exists_forall_mem_img hd (fun p : Fin m × Fin n => w p.1 p.2)
+  obtain ⟨k, hk⟩ := exists_forall_mem_img hd (fun p : Fin m × Fin n ↦ w p.1 p.2)
   simp only [img, RingHom.mem_range] at hk
   choose y hy using hk
   let _ : Algebra (G.obj k) (d.pt) := (d.ι.app k).hom.toAlgebra
-  set w₀ : Fin m → (Fin n → G.obj k) := fun j l => y (j, l) with hw₀
-  have halg : (fun (j : Fin m) (l : Fin n) => algebraMap (G.obj k) (d.pt) (w₀ j l)) = w := by
+  set w₀ : Fin m → (Fin n → G.obj k) := fun j l ↦ y (j, l) with hw₀
+  have halg : (fun (j : Fin m) (l : Fin n) ↦ algebraMap (G.obj k) (d.pt) (w₀ j l)) = w := by
     funext j l
     exact hy (j, l)
   obtain rfl : P = relB (d.pt) w₀ := by rw [← hw, relB, halg]
@@ -321,5 +286,3 @@ theorem exists_extendScalars_iso_of_isColimit {K : Type w} [Category.{v} K] [IsF
 end ModuleDescent
 
 end DCAG
-
-end

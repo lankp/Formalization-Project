@@ -2,18 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/SectionMultiplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardEssentiallySmall.Specification
 
 /-!
-# Pushforward of a graded algebra at unrelated universes: the multiplication on local sections
-
-The multiplication of the direct image of a graded algebra, read on local sections through
-`pushedSectionEquiv`, is `transposedMultiplicationAt`. This file shows that it is additive and
-linear in each variable, and packages it as the bilinear map `pushforwardBilinearMap`.
+# The multiplication of the direct image of a sheaf of graded algebras on sections
 -/
 
 @[expose] public section
@@ -84,9 +81,9 @@ private lemma transportedModuleAddition_apply
       ((inv (prodComparison H M M)).hom.app U element)) +
     (show M.val.obj U from (H.map prod.snd).hom.app U
       ((inv (prodComparison H M M)).hom.app U element)) = _
-  exact congrArg₂ (fun (left right : M.val.obj U) => left + right)
-    (congrArg (fun morphism => morphism.hom.app U element) first)
-    (congrArg (fun morphism => morphism.hom.app U element) second)
+  exact congrArg₂ (fun (left right : M.val.obj U) ↦ left + right)
+    (congrArg (fun morphism ↦ morphism.hom.app U element) first)
+    (congrArg (fun morphism ↦ morphism.hom.app U element) second)
 
 private lemma transportedModuleAddition_comp
     {C : Type u} [Category.{v, u} C] {D : Type u'} [Category.{v', u'} D]
@@ -108,7 +105,7 @@ private lemma transportedModuleAddition_comp
   rw [← map_modulePlusHom F M]
   simp [Functor.map_comp, Category.assoc]
 
-/-- Two local sections of a direct image are equal if their transposes agree on all elements. -/
+/-- Two sections of a direct image with the same adjoints are equal. -/
 private lemma pushedSectionEquiv_ext
     {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -120,7 +117,7 @@ private lemma pushedSectionEquiv_ext
     {a b : (f.pushforwardModules.obj M).val.obj U}
     (h : ∀ (V : X.Cᵒᵖ)
       (element : (f.toToposHom.inverseImage.obj
-        ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop))).obj.obj V),
+        ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop))).obj.obj V),
       (pushedSectionEquiv f M U a).hom.app V element =
         (pushedSectionEquiv f M U b).hom.app V element) :
     a = b := by
@@ -184,11 +181,8 @@ private lemma pushforwardModules_underlying_plus_naturality
   rw [hcomp] at hadd
   simpa [P, H, H₀, G, α] using hadd
 
-/-- **The multiplication of the direct image of a graded algebra, on local sections.** Two
-sections of direct-image pieces over `U` are transposed to morphisms out of the inverse image
-of the sheafified Yoneda object of `U`, paired, multiplied in the source algebra, and transposed
-back. -/
-public noncomputable def transposedMultiplicationAt
+/-- The multiplication of `f_* A` over `U`: the product of the adjoints of two sections. -/
+noncomputable def transposedMultiplicationAt
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (U : Y.Cᵒᵖ)
@@ -260,7 +254,7 @@ private lemma sheafPair_restrict_fst
     (prod.fst : M ⨯ N ⟶ M).hom.app V
         ((M ⨯ N).obj.map morphism (sheafPair M N U left right)) =
       M.obj.map morphism left := by
-  have naturality := congrArg (fun component => component (sheafPair M N U left right))
+  have naturality := congrArg (fun component ↦ component (sheafPair M N U left right))
     ((prod.fst : M ⨯ N ⟶ M).hom.naturality morphism)
   simp only [CategoryTheory.comp_apply] at naturality
   rw [naturality, sheafPair_fst]
@@ -272,10 +266,29 @@ private lemma sheafPair_restrict_snd
     (prod.snd : M ⨯ N ⟶ N).hom.app V
         ((M ⨯ N).obj.map morphism (sheafPair M N U left right)) =
       N.obj.map morphism right := by
-  have naturality := congrArg (fun component => component (sheafPair M N U left right))
+  have naturality := congrArg (fun component ↦ component (sheafPair M N U left right))
     ((prod.snd : M ⨯ N ⟶ N).hom.naturality morphism)
   simp only [CategoryTheory.comp_apply] at naturality
   rw [naturality, sheafPair_snd]
+
+omit [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] [HasWeakSheafify X.J AddCommGrpCat.{w}]
+    [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] [EssentiallySmall.{w'} Y.C] in
+/-- The addition of a direct image is the direct image of the addition. -/
+private lemma transportedModuleAddition_comp_pushforward (f : RingedToposHom X Y)
+    (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
+    transportedModuleAddition
+        (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O) ⋙
+          f.toToposHom.pushforward) M =
+      (pushforwardProductIso f (DCAG.underlyingModuleSheaf X.J M)
+          (DCAG.underlyingModuleSheaf X.J M)).inv ≫
+        f.toToposHom.pushforward.map (transportedModuleAddition
+          (Sheaf.moduleSheafFunctor ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O))
+          M) := by
+  have : f.toToposHom.pushforward.IsRightAdjoint := f.toToposHom.adj.isRightAdjoint
+  simp [transportedModuleAddition, prodComparison_comp, pushforwardProductIso,
+    Functor.map_comp, Category.assoc]
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
@@ -305,34 +318,25 @@ private lemma pushedSectionEquiv_add
   have addition : (transportedModuleAddition H' (P.obj M)).hom.app U element =
       left + right := by
     rw [transportedModuleAddition_apply (M := P.obj M)]
-    exact congrArg₂ (fun (a b : (P.obj M).val.obj U) => a + b)
+    exact congrArg₂ (fun (a b : (P.obj M).val.obj U) ↦ a + b)
       (sheafPair_fst _ _ _ _ _) (sheafPair_snd _ _ _ _ _)
   change transposedSectionEquiv f U _ (alpha.hom.hom.app U (left + right)) = _
   rw [← addition]
-  have applied := congrArg (fun morphism => morphism.hom.app U element) equality
+  have applied := congrArg (fun morphism ↦ morphism.hom.app U element) equality
   change alpha.hom.hom.app U ((transportedModuleAddition H' (P.obj M)).hom.app U element) =
     (transportedModuleAddition (H ⋙ f.toToposHom.pushforward) M).hom.app U
       ((prod.map alpha.hom alpha.hom).hom.app U element) at applied
   have transport : transportedModuleAddition (H ⋙ f.toToposHom.pushforward) M =
       (pushforwardProductIso f (H.obj M) (H.obj M)).inv ≫
-        f.toToposHom.pushforward.map (transportedModuleAddition H M) := by
-    simp [transportedModuleAddition, prodComparison_comp, pushforwardProductIso,
-      Functor.map_comp, Category.assoc]
+        f.toToposHom.pushforward.map (transportedModuleAddition H M) :=
+    transportedModuleAddition_comp_pushforward f M
   rw [applied, transport]
   rw [transposedSectionEquiv_binary f U (H.obj M) (H.obj M)
     (DCAG.underlyingModuleSheaf X.J M)]
-  have componentLeft : (prod.fst : f.toToposHom.pushforward.obj (H.obj M) ⨯
-        f.toToposHom.pushforward.obj (H.obj M) ⟶ _).hom.app U
-        ((prod.map alpha.hom alpha.hom).hom.app U element) =
-      alpha.hom.hom.app U left :=
-    sheafPair_prodMap_fst alpha.hom alpha.hom U left right
-  have componentRight : (prod.snd : f.toToposHom.pushforward.obj (H.obj M) ⨯
-        f.toToposHom.pushforward.obj (H.obj M) ⟶ _).hom.app U
-        ((prod.map alpha.hom alpha.hom).hom.app U element) =
-      alpha.hom.hom.app U right :=
-    sheafPair_prodMap_snd alpha.hom alpha.hom U left right
-  rw [componentLeft, componentRight]
-  rfl
+  exact congrArg₂ (fun a b ↦ prod.lift (transposedSectionEquiv f U _ a)
+      (transposedSectionEquiv f U _ b) ≫ transportedModuleAddition H M)
+    (sheafPair_prodMap_fst alpha.hom alpha.hom U left right)
+    (sheafPair_prodMap_snd alpha.hom alpha.hom U left right)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
@@ -342,7 +346,7 @@ private lemma pushedSectionEquiv_add_apply
     (left right : (f.pushforwardModules.obj
       M).val.obj U) (V : X.Cᵒᵖ)
     (element : (f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop))).obj.obj V) :
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f M U (left + right)).hom.app V element =
       (show M.val.obj V from (pushedSectionEquiv f M U left).hom.app V element) +
       (show M.val.obj V from (pushedSectionEquiv f M U right).hom.app V element) := by
@@ -352,9 +356,8 @@ private lemma pushedSectionEquiv_add_apply
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
-/-- **The multiplication of the direct image of a graded algebra is pointwise multiplication in
-the source algebra**, read through the transposed description of its local sections. -/
-public lemma transposedMultiplicationAt_apply
+/-- The adjoint of a product is the product of the values of the adjoints. -/
+lemma transposedMultiplicationAt_apply
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (U : Y.Cᵒᵖ)
@@ -363,7 +366,7 @@ public lemma transposedMultiplicationAt_apply
     (right : (f.pushforwardModules.obj
       (A.piece j)).val.obj U) (V : X.Cᵒᵖ)
     (element : (f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop))).obj.obj V) :
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f (A.piece (i + j)) U
       (transposedMultiplicationAt f A i j U left right)).hom.app V element =
       (A.mul i j).app V
@@ -417,8 +420,8 @@ private lemma transposedMultiplicationAt_add_left
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
-/-- The multiplication of the direct image of a graded algebra is additive on the right. -/
-public lemma transposedMultiplicationAt_add_right
+/-- The multiplication of `f_* A` is additive in the second variable. -/
+lemma transposedMultiplicationAt_add_right
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (U : Y.Cᵒᵖ)
@@ -442,11 +445,105 @@ private noncomputable def pushedScalarSection
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     (scalar : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj.obj U) :
     f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop)) ⟶
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop)) ⟶
         DCAG.underlyingRingSheaf X.J X.O :=
   transposedSectionEquiv f U _
     (((sheafCompose Y.J (forget CommRingCat)).map f.fSharp ≫
       (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O).hom.app U scalar)
+
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] [EssentiallySmall.{w'} Y.C] in
+/-- The two comparisons of the direct image of a product agree. -/
+private lemma pushforwardCommRingModule_productIso (f : RingedToposHom X Y)
+    (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
+    (pushforwardCommRingModule X.J Y.J f.toToposHom X.O).productIso M =
+      pushforwardProductIso f (DCAG.underlyingRingSheaf X.J X.O)
+        (DCAG.underlyingModuleSheaf X.J M) := by
+  let P := pushforwardCommRingModule X.J Y.J f.toToposHom X.O
+  apply Iso.ext
+  apply prod.hom_ext
+  · rw [P.productIso_hom_fst, pushforwardProductIso_hom_fst]
+  · rw [P.productIso_hom_snd, pushforwardProductIso_hom_snd]
+
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] [EssentiallySmall.{w'} Y.C] in
+/-- The homomorphism of rings of `f`, on the underlying sheaves of sets. -/
+private lemma map_fSharp_comp_underlyingRingIso_hom (f : RingedToposHom X Y) :
+    (sheafCompose Y.J (forget CommRingCat)).map
+          (f.fSharp ≫ (pushforwardCommRingModule X.J Y.J f.toToposHom X.O).ringIso.inv) ≫
+        (pushforwardCommRingModule X.J Y.J f.toToposHom X.O).underlyingRingIso.hom =
+      (sheafCompose Y.J (forget CommRingCat)).map f.fSharp ≫
+        (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O := by
+  let P := pushforwardCommRingModule X.J Y.J f.toToposHom X.O
+  have factor : (sheafCompose Y.J (forget CommRingCat)).map (f.fSharp ≫ P.ringIso.inv) =
+      (sheafCompose Y.J (forget CommRingCat)).map f.fSharp := by
+    congr 1
+  have comparison' : P.underlyingRingIso.hom =
+      (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O := by
+    change ((sheafCompose Y.J (forget CommRingCat.{w'})).mapIso (Iso.refl _) ≪≫
+      (pushforwardCommRingForgetIso f.toToposHom).app X.O).hom = _
+    rw [Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, CategoryTheory.Functor.map_id,
+      Category.id_comp, Iso.app_hom]
+  exact (congrArg₂ (· ≫ ·) factor comparison')
+
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] in
+/-- The action of the direct image of the ring on that of the module, on a pair of sections. -/
+private lemma pushforwardCommRingModule_action_sheafPair (f : RingedToposHom X Y)
+    (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ)
+    (targetScalar : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J))
+      (pushforwardCommRingModule X.J Y.J f.toToposHom X.O).ring).obj.obj U)
+    (targetValue :
+      ((pushforwardCommRingModule X.J Y.J f.toToposHom X.O).moduleFunctor.obj M).val.obj U) :
+    ((pushforwardCommRingModule X.J Y.J f.toToposHom X.O).action M).hom.app U
+        (sheafPair (DCAG.underlyingRingSheaf Y.J _) (DCAG.underlyingModuleSheaf Y.J _) U
+          targetScalar targetValue) = targetScalar • targetValue := by
+  let P := pushforwardCommRingModule X.J Y.J f.toToposHom X.O
+  let pair := sheafPair (DCAG.underlyingRingSheaf Y.J P.ring)
+    (DCAG.underlyingModuleSheaf Y.J (P.moduleFunctor.obj M)) U targetScalar targetValue
+  have scalarComponent : @Eq
+      (((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) P.ring).obj.obj U)
+      ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingRingSheaf Y.J P.ring).hom.app U pair)
+      targetScalar :=
+    sheafPair_fst _ _ U targetScalar targetValue
+  have valueComponent : @Eq ((P.moduleFunctor.obj M).val.obj U)
+      ((prod.snd : _ ⨯ _ ⟶
+        DCAG.underlyingModuleSheaf Y.J (P.moduleFunctor.obj M)).hom.app U pair)
+      targetValue :=
+    sheafPair_snd _ _ U targetScalar targetValue
+  exact (P.action_apply M U pair).trans
+      (congrArg₂ (fun (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) P.ring).obj.obj U)
+          (m : (P.moduleFunctor.obj M).val.obj U) ↦ r • m)
+        scalarComponent valueComponent)
+
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] in
+/-- The section of the ring of `X` that corresponds to a section of that of `Y`. -/
+private lemma transposedSectionEquiv_underlyingRingIso (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
+    (scalar : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O).obj.obj U) (V : X.Cᵒᵖ)
+    (element : (f.toToposHom.inverseImage.obj
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop))).obj.obj V) :
+    let P := pushforwardCommRingModule X.J Y.J f.toToposHom X.O
+    (transposedSectionEquiv f U _ (P.underlyingRingIso.hom.hom.app U
+        (((DCAG.forgetCommRingSheaf Y.J).map (f.fSharp ≫ P.ringIso.inv)).hom.app U
+          scalar))).hom.app V element =
+      (pushedScalarSection f U scalar).hom.app V element := by
+  intro P
+  let ringMap := (sheafCompose Y.J (forget CommRingCat)).map (f.fSharp ≫ P.ringIso.inv)
+  change ((transposedSectionEquiv f U _
+    (P.underlyingRingIso.hom.hom.app U (ringMap.hom.app U scalar))).hom.app V element) = _
+  have composed : @Eq ((f.toToposHom.pushforward.obj
+        (DCAG.underlyingRingSheaf X.J X.O)).obj.obj U)
+      (P.underlyingRingIso.hom.hom.app U (ringMap.hom.app U scalar))
+      ((ringMap ≫ P.underlyingRingIso.hom).hom.app U scalar) :=
+    (sheaf_comp_apply ringMap P.underlyingRingIso.hom U scalar).symm
+  exact congrArg (fun a ↦ (transposedSectionEquiv f U _ a).hom.app V element)
+    (composed.trans (congrArg (fun morphism ↦ morphism.hom.app U scalar)
+      (map_fSharp_comp_underlyingRingIso_hom f)))
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
@@ -458,7 +555,7 @@ private lemma pushedSectionEquiv_smul_apply
     (value : (f.pushforwardModules.obj
       M).val.obj U) (V : X.Cᵒᵖ)
     (element : (f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop))).obj.obj V) :
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f M U (scalar • value)).hom.app V element =
       (show ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O).obj.obj V from
         (pushedScalarSection f U scalar).hom.app V element) •
@@ -474,53 +571,13 @@ private lemma pushedSectionEquiv_smul_apply
   let pair := sheafPair (DCAG.underlyingRingSheaf Y.J P.ring)
     (DCAG.underlyingModuleSheaf Y.J (P.moduleFunctor.obj M)) U
       targetScalar targetValue
-  have scalarComponent : @Eq
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) P.ring).obj.obj U)
-      ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingRingSheaf Y.J P.ring).hom.app U pair)
-      targetScalar :=
-    sheafPair_fst _ _ U targetScalar targetValue
-  have valueComponent : @Eq ((P.moduleFunctor.obj M).val.obj U)
-      ((prod.snd : _ ⨯ _ ⟶
-        DCAG.underlyingModuleSheaf Y.J (P.moduleFunctor.obj M)).hom.app U pair)
-      targetValue :=
-    sheafPair_snd _ _ U targetScalar targetValue
-  have action : (P.action M).hom.app U pair = targetScalar • targetValue :=
-    (P.action_apply M U pair).trans
-      (congrArg₂ (fun (r : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) P.ring).obj.obj U)
-          (m : (P.moduleFunctor.obj M).val.obj U) => r • m)
-        scalarComponent valueComponent)
+  have action := pushforwardCommRingModule_action_sheafPair f M U targetScalar targetValue
   have equality := P.action_eq M
-  have applied := congrArg (fun morphism => morphism.hom.app U pair) equality
-  have comparison : P.productIso M = pushforwardProductIso f
-      (DCAG.underlyingRingSheaf X.J X.O)
-      (DCAG.underlyingModuleSheaf X.J M) := by
-    apply Iso.ext
-    apply prod.hom_ext
-    · rw [P.productIso_hom_fst, pushforwardProductIso_hom_fst]
-    · rw [P.productIso_hom_snd, pushforwardProductIso_hom_snd]
-  rw [comparison] at applied
-  have factor : ringMap = (sheafCompose Y.J (forget CommRingCat)).map f.fSharp := by
-    dsimp only [ringMap]
-    congr 1
-  have comparison' : P.underlyingRingIso.hom =
-      (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O := by
-    change ((sheafCompose Y.J (forget CommRingCat.{w'})).mapIso (Iso.refl _) ≪≫
-      (pushforwardCommRingForgetIso f.toToposHom).app X.O).hom = _
-    rw [Iso.trans_hom, Functor.mapIso_hom, Iso.refl_hom, CategoryTheory.Functor.map_id,
-      Category.id_comp, Iso.app_hom]
-  have ringCoherence : ringMap ≫ P.underlyingRingIso.hom =
-      (sheafCompose Y.J (forget CommRingCat)).map f.fSharp ≫
-        (pushforwardCommRingForgetIso f.toToposHom).hom.app X.O := by
-    rw [factor, comparison']
-    rfl
+  have applied := congrArg (fun morphism ↦ morphism.hom.app U pair) equality
+  rw [pushforwardCommRingModule_productIso f M] at applied
   change (transposedSectionEquiv f U _
     (P.moduleIso.hom.app M |>.hom.app U (targetScalar • targetValue))).hom.app V element = _
   rw [← action, applied]
-  have cancel := P.moduleIso.inv_hom_id_app M
-  have cancelApplied := congrArg (fun morphism => morphism.hom.app U
-    (((prod.map P.underlyingRingIso.hom (P.moduleIso.hom.app M) ≫
-      (pushforwardProductIso f _ _).inv ≫ f.toToposHom.pushforward.map
-        (P.sourceAction M)).hom.app U pair))) cancel
   change (transposedSectionEquiv f U _
     (((prod.map P.underlyingRingIso.hom (P.moduleIso.hom.app M) ≫
       (pushforwardProductIso f _ _).inv ≫ f.toToposHom.pushforward.map
@@ -543,26 +600,16 @@ private lemma pushedSectionEquiv_smul_apply
     sheaf_lift_fst_apply, sheaf_lift_snd_apply]
   apply congrArg₂
     (fun (scalar : ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O).obj.obj V)
-    (value : M.val.obj V) => scalar • value)
+    (value : M.val.obj V) ↦ scalar • value)
   swap
   · rfl
-  dsimp [targetScalar, structureMap]
-  have ringApplied := congrArg (fun morphism => morphism.hom.app U scalar) ringCoherence
-  change ((transposedSectionEquiv f U _
-    (P.underlyingRingIso.hom.hom.app U (ringMap.hom.app U scalar))).hom.app V element) = _
-  have composed : @Eq ((f.toToposHom.pushforward.obj
-        (DCAG.underlyingRingSheaf X.J X.O)).obj.obj U)
-      (P.underlyingRingIso.hom.hom.app U (ringMap.hom.app U scalar))
-      ((ringMap ≫ P.underlyingRingIso.hom).hom.app U scalar) :=
-    (sheaf_comp_apply ringMap P.underlyingRingIso.hom U scalar).symm
-  rw [composed, ringCoherence]
-  rfl
+  exact transposedSectionEquiv_underlyingRingIso f U scalar V element
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
-/-- The multiplication of the direct image of a graded algebra is linear on the left. -/
-public lemma transposedMultiplicationAt_smul_left
+/-- The multiplication of `f_* A` is linear in the first variable. -/
+lemma transposedMultiplicationAt_smul_left
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (U : Y.Cᵒᵖ)
@@ -584,8 +631,8 @@ public lemma transposedMultiplicationAt_smul_left
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
-/-- The multiplication of the direct image of a graded algebra is linear on the right. -/
-public lemma transposedMultiplicationAt_smul_right
+/-- The multiplication of `f_* A` is linear in the second variable. -/
+lemma transposedMultiplicationAt_smul_right
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (U : Y.Cᵒᵖ)
@@ -607,6 +654,7 @@ public lemma transposedMultiplicationAt_smul_right
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
     [EssentiallySmall.{w} X.C] in
+/-- The multiplication of `f_* A` on sections is `transposedMultiplicationAt`. -/
 lemma pushedMultiplicationSheafMap_apply
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
@@ -654,9 +702,61 @@ lemma pushedMultiplicationSheafMap_apply
   rw [target, prodMap_fst_apply, prodMap_snd_apply]
   rfl
 
-/-- **The multiplication of the direct image of a graded algebra**, as a bilinear map of
-sheaves of modules. Its value on local sections is `transposedMultiplicationAt`. -/
-public noncomputable def pushforwardBilinearMap
+omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+    [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+    [EssentiallySmall.{w} X.C] in
+/-- The multiplication of `f_* A` is compatible with restriction. -/
+private lemma transposedMultiplicationAt_map
+    (f : RingedToposHom X Y)
+    (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
+    (i j : ℤ) {U V : Y.Cᵒᵖ} (morphism : U ⟶ V)
+    (left : (f.pushforwardModules.obj (A.piece i)).val.obj U)
+    (right : (f.pushforwardModules.obj (A.piece j)).val.obj U) :
+    (f.pushforwardModules.obj (A.piece (i + j))).val.map morphism
+        (transposedMultiplicationAt f A i j U left right) =
+      transposedMultiplicationAt f A i j V
+        ((f.pushforwardModules.obj (A.piece i)).val.map morphism left)
+        ((f.pushforwardModules.obj (A.piece j)).val.map morphism right) := by
+  let element := sheafPair
+    (DCAG.underlyingModuleSheaf Y.J
+      (f.pushforwardModules.obj
+        (A.piece i)))
+    (DCAG.underlyingModuleSheaf Y.J
+      (f.pushforwardModules.obj
+        (A.piece j))) U left right
+  have equality := congrArg (fun component ↦ component element)
+    ((pushedMultiplicationSheafMap f A i j).hom.naturality morphism)
+  simp only [CategoryTheory.comp_apply] at equality
+  rw [pushedMultiplicationSheafMap_apply, pushedMultiplicationSheafMap_apply] at equality
+  have sourceLeft : @Eq ((f.pushforwardModules.obj (A.piece i)).val.obj U)
+      ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
+        (f.pushforwardModules.obj (A.piece i))).hom.app U element) left :=
+    sheafPair_fst _ _ U left right
+  have sourceRight : @Eq ((f.pushforwardModules.obj (A.piece j)).val.obj U)
+      ((prod.snd : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
+        (f.pushforwardModules.obj (A.piece j))).hom.app U element) right :=
+    sheafPair_snd _ _ U left right
+  have targetLeft : @Eq ((f.pushforwardModules.obj (A.piece i)).val.obj V)
+      ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
+          (f.pushforwardModules.obj (A.piece i))).hom.app V
+        ((DCAG.underlyingModuleSheaf Y.J (f.pushforwardModules.obj (A.piece i)) ⨯
+          DCAG.underlyingModuleSheaf Y.J
+            (f.pushforwardModules.obj (A.piece j))).obj.map morphism element))
+      ((f.pushforwardModules.obj (A.piece i)).val.map morphism left) :=
+    sheafPair_restrict_fst _ _ morphism left right
+  have targetRight : @Eq ((f.pushforwardModules.obj (A.piece j)).val.obj V)
+      ((prod.snd : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
+          (f.pushforwardModules.obj (A.piece j))).hom.app V
+        ((DCAG.underlyingModuleSheaf Y.J (f.pushforwardModules.obj (A.piece i)) ⨯
+          DCAG.underlyingModuleSheaf Y.J
+            (f.pushforwardModules.obj (A.piece j))).obj.map morphism element))
+      ((f.pushforwardModules.obj (A.piece j)).val.map morphism right) :=
+    sheafPair_restrict_snd _ _ morphism left right
+  rw [sourceLeft, sourceRight, targetLeft, targetRight] at equality
+  exact equality.symm
+
+/-- The multiplication of `f_* A` as a bilinear map of sheaves of modules. -/
+noncomputable def pushforwardBilinearMap
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) :
@@ -668,52 +768,14 @@ public noncomputable def pushforwardBilinearMap
       (f.pushforwardModules.obj
         (A.piece (i + j))) where
   app U := AddMonoidHom.mk'
-    (fun left => AddMonoidHom.mk' (transposedMultiplicationAt f A i j U left)
+    (fun left ↦ AddMonoidHom.mk' (transposedMultiplicationAt f A i j U left)
       (transposedMultiplicationAt_add_right f A i j U left))
-    (fun left₁ left₂ => by
+    (fun left₁ left₂ ↦ by
       ext right
       exact transposedMultiplicationAt_add_left f A i j U left₁ left₂ right)
   map_smul_left := transposedMultiplicationAt_smul_left f A i j
   map_smul_right := transposedMultiplicationAt_smul_right f A i j
-  naturality {U V} morphism left right := by
-    let element := sheafPair
-      (DCAG.underlyingModuleSheaf Y.J
-        (f.pushforwardModules.obj
-          (A.piece i)))
-      (DCAG.underlyingModuleSheaf Y.J
-        (f.pushforwardModules.obj
-          (A.piece j))) U left right
-    have equality := congrArg (fun component => component element)
-      ((pushedMultiplicationSheafMap f A i j).hom.naturality morphism)
-    simp only [CategoryTheory.comp_apply] at equality
-    rw [pushedMultiplicationSheafMap_apply, pushedMultiplicationSheafMap_apply] at equality
-    have sourceLeft : @Eq ((f.pushforwardModules.obj (A.piece i)).val.obj U)
-        ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
-          (f.pushforwardModules.obj (A.piece i))).hom.app U element) left :=
-      sheafPair_fst _ _ U left right
-    have sourceRight : @Eq ((f.pushforwardModules.obj (A.piece j)).val.obj U)
-        ((prod.snd : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
-          (f.pushforwardModules.obj (A.piece j))).hom.app U element) right :=
-      sheafPair_snd _ _ U left right
-    have targetLeft : @Eq ((f.pushforwardModules.obj (A.piece i)).val.obj V)
-        ((prod.fst : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
-            (f.pushforwardModules.obj (A.piece i))).hom.app V
-          ((DCAG.underlyingModuleSheaf Y.J (f.pushforwardModules.obj (A.piece i)) ⨯
-            DCAG.underlyingModuleSheaf Y.J
-              (f.pushforwardModules.obj (A.piece j))).obj.map morphism element))
-        ((f.pushforwardModules.obj (A.piece i)).val.map morphism left) :=
-      sheafPair_restrict_fst _ _ morphism left right
-    have targetRight : @Eq ((f.pushforwardModules.obj (A.piece j)).val.obj V)
-        ((prod.snd : _ ⨯ _ ⟶ DCAG.underlyingModuleSheaf Y.J
-            (f.pushforwardModules.obj (A.piece j))).hom.app V
-          ((DCAG.underlyingModuleSheaf Y.J (f.pushforwardModules.obj (A.piece i)) ⨯
-            DCAG.underlyingModuleSheaf Y.J
-              (f.pushforwardModules.obj (A.piece j))).obj.map morphism element))
-        ((f.pushforwardModules.obj (A.piece j)).val.map morphism right) :=
-      sheafPair_restrict_snd _ _ morphism left right
-    rw [sourceLeft, sourceRight, targetLeft, targetRight] at equality
-    exact equality.symm
+  naturality morphism left right := by
+    exact transposedMultiplicationAt_map f A i j morphism left right
 
 end DCAG.Sheaves.GradedAlgebraEssentiallySmall
-
-end

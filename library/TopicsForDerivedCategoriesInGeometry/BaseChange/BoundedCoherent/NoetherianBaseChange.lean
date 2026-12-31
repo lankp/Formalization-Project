@@ -71,8 +71,7 @@ theorem isNoetherianSpace_yonedaSpace_of_isEtale
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) (s : yonedaSpace B S hS U ⟶ T)
     (hs : IsEtale B S hS s.hom) : IsNoetherianSpace (yonedaSpace B S hS U) :=
   ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU,
-    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS)
-      B.contains_terminal _ hU,
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) _ hU,
     hasEtaleLocalProperty_of_representable B S hS _
       (fun W : Scheme.{u} ↦ IsLocallyNoetherian W) _ (Iso.refl _)
       ((exists_atlas_iff_forall_etale B S hS T.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W)

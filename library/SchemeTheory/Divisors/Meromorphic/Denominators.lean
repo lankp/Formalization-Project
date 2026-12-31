@@ -2,76 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/Denominators.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.SheavesOfModules.Invertible
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import SchemeTheory.Divisors.Meromorphic.BasicOpenVanishing
 public import SchemeTheory.Divisors.Meromorphic.MeromorphicSections
 
 /-!
 # The ideal of denominators of a meromorphic section
 
-Let `X` be a scheme, `L` a sheaf of `𝒪_X`-modules and `s` a meromorphic section of `L`, that
-is, a global section of `K_X(L) = L ⊗_{𝒪_X} K_X`. The *ideal of denominators* of `s` is the
-sheaf of ideals
-`I(V) = {f ∈ 𝒪_X(V) | f s ∈ L(V)}`,
-realised here as the fibre product of `𝒪_X` and `L` over `K_X(L)`, the two maps to `K_X(L)`
-being multiplication by `s` and the canonical map `L ⟶ K_X(L)`. Its first projection is the
-inclusion of the ideal in the structure sheaf and its second projection is multiplication by
-`s`.
+Let `s` be a meromorphic section of a sheaf of modules `L` on a scheme `X`, a global section of
+`K_X(L) = L ⊗ K_X`. Its ideal of denominators is the fibre product of `𝒪_X` and `L` over `K_X(L)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.meromorphicSectionSheafAsModule`: `K_X(L)`, read as a sheaf of
-  `𝒪_X`-modules by restriction of scalars along `𝒪_X ⟶ K_X`.
-* `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`: the canonical `𝒪_X`-linear map
-  `L ⟶ K_X(L)`, the unit of extension of scalars along `𝒪_X ⟶ K_X`.
-* `AlgebraicGeometry.meromorphicSectionMul`: multiplication by a meromorphic section, as a map
-  `𝒪_X ⟶ K_X(L)`.
-* `AlgebraicGeometry.denominatorIdeal`: the sheaf of denominators, as the fibre product of
-  those two maps, with its two projections `AlgebraicGeometry.denominatorIdealι` and
-  `AlgebraicGeometry.denominatorIdealMul`.
+* `AlgebraicGeometry.meromorphicSectionSheafAsModule`: `K_X(L)` as an `𝒪_X`-module.
+* `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`: the map `L ⟶ K_X(L)`.
+* `AlgebraicGeometry.meromorphicSectionMul`: multiplication by `s`, a map `𝒪_X ⟶ K_X(L)`.
+* `AlgebraicGeometry.denominatorIdeal`: the ideal of denominators, with its projections
+  `denominatorIdealι` and `denominatorIdealMul`.
 
 ## Main results
 
 * `AlgebraicGeometry.denominatorIdeal_section_mono`: multiplication by a regular meromorphic
   section is injective on its ideal of denominators.
-* `AlgebraicGeometry.toMeromorphicSectionSheafAsModule_val_app_apply`: the sections of the
-  canonical map `L ⟶ K_X(L)` send `x` to the image of `1 ⊗ x` in the sheafification.
-* `CategoryTheory.SheafOfModules.mono_of_forall_app_injective` and
-  `CategoryTheory.SheafOfModules.app_injective_of_mono`: a morphism of sheaves of modules is a
-  monomorphism exactly when it is injective on sections over every object.
-
-## Implementation notes
-
-The ideal is a categorical fibre product rather than a sectionwise-defined subsheaf, so that
-the two maps of the source are literally its projections and no separate sheaf condition has to
-be checked. Extension of scalars along `𝒪_X ⟶ K_X` is
-`DCAG.Sheaves.ChangeOfRings.changeOfRings`, which is what
-`AlgebraicGeometry.meromorphicSectionSheaf` is built from; the unit used here is the one of
-`DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction`, whose left adjoint is that
-same functor. That adjunction is a term rather than a choice of inhabitant of a `Nonempty`, so
-its sections are computable: `toMeromorphicSectionSheafAsModule_val_app_apply` evaluates them.
-
-Injectivity of multiplication by `s` reduces to injectivity on sections over every open, where
-it factors as the canonical map `𝒪_X(V) → K_X(V)`, injective by
-`AlgebraicGeometry.toTotalQuotientSheaf_app_injective`, followed by multiplication by `s` on
-`K_X(V)`, injective because `s` is regular. Invertibility of `L` is therefore not needed for
-this clause, but is kept as a hypothesis to match the source.
-
-The other assertions of Tag 02P0 — quasi-coherence of the ideal, injectivity of the inclusion,
-and the nowhere dense closed supports of the two cokernels — are **not** in this file.
-Injectivity of the inclusion is injectivity of `toMeromorphicSectionSheafAsModule`, which for an
-invertible `L` is the image under `L ⊗ -` of the injection `𝒪_X ⟶ K_X`; what is missing for it
-is the comparison of extension of scalars with the sheafified tensor product, that is, a natural
-isomorphism between `DCAG.Sheaves.ChangeOfRings.changeOfRings` and
-`AlgebraicGeometry.SheafOfModules.tensorLeftFunctor` by the target ring sheaf. The other two
-rest on the affine-local description of the ideal.
+* `CategoryTheory.SheafOfModules.mono_of_forall_app_injective`,
+  `CategoryTheory.SheafOfModules.app_injective_of_mono`: monomorphisms of sheaves of modules are
+  the maps injective on sections.
 
 ## References
 
@@ -96,7 +56,7 @@ private theorem mono_iff_forall_app_injective {C : Type u} [SmallCategory C]
     Mono f ↔ ∀ V, Function.Injective ((f.val.app V).hom) := by
   rw [← (SheafOfModules.toSheaf R).mono_map_iff_mono, Sheaf.Hom.mono_iff_presheaf_mono,
     CategoryTheory.NatTrans.mono_iff_mono_app]
-  exact forall_congr' fun V =>
+  exact forall_congr' fun V ↦
     ConcreteCategory.mono_iff_injective_of_preservesPullback
       (((SheafOfModules.toSheaf R).map f).hom.app V)
 
@@ -145,8 +105,7 @@ def meromorphicSectionSheafAsModule
   (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
     (meromorphicSectionSheaf X.sheaf L)
 
-/-- The canonical `𝒪_X`-linear map `L ⟶ K_X(L)`, the unit of extension of scalars along
-`𝒪_X ⟶ K_X`. The source regards `L(V)` as a submodule of `K_X(L)(V)` along it. -/
+/-- The canonical `𝒪_X`-linear map `L ⟶ K_X(L)`. -/
 def toMeromorphicSectionSheafAsModule
     (L : SheafOfModules.{u}
       (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf)) :
@@ -199,7 +158,7 @@ def denominatorIdeal
       X.sheaf) :=
   pullback (meromorphicSectionMul X L s) (toMeromorphicSectionSheafAsModule X L)
 
-/-- Inclusion of the denominator ideal in the structure sheaf, the map `1` of the source. -/
+/-- The inclusion of the ideal of denominators in the structure sheaf. -/
 def denominatorIdealι
     (L : SheafOfModules.{u}
       (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
@@ -209,8 +168,7 @@ def denominatorIdealι
         X) X.sheaf) :=
   pullback.fst _ _
 
-/-- Multiplication by the meromorphic section on its denominator ideal, the map `s` of the
-source. -/
+/-- Multiplication by the meromorphic section on its ideal of denominators. -/
 def denominatorIdealMul
     (L : SheafOfModules.{u}
       (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
@@ -230,21 +188,20 @@ theorem meromorphicSectionMul_val_app
       = (((meromorphicSectionSheaf X.sheaf L).unitHomEquiv.symm s).val.app V).hom
           (((toTotalQuotientRingSheaf X).hom.app V).hom f) := rfl
 
-/-- **Stacks Project, Tag 02P0**, injectivity of multiplication by the section. For a regular
-meromorphic section `s` of `L`, multiplication by `s` embeds the ideal of denominators of `s`
-in `L`. -/
+/-- Multiplication by a regular meromorphic section `s` of `L` embeds the ideal of denominators of
+`s` in `L` ([Stacks, Tag 02P0]). -/
 @[stacks 02P0 "multiplication is injective"]
 theorem denominatorIdeal_section_mono
     (L : SheafOfModules.{u}
       (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf))
     (s : MeromorphicSection X.sheaf L)
-    (_hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
+    (_hL : DCAG.SheafOfModules.IsInvertible X.sheaf.obj
       (DCAG.Sheaves.Differentials.ringSheaf (J := Opens.grothendieckTopology X) X.sheaf).property
         L)
     (hs : IsRegularMeromorphicSection X.sheaf L s) :
     Mono (denominatorIdealMul X L s) := by
   have hmul : Mono (meromorphicSectionMul X L s) := by
-    refine SheafOfModules.mono_of_forall_app_injective _ fun V a b hab => ?_
+    refine SheafOfModules.mono_of_forall_app_injective _ fun V a b hab ↦ ?_
     refine toTotalQuotientSheaf_app_injective X V.unop
       (SheafOfModules.app_injective_of_mono hs V ?_)
     exact (meromorphicSectionMul_val_app X L s V a).symm.trans

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/ConnectedCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -17,15 +18,7 @@ Let `T ⟶ X` be a morphism of schemes over a field. If `T` is geometrically con
 
 ## Main results
 
-* `AlgebraicGeometry.geometricallyConnected_of_comp_of_connectedSpace` gives geometric
-  connectedness of `X` from connectedness of `X` and geometric connectedness of a scheme
-  mapping to it over the base field.
-
-## Implementation notes
-
-A scheme over `k` is represented by its structure morphism to `Spec k`. Given
-`f : T ⟶ X` and the structure morphism `p : X ⟶ Spec k`, the induced structure morphism on
-`T` is the composite `f ≫ p`; this incorporates the condition that `f` is a morphism over `k`.
+* `AlgebraicGeometry.geometricallyConnected_of_comp_of_connectedSpace`: the statement above.
 
 ## References
 
@@ -44,16 +37,14 @@ universe u
 /-- If a connected scheme over a field admits a morphism over that field from a geometrically
 connected scheme, then it is geometrically connected. -/
 @[stacks 056R]
-public lemma geometricallyConnected_of_comp_of_connectedSpace
+lemma geometricallyConnected_of_comp_of_connectedSpace
     (k : Type u) [Field k] {T X : Scheme.{u}} (f : T ⟶ X)
     (p : X ⟶ Spec (.of k)) [GeometricallyConnected (f ≫ p)] [ConnectedSpace X] :
     GeometricallyConnected p := by
   let K := SeparableClosure k
   apply (geometricallyConnected_iff_connectedSpace_baseChange k K p).2
   by_contra h
-  exact (not_connectedSpace_of_galois_baseChange k K f p
-    (AlgebraicGeometry.pullback_of_geometrically
-      (inferInstance : GeometricallyConnected (f ≫ p)).geometrically_connectedSpace K
-      (Spec.map (CommRingCat.ofHom (algebraMap k K)))) h) ‹ConnectedSpace X›
+  exact not_connectedSpace_of_galois_baseChange k K f p
+    (GeometricallyConnected.geometrically_connectedSpace _ _ _ (.of_hasPullback (f ≫ p) _)) h ‹_›
 
 end AlgebraicGeometry

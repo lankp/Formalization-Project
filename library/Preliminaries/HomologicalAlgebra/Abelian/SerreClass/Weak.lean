@@ -2,27 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/CategoryTheory/Abelian/SerreClass/Weak.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ExactSequence
+public import Mathlib.CategoryTheory.Abelian.Subcategory
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
-/-! # Weak Serre subcategories
+/-!
+# Weak Serre subcategories
 
-Stacks tag 02MO (2) defines a *weak Serre subcategory* of an abelian category `A` as a nonempty
-full subcategory `C` such that for every exact `A₀ → A₁ → A₂ → A₃ → A₄` with `A₀, A₁, A₃, A₄` in
-`C`, also `A₂` is in `C`. Tag 0754 characterises these as the strictly full subcategories which
-contain `0` and are closed under kernels, cokernels and extensions.
+## Main definitions
 
-`IsWeakSerreClass` below is the 0754 form, matching how Mathlib packages
-`CategoryTheory.ObjectProperty.IsSerreClass`: closure conditions rather than a single exactness
-condition. `prop_obj₂_of_exact` recovers the 02MO (2) condition from it.
+* `CategoryTheory.ObjectProperty.IsWeakSerreClass`: `P` contains zero and is closed under
+  isomorphisms, kernels, cokernels and extensions.
 
-Note that condition (2) of 0754, strict fullness, is a genuine hypothesis here — unlike for a
-Serre class, where closure under subobjects already forces it.
+## Main results
+
+* `CategoryTheory.ObjectProperty.isWeakSerreClass_iff_prop_obj₂_of_exact`: `P` is a weak Serre
+  class if and only if it is nonempty and contains the middle term of an exact sequence of five
+  objects whose other terms it contains.
+
+## References
+
+* [Stacks Project, Tag 02MO](https://stacks.math.columbia.edu/tag/02MO)
+* [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
 @[expose] public section
@@ -35,19 +43,16 @@ open Limits ZeroObject
 
 variable {C : Type u} [Category.{v} C] [Abelian C] (P : ObjectProperty C)
 
-/-- **Stacks 0754**, conditions (1)–(4): a *weak Serre subcategory* is a strictly full subcategory
-which contains `0` and is closed under kernels, cokernels and extensions.
-
-`prop_obj₂_of_exact` shows this satisfies the definition in 02MO (2). -/
-@[stacks 0754 "conditions (1)-(4), as the definition",
-  sga "6 IV 1.6"]
+/-- A property of objects of an abelian category defines a weak Serre subcategory if it holds for
+zero and is closed under isomorphisms, kernels, cokernels and extensions. -/
+@[stacks 0754 "conditions (1)-(4), as the definition", sga "6 IV 1.6"]
 class IsWeakSerreClass : Prop extends P.ContainsZero, P.IsClosedUnderIsomorphisms,
     P.IsClosedUnderKernels, P.IsClosedUnderCokernels, P.IsClosedUnderExtensions where
 
-/-- A Serre subcategory is a weak Serre subcategory: subobjects give kernels and quotients give
-cokernels, so every condition is already available. -/
+/-- A Serre subcategory is a weak Serre subcategory. -/
 instance (priority := 100) [P.IsSerreClass] : P.IsWeakSerreClass where
 
+/-- A weak Serre subcategory is nonempty. -/
 lemma exists_prop_of_isWeakSerreClass [P.IsWeakSerreClass] : ∃ X, P X :=
   have ⟨Z, _, hZ⟩ := P.exists_prop_of_containsZero
   ⟨Z, hZ⟩
@@ -56,13 +61,13 @@ section Moreover
 
 variable [P.IsWeakSerreClass]
 
-/-- **Stacks 0754**, "moreover": the inclusion functor is exact, here its left exactness. -/
+/-- The inclusion of a weak Serre subcategory is left exact. -/
 @[stacks 0754 "moreover: the inclusion functor preserves finite limits"]
 lemma preservesFiniteLimits_ι_of_isWeakSerreClass : PreservesFiniteLimits P.ι :=
   have {X Y : P.FullSubcategory} (f : X ⟶ Y) := P.preservesKernels_ι f
   P.ι.preservesFiniteLimits_of_preservesKernels
 
-/-- **Stacks 0754**, "moreover": the inclusion functor is exact, here its right exactness. -/
+/-- The inclusion of a weak Serre subcategory is right exact. -/
 @[stacks 0754 "moreover: the inclusion functor preserves finite colimits"]
 lemma preservesFiniteColimits_ι_of_isWeakSerreClass : PreservesFiniteColimits P.ι :=
   have {X Y : P.FullSubcategory} (f : X ⟶ Y) := P.preservesCokernels_ι f
@@ -70,13 +75,8 @@ lemma preservesFiniteColimits_ι_of_isWeakSerreClass : PreservesFiniteColimits P
 
 end Moreover
 
-/-- **Stacks 02MO (2).** A weak Serre subcategory in the sense of 0754 contains the middle term of
-every five term exact sequence whose other four terms belong to it.
-
-The middle term is an extension of `ker (A₃ ⟶ A₄)` by `coker (A₀ ⟶ A₁)`: exactness at `A₁` makes
-`coker (A₀ ⟶ A₁) ⟶ A₂` a monomorphism, exactness at `A₃` makes `A₂ ⟶ ker (A₃ ⟶ A₄)` an
-epimorphism, and the resulting short complex is exact because it differs from `A₁ ⟶ A₂ ⟶ A₃` by
-an epimorphism on the left and a monomorphism on the right. -/
+/-- A weak Serre subcategory contains the middle term of an exact sequence of five objects whose
+other terms it contains. -/
 @[stacks 02MO "part 2"]
 theorem prop_obj₂_of_exact [P.IsWeakSerreClass] (S : ComposableArrows C 4) (hS : S.Exact)
     (h₀ : P (S.obj' 0)) (h₁ : P (S.obj' 1)) (h₃ : P (S.obj' 3)) (h₄ : P (S.obj' 4)) :
@@ -106,12 +106,12 @@ theorem prop_obj₂_of_exact [P.IsWeakSerreClass] (S : ComposableArrows C 4) (hS
         ⟨𝟙 _, 𝟙 _, kernel.ι _, by simp, by simp⟩).2 hM) hmono hepi)
     (P.prop_cokernel _ h₀ h₁) (P.prop_kernel _ h₃ h₄)
 
-/-- A short complex with zero first map and monomorphic second map is exact. -/
+/-- A short complex whose first map is zero and whose second map is a monomorphism is exact. -/
 private lemma exact_of_mono_of_eq_zero (S : ShortComplex C) (hf : S.f = 0) [Mono S.g] :
     S.Exact :=
   (ShortComplex.exact_iff_mono S hf).2 inferInstance
 
-/-- A short complex with zero second map and epimorphic first map is exact. -/
+/-- A short complex whose second map is zero and whose first map is an epimorphism is exact. -/
 private lemma exact_of_epi_of_eq_zero (S : ShortComplex C) (hg : S.g = 0) [Epi S.f] :
     S.Exact :=
   (ShortComplex.exact_iff_epi S hg).2 inferInstance
@@ -124,8 +124,8 @@ variable (hP : ∀ S : ComposableArrows C 4, S.Exact → P (S.obj' 0) → P (S.o
 
 include hP
 
-/-- Feed an explicit exact `A₀ ⟶ A₁ ⟶ A₂ ⟶ A₃ ⟶ A₄` to the five term condition, presented as
-three exact short complexes rather than as a `ComposableArrows`. -/
+/-- If `P` contains the middle term of every exact sequence of five objects whose other terms it
+contains, then this holds for a sequence given by three exact short complexes. -/
 lemma prop_mid_of_exact₄ {A₀ A₁ A₂ A₃ A₄ : C} {f₀ : A₀ ⟶ A₁} {f₁ : A₁ ⟶ A₂} {f₂ : A₂ ⟶ A₃}
     {f₃ : A₃ ⟶ A₄} (w₀ : f₀ ≫ f₁ = 0) (w₁ : f₁ ≫ f₂ = 0) (w₂ : f₂ ≫ f₃ = 0)
     (e₀ : (ShortComplex.mk f₀ f₁ w₀).Exact) (e₁ : (ShortComplex.mk f₁ f₂ w₁).Exact)
@@ -137,7 +137,7 @@ lemma prop_mid_of_exact₄ {A₀ A₁ A₂ A₃ A₄ : C} {f₀ : A₀ ⟶ A₁}
         (ComposableArrows.exact₂_mk _ w₂ e₂)))
     h₀ h₁ h₃ h₄
 
-/-- Condition (1): apply the five term condition to `X ⟶ X ⟶ 0 ⟶ X ⟶ X`. -/
+/-- In this case, `P` contains zero if it contains an object. -/
 lemma prop_zero_of_prop_obj₂ {X : C} (hX : P X) : P (0 : C) :=
   prop_mid_of_exact₄ hP (f₀ := 𝟙 X) (f₁ := (0 : X ⟶ 0)) (f₂ := (0 : (0 : C) ⟶ X)) (f₃ := 𝟙 X)
     (by simp) (by simp) (by simp)
@@ -146,11 +146,12 @@ lemma prop_zero_of_prop_obj₂ {X : C} (hX : P X) : P (0 : C) :=
     (exact_of_mono_of_eq_zero _ rfl) hX hX hX hX
 
 omit hP in
+/-- If `P (0 : C)`, then `P` contains zero. -/
 lemma containsZero_of_prop_obj₂ (h₀ : P (0 : C)) : P.ContainsZero :=
   ⟨0, isZero_zero C, h₀⟩
 
-/-- Condition (2), strict fullness: apply the condition to `0 ⟶ 0 ⟶ Y ⟶ X ⟶ 0`, using that an
-isomorphism is both a monomorphism and an epimorphism. -/
+/-- If `P` contains zero and the middle term of every exact sequence of five objects whose other
+terms it contains, then `P` is closed under isomorphisms. -/
 lemma isClosedUnderIsomorphisms_of_prop_obj₂ (h₀ : P (0 : C)) : P.IsClosedUnderIsomorphisms where
   of_iso {X Y} e hX :=
     prop_mid_of_exact₄ hP (f₀ := (0 : (0 : C) ⟶ 0)) (f₁ := (0 : (0 : C) ⟶ Y)) (f₂ := e.inv)
@@ -159,7 +160,8 @@ lemma isClosedUnderIsomorphisms_of_prop_obj₂ (h₀ : P (0 : C)) : P.IsClosedUn
       (exact_of_mono_of_eq_zero _ rfl)
       (exact_of_epi_of_eq_zero _ rfl) h₀ h₀ hX h₀
 
-/-- Condition (3) for kernels: apply the condition to `0 ⟶ 0 ⟶ ker f ⟶ X ⟶ Y`. -/
+/-- If `P` contains zero and the middle term of every exact sequence of five objects whose other
+terms it contains, then `P` is closed under kernels. -/
 lemma isClosedUnderKernels_of_prop_obj₂ [P.IsClosedUnderIsomorphisms] (h₀ : P (0 : C)) :
     P.IsClosedUnderKernels where
   kernels_le := by
@@ -171,7 +173,8 @@ lemma isClosedUnderKernels_of_prop_obj₂ [P.IsClosedUnderIsomorphisms] (h₀ : 
       (exact_of_mono_of_eq_zero _ rfl)
       (ShortComplex.kernelSequence_exact f) h₀ h₀ hf.1 hf.2
 
-/-- Condition (3) for cokernels: apply the condition to `X ⟶ Y ⟶ coker f ⟶ 0 ⟶ 0`. -/
+/-- If `P` contains zero and the middle term of every exact sequence of five objects whose other
+terms it contains, then `P` is closed under cokernels. -/
 lemma isClosedUnderCokernels_of_prop_obj₂ [P.IsClosedUnderIsomorphisms] (h₀ : P (0 : C)) :
     P.IsClosedUnderCokernels where
   cokernels_le := by
@@ -183,7 +186,8 @@ lemma isClosedUnderCokernels_of_prop_obj₂ [P.IsClosedUnderIsomorphisms] (h₀ 
       (exact_of_epi_of_eq_zero _ rfl)
       (ShortComplex.exact_of_isZero_X₂ _ (isZero_zero C)) hf.1 hf.2 h₀ h₀
 
-/-- Condition (4): a short exact sequence padded with zeros is a five term exact sequence. -/
+/-- If `P` contains zero and the middle term of every exact sequence of five objects whose other
+terms it contains, then `P` is closed under extensions. -/
 lemma isClosedUnderExtensions_of_prop_obj₂ (h₀ : P (0 : C)) : P.IsClosedUnderExtensions where
   prop_X₂_of_shortExact {S} hS h₁ h₃ := by
     have := hS.mono_f
@@ -195,9 +199,8 @@ lemma isClosedUnderExtensions_of_prop_obj₂ (h₀ : P (0 : C)) : P.IsClosedUnde
 
 end Converse
 
-/-- **Stacks 0754.** The closure conditions defining `IsWeakSerreClass` are equivalent to the
-definition of a weak Serre subcategory in 02MO (2): being nonempty and containing the middle term
-of every five term exact sequence whose other four terms belong to it. -/
+/-- A property defines a weak Serre subcategory if and only if it holds for some object and for
+the middle term of every exact sequence of five objects for whose other terms it holds. -/
 @[stacks 0754]
 theorem isWeakSerreClass_iff_prop_obj₂_of_exact :
     P.IsWeakSerreClass ↔ (∃ X, P X) ∧

@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Preliminaries.DerivedCategories.DerivedCategory.HomToSingleInjective
+public import Preliminaries.DerivedCategories.DerivedCategory.InjectiveRepresents
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 public import Preliminaries.DerivedCategories.Triangulated.HomDualizing
 
@@ -49,7 +49,7 @@ theorem isHomDualizing_singleFunctor [Injective (ModuleCat.of R R)]
     obtain ⟨s, hs⟩ := h.2 (ModuleCat.ofHom (LinearMap.toSpanSingleton R _ x))
     exact ⟨s, (congrArg (fun f ↦ f.hom (1 : R)) hs).trans (one_smul R x)⟩
   exact .of_corepresentable (DerivedCategory.homologyFunctor _ 0) o (key O) (key A)
-    (DerivedCategory.bijective_homologyFunctor_map_singleFunctor_of_injective _ A)
+    (DerivedCategory.bijective_homologyFunctor_map_singleFunctor_of_injective A _ 0)
 
 
 end CategoryTheory

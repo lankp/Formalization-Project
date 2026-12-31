@@ -2,60 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Impurity/QuasiFiniteNeighborhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import SchemeTheory.Descent.EtaleLocal.Fiber
-public import SchemeTheory.Divisors.RelativeAssassinTwo.BaseChange
+public import SchemeTheory.Descent.Finiteness.PushforwardFinite
 public import SchemeTheory.LimitsOfSchemes.AffineTilde
-public import SchemeTheory.MoreOnFlatness.PureModules.Impurities
-public import SchemeTheory.MoreOnFlatness.RelativelyPure.BaseChange
-public import SchemeTheory.MoreOnFlatness.RelativelyPure.FinitePushforward
+public import SchemeTheory.MoreOnFlatness.RelativelyPure.ImpurityAscent
+public import SchemeTheory.MoreOnFlatness.RelativelyPure.ImpurityDescent
 public import SchemeTheory.MoreOnMorphisms.EtaleLocalizationQuasiFinite.FiniteNeighborhood
+public import SchemeTheory.MoreOnMorphisms.Flatness.FiniteNeighborhood
+public import SchemeTheory.MoreOnMorphisms.Thickenings
 public import SchemeTheory.MorphismsOfSchemes.Open.Generizing
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Locus
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
-# A quasi-finite impurity occurs over an elementary étale neighbourhood
+# Quasi-finite impurities
 
-An impurity whose test family is quasi-finite over the base at the distinguished point can be
-replaced by one whose test family is an elementary étale neighbourhood of the distinguished
-point of the base.
-
-The test family is first restricted to the open locus of quasi-finiteness, where the
-distinguished point becomes isolated in its fibre; making a quasi-finite morphism finite by an
-elementary étale base change then produces an elementary étale neighbourhood `U` of the
-distinguished point and an open `V` of the base change which is finite over `U` and has exactly
-one point `v` above the distinguished point of `U`. Since `V ⟶ T` is étale, hence open, the
-given specialization lifts to a generalization `v'` of `v`, and the chosen point of the impurity
-lifts to a point of the base change along `V`, which stays in the relative assassin because an
-étale base change pulls the relative assassin back exactly. Its image in the base change along
-`U` is still in the relative assassin, and the closure of that image misses the fibre over the
-distinguished point of `U` because `V ⟶ U` is finite with `v` as its only point there.
+Let `D` be an impurity of a module over the point `s`, with test family `T ⟶ S` and `t` in
+`T` over `s`.  If `T ⟶ S` is quasi-finite at `t`, then there is an impurity over an elementary étale
+neighbourhood of `s`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isImpurity_elementaryEtaleNeighborhood_of_quasiFiniteAt` is the
-  source's statement.
-* `AlgebraicGeometry.mem_relativeAssassin_map_of_isIso`: an isomorphism of schemes over a base
-  carries the relative assassin of a pulled-back module to that of the module itself.
-
-## Implementation notes
-
-The elementary étale neighbourhood produced is the one attached to the quasi-finite locus, with
-its distinguished point transported to the distinguished point of the base along
-`AlgebraicGeometry.ImpurityDiagram.mapsToChosenPoint`; the conclusion records elementariness of
-the neighbourhood built from the fields of the resulting impurity diagram, which is the form in
-which the other descent statements for impurities are phrased.
-
-The test family of the resulting impurity diagram is Mathlib's chosen fibre product of the
-morphism of the pre-pure situation with the structure morphism of the neighbourhood. Membership
-in its relative assassin is obtained from membership over `V` by transporting along the
-isomorphism which the cartesian square of `V` over `U` provides.
+* `AlgebraicGeometry.exists_isImpurity_elementaryEtaleNeighborhood_of_quasiFiniteAt`
 
 ## References
 
@@ -70,22 +44,9 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- An isomorphism of schemes over a base carries the relative assassin of the pullback of a
-module to the relative assassin of the module itself. -/
-theorem mem_relativeAssassin_map_of_isIso {Z Z' T : Scheme.{u}} (e : Z ⟶ Z') [IsIso e]
-    (h : Z' ⟶ T) [LocallyOfFiniteType h] (G : Z'.Modules) [G.IsQuasicoherent] {z : Z}
-    (hz : z ∈ DCAG.Divisors.relativeAssassin (e ≫ h)
-      ((Scheme.Modules.pullback e).obj G)) :
-    e.base z ∈ DCAG.Divisors.relativeAssassin h G := by
-  have hiso : (Scheme.Modules.pushforward e).obj ((Scheme.Modules.pullback e).obj G) ≅ G :=
-    (asIso ((Scheme.Modules.pullbackPushforwardAdjunction e).unit.app G)).symm
-  rw [← relativeAssassin_eq_of_moduleIso h hiso,
-    relativeAssassin_pushforward_eq_image e h ((Scheme.Modules.pullback e).obj G)]
-  exact ⟨z, hz, rfl⟩
-
-/-- An impurity which, after restriction of its test family to an open subset containing the
-distinguished point, admits a finite neighbourhood of that point over an elementary étale
-neighbourhood of the base point, occurs over that elementary étale neighbourhood. -/
+/-- Let `Q` be an open neighbourhood of `t` in `T`.  If some elementary étale neighbourhood `U` of
+`s` and some open of `Q ×_S U` finite over `U` with only one point `v` over the distinguished point
+of `U` exist, with `v` over `t`, then there is an impurity over `U`. -/
 private theorem exists_isImpurity_of_finiteNeighborhoodAt (P : PrePureSituation.{u})
     (D : ImpurityDiagram P) (hD : IsImpurity P D) (Q : D.T.Opens) (htQ : D.t ∈ Q)
     (N : DCAG.Flatness.FiniteNeighborhoodAt (Q.ι ≫ D.g) (⟨D.t, htQ⟩ : Q.toScheme)) :
@@ -96,147 +57,24 @@ private theorem exists_isImpurity_of_finiteNeighborhoodAt (P : PrePureSituation.
            toBase := D'.g
            etale_toBase := hD'
            map_point := D'.mapsToChosenPoint } : EtaleNeighborhood P.S P.s) := by
-  classical
-  have hLFT : LocallyOfFiniteType D.toT :=
-    MorphismProperty.of_isPullback D.isPullback inferInstance
-  let tQ : Q.toScheme := ⟨D.t, htQ⟩
-  let gQ : Q.toScheme ⟶ P.S := Q.ι ≫ D.g
-  have hgQ : gQ.base tQ = P.s := D.mapsToChosenPoint
-  let U : EtaleNeighborhood P.S P.s :=
-    { scheme := N.neighborhood.scheme
-      point := N.neighborhood.point
-      toBase := N.neighborhood.toBase
-      etale_toBase := N.neighborhood.etale_toBase
-      map_point := N.neighborhood.map_point.trans hgQ }
-  have hUelem : U.IsElementary := by
-    rw [EtaleNeighborhood.isElementary_iff]
-    exact (EtaleNeighborhood.isElementary_iff N.neighborhood).mp N.elementary
-  let V : (pullback gQ U.toBase).Opens := N.openSubscheme
-  obtain ⟨hVfinite, ⟨v, hv, hvuniq⟩, hvspec⟩ := N.spec
-  have hb : ∀ {A B : Scheme.{u}} {f g : A ⟶ B}, f = g → ∀ x, f.base x = g.base x :=
-    fun h x ↦ by rw [h]
-  /- The two projections of `V`. -/
-  let pVT : V.toScheme ⟶ D.T := V.ι ≫ pullback.fst gQ U.toBase ≫ Q.ι
-  let pVU : V.toScheme ⟶ U.scheme := V.ι ≫ pullback.snd gQ U.toBase
-  have hEtalePVT : Etale pVT := inferInstance
-  have hLFTPVT : LocallyOfFiniteType pVT := inferInstance
-  have hLQFPVT : LocallyQuasiFinite pVT := inferInstance
-  have hFinitePVU : IsFinite pVU := hVfinite
-  have hvt : pVT.base v = D.t := by
-    change Q.ι.base ((V.ι ≫ pullback.fst gQ U.toBase).base v) = D.t
-    rw [(hvspec v hv).1]
-    rfl
-  have hpVTU : pVT ≫ D.g = pVU ≫ U.toBase := by
-    change V.ι ≫ (pullback.fst gQ U.toBase ≫ Q.ι) ≫ D.g =
-      (V.ι ≫ pullback.snd gQ U.toBase) ≫ U.toBase
-    rw [Category.assoc, Category.assoc]
-    exact congrArg (fun k : (pullback gQ U.toBase : Scheme.{u}) ⟶ P.S ↦ V.ι ≫ k)
-      (pullback.condition (f := gQ) (g := U.toBase))
-  /- Lift the specialization along the étale, hence open, morphism `pVT`. -/
-  obtain ⟨v', hv'spec, hv't⟩ :=
-    liftsGeneralizations_of_isOpenMap pVT pVT.isOpenMap hvt D.specializes
-  have huu' : pVU.base v' ⤳ U.point := by
-    have := hv'spec.map pVU.continuous
-    rwa [hv] at this
-  /- Lift the chosen point of the impurity to the base change along `V`. -/
-  let W := pullback D.toT pVT
-  let r : W ⟶ D.X_T := pullback.fst D.toT pVT
-  let q : W ⟶ V.toScheme := pullback.snd D.toT pVT
-  obtain ⟨ζ, hζr₀, hζq₀⟩ := Scheme.Pullback.exists_preimage_pullback D.xi v'
-    (show D.toT.base D.xi = pVT.base v' by rw [D.xi_liesOver, hv't])
-  have hζr : r.base ζ = D.xi := hζr₀
-  have hζq : q.base ζ = v' := hζq₀
-  have hWcond : ∀ w : W, D.toT.base (r.base w) = pVT.base (q.base w) := fun w ↦
-    hb (pullback.condition (f := D.toT) (g := pVT)) w
-  have hζass : ζ ∈ DCAG.Divisors.relativeAssassin q
-      ((Scheme.Modules.pullback r).obj (D.pulledBack P)) := by
-    refine preimage_relativeAssassin_eq_pullback_of_locallyQuasiFinite D.toT pVT
-      (D.pulledBack P) ▸ ?_
-    change r.base ζ ∈ DCAG.Divisors.relativeAssassin D.toT (D.pulledBack P)
-    rw [hζr]
-    exact hD.1
-  /- Compare with the base change along `U`. -/
-  let XU := pullback P.f U.toBase
-  let b : XU ⟶ U.scheme := pullback.snd P.f U.toBase
-  let G := (Scheme.Modules.pullback (pullback.fst P.f U.toBase)).obj P.F
-  have hcompX : (r ≫ D.toX) ≫ P.f = (q ≫ pVU) ≫ U.toBase :=
-    calc
-      (r ≫ D.toX) ≫ P.f = r ≫ D.toT ≫ D.g := by rw [Category.assoc, D.isPullback.w]
-      _ = (r ≫ D.toT) ≫ D.g := (Category.assoc _ _ _).symm
-      _ = (q ≫ pVT) ≫ D.g := by rw [pullback.condition (f := D.toT) (g := pVT)]
-      _ = q ≫ pVT ≫ D.g := Category.assoc _ _ _
-      _ = q ≫ pVU ≫ U.toBase := by rw [hpVTU]
-      _ = (q ≫ pVU) ≫ U.toBase := (Category.assoc _ _ _).symm
-  let xmap : W ⟶ XU := pullback.lift (r ≫ D.toX) (q ≫ pVU) hcompX
-  have hmapfst : xmap ≫ pullback.fst P.f U.toBase = r ≫ D.toX := pullback.lift_fst _ _ _
-  have hmapsnd : xmap ≫ b = q ≫ pVU := pullback.lift_snd _ _ _
-  have hbq : ∀ w : W, b.base (xmap.base w) = pVU.base (q.base w) := hb hmapsnd
-  have hsq : IsPullback xmap q b pVU := by
-    have houter : IsPullback (r ≫ D.toX) q P.f (pVT ≫ D.g) :=
-      (IsPullback.of_hasPullback D.toT pVT).paste_horiz D.isPullback
-    rw [hpVTU, ← hmapfst] at houter
-    exact IsPullback.of_right houter hmapsnd (IsPullback.of_hasPullback P.f U.toBase)
-  have hFiniteXmap : IsFinite xmap := MorphismProperty.of_isPullback hsq.flip inferInstance
-  have hζassU : ζ ∈ DCAG.Divisors.relativeAssassin q
-      ((Scheme.Modules.pullback xmap).obj G) := by
-    refine relativeAssassin_eq_of_moduleIso q
-      ((Scheme.Modules.pullbackComp xmap (pullback.fst P.f U.toBase)).app P.F ≪≫
-        (Scheme.Modules.pullbackCongr hmapfst).app P.F ≪≫
-          (Scheme.Modules.pullbackComp r D.toX).symm.app P.F) ▸ hζass
-  have hθ : xmap.base ζ ∈ DCAG.Divisors.relativeAssassin b G := by
-    let e : W ≅ pullback b pVU := hsq.isoPullback
-    have hefst : e.hom ≫ pullback.fst b pVU = xmap := hsq.isoPullback_hom_fst
-    have hesnd : e.hom ≫ pullback.snd b pVU = q := hsq.isoPullback_hom_snd
-    have hmem : e.hom.base ζ ∈ DCAG.Divisors.relativeAssassin (pullback.snd b pVU)
-        ((Scheme.Modules.pullback (pullback.fst b pVU)).obj G) := by
-      have eIso : (Scheme.Modules.pullback e.hom).obj
-          ((Scheme.Modules.pullback (pullback.fst b pVU)).obj G) ≅
-            (Scheme.Modules.pullback xmap).obj G :=
-        (Scheme.Modules.pullbackComp e.hom (pullback.fst b pVU)).app G ≪≫
-          (Scheme.Modules.pullbackCongr hefst).app G
-      refine mem_relativeAssassin_map_of_isIso e.hom (pullback.snd b pVU) _ ?_
-      rw [hesnd, relativeAssassin_eq_of_moduleIso q eIso]
-      exact hζassU
-    have hpre := relativeAssassin_pullback_subset_preimage b pVU G hmem
-    exact hb hefst ζ ▸ Set.mem_preimage.mp hpre
-  /- The closure of the new chosen point misses the fibre over the distinguished point. -/
-  have hdis : closure {xmap.base ζ} ∩ Set.range (b.fiberι U.point) = ∅ := by
-    refine Set.eq_empty_iff_forall_notMem.mpr fun y hy ↦ ?_
-    obtain ⟨z, hzclose, hzy⟩ : y ∈ xmap.base '' closure ({ζ} : Set W) := by
-      rw [← xmap.isClosedMap.closure_image_eq_of_continuous xmap.continuous,
-        Set.image_singleton]
-      exact hy.1
-    have hby : b.base y = U.point := by
-      rw [b.range_fiberι] at hy
-      exact hy.2
-    have hqz : q.base z = v := by
-      refine hvuniq (q.base z) ?_
-      exact (hbq z).symm.trans ((congrArg b.base hzy).trans hby)
-    refine Set.eq_empty_iff_forall_notMem.mp hD.2 (r.base z) ⟨?_, ?_⟩
-    · refine specializes_iff_mem_closure.mp ?_
-      have hspec : r.base ζ ⤳ r.base z :=
-        (specializes_iff_mem_closure.mpr hzclose).map r.continuous
-      rwa [hζr] at hspec
-    · rw [D.toT.range_fiberι]
-      exact Set.mem_preimage.mpr (Set.mem_singleton_iff.mpr
-        ((hWcond z).trans (by rw [hqz, hvt])))
-  refine ⟨{ T := U.scheme
-            g := U.toBase
-            t' := pVU.base v'
-            t := U.point
-            specializes := huu'
-            mapsToChosenPoint := U.map_point
-            X_T := XU
-            toX := pullback.fst P.f U.toBase
-            toT := b
-            isPullback := IsPullback.of_hasPullback P.f U.toBase
-            xi := xmap.base ζ
-            xi_liesOver := by rw [hbq, hζq] }, inferInstance, ⟨hθ, hdis⟩, hUelem⟩
+  let u := pullback.snd (Q.ι ≫ D.g) N.neighborhood.toBase
+  obtain ⟨hfin, ⟨v, hv, hvuniq⟩, hvspec⟩ := N.spec
+  let p : N.openSubscheme.toScheme ⟶ D.T :=
+    N.openSubscheme.ι ≫ pullback.fst (Q.ι ≫ D.g) N.neighborhood.toBase ≫ Q.ι
+  have hp : p v = D.t := congrArg Q.ι (hvspec v hv).1
+  have hpu : (N.openSubscheme.ι ≫ u) ≫ N.neighborhood.toBase = p ≫ D.g := by
+    simp only [p, u, Category.assoc, ← pullback.condition]
+  have : IsFinite (N.openSubscheme.ι ≫ u) := hfin
+  obtain ⟨v', hv', y, hy, hE⟩ := exists_isImpurity_restrict hD p hp
+  refine ⟨(D.restrict p hv' hp hy).map (N.openSubscheme.ι ≫ u) N.neighborhood.toBase hpu,
+    inferInstance, isImpurity_map hE _ _ hpu fun y hy ↦ hvuniq y (hy.trans hv), ?_⟩
+  refine (EtaleNeighborhood.isElementary_iff _).mpr ?_
+  change IsIso (N.neighborhood.toBase.residueFieldMap ((N.openSubscheme.ι ≫ u) v))
+  rw [hv]
+  exact (EtaleNeighborhood.isElementary_iff N.neighborhood).mp N.elementary
 
-/-- **Stacks Project, Tag 05J0.** If a pre-pure situation admits an impurity whose test family
-is quasi-finite over the base at the distinguished point, then it admits one whose test family,
-pointed at the distinguished point, is an elementary étale neighbourhood of the chosen point of
-the base. -/
+/-- If there is an impurity whose test family is quasi-finite at the point over `s`, then there is
+an impurity over an elementary étale neighbourhood of `s`. -/
 @[stacks 05J0]
 theorem exists_isImpurity_elementaryEtaleNeighborhood_of_quasiFiniteAt
     (P : PrePureSituation.{u})
@@ -260,5 +98,3 @@ theorem exists_isImpurity_elementaryEtaleNeighborhood_of_quasiFiniteAt
     (DCAG.Flatness.finiteNeighborhoodAt ((quasiFiniteLocus D.g).ι ≫ D.g) _ hiso)
 
 end AlgebraicGeometry
-
-end

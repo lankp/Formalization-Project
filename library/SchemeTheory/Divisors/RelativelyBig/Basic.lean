@@ -10,7 +10,7 @@ import SchemeTheory.ConstructionsOfSchemes.AmpleImmersionReduction.Generation
 import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceZero
 import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.Comparison
 public import SchemeTheory.Divisors.RelativelyBig.Defs
-import SchemeTheory.Varieties.Basic
+import SchemeTheory.Varieties.LiftInvertible.DisjointCover
 
 /-!
 # Big invertible modules with one global section

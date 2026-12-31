@@ -2,83 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjInclusionDegreeSection/Unit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 
 /-!
-# Global sections pulled back, and the pseudofunctoriality of the inverse image
+# Pulled back global sections
 
-A global section of a sheaf of modules `M` on `Y` has a canonical image in the global sections of
-`f^*M` for a morphism `f : X ⟶ Y`: the unit of the pullback--pushforward adjunction, read over
-`⊤`, since `f ⁻¹ᵁ ⊤` and `⊤` are definitionally equal. This file names that operation and proves
-how it interacts with the four structural isomorphisms of the inverse image — the identity, a
-composite, two equal morphisms, and a morphism of the module being pulled back.
-
-Those four facts are what a computation along a *composite* of pullbacks needs. The
-pseudofunctoriality isomorphisms `AlgebraicGeometry.Scheme.Modules.pullbackId`,
-`pullbackComp` and `pullbackCongr` are isomorphisms of *functors*, with no description on
-sections; without the lemmas below a global section cannot be followed through them at all.
+A global section of a sheaf of modules `M` on `Y` has an image in the global sections of `f^* M`, by
+the unit of the adjunction of pullback and pushforward. This operation is compatible with morphisms
+of modules and with the isomorphisms for the identity, for composites and for equal morphisms.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.PullbackUnit.pullbackSection`: the image of a global section under
-  the unit of the pullback--pushforward adjunction.
+* `pullbackSection`: the image of a global section in the global sections of the pullback.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PullbackUnit.pullback_map_pullbackSection`: naturality — the pullback
-  of a morphism carries the pulled-back section to the pulled-back image.
-* `DCAG.AlgebraicGeometry.PullbackUnit.pullbackId_hom_pullbackSection`: the identification of
-  the pullback along the identity with the identity functor undoes the operation.
-* `DCAG.AlgebraicGeometry.PullbackUnit.pullbackComp_inv_pullbackSection` and
-  `pullbackComp_hom_pullbackSection`: the operation for a composite is the operation for the two
-  factors, in both directions across the pseudofunctoriality isomorphism.
-* `DCAG.AlgebraicGeometry.PullbackUnit.pullbackCongr_hom_pullbackSection` and
-  `pullbackCongr_inv_pullbackSection`: the operation does not see which of two equal morphisms it
-  is formed with.
-
-## The route
-
-Three of the four are the *same* Mathlib lemma, `CategoryTheory.unit_conjugateEquiv`, read at the
-two coherences Mathlib already supplies for the inverse image:
-`AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackId_hom` and
-`conjugateEquiv_pullbackComp_inv`. `CategoryTheory.conjugateEquiv` is the bijection between
-natural transformations of left adjoints and of right adjoints, and `unit_conjugateEquiv` is
-exactly the statement that the units agree across it. Taking components at `⊤` turns each into a
-statement about sections, because the matching pushforward isomorphisms
-`AlgebraicGeometry.Scheme.Modules.pushforwardId` and `pushforwardComp` are the *identity* on
-sections (`pushforwardId_inv_app_app`, `pushforwardComp_hom_app_app`, both `rfl`). The composite
-adjunction's unit is unfolded by `CategoryTheory.Adjunction.comp_unit_app`.
-
-Naturality is `CategoryTheory.NatTrans.naturality` of the unit, transported onto a section.
-Congruence is `subst` on the equality of morphisms, after which
-`AlgebraicGeometry.Scheme.Modules.pullbackCongr` is `CategoryTheory.eqToIso` of a reflexivity
-proof and both directions are the identity.
-
-The `hom` direction for a composite is the `inv` direction cancelled, which needs an
-isomorphism of *functors* to cancel at a component rather than an isomorphism of objects: see
-the implementation note.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Modules` is a `def` and every equality of morphisms here is transported
-onto a section by `congrArg` of a function that evaluates a morphism, never by `rw`.
-
-`DCAG.AlgebraicGeometry.PullbackUnit.natIso_hom_inv_app` cancels a natural isomorphism at a
-component *without* forming `CategoryTheory.Iso.app`. That is deliberate.
-`AlgebraicGeometry.Scheme.Modules.pullback` is a left adjoint obtained by a choice principle, so
-reducing it is hopeless, and `CategoryTheory.Iso.app_hom` on a component of `pullbackComp`
-exhausts the kernel's budget, as recorded in
-`library/SchemeTheory/ConstructionsOfSchemes/ProjInclusionTwist/Basic.lean`.
-Cancelling at the level of the natural isomorphism keeps the component opaque.
-
-## References
-
-* [Stacks Project, Tag 01MY](https://stacks.math.columbia.edu/tag/01MY)
-* [Stacks Project, Tag 01NO](https://stacks.math.columbia.edu/tag/01NO)
+* `pullback_map_pullbackSection`: naturality in the module.
+* `pullback_map_comp_pullbackSection`: compatibility with a morphism `P^* M ⟶ N` defined by a
+  morphism over a scheme through which both factor.
+* `pullbackId_hom_pullbackSection`, `pullbackComp_inv_pullbackSection`,
+  `pullbackComp_hom_pullbackSection`, `pullbackCongr_hom_pullbackSection`,
+  `pullbackCongr_inv_pullbackSection`: compatibility with the isomorphisms of pullbacks.
 -/
 
 @[expose] public noncomputable section
@@ -87,82 +35,78 @@ open CategoryTheory TopologicalSpace Opposite AlgebraicGeometry
 
 namespace DCAG.AlgebraicGeometry.PullbackUnit
 
-universe u
+universe u v w uc vc
 
 variable {X Y Z : Scheme.{u}}
 
-/-- A natural isomorphism of functors landing in sheaves of modules on a scheme cancels on
-sections, at a component. Stated for the natural isomorphism rather than for
-`CategoryTheory.Iso.app` of it: forming the component as an isomorphism of objects requires
-`CategoryTheory.Iso.app_hom`, which for a component of
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` exhausts the kernel's budget. -/
-public theorem natIso_hom_inv_app {C : Type*} [Category C] {W : Scheme.{u}}
+/-- The two components of a natural isomorphism of functors to sheaves of modules are inverse to
+each other on sections. -/
+theorem natIso_hom_inv_app {C : Type*} [Category C] {W : Scheme.{u}}
     {F G : C ⥤ W.Modules} (ε : F ≅ G) (c : C) (V : W.Opens) (x : (G.obj c).val.obj (op V)) :
     (ε.hom.app c).val.app (op V) ((ε.inv.app c).val.app (op V) x) = x :=
-  congrArg (fun ρ : G ⟶ G => (ρ.app c).val.app (op V) x) ε.inv_hom_id
+  congrArg (fun ρ : G ⟶ G ↦ (ρ.app c).val.app (op V) x) ε.inv_hom_id
 
-/-- Equal morphisms of sheaves of modules agree on a global section. -/
-private theorem app_top_congr {W : Scheme.{u}} {M N : W.Modules} {ρ σ : M ⟶ N} (h : ρ = σ)
-    (s : M.val.obj (op ⊤)) : ρ.val.app (op ⊤) s = σ.val.app (op ⊤) s :=
-  congrArg (fun ρ : M ⟶ N => ρ.val.app (op ⊤) s) h
+/-- Equal morphisms of sheaves of modules are equal on sections. -/
+theorem val_app_congr {C : Type uc} [Category.{vc} C] {J : GrothendieckTopology C}
+    {R : Sheaf J RingCat.{w}} {M N : SheafOfModules.{v} R} {a b : M ⟶ N} (hab : a = b)
+    (V : Cᵒᵖ) (s : (M.val.obj V : Type v)) : a.val.app V s = b.val.app V s := by
+  subst hab
+  rfl
 
-/-- **A global section pulled back.** The image of a global section of `M` in the global sections
-of `f^*M`, under the unit of the pullback--pushforward adjunction. The two sides typecheck
-against each other because `f ⁻¹ᵁ ⊤` and `⊤` are definitionally equal. -/
-public def pullbackSection (f : X ⟶ Y) (M : Y.Modules) (s : M.val.obj (op ⊤)) :
+/-- If `a` carries the section `x` to `y`, then `a ≫ b` carries `x` to the image of `y` under `b`.
+-/
+theorem comp_app_of {W : Scheme.{u}} {M₀ M₁ M₂ : W.Modules} (a : M₀ ⟶ M₁) (b : M₁ ⟶ M₂)
+    (V : W.Opens) {x : M₀.val.obj (op V)} {y : M₁.val.obj (op V)}
+    (he : a.val.app (op V) x = y) :
+    (a ≫ b).val.app (op V) x = b.val.app (op V) y :=
+  congrArg (b.val.app (op V)) he
+
+/-- The image of a global section of `M` in the global sections of `f^* M`, under the unit of the
+adjunction of pullback and pushforward. -/
+def pullbackSection (f : X ⟶ Y) (M : Y.Modules) (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullback f).obj M).val.obj (op ⊤) :=
   ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M).val.app (op ⊤) s
 
-/-- **Naturality.** The pullback of a morphism carries the pulled-back section to the pulled-back
-image. This is naturality of the unit of the adjunction, read over `⊤`. -/
-public theorem pullback_map_pullbackSection (f : X ⟶ Y) {M N : Y.Modules} (φ : M ⟶ N)
+/-- The pullback of a morphism of modules carries the pullback of a section to the pullback of its
+image. -/
+theorem pullback_map_pullbackSection (f : X ⟶ Y) {M N : Y.Modules} (φ : M ⟶ N)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullback f).map φ).val.app (op ⊤) (pullbackSection f M s) =
       pullbackSection f N (φ.val.app (op ⊤) s) :=
-  app_top_congr ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality φ).symm s
+  val_app_congr ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality φ).symm _ s
 
-/-- **Congruence, forwards.** The identification of the pullbacks along two equal morphisms
-carries the section pulled back along one to the section pulled back along the other. -/
-public theorem pullbackCongr_hom_pullbackSection {f g : X ⟶ Y} (hf : f = g) (M : Y.Modules)
+/-- The isomorphism of the pullbacks along equal morphisms `f` and `g` carries the pullback of a
+section along `f` to that along `g`. -/
+theorem pullbackCongr_hom_pullbackSection {f g : X ⟶ Y} (hf : f = g) (M : Y.Modules)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullbackCongr hf).hom.app M).val.app (op ⊤) (pullbackSection f M s) =
       pullbackSection g M s := by
   subst hf
   rfl
 
-/-- **Congruence, backwards.** -/
-public theorem pullbackCongr_inv_pullbackSection {f g : X ⟶ Y} (hf : f = g) (M : Y.Modules)
+/-- The inverse of the isomorphism of the pullbacks along equal morphisms `f` and `g` carries the
+pullback of a section along `g` to that along `f`. -/
+theorem pullbackCongr_inv_pullbackSection {f g : X ⟶ Y} (hf : f = g) (M : Y.Modules)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullbackCongr hf).inv.app M).val.app (op ⊤) (pullbackSection g M s) =
       pullbackSection f M s := by
   subst hf
   rfl
 
-/-- **The identity.** Pulling a global section back along the identity and undoing the
-identification of that pullback with the identity functor returns the section.
-
-This is `CategoryTheory.unit_conjugateEquiv` at
-`AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackId_hom`: the conjugate of
-`pullbackId`'s `hom` is `pushforwardId`'s `inv`, which is the identity on sections. -/
-public theorem pullbackId_hom_pullbackSection (W : Scheme.{u}) (M : W.Modules)
+/-- The isomorphism of the pullback along the identity with the identity functor carries the
+pullback of a section to the section. -/
+theorem pullbackId_hom_pullbackSection (W : Scheme.{u}) (M : W.Modules)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullbackId W).hom.app M).val.app (op ⊤) (pullbackSection (𝟙 W) M s) = s := by
   have h := unit_conjugateEquiv (Adjunction.id)
     (Scheme.Modules.pullbackPushforwardAdjunction (𝟙 W))
     (Scheme.Modules.pullbackId W).hom M
   rw [Scheme.Modules.conjugateEquiv_pullbackId_hom] at h
-  exact (app_top_congr h s).symm
+  exact (val_app_congr h _ s).symm
 
-/-- **Composition, backwards.** The section pulled back along a composite, carried across the
-pseudofunctoriality isomorphism, is the section pulled back along the second factor and then
-along the first.
-
-This is `CategoryTheory.unit_conjugateEquiv` at
-`AlgebraicGeometry.Scheme.Modules.conjugateEquiv_pullbackComp_inv`: the conjugate of
-`pullbackComp`'s `inv` is `pushforwardComp`'s `hom`, which is the identity on sections, and the
-composite adjunction's unit is the composite of the two units
-(`CategoryTheory.Adjunction.comp_unit_app`). -/
-public theorem pullbackComp_inv_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M : Z.Modules)
+/-- The inverse of `pullbackComp` carries the pullback of a section along `f ≫ g` to its pullback
+along `g` and then along `f`. -/
+theorem pullbackComp_inv_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M : Z.Modules)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullbackComp f g).inv.app M).val.app (op ⊤)
         (pullbackSection (f ≫ g) M s) =
@@ -173,11 +117,11 @@ public theorem pullbackComp_inv_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M :
     (Scheme.Modules.pullbackPushforwardAdjunction (f ≫ g))
     (Scheme.Modules.pullbackComp f g).inv M
   rw [Scheme.Modules.conjugateEquiv_pullbackComp_inv, Adjunction.comp_unit_app] at h
-  exact (app_top_congr h s).symm
+  exact (val_app_congr h _ s).symm
 
-/-- **Composition, forwards.** The same identity read in the other direction, obtained by
-cancelling the pseudofunctoriality isomorphism at the component. -/
-public theorem pullbackComp_hom_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M : Z.Modules)
+/-- The isomorphism `pullbackComp` carries the pullback of a section along `g` and then along `f` to
+its pullback along `f ≫ g`. -/
+theorem pullbackComp_hom_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M : Z.Modules)
     (s : M.val.obj (op ⊤)) :
     ((Scheme.Modules.pullbackComp f g).hom.app M).val.app (op ⊤)
         (pullbackSection f ((Scheme.Modules.pullback g).obj M) (pullbackSection g M s)) =
@@ -185,6 +129,27 @@ public theorem pullbackComp_hom_pullbackSection (f : X ⟶ Y) (g : Y ⟶ Z) (M :
   (congrArg (((Scheme.Modules.pullbackComp f g).hom.app M).val.app (op ⊤))
       (pullbackComp_inv_pullbackSection f g M s).symm).trans
     (natIso_hom_inv_app (Scheme.Modules.pullbackComp f g) M ⊤ _)
+
+/-- Let `s ≫ q = P` and `s ≫ i = 𝟙`, and let `τ : q^* M ⟶ i^* N` carry the pullback of a global
+section `m` to the pullback of `t`. The morphism `P^* M ≅ s^* q^* M ⟶ s^* i^* N ≅ N` defined by `τ`
+carries the pullback of `m` to `t`. -/
+theorem pullback_map_comp_pullbackSection {D : Scheme.{u}} {P : X ⟶ Y} (s : X ⟶ D) (q : D ⟶ Y)
+    (i : D ⟶ X) (hP : s ≫ q = P) (hs : s ≫ i = 𝟙 X) {M : Y.Modules} {N : X.Modules}
+    (τ : (Scheme.Modules.pullback q).obj M ⟶ (Scheme.Modules.pullback i).obj N)
+    {m : M.val.obj (op ⊤)} {t : N.val.obj (op ⊤)}
+    (hτ : τ.val.app (op ⊤) (pullbackSection q M m) = pullbackSection i N t) :
+    (((Scheme.Modules.pullbackCongr hP).inv.app M ≫
+          (Scheme.Modules.pullbackComp s q).inv.app M ≫ (Scheme.Modules.pullback s).map τ) ≫
+        ((Scheme.Modules.pullbackComp s i).hom.app N ≫
+          (Scheme.Modules.pullbackCongr hs).hom.app N ≫
+          (Scheme.Modules.pullbackId X).hom.app N)).val.app (op ⊤) (pullbackSection P M m) = t := by
+  refine Eq.trans (comp_app_of _ _ ⊤ (y := pullbackSection s _ (pullbackSection i N t)) ?_) ?_
+  · refine (comp_app_of _ _ ⊤ (pullbackCongr_inv_pullbackSection hP M m)).trans ?_
+    refine (comp_app_of _ _ ⊤ (pullbackComp_inv_pullbackSection s q M m)).trans ?_
+    exact (pullback_map_pullbackSection s τ _).trans (congrArg (pullbackSection s _) hτ)
+  · refine (comp_app_of _ _ ⊤ (pullbackComp_hom_pullbackSection s i N t)).trans ?_
+    refine (comp_app_of _ _ ⊤ (pullbackCongr_hom_pullbackSection hs N t)).trans ?_
+    exact pullbackId_hom_pullbackSection X N t
 
 end DCAG.AlgebraicGeometry.PullbackUnit
 

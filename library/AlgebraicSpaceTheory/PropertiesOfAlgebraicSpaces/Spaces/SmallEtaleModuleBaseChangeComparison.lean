@@ -2,33 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModuleBaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleEtaleBaseChangeUnitSquare
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.FormalGlueingModulesFlatBaseChange
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
+public import Mathlib.RingTheory.Etale.Finite
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
 
 /-!
-# The base change map of modules of small étale ringed topoi against the canonical one
+# Two base change maps for modules on algebraic spaces
 
-Let `g' ≫ f = f' ≫ g` be a commutative square of algebraic spaces.  The base change map
-`g^* f_* M ⟶ f'_* (g')^* M` of modules can be built from the morphisms of small étale ringed
-topoi of Stacks 03G8 and their pullback and pushforward of modules
-(`AlgebraicGeometry.Space.smallEtaleModuleBaseChangeMap`, the mate across the vertical
-adjunctions of the comparison of composite pullbacks), or as the mate across the horizontal
-adjunctions of Stacks 03LU of the comparison of composite direct images
-(`AlgebraicGeometry.Space.moduleBaseChangeMap`).  This file shows that the two are invertible
-together; consequently the base change map of the ringed topoi is invertible for a cartesian
-square with étale bottom arrow as soon as the canonical comparison of Stacks 03LX
-(`AlgebraicGeometry.Space.moduleEtaleBaseChangeComparison`) is.
+A commutative square of algebraic spaces has a base change map $g^* f_* M \to f'_* (g')^* M$ for
+modules, and one for the modules on the small étale ringed topoi. If the first is an isomorphism, so
+is the second.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap`.
+* `AlgebraicGeometry.Space.isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap`: this
+  implication.
+
+## References
+
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
+* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
+* [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory
 
@@ -41,8 +45,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
 
-/-- The base change map of modules of the small étale ringed topoi of a commutative square is
-invertible at a module as soon as the base change map of Stacks 03LU is invertible there. -/
+/-- If the base change map for modules is an isomorphism at $M$, so is that for modules on the small
+étale ringed topoi. -/
 theorem isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap_app
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
     (h : IsIso ((moduleBaseChangeMap f g f' g' w).app M)) :
@@ -68,14 +72,14 @@ theorem isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap_app
     (pushforwardModules_eq_modulePushforward B S hS g')
     (pushforwardModules_eq_modulePushforward B S hS f)
     (pushforwardModules_eq_modulePushforward B S hS f')
-    (fun k => pushforwardModules_eq_modulePushforward B S hS k)
+    (fun k ↦ pushforwardModules_eq_modulePushforward B S hS k)
     (modulePushforward_comp_eq B S hS f' g) (modulePushforward_comp_eq B S hS g' f)
     (modulePushforwardCompIso B S hS f' g) (modulePushforwardCompIso B S hS g' f)
     (modulePushforwardCompIso.eq_1 B S hS f' g) (modulePushforwardCompIso.eq_1 B S hS g' f)
     (moduleBaseChangeMap f g f' g' w) (moduleBaseChangeMap.eq_1 f g f' g' w) M h
 
-/-- The base change map of modules of the small étale ringed topoi of a commutative square is
-invertible at every module as soon as the base change map of Stacks 03LU is. -/
+/-- If the base change map for modules is an isomorphism, so is that for modules on the small étale
+ringed topoi, at every module $M$. -/
 theorem isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap
     (h : IsIso (moduleBaseChangeMap f g f' g' w))
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :
@@ -84,5 +88,3 @@ theorem isIso_smallEtaleModuleBaseChangeMap_of_isIso_moduleBaseChangeMap
     (NatIso.isIso_app_of_isIso (moduleBaseChangeMap f g f' g' w) M)
 
 end AlgebraicGeometry.Space
-
-end

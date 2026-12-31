@@ -180,7 +180,7 @@ $\omega_{Y_1, \xi_1}$ to $\omega_{Y_2, \xi_2}$. -/
 theorem existsUnique_isInducedStalkEquiv_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj

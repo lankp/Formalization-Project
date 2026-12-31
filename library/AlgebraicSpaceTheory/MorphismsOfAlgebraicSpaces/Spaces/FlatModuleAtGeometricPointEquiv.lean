@@ -2,73 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatModuleAtGeometricPointEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.EtaleCharts
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartLocalRingSquare
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.GeometricPointNeighborhoodLift
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorIsomorphism
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPointEtaleLift
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import Preliminaries.CommutativeAlgebra.Flat.BaseChangeAlongFlatAlgebra
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnMorphisms.Fibres
 
 /-!
-# Stacks 05VU: flatness of a module over the target at a point of an algebraic space
+# Flatness at a geometric point and flatness on charts
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S`, let `F` be a
-quasi-coherent `𝒪_X`-module and let `x̄` be a geometric point of `X`.  Stacks 05VU gives two
-equivalent conditions:
-
-1. there is a commuting square of étale scheme charts `U ⟶ V` over `f` and a point `u` of `U`
-   above the image of `x̄` at which the restriction `a^* F` is flat over `V`;
-2. the geometric stalk `F_{x̄}` is flat over the étale local ring `𝒪_{Y, ȳ}`, where
-   `ȳ = f ∘ x̄`.
-
-This file proves the equivalence.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFlatOverAt_exists_chartDiagram_iff_isFlatOverAtGeometricPoint`:
-  **Stacks 05VU**, the equivalence of conditions (1) and (2).
-* `AlgebraicGeometry.Space.isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint`: the
-  equivalence at one commuting square of charts and the point under a chosen lift of `x̄`, which
-  is what makes the existential in (1) harmless.
-* `AlgebraicGeometry.Space.flat_chartZariskiModuleStalk_iff_flat_geometricModuleStalk`: the
-  heart of the proof — the Zariski stalk `(a^* F)_u` is flat over `𝒪_{V, v}` exactly when the
-  geometric stalk `F_{x̄}` is.
-* `AlgebraicGeometry.Space.exists_chartLift_of_chartPoint`: a point of an étale scheme chart
-  above the image of `x̄` is the point under a lift of `x̄` itself, which is Stacks 05VN read on
-  a chart.
-
-## Implementation notes
-
-The proof is the source's.  Condition (1) at the point under a lift of `x̄` is flatness of the
-Zariski stalk over `𝒪_{V, v}`
-(`AlgebraicGeometry.Space.isFlatOverAtOnChartDiagram_iff_flat_chartZariskiModuleStalk`); the
-base-change formula `F_{x̄} = (a^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄}` of Stacks 05VP turns that into
-flatness of `F_{x̄}` over `𝒪_{V, v}`, through Stacks 0584 (2) applied to the faithfully flat map
-`𝒪_{U, u} → 𝒪_{X, x̄}`; and flatness over `𝒪_{V, v}` is condition (2) by Stacks 04KF and
-Stacks 05VL, which is
-`AlgebraicGeometry.Space.flat_chartLocalRing_geometricModuleStalk_iff`.  What reconciles the
-two `𝒪_{V, v}`-module structures on `F_{x̄}` appearing in the last two steps is the commuting
-square of local rings,
-`AlgebraicGeometry.Space.etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing`.
-
-The algebra instances are chosen so that both scalar towers hold by `rfl`: `𝒪_{V, v} → 𝒪_{X, x̄}`
-is *defined* as the composite through `𝒪_{U, u}`, and the square is then used once, to rewrite
-that composite into the one through `𝒪_{Y, ȳ}` which Stacks 05VL is stated for.
-
-The existential in condition (1) costs no construction.  In one direction a point above the
-image of `x̄` is the point under a lift of `x̄` by Stacks 05VN, so the pointed statement applies;
-in the other a square is produced from an étale atlas of `Y` by Stacks 02X1, and the point is
-the one under the lift.  Quasi-coherence of `F` is needed and is not decoration: it is the
-hypothesis of Stacks 05VP.
-
-The statement is at module universe `m = u`, as both conditions are: condition (1) is the
-ringed-space predicate of Stacks 08KT on the chart, and Stacks 05VP is available there.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, `F` a quasi-coherent `𝒪_X`-module and `x̄` a
+geometric point of `X` with image `ȳ`. The stalk `F_{x̄}` is flat over `𝒪_{Y, ȳ}` if and only if `F`
+is flat over `Y` on some square of étale charts at a point above `x̄` (Stacks 05VU).
 
 ## References
 
@@ -89,7 +43,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Stacks 05VP and 0584 (2): the Zariski stalk and the geometric stalk -/
+/-! ### The Zariski stalk and the geometric stalk -/
+
+/-- Let `N ⟶ E` be a faithfully flat homomorphism of `A`-algebras and `M` an `N`-module. Then `M` is
+flat over `A` if and only if `E ⊗[N] M` is. -/
+private theorem flat_iff_of_tensorProduct_equiv {A N E M G : Type*} [CommRing A] [CommRing N]
+    [CommRing E] [Algebra A N] [Algebra N E] [Algebra A E] [IsScalarTower A N E]
+    [Module.FaithfullyFlat N E] [AddCommGroup M] [Module N M] [Module A M] [IsScalarTower A N M]
+    [AddCommGroup G] [Module E G] [Module A G] [IsScalarTower A E G]
+    (e : TensorProduct N E M ≃ₗ[E] G) : Module.Flat A M ↔ Module.Flat A G :=
+  (Module.Flat.tensorProduct_iff_of_faithfullyFlat (R := A) (S := N) (S' := E)
+    (M := M)).symm.trans (Module.Flat.equiv_iff (e.restrictScalars A))
 
 section Stalks
 
@@ -98,14 +62,9 @@ variable {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
   (V : SmallEtaleNeighborhood (geometricPointMap f.hom xbar))
   (F : Modules.{u, u} B S hS Xs.1 Xs.2)
 
-/-- **Stacks 05VP through Stacks 0584 (2).**  The Zariski stalk `(a^* F)_u` of the restriction
-of a quasi-coherent `𝒪_X`-module to an étale scheme chart is flat over the local ring of a
-chart of `Y` exactly when the geometric stalk `F_{x̄}` is, the scalars being restricted along
-`φ : 𝒪_{V, v} → 𝒪_{U, u}` respectively along the composite `χ` of `φ` with the canonical map
-`𝒪_{U, u} → 𝒪_{X, x̄}`.
-
-The base change `F_{x̄} = (a^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄}` of Stacks 05VP is along a faithfully
-flat map, so Stacks 0584 (2) applies to it. -/
+/-- Let `U` be an étale chart of `X` at `x̄` and `u` its point, and `V` an étale chart of `Y` at `ȳ`
+with point `v`. The Zariski stalk of `F|_U` at `u` is flat over `𝒪_{V, v}` if and only if the
+geometric stalk `F_{x̄}` is. -/
 theorem flat_chartZariskiModuleStalk_iff_flat_geometricModuleStalk
     [F.IsQuasicoherentOnSite]
     (φ : ↥(chartLocalRing B S hS Ys.1 V) →+* ↥(chartLocalRing B S hS Xs.1 N))
@@ -120,47 +79,29 @@ theorem flat_chartZariskiModuleStalk_iff_flat_geometricModuleStalk
       Module.Flat ↥(chartLocalRing B S hS Ys.1 V)
         ↥(geometricModuleStalk B S hS Xs xbar F)) := by
   subst hφ
-  let : Algebra ↥(chartLocalRing B S hS Ys.1 V) ↥(chartLocalRing B S hS Xs.1 N) :=
-    φ.toAlgebra
-  let : Algebra ↥(chartLocalRing B S hS Xs.1 N) ↥(etaleLocalRing B S hS Xs.1 xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).toAlgebra
-  let : Algebra ↥(chartLocalRing B S hS Ys.1 V) ↥(etaleLocalRing B S hS Xs.1 xbar) :=
-    ((chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).comp φ).toAlgebra
-  let : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(chartLocalRing B S hS Xs.1 N)
-      ↥(etaleLocalRing B S hS Xs.1 xbar) := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
-  let : Module ↥(chartLocalRing B S hS Ys.1 V)
+  let _ := φ.toAlgebra
+  let _ := (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).toAlgebra
+  let _ := ((chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).comp φ).toAlgebra
+  let _ : Module ↥(chartLocalRing B S hS Ys.1 V)
       ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 N F) := Module.compHom _ φ
-  let : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(chartLocalRing B S hS Xs.1 N)
-      ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 N F) :=
-    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  let : Module.FaithfullyFlat ↥(chartLocalRing B S hS Xs.1 N)
+  let _ : Module ↥(chartLocalRing B S hS Ys.1 V) ↥(geometricModuleStalk B S hS Xs xbar F) :=
+    Module.compHom _ ((chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).comp φ)
+  have _ : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(chartLocalRing B S hS Xs.1 N)
+      ↥(etaleLocalRing B S hS Xs.1 xbar) := .of_algebraMap_eq fun _ ↦ rfl
+  have _ : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(chartLocalRing B S hS Xs.1 N)
+      ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 N F) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have _ : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(etaleLocalRing B S hS Xs.1 xbar)
+      ↥(geometricModuleStalk B S hS Xs xbar F) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have _ : Module.FaithfullyFlat ↥(chartLocalRing B S hS Xs.1 N)
       ↥(etaleLocalRing B S hS Xs.1 xbar) :=
     faithfullyFlat_chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N
-  let : Module ↥(chartLocalRing B S hS Ys.1 V)
-      ↥(geometricModuleStalk B S hS Xs xbar F) :=
-    Module.compHom _ ((chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2 N).comp φ)
-  let : IsScalarTower ↥(chartLocalRing B S hS Ys.1 V) ↥(etaleLocalRing B S hS Xs.1 xbar)
-      ↥(geometricModuleStalk B S hS Xs xbar F) :=
-    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
-  refine Iff.trans (Module.Flat.tensorProduct_iff_of_faithfullyFlat
-    (R := ↥(chartLocalRing B S hS Ys.1 V)) (S := ↥(chartLocalRing B S hS Xs.1 N))
-    (S' := ↥(etaleLocalRing B S hS Xs.1 xbar))
-    (M := ↥(chartZariskiModuleStalk B S hS Xs.1 Xs.2 N F))).symm ?_
-  let e := (@asIso _ _ _ _ _ (isIso_chartStalkTensorComparison B S hS Xs.2 N F)).toLinearEquiv
-  exact Module.Flat.equiv_iff
-    { toFun := e
-      map_add' := fun t t' => map_add e t t'
-      map_smul' := fun r t =>
-        (congrArg e (algebraMap_smul ↥(etaleLocalRing B S hS Xs.1 xbar) r t).symm).trans
-          (map_smul e (algebraMap ↥(chartLocalRing B S hS Ys.1 V)
-            ↥(etaleLocalRing B S hS Xs.1 xbar) r) t)
-      invFun := e.symm
-      left_inv := e.left_inv
-      right_inv := e.right_inv }
+  have _ := isIso_chartStalkTensorComparison B S hS Xs.2 N F
+  exact flat_iff_of_tensorProduct_equiv
+    (asIso (chartStalkTensorComparison B S hS Xs.2 N F)).toLinearEquiv
 
 end Stalks
 
-/-! ### The equivalence at one commuting square of charts -/
+/-! ### Flatness on a square of charts -/
 
 section Pointed
 
@@ -168,10 +109,8 @@ variable {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
   (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite]
   {xbar : GeometricPoint B S hS Xs.1}
 
-/-- **Stacks 05VU at one commuting square of charts.**  In a commuting square of étale scheme
-charts over `f` carrying a lift of the geometric point `x̄`, the restriction of a quasi-coherent
-`𝒪_X`-module to the source chart is flat over the target chart at the point under that lift
-exactly when the geometric stalk `F_{x̄}` is flat over the étale local ring `𝒪_{Y, ȳ}`. -/
+/-- Let `U ⟶ V` be a square of étale charts of `f` with a lift of `x̄` to `U`. The module `F` is
+flat over `V` at the point of `U` if and only if `F_{x̄}` is flat over `𝒪_{Y, ȳ}`. -/
 theorem isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint
     (N : SmallEtaleNeighborhood xbar) (Wc : SmallEtale B S hS Ys.1)
     (g : N.chart.obj.left ⟶ Wc.obj.left)
@@ -191,15 +130,28 @@ theorem isFlatOverAtOnChartDiagram_iff_isFlatOverAtGeometricPoint
 
 end Pointed
 
-/-! ### Points of a chart above a geometric point -/
+/-! ### Points of a chart -/
 
 section ChartPoints
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 05VN read on an étale scheme chart.**  A point of an étale scheme chart of `X`
-above the image of a geometric point `x̄` is the point under a lift of `x̄` itself to that
-chart. -/
+/-- A morphism `Spec K' ⟶ Spec K` of spectra of fields does not change the point that a morphism
+`Spec K ⟶ U` gives. -/
+private theorem toScheme_map_comp_closedPoint {X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {p : FieldValuedPoint B S hS X'} {q : FieldValuedPoint B S hS X} {U : BigFppfOver B S hS}
+    (m : q.siteObject ⟶ p.siteObject) (v : p.siteObject ⟶ U) :
+    (BigFppfOver.toScheme B S hS).map (m ≫ v) (IsLocalRing.closedPoint q.carrier) =
+      (BigFppfOver.toScheme B S hS).map v (IsLocalRing.closedPoint p.carrier) := by
+  have h : (BigFppfOver.toScheme B S hS).map m (IsLocalRing.closedPoint q.carrier) =
+      IsLocalRing.closedPoint p.carrier := by
+    change (_ : Spec (.of p.carrier)) = _
+    exact Subsingleton.elim _ _
+  rw [Functor.map_comp]
+  exact congrArg ((BigFppfOver.toScheme B S hS).map v) h
+
+/-- Let `u` be a point of an étale chart of `X` that lies above the image of the geometric point
+`x̄`. Then `x̄` lifts to the chart with image `u`. -/
 theorem exists_chartLift_of_chartPoint (hX : IsAlgebraicSpace B S hS X)
     (xbar : GeometricPoint B S hS X) (U : SmallEtale B S hS X) (u : chartScheme U)
     (hu : ChartPoint B S hS U.obj.left U.obj.hom u xbar.image) :
@@ -210,39 +162,26 @@ theorem exists_chartLift_of_chartPoint (hX : IsAlgebraicSpace B S hS X)
   obtain ⟨p, hpu, hpx⟩ := hu
   obtain ⟨ubar, hlies, hmap⟩ := exists_geometricPoint_lift_of_isEtale B S hS
     (isAlgebraicSpace_yoneda B S hS U.obj.left) hX U.obj.hom
-    ((isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).mpr U.property) xbar
+    (isEtale_of_presheaf_etale B S hS U.property) xbar
     (p.class B S hS (yoneda.obj U.obj.left)) hpx
   have hsite : Opposite.op ubar.val.siteObject = Opposite.op xbar.val.siteObject :=
     congrArg Opposite.op
-      (congrArg (fun w : FieldValuedPoint B S hS X => w.siteObject) hmap)
+      (congrArg (fun w : FieldValuedPoint B S hS X ↦ w.siteObject) hmap)
   have hvalue : hsite ▸ U.obj.hom.app (Opposite.op ubar.val.siteObject) ubar.val.value =
       xbar.val.value :=
-    fieldValuedPoint_map_value_eq B S hS U.obj.hom ubar.val xbar.val hsite hmap
+    fieldValuedPoint_map_value_eq U.obj.hom ubar.val xbar.val hsite hmap
   refine ⟨(yoneda.obj U.obj.left).map (eqToHom hsite) ubar.val.value, ?_, ?_⟩
   · calc U.obj.hom.app (Opposite.op xbar.val.siteObject)
             ((yoneda.obj U.obj.left).map (eqToHom hsite) ubar.val.value) =
           X.map (eqToHom hsite)
             (U.obj.hom.app (Opposite.op ubar.val.siteObject) ubar.val.value) := by
             simpa only [types_comp_apply] using
-              congrArg (fun k => k ubar.val.value) (U.obj.hom.naturality (eqToHom hsite))
+              congrArg (fun k ↦ k ubar.val.value) (U.obj.hom.naturality (eqToHom hsite))
       _ = xbar.val.value := (map_eqToHom_eq_cast hsite _).trans hvalue
   · refine Eq.trans ?_ ((congrArg (pointsToScheme B S hS U.obj.left) hlies).trans hpu)
-    change ((BigFppfOver.toScheme B S hS).map
-        ((eqToHom hsite).unop ≫ ubar.val.value))
-        (IsLocalRing.closedPoint xbar.val.carrier) = _
-    rw [Functor.map_comp]
-    have ht : ((BigFppfOver.toScheme B S hS).map (eqToHom hsite).unop)
-        (IsLocalRing.closedPoint xbar.val.carrier) =
-        IsLocalRing.closedPoint ubar.val.carrier := by
-      change (_ : Spec (.of ubar.val.carrier)) = _
-      exact Subsingleton.elim _ _
-    change ((BigFppfOver.toScheme B S hS).map ubar.val.value)
-      (((BigFppfOver.toScheme B S hS).map (eqToHom hsite).unop)
-        (IsLocalRing.closedPoint xbar.val.carrier)) = _
-    exact congrArg ((BigFppfOver.toScheme B S hS).map ubar.val.value) ht
+    exact toScheme_map_comp_closedPoint B S hS (eqToHom hsite).unop ubar.val.value
 
-/-- The point of a chart under the chosen lift of a geometric point is a point of the chart
-above the image point. -/
+/-- The point of an étale neighbourhood of `x̄` lies above the image of `x̄`. -/
 theorem chartPoint_isChartPoint (xbar : GeometricPoint B S hS X)
     (N : SmallEtaleNeighborhood xbar) :
     ChartPoint B S hS N.chart.obj.left N.chart.obj.hom (chartPoint B S hS X N) xbar.image := by
@@ -262,22 +201,11 @@ theorem chartPoint_isChartPoint (xbar : GeometricPoint B S hS X)
 
 end ChartPoints
 
-/-! ### Stacks 05VU -/
+/-! ### The equivalence -/
 
-/-- **Stacks 05VU.**  Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`, let `F` be a
-quasi-coherent `𝒪_X`-module and let `x̄` be a geometric point of `X`.  The following are
-equivalent:
-
-1. there is a commuting square of étale scheme charts `U ⟶ V` over `f` and a point `u` of `U`
-   above the image of `x̄` in `|X|` at which the restriction of `F` to `U` is flat over `V`;
-2. the geometric stalk `F_{x̄}` is flat over the étale local ring `𝒪_{Y, ȳ}`, where
-   `ȳ = f ∘ x̄`.
-
-Condition (1) is `AlgebraicGeometry.Space.IsFlatOverAtOnChartDiagram`, the ringed-space
-predicate of Stacks 08KT on the square, the condition "above `x`" being
-`AlgebraicGeometry.Space.ChartPoint`; condition (2) is
-`AlgebraicGeometry.Space.IsFlatOverAtGeometricPoint`.  Condition (2) mentions no chart, so the
-equivalence also says that condition (1) does not depend on the chosen square or point. -/
+/-- Let `F` be a quasi-coherent `𝒪_X`-module and `x̄` a geometric point of `X` with image `ȳ`. There
+are a square of étale charts `U ⟶ V` of `f` and a point of `U` above `x̄` at which `F|_U` is flat
+over `V` if and only if `F_{x̄}` is flat over `𝒪_{Y, ȳ}`. -/
 @[stacks 05VU]
 theorem isFlatOverAt_exists_chartDiagram_iff_isFlatOverAtGeometricPoint
     {Xs Ys : AlgebraicSpaces B S hS} (f : Xs ⟶ Ys)
@@ -298,7 +226,7 @@ theorem isFlatOverAt_exists_chartDiagram_iff_isFlatOverAtGeometricPoint
     obtain ⟨U₀, a, g, hcomm, haSurjective, haEtale⟩ :=
       exists_surjective_etale_presentation_lift B S hS Xs.2 Ys.2 f.hom V₀ b
         hbSurjective hbEtale
-    obtain ⟨z, hz⟩ := (surjective_iff_surjective_pointsMap B S hS Xs.1 Xs.2 U₀ a).mp
+    obtain ⟨z, hz⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS Xs.1 Xs.2 U₀ a).mp
       haSurjective xbar.image
     have hcp : ChartPoint B S hS U₀ a (pointsToScheme B S hS U₀ z) xbar.image :=
       hz ▸ chartPoint_pointsToScheme B S hS U₀ a z

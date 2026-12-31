@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedDualTensorIsoSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalPerfect
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCompositionPerfect
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDual
@@ -16,22 +17,19 @@ public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorDual
 public import Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom
 
 /-!
-# The isomorphism `K^∨ ⊗^𝐋 M ≅ R𝓗om(K, M)` on a ringed site, with the dual on the left
+# Derived internal Hom out of a perfect object and the derived dual
 
-`AlgebraicGeometry.RingedSite.derivedDualTensorIsoSheafHom` is an isomorphism of objects
-`K^∨ ⊗^𝐋_𝒪 M ≅ R𝓗om(K, M)` for a perfect object `K` of the derived category of a ringed site,
-obtained from `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` of [Stacks, Tag 08JJ]
-by braiding and reading across the two packagings of the derived tensor product. As a
-consequence, `AlgebraicGeometry.RingedSite.subsingleton_hom_of_isZero_homology_derivedTensorDual`
-states that vanishing of the zeroth homology of the global sections of `K^∨ ⊗^𝐋 M` forces
-`Hom(K, M)` to be a subsingleton.
+Let `(C, O)` be a ringed site and `K`, `M ∈ D(O)` with `K` perfect. Then
+`K^∨ ⊗ᴸ M ≅ RSheafHom(K, M)`. So `Hom(K, M) = 0` if `H⁰(C, K^∨ ⊗ᴸ M) = 0`.
+
+## Main definitions
+
+* `AlgebraicGeometry.RingedSite.derivedDualTensorIsoSheafHom`: the isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.derivedDualTensorIsoSheafHom` — `K^∨ ⊗^𝐋 M ≅ R𝓗om(K, M)` for a
-  perfect `K`.
-* `AlgebraicGeometry.RingedSite.subsingleton_hom_of_isZero_homology_derivedTensorDual` —
-  `H⁰(C, K^∨ ⊗^𝐋 M) = 0` implies `Hom(K, M)` is a subsingleton.
+* `AlgebraicGeometry.RingedSite.subsingleton_hom_of_isZero_homology_derivedTensorDual`: the
+  vanishing.
 
 ## References
 
@@ -41,8 +39,6 @@ states that vanishing of the zeroth homology of the global sections of `K^∨ �
 @[expose] public noncomputable section
 
 universe u
-
-section OnARingedSite
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.ModuleSections (derivedModuleGlobalSections)
@@ -55,22 +51,12 @@ attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCa
   curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-  [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  [(sheafTensor.{u, u, u} X.O).Additive]
-  [∀ A, ((sheafTensor.{u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor X.O) (ComplexShape.up ℤ)]
 
-/-- `K^∨ ⊗^𝐋_𝒪 M ≅ R𝓗om(K, M)` for a perfect `K`, at the structure-sheaf-indexed derived
-tensor product: the isomorphism of [Stacks, Tag 08JJ],
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`, braided and read across the two
-packagings of the derived tensor product. -/
+/-- The isomorphism `K^∨ ⊗ᴸ M ≅ RSheafHom(K, M)` for a perfect `K`. -/
 def derivedDualTensorIsoSheafHom (K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
     (hK : X.IsPerfect K) :
     ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.O).obj
@@ -82,7 +68,7 @@ def derivedDualTensorIsoSheafHom (K M : DerivedCategory (SheafOfModules.{u} (rin
       derivedDualTensorSheafHomIso X K M hK
 
 omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- Vanishing of `H⁰(C, K^∨ ⊗^𝐋 M)` forces `Hom_{D(𝒪)}(K, M)` to vanish, for a perfect `K`. -/
+/-- If `K` is perfect and `H⁰(C, K^∨ ⊗ᴸ M) = 0`, then `Hom(K, M) = 0`. -/
 theorem subsingleton_hom_of_isZero_homology_derivedTensorDual
     (K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) (hK : X.IsPerfect K)
     (h : IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
@@ -104,7 +90,5 @@ theorem subsingleton_hom_of_isZero_homology_derivedTensorDual
   exact (derivedSheafHomGlobalSectionsEquiv X K M).toEquiv.symm.subsingleton
 
 end AlgebraicGeometry.RingedSite
-
-end OnARingedSite
 
 end

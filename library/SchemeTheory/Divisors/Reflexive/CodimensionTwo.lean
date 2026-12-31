@@ -73,7 +73,7 @@ theorem AlgebraicGeometry.Scheme.bijective_presheaf_map_inf_of_isNormal {X : Sch
   · exact (hres a).symm.trans ((congrArg _ h).trans (hres b))
   obtain ⟨a, ha⟩ := exists_germToFunctionField_eq_of_forall_mem_range X U
     (X.germToFunctionField _ s) fun x ↦
-      mem_range_algebraMap_stalk_of_forall_coheight_eq_one x.1 fun y hy hyx ↦
+      Scheme.mem_range_algebraMap_stalk_of_forall_coheight_eq_one x.1 fun y hy hyx ↦
         ⟨X.presheaf.germ (V ⊓ U) y ⟨hV y hy.le, hyx.mem_open U.isOpen x.2⟩ s,
           X.algebraMap_germ_eq_germToFunctionField _ s⟩
   exact ⟨a, germ_injective_of_isIntegral X _ hW ((hres a).trans ha)⟩

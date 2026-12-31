@@ -2,71 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CompactSubset/ProperBaseChangeAtAPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.DerivedSectionsOfAPushforward
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
+public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Topology.SeparatedMap
-public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
-public import Preliminaries.CohomologyOfSheaves.CompactSubset.SubsetSections
-public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.InjectiveSheavesRestrictOnto
-public import Preliminaries.CohomologyOnSites.Sites.GlobalSections.ModuleCohomologyComparison
 public import Preliminaries.Categories.Abelian.InjectiveResolution.DescHomotopy
-public import Preliminaries.CohomologyOfSheaves.SpectralSpaceLimit.CohomologyOnACofilteredLimit
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueModulesAreAcyclic
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.FlasqueSoft
 public import Preliminaries.CohomologyOfSheaves.CompactSubset.SubsetSectionsOfCoeff
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.FlatBaseChange
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.ComparisonAndDegreeZero
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackLeftExact
-public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.SheavesOnSpaces.Functors.Pullback.SectionsAndStalks
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.DerivedSectionsOfAPushforward
+public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
+public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.InverseImageStalks
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.Limits.DescendOpens
+public import Preliminaries.SheavesOnSpaces.Limits.PullbackSections
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Topology.Sheaves.Functors
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Topology.Sheaves.Stalks
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Preliminaries.Topology.Spectral.ConstructibleProfinite
+public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
-# Proper base change in topology
+# A criterion for a base-change morphism of derived functors to be invertible
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces which is closed and separated, and
-let `y` be a point of `Y` whose fibre `f⁻¹(y)` is quasi-compact. This file proves
-[Stacks, Tag 09V5]: for every bounded below complex `E` of `𝒪_X`-modules the canonical
-base-change morphism
+Let `τ : F ⋙ G ⟶ G' ⋙ F'` be a natural transformation of additive functors between abelian
+categories with enough injectives. If `τ` is invertible on injective objects and `F'` is acyclic on
+their images under `G'`, then the morphism of right derived functors given by `τ` is invertible.
+This is the formal part of the proper base change theorem [Stacks, Tag 09V5].
 
-`(Rf_* E)_y ⟶ RΓ(f⁻¹(y), E|_{f⁻¹(y)})`
+## Main results
 
-of [Stacks, Tag 02N7] is an isomorphism in the bounded below derived category of
-`𝒪_{Y,y}`-modules, naturally in `E`.
+* `DCAG.Cohomology.ProperBaseChange.isIso_baseChangeDerived`: the statement above.
 
 ## References
 
 * [Stacks Project, Tag 09V5](https://stacks.math.columbia.edu/tag/09V5)
-* [Stacks Project, Tag 09V3](https://stacks.math.columbia.edu/tag/09V3)
 * [Stacks Project, Tag 02N7](https://stacks.math.columbia.edu/tag/02N7)
-* [Stacks Project, Tag 0097](https://stacks.math.columbia.edu/tag/0097)
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
-open AlgebraicGeometry RingedSpaceModuleAdjunction
 
 namespace DCAG.Cohomology.ProperBaseChange
 
@@ -104,8 +101,27 @@ theorem isIso_mapPlus_app_of_components
     ((DCAG.Cohomology.BaseChange.mapPlus τ).app K)) := hhom
   exact isIso_of_reflects_iso _ (HomotopyCategory.Plus.ι B)
 
-/-- **A descended base-change morphism is invertible when the underived comparison is invertible
-at every injective object and the lower-right functor is acyclic on the images of injectives.** -/
+/-- The map from a functor to its right derived functor is invertible on a bounded below complex
+whose terms are acyclic. -/
+theorem isIso_rightDerivedFunctorPlusUnith_app_of_rightAcyclic
+    {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D] [EnoughInjectives C]
+    (F : C ⥤ D) [F.Additive] (K : HomotopyCategory.Plus C)
+    (hK : ∀ n, F.rightAcyclic (K.obj.as.X n)) :
+    IsIso (F.rightDerivedFunctorPlusUnith.app K) := by
+  let η := (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
+    DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)
+  have : IsIso (η.app K) := Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic F K.obj.as
+    ((HomotopyCategory.plus_quotient_obj_iff _).1 K.property) hK
+  rw [← Functor.rightDerived_fac_app _ η (HomotopyCategory.Plus.quasiIso C)
+    F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith]
+  have : IsIso (Functor.rightDerivedDesc _ η (HomotopyCategory.Plus.quasiIso C)
+      F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith) :=
+    (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ _ _ _ _).1 inferInstance
+  infer_instance
+
+/-- Let `τ : F ⋙ G ⟶ G' ⋙ F'` be invertible on every injective object, and let `F'` be acyclic on
+the images of injective objects under `G'`. Then the morphism of right derived functors given by `τ`
+is invertible. -/
 theorem isIso_baseChangeDerived
     {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
     [Abelian A] [Abelian B] [Abelian C] [Abelian D]
@@ -122,28 +138,8 @@ theorem isIso_baseChangeDerived
       IsIso ((DCAG.Cohomology.BaseChange.onHomotopy F F' G G' τ e).app K) := by
     have : IsIso ((DCAG.Cohomology.BaseChange.mapPlus τ).app K) :=
       isIso_mapPlus_app_of_components _ _ τ (fun n => hτ _ (hinj n))
-    have htot : IsIso (((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C)).app
-          (G'.mapHomotopyCategoryPlus.obj K)) :=
-      Functor.isIso_totalRightDerivedUnit_app_of_rightAcyclic F'
-        (G'.mapHomotopyCategoryPlus.obj K).obj.as
-        ((HomotopyCategory.plus_quotient_obj_iff _).1
-          (G'.mapHomotopyCategoryPlus.obj K).property)
-        (fun n => hacyclic (K.obj.as.X n) (hinj n))
-    have : IsIso (F'.rightDerivedFunctorPlusUnith.app
-        (G'.mapHomotopyCategoryPlus.obj K)) := by
-      rw [← Functor.rightDerived_fac_app _
-        ((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-          DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C))
-        (HomotopyCategory.Plus.quasiIso C) F'.rightDerivedFunctorPlus
-        F'.rightDerivedFunctorPlusUnith]
-      have : IsIso (Functor.rightDerivedDesc _
-          ((F'.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-            DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C))
-          (HomotopyCategory.Plus.quasiIso C) F'.rightDerivedFunctorPlus
-            F'.rightDerivedFunctorPlusUnith) :=
-        (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc _ _ _ _ _).1 inferInstance
-      infer_instance
+    have := isIso_rightDerivedFunctorPlusUnith_app_of_rightAcyclic F'
+      (G'.mapHomotopyCategoryPlus.obj K) (fun n ↦ hacyclic (K.obj.as.X n) (hinj n))
     dsimp only [DCAG.Cohomology.BaseChange.onHomotopy, NatTrans.comp_app,
       Functor.whiskerLeft_app, Functor.whiskerRight_app]
     infer_instance

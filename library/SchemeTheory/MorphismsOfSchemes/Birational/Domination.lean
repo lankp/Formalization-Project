@@ -6,6 +6,8 @@ Authors: Pat Lank
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import SchemeTheory.ConstructionsOfSchemes.Nagata
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.NormalProperModel.Basic
@@ -15,15 +17,35 @@ import Mathlib.AlgebraicGeometry.Fiber
 import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 import Mathlib.AlgebraicGeometry.Noetherian
+import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
 import Preliminaries.Tags.StacksAttribute
+import SchemeTheory.CohomologyOfSchemes.ProperLimitStage.NoetherianChow
+import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
+import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
 import SchemeTheory.ConstructionsOfSchemes.RestrictIso
+import SchemeTheory.Divisors.AdmissibleDominating
+import SchemeTheory.Divisors.DivisorSum.Basic
+import SchemeTheory.Divisors.ReesAlgebra.Proper
 import SchemeTheory.FundamentalGroupsOfSchemes.Descent.EtaleLocal.Normal
-import SchemeTheory.LimitsOfSchemes.ChowQcqs.Basic
+import SchemeTheory.LimitsOfSchemes.AffineNoetherianApproximation
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+import SchemeTheory.LimitsOfSchemes.Descent.Finiteness.ClosedImmersionLimit
+import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.MapToFiniteType
+import SchemeTheory.LimitsOfSchemes.GenericPoints
+import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+import SchemeTheory.LimitsOfSchemes.MorphismDescentGlue
+import SchemeTheory.LimitsOfSchemes.ProperImageSystemModels
+import SchemeTheory.MoreOnFlatness.SubschemeLimitQcqs
 import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.NormalFibre
 import SchemeTheory.MorphismsOfSchemes.Birational.Stability
 import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Basic
+import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
 import SchemeTheory.MorphismsOfSchemes.Closure.ImageQuasicoherent
 import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.FinitePresentationOpenImmersion
 import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
 import SchemeTheory.MorphismsOfSchemes.NagataNormalization.FiniteType
 import SchemeTheory.MorphismsOfSchemes.Normalization.FlatCodimensionZero
@@ -33,7 +55,9 @@ import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Fibre
 import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
 import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
 import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
-import SchemeTheory.ResolutionOfSurfaces.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChain
+import SchemeTheory.PropertiesOfSchemes.SectionExtension.FiniteSet
+import SchemeTheory.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChain
+import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 import SchemeTheory.Varieties.NormalizationBaseChange.Basic
 
 /-!

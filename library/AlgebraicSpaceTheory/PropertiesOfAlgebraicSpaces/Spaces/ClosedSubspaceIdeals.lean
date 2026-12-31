@@ -2,82 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceIdeals.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ZeroScheme
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionStructureMap
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChange
 
 /-!
-# The defining ideal of a closed subspace, computed on an étale chart
+# The ideal of a closed subspace on an étale chart
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8, which
-`AlgebraicGeometry.Space.structureSharp` constructs, takes a regular function on an étale
-scheme chart `V` of `Y` to the family of its pullbacks to the étale scheme charts of `X` above
-`X ×_Y V`.  This file computes its *kernel*, which is what
-`AlgebraicGeometry.Space.definingIdealAt` — the defining ideal of a closed subspace — is made
-of.
-
-Two steps.  First, with no hypothesis on `f`, a function lies in the kernel exactly when each
-of its chartwise pullbacks vanishes: the sections of the direct image over `V` are a limit over
-those charts, so a section of it is zero as soon as every chart projection of it is.  Second,
-when `f` is *representable* the family has a distinguished member, namely the base-changed
-chart `X ×_Y V` of Stacks 03G2, part (4), and that member is initial among the charts because
-the comparison functor of Stacks 03G1 is fully faithful.  The whole kernel is therefore the
-kernel of one honest ring map of global sections,
-
-`Γ(V) ⟶ Γ(X ×_Y V)`,
-
-pullback of regular functions along the cartesian projection.
-
-A closed immersion is representable, so this applies to the inclusion of a closed subspace and
-gives `AlgebraicGeometry.Space.definingIdealAt_eq_ker`: the defining ideal of a closed subspace
-`Z` of `X` on an étale chart `U` is the kernel of `Γ(U) ⟶ Γ(Z ×_X U)`.  The inclusion-reversal
-of Stacks 03MB follows at once, as
-`AlgebraicGeometry.Space.definingIdealAt_antitone`: a smaller closed subspace has a larger
-defining ideal, because `Z ×_X U ⟶ U` factors through `W ×_X U ⟶ U` when `Z ≤ W`.
+Let `f : X ⟶ Y` be a representable morphism of algebraic spaces over `S`.  The kernel of the
+structure map `𝒪_Y ⟶ f_*𝒪_X` over an étale chart `V` of `Y` is the kernel of pullback of functions
+along `X ×_Y V ⟶ V`.  So the ideal of a closed subspace `Z` of `X` over a chart `U` is the kernel of
+`Γ(U) ⟶ Γ(Z ×_X U)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mem_ker_structureSharp_iff`: a regular function on an étale chart of
-  `Y` is killed by the structure map exactly when all of its chartwise pullbacks vanish.  No
-  hypothesis on `f`.
-* `AlgebraicGeometry.Space.ker_structureSharp_eq`: for a representable `f`, the kernel of the
-  structure map on sections over `V` is the kernel of pullback along the cartesian projection
-  `X ×_Y V ⟶ V`.
-* `AlgebraicGeometry.Space.definingIdealAt_eq_ker`: the defining ideal of a closed subspace on
-  an étale chart is the kernel of pullback along the cartesian projection, a kernel of a map of
-  rings of global sections of schemes.
-* `AlgebraicGeometry.Space.definingIdealAt_antitone`: the defining ideals of closed subspaces
-  reverse inclusions.
-
-## Implementation notes
-
-The distinguished chart `AlgebraicGeometry.Space.chartBaseChangeArrow` and the computation
-`AlgebraicGeometry.Space.chartBaseChangeMap_chartBaseChangeArrow` of the morphism of schemes it
-induces are imported from
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ClosedImmersionStructureMap.lean`,
-where they are the
-subject rather than a tool.
-
-Initiality of that chart is used only through the one morphism
-`AlgebraicGeometry.Space.chartBaseChangeArrowHom`, which is all the kernel comparison needs, so
-no `CategoryTheory.Limits.IsInitial` datum is built.
-
-The kernel of `AlgebraicGeometry.Space.structureSharp` is computed by first discarding the
-comparison factor between the direct image and its right Kan extension form: that factor is
-an isomorphism of sheaves of sets, hence injective on sections, so it does not change kernels,
-and the Kan extension form is where the pointwise limit over the charts lives.
+* `AlgebraicGeometry.Space.mem_ker_structureSharp_iff`: a function is in the kernel of the structure
+  map exactly when all its pullbacks to charts are zero.
+* `AlgebraicGeometry.Space.ker_structureSharp_eq`: the kernel for a representable morphism.
+* `AlgebraicGeometry.Space.definingIdealAt_eq_ker`: the ideal of a closed subspace.
+* `AlgebraicGeometry.Space.definingIdealAt_antitone`: a smaller closed subspace has a larger ideal.
 
 ## References
 
-* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
+* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
 @[expose] public section
@@ -91,14 +42,13 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The kernel of the structure map on an étale chart -/
+/-! ### The kernel of the structure map -/
 
 section ChartKernel
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- A chart projection of the zero section of the direct image of the structure sheaf is
-zero. -/
+/-- The projections of the zero section of the direct image of `𝒪_X` are zero. -/
 theorem chartProjection_ringZeroObj (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (chartProjection B S hS f V j).app (structureSetSheaf B S hS X)
@@ -107,8 +57,8 @@ theorem chartProjection_ringZeroObj (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (chartProjection B S hS f V j)).trans
       (sectionsFunctor_map_ringZeroHom (structureRingSheaf B S hS X) j.right default)
 
-/-- The comparison of the direct image with its right Kan extension form is injective on
-sections: it is an isomorphism of sheaves of sets. -/
+/-- The comparison of the direct image with its right Kan extension form is injective on sections.
+-/
 theorem injective_smallEtaleDirectImageRanIso_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
     Function.Injective
       (((pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
@@ -118,9 +68,8 @@ theorem injective_smallEtaleDirectImageRanIso_app (f : X ⟶ Y) (V : SmallEtale 
     ((smallEtaleDirectImageRanIso B S hS f).inv.app
       (structureSetSheaf B S hS X)))).1 inferInstance).1
 
-/-- The structure map on sections over an étale chart `V` of `Y` kills a regular function
-exactly when every chartwise pullback of that function vanishes: the sections of the direct
-image over `V` are the limit of the sections over the charts of `X` above `X ×_Y V`. -/
+/-- The structure map sends a function on `V` to zero exactly when all its pullbacks to charts are
+zero. -/
 theorem structureMapApp_eq_zero_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     structureMapApp B S hS f V a =
@@ -132,9 +81,8 @@ theorem structureMapApp_eq_zero_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
       (chartProjection_structureMapApp B S hS f V j a).trans
         ((h j).trans (chartProjection_ringZeroObj B S hS f V j).symm)⟩
 
-/-- **The kernel of the structure map of Stacks 03G8, chartwise.** A regular function on an
-étale scheme chart `V` of `Y` lies in the kernel of `f♯ : 𝒪_Y ⟶ f_*𝒪_X` over `V` exactly when
-its pullback to every étale scheme chart of `X` above `X ×_Y V` vanishes. -/
+/-- A function on `V` is in the kernel of the structure map exactly when all its pullbacks to the
+étale charts of `X` over `X ×_Y V` are zero. -/
 theorem mem_ker_structureSharp_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (a : ToType ((structureRingSheaf B S hS Y).obj.obj (op V))) :
     a ∈ RingHom.ker ((structureSharp B S hS f).hom.app (op V)).hom ↔
@@ -142,10 +90,10 @@ theorem mem_ker_structureSharp_iff (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
   refine Iff.trans ?_ (structureMapApp_eq_zero_iff B S hS f V a)
   exact map_eq_zero_iff _ (injective_smallEtaleDirectImageRanIso_app B S hS f V)
 
-/-! ### The distinguished chart of a representable morphism -/
+/-! ### Representable morphisms -/
 
-/-- A function vanishing on the distinguished chart vanishes on every chart of `X` above
-`X ×_Y V`, since its pullback there factors through the distinguished chart. -/
+/-- A function whose pullback to `X ×_Y V` is zero has zero pullback to every étale chart of `X`
+over `X ×_Y V`. -/
 theorem ker_chartBaseChangeArrow_le (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
@@ -160,10 +108,8 @@ theorem ker_chartBaseChangeArrow_le (f : X ⟶ Y)
       (chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V) a) = 0
   rw [ha, map_zero]
 
-/-- **The kernel of the structure map of a representable morphism.** For a representable
-`f : X ⟶ Y` the kernel of `f♯ : 𝒪_Y ⟶ f_*𝒪_X` on sections over an étale scheme chart `V` of `Y`
-is the kernel of pullback of regular functions along the cartesian projection
-`X ×_Y V ⟶ V`. -/
+/-- Let `f` be a representable morphism. The kernel of the structure map over `V` is the kernel of
+pullback of functions to `X ×_Y V`. -/
 theorem ker_structureSharp_eq (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     RingHom.ker ((structureSharp B S hS f).hom.app (op V)).hom =
@@ -172,8 +118,8 @@ theorem ker_structureSharp_eq (f : X ⟶ Y)
     fun a ha ↦ (mem_ker_structureSharp_iff B S hS f V a).2
       fun j ↦ ker_chartBaseChangeArrow_le B S hS f hf V j ha
 
-/-- Pullback of regular functions to the distinguished chart is pullback along the cartesian
-projection, as a homomorphism of the rings of global sections of schemes. -/
+/-- Pullback of functions to the base change of `V` is pullback along the projection `X ×_Y V ⟶ V`.
+-/
 theorem chartPullbackRingHom_chartBaseChangeArrow (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
     chartPullbackRingHom B S hS f V (chartBaseChangeArrow B S hS f hf V) =
@@ -183,13 +129,12 @@ theorem chartPullbackRingHom_chartBaseChangeArrow (f : X ⟶ Y)
 
 end ChartKernel
 
-/-! ### The defining ideal of a closed subspace -/
+/-! ### The ideal of a closed subspace -/
 
 section DefiningIdeal
 
-/-- **The defining ideal of a closed subspace, computed.** On an étale scheme chart `U` of `X`
-the defining ideal of a closed subspace `Z` is the kernel of pullback of regular functions
-along the closed immersion of schemes `Z ×_X U ⟶ U`. -/
+/-- The ideal of a closed subspace `Z` of `X` over an étale chart `U` is the kernel of pullback of
+functions along `Z ×_X U ⟶ U`. -/
 theorem definingIdealAt_eq_ker (X : AlgebraicSpaces B S hS)
     (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1) :
     definingIdealAt B S hS X Z (op U) =
@@ -202,8 +147,7 @@ theorem definingIdealAt_eq_ker (X : AlgebraicSpaces B S hS)
     chartPullbackRingHom_chartBaseChangeArrow]
   rfl
 
-/-- For morphisms `m : T₁ ⟶ T₂` and `n : T₂ ⟶ T₃`, the kernel of pullback of global regular
-functions along `n` is contained in the kernel of pullback along `m ≫ n`. -/
+/-- The kernel of pullback of functions along `n` is contained in that along `m ≫ n`. -/
 theorem ker_le_ker_comp {T₁ T₂ T₃ : BigFppfOver B S hS} (m : T₁ ⟶ T₂) (n : T₂ ⟶ T₃) :
     RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map n).op).hom ≤
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (m ≫ n)).op).hom := by
@@ -212,10 +156,7 @@ theorem ker_le_ker_comp {T₁ T₂ T₃ : BigFppfOver B S hS} (m : T₁ ⟶ T₂
   rw [Functor.map_comp, op_comp, Functor.map_comp, CommRingCat.hom_comp,
     RingHom.coe_comp, Function.comp_apply, RingHom.mem_ker.mp ha, map_zero]
 
-/-- **Stacks 03MB, the inclusion-reversal.** A smaller closed subspace has a larger defining
-ideal on every étale scheme chart: the closed immersion `Z ×_X U ⟶ U` factors through
-`W ×_X U ⟶ U`, so pullback of regular functions along the latter kills no more than pullback
-along the former. -/
+/-- A smaller closed subspace has a larger ideal over every étale chart. -/
 theorem definingIdealAt_antitone (X : AlgebraicSpaces B S hS)
     (Z W : ClosedSubspaces B S hS X.1) (hZW : Z.1 ≤ W.1) (U : SmallEtale B S hS X.1) :
     definingIdealAt B S hS X W (op U) ≤ definingIdealAt B S hS X Z (op U) := by

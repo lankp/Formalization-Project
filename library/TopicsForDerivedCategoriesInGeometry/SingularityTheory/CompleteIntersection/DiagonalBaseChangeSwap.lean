@@ -5,7 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsAdjunctionComp
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedRestrictScalarsComp
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DiagonalBaseChangeSelfTensor
 
 /-!
@@ -107,7 +115,7 @@ lemma isPushout_swapHom :
   have := h R
   .of_horiz_isIso ⟨CommRingCat.hom_ext (RingHom.ext fun x ↦ by
     induction x using TensorProduct.inductionOn with
-    | tmul a b => rfl
+    | tmul a b => simp
     | add x y hx hy => rw [map_add, map_add, hx, hy])⟩
 
 /-- A resolution of a bimodule isomorphic to the diagonal bimodule `A` by projective

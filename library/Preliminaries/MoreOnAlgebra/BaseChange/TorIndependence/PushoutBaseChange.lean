@@ -2,36 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/PushoutBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.RingTheory.TensorProduct.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransport
-public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
-# Base change along a pushout square of rings, for modules and complexes
+# Base change along a pushout square of rings
 
-Let `R → A` and `R → R₀` be algebras and `B₀ = A ⊗_R R₀` their pushout. For an `A`-module `X`
-and an `R₀`-module `W` the `B₀`-module `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)`, read over `R₀`, is
-`(R₀ ⊗_R X) ⊗_{R₀} W`. This file records that identification, naturally in both modules, and
-its consequence for total tensor complexes. It is the identification that lets a complex of
-`B₀`-modules compute a derived base change from `R` to a quotient of `R₀`.
+Let `A` and `R₀` be `R`-algebras and `B₀ = A ⊗_R R₀`. For an `A`-module `X` and an `R₀`-module `W`,
+`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W) ≅ (R₀ ⊗_R X) ⊗_{R₀} W` over `R₀`, naturally in `X` and `W`. The
+same holds for total tensor products of complexes.
 
 ## Main definitions
 
-* `RingTheory.TorIndependence.baseChangeFunctor`: base change `X ↦ D ⊗_C X` along an algebra,
-  with its standard module structures, and `baseChangeIsoExtendScalars` its identification with
-  `ModuleCat.extendScalars (algebraMap C D)`.
-* `RingTheory.TorIndependence.baseChangeSwap`: `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X` over `R₀`.
-* `RingTheory.TorIndependence.tensorBaseChangeLinearEquiv`: the identification above.
-* `RingTheory.TorIndependence.modelBifunctor` and `modelComplexRestrictIso`: the bifunctor
-  `(X, W) ↦ (B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)` and, for complexes, the restriction to `R₀` of its
-  total complex as the total complex of `(R₀ ⊗_R X^•) ⊗_{R₀} W^•`.
+* `RingTheory.TorIndependence.baseChangeFunctor`: the base change `X ↦ D ⊗_C X` along an algebra;
+  `baseChangeIsoExtendScalars` identifies it with Mathlib's extension of scalars
+* `RingTheory.TorIndependence.baseChangeSwap`: `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X` over `R₀`
+* `RingTheory.TorIndependence.tensorBaseChangeLinearEquiv`: the isomorphism above
+* `RingTheory.TorIndependence.modelBifunctor`: the bifunctor
+  `(X, W) ↦ (B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)`
+* `RingTheory.TorIndependence.modelComplexRestrictIso`: the isomorphism for complexes
 -/
 
 @[expose] public noncomputable section
@@ -43,8 +40,7 @@ universe u
 
 namespace RingTheory.TorIndependence
 
-/-- Base change of modules along an algebra, `X ↦ D ⊗_C X`, with the module structure over `D`
-acting on the left factor. -/
+/-- The base change of modules `X ↦ D ⊗_C X` along an algebra. -/
 def baseChangeFunctor (C D : Type u) [CommRing C] [CommRing D] [Algebra C D] :
     ModuleCat.{u} C ⥤ ModuleCat.{u} D where
   obj X := ModuleCat.of D (D ⊗[C] X)
@@ -63,7 +59,7 @@ section Generic
 
 variable (C D : Type u) [CommRing C] [CommRing D] [Algebra C D]
 
-/-- Linear maps out of a base change agree as soon as they agree on pure tensors. -/
+/-- Morphisms from a base change agree if they agree on pure tensors. -/
 theorem baseChangeFunctor_hom_ext {X : ModuleCat.{u} C} {M : ModuleCat.{u} D}
     {φ ψ : (baseChangeFunctor C D).obj X ⟶ M}
     (h : ∀ (d : D) (x : X), φ.hom (d ⊗ₜ[C] x) = ψ.hom (d ⊗ₜ[C] x)) : φ = ψ := by
@@ -73,7 +69,7 @@ theorem baseChangeFunctor_hom_ext {X : ModuleCat.{u} C} {M : ModuleCat.{u} D}
   | add t t' ht ht' =>
     exact (map_add φ.hom _ _).trans ((congrArg₂ (· + ·) ht ht').trans (map_add ψ.hom _ _).symm)
 
-/-- The left factor of a base change, `D` with its two module structures over `C`. -/
+/-- The two `C`-module structures on `D` agree. -/
 def algebraRestrictLinearEquiv :
     D ≃ₗ[C] (ModuleCat.restrictScalars (algebraMap C D)).obj (ModuleCat.of D D) where
   toFun d := d
@@ -85,48 +81,29 @@ def algebraRestrictLinearEquiv :
   left_inv _ := rfl
   right_inv _ := rfl
 
-/-- The underlying map of `baseChangeIsoExtendScalarsApp`. -/
-def baseChangeToExtendScalars (X : ModuleCat.{u} C) :
-    D ⊗[C] X → (ModuleCat.extendScalars (algebraMap C D)).obj X :=
-  fun t => TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X) t
-
-/-- `baseChangeToExtendScalars` is additive. -/
-theorem baseChangeToExtendScalars_add (X : ModuleCat.{u} C) (t t' : D ⊗[C] X) :
-    baseChangeToExtendScalars C D X (t + t') =
-      baseChangeToExtendScalars C D X t + baseChangeToExtendScalars C D X t' :=
-  map_add (TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X)) t t'
-
-/-- `baseChangeToExtendScalars` commutes with the action of `D`. -/
-theorem baseChangeToExtendScalars_smul (X : ModuleCat.{u} C) (d : D) (t : D ⊗[C] X) :
-    baseChangeToExtendScalars C D X (d • t) = d • baseChangeToExtendScalars C D X t := by
-  induction t using TensorProduct.inductionOn with
-  | tmul d' x =>
-    rw [TensorProduct.smul_tmul', smul_eq_mul]
-    exact (ModuleCat.ExtendScalars.smul_tmul (algebraMap C D) d d' x).symm
-  | add t t' ht ht' =>
-    rw [smul_add, baseChangeToExtendScalars_add, baseChangeToExtendScalars_add, ht, ht', smul_add]
-
-/-- The linear equivalence underlying `baseChangeIsoExtendScalarsApp`. -/
+/-- The base change `D ⊗_C X` is the extension of scalars of `X`. -/
 def baseChangeExtendScalarsLinearEquiv (X : ModuleCat.{u} C) :
-    (baseChangeFunctor C D).obj X ≃ₗ[D] (ModuleCat.extendScalars (algebraMap C D)).obj X where
-  toFun := baseChangeToExtendScalars C D X
-  invFun t := (TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X)).symm t
-  map_add' := map_add (TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X))
-  map_smul' := baseChangeToExtendScalars_smul C D X
-  left_inv := (TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X)).left_inv
-  right_inv :=
-    (TensorProduct.congr (algebraRestrictLinearEquiv C D) (LinearEquiv.refl C X)).right_inv
+    (baseChangeFunctor C D).obj X ≃ₗ[D] (ModuleCat.extendScalars (algebraMap C D)).obj X :=
+  let e : D ⊗[C] X ≃+ (ModuleCat.extendScalars (algebraMap C D)).obj X :=
+    (TensorProduct.congr (algebraRestrictLinearEquiv C D) (.refl C X)).toAddEquiv
+  have he (d : D) (t : D ⊗[C] X) : e (d • t) = d • e t := by
+    induction t using TensorProduct.inductionOn with
+    | tmul d' x =>
+      rw [TensorProduct.smul_tmul', smul_eq_mul]
+      exact (ModuleCat.ExtendScalars.smul_tmul (algebraMap C D) d d' x).symm
+    | add t t' ht ht' => rw [smul_add, map_add, ht, ht', map_add, smul_add]
+  { e with map_smul' := he }
 
-/-- Base change along an algebra is extension of scalars along its structure map. -/
+/-- The base change of a module is its extension of scalars. -/
 def baseChangeIsoExtendScalarsApp (X : ModuleCat.{u} C) :
     (baseChangeFunctor C D).obj X ≅ (ModuleCat.extendScalars (algebraMap C D)).obj X :=
   (baseChangeExtendScalarsLinearEquiv C D X).toModuleIso
 
-/-- Base change along an algebra is extension of scalars along its structure map, naturally. -/
+/-- The base change along an algebra is the extension of scalars. -/
 def baseChangeIsoExtendScalars :
     baseChangeFunctor C D ≅ ModuleCat.extendScalars (algebraMap C D) :=
-  NatIso.ofComponents (baseChangeIsoExtendScalarsApp C D) fun {X Y} f => by
-    exact baseChangeFunctor_hom_ext C D fun d x => rfl
+  NatIso.ofComponents (baseChangeIsoExtendScalarsApp C D) fun {X Y} f ↦ by
+    exact baseChangeFunctor_hom_ext C D fun d x ↦ rfl
 
 end Generic
 
@@ -138,7 +115,7 @@ section Swap
 
 variable (X : Type u) [AddCommGroup X] [Module A X] [Module R X] [IsScalarTower R A X]
 
-/-- The additive equivalence `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X`, `(a ⊗ r) ⊗ x ↦ r ⊗ a x`. -/
+/-- The additive isomorphism `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X`, `(a ⊗ r) ⊗ x ↦ r ⊗ a x`. -/
 def baseChangeSwapAddEquiv : (A ⊗[R] R₀) ⊗[A] X ≃+ R₀ ⊗[R] X :=
   (TensorProduct.comm A (A ⊗[R] R₀) X).toAddEquiv.trans
     ((TensorProduct.AlgebraTensorModule.cancelBaseChange R A A X R₀).toAddEquiv.trans
@@ -148,10 +125,10 @@ def baseChangeSwapAddEquiv : (A ⊗[R] R₀) ⊗[A] X ≃+ R₀ ⊗[R] X :=
 theorem baseChangeSwapAddEquiv_tmul (a : A) (r : R₀) (x : X) :
     baseChangeSwapAddEquiv X ((a ⊗ₜ[R] r) ⊗ₜ[A] x) = r ⊗ₜ[R] (a • x) := rfl
 
-/-- The `R₀`-linear equivalence `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X`. -/
+/-- The `R₀`-linear isomorphism `(A ⊗_R R₀) ⊗_A X ≃ R₀ ⊗_R X`, `(a ⊗ r) ⊗ x ↦ r ⊗ a x`. -/
 def baseChangeSwap : (A ⊗[R] R₀) ⊗[A] X ≃ₗ[R₀] R₀ ⊗[R] X :=
   { baseChangeSwapAddEquiv X with
-    map_smul' := fun r t => by
+    map_smul' := fun r t ↦ by
       change baseChangeSwapAddEquiv X (r • t) = r • baseChangeSwapAddEquiv X t
       induction t using TensorProduct.inductionOn with
       | tmul b x =>
@@ -172,15 +149,14 @@ section Pushout
 
 local notation "B₀" => A ⊗[R] R₀
 
-/-- An `A`-module, with its `R`-module structure by restriction of scalars along `R → A`, is a
-scalar tower over `R` and `A`. -/
+/-- An `A`-module with its restriction of scalars to `R` is a scalar tower. -/
 instance isScalarTower_restrictScalars_algebraMap (X : ModuleCat.{u} A) :
     IsScalarTower R A ((ModuleCat.restrictScalars (algebraMap R A)).obj X) :=
-  IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
 
 variable (X : ModuleCat.{u} A) (W : ModuleCat.{u} R₀)
 
-/-- `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W) ≃ (R₀ ⊗_R X) ⊗_{R₀} W`, additively. -/
+/-- The additive isomorphism `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W) ≃ (R₀ ⊗_R X) ⊗_{R₀} W`. -/
 def tensorBaseChangeAddEquiv : (B₀ ⊗[A] X) ⊗[B₀] (B₀ ⊗[R₀] W) ≃+
     (R₀ ⊗[R] ((ModuleCat.restrictScalars (algebraMap R A)).obj X)) ⊗[R₀] W :=
   (TensorProduct.AlgebraTensorModule.cancelBaseChange R₀ B₀ B₀ (B₀ ⊗[A] X) W).toAddEquiv.trans
@@ -195,7 +171,7 @@ theorem tensorBaseChangeAddEquiv_tmul (a : A) (r : R₀) (x : X) (b : B₀) (w :
         ((ModuleCat.restrictScalars (algebraMap R A)).obj X)
         (b • ((a ⊗ₜ[R] r) ⊗ₜ[A] x)) ⊗ₜ[R₀] w := rfl
 
-/-- `tensorBaseChangeAddEquiv` is `R₀`-linear, `R₀` acting on the source through `B₀`. -/
+/-- The isomorphism `tensorBaseChangeAddEquiv` is `R₀`-linear. -/
 theorem tensorBaseChangeAddEquiv_smul (r : R₀) (t : (B₀ ⊗[A] X) ⊗[B₀] (B₀ ⊗[R₀] W)) :
     tensorBaseChangeAddEquiv X W (algebraMap R₀ B₀ r • t) = r • tensorBaseChangeAddEquiv X W t := by
   change (LinearEquiv.rTensor W _) ((TensorProduct.AlgebraTensorModule.cancelBaseChange R₀ B₀ B₀
@@ -203,8 +179,8 @@ theorem tensorBaseChangeAddEquiv_smul (r : R₀) (t : (B₀ ⊗[A] X) ⊗[B₀] 
         ((TensorProduct.AlgebraTensorModule.cancelBaseChange R₀ B₀ B₀ (B₀ ⊗[A] X) W) t)
   rw [map_smul, algebraMap_smul, map_smul]
 
-/-- **Base change along a pushout square.** For `B₀ = A ⊗_R R₀`, an `A`-module `X` and an
-`R₀`-module `W`, `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W) ≅ (R₀ ⊗_R X) ⊗_{R₀} W` over `R₀`. -/
+/-- Let `B₀ = A ⊗_R R₀`. For an `A`-module `X` and an `R₀`-module `W`,
+`(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W) ≅ (R₀ ⊗_R X) ⊗_{R₀} W` over `R₀`. -/
 def tensorBaseChangeLinearEquiv :
     (ModuleCat.restrictScalars (algebraMap R₀ B₀)).obj
         ((baseChangeFunctor A B₀).obj X ⊗ (baseChangeFunctor R₀ B₀).obj W) ≃ₗ[R₀]
@@ -217,8 +193,8 @@ def tensorBaseChangeLinearEquiv :
   left_inv := (tensorBaseChangeAddEquiv X W).left_inv
   right_inv := (tensorBaseChangeAddEquiv X W).right_inv
 
-/-- Maps out of `res (B₀ ⊗_A X ⊗_{B₀} B₀ ⊗_{R₀} W)` agree as soon as they agree on the
-elements `((a ⊗ r) ⊗ x) ⊗ (b ⊗ w)`. -/
+/-- Morphisms from `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)` over `R₀` agree if they agree on the elements
+`((a ⊗ r) ⊗ x) ⊗ (b ⊗ w)`. -/
 theorem tensorBaseChange_hom_ext {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀}
     {M : ModuleCat.{u} R₀}
     {φ ψ : (ModuleCat.restrictScalars (algebraMap R₀ B₀)).obj
@@ -228,7 +204,7 @@ theorem tensorBaseChange_hom_ext {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀}
         ψ.hom (((a ⊗ₜ[R] r) ⊗ₜ[A] x) ⊗ₜ[B₀] (b ⊗ₜ[R₀] w))) : φ = ψ := by
   ext t
   have ha : ∀ s s', φ.hom s = ψ.hom s → φ.hom s' = ψ.hom s' → φ.hom (s + s') = ψ.hom (s + s') :=
-    fun s s' hs hs' => (map_add φ.hom _ _).trans
+    fun s s' hs hs' ↦ (map_add φ.hom _ _).trans
       ((congrArg₂ (· + ·) hs hs').trans (map_add ψ.hom _ _).symm)
   have hc : ∀ s s', s = s' → φ.hom s' = ψ.hom s' → φ.hom s = ψ.hom s := by
     intro s s' e h'
@@ -242,7 +218,7 @@ theorem tensorBaseChange_hom_ext {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀}
     | tmul c x =>
       induction c using TensorProduct.inductionOn with
       | add c c' hc' hc'' =>
-        exact hc _ _ ((congrArg (fun m : (baseChangeFunctor A B₀).obj X => m ⊗ₜ[B₀] n)
+        exact hc _ _ ((congrArg (fun m : (baseChangeFunctor A B₀).obj X ↦ m ⊗ₜ[B₀] n)
           (TensorProduct.add_tmul c c' x)).trans (TensorProduct.add_tmul _ _ n)) (ha _ _ hc' hc'')
       | tmul a r =>
         induction n using TensorProduct.inductionOn with
@@ -258,17 +234,16 @@ def modelBifunctor : ModuleCat.{u} A ⥤ ModuleCat.{u} R₀ ⥤ ModuleCat.{u} B�
 instance : (modelBifunctor (R := R) (A := A) (R₀ := R₀)).PreservesZeroMorphisms where
   map_zero X₁ Y₁ := by
     ext W₁ : 2
-    simp [modelBifunctor]
-    rfl
+    exact (congrArg (fun k ↦ k ▷ _) ((baseChangeFunctor A B₀).map_zero X₁ Y₁)).trans
+      (MonoidalPreadditive.zero_whiskerRight ..)
 
 /-- `modelBifunctor` preserves zero morphisms in its second variable. -/
 instance (X₁ : ModuleCat.{u} A) :
     ((modelBifunctor (R := R) (A := A) (R₀ := R₀)).obj X₁).PreservesZeroMorphisms where
-  map_zero W₁ W₂ := by
-    simp [modelBifunctor]
-    rfl
+  map_zero W₁ W₂ := (congrArg (_ ◁ ·) ((baseChangeFunctor R₀ B₀).map_zero W₁ W₂)).trans
+    (MonoidalPreadditive.whiskerLeft_zero ..)
 
-/-- The comparison of `modelBifunctor`, restricted to `R₀`, with `(X, W) ↦ (R₀ ⊗_R X) ⊗_{R₀} W`. -/
+/-- The restriction of `modelBifunctor` to `R₀` is `(X, W) ↦ (R₀ ⊗_R X) ⊗_{R₀} W`. -/
 def modelBifunctorIso (X : ModuleCat.{u} A) (W : ModuleCat.{u} R₀) :
     (ModuleCat.restrictScalars (algebraMap R₀ B₀)).obj
         ((modelBifunctor.obj X).obj W) ≅
@@ -285,7 +260,7 @@ theorem modelBifunctorIso_naturality_left {X X' : ModuleCat.{u} A} (f : X ⟶ X'
       (modelBifunctorIso X W).hom ≫ ((curriedTensor (ModuleCat.{u} R₀)).map
         ((ModuleCat.restrictScalars (algebraMap R A) ⋙ baseChangeFunctor R R₀).map f)).app
           ((𝟭 (ModuleCat.{u} R₀)).obj W) := by
-  refine tensorBaseChange_hom_ext fun a r x b w => ?_
+  refine tensorBaseChange_hom_ext fun a r x b w ↦ ?_
   change baseChangeSwap (R := R) (A := A) (R₀ := R₀)
       ((ModuleCat.restrictScalars (algebraMap R A)).obj X') (b • ((a ⊗ₜ[R] r) ⊗ₜ[A] f x)) ⊗ₜ[R₀] w =
     (LinearMap.lTensor R₀ ((ModuleCat.restrictScalars (algebraMap R A)).map f).hom
@@ -296,7 +271,7 @@ theorem modelBifunctorIso_naturality_left {X X' : ModuleCat.{u} A} (f : X ⟶ X'
   generalize b • (a ⊗ₜ[R] r) = c
   induction c using TensorProduct.inductionOn with
   | tmul a' r' =>
-    exact congrArg (fun y : (ModuleCat.restrictScalars (algebraMap R A)).obj X' => r' ⊗ₜ[R] y)
+    exact congrArg (fun y : (ModuleCat.restrictScalars (algebraMap R A)).obj X' ↦ r' ⊗ₜ[R] y)
       (map_smul f.hom a' x).symm
   | add c c' hc hc' =>
     rw [TensorProduct.add_tmul, TensorProduct.add_tmul]
@@ -313,13 +288,12 @@ theorem modelBifunctorIso_naturality_right (X : ModuleCat.{u} A) {W W' : ModuleC
       (modelBifunctorIso X W).hom ≫ ((curriedTensor (ModuleCat.{u} R₀)).obj
         ((ModuleCat.restrictScalars (algebraMap R A) ⋙ baseChangeFunctor R R₀).obj X)).map
           ((𝟭 (ModuleCat.{u} R₀)).map g) :=
-  tensorBaseChange_hom_ext fun _ _ _ _ _ => rfl
+  tensorBaseChange_hom_ext fun _ _ _ _ _ ↦ rfl
 
 variable (M : CochainComplex (ModuleCat.{u} A) ℤ) (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
 
-/-- For complexes `M` of `A`-modules and `F` of `R₀`-modules, the restriction to `R₀` of the
-total complex of `(B₀ ⊗_A M) ⊗_{B₀} (B₀ ⊗_{R₀} F)` is isomorphic to the total complex of
-`(R₀ ⊗_R M) ⊗_{R₀} F`. -/
+/-- For complexes `M` of `A`-modules and `F` of `R₀`-modules, the total complex of
+`(B₀ ⊗_A M) ⊗_{B₀} (B₀ ⊗_{R₀} F)` is over `R₀` that of `(R₀ ⊗_R M) ⊗_{R₀} F`. -/
 def modelComplexRestrictIso :
     ((ModuleCat.restrictScalars (algebraMap R₀ B₀)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (HomologicalComplex.mapBifunctor M F (modelBifunctor (R := R)) (ComplexShape.up ℤ)) ≅

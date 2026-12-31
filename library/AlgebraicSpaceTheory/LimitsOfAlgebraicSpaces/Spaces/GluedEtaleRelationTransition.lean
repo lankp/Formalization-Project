@@ -2,72 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GluedEtaleRelationTransition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.LimitsOfSchemes.OpenImmersionPushout
 
 /-!
 # The cartesian transition square of a glued étale relation
 
-Fix an étale morphism `w' : W' ⟶ U'` and a morphism `u : U ⟶ U'`, and let
-`W = W' ×_{U'} U` be the base change, with projections `k : W ⟶ W'` and `w : W ⟶ U`.
-Suppose moreover that `W'` sits inside a scheme `V'` as an open subscheme `j'`, that `W`
-sits inside `V` as an open subscheme `j`, and that these two open subschemes are compatible
-with a morphism `v : V ⟶ V'` in the strongest sense: the square
+Let `v : V ⟶ V'` be a morphism of schemes, `W' ⊆ V'` an open subscheme with inverse image `W ⊆ V`,
+and `Q ⟶ W` the base change of a morphism `Q' ⟶ W'` with a section that is an open immersion.  Let
+`R` be `V` glued to `Q` along `W`, with the source map `R ⟶ V` that is the identity on `V` and the
+projection on `Q`, and let `R'` be the same for `V'` and `Q'`.  Then `R` is the base change of `R'`
+along `v`.
 
-```
-W  --k-->  W'
-|          |
-j          j'
-v          v
-V  --v-->  V'
-```
-
-is cartesian, i.e. `W` is the inverse image of `W'` in `V`.
-
-Glueing `V` to `W ×_U W` along the diagonal copy of `W` produces a scheme `R` carrying an
-étale equivalence relation on `V`; the same construction at the primed stage produces `R'`.
-The source map `s : R ⟶ V` is the identity on the chart `V` and the first projection on the
-chart `W ×_U W`, and the construction is functorial, giving `r : R ⟶ R'` over `v`.
-
-This file proves that the resulting square
-
-```
-R  --r-->  R'
-|          |
-s          s'
-v          v
-V  --v-->  V'
-```
-
-is cartesian. This is the displayed equation inside the proof of absolute Noetherian
-approximation for algebraic spaces: there `U = U_i`, `U' = U_{i'}` for `i ≥ i'` in the
-directed system with `U = lim U_i`, the chart is `W_i = W_0 ×_{U_0} U_i`, and `R_i` is the
-glueing of `V_i` and `W_i ×_{U_i} W_i` along `W_i`. The source justifies cartesianness by the
-computation
-
-```
-(W_{i'} ×_{U_{i'}} W_{i'}) ×_{U_{i'}} U_i
-  = W_{i'} ×_{U_{i'}} U_i ×_{U_i} U_i ×_{U_{i'}} W_{i'}
-  = W_i ×_{U_i} W_i,
-```
-
-which is `AlgebraicGeometry.isPullback_etaleRelationTransition` below.
+In the proof of absolute Noetherian approximation for algebraic spaces, `Q = W ×_U W`, the section
+is the diagonal, and `R` is an étale equivalence relation on `V`.
 
 ## Main results
 
-* `AlgebraicGeometry.isPullback_gluedRelationSource_of_isPullback`: the transition square of
-  the glued relations, over the source maps, is cartesian. This is stated for an arbitrary
-  base-changed fibre square in place of `W ×_U W`, so it says nothing about the base `U`; in
-  particular it applies when the base is an algebraic space, as it is in the source.
-
-Along the way the two directions relating pushout and pullback squares of a span of open
-immersions of schemes are recorded: a pushout square of a span of open immersions is
-cartesian with jointly surjective legs, and conversely a cartesian square of open immersions
-whose legs are jointly surjective is a pushout square.
+* `AlgebraicGeometry.isPushout_of_isPullback_of_jointly_surjective`: a cartesian square of open
+  immersions with jointly surjective legs is a pushout.
+* `AlgebraicGeometry.isPullback_of_isPushout_of_isOpenImmersion`: a pushout of open immersions is
+  cartesian.
+* `AlgebraicGeometry.isPullback_gluedRelationSource_of_isPullback`: the transition square is
+  cartesian.
 
 ## References
 
@@ -118,18 +81,14 @@ lemma isPullback_of_isPushout_of_isOpenImmersion (h : IsPushout f g a b) :
 surjective. -/
 lemma exists_eq_of_isPushout_of_isOpenImmersion (h : IsPushout f g a b) (x : P) :
     (∃ y, a y = x) ∨ (∃ y, b y = x) := by
-  have hinj : ∀ z : P, h.isoPushout.inv (h.isoPushout.hom z) = z := fun z ↦ by
-    rw [← Scheme.Hom.comp_apply, Iso.hom_inv_id]
-    rfl
-  have hmem : h.isoPushout.hom x ∈
+  have hx : h.isoPushout.hom x ∈
       (pushout.inl f g).opensRange ⊔ (pushout.inr f g).opensRange := by
     rw [opensRange_pushout_inl_sup_opensRange_pushout_inr f g]
     trivial
-  have hx : (∃ y, pushout.inl f g y = h.isoPushout.hom x) ∨
-      (∃ y, pushout.inr f g y = h.isoPushout.hom x) := by simpa using hmem
-  rcases hx with ⟨y, hy⟩ | ⟨y, hy⟩
-  · exact Or.inl ⟨y, by rw [← pushout_inl_comp_isoPushout_inv h, Scheme.Hom.comp_apply, hy, hinj]⟩
-  · exact Or.inr ⟨y, by rw [← pushout_inr_comp_isoPushout_inv h, Scheme.Hom.comp_apply, hy, hinj]⟩
+  have hinj : Function.Injective h.isoPushout.hom := h.isoPushout.hom.homeomorph.injective
+  refine hx.imp (fun ⟨y, hy⟩ ↦ ⟨y, hinj ?_⟩) fun ⟨y, hy⟩ ↦ ⟨y, hinj ?_⟩
+  · rw [← hy, ← h.inl_isoPushout_hom, Scheme.Hom.comp_apply]
+  · rw [← hy, ← h.inr_isoPushout_hom, Scheme.Hom.comp_apply]
 
 /-- The binary open cover of a scheme given by two jointly surjective open immersions. -/
 private def binaryOpenCover {A B R : Scheme.{u}} (p : A ⟶ R) (q : B ⟶ R)
@@ -210,17 +169,39 @@ private lemma isPullback_lift_of_isPullback_comp {X X' V V' R' : Scheme.{u}}
   have hl : IsOpenImmersion l := MorphismProperty.of_isPullback hpb inferInstance
   exact ⟨hpb, hl, fun x hx ↦ (range_eq_preimage_base_of_isPullback hpb).subset hx⟩
 
-/-- **Stacks Project, Tag 07SV.** The displayed square of the proof of absolute Noetherian
-approximation, in the form in which the proof establishes it.
+/-- Glueing commutes with the base change along `v`: morphisms from `V` and from `Q` to
+`R' ×_{V'} V` that lift those to `R'` and to `V` exhibit it as `V` glued to `Q` along `W`. -/
+private lemma isPushout_pullback_of_isPullback
+    {v : V ⟶ V'} {k : W ⟶ W'} {j : W ⟶ V} {j' : W' ⟶ V'} [IsOpenImmersion j']
+    {p : Q ⟶ W} {p' : Q' ⟶ W'} {d : W ⟶ Q} {d' : W' ⟶ Q'} [IsOpenImmersion d']
+    {q : Q ⟶ Q'} (hj : IsPullback k j j' v) (hQ : IsPullback q p p' k)
+    (hd : d ≫ p = 𝟙 W) (hdq : d ≫ q = k ≫ d')
+    {a' : V' ⟶ R'} {b' : Q' ⟶ R'} (hR' : IsPushout j' d' a' b')
+    {s' : R' ⟶ V'} (hsa' : a' ≫ s' = 𝟙 V') (hsb' : b' ≫ s' = p' ≫ j')
+    {x : V ⟶ pullback s' v} {y : Q ⟶ pullback s' v}
+    (hx₁ : x ≫ pullback.fst s' v = v ≫ a') (hx₂ : x ≫ pullback.snd s' v = 𝟙 V)
+    (hy₁ : y ≫ pullback.fst s' v = q ≫ b') (hy₂ : y ≫ pullback.snd s' v = p ≫ j) :
+    IsPushout j d x y := by
+  have := isOpenImmersion_inl_of_isPushout hR'
+  have := isOpenImmersion_inr_of_isPushout hR'
+  obtain ⟨-, _, hxc⟩ := isPullback_lift_of_isPullback_comp hx₁ hx₂
+    (hsa' ▸ IsPullback.of_vert_isIso ⟨by simp⟩)
+  obtain ⟨hy, _, hyc⟩ := isPullback_lift_of_isPullback_comp hy₁ hy₂ (hsb' ▸ hQ.paste_vert hj)
+  have hw : j ≫ x = d ≫ y := by
+    refine pullback.hom_ext ?_ ?_
+    · simp only [Category.assoc, hx₁, hy₁]
+      rw [← reassoc_of% hj.w, reassoc_of% hdq, hR'.w]
+    · simp [hx₂, hy₂, reassoc_of% hd]
+  have H : IsPullback (d ≫ q) j b' (x ≫ pullback.fst s' v) := by
+    rw [hdq, hx₁]
+    exact hj.paste_horiz (isPullback_of_isPushout_of_isOpenImmersion hR').flip
+  exact isPushout_of_isPullback_of_jointly_surjective (H.of_right hw.symm hy).flip fun z ↦
+    (exists_eq_of_isPushout_of_isOpenImmersion hR' (pullback.fst s' v z)).imp (hxc z) (hyc z)
 
-The data: a morphism `v : V ⟶ V'`, open subschemes `j : W ⟶ V` and `j' : W' ⟶ V'` with `W`
-the inverse image of `W'`, that is with `hj` cartesian; objects `Q`, `Q'` with sections `d`,
-`d'` of projections `p`, `p'` — in the application `Q = W ×_U W`, `Q' = W' ×_{U'} W'`,
-`p` and `p'` are the first projections and `d`, `d'` the diagonals — such that `Q` is the base
-change of `Q'` along `k`, that is with `hQ` cartesian; and the relations `R`, `R'` obtained by
-glueing `V` to `Q` along `W` and `V'` to `Q'` along `W'`, with source maps `s`, `s'` which are
-the identity on the chart `V`, resp. `V'`, and `p`, resp. `p'`, followed by the open immersion
-on the other chart. Then for the morphism `r : R ⟶ R'` induced by `v` and `q` the square
+/-- Let `W ⊆ V` be the inverse image of an open subscheme `W' ⊆ V'` under `v : V ⟶ V'`, and let `Q`
+be the base change to `W` of `p' : Q' ⟶ W'`, with compatible sections `d` and `d'`.  Let `R` be `V`
+glued to `Q` along `W`, and `R'` be `V'` glued to `Q'` along `W'`, with the source maps `s` and `s'`
+that are the identity on `V` and `V'` and the projection on `Q` and `Q'`.  Then the square
 
 ```
 R  --r-->  R'
@@ -230,8 +211,7 @@ v          v
 V  --v-->  V'
 ```
 
-is cartesian. Nothing is assumed about the base over which `Q` and `Q'` are fibre products,
-so this applies verbatim when that base is an algebraic space, as it is in the source. -/
+is cartesian. -/
 @[stacks 07SV "the displayed square is cartesian, for any base-changed fibre square over W"]
 theorem isPullback_gluedRelationSource_of_isPullback
     {v : V ⟶ V'} {k : W ⟶ W'} {j : W ⟶ V} {j' : W' ⟶ V'} [IsOpenImmersion j']
@@ -244,59 +224,15 @@ theorem isPullback_gluedRelationSource_of_isPullback
     {s' : R' ⟶ V'} (hsa' : a' ≫ s' = 𝟙 V') (hsb' : b' ≫ s' = p' ≫ j')
     {r : R ⟶ R'} (hra : a ≫ r = v ≫ a') (hrb : b ≫ r = q ≫ b') :
     IsPullback r s s' v := by
-  have hqj : IsPullback q (p ≫ j) (p' ≫ j') v := hQ.paste_vert hj
-  have hP := IsPullback.of_hasPullback s' v
-  have haux : (v ≫ a') ≫ s' = 𝟙 V ≫ v := by
-    rw [Category.assoc, hsa', Category.comp_id, Category.id_comp]
-  have hbux : (q ≫ b') ≫ s' = (p ≫ j) ≫ v := by
-    rw [Category.assoc, hsb']
-    exact hqj.w
-  set aP : V ⟶ pullback s' v := hP.lift (v ≫ a') (𝟙 V) haux
-  set bP : Q ⟶ pullback s' v := hP.lift (q ≫ b') (p ≫ j) hbux
-  have haPfst : aP ≫ pullback.fst s' v = v ≫ a' := hP.lift_fst _ _ _
-  have haPsnd : aP ≫ pullback.snd s' v = 𝟙 V := hP.lift_snd _ _ _
-  have hbPfst : bP ≫ pullback.fst s' v = q ≫ b' := hP.lift_fst _ _ _
-  have hbPsnd : bP ≫ pullback.snd s' v = p ≫ j := hP.lift_snd _ _ _
-  have ha' : IsOpenImmersion a' := isOpenImmersion_inl_of_isPushout hR'
-  have hb' : IsOpenImmersion b' := isOpenImmersion_inr_of_isPushout hR'
-  obtain ⟨haPpb, haPopen, haPc⟩ := isPullback_lift_of_isPullback_comp haPfst haPsnd (by
-    rw [hsa']
-    exact IsPullback.of_vert_isIso ⟨by simp⟩)
-  obtain ⟨hbPpb, hbPopen, hbPc⟩ := isPullback_lift_of_isPullback_comp hbPfst hbPsnd (by
-    rw [hsb']
-    exact hqj)
-  have hcomm : j ≫ aP = d ≫ bP := by
-    refine hP.hom_ext ?_ ?_
-    · simp only [Category.assoc, haPfst, hbPfst]
-      rw [← reassoc_of% hj.w, reassoc_of% hdq, hR'.w]
-    · simp [haPsnd, hbPsnd, reassoc_of% hd]
-  have hPpb : IsPullback j d aP bP := by
-    have H : IsPullback (d ≫ q) j b' (aP ≫ pullback.fst s' v) := by
-      rw [hdq, haPfst]
-      exact hj.paste_horiz (isPullback_of_isPushout_of_isOpenImmersion hR').flip
-    exact (H.of_right hcomm.symm hbPpb).flip
-  have hPc : ∀ x : ↥(pullback s' v), (∃ y, aP y = x) ∨ (∃ y, bP y = x) := fun x ↦
-    (exists_eq_of_isPushout_of_isOpenImmersion hR' (pullback.fst s' v x)).imp (haPc x) (hbPc x)
-  have hPpo : IsPushout j d aP bP :=
-    isPushout_of_isPullback_of_jointly_surjective hPpb hPc
   have hw : r ≫ s' = s ≫ v := hR.hom_ext (by simp [reassoc_of% hra, reassoc_of% hsa, hsa'])
-    (by simpa [reassoc_of% hrb, reassoc_of% hsb, hsb'] using hqj.w)
-  set ψ : R ⟶ pullback s' v := hP.lift r s hw
-  have hψfst : ψ ≫ pullback.fst s' v = r := hP.lift_fst _ _ _
-  have hψsnd : ψ ≫ pullback.snd s' v = s := hP.lift_snd _ _ _
-  have haψ : a ≫ ψ = aP := hP.hom_ext (by rw [Category.assoc, hψfst, hra, haPfst])
-    (by rw [Category.assoc, hψsnd, hsa, haPsnd])
-  have hbψ : b ≫ ψ = bP := hP.hom_ext (by rw [Category.assoc, hψfst, hrb, hbPfst])
-    (by rw [Category.assoc, hψsnd, hsb, hbPsnd])
-  have hiso : IsIso ψ := by
-    refine ⟨hPpo.desc a b hR.w, ?_, ?_⟩
-    · refine hR.hom_ext ?_ ?_
-      · rw [← Category.assoc, haψ, hPpo.inl_desc, Category.comp_id]
-      · rw [← Category.assoc, hbψ, hPpo.inr_desc, Category.comp_id]
-    · refine hPpo.hom_ext ?_ ?_
-      · rw [← Category.assoc, hPpo.inl_desc, haψ, Category.comp_id]
-      · rw [← Category.assoc, hPpo.inr_desc, hbψ, Category.comp_id]
-  exact IsPullback.of_iso_pullback ⟨hw⟩ (asIso ψ) hψfst hψsnd
+    (by simpa [reassoc_of% hrb, reassoc_of% hsb, hsb'] using (hQ.paste_vert hj).w)
+  have hP : IsPushout j d (a ≫ pullback.lift r s hw) (b ≫ pullback.lift r s hw) :=
+    isPushout_pullback_of_isPullback hj hQ hd hdq hR' hsa' hsb' (by simpa) (by simpa) (by simpa)
+      (by simpa)
+  have : IsIso (pullback.lift r s hw) := by
+    convert (hR.isoIsPushout _ _ hP).isIso_hom
+    exact hR.hom_ext (by simp) (by simp)
+  exact IsPullback.of_iso_pullback ⟨hw⟩ (asIso (pullback.lift r s hw)) (by simp) (by simp)
 
 end Glued
 

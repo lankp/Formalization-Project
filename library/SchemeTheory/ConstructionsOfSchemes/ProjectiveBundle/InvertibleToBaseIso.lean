@@ -53,7 +53,7 @@ open DCAG.Divisors
 /-- **Two invertible quotients of an invertible module are equivalent**: both quotient maps are
 surjections between invertible modules, hence isomorphisms. -/
 theorem invertibleQuotient_isEquivalent_of_isInvertible {T : Scheme.{u}} {M : T.Modules}
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 M)
+    (hM : DCAG.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 M)
     (Q R : InvertibleQuotient T M) : Q.IsEquivalent R := by
   have := Q.epi
   have := R.epi
@@ -65,16 +65,14 @@ theorem invertibleQuotient_isEquivalent_of_isInvertible {T : Scheme.{u}} {M : T.
 isomorphism, with inverse the section classified by the invertible quotient `𝟙 : F ⟶ F`. -/
 theorem isIso_projectiveBundleToBase_of_isInvertible {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
     IsIso (projectiveBundleToBase X F) := by
   obtain ⟨s, hs⟩ := (tautologicalDatum F).classifyingMorphismOver F
     ((Scheme.Modules.pullbackId X).app F).symm ⟨F, hF, 𝟙 F, inferInstance⟩
-  have hπ : AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
+  have hπ : DCAG.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
       (projectiveBundle X F).ringCatSheaf.2
       ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F) :=
-    (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-      (@DCAG.Modules.isInvertible_pullback _ _ (projectiveBundleToBase X F) F
-        ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hF))
+    @DCAG.Modules.isInvertible_pullback _ _ (projectiveBundleToBase X F) F hF
   exact ⟨s, (tautologicalDatum F).eq_of_overQuotient_isEquivalent
     ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F) (Iso.refl _)
     (projectiveBundleToBase X F ≫ s) (𝟙 _) (by rw [Category.assoc, hs, Category.comp_id])

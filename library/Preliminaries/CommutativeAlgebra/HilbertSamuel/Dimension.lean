@@ -6,50 +6,14 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Topology.Sheaves.Presheaf
 
 public import Preliminaries.CommutativeAlgebra.HilbertSamuel.DimensionTheorem
 public import Mathlib.Algebra.Module.LocalizedModule.Exact
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.CommutativeAlgebra.KrullDimension.Module
-import Preliminaries.Tags.EgaSgaAttribute
 
 @[expose] public section
 
@@ -103,7 +67,7 @@ Finally, `d(R ⧸ 𝔭)` is a Hilbert–Samuel degree over `R`, filtered by `m`,
 00KQ computes with `R ⧸ 𝔭` filtered by its own maximal ideal. The two agree because
 `m ^ k • (R ⧸ 𝔭) = (m (R ⧸ 𝔭)) ^ k` is the `k`-th power of the maximal ideal of `R ⧸ 𝔭` and
 because length over `R` and over `R ⧸ 𝔭` of an `R ⧸ 𝔭`-module agree, the ring map being
-surjective; this is `DimensionTheorem.length_quotient_smul_top`, stated for an arbitrary ideal in
+surjective; this is `length_quotient_smul_top`, stated for an arbitrary ideal in
 place of `m ^ k` since neither the primality of `𝔭` nor Noetherianness is used.
 
 ## References
@@ -170,7 +134,7 @@ private lemma exists_computingPoly (M : Type*) [AddCommGroup M] [Module R M] [Mo
       Module.length R (M ⧸ (maximalIdeal R ^ (n + 1) • (⊤ : Submodule R M))) = p ∧
         P.eval (n : ℚ) = (p : ℚ) := by
   obtain ⟨r, _, b, hab⟩ := Ideal.exists_eventually_length_quotient_smul_pow_eq_sum_choose_mul
-    (maximalIdeal R) (radical_maximalIdeal R) M
+    (maximalIdeal R) (maximalIdeal.isMaximal R).isPrime.radical M
   refine ⟨binomSum r b, hab.mono fun n hn => ?_⟩
   obtain ⟨q, hq1, hq2⟩ := hn.2
   refine ⟨q, hq1, ?_⟩
@@ -220,7 +184,7 @@ private lemma hilbertSamuelDegree_quotient_prime (p : Ideal R) [hp : p.IsPrime] 
     filter_upwards [ha] with n hn
     obtain ⟨q, hq1, hq2⟩ := hn
     refine ⟨q, ?_, ?_⟩
-    · rw [DimensionTheorem.length_quotient_smul_top, Ideal.map_pow, hmax]
+    · rw [length_quotient_smul_top, Ideal.map_pow, hmax]
       exact hq1
     · rw [binomSum_eval, ← hq2]
       push_cast
@@ -264,7 +228,8 @@ public theorem solution (R : Type*) [CommRing R] [IsNoetherianRing R]
   | exact N₁ N₂ N₃ f g hf hg hfg ih₁ ih₃ =>
     have hmax : max (Module.hilbertSamuelDegree R N₁) (Module.hilbertSamuelDegree R N₃)
         = Module.hilbertSamuelDegree R N₂ :=
-      (Ideal.max_degree_eq_degree_of_exact (maximalIdeal R) (radical_maximalIdeal R) hfg hf hg).2
+      (Ideal.max_degree_eq_degree_of_exact (maximalIdeal R)
+        (maximalIdeal.isMaximal R).isPrime.radical hfg hf hg).2
     rw [← hmax, Module.supportDim_of_exact hfg hf hg, withBot_map_natCast_max, ih₁, ih₃]
 
 end DCAG.HilbertSamuel.SupportDimension

@@ -2,80 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/DerivedCategory/ArbitraryModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
 public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.Injectives.GabrielPopescu
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
 
 /-!
-# Derived functors at an arbitrary localization of the cochain complexes
+# Derived functors for an arbitrary localization of complexes
 
-Let `𝒜` be an abelian category and let `Q : C(𝒜) ⥤ D(𝒜)` be *any* localization of the cochain
-complexes at the quasi-isomorphisms, not necessarily `CategoryTheory.DerivedCategory.Q`.  A total
-right derived functor of an additive functor `F : 𝒜 ⥤ ℬ` relative to `Q` is a pair `(R, α)` with
-`α : F_* ⋙ Q' ⟶ Q ⋙ R` exhibiting `R` as a left Kan extension along `Q`, where `F_*` is `F`
-applied degreewise.
-
-Statements of this shape cannot be fed directly to the derived-adjunction criterion
-`CategoryTheory.Adjunction.exists_derived_of_isRightDerivedValueAt_of_isLeftDerivedValueAt`,
-because the quasi-isomorphisms of `C(𝒜)` admit no calculus of fractions; those of the homotopy
-category `K(𝒜)` do.  This file moves such a pair to `K(𝒜)`: a localization `Q` of `C(𝒜)` factors
-uniquely through `K(𝒜)` (`DCAG.DerivedModel.homotopyLocalization`), the unit `α` transports to a
-unit `β` on `K(𝒜)` (`DCAG.DerivedModel.homotopyUnit`), and K-injective complexes compute the
-transported pair pointwise (`DCAG.DerivedModel.exists_isRightDerivedValueAt_homotopy`).
-
-The companion construction is for a left adjoint which is *exact*: it needs no derivation, being
-obtained from the degreewise functor by descending along the localization
-(`DCAG.DerivedModel.derivedFunctorOfExact`), and the constant pro-object computes it.  Combining
-the two pointwise computations gives the adjunction
-`DCAG.DerivedModel.adjunctionOfExact` between arbitrary chosen models.
+Let `A` be an abelian category and `Q : C(A) ⥤ D(A)` any localization of the category of complexes
+at the quasi-isomorphisms.
 
 ## Main definitions
 
-* `DCAG.DerivedModel.homotopyLocalization` — the factorisation of `Q` through `K(𝒜)`.
-* `DCAG.DerivedModel.homotopyUnit` — the derivation unit `α`, transported to `K(𝒜)`.
-* `DCAG.DerivedModel.derivedFunctorOfExact` — the functor induced between chosen models by an
-  exact functor, with no derivation.
-* `DCAG.DerivedModel.adjunctionOfExact` — the adjunction between the derived functor of an exact
-  left adjoint and the total right derived functor of its right adjoint, both at arbitrary chosen
-  models.
+* `DCAG.DerivedModel.homotopyLocalization`: the localization `K(A) ⥤ D(A)` of the homotopy category
+  given by `Q`.
+* `DCAG.DerivedModel.homotopyUnit`: the unit of a right derived functor, as a natural transformation
+  of functors on the homotopy category.
+* `DCAG.DerivedModel.derivedFunctorOfExact`: the functor of derived categories given by an exact
+  functor.
+* `DCAG.DerivedModel.adjunctionOfExact`: the adjunction between the functor given by an exact left
+  adjoint and the right derived functor of the right adjoint.
 
 ## Main results
 
-* `DCAG.DerivedModel.homotopyLocalizationQuotientIso` — `Q` is recovered from its factorisation.
-* `DCAG.DerivedModel.exists_isRightDerivedValueAt_homotopy` — K-injective complexes compute the
-  transported pair at every object of `K(𝒜)`.
-* `DCAG.DerivedModel.derivedFunctorOfExactFac` — the defining factorisation of the derived
-  functor of an exact functor.
-
-## Implementation notes
-
-The transported unit is **not** separately shown to exhibit `R` as a left Kan extension along
-`DCAG.DerivedModel.homotopyLocalization Q`; that is a consequence of
-`DCAG.DerivedModel.exists_isRightDerivedValueAt_homotopy` and is derived inside
-`CategoryTheory.Adjunction.exists_derived_of_isRightDerivedValueAt_of_isLeftDerivedValueAt`, which
-is the only consumer.  The pointwise invertibility of `β` at a K-injective complex that the proof
-needs is read off from invertibility of `α` there, which is the complex-level criterion
-`DCAG.Injectives.KInjectiveResolution.isIso_app_of_isKInjective`; no transfer of the
-Kan-extension property between the two localizations is required.
-
-The four purely category-theoretic ingredients — `DCAG.Injectives.coneOfInvertedMorphisms`,
-`DCAG.Injectives.coneOfInvertedMorphisms_isLeftDerivedValueAt`,
-`DCAG.Injectives.coconeOfTerminalUnder_isRightDerivedValueAt` and
-`DCAG.Injectives.isTerminalUnderKInjective` — are imported from
-`library/Preliminaries/Injectives/GabrielPopescu.lean`, where they were `private`.
+* `DCAG.DerivedModel.exists_isRightDerivedValueAt_homotopy`: K-injective complexes compute the right
+  derived functor on the homotopy category.
 
 ## References
 
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
-* [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
 -/
 
 @[expose] public noncomputable section
@@ -92,19 +54,15 @@ section Factorization
 variable (Q : CochainComplex A ℤ ⥤ DerivedCategory A)
   [Q.IsLocalization (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))]
 
-/-- The factorisation of an arbitrary localization `Q : C(𝒜) ⥤ D(𝒜)` of the cochain complexes at
-the quasi-isomorphisms through the homotopy category `K(𝒜)`.
-
-It is `CategoryTheory.DerivedCategory.Qh` followed by the comparison equivalence between the
-chosen model and the standard one, which `CategoryTheory.Localization.uniq` provides from the two
-localizations of `C(𝒜)`. -/
+/-- The functor `K(A) ⥤ D(A)` through which a localization `Q : C(A) ⥤ D(A)` of the category of
+complexes at the quasi-isomorphisms factors. -/
 def homotopyLocalization : HomotopyCategory A (ComplexShape.up ℤ) ⥤ DerivedCategory A :=
   DerivedCategory.Qh ⋙
     (Localization.uniq (DerivedCategory.Q (C := A)) Q
       (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))).functor
 
-/-- `DCAG.DerivedModel.homotopyLocalization Q` is a localization of the homotopy category at the
-quasi-isomorphisms: it is `CategoryTheory.DerivedCategory.Qh` followed by an equivalence. -/
+/-- The functor `homotopyLocalization Q` is a localization of the homotopy category at the
+quasi-isomorphisms. -/
 instance homotopyLocalization_isLocalization :
     (homotopyLocalization Q).IsLocalization
       (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) :=
@@ -116,8 +74,7 @@ instance homotopyLocalization_isLocalization :
       (HomologicalComplex.quasiIso A (ComplexShape.up ℤ)))
     (Iso.refl _)
 
-/-- Composing the factorisation `DCAG.DerivedModel.homotopyLocalization Q` with the quotient
-`C(𝒜) ⥤ K(𝒜)` recovers `Q`. -/
+/-- The composition of `C(A) ⥤ K(A)` and `homotopyLocalization Q` is isomorphic to `Q`. -/
 def homotopyLocalizationQuotientIso :
     HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙ homotopyLocalization Q ≅ Q :=
   (Functor.associator _ _ _).symm ≪≫
@@ -129,8 +86,8 @@ def homotopyLocalizationQuotientIso :
 
 variable {E : Type*} [Category* E]
 
-/-- The factorisation of `DCAG.DerivedModel.homotopyLocalizationQuotientIso` whiskered by a
-functor out of the chosen derived category. -/
+/-- The isomorphism `homotopyLocalizationQuotientIso Q` composed with a functor on the derived
+category. -/
 def homotopyLocalizationCompIso (R : DerivedCategory A ⥤ E) :
     HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙ (homotopyLocalization Q ⋙ R) ≅ Q ⋙ R :=
   (Functor.associator _ _ _).symm ≪≫
@@ -142,9 +99,8 @@ section Unit
 
 variable [CategoryWithHomology A] [CategoryWithHomology B]
 
-/-- For an additive functor `F`, applying `F` degreewise to a complex and then localizing agrees
-with passing to the homotopy category first.  This is the standard-model form of
-`DCAG.DerivedModel.mapHomotopyCategoryCompLocalizationIso`. -/
+/-- For an additive functor `F`, the functors `C(A) ⥤ D(B)` given by `F` through the homotopy
+category and through the category of complexes are isomorphic. -/
 def mapHomotopyCategoryCompQhIso (F : A ⥤ B) [F.Additive] :
     HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙
         (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ≅
@@ -159,9 +115,9 @@ variable (F : A ⥤ B) [F.Additive]
   (Q : CochainComplex B ℤ ⥤ DerivedCategory B)
   [Q.IsLocalization (HomologicalComplex.quasiIso B (ComplexShape.up ℤ))]
 
-/-- For an additive functor `F` and a chosen localization `Q` of the cochain complexes of the
-target, applying `F` degreewise and localizing by `Q` factors through the homotopy category of the
-source through `DCAG.DerivedModel.homotopyLocalization Q`. -/
+/-- For an additive functor `F` and a localization `Q` of `C(B)`, the functors `C(A) ⥤ D(B)` given
+by `F` and `Q` through the homotopy category and through the category of complexes are isomorphic.
+-/
 def mapHomotopyCategoryCompLocalizationIso :
     HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙
         (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ homotopyLocalization Q) ≅
@@ -179,14 +135,8 @@ variable (QSource : CochainComplex A ℤ ⥤ DerivedCategory A)
   (R : DerivedCategory A ⥤ DerivedCategory B)
   (α : F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ Q ⟶ QSource ⋙ R)
 
-/-- **The derivation unit, transported to the homotopy category.**  A unit
-`α : F_* ⋙ Q ⟶ QSource ⋙ R` for a total right derived functor relative to a chosen localization
-`QSource` of the cochain complexes determines a unit for the same `R` relative to the induced
-localization `DCAG.DerivedModel.homotopyLocalization QSource` of the homotopy category.
-
-It is `α` conjugated by `DCAG.DerivedModel.mapHomotopyCategoryCompLocalizationIso` and
-`DCAG.DerivedModel.homotopyLocalizationCompIso`, descended along the quotient
-`C(𝒜) ⥤ K(𝒜)` — which is possible because the two outer functors are homotopy invariant. -/
+/-- The unit `α : F ⋙ Q ⟶ QSource ⋙ R` of a right derived functor on complexes, as a natural
+transformation of functors on the homotopy category. -/
 def homotopyUnit :
     F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ homotopyLocalization Q ⟶
       homotopyLocalization QSource ⋙ R :=
@@ -194,8 +144,7 @@ def homotopyUnit :
     ((mapHomotopyCategoryCompLocalizationIso F Q).hom ≫ α ≫
       (homotopyLocalizationCompIso QSource R).inv)
 
-/-- At the homotopy class of a complex, `DCAG.DerivedModel.homotopyUnit` is `α` conjugated by the
-two comparison isomorphisms. -/
+/-- At a complex, `homotopyUnit` is the composition of `α` with the comparison isomorphisms. -/
 lemma homotopyUnit_app_quotient (K : CochainComplex A ℤ) :
     (homotopyUnit F Q QSource R α).app
         ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K) =
@@ -205,6 +154,49 @@ lemma homotopyUnit_app_quotient (K : CochainComplex A ℤ) :
 end Unit
 
 section Pointwise
+
+section Value
+
+variable {H D E : Type*} [Category* H] [Category* D] [Category* E] (W : MorphismProperty H)
+  [W.ContainsIdentities]
+
+/-- Let `β : G ⟶ R` be a natural transformation such that `R` inverts `W`. If `K ⟶ T` is a terminal
+object of the category of morphisms of `W` from `K` and `β` is an isomorphism at `T`, then `R(K)` is
+the value of the right derived functor of `G` at `K`. -/
+private lemma exists_isRightDerivedValueAt_of_isTerminal {G R : H ⥤ E} (β : G ⟶ R)
+    (hR : W.IsInvertedBy R) {K : H} {T : W.Under ⊤ K} (hT : Limits.IsTerminal T)
+    [IsIso (β.app T.right)] :
+    ∃ (c : Cocone (MorphismProperty.Under.forget W ⊤ K ⋙ Under.forget K ⋙ G))
+      (_ : G.IsRightDerivedValueAt W K c) (e : c.pt ≅ R.obj K),
+      ∀ s : W.Under ⊤ K, c.ι.app s ≫ e.hom ≫ R.map s.hom = β.app s.right := by
+  have := hR T.hom T.prop
+  let e : G.obj T.right ≅ R.obj T.right := asIso (β.app T.right)
+  refine ⟨_, Injectives.coconeOfTerminalUnder_isRightDerivedValueAt G W K T hT,
+    e ≪≫ (asIso (R.map T.hom)).symm, fun s ↦ ?_⟩
+  have := hR s.hom s.prop
+  have h : R.map s.hom ≫ R.map (hT.from s).right = R.map T.hom := by
+    rw [← R.map_comp, MorphismProperty.Under.w (hT.from s)]
+  have h' : R.map (hT.from s).right ≫ inv (R.map T.hom) ≫ R.map s.hom = 𝟙 _ := by
+    rw [← cancel_epi (R.map s.hom), reassoc_of% h, IsIso.hom_inv_id_assoc]
+    exact (Category.comp_id _).symm
+  refine (congrArg (G.map (hT.from s).right ≫ ·) (Category.assoc _ _ _)).trans
+    ((β.naturality_assoc (hT.from s).right _).trans ?_)
+  exact (congrArg (β.app s.right ≫ ·) h').trans (Category.comp_id _)
+
+/-- If `G` inverts `W` and factors as `Q ⋙ L`, then `L(Q(M))` is the value of the left derived
+functor of `G` at `M`. -/
+lemma exists_isLeftDerivedValueAt_of_isInvertedBy {Q : H ⥤ D} {L : D ⥤ E} {G : H ⥤ E}
+    (hG : W.IsInvertedBy G) (α : Q ⋙ L ≅ G) (M : H) :
+    ∃ (d : Cone (MorphismProperty.Over.forget W ⊤ M ⋙ Over.forget M ⋙ G))
+      (_ : G.IsLeftDerivedValueAt W M d) (e : L.obj (Q.obj M) ≅ d.pt),
+      ∀ t : W.Over ⊤ M, L.map (Q.map t.hom) ≫ e.hom ≫ d.π.app t = α.hom.app t.left := by
+  refine ⟨_, Injectives.coneOfInvertedMorphisms_isLeftDerivedValueAt G W hG M, α.app M,
+    fun t ↦ ?_⟩
+  have := hG t.hom t.prop
+  exact (α.hom.naturality_assoc t.hom (inv (G.map t.hom))).trans
+    ((congrArg (α.hom.app t.left ≫ ·) (IsIso.hom_inv_id _)).trans (Category.comp_id _))
+
+end Value
 
 variable [CategoryWithHomology A] [CategoryWithHomology B] [IsGrothendieckAbelian A]
   (F : A ⥤ B) [F.Additive]
@@ -217,9 +209,7 @@ variable [CategoryWithHomology A] [CategoryWithHomology B] [IsGrothendieckAbelia
 
 variable [R.IsRightDerivedFunctor α (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))]
 
-/-- **The transported unit is invertible at a K-injective complex.**  This is the complex-level
-statement that K-injective complexes compute the right derived functor, read through the
-conjugation of `DCAG.DerivedModel.homotopyUnit_app_quotient`. -/
+/-- The unit on the homotopy category is an isomorphism at every K-injective complex. -/
 lemma isIso_homotopyUnit_app_quotient (I : CochainComplex A ℤ) [I.IsKInjective] :
     IsIso ((homotopyUnit F QTarget QSource R α).app
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) := by
@@ -235,16 +225,9 @@ lemma isIso_homotopyUnit_app_quotient (I : CochainComplex A ℤ) [I.IsKInjective
   rw [homotopyUnit_app_quotient]
   infer_instance
 
-/-- **K-injective complexes compute the transported derived functor at every object.**  For every
-object `K` of `K(𝒜)` there is a cocone over the quasi-isomorphisms out of `K` which computes the
-right derived value of `F_* ⋙ DCAG.DerivedModel.homotopyLocalization QTarget` at `K`, together
-with an identification of its vertex with `R(K)` compatible with
-`DCAG.DerivedModel.homotopyUnit`.
-
-This is the input that
-`CategoryTheory.Adjunction.exists_derived_of_isRightDerivedValueAt_of_isLeftDerivedValueAt`
-requires on the right-hand side.  The cocone is the one attached to a K-injective resolution of
-`K`, which is a terminal object of the category of quasi-isomorphisms out of `K`. -/
+/-- For every object `K` of the homotopy category there is a cocone over the quasi-isomorphisms
+from `K` that computes the right derived functor of `F` at `K`, and an isomorphism of its vertex
+with `R(K)` compatible with `homotopyUnit`. -/
 theorem exists_isRightDerivedValueAt_homotopy :
     ∀ K : HomotopyCategory A (ComplexShape.up ℤ),
     ∃ (c : Cocone (MorphismProperty.Under.forget
@@ -258,54 +241,20 @@ theorem exists_isRightDerivedValueAt_homotopy :
       ∀ s : (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)).Under ⊤ K,
         c.ι.app s ≫ e.hom ≫ R.map ((homotopyLocalization QSource).map s.hom) =
           (homotopyUnit F QTarget QSource R α).app s.right := by
-  let c := ComplexShape.up ℤ
-  let qA := HomotopyCategory.quotient A c
-  let W := HomotopyCategory.quasiIso A c
-  let Qs := homotopyLocalization QSource
-  let Qt := homotopyLocalization QTarget
-  let Fh := F.mapHomotopyCategory c
-  let β := homotopyUnit F QTarget QSource R α
   intro K
-  obtain ⟨Kc, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
-  let q := (Injectives.kInjectiveResolutionInclusion A).app Kc
-  have hqi : QuasiIso q := inferInstance
-  let qh := qA.map q
-  have hqhW : W qh := (HomotopyCategory.quotient_map_mem_quasiIso_iff q).2 hqi
-  let t₀ : W.Under ⊤ (qA.obj Kc) := MorphismProperty.Under.mk ⊤ qh hqhW
-  let ht := Injectives.isTerminalUnderKInjective
-    ((Injectives.kInjectiveResolutionFunctor A).obj Kc) qh hqhW
-  let coc := Limits.coconeOfDiagramTerminal ht
-    (MorphismProperty.Under.forget W ⊤ (qA.obj Kc) ⋙
-      Under.forget (qA.obj Kc) ⋙ Fh ⋙ Qt)
-  have hvalue := Injectives.coconeOfTerminalUnder_isRightDerivedValueAt (Fh ⋙ Qt) W
-    (qA.obj Kc) t₀ ht
-  have hβ : IsIso (β.app t₀.right) :=
+  obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
+  let W := HomotopyCategory.quasiIso A (ComplexShape.up ℤ)
+  let Qs := homotopyLocalization QSource
+  let T : W.Under ⊤ _ := MorphismProperty.Under.mk ⊤ _
+    ((HomotopyCategory.quotient_map_mem_quasiIso_iff
+      ((Injectives.kInjectiveResolutionInclusion A).app K)).2
+        ((HomologicalComplex.mem_quasiIso_iff _).2 inferInstance))
+  let hT : Limits.IsTerminal T := Injectives.isTerminalUnderKInjective _ _ T.prop
+  have : IsIso ((homotopyUnit F QTarget QSource R α).app T.right) :=
     isIso_homotopyUnit_app_quotient F QSource QTarget R α _
-  let eβ : _ ≅ _ := asIso (β.app t₀.right)
-  have hR : ∀ u : W.Under ⊤ (qA.obj Kc), IsIso (R.map (Qs.map u.hom)) := fun u =>
-    have := Localization.inverts Qs W u.hom u.prop
-    inferInstance
-  have := hR t₀
-  let eR : _ ≅ _ := asIso (R.map (Qs.map t₀.hom))
-  let e : coc.pt ≅ R.obj (Qs.obj (qA.obj Kc)) := eβ ≪≫ eR.symm
-  refine ⟨coc, hvalue, e, fun s => ?_⟩
-  have hcomp : s.hom ≫ (ht.from s).right = t₀.hom := MorphismProperty.Under.w (ht.from s)
-  have hnat : (Fh ⋙ Qt).map ((ht.from s).right) ≫ β.app t₀.right =
-      β.app s.right ≫ R.map (Qs.map ((ht.from s).right)) := by
-    simpa only [Functor.comp_map] using β.naturality ((ht.from s).right)
-  have := hR s
-  have he : e.hom = β.app t₀.right ≫ eR.inv := by
-    change (eβ ≪≫ eR.symm).hom = β.app t₀.right ≫ eR.inv
-    simp [eβ]
-  have hright : R.map (Qs.map ((ht.from s).right)) = inv (R.map (Qs.map s.hom)) ≫ eR.hom := by
-    rw [IsIso.eq_inv_comp, ← Functor.map_comp, ← Functor.map_comp, hcomp]
-    rfl
-  dsimp [coc, Limits.coconeOfDiagramTerminal]
-  rw [he]
-  change Qt.map (Fh.map (ht.from s).right) ≫ (β.app t₀.right ≫ eR.inv) ≫
-      R.map (Qs.map s.hom) = β.app s.right
-  rw [Category.assoc, reassoc_of% hnat, hright]
-  simp
+  exact exists_isRightDerivedValueAt_of_isTerminal W (homotopyUnit F QTarget QSource R α)
+    (MorphismProperty.IsInvertedBy.of_comp _ _ (Localization.inverts Qs W) R)
+    hT
 
 end Pointwise
 
@@ -318,9 +267,8 @@ variable [CategoryWithHomology A] [CategoryWithHomology B]
   (QTarget : CochainComplex B ℤ ⥤ DerivedCategory B)
   [QTarget.IsLocalization (HomologicalComplex.quasiIso B (ComplexShape.up ℤ))]
 
-/-- An exact functor applied degreewise and followed by a chosen localization of the target
-inverts the quasi-isomorphisms of the homotopy category of the source: it agrees up to isomorphism
-with the localization followed by the induced functor of derived categories. -/
+/-- The functor `K(B) ⥤ D(A)` given by an exact functor and a localization of `C(A)` inverts the
+quasi-isomorphisms. -/
 lemma isInvertedBy_mapHomotopyCategory_comp_homotopyLocalization :
     (HomotopyCategory.quasiIso B (ComplexShape.up ℤ)).IsInvertedBy
       (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ homotopyLocalization QSource) := by
@@ -337,19 +285,15 @@ lemma isInvertedBy_mapHomotopyCategory_comp_homotopyLocalization :
     (Localization.uniq (DerivedCategory.Q (C := A)) QSource
       (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))).functor
 
-/-- **The functor of chosen derived categories induced by an exact functor.**  No derivation is
-involved: an exact functor applied degreewise already inverts quasi-isomorphisms, so it descends
-along the localization `DCAG.DerivedModel.homotopyLocalization QTarget`.
-
-This is the arbitrary-model counterpart of `CategoryTheory.Functor.mapDerivedCategory`. -/
+/-- The functor `D(B) ⥤ D(A)` given by an exact functor `B ⥤ A` and localizations of `C(A)` and
+`C(B)`. -/
 def derivedFunctorOfExact : DerivedCategory B ⥤ DerivedCategory A :=
   Localization.lift (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ homotopyLocalization QSource)
     (isInvertedBy_mapHomotopyCategory_comp_homotopyLocalization G QSource)
     (homotopyLocalization QTarget)
 
-/-- The defining factorisation of `DCAG.DerivedModel.derivedFunctorOfExact`: precomposing with
-the localization of the homotopy category gives back the degreewise functor followed by the
-localization of the target. -/
+/-- The composition of the localization of `K(B)` and `derivedFunctorOfExact` is the functor given
+by `G` and the localization of `K(A)`. -/
 def derivedFunctorOfExactFac :
     homotopyLocalization QTarget ⋙ derivedFunctorOfExact G QSource QTarget ≅
       G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ homotopyLocalization QSource :=
@@ -363,53 +307,20 @@ variable [IsGrothendieckAbelian A] {F : A ⥤ B} [F.Additive]
   (α : F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ QTarget ⟶ QSource ⋙ R)
   [R.IsRightDerivedFunctor α (HomologicalComplex.quasiIso A (ComplexShape.up ℤ))]
 
-/-- **Stacks 09T5 at arbitrary chosen models.**  Let `G ⊣ F` be an adjunction of additive functors
-with `G` exact, let `QSource` and `QTarget` be chosen localizations of the cochain complexes of the
-two abelian categories, and let `(R, α)` be a total right derived functor of `F` relative to them.
-Then the functor `DCAG.DerivedModel.derivedFunctorOfExact G` induced by `G` is left adjoint
-to `R`.
-
-Both sides are computed pointwise: `R` by K-injective resolutions
-(`DCAG.DerivedModel.exists_isRightDerivedValueAt_homotopy`) and the derived functor of the exact
-`G` by the constant pro-object
-(`DCAG.Injectives.coneOfInvertedMorphisms_isLeftDerivedValueAt`), and
-`CategoryTheory.Adjunction.exists_derived_of_isRightDerivedValueAt_of_isLeftDerivedValueAt` turns
-the two computations into the adjunction. -/
+/-- Let `G ⊣ F` be additive functors with `G` exact, and let `(R, α)` be the right derived functor
+of `F` for localizations of the categories of complexes. Then the functor of derived categories
+given by `G` is left adjoint to `R`. -/
 def adjunctionOfExact : derivedFunctorOfExact G QSource QTarget ⊣ R := by
-  set c := ComplexShape.up ℤ
-  set Qs := homotopyLocalization QSource
-  set Qt := homotopyLocalization QTarget
-  set W' := HomotopyCategory.quasiIso B c
-  set Gc := G.mapHomotopyCategory c
-  set H := Gc ⋙ Qs
-  have hInv : W'.IsInvertedBy H :=
-    isInvertedBy_mapHomotopyCategory_comp_homotopyLocalization G QSource
-  set LG := derivedFunctorOfExact G QSource QTarget
-  set αL : Qt ⋙ LG ⟶ H := (Localization.fac H hInv Qt).hom
-  have hLGvalue : ∀ M : HomotopyCategory B c,
-      ∃ (d : Cone (MorphismProperty.Over.forget W' ⊤ M ⋙ Over.forget M ⋙ H))
-        (_ : H.IsLeftDerivedValueAt W' M d) (e : LG.obj (Qt.obj M) ≅ d.pt),
-        ∀ t : W'.Over ⊤ M, LG.map (Qt.map t.hom) ≫ e.hom ≫ d.π.app t = αL.app t.left := by
-    intro M
-    refine ⟨Injectives.coneOfInvertedMorphisms H W' hInv M,
-      Injectives.coneOfInvertedMorphisms_isLeftDerivedValueAt H W' hInv M,
-      (Localization.fac H hInv Qt).app M, fun t => ?_⟩
-    have : IsIso (H.map t.hom) := hInv t.hom t.prop
-    have hn : LG.map (Qt.map t.hom) ≫ αL.app M = αL.app t.left ≫ H.map t.hom := by
-      simpa only [Functor.comp_map, Functor.comp_obj, Functor.id_obj,
-        Functor.const_obj_obj, H] using αL.naturality t.hom
-    dsimp only [Injectives.coneOfInvertedMorphisms]
-    change LG.map (Qt.map t.hom) ≫ αL.app M ≫ inv (H.map t.hom) = αL.app t.left
-    rw [reassoc_of% hn, IsIso.hom_inv_id, Category.comp_id]
+  let Qt := homotopyLocalization QTarget
+  have hG := isInvertedBy_mapHomotopyCategory_comp_homotopyLocalization G QSource
   exact Classical.choose
     (CategoryTheory.Adjunction.exists_derived_of_isRightDerivedValueAt_of_isLeftDerivedValueAt
-      (CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction adj c)
-      (HomotopyCategory.quasiIso A c) W' Qs Qt R
-      (homotopyUnit F QTarget QSource R α) LG αL
-      (exists_isRightDerivedValueAt_homotopy F QSource QTarget R α) hLGvalue)
+      (CategoryTheory.Adjunction.mapHomotopyCategoryAdjunction adj (ComplexShape.up ℤ)) _ _
+      (homotopyLocalization QSource) Qt R (homotopyUnit F QTarget QSource R α)
+      (derivedFunctorOfExact G QSource QTarget) (Localization.fac _ hG Qt).hom
+      (exists_isRightDerivedValueAt_homotopy F QSource QTarget R α)
+      (exists_isLeftDerivedValueAt_of_isInvertedBy _ hG (Localization.fac _ hG Qt)))
 
 end Exact
 
 end DCAG.DerivedModel
-
-end

@@ -2,53 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/Complexes/TensorInvertible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
-import all Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.FiniteInjectiveDimension
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.Homothety
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.EndomorphismUnit
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.EndomorphismUnit
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCriterionInvertible
-import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCriterionInvertible
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationAwayDualizing
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+import all Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
 
 /-!
 # Dualizing complexes and invertible objects
 
-Let `A` be a Noetherian ring. Tensoring a dualizing complex for `A` with an invertible object of
-`D(A)` again gives a dualizing complex for `A`. Together with [Stacks, Tag 0A7F] — two dualizing
-complexes differ by derived tensor product with an invertible object — this says that the
-dualizing complexes of `A` form a single orbit of the group of invertible objects.
-
-One consequence: whether the derived base change of a dualizing complex along a ring map
-`A → B` is a dualizing complex for `B` does not depend on which dualizing complex for `A` is
-used, because derived base change carries invertible objects to invertible objects.
+Let `A` be a Noetherian ring. The derived tensor product of a dualizing complex with an invertible
+object of `D(A)` is a dualizing complex.
 
 ## Main results
 
-* `Dualizing.isDualizingComplex_derivedTensor_of_isLocallyShiftedUnit`: the derived tensor
-  product of a dualizing complex with an object that is, near every prime, a shifted copy of the
-  ring is a dualizing complex.
-* `Dualizing.isDualizingComplex_tensor_of_isInvertible`: the converse of [Stacks, Tag 0A7F] — the
-  derived tensor product of a dualizing complex with an invertible object is dualizing.
-
-## Implementation notes
-
-Invertibility is the predicate of [Stacks, Tag 0FFN] for the canonical derived tensor product of
-[Stacks, Tag 0FNQ], which is available because the module universe is the ring's own. Tag 0A7F is
-stated for an unspecified monoidal structure whose tensor bifunctor is a derived tensor product;
-any two derived tensor products agree on each pair of objects, and both have the ring in degree
-zero as unit.
+* `Dualizing.isDualizingComplex_derivedTensor_of_isLocallyShiftedUnit`: the statement for an object
+  that is, near every prime, a shift of the ring.
+* `Dualizing.isDualizingComplex_tensor_of_isInvertible`: the statement for an invertible object.
 
 ## References
 
@@ -70,8 +48,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace Dualizing
 
-/-- Tensoring with the ring placed in degree `n` is the shift by `-n`: the derived tensor product
-has the ring in degree zero as a right unit and commutes with shifts in the second variable. -/
+/-- The derived tensor product of `Y` with the ring in degree `n` is `Y⟦-n⟧`. -/
 private def derivedTensorSingleIso {R : Type u} [CommRing R] (T : DerivedTensorProduct R)
     (Y : DerivedCategory (ModuleCat.{u} R)) (n : ℤ) :
     (T.tensor.obj Y).obj
@@ -82,8 +59,8 @@ private def derivedTensorSingleIso {R : Type u} [CommRing R] (T : DerivedTensorP
       ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≪≫
     (shiftFunctor _ (-n)).mapIso (T.rightUnitor.app Y)
 
-/-- An object with a two-sided derived tensor inverse up to the ring in degree zero is invertible
-for the canonical derived monoidal structure. -/
+/-- If the derived tensor products of `L` and `Linv` in both orders are the ring in degree zero,
+then `L` is invertible in `D(R)`. -/
 private theorem isInvertible_of_derivedTensor_iso_single (R : Type u) [CommRing R]
     (L Linv : DerivedCategory (ModuleCat.{u} R))
     (h₁ : Nonempty (((canonicalDerivedTensorProductFunctor R).obj L).obj Linv ≅
@@ -99,14 +76,14 @@ private theorem isInvertible_of_derivedTensor_iso_single (R : Type u) [CommRing 
            isoLeft := (e.app L).app Linv ≪≫ h₁.some ≪≫ (monoidalUnitIsoSingleFunctorObj R).symm
            isoRight := (e.app Linv).app L ≪≫ h₂.some ≪≫ (monoidalUnitIsoSingleFunctorObj R).symm }⟩
 
-/-- The derived tensor product of a dualizing complex for a Noetherian ring with an object that
-is, near every prime, a shifted copy of the ring is a dualizing complex. -/
+/-- Let `X` be a dualizing complex of a Noetherian ring and `L` an object that is, near every prime,
+a shift of the ring. Then `X ⊗ᴸ L` is a dualizing complex. -/
 public theorem isDualizingComplex_derivedTensor_of_isLocallyShiftedUnit
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     (X L : DerivedCategory (ModuleCat.{u} A)) (hX : IsDualizingComplex X)
     (hL : DerivedCategory.Invertible.IsLocallyShiftedUnit L) :
     IsDualizingComplex (((canonicalDerivedTensorProductFunctor A).obj X).obj L) := by
-  let P : A → Prop := fun f => ∃ n : ℤ,
+  let P : A → Prop := fun f ↦ ∃ n : ℤ,
     Nonempty ((totalDerivedExtensionScalars.{u, u, u}
         (algebraMap A (Localization.Away f))).functor.obj L ≅
       (DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away f)) n).obj
@@ -128,8 +105,8 @@ public theorem isDualizingComplex_derivedTensor_of_isLocallyShiftedUnit
     RingTheory.TorProducts.derivedTensorBaseChangeIso (algebraMap A Rf) D X L ≪≫
     (DerivedCategory.Invertible.localizationAwayIso.{u, u} f).app _
 
-/-- The derived tensor product of a dualizing complex for a Noetherian ring with an invertible
-object of its derived category is a dualizing complex. -/
+/-- The derived tensor product of a dualizing complex of a Noetherian ring with an invertible object
+is a dualizing complex. -/
 public theorem isDualizingComplex_tensor_of_isInvertible
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {X L : DerivedCategory (ModuleCat.{u} A)} (hX : IsDualizingComplex X)
@@ -144,9 +121,8 @@ public theorem isDualizingComplex_tensor_of_isInvertible
     (isDualizingComplex_derivedTensor_of_isLocallyShiftedUnit X L hX
       ((DerivedCategory.Invertible.isInvertible_iff_locallyShiftedUnit L).1.mp hL))
 
-/-- Two dualizing complexes for a Noetherian ring differ by derived tensor product with an object
-that is, near every prime, a shifted copy of the ring, for the canonical derived tensor product of
-[Stacks, Tag 0FNQ]. -/
+/-- For two dualizing complexes `X` and `Y` of a Noetherian ring there is an object `L` that is,
+near every prime, a shift of the ring, with `Y ≅ X ⊗ᴸ L` ([Stacks, Tag 0A7F]). -/
 private theorem exists_isLocallyShiftedUnit_iso_derivedTensor
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {X Y : DerivedCategory (ModuleCat.{u} A)}

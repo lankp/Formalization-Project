@@ -44,8 +44,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
@@ -61,7 +59,8 @@ theorem braid_hom_braid_hom (E F : D B S hS X) :
   let := Mates.monoidalD X
   let := Mates.symmetricD X
   have h := SymmetricCategory.symmetry (C := D B S hS X) E F
-  rw [Mates.braiding_symmetricD, Mates.braiding_symmetricD] at h
+  rw [Mates.braiding_symmetricD, Mates.braiding_symmetricD, ← tensorBraiding_hom_app_app,
+    ← tensorBraiding_hom_app_app] at h
   exact h
 
 /-- Naturality of the symmetry in its first variable. -/
@@ -106,7 +105,6 @@ end DCAG.Reflexivity
 namespace DCAG.Reflexivity
 
 open DCAG.AlgebraicSpace
-
 
 /-- The dual `R𝓗om(-, 𝒪_X)` on the perfect complexes of `X`. -/
 def perfDual (X : AlgebraicSpaces B S hS) :

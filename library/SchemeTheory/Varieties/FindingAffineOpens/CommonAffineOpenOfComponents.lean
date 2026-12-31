@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/FindingAffineOpens/CommonAffineOpenOfComponents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyClosed
-public import Mathlib.AlgebraicGeometry.OpenImmersion
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.SheavesOfModules.PresheafUnitStalk
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.LimitsOfSchemes.AffineFromSurjectiveUniversallyClosed
+public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
 public import SchemeTheory.MorphismsOfSchemes.FiniteCoproduct
+public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 public import SchemeTheory.Varieties.Defs.AvoidingPrimes
 
 /-!
 # A finite set of points contained in affine opens of the components
 
-Let `X` be a scheme with finitely many irreducible components and let `T ⊆ X` be a finite set
-of points. If, component by component, `T` meets each irreducible component inside an affine
-open of the corresponding reduced induced closed subscheme, then `T` lies in a single affine
-open subscheme of `X`.
-
-The components are glued in one at a time. Given an affine open `U` of the reduced induced
-subscheme on `Z₁ ∪ … ∪ Z_{r-1}` containing the part of `T` there, and an affine open `V` of the
-one on `Z_r` containing `T ∩ Z_r`, the closed subset of `U` lying on `Z_r` but outside `V` misses
-`T`, so simultaneous avoidance of the finitely many primes of `T` shrinks `U` to a standard open
-disjoint from it; the symmetric step shrinks `V`. Both shrinkings are arranged by one function on
-`V` and a function on `U` restricting to it, which makes `U ∩ V` closed in each of `U` and `V`, so
-that `U ∪ V` is covered by two affine closed subschemes and is therefore affine. The induction
-ends with an affine open of the reduced induced subscheme on all of `X`, whose inclusion is a
-surjective closed immersion, and a surjective universally closed morphism from an affine scheme
-has affine target.
+Let `X` be a scheme with finitely many irreducible components and let `T` be a finite set of points
+of `X`. If the points of `T` on each irreducible component lie in an affine open of the component
+with its reduced structure, then `T` lies in an affine open of `X`.
 
 ## Main results
 
 * `AlgebraicGeometry.exists_isAffineOpen_containing_of_components`: the common affine open.
-
-## Implementation notes
-
-An irreducible component is presented as a closed subset whose carrier lies in
-`irreducibleComponents`, and its reduced induced closed subscheme as the closed subscheme of the
-vanishing ideal sheaf of that closed set. Containment of points in an affine open of such a
-subscheme is expressed through the range of the composite of the open and closed immersions
-into `X`.
 
 ## References
 
@@ -60,9 +39,8 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- A scheme set theoretically covered by finitely many affine closed subschemes is affine: the
-induced morphism from their coproduct is finite, hence universally closed, and it is surjective
-with affine source. -/
+/-- If the images of finitely many closed immersions from affine schemes cover a scheme, in the
+sense that the morphism from the coproduct is surjective, then the scheme is affine. -/
 private theorem isAffine_of_surjective_sigmaDesc_of_isClosedImmersion
     {ι : Type v} [Finite ι] {W : Scheme.{u}} {Z : ι → Scheme.{u}}
     (q : ∀ i, Z i ⟶ W) [∀ i, IsAffine (Z i)] [∀ i, IsClosedImmersion (q i)]
@@ -70,6 +48,8 @@ private theorem isAffine_of_surjective_sigmaDesc_of_isClosedImmersion
   have : IsFinite (Sigma.desc q) := AlgebraicGeometry.isFinite_sigmaDesc
   DCAG.AffineFromUniversallyClosed.isAffine_of_surjective_universallyClosed (Sigma.desc q)
 
+/-- A point of an affine scheme lies in the standard open of `f` if and only if `f` is not in the
+prime ideal of the point. -/
 private lemma mem_basicOpen_iff_not_mem_primeIdeal {S : Scheme.{u}}
     (hTop : IsAffineOpen (⊤ : S.Opens))
     (x : S) (f : Γ(S, ⊤)) :
@@ -81,15 +61,17 @@ private lemma mem_basicOpen_iff_not_mem_primeIdeal {S : Scheme.{u}}
   rw [← key, hTop.fromSpec_preimage_basicOpen]
   exact Iff.rfl
 
+/-- A point of an affine scheme lies in the zero locus of an ideal if and only if its prime ideal
+contains the ideal. -/
 private lemma mem_zeroLocus_iff_ideal_le_prime {S : Scheme.{u}}
     (hTop : IsAffineOpen (⊤ : S.Opens))
     (I : Ideal Γ(S, ⊤)) (x : S) :
     x ∈ S.zeroLocus (U := ⊤) I ↔
       I ≤ (hTop.primeIdealOf ⟨x, trivial⟩).asIdeal := by
   rw [Scheme.mem_zeroLocus_iff (X := S) (U := ⊤) (↑I)]
-  exact ⟨fun hx f hf => not_not.mp fun hn =>
+  exact ⟨fun hx f hf ↦ not_not.mp fun hn ↦
       hx f hf ((mem_basicOpen_iff_not_mem_primeIdeal hTop x f).2 hn),
-    fun hle f hf hx => (mem_basicOpen_iff_not_mem_primeIdeal hTop x f).1 hx (hle hf)⟩
+    fun hle f hf hx ↦ (mem_basicOpen_iff_not_mem_primeIdeal hTop x f).1 hx (hle hf)⟩
 
 /-- Finitely many points of an affine scheme outside the zero locus of an ideal `I` lie in the
 standard open of some lift of any class modulo `I`. -/
@@ -101,23 +83,27 @@ private lemma exists_lift_subset_basicOpen_of_finite {S : Scheme.{u}} [IsAffine 
   let : Fintype T := hT.fintype
   let e := Fintype.equivFin T
   obtain ⟨f, hf, hq⟩ := Ideal.exists_lift_avoiding_primes I
-    (fun i => (hTop.primeIdealOf ⟨(e.symm i).1, trivial⟩).asIdeal) (fun _ => inferInstance)
-    (fun i hle => hTI _ (e.symm i).2 ((mem_zeroLocus_iff_ideal_le_prime hTop I _).2 hle)) c
-  exact ⟨f, hq, fun x hx =>
+    (fun i ↦ (hTop.primeIdealOf ⟨(e.symm i).1, trivial⟩).asIdeal) (fun _ ↦ inferInstance)
+    (fun i hle ↦ hTI _ (e.symm i).2 ((mem_zeroLocus_iff_ideal_le_prime hTop I _).2 hle)) c
+  exact ⟨f, hq, fun x hx ↦
     (mem_basicOpen_iff_not_mem_primeIdeal hTop x f).2 (by simpa using hf (e ⟨x, hx⟩))⟩
 
+/-- A finite subset of an open `O` of an affine scheme lies in a standard open contained in `O`. -/
 private lemma exists_basicOpen_containing_finite_subset
     {S : Scheme.{u}} (hS : IsAffine S) (T : Set S) (hT : T.Finite)
     (O : S.Opens) (hTO : T ⊆ O) :
     ∃ f : Γ(S, ⊤), T ⊆ S.basicOpen f ∧ S.basicOpen f ≤ O := by
   obtain ⟨I, hI⟩ := (S.eq_zeroLocus_of_isClosed_of_isAffine (O : Set S)ᶜ).mp O.2.isClosed_compl
-  obtain ⟨f, hq, hf⟩ := exists_lift_subset_basicOpen_of_finite I T hT (fun x hx h => by
+  obtain ⟨f, hq, hf⟩ := exists_lift_subset_basicOpen_of_finite I T hT (fun x hx h ↦ by
     rw [← hI] at h
     exact h (hTO hx)) 0
-  refine ⟨f, hf, fun x hx => not_not.mp fun hxO => ?_⟩
+  refine ⟨f, hf, fun x hx ↦ not_not.mp fun hxO ↦ ?_⟩
   exact (Scheme.mem_zeroLocus_iff (X := S) (U := ⊤) (↑I) x).mp (by rwa [← hI]) f
     (Ideal.Quotient.eq_zero_iff_mem.mp (by simpa using hq)) hx
 
+/-- Let `j : C ⟶ U` be a closed immersion into an affine scheme, let `T` be a finite set of points
+of `U`, and let `s` be a function on `C` that does not vanish at the points over `T`. Then `s` is
+the restriction of a function on `U` that does not vanish at the points of `T`. -/
 private lemma exists_section_extending_finite_nonvanishing
     {C U : Scheme.{u}} (j : C ⟶ U) [IsClosedImmersion j] (hU : IsAffine U)
     (T : Set U) (hT : T.Finite) (s : Γ(C, ⊤))
@@ -132,18 +118,17 @@ private lemma exists_section_extending_finite_nonvanishing
       Set.range j = closure (Set.range j) :=
         j.isClosedEmbedding.isClosed_range.closure_eq.symm
       _ = j.ker.support := (Scheme.Hom.support_ker j).symm
-      _ = U.zeroLocus (U := ⊤) I := by
-        rw [Scheme.ker_of_isAffine j]
-        rfl
+      _ = U.zeroLocus (U := ⊤) I :=
+        congrArg (fun K : U.IdealSheafData ↦ (K.support : Set U)) (Scheme.ker_of_isAffine j)
   obtain ⟨g, hgquot, hgAvoid⟩ := exists_lift_subset_basicOpen_of_finite I
-    {x | x ∈ T ∧ x ∉ Set.range j} (hT.subset fun _ hx => hx.1)
-    (fun x hx h => hx.2 (by rwa [hRange]))
+    {x | x ∈ T ∧ x ∉ Set.range j} (hT.subset fun _ hx ↦ hx.1)
+    (fun x hx h ↦ hx.2 (by rwa [hRange]))
     (Ideal.Quotient.mk I g₀)
   have hmap : j.appTop g = s := by
     refine (sub_eq_zero.mp ?_ : j.appTop g = j.appTop g₀).trans hg₀
     rw [← RingHom.map_sub]
     exact RingHom.mem_ker.mp ((Ideal.Quotient.mk_eq_mk_iff_sub_mem g g₀).mp hgquot)
-  refine ⟨g, hmap, fun x hxT => ?_⟩
+  refine ⟨g, hmap, fun x hxT ↦ ?_⟩
   by_cases hxj : x ∈ Set.range j
   · obtain ⟨y, rfl⟩ := hxj
     change y ∈ j ⁻¹ᵁ U.basicOpen g
@@ -151,6 +136,8 @@ private lemma exists_section_extending_finite_nonvanishing
     exact hOn (j y) hxT y rfl
   · exact hgAvoid ⟨hxT, hxj⟩
 
+/-- For a closed embedding `f : A → Y` and an open embedding `u : A' → A`, the image of the
+complement of `A'` is closed in `Y`. -/
 private lemma isClosed_range_diff_open {A A' Y : Type*} [TopologicalSpace A]
     [TopologicalSpace A']
     [TopologicalSpace Y] (f : A → Y) (hf : Topology.IsClosedEmbedding f)
@@ -162,7 +149,7 @@ private lemma isClosed_range_diff_open {A A' Y : Type*} [TopologicalSpace A]
 /-- The lift of `g` through an open immersion `f` agrees with `g` after applying `f`. -/
 private lemma apply_lift_eq {X Y U : Scheme.{u}} (f : U ⟶ Y) [IsOpenImmersion f] (g : X ⟶ Y)
     (h : Set.range g ⊆ Set.range f) (z : X) : f (IsOpenImmersion.lift f g h z) = g z :=
-  congrArg (fun k : X ⟶ Y => k z) (IsOpenImmersion.lift_fac f g h)
+  congrArg (fun k : X ⟶ Y ↦ k z) (IsOpenImmersion.lift_fac f g h)
 
 /-- The lift of a preimmersion into an open subscheme is a closed immersion once its range is
 closed. -/
@@ -176,6 +163,9 @@ private lemma isClosedImmersion_lift_of_isClosed_range {A W : Scheme.{u}} (O : W
   have : IsPreimmersion (IsOpenImmersion.lift O.ι a h) := IsPreimmersion.of_comp _ O.ι
   exact IsClosedImmersion.of_isPreimmersion _ hc
 
+/-- Let the image of an injective map `i : O → W` be the union of the images of `f` and `g`, let `f`
+factor as `i ∘ a`, and let `S` contain the image of `f` and meet the image of `g` only inside that
+of `f`. Then the image of `a` is the preimage of `S`. -/
 private lemma range_lift_eq_preimage {A B O W : Type*}
     (a : A → O) (i : O → W) (f : A → W) (g : B → W) (S : Set W)
     (hi : Function.Injective i) (hfac : i ∘ a = f)
@@ -183,11 +173,11 @@ private lemma range_lift_eq_preimage {A B O W : Type*}
     (hfs : Set.range f ⊆ S) (hcompat : Set.range g ∩ S ⊆ Set.range f) :
     Set.range a = i ⁻¹' S := by
   rw [← Set.preimage_image_eq (Set.range a) hi, ← Set.range_comp, hfac]
-  refine Set.Subset.antisymm (fun _ hx => hfs hx) fun x hx => ?_
+  refine Set.Subset.antisymm (fun _ hx ↦ hfs hx) fun x hx ↦ ?_
   have hxO : i x ∈ Set.range f ∪ Set.range g := by
     rw [← hO]
     exact ⟨x, rfl⟩
-  exact hxO.elim id fun hx' => hcompat ⟨hx', hx⟩
+  exact hxO.elim id fun hx' ↦ hcompat ⟨hx', hx⟩
 
 /-- A scheme covered set theoretically by the images of finitely many closed immersions from
 affine schemes is affine. -/
@@ -195,9 +185,9 @@ private theorem isAffine_of_isClosedImmersion_of_forall_exists
     {ι : Type v} [Finite ι] {W : Scheme.{u}} {Z : ι → Scheme.{u}}
     (q : ∀ i, Z i ⟶ W) [∀ i, IsAffine (Z i)] [∀ i, IsClosedImmersion (q i)]
     (hq : ∀ x, ∃ i y, q i y = x) : IsAffine W := by
-  have : Surjective (Sigma.desc q) := ⟨fun x => by
+  have : Surjective (Sigma.desc q) := ⟨fun x ↦ by
     obtain ⟨i, y, rfl⟩ := hq x
-    exact ⟨Sigma.ι Z i y, congrArg (fun k : Z i ⟶ W => k y) (Sigma.ι_comp_desc q i)⟩⟩
+    exact ⟨Sigma.ι Z i y, congrArg (fun k : Z i ⟶ W ↦ k y) (Sigma.ι_comp_desc q i)⟩⟩
   exact isAffine_of_surjective_sigmaDesc_of_isClosedImmersion q
 
 /-- A finite set of points of an affine scheme whose images avoid a closed set lies in a standard
@@ -208,19 +198,20 @@ private lemma exists_basicOpen_forall_not_mem {A W : Scheme.{u}} [IsAffine A] (a
     ∃ s : Γ(A, ⊤), a ⁻¹' T ⊆ A.basicOpen s ∧ ∀ x ∈ A.basicOpen s, a x ∉ K := by
   obtain ⟨s, hsT, hsK⟩ := exists_basicOpen_containing_finite_subset inferInstance (a ⁻¹' T) hT
     ⟨(a ⁻¹' K)ᶜ, (hK.preimage a.continuous).isOpen_compl⟩ hTK
-  exact ⟨s, hsT, fun x hx => hsK hx⟩
+  exact ⟨s, hsT, fun x hx ↦ hsK hx⟩
 
-/-- If a commuting square surjects onto the pairs of points with equal images, and subsets `E`
-and `H` of the two sources have the same preimage in it, then the part of the image of `E` over
-the second map lies in the image of `H`. -/
-private lemma image_inter_range_subset_of_preimage_eq {A B P W : Type*} (a : A → W)
-    (b : B → W) (pA : P → A) (pB : P → B) (hp : ∀ z, a (pA z) = b (pB z))
-    (hab : ∀ x y, a x = b y → ∃ z, pA z = x ∧ pB z = y) {E : Set A} {H : Set B}
-    (hEH : pA ⁻¹' E = pB ⁻¹' H) : a '' E ∩ Set.range b ⊆ b '' H := by
-  rintro _ ⟨⟨x, hx, rfl⟩, y, hy⟩
-  obtain ⟨z, rfl, rfl⟩ := hab x y hy.symm
-  have hz : z ∈ pB ⁻¹' H := by rwa [← hEH]
-  exact ⟨pB z, hz, (hp z).symm⟩
+/-- If a commuting square surjects onto the pairs of points with equal images, and opens `E` and `H`
+of the two sources have the same preimage in it, then the part of the image of `E` over the second
+morphism lies in the image of `H`. -/
+private lemma range_ι_comp_inter_range_subset {A B P W : Scheme.{u}} (a : A ⟶ W) (b : B ⟶ W)
+    (pA : P ⟶ A) (pB : P ⟶ B) (hab : ∀ x y, a x = b y → ∃ z, pA z = x ∧ pB z = y)
+    {E : A.Opens} {H : B.Opens} (hEH : pA ⁻¹ᵁ E = pB ⁻¹ᵁ H) :
+    Set.range (E.ι ≫ a) ∩ Set.range b ⊆ Set.range (H.ι ≫ b) := by
+  rintro _ ⟨⟨x, rfl⟩, y, hy⟩
+  obtain ⟨z, hz, rfl⟩ := hab x.1 y hy.symm
+  have hzH : z ∈ pA ⁻¹ᵁ E := show pA z ∈ E from hz ▸ x.2
+  rw [hEH] at hzH
+  exact ⟨⟨pB z, hzH⟩, hy⟩
 
 /-- Given a standard open of an open `V` of the source of a closed immersion `g`, a standard
 open of an affine scheme `A` over the same target can be chosen so that the two standard opens
@@ -238,8 +229,7 @@ private lemma exists_basicOpen_range_compat {A B W : Scheme.{u}} [IsAffine A] (a
   let pA : P ⟶ A := pullback.fst a g
   let pB : P ⟶ B := pullback.snd a g
   have hpair (z : P) : a (pA z) = g (pB z) :=
-    congrArg (fun k : P ⟶ W => k z) (pullback.condition (f := a) (g := g))
-  have : IsClosedImmersion pA := inferInstance
+    congrArg (fun k : P ⟶ W ↦ k z) (pullback.condition (f := a) (g := g))
   let e : P ⟶ V.toScheme := IsOpenImmersion.lift V.ι pB (by
     rintro _ ⟨z, rfl⟩
     obtain ⟨w, hw⟩ := hag ⟨⟨pA z, hpair z⟩, ⟨pB z, rfl⟩⟩
@@ -252,33 +242,19 @@ private lemma exists_basicOpen_range_compat {A B W : Scheme.{u}} [IsAffine A] (a
       Scheme.Pullback.exists_preimage_pullback (f := a) (g := g) x (V.ι y) h
     exact ⟨z, hzA, V.ι.isOpenEmbedding.injective ((he z).trans hzB)⟩
   have : IsAffine P := isAffine_of_isAffineHom pA
-  have hsP (x : A) (hx : x ∈ a ⁻¹' T) (y : P) (hy : pA y = x) :
-      y ∈ P.basicOpen (e.appTop s) := by
-    have hpre : y ∈ e ⁻¹ᵁ V.toScheme.basicOpen s := hTs (show (V.ι ≫ g) (e y) ∈ T by
-      rw [← hp, hy]
-      exact hx)
-    rwa [e.preimage_basicOpen_top] at hpre
+  have hsP (x : A) (hx : x ∈ a ⁻¹' T) (y : P) (hy : pA y = x) : y ∈ P.basicOpen (e.appTop s) := by
+    rw [← e.preimage_basicOpen_top]
+    exact hTs (show (V.ι ≫ g) (e y) ∈ T from hp y ▸ hy ▸ hx)
   obtain ⟨r, hrEq, hrT⟩ :=
     exists_section_extending_finite_nonvanishing pA inferInstance _ hT (e.appTop s) hsP
-  have hEH' : pA ⁻¹ᵁ A.basicOpen r = e ⁻¹ᵁ V.toScheme.basicOpen s := by
+  have hEH : pA ⁻¹ᵁ A.basicOpen r = e ⁻¹ᵁ V.toScheme.basicOpen s := by
     rw [pA.preimage_basicOpen_top, e.preimage_basicOpen_top, hrEq]
-  have hEH : pA ⁻¹' (A.basicOpen r : Set A) =
-      e ⁻¹' (V.toScheme.basicOpen s : Set V.toScheme) := congrArg SetLike.coe hEH'
-  refine ⟨r, hrT, ?_, ?_⟩
-  · rintro _ ⟨⟨x, rfl⟩, hxg⟩
-    have hx : ((A.basicOpen r).ι ≫ a) x ∈
-        a '' (A.basicOpen r : Set A) ∩ Set.range (V.ι ≫ g) :=
-      ⟨⟨x.1, x.2, rfl⟩, hag ⟨⟨x.1, rfl⟩, hxg⟩⟩
-    obtain ⟨y, hy, hyx⟩ :=
-      image_inter_range_subset_of_preimage_eq a (V.ι ≫ g) pA e hp hab hEH hx
-    exact ⟨⟨y, hy⟩, hyx⟩
-  · rintro _ ⟨⟨x, rfl⟩, hxa⟩
-    have hx : ((V.toScheme.basicOpen s).ι ≫ V.ι ≫ g) x ∈
-        (V.ι ≫ g) '' (V.toScheme.basicOpen s : Set V.toScheme) ∩ Set.range a :=
-      ⟨⟨x.1, x.2, rfl⟩, hxa⟩
-    obtain ⟨y, hy, hyx⟩ := image_inter_range_subset_of_preimage_eq (V.ι ≫ g) a e pA
-      (fun z => (hp z).symm) (fun x y h => (hab y x h.symm).imp fun _ h => h.symm) hEH.symm hx
-    exact ⟨⟨y, hy⟩, hyx⟩
+  refine ⟨r, hrT, fun x hx ↦ ?_, ?_⟩
+  · obtain ⟨y, hy⟩ := hx.1
+    exact range_ι_comp_inter_range_subset a (V.ι ≫ g) pA e hab hEH
+      ⟨hx.1, hag ⟨⟨y.1, hy⟩, hx.2⟩⟩
+  · exact range_ι_comp_inter_range_subset (V.ι ≫ g) a e pA
+      (fun x y h ↦ (hab y x h.symm).imp fun _ h ↦ h.symm) hEH.symm
 
 /-- The lift of `a` into an open `O` covered by the images of `a` and `b` is a closed immersion
 when the image of `a` is cut out by a closed set that the image of `b` meets only inside it. -/
@@ -307,7 +283,7 @@ private lemma exists_isAffineOpen_eq_range_union {A B W : Scheme.{u}} (a : A ⟶
     constructor
     · intro hy
       rcases (hcover ▸ Set.mem_univ y : y ∈ Sa ∪ Sb) with hya | hyb
-      exacts [Or.inl ⟨hya, fun h => hy (Or.inl h)⟩, Or.inr ⟨hyb, fun h => hy (Or.inr h)⟩]
+      exacts [Or.inl ⟨hya, fun h ↦ hy (Or.inl h)⟩, Or.inr ⟨hyb, fun h ↦ hy (Or.inr h)⟩]
     · rintro (⟨hya, hna⟩ | ⟨hyb, hnb⟩) (h | h)
       exacts [hna h, hna (hba ⟨h, hya⟩), hnb (hab ⟨h, hyb⟩), hnb h]
   let O : W.Opens := ⟨Set.range a ∪ Set.range b, by
@@ -318,19 +294,54 @@ private lemma exists_isAffineOpen_eq_range_union {A B W : Scheme.{u}} (a : A ⟶
   have hB : Set.range b ⊆ Set.range O.ι := hO ▸ Set.subset_union_right
   have := isClosedImmersion_lift_of_range_eq O a b hSa hO haS hba hA
   have := isClosedImmersion_lift_of_range_eq O b a hSb (hO.trans (Set.union_comm _ _)) hbS hab hB
-  let Z : Bool → Scheme := fun i => if i then B else A
+  let Z : Bool → Scheme := fun i ↦ if i then B else A
   let q : ∀ i, Z i ⟶ O.toScheme
     | false => IsOpenImmersion.lift O.ι a hA
     | true => IsOpenImmersion.lift O.ι b hB
   have : ∀ i, IsAffine (Z i) := by rintro (_ | _) <;> dsimp [Z] <;> infer_instance
   have : ∀ i, IsClosedImmersion (q i) := by rintro (_ | _) <;> dsimp [q] <;> assumption
-  refine ⟨O, isAffine_of_isClosedImmersion_of_forall_exists q fun x => ?_, rfl⟩
+  refine ⟨O, isAffine_of_isClosedImmersion_of_forall_exists q fun x ↦ ?_, rfl⟩
   obtain ⟨z, hz⟩ | ⟨z, hz⟩ : O.ι x ∈ Set.range a ∪ Set.range b := x.2
   · exact ⟨false, z, O.ι.isOpenEmbedding.injective
       ((apply_lift_eq O.ι a hA z).trans hz)⟩
   · exact ⟨true, z, O.ι.isOpenEmbedding.injective
       ((apply_lift_eq O.ι b hB z).trans hz)⟩
 
+/-- Let `f` and `g` be closed immersions, and let affine opens `U` and `V` of their sources contain
+the points over a finite set `T`. They can be shrunk, keeping these points, such that the image of
+the first over `g` lies in that of `V`, and the image of the second over `f` in that of the
+first. -/
+private lemma exists_shrink_of_two_closed {A B W : Scheme.{u}} (f : A ⟶ W) (g : B ⟶ W)
+    [IsClosedImmersion f] [IsClosedImmersion g] {T : Set W} (hT : T.Finite)
+    (U : A.Opens) (hU : IsAffineOpen U) (hTU : T ∩ Set.range f ⊆ Set.range (U.ι ≫ f))
+    (V : B.Opens) (hV : IsAffineOpen V) (hTV : T ∩ Set.range g ⊆ Set.range (V.ι ≫ g)) :
+    ∃ (r : Γ(U.toScheme, ⊤)) (s : Γ(V.toScheme, ⊤)),
+      (U.ι ≫ f) ⁻¹' T ⊆ U.toScheme.basicOpen r ∧ (V.ι ≫ g) ⁻¹' T ⊆ V.toScheme.basicOpen s ∧
+      Set.range ((U.toScheme.basicOpen r).ι ≫ U.ι ≫ f) ∩ Set.range g ⊆ Set.range (V.ι ≫ g) ∧
+      Set.range ((V.toScheme.basicOpen s).ι ≫ V.ι ≫ g) ∩ Set.range f ⊆
+        Set.range ((U.toScheme.basicOpen r).ι ≫ U.ι ≫ f) := by
+  have : IsAffine U.toScheme := hU
+  have : IsAffine V.toScheme := hV
+  obtain ⟨r, hr, hr'⟩ := exists_basicOpen_forall_not_mem (U.ι ≫ f)
+    (hT.preimage (U.ι ≫ f).injective.injOn) (K := Set.range g \ Set.range (V.ι ≫ g))
+    (isClosed_range_diff_open g g.isClosedEmbedding V.ι V.ι.isOpenEmbedding)
+    fun x hx hxK ↦ hxK.2 (hTV ⟨hx, hxK.1⟩)
+  let F : U.toScheme.Opens := U.toScheme.basicOpen r
+  obtain ⟨s, hs, hs'⟩ := exists_basicOpen_forall_not_mem (V.ι ≫ g)
+    (hT.preimage (V.ι ≫ g).injective.injOn) (K := Set.range f \ Set.range (F.ι ≫ U.ι ≫ f))
+    (isClosed_range_diff_open f f.isClosedEmbedding (F.ι ≫ U.ι) (F.ι ≫ U.ι).isOpenEmbedding)
+    fun x hx hxK ↦ by
+      obtain ⟨y, hy⟩ := hTU ⟨hx, hxK.1⟩
+      exact hxK.2 ⟨⟨y, hr (by rwa [Set.mem_preimage, hy])⟩, hy⟩
+  refine ⟨r, s, hr, hs, ?_, ?_⟩
+  · rintro _ ⟨⟨x, rfl⟩, hxg⟩
+    exact not_not.mp fun hxb ↦ hr' x.1 x.2 ⟨hxg, hxb⟩
+  · rintro _ ⟨⟨x, rfl⟩, hxf⟩
+    exact not_not.mp fun hxa ↦ hs' x.1 x.2 ⟨hxf, hxa⟩
+
+/-- Let `W` be the union of the images of two closed immersions, and let `T` be a finite set of
+points. If the part of `T` in each image lies in an affine open of the source, then `T` lies in an
+affine open of `W`. -/
 private lemma exists_affineOpen_of_two_closed_cover
     {A B W : Scheme.{u}} (f : A ⟶ W) (g : B ⟶ W)
     [IsClosedImmersion f] [IsClosedImmersion g]
@@ -341,60 +352,31 @@ private lemma exists_affineOpen_of_two_closed_cover
     (V : B.Opens) (hV : IsAffineOpen V)
     (hTV : T ∩ Set.range g ⊆ Set.range (V.ι ≫ g)) :
     ∃ O : W.Opens, IsAffineOpen O ∧ T ⊆ O := by
-  let a₀ : U.toScheme ⟶ W := U.ι ≫ f
-  let b₀ : V.toScheme ⟶ W := V.ι ≫ g
-  have : IsAffine U.toScheme := hU
-  have : IsAffine V.toScheme := hV
-  obtain ⟨fs, hFA, hFgood⟩ := exists_basicOpen_forall_not_mem a₀
-    (hT.preimage a₀.injective.injOn) (K := Set.range g \ Set.range b₀)
-    (isClosed_range_diff_open g g.isClosedEmbedding V.ι V.ι.isOpenEmbedding)
-    fun x hx hxK => hxK.2 (hTV ⟨hx, hxK.1⟩)
-  let F : U.toScheme.Opens := U.toScheme.basicOpen fs
-  let a₁ : F.toScheme ⟶ W := F.ι ≫ a₀
-  have hcompat₁ : Set.range a₁ ∩ Set.range g ⊆ Set.range b₀ := by
-    rintro _ ⟨⟨x, rfl⟩, hxg⟩
-    exact not_not.mp fun hxb => hFgood x.1 x.2 ⟨hxg, hxb⟩
-  have : IsAffine F.toScheme := (isAffineOpen_top U.toScheme).basicOpen fs
-  obtain ⟨hs, hH, hHgood⟩ := exists_basicOpen_forall_not_mem b₀
-    (hT.preimage b₀.injective.injOn) (K := Set.range f \ Set.range a₁)
-    (isClosed_range_diff_open f f.isClosedEmbedding (F.ι ≫ U.ι) (F.ι ≫ U.ι).isOpenEmbedding)
-    fun x hx hxK => by
-      obtain ⟨y, hy⟩ := hTU ⟨hx, hxK.1⟩
-      exact hxK.2 ⟨⟨y, hFA (by rwa [Set.mem_preimage, hy])⟩, hy⟩
-  obtain ⟨r, hrT, hcompat₂, hcompat₃⟩ := exists_basicOpen_range_compat a₁ g V hcompat₁ hs
-    (hT.preimage a₁.injective.injOn) hH
+  obtain ⟨t, s, hF, hH, hFg, hHf⟩ := exists_shrink_of_two_closed f g hT U hU hTU V hV hTV
+  let F : U.toScheme.Opens := U.toScheme.basicOpen t
+  let H : V.toScheme.Opens := V.toScheme.basicOpen s
+  have : IsAffine F.toScheme := (show IsAffineOpen (⊤ : U.toScheme.Opens) from
+    have : IsAffine U.toScheme := hU; isAffineOpen_top _).basicOpen t
+  have : IsAffine H.toScheme := (show IsAffineOpen (⊤ : V.toScheme.Opens) from
+    have : IsAffine V.toScheme := hV; isAffineOpen_top _).basicOpen s
+  obtain ⟨r, hrT, hEg, hHE⟩ := exists_basicOpen_range_compat (F.ι ≫ U.ι ≫ f) g V hFg s
+    (hT.preimage (F.ι ≫ U.ι ≫ f).injective.injOn) hH
   let E : F.toScheme.Opens := F.toScheme.basicOpen r
-  let H : V.toScheme.Opens := V.toScheme.basicOpen hs
-  let a₂ : E.toScheme ⟶ W := E.ι ≫ a₁
-  let b₁ : H.toScheme ⟶ W := H.ι ≫ V.ι ≫ g
-  have hba : Set.range b₁ ∩ Set.range f ⊆ Set.range a₂ := by
-    rintro _ ⟨⟨x, rfl⟩, hxf⟩
-    exact hcompat₃ ⟨⟨x, rfl⟩, not_not.mp fun h => hHgood x.1 x.2 ⟨hxf, h⟩⟩
   have : IsAffine E.toScheme := (isAffineOpen_top F.toScheme).basicOpen r
-  have : IsAffine H.toScheme := (isAffineOpen_top V.toScheme).basicOpen hs
-  have : IsPreimmersion a₂ := inferInstanceAs (IsPreimmersion (E.ι ≫ F.ι ≫ U.ι ≫ f))
-  have : IsPreimmersion b₁ := inferInstanceAs (IsPreimmersion (H.ι ≫ V.ι ≫ g))
-  obtain ⟨O, hO, hOeq⟩ := exists_isAffineOpen_eq_range_union a₂ b₁
+  obtain ⟨O, hO, hOeq⟩ := exists_isAffineOpen_eq_range_union (E.ι ≫ F.ι ≫ U.ι ≫ f)
+    (H.ι ≫ V.ι ≫ g)
     f.isClosedEmbedding.isClosed_range g.isClosedEmbedding.isClosed_range hcover
-    (fun _ ⟨z, hz⟩ => ⟨U.ι (F.ι (E.ι z)), hz⟩) (fun _ ⟨z, hz⟩ => ⟨V.ι (H.ι z), hz⟩)
+    (fun _ ⟨z, hz⟩ ↦ ⟨U.ι (F.ι (E.ι z)), hz⟩) (fun _ ⟨z, hz⟩ ↦ ⟨V.ι (H.ι z), hz⟩)
     (isClosed_range_diff_open f f.isClosedEmbedding (E.ι ≫ F.ι ≫ U.ι)
       (E.ι ≫ F.ι ≫ U.ι).isOpenEmbedding)
     (isClosed_range_diff_open g g.isClosedEmbedding (H.ι ≫ V.ι) (H.ι ≫ V.ι).isOpenEmbedding)
-    hcompat₂ hba
-  refine ⟨O, hO, fun x hx => ?_⟩
-  rw [hOeq]
+    hEg fun x hx ↦ hHE ⟨hx.1, by obtain ⟨y, hy⟩ := hHf hx; exact ⟨y, hy⟩⟩
+  refine ⟨O, hO, fun x hx ↦ hOeq ▸ ?_⟩
   rcases (hcover ▸ Set.mem_univ x : x ∈ Set.range f ∪ Set.range g) with hxf | hxg
-  · obtain ⟨y, hy⟩ := hTU ⟨hx, hxf⟩
-    have hyF : y ∈ F := hFA (by rwa [Set.mem_preimage, hy])
-    have hyE : (⟨y, hyF⟩ : F.toScheme) ∈ E := hrT (show a₀ y ∈ T by rwa [hy])
-    exact Or.inl ⟨⟨⟨y, hyF⟩, hyE⟩, hy⟩
-  · obtain ⟨y, hy⟩ := hTV ⟨hx, hxg⟩
-    exact Or.inr ⟨⟨y, hH (by rwa [Set.mem_preimage, hy])⟩, hy⟩
-
-/-- The reduced induced closed subscheme on `Z` has image `Z`. -/
-private lemma range_subschemeι_vanishingIdeal {X : Scheme.{u}} (Z : Closeds X) :
-    Set.range (Scheme.IdealSheafData.vanishingIdeal Z).subschemeι = Z := by
-  rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
+  · obtain ⟨y, rfl⟩ := hTU ⟨hx, hxf⟩
+    exact Or.inl ⟨⟨⟨y, hF hx⟩, hrT hx⟩, rfl⟩
+  · obtain ⟨y, rfl⟩ := hTV ⟨hx, hxg⟩
+    exact Or.inr ⟨⟨y, hH hx⟩, rfl⟩
 
 /-- The inclusion of closed subschemes `V(J) ⟶ V(I)` has image the preimage of `V(J)`. -/
 private lemma range_inclusion_eq_preimage {X : Scheme.{u}} {I J : X.IdealSheafData}
@@ -424,22 +406,23 @@ private lemma exists_isAffineOpen_subscheme_of_eq_sup {X : Scheme.{u}} {T : Set 
   let g := Scheme.IdealSheafData.inclusion h₂
   have hcover : Set.range f ∪ Set.range g = Set.univ := by
     rw [range_inclusion_eq_preimage, range_inclusion_eq_preimage, ← Set.preimage_union,
-      range_subschemeι_vanishingIdeal, range_subschemeι_vanishingIdeal, ← Closeds.coe_sup,
-      sup_comm Z₁ Z₂, ← range_subschemeι_vanishingIdeal (Z₂ ⊔ Z₁), Set.preimage_range]
+      Scheme.IdealSheafData.range_subschemeι_vanishingIdeal,
+      Scheme.IdealSheafData.range_subschemeι_vanishingIdeal, ← Closeds.coe_sup, sup_comm Z₁ Z₂,
+      ← Scheme.IdealSheafData.range_subschemeι_vanishingIdeal (Z₂ ⊔ Z₁), Set.preimage_range]
   have hTU : qN ⁻¹' T ∩ Set.range f ⊆ Set.range (U.ι ≫ f) := by
     rintro _ ⟨hyT, z, rfl⟩
     have hpoint : qN (f z) = (Scheme.IdealSheafData.vanishingIdeal Z₁).subschemeι z :=
-      congrArg (fun k : (Scheme.IdealSheafData.vanishingIdeal Z₁).subscheme ⟶ X => k z)
+      congrArg (fun k : (Scheme.IdealSheafData.vanishingIdeal Z₁).subscheme ⟶ X ↦ k z)
         (Scheme.IdealSheafData.inclusion_subschemeι h₁)
-    have hzt : (Scheme.IdealSheafData.vanishingIdeal Z₁).subschemeι z ∈ T := hpoint ▸ hyT
-    exact ⟨⟨z, hUT hzt⟩, rfl⟩
+    exact ⟨⟨z, hUT (Set.mem_ofPred.mpr (hpoint ▸ hyT))⟩, rfl⟩
   have hTV : qN ⁻¹' T ∩ Set.range g ⊆ Set.range (V.ι ≫ g) := by
     rintro _ ⟨hyT, z, rfl⟩
     have hpoint : qN (g z) = (Scheme.IdealSheafData.vanishingIdeal Z₂).subschemeι z :=
-      congrArg (fun k : (Scheme.IdealSheafData.vanishingIdeal Z₂).subscheme ⟶ X => k z)
+      congrArg (fun k : (Scheme.IdealSheafData.vanishingIdeal Z₂).subscheme ⟶ X ↦ k z)
         (Scheme.IdealSheafData.inclusion_subschemeι h₂)
     have hzt : (Scheme.IdealSheafData.vanishingIdeal Z₂).subschemeι z ∈ T := hpoint ▸ hyT
-    obtain ⟨v, hv⟩ := hVT ⟨hzt, (range_subschemeι_vanishingIdeal Z₂).subset ⟨z, rfl⟩⟩
+    obtain ⟨v, hv⟩ := hVT
+      ⟨hzt, (Scheme.IdealSheafData.range_subschemeι_vanishingIdeal Z₂).subset ⟨z, rfl⟩⟩
     have hvz : V.ι v = z :=
       (Scheme.IdealSheafData.vanishingIdeal Z₂).subschemeι.injective (by simpa using hv)
     exact ⟨v, congrArg (⇑g) hvz⟩
@@ -460,7 +443,7 @@ private lemma exists_isAffineOpen_image_of_surjective {X Y : Scheme.{u}} (q : Y 
     exact ⟨⟨q (U.ι z), U.ι z, z.2, rfl⟩, rfl⟩
   let r : U.toScheme ⟶ O.toScheme := IsOpenImmersion.lift O.ι (U.ι ≫ q) hsub
   have hrange : Set.range r = Set.univ := by
-    refine Set.eq_univ_of_forall fun y => ?_
+    refine Set.eq_univ_of_forall fun y ↦ ?_
     obtain ⟨z, hz, hzy⟩ : y.1 ∈ q '' U := y.2
     exact ⟨⟨z, hz⟩, O.ι.isOpenEmbedding.injective
       ((apply_lift_eq O.ι (U.ι ≫ q) hsub ⟨z, hz⟩).trans hzy)⟩
@@ -469,12 +452,33 @@ private lemma exists_isAffineOpen_image_of_surjective {X Y : Scheme.{u}} (q : Y 
   have : Surjective r := ⟨Set.range_eq_univ.mp hrange⟩
   exact DCAG.AffineFromUniversallyClosed.isAffine_of_surjective_universallyClosed r
 
-/-- **[Stacks, Tag 09NM].** Let `X` be a scheme with finitely many irreducible components and
-`T ⊆ X` a finite set of points. If for every irreducible component `Z` the set `T ∩ Z` is
-contained in an affine open of the reduced induced closed subscheme on `Z`, then `T` is
-contained in an affine open subscheme of `X`. -/
+/-- If the points of a finite set `T` in each of finitely many closed subsets lie in an affine open
+of the reduced induced subscheme, then so do the points of `T` in their union. -/
+private lemma exists_isAffineOpen_subscheme_finsetSup {X : Scheme.{u}} {T : Set X} (hT : T.Finite)
+    {ι : Type*} (Z : ι → Closeds X)
+    (h : ∀ i, ∃ U : (Scheme.IdealSheafData.vanishingIdeal (Z i)).subscheme.Opens,
+      IsAffineOpen U ∧ T ∩ (Z i : Set X) ⊆
+        Set.range (U.ι ≫ (Scheme.IdealSheafData.vanishingIdeal (Z i)).subschemeι))
+    (F : Finset ι) :
+    ∃ U : (Scheme.IdealSheafData.vanishingIdeal (F.sup Z)).subscheme.Opens, IsAffineOpen U ∧
+      {y | (Scheme.IdealSheafData.vanishingIdeal (F.sup Z)).subschemeι y ∈ T} ⊆ U := by
+  classical
+  induction F using Finset.induction with
+  | empty =>
+    have : IsAffine (Scheme.IdealSheafData.vanishingIdeal ((∅ : Finset ι).sup Z)).subscheme := by
+      simpa using (inferInstance : IsAffine ((⊤ : X.IdealSheafData).subscheme))
+    exact ⟨⊤, isAffineOpen_top _, Set.subset_univ _⟩
+  | @insert c F hc ih =>
+    obtain ⟨U, hU, hUF⟩ := ih
+    obtain ⟨V, hV, hVC⟩ := h c
+    exact exists_isAffineOpen_subscheme_of_eq_sup hT _ (F.sup Z) (Z c) (by simp) U hU hUF V hV hVC
+
+/-- [Stacks, Tag 09NM]. Let `X` be a scheme with finitely many irreducible components and `T ⊆ X` a
+finite set of points. If for every irreducible component `Z` the set `T ∩ Z` is contained in an
+affine open of the reduced induced closed subscheme on `Z`, then `T` is contained in an affine open
+subscheme of `X`. -/
 @[stacks 09NM]
-public theorem exists_isAffineOpen_containing_of_components
+theorem exists_isAffineOpen_containing_of_components
     (X : Scheme.{u}) {T : Set X} (hT : T.Finite)
     (hcomponents : (irreducibleComponents X).Finite)
     (hlocal : ∀ Z : Closeds X, (Z : Set X) ∈ irreducibleComponents X →
@@ -483,50 +487,23 @@ public theorem exists_isAffineOpen_containing_of_components
           T ∩ (Z : Set X) ⊆
             Set.range (U.ι ≫ (Scheme.IdealSheafData.vanishingIdeal Z).subschemeι)) :
     ∃ U : X.Opens, IsAffineOpen U ∧ T ⊆ U := by
-  classical
-  let C := irreducibleComponents X
-  let : Fintype C := hcomponents.fintype
-  let cset : C → Closeds X := fun c =>
-    ⟨(c : Set X), isClosed_of_mem_irreducibleComponents _ c.2⟩
-  let support (F : Finset C) : Closeds X := F.sup cset
-  let ideal (F : Finset C) : X.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal (support F)
-  let Y (F : Finset C) : Scheme := (ideal F).subscheme
-  let q (F : Finset C) : Y F ⟶ X := (ideal F).subschemeι
-  let points (F : Finset C) : Set (Y F) := {y | q F y ∈ T}
-  have hInd : ∀ F : Finset C,
-      ∃ U : (Y F).Opens, IsAffineOpen U ∧ points F ⊆ U := by
-    intro F
-    induction F using Finset.induction with
-    | empty =>
-        have : IsAffine (Y ∅) := by
-          simpa [Y, ideal, support] using
-            (inferInstance : IsAffine ((⊤ : X.IdealSheafData).subscheme))
-        exact ⟨⊤, isAffineOpen_top (Y ∅), Set.subset_univ _⟩
-    | @insert c F hc ih =>
-        obtain ⟨U, hU, hUF⟩ := ih
-        obtain ⟨V, hV, hVC⟩ := hlocal (cset c) (by simp [cset])
-        exact exists_isAffineOpen_subscheme_of_eq_sup hT (support (insert c F)) (support F)
-          (cset c) (by simp [support]) U hU hUF V hV hVC
-  obtain ⟨U, hU, hUT⟩ := hInd Finset.univ
-  have hfull : support Finset.univ = ⊤ := by
-    apply le_antisymm le_top
-    intro x hx
-    have hx' : x ∈ ⋃₀ C := by
+  have : Fintype (irreducibleComponents X) := hcomponents.fintype
+  let Z (c : irreducibleComponents X) : Closeds X :=
+    ⟨c, isClosed_of_mem_irreducibleComponents _ c.2⟩
+  obtain ⟨U, hU, hUT⟩ :=
+    exists_isAffineOpen_subscheme_finsetSup hT Z (fun c ↦ hlocal (Z c) c.2) Finset.univ
+  have hsurj : Function.Surjective
+      (Scheme.IdealSheafData.vanishingIdeal (Finset.univ.sup Z)).subschemeι := fun x ↦ by
+    change x ∈ Set.range _
+    obtain ⟨c, hc, hxc⟩ : x ∈ ⋃₀ irreducibleComponents X := by
       rw [sUnion_irreducibleComponents]
       exact Set.mem_univ x
-    obtain ⟨Z, hZ, hxZ⟩ := Set.mem_sUnion.mp hx'
-    exact Finset.le_sup (f := cset) (Finset.mem_univ ⟨Z, hZ⟩) hxZ
-  have hsurj : Function.Surjective (q Finset.univ) := by
-    intro x
-    change x ∈ Set.range (Scheme.IdealSheafData.vanishingIdeal (support Finset.univ)).subschemeι
-    rw [range_subschemeι_vanishingIdeal, hfull]
-    exact Set.mem_univ x
-  obtain ⟨O, hO, hOU⟩ := exists_isAffineOpen_image_of_surjective (q Finset.univ) hsurj U hU
-  refine ⟨O, hO, fun x hx => ?_⟩
+    rw [Scheme.IdealSheafData.range_subschemeι_vanishingIdeal]
+    exact Finset.le_sup (f := Z) (Finset.mem_univ ⟨c, hc⟩) hxc
+  obtain ⟨O, hO, hOU⟩ := exists_isAffineOpen_image_of_surjective _ hsurj U hU
+  refine ⟨O, hO, fun x hx ↦ ?_⟩
   obtain ⟨y, rfl⟩ := hsurj x
-  rw [hOU]
-  exact ⟨y, hUT hx, rfl⟩
+  exact hOU.ge ⟨y, hUT hx, rfl⟩
 
 end AlgebraicGeometry
 

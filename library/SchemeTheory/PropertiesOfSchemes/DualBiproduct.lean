@@ -6,7 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualFiniteLocallyFree
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.FiniteLocallyFree
 public import SchemeTheory.Divisors.Reflexive.DualMap
 
 /-!

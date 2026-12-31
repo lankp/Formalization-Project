@@ -2,59 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiAffineTfae.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiAffine
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
 public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffine
-public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffineLocal
+public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffineStability
 
 /-!
-# Quasi-affine morphisms of algebraic spaces and their local criteria
-
-A morphism of algebraic spaces over a scheme `S` is *quasi-affine* when each of its base
-changes along a morphism from an affine object of the big fppf site is represented by an
-object of the site whose underlying scheme is quasi-affine; that property is
-`AlgebraicGeometry.Space.IsQuasiAffineHom` ([Stacks, Tag 03WL]). This file proves the criteria
-of [Stacks, Tag 03WM] which do not need descent along a covering: the property follows from
-representability together with quasi-affineness of all represented base changes, it can be
-read off a surjective étale scheme chart of the target, and it is stable under base change,
-hence holds on the members of a Zariski covering of the target.
+# Quasi-affine morphisms of algebraic spaces: base change and charts
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.isQuasiAffine_of_isQuasiAffineHom` and
-  `AlgebraicGeometry.isQuasiAffineHom_of_isQuasiAffine`: over an affine target a morphism
-  of schemes is quasi-affine exactly when its source is a quasi-affine scheme.
-* `AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback`: quasi-affineness of a morphism of
-  algebraic spaces is stable under arbitrary base change.
-* `AlgebraicGeometry.Space.isQuasiAffineHom_of_presheaf`: a representable morphism all of
-  whose represented base changes are quasi-affine morphisms of schemes is quasi-affine.
-  This is the implication (1) ⇒ (2) of [Stacks, Tag 03WM].
-* `AlgebraicGeometry.Space.exists_etaleChart_isQuasiAffineHom_of_presheaf`: such a morphism
-  becomes quasi-affine on a surjective étale scheme chart of the target, together with an
-  explicit object of the site representing the base change. This is the implication
-  (1) ⇒ (3) of [Stacks, Tag 03WM].
-* `AlgebraicGeometry.Space.exists_isZariskiCover_isQuasiAffineHom_of_presheaf` and
-  `AlgebraicGeometry.Space.exists_isZariskiCover_isQuasiAffineHom`: such a morphism, and
-  already a quasi-affine morphism of algebraic spaces, is quasi-affine on the members of a
-  Zariski covering of the target. These are the implications (1) ⇒ (4) and (2) ⇒ (4) of
-  [Stacks, Tag 03WM].
-
-## Implementation notes
-
-The condition defining `AlgebraicGeometry.Space.IsQuasiAffineHom` asks for the representing
-object to have quasi-affine underlying scheme, an absolute condition, rather than for its
-projection to the affine test object to be a quasi-affine morphism. The two agree, by
-`AlgebraicGeometry.Scheme.isQuasiAffine_of_isQuasiAffineHom` and
-`AlgebraicGeometry.isQuasiAffineHom_of_isQuasiAffine`.
+* `AlgebraicGeometry.Scheme.isQuasiAffine_of_isQuasiAffineHom`,
+  `AlgebraicGeometry.isQuasiAffineHom_of_isQuasiAffine`: a morphism of schemes with affine target is
+  quasi-affine if and only if its source is quasi-affine.
+* `AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback`: quasi-affine morphisms are stable under
+  base change.
+* `AlgebraicGeometry.Space.isQuasiAffineHom_of_presheaf`: a morphism whose represented base changes
+  are quasi-affine is quasi-affine.
+* `AlgebraicGeometry.Space.exists_etaleChart_isQuasiAffineHom_of_presheaf`,
+  `AlgebraicGeometry.Space.exists_isZariskiCover_isQuasiAffineHom`: such a morphism on an étale
+  chart, and a quasi-affine morphism on a Zariski covering of the target.
 
 ## References
 
-* [Stacks Project, Tag 03WL](https://stacks.math.columbia.edu/tag/03WL)
 * [Stacks Project, Tag 03WM](https://stacks.math.columbia.edu/tag/03WM)
 * [Stacks Project, Tag 03WO](https://stacks.math.columbia.edu/tag/03WO)
 -/
@@ -67,7 +44,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme quasi-affine over an affine scheme is a quasi-affine scheme. -/
+/-- The source of a quasi-affine morphism with affine target is quasi-affine. -/
 theorem Scheme.isQuasiAffine_of_isQuasiAffineHom {W Z : Scheme.{u}} (p : W ⟶ Z)
     (hp : IsQuasiAffineHom p) (hZ : IsAffine Z) : Scheme.IsQuasiAffine W := by
   have := hp
@@ -78,8 +55,8 @@ theorem Scheme.isQuasiAffine_of_isQuasiAffineHom {W Z : Scheme.{u}} (p : W ⟶ Z
   have : CompactSpace W := QuasiCompact.compactSpace_of_compactSpace p
   exact Scheme.IsQuasiAffine.of_isImmersion W.topIso.inv
 
-/-- A morphism from a quasi-affine scheme to an affine scheme is quasi-affine. -/
-@[ega "II 5.1.1" "special case"]
+/-- A morphism from a quasi-affine scheme to an affine scheme is quasi-affine. See also [EGA, II
+5.1.1]. -/
 theorem isQuasiAffineHom_of_isQuasiAffine {W Z : Scheme.{u}} (p : W ⟶ Z)
     (hW : Scheme.IsQuasiAffine W) (hZ : IsAffine Z) : IsQuasiAffineHom p := by
   have := hW
@@ -94,7 +71,7 @@ namespace Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- An isomorphism onto a chosen pullback exhibits its source as a pullback. -/
+/-- An object isomorphic to a fibre product is a fibre product. -/
 theorem isPullback_of_iso_pullback {C : Type*} [Category C] {P X Y Z : C}
     (f : X ⟶ Z) (g : Y ⟶ Z) [HasPullback f g] (e : P ≅ pullback f g) :
     IsPullback (e.hom ≫ pullback.fst f g) (e.hom ≫ pullback.snd f g) f g :=
@@ -102,8 +79,7 @@ theorem isPullback_of_iso_pullback {C : Type*} [Category C] {P X Y Z : C}
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Quasi-affineness of a morphism of algebraic spaces over `S` is stable under base change: if
-`f'` sits in a Cartesian square over `f`, then `f'` is quasi-affine as soon as `f` is. -/
+/-- Quasi-affine morphisms of algebraic spaces are stable under base change. -/
 @[stacks 03WO]
 theorem IsQuasiAffineHom.of_isPullback {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {k : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback k f' f g)
@@ -113,9 +89,8 @@ theorem IsQuasiAffineHom.of_isPullback {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   exact ⟨W, hW, ⟨(IsPullback.of_right' (isPullback_of_iso_pullback (h ≫ g) f e).flip
     sq).flip.isoPullback⟩⟩
 
-/-- **[Stacks, Tag 03WM], (1) implies (2).** A representable morphism of algebraic spaces over
-`S` all of whose represented base changes are quasi-affine morphisms of schemes is quasi-affine.
--/
+/-- **Stacks 03WM, (1) ⟹ (2).** A representable morphism of algebraic spaces whose represented base
+changes are quasi-affine is quasi-affine. -/
 theorem isQuasiAffineHom_of_presheaf {f : X ⟶ Y}
     (hf : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsQuasiAffineHom.{u} : MorphismProperty Scheme.{u})
@@ -125,10 +100,9 @@ theorem isQuasiAffineHom_of_presheaf {f : X ⟶ Y}
   exact ⟨hf.rep.pullback g, Scheme.isQuasiAffine_of_isQuasiAffineHom _ (hf.property_snd g)
     Z.property, ⟨(hf.rep.isPullback g).flip.isoPullback⟩⟩
 
-/-- **[Stacks, Tag 03WM], (1) implies (3).** A representable morphism of algebraic spaces over
-`S` all of whose represented base changes are quasi-affine morphisms of schemes becomes
-quasi-affine on a surjective étale scheme chart of the target, with the base change along the
-chart represented by an object of the site. -/
+/-- **Stacks 03WM, (1) ⟹ (3).** If the represented base changes of `f` are quasi-affine, then the
+base change of `f` to some surjective étale chart `V` of the target is an object of the site that is
+quasi-affine over `V`. -/
 theorem exists_etaleChart_isQuasiAffineHom_of_presheaf {f : X ⟶ Y}
     (hY : IsAlgebraicSpace B S hS Y)
     (hf : (MorphismProperty.inverseImage
@@ -151,22 +125,13 @@ theorem exists_etaleChart_isQuasiAffineHom_of_presheaf {f : X ⟶ Y}
   rw [IsPullback.isoPullback_hom_fst, Functor.preimage_map]
   exact hf.property_snd g
 
-/-- The one-member family consisting of the top subfunctor of an algebraic space over `S` is
-a Zariski covering of it. -/
-private theorem isZariskiCover_singletonTop (hY : IsAlgebraicSpace B S hS Y) :
-    IsZariskiCover B S hS PUnit.{u + 1} (fun _ ↦ (⊤ : Subfunctor Y)) := by
-  refine ⟨fun _ ↦ ⟨hY.of_iso (asIso (Subfunctor.ι (⊤ : Subfunctor Y))).symm,
-    MorphismProperty.presheaf_of_isIso _ _⟩, ?_⟩
-  exact Presheaf.isLocallySurjective_of_isLocallySurjective_fac _
-    (Sigma.ι_comp_desc (fun _ : PUnit.{u + 1} ↦ (⊤ : Subfunctor Y).ι) PUnit.unit)
-
-/-- **[Stacks, Tag 03WM], (2) implies (4).** A quasi-affine morphism of algebraic spaces over
-`S` is quasi-affine on the members of a Zariski covering of its target. -/
+/-- **Stacks 03WM, (2) ⟹ (4).** A quasi-affine morphism of algebraic spaces is quasi-affine over the
+members of some Zariski covering of its target. -/
 theorem exists_isZariskiCover_isQuasiAffineHom {f : X ⟶ Y}
     (hY : IsAlgebraicSpace B S hS Y) (hf : IsQuasiAffineHom B S hS f) :
     ∃ (I : Type u) (U : I → Subfunctor Y), IsZariskiCover B S hS I U ∧
       ∀ i, IsQuasiAffineHom B S hS (pullback.fst (U i).ι f) :=
-  ⟨PUnit.{u + 1}, fun _ ↦ ⊤, isZariskiCover_singletonTop hY,
+  ⟨PUnit.{u + 1}, fun _ ↦ ⊤, isZariskiCover_top hY,
     fun _ ↦ IsQuasiAffineHom.of_isPullback
       (IsPullback.of_hasPullback (⊤ : Subfunctor Y).ι f).flip hf⟩
 

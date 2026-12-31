@@ -88,8 +88,8 @@ def BoundedEnvelope (H : C) : ObjectProperty C := fun X ↦
 
 /-- The zero object lies in the envelope `⟨H⟩^[0,0]`. -/
 lemma zero_mem_envelope_zero (H : C) : envelope.{v} H 0 0 (0 : C) := by
-  refine ⟨H⟦-(0 : ℤ)⟧,
-    Coprod.of_mem _ ⟨0, le_rfl, le_rfl, ⟨Iso.refl _⟩⟩, ⟨?_⟩⟩
+  refine envelope_iff.mpr ⟨H⟦-(0 : ℤ)⟧,
+    Coprod.of_mem _ (shiftInterval_iff.mpr ⟨0, le_rfl, le_rfl, ⟨Iso.refl _⟩⟩), ⟨?_⟩⟩
   exact ⟨0, 0, (isZero_zero C).eq_of_src _ _⟩
 
 instance (H : C) : (BoundedEnvelope H).ContainsZero :=
@@ -142,7 +142,8 @@ theorem envelope_le_envelope_of_mem [HasCoproducts.{v} C] {G H : C} {n : ℤ}
   have := envelope_isTriangulatedClosed₂ H (a - n) (b + n)
   have := envelope_isStableUnderRetracts H (a - n) (b + n)
   apply envelope_le_of_shiftInterval_le
-  rintro X ⟨k, hak, hkb, ⟨e⟩⟩
+  intro X hX
+  obtain ⟨k, hak, hkb, ⟨e⟩⟩ := shiftInterval_iff.mp hX
   have h := map_shift_envelope H (-n) n (-k) hG
   exact (envelope.{v} H (a - n) (b + n)).prop_of_iso e.symm
     (envelope_mono H (by lia) (by lia) _ h)
@@ -165,7 +166,7 @@ instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderShift ℤ where
     have hY' : t.le (-N) (Y⟦-a⟧) := by
       have h := t.le_shift (-(N + |a|)) (-a) (-(N + |a|) + a) (by ring) Y hY
       exact t.le_monotone (by have := le_abs_self a; lia) _ h
-    exact (homZeroLeft_shift_iff _ _ _).2 (hN hY') f
+    exact homZeroLeft_iff.mp ((homZeroLeft_shift_iff _ _ _).2 (homZeroLeft_iff.mpr (hN hY'))) f
 
 instance (t : TStructure C) : (HomVanishesBelow t).IsStableUnderRetracts where
   of_retract := by
@@ -263,13 +264,15 @@ omit [HasCoproducts.{v} C] in
 theorem tStructureEquivalent_compactlyGenerated (W : WeakApproximationData.{v} C)
     (t' : TStructure C) (ht' : t'.le 0 = Coprod.{v} (shiftTail W.G 0)) :
     TStructureEquivalent W.t t' :=
-  ⟨W.A, W.A_pos, le_compactlyGenerated_of_le W t' ht', compactlyGenerated_le_of_le W t' ht'⟩
+  tStructureEquivalent_iff.mpr
+    ⟨W.A, W.A_pos, le_compactlyGenerated_of_le W t' ht', compactlyGenerated_le_of_le W t' ht'⟩
 
 /-- **Weak approximation data lie in the preferred equivalence class**
 ([Nee26, Facts 1.26(i)]). -/
 theorem inPreferredClass_of_weakApproximationData (W : WeakApproximationData.{v} C) :
     InPreferredClass.{v} W.t :=
-  ⟨W.G, compactTStructure W.G W.G_compact, W.G_compact, W.G_isZeroDetecting,
+  inPreferredClass_iff.mpr ⟨W.G, compactTStructure W.G W.G_compact, W.G_compact,
+    W.G_isZeroDetecting,
     compactTStructure_le_zero W.G W.G_compact,
     tStructureEquivalent_compactlyGenerated W _ (compactTStructure_le_zero W.G W.G_compact)⟩
 
@@ -280,7 +283,8 @@ theorem exists_weakApproximationData_at_compactlyGenerated [CategoryTheory.IsTri
     (W : WeakApproximationData.{v} C)
     (t' : TStructure C) (ht' : t'.le 0 = Coprod.{v} (shiftTail W.G 0)) :
     ∃ W' : WeakApproximationData.{v} C, W'.G = W.G ∧ W'.t = t' :=
-  ⟨W.rebaseTStructure t' (tStructureEquivalent_compactlyGenerated W t' ht'), rfl, rfl⟩
+  ⟨W.rebaseTStructure t' (tStructureEquivalent_compactlyGenerated W t' ht'),
+    W.rebaseTStructure_G t' _, W.rebaseTStructure_t t' _⟩
 
 end Single
 

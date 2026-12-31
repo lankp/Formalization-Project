@@ -6,10 +6,11 @@ Authors: Pat Lank
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Injective
+public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Category.ModuleCat.Simple
 public import Mathlib.CategoryTheory.Preadditive.Schur
 public import Mathlib.RingTheory.SimpleModule.InjectiveProjective
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.IntoFieldExtra
+public import Preliminaries.DerivedCategories.DerivedCategory.InjectiveRepresents
 public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 
 /-!
@@ -59,12 +60,12 @@ theorem exists_comp_eq_id_of_ne_zero {E : DerivedCategory (ModuleCat.{u} k)}
     exact mono_of_nonzero_from_simple h₀
   let β := (shiftFunctorZero (DerivedCategory (ModuleCat.{u} k)) ℤ).inv.app K
   let r₀ := Injective.factorThru
-    (homologyMapToInjectiveEquivAnyModel K (ModuleCat.of k k) 0 β)
+    (homologyToSingleShiftAddEquiv K (ModuleCat.of k k) 0 β)
     ((homologyFunctor (ModuleCat.{u} k) (-0)).map v)
-  obtain ⟨α, hα⟩ := (homologyMapToInjectiveEquivAnyModel E (ModuleCat.of k k) 0).surjective r₀
+  obtain ⟨α, hα⟩ := (homologyToSingleShiftAddEquiv E (ModuleCat.of k k) 0).surjective r₀
   have h₁ : v ≫ α = β := by
-    apply (homologyMapToInjectiveEquivAnyModel K (ModuleCat.of k k) 0).injective
-    rw [homologyMapToInjectiveEquivAnyModel_naturality, hα]
+    apply (homologyToSingleShiftAddEquiv K (ModuleCat.of k k) 0).injective
+    rw [homologyToSingleShiftAddEquiv_comp, hα]
     exact Injective.comp_factorThru _ _
   refine ⟨α ≫ (shiftFunctorZero (DerivedCategory (ModuleCat.{u} k)) ℤ).hom.app K, ?_⟩
   rw [← Category.assoc, h₁]

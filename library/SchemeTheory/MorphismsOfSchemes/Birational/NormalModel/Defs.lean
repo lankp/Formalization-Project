@@ -5,9 +5,37 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Birational.Dominant
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.Tactic
 public import Preliminaries.Tags.Attribute
-import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.MorphismsOfSchemes.AffineAmbientMinimalPrimes.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.LocalSubring
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
+import SchemeTheory.MorphismsOfSchemes.Birational.Dominant
 
 /-!
 # Normal models of a scheme

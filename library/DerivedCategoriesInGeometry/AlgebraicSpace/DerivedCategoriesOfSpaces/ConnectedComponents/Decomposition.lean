@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.DisjointUnion
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OpenSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.OpenImmersion
@@ -71,8 +74,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
@@ -92,7 +93,7 @@ space is Stacks, Tag 04ZG. -/
 theorem finite_and_isClopen_connectedComponent (hX : IsNoetherianSpace X) :
     Finite (ConnectedComponents (Pts X)) ∧ ∀ x : Pts X, IsClopen (connectedComponent x) := by
   have : TopologicalSpace.NoetherianSpace (Pts X) :=
-    noetherianSpace_points_of_isNoetherian B S hS B.contains_terminal X.2 hX
+    noetherianSpace_points_of_isNoetherian B S hS X.2 hX
   have := TopologicalSpace.NoetherianSpace.finite_connectedComponents (Pts X)
   exact ⟨this, TopologicalSpace.isClopen_connectedComponent_of_finite_connectedComponents⟩
 
@@ -245,10 +246,10 @@ theorem isNoetherianSpace_of_isOpenImmersion_of_isClosed_range (hX : IsNoetheria
     (hj : IsOpenImmersion B S hS j.hom) (hc : IsClosed (Set.range (ptsMap j))) :
     IsNoetherianSpace X' := by
   have : TopologicalSpace.NoetherianSpace (Pts X) :=
-    noetherianSpace_points_of_isNoetherian B S hS B.contains_terminal X.2 hX
+    noetherianSpace_points_of_isNoetherian B S hS X.2 hX
   have he : Topology.IsClosedEmbedding (ptsMap j) :=
     ⟨(isOpenEmbedding_ptsMap_of_isOpenImmersion hj).isEmbedding, hc⟩
-  exact isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal X'.2 X.2
+  exact isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS X'.2 X.2
     j.hom hj
     ((isQuasiCompactSpace_iff_compactSpace_points B S hS X'.1 X'.2).2 he.compactSpace) hX
 

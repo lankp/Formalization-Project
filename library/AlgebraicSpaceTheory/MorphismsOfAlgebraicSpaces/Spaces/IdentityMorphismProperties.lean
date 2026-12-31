@@ -2,24 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdentityMorphismProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
 public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
 
 /-!
-# The identity of an algebraic space is flat and locally of finite presentation
+# Properties of the identity
 
-An identity morphism of algebraic spaces over `S` is flat and locally of finite presentation.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFlat_id`: an identity morphism of algebraic spaces is flat.
-* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_id`: an identity morphism of algebraic
-  spaces is locally of finite presentation.
+The identity of an algebraic space is flat and locally of finite presentation.
 
 ## References
 
@@ -38,7 +36,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- An identity morphism of algebraic spaces over `S` is flat. -/
+/-- The identity of an algebraic space is flat. -/
 theorem isFlat_id {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) : IsFlat B S hS (𝟙 X) := by
   obtain ⟨U, a, haSurj, haEtale⟩ := hX.exists_atlas
@@ -49,7 +47,7 @@ theorem isFlat_id {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   simp only [CategoryTheory.Functor.map_id]
   infer_instance
 
-/-- An identity morphism of algebraic spaces over `S` is locally of finite presentation. -/
+/-- The identity of an algebraic space is locally of finite presentation. -/
 theorem isLocallyOfFinitePresentation_id {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) : IsLocallyOfFinitePresentation B S hS (𝟙 X) := by
   obtain ⟨U, a, haSurj, haEtale⟩ := hX.exists_atlas

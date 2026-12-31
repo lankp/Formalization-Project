@@ -2,73 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/EffectiveCartierDerivedSheafHomTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.EffectiveCartierIdealDualTensor
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 
 /-!
-# The normal-sheaf formula for derived sheaf Hom, after derived pushforward
+# Derived sheaf Hom from an effective Cartier divisor, after pushforward
 
-Let `X` be a scheme and `D ⊆ X` an effective Cartier divisor, with closed immersion
-`i : D ⟶ X`, ideal sheaf `ℐ_D`, associated invertible sheaf `𝒪_X(D) = ℐ_D^∨` and normal sheaf
-`𝒩 = i^* 𝒪_X(D)`. [Stacks, Tag 0AA4](https://stacks.math.columbia.edu/tag/0AA4) asserts that
-the canonical map
+Let `i : D ⟶ X` be the closed immersion of an effective Cartier divisor with normal sheaf `𝒩 = i^*
+𝒪_X(D)`.  For all `K` in `D(𝒪_X)`, `Ri_* R𝓗om(𝒪_D, K) ≅ K ⊗^L (i_* 𝒩)[-1]`.  This is a step of the
+proof of [Stacks, Tag 0AA4].
 
-`Li^*K ⊗^L_{𝒪_D} 𝒩[-1] ⟶ R ℰom(𝒪_D, K)`
+## Main definitions
 
-of [Stacks, Tag 0B4C] is an isomorphism for every `K` in `D(𝒪_X)`, where `R ℰom(𝒪_D, -)` is the
-right adjoint of derived pushforward of [Stacks, Tag 0A76]. The source proves this by applying
-`Ri_*`, where the right-hand side becomes `R ℰom_{𝒪_X}(i_* 𝒪_D, K)` by [Stacks, Tag 0A77] and
-then `K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]` by the tensor-dual clause of [Stacks, Tag 08DQ], the complex
-`(i_* 𝒪_D)[0]` being perfect.
-
-**This file performs that computation**, for every `K` and with no hypothesis: it is
-`DCAG.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso`,
-
-`Ri_* R ℰom(𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`.
-
-At `K = 𝒪_X` it is `DCAG.Divisors.pushforwardDerivedSheafHomExactSupportIso`, which is
-[Stacks, Tag 0B4B] pushed forward to `X`; this is the same statement with the structure sheaf
-replaced by an arbitrary complex, which is exactly the generalisation [Stacks, Tag 0AA4] makes
-of [Stacks, Tag 0B4B].
-
-## Main results
-
-* `DCAG.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso`: the computation above.
-
-## Implementation notes
-
-The two inputs are proved. `DCAG.Divisors.divisorQuotientDualTensorIso` is
-`R ℰom_{𝒪_X}(i_* 𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`, proved from perfectness of
-`(i_* 𝒪_D)[0]`; the bifunctor model
-`…ClosedQuotientMorphismOfRingedSpaces.derivedSheafHomExactSupportPushforwardNatIso` of
-[Stacks, Tag 0A77] identifies `Ri_* R ℰom(𝒪_D, -)` with `R ℰom_{𝒪_X}(Ri_* 𝒪_D, -)`, and
-`DCAG.Divisors.pushforwardStructureSheafIso` identifies `Ri_* 𝒪_D` with `(i_* 𝒪_D)[0]`,
-pushforward along a closed immersion being exact. The composite is the computation.
-
-**What this does not give.** The descent of the computation from `X` to `D` is not performed
-here, and is not performed anywhere in the tree: derived pushforward along a closed immersion
-*reflects* isomorphisms
-(`…ClosedQuotientMorphismOfRingedSpaces.reflectsIsomorphisms_mapDerivedCategory_modulePushforward`)
-but is not full, so an isomorphism between the two pushforwards does not by itself produce one
-between the two objects of `D(𝒪_D)`, and the isomorphism recorded here is not identified with
-`Ri_*` of the canonical map of [Stacks, Tag 0B4C]. At `K = 𝒪_X` that descent is carried out in
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.EffectiveCartierDerivedSheafHomIso`, by
-`CategoryTheory.Functor.isoSingleOfFullyFaithful`: there both sides are concentrated in a single
-degree, so full faithfulness of `i_*` on *modules* suffices. For a general `K` neither side is
-concentrated in a single degree, and that route is unavailable.
+* `DCAG.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso`: the isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 0AA4](https://stacks.math.columbia.edu/tag/0AA4)
-* [Stacks Project, Tag 0B4B](https://stacks.math.columbia.edu/tag/0B4B)
-* [Stacks Project, Tag 0B4C](https://stacks.math.columbia.edu/tag/0B4C)
-* [Stacks Project, Tag 0A76](https://stacks.math.columbia.edu/tag/0A76)
-* [Stacks Project, Tag 0A77](https://stacks.math.columbia.edu/tag/0A77)
-* [Stacks Project, Tag 08DQ](https://stacks.math.columbia.edu/tag/08DQ)
-* [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
 @[expose] public noncomputable section
@@ -83,27 +39,8 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}} (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]
 
-/-- **[Stacks, Tag 0AA4], the computation the source's proof performs on `X`:**
-
-`Ri_* R ℰom(𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`,
-
-for every `K` in `D(𝒪_X)`, where `𝒩 = i^* 𝒪_X(D)` is the normal sheaf of the effective Cartier
-divisor `D ⊆ X` and `R ℰom(𝒪_D, -)` is the right adjoint of derived pushforward of
-[Stacks, Tag 0A76].
-
-The bifunctor model of [Stacks, Tag 0A77] identifies the left-hand side with
-`R ℰom_{𝒪_X}(Ri_* 𝒪_D, K)`; `DCAG.Divisors.pushforwardStructureSheafIso` identifies `Ri_* 𝒪_D`
-with `(i_* 𝒪_D)[0]`, derived pushforward along a closed immersion being pushforward, which is
-exact; and `DCAG.Divisors.divisorQuotientDualTensorIso` is the tensor-dual clause of
-[Stacks, Tag 08DQ] at the perfect complex `(i_* 𝒪_D)[0]`.
-
-At `K = 𝒪_X` this is `DCAG.Divisors.pushforwardDerivedSheafHomExactSupportIso`, that is,
-[Stacks, Tag 0B4B] pushed forward to `X`.
-
-[Stacks, Tag 0AA4] (not registered here: this is not the whole statement of the tag): the
-isomorphism after derived pushforward along the closed immersion of D: Ri_* R ℰom(𝒪_D, K) ≅ K ⊗ᴸ
-(i_*𝒩)[-1] for every K in D(𝒪_X), which is the computation the source's proof performs on X
--/
+/-- `Ri_* R𝓗om(𝒪_D, K) ≅ K ⊗^L (i_* 𝒩)[-1]` for all `K` in `D(𝒪_X)`, where `𝒩` is the normal sheaf
+of the effective Cartier divisor `D`.  See [Stacks, Tag 0AA4]. -/
 def pushforwardDerivedSheafHomExactSupportTensorIso (K : DerivedCategory X.Modules) :
     (modulePushforward (closedQuotient D).i).mapDerivedCategory.obj
         ((closedQuotient D).derivedSheafHomExactSupport.obj K) ≅
@@ -116,5 +53,3 @@ def pushforwardDerivedSheafHomExactSupportTensorIso (K : DerivedCategory X.Modul
     divisorQuotientDualTensorIso D K
 
 end DCAG.Divisors
-
-end

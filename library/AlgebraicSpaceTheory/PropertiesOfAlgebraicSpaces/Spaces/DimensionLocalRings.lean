@@ -2,42 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DimensionLocalRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.PropertiesOfSchemes.Dimension
 
 /-!
 # The dimension of an algebraic space and its local rings
 
-The dimension of an algebraic space is the supremum, over its points, of the Krull dimensions
-of its local rings.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.dimension_eq_iSup_localRingDimension` is that equality.
-
-## Implementation notes
-
-The source lists three quantities. Quantity (1), the dimension of the algebraic space, and
-quantity (3), the supremum over `x ∈ |X|` of `dim_x(X)`, are the same by Definition 04N6,
-which is how `AlgebraicGeometry.Space.dimension` is defined here; so the two results above,
-equating each of them with quantity (2), are the three equalities of the source.
-
-The dimension of an algebraic space is the supremum of its dimensions at points (Tag 04N6),
-and both the dimension at a point (Tag 04N5) and the dimension of the local ring at a point
-(Tag 04NA) are computed on an étale scheme chart. Fixing one étale atlas `a : yoneda.obj U ⟶ F`
-turns each supremum over the points of `F` into a supremum over the points of the scheme
-underlying `U`: the map on points of the atlas is surjective (Tag 03H5) and the points of a
-represented presheaf are the points of the representing scheme (Tag 03BX). Both resulting
-suprema over the scheme are the dimension of that scheme, by the two descriptions of the
-dimension of a scheme in Tag 04MU.
-
-Everything is computed in `WithBot ℕ∞`, so an algebraic space with no points has dimension
-`⊥` on both sides.
+* `AlgebraicGeometry.Space.dimension_eq_iSup_localRingDimension`: the dimension of an algebraic
+  space is the supremum of the dimensions of its local rings.
 
 ## References
 
@@ -52,8 +34,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Stacks 0BAN, quantities (1) and (2).** The dimension of an algebraic space is the
-supremum of the Krull dimensions of its local rings. -/
+/-- The dimension of an algebraic space is the supremum of the dimensions of its local rings. -/
 @[stacks 0BAN "the dimension of the space is the supremum over its local rings"]
 theorem dimension_eq_iSup_localRingDimension (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -62,9 +43,7 @@ theorem dimension_eq_iSup_localRingDimension (B : BigFppfSite.{u}) (S : Scheme.{
       ⨆ x : points B S hS F, (localRingDimension B S hS x : WithBot ℕ∞) := by
   obtain ⟨U, a, hsurj, ha⟩ := hF.exists_atlas
   have hsurjPoints : Function.Surjective (pointsMap B S hS (yoneda.obj U) a) :=
-    (surjective_iff_surjective_pointsMap B S hS F hF U a).mp hsurj
-  -- Both suprema over `|F|` are computed on the chart `U`, where they become suprema over the
-  -- points of the scheme underlying `U`.
+    (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U a).mp hsurj
   have key (φ : points B S hS F → WithBot ℕ∞)
       (ψ : (BigFppfOver.toScheme B S hS).obj U → WithBot ℕ∞)
       (hcompat : ∀ y : points B S hS (yoneda.obj U), ψ (pointsToScheme B S hS U y) =
@@ -92,5 +71,3 @@ theorem dimension_eq_iSup_localRingDimension (B : BigFppfSite.{u}) (S : Scheme.{
   rw [hdim, hlocal]
 
 end AlgebraicGeometry.Space
-
-end

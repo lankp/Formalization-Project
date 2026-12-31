@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.LiftedEtalePresentationCharts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SpectrumOfCountableRing
 public import Preliminaries.CommutativeAlgebra.CountableRing
 public import SchemeTheory.AlgebraicCurves.InseparablePlaneCubic
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.Basic
@@ -61,9 +61,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] MvPolynomial.gradedAlgebra
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

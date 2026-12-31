@@ -2,36 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/AlmostBlowUp/SupportedSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import SchemeTheory.PropertiesOfSchemes.SupportedSections
 
 /-!
-# The ideal of sections supported on a closed subset
+# The ideal of sections supported on a subset
 
-The sections of the structure sheaf of a scheme whose germs vanish away from a closed subset
-form an ideal sheaf. On an affine open it is the kernel of restriction to the complement.
+The sections of the structure sheaf whose germs vanish outside a subset $Z$ generate an ideal sheaf.
+If $Z$ is closed, then a section of a module is supported on $Z$ if and only if its restriction to
+the complement is zero.
 
 ## Main definitions
 
-* `AlgebraicGeometry.supportedSectionsIdeal` is the ideal of sections supported on a subset.
+* `AlgebraicGeometry.supportedSectionsIdeal`: the ideal of sections supported on $Z$
 
-## Implementation notes
+## Main results
 
-The ideal sheaf is assembled from its values on affine opens with
-`AlgebraicGeometry.Scheme.IdealSheafData.ofIdeals`; the identification on an affine open uses
-that the family of supported-section submodules is the kernel of the restriction morphism to
-the open complement, which is quasi-compact exactly when that complement is retrocompact.
+* `AlgebraicGeometry.supported_iff_restrict_eq_zero`: the sections supported on a closed subset
 
 ## References
 
 * [Stacks Project, Tag 0EV6](https://stacks.math.columbia.edu/tag/0EV6)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open CategoryTheory Opposite TopologicalSpace
 
@@ -39,28 +38,22 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A section restricts to zero on a smaller open exactly when all its germs there vanish. -/
-public lemma section_map_eq_zero_iff_germs {X : Scheme.{u}} (F : X.Modules)
+/-- The restriction of a section to a smaller open is zero if and only if its germs there are zero.
+-/
+lemma section_map_eq_zero_iff_germs {X : Scheme.{u}} (F : X.Modules)
     (U W : X.Opens) (hWU : W ≤ U) (s : Γ(F, U)) :
     F.presheaf.map (homOfLE hWU).op s = 0 ↔
       ∀ (x : X) (hx : x ∈ W),
         TopCat.Presheaf.germ F.presheaf U x (hWU hx) s = 0 := by
-  refine ⟨fun hs x hx ↦ ?_, fun hs ↦ TopCat.Presheaf.IsSheaf.section_ext F.isSheaf ?_⟩
+  refine ⟨fun hs x hx ↦ ?_, fun hs ↦
+    TopCat.Presheaf.section_ext ⟨F.presheaf, F.isSheaf⟩ W _ 0 fun x hx ↦ ?_⟩
   · rw [← TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hWU) x hx s, hs, map_zero]
-  · intro x hx
-    have hg : TopCat.Presheaf.germ F.presheaf W x hx
-        (F.presheaf.map (homOfLE hWU).op s) = 0 := by
-      rw [TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hWU) x hx]
-      exact hs x hx
-    obtain ⟨V, hxV, iV, iV0, heq⟩ := TopCat.Presheaf.germ_eq F.presheaf x hx hx
-      (F.presheaf.map (homOfLE hWU).op s) 0 (by simpa using hg)
-    refine ⟨V, iV.le, hxV, ?_⟩
-    rw [Subsingleton.elim iV iV0, map_zero] at heq
-    exact heq.trans (map_zero _).symm
+  · exact (TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hWU) x hx s).trans
+      ((hs x hx).trans (map_zero _).symm)
 
-/-- A section is supported on a closed set exactly when it restricts to zero on the
-complement. -/
-public lemma supported_iff_restrict_eq_zero {X : Scheme.{u}} (Z : Set X)
+/-- A section is supported on a closed subset if and only if its restriction to the complement is
+zero. -/
+lemma supported_iff_restrict_eq_zero {X : Scheme.{u}} (Z : Set X)
     (hZ : IsClosed Z) (F : X.Modules) (U : X.Opens) (s : Γ(F, U)) :
     s ∈ (Scheme.Modules.supportedSectionsSubmodule Z F).toSubmodule.obj (op U) ↔
       ((Scheme.Modules.restrictAdjunction
@@ -84,8 +77,8 @@ public lemma supported_iff_restrict_eq_zero {X : Scheme.{u}} (Z : Set X)
   exact ⟨fun hs x hxW ↦ hs x ((hWmem x).1 hxW).1 ((hWmem x).1 hxW).2,
     fun hs x hxU hxZ ↦ hs x ((hWmem x).2 ⟨hxU, hxZ⟩)⟩
 
-/-- The ideal sheaf of sections of the structure sheaf supported on `Z`. -/
-public noncomputable def supportedSectionsIdeal {X : Scheme.{u}} (Z : Set X) :
+/-- The ideal sheaf of the sections of the structure sheaf supported on `Z`. -/
+noncomputable def supportedSectionsIdeal {X : Scheme.{u}} (Z : Set X) :
     X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
     (Scheme.Modules.supportedSectionsSubmodule Z

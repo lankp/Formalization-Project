@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/AffineRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -13,49 +14,21 @@ public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Preliminaries.SitesAndSheaves.Pretopology.CombinatorialEquivalence
 
 /-!
-# Deduplicating a covering family, and finite affine refinements of étale coverings
+# Finite affine refinements of étale coverings
 
-Two pieces of bookkeeping shared by every proof that the affine objects of a site form a
-dense subsite.
-
-The first is purely combinatorial. A `CategoryTheory.PreZeroHypercover` is a family of
-arrows into a fixed object indexed by an arbitrary type, so the same arrow may occur many
-times and the index type may be far larger than the set of arrows actually used. Replacing
-the index type by that set of arrows changes neither the family's presieve nor its
-finiteness, and makes the index type inject into the index type of any family the original
-is combinatorially equivalent to. That injection is what bounds the cardinality of a
-refinement by the cardinality of the family it refines, which is the condition a *chosen*
-covering of a big site has to meet.
-
-The second is geometric: an étale covering of an affine scheme has a finite refinement by
-affine schemes, with each refining arrow an open immersion. This is Mathlib's
-`AlgebraicGeometry.QuasiCompactCover.exists_hom`, once the étale precoverage is known to be
-jointly surjective and étale morphisms are known to be open.
+An étale covering of an affine scheme has a finite refinement by affine schemes which are open in
+members of the covering. A family of morphisms can be reindexed by the set of its members, which
+bounds the size of the index type.
 
 ## Main definitions
 
-* `AlgebraicGeometry.deduplicateFamily`: the family reindexed by the set of source-and-arrow
-  pairs it uses.
+* `AlgebraicGeometry.deduplicateFamily`: the family reindexed by the set of its members.
 
 ## Main results
 
-* `AlgebraicGeometry.deduplicateFamily_presieve₀`,
-  `AlgebraicGeometry.deduplicateFamily_finite` and
-  `AlgebraicGeometry.deduplicateFamily_card_le`: deduplicating preserves the presieve and
-  finiteness, and bounds the cardinality of the index type by that of any combinatorially
-  equivalent family.
-* `AlgebraicGeometry.finite_affine_refinement_etaleCover`: an étale covering of an affine
-  scheme is refined by a finite affine one through open immersions.
-
-## Implementation notes
-
-The deduplicated index type is `Set.range fun i => (⟨E.X i, E.f i⟩ : Σ Y, Y ⟶ T)`, a
-subtype of a sigma type, so an element of it carries its own witness that some index of the
-original family produces it; `AlgebraicGeometry.deduplicateFamily_index` extracts that
-witness and is the only way the three statements about the deduplicated family are proved.
-The cardinality bound needs `AlgebraicGeometry.pair_eq_of_combIndex_eq`, which says that a
-combinatorial equivalence cannot identify two indices carrying different source-and-arrow
-pairs, and therefore descends to an injection out of the deduplicated index type.
+* `AlgebraicGeometry.deduplicateFamily_card_le`: the new index type is no larger than that of any
+  combinatorially equivalent family.
+* `AlgebraicGeometry.finite_affine_refinement_etaleCover`: the finite affine refinement.
 -/
 
 @[expose] public section
@@ -74,7 +47,7 @@ to. -/
 noncomputable def deduplicateFamily
     {C : Type*} [Category C] {T : C} (E : PreZeroHypercover T) :
     PreZeroHypercover T := {
-  I₀ := Set.range fun i => (⟨E.X i, E.f i⟩ : Σ Y : C, Y ⟶ T)
+  I₀ := Set.range fun i ↦ (⟨E.X i, E.f i⟩ : Σ Y : C, Y ⟶ T)
   X p := p.1.1
   f p := p.1.2
 }
@@ -160,11 +133,9 @@ theorem finite_affine_refinement_etaleCover
     intro A C D i hi f hf
     exact Etale.etale_comp (f := i) (g := f)
   have : QuasiCompactCover U.toPreZeroHypercover := by
-    refine QuasiCompactCover.of_isOpenMap (𝒰 := U) fun i => ?_
+    refine QuasiCompactCover.of_isOpenMap (𝒰 := U) fun i ↦ ?_
     have : Etale (U.f i) := U.map_prop i
     exact (U.f i).isOpenMap
   exact QuasiCompactCover.exists_hom U
 
 end AlgebraicGeometry
-
-end

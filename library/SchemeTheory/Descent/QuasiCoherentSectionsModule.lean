@@ -2,48 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/QuasiCoherentSectionsModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf
 public import SchemeTheory.Descent.Topologies.AssociatedModuleOnSite
-public import SchemeTheory.Descent.QuasiCoherent.PullbackSections
-public import SchemeTheory.Descent.BigFppfStructureSheaf
 
 /-!
-# The pullback-sections presheaf as a presheaf of modules
+# The sections of the pullbacks of a quasi-coherent module as a presheaf of modules
 
-The presheaf of Stacks 03DS sends a scheme `T ⟶ S` to the global sections of the pullback of a
-quasi-coherent module `F`, and it is a presheaf of abelian groups.  Those sections are a module
-over the global functions `Γ(T, 𝒪_T)`, and the restriction maps are semilinear over the
-restriction maps of global functions, so the presheaf of Stacks 03DS is a presheaf of modules
-over the presheaf of rings of global functions — the structure presheaf of any site of
-`S`-schemes.
-
-This is the module structure that Stacks Definition 03DU (3) presupposes when it calls
-`T ↦ Γ(T, f⁺ F)` a sheaf of `𝒪`-modules.
+Let $F$ be a quasi-coherent module on a scheme $S$. The presheaf $T \mapsto \Gamma(T, F_T)$ on a
+site of schemes over $S$ is a presheaf of modules over $T \mapsto \Gamma(T, \mathcal{O}_T)$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.quasiCoherentSectionsPresheaf`: the presheaf of abelian groups of Stacks
-  03DS, restricted along a functor from a site of `S`-schemes.
-* `AlgebraicGeometry.quasiCoherentSectionsModule`: its value at an object is a module over the
-  global functions of that object.
-* `AlgebraicGeometry.quasiCoherentSectionsPresheafOfModules`: the resulting presheaf of modules
-  over the structure presheaf.
-
-## Main results
-
-* `AlgebraicGeometry.quasiCoherentSectionsPresheaf_map_smul`: the restriction maps of the
-  restricted presheaf are semilinear over the restriction maps of global functions.
-
-## Implementation notes
-
-The scalar action is transported along the prescribed isomorphisms
-`AlgebraicGeometry.PullbackSectionsPresheaf.objIso`, because the presheaf of Stacks 03DS records
-its values only up to those isomorphisms; the module structure is therefore not available by
-unfolding the functor and has to be moved across an `AddEquiv`.
+* `AlgebraicGeometry.quasiCoherentSectionsModule`: the module structure on the values.
+* `AlgebraicGeometry.quasiCoherentSectionsPresheafOfModules`: the presheaf of modules.
 
 ## References
 
@@ -60,119 +35,74 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The presheaf of abelian groups of Stacks 03DS, restricted along a functor from a site of
-`S`-schemes. -/
-noncomputable abbrev quasiCoherentSectionsPresheaf (S : Scheme.{u}) (F : S.Modules)
-    [F.IsQuasicoherent] {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) :
-    Cᵒᵖ ⥤ AddCommGrpCat.{u} :=
-  toOver.op ⋙ quasiCoherentPresheafFunctor S F
-
-/-- The sections of the presheaf of Stacks 03DS over an object of a site of `S`-schemes are a
-module over the global functions of that object, by transport along the prescribed isomorphism
-with the global sections of a pullback. -/
+/-- The module structure of $\Gamma(T, F_T)$ over $\Gamma(T, \mathcal{O}_T)$. -/
 @[instance_reducible]
 noncomputable def quasiCoherentSectionsModule (S : Scheme.{u}) (F : S.Modules)
-    [F.IsQuasicoherent] {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) (X : Cᵒᵖ) :
+    {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) (X : Cᵒᵖ) :
     Module ((DCAG.Sites.structurePresheaf S toOver).obj X)
-      ((quasiCoherentSectionsPresheaf S F toOver).obj X) := by
+      ((DCAG.Sites.associatedPresheaf S F toOver).obj X) := by
   change Module Γ((toOver.op.obj X).unop.left, ⊤)
     ((quasiCoherentPresheaf S F).functor.obj (toOver.op.obj X))
   exact ((quasiCoherentPresheaf S F).objIso
     (toOver.op.obj X)).addCommGroupIsoToAddEquiv.module _
 
-/-- **The restriction maps of the presheaf of Stacks 03DS are semilinear.**  A restriction map of
-the presheaf of pullback sections carries the action of a global function to the action of its
-restriction. -/
+/-- The isomorphisms with $\Gamma(T, F_T)$ turn the restriction maps of `quasiCoherentPresheaf` into
+pullback of sections. -/
+private theorem objIso_hom_map (S : Scheme.{u}) (F : S.Modules)
+    {X Y : (Over S)ᵒᵖ} (g : X ⟶ Y) (z : (quasiCoherentPresheaf S F).functor.obj X) :
+    ((quasiCoherentPresheaf S F).objIso Y).hom ((quasiCoherentPresheaf S F).functor.map g z) =
+      pullbackSectionsMap F g.unop (((quasiCoherentPresheaf S F).objIso X).hom z) :=
+  ConcreteCategory.congr_hom
+    ((Iso.inv_comp_eq _).mp ((quasiCoherentPresheaf S F).map_objIso g)) z
+
+/-- The isomorphism with $\Gamma(T, F_T)$ is linear for `quasiCoherentSectionsModule`. -/
+private theorem objIso_hom_smul (S : Scheme.{u}) (F : S.Modules)
+    {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) (X : Cᵒᵖ)
+    (r : (DCAG.Sites.structurePresheaf S toOver).obj X)
+    (m : (DCAG.Sites.associatedPresheaf S F toOver).obj X) :
+    letI := quasiCoherentSectionsModule S F toOver X
+    ((quasiCoherentPresheaf S F).objIso (toOver.op.obj X)).hom (r • m) =
+      (show Γ((toOver.obj X.unop).left, ⊤) from r) •
+        ((quasiCoherentPresheaf S F).objIso (toOver.op.obj X)).hom m :=
+  ((quasiCoherentPresheaf S F).objIso
+    (toOver.op.obj X)).addCommGroupIsoToAddEquiv.apply_symm_apply _
+
+/-- The restriction maps of $T \mapsto \Gamma(T, F_T)$ are semilinear over those of
+$T \mapsto \Gamma(T, \mathcal{O}_T)$. -/
 theorem quasiCoherentSectionsPresheaf_map_smul (S : Scheme.{u}) (F : S.Modules)
-    [F.IsQuasicoherent] {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) {X Y : Cᵒᵖ}
+    {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (r : (DCAG.Sites.structurePresheaf S toOver).obj X)
-    (m : (quasiCoherentSectionsPresheaf S F toOver).obj X) :
+    (m : (DCAG.Sites.associatedPresheaf S F toOver).obj X) :
     letI := quasiCoherentSectionsModule S F toOver X
     letI := quasiCoherentSectionsModule S F toOver Y
-    (quasiCoherentSectionsPresheaf S F toOver).map f (r • m) =
+    (DCAG.Sites.associatedPresheaf S F toOver).map f (r • m) =
       (DCAG.Sites.structurePresheaf S toOver).map f r •
-        (quasiCoherentSectionsPresheaf S F toOver).map f m := by
-  let := quasiCoherentSectionsModule S F toOver X
-  let := quasiCoherentSectionsModule S F toOver Y
-  change (quasiCoherentSectionsPresheaf S F toOver).map f (r • m) = _
-  let Q := quasiCoherentPresheaf S F
-  let TX := toOver.op.obj X
-  let TY := toOver.op.obj Y
-  let g := toOver.op.map f
-  let rX : Γ((toOver.obj X.unop).left, ⊤) := r
-  let eX := (Q.objIso TX).addCommGroupIsoToAddEquiv
-  let RX := Γ((toOver.obj X.unop).left, ⊤)
-  let : Module RX ((quasiCoherentSectionsPresheaf S F toOver).obj X) := eX.module RX
-  let eY := (Q.objIso TY).addCommGroupIsoToAddEquiv
-  let RY := Γ(TY.unop.left, ⊤)
-  let : Module RY (Q.functor.obj TY) := eY.module RY
-  let : Module ((DCAG.Sites.structurePresheaf S toOver).obj Y) (Q.functor.obj TY) := by
-    change Module ((DCAG.Sites.structurePresheaf S toOver).obj Y)
-      ((quasiCoherentSectionsPresheaf S F toOver).obj Y)
-    exact quasiCoherentSectionsModule S F toOver Y
-  let : Module ((DCAG.Sites.structurePresheaf S toOver).obj Y)
-      (Γ((Scheme.Modules.pullback TY.unop.hom).obj F, ⊤)) := by
-    change Module RY _
-    infer_instance
-  have hmap (z : Q.functor.obj TX) :
-      (Q.objIso TY).hom (Q.functor.map g z) =
-        pullbackSectionsMap F g.unop ((Q.objIso TX).hom z) := by
-    have hcomp : Q.functor.map g ≫ (Q.objIso TY).hom =
-        (Q.objIso TX).hom ≫ pullbackSectionsMap F g.unop := by
-      calc
-        Q.functor.map g ≫ (Q.objIso TY).hom =
-            (𝟙 _) ≫ Q.functor.map g ≫ (Q.objIso TY).hom := by simp
-        _ = ((Q.objIso TX).hom ≫ (Q.objIso TX).inv) ≫
-            Q.functor.map g ≫ (Q.objIso TY).hom := by simp
-        _ = (Q.objIso TX).hom ≫
-            ((Q.objIso TX).inv ≫ Q.functor.map g ≫ (Q.objIso TY).hom) := by
-          simp
-        _ = (Q.objIso TX).hom ≫ pullbackSectionsMap F g.unop :=
-          congrArg (fun k => (Q.objIso TX).hom ≫ k) (Q.map_objIso g)
-    simpa only [AddCommGrpCat.comp_apply] using congrArg (fun k => k z) hcomp
-  have hscalarX : (Q.objIso TX).hom (r • m) = rX • (Q.objIso TX).hom m := by
-    change eX (rX • m) = rX • eX m
-    exact (eX.linearEquiv RX).map_smul rX m
-  apply (Q.objIso TY).addCommGroupIsoToAddEquiv.injective
-  calc
-    (Q.objIso TY).hom (Q.functor.map g (r • m)) =
-        pullbackSectionsMap F g.unop ((Q.objIso TX).hom (r • m)) := hmap _
-    _ = pullbackSectionsMap F g.unop (rX • (Q.objIso TX).hom m) := by
-      rw [hscalarX]
-    _ = g.unop.left.appTop r • pullbackSectionsMap F g.unop ((Q.objIso TX).hom m) :=
-      pullbackSectionsMap_smul F g.unop rX _
-    _ = (DCAG.Sites.structurePresheaf S toOver).map f r •
-        (Q.objIso TY).hom (Q.functor.map g m) := by
-      rw [← hmap m]
-      rfl
-    _ = (Q.objIso TY).hom
-        ((DCAG.Sites.structurePresheaf S toOver).map f r • Q.functor.map g m) := by
-      symm
-      let rY : RY := g.unop.left.appTop r
-      change (Q.objIso TY).hom (rY • Q.functor.map g m) = _
-      exact (eY.linearEquiv RY).map_smul rY (Q.functor.map g m)
+        (DCAG.Sites.associatedPresheaf S F toOver).map f m := by
+  refine ((quasiCoherentPresheaf S F).objIso
+    (toOver.op.obj Y)).addCommGroupIsoToAddEquiv.injective ?_
+  refine (objIso_hom_map S F (toOver.op.map f) _).trans ?_
+  refine (congrArg _ (objIso_hom_smul S F toOver X r m)).trans ?_
+  refine (pullbackSectionsMap_smul F (toOver.op.map f).unop _ _).trans ?_
+  refine Eq.trans ?_ (objIso_hom_smul S F toOver Y _ _).symm
+  exact congrArg _ (objIso_hom_map S F (toOver.op.map f) m).symm
 
-/-- **The pullback-sections presheaf as a presheaf of modules.**  For a quasi-coherent module
-`F` on `S` and a site of `S`-schemes, the presheaf `T ↦ Γ(T, T.hom⁺ F)` is a presheaf of modules
-over the presheaf of rings `T ↦ Γ(T, 𝒪_T)`. -/
+/-- The presheaf of modules $T \mapsto \Gamma(T, F_T)$ over $T \mapsto \Gamma(T, \mathcal{O}_T)$. -/
 noncomputable def quasiCoherentSectionsPresheafOfModules (S : Scheme.{u}) (F : S.Modules)
-    [F.IsQuasicoherent] {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) :
+    {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) :
     PresheafOfModules.{u} (DCAG.Sites.structurePresheaf S toOver) :=
   letI : ∀ X, Module ((DCAG.Sites.structurePresheaf S toOver).obj X)
-      ((quasiCoherentSectionsPresheaf S F toOver).obj X) :=
-    fun X => quasiCoherentSectionsModule S F toOver X
-  PresheafOfModules.ofPresheaf (quasiCoherentSectionsPresheaf S F toOver)
+      ((DCAG.Sites.associatedPresheaf S F toOver).obj X) :=
+    fun X ↦ quasiCoherentSectionsModule S F toOver X
+  PresheafOfModules.ofPresheaf (DCAG.Sites.associatedPresheaf S F toOver)
     (by intro _ _ f r m; exact quasiCoherentSectionsPresheaf_map_smul S F toOver f r m)
 
-/-- The presheaf of abelian groups underlying
-`AlgebraicGeometry.quasiCoherentSectionsPresheafOfModules` is the presheaf of Stacks 03DS. -/
+/-- The presheaf of abelian groups underlying `quasiCoherentSectionsPresheafOfModules` is
+`DCAG.Sites.associatedPresheaf`. -/
 @[simp]
 theorem quasiCoherentSectionsPresheafOfModules_presheaf (S : Scheme.{u}) (F : S.Modules)
-    [F.IsQuasicoherent] {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) :
+    {C : Type (u + 1)} [Category.{u} C] (toOver : C ⥤ Over S) :
     (quasiCoherentSectionsPresheafOfModules S F toOver).presheaf =
-      quasiCoherentSectionsPresheaf S F toOver :=
+      DCAG.Sites.associatedPresheaf S F toOver :=
   rfl
 
 end AlgebraicGeometry
-
-end

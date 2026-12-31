@@ -2,51 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/Excellent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Preliminaries.MoreOnAlgebra.Excellent.Basic
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
-# Quasi-excellent and excellent schemes
-
-A scheme is quasi-excellent (resp. excellent) when every point has an affine open neighbourhood
-whose ring of sections is quasi-excellent (resp. excellent). A scheme locally of finite type over
-a (quasi-)excellent scheme is (quasi-)excellent, and consequently every scheme locally of finite
-type over a field, over a Noetherian complete local ring, over the integers, or over a Dedekind
-domain of characteristic zero is excellent.
+# Excellent schemes
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsQuasiExcellentScheme`: the quasi-excellent condition for schemes.
-* `AlgebraicGeometry.IsExcellentScheme`: the excellent condition for schemes.
+* `AlgebraicGeometry.IsQuasiExcellentScheme`, `AlgebraicGeometry.IsExcellentScheme`: schemes with
+  affine neighbourhoods whose rings are quasi-excellent, or excellent.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType`:
-  a scheme locally of finite type over a (quasi-)excellent scheme is (quasi-)excellent.
-* `AlgebraicGeometry.isExcellentScheme_spec`: the spectrum of an excellent ring is excellent.
-* `AlgebraicGeometry.isExcellentScheme_of_locallyOfFiniteType_over_field`,
-  `AlgebraicGeometry.isExcellentScheme_of_locallyOfFiniteType_over_completeLocalRing`,
-  `AlgebraicGeometry.isExcellentScheme_of_locallyOfFiniteType_over_int`,
-  `AlgebraicGeometry.isExcellentScheme_of_locallyOfFiniteType_over_dedekindDomain`:
-  the four families of excellent schemes.
-
-## Implementation notes
-
-A scheme over a ring is represented by a morphism to the spectrum of that ring, and the spectrum
-of a ring in `Type u` is a scheme in universe `u`. So "over the integers" is read as "over
-`Spec (ULift ℤ)`", which is no restriction on the scheme: `Spec (ULift ℤ)` is the terminal
-scheme of the ambient universe, canonically isomorphic to `Spec ℤ` when that universe is `0`.
-
-An affine open of the source of a locally finite type morphism contained in the inverse image of
-an affine open of the base has a ring of sections of finite type over that of the base, so it
-inherits (quasi-)excellence from the ring theoretic statement.
-
-A Dedekind ring is `IsDedekindDomain`, which, as in the Stacks Project, includes fields.
+* `AlgebraicGeometry.isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType`: both
+  properties pass to schemes locally of finite type.
+* `AlgebraicGeometry.isExcellentScheme_of_locallyOfFiniteType_over_field`: a scheme locally of
+  finite type over a field is excellent.
 
 ## References
 
@@ -63,21 +42,21 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme is **quasi-excellent** if every point has an affine open neighbourhood whose ring of
-sections is quasi-excellent. -/
+/-- A scheme is quasi-excellent if every point has an affine open neighbourhood whose ring of
+functions is quasi-excellent ([Stacks, Tag 0HA7]). -/
 @[stacks 0HA7 "quasi-excellent"]
 def IsQuasiExcellentScheme (X : Scheme.{u}) : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ IsQuasiExcellent Γ(X, U.1)
 
-/-- A scheme is **excellent** if every point has an affine open neighbourhood whose ring of
-sections is excellent. -/
+/-- A scheme is excellent if every point has an affine open neighbourhood whose ring of functions is
+excellent ([Stacks, Tag 0HA7]). -/
 @[stacks 0HA7 "excellent"]
 def IsExcellentScheme (X : Scheme.{u}) : Prop :=
   ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ IsExcellent Γ(X, U.1)
 
-/-- Let `P` be a property of rings inherited by finite type algebras. If every point of `S` has an
-affine open neighbourhood whose ring of sections satisfies `P` and `f : X ⟶ S` is locally of
-finite type, then every point of `X` has such a neighbourhood. -/
+/-- Let `P` be a property of rings that passes to algebras of finite type, and `X ⟶ S` locally of
+finite type. If every point of `S` has an affine open neighbourhood with `P`, then so has every
+point of `X`. -/
 private theorem exists_affineOpen_of_locallyOfFiniteType
     (P : ∀ (R : Type u) [CommRing R], Prop)
     (hP : ∀ (R S : Type u) [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S],
@@ -94,19 +73,19 @@ private theorem exists_affineOpen_of_locallyOfFiniteType
     HasRingHomProperty.appLE @LocallyOfFiniteType f hf U ⟨V, hV⟩ hVU
   exact ⟨⟨V, hV⟩, hxV, hP _ _ hU⟩
 
-/-- **Stacks 0HAC.** A scheme locally of finite type over a quasi-excellent scheme is
-quasi-excellent, and a scheme locally of finite type over an excellent scheme is excellent. -/
+/-- A scheme locally of finite type over a quasi-excellent scheme is quasi-excellent, and over an
+excellent scheme it is excellent ([Stacks, Tag 0HAC]). -/
 @[stacks 0HAC]
 theorem isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType {X S : Scheme.{u}}
     (f : X ⟶ S) [LocallyOfFiniteType f] :
     (IsQuasiExcellentScheme S → IsQuasiExcellentScheme X) ∧
       (IsExcellentScheme S → IsExcellentScheme X) := by
   have : ∀ (R T : Type u) [CommRing R] [CommRing T] [Algebra R T] [Algebra.FiniteType R T],
-      Algebra.EssFiniteType R T := fun R T _ _ _ _ => Algebra.EssFiniteType.of_finiteType R T
-  exact ⟨exists_affineOpen_of_locallyOfFiniteType (fun R _ => IsQuasiExcellent R)
-      (fun _ _ _ _ _ _ => isQuasiExcellent_and_isExcellent_of_essFiniteType.1) f,
-    exists_affineOpen_of_locallyOfFiniteType (fun R _ => IsExcellent R)
-      (fun _ _ _ _ _ _ => isQuasiExcellent_and_isExcellent_of_essFiniteType.2) f⟩
+      Algebra.EssFiniteType R T := fun R T _ _ _ _ ↦ Algebra.EssFiniteType.of_finiteType R T
+  exact ⟨exists_affineOpen_of_locallyOfFiniteType (fun R _ ↦ IsQuasiExcellent R)
+      (fun _ _ _ _ _ _ ↦ isQuasiExcellent_and_isExcellent_of_essFiniteType.1) f,
+    exists_affineOpen_of_locallyOfFiniteType (fun R _ ↦ IsExcellent R)
+      (fun _ _ _ _ _ _ ↦ isQuasiExcellent_and_isExcellent_of_essFiniteType.2) f⟩
 
 /-- The spectrum of an excellent ring is an excellent scheme. -/
 theorem isExcellentScheme_spec (A : Type u) [CommRing A] (hA : IsExcellent A) :
@@ -121,14 +100,14 @@ theorem isExcellentScheme_spec (A : Type u) [CommRing A] (hA : IsExcellent A) :
   exact (isQuasiExcellent_and_isExcellent_of_essFiniteType
     (R := A) (S := Γ(Spec (.of A), ⊤))).2 hA
 
-/-- A scheme locally of finite type over the spectrum of an excellent ring is excellent. -/
+/-- A scheme locally of finite type over an excellent ring is excellent. -/
 theorem isExcellentScheme_of_locallyOfFiniteType_over_spec (A : Type u) [CommRing A]
     (hA : IsExcellent A) {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f] :
     IsExcellentScheme X :=
   (isQuasiExcellentScheme_and_isExcellentScheme_of_locallyOfFiniteType f).2
     (isExcellentScheme_spec A hA)
 
-/-- **Stacks 0HAD, clause (1).** A scheme locally of finite type over a field is excellent. -/
+/-- A scheme locally of finite type over a field is excellent ([Stacks, Tag 0HAD]). -/
 @[stacks 0HAD "clause (1): over a field"]
 theorem isExcellentScheme_of_locallyOfFiniteType_over_field (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] :

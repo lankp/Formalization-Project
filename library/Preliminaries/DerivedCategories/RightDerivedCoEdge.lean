@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/RightDerivedCoEdge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,65 +12,30 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 public import Preliminaries.DerivedCategories.RightDerivedEdge
 
 /-!
-# The co-edge morphism of a composite of right derived functors
+# The second edge morphism of a composite of right derived functors
 
-Let `P : A ⥤ B` and `Q : B ⥤ D` be additive functors between abelian categories with enough
-injectives, let `P` preserve injective objects, and let `Q` be *left exact*.  There is then a
-canonical morphism
-
-  `Rⁿ (Q ∘ P) X ⟶ Q (Rⁿ P X)`,
-
-natural in `X`.  It is the edge morphism `H^n ⟶ E₂^{0,n}` of the Grothendieck spectral sequence
-of the pair `(P, Q)`, and in the geometric case `P = f_*`, `Q = Γ(Y, -)` it is the map
-`H^n(X, F) ⟶ Γ(Y, Rⁿ f_* F)` which sends a cohomology class to its induced global section of the
-higher direct image.  Together with
-`DCAG.Cohomology.RightDerivedEdge.edge` it makes up the two nontrivial maps of the five-term
-exact sequence of [Stacks, Tag 01F2].
-
-The construction is a two-step comparison on an injective resolution `I` of `X`.  Write
-`K = P I`, a cochain complex in `B`.  Left exactness of `Q` makes the canonical comparison
-`Q (Zⁿ K) ⟶ Zⁿ (Q K)` an isomorphism, because both sides are kernels of `Q` applied to the same
-differential (`mapCycles`, `isIso_mapCycles`).  The homology `Hⁿ (Q K)` is a cokernel of
-`Zⁿ (Q K)`'s boundary inclusion, so a morphism out of it is the same thing as a morphism out of
-`Zⁿ (Q K)` killing the boundaries, and `Q` applied to the projection `Zⁿ K ⟶ Hⁿ K` is such a
-morphism; this gives `homologyToMapHomology`.  Transporting along
-`CategoryTheory.InjectiveResolution.isoRightDerivedObj` on both ends turns it into the natural
-transformation `secondEdge`.
-
-Nothing here needs the comparison theorem for injective resolutions: the two ends of
-`secondEdge` are right derived functors of `P ⋙ Q` and of `P`, computed on *the same*
-resolution, so a single `InjectiveResolution.desc` serves both and no homotopy uniqueness
-statement is invoked.
+Let `P : A ⥤ B` and `Q : B ⥤ D` be additive functors of abelian categories with enough injectives,
+such that `P` preserves injective objects and `Q` is left exact. There is a natural morphism
+`Rⁿ(P ⋙ Q)(X) ⟶ Q(RⁿP(X))`. It is the edge morphism `Hⁿ ⟶ E₂^{0,n}` of the Grothendieck spectral
+sequence.
 
 ## Main definitions
 
-* `DCAG.Cohomology.RightDerivedCoEdge.mapCycles`: the comparison `Q (Zⁿ C) ⟶ Zⁿ (Q C)`,
-  an isomorphism when `Q` preserves finite limits.
-* `DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology`: the comparison
-  `Hⁿ (Q C) ⟶ Q (Hⁿ C)` for a left exact `Q`.
-* `DCAG.Cohomology.RightDerivedCoEdge.secondEdge`: the co-edge morphism
+* `DCAG.Cohomology.RightDerivedCoEdge.mapCycles`: the morphism `Q(Zⁿ(C)) ⟶ Zⁿ(Q(C))`, an isomorphism
+  if `Q` is left exact.
+* `DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology`: the morphism `Hⁿ(Q(C)) ⟶ Q(Hⁿ(C))` for
+  a left exact functor `Q`.
+* `DCAG.Cohomology.RightDerivedCoEdge.secondEdge`: the natural transformation
   `(P ⋙ Q).rightDerived n ⟶ P.rightDerived n ⋙ Q`.
 
 ## Main results
 
-* `DCAG.Cohomology.RightDerivedCoEdge.secondEdge_app_eq`: *any* injective resolution computes
-  the co-edge morphism.  This is the characterisation consumers use, since it frees them from the
-  globally chosen resolutions.
-* `DCAG.Cohomology.RightDerivedCoEdge.edge_comp_secondEdge`: the first edge morphism followed
-  by the co-edge morphism vanishes in every positive degree.
-* `DCAG.Cohomology.RightDerivedCoEdge.mono_edge_app_one`: the *first* edge morphism
-  `DCAG.Cohomology.RightDerivedEdge.edge` is a monomorphism in degree one when `P` is left
-  exact.  This is the injectivity of `H¹(Y, f_* F) ⟶ H¹(X, F)`.
-
-The second half of the file proves that injectivity, and needs only two degrees of the
-resolutions and no spectral sequence.  Left exactness of `P` makes `0 ⟶ P X ⟶ (P I)⁰ ⟶ (P I)¹`
-exact, so injectivity of `J⁰` and `J¹` produces a *partial* retraction
-`(retractionZero, retractionOne)` of the comparison `φ : J ⟶ P I` in degrees zero and one — it
-cannot be extended further, since `P I` is not exact in positive degrees.  Injectivity of `J⁰` and
-`J¹` again then produces `homotopyZero` and `homotopyOne` exhibiting `φ ∘ retraction` as the
-identity up to homotopy in degree one.  That identity is exactly what
-`HomologicalComplex.mono_homologyMap_iff_up_to_refinements` asks for, and no refinement is even
-needed: the witness is built from the retraction and the homotopy on the nose.
+* `DCAG.Cohomology.RightDerivedCoEdge.secondEdge_app_eq`: the morphism in terms of an injective
+  resolution.
+* `DCAG.Cohomology.RightDerivedCoEdge.edge_comp_secondEdge`: the composite
+  `RⁿQ(P(X)) ⟶ Rⁿ(P ⋙ Q)(X) ⟶ Q(RⁿP(X))` is zero for `n > 0`.
+* `DCAG.Cohomology.RightDerivedCoEdge.mono_edge_app_one`: if `P` is left exact, then
+  `R¹Q(P(X)) ⟶ R¹(P ⋙ Q)(X)` is a monomorphism.
 
 ## References
 
@@ -92,18 +57,13 @@ variable {ι : Type w} {c : ComplexShape ι}
   {D : Type u₃} [Category.{v₃} D] [Abelian D]
 
 omit [Abelian D] in
-/-- Bracket shuffling: a three-fold composite that is known to factor through `e` still does so
-after a fourth morphism.  Stated over *variable* objects, because at the concrete objects of
-interest the junction between `(HomologicalComplex.homologyFunctor D c n).obj K` and `K.homology n`
-is only a definitional equality, and `Category.assoc` cannot be applied by `rw` across it. -/
+/-- If `a ≫ b ≫ c = e`, then `a ≫ b ≫ c ≫ d = e ≫ d`. -/
 theorem comp_comp_comp_eq {W X Y Z T : D} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) (d : Z ⟶ T)
     (e : W ⟶ Z) (h : a ≫ b ≫ c = e) : a ≫ b ≫ c ≫ d = e ≫ d := by
   rw [← h]
   simp only [Category.assoc]
 
-/-- Bracket shuffling for the vanishing of a four-fold composite: if the last two factors
-regroup as `u ≫ v` and the second factor kills `u`, the composite is zero.  Stated over
-*variable* objects for the same reason as `comp_comp_comp_eq`. -/
+/-- If `c ≫ g = u ≫ v` and `b ≫ u = 0`, then `(a ≫ b ≫ c) ≫ g = 0`. -/
 theorem comp_eq_zero_of_mid {V W X Y Z T : D} (a : V ⟶ W) (b : W ⟶ X) (c : X ⟶ Y) (g : Y ⟶ Z)
     (u : X ⟶ T) (v : T ⟶ Z) (hcg : c ≫ g = u ≫ v) (hbu : b ≫ u = 0) :
     (a ≫ b ≫ c) ≫ g = 0 := by
@@ -113,9 +73,7 @@ section Cycles
 
 variable (Q : B ⥤ D) [Q.Additive]
 
-/-- The canonical comparison `Q (Zⁱ C) ⟶ Zⁱ (Q C)` between `Q` applied to the cycles of a
-homological complex and the cycles of `Q` applied to that complex: the cycle of `Q C` determined
-by `Q` applied to the inclusion of the cycles of `C`. -/
+/-- The morphism `Q(Zⁱ(C)) ⟶ Zⁱ(Q(C))` for an additive functor `Q`. -/
 def mapCycles (C : HomologicalComplex B c) (i : ι) :
     Q.obj (C.cycles i) ⟶
       ((Q.mapHomologicalComplex c).obj C).cycles i :=
@@ -123,15 +81,15 @@ def mapCycles (C : HomologicalComplex B c) (i : ι) :
     change Q.map (C.iCycles i) ≫ Q.map (C.d i (c.next i)) = 0
     rw [← Q.map_comp, C.iCycles_d, Q.map_zero])
 
-/-- The defining property of `mapCycles`: followed by the inclusion of the cycles of `Q C`, it is
-`Q` applied to the inclusion of the cycles of `C`. -/
+/-- The composite of `mapCycles` and the inclusion of the cycles is `Q` of the inclusion of the
+cycles. -/
 @[reassoc (attr := simp)]
 lemma mapCycles_i (C : HomologicalComplex B c) (i : ι) :
     mapCycles Q C i ≫ ((Q.mapHomologicalComplex c).obj C).iCycles i =
       Q.map (C.iCycles i) :=
   HomologicalComplex.liftCycles_i _ _ _ _ _
 
-/-- The comparison of cycles is natural in the complex. -/
+/-- The morphism `mapCycles` is natural in the complex. -/
 @[reassoc]
 lemma mapCycles_naturality {C C' : HomologicalComplex B c} (ψ : C ⟶ C') (i : ι) :
     Q.map (HomologicalComplex.cyclesMap ψ i) ≫ mapCycles Q C' i =
@@ -139,12 +97,10 @@ lemma mapCycles_naturality {C C' : HomologicalComplex B c} (ψ : C ⟶ C') (i : 
         ((Q.mapHomologicalComplex c).map ψ) i := by
   rw [← cancel_mono (((Q.mapHomologicalComplex c).obj C').iCycles i),
     Category.assoc, Category.assoc, mapCycles_i, HomologicalComplex.cyclesMap_i,
-    mapCycles_i_assoc, ← Q.map_comp, HomologicalComplex.cyclesMap_i, Q.map_comp]
-  rfl
+    mapCycles_i_assoc, ← Q.map_comp, HomologicalComplex.cyclesMap_i, Q.map_comp,
+    Functor.mapHomologicalComplex_map_f]
 
-/-- **A left exact functor preserves cycles.**  Both `Q (Zⁱ C)` and `Zⁱ (Q C)` are kernels of
-`Q` applied to the differential out of degree `i`, and the comparison `mapCycles` is the induced
-map between them. -/
+/-- If `Q` is left exact, then `Q(Zⁱ(C)) ⟶ Zⁱ(Q(C))` is an isomorphism. -/
 instance isIso_mapCycles [PreservesFiniteLimits Q] (C : HomologicalComplex B c) (i : ι) :
     IsIso (mapCycles Q C i) := by
   have h₁ : IsLimit ((KernelFork.ofι (C.iCycles i) (C.iCycles_d i (c.next i))).map Q) :=
@@ -161,19 +117,19 @@ instance isIso_mapCycles [PreservesFiniteLimits Q] (C : HomologicalComplex B c) 
   · rw [← cancel_mono (((Q.mapHomologicalComplex c).obj C).iCycles i),
       Category.assoc, mapCycles_i, hlift, Category.id_comp]
 
-/-- The comparison of cycles of a left exact functor, as an isomorphism. -/
+/-- The isomorphism `Q(Zⁱ(C)) ≅ Zⁱ(Q(C))` for a left exact functor `Q`. -/
 def mapCyclesIso [PreservesFiniteLimits Q] (C : HomologicalComplex B c) (i : ι) :
     Q.obj (C.cycles i) ≅
       ((Q.mapHomologicalComplex c).obj C).cycles i :=
   asIso (mapCycles Q C i)
 
-/-- The forward map of `mapCyclesIso` is the comparison `mapCycles`. -/
+/-- The morphism of `mapCyclesIso` is `mapCycles`. -/
 @[simp]
 lemma mapCyclesIso_hom [PreservesFiniteLimits Q] (C : HomologicalComplex B c) (i : ι) :
     (mapCyclesIso Q C i).hom = mapCycles Q C i :=
   rfl
 
-/-- The inverse comparison of cycles is natural in the complex. -/
+/-- The inverse of `mapCyclesIso` is natural in the complex. -/
 @[reassoc]
 lemma mapCyclesIso_inv_naturality [PreservesFiniteLimits Q] {C C' : HomologicalComplex B c}
     (ψ : C ⟶ C') (i : ι) :
@@ -185,8 +141,7 @@ lemma mapCyclesIso_inv_naturality [PreservesFiniteLimits Q] {C C' : HomologicalC
     mapCyclesIso_hom Q C' i, mapCycles_naturality, ← mapCyclesIso_hom Q C i,
     ← Category.assoc, (mapCyclesIso Q C i).inv_hom_id, Category.id_comp]
 
-/-- The boundaries of `Q C` are `Q` applied to the boundaries of `C`, through the comparison of
-cycles. -/
+/-- The composite of `Q(C)ⁱ ⟶ Zʲ(Q(C))` and the inverse of `mapCyclesIso` is `Q` of `Cⁱ ⟶ Zʲ(C)`. -/
 @[reassoc]
 lemma toCycles_comp_mapCyclesIso_inv [PreservesFiniteLimits Q] (C : HomologicalComplex B c)
     (i j : ι) :
@@ -195,8 +150,7 @@ lemma toCycles_comp_mapCyclesIso_inv [PreservesFiniteLimits Q] (C : HomologicalC
   rw [Iso.comp_inv_eq, mapCyclesIso_hom,
     ← cancel_mono (((Q.mapHomologicalComplex c).obj C).iCycles j),
     Category.assoc, mapCycles_i, HomologicalComplex.toCycles_i, ← Q.map_comp,
-    HomologicalComplex.toCycles_i]
-  rfl
+    HomologicalComplex.toCycles_i, Functor.mapHomologicalComplex_obj_d]
 
 end Cycles
 
@@ -204,9 +158,7 @@ section Homology
 
 variable (Q : B ⥤ D) [Q.Additive] [PreservesFiniteLimits Q]
 
-/-- **The comparison `Hⁱ (Q C) ⟶ Q (Hⁱ C)` for a left exact functor `Q`.**  The homology of
-`Q C` is the cokernel of the boundaries inside its cycles, and `Q` applied to the projection onto
-`Hⁱ C`, read through the isomorphism `mapCyclesIso`, kills those boundaries. -/
+/-- The morphism `Hⁱ(Q(C)) ⟶ Q(Hⁱ(C))` for a left exact functor `Q`. -/
 def homologyToMapHomology (C : HomologicalComplex B c) (i : ι) :
     ((Q.mapHomologicalComplex c).obj C).homology i ⟶ Q.obj (C.homology i) :=
   (((Q.mapHomologicalComplex c).obj C).homologyIsCokernel (c.prev i) i rfl).desc
@@ -214,8 +166,7 @@ def homologyToMapHomology (C : HomologicalComplex B c) (i : ι) :
       rw [toCycles_comp_mapCyclesIso_inv_assoc, ← Q.map_comp,
         HomologicalComplex.toCycles_comp_homologyπ, Q.map_zero]))
 
-/-- The defining property of `homologyToMapHomology`: on cycles it is `Q` applied to the
-projection onto homology. -/
+/-- The morphism `homologyToMapHomology` is induced by `Q(Zⁱ(C)) ⟶ Q(Hⁱ(C))`. -/
 @[reassoc]
 lemma homologyπ_comp_homologyToMapHomology (C : HomologicalComplex B c) (i : ι) :
     ((Q.mapHomologicalComplex c).obj C).homologyπ i ≫
@@ -224,15 +175,14 @@ lemma homologyπ_comp_homologyToMapHomology (C : HomologicalComplex B c) (i : ι
   Cofork.IsColimit.π_desc
     (((Q.mapHomologicalComplex c).obj C).homologyIsCokernel (c.prev i) i rfl)
 
-/-- The defining property of `homologyToMapHomology`, with the comparison of cycles cancelled:
-`Q` applied to the projection onto homology factors through `homologyToMapHomology`. -/
+/-- The composite `Q(Zⁱ(C)) ⟶ Zⁱ(Q(C)) ⟶ Hⁱ(Q(C)) ⟶ Q(Hⁱ(C))` is `Q` of the projection. -/
 @[reassoc]
 lemma mapCycles_comp_homologyπ_comp_homologyToMapHomology (C : HomologicalComplex B c) (i : ι) :
     mapCycles Q C i ≫ ((Q.mapHomologicalComplex c).obj C).homologyπ i ≫
         homologyToMapHomology Q C i = Q.map (C.homologyπ i) := by
   rw [homologyπ_comp_homologyToMapHomology, ← mapCyclesIso_hom, Iso.hom_inv_id_assoc]
 
-/-- The comparison `Hⁱ (Q C) ⟶ Q (Hⁱ C)` is natural in the complex. -/
+/-- The morphism `homologyToMapHomology` is natural in the complex. -/
 @[reassoc]
 lemma homologyToMapHomology_naturality {C C' : HomologicalComplex B c} (ψ : C ⟶ C') (i : ι) :
     HomologicalComplex.homologyMap ((Q.mapHomologicalComplex c).map ψ) i ≫
@@ -243,9 +193,7 @@ lemma homologyToMapHomology_naturality {C C' : HomologicalComplex B c} (ψ : C �
     homologyπ_comp_homologyToMapHomology_assoc, mapCyclesIso_inv_naturality_assoc,
     ← Q.map_comp, ← Q.map_comp, HomologicalComplex.homologyπ_naturality]
 
-/-- **An exact functor commutes with homology.**  When `Q` preserves finite colimits as well as
-finite limits, the comparison `Hⁱ (Q C) ⟶ Q (Hⁱ C)` is an isomorphism: both sides are cokernels
-of the boundary inclusion, `Q` applied to the cycles being the cycles of `Q C`. -/
+/-- If `Q` is exact, then `Hⁱ(Q(C)) ⟶ Q(Hⁱ(C))` is an isomorphism. -/
 instance isIso_homologyToMapHomology [PreservesFiniteColimits Q] (C : HomologicalComplex B c)
     (i : ι) : IsIso (homologyToMapHomology Q C i) := by
   have hc : IsColimit ((CokernelCofork.ofπ (C.homologyπ i)
@@ -267,16 +215,14 @@ instance isIso_homologyToMapHomology [PreservesFiniteColimits Q] (C : Homologica
   · rw [← cancel_epi (Q.map (C.homologyπ i)), Category.comp_id, ← Category.assoc, hπ,
       Category.assoc, mapCycles_comp_homologyπ_comp_homologyToMapHomology]
 
-/-- `homologyToMapHomology` with its source spelled as the value of the homology *functor*.  This
-is the same morphism, retyped: the two spellings of the source are definitionally equal, but only
-this one can be composed with `DCAG.Cohomology.RightDerivedEdge.isoRightDerivedObjComp` by the
-rewriting tactics. -/
+/-- The morphism `homologyToMapHomology` with its source written as a value of the homology
+functor. -/
 def homologyFunctorToMapHomology (C : HomologicalComplex B c) (i : ι) :
     (HomologicalComplex.homologyFunctor D c i).obj
         ((Q.mapHomologicalComplex c).obj C) ⟶ Q.obj (C.homology i) :=
   homologyToMapHomology Q C i
 
-/-- `homologyToMapHomology_naturality` in the spelling of `homologyFunctorToMapHomology`. -/
+/-- The morphism `homologyFunctorToMapHomology` is natural in the complex. -/
 @[reassoc]
 lemma homologyFunctorToMapHomology_naturality {C C' : HomologicalComplex B c} (ψ : C ⟶ C')
     (i : ι) :
@@ -286,8 +232,7 @@ lemma homologyFunctorToMapHomology_naturality {C C' : HomologicalComplex B c} (�
       homologyFunctorToMapHomology Q C i ≫ Q.map (HomologicalComplex.homologyMap ψ i) :=
   homologyToMapHomology_naturality Q ψ i
 
-/-- The defining property of `homologyToMapHomology` in the spelling of
-`homologyFunctorToMapHomology`. -/
+/-- The composite `Q(Zⁱ(C)) ⟶ Zⁱ(Q(C)) ⟶ Hⁱ(Q(C)) ⟶ Q(Hⁱ(C))` is `Q` of the projection. -/
 @[reassoc]
 lemma mapCycles_comp_homologyπ_comp_homologyFunctorToMapHomology (C : HomologicalComplex B c)
     (i : ι) :
@@ -295,17 +240,15 @@ lemma mapCycles_comp_homologyπ_comp_homologyFunctorToMapHomology (C : Homologic
         homologyFunctorToMapHomology Q C i = Q.map (C.homologyπ i) :=
   mapCycles_comp_homologyπ_comp_homologyToMapHomology Q C i
 
-/-- An injective resolution has no higher homology. -/
+/-- The cohomology of an injective resolution is zero in positive degrees. -/
 theorem isZero_homology_succ {Z : B} (K : InjectiveResolution Z) (n : ℕ) :
     IsZero (K.cocomplex.homology (n + 1)) := by
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   exact (HomologicalComplex.exactAt_iff' _ n (n + 1) (n + 2) (by simp) (by simp)).2
     (K.exact_succ n)
 
-/-- **A morphism out of an injective resolution dies under the comparison
-`Hⁿ⁺¹(Q C) ⟶ Q (Hⁿ⁺¹ C)`**: by naturality it factors through `Q` applied to `Hⁿ⁺¹` of the
-resolution, which vanishes.  This is the degreewise reason the two edge morphisms compose to
-zero. -/
+/-- Let `ψ` be a morphism from an injective resolution to a complex `C`. Then the composite of
+`Hⁿ⁺¹(Q(ψ))` and `Hⁿ⁺¹(Q(C)) ⟶ Q(Hⁿ⁺¹(C))` is zero. -/
 theorem homologyMap_comp_homologyFunctorToMapHomology_eq_zero {Z : B}
     (K : InjectiveResolution Z) {C : CochainComplex B ℕ} (ψ : K.cocomplex ⟶ C) (n : ℕ) :
     HomologicalComplex.homologyMap
@@ -317,7 +260,7 @@ theorem homologyMap_comp_homologyFunctorToMapHomology_eq_zero {Z : B}
 
 end Homology
 
-/-- The first edge morphism, computed on the globally chosen injective resolutions. -/
+/-- The first edge morphism in terms of the chosen injective resolutions. -/
 private theorem edge_app_eq_chosen [HasInjectiveResolutions A] [HasInjectiveResolutions B]
     (P : A ⥤ B) [P.Additive] [P.PreservesInjectiveObjects] (Q : B ⥤ D) [Q.Additive] (n : ℕ)
     (Z : A) :
@@ -334,8 +277,7 @@ variable [HasInjectiveResolutions A] [HasInjectiveResolutions B]
   (P : A ⥤ B) [P.Additive] [P.PreservesInjectiveObjects]
   (Q : B ⥤ D) [Q.Additive] [PreservesFiniteLimits Q]
 
-/-- The component of the co-edge morphism at an object, computed on the globally chosen injective
-resolution.  This is bundled into a natural transformation by `secondEdge`. -/
+/-- The morphism `Rⁿ(P ⋙ Q)(X) ⟶ Q(RⁿP(X))`, given by the chosen injective resolution of `X`. -/
 def secondEdgeApp (n : ℕ) (X : A) :
     ((P ⋙ Q).rightDerived n).obj X ⟶ Q.obj ((P.rightDerived n).obj X) :=
   (RightDerivedEdge.isoRightDerivedObjComp P Q (injectiveResolution X) n).hom ≫
@@ -344,9 +286,7 @@ def secondEdgeApp (n : ℕ) (X : A) :
     Q.map ((injectiveResolution X).isoRightDerivedObj P n).inv
 
 omit [HasInjectiveResolutions B] [P.PreservesInjectiveObjects] in
-/-- **Any injective resolution computes the component of the co-edge morphism.**  The comparison
-between two resolutions is used on both ends simultaneously, so no homotopy uniqueness statement
-is needed. -/
+/-- The morphism `secondEdgeApp` in terms of an injective resolution of `X`. -/
 @[reassoc]
 theorem isoRightDerivedObjComp_inv_comp_secondEdgeApp (n : ℕ) {X : A}
     (I : InjectiveResolution X) :
@@ -371,10 +311,8 @@ theorem isoRightDerivedObjComp_inv_comp_secondEdgeApp (n : ℕ) {X : A}
     homologyFunctorToMapHomology_naturality_assoc]
   exact congrArg _ (RightDerivedEdge.map_comp_eq_map Q _ _ _ hP.symm)
 
-/-- **The co-edge morphism of a composite of right derived functors.**  For additive functors
-`P : A ⥤ B` and `Q : B ⥤ D` with `P` preserving injective objects and `Q` left exact, this is the
-natural transformation `Rⁿ (Q ∘ P) ⟶ Q ∘ Rⁿ P`.  It is the edge morphism
-`H^n ⟶ E₂^{0,n}` of the Grothendieck spectral sequence of `(P, Q)`. -/
+/-- The natural transformation `Rⁿ(P ⋙ Q) ⟶ RⁿP ⋙ Q`, for `P` that preserves injective objects and
+`Q` left exact. It is the edge morphism `Hⁿ ⟶ E₂^{0,n}` of the Grothendieck spectral sequence. -/
 def secondEdge (n : ℕ) : (P ⋙ Q).rightDerived n ⟶ P.rightDerived n ⋙ Q where
   app X := secondEdgeApp P Q n X
   naturality X Y g := by
@@ -403,9 +341,7 @@ def secondEdge (n : ℕ) : (P ⋙ Q).rightDerived n ⟶ P.rightDerived n ⋙ Q w
     exact congrArg _ (RightDerivedEdge.map_comp_eq_map_comp Q _ _ _ _ hP'.symm)
 
 omit [HasInjectiveResolutions B] [P.PreservesInjectiveObjects] in
-/-- **Any injective resolution computes the co-edge morphism**, in the form consumers use: the
-projection onto homology of `Q` applied to `P` applied to the resolution, read through the two
-comparison isomorphisms, is `Q` applied to the projection onto the higher derived functor. -/
+/-- The morphism `secondEdge` on the cycles of an injective resolution of `X`. -/
 theorem secondEdge_app_eq (n : ℕ) {X : A} (I : InjectiveResolution X) :
     mapCycles Q ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex) n ≫
       ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).obj
@@ -420,10 +356,7 @@ theorem secondEdge_app_eq (n : ℕ) {X : A} (I : InjectiveResolution X) :
   rw [isoRightDerivedObjComp_inv_comp_secondEdgeApp P Q n I]
   exact comp_comp_comp_eq _ _ _ _ _ h
 
-/-- **The two edge morphisms compose to zero in every positive degree.**  Both are characterised
-at the same injective resolution `I` of `X`, so the composite is `Q` applied to the map
-`Hⁿ⁺¹(J) ⟶ Hⁿ⁺¹(P I)` induced by the comparison `J ⟶ P I`, and `Hⁿ⁺¹(J)` vanishes because `J` is a
-resolution. -/
+/-- The composite `Rⁿ⁺¹Q(P(Z)) ⟶ Rⁿ⁺¹(P ⋙ Q)(Z) ⟶ Q(Rⁿ⁺¹P(Z))` is zero. -/
 theorem edge_comp_secondEdge (n : ℕ) (Z : A) :
     (RightDerivedEdge.edge P Q (n + 1)).app Z ≫ (secondEdge P Q (n + 1)).app Z = 0 := by
   rw [edge_app_eq_chosen]
@@ -436,92 +369,74 @@ end CoEdge
 
 section EdgeMono
 
-omit [Abelian B] [Abelian D] in
-/-- A monomorphism between two isomorphisms is a monomorphism. -/
-theorem mono_sandwich {W X' Y' Z' : D} (a : W ≅ X') (b : X' ⟶ Y') (c : Z' ≅ Y')
-    (hb : Mono b) : Mono (a.hom ≫ b ≫ c.inv) := by
-  have := hb
-  infer_instance
-
 variable [HasInjectiveResolutions A] (P : A ⥤ B) [P.Additive] [PreservesFiniteLimits P]
   {X : A} (I : InjectiveResolution X) (J : InjectiveResolution (P.obj X))
 
 omit [HasInjectiveResolutions A] [PreservesFiniteLimits P] in
-/-- The augmentation of an injective resolution, out of the resolved object rather than out of the
-degree-zero term of the single complex.  The two sources are only definitionally equal, and naming
-the morphism at the object is what lets `P` applied to one augmentation be composed with
-another. -/
+/-- The augmentation `Z ⟶ K⁰` of an injective resolution `K` of `Z`. -/
 def augOf {Z : B} (K : InjectiveResolution Z) : Z ⟶ K.cocomplex.X 0 := K.ι.f 0
 
 omit [HasInjectiveResolutions A] [PreservesFiniteLimits P] in
-/-- The augmentation is killed by the first differential. -/
+/-- The composite of the augmentation and the differential is zero. -/
 @[reassoc]
 theorem augOf_comp_d {Z : B} (K : InjectiveResolution Z) :
     augOf K ≫ K.cocomplex.d 0 1 = 0 :=
   K.ι_f_zero_comp_complex_d
 
 omit [HasInjectiveResolutions A] [PreservesFiniteLimits P] in
-/-- `CategoryTheory.InjectiveResolution.exact₀` in the spelling of `augOf`. -/
+/-- The sequence `Z ⟶ K⁰ ⟶ K¹` is exact. -/
 theorem exact_augOf {Z : B} (K : InjectiveResolution Z) :
     (ShortComplex.mk (augOf K) (K.cocomplex.d 0 1) (augOf_comp_d K)).Exact :=
   K.exact₀
 
-/-- `P` applied to the augmentation of an injective resolution, out of `P X`. -/
+/-- The morphism `P(X) ⟶ P(I⁰)` for an injective resolution `I` of `X`. -/
 def mapAug : P.obj X ⟶ ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).X 0 :=
   P.map (I.ι.f 0)
 
 omit [HasInjectiveResolutions A] [PreservesFiniteLimits P] in
-/-- `P` applied to the augmentation is killed by the first differential. -/
+/-- The composite `P(X) ⟶ P(I⁰) ⟶ P(I¹)` is zero. -/
 @[reassoc]
 theorem mapAug_comp_d :
     mapAug P I ≫ ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).d 0 1 = 0 :=
   RightDerivedEdge.map_ι_f_zero_comp_d P I
 
-/-- The augmentation of `P` applied to an injective resolution is a monomorphism, because a left
-exact `P` preserves the kernel fork exhibiting `X` inside `I⁰`. -/
+/-- If `P` is left exact, then `P(X) ⟶ P(I⁰)` is a monomorphism. -/
 instance mono_mapAug : Mono (mapAug P I) :=
   mono_of_isLimit_fork (KernelFork.mapIsLimit _ I.isLimitKernelFork P)
 
 omit [HasInjectiveResolutions A] in
-/-- **`P` applied to an injective resolution stays exact in degree zero** when `P` is left exact:
-`0 ⟶ P X ⟶ (P I)⁰ ⟶ (P I)¹` is exact.  This is the only place left exactness of `P` enters; in
-positive degrees `P I` is of course no longer exact, and that failure is what the spectral
-sequence measures. -/
+/-- If `P` is left exact, then `P(X) ⟶ P(I⁰) ⟶ P(I¹)` is exact. -/
 theorem exact_mapAug :
     (ShortComplex.mk (mapAug P I)
         (((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).d 0 1)
         (mapAug_comp_d P I)).Exact :=
   ShortComplex.exact_of_f_is_kernel _ (KernelFork.mapIsLimit _ I.isLimitKernelFork P)
 
-/-- The degree-zero component of the partial retraction of a comparison `J ⟶ P I`: `J⁰` is
-injective and `P X ⟶ (P I)⁰` is a monomorphism, so the augmentation of `J` extends over it. -/
+/-- An extension `P(I⁰) ⟶ J⁰` of the augmentation of an injective resolution `J` of `P(X)`. -/
 def retractionZero :
     ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).X 0 ⟶ J.cocomplex.X 0 :=
   Injective.factorThru (augOf J) (mapAug P I)
 
 omit [HasInjectiveResolutions A] in
-/-- The degree-zero retraction extends the augmentation. -/
+/-- The morphism `retractionZero` extends the augmentation. -/
 @[reassoc]
 theorem mapAug_comp_retractionZero : mapAug P I ≫ retractionZero P I J = augOf J :=
   Injective.comp_factorThru _ _
 
 omit [HasInjectiveResolutions A] in
-/-- The side condition defining `retractionOne`. -/
+/-- The composite `P(X) ⟶ P(I⁰) ⟶ J⁰ ⟶ J¹` is zero. -/
 theorem mapAug_comp_retractionZero_comp_d :
     mapAug P I ≫ retractionZero P I J ≫ J.cocomplex.d 0 1 = 0 := by
   rw [mapAug_comp_retractionZero_assoc, augOf_comp_d]
 
-/-- The degree-one component of the partial retraction: `retractionZero` followed by the
-differential of `J` kills `P X`, so by exactness of `0 ⟶ P X ⟶ (P I)⁰ ⟶ (P I)¹` and injectivity
-of `J¹` it factors through `(P I)¹`.  It cannot be pushed to degree two, since `P I` is not exact
-there — which is why only the first edge map is handled this way. -/
+/-- A morphism `P(I¹) ⟶ J¹` that is compatible with `retractionZero`. -/
 def retractionOne :
     ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).X 1 ⟶ J.cocomplex.X 1 :=
   (exact_mapAug P I).descToInjective (retractionZero P I J ≫ J.cocomplex.d 0 1)
     (mapAug_comp_retractionZero_comp_d P I J)
 
 omit [HasInjectiveResolutions A] in
-/-- The partial retraction is a morphism of complexes in degrees zero and one. -/
+/-- The morphisms `retractionZero` and `retractionOne` commute with the differentials. -/
 @[reassoc]
 theorem d_comp_retractionOne :
     ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).d 0 1 ≫
@@ -533,28 +448,34 @@ variable (φ : J.cocomplex ⟶ (P.mapHomologicalComplex (ComplexShape.up ℕ)).o
 
 omit [HasInjectiveResolutions A] in
 include hφ in
-/-- The side condition defining `homotopyZero`. -/
+/-- The morphisms `retractionZero ≫ φ⁰` and `𝟙` agree on the augmentation. -/
+theorem mapAug_comp_retractionZero_comp_comparison_sub :
+    mapAug P I ≫ (retractionZero P I J ≫ φ.f 0 - 𝟙 _) = 0 := by
+  rw [Preadditive.comp_sub, Category.comp_id, ← Category.assoc,
+    mapAug_comp_retractionZero, hφ, sub_self]
+
+omit [HasInjectiveResolutions A] in
+include hφ in
+/-- The morphisms `φ⁰ ≫ retractionZero` and `𝟙` agree on the augmentation. -/
 theorem augOf_comp_comparison_comp_retractionZero_sub :
     augOf J ≫ (φ.f 0 ≫ retractionZero P I J - 𝟙 _) = 0 := by
   rw [Preadditive.comp_sub, Category.comp_id, ← Category.assoc, hφ,
     mapAug_comp_retractionZero, sub_self]
 
-/-- The degree-zero component of the homotopy from `φ ∘ retraction` to the identity: the
-difference `φ⁰ ∘ retractionZero - 𝟙` vanishes on the augmentation of `J`, so by exactness of
-`0 ⟶ P X ⟶ J⁰ ⟶ J¹` and injectivity of `J⁰` it factors through `J¹`. -/
+/-- A morphism `J¹ ⟶ J⁰` that is a homotopy from `φ ≫ retraction` to the identity in degree zero. -/
 def homotopyZero : J.cocomplex.X 1 ⟶ J.cocomplex.X 0 :=
   (exact_augOf J).descToInjective (φ.f 0 ≫ retractionZero P I J - 𝟙 _)
     (augOf_comp_comparison_comp_retractionZero_sub P I J φ hφ)
 
 omit [HasInjectiveResolutions A] in
-/-- The defining property of `homotopyZero`. -/
+/-- The definition of `homotopyZero`. -/
 @[reassoc]
 theorem d_comp_homotopyZero :
     J.cocomplex.d 0 1 ≫ homotopyZero P I J φ hφ = φ.f 0 ≫ retractionZero P I J - 𝟙 _ :=
   (exact_augOf J).comp_descToInjective _ _
 
 omit [HasInjectiveResolutions A] in
-/-- The side condition defining `homotopyOne`. -/
+/-- The morphism `φ¹ ≫ retractionOne - 𝟙 - homotopyZero ≫ d` is zero on the boundaries. -/
 theorem d_comp_comparison_comp_retractionOne_sub :
     J.cocomplex.d 0 1 ≫ (φ.f 1 ≫ retractionOne P I J - 𝟙 _ -
         homotopyZero P I J φ hφ ≫ J.cocomplex.d 0 1) = 0 := by
@@ -563,14 +484,14 @@ theorem d_comp_comparison_comp_retractionOne_sub :
     Preadditive.sub_comp, Category.id_comp]
   abel
 
-/-- The degree-one component of the homotopy from `φ ∘ retraction` to the identity. -/
+/-- A morphism `J² ⟶ J¹` that is a homotopy from `φ ≫ retraction` to the identity in degree one. -/
 def homotopyOne : J.cocomplex.X 2 ⟶ J.cocomplex.X 1 :=
   (J.exact_succ 0).descToInjective
     (φ.f 1 ≫ retractionOne P I J - 𝟙 _ - homotopyZero P I J φ hφ ≫ J.cocomplex.d 0 1)
     (d_comp_comparison_comp_retractionOne_sub P I J φ hφ)
 
 omit [HasInjectiveResolutions A] in
-/-- The defining property of `homotopyOne`. -/
+/-- The definition of `homotopyOne`. -/
 @[reassoc]
 theorem d_comp_homotopyOne :
     J.cocomplex.d 1 2 ≫ homotopyOne P I J φ hφ =
@@ -579,9 +500,7 @@ theorem d_comp_homotopyOne :
   (J.exact_succ 0).comp_descToInjective _ _
 
 omit [HasInjectiveResolutions A] in
-/-- **In degree one the comparison of resolutions is split by the partial retraction, up to
-homotopy.**  This identity between endomorphisms of `J¹` is the whole content of the injectivity
-of the edge morphism, and an additive `Q` carries it over verbatim. -/
+/-- The morphism `φ¹ ≫ retractionOne` is the identity up to the homotopy. -/
 theorem comparison_comp_retractionOne :
     φ.f 1 ≫ retractionOne P I J =
       𝟙 _ + J.cocomplex.d 1 2 ≫ homotopyOne P I J φ hφ +
@@ -591,11 +510,8 @@ theorem comparison_comp_retractionOne :
 
 omit [HasInjectiveResolutions A] in
 include hφ in
-/-- **The map induced on first homology by the comparison of resolutions is a monomorphism.**  By
-`HomologicalComplex.mono_homologyMap_iff_up_to_refinements` it suffices, for a cycle
-`x₂ : T ⟶ Q J¹` whose image in `Q (P I)¹` is the boundary of some `y₁ : T ⟶ Q (P I)⁰`, to exhibit
-`x₂` as a boundary after an epimorphism; the partial retraction and the homotopy give the witness
-outright, so the epimorphism may be taken to be the identity. -/
+/-- Let `P` be left exact, let `I` and `J` be injective resolutions of `X` and `P(X)`, and let
+`φ : J ⟶ P(I)` be compatible with the augmentations. Then `H¹(Q(φ))` is a monomorphism. -/
 theorem mono_homologyMap_map_one (Q : B ⥤ D) [Q.Additive] :
     Mono (HomologicalComplex.homologyMap
       ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map φ) 1) := by
@@ -623,17 +539,15 @@ theorem mono_homologyMap_map_one (Q : B ⥤ D) [Q.Additive] :
   rw [hvanish, hid]
   abel
 
-/-- **The first edge morphism is a monomorphism in degree one** when `P` is left exact: for
-`P = f_*` and `Q = Γ(Y, -)` this is the injectivity of `H¹(Y, f_* F) ⟶ H¹(X, F)`. -/
+/-- If `P` is left exact, then `R¹Q(P(Z)) ⟶ R¹(P ⋙ Q)(Z)` is a monomorphism. -/
 theorem mono_edge_app_one [HasInjectiveResolutions B] [P.PreservesInjectiveObjects]
     (Q : B ⥤ D) [Q.Additive] (Z : A) :
     Mono ((RightDerivedEdge.edge P Q 1).app Z) := by
   rw [edge_app_eq_chosen]
-  exact mono_sandwich ((injectiveResolution (P.obj Z)).isoRightDerivedObj Q 1) _
-    ((injectiveResolution Z).isoRightDerivedObj (P ⋙ Q) 1)
-    (mono_homologyMap_map_one P (injectiveResolution Z) (injectiveResolution (P.obj Z))
-      (RightDerivedEdge.resolutionComparison P Z)
-      (RightDerivedEdge.ι_f_zero_comp_resolutionComparison P Z) Q)
+  have h : Mono ((injectiveResolution Z).isoRightDerivedObj (P ⋙ Q) 1).inv := inferInstance
+  exact mono_comp' inferInstance (mono_comp' (mono_homologyMap_map_one P (injectiveResolution Z)
+    (injectiveResolution (P.obj Z)) (RightDerivedEdge.resolutionComparison P Z)
+    (RightDerivedEdge.ι_f_zero_comp_resolutionComparison P Z) Q) h)
 
 end EdgeMono
 

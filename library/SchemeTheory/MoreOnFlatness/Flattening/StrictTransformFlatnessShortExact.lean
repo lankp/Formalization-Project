@@ -2,82 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformFlatnessShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
-public import Preliminaries.SheavesOfModules.Exactness
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import SchemeTheory.AlgebraicAndFormalGeometry.Completion.AdicQuotientSystem
 public import SchemeTheory.Divisors.AssociatedPoints.Depth
-public import SchemeTheory.Divisors.Transform.AffinePushforward
+public import SchemeTheory.Divisors.Meromorphic.SectionTransport
 public import SchemeTheory.Divisors.Transform.ShortExact
+public import SchemeTheory.LocalCohomology.LowDegree
+public import SchemeTheory.LocalCohomology.UniformCohomologyBound
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessTransport
 public import SchemeTheory.MorphismsOfSchemes.Flat.AffinePushforward
-public import SchemeTheory.MorphismsOfSchemes.Flat.IsoTransport
+public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
 
 /-!
-# Two steps of the Raynaud–Gruson induction: short exactness and affine pushforward
-
-The dévissage step of [Stacks, Tag 0815] presents the module `ℱ` being flattened as the middle
-term of a short exact sequence whose outer terms are already handled, and as the direct image of
-a module along a finite — in particular affine — morphism. This module records the two
-transfers of flatness of the strict transform that those presentations call for.
-
-**Short exactness.** [Stacks, Tag 080W]
-(`AlgebraicGeometry.strictTransformSheaf_shortExact`) says that a short exact sequence of
-quasi-coherent modules which stays short exact after every base change of the base has short
-exact strict transforms. Flatness over a base is a stalkwise condition and satisfies two out of
-three ([Stacks, Tag 00HM], `_root_.flat_of_flat_of_flat`), so flatness of the strict
-transforms of the two outer terms gives it for the middle one:
-`AlgebraicGeometry.isFlatOver_strictTransformSheaf_middle_of_shortExact`. In the application the
-first term is already flat over `S` itself, where
-`AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_isFlatOver` supplies the hypothesis.
-
-**Affine pushforward.** [Stacks, Tag 080G]
-(`AlgebraicGeometry.strictTransformSheafPushforwardIso`) identifies the direct image of the
-strict transform of `ℱ` along the base change of an affine `g : X ⟶ Y` with the strict transform
-of `g_* ℱ`; [Stacks, Tag 0FLM] (`AlgebraicGeometry.isFlatOver_pushforward_iff`) says a
-quasi-coherent module on the source of an affine morphism is flat over a base exactly when its
-direct image is. Together the two flattening questions — for `ℱ` over `Y ×_S S'` through
-`X ⟶ Y ⟶ S`, and for `g_* ℱ` over `Y ×_S S'` — are the same question:
-`AlgebraicGeometry.isFlatOver_strictTransformSheaf_iff_pushforward`. This is what lets the
-induction replace the module on the closed subscheme `Z` of a dévissage by its direct image on
-the smooth scheme `Y`.
+# Flatness of strict transforms in short exact sequences and under direct images
 
 ## Main definitions
 
-* `AlgebraicGeometry.schemeStalkMap`: the map on stalks induced by a morphism of modules.
-* `AlgebraicGeometry.baseStalkLinearMap`: the same map, read as linear over the local ring of the
-  base, which is the ring flatness over the base is measured over.
+* `AlgebraicGeometry.schemeStalkMap`: the map of stalks of a homomorphism of modules.
+* `AlgebraicGeometry.baseStalkLinearMap`: the same map, as a linear map over the local ring of the
+  base.
 
 ## Main results
 
-* `AlgebraicGeometry.shortExact_schemeStalkMaps`: a short exact sequence of modules on a scheme
-  is short exact on stalks ([Stacks, Tag 01AG]).
-* `AlgebraicGeometry.isFlatOverAt_middle_of_shortExact`: **two out of three for flatness over the
-  base**, at a point.
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_middle_of_shortExact`: **flatness of the
-  strict transform of the middle term of a universally short exact sequence.**
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_iff_pushforward`: **flatness of the strict
-  transform is unchanged by direct image along an affine morphism.**
-
-## Implementation notes
-
-The stalk of a module on a scheme is a module over the local ring of the scheme, and a morphism
-of modules induces a linear map of stalks over it: that is
-`AlgebraicGeometry.schemeStalkLinearMap`. Flatness over the base reads the stalk instead as a
-module over the local ring of the *base*, through the stalk map of the structure morphism, so
-`AlgebraicGeometry.baseStalkLinearMap` repackages the stalk map as a linear map over that ring:
-the `Module.compHom` scalar multiplication is by definition the one along the stalk map, so
-linearity over the base is the `X`-linearity of `AlgebraicGeometry.schemeStalkLinearMap` read at
-the image scalar. Restricting scalars would say the same thing, but it needs the
-`LinearMap.CompatibleSMul` instance, which is not found against the module structure that
-`AlgebraicGeometry.schemeStalkLinearMap` carries inside its own type.
-
-The comparison morphism of the affine-pushforward statement is the canonical
-`pullback.lift` from `X ×_S S'` to `Y ×_S S'`, which is the base change of `g` and so is affine;
-that it is a pullback square is checked by `CategoryTheory.IsPullback.of_bot` against the
-pullback square of `f` and the blowup.
+* `AlgebraicGeometry.shortExact_schemeStalkMaps`: a short exact sequence of modules is short exact
+  on the stalks.
+* `AlgebraicGeometry.isFlatOverAt_middle_of_shortExact`: in a short exact sequence with outer terms
+  flat over `S` at `x`, the middle term is flat over `S` at `x`.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_middle_of_shortExact`: let a sequence stay
+  short exact after every base change, with first term flat over `S`. If the strict transform of the
+  last term is flat, then so is that of the middle term.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_iff_pushforward`: for an affine morphism `g`,
+  the strict transform of `F` is flat if and only if that of `g_* F` is.
 
 ## References
 
@@ -97,17 +56,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Two out of three for flatness over the base -/
-
-/-- The map on stalks induced by a morphism of modules on a scheme, as a morphism of abelian
-groups. It is the underlying function of `AlgebraicGeometry.schemeStalkLinearMap`. -/
+/-- The map of stalks of a homomorphism of modules, as a homomorphism of abelian groups. -/
 def schemeStalkMap {X : Scheme.{u}} {F G : X.Modules} (α : F ⟶ G) (x : X) :
     F.presheaf.stalk x ⟶ G.presheaf.stalk x :=
   (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map α.mapPresheaf
 
-/-- **A short exact sequence of modules on a scheme is short exact on stalks**, [Stacks, Tag
-01AG]. The stalk functor to abelian groups is additive, and it carries exact short complexes to
-exact ones; an additive functor with that property preserves short exactness. -/
+/-- A short exact sequence of modules is short exact on the stalks [Stacks, Tag 01AG]. -/
 theorem shortExact_schemeStalkMaps {X : Scheme.{u}} (C : ShortComplex X.Modules)
     (hC : C.ShortExact) (x : X) :
     Function.Injective (schemeStalkMap C.f x) ∧
@@ -127,10 +81,8 @@ theorem shortExact_schemeStalkMaps {X : Scheme.{u}} (C : ShortComplex X.Modules)
     (ShortComplex.ab_exact_iff_function_exact _).mp hCA.exact,
     (AddCommGrpCat.epi_iff_surjective _).mp hCA.epi_g⟩
 
-/-- **The stalk map of a morphism of modules, as a linear map over the local ring of the base.**
-The stalk is a module over the local ring of `S` through the stalk map of `f`
-(`Module.compHom`), and the stalk map of `α` is linear over the local ring of `X`, hence over
-that of `S`. -/
+/-- The map of stalks of a homomorphism of modules, as a linear map over the local ring of the base.
+-/
 def baseStalkLinearMap {X S : Scheme.{u}} (f : X ⟶ S) {F G : X.Modules} (α : F ⟶ G) (x : X) :
     letI : Module (S.presheaf.stalk (f x)) (F.presheaf.stalk x) :=
       Module.compHom _ (f.stalkMap x).hom
@@ -144,13 +96,11 @@ def baseStalkLinearMap {X S : Scheme.{u}} (f : X ⟶ S) {F G : X.Modules} (α : 
   exact
     { toFun := schemeStalkMap α x
       map_add' := (schemeStalkMap α x).hom.map_add
-      map_smul' := fun r m ↦ (schemeStalkLinearMap α x).map_smul ((f.stalkMap x).hom r) m }
+      map_smul' := fun r m ↦
+        (stalkLinearMap F G α x).map_smul ((f.stalkMap x).hom r) m }
 
-/-- **Two out of three for flatness over the base.** If the two outer terms of a short exact
-sequence of modules on `X` are flat over `S` at `x`, so is the middle term: flatness over the
-base is flatness of the stalk as a module over the local ring of `S`, the sequence of stalks is
-short exact by [Stacks, Tag 01AG], and [Stacks, Tag 00HM] is two out of three for flatness of
-modules. -/
+/-- Let the outer terms of a short exact sequence of modules on `X` be flat over `S` at `x`.  Then
+the middle term is flat over `S` at `x`. -/
 theorem isFlatOverAt_middle_of_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     (C : ShortComplex X.Modules) (hC : C.ShortExact) (x : X)
     (h₁ : IsFlatOverAt f.toLRSHom.toShHom C.X₁ x)
@@ -169,15 +119,9 @@ theorem isFlatOverAt_middle_of_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
   exact _root_.flat_of_flat_of_flat (baseStalkLinearMap f C.f x) (baseStalkLinearMap f C.g x)
     hi he hs
 
-/-! ### The strict transform of the middle term -/
-
-/-- **The strict transform of the middle term of a universally short exact sequence is flat over
-the blowup** as soon as the first term is flat over the base and the strict transform of the
-third is flat over the blowup.
-
-[Stacks, Tag 080W] gives the short exact sequence of strict transforms, and
-`AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_isFlatOver` turns flatness of `C.X₁` over
-`S` into flatness of its strict transform; two out of three finishes. -/
+/-- Let `C` be a sequence of quasi-coherent modules on `X` that is short exact after every base
+change of `S`, and let its first term be flat over `S`.  If the strict transform of the last term is
+flat over the blowup, then so is that of the middle term. -/
 theorem isFlatOver_strictTransformSheaf_middle_of_shortExact {X S : Scheme.{u}} (f : X ⟶ S)
     (I : S.IdealSheafData) (C : ShortComplex X.Modules)
     [C.X₁.IsQuasicoherent] [C.X₂.IsQuasicoherent] [C.X₃.IsQuasicoherent]
@@ -192,16 +136,8 @@ theorem isFlatOver_strictTransformSheaf_middle_of_shortExact {X S : Scheme.{u}} 
   exact fun x ↦ isFlatOverAt_middle_of_shortExact _ (ShortComplex.mk a b w) hE x
     (isFlatOver_strictTransformSheaf_of_isFlatOver f I C.X₁ h₁ x) (h₃ x)
 
-/-! ### The strict transform of a direct image -/
-
-/-- **Flatness of the strict transform is unchanged by direct image along an affine morphism.**
-For `g : X ⟶ Y` affine and `f : Y ⟶ S`, the strict transform of a quasi-coherent `ℱ` on `X` is
-flat over the blowup of `S` exactly when the strict transform of `g_* ℱ` is.
-
-The two are identified by [Stacks, Tag 080G]
-(`AlgebraicGeometry.strictTransformSheafPushforwardIso`) across the direct image along the base
-change `g'` of `g`, which is affine because it is a base change of `g`, so [Stacks, Tag 0FLM]
-(`AlgebraicGeometry.isFlatOver_pushforward_iff`) applies to it. -/
+/-- Let `g : X ⟶ Y` be affine and `f : Y ⟶ S`.  The strict transform of a quasi-coherent module `F`
+on `X` is flat over the blowup of `S` if and only if that of `g_* F` is. -/
 theorem isFlatOver_strictTransformSheaf_iff_pushforward {X Y S : Scheme.{u}} (g : X ⟶ Y)
     (f : Y ⟶ S) [IsAffineHom g] (I : S.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent] :
     IsFlatOver (pullback.snd (g ≫ f) (blowUpToBase I)).toLRSHom.toShHom
@@ -227,5 +163,3 @@ theorem isFlatOver_strictTransformSheaf_iff_pushforward {X Y S : Scheme.{u}} (g 
     (strictTransformSheafPushforwardIso g f I F))
 
 end AlgebraicGeometry
-
-end

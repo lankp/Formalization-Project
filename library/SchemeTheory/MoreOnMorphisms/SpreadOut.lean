@@ -2,117 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyIntegral/SpreadOut.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.Chevalley
-public import SchemeTheory.MoreOnFlatness.Flat.ProjectiveOfIntegralFibres
 public import SchemeTheory.MoreOnMorphisms.GenericFibre
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Spreading out a bad generic fibre, and Stacks 05FT from the good halves alone
+# Generic fibres that are not geometrically reduced
 
-`SchemeTheory.MoreOnMorphisms.IrreducibleLocus` reduces Stacks 05FT to one
-statement about a single generic fibre: over a Noetherian domain `D` with a finite type algebra
-`T`, some nonempty basic open of `Spec D` either lies in or misses
-`Algebra.geometricallyIntegralFibreLocus D T`. Which of the two alternatives can hold is decided
-by the generic point `(0)`, which belongs to every nonempty basic open: if `(0)` lies in the
-locus only the inclusion is possible, and if it does not, only the disjointness.
-
-**This file proves the second alternative**, for the geometrically integral fibre locus and for
-the geometrically reduced fibre locus alike. If the generic fibre fails to be geometrically
-integral (respectively geometrically reduced) then some nonempty basic open of `Spec D` misses the
-locus entirely. For the reduced locus this is the affine case of Stacks 0577 at the generic point.
-What remains of Stacks 05FT is therefore the *good* halves: if the generic fibre is geometrically
-reduced, respectively geometrically irreducible, so are the fibres over a nonempty basic open,
-which are the affine cases of Stacks 0578 and Stacks 055A at the generic point. Those two, and
-nothing else, are the hypotheses of
-`Algebra.projective_of_geometricallyIntegral_fibres_of_good_halves`.
-
-**The argument.** A failure of geometric integrality of the generic fibre is a field `K` with
-`D → K` injective and two nonzero elements of `T ⊗[D] K` with product zero (or the degenerate
-failure that `T ⊗[D] K` is the zero ring); a failure of geometric reducedness is a nonzero
-nilpotent element of `T ⊗[D] K`. Finitely many elements of `T ⊗[D] K` involve only finitely many
-elements of `K`, so they come from `E ⊗[D] T` for a finite type `D`-subalgebra `E ⊆ K`; enlarging
-`E` by the inverse of one element of `D` makes `E ⊗[D] T` a free `E`-module, by generic freeness
-over `D` (Stacks 051Z, `Module.Free.exists_ne_zero_of_isReduced`) and base change. Freeness is
-what makes the failure spread: it makes `E ⊗[D] T → K ⊗[D] T` injective, so the relations hold
-already in `E ⊗[D] T`, and it provides coordinate functionals which keep the witnesses nonzero in
-the fibre `κ(q) ⊗[E] (E ⊗[D] T) = T ⊗[D] κ(q)` for every prime `q` of `E` in a suitable basic
-open, so that fibre fails the property too. Finally Chevalley's theorem makes the image in
-`Spec D` of that basic open of `Spec E` constructible; it contains the generic point, hence a
-nonempty basic open of `Spec D`, every prime of which is the contraction of a prime of `E` with a
-bad fibre.
-
-Note that `T` is not assumed flat and the primes of `E` are not assumed to lie over the generic
-point of `D`: the whole argument runs over `Spec E`, and the only thing asked of
-`Spec E → Spec D` is Chevalley's theorem.
+Let `D` be a Noetherian domain and `T` a `D`-algebra of finite type.
 
 ## Main definitions
 
-* `Algebra.subalgebraTensorMap`: the map `E ⊗[D] T → K ⊗[D] T` induced by a `D`-subalgebra
-  `E ⊆ K`.
+* `Algebra.subalgebraTensorMap`: the map `E ⊗[D] T → K ⊗[D] T` for a subalgebra `E` of `K`.
 
 ## Main results
 
-* `PrimeSpectrum.exists_ne_zero_basicOpen_subset_of_isConstructible`: a constructible subset of
-  the spectrum of a domain containing the generic point contains a nonempty basic open.
-* `Algebra.subalgebraTensorMap_injective`: if `E ⊗[D] T` is free over `E` then
-  `E ⊗[D] T → K ⊗[D] T` is injective.
-* `Algebra.exists_subalgebra_finiteType_free`: **the auxiliary algebra.** Any finite subset of a
-  field `K` over `D` lies in a finite type `D`-subalgebra `E ⊆ K` for which `E ⊗[D] T` is a free
-  `E`-module.
-* `Algebra.exists_ne_zero_disjoint_of_forall_not_mem_comap`: the Chevalley step — a set of primes
-  of `D` avoided by the contractions of a nonempty basic open of `Spec E` is disjoint from a
-  nonempty basic open of `Spec D`.
-* `Algebra.exists_ne_zero_disjoint_geometricallyReducedFibreLocus`: **the affine case of Stacks
-  0577 at the generic point**, the same statement for the geometrically reduced fibre locus.
-* `Algebra.isConstructible_geometricallyReducedFibreLocus_of_goodGeneric`: the affine case of
-  Stacks 0579 granted only the good half of Stacks 0577.
-
-## Implementation notes
-
-The auxiliary algebra `E` is realized as a `Subalgebra D K` rather than as an abstract finite type
-`D`-algebra with a map to `K`: then `E → K` is `Subalgebra.val`, which is injective by
-construction and needs no hypothesis, and `Algebra D ↥E` and `IsScalarTower D ↥E K` are
-instances. The single localization that the argument needs, the inversion of the element `g` of
-`D` produced by generic freeness, is accordingly performed inside `K`, by adjoining
-`(algebraMap D K g)⁻¹` to `E`; the `Localization.Away g`-algebra structure on `↥E` that transports
-freeness is then obtained from `IsLocalization.Away.lift`.
-
-Generic freeness is applied over `D` and not over `E`, with the resulting localization absorbed
-into the choice of `E`; this is possible because freeness of `E ⊗[D] T` over `E` for `E` a
-`D_g`-algebra follows from freeness of `D_g ⊗[D] T` over `D_g` by base change, and it is what
-keeps the number of localizations at one.
-
-The degenerate failure — `T ⊗[D] K` the zero ring — is carried along as the left alternative of
-the witness disjunction, and is where the argument needs no witnesses at all: freeness makes
-`E ⊗[D] T` the zero ring too, so *every* fibre of `E` is the zero ring and any nonzero element of
-`E` serves. It does not arise for the reduced locus, the zero ring being reduced.
-
-Nothing here carries a `@[stacks 05FT]` or `@[stacks 0577]` attribute. The statements proved are
-the affine, Noetherian case of one half of Stacks 0577 and of its analogue for geometric
-integrality, and Stacks 05FT conditional on the other halves.
-
-The remaining good halves have since been supplied — the irreducible one in
-`SchemeTheory.MoreOnMorphisms.Flat.GeometricallyIrreducibleFibreLocus`, the reduced one in
-`SchemeTheory.MoreOnMorphisms.ReducedFibreFromSmoothLocus` — so the conditional
-statements below are all discharged downstream, and Stacks 05FT is proved and tagged there as
-`Algebra.projective_of_geometricallyIntegral_fibres`. They are kept in conditional form because
-they are what the discharging files import. Stacks 0577 is still untagged *here*, and for a
-reason unaffected by that: this file proves only the affine Noetherian case, whereas Stacks 0577
-is a statement about an arbitrary finite type morphism to an irreducible scheme, which is
-`AlgebraicGeometry.exists_open_forall_not_geometricallyReduced_fiber`.
+* `Algebra.exists_ne_zero_disjoint_geometricallyReducedFibreLocus`: if the generic fibre of `T` is
+  not geometrically reduced, then neither are the fibres over a nonempty basic open of `Spec D`.
+* `Algebra.exists_subalgebra_finiteType_free`: a finite subset of a field `K` containing `D` lies in
+  a subalgebra `E` of finite type such that `E ⊗[D] T` is free over `E`.
+* `PrimeSpectrum.exists_ne_zero_basicOpen_subset_of_isConstructible`: a constructible subset of the
+  spectrum of a domain that contains the generic point contains a nonempty basic open.
+* `Algebra.isConstructible_geometricallyReducedFibreLocus_of_goodGeneric`: the geometrically reduced
+  fibre locus is constructible if, over each Noetherian domain with geometrically reduced generic
+  fibre, it contains a nonempty basic open.
 
 ## References
 
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
 * [Stacks Project, Tag 0577](https://stacks.math.columbia.edu/tag/0577)
-* [Stacks Project, Tag 0578](https://stacks.math.columbia.edu/tag/0578)
 * [Stacks Project, Tag 0579](https://stacks.math.columbia.edu/tag/0579)
-* [Stacks Project, Tag 055A](https://stacks.math.columbia.edu/tag/055A)
 * [Stacks Project, Tag 051Z](https://stacks.math.columbia.edu/tag/051Z)
 -/
 
@@ -126,13 +48,8 @@ universe u
 
 namespace PrimeSpectrum
 
-/-- **A constructible set containing the generic point contains a nonempty basic open.** Let `R`
-be a domain and let `E ⊆ Spec R` be constructible with `(0) ∈ E`. Then `D(f) ⊆ E` for some
-nonzero `f : R`.
-
-Writing `E` as a finite union of pieces `V(g₁, …, gₙ) \ V(f)`, the generic point lies in one of
-them; there every `gᵢ` lies in `(0)`, hence is zero, so that piece is all of `D(f)`, and `f` does
-not lie in `(0)`, hence is nonzero. -/
+/-- Let `E` be a constructible subset of the spectrum of a domain that contains the generic point.
+Then `D(f) ⊆ E` for some `f ≠ 0`. -/
 theorem exists_ne_zero_basicOpen_subset_of_isConstructible {R : Type u} [CommRing R] [IsDomain R]
     {E : Set (PrimeSpectrum R)} (hE : IsConstructible E)
     (hbot : (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum R) ∈ E) :
@@ -140,7 +57,7 @@ theorem exists_ne_zero_basicOpen_subset_of_isConstructible {R : Type u} [CommRin
   obtain ⟨C, hC⟩ := exists_constructibleSetData_iff.mpr hE
   subst hC
   obtain ⟨c, hcC, hc1, hc2⟩ := Set.mem_iUnion₂.mp hbot
-  refine ⟨c.f, fun h0 => hc2 (by simp [h0]), fun p hp => Set.mem_biUnion hcC ⟨?_, ?_⟩⟩
+  refine ⟨c.f, fun h0 ↦ hc2 (by simp [h0]), fun p hp ↦ Set.mem_biUnion hcC ⟨?_, ?_⟩⟩
   · rw [mem_zeroLocus] at hc1 ⊢
     intro x hx
     have hx0 := hc1 hx
@@ -156,44 +73,35 @@ section Subalgebra
 
 variable (D T K : Type u) [CommRing D] [CommRing T] [Algebra D T] [CommRing K] [Algebra D K]
 
-/-- The map `↥E ⊗[D] T → K ⊗[D] T` induced by a `D`-subalgebra `E` of `K`. It exhibits the base
-change of `T` to `E` inside the base change of `T` to `K`. -/
+/-- The map `E ⊗[D] T → K ⊗[D] T` for a subalgebra `E` of `K`. -/
 noncomputable def subalgebraTensorMap (E : Subalgebra D K) : ↥E ⊗[D] T →ₐ[D] K ⊗[D] T :=
   TensorProduct.map E.val (AlgHom.id D T)
 
-/-- `subalgebraTensorMap` sends a pure tensor `e ⊗ₜ t` to `(e : K) ⊗ₜ t`. -/
+/-- The map `E ⊗[D] T → K ⊗[D] T` maps `e ⊗ t` to `e ⊗ t`. -/
 @[simp]
 theorem subalgebraTensorMap_tmul (E : Subalgebra D K) (e : ↥E) (t : T) :
     subalgebraTensorMap D T K E (e ⊗ₜ t) = (e : K) ⊗ₜ t := rfl
 
-/-- The structure map of a `D`-subalgebra of `K` is injective as soon as `D → K` is: it is a
-factor of `D → K`. -/
+/-- Let `E` be a subalgebra of `K`.  If `D → K` is injective, then so is `D → E`. -/
 theorem injective_algebraMap_subalgebra (hDK : Function.Injective (algebraMap D K))
-    (E : Subalgebra D K) : Function.Injective (algebraMap D ↥E) := fun x y hxy => by
+    (E : Subalgebra D K) : Function.Injective (algebraMap D ↥E) := fun x y hxy ↦ by
   refine hDK ?_
   rw [IsScalarTower.algebraMap_apply D ↥E K, IsScalarTower.algebraMap_apply D ↥E K, hxy]
 
-/-- **An element of `K ⊗[D] T` written as a sum of pure tensors whose left factors lie in a
-subalgebra `E` comes from `↥E ⊗[D] T`.** This is how a finite amount of data in `K ⊗[D] T` is
-pushed down to a finite type `D`-subalgebra of `K`. -/
+/-- Let `x = ∑ aᵢ ⊗ tᵢ` in `K ⊗[D] T` with all `aᵢ` in a subalgebra `E`.  Then `x` is in the image
+of `E ⊗[D] T`. -/
 theorem mem_range_subalgebraTensorMap {E : Subalgebra D K} {x : K ⊗[D] T}
     {s : Finset (K × T)} (hmem : ∀ i ∈ s, i.1 ∈ E) (hx : x = ∑ i ∈ s, i.1 ⊗ₜ i.2) :
     x ∈ Set.range (subalgebraTensorMap D T K E) := by
   have hrange : x ∈ LinearMap.range (subalgebraTensorMap D T K E).toLinearMap := by
     rw [hx]
-    refine Submodule.sum_mem _ fun i hi => ⟨(⟨i.1, hmem i hi⟩ : ↥E) ⊗ₜ i.2, ?_⟩
+    refine Submodule.sum_mem _ fun i hi ↦ ⟨(⟨i.1, hmem i hi⟩ : ↥E) ⊗ₜ i.2, ?_⟩
     simp
   obtain ⟨z, hz⟩ := hrange
   exact ⟨z, hz⟩
 
-/-- **A free base change injects into the base change to the ambient field.** If `K` is a field,
-`E ⊆ K` a `D`-subalgebra and `↥E ⊗[D] T` is free as an `↥E`-module, then
-`↥E ⊗[D] T → K ⊗[D] T` is injective.
-
-The map is the composite of `z ↦ 1 ⊗ₜ z : ↥E ⊗[D] T → K ⊗[↥E] (↥E ⊗[D] T)` with the cancellation
-isomorphism `K ⊗[↥E] (↥E ⊗[D] T) ≃ K ⊗[D] T`; the first is injective by
-`Module.Free.one_tmul_ne_zero`, the inclusion `↥E → K` being injective, and the second is an
-isomorphism. -/
+/-- Let `E` be a subalgebra of a field `K` such that `E ⊗[D] T` is free over `E`.  Then `E ⊗[D] T →
+K ⊗[D] T` is injective. -/
 theorem subalgebraTensorMap_injective {K : Type u} [Field K] [Algebra D K] (E : Subalgebra D K)
     [Module.Free ↥E (↥E ⊗[D] T)] : Function.Injective (subalgebraTensorMap D T K E) := by
   have hkey : ∀ z : ↥E ⊗[D] T,
@@ -216,21 +124,15 @@ end Subalgebra
 variable {D T : Type u} [CommRing D] [IsDomain D] [IsNoetherianRing D] [CommRing T] [Algebra D T]
 
 omit [IsNoetherianRing D] in
-/-- **The auxiliary algebra of the spreading argument.** Let `D` be a Noetherian domain, `T` a
-finite type `D`-algebra and `K` a field over `D` with `D → K` injective. Every finite subset `c`
-of `K` is contained in a finite type `D`-subalgebra `E` of `K` such that the base change
-`E ⊗[D] T` is a free `E`-module.
-
-Generic freeness over `D` (Stacks 051Z) gives a nonzero `g : D` with `D_g ⊗[D] T` free over
-`D_g`; take `E` to be the `D`-subalgebra of `K` generated by `c` together with
-`(algebraMap D K g)⁻¹`. Then `g` is invertible in `E`, so `E` is an algebra over `D_g`, and
-`E ⊗[D] T = E ⊗[D_g] (D_g ⊗[D] T)` is free over `E` as the base change of a free module. -/
+/-- Let `D` be a domain, `T` a `D`-algebra of finite type, and `K` a field with `D → K` injective.
+Then each finite subset of `K` lies in a subalgebra `E` of finite type over `D` such that `E ⊗[D] T`
+is free over `E`. -/
 theorem exists_subalgebra_finiteType_free [Algebra.FiniteType D T] (K : Type u) [Field K]
     [Algebra D K] (hDK : Function.Injective (algebraMap D K)) (c : Finset K) :
     ∃ (E : Subalgebra D K) (_ : Algebra.FiniteType D ↥E) (_ : Module.Free ↥E (↥E ⊗[D] T)),
       ∀ x ∈ c, x ∈ E := by
   obtain ⟨g, hg0, hgfree⟩ := Module.Free.exists_ne_zero_of_isReduced D T
-  have hgK : algebraMap D K g ≠ 0 := fun h0 => hg0 (hDK (by rw [h0, map_zero]))
+  have hgK : algebraMap D K g ≠ 0 := fun h0 ↦ hg0 (hDK (by rw [h0, map_zero]))
   set E : Subalgebra D K := Algebra.adjoin D (↑c ∪ {(algebraMap D K g)⁻¹}) with hE
   have hginv : (algebraMap D K g)⁻¹ ∈ E := Algebra.subset_adjoin (Set.mem_union_right _ rfl)
   have hft : Algebra.FiniteType D ↥E :=
@@ -245,18 +147,11 @@ theorem exists_subalgebra_finiteType_free [Algebra.FiniteType D T] (K : Type u) 
     IsScalarTower.of_algebraMap_eq' (IsLocalization.lift_comp _).symm
   exact ⟨E, hft, Module.Free.of_equiv
     (TensorProduct.cancelBaseChange D (Localization.Away g) ↥E ↥E T).toLinearEquiv,
-    fun _ hx => Algebra.subset_adjoin (Set.mem_union_left _ hx)⟩
+    fun _ hx ↦ Algebra.subset_adjoin (Set.mem_union_left _ hx)⟩
 
-/-- **The Chevalley step.** Let `D` be a Noetherian domain and `E` a finite type `D`-algebra which
-is a domain with `D → E` injective. If a nonzero `h : E` is such that no prime of `D(h) ⊆ Spec E`
-contracts into a set `Z ⊆ Spec D`, then `Z` is disjoint from a nonempty basic open of `Spec D`.
-
-The image of `D(h)` in `Spec D` is constructible by Chevalley's theorem, `D → E` being of finite
-presentation because `D` is Noetherian, and it contains the generic point of `Spec D` because
-`(0)` is a prime of the domain `E` avoiding `h` and contracting to `(0)`. So it contains a
-nonempty basic open, by
-`PrimeSpectrum.exists_ne_zero_basicOpen_subset_of_isConstructible`, and every prime of that basic
-open is the contraction of a prime of `D(h)`, hence outside `Z`. -/
+/-- Let `D ⊆ E` be domains with `D` Noetherian and `E` of finite type over `D`, and let `h ≠ 0` in
+`E`.  If the primes in `D(h)` lie over primes that are not in a subset `Z` of `Spec D`, then `Z` is
+disjoint from a nonempty basic open of `Spec D`. -/
 @[ega "IV 10.5.1" "c) ⇒ d)"]
 theorem exists_ne_zero_disjoint_of_forall_not_mem_comap (E : Type u) [CommRing E] [IsDomain E]
     [Algebra D E] [Algebra.FiniteType D E] (hDE : Function.Injective (algebraMap D E))
@@ -273,13 +168,14 @@ theorem exists_ne_zero_disjoint_of_forall_not_mem_comap (E : Type u) [CommRing E
     rw [comap_asIdeal, ← RingHom.ker_eq_comap_bot]
     exact (RingHom.injective_iff_ker_eq_bot _).mp hDE
   obtain ⟨f, hf0, hfsub⟩ := exists_ne_zero_basicOpen_subset_of_isConstructible hcon hbot
-  refine ⟨f, hf0, Set.disjoint_left.mpr fun p hp hpl => ?_⟩
+  refine ⟨f, hf0, Set.disjoint_left.mpr fun p hp hpl ↦ ?_⟩
   obtain ⟨q, hq, rfl⟩ := hfsub hp
   exact hh q (by simpa using hq) hpl
 
-/-- Spreading out a failure over finite type subalgebras of a field: if every free finite type
-subalgebra `E ⊆ K` containing `c` has a nonzero `h` with all fibres of `E` outside `D(h)` avoiding
-`Z`, then `Z` misses a nonempty basic open of `Spec D`. -/
+/-- Let `D → K` be injective for a field `K`, and `Z` a subset of `Spec D`.  Suppose that for each
+subalgebra `E` of `K` that contains a given finite set and for which `E ⊗[D] T` is free over `E`,
+the primes in a nonempty basic open of `Spec E` lie over primes outside `Z`.  Then `Z` is disjoint
+from a nonempty basic open of `Spec D`. -/
 private theorem exists_ne_zero_disjoint_of_forall_free_subalgebra [Algebra.FiniteType D T]
     (K : Type u) [Field K] [Algebra D K] (hDK : Function.Injective (algebraMap D K))
     (c : Finset K) {Z : Set (PrimeSpectrum D)}
@@ -293,46 +189,31 @@ private theorem exists_ne_zero_disjoint_of_forall_free_subalgebra [Algebra.Finit
   exact exists_ne_zero_disjoint_of_forall_not_mem_comap ↥E
     (injective_algebraMap_subalgebra D K hDK E) hh0 hh
 
-/-- **The affine case of Stacks 0577 at the generic point, with the witness field named.** Let `D`
-be a Noetherian domain and `T` a finite type `D`-algebra. If there is a field `K` with `D → K`
-injective for which `T ⊗[D] K` is not reduced, then some nonempty basic open of `Spec D` is
-disjoint from the geometrically reduced fibre locus of `T`.
-
-The failure in `K ⊗[D] T` is a nonzero nilpotent element, which is a finite sum of pure tensors;
-`Algebra.exists_subalgebra_finiteType_free` provides a finite type `D`-subalgebra `E ⊆ K`
-containing its left factors with `E ⊗[D] T` free over `E`, freeness makes
-`E ⊗[D] T → K ⊗[D] T` injective, so the element comes from a nonzero nilpotent of `E ⊗[D] T`, and
-the spreading step
-`Algebra.exists_ne_zero_forall_not_mem_geometricallyReducedFibreLocus_of_free` followed by
-`Algebra.exists_ne_zero_disjoint_of_forall_not_mem_comap` finishes. -/
+/-- Let `K` be a field with `D → K` injective such that `T ⊗[D] K` is not reduced.  Then the
+geometrically reduced fibre locus of `T` is disjoint from a nonempty basic open of `Spec D`. -/
 theorem exists_ne_zero_disjoint_geometricallyReducedFibreLocus_of_not_isReduced
     [Algebra.FiniteType D T] (K : Type u) [Field K] [Algebra D K]
     (hDK : Function.Injective (algebraMap D K)) (hK : ¬ IsReduced (T ⊗[D] K)) :
     ∃ f : D, f ≠ 0 ∧ Disjoint (basicOpen f : Set (PrimeSpectrum D))
       (geometricallyReducedFibreLocus D T) := by
   classical
-  have hK' : ¬ IsReduced (K ⊗[D] T) := fun hred =>
+  have hK' : ¬ IsReduced (K ⊗[D] T) := fun hred ↦
     hK ((isReduced_congr (TensorProduct.comm D T K).toRingEquiv).mpr hred)
   obtain ⟨x, hnil, hx⟩ : ∃ x : K ⊗[D] T, IsNilpotent x ∧ x ≠ 0 := by
     by_contra hc
-    exact hK' ⟨fun x hxnil => by by_contra hx0; exact hc ⟨x, hxnil, hx0⟩⟩
+    exact hK' ⟨fun x hxnil ↦ by by_contra hx0; exact hc ⟨x, hxnil, hx0⟩⟩
   obtain ⟨s, hs⟩ := TensorProduct.exists_finset x
   refine exists_ne_zero_disjoint_of_forall_free_subalgebra (T := T) K hDK (s.image Prod.fst)
-    fun E _ hcE hinj => ?_
+    fun E _ hcE hinj ↦ ?_
   obtain ⟨a, ha⟩ := mem_range_subalgebraTensorMap D T K
-    (fun i hi => hcE _ (Finset.mem_image_of_mem _ hi)) hs
+    (fun i hi ↦ hcE _ (Finset.mem_image_of_mem _ hi)) hs
   obtain ⟨n, hn⟩ := hnil
   exact exists_ne_zero_forall_not_mem_geometricallyReducedFibreLocus_of_free ↥E
-    (a := a) (fun h0 => hx (by rw [← ha, h0, map_zero]))
+    (a := a) (fun h0 ↦ hx (by rw [← ha, h0, map_zero]))
     ⟨n, hinj (by rw [map_pow, ha, hn, map_zero])⟩
 
-/-- **The affine case of Stacks 0577 at the generic point.** Let `D` be a Noetherian domain and
-`T` a finite type `D`-algebra. If the generic point of `Spec D` does not lie in the geometrically
-reduced fibre locus of `T`, then some nonempty basic open of `Spec D` is disjoint from that locus.
-
-The hypothesis names a field `K` with `ker (D → K) = (0)` whose fibre `T ⊗[D] K` is not reduced,
-and `Algebra.exists_ne_zero_disjoint_geometricallyReducedFibreLocus_of_not_isReduced` spreads that
-failure out. -/
+/-- If the generic point of `Spec D` is not in the geometrically reduced fibre locus of `T`, then
+the locus is disjoint from a nonempty basic open of `Spec D`. -/
 theorem exists_ne_zero_disjoint_geometricallyReducedFibreLocus [Algebra.FiniteType D T]
     (hgen : (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum D) ∉ geometricallyReducedFibreLocus D T) :
     ∃ f : D, f ≠ 0 ∧ Disjoint (basicOpen f : Set (PrimeSpectrum D))
@@ -341,8 +222,9 @@ theorem exists_ne_zero_disjoint_geometricallyReducedFibreLocus [Algebra.FiniteTy
   exact exists_ne_zero_disjoint_geometricallyReducedFibreLocus_of_not_isReduced K
     ((RingHom.injective_iff_ker_eq_bot _).mpr hker) hnd
 
-/-- A good half and a bad half at the generic point give a nonempty basic open inside or missing
-any set of primes. -/
+/-- Let `Z` be a subset of the spectrum of a domain.  Suppose that `Z` contains a nonempty basic
+open if it contains the generic point, and is disjoint from one if it does not.  Then one of the two
+holds. -/
 private theorem exists_ne_zero_subset_or_disjoint {A : Type u} [CommRing A] [IsDomain A]
     {Z : Set (PrimeSpectrum A)}
     (hgood : (⟨⊥, Ideal.isPrime_bot⟩ : PrimeSpectrum A) ∈ Z →
@@ -358,14 +240,9 @@ private theorem exists_ne_zero_subset_or_disjoint {A : Type u} [CommRing A] [IsD
   · obtain ⟨f, hf0, hf⟩ := hbad hgen
     exact ⟨f, hf0, Or.inr hf⟩
 
-/-- **The affine case of Stacks 0579 from the good half of Stacks 0577.** Over a Noetherian ring
-`A` the geometrically reduced fibre locus of a finite type algebra `C` is constructible, granted
-only that over a Noetherian domain whose generic fibre is geometrically reduced some nonempty
-basic open lies in the geometrically reduced fibre locus.
-
-This is `Algebra.isConstructible_geometricallyReducedFibreLocus` with its dichotomy hypothesis
-supplied by the hypothesis here together with
-`Algebra.exists_ne_zero_disjoint_geometricallyReducedFibreLocus`. -/
+/-- Suppose that for each Noetherian domain `D` and `D`-algebra `T` of finite type with
+geometrically reduced generic fibre, the geometrically reduced fibre locus contains a nonempty basic
+open.  Then the locus is constructible for each algebra of finite type over a Noetherian ring. -/
 theorem isConstructible_geometricallyReducedFibreLocus_of_goodGeneric
     (hgood : ∀ (D T : Type u) [CommRing D] [IsDomain D] [IsNoetherianRing D] [CommRing T]
       [Algebra D T] [Algebra.FiniteType D T],
@@ -374,11 +251,9 @@ theorem isConstructible_geometricallyReducedFibreLocus_of_goodGeneric
           geometricallyReducedFibreLocus D T)
     (A C : Type u) [CommRing A] [IsNoetherianRing A] [CommRing C] [Algebra A C]
     [Algebra.FiniteType A C] :
-    IsConstructible (geometricallyReducedFibreLocus A C) := by
-  refine isConstructible_geometricallyReducedFibreLocus (fun D T _ _ _ _ _ _ => ?_) A C
-  exact exists_ne_zero_subset_or_disjoint (hgood D T)
-    exists_ne_zero_disjoint_geometricallyReducedFibreLocus
+    IsConstructible (geometricallyReducedFibreLocus A C) :=
+  isConstructible_fibreLocus (fun _ _ _ _ e ↦ isReduced_congr e)
+    (fun D T _ _ _ _ _ _ ↦ exists_ne_zero_subset_or_disjoint (hgood D T)
+      exists_ne_zero_disjoint_geometricallyReducedFibreLocus) A C
 
 end Algebra
-
-end

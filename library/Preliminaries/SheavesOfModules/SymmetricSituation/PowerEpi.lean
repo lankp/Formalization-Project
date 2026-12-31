@@ -2,116 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymmetricSituation/PowerEpi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExteriorSymmetricConstruction
-public import Preliminaries.SheavesOfModules.SymmetricSituation.SliceRestriction
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 
 /-!
-# Symmetric powers of an epimorphism, and symmetric powers after sheafification
-
-Tag 01CJ asserts that a presentation `F₂ ⟶ F₁ ⟶ F ⟶ 0` of a sheaf of modules induces, in every
-positive degree `n`, an exact sequence
-
-`F₂ ⊗ Sym^{n-1}(F₁) ⟶ Symⁿ(F₁) ⟶ Symⁿ(F) ⟶ 0`.
-
-Its two maps and the fact that they compose to zero are built in
-`Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences`; **this file proves
-that the second map is an epimorphism**, in every degree and over an arbitrary ringed site, and
-proves the comparison that identifies a symmetric power of a sheafification.
-
-Both results rest on the same observation about the construction: the degree-`n` piece of
-`SheafOfModules.sheafifiedSymmetricAlgebra` is the sheafification of the presheaf of
-*sectionwise* symmetric powers `U ↦ Symⁿ_{O(U)}(F(U))`
-(`DCAG.GradedAlgebra.sheafify_piece`), so a statement about it can be reduced to a sectionwise
-statement about `SymmetricAlgebra` plus a local argument.
-
-## The epimorphy half of Tag 01CJ
-
-`SymPow.symmetricPower n R M` is the `n`-th power of the range of `SymmetricAlgebra.ι` and is
-therefore *spanned* by the products of `n` degree-one generators
-(`SymmetricAlgebra.symmetricPower_eq_span_prod_ι`). So a local section of `Symⁿ F` is, locally, a
-finite sum of products of `n` local sections of `F`, and if `p : F₁ ⟶ F` is an epimorphism —
-equivalently locally surjective, `DCAG.SheafOfModules.EpiMono.epi_iff_isLocallySurjective` —
-each of those finitely many local sections lifts along `p` after a further refinement. Hence
-`Symⁿ(p)` is locally surjective, hence an epimorphism. No stalk, and no exactness, is involved.
-
-## Symmetric powers and sheafification
-
-`SheafOfModules.symmetricPieceSheafifyIso` identifies the degree-`n` piece of the sheafification
-of the sectionwise symmetric algebra of an arbitrary presheaf of modules `Q` with the degree-`n`
-symmetric power of the sheaf of modules `Q` sheafifies to. This is the comparison that lets a
-*sectionwise* exact sequence be sheafified and then read as a sequence of symmetric powers of
-sheaves; see the implementation notes for what it is not.
+# Symmetric powers of an epimorphism of sheaves of modules
 
 ## Main definitions
 
-* `PresheafOfModules.symmetricAlgebraPieceMap`: the degree-`n` sectionwise symmetric power of a
-  morphism of presheaves of modules, `Symⁿ_{O(U)}(φ_U)` for each `U`.
-* `SheafOfModules.symmetricDescFamily`: that map followed by the sheafification unit, the
-  degreewise datum the universal property of the sheafified algebra consumes.
-* `SheafOfModules.symmetricDescHom`: the induced unital homomorphism of graded algebras
-  `Sym(F₁) ⟶ Sym(F)`.
-* `SheafOfModules.symmetricPieceSheafifyIso`: the degree-`n` symmetric power of a sheafification.
+* `PresheafOfModules.symmetricAlgebraPieceMap`: the symmetric power of degree `n` of a morphism of
+  presheaves of modules.
+* `SheafOfModules.symmetricDescHom`: the homomorphism `Sym(M₁) ⟶ Sym(M)` of a morphism `M₁ ⟶ M`.
+* `SheafOfModules.symmetricPieceSheafifyIso`: the sheafification of `U ↦ Sym^n(Q(U))` is the
+  symmetric power of the sheafification of `Q`.
 
 ## Main results
 
-* `PresheafOfModules.exists_covering_finite_lift`: **finitely many local sections lift along a
-  locally surjective morphism on one common covering sieve.** The binary intersection of
-  covering sieves is all the locality this file needs, iterated over a `Fin k`.
-* `PresheafOfModules.isLocallySurjective_symmetricAlgebraPieceMap`: **the sectionwise symmetric
-  powers of a locally surjective morphism of presheaves of modules are locally surjective**, in
-  every integer degree.
-* `SheafOfModules.symmetricDescHom_eq_descComp`: `symmetricDescHom` is the homomorphism the
-  universal property of the symmetric algebra produces from `p`, so the result below is about
-  the second map of the sequence of Tag 01CJ and not about some other map.
-* `SheafOfModules.epi_descComp_app_symmetric`: **the degree-`n` symmetric power of an
-  epimorphism of sheaves of modules is an epimorphism.** This is the epimorphy half of
-  Tag 01CJ, in every degree.
-
-## Implementation notes
-
-**No `@[stacks]` tag.** Tag 01CJ asserts exactness at the middle term *and* epimorphy of the
-second map; only the second is proved here, so a tag — even a clause tag — would report the tag
-as covered when its principal content is not. This follows the deliberate choice recorded in
-`Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences`. What remains is
-exactness at the middle term; see below for the route the comparison here opens.
-
-**Epimorphy in every degree, not only in degree one.**
-`SheafOfModules.GradedAlgebra.IsUniversal.epi_descComp_app_one` reaches degree one from the
-universal property alone and records that higher degrees need the target algebra to be
-*generated in degree one*, which the universal property supplies only through a construction.
-`SheafOfModules.sheafifiedSymmetricAlgebra` is such a construction, and generation in degree one
-is exactly `SymmetricAlgebra.symmetricPower_eq_span_prod_ι` read through the sheafification
-unit — which is how the restriction to degree one is lifted here.
-
-**What `symmetricPieceSheafifyIso` is, and what it is not.** It is *not* Tag 01CH: no stalk
-appears in it and it holds over an arbitrary site. It is the degreewise form of the known
-statement that the sheafification of the sectionwise symmetric algebra of a presheaf of
-modules `Q` satisfies the universal property of the symmetric algebra *of the sheafification of
-`Q`* (`PresheafOfModules.isSymmetricAlgebra_sheafify_symmetricAlgebra`, which is stated for an
-arbitrary presheaf of modules and not only for the underlying presheaf of a sheaf), combined
-with the uniqueness of a symmetric algebra up to canonical isomorphism
-(`SheafOfModules.GradedAlgebra.IsSymmetricAlgebra.pieceIso`). In particular the passage from
-`Symⁿ` of a presheaf to `Symⁿ` of its sheafification — the step whose natural proof is a stalk
-computation — is available without one.
-
-**Degrees are `ℤ`.** `SymPow.symmetricPowerInt` is `SymPow.symmetricPower` in a nonnegative
-degree and `⊥` in a negative one, so the local-surjectivity argument splits on the sign of the
-degree: in a negative degree the pieces are zero modules and every morphism between them is
-surjective on sections.
+* `PresheafOfModules.isLocallySurjective_symmetricAlgebraPieceMap`: the symmetric powers of a
+  locally surjective morphism of presheaves of modules are locally surjective.
+* `SheafOfModules.epi_symmetricDescHom_app`: the symmetric powers of an epimorphism of sheaves of
+  modules are epimorphisms.
 
 ## References
 
 * [Stacks Project, Tag 01CJ](https://stacks.math.columbia.edu/tag/01CJ)
-* [Stacks Project, Tag 00DO](https://stacks.math.columbia.edu/tag/00DO)
-* [Stacks Project, Tag 01CK](https://stacks.math.columbia.edu/tag/01CK)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -129,9 +49,7 @@ section Map
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   {F G : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
 
-/-- Base change of the symmetric algebra along a restriction map commutes with base change along
-a morphism of presheaves of modules: the naturality of the sectionwise symmetric powers, before
-they are cut down to a homogeneous piece. -/
+/-- On symmetric algebras, restriction commutes with a morphism of presheaves of modules. -/
 theorem mapₛₗ_restrictₛₗ_comm (φ : F ⟶ G) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     SymmetricAlgebra.mapₛₗ (RingHom.id ((O ⋙ forget₂ _ RingCat).obj Y)) (Hom.app φ Y).hom
@@ -141,30 +59,27 @@ theorem mapₛₗ_restrictₛₗ_comm (φ : F ⟶ G) {X Y : Cᵒᵖ} (f : X ⟶ 
           (Hom.app φ X).hom x) :=
   let v := ((Hom.app φ Y).hom).comp (F.restrictₛₗ f)
   ((SymmetricAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) ((Hom.app φ Y).hom) v
-      (fun _ => rfl) (fun _ => rfl) x).symm.trans
+      (fun _ ↦ rfl) (fun _ ↦ rfl) x).symm.trans
     (SymmetricAlgebra.mapₛₗ_eq_comp ((Hom.app φ X).hom) (G.restrictₛₗ f) v
-      (fun _ => rfl) (fun m => restrictₛₗ_naturality_apply φ f m) x))
+      (fun _ ↦ rfl) (fun m ↦ restrictₛₗ_naturality_apply φ f m) x))
 
-/-- **The degree-`n` sectionwise symmetric power of a morphism of presheaves of modules.** -/
+/-- The symmetric power of degree `n` of a morphism of presheaves of modules. -/
 noncomputable def symmetricAlgebraPieceMap (n : ℤ) (φ : F ⟶ G) :
     symPowInt n F ⟶ symPowInt n G where
   app X := ModuleCat.ofHom
     (SymPow.symMapIntₛₗ n (RingHom.id ((O ⋙ forget₂ _ RingCat).obj X))
       (Hom.app φ X).hom)
-  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x =>
+  naturality f := ModuleCat.hom_ext (LinearMap.ext fun x ↦
     Subtype.ext (mapₛₗ_restrictₛₗ_comm φ f (symPowIntVal x)))
 
-/-- On sections over `X`, the degree-`n` symmetric power of `φ` is the restriction of the map of
-symmetric algebras induced by `φ` over `X`. -/
-@[simp]
+/-- The morphism `symmetricAlgebraPieceMap` on sections. -/
 theorem symPowIntVal_pieceMap (n : ℤ) (φ : F ⟶ G) (X : Cᵒᵖ)
     (x : (symPowInt n F).obj X) :
     symPowIntVal (Hom.app (symmetricAlgebraPieceMap n φ) X x) =
       SymmetricAlgebra.mapₛₗ (RingHom.id ((O ⋙ forget₂ _ RingCat).obj X)) (Hom.app φ X).hom
         (symPowIntVal x) := rfl
 
-/-- The sectionwise symmetric powers of a morphism of presheaves of modules are multiplicative
-for the grading. -/
+/-- The symmetric powers of a morphism are multiplicative. -/
 theorem symmetricAlgebraPieceMap_mul (φ : F ⟶ G) (i j : ℤ) (X : Cᵒᵖ)
     (x : (symPowInt i F).obj X) (y : (symPowInt j F).obj X) :
     Hom.app (symmetricAlgebraPieceMap (i + j) φ) X
@@ -178,8 +93,7 @@ theorem symmetricAlgebraPieceMap_mul (φ : F ⟶ G) (i j : ℤ) (X : Cᵒᵖ)
     symPowIntVal_mul, symPowIntVal_pieceMap,
     symPowIntVal_pieceMap, map_mul]
 
-/-- The sectionwise symmetric powers of a morphism of presheaves of modules carry the unit of the
-graded algebra to the unit. -/
+/-- The symmetric power of degree zero of a morphism sends `1` to `1`. -/
 theorem symmetricAlgebraPieceMap_one (φ : F ⟶ G) (X : Cᵒᵖ) :
     Hom.app (symmetricAlgebraPieceMap 0 φ) X ((symPowIntOne F).eval X) =
       (symPowIntOne G).eval X := by
@@ -187,8 +101,7 @@ theorem symmetricAlgebraPieceMap_one (φ : F ⟶ G) (X : Cᵒᵖ) :
   rw [symPowIntVal_pieceMap, symPowIntVal_one,
     symPowIntVal_one, map_one]
 
-/-- In degree one the sectionwise symmetric power of a morphism of presheaves of modules is the
-morphism itself, read through the degree-one generators. -/
+/-- The symmetric power of degree one of a morphism is the morphism. -/
 theorem symmetricAlgebraPieceMap_gen (φ : F ⟶ G) (X : Cᵒᵖ) (m : F.obj X) :
     Hom.app (symmetricAlgebraPieceMap 1 φ) X (Hom.app (symPowIntGen F) X m) =
       Hom.app (symPowIntGen G) X (Hom.app φ X m) := by
@@ -206,8 +119,8 @@ variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   {F G : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
   (J : GrothendieckTopology C) (φ : F ⟶ G)
 
-/-- **Finitely many local sections lift along a locally surjective morphism of presheaves of
-modules on one common covering sieve.** -/
+/-- Finitely many sections lift along a locally surjective morphism over the members of one
+covering. -/
 theorem exists_covering_finite_lift
     (hφ : Presheaf.IsLocallySurjective J ((toPresheaf (O ⋙ forget₂ _ RingCat)).map φ))
     (k : ℕ) {U : C} (s : Fin k → G.obj (op U)) :
@@ -215,21 +128,20 @@ theorem exists_covering_finite_lift
       ∃ t : Fin k → F.obj (op V), ∀ i, Hom.app φ (op V) (t i) = G.map g.op (s i) := by
   have := hφ
   induction k with
-  | zero => exact ⟨⊤, J.top_mem U, fun V g _ => ⟨Fin.elim0, fun i => i.elim0⟩⟩
+  | zero => exact ⟨⊤, J.top_mem U, fun V g _ ↦ ⟨Fin.elim0, fun i ↦ i.elim0⟩⟩
   | succ k ih =>
-      obtain ⟨S, hS, hlift⟩ := ih (fun i => s i.succ)
+      obtain ⟨S, hS, hlift⟩ := ih (fun i ↦ s i.succ)
       refine ⟨Presheaf.imageSieve ((toPresheaf (O ⋙ forget₂ _ RingCat)).map φ) (s 0) ⊓ S,
         J.intersection_covering
           (Presheaf.imageSieve_mem J ((toPresheaf (O ⋙ forget₂ _ RingCat)).map φ) (s 0)) hS, ?_⟩
       rintro V g ⟨⟨t₀, ht₀⟩, hg⟩
       obtain ⟨t, ht⟩ := hlift g hg
-      refine ⟨Fin.cons t₀ t, fun i => ?_⟩
+      refine ⟨Fin.cons t₀ t, fun i ↦ ?_⟩
       induction i using Fin.cases with
       | zero => exact ht₀
       | succ j => exact ht j
 
-/-- Local liftability in degree `k`, along `φ`, of an element of the symmetric algebra of the
-sections of `G`: on a covering sieve its restriction is the image of a degree-`k` element. -/
+/-- An element of the symmetric algebra of the sections of `G` lifts locally along `φ`. -/
 private def LocLift (k : ℕ) {U : C}
     (y : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj (op U))) : Prop :=
   ∃ S : Sieve U, S ∈ J U ∧ ∀ ⦃V : C⦄ (g : V ⟶ U), S g →
@@ -238,14 +150,14 @@ private def LocLift (k : ℕ) {U : C}
         SymmetricAlgebra.mapₛₗ ((O ⋙ forget₂ _ RingCat).map g.op).hom (G.restrictₛₗ g.op) y
 
 private theorem locLift_zero (k : ℕ) {U : C} : LocLift J φ k (U := U) 0 :=
-  ⟨⊤, J.top_mem U, fun V g _ => ⟨0, Submodule.zero_mem _, by rw [map_zero, map_zero]⟩⟩
+  ⟨⊤, J.top_mem U, fun V g _ ↦ ⟨0, Submodule.zero_mem _, by rw [map_zero, map_zero]⟩⟩
 
 private theorem locLift_add {k : ℕ} {U : C}
     {y y' : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj (op U))}
     (h : LocLift J φ k y) (h' : LocLift J φ k y') : LocLift J φ k (y + y') := by
   obtain ⟨S, hS, hz⟩ := h
   obtain ⟨S', hS', hz'⟩ := h'
-  refine ⟨S ⊓ S', J.intersection_covering hS hS', fun V g hg => ?_⟩
+  refine ⟨S ⊓ S', J.intersection_covering hS hS', fun V g hg ↦ ?_⟩
   obtain ⟨z, hzmem, hzeq⟩ := hz g hg.1
   obtain ⟨z', hzmem', hzeq'⟩ := hz' g hg.2
   exact ⟨z + z', Submodule.add_mem _ hzmem hzmem', by rw [map_add, map_add, hzeq, hzeq']⟩
@@ -255,7 +167,7 @@ private theorem locLift_smul {k : ℕ} {U : C}
     {y : SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj (op U))}
     (h : LocLift J φ k y) : LocLift J φ k (r • y) := by
   obtain ⟨S, hS, hz⟩ := h
-  refine ⟨S, hS, fun V g hg => ?_⟩
+  refine ⟨S, hS, fun V g hg ↦ ?_⟩
   obtain ⟨z, hzmem, hzeq⟩ := hz g hg
   refine ⟨((O ⋙ forget₂ _ RingCat).map g.op).hom r • z, Submodule.smul_mem _ _ hzmem, ?_⟩
   rw [SymmetricAlgebra.mapₛₗ_smul, SymmetricAlgebra.mapₛₗ_smul, hzeq, RingHom.id_apply]
@@ -265,14 +177,14 @@ private theorem locLift_prod_ι
     (k : ℕ) {U : C} (s : Fin k → G.obj (op U)) :
     LocLift J φ k (∏ i : Fin k, SymmetricAlgebra.ι _ (G.obj (op U)) (s i)) := by
   obtain ⟨S, hS, hlift⟩ := exists_covering_finite_lift J φ hφ k s
-  refine ⟨S, hS, fun V g hg => ?_⟩
+  refine ⟨S, hS, fun V g hg ↦ ?_⟩
   obtain ⟨t, ht⟩ := hlift g hg
   refine ⟨∏ i : Fin k, SymmetricAlgebra.ι _ (F.obj (op V)) (t i),
     SymmetricAlgebra.prod_ι_mem _ t, ?_⟩
   rw [map_prod, map_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [SymmetricAlgebra.mapₛₗ_ι, SymmetricAlgebra.mapₛₗ_ι, ht i]
-  rfl
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [SymmetricAlgebra.mapₛₗ_ι, SymmetricAlgebra.mapₛₗ_ι]
+  exact congrArg _ (ht i)
 
 private theorem locLift_of_mem
     (hφ : Presheaf.IsLocallySurjective J ((toPresheaf (O ⋙ forget₂ _ RingCat)).map φ))
@@ -287,8 +199,8 @@ private theorem locLift_of_mem
   | add y z _ _ hy hz => exact locLift_add J φ hy hz
   | smul r y _ hy => exact locLift_smul J φ r hy
 
-/-- **The sectionwise symmetric powers of a locally surjective morphism of presheaves of modules
-are locally surjective**, in every integer degree. -/
+/-- The symmetric powers of a locally surjective morphism of presheaves of modules are locally
+surjective. -/
 theorem isLocallySurjective_symmetricAlgebraPieceMap
     (hφ : Presheaf.IsLocallySurjective J ((toPresheaf (O ⋙ forget₂ _ RingCat)).map φ))
     (n : ℤ) :
@@ -297,7 +209,7 @@ theorem isLocallySurjective_symmetricAlgebraPieceMap
   imageSieve_mem {U} y := by
     cases n with
     | negSucc k =>
-        refine J.superset_covering (fun V g _ => ⟨0, ?_⟩) (J.top_mem U)
+        refine J.superset_covering (fun V g _ ↦ ⟨0, ?_⟩) (J.top_mem U)
         exact (symPowInt_eq_zero_of_neg (Int.negSucc k) G (Int.negSucc_lt_zero k) (op V) _).trans
           (symPowInt_eq_zero_of_neg (Int.negSucc k) G (Int.negSucc_lt_zero k) (op V) _).symm
     | ofNat k =>
@@ -305,7 +217,7 @@ theorem isLocallySurjective_symmetricAlgebraPieceMap
             (G.obj (op U))) ∈
             SymPow.symmetricPower k ((O ⋙ forget₂ _ RingCat).obj (op U)) (G.obj (op U)) := y.2
         obtain ⟨S, hS, hz⟩ := locLift_of_mem J φ hφ k hy2
-        refine J.superset_covering (fun V g hg => ?_) hS
+        refine J.superset_covering (fun V g hg ↦ ?_) hS
         obtain ⟨z, hzmem, hzeq⟩ := hz g hg
         exact ⟨⟨z, hzmem⟩, Subtype.ext hzeq⟩
 
@@ -327,23 +239,20 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasSheafify J AddCommGrpCat.{w}]
   {M₁ M : SheafOfModules.{w} (toRingCat J Osharp)} (p : M₁ ⟶ M)
 
-/-- The degreewise morphism out of the sectionwise symmetric algebra of `M₁` into the symmetric
-algebra of `M`: the sectionwise degree-`n` symmetric power of `p`, followed by the sheafification
-unit. -/
+/-- The morphisms from the symmetric powers of the sections of `M₁` to those of `M`. -/
 noncomputable def symmetricDescFamily (n : ℤ) :
     symPowInt n M₁.val ⟶
       sheafifyRestrict (𝟙 (toRingCat J Osharp).obj) (symPowInt n M.val) :=
   symmetricAlgebraPieceMap n p.val ≫
     sheafifyUnit (𝟙 (toRingCat J Osharp).obj) (symPowInt n M.val)
 
-/-- On sections, `SheafOfModules.symmetricDescFamily` is the sectionwise symmetric power of `p`
-followed by the sheafification unit. -/
+/-- The morphism `symmetricDescFamily` on sections. -/
 private theorem symmetricDescFamily_app (n : ℤ) (X : Cᵒᵖ) (x : (symPowInt n M₁.val).obj X) :
     Hom.app (symmetricDescFamily J p n) X x =
       Hom.app (sheafifyUnit (𝟙 (toRingCat J Osharp).obj) (symPowInt n M.val)) X
         (Hom.app (symmetricAlgebraPieceMap n p.val) X x) := rfl
 
-/-- `SheafOfModules.symmetricDescFamily` is multiplicative for the grading. -/
+/-- The morphisms `symmetricDescFamily` are multiplicative. -/
 theorem symmetricDescFamily_mul (i j : ℤ) (X : Cᵒᵖ)
     (x : (symPowInt i M₁.val).obj X) (y : (symPowInt j M₁.val).obj X) :
     Hom.app (symmetricDescFamily J p (i + j)) X
@@ -354,7 +263,7 @@ theorem symmetricDescFamily_mul (i j : ℤ) (X : Cᵒᵖ)
   exact ((PresheafOfModules.symPowIntGradedAlgebra M.val).sheafify_mul_unit
     (𝟙 (toRingCat J Osharp).obj) i j X _ _).symm
 
-/-- `SheafOfModules.symmetricDescFamily` carries the unit to the unit. -/
+/-- The morphism `symmetricDescFamily` in degree zero sends `1` to `1`. -/
 theorem symmetricDescFamily_one (X : Cᵒᵖ) :
     Hom.app (symmetricDescFamily J p 0) X
         ((PresheafOfModules.symPowIntGradedAlgebra M₁.val).one.eval X) =
@@ -364,9 +273,7 @@ theorem symmetricDescFamily_one (X : Cᵒᵖ) :
   exact ((PresheafOfModules.symPowIntGradedAlgebra M.val).sheafify_one_eval
     (𝟙 (toRingCat J Osharp).obj) X).symm
 
-/-- **The symmetric powers of a morphism of sheaves of modules**, as the unique unital
-homomorphism of graded algebras `Sym(M₁) ⟶ Sym(M)` extending the sectionwise symmetric powers of
-`p` on unit images of local sections. -/
+/-- The homomorphism `Sym(M₁) ⟶ Sym(M)` of a morphism `M₁ ⟶ M`. -/
 noncomputable def symmetricDescHom :
     GradedAlgebra.UnitalHom (sheafifiedSymmetricAlgebra J M₁) (sheafifiedSymmetricAlgebra J M) :=
   (DCAG.GradedAlgebra.existsUnique_desc (𝟙 (toRingCat J Osharp).obj)
@@ -374,8 +281,7 @@ noncomputable def symmetricDescHom :
     (B := sheafifiedSymmetricAlgebra J M) (symmetricDescFamily J p)
     (symmetricDescFamily_mul J p) (symmetricDescFamily_one J p)).choose
 
-/-- `SheafOfModules.symmetricDescHom` is the sectionwise symmetric power of `p` on the unit image
-of a homogeneous local section. -/
+/-- The homomorphism `symmetricDescHom` on the image of a section. -/
 theorem symmetricDescHom_unit (n : ℤ) (X : Cᵒᵖ)
     (s : (symPowInt n M₁.val).obj X) :
     ((symmetricDescHom J p).app n).val.app X
@@ -387,8 +293,7 @@ theorem symmetricDescHom_unit (n : ℤ) (X : Cᵒᵖ)
     (B := sheafifiedSymmetricAlgebra J M) (symmetricDescFamily J p)
     (symmetricDescFamily_mul J p) (symmetricDescFamily_one J p)).choose_spec.1 n X s
 
-/-- **The degree-`n` symmetric power of an epimorphism of sheaves of modules is an
-epimorphism.** -/
+/-- The symmetric powers of an epimorphism of sheaves of modules are epimorphisms. -/
 theorem epi_symmetricDescHom_app [Epi p] (n : ℤ) : Epi ((symmetricDescHom J p).app n) := by
   have hp : Presheaf.IsLocallySurjective J
       ((toPresheaf (toRingCat J Osharp).obj).map p.val) :=
@@ -402,16 +307,14 @@ theorem epi_symmetricDescHom_app [Epi p] (n : ℤ) : Epi ((symmetricDescHom J p)
     rw [Functor.map_comp]
     infer_instance
   refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective
-    ((symmetricDescHom J p).app n) ⟨fun {U} x => ?_⟩
+    ((symmetricDescHom J p).app n) ⟨fun {U} x ↦ ?_⟩
   refine J.superset_covering ?_ (hls.imageSieve_mem x)
   rintro V g ⟨t, ht⟩
   exact ⟨Hom.app (sheafifyUnit (𝟙 (toRingCat J Osharp).obj)
     (symPowInt n M₁.val)) (op V) t,
     (symmetricDescHom_unit J p n (op V) t).trans ht⟩
 
-/-- **The degree-one generator of `Sym(F)` on sections**: it carries a local section of `F` to
-the unit image of its sectionwise degree-one generator. This is the symmetric counterpart of
-`SheafOfModules.sheafifiedTensorGenerator_apply`. -/
+/-- The inclusion of `F` into its symmetric algebra on sections. -/
 theorem sheafifiedSymmetricGenerator_apply (F : SheafOfModules.{w} (toRingCat J Osharp))
     (U : Cᵒᵖ) (s : F.val.obj U) :
     (sheafifiedSymmetricGenerator J F).val.app U s =
@@ -425,12 +328,12 @@ theorem sheafifiedSymmetricGenerator_apply (F : SheafOfModules.{w} (toRingCat J 
   exact (PresheafOfModules.symPowIntGradedAlgebra F.val).sheafifyGen_unit
     (𝟙 (toRingCat J Osharp).obj) (symPowIntGen F.val) U s
 
-/-- `SheafOfModules.symmetricDescHom` extends `p` on the degree-one generators. -/
+/-- The homomorphism `Sym(M₁) ⟶ Sym(M)` extends `M₁ ⟶ M`. -/
 theorem symmetricDescHom_gen :
     sheafifiedSymmetricGenerator J M₁ ≫ (symmetricDescHom J p).app 1 =
       p ≫ sheafifiedSymmetricGenerator J M := by
-  refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U =>
-    ModuleCat.hom_ext (LinearMap.ext fun s => ?_))
+  refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U ↦
+    ModuleCat.hom_ext (LinearMap.ext fun s ↦ ?_))
   change ((symmetricDescHom J p).app 1).val.app U
       ((sheafifiedSymmetricGenerator J M₁).val.app U s) =
     (sheafifiedSymmetricGenerator J M).val.app U (p.val.app U s)
@@ -438,9 +341,7 @@ theorem symmetricDescHom_gen :
     sheafifiedSymmetricGenerator_apply]
   rw [symmetricDescFamily_app, PresheafOfModules.symmetricAlgebraPieceMap_gen]
 
-/-- **`SheafOfModules.symmetricDescHom` is the homomorphism of graded algebras that the universal
-property of the symmetric algebra produces from `p`**, which is the second map of the sequence of
-Tag 01CJ. -/
+/-- The homomorphism `symmetricDescHom` is that of the universal property. -/
 theorem symmetricDescHom_eq_descComp :
     symmetricDescHom J p =
       (isSymmetricAlgebra_sheafifiedSymmetricAlgebra J M₁).isUniversal.descComp p
@@ -449,9 +350,7 @@ theorem symmetricDescHom_eq_descComp :
           (isSymmetricAlgebra_sheafifiedSymmetricAlgebra J M).isUniversal.1) :=
   GradedAlgebra.IsUniversal.descComp_unique _ p _ _ (symmetricDescHom_gen J p)
 
-/-- **The second map of the sequence of Tag 01CJ is an epimorphism in every degree**: the
-degree-`n` symmetric power of an epimorphism of sheaves of modules is an epimorphism. Exactness
-at the middle term is not proved; see the module documentation. -/
+/-- The statement of `epi_symmetricDescHom_app` for the homomorphism of the universal property. -/
 theorem epi_descComp_app_symmetric [Epi p] (n : ℤ) :
     Epi (((isSymmetricAlgebra_sheafifiedSymmetricAlgebra J M₁).isUniversal.descComp
       p (sheafifiedSymmetricGenerator J M)
@@ -471,11 +370,7 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   {Osharp : Sheaf J CommRingCat.{w}}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- **The degree-`n` piece of the sheafification of the sectionwise symmetric algebra of a
-presheaf of modules `Q` is the degree-`n` symmetric power of the sheaf of modules `Q` sheafifies
-to.** Both are symmetric algebras of `G` in the sense of
-`SheafOfModules.GradedAlgebra.IsSymmetricAlgebra`, and a symmetric algebra is unique up to a
-canonical isomorphism in every degree. -/
+/-- The sheafification of `U ↦ Sym^n(Q(U))` is the symmetric power of the sheafification of `Q`. -/
 noncomputable def symmetricPieceSheafifyIso
     (Q : PresheafOfModules.{w} ((toRingCat J Osharp).obj))
     (G : SheafOfModules.{w} (toRingCat J Osharp))

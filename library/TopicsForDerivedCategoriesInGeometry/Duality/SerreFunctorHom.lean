@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Characterizations
 public import Preliminaries.Categories.Adjunction.InternalHomTrace
 public import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorIso
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
@@ -66,9 +67,10 @@ theorem homEquivSheafHom_precomp {Q' Q : D B S hS X} (q : Q' ⟶ Q) (M : D B S h
   apply ((tensorSheafHomAdj Q').homEquiv _ _).symm.injective
   have h := smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X
     (IntegralTransform.structureObj X) M q (homEquivSheafHom Q M g)
+  rw [← tensorSheafHomAdj_eq, ← tensorSheafHomAdj_eq] at h
   refine Eq.trans ?_ h.symm
   have hn := (IntegralTransform.tensorLeftUnitor X).hom.naturality q
-  simp only [homEquivSheafHom, Equiv.trans_apply, Equiv.symm_apply_apply, tensorSheafHomAdj]
+  simp only [homEquivSheafHom, Equiv.trans_apply, Equiv.symm_apply_apply, tensorSheafHomAdj_eq]
   simp
 
 /-- The inverse of `homEquivSheafHom` is natural in `Q`. -/

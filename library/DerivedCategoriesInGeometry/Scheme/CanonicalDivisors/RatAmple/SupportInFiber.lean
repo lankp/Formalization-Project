@@ -5,7 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Birational.ConnectedFibers
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.Topology.NoetherianSpace
 public import SchemeTheory.Divisors.DivisorSheaf.UnitSection
 public import SchemeTheory.Divisors.RatAmple.Basic
@@ -50,7 +55,7 @@ on `C` with a zero ([Stacks, Tag 0B40]). -/
 theorem invertibleCurveDegree_pullback_divisorSheaf_pos {D : AlgebraicCycle W ℤ} (hD : 0 ≤ D)
     (hl : D.IsLocallyPrincipal) {C : Scheme.{u}} [IsIntegral C] (hC : topologicalKrullDim C ≤ 1)
     (k : Type u) [Field k] (p : C ⟶ Spec (.of k)) [IsProper p] (g : C ⟶ W)
-    [SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)] {c c' : C}
+    [DCAG.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)] {c c' : C}
     (hc : g c ∈ D.toRat.closedSupport) (hc' : g c' ∉ D.toRat.closedSupport) :
     0 < invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf D)) := by
   obtain ⟨s, hs⟩ := exists_divisorSheafValues_eq_one hD
@@ -63,7 +68,7 @@ theorem invertibleCurveDegree_pullback_divisorSheaf_pos {D : AlgebraicCycle W �
     ((Scheme.Modules.pullback g).obj (divisorSheaf D)).val).symm (pullbackGlobalSections g _ s)
   have ht : t.eval (op ⊤) = pullbackGlobalSections g _ s :=
     (DCAG.SectionRingGeometric.sectionsEquivObj _ _).apply_symm_apply _
-  have hL : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
+  have hL : DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
       ((Scheme.Modules.pullback g).obj (divisorSheaf D)) := inferInstance
   refine invertibleCurveDegree_pos_of_eval_top_ne_zero k p hC _ (hL := hL) t (fun h0 ↦ ?_)
     ⟨c, fun h ↦ ?_⟩
@@ -115,7 +120,7 @@ fibre of `x`.  If the support is not the whole fibre, then there is a curve in t
 theorem exists_curve_fiber_of_closedSupport_ne {X : Scheme.{u}} [IsNormal X] [IsIntegral X]
     [IsNoetherian X] (π : W ⟶ X) [IsProper π] (hπ : IsBirational π) {x : X}
     {D : AlgebraicCycle W ℤ} (hD : 0 ≤ D) (hD0 : D ≠ 0) (hl : D.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)]
+    [DCAG.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 (divisorSheaf D)]
     (hsupp : (D.toRat.closedSupport : Set W) ⊆ π ⁻¹' {x})
     (hne : (D.toRat.closedSupport : Set W) ≠ π ⁻¹' {x}) :
     ∃ (C : Scheme.{u}) (i : C ⟶ π.fiber x) (_ : IsClosedImmersion i) (_ : IsIntegral C)

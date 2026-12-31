@@ -2,10 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/AmpleTwistingSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.LimitsOfSchemes.FiniteAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.SegreChartProduct.Covers
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualSurjective
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
+public import SchemeTheory.ConstructionsOfSchemes.ModuleTwistIso.Basic
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmplePullback.Basic
 public import SchemeTheory.MorphismsOfSchemes.AmpleProjectiveImmersion.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjQuasiCompact
@@ -16,57 +25,41 @@ public import SchemeTheory.PropertiesOfSchemes.AmpleProjOpenImmersion
 public import SchemeTheory.ConstructionsOfSchemes.SegreChartProduct.TargetCover
 public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Absolute
 public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Polynomial
-public import SchemeTheory.MorphismsOfSchemes.AmpleAffineBaseTFAE.Basic
+public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleAffineBase.Basic
 public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Basic
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleImplications.Basic
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.Immersion
+public import SchemeTheory.ConstructionsOfSchemes.TwistInvertibleOverBase.Basic
+public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The hyperplane sheaf is ample on projective space
+# The module `𝒪(1)` on projective space is ample
 
-On `Proj S` for a graded ring `S` whose homogeneous elements of one positive degree `d` define
-standard opens covering the whole space, the twist `𝒪(d)` is ample. For a polynomial ring the
-variables are such a family in degree `d = 1`, so `𝒪(1)` is ample on `Proj R[T₀, …, Tₙ]`; and
-since `ℙⁿ_S` is the base change of `ℙⁿ_ℤ` along the affine morphism `S ⟶ Spec ℤ` when `S` is
-affine, `𝒪(1)` is ample on `ℙⁿ_S`.
+## Main definitions
 
-The last statement is the opening step of the proof of [Stacks, Tag 01YS], and it proves the
-hypothesis `DCAG.TwistAmpleOverAffine`. That hypothesis carries no label of its
-own in
-the source, so no `@[stacks]` attribute is attached below.
+* `DCAG.ProjectiveSpace.commonDegreeCoverTop`: the covering of `Proj R[T₀, …, Tₙ]` by the standard
+  opens of the variables.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.isAmple_twistingSheaf_of_commonDegreeCover`: **`𝒪(d)` is ample on
-  `Proj S`** when `Proj S` is quasi-compact, `𝒪(d)` is invertible, and `Proj S` is covered by
-  finitely many standard opens of one common degree `d`.
-* `DCAG.ProjectiveSpace.commonDegreeCoverTop`: the variables of a polynomial ring in finitely
-  many indeterminates are such a family, in degree one.
-* `DCAG.ProjectiveSpace.compactSpace_proj_homogeneousSubmodule`: `Proj R[T₀, …, Tₙ]` is
-  quasi-compact.
-* `DCAG.ProjectiveSpace.isInvertibleModule_twistingSheaf_homogeneousSubmodule`: every twist of
-  the structure sheaf of `Proj R[T₀, …, Tₙ]` is invertible.
-* `DCAG.ProjectiveSpace.isAmple_twistingSheaf_one`: **`𝒪(1)` is ample on `Proj R[T₀, …, Tₙ]`.**
-* `DCAG.ProjectiveSpace.isInvertibleModule_projectiveSpaceTwistingSheaf`: `𝒪(1)` is invertible
-  on `ℙⁿ_S`.
-* `DCAG.ProjectiveSpace.isAmple_projectiveSpaceTwistingSheaf`: **`𝒪(1)` is ample on `ℙⁿ_S`**
-  for `S` affine.
-* `DCAG.ProjectiveSpace.twistAmpleOverAffine`: the named hypothesis
-  `DCAG.TwistAmpleOverAffine` is a theorem.
-* `DCAG.ProjectiveSpace.isRelativelyAmple_of_exists_hasImmersionTwistOver` and
-  `DCAG.ProjectiveSpace.tfae_of_immersionTwistGapUniform`: the implication (5) ⟹ (2) of
-  [Stacks, Tag 01VT] over an affine base with no named input, and the equivalence of conditions
-  (1), (2), (5) and (6) on the single input
-  `DCAG.VeryAmplePowersUniformDegree.ImmersionTwistGapUniform`.
+* `DCAG.ProjectiveSpace.isAmple_twistingSheaf_of_commonDegreeCover`: `𝒪(d)` is ample on `Proj S` if
+  finitely many standard opens of degree `d` cover it.
+* `DCAG.ProjectiveSpace.isInvertibleModule_twistingSheaf_homogeneousSubmodule`: the modules `𝒪(d)`
+  on `Proj R[T₀, …, Tₙ]` are invertible.
+* `DCAG.ProjectiveSpace.isAmple_twistingSheaf_one`: `𝒪(1)` is ample on `Proj R[T₀, …, Tₙ]`.
+* `DCAG.ProjectiveSpace.isAmple_projectiveSpaceTwistingSheaf`: `𝒪(1)` is ample on `ℙⁿ_S` for an
+  affine scheme `S`.
+* `DCAG.ProjectiveSpace.isRelativelyAmple_of_exists_hasImmersionTwistOver`: over an affine base, a
+  module with a positive tensor power that is the pullback of `𝒪(1)` under an immersion into a
+  projective space is relatively ample.
 
 ## References
 
-* [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
 * [Stacks Project, Tag 01Q2](https://stacks.math.columbia.edu/tag/01Q2)
 * [Stacks Project, Tag 01MW](https://stacks.math.columbia.edu/tag/01MW)
-* [Stacks Project, Tag 0B3E](https://stacks.math.columbia.edu/tag/0B3E)
-* [Stacks Project, Tag 0B8L](https://stacks.math.columbia.edu/tag/0B8L)
+* [Stacks Project, Tag 01VT](https://stacks.math.columbia.edu/tag/01VT)
+* [Stacks Project, Tag 02NN](https://stacks.math.columbia.edu/tag/02NN)
 -/
 
 @[expose] public noncomputable section
@@ -86,8 +79,8 @@ section Proj
 variable {A : Type u} {σ : Type v} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- **A twist of the structure sheaf of `Proj S` in a degree whose standard opens cover is
-ample.** -/
+/-- Let `Proj S` be quasi-compact with `𝒪(d)` invertible. If finitely many standard opens of degree
+`d` cover `Proj S`, then `𝒪(d)` is ample. -/
 theorem isAmple_twistingSheaf_of_commonDegreeCover
     (C : AlgebraicGeometry.Proj.CommonDegreeCover 𝒜 ⊤) {c : ℤ} (hc : c = (C.degree : ℤ))
     [CompactSpace (AlgebraicGeometry.Proj 𝒜)]
@@ -111,8 +104,7 @@ variable (R : Type u) [CommRing R] (n : ℕ)
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **The variables cover `Proj R[T₀, …, Tₙ]` in degree one**: the cover of `Proj R[T₀, …, Tₙ]`
-by the standard opens `D₊(Tᵢ)`, as a common-degree cover of degree one. -/
+/-- The covering of `Proj R[T₀, …, Tₙ]` by the standard opens of the variables. -/
 def commonDegreeCoverTop :
     AlgebraicGeometry.Proj.CommonDegreeCover
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) ⊤ :=
@@ -130,27 +122,11 @@ def commonDegreeCoverTop :
             (le_iSup_of_le (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
               (le_inf le_rfl le_top)))) }
 
-/-- **`Proj R[T₀, …, Tₙ]` is quasi-compact.** -/
-instance compactSpace_proj_homogeneousSubmodule :
-    CompactSpace (AlgebraicGeometry.Proj
-      (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R)) := by
-  classical
-  refine (AlgebraicGeometry.Proj.compactSpace_iff _).mpr
-    ⟨Finset.univ.image (MvPolynomial.X : Fin (n + 1) → MvPolynomial (Fin (n + 1)) R),
-      fun f hf => ?_, ?_⟩
-  · obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hf
-    exact ⟨1, Nat.one_pos, DCAG.SymmetricAway.X_mem_homogeneousSubmodule_one i⟩
-  · refine le_trans (DCAG.AlgebraicGeometry.SegreChartProduct.irrelevant_le_span_X R
-      (Fin (n + 1))) (le_trans (Ideal.span_mono ?_) Ideal.le_radical)
-    rintro - ⟨i, rfl⟩
-    exact Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨i, Finset.mem_univ i, rfl⟩)
-
-/-- The common degree of the cover of `Proj R[T₀, …, Tₙ]` by the standard opens of the variables
-is one. -/
+/-- The covering of `Proj R[T₀, …, Tₙ]` by the standard opens of the variables has degree one. -/
 @[simp]
 theorem commonDegreeCoverTop_degree : (commonDegreeCoverTop R n).degree = 1 := rfl
 
-/-- **Every twist of the structure sheaf of `Proj R[T₀, …, Tₙ]` is invertible.** -/
+/-- The modules `𝒪(d)` on `Proj R[T₀, …, Tₙ]` are invertible. -/
 @[ega "II 3.2.5" "special case"]
 instance isInvertibleModule_twistingSheaf_homogeneousSubmodule (d : ℤ) :
     IsInvertibleModule (AlgebraicGeometry.Proj
@@ -163,7 +139,7 @@ instance isInvertibleModule_twistingSheaf_homogeneousSubmodule (d : ℤ) :
       exact DCAG.AlgebraicGeometry.TwistFlatness.adjoin_degree_one_homogeneousSubmodule
         (Fin (n + 1)) R) d
 
-/-- **`𝒪(1)` is ample on `Proj R[T₀, …, Tₙ]`.** -/
+/-- The module `𝒪(1)` on `Proj R[T₀, …, Tₙ]` is ample. -/
 theorem isAmple_twistingSheaf_one :
     IsAmple (AlgebraicGeometry.Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R))
       (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) 1) :=
@@ -181,56 +157,46 @@ variable (n : ℕ) (S : Scheme.{u})
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **The projection `ℙⁿ_S ⟶ ℙⁿ_ℤ` is an affine morphism when `S` is affine.** -/
-instance isAffineHom_toIntegralAtUniverse [IsAffine S] :
-    IsAffineHom (projectiveSpaceOver.toIntegralAtUniverse n S) :=
-  AlgebraicGeometry.ProjectiveSpace.isAffineHom_toIntegralAtUniverse n S
-
-/-- **`𝒪(1)` on the integral model `ℙⁿ_ℤ` is invertible.** -/
-instance isInvertibleModule_twistingSheafAtUniverse :
-    IsInvertibleModule (projectiveSpaceAtUniverse.{u} n) (twistingSheafAtUniverse.{u} n) :=
-  isInvertibleModule_twistingSheaf_homogeneousSubmodule (ULift.{u} ℤ) n 1
-
-/-- **`𝒪(1)` on `ℙⁿ_S` is invertible**, with no hypothesis on `S`. -/
-instance isInvertibleModule_projectiveSpaceTwistingSheaf :
-    IsInvertibleModule (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S) :=
-  DCAG.InvertiblePullback.isInvertibleModule_pullback
-    (projectiveSpaceOver.toIntegralAtUniverse n S) (twistingSheafAtUniverse.{u} n)
-
-/-- **`𝒪(1)` is ample on `ℙⁿ_S` for an affine base `S`.** -/
+/-- For an affine scheme `S`, the module `𝒪(1)` on `ℙⁿ_S` is ample. -/
 theorem isAmple_projectiveSpaceTwistingSheaf [IsAffine S] :
     IsAmple (projectiveSpaceOver n S) (projectiveSpaceTwistingSheaf n S) :=
   DCAG.AmplePullback.isAmple_modulePullback_of_isAffineHom
     (projectiveSpaceOver.toIntegralAtUniverse n S) (twistingSheafAtUniverse.{u} n)
     (isAmple_twistingSheaf_one (ULift.{u} ℤ) n)
 
-/-- **The named hypothesis `DCAG.TwistAmpleOverAffine` is a theorem**: over an
-affine
-base the hyperplane sheaf on projective space is an invertible ample module. -/
-theorem twistAmpleOverAffine : DCAG.TwistAmpleOverAffine.{u} :=
-  fun n S _ => ⟨isInvertibleModule_projectiveSpaceTwistingSheaf n S,
-    isAmple_projectiveSpaceTwistingSheaf n S⟩
-
 end AffineBase
 
-/-! ### Consequences for Stacks Tag 01VT -/
+/-! ### Immersions into projective space over an affine base -/
 
-section Dividend
+section Immersion
 
 open DCAG.AmpleProjectiveImmersion
 
 variable {X S : Scheme.{u}}
 
-/-- **The implication (5) ⟹ (2) of [Stacks, Tag 01VT] with no named input**, over an affine
-base. -/
+/-- If `M` is the pullback of `𝒪(1)` under an immersion into a projective space over an affine base,
+it is the pullback of a relatively ample module under an immersion over the base. -/
+theorem hasRelativeTwistImmersion_of_hasImmersionTwistOver [IsAffine S] (f : X ⟶ S)
+    (M : X.Modules) [IsInvertibleModule X M] (h : HasImmersionTwistOver f M) :
+    DCAG.RelativeVeryAmple.HasRelativeTwistImmersion f M := by
+  obtain ⟨n, i, hi, hover, ⟨e⟩⟩ := h
+  exact ⟨projectiveSpaceOver n S, pullback.fst (terminal.from S) (terminal.from _),
+    projectiveSpaceTwistingSheaf n S, inferInstance,
+    i, hi, hover, (DCAG.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple _ _).mpr
+      (isAmple_projectiveSpaceTwistingSheaf n S), ⟨e⟩⟩
+
+/-- Let `f : X ⟶ S` be quasi-compact with `S` affine. If a positive tensor power of `L` is the
+pullback of `𝒪(1)` under an immersion into a projective space over `S`, then `L` is ample relative
+to `f` (Stacks 01VT, (5) ⇒ (2)). -/
 theorem isRelativelyAmple_of_exists_hasImmersionTwistOver [IsAffine S] (f : X ⟶ S)
     (L : X.Modules) [IsInvertibleModule X L] (hf : QuasiCompact f)
     (h : ∃ d : ℕ, 1 ≤ d ∧ HasImmersionTwistOver f (tensorPowModule X L (d : ℤ))) :
-    DCAG.RelativeAmple.IsRelativelyAmple f L :=
-  DCAG.RelativeAmpleImplications.isRelativelyAmple_of_exists_hasImmersionTwistOver
-    twistAmpleOverAffine f L hf h
+    DCAG.RelativeAmple.IsRelativelyAmple f L := by
+  obtain ⟨d, hd, hd'⟩ := h
+  exact DCAG.RelativeVeryAmple.isRelativelyAmple_of_exists_hasRelativeTwistImmersion_tensorPowModule
+    f L hf ⟨d, hd, hasRelativeTwistImmersion_of_hasImmersionTwistOver f _ hd'⟩
 
-end Dividend
+end Immersion
 
 end DCAG.ProjectiveSpace
 

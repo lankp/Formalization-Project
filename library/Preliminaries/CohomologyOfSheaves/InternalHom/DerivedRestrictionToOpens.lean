@@ -2,77 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedRestrictionToOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyOnAnOpenSubspace
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategoryHoms
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomRestriction
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
+public import Preliminaries.SheavesOfModules.Exactness
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# Derived internal Hom on a ringed space commutes with restriction to an open
+# The derived internal Hom commutes with restriction to an open
 
-Let `(X, O_X)` be a ringed space and let `K`, `L` be objects of `D(O_X)`. **Stacks 08DL** says
-that the derived internal Hom commutes with restriction to an open `U ⊆ X`:
-
-```
-RSheafHom(K|_U, L|_U) = RSheafHom(K, L)|_U.
-```
-
-The reason is that the construction of `RSheafHom(K, L)` is local: it is computed from the
-internal Hom complex `SheafHom^•(A, B)` of representatives whose target is K-injective, the
-sections of that complex over an open `V` are the Hom complex of the restrictions to `V`, and
-the restriction of a K-injective complex stays K-injective (Stacks 08BS). So both sides are the
-class of one and the same complex of `O_U`-modules, and the comparison between them is induced
-degreewise by the canonical restriction isomorphism of internal Homs of modules.
+Let `K` and `L` be objects of the derived category of a ringed space `(X, O_X)` and let `U` be an
+open. Then `RSheafHom(K|_U, L|_U) ≅ RSheafHom(K, L)|_U`. Both are represented by the internal Hom
+complex into a K-injective complex, whose restriction is K-injective. The restriction to the slice
+site of opens in `U` agrees with the restriction to the open subspace.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedRestrict`: restriction of `O_X`-modules to the opens contained
-  in `U`, on derived categories.
-* `DCAG.SheafOfModules.derivedSheafHomRestrictionIso`: the comparison isomorphism
-  `RSheafHom(K, L)|_U ≅ RSheafHom(K|_U, L|_U)` of Stacks 08DL.
-* `DCAG.SheafOfModules.sliceToSubspaceFunctor`: the equivalence between the slice-site model
-  of `O_U`-modules and the open-subspace model.
-* `DCAG.SheafOfModules.derivedRestrictToSubspaceIso`: the identification of the two models of
-  derived restriction to `U`, the slice-site one above and the derived restriction to the open
-  subspace `U`.
-
-## Main results
-
-* `DCAG.SheafOfModules.hasRightDerivedFunctor_homotopyRestriction`: restriction to the opens
-  contained in `U` has a right derived functor, which is the instance hypothesis
-  `derivedRestrictToSubspaceIso` takes and is no longer owed by its consumers.
-
-* `DCAG.SheafOfModules.derivedSheafHomRestrictionIso_natural_left` and
-  `DCAG.SheafOfModules.derivedSheafHomRestrictionIso_natural_right`: the comparison is natural
-  in each of the two variables.
-
-## Implementation notes
-
-A topological space together with a sheaf of commutative rings on it is a ringed site, namely the
-site of its opens with the open-cover topology, and under that reading the derived internal Hom
-of the space is the derived internal Hom of the site. So every statement below is the ringed-site
-statement of Stacks 08JB, read off along `DCAG.SheafOfModules.ringedSite` exactly as the
-K-injectivity statement of `DCAG.SheafOfModules.isKInjective_sheafHomComplex_of_isKFlat` is.
-
-Restriction to `U` is restriction to the *slice site* `Opens X / U`, that is, to the site whose
-objects are the opens contained in `U`; its category of modules is
-`SheafOfModules ((structureSheaf Rc).over U)`. This is the model the section data of an internal
-Hom complex uses — the sections of `SheafHom^•(A, B)` over `V ⊆ U` are indexed by the objects of
-`Opens X / V` — and it is the model in which the chain-level comparison and its local formula are
-stated. It is equivalent to, but not the same as, the open-subspace model `O_U`-modules used in
-`DCAG.SheafOfModules.restrictComplexToSubspace`.
-
-Sheaves of modules on the slice site are indexed by `Tensor.ringSheaf ((ringedSite Rc).over U).O`
-in the derived internal Hom of the slice site and by `(structureSheaf Rc).over U` in the
-restriction functor; these are the same sheaf of rings, but only after the forgetting of
-commutativity is commuted past the pushforward along `Over.forget U`, which is invisible at the
-transparency elaboration uses by default. The functors involved are therefore made
-`implicit_reducible` locally, as they are in the site-level file.
+* `DCAG.SheafOfModules.derivedSheafHomRestrictionIso`: the isomorphism.
+* `DCAG.SheafOfModules.derivedRestrictToSubspaceIso`: the comparison of the two restrictions.
 
 ## References
 
@@ -114,17 +72,15 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X) (U : Opens X)
   [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)]
   [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)]
 
-/-- Restriction of `O_X`-modules to the opens contained in `U`, on derived categories. It is the
-functor induced by the degreewise restriction of complexes, which is exact, so it takes the class
-of a complex to the class of its restriction. -/
+/-- The restriction of `O_X`-modules to the opens in `U` on derived categories. It is reducible
+since it only abbreviates the functor of an exact functor. -/
 abbrev derivedRestrict :
     DerivedCategory (StructureSheafModules Rc) ⥤
       DerivedCategory (SheafOfModules.{u} ((structureSheaf Rc).over U)) :=
   (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U).mapDerivedCategory
 
-/-- **Stacks 08DL.** For objects `K`, `L` of `D(O_X)` the derived internal Hom commutes with
-restriction to an open `U`: restricting `RSheafHom(K, L)` to the opens contained in `U` gives the
-derived internal Hom `RSheafHom(K|_U, L|_U)` of the restrictions. -/
+/-- For objects `K`, `L` of `D(O_X)` and an open `U`, the isomorphism of the restriction of
+`RSheafHom(K, L)` to `U` with `RSheafHom(K|_U, L|_U)`. -/
 @[stacks 08DL]
 def derivedSheafHomRestrictionIso (K L : DerivedCategory (StructureSheafModules Rc)) :
     (derivedRestrict Rc U).obj
@@ -137,7 +93,7 @@ def derivedSheafHomRestrictionIso (K L : DerivedCategory (StructureSheafModules 
   letI : PreservesFiniteColimits
       (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf (ringedSite Rc).O) U) :=
     ‹PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)›
-  exact (RingedSite.derivedHomRestriction (ringedSite Rc) U).iso K L
+  exact RingedSite.derivedHomRestrictionIso (ringedSite Rc) U K L
 
 /-- The restriction functor along the ringed-site structure sheaf preserves finite limits; the two
 structure sheaves agree up to commutativity forgetting. -/
@@ -163,16 +119,14 @@ theorem derivedSheafHomRestrictionIso_natural_right
       (derivedSheafHomRestrictionIso Rc U K L).hom ≫
         ((RingedSite.derivedSheafHomBifunctor ((ringedSite Rc).over U)).obj
           (op ((derivedRestrict Rc U).obj K))).map ((derivedRestrict Rc U).map g) := by
-  exact (RingedSite.derivedHomRestriction (ringedSite Rc) U).natural_right g
+  exact RingedSite.derivedHomRestrictionIso_natural_right (ringedSite Rc) U g
 
 section OpenSubspace
 
 open ExtensionByZeroModules DCAG.Cohomology.OpenSubspace
 
-/-- Mathlib's equivalence between the slice-site model of `O_U`-modules, modules over the
-structure sheaf of the site of opens contained in `U`, and the open-subspace model, modules over
-the restriction of the structure sheaf to the topological space `U`. This is the functor of that
-equivalence, with its target named in the open-subspace model. -/
+/-- The functor from modules on the slice site of opens in `U` to modules on the open subspace `U`.
+It is an equivalence. -/
 def sliceToSubspaceFunctor :
     SheafOfModules.{u} ((structureSheaf Rc).over U) ⥤
       SheafOfModules.{u} (resRing U (structureSheaf Rc)) :=
@@ -201,19 +155,15 @@ omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [HasSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u}]
   [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)]
   [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)] in
-/-- Restriction of `O_X`-modules to the opens contained in `U`, followed by the equivalence
-between the slice-site and the open-subspace model of `O_U`-modules, is restriction to the open
-subspace `U`. Both functors send a module to its sections over the opens contained in `U`, with
-the sections of `O_X` over those opens acting, so the equality holds on the nose. -/
+/-- The restriction to the slice site followed by the equivalence with modules on the open subspace
+is the restriction to the open subspace. -/
 theorem overFunctor_comp_sliceToSubspaceFunctor :
     SheafOfModules.overFunctor.{u} (structureSheaf Rc) U ⋙ sliceToSubspaceFunctor Rc U =
       jStar U (structureSheaf Rc) :=
   rfl
 
-/-- Restriction to the opens contained in `U` on derived categories, read through the
-equivalence between the slice-site and the open-subspace model of `O_U`-modules, is induced by
-restriction to the open subspace `U` on homotopy categories. This is the factorization that
-exhibits it as a right derived functor of that homotopy-category functor. -/
+/-- The derived restriction to the slice site followed by the equivalence with the open subspace is
+induced by the restriction on homotopy categories. -/
 def derivedRestrictToSubspaceFactorsh :
     DerivedCategory.Qh ⋙ derivedRestrict Rc U ⋙
         (sliceToSubspaceFunctor Rc U).mapDerivedCategory ≅
@@ -230,12 +180,7 @@ def derivedRestrictToSubspaceFactorsh :
         (eqToIso (overFunctor_comp_sliceToSubspaceFunctor Rc U)) (ComplexShape.up ℤ))
       DerivedCategory.Qh
 
-/-- **Restriction to the opens contained in `U` has a right derived functor.** Restriction is
-exact, so `DCAG.SheafOfModules.derivedRestrictToSubspaceFactorsh` exhibits the functor it
-induces on derived categories as a right derived functor of it, and having one is having one.
-
-This discharges the instance hypothesis of
-`DCAG.SheafOfModules.derivedRestrictToSubspaceIso`. -/
+/-- The restriction to an open has a right derived functor. -/
 instance hasRightDerivedFunctor_homotopyRestriction :
     (homotopyRestriction (structureSheaf Rc) U).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheaf Rc))
@@ -249,14 +194,8 @@ instance hasRightDerivedFunctor_homotopyRestriction :
     (RF := derivedRestrict Rc U ⋙ (sliceToSubspaceFunctor Rc U).mapDerivedCategory)
     (α := (derivedRestrictToSubspaceFactorsh Rc U).inv)
 
-/-- **The two models of derived restriction to an open agree.** Restriction of `O_X`-modules to
-the opens contained in `U`, induced on derived categories and read through the equivalence
-between the slice-site and the open-subspace model of `O_U`-modules, is the unbounded derived
-restriction to the open subspace `U`.
-
-Restriction is exact, so the functor it induces on derived categories already inverts the
-quasi-isomorphisms and is therefore a right derived functor of restriction on homotopy
-categories; the comparison is the uniqueness of a right derived functor. -/
+/-- The derived restriction to the slice site followed by the equivalence with the open subspace is
+the derived restriction to the open subspace. -/
 def derivedRestrictToSubspaceIso
     [(homotopyRestriction (structureSheaf Rc) U).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheaf Rc))

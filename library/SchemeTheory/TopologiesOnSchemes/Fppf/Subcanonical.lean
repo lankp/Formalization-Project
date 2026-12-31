@@ -2,82 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fppf/Subcanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 
 /-!
 # The big fppf site is subcanonical
 
-A Grothendieck topology is *subcanonical* when every representable presheaf is a sheaf for
-it. Mathlib knows that the fppf topology on the category of *all* schemes is subcanonical,
-and that a localization `J.over X` of a subcanonical topology is subcanonical. A big fppf
-site is neither of these: it is carried by the size-bounded full subcategory `Sch_κ` of
-schemes, with a *chosen* set-sized system of covering families, so the statement has to be
-transported across the inclusion `Sch_κ ⥤ Sch`.
-
-The transport is not a dense-subsite argument. `Sch_κ` is *not* dense in `Sch`: a scheme
-whose ring of global sections exceeds the cutoff has no open covering by schemes of size
-below the cutoff, so there is no cover-dense functor to appeal to. What makes the transport
-work instead is that `Sch_κ` is a *full* subcategory closed under fibre products, so for an
-object `Z` of the site the representable `yoneda.obj Z` is the restriction along the
-inclusion of the representable `yoneda.obj Z` on all schemes, and restriction along a
-functor preserving the relevant fibre products does not change the sheaf condition for a
-covering family of the subcategory. The sheaf condition is then read off from the fppf
-sheaf condition in `Sch`, which Mathlib supplies.
-
-This file isolates that argument as a statement about an arbitrary fully faithful functor
-and then applies it to the big fppf site and to its localization over a contained scheme.
-The big étale and big smooth sites are built the same way and can reuse the general
-statement; for them the subcanonicality of the ambient topology on `Sch` is not a Mathlib
-instance but follows from `CategoryTheory.GrothendieckTopology.Subcanonical.of_le` applied
-to `AlgebraicGeometry.Scheme.etalePrecoverage_le_fppfPrecoverage` and
-`AlgebraicGeometry.Scheme.smoothPrecoverage_le_fppfPrecoverage`.
+Every representable presheaf on a big fppf site is a sheaf.  The inclusion of the site into the
+category of schemes is fully faithful and preserves fibre products, so the statement follows from
+the one for all schemes, which is in Mathlib.
 
 ## Main results
 
-* `CategoryTheory.Precoverage.subcanonical_toGrothendieck_of_fullyFaithful`: a precoverage
-  whose covering families become covering under a fully faithful functor preserving fibre
-  products, and which is stable under base change up to refinement, generates a
-  subcanonical topology as soon as the target precoverage generates one.
-* `AlgebraicGeometry.BigFppfSite.subcanonical_topology`: the topology of a big fppf site is
-  subcanonical.
-* `AlgebraicGeometry.BigFppfOver.subcanonical_topology`: the topology of the big fppf site
-  of a scheme contained in a big fppf site is subcanonical.
-* `AlgebraicGeometry.BigFppfOver.isSheaf_pullback_yoneda_obj`: a fibre product of a sheaf
-  over a sheaf along a morphism from a representable presheaf is a sheaf. This is the form
-  in which the sheaf condition of a representable is consumed by the descent arguments for
-  algebraic spaces.
-
-## Implementation notes
-
-The chosen covering families of a big fppf site are stable under base change in Mathlib's
-strict sense (`CategoryTheory.Precoverage.IsStableUnderBaseChange`), even though a different
-choice of fibre products gives a different presieve, and the étale case is proved:
-`IsStableUnderBaseChange` asks only that the base-changed presieve
-be presented by *some* chosen family, and a combinatorially equivalent chosen family has the
-*same* presieve, so
-`AlgebraicGeometry.Space.exists_chosen_etaleCovering` supplies it. See
-`AlgebraicGeometry.BigFppfSite.etalePrecoverage_isStableUnderBaseChange` in
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalence`. The same
-argument applies
-verbatim to the fppf, Zariski and smooth chosen families, whose instances are not yet
-stated only because nothing has needed them.
-
-Nothing below depends on the strict form: what this file uses is the weaker coverage axiom —
-a chosen family refining the base change — and that is all the sheaf condition needs, so the
-argument goes through
-`CategoryTheory.Coverage` rather than through base-change stability.
+* `CategoryTheory.Precoverage.subcanonical_toGrothendieck_of_fullyFaithful`: subcanonicity passes
+  along a fully faithful functor that preserves fibre products.
+* `AlgebraicGeometry.BigFppfSite.subcanonical_topology`,
+  `AlgebraicGeometry.BigFppfOver.subcanonical_topology`
+* `AlgebraicGeometry.BigFppfOver.isSheaf_pullback_yoneda_obj`: a fibre product of a sheaf and a
+  representable presheaf over a sheaf is a sheaf.
 
 ## References
 
 * [Stacks Project, Tag 021R](https://stacks.math.columbia.edu/tag/021R)
 * [Stacks Project, Tag 021S](https://stacks.math.columbia.edu/tag/021S)
-* [Stacks Project, Tag 021U](https://stacks.math.columbia.edu/tag/021U)
 * [Stacks Project, Tag 03O3](https://stacks.math.columbia.edu/tag/03O3)
 -/
 
@@ -89,13 +43,7 @@ universe w v u₁ u₂ u
 
 namespace CategoryTheory
 
-/-! ### Site-independent input
-
-Three general facts, stated for an arbitrary site: a fully faithful functor identifies a
-representable presheaf with the restriction of a representable presheaf on the target
-category; subcanonicality therefore transports along such a functor whenever it preserves
-the fibre products the sheaf condition refers to; and a fibre product of sheaves of types,
-formed in presheaves, is again a sheaf. -/
+/-! ### General sites -/
 
 /-- For a fully faithful functor `F`, the canonical map
 `yoneda.obj X ⟶ F.op ⋙ yoneda.obj (F.obj X)` of `CategoryTheory.yonedaMap` is an
@@ -115,17 +63,10 @@ lemma Functor.yonedaMapIso_hom {C : Type u₁} [Category.{v} C] {D : Type u₂} 
     (F.yonedaMapIso X).hom = yonedaMap F X :=
   rfl
 
-/-- Subcanonicality transported along a fully faithful functor.
-
-Let `F : C ⥤ D` be fully faithful, let `C` have fibre products and let `F` preserve them.
-Let `K` be a precoverage on `C` which is below the comap along `F` of a precoverage `J` on
-`D` generating a subcanonical topology — that is, every `K`-covering family becomes a
-`J`-covering family — and suppose that every base change of a `K`-covering family is refined
-by a `K`-covering family. Then the topology generated by `K` is subcanonical.
-
-The refinement hypothesis is the coverage axiom; it is strictly weaker than
-`CategoryTheory.Precoverage.IsStableUnderBaseChange`, which a system of *chosen* covering
-families does not satisfy. -/
+/-- Let `F : C ⥤ D` be a fully faithful functor that preserves fibre products, and `K` a precoverage
+on `C` whose covering families become covering for a precoverage `J` on `D` that generates a
+subcanonical topology.  If every base change of a `K`-covering family is refined by a `K`-covering
+family, then `K` generates a subcanonical topology. -/
 theorem Precoverage.subcanonical_toGrothendieck_of_fullyFaithful {C : Type u₁} [Category.{v} C]
     {D : Type u₂} [Category.{v} D] (K : Precoverage C) (J : Precoverage D) (F : C ⥤ D)
     [F.Full] [F.Faithful] [Limits.HasPullbacks C]
@@ -135,9 +76,9 @@ theorem Precoverage.subcanonical_toGrothendieck_of_fullyFaithful {C : Type u₁}
     (hrefine : ∀ {X Y : C} (f : Y ⟶ X) (R : Presieve X), R ∈ K X →
       ∃ T ∈ K Y, T.FactorsThruAlong R f) :
     K.toGrothendieck.Subcanonical := by
-  let L : Coverage C := { toPrecoverage := K, pullback := @fun _ _ f R hR => hrefine f R hR }
+  let L : Coverage C := { toPrecoverage := K, pullback := @fun _ _ f R hR ↦ hrefine f R hR }
   have hL : L.toGrothendieck = K.toGrothendieck := L.toGrothendieck_toPrecoverage.symm
-  refine GrothendieckTopology.Subcanonical.of_isSheaf_yoneda_obj _ fun Z => ?_
+  refine GrothendieckTopology.Subcanonical.of_isSheaf_yoneda_obj _ fun Z ↦ ?_
   rw [← hL, Presieve.isSheaf_coverage]
   intro X R hR
   exact Presieve.isSheafFor_iso (F.yonedaMapIso Z).symm
@@ -145,11 +86,7 @@ theorem Precoverage.subcanonical_toGrothendieck_of_fullyFaithful {C : Type u₁}
       ((GrothendieckTopology.Subcanonical.isSheaf_of_isRepresentable
         (J := J.toGrothendieck) _).isSheafFor_of_mem_precoverage (hle _ hR)))
 
-/-- A fibre product of sheaves, formed in presheaves, is a sheaf.
-
-Sheaves are closed under limits, and the inclusion of sheaves into presheaves creates them,
-so the presheaf fibre product is canonically isomorphic to the fibre product taken in
-sheaves. -/
+/-- A fibre product of sheaves, formed in presheaves, is a sheaf. -/
 theorem Presheaf.isSheaf_pullback {C : Type u₁} [Category.{v} C] (J : GrothendieckTopology C)
     {A : Type*} [Category A] [Limits.HasPullbacks A] {X Y Z : Cᵒᵖ ⥤ A}
     (f : X ⟶ Z) (g : Y ⟶ Z) (hX : Presheaf.IsSheaf J X)
@@ -166,14 +103,8 @@ namespace AlgebraicGeometry
 
 namespace BigFppfSite
 
-/-- The coverage axiom for the chosen covering families of a big fppf site: the base change
-of a chosen covering family along any morphism of the site is refined by a chosen covering
-family.
-
-This is the base change axiom `AlgebraicGeometry.BigFppfSite.isSite` read at the level of
-presieves. The fibre products it produces need not be the chosen fibre products of
-`Sch_κ`, which is why the conclusion is a refinement rather than an equality of
-presieves. -/
+/-- The base change of a chosen covering family along any morphism of the site is refined by a
+chosen covering family. -/
 theorem exists_mem_precoverage_factorsThruAlong (B : BigFppfSite.{u}) {X Y : B.Schemes}
     (f : Y ⟶ X) (R : Presieve X) (hR : R ∈ B.precoverage X) :
     ∃ T ∈ B.precoverage Y, T.FactorsThruAlong R f := by
@@ -184,15 +115,10 @@ theorem exists_mem_precoverage_factorsThruAlong (B : BigFppfSite.{u}) {X Y : B.S
   rintro Z g ⟨i⟩
   exact ⟨E.X i, π₁ i, E.f i, ⟨i⟩, (hpb i).w⟩
 
-/-- The topology of a big fppf site is subcanonical: every representable presheaf on
-`Sch_κ` is a sheaf for the chosen fppf covering families.
-
-The inclusion `Sch_κ ⥤ Sch` is fully faithful and preserves fibre products, and a chosen
-covering family becomes an fppf covering family of schemes, so this is Mathlib's
-subcanonicality of the fppf topology on all schemes transported along the inclusion. -/
+/-- The topology of a big fppf site is subcanonical. -/
 instance subcanonical_topology (B : BigFppfSite.{u}) : B.topology.Subcanonical :=
   B.precoverage.subcanonical_toGrothendieck_of_fullyFaithful Scheme.fppfPrecoverage
-    B.inclusion (fun _ _ hR => by
+    B.inclusion (fun _ _ hR ↦ by
       obtain ⟨_, rfl, hE⟩ := hR
       exact hE.1)
     B.exists_mem_precoverage_factorsThruAlong
@@ -205,11 +131,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace BigFppfOver
 
-/-- The topology of the big fppf site of a scheme `S` contained in a big fppf site is
-subcanonical.
-
-The topology is the localization of the site's topology at `S`, and a localization of a
-subcanonical topology is subcanonical. -/
+/-- The topology of the big fppf site of a scheme is subcanonical. -/
+@[sga "3 IV 4.5.3" "special case"]
 instance subcanonical_topology : (BigFppfOver.topology B S hS).Subcanonical :=
   inferInstanceAs (B.topology.over (B.obj hS)).Subcanonical
 
@@ -221,13 +144,8 @@ theorem isSheaf_yoneda_obj (a : BigFppfOver B S hS) :
 
 variable {B S hS}
 
-/-- A fibre product of a sheaf over a sheaf along a morphism from a representable presheaf,
-formed in presheaves on the big fppf site of `S`, is a sheaf.
-
-This is the shape in which the descent arguments for algebraic spaces use the sheaf
-condition of a representable: Stacks 03I2 forms `X ×[Y] yoneda.obj a` for a sheaf `X`, a
-sheaf `Y` and a representable chart of `Y`, and needs the result to be a sheaf before it can
-be representable. -/
+/-- A fibre product of a sheaf and a representable presheaf over a sheaf, formed in presheaves on
+the big fppf site of `S`, is a sheaf. -/
 theorem isSheaf_pullback_yoneda_obj {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     {a : BigFppfOver B S hS} (h : yoneda.obj a ⟶ Y)
     (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)

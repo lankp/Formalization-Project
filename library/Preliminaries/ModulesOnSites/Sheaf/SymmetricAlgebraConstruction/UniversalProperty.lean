@@ -2,84 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraConstruction/UniversalProperty.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sheafify
 
 /-!
-# The universal property of the sectionwise symmetric algebra
+# The universal property of the symmetric algebra of a presheaf of modules
 
-`PresheafOfModules.symPowIntGradedAlgebra F` is the sectionwise symmetric algebra of a presheaf
-of modules `F`. This file proves that it is *universal*: a degreewise morphism out of it into any
-graded algebra of presheaves of modules carrying a pairwise-commuting degree-one generator exists
-and is unique, as a unital homomorphism of graded algebras. Through
-`DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify` that is the missing half of
-`SheafOfModules.GradedAlgebra.IsSymmetricAlgebra` for the sheafified algebra, so the headline
-result is `PresheafOfModules.isSymmetricAlgebra_symmetricAlgebraSheafify`: the sheafification of
-the sectionwise symmetric algebra **is** the symmetric algebra of the sheafified module, in the
-sense of Stacks Section 17.21.
-
-## Main definitions
-
-* `DCAG.GradedAlgebra.cmpSectionsInt`: the comparison map on sections in an integer degree —
-  lift a section of the symmetric algebra of the sections of `F` into the ungraded realization of
-  the target, then project onto the degree-`n` summand. For a nonnegative degree it is
-  `DCAG.GradedAlgebra.cmpSections` on the nose, and in a negative degree it is zero because its
-  source is.
-* `DCAG.GradedAlgebra.cmpInt`: the resulting morphism `symPowInt n F ⟶ Pc n` of presheaves of
-  modules.
-* `DCAG.GradedAlgebra.unitalHomInt`: the two bundled together — the unital homomorphism
-  `symPowIntGradedAlgebra F ⟶ A` extending a pairwise-commuting degree-one generator of `A`.
+Let `F` be a presheaf of modules and `A` a graded algebra of presheaves of modules with a morphism
+from `F` to its part of degree one whose image commutes.
 
 ## Main results
 
-* `DCAG.GradedAlgebra.incl_cmpSectionsInt`: **the lift of a degree-`n` section is homogeneous
-  of degree `n`.** This is what makes the comparison multiplicative, and it is the one fact that
-  needs an induction: by `SymmetricAlgebra.symmetricPower_eq_span_prod_ι` it is enough to check
-  it on a product of `n` degree-one generators, where
-  `SymmetricAlgebra.liftComm_prod_ι` and `DCAG.GradedAlgebra.incl_homogeneousProd` identify the
-  lift with `DCAG.GradedAlgebra.incl n` of an ordered product.
-* `DCAG.GradedAlgebra.unitalHom_app_prod_ι`: **a unital homomorphism out of the sectionwise
-  symmetric algebra is determined on products of degree-one generators** by its degree-one
-  component. With `SymPow.ext_of_prod_ι` this is the uniqueness half.
-* `DCAG.GradedAlgebra.existsUnique_unitalHom_symPowInt`: **the universal property**, in exactly
-  the shape `DCAG.GradedAlgebra.isUniversal_sheafify` consumes.
-* `PresheafOfModules.isSymmetricAlgebra_symmetricAlgebraSheafify`:
-  `SheafOfModules.GradedAlgebra.IsSymmetricAlgebra (symmetricAlgebraSheafify α F)
-  (symmetricAlgebraSheafifyGen α F)`.
-
-## Implementation notes
-
-**Why the comparison is defined uniformly in the degree.** `DCAG.GradedAlgebra.cmpSections` is
-indexed by `ℕ`, and a graded algebra in the sense of `SheafOfModules.GradedAlgebra` is indexed by
-`ℤ`. Rather than extend the `ℕ`-indexed map by zero in negative degrees — which puts a case
-analysis into the statement of every lemma about it — `cmpSectionsInt` is defined by the same
-formula for *every* integer degree, with `SymPow.symmetricPowerInt` as its source. In a negative
-degree that source is the zero submodule, so the map is zero automatically, and the identity
-`cmpSectionsInt (k : ℤ) = cmpSections k` holds by `rfl`, which is what lets
-`cmpSections_prod_ι` and `cmpSections_naturality` be reused verbatim. The only two places a case
-analysis on the sign of the degree survives are `cmpSectionsInt_naturality` and
-`incl_cmpSectionsInt`, where it is genuinely needed.
-
-**Degrees of ordered products.** `DCAG.GradedAlgebra.homogeneousProd` multiplies on the right,
-so a product of `k + 1` degree-one sections has degree `(k : ℤ) + 1`, which is *definitionally*
-`((k + 1 : ℕ) : ℤ)`. That is what makes the induction in `unitalHom_app_prod_ι` transport-free:
-the `map_mul` law of a unital homomorphism is applied at `(i, j) = ((k : ℤ), 1)` and its
-conclusion lands in the degree the inductive statement asks for, with no `cast`.
-
-**Universes.** Unchanged from
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification`: the ring universe
-`w` and the module universe `max w a` are tied together because `SymmetricAlgebra R M` for
-`R : Type w` and `M : Type a` lives in `Type (max w a)`.
-
-**No `@[stacks]` tag.** Tag 01CG is the assertion that the comparison map from the presheaf of
-sectionwise symmetric powers into `Symⁿ F` becomes an isomorphism after sheafification. That is
-*not* what is proved here: what is proved is the universal property of the sheafified algebra,
-and deducing 01CG from it additionally needs the identification of
-`PresheafOfModules.symPowInt (n : ℤ) F` with `PresheafOfModules.symPow n F`, against which
-`SheafOfModules.GradedAlgebra.symPowCmp` is stated. So nothing below is tagged.
+* `DCAG.GradedAlgebra.existsUnique_unitalHom_symPowInt`: the morphism extends uniquely to a
+  homomorphism from the symmetric algebra of `F` to `A`.
+* `PresheafOfModules.isSymmetricAlgebra_symmetricAlgebraSheafify`: the universal property of the
+  sheafification.
 
 ## References
 
@@ -103,13 +44,8 @@ variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (A : DCAG.GradedAlgebra Pc) {F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)}
   (gen : F ⟶ Pc 1)
 
-/-- **The comparison map on sections, in an integer degree.** A section of the degree-`n`
-symmetric power of the sections of `F` is lifted into the ungraded realization of the graded
-algebra and projected onto the degree-`n` summand.
-
-The formula is the same for every integer degree: in a negative degree the source is the zero
-submodule, so the map is zero, and in a nonnegative degree this is
-`DCAG.GradedAlgebra.cmpSections` on the nose (`cmpSectionsInt_natCast`). -/
+/-- The map from the `n`-th symmetric power of the sections of `F` to the sections of degree `n` of
+a graded algebra, for an integer `n`. -/
 noncomputable def cmpSectionsInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ) :
     SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) →ₗ[(O ⋙ forget₂ _
       RingCat).obj X] (Pc n).obj X :=
@@ -121,15 +57,7 @@ noncomputable def cmpSectionsInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ
             RingCat).obj X] A.Total X).comp
       (SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)).subtype)
 
-/-- **The lift of a degree-`n` section is homogeneous of degree `n`.** This is the fact that
-makes the comparison map multiplicative: the lift of a section of `Symⁿ` into the ungraded
-realization is `DCAG.GradedAlgebra.incl n` of its image under the comparison map.
-
-For a nonnegative degree the products of `n` degree-one generators span `Symⁿ`
-(`SymmetricAlgebra.symmetricPower_eq_span_prod_ι`) and on such a product the lift is an ordered
-product of degree-one sections (`SymmetricAlgebra.liftComm_prod_ι`), hence homogeneous by
-`DCAG.GradedAlgebra.incl_homogeneousProd`; the property is preserved by sums and scalars. In a
-negative degree the section is zero. -/
+/-- The lift of a degree-`n` section is homogeneous of degree `n`. -/
 theorem incl_cmpSectionsInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ)
     (x : SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     A.incl n (A.cmpSectionsInt gen hc n X x) = A.liftTotal gen hc X x := by
@@ -146,9 +74,8 @@ theorem incl_cmpSectionsInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ)
           have hprod : A.liftTotal gen hc X
               (∏ i : Fin k, SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) (s i)) =
               A.incl (k : ℤ) (A.homogeneousProd X k fun i => gen.app X (s i)) := by
-            rw [liftTotal, SymmetricAlgebra.liftComm_prod_ι,
-              A.incl_homogeneousProd X k fun i => gen.app X (s i)]
-            rfl
+            exact (SymmetricAlgebra.liftComm_prod_ι ..).trans
+              (A.incl_homogeneousProd X k fun i => gen.app X (s i)).symm
           rw [hprod, A.proj_incl]
       | zero =>
           rw [map_zero, map_zero]
@@ -163,8 +90,7 @@ theorem incl_cmpSectionsInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ)
     rw [hx, map_zero, A.incl_zero]
     exact (map_zero (A.liftTotal gen hc X)).symm
 
-/-- The integer-degree comparison map commutes with restriction. In a nonnegative degree this is
-`DCAG.GradedAlgebra.cmpSections_naturality`; in a negative degree both sides vanish. -/
+/-- The integer-degree comparison map commutes with restriction. -/
 theorem cmpSectionsInt_naturality (hc : A.GenCommutes gen) (n : ℤ) {X Y : Cᵒᵖ} (f : X ⟶ Y)
     (x : SymPow.symmetricPowerInt n ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) :
     (Pc n).map f (A.cmpSectionsInt gen hc n X x) =
@@ -174,31 +100,25 @@ theorem cmpSectionsInt_naturality (hc : A.GenCommutes gen) (n : ℤ) {X Y : Cᵒ
   · exact A.cmpSections_naturality gen hc k f x
   · have hx : x = 0 :=
       SymPow.eq_zero_of_neg_of_mem_symmetricPowerInt _ _ (Int.negSucc_lt_zero k) x
-    rw [hx, map_zero, map_zero, map_zero, map_zero]
-    rfl
+    rw [hx, map_zero, map_zero, map_zero]
+    exact (map_zero _).symm
 
-/-- **The comparison morphism in an integer degree.** The presheaf of sectionwise symmetric
-powers in degree `n` maps to the degree-`n` piece of a graded algebra of presheaves of modules
-carrying a pairwise-commuting degree-one generator. -/
+/-- The morphism from the presheaf of `n`-th symmetric powers to the part of degree `n` of a graded
+algebra, for an integer `n`. -/
 noncomputable def cmpInt (hc : A.GenCommutes gen) (n : ℤ) :
     PresheafOfModules.symPowInt n F ⟶ Pc n where
   app X := ModuleCat.ofHom (A.cmpSectionsInt gen hc n X)
   naturality f := ModuleCat.hom_ext (LinearMap.ext fun x =>
     (A.cmpSectionsInt_naturality gen hc n f x).symm)
 
-/-- **The lift of a local section of `symPowInt n F` is homogeneous of degree `n`**, in the
-spelling the multiplicativity proof below is written in: `incl_cmpSectionsInt` with the local
-section read through `PresheafOfModules.symPowIntVal`. -/
+/-- The image of a section under `cmpInt`, in the sum of the homogeneous parts. -/
 theorem incl_cmpInt (hc : A.GenCommutes gen) (n : ℤ) (X : Cᵒᵖ)
     (x : (PresheafOfModules.symPowInt n F).obj X) :
     A.incl n (PresheafOfModules.Hom.app (A.cmpInt gen hc n) X x) =
       A.liftTotal gen hc X (PresheafOfModules.symPowIntVal x) :=
   A.incl_cmpSectionsInt gen hc n X x
 
-/-- **The comparison morphism is multiplicative on homogeneous local sections.** Both sides
-become `DCAG.GradedAlgebra.incl` of the same element of the ungraded realization, by
-`incl_cmpSectionsInt` and `DCAG.GradedAlgebra.incl_mul_incl`, and
-`DCAG.GradedAlgebra.proj_incl` recovers them from it. -/
+/-- The comparison morphism is multiplicative on homogeneous local sections. -/
 theorem cmpInt_map_mul (hc : A.GenCommutes gen) (i j : ℤ) (X : Cᵒᵖ)
     (x : (PresheafOfModules.symPowInt i F).obj X)
     (y : (PresheafOfModules.symPowInt j F).obj X) :
@@ -217,7 +137,7 @@ theorem cmpInt_map_mul (hc : A.GenCommutes gen) (i j : ℤ) (X : Cᵒᵖ)
   exact (A.proj_incl X (i + j) _).symm.trans
     ((congrArg (A.proj X (i + j)) key).trans (A.proj_incl X (i + j) _))
 
-/-- **The comparison morphism carries the unit to the unit.** -/
+/-- The morphism `cmpInt` sends `1` to `1`. -/
 theorem cmpInt_map_one (hc : A.GenCommutes gen) (X : Cᵒᵖ) :
     PresheafOfModules.Hom.app (A.cmpInt gen hc 0) X
         ((PresheafOfModules.symPowIntOne F).eval X) = A.one.eval X := by
@@ -226,8 +146,8 @@ theorem cmpInt_map_one (hc : A.GenCommutes gen) (X : Cᵒᵖ) :
     rw [A.incl_cmpInt, PresheafOfModules.symPowIntVal_one, map_one, ← A.one_eq_incl X]
   exact (A.proj_incl X 0 _).symm.trans ((congrArg (A.proj X 0) key).trans (A.proj_incl X 0 _))
 
-/-- **The comparison morphism carries the degree-one generator of the sectionwise symmetric
-algebra to the given generator.** -/
+/-- The comparison morphism carries the degree-one generator of the sectionwise symmetric algebra to
+the given generator. -/
 theorem cmpInt_app_gen (hc : A.GenCommutes gen) (X : Cᵒᵖ) (s : F.obj X) :
     PresheafOfModules.Hom.app (A.cmpInt gen hc 1) X
         (PresheafOfModules.Hom.app (PresheafOfModules.symPowIntGen F) X s) =
@@ -235,12 +155,11 @@ theorem cmpInt_app_gen (hc : A.GenCommutes gen) (X : Cᵒᵖ) (s : F.obj X) :
   have key : A.incl 1 (PresheafOfModules.Hom.app (A.cmpInt gen hc 1) X
         (PresheafOfModules.Hom.app (PresheafOfModules.symPowIntGen F) X s)) =
       A.incl 1 (PresheafOfModules.Hom.app gen X s) := by
-    rw [A.incl_cmpInt, PresheafOfModules.symPowIntVal_gen, liftTotal,
-      SymmetricAlgebra.liftComm_ι]
-    rfl
+    rw [A.incl_cmpInt, PresheafOfModules.symPowIntVal_gen, liftTotal]
+    exact (SymmetricAlgebra.liftComm_ι ..)
   exact (A.proj_incl X 1 _).symm.trans ((congrArg (A.proj X 1) key).trans (A.proj_incl X 1 _))
 
-/-- **The unital homomorphism out of the sectionwise symmetric algebra** determined by a
+/-- The unital homomorphism out of the sectionwise symmetric algebra determined by a
 pairwise-commuting degree-one generator of a graded algebra of presheaves of modules. -/
 noncomputable def unitalHomInt (hc : A.GenCommutes gen) :
     UnitalHom (PresheafOfModules.symPowIntGradedAlgebra F) A where
@@ -255,11 +174,8 @@ theorem unitalHomInt_app (hc : A.GenCommutes gen) (n : ℤ) :
 
 /-! ### Uniqueness -/
 
-/-- **A unital homomorphism out of the sectionwise symmetric algebra is determined on products of
-degree-one generators by its degree-one component.** The induction is on the number of factors,
-with the inductive step the `map_mul` law at degrees `((k : ℤ), 1)`; because
-`DCAG.GradedAlgebra.homogeneousProd` multiplies on the right, that law lands in degree
-`(k : ℤ) + 1`, which is definitionally `((k + 1 : ℕ) : ℤ)`, so no transport appears. -/
+/-- A unital homomorphism out of the sectionwise symmetric algebra is determined on products of
+degree-one generators by its degree-one component. -/
 theorem unitalHom_app_prod_ι
     (g : UnitalHom (PresheafOfModules.symPowIntGradedAlgebra F) A)
     (hg : ∀ (X : Cᵒᵖ) (s : F.obj X),
@@ -291,20 +207,10 @@ theorem unitalHom_app_prod_ι
           (hx.trans (Fin.prod_univ_castSucc fun i =>
             SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) (s i)))
       rw [hdecomp]
-      exact (g.map_mul (k : ℤ) 1 X _ _).trans (by
-        rw [ih (fun i => s i.castSucc) ⟨_, hmem⟩ rfl, hg]
-        rfl)
+      exact (g.map_mul (k : ℤ) 1 X _ _).trans (congrArg₂ (fun a b ↦ (A.mul (k : ℤ) 1).app X a b)
+        (ih (fun i => s i.castSucc) ⟨_, hmem⟩ rfl) (hg ..))
 
-/-- **The universal property of the sectionwise symmetric algebra.** A pairwise-commuting
-degree-one generator of a graded algebra of presheaves of modules is extended by a *unique*
-unital homomorphism out of the sectionwise symmetric algebra.
-
-Existence is `unitalHomInt`, built from the degreewise comparison map `cmpInt`. Uniqueness is
-`unitalHom_app_prod_ι` together with `SymPow.ext_of_prod_ι` in a nonnegative degree, and the
-vanishing of `PresheafOfModules.symPowInt` in a negative degree.
-
-This is the shape `DCAG.GradedAlgebra.isUniversal_sheafify` and
-`DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify` consume. -/
+/-- The universal property of the sectionwise symmetric algebra. -/
 theorem existsUnique_unitalHom_symPowInt (hc : A.GenCommutes gen) :
     ∃! g : UnitalHom (PresheafOfModules.symPowIntGradedAlgebra F) A,
       ∀ (X : Cᵒᵖ) (s : F.obj X),
@@ -338,18 +244,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{max w a}]
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat))
 
-/-- **The symmetric algebra of a sheaf of modules, with its universal property.** The
-degreewise sheafification of the sectionwise symmetric algebra of `F`, with its sheafified
-degree-one generator, is universal among sheaves of graded algebras with a pairwise-commuting
-degree-one generator of the sheafification of `F`.
-
-This is the `symmetric_isSymmetricAlgebra` field of
-`SheafOfModules.TensorExteriorSymmetricAlgebras` and the `isSymmetricAlgebra` field of
-`DCAG.ProjectiveBundle.Situation`. The first component is
-`pairwiseCommutes_symmetricAlgebraSheafifyGen`; the second is
-`DCAG.GradedAlgebra.existsUnique_unitalHom_symPowInt`, transported along the sheafification
-units by
-`DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify`. -/
+/-- The symmetric algebra of a sheaf of modules, with its universal property. -/
 theorem isSymmetricAlgebra_symmetricAlgebraSheafify :
     SheafOfModules.GradedAlgebra.IsSymmetricAlgebra (symmetricAlgebraSheafify α F)
       (symmetricAlgebraSheafifyGen α F) :=

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/MateTransportedAdjunctions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,27 +10,9 @@ public import Mathlib.CategoryTheory.Adjunction.Unique
 public import Preliminaries.Categories.Adjunction.ConjugateCompTransfer
 
 /-!
-# Conjugates and mates across transported adjunctions
+# Mates and changes of the adjunctions
 
-Two facts of adjunction calculus, used to compare base change maps built from different, but
-isomorphic, adjunctions.
-
-* The conjugate of the inverse of the comparison `CategoryTheory.Adjunction.leftAdjointUniq` of two
-  left adjoints of isomorphic functors is the isomorphism of the right adjoints it was built from
-  (the companion of `DCAG.CategoryTheory.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_hom`).
-* Mates commute with transporting the adjunctions along isomorphisms of their left and right
-  adjoints: the mate of a 2-cell across transported adjunctions is the mate across the original
-  adjunctions of the transported 2-cell, whiskered by the transporting isomorphisms.
-
-## Main results
-
-* `CategoryTheory.Adjunction.conjugateEquiv_leftAdjointUniq_ofNatIsoRight_inv`.
-* `CategoryTheory.Adjunction.mateEquiv_symm_ofNatIsoLeft_ofNatIsoRight`,
-  `CategoryTheory.Adjunction.mateEquiv_symm_whisker` and
-  `CategoryTheory.Adjunction.isIso_mateEquiv_symm_of_transport`: inverse mates across transported
-  adjunctions and side functors.
-* `CategoryTheory.Adjunction.isIso_mateEquiv_symm_natTrans_of_isIso`: an inverse mate is
-  invertible as soon as the mate across the other pair of adjunctions of the square is.
+Mates commute with changes of adjunctions along isomorphisms of their left and right adjoints.
 -/
 
 @[expose] public section
@@ -65,10 +47,8 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {F : Type u₄}
   [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E] [Category.{v₄} F]
   {G : C ⥤ E} {H : D ⥤ F} {L₁ L₁' : C ⥤ D} {R₁ R₁' : D ⥤ C} {L₂ L₂' : E ⥤ F} {R₂ R₂' : F ⥤ E}
 
-/-- **Mates across transported adjunctions.**  Transport `L₁ ⊣ R₁` and `L₂ ⊣ R₂` along
-isomorphisms `i₁ : L₁ ≅ L₁'`, `j₁ : R₁ ≅ R₁'`, `i₂ : L₂ ≅ L₂'`, `j₂ : R₂ ≅ R₂'`.  The inverse mate
-across the transported adjunctions of a 2-cell `β : R₁' ⋙ G ⟶ H ⋙ R₂'` is the inverse mate across
-the original adjunctions of the transported 2-cell, whiskered by `i₂` and `i₁`. -/
+/-- The inverse mate of a 2-cell across adjunctions changed along `i₁`, `j₁`, `i₂`, `j₂` is the
+inverse mate of the changed 2-cell across the original adjunctions, whiskered with `i₂` and `i₁`. -/
 theorem mateEquiv_symm_ofNatIsoLeft_ofNatIsoRight (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (i₁ : L₁ ≅ L₁') (j₁ : R₁ ≅ R₁') (i₂ : L₂ ≅ L₂') (j₂ : R₂ ≅ R₂')
     (β : R₁' ⋙ G ⟶ H ⋙ R₂') :
@@ -95,8 +75,8 @@ theorem mateEquiv_symm_ofNatIsoLeft_ofNatIsoRight (adj₁ : L₁ ⊣ R₁) (adj�
     rw [← Functor.map_comp_assoc, h₂, Functor.map_comp_assoc, h₃]
   simp only [Functor.map_comp, assoc, reassoc_of% h₁, h₂']
 
-/-- **Inverse mates are natural in the side functors**: replacing `G` and `H` by isomorphic
-functors changes the inverse mate by whiskering with the isomorphisms. -/
+/-- Replacing `G` and `H` by isomorphic functors changes the inverse mate by whiskering with the
+isomorphisms. -/
 theorem mateEquiv_symm_whisker {G' : C ⥤ E} {H' : D ⥤ F} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (g : G ≅ G') (k : H ≅ H') (β : R₁ ⋙ G ⟶ H ⋙ R₂) :
     ((mateEquiv adj₁ adj₂).symm (TwoSquare.mk _ _ _ _
@@ -113,11 +93,9 @@ theorem mateEquiv_symm_whisker {G' : C ⥤ E} {H' : D ⥤ F} (adj₁ : L₁ ⊣ 
   simp only [Functor.map_comp, assoc, Functor.map_id, id_comp, comp_id]
   rw [← Functor.map_comp_assoc L₂ (G'.map (adj₁.unit.app X)), h₁, Functor.map_comp_assoc, h₂]
 
-/-- **Invertibility transfers across transported adjunctions.**  If the inverse mate of `β'`
-across `(adj₁.ofNatIsoLeft i₁).ofNatIsoRight j₁` and `(adj₂.ofNatIsoLeft i₂).ofNatIsoRight j₂`
-is invertible, and `β` corresponds to `β'` under `j₁`, `j₂` and isomorphisms `g : G ≅ G'`,
-`k : H ≅ H'` of the side functors, then the inverse mate of `β` across `adj₁` and `adj₂` is
-invertible. -/
+/-- If the inverse mate of `β'` across adjunctions changed along `i₁`, `j₁`, `i₂`, `j₂` is
+invertible, and `β` corresponds to `β'`, then the inverse mate of `β` across the original
+adjunctions is invertible. -/
 theorem isIso_mateEquiv_symm_of_transport {G' : C ⥤ E} {H' : D ⥤ F} (adj₁ : L₁ ⊣ R₁)
     (adj₂ : L₂ ⊣ R₂) (i₁ : L₁ ≅ L₁') (j₁ : R₁ ≅ R₁') (i₂ : L₂ ≅ L₂') (j₂ : R₂ ≅ R₂')
     (g : G ≅ G') (k : H ≅ H') (β : R₁ ⋙ G ⟶ H ⋙ R₂) (β' : R₁' ⋙ G' ⟶ H' ⋙ R₂')
@@ -160,11 +138,9 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {F : Type u₄}
   {Eu : C ⥤ D} {Ru : D ⥤ C} {Eu' : E ⥤ F} {Ru' : F ⥤ E} {Pt' : C ⥤ E} {Ft' : E ⥤ C}
   {Pt : D ⥤ F} {Ft : F ⥤ D}
 
-/-- **An inverse mate is invertible as soon as the mate across the other pair of adjunctions
-is.**  For a square of four left adjoints `Eu`, `Eu'`, `Pt`, `Pt'` and a 2-cell
-`σ : Ru ⋙ Pt' ⟶ Pt ⋙ Ru'`, the inverse mate `Pt' ⋙ Eu' ⟶ Eu ⋙ Pt` of `σ` across `Eu ⊣ Ru`,
-`Eu' ⊣ Ru'` has as conjugate the mate `Ft ⋙ Ru ⟶ Ru' ⋙ Ft'` of `σ` across `Pt ⊣ Ft`,
-`Pt' ⊣ Ft'`, so it is invertible if that is. -/
+/-- For adjunctions `Eu ⊣ Ru`, `Eu' ⊣ Ru'`, `Pt ⊣ Ft`, `Pt' ⊣ Ft'` and a 2-cell
+`σ : Ru ⋙ Pt' ⟶ Pt ⋙ Ru'`, the inverse mate of `σ` across the first pair is invertible if its mate
+across the second pair is. -/
 theorem isIso_mateEquiv_symm_natTrans_of_isIso (adjU : Eu ⊣ Ru) (adjU' : Eu' ⊣ Ru')
     (adjT : Pt ⊣ Ft) (adjT' : Pt' ⊣ Ft') (σ : TwoSquare Ru Pt Pt' Ru')
     [IsIso (mateEquiv adjT adjT' σ)] :

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/Field.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,44 +10,21 @@ public import Preliminaries.MoreOnAlgebra.FiniteLocallyFreeRank.Module
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
 
 /-!
-# Finite local freeness of a given rank over a field, and the empty source
-
-A module with a basis indexed by `Fin r` is finite locally free of rank `r`: the trivial covering
-`{1}` of the ring already trivialises it. Over a field the converse holds in the strong form that
-finite local freeness of rank `r` is exactly finiteness together with dimension `r`, because a
-finite-dimensional vector space is free and the dimension can be read off any trivialisation.
-
-Two consequences for morphisms of schemes with affine target are recorded: the rank of a morphism
-to the spectrum of a field is the dimension of the ring of global sections of its source, and a
-morphism with empty source is finite locally free of rank zero.
+# Finite locally free modules of a given rank over a field
 
 ## Main results
 
-* `Module.isFiniteLocallyFreeOfRank_of_basis`: a basis indexed by `Fin r` makes a module finite
-  locally free of rank `r`.
-* `Module.IsFiniteLocallyFreeOfRank.finite`: a finite locally free module is finite.
-* `Module.isFiniteLocallyFreeOfRank_iff_finrank_eq`: over a field, finite local freeness of rank
-  `r` is finiteness together with dimension `r`.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_finrank_sections_eq`: the same statement for a
-  morphism to the spectrum of a field, read off the ring of global sections of the source.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_zero_of_isEmpty`: a morphism to an affine scheme
-  whose source is empty is finite locally free of rank zero.
-
-## Implementation notes
-
-The trivialisation by `{1}` requires identifying the localisation of a module at the powers of
-`1` with the module itself. This is done through
-`Module.bijective_mkLinearMap_of_le_isUnitSubmonoid`, which holds for any submonoid consisting of
-units, together with `IsLocalization.atUnits` on the ring side and `Module.Basis.mapCoeffs` to
-move the coefficients across.
-
-The dimension statements over a field are proved by localising at one nonzero member of a
-trivialising family: the powers of a nonzero element of a field are nonzerodivisors, so the
-localisation changes neither the dimension of the ring nor that of the module.
+* `Module.isFiniteLocallyFreeOfRank_iff_finrank_eq`: a vector space is finite locally free of rank
+  `r` if and only if it has finite dimension `r`.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_finrank_sections_eq`: a scheme `X` over a field is
+  finite locally free of rank `r` if and only if it is affine and `Γ(X, 𝒪_X)` has finite dimension
+  `r`.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_zero_of_isEmpty`: a morphism from the empty scheme to an
+  affine scheme has rank zero.
 
 ## References
 
-* [Stacks Project, Tag 00NW](https://stacks.math.columbia.edu/tag/00NW)
+* [Stacks Project, Tag 00NX](https://stacks.math.columbia.edu/tag/00NX)
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
 -/
 
@@ -59,8 +36,7 @@ universe u v
 
 namespace Module
 
-/-- Localising a module at a submonoid of units changes nothing: the canonical map to the
-localised module is bijective. -/
+/-- The localization of a module at a submonoid of units is the module. -/
 theorem bijective_mkLinearMap_of_le_isUnitSubmonoid {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] (S : Submonoid R) (hS : S ≤ IsUnit.submonoid R) :
     Function.Bijective (LocalizedModule.mkLinearMap S M) := by
@@ -84,8 +60,7 @@ theorem bijective_mkLinearMap_of_le_isUnitSubmonoid {R : Type u} [CommRing R] {M
       rw [← hw]
       simp [smul_smul]
 
-/-- A module with a basis indexed by `Fin r` is finite locally free of rank `r`: the covering
-family consisting of `1` alone trivialises it. -/
+/-- A module with a basis of `r` elements is finite locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_of_basis {R : Type u} [CommRing R] {M : Type v}
     [AddCommGroup M] [Module R M] {r : ℕ} (b : Basis (Fin r) R M) :
     Module.IsFiniteLocallyFreeOfRank R M r := by
@@ -100,7 +75,7 @@ theorem isFiniteLocallyFreeOfRank_of_basis {R : Type u} [CommRing R] {M : Type v
   change ea c • x = c • x
   rw [show ea c = algebraMap R (Localization.Away (1 : R)) c from rfl, algebraMap_smul]
 
-/-- A finite locally free module of rank `r` is a finite module. -/
+/-- A finite locally free module of rank `r` is finite. -/
 theorem IsFiniteLocallyFreeOfRank.finite {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
     [Module R M] {r : ℕ} (h : Module.IsFiniteLocallyFreeOfRank R M r) : Module.Finite R M := by
   obtain ⟨ι, f, hspan, hbasis⟩ := h
@@ -108,14 +83,15 @@ theorem IsFiniteLocallyFreeOfRank.finite {R : Type u} [CommRing R] {M : Type v} 
   rintro ⟨g, ⟨i, rfl⟩⟩
   exact Module.Finite.of_basis (hbasis i).some
 
-/-- Over a field, a finite locally free module of rank `r` has dimension `r`. -/
+/-- A finite locally free module of rank `r` over a field has dimension `r`. -/
 theorem IsFiniteLocallyFreeOfRank.finrank_eq {K : Type u} [Field K] {M : Type v} [AddCommGroup M]
     [Module K M] {r : ℕ} (h : Module.IsFiniteLocallyFreeOfRank K M r) :
     Module.finrank K M = r := by
   obtain ⟨ι, f, hspan, hbasis⟩ := h
   obtain ⟨i, hi⟩ : ∃ i, f i ≠ 0 := by
-    by_contra! hn
-    exact top_ne_bot (hspan.symm.trans (Ideal.span_eq_bot.mpr (by rintro x ⟨i, rfl⟩; exact hn i)))
+    by_contra h
+    push Not at h
+    exact top_ne_bot (hspan.symm.trans (Ideal.span_eq_bot.mpr (by rintro x ⟨i, rfl⟩; exact h i)))
   have hp : Submonoid.powers (f i) ≤ nonZeroDivisors K :=
     powers_le_nonZeroDivisors_of_noZeroDivisors hi
   have : Nontrivial (Localization.Away (f i)) :=
@@ -132,8 +108,7 @@ theorem IsFiniteLocallyFreeOfRank.finrank_eq {K : Type u} [Field K] {M : Type v}
     IsLocalization.finrank_eq (Localization.Away (f i)) (Submonoid.powers (f i)) hp
   exact h₂.symm.trans (h₃.symm.trans h₁)
 
-/-- Over a field, a module is finite locally free of rank `r` exactly when it is finite of
-dimension `r`. -/
+/-- A vector space is finite locally free of rank `r` if and only if it has finite dimension `r`. -/
 theorem isFiniteLocallyFreeOfRank_iff_finrank_eq {K : Type u} [Field K] (M : Type v)
     [AddCommGroup M] [Module K M] (r : ℕ) :
     Module.IsFiniteLocallyFreeOfRank K M r ↔ Module.Finite K M ∧ Module.finrank K M = r := by
@@ -144,14 +119,8 @@ end Module
 
 namespace DCAG.Morphisms
 
-/-- A morphism to the spectrum of a field is finite locally free of rank `r` exactly when it is
-affine and the ring of global sections of its source has dimension `r` over the field.
-
-This is not the same statement as
-`DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq`, which characterises finite
-local freeness of rank `r` for a finite flat morphism to an arbitrary base by the rank function
-`AlgebraicGeometry.Scheme.Hom.finrank`. Here the target is the spectrum of a field, no
-finiteness is assumed, and the `finrank` is that of the global sections. -/
+/-- A morphism `X ⟶ Spec K` for a field `K` is finite locally free of rank `r` if and only if it is
+affine and `Γ(X, 𝒪_X)` has finite dimension `r` over `K`. -/
 theorem isFiniteLocallyFreeOfRank_iff_finrank_sections_eq {K : Type u} [Field K] {X : Scheme.{u}}
     (f : X ⟶ Spec (CommRingCat.of K)) (r : ℕ) :
     letI := ((Scheme.ΓSpecIso (CommRingCat.of K)).inv ≫ f.appTop).hom.toAlgebra
@@ -169,7 +138,7 @@ theorem isFiniteLocallyFreeOfRank_iff_finrank_sections_eq {K : Type u} [Field K]
     exact (sheafOfModules_isFiniteLocallyFreeOfRank_iff_module f r).mpr
       ((Module.isFiniteLocallyFreeOfRank_iff_finrank_eq _ r).mpr ⟨hfin, hrank⟩)
 
-/-- A morphism to an affine scheme whose source is empty is finite locally free of rank zero. -/
+/-- A morphism from the empty scheme to an affine scheme is finite locally free of rank zero. -/
 theorem isFiniteLocallyFreeOfRank_zero_of_isEmpty {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S)
     [IsEmpty X] : IsFiniteLocallyFreeOfRank f 0 := by
   have hsub : Subsingleton ↑Γ(X, ⊤) :=

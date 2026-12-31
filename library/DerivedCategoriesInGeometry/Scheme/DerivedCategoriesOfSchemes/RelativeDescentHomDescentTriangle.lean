@@ -2,47 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativeDescentHomDescentTriangle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentHomDescentIso
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentMayerVietoris
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 
 /-!
-# The conclusion of Stacks 0DI7 is closed under distinguished triangles in its first argument
+# Descent of derived morphisms and distinguished triangles in the first argument
 
-For a relative descent situation of Stacks 0DI6 and objects `K₀`, `L₀` of `D(𝒪_{X₀})`,
-`AlgebraicGeometry.RelativeDescentSituation.HomDescent K₀ L₀` asserts that
-`colim_i Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀) ⟶ Hom_{D(𝒪_X)}(Lf₀^*K₀, Lf₀^*L₀)` is bijective.
-This file proves that, for a fixed second argument `L₀`, the class of first arguments for which
-this holds is closed under isomorphisms, finite biproducts and distinguished triangles.
+For a relative descent situation [Stacks, Tag 0DI6] and objects `K₀`, `L₀` of `D(𝒪_{X₀})`, descent
+of derived morphisms says that `colim Hom(Kᵢ, Lᵢ) ⟶ Hom(K, L)` is bijective, where `Kᵢ`, `Lᵢ`, `K`,
+`L` are the derived pullbacks to `Xᵢ` and `X`.  For fixed `L₀` the objects `K₀` with this property
+are closed under isomorphisms and binary biproducts, and those for which every shift has it under
+distinguished triangles.
 
-Every map in the contravariant long exact sequence attached to a distinguished triangle
-`X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` of `D(𝒪_{X₀})` and read through the derived pullback to a stage or to
-the limit is precomposition with the derived pullback of a fixed morphism of `D(𝒪_{X₀})`. Such a
-precomposition commutes with the transition and comparison maps of the system, and the derived
-pullback is a triangulated functor, so the five lemma applies in the colimit.
+## Main definitions
+
+* `AlgebraicGeometry.RelativeDescentSituation.stagePullback`,
+  `AlgebraicGeometry.RelativeDescentSituation.limitPullback`: derived pullback from `X₀` to `Xᵢ` and
+  to `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.RelativeDescentSituation.homTransition_map_comp` and
-  `homComparison_map_comp`: the transition and comparison maps are natural in the first argument.
+* `AlgebraicGeometry.RelativeDescentSituation.homTransition_map_comp`,
+  `AlgebraicGeometry.RelativeDescentSituation.homComparison_map_comp`: the maps of the system are
+  natural in the first argument.
 * `AlgebraicGeometry.RelativeDescentSituation.homDescent_of_iso_fst`: invariance under an
   isomorphism of the first argument.
-* `AlgebraicGeometry.RelativeDescentSituation.homDescent_biprod`: closure under binary
-  biproducts.
-* `AlgebraicGeometry.RelativeDescentSituation.homDescent_obj₃`: **the five lemma.** For a
-  distinguished triangle `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧`, the conclusion for `X₁`, `X₂`, `X₁⟦1⟧` and
-  `X₂⟦1⟧` gives the conclusion for `X₃`.
-* `AlgebraicGeometry.RelativeDescentSituation.homDescent_shift_obj₃`: the same for the conclusion
-  at every shift.
+* `AlgebraicGeometry.RelativeDescentSituation.homDescent_biprod`: closure under binary biproducts.
+* `AlgebraicGeometry.RelativeDescentSituation.homDescent_shift_obj₃`: closure under distinguished
+  triangles, for the property at every shift.
 
 ## References
 
-* [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
 * [Stacks Project, Tag 0DI6](https://stacks.math.columbia.edu/tag/0DI6)
+* [Stacks Project, Tag 0DI7](https://stacks.math.columbia.edu/tag/0DI7)
 -/
 
 @[expose] public noncomputable section
@@ -59,9 +55,8 @@ namespace DCAG.DerivedPullback
 
 variable {X Y Z : Scheme.{u}}
 
-/-- **The map on derived morphism sets attached to a factorisation is natural in its source.**
-For `f ≫ g = k` and `a : K ⟶ K'`, precomposing by `Lg^*a` before applying `schemeFactorHom` is the
-same as applying `schemeFactorHom` and then precomposing by `Lk^*a`. -/
+/-- **For morphisms `f ≫ g = k` of schemes, the map `Hom(Lg^*K, Lg^*L) ⟶ Hom(Lk^*K, Lk^*L)` is
+natural in `K`.** -/
 theorem schemeFactorHom_map_comp (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k)
     (K K' L : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace)))
     (a : K ⟶ K')
@@ -79,11 +74,6 @@ end DCAG.DerivedPullback
 
 namespace CategoryTheory.Functor
 
-/-- Precomposition with `F(e⁻¹)` followed by `F(e)` is the identity. -/
-theorem map_inv_map_hom_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D) {X Y : C}
-    (e : X ≅ Y) {W : D} (x : F.obj Y ⟶ W) : F.map e.inv ≫ F.map e.hom ≫ x = x :=
-  (F.mapIso e).inv_hom_id_assoc x
-
 /-- A morphism out of the image of a binary biproduct under an additive functor is the sum of
 its two components. -/
 theorem eq_map_fst_comp_add_map_snd_comp {C D : Type*} [Category* C] [Category* D]
@@ -93,16 +83,12 @@ theorem eq_map_fst_comp_add_map_snd_comp {C D : Type*} [Category* C] [Category* 
   rw [← F.map_comp_assoc, ← F.map_comp_assoc, ← Preadditive.add_comp, ← F.map_add,
     biprod.total, F.map_id, Category.id_comp]
 
-/-- The image of a composite which vanishes, followed by any morphism, vanishes. -/
+/-- If `a ≫ b = 0`, then `F(a) ≫ F(b) ≫ x = 0`. -/
 theorem map_comp_map_comp_eq_zero {C D : Type*} [Category* C] [Category* D]
     [HasZeroMorphisms C] [HasZeroMorphisms D] (F : C ⥤ D) [F.PreservesZeroMorphisms]
     {A B E : C} {a : A ⟶ B} {b : B ⟶ E} (hab : a ≫ b = 0) {W : D} (x : F.obj E ⟶ W) :
     F.map a ≫ F.map b ≫ x = 0 := by
   rw [← F.map_comp_assoc, hab, F.map_zero, zero_comp]
-
-end CategoryTheory.Functor
-
-namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category* C] [Category* D] [HasZeroObject C] [HasZeroObject D]
   [Preadditive C] [Preadditive D] [HasShift C ℤ] [HasShift D ℤ]
@@ -142,11 +128,11 @@ namespace AlgebraicGeometry.RelativeDescentSituation
 
 variable {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDescentSituation.{u, u} I)
 
-/-- The derived pullback `Lf_{i0}^*` from `X₀` to a stage. -/
+/-- The derived pullback `Lf_{i0}^*` from `X₀` to the stage `Xᵢ`. -/
 abbrev stagePullback (i : D.LaterIndex) :=
   derivedPullback (D.toFixedStage i).toLRSHom.toShHom
 
-/-- The derived pullback `Lf₀^*` from `X₀` to the limit. -/
+/-- The derived pullback `Lf₀^*` from `X₀` to the limit `X`. -/
 abbrev limitPullback := derivedPullback D.limitToFixedStage.toLRSHom.toShHom
 
 section Naturality
@@ -155,8 +141,7 @@ variable {K₀ K₀' :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace))}
   (L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- **The transition maps of the system of derived morphism sets are natural in the first
-argument.** -/
+/-- The transition maps `Hom(Kᵢ, Lᵢ) ⟶ Hom(Kⱼ, Lⱼ)` are natural in the first argument. -/
 theorem homTransition_map_comp (a : K₀ ⟶ K₀') {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (φ : (D.stagePullback i).obj K₀' ⟶ (D.stagePullback i).obj L₀) :
     D.homTransition K₀ L₀ h ((D.stagePullback i).map a ≫ φ) =
@@ -164,8 +149,7 @@ theorem homTransition_map_comp (a : K₀ ⟶ K₀') {i j : D.LaterIndex} (h : i.
   DCAG.DerivedPullback.schemeFactorHom_map_comp (D.transition h) (D.toFixedStage i)
     (D.toFixedStage j) (D.transition_comp_toFixedStage h) K₀ K₀' L₀ a φ
 
-/-- **The comparison maps of the system of derived morphism sets are natural in the first
-argument.** -/
+/-- The comparison maps `Hom(Kᵢ, Lᵢ) ⟶ Hom(K, L)` are natural in the first argument. -/
 theorem homComparison_map_comp (a : K₀ ⟶ K₀') (i : D.LaterIndex)
     (φ : (D.stagePullback i).obj K₀' ⟶ (D.stagePullback i).obj L₀) :
     D.homComparison K₀ L₀ i ((D.stagePullback i).map a ≫ φ) =
@@ -179,27 +163,27 @@ section Additivity
 
 variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace)))
 
-/-- The transition maps of the system of derived morphism sets are additive. -/
+/-- The transition maps `Hom(Kᵢ, Lᵢ) ⟶ Hom(Kⱼ, Lⱼ)` are additive. -/
 theorem homTransition_add {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (φ ψ : (D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) :
     D.homTransition K₀ L₀ h (φ + ψ) = D.homTransition K₀ L₀ h φ + D.homTransition K₀ L₀ h ψ :=
   DCAG.DerivedPullback.schemeFactorHom_add (D.transition h) (D.toFixedStage i)
     (D.toFixedStage j) (D.transition_comp_toFixedStage h) K₀ L₀ φ ψ
 
-/-- The comparison maps of the system of derived morphism sets are additive. -/
+/-- The comparison maps `Hom(Kᵢ, Lᵢ) ⟶ Hom(K, L)` are additive. -/
 theorem homComparison_add (i : D.LaterIndex)
     (φ ψ : (D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) :
     D.homComparison K₀ L₀ i (φ + ψ) = D.homComparison K₀ L₀ i φ + D.homComparison K₀ L₀ i ψ :=
   DCAG.DerivedPullback.schemeFactorHom_add (D.projection i) (D.toFixedStage i)
     D.limitToFixedStage (D.projection_comp_toFixedStage i) K₀ L₀ φ ψ
 
-/-- The transition map of the system of derived morphism sets as a group homomorphism. -/
+/-- The transition map `Hom(Kᵢ, Lᵢ) ⟶ Hom(Kⱼ, Lⱼ)` as a group homomorphism. -/
 def homTransitionAddHom {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
     ((D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) →+
       ((D.stagePullback j).obj K₀ ⟶ (D.stagePullback j).obj L₀) :=
   AddMonoidHom.mk' (D.homTransition K₀ L₀ h) (D.homTransition_add K₀ L₀ h)
 
-/-- The comparison map of the system of derived morphism sets as a group homomorphism. -/
+/-- The comparison map `Hom(Kᵢ, Lᵢ) ⟶ Hom(K, L)` as a group homomorphism. -/
 def homComparisonAddHom (i : D.LaterIndex) :
     ((D.stagePullback i).obj K₀ ⟶ (D.stagePullback i).obj L₀) →+
       ((D.limitPullback).obj K₀ ⟶ (D.limitPullback).obj L₀) :=
@@ -242,15 +226,15 @@ section Helpers
 
 variable {X Y : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.X₀.left.toRingedSpace))}
 
-/-- `homComparison_map_comp` with the comparison of `φ` already computed. -/
+/-- If the comparison map sends `φ` to `ψ`, it sends `a ≫ φ` to `a ≫ ψ`. -/
 theorem homComparison_map_comp_of_eq (a : X ⟶ Y) {i : D.LaterIndex}
     {φ : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     {ψ : (D.limitPullback).obj Y ⟶ (D.limitPullback).obj L₀}
     (hφ : D.homComparison Y L₀ i φ = ψ) :
     D.homComparison X L₀ i ((D.stagePullback i).map a ≫ φ) = (D.limitPullback).map a ≫ ψ :=
-  (D.homComparison_map_comp L₀ a i φ).trans (congrArg (fun x => (D.limitPullback).map a ≫ x) hφ)
+  (D.homComparison_map_comp L₀ a i φ).trans (congrArg (fun x ↦ (D.limitPullback).map a ≫ x) hφ)
 
-/-- The comparison of a transition image is the comparison of the original morphism. -/
+/-- If the comparison map sends `φ` to `ψ`, it sends each transition image of `φ` to `ψ`. -/
 theorem homComparison_homTransition_of_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     {φ : (D.stagePullback i).obj X ⟶ (D.stagePullback i).obj L₀}
     {ψ : (D.limitPullback).obj X ⟶ (D.limitPullback).obj L₀}
@@ -258,7 +242,7 @@ theorem homComparison_homTransition_of_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     D.homComparison X L₀ j (D.homTransition X L₀ h φ) = ψ :=
   (D.homComparison_homTransition X L₀ h φ).trans hφ
 
-/-- Equal transition images at a stage stay equal at every later stage. -/
+/-- Morphisms whose transition images at a stage agree have equal images at each later stage. -/
 theorem homTransition_eq_of_le {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
     {φ φ' : (D.stagePullback i).obj X ⟶ (D.stagePullback i).obj L₀}
     (e : D.homTransition X L₀ hij φ = D.homTransition X L₀ hij φ') :
@@ -266,8 +250,8 @@ theorem homTransition_eq_of_le {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk :
   (D.homTransition_homTransition X L₀ hij hjk φ).symm.trans
     ((congrArg (D.homTransition X L₀ hjk) e).trans (D.homTransition_homTransition X L₀ hij hjk φ'))
 
-/-- Equal transition images of two precomposites are precomposites of equal transition
-images. -/
+/-- If the transition images of `a ≫ φ` and `a ≫ φ'` agree, then so do the precomposites with `a` of
+the transition images of `φ` and `φ'`. -/
 theorem homTransition_map_comp_of_eq (a : X ⟶ Y) {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     {φ φ' : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     (e : D.homTransition X L₀ h ((D.stagePullback i).map a ≫ φ) =
@@ -276,18 +260,18 @@ theorem homTransition_map_comp_of_eq (a : X ⟶ Y) {i j : D.LaterIndex} (h : i.1
       (D.stagePullback j).map a ≫ D.homTransition Y L₀ h φ' :=
   (D.homTransition_map_comp L₀ a h φ).symm.trans (e.trans (D.homTransition_map_comp L₀ a h φ'))
 
-/-- Precomposition preserves equality of comparisons. -/
+/-- If `φ` and `φ'` have the same image under the comparison map, so have `a ≫ φ` and `a ≫ φ'`. -/
 theorem homComparison_map_comp_congr (a : X ⟶ Y) {i : D.LaterIndex}
     {φ φ' : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     (e : D.homComparison Y L₀ i φ = D.homComparison Y L₀ i φ') :
     D.homComparison X L₀ i ((D.stagePullback i).map a ≫ φ) =
       D.homComparison X L₀ i ((D.stagePullback i).map a ≫ φ') :=
   (D.homComparison_map_comp L₀ a i φ).trans
-    ((congrArg (fun x => (D.limitPullback).map a ≫ x) e).trans
+    ((congrArg (fun x ↦ (D.limitPullback).map a ≫ x) e).trans
       (D.homComparison_map_comp L₀ a i φ').symm)
 
-/-- If `a` kills a limit morphism which is the comparison of `φ`, then `a` kills a later
-transition image of `φ`, when the conclusion holds for the source of `a`. -/
+/-- Suppose derived morphisms out of `X` descend.  If `a : X ⟶ Y` satisfies `a ≫ ψ = 0` for the
+image `ψ` of `φ` in the limit, then `a` kills a transition image of `φ`. -/
 private theorem exists_map_comp_homTransition_eq_zero (hX : D.HomDescent X L₀) (a : X ⟶ Y)
     {i : D.LaterIndex} {φ : (D.stagePullback i).obj Y ⟶ (D.stagePullback i).obj L₀}
     {ψ : (D.limitPullback).obj Y ⟶ (D.limitPullback).obj L₀}
@@ -299,64 +283,96 @@ private theorem exists_map_comp_homTransition_eq_zero (hX : D.HomDescent X L₀)
   exact ⟨j, hij, (D.homTransition_map_comp L₀ a hij φ).symm.trans
     (hj.trans (D.homTransition_zero X L₀ hij))⟩
 
+/-- Suppose derived morphisms out of `X` and `Y` descend.  If the image of `χ` in the limit factors
+through `a : X ⟶ Y`, then so does a transition image of `χ`. -/
+private theorem exists_homTransition_eq_map_comp (hX : D.HomDescent X L₀) (hY : D.HomDescent Y L₀)
+    (a : X ⟶ Y) {j : D.LaterIndex} (χ : (D.stagePullback j).obj X ⟶ (D.stagePullback j).obj L₀)
+    (ω : (D.limitPullback).obj Y ⟶ (D.limitPullback).obj L₀)
+    (hω : D.homComparison X L₀ j χ = (D.limitPullback).map a ≫ ω) :
+    ∃ (l : D.LaterIndex) (hjl : j.1 ≤ l.1)
+      (η : (D.stagePullback l).obj Y ⟶ (D.stagePullback l).obj L₀),
+      D.homTransition X L₀ hjl χ = (D.stagePullback l).map a ≫ η := by
+  obtain ⟨k, ωk, hωk⟩ := hY.1 ω
+  obtain ⟨m, hjm, hkm⟩ := D.exists_laterIndex_ge_ge j k
+  obtain ⟨l, hml, hl⟩ := hX.2 m _ _ ((D.homComparison_homTransition X L₀ hjm χ).trans (hω.trans
+    (D.homComparison_map_comp_of_eq L₀ a (D.homComparison_homTransition_of_eq L₀ hkm hωk)).symm))
+  exact ⟨l, hjm.trans hml, _, (D.homTransition_homTransition X L₀ hjm hml χ).symm.trans
+    (hl.trans (D.homTransition_map_comp L₀ a hml _))⟩
+
 end Helpers
 
-/-- **The conclusion of Stacks 0DI7 is invariant under an isomorphism of its first argument.**
-Precomposition with the derived pullback of `e⁻¹` is a bijection on derived morphism sets at
-every stage and at the limit, compatible with the transition and comparison maps. -/
+/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is invariant under an
+isomorphism of the first argument.** -/
 theorem homDescent_of_iso_fst {K₀ K₀' : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace))} (e : K₀ ≅ K₀') (hd : D.HomDescent K₀ L₀) :
     D.HomDescent K₀' L₀ := by
-  refine ⟨fun ψ => ?_, fun i φ φ' hφ => ?_⟩
+  refine ⟨fun ψ ↦ ?_, fun i φ φ' hφ ↦ ?_⟩
   · obtain ⟨i, φ, hφ⟩ := hd.1 ((D.limitPullback).map e.hom ≫ ψ)
     exact ⟨i, (D.stagePullback i).map e.inv ≫ φ, (D.homComparison_map_comp_of_eq L₀ e.inv hφ).trans
-      ((D.limitPullback).map_inv_map_hom_comp e ψ)⟩
+      (e.inv_hom_id_map_assoc D.limitPullback ψ)⟩
   · obtain ⟨j, hij, hj⟩ := hd.2 i ((D.stagePullback i).map e.hom ≫ φ)
       ((D.stagePullback i).map e.hom ≫ φ') (D.homComparison_map_comp_congr L₀ e.hom hφ)
     exact ⟨j, hij, (cancel_epi _).1 (D.homTransition_map_comp_of_eq L₀ e.hom hij hj)⟩
 
-/-- **The conclusion of Stacks 0DI7 is closed under binary biproducts in its first argument.**
-The derived pullbacks are additive, so a morphism out of the derived pullback of `K₁ ⊞ K₂` is
-the sum of its two components. -/
+/-- If derived morphisms out of `K₁` and `K₂` descend, then each morphism out of `K₁ ⊞ K₂` in the
+limit comes from a stage. -/
+private theorem exists_homComparison_eq_of_biprod {K₁ K₂ : DerivedCategory (SheafOfModules.{u}
+      (structureSheafRing D.X₀.left.toRingedSpace))}
+    (h₁ : D.HomDescent K₁ L₀) (h₂ : D.HomDescent K₂ L₀)
+    (ψ : (D.limitPullback).obj (K₁ ⊞ K₂) ⟶ (D.limitPullback).obj L₀) :
+    ∃ (i : D.LaterIndex)
+      (φ : (D.stagePullback i).obj (K₁ ⊞ K₂) ⟶ (D.stagePullback i).obj L₀),
+      D.homComparison (K₁ ⊞ K₂) L₀ i φ = ψ := by
+  have t₁ := h₁.1 ((D.limitPullback).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ ψ)
+  obtain ⟨i₁, φ₁, hφ₁⟩ := t₁
+  have t₂ := h₂.1 ((D.limitPullback).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ ψ)
+  obtain ⟨i₂, φ₂, hφ₂⟩ := t₂
+  have t₃ := D.exists_laterIndex_ge_ge i₁ i₂
+  obtain ⟨k, h₁k, h₂k⟩ := t₃
+  exact ⟨k, (D.stagePullback k).map (biprod.fst : K₁ ⊞ K₂ ⟶ K₁) ≫
+      D.homTransition K₁ L₀ h₁k φ₁ +
+    (D.stagePullback k).map (biprod.snd : K₁ ⊞ K₂ ⟶ K₂) ≫ D.homTransition K₂ L₀ h₂k φ₂,
+    (D.homComparison_add _ L₀ k _ _).trans ((congrArg₂ (· + ·)
+      (D.homComparison_map_comp_of_eq L₀ _ (D.homComparison_homTransition_of_eq L₀ h₁k hφ₁))
+      (D.homComparison_map_comp_of_eq L₀ _
+        (D.homComparison_homTransition_of_eq L₀ h₂k hφ₂))).trans
+      ((D.limitPullback).eq_map_fst_comp_add_map_snd_comp ψ).symm)⟩
+
+/-- If derived morphisms out of `K₁` and `K₂` descend, then two morphisms out of `K₁ ⊞ K₂` at a
+stage that agree in the limit agree at a later stage. -/
+private theorem exists_homTransition_eq_of_biprod {K₁ K₂ : DerivedCategory (SheafOfModules.{u}
+      (structureSheafRing D.X₀.left.toRingedSpace))}
+    (h₁ : D.HomDescent K₁ L₀) (h₂ : D.HomDescent K₂ L₀) (i : D.LaterIndex)
+    (φ φ' : (D.stagePullback i).obj (K₁ ⊞ K₂) ⟶ (D.stagePullback i).obj L₀)
+    (hφ : D.homComparison (K₁ ⊞ K₂) L₀ i φ = D.homComparison (K₁ ⊞ K₂) L₀ i φ') :
+    ∃ (j : D.LaterIndex) (hj : i.1 ≤ j.1),
+      D.homTransition (K₁ ⊞ K₂) L₀ hj φ = D.homTransition (K₁ ⊞ K₂) L₀ hj φ' := by
+  have t₁ := h₁.2 i ((D.stagePullback i).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ φ)
+    ((D.stagePullback i).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ φ')
+    (D.homComparison_map_comp_congr L₀ _ hφ)
+  obtain ⟨j₁, hij₁, hj₁⟩ := t₁
+  have t₂ := h₂.2 i ((D.stagePullback i).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ φ)
+    ((D.stagePullback i).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ φ')
+    (D.homComparison_map_comp_congr L₀ _ hφ)
+  obtain ⟨j₂, hij₂, hj₂⟩ := t₂
+  have t₃ := D.exists_laterIndex_ge_ge j₁ j₂
+  obtain ⟨k, h₁k, h₂k⟩ := t₃
+  have e₁ := D.homTransition_map_comp_of_eq L₀ _ (hij₁.trans h₁k)
+    (D.homTransition_eq_of_le L₀ hij₁ h₁k hj₁)
+  have e₂ := D.homTransition_map_comp_of_eq L₀ _ (hij₂.trans h₂k)
+    (D.homTransition_eq_of_le L₀ hij₂ h₂k hj₂)
+  exact ⟨k, hij₁.trans h₁k,
+    ((D.stagePullback k).eq_map_fst_comp_add_map_snd_comp _).trans
+      ((congrArg₂ (fun x y ↦ (D.stagePullback k).map (biprod.fst : K₁ ⊞ K₂ ⟶ K₁) ≫ x +
+        (D.stagePullback k).map (biprod.snd : K₁ ⊞ K₂ ⟶ K₂) ≫ y) e₁ e₂).trans
+        ((D.stagePullback k).eq_map_fst_comp_add_map_snd_comp _).symm)⟩
+
+/-- **Descent of derived morphisms, the conclusion of [Stacks, Tag 0DI7], is closed under binary
+biproducts in the first argument.** -/
 theorem homDescent_biprod (K₁ K₂ : DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace)))
-    (h₁ : D.HomDescent K₁ L₀) (h₂ : D.HomDescent K₂ L₀) : D.HomDescent (K₁ ⊞ K₂) L₀ := by
-  constructor
-  · intro ψ
-    have t₁ := h₁.1 ((D.limitPullback).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ ψ)
-    have t₂ := h₂.1 ((D.limitPullback).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ ψ)
-    obtain ⟨i₁, φ₁, hφ₁⟩ := t₁
-    obtain ⟨i₂, φ₂, hφ₂⟩ := t₂
-    have t₃ := D.exists_laterIndex_ge_ge i₁ i₂
-    obtain ⟨k, h₁k, h₂k⟩ := t₃
-    exact ⟨k, (D.stagePullback k).map (biprod.fst : K₁ ⊞ K₂ ⟶ K₁) ≫
-        D.homTransition K₁ L₀ h₁k φ₁ +
-      (D.stagePullback k).map (biprod.snd : K₁ ⊞ K₂ ⟶ K₂) ≫ D.homTransition K₂ L₀ h₂k φ₂,
-      (D.homComparison_add _ L₀ k _ _).trans ((congrArg₂ (· + ·)
-        (D.homComparison_map_comp_of_eq L₀ _ (D.homComparison_homTransition_of_eq L₀ h₁k hφ₁))
-        (D.homComparison_map_comp_of_eq L₀ _
-          (D.homComparison_homTransition_of_eq L₀ h₂k hφ₂))).trans
-        ((D.limitPullback).eq_map_fst_comp_add_map_snd_comp ψ).symm)⟩
-  · intro i φ φ' hφ
-    have t₁ := h₁.2 i ((D.stagePullback i).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ φ)
-      ((D.stagePullback i).map (biprod.inl : K₁ ⟶ K₁ ⊞ K₂) ≫ φ')
-      (D.homComparison_map_comp_congr L₀ _ hφ)
-    have t₂ := h₂.2 i ((D.stagePullback i).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ φ)
-      ((D.stagePullback i).map (biprod.inr : K₂ ⟶ K₁ ⊞ K₂) ≫ φ')
-      (D.homComparison_map_comp_congr L₀ _ hφ)
-    obtain ⟨j₁, hij₁, hj₁⟩ := t₁
-    obtain ⟨j₂, hij₂, hj₂⟩ := t₂
-    have t₃ := D.exists_laterIndex_ge_ge j₁ j₂
-    obtain ⟨k, h₁k, h₂k⟩ := t₃
-    have e₁ := D.homTransition_map_comp_of_eq L₀ _ (hij₁.trans h₁k)
-      (D.homTransition_eq_of_le L₀ hij₁ h₁k hj₁)
-    have e₂ := D.homTransition_map_comp_of_eq L₀ _ (hij₂.trans h₂k)
-      (D.homTransition_eq_of_le L₀ hij₂ h₂k hj₂)
-    exact ⟨k, hij₁.trans h₁k,
-      ((D.stagePullback k).eq_map_fst_comp_add_map_snd_comp _).trans
-        ((congrArg₂ (fun x y => (D.stagePullback k).map (biprod.fst : K₁ ⊞ K₂ ⟶ K₁) ≫ x +
-          (D.stagePullback k).map (biprod.snd : K₁ ⊞ K₂ ⟶ K₂) ≫ y) e₁ e₂).trans
-          ((D.stagePullback k).eq_map_fst_comp_add_map_snd_comp _).symm)⟩
+    (h₁ : D.HomDescent K₁ L₀) (h₂ : D.HomDescent K₂ L₀) : D.HomDescent (K₁ ⊞ K₂) L₀ :=
+  ⟨D.exists_homComparison_eq_of_biprod L₀ h₁ h₂, D.exists_homTransition_eq_of_biprod L₀ h₁ h₂⟩
 
 section Triangle
 
@@ -367,7 +383,8 @@ variable {X₁ X₂ X₃ : DerivedCategory (SheafOfModules.{u}
     (structureSheafRing D.X₀.left.toRingedSpace))))
 
 include hT in
-/-- The surjectivity half of the five lemma for `homDescent_obj₃`. -/
+/-- Let `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` be a distinguished triangle.  If derived morphisms out of `X₁`, `X₂`
+and `X₁⟦1⟧` descend, then each morphism out of `X₃` in the limit comes from a stage. -/
 theorem exists_homComparison_eq_of_distTriang (h₂ : D.HomDescent X₂ L₀)
     (h₁ : D.HomDescent X₁ L₀) (h₁' : D.HomDescent (X₁⟦(1 : ℤ)⟧) L₀)
     (ψ : (D.limitPullback).obj X₃ ⟶ (D.limitPullback).obj L₀) :
@@ -392,7 +409,9 @@ theorem exists_homComparison_eq_of_distTriang (h₂ : D.HomDescent X₂ L₀)
         hχ.symm)).trans (add_sub_cancel _ _))⟩
 
 include hT in
-/-- The injectivity half of the five lemma for `homDescent_obj₃`. -/
+/-- Let `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` be a distinguished triangle.  If derived morphisms out of `X₂`,
+`X₁⟦1⟧` and `X₂⟦1⟧` descend, then two morphisms out of `X₃` at a stage that agree in the limit agree
+at a later stage. -/
 theorem exists_homTransition_eq_of_distTriang (h₂ : D.HomDescent X₂ L₀)
     (h₂' : D.HomDescent (X₂⟦(1 : ℤ)⟧) L₀) (h₁' : D.HomDescent (X₁⟦(1 : ℤ)⟧) L₀)
     (i : D.LaterIndex) (φ φ' : (D.stagePullback i).obj X₃ ⟶ (D.stagePullback i).obj L₀)
@@ -409,31 +428,19 @@ theorem exists_homTransition_eq_of_distTriang (h₂ : D.HomDescent X₂ L₀)
       ((congrArg (D.homComparison X₃ L₀ j) hχ).symm.trans
         ((D.homComparison_homTransition X₃ L₀ hij _).trans hδ))
   obtain ⟨ω, hω⟩ := (D.limitPullback).exists_eq_map_comp_of_distTriang₁ f g h hT _ hχ0
-  obtain ⟨k, ωk, hωk⟩ := h₂'.1 ω
-  obtain ⟨m, hjm, hkm⟩ := D.exists_laterIndex_ge_ge j k
-  have hz' : D.homComparison _ L₀ m (D.homTransition _ L₀ hjm χ) =
-      D.homComparison _ L₀ m ((D.stagePullback m).map (f⟦(1 : ℤ)⟧') ≫
-        D.homTransition _ L₀ hkm ωk) :=
-    (D.homComparison_homTransition _ L₀ hjm χ).trans (hω.trans
-      (D.homComparison_map_comp_of_eq L₀ _ (D.homComparison_homTransition_of_eq L₀ hkm hωk)).symm)
-  obtain ⟨l, hml, hl⟩ := h₁'.2 m _ _ hz'
-  have hl' : D.homTransition _ L₀ (hjm.trans hml) χ =
-      (D.stagePullback l).map (f⟦(1 : ℤ)⟧') ≫
-        D.homTransition _ L₀ hml (D.homTransition _ L₀ hkm ωk) :=
-    (D.homTransition_homTransition _ L₀ hjm hml χ).symm.trans
-      (hl.trans (D.homTransition_map_comp L₀ _ hml _))
-  have hzero : D.homTransition X₃ L₀ ((hij.trans hjm).trans hml) (φ - φ') = 0 :=
-    (D.homTransition_homTransition X₃ L₀ hij (hjm.trans hml) _).symm.trans
-      ((congrArg (D.homTransition X₃ L₀ (hjm.trans hml)) hχ).trans
-        ((D.homTransition_map_comp L₀ h (hjm.trans hml) χ).trans
-          ((congrArg (fun x => (D.stagePullback l).map h ≫ x) hl').trans
+  obtain ⟨l, hjl, η, hη⟩ := D.exists_homTransition_eq_map_comp L₀ h₁' h₂' _ χ ω hω
+  have hzero : D.homTransition X₃ L₀ (hij.trans hjl) (φ - φ') = 0 :=
+    (D.homTransition_homTransition X₃ L₀ hij hjl _).symm.trans
+      ((congrArg (D.homTransition X₃ L₀ hjl) hχ).trans
+        ((D.homTransition_map_comp L₀ h hjl χ).trans
+          ((congrArg (fun x ↦ (D.stagePullback l).map h ≫ x) hη).trans
             ((D.stagePullback l).map_comp_map_comp_eq_zero hhf _))))
-  exact ⟨l, (hij.trans hjm).trans hml,
+  exact ⟨l, hij.trans hjl,
     sub_eq_zero.1 ((D.homTransition_sub X₃ L₀ _ φ φ').symm.trans hzero)⟩
 
 include hT in
-/-- **The five lemma for the conclusion of Stacks 0DI7 in its first argument**, for a
-distinguished triangle presented by its three morphisms. -/
+/-- **Descent of derived morphisms out of the third object of a distinguished triangle**
+`X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧`, if they descend out of `X₁`, `X₂`, `X₁⟦1⟧` and `X₂⟦1⟧`. -/
 theorem homDescent_of_distTriang (h₁ : D.HomDescent X₁ L₀) (h₂ : D.HomDescent X₂ L₀)
     (h₁' : D.HomDescent (X₁⟦(1 : ℤ)⟧) L₀) (h₂' : D.HomDescent (X₂⟦(1 : ℤ)⟧) L₀) :
     D.HomDescent X₃ L₀ :=
@@ -442,9 +449,8 @@ theorem homDescent_of_distTriang (h₁ : D.HomDescent X₁ L₀) (h₂ : D.HomDe
 
 end Triangle
 
-/-- **The five lemma for the conclusion of Stacks 0DI7 in its first argument.** For a
-distinguished triangle `X₁ ⟶ X₂ ⟶ X₃ ⟶ X₁⟦1⟧` of `D(𝒪_{X₀})`, if the conclusion holds for
-`X₁`, `X₂`, `X₁⟦1⟧` and `X₂⟦1⟧` against `L₀`, then it holds for `X₃`. -/
+/-- **Descent of derived morphisms out of the third object of a distinguished triangle `T`**, if
+they descend out of the first two objects and their first shifts. -/
 theorem homDescent_obj₃ (T : Triangle (DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace))))
     (hT : T ∈ distTriang (DerivedCategory (SheafOfModules.{u}
@@ -454,9 +460,8 @@ theorem homDescent_obj₃ (T : Triangle (DerivedCategory (SheafOfModules.{u}
     D.HomDescent T.obj₃ L₀ :=
   D.homDescent_of_distTriang L₀ T.mor₁ T.mor₂ T.mor₃ hT h₁ h₂ h₁' h₂'
 
-/-- **The conclusion of Stacks 0DI7 at every shift is closed under distinguished triangles in
-its first argument.** If it holds for every shift of `X₁` and of `X₂`, it holds for every shift
-of `X₃`. -/
+/-- **If derived morphisms out of every shift of the first two objects of a distinguished triangle
+descend, then so do those out of every shift of the third.** -/
 theorem homDescent_shift_obj₃ (T : Triangle (DerivedCategory (SheafOfModules.{u}
       (structureSheafRing D.X₀.left.toRingedSpace))))
     (hT : T ∈ distTriang (DerivedCategory (SheafOfModules.{u}

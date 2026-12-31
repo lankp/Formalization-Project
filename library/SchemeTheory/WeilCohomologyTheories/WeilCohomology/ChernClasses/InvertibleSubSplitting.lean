@@ -7,38 +7,14 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.CohomologyOfSchemes.FundamentalGroup.DualSectionsInfinitesimal
-public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
-public import SchemeTheory.CohomologyOfSchemes.Coherence
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.PushforwardCoherent
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.Basic
-public import SchemeTheory.MorphismsOfSchemes.RelativeSpecBaseChange.BaseChange
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
-public import Preliminaries.SheavesOfModules.StalkTensorRing
-public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
-public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualFiniteLocallyFree
 public import SchemeTheory.PropertiesOfSchemes.DualShortExact
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.KernelConstantRank
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleSplitting.KernelLocallyFree
-public import SchemeTheory.MorphismsOfSchemes.FiberRank.ConstantRank
-public import Mathlib.RingTheory.PowerSeries.Inverse
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleKGroup
 public import SchemeTheory.WeilCohomologyTheories.WeilCohomology.ChernClasses.SplittingPrinciple
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassArbitraryRank.RankLoci
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
 public import SchemeTheory.WeilCohomologyTheories.WeilCohomology.ChernClasses.SourceChernSetup
 public import Preliminaries.ModulesOnSites.Sheaf.ConstantSheafHom
 public import SchemeTheory.ChowHomologyAndChernClasses.GenuineChern.SubbundleZeroScheme
 public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.CategoryTheory.Abelian.Basic
-public import Mathlib.Algebra.Homology.ShortComplex.Exact
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Splitting an invertible submodule off by passing to the projective bundle of the dual

@@ -2,74 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/Twist/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
 
 /-!
-# The twist comparison across a morphism of homogeneous spectra
+# The map of twists of a graded ring map
 
-Let `φ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings whose irrelevant ideals
-satisfy `ℬ₊ ≤ 𝒜₊.map φ`, so that `r = AlgebraicGeometry.Proj.map φ : Proj ℬ ⟶ Proj 𝒜` is
-defined. This file constructs, for every integer `n`, the canonical comparison
-
-`θ : r^* 𝒪_{Proj 𝒜}(n) ⟶ 𝒪_{Proj ℬ}(n)`
-
-of twisting sheaves. It is produced from its adjoint transpose
-`𝒪_{Proj 𝒜}(n) ⟶ r_* 𝒪_{Proj ℬ}(n)`, which is written down explicitly: a section of
-`𝒪_{Proj 𝒜}(n)` over an open `U` is a family of degree-`n` fractions indexed by the points of
-`U`, and `φ` localizes each such fraction at the prime below a point of `r^{-1}U`.
+Let `φ : 𝒜 → ℬ` be a graded ring map with `ℬ₊ ≤ 𝒜₊.map φ` and `r : Proj ℬ ⟶ Proj 𝒜` the
+induced morphism.  For every integer `n` it induces `θ : r^*𝒪(n) ⟶ 𝒪(n)`, whose adjoint
+`𝒪(n) ⟶ r_*𝒪(n)` sends `m / s` to `φ m / φ s`.
 
 ## Main definitions
 
-* `DCAG.ProjTwistComparison.fibreMap`: the comparison of module fibres at a homogeneous prime
-  of `ℬ` and its preimage, which for the twists of the structure sheaf is
-  `Localization.localRingHom`.
-* `DCAG.ProjTwistComparison.sectionFun` and
-  `DCAG.ProjTwistComparison.sectionsMap`: the comparison on sections, as a map of fraction
-  families and then as a map of the section modules.
-* `DCAG.ProjTwistComparison.pushforwardTwistMap`: the adjoint transpose
-  `𝒪_{Proj 𝒜}(n) ⟶ r_* 𝒪_{Proj ℬ}(n)`.
-* `DCAG.ProjTwistComparison.twistMap`: the comparison `θ` itself.
-
-## Main results
-
-* `DCAG.ProjTwistComparison.locallyModuleFraction_sectionFun`: the comparison carries
-  degree-`n` fractions to degree-`n` fractions.
-* `DCAG.ProjTwistComparison.fibreMap_smul` and
-  `DCAG.ProjTwistComparison.fibreMap_val_smul`: the comparison is semilinear over the
-  structure-sheaf map of `AlgebraicGeometry.Proj.map`.
-* `DCAG.ProjTwistComparison.homEquiv_twistMap`: the adjoint transpose of `θ` is
-  `pushforwardTwistMap`.
-
-## Implementation notes
-
-The comparison is defined pointwise because the twisting sheaf is defined pointwise:
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf 𝒜 n` is the associated sheaf of the
-shifted regular module, whose sections over `U` are the dependent functions
-`∀ x : U, LocalizedModule x.asHomogeneousIdeal.toIdeal.primeCompl A` that are locally a
-homogeneous fraction `m / s` with `deg m = deg s + n`. The fibres are full localizations, so the
-fibre comparison is `Localization.localRingHom` and nothing graded appears in it; the grading
-enters only in `locallyModuleFraction_sectionFun`, where `φ` is applied to a numerator and a
-denominator of given degrees.
-
-Degrees of numerators live in `ℤ`, through
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading`, which is the zero submodule in
-negative degrees. `map_mem_integerGrading` therefore splits on the sign; no hypothesis relating
-`n` to the degree of the denominator is needed.
-
-Semilinearity is the only step where the definition of `AlgebraicGeometry.Proj.map` is used.
-Its structure-sheaf map is, by construction, the pointwise `HomogeneousLocalization.localRingHom`,
-and `HomogeneousLocalization.val_localRingHom` identifies the underlying fraction of that with
-`Localization.localRingHom` of the underlying fraction — which is exactly `fibreMap`. The
-morphism of sheaves of modules is then assembled with `ConcreteCategory.ofHom` so that the
-module structures are taken from the `ModuleCat` objects of the expected type rather than
-re-synthesized; the two `letI`s supply the module structures on the associated-sheaf sections
-that `AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheaf` itself installs locally.
+* `DCAG.ProjTwistComparison.fibreMap`: the map of local rings at a point.
+* `DCAG.ProjTwistComparison.sectionsMap`: the map of sections.
+* `DCAG.ProjTwistComparison.pushforwardTwistMap`: the morphism `𝒪(n) ⟶ r_*𝒪(n)`.
+* `DCAG.ProjTwistComparison.twistMap`: the morphism `θ`.
 
 ## References
 
@@ -95,8 +88,8 @@ variable {A B : Type u} {σ τ : Type u}
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
   (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ)
 
-/-- The comparison of module fibres: the localization of `φ` at a homogeneous prime of `ℬ` and
-its preimage. For the regular module this is `Localization.localRingHom`. -/
+/-- The map of local rings from the image of `y` to `y`, on the localizations of the regular
+modules. -/
 def fibreMap (y : ProjectiveSpectrum ℬ)
     (z : ModuleFiber (M := A) 𝒜 (ProjectiveSpectrum.comapFun φ hφ y)) :
     ModuleFiber (M := B) ℬ y :=
@@ -104,7 +97,7 @@ def fibreMap (y : ProjectiveSpectrum ℬ)
     (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal
     y.asHomogeneousIdeal.toIdeal φ.toRingHom rfl z
 
-/-- The fibre comparison on a fraction: apply `φ` to the numerator and the denominator. -/
+/-- The map `fibreMap φ hφ y` sends `m / s` to `φ m / φ s`. -/
 @[simp] theorem fibreMap_mk (y : ProjectiveSpectrum ℬ) (m : A)
     (s : (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl) :
     fibreMap φ hφ y (LocalizedModule.mk m s) =
@@ -112,7 +105,7 @@ def fibreMap (y : ProjectiveSpectrum ℬ)
   Localization.localRingHom_mk ..
 
 omit [GradedRing 𝒜] [GradedRing ℬ] in
-/-- The image of an integer-graded piece under a homomorphism of graded rings. -/
+/-- A graded ring map preserves the grading extended to `ℤ` by zero. -/
 theorem map_mem_integerGrading {i : ℤ} {m : A} (hm : m ∈ integerGrading (S := A) 𝒜 i) :
     φ m ∈ integerGrading (S := B) ℬ i := by
   rcases le_or_gt 0 i with hi | hi
@@ -123,15 +116,14 @@ theorem map_mem_integerGrading {i : ℤ} {m : A} (hm : m ∈ integerGrading (S :
 
 variable (n : ℤ)
 
-/-- The comparison on sections, as a map of dependent functions into the module fibres: a
-degree-`n` fraction family on an open of `Proj 𝒜` is carried to one on any open of `Proj ℬ`
-mapping into it. -/
+/-- The map induced by `φ` on families of elements of the local rings, from an open of `Proj 𝒜` to
+an open of `Proj ℬ` that maps into it. -/
 def sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜)) (V : Opens (ProjectiveSpectrum.top ℬ))
     (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
     (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.1) (y : V) : ModuleFiber (M := B) ℬ y.1 :=
   fibreMap φ hφ y.1 (a ⟨ProjectiveSpectrum.comapFun φ hφ y.1, hUV y.2⟩)
 
-/-- The comparison carries degree-`n` fractions to degree-`n` fractions. -/
+/-- The map `sectionFun` preserves the families that are locally fractions of degree `n`. -/
 theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜))
     (V : Opens (ProjectiveSpectrum.top ℬ))
     (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
@@ -144,25 +136,26 @@ theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜
     ha ⟨ProjectiveSpectrum.comapFun φ hφ p, hUV hpV⟩
   exact ⟨W.comap (ProjectiveSpectrum.comap φ hφ) ⊓ V, ⟨hmemW, hpV⟩, Opens.infLERight _ _,
     k, φ m, φ s, map_mem_integerGrading φ hm, φ.map_mem hs,
-    fun y hmem => hns ⟨_, y.2.1⟩ hmem,
-    fun y => (congrArg (fibreMap φ hφ y.1) (hfrac ⟨_, y.2.1⟩)).trans
+    fun y hmem ↦ hns ⟨_, y.2.1⟩ hmem,
+    fun y ↦ (congrArg (fibreMap φ hφ y.1) (hfrac ⟨_, y.2.1⟩)).trans
       (fibreMap_mk φ hφ y.1 m ⟨s, hns ⟨_, y.2.1⟩⟩)⟩
 
-/-- The comparison on the sections of the twisting sheaves over an open and its preimage. -/
+/-- The map from the sections of `𝒪(n)` over `U` to those over the inverse image of `U`. -/
 def sectionsMap (U : Opens (ProjectiveSpectrum.top 𝒜)) :
     moduleSections 𝒜 (twistGrading (S := A) 𝒜 n) U →
       moduleSections ℬ (twistGrading (S := B) ℬ n)
         (U.comap (ProjectiveSpectrum.comap φ hφ)) :=
-  fun a => ⟨sectionFun φ hφ U _ Set.Subset.rfl a.1,
+  fun a ↦ ⟨sectionFun φ hφ U _ Set.Subset.rfl a.1,
     locallyModuleFraction_sectionFun φ hφ n U _ Set.Subset.rfl a.1 a.2⟩
 
-/-- The value of the comparison of sections at a point. -/
+/-- The value of `sectionsMap φ hφ n U a` at `y` is the image of the value of `a` at the image of
+`y`. -/
 @[simp] theorem sectionsMap_apply (U : Opens (ProjectiveSpectrum.top 𝒜))
     (a : moduleSections 𝒜 (twistGrading (S := A) 𝒜 n) U)
     (y : U.comap (ProjectiveSpectrum.comap φ hφ)) :
     (sectionsMap φ hφ n U a).1 y = fibreMap φ hφ y.1 (a.1 ⟨_, y.2⟩) := rfl
 
-/-- The fibre comparison is semilinear over the comparison of local rings. -/
+/-- The map `fibreMap φ hφ y` is semilinear over the map of local rings. -/
 theorem fibreMap_smul (y : ProjectiveSpectrum ℬ)
     (u : Localization
       (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl)
@@ -173,9 +166,8 @@ theorem fibreMap_smul (y : ProjectiveSpectrum ℬ)
         y.asHomogeneousIdeal.toIdeal φ.toRingHom rfl u • fibreMap φ hφ y z :=
   map_mul (Localization.localRingHom _ _ φ.toRingHom rfl) u z
 
-/-- The fibre comparison is semilinear over the comparison of structure-sheaf sections: the
-scalar `c` acting over `U` acts, after comparison, as its image under the structure-sheaf map of
-`AlgebraicGeometry.Proj.map`. -/
+/-- The map `fibreMap φ hφ y` is semilinear over the map of structure sheaves, for the action of
+sections `c` of `𝒪` over `U`. -/
 theorem fibreMap_val_smul (U : Opens (ProjectiveSpectrum.top 𝒜))
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U))
     (y : U.comap (ProjectiveSpectrum.comap φ hφ))
@@ -191,7 +183,7 @@ theorem fibreMap_val_smul (U : Opens (ProjectiveSpectrum.top 𝒜))
   exact congrArg (· • fibreMap φ hφ y.1 z) (HomogeneousLocalization.val_localRingHom
     (c.1 (⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ : U))).symm
 
-/-- The comparison morphism `𝒪_{Proj 𝒜}(n) ⟶ r_* 𝒪_{Proj ℬ}(n)`. -/
+/-- The morphism `𝒪(n) ⟶ r_*𝒪(n)`, for `r = AlgebraicGeometry.Proj.map φ`. -/
 def pushforwardTwistMap :
     twistingSheaf 𝒜 n ⟶
       (AlgebraicGeometry.Scheme.Modules.pushforward
@@ -200,34 +192,32 @@ def pushforwardTwistMap :
       (((ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj U)
       ((modulePresheaf 𝒜 (twistGrading (S := A) 𝒜 n)).obj U) :=
-    fun U => modulePresheafModule 𝒜 _ U
+    fun U ↦ modulePresheafModule 𝒜 _ U
   letI : ∀ U, Module
       (((ProjectiveSpectrum.Proj.structureSheaf ℬ).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj U)
       ((modulePresheaf ℬ (twistGrading (S := B) ℬ n)).obj U) :=
-    fun U => modulePresheafModule ℬ _ U
+    fun U ↦ modulePresheafModule ℬ _ U
   exact
     { val :=
-        { app := fun U => ConcreteCategory.ofHom
+        { app := fun U ↦ ConcreteCategory.ofHom
             { toFun := sectionsMap φ hφ n U.unop
-              map_add' := fun _ _ => Subtype.ext (funext fun _ =>
+              map_add' := fun _ _ ↦ Subtype.ext (funext fun _ ↦
                 map_add (Localization.localRingHom _ _ φ.toRingHom rfl) _ _)
-              map_smul' := fun c a => Subtype.ext (funext fun y =>
+              map_smul' := fun c a ↦ Subtype.ext (funext fun y ↦
                 fibreMap_val_smul φ hφ U.unop c y
                   (a.1 ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩)) }
-          naturality := fun _ => rfl } }
+          naturality := fun _ ↦ rfl } }
 
-/-- **The canonical twist comparison** `θ : r^* 𝒪_{Proj 𝒜}(n) ⟶ 𝒪_{Proj ℬ}(n)`, where
-`r = AlgebraicGeometry.Proj.map φ`. It is the morphism adjoint to
-`DCAG.ProjTwistComparison.pushforwardTwistMap`, hence canonical: it is the unique morphism
-whose adjoint transpose is the pointwise localization of `φ` on degree-`n` fractions. -/
+/-- The morphism `θ : r^*𝒪(n) ⟶ 𝒪(n)`, for `r = AlgebraicGeometry.Proj.map φ`: the adjoint of
+`pushforwardTwistMap φ hφ n`. -/
 def twistMap :
     (AlgebraicGeometry.Scheme.Modules.pullback
         (AlgebraicGeometry.Proj.map φ hφ)).obj (twistingSheaf 𝒜 n) ⟶ twistingSheaf ℬ n :=
   ((AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction
     (AlgebraicGeometry.Proj.map φ hφ)).homEquiv _ _).symm (pushforwardTwistMap φ hφ n)
 
-/-- The adjoint transpose of `θ` is the explicit pointwise comparison. -/
+/-- The adjoint of `twistMap φ hφ n` is `pushforwardTwistMap φ hφ n`. -/
 theorem homEquiv_twistMap :
     ((AlgebraicGeometry.Scheme.Modules.pullbackPushforwardAdjunction
         (AlgebraicGeometry.Proj.map φ hφ)).homEquiv _ _) (twistMap φ hφ n) =
@@ -235,5 +225,3 @@ theorem homEquiv_twistMap :
   Equiv.apply_symm_apply _ _
 
 end DCAG.ProjTwistComparison
-
-end

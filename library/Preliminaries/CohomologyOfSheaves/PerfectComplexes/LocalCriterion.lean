@@ -2,51 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/LocalCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.BasicProperties
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
-public import Preliminaries.CohomologyOfSheaves.BoundedApproximation
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
-public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.LocalNullHomotopyOverSlices
-public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Defs
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.NestedRestriction
-import Preliminaries.DerivedCategories.QuasiIsoRoof
-import Preliminaries.CohomologyOfSheaves.PerfectComplexes.MappingCone
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+import Preliminaries.Categories.Functor.NatIsoMonoEpi
+import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalRepresentation
+import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
 
 /-!
 # The local criterion for perfectness
 
-Let `X` be a ringed space and let `K` be an object of the derived category of `𝒪_X`-modules.
-Perfectness of `K` asks for a complex representing `K` which on an open covering receives
-quasi-isomorphisms from strictly perfect complexes. This file shows that the weaker, and in
-practice available, hypothesis suffices: if some complex `F` represents `K` and there is an open
-covering `U i` of `X` together with strictly perfect complexes `P i` on `U i` which are merely
-*isomorphic in the derived category* to `F|_{U i}`, then `K` is perfect.
-
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.isPerfect_of_strictlyPerfect_local_models`: the local criterion
-  itself, [Stacks, Tag 08CN].
-
-## Implementation notes
-
-The hypothesis is about the derived categories of the members `U i` of the covering, so the
-statement takes a model of each of them, besides the model of the derived category of `X` in
-which `K` lives; all of them are arbitrary. In any model, an isomorphism `Q(P i) ≅ Q(F|_{U i})`
-is a roof of quasi-isomorphisms between `P i` and `F|_{U i}`
-(`CochainComplex.quasiIsoRoof_iff_nonempty_iso`), and the proof concludes with the version of the
-criterion at the level of complexes,
-`AlgebraicGeometry.RingedSpace.isPerfectComplex_of_local_roofs`, which straightens each roof near
-every point (Stacks 08C8). All universes of the ringed space coincide, as they must for
-`StrictlyPerfect.OXMod` to exist.
+* `AlgebraicGeometry.RingedSpace.isPerfect_of_strictlyPerfect_local_models`: an object of the
+  derived category of a ringed space that is locally isomorphic in the derived category to strictly
+  perfect complexes is perfect.
 
 ## References
 
@@ -63,12 +46,9 @@ namespace AlgebraicGeometry.RingedSpace
 
 universe u d d'
 
-/-- An object of the derived category of `𝒪_X`-modules which is, on an open covering of `X`,
-isomorphic in the derived category to a strictly perfect complex is perfect.
-
-The hypothesis fixes a complex `F` representing the object, and asks the local strictly perfect
-models to be isomorphic, in the derived categories of the members of the covering, to the
-restrictions of `F`. -/
+/-- Let `K` be an object of the derived category of `X`, represented by a complex `F`. If on the
+members of an open cover the restrictions of `F` are isomorphic in the derived category to strictly
+perfect complexes, then `K` is perfect. -/
 @[stacks 08CN "local_criterion"]
 theorem isPerfect_of_strictlyPerfect_local_models (X : RingedSpace.{u, u})
     [HasDerivedCategory.{d} (OXMod.{u, u} X)]
@@ -84,7 +64,7 @@ theorem isPerfect_of_strictlyPerfect_local_models (X : RingedSpace.{u, u})
                 DerivedCategory.Q.obj (restrictComplex F (U i)))) :
     IsPerfect K := by
   obtain ⟨F, hFK, I, U, hU, hP⟩ := h
-  refine ⟨F, isPerfectComplex_of_local_roofs fun x => ?_, hFK⟩
+  refine ⟨F, isPerfectComplex_of_local_roofs fun x ↦ ?_, hFK⟩
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU ▸ trivial : x ∈ ⨆ i, U i)
   obtain ⟨P, hPs, hPF⟩ := hP i
   exact ⟨U i, hi, P, hPs, (CochainComplex.quasiIsoRoof_iff_nonempty_iso _ _).2 hPF⟩

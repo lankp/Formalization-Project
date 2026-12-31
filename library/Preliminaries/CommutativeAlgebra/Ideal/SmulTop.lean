@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/SmulTop.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,9 +12,8 @@ public import Preliminaries.CommutativeAlgebra.Module.IdealSmulTop
 /-!
 # `I • ⊤` under a surjection and in a quotient
 
-Two facts about the submodule `I • (⊤ : Submodule R M)`: it is preserved by a surjection, so
-`I • ⊤ ≠ ⊤` passes from a quotient back to the module; and in `R ⧸ I` it is the image of the
-ideal, so `J • ⊤ = ⊤` says exactly `J ⊔ I = ⊤`.
+The submodule `I • ⊤` is mapped onto `I • ⊤` by a surjection, and in `R ⧸ I` one has `J • ⊤ = ⊤` if
+and only if `J ⊔ I = ⊤`.
 -/
 
 @[expose] public section
@@ -26,7 +25,7 @@ alias ideal_smul_top := Ideal.smul_top_eq_self
 theorem smul_top_ne_top_of_surjective {R : Type*} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (I : Ideal R)
     {f : M →ₗ[R] N} (hf : Function.Surjective f) (h : I • (⊤ : Submodule R N) ≠ ⊤) :
-    I • (⊤ : Submodule R M) ≠ ⊤ := fun hM => h <| by
+    I • (⊤ : Submodule R M) ≠ ⊤ := fun hM ↦ h <| by
   have htop : Submodule.map f ⊤ = ⊤ := by
     rw [Submodule.map_top, LinearMap.range_eq_top.mpr hf]
   calc I • (⊤ : Submodule R N) = I • Submodule.map f ⊤ := by rw [htop]
@@ -40,7 +39,7 @@ theorem smul_top_quotient_eq_top_iff {R : Type*} [CommRing R] (I J : Ideal R) :
     conv_lhs => rw [← ideal_smul_top J]
     rw [Submodule.map_smul'', Submodule.map_top, Submodule.range_mkQ]
   rw [← hmap]
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [sup_comm, ← Submodule.comap_map_mkQ I J, h, Submodule.comap_top]
   · rw [← sup_bot_eq (Submodule.map I.mkQ J), ← Submodule.mkQ_map_self I, ← Submodule.map_sup, h,
       Submodule.map_top, Submodule.range_mkQ]

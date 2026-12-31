@@ -2,47 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineHomTfae.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleDescent
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFinite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 
 /-!
-# Local criteria for an affine morphism of algebraic spaces
-
-Affineness of a morphism of algebraic spaces over a scheme `S` (Stacks 03WF) is the
-affine-base-change pattern `AlgebraicGeometry.Space.HoldsOnAffineBaseChange` at Mathlib's
-`AlgebraicGeometry.IsAffineHom`: over an affine test object the representing object is affine
-exactly when its projection is an affine morphism of schemes. This file proves that
-identification and several of the implications between the conditions of Stacks 03WG.
+# Criteria for affine morphisms of algebraic spaces
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isAffineHom_iff_holdsOnAffineBaseChange`: affineness of a
-  morphism of algebraic spaces is the affine-base-change pattern at Mathlib's
-  `AlgebraicGeometry.IsAffineHom`.
-* `AlgebraicGeometry.Space.IsAffineHom.of_isPullback`: affineness of a morphism of algebraic
-  spaces is stable under arbitrary base change.
-* `AlgebraicGeometry.Space.isAffineHom_of_presheaf`: a representable morphism all of whose
-  represented base changes are affine morphisms of schemes is affine. This is the
-  implication (1) ⇒ (2) of Stacks 03WG.
-* `AlgebraicGeometry.Space.IsAffineHom.exists_zariskiCover`: an affine morphism is affine
-  over the members of a Zariski covering of its target. This is the implication (2) ⇒ (5) of
-  Stacks 03WG.
-* `AlgebraicGeometry.Space.presheaf_isAffineHom_of_surjectiveEtaleChart`: assuming effective
-  descent of affine morphisms along surjective étale morphisms of the site, a morphism whose
-  base change along a surjective étale scheme chart of its target is representable with
-  affine represented base changes is itself representable with affine represented base
-  changes.
+* `AlgebraicGeometry.Space.isAffineHom_iff_holdsOnAffineBaseChange`: a morphism is affine if and
+  only if it is affine on affine base changes.
+* `AlgebraicGeometry.Space.IsAffineHom.of_isPullback`: affine morphisms are stable under base
+  change.
+* `AlgebraicGeometry.Space.isAffineHom_of_presheaf`: a morphism whose represented base changes are
+  affine is affine.
+* `AlgebraicGeometry.Space.IsAffineHom.exists_zariskiCover`: an affine morphism is affine over some
+  Zariski covering.
+* `AlgebraicGeometry.Space.presheaf_isAffineHom_of_surjectiveEtaleChart`: a morphism is affine if it
+  is affine over a surjective étale chart of the target and affine morphisms satisfy effective
+  descent.
 
 ## References
 
-* [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
 * [Stacks Project, Tag 03WG](https://stacks.math.columbia.edu/tag/03WG)
 * [Stacks Project, Tag 03WI](https://stacks.math.columbia.edu/tag/03WI)
 -/
@@ -57,9 +46,7 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- Affineness of a morphism of algebraic spaces over `S` is the general
-affine-base-change pattern of `AlgebraicGeometry.Space.HoldsOnAffineBaseChange` at Mathlib's
-`AlgebraicGeometry.IsAffineHom`. -/
+/-- A morphism of algebraic spaces is affine if and only if it is affine on affine base changes. -/
 theorem isAffineHom_iff_holdsOnAffineBaseChange (f : X ⟶ Y) :
     IsAffineHom B S hS f ↔
       HoldsOnAffineBaseChange B S hS @_root_.AlgebraicGeometry.IsAffineHom f := by
@@ -70,8 +57,7 @@ theorem isAffineHom_iff_holdsOnAffineBaseChange (f : X ⟶ Y) :
   · obtain ⟨W, p, q, hpb, hW, -⟩ := h Z.obj Z.property g
     exact ⟨⟨W, hW⟩, q, p, hpb⟩
 
-/-- Affineness of a morphism of algebraic spaces over `S` is stable under base change: if `f'`
-sits in a Cartesian square over `f`, then `f'` is affine as soon as `f` is. -/
+/-- Affine morphisms of algebraic spaces are stable under base change. -/
 @[stacks 03WI]
 theorem IsAffineHom.of_isPullback {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : X ⟶ Y} {g : Y' ⟶ Y} {k : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback k f' f g)
@@ -79,8 +65,8 @@ theorem IsAffineHom.of_isPullback {X' Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   (isAffineHom_iff_holdsOnAffineBaseChange f').2
     (((isAffineHom_iff_holdsOnAffineBaseChange f).1 hf).of_isPullback sq)
 
-/-- A representable morphism of algebraic spaces over `S` all of whose represented base changes
-are affine morphisms of schemes is affine. -/
+/-- **Stacks 03WG, (1) ⟹ (2).** A representable morphism of algebraic spaces whose represented base
+changes are affine is affine. -/
 theorem isAffineHom_of_presheaf {f : X ⟶ Y}
     (hf : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u})
@@ -93,8 +79,8 @@ theorem isAffineHom_of_presheaf {f : X ⟶ Y}
         have := hZ
         exact isAffine_of_isAffineHom p) hf)
 
-/-- An affine morphism of algebraic spaces over `S` is affine over the members of some Zariski
-covering of its target. -/
+/-- **Stacks 03WG, (2) ⟹ (5).** An affine morphism of algebraic spaces is affine over the members of
+some Zariski covering of its target. -/
 theorem IsAffineHom.exists_zariskiCover {f : X ⟶ Y} (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsAffineHom B S hS f) :
     ∃ (I : Type u) (U : I → Subfunctor Y), IsZariskiCover B S hS I U ∧
@@ -102,10 +88,9 @@ theorem IsAffineHom.exists_zariskiCover {f : X ⟶ Y} (hY : IsAlgebraicSpace B S
   ⟨PUnit.{u + 1}, fun _ ↦ ⊤, isZariskiCover_top hY,
     fun _ ↦ hf.of_isPullback (IsPullback.of_hasPullback _ _)⟩
 
-/-- Let `g` be a surjective étale morphism from a representable presheaf onto `Y`. If affine
-morphisms of schemes satisfy effective descent along the surjective étale morphisms of the site
-and the base change of `f` along `g` is representable with affine represented base changes,
-then `f` is representable with affine represented base changes. -/
+/-- Suppose that affine morphisms of schemes satisfy effective descent along surjective étale
+morphisms. Let `g : h_V ⟶ Y` be surjective and étale. If the represented base changes of `X ×_Y V ⟶
+V` are affine, then `f` is representable with affine represented base changes. -/
 theorem presheaf_isAffineHom_of_surjectiveEtaleChart
     (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS
       (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u}))

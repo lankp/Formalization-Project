@@ -5,12 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Defs
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
-import SchemeTheory.MorphismsOfSchemes.ResolutionOfSurfaces.Lipman.NormalizationInFractionField
+import SchemeTheory.MorphismsOfSchemes.Birational.IntegralSchemes
 
 /-!
 # Birational morphisms and function fields

@@ -66,7 +66,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (O : Sheaf J
 theorem endUnitSection_globalSmul :
     endUnitSection _ (globalSmul (DCAG.SheafOfModules.Tensor.ringSheaf O) a
       (SheafOfModules.unit _)) = a :=
-  Subtype.ext (funext fun U ↦ mul_one (M := (O.obj.obj U : Type w)) _)
+  Subtype.ext (funext fun U ↦
+    (endUnitSection_val _ _ U).trans (mul_one (M := (O.obj.obj U : Type w)) _))
 
 end Smul
 
@@ -91,8 +92,6 @@ end Abstract
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

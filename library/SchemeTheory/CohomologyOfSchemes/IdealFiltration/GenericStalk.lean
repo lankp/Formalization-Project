@@ -2,49 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentDevissage/IdealFiltration/GenericStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.CategoryTheory.Abelian.CommSq
-public import Mathlib.CategoryTheory.Limits.Shapes.Kernels
-public import Mathlib.CategoryTheory.Subobject.Lattice
-public import Mathlib.Topology.Sheaves.Abelian
-public import Preliminaries.HomologicalAlgebra.Abelian.Subobject
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 public import Preliminaries.SheavesOfModules.TensorDualEndomorphism
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Noetherian.Defs
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
-public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealPowerSupport
-public import SchemeTheory.CohomologyOfSchemes.DevissageFiltration
-public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericIdealPushforward
-public import SchemeTheory.CohomologyOfSchemes.PushforwardCoherent
-public import SchemeTheory.CohomologyOfSchemes.SupportSeparation
+public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.GenericAnnihilator
+public import SchemeTheory.CohomologyOfSchemes.Coherent.IdealPowerAnnihilation
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
 public import SchemeTheory.Divisors.Immersion
+public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
 
 /-!
-# The defining ideal of a closed immersion kills the generic stalk
+# The ideal of a closed subscheme at the generic point
 
-Auxiliary results for [Stacks, Tag 01YF]: for an integral closed subscheme `i : Z ⟶ X` with
-generic point `η`, the kernel of the stalk map of `i` at `η` is the maximal ideal, every element
-of it is the germ of a section of the defining ideal of `i`, and so a module whose sections are
-killed by that ideal has its stalk at `i η` killed by the maximal ideal.
+Let `i : Z ⟶ X` be a closed immersion of an integral scheme with generic point `η`.
 
 ## Main results
 
-In the namespace `DCAG.AlgebraicGeometry.CoherentDevissage`:
+* `CoherentDevissage.stalkKilledByMaximalIdeal_of_definingIdeal_kills_sections`: the stalk at `i η`
+  of a module annihilated by the ideal of `Z` is annihilated by the maximal ideal.
 
-* `exists_definingIdealOfHom_section_germ_eq_of_stalkMap_eq_zero`: a germ killed by the stalk map
-  of a closed immersion is the germ of a section of its defining ideal.
-* `stalkKilledByMaximalIdeal_of_definingIdeal_kills_sections`: a module killed by the defining
-  ideal of an integral closed subscheme has its generic stalk killed by the maximal ideal.
+## References
+
+* [Stacks Project, Tag 01YF](https://stacks.math.columbia.edu/tag/01YF)
 -/
 
 @[expose] public section
@@ -54,7 +38,6 @@ noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.AlgebraicGeometry.DevissageNoetherian (isClosed_supp_of_isCoherent
   isZero_of_supp_eq_empty)
-open DCAG.AlgebraicGeometry.IrreducibleDevissage (supp_subset_of_epi)
 open DCAG.AlgebraicGeometry.RegularIdealSheaf (kernelSubmodule definingIdealOfHom
   mem_definingIdealOfHom)
 open DCAG.SheafOfModules.OnSpace (sheafHom)
@@ -67,8 +50,8 @@ attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
 
 /-! ### The defining ideal of a closed immersion kills the generic stalk -/
 
-/-- A germ killed by the stalk map of a closed immersion `i : Z ⟶ X` is the germ of a section of
-the defining ideal of `i`. -/
+/-- A germ which the homomorphism of stalks of a closed immersion maps to zero is the germ of a
+section of its ideal. -/
 private theorem exists_definingIdeal_section_germ_of_stalkMap_eq_zero
     {X Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (z : Z) (a : X.presheaf.stalk (i z))
@@ -89,52 +72,20 @@ private theorem exists_definingIdeal_section_germ_of_stalkMap_eq_zero
     change z ∈ i.base ⁻¹' T
     rw [hTW]
     exact hzW⟩
-  have hVleU : V ≤ U := inf_le_left
-  have hVpre : i ⁻¹ᵁ V ≤ W := by
-    intro z' hz'
-    change i.base z' ∈ V at hz'
+  have hVW : i ⁻¹ᵁ V ≤ W := fun z' hz' => by
     change z' ∈ W.1
     rw [← hTW]
     exact hz'.2
-  let sV := X.presheaf.map (homOfLE hVleU).op s
-  have hmapzero : i.appLE V (i ⁻¹ᵁ V) (by simp) sV = 0 := by
-    have hnat := i.map_appLE le_rfl (homOfLE hVleU).op
-    have heval := ConcreteCategory.congr_hom hnat s
-    have hfactor : homOfLE (show i ⁻¹ᵁ V ≤ i ⁻¹ᵁ U from hVpre.trans w.le) =
-        homOfLE hVpre ≫ w := Subsingleton.elim _ _
-    change i.appLE V (i ⁻¹ᵁ V) (by simp) sV =
-      i.appLE U (i ⁻¹ᵁ V) _ s at heval
-    rw [heval, Scheme.Hom.appLE, hfactor]
-    change Z.presheaf.map (homOfLE hVpre ≫ w).op (i.app U s) = 0
-    have hcomp : (homOfLE hVpre ≫ w).op = w.op ≫ (homOfLE hVpre).op := rfl
-    rw [hcomp, Functor.map_comp]
-    simpa using congrArg (fun t => Z.presheaf.map (homOfLE hVpre).op t) hw
-  have hsV : sV ∈ (definingIdealOfHom i).obj (op V) := by
-    apply (mem_definingIdealOfHom i V sV).2
-    change i.app V sV = 0
-    simpa [Scheme.Hom.appLE] using hmapzero
-  refine ⟨V, hxV, sV, hsV, ?_⟩
-  simp [sV]
+  refine ⟨V, hxV, X.presheaf.map (homOfLE inf_le_left).op s, ?_, by simp⟩
+  refine (mem_definingIdealOfHom i V _).2 ?_
+  have h := ConcreteCategory.congr_hom (i.naturality (homOfLE (inf_le_left : V ≤ U)).op) s
+  rw [show ((TopologicalSpace.Opens.map i.base).map (homOfLE (inf_le_left : V ≤ U)).op.unop) =
+    homOfLE hVW ≫ w from Subsingleton.elim _ _, op_comp, Functor.map_comp] at h
+  simp only [ConcreteCategory.comp_apply, hw, map_zero] at h
+  exact h
 
-/-- The germ of a product of a section of the structure sheaf with a section of a module is the
-product of the germs. -/
-private theorem schemeModule_germ_smul {X : Scheme.{u}} (F : X.Modules) (x : X)
-    (U : X.Opens) (hx : x ∈ U) (r : Γ(X, U)) (s : Γ(F, U)) :
-    (letI : Module (X.presheaf.stalk x)
-        (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-     (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf U x hx)) (r • s) =
-       (ConcreteCategory.hom (X.presheaf.germ U x hx)) r •
-         (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf U x hx)) s) := by
-  let : Module (X.presheaf.stalk x)
-      (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) F.val x
-  exact PresheafOfModules.germ_smul F.val x U hx r s
-
-/-- At the generic point of an integral closed subscheme `i : Z ⟶ X` the kernel of the stalk map
-of `i` is the whole maximal ideal, the stalk of `Z` there being a field. -/
+/-- At the generic point of an integral closed subscheme the kernel of the homomorphism of stalks is
+the maximal ideal. -/
 private theorem ker_stalkMap_eq_maximalIdeal
     {X Z : Scheme.{u}} [IsIntegral Z] (i : Z ⟶ X) [IsClosedImmersion i]
     (η : Z) (hη : IsGenericPoint η (Set.univ : Set Z)) :
@@ -153,10 +104,8 @@ private theorem ker_stalkMap_eq_maximalIdeal
     exact Ideal.comap_isMaximal_of_surjective f (i.stalkMap_surjective η) (K := ⊥) (H := hbot)
   exact IsLocalRing.eq_maximalIdeal hker
 
-/-- A module whose sections are killed by the defining ideal of an integral closed subscheme
-`i : Z ⟶ X` has its stalk at `i η`, for `η` the generic point of `Z`, killed by the maximal
-ideal there: that maximal ideal is the kernel of the stalk map of `i`, and every element of it
-is the germ of a section of the defining ideal. -/
+/-- If the ideal of an integral closed subscheme annihilates a module, then the maximal ideal
+annihilates its stalk at the generic point of the subscheme. -/
 theorem stalkKilledByMaximalIdeal_of_definingIdeal_kills_sections
     {X Z : Scheme.{u}} [IsIntegral Z] (i : Z ⟶ X) [IsClosedImmersion i]
     (η : Z) (hη : IsGenericPoint η (Set.univ : Set Z)) (F : X.Modules)
@@ -174,34 +123,18 @@ theorem stalkKilledByMaximalIdeal_of_definingIdeal_kills_sections
   obtain ⟨U, hxU, r, hrJ, hr⟩ :=
     exists_definingIdeal_section_germ_of_stalkMap_eq_zero i η a ha0
   obtain ⟨V, hxV, t, ht⟩ := TopCat.Presheaf.exists_germ_eq F.val.presheaf s
-  let W : X.Opens := U ⊓ V
-  have hxW : i η ∈ W := ⟨hxU, hxV⟩
-  let iU : W ⟶ U := homOfLE inf_le_left
-  let iV : W ⟶ V := homOfLE inf_le_right
-  let rW := X.presheaf.map iU.op r
-  let tW := F.val.presheaf.map iV.op t
-  have hrW : (ConcreteCategory.hom (X.presheaf.germ W (i η) hxW)) rW = a := by
-    dsimp [rW]
-    rwa [TopCat.Presheaf.germ_res_apply X.presheaf iU (i η) hxW r]
-  have htW : (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf W (i η) hxW)) tW = s := by
-    dsimp [tW]
-    exact (TopCat.Presheaf.germ_res_apply F.val.presheaf iV (i η) hxW t).trans ht
-  have hrWJ : rW ∈ (definingIdealOfHom i).obj (op W) :=
-    (definingIdealOfHom i).map iU.op hrJ
-  let : Module Γ(X, W) Γ(F, W) := (F.val.obj (op W)).isModule
-  have hz := hkill W hxW (show Γ(X, W) from rW) (show Γ(F, W) from tW) hrWJ
-  calc
-    a • s = (ConcreteCategory.hom (X.presheaf.germ W (i η) hxW)) rW •
-        (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf W (i η) hxW)) tW := by
-          rw [hrW, htW]
-    _ = (ConcreteCategory.hom
-        (TopCat.Presheaf.germ F.val.presheaf W (i η) hxW))
-          (show Γ(F, W) from (show Γ(X, W) from rW) • (show Γ(F, W) from tW)) :=
-          (schemeModule_germ_smul F (i η) W hxW
-            (show Γ(X, W) from rW) (show Γ(F, W) from tW)).symm
-    _ = 0 :=
-      (congrArg (ConcreteCategory.hom (TopCat.Presheaf.germ F.val.presheaf W (i η) hxW)) hz).trans
-        (map_zero _)
+  have hxW : i η ∈ U ⊓ V := ⟨hxU, hxV⟩
+  let rW : Γ(X, U ⊓ V) := X.presheaf.map (homOfLE inf_le_left).op r
+  let tW : Γ(F, U ⊓ V) := F.val.presheaf.map (homOfLE inf_le_right).op t
+  have hrW : X.presheaf.germ (U ⊓ V) (i η) hxW rW = a :=
+    (TopCat.Presheaf.germ_res_apply X.presheaf _ (i η) hxW r).trans hr
+  have htW : TopCat.Presheaf.germ F.val.presheaf (U ⊓ V) (i η) hxW tW = s :=
+    (TopCat.Presheaf.germ_res_apply F.val.presheaf _ (i η) hxW t).trans ht
+  have h := congrArg (TopCat.Presheaf.germ F.val.presheaf (U ⊓ V) (i η) hxW)
+    (hkill _ hxW rW tW ((definingIdealOfHom i).map _ hrJ))
+  rw [← hrW, ← htW]
+  exact (PresheafOfModules.germ_smul F.val (i η) (U ⊓ V) hxW rW tW).symm.trans
+    (h.trans (map_zero _))
 
 end DCAG.AlgebraicGeometry.CoherentDevissage
 

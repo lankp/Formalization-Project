@@ -2,16 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/StructureSheafPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.Invertible
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Mathlib.Algebra.Homology.SingleHomology
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.CohomologyOnSites.InternalHom.FromTheStructureSheaf
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Sheaf.Invertible
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
 # The structure sheaf is a perfect object, and it is not a zero object
@@ -132,8 +138,8 @@ theorem isStrictlyPerfect_restrictComplex_structureSheafComplex (V : X.C) :
   have : PreservesFiniteColimits
       (SheafOfModules.overFunctor.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V) :=
     DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits V
-  DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex _
-    (DCAG.SheafOfModules.overFunctorUnitIso (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V)
+  SheafOfModules.isStrictlyPerfect_map _
+    (DCAG.SheafOfModules.overFunctorUnitIso (DCAG.SheafOfModules.Tensor.ringSheaf X.O) V).symm
     (isStrictlyPerfect_structureSheafComplex X)
 
 /-- **Stacks 08G5 is satisfied by the structure sheaf in degree zero.** The complex `O[0]` is a

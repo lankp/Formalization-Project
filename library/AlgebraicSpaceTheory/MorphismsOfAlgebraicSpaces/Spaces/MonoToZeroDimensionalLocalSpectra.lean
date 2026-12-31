@@ -2,78 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/MonoToZeroDimensionalLocalSpectra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ConditionComparisons
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableDenseSchematicLocus
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableImpliesReasonable
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ZariskiLocallyQuasiSeparatedVeryReasonable
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.RingTheory.KrullDimension.Zero
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# Monomorphisms into disjoint unions of spectra of zero-dimensional local rings
+# Monomorphisms into spectra of zero-dimensional local rings
 
-A monomorphism of algebraic spaces over `S` whose target is a disjoint union of spectra of
-zero-dimensional local rings is representable, so its source is a scheme. This is Stacks
-06RZ. A field is a zero-dimensional local ring, so a monomorphism into a field-valued point
-has a scheme as its source; such a monomorphism is either the inclusion of the empty
-algebraic space or an isomorphism, which is Stacks 06MG.
-
-## Main definitions
-
-No new definitions are introduced.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isRepresentable_of_discreteTopology_points_of_isReasonableSpace`: a
-  reasonable algebraic space with discrete point space is a scheme.
-
-## Implementation notes
-
-The target is given as a presheaf isomorphic to the functor of points of an object `Y` of the
-big fppf site over `S` whose underlying scheme is a coproduct of spectra of zero-dimensional
-local rings; the structure morphism to `S` is the one of `Y`. The index type may be empty, and
-no finiteness is assumed of it.
-
-The spectrum of a zero-dimensional local ring is a one-point space, so the underlying scheme of
-`Y` is discrete and, by clause (1) of Stacks 03BX, so is the point space of its functor of
-points. A monomorphism is injective on points by Stacks 06RV and continuous by clause (2) of
-Stacks 03BX, so the point space of the source is discrete too.
-
-Representability is then read off the schematic locus rather than from the source's groupoid
-argument. A monomorphism is quasi-separated, and a discrete scheme is quasi-separated, so the
-source is a quasi-separated algebraic space; the chain `(η) ⇒ (ζ) ⇒ (ε) ⇒ (δ)` of Stacks 03JX
-makes it reasonable, Stacks 03JI gives a representable open subspace whose point set is dense,
-and in a discrete space a dense subset is everything. An open subspace is determined by its
-point set, by Stacks 03BZ, so that subspace is the whole source.
-
-In Stacks 06MG the conclusion "either `Z = ∅` or `Z = Spec(k)`" is read, as in Stacks 0481, as
-"the source has no points, or the given monomorphism is an isomorphism"; the second alternative
-concerns the given morphism and not merely an abstract isomorphism of the source with the field
-point. Its target is presented exactly as for Stacks 06RZ, so the structure morphism of the
-field point to `S` is part of the data.
-
-Once the source is known to be a scheme the statement is the scheme-level dichotomy, whose
-nonempty half is the private lemma below: a monomorphism of schemes out of a nonempty scheme
-into the spectrum of a field is an isomorphism, because on global sections it is an epimorphism
-of commutative rings out of a field and hence surjective, and injective because its source is a
-field. That lemma is a duplicate of a private lemma of
-`PropertiesOfAlgebraicSpaces/Spaces/PointsAndCoverings/MonomorphismPoints.lean`, which also
-drives Stacks 03DP in `library/SchemeTheory/Schemes/Immersion/Monomorphism.lean`;
-neither copy is public.
+Let `F ⟶ G` be a monomorphism of algebraic spaces, where `G` is a disjoint union of spectra of local
+rings of dimension zero. Then `F` is a scheme.
 
 ## References
 
@@ -97,18 +50,15 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Discreteness of a coproduct of spectra of zero-dimensional local rings -/
+/-! ### Coproducts of spectra of zero-dimensional local rings -/
 
-/-- The spectrum of a zero-dimensional local ring has exactly one point: every prime ideal is
-the maximal ideal. -/
+/-- The spectrum of a local ring of dimension zero has at most one point. -/
 theorem subsingleton_primeSpectrum_of_ringKrullDim_eq_zero (A : Type u) [CommRing A]
     [IsLocalRing A] (hA : ringKrullDim A = 0) : Subsingleton (PrimeSpectrum A) :=
   have : Ring.KrullDimLE 0 A := (ringKrullDimZero_iff_ringKrullDim_eq_zero (R := A)).2 hA
   Ring.KrullDimLE.subsingleton_primeSpectrum A
 
-/-- A scheme isomorphic to a coproduct of spectra of zero-dimensional local rings is discrete:
-each summand is a one-point space and a coproduct of schemes carries the disjoint-union
-topology. -/
+/-- A disjoint union of spectra of local rings of dimension zero is discrete. -/
 theorem discreteTopology_of_iso_coproduct_spec_zeroDimensional {Z : Scheme.{u}} {I : Type u}
     (A : I → CommRingCat.{u}) (hlocal : ∀ i, IsLocalRing (A i))
     (hdim : ∀ i, ringKrullDim (A i) = 0)
@@ -121,12 +71,9 @@ theorem discreteTopology_of_iso_coproduct_spec_zeroDimensional {Z : Scheme.{u}} 
     (AlgebraicGeometry.sigmaMk fun i : I ↦ Spec (A i)).discreteTopology_iff.mp inferInstance
   exact (TopCat.homeoOfIso (Scheme.forgetToTop.mapIso e)).discreteTopology_iff.mpr hcoprod
 
-/-! ### Representability from a discrete point space -/
+/-! ### Algebraic spaces with a discrete set of points -/
 
-/-- A reasonable algebraic space over `S` whose point space is discrete is a scheme.
-
-The representable open subspace of Stacks 03JI has dense point set, and a dense subset of a
-discrete space is the whole of it, so that subspace is everything by Stacks 03BZ. -/
+/-- A reasonable algebraic space with a discrete space of points is a scheme. -/
 theorem isRepresentable_of_discreteTopology_points_of_isReasonableSpace
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hreasonable : IsReasonableSpace B S hS X)
@@ -150,10 +97,8 @@ theorem isRepresentable_of_discreteTopology_points_of_isReasonableSpace
   have : IsIso G.ι := (Subfunctor.eq_top_iff_isIso G).mp hGtop
   exact isRepresentable_of_natIso G.toFunctor (asIso G.ι)
 
-/-! ### Stacks 06RZ -/
-
-/-- The source of a monomorphism of algebraic spaces over `S` into a disjoint union of spectra
-of zero-dimensional local rings is a scheme. -/
+/-- Let `F ⟶ G` be a monomorphism of algebraic spaces, where `G` is a disjoint union of spectra of
+local rings of dimension zero. Then `F` is a scheme. -/
 theorem isRepresentable_of_mono_to_coproduct_spec_zeroDimensional
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) (f : F ⟶ G)
     [Mono f] (Y : BigFppfOver B S hS) (eG : G ≅ yoneda.obj Y) (I : Type u)
@@ -161,36 +106,28 @@ theorem isRepresentable_of_mono_to_coproduct_spec_zeroDimensional
     (hdim : ∀ i, ringKrullDim (A i) = 0)
     (eY : (BigFppfOver.toScheme B S hS).obj Y ≅ ∐ fun i : I ↦ Spec (A i)) :
     F.IsRepresentable := by
-  have hZ := BigFppfSite.contains_terminal B
-  set g : F ⟶ yoneda.obj Y := f ≫ eG.hom with hg
-  have hgmono : Mono g := by
-    rw [hg]; exact mono_comp' inferInstance (@IsIso.mono_of_iso _ _ _ _ _ (Iso.isIso_hom eG))
-  -- The target scheme, and so the point space of the target, is discrete.
-  have hdiscY : DiscreteTopology ((BigFppfOver.toScheme B S hS).obj Y) :=
+  let g : F ⟶ yoneda.obj Y := f ≫ eG.hom
+  have hg : Mono g :=
+    have _ : Mono eG.hom := (IsIso.mono_of_iso eG.hom : Mono eG.hom)
+    mono_comp f eG.hom
+  have : DiscreteTopology ((BigFppfOver.toScheme B S hS).obj Y) :=
     discreteTopology_of_iso_coproduct_spec_zeroDimensional A hlocal hdim eY
-  have hdiscYpts : DiscreteTopology (points B S hS (yoneda.obj Y)) :=
-    (schemePointsHomeomorph B S hS Y).discreteTopology_iff.mpr hdiscY
-  -- A monomorphism is injective and continuous on points, so the source is discrete too.
-  have hdiscF : DiscreteTopology (points B S hS F) :=
-    have := hgmono
+  have : DiscreteTopology (points B S hS (yoneda.obj Y)) :=
+    (schemePointsHomeomorph B S hS Y).discreteTopology_iff.mpr this
+  have hdisc : DiscreteTopology (points B S hS F) :=
     DiscreteTopology.of_continuous_injective (continuous_pointsMap B S hS g)
       (pointsMap_injective_of_mono B S hS g)
-  -- A discrete scheme is quasi-separated, so the target is a quasi-separated algebraic space.
-  have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj Y) :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj Y) hZ
+  have hYqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj Y) :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj Y)
       ⟨Y, inferInstance, ⟨Functor.representableByEquiv.symm (Iso.refl _)⟩⟩
-  -- A monomorphism is quasi-separated, so the source is quasi-separated as well.
-  have hFqs : IsAbsolutelyQuasiSeparated B S hS hZ F :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hF hYqs
-      (isQuasiSeparated_of_mono B S hS g hgmono)
-  -- Stacks 03JX, `(η) ⇒ (ζ) ⇒ (ε) ⇒ (δ)`.
-  have hFreasonable : IsReasonableSpace B S hS F :=
-    isReasonableSpace_of_isVeryReasonableSpace B S hS F hF
-      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS hZ F hF
-        (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS F hZ hF
-          hFqs))
-  exact isRepresentable_of_discreteTopology_points_of_isReasonableSpace B S hS hF hFreasonable
-    hdiscF
+  have hFqs : IsAbsolutelyQuasiSeparated B S hS F :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hF hYqs
+      (isQuasiSeparated_of_mono B S hS g hg)
+  exact isRepresentable_of_discreteTopology_points_of_isReasonableSpace B S hS hF
+    (isReasonableSpace_of_isVeryReasonableSpace B S hS F hF
+      (isVeryReasonableSpace_of_isAbsolutelyZariskiLocallyQuasiSeparated B S hS F hF
+        (isAbsolutelyZariskiLocallyQuasiSeparated_of_isAbsolutelyQuasiSeparated B S hS F hF
+          hFqs))) hdisc
 
 end AlgebraicGeometry.Space
 

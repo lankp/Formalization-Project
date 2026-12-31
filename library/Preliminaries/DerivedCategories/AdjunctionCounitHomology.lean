@@ -2,12 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/AdjunctionCounitHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
-public import Preliminaries.DerivedCategories.HomotopyCategory.Adjunction
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.DerivedCategories.RightExactHomologyComparison
 
 /-!
@@ -131,10 +131,10 @@ quasi-isomorphism. -/
 theorem isIso_Qh_map_mapHomotopyCategory_counit_app_adjunctionCounitHomology [HasDerivedCategory C]
     (X : CochainComplex C ℤ)
     (h : QuasiIso ((NatTrans.mapHomologicalComplex adj.counit (ComplexShape.up ℤ)).app X)) :
-    IsIso (DerivedCategory.Qh.map ((adj.mapHomotopyCategory (ComplexShape.up ℤ)).counit.app
-      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj X))) := by
-  rw [Adjunction.mapHomotopyCategory_counit_app]
-  exact Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
+    IsIso (DerivedCategory.Qh.map
+      ((adj.mapHomotopyCategoryAdjunction (ComplexShape.up ℤ)).counit.app
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj X))) :=
+  Localization.inverts DerivedCategory.Qh (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))
     _ ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 h)
 
 end CategoryTheory.Adjunction

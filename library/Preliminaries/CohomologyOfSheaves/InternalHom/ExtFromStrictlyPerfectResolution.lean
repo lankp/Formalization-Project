@@ -2,74 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/ExtFromStrictlyPerfectResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSheafExt
 public import Preliminaries.CohomologyOfSheaves.InternalHom.StrictlyPerfectHomRepresentation
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Ext sheaves computed by a strictly perfect resolution
+# Ext sheaves from a strictly perfect resolution
 
-Let `(X, O_X)` be a ringed space, let `K` be a complex of `O_X`-modules and let `P ⟶ K` be a
-quasi-isomorphism from a strictly perfect complex — a bounded complex each of whose terms is a
-direct summand of a finite free `O_X`-module. Then for every complex `M` and every `n` the Ext
-sheaf `Ext^n_{O_X}(K, M)` is the `n`-th cohomology sheaf of the ordinary internal Hom complex
-
-`SheafHom^•(P, M)`,
-
-with no injective resolution of `M` entering. This is the sheaf-level counterpart of the usual
-computation of `Ext` by a projective resolution: a locally free resolution of `K` replaces `K`
-in the first variable, and against a strictly perfect source the derived internal Hom is already
-computed by the naive Hom complex.
-
-Combined with the degreewise description `DCAG.SheafOfModules.strictlyPerfectHomDegreeIso`,
-which writes the degree-`n` term of `SheafHom^•(P, M)` as `⊕_{n = p + q} Hom_{O_X}(P^{-q}, M^p)`,
-this turns a question about Ext sheaves into a question about an explicit complex of sheaves.
+Let `P ⟶ K` be a quasi-isomorphism of complexes of modules on a ringed space, with `P` strictly
+perfect. For every complex `M`, the Ext sheaf `Ext^n(K, M)` is the cohomology sheaf of degree `n` of
+the internal Hom complex `SheafHom^•(P, M)`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedSheafExtMapIso`: the isomorphism of Ext sheaves induced by an
-  isomorphism of the source and an isomorphism of the target.
-* `DCAG.SheafOfModules.derivedSheafExtIsoHomologySheafHomComplex`: for a strictly perfect
-  complex `P` and an isomorphism `P ≅ A` in the derived category, the identification of
-  `Ext^n_{O_X}(A, M)` with `H^n(SheafHom^•(P, M))`.
-* `DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution`: the same identification
-  presented through a quasi-isomorphism `P ⟶ K` of complexes, that is through a strictly
-  perfect resolution of `K`.
-
-## Main results
-
-* `DCAG.SheafOfModules.isIso_derivedSheafExtMap`: a map of Ext sheaves induced by two
-  isomorphisms is an isomorphism.
-
-## Implementation notes
-
-The two forms of the main identification differ only in how the source is presented. The
-derived-category form takes an isomorphism `Q(P) ≅ A` and so applies to any object of `D(O_X)`
-that `P` represents; the resolution form takes a quasi-isomorphism of complexes `P ⟶ K` and
-specialises the first to `A = Q(K)`. The latter is the shape a resolution provides, the former
-the shape in which the statement is used when the object of the derived category is given
-first.
-
-Strict perfectness enters as the two hypotheses of Stacks 08DM: boundedness, the finiteness of
-the set of degrees in which `P` does not vanish, and the termwise condition
-`AlgebraicGeometry.RingedSite.IsFiniteFreeSummand`, that each term be a direct summand of a
-finite free module. No condition whatever is imposed on `M`.
-
-`CategoryTheory.sheafCompose` is made `implicit_reducible` locally. The ring sheaf of
-`StructureSheafModules Rc` is spelled through `sheafCompose`, while the canonical ring sheaf of a
-ringed site is the syntactically different `Tensor.ringSheaf`; the two agree only after that plain
-`def` is unfolded. Term elaboration unfolds it, so the statements below typecheck as written, but
-instance synthesis does not, so the `Abelian` and `HasDerivedCategory` instances carried by the
-type of `strictlyPerfectHomComparison_isIso` are not recognised as the ones carried by
-`DerivedCategory.homologyFunctor`, and the `IsIso` of the image of the comparison under that
-functor cannot be found. Several instance arguments are involved rather than one — supplying the
-`IsIso` of the image positionally only moves the failure to the `IsIso` of the comparison itself
-— so the attribute, which is what the files upstream of this one already use, is the structural
-fix rather than a list of explicit instance arguments.
+* `DCAG.SheafOfModules.derivedSheafExtIsoHomologyOfResolution`: the isomorphism.
 
 ## References
 
@@ -132,16 +82,8 @@ theorem isIso_derivedSheafExtMap (n : ℤ)
 
 variable (P M : CochainComplex (StructureSheafModules Rc) ℤ)
 
-/-- **The Ext sheaves of a strictly perfect source are the cohomology sheaves of the naive Hom
-complex.** For `P` bounded with every term a direct summand of a finite free `O_X`-module, and
-for any object `A` of `D(O_X)` presented by an isomorphism `Q(P) ≅ A`, the Ext sheaf
-`Ext^n_{O_X}(A, M)` is the `n`-th cohomology sheaf of the internal Hom complex
-`SheafHom^•(P, M)`.
-
-It is the composite of three isomorphisms: transport along `Q(P) ≅ A` in the first variable,
-the inverse of the comparison of Stacks 08DM on `n`-th cohomology sheaves, and the factorisation
-of the cohomology functor on the derived category through the cohomology functor on complexes.
--/
+/-- Let `P` have finitely many nonzero terms, all direct summands of finite free modules, and
+represent `A`. Then `Ext^n(A, M)` is the cohomology sheaf of degree `n` of `SheafHom^•(P, M)`. -/
 def derivedSheafExtIsoHomologySheafHomComplex (n : ℤ)
     (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
     (hterm : ∀ i : ℤ, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (P.X i))
@@ -156,15 +98,9 @@ def derivedSheafExtIsoHomologySheafHomComplex (n : ℤ)
     (DerivedCategory.homologyFunctorFactors (StructureSheafModules Rc) n).app
       (RingedSite.sheafHomComplex (ringedSite Rc) P M).obj
 
-/-- **Ext sheaves are computed by a strictly perfect resolution.** Let `π : P ⟶ K` be a
-quasi-isomorphism of complexes of `O_X`-modules with `P` bounded and every term of `P` a direct
-summand of a finite free `O_X`-module. Then for every complex `M` of `O_X`-modules and every
-`n`, the Ext sheaf `Ext^n_{O_X}(K, M)` is the `n`-th cohomology sheaf of the internal Hom
-complex `SheafHom^•(P, M)`.
-
-This is the special case of `derivedSheafExtIsoHomologySheafHomComplex` in which the object of
-the derived category is `Q(K)` and the isomorphism `Q(P) ≅ Q(K)` is the image of the
-quasi-isomorphism `π`. -/
+/-- Let `π : P ⟶ K` be a quasi-isomorphism, and let `P` have finitely many nonzero terms, all direct
+summands of finite free modules. Then `Ext^n(K, M)` is the cohomology sheaf of degree `n` of
+`SheafHom^•(P, M)`. -/
 def derivedSheafExtIsoHomologyOfResolution (n : ℤ)
     (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite)
     (hterm : ∀ i : ℤ, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (P.X i))

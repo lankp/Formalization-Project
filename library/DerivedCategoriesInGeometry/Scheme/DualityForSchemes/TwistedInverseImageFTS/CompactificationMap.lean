@@ -1,8 +1,10 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/CompactificationMap.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,44 +12,40 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFini
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.RestrictionSupport
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompositionMonoidal
 public import Preliminaries.Categories.Monoidal.ComparisonMapIdentity
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
 
 /-!
 # The upper shriek functor on `D⁺_QCoh` and morphisms of compactifications
 
 Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S`. The upper shriek functor
-`f^! = j^* ∘ ā` of a compactification `j` ([Stacks, Tag 0A9Y]) carries `D⁺_QCoh(𝒪_Y)` into
-`D⁺_QCoh(𝒪_X)`: `ā` does by [Stacks, Tag 0A9I], and restriction to an open is exact.
+`f^! = j^* ∘ ā` of a compactification `j` sends `D⁺_QCoh(𝒪_Y)` into `D⁺_QCoh(𝒪_X)`.
 
 For two compactifications `c₁`, `c₂` of `X` over `Y` and a morphism `g : X̄₁ ⟶ X̄₂` over `Y` with
-`g⁻¹(X) = X`, the transformation `α_g : c₁^* ∘ ā₁ ⟶ c₂^* ∘ ā₂` of the proof of
-[Stacks, Tag 0AA0] is `ā₁ = a_g ∘ ā₂` followed by the map of [Stacks, Tag 0A9L] for the square
-`X ⊆ X̄₁` over `X ⊆ X̄₂`; it is invertible wherever that map is.
+`g⁻¹(X) = X`, the transformation `α_g : c₁^* ∘ ā₁ ⟶ c₂^* ∘ ā₂` of [Stacks, Tag 0AA0] is
+`ā₁ = a_g ∘ ā₂` followed by the map of [Stacks, Tag 0A9L] for the square `X ⊆ X̄₁` over `X ⊆ X̄₂`.
 
 ## Main definitions
 
-* `DCAG.Duality.upperShriekPlus` — `f^! : D⁺_QCoh(𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`.
-* `DCAG.Duality.upperShriekCompactificationMap` — the transformation `α_g`.
-* `DCAG.Duality.DominatingCompactification.compactification` — the closure of `X` in
-  `X̄₁ ×_Y X̄₂` as a compactification of `X` over `Y`.
+* `DCAG.Duality.upperShriekPlus`: `f^! : D⁺_QCoh(𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`.
+* `DCAG.Duality.upperShriekCompactificationMap`: the transformation `α_g`.
+* `DCAG.Duality.DominatingCompactification.compactification`: the closure of `X` in `X̄₁ ×_Y X̄₂`
+  as a compactification of `X` over `Y`.
 
 ## References
 
-* [Stacks Project, Tag 0A9Y](https://stacks.math.columbia.edu/tag/0A9Y)
-* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
 * [Stacks Project, Tag 0A9I](https://stacks.math.columbia.edu/tag/0A9I)
 * [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0A9Y](https://stacks.math.columbia.edu/tag/0A9Y)
+* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
+* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits MonoidalCategory
 
@@ -84,9 +82,7 @@ section Plus
 
 variable (c : CompactificationOf (Over.mk f.left))
 
-/-- **`f^!` carries `D⁺_QCoh(𝒪_Y)` into `D⁺_QCoh(𝒪_X)`.** The twisted inverse image `ā` of the
-compactification preserves bounded-below objects by [Stacks, Tag 0A9I], and restriction to the
-open `X` preserves each `D^{≥ n}`. -/
+/-- The functor `f^!` sends `D⁺_QCoh(𝒪_Y)` into `D⁺_QCoh(𝒪_X)`. -/
 theorem isBoundedBelow_upperShriek_obj (K : quasiCoherentDerivedCategory Y.left)
     (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     DerivedCategoryB.IsBoundedBelow ((schemeShriek f c).obj K).obj := by
@@ -98,13 +94,13 @@ theorem isBoundedBelow_upperShriek_obj (K : quasiCoherentDerivedCategory Y.left)
   exact (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).2
     ⟨n, @isGE_derivedRestrict_obj _ _ c.immersion _ _ n hn⟩
 
-/-- **The upper shriek functor on `D⁺_QCoh`**, `f^! : D⁺_QCoh(𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`, the functor
-of [Stacks, Tag 0A9Y] at the compactification `c`, restricted to bounded-below objects. -/
+/-- The upper shriek functor on `D⁺_QCoh`, `f^! : D⁺_QCoh(𝒪_Y) ⥤ D⁺_QCoh(𝒪_X)`, the functor of
+[Stacks, Tag 0A9Y] at the compactification `c`, restricted to bounded-below objects. -/
 def upperShriekPlus :
     quasiCoherentDerivedCategoryPlusOfModel Y.left ⥤
       quasiCoherentDerivedCategoryPlusOfModel X.left :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ schemeShriek f c)
-    (fun K => isBoundedBelow_upperShriek_obj f c K.obj K.property)
+    (fun K ↦ isBoundedBelow_upperShriek_obj f c K.obj K.property)
 
 /-- The underlying object of `f^!` on `D⁺_QCoh` at `K` is `f^!` of the underlying object of `K`. -/
 @[simp]
@@ -126,7 +122,7 @@ def upperShriekPlusIsoOfNatTrans {c₁ c₂ : CompactificationOf (Over.mk f.left
       IsIso (τ.app K)) :
     upperShriekPlus f c₁ ≅ upperShriekPlus f c₂ :=
   @isoOfNatTransι _ _ _ _ _ (upperShriekPlus f c₁) (upperShriekPlus f c₂)
-    (Functor.whiskerLeft (ObjectProperty.ι _) τ) (fun K => h K.obj K.property)
+    (Functor.whiskerLeft (ObjectProperty.ι _) τ) (fun K ↦ h K.obj K.property)
 
 variable {f} in
 /-- A transformation `(f ≫ g)^! ⟶ f^! ∘ g^!` invertible on `D⁺_QCoh` is an isomorphism of the
@@ -140,7 +136,7 @@ def upperShriekPlusCompIsoOfNatTrans {Z : FTS S} {g : Y ⟶ Z}
     upperShriekPlus (f ≫ g) c ≅ upperShriekPlus g cg ⋙ upperShriekPlus f cf :=
   @isoOfNatTransι _ _ _ _ _ (upperShriekPlus (f ≫ g) c)
     (upperShriekPlus g cg ⋙ upperShriekPlus f cf)
-    (Functor.whiskerLeft (ObjectProperty.ι _) τ) (fun K => h K.obj K.property)
+    (Functor.whiskerLeft (ObjectProperty.ι _) τ) (fun K ↦ h K.obj K.property)
 
 end Plus
 
@@ -148,8 +144,8 @@ end Plus
 
 section Uniq
 
-/-- **Derived pullback along the identity is the identity on `D_QCoh`, monoidally**: the
-fully faithful `L(𝟙_Z)^*` is identified with `𝟭` through its composite with itself,
+/-- Derived pullback along the identity is the identity on `D_QCoh`, monoidally: the fully faithful
+`L(𝟙_Z)^*` is identified with `𝟭` through its composite with itself,
 `L(𝟙_Z)^* ⋙ L(𝟙_Z)^* ≅ L(𝟙_Z ≫ 𝟙_Z)^* = L(𝟙_Z)^*`, which is a monoidal isomorphism; so the
 identification is compatible with the monoidal structure of `L(𝟙_Z)^*`
 (`DCAG.Duality.δ_comp_quasiCoherentDerivedPullbackIdIsoOfComp`). -/
@@ -161,9 +157,9 @@ def quasiCoherentDerivedPullbackIdIsoOfComp (Z : Scheme.{u}) :
     (quasiCoherentDerivedPullbackCompIso (𝟙 Z) (𝟙 Z) ≪≫
       quasiCoherentDerivedPullbackCongr (Category.id_comp _))
 
-/-- **The twisted inverse image of the identity is the identity**, through the monoidal
-identification `DCAG.Duality.quasiCoherentDerivedPullbackIdIsoOfComp` of `L(𝟙_Z)^*` with `𝟭` and
-uniqueness of right adjoints twice: `R(𝟙_Z)_* ≅ 𝟭`, then `a_{𝟙_Z} ≅ 𝟭`. -/
+/-- The twisted inverse image of the identity is the identity, through the monoidal identification
+`DCAG.Duality.quasiCoherentDerivedPullbackIdIsoOfComp` of `L(𝟙_Z)^*` with `𝟭` and uniqueness of
+right adjoints twice: `R(𝟙_Z)_* ≅ 𝟭`, then `a_{𝟙_Z} ≅ 𝟭`. -/
 def twistedInverseImageIdIsoOfComp (Z : Scheme.{u}) [CompactSpace Z] [QuasiSeparatedSpace Z] :
     twistedInverseImage (𝟙 Z) (isQuasicoherent_homology_derivedPushforward_of_qcqs _) ≅
       𝟭 (quasiCoherentDerivedCategory Z) :=
@@ -211,10 +207,8 @@ def upperShriekCompactificationMapTgtIso :
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerLeft _ (twistedInverseImageIdIsoOfComp X.left) ≪≫
     Functor.rightUnitor _ ≪≫ restrictedDerivedRestrictAdjointIso c₂.immersion)
 
-/-- **The transformation `α_g : c₁^* ∘ ā₁ ⟶ c₂^* ∘ ā₂`** of the proof of [Stacks, Tag 0AA0], for
-a morphism `g : X̄₁ ⟶ X̄₂` of compactifications over `Y` with `g⁻¹(X) = X`: `ā₁ = a_{g ≫ f̄₂}` is
-`a_g ∘ ā₂`, and the map of [Stacks, Tag 0A9L] for the square `X ⊆ X̄₁` over `X ⊆ X̄₂` compares
-`c₁^* ∘ a_g` with `c₂^*`. -/
+/-- The transformation `α_g : c₁^* ∘ ā₁ ⟶ c₂^* ∘ ā₂` of [Stacks, Tag 0AA0], for a morphism
+`g : X̄₁ ⟶ X̄₂` of compactifications over `Y` with `g⁻¹(X) = X`. -/
 def upperShriekCompactificationMap : schemeShriek f c₁ ⟶ schemeShriek f c₂ :=
   (upperShriekCompactificationMapSrcIso f c₁ c₂ g hg).hom ≫
     Functor.whiskerLeft _ (compactificationRestrictionMap f c₁ c₂ g sq) ≫
@@ -289,7 +283,7 @@ instance isNoetherian_space {T : FTS S} {W : Over T.left} (c : CompactificationO
     IsNoetherian c.space :=
   isNoetherian_of_isProper c.toBase
 
-/-- **[Stacks, Tag 0A9P] for a morphism of compactifications**: for `g : X̄₁ ⟶ X̄₂` proper with
+/-- [Stacks, Tag 0A9P] for a morphism of compactifications: for `g : X̄₁ ⟶ X̄₂` proper with
 `g⁻¹(X) = X`, the map of [Stacks, Tag 0A9L] for `X ⊆ X̄₁` over `X ⊆ X̄₂` is invertible on
 `D⁺_QCoh(𝒪_{X̄₂})`. -/
 theorem isIso_compactificationRestrictionMap_app (c₁ c₂ : CompactificationOf (Over.mk f.left))
@@ -299,22 +293,20 @@ theorem isIso_compactificationRestrictionMap_app (c₁ c₂ : CompactificationOf
     IsIso ((compactificationRestrictionMap f c₁ c₂ g sq).app K) :=
   isIso_twistedInverseImageRestrictionMap_app_of_isProper _ _ g _ sq K hK
 
-/-- **The isomorphism `α_g : f^!_{c₁} ≅ f^!_{c₂}` on `D⁺_QCoh`** of the proof of
-[Stacks, Tag 0AA0], for a proper morphism `g : X̄₁ ⟶ X̄₂` of compactifications over `Y` with
-`g⁻¹(X) = X`. -/
+/-- The isomorphism `α_g : f^!_{c₁} ≅ f^!_{c₂}` on `D⁺_QCoh` of [Stacks, Tag 0AA0], for a proper
+morphism `g : X̄₁ ⟶ X̄₂` of compactifications over `Y` with `g⁻¹(X) = X`. -/
 def upperShriekCompactificationIso (c₁ c₂ : CompactificationOf (Over.mk f.left))
     (g : c₁.space ⟶ c₂.space) [IsProper g] (hg : g ≫ c₂.toBase = c₁.toBase)
     (sq : IsPullback c₁.immersion (𝟙 X.left) g c₂.immersion) :
     upperShriekPlus f c₁ ≅ upperShriekPlus f c₂ :=
-  upperShriekPlusIsoOfNatTrans (upperShriekCompactificationMap f c₁ c₂ g hg sq) fun K hK =>
+  upperShriekPlusIsoOfNatTrans (upperShriekCompactificationMap f c₁ c₂ g hg sq) fun K hK ↦
     isIso_upperShriekCompactificationMap_app f c₁ c₂ g hg sq K
       (hK := isIso_compactificationRestrictionMap_app f c₁ c₂ g sq _
         (isBoundedBelow_twistedInverseImage_obj c₂.toBase K hK))
 
 open DominatingCompactification in
-/-- **Two compactifications give isomorphic upper shriek functors on `D⁺_QCoh`**, through the
-dominating compactification: `f^!_{j₁} ≅ f^!_Z ≅ f^!_{j₂}`. This is the content of
-[Stacks, Tag 0AA0]. -/
+/-- Two compactifications give isomorphic upper shriek functors on `D⁺_QCoh`, through a
+compactification that dominates both ([Stacks, Tag 0AA0]). -/
 def DominatingCompactification.upperShriekPlusIso (j₁ j₂ : CompactificationOf (Over.mk f.left)) :
     upperShriekPlus f j₁ ≅ upperShriekPlus f j₂ :=
   haveI : IsProper (X := (compactification f j₁ j₂).space) (fst f j₁ j₂) :=
@@ -326,20 +318,15 @@ def DominatingCompactification.upperShriekPlusIso (j₁ j₂ : CompactificationO
     upperShriekCompactificationIso f (compactification f j₁ j₂) j₂ (snd f j₁ j₂)
       (fst_comp_toBase f j₁ j₂).symm (isPullback_snd f j₁ j₂)
 
-/-- **The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh`**, for arbitrary
-compactifications `cf`, `cg`, `cfg` of `f`, `g` and `f ≫ g`. It is computed through the
-compactification `P` of `X` over `Z` proper over `Ȳ` and its inverse image `Q` over `Y`
-(`DCAG.Duality.CompCompactification`): `a_{P/Z} ≅ a_{P/Ȳ} ∘ a_{Ȳ/Z}` restricted to `X`, the map
-of [Stacks, Tag 0A9L] for `Q ⊆ P` over `Y ⊆ Ȳ`, and the comparisons of `cfg` with `P` and of `Q`
-with `cf`; [Stacks, Tag 0A9P] makes all of them invertible on `D⁺_QCoh`. This is the content of
-[Stacks, Tag 0ATX] together with [Stacks, Tag 0AA0]. -/
+/-- The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh`, for arbitrary
+compactifications `cf`, `cg`, `cfg` of `f`, `g` and `f ≫ g` ([Stacks, Tag 0ATX]). -/
 def upperShriekCompIso {Z : FTS S} (g : Y ⟶ Z) (cf : CompactificationOf (Over.mk f.left))
     (cg : CompactificationOf (Over.mk g.left)) (cfg : CompactificationOf (Over.mk (f ≫ g).left)) :
     upperShriekPlus (f ≫ g) cfg ≅ upperShriekPlus g cg ⋙ upperShriekPlus f cf :=
   DominatingCompactification.upperShriekPlusIso (f ≫ g) cfg
       (CompCompactification.compactification f g cg cfg) ≪≫
     upperShriekPlusCompIsoOfNatTrans (CompCompactification.upperShriekCompHom f g cg cfg)
-      (fun K hK => CompCompactification.isIso_upperShriekCompHom_app f g cg cfg K
+      (fun K hK ↦ CompCompactification.isIso_upperShriekCompHom_app f g cg cfg K
         (hK := isIso_twistedInverseImageRestrictionMap_app_of_isProper _ _ _ _ _ _
           (isBoundedBelow_twistedInverseImage_obj cg.toBase K hK))) ≪≫
     Functor.isoWhiskerLeft (upperShriekPlus g cg)
@@ -357,5 +344,3 @@ def upperShriekPlusCongr {f' : X ⟶ Y} (h : f = f') (c : CompactificationOf (Ov
 end Noetherian
 
 end DCAG.Duality
-
-end

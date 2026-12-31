@@ -2,34 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/RingedSpace/SheafifyOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.CategoryTheory.Sites.Equivalence
 public import Mathlib.Geometry.RingedSpace.Basic
 
 /-!
-# Sheafification on the open-cover site of a ringed space, for abelian groups
+# Sheafification of abelian presheaves on a ringed space
 
-The Grothendieck topology `Opens.grothendieckTopology X.carrier` on the open-cover site of a
-ringed space `X` is induced by an essentially small category, so the general machinery of
-`Mathlib.CategoryTheory.Sites.Equivalence` provides sheafification of presheaves of abelian
-groups on it, and identifies the weak equivalences of such presheaves as the locally bijective
-morphisms.
+The presheaves of abelian groups on a ringed space have a sheafification, and a morphism of
+presheaves is an isomorphism after sheafification if and only if it is locally bijective.
 
-These two facts were kept as `local instance`s, copied verbatim into four different files, so
-that they would not enter global instance search (sheafification on an essentially small site
-is far too eager a fact to offer everywhere); this file gives them one shared home as
-`scoped instance`s. A consumer that wants them brings them into local instance search with
-`attribute [local instance]` naming them fully qualified, exactly as it would have named its
-own former private copy.
+## Implementation notes
 
-## Main definitions
-
-* `DCAG.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat`
-* `DCAG.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat`
+The instances are scoped, since they hold for all essentially small sites and would slow down the
+search elsewhere.
 -/
 
 @[expose] public section
@@ -40,18 +31,15 @@ universe u
 
 namespace DCAG.Topology.RingedSpaceSheafifyOpens
 
-/-- Sheafification of presheaves of abelian groups exists on the open-cover site of a ringed
-space, that site being essentially small. -/
+/-- The presheaves of abelian groups on a ringed space have a sheafification. -/
 scoped instance opensHasSheafifyAddCommGrpCat {X : RingedSpace.{u, u}} :
     HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, u} _ _
 
-/-- On the open-cover site of a ringed space the weak equivalences of presheaves of abelian
-groups are the locally bijective morphisms. -/
+/-- A morphism of presheaves of abelian groups on a ringed space is an isomorphism after
+sheafification if and only if it is locally bijective. -/
 scoped instance opensWEqualsLocallyBijectiveAddCommGrpCat {X : RingedSpace.{u, u}} :
     (Opens.grothendieckTopology X.carrier).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, u} _
 
 end DCAG.Topology.RingedSpaceSheafifyOpens
-
-end

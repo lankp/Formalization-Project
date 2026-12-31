@@ -1,34 +1,30 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/CompositionApplicationLawGeneral.lean
+StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/IsCompatibleGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.CompositionApplicationLaw
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryTargetNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingSourceNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsTargetNaturality
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCompositionConstruction
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationCompositionReduction
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunction
 
 /-!
-# Applying a composite is applying the factors in turn
+# The evaluation of a composite in `D(O_X)`
 
-Let `(X, O_X)` be a ringed space and let `K`, `L`, `M` be objects of `D(O_X)`.  For the
-composition morphism `cmp : RSheafHom(L, M) ⊗^L RSheafHom(K, L) ⟶ RSheafHom(K, M)` of
-Stacks 0A8V and the application morphisms `ε` of Stacks 08J8,
-
-`(cmp ⊗ 1_K) ≫ ε_{K,M} = α ≫ (1 ⊗ ε_{K,L}) ≫ ε_{L,M}`.
-
-On K-injective models of `L` and `M` this is
-`DCAG.SheafOfModules.derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_model`;
-both sides are natural in `K` and `M` and dinatural in `L`, so the identity is carried to
-arbitrary objects along the model isomorphisms.
+Let `K`, `L`, `M` be objects of the derived category of a ringed space `(X, O_X)`. The composition
+morphism `RSheafHom(L, M) ⊗^L RSheafHom(K, L) ⟶ RSheafHom(K, M)` is compatible with the evaluation
+morphisms `RSheafHom(K, M) ⊗^L K ⟶ M`. Both sides are natural in `K` and `M` and dinatural in `L`,
+so K-injective complexes that represent the objects suffice.
 
 ## Main results
 
-* `DCAG.SheafOfModules.derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_space`
+* `DCAG.SheafOfModules.derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit`: the
+  compatibility.
 -/
 
 @[expose] public noncomputable section
@@ -119,17 +115,15 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- **Applying a composite is applying the two factors in turn**, as a proposition: for objects
-`K`, `L`, `M` of `D(O_X)`, the composition morphism `cmp` of Stacks 0A8V and the application
-morphisms `ε` of Stacks 08J8 satisfy `(cmp ⊗ 1) ≫ ε_{K,M} = α ≫ (1 ⊗ ε_{K,L}) ≫ ε_{L,M}`. -/
-def CompositionApplicationLaw (K L M : DerivedCategory (StructureSheafModules Rc)) : Prop :=
+/-- The composition morphism of `K`, `L`, `M` is compatible with the evaluations. -/
+private def IsCompatible (K L M : DerivedCategory (StructureSheafModules Rc)) : Prop :=
   ((derivedTensor Rc).map (derivedSheafHomComposition Rc K L M)).app K ≫
       derivedSheafHomCounit Rc K M =
     derivedAssociatorHom Rc _ _ _ ≫
       ((derivedTensor Rc).obj (((derivedSheafHom Rc).obj (op L)).obj M)).map
         (derivedSheafHomCounit Rc K L) ≫ derivedSheafHomCounit Rc L M
 
-/-- **Stacks 08DI, naturality in the target, at a ringed space.** -/
+/-- The bijection between morphisms `A ⟶ RSheafHom(B, Z)` and `A ⊗^L B ⟶ Z` is natural in `Z`. -/
 theorem derivedSheafHomTensorEquiv_naturality_target
     (A B : DerivedCategory (StructureSheafModules Rc))
     {Z Z' : DerivedCategory (StructureSheafModules Rc)} (m : Z ⟶ Z')
@@ -139,7 +133,7 @@ theorem derivedSheafHomTensorEquiv_naturality_target
   rw [derivedSheafHomTensorEquiv_eq Rc A B Z, derivedSheafHomTensorEquiv_eq Rc A B Z',
     RingedSite.derivedCurryHomEquiv_naturality_target (ringedSite Rc) m h]
 
-/-- The application morphism is natural in its target. -/
+/-- The evaluation morphism is natural in the target. -/
 theorem derivedSheafHomCounit_naturality_target (K : DerivedCategory (StructureSheafModules Rc))
     {M M' : DerivedCategory (StructureSheafModules Rc)} (m : M ⟶ M') :
     ((derivedTensor Rc).map (((derivedSheafHom Rc).obj (op K)).map m)).app K ≫
@@ -147,9 +141,9 @@ theorem derivedSheafHomCounit_naturality_target (K : DerivedCategory (StructureS
       derivedSheafHomCounit Rc K M ≫ m := by
   rw [DCAG.SheafOfModules.derivedTensor_map_app_comp_derivedSheafHomCounit,
     derivedSheafHomCounit_eq, ← derivedSheafHomTensorEquiv_naturality_target]
-  exact congrArg (fun t => derivedSheafHomTensorEquiv Rc _ K M' t) (Category.id_comp _).symm
+  exact congrArg (fun t ↦ derivedSheafHomTensorEquiv Rc _ K M' t) (Category.id_comp _).symm
 
-/-- The application morphism is dinatural in its source. -/
+/-- The evaluation morphism is dinatural in the source. -/
 theorem derivedSheafHomCounit_dinaturality_source
     {K K' : DerivedCategory (StructureSheafModules Rc)} (k : K' ⟶ K)
     (M : DerivedCategory (StructureSheafModules Rc)) :
@@ -160,7 +154,7 @@ theorem derivedSheafHomCounit_dinaturality_source
   rw [derivedSheafHomCounit_whiskerLeft_eq,
     DCAG.SheafOfModules.derivedTensor_map_app_comp_derivedSheafHomCounit]
 
-/-- The composition morphism of Stacks 0A8V is natural in its target. -/
+/-- The composition morphism is natural in the target. -/
 theorem derivedSheafHomComposition_naturality_target'
     (K L : DerivedCategory (StructureSheafModules Rc))
     {M M' : DerivedCategory (StructureSheafModules Rc)} (m : M ⟶ M') :
@@ -174,7 +168,7 @@ theorem derivedSheafHomComposition_naturality_target'
     Category.id_comp, Category.comp_id] at h
   exact h
 
-/-- The composition morphism of Stacks 0A8V is dinatural in its intermediate object. -/
+/-- The composition morphism is dinatural in the middle object. -/
 theorem derivedSheafHomComposition_dinaturality_middle'
     (K : DerivedCategory (StructureSheafModules Rc))
     {L L' : DerivedCategory (StructureSheafModules Rc)} (l : L ⟶ L')
@@ -191,7 +185,7 @@ theorem derivedSheafHomComposition_dinaturality_middle'
     Category.id_comp, Category.comp_id] at h
   exact h
 
-/-- The composition morphism of Stacks 0A8V is natural in its source. -/
+/-- The composition morphism is natural in the source. -/
 theorem derivedSheafHomComposition_naturality_source'
     {K K' : DerivedCategory (StructureSheafModules Rc)} (k : K' ⟶ K)
     (L M : DerivedCategory (StructureSheafModules Rc)) :
@@ -205,7 +199,7 @@ theorem derivedSheafHomComposition_naturality_source'
     Category.id_comp, Category.comp_id] at h
   exact h
 
-/-- The associativity constraint of `D(O_X)` is natural in its first variable. -/
+/-- The associator of `D(O_X)` is natural in the first variable. -/
 theorem derivedAssociatorHom_naturality_first {A A' : DerivedCategory (StructureSheafModules Rc)}
     (a : A' ⟶ A) (B D : DerivedCategory (StructureSheafModules Rc)) :
     ((derivedTensor Rc).map (((derivedTensor Rc).map a).app B)).app D ≫
@@ -214,7 +208,7 @@ theorem derivedAssociatorHom_naturality_first {A A' : DerivedCategory (Structure
   simpa [derivedWhiskerLeft, derivedWhiskerRight] using
     derivedAssociatorHom_naturality Rc a (𝟙 B) (𝟙 D)
 
-/-- The associativity constraint of `D(O_X)` is natural in its second variable. -/
+/-- The associator of `D(O_X)` is natural in the second variable. -/
 theorem derivedAssociatorHom_naturality_second (A : DerivedCategory (StructureSheafModules Rc))
     {B B' : DerivedCategory (StructureSheafModules Rc)} (b : B' ⟶ B)
     (D : DerivedCategory (StructureSheafModules Rc)) :
@@ -225,7 +219,7 @@ theorem derivedAssociatorHom_naturality_second (A : DerivedCategory (StructureSh
   simpa [derivedWhiskerLeft, derivedWhiskerRight] using
     derivedAssociatorHom_naturality Rc (𝟙 A) b (𝟙 D)
 
-/-- The associativity constraint of `D(O_X)` is natural in its third variable. -/
+/-- The associator of `D(O_X)` is natural in the third variable. -/
 theorem derivedAssociatorHom_naturality_third (A B : DerivedCategory (StructureSheafModules Rc))
     {D D' : DerivedCategory (StructureSheafModules Rc)} (d : D' ⟶ D) :
     ((derivedTensor Rc).obj (((derivedTensor Rc).obj A).obj B)).map d ≫
@@ -235,18 +229,17 @@ theorem derivedAssociatorHom_naturality_third (A B : DerivedCategory (StructureS
   simpa [derivedWhiskerLeft, derivedWhiskerRight] using
     derivedAssociatorHom_naturality Rc (𝟙 A) (𝟙 B) d
 
-/-- The composition law on K-injective models, as
-`DCAG.SheafOfModules.CompositionApplicationLaw`. -/
-theorem compositionApplicationLaw_model (P J I : CochainComplex (StructureSheafModules Rc) ℤ)
+/-- The compatibility holds for K-injective complexes. -/
+private theorem isCompatible_model (P J I : CochainComplex (StructureSheafModules Rc) ℤ)
     [J.IsKInjective] [I.IsKInjective] :
-    CompositionApplicationLaw Rc (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj J)
+    IsCompatible Rc (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj J)
       (DerivedCategory.Q.obj I) :=
   derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit_model Rc P J I
 
-/-- The composition law is transported along an isomorphism of the target. -/
-theorem compositionApplicationLaw_of_iso_target (K L : DerivedCategory (StructureSheafModules Rc))
+/-- The compatibility depends only on the isomorphism class of the target. -/
+private theorem isCompatible_of_iso_target (K L : DerivedCategory (StructureSheafModules Rc))
     {M M' : DerivedCategory (StructureSheafModules Rc)} (m : M ⟶ M') [IsIso m]
-    (h : CompositionApplicationLaw Rc K L M) : CompositionApplicationLaw Rc K L M' :=
+    (h : IsCompatible Rc K L M) : IsCompatible Rc K L M' :=
   transport_target (derivedTensor Rc) _ _ _ _ _ _ _ _ _ m
     (((derivedSheafHom Rc).obj (op K)).map m) (((derivedSheafHom Rc).obj (op L)).map m)
     (derivedSheafHomComposition_naturality_target' Rc K L m)
@@ -254,11 +247,11 @@ theorem compositionApplicationLaw_of_iso_target (K L : DerivedCategory (Structur
     (derivedSheafHomCounit_naturality_target Rc L m)
     (derivedAssociatorHom_naturality_first Rc _ _ _) h
 
-/-- The composition law is transported along an isomorphism of the intermediate object. -/
-theorem compositionApplicationLaw_of_iso_middle (K : DerivedCategory (StructureSheafModules Rc))
+/-- The compatibility depends only on the isomorphism class of the middle object. -/
+private theorem isCompatible_of_iso_middle (K : DerivedCategory (StructureSheafModules Rc))
     {L L' : DerivedCategory (StructureSheafModules Rc)} (l : L ⟶ L') [IsIso l]
     (M : DerivedCategory (StructureSheafModules Rc))
-    (h : CompositionApplicationLaw Rc K L M) : CompositionApplicationLaw Rc K L' M :=
+    (h : IsCompatible Rc K L M) : IsCompatible Rc K L' M :=
   transport_middle (derivedTensor Rc) _ _ _ _ _ _ _ _ _ _ l
     (((derivedSheafHom Rc).obj (op K)).map l) (((derivedSheafHom Rc).map l.op).app M)
     (derivedSheafHomComposition_dinaturality_middle' Rc K l M)
@@ -267,11 +260,11 @@ theorem compositionApplicationLaw_of_iso_middle (K : DerivedCategory (StructureS
     (derivedAssociatorHom_naturality_first Rc _ _ _)
     (derivedAssociatorHom_naturality_second Rc _ _ _) h
 
-/-- The composition law is transported along an isomorphism of the source. -/
-theorem compositionApplicationLaw_of_iso_source
+/-- The compatibility depends only on the isomorphism class of the source. -/
+private theorem isCompatible_of_iso_source
     {K K' : DerivedCategory (StructureSheafModules Rc)} (k : K' ⟶ K) [IsIso k]
     (L M : DerivedCategory (StructureSheafModules Rc))
-    (h : CompositionApplicationLaw Rc K L M) : CompositionApplicationLaw Rc K' L M :=
+    (h : IsCompatible Rc K L M) : IsCompatible Rc K' L M :=
   transport_source (derivedTensor Rc) _ _ _ _ _ _ _ _ _ _ k
     (((derivedSheafHom Rc).map k.op).app M) (((derivedSheafHom Rc).map k.op).app L)
     (derivedSheafHomComposition_naturality_source' Rc k L M)
@@ -280,24 +273,26 @@ theorem compositionApplicationLaw_of_iso_source
     (derivedAssociatorHom_naturality_third Rc _ _ _)
     (derivedAssociatorHom_naturality_second Rc _ _ _) h
 
-/-- **Applying a composite is applying the two factors in turn.**  For objects `K`, `L`, `M` of
-`D(O_X)`, the composition morphism `cmp` of Stacks 0A8V and the application morphisms `ε` of
-Stacks 08J8 satisfy
-
-`(cmp ⊗ 1_K) ≫ ε_{K,M} = α ≫ (1 ⊗ ε_{K,L}) ≫ ε_{L,M}`. -/
-theorem compositionApplicationLaw (K L M : DerivedCategory (StructureSheafModules Rc)) :
-    CompositionApplicationLaw Rc K L M := by
+/-- For objects `K`, `L`, `M` of `D(O_X)`, the composition morphism `cmp` and the evaluations `ε`
+satisfy `(cmp ⊗ 1) ≫ ε = α ≫ (1 ⊗ ε) ≫ ε`. -/
+theorem derivedSheafHomComposition_whiskerRight_comp_derivedSheafHomCounit
+    (K L M : DerivedCategory (StructureSheafModules Rc)) :
+    ((derivedTensor Rc).map (derivedSheafHomComposition Rc K L M)).app K ≫
+        derivedSheafHomCounit Rc K M =
+      derivedAssociatorHom Rc _ _ _ ≫
+        ((derivedTensor Rc).obj (((derivedSheafHom Rc).obj (op L)).obj M)).map
+          (derivedSheafHomCounit Rc K L) ≫ derivedSheafHomCounit Rc L M := by
   have _ : ∀ A, (show CochainComplex (StructureSheafModules Rc) ℤ
-      from RingedSite.kInjectiveModel (ringedSite Rc) A).IsKInjective := fun A =>
+      from RingedSite.kInjectiveModel (ringedSite Rc) A).IsKInjective := fun A ↦
     RingedSite.isKInjective_kInjectiveModel (ringedSite Rc) A
   have e : ∀ A, DerivedCategory.Q.obj (show CochainComplex (StructureSheafModules Rc) ℤ
       from RingedSite.kInjectiveModel (ringedSite Rc) A) ≅ A :=
     RingedSite.kInjectiveModelIso (ringedSite Rc)
-  have h := compositionApplicationLaw_model Rc (RingedSite.kInjectiveModel (ringedSite Rc) K)
+  have h := isCompatible_model Rc (RingedSite.kInjectiveModel (ringedSite Rc) K)
     (RingedSite.kInjectiveModel (ringedSite Rc) L) (RingedSite.kInjectiveModel (ringedSite Rc) M)
-  have h₁ := compositionApplicationLaw_of_iso_target Rc _ _ (e M).hom h
-  have h₂ := compositionApplicationLaw_of_iso_middle Rc _ (e L).hom M h₁
-  exact compositionApplicationLaw_of_iso_source Rc (e K).inv L M h₂
+  have h₁ := isCompatible_of_iso_target Rc _ _ (e M).hom h
+  have h₂ := isCompatible_of_iso_middle Rc _ (e L).hom M h₁
+  exact isCompatible_of_iso_source Rc (e K).inv L M h₂
 
 end DCAG.SheafOfModules
 

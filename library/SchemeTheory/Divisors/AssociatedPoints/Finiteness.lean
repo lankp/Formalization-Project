@@ -2,41 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/Finiteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
 public import Preliminaries.CommutativeAlgebra.Depth.FlatFibreAssociatedPrime
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.SheavesOfModules.FiniteType
-public import SchemeTheory.Divisors.AssociatedPoints.AffineLocalization
-public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.Divisors.Meromorphic.AffineSections
 public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 
 /-!
-# Finiteness of the sections of a finite type module on an affine open
-
-For a quasi-coherent `𝒪_X`-module `F` of finite type on a scheme `X` and an affine open `U`,
-the `Γ(X, U)`-module `Γ(F, U)` is finite. This file also collects the module-theoretic
-transport lemmas for depth and for associated primes that the affine-local arguments about
-associated points rely on.
+# Sections of a module of finite type on an affine open
 
 ## Main results
 
-* `AlgebraicGeometry.moduleFinite_sections_on_affine`: the sections of a quasi-coherent module
-  of finite type on an affine open form a finite module over the ring of functions.
-* `AlgebraicGeometry.isFiniteType_of_scheme_iso`: being of finite type is invariant under an
-  isomorphism of `𝒪_X`-modules.
-* `isAssociatedPrimeStacks_iff_mem_associatedPrimes`: over a Noetherian ring the
-  exact-annihilator notion of an associated prime agrees with Mathlib's.
-
-## Implementation notes
-
-Finiteness on an affine open is obtained by restricting `F` along `IsAffineOpen.fromSpec` and
-invoking the global `Spec` case, which is Stacks tag 01PB; the identification of sections is
-`AlgebraicGeometry.fromSpecSectionsLinearEquiv`.
+* `AlgebraicGeometry.moduleFinite_sections_on_affine`: the sections over an affine open `U` of a
+  quasi-coherent module of finite type are a finite `Γ(X, U)`-module.
+* `AlgebraicGeometry.isFiniteType_of_scheme_iso`: an isomorphism of modules preserves finite type.
+* `isAssociatedPrimeStacks_iff_mem_associatedPrimes`: over a Noetherian ring the associated primes
+  are those of Mathlib.
 
 ## References
 
@@ -65,7 +49,7 @@ lemma isFiniteType_of_scheme_iso {X : Scheme.{u}} {F G : X.Modules} (e : F ≅ G
     { I := q.I
       X := q.X
       coversTop := q.coversTop
-      generators := fun i =>
+      generators := fun i ↦
         (q.generators i).ofEpi ((SheafOfModules.overFunctor X.ringCatSheaf (q.X i)).mapIso e).hom }
   have hq' : SheafOfModules.LocalGeneratorsData.IsFiniteType.{u, u, u, u} q' := by
     constructor
@@ -95,7 +79,7 @@ lemma moduleFinite_sections_on_affine {X : Scheme.{u}} (F : X.Modules) [F.IsQuas
       ((Scheme.Modules.restrictFunctorIsoPullback hU.fromSpec).app F).symm
   have hfinite : Module.Finite Γ(X, U) Γ(F.restrict hU.fromSpec, ⊤) :=
     moduleFinite_of_isFiniteType_qc (CommRingCat.of Γ(X, U)) (F.restrict hU.fromSpec)
-  exact Module.Finite.of_surjective (fromSpecSectionsLinearEquiv F hU).toLinearMap
-    (fromSpecSectionsLinearEquiv F hU).surjective
+  exact Module.Finite.of_surjective (affineSectionsLinearEquiv F hU).toLinearMap
+    (affineSectionsLinearEquiv F hU).surjective
 
 end AlgebraicGeometry

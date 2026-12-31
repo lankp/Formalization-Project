@@ -10,10 +10,10 @@ public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.RestrictionPreservesInjectives
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
 
 /-!
 # Cohomology on an open subspace

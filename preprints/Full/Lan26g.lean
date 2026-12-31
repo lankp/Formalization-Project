@@ -77,8 +77,6 @@ attribute [local instance 10000] AddCommGrpCat.FilteredColimits.forget_preserves
   DerivedCategory.instAdditiveShiftFunctorInt instHasWeakSheafifyOfHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

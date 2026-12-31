@@ -2,49 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/RelativeMayerVietoris/UnboundedDerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
 public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.LongExactSequence
-public import Preliminaries.CohomologyOnSites.MayerVietoris.CanonicalMapOfASquare
-public import Preliminaries.DerivedCategories.DerivedCategory.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
 public import Preliminaries.DerivedCategories.LocalizationLeftKanExtension
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
+public import Preliminaries.DerivedCategories.ShortComplex.MapHomologyPi
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.ModulesOnSites.Differentials
+import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
+import Preliminaries.ModulesOnSites.RingedSite
+import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
+import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# The unbounded relative Mayer–Vietoris triangle
+# The relative Mayer–Vietoris triangle
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and `X = U ∪ V` an open cover.
+Let `f : X ⟶ Y` be a morphism of ringed spaces and `X = U ∪ V` an open cover.  Write `a`, `b`, `c`
+for the restrictions of `f` to `U`, `V`, `U ∩ V`.  For `E` in the unbounded derived category of `X`
+there is a distinguished triangle, functorial in `E`:
+
+`Rf_*E ⟶ Ra_*(E|_U) ⊕ Rb_*(E|_V) ⟶ Rc_*(E|_{U ∩ V}) ⟶ (Rf_*E)⟦1⟧`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.RelativeMayerVietoris.restrictedPushforwardAlong`: pullback along a map into the
-  source, followed by pushforward along its composite with `f`.
-* `DCAG.Cohomology.RelativeMayerVietoris.homotopyToDerived`: an additive functor applied degreewise
-  on the homotopy category and then localized.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardRestrictFst`: restriction of the derived direct
-  image to `U`.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardRestrictSnd`: restriction of the derived direct
-  image to `V`.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardDiffFst`: restriction from `U` to `U ∩ V`.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardDiffSnd`: restriction from `V` to `U ∩ V`, with
-  a sign.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardDelta`: the connecting map of the triangle.
-* `DCAG.Cohomology.RelativeMayerVietoris.pushforwardTriangle`: the triangle with these morphisms.
+* `restrictedPushforwardAlong f i`: pullback along `i`, followed by direct image along `i ≫ f`.
+* `homotopyToDerived F`: `F` on the homotopy category, followed by localization.
+* `pushforwardTriangle`: the triangle, for any choice of the four derived functors.
 
 ## Main results
 
-* `DCAG.Cohomology.RelativeMayerVietoris.unboundedRelativeMayerVietoris`: the functorial
-  distinguished triangle `Rf_* E ⟶ Rf|_{U,*} E|_U ⊕ Rf|_{V,*} E|_V ⟶ Rf|_{U ∩ V,*} E|_{U ∩ V} ⟶`.
+* `pushforwardTriangle_distinguished`, `unboundedRelativeMayerVietoris`: the triangle is
+  distinguished.
 
 ## References
 
@@ -63,28 +66,9 @@ namespace DCAG.Cohomology.RelativeMayerVietoris
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- A binary biproduct of additive functors is additive: it is isomorphic to the pointwise
-biproduct, which is additive because a biproduct of morphisms is additive in them. -/
-private local instance biprodFunctorAdditive {C D : Type*} [Category C] [Category D]
-    [Preadditive C] [Preadditive D] [HasBinaryBiproducts D] (F G : C ⥤ D)
-    [F.Additive] [G.Additive] [HasBinaryBiproduct F G] : (F ⊞ G).Additive := by
-  have hH : (pointwiseBinaryBiproductData F G).bicone.pt.Additive := by
-    refine ⟨?_⟩
-    intro A B g h
-    change biprod.map (F.map (g + h)) (G.map (g + h)) =
-      biprod.map (F.map g) (G.map g) + biprod.map (F.map h) (G.map h)
-    rw [Functor.map_add, Functor.map_add]
-    apply biprod.hom_ext'
-    · simp
-    · simp
-  exact Functor.additive_of_iso
-    (biprod.uniqueUpToIso F G (pointwiseBinaryBiproductData F G).isBilimit)
-
 section Abstract
 
-/-- Transport of a naturality square along two commuting squares and an inverted one: the
-shape of the comparison between a natural family defined on a resolution and the transported
-family on arbitrary objects. Stated for bare morphisms so that no functor is unfolded. -/
+/-- Three commuting squares side by side. -/
 private lemma comp_transport_comp {D : Type*} [Category D]
     {X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ Y₄ : D} {a : X₁ ⟶ X₂} {p : X₁ ⟶ X₃} {q : X₂ ⟶ X₄} {a' : X₃ ⟶ X₄}
     {dp : X₃ ⟶ Y₃} {dq : X₄ ⟶ Y₄} {b : Y₁ ⟶ Y₂} {b' : Y₃ ⟶ Y₄} {p' : Y₃ ⟶ Y₁}
@@ -94,9 +78,7 @@ private lemma comp_transport_comp {D : Type*} [Category D]
   rw [reassoc_of% h₁, reassoc_of% h₂, h₃]
   simp only [Category.assoc]
 
-/-- Two composable functors turn a commuting square into the commuting square obtained by
-inverting the two parallel sides, and a third functor carries it along. Stated abstractly so
-that the rewriting happens on morphisms of abstract categories. -/
+/-- The image of a commuting square two of whose parallel sides become invertible. -/
 private lemma map_inv_comm {C : Type*} [Category C] {D : Type*} [Category D] {E : Type*}
     [Category E] {E' : Type*} [Category E'] (Φ : C ⥤ D) (Ψ : D ⥤ E) (Θ : E ⥤ E')
     {K L K' L' : C} (g : K ⟶ L) (g' : K' ⟶ L') (p : K ⟶ K') (q : L ⟶ L')
@@ -112,26 +94,24 @@ end Abstract
 
 /-- The canonical inclusion of the open subspace cut out by an open subset of a ringed
 space. -/
-public abbrev openSubspaceInclusion (X : RingedSpace.{u, u}) (U : Opens X) :
+abbrev openSubspaceInclusion (X : RingedSpace.{u, u}) (U : Opens X) :
     openSubspace X U ⟶ X :=
   X.ofRestrict U.isOpenEmbedding
 
-/-- Pullback of a module along `i`, followed by pushforward along `i ≫ f`.  For an open
-immersion `i` this is "restrict, then push forward along the restriction of `f`", the
-underived functor whose right derived functors are `restrictedHigherDirectImage`. -/
-public abbrev restrictedPushforwardAlong {X Y U : RingedSpace.{u, u}} (f : X ⟶ Y) (i : U ⟶ X) :
+/-- Pullback of a module along `i`, followed by direct image along `i ≫ f`. -/
+abbrev restrictedPushforwardAlong {X Y U : RingedSpace.{u, u}} (f : X ⟶ Y) (i : U ⟶ X) :
     SheafOfModules.{u} (structureSheafRing X) ⥤ SheafOfModules.{u} (structureSheafRing Y) :=
   modulePullback i ⋙ modulePushforward (i ≫ f)
 
 /-- Restriction of a module to the open subspace `U`, followed by pushforward along the
 restriction of `f` to `U`. -/
-public abbrev restrictedPushforward {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (U : Opens X) :
+abbrev restrictedPushforward {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (U : Opens X) :
     SheafOfModules.{u} (structureSheafRing X) ⥤ SheafOfModules.{u} (structureSheafRing Y) :=
   restrictedPushforwardAlong f (openSubspaceInclusion X U)
 
 /-- An additive functor applied degreewise on the homotopy category, followed by localization
 to the derived category of its target. -/
-public abbrev homotopyToDerived {X Y : RingedSpace.{u, u}}
+abbrev homotopyToDerived {X Y : RingedSpace.{u, u}}
     (F : SheafOfModules.{u} (structureSheafRing X) ⥤ SheafOfModules.{u} (structureSheafRing Y))
     [F.Additive] :=
   F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
@@ -142,24 +122,22 @@ variable {X Y : RingedSpace.{u, u}}
   (F : SheafOfModules.{u} (structureSheafRing X) ⥤ SheafOfModules.{u} (structureSheafRing Y))
   [F.Additive]
 
-/-- Applying an additive functor degreewise and localizing is the same as passing to the
-homotopy category first.  The two composites are definitionally equal, so this records the
-canonical identification rather than any new content. -/
+/-- Applying an additive functor degreewise and localizing, through the homotopy category. -/
 private def quotientMapComplexIso :
     F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ≅
       HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ) ⋙
         homotopyToDerived F where
   hom :=
-    { app := fun K => (DerivedCategory.quotientCompQhIso
+    { app := fun K ↦ (DerivedCategory.quotientCompQhIso
         (SheafOfModules.{u} (structureSheafRing Y))).inv.app
           ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
-      naturality := fun _ _ g => DerivedCategory.quotientCompQhIso_inv_naturality
+      naturality := fun _ _ g ↦ DerivedCategory.quotientCompQhIso_inv_naturality
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map g) }
   inv :=
-    { app := fun K => (DerivedCategory.quotientCompQhIso
+    { app := fun K ↦ (DerivedCategory.quotientCompQhIso
         (SheafOfModules.{u} (structureSheafRing Y))).hom.app
           ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
-      naturality := fun _ _ g => DerivedCategory.quotientCompQhIso_hom_naturality
+      naturality := fun _ _ g ↦ DerivedCategory.quotientCompQhIso_hom_naturality
         ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map g) }
   hom_inv_id := by
     ext K
@@ -197,8 +175,9 @@ private lemma isIso_derivedComparison_app_of_isKInjective
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) [I.IsKInjective] :
     IsIso ((derivedComparison F R a).app I) :=
   isIso_derivedComparison_app F R a I
-    (DCAG.Cohomology.MayerVietoris.isIso_unit_app_of_isKInjective (L := DerivedCategory.Qh)
-      _ (DCAG.Cohomology.MayerVietoris.exists_quasiIso_isKInjective _) R a I)
+    ((Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective _
+      (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian _)).2
+        DerivedCategory.Qh R a I ‹_›)
 
 /-- The comparison at a complex which computes the derived functor, as an isomorphism with its
 source and target spelled out. -/
@@ -214,12 +193,6 @@ private lemma derivedComparisonIso_hom
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ)
     (h : IsIso ((derivedComparison F R a).app I)) :
     (derivedComparisonIso F R a I h).hom = (derivedComparison F R a).app I := rfl
-
-variable {G : SheafOfModules.{u} (structureSheafRing X) ⥤ SheafOfModules.{u} (structureSheafRing Y)}
-  [G.Additive]
-  (T : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
-    DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))
-  (b : homotopyToDerived G ⟶ DerivedCategory.Qh ⋙ T)
 
 private lemma isRightDerivedFunctor_derivedComparison
     [R.IsRightDerivedFunctor a (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))] :
@@ -277,19 +250,19 @@ private def mapComplexBiprodIso {C D : Type*} [Category C] [Category D]
       inr := (NatTrans.mapHomologicalComplex biprod.inr (ComplexShape.up ℤ)).app K
       inl_fst := by
         ext n
-        exact congrArg (fun α => α.app (K.X n)) (biprod.inl_fst (X := F) (Y := G))
+        exact congrArg (fun α ↦ α.app (K.X n)) (biprod.inl_fst (X := F) (Y := G))
       inl_snd := by
         ext n
-        exact congrArg (fun α => α.app (K.X n)) (biprod.inl_snd (X := F) (Y := G))
+        exact congrArg (fun α ↦ α.app (K.X n)) (biprod.inl_snd (X := F) (Y := G))
       inr_fst := by
         ext n
-        exact congrArg (fun α => α.app (K.X n)) (biprod.inr_fst (X := F) (Y := G))
+        exact congrArg (fun α ↦ α.app (K.X n)) (biprod.inr_fst (X := F) (Y := G))
       inr_snd := by
         ext n
-        exact congrArg (fun α => α.app (K.X n)) (biprod.inr_snd (X := F) (Y := G)) }
+        exact congrArg (fun α ↦ α.app (K.X n)) (biprod.inr_snd (X := F) (Y := G)) }
     (by
       ext n
-      exact congrArg (fun α => α.app (K.X n)) (biprod.total (X := F) (Y := G))))
+      exact congrArg (fun α ↦ α.app (K.X n)) (biprod.total (X := F) (Y := G))))
 
 private lemma mapComplexBiprodIso_hom {C D : Type*} [Category C] [Category D]
     [Preadditive C] [Preadditive D] [HasBinaryBiproducts D] (F G : C ⥤ D)
@@ -305,10 +278,8 @@ private lemma mapComplexBiprodIso_inv {C D : Type*} [Category C] [Category D]
       ((NatTrans.mapHomologicalComplex biprod.inl (ComplexShape.up ℤ)).app K)
       ((NatTrans.mapHomologicalComplex biprod.inr (ComplexShape.up ℤ)).app K) := rfl
 
--- Past this point the comparison, the isomorphism it induces at a computing complex and the
--- induced transformation of derived functors are used only through the specifications proved
--- above.  Their bodies are the universal property of the localization, so leaving them
--- transparent makes every later unification unfold a left Kan extension.
+-- Below these are used through the lemmas above only.  Their bodies contain a left Kan extension,
+-- which every later unification would unfold.
 attribute [irreducible] derivedComparison derivedComparisonIso derivedNatTrans
 
 end Comparison
@@ -407,8 +378,7 @@ private lemma biprod_inr_comp_biprodComparisonIso_inv
   rw [Category.assoc, biprod.inr_map_assoc, biprod.inr_desc_assoc, ← Functor.map_comp,
     mapComplexBiprodIso_inv, biprod.inr_desc]
 
--- As above: the comparison isomorphism over a biproduct is used only through the four
--- specifications just proved.
+-- As above.
 attribute [irreducible] biprodComparisonIso
 
 end Biprod
@@ -426,9 +396,8 @@ variable {X Y : RingedSpace.{u, u}}
   (aZ : homotopyToDerived Z ⟶ DerivedCategory.Qh ⋙ RZ)
   (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ)
 
-/-- The first square of the comparison between the triangle of a degreewise short exact
-sequence and the triangle of right derived functors: the localized first map, read through
-the comparison isomorphisms, is the biproduct of the two right-derived restrictions. -/
+/-- The first square of the comparison of the triangle of a short exact sequence of complexes with
+the triangle of derived functors. -/
 private lemma triangleSquare_mor₁
     [RP.IsRightDerivedFunctor aP (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     (α : P ⟶ A ⊞ B)
@@ -454,8 +423,7 @@ private lemma triangleSquare_mor₁
     simpa only [Iso.trans_hom, Functor.mapIso_hom, derivedComparisonIso_hom, Category.assoc,
       NatTrans.mapHomologicalComplex_comp, NatTrans.comp_app] using hB
 
-/-- The second square of that comparison: the localized second map, read through the
-comparison isomorphisms, splits over the biproduct into the two right-derived differences. -/
+/-- The second square of that comparison. -/
 private lemma triangleSquare_mor₂
     [RA.IsRightDerivedFunctor aA (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     [RB.IsRightDerivedFunctor aB (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
@@ -487,9 +455,7 @@ private lemma triangleSquare_mor₂
     simpa only [Iso.trans_hom, Functor.mapIso_hom, derivedComparisonIso_hom, Category.assoc,
       NatTrans.mapHomologicalComplex_comp, NatTrans.comp_app] using hB
 
-/-- The third square of that comparison: the connecting map descends, through the universal
-property of the right derived functor, to the natural transformation whose value at a
-complex computing the derived functors is the chain-level connecting map. -/
+/-- The third square of that comparison: the connecting map descends to the derived functor. -/
 private lemma triangleSquare_mor₃
     [RZ.IsRightDerivedFunctor (derivedComparison Z RZ aZ)
       (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))]
@@ -693,7 +659,7 @@ private def pushforwardConnectingAtComplex
     pushforwardConnectingOfInjective f iU iV iW S Rf af
       ((DCAG.Injectives.kInjectiveResolutionFunctor
         (SheafOfModules.{u} (structureSheafRing X))).obj K)
-      (fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n) ≫
+      (fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n) ≫
     (inv (Rf.map (DerivedCategory.Q.map
       ((DCAG.Injectives.kInjectiveResolutionInclusion
         (SheafOfModules.{u} (structureSheafRing X))).app K))))⟦(1 : ℤ)⟧'
@@ -705,7 +671,7 @@ private lemma pushforwardConnectingAtComplex_eq
       pushforwardConnectingOfInjective f iU iV iW S Rf af K hK := by
   dsimp only [pushforwardConnectingAtComplex]
   rw [reassoc_of% (pushforwardConnectingOfInjective_naturality f iU iV iW S Rf af hK
-    (fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n)
+    (fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n)
     ((DCAG.Injectives.kInjectiveResolutionInclusion
       (SheafOfModules.{u} (structureSheafRing X))).app K))]
   simp only [← Functor.map_comp, IsIso.hom_inv_id, CategoryTheory.Functor.map_id,
@@ -728,8 +694,8 @@ private lemma pushforwardConnectingAtComplex_naturality
     (DCAG.Injectives.kInjectiveResolutionInclusion
       (SheafOfModules.{u} (structureSheafRing X))).naturality g
   have hnat := pushforwardConnectingOfInjective_naturality f iU iV iW S Rf af
-    (fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n)
-    (fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ L n)
+    (fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n)
+    (fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ L n)
     ((DCAG.Injectives.kInjectiveResolutionFunctor
       (SheafOfModules.{u} (structureSheafRing X))).map g)
   have hres := map_inv_comm DerivedCategory.Q Rf
@@ -740,15 +706,13 @@ private lemma pushforwardConnectingAtComplex_naturality
       (SheafOfModules.{u} (structureSheafRing X))).app K)
     ((DCAG.Injectives.kInjectiveResolutionInclusion
       (SheafOfModules.{u} (structureSheafRing X))).app L) hι
-  have hpre := congrArg (fun t => DerivedCategory.Q.map
+  have hpre := congrArg (fun t ↦ DerivedCategory.Q.map
     (((restrictedPushforwardAlong f iW).mapHomologicalComplex (ComplexShape.up ℤ)).map t)) hι
   simp only [Functor.map_comp] at hpre
   dsimp only [pushforwardConnectingAtComplex]
   exact comp_transport_comp hpre hnat hres
 
-/-- The connecting map of the Mayer--Vietoris triangle, as a natural transformation of
-functors of the cochain complex: this is what descends to a natural transformation of the
-derived functors. -/
+/-- The connecting map of the Mayer--Vietoris triangle, natural in the complex. -/
 private def pushforwardConnectingNat :
     (restrictedPushforwardAlong f iW).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q ⟶
@@ -757,55 +721,106 @@ private def pushforwardConnectingNat :
   app K := pushforwardConnectingAtComplex f iU iV iW S Rf af K
   naturality _ _ g := pushforwardConnectingAtComplex_naturality f iU iV iW S Rf af g
 
-/-- The relative Mayer--Vietoris triangle built from the derived functors of the degree-zero
-maps of `S` is distinguished at every object of the derived category. -/
-private theorem triangle_mem_distTriang_of_sequence
-    (RU RV RUV : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
-      DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))
-    (aU : homotopyToDerived (restrictedPushforwardAlong f iU) ⟶ DerivedCategory.Qh ⋙ RU)
-    (aV : homotopyToDerived (restrictedPushforwardAlong f iV) ⟶ DerivedCategory.Qh ⋙ RV)
-    (aUV : homotopyToDerived (restrictedPushforwardAlong f iW) ⟶ DerivedCategory.Qh ⋙ RUV)
-    [Rf.IsRightDerivedFunctor af (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-    [RU.IsRightDerivedFunctor aU (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-    [RV.IsRightDerivedFunctor aV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-    [RUV.IsRightDerivedFunctor aUV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-    [RUV.IsRightDerivedFunctor (derivedComparison (restrictedPushforwardAlong f iW) RUV aUV)
-      (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X))
-        (ComplexShape.up ℤ))]
+/-- Every object of the derived category is represented by a K-injective complex with injective
+terms. -/
+private lemma exists_isKInjective_iso
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    Triangle.mk
-      (biprod.lift
-        ((derivedNatTrans (modulePushforward f) Rf af RU aU
-          (pushforwardZeroToCover f iU iV iW S ≫ biprod.fst)).app E)
-        ((derivedNatTrans (modulePushforward f) Rf af RV aV
-          (pushforwardZeroToCover f iU iV iW S ≫ biprod.snd)).app E))
-      (biprod.desc
-        ((derivedNatTrans (restrictedPushforwardAlong f iU) RU aU RUV aUV
-          (biprod.inl ≫ pushforwardZeroToIntersection f iU iV iW S)).app E)
-        ((derivedNatTrans (restrictedPushforwardAlong f iV) RV aV RUV aUV
-          (biprod.inr ≫ pushforwardZeroToIntersection f iU iV iW S)).app E))
-      ((RUV.rightDerivedDesc (derivedComparison (restrictedPushforwardAlong f iW) RUV aUV)
-        (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X))
-          (ComplexShape.up ℤ)) _ (pushforwardConnectingNat f iU iV iW S Rf af)).app E) ∈
+    ∃ (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) (_ : I.IsKInjective)
+      (_ : ∀ n, Injective (I.X n)), Nonempty (DerivedCategory.Q.obj I ≅ E) := by
+  let K := DerivedCategory.Q.objPreimage E
+  let ι := (DCAG.Injectives.kInjectiveResolutionInclusion
+    (SheafOfModules.{u} (structureSheafRing X))).app K
+  have : IsIso (DerivedCategory.Q.map ι) := by
+    rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
+    infer_instance
+  exact ⟨_, inferInstance,
+    fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ K n,
+    ⟨(asIso (DerivedCategory.Q.map ι)).symm ≪≫ DerivedCategory.Q.objObjPreimageIso E⟩⟩
+
+end Sequence
+
+section Named
+
+variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
+  (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
+  (S : RelativeMayerVietorisSequence f iU iV iW)
+  (Rf RU RV RUV : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
+    DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))
+  (af : homotopyToDerived (modulePushforward f) ⟶ DerivedCategory.Qh ⋙ Rf)
+  (aU : homotopyToDerived (restrictedPushforwardAlong f iU) ⟶ DerivedCategory.Qh ⋙ RU)
+  (aV : homotopyToDerived (restrictedPushforwardAlong f iV) ⟶ DerivedCategory.Qh ⋙ RV)
+  (aUV : homotopyToDerived (restrictedPushforwardAlong f iW) ⟶ DerivedCategory.Qh ⋙ RUV)
+  [Rf.IsRightDerivedFunctor af (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
+  [RU.IsRightDerivedFunctor aU (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
+  [RV.IsRightDerivedFunctor aV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
+  [RUV.IsRightDerivedFunctor aUV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
+
+/-- Restriction of the derived direct image to the first member of the cover. -/
+@[no_expose] def pushforwardRestrictFst : Rf ⟶ RU :=
+  derivedNatTrans (modulePushforward f) Rf af RU aU
+    (pushforwardZeroToCover f iU iV iW S ≫ biprod.fst)
+
+/-- Restriction of the derived direct image to the second member of the cover. -/
+@[no_expose] def pushforwardRestrictSnd : Rf ⟶ RV :=
+  derivedNatTrans (modulePushforward f) Rf af RV aV
+    (pushforwardZeroToCover f iU iV iW S ≫ biprod.snd)
+
+/-- Restriction to the intersection from the first member of the cover. -/
+@[no_expose] def pushforwardDiffFst : RU ⟶ RUV :=
+  derivedNatTrans (restrictedPushforwardAlong f iU) RU aU RUV aUV
+    (biprod.inl ≫ pushforwardZeroToIntersection f iU iV iW S)
+
+/-- Minus the restriction to the intersection from the second member of the cover. -/
+@[no_expose] def pushforwardDiffSnd : RV ⟶ RUV :=
+  derivedNatTrans (restrictedPushforwardAlong f iV) RV aV RUV aUV
+    (biprod.inr ≫ pushforwardZeroToIntersection f iU iV iW S)
+
+/-- The connecting map of the relative Mayer--Vietoris triangle. -/
+@[no_expose] def pushforwardDelta : RUV ⟶ Rf ⋙
+    shiftFunctor (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) (1 : ℤ) :=
+  have := isRightDerivedFunctor_derivedComparison (restrictedPushforwardAlong f iW) RUV aUV
+  RUV.rightDerivedDesc (derivedComparison (restrictedPushforwardAlong f iW) RUV aUV)
+    (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) _
+    (pushforwardConnectingNat f iU iV iW S Rf af)
+
+/-- The relative Mayer--Vietoris triangle `Rf_*E ⟶ Ra_*(E|_U) ⊞ Rb_*(E|_V) ⟶ Rc_*(E|_{U ∩ V}) ⟶
+(Rf_*E)⟦1⟧` at an object `E` of the unbounded derived category. -/
+def pushforwardTriangle
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
+    Triangle (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :=
+  Triangle.mk
+    (biprod.lift ((pushforwardRestrictFst f iU iV iW S Rf RU af aU).app E)
+      ((pushforwardRestrictSnd f iU iV iW S Rf RV af aV).app E))
+    (biprod.desc ((pushforwardDiffFst f iU iV iW S RU RUV aU aUV).app E)
+      ((pushforwardDiffSnd f iU iV iW S RV RUV aV aUV).app E))
+    ((pushforwardDelta f iU iV iW S Rf RUV af aUV).app E)
+
+/-- The first vertex of the relative Mayer--Vietoris triangle is `Rf_*E`. -/
+theorem pushforwardTriangle_obj₁
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
+    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₁ = Rf.obj E := rfl
+
+/-- The second vertex of the relative Mayer--Vietoris triangle is the biproduct of the two
+restricted direct images. -/
+theorem pushforwardTriangle_obj₂
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
+    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₂ =
+      (RU.obj E ⊞ RV.obj E) := rfl
+
+/-- The third vertex of the relative Mayer--Vietoris triangle is the direct image restricted to
+the intersection of the two members of the cover. -/
+theorem pushforwardTriangle_obj₃
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
+    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₃ = RUV.obj E := rfl
+
+/-- **The relative Mayer--Vietoris triangle is distinguished** at every object of the unbounded
+derived category. -/
+theorem pushforwardTriangle_distinguished
+    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
+    pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E ∈
       distTriang (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) := by
-  classical
-  obtain ⟨I, hIK, hIinj, ⟨e⟩⟩ :
-      ∃ (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) (_ : I.IsKInjective)
-        (_ : ∀ n, Injective (I.X n)), Nonempty (DerivedCategory.Q.obj I ≅ E) := by
-    refine ⟨(DCAG.Injectives.kInjectiveResolutionFunctor
-        (SheafOfModules.{u} (structureSheafRing X))).obj (DerivedCategory.Q.objPreimage E),
-      inferInstance,
-      fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ _ n, ⟨?_⟩⟩
-    have hq : IsIso (DerivedCategory.Q.map
-        ((DCAG.Injectives.kInjectiveResolutionInclusion
-          (SheafOfModules.{u} (structureSheafRing X))).app (DerivedCategory.Q.objPreimage E))) := by
-      rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-      infer_instance
-    exact (asIso (DerivedCategory.Q.map
-        ((DCAG.Injectives.kInjectiveResolutionInclusion
-          (SheafOfModules.{u} (structureSheafRing X))).app
-            (DerivedCategory.Q.objPreimage E)))).symm ≪≫
-      DerivedCategory.Q.objObjPreimageIso E
+  have := isRightDerivedFunctor_derivedComparison (restrictedPushforwardAlong f iW) RUV aUV
+  obtain ⟨I, hIK, hIinj, ⟨e⟩⟩ := exists_isKInjective_iso E
   have hcF := isIso_derivedComparison_app_of_isKInjective (modulePushforward f) Rf af I
   have hcU := isIso_derivedComparison_app_of_isKInjective (restrictedPushforwardAlong f iU) RU aU I
   have hcV := isIso_derivedComparison_app_of_isKInjective (restrictedPushforwardAlong f iV) RV aV I
@@ -835,7 +850,7 @@ private theorem triangle_mem_distTriang_of_sequence
         dsimp only [pushforwardConnectingNat]
         exact pushforwardConnectingAtComplex_eq f iU iV iW S Rf af I hIinj) hcF hcW e
 
-end Sequence
+end Named
 
 section Main
 
@@ -848,35 +863,24 @@ private lemma openSubspaceInclusion_range (X : RingedSpace.{u, u}) (U : Opens X)
   rintro ⟨y, rfl⟩
   exact y.2
 
-private lemma exists_relativeMayerVietorisSequence_of_sup_eq_top
+private lemma nonempty_relativeMayerVietorisSequence
     (f : X ⟶ Y) (U V : Opens X) (hUV : U ⊔ V = ⊤) :
     Nonempty (RelativeMayerVietorisSequence f (openSubspaceInclusion X U)
       (openSubspaceInclusion X V) (openSubspaceInclusion X (U ⊓ V))) := by
-  have hU : SheafedSpace.IsOpenImmersion (openSubspaceInclusion X U) :=
-    SheafedSpace.IsOpenImmersion.ofRestrict X U.isOpenEmbedding
-  have hV : SheafedSpace.IsOpenImmersion (openSubspaceInclusion X V) :=
-    SheafedSpace.IsOpenImmersion.ofRestrict X V.isOpenEmbedding
-  have hW : SheafedSpace.IsOpenImmersion (openSubspaceInclusion X (U ⊓ V)) :=
-    SheafedSpace.IsOpenImmersion.ofRestrict X (U ⊓ V).isOpenEmbedding
-  apply relativeMayerVietoris f (openSubspaceInclusion X U) (openSubspaceInclusion X V)
-    (openSubspaceInclusion X (U ⊓ V))
-  · rw [openSubspaceInclusion_range, openSubspaceInclusion_range]
-    ext x
-    refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
-    simpa using (show x ∈ U ⊔ V by rw [hUV]; trivial)
-  · rw [openSubspaceInclusion_range, openSubspaceInclusion_range,
-      openSubspaceInclusion_range]
-    ext x
-    simp
+  have (W : Opens X) : SheafedSpace.IsOpenImmersion (openSubspaceInclusion X W) :=
+    SheafedSpace.IsOpenImmersion.ofRestrict X W.isOpenEmbedding
+  refine relativeMayerVietoris f _ _ _ ?_ ?_
+  · rw [openSubspaceInclusion_range, openSubspaceInclusion_range, ← Opens.coe_sup, hUV,
+      Opens.coe_top]
+  · rw [openSubspaceInclusion_range, openSubspaceInclusion_range, openSubspaceInclusion_range,
+      Opens.coe_inf]
 
-/-- **Stacks 08HZ.** For a morphism of ringed spaces and a cover of its source by two open
-subsets, the four derived pushforwards attached to the cover fit into a distinguished triangle,
-naturally in the object of the unbounded derived category.  The four derived pushforwards are
-hypothesised only through `CategoryTheory.Functor.IsRightDerivedFunctor`, so the statement
-applies to every choice of them; applying a cohomological functor to the triangle gives the
-relative Mayer--Vietoris long exact sequence. -/
+/-- **The relative Mayer--Vietoris triangle.**  For a morphism of ringed spaces and a cover of its
+source by two open subsets, the four derived direct images fit into a distinguished triangle,
+naturally in the object of the unbounded derived category.  The four derived functors are arbitrary.
+-/
 @[stacks 08HZ]
-public theorem unboundedRelativeMayerVietoris (f : X ⟶ Y) (U V : Opens X) (hUV : U ⊔ V = ⊤)
+theorem unboundedRelativeMayerVietoris (f : X ⟶ Y) (U V : Opens X) (hUV : U ⊔ V = ⊤)
     (Rf RU RV RUV : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))
     (af : homotopyToDerived (modulePushforward f) ⟶ DerivedCategory.Qh ⋙ Rf)
@@ -893,138 +897,11 @@ public theorem unboundedRelativeMayerVietoris (f : X ⟶ Y) (U V : Opens X) (hUV
       ∀ E, Triangle.mk (biprod.lift (rU.app E) (rV.app E))
         (biprod.desc (dU.app E) (dV.app E)) (δ.app E) ∈
           distTriang (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) := by
-  classical
-  obtain ⟨S⟩ := exists_relativeMayerVietorisSequence_of_sup_eq_top f U V hUV
-  have hRf := isRightDerivedFunctor_derivedComparison (modulePushforward f) Rf af
-  have hRU := isRightDerivedFunctor_derivedComparison (restrictedPushforward f U) RU aU
-  have hRV := isRightDerivedFunctor_derivedComparison (restrictedPushforward f V) RV aV
-  have hRUV := isRightDerivedFunctor_derivedComparison
-    (restrictedPushforward f (U ⊓ V)) RUV aUV
-  refine ⟨derivedNatTrans (modulePushforward f) Rf af RU aU
-      (pushforwardZeroToCover f _ _ _ S ≫ biprod.fst),
-    derivedNatTrans (modulePushforward f) Rf af RV aV
-      (pushforwardZeroToCover f _ _ _ S ≫ biprod.snd),
-    derivedNatTrans (restrictedPushforward f U) RU aU RUV aUV
-      (biprod.inl ≫ pushforwardZeroToIntersection f _ _ _ S),
-    derivedNatTrans (restrictedPushforward f V) RV aV RUV aUV
-      (biprod.inr ≫ pushforwardZeroToIntersection f _ _ _ S),
-    RUV.rightDerivedDesc (derivedComparison (restrictedPushforward f (U ⊓ V)) RUV aUV)
-      (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X))
-        (ComplexShape.up ℤ)) _
-      (pushforwardConnectingNat f _ _ _ S Rf af), ?_⟩
-  exact fun E => triangle_mem_distTriang_of_sequence f _ _ _ S Rf af RU RV RUV aU aV aUV E
+  obtain ⟨S⟩ := nonempty_relativeMayerVietorisSequence f U V hUV
+  exact ⟨_, _, _, _, _, pushforwardTriangle_distinguished f _ _ _ S Rf RU RV RUV af aU aV aUV⟩
 
 end Main
 
-section Named
-
-variable {X Y U V W : RingedSpace.{u, u}} (f : X ⟶ Y)
-  (iU : U ⟶ X) (iV : V ⟶ X) (iW : W ⟶ X)
-  (S : RelativeMayerVietorisSequence f iU iV iW)
-  (Rf RU RV RUV : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
-    DerivedCategory (SheafOfModules.{u} (structureSheafRing Y)))
-  (af : homotopyToDerived (modulePushforward f) ⟶ DerivedCategory.Qh ⋙ Rf)
-  (aU : homotopyToDerived (restrictedPushforwardAlong f iU) ⟶ DerivedCategory.Qh ⋙ RU)
-  (aV : homotopyToDerived (restrictedPushforwardAlong f iV) ⟶ DerivedCategory.Qh ⋙ RV)
-  (aUV : homotopyToDerived (restrictedPushforwardAlong f iW) ⟶ DerivedCategory.Qh ⋙ RUV)
-  [Rf.IsRightDerivedFunctor af (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-  [RU.IsRightDerivedFunctor aU (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-  [RV.IsRightDerivedFunctor aV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-  [RUV.IsRightDerivedFunctor aUV (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-
-/-- Restriction of the derived direct image to the first member of the cover: the derived
-functor of the first component of the degree-zero restriction map of the relative
-Mayer--Vietoris sequence. -/
-@[no_expose] public def pushforwardRestrictFst : Rf ⟶ RU :=
-  derivedNatTrans (modulePushforward f) Rf af RU aU
-    (pushforwardZeroToCover f iU iV iW S ≫ biprod.fst)
-
-/-- Restriction of the derived direct image to the second member of the cover. -/
-@[no_expose] public def pushforwardRestrictSnd : Rf ⟶ RV :=
-  derivedNatTrans (modulePushforward f) Rf af RV aV
-    (pushforwardZeroToCover f iU iV iW S ≫ biprod.snd)
-
-/-- Restriction to the intersection from the first member of the cover: the derived functor of
-the first component of the degree-zero difference map of the relative Mayer--Vietoris
-sequence. -/
-@[no_expose] public def pushforwardDiffFst : RU ⟶ RUV :=
-  derivedNatTrans (restrictedPushforwardAlong f iU) RU aU RUV aUV
-    (biprod.inl ≫ pushforwardZeroToIntersection f iU iV iW S)
-
-/-- Restriction to the intersection from the second member of the cover, with the sign that
-makes the composite with the two restrictions vanish. -/
-@[no_expose] public def pushforwardDiffSnd : RV ⟶ RUV :=
-  derivedNatTrans (restrictedPushforwardAlong f iV) RV aV RUV aUV
-    (biprod.inr ≫ pushforwardZeroToIntersection f iU iV iW S)
-
-/-- The connecting map of the relative Mayer--Vietoris triangle, obtained by descending the
-connecting map of the short exact sequence of complexes through the universal property of the
-right derived functor on the intersection. -/
-@[no_expose] public def pushforwardDelta : RUV ⟶ Rf ⋙
-    shiftFunctor (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) (1 : ℤ) :=
-  have := isRightDerivedFunctor_derivedComparison (restrictedPushforwardAlong f iW) RUV aUV
-  RUV.rightDerivedDesc (derivedComparison (restrictedPushforwardAlong f iW) RUV aUV)
-    (HomologicalComplex.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) _
-    (pushforwardConnectingNat f iU iV iW S Rf af)
-
-/-- **The relative Mayer--Vietoris triangle with named morphisms.**  At an object `E` of the
-unbounded derived category of the source, the triangle
-`Rf_* E ⟶ Ra_*(E|_U) ⊞ Rb_*(E|_V) ⟶ Rc_*(E|_{U ∩ V}) ⟶ (Rf_* E)⟦1⟧` assembled from the four
-restriction maps and the connecting map. -/
-public def pushforwardTriangle
-    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    Triangle (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :=
-  Triangle.mk
-    (biprod.lift ((pushforwardRestrictFst f iU iV iW S Rf RU af aU).app E)
-      ((pushforwardRestrictSnd f iU iV iW S Rf RV af aV).app E))
-    (biprod.desc ((pushforwardDiffFst f iU iV iW S RU RUV aU aUV).app E)
-      ((pushforwardDiffSnd f iU iV iW S RV RUV aV aUV).app E))
-    ((pushforwardDelta f iU iV iW S Rf RUV af aUV).app E)
-
-/-- The first vertex of the relative Mayer--Vietoris triangle is `Rf_*E`.  Recorded because
-`pushforwardTriangle` is `no_expose`, so a consumer outside this module cannot read the vertices
-off the definition. -/
-public theorem pushforwardTriangle_obj₁
-    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₁ = Rf.obj E := rfl
-
-/-- The second vertex of the relative Mayer--Vietoris triangle is the biproduct of the two
-restricted direct images. -/
-public theorem pushforwardTriangle_obj₂
-    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₂ =
-      (RU.obj E ⊞ RV.obj E) := rfl
-
-/-- The third vertex of the relative Mayer--Vietoris triangle is the direct image restricted to
-the intersection of the two members of the cover. -/
-public theorem pushforwardTriangle_obj₃
-    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    (pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E).obj₃ = RUV.obj E := rfl
-
-/-- **Stacks 08HZ with named morphisms.**  The relative Mayer--Vietoris triangle assembled
-from the four restriction maps and the connecting map is distinguished at every object of the
-unbounded derived category. -/
-public theorem pushforwardTriangle_distinguished
-    (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
-    pushforwardTriangle f iU iV iW S Rf RU RV RUV af aU aV aUV E ∈
-      distTriang (DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) := by
-  have := isRightDerivedFunctor_derivedComparison (restrictedPushforwardAlong f iW) RUV aUV
-  exact triangle_mem_distTriang_of_sequence f iU iV iW S Rf af RU RV RUV aU aV aUV E
-
-end Named
-
 end DCAG.Cohomology.RelativeMayerVietoris
-
-end
-
--- ===== the canonical sequence in degree zero =====
-
-@[expose] public noncomputable section
-
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
-open CategoryTheory.Pretriangulated
-open RingedSpaceModuleAdjunction
-
-universe u
 
 end

@@ -2,90 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatChangeOfRings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
-public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.SheafFlatCover
 
 /-!
-# Flatness under change of rings
+# Flatness and extension of scalars
 
-Let `f : O₁ ⟶ O₂` be a morphism of sheaves of commutative rings on a site `(C, J)` and let
-`G` be a sheaf of `O₁`-modules.  Stacks 05V4 asserts that if `G` is flat then the sheaf of
-`O₂`-modules `G ⊗_{O₁} O₂` obtained by extension of scalars is flat.
-
-The proof is the one in the source.  Flatness of a sheaf of modules is exactness of the
-endofunctor `- ⊗ G` (Stacks 03ER, `AlgebraicGeometry.SheafOfModules.IsFlat`), and the identity
-`H ⊗_{O₂} (O₂ ⊗_{O₁} G) = H ⊗_{O₁} G` "as sheaves of abelian groups" of the source is
-realised here as the natural isomorphism `DCAG.FlatChangeOfRings.baseChangeNatIso`,
-sectionwise `TensorProduct.AlgebraTensorModule.cancelBaseChange`.  Right exactness of a
-tensor functor `(DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj G` is automatic
-(`DCAG.preservesFiniteColimits_sheafTensorRight`), so only left
-exactness has to be transported, and it is transported along the forgetful functor to sheaves
-of abelian groups, which preserves and reflects finite limits.
+Let `O₁ ⟶ O₂` be a morphism of sheaves of commutative rings on a site.
 
 ## Main definitions
 
-* `DCAG.FlatChangeOfRings.ringSheafMap`, `ringPresheafMap`: the morphism of sheaves,
-  respectively presheaves, of rings underlying `f`.
-* `DCAG.FlatChangeOfRings.presheafExtendScalars`: the sectionwise tensor product
-  `H ↦ (X ↦ O₂(X) ⊗_{O₁(X)} H(X))` of Stacks 03CU, retyped at the spelling used here.
-* `DCAG.FlatChangeOfRings.extendScalars`: extension of scalars for sheaves of modules
-  along `f`, namely the sectionwise tensor product followed by sheafification.
-* `DCAG.FlatChangeOfRings.tensorBaseChange`: the sectionwise interchange
-  `H ⊗_S (S ⊗_R G) ≃ₗ[S] H ⊗_R G`.
-* `DCAG.FlatChangeOfRings.baseChangeApp`, `baseChange`, `baseChangeNatIso`: that
-  interchange as an isomorphism of presheaves of `O₁`-modules, natural in `H`.
+* `DCAG.FlatChangeOfRings.extendScalars`: extension of scalars of sheaves of modules, left adjoint
+  to restriction of scalars.
 
 ## Main results
 
-* `DCAG.FlatChangeOfRings.tensorBaseChange_hom_ext`: two additive maps out of
-  `H ⊗_S (S ⊗_R G)` agreeing on the pure tensors `a ⊗ (s ⊗ x)` are equal.  This is the form
-  in which the double tensor product is used; stating it once avoids an induction at a
-  spelling of the tensor product that is definitionally but not syntactically the one the
-  change-of-rings functor produces.
-* `DCAG.FlatChangeOfRings.extendScalarsAdjunction`: extension of scalars along `f` is left
-  adjoint to restriction of scalars, so the functor defined here is the expected one.
-* `DCAG.FlatChangeOfRings.isFlat_extendScalars`: **Stacks 05V4.**
-
-## Implementation notes
-
-**Universes.**  The site is `C : Type u` with `Category.{v} C`, and the structure sheaves and
-the modules both live in universe `w`.  The module universe is *not* independent of the ring
-universe here, and that is forced by the input rather than chosen: the transport used for
-`tensorRightExtendScalarsIso` is `DCAG.isIso_sheafification_map_tensorMapRight`, whose
-module universe is pinned to the ring universe because `DCAG.BilinearMap` — the extension
-theorem for bilinear maps along a local bijection that it rests on — is stated with a single
-universe for both.  Every other statement about flatness of sheaves of modules on this branch
-(`DCAG.isFlat_flatCover`, `DCAG.sheafTensorRight_shortExact_of_flat`, and both directions
-of Stacks 08FC) lives at the same single universe, so this is the generality in which the
-result is consumed.  Extension of scalars itself has no such constraint: for a module
-universe `t` the sectionwise tensor product `O₂(X) ⊗_{O₁(X)} H(X)` lands in `max w t`, so the
-statement is universe-uniform exactly when `w ≤ t`.
-
-**Spellings.**  Three definitionally equal presheaves of rings occur in this area: the
-`ringPresheaf O.obj` of `DCAG`, the `DCAG.PresheafOfModules.ChangeOfRings.ringPresheaf O.obj`
-of Stacks 03CU (the same abbreviation) and `(DCAG.SheafOfModules.Tensor.ringSheaf O).obj`, the
-presheaf of rings of the canonical ring sheaf, which is the first one only after unfolding that
-definition.  The presheaf-level material below is written entirely at the `ringPresheaf`
-spelling, which is the one `DCAG.presheafTensorObj` and
-`DCAG.PresheafOfModules.ChangeOfRings.changeOfRings` use; the crossing to the
-`DCAG.SheafOfModules.Tensor.ringSheaf` spelling happens once, in `presheafExtendScalars` and
-in `baseChangeNatIsoOf`, each a definition whose declared result type pins the target spelling.
-Writing the presheaf-level lemmas across the two spellings instead makes the naturality proofs
-fail with "the target expression is not type-correct under the `implicit` transparency level".
-
-**Sealed sheafification.**  `DCAG.SheafOfModules.Tensor.sheafTensor` sheafifies through the
-sealed `DCAG.SheafOfModules.Tensor.sheafification`, so a tensor product sheaf is not
-definitionally Mathlib's sheafification `DCAG.moduleSheafification` of the objectwise tensor
-product.  `sheafTensorFlipObjIso`, the whiskering of
-`DCAG.SheafOfModules.Tensor.sheafificationIso`, passes from one to the other; this file uses
-it in `tensorBaseChangeSheafIso` and in the proof of `isFlat_extendScalars`.
+* `DCAG.FlatChangeOfRings.isFlat_extendScalars`: extension of scalars preserves flatness.
 
 ## References
 
@@ -114,8 +50,7 @@ noncomputable abbrev ringSheafMap :
     DCAG.SheafOfModules.Tensor.ringSheaf O₁ ⟶ DCAG.SheafOfModules.Tensor.ringSheaf O₂ :=
   (sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).map f
 
-/-- The morphism of presheaves of rings underlying a morphism of sheaves of commutative
-rings, at the `DCAG.ringPresheaf` spelling. -/
+/-- The morphism of presheaves of rings of a morphism of sheaves of commutative rings. -/
 noncomputable def ringPresheafMap : ringPresheaf O₁.obj ⟶ ringPresheaf O₂.obj :=
   (ringSheafMap f).hom
 
@@ -180,14 +115,12 @@ noncomputable def baseChangeApp
     ((tensorBaseChange (R := O₁.obj.obj X) (S := O₂.obj.obj X)
       (G := G.obj X) (H := H.obj X)).restrictScalars (O₁.obj.obj X))
 
-/-- **Base change for presheaves of modules**:
-`(H ⊗_{O₂} (O₂ ⊗_{O₁} G))_{O₁} ≅ H_{O₁} ⊗_{O₁} G`. -/
+/-- Base change for presheaves of modules: `(H ⊗_{O₂} (O₂ ⊗_{O₁} G))_{O₁} ≅ H_{O₁} ⊗_{O₁} G`. -/
 noncomputable def baseChange (H : PresheafOfModules.{w} (ringPresheaf O₂.obj)) :
     (PresheafOfModules.restrictScalars (ringPresheafMap f)).obj
         (presheafTensorObj H ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings f.hom).obj G)) ≅
       presheafTensorObj ((PresheafOfModules.restrictScalars (ringPresheafMap f)).obj H) G := by
-  refine PresheafOfModules.isoMk (baseChangeApp f G H) ?_
-  intro X Y g
+  refine PresheafOfModules.isoMk (baseChangeApp f G H) fun X Y g ↦ ?_
   let _ : Algebra (O₁.obj.obj X) (O₂.obj.obj X) := (f.hom.app X).hom.toAlgebra
   let _ : Algebra (O₁.obj.obj Y) (O₂.obj.obj Y) := (f.hom.app Y).hom.toAlgebra
   let _ : Module (O₂.obj.obj X) (H.obj X) := (H.obj X).isModule
@@ -203,8 +136,7 @@ noncomputable def baseChange (H : PresheafOfModules.{w} (ringPresheaf O₂.obj))
   let L : (H.obj X ⊗[O₂.obj.obj X] (O₂.obj.obj X ⊗[O₁.obj.obj X] G.obj X)) →+
       (H.obj Y ⊗[O₁.obj.obj Y] G.obj Y) :=
     (baseChangeApp f G H Y).hom.hom.toAddMonoidHom.comp
-      (((PresheafOfModules.restrictScalars (ringPresheafMap f)).obj
-        (presheafTensorObj H
+      (((PresheafOfModules.restrictScalars (ringPresheafMap f)).obj (presheafTensorObj H
           ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings f.hom).obj G))).map
           g).hom.toAddMonoidHom
   let R : (H.obj X ⊗[O₂.obj.obj X] (O₂.obj.obj X ⊗[O₁.obj.obj X] G.obj X)) →+
@@ -212,16 +144,12 @@ noncomputable def baseChange (H : PresheafOfModules.{w} (ringPresheaf O₂.obj))
     ((presheafTensorObj ((PresheafOfModules.restrictScalars (ringPresheafMap f)).obj H)
         G).map g).hom.toAddMonoidHom.comp
       (baseChangeApp f G H X).hom.hom.toAddMonoidHom
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  refine tensorBaseChange_hom_ext L R ?_
-  intro a s x
-  change tensorBaseChange
-      ((show H.obj Y from H.map g a) ⊗ₜ[O₂.obj.obj Y]
+  refine ModuleCat.hom_ext (LinearMap.ext (tensorBaseChange_hom_ext L R fun a s x ↦ ?_))
+  change tensorBaseChange ((show H.obj Y from H.map g a) ⊗ₜ[O₂.obj.obj Y]
         ((O₂.obj.map g s) ⊗ₜ[O₁.obj.obj Y] (show G.obj Y from G.map g x))) =
     (show H.obj Y from H.map g (s • a)) ⊗ₜ[O₁.obj.obj Y] (show G.obj Y from G.map g x)
   rw [tensorBaseChange_tmul, H.map_smul]
-  rfl
+  exact TensorProduct.smul_tmul' _ _ _
 
 /-- The base-change isomorphism is natural in the first tensor factor. -/
 lemma baseChange_naturality {H H' : PresheafOfModules.{w} (ringPresheaf O₂.obj)} (φ : H ⟶ H') :
@@ -276,30 +204,21 @@ section Sheaf
 
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- The sectionwise extension of scalars of Stacks 03CU, retyped at the spelling of the
-sheaf-level statements. -/
+/-- Extension of scalars of presheaves of modules. -/
 noncomputable def presheafExtendScalars :
     PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O₁).obj ⥤
       PresheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj :=
   DCAG.PresheafOfModules.ChangeOfRings.changeOfRings f.hom
 
-/-- **Extension of scalars for sheaves of modules** along a morphism of sheaves of
-commutative rings: the sectionwise tensor product `O₂ ⊗_{O₁} -`, sheafified. -/
+/-- Extension of scalars for sheaves of modules along a morphism of sheaves of commutative rings:
+the sectionwise tensor product `O₂ ⊗_{O₁} -`, sheafified. -/
 noncomputable def extendScalars :
     SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O₁) ⥤
       SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O₂) :=
   SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf O₁) ⋙ presheafExtendScalars f ⋙
     moduleSheafification O₂
 
-/-- Extension of scalars is left adjoint to restriction of scalars (Stacks 03CZ), so the
-functor defined here is the expected one.
-
-It is built from `DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`, the
-presheaf-level adjunction supplied as data rather than as an inhabitant of a `Nonempty` type.
-That matters for the unit: an adjunction between a fixed pair of functors is not unique as
-data, so nothing can be computed about the unit of one obtained by `Classical.choice`, whereas
-the unit here is `x ↦ 1 ⊗ x` (`…changeOfRingsAdjunction_unit_app_apply`) followed by the unit
-of sheafification. -/
+/-- Extension of scalars is left adjoint to restriction of scalars. -/
 noncomputable def extendScalarsAdjunction :
     extendScalars f ⊣ SheafOfModules.restrictScalars.{w} (ringSheafMap f) :=
   Adjunction.restrictFullyFaithful
@@ -333,10 +252,8 @@ instance : Presheaf.IsLocallySurjective J
     (CategoryTheory.toSheafify J ((presheafExtendScalars f).obj G.val).presheaf)
   infer_instance
 
-/-- Tensoring and then sheafifying does not distinguish the sectionwise extension of scalars
-from its sheafification, because the unit of sheafification is locally bijective and
-`DCAG.isIso_sheafification_map_tensorMapRight` says the second tensor variable does not see
-a local bijection. -/
+/-- The tensor product with the extension of scalars of presheaves of modules and with its
+sheafification have the same sheafification. -/
 noncomputable def tensorRightExtendScalarsIso :
     tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙ moduleSheafification O₂ ≅
       tensorRightOf O₂ ((extendScalars f).obj G).val ⋙ moduleSheafification O₂ := by
@@ -352,11 +269,8 @@ noncomputable def tensorRightExtendScalarsIso :
     (tensorRightNatTrans (O := O₂.obj) (toExtendScalarsVal f G)) (moduleSheafification O₂))
   exact e
 
-/-- Tensoring sheaves of modules on the right with `F` is forgetting to presheaves of modules,
-tensoring on the right with `F.val` and sheafifying with Mathlib's sheafification
-`DCAG.moduleSheafification`: the whiskering of `DCAG.SheafOfModules.Tensor.sheafificationIso`,
-which compares Mathlib's sheafification with the sealed one that
-`DCAG.SheafOfModules.Tensor.sheafTensor` ends with. -/
+/-- The tensor product of sheaves of modules with `F` is the sheafification of the tensor product of
+presheaves of modules with `F`. -/
 noncomputable def sheafTensorFlipObjIso (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip.obj F ≅
@@ -366,17 +280,14 @@ noncomputable def sheafTensorFlipObjIso (O : Sheaf J CommRingCat.{w})
     (Functor.isoWhiskerLeft (tensorRightOf O F.val)
       (DCAG.SheafOfModules.Tensor.sheafificationIso O).symm)
 
-/-- The base-change isomorphism of `baseChangeNatIso`, retyped at the spelling of the
-sheaf-level statements. -/
+/-- The isomorphism `baseChangeNatIso` for the underlying presheaves of sheaves of rings. -/
 noncomputable def baseChangeNatIsoOf :
     tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙
         PresheafOfModules.restrictScalars (ringSheafMap f).hom ≅
       PresheafOfModules.restrictScalars (ringSheafMap f).hom ⋙ tensorRightOf O₁ G.val :=
   baseChangeNatIso f G.val
 
-/-- **The identity `H ⊗_{O₂} (O₂ ⊗_{O₁} G) = H ⊗_{O₁} G` of sheaves of abelian groups.**
-This is the step the source performs "as sheaves of abelian groups for example": the two
-tensor products have the same underlying sheaf of abelian groups, naturally in `H`. -/
+/-- The identity `H ⊗_{O₂} (O₂ ⊗_{O₁} G) = H ⊗_{O₁} G` of sheaves of abelian groups. -/
 noncomputable def tensorBaseChangeSheafIso :
     SheafOfModules.restrictScalars.{w} (ringSheafMap f) ⋙
         (DCAG.SheafOfModules.Tensor.sheafTensor O₁).flip.obj G ⋙
@@ -401,19 +312,16 @@ private theorem preservesFiniteLimits_of_comp_toSheaf {C' : Type u} [Category.{v
     PreservesFiniteLimits F :=
   preservesFiniteLimits_of_reflects_of_preserves F (SheafOfModules.toSheaf R)
 
-/-- **Stacks Project, Tag 05V4.** Extension of scalars along a morphism of sheaves of
-commutative rings takes a flat sheaf of modules to a flat sheaf of modules. -/
+/-- The extension of scalars of a flat sheaf of modules is flat. -/
 @[stacks 05V4]
 theorem isFlat_extendScalars (hG : AlgebraicGeometry.SheafOfModules.IsFlat G) :
     AlgebraicGeometry.SheafOfModules.IsFlat ((extendScalars f).obj G) := by
   refine (exactFunctor_iff _).2 ⟨?_, inferInstance⟩
-  have hVt : SheafOfModules.restrictScalars.{w} (ringSheafMap f) ⋙
-      SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₁) =
-        SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₂) := rfl
   have hV : PreservesFiniteLimits (SheafOfModules.restrictScalars.{w} (ringSheafMap f)) := by
     have h : PreservesFiniteLimits (SheafOfModules.restrictScalars.{w} (ringSheafMap f) ⋙
-        SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₁)) := by
-      rw [hVt]; infer_instance
+        SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₁)) :=
+      inferInstanceAs (PreservesFiniteLimits
+        (SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₂)))
     exact preservesFiniteLimits_of_comp_toSheaf _
   have hT₁ := ((exactFunctor_iff _).1 hG).1
   have h₁ : PreservesFiniteLimits ((DCAG.SheafOfModules.Tensor.sheafTensor O₁).flip.obj G ⋙
@@ -426,8 +334,7 @@ theorem isFlat_extendScalars (hG : AlgebraicGeometry.SheafOfModules.IsFlat G) :
   have h₃ := preservesFiniteLimits_of_natIso (tensorBaseChangeSheafIso f G)
   have h₃' : PreservesFiniteLimits
       ((SheafOfModules.forget (DCAG.SheafOfModules.Tensor.ringSheaf O₂) ⋙
-          tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙
-            moduleSheafification O₂) ⋙
+          tensorRightOf O₂ ((presheafExtendScalars f).obj G.val) ⋙ moduleSheafification O₂) ⋙
         SheafOfModules.toSheaf (DCAG.SheafOfModules.Tensor.ringSheaf O₂)) := h₃
   have h₄ : PreservesFiniteLimits
       ((DCAG.SheafOfModules.Tensor.sheafTensor O₂).flip.obj ((extendScalars f).obj G) ⋙

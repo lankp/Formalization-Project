@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Syntomic/SyntomicAt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+import Mathlib.LinearAlgebra.TensorProduct.Prod
 public import Preliminaries.CommutativeAlgebra.Syntomic.RelativeGlobalCompleteIntersection
 public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
 import Preliminaries.CommutativeAlgebra.Flat.ShortExact
@@ -13,52 +14,19 @@ import Preliminaries.CommutativeAlgebra.Flat.ShortExact
 /-!
 # Syntomic neighbourhoods of a prime
 
-Let `R → S` be a ring map and let `𝔮` be a prime of `S` lying over the prime `𝔭` of `R`. The
-following are equivalent.
-
-1. There is a `g ∈ S`, `g ∉ 𝔮`, such that `R → S_g` is syntomic.
-2. There is a `g ∈ S`, `g ∉ 𝔮`, such that `S_g` is a relative global complete intersection over
-   `R`.
-3. There is a `g ∈ S`, `g ∉ 𝔮`, such that `R → S_g` is of finite presentation, the local ring map
-   `R_𝔭 → S_𝔮` is flat, and `S_𝔮/𝔭S_𝔮` is a complete intersection over `κ(𝔭)`.
+Let `R → S` be a ring map and `𝔮` a prime of `S` over the prime `𝔭` of `R`.
 
 ## Main results
 
-* `Algebra.Syntomic.flat_localization_and_isCompleteIntersection_fiber`: a syntomic algebra is flat
-  with complete intersection fibres at every prime, the local form of (1) ⟹ (3).
-* `Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat`: the local form of
-  (3) ⟹ (2).
-* `Algebra.exists_notMem_syntomic_tfae`: the equivalence of (1), (2) and (3).
-
-## Implementation notes
-
-*(2) ⟹ (1)* is Lemma 00SW, `Algebra.Syntomic.of_isRelativeGlobalCompleteIntersection`.
-
-*(1) ⟹ (3).* The fibre `κ(𝔭) ⊗_R S_g` is a local complete intersection over `κ(𝔭)`, so all its
-local rings are complete intersections (Lemma 00SH), and `κ(𝔭) ⊗_R S_𝔮` is its local ring at the
-prime corresponding to `𝔮` (`Ideal.Fiber.isLocalization_atPrime`).
-
-*(3) ⟹ (2)* uses a presentation `S_g = R[x_1, …, x_n]/I` and the prime `𝔮'` of `R[x_i]` below `𝔮`.
-By Lemma 00SG the kernel of `κ(𝔭)[x_i] → κ(𝔭) ⊗_R S_g` is generated, near `𝔮`, by a regular
-sequence. That local ring is taken to be the closed fibre `R[x_i]_{𝔮'}/𝔭R[x_i]_{𝔮'}`
-(`MvPolynomial.FiberAtPrime`, `Algebra.Generators.isLocalization_fiberAtPrime`), whose elements are
-fractions of polynomials over `R`, so the regular sequence lifts to `f_1, …, f_c ∈ I` up to a unit
-(`MvPolynomial.FiberAtPrime.exists_isRegular_mk`). A Nakayama argument with Lemma 00HL
-(`Algebra.Presentation.exists_notMem_mul_relation_mem`) then shows that `I` and `(f_1, …, f_c)`
-agree after inverting some `h ∉ 𝔮'`, so `S_{gh}` is presented by `n + 1` variables and `c + 1`
-relations (`Algebra.Presentation.localizationAwayCompOfMulMem`); the regular sequence gives
-`dim_𝔮(S/R) = n - c` (`Algebra.Generators.relativeDimensionAt_add_length_eq`, through Lemma 00P2),
-and Lemma 00ST (3) finishes.
-
-*Principal localizations of principal localizations.* The three conditions are stated for
-`Localization.Away g` over `S`, while the arguments produce localizations of `S_g`;
-`Algebra.IsRelativeGlobalCompleteIntersection.exists_notMem_of_localizationAway` and
-`Localization.AtPrime.algEquivMapAway` move between the two.
-
+* `Algebra.Syntomic.flat_localization_and_isCompleteIntersection_fiber`: if `S` is syntomic over
+  `R`, then `S_𝔮` is flat over `R` and `S_𝔮/𝔭S_𝔮` is a complete intersection over `κ(𝔭)`.
+* `Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat`: conversely, `S_g` is then a
+  relative global complete intersection for some `g ∉ 𝔮` if `S` is finitely presented.
+* `Algebra.exists_notMem_syntomic_tfae`: the equivalence of these conditions.
 
 ## References
 
-* [Stacks, Tag 00SY](https://stacks.math.columbia.edu/tag/00SY)
+* [Stacks Project, Tag 00SY](https://stacks.math.columbia.edu/tag/00SY)
 -/
 
 @[expose] public section
@@ -96,9 +64,8 @@ theorem Localization.AtPrime.flat_localRingHom_iff {R S : Type*} [CommRing R] [C
 
 /-! ### The fibre of a localization at a prime -/
 
-/-- **The fibre of `S_𝔮` is the localization of the fibre of `S` at the prime corresponding to
-`𝔮`.** Let `𝔔` be a prime of the fibre `κ(𝔭) ⊗_R A` and let `B` be the localization of `A` at the
-prime `𝔮 = 𝔔 ∩ A`. Then `κ(𝔭) ⊗_R B` is the localization of `κ(𝔭) ⊗_R A` at `𝔔`. -/
+/-- Let `𝔔` be a prime of the fibre `κ(𝔭) ⊗_R A` and let `B` be the localization of `A` at the prime
+`𝔮 = 𝔔 ∩ A`. Then `κ(𝔭) ⊗_R B` is the localization of `κ(𝔭) ⊗_R A` at `𝔔`. -/
 theorem Ideal.Fiber.isLocalization_atPrime {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (p : Ideal R) [p.IsPrime] (Q : Ideal (p.Fiber A)) [Q.IsPrime] (q : Ideal A) [q.IsPrime]
     (hQ : Q.comap (includeRight : A →ₐ[R] p.Fiber A) = q) (B : Type*) [CommRing B]
@@ -147,8 +114,7 @@ theorem IsCompleteIntersection.fiber_congr {R B : Type*} [CommRing R] [CommRing 
 
 /-! ### (1) ⟹ (3) -/
 
-/-- **A syntomic algebra is flat with complete intersection fibres at every prime.** If `R → S` is
-syntomic and `𝔮` is a prime of `S` over `𝔭`, then `S_𝔮` is flat over `R` and
+/-- If `R → S` is syntomic and `𝔮` is a prime of `S` over `𝔭`, then `S_𝔮` is flat over `R` and
 `κ(𝔭) ⊗_R S_𝔮 = S_𝔮/𝔭S_𝔮` is a complete intersection over `κ(𝔭)`. -/
 theorem Algebra.Syntomic.flat_localization_and_isCompleteIntersection_fiber {R S : Type*}
     [CommRing R] [CommRing S] [Algebra R S] [Algebra.Syntomic R S] (q : Ideal S) [q.IsPrime] :
@@ -187,10 +153,9 @@ namespace MvPolynomial.FiberAtPrime
 
 variable {R₀ : Type*} [CommRing R₀] {ι : Type*} (Q : Ideal (MvPolynomial ι R₀)) [Q.IsPrime]
 
-/-- **Lifting a regular sequence from the closed fibre.** Let `g_1, …, g_m ∈ R₀[x_i]` and let `rs`
-be a regular sequence in `F = R₀[x_i]_Q/p₀R₀[x_i]_Q` generating the ideal generated by the images
-of the `g_i`. Then, up to one unit of `F`, `rs` is the image of a sequence of elements of the ideal
-`(g_1, …, g_m)`. -/
+/-- Let `g_1, …, g_m ∈ R₀[x_i]` and let `rs` be a regular sequence in `F = R₀[x_i]_Q/p₀R₀[x_i]_Q`
+that generates the ideal generated by the images of the `g_i`. Up to one unit of `F`, `rs` is the
+image of a sequence in the ideal `(g_1, …, g_m)`. -/
 theorem exists_isRegular_mk {m : ℕ} (g : Fin m → MvPolynomial ι R₀) {rs : List (FiberAtPrime Q)}
     (hrs : RingTheory.Sequence.IsRegular (FiberAtPrime Q) rs)
     (hspan : Ideal.ofList rs = Ideal.span (Set.range (mk Q ∘ g))) :
@@ -212,12 +177,10 @@ theorem exists_isRegular_mk {m : ℕ} (g : Fin m → MvPolynomial ι R₀) {rs :
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [map_mul, ← mul_assoc, Function.comp_apply]
     congr 1
-    rw [mk, RingHom.comp_apply, ha, Algebra.smul_def, map_mul, hc']
-    rfl
+    simp only [mk, RingHom.comp_apply, ha, Algebra.smul_def, map_mul, hc']
   have hlist : List.ofFn (mk Q ∘ fun j ↦ ∑ i, a (j, i) * g i) = rs.map (mk Q s * ·) := by
     refine List.ext_getElem (by simp) fun j h₁ h₂ ↦ ?_
-    rw [List.getElem_ofFn, List.getElem_map, Function.comp_apply, hmk]
-    rfl
+    simp [List.getElem_ofFn, List.getElem_map, Function.comp_apply, hmk]
   refine ⟨fun j ↦ ∑ i, a (j, i) * g i, fun j ↦ Ideal.sum_mem _ fun i _ ↦
     Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨i, rfl⟩), ?_, ?_⟩
   · rw [hlist]
@@ -233,9 +196,9 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] {ι : Type*}
   (Q : Ideal (((q.comap (algebraMap P.Ring S)).under R).Fiber S)) [Q.IsPrime]
 
 omit [Q.IsPrime] in
-/-- For a presentation `S = R[x_i]/I`, a prime `𝔮` of `S` with corresponding prime `𝔮'` of
-`R[x_i]`, `𝔭 = 𝔮' ∩ R`, and the prime `𝔔` of `κ(𝔭) ⊗_R S` corresponding to `𝔮`, the prime of
-`κ(𝔭)[x_i]` below the maximal ideal of the closed fibre of `R[x_i]_{𝔮'}` is the prime below `𝔔`. -/
+/-- Let `S = R[x_i]/I`, let `𝔮'` be the prime of `R[x_i]` that corresponds to a prime `𝔮` of `S`,
+let `𝔭 = 𝔮' ∩ R` and let `𝔔` be the prime of `κ(𝔭) ⊗_R S` that corresponds to `𝔮`. Then `𝔔` and the
+maximal ideal of the closed fibre of `R[x_i]_{𝔮'}` contract to the same prime of `κ(𝔭)[x_i]`. -/
 theorem basePrime_eq_comap
     (hQ : Q.comap (includeRight : S →ₐ[R] ((q.comap (algebraMap P.Ring S)).under R).Fiber S) = q) :
     MvPolynomial.FiberAtPrime.basePrime (q.comap (algebraMap P.Ring S)) =
@@ -257,8 +220,8 @@ theorem basePrime_eq_comap
     algebraMap_baseChange_map, ← Ideal.mem_comap, hQ]
   rfl
 
-/-- The closed fibre of `R[x_i]_{𝔮'}` is the localization of `κ(𝔭)[x_i]` at the prime below the
-prime `𝔔` of `κ(𝔭) ⊗_R S` corresponding to `𝔮`. -/
+/-- The closed fibre of `R[x_i]_{𝔮'}` is the localization of `κ(𝔭)[x_i]` at the contraction of the
+prime of `κ(𝔭) ⊗_R S` that corresponds to `𝔮`. -/
 theorem isLocalization_fiberAtPrime
     (hQ : Q.comap (includeRight : S →ₐ[R] ((q.comap (algebraMap P.Ring S)).under R).Fiber S) = q) :
     letI := MvPolynomial.FiberAtPrime.algebra (q.comap (algebraMap P.Ring S))
@@ -281,11 +244,53 @@ end Algebra.Generators
 
 /-! ### Nakayama: the lifted relations generate the kernel near `𝔮` -/
 
-/-- **Near `𝔮` the kernel is generated by relations lifting generators of its fibre.** Let
-`S = R[x_i]/I` be finitely presented, let `𝔮` be a prime of `S` with `S_𝔮` flat over `R`, with
-corresponding prime `𝔮'` of `R[x_i]`, and let `f_1, …, f_c ∈ I` be such that the images of the
-relations of the presentation lie in the ideal generated by the images of the `f_j` in the closed
-fibre `R[x_i]_{𝔮'}/𝔭R[x_i]_{𝔮'}`. Then there is a `g ∉ 𝔮'` with `g I ⊆ (f_1, …, f_c)`. -/
+/-- Let `S = R[x_i]/I` be finitely presented, `𝔮` a prime of `S` with `S_𝔮` flat over `R` and `𝔮'`
+the corresponding prime of `R[x_i]`. If `f_1, …, f_c ∈ I` generate the image of `I` in
+`R[x_i]_{𝔮'}/𝔭R[x_i]_{𝔮'}`, then they generate `I R[x_i]_{𝔮'}`. -/
+private theorem Algebra.Presentation.map_ker_le_map_span {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] {ι σ : Type*} [Finite σ] (P : Algebra.Presentation R S ι σ)
+    (q : Ideal S) [q.IsPrime] [Module.Flat R (Localization.AtPrime q)] {c : ℕ}
+    (f : Fin c → P.Ring) (hf : ∀ j, f j ∈ P.ker)
+    (hgen : Ideal.span (Set.range
+        (MvPolynomial.FiberAtPrime.mk (q.comap (algebraMap P.Ring S)) ∘ P.relation)) ≤
+      Ideal.span (Set.range (MvPolynomial.FiberAtPrime.mk (q.comap (algebraMap P.Ring S)) ∘ f))) :
+    P.ker.map (algebraMap P.Ring (Localization.AtPrime (q.comap (algebraMap P.Ring S)))) ≤
+      (Ideal.span (Set.range f)).map
+        (algebraMap P.Ring (Localization.AtPrime (q.comap (algebraMap P.Ring S)))) := by
+  set Q' := q.comap (algebraMap P.Ring S)
+  set I := P.ker.map (algebraMap P.Ring (Localization.AtPrime Q'))
+  set F := (Ideal.span (Set.range f)).map (algebraMap P.Ring (Localization.AtPrime Q'))
+  set pA := (Q'.under R).map (algebraMap R (Localization.AtPrime Q'))
+  have : Module.Flat R (Localization.AtPrime Q' ⧸ I) :=
+    Module.Flat.of_linearEquiv (P.localizationAtPrimeAlgEquiv q).symm.toLinearEquiv
+  have hFI : F ≤ I := Ideal.map_mono (Ideal.span_le.2 (by rintro _ ⟨j, rfl⟩; exact hf j))
+  have hmap : ∀ s : Set P.Ring, ((Ideal.span s).map
+      (algebraMap P.Ring (Localization.AtPrime Q'))).map (Ideal.Quotient.mk pA) =
+        Ideal.span (MvPolynomial.FiberAtPrime.mk Q' '' s) := fun s ↦
+    (Ideal.map_map _ _).trans (Ideal.map_span _ _)
+  have hI : I = (Ideal.span (Set.range P.relation)).map
+      (algebraMap P.Ring (Localization.AtPrime Q')) := by
+    rw [P.span_range_relation_eq_ker]
+  have ha : I ≤ F ⊔ pA := by
+    have h : I.map (Ideal.Quotient.mk pA) ≤ F.map (Ideal.Quotient.mk pA) := by
+      rwa [hI, hmap, hmap, ← Set.range_comp, ← Set.range_comp]
+    rw [← Ideal.mk_ker (I := pA), ← Ideal.comap_map_of_surjective' _ Ideal.Quotient.mk_surjective]
+    exact Ideal.map_le_iff_le_comap.mp h
+  have hc : I ≤ F ⊔ IsLocalRing.maximalIdeal (Localization.AtPrime Q') • I := by
+    intro x hx
+    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (ha hx)
+    have hzI : z ∈ I := by simpa using I.sub_mem hx (hFI hy)
+    exact Submodule.add_mem_sup hy (Ideal.mul_mono_left
+      (MvPolynomial.FiberAtPrime.map_le_maximalIdeal Q')
+        (Ideal.map_inf_le_map_mul_of_flat (Q'.under R) I ⟨hz, hzI⟩))
+  have hfg : I.FG := hI ▸ Ideal.FG.map (Submodule.fg_span (Set.finite_range _)) _
+  have hjac : IsLocalRing.maximalIdeal (Localization.AtPrime Q') ≤ (⊥ : Ideal _).jacobson :=
+    (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
+  exact Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hc
+
+/-- Let `S = R[x_i]/I` be finitely presented, `𝔮` a prime of `S` with `S_𝔮` flat over `R` and `𝔮'`
+the corresponding prime of `R[x_i]`. Let `f_1, …, f_c ∈ I` generate the image of `I` in
+`R[x_i]_{𝔮'}/𝔭R[x_i]_{𝔮'}`. Then `g I ⊆ (f_1, …, f_c)` for some `g ∉ 𝔮'`. -/
 theorem Algebra.Presentation.exists_notMem_mul_relation_mem {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] {ι σ : Type*} [Finite σ] (P : Algebra.Presentation R S ι σ)
     (q : Ideal S) [q.IsPrime] [Module.Flat R (Localization.AtPrime q)] {c : ℕ}
@@ -297,46 +302,8 @@ theorem Algebra.Presentation.exists_notMem_mul_relation_mem {R S : Type*} [CommR
   classical
   have := Fintype.ofFinite σ
   set Q' := q.comap (algebraMap P.Ring S)
-  set I := P.ker.map (algebraMap P.Ring (Localization.AtPrime Q'))
-  set F := (Ideal.span (Set.range f)).map (algebraMap P.Ring (Localization.AtPrime Q'))
-  set pA := (Q'.under R).map (algebraMap R (Localization.AtPrime Q'))
-  have : Module.Flat R (Localization.AtPrime Q' ⧸ I) :=
-    Module.Flat.of_linearEquiv (P.localizationAtPrimeAlgEquiv q).symm.toLinearEquiv
-  have hFI : F ≤ I := Ideal.map_mono (Ideal.span_le.2 (by rintro _ ⟨j, rfl⟩; exact hf j))
-  have hmap : ∀ s : Set P.Ring, ((Ideal.span s).map
-      (algebraMap P.Ring (Localization.AtPrime Q'))).map (Ideal.Quotient.mk pA) =
-        Ideal.span (MvPolynomial.FiberAtPrime.mk Q' '' s) := fun s ↦ by
-    rw [Ideal.map_map, Ideal.map_span]
-    rfl
-  have hI : I = (Ideal.span (Set.range P.relation)).map
-      (algebraMap P.Ring (Localization.AtPrime Q')) := by
-    rw [P.span_range_relation_eq_ker]
-  have ha : I ≤ F ⊔ pA := by
-    intro x hx
-    have hx' : Ideal.Quotient.mk pA x ∈ F.map (Ideal.Quotient.mk pA) := by
-      have h1 := Ideal.mem_map_of_mem (Ideal.Quotient.mk pA) (hI ▸ hx : x ∈ _)
-      rw [hmap, ← Set.range_comp] at h1
-      rw [hmap, ← Set.range_comp]
-      exact hgen h1
-    obtain ⟨y, hy, hyx⟩ := (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).1 hx'
-    rw [show x = y + (x - y) by ring]
-    exact Submodule.add_mem_sup hy (Ideal.Quotient.eq.1 hyx.symm)
-  have hb := Ideal.map_inf_le_map_mul_of_flat (Q'.under R) I
-  have hmax : pA ≤ IsLocalRing.maximalIdeal (Localization.AtPrime Q') :=
-    MvPolynomial.FiberAtPrime.map_le_maximalIdeal Q'
-  have hc : I ≤ F ⊔ IsLocalRing.maximalIdeal (Localization.AtPrime Q') • I := by
-    intro x hx
-    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (ha hx)
-    have hzI : z ∈ I := by simpa using I.sub_mem hx (hFI hy)
-    exact Submodule.add_mem_sup hy (Ideal.mul_mono_left hmax (hb ⟨hz, hzI⟩))
-  have hfg : I.FG := by
-    rw [hI]
-    exact Ideal.FG.map (Submodule.fg_span (Set.finite_range _)) _
-  have hjac : IsLocalRing.maximalIdeal (Localization.AtPrime Q') ≤ (⊥ : Ideal _).jacobson :=
-    (IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top).ge
-  have hIF : I ≤ F := Submodule.le_of_le_smul_of_le_jacobson_bot hfg hjac hc
   choose t ht htf using fun i ↦ Localization.AtPrime.exists_notMem_mul_mem_of_algebraMap_mem Q'
-    (hIF (Ideal.mem_map_of_mem _ (P.relation_mem_ker i)))
+    (P.map_ker_le_map_span q f hf hgen <| Ideal.mem_map_of_mem _ (P.relation_mem_ker i))
   refine ⟨∏ i, t i, fun h ↦ ?_, fun i ↦ ?_⟩
   · obtain ⟨i, -, hi⟩ := (Ideal.IsPrime.prod_mem_iff (p := Q') (s := Finset.univ)).1 h
     exact ht i hi
@@ -345,24 +312,9 @@ theorem Algebra.Presentation.exists_notMem_mul_relation_mem {R S : Type*} [CommR
 
 /-! ### The relative dimension at `𝔮` -/
 
-/-- If `L + (d + c) = n + d` in `WithBot ℕ∞` for natural numbers `d`, `c`, `n`, then
-`L + c = n`. -/
-private theorem add_eq_of_add_add_eq {L : WithBot ℕ∞} {d c n : ℕ}
-    (h : L + ((d : WithBot ℕ∞) + (c : WithBot ℕ∞)) = (n : WithBot ℕ∞) + (d : WithBot ℕ∞)) :
-    L + (c : WithBot ℕ∞) = (n : WithBot ℕ∞) := by
-  have key : L + ((d + c : ℕ) : WithBot ℕ∞) = ((n + d : ℕ) : WithBot ℕ∞) := by
-    push_cast
-    exact h
-  obtain ⟨hle, hL⟩ := WithBot.le_and_eq_tsub_of_add_natCast_eq key
-  rw [hL]
-  norm_cast
-  omega
-
-/-- **The relative dimension at `𝔮` from a regular sequence in the fibre.** Let `S = R[x_i]/I`
-with `n` variables, let `𝔮` be a prime of `S` with corresponding prime `𝔮'` of `R[x_i]`,
-`𝔭 = 𝔮' ∩ R`, and let `𝔔` be the corresponding prime of the fibre `κ(𝔭) ⊗_R S`. If the kernel of
-`κ(𝔭)[x_i] → κ(𝔭) ⊗_R S` is generated, in a localization `A` at the prime below `𝔔`, by a regular
-sequence of length `c`, then `dim_𝔮(S/R) + c = n`. -/
+/-- Let `S = R[x_i]/I` with `n` variables, `𝔮` a prime of `S` over `𝔭` and `𝔔` the corresponding
+prime of `κ(𝔭) ⊗_R S`. If the kernel of `κ(𝔭)[x_i] → κ(𝔭) ⊗_R S` is generated, in the localization
+at the contraction of `𝔔`, by a regular sequence of length `c`, then `dim_𝔮(S/R) + c = n`. -/
 theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] {ι : Type*} [Finite ι] (P : Algebra.Generators R S ι)
     (q : Ideal S) [q.IsPrime] (Q : Ideal (((q.comap (algebraMap P.Ring S)).under R).Fiber S))
@@ -408,11 +360,9 @@ theorem Algebra.Generators.relativeDimensionAt_add_length_eq {R S : Type*} [Comm
     exact hfin rfl
   obtain ⟨d, hd⟩ := ENat.ne_top_iff_exists.mp hQfin
   rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt q _ hp Q hQ]
-  refine add_eq_of_add_add_eq (d := d) ?_
-  have h1 : ((d : ℕ) : WithBot ℕ∞) = (Q.height : WithBot ℕ∞) := by
-    rw [← hd]
-    norm_cast
-  rw [h1, hreg]
+  refine (ENat.WithBot.add_natCast_cancel (c := d)).mp ?_
+  have h1 : ((d : ℕ) : WithBot ℕ∞) = (Q.height : WithBot ℕ∞) := congrArg _ hd
+  rw [add_assoc, add_comm (rs.length : WithBot ℕ∞), h1, hreg]
   exact h00P2
 
 /-! ### Principal neighbourhoods of principal neighbourhoods -/
@@ -449,18 +399,36 @@ private theorem comap_map_away_of_notMem {S : Type*} [CommRing S] (q : Ideal S) 
   IsLocalization.under_map_of_isPrime_disjoint (Submonoid.powers g) _ ‹_›
     ((Ideal.disjoint_powers_iff_notMem_of_isPrime g).mpr hg)
 
+/-- The relations of `S = R[x_i]/I` generate the image of the kernel of `κ(𝔭)[x_i] → κ(𝔭) ⊗_R S` in
+the local ring of the fibre of `R[x_i]` at a prime `𝔮'` over `𝔭`. -/
+private theorem Algebra.Presentation.map_ker_baseChange_fiberAtPrime {R S : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] {ι σ : Type*} (P : Algebra.Presentation R S ι σ)
+    (Q : Ideal P.Ring) [Q.IsPrime] :
+    letI := MvPolynomial.FiberAtPrime.algebra Q
+    (P.baseChange (Q.under R).ResidueField).ker.map
+      (algebraMap (P.baseChange (Q.under R).ResidueField).Ring (MvPolynomial.FiberAtPrime Q)) =
+      Ideal.span (Set.range (MvPolynomial.FiberAtPrime.mk Q ∘ P.relation)) := by
+  let := MvPolynomial.FiberAtPrime.algebra Q
+  rw [← (P.baseChange _).span_range_relation_eq_ker, Ideal.map_span, ← Set.range_comp]
+  congr 2
+  funext i
+  rw [Function.comp_apply, Function.comp_apply, Algebra.Presentation.baseChange_relation,
+    RingHom.algebraMap_toAlgebra]
+  exact MvPolynomial.FiberAtPrime.ofResidueField_residueMap _ _
 
-/-- **Flat with a complete intersection fibre at `𝔮` gives a relative global complete intersection
-near `𝔮`.** Let `R → S` be of finite presentation and let `𝔮` be a prime of `S` over `𝔭` such that
-`S_𝔮` is flat over `R` and `κ(𝔭) ⊗_R S_𝔮` is a complete intersection over `κ(𝔭)`. Then `S_g` is a
-relative global complete intersection over `R` for some `g ∉ 𝔮`. -/
-theorem Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat {R S : Type*}
-    [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S] (q : Ideal S)
-    [q.IsPrime] [Module.Flat R (Localization.AtPrime q)]
+/-- Let `S = R[x₁, …, x_n]/(g₁, …, g_m)` and let `𝔮` be a prime of `S` over `𝔭` such that `S_𝔮` is
+flat over `R` and `κ(𝔭) ⊗_R S_𝔮` is a complete intersection over `κ(𝔭)`. Then there are relations
+`f₁, …, f_c` with `dim_𝔮(S/R) + c = n` and a polynomial `G` outside `𝔮` with `G gᵢ ∈ (f₁, …, f_c)`.
+-/
+private theorem Algebra.Presentation.exists_relations_and_relativeDimensionAt_add_eq
+    {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S] {n m : ℕ}
+    (P : Algebra.Presentation R S (Fin n) (Fin m)) (q : Ideal S) [q.IsPrime]
+    [Module.Flat R (Localization.AtPrime q)]
     (hci : IsCompleteIntersection (q.under R).ResidueField
       ((q.under R).Fiber (Localization.AtPrime q))) :
-    ∃ g ∉ q, Algebra.IsRelativeGlobalCompleteIntersection R (Localization.Away g) := by
-  obtain ⟨n, m, ⟨P⟩⟩ := Algebra.Presentation.exists_presentation_fin R S
+    ∃ (c : ℕ) (f : Fin c → P.Ring) (G : P.Ring), (∀ j, f j ∈ P.ker) ∧ algebraMap P.Ring S G ∉ q ∧
+      (∀ i, G * P.relation i ∈ Ideal.span (Set.range f)) ∧
+      Algebra.relativeDimensionAt R q + (c : WithBot ℕ∞) = (n : WithBot ℕ∞) := by
   have hp : q.under R = (q.comap (algebraMap P.Ring S)).under R :=
     (Ideal.under_under (B := P.Ring) q).symm
   obtain ⟨Q, hQp, hQ⟩ := Ideal.Fiber.exists_comap_includeRight_eq q _ hp
@@ -487,17 +455,7 @@ theorem Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat {R S 
   obtain ⟨rs, hrs, hrsker⟩ := h00SG.1 hci' (Fin n)
     (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).toGenerators
     (MvPolynomial.FiberAtPrime (q.comap (algebraMap P.Ring S)))
-  have hkerspan : (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).ker.map
-      (algebraMap (P.baseChange ((q.comap (algebraMap P.Ring S)).under R).ResidueField).Ring
-        (MvPolynomial.FiberAtPrime (q.comap (algebraMap P.Ring S)))) =
-      Ideal.span (Set.range
-        (MvPolynomial.FiberAtPrime.mk (q.comap (algebraMap P.Ring S)) ∘ P.relation)) := by
-    rw [← (P.baseChange _).span_range_relation_eq_ker, Ideal.map_span, ← Set.range_comp]
-    congr 2
-    funext i
-    rw [Function.comp_apply, Function.comp_apply, Algebra.Presentation.baseChange_relation,
-      RingHom.algebraMap_toAlgebra]
-    exact MvPolynomial.FiberAtPrime.ofResidueField_residueMap _ _
+  have hkerspan := P.map_ker_baseChange_fiberAtPrime (q.comap (algebraMap P.Ring S))
   obtain ⟨f, hf, hfreg, hfspan⟩ :=
     MvPolynomial.FiberAtPrime.exists_isRegular_mk _ P.relation hrs (hrsker.trans hkerspan)
   have hfker : ∀ j, f j ∈ P.ker := fun j ↦ P.span_range_relation_eq_ker ▸ hf j
@@ -510,21 +468,30 @@ theorem Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat {R S 
     P.toGenerators.isLocalization_fiberAtPrime q Q hQ
   have hdim := P.toGenerators.relativeDimensionAt_add_length_eq q Q hQ _ hfreg
     (hfspan.trans hkerspan.symm)
-  rw [List.length_ofFn] at hdim
-  have hGq : algebraMap P.Ring S G ∉ q := hG
+  refine ⟨rs.length, f, G, hfker, hG, hGf, ?_⟩
+  simpa using hdim
+
+/-- Let `R → S` be of finite presentation and let `𝔮` be a prime of `S` over `𝔭` such that `S_𝔮` is
+flat over `R` and `κ(𝔭) ⊗_R S_𝔮` is a complete intersection over `κ(𝔭)`. Then `S_g` is a relative
+global complete intersection over `R` for some `g ∉ 𝔮`. -/
+theorem Algebra.exists_notMem_isRelativeGlobalCompleteIntersection_of_flat {R S : Type*}
+    [CommRing R] [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S] (q : Ideal S)
+    [q.IsPrime] [Module.Flat R (Localization.AtPrime q)]
+    (hci : IsCompleteIntersection (q.under R).ResidueField
+      ((q.under R).Fiber (Localization.AtPrime q))) :
+    ∃ g ∉ q, Algebra.IsRelativeGlobalCompleteIntersection R (Localization.Away g) := by
+  obtain ⟨n, m, ⟨P⟩⟩ := Algebra.Presentation.exists_presentation_fin R S
+  obtain ⟨c, f, G, hfker, hGq, hGf, hdim⟩ :=
+    P.exists_relations_and_relativeDimensionAt_add_eq q hci
   have := isPrime_map_away_of_notMem q hGq
   have hcomap := comap_map_away_of_notMem q hGq
   have hdimG : Algebra.relativeDimensionAt R
       (q.map (algebraMap S (Localization.Away (algebraMap P.Ring S G)))) +
-        ((Nat.card (Unit ⊕ Fin rs.length) : ℕ) : WithBot ℕ∞) =
+        ((Nat.card (Unit ⊕ Fin c) : ℕ) : WithBot ℕ∞) =
       ((Nat.card (Unit ⊕ Fin n) : ℕ) : WithBot ℕ∞) := by
     rw [← Algebra.relativeDimensionAt_comap_eq (algebraMap P.Ring S G),
       Algebra.relativeDimensionAt_congr hcomap]
-    have hc : ∀ k, Nat.card (Unit ⊕ Fin k) = 1 + k := fun k ↦ by simp
-    rw [hc, hc]
-    rw [Nat.card_eq_fintype_card, Fintype.card_fin] at hdim
-    push_cast
-    rw [add_left_comm, hdim, add_comm]
+    simp [← hdim, add_left_comm]
   obtain ⟨h, hh, hrgci⟩ := (P.localizationAwayCompOfMulMem G
     (Localization.Away (algebraMap P.Ring S G)) f hfker
     hGf).exists_notMem_isRelativeGlobalCompleteIntersection _ hdimG
@@ -552,18 +519,14 @@ noncomputable def Localization.AtPrime.algEquivMapAway {R S : Type*} [CommRing R
       (Localization.AtPrime (q.map (algebraMap S (Localization.Away g)))) := hsub ▸ this
   (IsLocalization.algEquiv q.primeCompl (Localization.AtPrime q) _).restrictScalars R
 
-/-- Let `R → S` be a ring map and let `𝔮` be a prime of `S` lying over the prime `𝔭` of `R`. The
+/-- **Stacks 00SY.** Let `R → S` be a ring map and `𝔮` a prime of `S` over the prime `𝔭` of `R`. The
 following are equivalent:
 
-1. there is a `g ∈ S`, `g ∉ 𝔮`, such that `R → S_g` is syntomic;
-2. there is a `g ∈ S`, `g ∉ 𝔮`, such that `S_g` is a relative global complete intersection over
-   `R`;
-3. there is a `g ∈ S`, `g ∉ 𝔮`, such that `R → S_g` is of finite presentation, the local ring map
-   `R_𝔭 → S_𝔮` is flat, and `S_𝔮/𝔭S_𝔮` is a complete intersection over `κ(𝔭)`. -/
-@[stacks 00SY "The principal localization `S_g` is `Localization.Away g`, the local ring map
-`R_𝔭 → S_𝔮` is `Localization.localRingHom` for the lying-over relation, and `S_𝔮/𝔭S_𝔮` is the
-fibre `𝔭.Fiber S_𝔮 = κ(𝔭) ⊗_R S_𝔮`, canonically a `κ(𝔭)`-algebra, which is `S_𝔮/𝔭S_𝔮` because
-`S_𝔮` is an `R_𝔭`-algebra."]
+1. `R → S_g` is syntomic for some `g ∉ 𝔮`;
+2. `S_g` is a relative global complete intersection over `R` for some `g ∉ 𝔮`;
+3. `R → S_g` is of finite presentation for some `g ∉ 𝔮`, `R_𝔭 → S_𝔮` is flat, and `S_𝔮/𝔭S_𝔮` is a
+   complete intersection over `κ(𝔭)`. -/
+@[stacks 00SY]
 theorem Algebra.exists_notMem_syntomic_tfae {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] (p : Ideal R) [p.IsPrime] (q : Ideal S) [q.IsPrime] [q.LiesOver p] :
     List.TFAE
@@ -611,5 +574,3 @@ theorem Algebra.exists_notMem_syntomic_tfae {R S : Type*} [CommRing R] [CommRing
       (IsCompleteIntersection.fiber_congr (hunder g hg).symm (hci.of_algEquiv (hfib g hg)))
     exact Algebra.IsRelativeGlobalCompleteIntersection.exists_notMem_of_localizationAway q hg hf
   tfae_finish
-
-end

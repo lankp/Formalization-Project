@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineDifferentialsIso/Surjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,81 +10,25 @@ public import SchemeTheory.ConstructionsOfSchemes.FromSpecImageTop
 public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Kaehler
 
 /-!
-# Stacks 01UT: the sections of the relative differentials on an affine open
+# Relative differentials over an affine open
 
-Let `f : X ⟶ S` be a morphism of schemes, let `V` be an affine open of `S` and let
-`U ≤ f ⁻¹ᵁ V` be an affine open of `X`. This file proves that the canonical comparison map
-`AffineDifferentials.kaehlerToSections` from the Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)`
-to the sections of `Ω_{X/S}` on `U` is an isomorphism, and hence Stacks 01UT.
+Let `f : X ⟶ S` be a morphism of schemes and `U` and `V` affine opens of `X` and `S` with `f(U) ⊆
+V`. The sections of `Ω_{X/S}` over `U` are the Kähler differentials of `Γ(X, U)` over `Γ(S, V)`.
 
 ## Main definitions
 
-* `specDifferentials` is the restriction of `Ω_{X/S}` to `Spec Γ(X, U)` along
-  `IsAffineOpen.fromSpec`, and `specDerivation` is the universal relative derivation of `f`
-  read on the opens of that spectrum.
-* `specTopDerivation` is that derivation on the whole spectrum, as a ring-theoretic derivation
-  of `Γ(X, U)` relative to `Γ(S, V)`.
-* `fromTilde` is the morphism from the quasi-coherent sheaf attached to the Kähler
-  differentials back to `specDifferentials`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.specDifferentials`: the restriction of `Ω_{X/S}` to
+  `Spec Γ(X, U)`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.specDerivation`: its universal derivation.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.fromTilde`: the morphism to it from the
+  quasi-coherent module of the Kähler differentials.
 
 ## Main results
 
-* `map_injective`: a restriction map of a sheaf of modules between two opens each contained
-  in the other is injective.
-* `spec_hom_ext`: a morphism out of `specDifferentials` is determined by its effect on
-  `specDerivation`.
-* `spec_hom_ext_top`: it is determined by its effect on the whole spectrum alone.
-* `isIso_kaehlerToSections`: the comparison map is an isomorphism.
-* `existsUnique_affineDifferentialsIso`: **Stacks 01UT**, in the form the tag asserts.
-
-## Implementation notes
-
-The route is not the localization argument that the companion file's "what is not done" first
-proposed, and not quasi-coherence of `Ω_{X/S}` either. Both are avoided by the following
-observation, which makes the uniqueness half of Stacks 01UO do all the work.
-
-Write `k` for `IsAffineOpen.fromSpec`, `M` for the restriction of `Ω_{X/S}` along `k` and `T`
-for the quasi-coherent sheaf on `Spec Γ(X, U)` attached to the Kähler differentials. The
-morphism `ψ : Ω_{X/S} ⟶ k_* T` of the companion file transposes, across the adjunction between
-restriction and pushforward, to `ψ' : M ⟶ T`. A morphism out of `M` is determined by its effect
-on the universal relative derivation — that is the universal property of `Ω_{X/S}` read through
-the adjunction, `spec_hom_ext` — and the derivation it induces on the opens of `Spec Γ(X, U)`
-is a Leibniz, restriction-compatible family on an affine scheme, so by
-`DifferentialsAffine.eq_of_eq_on_affineOpen` it is determined by its value on `⊤` alone. That
-is `spec_hom_ext_top`, and it means two morphisms out of `M` agree as soon as they agree on
-global sections. Since the adjunction between the quasi-coherent sheaf construction and global
-sections produces a morphism `fromTilde : T ⟶ M` from the universal relative derivation on `⊤`,
-and since `ψ'` carries that derivation to the seed, the composite `ψ' ≫ fromTilde` and the
-identity of `M` agree on global sections, hence are equal. Transposing back gives
-`ψ ≫ k_* fromTilde = unit`, whose component on `U` is a restriction map between two spellings
-of `U`, so injective; therefore `ψ` is injective on sections over `U`, therefore the retraction
-of the companion file is injective, and a split monomorphism with injective retraction is an
-isomorphism.
-
-The element of `Γ(Spec Γ(X, U), ⊤)` that detects everything is produced by `fromSpec_appLE_top`:
-the comorphism of `k` on `U`, restricted to the whole spectrum, is the inverse of the
-global-sections comparison. That single identity is what lets the derivation on `⊤` be compared
-with the universal relative derivation of a section over `U`, in `specDerivation_top`, and it
-is where `IsAffineOpen.fromSpec_app_self` and `IsAffineOpen.fromSpec_preimage_self` are used.
-
-Everything is in a single universe: the schemes are in `Scheme.{u}`, the coordinate ring is in
-`CommRingCat.{u}` and the Kähler differentials in `ModuleCat.{u}`, so no universe side
-condition arises.
-
-Four transparency points. First, the two opens that have to be identified —
-the preimage of `U` with `⊤`, and the image of that preimage with `U` — are compared by
-`map_injective` rather than by rewriting an opens equality: both inequalities hold, so the
-restriction map has a two-sided inverse built from `Functor.map_comp` and proof irrelevance in
-the poset of opens, and no `eqToHom` enters a section type. Second, the chain identifying `ψ'`
-on the whole spectrum with the seed is written as six named equalities composed with `Eq.trans`
-rather than as a `calc` or a `rw` chain: in `calc` the restriction map of a sheaf of modules
-elaborates with its scalars unresolved and the step is rejected for want of a transitivity
-instance, and `rw` does not see the naturality pattern because `TopCat.Sheaf` and
-`Scheme.Modules` are definitions. Third, after rewriting with `Functor.map_id` the identity
-morphism carries the ambient spelling of its object, so `Category.comp_id` has to be applied as
-a term; and `Functor.map_id` itself has to be written out with its namespace, since the bare
-name resolves to the monad law. Fourth, the inverse of the global-sections comparison is
-cancelled by `IsIso.inv_hom_id` as a term rather than by rewriting, since `inv` does not unfold.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.isIso_kaehlerToSections`: the canonical map from
+  the Kähler differentials to the sections of `Ω_{X/S}` is an isomorphism.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.existsUnique_affineDifferentialsIso`: there is
+  exactly one isomorphism compatible with the universal derivations.
 
 ## References
 
@@ -103,8 +47,7 @@ namespace DCAG.AlgebraicGeometry.AffineDifferentialsIso
 
 /-! ### Restriction between two spellings of one open -/
 
-/-- A restriction map of a sheaf of modules between two opens each contained in the other is
-injective. -/
+/-- Restriction of sections between two opens each contained in the other is injective. -/
 theorem map_injective {Z : Scheme.{u}} (P : Z.Modules) {W W' : Z.Opens}
     (i : W' ⟶ W) (j : W ⟶ W') : Function.Injective (P.presheaf.map i.op) := by
   have h : ∀ z : Γ(P, W), P.presheaf.map j.op (P.presheaf.map i.op z) = z := by
@@ -120,11 +63,11 @@ section Spec
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U)
 
-/-- The restriction to `Spec Γ(X, U)` of the sheaf of relative differentials of `f`. -/
+/-- The restriction of `Ω_{X/S}` to `Spec Γ(X, U)`. -/
 noncomputable abbrev specDifferentials : (Spec Γ(X, U)).Modules :=
   Scheme.Modules.restrict (Scheme.Hom.relativeDifferentials f) hU.fromSpec
 
-/-- The universal relative derivation of `f`, read on the opens of `Spec Γ(X, U)`. -/
+/-- The universal derivation of `f` on the sections over an open of `Spec Γ(X, U)`. -/
 noncomputable def specDerivation (W : (Spec Γ(X, U)).Opens) :
     Γ(Spec Γ(X, U), W) →+ Γ(specDifferentials f hU, W) :=
   AddMonoidHom.mk'
@@ -133,7 +76,7 @@ noncomputable def specDerivation (W : (Spec Γ(X, U)).Opens) :
     (fun z z' => (congrArg (fun y => (Scheme.Hom.universalRelativeDerivation f).d y)
       (map_add (hU.fromSpec.appIso W).inv.hom z z')).trans (map_add _ _ _))
 
-/-- The derivation on the spectrum satisfies the Leibniz rule. -/
+/-- The Leibniz rule for `specDerivation`. -/
 theorem specDerivation_mul (W : (Spec Γ(X, U)).Opens) (z z' : Γ(Spec Γ(X, U), W)) :
     specDerivation f hU W (z * z') =
       z • specDerivation f hU W z' + z' • specDerivation f hU W z :=
@@ -141,7 +84,7 @@ theorem specDerivation_mul (W : (Spec Γ(X, U)).Opens) (z z' : Γ(Spec Γ(X, U),
       (map_mul (hU.fromSpec.appIso W).inv.hom z z')).trans
     ((Scheme.Hom.universalRelativeDerivation f).d_mul _ _)
 
-/-- The derivation on the spectrum commutes with the restriction maps. -/
+/-- The derivation `specDerivation` commutes with restriction of sections. -/
 theorem specDerivation_map {W W' : (Spec Γ(X, U)).Opens} (i : W' ⟶ W)
     (z : Γ(Spec Γ(X, U), W)) :
     specDerivation f hU W' ((Spec Γ(X, U)).presheaf.map i.op z) =
@@ -165,8 +108,8 @@ section HomExt
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U)
   {P : (Spec Γ(X, U)).Modules}
 
-/-- The transpose of a morphism out of the restriction, evaluated on the universal relative
-differential of a section of the structure sheaf of `X`. -/
+/-- The value at the universal differential of a section of the morphism from `Ω_{X/S}` that
+corresponds to a morphism `g` from its restriction to `Spec Γ(X, U)`. -/
 theorem homEquiv_d (g : specDifferentials f hU ⟶ P) (W : X.Opens) (a : Γ(X, W)) :
     ((((Scheme.Modules.restrictAdjunction hU.fromSpec).homEquiv
           (Scheme.Hom.relativeDifferentials f) P) g).val.app (op W)).hom
@@ -181,8 +124,7 @@ theorem homEquiv_d (g : specDifferentials f hU ⟶ P) (W : X.Opens) (a : Γ(X, W
       (congrArg (fun gg => (CommRingCat.Hom.hom gg) a)
         (Scheme.Hom.app_appIso_inv hU.fromSpec W)).symm)
 
-/-- A morphism out of the restriction to the spectrum is determined by its effect on the
-universal relative derivation. -/
+/-- A morphism from `specDifferentials` is determined by its composite with `specDerivation`. -/
 theorem spec_hom_ext (g g' : specDifferentials f hU ⟶ P)
     (h : ∀ (W : (Spec Γ(X, U)).Opens) (z : Γ(Spec Γ(X, U), W)),
       (g.val.app (op W)).hom (specDerivation f hU W z) =
@@ -200,10 +142,8 @@ theorem spec_hom_ext (g g' : specDifferentials f hU ⟶ P)
   exact ((homEquiv_d f hU g' W.unop a).trans (h _ _).symm).trans
     (homEquiv_d f hU g W.unop a).symm
 
-/-- A morphism out of the restriction to the spectrum is determined by its effect on the
-universal relative derivation over the whole spectrum. This is the uniqueness half of Stacks
-01UO doing the work: a Leibniz, restriction-compatible family on the opens of the affine
-scheme `Spec Γ(X, U)` is determined by its value on `⊤`. -/
+/-- A morphism from `specDifferentials` is determined by its composite with `specDerivation` on the
+global sections. -/
 theorem spec_hom_ext_top (g g' : specDifferentials f hU ⟶ P)
     (h : ∀ z : Γ(Spec Γ(X, U), ⊤),
       (g.val.app (op ⊤)).hom (specDerivation f hU ⊤ z) =
@@ -249,18 +189,8 @@ section Top
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U)
 
-/-- The comorphism of the canonical morphism from the spectrum, restricted to the whole
-spectrum and read back through the comparison of sections, is a restriction map of `X`. -/
-theorem appLE_top_appIso_inv :
-    hU.fromSpec.appLE U ⊤ (le_of_eq hU.fromSpec_preimage_self.symm) ≫
-        (hU.fromSpec.appIso ⊤).inv =
-      X.presheaf.map (homOfLE (le_of_eq (hU.fromSpec_image_top))).op := by
-  rw [Scheme.Hom.appLE, Category.assoc, Scheme.Hom.appIso_inv_naturality,
-    ← Category.assoc, Scheme.Hom.app_appIso_inv]
-  exact (X.presheaf.map_comp _ _).symm
-
-/-- On the whole spectrum the derivation is the universal relative derivation of a section
-over `U`, restricted. -/
+/-- On the global sections of `Spec Γ(X, U)`, the derivation `specDerivation` is the universal
+derivation on `Γ(X, U)`. -/
 theorem specDerivation_top (a : Γ(X, U)) :
     specDerivation f hU ⊤ ((Scheme.ΓSpecIso Γ(X, U)).inv a) =
       (Scheme.Hom.relativeDifferentials f).presheaf.map
@@ -269,15 +199,14 @@ theorem specDerivation_top (a : Γ(X, U)) :
   have h1 : (hU.fromSpec.appIso ⊤).inv.hom ((Scheme.ΓSpecIso Γ(X, U)).inv a) =
       X.presheaf.map (homOfLE (le_of_eq (hU.fromSpec_image_top))).op a := by
     refine Eq.trans ?_ (congrArg (fun g => (CommRingCat.Hom.hom g) a)
-      (appLE_top_appIso_inv hU))
+      (hU.fromSpec.appLE_appIso_inv (le_of_eq hU.fromSpec_preimage_self.symm)))
     exact congrArg (fun y => (hU.fromSpec.appIso ⊤).inv.hom y)
       (congrArg (fun g => (CommRingCat.Hom.hom g) a) (fromSpec_appLE_top hU)).symm
   exact (congrArg (fun y => (Scheme.Hom.universalRelativeDerivation f).d y) h1).trans
     ((Scheme.Hom.universalRelativeDerivation f).d_map
       (homOfLE (le_of_eq (hU.fromSpec_image_top))).op a)
 
-/-- The image of `⊤` under the canonical morphism from the spectrum, written through the
-preimage of `U`, is `U`. -/
+/-- The image in `X` of the preimage of `U` in `Spec Γ(X, U)` is `U`. -/
 theorem fromSpec_image_preimage_self :
     hU.fromSpec ''ᵁ (hU.fromSpec ⁻¹ᵁ U) = U := by
   rw [hU.fromSpec_preimage_self, hU.fromSpec_image_top]
@@ -289,8 +218,8 @@ end Top
 
 section FromTilde
 
-/-- The action of `A` on sections over `⊤` of a sheaf of modules on `Spec A` is the action of
-the corresponding section of the structure sheaf. -/
+/-- On the global sections of a module on `Spec A`, a global section of the structure sheaf acts as
+the corresponding element of `A`. -/
 theorem inv_smul_eq {A : CommRingCat.{u}} {M : (Spec A).Modules} (a : A) (x : Γ(M, ⊤)) :
     (Scheme.ΓSpecIso A).inv a • x = a • x :=
   (smul_Spec_top ((Scheme.ΓSpecIso A).inv a) x).symm.trans
@@ -299,8 +228,8 @@ theorem inv_smul_eq {A : CommRingCat.{u}} {M : (Spec A).Modules} (a : A) (x : Γ
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
   (hUV : U ≤ f ⁻¹ᵁ V)
 
-/-- The universal relative derivation of `f`, read on the global sections of the restriction
-to the spectrum as a ring-theoretic derivation of `Γ(X, U)` relative to `Γ(S, V)`. -/
+/-- The derivation `specDerivation` on global sections, as a derivation of `Γ(X, U)` over `Γ(S, V)`.
+-/
 noncomputable def specTopDerivation :
     (moduleSpecΓFunctor.obj (specDifferentials f hU)).Derivation (f.appLE V U hUV) :=
   ModuleCat.Derivation.mk
@@ -318,16 +247,15 @@ noncomputable def specTopDerivation :
           (AffineDifferentials.d_appLE_eq_zero f _
             (Scheme.Hom.universalRelativeDerivation f) V U hUV r)).trans (map_zero _)))
 
-/-- The morphism from the quasi-coherent sheaf attached to the Kähler differentials to the
-restriction of the relative differentials, furnished by the adjunction between the
-quasi-coherent sheaf construction and global sections. -/
+/-- The morphism from the quasi-coherent module of the Kähler differentials to `specDifferentials`
+given by `specTopDerivation`. -/
 noncomputable def fromTilde :
     tilde (kaehlerModule f hUV) ⟶ specDifferentials f hU :=
   (tilde.adjunction.homEquiv (kaehlerModule f hUV) (specDifferentials f hU)).symm
     (specTopDerivation f hU hUV).desc
 
-/-- `fromTilde` on the image of the global-sections comparison is the descent of the
-derivation. -/
+/-- On the image of a Kähler differential, `fromTilde` is the linear map given by
+`specTopDerivation`. -/
 theorem fromTilde_toTildeTop (m : kaehlerModule f hUV) :
     ((fromTilde f hU hUV).val.app (op ⊤)).hom ((toTildeTop f hUV).hom m) =
       (specTopDerivation f hU hUV).desc.hom m := by
@@ -336,8 +264,7 @@ theorem fromTilde_toTildeTop (m : kaehlerModule f hUV) :
   rw [Adjunction.homEquiv_unit] at h
   exact congrArg (fun g => (ModuleCat.Hom.hom g) m) h
 
-/-- `fromTilde` carries the seed to the universal relative derivation on the whole
-spectrum. -/
+/-- The morphism `fromTilde` sends `kaehlerSeed` to `specDerivation` on global sections. -/
 theorem fromTilde_kaehlerSeed (z : Γ(Spec Γ(X, U), ⊤)) :
     ((fromTilde f hU hUV).val.app (op ⊤)).hom (kaehlerSeed f hUV z) =
       specDerivation f hU ⊤ z := by
@@ -351,22 +278,21 @@ theorem fromTilde_kaehlerSeed (z : Γ(Spec Γ(X, U), ⊤)) :
 end FromTilde
 
 
-/-! ### Stacks 01UT -/
+/-! ### Differentials over affine opens -/
 
 section Main
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
   (hUV : U ≤ f ⁻¹ᵁ V)
 
-/-- The comorphism on `U`, restricted to the whole spectrum, is the global-sections
-comparison. -/
+/-- Pullback of a section over `U` to `Spec Γ(X, U)` is the canonical isomorphism to its global
+sections. -/
 theorem map_topToPreimage_app (a : Γ(X, U)) :
     (Spec Γ(X, U)).presheaf.map (topToPreimage hU).op ((hU.fromSpec.app U).hom a) =
       (Scheme.ΓSpecIso Γ(X, U)).inv a :=
   congrArg (fun g => (CommRingCat.Hom.hom g) a) (fromSpec_appLE_top hU)
 
-/-- The unit of the restriction adjunction is the restriction map to the image of the
-preimage. -/
+/-- The unit of the adjunction of restriction to `Spec Γ(X, U)` is restriction of sections. -/
 theorem restrictAdjunction_unit_app (W : X.Opens)
     (ω : Γ(Scheme.Hom.relativeDifferentials f, W)) :
     ((((Scheme.Modules.restrictAdjunction hU.fromSpec).unit.app
@@ -374,61 +300,98 @@ theorem restrictAdjunction_unit_app (W : X.Opens)
       (Scheme.Hom.relativeDifferentials f).presheaf.map
         (homOfLE (hU.fromSpec.image_preimage_le W)).op ω := rfl
 
-include hU in
-/-- **Stacks Project, Tag 01UT, existence half.** For `U` and `V` affine, the canonical
-comparison map from the Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)` to the sections of
-`Ω_{X/S}` on `U` is an isomorphism. -/
-theorem isIso_kaehlerToSections (hV : IsAffineOpen V) :
-    IsIso (AffineDifferentials.kaehlerToSections f V U hUV) := by
+/-- Let `ψ` be a morphism from the sheaf of relative differentials of `f` to the direct image of a
+module on `Spec Γ(X, U)` that is given by a family `E` compatible with restriction. The adjoint of
+`ψ` is given on the differentials of global sections by `E`. -/
+private theorem homEquiv_symm_app_top_specDerivation {T : (Spec Γ(X, U)).Modules}
+    (E : ∀ W : (Spec Γ(X, U)).Opens, Γ(Spec Γ(X, U), W) →+ Γ(T, W))
+    (hres : ∀ (W W' : (Spec Γ(X, U)).Opens) (i : W' ⟶ W) (a : Γ(Spec Γ(X, U), W)),
+      E W' ((Spec Γ(X, U)).presheaf.map i.op a) = T.presheaf.map i.op (E W a))
+    (ψ' : specDifferentials f hU ⟶ T)
+    (hψ : ∀ (W : X.Opens) (a : Γ(X, W)),
+      ((((Scheme.Modules.restrictAdjunction hU.fromSpec).homEquiv
+        (Scheme.Hom.relativeDifferentials f) T) ψ').val.app (op W)).hom
+          ((Scheme.Hom.universalRelativeDerivation f).d a) =
+        E (hU.fromSpec ⁻¹ᵁ W) ((hU.fromSpec.app W).hom a))
+    (z : Γ(Spec Γ(X, U), ⊤)) :
+    (ψ'.val.app (op ⊤)).hom (specDerivation f hU ⊤ z) = E ⊤ z := by
+  let b := (hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z)
+  have hstar : (ψ'.val.app (op (hU.fromSpec ⁻¹ᵁ U))).hom
+      (specDerivation f hU (hU.fromSpec ⁻¹ᵁ U) b) = E (hU.fromSpec ⁻¹ᵁ U) b :=
+    (homEquiv_d f hU ψ' U ((Scheme.ΓSpecIso Γ(X, U)).hom z)).symm.trans (hψ U _)
+  have e1 : (Spec Γ(X, U)).presheaf.map (topToPreimage hU).op b = z :=
+    (map_topToPreimage_app hU _).trans (Iso.hom_inv_id_apply _ _)
+  have e2 := congrArg (fun y => (ModuleCat.Hom.hom (ψ'.val.app (op ⊤)))
+    (specDerivation f hU ⊤ y)) e1
+  have e3 := congrArg (fun y => (ModuleCat.Hom.hom (ψ'.val.app (op ⊤))) y)
+    (specDerivation_map f hU (topToPreimage hU) b)
+  have e4 := PresheafOfModules.naturality_apply ψ'.val (topToPreimage hU).op
+    (specDerivation f hU (hU.fromSpec ⁻¹ᵁ U) b)
+  have e5 := congrArg (fun y => (ConcreteCategory.hom
+    (T.presheaf.map (topToPreimage hU).op)) y) hstar
+  have e6 := (hres (hU.fromSpec ⁻¹ᵁ U) ⊤ (topToPreimage hU) b).symm
+  exact ((((e2.symm.trans e3).trans e4).trans e5).trans e6).trans (congrArg (E ⊤) e1)
+
+/-- For affine `U` and `V` there is a morphism `ψ` from the sheaf of relative differentials of `f`
+to the direct image of the module of the Kähler differentials of `Γ(X, U)` over `Γ(S, V)` that sends
+`d b` to `d b`, and whose composition with the canonical morphism back is the unit of the
+adjunction. -/
+private theorem exists_relativeDifferentials_hom_comp_fromTilde (hV : IsAffineOpen V) :
+    ∃ ψ : Scheme.Hom.relativeDifferentials f ⟶
+        (Scheme.Modules.pushforward hU.fromSpec).obj (tilde (kaehlerModule f hUV)),
+      (∀ b : Γ(X, U), (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op
+          ((ψ.val.app (op U)).hom ((Scheme.Hom.universalRelativeDerivation f).d b)) =
+        (toTildeTop f hUV).hom (CommRingCat.KaehlerDifferential.d b)) ∧
+      ψ ≫ (Scheme.Modules.pushforward hU.fromSpec).map (fromTilde f hU hUV) =
+        (Scheme.Modules.restrictAdjunction hU.fromSpec).unit.app
+          (Scheme.Hom.relativeDifferentials f) := by
   obtain ⟨E, ψ, hE, hres, hψ⟩ := exists_relativeDifferentials_hom_of_affine f hU hV hUV
     (kaehlerSeed f hUV) (kaehlerSeed_mul f hUV) (kaehlerSeed_base f hU hUV)
   obtain ⟨ψ', hψ'eq⟩ : ∃ q : specDifferentials f hU ⟶ tilde (kaehlerModule f hUV),
       (Scheme.Modules.restrictAdjunction hU.fromSpec).homEquiv
         (Scheme.Hom.relativeDifferentials f) (tilde (kaehlerModule f hUV)) q = ψ :=
     ⟨_, Equiv.apply_symm_apply _ ψ⟩
-  have hψ'top : ∀ z : Γ(Spec Γ(X, U), ⊤),
-      (ψ'.val.app (op ⊤)).hom (specDerivation f hU ⊤ z) = kaehlerSeed f hUV z := by
-    intro z
-    have hstar : (ψ'.val.app (op (hU.fromSpec ⁻¹ᵁ U))).hom
-          (specDerivation f hU (hU.fromSpec ⁻¹ᵁ U)
-            ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z))) =
-        E (hU.fromSpec ⁻¹ᵁ U)
-          ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z)) := by
-      rw [← homEquiv_d f hU ψ' U ((Scheme.ΓSpecIso Γ(X, U)).hom z), hψ'eq]
-      exact hψ U ((Scheme.ΓSpecIso Γ(X, U)).hom z)
-    have e1 : (Spec Γ(X, U)).presheaf.map (topToPreimage hU).op
-        ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z)) = z := by
-      rw [map_topToPreimage_app hU, Iso.hom_inv_id_apply]
-    have e2 := congrArg (fun y => (ModuleCat.Hom.hom (ψ'.val.app (op ⊤)))
-      (specDerivation f hU ⊤ y)) e1
-    have e3 := congrArg (fun y => (ModuleCat.Hom.hom (ψ'.val.app (op ⊤))) y)
-      (specDerivation_map f hU (topToPreimage hU)
-        ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z)))
-    have e4 := PresheafOfModules.naturality_apply ψ'.val (topToPreimage hU).op
-      (specDerivation f hU (hU.fromSpec ⁻¹ᵁ U)
-        ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z)))
-    have e5 := congrArg (fun y => (ConcreteCategory.hom
-      ((tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op)) y) hstar
-    have e6 := (hres (hU.fromSpec ⁻¹ᵁ U) ⊤ (topToPreimage hU)
-      ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z))).symm
-    have e7 : E ⊤ ((Spec Γ(X, U)).presheaf.map (topToPreimage hU).op
-        ((hU.fromSpec.app U).hom ((Scheme.ΓSpecIso Γ(X, U)).hom z))) =
-        kaehlerSeed f hUV z := by
-      rw [e1, hE]
-    exact ((((e2.symm.trans e3).trans e4).trans e5).trans e6).trans e7
+  have hψ'top (z : Γ(Spec Γ(X, U), ⊤)) :
+      (ψ'.val.app (op ⊤)).hom (specDerivation f hU ⊤ z) = kaehlerSeed f hUV z :=
+    (homEquiv_symm_app_top_specDerivation f hU E hres ψ' (hψ'eq ▸ hψ) z).trans
+      (DFunLike.congr_fun hE z)
   have hcomp : ψ' ≫ fromTilde f hU hUV = 𝟙 _ := by
     refine spec_hom_ext_top f hU _ _ fun z => ?_
     have h1 : ((ψ' ≫ fromTilde f hU hUV).val.app (op ⊤)).hom (specDerivation f hU ⊤ z) =
         ((fromTilde f hU hUV).val.app (op ⊤)).hom
           ((ψ'.val.app (op ⊤)).hom (specDerivation f hU ⊤ z)) := rfl
-    rw [h1, hψ'top z, fromTilde_kaehlerSeed]
-    rfl
-  have hunit : ψ ≫ (Scheme.Modules.pushforward hU.fromSpec).map (fromTilde f hU hUV) =
-      (Scheme.Modules.restrictAdjunction hU.fromSpec).unit.app
-        (Scheme.Hom.relativeDifferentials f) := by
-    rw [← hψ'eq, ← Adjunction.homEquiv_naturality_right, hcomp, Adjunction.homEquiv_unit,
+    rw [h1, hψ'top z]
+    exact fromTilde_kaehlerSeed ..
+  refine ⟨ψ, fun b => ?_, ?_⟩
+  · rw [hψ U b, ← hres (hU.fromSpec ⁻¹ᵁ U) ⊤ (topToPreimage hU), hE]
+    exact congrArg (fun z => (toTildeTop f hUV).hom
+        (CommRingCat.KaehlerDifferential.d (f := f.appLE V U hUV) z))
+      (ΓSpecIso_hom_appLE_top hU b)
+  · rw [← hψ'eq, ← Adjunction.homEquiv_naturality_right, hcomp, Adjunction.homEquiv_unit,
       CategoryTheory.Functor.map_id]
     exact Category.comp_id _
+
+/-- The composition of the restriction from the inverse image of `U` to `Spec Γ(X, U)` with the
+inverse of the isomorphism onto the global sections is injective. -/
+private theorem kaehlerRetraction_injective :
+    Function.Injective (ModuleCat.Hom.hom (kaehlerRetraction f hU hUV)) := by
+  have hinvhom : ∀ x, (toTildeTop f hUV).hom ((inv (toTildeTop f hUV)).hom x) = x := fun x =>
+    congrArg (fun m => (ModuleCat.Hom.hom m) x) (IsIso.inv_hom_id (toTildeTop f hUV))
+  intro x y hxy
+  rw [kaehlerRetraction_apply, kaehlerRetraction_apply] at hxy
+  have h3 : (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op x =
+      (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op y :=
+    (hinvhom _).symm.trans
+      ((congrArg (fun w => (toTildeTop f hUV).hom w) hxy).trans (hinvhom _))
+  exact map_injective (tilde (kaehlerModule f hUV)) (topToPreimage hU)
+    (homOfLE (le_top : hU.fromSpec ⁻¹ᵁ U ≤ ⊤)) h3
+
+include hU in
+/-- For affine `U` and `V`, the canonical map from the Kähler differentials of `Γ(X, U)` over `Γ(S,
+V)` to the sections of `Ω_{X/S}` over `U` is an isomorphism. -/
+theorem isIso_kaehlerToSections (hV : IsAffineOpen V) :
+    IsIso (AffineDifferentials.kaehlerToSections f V U hUV) := by
+  obtain ⟨ψ, hd, hunit⟩ := exists_relativeDifferentials_hom_comp_fromTilde f hU hUV hV
   have hψinj : Function.Injective (ModuleCat.Hom.hom (ψ.val.app (op U))) := by
     intro ω ω' hωω'
     have h1 := congrArg (fun m => (ModuleCat.Hom.hom (m.val.app (op U))) ω) hunit
@@ -441,30 +404,11 @@ theorem isIso_kaehlerToSections (hV : IsAffineOpen V) :
     refine h1.symm.trans (Eq.trans ?_ h2)
     exact congrArg (fun y => (ModuleCat.Hom.hom ((fromTilde f hU hUV).val.app
       (op (hU.fromSpec ⁻¹ᵁ U)))) y) hωω'
-  have hd2 : ∀ b : Γ(X, U), (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op
-        ((ψ.val.app (op U)).hom ((Scheme.Hom.universalRelativeDerivation f).d b)) =
-      (toTildeTop f hUV).hom (CommRingCat.KaehlerDifferential.d b) := by
-    intro b
-    rw [hψ U b, ← hres (hU.fromSpec ⁻¹ᵁ U) ⊤ (topToPreimage hU), hE]
-    exact congrArg (fun z => (toTildeTop f hUV).hom
-        (CommRingCat.KaehlerDifferential.d (f := f.appLE V U hUV) z))
-      (ΓSpecIso_hom_appLE_top hU b)
-  have hinvhom : ∀ x, (toTildeTop f hUV).hom ((inv (toTildeTop f hUV)).hom x) = x := fun x =>
-    congrArg (fun m => (ModuleCat.Hom.hom m) x) (IsIso.inv_hom_id (toTildeTop f hUV))
-  have hretinj : Function.Injective (ModuleCat.Hom.hom (kaehlerRetraction f hU hUV)) := by
-    intro x y hxy
-    rw [kaehlerRetraction_apply, kaehlerRetraction_apply] at hxy
-    have h3 : (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op x =
-        (tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op y :=
-      (hinvhom _).symm.trans
-        ((congrArg (fun w => (toTildeTop f hUV).hom w) hxy).trans (hinvhom _))
-    exact map_injective (tilde (kaehlerModule f hUV)) (topToPreimage hU)
-      (homOfLE (le_top : hU.fromSpec ⁻¹ᵁ U ≤ ⊤)) h3
   have key : ∀ b : Γ(X, U), (kaehlerRetraction f hU hUV).hom ((ψ.val.app (op U)).hom
         ((Scheme.Hom.universalRelativeDerivation f).d b)) =
       CommRingCat.KaehlerDifferential.d b := fun b =>
     (kaehlerRetraction_apply f hU hUV _).trans
-      ((congrArg (fun z => (inv (toTildeTop f hUV)).hom z) (hd2 b)).trans
+      ((congrArg (fun z => (inv (toTildeTop f hUV)).hom z) (hd b)).trans
         (congrArg (fun g => (ModuleCat.Hom.hom g) (CommRingCat.KaehlerDifferential.d b))
           (IsIso.hom_inv_id (toTildeTop f hUV))))
   have hsplit : AffineDifferentials.kaehlerToSections f V U hUV ≫
@@ -474,15 +418,15 @@ theorem isIso_kaehlerToSections (hV : IsAffineOpen V) :
       (AffineDifferentials.kaehlerToSections_d f V U hUV b)).trans (key b)
   refine ⟨ψ.val.app (op U) ≫ kaehlerRetraction f hU hUV, hsplit, ?_⟩
   refine ModuleCat.hom_ext (LinearMap.ext fun ω => ?_)
-  refine hretinj.comp hψinj ?_
+  refine (kaehlerRetraction_injective f hU hUV).comp hψinj ?_
   exact congrArg (fun g => (ModuleCat.Hom.hom g)
     ((kaehlerRetraction f hU hUV).hom ((ψ.val.app (op U)).hom ω))) hsplit
 
 include hU in
-/-- **Stacks Project, Tag 01UT.** Let `f : X ⟶ S` be a morphism of schemes, let `V` be an
-affine open of `S` and let `U ≤ f ⁻¹ᵁ V` be an affine open of `X`. The sections of the sheaf
-of relative differentials of `f` on `U` are *uniquely* isomorphic to the Kähler differentials
-of `Γ(S, V) ⟶ Γ(X, U)`, compatibly with the universal derivations. -/
+/-- **Stacks 01UT.** Let `f : X ⟶ S` be a morphism of schemes and `U` and `V` affine opens of `X`
+and `S` with `f(U) ⊆ V`. There is exactly one isomorphism of the sections of `Ω_{X/S}` over `U` with
+the Kähler differentials of `Γ(X, U)` over `Γ(S, V)` that is compatible with the universal
+derivations. -/
 @[stacks 01UT]
 theorem existsUnique_affineDifferentialsIso (hV : IsAffineOpen V) :
     ∃! e : (Scheme.Hom.relativeDifferentials f).val.obj (.op U) ≅

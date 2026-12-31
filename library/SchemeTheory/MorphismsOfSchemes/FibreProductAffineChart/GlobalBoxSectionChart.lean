@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FibreProductAffineChart/GlobalBoxSectionChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,52 +11,22 @@ public import SchemeTheory.CohomologyOfSchemes.CechKunneth.BoxSectionsAffine
 public import SchemeTheory.MorphismsOfSchemes.FibreProductAffineChart.GlobalBoxSections
 
 /-!
-# A global box section, read over an affine chart
+# Injectivity on an affine chart
 
-Let `a : X ⟶ S` and `b : Y ⟶ S`, let `F` and `G` be quasi-coherent modules on `X` and on `Y`, and
-let `c` be an affine chart of `X ×_S Y`. The sections of `F ⊠ G` over the image of `c` are
-`Γ(X, U) ⊗_{Γ(S, W)} Γ(Y, V)` by
-`DCAG.FibreProductAffineChart.Chart.boxSectionOfTensor`, which the library already knew to be
-surjective. This file adds that it is *injective* — it is built from a linear equivalence and an
-isomorphism, so this is only a matter of running
-`DCAG.FibreProductAffineChart.Chart.restrictFunctorIsoPullback_app_inv_hom` the other way — and
-then identifies what a *global* box section becomes under it: the restriction to the chart of the
-section attached to a pair of global sections is the chart's box section of the pure tensor of
-their restrictions to the chart's two factors.
-
-That identification is the comparison through which a statement about `Γ(X ×_S Y, F ⊠ G)`
-becomes a statement about one chart, and the only facts it needs are that the section attached to
-a pair of local sections is compatible with shrinking the open it is read over
-(`DCAG.ExternalTensorPullback.externalTensorSection_presheaf_map`) and with shrinking the opens
-its two arguments are read over, which is the content of the first two results below.
+Let `c` be a chart of `X ×_S Y`, and let `ℱ` and `𝒢` be quasi-coherent. A section of `ℱ ⊠ 𝒢` over
+the image of the chart comes from exactly one element of the tensor product of the sections over the
+two factors.
 
 ## Main results
 
-* `DCAG.ExternalTensorPullback.externalTensorSection_restrict_left` and `..._restrict_right`:
-  the section of `F ⊠ G` attached to a pair of local sections is unchanged when one of the two
-  arguments is replaced by its restriction to a smaller open. In other words it depends only on
-  the germs of its arguments along the open it is read over.
-* `DCAG.FibreProductAffineChart.Chart.boxSectionOfTensor_injective`: **every section of
-  `F ⊠ G` over the image of a chart comes from a unique element of
-  `Γ(Spec A, F) ⊗_R Γ(Spec B, G)`.**
-
-## Implementation notes
-
-The two `restrict` lemmas are the naturality of the unit of `g ^* ⊣ g _*` in the open
-(`DCAG.ExternalTensorPullback.modulesPullbackUnit_map`) followed by the collapse of two nested
-restrictions (`DCAG.ExternalTensorPullback.presheaf_map_map`); the two inclusions of preimages
-that appear are proof-irrelevant, so no compatibility between them has to be stated.
-
-`DCAG.FibreProductAffineChart.Chart.presheaf_map_externalTensorSection_top` is proved as a
-chain of four equalities in term mode rather than by rewriting: the opens `⊤`, `c.left` and the
-chart's image all occur as implicit arguments of `externalTensorSection` together with the
-inclusions between them, and a rewrite that changes one of them leaves a motive that is not
-type-correct.
+* `DCAG.ExternalTensorPullback.externalTensorSection_restrict_left`,
+  `DCAG.ExternalTensorPullback.externalTensorSection_restrict_right`: the section `x ⊠ y` does not
+  change if `x` or `y` is restricted.
+* `DCAG.FibreProductAffineChart.Chart.boxSectionOfTensor_injective`: the statement on the chart.
 
 ## References
 
 * [Stacks Project, Tag 0G45](https://stacks.math.columbia.edu/tag/0G45)
-* [Stacks Project, Tag 0G46](https://stacks.math.columbia.edu/tag/0G46)
 -/
 
 @[expose] public noncomputable section
@@ -69,8 +40,7 @@ universe u
 
 namespace DCAG.ExternalTensorPullback
 
-/-- The unit image of a restricted section, read over a smaller open, is the unit image of the
-section itself restricted to it. -/
+/-- The pullback of the restriction of a section is the restriction of its pullback. -/
 private theorem presheaf_map_unit_restrict {Z P : Scheme.{u}} (g : Z ⟶ P) (F : P.Modules)
     {U U' : P.Opens} (hU : U' ≤ U) (x : Γ(F, U)) (W : Z.Opens) (hW : W ≤ g ⁻¹ᵁ U)
     (hW' : W ≤ g ⁻¹ᵁ U') :
@@ -81,9 +51,8 @@ private theorem presheaf_map_unit_restrict {Z P : Scheme.{u}} (g : Z ⟶ P) (F :
   rw [modulesPullbackUnit_map]
   exact presheaf_map_map _ _ _ _ _
 
-/-- **The section of `F ⊠ G` attached to a pair of local sections only depends on the germ of
-its first argument.** Shrinking the open the first section is read over, and restricting it, does
-not change the section of the box product. -/
+/-- The section `x ⊠ y` over `W` does not change if `x` is restricted to an open `U'` with `W ≤
+pr₁⁻¹U'`. -/
 theorem externalTensorSection_restrict_left {S P Q : Scheme.{u}} (p : P ⟶ S) (q : Q ⟶ S)
     (F : P.Modules) (G : Q.Modules) {U U' : P.Opens} (hU : U' ≤ U) {V : Q.Opens}
     (x : Γ(F, U)) (y : Γ(G, V)) (W : (pullback p q).Opens)
@@ -94,8 +63,8 @@ theorem externalTensorSection_restrict_left {S P Q : Scheme.{u}} (p : P ⟶ S) (
   unfold externalTensorSection
   rw [presheaf_map_unit_restrict _ F hU _ _ hW₁ hW₁']
 
-/-- **The section of `F ⊠ G` attached to a pair of local sections only depends on the germ of
-its second argument.** -/
+/-- The section `x ⊠ y` over `W` does not change if `y` is restricted to an open `V'` with `W ≤
+pr₂⁻¹V'`. -/
 theorem externalTensorSection_restrict_right {S P Q : Scheme.{u}} (p : P ⟶ S) (q : Q ⟶ S)
     (F : P.Modules) (G : Q.Modules) {U : P.Opens} {V V' : Q.Opens} (hV : V' ≤ V)
     (x : Γ(F, U)) (y : Γ(G, V)) (W : (pullback p q).Opens)
@@ -113,7 +82,7 @@ namespace DCAG.FibreProductAffineChart
 open DCAG.ExternalTensorPullback
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback
 
 namespace Chart
 
@@ -133,10 +102,9 @@ variable [Algebra Γ(S, c.base) Γ(X, c.left)] [Algebra Γ(S, c.base) Γ(Y, c.ri
   (hr : ofHom (algebraMap Γ(S, c.base) Γ(Y, c.right)) = c.rightHom)
   (F : X.Modules) (G : Y.Modules) [F.IsQuasicoherent] [G.IsQuasicoherent]
 
-/-- **Every section of `F ⊠ G` over the image of a chart comes from a *unique* element of
-`Γ(Spec A, F) ⊗_R Γ(Spec B, G)`.** -/
+/-- The map `boxSectionOfTensor` is injective. -/
 theorem boxSectionOfTensor_injective :
-    Function.Injective (c.boxSectionOfTensor hl hr F G) := fun z₁ z₂ h => by
+    Function.Injective (c.boxSectionOfTensor hl hr F G) := fun z₁ z₂ h ↦ by
   have key : (c.boxSectionsEquiv hl hr F G).symm z₁ = (c.boxSectionsEquiv hl hr F G).symm z₂ :=
     ((c.restrictFunctorIsoPullback_app_hom_inv hl hr (externalTensorProduct a b F G) _).symm.trans
       (congrArg
@@ -150,5 +118,3 @@ theorem boxSectionOfTensor_injective :
 end Chart
 
 end DCAG.FibreProductAffineChart
-
-end

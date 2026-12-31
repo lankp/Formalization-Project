@@ -2,31 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/OverScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TwoAffineCech.OpenLocus
-public import SchemeTheory.LimitsOfSchemes.FGSubalgebraBaseChange
-public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 public import SchemeTheory.Descent.VectorBundleCodimensionOne
 public import SchemeTheory.Divisors.Chow.ZeroSchemePullback.ZeroSchemeIdeal
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.LimitsOfSchemes.FGSubalgebraBaseChange
 public import SchemeTheory.Varieties.ProjectiveSpace.HyperplaneTwistSequence
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Cohomology and base change for invertible modules on a family of two-affine schemes
 
-Let `k` be a field and `X` a proper `k`-scheme covered by two affine opens. For a `k`-scheme `T`
-and an invertible module `L` on `X_T = X ×_k T`, the locus of points `t ∈ T` at which
-`H¹(X_t, L_t) = 0` and `dim H⁰(X_t, L_t) = r` is open, and the fibre Euler characteristic
+Let `k` be a field and `X` a proper `k`-scheme covered by two affine opens. For a `k`-scheme `T` and
+an invertible module `L` on `X_T = X ×_k T`, the locus of points `t ∈ T` at which `H¹(X_t, L_t) = 0`
+and `dim H⁰(X_t, L_t) = r` is open, and the fibre Euler characteristic
 `t ↦ dim H⁰(X_t, L_t) - dim H¹(X_t, L_t)` is locally constant.
-
-The proof is local on `T`. Over an affine open `Spec A ⊆ T` the module descends to a finitely
-generated, hence Noetherian, `k`-subalgebra `A' ⊆ A` (Tag 0B8W (2)), where the two-term Čech
-complex has a finite projective model; the fibre cohomology is compatible with base change, so the
-loci over `Spec A` are inverse images of the loci over `Spec A'`.
 
 ## Main results
 
@@ -46,11 +43,10 @@ namespace DCAG.TwoAffineCech
 variable {k : Type u} [Field k] {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsProper fX]
   (U : Cover.{u} → X.Opens) (hU : (⊤ : X.Opens) = ⨆ i, U i) (hUaff : ∀ i, IsAffineOpen (U i))
 
-/-- An invertible module in the spelling of the ampleness theory is invertible in the spelling of
-Tag 0B8W. -/
+/-- A module that satisfies `IsInvertibleModule` is invertible. -/
 theorem isInvertible_of_isInvertibleModule {Y : Scheme.{u}} (M : Y.Modules)
     [h : DCAG.Ample.IsInvertibleModule Y M] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property M := h
+    DCAG.SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property M := h
 
 /-! ### The affine case over a finitely generated algebra -/
 
@@ -58,9 +54,72 @@ section FG
 
 variable {A : Type u} [CommRing A] [Algebra k A]
 
+omit [IsProper fX] in
+/-- The base change to `A`, as a base change of that to a subalgebra. -/
+private theorem isPullback_baseChange_val (A' : Subalgebra k A)
+    (p : pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX ⟶
+      pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX)
+    (hp₁ : p ≫ pullback.fst _ _ = pullback.fst _ _ ≫
+      Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom))
+    (hp₂ : p ≫ pullback.snd _ _ = pullback.snd _ _) :
+    IsPullback p (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX)
+      (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX)
+      (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom)) := by
+  have hcomp : Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom) ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k A')) =
+        Spec.map (CommRingCat.ofHom (algebraMap k A)) :=
+    (Spec.map_comp _ _).symm
+  refine IsPullback.of_right ?_ hp₁ (IsPullback.of_hasPullback _ _).flip
+  rw [hp₂, hcomp]
+  exact (IsPullback.of_hasPullback _ _).flip
+
 include hU hUaff in
-/-- **The affine case.** Over `Spec A` for a `k`-algebra `A`, the fibre locus with vanishing `H¹`
-and `r`-dimensional `H⁰` of an invertible module on `X_A` is open. -/
+/-- An invertible module on `X_A` comes, with its fibre cohomology, from a flat coherent module on a
+proper scheme over a Noetherian ring that is covered by two affine opens. -/
+private theorem exists_noetherian_model
+    (L : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX).Modules)
+    [DCAG.Ample.IsInvertibleModule _ L] :
+    ∃ (B : Type u) (_ : CommRing B) (_ : IsNoetherianRing B) (Z : Scheme.{u})
+      (fZ : Z ⟶ Spec (.of B)) (_ : IsProper fZ) (M : Z.Modules) (_ : M.IsCoherent)
+      (V : Cover.{u} → Z.Opens) (g : Spec (.of A) ⟶ Spec (.of B)),
+      (⊤ : Z.Opens) = ⨆ i, V i ∧ (∀ i, IsAffineOpen (V i)) ∧ IsFlatOver fZ.toLRSHom.toShHom M ∧
+      ∀ (x : Spec (.of A)) (n : ℕ),
+        Module.finrank ((Spec (.of A)).residueField x)
+          (fibreCohomology (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX)
+            L x n) =
+          Module.finrank ((Spec (.of B)).residueField (g x)) (fibreCohomology fZ M (g x) n) := by
+  have : CompactSpace X := ⟨QuasiCompact.isCompact_preimage (f := fX) _ isOpen_univ isCompact_univ⟩
+  have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated fX
+  obtain ⟨A', hA', M, hM, p, hp₁, hp₂, ⟨e⟩⟩ :=
+    DCAG.FGSubalgebraLimit.exists_fg_subalgebra_isInvertible_pullback_iso X fX L
+      (isInvertible_of_isInvertibleModule L)
+  let fZ := pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
+  let q := pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
+  have hsq : IsPullback fZ q _ fX := IsPullback.of_hasPullback _ _
+  have : IsProper fZ := MorphismProperty.of_isPullback hsq.flip inferInstance
+  have : Flat fZ := MorphismProperty.of_isPullback hsq.flip inferInstance
+  have : IsAffineHom q := MorphismProperty.of_isPullback hsq (isAffineHom_of_isAffine _)
+  have : Algebra.FiniteType k A' := (Subalgebra.fg_iff_finiteType _).1 hA'
+  have : IsNoetherianRing A' := Algebra.FiniteType.isNoetherianRing k A'
+  have := LocallyOfFiniteType.isLocallyNoetherian fZ
+  have := @DCAG.Divisors.isFinitePresentation_of_isInvertible _ M hM
+  have : M.IsCoherent :=
+    DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFinitePresentation M inferInstance
+  have := (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M).1
+  have := (DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry M).mp
+    (@DCAG.Divisors.isFiniteLocallyFree_of_isInvertible _ M hM)
+  have := DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule L
+  exact ⟨A', inferInstance, inferInstance, _, fZ, inferInstance, M, inferInstance,
+    fun i ↦ q ⁻¹ᵁ U i, Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom),
+    by rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top],
+    fun i ↦ (hUaff i).preimage q,
+    AlgebraicGeometry.VectorBundleCodimensionOne.isFlatOver_of_isFiniteLocallyFree fZ M,
+    finrank_fibreCohomology_eq_of_isPullback fZ M p _ _
+      (isPullback_baseChange_val fX A' p hp₁ hp₂) L e⟩
+
+include hU hUaff in
+/-- For a `k`-algebra `A`, the locus in `Spec A` where the fibres of an invertible module on `X_A`
+have vanishing `H¹` and `r`-dimensional `H⁰` is open. -/
 theorem isOpen_setOf_fibreCohomology_affine
     (L : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX).Modules)
     [DCAG.Ample.IsInvertibleModule _ L] (r : ℕ) :
@@ -71,139 +130,29 @@ theorem isOpen_setOf_fibreCohomology_affine
       Module.finrank ((Spec (.of A)).residueField x)
           (fibreCohomology (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX) L x 0)
         = r} := by
-  have : CompactSpace X := ⟨QuasiCompact.isCompact_preimage (f := fX) _ isOpen_univ isCompact_univ⟩
-  have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated fX
-  obtain ⟨A', hA', L', hL', p, hp₁, hp₂, ⟨e⟩⟩ :=
-    DCAG.FGSubalgebraLimit.exists_fg_subalgebra_isInvertible_pullback_iso X fX L
-      (isInvertible_of_isInvertibleModule L)
-  set fA := pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX
-  set fA' := pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
-  set pA' := pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
-  have hsqA' : IsPullback fA' pA' (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX :=
-    IsPullback.of_hasPullback _ _
-  have hcomp : Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k A')) =
-        Spec.map (CommRingCat.ofHom (algebraMap k A)) := by
-    rw [← Spec.map_comp]; rfl
-  have hbig : IsPullback (p ≫ pA') fA fX
-      (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap k A'))) := by
-    rw [hp₂, hcomp]; exact (IsPullback.of_hasPullback _ _).flip
-  have hsq : IsPullback p fA fA' (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom)) :=
-    IsPullback.of_right hbig hp₁ hsqA'.flip
-  have : IsProper fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have : IsSeparated fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have : IsAffineHom pA' := MorphismProperty.of_isPullback hsqA' (isAffineHom_of_isAffine _)
-  have : Algebra.FiniteType k A' := (Subalgebra.fg_iff_finiteType _).1 hA'
-  have : IsNoetherianRing A' := Algebra.FiniteType.isNoetherianRing k A'
-  have : IsLocallyNoetherian (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX) :=
-    LocallyOfFiniteType.isLocallyNoetherian fA'
-  have : L'.IsFinitePresentation := @DCAG.Divisors.isFinitePresentation_of_isInvertible _ L' hL'
-  have : L'.IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFinitePresentation L' inferInstance
-  have : L'.IsQuasicoherent :=
-    (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent L').1
-  have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} L' :=
-    (DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry L').mp
-      (@DCAG.Divisors.isFiniteLocallyFree_of_isInvertible _ L' hL')
-  have : Flat fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have hflat : IsFlatOver fA'.toLRSHom.toShHom L' :=
-    AlgebraicGeometry.VectorBundleCodimensionOne.isFlatOver_of_isFiniteLocallyFree fA' L'
-  have hU' : (⊤ : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX).Opens) =
-      ⨆ i, pA' ⁻¹ᵁ U i := by
-    rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top]
-  have hUaff' : ∀ i, IsAffineOpen (pA' ⁻¹ᵁ U i) := fun i => (hUaff i).preimage pA'
-  have hO := isOpen_setOf_fibreCohomology fA' (fun i => pA' ⁻¹ᵁ U i) L' hU' hUaff' hflat r
-  have hL : L.IsQuasicoherent :=
-    DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule L
-  have htr (x : Spec (.of A)) (n : ℕ) :=
-    finrank_fibreCohomology_eq_of_isPullback fA' L' p fA _ hsq L e x n
-  have : {x : Spec (.of A) |
-      Module.finrank ((Spec (.of A)).residueField x) (fibreCohomology fA L x 1) = 0 ∧
-      Module.finrank ((Spec (.of A)).residueField x) (fibreCohomology fA L x 0) = r} =
-      (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom)).base ⁻¹'
-        {x' : Spec (.of A') |
-          Module.finrank ((Spec (.of A')).residueField x') (fibreCohomology fA' L' x' 1) = 0 ∧
-          Module.finrank ((Spec (.of A')).residueField x') (fibreCohomology fA' L' x' 0) = r} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage]
-    rw [htr x 1, htr x 0]
-  rw [this]
-  exact hO.preimage (Spec.map _).continuous
+  obtain ⟨B, _, _, Z, fZ, _, M, _, V, g, hV, hV', hM, h⟩ := exists_noetherian_model fX U hU hUaff L
+  have := (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M).1
+  simp only [h]
+  exact (isOpen_setOf_fibreCohomology fZ V M hV hV' hM r).preimage g.continuous
 
 include hU hUaff in
-/-- **The affine case of local constancy.** Over `Spec A` for a `k`-algebra `A`, the fibre Euler
-characteristic of an invertible module on `X_A` is locally constant. -/
+/-- For a `k`-algebra `A`, the fibre Euler characteristic of an invertible module on `X_A` is
+locally constant. -/
 @[ega "III 7.9.4" "special case"]
 theorem isLocallyConstant_fibreEuler_affine
     (L : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX).Modules)
     [DCAG.Ample.IsInvertibleModule _ L] :
-    IsLocallyConstant fun x : Spec (.of A) =>
+    IsLocallyConstant fun x : Spec (.of A) ↦
       (Module.finrank ((Spec (.of A)).residueField x)
           (fibreCohomology (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX) L x 0)
         : ℤ) -
       Module.finrank ((Spec (.of A)).residueField x)
           (fibreCohomology (pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX)
             L x 1) := by
-  have : CompactSpace X := ⟨QuasiCompact.isCompact_preimage (f := fX) _ isOpen_univ isCompact_univ⟩
-  have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated fX
-  obtain ⟨A', hA', L', hL', p, hp₁, hp₂, ⟨e⟩⟩ :=
-    DCAG.FGSubalgebraLimit.exists_fg_subalgebra_isInvertible_pullback_iso X fX L
-      (isInvertible_of_isInvertibleModule L)
-  set fA := pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX
-  set fA' := pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
-  set pA' := pullback.snd (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX
-  have hsqA' : IsPullback fA' pA' (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX :=
-    IsPullback.of_hasPullback _ _
-  have hcomp : Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k A')) =
-        Spec.map (CommRingCat.ofHom (algebraMap k A)) := by
-    rw [← Spec.map_comp]; rfl
-  have hbig : IsPullback (p ≫ pA') fA fX
-      (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom) ≫
-        Spec.map (CommRingCat.ofHom (algebraMap k A'))) := by
-    rw [hp₂, hcomp]; exact (IsPullback.of_hasPullback _ _).flip
-  have hsq : IsPullback p fA fA' (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom)) :=
-    IsPullback.of_right hbig hp₁ hsqA'.flip
-  have : IsProper fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have : IsSeparated fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have : IsAffineHom pA' := MorphismProperty.of_isPullback hsqA' (isAffineHom_of_isAffine _)
-  have : Algebra.FiniteType k A' := (Subalgebra.fg_iff_finiteType _).1 hA'
-  have : IsNoetherianRing A' := Algebra.FiniteType.isNoetherianRing k A'
-  have : IsLocallyNoetherian (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX) :=
-    LocallyOfFiniteType.isLocallyNoetherian fA'
-  have : L'.IsFinitePresentation := @DCAG.Divisors.isFinitePresentation_of_isInvertible _ L' hL'
-  have : L'.IsCoherent :=
-    DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isFinitePresentation L' inferInstance
-  have : L'.IsQuasicoherent :=
-    (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent L').1
-  have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} L' :=
-    (DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry L').mp
-      (@DCAG.Divisors.isFiniteLocallyFree_of_isInvertible _ L' hL')
-  have : Flat fA' := MorphismProperty.of_isPullback hsqA'.flip inferInstance
-  have hflat : IsFlatOver fA'.toLRSHom.toShHom L' :=
-    AlgebraicGeometry.VectorBundleCodimensionOne.isFlatOver_of_isFiniteLocallyFree fA' L'
-  have hU' : (⊤ : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) fX).Opens) =
-      ⨆ i, pA' ⁻¹ᵁ U i := by
-    rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top]
-  have hUaff' : ∀ i, IsAffineOpen (pA' ⁻¹ᵁ U i) := fun i => (hUaff i).preimage pA'
-  have hO := isLocallyConstant_fibreCohomology_euler fA' (fun i => pA' ⁻¹ᵁ U i) L' hU' hUaff' hflat
-  have hL : L.IsQuasicoherent :=
-    DCAG.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule L
-  have htr (x : Spec (.of A)) (n : ℕ) :=
-    finrank_fibreCohomology_eq_of_isPullback fA' L' p fA _ hsq L e x n
-  have : (fun x : Spec (.of A) =>
-      (Module.finrank ((Spec (.of A)).residueField x) (fibreCohomology fA L x 0) : ℤ) -
-      Module.finrank ((Spec (.of A)).residueField x) (fibreCohomology fA L x 1)) =
-      (fun x' : Spec (.of A') =>
-        (Module.finrank ((Spec (.of A')).residueField x') (fibreCohomology fA' L' x' 0) : ℤ) -
-        Module.finrank ((Spec (.of A')).residueField x') (fibreCohomology fA' L' x' 1)) ∘
-        (Spec.map (CommRingCat.ofHom (Subalgebra.val A').toRingHom)).base := by
-    funext x
-    simp only [Function.comp_apply]
-    rw [htr x 1, htr x 0]
-  rw [this]
-  exact hO.comp_continuous (Spec.map _).continuous
+  obtain ⟨B, _, _, Z, fZ, _, M, _, V, g, hV, hV', hM, h⟩ := exists_noetherian_model fX U hU hUaff L
+  have := (DCAG.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M).1
+  simp only [h]
+  exact (isLocallyConstant_fibreCohomology_euler fZ V M hV hV' hM).comp_continuous g.continuous
 
 end FG
 
@@ -220,8 +169,8 @@ theorem isProper_of_isPullback : IsProper fT := MorphismProperty.of_isPullback h
 
 omit [IsProper fX] in
 include hT in
-/-- The local chart used to reduce to the affine case: an open immersion from an affine scheme
-through every point, and the base change of the family to it. -/
+/-- Every point of `T` lies in the image of an open immersion from an affine scheme, with the base
+change of the family to it. -/
 theorem exists_affineChart (x : T) :
     ∃ (R : Type u) (_ : CommRing R) (_ : Algebra k R) (ι : Spec (.of R) ⟶ T)
       (_ : IsOpenImmersion ι) (y : Spec (.of R))
@@ -246,8 +195,8 @@ theorem exists_affineChart (x : T) :
   exact IsPullback.of_right hbig (hT.lift_snd _ _ _) hT
 
 include hU hUaff hT in
-/-- **The fibre locus with vanishing `H¹` and `r`-dimensional `H⁰` is open**, for an invertible
-module on any base change of `X`. -/
+/-- The fibre locus with vanishing `H¹` and `r`-dimensional `H⁰` is open, for an invertible module
+on any base change of `X`. -/
 theorem isOpen_setOf_fibreCohomology_of_isPullback (r : ℕ) :
     IsOpen {t : T |
       Module.finrank (T.residueField t) (fibreCohomology fT L t 1) = 0 ∧
@@ -278,10 +227,10 @@ theorem isOpen_setOf_fibreCohomology_of_isPullback (r : ℕ) :
   · rwa [Set.mem_preimage, hy]
 
 include hU hUaff hT in
-/-- **The fibre Euler characteristic is locally constant**, for an invertible module on any base
-change of `X`. -/
+/-- The fibre Euler characteristic is locally constant, for an invertible module on any base change
+of `X`. -/
 theorem isLocallyConstant_fibreEuler_of_isPullback :
-    IsLocallyConstant fun t : T =>
+    IsLocallyConstant fun t : T ↦
       (Module.finrank (T.residueField t) (fibreCohomology fT L t 0) : ℤ) -
         Module.finrank (T.residueField t) (fibreCohomology fT L t 1) := by
   have : IsProper fT := isProper_of_isPullback fX a gT fT hT

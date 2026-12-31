@@ -2,36 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/Diagonal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.ClosedImmersion
 
 /-!
-# The diagonal of a morphism in an over category, and descent of separatedness
+# The diagonal in an over category, and descent of separatedness
 
-A morphism `f : X ⟶ Y` of schemes over a base `S` has a diagonal `pullback.diagonal f` taken in
-the over category, and separatedness of `f` is closedness of that diagonal. This file records how
-the diagonal in an over category compares with the diagonal of the underlying morphism of schemes,
-and uses that comparison to descend separatedness along a cofiltered inverse system of schemes
-with affine transition morphisms.
+A pullback-preserving functor carries the diagonal of a morphism to the diagonal of its image. So
+separatedness after base change to a cofiltered limit descends to a stage.
 
 ## Main results
 
-* `AlgebraicGeometry.prop_map_pullback_diagonal_iff`: a property of morphisms of schemes which
-  respects isomorphisms holds for the image of the diagonal under a pullback-preserving functor
-  exactly when it holds for the diagonal of the image.
-* `AlgebraicGeometry.exists_isSeparated_baseChange_of_isLimit`: separatedness after base change to
-  the inverse limit descends to a finite stage.
-
-## Implementation notes
-
-Schemes over a fixed base and their base changes are represented by `CategoryTheory.Over` and
-`CategoryTheory.Over.pullback`. The phrase "some `i ≥ i₀`" is expressed by an object `i` together
-with a morphism `i ⟶ i₀` in the cofiltered indexing category. This generalizes the directed
-partially ordered index set in the source.
+* `AlgebraicGeometry.prop_map_pullback_diagonal_iff`: properties of the diagonal and of its image.
+* `AlgebraicGeometry.exists_isSeparated_baseChange_of_isLimit`: the descent of separatedness.
+* `AlgebraicGeometry.exists_isSeparated_overPullbackObj_of_isLimit`: the case of a structure
+  morphism.
 
 ## References
 
@@ -50,8 +38,8 @@ namespace AlgebraicGeometry
 
 section Comparison
 
-/-- A functor preserving the pullback of `f` with itself carries the diagonal of `f` to the
-diagonal of `F.map f`, up to the comparison isomorphism of the two pullbacks. -/
+/-- A functor preserving the pullback of `f` with itself carries the diagonal of `f` to the diagonal
+of `F.map f`, up to the comparison isomorphism of the two pullbacks. -/
 lemma map_pullback_diagonal {C : Type u} [Category.{v} C] {D : Type w} [Category.{v} D]
     (F : C ⥤ D) {X Y : C} (f : X ⟶ Y) [HasPullback f f] [HasPullback (F.map f) (F.map f)]
     [PreservesLimit (cospan f f) F] :
@@ -66,8 +54,7 @@ lemma map_pullback_diagonal {C : Type u} [Category.{v} C] {D : Type w} [Category
     simp
 
 /-- A property of morphisms of schemes which respects isomorphisms holds for the image of the
-diagonal under a pullback-preserving functor exactly when it holds for the diagonal of the
-image. -/
+diagonal under a pullback-preserving functor exactly when it holds for the diagonal of the image. -/
 lemma prop_map_pullback_diagonal_iff (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     {C : Type*} [Category.{u} C] (F : C ⥤ Scheme.{u}) {X Y : C} (f : X ⟶ Y) [HasPullback f f]
     [HasPullback (F.map f) (F.map f)] [PreservesLimit (cospan f f) F] :
@@ -97,8 +84,8 @@ lemma quasiSeparatedSpace_pullback_self {X Y : Scheme.{u}} (f : X ⟶ Y) [QuasiS
   rw [quasiSeparatedSpace_iff_quasiSeparated, ← hterm]
   infer_instance
 
-/-- The target of the diagonal of a morphism of quasi-compact quasi-separated schemes over a base
-is quasi-compact and quasi-separated. -/
+/-- The target of the diagonal of a morphism of quasi-compact quasi-separated schemes over a base is
+quasi-compact and quasi-separated. -/
 lemma compactSpace_and_quasiSeparatedSpace_diagonalObj_left {S : Scheme.{u}} {X Y : Over S}
     (f : X ⟶ Y) [CompactSpace X.left] [QuasiSeparatedSpace X.left] [CompactSpace Y.left]
     [QuasiSeparatedSpace Y.left] :
@@ -128,9 +115,8 @@ end Comparison
 
 /-! ### Descending separatedness -/
 
-/-- **Stacks Project, Tag 01ZQ.** If a morphism over a stage of a cofiltered inverse system is
-separated after base change to the limit, then it is separated after base change to some later
-stage. -/
+/-- A morphism locally of finite type over a stage of a cofiltered inverse system which is separated
+after base change to the limit is separated after base change to some later stage. -/
 @[stacks 01ZQ]
 theorem exists_isSeparated_baseChange_of_isLimit
     {I : Type v} [Category.{v} I] (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I)
@@ -153,5 +139,27 @@ theorem exists_isSeparated_baseChange_of_isLimit
   let F := Over.pullback (D.map hi) ⋙ Over.forget (D.obj i)
   exact ⟨i, hi, (isSeparated_iff _).mpr
     ((prop_map_pullback_diagonal_iff (@IsClosedImmersion) F f₀).mp hclosedStage)⟩
+
+/-- Let `Z` be a quasi-compact quasi-separated scheme over the stage `D.obj i₀` of a cofiltered
+inverse system of such schemes with affine transition morphisms. If its base change to the limit is
+separated, so is that to some later stage. -/
+theorem exists_isSeparated_overPullbackObj_of_isLimit
+    {I : Type v} [Category.{v} I] [IsCofiltered I] [EssentiallySmall.{u} I]
+    (D : I ⥤ Scheme.{u}) [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
+    (c : Cone D) (hc : IsLimit c) (i₀ : I) (Z : Over (D.obj i₀))
+    [CompactSpace (D.obj i₀)] [QuasiSeparatedSpace (D.obj i₀)]
+    [CompactSpace Z.left] [QuasiSeparatedSpace Z.left]
+    [IsSeparated ((Over.pullback (c.π.app i₀)).obj Z).hom] :
+    ∃ (i : I) (g : i ⟶ i₀), IsSeparated ((Over.pullback (D.map g)).obj Z).hom := by
+  let τ : Z ⟶ Over.mk (𝟙 (D.obj i₀)) := Over.homMk Z.hom
+  have : CompactSpace (Over.mk (𝟙 (D.obj i₀))).left :=
+    inferInstanceAs (CompactSpace (D.obj i₀))
+  have : QuasiSeparatedSpace (Over.mk (𝟙 (D.obj i₀))).left :=
+    inferInstanceAs (QuasiSeparatedSpace (D.obj i₀))
+  have : IsSeparated ((Over.pullback (c.π.app i₀)).map τ).left :=
+    (overPullback_map_terminal_iff (@IsSeparated) _ Z).mpr ‹_›
+  obtain ⟨i, g, hsep⟩ :=
+    exists_isSeparated_baseChange_of_isLimit D c i₀ Z (Over.mk (𝟙 (D.obj i₀))) τ hc
+  exact ⟨i, g, (overPullback_map_terminal_iff (@IsSeparated) _ Z).mp hsep⟩
 
 end AlgebraicGeometry

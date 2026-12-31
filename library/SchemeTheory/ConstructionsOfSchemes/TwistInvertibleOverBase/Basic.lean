@@ -2,54 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistInvertibleOverBase/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
 public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Polynomial
+public import SchemeTheory.GroupoidSchemes.IdealSheafComap
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+public import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+public import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
 public import SchemeTheory.MorphismsOfSchemes.AmpleProjectiveImmersion.Basic
-public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
 
 /-!
 # `𝒪(1)` on `ℙⁿ_S` is invertible, over an arbitrary base scheme
 
-The hyperplane sheaf `𝒪(1)` of [Stacks, Tag 01MN] on relative projective space `ℙⁿ_S` is an
-invertible `𝒪_{ℙⁿ_S}`-module, with no hypothesis on `S` or on `n`.
-
-The integral model `AlgebraicGeometry.projectiveSpaceAtUniverse n` is `Proj` of a polynomial ring
-graded by total degree, which is generated in degree one over its degree-zero part, so every
-`𝒪(d)` on it is invertible by
-`DCAG.AlgebraicGeometry.TwistFlatness.isInvertible_twistingSheaf_of_adjoin_degree_one`. The
-relative sheaf `DCAG.AmpleProjectiveImmersion.projectiveSpaceTwistingSheaf` is defined as the
-pullback of the integral model's `𝒪(1)` along `ℙⁿ_S ⟶ ℙⁿ_ℤ`, and invertibility is preserved by
-pullback ([Stacks, Tag 0B8L], `DCAG.InvertiblePullback.isInvertibleModule_pullback`). For
-`S = Spec R` and the `DCAG.AlgebraicGeometry.ProjTwistFunctor.projectiveTwistingSheaf` spelling
-the same statement is
-`DCAG.AlgebraicGeometry.TwistFlatness.isInvertible_projectiveTwistingSheaf`.
-
-Since an epimorphism between invertible sheaves of modules on a scheme is an isomorphism
-(`DCAG.AlgebraicGeometry.ProjTwistMono.isIso_of_epi_of_isInvertible`), it follows that for an
-invertible `M` on `X` and any `i : X ⟶ ℙⁿ_S`, an epimorphism between `M` and `i^* 𝒪(1)`, in
-either direction, gives an isomorphism `M ≅ i^* 𝒪(1)`: the shape of the conclusion of the twist
-half of [Stacks, Tag 01NE] (`DCAG.AmpleImmersionReduction.TwistPullback`).
+The sheaf `𝒪(1)` on `ℙⁿ_S` is invertible for every scheme `S` ([Stacks, Tag 01MN]). For an
+invertible module `M` on `X` and a morphism `i : X ⟶ ℙⁿ_S`, an epimorphism between `M` and `i^*
+𝒪(1)`, in either direction, is an isomorphism.
 
 ## Main results
 
 * `DCAG.TwistInvertibleOverBase.isInvertible_twistingSheafAtUniverse` and
-  `DCAG.TwistInvertibleOverBase.isInvertibleModule_twistingSheafAtUniverse`: `𝒪(1)` on the
-  integral model `ℙⁿ_ℤ` is invertible.
-* `DCAG.TwistInvertibleOverBase.isInvertibleModule_projectiveSpaceTwistingSheaf`: **`𝒪(1)` on
-  `ℙⁿ_S` is invertible**, for every scheme `S`. An instance.
-* `DCAG.TwistInvertibleOverBase.isInvertibleModule_pullback_projectiveSpaceTwistingSheaf`:
-  `i^* 𝒪(1)` is invertible for every `i : X ⟶ ℙⁿ_S`.
-
-## Implementation notes
-
-No Stacks tag attribute is attached: nothing below is one of the assertions of Tag 01NE, which is
-a representability statement, and Tag 01MN is the definition of the twisting sheaf.
+  `DCAG.TwistInvertibleOverBase.isInvertibleModule_twistingSheafAtUniverse`: `𝒪(1)` on the integral
+  model `ℙⁿ_ℤ` is invertible.
+* `DCAG.TwistInvertibleOverBase.isInvertibleModule_projectiveSpaceTwistingSheaf`: `𝒪(1)` on `ℙⁿ_S`
+  is invertible, for every scheme `S` and every `n`.
+* `DCAG.TwistInvertibleOverBase.isInvertibleModule_pullback_projectiveSpaceTwistingSheaf`: `i^*
+  𝒪(1)` is invertible, for every morphism `i : X ⟶ ℙⁿ_S`.
 
 ## References
 
@@ -71,12 +60,8 @@ namespace DCAG.TwistInvertibleOverBase
 
 /-! ### The absolute case -/
 
-/-- **`𝒪(1)` on the integral model `ℙⁿ_ℤ` is invertible**, in the sense of
-`DCAG.SheafOfModules.IsInvertible`.
-
-`AlgebraicGeometry.projectiveSpaceAtUniverse n` is `Proj` of the polynomial ring in `n + 1`
-variables graded by total degree, which is generated in degree one over its degree-zero part. -/
-@[ega "II 2.6.1" "special case", ega "II 3.2.5" "special case"]
+/-- `𝒪(1)` on the integral model `ℙⁿ_ℤ` is invertible, in the sense of
+`DCAG.SheafOfModules.IsInvertible`. See also [EGA, II 2.6.1], [EGA, II 3.2.5]. -/
 theorem isInvertible_twistingSheafAtUniverse (n : ℕ) :
     DCAG.SheafOfModules.IsInvertible (projectiveSpaceAtUniverse.{u} n).presheaf
       (projectiveSpaceAtUniverse.{u} n).ringCatSheaf.2 (twistingSheafAtUniverse.{u} n) := by
@@ -87,26 +72,22 @@ theorem isInvertible_twistingSheafAtUniverse (n : ℕ) :
     (DCAG.AlgebraicGeometry.TwistFlatness.adjoin_degree_one_homogeneousSubmodule
       (Fin (n + 1)) (ULift.{u} ℤ)) 1
 
-/-- **`𝒪(1)` on `ℙⁿ_ℤ` is invertible**, in the sense of `DCAG.Ample.IsInvertibleModule`. -/
+/-- `𝒪(1)` on `ℙⁿ_ℤ` is invertible, in the sense of `DCAG.Ample.IsInvertibleModule`. -/
 instance isInvertibleModule_twistingSheafAtUniverse (n : ℕ) :
     DCAG.Ample.IsInvertibleModule (projectiveSpaceAtUniverse.{u} n)
       (twistingSheafAtUniverse.{u} n) :=
-  (DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
-    (isInvertible_twistingSheafAtUniverse n)
+  isInvertible_twistingSheafAtUniverse n
 
 /-! ### The relative case -/
 
-/-- **`𝒪(1)` on `ℙⁿ_S` is invertible**, for every scheme `S` and every `n`.
-
-The relative hyperplane sheaf is by definition the pullback of the integral model's along
-`ℙⁿ_S ⟶ ℙⁿ_ℤ`, so this is the absolute case together with [Stacks, Tag 0B8L]. -/
+/-- `𝒪(1)` on `ℙⁿ_S` is invertible, for every scheme `S` and every `n`. -/
 instance isInvertibleModule_projectiveSpaceTwistingSheaf (n : ℕ) (S : Scheme.{u}) :
     DCAG.Ample.IsInvertibleModule (projectiveSpaceOver n S)
       (projectiveSpaceTwistingSheaf n S) :=
   DCAG.InvertiblePullback.isInvertibleModule_pullback
     (projectiveSpaceOver.toIntegralAtUniverse n S) (twistingSheafAtUniverse.{u} n)
 
-/-- **`i^* 𝒪(1)` is invertible, for every morphism `i : X ⟶ ℙⁿ_S`.** -/
+/-- `i^* 𝒪(1)` is invertible, for every morphism `i : X ⟶ ℙⁿ_S`. -/
 instance isInvertibleModule_pullback_projectiveSpaceTwistingSheaf {X S : Scheme.{u}} (n : ℕ)
     (i : X ⟶ projectiveSpaceOver n S) :
     DCAG.Ample.IsInvertibleModule X
@@ -114,5 +95,3 @@ instance isInvertibleModule_pullback_projectiveSpaceTwistingSheaf {X S : Scheme.
   DCAG.InvertiblePullback.isInvertibleModule_pullback i (projectiveSpaceTwistingSheaf n S)
 
 end DCAG.TwistInvertibleOverBase
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreeSigmaYoneda.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -14,23 +15,6 @@ public import Mathlib.CategoryTheory.EssentiallySmall
 
 /-!
 # Free sheaves of modules on coproducts of representables
-
-Let `(C, J)` be a site, `S` a sheaf of rings on it and `V : ι → C` a family of objects indexed by
-a type `ι` in the universe of the sections. The free sheaf of `S`-modules on the coproduct of the
-presheaves represented by the `V i` corepresents the functor `M ↦ ∏ᵢ M(V i)`. Consequently:
-
-* every left adjoint of the pushforward `SheafOfModules.pushforward φ` along a continuous functor
-  `Φ : C ⥤ D` sends it to the free sheaf of modules on the coproduct of the presheaves represented
-  by the `Φ (V i)` (`leftAdjointObjFreeSigmaYonedaIso`);
-* on an essentially small site every sheaf of modules is a quotient of such a free sheaf of
-  modules (`exists_epi_freeSigmaYoneda`).
-
-## Main definitions
-
-* `DCAG.SheafOfModules.SigmaYoneda.sigmaYoneda`: the coproduct of the presheaves of sets
-  represented by the `V i`.
-* `DCAG.SheafOfModules.SigmaYoneda.freeSigmaYoneda`: the sheafification of the free presheaf of
-  modules on it.
 -/
 
 @[expose] public noncomputable section
@@ -45,21 +29,19 @@ section Presheaf
 
 variable {C : Type u₁} [Category.{u} C] {ι : Type u} (V : ι → C)
 
-/-- The coproduct of the presheaves of sets represented by the objects `V i`: its sections over
-`W` are the pairs of an index `i` and a morphism `W ⟶ V i`. -/
+/-- The coproduct of the presheaves represented by the `V i`. -/
 abbrev sigmaYoneda : Cᵒᵖ ⥤ Type u where
   obj W := Σ i, (W.unop ⟶ V i)
   map f := ↾fun x ↦ ⟨x.1, f.unop ≫ x.2⟩
 
-/-- The restriction along `f : W ⟶ W'` of a section `⟨i, g⟩` of `sigmaYoneda V` is
-`⟨i, f.unop ≫ g⟩`. -/
+/-- The restriction of `⟨i, g⟩` along `f` is `⟨i, f ≫ g⟩`. -/
 @[simp]
 theorem sigmaYoneda_map_apply {W W' : Cᵒᵖ} (f : W ⟶ W') (x : (sigmaYoneda V).obj W) :
     (sigmaYoneda V).map f x = ⟨x.1, f.unop ≫ x.2⟩ :=
   rfl
 
-/-- A morphism out of the coproduct of the presheaves represented by the `V i` is a family of
-sections over the `V i` (the Yoneda lemma). -/
+/-- A morphism from the coproduct of the presheaves represented by the `V i` is a family of sections
+over the `V i`. -/
 def homEquiv (X : Cᵒᵖ ⥤ Type u) : (sigmaYoneda V ⟶ X) ≃ ∀ i, X.obj (op (V i)) where
   toFun f i := f.app (op (V i)) ⟨i, 𝟙 _⟩
   invFun x :=
@@ -83,20 +65,18 @@ variable {C : Type u₁} [Category.{u} C] {J : GrothendieckTopology C} (S : Shea
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   {ι : Type u} (V : ι → C)
 
-/-- The free sheaf of `S`-modules on the coproduct of the presheaves represented by the `V i`. -/
+/-- The free sheaf of modules on the coproduct of the presheaves represented by the `V i`. -/
 def freeSigmaYoneda : SheafOfModules.{u} S :=
   (PresheafOfModules.sheafification (𝟙 S.obj)).obj
     ((PresheafOfModules.free S.obj).obj (sigmaYoneda V))
 
-/-- **The universal property of `freeSigmaYoneda`**: a morphism out of it is a family of
-sections over the `V i`. -/
+/-- A morphism from `freeSigmaYoneda` to `M` is a family of sections of `M` over the `V i`. -/
 def freeSigmaYonedaHomEquiv (M : SheafOfModules.{u} S) :
     (freeSigmaYoneda S V ⟶ M) ≃ ∀ i, M.val.obj (op (V i)) :=
   ((PresheafOfModules.sheafificationAdjunction (𝟙 S.obj)).homEquiv _ M).trans
     (PresheafOfModules.freeHomEquiv.trans (homEquiv V _))
 
-/-- The family of sections of `N` attached to `f ≫ g` is the image under `g` of the family
-attached to `f`. -/
+/-- The sections of `f ≫ g` are the images under `g` of those of `f`. -/
 theorem freeSigmaYonedaHomEquiv_comp {M N : SheafOfModules.{u} S} (f : freeSigmaYoneda S V ⟶ M)
     (g : M ⟶ N) (i : ι) :
     freeSigmaYonedaHomEquiv S V N (f ≫ g) i = g.val.app _ (freeSigmaYonedaHomEquiv S V M f i) :=
@@ -115,21 +95,21 @@ variable {C : Type u₁} [Category.{u} C] {J : GrothendieckTopology C}
   {E : SheafOfModules.{u} S ⥤ SheafOfModules.{u} R} (adj : E ⊣ SheafOfModules.pushforward.{u} φ)
   {ι : Type u} (V : ι → C)
 
-/-- The bijection `Hom(E(free(∐ yV)), M) ≃ Hom(free(∐ yΦV), M)`, natural in `M`. -/
+/-- Let `E` be left adjoint to the direct image of modules along `Φ`. Morphisms to `M` from `E` of
+the free sheaf on the `V i` are those from the free sheaf on the `Φ(V i)`. -/
 def leftAdjointHomEquiv (M : SheafOfModules.{u} R) :
     (E.obj (freeSigmaYoneda S V) ⟶ M) ≃ (freeSigmaYoneda R (fun i ↦ Φ.obj (V i)) ⟶ M) :=
   (adj.homEquiv _ M).trans ((freeSigmaYonedaHomEquiv S V _).trans
     (freeSigmaYonedaHomEquiv R (fun i ↦ Φ.obj (V i)) M).symm)
 
-/-- The family of sections attached to `leftAdjointHomEquiv φ adj V M f` is the family of sections
-attached to the adjoint transpose of `f`. -/
+/-- The sections of `leftAdjointHomEquiv φ adj V M f` are those of the adjoint of `f`. -/
 theorem freeSigmaYonedaHomEquiv_leftAdjointHomEquiv (M : SheafOfModules.{u} R)
     (f : E.obj (freeSigmaYoneda S V) ⟶ M) :
     freeSigmaYonedaHomEquiv R (fun i ↦ Φ.obj (V i)) M (leftAdjointHomEquiv φ adj V M f) =
       freeSigmaYonedaHomEquiv S V _ (adj.homEquiv _ M f) :=
   Equiv.apply_symm_apply _ _
 
-/-- The bijection `leftAdjointHomEquiv` is natural in the target sheaf of modules. -/
+/-- `leftAdjointHomEquiv` is natural in `M`. -/
 theorem leftAdjointHomEquiv_comp {M N : SheafOfModules.{u} R}
     (f : E.obj (freeSigmaYoneda S V) ⟶ M) (g : M ⟶ N) :
     leftAdjointHomEquiv φ adj V N (f ≫ g) = leftAdjointHomEquiv φ adj V M f ≫ g := by
@@ -140,8 +120,8 @@ theorem leftAdjointHomEquiv_comp {M N : SheafOfModules.{u} R}
     freeSigmaYonedaHomEquiv_comp]
   rfl
 
-/-- **A left adjoint of the pushforward of sheaves of modules sends the free sheaf of modules on
-a coproduct of representables to the free sheaf of modules on the coproduct of the images.** -/
+/-- A left adjoint of the direct image along `Φ` takes the free sheaf on the `V i` to that on the
+`Φ(V i)`. -/
 def leftAdjointObjFreeSigmaYonedaIso :
     E.obj (freeSigmaYoneda S V) ≅ freeSigmaYoneda R (fun i ↦ Φ.obj (V i)) where
   hom := (leftAdjointHomEquiv φ adj V _).symm (𝟙 _)
@@ -159,8 +139,7 @@ section Cover
 variable {C : Type u₁} [Category.{u} C] {J : GrothendieckTopology C} (S : Sheaf J RingCat.{u})
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **On an essentially small site every sheaf of modules is a quotient of a free sheaf of
-modules on a coproduct of representables**, indexed by a type in the universe of the sections. -/
+/-- On an essentially small site, a sheaf of modules is a quotient of some `freeSigmaYoneda`. -/
 theorem exists_epi_freeSigmaYoneda [EssentiallySmall.{u} C] (M : SheafOfModules.{u} S) :
     ∃ (ι : Type u) (V : ι → C) (p : freeSigmaYoneda S V ⟶ M), Epi p := by
   let e := equivSmallModel.{u} C

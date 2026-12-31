@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.FieldTheory.Separable
 public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
@@ -102,10 +104,10 @@ variable (ψ : A ⊗[R] R' →+* C) (hψ : ψ.comp Algebra.TensorProduct.include
   [IsLocalHom (algebraMap A C)]
 
 include hψ hC in
-/-- **The closed fibre is a field.**  Let `(R, 𝔪, k) → (R', 𝔪', k')` be a local homomorphism of
-local rings with `𝔪R' = 𝔪'` and `k'/k` separable algebraic, `R → A` a local homomorphism of local
-rings, and `C` a localization of `A ⊗[R] R'` at a prime ideal such that `A → C` is local.  Then the
-maximal ideal of `A` generates that of `C`. -/
+/-- Let `(R, 𝔪, k) → (R', 𝔪', k')` be a local homomorphism of local rings with `𝔪R' = 𝔪'` and `k'/k`
+separable algebraic, `R → A` a local homomorphism of local rings, and `C` a localization of
+`A ⊗[R] R'` at a prime ideal such that `A → C` is local. Then the maximal ideal of `A` generates
+that of `C`. -/
 theorem map_maximalIdeal_eq_of_isLocalization_tensorProduct
     (h : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
     [Algebra.IsSeparable (ResidueField R) (ResidueField R')] :
@@ -139,10 +141,9 @@ variable (ψ : A ⊗[R] R' →+* C) (hψ : ψ.comp Algebra.TensorProduct.include
   [IsLocalHom (algebraMap A C)]
 
 include hψ hC in
-/-- **Regularity under a flat base change.**  In the situation of
-`IsLocalRing.map_maximalIdeal_eq_of_isLocalization_tensorProduct`, suppose that `C` is Noetherian
-and flat over `A`.  If `A` is regular, then so is `C` ([Stacks, Tag 031E], which is AxiomMath's
-`isRegularLocalRing_of_flat_of_closedFibre`). -/
+/-- In the situation of `IsLocalRing.map_maximalIdeal_eq_of_isLocalization_tensorProduct`, suppose
+that `C` is Noetherian and flat over `A`. If `A` is regular, then so is `C` ([Stacks, Tag 031E],
+which is AxiomMath's `isRegularLocalRing_of_flat_of_closedFibre`). -/
 theorem IsRegularLocalRing.of_isLocalization_tensorProduct [IsNoetherianRing C] [Module.Flat A C]
     (h : (maximalIdeal R).map (algebraMap R R') = maximalIdeal R')
     [Algebra.IsSeparable (ResidueField R) (ResidueField R')] (hA : IsRegularLocalRing A) :

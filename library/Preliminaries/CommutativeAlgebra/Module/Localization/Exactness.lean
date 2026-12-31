@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/Localization/Exactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -204,15 +204,32 @@ variable {R : Type*} [CommSemiring R] {M : Type*} [AddCommGroup M] [Module R M]
   (l : ∀ i j, Mf i →ₗ[R] Mff i j) (r : ∀ i j, Mf j →ₗ[R] Mff i j)
   [∀ i j, IsLocalizedModule.Away (f i * f j) ((l i j).comp (g i))]
 
-/-- Let `R` be a commutative semiring, let `f : ι → R` be a family of elements generating the unit
-ideal and let `M` be an `R`-module. Let `Mf i` be the localization of `M` away from `f i`, with
-localization map `g i`, and let `Mff i j` be the localization of `M` away from `f i * f j`,
-reached from `Mf i` by `l i j` and from `Mf j` by `r i j`. Then the sequence
-`0 → M → ∏ i, Mf i → ∏ (i, j), Mff i j`
-is exact, the first map being `m ↦ (g i m)` and the second
-`(m i) ↦ (l i j (m i) - r i j (m j))`. -/
+/-- Let the `f i` generate the unit ideal of `R`, and let `x i ∈ M_{f i}` agree in all
+`M_{f i f j}`. Then the `x i` are the images of one element of `M`. -/
+private theorem exists_forall_map_eq_of_span_range_eq_top (hf : Ideal.span (Set.range f) = ⊤)
+    (hlr : ∀ i j, (l i j).comp (g i) = (r i j).comp (g j)) {x : ∀ i, Mf i}
+    (hx : ∀ i j, l i j (x i) = r i j (x j)) : ∃ m, ∀ i, g i m = x i := by
+  obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1 ((Ideal.eq_top_iff_one _).1 hf)
+  have hspan : Ideal.span (Set.range fun i : (c.support : Set ι) ↦ f i) = ⊤ := by
+    rw [Ideal.eq_top_iff_one, ← hc, Finsupp.sum]
+    exact Submodule.sum_mem _ fun i hi ↦
+      Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩)
+  obtain ⟨m, hm⟩ := exists_forall_map_eq_of_finite (f := fun i : (c.support : Set ι) ↦ f i)
+    (fun i ↦ g i) (fun i j ↦ l i j) (fun i j ↦ r i j) hspan (fun i j ↦ hlr i j)
+    (x := fun i ↦ x i) (fun i j ↦ hx i j)
+  refine ⟨m, fun j ↦ sub_eq_zero.1 ?_⟩
+  have (i : (c.support : Set ι)) :
+      IsLocalizedModule.Away (f i * f j) ((r i j).comp (g j)) := by
+    rw [← hlr i j]
+    infer_instance
+  refine eq_zero_of_forall_map_eq_zero (f j) (g j) (fun i : (c.support : Set ι) ↦ r i j) hspan
+    fun i ↦ ?_
+  rw [map_sub, ← LinearMap.comp_apply, ← hlr i j, LinearMap.comp_apply, hm i, hx i j, sub_self]
+
+/-- Let the `f i` generate the unit ideal of `R`. For every module `M` the sequence
+`0 → M → ∏ M_{f i} → ∏ M_{f i f j}`, with the second map `(m i) ↦ (m i - m j)`, is exact. -/
 @[stacks 00EK]
-public theorem injective_pi_and_exact_of_span_range_eq_top
+theorem injective_pi_and_exact_of_span_range_eq_top
     (hf : Ideal.span (Set.range f) = ⊤)
     (hlr : ∀ i j, (l i j).comp (g i) = (r i j).comp (g j)) :
     Function.Injective (LinearMap.pi g) ∧
@@ -227,28 +244,9 @@ public theorem injective_pi_and_exact_of_span_range_eq_top
   · intro x
     constructor
     · intro hx
-      have hcompat : ∀ i j, l i j (x i) = r i j (x j) := fun i j ↦ by
-        simpa [sub_eq_zero] using congrFun hx (i, j)
-      obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.1
-        ((Ideal.eq_top_iff_one _).1 hf)
-      have hspan : Ideal.span (Set.range fun i : (c.support : Set ι) ↦ f i) = ⊤ := by
-        rw [Ideal.eq_top_iff_one, ← hc, Finsupp.sum]
-        exact Submodule.sum_mem _ fun i hi ↦
-          Submodule.smul_mem _ _ (Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩)
-      obtain ⟨m, hm⟩ := exists_forall_map_eq_of_finite (f := fun i : (c.support : Set ι) ↦ f i)
-        (fun i ↦ g i) (fun i j ↦ l i j) (fun i j ↦ r i j) hspan (fun i j ↦ hlr i j)
-        (x := fun i ↦ x i) (fun i j ↦ hcompat i j)
-      refine ⟨m, funext fun j ↦ ?_⟩
-      have : ∀ i : (c.support : Set ι),
-          IsLocalizedModule.Away (f i * f j) ((r i j).comp (g j)) := fun i ↦ by
-        rw [← hlr i j]
-        infer_instance
-      have hzero : g j m - x j = 0 :=
-        eq_zero_of_forall_map_eq_zero (f j) (g j) (fun i : (c.support : Set ι) ↦ r i j) hspan
-          fun i ↦ by
-          rw [map_sub, ← LinearMap.comp_apply, ← hlr i j, LinearMap.comp_apply, hm i,
-            hcompat i j, sub_self]
-      simpa using sub_eq_zero.1 hzero
+      obtain ⟨m, hm⟩ := exists_forall_map_eq_of_span_range_eq_top (g := g) (l := l) (r := r)
+        (x := x) hf hlr fun i j ↦ by simpa [sub_eq_zero] using congrFun hx (i, j)
+      exact ⟨m, funext hm⟩
     · rintro ⟨m, rfl⟩
       funext p
       simp only [LinearMap.pi_apply, LinearMap.sub_apply, LinearMap.comp_apply,

@@ -2,44 +2,107 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedGlobalSectionsUnitHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedGlobalSectionsCohomology
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SectionsWithSupportEtaleLocalHigher
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.CompactGeneration.SquareQcqs
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineQuasicoherentDerivedEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRepresentability
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedGlobalSectionsAtModel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedIsoLocal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackBounded
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
+public import Preliminaries.Categories.Adjunction.InternalHomTrace
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapEquivalence
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapSndBaseChange
+public import Preliminaries.Categories.Adjunction.RightAdjointBaseChange
+public import Preliminaries.Categories.Functor.FlipObjOfUncurryIso
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.LerayForUnboundedSections
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.MorphismsToDirectImageOfKInjective
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
+public import Preliminaries.CohomologyOnSites.DerivedTensor.SheafTensorColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.UnitLawNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunction
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
+public import Preliminaries.CohomologyOnSites.KFlat.SiteEquivalenceKFlatTransport
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsCorepresentable
+public import Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
+public import Preliminaries.CohomologyOnSites.Perfect.Duals
+public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnEquivalence
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.ExcisionGluing
+public import Preliminaries.DerivedCategories.HomBicomplexCohomology
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
+public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+public import Preliminaries.Injectives.KInjective.RightAdjointOfExact
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.Devissage.CompactGeneratedNatTransLocallySmall
+public import Preliminaries.MoreOnAlgebra.Devissage.IsoLocusOfNatTrans
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 public import Preliminaries.MoreOnAlgebra.Ext.CorepresentedHomotopyComparison
-public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
-public import Mathlib.CategoryTheory.Shift.ShiftSequence
-public import Mathlib.CategoryTheory.Shift.CommShift
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.RingedLocalization.RingedToposHomModulesComparison
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.TopologiesOnSchemes.SiteEquivalenceTensor
 
 /-!
 # The cohomology of `RΓ(X, -)` as morphisms out of the structure sheaf
 
-For an algebraic space `X` and `A ∈ D(𝒪_X)`, `H^0(X, A) = H^0(RΓ(X, A))` is the group of
-morphisms `𝒪_X[0] ⟶ A` of `D(𝒪_X)`, **naturally in `A`**: both functors are right derived
-functors of `L ↦ H^0(Γ(X, L))` on the homotopy category of `𝒪_X`-modules (their comparisons
-being invertible at K-injective complexes), so they agree by the uniqueness of right derived
-functors.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.globalSectionsZeroHomologyNatIso`: `H^0(X, -) ≅ Hom(𝒪_X[0], -)`, as
-  functors `D(𝒪_X) ⥤ AddCommGrpCat` (universe-lifted).
+For an algebraic space `X` and `A ∈ D(𝒪_X)`, `H^0(X, A) = H^0(RΓ(X, A))` is the group of morphisms
+`𝒪_X[0] ⟶ A` of `D(𝒪_X)`, naturally in `A`.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
-attribute [local instance] ModuleCat.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] ModuleCat.hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.SiteModules
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -56,13 +119,13 @@ abbrev unitModuleSmallEtale : Modules.{u, u} B S hS X.1 X.2 :=
   SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS X.1 X.2).O))
 
-/-- Global sections of `𝒪_X`-modules, read in abelian groups. -/
+/-- The abelian group of global sections of an `𝒪_X`-module. -/
 abbrev moduleGlobalSectionsSmallEtaleAb :
     Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} :=
   moduleGlobalSectionsSmallEtale.{u, u} B S hS X.1 X.2 ⋙
     forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) AddCommGrpCat.{u + 1}
 
-/-- `𝒪_X` corepresents global sections, read in abelian groups. -/
+/-- `Hom(𝒪_X, F) ≅ Γ(X, F)`, naturally in the `𝒪_X`-module `F`. -/
 def unitCoyonedaGlobalSectionsIso :
     preadditiveCoyoneda.obj (op (unitModuleSmallEtale X)) ≅ moduleGlobalSectionsSmallEtaleAb X :=
   coyonedaUnitGlobalSectionsIso _
@@ -73,7 +136,7 @@ abbrev globalSectionsZeroHomologyHomotopy :
   DCAG.Cohomology.Corepresented.homotopyHomologyFunctor.{u + 1}
     (moduleGlobalSectionsSmallEtaleAb X) 0
 
-/-- `H^0(X, -) = H^0(RΓ(X, -))`, read in abelian groups. -/
+/-- The functor `H^0(X, -) = H^0(RΓ(X, -))` from `D(𝒪_X)` to abelian groups. -/
 abbrev globalSectionsZeroHomology :
     DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤ AddCommGrpCat.{u + 1} :=
   derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2 ⋙
@@ -89,8 +152,7 @@ abbrev unitDerivedHom :
     preadditiveCoyoneda.obj (op ((DerivedCategory.singleFunctor _ 0).obj
       (unitModuleSmallEtale X))) ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1}
 
-/-- The comparison exhibiting `Hom(𝒪_X[0], -)` as a right derived functor of
-`L ↦ H^0(Γ(X, L))`. -/
+/-- The natural map from `H^0(Γ(X, L))` to `Hom(𝒪_X[0], L)`. -/
 abbrev unitDerivedHomUnit :
     globalSectionsZeroHomologyHomotopy X ⟶ DerivedCategory.Qh ⋙ unitDerivedHom X :=
   DCAG.Cohomology.Corepresented.homotopyComparison.{u + 1} (moduleGlobalSectionsSmallEtaleAb X)
@@ -103,8 +165,8 @@ abbrev globalSectionsHomotopyQh :
   (moduleGlobalSectionsSmallEtale.{u, u} B S hS X.1 X.2).mapHomotopyCategory
     (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- On complexes, `L ↦ H^0(Γ(X, L))` read in abelian groups is `H^0` of `Γ(X, L)` in the derived
-category of `Γ(X, 𝒪_X)`-modules, followed by the forgetful functor. -/
+/-- For a complex `L` of `𝒪_X`-modules, `H^0(Γ(X, L))` is the abelian group underlying `H^0` of
+`Γ(X, L)` in the derived category of `Γ(X, 𝒪_X)`-modules. -/
 def globalSectionsZeroHomologyHomotopyIso :
     HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ globalSectionsZeroHomologyHomotopy X ≅
       HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ globalSectionsHomotopyQh X ⋙
@@ -142,8 +204,7 @@ def globalSectionsZeroHomologyHomotopyIso :
         forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
           AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1})
 
-/-- The comparison exhibiting `H^0(X, -)` as a right derived functor of `L ↦ H^0(Γ(X, L))`: the
-unit of `RΓ(X, -)`, after the identification of the two readings of `H^0(Γ(X, L))`. -/
+/-- The natural map from `H^0(Γ(X, L))` to `H^0(X, L)`, induced by the unit `Γ(X, L) ⟶ RΓ(X, L)`. -/
 def globalSectionsZeroHomologyUnit :
     globalSectionsZeroHomologyHomotopy X ⟶ DerivedCategory.Qh ⋙ globalSectionsZeroHomology X :=
   Quotient.natTransLift _ ((globalSectionsZeroHomologyHomotopyIso X).hom ≫
@@ -155,8 +216,8 @@ def globalSectionsZeroHomologyUnit :
           forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2))
             AddCommGrpCat.{u + 1} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u + 1})))
 
-/-- The component of `globalSectionsZeroHomologyUnit` at a complex: the identification of the two
-readings of `H^0(Γ(X, L))`, followed by `H^0` of the unit of `RΓ(X, -)`. -/
+/-- The component of `globalSectionsZeroHomologyUnit` at a complex `L` is
+`globalSectionsZeroHomologyHomotopyIso`, followed by `H^0` of the unit of `RΓ(X, -)`. -/
 theorem globalSectionsZeroHomologyUnit_app_quotient
     (L : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
     (globalSectionsZeroHomologyUnit X).app
@@ -171,14 +232,14 @@ theorem globalSectionsZeroHomologyUnit_app_quotient
             ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L)) :=
   rfl
 
-/-- `L ↦ H^0(Γ(X, L))` has a right derived functor, since every complex of `𝒪_X`-modules has a
-K-injective resolution. -/
+/-- `L ↦ H^0(Γ(X, L))` has a right derived functor. -/
 instance hasRightDerivedFunctor_globalSectionsZeroHomologyHomotopy :
     (globalSectionsZeroHomologyHomotopy X).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
-  haveI := (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
-    (globalSectionsZeroHomologyHomotopy X)
-    (DCAG.Injectives.exists_kInjective_resolution_of_grothendieck
+  open Functor in
+  have := (hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
+    _, _, 0, _, _, 0} (globalSectionsZeroHomologyHomotopy X)
+    (DCAG.Injectives.exists_quasiIso_isKInjective_of_isGrothendieckAbelian
       (C := Modules.{u, u} B S hS X.1 X.2))).1
   inferInstance
 
@@ -186,28 +247,25 @@ instance hasRightDerivedFunctor_globalSectionsZeroHomologyHomotopy :
 instance isRightDerivedFunctor_unitDerivedHom :
     (unitDerivedHom X).IsRightDerivedFunctor (unitDerivedHomUnit X)
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
-  DCAG.Injectives.rightDerived_of_kInjective_units _ _ _ fun _ _ => inferInstance
+  DCAG.Injectives.rightDerived_of_kInjective_units _ _ _ fun _ _ ↦ inferInstance
 
-/-- `H^0(X, -)` is a right derived functor of `L ↦ H^0(Γ(X, L))`: its comparison is invertible at
-K-injective complexes, where the unit of `RΓ(X, -)` is. -/
+/-- `H^0(X, -)` is a right derived functor of `L ↦ H^0(Γ(X, L))`. -/
 instance isRightDerivedFunctor_globalSectionsZeroHomology :
     (globalSectionsZeroHomology X).IsRightDerivedFunctor (globalSectionsZeroHomologyUnit X)
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) := by
-  refine DCAG.Injectives.rightDerived_of_kInjective_units _ _ _ fun I _ => ?_
+  refine DCAG.Injectives.rightDerived_of_kInjective_units _ _ _ fun I _ ↦ ?_
   have h := DCAG.Injectives.rightDerivedUnit_isIso_at_kInjective (globalSectionsHomotopyQh X)
     _ ((globalSectionsHomotopyQh X).totalRightDerivedUnit DerivedCategory.Qh
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))) I
   rw [globalSectionsZeroHomologyUnit_app_quotient]
   infer_instance
 
-/-- **`H^0(X, -) ≅ Hom(𝒪_X[0], -)`, naturally on `D(𝒪_X)`**: both are right derived functors of
-`L ↦ H^0(Γ(X, L))`. -/
+/-- `H^0(X, -) ≅ Hom(𝒪_X[0], -)`, naturally on `D(𝒪_X)`. -/
 def globalSectionsZeroHomologyIso : globalSectionsZeroHomology X ≅ unitDerivedHom X :=
   Functor.rightDerivedUnique _ _ (globalSectionsZeroHomologyUnit X) (unitDerivedHomUnit X)
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
 
-/-- `RΓ(X, -)` commutes with the shifts: the structure carried by a total right derived functor of
-a functor commuting with the shifts. -/
+/-- `RΓ(X, -)` commutes with the shifts. -/
 instance commShift_derivedModuleGlobalSectionsSmallEtaleAtModel :
     (derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift
@@ -229,5 +287,3 @@ def globalSectionsZeroHomologyIsoUnitHom : globalSectionsZeroHomology X ≅ unit
       (unitHomLifted X) ≪≫ Functor.leftUnitor _
 
 end AlgebraicGeometry.Space
-
-end

@@ -6,32 +6,11 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleTransport.Basic
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.Basic
 public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
-public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
-public import SchemeTheory.PropertiesOfSchemes.AffineNonvanishing.Basic
-public import SchemeTheory.Divisors.NormAmple.Nonvanishing
-public import SchemeTheory.Divisors.NormInvertible.Recognition
-public import SchemeTheory.Divisors.NormInvertible.Basic
-public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
-public import SchemeTheory.Divisors.Morphisms.FiniteLocallyFree.Norm
-public import SchemeTheory.Divisors.NormInvertible.Cocycle
-public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
-public import Preliminaries.SheavesOfModules.PicardGroup.Basic
-public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Multiplication
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.Divisors.Norm.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.FiniteSet
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Descent of ampleness and of quasi-projectivity along a finite base change

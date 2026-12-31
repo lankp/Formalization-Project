@@ -2,14 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeCompKunneth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedReduced
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardReflectsIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
-public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceUnitNaturality
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-public import Preliminaries.Categories.Adjunction.KunnethBaseChangeComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaSnd
+public import Preliminaries.Categories.Adjunction.KunnethBaseChange
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.InterfaceUnitNaturality
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.IdealSheafSections
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecOpenRestriction.GeneralBaseChange
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
 
 /-!
 # The base change map attached to a map out of a derived pullback, over an affine base change
@@ -22,9 +49,8 @@ v          v
 Y' --g---> Y
 ```
 be a cartesian square of algebraic spaces with `f` and `g` quasi-compact and quasi-separated and
-`Y'` affine, let `E ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*E ⟶ K'`.  Through the
-Künneth argument of Stacks 08IR, the composite `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` of
-Stacks 0DKH is invertible as soon as the map on `X`
+`Y'` affine, let `E ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*E ⟶ K'`. The composite
+`Lg^*Rf_*E ⟶ Rf'_*L(g')^*E ⟶ Rf'_*K'` of Stacks 0DKH is invertible as soon as the map on `X`
 
 `E ⊗ᴸ Lf^*Rg_*𝒪_{Y'} ⟶ E ⊗ᴸ Rg'_*L(f')^*𝒪_{Y'} ⟶ Rg'_*(L(g')^*E ⊗ᴸ L(f')^*𝒪_{Y'})
   ⟶ Rg'_*(K' ⊗ᴸ L(f')^*𝒪_{Y'})`
@@ -52,8 +78,6 @@ open DCAG.Cohomology.DerivedPushforward (derivedPushforward)
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -113,22 +137,14 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g
   let O' := structureDerived Y'
   have hO' : QcohDerived B S hS Y' O' :=
     qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
-  let Rf := derivedModulePushforward B S hS f
-  let Rg := derivedModulePushforward B S hS g
-  let Lg := smallEtaleDerivedModulePullback B S hS g
-  have hRf : QcohDerived B S hS Y (Rf.obj E) :=
-    qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
-  have hRg : QcohDerived B S hS Y (Rg.obj O') :=
-    qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO'
+  have hRf := qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
+  have hRg := qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO'
   have key := DCAG.CategoryTheory.KunnethBaseChange.isIso_map_tensor_baseChange_comp_of_isIso
     (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS g)
     (smallEtaleDerivedModuleAdjunction B S hS f') (smallEtaleDerivedModuleAdjunction B S hS g')
     (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
     (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y'))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X'))
+    _ _ _ _
     (smallEtaleDerivedPullbackTensorIso f).hom (smallEtaleDerivedPullbackTensorIso f').hom
     (smallEtaleDerivedPullbackTensorIso g).hom (smallEtaleDerivedPullbackTensorIso g').hom E O' φ
     (tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso f g f' g' sq.w _ _)
@@ -136,16 +152,11 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensor (sq : IsPullback g
     (@Functor.map_isIso _ _ _ _ _ _ _ _ hψ)
     (isIso_smallEtaleProjectionFormulaMapSnd B S hS g hgqc hgqs _ hRf O' hO')
     (isIso_smallEtaleProjectionFormulaMap B S hS f' hf'qc hf'qs K' hK' O' hO')
-  have hsrc : QcohDerived B S hS Y'
-      (((smallEtaleDerivedTensor B S hS Y').obj (Lg.obj (Rf.obj E))).obj O') :=
-    qcohDerived_smallEtaleDerivedTensor Y' _ _
-      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g _ hRf) hO'
-  have htgt : QcohDerived B S hS Y'
-      (((smallEtaleDerivedTensor B S hS Y').obj
-        ((derivedModulePushforward B S hS f').obj K')).obj O') :=
-    qcohDerived_smallEtaleDerivedTensor Y' _ _
-      (qcohDerived_derivedModulePushforward_obj B S hS f' hf'qc hf'qs _ hK') hO'
-  have h₁ := isIso_of_isIso_derivedModulePushforward_map g hY' hsrc htgt _ key
+  have h₁ := isIso_of_isIso_derivedModulePushforward_map g hY'
+    (qcohDerived_smallEtaleDerivedTensor Y' _ _
+      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g _ hRf) hO')
+    (qcohDerived_smallEtaleDerivedTensor Y' _ _
+      (qcohDerived_derivedModulePushforward_obj B S hS f' hf'qc hf'qs _ hK') hO') _ key
   exact DCAG.CategoryTheory.KunnethBaseChange.isIso_of_isIso_uncurry_map_prod_id
     (smallEtaleDerivedTensor B S hS Y') O'
     (smallEtaleDerivedTensorProduct B S hS Y').unitComplexNatIso _ h₁
@@ -186,61 +197,30 @@ theorem isIso_smallEtaleTensorBaseChangeCompMap_of_isIso (sq : IsPullback g' f' 
   let O' := structureDerived Y'
   have hO' : QcohDerived B S hS Y' O' :=
     qcohDerived_singleFunctor_structureModule (X := Y'.1) (hX := Y'.2)
-  let Rf := derivedModulePushforward B S hS f
-  let Rg := derivedModulePushforward B S hS g
-  have hRf : QcohDerived B S hS Y (Rf.obj E) :=
-    qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
-  have hRg : QcohDerived B S hS Y (Rg.obj O') :=
-    qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO'
+  have hRf := qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE
+  have hRg := qcohDerived_derivedModulePushforward_obj B S hS g hgqc hgqs O' hO'
   have key := DCAG.CategoryTheory.KunnethBaseChange.isIso_map_tensorBaseChangeCompMap_iff
     (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedModuleAdjunction B S hS g)
     (smallEtaleDerivedModuleAdjunction B S hS f') (smallEtaleDerivedModuleAdjunction B S hS g')
     (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
     (smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w)
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y'))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
-    (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X'))
+    _ _ _ _
     (smallEtaleDerivedPullbackTensorIso f).hom (smallEtaleDerivedPullbackTensorIso f').hom
     (smallEtaleDerivedPullbackTensorIso g).hom (smallEtaleDerivedPullbackTensorIso g').hom E O' φ
     (tensorComparisonCompatible_smallEtaleDerivedPullbackTensorIso f g f' g' sq.w _ _)
     (isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs E hE _ hRg)
     (isIso_smallEtaleProjectionFormulaMapSnd B S hS g hgqc hgqs _ hRf O' hO')
     (isIso_smallEtaleProjectionFormulaMap B S hS f' hf'qc hf'qs K' hK' O' hO')
-  have hT : IsIso ((Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y')).map
-      ((smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E ≫
-        (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
-          (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f')).map φ) ×ₘ
-        𝟙 O')) := by
-    have h' : IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E ≫
-        (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
-          (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f')).map φ) := h
-    have hc : (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y')).map
-        ((smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E ≫
-          (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
-            (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f')).map φ) ×ₘ
-          𝟙 O') =
-        ((smallEtaleDerivedTensor B S hS Y').map
-          (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E ≫
-          (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
-            (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f')).map φ)).app
-          O' := by simp
-    rw [hc]
-    infer_instance
-  have hRf' := key.mpr (@Functor.map_isIso _ _ _ _ _ _ _ _ hT)
-  have hsrc : QcohDerived B S hS X
-      (((smallEtaleDerivedTensor B S hS X).obj E).obj
-        ((smallEtaleDerivedModulePullback B S hS f).obj (Rg.obj O'))) :=
-    qcohDerived_smallEtaleDerivedTensor X _ _ hE
-      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f _ hRg)
-  have htgt : QcohDerived B S hS X
-      ((derivedModulePushforward B S hS g').obj
-        (((smallEtaleDerivedTensor B S hS X').obj K').obj
-          ((smallEtaleDerivedModulePullback B S hS f').obj O'))) :=
-    qcohDerived_derivedModulePushforward_obj B S hS g' hg'qc hg'qs _
+  have hT : IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w E K' φ ×ₘ 𝟙 O') :=
+    (isIso_prod_iff _ _).2 ⟨h, inferInstance⟩
+  have hRf' := key.mpr (@Functor.map_isIso _ _ _ _ _ _ _ _
+    (@Functor.map_isIso _ _ _ _ _ _ (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y')) _ hT))
+  exact isIso_of_isIso_derivedModulePushforward_map f hX
+    (qcohDerived_smallEtaleDerivedTensor X _ _ hE
+      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f _ hRg))
+    (qcohDerived_derivedModulePushforward_obj B S hS g' hg'qc hg'qs _
       (qcohDerived_smallEtaleDerivedTensor X' _ _ hK'
-        (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f' _ hO'))
-  exact isIso_of_isIso_derivedModulePushforward_map f hX hsrc htgt _ hRf'
+        (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ f' _ hO'))) _ hRf'
 
 end AlgebraicGeometry.Space
 

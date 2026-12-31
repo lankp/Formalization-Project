@@ -2,45 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorCommShiftTwoInstances.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorShift
 public import Preliminaries.Categories.Localization.BifunctorCommShiftTwo
 public import Preliminaries.Categories.Shift.CommShiftTwoPostcomp
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorShift
 
 /-!
 # The derived bifunctor commutes with the shifts in both variables
 
-Let `F : A ⥤ B ⥤ D` be an additive bifunctor between abelian categories whose total complexes
-exist.  `CochainComplex.KFlatBifunctor.derivedBifunctor F : D(A) ⥤ D(B) ⥤ D(D)` is the descent of
-`Tot(F(-, -))` along the two K-flat localizations.  This file equips it with
-`CategoryTheory.Functor.CommShift₂Int`, the two-variable shift coherence of [Stacks, Tag 079U]:
-the commutation isomorphisms in the two variables exist, are natural, and commute with each other
-up to Mathlib's sign `(-1) ^ (p * q)`.
+Let `F : A ⥤ B ⥤ D` be an additive bifunctor between abelian categories whose total complexes exist.
+Its derived bifunctor `D(A) ⥤ D(B) ⥤ D(D)` commutes with the shifts in both variables and is exact
+in each.
 
 ## Main results
 
 * `CochainComplex.KFlatBifunctor.homotopyBifunctor_commShift₂Int`: the descent of `Tot(F(-, -))`
   to the homotopy categories commutes with the shifts in both variables.
-* `CochainComplex.KFlatBifunctor.derivedBifunctor_commShift₂Int`: **the derived bifunctor commutes
-  with the shifts in both variables.**
+* `CochainComplex.KFlatBifunctor.derivedBifunctor_commShift₂Int`: the derived bifunctor commutes
+  with the shifts in both variables.
 * `CochainComplex.KFlatBifunctor.derivedBifunctor_isTriangulated_flipObj` and
-  `derivedBifunctor_isTriangulated_obj`: **the derived bifunctor is exact in each variable at the
-  commutation with the shift that the two-variable structure descends**, i.e. at
-  `CategoryTheory.Functor.CommShift₂.commShiftFlipObj` and
-  `CategoryTheory.Functor.CommShift₂.commShiftObj`.
-
-## Implementation notes
-
-`kFlatToDerived` is written with `CategoryTheory.Functor.whiskeringLeft₂`, and
-`((whiskeringLeft₂ E).obj F₁).obj F₂ |>.obj G` unfolds to
-`F₁ ⋙ (G ⋙ (whiskeringLeft _ _ _).obj F₂)`, which is the shape that
-`CategoryTheory.Functor.CommShift₂.precomp₁` and `precomp₂` match.  Since `whiskeringLeft₂` is a
-plain `def`, instance search does not unfold it, so the instances on `kFlatToDerived F` are given
-by `inferInstanceAs` at the unfolded spelling.
+  `derivedBifunctor_isTriangulated_obj`: the derived bifunctor is exact in each variable.
 
 ## References
 
@@ -52,12 +36,7 @@ by `inferInstanceAs` at the unfolded spelling.
 
 open CategoryTheory
 
-/-! ### Exactness at a canonically descended commutation with the shift
-
-A `CategoryTheory.Functor.CommShift₂` structure equips `G'.obj Y₁` and `G'.flip.obj Y₂` with a
-*canonical* `CategoryTheory.Functor.CommShift`, and `CategoryTheory.Functor.IsTriangulated`
-depends on which commutation isomorphisms are in play.  The lemmas here prove exactness at the
-structure that `CategoryTheory.Functor.CommShift₂.ofLocalization` produces. -/
+/-! ### Exactness at a canonically descended commutation with the shift -/
 
 namespace CategoryTheory
 
@@ -66,8 +45,8 @@ namespace Functor.CommShift
 variable {A₀ B₀ : Type*} [Category* A₀] [Category* B₀] {M : Type*} [AddMonoid M]
   [HasShift A₀ M] [HasShift B₀ M] {G G' : A₀ ⥤ B₀} [G.CommShift M]
 
-/-- **The isomorphism along which `CategoryTheory.Functor.CommShift.ofConj` transports a
-commutation with the shift is itself compatible with the shifts.**  This is
+/-- The isomorphism along which `CategoryTheory.Functor.CommShift.ofConj` transports a
+commutation with the shift is itself compatible with the shifts.  This is
 `CategoryTheory.Functor.CommShift.ofIso_compatibility` for `ofConj`. -/
 theorem natTrans_commShift_ofConj (α : G ≅ G')
     (κ : ∀ n : M, shiftFunctor A₀ n ⋙ G' ≅ G' ⋙ shiftFunctor B₀ n)
@@ -87,15 +66,14 @@ section WhiskerLeft
 variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
   {M : Type*} [AddMonoid M] [HasShift C M] [HasShift D M] [HasShift E M]
 
-/-- **A natural transformation between two functors out of a localization commutes with the
-shifts as soon as its restriction along the localization functor does.**  Mathlib has the
-converse implication as the instance `CategoryTheory.NatTrans.CommShift.whiskerLeft`. -/
+/-- A natural transformation between functors on a localization commutes with the shifts if its
+restriction along the localization functor does. -/
 theorem natTrans_commShift_of_whiskerLeft (L : C ⥤ D) (W : MorphismProperty C)
     [L.IsLocalization W] [L.CommShift M] {P Q : D ⥤ E} [P.CommShift M] [Q.CommShift M]
     (τ : P ⟶ Q) (h : NatTrans.CommShift (Functor.whiskerLeft L τ) M) :
     NatTrans.CommShift τ M := by
   have := h
-  refine ⟨fun n => natTrans_ext L W fun X => ?_⟩
+  refine ⟨fun n ↦ natTrans_ext L W fun X ↦ ?_⟩
   have hw := NatTrans.shift_app_comm (Functor.whiskerLeft L τ) n X
   have hnat := τ.naturality ((L.commShiftIso n).hom.app X)
   dsimp at hw hnat ⊢
@@ -116,7 +94,7 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E] [HasShift C �
   [HasZeroObject E] [HasShift E ℤ] [Preadditive E] [∀ n : ℤ, (shiftFunctor E n).Additive]
   [Pretriangulated E]
 
-/-- **Two functors out of a localization which lift the same functor are exact together**, for
+/-- Two functors out of a localization which lift the same functor are exact together, for
 the commutations with the shift that they inherit from the lifting data. -/
 theorem isTriangulated_of_lifting (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W]
     [L.CommShift ℤ] (G₀ : C ⥤ E) [G₀.CommShift ℤ] (P Q : D ⥤ E) [P.CommShift ℤ]
@@ -150,8 +128,8 @@ variable {C₁ C₂ D₁ D₂ E : Type*} [Category* C₁] [Category* C₂] [Cate
   [∀ X₁ : C₁, (G.obj X₁).CommShift M]
   [∀ (X₁ Y₁ : C₁) (f : X₁ ⟶ Y₁), NatTrans.CommShift (G.map f) M]
 
-/-- **The isomorphism `G'.obj Y₁ ≅ G'.obj (L₁.obj (L₁.objPreimage Y₁))` used to build
-`CategoryTheory.Localization.objCommShift` is compatible with the shifts.** -/
+/-- The isomorphism `G'.obj Y₁ ≅ G'.obj (L₁.obj (L₁.objPreimage Y₁))` used to build
+`CategoryTheory.Localization.objCommShift` is compatible with the shifts. -/
 theorem natTrans_commShift_objCommShift (Y₁ : D₁) :
     haveI := Localization.essSurj L₁ W₁
     letI := Lifting₂.fst L₁ L₂ W₁ W₂ G G' (L₁.objPreimage Y₁)
@@ -165,8 +143,8 @@ theorem natTrans_commShift_objCommShift (Y₁ : D₁) :
     (G'.obj (L₁.obj (L₁.objPreimage Y₁)))
   exact Functor.CommShift.natTrans_commShift_ofConj
     (G'.mapIso (L₁.objObjPreimageIso Y₁))
-    (fun n => (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).app Y₁)
-    (fun n => by
+    (fun n ↦ (bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).app Y₁)
+    (fun n ↦ by
       rw [bifunctorCommShiftIso_hom_app_image]
       exact ((bifunctorCommShiftIso L₁ L₂ W₁ W₂ G G' n).hom.naturality
         (L₁.objObjPreimageIso Y₁).hom).symm)
@@ -190,8 +168,8 @@ variable {C₁ C₂ D₁ D₂ E : Type*} [Category* C₁] [Category* C₂] [Cate
   [∀ X₁ : C₁, (G.obj X₁).CommShift ℤ]
   [∀ (X₁ Y₁ : C₁) (f : X₁ ⟶ Y₁), NatTrans.CommShift (G.map f) ℤ]
 
-/-- **A bifunctor descended through two localizations is exact in the second variable at the
-canonically descended commutation with the shift**, as soon as it is exact over the image of the
+/-- A bifunctor descended through two localizations is exact in the second variable at the
+canonically descended commutation with the shift, as soon as it is exact over the image of the
 first localization functor. -/
 theorem isTriangulated_objCommShift
     (h : ∀ X₁ : C₁,
@@ -225,11 +203,8 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       (K₂ : HomologicalComplex B (ComplexShape.up ℤ)),
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
-/-- `totalToHomotopy F` commutes with the shifts in both variables, by instance search. -/
-example : (totalToHomotopy F).CommShift₂Int := by infer_instance
-
-/-- **The homotopy-category descent of `Tot(F(-, -))` commutes with the shifts in both
-variables.** -/
+/-- The homotopy-category descent of `Tot(F(-, -))` commutes with the shifts in both
+variables. -/
 instance homotopyBifunctor_commShift₂Int : (homotopyBifunctor F).CommShift₂Int :=
   Functor.CommShift₂.ofLocalizationInt
     (HomotopyCategory.quotient A (ComplexShape.up ℤ))
@@ -238,9 +213,9 @@ instance homotopyBifunctor_commShift₂Int : (homotopyBifunctor F).CommShift₂I
     (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
     (totalToHomotopy F) (homotopyBifunctor F)
 
-/-- **Fixing the second variable in the homotopy-category descent gives an exact functor**, at
-the commutation with the shift that `homotopyBifunctor_commShift₂Int` descends. -/
-@[sga "4 XVII 1.1.7" "partial", sga "4½ Etat_0 1.3.3" "Exactness of P•(−"]
+/-- Fixing the second variable in the homotopy-category descent gives an exact functor, at
+the commutation with the shift that `homotopyBifunctor_commShift₂Int` descends. See also
+[SGA, 4 XVII 1.1.7]. See also [SGA, 4½ Etat_0 1.3.3]. -/
 instance homotopyBifunctor_isTriangulated_flipObj
     (Y₂ : HomotopyCategory B (ComplexShape.up ℤ)) :
     ((homotopyBifunctor F).flip.obj Y₂).IsTriangulated :=
@@ -250,7 +225,7 @@ instance homotopyBifunctor_isTriangulated_flipObj
     (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
     (HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ))
     (totalToHomotopy F).flip (homotopyBifunctor F).flip
-    (fun K₂ => by
+    (fun K₂ ↦ by
       let := Localization.Lifting₂.fst
         (HomotopyCategory.quotient B (ComplexShape.up ℤ))
         (HomotopyCategory.quotient A (ComplexShape.up ℤ))
@@ -270,7 +245,7 @@ instance homotopyBifunctor_isTriangulated_flipObj
         (Quotient.liftCommShift_compatibility _ _ _ _))
     Y₂
 
-/-- **Fixing the first variable in the homotopy-category descent gives an exact functor**, at
+/-- Fixing the first variable in the homotopy-category descent gives an exact functor, at
 the commutation with the shift that `homotopyBifunctor_commShift₂Int` descends. -/
 instance homotopyBifunctor_isTriangulated_obj
     (Y₁ : HomotopyCategory A (ComplexShape.up ℤ)) :
@@ -281,7 +256,7 @@ instance homotopyBifunctor_isTriangulated_obj
     (HomologicalComplex.homotopyEquivalences A (ComplexShape.up ℤ))
     (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
     (totalToHomotopy F) (homotopyBifunctor F)
-    (fun K₁ => by
+    (fun K₁ ↦ by
       let := Localization.Lifting₂.fst
         (HomotopyCategory.quotient A (ComplexShape.up ℤ))
         (HomotopyCategory.quotient B (ComplexShape.up ℤ))
@@ -305,7 +280,7 @@ section Derived
 
 variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
 
-/-- **The models bifunctor commutes with the shifts in both variables.**  `kFlatToDerived F` is
+/-- The models bifunctor commutes with the shifts in both variables.  `kFlatToDerived F` is
 `homotopyBifunctor F` postcomposed with `DerivedCategory.Qh` and precomposed in both variables
 with the inclusions of the K-flat objects. -/
 instance kFlatToDerived_commShift₂Int : (kFlatToDerived F).CommShift₂Int :=
@@ -317,7 +292,7 @@ instance kFlatToDerived_commShift₂Int : (kFlatToDerived F).CommShift₂Int :=
 variable [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
   [(kFlatQ F).IsLocalization (kFlatQuasiIso F)]
 
-/-- **The derived bifunctor commutes with the shifts in both variables**, with Mathlib's sign
+/-- The derived bifunctor commutes with the shifts in both variables, with Mathlib's sign
 `(-1) ^ (p * q)`. -/
 instance derivedBifunctor_commShift₂Int : (derivedBifunctor F).CommShift₂Int :=
   Functor.CommShift₂.ofLocalizationInt
@@ -329,7 +304,7 @@ instance derivedBifunctor_commShift₂Int : (derivedBifunctor F).CommShift₂Int
 attribute [local instance] kFlatObjects_isTriangulated kFlatObjectsLeft_isTriangulated
   kFlatQ_mapArrow_essSurj kFlatQLeft_mapArrow_essSurj
 
-/-- **Fixing the second variable in the models bifunctor gives an exact functor**, at the
+/-- Fixing the second variable in the models bifunctor gives an exact functor, at the
 commutation with the shift that `kFlatToDerived_commShift₂Int` builds. -/
 instance kFlatToDerived_isTriangulated_flipObj (K : (kFlatObjects F).FullSubcategory) :
     ((kFlatToDerived F).flip.obj K).IsTriangulated :=
@@ -337,7 +312,7 @@ instance kFlatToDerived_isTriangulated_flipObj (K : (kFlatObjects F).FullSubcate
     ((homotopyBifunctor F).flip.obj ((kFlatObjects F).ι.obj K) ⋙
       DerivedCategory.Qh (C := D))).IsTriangulated
 
-/-- **Fixing the first variable in the models bifunctor gives an exact functor**, at the
+/-- Fixing the first variable in the models bifunctor gives an exact functor, at the
 commutation with the shift that `kFlatToDerived_commShift₂Int` builds. -/
 instance kFlatToDerived_isTriangulated_obj (K : (kFlatObjectsLeft F).FullSubcategory) :
     ((kFlatToDerived F).obj K).IsTriangulated :=
@@ -345,7 +320,7 @@ instance kFlatToDerived_isTriangulated_obj (K : (kFlatObjectsLeft F).FullSubcate
     ((homotopyBifunctor F).obj ((kFlatObjectsLeft F).ι.obj K) ⋙
       DerivedCategory.Qh (C := D))).IsTriangulated
 
-/-- **The derived bifunctor is exact in the first variable**, at the commutation with the shift
+/-- The derived bifunctor is exact in the first variable, at the commutation with the shift
 that `derivedBifunctor_commShift₂Int` descends, namely
 `CategoryTheory.Functor.CommShift₂.commShiftFlipObj CategoryTheory.CommShift₂Setup.int L`. -/
 instance derivedBifunctor_isTriangulated_flipObj (L : DerivedCategory B) :
@@ -353,7 +328,7 @@ instance derivedBifunctor_isTriangulated_flipObj (L : DerivedCategory B) :
   Localization.isTriangulated_objCommShift (kFlatQ F) (kFlatQLeft F)
     (kFlatQuasiIso F) (kFlatQuasiIsoLeft F)
     (kFlatToDerived F).flip (derivedBifunctor F).flip
-    (fun K => by
+    (fun K ↦ by
       let := Localization.Lifting₂.fst (kFlatQ F) (kFlatQLeft F)
         (kFlatQuasiIso F) (kFlatQuasiIsoLeft F)
         (kFlatToDerived F).flip (derivedBifunctor F).flip K
@@ -362,7 +337,7 @@ instance derivedBifunctor_isTriangulated_flipObj (L : DerivedCategory B) :
         ((derivedBifunctor F).flip.obj ((kFlatQ F).obj K)))
     L
 
-/-- **The derived bifunctor is exact in the second variable**, at the commutation with the shift
+/-- The derived bifunctor is exact in the second variable, at the commutation with the shift
 that `derivedBifunctor_commShift₂Int` descends, namely
 `CategoryTheory.Functor.CommShift₂.commShiftObj CategoryTheory.CommShift₂Setup.int K`. -/
 instance derivedBifunctor_isTriangulated_obj (K : DerivedCategory A) :
@@ -370,7 +345,7 @@ instance derivedBifunctor_isTriangulated_obj (K : DerivedCategory A) :
   Localization.isTriangulated_objCommShift (kFlatQLeft F) (kFlatQ F)
     (kFlatQuasiIsoLeft F) (kFlatQuasiIso F)
     (kFlatToDerived F) (derivedBifunctor F)
-    (fun K' => by
+    (fun K' ↦ by
       let := Localization.Lifting₂.fst (kFlatQLeft F) (kFlatQ F)
         (kFlatQuasiIsoLeft F) (kFlatQuasiIso F)
         (kFlatToDerived F) (derivedBifunctor F) K'
@@ -379,31 +354,6 @@ instance derivedBifunctor_isTriangulated_obj (K : DerivedCategory A) :
         ((derivedBifunctor F).obj ((kFlatQLeft F).obj K')))
     K
 
-/-- Instance search proves that `(derivedBifunctor F).flip.obj L` is exact. -/
-example (L : DerivedCategory B) : ((derivedBifunctor F).flip.obj L).IsTriangulated :=
-  by infer_instance
-
-/-- Instance search proves that `(derivedBifunctor F).obj K` is exact. -/
-example (K : DerivedCategory A) : ((derivedBifunctor F).obj K).IsTriangulated :=
-  by infer_instance
-
-/-- `(derivedBifunctor F).flip.obj L` is exact at
-`CategoryTheory.Functor.CommShift₂.commShiftFlipObj`, the commutation with the shift given by the
-two-variable structure. -/
-example (L : DerivedCategory B) :
-    letI := Functor.CommShift₂.commShiftFlipObj (G := derivedBifunctor F) CommShift₂Setup.int L
-    ((derivedBifunctor F).flip.obj L).IsTriangulated :=
-  inferInstance
-
-/-- `(derivedBifunctor F).obj K` is exact at `CategoryTheory.Functor.CommShift₂.commShiftObj`,
-the commutation with the shift given by the two-variable structure. -/
-example (K : DerivedCategory A) :
-    letI := Functor.CommShift₂.commShiftObj (G := derivedBifunctor F) CommShift₂Setup.int K
-    ((derivedBifunctor F).obj K).IsTriangulated :=
-  inferInstance
-
 end Derived
 
 end CochainComplex.KFlatBifunctor
-
-end

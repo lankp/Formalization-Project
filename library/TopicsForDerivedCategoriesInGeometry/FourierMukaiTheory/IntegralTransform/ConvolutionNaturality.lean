@@ -246,7 +246,7 @@ theorem convolutionDiagonalKernelIso_commSq [IsSeparated g] [Flat f]
   let D := (dpull (fourierMukaiPr23 f g g)).obj (diagonalKernel g)
   let a := (dpull (fourierMukaiPr12 f g g)).map u
   have h₁ := (DerivedTensorProduct.tensorFlipSlotIso
-    (DCAG.RingedSpace.toRingedSite (fourierMukaiTripleProduct f g g).toRingedSpace)
+    (AlgebraicGeometry.RingedSpace.toRingedSite (fourierMukaiTripleProduct f g g).toRingedSpace)
     (canonicalDerivedTensorProduct (fourierMukaiTripleProduct f g g).toRingedSpace.sheaf)
     D).symm.hom.commSq a
   have h₂ := ((derivedTensorProductFunctor

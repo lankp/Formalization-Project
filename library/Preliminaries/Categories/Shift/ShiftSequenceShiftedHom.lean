@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/ShiftSequenceShiftedHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,17 +13,9 @@ public import Mathlib.CategoryTheory.Shift.ShiftedHom
 /-!
 # Shift sequences and the composition of shifted morphisms
 
-Let `F : C ⥤ A` be a functor equipped with a shift sequence, so that a morphism
-`f : X ⟶ Y⟦n⟧` induces `F.shiftMap f a a' : F_a(X) ⟶ F_{a'}(Y)` whenever `n + a = a'`. This file
-proves that `Functor.shiftMap` turns the composition `ShiftedHom.comp` of shifted morphisms
-into composition, and records what it does on morphisms of degree zero.
-
-## Main results
-
-* `CategoryTheory.Functor.shiftMap_shiftedHomComp` — `F.shiftMap (β.comp α)` is
-  `F.shiftMap β ≫ F.shiftMap α`.
-* `CategoryTheory.Functor.shiftMap_mk₀` — on a degree-zero shifted morphism `shiftMap` is `map`.
--/
+Let `F : C ⥤ A` be a functor with a shift sequence, so that `f : X ⟶ Y⟦n⟧` induces
+`F.shiftMap f a a' : F_a(X) ⟶ F_{a'}(Y)` for `n + a = a'`. Then `Functor.shiftMap` carries
+composites of shifted morphisms to composites. -/
 
 @[expose] public section
 
@@ -33,10 +26,8 @@ open Category
 variable {C A : Type*} [Category* C] [Category* A] {M : Type*} [AddMonoid M] [HasShift C M]
   (F : C ⥤ A) [F.ShiftSequence M]
 
-/-- **`Functor.shiftMap` is multiplicative for the composition of shifted morphisms.** For
-`β : L ⟶ K⟦j⟧` and `α : K ⟶ Z⟦i⟧`, with `i + j = c`, `c + a = a'` and `i + a' = a''`, the
-morphism induced by the composite `β.comp α : L ⟶ Z⟦c⟧` is the composite of the morphisms
-induced by `β` and by `α`. -/
+/-- For `β : L ⟶ K⟦j⟧` and `α : K ⟶ Z⟦i⟧` with `i + j = c`, `j + a = a'` and `i + a' = a''`, the
+morphism induced by `β.comp α : L ⟶ Z⟦c⟧` is the composite of those induced by `β` and `α`. -/
 theorem shiftMap_shiftedHomComp {L K Z : C} {i j c : M} (β : ShiftedHom L K j)
     (α : ShiftedHom K Z i) (h : i + j = c) (a a' a'' : M) (ha' : j + a = a')
     (ha'' : i + a' = a'') :
@@ -46,7 +37,7 @@ theorem shiftMap_shiftedHomComp {L K Z : C} {i j c : M} (β : ShiftedHom L K j)
   congr 1
   rw [← F.shiftIso_hom_naturality_assoc, F.shiftIso_hom_app_comp j i c h a a' a'' ha' ha'']
 
-/-- **On a morphism of degree zero `Functor.shiftMap` is `Functor.map`.** -/
+/-- On a morphism of degree zero, `Functor.shiftMap` is the map of the functor. -/
 theorem shiftMap_mk₀ {X Y : C} (g : X ⟶ Y) (a : M) :
     F.shiftMap (ShiftedHom.mk₀ (0 : M) rfl g) a a (by rw [zero_add]) = (F.shift a).map g := by
   simp only [shiftMap, ShiftedHom.mk₀, Functor.map_comp, assoc]

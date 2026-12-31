@@ -2,23 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/PseudoCoherentMap/Flat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.FlatComplex
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
+public import Preliminaries.MoreOnAlgebra.FlatComplexBaseChange
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Presentation
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Triangle
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Mathlib.RingTheory.MvPolynomial
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.FlatComplex
 public import Preliminaries.MoreOnAlgebra.RingTheory.PseudoCoherentMap.Defs
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
-
-@[expose] public section
+import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.FlatComplex
 
 /-!
 # Flat ring maps of finite presentation are perfect
@@ -35,28 +30,12 @@ finite Tor dimension over its source.
   pseudo-coherent, which is the pseudo-coherence half of Stacks 067J;
   `RingHom.PseudoCoherent.of_flat_of_finitePresentation` is the same for a ring homomorphism.
 
-## Implementation notes
-
-Pseudo-coherence of the ring map does not refer to a derived tensor product, so it is asserted
-once; the finite Tor dimension half is quantified over the certified derived tensor product that
-`RingHom.IsPerfectRingMap` takes as data, exactly as the definition has it.
-
-Pseudo-coherence is proved by descending a presentation to a Noetherian model. Stacks 02JO
-produces a finite-type `ℤ`-algebra `R₀`, a finite-type `R₀`-algebra `A₀` and a finite `A₀`-module
-`M₀`, flat over `R₀`, with everything in sight obtained by base change; over the Noetherian ring
-`A₀` the kernel of a finite free presentation of `M₀` is again finitely presented, and flatness
-over `R₀` makes that presentation stay exact after base change. Iterating produces finite free
-approximations to any prescribed degree, which is `m`-pseudo-coherence for every `m`, hence
-pseudo-coherence by Stacks 064U.
-
-Finite Tor dimension is Tor amplitude in `[0, 0]`: the target, being flat, is its own flat
-resolution, so `DCAG.TorAmplitude.certifiedTensorHomologyIsoOfFlat` computes the derived
-tensor product by the termwise one, which is concentrated in degree zero.
-
 ## References
 
 * [The Stacks Project, Lemma 15.83.4 (067J)](https://stacks.math.columbia.edu/tag/067J)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
@@ -67,7 +46,6 @@ namespace RingHom
 universe u v
 
 attribute [local instance] HasDerivedCategory.standard
-
 
 /-! ### Flatness and base change of a finite free presentation -/
 
@@ -83,7 +61,7 @@ private lemma exists_finite_free_surjective_finitePresentation_ker
         Module.FinitePresentation A p.ker := by
   obtain ⟨R₀, A₀, M₀, _, _, _, _, _, _, _, _, _, _, _, _, _, _, f,
       hR₀, hA₀, hM₀, hflat, hpush, hbase⟩ :=
-    Module.Flat.exists_finiteType_model (R := R) (S := A) M
+    Module.Flat.exists_finiteType_model.{u, u, u} (R := R) (S := A) M
   have : IsNoetherianRing R₀ := Algebra.FiniteType.isNoetherianRing ℤ R₀
   have : IsNoetherianRing A₀ := Algebra.FiniteType.isNoetherianRing R₀ A₀
   obtain ⟨n, q, hq⟩ := Module.Finite.exists_fin' A₀ M₀
@@ -136,7 +114,7 @@ private lemma exists_free_surjective_finitePresentation_flat_ker
   have : Module.Flat R F := Module.Flat.trans R A F
   let : Module R p.ker := Module.compHom p.ker (algebraMap R A)
   have : IsScalarTower R A p.ker := .of_compHom R A p.ker
-  exact PseudoCoherence.flat_of_exact (p.ker.subtype.restrictScalars R) (p.restrictScalars R)
+  exact DCAG.FlatComplex.flat_of_exact (p.ker.subtype.restrictScalars R) (p.restrictScalars R)
     p.ker.subtype_injective hp (LinearMap.exact_subtype_ker_map p)
 
 /-! ### Pseudo-coherence -/
@@ -180,17 +158,14 @@ private lemma pseudoCoherentFrom_single_of_flat_finitePresentation
     IsPseudoCoherentFrom ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj M)
       (-(n : ℤ)) := by
   induction n generalizing M with
-  | zero =>
-      exact (modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
-        (R := A) (M : Type u)).1.mpr inferInstance
+  | zero => exact (modulePseudoCoherent_iff_finiteness_and_resolutions_of_small
+      (R := A) (M : Type u)).1.mpr inferInstance
   | succ n ih =>
       obtain ⟨F, p, hfree, hfinite, hp, hfp, hflat⟩ :=
         exists_free_surjective_finitePresentation_flat_ker (R := R) M
-      let N : ModuleCat.{u} A := ModuleCat.of A p.ker
       let S : ShortComplex (ModuleCat.{u} A) :=
-        ShortComplex.mk (ModuleCat.ofHom p.ker.subtype) (ModuleCat.ofHom p) (by
-          ext x
-          exact x.property)
+        ShortComplex.mk (ModuleCat.ofHom p.ker.subtype) (ModuleCat.ofHom p)
+          (ModuleCat.hom_ext (LinearMap.ext fun x ↦ x.2))
       have hS : S.ShortExact :=
         { exact := (ShortComplex.ShortExact.moduleCat_exact_iff_function_exact S).mpr
             (LinearMap.exact_subtype_ker_map p)
@@ -208,8 +183,8 @@ private lemma pseudoCoherentFrom_single_of_flat_finitePresentation
       apply PseudoCoherence.isPseudoCoherent_of_distinguished_one (-(n + 1 : ℤ))
         (DerivedCategory.triangleOfSES hSC) (DerivedCategory.triangleOfSES_distinguished hSC)
       · change IsPseudoCoherentFrom
-          ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N) _
-        convert ih N using 1
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A p.ker)) _
+        convert ih (ModuleCat.of A p.ker) using 1
         simp
       · exact (pseudoCoherent_iff_all _).mp (pseudoCoherent_single_of_finite_free F) _
 
@@ -225,9 +200,30 @@ private lemma pseudoCoherent_single_of_flat_finitePresentation
   refine (pseudoCoherent_iff_all _).mpr fun m ↦ ?_
   by_cases hm : 0 < m
   · exact pseudoCoherentFrom_single_of_pos M m hm
-  · have hm' : -(((-m).toNat : ℕ) : ℤ) = m := by omega
+  · have hm' : -(((-m).toNat : ℕ) : ℤ) = m := by lia
     rw [← hm']
     exact pseudoCoherentFrom_single_of_flat_finitePresentation (R := R) _ M
+
+/-- Flatness of the module with restricted scalars. -/
+private theorem flat_restrictScalars_of_flat {A B : Type u} [CommRing A] [CommRing B] [Algebra A B]
+    [Module.Flat A B] {n : ℕ} (f : MvPolynomial (Fin n) A →ₐ[A] B) :
+    Module.Flat A ((ModuleCat.restrictScalars (algebraMap A (MvPolynomial (Fin n) A))).obj
+      ((ModuleCat.restrictScalars.{u} f.toRingHom).obj (ModuleCat.of B B))) := by
+  let P : Type (max u 0) := MvPolynomial (Fin n) A
+  let F : ModuleCat B ⥤ ModuleCat (MvPolynomial (Fin n) A) := ModuleCat.restrictScalars.{u}
+    f.toRingHom
+  let M : ModuleCat.{u} P := F.obj (ModuleCat.of B B)
+  let e : ((ModuleCat.restrictScalars (algebraMap A P)).obj M) ≃ₗ[A] B :=
+    { toFun := fun x ↦ (show B from x)
+      invFun := fun x ↦ x
+      left_inv _ := rfl
+      right_inv _ := rfl
+      map_add' _ _ := rfl
+      map_smul' := by
+        intro a b
+        change f (algebraMap A P a) * (show B from b) = a • (show B from b)
+        rw [f.commutes, Algebra.smul_def] }
+  exact Module.Flat.of_linearEquiv e
 
 /-- For a polynomial presentation of a flat finitely presented algebra `B` over `A`, the
 restriction of `B[0]` to the polynomial algebra is pseudo-coherent. -/
@@ -250,32 +246,22 @@ private lemma pseudoCoherent_restrictScalars_of_surjective
     have hker : (LinearMap.ker q).FG := by
       have hk : LinearMap.ker q = RingHom.ker f.toRingHom := by
         ext x
-        rw [LinearMap.mem_ker, hq, RingHom.mem_ker]
-        rfl
+        rw [LinearMap.mem_ker, hq]
+        exact (RingHom.mem_ker (f := f.toRingHom)).symm
       rw [hk]
       exact Algebra.FinitePresentation.ker_fG_of_surjective f hf
     refine Module.finitePresentation_of_surjective q (fun b ↦ ?_) hker
     obtain ⟨p, hp⟩ := hf (show B from b)
     exact ⟨p, by rw [hq, hp]⟩
-  have hflat : Module.Flat A ((ModuleCat.restrictScalars (algebraMap A P)).obj M) := by
-    let e : ((ModuleCat.restrictScalars (algebraMap A P)).obj M) ≃ₗ[A] B :=
-      { toFun := fun x => (show B from x)
-        invFun := fun x => x
-        left_inv _ := rfl
-        right_inv _ := rfl
-        map_add' _ _ := rfl
-        map_smul' := by
-          intro a b
-          change f (algebraMap A P a) * (show B from b) = a • (show B from b)
-          rw [f.commutes, Algebra.smul_def] }
-    exact Module.Flat.of_linearEquiv e
+  have hflat : Module.Flat A ((ModuleCat.restrictScalars (algebraMap A P)).obj M) :=
+    flat_restrictScalars_of_flat f
   obtain ⟨E, hE, ⟨e⟩⟩ := pseudoCoherent_single_of_flat_finitePresentation (R := A) (A := P) M
   exact ⟨E, hE, ⟨e ≪≫ ((F.mapDerivedCategorySingleFunctor 0).app (ModuleCat.of B B)).symm⟩⟩
 
 /-! ### Finite Tor dimension -/
 
 /-- The terms of a complex concentrated in one degree on a flat module are flat. -/
-public theorem _root_.HomologicalComplex.flat_single_obj_X {R : Type*} [CommRing R]
+theorem _root_.HomologicalComplex.flat_single_obj_X {R : Type*} [CommRing R]
     (M : ModuleCat R) [Module.Flat R M] {ι : Type*} [DecidableEq ι] (c : ComplexShape ι)
     (j i : ι) : Module.Flat R (((HomologicalComplex.single (ModuleCat R) c j).obj M).X i) := by
   by_cases hi : i = j
@@ -305,10 +291,10 @@ private lemma hasTorAmplitude_zero_of_flat
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A B)) 0 0 := by
   let Mc : ModuleCat.{u} A := ModuleCat.of A B
   let P := (CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj Mc
-  have hzeroX : ∀ i : ℤ, i ≠ 0 → IsZero (P.X i) := fun i hi =>
+  have hzeroX : ∀ i : ℤ, i ≠ 0 → IsZero (P.X i) := fun i hi ↦
     HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 Mc i hi
   have hbounded : ∃ d : ℤ, ∀ i : ℤ, d < i → IsZero (P.X i) :=
-    ⟨0, fun i hi => hzeroX i (by omega)⟩
+    ⟨0, fun i hi ↦ hzeroX i (by lia)⟩
   have hflat : ∀ i : ℤ, Module.Flat A (P.X i) :=
     HomologicalComplex.flat_single_obj_X Mc (ComplexShape.up ℤ) 0
   have e : DerivedCategory.Q.obj P ≅
@@ -317,7 +303,7 @@ private lemma hasTorAmplitude_zero_of_flat
   intro N i hi
   have hi0 : i ≠ 0 := by
     simp only [Set.mem_Icc] at hi
-    omega
+    lia
   have hX : IsZero ((((DCAG.TorAmplitude.tensorModuleRight N).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj P).X i) :=
     (DCAG.TorAmplitude.tensorModuleRight N).map_isZero (hzeroX i hi0)
@@ -333,16 +319,9 @@ private lemma hasTorAmplitude_zero_of_flat
 
 /-! ### The theorems -/
 
-/-- **The pseudo-coherence half of Stacks 067J.** A flat algebra of finite presentation is
-pseudo-coherent.
-
-`B` is isomorphic to the quotient of a polynomial algebra over `A` by the kernel of a presentation,
-which lives in the universe of `A`. There Stacks 0675
-(`Algebra.pseudoCoherent_iff_isModuleRelativelyPseudoCoherent`) reduces pseudo-coherence to the
-pseudo-coherence of the restriction of scalars along each polynomial presentation, proved on a
-Noetherian model (see the implementation notes), and `Algebra.PseudoCoherent.equiv` carries the
-result back to `B`. -/
-public theorem _root_.Algebra.PseudoCoherent.of_flat_of_finitePresentation (A : Type u)
+/-- The pseudo-coherence half of Stacks 067J. A flat algebra of finite presentation is
+pseudo-coherent. -/
+theorem _root_.Algebra.PseudoCoherent.of_flat_of_finitePresentation (A : Type u)
     (B : Type v) [CommRing A] [CommRing B] [Algebra A B] [Module.Flat A B]
     [Algebra.FinitePresentation A B] : Algebra.PseudoCoherent A B := by
   obtain ⟨n, α, hα, -⟩ := Algebra.FinitePresentation.out (R := A) (A := B)
@@ -353,11 +332,11 @@ public theorem _root_.Algebra.PseudoCoherent.of_flat_of_finitePresentation (A : 
   exact Algebra.pseudoCoherent_iff_isModuleRelativelyPseudoCoherent.mpr fun m k f hf ↦
     (pseudoCoherent_iff_all _).mp (pseudoCoherent_restrictScalars_of_surjective k f hf) m
 
-/-- **Stacks 067J for `RingHom.IsPerfectRingMap`.** A flat ring map of finite presentation is
+/-- Stacks 067J for `RingHom.IsPerfectRingMap`. A flat ring map of finite presentation is
 pseudo-coherent, and its target has finite Tor dimension over its source for every certified
 derived tensor product. For `Algebra.Perfect` it is `Algebra.Perfect.of_flat_of_finitePresentation`;
 this form serves the statements that still take a certificate. -/
-public theorem isPerfectRingMap_of_flat_of_finitePresentation
+theorem isPerfectRingMap_of_flat_of_finitePresentation
     (A : Type u) (B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     [Module.Flat A B] [Algebra.FinitePresentation A B] :
     Algebra.PseudoCoherent A B ∧
@@ -381,7 +360,7 @@ public theorem isPerfectRingMap_of_flat_of_finitePresentation
 /-- A flat ring map of finite presentation is pseudo-coherent: the pseudo-coherence half of
 Stacks 067J (`Algebra.PseudoCoherent.of_flat_of_finitePresentation`), read for the algebra
 structure that the ring map itself induces. -/
-public theorem PseudoCoherent.of_flat_of_finitePresentation {A : Type u} {B : Type v}
+theorem PseudoCoherent.of_flat_of_finitePresentation {A : Type u} {B : Type v}
     [CommRing A] [CommRing B] {f : A →+* B} (hflat : f.Flat) (hfp : f.FinitePresentation) :
     f.PseudoCoherent := by
   algebraize [f]

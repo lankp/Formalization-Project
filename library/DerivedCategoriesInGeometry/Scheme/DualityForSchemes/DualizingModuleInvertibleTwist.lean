@@ -2,63 +2,79 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DualizingModuleInvertibleTwist.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentCohomology
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
-public import Preliminaries.CohomologyOfSheaves.InvertibleDerivedConnected
-public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatHomologyComparison
-public import Preliminaries.CohomologyOnSites.DerivedTensor.Associativity
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Categories.Adjunction.UnitRetract
+public import Preliminaries.Categories.Limits.CoproductOffDiagonal
+public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSingleTensorIso
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorShiftCancel
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.ClauseOneToTwo
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.ClauseThree
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.Connected
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.FactorInvertible
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.FactorUnit
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.GlobalPairing
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.GlobalSplitting
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalHomotopy
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalPairing
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalStalk
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualIsPerfect
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.CommutativeAlgebra.LocalRing.IdempotentElem
+public import Preliminaries.DerivedCategories.DerivedCategory.MapsInverseUpToHomotopy
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Converse
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactorLimit
+public import Preliminaries.ModulesOnSites.Sheaf.SheafifiedDirectSum
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerRestrictOpen
+public import Preliminaries.ModulesOnSites.Sheaf.TrivialRingSheafModules
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeOpenImmersion
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.SheavesOfModules.AssociatedSheaf.FreeRetract
+public import Preliminaries.SheavesOfModules.AssociatedSheaf.TensorNaturality
+public import Preliminaries.SheavesOfModules.Blowup.TwistFlatness
+public import Preliminaries.SheavesOfModules.MeromorphicGenericPointDecomposition.Coproduct
+public import Preliminaries.SheavesOfModules.StalkRestrictOpen
+public import Preliminaries.SheavesOfModules.StalkRestrictOpenExactness
+public import SchemeTheory.CohomologyOfSchemes.Coherence
+public import SchemeTheory.CohomologyOfSchemes.CoherentAbelian.HigherDirectImage
+public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
+public import SchemeTheory.Divisors.AlgebraicGeometry.Blowup.Basic
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.Divisors.TwistDegreeOne
 
 /-!
-# The dualizing complex is not unique, and the dualizing module is unique up to a twist
+# A dualizing module is unique up to a twist by an invertible module
 
-The second warning of [Stacks, Section 48.22] (the section tag [Stacks, Tag 0AWH]) is that "the
-dualizing complex isn't unique; the dualizing module is only unique up to tensoring by an
-invertible module". This file proves both halves for `DCAG.Duality.IsDualizingModuleOf`.
+Let `X` be a locally Noetherian scheme. The dualizing module of a dualizing complex is determined by
+the complex, and two dualizing modules on a connected `X` differ by an invertible module
+([Stacks, Tag 0AWH]).
 
-* *Non-uniqueness of the complex.* A shift `K⟦k⟧` of a dualizing complex is a dualizing complex,
-  not isomorphic to `K` when `k ≠ 0`, and its dualizing module is the dualizing module of `K`,
-  realized in degree `n - k`: `DCAG.Duality.IsDualizingModuleOf.shift`.
-* *Uniqueness of the module up to a twist.* On a connected locally Noetherian scheme, any two
-  dualizing modules `ω` (of `K`) and `ω'` (of `K'`) satisfy `ω' ≅ ω ⊗_{𝒪_X} ℒ` for an invertible
-  `𝒪_X`-module `ℒ`: `DCAG.Duality.IsDualizingModuleOf.exists_isInvertibleModule_iso_sheafTensor`.
-  Given the complex, the module is determined outright:
-  `DCAG.Duality.IsDualizingModuleOf.unique`.
+## Main results
 
-## The proof
-
-By [Stacks, Tag 0ATP] (`DCAG.Duality.exists_isInvertible_tensor_iso_of_isDualizingComplex`)
-`K' ≅ K ⊗^𝐋 L` for an invertible object `L` of `D(𝒪_X)`. The stalks of `𝒪_X` are local rings, so
-by [Stacks, Tag 0FPG] and connectedness `L ≅ ℒ[-m]` for one integer `m` and one invertible module
-`ℒ` (`DCAG.Cohomology.InvertibleDerived.exists_isInvertibleModule_iso_singleFunctor`). The
-shift passes out of the derived tensor product, and `ℒ[0]` is K-flat, so
-`H^j(K') ≅ H^{j-m}(K) ⊗ ℒ` (`DCAG.Duality.homologyTensorSingleIso`). Tensoring by `ℒ` is an
-equivalence, so it reflects the zero object; the least nonvanishing degrees therefore satisfy
-`n' = n + m`, and in that degree the comparison is `ω' ≅ ω ⊗ ℒ`.
-
-## Why `X` is connected
-
-The source states the warning for a Noetherian scheme, and as a statement about two arbitrary
-dualizing modules it needs `X` connected. On `X = Spec k ⊔ Spec k`, with `K = 𝒪_X` and `K'` equal
-to `𝒪_X` on the first point and to `𝒪_X[1]` on the second, both are dualizing complexes; the least
-nonvanishing degree of `K` is `0` with `ω = 𝒪_X`, and that of `K'` is `-1` with `ω'` the structure
-sheaf of the second point alone, which is not `ω ⊗ ℒ = ℒ` for any invertible `ℒ`, since `ℒ` has
-full support. The source's own Tag 0AWK, on the coherence and support of `ω_X`, also takes `X`
-connected.
-
-## Models of the derived category
-
-`DCAG.Duality.IsDualizingModuleOf` takes `D(𝒪_X)` as an instance argument, while [Stacks, Tag
-0ATP] is stated at `HasDerivedCategory.standard`. The two are compared through a representative
-complex: `DCAG.Duality.isDualizingComplex_Q_of_isDualizingComplex_Q` shows that being a
-dualizing complex does not depend on the model, and the cohomology sheaves of the same complex are
-the same in both, so the main statement holds at every model.
+* `DCAG.Duality.IsDualizingModuleOf.shift`: the dualizing module of `K` is that of `K⟦k⟧`.
+* `DCAG.Duality.IsDualizingModuleOf.unique`: a dualizing complex has at most one dualizing module.
+* `DCAG.Duality.IsDualizingModuleOf.exists_isInvertibleModule_iso_sheafTensor`: for `X` connected
+  and dualizing modules `ω`, `ω'` there is an invertible module `ℒ` with `ω' ≅ ω ⊗ ℒ`.
+* `DCAG.Duality.isDualizingComplex_Q_of_isDualizingComplex_Q`: whether a complex is dualizing does
+  not depend on the model of the derived category.
 
 ## References
 
@@ -91,7 +107,7 @@ private def restrictMapDerivedCategoryQIso.{v} (h : HasDerivedCategory.{v} X.Mod
   let := h
   (Functor.mapDerivedCategoryFactors (Scheme.Modules.restrictFunctor U.ι)).app E
 
-/-- **Being a dualizing complex does not depend on the model of `D(𝒪_X)`.** If a complex `E`
+/-- Being a dualizing complex does not depend on the model of `D(𝒪_X)`. If a complex `E`
 of `𝒪_X`-modules is a dualizing complex in one model of the derived category, it is one in any
 other: the restriction to an affine open of its image is, in both models, the image of the
 restricted complex. -/
@@ -131,5 +147,3 @@ theorem IsDualizingComplex.shift [HasDerivedCategory.{w} X.Modules]
 end Uniqueness
 
 end DCAG.Duality
-
-end

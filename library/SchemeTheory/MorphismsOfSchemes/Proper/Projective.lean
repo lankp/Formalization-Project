@@ -2,10 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Proper/Projective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.Tags.StacksAttribute
@@ -14,86 +55,35 @@ public import SchemeTheory.ConstructionsOfSchemes.SegreProdIso.Main
 public import SchemeTheory.LimitsOfSchemes.ProjectiveSpace
 
 /-!
-# H-projective morphisms are proper
+# H-projective morphisms
 
-A morphism of schemes is *H-projective* when it admits, over its base, a closed immersion
-into a finite-dimensional relative projective space. Such a morphism is proper, because
-`ℙⁿ_S ⟶ S` is proper and a closed immersion is finite, hence proper. The same holds when
-H-projectivity is only available locally on the base, since properness is Zariski-local at
-the target.
+A morphism is H-projective if it factors through a closed immersion into a projective space over the
+base. Such a morphism is proper.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsProjectiveMorphism` is H-projectivity: a closed immersion over the
-  base into `ℙⁿ_S` for some `n`.
-* `AlgebraicGeometry.IsLocallyProjectiveMorphism` is H-projectivity after restricting to the
-  members of some open cover of the base.
+* `AlgebraicGeometry.IsProjectiveMorphism`: H-projective morphisms.
+* `AlgebraicGeometry.IsLocallyProjectiveMorphism`: morphisms that are H-projective over the members
+  of an open cover of the base.
+* `AlgebraicGeometry.projectiveSpaceOverBaseChangeIso`: the isomorphism `ℙⁿ_S ×_S T ≅ ℙⁿ_T`.
+* `AlgebraicGeometry.projectiveSpaceOverCongr`: projective spaces over isomorphic bases are
+  isomorphic.
 
 ## Main results
 
-* `AlgebraicGeometry.isProper_projectiveSpaceOver` records that the structure morphism of
-  projective space is proper.
-* `AlgebraicGeometry.isProper_of_isProjectiveMorphism`: an H-projective morphism is proper.
-* `AlgebraicGeometry.isProper_of_isLocallyProjectiveMorphism`: a locally H-projective
-  morphism is proper.
-* `AlgebraicGeometry.IsProjectiveMorphism.baseChange`: H-projectivity is stable under base
-  change, whence `AlgebraicGeometry.IsProjectiveMorphism.isLocallyProjectiveMorphism`.
-* `AlgebraicGeometry.IsProjectiveMorphism.comp`: a composition of H-projective morphisms is
-  H-projective, through the Segre embedding.
-* `AlgebraicGeometry.projectiveSpaceOverBaseChangeIso` and
-  `AlgebraicGeometry.projectiveSpaceOverBaseChangeIso_hom_over` restate the base change of
-  projective space in the spelling used here.
-
-## Implementation notes
-
-Projective space is `AlgebraicGeometry.projectiveSpaceOver`, the scheme carrying tag 01NF.
-Its properness is `AlgebraicGeometry.ProjectiveSpace.instIsProperOver`, which is stated for
-the definitionally equal `AlgebraicGeometry.ProjectiveSpace`; the two are the same base
-change of the same `Proj`, so the transfer is by definitional unfolding and
-`isProper_projectiveSpaceOver` records it once for the rest of the file.
-
-`IsProjectiveMorphism` is clause (2) of Definition 01W8, H-projectivity. Clause (1),
-projectivity through the projective bundle `ℙ(ℰ)` of a finite-type quasi-coherent module, and
-clause (3), its local form, are **not** formalized here: they are
-`AlgebraicGeometry.IsProjective` and `AlgebraicGeometry.IsLocallyProjective` of
-`SchemeTheory.MorphismsOfSchemes.Projective.Basic`, downstream of this file.
-Consequently `isProper_of_isLocallyProjectiveMorphism` is Lemma 01WC for a hypothesis that
-Lemma 01WB shows to be equivalent to the one 01WC states; the lemma at the hypothesis it does
-state is `AlgebraicGeometry.isProper_of_isLocallyProjective` of
-`SchemeTheory.MorphismsOfSchemes.Proper.LocallyProjective`, which carries tag 01WC and
-is downstream of this file because Lemma 01WB
-(`DCAG.LocallyProjectiveHProjective.isLocallyProjective_iff_isLocallyProjectiveMorphism`) is.
-The comparison of clause (2) with clause (1) is likewise available downstream, as
-`DCAG.IsProjectiveMorphism.isProjective` of
-`SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective` (Tag 01W9, second clause) resting on
-`DCAG.SymGraded.projectiveBundleIsoProjectiveSpace` and
-`DCAG.SymGraded.projectiveBundleIsoProjectiveSpace_hom_comp_fst` of
-`SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.ProjectiveSpaceMorphism` (Tag 01OE, both
-halves). `IsLocallyProjectiveMorphism` keeps its name rather than `IsLocallyProjective`, which
-belongs to clause (3): the two are equivalent but not the same predicate.
-
-`AlgebraicGeometry.IsProjectiveMorphism.of_comp` carries the `"H-projective case"` clause of
-Lemma 0C4Q: the source states that lemma for projectivity in the sense of clause (1), and the
-proof transposed to clause (2) is the one given here. The transposed proof is the source's own —
-the closed immersion `X ⟶ ℙⁿ_S` is lifted across the base change `ℙⁿ_S ×_S Y ≅ ℙⁿ_Y` and the
-lift is a closed immersion because its composite with the separated first projection is one —
-with `ℙ(ℰ)` replaced by `ℙⁿ`. The clause (1) form of the tag, which is the one the source states,
-is `AlgebraicGeometry.IsProjective.of_comp` in
-`SchemeTheory.MorphismsOfSchemes.Projective.BaseChange`; neither of the two implies the
-other, since clause (1) and clause (2) are not known to agree in this repository.
-
-Lemma 01WE, stability under composition, uses the Segre embedding
-`DCAG.AlgebraicGeometry.SegreProdIso.exists_segreEmbedding` of Lemma 01WD, which is why this
-file depends on `SchemeTheory.ConstructionsOfSchemes.SegreProdIso.Main`.
+* `AlgebraicGeometry.isProper_of_isProjectiveMorphism`,
+  `AlgebraicGeometry.isProper_of_isLocallyProjectiveMorphism`: H-projective and locally H-projective
+  morphisms are proper.
+* `AlgebraicGeometry.IsProjectiveMorphism.baseChange`,
+  `AlgebraicGeometry.IsProjectiveMorphism.comp`: H-projective morphisms are stable under base change
+  and composition.
 
 ## References
 
 * [Stacks Project, Tag 01W8](https://stacks.math.columbia.edu/tag/01W8)
 * [Stacks Project, Tag 01WC](https://stacks.math.columbia.edu/tag/01WC)
-* [Stacks Project, Tag 01WD](https://stacks.math.columbia.edu/tag/01WD)
 * [Stacks Project, Tag 01WE](https://stacks.math.columbia.edu/tag/01WE)
 * [Stacks Project, Tag 01WF](https://stacks.math.columbia.edu/tag/01WF)
-* [Stacks Project, Tag 0C4Q](https://stacks.math.columbia.edu/tag/0C4Q)
 -/
 
 @[expose] public section
@@ -106,28 +96,24 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-- **Stacks Project, Tag 01W8 (H-projective).** A morphism `f : X ⟶ S` is H-projective if
-for some `n` there is a closed immersion `X ⟶ ℙⁿ_S` over `S`. -/
+/-- A morphism `f : X ⟶ S` is H-projective if there is a closed immersion of `X` into some
+projective space `ℙⁿ_S` over `S`. -/
 @[stacks 01W8 "H-projective"]
 def IsProjectiveMorphism (f : X ⟶ S) : Prop :=
   ∃ n : ℕ, ∃ i : X ⟶ projectiveSpaceOver n S,
     IsClosedImmersion i ∧ i ≫ (projectiveSpaceOver n S ↘ S) = f
 
-/-- A morphism of schemes is locally H-projective if its base change to every member of some
-open cover of the base is H-projective. This is the hypothesis of Lemma 01WC with clause (1)
-of Definition 01W8 replaced by clause (2); see the implementation notes. -/
+/-- A morphism is locally H-projective if its base changes to the members of some open cover of the
+base are H-projective. -/
 def IsLocallyProjectiveMorphism (f : X ⟶ S) : Prop :=
   ∃ 𝒰 : S.OpenCover.{u}, ∀ i : 𝒰.I₀, IsProjectiveMorphism (pullback.snd f (𝒰.f i))
 
-/-- Projective space is proper over its base. This is
-`AlgebraicGeometry.ProjectiveSpace.instIsProperOver` transported to the tag-01NF spelling of
-projective space, which is the same scheme. -/
+/-- Projective space is proper over its base. -/
 theorem isProper_projectiveSpaceOver (n : ℕ) (S : Scheme.{u}) :
     IsProper (projectiveSpaceOver n S ↘ S) :=
   ProjectiveSpace.instIsProperOver n S
 
-/-- **An H-projective morphism is proper.** A closed immersion is finite, hence proper, and
-projective space is proper over its base. -/
+/-- An H-projective morphism is proper. -/
 theorem isProper_of_isProjectiveMorphism (f : X ⟶ S) (hf : IsProjectiveMorphism f) :
     IsProper f := by
   obtain ⟨n, i, hi, rfl⟩ := hf
@@ -135,32 +121,46 @@ theorem isProper_of_isProjectiveMorphism (f : X ⟶ S) (hf : IsProjectiveMorphis
   have := isProper_projectiveSpaceOver n S
   infer_instance
 
-/-- `ℙⁿ_S ×_S T ≅ ℙⁿ_T`, in the tag-01NF spelling of projective space. This is
-`AlgebraicGeometry.ProjectiveSpace.baseChangeIso`; it is restated here so that the proofs
-below stay inside one spelling, which `rw` needs. -/
+/-- The base change of projective space over `S` along `T ⟶ S` is projective space over `T`. -/
 noncomputable def projectiveSpaceOverBaseChangeIso (n : ℕ) {S T : Scheme.{u}} (g : T ⟶ S) :
     pullback (projectiveSpaceOver n S ↘ S) g ≅ projectiveSpaceOver n T :=
   ProjectiveSpace.baseChangeIso n g
 
-/-- The identification `ℙⁿ_S ×_S T ≅ ℙⁿ_T` is compatible with the two structure morphisms
-down to `T`. -/
+/-- The isomorphism `ℙⁿ_S ×_S T ≅ ℙⁿ_T` is an isomorphism over `T`. -/
 theorem projectiveSpaceOverBaseChangeIso_hom_over (n : ℕ) {S T : Scheme.{u}} (g : T ⟶ S) :
     (projectiveSpaceOverBaseChangeIso n g).hom ≫ (projectiveSpaceOver n T ↘ T) =
       pullback.snd (projectiveSpaceOver n S ↘ S) g :=
   ProjectiveSpace.baseChangeIso_hom_over n g
 
+/-- Projective spaces over isomorphic bases are isomorphic. -/
+noncomputable def projectiveSpaceOverCongr (n : ℕ) {Y Z : Scheme.{u}} (e : Y ≅ Z) :
+    projectiveSpaceOver n Y ≅ projectiveSpaceOver n Z where
+  hom := pullback.lift (pullback.fst _ _ ≫ e.hom) (pullback.snd _ _) (terminal.hom_ext _ _)
+  inv := pullback.lift (pullback.fst _ _ ≫ e.inv) (pullback.snd _ _) (terminal.hom_ext _ _)
+  hom_inv_id := by
+    apply pullback.hom_ext <;>
+      simp
+  inv_hom_id := by
+    apply pullback.hom_ext <;>
+      simp
+
+/-- The isomorphism `projectiveSpaceOverCongr n e` lies over `e`. -/
+theorem projectiveSpaceOverCongr_hom_over (n : ℕ) {Y Z : Scheme.{u}} (e : Y ≅ Z) :
+    (projectiveSpaceOverCongr n e).hom ≫ (projectiveSpaceOver n Z ↘ Z) =
+      (projectiveSpaceOver n Y ↘ Y) ≫ e.hom :=
+  pullback.lift_fst _ _ _
+
 namespace IsProjectiveMorphism
 
-/-- A closed immersion into `ℙⁿ_S ×_S T` whose second projection is `f` makes `f` H-projective. -/
+/-- A morphism `f : A ⟶ T` that factors through a closed immersion into `ℙⁿ_S ×_S T` over `T` is
+H-projective. -/
 private theorem of_closedImmersion_pullback {A T S : Scheme.{u}} {f : A ⟶ T} {n : ℕ} {g : T ⟶ S}
     (k : A ⟶ pullback (projectiveSpaceOver n S ↘ S) g) [IsClosedImmersion k]
     (hk : k ≫ pullback.snd (projectiveSpaceOver n S ↘ S) g = f) : IsProjectiveMorphism f :=
   ⟨n, k ≫ (projectiveSpaceOverBaseChangeIso n g).hom, inferInstance, by
     rw [Category.assoc, projectiveSpaceOverBaseChangeIso_hom_over, hk]⟩
 
-/-- **Stacks Project, Tag 01WF. H-projectivity is stable under base change.** A closed
-immersion `X ⟶ ℙⁿ_S` over `S` base changes to a closed immersion
-`X ×_S T ⟶ ℙⁿ_S ×_S T ≅ ℙⁿ_T` over `T`. -/
+/-- H-projective morphisms are stable under base change. -/
 @[stacks 01WF,
   stacks 02WF "h projective"]
 theorem baseChange {f : X ⟶ S} (hf : IsProjectiveMorphism f) {T : Scheme.{u}} (g : T ⟶ S) :
@@ -172,12 +172,7 @@ theorem baseChange {f : X ⟶ S} (hf : IsProjectiveMorphism f) {T : Scheme.{u}} 
       pullback.snd i (pullback.fst (projectiveSpaceOver n S ↘ S) g))
     (pullbackRightPullbackFstIso_inv_snd_snd (projectiveSpaceOver n S ↘ S) g i)
 
-/-- **Stacks Project, Tag 01WE. A composition of H-projective morphisms is H-projective.**
-
-Closed immersions `i : X ⟶ ℙⁿ_Y` over `Y` and `j : Y ⟶ ℙᵐ_Z` over `Z` are composed as follows.
-The identification `ℙⁿ_Z ×_Z Y ≅ ℙⁿ_Y` turns `i` into a closed immersion of `X` into
-`ℙⁿ_Z ×_Z Y`; base changing `j` along `ℙⁿ_Z ⟶ Z` embeds that closed into `ℙⁿ_Z ×_Z ℙᵐ_Z`; and the
-Segre embedding of [Stacks, Tag 01WD] embeds the product closed into `ℙ^{nm+n+m}_Z`. -/
+/-- The composite of two H-projective morphisms is H-projective, by the Segre embedding. -/
 @[stacks 01WE,
   stacks 02WG "h projective"]
 theorem comp {Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsProjectiveMorphism f)
@@ -195,7 +190,7 @@ theorem comp {Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsProjectiveMo
           b ≫ pullback.fst (projectiveSpaceOver n Z ↘ Z) (projectiveSpaceOver m Z ↘ Z) =
             pullback.fst (projectiveSpaceOver n Z ↘ Z) g := by
     have : MorphismProperty.IsStableUnderComposition @IsClosedImmersion :=
-      ⟨fun a c ha hc => @IsClosedImmersion.comp _ _ _ a c ha hc⟩
+      ⟨fun a c ha hc ↦ @IsClosedImmersion.comp _ _ _ a c ha hc⟩
     refine ⟨pullback.map _ g _ (projectiveSpaceOver m Z ↘ Z) (𝟙 _) j (𝟙 Z) (by simp)
       (by simpa using hjg.symm), ?_, by simp [pullback.map]⟩
     exact MorphismProperty.pullbackMap (P := @IsClosedImmersion) inferInstance hj
@@ -214,21 +209,11 @@ theorem comp {Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z} (hf : IsProjectiveMo
 
 end IsProjectiveMorphism
 
-/-- **A locally H-projective morphism is proper.** Properness is Zariski-local at the target,
-so this reduces to `AlgebraicGeometry.isProper_of_isProjectiveMorphism` on each member of the
-cover.
-
-Lemma 01WC is stated for *locally projective* morphisms, i.e. for clause (3) of Definition
-01W8, which Lemma 01WB identifies with the hypothesis here; that form of the lemma is
-`AlgebraicGeometry.isProper_of_isLocallyProjective` of
-`SchemeTheory.MorphismsOfSchemes.Proper.LocallyProjective`, which is downstream of
-this file because Lemma 01WB is. -/
+/-- A locally H-projective morphism is proper. -/
 theorem isProper_of_isLocallyProjectiveMorphism (f : X ⟶ S)
     (hf : IsLocallyProjectiveMorphism f) : IsProper f := by
   obtain ⟨𝒰, h⟩ := hf
-  exact IsZariskiLocalAtTarget.of_openCover (P := @IsProper) 𝒰 fun i =>
+  exact IsZariskiLocalAtTarget.of_openCover (P := @IsProper) 𝒰 fun i ↦
     isProper_of_isProjectiveMorphism _ (h i)
 
 end AlgebraicGeometry
-
-end

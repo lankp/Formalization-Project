@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtalePostcompSlice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,76 +11,51 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcomp
 
 /-!
-# The slice of the small étale site at a chart is unchanged by an étale morphism
-
-Let `f : Y ⟶ X` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, and let `V` be an étale chart of `Y`.  Postcomposition with `f` carries `V` to an
-étale chart of `X` with the same underlying scheme, and the slice of the small étale site of `Y`
-at `V` is carried *isomorphically* onto the slice of the small étale site of `X` at that chart,
-compatibly with the two localized topologies.
+# The localization at a chart along an étale morphism
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SmallEtale.postcompOverObj` and
-  `AlgebraicGeometry.Space.SmallEtale.postcompOverInverse` read an étale chart of `X` over the
-  composite chart as an étale chart of `Y` over `V`; this is the inverse of
-  `CategoryTheory.Over.post (AlgebraicGeometry.Space.smallEtalePostcomp B S hS f hf)`.
+* `AlgebraicGeometry.Space.SmallEtale.postcompOverObj`: a chart of `X` over a chart `V` of `Y`, as a
+  chart of `Y` over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.postcompOverInverse`: the functor from the charts of `X` over
+  `V` to the charts of `Y` over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.postcompOverUnitIso`: the unit of `postcompOverEquivalence`.
+* `AlgebraicGeometry.Space.SmallEtale.postcompOverCounitIso`: the counit of
+  `postcompOverEquivalence`.
+* `AlgebraicGeometry.Space.SmallEtale.postcompOverEquivalence`: for an étale morphism `f : Y ⟶ X`,
+  the charts of `Y` over a chart `V` are the charts of `X` over `V`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.postcompOverEquivalence`: the slice comparison is an
-  equivalence of categories whose functor is postcomposition itself.
-* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_smallEtalePostcomp`: postcomposition is
-  cover preserving for the two small étale topologies.
-* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_overPostcomp`,
-  `AlgebraicGeometry.Space.SmallEtale.coverPreserving_postcompOverInverse` and the instances
-  `AlgebraicGeometry.Space.SmallEtale.isContinuous_overPostcomp`,
-  `AlgebraicGeometry.Space.SmallEtale.isContinuous_postcompOverInverse`: the slice comparison
-  is an equivalence of *sites*, continuous in both directions.
-* `AlgebraicGeometry.Space.SmallEtale.smallEtalePostcomp_cover_lift`: a covering sieve of the
-  composite chart pulls back to a covering sieve of `V`.
-
-## Implementation notes
-
-An object of the slice at `V` is an étale chart of `Y` together with a morphism of charts to
-`V`; an object of the slice at the composite chart is an étale chart of `X` together with a
-morphism of charts to it.  The two are interchangeable because a morphism of the big fppf site
-of `S` into the source of `V` determines a chart of `Y` as well as a chart of `X` — étale in
-both cases by parts (1) and (2) of Stacks 03EC, which is exactly the argument of
-`AlgebraicGeometry.Space.SmallEtale.chartLocalizationInverseObj`.  Both functors leave the
-underlying object of the big fppf site of `S` unchanged, on objects and on morphisms, so the
-unit and the counit are built from `CategoryTheory.Iso.refl`, as in
-`AlgebraicGeometry.Space.SmallEtale.chartLocalizationCounitIso`.
-
-Every commuting triangle below is checked in term mode.  The source of the structure morphism
-of the composite chart is the source of `V` only after unfolding an abbreviation, so a
-`rewrite` inside any of these goals fails while building its motive, whereas an `exact`
-elaborates at the transparency that does unfold it.  The two combinators
-`map_comp_comp_eq_of_comp_eq` and `map_id_comp_eq` package the only two pieces of algebra that
-occur, so that each obligation is discharged by a single `exact`.
-
-Cover preservation is checked on the generating families of the localized topologies, which
-`AlgebraicGeometry.Space.SmallEtale.over_topology_eq` presents as restrictions of the small
-étale precoverage along the slice projections, using
-`CategoryTheory.coverPreserving_of_generators`.  Since a covering family of charts is by
-definition one whose underlying family of schemes is a chosen étale covering
-(`AlgebraicGeometry.Space.SmallEtale.precoverage_eq_comap`) and both functors leave those
-underlying schemes unchanged — `postcompOverInverse_comp_forget_comp_toSchemes` — each check
-transports the witness unchanged.  Continuity then follows from cover preservation because an
-equivalence is a right adjoint, hence representably flat.
-
-Cover lifting is the cocontinuity of the composite `Over.post smallEtalePostcomp` with the
-slice projection of the small étale site of `X`.  That composite *is* the slice projection at
-`V` followed by postcomposition, and its two factors are cocontinuous: the first because it is
-the functor of an equivalence whose inverse is cover preserving, the second because every slice
-projection is.  Evaluating at the identity chart `Over.mk (𝟙 V)` and transporting back along
-`CategoryTheory.Sieve.overEquiv` returns the pullback along postcomposition itself.
+* `CategoryTheory.Presieve.map_functor_comp`: the image of a presieve under `F ⋙ G` is the image
+  under `G` of that under `F`.
+* `AlgebraicGeometry.Space.SmallEtale.map_comp_comp_eq_of_comp_eq`: if `m ≫ l = l₀`, then `F.map m ≫
+  F.map l ≫ c = F.map l₀ ≫ c`.
+* `AlgebraicGeometry.Space.SmallEtale.map_id_comp_eq`: the image of an identity is an identity for
+  composition.
+* `AlgebraicGeometry.Space.SmallEtale.isEquivalence_overPostcomp`: Composition with `f` is an
+  equivalence from the charts of `Y` over `V` to those of `X` over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.isEquivalence_postcompOverInverse`: the functor
+  `postcompOverInverse` is an equivalence.
+* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_smallEtalePostcomp`: Composition with an étale
+  morphism preserves coverings of charts.
+* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_overPostcomp`: Composition with `f` preserves
+  coverings of charts over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.coverPreserving_postcompOverInverse`: the functor
+  `postcompOverInverse` preserves coverings.
+* `AlgebraicGeometry.Space.SmallEtale.isContinuous_overPostcomp`: Composition with `f` is continuous
+  on the charts over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.isContinuous_postcompOverInverse`: the functor
+  `postcompOverInverse` is continuous.
+* `AlgebraicGeometry.Space.SmallEtale.isCocontinuous_overPostcomp`: Composition with `f` is
+  cocontinuous on the charts over `V`.
+* `AlgebraicGeometry.Space.SmallEtale.smallEtalePostcomp_cover_lift`: the charts of `Y` over `V`
+  whose composition with `f` lies in a covering sieve of `V` in `X` form a covering sieve.
 
 ## References
 
-* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
-* [Stacks Project, Tag 03EC](https://stacks.math.columbia.edu/tag/03EC)
+* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 @[expose] public section
 
@@ -89,11 +65,11 @@ universe u
 
 namespace CategoryTheory.Presieve
 
-/-- The inductive image of a presieve under a composite of functors is the iterated image. -/
+/-- The image of a presieve under `F ⋙ G` is the image under `G` of that under `F`. -/
 theorem map_functor_comp {C₀ : Type*} [Category C₀] {D₀ : Type*} [Category D₀]
     {E₀ : Type*} [Category E₀] (F : C₀ ⥤ D₀) (G : D₀ ⥤ E₀) {A : C₀} (R : Presieve A) :
     R.map (F ⋙ G) = (R.map F).map G := by
-  refine le_antisymm (fun Z g hg => ?_) (fun Z g hg => ?_)
+  refine le_antisymm (fun Z g hg ↦ ?_) (fun Z g hg ↦ ?_)
   · obtain ⟨hu⟩ := hg
     exact map_map (map_map hu)
   · obtain ⟨hu⟩ := hg
@@ -104,8 +80,7 @@ end CategoryTheory.Presieve
 
 namespace AlgebraicGeometry.Space.SmallEtale
 
-/-- Reassociation of the image of a composite under a functor, in the form in which the
-commuting triangles of the slice comparison need it. -/
+/-- If `m ≫ l = l₀`, then `F.map m ≫ F.map l ≫ c = F.map l₀ ≫ c`. -/
 theorem map_comp_comp_eq_of_comp_eq {C₀ : Type*} [Category C₀] {D₀ : Type*}
     [Category D₀] (F : C₀ ⥤ D₀) {A A' A'' : C₀} {T : D₀} (m : A ⟶ A') (l : A' ⟶ A'')
     {l₀ : A ⟶ A''} (c : F.obj A'' ⟶ T) (h : m ≫ l = l₀) :
@@ -113,7 +88,7 @@ theorem map_comp_comp_eq_of_comp_eq {C₀ : Type*} [Category C₀] {D₀ : Type*
   subst h
   rw [F.map_comp, Category.assoc]
 
-/-- The image of an identity under a functor is a unit for composition. -/
+/-- The image of an identity is an identity for composition. -/
 theorem map_id_comp_eq {C₀ : Type*} [Category C₀] {D₀ : Type*} [Category D₀]
     (F : C₀ ⥤ D₀) {A : C₀} {T : D₀} (c : F.obj A ⟶ T) : F.map (𝟙 A) ≫ c = c := by
   rw [F.map_id, Category.id_comp]
@@ -121,12 +96,7 @@ theorem map_id_comp_eq {C₀ : Type*} [Category C₀] {D₀ : Type*} [Category D
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- An étale chart of `X` over the composite of an étale chart `V` of `Y` with an étale
-`f : Y ⟶ X`, read as an étale chart of `Y` over `V`.
-
-Its structure morphism to `V` is the morphism of the big fppf site of `S` underlying the given
-structure morphism; that morphism is étale by part (2) of Stacks 03EC, hence its composite with
-`V` is an étale chart of `Y` by part (1). -/
+/-- A chart of `X` over a chart `V` of `Y`, as a chart of `Y` over `V`. -/
 noncomputable def postcompOverObj (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) (Z : Over ((smallEtalePostcomp B S hS f hf).obj V)) :
     Over V :=
@@ -141,55 +111,51 @@ noncomputable def postcompOverObj (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
         V.property⟩)
     (ObjectProperty.homMk (CostructuredArrow.homMk Z.hom.hom.left rfl))
 
-/-- The inverse of postcomposition on the slice at an étale chart: an étale chart of `X` over
-the composite chart is read as an étale chart of `Y` over the chart itself. -/
+/-- The functor from the charts of `X` over `V` to the charts of `Y` over `V`. -/
 noncomputable def postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     Over ((smallEtalePostcomp B S hS f hf).obj V) ⥤ Over V where
   obj Z := postcompOverObj B S hS f hf V Z
   map {Z Z'} g :=
     have hw : g.left.hom.left ≫ Z'.hom.hom.left = Z.hom.hom.left :=
-      congrArg (fun m => m.hom.left) (Over.w g)
+      congrArg (fun m ↦ m.hom.left) (Over.w g)
     Over.homMk (ObjectProperty.homMk (CostructuredArrow.homMk g.left.hom.left
         (map_comp_comp_eq_of_comp_eq yoneda g.left.hom.left Z'.hom.hom.left V.obj.hom hw)))
       (ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ hw))
   map_id Z := by ext; rfl
   map_comp g g' := by ext; rfl
 
-/-- The unit of the comparison: an étale chart of `Y` over `V` is recovered from its structure
-morphism to `V`. -/
+/-- The unit of `postcompOverEquivalence`. -/
 noncomputable def postcompOverUnitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     𝟭 (Over V) ≅ Over.post (X := V) (smallEtalePostcomp B S hS f hf) ⋙
       postcompOverInverse B S hS f hf V :=
   NatIso.ofComponents
-    (fun W => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS Y.1)
+    (fun W ↦ Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS Y.1)
         (CostructuredArrow.isoMk (Iso.refl _)
           ((map_id_comp_eq yoneda (yoneda.map W.hom.hom.left ≫ V.obj.hom)).trans
             (CostructuredArrow.w W.hom.hom))))
       (ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.id_comp _))))
-    (fun _ => Over.OverMorphism.ext (ObjectProperty.hom_ext _
+    (fun _ ↦ Over.OverMorphism.ext (ObjectProperty.hom_ext _
       (CostructuredArrow.hom_ext _ _ ((Category.comp_id _).trans (Category.id_comp _).symm))))
 
-/-- The counit of the comparison: an étale chart of `X` over the composite chart is recovered
-from its structure morphism to that chart. -/
+/-- The counit of `postcompOverEquivalence`. -/
 noncomputable def postcompOverCounitIso (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     postcompOverInverse B S hS f hf V ⋙
         Over.post (X := V) (smallEtalePostcomp B S hS f hf) ≅
       𝟭 (Over ((smallEtalePostcomp B S hS f hf).obj V)) :=
   NatIso.ofComponents
-    (fun Z => Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.1)
+    (fun Z ↦ Over.isoMk (ObjectProperty.isoMk (P := IsEtaleChart B S hS X.1)
         (CostructuredArrow.isoMk (Iso.refl _)
           ((map_id_comp_eq yoneda Z.left.obj.hom).trans
             ((CostructuredArrow.w Z.hom.hom).symm.trans (Category.assoc _ _ _).symm))))
       (ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.id_comp _))))
-    (fun _ => Over.OverMorphism.ext (ObjectProperty.hom_ext _
+    (fun _ ↦ Over.OverMorphism.ext (ObjectProperty.hom_ext _
       (CostructuredArrow.hom_ext _ _ ((Category.comp_id _).trans (Category.id_comp _).symm))))
 
-/-- **Stacks 04M0, slice form.** Postcomposition with an étale morphism `f : Y ⟶ X` of
-algebraic spaces is an equivalence from the slice of the small étale site of `Y` at an étale
-chart `V` onto the slice of the small étale site of `X` at the composite chart. -/
+/-- For an étale morphism `f : Y ⟶ X`, the charts of `Y` over a chart `V` are the charts of `X` over
+`V`. -/
 noncomputable def postcompOverEquivalence (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     Over V ≌ Over ((smallEtalePostcomp B S hS f hf).obj V) :=
@@ -197,21 +163,19 @@ noncomputable def postcompOverEquivalence (f : Y ⟶ X) (hf : IsEtale B S hS f.h
     (postcompOverInverse B S hS f hf V) (postcompOverUnitIso B S hS f hf V)
     (postcompOverCounitIso B S hS f hf V)
 
-/-- Postcomposition on the slice at an étale chart is an equivalence. -/
+/-- Composition with `f` is an equivalence from the charts of `Y` over `V` to those of `X` over `V`.
+-/
 instance isEquivalence_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     (Over.post (X := V) (smallEtalePostcomp B S hS f hf)).IsEquivalence :=
   (postcompOverEquivalence B S hS f hf V).isEquivalence_functor
 
-/-- The inverse of postcomposition on the slice at an étale chart is an equivalence. -/
+/-- The functor `postcompOverInverse` is an equivalence. -/
 instance isEquivalence_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) : (postcompOverInverse B S hS f hf V).IsEquivalence :=
   (postcompOverEquivalence B S hS f hf V).isEquivalence_inverse
 
-/-- **Stacks 03LP.** Postcomposition along an étale morphism of algebraic spaces is cover
-preserving for the small étale topologies: a covering family of charts of `Y` has, by
-definition, a chosen étale covering family of underlying schemes, and postcomposition leaves
-those unchanged. -/
+/-- Composition with an étale morphism preserves coverings of charts. -/
 theorem coverPreserving_smallEtalePostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom) :
     CoverPreserving (topology B S hS Y.1) (topology B S hS X.1)
       (smallEtalePostcomp B S hS f hf) := by
@@ -221,8 +185,7 @@ theorem coverPreserving_smallEtalePostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.
   rw [Precoverage.mem_comap_iff, GrothendieckTopology.mem_toPrecoverage_iff] at h
   rwa [← Sieve.generate_map_eq_functorPushforward]
 
-/-- Postcomposition on the slice at an étale chart is cover preserving for the localized
-topologies, being the slice of a cover preserving functor. -/
+/-- Composition with `f` preserves coverings of charts over `V`. -/
 theorem coverPreserving_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     CoverPreserving ((topology B S hS Y.1).over V)
@@ -230,10 +193,7 @@ theorem coverPreserving_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
       (Over.post (X := V) (smallEtalePostcomp B S hS f hf)) :=
   (coverPreserving_smallEtalePostcomp B S hS f hf).overPost V
 
-/-- The inverse comparison on the slice at an étale chart is cover preserving for the localized
-topologies: a covering family of the slice is a covering family of charts after forgetting the
-structure morphism, hence is detected on the underlying objects of `Sch_κ`, which the inverse
-comparison leaves unchanged. -/
+/-- The functor `postcompOverInverse` preserves coverings. -/
 theorem coverPreserving_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     CoverPreserving ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))
@@ -246,8 +206,7 @@ theorem coverPreserving_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f
   simp only [Precoverage.mem_comap_iff, precoverage_eq_comap, ← Presieve.map_functor_comp] at hR ⊢
   exact hR
 
-/-- Postcomposition on the slice at an étale chart is continuous for the localized small étale
-topologies, so restriction along it carries sheaves to sheaves. -/
+/-- Composition with `f` is continuous on the charts over `V`. -/
 instance isContinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     (Over.post (X := V) (smallEtalePostcomp B S hS f hf)).IsContinuous
@@ -257,8 +216,7 @@ instance isContinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (postcompOverEquivalence B S hS f hf V).symm.isRightAdjoint_inverse
   exact Functor.isContinuous_iff_coverPreserving.2 (coverPreserving_overPostcomp B S hS f hf V)
 
-/-- The inverse comparison on the slice at an étale chart is continuous for the localized small
-étale topologies. -/
+/-- The functor `postcompOverInverse` is continuous. -/
 instance isContinuous_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     (postcompOverInverse B S hS f hf V).IsContinuous
@@ -269,8 +227,7 @@ instance isContinuous_postcompOverInverse (f : Y ⟶ X) (hf : IsEtale B S hS f.h
   exact Functor.isContinuous_iff_coverPreserving.2
     (coverPreserving_postcompOverInverse B S hS f hf V)
 
-/-- Postcomposition on the slice at an étale chart is cocontinuous for the localized small
-étale topologies: it is the functor of an equivalence whose inverse is cover preserving. -/
+/-- Composition with `f` is cocontinuous on the charts over `V`. -/
 theorem isCocontinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :
     (postcompOverEquivalence B S hS f hf V).functor.IsCocontinuous
@@ -281,16 +238,8 @@ theorem isCocontinuous_overPostcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     ((topology B S hS X.1).over ((smallEtalePostcomp B S hS f hf).obj V))).2
     (coverPreserving_postcompOverInverse B S hS f hf V)
 
-/-- **Cover lifting along postcomposition.** A covering sieve of the composite of an étale
-chart `V` of `Y` with an étale `f : Y ⟶ X` pulls back to a covering sieve of `V`.
-
-This is the cover-lifting half of the comparison of the two small étale sites at a chart: the
-composite of postcomposition on the slice at `V` with the slice projection of the small étale
-site of `X` *is* the composite of the slice projection at `V` with postcomposition, and both
-factors are cocontinuous — the first because it is the functor of an equivalence whose inverse
-is cover preserving, the second because every slice projection is.  Evaluating the lifted sieve
-at the identity chart `Over.mk (𝟙 V)` and transporting it back along
-`CategoryTheory.Sieve.overEquiv` returns exactly the pullback along postcomposition. -/
+/-- The charts of `Y` over `V` whose composition with `f` lies in a covering sieve of `V` in `X`
+form a covering sieve. -/
 theorem smallEtalePostcomp_cover_lift (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (V : SmallEtale B S hS Y.1)
     (Sv : Sieve ((smallEtalePostcomp B S hS f hf).obj V))

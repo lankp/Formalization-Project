@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/Relative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Restrict
 public import SchemeTheory.MorphismsOfSchemes.Affine.Over
@@ -15,23 +18,11 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The sheaf of relative differentials of a morphism of schemes
 
-For a morphism of schemes `f : X ⟶ S`, the sheaf of relative differentials is the module
-representing derivations of the structure sheaf of `X` relative to the inverse image of the
-structure sheaf of `S`, together with its universal derivation.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Hom.relativeDifferentials` is the sheaf of relative differentials
-  of a morphism of schemes.
-* `AlgebraicGeometry.Scheme.Hom.universalRelativeDerivation` is its universal relative
-  derivation.
-
-## Implementation notes
-
-The structural map of a morphism of schemes is `AlgebraicGeometry.inverseImageStructureMap`,
-and the representing module and its universal derivation are the sheaf-theoretic
-constructions for that map. So these are definitions rather than constructions: all the
-content is in the representability of the derivations functor.
+* `AlgebraicGeometry.Scheme.Hom.relativeDifferentials`: the sheaf `Ω_{X/S}`.
+* `AlgebraicGeometry.Scheme.Hom.universalRelativeDerivation`: the universal derivation `d : 𝒪_X ⟶
+  Ω_{X/S}`.
 
 ## References
 
@@ -46,13 +37,12 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- The sheaf of relative differentials of a morphism of schemes, formed over the inverse
-image of the structure sheaf of the base. -/
+/-- The sheaf of relative differentials `Ω_{X/S}` of a morphism of schemes `f : X ⟶ S` ([Stacks, Tag
+01US]). -/
 noncomputable def relativeDifferentials {X S : Scheme.{u}} (f : X ⟶ S) : X.Modules :=
   SheafOfModules.moduleOfDifferentials (inverseImageStructureMap f)
 
-/-- The universal relative derivation of the structure sheaf of the source of a morphism of
-schemes into its sheaf of relative differentials. -/
+/-- The universal derivation `d : 𝒪_X ⟶ Ω_{X/S}`. -/
 @[ega "IV 16.5.3"]
 noncomputable def universalRelativeDerivation {X S : Scheme.{u}} (f : X ⟶ S) :
     SheafOfModules.SheafDerivation (inverseImageStructureMap f) (relativeDifferentials f) :=

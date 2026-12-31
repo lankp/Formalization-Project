@@ -2,76 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraDescentSitePushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraDescentHom
 public import Preliminaries.ModulesOnSites.Sheaf.GradedSitePushforward
+public import Preliminaries.ModulesOnSites.Sheaf.GradedSliceRestriction
 
 /-!
-# Descent of a sheaf of graded algebras commutes with pushforward along a continuous functor
-
-Let `F : C ⥤ D` be a continuous functor of sites, let `α : R ⟶ R'` be a locally surjective
-morphism of sheaves of rings on `D` and `β : S ⟶ S'` one on `C`, and let
-`φ : S ⟶ F_* R` and `φ' : S' ⟶ F_* R'` be structure maps making the square
-
-`φ ≫ F_* α = β ≫ φ'`
-
-commute. Then the two ways of carrying a sheaf of graded `R`-algebras annihilated by the kernel
-of `α` to a sheaf of graded `S'`-algebras agree: descending along `α` and then pushing forward
-along `φ'` gives the same algebra as pushing forward along `φ` and then descending along `β`.
-
-`SheafOfModules.GradedAlgebra.pushforward` carries an algebra off a site onto another site
-presenting the same topos, and `SheafOfModules.GradedAlgebra.descend` descends one along a
-quotient of the ring sheaf; the statement is that these two operations commute.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.ChangeOfRings.liftedSheafSitePushforwardIso`: **the module-level
-  transport** — the pushforward of a descended sheaf of modules is the descent of its
-  pushforward.
-* `SheafOfModules.GradedAlgebra.descendSitePushforwardHom`: **the transport**, as a unital
-  homomorphism of sheaves of graded `S'`-algebras, and
-  `SheafOfModules.GradedAlgebra.descendSitePushforwardIso`, the resulting isomorphism.
-* `SheafOfModules.GradedAlgebra.descendOverHom` and
-  `SheafOfModules.GradedAlgebra.descendOverIso`: **the transport across restriction to a slice
-  site**, the case `F = Over.forget U`.
-
-## Main statements
-
-* `DCAG.SheafOfModules.ChangeOfRings.smul_pushforward_eq_zero`: the pushforward of an
-  annihilated sheaf of modules is annihilated, so that the descent on the source site is
-  available with no further hypothesis.
-* `DCAG.SheafOfModules.ChangeOfRings.liftedSMul_sitePushforward`: **the computation the
-  transport rests on** — the lifted action of a section of `S'` on a pushed-forward section is
-  the lifted action of its image in `R'`.
-
-## Implementation notes
-
-**Every object in sight has the same underlying presheaf of abelian groups**, namely that of the
-original algebra read at the images of the objects of the source site: `liftedSheaf` leaves the
-presheaf untouched and so does `pushforward`, up to precomposition with `F.op`. So the transport
-is the identity on sections and the only content is that the two `S'`-actions agree.
-
-**That agreement is a separatedness argument and not a definitional unfolding.** On one side the
-action of `a : S'(V)` is the action of `φ'(a) : R'(F V)` lifted through `α`; on the other it is
-the action of `a` itself lifted through `β`. Both are amalgamations of local products, over the
-image sieve of `a` under `β`; over a member of that sieve carrying a lift `b` of `a`, the square
-makes `φ(b)` a lift of `φ'(a)`, and both sides restrict to the action of `φ(b)`. The pushforward
-of a sheaf is a sheaf, hence separated, which concludes.
-
-**The three algebra laws need no transport at all.** The multiplication and the unit of a
-descended algebra are those of the original on sections
-(`SheafOfModules.GradedAlgebra.descend_mul_app` and `descend_one_eval` are `rfl`), and so are
-those of a pushforward (`SheafOfModules.GradedAlgebra.pushforward_mul_app` and
-`pushforward_one_eval`). Both composites therefore carry the multiplication of the original
-algebra read at `F V`, and multiplicativity and unitality of the transport are `rfl`.
-
-## References
-
-* [Stacks Project, Tag 08M3](https://stacks.math.columbia.edu/tag/08M3)
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
+# Descent of sheaves of graded algebras commutes with direct images
 -/
 
 @[expose] public noncomputable section
@@ -92,19 +33,13 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (φ' : S' ⟶ (F.sheafPushforwardContinuous RingCat.{t} J K).obj R')
   (hsq : φ ≫ (F.sheafPushforwardContinuous RingCat.{t} J K).map α = β ≫ φ')
 
-/-- The image under a structure map `ψ : T ⟶ F_* Q` of a section of `T`, with its result type
-written as a section of `Q` over the image object rather than as a section of the pushforward.
-
-The two types are definitionally equal, but a statement written in the pushforward spelling
-carries the scalar action of the wrong ring, so the elaborator finds no `HSMul` instance. This
-must be a `def` with an ascribed result type, as
-`DCAG.SheafOfModules.ChangeOfRings.sectionRestrict` is for the same reason. -/
+/-- The image of a section under `ψ : T ⟶ F_* Q`. -/
 def pushScalar {T : Sheaf J RingCat.{t}} {Q : Sheaf K RingCat.{t}}
     (ψ : T ⟶ (F.sheafPushforwardContinuous RingCat.{t} J K).obj Q) (V : Cᵒᵖ)
     (b : T.obj.obj V) : Q.obj.obj (op (F.obj V.unop)) :=
   (ψ.hom.app V).hom b
 
-/-- A structure map commutes with restriction along a morphism of the source site. -/
+/-- `pushScalar` commutes with restriction. -/
 theorem pushScalar_naturality {T : Sheaf J RingCat.{t}} {Q : Sheaf K RingCat.{t}}
     (ψ : T ⟶ (F.sheafPushforwardContinuous RingCat.{t} J K).obj Q) {V : Cᵒᵖ} {W : C}
     (g : W ⟶ V.unop) (b : T.obj.obj V) :
@@ -114,12 +49,11 @@ theorem pushScalar_naturality {T : Sheaf J RingCat.{t}} {Q : Sheaf K RingCat.{t}
 
 omit [Presheaf.IsLocallySurjective K α.hom] [Presheaf.IsLocallySurjective J β.hom] in
 include hsq in
-/-- The commuting square, on sections: the image under `α` of the image of a section of `S`
-under `φ` is the image under `φ'` of its image under `β`. -/
+/-- The square of ring sheaves commutes on sections. -/
 theorem hom_app_sq (V : Cᵒᵖ) (b : S.obj.obj V) :
     (α.hom.app (op (F.obj V.unop))).hom (pushScalar φ V b) =
       pushScalar φ' V ((β.hom.app V).hom b) :=
-  congrArg (fun ψ : S ⟶ (F.sheafPushforwardContinuous RingCat.{t} J K).obj R' =>
+  congrArg (fun ψ : S ⟶ (F.sheafPushforwardContinuous RingCat.{t} J K).obj R' ↦
     (ψ.hom.app V).hom b) hsq
 
 section Module
@@ -130,9 +64,7 @@ variable (G : SheafOfModules.{t} R)
 
 omit [Presheaf.IsLocallySurjective K α.hom] [Presheaf.IsLocallySurjective J β.hom] in
 include hsq hG in
-/-- **The pushforward of an annihilated sheaf of modules is annihilated.** A section of `S` in
-the kernel of `β` acts on the pushforward through `φ`, and the square puts its image under `φ`
-in the kernel of `α`. -/
+/-- If the kernel of `α` annihilates `G`, then the kernel of `β` annihilates its direct image. -/
 theorem smul_pushforward_eq_zero (V : Cᵒᵖ) (b : S.obj.obj V)
     (hb : b ∈ RingHom.ker (β.hom.app V).hom)
     (m : ((_root_.SheafOfModules.pushforward.{t} φ).obj G).val.obj V) : b • m = 0 := by
@@ -145,18 +77,13 @@ variable
     ∀ m : ((_root_.SheafOfModules.pushforward.{t} φ).obj G).val.obj V, b • m = 0)
 
 include hsq in
-/-- **The computation the transport rests on.** The action on a section of the pushforward of a
-section `a` of `S'`, lifted through `β`, is the action of its image `φ'(a)` lifted through `α`.
-
-Both sides are amalgamations of local products. Over a member of the image sieve of `a` under
-`β` carrying a lift `b`, the commuting square makes `φ(b)` a lift of `φ'(a)`, and both sides
-restrict there to the action of `φ(b)`; the pushforward of a sheaf is separated. -/
+/-- The action on the direct image of the descent is that on the descent of the direct image. -/
 theorem liftedSMul_sitePushforward (V : Cᵒᵖ) (a : S'.obj.obj V)
     (m : ((_root_.SheafOfModules.pushforward.{t} φ).obj G).val.obj V) :
     liftedSMul α G hG (pushScalar φ' V a) m =
       liftedSMul β ((_root_.SheafOfModules.pushforward.{t} φ).obj G) hG' a m := by
   refine sections_ext ((_root_.SheafOfModules.pushforward.{t} φ).obj G)
-    (Presheaf.imageSieve_mem J β.hom a) (fun W g hg => ?_)
+    (Presheaf.imageSieve_mem J β.hom a) (fun W g hg ↦ ?_)
   obtain ⟨b, hb⟩ := hg
   have hlift : (α.hom.app (op (F.obj W))).hom (pushScalar φ (op W) b) =
       (R'.obj.map (F.map g).op).hom (pushScalar φ' V a) := by
@@ -165,30 +92,28 @@ theorem liftedSMul_sitePushforward (V : Cᵒᵖ) (a : S'.obj.obj V)
   exact (map_liftedSMul α G hG (pushScalar φ' V a) m (F.map g) _ hlift).trans
     (map_liftedSMul β ((_root_.SheafOfModules.pushforward.{t} φ).obj G) hG' a m g b hb).symm
 
-/-- The identity of the common underlying presheaf of abelian groups, read as a morphism from
-the pushforward of the descended sheaf to the descent of the pushforward. -/
+/-- The identity of the presheaf of abelian groups, from the direct image of the descent to the
+descent of the direct image. -/
 def sitePushforwardLiftedPresheafId :
     ((_root_.SheafOfModules.pushforward.{t} φ').obj (liftedSheaf α G hG)).val.presheaf ⟶
       (liftedSheaf β ((_root_.SheafOfModules.pushforward.{t} φ).obj G) hG').val.presheaf :=
   𝟙 _
 
 include hsq in
-/-- **The module-level transport.** The pushforward along `φ'` of the descent along `α` of an
-annihilated sheaf of `R`-modules is the descent along `β` of its pushforward along `φ`: the same
-presheaf of abelian groups, with the same `S'`-action. -/
+/-- The direct image of the descent of a sheaf of modules is the descent of the direct image. -/
 def liftedSheafSitePushforwardIso :
     (_root_.SheafOfModules.pushforward.{t} φ').obj (liftedSheaf α G hG) ≅
       liftedSheaf β ((_root_.SheafOfModules.pushforward.{t} φ).obj G) hG' where
   hom := ⟨PresheafOfModules.homMk (sitePushforwardLiftedPresheafId α β φ φ' G hG hG')
-    (fun V a m => liftedSMul_sitePushforward α β φ φ' hsq G hG hG' V a m)⟩
+    (fun V a m ↦ liftedSMul_sitePushforward α β φ φ' hsq G hG hG' V a m)⟩
   inv := ⟨PresheafOfModules.homMk
     (M₂ := ((_root_.SheafOfModules.pushforward.{t} φ').obj (liftedSheaf α G hG)).val)
     (sitePushforwardLiftedPresheafId α β φ φ' G hG hG')
-    (fun V a m => (liftedSMul_sitePushforward α β φ φ' hsq G hG hG' V a m).symm)⟩
+    (fun V a m ↦ (liftedSMul_sitePushforward α β φ φ' hsq G hG hG' V a m).symm)⟩
   hom_inv_id := by ext; rfl
   inv_hom_id := by ext; rfl
 
-/-- The isomorphism `liftedSheafSitePushforwardIso` is the identity on local sections. -/
+/-- `liftedSheafSitePushforwardIso` is the identity on sections. -/
 @[simp]
 theorem liftedSheafSitePushforwardIso_hom_val_app (V : Cᵒᵖ)
     (m : ((_root_.SheafOfModules.pushforward.{t} φ').obj (liftedSheaf α G hG)).val.obj V) :
@@ -219,15 +144,8 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     ∀ m : ((pushforward φ A).piece n).val.obj V, b • m = 0)
 
 include hsq in
-/-- **Descent commutes with pushforward along a continuous functor of sites.** Pushing the
-descended algebra forward along `φ'` and descending the pushed-forward algebra along `β` give
-the same sheaf of graded `S'`-algebras, identified here by a unital homomorphism which is the
-identity on local sections.
-
-The two algebras have the same pieces by
-`DCAG.SheafOfModules.ChangeOfRings.liftedSheafSitePushforwardIso`, and the multiplication and
-the unit of each are those of `A` read at the images of the objects of the source site, so the
-two laws are `rfl`. -/
+/-- The homomorphism from the direct image of the descent of `A` to the descent of its direct image.
+-/
 def descendSitePushforwardHom :
     UnitalHom (pushforward φ' (descend α A hA)) (descend β (pushforward φ A) hA') where
   app n := (liftedSheafSitePushforwardIso α β φ φ' hsq (A.piece n) (hA n) (hA' n)).hom
@@ -235,7 +153,7 @@ def descendSitePushforwardHom :
   map_one _ := rfl
 
 include hsq in
-/-- **Every degree of the transport is an isomorphism.** -/
+/-- `descendSitePushforwardHom` is an isomorphism in each degree. -/
 instance isIso_descendSitePushforwardHom_app (n : ℤ) :
     IsIso ((descendSitePushforwardHom α β φ φ' hsq A hA hA').app n) :=
   (liftedSheafSitePushforwardIso α β φ φ' hsq (A.piece n) (hA n) (hA' n)).isIso_hom
@@ -249,12 +167,11 @@ open DCAG.SheafOfModules.ChangeOfRings
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {R R' : Sheaf J RingCat.{t}} (α : R ⟶ R') [Presheaf.IsLocallySurjective J α.hom] (U : C)
 
-/-- The restriction of a morphism of sheaves of rings to the slice site at `U`. -/
+/-- The restriction of a morphism of sheaves of rings to `U`. -/
 abbrev overRingHom : R.over U ⟶ R'.over U :=
   (J.overPullback RingCat.{t} U).map α
 
-/-- The restriction of a locally surjective morphism of sheaves of rings to the slice site at `U`
-is locally surjective. -/
+/-- The restriction to `U` of a locally surjective morphism is locally surjective. -/
 instance isLocallySurjective_overRingHom :
     Presheaf.IsLocallySurjective (J.over U) (overRingHom α U).hom :=
   Presheaf.isLocallySurjective_whisker (J.over U) J (Over.forget U) α.hom
@@ -266,20 +183,16 @@ variable (A : GradedAlgebra.{t, t} R)
     b ∈ RingHom.ker ((overRingHom α U).hom.app V).hom →
     ∀ m : ((A.over U).piece n).val.obj V, b • m = 0)
 
-/-- **Descent commutes with restriction to a slice site**, the case `F = Over.forget U` of
-`SheafOfModules.GradedAlgebra.descendSitePushforwardHom`: the restriction to the slice site at
-`U` of an algebra descended along `α` is the descent along the restriction of `α` of the
-restricted algebra. -/
+/-- The homomorphism from the restriction to `U` of the descent of `A` to the descent of its
+restriction. -/
 def descendOverHom :
     UnitalHom ((descend α A hA).over U) (descend (overRingHom α U) (A.over U) hA') :=
   descendSitePushforwardHom (F := Over.forget U) α (overRingHom α U) (𝟙 (R.over U))
     (𝟙 (R'.over U)) (by rw [Category.id_comp, Category.comp_id]) A hA hA'
 
-/-- **Every degree of the restricted transport is an isomorphism.** -/
+/-- `descendOverHom` is an isomorphism in each degree. -/
 instance isIso_descendOverHom_app (n : ℤ) : IsIso ((descendOverHom α U A hA hA').app n) :=
   isIso_descendSitePushforwardHom_app (F := Over.forget U) α (overRingHom α U) (𝟙 (R.over U))
     (𝟙 (R'.over U)) (by rw [Category.id_comp, Category.comp_id]) A hA hA' n
 
 end SheafOfModules.GradedAlgebra
-
-end

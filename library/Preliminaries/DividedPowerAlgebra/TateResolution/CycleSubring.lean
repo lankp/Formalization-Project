@@ -7,7 +7,7 @@ module
 
 public import Preliminaries.DividedPowerAlgebra.TateResolution.HomologyIso
 public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableDifferential
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SquareZeroLiftStage
+public import Preliminaries.DividedPowerAlgebra.TateResolution.HomogeneousComponent
 
 /-!
 # The ring of cycles and the homology ring

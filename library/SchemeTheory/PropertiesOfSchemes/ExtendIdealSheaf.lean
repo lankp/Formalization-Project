@@ -2,78 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/ExtendIdealSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.Order.CompactlyGenerated.Basic
-public import Mathlib.RingTheory.LocalProperties.Submodule
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.RingTheory.Localization.Finiteness
 
 /-!
-# Gluing quasi-coherent ideal sheaves from ideals on a finite affine cover
+# Gluing quasi-coherent ideal sheaves on a finite affine cover
 
-`AlgebraicGeometry.Scheme.IdealSheafData` presents a quasi-coherent sheaf of ideals on a scheme
-`X` by its ideal on *every* affine open, together with the compatibility with localization. That
-presentation is excellent for *comparing* ideal sheaves — `Scheme.IdealSheafData.le_of_iSup_eq_top`
-tests an inequality on an affine cover — but it gives no way to *build* one from local data, since
-the structure asks for an ideal on every affine open at once.
-
-This file supplies the missing construction. The ingredient is
-`DCAG.IdealSheaf.extendAffineIdeal`: for an ideal `I` of `Γ(X, V)` on an affine open `V` it is
-the largest quasi-coherent ideal sheaf whose ideal on `V` is contained in `I`, realised as the
-kernel of `Spec (Γ(X, V) ⧸ I) ⟶ Spec Γ(X, V) ⟶ X`. Its ideal on every affine open is computable
-through `AlgebraicGeometry.Scheme.Hom.ker_apply`, which is what makes the construction usable.
-`DCAG.IdealSheaf.glueAffineIdeals` is then the infimum of these extensions over a finite family
-of affine opens, and for a family that is compatible on overlaps its ideal on an affine open
-contained in a member of the family is the expected restriction.
+An ideal of the sections over an affine open `V` of a quasi-separated scheme has a largest extension
+to a quasi-coherent ideal sheaf. The infimum of the extensions of a finite compatible family glues
+the family. It follows that a quasi-coherent ideal sheaf on a quasi-compact and quasi-separated
+scheme is the supremum of those of finite type.
 
 ## Main definitions
 
-* `DCAG.IdealSheaf.extendAffineIdeal` is the largest quasi-coherent ideal sheaf on `X` whose
-  ideal on an affine open `V` is contained in a given ideal of `Γ(X, V)`.
-* `DCAG.IdealSheaf.IsCompatibleOnAffineOpens` says that a family of ideals on affine opens has
-  the same restriction to every affine open contained in two members of the family.
-* `DCAG.IdealSheaf.glueAffineIdeals` is the quasi-coherent ideal sheaf glued from a finite
-  family of ideals on affine opens.
+* `DCAG.IdealSheaf.extendAffineIdeal`: the largest quasi-coherent ideal sheaf whose ideal on `V` is
+  contained in a given one.
+* `DCAG.IdealSheaf.IsCompatibleOnAffineOpens`: compatible families of ideals on affine opens.
+* `DCAG.IdealSheaf.glueAffineIdeals`: the ideal sheaf glued from a finite family.
 
 ## Main results
 
-* `DCAG.IdealSheaf.ideal_extendAffineIdeal_of_le` computes the ideal of an extension on an
-  affine open contained in the one the ideal lives on.
-* `DCAG.IdealSheaf.mem_ideal_extendAffineIdeal_of_locally`: membership in the ideal of an
-  extension on an affine open `W` may be tested on the basic opens of `W` contained in `V`.
-  There is no condition on the part of `W` away from `V`, which is what makes an extension big
-  enough to be glued with others.
-* `DCAG.IdealSheaf.ideal_glueAffineIdeals` computes the ideal of the glued sheaf, so gluing
-  really does recover the given local data.
-* `DCAG.IdealSheaf.exists_fg_le_of_mem` is Tag 01PF for quasi-coherent sheaves of ideals: on a
-  quasi-compact and quasi-separated scheme, a section of a quasi-coherent ideal sheaf `K` over an
-  affine open lies in a finite type quasi-coherent subsheaf of ideals of `K`.
-* `DCAG.IdealSheaf.le_iSup_fg` is Tag 01PG for quasi-coherent sheaves of ideals: such a `K` is
-  the supremum of its finite type quasi-coherent subsheaves of ideals.
-
-Neither of the last two carries a `@[stacks]` attribute: Tags 01PF and 01PG are statements about
-an arbitrary quasi-coherent module and an arbitrary quasi-compact open, and what is proved here is
-their special case for sheaves of ideals, which is what the limit half of Tag 0EV9 consumes.
-
-## Implementation notes
-
-Affine opens appear as a pair `(V, hV : IsAffineOpen V)` rather than as an element of
-`X.affineOpens`: the latter is a `Set`, so the second component of an element has type
-`↑V ∈ X.affineOpens` rather than `IsAffineOpen ↑V`, and terms built from it are not type-correct
-at `implicit` transparency, which breaks `rw`.
-
-Quasi-separatedness of `X` enters only to make the morphisms whose kernels are taken
-quasi-compact, which is what `AlgebraicGeometry.Scheme.Hom.ker_apply` needs; with the source
-affine this is automatic from `AlgebraicGeometry.quasiCompact_of_compactSpace`-style instances.
-
-The finite generation statement is the local-to-global step for ideals, `Ideal`
-`.fg_of_localizationSpan`, applied to a cover of an arbitrary affine open by basic opens each
-contained in a member of the family. Transporting it to the sections over a basic open uses
-`AlgebraicGeometry.IsAffineOpen.isLocalization_basicOpen`.
+* `DCAG.IdealSheaf.ideal_extendAffineIdeal_of_le` and `DCAG.IdealSheaf.ideal_glueAffineIdeals`: the
+  ideals of the extension and of the glued ideal sheaf.
+* `DCAG.IdealSheaf.exists_fg_le_of_mem`: a section of a quasi-coherent ideal sheaf `K` over an
+  affine open lies in a quasi-coherent ideal sheaf of finite type contained in `K` ([Stacks, Tag
+  01PF]).
+* `DCAG.IdealSheaf.le_iSup_fg`: `K` is the supremum of the quasi-coherent ideal sheaves of finite
+  type contained in it ([Stacks, Tag 01PG]).
 
 ## References
 
@@ -90,16 +51,13 @@ universe u
 
 namespace DCAG.IdealSheaf
 
-/-- The restriction map of a presheaf along an inclusion of opens which are in fact equal is the
-transport along that equality. -/
+/-- Restriction along an inclusion of equal opens is the transport along the equality. -/
 theorem map_homOfLE_of_eq {Y : Scheme.{u}} {A B : Y.Opens} (h : A ≤ B) (e : B = A) :
     Y.presheaf.map (homOfLE h).op = eqToHom (by rw [e]) := by
   subst e
   simp
 
-/-- The kernel of `Scheme.Hom.appLE` on the whole preimage is the kernel of `Scheme.Hom.app`.
-Stated with the preimage given by an equation so that it can be used at a spelling of the
-preimage other than the literal one. -/
+/-- The maps `f.appLE U W` and `f.app U` have the same kernel if `W` is the preimage of `U`. -/
 theorem ker_appLE_eq_ker_app {Y Z : Scheme.{u}} (f : Y ⟶ Z) (U : Z.Opens) {W : Y.Opens}
     (e : f ⁻¹ᵁ U = W) :
     RingHom.ker (f.appLE U W (e ▸ le_rfl)).hom = RingHom.ker (f.app U).hom := by
@@ -112,13 +70,11 @@ section Ker
 
 variable (hV : IsAffineOpen V) {S : CommRingCat.{u}} (φ : Γ(X, V) ⟶ S)
 
-/-- An affine open is the preimage of itself under any morphism factoring through its
-`AlgebraicGeometry.IsAffineOpen.fromSpec`. -/
+/-- The preimage of an affine open `V` under a morphism `Spec S ⟶ V ⟶ X` is everything. -/
 theorem preimage_eq_top : (Spec.map φ ≫ hV.fromSpec) ⁻¹ᵁ V = ⊤ := by
   simp [hV.fromSpec_preimage_self]
 
-/-- On global sections, a morphism `Spec S ⟶ X` factoring through the affine open `V` is `φ`
-itself, read through `AlgebraicGeometry.Scheme.ΓSpecIso`. -/
+/-- The morphism `Spec S ⟶ V ⟶ X` given by `φ : Γ(X, V) ⟶ S` is `φ` on sections over `V`. -/
 theorem appLE_top : (Spec.map φ ≫ hV.fromSpec).appLE V ⊤ (by rw [preimage_eq_top]) =
     φ ≫ (Scheme.ΓSpecIso _).inv := by
   rw [← Scheme.Hom.appLE_comp_appLE (Spec.map φ)
@@ -131,17 +87,15 @@ theorem appLE_top : (Spec.map φ ≫ hV.fromSpec).appLE V ⊤ (by rw [preimage_e
 
 variable [QuasiSeparatedSpace X]
 
-/-- The ideal on `V` of the kernel of a morphism `Spec S ⟶ X` factoring through the affine open
-`V` is the kernel of the corresponding ring map. -/
+/-- The ideal on `V` of the kernel of the morphism `Spec S ⟶ V ⟶ X` given by `φ` is the kernel of
+`φ`. -/
 theorem ideal_ker_self : (Spec.map φ ≫ hV.fromSpec).ker.ideal ⟨V, hV⟩ = RingHom.ker φ.hom := by
   rw [Scheme.Hom.ker_apply, ← ker_appLE_eq_ker_app _ V (preimage_eq_top hV φ), appLE_top,
     CommRingCat.hom_comp]
   exact RingHom.ker_equiv_comp _ (Scheme.ΓSpecIso S).symm.commRingCatIsoToRingEquiv
 
-/-- Membership in the ideal of the kernel of a morphism factoring through the affine open `V` is
-local on the basic opens contained in `V`: a section over an affine open `W` lies in it as soon
-as its restriction to every basic open of `W` contained in `V` does. No condition is imposed on
-the part of `W` away from `V`, since the morphism does not meet it. -/
+/-- A section over an affine open `W` lies in the kernel of a morphism `Spec S ⟶ V ⟶ X` if its
+restrictions to the basic opens of `W` contained in `V` do. -/
 theorem mem_ideal_ker_of_locally {W : X.Opens} (hW : IsAffineOpen W) (s : Γ(X, W))
     (h : ∀ r : Γ(X, W), X.basicOpen r ≤ V →
       X.presheaf.map (homOfLE (X.basicOpen_le r)).op s ∈
@@ -161,8 +115,8 @@ theorem mem_ideal_ker_of_locally {W : X.Opens} (hW : IsAffineOpen W) (s : Γ(X, 
   have key : g.app W ≫ (Spec S).presheaf.map
         (homOfLE (((Opens.map g.base).map (homOfLE (X.basicOpen_le r))).le)).op =
       X.presheaf.map (homOfLE (X.basicOpen_le r)).op ≫ g.app (X.basicOpen r) := by
-    rw [← Scheme.Hom.appLE_eq_app (f := g) (U := X.basicOpen r), Scheme.Hom.map_appLE]
-    rfl
+    rw [← Scheme.Hom.appLE_eq_app (f := g) (U := X.basicOpen r), Scheme.Hom.map_appLE,
+      Scheme.Hom.appLE]
   rwa [map_zero, ← ConcreteCategory.comp_apply, key, ConcreteCategory.comp_apply]
 
 end Ker
@@ -171,30 +125,28 @@ section Extend
 
 variable [QuasiSeparatedSpace X]
 
-/-- The largest quasi-coherent ideal sheaf on `X` whose ideal on an affine open `V` is contained
-in a given ideal `I` of `Γ(X, V)`: the kernel of the composite
-`Spec (Γ(X, V) ⧸ I) ⟶ Spec Γ(X, V) ⟶ X`. -/
+/-- The largest quasi-coherent ideal sheaf on `X` whose ideal on the affine open `V` is contained in
+`I`: the kernel of `Spec (Γ(X, V) ⧸ I) ⟶ X`. -/
 noncomputable def extendAffineIdeal (hV : IsAffineOpen V) (I : Ideal Γ(X, V)) :
     X.IdealSheafData :=
   (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) ≫ hV.fromSpec).ker
 
-/-- The ideal of `DCAG.IdealSheaf.extendAffineIdeal hV I` on `V` itself is `I`. -/
+/-- The ideal of `extendAffineIdeal hV I` on `V` is `I`. -/
 theorem ideal_extendAffineIdeal_self (hV : IsAffineOpen V) (I : Ideal Γ(X, V)) :
     (extendAffineIdeal hV I).ideal ⟨V, hV⟩ = I := by
   rw [extendAffineIdeal, ideal_ker_self hV (CommRingCat.ofHom (Ideal.Quotient.mk I))]
   exact Ideal.mk_ker
 
-/-- The ideal of `DCAG.IdealSheaf.extendAffineIdeal hV I` on an affine open contained in `V` is
-the restriction of `I`. -/
+/-- The ideal of `extendAffineIdeal hV I` on an affine open contained in `V` is the restriction of
+`I`. -/
 theorem ideal_extendAffineIdeal_of_le (hV : IsAffineOpen V) (I : Ideal Γ(X, V)) {W : X.Opens}
     (hW : IsAffineOpen W) (h : W ≤ V) :
     (extendAffineIdeal hV I).ideal ⟨W, hW⟩ = I.map (X.presheaf.map (homOfLE h).op).hom := by
-  rw [← (extendAffineIdeal hV I).map_ideal (U := ⟨W, hW⟩) (V := ⟨V, hV⟩) h,
-    ideal_extendAffineIdeal_self]
-  rfl
+  exact ((extendAffineIdeal hV I).map_ideal (U := ⟨W, hW⟩) (V := ⟨V, hV⟩) h).symm.trans
+    (congrArg _ (ideal_extendAffineIdeal_self hV I))
 
-/-- Membership in the ideal of `DCAG.IdealSheaf.extendAffineIdeal hV I` on an affine open `W`
-may be tested on the basic opens of `W` contained in `V` only. -/
+/-- A section over an affine open `W` lies in `extendAffineIdeal hV I` if its restrictions to the
+basic opens of `W` contained in `V` do. -/
 theorem mem_ideal_extendAffineIdeal_of_locally (hV : IsAffineOpen V) (I : Ideal Γ(X, V))
     {W : X.Opens} (hW : IsAffineOpen W) (s : Γ(X, W))
     (h : ∀ r : Γ(X, W), X.basicOpen r ≤ V →
@@ -205,9 +157,8 @@ theorem mem_ideal_extendAffineIdeal_of_locally (hV : IsAffineOpen V) (I : Ideal 
 
 end Extend
 
-/-- An ideal of the sections over an affine open is finitely generated as soon as its restriction
-to each member of a family of basic opens covering that affine open is. This is the local-to-global
-step for finite generation, Tag 00EO, in the form the ideal sheaf lattice needs. -/
+/-- An ideal of the sections over an affine open is finitely generated if its restrictions to the
+members of a cover by basic opens are ([Stacks, Tag 00EO]). -/
 theorem fg_of_fg_basicOpen {W : X.Opens} (hW : IsAffineOpen W) (J : Ideal Γ(X, W))
     (t : Set Γ(X, W)) (ht : Ideal.span t = ⊤)
     (h : ∀ r : t, (J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.1)).op).hom).FG) : J.FG := by
@@ -223,8 +174,8 @@ theorem fg_of_fg_basicOpen {W : X.Opens} (hW : IsAffineOpen W) (J : Ideal Γ(X, 
   rw [he]
   exact (h g).map _
 
-/-- An inclusion of ideals of the sections over an affine open may be tested on a family of
-basic opens covering that affine open. -/
+/-- An ideal of the sections over an affine open is contained in another if this holds on the
+members of a cover by basic opens. -/
 theorem le_of_le_basicOpen {W : X.Opens} (hW : IsAffineOpen W) {J J' : Ideal Γ(X, W)}
     (t : Set Γ(X, W)) (ht : Ideal.span t = ⊤)
     (h : ∀ r : t, J.map (X.presheaf.map (homOfLE (X.basicOpen_le r.1)).op).hom ≤
@@ -236,8 +187,8 @@ theorem le_of_le_basicOpen {W : X.Opens} (hW : IsAffineOpen W) {J J' : Ideal Γ(
     Ideal.localized'_eq_map, RingHom.algebraMap_toAlgebra]
   exact h r
 
-/-- The restrictions of the ideals of a quasi-coherent ideal sheaf on two affine opens to an affine
-open contained in both agree. -/
+/-- The ideals of a quasi-coherent ideal sheaf on two affine opens have the same restriction to an
+affine open contained in both. -/
 private theorem map_ideal_eq_map_ideal {X : Scheme.{u}} (K : X.IdealSheafData) {A B C : X.Opens}
     (hA : IsAffineOpen A) (hB : IsAffineOpen B) (hC : IsAffineOpen C) (hAB : A ≤ B) (hAC : A ≤ C) :
     (K.ideal ⟨B, hB⟩).map (X.presheaf.map (homOfLE hAB).op).hom =
@@ -245,10 +196,8 @@ private theorem map_ideal_eq_map_ideal {X : Scheme.{u}} (K : X.IdealSheafData) {
   (K.map_ideal (U := ⟨A, hA⟩) (V := ⟨B, hB⟩) hAB).trans
     (K.map_ideal (U := ⟨A, hA⟩) (V := ⟨C, hC⟩) hAC).symm
 
-/-- A quasi-coherent ideal sheaf whose ideal is finitely generated on every member of a family of
-affine opens covering `X` is finitely generated on *every* affine open. This is the local-to-global
-step hidden in Tag 01PB, in the form the ideal sheaf lattice needs: no finiteness of the index
-type is required, only that the family covers. -/
+/-- The ideals of a quasi-coherent ideal sheaf on all affine opens are finitely generated if those
+on the members of an affine open cover are ([Stacks, Tag 01PB]). -/
 theorem fg_ideal_of_fg_cover {K : X.IdealSheafData} {ι : Type*} {V : ι → X.Opens}
     (hV : ∀ i, IsAffineOpen (V i)) (hcover : ⨆ i, V i = ⊤)
     (hfg : ∀ i, (K.ideal ⟨V i, hV i⟩).FG) (U : X.affineOpens) : (K.ideal U).FG := by
@@ -274,10 +223,8 @@ theorem iSup_span_singleton_eq {R : Type*} [CommRing R] (N : Ideal R) :
     fun y hy ↦ le_iSup (fun x : N ↦ Ideal.span {(x : R)}) ⟨y, hy⟩
       (Ideal.mem_span_singleton_self y)
 
-/-- The shrinking step: an ideal `N` of a commutative ring whose image under each of finitely many
-ring maps is finitely generated contains a finitely generated ideal with the same images. The
-finitely many ring maps are the localizations at the basic opens covering the part of an affine
-chart already dealt with. -/
+/-- Let the images of an ideal `N` under finitely many ring maps be finitely generated. Then `N`
+contains a finitely generated ideal with the same images. -/
 theorem exists_fg_le_map_eq {R : Type*} [CommRing R] (N : Ideal R) {ι : Type*} [Finite ι]
     {S : ι → Type*} [∀ i, CommRing (S i)] (f : ∀ i, R →+* S i)
     (h : ∀ i, (N.map (f i)).FG) :
@@ -310,9 +257,8 @@ section Glue
 
 variable {ι : Type*} {V : ι → X.Opens}
 
-/-- A family of ideals on affine opens is compatible when any two members have the same
-restriction to every affine open contained in both of the opens they live on. This is exactly
-what is needed for the family to be the restriction of a single quasi-coherent ideal sheaf. -/
+/-- A family of ideals on affine opens is compatible if any two members have the same restriction to
+every affine open contained in both of their opens. -/
 def IsCompatibleOnAffineOpens (V : ι → X.Opens) (I : ∀ i, Ideal Γ(X, V i)) : Prop :=
   ∀ (i j : ι) {W : X.Opens}, IsAffineOpen W → ∀ (hi : W ≤ V i) (hj : W ≤ V j),
     (I i).map (X.presheaf.map (homOfLE hi).op).hom =
@@ -320,17 +266,16 @@ def IsCompatibleOnAffineOpens (V : ι → X.Opens) (I : ∀ i, Ideal Γ(X, V i))
 
 variable [QuasiSeparatedSpace X]
 
-/-- The quasi-coherent ideal sheaf glued from a finite family of ideals on affine opens: the
-infimum of the maximal extensions of the members of the family. -/
+/-- The quasi-coherent ideal sheaf glued from a finite family of ideals on affine opens: the infimum
+of their largest extensions. -/
 noncomputable def glueAffineIdeals (hV : ∀ i, IsAffineOpen (V i)) (I : ∀ i, Ideal Γ(X, V i)) :
     X.IdealSheafData :=
   ⨅ i, extendAffineIdeal (hV i) (I i)
 
 variable {hV : ∀ i, IsAffineOpen (V i)} {I : ∀ i, Ideal Γ(X, V i)} [Finite ι]
 
-/-- For a compatible family, the ideal of the glued sheaf on an affine open contained in a member
-of the family is the restriction of the corresponding member of the family. So gluing recovers the
-local data it was built from. -/
+/-- The ideal of the sheaf glued from a compatible family on an affine open contained in a member of
+the family is the restriction of the ideal on that member. -/
 theorem ideal_glueAffineIdeals (hc : IsCompatibleOnAffineOpens V I) {W : X.Opens}
     (hW : IsAffineOpen W) (i : ι) (hi : W ≤ V i) :
     (glueAffineIdeals hV I).ideal ⟨W, hW⟩ = (I i).map (X.presheaf.map (homOfLE hi).op).hom := by
@@ -345,8 +290,7 @@ theorem ideal_glueAffineIdeals (hc : IsCompatibleOnAffineOpens V I) {W : X.Opens
     ← hc i j (hW.basicOpen r) ((X.basicOpen_le r).trans hi) hr]
   exact Ideal.mem_map_of_mem _ ha
 
-/-- For a compatible family, the ideal of the glued sheaf on a member of the family is that
-member. -/
+/-- The sheaf glued from a compatible family has the given ideals on the members of the family. -/
 theorem ideal_glueAffineIdeals_self (hc : IsCompatibleOnAffineOpens V I) (i : ι) :
     (glueAffineIdeals hV I).ideal ⟨V i, hV i⟩ = I i := by
   rw [ideal_glueAffineIdeals hc (hV i) i le_rfl]
@@ -357,23 +301,21 @@ end Glue
 section Extension
 
 /-- The ideal of a quasi-coherent ideal sheaf on an affine open contained in another is the
-restriction of the ideal on the larger one. A restatement of
-`AlgebraicGeometry.Scheme.IdealSheafData.map_ideal` oriented for rewriting. -/
+restriction of the ideal on the larger one. -/
 theorem ideal_eq_map (K : X.IdealSheafData) {W V : X.Opens} (hW : IsAffineOpen W)
     (hV : IsAffineOpen V) (h : W ≤ V) :
     K.ideal ⟨W, hW⟩ = (K.ideal ⟨V, hV⟩).map (X.presheaf.map (homOfLE h).op).hom :=
   (K.map_ideal (U := ⟨W, hW⟩) (V := ⟨V, hV⟩) h).symm
 
-/-- Restricting an ideal twice along inclusions of opens is restricting it once. -/
+/-- Restricting an ideal twice is restricting it once. -/
 theorem map_restrict_comp {A B C : X.Opens} (hAB : A ≤ B) (hBC : B ≤ C) (I : Ideal Γ(X, C)) :
     (I.map (X.presheaf.map (homOfLE hBC).op).hom).map (X.presheaf.map (homOfLE hAB).op).hom =
       I.map (X.presheaf.map (homOfLE (hAB.trans hBC)).op).hom := by
   rw [Ideal.map_map, ← CommRingCat.hom_comp, ← Functor.map_comp, ← op_comp, homOfLE_comp]
 
-/-- The key inclusion behind the gluing induction. Suppose an ideal `I₁` of `Γ(X, V₁)` recovers a
-quasi-coherent ideal sheaf `J` on each of finitely many basic opens of `V₁`. Then it recovers `J`
-on every affine open contained in `V₁` which those basic opens cover — which is how the shrunk
-ideal is seen to agree with the data already built on the overlap. -/
+/-- Let `I₁` be an ideal of the sections over an affine open `V₁` whose restrictions to finitely
+many basic opens of `V₁` contain the ideals of the quasi-coherent ideal sheaf `J`. Then so does its
+restriction to every affine open of `V₁` covered by them. -/
 theorem le_map_shrunk {V₁ : X.Opens} (hV₁ : IsAffineOpen V₁) (J : X.IdealSheafData)
     {I₁ : Ideal Γ(X, V₁)} (T : Finset Γ(X, V₁))
     (hmap : ∀ g ∈ T, J.ideal ⟨X.basicOpen g, hV₁.basicOpen g⟩ ≤
@@ -407,9 +349,9 @@ theorem le_map_shrunk {V₁ : X.Opens} (hV₁ : IsAffineOpen V₁) (J : X.IdealS
             (X.presheaf.map (homOfLE (X.basicOpen_le _)).op).hom := by
           rw [map_restrict_comp, map_restrict_comp]
 
-/-- On a quasi-separated scheme the intersection of an affine open `V` with a finite union of
-affine opens is covered by finitely many basic opens of `V`, each contained in `V ⊓ W i` for a
-single `i`. This is the finiteness that makes the shrinking step of Tag 01PF possible. -/
+/-- On a quasi-separated scheme, the intersection of an affine open `V` with a finite union of
+affine opens `W i` is covered by finitely many basic opens of `V`, each contained in some `V ⊓ W i`.
+-/
 theorem exists_finite_basicOpen_cover_inter [QuasiSeparatedSpace X] {V : X.Opens}
     (hV : IsAffineOpen V) {ι : Type*} {W : ι → X.Opens} (hW : ∀ i, IsAffineOpen (W i))
     [Finite ι] :
@@ -437,8 +379,8 @@ theorem exists_finite_basicOpen_cover_inter [QuasiSeparatedSpace X] {V : X.Opens
   · obtain ⟨g, hg, hxg⟩ := Set.mem_iUnion₂.mp (hT hx)
     exact Opens.mem_iSup.mpr ⟨g.1, Opens.mem_iSup.mpr ⟨Finset.mem_image_of_mem _ hg, hxg⟩⟩
 
-/-- A quasi-coherent ideal sheaf finitely generated on an affine open `V₂` has finitely generated
-restriction to every basic open of an affine open `V₁` which is contained in `V₂`. -/
+/-- A quasi-coherent ideal sheaf whose ideal on an affine open `V₂` is finitely generated has a
+finitely generated ideal on every basic open of an affine open `V₁` contained in `V₂`. -/
 theorem fg_map_basicOpen_of_le (J : X.IdealSheafData) {V₁ V₂ : X.Opens} (hV₁ : IsAffineOpen V₁)
     (hV₂ : IsAffineOpen V₂) {g : Γ(X, V₁)} (hg : X.basicOpen g ≤ V₂)
     (hfg : (J.ideal ⟨V₂, hV₂⟩).FG) :
@@ -446,9 +388,9 @@ theorem fg_map_basicOpen_of_le (J : X.IdealSheafData) {V₁ V₂ : X.Opens} (hV�
   rw [map_ideal_eq_map_ideal J (hV₁.basicOpen g) hV₁ hV₂ (X.basicOpen_le g) hg]
   exact hfg.map _
 
-/-- Replacing the ideal of a quasi-coherent ideal sheaf `J` on one chart `V i₁` by a smaller ideal
-`I₁` which still recovers `J` on finitely many basic opens covering the overlap of `V i₁` with the
-charts `V j`, `j ∈ s`, gives a compatible family on the charts indexed by `insert i₁ s`. -/
+/-- Let `J` be a quasi-coherent ideal sheaf and `I₁` an ideal on `V i₁` contained in that of `J`,
+with the same restrictions to finitely many basic opens that cover the intersection of `V i₁` with
+the `V j`, for `j ∈ s`. Then `I₁` and the ideals of `J` on the `V j` are compatible. -/
 theorem isCompatibleOnAffineOpens_of_shrunk {ι : Type*} [DecidableEq ι] {V : ι → X.Opens}
     (hV : ∀ i, IsAffineOpen (V i)) (J : X.IdealSheafData) {s : Finset ι} {i₁ : ι}
     {I₁ : Ideal Γ(X, V i₁)} (hI₁N : I₁ ≤ J.ideal ⟨V i₁, hV i₁⟩) {T : Finset Γ(X, V i₁)}
@@ -477,67 +419,58 @@ theorem isCompatibleOnAffineOpens_of_shrunk {ι : Type*} [DecidableEq ι] {V : �
   intro i j W hW hi hj
   exact le_antisymm (key i.1 j.1 i.2 j.2 hW hi hj) (key j.1 i.1 j.2 i.2 hW hj hi)
 
-/-- The inductive step of Tag 01PF for quasi-coherent sheaves of ideals. Given a quasi-coherent
-ideal sheaf `J ≤ K` whose ideal is finitely generated on the members `V j`, `j ∈ s`, of a family
-of affine opens, there is another one, still below `K`, finitely generated on one more member and
-with unchanged ideals on the old ones.
+/-- Let `J` be a quasi-coherent ideal sheaf whose ideals on the affine opens `V j`, for `j ∈ s`, are
+finitely generated. There is a compatible family of ideals on the `V j` and a further `V i₁` that
+consists of finitely generated ideals contained in those of `J` and equals `J` on the `V j`. -/
+private theorem exists_isCompatibleOnAffineOpens_fg [QuasiSeparatedSpace X]
+    {ι : Type*} [DecidableEq ι] {V : ι → X.Opens} (hV : ∀ i, IsAffineOpen (V i))
+    (J : X.IdealSheafData) {s : Finset ι} (hfg : ∀ j ∈ s, (J.ideal ⟨V j, hV j⟩).FG) {i₁ : ι}
+    (hi₁ : i₁ ∉ s) :
+    ∃ I : ∀ j : ι, Ideal Γ(X, V j),
+      IsCompatibleOnAffineOpens (fun j : {x // x ∈ insert i₁ s} ↦ V j.1) (fun j ↦ I j.1) ∧
+      (∀ j, I j ≤ J.ideal ⟨V j, hV j⟩) ∧ (∀ j ∈ insert i₁ s, (I j).FG) ∧
+      ∀ j ∈ s, I j = J.ideal ⟨V j, hV j⟩ := by
+  obtain ⟨T, hT1, hT2⟩ := exists_finite_basicOpen_cover_inter (hV i₁)
+    (W := fun j : {x // x ∈ s} ↦ V j.1) (fun j ↦ hV j.1)
+  obtain ⟨I₁, hI₁, hI₁fg, hI₁map⟩ := exists_fg_le_map_eq (J.ideal ⟨V i₁, hV i₁⟩)
+    (f := fun g : {g : Γ(X, V i₁) // g ∈ T} ↦
+      (X.presheaf.map (homOfLE (X.basicOpen_le g.1)).op).hom) fun g ↦ by
+    obtain ⟨j, hj⟩ := hT1 g.1 g.2
+    exact fg_map_basicOpen_of_le J (hV i₁) (hV j.1) (hj.trans inf_le_right) (hfg j.1 j.2)
+  let I : ∀ j, Ideal Γ(X, V j) := Function.update (fun j ↦ J.ideal ⟨V j, hV j⟩) i₁ I₁
+  have hI : I i₁ = I₁ := Function.update_self _ _ _
+  have hI' (j) (hj : j ≠ i₁) : I j = J.ideal ⟨V j, hV j⟩ := Function.update_of_ne hj _ _
+  refine ⟨I, isCompatibleOnAffineOpens_of_shrunk hV J hI₁ (fun g hgT ↦ (ideal_eq_map J
+    ((hV i₁).basicOpen g) (hV i₁) (X.basicOpen_le g)).le.trans (hI₁map ⟨g, hgT⟩)) hT2 hI hI',
+    fun j ↦ ?_, fun j hj ↦ ?_, fun j hj ↦ hI' j fun h ↦ hi₁ (h ▸ hj)⟩
+  all_goals obtain rfl | hji := eq_or_ne j i₁
+  · exact hI.trans_le hI₁
+  · exact (hI' j hji).le
+  · rwa [hI]
+  · rw [hI' j hji]
+    exact hfg j (Finset.mem_of_mem_insert_of_ne hj hji)
 
-The new sheaf is glued from the old ideals on `V j`, `j ∈ s`, together with a finitely generated
-ideal on the new chart obtained by shrinking `J`'s ideal there without changing its restriction to
-the overlap with the old charts. The old family is automatically compatible, being the restriction
-of `J`; compatibility of the new member with the old ones is exactly what the shrinking
-preserves. -/
+/-- Let `J ≤ K` be quasi-coherent ideal sheaves such that the ideals of `J` on the affine opens `V
+j`, for `j ∈ s`, are finitely generated. There is a quasi-coherent ideal sheaf contained in `K` with
+the same ideals on the `V j` and a finitely generated one on a further `V i₁`. -/
 theorem exists_fg_step [QuasiSeparatedSpace X] {K : X.IdealSheafData}
     {ι : Type*} [DecidableEq ι] {V : ι → X.Opens} (hV : ∀ i, IsAffineOpen (V i))
     {J : X.IdealSheafData} (hJK : J ≤ K) {s : Finset ι}
     (hfg : ∀ j ∈ s, (J.ideal ⟨V j, hV j⟩).FG) {i₁ : ι} (hi₁ : i₁ ∉ s) :
     ∃ J' : X.IdealSheafData, J' ≤ K ∧ (∀ j ∈ insert i₁ s, (J'.ideal ⟨V j, hV j⟩).FG) ∧
       ∀ j ∈ s, J'.ideal ⟨V j, hV j⟩ = J.ideal ⟨V j, hV j⟩ := by
-  obtain ⟨T, hT1, hT2⟩ := exists_finite_basicOpen_cover_inter (hV i₁)
-    (W := fun j : {x // x ∈ s} ↦ V j.1) (fun j ↦ hV j.1)
-  obtain ⟨I₁, hI₁N, hI₁fg, hI₁map⟩ := exists_fg_le_map_eq (J.ideal ⟨V i₁, hV i₁⟩)
-    (f := fun g : {g : Γ(X, V i₁) // g ∈ T} ↦
-      (X.presheaf.map (homOfLE (X.basicOpen_le g.1)).op).hom) fun g ↦ by
-    obtain ⟨j, hj⟩ := hT1 g.1 g.2
-    exact fg_map_basicOpen_of_le J (hV i₁) (hV j.1) (hj.trans inf_le_right) (hfg j.1 j.2)
-  obtain ⟨I, hIi₁, hIne⟩ : ∃ I : ∀ j : ι, Ideal Γ(X, V j), I i₁ = I₁ ∧
-      ∀ j, j ≠ i₁ → I j = J.ideal ⟨V j, hV j⟩ :=
-    ⟨Function.update (fun j ↦ J.ideal ⟨V j, hV j⟩) i₁ I₁, Function.update_self _ _ _,
-      fun j hj ↦ Function.update_of_ne hj _ _⟩
-  have hmapT : ∀ g ∈ T, J.ideal ⟨X.basicOpen g, (hV i₁).basicOpen g⟩ ≤
-      I₁.map (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom := fun g hgT ↦
-    (ideal_eq_map J ((hV i₁).basicOpen g) (hV i₁) (X.basicOpen_le g)).le.trans
-      (hI₁map ⟨g, hgT⟩)
-  have hIle : ∀ j ∈ insert i₁ s, I j ≤ K.ideal ⟨V j, hV j⟩ := by
-    intro j hj
-    obtain rfl | hji := eq_or_ne j i₁
-    · rw [hIi₁]
-      exact hI₁N.trans (hJK _)
-    · rw [hIne j hji]
-      exact hJK _
-  have hc := isCompatibleOnAffineOpens_of_shrunk hV J hI₁N hmapT hT2 hIi₁ hIne
-  refine ⟨glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.1) (fun j ↦ I j.1) ⊓ K,
-    inf_le_right, ?_, ?_⟩
-  · intro j hj
-    have h1 : (glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.1)
-        (fun j ↦ I j.1) ⊓ K).ideal ⟨V j, hV j⟩ = I j := by
-      rw [ideal_inf, Pi.inf_apply, ideal_glueAffineIdeals_self hc ⟨j, hj⟩]
-      exact inf_eq_left.mpr (hIle j hj)
-    rw [h1]
-    obtain rfl | hji := eq_or_ne j i₁
-    · rw [hIi₁]
-      exact hI₁fg
-    · rw [hIne j hji]
-      exact hfg j (Finset.mem_of_mem_insert_of_ne hj hji)
-  · intro j hj
-    have hji : j ≠ i₁ := fun h ↦ hi₁ (h ▸ hj)
-    rw [ideal_inf, Pi.inf_apply,
-      ideal_glueAffineIdeals_self hc ⟨j, Finset.mem_insert_of_mem hj⟩, hIne j hji]
-    exact inf_eq_left.mpr (hJK _)
+  obtain ⟨I, hc, hIJ, hIfg, hI⟩ := exists_isCompatibleOnAffineOpens_fg hV J hfg hi₁
+  have h (j) (hj : j ∈ insert i₁ s) :
+      (glueAffineIdeals (fun j : {x // x ∈ insert i₁ s} ↦ hV j.1) (fun j ↦ I j.1) ⊓ K).ideal
+        ⟨V j, hV j⟩ = I j := by
+    rw [ideal_inf, Pi.inf_apply, ideal_glueAffineIdeals_self hc ⟨j, hj⟩]
+    exact inf_eq_left.mpr ((hIJ j).trans (hJK _))
+  exact ⟨_, inf_le_right, fun j hj ↦ (h j hj).symm ▸ hIfg j hj,
+    fun j hj ↦ (h j (Finset.mem_insert_of_mem hj)).trans (hI j hj)⟩
 
-/-- Tag 01PF for quasi-coherent sheaves of ideals, in the form produced by the induction over a
-finite family of affine opens covering `X`: a quasi-coherent ideal sheaf below `K` which is
-finitely generated everywhere and has a prescribed ideal on one distinguished chart. -/
+/-- Let `J₀ ≤ K` be quasi-coherent ideal sheaves and `V` a finite affine open cover such that the
+ideal of `J₀` on `V i₀` is finitely generated. There is a quasi-coherent ideal sheaf of finite type
+contained in `K` with the ideal of `J₀` on `V i₀`. -/
 theorem exists_fg_of_cover [QuasiSeparatedSpace X] {K : X.IdealSheafData} {ι : Type*}
     [Finite ι] {V : ι → X.Opens} (hV : ∀ i, IsAffineOpen (V i))
     (hcover : ⨆ i, V i = ⊤) {J₀ : X.IdealSheafData} (hJ₀ : J₀ ≤ K) (i₀ : ι)
@@ -563,9 +496,9 @@ theorem exists_fg_of_cover [QuasiSeparatedSpace X] {K : X.IdealSheafData} {ι : 
   exact ⟨J, hJK, fg_ideal_of_fg_cover hV hcover
     (fun i ↦ hJfg i (Finset.mem_insert_of_mem (Finset.mem_univ i))), hJ0⟩
 
-/-- **Stacks Project, Tag 01PF** for quasi-coherent sheaves of ideals: a section of a
-quasi-coherent ideal sheaf over an affine open of a quasi-compact and quasi-separated scheme lies
-in a finite type quasi-coherent subsheaf of ideals. -/
+/-- On a quasi-compact and quasi-separated scheme, a section of a quasi-coherent ideal sheaf `K`
+over an affine open lies in a quasi-coherent ideal sheaf of finite type contained in `K` ([Stacks,
+Tag 01PF]). -/
 theorem exists_fg_le_of_mem [CompactSpace X] [QuasiSeparatedSpace X] (K : X.IdealSheafData)
     {U : X.Opens} (hU : IsAffineOpen U) {a : Γ(X, U)} (ha : a ∈ K.ideal ⟨U, hU⟩) :
     ∃ J : X.IdealSheafData, J ≤ K ∧ (∀ W : X.affineOpens, (J.ideal W).FG) ∧
@@ -597,9 +530,8 @@ theorem exists_fg_le_of_mem [CompactSpace X] [QuasiSeparatedSpace X] (K : X.Idea
   rw [hJ0', ideal_inf, Pi.inf_apply, ideal_extendAffineIdeal_self]
   exact ⟨Ideal.mem_span_singleton_self a, ha⟩
 
-/-- **Stacks Project, Tag 01PG** for quasi-coherent sheaves of ideals: on a quasi-compact and
-quasi-separated scheme a quasi-coherent sheaf of ideals is the supremum of its finite type
-quasi-coherent subsheaves of ideals. -/
+/-- On a quasi-compact and quasi-separated scheme, a quasi-coherent ideal sheaf is the supremum of
+the quasi-coherent ideal sheaves of finite type contained in it ([Stacks, Tag 01PG]). -/
 theorem le_iSup_fg [CompactSpace X] [QuasiSeparatedSpace X] (K : X.IdealSheafData) :
     K ≤ ⨆ J : {J : X.IdealSheafData // (∀ W : X.affineOpens, (J.ideal W).FG) ∧ J ≤ K},
       (J : X.IdealSheafData) := by
@@ -611,5 +543,3 @@ theorem le_iSup_fg [CompactSpace X] [QuasiSeparatedSpace X] (K : X.IdealSheafDat
 end Extension
 
 end DCAG.IdealSheaf
-
-end

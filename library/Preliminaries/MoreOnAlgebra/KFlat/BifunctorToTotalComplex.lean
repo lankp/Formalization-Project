@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorToTotalComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,12 +11,9 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
 /-!
 # The canonical map from a derived bifunctor to the total complex
 
-For an additive bifunctor `F : A ⥤ B ⥤ D` whose derived descent
-`CochainComplex.KFlatBifunctor.derivedBifunctor` exists, the one-sided comparison
-`CochainComplex.KFlatBifunctor.comparisonRight` identifies the descent at `(K, L)` with the
-total complex `Tot(F(K, L))` as soon as `L` is K-flat, with no hypothesis on `K`. For an
-arbitrary `L` the two objects are no longer isomorphic, but there is still a canonical
-morphism from the descent to the total complex, induced by any K-flat resolution of `L`.
+Let `F : A ⥤ B ⥤ D` be an additive bifunctor between abelian categories whose total complexes exist.
+There is a map `F^L(QK, QL) ⟶ Q(Tot(F(K, L)))`, natural in the complexes `K` and `L`, which is an
+isomorphism if `L` is K-flat.
 
 ## Main definitions
 
@@ -28,7 +25,7 @@ morphism from the descent to the total complex, induced by any K-flat resolution
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.toTensor_spec`: **the characterization.** For *every* K-flat
+* `CochainComplex.KFlatBifunctor.toTensor_spec`: the characterization. For *every* K-flat
   `N` and *every* morphism `s : N ⟶ L` — not merely for resolutions — the descent of `s`
   followed by `toTensor` is `toTensorAux`. This both pins the value of `toTensor` down
   (so it is not an uncharacterized choice) and is the only input the two results below need.
@@ -36,32 +33,6 @@ morphism from the descent to the total complex, induced by any K-flat resolution
   morphism *is* the one-sided comparison isomorphism.
 * `CochainComplex.KFlatBifunctor.toTensor_naturality`: the canonical morphism is natural in
   both variables, with no K-flatness hypothesis anywhere.
-
-## Implementation notes
-
-The canonical morphism cannot be obtained from a universal property of either localization:
-its source inverts quasi-isomorphisms of the second variable and its target does not, so
-there is no functor on `D(B)` for the universal property to apply to. It is therefore built
-from a resolution, and the whole content of the construction is that the value does not
-depend on which resolution is used — which, by `toTensor_spec`, is the same statement as the
-existence of the natural transformation.
-
-Independence is a *refinement* statement: two morphisms to a common target `L`, one of them
-a quasi-isomorphism, are refined by a single K-flat complex mapping to both. The refinement
-is the Ore square of the **right** calculus of fractions for the quasi-isomorphisms of
-`K(B)` (`quasiIso_hasRightCalculusOfFractions`, the mirror of the left calculus that
-`Tag06YUPieces` already uses), followed by a K-flat resolution of the apex. Two consequences
-are worth recording:
-
-* The square it produces commutes only **up to homotopy**, since it lives in `K(B)`. That is
-  exactly enough: `Tot(F(K, -))` sends homotopic morphisms to homotopic ones
-  (`HomologicalComplex.mapBifunctorMapHomotopy₂`) and `DerivedCategory.Q` identifies those
-  (`Q_map_eq_of_homotopy`). A square commuting in `D(B)` would *not* be enough, for the same
-  reason the universal property does not apply.
-* No surjectivity is needed. The fibre-product refinement, which would use the termwise
-  epimorphism clause of a K-flat resolution, needs in addition that the kernel of a
-  surjective quasi-isomorphism is acyclic and that this is inherited by the pullback; the Ore
-  square replaces all of that with one instance.
 
 ## References
 
@@ -92,9 +63,7 @@ theorem Q_map_eq_of_quotient_map_eq {X Y : CochainComplex E ℤ} {f g : X ⟶ Y}
   DerivedCategory.Q_map_eq_of_homotopy _ (HomotopyCategory.homotopyOfEq _ _ hq)
 
 omit [HasDerivedCategory E] in
-/-- The quasi-isomorphisms of `K(E)` admit a **right** calculus of fractions: they are the
-`trW` of the acyclic objects, which is a triangulated subcategory. This is the mirror of the
-left calculus of fractions, and it is what supplies the Ore square below. -/
+/-- The quasi-isomorphisms of `K(E)` admit a right calculus of fractions. -/
 theorem quasiIso_hasRightCalculusOfFractions :
     (HomotopyCategory.quasiIso E (ComplexShape.up ℤ)).HasRightCalculusOfFractions := by
   rw [HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
@@ -113,7 +82,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
 
 /-! ### The refinement of two morphisms to a common target -/
 
-/-- **The Ore refinement.** Given `s : N ⟶ L` and a quasi-isomorphism `q : N₀ ⟶ L`, there is a
+/-- The Ore refinement. Given `s : N ⟶ L` and a quasi-isomorphism `q : N₀ ⟶ L`, there is a
 K-flat complex `M` with a quasi-isomorphism `m₁ : M ⟶ N` and a morphism `m₂ : M ⟶ N₀` making
 the square commute up to homotopy. The square is the Ore square of the right calculus of
 fractions in `K(B)`, and `M` is a K-flat resolution of its apex. -/
@@ -146,7 +115,8 @@ theorem exists_kFlat_refinement
 
 /-! ### The canonical morphism -/
 
-/-- The two spellings of the total complex of `(f, g)` agree after applying `Q`. -/
+/-- In the derived category, the map of total complexes induced by `(f, g)` is the composite of
+those induced by `f` and by `g`. -/
 private theorem Q_map_map₂_comp_eq_mapBifunctorMap [HasDerivedCategory D]
     {K K' : CochainComplex A ℤ} {L L' : CochainComplex B ℤ} (f : K ⟶ K') (g : L ⟶ L') :
     DerivedCategory.Q.map
@@ -163,11 +133,7 @@ variable [HasDerivedCategory A] [HasDerivedCategory B] [HasDerivedCategory D]
   [(kFlatQLeft F).IsLocalization (kFlatQuasiIsoLeft F)]
   [(kFlatQ F).IsLocalization (kFlatQuasiIso F)]
 
-/-- `comparisonRight_naturality` with the two one-variable total complexes merged into the
-two-variable one, which is the spelling the ringed-site statement of Tag 06YU uses. The merge
-is `Q_map_mapBifunctorMap_merge`, applied in term mode: the two spellings of the total
-complex differ by the unfolding of `Functor.map₂HomologicalComplex`, which a rewrite cannot
-see through. -/
+/-- The isomorphism `comparisonRight` is natural in both variables at once. -/
 theorem comparisonRight_naturality_merged
     {K K' : CochainComplex A ℤ} {L L' : CochainComplex B ℤ} (f : K ⟶ K') (g : L ⟶ L')
     (hL : KFlat F L) (hL' : KFlat F L') :
@@ -238,9 +204,8 @@ def toTensorOfRes (K : CochainComplex A ℤ) {N L : CochainComplex B ℤ} (hN : 
   inv (((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).map (DerivedCategory.Q.map q)) ≫
     toTensorAux F K hN q
 
-/-- **The characterization of the canonical morphism**, and with it the independence of the
-chosen resolution: for *every* K-flat `N` and *every* `s : N ⟶ L` the descent of `s` followed
-by `toTensorOfRes` is `toTensorAux`. The proof refines `s` and `q` by one K-flat complex. -/
+/-- For every K-flat `N` and every `s : N ⟶ L`, the image of `s` followed by `toTensorOfRes` is
+`toTensorAux`. So `toTensorOfRes` does not depend on the resolution. -/
 theorem toTensorOfRes_spec
     (hres : ∀ G : CochainComplex B ℤ, ∃ (P : CochainComplex B ℤ) (f : P ⟶ G),
       KFlat F P ∧ QuasiIso f)
@@ -302,7 +267,7 @@ private theorem isIso_derivedBifunctor_map_chosenResMap (K : CochainComplex A �
       (DerivedCategory.Q.map (chosenResMap F hres L))) :=
   isIso_derivedBifunctor_map_Q_map F K _ (quasiIso_chosenResMap F hres L)
 
-/-- **The canonical morphism from the derived bifunctor to the total complex**, for arbitrary
+/-- The canonical morphism from the derived bifunctor to the total complex, for arbitrary
 complexes. It is `toTensor` of the ringed-site statement of Tag 06YU. -/
 def toTensor (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) :
     ((derivedBifunctor F).obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ⟶
@@ -310,7 +275,7 @@ def toTensor (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) :
   toTensorOfRes F K (kFlat_chosenRes F hres L) (chosenResMap F hres L)
     (quasiIso_chosenResMap F hres L)
 
-/-- **The characterization of `toTensor`**: the descent of any morphism from a K-flat complex
+/-- The characterization of `toTensor`: the descent of any morphism from a K-flat complex
 to `L`, followed by `toTensor`, is `toTensorAux`. Everything below is a consequence. -/
 theorem toTensor_spec (K : CochainComplex A ℤ) {N L : CochainComplex B ℤ}
     (hN : KFlat F N) (s : N ⟶ L) :
@@ -318,7 +283,7 @@ theorem toTensor_spec (K : CochainComplex A ℤ) {N L : CochainComplex B ℤ}
         toTensor F hres K L = toTensorAux F K hN s :=
   toTensorOfRes_spec F hres K _ _ _ hN s
 
-/-- **A left K-flat left factor makes the canonical morphism invertible.** By `toTensor_spec`
+/-- A left K-flat left factor makes the canonical morphism invertible. By `toTensor_spec`
 at a resolution `q` of `L` the morphism is conjugate to `Tot(F(K, q))`, and for a left K-flat
 `K` that is a quasi-isomorphism by `quasiIso_of_kFlatLeft` — so this needs no second
 descent. It is what makes the left one-sided comparison of Tag 06YU available as
@@ -338,8 +303,8 @@ theorem isIso_toTensor_of_kFlatLeft {K : CochainComplex A ℤ} (hK : KFlatLeft F
     infer_instance
   exact IsIso.of_isIso_fac_left (toTensor_spec F hres K hN (chosenResMap F hres L))
 
-/-- **For a K-flat right factor the canonical morphism is the one-sided comparison
-isomorphism.** This is `toTensor_spec` at the identity of `L`. -/
+/-- For a K-flat right factor the canonical morphism is the one-sided comparison
+isomorphism. This is `toTensor_spec` at the identity of `L`. -/
 theorem toTensor_eq_comparisonRight (K : CochainComplex A ℤ) {L : CochainComplex B ℤ}
     (hL : KFlat F L) :
     toTensor F hres K L = (comparisonRight F K L hL).hom := by
@@ -348,11 +313,7 @@ theorem toTensor_eq_comparisonRight (K : CochainComplex A ℤ) {L : CochainCompl
     toTensorAux, CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id,
     Category.comp_id] at h
 
-/-- **The canonical morphism is natural in both variables**, in the two-one-variable spelling
-of `comparisonRight_naturality`. Naturality in the second variable is not a square between
-resolutions — there is no morphism of resolutions over an arbitrary `g` — but a consequence
-of `toTensor_spec`, which applies to the composite of a resolution of `L` with `g`, a
-morphism that is not a quasi-isomorphism. -/
+/-- The canonical map is natural in both variables, with one variable changed after the other. -/
 theorem toTensor_naturality'
     {K K' : CochainComplex A ℤ} {L L' : CochainComplex B ℤ} (f : K ⟶ K') (g : L ⟶ L') :
     ((derivedBifunctor F).map (DerivedCategory.Q.map f)).app (DerivedCategory.Q.obj L) ≫
@@ -391,7 +352,7 @@ theorem toTensor_naturality'
   exact congrArg (fun t ↦ (comparisonRight F K (chosenRes F hres L) hN).hom ≫
     DerivedCategory.Q.map t) hbif
 
-/-- **The canonical morphism is natural in both variables**, with the two one-variable total
+/-- The canonical morphism is natural in both variables, with the two one-variable total
 complexes merged into the two-variable one. This is `toTensor_naturality` of the ringed-site
 statement of Tag 06YU; the merge is `Q_map_mapBifunctorMap_merge`. -/
 theorem toTensor_naturality
@@ -412,7 +373,5 @@ end ToTensor
 end
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

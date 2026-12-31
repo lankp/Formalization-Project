@@ -2,30 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/ExtendScalarsTensorFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.RingTheory.Flat.Basic
 public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Mathlib.RingTheory.Flat.Basic
 
 /-!
-# Tensoring an extension of scalars with a module flat over the base ring
+# Tensor product of an extension of scalars with a module flat over the base ring
 
-Let `φ : R →+* A` be a homomorphism of commutative rings and `M` an `A`-module which is flat as
-an `R`-module through `φ`. Then the functor `N ↦ M ⊗_A (A ⊗_R N)` from `R`-modules to `A`-modules
-is exact: it is right exact as a composite of left adjoints, and it preserves injections because
-`M ⊗_A (A ⊗_R N) = M ⊗_R N`, naturally in `N`
-(`TensorProduct.AlgebraTensorModule.cancelBaseChange`).
+Let `φ : R →+* A` be a homomorphism of commutative rings and `M` an `A`-module that is flat over
+`R`. Then the functor `N ↦ M ⊗_A (A ⊗_R N)` from `R`-modules to `A`-modules is exact.
 
 ## Main results
 
-* `ModuleCat.preservesFiniteLimits_extendScalars_comp_tensorLeft`
-* `ModuleCat.preservesFiniteColimits_extendScalars_comp_tensorLeft`
+* `ModuleCat.preservesFiniteLimits_extendScalars_comp_tensorLeft`,
+  `ModuleCat.preservesFiniteColimits_extendScalars_comp_tensorLeft`: this functor preserves finite
+  limits and finite colimits.
 -/
 
 @[expose] public section
@@ -39,7 +36,7 @@ namespace ModuleCat
 
 variable {R A : Type u} [CommRing R] [CommRing A] (φ : R →+* A) (M : ModuleCat.{u} A)
 
-/-- `N ↦ M ⊗_A (A ⊗_R N)` preserves finite colimits: both factors are left adjoints. -/
+/-- The functor `N ↦ M ⊗_A (A ⊗_R N)` preserves finite colimits. -/
 theorem preservesFiniteColimits_extendScalars_comp_tensorLeft :
     PreservesFiniteColimits (ModuleCat.extendScalars.{u, u, u} φ ⋙
       (curriedTensor (ModuleCat.{u} A)).obj M) := by
@@ -49,7 +46,7 @@ theorem preservesFiniteColimits_extendScalars_comp_tensorLeft :
     (ihom.adjunction M).leftAdjoint_preservesColimits
   exact comp_preservesFiniteColimits _ _
 
-/-- The underlying map of `M ⊗_A (A ⊗_R f)` is injective when `f` is and `M` is flat over `R`. -/
+/-- If `M` is flat over `R` and `f` is injective, then `M ⊗_A (A ⊗_R f)` is injective. -/
 theorem injective_extendScalars_comp_tensorLeft_map
     (hM : letI : Module R M := Module.compHom M φ; Module.Flat R M)
     {N N' : ModuleCat.{u} R} (f : N ⟶ N') (hf : Function.Injective f.hom) :
@@ -73,7 +70,7 @@ theorem injective_extendScalars_comp_tensorLeft_map
     rw [hnat, LinearMap.comp_apply, LinearMap.comp_apply, hxy]
   exact (TensorProduct.AlgebraTensorModule.cancelBaseChange R A A M N).injective (hinj h')
 
-/-- **`N ↦ M ⊗_A (A ⊗_R N)` preserves finite limits when `M` is flat over `R`.** -/
+/-- If `M` is flat over `R`, then the functor `N ↦ M ⊗_A (A ⊗_R N)` preserves finite limits. -/
 theorem preservesFiniteLimits_extendScalars_comp_tensorLeft
     (hM : letI : Module R M := Module.compHom M φ; Module.Flat R M) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} φ ⋙

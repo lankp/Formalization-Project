@@ -2,111 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/HomComplexCohomologyModelComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyProduct
-public import Preliminaries.CohomologyOnSites.InternalHom.CompositionAssociativity
+public import Preliminaries.CohomologyOnSites.InternalHom.CompositionFunctoriality
 public import Preliminaries.CohomologyOnSites.InternalHom.QuasiIsoInvariance
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
 
 /-!
-# The comparison of two models of a self-Ext algebra, as a map of modules
+# The cohomology of `SheafHom^•(K, I)` as a bimodule
 
-Let `(X, O_X)` be a ringed space, let `K` and `I` be complexes of `O_X`-modules and let
-`κ : K ⟶ I` be a morphism of complexes. Precomposition and postcomposition with `κ` give two
-morphisms of internal Hom complexes,
-
-`SheafHom^•(I, I) ⟶ SheafHom^•(K, I)`  and  `SheafHom^•(K, K) ⟶ SheafHom^•(K, I)`,
-
-and hence two maps on cohomology sheaves. This file proves that they are maps of modules for the
-composition pairing `DCAG.SheafOfModules.homologyMul`: the first is a map of left modules over
-`H^*(SheafHom^•(I, I))`, the second a map of right modules over `H^*(SheafHom^•(K, K))`, and
-both carry the unit of their source to the class of `κ`.
-
-When moreover `κ` is a quasi-isomorphism, `I` is K-injective and `K` is strictly perfect, both
-maps are quasi-isomorphisms — each is an instance of a statement the library already has, Stacks
-0A95 for the first and Stacks 08JH for the second — so `H^*(SheafHom^•(K, I))` is a bimodule on
-which both sides act through isomorphisms, unitally, by the class of `κ`. That is the comparison
-of two models of a self-Ext algebra; it is assembled into an isomorphism of sheaves of graded
-algebras in
-`Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyModelIso`.
+Let `κ : K ⟶ I` be a morphism of complexes of modules on a ringed space `(X, O_X)`. Composition with
+`κ` gives morphisms from the cohomology of `SheafHom^•(I, I)` and of `SheafHom^•(K, K)` to that of
+`SheafHom^•(K, I)`. The first is linear for the left action of the cohomology of `SheafHom^•(I, I)`,
+the second for the right action of that of `SheafHom^•(K, K)`. Both send the unit to the class of
+`κ`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.ofHomCycle`: **the degree-zero cocycle of `SheafHom^•(K, I)` named by
-  `κ`**, as a morphism from the unit sheaf into the degree-zero cycles.
-* `DCAG.SheafOfModules.homologyClassOfHom`: **the class of `κ` in `H⁰(SheafHom^•(K, I))`.**
-* `DCAG.SheafOfModules.sourceComparison` and `DCAG.SheafOfModules.targetComparison`: the two
-  morphisms of internal Hom complexes that `κ` induces.
+* `DCAG.SheafOfModules.homologyClassOfHom`: the class of `κ` in `H⁰(SheafHom^•(K, I))`.
+* `DCAG.SheafOfModules.sourceComparison`, `DCAG.SheafOfModules.targetComparison`: the two morphisms
+  of complexes.
 
 ## Main results
 
-* `DCAG.SheafOfModules.homologyMap_sourceComparison_homologyMul`: **precomposition with `κ` is
-  a map of left modules** over the composition product on `H^*(SheafHom^•(I, I))`.
-* `DCAG.SheafOfModules.homologyMap_targetComparison_homologyMul`: **postcomposition with `κ`
-  is a map of right modules** over the composition product on `H^*(SheafHom^•(K, K))`.
-* `DCAG.SheafOfModules.homologyMap_sourceComparison_homologyOne` and
-  `DCAG.SheafOfModules.homologyMap_targetComparison_homologyOne`: both maps send the unit to
-  the class of `κ`, so both are unital.
-* `DCAG.SheafOfModules.homologyMul_homologyClassOfHom` and
-  `DCAG.SheafOfModules.homologyClassOfHom_homologyMul`: **each comparison map is
-  multiplication by the class of `κ`** — on the right for precomposition, on the left for
-  postcomposition.
-* `DCAG.SheafOfModules.quasiIso_sourceComparison`,
-  `DCAG.SheafOfModules.quasiIso_targetComparison` and
-  `DCAG.SheafOfModules.isIso_homologyMap_comparison`: **for `κ` a quasi-isomorphism from a
-  strictly perfect complex into a K-injective one, both comparison maps are
-  quasi-isomorphisms**, hence isomorphisms on cohomology sheaves in every degree.
-
-## Implementation notes
-
-The two module laws are the cohomology transport of
-`AlgebraicGeometry.RingedSite.compositionMap_natural_source` and
-`AlgebraicGeometry.RingedSite.compositionMap_natural_target`, and they are proved by the same
-two-step descent that `DCAG.SheafOfModules.homologyMul_assoc` uses. On classes of cocycles the
-pairing is computed by `DCAG.SheafOfModules.homologyMul_app_homologyπ`, the cycle it produces
-is computed inside the complex by
-`DCAG.SheafOfModules.iCycles_cycleComposition_pureSection`, the induced maps on cycles and
-classes are moved past `homologyπ` and `iCycles` by `HomologicalComplex.homologyπ_naturality` and
-`HomologicalComplex.cyclesMap_i`, and there the identity is the section-level functoriality
-`AlgebraicGeometry.RingedSite.compositionSection_homMap`. The two cocycles are then compared by
-`SheafOfModules.injective_app_of_mono` applied to the inclusion of cycles. Arbitrary cohomology
-sections are lifted to cocycles on a common refinement by
-`DCAG.SheafOfModules.eq_of_forall_lift₂'`, the two-morphism companion of
-`DCAG.SheafOfModules.eq_of_forall_lift₃`.
-
-**The two module laws carry no degree transport.** Each relates a pairing in total degree
-`i + j` to another pairing in total degree `i + j`, so nothing has to be moved along an equality
-of degrees; associativity, by contrast, has to compare `(i + j) + k` with `i + (j + k)` and
-therefore carries `SheafOfModules.castHom`.
-
-**The two quasi-isomorphism statements needed no new mathematics: the library already had
-both.** Precomposition is Stacks 0A95, `AlgebraicGeometry.RingedSite.homMap_quasiIso`, read at
-the identity of `I` in the covariant variable; postcomposition is Stacks 08JH,
-`AlgebraicGeometry.RingedSite.homMap_quasiIso_of_isFiniteFreeSummand`, read at `E = K`. The
-module laws above hold for an arbitrary morphism of complexes and use neither hypothesis; the
-two hypotheses enter only in `quasiIso_sourceComparison` and `quasiIso_targetComparison`.
-
-**The two identifications of a comparison map with multiplication by the class of `κ` are the
-only statements here that do carry a degree transport**, along `add_zero i` and `zero_add j`
-respectively, because one factor sits in degree `0`; their section-level inputs
-`AlgebraicGeometry.RingedSite.compositionSection_ofHomSection` and
-`AlgebraicGeometry.RingedSite.ofHomSection_compositionSection` are stated at total degree `p`
-and `q` rather than `p + 0` and `0 + q` for the same reason that
-`AlgebraicGeometry.RingedSite.compositionSection_idSection_right` is, and are its
-generalisation from the identity to an arbitrary `κ`.
-
-**The isomorphism of graded algebras itself is assembled elsewhere.** No declaration *in this
-file* asserts that `DCAG.SheafOfModules.homologyGradedAlgebra Rc K` and
-`DCAG.SheafOfModules.homologyGradedAlgebra Rc I` agree; no morphism-of-graded-algebras API is
-used below. The assembly is `DCAG.SheafOfModules.modelComparison` of
-`Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexCohomologyModelIso`, which
-inverts `HomologicalComplex.homologyMap (targetComparison …)` degreewise and transports the
-algebra laws across that inverse. The one input it needs beyond what is proved here is
-`DCAG.SheafOfModules.homologyMul_assoc` read at the class of `κ`, which turns the two module
-laws into multiplicativity.
+* `DCAG.SheafOfModules.homologyMap_sourceComparison_homologyMul`,
+  `DCAG.SheafOfModules.homologyMap_targetComparison_homologyMul`: the linearity.
+* `DCAG.SheafOfModules.homologyMul_homologyClassOfHom`,
+  `DCAG.SheafOfModules.homologyClassOfHom_homologyMul`: the two morphisms are multiplication with
+  the class of `κ`.
+* `DCAG.SheafOfModules.quasiIso_sourceComparison`, `DCAG.SheafOfModules.quasiIso_targetComparison`:
+  conditions for a quasi-isomorphism.
 
 ## References
 
@@ -146,8 +76,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The internal Hom complex of two complexes of `O_X`-modules, abbreviated for the statements
-below. `DCAG.SheafOfModules.endComplex` is its diagonal case. -/
+/-- The internal Hom complex of two complexes of `O_X`-modules. It is reducible since it only
+abbreviates the one of the ringed site. -/
 abbrev homComplex (K I : CochainComplex (StructureSheafModules Rc) ℤ) :
     CochainComplex (StructureSheafModules Rc) ℤ :=
   (RingedSite.sheafHomComplex (ringedSite Rc) K I).obj
@@ -156,13 +86,8 @@ abbrev homComplex (K I : CochainComplex (StructureSheafModules Rc) ℤ) :
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **Two-section, two-morphism version of `DCAG.eq_of_forall_lift`.** Two sections of a
-separated presheaf of modules agree as soon as they agree after restriction along every
-*simultaneous* local lift of two given sections along two locally surjective morphisms.
-
-`DCAG.eq_of_forall_lift₂` lifts two sections along *one* morphism, which a product of two
-classes in two different cohomology sheaves cannot use; this is
-`DCAG.SheafOfModules.eq_of_forall_lift₃` with its third slot repeated. -/
+/-- Two sections of a separated presheaf of modules agree if they agree after restriction along all
+simultaneous local lifts of two sections along two locally surjective morphisms. -/
 theorem eq_of_forall_lift₂'
     {Q M₁ M₂ N₁ N₂ : PresheafOfModules.{u} (structureSheaf Rc).obj}
     (hQ : Presheaf.IsSeparated (Opens.grothendieckTopology ↥X) Q.presheaf)
@@ -174,12 +99,9 @@ theorem eq_of_forall_lift₂'
       α₁.app W m₁ = N₁.map f a₁ → α₂.app W m₂ = N₂.map f a₂ →
       Q.map f u = Q.map f v) :
     u = v :=
-  -- The local surjectivity is handed over positionally: `eq_of_forall_lift₃` asks for it at the
-  -- ringed-site spelling `Tensor.ringSheaf Rc` of the ring sheaf, which instance search does not
-  -- identify with the `structureSheaf Rc` of `StructureSheafModules Rc`, while unification does.
   @eq_of_forall_lift₃ X Rc Q M₁ M₂ M₂ N₁ N₂ N₂ hQ α₁ α₂ α₂
     (by assumption) (by assumption) (by assumption) V a₁ a₂ a₂ u v
-    fun f m₁ m₂ _ hm₁ hm₂ _ => h f m₁ m₂ hm₁ hm₂
+    fun f m₁ m₂ _ hm₁ hm₂ _ ↦ h f m₁ m₂ hm₁ hm₂
 
 /-! ### Transporting an induced map through cycles and classes -/
 
@@ -187,24 +109,21 @@ section InducedMaps
 
 variable {E F : CochainComplex (StructureSheafModules Rc) ℤ}
 
-/-- The map induced on cohomology by a morphism of complexes sends the class of a cocycle to the
-class of its image. This is `HomologicalComplex.homologyπ_naturality` read on local
-sections. -/
+/-- The morphism of cohomology of a morphism of complexes sends the class of a cocycle to the class
+of its image. -/
 theorem homologyMap_homologyπ_app (c : E ⟶ F) (n : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (m : (E.cycles n).val.obj V) :
     (HomologicalComplex.homologyMap c n).val.app V ((E.homologyπ n).val.app V m) =
       (F.homologyπ n).val.app V ((HomologicalComplex.cyclesMap c n).val.app V m) :=
-  congrArg (fun z => (_root_.SheafOfModules.Hom.val z).app V m)
+  congrArg (fun z ↦ (_root_.SheafOfModules.Hom.val z).app V m)
     (HomologicalComplex.homologyπ_naturality c n)
 
-/-- The image of a cocycle under the induced map on cycles is, inside the complex, its image
-under the morphism of complexes. This is `HomologicalComplex.cyclesMap_i` read on local
-sections. -/
+/-- The morphism of cocycles of a morphism of complexes is the restriction of the morphism. -/
 theorem iCycles_cyclesMap_app (c : E ⟶ F) (n : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (m : (E.cycles n).val.obj V) :
     ((F.iCycles n).val.app V) ((HomologicalComplex.cyclesMap c n).val.app V m) =
       (c.f n).val.app V (((E.iCycles n).val.app V) m) :=
-  congrArg (fun z => (_root_.SheafOfModules.Hom.val z).app V m)
+  congrArg (fun z ↦ (_root_.SheafOfModules.Hom.val z).app V m)
     (HomologicalComplex.cyclesMap_i c n)
 
 end InducedMaps
@@ -255,8 +174,8 @@ variable (K I : CochainComplex (StructureSheafModules Rc) ℤ) (κ : K ⟶ I)
 term of `SheafHom^•(K, I)`. -/
 def ofHomSections : ((homComplex Rc K I).X 0).sections :=
   PresheafOfModules.sectionsMk
-    (fun U => RingedSite.ofHomSection (ringedSite Rc) κ U.unop)
-    (fun {_ _} f => RingedSite.ofHomSection_restrict (ringedSite Rc) κ f.unop)
+    (fun U ↦ RingedSite.ofHomSection (ringedSite Rc) κ U.unop)
+    (fun {_ _} f ↦ RingedSite.ofHomSection_restrict (ringedSite Rc) κ f.unop)
 
 /-- `κ`, as a morphism from the unit sheaf of modules into the degree-zero term of
 `SheafHom^•(K, I)`. -/
@@ -278,30 +197,28 @@ omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
 /-- The morphism named by `κ` is killed by the differential: the section of `κ` is a cocycle. -/
 theorem ofHomMor_comp_d : ofHomMor Rc K I κ ≫ (homComplex Rc K I).d 0 1 = 0 := by
   refine ((homComplex Rc K I).X 1).unitHomEquiv.injective ?_
-  refine PresheafOfModules.sections_ext _ _ fun U => ?_
+  refine PresheafOfModules.sections_ext _ _ fun U ↦ ?_
   change ((homComplex Rc K I).d 0 1).val.app U
     ((ofHomMor Rc K I κ).val.app U (1 : (structureSheaf Rc).obj.obj U)) = _
-  rw [ofHomMor_val_app_one, RingedSite.d_ofHomSection]
-  rfl
+  rw [ofHomMor_val_app_one]
+  exact RingedSite.d_ofHomSection _ _ _
 
-/-- **The cocycle of `κ`**: `κ`, as a morphism from the unit sheaf into the degree-zero cycles of
-`SheafHom^•(K, I)`. For `κ` the identity this is `DCAG.SheafOfModules.oneCycle`. -/
+/-- The morphism `κ` as a cocycle of degree zero of `SheafHom^•(K, I)`. -/
 def ofHomCycle : _root_.SheafOfModules.unit (structureSheaf Rc) ⟶ (homComplex Rc K I).cycles 0 :=
   (homComplex Rc K I).liftCycles (ofHomMor Rc K I κ) 1 (by simp) (ofHomMor_comp_d Rc K I κ)
 
-/-- On every object `U` of the site, the cocycle `ofHomCycle` evaluated at the section `1`,
-followed by the inclusion of cycles, is the section of `κ` over `U`. -/
+/-- The value of the cocycle `ofHomCycle` at the section `1` over `U` is the restriction of `κ` to
+`U`. -/
 theorem iCycles_ofHomCycle (U : (Opens ↥X)ᵒᵖ) :
     (((homComplex Rc K I).iCycles 0).val.app U)
         ((ofHomCycle Rc K I κ).val.app U (1 : (structureSheaf Rc).obj.obj U)) =
       RingedSite.ofHomSection (ringedSite Rc) κ U.unop :=
-  (congrArg (fun z => (_root_.SheafOfModules.Hom.val z).app U
+  (congrArg (fun z ↦ (_root_.SheafOfModules.Hom.val z).app U
       (1 : (structureSheaf Rc).obj.obj U))
     ((homComplex Rc K I).liftCycles_i (ofHomMor Rc K I κ) 1 (by simp)
       (ofHomMor_comp_d Rc K I κ))).trans (ofHomMor_val_app_one Rc K I κ U)
 
-/-- **The class of `κ` in `H⁰(SheafHom^•(K, I))`.** For `κ` the identity this is
-`DCAG.SheafOfModules.homologyOne`, the unit of the composition product. -/
+/-- The class of `κ` in `H⁰(SheafHom^•(K, I))`. -/
 def homologyClassOfHom : ((homComplex Rc K I).homology 0).sections :=
   ((homComplex Rc K I).homology 0).unitHomEquiv
     (ofHomCycle Rc K I κ ≫ (homComplex Rc K I).homologyπ 0)
@@ -315,20 +232,20 @@ theorem homologyClassOfHom_eval (U : (Opens ↥X)ᵒᵖ) :
 
 /-! ### The two comparison maps -/
 
-/-- **Precomposition with `κ`**, as a morphism `SheafHom^•(I, I) ⟶ SheafHom^•(K, I)`. -/
+/-- The morphism `SheafHom^•(I, I) ⟶ SheafHom^•(K, I)` of composition with `κ` on the source. It is
+reducible since it only abbreviates an induced morphism. -/
 abbrev sourceComparison : homComplex Rc I I ⟶ homComplex Rc K I :=
   RingedSite.homMap (ringedSite Rc) κ (𝟙 I)
 
-/-- **Postcomposition with `κ`**, as a morphism `SheafHom^•(K, K) ⟶ SheafHom^•(K, I)`. -/
+/-- The morphism `SheafHom^•(K, K) ⟶ SheafHom^•(K, I)` of composition with `κ` on the target. It is
+reducible since it only abbreviates an induced morphism. -/
 abbrev targetComparison : homComplex Rc K K ⟶ homComplex Rc K I :=
   RingedSite.homMap (ringedSite Rc) (𝟙 K) κ
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **Precomposition with `κ` absorbs a composite on the right**, on homogeneous local sections.
-This is `AlgebraicGeometry.RingedSite.compositionSection_homMap` at `k = κ` and both other
-morphisms the identity, which is the section-level form of
-`AlgebraicGeometry.RingedSite.compositionMap_natural_source`. -/
+/-- Composition with `κ` on the source commutes with composition on the target, on homogeneous local
+sections. -/
 theorem compositionSection_sourceComparison (U : Opens ↥X) (p q : ℤ)
     (β : ((homComplex Rc I I).X p).val.obj (op U))
     (γ : ((homComplex Rc I I).X q).val.obj (op U)) :
@@ -342,10 +259,8 @@ theorem compositionSection_sourceComparison (U : Opens ↥X) (p q : ℤ)
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **Postcomposition with `κ` absorbs a composite on the left**, on homogeneous local sections.
-This is `AlgebraicGeometry.RingedSite.compositionSection_homMap` at `m = κ` and both other
-morphisms the identity, which is the section-level form of
-`AlgebraicGeometry.RingedSite.compositionMap_natural_target`. -/
+/-- Composition with `κ` on the target commutes with composition on the source, on homogeneous local
+sections. -/
 theorem compositionSection_targetComparison (U : Opens ↥X) (p q : ℤ)
     (β : ((homComplex Rc K K).X p).val.obj (op U))
     (γ : ((homComplex Rc K K).X q).val.obj (op U)) :
@@ -359,7 +274,7 @@ theorem compositionSection_targetComparison (U : Opens ↥X) (p q : ℤ)
 
 /-! ### Multiplicativity -/
 
-/-- **Precomposition with `κ` is a map of left modules, on classes of cocycles.** -/
+/-- Composition with `κ` on the source is linear for the left action, on classes of cocycles. -/
 theorem homologyMap_sourceComparison_homologyMul_of_cycles (i j : ℤ) (W : Opens ↥X)
     (m₁ : ((homComplex Rc I I).cycles i).val.obj (op W))
     (m₂ : ((homComplex Rc I I).cycles j).val.obj (op W)) :
@@ -378,7 +293,7 @@ theorem homologyMap_sourceComparison_homologyMul_of_cycles (i j : ℤ) (W : Open
     iCycles_cycleComposition_pureSection, iCycles_cyclesMap_app,
     compositionSection_sourceComparison]
 
-/-- **Postcomposition with `κ` is a map of right modules, on classes of cocycles.** -/
+/-- Composition with `κ` on the target is linear for the right action, on classes of cocycles. -/
 theorem homologyMap_targetComparison_homologyMul_of_cycles (i j : ℤ) (W : Opens ↥X)
     (m₁ : ((homComplex Rc K K).cycles i).val.obj (op W))
     (m₂ : ((homComplex Rc K K).cycles j).val.obj (op W)) :
@@ -397,16 +312,8 @@ theorem homologyMap_targetComparison_homologyMul_of_cycles (i j : ℤ) (W : Open
     iCycles_cycleComposition_pureSection, iCycles_cyclesMap_app,
     compositionSection_targetComparison]
 
-/-- **Precomposition with `κ` is a map of left modules** over the composition product on
-`H^*(SheafHom^•(I, I))`:
-
-`cmp(a · b) = a · cmp(b)` for `a, b` classes in `H^*(SheafHom^•(I, I))`.
-
-This is the cohomology transport of
-`AlgebraicGeometry.RingedSite.compositionMap_natural_source`. The two cohomology sections are
-lifted to cocycles simultaneously on a common refinement -- `homologyπ` is an epimorphism, hence
-locally surjective, and `eq_of_forall_lift₂'` intersects the two resulting covering sieves -- and
-on those lifts the identity is `homologyMap_sourceComparison_homologyMul_of_cycles`. -/
+/-- Let `s` be the morphism on cohomology of composition with `κ` on the source. Then
+`s(a · b) = a · s(b)` for classes `a`, `b` in the cohomology of `SheafHom^•(I, I)`. -/
 theorem homologyMap_sourceComparison_homologyMul (i j : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (x : ((homComplex Rc I I).homology i).val.obj V)
     (y : ((homComplex Rc I I).homology j).val.obj V) :
@@ -421,14 +328,8 @@ theorem homologyMap_sourceComparison_homologyMul (i j : ℤ) (V : (Opens ↥X)�
     _root_.DCAG.BilinearMap.naturality, ← PresheafOfModules.naturality_apply, ← hm₁, ← hm₂]
   exact homologyMap_sourceComparison_homologyMul_of_cycles Rc K I κ i j W.unop m₁ m₂
 
-/-- **Postcomposition with `κ` is a map of right modules** over the composition product on
-`H^*(SheafHom^•(K, K))`:
-
-`cmp(a · b) = cmp(a) · b` for `a, b` classes in `H^*(SheafHom^•(K, K))`.
-
-This is the cohomology transport of
-`AlgebraicGeometry.RingedSite.compositionMap_natural_target`, by the same descent as
-`homologyMap_sourceComparison_homologyMul`. -/
+/-- Let `t` be the morphism on cohomology of composition with `κ` on the target. Then
+`t(a · b) = t(a) · b` for classes `a`, `b` in the cohomology of `SheafHom^•(K, K)`. -/
 theorem homologyMap_targetComparison_homologyMul (i j : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (x : ((homComplex Rc K K).homology i).val.obj V)
     (y : ((homComplex Rc K K).homology j).val.obj V) :
@@ -445,7 +346,7 @@ theorem homologyMap_targetComparison_homologyMul (i j : ℤ) (V : (Opens ↥X)�
 
 /-! ### Unitality -/
 
-/-- **Precomposition with `κ` sends the unit to the class of `κ`.** -/
+/-- Composition with `κ` on the source sends the unit to the class of `κ`. -/
 theorem homologyMap_sourceComparison_homologyOne (V : (Opens ↥X)ᵒᵖ) :
     (HomologicalComplex.homologyMap (sourceComparison Rc K I κ) 0).val.app V
         ((homologyOne Rc I).val V) = (homologyClassOfHom Rc K I κ).val V := by
@@ -454,7 +355,7 @@ theorem homologyMap_sourceComparison_homologyOne (V : (Opens ↥X)ᵒᵖ) :
   rw [iCycles_cyclesMap_app, iCycles_oneCycle, iCycles_ofHomCycle]
   exact RingedSite.homMap_idSection_precomp (ringedSite Rc) κ V.unop
 
-/-- **Postcomposition with `κ` sends the unit to the class of `κ`.** -/
+/-- Composition with `κ` on the target sends the unit to the class of `κ`. -/
 theorem homologyMap_targetComparison_homologyOne (V : (Opens ↥X)ᵒᵖ) :
     (HomologicalComplex.homologyMap (targetComparison Rc K I κ) 0).val.app V
         ((homologyOne Rc K).val V) = (homologyClassOfHom Rc K I κ).val V := by
@@ -465,12 +366,12 @@ theorem homologyMap_targetComparison_homologyOne (V : (Opens ↥X)ᵒᵖ) :
 
 /-! ### Each comparison map is multiplication by the class of `κ` -/
 
-/-- **Right multiplication by the class of `κ` is precomposition with `κ`**, on a class of
-cocycles. -/
+/-- Right multiplication with the class of `κ` is composition with `κ` on the source, on a class of
+a cocycle. -/
 theorem homologyMul_homologyClassOfHom_of_cycles (i : ℤ) (W : Opens ↥X)
     (m : ((homComplex Rc I I).cycles i).val.obj (op W)) :
     _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (add_zero i) (op W)
+        (fun d ↦ (homComplex Rc K I).homology d) (add_zero i) (op W)
         ((homologyMul Rc K I I i 0).app (op W)
           (((homComplex Rc I I).homologyπ i).val.app (op W) m)
           ((homologyClassOfHom Rc K I κ).val (op W))) =
@@ -478,19 +379,19 @@ theorem homologyMul_homologyClassOfHom_of_cycles (i : ℤ) (W : Opens ↥X)
         (((homComplex Rc I I).homologyπ i).val.app (op W) m) := by
   rw [homologyClassOfHom_eval, homologyMul_app_homologyπ, castHom_homologyπ,
     homologyMap_homologyπ_app]
-  refine congrArg (fun w => ((homComplex Rc K I).homologyπ i).val.app (op W) w) ?_
+  refine congrArg (fun w ↦ ((homComplex Rc K I).homologyπ i).val.app (op W) w) ?_
   refine injective_app_of_mono ((homComplex Rc K I).iCycles i) (op W) ?_
   rw [castHom_iCycles, iCycles_cycleComposition_pureSection, iCycles_ofHomCycle,
     castHom_compositionSection Rc K I I i 0 (i + 0) i rfl (add_zero i) (add_zero i) W,
     iCycles_cyclesMap_app]
   exact RingedSite.compositionSection_ofHomSection (ringedSite Rc) κ I W i _
 
-/-- **Left multiplication by the class of `κ` is postcomposition with `κ`**, on a class of
-cocycles. -/
+/-- Left multiplication with the class of `κ` is composition with `κ` on the target, on a class of a
+cocycle. -/
 theorem homologyClassOfHom_homologyMul_of_cycles (j : ℤ) (W : Opens ↥X)
     (m : ((homComplex Rc K K).cycles j).val.obj (op W)) :
     _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (zero_add j) (op W)
+        (fun d ↦ (homComplex Rc K I).homology d) (zero_add j) (op W)
         ((homologyMul Rc K K I 0 j).app (op W)
           ((homologyClassOfHom Rc K I κ).val (op W))
           (((homComplex Rc K K).homologyπ j).val.app (op W) m)) =
@@ -498,49 +399,45 @@ theorem homologyClassOfHom_homologyMul_of_cycles (j : ℤ) (W : Opens ↥X)
         (((homComplex Rc K K).homologyπ j).val.app (op W) m) := by
   rw [homologyClassOfHom_eval, homologyMul_app_homologyπ, castHom_homologyπ,
     homologyMap_homologyπ_app]
-  refine congrArg (fun w => ((homComplex Rc K I).homologyπ j).val.app (op W) w) ?_
+  refine congrArg (fun w ↦ ((homComplex Rc K I).homologyπ j).val.app (op W) w) ?_
   refine injective_app_of_mono ((homComplex Rc K I).iCycles j) (op W) ?_
   rw [castHom_iCycles, iCycles_cycleComposition_pureSection, iCycles_ofHomCycle,
     castHom_compositionSection Rc K K I 0 j (0 + j) j rfl (zero_add j) (zero_add j) W,
     iCycles_cyclesMap_app]
   exact RingedSite.ofHomSection_compositionSection (ringedSite Rc) κ K W j _
 
-/-- **Right multiplication by the class of `κ` is precomposition with `κ`.** Together with
-`homologyMap_sourceComparison_homologyMul` this is what makes the comparison of the two models
-multiplicative and not merely a map of modules. -/
+/-- Right multiplication with the class of `κ` is composition with `κ` on the source. -/
 theorem homologyMul_homologyClassOfHom (i : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (x : ((homComplex Rc I I).homology i).val.obj V) :
     _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (add_zero i) V
+        (fun d ↦ (homComplex Rc K I).homology d) (add_zero i) V
         ((homologyMul Rc K I I i 0).app V x ((homologyClassOfHom Rc K I κ).val V)) =
       (HomologicalComplex.homologyMap (sourceComparison Rc K I κ) i).val.app V x := by
   refine eq_of_forall_homologyπ_lift Rc _
     (((homComplex Rc K I).homology i).isSheaf.isSeparated) i x _ _ ?_
   intro W f m hm
-  refine (castHom_map Rc (fun d => (homComplex Rc K I).homology d) (add_zero i) f _).trans
-    ((congrArg (fun w => _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (add_zero i) W w)
+  refine (castHom_map Rc (fun d ↦ (homComplex Rc K I).homology d) (add_zero i) f _).trans
+    ((congrArg (fun w ↦ _root_.SheafOfModules.castHom
+        (fun d ↦ (homComplex Rc K I).homology d) (add_zero i) W w)
       ((homologyMul Rc K I I i 0).naturality f x
         ((homologyClassOfHom Rc K I κ).val V))).trans ?_)
   rw [PresheafOfModules.sections_property (homologyClassOfHom Rc K I κ) f,
     ← PresheafOfModules.naturality_apply, ← hm]
   exact homologyMul_homologyClassOfHom_of_cycles Rc K I κ i W.unop m
 
-/-- **Left multiplication by the class of `κ` is postcomposition with `κ`.** Together with
-`homologyMap_targetComparison_homologyMul` this is what makes the comparison of the two models
-multiplicative and not merely a map of modules. -/
+/-- Left multiplication with the class of `κ` is composition with `κ` on the target. -/
 theorem homologyClassOfHom_homologyMul (j : ℤ) (V : (Opens ↥X)ᵒᵖ)
     (y : ((homComplex Rc K K).homology j).val.obj V) :
     _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (zero_add j) V
+        (fun d ↦ (homComplex Rc K I).homology d) (zero_add j) V
         ((homologyMul Rc K K I 0 j).app V ((homologyClassOfHom Rc K I κ).val V) y) =
       (HomologicalComplex.homologyMap (targetComparison Rc K I κ) j).val.app V y := by
   refine eq_of_forall_homologyπ_lift Rc _
     (((homComplex Rc K I).homology j).isSheaf.isSeparated) j y _ _ ?_
   intro W f m hm
-  refine (castHom_map Rc (fun d => (homComplex Rc K I).homology d) (zero_add j) f _).trans
-    ((congrArg (fun w => _root_.SheafOfModules.castHom
-        (fun d => (homComplex Rc K I).homology d) (zero_add j) W w)
+  refine (castHom_map Rc (fun d ↦ (homComplex Rc K I).homology d) (zero_add j) f _).trans
+    ((congrArg (fun w ↦ _root_.SheafOfModules.castHom
+        (fun d ↦ (homComplex Rc K I).homology d) (zero_add j) W w)
       ((homologyMul Rc K K I 0 j).naturality f
         ((homologyClassOfHom Rc K I κ).val V) y)).trans ?_)
   rw [PresheafOfModules.sections_property (homologyClassOfHom Rc K I κ) f,
@@ -549,21 +446,14 @@ theorem homologyClassOfHom_homologyMul (j : ℤ) (V : (Opens ↥X)ᵒᵖ)
 
 /-! ### Quasi-isomorphy of the two comparison maps -/
 
-/-- **Precomposition with a quasi-isomorphism into a K-injective complex is a
-quasi-isomorphism.** This is Stacks 0A95, `AlgebraicGeometry.RingedSite.homMap_quasiIso`, at
-`i = 𝟙 I`: the covariant variable is the identity of `I`, a quasi-isomorphism between K-injective
-complexes, and the contravariant variable is `κ`. Only K-injectivity of `I` is used; `K` is
-arbitrary. -/
+/-- If `κ` is a quasi-isomorphism and `I` is K-injective, then composition with `κ` on the source is
+a quasi-isomorphism. -/
 theorem quasiIso_sourceComparison [QuasiIso κ] [I.IsKInjective] :
     QuasiIso (sourceComparison Rc K I κ) :=
   RingedSite.homMap_quasiIso (ringedSite Rc) (𝟙 I) κ
 
-/-- **Postcomposition with a quasi-isomorphism is a quasi-isomorphism when the source is
-strictly perfect.** This is Stacks 08JH,
-`AlgebraicGeometry.RingedSite.homMap_quasiIso_of_isFiniteFreeSummand`, at `E = K`: the internal
-Hom complex out of a complex with finitely many nonzero terms, each a direct summand of a finite
-free `O_X`-module, carries a quasi-isomorphism of targets to a quasi-isomorphism. Nothing is
-asked of `I`. -/
+/-- If `κ` is a quasi-isomorphism and `K` has finitely many nonzero terms, all direct summands of
+finite free modules, then composition with `κ` on the target is a quasi-isomorphism. -/
 theorem quasiIso_targetComparison [QuasiIso κ]
     (hbdd : {i : ℤ | ¬ IsZero (K.X i)}.Finite)
     (hterm : ∀ i, RingedSite.IsFiniteFreeSummand (ringedSite Rc) (K.X i)) :

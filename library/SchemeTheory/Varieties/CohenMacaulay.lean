@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Dimension
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus

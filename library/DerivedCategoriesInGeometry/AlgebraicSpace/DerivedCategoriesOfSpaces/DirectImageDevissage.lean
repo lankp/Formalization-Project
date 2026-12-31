@@ -7,14 +7,45 @@ module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.CompactGeneration.SquareQcqs
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreEquivalences
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreQuasiFinite
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardInduction
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCoherator
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Defs
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # Dévissage of direct images
@@ -56,7 +87,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
@@ -122,7 +152,7 @@ theorem pushMem_of_isElementaryDistinguishedSquare_of_isQuasiCompactSpace [P.IsT
   refine pushMem_of_isElementaryDistinguishedSquare hsq m hU hV ?_
   have hqc : IsQuasiCompact B S hS (edsSnd B S hS hsq).hom := isQuasiCompact_of_isPullback B S hS
     ((isPullback_edsInter B S hS hsq).map (ObjectProperty.ι _))
-    (isQuasiCompact_edsOpenHom (hsq := hsq) B S hS B.contains_terminal hWqs hUqc)
+    (isQuasiCompact_edsOpenHom (hsq := hsq) B S hS hWqs hUqc)
   have h := hV.comp (edsSnd B S hS hsq) hqc (isQuasiSeparated_edsSnd B S hS hsq)
   rwa [← Category.assoc, ← (isPullback_edsInter B S hS hsq).w] at h
 
@@ -143,11 +173,11 @@ theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderI
         ((ObjectProperty.homMk W.ι : (⟨_, hW.1⟩ : AlgebraicSpaces B S hS) ⟶ T) ≫ m) := by
   obtain ⟨W, hW, hUW, f, hr, hf, hsq⟩ := open_union_square B S hS T.2 U V hU hV
   have hWqc : IsQuasiCompactSpace B S hS W.toFunctor :=
-    openSubspace_isQuasiCompact_of_compact_range B S hS T.2 W hW (by
+    isQuasiCompactSpace_of_isCompact_range B S hS T.2 hW (by
       rw [hr]
       exact @IsCompact.union _ (pointTopology B S hS T.1) _ _
-        (pointsRange_isCompact B S hS hU.1 T.2 _ hUqc)
-        (pointsRange_isCompact B S hS hV.1 T.2 _ hVqc))
+        (pointsRange_isCompact B S hS hU.1 _ hUqc)
+        (pointsRange_isCompact B S hS hV.1 _ hVqc))
   let W' : AlgebraicSpaces B S hS := ⟨W.toFunctor, hW.1⟩
   let j : W' ⟶ T := ObjectProperty.homMk W.ι
   have : Mono (Subfunctor.homOfLe hUW) := inferInstance
@@ -159,7 +189,7 @@ theorem exists_isOpenSubspace_pushMem_union [P.IsTriangulated] [P.IsClosedUnderI
       rw [← Category.assoc]
       exact (congrArg (· ≫ W.ι) (Subfunctor.toRange_ι _)).trans (Subfunctor.homOfLe_ι hUW) |>.symm)
   refine ⟨W, hW, hWqc, hr, pushMem_of_isElementaryDistinguishedSquare_of_isQuasiCompactSpace
-    (W := W') hsq (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS B.contains_terminal hTqs W
+    (W := W') hsq (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hTqs W
       hW)
     (hUqc.of_iso B S hS r) (j ≫ m) ?_ ?_⟩
   · let k : edsOpen B S hS (W := W') hsq ⟶ (⟨_, hU.1⟩ : AlgebraicSpaces B S hS) :=
@@ -216,7 +246,7 @@ theorem pushMem_of_forall_isAffineSpace [P.IsTriangulated] [P.IsClosedUnderIsomo
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (m : X ⟶ Z) (h : ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsEtale B S hS y.hom →
       IsAffineSpace B S hS Y.1 → PushMem P (y ≫ m)) : PushMem P m := fun M hM ↦
-  prop_derivedPushforward_of_affine B S hS B.contains_terminal hXqc hXqs m P
+  prop_derivedPushforward_of_affine B S hS hXqc hXqs m P
     (fun Y ↦ QcohDerived B S hS Y)
     (fun e he E hE ↦ derivedQuasicoherent_etaleModulePullback B S hS e he E hE)
     (fun Y y hy hYa E hE R α _ ↦ P.prop_of_iso

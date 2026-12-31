@@ -2,11 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjInvertibleLocus/NonvanishingLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.CommonDegreeTwist.Basic
+public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.Topology.Separation.IsolatedPoint
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
+public import Preliminaries.Categories.Pullback
 public import SchemeTheory.ConstructionsOfSchemes.GoodOpenClose.Reverse
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
 public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
@@ -14,83 +37,31 @@ public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
 /-!
 # The nonvanishing locus of a homogeneous section on the invertible locus of `Proj`
 
-Let `S` be a graded ring, `X = Proj(S)` and `d ≥ 1`. On the open `W_d ⊆ X` of
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.whereInvertible`, where the twists `𝒪(nd)` are
-invertible, a homogeneous element `f ∈ S_{nd}` gives a global section `s` of `𝒪(nd)`, and the
-locus where `s` does not vanish is the standard open `D₊(f)`:
-
-`X_s ∩ W_d = D₊(f) ∩ W_d`.
-
-## The route
-
-The equality is proved on `Proj(S)` itself rather than on the open subscheme `W_d`, which
-removes every transport along the open immersion `W_d ↪ X`; the form of the source's statement,
-on `W_d`, follows from this one and
-`DCAG.SheafOfModules.preimage_nonvanishingLocus`. Since `W_d` is the union of the standard
-opens `D₊(pq)` with `deg p = deg q + d`
-(`DCAG.AlgebraicGeometry.GoodOpenClose.whereInvertible_eq_iSup_basicOpen_mul`), only one such
-chart has to be treated, and the whole argument becomes algebra in the localization of `S` at
-the homogeneous prime of the point.
-
-Write `R = S₍x₎` for the degree-zero part of that localization. The two steps are:
-
-* **The chart is free of rank one.** The degree-zero part of the localization of the shifted
-  module `S(nd)` is the free `R`-module on the single fraction `(p/q)^n = p^{2n} / (pq)^n`
-  (`degreeZeroModuleAt_eq_span_ratioFiber`). This is the stalk form of the trivialization of
-  `𝒪(nd)` over `D₊(pq)` that `DCAG.AlgebraicGeometry.ProjInvertibleLocus.ratioOverIsoUnit`
-  produces at the level of sections.
-* **The coefficient of `f`.** In that basis `f/1 = (f q^n / p^n) · (p/q)^n`, and the coefficient
-  lies in the maximal ideal of the local ring `R` exactly when `f` lies in the homogeneous
-  prime, because `p` and `q` do not (`degreeSectionRatio_mem_maximalIdeal_iff`). Over a local
-  ring a free rank-one module has `r · v ∈ 𝔪 · M` exactly when `r ∈ 𝔪`.
-
-The passage from the stalk of the twisting sheaf to the degree-zero localization is the
-identification `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.associatedModuleSheafStalkEquiv`
-of Stacks Tag 01M7, which is semilinear over `AlgebraicGeometry.Proj.stalkIso'`; membership in
-`𝔪 · M` transports along any semilinear equivalence, and the germ of the section is `f/1` by
-`DCAG.AlgebraicGeometry.ProjTwistSections.degreeSection_stalk`.
+Let `S` be a graded ring, `X = Proj(S)` and `d ≥ 1`. On the open `W_d`, where the twists `𝒪(nd)` are
+invertible, the nonvanishing locus `X_s` of the section `s` of `𝒪(nd)` given by `f ∈ S_{nd}` is that
+of `f`: `X_s ∩ W_d = D₊(f) ∩ W_d` ([Stacks, Tag 01MV]).
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.ratioFiber`: the value `(p/q)^n` of the
-  trivializing section of `𝒪(nd)` at a point of `D₊(pq)`, as a single fraction.
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.degreeSectionRatio`: the coefficient of `f/1`
-  in that basis.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.ratioFiber`: The value at a point `x` of `D₊(pq)` of
+  the trivializing section `(p/q)^n` of `𝒪(nd)`, for `p` homogeneous of degree `e + d` and `q`
+  homogeneous of degree `e`, written as the single fraction `p^{2n} / (pq)^n` of the localization of
+  `S` at the homogeneous prime of `x`.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.degreeSectionRatio`: The coefficient of `f/1` in the
+  basis `(p/q)^n` of the degree-zero localization of `S(nd)`: the degree-zero fraction `f q^n /
+  p^n`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.degreeZeroModuleAt_eq_span_ratioFiber`: the
-  degree-zero localization of `S(nd)` at a point of `D₊(pq)` is free of rank one on
-  `ratioFiber`.
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff`:
-  `f/1` lies in `𝔪 · M₍x₎` exactly when `f` lies in the homogeneous prime of `x`.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.degreeZeroModuleAt_eq_span_ratioFiber`: At a point of
+  `D₊(pq)`, with `p` of degree `e + d` and `q` of degree `e`, the degree-zero localization of
+  `S(nd)` is generated by `(p/q)^n`.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff`: For
+  `x` in an open `D₊(pq)` with `deg p = deg q + d`, the fraction `f/1` lies in `𝔪 · M₍x₎` if and
+  only if `f` lies in the homogeneous prime of `x`.
 * `DCAG.AlgebraicGeometry.ProjInvertibleLocus.mem_nonvanishingLocus_degreeSection_iff` and
-  `DCAG.AlgebraicGeometry.ProjInvertibleLocus.nonvanishingLocus_degreeSection_inter`:
-  **Stacks Tag 01MV**, pointwise and as an equality of subsets of `Proj(S)`.
-
-## Implementation notes
-
-Neither `0 < d` nor `0 < n` is assumed: the argument never uses positivity.
-
-The canonical module structure of Stacks Tag 01CB on the stalk of the twisting sheaf is supplied
-with a `letI` rather than left to instance search. `AlgebraicGeometry.Proj` is not reducible, so
-the sheaf of rings of the ringed space `Proj 𝒮` and the sheaf of rings over which the twisting
-sheaves are modules — definitionally equal, and unified without trouble when they occur as
-explicit arguments — are not seen to be equal at `instances` transparency, and the scalar action
-on the stalk is therefore not found by instance search.
-
-`left_notMem_of_mul_notMem` and `right_notMem_of_mul_notMem` are the same two facts as
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.left_mem_primeCompl` and `…right_mem_primeCompl`
-of `library/SchemeTheory/ConstructionsOfSchemes/ProjInvertibleLocus/Trivialization.lean`, stated
-with the
-hypothesis `p * q ∉ 𝔭` rather than `x ∈ D₊(pq)`, which is the form every statement below needs;
-the two pairs should be merged onto one hypothesis shape in a cleanup pass.
-
-The module structure of the degree-zero homogeneous localization on the fibre
-`ProjectiveSpectrum.Proj.ModuleFiber` is likewise not an instance: it is the one written into the
-type of `DCAG.AlgebraicGeometry.ProjStalkGlobalSections.degreeZeroModuleAt`, and is repeated
-as a `letI` wherever a statement needs it, exactly as in
-`library/SchemeTheory/ConstructionsOfSchemes/ProjStalkGlobalSections/Stalk.lean`.
+  `DCAG.AlgebraicGeometry.ProjInvertibleLocus.nonvanishingLocus_degreeSection_inter`: `X_s ∩ W_d =
+  D₊(f) ∩ W_d`, for points and for subsets.
 
 ## References
 
@@ -138,17 +109,17 @@ private theorem mem_maximalIdeal_smul_top_iff_of_semilinear
   have hmem : ∀ a : A, a ∈ IsLocalRing.maximalIdeal A ↔ φ a ∈ IsLocalRing.maximalIdeal B := by
     intro a
     simp only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    exact not_congr ⟨fun h => h.map φ, fun h => by simpa using h.map φ.symm⟩
-  have hsymm : ∀ (b : B) (n : N), ε.symm (b • n) = φ.symm b • ε.symm n := fun b n =>
+    exact not_congr ⟨fun h ↦ h.map φ, fun h ↦ by simpa using h.map φ.symm⟩
+  have hsymm : ∀ (b : B) (n : N), ε.symm (b • n) = φ.symm b • ε.symm n := fun b n ↦
     ε.injective (by rw [hε, ε.apply_symm_apply, ε.apply_symm_apply, φ.apply_symm_apply])
-  refine ⟨fun hm => ?_, fun hn => ?_⟩
-  · refine Submodule.smul_induction_on hm (fun a ha y _ => ?_) fun y z hy hz => ?_
+  refine ⟨fun hm ↦ ?_, fun hn ↦ ?_⟩
+  · refine Submodule.smul_induction_on hm (fun a ha y _ ↦ ?_) fun y z hy hz ↦ ?_
     · rw [hε]
       exact Submodule.smul_mem_smul ((hmem a).mp ha) Submodule.mem_top
     · rw [map_add]
       exact Submodule.add_mem _ hy hz
   · have h : ε.symm (ε m) ∈ IsLocalRing.maximalIdeal A • (⊤ : Submodule A M) := by
-      refine Submodule.smul_induction_on hn (fun b hb y _ => ?_) fun y z hy hz => ?_
+      refine Submodule.smul_induction_on hn (fun b hb y _ ↦ ?_) fun y z hy hz ↦ ?_
       · rw [hsymm]
         exact Submodule.smul_mem_smul ((hmem (φ.symm b)).mpr (by simpa using hb))
           Submodule.mem_top
@@ -157,14 +128,14 @@ private theorem mem_maximalIdeal_smul_top_iff_of_semilinear
     simpa using h
 
 /-- In the free rank-one module `R · v` spanned by a unit `v` of a faithful `R`-algebra `K`, the
-multiple `r · v` lies in `I · (R · v)` exactly when `r` lies in `I`. -/
+multiple `r · v` lies in `I · (R · v)` if and only if `r` lies in `I`. -/
 private theorem mem_ideal_smul_span_singleton_iff
     {R K : Type*} [CommRing R] [CommRing K] [Algebra R K]
     (hinj : Function.Injective (algebraMap R K)) (v : K) (hv : IsUnit v)
     (I : Ideal R) (r : R) :
     algebraMap R K r * v ∈ I • Submodule.span R ({v} : Set K) ↔ r ∈ I := by
   rw [Submodule.mem_smul_span_singleton]
-  refine ⟨fun ⟨y, hy, h⟩ => ?_, fun hr => ⟨r, hr, Algebra.smul_def r v⟩⟩
+  refine ⟨fun ⟨y, hy, h⟩ ↦ ?_, fun hr ↦ ⟨r, hr, Algebra.smul_def r v⟩⟩
   rw [Algebra.smul_def] at h
   obtain rfl := hinj (hv.mul_left_inj.mp h)
   exact hy
@@ -178,12 +149,12 @@ variable {p q : S} {e d : ℕ}
 /-- `p` does not lie in a homogeneous prime that misses `pq`. -/
 theorem left_notMem_of_mul_notMem {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) : p ∉ x.asHomogeneousIdeal.toIdeal :=
-  fun hp => hx (Ideal.mul_mem_right q _ hp)
+  fun hp ↦ hx (Ideal.mul_mem_right q _ hp)
 
 /-- `q` does not lie in a homogeneous prime that misses `pq`. -/
 theorem right_notMem_of_mul_notMem {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) : q ∉ x.asHomogeneousIdeal.toIdeal :=
-  fun hq => hx (Ideal.mul_mem_left _ p hq)
+  fun hq ↦ hx (Ideal.mul_mem_left _ p hq)
 
 /-- The value at a point `x` of `D₊(pq)` of the trivializing section `(p/q)^n` of `𝒪(nd)`, for
 `p` homogeneous of degree `e + d` and `q` homogeneous of degree `e`, written as the single
@@ -194,8 +165,7 @@ noncomputable def ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top 𝒮}
   LocalizedModule.mk (p ^ (2 * n))
     ⟨(p * q) ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx n⟩
 
-/-- The trivializing value is a unit of the localization: that is what the standard open
-`D₊(pq)` is for. -/
+/-- On `D₊(pq)` the trivializing value is a unit of the localization. -/
 theorem isUnit_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
     IsUnit (ratioFiber 𝒮 n hx :
@@ -232,9 +202,47 @@ private theorem mk_eq_mk_smul_ratioFiber (n : ℕ) {x : ProjectiveSpectrum.top �
         (LocalizedModule.mk_cancel_common_right s ⟨_, hc⟩ m).symm
     _ = _ := by rw [hnum, hden]
 
-/-- **The degree-zero localization of `S(nd)` at a point of `D₊(pq)` is free of rank one**, on
-the trivializing value `(p/q)^n`. For `p` of degree `e + d` and `q` of degree `e` this is the
-stalk form of the trivialization of `𝒪(nd)` over `D₊(pq)` of Stacks Tag 01MU. -/
+omit [GradedRing 𝒮] in
+/-- An element lies in degree `j` of the twist `S(k)` if and only if it is homogeneous of degree
+`j + k`. -/
+private theorem mem_twistGrading_natCast {k j : ℕ} {m : S} :
+    m ∈ twistGrading (S := S) 𝒮 (k : ℤ) (j : ℤ) ↔ m ∈ 𝒮 (j + k) := by
+  change m ∈ integerGrading 𝒮 ((j : ℤ) + (k : ℤ)) ↔ _
+  rw [← Nat.cast_add, integerGrading_natCast, mem_homogeneousSubmodule]
+
+/-- For `p` of degree `e + d` and `q` of degree `e`, the value `(p/q)^n` lies in the degree-zero
+localization of `S(nd)`. -/
+private theorem ratioFiber_mem_degreeZeroModuleAt (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) (n : ℕ)
+    {x : ProjectiveSpectrum.top 𝒮} (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
+    ratioFiber 𝒮 n hx ∈
+      degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x := by
+  refine Submodule.subset_span ⟨n • (e + d + e), p ^ (2 * n),
+    ⟨(p * q) ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx n⟩, ?_,
+    SetLike.pow_mem_graded n (SetLike.mul_mem_graded hp hq), rfl⟩
+  rw [mem_twistGrading_natCast, show n • (e + d + e) + n * d = (2 * n) • (e + d) by
+    simp only [smul_eq_mul]; ring]
+  exact SetLike.pow_mem_graded (2 * n) hp
+
+/-- For `m` of degree `j + nd` and `s` of degree `j`, the fraction `m / s` is a multiple of
+`(p/q)^n` by a homogeneous fraction of degree zero. -/
+private theorem exists_mk_eq_val_smul_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n j : ℕ}
+    {x : ProjectiveSpectrum.top 𝒮} (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) {m : S}
+    (hm : m ∈ 𝒮 (j + n * d)) (s : x.asHomogeneousIdeal.toIdeal.primeCompl) (hs : s.1 ∈ 𝒮 j) :
+    ∃ r : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal,
+      (LocalizedModule.mk m s : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x) =
+        HomogeneousLocalization.val r • ratioFiber 𝒮 n hx := by
+  have hnum : m * q ^ n ∈ 𝒮 (j + n • (e + d)) := by
+    rw [show j + n • (e + d) = j + n * d + n • e by simp only [smul_eq_mul]; ring]
+    exact SetLike.mul_mem_graded hm (SetLike.pow_mem_graded n hq)
+  have hden : s.1 * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
+    Submonoid.mul_mem _ s.2 (Submonoid.pow_mem _ (left_notMem_of_mul_notMem 𝒮 hx) n)
+  refine ⟨HomogeneousLocalization.mk ⟨_, ⟨m * q ^ n, hnum⟩,
+    ⟨s.1 * p ^ n, SetLike.mul_mem_graded hs (SetLike.pow_mem_graded n hp)⟩, hden⟩, ?_⟩
+  rw [HomogeneousLocalization.val_mk]
+  exact mk_eq_mk_smul_ratioFiber 𝒮 n hx m s hden
+
+/-- At a point of `D₊(pq)`, with `p` of degree `e + d` and `q` of degree `e`, the degree-zero
+localization of `S(nd)` is generated by `(p/q)^n`. -/
 theorem degreeZeroModuleAt_eq_span_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) (n : ℕ)
     {x : ProjectiveSpectrum.top 𝒮} (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
     letI : Module (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
@@ -250,62 +258,13 @@ theorem degreeZeroModuleAt_eq_span_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq : q 
     Module.compHom _ (algebraMap
       (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
       (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
-  have ha := left_notMem_of_mul_notMem 𝒮 hx
-  have hb := right_notMem_of_mul_notMem 𝒮 hx
-  have hqpow : (p * q) ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
-    x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx n
-  have hv : ratioFiber 𝒮 n hx ∈
-      degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x := by
-    refine Submodule.subset_span ⟨n * (2 * e + d), p ^ (2 * n), ⟨(p * q) ^ n, hqpow⟩, ?_, ?_, rfl⟩
-    · have hpow : p ^ (2 * n) ∈ 𝒮 (2 * n * (e + d)) := by
-        simpa [nsmul_eq_mul, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using
-          SetLike.pow_mem_graded (A := 𝒮) (2 * n) hp
-      change p ^ (2 * n) ∈
-        integerGrading 𝒮 (((n * (2 * e + d) : ℕ) : ℤ) + ((n * d : ℕ) : ℤ))
-      rw [show (((n * (2 * e + d) : ℕ) : ℤ) + ((n * d : ℕ) : ℤ)) = ((2 * n * (e + d) : ℕ) : ℤ)
-        by push_cast; ring, integerGrading_natCast]
-      simpa only [mem_homogeneousSubmodule] using hpow
-    · have hpq : p * q ∈ 𝒮 (2 * e + d) := by
-        have h := SetLike.mul_mem_graded hp hq
-        rwa [show e + d + e = 2 * e + d by omega] at h
-      simpa [nsmul_eq_mul, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using
-        SetLike.pow_mem_graded n hpq
-  refine le_antisymm (fun z hz => ?_)
-    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr hv))
-  change z ∈ Submodule.span (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-    {z | ∃ (j : ℕ) (m : S) (s : x.asHomogeneousIdeal.toIdeal.primeCompl),
-      m ∈ twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ) (j : ℤ) ∧
-        (s : S) ∈ 𝒮 j ∧ z = LocalizedModule.mk m s} at hz
-  refine Submodule.span_induction
-    (p := fun y _ => y ∈ Submodule.span
-      (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-      {ratioFiber 𝒮 n hx})
-    ?_ (Submodule.zero_mem _) (fun _ _ _ _ iy iz => Submodule.add_mem _ iy iz)
-    (fun r _ _ iy => Submodule.smul_mem _ r iy) hz
-  rintro y ⟨j, m, s, hm, hs, rfl⟩
-  have hmS : m ∈ 𝒮 (j + n * d) := by
-    change m ∈ integerGrading 𝒮 ((j : ℤ) + ((n * d : ℕ) : ℤ)) at hm
-    rw [show ((j : ℤ) + ((n * d : ℕ) : ℤ)) = ((j + n * d : ℕ) : ℤ) by push_cast; ring,
-      integerGrading_natCast] at hm
-    simpa only [mem_homogeneousSubmodule] using hm
-  have hnum : m * q ^ n ∈ 𝒮 (j + n * (e + d)) := by
-    have h := SetLike.mul_mem_graded hmS (SetLike.pow_mem_graded n hq)
-    rwa [smul_eq_mul, show j + n * d + n * e = j + n * (e + d) by ring] at h
-  have hdenG : s.1 * p ^ n ∈ 𝒮 (j + n * (e + d)) := by
-    have hppow : p ^ n ∈ 𝒮 (n * (e + d)) := by
-      simpa [nsmul_eq_mul, Nat.mul_comm] using SetLike.pow_mem_graded n hp
-    simpa only [Nat.add_assoc] using SetLike.mul_mem_graded hs hppow
-  have hdenMem : s.1 * p ^ n ∈ x.asHomogeneousIdeal.toIdeal.primeCompl :=
-    Submonoid.mul_mem _ s.2 (x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n)
-  set rr : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal :=
-    HomogeneousLocalization.mk
-      ⟨j + n * (e + d), ⟨m * q ^ n, hnum⟩, ⟨s.1 * p ^ n, hdenG⟩, hdenMem⟩ with hrr
-  have hgen : LocalizedModule.mk m s = rr • ratioFiber 𝒮 n hx := by
-    change _ = HomogeneousLocalization.val rr • ratioFiber 𝒮 n hx
-    rw [hrr, HomogeneousLocalization.val_mk]
-    exact mk_eq_mk_smul_ratioFiber 𝒮 n hx m s hdenMem
-  rw [hgen]
-  exact Submodule.smul_mem _ rr (Submodule.subset_span (Set.mem_singleton _))
+  refine le_antisymm (Submodule.span_le.mpr ?_)
+    (Submodule.span_le.mpr (Set.singleton_subset_iff.mpr
+      (ratioFiber_mem_degreeZeroModuleAt 𝒮 hp hq n hx)))
+  rintro _ ⟨j, m, s, hm, hs, rfl⟩
+  obtain ⟨r, hr⟩ := exists_mk_eq_val_smul_ratioFiber 𝒮 hp hq hx
+    ((mem_twistGrading_natCast 𝒮).mp hm) s hs
+  exact hr ▸ Submodule.smul_mem _ r (Submodule.mem_span_singleton_self _)
 
 /-- The coefficient of `f/1` in the basis `(p/q)^n` of the degree-zero localization of `S(nd)`:
 the degree-zero fraction `f q^n / p^n`. -/
@@ -324,8 +283,8 @@ noncomputable def degreeSectionRatio (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 
       x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem
         (left_notMem_of_mul_notMem 𝒮 hx) n⟩
 
-/-- The coefficient of `f/1` is a nonunit of the local ring `S₍x₎` exactly when `f` lies in the
-homogeneous prime of `x`: its denominator `p^n` and the factor `q^n` of its numerator do not. -/
+/-- The coefficient of `f/1` is a nonunit of the local ring `S₍x₎` if and only if `f` lies in the
+homogeneous prime of `x`. -/
 theorem degreeSectionRatio_mem_maximalIdeal_iff (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n : ℕ}
     (f : 𝒮 (n * d)) {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
@@ -345,7 +304,7 @@ theorem degreeSectionRatio_mem_maximalIdeal_iff (hp : p ∈ 𝒮 (e + d)) (hq : 
   rw [Localization.mk_eq_mk', IsLocalization.AtPrime.mk'_mem_maximal_iff
     (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) x.asHomogeneousIdeal.toIdeal
     ((f : S) * q ^ n) ⟨p ^ n, x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem ha n⟩]
-  exact ⟨fun h => (x.isPrime.mem_or_mem h).resolve_right
+  exact ⟨fun h ↦ (x.isPrime.mem_or_mem h).resolve_right
     (x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hb n), Ideal.mul_mem_right (q ^ n) _⟩
 
 /-- The expansion of `f/1` in the basis `(p/q)^n`. -/
@@ -365,8 +324,8 @@ theorem mk_eq_degreeSectionRatio_smul_ratioFiber (hp : p ∈ 𝒮 (e + d)) (hq :
   rw [degreeSectionRatio, HomogeneousLocalization.val_mk]
   simpa using mk_eq_mk_smul_ratioFiber 𝒮 n hx (f : S) 1 hppow
 
-/-- **`f/1` lies in `𝔪 · M₍x₎` exactly when `f` lies in the homogeneous prime of `x`**, for `x`
-in a chart `D₊(pq)` of the invertible locus. This is the algebraic heart of Stacks Tag 01MV. -/
+/-- For `x` in an open `D₊(pq)` with `deg p = deg q + d`, the fraction `f/1` lies in `𝔪 · M₍x₎` if
+and only if `f` lies in the homogeneous prime of `x`. -/
 theorem mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e)
     {n : ℕ} (f : 𝒮 (n * d)) {x : ProjectiveSpectrum.top 𝒮}
     (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
@@ -388,7 +347,7 @@ theorem mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff (hp : p ∈ 𝒮 (e + d)
       (Localization x.asHomogeneousIdeal.toIdeal.primeCompl))
   have hinj : Function.Injective (algebraMap
       (HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal)
-      (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)) := fun z z' hz =>
+      (Localization x.asHomogeneousIdeal.toIdeal.primeCompl)) := fun z z' hz ↦
     HomogeneousLocalization.val_injective (𝒜 := 𝒮)
       (x := x.asHomogeneousIdeal.toIdeal.primeCompl) hz
   rw [degreeZeroModuleAt_eq_span_ratioFiber 𝒮 hp hq n hx,
@@ -402,15 +361,45 @@ theorem mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff (hp : p ∈ 𝒮 (e + d)
 
 end Chart
 
-/-! ### Stacks Tag 01MV -/
+/-! ### The nonvanishing locus -/
 
 section Locus
 
 variable {p q : S} {e d : ℕ}
 
-/-- **Stacks Tag 01MV on a chart.** At a point of a standard open `D₊(pq)` with
-`deg p = deg q + d`, the global section of `𝒪(nd)` attached to `f ∈ S_{nd}` is nonvanishing
-exactly on `D₊(f)`. -/
+/-- An element of the stalk of the structure sheaf and an element of the stalk of a module at `x`
+are germs of sections over one neighbourhood of `x`. -/
+private theorem exists_ringGerm_eq_grpGerm_eq (X : RingedSpace.{u})
+    (F : PresheafOfModules.{u} (O X)) (x : X)
+    (a : ringStalk X x) (z : grpStalk X F x) :
+    ∃ (W : Opens X) (hx : x ∈ W) (r : X.presheaf.obj (op W)) (s : F.obj (op W)),
+      ringGerm X x W hx r = a ∧ grpGerm X F x W hx s = z := by
+  obtain ⟨U, hxU, s, rfl⟩ := exists_grpGerm_eq X F x z
+  obtain ⟨V, hxV, r, rfl⟩ := X.presheaf.exists_germ_eq a
+  exact ⟨U ⊓ V, ⟨hxU, hxV⟩, X.presheaf.map (homOfLE inf_le_right).op r,
+    F.map (homOfLE inf_le_left).op s, TopCat.Presheaf.germ_res_apply X.presheaf _ x _ r,
+    TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u}) F.presheaf _ x _ s⟩
+
+/-- The identification of the stalk of the sheaf associated with a graded module is semilinear over
+that of the stalk of the structure sheaf of `Proj(S)`. -/
+private theorem associatedModuleSheafStalkEquiv_smul {τ : Type*} [SetLike τ S]
+    [AddSubgroupClass τ S] (ℳ : ℤ → τ) [SetLike.GradedSMul 𝒮 ℳ] (x : ProjectiveSpectrum.top 𝒮)
+    (a : ringStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace x)
+    (z : grpStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace
+      (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 ℳ).val x) :
+    letI := stalkModule (AlgebraicGeometry.Proj 𝒮).toRingedSpace
+      (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 ℳ).val x
+    associatedModuleSheafStalkEquiv 𝒮 ℳ x (a • z) =
+      AlgebraicGeometry.Proj.stalkIso' 𝒮 x a • associatedModuleSheafStalkEquiv 𝒮 ℳ x z := by
+  obtain ⟨W, hx, r, s, rfl, rfl⟩ := exists_ringGerm_eq_grpGerm_eq
+    (AlgebraicGeometry.Proj 𝒮).toRingedSpace
+    (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 ℳ).val x a z
+  exact (congrArg (associatedModuleSheafStalkEquiv 𝒮 ℳ x) (stalkModule_germ_smul
+    (AlgebraicGeometry.Proj 𝒮).toRingedSpace _ x W hx r s).symm).trans
+    (associatedModuleSheafStalkEquiv_germ_smul 𝒮 ℳ x W hx r s)
+
+/-- At a point of an open `D₊(pq)` with `deg p = deg q + d`, the global section of `𝒪(nd)` given by
+`f ∈ S_{nd}` does not vanish if and only if the point lies in `D₊(f)`. -/
 theorem mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) (n : ℕ) (f : 𝒮 (n * d))
     {x : ProjectiveSpectrum.top 𝒮} (hx : p * q ∉ x.asHomogeneousIdeal.toIdeal) :
@@ -424,68 +413,6 @@ theorem mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul
       (grpStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace
         (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x) :=
     stalkModule (AlgebraicGeometry.Proj 𝒮).toRingedSpace _ x
-  have hsemi : ∀ (a : ringStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace x)
-      (z : grpStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-        (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x),
-      associatedModuleSheafStalkEquiv 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x (a • z) =
-        AlgebraicGeometry.Proj.stalkIso' 𝒮 x a •
-          associatedModuleSheafStalkEquiv 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x z := by
-    intro a z
-    obtain ⟨U, hxU, s, rfl⟩ := exists_grpGerm_eq (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-      (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x z
-    obtain ⟨V, hxV, r, hr⟩ :=
-      (ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.exists_germ_eq a
-    have hxW : x ∈ U ⊓ V := ⟨hxU, hxV⟩
-    have h1 : ringGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace x (U ⊓ V) hxW
-        ((ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.map
-          (homOfLE (inf_le_right : U ⊓ V ≤ V)).op r) = a :=
-      (TopCat.Presheaf.germ_res_apply (ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf
-        (homOfLE (inf_le_right : U ⊓ V ≤ V)) x hxW r).trans hr
-    have h2 := TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u})
-      (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val.presheaf
-      (homOfLE (inf_le_left : U ⊓ V ≤ U)) x hxW s
-    have hcombine :
-        a • grpGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-              (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x U hxU s =
-          grpGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-            (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x (U ⊓ V) hxW
-            (((ProjectiveSpectrum.Proj.structureSheaf 𝒮).presheaf.map
-                (homOfLE (inf_le_right : U ⊓ V ≤ V)).op r) •
-              ((twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val.map
-                (homOfLE (inf_le_left : U ⊓ V ≤ U)).op s)) :=
-      ((congrArg (fun uu : ringStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace x =>
-            uu • grpGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-              (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x (U ⊓ V) hxW
-              ((twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val.map
-                (homOfLE (inf_le_left : U ⊓ V ≤ U)).op s)) h1).trans
-        (congrArg (fun vv : grpStalk (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-            (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x => a • vv) h2)).symm.trans
-        (stalkModule_germ_smul (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-          (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x (U ⊓ V) hxW _ _).symm
-    refine ((congrArg (fun ww => associatedModuleSheafStalkEquiv 𝒮
-        (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x ww) hcombine).trans
-      (associatedModuleSheafStalkEquiv_germ_smul 𝒮
-        (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x (U ⊓ V) hxW _ _)).trans ?_
-    exact (congrArg (fun uu : HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal =>
-        uu • associatedModuleSheafStalkEquiv 𝒮
-          (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x
-          (grpGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-            (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x (U ⊓ V) hxW
-            ((twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val.map
-              (homOfLE (inf_le_left : U ⊓ V ≤ U)).op s)))
-      (congrArg (AlgebraicGeometry.Proj.stalkIso' 𝒮 x) h1)).trans
-      (congrArg (fun ww => AlgebraicGeometry.Proj.stalkIso' 𝒮 x a •
-        associatedModuleSheafStalkEquiv 𝒮
-          (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x ww) h2)
-  have hvalue : ((associatedModuleSheafStalkEquiv 𝒮
-        (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x
-        (grpGerm (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-          (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ)).val x ⊤ (Opens.mem_top x)
-          (degreeSection 𝒮 (n * d) f)) :
-          degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x) :
-        ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x) =
-      LocalizedModule.mk (f : S) (1 : x.asHomogeneousIdeal.toIdeal.primeCompl) :=
-    degreeSection_stalk 𝒮 (n * d) f x
   refine Iff.trans (mem_nonvanishingLocus_sectionsOfTop_iff
     (X := (AlgebraicGeometry.Proj 𝒮).toRingedSpace) (twistingSheaf 𝒮 ((n * d : ℕ) : ℤ))
     (degreeSection 𝒮 (n * d) f) x) ?_
@@ -499,17 +426,18 @@ theorem mem_nonvanishingLocus_degreeSection_iff_of_mem_basicOpen_mul
     (N := degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x)
     (AlgebraicGeometry.Proj.stalkIso' 𝒮 x)
     (associatedModuleSheafStalkEquiv 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x)
-    hsemi _) ?_)
+    (associatedModuleSheafStalkEquiv_smul 𝒮 _ x) _) ?_)
   refine Iff.trans (Submodule.mem_smul_top_iff _ _ _) (Iff.trans (Iff.of_eq (congrArg
-    (fun ww : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x => ww ∈
+    (fun ww : ProjectiveSpectrum.Proj.ModuleFiber (M := S) 𝒮 x ↦ ww ∈
       IsLocalRing.maximalIdeal (HomogeneousLocalization.AtPrime 𝒮
           x.asHomogeneousIdeal.toIdeal) •
-        degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x) hvalue))
+        degreeZeroModuleAt 𝒮 (twistGrading (S := S) 𝒮 ((n * d : ℕ) : ℤ)) x)
+    (degreeSection_stalk 𝒮 (n * d) f x)))
     (mk_mem_maximalIdeal_smul_degreeZeroModuleAt_iff 𝒮 hp hq f hx))
 
-/-- **Stacks Tag 01MV, pointwise.** At a point of the invertible locus `W_d`, the global section
-of `𝒪(nd)` attached to a homogeneous element `f` of degree `nd` is nonvanishing exactly on the
-standard open `D₊(f)`. -/
+/-- At a point of the invertible locus `W_d`, the global section of `𝒪(nd)` given by a homogeneous
+element `f` of degree `nd` does not vanish if and only if the point lies in `D₊(f)` ([Stacks, Tag
+01MV]). -/
 theorem mem_nonvanishingLocus_degreeSection_iff (d n : ℕ) (f : 𝒮 (n * d))
     {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ whereInvertible 𝒮 d) :
     x ∈ DCAG.SheafOfModules.nonvanishingLocus
@@ -527,5 +455,3 @@ theorem mem_nonvanishingLocus_degreeSection_iff (d n : ℕ) (f : 𝒮 (n * d))
 end Locus
 
 end DCAG.AlgebraicGeometry.ProjInvertibleLocus
-
-end

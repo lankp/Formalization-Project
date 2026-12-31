@@ -2,26 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/TwistHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.CoefficientCohomology
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.CoefficientTopDegree
-public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
+public import Preliminaries.CohomologyOfSheaves.Extensions.ExtFromStructureSheaf
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Equivalence
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.ExteriorPowerSum
+public import SchemeTheory.CohomologyOfSchemes.ExtFromStructureSheaf
 public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.TensorProduct
 
 /-!
 # Maps out of the negative twists of projective space
 
-On `ℙⁿ_R`, morphisms `𝒪(-i)[0]⟦q⟧ ⟶ F[0]⟦k⟧` in the derived category are computed by the
-cohomology of `F ⊗ 𝒪(i)` in degree `k - q`: tensoring with `𝒪(i)` is an autoequivalence, it
-carries `𝒪(-i)` to `𝒪`, and `Ext` out of `𝒪` is sheaf cohomology. Together with the
-acyclicity of `(𝒪(d) ⊗ p^*M~) ⊗ 𝒪(i)` for `-n ≤ d + i ≤ -1`, this gives the vanishing of the
-morphisms from the generators `𝒪(-1), …, 𝒪(-n)` into the candidate twisted inverse image
-`(𝒪(-n-1) ⊗ p^*M~)[n]` of [Stacks, Tag 0A9W].
+On `ℙⁿ_R`, the morphisms `𝒪(-i)[0]⟦q⟧ ⟶ F[0]⟦k⟧` in the derived category are the cohomology of
+`F ⊗ 𝒪(i)` in degree `k - q`.
 
 ## Main results
 
@@ -29,6 +26,7 @@ morphisms from the generators `𝒪(-1), …, 𝒪(-n)` into the candidate twist
   when `F ⊗ 𝒪(i)` has no cohomology in degree `k - q`.
 * `DCAG.Duality.ProjCoeff.isZero_H_Ttw`: `(𝒪(d) ⊗ p^*M~) ⊗ 𝒪(i)` has no cohomology when
   `-n ≤ d + i ≤ -1`.
+
 -/
 
 @[expose] public noncomputable section
@@ -80,19 +78,19 @@ def TtwObjIso₂ (d i : ℤ) : (tensorRightModules (P R n) (O R n i)).obj (O R n
 def TtwObjIso (d i : ℤ) : (Ttw R n d i).obj (.of R R) ≅ O R n (d + i) :=
   TtwObjIso₁ R n d i ≪≫ TtwObjIso₂ R n d i
 
-/-- **`(𝒪(d) ⊗ p^*M~) ⊗ 𝒪(i)` has no cohomology when `-n ≤ d + i ≤ -1`.** -/
+/-- `(𝒪(d) ⊗ p^*M~) ⊗ 𝒪(i)` has no cohomology when `-n ≤ d + i ≤ -1`. -/
 theorem isZero_H_Ttw (d i : ℤ) (h₁ : -(n : ℤ) ≤ d + i) (h₂ : d + i < 0) (q : ℕ)
     (L : ModuleCat.{u} R) : IsZero ((H R n q).obj ((Ttw R n d i).obj L)) := by
-  have hT : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (Ttw R n d i) := fun J => by
+  have hT : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (Ttw R n d i) := fun J ↦ by
     have := preservesColimitsOfShape_T R n d J
     have : (tensorRightModules (P R n) (O R n i)).IsLeftAdjoint :=
       ((tensorRightModules (P R n) (O R n i)).asEquivalence.toAdjunction).isLeftAdjoint
     exact comp_preservesColimitsOfShape _ _
-  have hqc : ∀ L, ((Ttw R n d i).obj L).IsQuasicoherent := fun L =>
+  have hqc : ∀ L, ((Ttw R n d i).obj L).IsQuasicoherent := fun L ↦
     @AlgebraicGeometry.tensorSheaf_isQuasicoherent (P R n).toRingedSpace _ _
       (isQuasicoherent_T R n d L)
       (DCAG.ProjectiveCohomology.isQuasicoherent_twistingSheaf R n i)
-  exact isZero_H_of_forall R n (Ttw R n d i) hT hqc (fun p => (isZero_H_O_iff R n _ p |>.2
+  exact isZero_H_of_forall R n (Ttw R n d i) hT hqc (fun p ↦ (isZero_H_O_iff R n _ p |>.2
     (DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology_of_neg_le R n _ h₁ h₂ p)).of_iso
     ((H R n p).mapIso (TtwObjIso R n d i))) q L
 
@@ -153,10 +151,10 @@ theorem shiftedHom_single_eq_zero_of_neg {C : Type*} [Category C] [Abelian C]
     (f : (DerivedCategory.singleFunctor C 0).obj X ⟶
       ((DerivedCategory.singleFunctor C 0).obj Y)⟦m⟧) : f = 0 := by
   have : (((DerivedCategory.singleFunctor C 0).obj Y)⟦m⟧).IsGE (-m) :=
-    DerivedCategory.TStructure.t.isGE_shift _ 0 m (-m) (by omega)
-  exact DerivedCategory.TStructure.t.zero f 0 (-m) (by omega)
+    DerivedCategory.TStructure.t.isGE_shift _ 0 m (-m) (by lia)
+  exact DerivedCategory.TStructure.t.zero f 0 (-m) (by lia)
 
-/-- **Maps from a shifted negative twist into a shifted module.** If `F ⊗ 𝒪(i)` has no
+/-- Maps from a shifted negative twist into a shifted module. If `F ⊗ 𝒪(i)` has no
 cohomology in degree `k - q`, every map `𝒪(-i)[0]⟦q⟧ ⟶ F[0]⟦k⟧` vanishes. -/
 theorem hom_twist_eq_zero (i : ℤ) (F : (P R n).Modules) (q k : ℤ)
     (h : ∀ j : ℕ, (j : ℤ) = k - q →
@@ -166,7 +164,7 @@ theorem hom_twist_eq_zero (i : ℤ) (F : (P R n).Modules) (q k : ℤ)
   let X := (DerivedCategory.singleFunctor (P R n).Modules 0).obj (O R n (-i))
   let Y := (DerivedCategory.singleFunctor (P R n).Modules 0).obj F
   let e : (Y⟦k - q⟧)⟦q⟧ ≅ Y⟦k⟧ :=
-    (shiftFunctorAdd' (DerivedCategory (P R n).Modules) (k - q) q k (by omega)).symm.app Y
+    (shiftFunctorAdd' (DerivedCategory (P R n).Modules) (k - q) q k (by lia)).symm.app Y
   have hg : (shiftFunctor _ q).preimage (f ≫ e.inv) = 0 := by
     rcases lt_or_ge (k - q) 0 with hlt | hge
     · exact shiftedHom_single_eq_zero_of_neg _ _ _ hlt _

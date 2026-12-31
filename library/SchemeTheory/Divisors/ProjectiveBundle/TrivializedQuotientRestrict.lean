@@ -2,92 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/TrivializedQuotientRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocalSectionShrink
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBundle.Basic
+public import SchemeTheory.Divisors.ProjectiveBundle.TrivializedQuotient
 
 /-!
-# The trivialized quotient is compatible with shrinking the open
+# Restriction of a trivialized quotient to a smaller open
 
-`DCAG.RelativeProj.homOfLE_comp_localSection_of_trivializedQuotientHom_res` of
-`library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/LocalSectionShrink.lean` reduces the
-compatibility of `DCAG.RelativeProj.localSection` with shrinking an affine open `V` of the base
-to `W ⊆ V` to a single equation of morphisms of sheaves of modules on `X`, its hypothesis `hκ`:
-
-`trivializedQuotientHom V q e ≫ pushforwardUnitRes V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV)`
-`= trivializedQuotientHom W q e''`
-
-for *one* trivialization `e''` of `𝓛` over `W`. **This file proves that equation**, and with it
-`DCAG.RelativeProj.homOfLE_comp_localSection_eq`: the local section over `V`, restricted to an
-affine open `W ⊆ V`, is the local section over `W`, with no hypothesis left.
-
-## How the equation is proved
-
-`DCAG.RelativeProj.trivializedQuotientHom` takes a trivialization on the *restricted site*
-`Over U` and crosses to the open subscheme by
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictIsoUnitOfOverIsoUnit`. The equation is
-about what happens after the crossing, so it is stated and proved for a trivialization already
-on the open subscheme — `DCAG.RelativeProj.trivializedQuotientHomOf`, of which
-`trivializedQuotientHom` is the special case at a crossed trivialization, by `rfl` — and then
-transported back across the crossing. The transport is possible because **the crossing is
-surjective on trivializations**: `Scheme.Modules.overEquiv U` is an equivalence and the other two
-factors of `restrictIsoUnitOfOverIsoUnit` are fixed isomorphisms, so every trivialization on the
-open subscheme is a crossed one
-(`ProjInvertibleLocus.exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq`).
-This is what makes the `over` site disappear from the problem; the comparison of
-`restrictIsoUnitOfOverIsoUnit` at `V` and at `W` through
-`AlgebraicGeometry.Scheme.Modules.overMapCompOverEquiv`, which had been
-priced as the way in, is not needed.
-
-On the open subscheme the restricted trivialization is
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictTrivializationOfLE`, built from Mathlib's
-`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp`,
-`…Scheme.Modules.restrictFunctorCongr` and `…Scheme.Modules.restrictUnitIso` along
-`X.homOfLE hWV`. The equation itself is then checked on sections, where every ingredient is
-either `rfl` or one naturality square: the two `restrictFunctor` comparison isomorphisms are
-presheaf restrictions along an equality of opens, `restrictUnitIso` is
-`AlgebraicGeometry.Scheme.Hom.appIso`, and `AlgebraicGeometry.Scheme.Hom.map_appLE` identifies
-`appIso` composed with a restriction as the `appLE` that
-`DCAG.AlgebraicGeometry.ProjF1Dehomogenization.pushforwardUnitRes` contributes.
+Let `q : F ⟶ L` be a morphism of modules on `X` and `W ≤ V` opens. The morphism `F ⟶ (V.ι)_*𝒪_V`
+given by a trivialization of `L` over `V`, followed by restriction of functions, is the morphism
+given by the restricted trivialization over `W`. Hence the local sections of the projective bundle
+of `F` given by `q` are compatible with inclusions of affine opens.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictTrivializationOfLE`: **the restriction of
-  a trivialization along `W ≤ V`**, on the open subschemes.
-* `DCAG.RelativeProj.trivializedQuotientHomOf`: the trivialized quotient of a trivialization on
-  the open subscheme — `DCAG.RelativeProj.trivializedQuotientHom` with the crossing taken out.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictTrivializationOfLE`: the restriction of a
+  trivialization.
+* `DCAG.RelativeProj.trivializedQuotientHomOf`: the morphism given by a trivialization on the open
+  subscheme.
 
 ## Main results
 
-* `ProjInvertibleLocus.exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq`:
-  **every trivialization on the open subscheme comes from one on the restricted site.**
-* `DCAG.RelativeProj.trivializedQuotientHomOf_restrict`: **`hκ`**, for the restricted
-  trivialization.
-* `DCAG.RelativeProj.exists_trivializedQuotientHom_res`: `hκ` in the form
-  `library/SchemeTheory/ConstructionsOfSchemes/ProjectiveBundle/LocalSectionShrink.lean` consumes.
-* `DCAG.RelativeProj.homOfLE_comp_localSection_eq`: **the local section over `V`, restricted to
-  an affine open `W ⊆ V`, is the local section over `W`.** This is the agreement on overlaps that
-  a gluing argument consumes, with nothing left to assume.
-
-## Implementation notes
-
-`rw` and `simp` are unusable on the goals about isomorphisms of `AlgebraicGeometry.Scheme.Modules`:
-that is a `def` carrying its own `Category` instance, and the goals are reported as not
-type-correct at `implicit` transparency, so even `Iso.trans_hom` does not fire. The categorical
-algebra of the surjectivity proof is therefore factored out into
-`DCAG.CategoryTheory.trans_symm_trans_symm_trans`, stated in an arbitrary category where `simp`
-works, and applied in one step.
-
-Once the goal is about sections it leaves that category, and `rw` is usable again; the remaining
-proofs are term-style only where a lemma's implicit ring sheaf has to be found up to the
-difference between `X.Modules` and `SheafOfModules X.ringCatSheaf`, which unification solves at
-default transparency but `rw` does not.
-
-No `@[stacks]` attribute is attached. Tag 0B3V is the bijection between the sections of
-`π : 𝐏(ℰ) ⟶ X` and the invertible quotients of `ℰ`; the compatibility of a local construction
-with shrinking the open it is built over is not a covering part of it.
+* `DCAG.AlgebraicGeometry.ProjInvertibleLocus.exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq`: a
+  trivialization on the open subscheme comes from one on the restricted site.
+* `DCAG.RelativeProj.trivializedQuotientHomOf_restrict`: compatibility with restriction.
+* `DCAG.RelativeProj.homOfLE_comp_localSection_eq`: the local section over `V` restricts to the one
+  over `W`.
 
 ## References
 
@@ -105,9 +50,7 @@ universe u
 
 namespace DCAG.CategoryTheory
 
-/-- **Conjugating an isomorphism by two others and cancelling**:
-`A ≪≫ (A.symm ≪≫ t ≪≫ B.symm) ≪≫ B` is `t`. Stated in an arbitrary category so that it can be
-applied in one step inside a category whose instance `rw` and `simp` cannot see through. -/
+/-- The composite of `A`, `A.symm ≪≫ t ≪≫ B.symm` and `B` is `t`. -/
 public theorem trans_symm_trans_symm_trans {C : Type*}
     [_root_.CategoryTheory.Category C] {a b c d : C} (A : a ≅ b) (B : c ≅ d) (t : a ≅ d) :
     A ≪≫ (A.symm ≪≫ t ≪≫ B.symm) ≪≫ B = t := by
@@ -123,16 +66,7 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} (U : X.Opens)
 
-/-- **Every trivialization of `M` on the open subscheme `U` is the crossing of one on the
-restricted site `Over U`.** `AlgebraicGeometry.Scheme.Modules.overEquiv U` is an equivalence and
-the two other factors of
-`DCAG.AlgebraicGeometry.ProjInvertibleLocus.restrictIsoUnitOfOverIsoUnit` are fixed
-isomorphisms, so the required trivialization is the preimage, under the fully faithful functor of
-that equivalence, of the evident composite.
-
-This is what lets a statement about trivialized quotients be proved on the open subscheme and
-then read back on the restricted site, where
-`DCAG.RelativeProj.trivializedQuotientHom` takes its argument. -/
+/-- Every trivialization of `M` on the open subscheme `U` comes from one on the restricted site. -/
 public theorem exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq (M : X.Modules)
     (t : (Scheme.Modules.restrictFunctor U.ι).obj M ≅
       SheafOfModules.unit U.toScheme.ringCatSheaf) :
@@ -142,18 +76,14 @@ public theorem exists_overIsoUnit_restrictIsoUnitOfOverIsoUnit_eq (M : X.Modules
       ((restrictIsoOverEquiv U M).symm ≪≫ t ≪≫
         (TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U X.ringCatSheaf).symm),
     Eq.trans
-      (congrArg (fun i => restrictIsoOverEquiv U M ≪≫ i ≪≫
+      (congrArg (fun i ↦ restrictIsoOverEquiv U M ≪≫ i ≪≫
           TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U X.ringCatSheaf)
         (Iso.ext ((Scheme.Modules.overEquiv U).fullyFaithfulFunctor.map_preimage
           ((restrictIsoOverEquiv U M).symm ≪≫ t ≪≫
             (TopologicalSpace.Opens.sheafOfModulesEquivOverUnit U X.ringCatSheaf).symm).hom)))
       (DCAG.CategoryTheory.trans_symm_trans_symm_trans _ _ t)⟩
 
-/-- **The restriction of a trivialization along an inclusion of opens `W ≤ V`**, both read on the
-open subschemes: restrict along `X.homOfLE hWV`, identify the iterated restriction with the
-restriction along `W.ι` (`AlgebraicGeometry.Scheme.Modules.restrictFunctorComp` and
-`…restrictFunctorCongr`, using `X.homOfLE_ι`), and carry the structure sheaf to the structure
-sheaf (`AlgebraicGeometry.Scheme.Modules.restrictUnitIso`). -/
+/-- The restriction of a trivialization from an open `V` to an open `W ≤ V`. -/
 public def restrictTrivializationOfLE {W V : X.Opens} (hWV : W ≤ V) (M : X.Modules)
     (t : (Scheme.Modules.restrictFunctor V.ι).obj M ≅
       SheafOfModules.unit V.toScheme.ringCatSheaf) :
@@ -164,14 +94,8 @@ public def restrictTrivializationOfLE {W V : X.Opens} (hWV : W ≤ V) (M : X.Mod
     (Scheme.Modules.restrictFunctor (X.homOfLE hWV)).mapIso t ≪≫
     Scheme.Modules.restrictUnitIso (X.homOfLE hWV)
 
-/-- **The restricted trivialization on sections over `T`**: restrict the section from `W.ι ''ᵁ T`
-to `V.ι ''ᵁ (X.homOfLE hWV ''ᵁ T)` — the same open, written the other way — apply the
-trivialization over `V` there, and read the result on `W` through
-`AlgebraicGeometry.Scheme.Hom.appIso`.
-
-The last two factors of `restrictTrivializationOfLE` are already this on sections; the first two
-are presheaf restrictions along an equality of opens, and compose into one because the
-morphisms of opens with given endpoints are a subsingleton. -/
+/-- The restricted trivialization on sections: the trivialization over `V` on the image of an open
+`T` of `W`. -/
 public theorem restrictTrivializationOfLE_hom_app {W V : X.Opens} (hWV : W ≤ V) (M : X.Modules)
     (t : (Scheme.Modules.restrictFunctor V.ι).obj M ≅
       SheafOfModules.unit V.toScheme.ringCatSheaf) (T : W.toScheme.Opens)
@@ -180,7 +104,7 @@ public theorem restrictTrivializationOfLE_hom_app {W V : X.Opens} (hWV : W ≤ V
     (restrictTrivializationOfLE hWV M t).hom.val.app (op T) x =
       ((X.homOfLE hWV).appIso T).hom
         (t.hom.val.app (op (X.homOfLE hWV ''ᵁ T)) (M.val.map (homOfLE hle).op x)) := by
-  refine congrArg (fun z => ((X.homOfLE hWV).appIso T).hom
+  refine congrArg (fun z ↦ ((X.homOfLE hWV).appIso T).hom
       (t.hom.val.app (op (X.homOfLE hWV ''ᵁ T)) z)) ?_
   have hcomp : (X.homOfLE hWV ≫ V.ι) ''ᵁ T = V.ι ''ᵁ (X.homOfLE hWV ''ᵁ T) :=
     Scheme.Hom.comp_image (X.homOfLE hWV) V.ι T
@@ -200,10 +124,8 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X : Scheme.{u}} {F L : X.Modules}
 
-/-- **The trivialized quotient of a trivialization on the open subscheme.** This is
-`DCAG.RelativeProj.trivializedQuotientHom` with the crossing from the restricted site taken
-out: the restriction of `q` to `U`, followed by the trivialization there, transposed across the
-adjunction between restriction and pushforward along `U.ι`. -/
+/-- The morphism `F ⟶ (U.ι)_*𝒪_U` given by `q : F ⟶ L` and a trivialization of `L` on the open
+subscheme `U`. -/
 public def trivializedQuotientHomOf (U : X.Opens) (q : F ⟶ L)
     (t : (Scheme.Modules.restrictFunctor U.ι).obj L ≅
       SheafOfModules.unit U.toScheme.ringCatSheaf) : F ⟶ pushforwardUnit U.ι :=
@@ -211,9 +133,8 @@ public def trivializedQuotientHomOf (U : X.Opens) (q : F ⟶ L)
       (SheafOfModules.unit U.toScheme.ringCatSheaf)
     ((Scheme.Modules.restrictFunctor U.ι).map q ≫ t.hom)
 
-/-- **`κ` on sections over an open `S`**, read in the ring of functions of the open subscheme:
-restrict from `S` to the part of `S` inside `U`, then apply `q` and the trivialization there.
-Every factor of the adjunction's unit is a presheaf restriction map, so this holds by `rfl`. -/
+/-- The value of `trivializedQuotientHomOf U q t` on a section over `S`: its restriction to `S ∩ U`,
+then `q` and the trivialization. -/
 public theorem ofPushforwardUnit_trivializedQuotientHomOf_app (U : X.Opens) (q : F ⟶ L)
     (t : (Scheme.Modules.restrictFunctor U.ι).obj L ≅
       SheafOfModules.unit U.toScheme.ringCatSheaf) (S : X.Opensᵒᵖ) (m : F.val.obj S) :
@@ -223,78 +144,80 @@ public theorem ofPushforwardUnit_trivializedQuotientHomOf_app (U : X.Opens) (q :
           (F.val.map (homOfLE (U.ι.image_preimage_le S.unop)).op m)) :=
   rfl
 
-/-- **The trivialized quotient over `V`, followed by restriction of functions along
-`X.homOfLE hWV`, is the trivialized quotient over `W` of the restricted trivialization.**
+/-- The image in `X` of an open of `W` does not depend on whether it is taken in `W` or in `V`. -/
+private theorem image_homOfLE {W V : X.Opens} (hWV : W ≤ V) (T : W.toScheme.Opens) :
+    V.ι ''ᵁ (X.homOfLE hWV ''ᵁ T) = W.ι ''ᵁ T := by
+  simp [← Scheme.Hom.comp_image]
 
-Checked on sections. Both sides apply `q` and then the trivialization over `V`, the right-hand
-side over the smaller open; the comparison is the naturality of the trivialization for the
-inclusion `X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S) ≤ V.ι ⁻¹ᵁ S`, that of `q` for the corresponding
-inclusion of opens of `X`, and `AlgebraicGeometry.Scheme.Hom.map_appLE` for the structure
-sheaves. -/
+/-- The trace on `W` of an open `S` of `X` lies in its trace on `V`. -/
+private theorem image_homOfLE_preimage_le {W V : X.Opens} (hWV : W ≤ V) (S : X.Opens) :
+    X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S) ≤ V.ι ⁻¹ᵁ S := by
+  rw [← Scheme.Hom.preimage_image_eq V.ι (X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S)), image_homOfLE]
+  exact fun x hx ↦ W.ι.image_preimage_le S hx
+
+/-- Restriction to the trace on `W` commutes with `q`. -/
+private theorem map_app_map_eq {W V : X.Opens} (hWV : W ≤ V) (q : F ⟶ L) (S : X.Opens)
+    (m : F.val.obj (op S)) :
+    (L.val.map (homOfLE (image_homOfLE hWV (W.ι ⁻¹ᵁ S)).le).op)
+        (q.val.app (op (W.ι ''ᵁ W.ι ⁻¹ᵁ S))
+          (F.val.map (homOfLE (W.ι.image_preimage_le S)).op m)) =
+      ((Scheme.Modules.restrictFunctor V.ι).obj L).val.map
+        (homOfLE (image_homOfLE_preimage_le hWV S)).op
+        (q.val.app (op (V.ι ''ᵁ V.ι ⁻¹ᵁ S))
+          (F.val.map (homOfLE (V.ι.image_preimage_le S)).op m)) := by
+  refine Eq.trans (PresheafOfModules.naturality_apply q.val
+    (homOfLE (image_homOfLE hWV (W.ι ⁻¹ᵁ S)).le).op
+    (F.val.map (homOfLE (W.ι.image_preimage_le S)).op m)).symm ?_
+  refine Eq.trans ?_ (PresheafOfModules.naturality_apply q.val
+    (V.ι.opensFunctor.map (homOfLE (image_homOfLE_preimage_le hWV S))).op
+    (F.val.map (homOfLE (V.ι.image_preimage_le S)).op m))
+  refine congrArg (q.val.app (op (V.ι ''ᵁ (X.homOfLE hWV ''ᵁ W.ι ⁻¹ᵁ S)))) ?_
+  exact (PresheafOfModules.map_comp_apply F.val (homOfLE (W.ι.image_preimage_le S)).op
+      (homOfLE (image_homOfLE hWV (W.ι ⁻¹ᵁ S)).le).op m).symm.trans
+    (PresheafOfModules.map_comp_apply F.val (homOfLE (V.ι.image_preimage_le S)).op
+      (V.ι.opensFunctor.map (homOfLE (image_homOfLE_preimage_le hWV S))).op m)
+
+/-- Restriction of functions from the trace on `V` to the trace on `W`, in two steps. -/
+private theorem map_comp_appIso_hom {W V : X.Opens} (hWV : W ≤ V) (S : X.Opens) :
+    V.toScheme.presheaf.map (homOfLE (image_homOfLE_preimage_le hWV S)).op ≫
+      ((X.homOfLE hWV).appIso (W.ι ⁻¹ᵁ S)).hom =
+      resAppLE V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) S := by
+  rw [Scheme.Hom.appIso_hom']
+  exact Scheme.Hom.map_appLE _ _ _
+
+/-- The morphism `F ⟶ (V.ι)_*𝒪_V` given by a trivialization over `V`, followed by restriction of
+functions to `W`, is the morphism given by the restricted trivialization. -/
 public theorem trivializedQuotientHomOf_restrict {W V : X.Opens} (hWV : W ≤ V) (q : F ⟶ L)
     (t : (Scheme.Modules.restrictFunctor V.ι).obj L ≅
       SheafOfModules.unit V.toScheme.ringCatSheaf) :
     trivializedQuotientHomOf V q t ≫
         pushforwardUnitRes V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) =
       trivializedQuotientHomOf W q (restrictTrivializationOfLE hWV L t) := by
-  refine SheafOfModules.hom_ext ?_
-  refine PresheafOfModules.Hom.ext ?_
+  refine SheafOfModules.hom_ext (PresheafOfModules.Hom.ext ?_)
   funext S
   ext m
   refine ofPushforwardUnit_injective W.ι ?_
-  refine Eq.trans (ofPushforwardUnit_pushforwardUnitRes_app V.ι (X.homOfLE hWV)
-      (X.homOfLE_ι hWV) S ((trivializedQuotientHomOf V q t).val.app S m)) ?_
-  refine Eq.trans (congrArg (resAppLE V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) S.unop).hom
-    (ofPushforwardUnit_trivializedQuotientHomOf_app V q t S m)) ?_
-  refine Eq.trans ?_ (ofPushforwardUnit_trivializedQuotientHomOf_app W q
-    (restrictTrivializationOfLE hWV L t) S m).symm
-  have himg : V.ι ''ᵁ (X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S.unop)) = W.ι ''ᵁ (W.ι ⁻¹ᵁ S.unop) := by
-    simp [← Scheme.Hom.comp_image]
-  have hBA : X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S.unop) ≤ V.ι ⁻¹ᵁ S.unop := by
-    rw [← Scheme.Hom.preimage_image_eq V.ι (X.homOfLE hWV ''ᵁ (W.ι ⁻¹ᵁ S.unop)), himg]
-    exact fun x hx => W.ι.image_preimage_le S.unop hx
-  refine Eq.trans ?_ (restrictTrivializationOfLE_hom_app hWV L t (W.ι ⁻¹ᵁ S.unop) _ himg.le).symm
-  have hinner : (L.val.map (homOfLE himg.le).op)
-        ((q.val.app (op (W.ι ''ᵁ W.ι ⁻¹ᵁ S.unop)))
-          ((F.val.map (homOfLE (W.ι.image_preimage_le S.unop)).op) m)) =
-      ((Scheme.Modules.restrictFunctor V.ι).obj L).val.map (homOfLE hBA).op
-        ((q.val.app (op (V.ι ''ᵁ V.ι ⁻¹ᵁ S.unop)))
-          ((F.val.map (homOfLE (V.ι.image_preimage_le S.unop)).op) m)) := by
-    refine Eq.trans (PresheafOfModules.naturality_apply q.val (homOfLE himg.le).op
-      ((F.val.map (homOfLE (W.ι.image_preimage_le S.unop)).op) m)).symm ?_
-    refine Eq.trans ?_ (PresheafOfModules.naturality_apply q.val
-      (V.ι.opensFunctor.map (homOfLE hBA)).op
-      ((F.val.map (homOfLE (V.ι.image_preimage_le S.unop)).op) m))
-    refine congrArg (q.val.app (op (V.ι ''ᵁ (X.homOfLE hWV ''ᵁ W.ι ⁻¹ᵁ S.unop)))) ?_
-    exact (PresheafOfModules.map_comp_apply F.val (homOfLE (W.ι.image_preimage_le S.unop)).op
-        (homOfLE himg.le).op m).symm.trans
-      (PresheafOfModules.map_comp_apply F.val (homOfLE (V.ι.image_preimage_le S.unop)).op
-        (V.ι.opensFunctor.map (homOfLE hBA)).op m)
-  have hmaps : V.toScheme.presheaf.map (homOfLE hBA).op ≫
-      ((X.homOfLE hWV).appIso (W.ι ⁻¹ᵁ S.unop)).hom =
-      resAppLE V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) S.unop := by
-    rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
-    rfl
-  refine Eq.trans ?_ (congrArg (fun z => ((X.homOfLE hWV).appIso (W.ι ⁻¹ᵁ S.unop)).hom
-    (t.hom.val.app (op (X.homOfLE hWV ''ᵁ W.ι ⁻¹ᵁ S.unop)) z)) hinner).symm
-  refine Eq.trans ?_ (congrArg ((X.homOfLE hWV).appIso (W.ι ⁻¹ᵁ S.unop)).hom
-    (PresheafOfModules.naturality_apply t.hom.val (homOfLE hBA).op
-      ((q.val.app (op (V.ι ''ᵁ V.ι ⁻¹ᵁ S.unop)))
-        ((F.val.map (homOfLE (V.ι.image_preimage_le S.unop)).op) m)))).symm
-  exact (congrArg (fun φ : V.toScheme.presheaf.obj (op (V.ι ⁻¹ᵁ S.unop)) ⟶
-      W.toScheme.presheaf.obj (op (W.ι ⁻¹ᵁ S.unop)) =>
-    (ConcreteCategory.hom φ)
-      ((ConcreteCategory.hom (t.hom.val.app (op (V.ι ⁻¹ᵁ S.unop))))
-        ((ConcreteCategory.hom (q.val.app (op (V.ι ''ᵁ V.ι ⁻¹ᵁ S.unop))))
-          ((ConcreteCategory.hom (F.val.map (homOfLE (V.ι.image_preimage_le S.unop)).op))
-            m)))) hmaps).symm
+  let y := q.val.app (op (V.ι ''ᵁ V.ι ⁻¹ᵁ S.unop))
+    (F.val.map (homOfLE (V.ι.image_preimage_le S.unop)).op m)
+  have hr := (restrictTrivializationOfLE_hom_app hWV L t (W.ι ⁻¹ᵁ S.unop) _
+    (image_homOfLE hWV _).le).trans (congrArg (fun z ↦ ((X.homOfLE hWV).appIso _).hom
+      (t.hom.val.app (op (X.homOfLE hWV ''ᵁ W.ι ⁻¹ᵁ S.unop)) z))
+      (map_app_map_eq hWV q S.unop m))
+  have hn := congrArg ((X.homOfLE hWV).appIso (W.ι ⁻¹ᵁ S.unop)).hom
+    (PresheafOfModules.naturality_apply t.hom.val
+      (homOfLE (image_homOfLE_preimage_le hWV S.unop)).op y)
+  have hf := congrArg (fun φ : V.toScheme.presheaf.obj (op (V.ι ⁻¹ᵁ S.unop)) ⟶
+      W.toScheme.presheaf.obj (op (W.ι ⁻¹ᵁ S.unop)) ↦
+    φ (t.hom.val.app (op (V.ι ⁻¹ᵁ S.unop)) y)) (map_comp_appIso_hom hWV S.unop)
+  refine (ofPushforwardUnit_pushforwardUnitRes_app V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) S
+    ((trivializedQuotientHomOf V q t).val.app S m)).trans ?_
+  refine (congrArg (resAppLE V.ι (X.homOfLE hWV) (X.homOfLE_ι hWV) S.unop).hom
+    (ofPushforwardUnit_trivializedQuotientHomOf_app V q t S m)).trans ?_
+  exact hf.symm.trans (hn.symm.trans (hr.symm.trans
+    (ofPushforwardUnit_trivializedQuotientHomOf_app W q _ S m).symm))
 
-/-- **`hκ`**: there is a trivialization of `𝓛` over `W` whose trivialized quotient is the one
-over `V` followed by restriction of functions. It is the restriction of the given trivialization,
-read back on the restricted site through the surjectivity of the crossing.
-
-This is the hypothesis of
-`DCAG.RelativeProj.homOfLE_comp_localSection_of_trivializedQuotientHom_res`. -/
+/-- The morphism given by a trivialization over `V`, followed by restriction of functions to `W`, is
+the one given by some trivialization over `W`. -/
 public theorem exists_trivializedQuotientHom_res {W V : X.Opens} (hWV : W ≤ V) (q : F ⟶ L)
     (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V)) :
     ∃ e'' : L.over W ≅ SheafOfModules.unit (X.ringCatSheaf.over W),
@@ -307,12 +230,8 @@ public theorem exists_trivializedQuotientHom_res {W V : X.Opens} (hWV : W ≤ V)
     (restrictIsoUnitOfOverIsoUnit V L e)) ?_⟩
   exact congrArg (trivializedQuotientHomOf W q) he''.symm
 
-/-- **The local section of `π : 𝐏(ℰ) ⟶ X` over `V`, restricted to an affine open `W ⊆ V`, is the
-local section over `W`.** No hypothesis beyond affineness of the two opens and surjectivity of
-`q` on their sections: the trivializations over `V` and over `W` are arbitrary, the one over `W`
-being absorbed by `DCAG.RelativeProj.localSection_congr`.
-
-This is the agreement on overlaps that a gluing argument consumes. -/
+/-- The local section of `𝐏(F) ⟶ X` over an affine open `V` restricts to the local section over an
+affine open `W ≤ V`, for all trivializations of `L`. -/
 public theorem homOfLE_comp_localSection_eq {W V : X.Opens} [F.IsQuasicoherent] (q : F ⟶ L)
     (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
     (e' : L.over W ≅ SheafOfModules.unit (X.ringCatSheaf.over W)) (hWV : W ≤ V)

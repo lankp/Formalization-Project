@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentFromSpaceBaseMemberModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMemberSheafCondition
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMemberSite
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMorphismHomDescent
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpaceBaseLegSect
 
@@ -286,8 +287,6 @@ private theorem legSect_comp_left_val_map {P Q : AlgebraicSpaces B S hS} (q₀ :
     (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) {a' : P ⟶ G.objects}
     (ha' : IsEtale B S hS a'.hom) (ha'b : a' ≫ φ = (q₀ ≫ b) ≫ φ) (e : a' = q₀ ≫ a)
     (hqa : IsEtale B S hS (q₀ ≫ a).hom) (hqb : IsEtale B S hS (q₀ ≫ b).hom)
-    (hca : QuasiCoherentDescent.EtaleRestrictionComp B S hS q₀ a hq ha hqa)
-    (hcb : QuasiCoherentDescent.EtaleRestrictionComp B S hS q₀ b hq hb hqb)
     (Y : SmallEtale B S hS P.1) {D : SmallEtale B S hS G.objects.1}
     (c₁ : (smallEtalePostcomp B S hS a' ha').obj Y ⟶ D)
     (c₂ : (smallEtalePostcomp B S hS a ha).obj
@@ -298,7 +297,7 @@ private theorem legSect_comp_left_val_map {P Q : AlgebraicSpaces B S hS} (q₀ :
         (Z.F.obj.val.map c₂.op m) := by
   subst e
   obtain rfl : c₁ = c₂ := ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ hc)
-  exact legSect_comp_left B S hS G φ hpb Z q₀ hq a b ha hb hab hqa hqb ha'b hca hcb Y _
+  exact legSect_comp_left B S hS G φ hpb Z q₀ hq a b ha hb hab hqa hqb ha'b Y _
 
 /-! ### The restriction map at a morphism whose two legs agree -/
 
@@ -361,8 +360,6 @@ private theorem legSect_memberTestMap {p q r : SingleSite B S hS φ hφet} (k : 
   have hq := isEtale_memberTestMap B S hS G φ hφet k
   have hal := isEtale_chartLegSnd B S hS φ hφet l.hom
   have hbw := isEtale_chartLegFst B S hS q.2
-  have hrepq := relativelyRepresentable_of_isAlgebraicSpace B S hS
-    (isAlgebraicSpace_yoneda B S hS q.2.1.left) (memberTestMap B S hS G φ hφet k).hom
   refine ((legSect_comp_left_val_map B S hS G φ hpb Z (memberTestMap B S hS G φ hφet k) hq
         (chartLegSnd B S hS φ hφet l.hom) (chartLegFst B S hS q.2) hal hbw
         (chartLeg_condition B S hS φ hφet l.hom).symm
@@ -371,16 +368,6 @@ private theorem legSect_memberTestMap {p q r : SingleSite B S hS φ hφet} (k : 
           (chartLeg_condition B S hS φ hφet k.hom))
         (memberTestMap_comp_chartLegSnd B S hS G φ hφet k l).symm
         (isEtale_comp B S hS hq hal) (isEtale_comp B S hS hq hbw)
-        (etaleRestrictionComp_of_representable B S hS (memberTestMap B S hS G φ hφet k)
-          (chartLegSnd B S hS φ hφet l.hom) hq hal (isEtale_comp B S hS hq hal) hrepq
-          (relativelyRepresentable_legToY B S hS q.2 (chartLegSnd B S hS φ hφet l.hom))
-          (relativelyRepresentable_legToY B S hS p.2
-            (memberTestMap B S hS G φ hφet k ≫ chartLegSnd B S hS φ hφet l.hom)))
-        (etaleRestrictionComp_of_representable B S hS (memberTestMap B S hS G φ hφet k)
-          (chartLegFst B S hS q.2) hq hbw (isEtale_comp B S hS hq hbw) hrepq
-          (relativelyRepresentable_legToY B S hS q.2 (chartLegFst B S hS q.2))
-          (relativelyRepresentable_legToY B S hS p.2
-            (memberTestMap B S hS G φ hφet k ≫ chartLegFst B S hS q.2)))
         (chartTestUnit B S hS p.2) (chartUnitSnd B S hS φ hφet (k ≫ l).hom)
         ((smallEtalePostcomp B S hS (chartLegSnd B S hS φ hφet l.hom) hal).map
             (memberTestChart B S hS G φ hφet k) ≫ chartUnitSnd B S hS φ hφet l.hom)

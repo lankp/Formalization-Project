@@ -124,6 +124,15 @@ def localToGlobalEdge (n : ℤ) :
   (homologyRightDerivedGlobalSectionsEdge X T.RΓ T.α T.isRightDerived n).app
     (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)
 
+/-- `localToGlobalEdge` is the component at $R\mathcal{H}om(E, F)$ of the edge morphism of
+[Stacks, Tag 0BKZ]. -/
+theorem localToGlobalEdge_eq (n : ℤ) :
+    let T := (hypercohomologySpectralSequence X.toRingedSpace
+      (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).truncation
+    localToGlobalEdge E F n =
+      (homologyRightDerivedGlobalSectionsEdge X T.RΓ T.α T.isRightDerived n).app
+        (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F) := rfl
+
 section Abutment
 
 attribute [local instance] CanonicalTruncationSpectralSequence.isRightDerived

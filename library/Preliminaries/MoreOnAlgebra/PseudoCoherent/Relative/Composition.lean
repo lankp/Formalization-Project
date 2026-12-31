@@ -2,19 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Composition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.MvPolynomial
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.FiniteFree
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Presentation
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
 # Relative pseudo-coherence along a composition of finite-type algebra maps
@@ -28,25 +21,12 @@ is taken, provided each step is relatively pseudo-coherent.
 
 * `PseudoCoherence.relativelyPseudoCoherent_iff_of_comp` (Stacks 067D).
 
-## Implementation notes
-
-Both sides are read off a single polynomial presentation, which tag 065H licenses. Presentations
-of `A` over `R` and of `B` over `A` are combined into one presentation of `B` over `R` by
-adjoining variables, and the two restrictions are compared through tag 064Z. The hypothesis that
-064Z needs — that the intermediate polynomial algebra is pseudo-coherent as a module over the
-smaller one — comes from flat base change along `P → MvPolynomial (Fin q) P`, which is tag 066C,
-applied to `A` viewed as a relatively pseudo-coherent `P`-module.
-
-Tags 064U, 064Z and 066C belong to Chapter 15 section 65 and are proved in
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/{Basic,ChangeOfRings}.lean`; this module cites
-them rather
-than carrying a second copy. Tags 065H and 065I are proved in this directory, in
-`Relative/Presentation.lean` and `Relative/Defs.lean`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.6 (067D)](https://stacks.math.columbia.edu/tag/067D)
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open DCAG.PseudoCoherence
@@ -56,12 +36,6 @@ namespace PseudoCoherence
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-
-private lemma isPseudoCoherentFrom_iff_of_iso
-    {S : Type*} [Ring S] {X Y : DerivedCategory (ModuleCat.{u} S)} {m : ℤ} (e : X ≅ Y) :
-    IsPseudoCoherentFrom X m ↔ IsPseudoCoherentFrom Y m :=
-  ⟨fun h ↦ isPseudoCoherentFrom_of_iso h e,
-    fun h ↦ isPseudoCoherentFrom_of_iso h e.symm⟩
 
 private lemma isModulePseudoCoherent_restrictScalars_ringEquiv
     {R : Type u} {S : Type u} [Ring R] [Ring S] (e : R ≃+* S) :
@@ -73,7 +47,6 @@ private lemma isModulePseudoCoherent_restrictScalars_ringEquiv
   have := Module.Free.of_equiv e'
   exact DCAG.PseudoCoherence.isModulePseudoCoherent_of_finite_free _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- For an `R`-algebra `S` and an `R`-module `M`, the extension of scalars of `M` along
 `algebraMap R S` is isomorphic, as an `S`-module, to the tensor product `S ⊗[R] M`. -/
 noncomputable def extendScalarsAlgebraMapObjIso
@@ -95,12 +68,14 @@ noncomputable def extendScalarsAlgebraMapObjIso
           e' (s • z) = s • e' z
         intro s z
         induction z using TensorProduct.inductionOn with
-        | tmul t m =>
-            change e' ((s • t) ⊗ₜ[R] m) = _
-            simp [e', e, TensorProduct.smul_tmul']
-        | add z z' hz hz' => simp only [smul_add, map_add, hz, hz'] }
+        | tmul t m => rfl
+        | add z z' hz hz' =>
+          exact (congrArg e' (smul_add s z z')).trans <| (map_add e' _ _).trans <|
+            (congrArg₂ (· + ·) hz hz').trans <| (smul_add s _ _).symm.trans
+              (congrArg (s • ·) (map_add e' z z').symm) }
   exact l.toModuleIso
 
+/-- The base change `P[σ] ⊗[P] A` is `A[σ]`, linear over `P[σ]`. -/
 private noncomputable def mvPolynomialTensorProductLinearEquiv
     {P : Type u} {A : Type u} [CommRing P] [CommRing A] [Algebra P A]
     (σ : Type*) : letI := (MvPolynomial.map (σ := σ) (algebraMap P A)).toAlgebra
@@ -125,6 +100,8 @@ private noncomputable def mvPolynomialTensorProductLinearEquiv
           _ = p • (e a + e b) := (smul_add p (e a) (e b)).symm
           _ = p • e (a + b) := by rw [map_add] }
 
+/-- Restriction of scalars of a complex along `g` and then `f` is restriction along the composite,
+in the derived category. -/
 private noncomputable def restrictScalarsCompIso
     {P : Type u} {S : Type u} {T : Type u}
     [Ring P] [Ring S] [Ring T]
@@ -152,10 +129,10 @@ private lemma isRelativelyPseudoCoherentFrom_iff_polynomialPresentation
     IsPseudoCoherentFrom
     ((ModuleCat.restrictScalars f.toRingHom).mapDerivedCategory.obj
       (DerivedCategory.Q.obj K)) m) ↔ _
-  exact ⟨fun h ↦ isPseudoCoherentFrom_of_iso (h n f hf) (F.mapDerivedCategoryFactors.app K),
+  exact ⟨fun h ↦ IsPseudoCoherentFrom.of_iso (h n f hf) (F.mapDerivedCategoryFactors.app K),
     fun h ↦ (isPseudoCoherentFrom_polynomialPresentation_independent
       (DerivedCategory.Q.obj K) m).1.mp ⟨n, f, hf,
-        isPseudoCoherentFrom_of_iso h (F.mapDerivedCategoryFactors.app K).symm⟩⟩
+        IsPseudoCoherentFrom.of_iso h (F.mapDerivedCategoryFactors.app K).symm⟩⟩
 
 /-- If `A` is pseudo-coherent as a `P`-module via `φ`, then `MvPolynomial (Fin q) A` is
 pseudo-coherent as a module over `MvPolynomial (Fin q) P` via `MvPolynomial.map φ`. -/
@@ -181,6 +158,66 @@ private lemma isModulePseudoCoherent_mvPolynomial_map {P A : Type u} [CommRing P
       ((ModuleCat.restrictScalars φ).obj (ModuleCat.of A A)) ≪≫
       ((mvPolynomialTensorProductLinearEquiv (P := P) (A := A) (Fin q)).trans eLift).toModuleIso))
 
+/-- The base change of the coefficients is pseudo-coherent over the polynomial ring. -/
+private theorem isModulePseudoCoherent_restrictScalars_of_surjective {R A : Type u} [CommRing R]
+    [CommRing A] [Algebra R A] [Algebra.FiniteType R A]
+    (hA : IsModuleRelativelyPseudoCoherent (R := R) (A := A) A) {n : ℕ}
+    {α : MvPolynomial (Fin n) R →ₐ[R] A}
+    (hα : Function.Surjective (⇑α : MvPolynomial (Fin n) R → A)) (q : ℕ) :
+    IsModulePseudoCoherent (R := (MvPolynomial (Fin q) (MvPolynomial (Fin n) R)))
+      ((ModuleCat.restrictScalars (MvPolynomial.map α.toRingHom)).obj
+      (ModuleCat.of (MvPolynomial (Fin q) A) (MvPolynomial (Fin q) A))) :=
+  let P : Type (max u 0) := MvPolynomial (Fin n) R
+  isModulePseudoCoherent_mvPolynomial_map α.toRingHom q <|
+    (pseudoCoherent_iff_all ((DerivedCategory.singleFunctor (ModuleCat.{u} P) 0).obj
+      ((ModuleCat.restrictScalars α.toRingHom).obj (ModuleCat.of A A)))).mpr fun d ↦
+    IsPseudoCoherentFrom.of_iso (hA d n α hα)
+      (((ModuleCat.restrictScalars α.toRingHom).mapDerivedCategorySingleFunctor 0).app _)
+
+/-- For presentations of `A` over `R` and of `B` over `A` by polynomial rings, relative
+pseudo-coherence over `A` and over `R` agree. -/
+private lemma relativelyPseudoCoherentFrom_iff_of_presentations
+    {R : Type u} {A : Type u} {B : Type u}
+    [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
+    [Algebra.FiniteType R A] [Algebra.FiniteType A B] [Algebra.FiniteType R B]
+    (hA : IsModuleRelativelyPseudoCoherent (R := R) (A := A) A)
+    (K : CochainComplex (ModuleCat.{u} B) ℤ) (d : ℤ) {n q : ℕ}
+    (α : MvPolynomial (Fin n) R →ₐ[R] A) (hα : Function.Surjective α)
+    (β : MvPolynomial (Fin q) A →ₐ[A] B) (hβ : Function.Surjective β) :
+    IsRelativelyPseudoCoherentFrom (R := A) (DerivedCategory.Q.obj K) d ↔
+      IsRelativelyPseudoCoherentFrom (R := R) (DerivedCategory.Q.obj K) d := by
+  let P := MvPolynomial (Fin n) R
+  let S := MvPolynomial (Fin q) P
+  let T := MvPolynomial (Fin q) A
+  let f : S →+* T := MvPolynomial.map α.toRingHom
+  let δ : S →ₐ[R] B := (β.restrictScalars R).comp (MvPolynomial.mapAlgHom α)
+  have hf : Function.Surjective f := MvPolynomial.map_surjective α.toRingHom hα
+  have hδ : Function.Surjective δ := hβ.comp hf
+  let e : MvPolynomial (Fin (q + n)) R ≃ₐ[R] S :=
+    (MvPolynomial.renameEquiv R (finSumFinEquiv (m := q) (n := n)).symm).trans
+      (MvPolynomial.sumAlgEquiv R (Fin q) (Fin n))
+  let γ : MvPolynomial (Fin (q + n)) R →ₐ[R] B := δ.comp e.toAlgHom
+  have hγ : Function.Surjective γ := hδ.comp e.surjective
+  rw [isRelativelyPseudoCoherentFrom_iff_polynomialPresentation K d q β hβ,
+    isRelativelyPseudoCoherentFrom_iff_polynomialPresentation K d (q + n) γ hγ]
+  let L := ((ModuleCat.restrictScalars β.toRingHom).mapHomologicalComplex
+    (ComplexShape.up ℤ)).obj K
+  let M := ((ModuleCat.restrictScalars δ.toRingHom).mapHomologicalComplex
+    (ComplexShape.up ℤ)).obj K
+  exact
+    (pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars.{_, _, u} f
+    (isModulePseudoCoherent_restrictScalars_of_surjective hA hα q) L d).1.trans <|
+    (isPseudoCoherentFrom_iso_iff
+      (restrictScalarsCompIso f β.toRingHom δ.toRingHom rfl K) d).trans <|
+    (pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars.{_, _, u}
+      e.toRingEquiv.toRingHom
+      (isModulePseudoCoherent_restrictScalars_ringEquiv e.toRingEquiv) M d).1.trans <|
+    isPseudoCoherentFrom_iso_iff
+      (restrictScalarsCompIso e.toRingEquiv.toRingHom δ.toRingHom γ.toRingHom rfl K) d
+
+/-- Relative pseudo-coherence of a complex over `A` and over `R` agree if `A` is pseudo-coherent
+relative to `R`. -/
 private lemma relativelyPseudoCoherent_iff_of_comp_complex
     {R : Type u} {A : Type u} {B : Type u}
     [CommRing R] [CommRing A] [CommRing B]
@@ -200,43 +237,7 @@ private lemma relativelyPseudoCoherent_iff_of_comp_complex
     (Algebra.FiniteType.iff_quotient_mvPolynomial'' (R := R) (S := A)).mp inferInstance
   obtain ⟨q, β, hβ⟩ :=
     (Algebra.FiniteType.iff_quotient_mvPolynomial'' (R := A) (S := B)).mp inferInstance
-  let P := MvPolynomial (Fin n) R
-  let S := MvPolynomial (Fin q) P
-  let T := MvPolynomial (Fin q) A
-  let f : S →+* T := MvPolynomial.map α.toRingHom
-  let δ : S →ₐ[R] B := (β.restrictScalars R).comp (MvPolynomial.mapAlgHom α)
-  have hf : Function.Surjective f := MvPolynomial.map_surjective α.toRingHom hα
-  have hδ : Function.Surjective δ := hβ.comp hf
-  let e : MvPolynomial (Fin (q + n)) R ≃ₐ[R] S :=
-    (MvPolynomial.renameEquiv R (finSumFinEquiv (m := q) (n := n)).symm).trans
-      (MvPolynomial.sumAlgEquiv R (Fin q) (Fin n))
-  let γ : MvPolynomial (Fin (q + n)) R →ₐ[R] B := δ.comp e.toAlgHom
-  have hγ : Function.Surjective γ := hδ.comp e.surjective
-  have hT : IsModulePseudoCoherent (R := S)
-      ((ModuleCat.restrictScalars f).obj (ModuleCat.of T T)) :=
-    isModulePseudoCoherent_mvPolynomial_map α.toRingHom q <|
-      (pseudoCoherent_iff_all ((DerivedCategory.singleFunctor (ModuleCat.{u} P) 0).obj
-        ((ModuleCat.restrictScalars α.toRingHom).obj (ModuleCat.of A A)))).mpr fun d ↦
-      isPseudoCoherentFrom_of_iso (hA d n α hα)
-        (((ModuleCat.restrictScalars α.toRingHom).mapDerivedCategorySingleFunctor 0).app _)
-  have main : ∀ d : ℤ,
-      IsRelativelyPseudoCoherentFrom (R := A) (DerivedCategory.Q.obj K) d ↔
-        IsRelativelyPseudoCoherentFrom (R := R) (DerivedCategory.Q.obj K) d := by
-    intro d
-    rw [isRelativelyPseudoCoherentFrom_iff_polynomialPresentation K d q β hβ,
-      isRelativelyPseudoCoherentFrom_iff_polynomialPresentation K d (q + n) γ hγ]
-    let L := ((ModuleCat.restrictScalars β.toRingHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj K
-    let M := ((ModuleCat.restrictScalars δ.toRingHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj K
-    exact (pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars.{_, _, u} f hT L d).1.trans <|
-      (isPseudoCoherentFrom_iff_of_iso
-        (restrictScalarsCompIso f β.toRingHom δ.toRingHom rfl K)).trans <|
-      (pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars.{_, _, u}
-        e.toRingEquiv.toRingHom
-        (isModulePseudoCoherent_restrictScalars_ringEquiv e.toRingEquiv) M d).1.trans <|
-      isPseudoCoherentFrom_iff_of_iso
-        (restrictScalarsCompIso e.toRingEquiv.toRingHom δ.toRingHom γ.toRingHom rfl K)
+  have main d := relativelyPseudoCoherentFrom_iff_of_presentations hA K d α hα β hβ
   exact ⟨main m, forall_congr' main⟩
 
 private lemma isRelativelyPseudoCoherentFrom_iff_of_iso
@@ -245,18 +246,13 @@ private lemma isRelativelyPseudoCoherentFrom_iff_of_iso
     (e : K ≅ L) (m : ℤ) :
     IsRelativelyPseudoCoherentFrom (R := R) K m ↔
       IsRelativelyPseudoCoherentFrom (R := R) L m := by
-  constructor <;> intro h n f hf
-  · exact (isPseudoCoherentFrom_iff_of_iso
-      ((ModuleCat.restrictScalars.{u} f.toRingHom).mapDerivedCategory.mapIso e)).mp
-        (h n f hf)
-  · exact (isPseudoCoherentFrom_iff_of_iso
-      ((ModuleCat.restrictScalars.{u} f.toRingHom).mapDerivedCategory.mapIso e)).mpr
-        (h n f hf)
+  exact ⟨.of_iso e m, .of_iso e.symm m⟩
 
-/-- **Stacks 067D.** Relative pseudo-coherence is invariant under composition with a relatively
-pseudo-coherent finite-type algebra, for every object of the derived category. -/
-@[stacks 067D, sga "6 I 2.14" "(ii), affine case"]
-public theorem relativelyPseudoCoherent_iff_of_comp
+/-- Stacks 067D. Relative pseudo-coherence is invariant under composition with a relatively
+pseudo-coherent finite-type algebra, for every object of the derived category. See also
+[SGA, 6 I 2.14]. -/
+@[stacks 067D]
+theorem relativelyPseudoCoherent_iff_of_comp
     {R : Type u} {A : Type u} {B : Type u}
     [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]

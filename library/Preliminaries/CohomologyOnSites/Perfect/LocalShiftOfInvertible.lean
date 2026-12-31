@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LocalShiftOfInvertible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -229,7 +229,7 @@ theorem exists_covering_restrictDer_iso_shift_of_biduality (hX : IsLocallyRinged
       (SheafOfModules.unit _)
   let eS : (DerivedCategory.singleFunctor _ n).obj (SheafOfModules.unit _) ≅ O₀⟦-n⟧ :=
     (((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by omega)).app _).symm
-  refine ⟨-(-n), ⟨(restrictDer X W).mapIso e ≪≫ (derivedHomRestriction X W).iso R K ≪≫
+  refine ⟨-(-n), ⟨(restrictDer X W).mapIso e ≪≫ derivedHomRestrictionIso X W R K ≪≫
     ((derivedSheafHomBifunctor (X.over W)).mapIso (eR ≪≫ eS).symm.op).app _ ≪≫
     derivedSheafHomSourceShiftIso (X.over W) O₀ _ (-n) ≪≫
     (shiftFunctor _ (-(-n))).mapIso (derivedStructureSheafHomIso (X.over W) _)⟩⟩

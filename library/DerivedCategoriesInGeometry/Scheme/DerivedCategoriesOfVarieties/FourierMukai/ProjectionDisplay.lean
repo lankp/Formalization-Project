@@ -1,77 +1,42 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/ProjectionDisplay.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.LocalApproximation
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.LeftTensorNotation
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaLocalStrictlyPerfect
 
 /-!
-# The projection-formula step of the display of Tag 0G0E
+# The projection formula for a Fourier-Mukai functor
 
-The proof of [Stacks, Tag 0G0E] runs steps 1, 2 and 3 on one computation, the *display*
+Let `K` be a kernel on `X ×_S Y`, `ℰ` a module on `X` and `𝒢` a module on `Y` that is perfect in
+degree zero. Then `Φ_K(ℰ) ⊗^𝐋 𝒢 ≅ R pr_{2,*}((L pr_1^*ℰ ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢)`, a step in the proof
+of [Stacks, Tag 0G0E].
 
-`H^i(X × X, K ⊗^𝐋 (ℰ ⊠ 𝒢)) = H^i(X, Φ_K(ℰ) ⊗^𝐋 𝒢)`.
+## Main definitions
 
-Its middle equality is the derived projection formula for the second projection against a finite
-locally free module on the base, and that is what this file assembles:
+* `AlgebraicGeometry.pushforwardSndTensorSingleIsoOfIsPerfect`:
+  `R pr_{2,*}E ⊗^𝐋 𝒢 ≅ R pr_{2,*}(E ⊗^𝐋 L pr_2^*𝒢)`.
+* `AlgebraicGeometry.fourierMukaiTensorSingleIsoOfIsPerfect`: the isomorphism for `Φ_K(ℰ)`.
 
-`Φ_K(ℰ) ⊗^𝐋_{𝒪_Y} 𝒢 ≅ R pr_{2,*}((L pr_1^*ℰ ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢)`.
+## Main results
 
-Nothing here is specific to Tag 0G0E: the statement holds for an arbitrary kernel `K` on
-`X ×_S Y`, an arbitrary object in place of `L pr_1^*ℰ ⊗^𝐋 K`, and any finite locally free `𝒢` on
-`Y`, over an arbitrary base `S`.
-
-## Implementation notes
-
-*Two spellings of finite local freeness.*  The hypothesis is stated at
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree`, which is the spelling [Stacks, Tag 0FZ0]
-produces and the one the statements of
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/IdentityFourierMukaiKernel.lean` are
-written with, while
-`AlgebraicGeometry.isPerfect_singleFunctor_of_isFiniteLocallyFree` wants
-`DCAG.FiniteLocallyFree.IsFiniteLocallyFree`.  The two are equivalent by
-`DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry`, and that is the only place
-they meet below.
-
-*Why this is unconditional.*  [Stacks, Tag 0B54] is available in this library as
-`DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isPerfect`, for an
-arbitrary morphism of ringed spaces and an arbitrary complex on the source, asking only that the
-complex on the *target* be perfect.  A finite locally free module in degree zero is perfect, by
-`AlgebraicGeometry.isPerfect_singleFunctor_of_isFiniteLocallyFree`, so no hypothesis on the
-projection is needed — in particular it does not have to be a closed embedding, which it is not.
-In particular the derived projection formula is not restricted to a closed embedding or to a
-*strictly* perfect complex.
-
-*Where `Φ_K` enters, and why it is free.*  `AlgebraicGeometry.fourierMukai` is by definition
-`L pr_1^* ⋙ (- ⊗^𝐋 K) ⋙ R pr_{2,*}`, so `Φ_K(ℰ)` *is* `R pr_{2,*}(L pr_1^*ℰ ⊗^𝐋 K)` on the nose
-(`AlgebraicGeometry.fourierMukai_obj`, a `rfl`).  `fourierMukaiTensorSingleIso` is therefore
-`pushforwardSndTensorSingleIso` at that object and nothing more; it is stated separately because
-the display is where it is used and `Φ_K` is how the display is written.
-
-*The model of the derived categories.*  `HasDerivedCategory.standard` is activated as a local
-instance, as in `FourierMukai/Basic.lean` and `FourierMukai/Composition.lean`: `dpull`, `dpush`,
-`dtenLeft`, `dtenR`, `dprojectionFormulaRight` and `fourierMukai` are all available at that model,
-and so is [Stacks, Tag 0B54].  The other step of the display,
-`K ⊗^𝐋 (ℰ ⊠ 𝒢) ≅ (L pr_1^*ℰ ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢`, is not assembled here only because it needs
-the box comparison and hence a field as the base; it is
-`AlgebraicGeometry.kernelTensorBoxSingleIso` of `FourierMukai/BoxDisplay.lean`, and the two
-compose there into `AlgebraicGeometry.fourierMukaiDisplayIso`.  The box comparison
-`AlgebraicGeometry.derivedExternalTensorSingleIso` takes its models as binders, so it is read at
-this model with no transport; `HasDerivedCategory` carries the localized category as data, so a
-free binder is the only crossing there is.
+* `AlgebraicGeometry.isPerfect_single_of_isFiniteLocallyFree`: a finite locally free module is
+  perfect in degree zero.
 
 ## References
 
-* [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
 * [Stacks Project, Tag 0B54](https://stacks.math.columbia.edu/tag/0B54)
-* [Stacks Project, Tag 0FYQ](https://stacks.math.columbia.edu/tag/0FYQ)
+* [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
 -/
 
 @[expose] public noncomputable section
@@ -88,13 +53,8 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
 
-/-- **[Stacks, Tag 0B54] at the second projection against a finite locally free module.**  The
-projection-formula transformation of [Stacks, Tag 0B53]
-
-`R pr_{2,*}E ⊗^𝐋_{𝒪_Y} - ⟶ L pr_2^* ⋙ (E ⊗^𝐋 -) ⋙ R pr_{2,*}`
-
-is invertible at `𝒢[0]` for every finite locally free `𝒢`, because such a module in degree zero
-is a perfect object and [Stacks, Tag 0B54] needs nothing else. -/
+/-- The map `R pr_{2,*}E ⊗^𝐋 𝒢[0] ⟶ R pr_{2,*}(E ⊗^𝐋 L pr_2^*𝒢[0])` of the projection formula is an
+isomorphism if `𝒢[0]` is perfect [Stacks, Tag 0B54]. -/
 theorem isIso_dprojectionRight_snd_single_of_isPerfect
     (E : DerivedCategory (Limits.pullback f g).Modules) (G : Y.Modules)
     (hG : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
@@ -104,7 +64,7 @@ theorem isIso_dprojectionRight_snd_single_of_isPerfect
   DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isPerfect
     (Limits.pullback.snd f g).toLRSHom.toShHom E _ hG
 
-/-- **`R pr_{2,*}E ⊗^𝐋 𝒢 ≅ R pr_{2,*}(E ⊗^𝐋 L pr_2^*𝒢)`** for a `𝒢` perfect in degree zero. -/
+/-- `R pr_{2,*}E ⊗^𝐋 𝒢[0] ≅ R pr_{2,*}(E ⊗^𝐋 L pr_2^*𝒢[0])` if `𝒢[0]` is perfect. -/
 def pushforwardSndTensorSingleIsoOfIsPerfect
     (E : DerivedCategory (Limits.pullback f g).Modules) (G : Y.Modules)
     (hG : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
@@ -119,11 +79,8 @@ def pushforwardSndTensorSingleIsoOfIsPerfect
   asIso ((dprojectionFormulaRight (Limits.pullback.snd f g) E).app
     ((DerivedCategory.singleFunctor Y.Modules 0).obj G))
 
-/-- **The projection-formula step of the display of [Stacks, Tag 0G0E], for a `𝒢` perfect in
-degree zero.**  This is the generality the projection formula of [Stacks, Tag 0B54] actually
-holds in; `AlgebraicGeometry.fourierMukaiTensorSingleIso` is its finite locally free case, and
-step 2 of the source's proof is where the wider generality is needed, the modules of
-zero-dimensional support it runs on being perfect on a regular scheme but not locally free. -/
+/-- `Φ_K(ℰ[0]) ⊗^𝐋 𝒢[0] ≅ R pr_{2,*}((L pr_1^*ℰ[0] ⊗^𝐋 K) ⊗^𝐋 L pr_2^*𝒢[0])` if `𝒢[0]` is perfect.
+On a regular scheme this applies to modules with zero-dimensional support [Stacks, Tag 0G0E]. -/
 def fourierMukaiTensorSingleIsoOfIsPerfect (K : DerivedCategory (Limits.pullback f g).Modules)
     (E : X.Modules) (G : Y.Modules)
     (hG : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
@@ -143,9 +100,8 @@ def fourierMukaiTensorSingleIsoOfIsPerfect (K : DerivedCategory (Limits.pullback
       ((dpull (Limits.pullback.fst f g)).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj E))) G hG
 
-/-- A finite locally free module in degree zero is perfect, which is all
-`AlgebraicGeometry.isIso_dprojectionRight_snd_single_of_isPerfect` asks of it. -/
-theorem isPerfect_single_of_isFiniteLocallyFree' (G : Y.Modules)
+/-- A finite locally free module in degree zero is perfect. -/
+theorem isPerfect_single_of_isFiniteLocallyFree (G : Y.Modules)
     (hG : SheafOfModules.IsFiniteLocallyFree.{u, u, u} (R := Y.ringCatSheaf) G) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect (X := Y.toRingedSpace)
       ((DerivedCategory.singleFunctor Y.Modules 0).obj G) :=
@@ -153,5 +109,3 @@ theorem isPerfect_single_of_isFiniteLocallyFree' (G : Y.Modules)
     ((DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry G).2 hG)
 
 end AlgebraicGeometry
-
-end

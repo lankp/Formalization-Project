@@ -2,50 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/RestrictScalarsCoextension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pushforward
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.CategoryTheory.Sites.SheafHom
 
 /-!
-# Restriction of scalars and coextension of scalars for presheaves of modules
+# Coextension of scalars for presheaves of modules
 
-Let `C` be a category and let `φ : O ⟶ O'` be a morphism of presheaves of (not necessarily
-commutative) rings on `C`. Restriction of scalars along `φ` sends a presheaf of
-`O'`-modules `G` to the presheaf of `O`-modules `G_O` on which `O(U)` acts through
-`φ_U : O(U) ⟶ O'(U)`; it is Mathlib's `PresheafOfModules.restrictScalars φ`.
-
-This file constructs the right adjoint, coextension of scalars. For a presheaf of
-`O`-modules `F` the internal hom `SheafHom_O(O', F)` is the presheaf whose sections over `U`
-are the `O|_U`-linear maps `O'|_U ⟶ F|_U` on the localization `C/U = Over U`, with
-restriction maps induced by `Over.map`, and with the `O'(U)`-action given by precomposition
-with right multiplication: `(a' • ψ)(b') = ψ(b' * a')`. This uses the `(O, O')`-bimodule
-structure of `O'`, exactly as in the ring-theoretic case
-(`ModuleCat.restrictCoextendScalarsAdj`).
+Let `φ : O ⟶ O'` be a morphism of presheaves of rings on a category. The coextension of a presheaf
+of `O`-modules `F` is the presheaf of `O'`-modules whose sections over `U` are the `O|_U`-linear
+morphisms `O'|_U ⟶ F|_U`.
 
 ## Main definitions
 
-* `coextObj φ F`: the internal hom `SheafHom_O(O', F)`, a presheaf of `O'`-modules.
-* `coextendScalars φ`: the coextension-of-scalars functor
-  `PresheafOfModules O ⥤ PresheafOfModules O'`.
-* `homEquivForward`, `homEquivInverse`, `homEquiv`: the Hom-bijection
-  `Hom_O(G_O, F) ≃ Hom_{O'}(G, SheafHom_O(O', F))`, with the explicit formulas
-  `α ↦ (g ↦ (a' ↦ α(a' • g)))` and `β ↦ (g ↦ β(g)(1))`.
-
-## Implementation notes
-
-Sections of the internal hom are morphisms in `PresheafOfModules ((Over.forget U).op ⋙ O)`,
-an abelian group because that category is preadditive. The restriction map along
-`g : V ⟶ U` is the pullback along `Over.map g` conjugated by the coherence isomorphism
-`overRestrictIso`, which identifies the two ways of restricting a module from `C` to `C/V`.
-Forgetting the module structures identifies a section with a section of Mathlib's
-`CategoryTheory.presheafHom`, which gives the coherence-free formula
-`coextRestrFun_app_apply` for the value of a restricted section.
-
-"Module" means left module throughout, matching the Mathlib dependency.
+* `DCAG.PresheafOfModules.CoextendScalars.coextendScalars`: coextension of scalars as a functor.
+* `DCAG.PresheafOfModules.CoextendScalars.homEquiv`: the bijection between the `O`-linear morphisms
+  `G ⟶ F` and the `O'`-linear morphisms from `G` to the coextension of `F`.
 
 ## References
 
@@ -70,16 +46,13 @@ variable {C : Type u} [Category.{u} C] {O O' : Cᵒᵖ ⥤ RingCat.{u}}
 noncomputable abbrev O'asOModule (φ : O ⟶ O') : PresheafOfModules.{u} O :=
   (PresheafOfModules.restrictScalars φ).obj (PresheafOfModules.unit O')
 
-/-- Restriction of a presheaf of `O`-modules to the localized category `C/U = Over U`,
-i.e. its pullback along `Over.forget U : Over U ⥤ C`. This is `F|_U`. -/
+/-- The restriction `F|_U` of a presheaf of modules to the slice over `U`. -/
 noncomputable abbrev restrictToOver (U : C) (F : PresheafOfModules.{u} O) :
     PresheafOfModules ((Over.forget U).op ⋙ O) :=
   (PresheafOfModules.pushforward₀ (Over.forget U) O).obj F
 
-/-- The section group of the internal hom at `X : Cᵒᵖ`:
-`SheafHom_O(O', F)(X) = Hom_{O|_X}(O'|_X, F|_X)`, the morphisms of presheaves of
-`(O|_X)`-modules from the restriction of `O'` (as an `O`-module) to the restriction of `F`.
-As a morphism group in a preadditive category it is an abelian group. -/
+/-- The sections over `X` of the coextension, the morphisms `O'|_X ⟶ F|_X` of presheaves of
+`O|_X`-modules. -/
 noncomputable abbrev coextSec (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ) : Type _ :=
   restrictToOver X.unop (O'asOModule φ) ⟶ restrictToOver X.unop F
 
@@ -112,8 +85,7 @@ theorem rightMulComp_naturality_apply (φ : O ⟶ O') (U : C)
   congr 1
   have hslice : (Opposite.unop X).hom.op ≫ f.unop.left.op = (Opposite.unop Y).hom.op := by
     rw [← op_comp]; congr 1; exact (Over.w f.unop)
-  rw [← hslice, O'.map_comp]
-  rfl
+  rw [← hslice, O'.map_comp, CategoryTheory.comp_apply]
 
 /-- Naturality of the right-multiplication components. -/
 theorem rightMulComp_naturality (φ : O ⟶ O') (U : C)
@@ -167,15 +139,15 @@ theorem rightMulComp_add (φ : O ⟶ O') (U : C) (a b : (O'.obj (Opposite.op U) 
     (V : (Over U)ᵒᵖ) (z : (O'.obj (Opposite.op V.unop.left) : Type _)) :
     (rightMulComp φ U (a + b) V) z
       = (rightMulComp φ U a V) z + (rightMulComp φ U b V) z := by
-  simp only [rightMulComp_apply, map_add, mul_add]
-  rfl
+  simp only [rightMulComp_apply, map_add]
+  exact mul_add (R := (O'.obj (Opposite.op V.unop.left) : Type _)) _ _ _
 
 /-- Right multiplication by `0` is zero. -/
 theorem rightMulComp_zero (φ : O ⟶ O') (U : C) (V : (Over U)ᵒᵖ)
     (z : (O'.obj (Opposite.op V.unop.left) : Type _)) :
     (rightMulComp φ U (0 : (O'.obj (Opposite.op U) : Type _)) V) z = 0 := by
-  simp only [rightMulComp_apply, map_zero, mul_zero]
-  rfl
+  simp only [rightMulComp_apply, map_zero]
+  exact mul_zero (M₀ := (O'.obj (Opposite.op V.unop.left) : Type _)) _
 
 /-! ### The `O'(X)`-module structure on the section group. -/
 
@@ -258,6 +230,7 @@ noncomputable def baseRingIso (V U : C) (g : V ⟶ U) :
     (Over.map g).op ⋙ ((Over.forget U).op ⋙ O) ≅ (Over.forget V).op ⋙ O :=
   (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight (NatIso.op (Over.mapForget g)) O
 
+/-- The inverse of `baseRingIso` is the identity. -/
 private theorem baseRingIso_inv_eq_id (V U : C) (g : V ⟶ U) :
     (baseRingIso (O := O) V U g).inv = 𝟙 ((Over.forget V).op ⋙ O) := by
   ext X; simp [baseRingIso, Over.mapForget]
@@ -270,11 +243,8 @@ noncomputable def overRestrictFunctor (V U : C) (g : V ⟶ U) :
 /-- Restricting `F|_U` to `C/V` via `Over.map g` recovers `F|_V`. -/
 theorem overRestrict_objEq (V U : C) (g : V ⟶ U) (F : PresheafOfModules.{u} O) :
     (overRestrictFunctor V U g).obj (restrictToOver U F) = restrictToOver V F := by
-  unfold overRestrictFunctor
-  rw [PresheafOfModules.pushforward]
-  simp only [Functor.comp_obj]
-  rw [baseRingIso_inv_eq_id]
-  rfl
+  exact congrArg (fun φ ↦ (PresheafOfModules.pushforward (F := Over.map g) φ).obj
+    (restrictToOver U F)) (baseRingIso_inv_eq_id V U g)
 
 /-- Coherence isomorphism: restricting `F|_U` to `C/V` via `Over.map g` recovers `F|_V`. -/
 noncomputable def overRestrictIso (V U : C) (g : V ⟶ U) (F : PresheafOfModules.{u} O) :
@@ -303,6 +273,8 @@ theorem coextRestrFun_add (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X Y : C
     rfl
   rw [h, Preadditive.add_comp, Preadditive.comp_add]
 
+/-- Two morphisms of presheaves of modules between equal sources and targets are equal if their
+components are. -/
 private theorem pom_hom_heq {D : Type u} [Category.{u} D] {R : Dᵒᵖ ⥤ RingCat}
     {M₁ M₂ N₁ N₂ : PresheafOfModules R} (e₁ : M₁ = N₁) (e₂ : M₂ = N₂)
     (f : M₁ ⟶ M₂) (g : N₁ ⟶ N₂)
@@ -318,16 +290,15 @@ theorem hfun_congr_heq {α₁ α₂ β₁ β₂ : Type u} (hβ : β₁ = β₂) 
   obtain rfl : α₁ = α₂ := type_eq_of_heq ha
   cases hf; cases ha; rfl
 
-/-- Two morphisms of modules between equal source and target modules are heterogeneously
-equal as soon as their underlying functions agree pointwise up to transport. -/
+/-- Two morphisms of modules between equal sources and targets are equal if their values are. -/
 theorem mc_hom_heq {R : Type u} [Ring R] {M₁ M₂ N₁ N₂ : ModuleCat.{u} R}
     (e₁ : M₁ = N₁) (e₂ : M₂ = N₂) (f : M₁ ⟶ M₂) (g : N₁ ⟶ N₂)
     (h : ∀ z, HEq ((ModuleCat.Hom.hom f) z) ((ModuleCat.Hom.hom g) (e₁ ▸ z))) : HEq f g := by
   subst e₁ e₂
   exact heq_of_eq (ModuleCat.hom_ext (LinearMap.ext fun z => eq_of_heq (h z)))
 
-/-- Morphisms of presheaves of modules between equal source and target are heterogeneously equal
-as soon as their underlying functions are heterogeneously equal sectionwise. -/
+/-- Two morphisms of presheaves of modules between equal sources and targets are equal if their
+values are. -/
 private theorem pom_hom_heq_of_fun_heq {D : Type u} [Category.{u} D] {R : Dᵒᵖ ⥤ RingCat.{u}}
     {M₁ M₂ N₁ N₂ : PresheafOfModules.{u} R} (e₁ : M₁ = N₁) (e₂ : M₂ = N₂)
     (f : M₁ ⟶ M₂) (g : N₁ ⟶ N₂)
@@ -341,11 +312,9 @@ private theorem pom_hom_heq_of_fun_heq {D : Type u} [Category.{u} D] {R : Dᵒ�
 private theorem over_map_hom_op {X Y : Cᵒᵖ} (f : X ⟶ Y) (V : (Over Y.unop)ᵒᵖ) :
     ((Over.map f.unop).op.obj V).unop.hom.op = f ≫ V.unop.hom.op := by
   change (V.unop.hom ≫ f.unop).op = f ≫ V.unop.hom.op
-  rw [op_comp]
-  rfl
+  exact (op_comp ..)
 
-/-- Restricting a morphism `f` of sections over `C/U` along `g : V ⟶ U` and conjugating by the
-coherence isomorphisms gives `h` as soon as the underlying functions agree up to `HEq`. -/
+/-- The restriction of `f` along `g : V ⟶ U` is `h` if the values of the two are equal. -/
 private theorem overRestrict_conj_eq {V U : C} (g : V ⟶ U) {M N : PresheafOfModules.{u} O}
     (f : restrictToOver U M ⟶ restrictToOver U N) (h : restrictToOver V M ⟶ restrictToOver V N)
     (H : ∀ W : (Over V)ᵒᵖ, HEq ⇑(ModuleCat.Hom.hom (f.app ((Over.map g).op.obj W)))
@@ -382,8 +351,7 @@ theorem coextRestrFun_smul (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X Y : 
         V)).hom.op)) m
         = (ConcreteCategory.hom (O'.map (Opposite.unop V).hom.op))
           ((RingCat.Hom.hom (O'.map f)) m) := by
-      rw [over_map_hom_op, O'.map_comp]
-      rfl
+      simp
     apply heq_of_eq
     simp only [rightMulEndo, PresheafOfModules.homMk_app, rightMulPresheaf, rightMulComp,
       AddCommGrpCat.ofHom, ModuleCat.hom_ofHom]
@@ -420,7 +388,7 @@ theorem coextRestrFun_id (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒ
 theorem coextMap_id (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ) :
     coextMap φ F (𝟙 X) =
       (ModuleCat.restrictScalarsId' (RingCat.Hom.hom (O'.map (𝟙 X)))
-        (by rw [O'.map_id]; rfl)).inv.app (coextObjModule φ F X) := by
+        (congrArg RingCat.Hom.hom (O'.map_id X))).inv.app (coextObjModule φ F X) := by
   ext ψ
   simp only [coextMap, coextRestrSemilinear, ModuleCat.semilinearMapAddEquiv]
   change coextRestrFun φ F (𝟙 X) ψ = ψ
@@ -434,7 +402,7 @@ theorem coextMap_comp (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X Y Z : C�
       coextMap φ F f ≫
         (ModuleCat.restrictScalars (RingCat.Hom.hom (O'.map f))).map (coextMap φ F g) ≫
           (ModuleCat.restrictScalarsComp' (RingCat.Hom.hom (O'.map f)) (RingCat.Hom.hom (O'.map g))
-            (RingCat.Hom.hom (O'.map (f ≫ g))) (by rw [O'.map_comp]; rfl)).inv.app
+            (RingCat.Hom.hom (O'.map (f ≫ g))) (congrArg RingCat.Hom.hom (O'.map_comp f g))).inv.app
               (coextObjModule φ F Z) := by
   ext ψ
   simp only [coextMap, coextRestrSemilinear, ModuleCat.semilinearMapAddEquiv]
@@ -467,12 +435,7 @@ theorem coextMap_comp (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X Y Z : C�
   · rw [overRestrict_objEq Y.unop X.unop f.unop F, overRestrict_objEq Z.unop Y.unop g.unop F,
       overRestrict_objEq Z.unop X.unop (f ≫ g).unop F]
 
-/-! ### Restriction of sections, at the level of underlying abelian presheaves.
-
-Forgetting the module structures identifies a section of `SheafHom_O(O', F)` over `X` with a
-section of Mathlib's `CategoryTheory.presheafHom` of the underlying abelian presheaves, in a
-way compatible with the restriction maps. This gives a formula for the value of a restricted
-section which avoids the coherence isomorphisms. -/
+/-! ### Restriction of sections -/
 
 /-- The underlying morphism of abelian presheaves on the slice category of a section of
 `SheafHom_O(O', F)` over `X`, as a section of `CategoryTheory.presheafHom`. -/
@@ -490,14 +453,14 @@ theorem coextSecPresheafHom_restr (φ : O ⟶ O') (F : PresheafOfModules.{u} O) 
       (overRestrictIso Y.unop X.unop f.unop (O'asOModule φ)).inv
       = 𝟙 ((PresheafOfModules.toPresheaf ((Over.forget Y.unop).op ⋙ O)).obj
           (restrictToOver Y.unop (O'asOModule φ))) := by
-    rw [overRestrictIso, eqToIso.inv, eqToHom_map]
-    rfl
+    rw [overRestrictIso, eqToIso.inv]
+    exact (eqToHom_map ..)
   have e₂ : (PresheafOfModules.toPresheaf ((Over.forget Y.unop).op ⋙ O)).map
       (overRestrictIso Y.unop X.unop f.unop F).hom
       = 𝟙 ((PresheafOfModules.toPresheaf ((Over.forget Y.unop).op ⋙ O)).obj
           (restrictToOver Y.unop F)) := by
-    rw [overRestrictIso, eqToIso.hom, eqToHom_map]
-    rfl
+    rw [overRestrictIso, eqToIso.hom]
+    exact (eqToHom_map ..)
   have hR : coextRestrFun φ F f ψ =
       (overRestrictIso Y.unop X.unop f.unop (O'asOModule φ)).inv ≫
         (overRestrictFunctor Y.unop X.unop f.unop).map ψ ≫
@@ -510,9 +473,7 @@ theorem coextSecPresheafHom_restr (φ : O ⟶ O') (F : PresheafOfModules.{u} O) 
     exact (Category.id_comp _).trans (Category.comp_id _)
   exact key.symm
 
-/-- **The value of a restricted section.** If `p ≫ f.unop = q`, then the restriction along
-`f` of a section `ψ` of `SheafHom_O(O', F)` over `X`, evaluated at the slice object `p`, is
-`ψ` evaluated at the slice object `q`. -/
+/-- The value over `p` of the restriction along `f` of a section is its value over `p ≫ f.unop`. -/
 theorem coextRestrFun_app_apply (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X Y : Cᵒᵖ}
     (f : X ⟶ Y) (ψ : coextSec φ F X) {Z : C} (p : Z ⟶ Y.unop) (q : Z ⟶ X.unop)
     (w : p ≫ f.unop = q) (a' : (O'.obj (Opposite.op Z) : Type _)) :
@@ -525,9 +486,7 @@ theorem coextRestrFun_app_apply (φ : O ⟶ O') (F : PresheafOfModules.{u} O) {X
 
 /-! ## The internal-hom object and the coextension-of-scalars functor. -/
 
-/-- The internal-hom object `SheafHom_O(O', F)`, a presheaf of `O'`-modules. Its value at `X`
-is `coextObjModule φ F X = Hom_{O|_X}(O'|_X, F|_X)` (with the right-multiplication
-`O'`-action), and its restriction maps are `coextMap`. -/
+/-- The coextension of `F`, a presheaf of `O'`-modules. -/
 noncomputable def coextObj (φ : O ⟶ O') (F : PresheafOfModules.{u} O) : PresheafOfModules.{u} O' :=
   PresheafOfModules.mk (obj := coextObjModule φ F) (map := fun f => coextMap φ F f)
     (map_id := coextMap_id φ F) (map_comp := fun f g => coextMap_comp φ F f g)
@@ -610,16 +569,12 @@ noncomputable def coextendScalars (φ : O ⟶ O') :
   map_id F := coextFunMap_id φ F
   map_comp η θ := coextFunMap_comp φ η θ
 
-/-! ## The Hom-bijection
-
-The forward map sends `α : G_O ⟶ F` to the `O'`-linear map `g ↦ (a' ↦ α(a' • g))`; the
-inverse sends `β : G ⟶ SheafHom_O(O', F)` to `g ↦ β(g)(1)`. -/
+/-! ## The bijection between morphisms -/
 
 /-! ### The forward map `α ↦ (g ↦ (a' ↦ α(a' • g)))`. -/
 
-/-- The additive-group component, at `V : (Over X.unop)ᵒᵖ`, of the section `α'_X(g)`:
-sends `a' ∈ O'(V.left)` to `α(a' • g|_{V.left})` in `F(V.left)`. This is the explicit formula
-`α'_U(g)(a') = α_U(a' • g)`. -/
+/-- The additive-group component, at `V : (Over X.unop)ᵒᵖ`, of the section `α'_X(g)`: sends `a' ∈
+O'(V.left)` to `α(a' • g|_{V.left})` in `F(V.left)`. -/
 noncomputable def fwdSecApp (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     (F : PresheafOfModules.{u} O) (α : (PresheafOfModules.restrictScalars φ).obj G ⟶ F)
     (X : Cᵒᵖ) (g : (G.obj X : Type _)) (V : (Over X.unop)ᵒᵖ) :
@@ -645,8 +600,7 @@ theorem fwdSecApp_apply (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
       = α.app (Opposite.op V.unop.left) (a' • (G.map (V.unop.hom.op) g)) :=
   rfl
 
-/-- Naturality of the forward section `α'_X(g)`, sectionwise: restricting the argument along
-`f` and applying the section at `B` is applying the section at `A` and restricting. -/
+/-- The section `α'_X(g)` is compatible with the restriction maps, on elements. -/
 theorem fwdSecApp_naturality_apply (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     (F : PresheafOfModules.{u} O) (α : (PresheafOfModules.restrictScalars φ).obj G ⟶ F)
     (X : Cᵒᵖ) (g : (G.obj X : Type _)) {A B : (Over X.unop)ᵒᵖ} (f : A ⟶ B)
@@ -713,7 +667,7 @@ theorem fwdSec_smul (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : Presheaf
         = (RingCat.Hom.hom (φ.app (Opposite.op V.unop.left)) r) •
             ((show (O'.obj (Opposite.op V.unop.left) : Type _) from m) •
               (G.map V.unop.hom.op) g)
-        from by rw [← mul_smul]; rfl]
+        from mul_smul (RingCat.Hom.hom (φ.app (Opposite.op V.unop.left)) r) _ _]
   exact (α.app (Opposite.op V.unop.left)).hom.map_smul r _
 
 /-- The section value `α'_X(g) : O'|_X ⟶ F|_X` of the forward map, as a morphism of
@@ -796,9 +750,8 @@ theorem fwd_naturality (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : Presh
   exact (overRestrict_conj_eq (M := O'asOModule φ) f.unop _ _ fun V =>
     heq_of_eq (funext fun a' => fwdSecApp_restr φ G F α f g V a')).symm
 
-/-- **The forward map of the Hom-bijection.** Given an `O`-linear
-`α : G_O ⟶ F`, this is the `O'`-linear `α' : G ⟶ SheafHom_O(O', F)` with the explicit formula
-`α'_U(g)(a') = α_U(a' • g)`. -/
+/-- The `O'`-linear morphism `α'` of an `O`-linear morphism `α : G ⟶ F`, with `α'_U(g)(a') = α_U(a'
+• g)`. -/
 noncomputable def homEquivForward (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     (F : PresheafOfModules.{u} O)
     (α : (PresheafOfModules.restrictScalars φ).obj G ⟶ F) : G ⟶ coextObj φ F :=
@@ -807,9 +760,8 @@ noncomputable def homEquivForward (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
 
 /-! ### The inverse map `β ↦ (g ↦ β(g)(1))`. -/
 
-/-- The section value `β'_X(g) = β_X(g)(1) ∈ F(X)` of the inverse map: evaluate the section
-`β_X(g) : O'|_X ⟶ F|_X` at the terminal slice object `(𝟙 X)` on the unit `1 ∈ O'(X)`. This is
-the explicit formula `β'_U(g) = β_U(g)(1)`. -/
+/-- The section value `β'_X(g) = β_X(g)(1) ∈ F(X)` of the inverse map: evaluate the section `β_X(g)
+: O'|_X ⟶ F|_X` at the terminal slice object `(𝟙 X)` on the unit `1 ∈ O'(X)`. -/
 noncomputable def invSecVal (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒᵖ)
     (ψ : coextSec φ F X) : (F.obj X : Type _) :=
   ψ.app (Opposite.op (Over.mk (𝟙 X.unop))) (1 : (O'.obj (Opposite.op X.unop) : Type _))
@@ -829,8 +781,8 @@ theorem invSecVal_smul (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : Cᵒ�
         (1 : (O'.obj (Opposite.op X.unop) : Type _)) = a'
     rw [rightMulComp_apply]
     change (1 : (O'.obj (Opposite.op X.unop) : Type _)) * (O'.map ((𝟙 X.unop).op)).hom a' = a'
-    rw [op_id, O'.map_id, one_mul]
-    rfl
+    rw [op_id, O'.map_id]
+    exact (one_mul ..)
   exact (ModuleCat.comp_apply _ _ _).trans
     (congrArg (ConcreteCategory.hom (ψ.app (Opposite.op (Over.mk (𝟙 X.unop))))) hval)
 
@@ -851,16 +803,14 @@ theorem invSecVal_smul_left (φ : O ⟶ O') (F : PresheafOfModules.{u} O) (X : C
 theorem invSec_zero (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : PresheafOfModules.{u} O)
     (β : G ⟶ coextObj φ F) (X : Cᵒᵖ) :
     invSecVal φ F X ((β.app X) 0) = 0 := by
-  simp only [invSecVal, map_zero]
-  rfl
+  exact congrArg (invSecVal φ F X) (map_zero (β.app X).hom)
 
 /-- The inverse map is additive. -/
 theorem invSec_add (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : PresheafOfModules.{u} O)
     (β : G ⟶ coextObj φ F) (X : Cᵒᵖ) (g h : (G.obj X : Type _)) :
     invSecVal φ F X ((β.app X) (g + h)) =
       invSecVal φ F X ((β.app X) g) + invSecVal φ F X ((β.app X) h) := by
-  rw [map_add]
-  rfl
+  exact congrArg _ (map_add ..)
 
 /-- The underlying additive-group component, at `X`, of the inverse morphism `β'`. -/
 noncomputable def invSecPresheafApp (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
@@ -925,9 +875,8 @@ theorem invSec_smul (φ : O ⟶ O') (G : PresheafOfModules.{u} O') (F : Presheaf
   rw [h1]
   exact invSecVal_smul_left φ F X r ((β.app X) g)
 
-/-- **The inverse map of the Hom-bijection.** Given an `O'`-linear
-`β : G ⟶ SheafHom_O(O', F)`, this is the `O`-linear `β' : G_O ⟶ F` with the explicit formula
-`β'_U(g) = β_U(g)(1)`. -/
+/-- The `O`-linear morphism `β'` of an `O'`-linear morphism `β` from `G` to the coextension of `F`,
+with `β'_U(g) = β_U(g)(1)`. -/
 noncomputable def homEquivInverse (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     (F : PresheafOfModules.{u} O)
     (β : G ⟶ coextObj φ F) : (PresheafOfModules.restrictScalars φ).obj G ⟶ F :=
@@ -944,8 +893,7 @@ theorem fwdSecApp_one (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
         (1 : (O'.obj (Opposite.op X.unop) : Type _))
       = α.app X g := by
   have hid : (ConcreteCategory.hom (G.map (𝟙 X.unop).op)) g = g := by
-    rw [show (𝟙 X.unop).op = 𝟙 X from rfl, G.map_id]
-    rfl
+    exact ConcreteCategory.congr_hom (G.map_id X) g
   change (ConcreteCategory.hom (α.app (Opposite.op X.unop)))
       ((1 : (O'.obj (Opposite.op X.unop) : Type _)) •
         (show (G.obj (Opposite.op X.unop) : Type _) from
@@ -980,8 +928,8 @@ theorem fwdSec_invSec_app (φ : O ⟶ O') (G : PresheafOfModules.{u} O')
     have eval : ((fwdSec φ G F (homEquivInverse φ G F β) X g).app V) a'
         = invSecVal φ F (Opposite.op V.unop.left)
             ((ModuleCat.Hom.hom (β.app (Opposite.op V.unop.left))) (a' • h)) := by
-      rw [← hh]
-      rfl
+      exact congrArg (fun h ↦ invSecVal φ F (Opposite.op V.unop.left)
+        ((ModuleCat.Hom.hom (β.app (Opposite.op V.unop.left))) (a' • h))) hh
     rw [eval, (β.app (Opposite.op V.unop.left)).hom.map_smul]
     exact invSecVal_smul φ F (Opposite.op V.unop.left) a'
       ((β.app (Opposite.op V.unop.left)) h)
@@ -1025,7 +973,6 @@ theorem homEquiv_naturality_left_symm (φ : O ⟶ O') {G' G : PresheafOfModules.
   ext X g
   change invSecVal φ F X ((γ ≫ β).app X g)
       = invSecVal φ F X ((β.app X) ((γ.app X) g))
-  rw [PresheafOfModules.comp_app]
   rfl
 
 /-- Naturality of the Hom-bijection in `F` (postcomposition with `η : F ⟶ F'`). -/
@@ -1038,8 +985,6 @@ theorem homEquiv_naturality_right (φ : O ⟶ O') {G : PresheafOfModules.{u} O'}
   change fwdSec φ G F' (α ≫ η) X g
       = fwdSec φ G F α X g ≫ (PresheafOfModules.pushforward₀ (Over.forget X.unop) O).map η
   ext V a'
-  simp only [fwdSec, fwdSecPresheaf, fwdSecApp, PresheafOfModules.comp_app,
-    PresheafOfModules.homMk_app, AddCommGrpCat.ofHom]
   rfl
 
 end DCAG.PresheafOfModules.CoextendScalars

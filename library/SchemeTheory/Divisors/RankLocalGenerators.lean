@@ -2,54 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/RankLocalGenerators.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.LocallyFree
 
 /-!
-# Recognising finite local freeness from a trivialising cover
-
-The predicates `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree` and
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank` of Stacks Tag 01C6 are phrased in
-terms of `SheafOfModules.LocalGeneratorsData`: a family of objects covering the terminal object
-together with generating sections of the restrictions, subject to `IsLocallyFreeData`, which
-asks that each `(generators i).π : free (generators i).I ⟶ M.over (X i)` be an isomorphism.
-
-In practice one does not meet that data directly. What one produces instead is a *trivialising
-cover*: a family `Y : I → C` covering the terminal object together with, for each `i`, an
-isomorphism `free A ≅ M.over (Y i)`. This file converts the latter into the former, which is
-the generic last step of the sheaf-level direction of Stacks Tags 01C6 and 05JM.
+# Finite local freeness from a trivializing cover
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.localGeneratorsDataOfFreeIso` packages a trivialising cover as
-  `SheafOfModules.LocalGeneratorsData`.
+* `DCAG.SheafOfModules.localGeneratorsDataOfFreeIso`: the local generators given by trivializations
+  over a cover.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isIso_generatingSections_ofEpi`: pushing the tautological generating
-  sections of a free sheaf forward along an isomorphism again has invertible evaluation map.
-* `DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_of_free_iso`: a sheaf trivialised by a
-  cover with index set `ULift (Fin r)` is finite locally free of rank `r`.
-
-## Implementation notes
-
-`isIso_generatingSections_ofEpi` is stated and proved on a bare site rather than inside the
-slice-site variable block of the two main results, and it is the reason both of those can be
-term proofs. The direct tactic proof of `IsIso ((free.generatingSections A).ofEpi e.hom).π`
-fails: `SheafOfModules.GeneratingSections.ofEpi_π` rewrites the goal into
-`IsIso ((free.generatingSections A).π ≫ e.hom)`, after which instance search no longer sees
-Mathlib's `IsIso (free.generatingSections A).π`, because the rewrite leaves the index argument
-as `(free.generatingSections A).I` rather than `A` — defeq but not syntactically equal. The
-remedy is to establish the composite instance *first*, where it elaborates against `A`
-directly, and then rewrite backwards in that hypothesis. No compiler option is involved.
-
-For the same reason the covering family in `localGeneratorsDataOfFreeIso` is named `Y` and the
-two main results feed `h i` to the helper as a term: the field `IsLocallyFreeData.isIso` binds
-`i` at type `(localGeneratorsDataOfFreeIso Y hY h).I`, so the application has to be checked at
-default transparency, which a term proof does and a `rw`-based tactic proof does not.
+* `DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_of_free_iso`: a sheaf of modules with
+  trivializations of rank `r` over a cover is finite locally free of rank `r`.
 
 ## References
 
@@ -104,8 +75,8 @@ theorem isFiniteLocallyFreeOfRank_of_free_iso {M : _root_.SheafOfModules.{u} R} 
     {I : Type u₁} (Y : I → C) (hY : J.CoversTop Y)
     (h : ∀ i, _root_.SheafOfModules.free.{u} (ULift.{u} (Fin r)) ≅ M.over (Y i)) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank M r :=
-  ⟨localGeneratorsDataOfFreeIso Y hY h, ⟨fun i => isIso_generatingSections_ofEpi (h i)⟩,
-    fun _ => ⟨Equiv.ulift⟩⟩
+  ⟨localGeneratorsDataOfFreeIso Y hY h, ⟨fun i ↦ isIso_generatingSections_ofEpi (h i)⟩,
+    fun _ ↦ ⟨Equiv.ulift⟩⟩
 
 end DCAG.SheafOfModules
 

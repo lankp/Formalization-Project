@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Etale/BigSiteCoverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Order.CompletePartialOrder
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
 public import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
 public import Mathlib.AlgebraicGeometry.Cover.Open
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
@@ -16,43 +19,17 @@ public import Preliminaries.SitesAndSheaves.Pretopology.CombinatorialEquivalence
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Coverings of a big étale site
+# Étale coverings and a big étale site
 
-A big étale site admits only set-many covering families, chosen with a bound on their index
-types. This file shows that nothing is lost: every covering family one actually meets is
-accounted for by one of the chosen families.
-
-Three cases, in increasing strength. An arbitrary étale covering family of an object of the
-site, formed in the ambient category of schemes, is *refined* by a chosen family. A standard
-étale covering — a finite affine one — and a Zariski covering are, more strongly,
-*tautologically equivalent* to a chosen family, so they agree with it up to isomorphisms of
-the source schemes.
+A big étale site has a set of chosen coverings. This file compares them with all étale coverings of
+an object of the site. The schemes of such a covering need not belong to the site.
 
 ## Main results
 
-* `AlgebraicGeometry.BigEtaleSite.exists_covering_refining_etale_cover` — an internal
-  refinement of an arbitrary ambient étale covering family.
-* `AlgebraicGeometry.BigEtaleSite.exists_isCovering_tautologicallyEquivalent_openCover` —
-  a Zariski covering is tautologically equivalent to a chosen family.
-
-## Implementation notes
-
-A family of morphisms over a fixed object is a `CategoryTheory.PreZeroHypercover`. The given
-family has sources in the ambient category of schemes, whereas a chosen family has sources in
-the site's cutoff category; the latter is therefore mapped along the site's inclusion before
-the two are compared. A refinement is a morphism of pre-zero-hypercovers.
-
-For the refinement statement the given family is first replaced by one indexed by affine opens:
-each source is covered by affine opens mapping into an affine open of the target, and such an
-affine open is small enough to lie in the cutoff category because it is of finite type and
-quasi-compact over an affine open of the target. The resulting family is an étale covering, so
-the site's representative exists, and the refinement morphism is the composite of the
-representative's comparison with the inclusion of affine opens.
-
-In the two tautological-equivalence statements the given family is already small enough — the
-sources of a Zariski covering are open subschemes of the target, and those of a standard étale
-covering are affine and of finite type over it — so the family transfers into the cutoff
-category directly and only its combinatorial representative has to be found.
+* `AlgebraicGeometry.BigEtaleSite.exists_covering_refining_etale_cover`: an étale covering is
+  refined by a chosen one.
+* `AlgebraicGeometry.BigEtaleSite.exists_isCovering_tautologicallyEquivalent_openCover`: a Zariski
+  covering is tautologically equivalent to a chosen one.
 
 ## References
 
@@ -79,11 +56,10 @@ private lemma affineOpen_etale_size_lt {X Y : AlgebraicGeometry.Scheme.{u}} {κ 
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact q
     (Scheme.size_lt_of_isOpenImmersion V.1.ι hY)
 
-/-- **Stacks Project, Tag 03WW.** Every étale covering family of an object of a big étale
-site, formed in the ambient category of schemes, is refined by a covering family internal to
-the site. -/
+/-- Every étale covering of an object of a big étale site is refined by a chosen covering of the
+site. -/
 @[stacks 03WW "etale_refinement"]
-public theorem exists_covering_refining_etale_cover
+theorem exists_covering_refining_etale_cover
     (B : AlgebraicGeometry.BigEtaleSite.{u}) {T : B.Scheme}
     (𝒰 : PreZeroHypercover.{u + 1} (B.inclusion.obj T))
     (h𝒰 : 𝒰.presieve₀ ∈ Scheme.etalePrecoverage (B.inclusion.obj T)) :
@@ -106,7 +82,7 @@ public theorem exists_covering_refining_etale_cover
   have h𝒱cover :
       (∀ x, ∃ a : I, x ∈ Set.range ((𝒱.map B.inclusion).f a)) ∧
         ∀ a, Etale ((𝒱.map B.inclusion).f a) := by
-    refine ⟨fun x => ?_, fun a => ?_⟩
+    refine ⟨fun x ↦ ?_, fun a ↦ ?_⟩
     · obtain ⟨i, y, hy⟩ := hcover.1 x
       obtain ⟨V, hV, hxV, -⟩ :=
         exists_isAffineOpen_mem_and_subset (U := ⊤) (x := x) (by simp)
@@ -124,13 +100,13 @@ public theorem exists_covering_refining_etale_cover
   refine ⟨W'.2, hW', ?_⟩
   obtain ⟨β, hX, hf⟩ := hcomb.2
   let χ : (𝒱.map B.inclusion).Hom 𝒰 := {
-    s₀ := fun a => a.1
-    h₀ := fun a => a.2.2.1.1.ι
-    w₀ := fun _ => rfl
+    s₀ := fun a ↦ a.1
+    h₀ := fun a ↦ a.2.2.1.1.ι
+    w₀ := fun _ ↦ rfl
   }
   let θ : (W'.2.map B.inclusion).Hom (𝒱.map B.inclusion) := {
     s₀ := β
-    h₀ := fun j => B.inclusion.map (eqToHom (hX j))
+    h₀ := fun j ↦ B.inclusion.map (eqToHom (hX j))
     w₀ j := by
       change B.inclusion.map (eqToHom (hX j)) ≫
           B.inclusion.map (𝒱.f (β j)) = B.inclusion.map (W'.2.f j)
@@ -144,9 +120,9 @@ private lemma combinatoriallyEquivalent_map_inclusion (B : AlgebraicGeometry.Big
     PreZeroHypercover.CombinatoriallyEquivalent (E.map B.inclusion) (F.map B.inclusion) := by
   obtain ⟨⟨α, hX, hf⟩, ⟨β, hY, hg⟩⟩ := h
   constructor
-  · exact ⟨α, fun i => congrArg B.inclusion.obj (hX i), fun i => by
+  · exact ⟨α, fun i ↦ congrArg B.inclusion.obj (hX i), fun i ↦ by
       simpa [PreZeroHypercover.map] using congrArg B.inclusion.map (hf i)⟩
-  · exact ⟨β, fun j => congrArg B.inclusion.obj (hY j), fun j => by
+  · exact ⟨β, fun j ↦ congrArg B.inclusion.obj (hY j), fun j ↦ by
       simpa [PreZeroHypercover.map] using congrArg B.inclusion.map (hg j)⟩
 
 /-- If a family `W` over `T` is an étale covering and is tautologically equivalent to `U` after
@@ -164,10 +140,10 @@ private theorem exists_isCovering_tautologicallyEquivalent_of_equivalent
     (PreZeroHypercover.tautologicallyEquivalent_of_combinatoriallyEquivalent _ _
       (combinatoriallyEquivalent_map_inclusion B hcomb))⟩
 
-/-- **Stacks Project, Tag 03WW.** A Zariski covering of an object of a big étale site is
+/-- A Zariski covering of an object of a big étale site is
 tautologically equivalent to a covering belonging to that site. -/
 @[stacks 03WW "zariski_equivalence"]
-public theorem exists_isCovering_tautologicallyEquivalent_openCover
+theorem exists_isCovering_tautologicallyEquivalent_openCover
     (B : AlgebraicGeometry.BigEtaleSite.{u}) (T : B.Scheme)
     (U : (B.inclusion.obj T).OpenCover.{u + 1}) :
     ∃ V : PreZeroHypercover.{u + 1} T,
@@ -175,14 +151,14 @@ public theorem exists_isCovering_tautologicallyEquivalent_openCover
         PreZeroHypercover.TautologicallyEquivalent U.toPreZeroHypercover
           (V.map B.inclusion) := by
   let W : Covering B.Scheme :=
-    ⟨T, ⟨U.I₀, fun i => B.obj (U.X i) (Scheme.size_lt_of_isOpenImmersion (U.f i) T.2),
-      fun i => ⟨U.f i⟩⟩⟩
+    ⟨T, ⟨U.I₀, fun i ↦ B.obj (U.X i) (Scheme.size_lt_of_isOpenImmersion (U.f i) T.2),
+      fun i ↦ ⟨U.f i⟩⟩⟩
   have hW : AlgebraicGeometry.IsEtaleCovering W := by
     change (W.2.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage (B.inclusion.obj T)
     exact Scheme.precoverage_mono (P := @IsOpenImmersion) (Q := @Etale)
-      (fun _ _ _ _ => inferInstance)
+      (fun _ _ _ _ ↦ inferInstance)
       (B.inclusion.obj T) (by simpa [W, PreZeroHypercover.map] using U.mem₀)
   exact exists_isCovering_tautologicallyEquivalent_of_equivalent B U.toPreZeroHypercover W.2 hW
-    (by constructor <;> exact ⟨id, fun i => ⟨eqToIso rfl, rfl⟩⟩)
+    (by constructor <;> exact ⟨id, fun i ↦ ⟨eqToIso rfl, rfl⟩⟩)
 
 end AlgebraicGeometry.BigEtaleSite

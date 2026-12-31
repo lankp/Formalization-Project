@@ -14,7 +14,7 @@ import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Cohe
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ElementaryDistinguishedSquareCover
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleLocality
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplementClauses
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedBaseChange
+import Preliminaries.Categories.Adjunction.CounitIsoHomBijective
 import Preliminaries.Categories.Adjunction.UnitIso
 import SchemeTheory.Descent.AssociatedModule.FullyFaithful
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Basic
@@ -71,8 +71,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback isClosedUnderIsomorphisms_dbCohSupported
 

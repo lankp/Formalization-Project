@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/OpensTopIsoNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -11,21 +12,12 @@ public import Mathlib.AlgebraicGeometry.Restrict
 /-!
 # Naturality of the global sections of an open subscheme
 
-Let `X` be a scheme and `U ≤ V` two opens of `X`. The sections of `X` over `V` are the global
-sections of the open subscheme `V`, by `AlgebraicGeometry.Scheme.Opens.topIso`, and under this
-identification the restriction map `Γ(X, V) ⟶ Γ(X, U)` of the structure sheaf is the map on
-global sections induced by the inclusion `AlgebraicGeometry.Scheme.homOfLE` of open
-subschemes.
+For opens `U ≤ V` of a scheme `X`, the restriction `Γ(X, V) ⟶ Γ(X, U)` is the map on global sections
+of the inclusion of open subschemes.
 
 ## Main results
 
 * `AlgebraicGeometry.opens_topIso_naturality`
-
-## Implementation notes
-
-The inclusion of open subschemes is the restriction of the identity of `X` to `V` and `U`, so
-the statement is Mathlib's `AlgebraicGeometry.Scheme.Hom.resLE_app_top` at the identity, the
-two containment proofs agreeing because the opens of `X` form a partial order.
 -/
 
 @[expose] public section
@@ -41,12 +33,7 @@ open subscheme is natural in the open. -/
 lemma opens_topIso_naturality {X : Scheme.{u}} {U V : X.Opens} (h : U ≤ V) :
     V.topIso.inv ≫ (X.homOfLE h).appTop ≫ U.topIso.hom =
       X.presheaf.map (homOfLE h).op := by
-  have := Scheme.Hom.resLE_app_top (𝟙 X) (show U ≤ (𝟙 X) ⁻¹ᵁ V from h)
-  rw [Scheme.Hom.resLE_id h] at this
-  rw [Scheme.Hom.appTop, this]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  rfl
+  rw [Scheme.homOfLE_appTop, Scheme.Opens.topIso_inv, Scheme.Opens.topIso_hom]
+  exact (congrArg _ (X.presheaf.map_comp _ _).symm).trans (X.presheaf.map_comp _ _).symm
 
 end AlgebraicGeometry
-
-end

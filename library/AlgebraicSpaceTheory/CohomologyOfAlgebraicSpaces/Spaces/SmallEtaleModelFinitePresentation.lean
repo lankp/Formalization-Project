@@ -2,62 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModelFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
 
 /-!
-# Finite presentation on the equi-universe model of the small étale ringed site
+# Finite presentation on a small model of the étale site
 
-`AlgebraicGeometry.Space.modulesEquivModelModules` identifies the `𝒪_F`-modules of an algebraic
-space `F` with the sheaves of modules on the equi-universe model
-`AlgebraicGeometry.Space.smallEtaleModelRingedSite` of its small étale ringed site.  This file
-shows that `SheafOfModules.IsFinitePresentation` is carried along that identification.
+The small étale site of an algebraic space `F` is equivalent to a site in the universe of the
+schemes, and the `𝒪_F`-modules to the modules on that model.  The equivalence preserves finite
+presentation.
 
 ## Main results
 
-* `DCAG.SheafOfModules.ModelFinitePresentation.isDenseSubsite_overPost`: Stacks 03CH (2) for
-  an equivalence of sites whose two underlying categories live in *independent* universes.
-* `DCAG.SheafOfModules.ModelFinitePresentation.isFinitePresentation_pushforward`: reindexing
-  along such an equivalence of sites preserves finite presentation.
-* `AlgebraicGeometry.Space.isFinitePresentation_modulesEquivModelModules`: **an `𝒪_F`-module of
-  finite presentation stays of finite presentation on the equi-universe model.**
-
-## Implementation notes
-
-No `@[stacks]` attribute is carried: nothing here is a statement of the Stacks project.
-
-The input is Mathlib's `SheafOfModules.QuasicoherentData.pushforward`, whose local presentations
-are images under `SheafOfModules.Presentation.map` of the given ones; that construction keeps the
-types of generators and of relations, so finiteness of a presentation survives it.  Mathlib
-states it with the two sites in independent universes, but asks for the continuity of
-`CategoryTheory.Over.post` on every slice and for colimit preservation by the slice pushforward.
-Those are supplied here, also at independent universes: the tree's existing packaging,
-`DCAG.SheafOfModules.overPost_isDenseSubsite` of
-`SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence`, forces the two
-underlying categories into the same pair of universes, which is exactly what the small étale
-site and its model rule out.
-
-The sheafification hypotheses of `isFinitePresentation_pushforward` are *named* instance
-binders.  They have to be, because the underlying category of the small étale ringed site is
-reachable in two ways — as `AlgebraicGeometry.Space.SmallEtale` and as the projection `.C` of
-`AlgebraicGeometry.Space.smallEtaleRingedSite` — whose `CategoryTheory.Category` instances are
-definitionally equal but not syntactically equal, and instance search sees only one of them at a
-time.  Naming the binders lets `isFinitePresentation_modulesEquivModelModules` hand over the
-instances of the ringed-site development explicitly, which a definitional-equality check then
-accepts.
-
-On the model side the two sheafification hypotheses are found by instance search, the model
-being a small category, and its fibre products are transported from the small étale site along
-the model equivalence.
+* `ModelFinitePresentation.isFinitePresentation_pushforward`: reindexing along an equivalence of
+  sites preserves finite presentation.
+* `isFinitePresentation_modulesEquivModelModules`: the case of the small étale site.
 
 ## References
 
-* [Stacks Project, Tag 03CH](https://stacks.math.columbia.edu/tag/03CH)
-* [Stacks Project, Tag 03ED](https://stacks.math.columbia.edu/tag/03ED)
-* [Stacks Project, Tag 07U7](https://stacks.math.columbia.edu/tag/07U7)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03CH, 07U7
 -/
 
 @[expose] public section
@@ -71,8 +45,7 @@ universe w u₁ v₁ u₂ v₂
 variable {C : Type u₁} [Category.{v₁} C] {C' : Type u₂} [Category.{v₂} C']
   {J : GrothendieckTopology C} {J' : GrothendieckTopology C'}
 
-/-- **Stacks 03CH (2) for an equivalence of sites with independent universes.**  Localizing an
-equivalence of sites at an object again gives an equivalence of sites. -/
+/-- An equivalence of sites induces an equivalence between the slices at an object. -/
 instance isDenseSubsite_overPost (e : C' ≌ C) [e.functor.IsDenseSubsite J' J] (V : C') :
     (Over.post (X := V) e.functor).IsDenseSubsite (J'.over V) (J.over (e.functor.obj V)) where
   functorPushforward_mem_iff := by
@@ -87,12 +60,8 @@ variable {R : Sheaf J RingCat.{w}}
   [hsheafify' : ∀ X : C', HasSheafify (J'.over X) AddCommGrpCat.{w}]
   [hlocBij' : ∀ X : C', (J'.over X).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Reindexing along an equivalence of sites preserves finite presentation.**  The
-quasi-coherent data of `M` is pushed forward by `SheafOfModules.QuasicoherentData.pushforward`,
-whose local presentations are the images of the given ones under
-`SheafOfModules.Presentation.map`; that construction keeps the types of generators and of
-relations, so finiteness survives.  The two underlying categories are allowed to live in
-different universes. -/
+/-- Reindexing along an equivalence of sites preserves finite presentation.  The two categories may
+lie in different universes. -/
 theorem isFinitePresentation_pushforward (e : C' ≌ C) [hdense : e.functor.IsDenseSubsite J' J]
     [hpull : HasPullbacks C] [hpull' : HasPullbacks C'] {S : Sheaf J' RingCat.{w}}
     (φ : S ⟶ (e.functor.sheafPushforwardContinuous RingCat.{w} J' J).obj R) [IsIso φ]
@@ -120,7 +89,7 @@ theorem isFinitePresentation_pushforward (e : C' ≌ C) [hdense : e.functor.IsDe
   obtain ⟨σ, hσ⟩ := SheafOfModules.IsFinitePresentation.exists_quasicoherentData M
   have _ := hσ
   have _ : (σ.pushforward e.functor φ η h).IsFinitePresentation := by
-    refine ⟨fun i => ⟨⟨?_⟩, ⟨?_⟩⟩⟩
+    refine ⟨fun i ↦ ⟨⟨?_⟩, ⟨?_⟩⟩⟩
     · exact SheafOfModules.GeneratingSections.IsFiniteType.finite
         (σ := (σ.presentation i.2.1).generators)
     · exact SheafOfModules.GeneratingSections.IsFiniteType.finite
@@ -136,13 +105,11 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- The model of the small étale site has fibre products, transported from the small étale
-site along the model equivalence. -/
+/-- The model of the small étale site has fibre products. -/
 instance smallEtaleModel_hasPullbacks : HasPullbacks (SmallEtaleModel B S hS F) :=
   Adjunction.hasLimitsOfShape_of_equivalence (smallEtaleModelEquivalence B S hS F).functor
 
-/-- The model equivalence exhibits the model site as a dense subsite of the small étale site:
-the topology of the model is the one induced along it. -/
+/-- The equivalence of the model with the small étale site is an equivalence of sites. -/
 instance smallEtaleModelEquivalence_functor_isDenseSubsite :
     (smallEtaleModelEquivalence B S hS F).functor.IsDenseSubsite
       (smallEtaleModelTopology B S hS F) (SmallEtale.topology B S hS F) :=
@@ -150,12 +117,8 @@ instance smallEtaleModelEquivalence_functor_isDenseSubsite :
     ((equivSmallModel.{u} (SmallEtale B S hS F)).inverse.inducedTopology
       (SmallEtale.topology B S hS F)) (SmallEtale.topology B S hS F))
 
-/-- **Finite presentation is carried to the equi-universe model.**  If an `𝒪_F`-module is of
-finite presentation, so is the sheaf of modules it becomes on
-`AlgebraicGeometry.Space.smallEtaleModelRingedSite`.  This is one of the two inputs that the
-proof of Stacks 07U7 in
-`AlgebraicGeometry.Space.preservesColimitsOfShape_coyoneda_of_isFinitePresentation_model`
-carries as a hypothesis. -/
+/-- An `𝒪_F`-module of finite presentation is of finite presentation on the model of the small étale
+site. -/
 theorem isFinitePresentation_modulesEquivModelModules (hF : IsAlgebraicSpace B S hS F)
     (G : Modules.{u, u} B S hS F hF) [G.IsFinitePresentation] :
     ((modulesEquivModelModules B S hS F hF).functor.obj G).IsFinitePresentation :=

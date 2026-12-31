@@ -2,36 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RegularImmersion/SmoothPermanence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 public import SchemeTheory.Divisors.Implications
-public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
 public import SchemeTheory.Divisors.Relative.SmoothSection
 public import SchemeTheory.Divisors.Spaces.RegularImmersionComposition
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Descending a regular immersion through a smooth morphism
-
-An immersion whose composite with a smooth morphism is regular is itself regular, and likewise for
-Koszul-regular, `H₁`-regular and quasi-regular immersions. The immersion is recovered from its
-graph, which is a section of a smooth projection and hence a regular immersion, composed with a
-flat base change of the given composite.
+# Regular immersions and smooth morphisms
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.graph`: the graph of `i` relative to `f`, a section
-  of the first projection of the fibre product of `i ≫ f` with `f`.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.graph`: the graph of an immersion `i : Z ⟶ X` over a
+  morphism `f : X ⟶ S`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isRegularImmersion_of_comp_of_smooth`,
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.isKoszulRegularImmersion_of_comp_of_smooth`,
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.isH1RegularImmersion_of_comp_of_smooth` and
-  `DCAG.AlgebraicGeometry.RegularIdealSheaf.isQuasiRegularImmersion_of_comp_of_smooth` are
-  Stacks 067S for regular, Koszul-regular, `H₁`-regular and quasi-regular immersions.
+* `DCAG.AlgebraicGeometry.RegularIdealSheaf.isKoszulRegularImmersion_of_comp_of_smooth`: `i` is
+  Koszul-regular if `f` is smooth and `i ≫ f` is a Koszul-regular immersion.
 
 ## References
 
@@ -75,14 +69,8 @@ private theorem isRegularImmersion_graph (i : Y ⟶ X) (f : X ⟶ S) [Smooth f] 
   DCAG.AlgebraicGeometry.isRegularImmersion_of_smooth_section
     (pullback.fst (i ≫ f) f) (graph i f) (graph_fst i f)
 
-/-- Koszul-regularity transports along an equality of immersions. The instance argument of
-`IsKoszulRegularImmersion` makes the corresponding rewrite fail on the motive. -/
-private theorem isKoszulRegularImmersion_congr {i j : Y ⟶ X} [IsImmersion i] [IsImmersion j]
-    (h : i = j) (hi : IsKoszulRegularImmersion i) : IsKoszulRegularImmersion j := by
-  subst h; exact hi
-
-/-- **Stacks 067S** for Koszul-regular immersions. If the composite of an immersion with a smooth
-morphism is Koszul-regular, the immersion is Koszul-regular. -/
+/-- If the composite of an immersion with a smooth morphism is Koszul-regular, then so is the
+immersion ([Stacks, Tag 067S]). -/
 @[stacks 067S "koszul_regular"]
 theorem isKoszulRegularImmersion_of_comp_of_smooth
     (i : Y ⟶ X) (f : X ⟶ S) [IsImmersion i] [IsImmersion (i ≫ f)] [Smooth f]
@@ -94,9 +82,9 @@ theorem isKoszulRegularImmersion_of_comp_of_smooth
       (isRegularImmersion_graph i f)
   have hsnd : IsKoszulRegularImmersion (pullback.snd (i ≫ f) f) :=
     DCAG.AlgebraicGeometry.isKoszulRegularImmersion_pullback_snd_of_flat (i ≫ f) f hj
-  exact isKoszulRegularImmersion_congr (graph_snd i f)
-    (DCAG.AlgebraicGeometry.isKoszulRegularImmersion_comp
-      (graph i f) (pullback.snd (i ≫ f) f) hΓ hsnd)
+  convert DCAG.AlgebraicGeometry.isKoszulRegularImmersion_comp
+    (graph i f) (pullback.snd (i ≫ f) f) hΓ hsnd
+  exact (graph_snd i f).symm
 
 end DCAG.AlgebraicGeometry.RegularIdealSheaf
 

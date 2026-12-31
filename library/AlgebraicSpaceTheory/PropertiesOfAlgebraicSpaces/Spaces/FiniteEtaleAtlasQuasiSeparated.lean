@@ -2,23 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteEtaleAtlasQuasiSeparated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# A finite étale atlas by a quasi-separated scheme
-
-An algebraic space admitting a finite surjective étale morphism from a quasi-separated scheme
-is quasi-separated.
+# The terminal scheme in a big fppf site
 
 ## Main results
 
-* `AlgebraicGeometry.BigFppfSite.contains_terminal`: a big fppf site contains the terminal
-  scheme.
+* `AlgebraicGeometry.BigFppfSite.contains_terminal`: a big fppf site contains the terminal scheme.
 -/
 
 @[expose] public section

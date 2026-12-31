@@ -74,7 +74,7 @@ theorem triangEnvelope_push_of_section
     AlgebraicSpace.isRegularSpace_of_isSmoothHom (hk := x.contained) (σ := x.toBase) s'
       (isSmooth_of_isEtale B S hS x.space.2 hs')
   have hTn : IsNoetherianSpace T :=
-    ⟨hT.isQuasiCompactSpace, IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hT,
+    ⟨hT.isQuasiCompactSpace, IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hT,
       hasEtaleLocalProperty_of_isEtale B S hS T.2 x.space.2 hs' hk.2.2⟩
   have hsep : IsSeparated B S hS s'.hom :=
     isSeparated_of_isAffineHom B S hS s'.hom T.2 x.space.2

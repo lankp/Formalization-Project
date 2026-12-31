@@ -36,8 +36,6 @@ universe u
 
 namespace DCAG.Invariance
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -59,7 +57,7 @@ theorem dimension_eq_of_isProperHom_of_isFlatHom
   have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom f₁ hS' hf₁
   have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom f₂ hS' hf₂
   obtain ⟨V, b, hbs, hb⟩ := S'.2.exists_atlas
-  have hbs' := (surjective_iff_surjective_pointsMap B S hS S'.1 S'.2 V b).1 hbs
+  have hbs' := (presheafSurjective_iff_isSurjective_yoneda B S hS S'.1 S'.2 V b).1 hbs
   rw [dimension_eq_iSup_add_dimension_fibre hfl₁ hS'.2.2 hY₁.2.2 hb hbs',
     dimension_eq_iSup_add_dimension_fibre hfl₂ hS'.2.2 hY₂.2.2 hb hbs']
   exact iSup_congr fun v ↦ by
@@ -86,7 +84,7 @@ theorem isCohenMacaulay_iff_of_isProperHom_of_isFlatHom
     (isNoetherianSpace_of_isProperHom_fieldSpace (hk := s.contained) (σ := s.toBase)
       (BaseChange.isProperHom_snd (f₂ := s.hom) hf)).2.2
   obtain ⟨V, b, hbs, hb⟩ := S'.2.exists_atlas
-  have hbs' := (surjective_iff_surjective_pointsMap B S hS S'.1 S'.2 V b).1 hbs
+  have hbs' := (presheafSurjective_iff_isSurjective_yoneda B S hS S'.1 S'.2 V b).1 hbs
   rw [isCohenMacaulay_iff_forall_fibre hfl₁ hY₁.2.2 hb hbs' (hF hf₁),
     isCohenMacaulay_iff_forall_fibre hfl₂ hY₂.2.2 hb hbs' (hF hf₂)]
   refine forall_congr' fun v ↦ ?_

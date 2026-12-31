@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/RelativeProjGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,68 +12,38 @@ public import SchemeTheory.Divisors.RelativeProj
 /-!
 # Relative `Proj` by gluing the affine charts
 
-Let `S` be a scheme and let `𝒜` be a family of graded rings indexed by the affine opens of `S`,
-with a degree-zero identification `Γ(S, U) ⟶ 𝒜 U 0` and a restriction map `𝒜 V →+*ᵍ 𝒜 U` for
-every inclusion `U ≤ V` of affine opens. Each chart `Proj (𝒜 U)` is then a scheme over `U`, and
-the restrictions induce morphisms `Proj (𝒜 U) ⟶ Proj (𝒜 V)` over `U ⟶ V`. If those squares are
-cartesian, the charts glue to a single scheme over `S`: the *relative `Proj`* of the family.
-
-The gluing itself is Mathlib's `AlgebraicGeometry.Scheme.Cover.RelativeGluingData.glued`, which
-is the relative gluing lemma of Stacks tag 01LH, applied to the locally directed cover of `S` by
-all of its affine opens (`AlgebraicGeometry.Scheme.directedAffineCover`). What this file supplies
-is the datum: the diagram of charts, the natural transformation to the cover, and the proof that
-it is equifibered.
+Let `S` be a scheme and let `𝒜` be a family of graded rings indexed by the affine opens of `S`, with
+a degree-zero identification `Γ(S, U) ⟶ 𝒜 U 0` and a restriction map `𝒜 V →+*ᵍ 𝒜 U` for every
+inclusion `U ≤ V` of affine opens. Each chart `Proj (𝒜 U)` is then a scheme over `U`, and the
+restrictions induce morphisms `Proj (𝒜 U) ⟶ Proj (𝒜 V)` over `U ⟶ V`. If those squares are
+cartesian, the charts glue to a scheme over `S`, the *relative `Proj`* of the family. The gluing is
+`AlgebraicGeometry.Scheme.Cover.RelativeGluingData.glued` for the cover of `S` by all its affine
+opens.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.chartToOpen` is the structure morphism `Proj (𝒜 U) ⟶ U` of a chart.
-* `DCAG.RelativeProj.Data` is the local data a relative `Proj` is glued from.
-* `DCAG.RelativeProj.Data.functor` is the diagram `U ↦ Proj (𝒜 U)` of charts.
-* `DCAG.RelativeProj.Data.gluingData` is the induced relative gluing datum.
-* `DCAG.RelativeProj.Data.relativeProj` is the glued scheme.
-* `DCAG.RelativeProj.Data.toBase` is its structure morphism to `S`.
-* `DCAG.RelativeProj.Data.chartι` is the open immersion of a chart into the glued scheme.
+* `DCAG.RelativeProj.chartToOpen`
+* `DCAG.RelativeProj.Data`
+* `DCAG.RelativeProj.Data.functor`: the diagram of charts: the affine opens of `S`, ordered by
+  inclusion, sent to the `Proj` of the corresponding graded ring
+* `DCAG.RelativeProj.Data.gluingData`: the relative gluing datum over the locally directed cover of
+  `S` by all of its affine opens
+* `DCAG.RelativeProj.Data.relativeProj`: the relative `Proj` of the family `𝒜`: the scheme obtained
+  by gluing the charts `Proj (𝒜 U)` along the affine opens of `S`
+* `DCAG.RelativeProj.Data.toBase`: the structure morphism of the relative `Proj` to its base
+* `DCAG.RelativeProj.Data.chartι`: the chart over an affine open `U` of the base, as a morphism into
+  the relative `Proj`
 
 ## Main results
 
-* `DCAG.RelativeProj.isoSpec_inv_homOfLE`: the inclusion of one affine open into another is
-  `Spec` of the restriction map, read through the two affine identifications.
-* `DCAG.RelativeProj.Data.commSq`: the chart morphisms are morphisms over the base.
-* `DCAG.RelativeProj.Data.isPullback`: the chart squares are cartesian.
+* `DCAG.RelativeProj.isoSpec_inv_homOfLE`
+* `DCAG.RelativeProj.Data.commSq`: the chart morphisms are morphisms over the base
+* `DCAG.RelativeProj.Data.isPullback`: the chart squares are cartesian
 * `DCAG.RelativeProj.Data.isPullback_chartι`: the chart over `U` is the preimage of `U` in the
-  glued scheme. This is the defining property of a relative `Proj`.
-* `DCAG.RelativeProj.Data.toBase_preimage_coe`: the same statement at the level of opens.
-* `DCAG.RelativeProj.Data.iSup_opensRange_chartι`: the charts cover the glued scheme.
-
-## Implementation notes
-
-The cartesian condition is *not* a field of `Data`; what is asked for instead is that each
-`Proj.map` be an open immersion and that its image be the preimage of the corresponding open of
-the base. By `AlgebraicGeometry.IsOpenImmersion.isPullback` those two conditions are equivalent
-to the square being cartesian, and they are what one actually checks: both are statements about
-the topology of `Proj`, with no limits involved. The compatibility of the restriction maps with
-the degree-zero identifications is asked for at the level of rings; it is turned into the
-commuting square of schemes by `AlgebraicGeometry.Proj.map_toSpecZero` together with
-`DCAG.RelativeProj.isoSpec_inv_homOfLE`.
-
-For the blowup of a scheme `S` in a quasi-coherent ideal sheaf `ℐ`, the intended instance has
-`A U := reesAlgebra (ℐ U)` with `𝒜 U := DCAG.Blowup.reesGrading (ℐ U)` from
-`library/Preliminaries/CommutativeAlgebra/Blowup/ReesGrading.lean`, and `base U` the degree-zero
-identification `DCAG.Blowup.reesGradingZeroEquiv`; the charts `Proj (𝒜 U)` are then the affine
-blowups `DCAG.Blowup.blowUpSpec (ℐ U)`. The computation of the left-hand side of
-`opensRange_map` for such an instance is what
-`AlgebraicGeometry.Proj.toSpecZero_preimage_basicOpen` is for.
-
-No `@[stacks]` attribute is attached here. Tag 01NQ is the relative `Proj` of a quasi-coherent
-graded `𝒪_S`-algebra, and the hypothesis `Data.opensRange_map` — that the comparison
-`Proj (𝒜 U) ⟶ Proj (𝒜 V)` is an open immersion onto the preimage of `U`, i.e. tag 01NO — is
-proved in `library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/Charts/` by
-`Situation.projInclusionDomain_eq_top` and `Situation.projInclusion_isPullback`, via a degreewise
-graded localization rather than a base change. `Situation.chartData` is the resulting
-unconditional `Data`, and tag 01NQ is attached to `relativeProj` and its companions in
-`library/SchemeTheory/ConstructionsOfSchemes/RelativeProj/Charts/Descent.lean`.
-
-This file holds the general gluing machinery and `Data`.
+  relative `Proj`
+* `DCAG.RelativeProj.Data.toBase_preimage_coe`: the chart over `U` is the preimage of `U`, as an
+  open subset of the relative `Proj`
+* `DCAG.RelativeProj.Data.iSup_opensRange_chartι`: the charts cover the relative `Proj`
 
 ## References
 
@@ -94,9 +64,7 @@ variable {S : Scheme.{u}} {A σ : S.affineOpens → Type u} [∀ U, CommRing (A 
   [∀ U, SetLike (σ U) (A U)] [∀ U, AddSubgroupClass (σ U) (A U)]
   (𝒜 : ∀ U, ℕ → σ U) [∀ U, GradedRing (𝒜 U)]
 
-/-- A member of `S.affineOpens` is an affine open. The membership proof and the predicate are the
-same statement, but only this spelling has the predicate as its type, which is what the lemmas
-about `IsAffineOpen.isoSpec` need in order to rewrite. -/
+/-- A member of `S.affineOpens` is an affine open. -/
 theorem isAffineOpen (U : S.affineOpens) : IsAffineOpen (U : S.Opens) := U.2
 
 /-- The structure morphism `Proj (𝒜 U) ⟶ U` of the chart over an affine open `U`: the structure
@@ -117,14 +85,10 @@ theorem isoSpec_inv_homOfLE {U V : S.Opens} (hU : IsAffineOpen U) (hV : IsAffine
     IsAffineOpen.isoSpec_inv_ι, IsAffineOpen.isoSpec_inv_ι,
     IsAffineOpen.map_fromSpec hV hU (homOfLE h).op]
 
-/-- The local data a relative `Proj` is glued from: a graded ring for every affine open of the
-base, an identification of its degree-zero part with the sections of the base, and restriction
-maps along inclusions of affine opens which are open immersions on `Proj` with the expected
-image.
-
-The fields `restrict_id` and `restrict_comp` make the restrictions functorial, `base_restrict`
-makes them compatible with the degree-zero identifications, and `isOpenImmersion_map` together
-with `opensRange_map` say that `Proj (𝒜 U)` is the preimage of `U` in `Proj (𝒜 V)`. -/
+/-- Gluing data for a relative `Proj`: a graded ring `𝒜 U` for every affine open `U` of the base, an
+identification of its degree-zero part with the sections of the base, and functorial open immersions
+`Proj (𝒜 U) ⟶ Proj (𝒜 V)` for `U ≤ V`, compatible with these identifications, with image the
+preimage of `U`. -/
 structure Data where
   /-- The identification of the degree-zero part of `𝒜 U` with the sections of `S` over `U`. -/
   base (U : S.affineOpens) : Γ(S, U.1) ⟶ CommRingCat.of (𝒜 U 0)
@@ -158,7 +122,7 @@ opens of the base. -/
 abbrev map {U V : S.affineOpens} (h : U ≤ V) : Proj (𝒜 U) ⟶ Proj (𝒜 V) :=
   Proj.map (d.restrict h) (d.irrelevant_le h)
 
-/-- **The chart morphisms are morphisms over the base.** -/
+/-- The chart morphisms are morphisms over the base. -/
 theorem commSq {U V : S.affineOpens} (h : U ≤ V) :
     d.map h ≫ chartToOpen 𝒜 V (d.base V) = chartToOpen 𝒜 U (d.base U) ≫ S.homOfLE h := by
   rw [chartToOpen, chartToOpen, Proj.map_toSpecZero_assoc, Category.assoc, Category.assoc,
@@ -168,9 +132,7 @@ theorem commSq {U V : S.affineOpens} (h : U ≤ V) :
     (fun k ↦ Proj.toSpecZero (𝒜 U) ≫ Spec.map k ≫ (isAffineOpen V).isoSpec.inv)
     (d.base_restrict h).symm
 
-/-- **The chart squares are cartesian.** This is the equifibered condition that the relative
-gluing lemma asks for; it follows from the two topological hypotheses of `Data` by
-`AlgebraicGeometry.IsOpenImmersion.isPullback`. -/
+/-- The chart squares are cartesian. -/
 theorem isPullback {U V : S.affineOpens} (h : U ≤ V) :
     IsPullback (d.map h) (chartToOpen 𝒜 U (d.base U)) (chartToOpen 𝒜 V (d.base V))
       (S.homOfLE h) :=
@@ -202,8 +164,8 @@ def gluingData : Scheme.Cover.RelativeGluingData S.directedAffineCover where
   natTrans := d.natTrans
   equifibered _ _ h := d.isPullback (leOfHom h)
 
-/-- **The relative `Proj` of the family `𝒜`:** the scheme obtained by gluing the charts
-`Proj (𝒜 U)` along the affine opens of `S`. -/
+/-- The relative `Proj` of the family `𝒜`: the scheme obtained by gluing the charts `Proj (𝒜 U)`
+along the affine opens of `S`. -/
 def relativeProj : Scheme.{u} := d.gluingData.glued
 
 /-- The structure morphism of the relative `Proj` to its base. -/
@@ -213,9 +175,7 @@ def toBase : d.relativeProj ⟶ S := d.gluingData.toBase
 def chartι (U : S.affineOpens) : Proj (𝒜 U) ⟶ d.relativeProj :=
   colimit.ι d.gluingData.functor U
 
-/-- **The chart over `U` is the preimage of `U` in the relative `Proj`.** This is the defining
-property of a relative `Proj`: it is a scheme over `S` whose restriction to each affine open `U`
-of the base is `Proj (𝒜 U)`. -/
+/-- The chart over `U` is the preimage of `U` in the relative `Proj`. -/
 theorem isPullback_chartι (U : S.affineOpens) :
     IsPullback (chartToOpen 𝒜 U (d.base U)) (d.chartι U) U.1.ι d.toBase :=
   d.gluingData.isPullback_natTrans_ι_toBase U

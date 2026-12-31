@@ -5,11 +5,38 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.Simplicial.ExtChangeOfUniverse
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSheafHomOverRing
-public import Preliminaries.CohomologyOnSites.DerivedSheafHomModel
-public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomDegreeTransport
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherent.WeakSerre.DerivedComparison
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomModels
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomDegree
 public import Preliminaries.DerivedCategories.Functors.DerivedUnit
 public import Preliminaries.DerivedCategories.Functors.MapDerivedCategoryHomologyCocycle
+public import SchemeTheory.CohomologyOfSchemes.AmpleH1Vanishing.SectionsEpi
+public import SchemeTheory.Descent.AssociatedModule.UnitQuasicoherent
+public import SchemeTheory.EtaleCohomology.CechComparison.AssociatedModuleOnCoarserTopologies
+public import SchemeTheory.EtaleCohomology.Descent.Module.AmitsurAcyclic
+public import SchemeTheory.EtaleCohomology.EtaleZariskiCohomology
+public import SchemeTheory.EtaleCohomology.HenselianRings.StrictHenselizationComponentLift
+public import SchemeTheory.LimitsOfSchemes.General.Approximation
+public import SchemeTheory.LimitsOfSchemes.GenericPoints
+public import SchemeTheory.LimitsOfSchemes.ProperFinitePresentationLimit
+public import SchemeTheory.LimitsOfSchemes.ProperImageSystemModels
+public import SchemeTheory.MorphismsOfSchemes.Dominant.GenericPoints
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.FinitePresentationOpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.ProperComplementExtension
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.Schemes.Valuative.Specialization
+public import SchemeTheory.TopologiesOnSchemes.AffineRefinement
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleBaseChangeNaturality
+public import SchemeTheory.TopologiesOnSchemes.CartesianModulesOnAffineSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Equivalence
+public import SchemeTheory.TopologiesOnSchemes.Ph.ProperImmersion
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Coproduct
+public import SchemeTheory.TopologiesOnSchemes.StandardCoveringSingletonReduction
+public import SchemeTheory.TopologiesOnSchemes.Vtopology.CoveringExistence
 
 /-!
 # The cohomology of the derived sheaf hom over a base ring, on cocycles
@@ -235,12 +262,6 @@ theorem homologySectionsToDerivedSheafHom_comp_forgetIso (n : ℤ) :
 
 variable [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)]
 
 /-- **The cohomology of the derived sheaf hom on the class of a cocycle.**  For complexes $P$ and
 $J$ of modules, the identification of $H^n(R\Gamma(R\mathcal{H}om(P, J)))$ with
@@ -277,12 +298,12 @@ def homOfHomologySections (P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y
     ((homologySectionsHomComplexIso Y hT φ P J n).hom w)) ≫
       (DerivedCategory.Q.commShiftIso n).hom.app J
 
-omit [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor Y.O)
-      (ComplexShape.up ℤ)] in
+/-- The class zero defines the morphism zero. -/
+@[simp]
+theorem homOfHomologySections_zero (P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y.O)) ℤ)
+    (n : ℤ) : homOfHomologySections Y hT φ P J n 0 = 0 := by
+  simp [homOfHomologySections]
+
 /-- For a K-injective complex $J$, every morphism $P \to J[n]$ of the derived category is defined
 by a unique class of cocycles of sections of $\mathcal{H}om^\bullet(P, J)$ over the terminal object.
 -/
@@ -464,5 +485,15 @@ def homOfHomologyGlobalSections (P J : CochainComplex Z.Modules ℤ) (n : ℤ)
   RingedSite.homOfHomologySections (ringedSite Z.sheaf)
       (T := (⊤ : Opens Z.toTopCat)) isTerminalTop
       ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom P J n w
+
+/-- `AlgebraicGeometry.homOfHomologyGlobalSections` is the morphism of
+`AlgebraicGeometry.RingedSite.homOfHomologySections` for the ringed site of $Z$. -/
+theorem homOfHomologyGlobalSections_eq (P J : CochainComplex Z.Modules ℤ) (n : ℤ)
+    (w : (((globalSectionsOver g).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      (RingedSite.sheafHomComplex (ringedSite Z.sheaf) P J).obj).homology n) :
+    homOfHomologyGlobalSections g P J n w =
+      RingedSite.homOfHomologySections (ringedSite Z.sheaf)
+        (T := (⊤ : Opens Z.toTopCat)) isTerminalTop
+        ((Scheme.ΓSpecIso (.of A)).inv ≫ g.appTop).hom P J n w := rfl
 
 end AlgebraicGeometry

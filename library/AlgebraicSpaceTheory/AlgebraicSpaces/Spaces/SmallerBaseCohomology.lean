@@ -2,62 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallerBaseCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeModules
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Quot.TwistedEulerCharacteristic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseEquivalence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleIsoCongr
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallEtaleRelocalize
 public import Preliminaries.CohomologyOnSites.Modules.SiteEquivalenceCohomology
 
 /-!
-# Cohomology of an algebraic space over a smaller base scheme
+# Cohomology of an algebraic space over a smaller base
 
-Let `h : W ⟶ S` be a morphism of a big fppf site and let `Y` be an algebraic space over `S`
-together with a morphism `φ : Y ⟶ W` to the representable algebraic space of `W`. By Stacks
-04SG, `Y` is the lower-shriek extension `Λ_h Y'` of an algebraic space `Y'` over `W`,
-`AlgebraicGeometry.Space.spaceOverSmallerBase`. The two are the same space seen over two bases,
-and this file shows that their cohomology is the same:
-
-* their small étale sites are equivalent, with the same underlying schemes, so that their
-  structure sheaves correspond on the nose;
-* the categories of modules are therefore equivalent, by
-  `AlgebraicGeometry.Space.smallerBaseModulesEquivalence`;
-* the cohomology of a module on `Y` is that of the corresponding module on `Y'`, and the
-  structure of `W`-module that `φ` puts on the former is the one the structure morphism of `Y'`
-  puts on the latter.
-
-For `W = Spec k` the spectrum of a field this says that the Euler characteristic of a module on
-`Y`, computed along `φ` (`AlgebraicGeometry.Space.eulerCharacteristicAlong`), is the alternating
-sum of the dimensions of the cohomology of the corresponding module on the algebraic space `Y'`
-over `Spec k`: the alternating sum that `AlgebraicGeometry.Space.eulerCharacteristic` (Stacks
-0DN1) takes for a proper `Y'`.
+Let `h : W ⟶ S` be a morphism of the site, `Y` an algebraic space over `S` with a morphism
+`φ : Y ⟶ h_W`, and `Y'` the same space over `W`.  The small étale sites of `Y` and `Y'` are
+equivalent, so modules and their cohomology are the same.  If `W` is affine, this respects the
+module structure over `Γ(W, 𝒪_W)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.spaceOverSmallerBase`: the algebraic space `Y'` over `W` with
-  `Λ_h Y' ≅ Y` over `W`, the quasi-inverse of Stacks 04SG.
-* `AlgebraicGeometry.Space.relocalizeSpaceOverSmallerBaseIso`: the identification `Λ_h Y' ≅ Y`.
-* `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence`: the small étale sites of `Y'` and
-  of `Y` are equivalent.
-* `AlgebraicGeometry.Space.smallerBaseModulesEquivalence`: the module categories of `Y` and `Y'`
-  are equivalent.
-* `AlgebraicGeometry.Space.smallerBaseCohomologyIso`: the cohomology of a module on `Y`, as a
-  module over `Γ(W, 𝒪_W)` along `φ`, is the cohomology over the base `W` of the corresponding
-  module on `Y'`.
+* `Space.spaceOverSmallerBase`: the algebraic space `Y'` over `W`.
+* `Space.smallerBaseSmallEtaleEquivalence`: the equivalence of the small étale sites.
+* `Space.smallerBaseModulesEquivalence`: the equivalence of the categories of modules.
+* `Space.smallerBaseCohomologyIso`: the isomorphism of the cohomology modules over `Γ(W, 𝒪_W)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.relocalizeSpaceOverSmallerBaseIso_hom_comp`: the identification
-  `Λ_h Y' ≅ Y` is one over `W`.
+* `Space.relocalizeSpaceOverSmallerBaseIso_hom_comp`: the isomorphism of `Λ Y'` and `Y` is one over
+  `W`.
 
 ## References
 
-* [Stacks Project, Tag 04SG](https://stacks.math.columbia.edu/tag/04SG)
 * [Stacks Project, Tag 03I5](https://stacks.math.columbia.edu/tag/03I5)
-* [Stacks Project, Tag 0DN1](https://stacks.math.columbia.edu/tag/0DN1)
+* [Stacks Project, Tag 04SG](https://stacks.math.columbia.edu/tag/04SG)
 -/
 
 @[expose] public noncomputable section
@@ -71,17 +49,12 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Contains S)
   (h : B.obj hW ⟶ B.obj hS) (Y : AlgebraicSpaces B S hS) (φ : Y.1 ⟶ yoneda.obj (Over.mk h))
 
-/-! ### The space over the smaller base -/
-
-/-- **The algebraic space over `W` underlying an algebraic space `Y` over `S` with a morphism
-`φ : Y ⟶ W`**: the image of `(Y, φ)` under the quasi-inverse of the equivalence of Stacks
-04SG. -/
+/-- The algebraic space over `W` given by an algebraic space `Y` over `S` and a morphism
+`φ : Y ⟶ h_W`. -/
 def spaceOverSmallerBase : AlgebraicSpaces B W hW :=
   (spacesOverSmallerBaseEquivalence B W S hW hS h).inverse.obj ⟨Over.mk φ, Y.2⟩
 
-/-- The lower-shriek extension of `AlgebraicGeometry.Space.spaceOverSmallerBase` is `Y` again:
-the counit of the equivalence of Stacks 04SG, read through the identification of its functor
-with the lower-shriek extension. -/
+/-- The isomorphism of `Λ Y'` and `Y`. -/
 def relocalizeSpaceOverSmallerBaseIso :
     (OverShriek.relocalizePresheafFunctor h).obj (spaceOverSmallerBase B W S hW hS h Y φ).1 ≅
       Y.1 :=
@@ -90,8 +63,7 @@ def relocalizeSpaceOverSmallerBaseIso :
     (Over.forget _).mapIso ((ObjectProperty.ι _).mapIso
       ((spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.app ⟨Over.mk φ, Y.2⟩))
 
-/-- **The identification `Λ_h Y' ≅ Y` is one over `W`**: followed by `φ` it is the structural
-morphism of the lower-shriek extension, which reads off the factorization through `W`. -/
+/-- The isomorphism of `Λ Y'` and `Y` is one over `W`. -/
 theorem relocalizeSpaceOverSmallerBaseIso_hom_comp :
     (relocalizeSpaceOverSmallerBaseIso B W S hW hS h Y φ).hom ≫ φ =
       OverShriek.relocalizeToYoneda h (spaceOverSmallerBase B W S hW hS h Y φ).1 := by
@@ -99,20 +71,16 @@ theorem relocalizeSpaceOverSmallerBaseIso_hom_comp :
       ((spacesOverSmallerBaseEquivalence B W S hW hS h).counitIso.hom.app ⟨Over.mk φ, Y.2⟩))
   rw [← relocalizeToYoneda_eq B W S hW hS h (spaceOverSmallerBase B W S hW hS h Y φ)]
   simp only [relocalizeSpaceOverSmallerBaseIso]
-  exact congrArg (fun k => (smallerBasePresheafForgetIso B W S hW hS h).inv.app
+  exact congrArg (fun k ↦ (smallerBasePresheafForgetIso B W S hW hS h).inv.app
     (spaceOverSmallerBase B W S hW hS h Y φ).1 ≫ k) hw
 
-/-- **The small étale sites of `Y'` and of `Y` are equivalent**, by an equivalence which does
-not change the underlying scheme of a chart: the equivalence of the small étale sites of `Y'`
-and of its lower-shriek extension, followed by the one induced by the identification
-`Λ_h Y' ≅ Y`. -/
+/-- The equivalence of the small étale sites of `Y'` and `Y`. -/
 def smallerBaseSmallEtaleEquivalence :
     SmallEtale B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1 ≌ SmallEtale B S hS Y.1 :=
-  (SmallEtale.relocalizeEquivalence B W S hW hS h (spaceOverSmallerBase B W S hW hS h Y φ).1).trans
+  (SmallEtale.relocalize B hW hS h _ (spaceOverSmallerBase B W S hW hS h Y φ).2).trans
     (SmallEtale.congr B S hS (relocalizeSpaceOverSmallerBaseIso B W S hW hS h Y φ))
 
-/-- The functor of `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence` is continuous for
-the étale topologies on the small étale sites of `Y'` and of `Y`. -/
+/-- The equivalence of the small étale sites is continuous. -/
 instance smallerBaseSmallEtaleEquivalence_functor_isContinuous :
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).functor.IsContinuous
       (SmallEtale.topology B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1)
@@ -123,8 +91,7 @@ instance smallerBaseSmallEtaleEquivalence_functor_isContinuous :
     (SmallEtale.topology B S hS
       ((OverShriek.relocalizePresheafFunctor h).obj (spaceOverSmallerBase B W S hW hS h Y φ).1)) _
 
-/-- The inverse of `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence` is continuous for
-the étale topologies on the small étale sites of `Y` and of `Y'`. -/
+/-- The inverse equivalence of the small étale sites is continuous. -/
 instance smallerBaseSmallEtaleEquivalence_inverse_isContinuous :
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ).inverse.IsContinuous
       (SmallEtale.topology B S hS Y.1)
@@ -140,25 +107,26 @@ instance smallerBaseSmallEtaleEquivalence_inverse_isContinuous :
     (SmallEtale.topology B S hS
       ((OverShriek.relocalizePresheafFunctor h).obj (spaceOverSmallerBase B W S hW hS h Y φ).1)) _
 
-/-- **The modules on `Y` and on `Y'` are the same**: transport along the equivalence of small
-étale sites `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalence`, which carries the
-structure sheaf of `Y` to that of `Y'` on the nose. -/
+/-- The equivalence of the modules on `Y` and on `Y'`. -/
 def smallerBaseModulesEquivalence :
     Modules.{u, m} B S hS Y.1 Y.2 ≌
       Modules.{u, m} B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
         (spaceOverSmallerBase B W S hW hS h Y φ).2 :=
-  @DCAG.SheafOfModules.reindexEquivalence.{u, m} _ _ _ _
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J
-    (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).J
+  DCAG.SheafOfModules.reindexEquivalence (J := SmallEtale.topology B S hS Y.1)
+    (J' := SmallEtale.topology B W hW _)
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ)
-    (smallerBaseSmallEtaleEquivalence_functor_isContinuous B W S hW hS h Y φ)
-    (smallerBaseSmallEtaleEquivalence_inverse_isContinuous B W S hW hS h Y φ)
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
 
-/-- **A chart of `Y'`, read as a chart of `Y`, maps to `W` by its structure morphism**: the
-morphism `U ⟶ W` that `φ` induces on the chart of `Y` attached to a chart `U` of `Y'` is the
-structure morphism of `U` as a scheme over `W`. -/
+/-- For a chart `U` of a presheaf `F` over `W` the morphism `h_U ⟶ Λ F ⟶ h_W` is the structure
+morphism of `U`. -/
+private theorem relocalizeChart_hom_comp_relocalizeToYoneda (F : (BigFppfOver B W hW)ᵒᵖ ⥤ Type u)
+    (A : CostructuredArrow yoneda F) :
+    ((OverShriek.relocalizeChart h F).obj A).hom ≫ OverShriek.relocalizeToYoneda h F =
+      yoneda.map (relocalizeOverHom B W S hW hS h A.left) := by
+  ext V k
+  exact Over.OverMorphism.ext rfl
+
+/-- For a chart `U` of `Y'` the morphism `U ⟶ Y ⟶ h_W` is the structure morphism of `U`. -/
 theorem chartToScheme_smallerBaseSmallEtaleEquivalence_functor_obj
     (U : SmallEtale B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1) :
     chartToScheme B S hS Y.1 φ
@@ -167,13 +135,11 @@ theorem chartToScheme_smallerBaseSmallEtaleEquivalence_functor_obj
         ((SmallEtale.toOver B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1).obj U) := by
   apply Yoneda.fullyFaithful.map_injective
   rw [chartToScheme, Functor.FullyFaithful.map_preimage]
-  refine Eq.trans ?_ (relocalizeChart_comp_relocalizeToYoneda B W S hW hS h U.obj.hom)
-  rw [← relocalizeSpaceOverSmallerBaseIso_hom_comp B W S hW hS h Y φ]
-  rfl
+  have hU := relocalizeChart_hom_comp_relocalizeToYoneda B W S hW hS h _ U.obj
+  rw [← relocalizeSpaceOverSmallerBaseIso_hom_comp B W S hW hS h Y φ] at hU
+  exact (Category.assoc _ _ _).trans hU
 
-/-- The ring map `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_{Y'})` restricting global functions along the
-equivalence of small étale sites; it is bijective, by
-`DCAG.Cohomology.SiteModules.bijective_reindexGlobalSectionRingHom`. -/
+/-- The restriction `Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_(Y'))`. -/
 abbrev smallerBaseGlobalSectionRingHom :
     DCAG.Cohomology.SiteModules.GlobalSectionRing
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) →+*
@@ -181,16 +147,13 @@ abbrev smallerBaseGlobalSectionRingHom :
         ((DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
             (spaceOverSmallerBase B W S hW hS h Y φ).2).O)) :=
-  @DCAG.Cohomology.SiteModules.reindexGlobalSectionRingHom _ _ _ _
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J
-    (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).J
+  DCAG.Cohomology.SiteModules.reindexGlobalSectionRingHom (J := SmallEtale.topology B S hS Y.1)
+    (J' := SmallEtale.topology B W hW _)
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ)
-    (smallerBaseSmallEtaleEquivalence_functor_isContinuous B W S hW hS h Y φ)
-    ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
 
-/-- **The cohomology of a module on `Y` is that of the corresponding module on `Y'`**, as modules
-over `Γ(Y, 𝒪_Y)`, the latter along `AlgebraicGeometry.Space.smallerBaseGlobalSectionRingHom`. -/
+/-- The cohomology of a module on `Y` is that of the corresponding module on `Y'`, as modules over
+`Γ(Y, 𝒪_Y)`. -/
 def smallerBaseGlobalModuleCohomologyIso (M : Modules.{u, max (u + 1) m} B S hS Y.1 Y.2) (i : ℕ) :
     (DCAG.Cohomology.SiteModules.globalModuleCohomology.{u + 1, u, u, m}
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) i).obj
@@ -201,33 +164,24 @@ def smallerBaseGlobalModuleCohomologyIso (M : Modules.{u, max (u + 1) m} B S hS 
             (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
               (spaceOverSmallerBase B W S hW hS h Y φ).2).O)) i).obj
           ((smallerBaseModulesEquivalence.{u, max (u + 1) m} B W S hW hS h Y φ).functor.obj M)) :=
-  @DCAG.Cohomology.SiteModules.reindexGlobalModuleCohomologyIso.{u + 1, u, u, m} _ _ _ _
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J
-    (smallEtaleRingedSite B W hW (spaceOverSmallerBase B W S hW hS h Y φ).1
-      (spaceOverSmallerBase B W S hW hS h Y φ).2).J
+  DCAG.Cohomology.SiteModules.reindexGlobalModuleCohomologyIso.{u + 1, u, u, m}
+    (J := SmallEtale.topology B S hS Y.1)
+    (J' := SmallEtale.topology B W hW _)
     (smallerBaseSmallEtaleEquivalence B W S hW hS h Y φ)
-    (smallerBaseSmallEtaleEquivalence_functor_isContinuous B W S hW hS h Y φ)
-    (smallerBaseSmallEtaleEquivalence_inverse_isContinuous B W S hW hS h Y φ)
-    ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) M i
-
-/-! ### Cohomology over an affine smaller base -/
+    (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) M i
 
 section Affine
 
 variable (A : Type u) [CommRing A] (hA : B.Contains (Spec (.of A))) (g : B.obj hA ⟶ B.obj hS)
   (φA : Y.1 ⟶ yoneda.obj (Over.mk g))
 
-/-- The ring map `A ⟶ Γ(Y, 𝒪_Y)` that a morphism `φ : Y ⟶ Spec A` induces on global functions,
-`A = Γ(Spec A, 𝒪)` being read through `AlgebraicGeometry.Scheme.ΓSpecIso`. -/
+/-- The ring homomorphism `A ⟶ Γ(Y, 𝒪_Y)` given by `φ : Y ⟶ Spec A`. -/
 abbrev smallerBaseRingHom :
     A →+* DCAG.Cohomology.SiteModules.GlobalSectionRing
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) :=
   (globalSectionsRingHom B S hS Y.1 Y.2 φA).comp (Scheme.ΓSpecIso (.of A)).inv.hom
 
-/-- **The `A`-module structure that `φ : Y ⟶ Spec A` puts on global functions of `Y` is the one
-the structure morphism of `Y'` puts on those of `Y'`**: restricting along the equivalence of
-small étale sites intertwines `AlgebraicGeometry.Space.smallerBaseRingHom` with
-`AlgebraicGeometry.Space.baseRingHom`. -/
+/-- The composite `A ⟶ Γ(Y, 𝒪_Y) ⟶ Γ(Y', 𝒪_(Y'))` is given by the structure morphism of `Y'`. -/
 theorem reindexGlobalSectionRingHom_comp_smallerBaseRingHom :
     (smallerBaseGlobalSectionRingHom B _ S hA hS g Y φA).comp
       (smallerBaseRingHom B S hS Y A hA g φA) =
@@ -237,7 +191,7 @@ theorem reindexGlobalSectionRingHom_comp_smallerBaseRingHom :
   change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartToScheme B S hS Y.1 φA
       ((smallerBaseSmallEtaleEquivalence B _ S hA hS g Y φA).functor.obj U.unop))).op).hom
         ((Scheme.ΓSpecIso (.of A)).inv.hom a) = _
-  refine (congrArg (fun (k : _ ⟶ Over.mk g) =>
+  refine (congrArg (fun (k : _ ⟶ Over.mk g) ↦
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom
         ((Scheme.ΓSpecIso (.of A)).inv.hom a))
     (chartToScheme_smallerBaseSmallEtaleEquivalence_functor_obj B _ S hA hS g Y φA
@@ -245,8 +199,8 @@ theorem reindexGlobalSectionRingHom_comp_smallerBaseRingHom :
         (spaceOverSmallerBase B _ S hA hS g Y φA).1))).trans ?_
   rfl
 
-/-- **The cohomology of a module on `Y`, as an `A`-module along `φ : Y ⟶ Spec A`, is the
-cohomology over the base `Spec A` of the corresponding module on `Y'`.** -/
+/-- The cohomology of a module on `Y`, an `A`-module by `φ : Y ⟶ Spec A`, is the cohomology over
+`Spec A` of the corresponding module on `Y'`. -/
 def smallerBaseCohomologyIso (M : Modules.{u, max (u + 1) m} B S hS Y.1 Y.2) (i : ℕ) :
     (ModuleCat.restrictScalars (smallerBaseRingHom B S hS Y A hA g φA)).obj
         ((DCAG.Cohomology.SiteModules.globalModuleCohomology.{u + 1, u, u, m}
@@ -264,5 +218,3 @@ def smallerBaseCohomologyIso (M : Modules.{u, max (u + 1) m} B S hS Y.1 Y.2) (i 
 end Affine
 
 end AlgebraicGeometry.Space
-
-end

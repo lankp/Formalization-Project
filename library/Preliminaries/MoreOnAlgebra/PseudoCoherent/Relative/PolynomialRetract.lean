@@ -2,20 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/PolynomialRetract.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
-public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
-public import Mathlib.RingTheory.Polynomial.Basic
-public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.MoreOnAlgebra.Homology.KFlat
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
-
-@[expose] public section
 
 /-!
 # Derived tensor product along evaluation of a polynomial ring at zero
@@ -30,29 +24,12 @@ shift, and nothing is lost by adjoining a variable and evaluating it at zero.
 * `PseudoCoherence.DerivedTensoringDatum`, `PseudoCoherence.KFlatDerivedTensoringDatum`: the
   data of a derived tensor product on `D(R)`, as the lemma's hypothesis.
 
-## Implementation notes
-
-Mathlib does not package the derived tensor product on `D(R)`, so it is a hypothesis: a
-bifunctor together with the comparison maps to termwise tensor product and the universal
-property making each `- ⊗ᴸ M[0]` the total left derived functor of `- ⊗ M`. Those data pin the
-bifunctor down as *the* derived tensor product, and the K-flat computation rule is what lets it
-be evaluated on a resolution. The statement quantifies over every such datum, so a caller
-holding any construction of the derived tensor product can apply it.
-
-The argument is the short exact sequence `0 → R[x] --·x--> R[x] → R → 0` of `R[x]`-modules,
-tensored with a K-flat resolution of `K` extended along `R → R[x]`. Multiplication by `x`
-becomes zero after tensoring with `R`, so the resulting distinguished triangle splits, and
-tag 06Y1 supplies K-flatness of the extended resolution while 06Y4 supplies the resolution.
-
-Tags 06Y1 and 06Y4 belong to Chapter 15 sections 59 and 60, and 0652 to section 66; their
-providers are `library/Preliminaries/MoreOnAlgebra/KFlat/{BaseChange,Resolution}.lean` and
-`library/Preliminaries/MoreOnAlgebra/TorAmplitude/Defs.lean`, which this module cites rather than
-restating.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.1 (065F)](https://stacks.math.columbia.edu/tag/065F)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open CategoryTheory.Pretriangulated
@@ -69,7 +46,7 @@ universe u v
 
 /-- The functor from complexes to the derived category obtained by tensoring each term on the
 right with `M` and then localizing at quasi-isomorphisms. -/
-public noncomputable abbrev tensorRightComplexToDerived {R : Type u} [CommRing R]
+noncomputable abbrev tensorRightComplexToDerived {R : Type u} [CommRing R]
     (M : ModuleCat.{v} R) :
     CochainComplex (ModuleCat.{v} R) ℤ ⥤ DerivedCategory (ModuleCat.{v} R) :=
   (tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -79,7 +56,7 @@ public noncomputable abbrev tensorRightComplexToDerived {R : Type u} [CommRing R
 is the total left derived functor of termwise tensor product, together with the comparison
 morphisms that identify it as such, and the shift and triangulated structures on those
 restrictions. -/
-public structure DerivedTensoringDatum (R : Type u) [CommRing R] where
+structure DerivedTensoringDatum (R : Type u) [CommRing R] where
   /-- The bifunctor `(K, L) ↦ K ⊗ᴸ[R] L`. -/
   tensor :
     DerivedCategory (ModuleCat.{v} R) ⥤
@@ -108,7 +85,7 @@ public structure DerivedTensoringDatum (R : Type u) [CommRing R] where
 /-- A derived tensor product for which the comparison with termwise tensor product is an
 isomorphism on K-flat complexes; this is the computation rule that lets it be evaluated on a
 K-flat resolution. -/
-public structure KFlatDerivedTensoringDatum (R : Type u) [CommRing R]
+structure KFlatDerivedTensoringDatum (R : Type u) [CommRing R]
     extends DerivedTensoringDatum.{u, max u v} R where
   /-- On a K-flat complex, the comparison with ordinary tensor product is an isomorphism. -/
   comparison_isIso_of_kFlat : ∀ (M : ModuleCat.{max u v} R)

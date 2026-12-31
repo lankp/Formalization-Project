@@ -2,35 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/LocallyProjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Locally projective quasi-coherent modules
-
-A quasi-coherent sheaf of modules on a scheme is locally projective when its module of sections
-on every affine open is projective over the ring of functions on that open.
+# Locally projective modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.IsLocallyProjective` is the predicate that the sections of a
-  sheaf of modules on every affine open are projective.
+* `AlgebraicGeometry.Scheme.Modules.IsLocallyProjective`: the sections over every affine open are
+  projective.
 
 ## Implementation notes
 
-The universe of the module sections is independent of the universe of the scheme, so the
-predicate also applies to modules obtained by restriction from a site whose sections live in
-another universe.
-
-The predicate is defined for every sheaf of modules, although the Stacks Project applies it to
-quasi-coherent sheaves. This harmless generalization lets quasi-coherence remain an independent
-hypothesis in results using the definition. It is an abbreviation so clients can use its
-affine-open characterization directly.
+The Stacks Project defines the notion for quasi-coherent modules; quasi-coherence is a separate
+hypothesis here.  The universe of the sections is independent of that of the scheme.
 
 ## References
 
@@ -45,14 +36,13 @@ universe u m
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- A sheaf of modules on a scheme is locally projective if its sections on every affine open
-are projective over the ring of functions on that open. -/
+/-- A sheaf of modules on a scheme is locally projective if its sections over every affine open are
+projective over the ring of functions there.  It is an abbreviation, since it is applied to affine
+opens directly. -/
 @[stacks 05JP]
-public abbrev IsLocallyProjective {X : Scheme.{u}}
+abbrev IsLocallyProjective {X : Scheme.{u}}
     (M : SheafOfModules.{m} X.ringCatSheaf) : Prop :=
   ∀ U : X.Opens, IsAffineOpen U →
     @Module.Projective Γ(X, U) _ (M.val.obj (.op U)) _ (M.val.obj (.op U)).isModule
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

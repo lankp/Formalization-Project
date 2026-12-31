@@ -1,41 +1,41 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectPerfectObjectsCanonical.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTensorTorAmplitudeOver
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorDimensionStalkObject
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectTriangulated
-public import Preliminaries.ModulesOnSites.Flat
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.BasicProperties
-public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedCharacterization
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
 public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedTensorProduct
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
 
 /-!
-# Perfect objects are perfect relative to the base, at the derived tensor product of Stacks 06YU
+# Perfect objects are perfect relative to a flat base
 
-Let `f : X ⟶ S` be a morphism of schemes which is flat and locally of finite presentation. We
-prove the two assertions of [Stacks, Tag 0DI4], relative perfectness being read at the canonical
+Let `f : X ⟶ S` be a morphism of schemes which is flat and locally of finite presentation. We prove
+the two assertions of [Stacks, Tag 0DI4], relative perfectness being read at the canonical
 certificate family `AlgebraicGeometry.RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily`,
 the derived tensor product of each open subspace of `(X, f⁻¹𝒪_S)`.
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.hasTorAmplitudeCanonical_derivedStalk_base_of_flat`: for `f` flat,
-  Tor amplitude of a derived stalk over the local ring of `X` gives the same Tor amplitude over
-  the local ring of `S`.
-* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_canonical_of_isPerfect`: a perfect object
-  of `D(𝒪_X)` is perfect relative to `S`.
+  Tor amplitude of a derived stalk over the local ring of `X` gives the same Tor amplitude over the
+  local ring of `S`.
+* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_canonical_of_isPerfect`: a perfect object of
+  `D(𝒪_X)` is perfect relative to `S`.
 
 ## References
 
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 * [Stacks Project, Tag 0DI4](https://stacks.math.columbia.edu/tag/0DI4)
 -/
 
@@ -60,7 +60,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 local instance (priority := 10000) additive_restrictScalars_0DI4
     {A B : Type u} [Ring A] [Ring B] (φ : A →+* B) :
     (ModuleCat.restrictScalars.{u} φ).Additive :=
-  ⟨fun {_ _} {_ _} => rfl⟩
+  ⟨fun {_ _} {_ _} ↦ rfl⟩
 
 /-- Restriction of scalars along a ring homomorphism preserves finite limits. -/
 local instance (priority := 10000) preservesFiniteLimits_restrictScalars_0DI4
@@ -104,23 +104,24 @@ theorem hasTorAmplitudeCanonical_derivedStalk_base_of_flat [Flat f]
     have : Module.Flat A B := hφ
     have : Module.Flat B ((ModuleCat.restrictScalars.{u} φ).obj M) := hM
     have : IsScalarTower A B ((ModuleCat.restrictScalars.{u} φ).obj M) :=
-      IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+      IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
     exact Module.Flat.trans A B ((ModuleCat.restrictScalars.{u} φ).obj M)
   exact BaseChangeTorAmplitude.hasTorAmplitudeCanonical_map_of_preservesFlat _ (key _ hφ) _ a b h
 
 /-- Let `f : X ⟶ S` be a morphism of schemes which is flat and locally of finite presentation. A
 perfect object of `D(𝒪_X)` is `S`-perfect, relative perfectness being read at the derived tensor
-product of Stacks 06YU on each open subspace of `(X, f⁻¹𝒪_S)`. -/
+product of [Stacks, Tag 06YU] on each open subspace of `(X, f⁻¹𝒪_S)`. -/
 theorem isPerfectRelativeTo_canonical_of_isPerfect [Flat f] [LocallyOfFinitePresentation f]
-    (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (hE : RingedSpace.IsPerfect E) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
+    (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace)) (hE : RingedSpace.IsPerfect.{u, u + 1} E) :
+    f.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) E := by
   refine ⟨hE.isPseudoCoherent, ?_⟩
   obtain ⟨I, U, hU, h⟩ :=
     DCAG.Cohomology.TorAmplitude.locallyHasFiniteTorDimension_of_isPerfect E hE
   refine (locallyHasFiniteTorDimension_derivedScalarRestriction_iff_exists_cover f _
-    (isGenuineRelativeTensorFamily_canonical f) E).2 ⟨I, U, hU, fun i => ?_⟩
+    (isGenuineRelativeTensorFamily_canonical f) E).2 ⟨I, U, hU, fun i ↦ ?_⟩
   obtain ⟨a, b, hab⟩ := h i
-  refine ⟨a, b, fun y hy => (hasTorAmplitudeCanonical_derivedStalk_relative_iff f y E a b).2 ?_⟩
+  refine ⟨a, b, fun y hy ↦ (hasTorAmplitudeCanonical_derivedStalk_relative_iff f y E a b).2 ?_⟩
   exact hasTorAmplitudeCanonical_derivedStalk_base_of_flat f E y a b
     ((DCAG.Thickenings.hasTorAmplitude_restrictModules_iff_forall_stalk X.toRingedSpace (U i) E
       a b).1 hab y hy)
@@ -130,5 +131,3 @@ end Faithful
 end Scheme.Hom
 
 end AlgebraicGeometry
-
-end

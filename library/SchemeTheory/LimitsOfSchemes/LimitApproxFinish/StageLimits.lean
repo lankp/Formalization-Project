@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitApproxFinish/StageLimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,84 +10,17 @@ public import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.CompatibleOpe
 public import SchemeTheory.Schemes.NoetherianApproximation.GluePair
 
 /-!
-# Assembling the limit of the glued stages
+# Limits of glued stages
 
-Three tools for the gluing half of the one-affine-open step of Tag 07RN.
+A cone over a cofiltered diagram of schemes is limiting if its restrictions to two compatible
+families of opens that cover, and to their intersection, are.
 
-The step glues, at each finite stage, the model `V_i` of the already approximated part to an
-affine scheme `Spec A_{i,p}` along their common open `W_i`, and must then recognize the ambient
-scheme `S` as the inverse limit of the glued stages.  Both halves of that recognition are here.
+## Main definitions
 
-## What is built, and the route
-
-* `AlgebraicGeometry.isLimitSpecMapCone` says that the spectrum of a filtered colimit of rings
-  is the inverse limit of the spectra of the stages.  It is one line: `AlgebraicGeometry.Scheme`
-  `.Spec` is a right adjoint, so it preserves limits, and a colimit cocone of rings is a limit
-  cone in the opposite category.  This is what identifies the affine open being added, which is
-  the spectrum of the colimit of the finite-type subalgebras produced by Tag 01Z7, as the limit
-  of their spectra.
-
-* `AlgebraicGeometry.isLimitOfCompatibleOpensPair` is the two-open form of
-  `AlgebraicGeometry.isLimitOfCompatibleOpensCover`: a cone over a cofiltered diagram of schemes
-  is limiting as soon as there are *two* compatible families of opens which cover one stage and
-  for which the restricted cones — the two families and their intersection — are limiting.  The
-  general result asks for a family of compatible families closed under intersection; the content
-  added here is the three-element index type `AlgebraicGeometry.CompatibleOpensPairIndex` which
-  realizes a pair together with its intersection as such a family, and the nine-case
-  verification that it is closed under intersection.
-
-  In the application the first family is the system of models of the part already approximated,
-  the second is the system of models of the affine open being added, and the third — the
-  intersection — is the system of models of the overlap; the three restricted cones are limiting
-  by hypothesis, by `AlgebraicGeometry.isLimitSpecMapCone` and by
-  `AlgebraicGeometry.isLimitLaterCompatibleOpensCone` respectively.  This is the step which
-  finally discharges the `CategoryTheory.Limits.IsLimit` hypothesis that every result in
-  `FiniteTypeApproximation.CompatibleOpens` consumes; the producer of those hypotheses is
-  `AlgebraicGeometry.isLimitCompatibleOpensCone`.
-
-* `AlgebraicGeometry.Scheme.quasiCompact_terminal_from_gluePair` completes the finite-type
-  bookkeeping for a glued stage.  `AlgebraicGeometry.Scheme.compactSpace_gluePair` gives
-  compactness of the space and
-  `AlgebraicGeometry.Scheme.locallyOfFiniteType_terminal_from_gluePair` gives local finite type,
-  but the structure which records the conclusion of Tag 07RN asks for quasi-compactness of the
-  structural morphism, which is Mathlib's `AlgebraicGeometry.compactSpace_iff_quasiCompact`
-  applied to the former.  There is no gap here: with these three facts every glued stage meets
-  the finite-type requirements on the stages.
-
-## Implementation notes
-
-The index universes are tied to the scheme universe for the spectrum statement: `Scheme.Spec`
-preserves limits of shape `K` with `K` and its homs in the universe of the schemes, which is the
-same restriction that Mathlib's file on affine-transition limits lives under, and freeing it
-costs the synthesis of the colimits of `CommRingCat` that the preservation statement rests on.
-The cover statement leaves the index universes of the diagram free, since nothing in it needs
-rings.
-
-Transparency gotchas:
-
-* The hypotheses of `AlgebraicGeometry.isLimitOfCompatibleOpensPair` mention
-  `AlgebraicGeometry.compatibleOpensCone` applied to proofs built here
-  (`AlgebraicGeometry.preimage_inf_compatible` and
-  `AlgebraicGeometry.preimage_inf_eq_of_preimage_eq`).  Supplying a different proof of the same
-  two propositions is harmless: they are propositions, so the cones agree.
-
-* `AlgebraicGeometry.compatibleOpensFamilyOfPair` is defined by cases on the index, so each of
-  its three values is reduced by `rfl`; that is what lets the three limit hypotheses be passed
-  straight through to `AlgebraicGeometry.isLimitOfCompatibleOpensCover`.
-
-## What is NOT done here
-
-Neither file in this directory constructs an inhabitant of
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation`, and Tag 07RN is not proved.  What is still
-missing between here and that: the eventual open immersion of a stage of the overlap into the
-spectrum of the fibre product ring (Tags 01P7, 01Z5, 01Z0 and 01Z9), the functor on the
-disjoint union of the stage indices whose values are the glued schemes, and the induction over
-the finitely many affine opens.  No tag attribute is attached to anything in this file.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01YT](https://stacks.math.columbia.edu/tag/01YT)
+* `AlgebraicGeometry.isLimitSpecMapCone`: the spectrum of a colimit of rings is the limit of the
+  spectra.
+* `AlgebraicGeometry.isLimitOfCompatibleOpensPair`: limits are detected on two compatible families
+  of opens.
 -/
 
 @[expose] public section
@@ -100,18 +33,14 @@ namespace AlgebraicGeometry
 
 /-! ### Spectra of a filtered colimit of rings -/
 
-/-- **The spectrum of a colimit of rings is the inverse limit of the spectra.**  Mathlib's
-`AlgebraicGeometry.Scheme.Spec` is a right adjoint, hence preserves limits, and a colimit cocone
-of rings is a limit cone in the opposite category. -/
+/-- The spectrum of a colimit of rings is the inverse limit of the spectra. -/
 noncomputable def isLimitSpecMapCone {K : Type u} [Category.{u} K] {F : K ⥤ CommRingCat.{u}}
     {c : Cocone F} (hc : IsColimit c) : IsLimit (Scheme.Spec.mapCone c.op) :=
   isLimitOfPreserves Scheme.Spec hc.op
 
 /-! ### Detecting a limit on a two-element compatible cover -/
 
-/-- The index of a pair of compatible families of opens together with their intersection.  This
-is the smallest family closed under intersection containing a given pair, and it is what turns
-`AlgebraicGeometry.isLimitOfCompatibleOpensCover` into a statement about two opens. -/
+/-- The index of a pair of compatible families of opens together with their intersection. -/
 inductive CompatibleOpensPairIndex
   /-- The first family of the pair. -/
   | first
@@ -154,13 +83,9 @@ def vertexFamily (U₁ U₂ : c.pt.Opens) : CompatibleOpensPairIndex → c.pt.Op
 end CompatibleOpensPair
 
 open CompatibleOpensPair in
-/-- **Limits of schemes are detected on a two-element compatible open cover.**  Let `c` be a cone
-over a cofiltered diagram of schemes, let `V₁` and `V₂` be compatible families of opens cutting
-`U₁` and `U₂` out of the vertex, and suppose `V₁` and `V₂` cover one stage.  If the restricted
-cones over `V₁`, over `V₂` and over their intersection are limiting, then `c` is limiting.
-
-This is `AlgebraicGeometry.isLimitOfCompatibleOpensCover` applied to the family generated by the
-pair, which is closed under intersection. -/
+/-- Let `V₁` and `V₂` be compatible families of opens cutting `U₁` and `U₂` out of the vertex of a
+cone `c` over a cofiltered diagram of schemes, and covering one stage. If the restricted cones over
+`V₁`, `V₂` and their intersection are limiting, so is `c`. -/
 noncomputable def isLimitOfCompatibleOpensPair {J : Type w} [Category.{v} J] [IsCofiltered J]
     {D : J ⥤ Scheme.{u}} {c : Cone D} {V₁ V₂ : ∀ j, (D.obj j).Opens} {U₁ U₂ : c.pt.Opens}
     (hV₁ : ∀ ⦃j k : J⦄ (f : j ⟶ k), D.map f ⁻¹ᵁ V₁ k = V₁ j)
@@ -183,28 +108,10 @@ noncomputable def isLimitOfCompatibleOpensPair {J : Type w} [Category.{v} J] [Is
     | first => exact hU₁ j
     | second => exact hU₂ j
     | inter => exact preimage_inf_eq_of_preimage_eq hU₁ hU₂ j
-  · cases a with
-    | first =>
-      cases b with
-      | first => exact ⟨.first, fun j ↦ show V₁ j = V₁ j ⊓ V₁ j from (inf_idem (V₁ j)).symm⟩
-      | second => exact ⟨.inter, fun _ ↦ rfl⟩
-      | inter => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = V₁ j ⊓ (V₁ j ⊓ V₂ j) by rw [← inf_assoc, inf_idem]⟩
-    | second =>
-      cases b with
-      | first => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = V₂ j ⊓ V₁ j from inf_comm (V₁ j) (V₂ j)⟩
-      | second => exact ⟨.second, fun j ↦ show V₂ j = V₂ j ⊓ V₂ j from (inf_idem (V₂ j)).symm⟩
-      | inter => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = V₂ j ⊓ (V₁ j ⊓ V₂ j) by rw [inf_left_comm, inf_idem]⟩
-    | inter =>
-      cases b with
-      | first => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = (V₁ j ⊓ V₂ j) ⊓ V₁ j by rw [inf_right_comm, inf_idem]⟩
-      | second => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = (V₁ j ⊓ V₂ j) ⊓ V₂ j by rw [inf_assoc, inf_idem]⟩
-      | inter => exact ⟨.inter, fun j ↦
-          show V₁ j ⊓ V₂ j = (V₁ j ⊓ V₂ j) ⊓ (V₁ j ⊓ V₂ j) from (inf_idem (V₁ j ⊓ V₂ j)).symm⟩
+  · cases a <;> cases b <;> first
+      | exact ⟨.first, fun j ↦ (inf_idem (V₁ j)).symm⟩
+      | exact ⟨.second, fun j ↦ (inf_idem (V₂ j)).symm⟩
+      | exact ⟨.inter, fun j ↦ by simp [family, inf_comm]⟩
   · refine top_unique ?_
     rw [← hcover]
     exact sup_le (le_iSup (fun a ↦ family V₁ V₂ a j₀) CompatibleOpensPairIndex.first)
@@ -216,10 +123,7 @@ noncomputable def isLimitOfCompatibleOpensPair {J : Type w} [Category.{v} J] [Is
 
 /-! ### Finiteness of a glued stage -/
 
-/-- The glueing of two quasi-compact schemes is quasi-compact over the terminal scheme.  With
-`AlgebraicGeometry.Scheme.locallyOfFiniteType_terminal_from_gluePair` this gives both finite-type
-requirements that the conclusion of Tag 07RN places on the stages of the new system, for a stage
-obtained by glueing a model of the part already approximated to an affine scheme. -/
+/-- The glueing of two quasi-compact schemes is quasi-compact over the terminal scheme. -/
 lemma Scheme.quasiCompact_terminal_from_gluePair {W X Y : Scheme.{u}} (f : W ⟶ X) (g : W ⟶ Y)
     [IsOpenImmersion f] [IsOpenImmersion g] [CompactSpace X] [CompactSpace Y] :
     QuasiCompact (terminal.from (Scheme.gluePair f g)) :=

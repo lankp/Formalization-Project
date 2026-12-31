@@ -5,6 +5,24 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHomNatural
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.MonoidalPull
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaSnd
@@ -53,8 +71,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W Y₁ Y₂ Z : AlgebraicSpaces B S hS}
@@ -73,7 +89,7 @@ theorem projectionFormulaMapSnd_naturality (q : W ⟶ Y₂) {A A' : D B S hS Y�
       projectionFormulaMapSnd q A M ≫
         (push q).map (((tensor W).map ((pull q).map a)).app M ≫
           ((tensor W).obj ((pull q).obj A')).map m) :=
-  DCAG.ProjectionFormula.adjunctionTensorMapSnd_natural
+  CategoryTheory.adjunctionTensorMapSnd_natural
     (smallEtaleDerivedModuleAdjunction B S hS q)
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y₂))
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS W))
@@ -110,8 +126,8 @@ theorem pullSquareIso_hom_naturality {p : W ⟶ Y₁} {q : W ⟶ Y₂} {f₁ : Y
   have h₁ := (BaseChange.pullComp B S hS q f₂).inv.naturality e
   have h₂ := (BaseChange.pullComp B S hS p f₁).hom.naturality e
   simp only [Functor.comp_map] at h₁ h₂
-  simp only [RelativelyPerfect.pullSquareIso, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Iso.app_hom,
-    eqToIso.hom, Category.assoc]
+  simp only [RelativelyPerfect.pullSquareIso_eq, Iso.trans_hom, Iso.symm_hom, Iso.app_inv,
+    Iso.app_hom, eqToIso.hom, Category.assoc]
   rw [reassoc_of% h₁, reassoc_of% (h w), h₂]
 
 section Linear

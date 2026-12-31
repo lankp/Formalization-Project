@@ -2,8 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/Assembly.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
@@ -78,7 +78,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
   [HasDerivedCategory.{d}
     (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O))]
 
-attribute [local instance] kFlatQ_isLocalization derivedTensorBifunctorLifting
+attribute [local instance] derivedTensorBifunctorLifting
 
 /-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH,
 `DCAG.SheafOfModules.toTensor`, as a natural transformation of curried bifunctors on

@@ -2,31 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperCohomologyFinite/OverFieldProper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.KoszulSymmetric
 public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
 public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Basic
 
 /-!
-# Finite dimensionality of the cohomology of a coherent module on a proper scheme over a field
-
-Let `k` be a field, let `f : X ⟶ Spec k` be proper and let `F` be a coherent `𝒪_X`-module. Then
-`Hⁿ(X, F)`, with the `k`-module structure of `AlgebraicGeometry.cohomologyOverField`, is a
-finite-dimensional `k`-vector space. This is [Stacks, Tag 02O6] over the base `Spec k`.
+# Cohomology of coherent modules on a proper scheme over a field
 
 ## Main results
 
-* `AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper`: for `f : X ⟶ Spec k`
-  proper and `F` coherent, `Hⁿ(X, F)` is a finite-dimensional `k`-vector space.
-* `AlgebraicGeometry.forall_finiteDimensional_cohomologyOverField_of_isProper`: the same
-  statement for all coherent modules and all degrees at once.
+* `AlgebraicGeometry.finiteDimensional_cohomologyOverField_of_isProper`: the cohomology of a
+  coherent module on a proper scheme over a field is finite-dimensional.
 
 ## References
 
 * [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
-* [Stacks Project, Tag 02O5](https://stacks.math.columbia.edu/tag/02O5)
 -/
 
 @[expose] public section
@@ -38,9 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Let `k` be a field, let `f : X ⟶ Spec k` be proper and let `F` be a coherent `𝒪_X`-module.
-Then `Hⁿ(X, F)`, as a `k`-module through `AlgebraicGeometry.cohomologyOverField`, is a
-finite-dimensional `k`-vector space, for every `n`. -/
+/-- Let `X` be a proper scheme over a field `k` and `F` a coherent `𝒪_X`-module.  Then `Hⁿ(X, F)` is
+a finite-dimensional `k`-vector space. -/
 theorem finiteDimensional_cohomologyOverField_of_isProper (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (F : X.Modules) [F.IsCoherent]
     (n : ℕ) : FiniteDimensional k (cohomologyOverField k f F n) := by
@@ -52,8 +45,8 @@ theorem finiteDimensional_cohomologyOverField_of_isProper (k : Type u) [Field k]
     ((ModuleCat.restrictScalars f.appTop.hom).obj
       (((moduleGlobalSections X).rightDerived n).obj F))
 
-/-- Let `k` be a field and let `f : X ⟶ Spec k` be proper. Then for every coherent `𝒪_X`-module
-`G` and every `n`, `Hⁿ(X, G)` is a finite-dimensional `k`-vector space. -/
+/-- Let `X` be a proper scheme over a field `k`.  Then `Hⁿ(X, G)` is a finite-dimensional `k`-vector
+space for every coherent `G` and every `n`. -/
 theorem forall_finiteDimensional_cohomologyOverField_of_isProper (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] :
     ∀ G : X.Modules, _root_.SheafOfModules.IsCoherent G →

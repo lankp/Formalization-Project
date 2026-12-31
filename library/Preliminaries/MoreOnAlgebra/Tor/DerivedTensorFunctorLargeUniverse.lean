@@ -1,229 +1,196 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedTensorFunctorLargeUniverse.lean
+StacksFrontier/Homology/Tor/DerivedTensorUniverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
+public import Preliminaries.DerivedCategories.KoszulSymmetric
+public import Preliminaries.ModulesOnSites.Monoidal.LargeUniverse
+public import Preliminaries.MoreOnAlgebra.Tor.InDegree
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorCommShiftTwoInstances
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorComplexLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
 public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
 public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
 public import Preliminaries.MoreOnAlgebra.TensorComplex.Monoidal
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.Tags.StacksAttribute
-
-@[expose] public noncomputable section
-
-set_option maxRecDepth 4096
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The derived tensor product with a fixed object, above the ring universe
+# The derived tensor product in an independent module universe
 
-Let `R` be a commutative ring whose modules are allowed to inhabit a universe `max u v`
-independent of the universe `u` of `R`. Tensoring with a K-flat complex inverts
-quasi-isomorphisms, so the tensor-total functor attached to a K-flat resolution of any
-representative of an object of the derived category descends through the localization. The
-resulting endofunctor of the derived category is independent of the resolution chosen, commutes
-with the shifts, and is exact.
+For a commutative ring `R` in `Type u` and modules in `Type (max u v)`, the derived tensor product
+is the derived bifunctor of the tensor product of modules, computed by K-flat complexes.
+
+## Main definitions
+
+* `CochainComplex.DerivedTensor.canonicalDerivedTensorProductGeneral`: the derived tensor product
+  as a bifunctor.
+* `CochainComplex.DerivedTensor.derivedTensorProduct`: the derived tensor product with a fixed
+  object, an exact functor.
 
 ## Main results
 
-* `CochainComplex.DerivedTensor.derivedTensorProduct`: the derived tensor product with a fixed
-  object, built from a K-flat resolution of any representative.
-* `CochainComplex.DerivedTensor.derivedTensorProduct_commShift` and
-  `CochainComplex.DerivedTensor.derivedTensorProduct_isTriangulated`: it commutes with the shifts
-  and is an exact functor of triangulated categories.
+* `CochainComplex.DerivedTensor.exists_kFlat_quasiIso`: every complex has a K-flat resolution.
 * `CochainComplex.DerivedTensor.derivedTensorProduct_iso_lift_of_kFlat_resolution`: every K-flat
-  resolution of every representative computes it, by a comparison uniquely determined by its
-  pullback to the homotopy category.
+  resolution computes the derived tensor product with a fixed object.
 
 ## References
 
-* [The Stacks Project, Tag 064M](https://stacks.math.columbia.edu/tag/064M)
+* [Stacks Project, Tag 064M](https://stacks.math.columbia.edu/tag/064M)
 -/
 
-open CategoryTheory
+@[expose] public noncomputable section
+
+open CategoryTheory Limits MonoidalCategory
+open CochainComplex.Tor (moduleTensorBifunctor)
 
 universe u v w
 
 namespace CochainComplex.DerivedTensor
 
-attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
-  ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
-
-section DerivedTensorFunctor
-
-open CategoryTheory.MonoidalCategory
-
 variable {R : Type u} [CommRing R]
-  [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-/-- The derived tensor product with `M`, computed by a K-flat resolution of a representative of
-`M`. -/
+/-- `CochainComplex.DerivedTensor.IsKFlat` is K-flatness for the monoidal structure of
+`ModuleCat.liftedModuleMonoidal`. -/
+theorem isKFlat_iff_kFlat (K : CochainComplex (ModuleCat.{max u v} R) ℤ) :
+    IsKFlat.{u, v} K ↔ K.KFlat :=
+  Iff.rfl
+
+variable (R) in
+/-- Every complex of modules has a K-flat resolution. -/
+theorem exists_kFlat_quasiIso (G : CochainComplex (ModuleCat.{max u v} R) ℤ) :
+    ∃ (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (f : P ⟶ G),
+      KFlatBifunctor.KFlat (moduleTensorBifunctor.{u, v} R) P ∧ QuasiIso f :=
+  have ⟨P, f, hP, _, hf, _⟩ := KFlat.exists_kFlat_resolution G
+  ⟨P, f, hP, hf⟩
+
+variable [HasDerivedCategory.{w} (ModuleCat.{max u v} R)]
+
+variable (R) in
+/-- The derived category is the localization of the K-flat complexes. -/
+instance kFlatQ_moduleTensor_isLocalization :
+    (KFlatBifunctor.kFlatQ (moduleTensorBifunctor.{u, v} R)).IsLocalization
+      (KFlatBifunctor.kFlatQuasiIso (moduleTensorBifunctor.{u, v} R)) :=
+  KFlatBifunctor.kFlatQ_isLocalization _ (exists_kFlat_quasiIso R)
+
+variable (R) in
+/-- The derived category is the localization of the complexes that are K-flat on the left. -/
+instance kFlatQLeft_moduleTensor_isLocalization :
+    (KFlatBifunctor.kFlatQLeft (moduleTensorBifunctor.{u, v} R)).IsLocalization
+      (KFlatBifunctor.kFlatQuasiIsoLeft (moduleTensorBifunctor.{u, v} R)) :=
+  KFlatBifunctor.kFlatQLeft_isLocalization _ fun G ↦
+    have ⟨P, f, hP, hf⟩ := exists_kFlat_quasiIso R G
+    ⟨P, f, KFlat.kFlatLeft_of_kFlat.{u, v} hP, hf⟩
+
+attribute [local instance] ModuleCat.liftedModuleMonoidalStruct ModuleCat.liftedModuleMonoidal
+  ModuleCat.liftedModuleMonoidalPreadditive
+
+attribute [local instance] ModuleCat.liftedModuleMonoidalClosed in
+/-- The comparison of the derived tensor product with the total tensor product is natural in both
+complexes. -/
+theorem comparisonRight_moduleTensor_naturality
+    {K K' L L' : CochainComplex (ModuleCat.{max u v} R) ℤ}
+    (f : K ⟶ K') (g : L ⟶ L') (hL : L.KFlat) (hL' : L'.KFlat) :
+    ((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).map
+        (DerivedCategory.Q.map f)).app
+          (DerivedCategory.Q.obj L) ≫
+        ((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).obj
+          (DerivedCategory.Q.obj K')).map (DerivedCategory.Q.map g) ≫
+        (KFlatBifunctor.comparisonRight (moduleTensorBifunctor.{u, v} R) K' L' hL').hom =
+      (KFlatBifunctor.comparisonRight (moduleTensorBifunctor.{u, v} R) K L hL).hom ≫
+        DerivedCategory.Q.map
+          (HomologicalComplex.mapBifunctorMap f g (moduleTensorBifunctor.{u, v} R) (.up ℤ)) :=
+  (KFlatBifunctor.comparisonRight_naturality (moduleTensorBifunctor.{u, v} R) f g hL hL').trans
+    (congrArg (fun t ↦ _ ≫ DerivedCategory.Q.map t) (tensorHom_def f g).symm)
+
+section
+
+attribute [local instance] HasDerivedCategory.standard
+
+/-- The derived tensor product as a bifunctor.  A K-flat second complex computes it. -/
+def canonicalDerivedTensorProductGeneral (A : Type u) [CommRing A] :
+    DerivedTensorProductGeneral.{u, v} A where
+  tensor := KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} A)
+  comparison K L _ hL := KFlatBifunctor.comparisonRight (moduleTensorBifunctor.{u, v} A) K L hL
+  comparison_naturality f g _ _ hL hL' := comparisonRight_moduleTensor_naturality f g hL hL'
+  commShift_left _ := inferInstance
+  commShift_right _ := inferInstance
+  exact_left _ := inferInstance
+  exact_right _ := inferInstance
+
+end
+
+/-- The derived tensor product with a fixed object `M`. -/
 @[stacks 064M, sga "4 XVII 4.1.7" "(i), modules over ring"]
-public noncomputable def derivedTensorProduct
-    (M : DerivedCategory (ModuleCat.{max u v} R)) :
+def derivedTensorProduct (M : DerivedCategory (ModuleCat.{max u v} R)) :
     DerivedCategory (ModuleCat.{max u v} R) ⥤ DerivedCategory (ModuleCat.{max u v} R) :=
-  let K := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose
-  let hK := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose_spec.choose_spec.1
-  Localization.lift (Tright K ⋙ DerivedCategory.Qh)
-    (fun _ _ f hf ↦
-      Localization.inverts DerivedCategory.Qh
-        (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)) _
-        (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso K hK f hf))
-    DerivedCategory.Qh
+  (KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).flip.obj M
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-/-- The derived tensor product commutes with the shift functors. -/
+/-- The derived tensor product with a fixed object commutes with the shifts. -/
 @[stacks 064M]
-public noncomputable instance derivedTensorProduct_commShift
-    (M : DerivedCategory (ModuleCat.{max u v} R)) :
-    (derivedTensorProduct M).CommShift ℤ := by
-  let K := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose
-  let hK := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose_spec.choose_spec.1
-  let h :
-      (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).IsInvertedBy
-        (Tright K ⋙ DerivedCategory.Qh) := fun _ _ f hf ↦
-    Localization.inverts DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)) _
-      (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso K hK f hf)
-  letI : (Tright K).CommShift ℤ := (TotalTensorComplex.tright_isTriangulated K).choose
-  exact Functor.commShiftOfLocalization DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)) ℤ
-    (Tright K ⋙ DerivedCategory.Qh)
-    (Localization.lift (Tright K ⋙ DerivedCategory.Qh) h DerivedCategory.Qh)
+instance derivedTensorProduct_commShift (M : DerivedCategory (ModuleCat.{max u v} R)) :
+    (derivedTensorProduct M).CommShift ℤ :=
+  inferInstanceAs
+    (((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).flip.obj M).CommShift ℤ)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-/-- The derived tensor product is an exact functor of triangulated categories. -/
+/-- The derived tensor product with a fixed object is an exact functor. -/
 @[stacks 064M]
-public noncomputable instance derivedTensorProduct_isTriangulated
-    (M : DerivedCategory (ModuleCat.{max u v} R)) :
-    (derivedTensorProduct M).IsTriangulated := by
-  let K := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose
-  let hK := (CochainComplex.KFlat.exists_kFlat_resolution
-    ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as).choose_spec.choose_spec.1
-  let h :
-      (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).IsInvertedBy
-        (Tright K ⋙ DerivedCategory.Qh) := fun _ _ f hf ↦
-    Localization.inverts DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)) _
-      (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso K hK f hf)
-  let _ : (Tright K).CommShift ℤ := (TotalTensorComplex.tright_isTriangulated K).choose
-  let _ : (Tright K).IsTriangulated := (TotalTensorComplex.tright_isTriangulated K).choose_spec
-  let _ : (derivedTensorProduct M).CommShift ℤ := derivedTensorProduct_commShift M
-  exact Functor.isTriangulated_of_localization DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ))
-    (Tright K ⋙ DerivedCategory.Qh)
-    (Localization.lift (Tright K ⋙ DerivedCategory.Qh) h DerivedCategory.Qh)
+instance derivedTensorProduct_isTriangulated (M : DerivedCategory (ModuleCat.{max u v} R)) :
+    (derivedTensorProduct M).IsTriangulated :=
+  inferInstanceAs
+    ((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).flip.obj M).IsTriangulated
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-/-- The natural transformation `Tright K ⟶ Tright K'` induced by a morphism `a : K ⟶ K'`. -/
-public noncomputable def trightMap
-    {K K' : CochainComplex (ModuleCat.{max u v} R) ℤ} (a : K ⟶ K') :
-    Tright K ⟶ Tright K' where
-  app X := (HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).map
+/-- The map of the functors `- ⊗ K` and `- ⊗ K'` on the homotopy category that a map `K ⟶ K'`
+induces. -/
+def trightMap {K K' : CochainComplex (ModuleCat.{max u v} R) ℤ} (a : K ⟶ K') :
+    CochainComplex.tright K ⟶ CochainComplex.tright K' where
+  app X := (HomotopyCategory.quotient (ModuleCat.{max u v} R) (.up ℤ)).map
     (((curriedTensor (ModuleCat.{max u v} R)).map₂CochainComplex.flip.map a).app X.as)
-  naturality := by
-    intro X Y f
-    obtain ⟨f, rfl⟩ :=
-      (HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).map_surjective f
-    exact (HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).congr_map
+  naturality X Y f := by
+    obtain ⟨f, rfl⟩ := (HomotopyCategory.quotient (ModuleCat.{max u v} R) (.up ℤ)).map_surjective f
+    exact (HomotopyCategory.quotient (ModuleCat.{max u v} R) (.up ℤ)).congr_map
       (((curriedTensor (ModuleCat.{max u v} R)).map₂CochainComplex.flip.map a).naturality f)
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-/-- The isomorphism in the derived category induced by a quasi-isomorphism of complexes. -/
-private noncomputable def qhIsoOfQuasiIso
-    {K L : CochainComplex (ModuleCat.{max u v} R) ℤ} (f : K ⟶ L) (hf : QuasiIso f) :
-    (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
-        ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj K) ≅
-      (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
-        ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj L) :=
-  Localization.isoOfHom DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ))
-    ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).map f)
-    ((HomotopyCategory.quotient_map_mem_quasiIso_iff f).2 hf)
-
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-private noncomputable def trightIsoOfQuasiIso
-    {K K' : CochainComplex (ModuleCat.{max u v} R) ℤ} (a : K ⟶ K') [QuasiIso a]
-    (hK : K.KFlat) (hK' : K'.KFlat) :
-    Tright K ⋙ DerivedCategory.Qh ≅ Tright K' ⋙ DerivedCategory.Qh :=
+/-- A K-flat complex computes the derived tensor product with it, on complexes. -/
+def derivedTensorProductQIso (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (hK : K.KFlat) :
+    DerivedCategory.Q ⋙ derivedTensorProduct (DerivedCategory.Q.obj K) ≅
+      CochainComplex.trightCochain K ⋙ DerivedCategory.Q :=
   NatIso.ofComponents
-    (fun X ↦ qhIsoOfQuasiIso ((TleftCochain X.as).map a) (quasiIso_tleftCochain_map a hK hK' X.as))
-    (fun f ↦ by
-      change DerivedCategory.Qh.map ((Tright K).map f) ≫
-          DerivedCategory.Qh.map ((trightMap a).app _) =
-        DerivedCategory.Qh.map ((trightMap a).app _) ≫
-          DerivedCategory.Qh.map ((Tright K').map f)
-      rw [← Functor.map_comp, ← Functor.map_comp, (trightMap a).naturality])
+    (fun P ↦ KFlatBifunctor.comparisonRight (moduleTensorBifunctor.{u, v} R) P K hK)
+    fun f ↦ KFlatBifunctor.comparisonRight_naturality_left (moduleTensorBifunctor.{u, v} R) f K hK
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-private lemma exists_kFlat_common_source
-    (K K' : CochainComplex (ModuleCat.{max u v} R) ℤ)
-    (e : (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
-        ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj K) ≅
-      (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
-        ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj K')) :
-    ∃ (A : CochainComplex (ModuleCat.{max u v} R) ℤ) (a : A ⟶ K) (b : A ⟶ K'),
-      A.KFlat ∧ QuasiIso a ∧ QuasiIso b := by
-  let Q := HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
-  let W := HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
-  obtain ⟨φ, hφ⟩ := Localization.exists_rightFraction
-    (DerivedCategory.Qh (C := ModuleCat.{max u v} R)) W e.hom
-  have : IsIso (φ.map DerivedCategory.Qh (Localization.inverts DerivedCategory.Qh W)) := by
-    rw [← hφ]
-    infer_instance
-  have : IsIso (DerivedCategory.Qh.map φ.s) :=
-    Localization.inverts DerivedCategory.Qh W φ.s φ.hs
-  have : IsIso (DerivedCategory.Qh.map φ.f) := by
-    rw [← φ.map_s_comp_map DerivedCategory.Qh (Localization.inverts DerivedCategory.Qh W)]
-    infer_instance
-  have hf : W φ.f := (DerivedCategory.isIso_Qh_map_iff φ.f).1 inferInstance
-  obtain ⟨s, hs⟩ := Q.map_surjective φ.s
-  obtain ⟨g, hg⟩ := Q.map_surjective φ.f
-  obtain ⟨A, r, hA, -, hr, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution φ.X'.as
-  have key : ∀ {Y : CochainComplex (ModuleCat.{max u v} R) ℤ} (x : φ.X'.as ⟶ Y),
-      W (Q.map x) → QuasiIso (r ≫ x) := fun x hx ↦ by
-    rw [← HomologicalComplex.mem_quasiIso_iff,
-      ← HomotopyCategory.quotient_map_mem_quasiIso_iff, Q.map_comp]
-    exact W.comp_mem _ _ ((HomotopyCategory.quotient_map_mem_quasiIso_iff r).2 hr) hx
-  refine ⟨A, r ≫ s, r ≫ g, hA, ?_, ?_⟩
-  · exact key s (by rw [hs]; exact φ.hs)
-  · exact key g (by rw [hg]; exact hf)
+/-- A K-flat complex computes the derived tensor product with it, on the homotopy category. -/
+def derivedTensorProductQhIso (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (hK : K.KFlat) :
+    DerivedCategory.Qh ⋙ derivedTensorProduct (DerivedCategory.Q.obj K) ≅
+      CochainComplex.tright K ⋙ DerivedCategory.Qh :=
+  (Localization.fullyFaithfulWhiskeringLeft (HomotopyCategory.quotient _ (.up ℤ))
+    (HomologicalComplex.homotopyEquivalences _ (.up ℤ)) _).preimageIso <|
+      (Functor.associator _ _ _).symm ≪≫
+        Functor.isoWhiskerRight (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)) _ ≪≫
+        derivedTensorProductQIso K hK ≪≫
+        Functor.isoWhiskerLeft (CochainComplex.trightCochain K)
+          (DerivedCategory.quotientCompQhIso (ModuleCat.{max u v} R)).symm
 
-set_option synthInstance.maxHeartbeats 200000 in
--- formerly file-wide: instance search over `ModuleCat.{max u v} R` and its derived category
-set_option maxHeartbeats 16000000 in
--- The comparison of the two resolutions is expensive to elaborate.
-/-- A K-flat resolution of any representative of `M` computes the derived tensor product.
-The comparison is a natural isomorphism, uniquely determined by its pullback to the homotopy
-category. -/
+/-- Every K-flat resolution `K ⟶ P` of a complex that represents `M` computes the derived tensor
+product with `M`.  An isomorphism with the functor on the homotopy category that `- ⊗ K` defines
+descends uniquely to the derived category. -/
 @[stacks 064M]
-public theorem derivedTensorProduct_iso_lift_of_kFlat_resolution
+theorem derivedTensorProduct_iso_lift_of_kFlat_resolution
     (M : DerivedCategory (ModuleCat.{max u v} R))
     (P K : CochainComplex (ModuleCat.{max u v} R) ℤ) (f : K ⟶ P) [QuasiIso f]
     (hK : K.KFlat)
-    (_eP : (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
+    (eP : (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
       ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj P) ≅ M) :
     let W := HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
-    let F := Tright K ⋙ DerivedCategory.Qh
+    let F := CochainComplex.tright K ⋙ DerivedCategory.Qh
     let hF : W.IsInvertedBy F := fun _ _ g hg ↦
       Localization.inverts DerivedCategory.Qh W _
         (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso K hK g hg)
@@ -233,45 +200,17 @@ public theorem derivedTensorProduct_iso_lift_of_kFlat_resolution
         ∃! e : derivedTensorProduct M ≅ F',
           Functor.isoWhiskerLeft DerivedCategory.Qh e =
             α ≪≫ (Localization.fac F hF DerivedCategory.Qh).symm := by
-  dsimp only
-  let P₀ := ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).objPreimage M).as
-  let K₀ := (CochainComplex.KFlat.exists_kFlat_resolution P₀).choose
-  let f₀ := (CochainComplex.KFlat.exists_kFlat_resolution P₀).choose_spec.choose
-  have hK₀ : K₀.KFlat :=
-    (CochainComplex.KFlat.exists_kFlat_resolution P₀).choose_spec.choose_spec.1
-  have hf₀ : QuasiIso f₀ :=
-    (CochainComplex.KFlat.exists_kFlat_resolution P₀).choose_spec.choose_spec.2.2.1
-  let Q := HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
-  let W := HomotopyCategory.quasiIso (ModuleCat.{max u v} R) (ComplexShape.up ℤ)
-  have hinv : ∀ (L : CochainComplex (ModuleCat.{max u v} R) ℤ), L.KFlat →
-      W.IsInvertedBy (Tright L ⋙ DerivedCategory.Qh) := fun L hL _ _ g hg ↦
-    Localization.inverts DerivedCategory.Qh W _
-      (CochainComplex.KFlat.kFlat_tright_preserves_quasiIso L hL g hg)
-  let i₀ := qhIsoOfQuasiIso f₀ hf₀ ≪≫ DerivedCategory.Qh.objObjPreimageIso M
-  let i := qhIsoOfQuasiIso f ‹_› ≪≫ _eP
-  obtain ⟨A, a, b, hA, _, _⟩ := exists_kFlat_common_source K₀ K (i₀ ≪≫ i.symm)
-  let β : Tright K₀ ⋙ DerivedCategory.Qh ≅ Tright K ⋙ DerivedCategory.Qh :=
-    (trightIsoOfQuasiIso a hA hK₀).symm ≪≫ trightIsoOfQuasiIso b hA hK
-  constructor
-  · exact ⟨(Localization.fac (Tright K₀ ⋙ DerivedCategory.Qh)
-      (hinv K₀ hK₀) DerivedCategory.Qh) ≪≫ β⟩
-  · intro α
-    let F := Tright K ⋙ DerivedCategory.Qh
-    let hF := hinv K hK
-    let F' := Localization.lift F hF DerivedCategory.Qh
-    let e : derivedTensorProduct M ≅ F' :=
-      Localization.liftNatIso DerivedCategory.Qh W
-        (DerivedCategory.Qh ⋙ derivedTensorProduct M) F
-        (derivedTensorProduct M) F' α
-    have he : Functor.isoWhiskerLeft DerivedCategory.Qh e =
-        α ≪≫ (Localization.fac F hF DerivedCategory.Qh).symm := by
-      ext X
-      simp [e, F, F']
-      rfl
-    refine ⟨e, he, fun e' he' ↦ Iso.ext <| Localization.natTrans_ext DerivedCategory.Qh W
-      fun X ↦ (congr_app (congrArg Iso.hom he') X).trans (congr_app (congrArg Iso.hom he) X).symm⟩
-
-end DerivedTensorFunctor
+  intro W F hF F'
+  let i : M ≅ DerivedCategory.Q.obj K :=
+    eP.symm ≪≫ (DerivedCategory.quotientCompQhIso _).app P ≪≫ (asIso (DerivedCategory.Q.map f)).symm
+  refine ⟨⟨Functor.isoWhiskerLeft DerivedCategory.Qh
+    ((KFlatBifunctor.derivedBifunctor (moduleTensorBifunctor.{u, v} R)).flip.mapIso i) ≪≫
+      derivedTensorProductQhIso K hK⟩, fun α ↦ ?_⟩
+  let h := Localization.fullyFaithfulWhiskeringLeft
+    (DerivedCategory.Qh (C := ModuleCat.{max u v} R)) W (DerivedCategory (ModuleCat.{max u v} R))
+  exact ⟨h.preimageIso (α ≪≫ (Localization.fac F hF DerivedCategory.Qh).symm),
+    Iso.ext (h.map_preimage _), fun e he ↦ Iso.ext (h.map_injective
+      ((congrArg Iso.hom he).trans (h.map_preimage _).symm))⟩
 
 end CochainComplex.DerivedTensor
 

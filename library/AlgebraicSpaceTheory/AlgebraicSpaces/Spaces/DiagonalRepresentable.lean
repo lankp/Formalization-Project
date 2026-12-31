@@ -2,42 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DiagonalRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Yoneda
-public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.CategoryTheory.MorphismProperty.Representable
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.TopologiesOnSchemes.Fppf.FibreProducts
 
 /-!
-# The relative diagonal of a representable transformation
+# The relative diagonal of a representable morphism
 
-Let `a : F ⟶ G` be a representable morphism of presheaves on the big fppf site of a scheme
-`S`.  Stacks 05L9 asserts that the relative diagonal `F ⟶ F ×[G] F` is again representable.
-
-It follows from the *cancellation* property of representability, which holds for the
-morphisms relatively representable along any fully faithful functor `F : C ⥤ D` preserving
-fibre products, out of a category `C` with fibre products: if `v` and `u ≫ v` are relatively
-representable, so is `u`. For a multiplicative property stable under base change, the
-of-postcomposition property is equivalent to the property passing to relative diagonals
-(`CategoryTheory.MorphismProperty.hasOfPostcompProperty_iff_le_diagonal`).
+Let `a : F ⟶ G` be a representable morphism of presheaves on the big fppf site of a scheme `S`.
+Then the relative diagonal `F ⟶ F ×[G] F` is representable.
 
 ## Main results
 
-* `CategoryTheory.Functor.relativelyRepresentable.hasOfPostcompProperty`: cancellation.
-* `CategoryTheory.Functor.relativelyRepresentable.diagonal`: the relative diagonal of a
-  relatively representable morphism is relatively representable.
-* `AlgebraicGeometry.Space.relativelyRepresentable_diagonal_of_representable` is Stacks 05L9
-  itself, the case of presheaves on the big fppf site of a scheme.
+* `CategoryTheory.Functor.relativelyRepresentable.hasOfPostcompProperty`: if `v` and `u ≫ v` are
+  relatively representable along a fully faithful functor that preserves fibre products, then so is
+  `u`.
+* `CategoryTheory.Functor.relativelyRepresentable.diagonal`: the relative diagonal of a relatively
+  representable morphism is relatively representable.
+* `AlgebraicGeometry.Space.relativelyRepresentable_diagonal_of_representable`: the case of
+  presheaves on the big fppf site.
 
 ## References
 
 * [Stacks Project, Tag 05L9](https://stacks.math.columbia.edu/tag/05L9)
-* [Stacks Project, Tag 02WY](https://stacks.math.columbia.edu/tag/02WY)
-* [Stacks Project, Tag 021U](https://stacks.math.columbia.edu/tag/021U)
 -/
 
 @[expose] public section
@@ -50,9 +41,8 @@ namespace CategoryTheory.Functor.relativelyRepresentable
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D] (F : C ⥤ D)
 
-/-- **Cancellation of relative representability.** Let `F : C ⥤ D` be fully faithful and
-preserve fibre products, with `C` having fibre products.  If `v : Y ⟶ Z` and `u ≫ v` are
-relatively representable along `F`, then so is `u : X ⟶ Y`. -/
+/-- Let `C` have fibre products and let `F : C ⥤ D` be fully faithful and preserve them.  If
+`v : Y ⟶ Z` and `u ≫ v` are relatively representable along `F`, then so is `u : X ⟶ Y`. -/
 instance hasOfPostcompProperty [F.Full] [F.Faithful] [HasPullbacks C]
     [PreservesLimitsOfShape WalkingCospan F] :
     F.relativelyRepresentable.HasOfPostcompProperty F.relativelyRepresentable where
@@ -92,8 +82,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 05L9.** The relative diagonal of a representable morphism of presheaves on the
-big fppf site over `S` is representable. -/
+/-- The relative diagonal of a representable morphism of presheaves on the big fppf site of `S` is
+representable. -/
+@[stacks 05L9]
 theorem relativelyRepresentable_diagonal_of_representable
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (ha : yoneda.relativelyRepresentable a) :
@@ -101,5 +92,3 @@ theorem relativelyRepresentable_diagonal_of_representable
   ha.diagonal
 
 end AlgebraicGeometry.Space
-
-end

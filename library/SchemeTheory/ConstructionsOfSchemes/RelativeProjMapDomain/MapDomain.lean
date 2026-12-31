@@ -2,46 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjMapDomain/MapDomain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.TwistIso
-public import SchemeTheory.ConstructionsOfSchemes.RelativeTwistRigidity.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.Hom
+public import SchemeTheory.ConstructionsOfSchemes.RelativeTwistRigidity.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The domain of definition of Tag 07ZG, and its compatibility with the charts of the base
+# The domains of definition over the affine opens of the base
 
-A homomorphism `ψ` of quasi-coherent graded `𝒪_S`-algebras does not induce a morphism on all of
-the relative projective spectrum of the target: over an affine open `U` of the base it induces
-one only on the open `U(ψ_U) ⊆ Proj Γ(U, B)` of
-`DCAG.AlgebraicGeometry.ProjShared.mapDomain`. Tag 07ZG glues those opens, and the glueing
-needs exactly one compatibility: for nested affine opens `U ⊆ V` of the base, the inverse image
-of `U(ψ_V)` under the transition morphism of Tag 01NO is `U(ψ_U)`.
-
-This file proves that compatibility, and that precomposition with a pointwise generating
-homomorphism does not change the domain of definition.
+Let `ψ : A ⟶ B` be a homomorphism of quasi-coherent graded `𝒪_S`-algebras. Over an affine open `U`
+of `S` it induces a morphism to `Proj A(U)` on an open `U(ψ_U)` of `Proj B(U)`. For affine opens `U
+⊆ V`, the inverse image of `U(ψ_V)` in `Proj B(U)` is `U(ψ_U)` [Stacks, Tag 07ZG].
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjMapDomain.SheafGradedAlgebraHom.chartDomain`: the open
-  `U(ψ_U)` of the chart over an affine open `U` of the base.
+* `chartDomain`: the open `U(ψ_U)` of `Proj B(U)` on which `ψ` induces a morphism to `Proj A(U)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjMapDomain.mapDomain_comp_eq_of_generates`: **precomposition
-  with a pointwise generating homomorphism does not change the domain of definition.** For
-  `ρ : 𝒜₁ →+*ᵍ 𝒜₂` and `ψ : 𝒜₂ →+*ᵍ ℬ`, if `ρ` generates `𝒜₂` pointwise in the sense of
-  `DCAG.AlgebraicGeometry.RelativeTwistRigidity.Generates`, then
-  `U(ψ ∘ ρ) = U(ψ)` as opens of `Proj ℬ`. Only `≤` holds in general
-  (`DCAG.AlgebraicGeometry.ProjShared.mapDomain_comp_le`).
-* `RelativeProjMapDomain.SheafGradedAlgebraHom.projInclusionMap_preimage_chartDomain`:
-  **the glueing datum of Tag 07ZG's open.** The inverse image of the chart domain over `V` under
-  the transition morphism of a nested pair `U ⊆ V` of affine opens of the base is the chart
-  domain over `U`.
+* `mapDomain_comp_eq_of_generates`: if near every point each homogeneous element of `𝒜₂` is, up to
+  an element of degree zero, in the image of `ρ : 𝒜₁ →+*ᵍ 𝒜₂`, then `U(ψ ∘ ρ) = U(ψ)` for every `ψ :
+  𝒜₂ →+*ᵍ ℬ`.
+* `projInclusionMap_preimage_chartDomain`: for affine opens `U ⊆ V`, the inverse image of `U(ψ_V)`
+  under `Proj B(U) ⟶ Proj B(V)` is `U(ψ_U)`.
 
 ## References
 
@@ -78,13 +65,12 @@ variable {A₁ A₂ B : Type u} {σ₁ : Type w} {σ₂ : Type w'} {τ : Type w'
   [GradedRing 𝒜₁] [GradedRing 𝒜₂] [GradedRing ℬ]
 
 omit [AddSubgroupClass σ₁ A₁] [GradedRing 𝒜₁] in
-/-- **Precomposition with a pointwise generating homomorphism does not change the domain of
-definition.** If `ρ : 𝒜₁ →+*ᵍ 𝒜₂` generates `𝒜₂` pointwise, then for every `ψ : 𝒜₂ →+*ᵍ ℬ`
-the domains of definition `U(ψ ∘ ρ)` and `U(ψ)` are equal as opens of `Proj ℬ`. -/
-public theorem mapDomain_comp_eq_of_generates (ρ : 𝒜₁ →+*ᵍ 𝒜₂) (ψ : 𝒜₂ →+*ᵍ ℬ)
+/-- If near every point each homogeneous element of `𝒜₂` is, up to an element of degree zero, in the
+image of `ρ : 𝒜₁ →+*ᵍ 𝒜₂`, then `U(ψ ∘ ρ) = U(ψ)` for every `ψ : 𝒜₂ →+*ᵍ ℬ`. -/
+theorem mapDomain_comp_eq_of_generates (ρ : 𝒜₁ →+*ᵍ 𝒜₂) (ψ : 𝒜₂ →+*ᵍ ℬ)
     (hgen : Generates ρ) :
     mapDomain 𝒜₁ ℬ (ψ.comp ρ) = mapDomain 𝒜₂ ℬ ψ := by
-  refine le_antisymm (mapDomain_comp_le 𝒜₁ 𝒜₂ ℬ ρ ψ) fun z hz => ?_
+  refine le_antisymm (mapDomain_comp_le 𝒜₁ 𝒜₂ ℬ ρ ψ) fun z hz ↦ ?_
   obtain ⟨k, a, hk, ha, haz⟩ := (mem_mapDomain_iff 𝒜₂ ℬ ψ z).mp hz
   obtain ⟨d, c, hd, hac⟩ :=
     hgen k ⟨a, ha⟩ ((mapHom 𝒜₂ ℬ ψ).base (⟨z, hz⟩ : (mapDomain 𝒜₂ ℬ ψ).toScheme))
@@ -96,7 +82,7 @@ public theorem mapDomain_comp_eq_of_generates (ρ : 𝒜₁ →+*ᵍ 𝒜₂) (�
     change ψ (ρ (c : A₁)) = ψ a * ψ (ρ (d : A₁))
     rw [← map_mul, ← hac]
   rw [hprod]
-  exact fun hmem => ((z : ProjectiveSpectrum ℬ).isPrime.mem_or_mem hmem).elim haz hψd
+  exact fun hmem ↦ ((z : ProjectiveSpectrum ℬ).isPrime.mem_or_mem hmem).elim haz hψd
 
 end Algebraic
 
@@ -108,18 +94,15 @@ namespace SheafGradedAlgebraHom
 
 variable (ψ : SheafGradedAlgebraHom A B)
 
-/-- The open of the chart over an affine open `U` of the base on which `ψ` induces a morphism of
-projective spectra: the domain of definition of the induced homomorphism of the graded rings of
-sections over `U`. -/
+/-- The open `U(ψ_U)` of `Proj B(U)` on which `ψ` induces a morphism to `Proj A(U)`. -/
 @[ega "II 3.5.1" "partial"]
-public def chartDomain (U : S.Opens) : (AlgebraicGeometry.Proj (B.grading U)).Opens :=
+def chartDomain (U : S.Opens) : (AlgebraicGeometry.Proj (B.grading U)).Opens :=
   mapDomain (A.grading U) (B.grading U) (ψ.sectionHom U)
 
-/-- **The glueing datum of Tag 07ZG's open subscheme.** For a nested pair `U ⊆ V` of affine
-opens of the base, the inverse image of the chart domain over `V` under the transition morphism
-of Tag 01NO is exactly the chart domain over `U`. -/
+/-- For affine opens `U ⊆ V`, the inverse image of `U(ψ_V)` under `Proj B(U) ⟶ Proj B(V)` is
+`U(ψ_U)`. -/
 @[ega "II 3.5.1" "partial"]
-public theorem projInclusionMap_preimage_chartDomain (U V : S.Opens) (h : U ≤ V)
+theorem projInclusionMap_preimage_chartDomain (U V : S.Opens) (h : U ≤ V)
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) :
     projInclusionMap B U V h hU hV ⁻¹ᵁ ψ.chartDomain V = ψ.chartDomain U := by
   have key : projInclusionMap B U V h hU hV ⁻¹ᵁ ψ.chartDomain V =

@@ -2,58 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/AffineBaseReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Locality
 
 /-!
-# The base-change morphism for direct images: reduction to affine bases
+# Reduction of base change to affine bases
 
-Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a commutative square of schemes and let `ℱ` be a sheaf of modules on `X`.  The canonical
-base-change morphism `g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans`.  Shrinking the base to an
-open `U` of `S` *and* to an open `V` of `S'` contained in `g⁻¹U` turns the square into
-```
-f' ⁻¹ᵁ V --g' ∣_--> f ⁻¹ᵁ U
-|f' ∣_ V            |f ∣_ U
-    V    --g ∣_-->     U
-```
-and this file proves that the base-change morphism of the original square is an isomorphism as
-soon as the base-change morphisms of those squares are, for `U` and `V` ranging over the affine
-opens of `S` and of `S'`.
+Let `f ∘ g' = g ∘ f'` be a commutative square of schemes with `g : S' ⟶ S`, and `ℱ` a module on the
+source of `f`.  If the base change morphism `g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is an isomorphism for the
+restrictions to the affine opens `U` of `S` and `V ⊆ g⁻¹(U)` of `S'`, then it is an isomorphism.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.baseChangeNatTrans_pasteBase_app`: the
-  base-change morphism of a rectangle obtained by stacking two squares along the base, written
-  out as a four-fold composite.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.restrictBasesSquare`: the square displayed
-  above commutes.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isPullback_restrictBasesSquare`: and it is
-  cartesian whenever the original square is.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_restrictBases`:
-  if the base-change morphism of that square is invertible, so is the base-change morphism of
-  the rectangle obtained by shrinking only the base `S'` to `V`.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_isOpenCover_le`:
-  the version with an explicit covering of `S'` by opens `V i`, each contained in the preimage
-  of an open `U i` of `S`.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_affineBases`:
-  the base-change morphism of the square is invertible at `ℱ` as soon as the base-change
-  morphism of the doubly restricted square is invertible for every pair of affine opens `U` of
-  `S` and `V` of `S'` with `V ≤ g⁻¹U`.
+* `isIso_baseChangeNatTrans_pasteBase`: the case of two squares side by side.
+* `isPullback_restrictBasesSquare`: restrictions of cartesian squares are cartesian.
+* `isIso_baseChangeNatTrans_of_affineBases`: the reduction.
 
 ## References
 
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 02KH
 -/
 
 @[expose] public section
@@ -65,7 +35,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FlatBaseChangeCohomology
 
-/-! ### The base-change morphism of a pasted rectangle, written out -/
+/-! ### Two squares side by side -/
 
 section Paste
 
@@ -73,12 +43,8 @@ variable {X X' X'' S S' S'' : Scheme.{u}}
   {f : X ⟶ S} {f' : X' ⟶ S'} {f'' : X'' ⟶ S''}
   {g : S' ⟶ S} {g' : X' ⟶ X} {h : S'' ⟶ S'} {h' : X'' ⟶ X'}
 
-/-- The base-change morphism of the rectangle obtained by stacking two commutative squares
-along the base, as a four-fold composite:  the two outer factors are the canonical
-identifications of an inverse image along a composite with the composite of the inverse images,
-and the two middle factors are the inverse image along the lower-left morphism of the
-right-hand square's base-change morphism, followed by the left-hand square's base-change
-morphism at the inverse image of the module. -/
+/-- The base change morphism of two squares side by side, at a module: the inverse image of the
+first one, followed by the second one, up to the isomorphisms for composites. -/
 theorem baseChangeNatTrans_pasteBase_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h' ≫ f' = f'' ≫ h)
     (M : X.Modules) :
     (AffinePushforward.baseChangeNatTrans (pasteBase w₁ w₂)).app M =
@@ -87,7 +53,7 @@ theorem baseChangeNatTrans_pasteBase_app (w₁ : g' ≫ f = f' ≫ g) (w₂ : h'
         (AffinePushforward.baseChangeNatTrans w₂).app ((Scheme.Modules.pullback g').obj M) ≫
         (Scheme.Modules.pushforward f'').map
           ((Scheme.Modules.pullbackComp h' g').hom.app M) := by
-  have key := congrArg (fun t => NatTrans.app t M)
+  have key := congrArg (fun t ↦ NatTrans.app t M)
     (baseChangeSquare_pasteBase w₁ w₂)
   simp only [TwoSquare.whiskerRight_app, TwoSquare.whiskerLeft_app,
     natTrans_baseChangeSquare] at key
@@ -140,7 +106,7 @@ theorem preimage_le_of_comm {U : S.Opens} {V : S'.Opens} (w : g' ≫ f = f' ≫ 
   have h : g' ⁻¹ᵁ (f ⁻¹ᵁ U) = f' ⁻¹ᵁ (g ⁻¹ᵁ U) := by
     rw [show g' ⁻¹ᵁ (f ⁻¹ᵁ U) = (g' ≫ f) ⁻¹ᵁ U from rfl, w]; rfl
   rw [h]
-  exact fun x hx => hV hx
+  exact fun x hx ↦ hV hx
 
 /-- Shrinking the base of a commutative square to
 an open `U` of `S` and to an open `V` of `S'` contained in `g ⁻¹ᵁ U` gives again a commutative
@@ -190,20 +156,11 @@ theorem isIso_baseChangeNatTrans_of_isOpenCover_le (w : g' ≫ f = f' ≫ g) (M 
       (restrictBasesSquare w (U i) (hVU i))).app
       ((Scheme.Modules.pullback (f ⁻¹ᵁ U i).ι).obj M))) :
     IsIso ((AffinePushforward.baseChangeNatTrans w).app M) :=
-  isIso_baseChangeNatTrans_of_isOpenCover w M V hV fun i =>
+  isIso_baseChangeNatTrans_of_isOpenCover w M V hV fun i ↦
     isIso_baseChangeNatTrans_restrictBases w (U i) (hVU i) M (hloc i)
 
-/-- Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a commutative square of schemes and let `M` be a sheaf of modules on `X`.  Suppose that for
-every affine open `U` of `S` and every affine open `V` of `S'` contained in `g ⁻¹ᵁ U` the
-base-change morphism of the square obtained by restricting the two bases to `U` and `V` is
-invertible at the inverse image of `M`.  Then the base-change morphism of the given square is
-invertible at `M`. -/
+/-- If the base change morphisms of the restrictions to all affine opens `U` of `S` and `V ⊆ g⁻¹(U)`
+of `S'` are isomorphisms at `M`, then so is the base change morphism. -/
 theorem isIso_baseChangeNatTrans_of_affineBases (w : g' ≫ f = f' ≫ g) (M : X.Modules)
     (hloc : ∀ (U : S.Opens) (V : S'.Opens) (hV : V ≤ g ⁻¹ᵁ U), IsAffineOpen U → IsAffineOpen V →
       IsIso ((AffinePushforward.baseChangeNatTrans (restrictBasesSquare w U hV)).app
@@ -212,9 +169,9 @@ theorem isIso_baseChangeNatTrans_of_affineBases (w : g' ≫ f = f' ≫ g) (M : X
   refine isIso_baseChangeNatTrans_of_isOpenCover_le w M
     (I := { p : S.Opens × S'.Opens //
       IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.2 ≤ g ⁻¹ᵁ p.1 })
-    (fun p => p.1.1) (fun p => p.1.2) (fun p => p.2.2.2) ?_
-    (fun p => hloc _ _ p.2.2.2 p.2.1 p.2.2.1)
-  refine le_antisymm le_top fun x _ => ?_
+    (fun p ↦ p.1.1) (fun p ↦ p.1.2) (fun p ↦ p.2.2.2) ?_
+    (fun p ↦ hloc _ _ p.2.2.2 p.2.1 p.2.2.1)
+  refine le_antisymm le_top fun x _ ↦ ?_
   obtain ⟨U, hU, hxU, -⟩ :=
     AlgebraicGeometry.exists_isAffineOpen_mem_and_subset (X := S) (x := g.base x)
       (U := ⊤) (by trivial)
@@ -226,5 +183,3 @@ theorem isIso_baseChangeNatTrans_of_affineBases (w : g' ≫ f = f' ≫ g) (M : X
 end Restrict
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeCohomology
-
-end

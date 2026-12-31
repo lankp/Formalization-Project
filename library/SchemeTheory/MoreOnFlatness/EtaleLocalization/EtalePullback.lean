@@ -2,43 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/EtaleLocalization/EtalePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.RingTheory.Etale.StandardEtale
 public import Mathlib.RingTheory.Unramified.LocalStructure
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnFlatness.EtaleLocalization.FiniteFlatPullback
-public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 
 /-!
-# Weakly associated points and étale pullback
+# Weakly associated points and étale morphisms
 
-For an étale morphism of schemes, a point is weakly associated to the pullback of a
-quasi-coherent module exactly when its image is weakly associated to the original module.
-
-The statement is Zariski-local on source and target, so it reduces first to a morphism of
-affine schemes and then, after a further localisation of the source, to `Spec` of a standard
-étale ring map `R → R[x]_f / (g)`. Such a map factors as an open immersion followed by `Spec`
-of the finite free map `R → R[x]/(f)`, so the finite flat case of Stacks 05FN applies.
+Let $h : U → S$ be étale and let $G$ be a quasi-coherent $\mathcal O_S$-module. A point $u$ of $U$
+is weakly associated to $h^*G$ if and only if $h(u)$ is weakly associated to $G$.
 
 ## Main results
 
-* `AlgebraicGeometry.isWeaklyAssociatedPoint_pullback_iff_of_etale` characterises weakly
-  associated points of a pullback along an étale morphism.
-
-## Implementation notes
-
-Pullback is expressed using Mathlib's canonical functor
-`AlgebraicGeometry.Scheme.Modules.pullback`. The image point is written as `h.base x`, so the
-equality naming its image in the source is built into the statement.
-
-The localisation steps are organised around the statement of the conclusion for a fixed
-morphism, which is stable under pre- and post-composition with an open immersion. That lets the
-three reductions — to an affine target, to an affine source, and to the standard étale
-presentation — be carried out one at a time.
+* `AlgebraicGeometry.isWeaklyAssociatedPoint_pullback_iff_of_etale`
 
 ## References
 
@@ -53,14 +33,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The conclusion of Stacks 05FP for a fixed morphism: weak association of a point to the
-pullback of any quasi-coherent module is weak association of its image. -/
+/-- For every quasi-coherent module `G` on `Y`, a point is weakly associated to `h^* G` if and only
+if its image is weakly associated to `G`. -/
 private def PullbackWeakAssoc {X Y : Scheme.{u}} (h : X ⟶ Y) : Prop :=
   ∀ (G : Y.Modules) [G.IsQuasicoherent] (x : X),
     DCAG.Divisors.IsWeaklyAssociatedPoint ((Scheme.Modules.pullback h).obj G) x ↔
       DCAG.Divisors.IsWeaklyAssociatedPoint G (h.base x)
 
-/-- Precomposing with an open immersion preserves the conclusion. -/
+/-- `PullbackWeakAssoc` passes to the composite with an open immersion on the left. -/
 private theorem pullbackWeakAssoc_comp_open_first {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) [IsOpenImmersion f] (g : Y ⟶ Z) (hg : PullbackWeakAssoc g) :
     PullbackWeakAssoc (f ≫ g) := by
@@ -74,8 +54,8 @@ private theorem pullbackWeakAssoc_comp_open_first {X Y Z : Scheme.{u}}
   exact h₁.trans ((isWeaklyAssociatedPoint_pullback_iff_of_isOpenImmersion f G' x).trans
     (hg G (f.base x)))
 
-/-- The spectrum of a standard étale pair `R[x]_g / (f)` maps to `Spec R` through an open
-immersion into `Spec (R[x]/(f))` followed by the finite flat map induced by `R → R[x]/(f)`. -/
+/-- The spectrum of a standard étale algebra maps to the base through an open immersion followed by
+a finite flat morphism. -/
 private theorem standardEtalePair_factors_open_finiteFlat
     (R : Type u) [CommRing R] (P : StandardEtalePair R) :
     ∃ (T : Scheme.{u}) (j : Spec (.of P.Ring) ⟶ T) (g : T ⟶ Spec (.of R)),
@@ -107,7 +87,7 @@ private theorem standardEtalePair_factors_open_finiteFlat
     rw [← IsScalarTower.algebraMap_apply R A B]
     exact (P.equivAwayAdjoinRoot.symm.commutes r).symm
 
-/-- Stacks 05FP for the spectrum of a standard étale pair. -/
+/-- The main theorem for the spectrum of the ring of a standard étale pair. -/
 private theorem isWeaklyAssociatedPoint_pullback_standardEtalePair_iff
     (R : Type u) [CommRing R] (P : StandardEtalePair R)
     (G : (Spec (.of R)).Modules) [G.IsQuasicoherent] (x : Spec (.of P.Ring)) :
@@ -121,14 +101,14 @@ private theorem isWeaklyAssociatedPoint_pullback_standardEtalePair_iff
   exact pullbackWeakAssoc_comp_open_first j g
     (fun G _ x => isWeaklyAssociatedPoint_pullback_iff_of_finite_flat g G x) G x
 
-/-- Postcomposing with an open immersion preserves the conclusion. -/
+/-- `PullbackWeakAssoc` passes to the composite with an open immersion on the right. -/
 private theorem pullbackWeakAssoc_comp_open_second {X Y Z : Scheme.{u}}
     (f : X ⟶ Y) (g : Y ⟶ Z) [IsOpenImmersion g] (hf : PullbackWeakAssoc f) :
     PullbackWeakAssoc (f ≫ g) := by
   intro G _ x
   let G' := (Scheme.Modules.pullback g).obj G
   have : G'.IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion g G
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback g G
   have h₁ := (isWeaklyAssociatedPoint_iff_of_iso
     ((Scheme.Modules.pullbackComp f g).app G) x).symm
   change DCAG.Divisors.IsWeaklyAssociatedPoint
@@ -137,8 +117,8 @@ private theorem pullbackWeakAssoc_comp_open_second {X Y Z : Scheme.{u}}
   exact h₁.trans ((hf G' x).trans
     (isWeaklyAssociatedPoint_pullback_iff_of_isOpenImmersion g G (f.base x)))
 
-/-- If the conclusion holds for `j ≫ h` with `j` an open immersion, it holds for `h` at points
-in the image of `j`. -/
+/-- If `PullbackWeakAssoc` holds for `j ≫ h` with an open immersion `j`, then its statement holds
+for `h` at the points of the image of `j`. -/
 private theorem isWeaklyAssociatedPoint_pullback_iff_of_comp_isOpenImmersion
     {W X Y : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j] (h : X ⟶ Y)
     (hjh : PullbackWeakAssoc (j ≫ h)) (G : Y.Modules) [G.IsQuasicoherent] (y : W) :
@@ -148,7 +128,7 @@ private theorem isWeaklyAssociatedPoint_pullback_iff_of_comp_isOpenImmersion
     ((isWeaklyAssociatedPoint_iff_of_iso ((Scheme.Modules.pullbackComp j h).app G) y).trans
       (hjh G y))
 
-/-- Stacks 05FP for `Spec` of a standard étale algebra. -/
+/-- `PullbackWeakAssoc` holds for the spectrum of a standard étale algebra. -/
 private theorem pullbackWeakAssoc_isStandardEtale_affine
     (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.IsStandardEtale R A] :
     PullbackWeakAssoc (Spec.map (CommRingCat.ofHom (algebraMap R A))) := by
@@ -171,9 +151,7 @@ private theorem pullbackWeakAssoc_isStandardEtale_affine
   rw [hfac]
   exact pullbackWeakAssoc_comp_open_first e.hom _ hstd
 
-/-- Stacks 05FP for `Spec` of an étale algebra: at each prime the algebra becomes standard
-étale after inverting one element, and the corresponding localisation is an open immersion
-whose image contains the prime. -/
+/-- `PullbackWeakAssoc` holds for the spectrum of an étale algebra. -/
 private theorem pullbackWeakAssoc_etale_affine
     (R A : Type u) [CommRing R] [CommRing A] [Algebra R A] [Algebra.Etale R A] :
     PullbackWeakAssoc (Spec.map (CommRingCat.ofHom (algebraMap R A))) := by
@@ -197,7 +175,7 @@ private theorem pullbackWeakAssoc_etale_affine
   rw [← hy]
   exact isWeaklyAssociatedPoint_pullback_iff_of_comp_isOpenImmersion j h hstd' G y
 
-/-- Stacks 05FP for an étale morphism of affine schemes. -/
+/-- `PullbackWeakAssoc` holds for étale morphisms of affine schemes. -/
 private theorem pullbackWeakAssoc_of_isAffine
     {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (h : X ⟶ Y) [Etale h] :
     PullbackWeakAssoc h := by
@@ -215,8 +193,7 @@ private theorem pullbackWeakAssoc_of_isAffine
   exact pullbackWeakAssoc_comp_open_second _ _
     (pullbackWeakAssoc_comp_open_first X.isoSpec.hom _ hmid)
 
-/-- Stacks 05FP for an arbitrary étale morphism, obtained from the affine case by restricting
-to an affine open of the target and an affine open of its preimage. -/
+/-- `PullbackWeakAssoc` holds for étale morphisms. -/
 private theorem pullbackWeakAssoc_etale
     {X Y : Scheme.{u}} (h : X ⟶ Y) [Etale h] : PullbackWeakAssoc h := by
   intro G _ x
@@ -238,9 +215,8 @@ private theorem pullbackWeakAssoc_etale
     exact pullbackWeakAssoc_comp_open_second k V.ι (pullbackWeakAssoc_of_isAffine k)
   exact isWeaklyAssociatedPoint_pullback_iff_of_comp_isOpenImmersion U.ι h hU' G ⟨x, hxU⟩
 
-/-- **Stacks Project, Tag 05FP.** A point is weakly associated to the pullback of a
-quasi-coherent module along an étale morphism if and only if its image is weakly associated to
-the original module. -/
+/-- Let `h : U ⟶ S` be étale. A point `x` is weakly associated to the inverse image of a
+quasi-coherent module if and only if `h x` is weakly associated to the module. -/
 @[stacks 05FP]
 lemma isWeaklyAssociatedPoint_pullback_iff_of_etale
     {U S : Scheme.{u}} (h : U ⟶ S) [Etale h]

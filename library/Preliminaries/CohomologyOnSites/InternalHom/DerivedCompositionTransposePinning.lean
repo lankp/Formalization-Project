@@ -2,54 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedCompositionTransposePinning.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.InternalHom.CompositionAsTranspose
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedApplicationEvaluationSquare
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingOnModels
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexCompositionComparison
 
 /-!
-# Derived composition pinned to the transpose of the double contraction
+# Composition of derived internal Homs of complexes
 
-Let `(C, O)` be a ringed site and let `K`, `L`, `M` be complexes of `O`-modules. The derived
-composition of Stacks 0A8V, conjugated by three copies of the comparison of Stacks 08DM, is the
-class of the transpose, under the cochain-level currying bijection of Stacks 0A90, of the double
-contraction, with no K-flatness and no K-injectivity hypothesis anywhere.
+Let `(C, O)` be a ringed site and `K`, `L`, `M` complexes of `O`-modules. The composition
+`RSheafHom(L, M) ⊗ᴸ RSheafHom(K, L) ⟶ RSheafHom(K, M)` is compatible with the map
+`Tot(SheafHom(L, M) ⊗ SheafHom(K, L)) ⟶ SheafHom(K, M)` that corresponds under the tensor-Hom
+adjunction to the double contraction.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.homComplexDerivedComposition_eq_curryHomEquiv_doubleContraction`:
-  the naive composition of Stacks 0A91, read in `D(O)`, is the class of the transpose of the
-  double contraction.
-* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_composition_doubleContraction`: the
-  derived composition of Stacks 0A8V, conjugated by the comparison of Stacks 08DM, is the class of
-  the transpose of the double contraction.
-
-## Implementation notes
-
-The comparison `strictlyPerfectHomComparison X (derivedInternalHomOfBifunctor X) _ _` is written
-out in the statements: the `maxRecDepth` failure it causes elsewhere appears only in a statement
-that also mentions `derivedCurryHomEquiv`.
-
-The site-level map of derived tensor products is `AlgebraicGeometry.RingedSite.derivedTensorMap`;
-`DCAG.SheafOfModules.derivedTensorMap` is the ringed-space abbreviation and does not apply to a
-`RingedSite`.
+* `AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_composition_doubleContraction`: this
+  statement.
 
 ## References
 
 * [Stacks Project, Tag 0A8V](https://stacks.math.columbia.edu/tag/0A8V)
 * [Stacks Project, Tag 0A90](https://stacks.math.columbia.edu/tag/0A90)
-* [Stacks Project, Tag 0A91](https://stacks.math.columbia.edu/tag/0A91)
-* [Stacks Project, Tag 08DI](https://stacks.math.columbia.edu/tag/08DI)
 * [Stacks Project, Tag 08DM](https://stacks.math.columbia.edu/tag/08DM)
-* [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe u
 
@@ -58,22 +42,11 @@ namespace AlgebraicGeometry.RingedSite
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
+  [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The naive composition of Stacks 0A91, read in `D(O)`, is the class of the transpose of the
-double contraction: the canonical map from the derived tensor product to the class of the total
-tensor complex, followed by the class of the `curryHomEquiv`-transpose of
-`AlgebraicGeometry.RingedSite.doubleContraction`. -/
+/-- The composition of internal Hom complexes corresponds in `D(O)` to the double contraction. -/
 theorem homComplexDerivedComposition_eq_curryHomEquiv_doubleContraction
-    (K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (K L M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     homComplexDerivedComposition X (DCAG.SheafOfModules.canonicalDerivedTensorProduct X)
         K L M =
       (DCAG.SheafOfModules.canonicalDerivedTensorProduct X).toTensor
@@ -83,14 +56,11 @@ theorem homComplexDerivedComposition_eq_curryHomEquiv_doubleContraction
             (sheafHomComplex X K M).obj (doubleContraction X K L M)) := by
   rw [homComplexDerivedComposition, curryHomEquiv_doubleContraction]
 
-/-- Derived composition of Stacks 0A8V, conjugated by the comparison of Stacks 08DM, is the
-class of the transpose of the double contraction: for arbitrary complexes `K`, `L`, `M` of
-`O`-modules — no K-flatness, no K-injectivity:
-
-`(σ_{L,M} ⊗ σ_{K,L}) ≫ cmp_{QK,QL,QM} = toTensor ≫ Q(curryHomEquiv (doubleContraction)) ≫ σ_{K,M}`.
--/
+/-- The maps `σ : SheafHom(-, -) ⟶ RSheafHom(-, -)` are compatible with the composition:
+`(σ ⊗ σ) ≫ comp` is the map `Tot(SheafHom(L, M) ⊗ SheafHom(K, L)) ⟶ SheafHom(K, M)` that corresponds
+to the double contraction, followed by `σ`. -/
 theorem strictlyPerfectHomComparison_composition_doubleContraction
-    (K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (K L M : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     derivedTensorMap X (DCAG.SheafOfModules.canonicalDerivedTensorProduct X)
           (strictlyPerfectHomComparison X (derivedInternalHomOfBifunctor X) L M)
           (strictlyPerfectHomComparison X (derivedInternalHomOfBifunctor X) K L) ≫

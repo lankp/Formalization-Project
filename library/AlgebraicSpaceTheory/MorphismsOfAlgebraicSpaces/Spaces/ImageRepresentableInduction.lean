@@ -2,127 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ImageRepresentableInduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenCover
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenImmersionSubspaceImage
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionZeroLocus
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedQuasiFiniteEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.RelativeDiagonalMonomorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteUnionRepresentable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.DegreeOneOpenImmersion
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.EtaleDiagonalDecomposition
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFiniteUniversallyBounded
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Coproduct
 
 /-!
-# The degree induction of Stacks 03XW
+# Representability of the image of a quasi-affine open subspace
 
-Stacks 03XW considers an étale morphism `t : T' ⟶ T` of affine schemes, a separated and locally
-quasi-finite morphism `f : X ⟶ T` of algebraic spaces and an open subspace `V' ⊆ T' ×_T X` which
-is quasi-affine over `T'`, and asserts that the image `U` of `V'` in `X` is a quasi-compact open
-subspace of `X` which is representable. Everything in that conclusion except representability is
-`AlgebraicGeometry.Space.isOpenSubspace_isQuasiCompactSpace_image_of_isQuasiAffineHom` in
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage`; representability is an
-induction on an
-integer bounding the degrees of the fibres of `t`, and this file runs that induction and proves
-the tag.
+Let `T' ⟶ T` be an étale morphism of affine schemes, let `X ⟶ T` be a separated and locally
+quasi-finite morphism of algebraic spaces, and let `V` be an open subspace of `T' ×_T X` that is
+quasi-affine over `T'`. The image `U` of `V` in `X` is a quasi-compact open subspace and a scheme.
 
-The conclusion of the induction at each stage is that the base change `T' ×_T U` is
-representable, and the passage from there to representability of `U` itself is the descent of
-`AlgebraicGeometry.Space.isRepresentable_of_isRepresentable_pullback_of_surjectiveEtaleChart`
-(`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedQuasiFiniteEtaleDescent`) along
-the surjective
-étale covering `{T' ⟶ W}` of the open image `W ⊆ T` of `t`. That descent is packaged here as
-`AlgebraicGeometry.Space.isRepresentable_image_of_isRepresentable_pullback_image`, and the
-point-set bookkeeping which lets it be applied — every section of the image `U` has, after
-composition with `f`, image inside the image of `t` — is
-`AlgebraicGeometry.Space.range_map_app_subset_range_map_of_mem_image`.
-
-The base case of the induction is a bound of one: then `t` is an open immersion
-(`AlgebraicGeometry.isOpenImmersion_of_boundsFiberDegrees_one`, which is the proof's use of
-Tag 025G), `T' ×_T X ⟶ X` is a monomorphism, and so the image `U` of `V'` *is* `V'`, which is a
-quasi-affine scheme over the affine `T'` by Tag 03WM.
-
-The inductive step is the third and fourth paragraphs of the source. Write `T'' = T' ×_T T'`,
-with projections `pr₀, pr₁` and diagonal `Δ`, and let `T^* ⊆ T''` be the open affine subscheme
-complementary to the image of `Δ`
-(`AlgebraicGeometry.offDiagonal` of
-`SchemeTheory.MorphismsOfSchemes.FibreDimension.EtaleDiagonalDecomposition`); the degrees
-of the fibres of `T^* ⟶ T'` drop by one, which is
-`AlgebraicGeometry.boundsFiberDegrees_offDiagonal_fst` there, and `T^*` is again an object of the
-site by `AlgebraicGeometry.exists_restrict_bigFppfOver`. Writing `X' = T' ×_T X`,
-`X'' = T'' ×_{T'} X'` and `X^* = T^* ×_{T'} X'`, with `p₀, p₁ : X'' ⟶ X'` the base changes of
-`pr₀, pr₁`, the induction hypothesis applied to `T^* ⟶ T'` and the open subspace
-`p₀⁻¹(V') ∩ X^*` — quasi-affine over `T^*` because it is the base change of `V' ⟶ T'` along the
-*other* projection — produces an open subspace `U^* ⊆ X'`, and
-`T' ×_T U = p₁(p₀⁻¹(V')) = V' ∪ U^*`
-is representable by the two-member glueing of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteUnionRepresentable`.
-
-## Main definitions
-
-No new definitions are introduced.
-
-## Main results
-
-* `AlgebraicGeometry.Space.range_map_app_subset_range_map_of_mem_image`: a section of the image
-  subspace has, after composition with `f`, image inside the image of `t`.
-* `AlgebraicGeometry.Space.isPullback_pullback_ι_pullback_snd`: **`T' ×_T U = U ×_X (T' ×_T X)`.**
-  For a subfunctor `G` of `X` the fibre product of `G ⟶ X` with `T' ×_T X ⟶ X` is a fibre
-  product of `G ⟶ yoneda.obj T` with `yoneda.map t`.
-* `AlgebraicGeometry.Space.isRepresentable_pullback_ι_comp_of_isRepresentable`: the resulting
-  transfer of representability.
-* `AlgebraicGeometry.Space.isRepresentable_pullback_image_of_isOpenImmersion` and
-  `AlgebraicGeometry.Space.isRepresentable_pullback_image_of_boundsFiberDegrees_one`: **the base
-  case of the induction**, in the two forms in which it is used.
-* `AlgebraicGeometry.Space.exists_bigFppfOver_offDiagonal`: **`T^*` as an object of the site**,
-  affine, with its projection to `T'` étale of fibre degrees one lower, and covering `T''`
-  together with the diagonal.
-* `AlgebraicGeometry.Space.isRepresentable_image_of_isRepresentable_pullback_image`: **the last
-  paragraph of Stacks 03XW**, packaged: representability of `T' ×_T U` makes `U` representable.
-* `AlgebraicGeometry.Space.isRepresentable_image_of_isQuasiAffineHom`: **representability of the
-  image**, the content of Stacks 03XW which the induction supplies.
-* `AlgebraicGeometry.Space.isOpenSubspace_isQuasiCompactSpace_isRepresentable_image`:
-  **Stacks 03XW.** The image of `V'` in `X` is a quasi-compact open subspace of `X` which is
-  representable.
-
-## Implementation notes
-
-The integer bounding the fibre degrees is produced by Tag 03JA
-(`AlgebraicGeometry.hasUniversallyBoundedFibers_of_locallyQuasiFinite`), applied to the étale
-morphism `t` of affine schemes; the induction is then run on a natural number `n` with the bound
-`n + 1`, so that the base case is the bound one of Tag 025G.
-
-The inductive statement is not a definition: it is the body of the private
-`∀ n, ...` statement `isRepresentable_pullback_image_of_boundsFiberDegrees_aux`, proved by
-`induction` on `n`, so that no auxiliary `Prop`-valued definition has to be introduced.
-
-The identification `p₁(p₀⁻¹(V')) = V' ∪ U^*` is carried out on point sets and transported back
-by the order isomorphism of Tag 03BZ. On point sets it is two instances of
-`AlgebraicGeometry.Space.preimage_image_pointsMap_of_isPullback` — the first turning
-`|T' ×_T U| = p⁻¹(p(|V'|))` into `p₁(p₀⁻¹(|V'|))`, the second recognising the preimage of `V'`
-in `X^*` — followed by the clopen decomposition of `T''`: a point of `X''` lies either over the
-diagonal, where `p₀` and `p₁` agree because `X' ⟶ X''` is a section of both, or over `T^*`,
-where it comes from `X^*`. The three cartesian squares this needs are assembled from the
-pasting lemmas by the three private lemmas `isPullback_otherProjection`,
-`isPullback_otherProjection_of_isPullback` and `isPullback_diagonalSection`, which are statements
-about an arbitrary category.
-
-The isomorphism of the image with the subspace in the base case is obtained from Tag 03MD
-(`AlgebraicGeometry.Space.isIso_of_presheaf_isOpenImmersion_of_presheafSurjective`): the
-canonical morphism from `V'` to the image is an open immersion by cancelling the monomorphism
-`U.ι` out of `V' ⟶ X` (`CategoryTheory.MorphismProperty.presheaf_of_comp_mono`), and it is
-surjective on points because the point set of the image is by construction the image of the
-point set of `V'` and `U.ι` is injective on points. The point set of the image is read off by
-Tag 03BZ, `AlgebraicGeometry.Space.range_pointsMap_ι_openSubspaceOfPoints`.
+The proof is an induction on a bound for the degrees of the fibres of `T' ⟶ T`. If the bound is `1`,
+then `T' ⟶ T` is an open immersion and `U = V`. In general, the complement of the diagonal of `T'
+×_T T'` is an affine scheme over `T'` with a smaller bound. Its case and that of `V` show that `T'
+×_T U` is a scheme, and `U` is a scheme by étale descent.
 
 ## References
 
@@ -140,6 +44,8 @@ Tag 03BZ, `AlgebraicGeometry.Space.range_pointsMap_ι_openSubspaceOfPoints`.
 
 open CategoryTheory CategoryTheory.Limits
 
+open DCAG.SeparationLocal (openObjHom)
+
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -148,24 +54,10 @@ attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Sections of the image lie over the image of `t` -/
+/-! ### Sections of the image -/
 
-/-- A section over an object `a` of the site of the image `U ⊆ X` of an open subspace
-`V' ⊆ T' ×_T X` has, after composition with `f : X ⟶ yoneda.obj T`, underlying morphism of
-schemes whose image lies inside the image of `t`.
-
-This is what lets the last paragraph of the proof of Stacks 03XW factor `U ⟶ yoneda.obj T`
-through the open image `W ⊆ T` of `t`, along which the descent is taken; the factorisation
-itself is `AlgebraicGeometry.Space.exists_lift_yoneda_of_forall_exists_factor`.
-
-The argument is on points. A point of the scheme underlying `a` gives a field-valued point of
-the represented presheaf (`AlgebraicGeometry.Space.exists_fieldValuedPoint_schemePoint_eq`),
-whose image under the section lies in the point set of `U`, hence is the image of a point of
-`V'`; and a point of `V'` maps to `T` through `T'`, because
-`V'.ι ≫ pullback.snd ≫ f = V'.ι ≫ pullback.fst ≫ yoneda.map t`. Comparing the two along the
-bijection of Tag 03BX between the points of a represented presheaf and the points of the
-representing scheme (`AlgebraicGeometry.Space.pointsToScheme`) gives the assertion about scheme
-points. -/
+/-- Let `V` be an open subspace of `T' ×_T X` with image `U` in `X`. A morphism from a scheme to
+`U`, composed with `X ⟶ T`, has its image in the image of `t : T' ⟶ T`. -/
 theorem range_map_app_subset_range_map_of_mem_image
     {T' T : BigFppfOver B S hS} {t : T' ⟶ T}
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ yoneda.obj T)
@@ -194,17 +86,10 @@ theorem range_map_app_subset_range_map_of_mem_image
   rw [← pointsToScheme_pointsMap_yoneda, key, pointsToScheme_pointsMap_yoneda,
     pointsToScheme_class, hp]
 
-/-! ### `T' ×_T U` as a subspace of `T' ×_T X` -/
+/-! ### The base change `T' ×_T U` -/
 
-/-- **`T' ×_T U = U ×_X (T' ×_T X)`.** For a subfunctor `G` of a presheaf `X` on the big fppf
-site of `S` with a morphism `f : X ⟶ yoneda.obj T` and a morphism `t : T' ⟶ T` of the site, the
-fibre product of the inclusion `G ⟶ X` with the projection `T' ×_T X ⟶ X` is a fibre product of
-`G ⟶ yoneda.obj T` with `yoneda.map t`.
-
-This is the two squares of the diagram of Stacks 03XW pasted vertically. It is the step which
-turns the conclusion of the induction — that `T' ×_T U` is a scheme — into a statement about an
-open subspace of `T' ×_T X`, which is the shape in which the fourth paragraph of the proof
-produces it. -/
+/-- Let `G` be a subsheaf of `X`. Then `G ×_X (T' ×_T X)` is the fibre product of `G` and `T'` over
+`T`. -/
 theorem isPullback_pullback_ι_pullback_snd
     {T' T : BigFppfOver B S hS} (t : T' ⟶ T)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ yoneda.obj T) (G : Subfunctor X) :
@@ -214,7 +99,7 @@ theorem isPullback_pullback_ι_pullback_snd
   (IsPullback.of_hasPullback G.ι (pullback.snd (yoneda.map t) f)).paste_vert
     (IsPullback.of_hasPullback (yoneda.map t) f).flip
 
-/-- A presheaf with a cartesian square onto `c, d` is representable once any other one is. -/
+/-- Two fibre products of the same morphisms are both representable if one is. -/
 private theorem isRepresentable_of_isPullback_of_isPullback
     {P P' F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {a : P ⟶ F} {b : P ⟶ G} {a' : P' ⟶ F}
     {b' : P' ⟶ G} {c : F ⟶ H} {d : G ⟶ H} (sq : IsPullback a b c d) (sq' : IsPullback a' b' c d)
@@ -222,10 +107,7 @@ private theorem isRepresentable_of_isPullback_of_isPullback
   have _h := h
   Functor.IsRepresentable.mk' (P.reprW ≪≫ sq.isoIsPullback _ _ sq')
 
-/-- Representability of `U ×_X (T' ×_T X)` gives representability of `T' ×_T U`.
-
-This is `AlgebraicGeometry.Space.isPullback_pullback_ι_pullback_snd` read as a transfer of
-representability between the two chosen fibre products. -/
+/-- Let `G` be a subsheaf of `X`. If `G ×_X (T' ×_T X)` is representable, then so is `G ×_T T'`. -/
 theorem isRepresentable_pullback_ι_comp_of_isRepresentable
     {T' T : BigFppfOver B S hS} (t : T' ⟶ T)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ yoneda.obj T) (G : Subfunctor X)
@@ -234,23 +116,10 @@ theorem isRepresentable_pullback_ι_comp_of_isRepresentable
   isRepresentable_of_isPullback_of_isPullback (isPullback_pullback_ι_pullback_snd t f G)
     (IsPullback.of_hasPullback (G.ι ≫ f) (yoneda.map t)) h
 
-/-! ### The base case of the induction -/
+/-! ### The case of an open immersion -/
 
-/-- **The base case of the degree induction of Stacks 03XW.** In the situation of that tag with
-`t : T' ⟶ T` an open immersion — which is what a bound of one on the degrees of the fibres of an
-étale `t` gives, by `AlgebraicGeometry.isOpenImmersion_of_boundsFiberDegrees_one` — the base
-change `T' ×_T U` of the image `U` of `V'` in `X` is representable.
-
-For an open immersion `t` the projection `T' ×_T X ⟶ X` is a monomorphism, so `V'` maps
-isomorphically onto its image `U`; and `V'` is representable because it is quasi-affine over the
-affine `T'` (Tag 03WM,
-`AlgebraicGeometry.Space.isRepresentable_of_isQuasiAffineHom_openSubspace`). Finally
-`U ⟶ yoneda.obj T` factors through `yoneda.map t` — along the inverse of that isomorphism — and
-a fibre product of `q ≫ yoneda.map t` with the monomorphism `yoneda.map t` is the source of `q`,
-so `T' ×_T U` is `U` itself.
-
-Separatedness and local quasi-finiteness of `f`, affineness of `T` and algebraicity of `X` are
-hypotheses of the tag which this case does not use; they are omitted. -/
+/-- Let `t : T' ⟶ T` be an open immersion with `T'` affine, and let `V` be an open subspace of `T'
+×_T X` that is quasi-affine over `T'`, with image `U` in `X`. Then `T' ×_T U` is representable. -/
 theorem isRepresentable_pullback_image_of_isOpenImmersion
     {T' T : BigFppfOver B S hS} (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     {t : T' ⟶ T} (ht : _root_.AlgebraicGeometry.IsOpenImmersion
@@ -290,16 +159,9 @@ theorem isRepresentable_pullback_image_of_isOpenImmersion
   exact isRepresentable_of_isPullback_of_isPullback sq
     (IsPullback.of_hasPullback (U.ι ≫ f) (yoneda.map t)) inferInstance
 
-/-- **The base case of the degree induction of Stacks 03XW, in the form the induction states
-it.** In the situation of that tag with the degrees of the fibres of the étale `t : T' ⟶ T`
-bounded by one, the base change `T' ×_T U` of the image `U` of `V'` in `X` is representable.
-
-This is `AlgebraicGeometry.Space.isRepresentable_pullback_image_of_isOpenImmersion` composed with
-`AlgebraicGeometry.isOpenImmersion_of_boundsFiberDegrees_one`, which is the proof's use of
-Tag 025G.
-
-Separatedness and local quasi-finiteness of `f`, affineness of `T` and algebraicity of `X` are
-hypotheses of the inductive statement which this case does not use; they are omitted. -/
+/-- Let `t : T' ⟶ T` be étale with `T'` affine and fibres of degree at most `1`, and let `V` be an
+open subspace of `T' ×_T X` that is quasi-affine over `T'`, with image `U` in `X`. Then `T' ×_T U`
+is representable. -/
 theorem isRepresentable_pullback_image_of_boundsFiberDegrees_one
     {T' T : BigFppfOver B S hS} (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     {t : T' ⟶ T} (ht : Etale ((BigFppfOver.toScheme B S hS).map t))
@@ -314,23 +176,12 @@ theorem isRepresentable_pullback_image_of_boundsFiberDegrees_one
   exact isRepresentable_pullback_image_of_isOpenImmersion hT'
     (isOpenImmersion_of_boundsFiberDegrees_one _ hdeg) f V hV hVqa
 
+/-! ### Cartesian squares
 
-/-! ### Three cartesian squares of the inductive step
+Below, `P = Y₁ ×_{Y₀} X`, the morphisms `α, β : A ⟶ Y₁` agree over `Y₀`, and `Q` is the base change
+of `P` along `α`. The case of interest is `A = Y₁ ×_{Y₀} Y₁` with its two projections. -/
 
-The step compares three base changes of one morphism `p₁ : P ⟶ Y₁`, where `P` is itself a fibre
-product `Y₁ ×_{Y₀} X`: the base change along `α`, which is `Q`; the base change along a second
-morphism `β` agreeing with `α` over `Y₀`, which is again `Q`; and `P` itself, along a section
-`δ` of `β`. In the application `Y₁ = T'`, `Y₀ = T`, `P = T' ×_T X`, `A = T' ×_T T'` and
-`α, β` are the two projections. The three lemmas are statements about an arbitrary category and
-are assembled from the pasting lemmas for cartesian squares. -/
-
-/-- A base change `Q` of `p₁ : P ⟶ Y₁` along `α : A ⟶ Y₁` is also a base change of `p₁` along
-any `β : A ⟶ Y₁` agreeing with `α` over `Y₀`, provided `P` is a fibre product `Y₁ ×_{Y₀} X`.
-
-The comparison morphism `v` is characterised by its two components `hv₁` and `hv₂`; it exists
-because `P` is a fibre product. The square is cartesian because the big square obtained by
-pasting it onto the one exhibiting `P` is the one exhibiting `Q`, the two differing only by the
-hypothesis `α ≫ t = β ≫ t`. -/
+/-- The base change `Q` of `P = Y₁ ×_{Y₀} X` along `α` is also its base change along `β`. -/
 private theorem isPullback_otherProjection {C : Type*} [Category C]
     {Y₀ Y₁ X A P Q : C} {t : Y₁ ⟶ Y₀} {f : X ⟶ Y₀} {α β : A ⟶ Y₁}
     {p₁ : P ⟶ Y₁} {p₂ : P ⟶ X} {r₁ : Q ⟶ A} {r₂ : Q ⟶ P} {v : Q ⟶ P}
@@ -342,11 +193,7 @@ private theorem isPullback_otherProjection {C : Type*} [Category C]
     exact hQ.flip.paste_horiz hP.flip
   exact hbig.of_right hv₁ hP.flip
 
-/-- If moreover `α` and `β` themselves exhibit `A` as the fibre product `Y₁ ×_{Y₀} Y₁`, then the
-comparison morphism `v` of `AlgebraicGeometry.Space.isPullback_otherProjection` exhibits `Q` as
-the fibre product `P ×_X P`.
-
-This is the square `X'' = X' ×_X X'` of Stacks 03XW. -/
+/-- If `A = Y₁ ×_{Y₀} Y₁` with projections `α` and `β`, then `Q = P ×_X P`. -/
 private theorem isPullback_otherProjection_of_isPullback {C : Type*} [Category C]
     {Y₀ Y₁ X A P Q : C} {t : Y₁ ⟶ Y₀} {f : X ⟶ Y₀} {α β : A ⟶ Y₁}
     {p₁ : P ⟶ Y₁} {p₂ : P ⟶ X} {r₁ : Q ⟶ A} {r₂ : Q ⟶ P} {v : Q ⟶ P}
@@ -358,13 +205,7 @@ private theorem isPullback_otherProjection_of_isPullback {C : Type*} [Category C
   rw [hQ.w, hP.w] at hs
   exact hs.of_bot hv₂ hP.flip
 
-/-- A section `δ` of `β` makes `P` the base change of `Q` along `δ`.
-
-This is the diagonal square `X' = T' ×_{T''} X''` of Stacks 03XW: the section is the relative
-diagonal of `X' ⟶ X`, and it is a section of both projections. The morphism `d` is characterised
-by its first component `hd₁` and the fact `hdv` that it is a section of the comparison
-morphism `v`; the square is then cartesian because pasting it onto the square of
-`AlgebraicGeometry.Space.isPullback_otherProjection` gives the identity square. -/
+/-- Let `δ` be a section of `β`. Then `P` is the base change of `Q` along `δ`. -/
 private theorem isPullback_diagonalSection {C : Type*} [Category C]
     {Y₀ Y₁ X A P Q : C} {t : Y₁ ⟶ Y₀} {f : X ⟶ Y₀} {α β : A ⟶ Y₁}
     {p₁ : P ⟶ Y₁} {p₂ : P ⟶ X} {r₁ : Q ⟶ A} {r₂ : Q ⟶ P} {v : Q ⟶ P}
@@ -378,8 +219,7 @@ private theorem isPullback_diagonalSection {C : Type*} [Category C]
     exact IsPullback.of_id_fst
   exact hs.of_right hd₁ hA
 
-/-- A subfunctor which is the base change of an open subspace of an algebraic space along a
-morphism of algebraic spaces is an open subspace. -/
+/-- A subsheaf that is the base change of an open subspace is an open subspace. -/
 private theorem isOpenSubspace_of_isPullback
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Z : Subfunctor X} {N : Subfunctor Y}
     {l : N.toFunctor ⟶ Z.toFunctor} {g : Y ⟶ X} (sq : IsPullback l N.ι Z.ι g)
@@ -389,31 +229,78 @@ private theorem isOpenSubspace_of_isPullback
       (sq.isoIsPullback _ _ (IsPullback.of_hasPullback Z.ι g)).symm,
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sq hZ.2⟩
 
-/-- In a cartesian square of presheaves, the range on points of one leg is the preimage of the
-range of the opposite leg. -/
-private theorem preimage_range_pointsMap_of_isPullback
-    {W W' Z Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {c : W' ⟶ W} {p' : W' ⟶ Z'} {p : W ⟶ Z}
-    {h : Z' ⟶ Z} (sq : IsPullback c p' p h) :
-    pointsMap B S hS Z' h ⁻¹' Set.range (pointsMap B S hS W p) =
-      Set.range (pointsMap B S hS W' p') := by
-  have := preimage_image_pointsMap_of_isPullback B S hS sq Set.univ
-  rwa [Set.image_univ, Set.preimage_univ, Set.image_univ] at this
+/-- Let `δ` be a section of `α` and of `β`. Then `P` is the base change of `Q` along `δ`, by a
+common section of the two projections of `Q`. -/
+private theorem exists_isPullback_diagonalSection {C : Type*} [Category C]
+    {Y₀ Y₁ X A P Q : C} {t : Y₁ ⟶ Y₀} {f : X ⟶ Y₀} {α β : A ⟶ Y₁}
+    {p₁ : P ⟶ Y₁} {p₂ : P ⟶ X} {r₁ : Q ⟶ A} {r₂ : Q ⟶ P} {v : Q ⟶ P}
+    (hP : IsPullback p₁ p₂ t f) (hQ : IsPullback r₁ r₂ α p₁)
+    (hv₁ : v ≫ p₁ = r₁ ≫ β) (hv₂ : v ≫ p₂ = r₂ ≫ p₂) (hαβ : α ≫ t = β ≫ t)
+    {δ : Y₁ ⟶ A} (hδα : δ ≫ α = 𝟙 Y₁) (hδβ : δ ≫ β = 𝟙 Y₁) :
+    ∃ d : P ⟶ Q, IsPullback d p₁ r₁ δ ∧ d ≫ r₂ = 𝟙 P ∧ d ≫ v = 𝟙 P := by
+  have h : (p₁ ≫ δ) ≫ α = 𝟙 P ≫ p₁ := by
+    rw [Category.assoc, hδα, Category.comp_id, Category.id_comp]
+  have hd : hQ.lift (p₁ ≫ δ) (𝟙 P) h ≫ v = 𝟙 P := by
+    refine hP.hom_ext ?_ ?_
+    · rw [Category.assoc, hv₁, ← Category.assoc, hQ.lift_fst, Category.assoc, hδβ,
+        Category.comp_id, Category.id_comp]
+    · rw [Category.assoc, hv₂, ← Category.assoc, hQ.lift_snd, Category.id_comp]
+  exact ⟨_, isPullback_diagonalSection hP hQ hv₁ hv₂ hαβ hδβ (hQ.lift_fst _ _ _) hd,
+    hQ.lift_snd _ _ _, hd⟩
 
-/-! ### `T^*` as an object of the site -/
+/-- The base change of `P` along `j ≫ α` is the base change of `Q` along `j`. -/
+private theorem exists_isPullback_comp {C : Type*} [Category C]
+    {Y₀ Y₁ X A A' P Q Q' : C} {t : Y₁ ⟶ Y₀} {f : X ⟶ Y₀} {α β : A ⟶ Y₁}
+    {p₁ : P ⟶ Y₁} {p₂ : P ⟶ X} {r₁ : Q ⟶ A} {r₂ : Q ⟶ P} {v : Q ⟶ P}
+    (hP : IsPullback p₁ p₂ t f) (hQ : IsPullback r₁ r₂ α p₁)
+    (hv₁ : v ≫ p₁ = r₁ ≫ β) (hv₂ : v ≫ p₂ = r₂ ≫ p₂) {j : A' ⟶ A} {s₁ : Q' ⟶ A'} {s₂ v' : Q' ⟶ P}
+    (hQ' : IsPullback s₁ s₂ (j ≫ α) p₁) (h₁ : v' ≫ p₁ = s₁ ≫ j ≫ β) (h₂ : v' ≫ p₂ = s₂ ≫ p₂) :
+    ∃ m : Q' ⟶ Q, IsPullback s₁ m j r₁ ∧ m ≫ r₂ = s₂ ∧ m ≫ v = v' := by
+  have h : (s₁ ≫ j) ≫ α = s₂ ≫ p₁ := by rw [Category.assoc, hQ'.w]
+  refine ⟨hQ.lift (s₁ ≫ j) s₂ h, .of_bot ?_ (hQ.lift_fst _ _ _).symm hQ, hQ.lift_snd _ _ _,
+    hP.hom_ext ?_ ?_⟩
+  · rw [hQ.lift_snd]
+    exact hQ'
+  · rw [Category.assoc, hv₁, ← Category.assoc, hQ.lift_fst, Category.assoc, h₁]
+  · rw [Category.assoc, hv₂, ← Category.assoc, hQ.lift_snd, h₂]
 
-/-- **`T^*` of the third paragraph of Stacks 03XW, as an object of the site.** For an étale
-morphism `t : T' ⟶ T` of affine objects of the big fppf category over `S` whose fibre degrees
-are bounded by `n + 1`, the open affine subscheme of `T'' = T' ×_T T'` complementary to the
-image of the diagonal is again an object of the site; its first projection to `T'` is étale with
-fibre degrees bounded by `n`, and together with the diagonal it covers `T''`.
+/-- Let `a, b : A ⟶ T'` agree over `T`, and let `P = T' ×_T X`. The base change of `P` along `a`
+maps to `P` over `b` and over `X`. -/
+private theorem exists_pullback_comparison {T' T : BigFppfOver B S hS} {t : T' ⟶ T}
+    {X A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ yoneda.obj T} {a b : A ⟶ yoneda.obj T'}
+    (h : a ≫ yoneda.map t = b ≫ yoneda.map t) :
+    ∃ v : pullback a (pullback.fst (yoneda.map t) f) ⟶ pullback (yoneda.map t) f,
+      v ≫ pullback.fst (yoneda.map t) f = pullback.fst a _ ≫ b ∧
+        v ≫ pullback.snd (yoneda.map t) f = pullback.snd a _ ≫ pullback.snd (yoneda.map t) f ∧
+        IsPullback v (pullback.fst a _) (pullback.fst (yoneda.map t) f) b := by
+  have hc : (pullback.fst a (pullback.fst (yoneda.map t) f) ≫ b) ≫ yoneda.map t =
+      (pullback.snd a _ ≫ pullback.snd (yoneda.map t) f) ≫ f := by
+    rw [Category.assoc, ← h, ← Category.assoc, pullback.condition, Category.assoc,
+      pullback.condition, Category.assoc]
+  exact ⟨pullback.lift _ _ hc, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _,
+    isPullback_otherProjection (IsPullback.of_hasPullback _ f) (IsPullback.of_hasPullback a _)
+      (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) h⟩
 
-The subscheme is `AlgebraicGeometry.offDiagonal` of the morphism of schemes underlying `t`,
-transported to `T''` along the comparison isomorphism of
-`AlgebraicGeometry.Space.preservesLimitsOfShape_walkingCospan_toScheme` and realised in the site
-by `AlgebraicGeometry.exists_restrict_bigFppfOver`; the degree drop is
-`AlgebraicGeometry.boundsFiberDegrees_offDiagonal_fst` and the covering is
-`AlgebraicGeometry.coe_offDiagonal`. Separatedness of `t`, which `offDiagonal` needs, is
-automatic for a morphism of affine schemes. -/
+/-! ### The complement of the diagonal -/
+
+/-- An isomorphism of schemes restricts to one between an open subscheme and its inverse image. -/
+private theorem exists_iso_preimage {X Y : Scheme.{u}} (e : X ≅ Y) (U : Y.Opens) :
+    ∃ k : (e.hom ⁻¹ᵁ U).toScheme ≅ U.toScheme, k.hom ≫ U.ι = (e.hom ⁻¹ᵁ U).ι ≫ e.hom :=
+  ⟨asIso (e.hom ∣_ U), morphismRestrict_ι _ _⟩
+
+/-- A bound for the degrees of the fibres of `p` is one for those of its composite with an
+isomorphism. -/
+private theorem boundsFiberDegrees_iso_hom_comp {X Y Z : Scheme.{u}} (e : X ≅ Y) (p : Y ⟶ Z)
+    {n : ℤ} (h : BoundsFiberDegrees p n) : BoundsFiberDegrees (e.hom ≫ p) n :=
+  have _ : MorphismProperty.RespectsIso
+      (fun {_ _ : Scheme.{u}} (p : _ ⟶ _) ↦ BoundsFiberDegrees p n) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  MorphismProperty.RespectsIso.precomp
+    (fun {_ _ : Scheme.{u}} (p : _ ⟶ _) ↦ BoundsFiberDegrees p n) e.hom p h
+
+/-- Let `t : T' ⟶ T` be an étale morphism of affine schemes whose fibres have degree at most `n +
+1`. The complement of the diagonal in `T' ×_T T'` is affine. Its first projection to `T'` is étale
+with fibres of degree at most `n`. -/
 theorem exists_bigFppfOver_offDiagonal
     {T' T : BigFppfOver B S hS} (t : T' ⟶ T)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
@@ -428,115 +315,122 @@ theorem exists_bigFppfOver_offDiagonal
       ∀ z : ((BigFppfOver.toScheme B S hS).obj (pullback t t) : Scheme.{u}),
         z ∈ Set.range ((BigFppfOver.toScheme B S hS).map (pullback.diagonal t)) ∨
         z ∈ Set.range ((BigFppfOver.toScheme B S hS).map j) := by
-  have := hT
-  have := hT'
-  have := ht
-  have : _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map t) :=
-    inferInstance
-  have hpres : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
+  have _ : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
     preservesLimitsOfShape_walkingCospan_toScheme B S hS
-  have hsq : IsPullback ((BigFppfOver.toScheme B S hS).map (pullback.fst t t))
-      ((BigFppfOver.toScheme B S hS).map (pullback.snd t t))
-      ((BigFppfOver.toScheme B S hS).map t) ((BigFppfOver.toScheme B S hS).map t) :=
-    (IsPullback.of_hasPullback t t).map (BigFppfOver.toScheme B S hS)
-  set e := hsq.isoPullback with he
-  have hefst : e.hom ≫ pullback.fst ((BigFppfOver.toScheme B S hS).map t)
-      ((BigFppfOver.toScheme B S hS).map t) =
-      (BigFppfOver.toScheme B S hS).map (pullback.fst t t) := hsq.isoPullback_hom_fst
-  have hesnd : e.hom ≫ pullback.snd ((BigFppfOver.toScheme B S hS).map t)
-      ((BigFppfOver.toScheme B S hS).map t) =
-      (BigFppfOver.toScheme B S hS).map (pullback.snd t t) := hsq.isoPullback_hom_snd
-  obtain ⟨Tst, j, hjoi, hjrange, -⟩ :=
-    exists_restrict_bigFppfOver (pullback t t)
-      (e.hom ⁻¹ᵁ offDiagonal ((BigFppfOver.toScheme B S hS).map t))
-  have hjoi' : _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map j ≫ e.hom) := by
-    have := hjoi
-    infer_instance
-  have hcomprange : ∀ {X Y Z : Scheme.{u}} (a : X ⟶ Y) (b : Y ⟶ Z),
-      Set.range ((a ≫ b) : X → Z) = b '' Set.range (a : X → Y) := by
-    intro X Y Z a b
-    rw [← Set.range_comp]
-    rfl
-  have hrange : Set.range (((BigFppfOver.toScheme B S hS).map j ≫ e.hom) :
-      _ → ((pullback ((BigFppfOver.toScheme B S hS).map t)
-        ((BigFppfOver.toScheme B S hS).map t) : Scheme.{u}) : Type u)) =
-      (offDiagonal ((BigFppfOver.toScheme B S hS).map t) : Set _) := by
-    have hsurj : Function.Surjective ((e.hom : _ → _)) := fun y => by
-      obtain ⟨x, hx⟩ := e.hom.homeomorph.surjective y
-      exact ⟨x, hx⟩
-    rw [hcomprange, hjrange, Scheme.Hom.coe_preimage]
-    exact Set.image_preimage_eq _ hsurj
-  have hoi2 : _root_.AlgebraicGeometry.IsOpenImmersion
-      (offDiagonal ((BigFppfOver.toScheme B S hS).map t)).ι := inferInstance
-  set k := IsOpenImmersion.isoOfRangeEq ((BigFppfOver.toScheme B S hS).map j ≫ e.hom)
-    (offDiagonal ((BigFppfOver.toScheme B S hS).map t)).ι
-    (by rw [hrange, Scheme.Opens.range_ι]) with hk
-  have hkfac : k.hom ≫ (offDiagonal ((BigFppfOver.toScheme B S hS).map t)).ι =
-      (BigFppfOver.toScheme B S hS).map j ≫ e.hom :=
-    IsOpenImmersion.isoOfRangeEq_hom_fac _ _ _
-  have hinj : Function.Injective ((e.hom : _ → _)) := fun a b hab =>
-    e.hom.homeomorph.injective hab
-  have hdfac : (BigFppfOver.toScheme B S hS).map (pullback.diagonal t) ≫ e.hom =
-      pullback.diagonal ((BigFppfOver.toScheme B S hS).map t) := by
+  let m := (BigFppfOver.toScheme B S hS).map t
+  have hsq := (IsPullback.of_hasPullback t t).map (BigFppfOver.toScheme B S hS)
+  let e : (BigFppfOver.toScheme B S hS).obj (pullback t t) ≅ pullback m m := hsq.isoPullback
+  have he : (BigFppfOver.toScheme B S hS).map (pullback.diagonal t) ≫ e.hom =
+      pullback.diagonal m := by
     refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, hefst, ← Functor.map_comp, pullback.diagonal_fst,
+    · rw [Category.assoc, hsq.isoPullback_hom_fst, ← Functor.map_comp, pullback.diagonal_fst,
         CategoryTheory.Functor.map_id, pullback.diagonal_fst]
-    · rw [Category.assoc, hesnd, ← Functor.map_comp, pullback.diagonal_snd,
+    · rw [Category.assoc, hsq.isoPullback_hom_snd, ← Functor.map_comp, pullback.diagonal_snd,
         CategoryTheory.Functor.map_id, pullback.diagonal_snd]
-  have hmapfac : (BigFppfOver.toScheme B S hS).map (j ≫ pullback.fst t t) =
-      k.hom ≫ (offDiagonal ((BigFppfOver.toScheme B S hS).map t)).ι ≫
-        pullback.fst ((BigFppfOver.toScheme B S hS).map t)
-          ((BigFppfOver.toScheme B S hS).map t) := by
-    rw [← Category.assoc, hkfac, Functor.map_comp, Category.assoc, hefst]
-  refine ⟨Tst, j, ?_, ?_, ?_, ?_⟩
-  · have : IsAffine (offDiagonal ((BigFppfOver.toScheme B S hS).map t)).toScheme :=
-      isAffine_offDiagonal ((BigFppfOver.toScheme B S hS).map t)
-    exact IsAffine.of_isIso k.hom
-  · rw [hmapfac]
-    have h1 : Etale ((offDiagonal ((BigFppfOver.toScheme B S hS).map t)).ι ≫
-        pullback.fst ((BigFppfOver.toScheme B S hS).map t)
-          ((BigFppfOver.toScheme B S hS).map t)) :=
-      inferInstance
-    infer_instance
-  · rw [hmapfac]
-    have hr : MorphismProperty.RespectsIso
-        (fun {_ _ : Scheme.{u}} (p : _ ⟶ _) ↦ BoundsFiberDegrees p (n : ℤ)) :=
-      MorphismProperty.IsStableUnderBaseChange.respectsIso
-    exact MorphismProperty.RespectsIso.precomp
-      (fun {_ _ : Scheme.{u}} (p : _ ⟶ _) ↦ BoundsFiberDegrees p (n : ℤ)) k.hom _
-      (boundsFiberDegrees_offDiagonal_fst ((BigFppfOver.toScheme B S hS).map t) n hdeg)
-  · intro z
-    by_cases hz : z ∈ Set.range ((BigFppfOver.toScheme B S hS).map j)
-    · exact Or.inr hz
-    · refine Or.inl ?_
-      have hzn : e.hom z ∉ (offDiagonal ((BigFppfOver.toScheme B S hS).map t) : Set _) := by
-        intro hmem
-        exact hz (by rw [hjrange, Scheme.Hom.coe_preimage]; exact hmem)
-      rw [coe_offDiagonal, Set.mem_compl_iff, not_not] at hzn
-      obtain ⟨y, hy⟩ := hzn
-      refine ⟨y, hinj ?_⟩
-      rw [← hy, ← hdfac]
-      rfl
+  obtain ⟨k, hk⟩ := exists_iso_preimage e (offDiagonal m)
+  let j := openObjHom B S hS (pullback t t) (e.hom ⁻¹ᵁ offDiagonal m).ι
+  have hj : (BigFppfOver.toScheme B S hS).map (j ≫ pullback.fst t t) =
+      k.hom ≫ (offDiagonal m).ι ≫ pullback.fst m m := by
+    rw [← Category.assoc, hk, Category.assoc, hsq.isoPullback_hom_fst, Functor.map_comp]
+    exact congrArg (· ≫ _) (rfl : (BigFppfOver.toScheme B S hS).map j = _)
+  refine ⟨_, j, ?_, ?_, ?_, fun z ↦ ?_⟩
+  · have _ : IsAffine (offDiagonal m).toScheme := isAffine_offDiagonal m
+    exact (IsAffine.of_isIso k.hom : IsAffine (e.hom ⁻¹ᵁ offDiagonal m).toScheme)
+  · exact hj ▸ (inferInstance : Etale (k.hom ≫ (offDiagonal m).ι ≫ pullback.fst m m))
+  · exact hj ▸ boundsFiberDegrees_iso_hom_comp k _ (boundsFiberDegrees_offDiagonal_fst m n hdeg)
+  · by_cases hz : e.hom z ∈ offDiagonal m
+    · exact Or.inr ⟨⟨z, hz⟩, rfl⟩
+    · rw [← SetLike.mem_coe, coe_offDiagonal, Set.mem_compl_iff, not_not] at hz
+      obtain ⟨y, hy⟩ := hz
+      refine Or.inl ⟨y, e.hom.homeomorph.injective ?_⟩
+      exact ((Scheme.Hom.comp_apply _ _ _).symm.trans (congrArg (fun k ↦ k y) he)).trans hy
 
-/-! ### The last paragraph: descent of representability to the image -/
+/-! ### Points over the same point of `X` -/
 
-/-- **The last paragraph of Stacks 03XW.** In the situation of that tag, representability of the
-base change `T' ×_T U` of the image `U` of `V'` in `X` makes `U` itself representable.
+/-- Let `P = T' ×_T X`, and let `j : A ⟶ T' ×_T T'` cover the complement of the diagonal. Two points
+of `P` over the same point of `X` agree or come from a point of the base change of `P` to `A`. -/
+private theorem eq_or_exists_pointsMap_eq_of_offDiagonal {T' T A : BigFppfOver B S hS} {t : T' ⟶ T}
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ yoneda.obj T} {j : A ⟶ pullback t t}
+    (hj : ∀ z, z ∈ Set.range ((BigFppfOver.toScheme B S hS).map (pullback.diagonal t)) ∨
+      z ∈ Set.range ((BigFppfOver.toScheme B S hS).map j))
+    {v : pullback (yoneda.map (j ≫ pullback.fst t t)) (pullback.fst (yoneda.map t) f) ⟶
+      pullback (yoneda.map t) f}
+    (h₁ : v ≫ pullback.fst _ f = pullback.fst _ _ ≫ yoneda.map (j ≫ pullback.snd t t))
+    (h₂ : v ≫ pullback.snd _ f = pullback.snd _ _ ≫ pullback.snd _ f)
+    (y z : points B S hS (pullback (yoneda.map t) f))
+    (h : pointsMap B S hS _ (pullback.snd (yoneda.map t) f) y =
+      pointsMap B S hS _ (pullback.snd (yoneda.map t) f) z) :
+    y = z ∨ ∃ u, pointsMap B S hS _ v u = y ∧ pointsMap B S hS _ (pullback.snd _ _) u = z := by
+  have hP := IsPullback.of_hasPullback (yoneda.map t) f
+  have hT := (IsPullback.of_hasPullback t t).map yoneda
+  have hQ := IsPullback.of_hasPullback (yoneda.map (pullback.fst t t))
+    (pullback.fst (yoneda.map t) f)
+  obtain ⟨w, hw₁, hw₂, -⟩ := exists_pullback_comparison (f := f) hT.w
+  obtain ⟨d, hd, hd₂, hdw⟩ := exists_isPullback_diagonalSection hP hQ hw₁ hw₂ hT.w
+    (δ := yoneda.map (pullback.diagonal t))
+    (by rw [← yoneda.map_comp, pullback.diagonal_fst, CategoryTheory.Functor.map_id])
+    (by rw [← yoneda.map_comp, pullback.diagonal_snd, CategoryTheory.Functor.map_id])
+  rw [yoneda.map_comp j (pullback.snd t t)] at h₁
+  obtain ⟨m, hm, hm₂, hmw⟩ := exists_isPullback_comp hP hQ hw₁ hw₂ (j := yoneda.map j)
+    (by rw [← yoneda.map_comp]; exact IsPullback.of_hasPullback _ _) h₁ h₂
+  obtain ⟨c, rfl, rfl⟩ := exists_points_of_isPullback B S hS
+    (isPullback_otherProjection_of_isPullback hP hQ hw₁ hw₂ hT) y z h
+  rcases hj (pointsToScheme B S hS _ (pointsMap B S hS _ (pullback.fst _ _) c)) with
+    ⟨a, ha⟩ | ⟨a, ha⟩
+  · obtain ⟨b, rfl⟩ := surjective_pointsToScheme B S hS T' a
+    rw [← pointsToScheme_pointsMap_yoneda] at ha
+    obtain ⟨e, rfl, -⟩ := exists_points_of_isPullback B S hS hd c b
+      (injective_pointsToScheme B S hS _ ha).symm
+    exact Or.inl (by rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hdw, hd₂])
+  · obtain ⟨b, rfl⟩ := surjective_pointsToScheme B S hS A a
+    rw [← pointsToScheme_pointsMap_yoneda] at ha
+    obtain ⟨u, -, rfl⟩ := exists_points_of_isPullback B S hS hm b c
+      (injective_pointsToScheme B S hS _ ha)
+    exact Or.inr ⟨u, by rw [← pointsMap_comp_apply, hmw], by rw [← pointsMap_comp_apply, hm₂]⟩
 
-The morphism `U ⟶ yoneda.obj T` factors through the open image `W ⊆ T` of `t`
-(`AlgebraicGeometry.Space.exists_openImage_surjective_etale` and
-`AlgebraicGeometry.Space.exists_lift_yoneda_of_forall_exists_factor`, applied section by section
-through `AlgebraicGeometry.Space.range_map_app_subset_range_map_of_mem_image`), and `T' ⟶ W` is a
-surjective étale chart of `W`. The factored morphism is separated and locally quasi-finite
-because `U ⟶ yoneda.obj T` is and `yoneda.obj W ⟶ yoneda.obj T` is a monomorphism which is étale
-after every representable base change; and `T' ×_W U = T' ×_T U` because `W ⟶ T` is a
-monomorphism (`CategoryTheory.Limits.pullbackIsPullbackOfCompMono`). So
-`AlgebraicGeometry.Space.isRepresentable_of_isRepresentable_pullback_of_surjectiveEtaleChart`
-applies.
+/-- Let `C` be a set of points of `P = T' ×_T X`, and let `j : A ⟶ T' ×_T T'` cover the complement
+of the diagonal. The points of `P` over the image of `C` in `X` are those of `C` and those that come
+from points over `C` of the base change of `P` to `A`. -/
+private theorem preimage_image_pointsMap_eq_union {T' T A : BigFppfOver B S hS} {t : T' ⟶ T}
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ yoneda.obj T} {j : A ⟶ pullback t t}
+    (hj : ∀ z, z ∈ Set.range ((BigFppfOver.toScheme B S hS).map (pullback.diagonal t)) ∨
+      z ∈ Set.range ((BigFppfOver.toScheme B S hS).map j))
+    {v : pullback (yoneda.map (j ≫ pullback.fst t t)) (pullback.fst (yoneda.map t) f) ⟶
+      pullback (yoneda.map t) f}
+    (h₁ : v ≫ pullback.fst _ f = pullback.fst _ _ ≫ yoneda.map (j ≫ pullback.snd t t))
+    (h₂ : v ≫ pullback.snd _ f = pullback.snd _ _ ≫ pullback.snd _ f)
+    (C : Set (points B S hS (pullback (yoneda.map t) f))) :
+    pointsMap B S hS _ (pullback.snd _ f) ⁻¹' (pointsMap B S hS _ (pullback.snd _ f) '' C) =
+      C ∪ pointsMap B S hS _ (pullback.snd _ _) '' (pointsMap B S hS _ v ⁻¹' C) := by
+  ext z
+  constructor
+  · rintro ⟨y, hy, hyz⟩
+    obtain rfl | ⟨u, rfl, rfl⟩ := eq_or_exists_pointsMap_eq_of_offDiagonal hj h₁ h₂ y z hyz
+    · exact Or.inl hy
+    · exact Or.inr ⟨u, hy, rfl⟩
+  · rintro (hz | ⟨u, hu, rfl⟩)
+    · exact ⟨z, hz, rfl⟩
+    · exact ⟨_, hu, by rw [← pointsMap_comp_apply, h₂, pointsMap_comp_apply]⟩
 
-Affineness of `T` and of `T'` and quasi-affineness of `V' ⟶ T'` are hypotheses of the tag which
-this paragraph does not use; they are omitted. -/
+/-! ### Descent to the image -/
+
+/-- Let `f = g ≫ w` with an open immersion `w` of schemes. If `f` is separated and locally
+quasi-finite, then so is `g`. -/
+private theorem isSeparated_and_isLocallyQuasiFinite_of_comp_yoneda_map {W T : BigFppfOver B S hS}
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : F ⟶ yoneda.obj W) {w : W ⟶ T}
+    (hw : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map w))
+    (hs : IsSeparated B S hS (g ≫ yoneda.map w))
+    (hq : IsLocallyQuasiFinite B S hS (g ≫ yoneda.map w)) :
+    IsSeparated B S hS g ∧ IsLocallyQuasiFinite B S hS g := by
+  have _ : Mono w := inverseImage_isOpenImmersion_le_monomorphisms w hw
+  have hE : Etale ((BigFppfOver.toScheme B S hS).map w) := inferInstance
+  exact ⟨isSeparated_of_comp_mono g (yoneda.map w) inferInstance hs,
+    holdsOnEveryEtaleChart_of_comp_etale g (yoneda.map w)
+      ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ w).2 hE) hq⟩
+
+/-- Let `t : T' ⟶ T` be étale, let `X ⟶ T` be separated and locally quasi-finite, and let `V` be an
+open subspace of `T' ×_T X` with image `U` in `X`. If `T' ×_T U` is representable, then so is `U`.
+-/
 theorem isRepresentable_image_of_isRepresentable_pullback_image
     {T' T : BigFppfOver B S hS} {t : T' ⟶ T}
     (ht : Etale ((BigFppfOver.toScheme B S hS).map t))
@@ -554,33 +448,17 @@ theorem isRepresentable_image_of_isRepresentable_pullback_image
     exists_openImage_surjective_etale t ht
   set U := openSubspaceOfPoints B S hS X (Set.range (pointsMap B S hS V.toFunctor
     (V.ι ≫ pullback.snd (yoneda.map t) f))) with hUdef
-  have hP : IsAlgebraicSpace B S hS (pullback (yoneda.map t) f) :=
-    isAlgebraicSpace_pullback B S hS (yoneda.map t) f (isAlgebraicSpace_yoneda B S hS T')
-      hX (isAlgebraicSpace_yoneda B S hS T)
   have hUopen : IsOpenSubspace B S hS U :=
-    isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale hP hX
-      (isEtale_pullback_snd_yoneda_map ht f) hV
+    isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale
+      (isAlgebraicSpace_pullback B S hS (yoneda.map t) f (isAlgebraicSpace_yoneda B S hS T') hX
+        (isAlgebraicSpace_yoneda B S hS T)) hX (isEtale_pullback_snd_yoneda_map ht f) hV
   have hmw : Mono w := inverseImage_isOpenImmersion_le_monomorphisms w hwoi
-  have hmyw : Mono (yoneda.map w) := inferInstance
-  have hfac : ∀ (a : (BigFppfOver B S hS)ᵒᵖ) (x : U.toFunctor.obj a),
-      ∃ h : a.unop ⟶ W, h ≫ w = (U.ι ≫ f).app a x := by
-    intro a x
-    exact hwfac (f.app a x.1) (range_map_app_subset_range_map_of_mem_image f V a x)
-  obtain ⟨g, hg⟩ := exists_lift_yoneda_of_forall_exists_factor (f := U.ι ≫ f) hmw hfac
-  have hsepUf : IsSeparated B S hS (U.ι ≫ f) :=
-    isSeparated_comp B S hS U.ι f (isSeparated_of_mono U.ι inferInstance) hsep
-  have hlqfUf : IsLocallyQuasiFinite B S hS (U.ι ≫ f) :=
-    holdsOnEveryEtaleChart_etale_comp B S hS U.ι f
-      (presheaf_etale_of_isOpenImmersion B S hS hUopen.2) hlqf
-  have hwet : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map w) := by
-    refine (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ w).2 ?_
-    have := hwoi
-    infer_instance
-  have hsepg : IsSeparated B S hS g :=
-    isSeparated_of_comp_mono g (yoneda.map w) hmyw (by rw [hg]; exact hsepUf)
-  have hlqfg : IsLocallyQuasiFinite B S hS g :=
-    holdsOnEveryEtaleChart_of_comp_etale g (yoneda.map w) hwet (by rw [hg]; exact hlqfUf)
+  obtain ⟨g, hg⟩ := exists_lift_yoneda_of_forall_exists_factor (f := U.ι ≫ f) hmw fun a x ↦
+    hwfac (f.app a x.1) (range_map_app_subset_range_map_of_mem_image f V a x)
+  obtain ⟨hsepg, hlqfg⟩ := isSeparated_and_isLocallyQuasiFinite_of_comp_yoneda_map g hwoi
+    (hg.symm ▸ isSeparated_comp B S hS U.ι f (isSeparated_of_mono B S hS U.ι inferInstance) hsep)
+    (hg.symm ▸ holdsOnEveryEtaleChart_etale_comp B S hS U.ι f
+      (presheaf_etale_of_isOpenImmersion B S hS hUopen.2) hlqf)
   have sq : IsPullback (pullback.fst g (yoneda.map q)) (pullback.snd g (yoneda.map q))
       (g ≫ yoneda.map w) (yoneda.map q ≫ yoneda.map w) :=
     IsPullback.of_isLimit (pullbackIsPullbackOfCompMono g (yoneda.map q) (yoneda.map w))
@@ -593,17 +471,76 @@ theorem isRepresentable_image_of_isRepresentable_pullback_image
 
 /-! ### The induction -/
 
-/-- **The degree induction of Stacks 03XW.** For every `n`, in the situation of that tag with the
-degrees of the fibres of the étale `t : T' ⟶ T` bounded by `n + 1`, the base change `T' ×_T U` of
-the image `U` of `V'` in `X` is representable.
+/-- An open subspace `K` whose points are those of the subsheaves `V` and `U` is the subsheaf
+generated by `V` and `U`. -/
+private theorem eq_sheafify_sup_of_range_pointsMap_ι_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) {K V U : Subfunctor F} (hK : IsOpenSubspace B S hS K)
+    (hVU : IsOpenSubspace B S hS ((V ⊔ U).sheafify (BigFppfOver.topology B S hS)))
+    (h : Set.range (pointsMap B S hS _ K.ι) =
+      Set.range (pointsMap B S hS _ V.ι) ∪ Set.range (pointsMap B S hS _ U.ι)) :
+    K = (V ⊔ U).sheafify (BigFppfOver.topology B S hS) := by
+  have hmono {G H : Subfunctor F} (hGH : G ≤ H) :
+      Set.range (pointsMap B S hS _ G.ι) ⊆ Set.range (pointsMap B S hS _ H.ι) := by
+    rw [← Subfunctor.homOfLe_ι hGH, pointsMap_comp, Set.range_comp]
+    exact Set.image_subset_range _ _
+  refine le_antisymm (le_of_range_pointsMap_ι_subset B S hS hVU ?_)
+    (Subfunctor.sheafify_le (V ⊔ U) K (sup_le ?_ ?_)
+      ((isSheaf_iff_isSheaf_of_type _ _).1 hF.isSheaf)
+      ((isSheaf_iff_isSheaf_of_type _ _).1 hK.1.isSheaf))
+  · exact h.le.trans (Set.union_subset (hmono (le_sup_left.trans ((V ⊔ U).le_sheafify _)))
+      (hmono (le_sup_right.trans ((V ⊔ U).le_sheafify _))))
+  · exact le_of_range_pointsMap_ι_subset B S hS hK (Set.subset_union_left.trans h.ge)
+  · exact le_of_range_pointsMap_ι_subset B S hS hK (Set.subset_union_right.trans h.ge)
 
-The statement is phrased as a single `∀ n, ...` and proved by induction on `n`, so that no
-`Prop`-valued auxiliary definition is needed; `n + 1` rather than `n` is the bound so that the
-base case is the bound one of Tag 025G, which is
-`AlgebraicGeometry.Space.isRepresentable_pullback_image_of_boundsFiberDegrees_one`.
+/-- The inverse image of the image of `V` in `X` is representable if the image in `P = T' ×_T X` of
+the inverse image of `V` over the complement of the diagonal is. -/
+private theorem isRepresentable_pullback_image_of_offDiagonal {T' T A : BigFppfOver B S hS}
+    (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T')) {t : T' ⟶ T}
+    (ht : Etale ((BigFppfOver.toScheme B S hS).map t))
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    {f : X ⟶ yoneda.obj T} {j : A ⟶ pullback t t}
+    (hj : ∀ z, z ∈ Set.range ((BigFppfOver.toScheme B S hS).map (pullback.diagonal t)) ∨
+      z ∈ Set.range ((BigFppfOver.toScheme B S hS).map j))
+    {v : pullback (yoneda.map (j ≫ pullback.fst t t)) (pullback.fst (yoneda.map t) f) ⟶
+      pullback (yoneda.map t) f}
+    (h₁ : v ≫ pullback.fst _ f = pullback.fst _ _ ≫ yoneda.map (j ≫ pullback.snd t t))
+    (h₂ : v ≫ pullback.snd _ f = pullback.snd _ _ ≫ pullback.snd _ f)
+    (V : Subfunctor (pullback (yoneda.map t) f)) (hV : IsOpenSubspace B S hS V)
+    (hVqa : IsQuasiAffineHom B S hS (V.ι ≫ pullback.fst (yoneda.map t) f))
+    (hU : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS _
+      (Set.range (pointsMap B S hS _ ((V.preimage v).ι ≫ pullback.snd _ _)))))
+    (hUrep : (openSubspaceOfPoints B S hS _ (Set.range (pointsMap B S hS _
+      ((V.preimage v).ι ≫ pullback.snd _ _)))).toFunctor.IsRepresentable) :
+    (pullback ((openSubspaceOfPoints B S hS X
+      (Set.range (pointsMap B S hS V.toFunctor
+        (V.ι ≫ pullback.snd (yoneda.map t) f)))).ι ≫ f) (yoneda.map t)).IsRepresentable := by
+  have hP := isAlgebraicSpace_pullback B S hS (yoneda.map t) f
+    (isAlgebraicSpace_yoneda B S hS T') hX (isAlgebraicSpace_yoneda B S hS T)
+  have hVrep := (isRepresentable_of_isQuasiAffineHom_openSubspace hT' t f V hVqa).1
+  set U := openSubspaceOfPoints B S hS X
+    (Set.range (pointsMap B S hS V.toFunctor (V.ι ≫ pullback.snd (yoneda.map t) f))) with hUdef
+  have hK := Subfunctor.isPullback_lift U (pullback.snd (yoneda.map t) f)
+    (U.preimage (pullback.snd (yoneda.map t) f)) fun _ _ ↦ Iff.rfl
+  have hKopen := isOpenSubspace_of_isPullback hK hX hP
+    (isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale hP hX
+      (isEtale_pullback_snd_yoneda_map ht f) hV)
+  have hKeq := eq_sheafify_sup_of_range_pointsMap_ι_eq hP hKopen
+    (isOpenSubspace_sheafify_sup hP.isSheaf hV.2 hU.2 hVrep hUrep) (by
+      rw [← preimage_range_pointsMap_of_isPullback B S hS hK, hUdef,
+        range_pointsMap_ι_openSubspaceOfPoints, range_pointsMap_ι_openSubspaceOfPoints,
+        pointsMap_comp, Set.range_comp, preimage_image_pointsMap_eq_union hj h₁ h₂,
+        pointsMap_comp, Set.range_comp,
+        preimage_range_pointsMap_of_isPullback B S hS
+          (Subfunctor.isPullback_lift V v (V.preimage v) fun _ _ ↦ Iff.rfl)])
+  refine isRepresentable_pullback_ι_comp_of_isRepresentable t f U
+    (isRepresentable_of_isPullback_of_isPullback hK (IsPullback.of_hasPullback U.ι _) ?_)
+  rw [hKeq]
+  exact isRepresentable_sheafify_sup hP.isSheaf hV.2 hU.2 hVrep hUrep
 
-The step is the third and fourth paragraphs of the source; see the module docstring. -/
-private theorem isRepresentable_pullback_image_of_boundsFiberDegrees_aux :
+/-- Let `t : T' ⟶ T` be an étale morphism of affine schemes whose fibres have degree at most `n +
+1`, let `X ⟶ T` be separated and locally quasi-finite, and let `V` be an open subspace of `T' ×_T X`
+that is quasi-affine over `T'`, with image `U` in `X`. Then `T' ×_T U` is representable. -/
+private theorem isRepresentable_pullback_image_of_boundsFiberDegrees :
     ∀ (n : ℕ) {T' T : BigFppfOver B S hS},
       IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
       IsAffine ((BigFppfOver.toScheme B S hS).obj T') →
@@ -619,242 +556,39 @@ private theorem isRepresentable_pullback_image_of_boundsFiberDegrees_aux :
   intro n
   induction n with
   | zero =>
-    intro T' T _hT hT' t ht hdeg X _hX f _hsep _hlqf V hV hVqa
-    exact isRepresentable_pullback_image_of_boundsFiberDegrees_one hT' ht
-      (by exact_mod_cast hdeg) _ V hV hVqa
+    intro T' T _ hT' t ht hd X _ f _ _ V hV hVqa
+    exact isRepresentable_pullback_image_of_boundsFiberDegrees_one hT' ht (mod_cast hd) f V hV hVqa
   | succ n ih =>
     intro T' T hT hT' t ht hdeg X hX f hsep hlqf V hV hVqa
-    -- the ambient base change `X' = T' ×_T X`
-    set pf := pullback.fst (yoneda.map t) f with hpf
-    set ps := pullback.snd (yoneda.map t) f with hps
-    have hP : IsPullback pf ps (yoneda.map t) f := IsPullback.of_hasPullback (yoneda.map t) f
-    -- `T'' = T' ×_T T'`, its two projections and its diagonal
-    set aa := pullback.fst t t with haa
-    set bb := pullback.snd t t with hbb
-    set α := yoneda.map aa with hα
-    set β := yoneda.map bb with hβ
-    set δ := yoneda.map (pullback.diagonal t) with hδ
-    have hαβsq : IsPullback α β (yoneda.map t) (yoneda.map t) :=
-      (IsPullback.of_hasPullback t t).map yoneda
-    -- the comparison `A ×_{T'} X' ⟶ X'` for the two projections `a, b : A ⟶ T'` over `T`
-    have hcomp : ∀ {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a b : A ⟶ yoneda.obj T'),
-        a ≫ yoneda.map t = b ≫ yoneda.map t →
-        ∃ v : pullback a pf ⟶ pullback (yoneda.map t) f,
-          v ≫ pf = pullback.fst a pf ≫ b ∧ v ≫ ps = pullback.snd a pf ≫ ps ∧
-          IsPullback v (pullback.fst a pf) pf b := by
-      intro A a b hab
-      have hcond : (pullback.fst a pf ≫ b) ≫ yoneda.map t = (pullback.snd a pf ≫ ps) ≫ f := by
-        rw [Category.assoc, ← hab, ← Category.assoc, pullback.condition, Category.assoc, hP.w,
-          Category.assoc]
-      exact ⟨pullback.lift _ _ hcond, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _,
-        isPullback_otherProjection hP (IsPullback.of_hasPullback a pf) (pullback.lift_fst _ _ _)
-          (pullback.lift_snd _ _ _) hab⟩
-    -- `X'' = T'' ×_{T'} X'` and its two projections `p₁` and `p₀ = v`
-    set qf := pullback.fst α pf with hqf
-    set qs := pullback.snd α pf with hqs
-    have hQ : IsPullback qf qs α pf := IsPullback.of_hasPullback α pf
-    obtain ⟨v, hv1, hv2, -⟩ := hcomp α β hαβsq.w
-    have hvself : IsPullback v qs ps ps :=
-      isPullback_otherProjection_of_isPullback hP hQ hv1 hv2 hαβsq
-    -- the relative diagonal of `X' ⟶ X`, a section of both projections
-    have hδα : δ ≫ α = 𝟙 (yoneda.obj T') := by
-      rw [hδ, hα, ← Functor.map_comp, haa, pullback.diagonal_fst,
-        CategoryTheory.Functor.map_id]
-    have hδβ : δ ≫ β = 𝟙 (yoneda.obj T') := by
-      rw [hδ, hβ, ← Functor.map_comp, hbb, pullback.diagonal_snd,
-        CategoryTheory.Functor.map_id]
-    have hdcond : (pf ≫ δ) ≫ α = 𝟙 _ ≫ pf := by
-      rw [Category.assoc, hδα, Category.comp_id, Category.id_comp]
-    set d := pullback.lift (pf ≫ δ) (𝟙 _) hdcond with hd
-    have hd1 : d ≫ qf = pf ≫ δ := pullback.lift_fst _ _ _
-    have hd2 : d ≫ qs = 𝟙 _ := pullback.lift_snd _ _ _
-    have hdv : d ≫ v = 𝟙 _ := by
-      refine hP.hom_ext ?_ ?_
-      · rw [Category.assoc, hv1, ← Category.assoc, hd1, Category.assoc, hδβ,
-          Category.comp_id, Category.id_comp]
-      · rw [Category.assoc, hv2, ← Category.assoc, hd2, Category.id_comp]
-    have hdsq : IsPullback d pf qf δ :=
-      isPullback_diagonalSection hP hQ hv1 hv2 hαβsq.w hδβ hd1 hdv
-    -- `T^*`, the off-diagonal piece, and the degree drop
-    obtain ⟨Tst, j, hTstAff, hqEt, hqDeg, hcover⟩ :=
-      exists_bigFppfOver_offDiagonal t hT hT' ht (n + 1) hdeg
-    set q := j ≫ aa with hq
-    set q' := j ≫ bb with hq'
-    set jj := yoneda.map j with hjj
-    -- `X^* = T^* ×_{T'} X'`
-    set sf := pullback.fst (yoneda.map q) pf with hsf
-    set ss := pullback.snd (yoneda.map q) pf with hss
-    have hQs : IsPullback sf ss (yoneda.map q) pf := IsPullback.of_hasPullback _ _
-    have hjjα : jj ≫ α = yoneda.map q := by rw [hjj, hα, ← Functor.map_comp]
-    have hjjβ : jj ≫ β = yoneda.map q' := by rw [hjj, hβ, ← Functor.map_comp]
-    have hqq' : yoneda.map q ≫ (yoneda.map t) = yoneda.map q' ≫ (yoneda.map t) := by
-      rw [← Functor.map_comp, ← Functor.map_comp, hq, hq', Category.assoc,
-        Category.assoc, haa, hbb, pullback.condition]
-    obtain ⟨vs, hvs1, hvs2, hvssq⟩ := hcomp (yoneda.map q) (yoneda.map q') hqq'
-    -- the comparison `X^* ⟶ X''`
-    have hmmcond : (sf ≫ jj) ≫ α = ss ≫ pf := by
-      rw [Category.assoc, hjjα, hQs.w]
-    set mm := pullback.lift (sf ≫ jj) ss hmmcond with hmm
-    have hmm1 : mm ≫ qf = sf ≫ jj := pullback.lift_fst _ _ _
-    have hmm2 : mm ≫ qs = ss := pullback.lift_snd _ _ _
-    have hmmsq : IsPullback sf mm jj qf := by
-      refine IsPullback.of_bot ?_ hmm1.symm hQ
-      rw [hmm2, hjjα]
-      exact hQs
-    have hmmv : mm ≫ v = vs := by
-      refine hP.hom_ext ?_ ?_
-      · rw [Category.assoc, hv1, ← Category.assoc, hmm1, Category.assoc, hjjβ, hvs1]
-      · rw [Category.assoc, hv2, ← Category.assoc, hmm2, hvs2]
-    -- algebraicity of the two base changes
-    have hX' : IsAlgebraicSpace B S hS (pullback (yoneda.map t) f) :=
-      isAlgebraicSpace_pullback B S hS (yoneda.map t) f (isAlgebraicSpace_yoneda B S hS T') hX
-        (isAlgebraicSpace_yoneda B S hS T)
-    have hXs : IsAlgebraicSpace B S hS (pullback (yoneda.map q) pf) :=
-      isAlgebraicSpace_pullback B S hS (yoneda.map q) pf
-        (isAlgebraicSpace_yoneda B S hS Tst) hX' (isAlgebraicSpace_yoneda B S hS T')
-    -- the open subspace `p₀⁻¹(V') ∩ X^*`, quasi-affine over `T^*` by base change
-    set Vs := Subfunctor.preimage V vs with hVs
-    obtain ⟨Vlift, hVslift⟩ : ∃ l, IsPullback l Vs.ι V.ι vs :=
-      ⟨_, Subfunctor.isPullback_lift V vs Vs fun _ _ => Iff.rfl⟩
-    have hVsOpen : IsOpenSubspace B S hS Vs :=
-      isOpenSubspace_of_isPullback hVslift hX' hXs hV
-    have hVsqa : IsQuasiAffineHom B S hS (Vs.ι ≫ sf) :=
-      IsQuasiAffineHom.of_isPullback (hVslift.paste_vert hvssq) hVqa
-    -- separatedness and local quasi-finiteness of `X' ⟶ T'`, by base change
-    have hsep' : IsSeparated B S hS pf := by
-      have hfac : pf = (pullbackSymmetry (yoneda.map t) f).hom ≫ pullback.snd f (yoneda.map t) :=
-        (pullbackSymmetry_hom_comp_snd _ _).symm
-      rw [hfac]
+    obtain ⟨A, j, hA, hqE, hqD, hj⟩ := exists_bigFppfOver_offDiagonal t hT hT' ht (n + 1) hdeg
+    obtain ⟨v, h₁, h₂, hv⟩ := exists_pullback_comparison (f := f)
+      (a := yoneda.map (j ≫ pullback.fst t t)) (b := yoneda.map (j ≫ pullback.snd t t))
+      (by rw [← yoneda.map_comp, ← yoneda.map_comp, Category.assoc, Category.assoc,
+        pullback.condition])
+    have hY {U : BigFppfOver B S hS} := isAlgebraicSpace_yoneda B S hS U
+    have hP := isAlgebraicSpace_pullback B S hS (yoneda.map t) f hY hX hY
+    have hQ := isAlgebraicSpace_pullback B S hS (yoneda.map (j ≫ pullback.fst t t))
+      (pullback.fst (yoneda.map t) f) hY hP hY
+    have hs : IsSeparated B S hS (pullback.fst (yoneda.map t) f) := by
+      rw [← pullbackSymmetry_hom_comp_snd]
       exact isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS _)
-        (isSeparated_pullbackSnd B S hS (yoneda.map t) hsep)
-    have hlqf' : IsLocallyQuasiFinite B S hS pf :=
-      IsLocallyQuasiFinite.of_isPullback B S hS hP hX (isAlgebraicSpace_yoneda B S hS T) hlqf
-    -- the induction hypothesis, and the descent of the image it produces
-    have hih := ih hT' hTstAff hqEt hqDeg hX' hsep' hlqf' Vs hVsOpen hVsqa
-    set Us := openSubspaceOfPoints B S hS (pullback (yoneda.map t) f)
-      (Set.range (pointsMap B S hS Vs.toFunctor (Vs.ι ≫ ss))) with hUs
-    have hUsrep : Us.toFunctor.IsRepresentable :=
-      isRepresentable_image_of_isRepresentable_pullback_image hqEt hX' hsep' hlqf' Vs
-        hVsOpen hih
-    have hUsOpen : IsOpenSubspace B S hS Us :=
-      isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale hXs hX'
-        (isEtale_pullback_snd_yoneda_map hqEt pf) hVsOpen
-    have hVrep : V.toFunctor.IsRepresentable :=
-      (isRepresentable_of_isQuasiAffineHom_openSubspace hT' t f V hVqa).1
-    have hsup : ((V ⊔ Us).sheafify (BigFppfOver.topology B S hS)).toFunctor.IsRepresentable :=
-      isRepresentable_sheafify_sup hX'.isSheaf hV.2 hUsOpen.2 hVrep hUsrep
-    have hsupOpen : IsOpenSubspace B S hS
-        ((V ⊔ Us).sheafify (BigFppfOver.topology B S hS)) :=
-      isOpenSubspace_sheafify_sup hX'.isSheaf hV.2 hUsOpen.2 hVrep hUsrep
-    -- the image `U ⊆ X` and its preimage `T' ×_T U ⊆ X'`
-    set U := openSubspaceOfPoints B S hS X
-      (Set.range (pointsMap B S hS V.toFunctor (V.ι ≫ ps))) with hU
-    set K := Subfunctor.preimage U ps with hK
-    obtain ⟨Klift, hKlift⟩ : ∃ l, IsPullback l K.ι U.ι ps :=
-      ⟨_, Subfunctor.isPullback_lift U ps K fun _ _ => Iff.rfl⟩
-    have hUOpen : IsOpenSubspace B S hS U :=
-      isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale hX' hX
-        (isEtale_pullback_snd_yoneda_map ht f) hV
-    have hKOpen : IsOpenSubspace B S hS K := isOpenSubspace_of_isPullback hKlift hX hX' hUOpen
-    have hKrange : Set.range (pointsMap B S hS K.toFunctor K.ι) =
-        pointsMap B S hS (pullback (yoneda.map t) f) ps ⁻¹'
-          (pointsMap B S hS (pullback (yoneda.map t) f) ps ''
-            Set.range (pointsMap B S hS V.toFunctor V.ι)) := by
-      rw [← preimage_range_pointsMap_of_isPullback hKlift, hU,
-        range_pointsMap_ι_openSubspaceOfPoints, pointsMap_comp, Set.range_comp]
-    -- the decomposition `p₁(p₀⁻¹(V')) = V' ∪ U^*` on point sets
-    have hsub : Set.range (pointsMap B S hS K.toFunctor K.ι) ⊆
-        Set.range (pointsMap B S hS V.toFunctor V.ι) ∪
-          Set.range (pointsMap B S hS Us.toFunctor Us.ι) := by
-      rw [hKrange, preimage_image_pointsMap_of_isPullback B S hS hvself]
-      rintro - ⟨wpt, hwpt, rfl⟩
-      rcases hcover (pointsToScheme B S hS (pullback t t)
-          (pointsMap B S hS _ qf wpt)) with ⟨y0, hy0⟩ | ⟨y0, hy0⟩
-      · obtain ⟨y1, hy1⟩ := surjective_pointsToScheme B S hS T' y0
-        have hkey : pointsMap B S hS _ qf wpt =
-            pointsMap B S hS (yoneda.obj T') δ y1 := by
-          refine injective_pointsToScheme B S hS (pullback t t) ?_
-          rw [hδ, pointsToScheme_pointsMap_yoneda, hy1, hy0]
-        obtain ⟨v0, hv0a, -⟩ := exists_points_of_isPullback B S hS hdsq wpt y1 hkey
-        refine Set.mem_union_left _ ?_
-        have h1 : pointsMap B S hS _ qs wpt = v0 := by
-          rw [← hv0a, ← pointsMap_comp_apply, hd2, pointsMap_id]
-          rfl
-        have h2 : pointsMap B S hS _ v wpt = v0 := by
-          rw [← hv0a, ← pointsMap_comp_apply, hdv, pointsMap_id]
-          rfl
-        rw [h1, ← h2]
-        exact hwpt
-      · obtain ⟨y1, hy1⟩ := surjective_pointsToScheme B S hS Tst y0
-        have hkey : pointsMap B S hS (yoneda.obj Tst) jj y1 =
-            pointsMap B S hS _ qf wpt := by
-          refine injective_pointsToScheme B S hS (pullback t t) ?_
-          rw [hjj, pointsToScheme_pointsMap_yoneda, hy1, hy0]
-        obtain ⟨u, -, hub⟩ := exists_points_of_isPullback B S hS hmmsq y1 wpt hkey
-        refine Set.mem_union_right _ ?_
-        have hvu : pointsMap B S hS _ vs u = pointsMap B S hS _ v wpt := by
-          rw [← hmmv, pointsMap_comp_apply, hub]
-        have humem : u ∈ Set.range (pointsMap B S hS Vs.toFunctor Vs.ι) := by
-          rw [← preimage_range_pointsMap_of_isPullback hVslift, Set.mem_preimage, hvu]
-          exact hwpt
-        obtain ⟨u0, hu0⟩ := humem
-        rw [hUs, range_pointsMap_ι_openSubspaceOfPoints]
-        refine ⟨u0, ?_⟩
-        rw [pointsMap_comp_apply, hu0, ← hmm2, pointsMap_comp_apply, hub]
-    -- the two open subspaces of `X'` agree, so `T' ×_T U` is representable
-    have hmono : ∀ {G H : Subfunctor (pullback (yoneda.map t) f)}, G ≤ H →
-        Set.range (pointsMap B S hS G.toFunctor G.ι) ⊆
-          Set.range (pointsMap B S hS H.toFunctor H.ι) := by
-      intro G H hGH
-      rw [← Subfunctor.homOfLe_ι hGH, pointsMap_comp, Set.range_comp]
-      exact Set.image_subset_range _ _
-    have hKle : K ≤ (V ⊔ Us).sheafify (BigFppfOver.topology B S hS) :=
-      le_of_range_pointsMap_ι_subset B S hS hsupOpen
-        (hsub.trans (Set.union_subset
-          (hmono (le_sup_left.trans ((V ⊔ Us).le_sheafify _)))
-          (hmono (le_sup_right.trans ((V ⊔ Us).le_sheafify _)))))
-    have hVleK : V ≤ K :=
-      le_of_range_pointsMap_ι_subset B S hS hKOpen
-        (by rw [hKrange]; exact Set.subset_preimage_image _ _)
-    have hUsleK : Us ≤ K := by
-      refine le_of_range_pointsMap_ι_subset B S hS hKOpen ?_
-      rw [hKrange, hUs, range_pointsMap_ι_openSubspaceOfPoints]
-      rintro - ⟨u0, rfl⟩
-      have hmor : (Vs.ι ≫ ss) ≫ ps = (Vlift ≫ V.ι) ≫ ps := by
-        rw [Category.assoc, ← hvs2, ← Category.assoc, ← hVslift.w, Category.assoc]
-      have hpt : pointsMap B S hS Vs.toFunctor ((Vs.ι ≫ ss) ≫ ps) u0 =
-          pointsMap B S hS Vs.toFunctor ((Vlift ≫ V.ι) ≫ ps) u0 := by rw [hmor]
-      rw [Set.mem_preimage, ← pointsMap_comp_apply, hpt, pointsMap_comp_apply,
-        pointsMap_comp_apply]
-      exact ⟨_, ⟨_, rfl⟩, rfl⟩
-    have hsheafX' : Presieve.IsSheaf (BigFppfOver.topology B S hS) (pullback (yoneda.map t) f) :=
-      (isSheaf_iff_isSheaf_of_type _ _).1 hX'.isSheaf
-    have hsheafK : Presieve.IsSheaf (BigFppfOver.topology B S hS) K.toFunctor :=
-      (isSheaf_iff_isSheaf_of_type _ _).1 hKOpen.1.isSheaf
-    have hKeq : K = (V ⊔ Us).sheafify (BigFppfOver.topology B S hS) :=
-      le_antisymm hKle (Subfunctor.sheafify_le (V ⊔ Us) K
-        (sup_le hVleK hUsleK) hsheafX' hsheafK)
-    have hKrep : K.toFunctor.IsRepresentable := hKeq ▸ hsup
-    refine isRepresentable_pullback_ι_comp_of_isRepresentable t f U ?_
-    exact isRepresentable_of_isPullback_of_isPullback hKlift
-      (IsPullback.of_hasPullback U.ι ps) hKrep
+        (isSeparated_pullback B S hS _ (yoneda.map t) hsep)
+    have hq : IsLocallyQuasiFinite B S hS (pullback.fst (yoneda.map t) f) :=
+      IsLocallyQuasiFinite.of_isPullback B S hS (IsPullback.of_hasPullback _ f) hX hY hlqf
+    have hW := Subfunctor.isPullback_lift V v (V.preimage v) fun _ _ ↦ Iff.rfl
+    have hWopen := isOpenSubspace_of_isPullback hW hP hQ hV
+    exact isRepresentable_pullback_image_of_offDiagonal hT' ht hX hj h₁ h₂ V hV hVqa
+      (isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale hQ hP
+        (isEtale_pullback_snd_yoneda_map hqE _) hWopen)
+      (isRepresentable_image_of_isRepresentable_pullback_image hqE hP hs hq _ hWopen
+        (ih hT' hA hqE hqD hP hs hq _ hWopen
+          (IsQuasiAffineHom.of_isPullback (hW.paste_vert hv) hVqa)))
 
-/-! ### Stacks 03XW -/
+/-! ### Representability of the image -/
 
-/-- **Representability of the image, Stacks 03XW.** In the situation of that tag — `t : T' ⟶ T`
-an étale morphism of affine objects of the big fppf category over `S`, `f : X ⟶ yoneda.obj T` a
-separated and locally quasi-finite morphism of algebraic spaces over `S`, and `V'` an open
-subspace of `T' ×_T X` which is quasi-affine over `T'` — the image of `V'` in `X` is
-representable.
-
-The fibre degrees of `t` are universally bounded by Tag 03JA
-(`AlgebraicGeometry.hasUniversallyBoundedFibers_of_locallyQuasiFinite`, applicable because an
-étale morphism is locally of finite type and locally quasi-finite and an affine scheme is
-quasi-compact), so the bound may be taken of the form `n + 1`; the induction
-`AlgebraicGeometry.Space.isRepresentable_pullback_image_of_boundsFiberDegrees_aux` then makes
-`T' ×_T U` representable and
-`AlgebraicGeometry.Space.isRepresentable_image_of_isRepresentable_pullback_image` descends that
-to `U`. -/
+/-- Let `t : T' ⟶ T` be an étale morphism of affine schemes, let `X ⟶ T` be separated and locally
+quasi-finite, and let `V` be an open subspace of `T' ×_T X` that is quasi-affine over `T'`. The
+image of `V` in `X` is representable. -/
 theorem isRepresentable_image_of_isQuasiAffineHom
     {T' T : BigFppfOver B S hS}
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
@@ -876,25 +610,18 @@ theorem isRepresentable_image_of_isQuasiAffineHom
   have hlqfs : LocallyQuasiFinite ((BigFppfOver.toScheme B S hS).map t) := inferInstance
   obtain ⟨m, hm⟩ :=
     hasUniversallyBoundedFibers_of_locallyQuasiFinite ((BigFppfOver.toScheme B S hS).map t)
-  obtain ⟨n, hnm⟩ : ∃ n : ℕ, m ≤ ((n + 1 : ℕ) : ℤ) := ⟨m.toNat, by push_cast; omega⟩
+  obtain ⟨n, hnm⟩ : ∃ n : ℕ, m ≤ ((n + 1 : ℕ) : ℤ) := ⟨m.toNat, by push_cast; lia⟩
   have hdeg : BoundsFiberDegrees ((BigFppfOver.toScheme B S hS).map t) ((n + 1 : ℕ) : ℤ) := by
     intro y
     obtain ⟨r, hr, hrk⟩ := hm y
     exact ⟨r, hr.trans hnm, hrk⟩
   exact isRepresentable_image_of_isRepresentable_pullback_image ht hX hsep hlqf V hV
-    (isRepresentable_pullback_image_of_boundsFiberDegrees_aux n hT hT' ht hdeg hX hsep hlqf
+    (isRepresentable_pullback_image_of_boundsFiberDegrees n hT hT' ht hdeg hX hsep hlqf
       V hV hVqa)
 
-/-- **Stacks 03XW.** Let `t : T' ⟶ T` be an étale morphism of affine objects of the big fppf
-category over `S`, let `f : X ⟶ yoneda.obj T` be a separated and locally quasi-finite morphism
-of algebraic spaces over `S`, and let `V'` be an open subspace of `T' ×_T X` which is
-quasi-affine over `T'`. Then the image of `V'` in `X` is a quasi-compact open subspace of `X`
-which is representable.
-
-The image is the subspace cut out by the image of the point set of `V'`, whose own point set is
-that image by Tag 03BZ. Openness and quasi-compactness are
-`AlgebraicGeometry.Space.isOpenSubspace_isQuasiCompactSpace_image_of_isQuasiAffineHom` and
-representability is `AlgebraicGeometry.Space.isRepresentable_image_of_isQuasiAffineHom`. -/
+/-- Let `t : T' ⟶ T` be an étale morphism of affine schemes, let `X ⟶ T` be separated and locally
+quasi-finite, and let `V` be an open subspace of `T' ×_T X` that is quasi-affine over `T'`. The
+image of `V` in `X` is a quasi-compact open subspace and representable. -/
 @[stacks 03XW]
 theorem isOpenSubspace_isQuasiCompactSpace_isRepresentable_image
     {T' T : BigFppfOver B S hS}

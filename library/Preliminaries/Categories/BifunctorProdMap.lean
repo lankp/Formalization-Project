@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/BifunctorProdMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,31 +10,11 @@ public import Mathlib.CategoryTheory.Products.Basic
 public import Mathlib.CategoryTheory.Functor.Currying
 
 /-!
-# Splitting a bifunctor applied to a pair of morphisms
+# A bifunctor applied to a pair of morphisms
 
-A functor `B : C₁ × C₂ ⥤ C₃` out of a product category is applied to a morphism `x ×ₘ z` of the
-product.  When one of the two components is itself a composition, the image splits as a
-composition in `C₃`, and the splitting can be arranged so that each factor moves only one of the
-two components.  This file collects those elementary rewriting lemmas, together with the
-naturality of a comparison of two bifunctors along a functor, written one component at a time.
-
-Both are the bookkeeping that every adjunction calculus over a bifunctor runs on: the relative
-cup product of [Stacks, Tag 0B68] and of [Stacks, Tag 0B6C] is built from a comparison
-`α : A ⋙ L ⟶ L.prod L ⋙ B` and the counit of an adjunction in both components, so comparing two
-composites of such maps means moving one counit at a time past the comparison.  Keeping these
-statements at the generality of an arbitrary product category keeps every term in those
-calculations small, and lets the ringed-space and ringed-topos developments share one copy.
-
-## Main results
-
-* `CategoryTheory.bifunctor_map_comp_left`, `CategoryTheory.bifunctor_map_comp_right`,
-  `CategoryTheory.bifunctor_map_comp_both` — a composition in the first component, in the second
-  component, or in both, splits off.
-* `CategoryTheory.bifunctor_comparison_naturality` — naturality of a comparison of bifunctors
-  along a functor, stated for a morphism of the product category given by its two components.
-* `CategoryTheory.uncurry_map_mkHom_id` — the uncurried functor of `F : C ⥤ D ⥤ E` on a pair
-  `φ ×ₘ 𝟙 B` is `(F.map φ).app B`.
--/
+A bifunctor `B : C₁ × C₂ ⥤ C₃` applied to a pair of composites splits as a composite in which each
+factor moves one of the components. The relative cup products of [Stacks, Tag 0B68] and [Stacks, Tag
+0B6C] are computed with these rules. -/
 
 @[expose] public section
 
@@ -78,17 +58,15 @@ section Comparison
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D] {L : C ⥤ D}
   (A : C × C ⥤ C) (B : D × D ⥤ D) (α : A ⋙ L ⟶ L.prod L ⋙ B)
 
-/-- Naturality of the comparison `α` of the bifunctor `A` on the source with the bifunctor `B` on
-the target, written one factor at a time: a morphism of `C × C` is given by its two components
-`u` and `v`. -/
+/-- Naturality of a comparison `α` of a bifunctor `A` on the source with a bifunctor `B` on the
+target, in both variables. -/
 lemma bifunctor_comparison_naturality {P Q P' Q' : C} (u : P ⟶ P') (v : Q ⟶ Q') :
     L.map (A.map (u ×ₘ v)) ≫ α.app (P', Q') = α.app (P, Q) ≫ B.map (L.map u ×ₘ L.map v) :=
   α.naturality (u ×ₘ v)
 
 end Comparison
 
-/-- The uncurried functor of `F : C ⥤ D ⥤ E` sends `φ ×ₘ 𝟙 B` to `(F.map φ).app B`.  Stated
-over three arbitrary categories, so that it is applied by one unification. -/
+/-- The uncurried functor of `F : C ⥤ D ⥤ E` sends `φ ×ₘ 𝟙 B` to `(F.map φ).app B`. -/
 theorem uncurry_map_mkHom_id {C D E : Type*} [Category C] [Category D] [Category E]
     (F : C ⥤ D ⥤ E) {A A' : C} (φ : A ⟶ A') (B : D) :
     (Functor.uncurry.obj F).map (φ ×ₘ 𝟙 B) = (F.map φ).app B := by

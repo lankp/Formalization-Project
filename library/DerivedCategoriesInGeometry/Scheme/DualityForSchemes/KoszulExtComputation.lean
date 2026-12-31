@@ -2,60 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulExtComputation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulHomComplexVanishing
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulStrictPerfection
 public import Preliminaries.CohomologyOfSheaves.InternalHom.StrictlyPerfectHomKFlat
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.HomComplexOfAStrictlyPerfectComplex
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.DerivedCategories.HomologyOfZeroDifferentials
 
 /-!
 # The Ext sheaves of the quotient by a Koszul-regular ideal
 
-Let `X` be a topological space, `O♯` a sheaf of commutative rings on it, `φ : (O♯)ʳ ⟶ O♯` a
-morphism of sheaves of modules whose Koszul complex resolves the quotient `O_X = O♯/I` by the
-ideal sheaf `I` it generates. This file computes the Ext sheaves of `O_X` over `O♯`:
-
-`Ext^n_{O♯}(O_X, O_X) ≅ SheafHom_{O♯}(⋀ⁿ((O♯)ʳ), O_X)`.
-
-Three facts combine. The Koszul complex, read as a cochain complex, is a strictly perfect
-resolution of `O_X`, so the Ext sheaves are the cohomology sheaves of the naive internal Hom
-complex out of it. That Hom complex has vanishing differential, so its cohomology sheaves are
-its terms. And a term of the internal Hom complex into a complex concentrated in degree zero has
-exactly one nonvanishing component, the one evaluating on the source in the matching degree.
+Let `O♯` be a sheaf of commutative rings on a space and `φ : (O♯)ʳ ⟶ O♯` a morphism of sheaves of
+modules whose Koszul complex `K` resolves the quotient `O♯/I`. Then `Ext^n_{O♯}(O♯/I, O♯/I) ≅
+SheafHom_{O♯}(⋀ⁿ((O♯)ʳ), O♯/I)`: the Hom complex out of `K` into the quotient has zero differential,
+and each of its terms has one nonzero component.
 
 ## Main definitions
 
-* `DCAG.Limits.isIso_fan_proj_of_isZero`: the projection of a product onto a factor is an
-  isomorphism when every other factor is a zero object.
-* `AlgebraicGeometry.RingedSite.homDegreeIsoSingle`: the degree-`n` term of the internal Hom
-  complex into a complex concentrated in degree zero is `SheafHom(E^{-n}, N)`.
-* `DCAG.RegularSequence.KoszulChainData.extIsoInternalHom`: **the Ext sheaves of `O♯/I` are
-  the internal Hom sheaves out of the terms of the Koszul complex.**
-* `DCAG.RegularSequence.KoszulChainData.extIsoInternalHomExteriorPower`: the same with the
-  terms of the Koszul complex named as exterior powers.
-
-## Implementation notes
-
-The degree-`n` term of the internal Hom complex is a *product* over `q : ℤ` of the sheaves
-`SheafHom(E^{-q}, F^{n-q})`, by `AlgebraicGeometry.RingedSite.homDegreeIsLimit`, which holds with
-no hypothesis on either complex. For `F` concentrated in degree zero all factors but `q = n`
-vanish, and a product of a family with one nonvanishing member is that member; the inverse of the
-projection is written down from the universal property with `Function.update`, which avoids the
-degree transport an `if`-expression would carry.
-
-The Koszul complex is `ℤ`-indexed and the Hom complex is cohomologically indexed, so the term of
-the resolution appearing in degree `n` is the Koszul term in degree `-(-n)`; that double negation
-is the one transport in the main definition. The variant naming the Koszul terms as exterior
-powers carries a second, the identification `chain.X n = ⋀ⁿF` which is part of the Koszul data.
+* `AlgebraicGeometry.RingedSite.homDegreeIsoSingle`: the degree-`n` term of the internal Hom complex
+  into a complex concentrated in degree zero is `SheafHom(E^{-n}, N)`.
+* `DCAG.RegularSequence.KoszulChainData.extIsoInternalHom`: the Ext sheaves of `O♯/I` are the
+  internal Hom sheaves out of the terms of the Koszul complex.
+* `DCAG.RegularSequence.KoszulChainData.extIsoInternalHomExteriorPower`: the same with exterior
+  powers.
 
 ## References
 
-* [Stacks Project, Tag 08DM](https://stacks.math.columbia.edu/tag/08DM)
-* [Stacks Project, Tag 08JH](https://stacks.math.columbia.edu/tag/08JH)
+* [Stacks Project, Tag 0BQY](https://stacks.math.columbia.edu/tag/0BQY)
 -/
 
 @[expose] public noncomputable section
@@ -69,16 +45,15 @@ namespace DCAG.Limits
 
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
-/-- **The projection of a product onto a factor is an isomorphism when every other factor is a
-zero object.** The inverse is the morphism into the product whose component at the chosen index
-is the identity and whose other components are zero. -/
+/-- The projection of a product to a factor is an isomorphism if every other factor is a zero
+object. -/
 theorem isIso_fan_proj_of_isZero {β : Type*} {f : β → C} {c : Fan f}
     (hc : IsLimit c) (b : β) (hz : ∀ b' : β, b' ≠ b → IsZero (f b')) :
     IsIso (c.proj b) := by
   classical
   refine ⟨Fan.IsLimit.lift hc
-    (Function.update (fun b' : β => (0 : f b ⟶ f b')) b (𝟙 (f b))), ?_, ?_⟩
-  · refine Fan.IsLimit.hom_ext hc _ _ fun b' => ?_
+    (Function.update (fun b' : β ↦ (0 : f b ⟶ f b')) b (𝟙 (f b))), ?_, ?_⟩
+  · refine Fan.IsLimit.hom_ext hc _ _ fun b' ↦ ?_
     rcases eq_or_ne b' b with rfl | hb'
     · rw [Category.assoc, Fan.IsLimit.fac hc, Function.update_self, Category.comp_id,
         Category.id_comp]
@@ -93,8 +68,8 @@ variable (Y : RingedSite.{u, u, u}) [HasSheafify Y.J AddCommGrpCat.{u}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **The only nonvanishing component of a term of the internal Hom complex into a complex
-concentrated in degree zero** is the one evaluating on the source in the matching degree. -/
+/-- The degree-`n` term of the internal Hom complex into a complex concentrated in degree zero
+projects isomorphically to its component out of degree `-n`. -/
 theorem isIso_homDegreeProjection_single
     (E : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (N : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (n : ℤ) :
@@ -106,11 +81,11 @@ theorem isIso_homDegreeProjection_single
         (ComplexShape.up ℤ) 0).obj N).X (n - q))) := by
     intro q hq
     exact DCAG.SheafOfModules.internalHomSheaf_isZero_of_isZero_target Y
-      (isZero_single_obj_X (ComplexShape.up ℤ) 0 N (n - q) (by omega))
+      (isZero_single_obj_X (ComplexShape.up ℤ) 0 N (n - q) (by lia))
   exact DCAG.Limits.isIso_fan_proj_of_isZero (homDegreeIsLimit Y E _ n) n hz
 
-/-- **The degree-`n` term of the internal Hom complex into a complex concentrated in degree zero
-is `SheafHom(E^{-n}, N)`.** -/
+/-- The degree-`n` term of the internal Hom complex into a complex concentrated in degree zero is
+`SheafHom(E^{-n}, N)`. -/
 noncomputable def homDegreeIsoSingle
     (E : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (N : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (n : ℤ) :
@@ -139,14 +114,9 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   {φ : koszulFreeSheaf Rc r ⟶
     SheafOfModules.unit (toRingCat (Opens.grothendieckTopology ↥X) Rc)}
 
-/-- **The Ext sheaves of `O♯/I` are the internal Hom sheaves out of the terms of the Koszul
-complex.** For `φ` whose Koszul complex resolves the quotient, and for every `n`,
-
-`Ext^n_{O♯}(O♯/I, O♯/I) ≅ SheafHom_{O♯}(K_n, O♯/I)`,
-
-where `K_n` is the degree-`n` term of the Koszul complex. The Koszul complex is a strictly
-perfect resolution, the Hom complex out of it into the quotient has vanishing differential, and
-a term of that Hom complex has a single nonvanishing component. -/
+/-- If the Koszul complex of `φ` resolves the quotient, then `Ext^n_{O♯}(O♯/I, O♯/I) ≅
+SheafHom_{O♯}(K_n, O♯/I)` for every `n`, where `K_n` is the degree-`n` term of the Koszul complex.
+-/
 noncomputable def extIsoInternalHom (K : KoszulChainData.{u, u, u} A φ)
     [QuasiIso K.augmentation] (n : ℤ) :
     derivedSheafExt Rc
@@ -160,17 +130,11 @@ noncomputable def extIsoInternalHom (K : KoszulChainData.{u, u, u} A φ)
   derivedSheafExtIsoHomologyCochain Rc K _ n ≪≫
     DCAG.CochainComplex.intHomologyIsoX _ (sheafHomComplex_d_eq_zero K) n ≪≫
     RingedSite.homDegreeIsoSingle (ringedSite Rc) (cochain Rc K) (quotient Rc (φ := φ)) n ≪≫
-    eqToIso (congrArg (fun M => RingedSite.internalHomSheaf (ringedSite Rc) M
+    eqToIso (congrArg (fun M ↦ RingedSite.internalHomSheaf (ringedSite Rc) M
       (quotient Rc (φ := φ))) (congrArg K.chain.X (neg_neg n)))
 
-/-- **The Ext sheaves of `O♯/I` are the internal Hom sheaves out of the exterior powers of
-`(O♯)ʳ`:**
-
-`Ext^m_{O♯}(O♯/I, O♯/I) ≅ SheafHom_{O♯}(⋀ᵐ((O♯)ʳ), O♯/I)`
-
-for every natural number `m`. This is
-`DCAG.RegularSequence.KoszulChainData.extIsoInternalHom` with the term of the Koszul complex
-named by the identification which is part of the Koszul data. -/
+/-- If the Koszul complex of `φ` resolves the quotient, then `Ext^m_{O♯}(O♯/I, O♯/I) ≅
+SheafHom_{O♯}(⋀ᵐ((O♯)ʳ), O♯/I)` for every natural number `m`. -/
 noncomputable def extIsoInternalHomExteriorPower (K : KoszulChainData.{u, u, u} A φ)
     [QuasiIso K.augmentation] (m : ℕ) :
     derivedSheafExt Rc
@@ -182,9 +146,7 @@ noncomputable def extIsoInternalHomExteriorPower (K : KoszulChainData.{u, u, u} 
             (quotient Rc (φ := φ)))) ((m : ℕ) : ℤ) ≅
       RingedSite.internalHomSheaf (ringedSite Rc) (A.exteriorPower m) (quotient Rc (φ := φ)) :=
   extIsoInternalHom Rc K ((m : ℕ) : ℤ) ≪≫
-    eqToIso (congrArg (fun M => RingedSite.internalHomSheaf (ringedSite Rc) M
+    eqToIso (congrArg (fun M ↦ RingedSite.internalHomSheaf (ringedSite Rc) M
       (quotient Rc (φ := φ))) (K.chain_X ((m : ℕ) : ℤ)))
 
 end DCAG.RegularSequence.KoszulChainData
-
-end

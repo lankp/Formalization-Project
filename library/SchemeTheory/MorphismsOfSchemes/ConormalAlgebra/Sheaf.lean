@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalAlgebra/Sheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,43 +11,16 @@ public import SchemeTheory.MorphismsOfSchemes.ConormalAlgebra.AffineIdentificati
 public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison
 
 /-!
-# Tag 01R2: the conormal sheaf of an immersion is quasi-coherent
-
-Let `i : Z ⟶ X` be an immersion of schemes.  It factors canonically as a closed immersion
-`i.liftCoborder : Z ⟶ i.coborderRange` followed by the open immersion
-`i.coborderRange.ι : i.coborderRange ⟶ X`.  Writing `ℐ` for the ideal sheaf of
-`i.liftCoborder`, the **conormal sheaf** of `i` is `i.liftCoborder^* ℐ`; on an affine chart
-over which `i` is a closed immersion cut out by an ideal `I` this is `I/I²`, which is the
-form in which [Stacks, Tag 01R2] states the definition.
-
-The sheaf itself is `DCAG.Conormal.conormalSheaf`, which this file re-exports from
-`SchemeTheory.MorphismsOfSchemes.ConormalComparison.IdealSheafComparison`; what is proved here
-is the quasi-coherence half of the definition.
+# The conormal sheaf is quasi-coherent
 
 ## Main results
 
-* `DCAG.Conormal.conormalSheaf_isQuasicoherent`: **Tag 01R2**, the conormal sheaf is
-  quasi-coherent, which is part of the assertion of the definition.
-
-## Implementation notes
-
-`DCAG.Conormal.conormalSheaf` is an `abbrev` so that the declarations which were stated
-before it existed against the written-out pullback — `DCAG.Conormal.affineConormalIsoCotangent`
-(Tag 01R3 (2)) and `DCAG.Divisors.normalSheaf` — are statements about `conormalSheaf` at
-reducible transparency, with nothing to transport.
-
-Quasi-coherence is the composite of two facts already in the development: the ideal sheaf of a
-closed immersion of schemes is quasi-coherent
-(`DCAG.Conormal.isQuasicoherent_idealSheaf`, which is Tag 01R8 (1) for a closed immersion),
-and the pullback of a quasi-coherent module along a morphism of ringed spaces is quasi-coherent
-(`AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent`, Tag 01BG).  Nothing
-affine-local is needed.
+* `DCAG.Conormal.conormalSheaf_isQuasicoherent`: the conormal sheaf of an immersion is
+  quasi-coherent.
 
 ## References
 
 * [Stacks Project, Tag 01R2](https://stacks.math.columbia.edu/tag/01R2)
-* [Stacks Project, Tag 01BG](https://stacks.math.columbia.edu/tag/01BG)
-* [Stacks Project, Tag 01R8](https://stacks.math.columbia.edu/tag/01R8)
 -/
 
 @[expose] public section
@@ -58,7 +31,7 @@ universe u
 
 namespace DCAG.Conormal
 
-/-- **Stacks Project, Tag 01R2.**  The conormal sheaf of an immersion is quasi-coherent. -/
+/-- The conormal sheaf of an immersion is quasi-coherent ([Stacks, Tag 01R2]). -/
 @[stacks 01R2 "quasi-coherence"]
 instance conormalSheaf_isQuasicoherent {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i] :
     (conormalSheaf i).IsQuasicoherent :=
@@ -68,5 +41,3 @@ instance conormalSheaf_isQuasicoherent {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmer
     (isQuasicoherent_idealSheaf i.liftCoborder)
 
 end DCAG.Conormal
-
-end

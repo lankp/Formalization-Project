@@ -9,13 +9,14 @@ module
 public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
 public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
-public import SchemeTheory.CohomologyOfSchemes.UniformVanishingDirectImage.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.AffineTwistSections
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjFlat.Twists
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.AffineChartSections
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.FreeChart
-public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Consumers
+public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.InvertibleTwists
 import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Vanishing
+public import SchemeTheory.CohomologyOfSchemes.AlgebraicGeometry.Cohomology.UniformVanishing.Basic
 
 /-!
 # Higher direct images of the twists on a projective bundle, outside the relative dimension

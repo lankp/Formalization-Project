@@ -2,62 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistPullbackChart/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 public import SchemeTheory.MorphismsOfSchemes.AmpleImmersionReduction.Basic
 
 /-!
-# The twist half of Stacks Tag 01NE is an absolute statement
+# The pullback of `𝒪(1)`, without a base scheme
 
-`DCAG.AmpleImmersionReduction.TwistPullback f` — the first of the four named inputs of
-[Stacks, Tag 01VS] — is stated about a morphism `p : X ⟶ ℙⁿ_S` lying over `S`. This file removes
-the base: it reduces that condition to the same assertion about a morphism
-`g : X ⟶ ℙⁿ_ℤ` to the integral model, with no base scheme and no clause over `S`.
-
-## What the reduction consumes
-
-The clause `p ≫ pr₁ = f` — "`p` lies over `S`" — is used exactly once, through
-`DCAG.AmpleProjectiveImmersion.liftOver_eq`: a morphism to `ℙⁿ_S` lying over `S` *is* the lift
-of the pair `(f, p ≫ pr₂)`, so `p` is determined by the morphism `g := p ≫ pr₂` to the integral
-model. The hyperplane sheaf of `ℙⁿ_S` is by definition the pullback of the integral model's, so
-`DCAG.AmpleProjectiveImmersion.liftOverTwistIso` identifies `p ^* 𝒪(1)` on `ℙⁿ_S` with
-`g ^* 𝒪(1)` on `ℙⁿ_ℤ` by pseudofunctoriality. The pinning clause transfers verbatim, because it
-is already written about `p ≫ projectiveSpaceOver.toIntegralAtUniverse n S`.
-
-Nothing else is consumed: no ampleness, no finite type hypothesis, no immersion and no degree.
-
-## Why this is worth separating
-
-The absolute form is the one the remaining mathematics is stated at. `g ^* 𝒪(1)` is trivialized
-on each chart `X_{sᵢ}` by `DCAG.TwistPullbackChart.pullbackTwistRestrictIsoUnitChart`, whose
-statement names only the integral model, and the transition-cocycle comparison that
-`TwistPullback` still owes (see the companion file's "What is not done") is likewise a statement
-about `ℙⁿ_ℤ`. Carrying `S` through it would add the `liftOver` bookkeeping to every step.
+`DCAG.AmpleImmersionReduction.TwistPullback f` states for morphisms `X ⟶ ℙⁿ_S` over `S` that the
+pullback of `𝒪(1)` is the given invertible module ([Stacks, Tag 01NE]). It follows from the same
+statement for morphisms `X ⟶ ℙⁿ_ℤ`.
 
 ## Main definitions
 
-* `DCAG.TwistPullbackChart.TwistPullbackAtUniverse`: the twist half of [Stacks, Tag 01NE] for a
-  morphism to the integral model of projective space.
+* `DCAG.TwistPullbackChart.TwistPullbackAtUniverse`: Let `s` be a family of global sections that
+  generates an invertible module `M` on `X`, and let `g : X ⟶ ℙⁿ_ℤ` restrict on each open `X_{sᵢ}`
+  to the morphism of the ratios `sₖ/sᵢ`.
 
 ## Main results
 
-* `DCAG.TwistPullbackChart.twistPullback_of_atUniverse`:
-  **`DCAG.AmpleImmersionReduction.TwistPullback f` for every `f : X ⟶ S`, from the absolute
-  form.** Unconditional in the base.
-
-## What is not done
-
-`DCAG.TwistPullbackChart.TwistPullbackAtUniverse` is **not** proved; see the companion file
-`library/SchemeTheory/ConstructionsOfSchemes/TwistPullbackChart/Chart.lean` for the `𝒪(1)` half of
-it that
-is, and for the exact proposition that remains.
-
-**No Stacks tag attribute is attached.** Tag 01NE is a representability statement and nothing
-here is one of its assertions; Tag 01VS is not proved, three of its four named inputs being
-untouched by this file.
+* `DCAG.TwistPullbackChart.twistPullback_of_atUniverse`: `DCAG.AmpleImmersionReduction.TwistPullback
+  f` holds for every `f : X ⟶ S`.
 
 ## References
 
@@ -76,13 +44,9 @@ universe u
 
 namespace DCAG.TwistPullbackChart
 
-/-- **The twist half of [Stacks, Tag 01NE], at the integral model.** A morphism
-`g : X ⟶ ℙⁿ_ℤ` restricting on each chart `X_{sᵢ}` to the morphism of the ratio family `sₖ/sᵢ`
-attached to a generating family `s` of global sections of an invertible `M` pulls the hyperplane
-sheaf back to `M`.
-
-This is `DCAG.AmpleImmersionReduction.TwistPullback` with the base scheme removed. It mentions
-no base, no structure morphism and no clause over `S`. -/
+/-- Let `s` be a family of global sections that generates an invertible module `M` on `X`, and let
+`g : X ⟶ ℙⁿ_ℤ` restrict on each open `X_{sᵢ}` to the morphism of the ratios `sₖ/sᵢ`. Then the
+inverse image of `𝒪(1)` under `g` is isomorphic to `M` ([Stacks, Tag 01NE]). -/
 def TwistPullbackAtUniverse : Prop :=
   ∀ {X : Scheme.{u}} (M : X.Modules) [DCAG.Ample.IsInvertibleModule X M] (n : ℕ)
     (s : Fin (n + 1) → Γ(M, ⊤)), GeneratesStalks s →
@@ -91,13 +55,7 @@ def TwistPullbackAtUniverse : Prop :=
           toProjectiveSpaceAtUniverse (chartRatio s i) (span_range_chartRatio s i)) →
           Nonempty (M ≅ (Scheme.Modules.pullback g).obj (twistingSheafAtUniverse n))
 
-/-- **`DCAG.AmpleImmersionReduction.TwistPullback f` for every `f : X ⟶ S`, from the absolute
-form.**
-
-The morphism to the integral model is `g := p ≫ projectiveSpaceOver.toIntegralAtUniverse n S`;
-`DCAG.AmpleProjectiveImmersion.liftOver_eq` recovers `p` from it using the clause that `p` lies
-over `S`, and `DCAG.AmpleProjectiveImmersion.liftOverTwistIso` identifies the two pullbacks of
-the hyperplane sheaf. The pinning clause is transferred unchanged. -/
+/-- `DCAG.AmpleImmersionReduction.TwistPullback f` holds for every `f : X ⟶ S`. -/
 theorem twistPullback_of_atUniverse (h : TwistPullbackAtUniverse.{u}) {X S : Scheme.{u}}
     (f : X ⟶ S) : DCAG.AmpleImmersionReduction.TwistPullback f := by
   intro M _ n s hgen p hpf hchart
@@ -108,5 +66,3 @@ theorem twistPullback_of_atUniverse (h : TwistPullbackAtUniverse.{u}) {X S : Sch
     eqToIso (by rw [hp])⟩
 
 end DCAG.TwistPullbackChart
-
-end

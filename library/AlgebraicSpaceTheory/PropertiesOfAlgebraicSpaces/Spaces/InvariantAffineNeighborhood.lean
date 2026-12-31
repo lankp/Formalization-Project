@@ -2,63 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/InvariantAffineNeighborhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.CommutativeAlgebra.Ideal.FinitePrimeAvoidance
+public import SchemeTheory.Divisors.Norm.Basic
+public import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantOpen
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImageValuativeDiagram
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
+public import AlgebraicSpaceTheory.Bootstrap.Groupoids.QuotientSheaf.OpenSaturation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartFinitePoints
-public import Mathlib.AlgebraicGeometry.Restrict
-public import SchemeTheory.GroupoidSchemes.GroupSchemeProperties.InvariantAffineOpen
-public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
+public import SchemeTheory.GroupoidSchemes.Stabilizer.InvariantAffineOpen
 public import SchemeTheory.PropertiesOfSchemes.GenericPoints
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # An invariant affine neighbourhood of a codimension-zero point of an étale chart
 
-Let `F` be an algebraic space over a scheme `S` with an étale chart `q : h_U ⟶ F` whose
-relation `R = U ×_F U` has finite locally free projections, and let `x` be a point of `F` whose
-local ring has dimension zero. The fibre of `|U| → |F|` above `x` is then a finite set of
-generic points of irreducible components of `U`, so when `U` is quasi-separated that fibre lies
-in a single affine open, and saturating gives an affine open of `U` which is invariant under
-`R` and still meets the fibre.
-
-That invariant affine open is the open subscheme out of which the schematic open subspace of
-Tag 0BAS is built.
+Let `q : U ⟶ F` be an étale scheme chart of an algebraic space, with `R = U ×_F U` finite locally
+free over `U`, and let `x` be a point of `F` of codimension zero.  The fibre of `|U| → |F|` over `x`
+is a finite set of generic points of `U`.  If `U` is quasi-separated, the fibre lies in an affine
+open, and each of its points has an `R`-invariant affine open neighbourhood.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isAffineOpen_invariant_of_isFiniteLocallyFree` is Tag 03JE read for
-  an equivalence relation of schemes rather than for a groupoid scheme, with invariance stated
-  as an equivalence rather than as an implication.
-* `AlgebraicGeometry.subobjectPullback_mk_opens_ι` computes the pullback of the subobject cut
-  out by an open subscheme, which is how the previous result feeds into
-  `AlgebraicGeometry.Space.IsInvariantSubscheme`, and
-  `AlgebraicGeometry.isOpenImmersion_subobjectMk_opens_arrow` records that the arrow of that
-  subobject is again an open immersion.
-* `AlgebraicGeometry.Space.mem_genericPoints_of_pointsMap_eq` : a point of an étale chart above
-  a codimension-zero point is the generic point of an irreducible component.
-* `AlgebraicGeometry.Space.exists_isAffineOpen_fiber_subset` : the whole fibre above a
-  codimension-zero point lies in one affine open of a quasi-separated chart.
-* `AlgebraicGeometry.Space.pointsMap_eq_of_isPullback_relation` : the two legs of the relation
-  of a chart agree after composing with the chart, on points.
-
-## Implementation notes
-
-Tag 03JE is stated in the library for a groupoid scheme, and its conclusion is the pointwise
-invariance `DCAG.Groupoids.IsInvariantOpen`. The groupoid canonically extending an
-equivalence relation carries its schemes of objects and arrows only propositionally, so the
-relation form below obtains the groupoid and then eliminates both equalities with `cases`;
-after that the source and target maps are the given ones and no transport remains. The
-backward implication of the invariance is the one the subobject formulation needs, and it comes
-from symmetry of the relation cut out on points, which is
-`DCAG.Groupoids.GroupoidScheme.equivalence_sourceTargetRel`.
-
-The finite family of irreducible components fed to Tag 01ZV is indexed by the fibre itself:
-each of its points is a generic point, the component is the closure of the point, and
-injectivity of the family is injectivity of `closure {·}`, which holds because the underlying
-space of a scheme is T0.
+* `AlgebraicGeometry.exists_isAffineOpen_invariant_of_isFiniteLocallyFree`: Stacks 03JE for an
+  equivalence relation of schemes.
+* `AlgebraicGeometry.Space.exists_isAffineOpen_fiber_subset`: the fibre over a point of codimension
+  zero lies in an affine open of the chart.
 
 ## References
 
@@ -93,11 +69,10 @@ theorem isOpenImmersion_subobjectMk_opens_arrow {X : Scheme.{u}} (W : X.Opens) :
   rw [Subobject.underlyingIso_arrow]
   infer_instance
 
-/-- **Stacks 03JE for an equivalence relation.** Let `t, s : R ⟶ U` be an equivalence relation
-of schemes over `S` with finite locally free source and target maps. A point of `U` whose orbit
-is contained in an affine open has an invariant affine open neighbourhood, invariance meaning
-that an arrow of the relation has its source in the open exactly when it has its target
-there. -/
+/-- Let `t, s : R ⟶ U` be an equivalence relation of schemes over `S` with finite locally free `t`
+and `s`. A point of `U` whose orbit lies in an affine open has an `R`-invariant affine open
+neighbourhood `V`: an arrow of the relation has its source in `V` exactly when it has its target
+there (Stacks 03JE). -/
 @[sga "1 V 1.8" "special case"]
 theorem exists_isAffineOpen_invariant_of_isFiniteLocallyFree {S : Scheme.{u}} {R U : Over S}
     (t s : R ⟶ U) [DCAG.Morphisms.IsFiniteLocallyFree s.left]
@@ -110,7 +85,7 @@ theorem exists_isAffineOpen_invariant_of_isFiniteLocallyFree {S : Scheme.{u}} {R
   set j : DCAG.Groupoids.PreRelation R U := prod.lift t s with hj
   have hjt : j.target = t := by simp [hj, DCAG.Groupoids.PreRelation.target]
   have hjs : j.source = s := by simp [hj, DCAG.Groupoids.PreRelation.source]
-  have _ : IsEquivalenceRelation j.target j.source := by rw [hjt, hjs]; infer_instance
+  have : IsEquivalenceRelation j.target j.source := by rw [hjt, hjs]; infer_instance
   obtain ⟨G, hG, -⟩ := existsUnique_groupoidScheme_of_isEquivalenceRelation j
   obtain ⟨ho, ha, hsrc, htgt⟩ := hG
   cases ha
@@ -118,15 +93,17 @@ theorem exists_isAffineOpen_invariant_of_isFiniteLocallyFree {S : Scheme.{u}} {R
   simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hsrc htgt
   rw [hjs] at hsrc
   rw [hjt] at htgt
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree G.source.left := by rw [hsrc]; infer_instance
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree G.target.left := by rw [htgt]; infer_instance
-  obtain ⟨V, hVaff, hxV, hVinv⟩ :=
-    GroupoidScheme.exists_invariant_affine_open_of_orbit_subset_affine G x
-      ⟨W, hW, fun r hr => by rw [htgt]; exact horbit r (by rw [← hsrc]; exact hr)⟩
-  refine ⟨V, hVaff, hxV, fun r => ⟨fun hr => ?_, fun hr => ?_⟩⟩
+  have : DCAG.Morphisms.IsFiniteLocallyFree G.source.left := by rw [hsrc]; infer_instance
+  have : DCAG.Morphisms.IsFiniteLocallyFree G.target.left := by rw [htgt]; infer_instance
+  obtain ⟨V, hVinv, hVaff, hxV⟩ :=
+    GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem G x
+      ⟨W, hW, Set.image_subset_iff.2 fun r hr ↦ by
+        rw [Set.mem_preimage, htgt]
+        exact horbit r (by rw [← hsrc]; exact hr)⟩
+  refine ⟨V, hVaff, hxV, fun r ↦ ⟨fun hr ↦ ?_, fun hr ↦ ?_⟩⟩
   · rw [← htgt]
     exact hVinv r (by rw [hsrc]; exact hr)
-  · obtain ⟨r', hr'₁, hr'₂⟩ := G.equivalence_sourceTargetRel.symm
+  · obtain ⟨r', hr'₁, hr'₂⟩ := (GroupoidScheme.equivalence_sourceTargetRel G).symm
       (show Function.SourceTargetRel G.source.left.base G.target.left.base
         (G.target.left.base r) (G.source.left.base r) from ⟨r, rfl, rfl⟩)
     rw [← hsrc, ← hr'₁]
@@ -137,11 +114,8 @@ namespace Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A point of an étale scheme chart lying above a point of codimension zero is the generic
-point of an irreducible component of the chart.
-
-This is Tag 0BAQ, condition (3), applied to the chart point underlying a point of the
-represented presheaf. -/
+/-- A point of an étale scheme chart over a point of codimension zero is the generic point of an
+irreducible component of the chart (Stacks 0BAQ). -/
 theorem mem_genericPoints_of_pointsMap_eq (hF : IsAlgebraicSpace B S hS F)
     (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ F) (hq : IsEtale B S hS q)
     {x : points B S hS F} (hx : localRingDimension B S hS x = 0)
@@ -151,12 +125,9 @@ theorem mem_genericPoints_of_pointsMap_eq (hF : IsAlgebraicSpace B S hS F)
   (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS hF x).mp hx U q _ hq
     (ha ▸ chartPoint_pointsToScheme B S hS U q a)
 
-/-- The whole fibre of a quasi-separated étale scheme chart above a point of codimension zero
-lies in a single affine open of the chart.
-
-The fibre is finite by Tag 03IJ and consists of generic points of irreducible components by
-Tag 0BAQ, so Tag 01ZV applies; this is the step of Tag 0BAS at which quasi-separatedness of
-the chart is used. -/
+/-- The fibre of a quasi-separated étale scheme chart over a point of codimension zero lies in one
+affine open of the chart: it is finite by Stacks 03IJ and consists of generic points by
+Stacks 0BAQ, so that Stacks 01ZV applies. -/
 theorem exists_isAffineOpen_fiber_subset (hF : IsAlgebraicSpace B S hS F)
     (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ F) (hq : IsEtale B S hS q)
     (hqcfst : IsQuasiCompact B S hS (pullback.fst q q))
@@ -167,7 +138,7 @@ theorem exists_isAffineOpen_fiber_subset (hF : IsAlgebraicSpace B S hS F)
       ∀ a : points B S hS (yoneda.obj U), pointsMap B S hS (yoneda.obj U) q a = x →
         pointsToScheme B S hS U a ∈ W := by
   classical
-  have _ := hUqs
+  have := hUqs
   set T : Set ((BigFppfOver.toScheme B S hS).obj U) :=
     pointsToScheme B S hS U '' (pointsMap B S hS (yoneda.obj U) q ⁻¹' {x}) with hTdef
   have hTfin : T.Finite :=
@@ -175,19 +146,17 @@ theorem exists_isAffineOpen_fiber_subset (hF : IsAlgebraicSpace B S hS F)
   have hTgen : ∀ y ∈ T, y ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj U) := by
     rintro y ⟨a, ha, rfl⟩
     exact mem_genericPoints_of_pointsMap_eq B S hS hF U q hq hx a ha
-  have _ : Finite ↥T := hTfin.to_subtype
+  have : Finite ↥T := hTfin.to_subtype
   obtain ⟨W, hWaff, hWmem⟩ :=
     exists_affine_open_containing_generic_points
       (X := (BigFppfOver.toScheme B S hS).obj U)
-      (fun y : ↥T => closure ({y.1} : Set ((BigFppfOver.toScheme B S hS).obj U)))
-      (fun y => hTgen y.1 y.2)
-      (fun y z h => Subtype.ext (inseparable_iff_closure_eq.mpr h).eq)
-      (fun y => y.1) (fun _ => rfl)
-  exact ⟨W, hWaff, fun a ha => hWmem ⟨pointsToScheme B S hS U a, ⟨a, ha, rfl⟩⟩⟩
+      (fun y : ↥T ↦ closure ({y.1} : Set ((BigFppfOver.toScheme B S hS).obj U)))
+      (fun y ↦ hTgen y.1 y.2)
+      (fun y z h ↦ Subtype.ext (inseparable_iff_closure_eq.mpr h).eq)
+      (fun y ↦ y.1) (fun _ ↦ rfl)
+  exact ⟨W, hWaff, fun a ha ↦ hWmem ⟨pointsToScheme B S hS U a, ⟨a, ha, rfl⟩⟩⟩
 
-/-- The two legs of the relation of a chart induce the same map on points after composing with
-the chart: a point of `R = U ×_F U` has the same image in `|F|` whichever projection to `|U|`
-is used. -/
+/-- A point of `R = U ×_F U` has the same image in `|F|` under both projections to `|U|`. -/
 theorem pointsMap_eq_of_isPullback_relation {U R : BigFppfOver B S hS}
     (q : yoneda.obj U ⟶ F) (t s : R ⟶ U)
     (hR : IsPullback (yoneda.map t) (yoneda.map s) q q)
@@ -201,5 +170,3 @@ theorem pointsMap_eq_of_isPullback_relation {U R : BigFppfOver B S hS}
 end Space
 
 end AlgebraicGeometry
-
-end

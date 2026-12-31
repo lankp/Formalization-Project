@@ -5,13 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import AlgebraicSpaceTheory.ToricSpaces.Basic
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.ProperDirectImage
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendCoverings
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.CurveFamilies
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.PolarizedFamiliesForget
-import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClopenLiftOverHenselianPair
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeSpaceMapComp
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactYoneda
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperYoneda
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 import SchemeTheory.ToricSchemes.Fans.CutFan
@@ -59,8 +65,6 @@ namespace DCAG.Toric
 attribute [local instance] pointTopology
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {K : Type v} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
@@ -168,7 +172,7 @@ private theorem surjective_map_of_surjective_ptsMap (h : IsRefinement Δ' Δ)
     refine ⟨ptsMap prod.fst z, ?_⟩
     rw [← DCAG.BaseChange.ptsMap_comp_apply, ← toricProductMap_fst,
       DCAG.BaseChange.ptsMap_comp_apply, hz, ← DCAG.BaseChange.ptsMap_comp_apply]
-    exact (congrArg (fun a ↦ ptsMap a y) (IsIso.inv_hom_id q)).trans (pointsMap_id' _ _ _ _ y)
+    exact (congrArg (fun a ↦ ptsMap a y) (IsIso.inv_hom_id q)).trans (pointsMap_id_apply _ _ _ _ y)
   exact MorphismProperty.of_isPullback (P := @Surjective)
     (isPullback_inv (isPullback_map_toricObjectMap hR (𝟙 _) h)
       (pullback_fst_iso_of_right_iso _ _) (pullback_fst_iso_of_right_iso _ _))
@@ -182,16 +186,18 @@ private theorem isProper_map_int (B : BigFppfSite.{u}) (h : IsRefinement Δ' Δ)
     IsProper (toricScheme.map (ULift.{u} ℤ) h) := by
   obtain ⟨l, hl, e⟩ := h.exists_foldl_cutFan_eq
   have := isFan_foldl_cutFan l Δ'
-  have hX : IsNoetherianSpace (schemeSpace (Over.mk (𝟙 (B.obj B.contains_integerBase)))) := by
+  have hZ : B.Contains (Spec (.of (ULift.{u} ℤ))) :=
+    (Scheme.size_Spec _).trans_lt (by simpa using B.aleph0_lt_cutoff)
+  have hX : IsNoetherianSpace (schemeSpace (Over.mk (𝟙 (B.obj hZ)))) := by
     have : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
-    have : AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ B.contains_integerBase).obj
-        (Over.mk (𝟙 (B.obj B.contains_integerBase)))) :=
+    have : AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj
+        (Over.mk (𝟙 (B.obj hZ)))) :=
       inferInstanceAs (AlgebraicGeometry.IsNoetherian (Spec (.of (ULift.{u} ℤ))))
     exact isNoetherian_yoneda_of_isNoetherian _
   obtain ⟨hc, pc, -, -⟩ := foldl_cutFan (𝟙 (Spec (.of (ULift.{u} ℤ)))) hX l hl Δ _ e
   obtain ⟨ha, pa, sa, -⟩ := foldl_cutFan (𝟙 (Spec (.of (ULift.{u} ℤ)))) hX l hl Δ' _ rfl
-  have hc' := isProper_map_of_isProperHom B.contains_integerBase hc pc
-  have ha' := surjective_map_of_surjective_ptsMap B.contains_integerBase
+  have hc' := isProper_map_of_isProperHom hZ hc pc
+  have ha' := surjective_map_of_surjective_ptsMap hZ
     ha (sa.surjective_ptsMap pa)
   have hu : UniversallyClosed (toricScheme.map (ULift.{u} ℤ) ha ≫ toricScheme.map _ h) := by
     rw [toricScheme.map_comp_map]

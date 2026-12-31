@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
+import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.LocalGeneration
+import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationSections
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsSubsheaf
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineArtinian
@@ -21,7 +26,7 @@ change, isomorphisms, and what follows from one property for another.
 
 * `IntegralTransform.isQuasiCompact_hom_of_isPullback`: quasi-compactness is stable under base
   change in `AlgebraicSpaces B S hS`: in a cartesian square, `snd` is quasi-compact if `a` is
-  (AxiomMath's `IsQuasiCompact.of_isPullback`, with `AlgebraicSpaces.isPullback_hom`, Stacks 02X2).
+  (AxiomMath's `isQuasiCompact_of_isPullback`, with `AlgebraicSpaces.isPullback_hom`, Stacks 02X2).
 * `IntegralTransform.isQuasiSeparated_hom_of_isPullback`: quasi-separatedness is stable under base
   change (Stacks 03HF, AxiomMath's `isQuasiSeparated_of_isPullback`).
 * `IntegralTransform.isQuasiCompact_of_isProper`: a proper morphism is quasi-compact (finite type
@@ -63,11 +68,11 @@ variable {P X' Y' Z' : AlgebraicSpaces B S hS} {fst : P ⟶ X'} {snd : P ⟶ Y'}
     {b : Y' ⟶ Z'}
 
 /-- Quasi-compactness is stable under base change in `AlgebraicSpaces B S hS`: in a cartesian
-square, `snd` is quasi-compact if `a` is (AxiomMath's `IsQuasiCompact.of_isPullback`, with
+square, `snd` is quasi-compact if `a` is (AxiomMath's `isQuasiCompact_of_isPullback`, with
 `AlgebraicSpaces.isPullback_hom`, Stacks 02X2). -/
 theorem isQuasiCompact_hom_of_isPullback (sq : IsPullback fst snd a b)
     (ha : IsQuasiCompact B S hS a.hom) : IsQuasiCompact B S hS snd.hom :=
-  IsQuasiCompact.of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
+  isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
 
 /-- Quasi-separatedness is stable under base change (Stacks 03HF, AxiomMath's
 `isQuasiSeparated_of_isPullback`). -/
@@ -114,7 +119,7 @@ Lemmas 3.1, 3.3 and 3.6). -/
 theorem isAffineHom_representative
     (hXqs : IsQuasiSeparatedSpace X) (x : Representative X) :
     Space.IsAffineHom B S hS x.hom.hom :=
-  isAffineHom_of_isArtinianRing B S hS B.contains_terminal X.1 X.2 hXqs (CommRingCat.of x.carrier)
+  isAffineHom_of_isArtinianRing B S hS X.1 X.2 hXqs (CommRingCat.of x.carrier)
     x.contained
     ⟨x.toBase⟩ (yonedaEquiv.symm x.value)
 

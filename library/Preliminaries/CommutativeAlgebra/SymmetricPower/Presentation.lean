@@ -2,52 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/SymmetricPower/Presentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.Algebra.Polynomial.Coeff
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
 public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.TwoSidedIdeal.Operations
-public import Mathlib.Tactic.LinearCombination
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Presentations of symmetric and exterior powers from a presentation of the module
+# Presentations of symmetric and exterior powers
 
-Let `R` be a commutative ring and `M` an `R`-module. For `n ≥ 0`, the `n`-th symmetric power
-`Symⁿ_R(M)` is the degree-`n` graded piece of the symmetric algebra `Sym_R(M)`, and the `n`-th
-exterior power `⋀ⁿ_R(M)` is the degree-`n` graded piece of the exterior algebra `⋀_R(M)`. Both
-are functorial: an `R`-module homomorphism `f : M → N` induces `Symⁿ(f)` and `⋀ⁿ(f)`.
+## Main definitions
+
+* `SymPow.symmetricPower`: the `n`-th symmetric power, as a submodule of the symmetric algebra.
+* `SymPow.symAlgMap`: the map of symmetric algebras induced by a linear map.
+* `ExtPow.beta`: the map `M₂ ⊗ ⋀ᵏ(M₁) → ⋀ᵏ⁺¹(M₁)` induced by `g : M₂ → M₁`.
 
 ## Main results
 
-Let `M₂ --g--> M₁ --f--> M → 0` be an exact sequence of `R`-modules, so `f` is surjective and
-`im g = ker f`, and fix `n ≥ 1`. Then there are exact sequences
-
-* `M₂ ⊗ Sym^{n-1}(M₁) --α--> Symⁿ(M₁) --Symⁿ(f)--> Symⁿ(M) → 0`, with `Symⁿ(f)` surjective and
-  `α (m₂ ⊗ (y₁⋯y_{n-1})) = g(m₂) · y₁⋯y_{n-1}`;
-* `M₂ ⊗ ⋀^{n-1}(M₁) --β--> ⋀ⁿ(M₁) --⋀ⁿ(f)--> ⋀ⁿ(M) → 0`, with `⋀ⁿ(f)` surjective and
-  `β (m₂ ⊗ (y₁∧⋯∧y_{n-1})) = g(m₂) ∧ y₁ ∧ ⋯ ∧ y_{n-1}`.
-
-## Implementation notes
-
-The index is reindexed as `n = k + 1` with `k ≥ 0`, which is equivalent to `n ≥ 1` and avoids
-natural-number subtraction; then `Sym^{n-1} = Sym^k` and `⋀^{n-1} = ⋀^k`.
-
-The exterior power `⋀[R]^n M` is Mathlib's `exteriorPower`, the `n`-th power of
-`LinearMap.range (ExteriorAlgebra.ι R)` inside `ExteriorAlgebra R M`, i.e. the degree-`n` graded
-piece. The symmetric power is modelled analogously as the `n`-th power of
-`LinearMap.range (SymmetricAlgebra.ι R M)` inside `SymmetricAlgebra R M`.
-
-The functorial map on exterior powers is `exteriorPower.map`; the functorial map on symmetric
-powers is built as the restriction of the induced algebra homomorphism on symmetric algebras.
-
-Both `α` and `β` are "apply `g` to the first factor, then multiply (respectively wedge) in the
-symmetric (respectively exterior) algebra".
+* `exterior_power_presentation`: for an exact sequence `M₂ → M₁ → M → 0`, the sequence
+  `M₂ ⊗ ⋀ᵏ(M₁) → ⋀ᵏ⁺¹(M₁) → ⋀ᵏ⁺¹(M) → 0` is exact.
 -/
 
 @[expose] public section
@@ -61,32 +38,27 @@ namespace SymPow
 variable {R M N : Type*} [CommSemiring R] [AddCommMonoid M] [Module R M]
   [AddCommMonoid N] [Module R N]
 
-/-- The functorial algebra homomorphism on symmetric algebras induced by `f : M →ₗ[R] N`. -/
-@[ega "II 1.7.1" "partial",
-  ega "II 1.7.2" "special case",
-  ega "II 2.9.5" "symmetric-algebra target",
-  ega "II 4.1.2" "special case"]
+/-- The homomorphism of symmetric algebras induced by `f : M →ₗ[R] N`. See also [EGA, II 1.7.1],
+[EGA, II 1.7.2], [EGA, II 4.1.2], [EGA, II 2.9.5]. -/
 noncomputable def symAlgMap (f : M →ₗ[R] N) :
     SymmetricAlgebra R M →ₐ[R] SymmetricAlgebra R N :=
   SymmetricAlgebra.lift ((SymmetricAlgebra.ι R N).comp f)
 
-/-- On degree-`1` generators, `Sym(f)` sends `x` to `f x`, i.e. `Sym^n(f)`
-sends `x₁⋯xₙ` to `f(x₁)⋯f(xₙ)`. -/
-@[ega "II 1.7.1" "partial", ega "II 2.9.5" "special case"]
+/-- The map `symAlgMap f` sends `ι m` to `ι (f m)`. See also [EGA, II 1.7.1], [EGA, II 2.9.5]. -/
 theorem symAlgMap_ι (f : M →ₗ[R] N) (m : M) :
     symAlgMap f (SymmetricAlgebra.ι R M m) = SymmetricAlgebra.ι R N (f m) := by
   simp [symAlgMap, SymmetricAlgebra.lift_ι_apply]
 
-/-- The `n`-th symmetric power `Sym^n_R(M)`: the degree-`n` graded piece of the
-symmetric algebra, i.e. the `n`-th power of the degree-`1` part. -/
-@[ega "II 1.7.1", sga "3 VIIA 4.3.3", sga "3 VIIB 1.2.4" "special case", sga "6 II AppII.1.2.4"]
+/-- The `n`-th symmetric power of `M`: the part of degree `n` of the symmetric algebra. See also
+[SGA, 3 VIIB 1.2.4]. -/
+@[ega "II 1.7.1", sga "3 VIIA 4.3.3", sga "6 II AppII.1.2.4"]
 abbrev symmetricPower (n : ℕ) (R M : Type*) [CommSemiring R] [AddCommMonoid M] [Module R M] :
     Submodule R (SymmetricAlgebra R M) :=
   (LinearMap.range (SymmetricAlgebra.ι R M)) ^ n
 
 variable {M₁ M₂ : Type*} [AddCommMonoid M₁] [Module R M₁] [AddCommMonoid M₂] [Module R M₂]
 
-/-- Multiplying a degree-`1` element `ι m` by a degree-`k` element lands in degree `k+1`. -/
+/-- The product of `ι m` with an element of degree `k` has degree `k + 1`. -/
 theorem mul_mem_succ (k : ℕ) (m : M₁) (y : symmetricPower k R M₁) :
     SymmetricAlgebra.ι R M₁ m * (y : SymmetricAlgebra R M₁) ∈ symmetricPower (k+1) R M₁ := by
   unfold symmetricPower
@@ -95,17 +67,13 @@ theorem mul_mem_succ (k : ℕ) (m : M₁) (y : symmetricPower k R M₁) :
 
 end SymPow
 
-/-- A conditional element `if p then a else 0` lies in `S` once `a ∈ S` whenever `p` holds. -/
+/-- If `a ∈ S` whenever `p` holds, then `if p then a else 0` lies in `S`. -/
 private theorem ite_zero_mem {R A : Type*} [Semiring R] [AddCommMonoid A] [Module R A]
     (S : Submodule R A) {p : Prop} [Decidable p] {a : A} (h : p → a ∈ S) :
     (if p then a else 0) ∈ S :=
-  ite_mem.2 ⟨h, fun _ => S.zero_mem⟩
+  ite_mem.2 ⟨h, fun _ ↦ S.zero_mem⟩
 
-/-! ### The degree map and the section map for symmetric algebras
-
-The degree-tracking algebra map `degreeMap : Sym(M₁) → Sym(M₁)[X]`, sending `ι m ↦ C(ι m)·X`,
-and the section algebra map `sectionAlgHom : Sym(M) → Sym(M₁)/I`, where `I` is the ideal
-generated by `ι(range g)`. -/
+/-! ### The degree map and the section map for symmetric algebras -/
 
 namespace SymPow
 
@@ -170,11 +138,11 @@ theorem coeff_degreeMap_mem (a : SymmetricAlgebra R M) (i : ℕ) :
   | mem x hx =>
     obtain ⟨m, rfl⟩ := hx
     rw [degreeMap_ι, Polynomial.coeff_C_mul_X]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     rw [h, symmetricPower, pow_one]; exact ⟨m, rfl⟩
   | algebraMap r =>
     rw [AlgHom.commutes, Polynomial.algebraMap_apply, Polynomial.coeff_C]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     rw [h, symmetricPower, pow_zero, Submodule.mem_one]
     exact ⟨r, rfl⟩
   | add x y hx hy ihx ihy =>
@@ -192,7 +160,7 @@ variable {M₁ M₂ : Type*} [AddCommMonoid M₁] [Module R M₁] [AddCommMonoid
 
 /-- The ideal of `Sym(M₁)` generated by `ι(range g)`. -/
 noncomputable def rangeIdeal (g : M₂ →ₗ[R] M₁) : Ideal (SymmetricAlgebra R M₁) :=
-  Ideal.span (Set.range (fun a : M₂ => SymmetricAlgebra.ι R M₁ (g a)))
+  Ideal.span (Set.range (fun a : M₂ ↦ SymmetricAlgebra.ι R M₁ (g a)))
 
 /-- `ι v` lies in the ideal `rangeIdeal g` whenever `v` is in the range of `g`. -/
 theorem ι_mem_rangeIdeal (g : M₂ →ₗ[R] M₁) {v : M₁} (hv : v ∈ LinearMap.range g) :
@@ -219,34 +187,29 @@ theorem rangeIdeal_degree (g : M₂ →ₗ[R] M₁) {z : SymmetricAlgebra R M₁
   | mem x hx =>
     obtain ⟨a, rfl⟩ := hx
     rw [degreeMap_ι]
-    refine ⟨by simp, fun d => ?_⟩
+    refine ⟨by simp, fun d ↦ ?_⟩
     rw [Polynomial.coeff_C_mul_X]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     obtain rfl := Nat.succ.inj h
     rw [symmetricPower, pow_zero, Submodule.mul_one]
     exact LinearMap.mem_range_self _ a
   | zero => simp
   | add x y hx hy ihx ihy =>
-    refine ⟨?_, ?_⟩
-    · rw [map_add, Polynomial.coeff_add, ihx.left, ihy.left, add_zero]
-    · intro d
-      rw [map_add degreeMap, Polynomial.coeff_add]
-      exact Submodule.add_mem _ (ihx.right d) (ihy.right d)
+    refine ⟨by rw [map_add, Polynomial.coeff_add, ihx.1, ihy.1, add_zero], fun d ↦ ?_⟩
+    rw [map_add degreeMap, Polynomial.coeff_add]
+    exact Submodule.add_mem _ (ihx.2 d) (ihy.2 d)
   | smul a x hx ih =>
     rw [smul_eq_mul, map_mul]
-    refine ⟨?_, ?_⟩
-    · rw [Polynomial.mul_coeff_zero, ih.left, mul_zero]
-    · intro d
-      rw [Polynomial.coeff_mul]
-      apply Submodule.sum_mem
-      rintro ⟨p, q⟩ hpq
-      replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
-      rcases q with _ | e
-      · rw [ih.left, mul_zero]
-        exact Submodule.zero_mem _
-      · rw [← show p + e = d by omega]
-        exact (sym_mul_le (rangeSubmodule g) p e).le
-          (Submodule.mul_mem_mul (coeff_degreeMap_mem a p) (ih.right e))
+    refine ⟨by rw [Polynomial.mul_coeff_zero, ih.left, mul_zero], fun d ↦ ?_⟩
+    rw [Polynomial.coeff_mul]
+    refine Submodule.sum_mem _ fun ⟨p, q⟩ hpq ↦ ?_
+    replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
+    rcases q with _ | e
+    · rw [ih.left, mul_zero]
+      exact Submodule.zero_mem _
+    · rw [← show p + e = d by lia]
+      exact (sym_mul_le (rangeSubmodule g) p e).le
+        (Submodule.mul_mem_mul (coeff_degreeMap_mem a p) (ih.right e))
 
 end
 
@@ -313,7 +276,7 @@ theorem sectionAlgHom_comp (g : M₂ →ₗ[R] M₁) (f : M₁ →ₗ[R] M)
 theorem ker_symAlgMap_le_rangeIdeal (g : M₂ →ₗ[R] M₁) (f : M₁ →ₗ[R] M)
     (hf : Function.Surjective f) (hexact : LinearMap.ker f ≤ LinearMap.range g)
     {z : SymmetricAlgebra R M₁} (hz : symAlgMap f z = 0) : z ∈ rangeIdeal g := by
-  have h := congrArg (fun φ => φ z) (sectionAlgHom_comp g f hf hexact)
+  have h := congrArg (fun φ ↦ φ z) (sectionAlgHom_comp g f hf hexact)
   simp only [AlgHom.comp_apply] at h
   rw [hz, map_zero, Ideal.Quotient.mkₐ_eq_mk] at h
   rw [← Ideal.Quotient.eq_zero_iff_mem]
@@ -323,34 +286,31 @@ end
 
 end SymPow
 
-/-! ## Exterior powers
-
-We use Mathlib's `exteriorPower` (notation `⋀[R]^n M`) and `exteriorPower.map`. -/
+/-! ## Exterior powers -/
 
 namespace ExtPow
 
 variable {R M₁ M₂ : Type*} [CommRing R] [AddCommGroup M₁] [Module R M₁]
   [AddCommGroup M₂] [Module R M₂]
 
-/-- Wedging a degree-`1` element `ι m` with a degree-`k` element lands in degree `k+1`. -/
+/-- The product of `ι m` with an element of degree `k` has degree `k + 1`. -/
 theorem wedge_mem_succ (k : ℕ) (m : M₁) (y : ⋀[R]^k M₁) :
     ExteriorAlgebra.ι R m * (y : ExteriorAlgebra R M₁) ∈ ⋀[R]^(k+1) M₁ := by
   rw [ExteriorAlgebra.exteriorPower, pow_succ']
   exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ m) y.property
 
-/-- The bilinear map `(m₂, y) ↦ ι(g m₂) ∧ y` into `∧^{k+1}(M₁)`. -/
+/-- The bilinear map `(m₂, y) ↦ ι (g m₂) ∧ y`. -/
 noncomputable def betaBil (k : ℕ) (g : M₂ →ₗ[R] M₁) :
     M₂ →ₗ[R] (⋀[R]^k M₁) →ₗ[R] (⋀[R]^(k+1) M₁) where
   toFun m₂ :=
-    { toFun := fun y => ⟨ExteriorAlgebra.ι R (g m₂) * (y : ExteriorAlgebra R M₁),
+    { toFun := fun y ↦ ⟨ExteriorAlgebra.ι R (g m₂) * (y : ExteriorAlgebra R M₁),
         wedge_mem_succ k (g m₂) y⟩
       map_add' := by intro y z; ext; simp [mul_add]
       map_smul' := by intro c y; ext; simp }
   map_add' := by intro a b; ext y; simp [map_add, add_mul]
   map_smul' := by intro c a; ext y; simp [map_smul]
 
-/-- The map `β : M₂ ⊗ ∧^k(M₁) → ∧^{k+1}(M₁)`,
-`m₂ ⊗ (y₁∧⋯∧y_k) ↦ g(m₂)∧y₁∧⋯∧y_k`. -/
+/-- The map `M₂ ⊗ ⋀ᵏ(M₁) → ⋀ᵏ⁺¹(M₁)`, `m₂ ⊗ y ↦ g m₂ ∧ y`. -/
 noncomputable def beta (k : ℕ) (g : M₂ →ₗ[R] M₁) :
     M₂ ⊗[R] (⋀[R]^k M₁) →ₗ[R] (⋀[R]^(k+1) M₁) :=
   TensorProduct.lift (betaBil k g)
@@ -368,20 +328,7 @@ open SymPow ExtPow
 
 /-! ### Exterior powers -/
 
-/-- `exteriorPower.map n f`, viewed in the exterior algebra via the coercion, agrees with the
-algebra map `ExteriorAlgebra.map f`. -/
-theorem ExtPow.map_coe
-    {R : Type*} [CommRing R] {M₁ N : Type*} [AddCommGroup M₁] [Module R M₁]
-    [AddCommGroup N] [Module R N] (f : M₁ →ₗ[R] N) (n : ℕ) (x : ⋀[R]^n M₁) :
-    ((exteriorPower.map n f x : ExteriorAlgebra R N))
-      = ExteriorAlgebra.map f (x : ExteriorAlgebra R M₁) :=
-  exteriorPower.coe_map f x
-
-/-! ### The degree map and the section map for exterior algebras
-
-The degree-tracking algebra map `degreeMap : ∧(M₁) → ∧(M₁)[X]`, sending `ι m ↦ C(ι m)·X`, and the
-section algebra map `sectionAlgHom : ∧(M) → ∧(M₁)/I`, where `I` is the *two-sided* ideal
-generated by `ι(range g)`. -/
+/-! ### The degree map and the section map for exterior algebras -/
 
 namespace ExtPow
 
@@ -447,12 +394,12 @@ theorem coeff_degreeMap_mem (a : ExteriorAlgebra R M) (i : ℕ) :
   | mem x hx =>
     obtain ⟨m, rfl⟩ := hx
     rw [degreeMap_ι, Polynomial.coeff_C_mul_X]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     rw [h, ExteriorAlgebra.exteriorPower, pow_one]
     exact LinearMap.mem_range_self _ m
   | algebraMap r =>
     rw [AlgHom.commutes, Polynomial.algebraMap_apply, Polynomial.coeff_C]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     rw [h, ExteriorAlgebra.exteriorPower, pow_zero, Submodule.mem_one]
     exact ⟨r, rfl⟩
   | add x y hx hy ihx ihy =>
@@ -475,14 +422,14 @@ variable {M M₁ M₂ : Type*} [AddCommGroup M] [Module R M]
 
 /-- The two-sided ideal of `∧(M₁)` generated by `ι(range g)`. -/
 noncomputable def rangeIdeal (g : M₂ →ₗ[R] M₁) : TwoSidedIdeal (ExteriorAlgebra R M₁) :=
-  TwoSidedIdeal.span (Set.range (fun a : M₂ => ExteriorAlgebra.ι R (g a)))
+  TwoSidedIdeal.span (Set.range (fun a : M₂ ↦ ExteriorAlgebra.ι R (g a)))
 
 /-- The quotient ring `∧(M₁) / rangeIdeal g`. -/
 abbrev RangeIdealQuot (g : M₂ →ₗ[R] M₁) : Type _ := (rangeIdeal g).ringCon.Quotient
 
 /-- The quotient algebra map. -/
 noncomputable def mkA (g : M₂ →ₗ[R] M₁) : ExteriorAlgebra R M₁ →ₐ[R] RangeIdealQuot g :=
-  { (rangeIdeal g).ringCon.mk' with commutes' := fun _ => rfl }
+  { (rangeIdeal g).ringCon.mk' with commutes' := fun _ ↦ rfl }
 
 /-- `mkA g` is the quotient map of the two-sided ideal `rangeIdeal g`. -/
 theorem mkA_apply (g : M₂ →ₗ[R] M₁) (x : ExteriorAlgebra R M₁) :
@@ -493,7 +440,7 @@ theorem ι_mem_rangeIdeal (g : M₂ →ₗ[R] M₁) {v : M₁} (hv : v ∈ Linea
     ExteriorAlgebra.ι R v ∈ rangeIdeal g := by
   obtain ⟨a, rfl⟩ := hv; exact TwoSidedIdeal.subset_span ⟨a, rfl⟩
 
-/-- An element dies in the quotient by `rangeIdeal g` exactly when it lies in `rangeIdeal g`. -/
+/-- An element dies in the quotient by `rangeIdeal g` if and only if it lies in `rangeIdeal g`. -/
 theorem mkA_eq_zero_iff (g : M₂ →ₗ[R] M₁) (x : ExteriorAlgebra R M₁) :
     mkA g x = 0 ↔ x ∈ rangeIdeal g := by
   rw [mkA_apply, TwoSidedIdeal.mem_iff]
@@ -561,7 +508,7 @@ theorem sectionAlgHom_comp (g : M₂ →ₗ[R] M₁) (f : M₁ →ₗ[R] M)
 theorem ker_extMap_le_rangeIdeal (g : M₂ →ₗ[R] M₁) (f : M₁ →ₗ[R] M)
     (hf : Function.Surjective f) (hexact : LinearMap.ker f ≤ LinearMap.range g)
     {z : ExteriorAlgebra R M₁} (hz : ExteriorAlgebra.map f z = 0) : z ∈ rangeIdeal g := by
-  have h := congrArg (fun φ => φ z) (sectionAlgHom_comp g f hf hexact)
+  have h := congrArg (fun φ ↦ φ z) (sectionAlgHom_comp g f hf hexact)
   simp only [AlgHom.comp_apply] at h
   rw [hz, map_zero] at h
   rw [← mkA_eq_zero_iff]
@@ -579,7 +526,7 @@ noncomputable abbrev rangeSubmodule (g : M₂ →ₗ[R] M₁) : Submodule R (Ext
 
 local notation "𝕀" => (LinearMap.range (ExteriorAlgebra.ι R (M := M₁)))
 
-/-- The image of `β` (pushed into the full algebra) equals `rangeSubmodule * ∧^k`. -/
+/-- The image of `beta k g` in the exterior algebra is `rangeSubmodule g * ⋀ᵏ`. -/
 theorem range_beta_map (k : ℕ) (g : M₂ →ₗ[R] M₁) :
     (LinearMap.range (beta k g)).map (⋀[R]^(k+1) M₁).subtype
       = rangeSubmodule g * ⋀[R]^k M₁ := by
@@ -637,6 +584,42 @@ theorem ext_mul_le_right (g : M₂ →ₗ[R] M₁) (e q : ℕ) :
     (rangeSubmodule g * 𝕀 ^ e) * 𝕀 ^ q ≤ rangeSubmodule g * 𝕀 ^ (e + q) := by
   rw [mul_assoc, ← pow_add]
 
+/-- If `z` has no degree-`0` part and its degree-`(d+1)` part lies in `rangeSubmodule * ∧^d`, then
+the same holds for `a * z`. -/
+private theorem degree_mul_left (g : M₂ →ₗ[R] M₁) (a : ExteriorAlgebra R M₁)
+    {z : ExteriorAlgebra R M₁} (hz : (degreeMap z).coeff 0 = 0 ∧
+      ∀ d : ℕ, (degreeMap z).coeff (d + 1) ∈ rangeSubmodule g * ⋀[R]^d M₁) :
+    (degreeMap (a * z)).coeff 0 = 0 ∧
+      ∀ d : ℕ, (degreeMap (a * z)).coeff (d + 1) ∈ rangeSubmodule g * ⋀[R]^d M₁ := by
+  rw [map_mul]
+  refine ⟨by rw [Polynomial.mul_coeff_zero, hz.1, mul_zero], fun d ↦ ?_⟩
+  rw [Polynomial.coeff_mul]
+  refine Submodule.sum_mem _ fun ⟨p, q⟩ hpq ↦ ?_
+  replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
+  rcases q with _ | e
+  · rw [hz.1, mul_zero]
+    exact Submodule.zero_mem _
+  · rw [← show p + e = d by lia]
+    exact ext_mul_le_left g p e (Submodule.mul_mem_mul (coeff_degreeMap_mem a p) (hz.2 e))
+
+/-- If `z` has no degree-`0` part and its degree-`(d+1)` part lies in `rangeSubmodule * ∧^d`, then
+the same holds for `z * b`. -/
+private theorem degree_mul_right (g : M₂ →ₗ[R] M₁) (b : ExteriorAlgebra R M₁)
+    {z : ExteriorAlgebra R M₁} (hz : (degreeMap z).coeff 0 = 0 ∧
+      ∀ d : ℕ, (degreeMap z).coeff (d + 1) ∈ rangeSubmodule g * ⋀[R]^d M₁) :
+    (degreeMap (z * b)).coeff 0 = 0 ∧
+      ∀ d : ℕ, (degreeMap (z * b)).coeff (d + 1) ∈ rangeSubmodule g * ⋀[R]^d M₁ := by
+  rw [map_mul]
+  refine ⟨by rw [Polynomial.mul_coeff_zero, hz.1, zero_mul], fun d ↦ ?_⟩
+  rw [Polynomial.coeff_mul]
+  refine Submodule.sum_mem _ fun ⟨p, q⟩ hpq ↦ ?_
+  replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
+  rcases p with _ | e
+  · rw [hz.1, zero_mul]
+    exact Submodule.zero_mem _
+  · rw [← show e + q = d by lia]
+    exact ext_mul_le_right g e q (Submodule.mul_mem_mul (hz.2 e) (coeff_degreeMap_mem b q))
+
 /-- The graded decomposition of (two-sided) ideal elements: an element of `I` has no degree-`0`
 part, and its degree-`(d+1)` part lies in `rangeSubmodule * ∧^d`. -/
 theorem rangeIdeal_degree (g : M₂ →ₗ[R] M₁) {z : ExteriorAlgebra R M₁} (hz : z ∈ rangeIdeal g) :
@@ -647,51 +630,23 @@ theorem rangeIdeal_degree (g : M₂ →ₗ[R] M₁) {z : ExteriorAlgebra R M₁}
   | mem x hx =>
     obtain ⟨a, rfl⟩ := hx
     rw [degreeMap_ι]
-    refine ⟨by simp, fun d => ?_⟩
+    refine ⟨by simp, fun d ↦ ?_⟩
     rw [Polynomial.coeff_C_mul_X]
-    refine ite_zero_mem _ fun h => ?_
+    refine ite_zero_mem _ fun h ↦ ?_
     obtain rfl := Nat.succ.inj h
     rw [ExteriorAlgebra.exteriorPower, pow_zero, Submodule.mul_one]
     exact LinearMap.mem_range_self (ExteriorAlgebra.ι R ∘ₗ g) a
   | zero => simp
   | add x y hx hy ihx ihy =>
-    refine ⟨?_, ?_⟩
-    · rw [map_add, Polynomial.coeff_add, ihx.left, ihy.left, add_zero]
-    · intro d
-      rw [map_add degreeMap, Polynomial.coeff_add]
-      exact Submodule.add_mem _ (ihx.right d) (ihy.right d)
+    refine ⟨by rw [map_add, Polynomial.coeff_add, ihx.1, ihy.1, add_zero], fun d ↦ ?_⟩
+    rw [map_add degreeMap, Polynomial.coeff_add]
+    exact Submodule.add_mem _ (ihx.2 d) (ihy.2 d)
   | neg x hx ih =>
-    refine ⟨?_, ?_⟩
-    · rw [map_neg, Polynomial.coeff_neg, ih.left, neg_zero]
-    · intro d
-      rw [map_neg degreeMap, Polynomial.coeff_neg]
-      exact Submodule.neg_mem _ (ih.right d)
-  | left_absorb a x hx ih =>
-    rw [map_mul]
-    refine ⟨?_, ?_⟩
-    · rw [Polynomial.mul_coeff_zero, ih.left, mul_zero]
-    · intro d
-      rw [Polynomial.coeff_mul]
-      apply Submodule.sum_mem
-      rintro ⟨p, q⟩ hpq
-      replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
-      rcases q with _ | e
-      · rw [ih.left, mul_zero]; exact Submodule.zero_mem _
-      · rw [← show p + e = d by omega]
-        exact ext_mul_le_left g p e (Submodule.mul_mem_mul (coeff_degreeMap_mem a p) (ih.right e))
-  | right_absorb b x hx ih =>
-    rw [map_mul]
-    refine ⟨?_, ?_⟩
-    · rw [Polynomial.mul_coeff_zero, ih.left, zero_mul]
-    · intro d
-      rw [Polynomial.coeff_mul]
-      apply Submodule.sum_mem
-      rintro ⟨p, q⟩ hpq
-      replace hpq := Finset.HasAntidiagonal.mem_antidiagonal.mp hpq
-      rcases p with _ | e
-      · rw [ih.left, zero_mul]; exact Submodule.zero_mem _
-      · rw [← show e + q = d by omega]
-        exact ext_mul_le_right g e q (Submodule.mul_mem_mul (ih.right e) (coeff_degreeMap_mem b q))
+    refine ⟨by rw [map_neg, Polynomial.coeff_neg, ih.1, neg_zero], fun d ↦ ?_⟩
+    rw [map_neg degreeMap, Polynomial.coeff_neg]
+    exact Submodule.neg_mem _ (ih.2 d)
+  | left_absorb a x hx ih => exact degree_mul_left g a ih
+  | right_absorb b x hx ih => exact degree_mul_right g b ih
 
 end Degree
 
@@ -699,7 +654,7 @@ end ExtPow
 
 /-! ### Exactness for exterior powers -/
 
-/-- If `range g ≤ ker f`, then `im(β) ⊆ ker(∧^{k+1}(f))`. -/
+/-- If `range g ≤ ker f`, then `range (beta k g) ≤ ker (⋀ᵏ⁺¹ f)`. -/
 theorem exterior_im_beta_le_ker
     {R : Type*} [CommRing R]
     {M M₁ M₂ : Type*}
@@ -720,7 +675,7 @@ theorem exterior_im_beta_le_ker
   | add a b ha hb =>
     rw [map_add, map_add, ha, hb, add_zero]
 
-/-- If `f` is surjective and `ker f ≤ range g`, then `ker(∧^{k+1}(f)) ⊆ im(β)`. -/
+/-- If `f` is surjective and `ker f ≤ range g`, then `ker (⋀ᵏ⁺¹ f) ≤ range (beta k g)`. -/
 theorem exterior_ker_le_im_beta
     {R : Type*} [CommRing R]
     {M M₁ M₂ : Type*}
@@ -733,7 +688,7 @@ theorem exterior_ker_le_im_beta
   rintro ⟨z, hz⟩ hker
   have hz0 : ExteriorAlgebra.map f z = 0 := by
     have h2 := Subtype.ext_iff.mp (LinearMap.mem_ker.mp hker)
-    rw [ExtPow.map_coe] at h2
+    rw [exteriorPower.coe_map] at h2
     simpa using h2
   have hzI : z ∈ ExtPow.rangeIdeal g := ExtPow.ker_extMap_le_rangeIdeal g f hf hexact hz0
   have hcoeff : (ExtPow.degreeMap z).coeff (k+1) ∈ ExtPow.rangeSubmodule g * ⋀[R]^k M₁ :=
@@ -745,13 +700,8 @@ theorem exterior_ker_le_im_beta
   obtain ⟨_, ⟨t, rfl⟩, hvz⟩ := hcoeff
   exact ⟨t, Subtype.ext hvz⟩
 
-/-- For an exact sequence
-`M₂ --g--> M₁ --f--> M → 0` (`f` surjective, `im(g) = ker(f)`) and `n = k+1 ≥ 1`,
-the sequence
-`M₂ ⊗ ∧^k(M₁) --β--> ∧^{k+1}(M₁) --∧^{k+1}(f)--> ∧^{k+1}(M) → 0`
-is exact:
-`∧^{k+1}(f)` is surjective, and `im(β) = ker(∧^{k+1}(f))`. -/
-@[sga "6 V 2.2.1" "special case"]
+/-- For an exact sequence `M₂ → M₁ → M → 0` the sequence `M₂ ⊗ ⋀ᵏ(M₁) → ⋀ᵏ⁺¹(M₁) → ⋀ᵏ⁺¹(M) → 0` is
+exact. See also [SGA, 6 V 2.2.1]. -/
 theorem exterior_power_presentation
     {R : Type*} [CommRing R]
     {M M₁ M₂ : Type*}
@@ -764,5 +714,3 @@ theorem exterior_power_presentation
       LinearMap.range (beta k g) = LinearMap.ker (exteriorPower.map (k+1) f) :=
   ⟨exteriorPower.map_surjective hf, le_antisymm (exterior_im_beta_le_ker g f hexact.le k)
     (exterior_ker_le_im_beta g f hf hexact.ge k)⟩
-
-end

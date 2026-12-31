@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FiniteLocallyFree/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -22,42 +23,20 @@ public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Finite local freeness on the spectrum of a ring, and its one-sided consequences
-
-On the spectrum of a ring, finite local freeness of a morphism of schemes is finite local
-freeness of the module of global sections of the source over that of the target, and so is
-finiteness together with flatness and local finite presentation.
-
-For an arbitrary morphism, finite local freeness is
-`DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation`; this
-module derives finiteness, flatness, local finite presentation and universal openness from it.
+# Finite locally free morphisms
 
 ## Main results
 
-* `DCAG.Morphisms.specMap_finiteLocallyFree_iff_module` and
-  `DCAG.Morphisms.specMap_finiteLocallyFree_iff`: for a morphism of spectra, finite local
-  freeness is finite local freeness of the module, and is finiteness, flatness and local finite
-  presentation.
-* `DCAG.Morphisms.IsFiniteLocallyFree.isFinite`,
-  `DCAG.Morphisms.IsFiniteLocallyFree.flat` and
-  `DCAG.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation`: a finite locally free
-  morphism is finite, flat and locally of finite presentation.
-* `DCAG.Morphisms.IsFiniteLocallyFree.universallyOpen` and
-  `DCAG.Morphisms.IsFiniteLocallyFree.isOpenMap`: a finite locally free morphism is
-  universally open, and in particular open on underlying spaces.
-
-## Implementation notes
-
-On spectra the statement reduces to `Module.isFiniteLocallyFree_iff` (a module is finite
-locally free exactly when it is finitely presented and flat) through
-`DCAG.Morphisms.specMapPushforwardIso`, which identifies the direct image of the structure
-sheaf along `Spec φ` with the sheaf associated to `S` viewed as an `R`-module, and
-`tilde_isFiniteLocallyFree_iff`.
+* `DCAG.Morphisms.specMap_finiteLocallyFree_iff_module`: a morphism `Spec S ⟶ Spec R` is finite
+  locally free if and only if `S` is a finite locally free `R`-module.
+* `DCAG.Morphisms.IsFiniteLocallyFree.isFinite`, `DCAG.Morphisms.IsFiniteLocallyFree.flat`,
+  `DCAG.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation`: a finite locally free morphism
+  is finite, flat and locally of finite presentation.
+* `DCAG.Morphisms.IsFiniteLocallyFree.universallyOpen`: it is universally open.
 
 ## References
 
 * [Stacks Project, Tag 02KB](https://stacks.math.columbia.edu/tag/02KB)
-* [Stacks Project, Tag 05JM](https://stacks.math.columbia.edu/tag/05JM)
 -/
 
 @[expose] public noncomputable section
@@ -69,43 +48,25 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- The direct image of the structure sheaf along `Spec φ` is the sheaf associated to `S`,
-viewed as an `R`-module by restriction of scalars along `φ`. -/
+/-- The direct image of the structure sheaf under `Spec S ⟶ Spec R` is the quasi-coherent module of
+the `R`-module `S`. -/
 def specMapPushforwardIso (R S : CommRingCat.{u}) (φ : R ⟶ S) :
     pushforwardStructureSheaf (Spec.map φ) ≅
       tilde ((ModuleCat.restrictScalars φ.hom).obj (ModuleCat.of S S)) :=
   (Scheme.Modules.pushforward (Spec.map φ)).mapIso (tildeSelf (R := S)).symm ≪≫
     (pushforwardTildeIso R S φ).app (ModuleCat.of S S)
 
-/-- On spectra, finite local freeness of the morphism is finite local freeness of the module of
-global sections of the source over that of the target. -/
+/-- A morphism `Spec S ⟶ Spec R` is finite locally free if and only if `S` is a finite locally free
+`R`-module. -/
 theorem specMap_finiteLocallyFree_iff_module (R S : CommRingCat.{u}) (φ : R ⟶ S) :
     IsFiniteLocallyFree (Spec.map φ) ↔
       Module.IsFiniteLocallyFree R
         ((ModuleCat.restrictScalars φ.hom).obj (ModuleCat.of S S)) := by
   rw [isFiniteLocallyFree_iff_pointwise]
   simp only [and_iff_right (show IsAffineHom (Spec.map φ) by infer_instance)]
-  rw [← tilde_isFiniteLocallyFree_iff]
-  exact ⟨fun h ↦ DCAG.Modules.isFiniteLocallyFree_of_iso (specMapPushforwardIso R S φ) h,
-    fun h ↦ DCAG.Modules.isFiniteLocallyFree_of_iso (specMapPushforwardIso R S φ).symm h⟩
-
-/-- On spectra, finite local freeness is finiteness, flatness and local finite presentation. -/
-theorem specMap_finiteLocallyFree_iff (R S : CommRingCat.{u}) (φ : R ⟶ S) :
-    IsFiniteLocallyFree (Spec.map φ) ↔
-      IsFinite (Spec.map φ) ∧ Flat (Spec.map φ) ∧
-        LocallyOfFinitePresentation (Spec.map φ) := by
-  rw [specMap_finiteLocallyFree_iff_module, IsFinite.SpecMap_iff,
-    AlgebraicGeometry.Flat.SpecMap_iff, LocallyOfFinitePresentation.SpecMap_iff]
-  algebraize [φ.hom]
-  change Module.IsFiniteLocallyFree R S ↔
-    Module.Finite R S ∧ Module.Flat R S ∧ Algebra.FinitePresentation R S
-  rw [Module.isFiniteLocallyFree_iff]
-  constructor
-  · rintro ⟨hfp, hflat⟩
-    exact ⟨inferInstance, hflat,
-      (Module.FinitePresentation.iff_finitePresentation_of_finite R S).mp hfp⟩
-  · rintro ⟨_, hflat, _⟩
-    exact ⟨Module.FinitePresentation.of_finite_of_finitePresentation R S, hflat⟩
+  rw [← AlgebraicGeometry.isFiniteLocallyFree_tilde_iff]
+  exact ⟨fun h ↦ .of_iso (specMapPushforwardIso R S φ) h,
+    fun h ↦ .of_iso (specMapPushforwardIso R S φ).symm h⟩
 
 /-- A finite locally free morphism is finite. -/
 theorem IsFiniteLocallyFree.isFinite {X S : Scheme.{u}} (f : X ⟶ S)
@@ -130,7 +91,7 @@ theorem IsFiniteLocallyFree.universallyOpen {X S : Scheme.{u}} (f : X ⟶ S)
   have := IsFiniteLocallyFree.locallyOfFinitePresentation f
   infer_instance
 
-/-- A finite locally free morphism is an open map on underlying topological spaces. -/
+/-- A finite locally free morphism is open. -/
 theorem IsFiniteLocallyFree.isOpenMap {X S : Scheme.{u}} (f : X ⟶ S)
     [IsFiniteLocallyFree f] : IsOpenMap f.base := by
   have := IsFiniteLocallyFree.universallyOpen f

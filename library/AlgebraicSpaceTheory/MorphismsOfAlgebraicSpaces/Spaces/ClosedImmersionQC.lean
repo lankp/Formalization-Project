@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionQC.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,22 +11,15 @@ public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 /-!
 # Closed immersions of algebraic spaces are quasi-compact
 
-A closed immersion of algebraic spaces over a scheme `S` is a quasi-compact morphism: every
-base change of it along a morphism from a quasi-compact algebraic space has quasi-compact
-source.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.isMultiplicative_presheaf_etale`: étaleness after every
-  representable base change contains the identities and is stable under composition.
-* `AlgebraicGeometry.Space.presheaf_etale_of_isEtale` and
-  `AlgebraicGeometry.Space.isEtale_of_presheaf_etale` identify
-  `AlgebraicGeometry.Space.IsEtale` with étaleness after every representable base change; the
-  first needs the source of the morphism to be representable, the second does not.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_isClosedImmersion'`: a closed immersion of
-  presheaves on the big fppf category over `S` is quasi-compact.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_isClosedImmersion`: a closed immersion of
-  algebraic spaces is quasi-compact.
+* `AlgebraicGeometry.Space.isMultiplicative_presheaf_etale`: the morphisms whose represented base
+  changes are étale contain the identities and are stable under composition.
+* `AlgebraicGeometry.Space.presheaf_etale_of_isEtale`,
+  `AlgebraicGeometry.Space.isEtale_of_presheaf_etale`: they are the étale morphisms. The first
+  assumes that the source is representable.
+* `AlgebraicGeometry.Space.isQuasiCompact_of_isClosedImmersion`: a closed immersion is
+  quasi-compact.
 
 ## References
 
@@ -43,8 +36,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Étaleness of scheme morphisms, tested after every representable base change, contains the
-identities and is stable under composition. -/
+/-- The morphisms of presheaves whose represented base changes are étale contain the identities and
+are stable under composition. -/
 theorem isMultiplicative_presheaf_etale :
     MorphismProperty.IsMultiplicative
       ((MorphismProperty.inverseImage
@@ -56,8 +49,7 @@ theorem isMultiplicative_presheaf_etale :
     { id_mem _ := E.id_mem _, comp_mem _ _ := E.comp_mem _ _ }
   exact ⟨⟩
 
-/-- A morphism out of a representable presheaf which is étale in the sense of
-`AlgebraicGeometry.Space.IsEtale` is étale after every representable base change. -/
+/-- The represented base changes of an étale morphism with representable source are étale. -/
 theorem presheaf_etale_of_isEtale {U : BigFppfOver B S hS}
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {a : yoneda.obj U ⟶ Z} (ha : IsEtale B S hS a) :
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -65,8 +57,7 @@ theorem presheaf_etale_of_isEtale {U : BigFppfOver B S hS}
   have := isMultiplicative_presheaf_etale B S hS
   simpa only [Category.id_comp] using ha U (𝟙 (yoneda.obj U)) (MorphismProperty.id_mem _ _)
 
-/-- A morphism of presheaves which is étale after every representable base change is étale in
-the sense of `AlgebraicGeometry.Space.IsEtale`. -/
+/-- A morphism of presheaves whose represented base changes are étale is étale. -/
 theorem isEtale_of_presheaf_etale {W X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {b : W ⟶ X}
     (hb : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -75,7 +66,7 @@ theorem isEtale_of_presheaf_etale {W X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
   have := isMultiplicative_presheaf_etale B S hS
   exact fun _ φ hφ ↦ MorphismProperty.comp_mem _ φ b hφ hb
 
-/-- A closed immersion of presheaves on the big fppf category over `S` is quasi-compact. -/
+/-- A closed immersion of presheaves on the big fppf site of `S` is quasi-compact. -/
 theorem isQuasiCompact_of_isClosedImmersion' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : F ⟶ G} (hf : IsClosedImmersion B S hS f) :
     IsQuasiCompact B S hS f := by

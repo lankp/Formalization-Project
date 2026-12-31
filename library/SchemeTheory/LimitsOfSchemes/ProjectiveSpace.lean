@@ -2,34 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/ProjectiveSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Projective space over a scheme
 
-Projective `n`-space over the integers is `Proj` of the polynomial ring in `n + 1` variables
-graded by total degree. Projective `n`-space over an arbitrary base scheme `S` is its base
-change along `S ⟶ Spec ℤ`, where `Spec ℤ` is realised as the terminal scheme.
-
-The main result is that `ℙⁿ_S ⟶ S` is proper.
+Projective `n`-space over the integers is `Proj` of the polynomial ring in `n + 1` variables graded
+by total degree. Projective `n`-space over an arbitrary base scheme `S` is its base change along
+`S ⟶ Spec ℤ`, where `Spec ℤ` is realised as the terminal scheme.
 
 ## Main definitions
 
-* `AlgebraicGeometry.ProjectiveSpaceZ` is the integral model of projective `n`-space, placed
-  in the universe of the base scheme.
+* `AlgebraicGeometry.ProjectiveSpaceZ` is the integral model of projective `n`-space, placed in the
+  universe of the base scheme.
 * `AlgebraicGeometry.ProjectiveSpace` is projective `n`-space over a base scheme.
-* `AlgebraicGeometry.ProjectiveSpace.toProjectiveSpaceZ` is the projection to the integral
-  model.
-* `AlgebraicGeometry.ProjectiveSpace.gradeZeroEquiv` identifies the coefficient ring of a
-  polynomial ring with the degree-zero part of its total-degree grading.
+* `AlgebraicGeometry.ProjectiveSpace.toProjectiveSpaceZ` is the projection to the integral model.
+* `AlgebraicGeometry.ProjectiveSpace.gradeZeroEquiv` identifies the coefficient ring of a polynomial
+  ring with the degree-zero part of its total-degree grading.
 * `AlgebraicGeometry.ProjectiveSpace.baseChangeIso` identifies `ℙⁿ_T ×_T S` with `ℙⁿ_S`.
 
 ## Main results
@@ -37,22 +31,6 @@ The main result is that `ℙⁿ_S ⟶ S` is proper.
 * `AlgebraicGeometry.ProjectiveSpace.isProper_terminal_from` states that the integral model of
   projective space is proper over the terminal scheme.
 * `AlgebraicGeometry.ProjectiveSpace.instIsProperOver` states that `ℙⁿ_S ⟶ S` is proper.
-
-## Implementation notes
-
-`ProjectiveSpace n S` is by construction the pullback of `terminal.from S` along
-`terminal.from (ProjectiveSpaceZ n)`, which is the same shape as Mathlib's
-`AlgebraicGeometry.AffineSpace`. Variables are indexed by `Fin (n + 1)`, so that
-`ProjectiveSpace n S` is projective space of dimension `n`.
-
-The total-degree grading `MvPolynomial.gradedAlgebra` is not a global instance in Mathlib, so
-it is installed here as a `local instance`; the definitions below therefore do not export it to
-importing files, and `ProjectiveSpaceZ n` is definitionally the corresponding `Proj`.
-
-## References
-
-* [Stacks Project, Tag 01NF](https://stacks.math.columbia.edu/tag/01NF)
-* [Stacks Project, Tag 01WC](https://stacks.math.columbia.edu/tag/01WC)
 -/
 
 @[expose] public section
@@ -67,8 +45,8 @@ universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- The integral model of projective `n`-space, in the universe of the base scheme: `Proj` of
-the polynomial ring in `n + 1` variables over `ULift ℤ`, graded by total degree. -/
+/-- The integral model of projective `n`-space, in the universe of the base scheme: `Proj` of the
+polynomial ring in `n + 1` variables over `ULift ℤ`, graded by total degree. -/
 def ProjectiveSpaceZ (n : ℕ) : Scheme.{u} :=
   Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))
 
@@ -98,7 +76,7 @@ instance [Finite σ] :
   Algebra.FiniteType.of_restrictScalars_finiteType R _ _
 
 /-- The coefficient ring of a polynomial ring is the degree-zero part of its total-degree
-grading: a polynomial is homogeneous of degree zero exactly when it is a constant. -/
+grading. -/
 def gradeZeroEquiv : R ≃+* (MvPolynomial.homogeneousSubmodule σ R 0) :=
   RingEquiv.ofBijective (algebraMap R (MvPolynomial.homogeneousSubmodule σ R 0)) <| by
     refine ⟨fun a b hab ↦ MvPolynomial.C_injective σ R ?_, ?_⟩
@@ -125,15 +103,13 @@ lemma over_hom : (ProjectiveSpace n S ↘ S) =
 def toProjectiveSpaceZ : ProjectiveSpace n S ⟶ ProjectiveSpaceZ.{u} n :=
   pullback.snd _ _
 
-/-- `Spec` of the degree-zero part of `ULift ℤ[X₀, …, Xₙ]` is a terminal scheme, because that
-degree-zero part is `ULift ℤ`. -/
+/-- `Spec` of the degree-zero part of `ULift ℤ[X₀, …, Xₙ]` is a terminal scheme. -/
 def specGradeZeroIsTerminal :
     IsTerminal (Spec (.of (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ) 0))) :=
   specULiftZIsTerminal.ofIso
     (asIso (Spec.map (gradeZeroEquiv (Fin (n + 1)) (ULift.{u} ℤ)).toCommRingCatIso.hom)).symm
 
-/-- **Projective space is proper over the integers.** The integral model of projective
-`n`-space is proper over the terminal scheme. -/
+/-- The integral model of projective `n`-space is proper over the terminal scheme. -/
 theorem isProper_terminal_from : IsProper (terminal.from (ProjectiveSpaceZ.{u} n)) := by
   change IsProper (terminal.from
     (Proj (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))))
@@ -142,8 +118,7 @@ theorem isProper_terminal_from : IsProper (terminal.from (ProjectiveSpaceZ.{u} n
     MorphismProperty.cancel_right_of_respectsIso (P := @IsProper)]
   infer_instance
 
-/-- **Projective space is proper over its base.** The structure morphism `ℙⁿ_S ⟶ S` is proper,
-being the base change of `ℙⁿ_ℤ ⟶ Spec ℤ`. -/
+/-- The structure morphism `ℙⁿ_S ⟶ S` is proper. -/
 instance instIsProperOver : IsProper (ProjectiveSpace n S ↘ S) := by
   rw [over_hom]
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @IsProper)
@@ -163,8 +138,8 @@ def baseChangeIso {S T : Scheme.{u}} (g : S ⟶ T) :
         (terminal.from T) (terminal.from (ProjectiveSpaceZ.{u} n)) g).trans
       (pullback.congrHom (terminal.comp_from g) rfl))
 
-/-- The identification `ℙⁿ_T ×_T S ≅ ℙⁿ_S` is compatible with the two structure morphisms
-down to `S`. -/
+/-- The identification `ℙⁿ_T ×_T S ≅ ℙⁿ_S` is compatible with the two structure morphisms down to
+`S`. -/
 theorem baseChangeIso_hom_over {S T : Scheme.{u}} (g : S ⟶ T) :
     (baseChangeIso n g).hom ≫ (ProjectiveSpace n S ↘ S) =
       pullback.snd (ProjectiveSpace n T ↘ T) g := by
@@ -183,7 +158,5 @@ theorem baseChangeIso_hom_over {S T : Scheme.{u}} (g : S ⟶ T) :
 end ProjectiveSpace
 
 end AlgebraicGeometry
-
-end
 
 end

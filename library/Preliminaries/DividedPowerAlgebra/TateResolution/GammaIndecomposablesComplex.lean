@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DividedPowerAlgebra.TateResolution.DegreeZero
+public import Preliminaries.DividedPowerAlgebra.TateResolution.StageDecomposition
 public import Preliminaries.CommutativeAlgebra.DirectSum.GradedSubmodule
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaIndecomposables
 public import Preliminaries.Tags.Attribute

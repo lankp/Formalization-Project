@@ -2,24 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/CommShiftCompOfEqData.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Shift.CommShift
 
 /-!
-# Composing shift-compatible transformations across two equal commutation data
-
-`CategoryTheory.NatTrans.CommShift τ M` receives the `CategoryTheory.Functor.CommShift`
-structures of the source and target of `τ` as instance arguments.  At a junction of a chain of
-transformations the datum delivered by the left-hand factor and the datum demanded by the
-right-hand one can be the same structure spelled two ways; the lemma here composes across such a
-junction, the equality being discharged once.
-
-## Main results
-
-* `CategoryTheory.NatTrans.commShift_comp_of_eq_data`.
+# Composing transformations that commute with the shift
 -/
 
 @[expose] public section
@@ -28,11 +18,8 @@ namespace CategoryTheory
 
 namespace NatTrans
 
-/-- **Two shift-compatible transformations compose even when the middle functor is presented with
-two different, but equal, commutation data.**  At a junction of a chain, the datum delivered by
-the left-hand factor and the datum demanded by the right-hand one are the same structure spelled
-two ways, and the equality is discharged once here by `rfl` rather than being asked of instance
-search. -/
+/-- Two transformations that commute with the shift compose to one, also when the commutation
+isomorphisms of the middle functor are given in two equal forms. -/
 theorem commShift_comp_of_eq_data {C D : Type*} [Category* C] [Category* D]
     {M : Type*} [AddMonoid M] [HasShift C M] [HasShift D M] {F₁ F₂ F₃ : C ⥤ D}
     {dF₁ : F₁.CommShift M} {d d' : F₂.CommShift M} {dF₃ : F₃.CommShift M}

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometric/BaseChangeTower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
@@ -10,34 +11,22 @@ public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.Topology.Irreducible
 
 /-!
-# Base change along a tower, and transport of irreducible components
+# Base change in two steps
 
-Base changing a morphism `f : X ⟶ S` along a composite `K ⟶ E ⟶ S` can be done in two steps,
-and the resulting comparison isomorphism `X ×_S K ≅ (X ×_S E) ×_E K` is characterized by its
-two projections. This file records that comparison together with the elementary transport of
-points and of irreducible components along an arbitrary isomorphism of schemes.
+For a morphism `X ⟶ S` and a composite `K ⟶ E ⟶ S`, the fibre products `(X ×_S E) ×_E K` and
+`X ×_S K` are isomorphic, compatibly with the projections to `X` and to `K`.  An isomorphism of
+schemes carries irreducible components to irreducible components.
 
 ## Main definitions
 
-* `AlgebraicGeometry.baseChangeTowerIsoTo` is the two-step base change comparison, stated for a
-  morphism presented as a composite.
+* `AlgebraicGeometry.baseChangeTowerIsoTo`: the isomorphism `(X ×_S E) ×_E K ≅ X ×_S K`.
 
 ## Main results
 
-* `AlgebraicGeometry.baseChangeTowerIsoTo_hom_fst` and
-  `AlgebraicGeometry.baseChangeTowerIsoTo_hom_snd` compute the comparison on both projections.
-* `AlgebraicGeometry.image_mem_irreducibleComponents_of_iso` and
-  `AlgebraicGeometry.preimage_mem_irreducibleComponents_of_iso` transport irreducible
-  components along an isomorphism of schemes.
-
-## Implementation notes
-
-The underlying isomorphism is Mathlib's `pullbackLeftPullbackSndIso`; the only thing added here
-is the transport along a chosen factorization of the structure morphism, which is what lets the
-comparison be used when the composite is only propositionally equal to the given morphism.
-
-The transport statements are phrased with `Scheme.Hom.base` rather than with the homeomorphism
-`Scheme.homeoOfIso`, so that they rewrite against goals written in terms of morphisms.
+* `AlgebraicGeometry.baseChangeTowerIsoTo_hom_fst`
+* `AlgebraicGeometry.baseChangeTowerIsoTo_hom_snd`
+* `AlgebraicGeometry.image_mem_irreducibleComponents_of_iso`
+* `AlgebraicGeometry.preimage_mem_irreducibleComponents_of_iso`
 -/
 
 @[expose] public section
@@ -53,19 +42,24 @@ section Iso
 variable {X Y : Scheme.{u}}
 
 /-- An isomorphism of schemes is surjective on points. -/
-public theorem surjective_hom_base_of_iso (e : X ≅ Y) : Function.Surjective e.hom.base :=
-  (Scheme.homeoOfIso e).surjective
+theorem surjective_hom_base_of_iso (e : X ≅ Y) : Function.Surjective e.hom.base :=
+  e.hom.homeomorph.surjective
 
 /-- An isomorphism of schemes carries irreducible components to irreducible components. -/
-public theorem image_mem_irreducibleComponents_of_iso (e : X ≅ Y) {Z : Set X}
-    (hZ : Z ∈ irreducibleComponents X) : e.hom.base '' Z ∈ irreducibleComponents Y := by
-  have h : (Scheme.homeoOfIso e) '' Z ∈ irreducibleComponents Y :=
-    image_mem_irreducibleComponents_of_isPreirreducible_fiber _
-      (Scheme.homeoOfIso e).continuous (Scheme.homeoOfIso e).isOpenMap
-      (fun _ => (Set.subsingleton_singleton.preimage
-        (Scheme.homeoOfIso e).injective).isPreirreducible)
-      (Scheme.homeoOfIso e).surjective hZ
-  exact h
+theorem image_mem_irreducibleComponents_of_iso (e : X ≅ Y) {Z : Set X}
+    (hZ : Z ∈ irreducibleComponents X) : e.hom.base '' Z ∈ irreducibleComponents Y :=
+  image_mem_irreducibleComponents_of_isPreirreducible_fiber e.hom e.hom.continuous
+    e.hom.homeomorph.isOpenMap
+    (fun _ ↦ (Set.subsingleton_singleton.preimage e.hom.homeomorph.injective).isPreirreducible)
+    (surjective_hom_base_of_iso e) hZ
+
+/-- The inverse image of an irreducible component under an isomorphism of schemes is an irreducible
+component. -/
+theorem preimage_mem_irreducibleComponents_of_iso (e : X ≅ Y) {Z : Set Y}
+    (hZ : Z ∈ irreducibleComponents Y) : e.hom.base ⁻¹' Z ∈ irreducibleComponents X := by
+  obtain ⟨y, hy⟩ := hZ.1.nonempty
+  exact preimage_mem_irreducibleComponents hZ e.hom.isOpenEmbedding
+    ⟨y, hy, e.hom.homeomorph.surjective y⟩
 
 end Iso
 
@@ -73,22 +67,22 @@ section Tower
 
 variable {X S E K : Scheme.{u}}
 
-/-- Base change along a morphism presented as a composite, performed in two steps. -/
-public noncomputable def baseChangeTowerIsoTo (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
+/-- The isomorphism `(X ×_S E) ×_E K ≅ X ×_S K` for a composite `K ⟶ E ⟶ S`. -/
+noncomputable def baseChangeTowerIsoTo (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
     (g' : K ⟶ S) (hcomp : g' = h ≫ g) :
     pullback (pullback.snd f g) h ≅ pullback f g' :=
   (pullbackLeftPullbackSndIso f g h).trans (pullback.congrHom rfl hcomp).symm
 
-/-- The two-step base change comparison over the projection to `X`. -/
-public theorem baseChangeTowerIsoTo_hom_fst (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
+/-- The isomorphism `(X ×_S E) ×_E K ≅ X ×_S K` is compatible with the projections to `X`. -/
+theorem baseChangeTowerIsoTo_hom_fst (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
     (g' : K ⟶ S) (hcomp : g' = h ≫ g) :
     (baseChangeTowerIsoTo f g h g' hcomp).hom ≫ pullback.fst f g' =
       pullback.fst (pullback.snd f g) h ≫ pullback.fst f g := by
   subst hcomp
   simp [baseChangeTowerIsoTo]
 
-/-- The two-step base change comparison over the projection to `K`. -/
-public theorem baseChangeTowerIsoTo_hom_snd (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
+/-- The isomorphism `(X ×_S E) ×_E K ≅ X ×_S K` is compatible with the projections to `K`. -/
+theorem baseChangeTowerIsoTo_hom_snd (f : X ⟶ S) (g : E ⟶ S) (h : K ⟶ E)
     (g' : K ⟶ S) (hcomp : g' = h ≫ g) :
     (baseChangeTowerIsoTo f g h g' hcomp).hom ≫ pullback.snd f g' =
       pullback.snd (pullback.snd f g) h := by

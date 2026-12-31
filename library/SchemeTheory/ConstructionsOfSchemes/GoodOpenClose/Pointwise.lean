@@ -2,12 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GoodOpenClose/Pointwise.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjShared.InvertibleLocus
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import SchemeTheory.ConstructionsOfSchemes.ProjShared.InvertibleLocus
 
 /-!
 # A unit value of a product of twisted sections puts the point in the ratio locus
@@ -23,14 +25,16 @@ the product of the value at `x` of a section of `𝒪(d)` with the value at `x` 
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.GoodOpenClose.exists_localization_mk_of_mem`: the local fraction of
-  a section of an associated module sheaf at a point of its domain, with the numerator read in
-  the integer-extended grading.
-* `DCAG.AlgebraicGeometry.GoodOpenClose.mem_ratioLocus_of_isUnit_mul`: one product with a unit
-  value puts `x` in the ratio locus.
+* `DCAG.AlgebraicGeometry.GoodOpenClose.exists_localization_mk_of_mem`: At a point of its domain, a
+  section of the sheaf associated to the twist by `a` of the regular module is a fraction with a
+  numerator homogeneous of degree `n + a` and a denominator homogeneous of degree `n` that does not
+  vanish at the point.
+* `DCAG.AlgebraicGeometry.GoodOpenClose.mem_ratioLocus_of_isUnit_mul`: If the value at `x` of a
+  section of `𝒪(d)` times the value at `x` of a section of `𝒪(b)` is a unit of the local ring at
+  `x`, then `x` lies in the ratio locus for `d`.
 * `DCAG.AlgebraicGeometry.GoodOpenClose.mem_ratioLocus_of_isUnit_sum` and
-  `DCAG.AlgebraicGeometry.GoodOpenClose.mem_ratioLocus_of_sum_eq_one`: a finite sum of such
-  products with a unit value, or with value `1`, puts `x` in the ratio locus.
+  `DCAG.AlgebraicGeometry.GoodOpenClose.mem_ratioLocus_of_sum_eq_one`: a finite sum of such products
+  with a unit value, or with value `1`, puts `x` in the ratio locus.
 
 ## References
 
@@ -60,9 +64,9 @@ local instance instIsPrime (x : ProjectiveSpectrum.top 𝒮) :
     x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
 
-/-- The local fraction of a section of the sheaf associated to a twist of the regular module, at
-a point of its domain: numerator homogeneous of integer degree `n + a`, denominator homogeneous
-of degree `n` and not vanishing at the point. -/
+/-- At a point of its domain, a section of the sheaf associated to the twist by `a` of the regular
+module is a fraction with a numerator homogeneous of degree `n + a` and a denominator homogeneous of
+degree `n` that does not vanish at the point. -/
 theorem exists_localization_mk_of_mem {a : ℤ} {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (ς : moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
     {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ W) :
@@ -86,9 +90,8 @@ theorem notMem_of_isUnit_mk {x : ProjectiveSpectrum.top 𝒮} (f : S)
   exact (IsLocalization.AtPrime.isUnit_to_map_iff
     (Localization.AtPrime x.asHomogeneousIdeal.toIdeal) x.asHomogeneousIdeal.toIdeal f).mp hmap
 
-/-- **One product with a unit value suffices.** If the value at `x` of a section of `𝒪(d)` times
-the value at `x` of a section of `𝒪(b)` is a unit of the local ring at `x`, then `x` lies in the
-ratio locus for `d`. Nothing is assumed about `b`. -/
+/-- If the value at `x` of a section of `𝒪(d)` times the value at `x` of a section of `𝒪(b)` is a
+unit of the local ring at `x`, then `x` lies in the ratio locus for `d`. -/
 theorem mem_ratioLocus_of_isUnit_mul {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
     {W : Opens (ProjectiveSpectrum.top 𝒮)} {x : ProjectiveSpectrum.top 𝒮} (hx : x ∈ W)
     (ς : moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
@@ -104,7 +107,7 @@ theorem mem_ratioLocus_of_isUnit_mul {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
   have hprod : IsUnit (Localization.mk (f * f') (g * g') :
       Localization.AtPrime x.asHomogeneousIdeal.toIdeal) := hpair
   have hffx : f * f' ∉ x.asHomogeneousIdeal := notMem_of_isUnit_mk 𝒮 _ _ hprod
-  have hfx : f ∉ x.asHomogeneousIdeal := fun hmem =>
+  have hfx : f ∉ x.asHomogeneousIdeal := fun hmem ↦
     hffx (Ideal.mul_mem_right _ _ hmem)
   have hfdeg : f ∈ 𝒮 (n + d) := by
     rw [ha, show (n : ℤ) + (d : ℤ) = ((n + d : ℕ) : ℤ) by push_cast; ring,
@@ -140,5 +143,3 @@ theorem mem_ratioLocus_of_sum_eq_one {d : ℕ} {a b : ℤ} (ha : a = (d : ℤ))
   exact isUnit_one
 
 end DCAG.AlgebraicGeometry.GoodOpenClose
-
-end

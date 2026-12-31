@@ -2,31 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/ExactAlongAnIsomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.AlongAnIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
 public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
+public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.RestrictionAlongAnOpenImmersion
 public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.AbelianPushforwardExact
+public import Preliminaries.SheavesOnSpaces.Functors.Module.EnoughInjectives
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
 
 /-!
 # Degreewise and derived pullback agree along an isomorphism of ringed spaces
 
-Let `e : X ≅ Y` be an isomorphism of ringed spaces. Degreewise pullback `e.hom^*` of sheaves of
-modules is exact, so it induces a functor `D(𝒪_Y) ⥤ D(𝒪_X)` on the derived categories, and that
-functor is the derived pullback `Le.hom^*`.
+Let `e : X ≅ Y` be an isomorphism of ringed spaces. The pullback `e.hom^*` of sheaves of modules is
+exact. The functor `D(O_Y) ⥤ D(O_X)` that it induces is the derived pullback.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategory` and
-  `DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategoryOfIsIso`:
-  `Le.hom^* ≅ D(e.hom^*)`, for an isomorphism and for an invertible morphism.
-
-## Main results
-
-* `DCAG.Cohomology.DerivedPullbackAlongIso.preservesFiniteLimits_modulePullback_of_isIso`:
-  degreewise pullback along an isomorphism preserves finite limits.
+* `DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategory`,
+  `DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategoryOfIsIso`: the
+  isomorphism, for an isomorphism of ringed spaces and for a morphism that is one.
 -/
 
 @[expose] public section

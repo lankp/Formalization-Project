@@ -2,92 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedCurryingOnARingedSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedCategorySections
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import Preliminaries.CohomologyOnSites.InternalHom.KFlatIntoKInjectiveIsKInjective
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality
 
 /-!
-# Derived internal Hom out of a derived tensor product, on a ringed space
+# The derived internal Hom out of a derived tensor product
 
-Let `(X, O_X)` be a ringed space and let `K`, `L`, `M` be objects of `D(O_X)`. **Stacks 08DJ**
-asserts a canonical isomorphism
-
-`RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L_{O_X} L, M)`
-
-in `D(O_X)`, functorial in `K`, `L` and `M`, which recovers the tensor--internal-Hom bijection
-of Stacks 08DI on taking `H⁰(X, -)`.
-
-Functoriality is expressed as an isomorphism of trifunctors on
-`D(O_X)ᵒᵖ × D(O_X)ᵒᵖ × D(O_X)`, between `(K, L, M) ↦ RSheafHom(K, RSheafHom(L, M))` and
-`(K, L, M) ↦ RSheafHom(K ⊗^L_{O_X} L, M)`, not as a bare isomorphism at fixed objects; and the
-recovery of Stacks 08DI is stated and proved, not asserted in a comment.
+Let `K`, `L`, `M` be objects of the derived category of a ringed space `(X, O_X)`. There is an
+isomorphism `RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L L, M)`, natural in all three objects.
+On `H⁰(X, -)` it is the bijection between morphisms `K ⟶ RSheafHom(L, M)` and `K ⊗^L L ⟶ M`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.iteratedDerivedSheafHomFunctor` and
-  `DCAG.SheafOfModules.derivedTensorSheafHomFunctor`: the two sides of the isomorphism as
-  trifunctors on triples of objects of `D(O_X)`, contravariant in the first two slots.
-* `DCAG.SheafOfModules.derivedCurryIso`: the canonical isomorphism at a triple of objects.
-* `DCAG.SheafOfModules.derivedCurryNatIso`: the isomorphism of trifunctors.
+* `DCAG.SheafOfModules.derivedCurryIso`: the isomorphism.
+* `DCAG.SheafOfModules.derivedCurryNatIso`: the isomorphism of functors.
 
 ## Main results
 
-* `DCAG.SheafOfModules.derivedCurryIso_natural`: the naturality square of `derivedCurryIso`
-  for arbitrary morphisms of `D(O_X)` in all three variables, written with the induced maps
-  `derivedSheafHomMap` and `derivedTensorMap` of Stacks 08DI.
-* `DCAG.SheafOfModules.derivedSheafHomTensorEquiv_eq_globalSectionsCurry` and
-  `DCAG.SheafOfModules.derivedSheafHomTensorEquiv_globalSections`: the bijection of
-  Stacks 08DI is `derivedCurryIso` read on degree-zero global hypercohomology, both sides
-  being identified with morphism groups by Stacks 08DK; as an identity of additive
-  equivalences and in its elementwise form.
-
-## Implementation notes
-
-A topological space with a sheaf of commutative rings *is* a ringed site, namely the site of
-its opens with the open-cover topology, so the ringed-site statement of Stacks 08J9 applies
-verbatim: nothing is reproved here. Each declaration below is the site-level term, type-checked
-against the space-level statement, read off along `DCAG.SheafOfModules.ringedSite` exactly as
-Stacks 08DI, 08DK and 0A8T are in the neighbouring files; there is no comparison layer between
-the two settings.
-
-The derived internal Hom and the derived tensor product used here are
-`DCAG.SheafOfModules.derivedSheafHom` and `DCAG.SheafOfModules.derivedTensor`, the ones
-Stacks 08DI and 08DK are stated for, so the three tags of this section speak about one and the
-same pair of functors and the recovery statement is an identity between the declarations that
-carry those tags rather than between two parallel constructions.
-
-**Where the site spelling is written out.** `derivedSheafHom` and `derivedTensor` are
-abbreviations for `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor (ringedSite Rc)` and
-`derivedTensorProductFunctor (ringedSite Rc)`, so the two spellings denote the same functor.
-They are not interchangeable for unification in *argument* position, however: a statement
-written with the space spelling and proved by the site-level term makes the elaborator unfold
-the ringed-site structure underneath an `AddEquiv` coercion, which exhausts the recursion
-budget. So in the statements about degree-zero global hypercohomology the site spelling is
-written out, and the two identifications of Stacks 08DI and 08DK — which are genuine
-definitions, not abbreviations — are bridged by the `rfl` lemmas
-`derivedSheafHomTensorEquiv_eq` and `derivedSheafHomGlobalSectionsEquiv_eq` and applied by
-rewriting rather than by unification.
-
-**The two spellings of the currying isomorphism of complexes.** The complex-level isomorphism
-of Stacks 0A8M has two independent realizations in this development: the one built from the
-monoidal closed structure on complexes of `O_X`-modules,
-`DCAG.Cohomology.SheafHomComplexCurrying.sheafHomTensorIsoConstruction`, and the one built
-from the explicit curry and uncurry cochain formulas on the internal Hom complex of
-Stacks 0A8Z, `AlgebraicGeometry.RingedSite.sheafHomTensorCurryIso` (tagged 0A90, the
-ringed-site form of 0A8M). The two are isomorphisms between complexes that are themselves only
-*isomorphic*, not equal — `MonoidalClosed.ihom` is a sheafification while the internal Hom
-sheaf of Stacks 03EM is already a sheaf — and the identification of the two internal Homs,
-`AlgebraicGeometry.RingedSite.ihomIsoInternalHomSheaf`, exists at the level of single sheaves
-of modules only. No comparison of the two currying isomorphisms of *complexes* exists, so
-`derivedCurryIso_comparison` below is stated for the second spelling, which is the one the
-derived construction is built from; it is deliberately not stated for the first.
+* `DCAG.SheafOfModules.derivedSheafHomTensorEquiv_eq_globalSectionsCurry`: the isomorphism on
+  `H⁰(X, -)`.
 
 ## References
 
@@ -121,44 +61,34 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
       (ComplexShape.up ℤ)),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- Triples of objects of `D(O_X)`, contravariant in the first two slots and covariant in the
-third: the common source of the two sides of Stacks 08DJ. -/
+/-- The triples of objects of `D(O_X)`, contravariant in the first two variables. It is reducible
+since it only abbreviates a product category. -/
 abbrev derivedTriples :=
   (DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc)))ᵒᵖ ×
     (DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc)))ᵒᵖ ×
       DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc))
 
-/-- The left-hand side of Stacks 08DJ as a trifunctor: the iterated derived internal Hom
-`(K, L, M) ↦ RSheafHom(K, RSheafHom(L, M))`. -/
+/-- The functor `(K, L, M) ↦ RSheafHom(K, RSheafHom(L, M))`. It is reducible since it only
+abbreviates the one of the ringed site. -/
 abbrev iteratedDerivedSheafHomFunctor :
     derivedTriples Rc ⥤ DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc)) :=
   RingedSite.iteratedHomFunctor (ringedSite Rc)
 
-/-- The right-hand side of Stacks 08DJ as a trifunctor: the derived internal Hom out of the
-derived tensor product, `(K, L, M) ↦ RSheafHom(K ⊗^L_{O_X} L, M)`. -/
+/-- The functor `(K, L, M) ↦ RSheafHom(K ⊗^L L, M)`. It is reducible since it only abbreviates the
+one of the ringed site. -/
 abbrev derivedTensorSheafHomFunctor :
     derivedTriples Rc ⥤ DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc)) :=
   RingedSite.tensorHomFunctor (ringedSite Rc)
 
-/-- **The derived currying isomorphism of Stacks 08DJ at a triple of objects.** For objects
-`K`, `L`, `M` of `D(O_X)` on a ringed space, the canonical isomorphism
-
-`RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L_{O_X} L, M)`
-
-in `D(O_X)`. It is the currying isomorphism of internal Hom complexes, conjugated by the
-comparisons identifying each side with the class of a complex: the derived internal Hom into a
-K-injective target is the class of the internal Hom complex, the internal Hom complex out of a
-K-flat complex into a K-injective one is again K-injective (Stacks 0A8T), and the derived
-tensor product with a K-flat right factor is the total tensor complex. -/
+/-- The isomorphism `RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L L, M)` for objects of `D(O_X)`.
+It is reducible since it only abbreviates the one of the ringed site. -/
 abbrev derivedCurryIso (K L M : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc))) :
     ((derivedSheafHom Rc).obj (op K)).obj (((derivedSheafHom Rc).obj (op L)).obj M) ≅
       ((derivedSheafHom Rc).obj (op (((derivedTensor Rc).obj K).obj L))).obj M :=
   RingedSite.derivedCurryIso (ringedSite Rc) K L M
 
-/-- **Stacks 08DJ: the derived currying isomorphism is an isomorphism of trifunctors.** The
-canonical isomorphism of `DCAG.SheafOfModules.derivedCurryIso`, bundled as an isomorphism
-between the trifunctor `(K, L, M) ↦ RSheafHom(K, RSheafHom(L, M))` and the trifunctor
-`(K, L, M) ↦ RSheafHom(K ⊗^L_{O_X} L, M)` on `D(O_X)ᵒᵖ × D(O_X)ᵒᵖ × D(O_X)`. -/
+/-- The isomorphism `RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L L, M)` as an isomorphism of
+functors in `K`, `L`, `M`. It is reducible since it only abbreviates the one of the ringed site. -/
 abbrev derivedCurryNatIso :
     iteratedDerivedSheafHomFunctor Rc ≅ derivedTensorSheafHomFunctor Rc :=
   RingedSite.derivedCurryNatIso (ringedSite Rc)
@@ -169,10 +99,8 @@ theorem derivedCurryNatIso_hom_app
     (derivedCurryNatIso Rc).hom.app (op K, op L, M) = (derivedCurryIso Rc K L M).hom :=
   RingedSite.derivedCurryNatIso_hom_app (ringedSite Rc) K L M
 
-/-- **Functoriality of the derived currying isomorphism in all three objects.** For morphisms
-`k : K' ⟶ K`, `l : L' ⟶ L` and `m : M ⟶ M'` of `D(O_X)` the square formed by `derivedCurryIso`
-at `(K, L, M)` and at `(K', L', M')` commutes: the isomorphism is natural contravariantly in
-the source and in the middle object and covariantly in the target. -/
+/-- The isomorphism `RSheafHom(K, RSheafHom(L, M)) ≅ RSheafHom(K ⊗^L L, M)` is natural in `K`, `L`
+and `M`. -/
 theorem derivedCurryIso_natural
     {K K' L L' M M' : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc))}
     (k : K' ⟶ K) (l : L' ⟶ L) (m : M ⟶ M') :
@@ -186,23 +114,17 @@ theorem derivedCurryIso_natural
 
 section GlobalSections
 
-/-- The tensor--internal-Hom bijection of Stacks 08DI on a ringed space is the ringed-site one,
-by definition. -/
+/-- The bijection between morphisms `K ⟶ RSheafHom(L, M)` and `K ⊗^L L ⟶ M` is the one of the ringed
+site. -/
 theorem derivedSheafHomTensorEquiv_eq
     (K L M : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc))) :
     derivedSheafHomTensorEquiv Rc K L M =
       RingedSite.derivedCurryHomEquiv (ringedSite Rc) K L M :=
   rfl
 
-/-- **Stacks 08DJ recovers Stacks 08DI on `H⁰(X, -)`.** The tensor--internal-Hom bijection
-
-`Hom_{D(O_X)}(K, RSheafHom(L, M)) = Hom_{D(O_X)}(K ⊗^L_{O_X} L, M)`
-
-of Stacks 08DI is the derived currying isomorphism read on degree-zero global
-hypercohomology: it is the composite of the identification of Stacks 08DK for
-`RSheafHom(K, RSheafHom(L, M))`, run backwards, with the map induced by
-`derivedCurryIso` on `H⁰(X, -)`, and then with the identification of Stacks 08DK for
-`RSheafHom(K ⊗^L_{O_X} L, M)`. -/
+/-- The bijection between morphisms `K ⟶ RSheafHom(L, M)` and `K ⊗^L L ⟶ M` is the isomorphism
+`derivedCurryIso` on `H⁰(X, -)`, under the identification of `H⁰(X, RSheafHom(-, -))` with
+morphisms. -/
 theorem derivedSheafHomTensorEquiv_eq_globalSectionsCurry
     (K L M : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf Rc))) :
     derivedSheafHomTensorEquiv Rc K L M =
@@ -247,11 +169,11 @@ theorem derivedSheafHomTensorEquiv_globalSections
         ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
           ((derivedModuleGlobalSections (ringedSite Rc)).map
             (RingedSite.derivedCurryIso (ringedSite Rc) K L M).hom) x) := by
-  refine (congrArg (fun equivalence => equivalence
+  refine (congrArg (fun equivalence ↦ equivalence
     (derivedSheafHomGlobalSectionsEquiv Rc K
       (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op L)).obj M) x))
     (derivedSheafHomTensorEquiv_eq_globalSectionsCurry Rc K L M)).trans ?_
-  exact congrArg (fun sectionValue => derivedSheafHomGlobalSectionsEquiv Rc
+  exact congrArg (fun sectionValue ↦ derivedSheafHomGlobalSectionsEquiv Rc
       (((derivedTensorProductFunctor (ringedSite Rc)).obj K).obj L) M
         ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
           ((derivedModuleGlobalSections (ringedSite Rc)).map

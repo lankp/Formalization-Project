@@ -5,10 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Defs
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackEquivalenceOfIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOfIsIso
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OverRat.Basic
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeComparison
 import Preliminaries.CommutativeAlgebra.Henselian.CompletionStrictHenselization

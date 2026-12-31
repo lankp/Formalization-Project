@@ -2,43 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/FiniteLocallyFreeBiprod.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.Triangulated
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BoundedLocallyFreeComplexes.FiniteLocallyFreeBiproduct
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
+public import Preliminaries.DerivedCategories.DerivedCategory.Basic
+public import Preliminaries.DerivedCategories.HomotopyCategory.Triangulated
+public import Preliminaries.DerivedCategories.Localization.IndexCategory
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
 public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealSheafResolution
+public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.PropertiesOfSchemes.RestrictFree
+
 /-!
 # Biproducts of finite locally free modules on a scheme
 
-A biproduct of two finite locally free sheaves of modules on a scheme is finite locally free:
-intersect the two trivialising coverings pairwise, and over each intersection take the disjoint
-union of the two free bases.
-
-The biproduct result is proved in `DCAG.Perfect.BoundedLocallyFreeComplexes` with the spelling
-`DCAG.FiniteLocallyFree.IsFiniteLocallyFree`, a reducible abbreviation of
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree` — the class
-`AlgebraicGeometry.HasResolutionProperty` is stated with — so it applies here directly. The
-hypotheses are passed by assumption rather than instance search: that lemma's sheaf of rings is
-the one of `X.toRingedSpace`, which agrees with `X.ringCatSheaf` only at default transparency.
-
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFree_biprod`: a biproduct of two finite
-  locally free sheaves of modules on a scheme is finite locally free.
-
-## Implementation notes
-
-The biproduct is taken in `SheafOfModules X.ringCatSheaf` rather than in
-`AlgebraicGeometry.Scheme.Modules X`, which is a `def` for it whose category instance is a
-structure copy. Both spellings have binary biproducts and the two biproducts of a pair of
-modules over a scheme agree definitionally, so `isFiniteLocallyFree_biprod` applies to
-`(M ⊞ N : X.Modules)`; what fails is instance search for `HasBinaryBiproduct M N` when the
-ambient category is given as `SheafOfModules X.ringCatSheaf` while `M` and `N` are typed as
-modules over the scheme, so a consumer at that spelling has to ascribe the biproduct to
-`AlgebraicGeometry.Scheme.Modules X`.
+* `AlgebraicGeometry.SheafOfModules.isFiniteLocallyFree_biprod`: the biproduct of two finite locally
+  free modules on a scheme is finite locally free.
 
 ## References
 
@@ -56,15 +46,12 @@ namespace AlgebraicGeometry.SheafOfModules
 
 variable {X : Scheme.{u}}
 
-/-- **A biproduct of two finite locally free sheaves of modules on a scheme is finite locally
-free.** -/
+/-- The biproduct of two finite locally free modules on a scheme is finite locally free. -/
 theorem isFiniteLocallyFree_biprod (M N : SheafOfModules.{u} X.ringCatSheaf)
     [IsFiniteLocallyFree (R := X.ringCatSheaf) M]
     [IsFiniteLocallyFree (R := X.ringCatSheaf) N] :
     IsFiniteLocallyFree (R := X.ringCatSheaf) (M ⊞ N) :=
-  @DCAG.Perfect.BoundedLocallyFreeComplexes.finiteLocallyFree_biprod
+  @DCAG.Perfect.BoundedLocallyFreeComplexes.isFiniteLocallyFree_biprod
     X.toRingedSpace M N _ _ _ _ ‹_› ‹_›
 
 end AlgebraicGeometry.SheafOfModules
-
-end

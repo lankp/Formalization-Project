@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/ChartBaseClause.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,39 +11,21 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineBa
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ChartConverse
 
 /-!
-# The chart-wise morphism lies over the base
+# The morphism to the relative `Proj` given by quadruples is a morphism over the base
 
-Let `S` be a scheme, `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN), `U` an affine
-open of `S`, `d ≥ 1` and `X` a relative homogeneous spectrum of `𝒜` ([Stacks, Tag 01NQ]).
-This file proves the equation
-
-`Fd.chartBaseHom A U hU hk ≫ U.ι = (Proj.degreeOpen (𝒜(U)) k).ι ≫ P.chart U hU ≫ P.toBase`
-
-from which `...RelativeProjQcohSheaf.Fd.chartHom_comp_toBase_of_chartBaseHom` derives that every
-chart-wise morphism lies over its class's recorded morphism to the base.
-
-## Implementation notes
-
-The two sides are `AlgebraicGeometry.Proj.toSpecZero` for the graded ring of global sections of
-`𝒜|_U` and for `𝒜(U)`, and the proof transports `Proj.toSpecZero` along
-`...RelativeProjQcohSheaf.restrict_ι_proj`.  The transport lemma
-`AlgebraicGeometry.Proj.toSpecZero_comp_specMap_congr` takes every datum of the two sides as a
-separate argument, identifies the two `GradedRing` instances by
-`AlgebraicGeometry.Proj.gradedRing_eq`, and compares the two degree-zero ring maps through their
-values, where no `GradedRing` instance occurs.
+Let `𝒜` be a quasi-coherent graded algebra on a scheme `S`, `d ≥ 1` and `X` its relative `Proj`. For
+an affine open `U` of `S`, the morphism `T ⟶ X` given by an element of `F_d(T)` for `𝒜|_U` is a
+morphism over `S`. Elements for two affine opens that give the same morphism to `X` come from one
+element for `𝒜`.
 
 ## Main results
 
-* `AlgebraicGeometry.Proj.toSpecZero_comp_specMap_congr`: the structure morphism to the
-  spectrum of the degree-zero part, transported along an identification of the graded ring.
-* `...RelativeProjQcohSheaf.Fd.chartEquiv_comp_projInclusionToOpen`: the chart-wise morphism
-  lies over the class's own morphism to `U`.
-* `...RelativeProjQcohSheaf.Fd.chartBaseHom_comp_ι`: the equation above.
-* `...RelativeProjQcohSheaf.Fd.chartHom_comp_toBase`: every chart-wise morphism lies over its
-  class's recorded morphism to the base.
-* `...RelativeProjQcohSheaf.Fd.chartClassInv_eq_of_chartHom_eq_of_eq`: two chart-wise classes on
-  one test scheme whose morphisms into a relative homogeneous spectrum agree have the same image
-  under `...Fd.chartClassInv`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartEquiv_comp_projInclusionToOpen`: the
+  morphism `T ⟶ Proj 𝒜(U)` is a morphism over `U`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartHom_comp_toBase`: the morphism `T ⟶ X` is a
+  morphism over `S`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.chartClassInv_eq_of_chartHom_eq_of_eq`: elements
+  with the same morphism to `X`.
 
 ## References
 
@@ -65,9 +48,8 @@ universe u v
 
 namespace AlgebraicGeometry.Proj
 
-/-- The structure morphism `Proj A ⟶ Spec A_0`, followed by the spectrum of a ring map out of a
-fixed ring, transported along an identification of the graded ring; the two degree-zero ring
-maps `p`, `q` are compared through their values. -/
+/-- For equal graded rings and corresponding ring homomorphisms from a ring `W` to the subrings of
+degree `0`, the morphisms `Proj ⟶ Spec W` correspond. -/
 theorem toSpecZero_comp_specMap_congr {σ₁ σ₂ : Type v} {R₁ R₂ : Type u}
     [cr₁ : CommRing R₁] [cr₂ : CommRing R₂] [sl₁ : SetLike σ₁ R₁] [sl₂ : SetLike σ₂ R₂]
     [AddSubgroupClass σ₁ R₁] [AddSubgroupClass σ₂ R₂]
@@ -86,7 +68,7 @@ theorem toSpecZero_comp_specMap_congr {σ₁ σ₂ : Type v} {R₁ R₂ : Type u
   obtain rfl := eq_of_heq h𝒜
   obtain rfl := AlgebraicGeometry.Proj.gradedRing_eq i j
   obtain rfl : p = q :=
-    CommRingCat.hom_ext (RingHom.ext fun w => Subtype.ext (eq_of_heq (hpq w)))
+    CommRingCat.hom_ext (RingHom.ext fun w ↦ Subtype.ext (eq_of_heq (hpq w)))
   simp
 
 end AlgebraicGeometry.Proj
@@ -95,20 +77,20 @@ namespace DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U : S.Opens)
 
-/-- The structure map of the graded ring of global sections of `𝒜|_U` is the structure map of
-`𝒜` at the image open. -/
+/-- The homomorphism from the global sections of `𝒪_U` to those of `𝒜|_U` is the homomorphism of `𝒜`
+on the image of `U` in `S`. -/
 theorem restrict_ι_strHom_top (r : Γ(U.toScheme, (⊤ : U.toScheme.Opens))) :
     (A.restrict U.ι).strHom (⊤ : U.toScheme.Opens) r
       = A.strHom (U.ι ''ᵁ (⊤ : U.toScheme.Opens)) r := by
   have key : (A.restrict U.ι).strHom (⊤ : U.toScheme.Opens) r
       = A.strHom (U.ι ''ᵁ (⊤ : U.toScheme.Opens))
         ((U.ι.appIso (⊤ : U.toScheme.Opens)).inv r) := rfl
-  rw [key, AlgebraicGeometry.Scheme.Opens.ι_appIso]
-  rfl
+  exact key.trans (congrArg (fun e : Γ(S, U.ι ''ᵁ (⊤ : U.toScheme.Opens)) ≅
+    Γ(U.toScheme, (⊤ : U.toScheme.Opens)) ↦ A.strHom (U.ι ''ᵁ (⊤ : U.toScheme.Opens)) (e.inv r))
+      (AlgebraicGeometry.Scheme.Opens.ι_appIso U ⊤))
 
-/-- The structure map of the graded ring of global sections of `𝒜|_U` is the structure map of
-`𝒜` over `U`, as a heterogeneous equality, the sources being compared by
-`AlgebraicGeometry.Scheme.Opens.topIso`. -/
+/-- The homomorphism from the global sections of `𝒪_U` to those of `𝒜|_U` corresponds to the
+homomorphism `𝒪_S(U) ⟶ 𝒜(U)`. -/
 theorem heq_restrict_ι_strHom_top (r : Γ(U.toScheme, (⊤ : U.toScheme.Opens))) :
     HEq ((A.restrict U.ι).strHom (⊤ : U.toScheme.Opens) r) (A.strHom U (U.topIso.hom r)) := by
   rw [A.restrict_ι_strHom_top U r]
@@ -124,10 +106,11 @@ namespace DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U : S.Opens)
 
-/-! ### The degree-zero structure map of the chart -/
+/-! ### The morphism `Proj 𝒜(U) ⟶ U` -/
 
-/-- The structure morphism `...RelativeProj.projInclusionToOpen` of the chart of `U` to `U`,
-factored through `Spec Γ(U, ⊤)`. -/
+/-- For an affine open `U`, the morphism `Proj 𝒜(U) ⟶ U` is the composite of
+`Proj 𝒜(U) ⟶ Spec 𝒜_0(U)`, the morphism to the spectrum of the global sections of `𝒪_U` and the
+isomorphism of this spectrum with `U`. -/
 theorem projInclusionToOpen_eq (hU : IsAffineOpen U) :
     haveI : IsAffine U.toScheme := hU
     projInclusionToOpen A U hU
@@ -136,24 +119,19 @@ theorem projInclusionToOpen_eq (hU : IsAffineOpen U) :
         ≫ U.toScheme.isoSpec.inv := by
   have : IsAffine U.toScheme := hU
   have hz : A.toGradedAlgebra.strZero ⟨U, hU⟩ = CommRingCat.ofHom (A.gradeZeroHom U) :=
-    CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext
+    CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext
       ((A.toGradedAlgebra.coe_strZero_apply ⟨U, hU⟩ r).trans (A.coe_gradeZeroHom U r).symm))
   have hiso : hU.isoSpec.inv = Spec.map U.topIso.hom ≫ U.toScheme.isoSpec.inv := by
     rw [AlgebraicGeometry.IsAffineOpen.isoSpec]
-    simp only [Iso.trans_inv, Functor.mapIso_inv, Iso.op_inv, Scheme.Spec_map]
-    rfl
+    exact Iso.trans_inv _ _
   change AlgebraicGeometry.Proj.toSpecZero (A.grading U)
       ≫ Spec.map (A.toGradedAlgebra.strZero ⟨U, hU⟩) ≫ hU.isoSpec.inv = _
   rw [hz, hiso, Spec.map_comp]
-  exact congrArg (fun z => AlgebraicGeometry.Proj.toSpecZero (A.grading U) ≫ z)
+  exact congrArg (fun z ↦ AlgebraicGeometry.Proj.toSpecZero (A.grading U) ≫ z)
     (Category.assoc _ _ _).symm
 
-/-! ### The transport of the chart's structure morphism -/
-
-/-- Along the identification `...RelativeProjQcohSheaf.restrict_ι_proj`, the structure morphism
-`...RelativeProj.projInclusionToOpen` of the chart of `U` is `AlgebraicGeometry.Proj.toSpecZero`
-of the graded ring of global sections of `𝒜|_U`, followed by its degree-zero structure map and
-the identification of `U` with the spectrum of its global sections. -/
+/-- For an affine open `U`, the morphism `Proj 𝒜(U) ⟶ U` in terms of the graded ring of global
+sections of `𝒜|_U`. -/
 theorem eqToHom_restrict_ι_proj_comp_projInclusionToOpen (hU : IsAffineOpen U) :
     haveI : IsAffine U.toScheme := hU
     eqToHom (restrict_ι_proj A U) ≫ projInclusionToOpen A U hU
@@ -170,12 +148,12 @@ theorem eqToHom_restrict_ι_proj_comp_projInclusionToOpen (hU : IsAffineOpen U) 
     (restrict_ι_setLike_heq_top A U) (SheafGradedAlgebra.restrict_ι_grading_top A U)
     (restrict_ι_proj A U) (AffineTripleSections.structureRingHom (A.restrict U.ι))
     (U.topIso.hom ≫ CommRingCat.ofHom (A.gradeZeroHom U))
-    (fun r => A.heq_restrict_ι_strHom_top U r) _
+    (fun r ↦ A.heq_restrict_ι_strHom_top U r) _
 
-/-! ### The chart-wise morphism lies over the class's own morphism to `U` -/
+/-! ### Morphisms over the base -/
 
-/-- The chart-wise morphism of a class of `F_d(T)` for `𝒜|_U`, read into `Proj 𝒜(U)` and
-followed by the chart's structure morphism to `U`, is the class's own morphism to `U`. -/
+/-- For an affine open `U`, the morphism `T ⟶ Proj 𝒜(U)` given by an element of `F_d(T)` for `𝒜|_U`
+is a morphism over `U`. -/
 theorem Fd.chartEquiv_comp_projInclusionToOpen (hU : IsAffineOpen U) {k : ℕ} (hk : 0 < k)
     (T : Scheme.{u}) (ξ : Fd (situationAlgebra (A.restrict U.ι)) (k : ℤ) T) :
     Fd.chartEquiv A U hU hk T ξ
@@ -183,9 +161,7 @@ theorem Fd.chartEquiv_comp_projInclusionToOpen (hU : IsAffineOpen U) {k : ℕ} (
       = ξ.1 := by
   have : IsAffine U.toScheme := hU
   have hqc : ∀ n : ℤ, ((situationAlgebra (A.restrict U.ι)).piece n).IsQuasicoherent :=
-    fun n => (A.restrict U.ι).isQuasicoherent n
-  -- the chart-wise morphism read into `Proj 𝒜(U)` is the absolute classifying morphism of the
-  -- graded ring of global sections of `𝒜|_U`, carried along `restrict_ι_proj`
+    fun n ↦ (A.restrict U.ι).isQuasicoherent n
   have hbridge : toProj (A.grading U) (Fd.chartEquiv A U hU hk T ξ)
       = toProj ((A.restrict U.ι).grading (⊤ : U.toScheme.Opens))
           (Quadruple.classifyingHomOfClass hk hqc ξ.2)
@@ -203,13 +179,10 @@ theorem Fd.chartEquiv_comp_projInclusionToOpen (hU : IsAffineOpen U) {k : ℕ} (
     (Category.assoc _ _ _).symm
   rw [hgoal, hbridge, Category.assoc,
     eqToHom_restrict_ι_proj_comp_projInclusionToOpen A U hU]
-  exact Quadruple.toProj_classifyingHomOfClass_comp_toSpecZero hk hqc ξ
+  exact Quadruple.toProj_classifyingHomOfClass_comp_toSpecZero hk ξ
 
-/-! ### The equation the base clause was reduced to -/
-
-/-- The morphism `...Fd.chartBaseHom` from the degree-`d` open of `Proj 𝒜(U)` down to `U`,
-followed by the inclusion of `U`, is the chart's own structure morphism into a relative
-homogeneous spectrum `X` of `𝒜` followed by `f : X ⟶ S`. -/
+/-- For an affine open `U`, the morphism from the open `U_d` of `Proj 𝒜(U)` to `S` of the universal
+element is the composite of the chart with `X ⟶ S`. -/
 theorem Fd.chartBaseHom_comp_ι (P : RelativeProjData A) (hU : IsAffineOpen U) {k : ℕ}
     (hk : 0 < k) :
     Fd.chartBaseHom A U hU hk ≫ U.ι
@@ -222,22 +195,25 @@ theorem Fd.chartBaseHom_comp_ι (P : RelativeProjData A) (hU : IsAffineOpen U) {
     rw [Equiv.apply_symm_apply, Category.id_comp] at h
     exact h
   rw [(P.chart_isPullback U hU).w]
-  exact (congrArg (fun z => z ≫ U.ι) key.symm).trans (Category.assoc _ _ _)
+  exact (congrArg (fun z ↦ z ≫ U.ι) key.symm).trans (Category.assoc _ _ _)
 
-/-- For an affine open `U` of `S` and a class of `F_d(T)` for `𝒜|_U`, the morphism
-`...Fd.chartHom` into a relative homogeneous spectrum `X` of `𝒜`, followed by `f : X ⟶ S`, is the
-class's own morphism to `U` followed by the inclusion of `U`. -/
+/-- For an affine open `U`, the morphism `T ⟶ X` given by an element of `F_d(T)` for `𝒜|_U` is a
+morphism over `S`. -/
 theorem Fd.chartHom_comp_toBase (P : RelativeProjData A) (hU : IsAffineOpen U) {k : ℕ}
     (hk : 0 < k) (T : Scheme.{u}) (ξ : Fd (situationAlgebra (A.restrict U.ι)) (k : ℤ) T) :
-    Fd.chartHom A U P hU hk T ξ ≫ P.toBase = ξ.1 ≫ U.ι :=
-  Fd.chartHom_comp_toBase_of_chartBaseHom A U P hU hk
-    (Fd.chartBaseHom_comp_ι A U P hU hk) T ξ
+    Fd.chartHom A U P hU hk T ξ ≫ P.toBase = ξ.1 ≫ U.ι := by
+  have hξ : ξ.1 = Fd.chartEquiv A U hU hk T ξ ≫ Fd.chartBaseHom A U hU hk := by
+    refine Eq.trans (congrArg (fun z : Fd (situationAlgebra (A.restrict U.ι)) (k : ℤ) T ↦ z.1)
+      ((Fd.chartEquiv A U hU hk T).symm_apply_apply ξ).symm) ?_
+    exact Fd.chartEquiv_symm_fst A U hU hk (Fd.chartEquiv A U hU hk T ξ)
+  rw [hξ, Category.assoc, Fd.chartBaseHom_comp_ι A U P hU hk, Fd.chartHom_eq_comp A U P hU hk T,
+    Category.assoc]
+  exact congrArg (fun z ↦ Fd.chartEquiv A U hU hk T ξ ≫ z) (Category.assoc _ _ _)
 
-/-! ### The converse of the chart agreement, with no base clause -/
+/-! ### Elements with the same morphism -/
 
-/-- Let `U`, `V` be affine opens of `S`, `T` a test scheme, and let `η_U ∈ F_d(T)` for `𝒜|_U`
-and `η_V ∈ F_d(T)` for `𝒜|_V` define the same morphism into a relative homogeneous spectrum of
-`𝒜`. Then they are the chart-wise classes of one point of `F_d(T)` for `𝒜`. -/
+/-- Let `U` and `V` be affine opens. If elements of `F_d(T)` for `𝒜|_U` and `𝒜|_V` give the same
+morphism to `X`, then they have the same image in `F_d(T)` for `𝒜`. -/
 theorem Fd.chartClassInv_eq_of_chartHom_eq_of_eq (V : S.Opens) (P : RelativeProjData A)
     (hU : IsAffineOpen U) (hV : IsAffineOpen V) {k : ℕ} (hk : 0 < k) {T : Scheme.{u}}
     (ηU : Fd (situationAlgebra (A.restrict U.ι)) (k : ℤ) T)
@@ -246,7 +222,7 @@ theorem Fd.chartClassInv_eq_of_chartHom_eq_of_eq (V : S.Opens) (P : RelativeProj
     Fd.chartClassInv A U ηU = Fd.chartClassInv A V ηV :=
   Fd.chartClassInv_eq_of_chartHom_eq A U V P hU hV hk ηU ηV
     (((Fd.chartHom_comp_toBase A U P hU hk T ηU).symm.trans
-      (congrArg (fun z => z ≫ P.toBase) h)).trans
+      (congrArg (fun z ↦ z ≫ P.toBase) h)).trans
       (Fd.chartHom_comp_toBase A V P hV hk T ηV)) h
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf

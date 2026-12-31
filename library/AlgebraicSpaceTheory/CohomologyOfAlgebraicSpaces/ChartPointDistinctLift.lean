@@ -2,89 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/ChartPointDistinctLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.DiagonalComplementDistinct
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.FieldExtensionDescent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.SelfProdPresheafLift
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibre
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 
 /-!
-# Distinct field-valued points of an étale chart lift to the complement of the diagonals
-
-Let `X` be an algebraic space over `S`, let `W ⟶ X` be a separated étale chart, and let
-`K` be a field whose spectrum lies in the chosen big fppf site. Given `d` **pairwise distinct**
-morphisms `w₀, …, w_{d-1} : Spec K ⟶ W` of the site all lying over a single morphism
-`Spec K ⟶ X`, this file produces a morphism `Spec K ⟶ V` into the complement of the diagonals
-in the `d`-fold self-product of the chart over `X` whose `k`-th projection is `w k`.
-
-This is the converse of
-`AlgebraicGeometry.Space.SpacesEtale.comp_yoneda_map_diagonalComplementProj_ne`, which says
-that distinct projections of the complement of the diagonals never agree; it is the direction
-the surjectivity step of [Stacks, Tag 089J] needs, and it is harder, because membership in the
-collision locus `AlgebraicGeometry.Space.SpacesEtale.collisionPoints` is a statement about
-*points* — equivalence classes of field-valued points — and so only gives a coincidence of
-morphisms after passage to some field extension of `K`. That extension is an arbitrary
-compositum, with no finiteness property, and the coincidence is pushed back down along it by
-`AlgebraicGeometry.Space.eq_of_comp_eq_of_flat_surjective_quasiCompact`: a morphism of field
-spectra is flat, surjective and quasi-compact, hence an effective epimorphism of schemes.
+# Distinct lifts of a field-valued point and the complement of the diagonals
 
 ## Main results
 
-* `AlgebraicGeometry.Space.quasiCompact_surjective_flat_of_fieldSpecHom`: **every morphism
-  between spectra of fields is quasi-compact, surjective and flat.** No hypothesis relates the
-  two fields: the morphism is identified with `Spec` of a ring homomorphism through
-  `AlgebraicGeometry.Spec.fullyFaithful`, and a homomorphism out of a field is faithfully flat
-  because every module over a field is free.
-* `AlgebraicGeometry.Space.eq_of_comp_eq_fieldSpecSite`: a morphism of the big fppf category
-  over `S` between objects given by field spectra is an epimorphism.
-* `AlgebraicGeometry.Space.SpacesEtale.notMem_collisionPoints_of_ne`: **the point-level
-  converse.** If two of the `d` morphisms into the chart differ, then the canonical point of
-  `Spec K` is carried by their common lift to the self-product outside the locus where those
-  two factors collide.
-* `AlgebraicGeometry.Space.SpacesEtale.mem_diagonalComplementPoints_of_injective`: pairwise
-  distinct morphisms into the chart give a lift all of whose points avoid every diagonal.
-* `AlgebraicGeometry.Space.SpacesEtale.exists_comp_diagonalComplementProj_eq`: **`d` pairwise
-  distinct `K`-points of the chart over one `K`-point of `X` give a `K`-point of the complement
-  of the diagonals with those projections.**
-
-## Implementation notes
-
-`AlgebraicGeometry.Space.SpacesEtale.exists_lift_underlying_selfProd` supplies the lift of the
-family to the self-product, because the universal property of the self-product in the
-spaces-étale site is unavailable for a source which is not étale over `X`. What remains is to
-show that the lift avoids the diagonals, and the chain is: unfold
-`AlgebraicGeometry.Space.SpacesEtale.collisionPoints`, read the resulting equality of points
-through `AlgebraicGeometry.Space.FieldValuedPoint.class_eq_class_iff` as a single common field
-extension `ε`, translate the two dominations into equalities of morphisms of presheaves with
-`CategoryTheory.yonedaEquiv_naturality`, compose with the two projections of `W ×_X W`, and
-cancel `ε`.
-
-Two mechanical points are worth recording.
-
-First, `AlgebraicGeometry.Space.FieldValuedPoint.siteObject` hands back an abstract morphism of
-field spectra, and the flatness of such a morphism is not an instance; it has to be identified
-as `Spec.map φ` for a ring homomorphism `φ` first. That is what
-`…quasiCompact_surjective_flat_of_fieldSpecHom` is for.
-
-Second, the chart's underlying presheaf is `yoneda.obj W` only after unfolding
-`AlgebraicGeometry.Space.SpacesEtale.chartObj`, which is not reducible, so the two spellings of
-that presheaf are interchangeable for the elaborator but not for the matching used by `rw` and
-`simp`. The associativity steps below are therefore carried out by explicit `Category.assoc`
-terms rather than by rewriting.
-
-That the lift avoids the diagonals *at every point* — which is what the factorisation through
-the open subspace needs — is not an extra argument: the point set of the spectrum of a field is
-a singleton by `AlgebraicGeometry.Space.subsingleton_points_yoneda_siteObject`.
+* `AlgebraicGeometry.Space.SpacesEtale.exists_comp_diagonalComplementProj_eq`: `n + 1` distinct
+  `K`-points of a separated étale chart over one `K`-point of `X` are the projections of a `K`-point
+  of the complement of the diagonals.
 
 ## References
 
 * [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
-* [Stacks Project, Tag 023Q](https://stacks.math.columbia.edu/tag/023Q)
-* [Stacks Project, Tag 0726](https://stacks.math.columbia.edu/tag/0726)
 * [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
@@ -98,14 +35,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### A morphism of field spectra is an effective epimorphism -/
+/-! ### Extensions of fields -/
 
-/-- **Every morphism between spectra of fields is quasi-compact, surjective and flat.**
-
-No relation between the two fields is assumed, and in particular no finiteness: the morphism is
-identified with `Spec` of a ring homomorphism `φ : K ⟶ Ω` through
-`AlgebraicGeometry.Spec.fullyFaithful`, and `φ` is faithfully flat because `Ω` is a free
-`K`-module, `K` being a field. Quasi-compactness is then the affineness of `Spec.map φ`. -/
+/-- A morphism between spectra of fields is quasi-compact, surjective and flat. -/
 theorem quasiCompact_surjective_flat_of_fieldSpecHom {Om K : Type u} [Field Om] [Field K]
     (g : Spec (CommRingCat.of Om) ⟶ Spec (CommRingCat.of K)) :
     QuasiCompact g ∧ Surjective g ∧ Flat g := by
@@ -121,16 +53,8 @@ theorem quasiCompact_surjective_flat_of_fieldSpecHom {Om K : Type u} [Field Om] 
   · exact hsurj
   · exact hflat
 
-/-- **A morphism of the big fppf category over `S` between objects given by spectra of fields
-can be cancelled on the left.** This is
-`AlgebraicGeometry.Space.eq_of_comp_eq_of_flat_surjective_quasiCompact` supplied with the three
-properties of a morphism of field spectra, which are
-`AlgebraicGeometry.Space.quasiCompact_surjective_flat_of_fieldSpecHom`.
-
-It is the step which turns a coincidence of morphisms detected only after a field extension
-back into a coincidence over the original field. The extension is arbitrary — it is the
-compositum produced by `AlgebraicGeometry.Space.FieldValuedPoint.class_eq_class_iff` — so no
-finiteness hypothesis may be used. -/
+/-- Two morphisms from the spectrum of a field that agree after an extension of the field are equal.
+-/
 theorem eq_of_comp_eq_fieldSpecSite {Om K : Type u} [Field Om] [Field K]
     (hOm : B.Contains (Spec (CommRingCat.of Om))) (hK : B.Contains (Spec (CommRingCat.of K)))
     (bOm : Spec (CommRingCat.of Om) ⟶ S) (bK : Spec (CommRingCat.of K) ⟶ S)
@@ -144,27 +68,38 @@ theorem eq_of_comp_eq_fieldSpecSite {Om K : Type u} [Field Om] [Field K]
 
 namespace SpacesEtale
 
+/-- Let `a` be a `K`-point of `G` whose point is in the image of `d : F ⟶ G`. After an extension of
+`K`, the point `a` lifts to `F`. -/
+theorem exists_fieldExtension_comp_eq {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {K : Type u} [Field K]
+    (hK : B.Contains (Spec (CommRingCat.of K))) (b : Spec (CommRingCat.of K) ⟶ S)
+    (a : yoneda.obj (siteObject B S hS hK b) ⟶ G) (d : F ⟶ G)
+    (h : pointsMap B S hS _ a (fieldSpecPoint B S hS hK b) ∈ Set.range (pointsMap B S hS F d)) :
+    ∃ (Om : Type u) (_ : Field Om) (hOm : B.Contains (Spec (CommRingCat.of Om)))
+      (bOm : Spec (CommRingCat.of Om) ⟶ S)
+      (ε : siteObject B S hS hOm bOm ⟶ siteObject B S hS hK b)
+      (v : yoneda.obj (siteObject B S hS hOm bOm) ⟶ F), yoneda.map ε ≫ a = v ≫ d := by
+  obtain ⟨y, hy⟩ := h
+  induction y using Quot.ind with | _ q =>
+  obtain ⟨r, ⟨δ, hδ⟩, ⟨ε, hε⟩⟩ := (FieldValuedPoint.class_eq_class_iff B S hS _
+    (FieldValuedPoint.map B S hS _ d q) (FieldValuedPoint.map B S hS _ a
+      ({ carrier := K, contained := hK, toBase := b, value := 𝟙 _ } :
+        FieldValuedPoint B S hS (yoneda.obj (siteObject B S hS hK b))))).1 hy
+  let ε' : r.siteObject ⟶ siteObject B S hS hK b := ε
+  let δ' : r.siteObject ⟶ q.siteObject := δ
+  have h₁ : yonedaEquiv (yoneda.map ε' ≫ a) = r.value :=
+    (yonedaEquiv_naturality a ε').symm.trans hε
+  have h₂ : yonedaEquiv (yonedaEquiv.symm (F.map δ'.op q.value) ≫ d) = r.value := by
+    rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
+    exact (NatTrans.naturality_apply d δ'.op q.value).trans hδ
+  exact ⟨r.carrier, inferInstance, r.contained, r.toBase, ε', _,
+    yonedaEquiv.injective (h₁.trans h₂.symm)⟩
+
 variable (X : AlgebraicSpaces B S hS)
 
-/-! ### The point-level converse -/
+/-! ### The lift -/
 
-/-- **Two distinct `K`-points of the chart do not collide.** Let `w : Fin m → (Spec K ⟶ W)` be
-morphisms of the site into an étale chart `W ⟶ X` and let `f` be a morphism of presheaves from
-`Spec K` into the `m`-fold self-product of the chart over `X` whose `k`-th projection is `w k`.
-If `w i ≠ w j`, then the image under `f` of the canonical point of `Spec K` avoids the locus
-where the `i`-th and `j`-th factors of the self-product agree.
-
-Membership in that locus means that the pair of projections carries the point into the point
-set of the diagonal of `W ×_X W`. Two field-valued points define the same point of an
-algebraic space exactly when they admit one common field extension, so there is a field `Ω` in
-the site, a morphism `ε : Spec Ω ⟶ Spec K` over `S` and a morphism `v : Spec Ω ⟶ W` with
-`ε ≫ f ≫ (πᵢ, πⱼ) = v ≫ Δ` as morphisms of presheaves. Composing with the two projections of
-`W ×_X W` gives `ε ≫ w i = v = ε ≫ w j`, and `ε` can be cancelled by
-`AlgebraicGeometry.Space.eq_of_comp_eq_fieldSpecSite`.
-
-Note that nothing is asserted about the *images* of the `w k` in the point set of `W`: distinct
-`K`-points of the chart over one `K`-point of `X` may perfectly well have the same image
-point. -/
+/-- Let `f` be a `K`-point of the power `Wᵐ` over `X` with projections `w k`. If `w i ≠ w j`, then
+the point of `f` is not on the diagonal of the factors `i` and `j`. -/
 theorem notMem_collisionPoints_of_ne
     (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c)
     (m : ℕ) {K : Type u} [Field K] (hK : B.Contains (Spec (CommRingCat.of K)))
@@ -178,97 +113,17 @@ theorem notMem_collisionPoints_of_ne
     pointsMap B S hS _ f (fieldSpecPoint B S hS hK b) ∉
       collisionPoints B S hS X (chartObj B S hS X W c hc) m i j := by
   intro hmem
-  rw [collisionPoints, Set.mem_preimage] at hmem
-  obtain ⟨y, hy⟩ := hmem
-  induction y using Quot.ind with | _ q =>
-  rw [← pointsMap_comp_apply] at hy
-  have hy2 : FieldValuedPoint.HasCommonExtension B S hS
-      (underlying B S hS X (prodTwo B S hS X (chartObj B S hS X W c hc))).obj
-      (FieldValuedPoint.map B S hS _
-        ((toSpaces B S hS X).map (diagTwo B S hS X (chartObj B S hS X W c hc))).hom q)
-      (FieldValuedPoint.map B S hS _
-        (f ≫ ((toSpaces B S hS X).map
-          (projPair B S hS X (chartObj B S hS X W c hc) m i j)).hom)
-        ({ carrier := K, contained := hK, toBase := b, value := 𝟙 _ } :
-          FieldValuedPoint B S hS (yoneda.obj (siteObject B S hS hK b)))) :=
-    (FieldValuedPoint.class_eq_class_iff B S hS _ _ _).1 hy
-  obtain ⟨r, ⟨δ, hδ⟩, ⟨ε, hε⟩⟩ := hy2
-  -- the common extension, read as morphisms of the site and of presheaves
-  let ε' : FieldValuedPoint.siteObject B S hS
-      (underlying B S hS X (prodTwo B S hS X (chartObj B S hS X W c hc))).obj r ⟶
-    siteObject B S hS hK b := ε
-  let δ' : FieldValuedPoint.siteObject B S hS
-      (underlying B S hS X (prodTwo B S hS X (chartObj B S hS X W c hc))).obj r ⟶
-    FieldValuedPoint.siteObject B S hS
-      (underlying B S hS X (chartObj B S hS X W c hc)).obj q := δ
-  obtain ⟨uy, huy⟩ : ∃ uy : yoneda.obj (FieldValuedPoint.siteObject B S hS
-      (underlying B S hS X (chartObj B S hS X W c hc)).obj q) ⟶
-      ((toSpaces B S hS X).obj (chartObj B S hS X W c hc)).obj, yonedaEquiv uy = q.value :=
-    ⟨yonedaEquiv.symm q.value, yonedaEquiv.apply_symm_apply _⟩
-  have hεy : yonedaEquiv (yoneda.map ε' ≫ (f ≫ ((toSpaces B S hS X).map
-      (projPair B S hS X (chartObj B S hS X W c hc) m i j)).hom)) = r.value :=
-    (yonedaEquiv_naturality _ ε').symm.trans hε
-  have hvalue : yonedaEquiv (uy ≫ ((toSpaces B S hS X).map
-        (diagTwo B S hS X (chartObj B S hS X W c hc))).hom) =
-      (FieldValuedPoint.map B S hS _ ((toSpaces B S hS X).map
-        (diagTwo B S hS X (chartObj B S hS X W c hc))).hom q).value := by
-    rw [yonedaEquiv_comp, huy]
-    rfl
-  have hδy : yonedaEquiv (yoneda.map δ' ≫ (uy ≫ ((toSpaces B S hS X).map
-      (diagTwo B S hS X (chartObj B S hS X W c hc))).hom)) = r.value := by
-    rw [← yonedaEquiv_naturality, hvalue]
-    exact hδ
-  have heq : yoneda.map ε' ≫ (f ≫ ((toSpaces B S hS X).map
-        (projPair B S hS X (chartObj B S hS X W c hc) m i j)).hom) =
-      (yoneda.map δ' ≫ uy) ≫ ((toSpaces B S hS X).map
-        (diagTwo B S hS X (chartObj B S hS X W c hc))).hom :=
-    (yonedaEquiv.injective (hεy.trans hδy.symm)).trans (Category.assoc _ _ _).symm
-  -- composing with either projection of `W ×_X W` identifies the two `K`-points
-  have step : ∀ (pr : prodTwo B S hS X (chartObj B S hS X W c hc) ⟶
-        chartObj B S hS X W c hc) (k : Fin m),
-      projPair B S hS X (chartObj B S hS X W c hc) m i j ≫ pr =
-        Pi.π (fun _ : Fin m ↦ chartObj B S hS X W c hc) k →
-      diagTwo B S hS X (chartObj B S hS X W c hc) ≫ pr =
-        𝟙 (chartObj B S hS X W c hc) →
-      yoneda.map ε' ≫ (f ≫ ((toSpaces B S hS X).map
-        (Pi.π (fun _ : Fin m ↦ chartObj B S hS X W c hc) k)).hom) =
-          yoneda.map δ' ≫ uy := by
-    intro pr k hpr hdg
-    have hprh : ((toSpaces B S hS X).map
-          (projPair B S hS X (chartObj B S hS X W c hc) m i j)).hom ≫
-        ((toSpaces B S hS X).map pr).hom =
-        ((toSpaces B S hS X).map
-          (Pi.π (fun _ : Fin m ↦ chartObj B S hS X W c hc) k)).hom := by
-      rw [← hom_toSpaces_map_comp, hpr]
-    have hdgh : ((toSpaces B S hS X).map
-          (diagTwo B S hS X (chartObj B S hS X W c hc))).hom ≫
-        ((toSpaces B S hS X).map pr).hom = 𝟙 _ := by
-      rw [← hom_toSpaces_map_comp, hdg, CategoryTheory.Functor.map_id]
-      rfl
-    have h := congrArg (· ≫ ((toSpaces B S hS X).map pr).hom) heq
-    simpa only [Category.assoc, hprh, hdgh, Category.comp_id] using h
-  have hcol : yoneda.map ε' ≫ (f ≫ ((toSpaces B S hS X).map
-        (Pi.π (fun _ : Fin m ↦ chartObj B S hS X W c hc) i)).hom) =
-      yoneda.map ε' ≫ (f ≫ ((toSpaces B S hS X).map
-        (Pi.π (fun _ : Fin m ↦ chartObj B S hS X W c hc) j)).hom) :=
-    (step (pullback.fst (toFinal B S hS (chartObj B S hS X W c hc))
-          (toFinal B S hS (chartObj B S hS X W c hc))) i
-        (projPair_comp_fst B S hS X (chartObj B S hS X W c hc) m i j)
-        (diagTwo_comp_fst B S hS X (chartObj B S hS X W c hc))).trans
-      (step (pullback.snd (toFinal B S hS (chartObj B S hS X W c hc))
-          (toFinal B S hS (chartObj B S hS X W c hc))) j
-        (projPair_comp_snd B S hS X (chartObj B S hS X W c hc) m i j)
-        (diagTwo_comp_snd B S hS X (chartObj B S hS X W c hc))).symm
-  refine hne (eq_of_comp_eq_fieldSpecSite B S hS r.contained hK r.toBase b ε' (w i) (w j)
+  rw [collisionPoints, Set.mem_preimage, ← pointsMap_comp_apply] at hmem
+  obtain ⟨Om, _, hOm, bOm, ε, v, hv⟩ := exists_fieldExtension_comp_eq B S hS hK b _ _ hmem
+  obtain ⟨hi, hj⟩ := (comp_projPair_eq_iff B S hS X (chartObj B S hS X W c hc) m i j
+    (yoneda.map ε ≫ f) v).1 ((Category.assoc _ _ _).trans hv)
+  refine hne (eq_of_comp_eq_fieldSpecSite B S hS hOm hK bOm b ε (w i) (w j)
     (yoneda.map_injective ?_))
   rw [Functor.map_comp, Functor.map_comp, ← hf i, ← hf j]
-  exact hcol
+  exact ((Category.assoc _ _ _).symm.trans (hi.trans hj.symm)).trans (Category.assoc _ _ _)
 
-/-- **A lift of pairwise distinct `K`-points of the chart lands in the complement of the
-diagonals at every point.** The quantification over all points of the spectrum of `K` is not an
-extra hypothesis: the point set of the spectrum of a field, read as a representable presheaf, is
-a singleton, so there is only the canonical point to check, and
-`AlgebraicGeometry.Space.SpacesEtale.notMem_collisionPoints_of_ne` checks it. -/
+/-- A `K`-point of the power `Wᵐ` over `X` with distinct projections lies in the complement of the
+diagonals. -/
 theorem mem_diagonalComplementPoints_of_injective
     (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c)
     (m : ℕ) {K : Type u} [Field K] (hK : B.Contains (Spec (CommRingCat.of K)))
@@ -289,25 +144,9 @@ theorem mem_diagonalComplementPoints_of_injective
   exact fun i j hij ↦
     notMem_collisionPoints_of_ne B S hS X W c hc m hK b w f hf (fun h ↦ hij (hinj h))
 
-/-- **`d` pairwise distinct `K`-points of a separated étale chart, all lying over one
-`K`-point of the algebraic space, give a `K`-point of the complement of the diagonals whose
-projections are exactly those points.**
-
-Here `V` is an object of the site presented with an identification `e` of the presheaf it
-represents with the complement of the diagonals in the `d`-fold self-product of the chart over
-`X`, which is how `AlgebraicGeometry.Space.SpacesEtale.exists_diagonalComplementObj` delivers
-it; the projections are
-`AlgebraicGeometry.Space.SpacesEtale.diagonalComplementProj`.
-
-The number of points is written `m + 1` because the empty self-product is a final object of the
-spaces-étale site and not the chart, so the lift of a family to the self-product is available
-only for a nonempty family.
-
-This is the converse of
-`AlgebraicGeometry.Space.SpacesEtale.comp_yoneda_map_diagonalComplementProj_ne` and the
-geometric half of the surjectivity step of [Stacks, Tag 089J]. It is *not* that step: nothing
-here produces the `d` distinct `K`-points, which over the open where the fibre degree of the
-chart is minimal requires a separable extension of the residue field of a point of `X`. -/
+/-- Let `V` represent the complement of the diagonals in the `(m + 1)`-fold fibre product of the
+chart `W` over `X`. Every family of `m + 1` distinct `K`-points of `W` over one `K`-point of `X`
+consists of the projections of a `K`-point of `V`. -/
 theorem exists_comp_diagonalComplementProj_eq
     (W : BigFppfOver B S hS) (c : yoneda.obj W ⟶ X.obj) (hc : IsEtale B S hS c)
     (hsep : IsSeparated B S hS c) (m : ℕ) (V : BigFppfOver B S hS)

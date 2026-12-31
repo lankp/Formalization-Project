@@ -13,11 +13,21 @@ public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
 public import SchemeTheory.MorphismsOfSchemes.KummerCover.Defs
 public import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
 public import SchemeTheory.PropertiesOfSchemes.Regular
+import Mathlib.Data.ENat.BigOperators
+import Mathlib.FieldTheory.RatFunc.Degree
+import Mathlib.NumberTheory.RamificationInertia.Inertia
+import Mathlib.Tactic
 import Preliminaries.CommutativeAlgebra.KummerAlgebra.Cyclic
+import Preliminaries.Topology.Dimension.Codimension
+import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
 import SchemeTheory.Divisors.DivisorFunctions.Basic
 import SchemeTheory.Divisors.StrictNormalCrossings.LocalEquations
+import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
 import SchemeTheory.MorphismsOfSchemes.NormalizationIn.GenericFibre
+import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+import SchemeTheory.PropertiesOfSchemes.Serre
 
 /-!
 # Normalized cyclic covers are locally images of Kummer covers

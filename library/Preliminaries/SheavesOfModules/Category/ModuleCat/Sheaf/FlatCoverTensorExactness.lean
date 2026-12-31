@@ -2,99 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatCoverTensorExactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Free
-public import Mathlib.Algebra.Homology.ShortComplex.Abelian
-public import Mathlib.Algebra.Homology.ShortComplex.Limits
-public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-public import Mathlib.Algebra.Homology.ShortComplex.SnakeLemma
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
-public import Preliminaries.ModulesOnSites.Presheaf.ObjectwiseFlat
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatnessAndRightExactness
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.ModulesOnSites.Presheaf.ObjectwiseFlat
+public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
 
-/-! # Flat covers of sheaves of modules, and Stacks 03EX (2) with the site universes free
-
-Let `(C, J)` be a site and `O` a sheaf of commutative rings on it, with the universe of the
-sections of `O` independent of the two universes of the site. This file proves Stacks 03EX
-part (2) in that generality: if `0 → F'' → F' → F → 0` is a short exact sequence of
-`O`-modules whose third term `F` is flat, then tensoring with any `O`-module `G` keeps the
-sequence short exact.
-
-The proof is the one in the source, and it is the same proof as that of
-`DCAG.SheafOfModules.FlatTensorShortExact.sheafTensorRight_shortExact_of_flat`: pick a flat
-`G'` with an epimorphism onto `G`,
-let `G''` be its kernel, and feed the three rows `(-) ⊗ G''`, `(-) ⊗ G'`, `(-) ⊗ G` of the
-resulting diagram to the snake lemma. What is new here is twofold.
-
-* The **flat cover** of `G` is produced differently, and that is what frees the universes. The
-  proof there gets it from Stacks 03EW (3) in the shape of a direct sum of extensions by zero
-  of structure sheaves of slices, which is available only for a site whose objects, morphisms
-  and sections share one universe, because the comparison of the two descriptions of an
-  extension by zero (Stacks 03EJ) is. Here the flat cover is instead the sheafification of the
-  *free* presheaf of modules on the presheaf of sets of sections of `G`: its sections are free
-  modules, hence flat, so it is a flat presheaf of modules by Stacks 03ES, and the
-  sheafification of a flat presheaf of modules is a flat sheaf of modules by Stacks 03ET —
-  both of which are available with all universes independent.
-* The three rows are tensored on the **right** by the coefficient, which is the order in which
-  flatness of a sheaf of modules is defined (Stacks 03ER (3)), so the middle row is short exact
-  by the definition of flatness and no braiding is needed there. The braiding is needed
-  instead for the vanishing of the third term of the kernel row, where `exactness of (-) ⊗ F`
-  has to be read as left exactness of `F ⊗ (-)`.
+/-!
+# Flat covers, and tensor products of exact sequences with flat third term
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.FlatCover.freeCover` and
-  `DCAG.SheafOfModules.FlatCover.freeCoverπ`: the free presheaf of modules on the sections of
-  a sheaf of modules, and the canonical morphism from it.
-* `DCAG.SheafOfModules.FlatCover.valPresheaf`: the underlying presheaf of modules of a sheaf
-  of modules, at the reducible spelling of the ring presheaf.
+* `DCAG.SheafOfModules.FlatCover.freeCover`: the free presheaf of modules on the sections of `M`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.FlatCover.exists_epi_from_isFlat`: Stacks 03EW (3) in the form its
-  clients want — every sheaf of modules receives an epimorphism from a flat one — with the
-  module, ring and site universes independent except that the module universe equals the ring
-  universe.
-* `DCAG.SheafOfModules.FlatCover.shortExact_map_sheafTensorFlipObj`: Stacks 03EX (2) for the
-  tensor bifunctor of Stacks 06YM, with the coefficient as the right tensor factor.
-
-## Implementation notes
-
-The module universe is equal to the universe of the sections of the structure sheaf. That is
-forced, not chosen: the flat cover is a free module on the set of sections of `G`, and the
-carrier of a free module on a set in `Type z` over a ring in `Type w` lies in
-`Type (max w z)`. So no flat object of `SheafOfModules.{z}` can surject onto a general
-`G` when `z` is strictly below `w` — indeed the structure sheaf itself is then not an object
-of that category — and the source's argument has no purchase there.
-
-All sheaf-level constructions use the canonical coefficient sheaf
-`DCAG.SheafOfModules.Tensor.ringSheaf O`. Its underlying presheaf is
-`O.obj ⋙ forget₂ CommRingCat RingCat`, which is also the `ringPresheaf O.obj` used by the
-presheaf-level free-module construction. No comparison of coefficient sheaves is required.
-The local sheaf-composition instance keeps the site universes independent of the sections
-universe when applying the flatness interface.
-
-Preservation of zero morphisms by the two tensor functors is read off their preservation of
-finite colimits — a functor preserving the initial object preserves zero morphisms — rather than
-proved by hand on pure tensors. That is shorter than a computation on sections.
+* `DCAG.SheafOfModules.FlatCover.exists_epi_from_isFlat`: every sheaf of modules is a quotient of a
+  flat one.
+* `DCAG.SheafOfModules.FlatCover.shortExact_map_sheafTensorFlipObj`: the tensor product of a short
+  exact sequence with a module is exact if the third term of the sequence is flat.
 
 ## References
 
-* [Stacks Project, Tag 03EX](https://stacks.math.columbia.edu/tag/03EX)
 * [Stacks Project, Tag 03EW](https://stacks.math.columbia.edu/tag/03EW)
-* [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER)
-* [Stacks Project, Tag 03ES](https://stacks.math.columbia.edu/tag/03ES)
-* [Stacks Project, Tag 03ET](https://stacks.math.columbia.edu/tag/03ET)
-* [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
-* [Stacks Project, Tag 05NJ](https://stacks.math.columbia.edu/tag/05NJ)
+* [Stacks Project, Tag 03EX](https://stacks.math.columbia.edu/tag/03EX)
 -/
 
 @[expose] public noncomputable section
@@ -113,35 +51,31 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   (O : Sheaf J CommRingCat.{w})
 
-/-- The presheaf of modules underlying a sheaf of modules, spelled over `ringPresheaf O.obj`
-rather than over `(DCAG.SheafOfModules.Tensor.ringSheaf O).obj`. -/
+/-- A sheaf of modules as a presheaf of modules over the presheaf of commutative rings. -/
 abbrev valPresheaf (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     PresheafOfModules.{w} (ringPresheaf O.obj) := M.val
 
-/-- The free presheaf of `O`-modules on the presheaf of sets of sections of `M`. -/
+/-- The free presheaf of modules on the sections of `M`. -/
 def freeCover (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     PresheafOfModules.{w} (ringPresheaf O.obj) :=
   PresheafOfModules.freeObj ((valPresheaf O M).presheaf ⋙ forget AddCommGrpCat)
 
-/-- The canonical morphism from the free presheaf of modules on the sections of `M` to `M`,
-sending the generator indexed by a section to that section. -/
+/-- The morphism from the free presheaf of modules on the sections of `M` to `M`. -/
 def freeCoverπ (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     freeCover O M ⟶ valPresheaf O M :=
   PresheafOfModules.freeObjDesc (𝟙 _)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- Every section of `M` is in the image of `freeCoverπ`, being the image of the generator it
-indexes. -/
+/-- The morphism from the free presheaf of modules on the sections of `M` is surjective. -/
 lemma freeCoverπ_surjective (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O))
     (U : Cᵒᵖ) : Function.Surjective ((freeCoverπ O M).app U) :=
-  fun x => ⟨ModuleCat.freeMk x, ModuleCat.freeDesc_apply _ x⟩
+  fun x ↦ ⟨ModuleCat.freeMk x, ModuleCat.freeDesc_apply _ x⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- The free presheaf of modules on the sections of `M` is a flat presheaf of modules: its
-sections are free modules, hence flat, and objectwise flatness suffices (Stacks 03ES). -/
+/-- The free presheaf of modules on the sections of `M` is flat. -/
 lemma freeCover_isFlat (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     AlgebraicGeometry.SheafOfModules.PresheafOfModules.IsFlat (O := O.obj) (freeCover O M) :=
-  AlgebraicGeometry.SheafOfModules.PresheafOfModules.isFlat_of_objectwise_flat _ fun U =>
+  AlgebraicGeometry.SheafOfModules.PresheafOfModules.isFlat_of_objectwise_flat _ fun U ↦
     inferInstanceAs (Module.Flat (O.obj.obj U)
       (((valPresheaf O M).presheaf ⋙ forget AddCommGrpCat).obj U →₀ O.obj.obj U))
 
@@ -155,21 +89,19 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}]
   (O : Sheaf J CommRingCat.{w})
 
-/-- **Stacks 03EW (3) in flat form.** Every sheaf of modules receives an epimorphism from a
-*flat* sheaf of modules, namely from the sheafification of the free presheaf of modules on its
-presheaf of sets of sections. -/
+/-- Every sheaf of modules is a quotient of a flat one. -/
 @[stacks 03EW "part (4): every sheaf of modules is a quotient of a flat one"]
 theorem exists_epi_from_isFlat (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     ∃ (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) (p : N ⟶ M),
       AlgebraicGeometry.SheafOfModules.IsFlat (O := O) N ∧ Epi p := by
   let a : ringPresheaf O.obj ⟶ (DCAG.SheafOfModules.Tensor.ringSheaf O).obj := 𝟙 _
   have hli : Presheaf.IsLocallyInjective J a :=
-    Presheaf.isLocallyInjective_of_injective J a fun _ _ _ h => h
+    Presheaf.isLocallyInjective_of_injective J a fun _ _ _ h ↦ h
   have hls : Presheaf.IsLocallySurjective J a :=
-    Presheaf.isLocallySurjective_of_surjective J a fun _ x => ⟨x, rfl⟩
+    Presheaf.isLocallySurjective_of_surjective J a fun _ x ↦ ⟨x, rfl⟩
   have hepi : Epi (freeCoverπ O M) :=
     PresheafOfModules.epi_of_surjective (f := freeCoverπ O M)
-      (fun {U} => freeCoverπ_surjective O M U)
+      (fun {U} ↦ freeCoverπ_surjective O M U)
   have hiso : IsIso ((PresheafOfModules.sheafificationAdjunction a).counit.app M) :=
     NatIso.isIso_app_of_isIso _ M
   have h1 : Epi ((PresheafOfModules.sheafification
@@ -177,9 +109,6 @@ theorem exists_epi_from_isFlat (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tens
     Functor.map_epi _ _
   have h2 : Epi ((PresheafOfModules.sheafificationAdjunction a).counit.app M) :=
     @IsIso.epi_of_iso _ _ _ _ _ hiso
-  -- The two morphisms are given opaque names: the middle object of the composite has two
-  -- spellings, `valPresheaf O M` and `(restrictScalars a).obj M.val`, and instance search
-  -- finds neither `Epi` hypothesis once the composite is formed with both of them in play.
   obtain ⟨p1, hp1⟩ : ∃ p1 : (PresheafOfModules.sheafification
       (R := DCAG.SheafOfModules.Tensor.ringSheaf O) a).obj (freeCover O M) ⟶
       (PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf O) a).obj
@@ -199,11 +128,6 @@ section Snake
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
--- The objectwise tensor product `tensorObj` and its restriction map `tensorMap` are
--- semireducible, so the comparison of the tensor bifunctor of Tag 06YM with the tensor functors
--- of Tag 03ER does not go through at instance transparency; they are made reducible locally, as
--- `library/Preliminaries/CohomologyOnSites/DerivedTensor/FlatnessAndRightExactness.lean`
--- does for the same comparison.
 attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.sheafTensor
   PresheafOfModules.tensorBifunctor
   AlgebraicGeometry.SheafOfModules.PresheafOfModules.tensorObj
@@ -214,24 +138,21 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   (O : Sheaf J CommRingCat.{w})
 
-/-- Tensoring on the left with a fixed sheaf of modules preserves zero morphisms, being right
-exact. -/
+/-- The functor `Y ⊗ -` preserves zero morphisms. -/
 local instance preservesZeroMorphisms_tensorObj
     (Y : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor O).obj Y).PreservesZeroMorphisms := by
   have := preservesFiniteColimits_sheafTensorObj O Y
   infer_instance
 
-/-- Tensoring on the right with a fixed sheaf of modules preserves zero morphisms, being right
-exact. -/
+/-- The functor `- ⊗ Y` preserves zero morphisms. -/
 local instance preservesZeroMorphisms_tensorFlipObj
     (Y : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj Y).PreservesZeroMorphisms := by
   have := preservesFiniteColimits_sheafTensorFlipObj O Y
   infer_instance
 
-/-- The tensor bifunctor is zero-morphism-preserving in the right variable: a zero morphism of
-coefficients induces the zero natural transformation of tensor functors. -/
+/-- The functor `Y ↦ (- ⊗ Y)` preserves zero morphisms. -/
 local instance preservesZeroMorphisms_tensorFlip :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).flip).PreservesZeroMorphisms where
   map_zero X Y := by
@@ -239,8 +160,7 @@ local instance preservesZeroMorphisms_tensorFlip :
     funext Z
     exact ((DCAG.SheafOfModules.Tensor.sheafTensor O).obj Z).map_zero X Y
 
-/-- Tensoring on the right with a fixed `Y` sends two maps of coefficients with zero composite
-to maps with zero composite. -/
+/-- If `q ≫ r = 0`, then the composition of the morphisms `Y ⊗ q` and `Y ⊗ r` is zero. -/
 private lemma sheafTensorFlip_map_app_comp_eq_zero
     {A B D : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)}
     {q : A ⟶ B} {r : B ⟶ D} (h : q ≫ r = 0)
@@ -251,8 +171,7 @@ private lemma sheafTensorFlip_map_app_comp_eq_zero
 
 variable (S : ShortComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)))
 
-/-- Tensoring a short exact sequence on the right with `Y` gives an exact sequence whose last
-map is an epimorphism, because `(-) ⊗ Y` is right exact. -/
+/-- The tensor product of a short exact sequence with `Y` is right exact. -/
 private lemma exact_and_epi_map_sheafTensorFlipObj (hS : S.ShortExact)
     (Y : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     (S.map ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj Y)).Exact ∧
@@ -262,15 +181,14 @@ private lemma exact_and_epi_map_sheafTensorFlipObj (hS : S.ShortExact)
   exact ⟨hS.exact.map_of_epi_of_preservesCokernel _ hS.epi_g inferInstance,
     preserves_epi_of_preservesColimit _ S.g⟩
 
-/-- The comparison between two rows of the snake diagram, induced by a map of the sheaves one
-tensors with. -/
+/-- The morphism from the tensor product of a sequence with `A` to that with `B`. -/
 private def tensorRowMap
     {A B : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)} (q : A ⟶ B) :
     S.map ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj A) ⟶
       S.map ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj B) :=
   S.mapNatTrans ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.map q)
 
-/-- Two consecutive comparisons of rows compose to zero when the two maps of coefficients do. -/
+/-- If `q ≫ r = 0`, then the composition of the morphisms `tensorRowMap` is zero. -/
 private lemma tensorRowMap_comp
     {A B D : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)}
     (q : A ⟶ B) (r : B ⟶ D) (h : q ≫ r = 0) :
@@ -283,9 +201,8 @@ private lemma tensorRowMap_comp
 
 variable {M M' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)} (p : M' ⟶ M)
 
-/-- Each column of the snake diagram is a cokernel presentation, because tensoring is right
-exact in the coefficient variable. -/
-private noncomputable def isColimit_tensorColumn (hp : Epi p)
+/-- The tensor product of a module with a cokernel is a cokernel. -/
+private noncomputable def isColimitTensorColumn (hp : Epi p)
     (Y : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :
     IsColimit (CokernelCofork.ofπ (((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.map p).app Y)
       (sheafTensorFlip_map_app_comp_eq_zero O (kernel.condition p) Y)) := by
@@ -295,8 +212,8 @@ private noncomputable def isColimit_tensorColumn (hp : Epi p)
   exact CokernelCofork.mapIsColimit _ hker.gIsCokernel
     ((DCAG.SheafOfModules.Tensor.sheafTensor O).obj Y)
 
-/-- The snake diagram of the source's proof: the rows are the sequence tensored with the kernel
-of `p`, with its source, and with its target. -/
+/-- The diagram of the snake lemma for the tensor products of a sequence with the kernel of `p`, the
+source and the target. -/
 private noncomputable def tensorSnakeInput (hS : S.ShortExact) (hp : Epi p)
     (hM'flat : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := O) M') :
     ShortComplex.SnakeInput
@@ -320,19 +237,18 @@ private noncomputable def tensorSnakeInput (hS : S.ShortExact) (hp : Epi p)
       h₃ := by
         refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_
         · exact (CokernelCofork.isColimitMapCoconeEquiv _ ShortComplex.π₁).symm
-            (isColimit_tensorColumn O p hp S.X₁)
+            (isColimitTensorColumn O p hp S.X₁)
         · exact (CokernelCofork.isColimitMapCoconeEquiv _ ShortComplex.π₂).symm
-            (isColimit_tensorColumn O p hp S.X₂)
+            (isColimitTensorColumn O p hp S.X₂)
         · exact (CokernelCofork.isColimitMapCoconeEquiv _ ShortComplex.π₃).symm
-            (isColimit_tensorColumn O p hp S.X₃)
+            (isColimitTensorColumn O p hp S.X₃)
       L₁_exact := (exact_and_epi_map_sheafTensorFlipObj O S hS (kernel p)).1
       epi_L₁_g := (exact_and_epi_map_sheafTensorFlipObj O S hS (kernel p)).2
       L₂_exact := (hS.map_of_exact ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj M')).exact
       mono_L₂_f := (hS.map_of_exact ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj
         M')).mono_f }
 
-/-- The third term of the kernel row of `tensorSnakeInput` vanishes, because `S.X₃ ⊗ -` is exact
-when `S.X₃` is flat and `kernel.ι p` is a monomorphism. -/
+/-- The third term of the row of kernels is zero if the third term of the sequence is flat. -/
 private lemma isZero_tensorSnakeInput_L₀_X₃ (hS : S.ShortExact) (hp : Epi p)
     (hM'flat : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := O) M')
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := O) S.X₃) :
@@ -348,9 +264,8 @@ private lemma isZero_tensorSnakeInput_L₀_X₃ (hS : S.ShortExact) (hp : Epi p)
     (KernelFork.mapIsLimit _ (kernelIsKernel (tensorRowMap O S (kernel.ι p)))
       ShortComplex.π₃)
 
-/-- **Stacks 03EX, part (2)** for the tensor bifunctor of Tag 06YM, the coefficient being the
-right tensor factor: tensoring a short exact sequence of sheaves of modules whose third term is
-flat with any sheaf of modules gives a short exact sequence. -/
+/-- The tensor product of a short exact sequence with a module is exact if the third term of the
+sequence is flat. -/
 theorem shortExact_map_sheafTensorFlipObj (hS : S.ShortExact)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := O) S.X₃)
     (G : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O)) :

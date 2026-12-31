@@ -2,45 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/EtaleNeighbourhood/ResidueField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
-public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Affine.ResidueField
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.ReduceModChar
 public import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MoreOnMorphisms.Flatness.EtaleNeighborhood
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Affine.ResidueField
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Realizing a prescribed residue field extension by an étale neighbourhood
-
-Given a point `s` of a scheme `S` and a finite separable extension `k` of the residue field
-`κ(s)`, there is an étale neighbourhood of `(S, s)` whose distinguished point has residue field
-`k` over `κ(s)`. Together with Tag 02LE this says that the residue field extensions realized by
-étale neighbourhoods are exactly the finite separable ones.
+# Residue fields of étale neighbourhoods
 
 ## Main results
 
-* `AlgebraicGeometry.exists_etaleNeighborhood_residueField_algEquiv` realizes a finite
-  separable extension as the residue field of an étale neighbourhood.
-* `AlgebraicGeometry.exists_etaleNeighborhood_residueField_algEquiv_and_isAffine` is the same
-  statement with the neighbourhood moreover affine.
-
-## Implementation notes
-
-The algebra structure on the residue field of the distinguished point is induced by the
-canonical residue field map `AlgebraicGeometry.EtaleNeighborhood.residueFieldMap` of the
-neighbourhood. Thus the algebra equivalence records compatibility with the given extension of
-the base residue field, not merely an isomorphism of the underlying fields.
-
-The construction is local on the base: after choosing an affine chart `Spec R ⟶ S` around `s`,
-the extension is realized on the ring level by
-`Algebra.exists_etale_liesOver_residueFieldRingEquiv` (Tag 00UD), and the resulting residue field
-map is compared with the residue field map over the scheme `S`.
+* `AlgebraicGeometry.exists_etaleNeighborhood_residueField_algEquiv`: a finite separable extension
+  of the residue field at `s` is the residue field of an étale neighbourhood of `s`.
+* `AlgebraicGeometry.exists_etaleNeighborhood_residueField_algEquiv_and_isAffine`: the neighbourhood
+  can be chosen affine.
 
 ## References
 
-* [Stacks Project, Tag 02LF](https://stacks.math.columbia.edu/tag/02LF)
+* [Stacks Project, Tag 02LF](02LF)
 -/
 
 @[expose] public noncomputable section
@@ -51,14 +69,11 @@ universe u v
 
 namespace AlgebraicGeometry
 
-/-- Along an affine chart `i : Spec R ⟶ S` of a neighbourhood of `s`, the residue field map of
-the composite `Spec T ⟶ Spec R ⟶ S` agrees with the residue field map of `i` followed by the
-map of residue fields of primes induced by `f : R ⟶ T`. -/
-lemma chartResidueFieldMap_bridge {S : Scheme.{u}} {s : S}
-    (R : CommRingCat.{u}) (i : Spec R ⟶ S) [IsOpenImmersion i]
-    (y : Spec R) (hy : i y = s)
-    (T : CommRingCat.{u}) (f : R ⟶ T) (z : Spec T)
-    (hz : Spec.map f z = y) :
+/-- For a chart `i : Spec R ⟶ S` and `f : R ⟶ T`, the map on residue fields of `Spec T ⟶ Spec R ⟶ S`
+is that of `i` followed by the map on residue fields of primes given by `f`. -/
+private lemma residueFieldMap_specMap_comp {S : Scheme.{u}} {s : S}
+    (R : CommRingCat.{u}) (i : Spec R ⟶ S) (y : Spec R) (hy : i y = s)
+    (T : CommRingCat.{u}) (f : R ⟶ T) (z : Spec T) (hz : Spec.map f z = y) :
     ((S.residueFieldCongr hy).inv ≫
       (i.residueFieldMap y) ≫
       (Scheme.Spec.residueFieldIso R y).hom ≫
@@ -69,16 +84,30 @@ lemma chartResidueFieldMap_bridge {S : Scheme.{u}} {s : S}
         (Scheme.Spec.residueFieldIso T z).hom).hom := by
   subst y
   rw [← specResidueFieldMap_bridge f z]
-  simp only [CommRingCat.ofHom_hom, Scheme.residueFieldMap_comp,
-    Iso.hom_inv_id_assoc]
-  rfl
+  simp only [CommRingCat.ofHom_hom, Scheme.residueFieldMap_comp, Iso.hom_inv_id_assoc]
+  exact congrArg (fun k ↦ ((S.residueFieldCongr hy).inv ≫ k).hom) (Category.assoc _ _ _).symm
 
-/-- The construction realizing a finite separable extension of `κ(s)` étale-locally, in the
-form it is produced: the neighbourhood is the spectrum of an étale algebra over an affine chart
-around `s`, so its scheme is affine. Affineness is recorded here because an existential that
-forgets it cannot recover it, and consumers that have to place the neighbourhood in a size
-cutoff site need it. -/
-@[ega "IV 18.8.6" "more general", sga "2 XIV 3.4"]
+/-- Let `K ≃ κ(p)` and let `k` be a finite separable extension of `K`.  Then there are an étale
+`R`-algebra `T` and a prime `q` of `T` over `p` with `κ(q) ≃ k` over `K`. -/
+private lemma exists_etale_residueField_ringEquiv {R : Type u} [CommRing R] (p : Ideal R)
+    [p.IsPrime] {K : Type u} {k : Type v} [Field K] [Field k] [Algebra K k] [Module.Finite K k]
+    [Algebra.IsSeparable K k] (h : K ≃+* p.ResidueField) :
+    ∃ (T : Type u) (_ : CommRing T) (_ : Algebra R T) (_ : Algebra.Etale R T) (q : Ideal T)
+      (_ : q.IsPrime) (_ : q.LiesOver p) (e : q.ResidueField ≃+* k),
+      ∀ a, e (Ideal.ResidueField.map p q (algebraMap R T) (q.over_def p) (h a)) =
+        algebraMap K k a := by
+  let : Algebra p.ResidueField k := ((algebraMap K k).comp h.symm.toRingHom).toAlgebra
+  have hk (a : K) : algebraMap p.ResidueField k (h a) = algebraMap K k a :=
+    congrArg (algebraMap K k) (h.symm_apply_apply a)
+  have : Module.Finite p.ResidueField k :=
+    Module.Finite.of_equiv_equiv h (RingEquiv.refl k) (RingHom.ext hk)
+  have : Algebra.IsSeparable p.ResidueField k :=
+    Algebra.IsSeparable.of_equiv_equiv h (RingEquiv.refl k) (RingHom.ext hk)
+  obtain ⟨T, _, _, _, q, _, _, e, he⟩ := Algebra.exists_etale_liesOver_residueFieldRingEquiv p k
+  exact ⟨T, _, _, ‹_›, q, ‹_›, ‹_›, e, fun a ↦ (RingHom.congr_fun he (h a)).trans (hk a)⟩
+
+/-- A finite separable extension of `κ(s)` is the residue field at the distinguished point of an
+affine étale neighbourhood of `s`.  See also [EGA IV, 18.8.6], [SGA 2, XIV 3.4]. -/
 theorem exists_etaleNeighborhood_residueField_algEquiv_and_isAffine
     (S : Scheme.{u}) (s : S) (k : Type v) [Field k]
     [Algebra (S.residueField s) k]
@@ -88,22 +117,9 @@ theorem exists_etaleNeighborhood_residueField_algEquiv_and_isAffine
       letI := U.residueFieldMap.hom.toAlgebra
       Nonempty (U.scheme.residueField U.point ≃ₐ[S.residueField s] k) ∧ IsAffine U.scheme := by
   obtain ⟨R, i, _, y, hy⟩ := S.exists_Spec_apply_eq s
-  let h : S.residueField s ≃+* y.asIdeal.ResidueField :=
+  obtain ⟨T, _, _, _, q, _, _, e, he⟩ := exists_etale_residueField_ringEquiv (k := k) y.asIdeal
     ((S.residueFieldCongr hy).symm ≪≫ asIso (i.residueFieldMap y) ≪≫
       Scheme.Spec.residueFieldIso R y).commRingCatIsoToRingEquiv
-  let : Algebra y.asIdeal.ResidueField k :=
-    ((algebraMap (S.residueField s) k).comp h.symm.toRingHom).toAlgebra
-  have hcomp : (algebraMap y.asIdeal.ResidueField k).comp h.toRingHom =
-      algebraMap (S.residueField s) k := by
-    ext a
-    change algebraMap (S.residueField s) k (h.symm (h a)) = _
-    simp
-  have : Module.Finite y.asIdeal.ResidueField k :=
-    Module.Finite.of_equiv_equiv h (RingEquiv.refl k) hcomp
-  have : Algebra.IsSeparable y.asIdeal.ResidueField k :=
-    Algebra.IsSeparable.of_equiv_equiv h (RingEquiv.refl k) hcomp
-  obtain ⟨T, _, _, _, q, _, _, e, he⟩ :=
-    Algebra.exists_etale_liesOver_residueFieldRingEquiv y.asIdeal k
   let f : R ⟶ CommRingCat.of T := CommRingCat.ofHom (algebraMap R T)
   let z : Spec (CommRingCat.of T) := ⟨q, inferInstance⟩
   have hz : Spec.map f z = y := PrimeSpectrum.ext (q.over_def y.asIdeal).symm
@@ -114,28 +130,16 @@ theorem exists_etaleNeighborhood_residueField_algEquiv_and_isAffine
       point := z
       toBase := Spec.map f ≫ i
       map_point := by simpa [hz] using hy }
-  refine ⟨U, ?_, inferInstance⟩
   let := U.residueFieldMap.hom.toAlgebra
-  refine ⟨AlgEquiv.ofRingEquiv (f :=
-    (Scheme.Spec.residueFieldIso (CommRingCat.of T) z).commRingCatIsoToRingEquiv.trans e)
-      fun a => ?_⟩
-  change e ((Scheme.Spec.residueFieldIso (CommRingCat.of T) z).hom
-    (U.residueFieldMap.hom a)) = algebraMap (S.residueField s) k a
-  have hb' : e ((Ideal.ResidueField.map y.asIdeal q (algebraMap R T)
-      (q.over_def y.asIdeal)) (h a)) =
-      e ((Scheme.Spec.residueFieldIso (CommRingCat.of T) z).hom
-        (U.residueFieldMap.hom a)) := by
-    convert congrArg (fun g : S.residueField s →+* q.ResidueField => e (g a))
-      (chartResidueFieldMap_bridge R i y hy (CommRingCat.of T) f z hz) using 1 <;> rfl
-  rw [← hb']
-  simpa only [RingHom.comp_apply, RingEquiv.coe_toRingHom] using
-    (congrArg (fun g : y.asIdeal.ResidueField →+* k => g (h a)) he).trans
-      (congrArg (fun g : S.residueField s →+* k => g a) hcomp)
+  exact ⟨U, ⟨AlgEquiv.ofRingEquiv (f :=
+    (Scheme.Spec.residueFieldIso (CommRingCat.of T) z).commRingCatIsoToRingEquiv.trans e) fun a ↦
+      (congrArg e (RingHom.congr_fun
+        (residueFieldMap_specMap_comp R i y hy (CommRingCat.of T) f z hz) a)).symm.trans (he a)⟩,
+    inferInstance⟩
 
-/-- **Stacks Project, Tag 02LF.** Every finite separable extension of the
-residue field at a point is realized by the residue field at the chosen point
-of an étale neighborhood. -/
-@[stacks 02LF, sga "2 XIV 3.4", ega "IV 18.8.6" "more general"]
+/-- A finite separable extension of `κ(s)` is the residue field at the distinguished point of an
+étale neighbourhood of `s`.  See also [EGA IV, 18.8.6]. -/
+@[stacks 02LF, sga "2 XIV 3.4"]
 theorem exists_etaleNeighborhood_residueField_algEquiv
     (S : Scheme.{u}) (s : S) (k : Type v) [Field k]
     [Algebra (S.residueField s) k]

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/SchemeTheoreticImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,25 +15,9 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Flat base change of scheme-theoretic images
 
-The scheme-theoretic image of a quasi-compact morphism of schemes commutes with flat base
-change. Writing the morphism as a scheme-theoretically dominant map onto its image followed by
-a closed immersion, flatness of the base change keeps the first factor scheme-theoretically
-dominant, so its kernel stays trivial and the image of the base change is cut out by the
-inverse image of the original ideal sheaf.
-
-## Main results
-
-* `AlgebraicGeometry.ker_pullback_snd_eq_comap` identifies the ideal sheaf defining the
-  scheme-theoretic image after base change with the inverse image of the original defining
-  ideal sheaf.
-
-## Implementation notes
-
-The scheme-theoretic image of a morphism `g` is the closed subscheme associated to `g.ker`.
-Mathlib represents the inverse image of this closed subscheme by `g.ker.comap f`; its associated
-scheme is canonically isomorphic to the fibre product via `IdealSheafData.comapIso`. Thus the
-equality of ideal sheaves below is the equality of closed subschemes in the source, while
-avoiding an equality between noncanonical choices of pullback objects.
+* `AlgebraicGeometry.ker_pullback_snd_eq_comap`: the scheme-theoretic image of a quasi-compact
+  morphism commutes with flat base change; its ideal sheaf after base change is the inverse image of
+  the original one.
 
 ## References
 
@@ -47,9 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 081I.** The defining ideal sheaf of the scheme-theoretic image of a
-quasi-compact morphism after flat base change is the inverse image of its defining ideal
-sheaf. -/
+/-- **Stacks 081I.** The ideal sheaf of the scheme-theoretic image of a quasi-compact morphism after
+flat base change is the inverse image of the original ideal sheaf. -/
 @[stacks 081I, ega "IV 2.3.2"]
 public theorem ker_pullback_snd_eq_comap {X Y V : Scheme.{u}}
     (f : X ⟶ Y) (g : V ⟶ Y) [Flat f] [QuasiCompact g] :

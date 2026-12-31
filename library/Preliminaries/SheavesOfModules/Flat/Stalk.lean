@@ -2,37 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/Flat/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.RingTheory.Flat.Basic
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Preliminaries.ModulesOnSites.Flat
-public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.Basic
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.StalkTensor
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.TorOneAndSkyscraper
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.FlatIffTorOne
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Preliminaries.SheavesOfModules.TensorExactness
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Std.Tactic.BVDecide.Normalize.Prop
+public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
 public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
 
 /-!
-# Flatness of a module on a ringed space is detected on stalks
-
-A sheaf of modules over the structure sheaf of a ringed space is flat exactly when its module
-stalk at every point is flat over the stalk of the structure sheaf.
+# Flatness of a sheaf of modules on stalks
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat`: flatness of a sheaf of modules on
-  a ringed space is equivalent to flatness of all of its stalks.
+* `AlgebraicGeometry.SheafOfModules.sheafTensorRight_exact_iff_preservesMonomorphisms`: a sheaf of
+  modules `F` is flat if and only if `- ⊗ F` preserves monomorphisms.
+* `AlgebraicGeometry.SheafOfModules.flat_iff_sheafTensorRight_preservesMonomorphisms`: a sheaf of
+  modules `F` is flat in the sense of `OXModule.Flat` if and only if `- ⊗ F` preserves
+  monomorphisms.
+* `AlgebraicGeometry.SheafOfModules.isFlat_iff_stalk_flat`: a sheaf of modules is flat if and only
+  if every stalk is flat over the stalk of the structure sheaf.
 
 ## References
 
+* [Stacks Project, Tag 05ND](https://stacks.math.columbia.edu/tag/05ND)
 * [Stacks Project, Tag 05NE](https://stacks.math.columbia.edu/tag/05NE)
 -/
 
@@ -46,8 +61,6 @@ universe u
 
 namespace AlgebraicGeometry.SheafOfModules
 
-open DCAG.SheafOfModules.TensorStalkRingedSpace
-
 noncomputable local instance (X : TopCat.{u}) :
     HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u} :=
   hasSheafifyEssentiallySmallSite _ _
@@ -56,10 +69,8 @@ noncomputable local instance (X : TopCat.{u}) :
     (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-
-/-- A sheaf of modules `F` over a sheaf of commutative rings is flat exactly when tensoring with
-`F` preserves monomorphisms. -/
-public theorem sheafTensorRight_exact_iff_preservesMonomorphisms
+/-- A sheaf of modules `F` is flat if and only if `- ⊗ F` preserves monomorphisms. -/
+theorem sheafTensorRight_exact_iff_preservesMonomorphisms
     {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (F : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} O)) :
@@ -81,21 +92,10 @@ public theorem sheafTensorRight_exact_iff_preservesMonomorphisms
     let : T.PreservesHomology := Functor.preservesHomology_of_preservesMonos_and_cokernels T
     exact ⟨Functor.preservesFiniteLimits_of_preservesHomology T, inferInstance⟩
 
-/-- On the ringed space attached to a sheaf of rings `O`, the flatness `OXModule.Flat` of Tag 05ND
-(stated with Mathlib's sheafification) says that tensoring with `F` preserves monomorphisms. -/
-theorem flat_iff_sheafTensorRight_preservesMonomorphisms {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
-    (F : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} O)) :
-    OXModule.Flat (X := ringedSpaceOfSheaf O) F ↔
-      ((DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F).PreservesMonomorphisms :=
-  Functor.PreservesMonomorphisms.iso_iff
-    (Functor.isoWhiskerLeft (_root_.SheafOfModules.forget _ ⋙
-      MonoidalCategory.tensorRight F.val) (DCAG.SheafOfModules.Tensor.sheafificationIso O))
-
-/-- A module sheaf on a ringed space is flat precisely when each of its
-stalks is flat over the corresponding stalk of the structure sheaf. -/
+/-- A sheaf of modules is flat if and only if every stalk is flat over the stalk of the structure
+sheaf. -/
 @[stacks 05NE]
-public theorem isFlat_iff_stalk_flat {X : TopCat.{u}}
+theorem isFlat_iff_stalk_flat {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.{u})
     (F : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} O)) :
     IsFlat F ↔
@@ -108,9 +108,7 @@ public theorem isFlat_iff_stalk_flat {X : TopCat.{u}}
                 (O.obj ⋙ forget₂ CommRingCat.{u} RingCat.{u})).presheaf) x))
         Module.Flat (TopCat.Presheaf.stalk (C := CommRingCat.{u}) (X := X) O.obj x)
           (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) (X := X) F.val.presheaf x) := by
-  change IsFlat F ↔ OXModule.FlatStalkwise (X := ringedSpaceOfSheaf O) F
-  exact (sheafTensorRight_exact_iff_preservesMonomorphisms O F).trans <|
-    (flat_iff_sheafTensorRight_preservesMonomorphisms O F).symm.trans
-      (OXModule.flat_iff_flat_stalk (X := ringedSpaceOfSheaf O) F)
+  exact (sheafTensorRight_exact_iff_preservesMonomorphisms O F).trans
+    (preservesMonomorphisms_sheafTensor_flip_iff (X := ringedSpaceOfSheaf O) F)
 
 end AlgebraicGeometry.SheafOfModules

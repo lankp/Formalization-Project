@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceBoundedBelow
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingPair
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
@@ -13,12 +14,14 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perf
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeDerivedSections
+public import Preliminaries.Categories.Adjunction.CounitHomExt
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionSingleIso
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackPseudoCoherent
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaBaseChange
-public import Preliminaries.CohomologyOnSites.Monoidal.InterfaceDerivedTensorComparison
-public import Preliminaries.MoreOnAlgebra.DerivedComplete.AdicKoszulCompletion.LiftReflection
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.TensorBifunctorIsoGeneral
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.PropertiesOfSchemes.FormalGeometry.CompletionCriteria.OpenExtension
 
@@ -97,7 +100,7 @@ def derivedPullbackTildeOfKFlatIso {R A : CommRingCat.{u}} (φ : R ⟶ A)
   (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
         (Spec.map φ).toLRSHom.toShHom).mapIso ((tilde.functor R).mapDerivedCategoryFactors.app P) ≪≫
     DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat (Spec.map φ).toLRSHom.toShHom _
-      (DCAG.TildeStalk.kFlatTilde R P hP) ≪≫
+      (DCAG.TildeStalk.kFlatComplex_tilde R P hP) ≪≫
     DerivedCategory.Q.mapIso ((tildePullbackComplexIso R A φ).app P) ≪≫
     ((tilde.functor A).mapDerivedCategoryFactors.app _).symm
 
@@ -137,7 +140,7 @@ theorem isZero_homology_tensorPullbackSingle_tilde_iff {R A : CommRingCat.{u}} (
   refine (((DerivedCategory.homologyFunctor _ j).mapIso e₁).isZero_iff.trans
     (StandardModel.isZero_homology_mapDerivedCategory_obj_iff A _ j)).trans
       (Iff.trans ?_ ((DerivedCategory.homologyFunctor _ j).mapIso e₂).isZero_iff)
-  exact (KoszulLiftReflectionAudit.isZero_homology_mapDerivedCategory_iff
+  exact (DCAG.DerivedCategoryHomology.isZero_homology_mapDerivedCategory_iff
     (ModuleCat.restrictScalars φ.hom) _ j).symm
 
 /-- **[GW23, Lemma 22.51] for affine schemes.**  Let `φ : R ⟶ A` be a ring map and

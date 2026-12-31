@@ -2,34 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcDescentProperties/NoetherianNormalDecomposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Normal
 public import SchemeTheory.PropertiesOfSchemes.NormalCoproduct
 
 /-!
-# A connected Noetherian normal scheme is irreducible
-
-A connected Noetherian normal scheme is irreducible.
+# Connected Noetherian normal schemes are irreducible
 
 ## Main results
 
-* `AlgebraicGeometry.irreducibleSpace_of_isNormal_of_connectedSpace`: a connected Noetherian
-  normal scheme is irreducible.
-
-## Implementation notes
-
-The decomposition of a normal Noetherian scheme into a finite disjoint union of normal integral
-schemes is `AlgebraicGeometry.isNormal_iff_exists_iso_finite_coproduct_integral_normal`, in
-`SchemeTheory.PropertiesOfSchemes.NormalCoproduct`, where the tag it realises is carried.
-
-For the irreducibility corollary the coproduct is connected, so exactly one summand occurs and
-the coproduct is homeomorphic to that single integral piece.
+* `AlgebraicGeometry.irreducibleSpace_of_isNormal_of_connectedSpace`: the statement above.
 
 ## References
 
@@ -44,9 +28,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A connected coproduct of a family of nonempty irreducible schemes is irreducible: only one
-summand can occur. -/
-public theorem irreducibleSpace_coproduct_of_connectedSpace {ι : Type u} (Y : ι → Scheme.{u})
+/-- A connected coproduct of integral schemes is irreducible. -/
+theorem irreducibleSpace_coproduct_of_connectedSpace {ι : Type u} (Y : ι → Scheme.{u})
     [∀ i, IsIntegral (Y i)] [ConnectedSpace (∐ Y : Scheme.{u})] :
     IrreducibleSpace (∐ Y : Scheme.{u}) := by
   let : ConnectedSpace (Σ i, Y i) := (sigmaMk Y).connectedSpace_iff.mpr inferInstance
@@ -67,9 +50,8 @@ public theorem irreducibleSpace_coproduct_of_connectedSpace {ι : Type u} (Y : �
         (fun x : Y i ↦ (⟨i, x⟩ : Σ j, Y j)) (continuous_sigmaMk (i := i)).continuousOn)
   exact (sigmaMk Y).irreducibleSpace_iff.mp hsig
 
-/-- A connected Noetherian normal scheme is irreducible: by Tag 033M it is a finite disjoint
-union of integral schemes, and connectedness leaves only one of them. -/
-public theorem irreducibleSpace_of_isNormal_of_connectedSpace (X : Scheme.{u}) [IsNoetherian X]
+/-- A connected Noetherian normal scheme is irreducible. -/
+theorem irreducibleSpace_of_isNormal_of_connectedSpace (X : Scheme.{u}) [IsNoetherian X]
     [ConnectedSpace X] (hX : IsNormal X) : IrreducibleSpace X := by
   obtain ⟨ι, -, Y, -, hintegralY, ⟨e⟩⟩ :=
     (isNormal_iff_exists_iso_finite_coproduct_integral_normal X).mp hX
@@ -79,5 +61,3 @@ public theorem irreducibleSpace_of_isNormal_of_connectedSpace (X : Scheme.{u}) [
   exact e.hom.homeomorph.irreducibleSpace_iff.mpr inferInstance
 
 end AlgebraicGeometry
-
-end

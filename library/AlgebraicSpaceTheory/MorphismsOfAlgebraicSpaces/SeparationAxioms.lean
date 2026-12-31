@@ -2,61 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/SeparationAxioms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
 
 /-!
 # Permanence of the separation axioms
 
-The three separation axioms — separatedness, local separatedness and quasi-separatedness of a
-morphism of algebraic spaces — are stable under composition, and each of them propagates
-between a space and the morphisms out of it in both directions: from the target of a morphism
-to its source, and between the absolute form of the axiom and its form relative to the base
-scheme.
+A composite of quasi-separated morphisms is quasi-separated. If `F ⟶ G` satisfies a separation axiom
+and so does `G`, then so does `F`, both over `S` and absolutely. An algebraic space with an absolute
+separation axiom satisfies it over `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiSeparated_comp`: a composite of quasi-separated morphisms is
-  quasi-separated; the other two axioms are `AlgebraicGeometry.Space.isSeparated_comp` and
-  `AlgebraicGeometry.Space.isLocallySeparated_comp`.
+* `AlgebraicGeometry.Space.isQuasiSeparated_comp`: **Stacks 03KQ**, quasi-separated morphisms.
 * `AlgebraicGeometry.Space.isAbsolutelySeparated_of_isSeparated`,
   `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated`,
-  `AlgebraicGeometry.Space.isAbsolutelyLocallySeparated_of_isLocallySeparated`,
-  `AlgebraicGeometry.Space.isSeparatedOver_of_isSeparated`,
-  `AlgebraicGeometry.Space.isQuasiSeparatedOver_of_isQuasiSeparated` and
-  `AlgebraicGeometry.Space.isLocallySeparatedOver_of_isLocallySeparated`: a separation axiom
-  passes from the target of a morphism with that axiom to its source.
+  `AlgebraicGeometry.Space.isSeparatedOver_of_isSeparated`: **Stacks 04ZH**, (1), (2) and (4).
 * `AlgebraicGeometry.Space.isSeparatedOver_of_isAbsolutelySeparated`,
-  `AlgebraicGeometry.Space.isLocallySeparatedOver_of_isAbsolutelyLocallySeparated` and
-  `AlgebraicGeometry.Space.isQuasiSeparatedOver_of_isAbsolutelyQuasiSeparated`: an algebraic
-  space with an absolute separation axiom has it over the base scheme.
-* `AlgebraicGeometry.Space.isQuasiSeparated_of_isQuasiSeparatedOver`,
-  `AlgebraicGeometry.Space.isSeparated_of_isSeparatedOver` and
-  `AlgebraicGeometry.Space.isLocallySeparated_of_isLocallySeparatedOver`: every morphism out of
-  a space with a separation axiom over the base scheme has that axiom.
-
-## Implementation notes
-
-Quasi-separatedness of a morphism is quasi-compactness of its relative diagonal tested on
-morphisms from quasi-compact algebraic spaces. The arguments for it run on the represented
-reading `DCAG.SeparationLocal.DiagonalProp` and are transported back by
-`AlgebraicGeometry.Space.isQuasiSeparated_iff_diagonalProp_quasiCompact`, which needs the
-relative diagonal to be representable (`DCAG.SeparationLocal.relativelyRepresentable_diagonal`);
-this is why the quasi-separated statements, and only they, carry algebraicity hypotheses.
-
-An algebraic space has a separation axiom over `S` exactly when its morphism to a terminal
-presheaf has it (`AlgebraicGeometry.Space.isSeparatedOver_iff_isSeparated_of_isTerminal` and its
-companions). The absolute axioms are the axioms over the terminal scheme, formed through
-`AlgebraicGeometry.Space.viewOverIntegers`, and are compared with the axioms over `S` by
-relocalization along `S ⟶ Spec ℤ` (`AlgebraicGeometry.Space.isSeparated_relocalize` and its
-companions).
-
-Every statement which does not need algebraicity is given for an arbitrary morphism of
-presheaves on the big fppf site of `S`.
+  `AlgebraicGeometry.Space.isQuasiSeparatedOver_of_isAbsolutelyQuasiSeparated`,
+  `AlgebraicGeometry.Space.isQuasiSeparated_of_isQuasiSeparatedOver`: **Stacks 04ZI**, (1), (3) and
+  (6).
 
 ## References
 
@@ -76,115 +46,110 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-! ### Composition -/
-
-/-- The relative diagonal of a morphism `f : F ⟶ G` of algebraic spaces over `S` which is
-quasi-separated is quasi-compact after every represented base change. -/
-private theorem diagonalProp_quasiCompact_of_isAlgebraicSpace_of_isQuasiSeparated
-    (hF : IsAlgebraicSpace B S hS F) {f : F ⟶ G} (hf : IsQuasiSeparated B S hS f) :
-    DiagonalProp B S hS (@AlgebraicGeometry.QuasiCompact.{u}) f :=
-  diagonalProp_quasiCompact_of_isQuasiSeparated B S hS
-    (relativelyRepresentable_diagonal B S hS hF f) hf
-
-/-- The composite of two quasi-separated morphisms of algebraic spaces over `S` is
-quasi-separated. -/
+/-- **Stacks 03KQ, quasi-separated.** A composite of quasi-separated morphisms of algebraic spaces
+is quasi-separated. -/
 @[stacks 03KQ "quasi-separated"]
 theorem isQuasiSeparated_comp (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (p : F ⟶ G) (q : G ⟶ H) (hp : IsQuasiSeparated B S hS p)
     (hq : IsQuasiSeparated B S hS q) : IsQuasiSeparated B S hS (p ≫ q) :=
-  isQuasiSeparated_of_diagonalProp_quasiCompact B S hS
-    (diagonalProp_quasiCompact_comp B S hS p q
-      (diagonalProp_quasiCompact_of_isAlgebraicSpace_of_isQuasiSeparated B S hS hF hp)
-      (diagonalProp_quasiCompact_of_isAlgebraicSpace_of_isQuasiSeparated B S hS hG hq))
+  isQuasiSeparated_of_diagonalProp_quasiCompact B S hS <| DiagonalProp.comp B S hS
+    (diagonalProp_quasiCompact_of_isQuasiSeparated B S hS
+      (relativelyRepresentable_pullbackDiagonal B S hS p hF) hp)
+    (diagonalProp_quasiCompact_of_isQuasiSeparated B S hS
+      (relativelyRepresentable_pullbackDiagonal B S hS q hG) hq)
 
-/-- Quasi-separatedness, as a morphism property of algebraic spaces over `S`, is stable under
-composition. -/
+/-- Quasi-separated morphisms of algebraic spaces are stable under composition. -/
 instance isQuasiSeparated_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition
-      (fun ⦃F' G' : AlgebraicSpaces B S hS⦄ (f : F' ⟶ G') => IsQuasiSeparated B S hS f.hom) where
-  comp_mem := fun {X' Y' _Z'} k l hk hl =>
+      (fun ⦃F' G' : AlgebraicSpaces B S hS⦄ (f : F' ⟶ G') ↦ IsQuasiSeparated B S hS f.hom) where
+  comp_mem {X' Y' _} k l hk hl :=
     isQuasiSeparated_comp B S hS X'.property Y'.property k.hom l.hom hk hl
 
-/-! ### The separation axioms of the source of a morphism -/
+/-! ### The source of a morphism -/
 
-/-- If `G` is separated over `S` and `f : F ⟶ G` is separated,
-then `F` is separated over `S`. -/
+/-- If `f : F ⟶ G` has `DiagonalProp P` and the diagonal of `G` has `P`, then the diagonal of `F`
+has `P`. -/
+private theorem presheaf_diag_of_diagonalProp {P : MorphismProperty Scheme.{u}}
+    [P.IsMultiplicative] [P.IsStableUnderBaseChange] {f : F ⟶ G}
+    (hG : (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf (diag G))
+    (hf : DiagonalProp B S hS P f) :
+    (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf (diag F) :=
+  have : P.RespectsIso := MorphismProperty.IsStableUnderBaseChange.respectsIso
+  (diagonalProp_iff_diag_of_isTerminal B S hS terminalIsTerminal _).1 <|
+    DiagonalProp.comp B S hS hf
+      ((diagonalProp_iff_diag_of_isTerminal B S hS terminalIsTerminal (terminal.from G)).2 hG)
+
+/-- **Stacks 04ZH, (4).** If `G` is separated over `S` and `f : F ⟶ G` is separated, then `F` is
+separated over `S`. -/
 @[stacks 04ZH "part (4)"]
 theorem isSeparatedOver_of_isSeparated {f : F ⟶ G} (hG : IsSeparatedOver B S hS G)
-    (hf : IsSeparated B S hS f) : IsSeparatedOver B S hS F := by
-  refine (isSeparatedOver_iff_isSeparated_of_isTerminal B S hS terminalIsTerminal
-    (terminal.from F)).2 ?_
-  rw [← terminal.comp_from f]
-  exact isSeparated_comp B S hS f (terminal.from G) hf
-    ((isSeparatedOver_iff_isSeparated_of_isTerminal B S hS terminalIsTerminal
-      (terminal.from G)).1 hG)
+    (hf : IsSeparated B S hS f) : IsSeparatedOver B S hS F :=
+  presheaf_diag_of_diagonalProp B S hS hG hf
 
-/-- If `G` is quasi-separated over `S` and the relative diagonal of `f : F ⟶ G` is
-quasi-compact after every represented base change, then `F` is quasi-separated over `S`. -/
-private theorem isQuasiSeparatedOver_of_diagonalProp_quasiCompact {f : F ⟶ G}
-    (hG : IsQuasiSeparatedOver B S hS G)
-    (hf : DiagonalProp B S hS (@AlgebraicGeometry.QuasiCompact.{u}) f) :
-    IsQuasiSeparatedOver B S hS F := by
-  refine (isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal B S hS
-    terminalIsTerminal (terminal.from F)).2 ?_
-  rw [← terminal.comp_from f]
-  exact diagonalProp_quasiCompact_comp B S hS f (terminal.from G) hf
-    ((isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal B S hS terminalIsTerminal
-      (terminal.from G)).1 hG)
 
-/-! ### Comparison of the absolute axioms with the axioms over the base -/
-
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-
-/-- If `G` is separated and `f : F ⟶ G` is separated, then `F` is separated. -/
+/-- **Stacks 04ZH, (1).** If `G` is separated and `f : F ⟶ G` is separated, then `F` is separated.
+-/
 @[stacks 04ZH "part (1)"]
 theorem isAbsolutelySeparated_of_isSeparated {f : F ⟶ G}
-    (hG : IsAbsolutelySeparated B S hS hZ G) (hf : IsSeparated B S hS f) :
-    IsAbsolutelySeparated B S hS hZ F :=
-  isSeparatedOver_of_isSeparated B (⊤_ Scheme.{u}) hZ hG
-    (isSeparated_relocalize B S hS hZ (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj hZ) hf)
+    (hG : IsAbsolutelySeparated B S hS G) (hf : IsSeparated B S hS f) :
+    IsAbsolutelySeparated B S hS F :=
+  isSeparatedOver_of_isSeparated B (⊤_ Scheme.{u}) B.contains_terminal hG
+    (isSeparated_relocalize B S hS B.contains_terminal
+      (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj B.contains_terminal) hf)
 
-/-- If `G` is quasi-separated and `f : F ⟶ G` is quasi-separated, then `F` is
+/-- **Stacks 04ZH, (2).** If `G` is quasi-separated and `f : F ⟶ G` is quasi-separated, then `F` is
 quasi-separated. -/
 @[stacks 04ZH "part (2)"]
 theorem isAbsolutelyQuasiSeparated_of_isQuasiSeparated (hF : IsAlgebraicSpace B S hS F)
-    {f : F ⟶ G} (hG : IsAbsolutelyQuasiSeparated B S hS hZ G)
-    (hf : IsQuasiSeparated B S hS f) : IsAbsolutelyQuasiSeparated B S hS hZ F :=
-  isQuasiSeparatedOver_of_diagonalProp_quasiCompact B (⊤_ Scheme.{u}) hZ hG
-    (diagonalProp_quasiCompact_relocalize B S hS hZ
-      (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj hZ)
-      (diagonalProp_quasiCompact_of_isAlgebraicSpace_of_isQuasiSeparated B S hS hF hf))
+    {f : F ⟶ G} (hG : IsAbsolutelyQuasiSeparated B S hS G)
+    (hf : IsQuasiSeparated B S hS f) : IsAbsolutelyQuasiSeparated B S hS F :=
+  have : MorphismProperty.RespectsIso (@AlgebraicGeometry.QuasiCompact.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  presheaf_diag_of_diagonalProp B (⊤_ Scheme.{u}) B.contains_terminal hG
+    (DiagonalProp.relocalize B S hS B.contains_terminal
+      (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj B.contains_terminal)
+      (diagonalProp_quasiCompact_of_isQuasiSeparated B S hS
+        (relativelyRepresentable_pullbackDiagonal B S hS f hF) hf))
 
-/-- A separated algebraic space over `S` is separated over `S`, that is, an algebraic space
-which is separated over the terminal scheme is separated over its own base scheme. -/
+/-! ### The absolute axioms and the axioms over the base -/
+
+/-- If the absolute diagonal of an algebraic space `F` has `P`, then so does the diagonal of `F`
+over `S`. -/
+private theorem presheaf_diag_of_viewOverIntegers {P : MorphismProperty Scheme.{u}}
+    [P.RespectsIso] (hF : IsAlgebraicSpace B S hS F)
+    (h : (MorphismProperty.inverseImage P
+      (BigFppfOver.toScheme B (⊤_ Scheme.{u}) B.contains_terminal)).presheaf
+      (diag (viewOverIntegers B S hS F))) :
+    (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS)).presheaf (diag F) :=
+  (diagonalProp_iff_diag_of_isTerminal B S hS terminalIsTerminal (terminal.from F)).1 <|
+    DiagonalProp.of_relocalize B S hS B.contains_terminal
+      (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj B.contains_terminal)
+      (relativelyRepresentable_pullbackDiagonal B S hS (terminal.from F) hF)
+      (presheaf_pullbackDiagonal_of_diag B (⊤_ Scheme.{u}) B.contains_terminal _ _ h)
+
+/-- **Stacks 04ZI, (1).** A separated algebraic space is separated over `S`. -/
 @[stacks 04ZI "part (1)"]
 theorem isSeparatedOver_of_isAbsolutelySeparated (hF : IsAlgebraicSpace B S hS F)
-    (h : IsAbsolutelySeparated B S hS hZ F) : IsSeparatedOver B S hS F :=
-  (isSeparatedOver_iff_isSeparated_of_isTerminal B S hS terminalIsTerminal
-      (terminal.from F)).2 <|
-    isSeparated_of_relocalize B S hS hZ (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj hZ)
-      (relativelyRepresentable_diagonal B S hS hF (terminal.from F))
-      (isSeparated_of_isSeparatedOver B (⊤_ Scheme.{u}) hZ h _)
+    (h : IsAbsolutelySeparated B S hS F) : IsSeparatedOver B S hS F :=
+  have : MorphismProperty.RespectsIso (@AlgebraicGeometry.IsClosedImmersion.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  presheaf_diag_of_viewOverIntegers B S hS hF h
 
-/-- A quasi-separated algebraic space is quasi-separated over its
-base scheme. -/
+/-- **Stacks 04ZI, (3).** A quasi-separated algebraic space is quasi-separated over `S`. -/
 @[stacks 04ZI "part (3)"]
 theorem isQuasiSeparatedOver_of_isAbsolutelyQuasiSeparated (hF : IsAlgebraicSpace B S hS F)
-    (h : IsAbsolutelyQuasiSeparated B S hS hZ F) : IsQuasiSeparatedOver B S hS F :=
-  (isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal B S hS terminalIsTerminal
-      (terminal.from F)).2 <|
-    diagonalProp_quasiCompact_of_relocalize B S hS hZ
-      (⟨terminal.from S⟩ : B.obj hS ⟶ B.obj hZ)
-      (relativelyRepresentable_diagonal B S hS hF (terminal.from F))
-      (diagonalProp_quasiCompact_of_isQuasiSeparatedOver B (⊤_ Scheme.{u}) hZ h _)
+    (h : IsAbsolutelyQuasiSeparated B S hS F) : IsQuasiSeparatedOver B S hS F :=
+  have : MorphismProperty.RespectsIso (@AlgebraicGeometry.QuasiCompact.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  presheaf_diag_of_viewOverIntegers B S hS hF h
 
-/-- Every morphism out of an algebraic space which is quasi-separated over `S` is
+/-- **Stacks 04ZI, (6).** Every morphism out of an algebraic space quasi-separated over `S` is
 quasi-separated. -/
 @[stacks 04ZI "part (6)"]
 theorem isQuasiSeparated_of_isQuasiSeparatedOver (hF : IsQuasiSeparatedOver B S hS F)
     (p : F ⟶ G) : IsQuasiSeparated B S hS p :=
   isQuasiSeparated_of_diagonalProp_quasiCompact B S hS
-    (diagonalProp_quasiCompact_of_isQuasiSeparatedOver B S hS hF p)
+    (presheaf_pullbackDiagonal_of_diag B S hS p _ hF)
 
 end AlgebraicGeometry.Space
 

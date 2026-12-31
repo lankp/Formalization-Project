@@ -2,47 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectArrowIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import SchemeTheory.TopologiesOnSchemes.InverseImageArrow
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSituation
-public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
-public import SchemeTheory.MorphismsOfSchemes.Conormal.IsoSquare
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExactAlongAnIsomorphism
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.MorphismsOfSchemes.Conormal.ModulePushforwardIso
+public import SchemeTheory.TopologiesOnSchemes.InverseImageArrow
 
 /-!
-# Relative perfectness across an isomorphism of arrows of schemes
+# Relative perfectness and isomorphisms of arrows
 
 Let `f : X ⟶ S` and `f' : X' ⟶ S'` be morphisms of schemes and `φ` an isomorphism between them in
-the arrow category of ringed spaces. Derived restriction of scalars along `f` and along `f'`
-are the derived pushforwards along the units `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` of
-`AlgebraicGeometry.RingedSpace.inverseImageArrowUnit`, and the naturality of that unit is a
-commutative square of ringed spaces whose horizontal edges are isomorphisms. Its derived square
-matches derived restriction of scalars with derived pullback, and relative perfectness in the
-sense of Stacks 0DI0 transports across `φ`.
+the arrow category of ringed spaces.  Then `φ` induces an isomorphism
+`(X, f⁻¹𝒪_S) ≅ (X', f'⁻¹𝒪_{S'})`, derived pullback along it commutes with derived restriction of
+scalars, and relative perfectness transports along `φ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Hom.derivedSquareOfNatIso`: the isomorphism of derived functors
-  induced by an isomorphism of two composites of exact functors.
-* `AlgebraicGeometry.Scheme.Hom.derivedMatchingIso`: derived restriction of scalars along `f`
-  after derived pullback along the source leg of `φ` is derived pullback along the induced
-  isomorphism of inverse-image ringed spaces after derived restriction of scalars along `f'`.
-* `AlgebraicGeometry.Scheme.Hom.ringedArrowIsoSpec`: the arrow isomorphism between an affine
-  morphism of affine schemes and the spectrum of its map on global sections.
+* `DerivedCategory.mapDerivedCategoryObjSquareIso`: the isomorphism of derived functors induced by
+  an isomorphism of two composites of exact functors, at an object.
+* `AlgebraicGeometry.Scheme.Hom.derivedScalarRestrictionPullbackIso`: derived restriction of scalars
+  commutes with derived pullback along `φ`.
+* `AlgebraicGeometry.Scheme.Hom.ringedArrowIsoSpec`: a morphism of affine schemes is isomorphic to
+  the spectrum of its map on global sections.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_arrowIso_iff`: relative perfectness
-  transports across an isomorphism of arrows.
+* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_arrowIso_iff`: relative perfectness transports
+  along an isomorphism of arrows.
 
 ## References
 
-* [Stacks Project, Definition 36.35.1 (Tag 0DI0)](https://stacks.math.columbia.edu/tag/0DI0)
-* [Stacks Project, Lemma 36.35.9 (Tag 0DI8)](https://stacks.math.columbia.edu/tag/0DI8)
+* [Stacks Project, Tag 0DI0](https://stacks.math.columbia.edu/tag/0DI0)
 -/
 
 @[expose] public noncomputable section
@@ -56,13 +56,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 universe u
 
-namespace AlgebraicGeometry.Scheme.Hom
-
-/-! ### The generic derived square -/
-
 /-- An isomorphism `F ⋙ G ≅ F' ⋙ G'` of composites of exact functors between abelian categories
-induces an isomorphism of the composites of their derived functors at every object `E`. -/
-def derivedSquareOfNatIso {C₁ C₂ C₃ C₄ : Type*}
+induces an isomorphism of the composites of their derived functors at each object `E`. -/
+def DerivedCategory.mapDerivedCategoryObjSquareIso {C₁ C₂ C₃ C₄ : Type*}
     [Category* C₁] [Abelian C₁] [HasDerivedCategory C₁]
     [Category* C₂] [Abelian C₂] [HasDerivedCategory C₂]
     [Category* C₃] [Abelian C₃] [HasDerivedCategory C₃]
@@ -79,76 +75,74 @@ def derivedSquareOfNatIso {C₁ C₂ C₃ C₄ : Type*}
     (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ e).app E ≪≫
     (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso F' G').app E
 
-/-! ### The arrow of ringed spaces attached to a morphism of schemes -/
+namespace AlgebraicGeometry.Scheme.Hom
+
+/-! ### The arrow of ringed spaces of a morphism of schemes -/
 
 variable {X X' S S' : Scheme.{u}}
 
-/-- The morphism of schemes read as an arrow of ringed spaces. -/
+/-- A morphism of schemes as an arrow of ringed spaces. -/
 abbrev ringedArrow (f : X ⟶ S) : Arrow RingedSpace.{u, u} :=
   Arrow.mk (Scheme.forgetToRingedSpace.map f)
 
-/-- The identity-on-spaces morphism `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)`. -/
+/-- The morphism `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` that is the identity on `X`. -/
 abbrev arrowUnit (f : X ⟶ S) :
     X.toRingedSpace ⟶ RingedSpace.inverseImage S.toRingedSpace f.base :=
   inverseImageArrowUnit.app (ringedArrow f)
 
 variable (f : X ⟶ S) (f' : X' ⟶ S') (φ : ringedArrow f ≅ ringedArrow f')
 
-/-- The isomorphism of the sources of the two morphisms. -/
+/-- The isomorphism `X ≅ X'` of ringed spaces given by `φ`. -/
 abbrev arrowLeftIso : X.toRingedSpace ≅ X'.toRingedSpace := Arrow.leftFunc.mapIso φ
 
-/-- The isomorphism of the two inverse-image ringed spaces. -/
+/-- The isomorphism `(X, f⁻¹𝒪_S) ≅ (X', f'⁻¹𝒪_{S'})` given by `φ`. -/
 abbrev arrowInverseImageIso :
     RingedSpace.inverseImage S.toRingedSpace f.base ≅
       RingedSpace.inverseImage S'.toRingedSpace f'.base :=
   inverseImageArrow.mapIso φ
 
-/-- The naturality square of the unit `AlgebraicGeometry.Scheme.Hom.arrowUnit` at `φ`. -/
+/-- The morphisms `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` are natural in the arrow `f`. -/
 theorem arrowLeftIso_inv_comp_arrowUnit :
     (arrowLeftIso f f' φ).inv ≫ arrowUnit f =
       arrowUnit f' ≫ (arrowInverseImageIso f f' φ).inv :=
   inverseImageArrowUnit.naturality φ.inv
 
-/-- Pushforward along the unit of the arrow preserves finite limits. -/
+/-- Pushforward along `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` preserves finite limits. -/
 instance preservesFiniteLimits_modulePushforward_arrowUnit :
     PreservesFiniteLimits (modulePushforward (arrowUnit f)) :=
   Scheme.Hom.preservesFiniteLimits_scalarRestriction f
 
-/-- Pushforward along the unit of the arrow preserves finite colimits. -/
+/-- Pushforward along `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` preserves finite colimits. -/
 instance preservesFiniteColimits_modulePushforward_arrowUnit :
     PreservesFiniteColimits (modulePushforward (arrowUnit f)) :=
   Scheme.Hom.preservesFiniteColimits_scalarRestriction f
 
-/-- Derived restriction of scalars is the derived pushforward along the unit. -/
+/-- Derived restriction of scalars is derived pushforward along `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)`. -/
 theorem derivedScalarRestriction_eq_mapDerivedCategory :
     derivedScalarRestriction f = (modulePushforward (arrowUnit f)).mapDerivedCategory := rfl
 
-/-- Pullback along the source leg of `φ` followed by pushforward along the unit of `f` is
-pushforward along the unit of `f'` followed by pullback along the induced isomorphism of
-inverse-image ringed spaces. -/
+/-- Restriction of scalars to the inverse image of the base commutes with pullback along `φ`. -/
 def scalarRestrictionPullbackIso :
     modulePullback (arrowLeftIso f f' φ).hom ⋙ modulePushforward (arrowUnit f) ≅
-      modulePushforward (arrowUnit f') ⋙ modulePullback (arrowInverseImageIso f f' φ).hom := by
-  exact Functor.isoWhiskerRight (modulePullbackIsoPushforwardInv (arrowLeftIso f f' φ)) _ ≪≫
-    DCAG.RingedSpace.modulePushforwardComp (arrowLeftIso f f' φ).inv (arrowUnit f) ≪≫
+      modulePushforward (arrowUnit f') ⋙ modulePullback (arrowInverseImageIso f f' φ).hom :=
+  Functor.isoWhiskerRight (modulePullbackIsoPushforwardInv (arrowLeftIso f f' φ)) _ ≪≫
+    modulePushforwardComp (arrowLeftIso f f' φ).inv (arrowUnit f) ≪≫
     eqToIso (congrArg modulePushforward (arrowLeftIso_inv_comp_arrowUnit f f' φ)) ≪≫
-    (DCAG.RingedSpace.modulePushforwardComp (arrowUnit f')
+    (modulePushforwardComp (arrowUnit f')
       (arrowInverseImageIso f f' φ).inv).symm ≪≫
     Functor.isoWhiskerLeft _ (modulePullbackIsoPushforwardInv (arrowInverseImageIso f f' φ)).symm
 
-/-- Derived pushforward along the unit of `f` after derived pullback along the source leg of `φ`
-is derived pullback along the induced isomorphism of inverse-image ringed spaces after derived
-pushforward along the unit of `f'`. -/
-def derivedMatchingIso'
+/-- Derived pushforward along `(X, 𝒪_X) ⟶ (X, f⁻¹𝒪_S)` commutes with derived pullback along `φ`. -/
+def derivedPushforwardArrowUnitPullbackIso
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X'.toRingedSpace))) :
     (modulePushforward (arrowUnit f)).mapDerivedCategory.obj
         ((derivedPullback (arrowLeftIso f f' φ).hom).obj E) ≅
       (derivedPullback (arrowInverseImageIso f f' φ).hom).obj
-        ((modulePushforward (arrowUnit f')).mapDerivedCategory.obj E) := by
-  exact (modulePushforward (arrowUnit f)).mapDerivedCategory.mapIso
+        ((modulePushforward (arrowUnit f')).mapDerivedCategory.obj E) :=
+  (modulePushforward (arrowUnit f)).mapDerivedCategory.mapIso
       ((DCAG.Cohomology.DerivedPullbackAlongIso.derivedPullbackIsoMapDerivedCategory
         (arrowLeftIso f f' φ)).app E) ≪≫
-    derivedSquareOfNatIso E (modulePullback (arrowLeftIso f f' φ).hom)
+    DerivedCategory.mapDerivedCategoryObjSquareIso E (modulePullback (arrowLeftIso f f' φ).hom)
       (modulePushforward (arrowUnit f)) (modulePushforward (arrowUnit f'))
       (modulePullback (arrowInverseImageIso f f' φ).hom)
       (scalarRestrictionPullbackIso f f' φ) ≪≫
@@ -156,35 +150,31 @@ def derivedMatchingIso'
       (arrowInverseImageIso f f' φ)).symm.app
       ((modulePushforward (arrowUnit f')).mapDerivedCategory.obj E)
 
-/-- Derived restriction of scalars along `f` after derived pullback along the source leg of `φ`
-is derived pullback along the induced isomorphism of inverse-image ringed spaces after derived
-restriction of scalars along `f'`. -/
-def derivedMatchingIso (E : DerivedCategory (OXMod.{u, u} X'.toRingedSpace)) :
+/-- **Derived restriction of scalars commutes with derived pullback along `φ`.** -/
+def derivedScalarRestrictionPullbackIso (E : DerivedCategory (OXMod.{u, u} X'.toRingedSpace)) :
     (derivedScalarRestriction f).obj ((derivedPullback (arrowLeftIso f f' φ).hom).obj E) ≅
       (derivedPullback (arrowInverseImageIso f f' φ).hom).obj
         ((derivedScalarRestriction f').obj E) := by
   rw [derivedScalarRestriction_eq_mapDerivedCategory f,
     derivedScalarRestriction_eq_mapDerivedCategory f']
-  exact derivedMatchingIso' f f' φ E
+  exact derivedPushforwardArrowUnitPullbackIso f f' φ E
 
-/-! ### Relative perfectness across the square, with no hypothesis -/
+/-! ### Relative perfectness -/
 
-/-- Relative perfectness in the sense of Stacks 0DI0 transports across an isomorphism of arrows of
-ringed spaces. -/
+/-- **Relative perfectness, [Stacks, Tag 0DI0], transports along an isomorphism of arrows of ringed
+spaces.** -/
 theorem isPerfectRelativeTo_arrowIso_iff [Flat f] [LocallyOfFinitePresentation f] [Flat f']
     [LocallyOfFinitePresentation f'] [CompactSpace X.carrier]
     (E : DerivedCategory (OXMod.{u, u} X'.toRingedSpace)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
         ((derivedPullback (arrowLeftIso f f' φ).hom).obj E) ↔
       f'.IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) E :=
   isPerfectRelativeTo_derivedPullback_iso_iff f f' (arrowLeftIso f f' φ)
-    (arrowInverseImageIso f f' φ) E (derivedMatchingIso f f' φ E)
+    (arrowInverseImageIso f f' φ) E (derivedScalarRestrictionPullbackIso f f' φ E)
 
-/-! ### The affine case, read on spectra -/
-
-/-- The isomorphism of arrows of ringed spaces between a morphism of affine schemes and the
-spectrum of its map on global sections, given by `AlgebraicGeometry.Scheme.isoSpec`. -/
+/-- A morphism of affine schemes is isomorphic, as an arrow of ringed spaces, to the spectrum of its
+map on global sections. -/
 def ringedArrowIsoSpec (g : X ⟶ S) [IsAffine X] [IsAffine S] :
     ringedArrow g ≅ ringedArrow (Spec.map g.appTop) :=
   Arrow.isoMk (Scheme.forgetToRingedSpace.mapIso X.isoSpec)

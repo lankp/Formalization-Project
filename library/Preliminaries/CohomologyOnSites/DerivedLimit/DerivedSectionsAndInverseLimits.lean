@@ -2,67 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLimit/DerivedSectionsAndInverseLimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MilnorTriangleShortExact
-public import Mathlib.Algebra.Category.Grp.AB
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived sections over an object of a ringed site and derived inverse limits
+# Derived sections and derived limits
 
-Let `(C, O)` be a ringed site, `U` an object of `C` and `(Kₙ)` an inverse system in the unbounded
-derived category `D(O)` with derived limit `L`. Derived sections over `U` carry `L` to a derived
-limit of the system of derived sections, and the degree-`m` cohomology of `RΓ(U, L)` therefore
-sits in the canonical Milnor short exact sequence
-
-`0 ⟶ R¹lim Hᵐ⁻¹(U, Kₙ) ⟶ Hᵐ(U, L) ⟶ lim Hᵐ(U, Kₙ) ⟶ 0`,
-
-with `R¹lim` presented as the cokernel of the difference map on the product.
-
-Both statements are instances of one fact about right derived functors, proved here first: a
-right derived functor of an additive functor that preserves countable products carries a
-derived-limit triangle to a derived-limit triangle (Tag 08U1), and the Milnor sequence of the
-resulting triangle is then the general one. Nothing about sites enters either step; what the
-ringed site supplies is that sections over `U` are additive and preserve countable products, and
-that the sheaves of modules form a Grothendieck abelian category.
+Let `(C, O)` be a ringed site, `U` an object of `C` and `(Kₙ)` an inverse system in `D(O)` with
+derived limit `L`.  There is a short exact sequence
+`0 ⟶ R¹lim H^{m-1}(U, Kₙ) ⟶ H^m(U, L) ⟶ lim H^m(U, Kₙ) ⟶ 0`.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedSectionsMilnor.exists_milnor_shortExact_of_rightDerived`: the Milnor
-  short exact sequence for the image of a derived limit under any right derived functor, with its
-  structural map and its projection both characterized.
-* `DCAG.Cohomology.DerivedSectionsMilnor.exists_shortExact_limOne_cohomology_derivedSections`
-  (Tag 0D6K, short exact sequence over an object).
+* `DCAG.Cohomology.DerivedSectionsMilnor.exists_milnor_shortExact_of_rightDerived`: the sequence for
+  a right derived functor.
+* `DCAG.Cohomology.DerivedSectionsMilnor.exists_shortExact_limOne_cohomology_derivedSections`: the
+  sequence above.
 
 ## Implementation notes
 
-The target of derived sections is `D(AddCommGrpCat)`, following
-`DCAG.Cohomology.Localization.derivedSectionsOverObject`, rather than
-`D(ModuleCat (O(U)))`. Countable products are exact in `AddCommGrpCat`, which is what the Milnor
-sequence needs, and the first derived inverse limit of a tower of abelian groups is already
-stated there (`Rlim.firstDerivedLimit`), so no forgetful comparison is needed downstream. The
-same theorem applied to `SheafOfModules.evaluation` instead of
-`DCAG.Cohomology.Localization.sectionsOverObject` gives the module-valued form.
-
-`IsGrothendieckAbelian` for the sheaves of modules is a hypothesis with its own universe, as in
-Tags 0BKV and 0BKW: it is what supplies the K-injective resolutions that Tag 08U1 consumes. At
-`RingedSite.{u, u, u}` it is inferred, so the declarations elaborate against the hypotheses of
-the source with nothing added.
-
-`R¹lim` is the cokernel of the difference map rather than a chosen right-derived-limit functor,
-which avoids an arbitrary identification and is what lets the inclusion be characterized by the
-connecting morphism of the triangle.
+`R¹lim` is the cokernel of the map `(xₙ) ↦ (xₙ - f(xₙ₊₁))` on the product.  The maps of the sequence
+are described by the connecting map of a distinguished triangle and by the projections.
 
 ## References
 
 * [Stacks Project, Tag 0D6K](https://stacks.math.columbia.edu/tag/0D6K)
 * [Stacks Project, Tag 08U1](https://stacks.math.columbia.edu/tag/08U1)
-* [Stacks Project, Tag 07KY](https://stacks.math.columbia.edu/tag/07KY)
 -/
 
 @[expose] public noncomputable section
@@ -83,13 +56,10 @@ variable {A : Type u₁} {B : Type u₂} [Category.{v₁} A] [Category.{v₂} B]
   [IsGrothendieckAbelian.{w} A]
   [HasProductsOfShape ℕ B] [HasExactLimitsOfShape (Discrete ℕ) B] [HasLimitsOfShape ℕᵒᵖ B]
 
-/-- The Milnor short exact sequence for the image of a derived limit under a right derived
-functor. The structural map of the image triangle is the image of the given one followed by the
-canonical product comparison, so its composite with each projection is `RF.map (p ≫ πₙ)`; the
-projection onto the inverse limit of cohomologies is characterized by the same data.
-
-Tag 08U1 supplies the image triangle and
-`DerivedCategory.exists_milnor_shortExact_of_distTriang` its Milnor sequence. -/
+/-- Let `RF` be the right derived functor of an additive functor `F` that preserves countable
+products, with values in a category in which these are exact, and let `L` be a derived limit of an
+inverse system `(Kₙ)`.  Then `RF(L)` is a derived limit of `(RF(Kₙ))`, and there is a short exact
+sequence `0 ⟶ R¹lim H^{m-1}(RF(Kₙ)) ⟶ H^m(RF(L)) ⟶ lim H^m(RF(Kₙ)) ⟶ 0`. -/
 theorem exists_milnor_shortExact_of_rightDerived
     (F : A ⥤ B) [F.Additive] [PreservesLimitsOfShape (Discrete ℕ) F]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
@@ -136,39 +106,24 @@ theorem exists_milnor_shortExact_of_rightDerived
             ∀ n : ℕ, q ≫ limit.π Fcur ⟨n⟩ =
               Hcur.map (RF.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n)) := by
   intro Hprev Hcur E Fprev Fcur dprev
-  obtain ⟨h0, δ', htri'⟩ :=
-    DCAG.Injectives.isDerivedLimit_map_rightDerivedFunctor F RF α K L p hL
-  have h : HasProduct (fun n : ℕ ↦ E.obj ⟨n⟩) := h0
-  have hπ : ∀ n : ℕ,
-      (RF.map p ≫ piComparison RF (fun n : ℕ ↦ K.obj ⟨n⟩)) ≫
-        Pi.π (fun n : ℕ ↦ E.obj ⟨n⟩) n =
-      RF.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n) := by
-    intro n
-    rw [Category.assoc, show piComparison RF (fun n : ℕ ↦ K.obj ⟨n⟩) ≫
-        Pi.π (fun n : ℕ ↦ E.obj ⟨n⟩) n = RF.map (Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n) from
-      piComparison_comp_π RF (fun n : ℕ ↦ K.obj ⟨n⟩) n, ← Functor.map_comp]
-  refine ⟨h, RF.map p ≫ piComparison RF (fun n : ℕ ↦ K.obj ⟨n⟩), δ', htri', hπ, ?_⟩
+  obtain ⟨h₀, δ, hδ⟩ := DCAG.Injectives.isDerivedLimit_map_rightDerivedFunctor F RF α K L p hL
+  have h : HasProduct fun n : ℕ ↦ E.obj ⟨n⟩ := h₀
+  have hπ (n : ℕ) : (RF.map p ≫ piComparison RF fun n : ℕ ↦ K.obj ⟨n⟩) ≫
+      Pi.π (fun n : ℕ ↦ E.obj ⟨n⟩) n = RF.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n) := by
+    rw [Category.assoc, RF.map_comp]
+    exact congrArg (RF.map p ≫ ·) (piComparison_comp_π RF (fun n : ℕ ↦ K.obj ⟨n⟩) n)
   obtain ⟨ePrev, i, q, zero, he, hi, hq, hse⟩ :=
-    DerivedCategory.exists_milnor_shortExact_of_distTriang E (RF.obj L)
-      (RF.map p ≫ piComparison RF (fun n : ℕ ↦ K.obj ⟨n⟩)) δ' htri' m
-  refine ⟨ePrev, i, q, zero, he, hi, hse, fun n ↦ ?_⟩
-  rw [hq n, ← Functor.map_comp, hπ n]
+    DerivedCategory.exists_milnor_shortExact_of_distTriang E (RF.obj L) _ δ hδ m
+  exact ⟨h, _, δ, hδ, hπ, ePrev, i, q, zero, he, hi, hse, fun n ↦ by
+    rw [hq n, ← Functor.map_comp, hπ n]⟩
 
 end General
 
 section RingedSite
 
-/-- Evaluating sheaves of modules at an object preserves countable products. -/
-private theorem preservesLimitsOfShape_evaluation_discrete_nat (X : RingedSite.{u, u, u})
-    (U : X.C) : PreservesLimitsOfShape (Discrete ℕ)
-      (SheafOfModules.evaluation.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) (op U)) :=
-  SheafOfModules.evaluationPreservesLimitsOfShape.{u}
-    (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (D := Discrete ℕ) (op U)
-
-/-- **Stacks Project Tag 0D6K.** The canonical Milnor short exact sequence for cohomology over
-an object of a ringed site: the first derived inverse limit of the degree-`m - 1` cohomologies
-includes into the degree-`m` cohomology of derived sections of the derived limit, with quotient
-the inverse limit of the degree-`m` cohomologies. -/
+/-- Let `L` be a derived limit of an inverse system `(Kₙ)` in `D(O)`.  Then `RΓ(U, L)` is a derived
+limit of `(RΓ(U, Kₙ))`, and there is a short exact sequence
+`0 ⟶ R¹lim H^{m-1}(U, Kₙ) ⟶ H^m(U, L) ⟶ lim H^m(U, Kₙ) ⟶ 0`. -/
 @[stacks 0D6K "short exact sequence over an object"]
 theorem exists_shortExact_limOne_cohomology_derivedSections (X : RingedSite.{u, u, u}) (U : X.C)
     [HasSheafify X.J AddCommGrpCat.{u}]
@@ -218,7 +173,10 @@ theorem exists_shortExact_limOne_cohomology_derivedSections (X : RingedSite.{u, 
             (ShortComplex.mk i q zero).ShortExact ∧
             ∀ n : ℕ, q ≫ limit.π Fcur ⟨n⟩ =
               Hcur.map (RG.map (p ≫ Pi.π (fun n : ℕ ↦ K.obj ⟨n⟩) n)) :=
-  have := preservesLimitsOfShape_evaluation_discrete_nat X U
+  have : PreservesLimitsOfShape (Discrete ℕ)
+      (SheafOfModules.evaluation.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) (op U)) :=
+    SheafOfModules.evaluationPreservesLimitsOfShape.{u}
+      (R := DCAG.SheafOfModules.Tensor.ringSheaf X.O) (D := Discrete ℕ) (op U)
   exists_milnor_shortExact_of_rightDerived (sectionsOverObject X U)
     (derivedSectionsOverObject X U)
     ((homotopySectionsOverObject X U).totalRightDerivedUnit DerivedCategory.Qh
@@ -229,5 +187,3 @@ theorem exists_shortExact_limOne_cohomology_derivedSections (X : RingedSite.{u, 
 end RingedSite
 
 end DCAG.Cohomology.DerivedSectionsMilnor
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CohenMacaulay/Syzygy.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -30,7 +30,7 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 @[expose] public section
 
-@[expose] public section
+section
 
 namespace DCAG.CohenMacaulay.SyzygyDepth
 
@@ -54,16 +54,14 @@ private theorem depth_le_depth_pi_fin [IsNoetherianRing R] (n : ℕ) :
     Module.depth R I R ≤ Module.depth R I (Fin n → R) := by
   induction n with
   | zero =>
-      have : Subsingleton (Fin 0 → R) := ⟨fun a b => funext fun i => i.elim0⟩
+      have : Subsingleton (Fin 0 → R) := ⟨fun a b ↦ funext fun i ↦ i.elim0⟩
       exact le_top.trans (Module.depth_eq_top_of_subsingleton I).ge
   | succ n ih =>
       rw [← Module.depth_eq_depth_of_linearEquiv I
-        (Fin.consLinearEquiv R (fun _ : Fin (n + 1) => R))]
+        (Fin.consLinearEquiv R (fun _ : Fin (n + 1) ↦ R))]
       exact (le_min le_rfl ih).trans (min_depth_le_depth_prod I R (Fin n → R))
 
-/-- **A finite free module has depth at least that of the ring.** For `R` Noetherian, `I` an
-ideal of `R` and `F` a finite free `R`-module, `depth_I(R) ≤ depth_I(F)`. Over a
-Cohen–Macaulay local ring and for `I = 𝔪` this says `dim R ≤ depth_𝔪(F)`. -/
+/-- If `R` is Noetherian and `F` is a finite free `R`-module, then `depth_I(R) ≤ depth_I(F)`. -/
 @[sga "2 X 2.1" "inequality depth O_{U"]
 private theorem depth_le_depth_of_free [IsNoetherianRing R] (F : Type*) [AddCommGroup F]
     [Module R F] [Module.Free R F] [Module.Finite R F] :
@@ -83,8 +81,7 @@ variable {R : Type*} [CommRing R] [IsLocalRing R]
   (hR : Module.IsMaximalCohenMacaulay R R) (M : Type*) [AddCommGroup M] [Module R M]
 
 include hR in
-/-- Cohen–Macaulayness of the ring, spelled as the equality of `depth_𝔪(R)` with `dim R` in
-`WithBot ℕ∞`, where both comparisons of the argument take place. -/
+/-- The depth of a Cohen–Macaulay local ring is its dimension. -/
 private theorem coe_depth_eq_ringKrullDim :
     ((Module.depth R (maximalIdeal R) R : ℕ∞) : WithBot ℕ∞) = ringKrullDim R := hR
 
@@ -118,20 +115,17 @@ private theorem isMaximalCohenMacaulay_of_depth_eq
   exact coe_depth_eq_ringKrullDim hR
 
 include hR in
-/-- The depth of a Noetherian local Cohen–Macaulay ring is finite, because its Krull dimension
-is. -/
+/-- The depth of a Noetherian local Cohen–Macaulay ring is finite. -/
 private theorem depth_ne_top [IsNoetherianRing R] :
-    Module.depth R (maximalIdeal R) R ≠ ⊤ := fun h => by
+    Module.depth R (maximalIdeal R) R ≠ ⊤ := fun h ↦ by
   refine ringKrullDim_ne_top (R := R) ?_
   rw [← coe_depth_eq_ringKrullDim hR, h]
   simp
 
 end Local
 
-/-- **The dichotomy of Stacks 00NE, as arithmetic in `ℕ∞`.** Read `a = depth_𝔪(M)`,
-`b = depth_𝔪(F)`, `c = depth_𝔪(K)` and `d = depth_𝔪(R) = dim R`: from `a ≤ d ≤ b`, the
-finiteness of `d`, the third inequality `min {b, a + 1} ≤ c` of Stacks 00LX and the bound on `c`
-of Stacks 00LK, either `c` jumps above `a` or both `a` and `c` are equal to `d`. -/
+/-- Let `a ≤ d ≤ b` in `ℕ∞` with `d` finite and `min {b, a + 1} ≤ c`, where `c ≤ d` or `c = ∞`. Then
+`a < c` or `a = c = d`. -/
 private theorem lt_or_eq_and_eq_of_min_add_one_le {a b c d : ℕ∞} (hd : d ≠ ⊤) (had : a ≤ d)
     (hdb : d ≤ b) (hmin : min b (a + 1) ≤ c) (hc : c ≤ d ∨ c = ⊤) :
     a < c ∨ (c = d ∧ a = d) := by
@@ -146,21 +140,11 @@ private theorem lt_or_eq_and_eq_of_min_add_one_le {a b c d : ℕ∞} (hd : d ≠
     · exact Or.inr ⟨le_antisymm hc hac, rfl⟩
     · exact Or.inl (Ne.lt_top hd)
 
-/-- **Depth of a syzygy module over a Cohen–Macaulay local ring.** Let `(R, 𝔪)` be a Noetherian
-local Cohen–Macaulay ring, that is `depth_𝔪(R) = dim R`, let `F` be a finite free `R`-module and
-let `0 → K → F → M → 0` be a short exact sequence of `R`-modules, given by `f : K →ₗ[R] F`
-injective, `g : F →ₗ[R] M` surjective and `Function.Exact f g`, with `M` nonzero. Then either
-`depth_𝔪(M) < depth_𝔪(K)`, or `depth_𝔪(K) = depth_𝔪(M) = dim R`, i.e. both `K` and `M` are
-maximal Cohen–Macaulay.
-
-The source states the third alternative as `depth(K) = depth(M) = d` and the middle term as
-`R^{⊕n}`, and lists `M = 0` as a first alternative in place of the hypothesis
-`[Nontrivial M]`. -/
-@[stacks 00NE "Cohen-Macaulayness of the Noetherian local ring `R` is
-`Module.IsMaximalCohenMacaulay R R`, i.e. `depth_𝔪(R) = dim R` (Definition 00N8); `R^{⊕n}` is an
-arbitrary finite free module `F`; the alternative `M = 0` is the hypothesis `[Nontrivial M]`;
-and `depth(K) = depth(M) = d` is maximal Cohen-Macaulayness of `K` and of `M`."]
-public theorem
+/-- **Stacks 00NE.** Let `R` be a Noetherian local Cohen–Macaulay ring and let `0 → K → F → M → 0`
+be an exact sequence with `F` finite free and `M` nonzero. Then `depth_𝔪(M) < depth_𝔪(K)`, or `K`
+and `M` are both maximal Cohen–Macaulay. -/
+@[stacks 00NE]
+theorem
     _root_.Module.IsMaximalCohenMacaulay.depth_lt_depth_or_isMaximalCohenMacaulay_of_exact
       {R : Type*} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (hR : Module.IsMaximalCohenMacaulay R R) {K F M : Type*} [AddCommGroup K] [Module R K]
@@ -175,7 +159,7 @@ public theorem
   -- `depth_𝔪(K) ≤ d` unless `K = 0`; the dichotomy is then arithmetic in `ℕ∞`.
   exact (lt_or_eq_and_eq_of_min_add_one_le (depth_ne_top hR) (depth_le_depth_ring hR M)
     (depth_le_depth_of_free _ F) (Module.min_depth_le_depth_of_exact (maximalIdeal R) h hf hg).2.2
-    (depth_le_depth_ring_or_eq_top hR K)).imp_right fun hKM =>
+    (depth_le_depth_ring_or_eq_top hR K)).imp_right fun hKM ↦
       ⟨isMaximalCohenMacaulay_of_depth_eq hR K hKM.1,
         isMaximalCohenMacaulay_of_depth_eq hR M hKM.2⟩
 
@@ -184,7 +168,3 @@ end DCAG.CohenMacaulay.SyzygyDepth
 end
 
 open IsLocalRing
-
-namespace Module
-
-end Module

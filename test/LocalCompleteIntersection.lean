@@ -68,7 +68,7 @@ private theorem isGlobalCompleteIntersection_quotient_span_singleton (k : Type u
   have hle : ringKrullDim (MvPolynomial (Fin n) k ⧸ Ideal.span {f}) + 1 ≤ n :=
     (ringKrullDim_quotient_succ_le_of_nonZeroDivisor (mem_nonZeroDivisors_of_ne_zero hf)).trans
       (by simp)
-  have hge := mvpoly_quotient_span_range_ringKrullDim_ge k n 1 g (by rwa [hg])
+  have hge := MvPolynomial.le_ringKrullDim_quotient_span_range k n 1 g (by rwa [hg])
   rw [hg] at hge
   have hn : 1 ≤ n := by
     by_contra h0
@@ -273,7 +273,7 @@ example (k : Type u) [Field k] (i : ℤ) :
   have := isProper_projectiveSpaceOver 1 (Spec (.of k))
   have : IsLocallyNoetherian (projectiveSpaceOver 1 (Spec (.of k))) :=
     LocallyOfFiniteType.isLocallyNoetherian (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))
-  have hcoh := DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_unit
+  have hcoh := DCAG.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent
     (projectiveSpaceOver 1 (Spec (.of k)))
   refine (finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow k _ _ 1 _
     (boundedCoherentDerived_singleFunctor_obj _) ?_ i).2

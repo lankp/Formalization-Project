@@ -7,6 +7,7 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Preliminaries.MoreOnAlgebra.Tor.ChangeOfRings
 public import Preliminaries.MoreOnAlgebra.Tor.Independence
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnMorphisms.FibreStalk
@@ -317,10 +318,9 @@ lemma torIndependent_pullback_of_flat
     exact RingHom.Flat.comp (.of_bijective eTB'.symm.bijective) hφflat
   rw [_root_.Algebra.torIndependent_iff]
   intro i hi
-  let e := TorChangeOfRings.extensionMap TorChangeOfRings.canonicalSystem_nonempty
-    R R' A B A' B' i fA fB
+  let e := TorChangeOfRings.extensionMap R R' A B A' B' i fA fB
   have he : IsIso e :=
-    RingTheory.TorIndependence.isIso_torExtensionMap_of_flat_sameUniverse
+    TorChangeOfRings.isIso_extensionMap_of_flat
       R R' A B A' B' fA fB hRflat hAflat hBflat i
   have : Subsingleton (TorChangeOfRings.torObj R i A B) :=
     ModuleCat.isZero_iff_subsingleton.mp (hsource.isZero i hi)

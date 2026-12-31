@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/QuasiFinite/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.ZariskisMainTheorem
-
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.RingTheory.ZariskisMainTheorem
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Profinite
 public import Preliminaries.CommutativeAlgebra.Artinian.FiniteType
-
-@[expose] public section
+public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
 
 /-!
 # Quasi-finiteness of a base change
 
-Let `R → S` be a ring map of finite type, let `R → R'` be any ring map and set
-`S' = R' ⊗[R] S`. For a prime `𝔮'` of `S'` with image `𝔮` in `Spec S`, the map `R' → S'` is
-quasi-finite at `𝔮'` if and only if `R → S` is quasi-finite at `𝔮`. Equivalently, the locus where
-`R' → S'` is quasi-finite is the inverse image of the locus where `R → S` is quasi-finite under the
-canonical map `Spec(S') → Spec(S)`.
-
-If moreover `Spec(R') → Spec(R)` is surjective, then `R → S` is quasi-finite if and only if
-`R' → S'` is: one direction is `Algebra.QuasiFinite.baseChange`; for the other, given a prime `𝔭`
-of `R`, choose a prime `𝔭'` of `R'` over it. The fibre of `S'` over `𝔭'` is the base change of the
-fibre of `S` over `𝔭` along the field extension `κ(𝔭) → κ(𝔭')`, and a basis of the latter fibre
-over `κ(𝔭)` base changes to a basis of the former over `κ(𝔭')`, so it is finite.
-
 ## Main results
 
-* `Algebra.quasiFiniteAt_baseChange_iff`: `R' → S'` is quasi-finite at `𝔮'` if and only if
-  `R → S` is quasi-finite at the image `𝔮` of `𝔮'` in `Spec S`.
+* `Algebra.quasiFiniteAt_baseChange_iff`: for `R → S` of finite type, `R' → R' ⊗[R] S` is
+  quasi-finite at a prime if and only if `R → S` is quasi-finite at its image in `Spec S`.
 
 ## References
 
@@ -45,14 +36,16 @@ over `κ(𝔭)` base changes to a basis of the former over `κ(𝔭')`, so it is
 quasi-finite ring map, base change, tensor product, fibre, finite type algebra
 -/
 
+@[expose] public section
+
 open TensorProduct
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
 namespace DCAG.QuasiFinite.BaseChangeInvariance
 
-/-- Let `k` be an artinian ring and `S` a `k`-algebra of finite type. Then `S` is `k`-quasi-finite
-at a prime `𝔮` if and only if `Spec S` has dimension `0` at `𝔮`. -/
+/-- An algebra `S` of finite type over an Artinian ring is quasi-finite at a prime `𝔮` if and only
+if `Spec S` has dimension `0` at `𝔮`. -/
 private lemma quasiFiniteAt_iff_topologicalKrullDimAt_eq_zero (k S : Type*) [CommRing k]
     [IsArtinianRing k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (𝔮 : Ideal S)
     [𝔮.IsPrime] :
@@ -66,9 +59,9 @@ private lemma quasiFiniteAt_iff_topologicalKrullDimAt_eq_zero (k S : Type*) [Com
   exact ⟨fun _ ↦ (Algebra.QuasiFiniteAt.isClopen_singleton (R := k) ⟨𝔮, ‹_›⟩).isOpen,
     fun h ↦ Algebra.QuasiFiniteAt.of_isOpen_singleton ⟨𝔮, ‹_›⟩ h⟩
 
-/-- Let `k → K` be a field extension, let `F` be a `k`-algebra of finite type and let `T` be the
-base change of `F` to `K`, presented as a pushout square. Then `T` is `K`-quasi-finite at a prime
-`Q` if and only if `F` is `k`-quasi-finite at the prime `Q ∩ F` below it. -/
+/-- Let `T` be the base change of a `k`-algebra `F` of finite type to an extension field `K`. Then
+`T` is quasi-finite over `K` at a prime if and only if `F` is quasi-finite over `k` at its
+preimage. -/
 private lemma quasiFiniteAt_iff_comap_of_isPushout (k K F T : Type*) [Field k] [Field K]
     [CommRing F] [CommRing T] [Algebra k K] [Algebra k F] [Algebra k T] [Algebra K T]
     [Algebra F T] [IsScalarTower k K T] [IsScalarTower k F T] [Algebra.IsPushout k K F T]
@@ -82,26 +75,18 @@ private lemma quasiFiniteAt_iff_comap_of_isPushout (k K F T : Type*) [Field k] [
     ← Algebra.IsPushout.topologicalKrullDimAt_comap_eq k K F T ⟨Q, ‹_›⟩]
   rfl
 
-/-- Quasi-finiteness at a prime is transported by an isomorphism of algebras. -/
+/-- Quasi-finiteness at a prime is preserved by isomorphisms of algebras. -/
 private lemma quasiFiniteAt_comap_algEquiv {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] (p : Ideal A) [p.IsPrime] [Algebra.QuasiFiniteAt R p]
     (e : B ≃ₐ[R] A) : Algebra.QuasiFiniteAt R (p.comap e.toAlgHom.toRingHom) :=
   Algebra.QuasiFiniteAt.of_surjectiveOnStalks p e.symm.toAlgHom
     (RingHom.surjectiveOnStalks_of_surjective e.symm.surjective) _ (by ext; simp)
 
-/-- Let `R → S` be a ring map of finite type, let `R → R'` be any ring map and set
-`S' = R' ⊗[R] S`. Let `𝔮'` be a prime of `S'` and let `𝔮` be its image under the canonical map
-`Spec(S') → Spec(S)`. Then `R' → S'` is quasi-finite at `𝔮'` if and only if `R → S` is
-quasi-finite at `𝔮`; equivalently, the quasi-finite locus of `Spec(S')` is the inverse image of the
-quasi-finite locus of `Spec(S)`. -/
-@[stacks 00PP "(1). The canonical map `Spec(S') → Spec(S)` is
-`PrimeSpectrum.comap Algebra.TensorProduct.includeRight.toRingHom`, so the source's equality of
-subsets of `Spec(S')` is this equivalence quantified over `𝔮'`. Quasi-finiteness at a prime
-(Definition 00PL) is `Algebra.QuasiFiniteAt`, the source's notion under the finite type
-hypothesis. The `←` direction is `Algebra.QuasiFiniteAt.baseChange`; `→` is the new content.
-Part (2) is `Algebra.quasiFinite_iff_baseChange_of_surjective` and part (3) is Mathlib's
-`Algebra.QuasiFinite.baseChange`, tagged 00PP upstream."]
-public theorem _root_.Algebra.quasiFiniteAt_baseChange_iff {R S : Type*} [CommRing R] [CommRing S]
+/-- Let `R → S` be of finite type, let `R → R'` be a ring map, and let `𝔮'` be a prime of
+`R' ⊗[R] S` over the prime `𝔮` of `S`. Then `R' → R' ⊗[R] S` is quasi-finite at `𝔮'` if and only if
+`R → S` is quasi-finite at `𝔮`. -/
+@[stacks 00PP]
+theorem _root_.Algebra.quasiFiniteAt_baseChange_iff {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.FiniteType R S] (R' : Type*) [CommRing R'] [Algebra R R']
     (𝔮 : Ideal S) [𝔮.IsPrime] (𝔮' : Ideal (R' ⊗[R] S)) [𝔮'.IsPrime]
     (h : 𝔮 = 𝔮'.comap Algebra.TensorProduct.includeRight.toRingHom) :
@@ -111,11 +96,8 @@ public theorem _root_.Algebra.quasiFiniteAt_baseChange_iff {R S : Type*} [CommRi
   have : 𝔮'.LiesOver 𝔭' := ⟨rfl⟩
   let 𝔭 : Ideal R := 𝔭'.under R
   have : 𝔭'.LiesOver 𝔭 := ⟨rfl⟩
-  have : 𝔮.LiesOver 𝔭 := ⟨by
-    rw [h]
-    change 𝔭 = Ideal.under R (Ideal.under S 𝔮')
-    rw [Ideal.under_under, show 𝔭 = Ideal.under R (Ideal.under R' 𝔮') from rfl,
-      Ideal.under_under]⟩
+  have : 𝔮.LiesOver 𝔭 :=
+    ⟨h ▸ (Ideal.under_under 𝔮').trans (Ideal.under_under (B := S) 𝔮').symm⟩
   let := Localization.AtPrime.algebraOfLiesOver 𝔭 𝔭'
   let e : 𝔭'.Fiber (R' ⊗[R] S) ≃ₐ[𝔭'.ResidueField]
       𝔭'.ResidueField ⊗[𝔭.ResidueField] (𝔭.Fiber S) :=
@@ -136,15 +118,8 @@ public theorem _root_.Algebra.quasiFiniteAt_baseChange_iff {R S : Type*} [CommRi
     refine ⟨_, inferInstance, hQ, ?_⟩
     conv_rhs => rw [h, hQ']
     simp only [Ideal.comap_comap]
-    congr 1
-    ext s
+    congr 1; ext s
     simp [e, Algebra.TensorProduct.right_algebraMap_apply]
   exact Algebra.QuasiFiniteAt.of_quasiFiniteAt_residueField 𝔭 𝔮 Q hQc
 
 end DCAG.QuasiFinite.BaseChangeInvariance
-
-open TensorProduct
-
-@[expose] public section
-
-end

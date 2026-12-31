@@ -2,10 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormalizationQuotient/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
@@ -56,58 +66,16 @@ public import Mathlib.RingTheory.Localization.Ideal
 public import SchemeTheory.Varieties.NormalizationMono.Basic
 public import SchemeTheory.PropertiesOfSchemes.Dimension
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.Basic
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.StalkTensor
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.TorOneAndSkyscraper
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.FlatIffTorOne
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
 
 /-!
-# The normalization quotient of a scheme
+# Dimension of the local rings of a scheme
 
-Let `X` be a scheme whose quasi-compact opens have finitely many irreducible components and let
-`ν : X^ν ⟶ X` be its normalization.  The ring map `𝒪_X ⟶ ν_* 𝒪_{X^ν}` makes `ν_* 𝒪_{X^ν}` a
-sheaf of `𝒪_X`-modules, and this file introduces the cokernel of the resulting module map
-together with its stalks.  That cokernel is the sheaf whose structure
-[Stacks, Tag 0C1R](https://stacks.math.columbia.edu/tag/0C1R)(2) describes.
-
-Everything here is stated over the library's own names — `AlgebraicGeometry.Scheme.normalization`
-for the normalization and `DCAG.NormalizationStalkAmbient.normalizationPushforwardStalk` for
-the stalk of its pushforward — rather than over a self-contained restatement.
-
-## Main definitions
-
-* `normalizationQuotient` is its cokernel `ν_* 𝒪_{X^ν} / 𝒪_X`, an `𝒪_X`-module.
-* `skyscraperModule` is the skyscraper `𝒪_X`-module with a prescribed stalk module at a point.
-
-## Main results
-
-* `ringKrullDim_stalk_le_topologicalKrullDim` bounds the dimension of a local ring by the
-  dimension of the scheme.
-
-## Implementation notes
-
-The stalk of the module map is taken with the additive stalk functor
-  `DCAG.SheafOfModules.FlatShortExact.stalkF`, whose
-exactness is what makes the cokernel's stalk computable; the stalk of the ring map is taken with
-`TopCat.Presheaf.stalkFunctor CommRingCat`.  The two agree because the additive stalk of a sheaf
-of rings is the stalk of its underlying sheaf of abelian groups: that is
-`commRingStalkToAddStalkIso`, which is an instance of commuting a colimit with a forgetful
-functor that preserves it, and `normalizationModuleMap_stalkMap_eq_addStalkMap` records that the
-module map's additive stalk is literally the ring map's.
-
-`normalizationStalkAlgEquivIntegralClosureSelf` is part (2) of Tag 0C3B composed with
-the identification `Frac(A ⧸ nilradical A) ≅ Frac A` available when `A` is reduced, which is
-what the one-dimensional statement is applied through: the delta invariant of Tag 0C3T is
-defined with `FractionRing A` as the ambient algebra.
-
-## References
-
-* [Stacks Project, Tag 0C1R](https://stacks.math.columbia.edu/tag/0C1R)
-* [Stacks Project, Tag 0C3B](https://stacks.math.columbia.edu/tag/0C3B)
+* `DCAG.AlgebraicGeometry.NormalizationQuotient.ringKrullDim_stalk_le_topologicalKrullDim`: the
+  dimension of a local ring is at most that of the scheme.
 -/
 
 @[expose] public noncomputable section
@@ -119,7 +87,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.NormalizationQuotient
 
-/-- The Krull dimension of a local ring of a scheme is at most the dimension of the scheme. -/
+/-- The dimension of a local ring of a scheme is at most that of the scheme. -/
 public theorem ringKrullDim_stalk_le_topologicalKrullDim (X : Scheme.{u}) (x : X) :
     ringKrullDim (X.presheaf.stalk x) ≤ topologicalKrullDim X := by
   rw [AlgebraicGeometry.ringKrullDim_stalk_eq_coheight, topologicalKrullDim,

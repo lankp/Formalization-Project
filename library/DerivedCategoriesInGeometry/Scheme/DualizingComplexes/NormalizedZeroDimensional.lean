@@ -2,45 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/NormalizedZeroDimensional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.DerivedHomHeart
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteLengthMatlisDuality.MatlisComparison
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
-public import Mathlib.RingTheory.KrullDimension.Basic
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
-import Mathlib.RingTheory.HopkinsLevitzki
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 
 /-!
 # Normalized dualizing complexes over zero-dimensional local rings
 
-Let `A` be a Noetherian local ring of Krull dimension zero and let `E` be an injective hull of
-its residue field. A normalized dualizing complex over `A` is `E` placed in degree zero, and an
-arbitrary dualizing complex over `A` is a shift of that.
+Let `A` be a Noetherian local ring of Krull dimension zero and `E` an injective hull of its residue
+field.  A normalized dualizing complex over `A` is `E` in degree zero, and every dualizing complex
+over `A` is a shift of it.
 
 ## Main results
 
-* `Dualizing.nonempty_iso_single_injectiveHull_of_ringKrullDim_eq_zero` ([stacks 0A7R]): a
-  normalized dualizing complex over a zero-dimensional Noetherian local ring is an injective
-  hull of the residue field in degree zero.
-* `Dualizing.exists_shift_iso_single_injectiveHull_of_ringKrullDim_eq_zero`: an arbitrary
-  dualizing complex over such a ring is an integral shift of the same object.
+* `Dualizing.nonempty_iso_single_injectiveHull_of_ringKrullDim_eq_zero`: the normalized case,
+  [Stacks, Tag 0A7R].
+* `Dualizing.exists_shift_iso_single_injectiveHull_of_ringKrullDim_eq_zero`: the general case.
 
 ## Implementation notes
 
-Over a zero-dimensional Noetherian ring the ring itself has finite length, so it is an object of
-`Dualizing.FiniteLengthModules`; evaluating the identification of derived Hom with Matlis duality
-(`Dualizing.derivedHomFiniteLengthIsoMatlisDual`) at that object turns `RHom_A(A, ω)` into
-`Hom_A(A, E)[0]`, and both sides are then simplified to `ω` and `E[0]`. The second result follows
-by shifting a dualizing complex to a normalized one
-(`Dualizing.exists_isNormalizedDualizingComplex_shift`).
-
-The module universe is independent of the universe of the ring, so the role of the ring as a
-module over itself is played by `ULift A`. An injective hull is represented by a chosen essential
-monomorphism out of the residue field, and the conclusion applies to any such choice.
+The universe of the modules is independent of that of the ring, so the ring as a module over itself
+is `ULift A`.  An injective hull is given by an essential monomorphism out of the residue field.
 
 ## References
 
@@ -57,8 +46,8 @@ universe u v
 
 namespace Dualizing
 
-/-- A Noetherian ring of Krull dimension zero has finite length as a module over itself. -/
-@[ega "0 16.1.10" "special case"]
+/-- A Noetherian ring of Krull dimension zero has finite length as a module over itself. See also
+[EGA, 0 16.1.10]. -/
 private lemma isFiniteLength_self_of_ringKrullDim_eq_zero
     (A : Type u) [CommRing A] [IsNoetherianRing A] (hdim : ringKrullDim A = 0) :
     IsFiniteLength A A :=
@@ -112,9 +101,7 @@ theorem exists_shift_iso_single_injectiveHull_of_ringKrullDim_eq_zero
   obtain ⟨e⟩ := nonempty_iso_single_injectiveHull_of_ringKrullDim_eq_zero.{u, v}
     (K⟦-n⟧) hn hdim E i hi
   exact ⟨n, ⟨(shiftFunctorCompIsoId
-      (DerivedCategory (ModuleCat.{max v u} A)) (-n) n (by omega)).symm.app K ≪≫
+      (DerivedCategory (ModuleCat.{max v u} A)) (-n) n (by lia)).symm.app K ≪≫
     (shiftFunctor (DerivedCategory (ModuleCat.{max v u} A)) n).mapIso e⟩⟩
 
 end Dualizing
-
-end

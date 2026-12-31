@@ -2,187 +2,102 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeTorAmplitudeAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names, docstrings, proofs. It was changed by Pat Lank in 2026.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.MoreOnAlgebra.ProjResComplexFlat
-public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
-public import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
-public import Preliminaries.CohomologyOfSheaves.RingedSpace.KFlatResolution
-public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
-public import Preliminaries.CohomologyOnSites.TorAmplitude.Stalks
-public import Preliminaries.SitesAndSheaves.Point.OpensConservativeFamily
-public import Preliminaries.SitesAndSheaves.Point.OpensPointFiberStalk
-public import Preliminaries.SitesAndSheaves.Point.OpensPointModuleFiberStalk
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjectiveResolutionModel
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
 public import Preliminaries.CohomologyOfSheaves.KFlat.TildeStalkKFlat
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackLeftExact
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.LocalTorAmplitude
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
+public import Preliminaries.CohomologyOfSheaves.PushforwardOXMod
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.InverseImageStalks
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Restriction
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Triangles
+public import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Stalks
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
+public import Preliminaries.MoreOnAlgebra.ProjResComplexFlat
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjResKFlat
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
 public import Preliminaries.SheavesOfModules.StalkRestrictScalars
-import Preliminaries.Tags.StacksAttribute
-import all Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import Preliminaries.SitesAndSheaves.Point.OpensConservativeFamily
+public import Preliminaries.SitesAndSheaves.Point.OpensPointModuleFiberStalk
+public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.PseudoCoherentFrom
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
+public import SchemeTheory.Schemes.Perfect.BaseChangeStalk
 
 /-!
 # Relative Tor amplitude on affine schemes
 
-Let `f : X = Spec A ⟶ S = Spec R` be the morphism of affine schemes corresponding to a ring map
-`R → A`, let `M^•` be a complex of `A`-modules and let `E` be the associated object of `D(𝒪_X)`.
-Stacks 0DHY compares the Tor amplitude of `E` over `f^{-1}𝒪_S` with the Tor amplitude of `M^•`
-over `R`. Its proof reduces the sheaf side to the stalks by Stacks 09U9, identifies the stalk of
-`f^{-1}𝒪_S` at a point `q ∈ Spec A` with `R_p` for `p = q ∩ R` and the stalk of `E` with `M^•_q`,
-and globalises over the primes of `A` by Stacks 0B67.
+Let `f : Spec A ⟶ Spec R` be the morphism of affine schemes of a ring map `R → A`, let `M^•` be a
+complex of `A`-modules and `E` the associated complex of sheaves on `Spec A`, as a complex of
+`f^{-1}𝒪_{Spec R}`-modules.  By [Stacks, Tag 0DHY], `E` has Tor amplitude in `[a, b]` over
+`f^{-1}𝒪_{Spec R}` if and only if `M^•` has Tor amplitude in `[a, b]` over `R`, and `E` locally has
+finite Tor dimension if and only if `M^•` has finite Tor dimension over `R`.
 
-This file carries the geometric setting of Stacks 0DHY — the relative ringed space
-`(Spec A, f^{-1}𝒪_{Spec R})`, the structure map `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` and the complex
-of `f^{-1}𝒪_{Spec R}`-modules attached to `M^•` — and proves both parts of the comparison.
+At a prime `q` of `A` the stalk of `f^{-1}𝒪_{Spec R}` is `R_{q ∩ R}` and that of `E` is
+`A_q ⊗_A M^•`, so both sides are conditions on the localisations of `M^•` at the primes of `A`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.AffineRelativeTorAmplitude.relativeRingedSpace` is the ringed space
-  `(Spec A, f^{-1}𝒪_{Spec R})`.
-* `AlgebraicGeometry.AffineRelativeTorAmplitude.relativeStructureMap` is the canonical
-  homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`.
-* `AlgebraicGeometry.AffineRelativeTorAmplitude.relativeComplex` is the complex of
-  `f^{-1}𝒪_{Spec R}`-modules attached to a complex of `A`-modules.
-* `derTensorSite` is the derived tensor product of a ringed space, read at the
-  universe-general ringed-site interface of Stacks 06YU.
-* `relativeStalkIso` identifies the stalk of `f^{-1}𝒪_{Spec R}` at a prime `q` of `A` with the
-  localisation `R_{q ∩ R}`.
-* `relativePointFiberIso` is the same identification, read at the fibre of the point of the site
-  of opens attached to `q`.
-* `relativeRingStructureMap` and `relativeStalkStructureMap` are `relativeStructureMap` read for
-  the underlying sheaves of rings, and the map it induces on the stalks at a prime `q` of `A`.
-* `specStalkRingIso` identifies the `RingCat`-valued stalk of `𝒪_{Spec A}` at a prime `q` with
-  the localisation `A_q`.
-* `extendScalarsCompRestrictScalarsIso` compares extension of scalars along a ring homomorphism
-  with extension of scalars along its composite with a ring isomorphism of the target.
-* `tildeStalkRestrictScalarsIso` is Stacks 01HV read over a commutative ring isomorphic to the
-  stalk ring, which is the form that composes with the fibre functors.
-* `fiberToStalkRingHom` is the ring homomorphism `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` along
-  which a fibre at a prime `q` of `A` is read.
-* `relativeFiberFunctorIso` and `relativeFiberDerivedIso` identify the fibre of `relativeComplex`
-  at a prime `q` of `A` with `A_q ⊗_A M^•` read over `R_{q ∩ R}`, degreewise and in the derived
-  category.
+All names are in the namespace `AlgebraicGeometry.AffineRelativeTorAmplitude`.
+
+* `relativeRingedSpace`: the ringed space `(Spec A, f^{-1}𝒪_{Spec R})`.
+* `relativeStructureMap`: the homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`.
+* `relativeComplex`: the complex of `f^{-1}𝒪_{Spec R}`-modules of a complex of `A`-modules.
+* `relativeStalkIso`: the stalk of `f^{-1}𝒪_{Spec R}` at `q` is `R_{q ∩ R}`.
+* `relativeFiberDerivedIso`: the derived fibre of `relativeComplex` at `q` is `A_q ⊗_A M^•`.
 
 ## Main results
 
-* `hasTorAmplitude_relativeComplex_iff`:
-  **part (1) of Stacks 0DHY** — the complex of `f^{-1}𝒪_{Spec R}`-modules attached to `M^•` has
-  Tor amplitude in `[a, b]` over `f^{-1}𝒪_{Spec R}` exactly when `M^•`, read as a complex of
-  `R`-modules, has Tor amplitude in `[a, b]` over `R`.
-* `locallyHasFiniteTorDimension_relativeComplex_iff`:
-  **part (2) of Stacks 0DHY** — that complex locally has finite Tor dimension exactly when `M^•`,
-  read as a complex of `R`-modules, has finite Tor dimension over `R`.
-* `hasTorAmplitudeCanonical_derivedModuleFiber_iff`:
-  the two sides of Stacks 0DHY agree at a single prime `q` of `A`.
-* `hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF`:
-  for an arbitrary cochain complex of modules over a commutative ring, Tor amplitude at the
-  canonical derived tensor product (Stacks 0652) and the projective-resolution Tor amplitude
-  (Stacks 0DJF) are the same condition.
-* `hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime`:
-  a complex of `A`-modules has Tor amplitude in `[a, b]` over `R` exactly when its localisation
-  at every prime `q` of `A` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`. This is the module
-  side of Stacks 0DHY.
-* `locallyHasFiniteTorDimension_iff_hasFiniteTorDimension`:
-  on a quasi-compact ringed space an object of `D(𝒪_X)` locally has finite Tor dimension exactly
-  when it has finite Tor dimension. This is the step by which part (2) of Stacks 0DHY is reduced
-  to part (1).
-* `hasTorAmplitude_iff_forall_derivedModuleFiber`:
-  Stacks 0DJJ at the derived tensor product of Stacks 06YU on a ringed space — Tor amplitude in
-  `[a, b]` holds exactly when it holds at the derived fibre at every point of the site of opens.
-  This is the sheaf side of Stacks 0DHY.
-* `hasTorAmplitude_iff_forall_pointFiber`:
-  the same criterion with only the *topological* points of `X` quantified over, those being a
-  conservative family of points of the site of opens.
-* `inverseImageStalkIso_inv_comp_eq_stalkMap`:
-  the stalk map of `f : Spec A ⟶ Spec R` at a prime `q` of `A` factors through the stalk of
-  `f^{-1}𝒪_{Spec R}`, the second factor being the stalk map of
-  `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`.
-* `relativeStalkIso_inv_comp`:
-  consequently that stalk map is, through `relativeStalkIso` and `Spec.stalkIso`, the
-  localisation map `R_{q ∩ R} ⟶ A_q`.
-* `specStalkRingIso_comp_commRingFiberStalkHom_eq_algebraMap`:
-  the same identification at the fibre of the point of the site of opens attached to `q` and at
-  the `RingCat`-valued stalks the module API uses: the ring homomorphism over which the fibre of
-  `E` at `q` is a module is `algebraMap R_{q ∩ R} A_q` for
-  `Localization.AtPrime.algebraOfLiesOver`, which is the algebra structure
-  `DCAG.TorAmplitude.HasTorAmplitudeAt` measures Tor amplitude over.
-* `specStalkRingIso_comp_germ_eq_algebraMap`:
-  the companion identification on the other side, that the germ map `A ⟶ 𝒪_{Spec A, q}` is
-  `algebraMap A A_q`.
+* `hasTorAmplitude_relativeComplex_iff`: part (1) of [Stacks, Tag 0DHY].
+* `locallyHasFiniteTorDimension_relativeComplex_iff`: part (2) of [Stacks, Tag 0DHY].
+* `hasTorAmplitudeCanonical_derivedModuleFiber_iff`: the two sides of part (1) agree at a prime.
+* `hasTorAmplitude_iff_forall_pointFiber`: Tor amplitude on a ringed space is a condition on the
+  derived fibres at its points.
+* `locallyHasFiniteTorDimension_iff_hasFiniteTorDimension`: on a quasi-compact ringed space an
+  object that locally has finite Tor dimension has finite Tor dimension.
 
 ## Implementation notes
 
-The sheaf-level Tor-amplitude predicates used here are
-`DCAG.Cohomology.TorAmplitude.HasTorAmplitude` and its relatives, whose derived tensor product
-is *pinned* to the canonical one of Stacks 06YU on the site of opens; no certificate is
-quantified over, so none of the statements below is weakened by a degenerate derived tensor
-product.
-
-`derTensorSite` bridges the two derived-tensor-product interfaces. The ringed-site
-form of Stacks 0DJJ is phrased for `DCAG.SheafOfModules.DerivedTensorProduct`, whose K-flat
-side conditions read `DCAG.SheafOfModules.IsKFlat`, whereas the pinned
-`DCAG.Cohomology.TorAmplitude.derTensor` inhabits
-`DCAG.DerivedTensor.RingedSite.DerivedTensorProduct`, whose read
-`DCAG.SheafOfModules.KFlat`. The two predicates are the same condition on the site of
-opens of a ringed space, so the whole structure transports field by field with the same
-bifunctor, and the Tor-amplitude predicates of the two interfaces are then the same
-proposition.
-
-The fibre at a prime `q` of `A` is identified in three steps, each of which is an isomorphism of
-functors transported degreewise by `CategoryTheory.NatIso.mapHomologicalComplex` and then to the
-derived category by `CategoryTheory.Functor.mapDerivedCategoryFactors`: the fibre at the point of
-the site of opens is the stalk (`Opens.moduleFiberStalkFunctorIsoOfCommRing`), the stalk does not
-see a restriction of scalars
-(`AlgebraicGeometry.SheafOfModules.stalkFunctorRestrictScalarsFunctorIso`), and the stalk of an
-associated sheaf is a base change along the germ map (Stacks 01HV).
-
-`tildeStalkRestrictScalarsIso` exists because `DCAG.TildeStalk.tildeStalkFunctorIso` is stated
-with the commutativity of the `RingCat`-valued stalk ring seated inside its right-hand side, so
-that composing it with a restriction of scalars out of `ModuleCat 𝒪_{Spec A,q}` is not possible
-directly. Pushing the base change along a ring isomorphism of the stalk ring by
-`extendScalarsCompRestrictScalarsIso` removes the stalk ring from the coefficients of the base
-change, and the resulting statement needs no `CommRing` instance on the stalk.
-
-The additivity of `DCAG.sheafModuleFiberOfCommRing` is seated by hand inside
-`relativeFiberDerivedIso`, together with the two exactness instances and the resulting
-`PreservesZeroMorphisms` instances of the composites. Instance synthesis cannot find them here:
-the sheaf argument is `(relativeRingedSpace R A).sheaf`, whose type is spelled `TopCat.Sheaf`
-over a carrier that only unfolds at default transparency, so the generic instance does not match
-at the transparency instance search uses.
-
-The canonical-versus-projective-resolution bridge is proved for an *arbitrary* complex, not only
-a bounded above one: `DCAG.TorAmplitude.hasTorAmplitude_iff_hasTorAmplitude0DJF` asks the
-complex to be K-flat, bounded above and termwise flat, whereas
-`CochainComplex.KFlat.exists_kFlat_resolution` resolves any complex by a K-flat one with no bound,
-and at a K-flat complex the comparison field of
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct` computes the derived tensor product
-against the K-flat projective resolution of the module directly.
-
-The two Tor-amplitude conventions used here are not the same spelling: the sheaf-level and the
-Stacks 0652 predicates say `i ∉ Set.Icc a b`, while the Stacks 0DJF predicate says
-`i < a ∨ b < i`. The translation is done explicitly where the two meet.
+The fibre at `q` is taken at the point of the site of opens attached to `q`; it is isomorphic to the
+stalk.  Stalks of sheaves of modules are modules over `RingCat`-valued stalks, whence the two forms
+of the stalk of `𝒪_{Spec A}`.
 
 ## References
 
-* [Stacks Project, Lemma 36.10.4 (Tag 0DHY)](https://stacks.math.columbia.edu/tag/0DHY)
-* [Stacks Project, Lemma 20.48.8 (Tag 09U9)](https://stacks.math.columbia.edu/tag/09U9)
-* [Stacks Project, Lemma 20.48.9 (Tag 0DJJ)](https://stacks.math.columbia.edu/tag/0DJJ)
-* [Stacks Project, Section 20.26 (Tag 06YU)](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Lemma 15.66.11 (Tag 0B67)](https://stacks.math.columbia.edu/tag/0B67)
-* [Stacks Project, Definition 20.48.1 (Tag 08CG)](https://stacks.math.columbia.edu/tag/08CG)
-* [Stacks Project, Definition 15.66.1 (Tag 0652)](https://stacks.math.columbia.edu/tag/0652)
-* [Stacks Project, Lemma 15.66.2 (Tag 0DJF)](https://stacks.math.columbia.edu/tag/0DJF)
+* [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
+* [Stacks Project, Tag 09U9](https://stacks.math.columbia.edu/tag/09U9)
+* [Stacks Project, Tag 0DJJ](https://stacks.math.columbia.edu/tag/0DJJ)
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 0B67](https://stacks.math.columbia.edu/tag/0B67)
+* [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
+* [Stacks Project, Tag 0DJF](https://stacks.math.columbia.edu/tag/0DJF)
+* [Stacks Project, Tag 01HV](https://stacks.math.columbia.edu/tag/01HV)
 -/
 
 @[expose] public noncomputable section
@@ -196,22 +111,18 @@ namespace AlgebraicGeometry.AffineRelativeTorAmplitude
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- **The morphism of affine schemes `Spec A ⟶ Spec R`** determined by the `R`-algebra
-structure of `A`. -/
-@[ega "IV 1.9.2"]
+/-- The morphism of affine schemes `Spec A ⟶ Spec R` of an `R`-algebra `A`.  See also [EGA, IV
+1.9.2]. -/
 abbrev specMap : Spec (CommRingCat.of A) ⟶ Spec (CommRingCat.of R) :=
   Spec.map (CommRingCat.ofHom (algebraMap R A))
 
-/-- **The relative ringed space of `R → A`**: the space `Spec A` equipped with the inverse
-image `f^{-1}𝒪_{Spec R}` of the structure sheaf of `Spec R` along `f : Spec A ⟶ Spec R`. This is
-the ringed space over which the relative Tor amplitude of Stacks 0DHY is measured. -/
+/-- **The relative ringed space of `R → A`**: the space `Spec A` with the inverse image
+`f^{-1}𝒪_{Spec R}` of the structure sheaf along `f : Spec A ⟶ Spec R`. -/
 def relativeRingedSpace : RingedSpace.{u, u} :=
   RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base
 
-/-- **The canonical homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`**: the morphism of sheaves of
-rings adjoint, under the inverse-image/direct-image adjunction, to the structure-sheaf datum
-`𝒪_{Spec R} ⟶ f_*𝒪_{Spec A}` of the morphism of schemes `f`. It is the homomorphism along which
-an `𝒪_{Spec A}`-module is read as a module over `f^{-1}𝒪_{Spec R}`. -/
+/-- **The canonical homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`**, adjoint to the homomorphism
+`𝒪_{Spec R} ⟶ f_*𝒪_{Spec A}` of the morphism `f`. -/
 def relativeStructureMap :
     (relativeRingedSpace R A).sheaf ⟶ (Spec (CommRingCat.of A)).sheaf :=
   ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
@@ -219,10 +130,8 @@ def relativeStructureMap :
       (Spec (CommRingCat.of R)).sheaf (Spec (CommRingCat.of A)).sheaf).symm
     ⟨(specMap R A).toLRSHom.toShHom.hom.c⟩
 
-/-- **The complex of `f^{-1}𝒪_{Spec R}`-modules attached to a complex `M^•` of `A`-modules**:
-the termwise associated sheaf `(M^n)^~` on `Spec A`, with scalars restricted along
-`relativeStructureMap`. This is the object called `E` in Stacks 0DHY, read over
-`f^{-1}𝒪_{Spec R}`. -/
+/-- **The complex of `f^{-1}𝒪_{Spec R}`-modules of a complex `M^•` of `A`-modules**: the sheaves
+`(M^n)^~` on `Spec A`, with scalars restricted along `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`. -/
 def relativeComplex (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     CochainComplex (OXMod.{u} (relativeRingedSpace R A)) ℤ :=
   ((SheafOfModules.restrictScalars
@@ -240,9 +149,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {S : Type u} [CommRing S]
 
-/-- **The augmentation of the chosen projective resolution of `N` onto `N[0]` is a
-quasi-isomorphism.** -/
-private lemma projResComplex_quasiIso (N : ModuleCat.{u} S) :
+/-- The augmentation `P_• ⟶ N[0]` of a projective resolution of `N` is a quasi-isomorphism. -/
+private lemma quasiIso_projResComplex_π (N : ModuleCat.{u} S) :
     QuasiIso ((ProjectiveResolution.of N).π' :
       FaithfullyFlat.projResComplex N ⟶
         (CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N) := by
@@ -254,29 +162,16 @@ private lemma projResComplex_quasiIso (N : ModuleCat.{u} S) :
     (HomologicalComplex.quasiIso_extendMap_iff _ _).2 hπ
   infer_instance
 
-/-- A quasi-isomorphism of cochain complexes induces an isomorphism on the cohomology in each
-degree. -/
-private noncomputable def homologyIsoOfQuasiIso
-    {K L : CochainComplex (ModuleCat.{u} S) ℤ} (f : K ⟶ L) (hf : QuasiIso f) (i : ℤ) :
-    K.homology i ≅ L.homology i :=
-  have := hf
-  have _h : IsIso (HomologicalComplex.homologyMap f i) :=
-    (quasiIsoAt_iff_isIso_homologyMap f i).mp inferInstance
-  asIso (HomologicalComplex.homologyMap f i)
-
-/-- **For a K-flat complex `P`, the cohomology of `P ⊗^{L}_S N[0]` is the cohomology of the
-termwise tensor product of `P` with a projective resolution of `N`.** Both `P` and the resolution
-are K-flat, so the comparison field of the canonical derived tensor product identifies the
-derived tensor product with the total tensor complex; the resolution is then replaced by `N[0]`
-along its augmentation, which the localization functor inverts. -/
-private noncomputable def canonicalHomologyIsoOfKFlat
+/-- For a K-flat complex `P` the cohomology of `P ⊗ᴸ_S N[0]` is that of the tensor product of `P`
+with a projective resolution of `N`. -/
+private def canonicalHomologyIsoOfKFlat
     (P : CochainComplex (ModuleCat.{u} S) ℤ) (hP : P.KFlat) (N : ModuleCat.{u} S) (i : ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).obj
         (((canonicalDerivedTensorProduct S).tensor.obj (DerivedCategory.Q.obj P)).obj
           ((DerivedCategory.singleFunctor (ModuleCat.{u} S) 0).obj N)) ≅
       FaithfullyFlat.derivedTensorHomology P N i :=
   have hL := FaithfullyFlat.projResComplex_kFlat N
-  have hπ := projResComplex_quasiIso N
+  have hπ := quasiIso_projResComplex_π N
   have _hiso : IsIso (DerivedCategory.Q.map (ProjectiveResolution.of N).π') :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso (ModuleCat.{u} S) _).2 hπ
   (DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).mapIso
@@ -287,10 +182,9 @@ private noncomputable def canonicalHomologyIsoOfKFlat
           hP hL) ≪≫
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S) i).app _
 
-/-- Tor amplitude at the canonical derived tensor product, written with the three certificate
-arguments of Stacks 0652 spelled out. Both readings are equivalent to the flat-representative
-condition of Stacks 0654, which is how they are compared. -/
-private theorem hasTorAmplitudeCanonical_iff_explicit
+/-- Tor amplitude for the canonical derived tensor product, with the data of [Stacks, Tag 0652]
+explicit. -/
+private theorem hasTorAmplitudeCanonical_iff_hasTorAmplitude_canonicalDerivedTensorProduct
     (E : DerivedCategory (ModuleCat.{u} S)) (a b : ℤ) :
     HasTorAmplitudeCanonical S E a b ↔
       HasTorAmplitude (canonicalDerivedTensorProduct S).tensor (canonicalTensorComparison S)
@@ -299,56 +193,47 @@ private theorem hasTorAmplitudeCanonical_iff_explicit
     (hasTorAmplitude_iff_hasFlatRepresentative (canonicalTensorComparison S)
       (canonicalTensorIsLeftDerived S) E a b).symm
 
-/-- **For a K-flat complex, the Tor amplitude of Stacks 0652 is the Tor amplitude of Stacks
-0DJF.** Both sides are the vanishing of the same cohomology modules outside `[a, b]`, in the two
-conventions `i ∉ Set.Icc a b` and `i < a ∨ b < i`. -/
-private theorem hasTorAmplitudeCanonical_iff_0DJF_of_kFlat
+/-- For a K-flat complex the Tor amplitude of [Stacks, Tag 0652] is that of [Stacks, Tag 0DJF]. -/
+private theorem hasTorAmplitudeCanonical_Q_obj_iff_of_kFlat
     (P : CochainComplex (ModuleCat.{u} S) ℤ) (hP : P.KFlat) (a b : ℤ) :
     HasTorAmplitudeCanonical S (DerivedCategory.Q.obj P) a b ↔
       FaithfullyFlat.HasTorAmplitude P a b := by
-  rw [hasTorAmplitudeCanonical_iff_explicit]
-  refine forall_congr' fun N => forall_congr' fun i => ?_
+  rw [hasTorAmplitudeCanonical_iff_hasTorAmplitude_canonicalDerivedTensorProduct]
+  refine forall_congr' fun N ↦ forall_congr' fun i ↦ ?_
   rw [Set.mem_Icc, not_and_or, not_le, not_le]
-  exact imp_congr_right fun _ => (canonicalHomologyIsoOfKFlat P hP N i).isZero_iff
+  exact imp_congr_right fun _ ↦ (canonicalHomologyIsoOfKFlat P hP N i).isZero_iff
 
-/-- **The Tor amplitude of Stacks 0DJF depends only on the quasi-isomorphism class of the
-complex.** Tensoring with the projective resolution of a module is tensoring with a K-flat
-complex, so it carries a quasi-isomorphism to a quasi-isomorphism. -/
-private theorem hasTorAmplitude0DJF_of_quasiIso
+/-- The Tor amplitude of [Stacks, Tag 0DJF] is invariant under quasi-isomorphisms. -/
+private theorem faithfullyFlat_hasTorAmplitude_iff_of_quasiIso
     {K L : CochainComplex (ModuleCat.{u} S) ℤ} (f : K ⟶ L) (hf : QuasiIso f) (a b : ℤ) :
     FaithfullyFlat.HasTorAmplitude K a b ↔ FaithfullyFlat.HasTorAmplitude L a b := by
   have key : ∀ (N : ModuleCat.{u} S) (i : ℤ),
       FaithfullyFlat.derivedTensorHomology K N i ≅
-        FaithfullyFlat.derivedTensorHomology L N i := fun N i =>
-    homologyIsoOfQuasiIso ((tensorRight (FaithfullyFlat.projResComplex N)).map f)
-      (quasiIso_tensorRight_map (FaithfullyFlat.projResComplex_kFlat N) f) i
-  exact ⟨fun h N i hi => (key N i).isZero_iff.mp (h N i hi),
-    fun h N i hi => (key N i).isZero_iff.mpr (h N i hi)⟩
+        FaithfullyFlat.derivedTensorHomology L N i := fun N i ↦
+    have := quasiIso_tensorRight_map (FaithfullyFlat.projResComplex_kFlat N) f
+    isoOfQuasiIsoAt ((tensorRight (FaithfullyFlat.projResComplex N)).map f) i
+  exact ⟨fun h N i hi ↦ (key N i).isZero_iff.mp (h N i hi),
+    fun h N i hi ↦ (key N i).isZero_iff.mpr (h N i hi)⟩
 
-/-- Tor amplitude at the canonical derived tensor product depends only on the isomorphism class
-of the object in `D(S)`. -/
+/-- Isomorphic objects of `D(S)` have the same Tor amplitude. -/
 private theorem hasTorAmplitudeCanonical_iff_of_iso
     {K L : DerivedCategory (ModuleCat.{u} S)} (e : K ≅ L) (a b : ℤ) :
     HasTorAmplitudeCanonical S K a b ↔ HasTorAmplitudeCanonical S L a b :=
   ⟨BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b,
     BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b⟩
 
-/-- **Tor amplitude at the canonical derived tensor product (Stacks 0652) and the
-projective-resolution Tor amplitude (Stacks 0DJF) are the same condition, for an arbitrary
-cochain complex of `S`-modules.**
-
-Both predicates are invariant under quasi-isomorphism of the complex, so the comparison may be
-made at a K-flat resolution of `K`, where it is `hasTorAmplitudeCanonical_iff_0DJF_of_kFlat`. No
-bound on the complex is assumed. -/
-public theorem hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF
+/-- For a complex of modules over a commutative ring, the Tor amplitude of [Stacks, Tag 0652],
+defined by the canonical derived tensor product, is that of [Stacks, Tag 0DJF], defined by
+projective resolutions. -/
+theorem hasTorAmplitudeCanonical_Q_obj_iff
     (K : CochainComplex (ModuleCat.{u} S) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical S (DerivedCategory.Q.obj K) a b ↔
       FaithfullyFlat.HasTorAmplitude K a b := by
   obtain ⟨P, f, hP, -, hf, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u} K
   have hiso : IsIso (DerivedCategory.Q.map f) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso (ModuleCat.{u} S) f).2 hf
-  rw [← hasTorAmplitude0DJF_of_quasiIso f hf a b,
-    ← hasTorAmplitudeCanonical_iff_0DJF_of_kFlat P hP a b]
+  rw [← faithfullyFlat_hasTorAmplitude_iff_of_quasiIso f hf a b,
+    ← hasTorAmplitudeCanonical_Q_obj_iff_of_kFlat P hP a b]
   exact (hasTorAmplitudeCanonical_iff_of_iso (asIso (DerivedCategory.Q.map f)) a b).symm
 
 end ModuleSide
@@ -359,20 +244,16 @@ open DCAG.TorAmplitude
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The module side of Stacks 0DHY.** A complex `M^•` of `A`-modules, read as a complex of
-`R`-modules, has Tor amplitude in `[a, b]` over `R` if and only if for every prime `q` of `A`
-the localisation of `M^•` at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`.
-
-This is Stacks 0B67 read at the canonical derived tensor product of Stacks 0BYI, the translation
-between the two Tor-amplitude spellings being
-`hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF`. -/
-public theorem hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime
+/-- A complex `M^•` of `A`-modules has Tor amplitude in `[a, b]` over `R` if and only if, for every
+prime `q` of `A`, its localisation at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}` ([Stacks,
+Tag 0B67]). -/
+theorem hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical R (DerivedCategory.Q.obj
         (((ModuleCat.restrictScalars (algebraMap R A)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj M)) a b ↔
       ∀ (q : Ideal A) [q.IsPrime], HasTorAmplitudeAt R M q a b :=
-  (hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF _ a b).trans
+  (hasTorAmplitudeCanonical_Q_obj_iff _ a b).trans
     (hasTorAmplitude_iff_localized_at_primes_iff_maximals R A M a b).1
 
 end AtPrimes
@@ -380,49 +261,41 @@ end AtPrimes
 section Compact
 
 open DCAG.Cohomology.TorAmplitude
-open AlgebraicGeometry.RingedSpace.PseudoCoherence
+open AlgebraicGeometry.RingedSpace
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] restrictModules_preservesFiniteLimits
-  restrictModules_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
+  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
 
 variable {X : RingedSpace.{u, u}}
 
-/-- **On a quasi-compact ringed space, locally finite Tor dimension is finite Tor dimension.**
-An object of `D(𝒪_X)` whose restriction to each member of some open covering has Tor amplitude in
-some interval has Tor amplitude in a single interval on all of `X`.
-
-A finite subcover exists by quasi-compactness, the finitely many intervals are contained in one
-interval `[a₀, b₀]`, and Tor amplitude in a fixed interval is local on an open covering. The
-converse is that Tor amplitude restricts to an open subspace.
-
-This is the step by which part (2) of Stacks 0DHY — locally finite Tor dimension on
-`(Spec A, f^{-1}𝒪_{Spec R})` — is reduced to part (1), the space `Spec A` being quasi-compact. -/
-public theorem locallyHasFiniteTorDimension_iff_hasFiniteTorDimension [CompactSpace X.carrier]
+/-- **On a quasi-compact ringed space an object of `D(𝒪_X)` locally has finite Tor dimension if and
+only if it has finite Tor dimension.** -/
+theorem locallyHasFiniteTorDimension_iff_hasFiniteTorDimension [CompactSpace X.carrier]
     (E : DerivedCategory (OXMod.{u} X)) :
     LocallyHasFiniteTorDimension X E ↔ HasFiniteTorDimension X E := by
   classical
   constructor
   · rintro ⟨I, U, hsup, hfin⟩
     choose a b hab using hfin
-    have hc : (Set.univ : Set X.carrier) ⊆ ⋃ i, (U i : Set X.carrier) := fun x _ =>
+    have hc : (Set.univ : Set X.carrier) ⊆ ⋃ i, (U i : Set X.carrier) := fun x _ ↦
       Set.mem_iUnion.mpr (Opens.mem_iSup.mp (show x ∈ iSup U by rw [hsup]; trivial))
     obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-      (fun i => (U i : Set X.carrier)) (fun i => (U i).isOpen) hc
+      (fun i ↦ (U i : Set X.carrier)) (fun i ↦ (U i).isOpen) hc
     obtain ⟨a₀, ha₀⟩ := (t.finite_toSet.image a).bddBelow
     obtain ⟨b₀, hb₀⟩ := (t.finite_toSet.image b).bddAbove
-    refine ⟨a₀, b₀, hasTorAmplitude_of_iSup_eq_top X E a₀ b₀
-      (fun i : (t : Set I) => U i.val) ?_ fun i => ?_⟩
-    · refine le_antisymm le_top fun x _ => ?_
+    refine ⟨a₀, b₀, hasTorAmplitude_of_iSup_eq_top E a₀ b₀
+      (fun i : (t : Set I) ↦ U i.val) ?_ fun i ↦ ?_⟩
+    · refine le_antisymm le_top fun x _ ↦ ?_
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (ht (Set.mem_univ x))
       obtain ⟨hit, hxi⟩ := Set.mem_iUnion.mp hi
       exact Opens.mem_iSup.mpr ⟨⟨i, hit⟩, hxi⟩
     · have hlow : a₀ ≤ a i.val := ha₀ ⟨i.val, i.property, rfl⟩
       have hhigh : b i.val ≤ b₀ := hb₀ ⟨i.val, i.property, rfl⟩
-      exact fun F j hj => hab i.val F j fun hmem =>
+      exact fun F j hj ↦ hab i.val F j fun hmem ↦
         hj ⟨hlow.trans hmem.1, hmem.2.trans hhigh⟩
   · intro h
-    exact ⟨PUnit, fun _ => ⊤, by simp, fun _ => hasFiniteTorDimension_restrictModules ⊤ E h⟩
+    exact ⟨PUnit, fun _ ↦ ⊤, by simp, fun _ ↦ hasFiniteTorDimension_restrictModules ⊤ E h⟩
 
 end Compact
 
@@ -432,24 +305,18 @@ universe d
 
 variable (X : RingedSpace.{u, u}) [HasDerivedCategory.{d} (OXMod.{u} X)]
 
--- `HasDerivedCategory` at the spelling of Stacks 06YU: the type is `OXMod X` by `rfl`, but
--- `structureSheafOfRings` is not reducible, so an instance proved at one spelling does not fire
--- at the other.
+-- The type of modules of a ringed space unfolds to `OXMod X` only at default transparency.
 attribute [local instance] _root_.DCAG.Cohomology.TorAmplitude.hasDerivedCategoryModules
 
-/-- `HasDerivedCategory` at the spelling of the universe-general ringed-site interface, for the
-same reason. -/
+/-- The model of `D(𝒪_X)` for the modules on the ringed site of opens of `X`. -/
 local instance hasDerivedCategorySiteModules :
-    HasDerivedCategory.{d} (AlgebraicGeometry.RingedSite.Modules.{u, u, u} X.ringedSite) :=
+    HasDerivedCategory.{d} (AlgebraicGeometry.RingedSite.Modules.{u, u, u} X.toRingedSite) :=
   inferInstanceAs (HasDerivedCategory.{d} (OXMod.{u} X))
 
-/-- **The derived tensor product of a ringed space, read at the universe-general ringed-site
-interface.** A ringed space is the ringed site of its opens, and the two spellings of
-K-flatness for complexes of sheaves of modules — `DCAG.SheafOfModules.IsKFlat` and
-`DCAG.SheafOfModules.KFlat` — are the same condition there, so the canonical derived
-tensor product of Stacks 06YU transports field by field, with the same bifunctor. -/
+/-- **The derived tensor product of a ringed space on its site of opens**, with the bifunctor of
+[Stacks, Tag 06YU]. -/
 def derTensorSite :
-    DCAG.SheafOfModules.DerivedTensorProduct.{u, u, u, d} X.ringedSite where
+    DCAG.SheafOfModules.DerivedTensorProduct.{u, u, u, d} X.toRingedSite where
   tensor := (DCAG.Cohomology.TorAmplitude.derTensor X).tensor
   comparison K L hK hL := (DCAG.Cohomology.TorAmplitude.derTensor X).comparison K L hK hL
   comparison_naturality f g hK hK' hL hL' :=
@@ -484,14 +351,9 @@ attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 variable (X : RingedSpace.{u, u})
 
-/-- **Tor amplitude at the derived tensor product of Stacks 06YU is detected at the fibres of
-the points of the site of opens.** An object `E` of `D(𝒪_X)` has Tor amplitude in `[a, b]` if
-and only if, for every point `Φ` of the site of opens of `X`, the derived fibre of `E` at `Φ`
-has Tor amplitude in `[a, b]` over the fibre `𝒪_Φ` of the structure sheaf.
-
-This is Stacks 0DJJ read at `DCAG.Cohomology.TorAmplitude.derTensor` through
-`derTensorSite`. The side condition of the converse half is discharged by the conservative
-family of points carried by the site of opens of a topological space. -/
+/-- **An object `E` of `D(𝒪_X)` has Tor amplitude in `[a, b]` if and only if, for every point `Φ` of
+the site of opens of `X`, its derived fibre at `Φ` has Tor amplitude in `[a, b]` over the fibre of
+`𝒪_X`** ([Stacks, Tag 0DJJ]). -/
 theorem hasTorAmplitude_iff_forall_derivedModuleFiber (E : DerivedCategory (OXMod.{u} X))
     (a b : ℤ) :
     DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b ↔
@@ -499,45 +361,36 @@ theorem hasTorAmplitude_iff_forall_derivedModuleFiber (E : DerivedCategory (OXMo
         DCAG.TorAmplitude.HasTorAmplitudeCanonical
           ((Φ.presheafFiber (A := CommRingCat.{u})).obj X.sheaf.obj)
           ((DCAG.derivedModuleFiber Φ X.sheaf).obj E) a b :=
-  ⟨fun h Φ =>
+  ⟨fun h Φ ↦
       DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitudeCanonical_derivedModuleFiber
         (derTensorSite X) E a b h Φ,
-    fun h =>
+    fun h ↦
       DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_forall_derivedModuleFiber
         (derTensorSite X) E a b
         (Opens.hasConservativeFamily_grothendieckTopology X.carrier) h⟩
 
 open DCAG.SheafOfModules.DerivedTensorProduct
   (hasTorAmplitude_of_forall_derivedModuleFiber_family) in
-/-- **Tor amplitude at the derived tensor product of Stacks 06YU is detected at the fibres of the
-*topological* points.** An object `E` of `D(𝒪_X)` has Tor amplitude in `[a, b]` if and only if,
-for every point `x` of the space `X`, the derived fibre of `E` at the point
-`TopologicalSpace.Opens.pointGrothendieckTopology x` of the site of opens has Tor amplitude in
-`[a, b]` over the fibre of the structure sheaf there.
-
-Only the points of the space are quantified over, not all points of the site: the forward half is
-`hasTorAmplitude_iff_forall_derivedModuleFiber` read at one point, and the converse is Stacks
-0DJJ (2) tested on the conservative family that the points of a topological space form. -/
+/-- **An object `E` of `D(𝒪_X)` has Tor amplitude in `[a, b]` if and only if, for every point `x` of
+`X`, its derived fibre at `x` has Tor amplitude in `[a, b]` over the fibre of `𝒪_X`** ([Stacks, Tag
+0DJJ]). -/
 theorem hasTorAmplitude_iff_forall_pointFiber (E : DerivedCategory (OXMod.{u} X)) (a b : ℤ) :
     DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b ↔
       ∀ x : X.carrier, DCAG.TorAmplitude.HasTorAmplitudeCanonical
         (((Opens.pointGrothendieckTopology x).presheafFiber (A := CommRingCat.{u})).obj
           X.sheaf.obj)
         ((DCAG.derivedModuleFiber (Opens.pointGrothendieckTopology x) X.sheaf).obj E) a b :=
-  ⟨fun h x => (hasTorAmplitude_iff_forall_derivedModuleFiber X E a b).1 h
+  ⟨fun h x ↦ (hasTorAmplitude_iff_forall_derivedModuleFiber X E a b).1 h
       (Opens.pointGrothendieckTopology x),
-    fun h => hasTorAmplitude_of_forall_derivedModuleFiber_family (derTensorSite X) E a b
-      (fun x : X.carrier => Opens.pointGrothendieckTopology x)
+    fun h ↦ hasTorAmplitude_of_forall_derivedModuleFiber_family (derTensorSite X) E a b
+      (fun x : X.carrier ↦ Opens.pointGrothendieckTopology x)
       (Opens.isConservativeFamilyOfPoints_pointsGrothendieckTopology X.carrier) h⟩
 
 end StalkwiseCriterion
 
 section Stalk
 
-/-- **The stalk of `f^{-1}𝒪_{Spec R}` at a prime `q` of `A` is the localisation `R_{q ∩ R}`.**
-The stalk of an inverse-image sheaf at `q` is the stalk of `𝒪_{Spec R}` at the image point of
-`q`, which is the prime `q ∩ R`, and the stalk of the structure sheaf of `Spec R` at a prime is
-the localisation of `R` at that prime. -/
+/-- **The stalk of `f^{-1}𝒪_{Spec R}` at a prime `q` of `A` is the localisation `R_{q ∩ R}`.** -/
 def relativeStalkIso (q : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (relativeRingedSpace R A).presheaf q ≅
       CommRingCat.of (Localization.AtPrime (Ideal.under R q.asIdeal)) :=
@@ -545,19 +398,17 @@ def relativeStalkIso (q : PrimeSpectrum A) :
       (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base q ≪≫
     Spec.stalkIso (CommRingCat.of R) ((specMap R A).base q)
 
-/-- **The fibre of `f^{-1}𝒪_{Spec R}` at the point of the site of opens attached to a prime `q`
-of `A` is the localisation `R_{q ∩ R}`.** This is `relativeStalkIso` read in the fibre language
-that the stalkwise criterion `hasTorAmplitude_iff_forall_pointFiber` is stated in. -/
+/-- **The fibre of `f^{-1}𝒪_{Spec R}` at the point of the site of opens attached to a prime `q` of
+`A` is the localisation `R_{q ∩ R}`.** -/
 def relativePointFiberIso (q : PrimeSpectrum A) :
     ((Opens.pointGrothendieckTopology q).presheafFiber (A := CommRingCat.{u})).obj
         (relativeRingedSpace R A).sheaf.obj ≅
       CommRingCat.of (Localization.AtPrime (Ideal.under R q.asIdeal)) :=
   Opens.pointFiberStalkIso q (relativeRingedSpace R A).presheaf ≪≫ relativeStalkIso R A q
 
-/-- **The homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` read for the underlying sheaves of
-(not necessarily commutative) rings**, which is the form along which a complex of
-`𝒪_{Spec A}`-modules is restricted to `f^{-1}𝒪_{Spec R}`. -/
-noncomputable abbrev relativeRingStructureMap :
+/-- The homomorphism `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` of the underlying sheaves of not necessarily
+commutative rings. -/
+abbrev relativeRingStructureMap :
     (sheafCompose (Opens.grothendieckTopology (Spec (CommRingCat.of A)).carrier)
           (forget₂ CommRingCat.{u} RingCat.{u})).obj (relativeRingedSpace R A).sheaf ⟶
       (sheafCompose (Opens.grothendieckTopology (Spec (CommRingCat.of A)).carrier)
@@ -565,70 +416,60 @@ noncomputable abbrev relativeRingStructureMap :
   (sheafCompose (Opens.grothendieckTopology (Spec (CommRingCat.of A)).carrier)
     (forget₂ CommRingCat.{u} RingCat.{u})).map (relativeStructureMap R A)
 
-/-- **The map of stalks at a prime `q` of `A` induced by `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`.** -/
-noncomputable abbrev relativeStalkStructureMap (q : PrimeSpectrum A) :
+/-- The map of stalks at a prime `q` of `A` induced by `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`. -/
+abbrev relativeStalkStructureMap (q : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (relativeRingedSpace R A).presheaf q ⟶
       TopCat.Presheaf.stalk (Spec (CommRingCat.of A)).presheaf q :=
   (TopCat.Presheaf.stalkFunctor CommRingCat.{u}
     (X := (Spec (CommRingCat.of A)).carrier) q).map (relativeStructureMap R A).hom
 
-/-- **The triangle identity for the structure map of the relative ringed space.** On an open
-`U ⊆ Spec R` the unit of the inverse-image/direct-image adjunction followed by
-`relativeStructureMap` is the structure-sheaf datum of `f : Spec A ⟶ Spec R`.
-
-Since `relativeStructureMap` is by definition the adjunct of that datum, this is the triangle
-identity `η ≫ f_*(ε) = id` of the adjunction, read on sections. -/
+/-- On sections over an open `U` of `Spec R`, the unit `𝒪_{Spec R} ⟶ f_*f^{-1}𝒪_{Spec R}` followed
+by `f_*` of `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` is the homomorphism `𝒪_{Spec R} ⟶ f_*𝒪_{Spec A}`. -/
 private theorem relativeStructureMap_app_inverseImageProjection
     (U : Opens (Spec (CommRingCat.of R)).carrier) :
     (AlgebraicGeometry.RingedSpace.inverseImageProjection
         (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base).hom.c.app (Opposite.op U) ≫
       (relativeStructureMap R A).hom.app (Opposite.op ((Opens.map (specMap R A).base).obj U)) =
       (specMap R A).toLRSHom.toShHom.hom.c.app (Opposite.op U) :=
-  congrArg (fun t => CategoryTheory.NatTrans.app (InducedCategory.Hom.hom t) (Opposite.op U))
+  congrArg (fun t ↦ CategoryTheory.NatTrans.app (InducedCategory.Hom.hom t) (Opposite.op U))
     ((Adjunction.homEquiv_unit (adj := TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
         (specMap R A).base) (f := relativeStructureMap R A)).symm.trans
       (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u}
         (specMap R A).base).homEquiv _ _).apply_symm_apply _))
 
-/-- **The stalk map of `f : Spec A ⟶ Spec R` factors through the stalk of `f^{-1}𝒪_{Spec R}`.**
-Composing the inverse of the inverse-image stalk comparison at a prime `q` of `A` with the stalk
-map of `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` gives the stalk map of `f` itself.
-
-Both sides are determined by their effect on germs, where the statement is
-`relativeStructureMap_app_inverseImageProjection`. -/
+/-- The stalk map of `f : Spec A ⟶ Spec R` at a prime `q` of `A` is the composite
+`𝒪_{Spec R, f(q)} ≅ (f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}`. -/
 theorem inverseImageStalkIso_inv_comp_eq_stalkMap (q : PrimeSpectrum A) :
     (AlgebraicGeometry.RingedSpace.inverseImageStalkIso
           (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base q).inv ≫
         relativeStalkStructureMap R A q =
       (specMap R A).stalkMap q := by
-  refine TopCat.Presheaf.stalk_hom_ext _ fun U hU => ?_
+  refine TopCat.Presheaf.stalk_hom_ext _ fun U hU ↦ ?_
   exact (Category.assoc _ _ _).symm.trans
-    ((congrArg (fun t => t ≫ relativeStalkStructureMap R A q)
-        (AlgebraicGeometry.RingedSpace.germ_inverseImageStalkIso_inv
-          (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base q U hU)).trans
-      ((congrArg (fun t => t ≫ relativeStalkStructureMap R A q)
+    ((congrArg (fun t ↦ ((Spec (CommRingCat.of R)).presheaf.germ U ((specMap R A).base q) hU ≫ t) ≫
+          relativeStalkStructureMap R A q)
+        (AlgebraicGeometry.RingedSpace.inverseImageStalkIso_inv
+          (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base q)).trans
+      ((congrArg (fun t ↦ t ≫ relativeStalkStructureMap R A q)
           (AlgebraicGeometry.PresheafedSpace.stalkMap_germ
             (AlgebraicGeometry.RingedSpace.inverseImageProjection
               (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base).hom U q hU)).trans
         ((Category.assoc _ _ _).trans
-          ((congrArg (fun t => (AlgebraicGeometry.RingedSpace.inverseImageProjection
+          ((congrArg (fun t ↦ (AlgebraicGeometry.RingedSpace.inverseImageProjection
                 (Spec (CommRingCat.of R)).toRingedSpace
                   (specMap R A).base).hom.c.app (Opposite.op U) ≫ t)
               (TopCat.Presheaf.stalkFunctor_map_germ
                 ((Opens.map (specMap R A).base).obj U) q hU
                 (relativeStructureMap R A).hom)).trans
             ((Category.assoc _ _ _).symm.trans
-              ((congrArg (fun t => t ≫ (Spec (CommRingCat.of A)).presheaf.germ
+              ((congrArg (fun t ↦ t ≫ (Spec (CommRingCat.of A)).presheaf.germ
                     ((Opens.map (specMap R A).base).obj U) q hU)
                   (relativeStructureMap_app_inverseImageProjection R A U)).trans
                 (AlgebraicGeometry.PresheafedSpace.stalkMap_germ
                   (specMap R A).toLRSHom.toShHom.hom U q hU).symm))))))
 
-/-- **The stalk map of `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` at a prime `q` of `A` is the localisation
-map `R_{q ∩ R} ⟶ A_q`**, read through `relativeStalkIso` and `Spec.stalkIso`.
-
-By `inverseImageStalkIso_inv_comp_eq_stalkMap` the composite is the stalk map of `f`, and
-`AlgebraicGeometry.localRingHom_comp_stalkIso` identifies that with `Localization.localRingHom`. -/
+/-- **The stalk map `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` is the localisation map
+`R_{q ∩ R} ⟶ A_q`.** -/
 theorem relativeStalkIso_inv_comp (q : PrimeSpectrum A) :
     (relativeStalkIso R A q).inv ≫
         relativeStalkStructureMap R A q ≫ (Spec.stalkIso (CommRingCat.of A) q).hom =
@@ -646,15 +487,13 @@ theorem relativeStalkIso_inv_comp (q : PrimeSpectrum A) :
     simp only [CommRingCat.hom_ofHom, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
       Category.comp_id]
   exact (Category.assoc _ _ _).trans
-    ((congrArg (fun t => (Spec.stalkIso (CommRingCat.of R) ((specMap R A).base q)).inv ≫ t)
+    ((congrArg (fun t ↦ (Spec.stalkIso (CommRingCat.of R) ((specMap R A).base q)).inv ≫ t)
         ((Category.assoc _ _ _).symm.trans
-          (congrArg (fun t => t ≫ (Spec.stalkIso (CommRingCat.of A) q).hom)
+          (congrArg (fun t ↦ t ≫ (Spec.stalkIso (CommRingCat.of A) q).hom)
             (inverseImageStalkIso_inv_comp_eq_stalkMap R A q)))).trans hfinal)
 
-/-- **The same identification read at the fibre of the point of the site of opens attached to
-`q`.** The fibre-to-stalk comparison followed by the stalk map of
-`f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` is, through `relativePointFiberIso` and `Spec.stalkIso`, the
-localisation map `R_{q ∩ R} ⟶ A_q`. -/
+/-- The composite `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` of the comparison of the fibre with the
+stalk and the stalk map is the localisation map `R_{q ∩ R} ⟶ A_q`. -/
 theorem pointFiberStalkHom_comp_relativeStalkStructureMap (q : PrimeSpectrum A) :
     Opens.pointFiberStalkHom q (relativeRingedSpace R A).presheaf ≫
         relativeStalkStructureMap R A q ≫ (Spec.stalkIso (CommRingCat.of A) q).hom =
@@ -680,7 +519,7 @@ theorem pointFiberStalkHom_comp_relativeStalkStructureMap (q : PrimeSpectrum A) 
             (𝟙 _ ≫ (relativeStalkStructureMap R A q ≫
               (Spec.stalkIso (CommRingCat.of A) q).hom)) :=
           congrArg _ (congrArg
-            (fun t => t ≫ (relativeStalkStructureMap R A q ≫
+            (fun t ↦ t ≫ (relativeStalkStructureMap R A q ≫
               (Spec.stalkIso (CommRingCat.of A) q).hom))
             (Opens.pointFiberStalkIso q (relativeRingedSpace R A).presheaf).inv_hom_id)
       _ = (relativeStalkIso R A q).inv ≫
@@ -688,10 +527,8 @@ theorem pointFiberStalkHom_comp_relativeStalkStructureMap (q : PrimeSpectrum A) 
           congrArg _ (Category.id_comp _)
       _ = _ := relativeStalkIso_inv_comp R A q)
 
-/-- **The `RingCat`-valued stalk of `𝒪_{Spec A}` at a prime `q` is the localisation `A_q`.**
-This is `Spec.stalkIso` composed with the comparison between the `RingCat`-valued and the
-`CommRingCat`-valued stalk of the structure sheaf. -/
-noncomputable def specStalkRingIso (q : PrimeSpectrum A) :
+/-- **The `RingCat`-valued stalk of `𝒪_{Spec A}` at a prime `q` is the localisation `A_q`.** -/
+def specStalkRingIso (q : PrimeSpectrum A) :
     TopCat.Presheaf.stalk (C := RingCat.{u})
         ((Spec (CommRingCat.of A)).presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}) q ≅
       (forget₂ CommRingCat.{u} RingCat.{u}).obj
@@ -699,8 +536,7 @@ noncomputable def specStalkRingIso (q : PrimeSpectrum A) :
   SemilinearStalk.commStalkIso (Spec (CommRingCat.of A)).presheaf q ≪≫
     (forget₂ CommRingCat.{u} RingCat.{u}).mapIso (Spec.stalkIso (CommRingCat.of A) q)
 
-/-- **The germ map `Γ(Spec A, ⊤) ⟶ 𝒪_{Spec A, q}` is the localisation map `A ⟶ A_q`**, read
-through `specStalkRingIso` and the global sections isomorphism of Stacks 01HR. -/
+/-- The germ map `Γ(Spec A, ⊤) ⟶ 𝒪_{Spec A, q}` is the localisation map `A ⟶ A_q`. -/
 theorem germ_comp_specStalkRingIso (q : PrimeSpectrum A) :
     TopCat.Presheaf.germ (C := RingCat.{u})
           ((Spec (CommRingCat.of A)).presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u})
@@ -716,11 +552,8 @@ theorem germ_comp_specStalkRingIso (q : PrimeSpectrum A) :
         (congrArg (forget₂ CommRingCat.{u} RingCat.{u}).map
           (Spec.germ_stalkMapIso_hom (R := CommRingCat.of A) q))))
 
-/-- **The ring homomorphism `A ⟶ 𝒪_{Spec A, q}` is the localisation map `A ⟶ A_q`**, read
-through `specStalkRingIso`.
-
-The left-hand factor written out is `DCAG.TildeStalk.specStalkRingHom (CommRingCat.of A) q`,
-the germ map along which the stalk of an associated sheaf is a base change by Stacks 01HV. -/
+/-- The ring homomorphism `A ⟶ 𝒪_{Spec A, q}`, followed by the isomorphism `𝒪_{Spec A, q} ≅ A_q`, is
+the localisation map. -/
 theorem specStalkRingIso_comp_germ_eq_algebraMap (q : PrimeSpectrum A) :
     (specStalkRingIso A q).hom.hom.comp
         ((TopCat.Presheaf.germ (C := RingCat.{u})
@@ -734,13 +567,9 @@ theorem specStalkRingIso_comp_germ_eq_algebraMap (q : PrimeSpectrum A) :
         (congrArg (forget₂ CommRingCat.{u} RingCat.{u}).map
           ((Scheme.ΓSpecIso (CommRingCat.of A)).inv_hom_id_assoc _))))
 
-/-- **The module-theoretic form of the stalk identification of Stacks 0DHY.** The composite of
-the fibre-to-stalk comparison of `f^{-1}𝒪_{Spec R}` at a prime `q` of `A` with the stalk map of
-`f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`, read at the `RingCat`-valued stalks that the module API uses,
-is the localisation map `R_{q ∩ R} ⟶ A_q`.
-
-This is `pointFiberStalkHom_comp_relativeStalkStructureMap` transported along the comparison
-between the `RingCat`-valued and the `CommRingCat`-valued fibres and stalks. -/
+/-- For `RingCat`-valued stalks, the composite `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` of the
+comparison of the fibre with the stalk and the stalk map is the localisation map
+`R_{q ∩ R} ⟶ A_q`. -/
 theorem commRingFiberStalkHom_comp_specStalkRingIso (q : PrimeSpectrum A) :
     Opens.commRingFiberStalkHom q (relativeRingedSpace R A).sheaf ≫
         SemilinearStalk.ringStalkMap (relativeRingStructureMap R A).hom q ≫
@@ -771,17 +600,9 @@ theorem commRingFiberStalkHom_comp_specStalkRingIso (q : PrimeSpectrum A) :
   exact congrArg (forget₂ CommRingCat.{u} RingCat.{u}).map
     (pointFiberStalkHom_comp_relativeStalkStructureMap R A q)
 
-/-- **Along a ring isomorphism of the target, extension of scalars is extension of scalars along
-the composite followed by restriction of scalars.** Both sides are left adjoint to restriction of
-scalars along `ρ`: for the right-hand side because restriction of scalars along a ring
-isomorphism is an equivalence, whose inverse recomposed with restriction along `ε ∘ ρ` is
-restriction along `ρ`.
-
-This compares the base change `𝒪_{Spec A,q} ⊗_A M^•` computing the stalk of `M̃^•` by
-Stacks 01HV with the base change `A_q ⊗_A M^•` appearing in
-`DCAG.TorAmplitude.HasTorAmplitudeAt`, the ring isomorphism being
-`specStalkRingIso`. -/
-noncomputable def extendScalarsCompRestrictScalarsIso {B S S' : Type u} [CommRing B] [CommRing S]
+/-- For a ring map `ρ : B → S` and a ring isomorphism `ε : S ≃ S'`, the functor `S ⊗_B -` is
+`S' ⊗_B -` followed by restriction of scalars along `ε`. -/
+def extendScalarsCompRestrictScalarsIso {B S S' : Type u} [CommRing B] [CommRing S]
     [CommRing S'] (ρ : B →+* S) (ε : S ≃+* S') :
     ModuleCat.extendScalars.{u, u, u} ρ ≅
       ModuleCat.extendScalars.{u, u, u} (ε.toRingHom.comp ρ) ⋙
@@ -793,12 +614,8 @@ noncomputable def extendScalarsCompRestrictScalarsIso {B S S' : Type u} [CommRin
         ext a
         exact (ε.symm_apply_apply (ρ a)).symm)).symm)
 
-/-- **The ring homomorphism over which the fibre of `E` at a prime `q` of `A` is a module.**
-Read through `relativePointFiberIso` and `specStalkRingIso`, the composite
-`(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` of the fibre-to-stalk comparison with the stalk map of
-`f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}` is `algebraMap R_{q ∩ R} A_q` for the algebra structure
-`Localization.AtPrime.algebraOfLiesOver`, which is the one
-`DCAG.TorAmplitude.HasTorAmplitudeAt` measures Tor amplitude over. -/
+/-- The ring homomorphism `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}` is the structure map of the
+`R_{q ∩ R}`-algebra `A_q`. -/
 theorem specStalkRingIso_comp_commRingFiberStalkHom_eq_algebraMap (q : PrimeSpectrum A) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal) :=
@@ -820,17 +637,10 @@ open DCAG.TorAmplitude
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-/-- **Stacks 01HV read over a commutative ring isomorphic to the stalk ring.** For a ring
-isomorphism `ε : 𝒪_{Spec B, x} ≅ S` and the composite `g = ε ∘ (B ⟶ 𝒪_{Spec B,x})`, the stalk at
-`x` of the sheaf associated to a `B`-module is `S ⊗_B -` read over the stalk ring along `ε`:
-
-`~ ⋙ (-)_x ≅ (S ⊗_B -) ⋙ restrictScalars ε`.
-
-This is `DCAG.TildeStalk.tildeStalkFunctorIso` composed with
-`extendScalarsCompRestrictScalarsIso`. Unlike that isomorphism, this one is stated with no
-`CommRing` instance on the `RingCat`-valued stalk, so it composes with functors into
-`ModuleCat 𝒪_{Spec B,x}`. -/
-noncomputable def tildeStalkRestrictScalarsIso (B : CommRingCat.{u}) (x : (Spec B).carrier)
+/-- For a ring isomorphism `ε : 𝒪_{Spec B, x} ≃ S` and the composite `g : B ⟶ 𝒪_{Spec B, x} ≃ S`,
+the stalk at `x` of the sheaf associated to a `B`-module `N` is `S ⊗_B N`, with scalars restricted
+along `ε` ([Stacks, Tag 01HV]). -/
+def tildeStalkRestrictScalarsIso (B : CommRingCat.{u}) (x : (Spec B).carrier)
     {S : Type u} [CommRing S]
     (ε : ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
         (structureSheafRing (Spec B).toRingedSpace).obj x) ≃+* S)
@@ -844,17 +654,16 @@ noncomputable def tildeStalkRestrictScalarsIso (B : CommRingCat.{u}) (x : (Spec 
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- **`specStalkRingIso` as a ring isomorphism** `𝒪_{Spec A, q} ≃+* A_q`. -/
-noncomputable def specStalkRingEquiv (q : PrimeSpectrum A) :
+/-- The ring isomorphism `𝒪_{Spec A, q} ≃+* A_q`. -/
+def specStalkRingEquiv (q : PrimeSpectrum A) :
     ToType (TopCat.Presheaf.stalk (C := RingCat.{u})
         (structureSheafRing (Spec (CommRingCat.of A)).toRingedSpace).obj q) ≃+*
       Localization.AtPrime q.asIdeal :=
   (specStalkRingIso A q).ringCatIsoToRingEquiv
 
-/-- **The ring homomorphism `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}`** along which the fibre at a
-prime `q` of `A` of a complex of `f^{-1}𝒪_{Spec R}`-modules is read: the fibre-to-stalk
-comparison followed by the stalk map of `f^{-1}𝒪_{Spec R} ⟶ 𝒪_{Spec A}`. -/
-noncomputable abbrev fiberToStalkRingHom (q : PrimeSpectrum A) :
+/-- The ring homomorphism `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}`: the comparison of the fibre with
+the stalk followed by the stalk map. -/
+abbrev fiberToStalkRingHom (q : PrimeSpectrum A) :
     ToType ((forget₂ CommRingCat.{u} RingCat.{u}).obj
         (((Opens.pointGrothendieckTopology q).presheafFiber (A := CommRingCat.{u})).obj
           (relativeRingedSpace R A).sheaf.obj)) →+*
@@ -865,15 +674,10 @@ noncomputable abbrev fiberToStalkRingHom (q : PrimeSpectrum A) :
     (Opens.commRingFiberStalkHom (X := (Spec (CommRingCat.of A)).carrier) q
       (relativeRingedSpace R A).sheaf).hom
 
-/-- **The fibre at a prime `q` of `A` of an `𝒪_{Spec A}`-module read over `f^{-1}𝒪_{Spec R}` is
-its stalk at `q`**, as a module over the fibre of `f^{-1}𝒪_{Spec R}` along
-`fiberToStalkRingHom`, naturally in the module.
-
-This composes `Opens.moduleFiberStalkFunctorIsoOfCommRing`, which identifies the fibre at the
-point of the site of opens attached to `q` with the stalk at `q`, with
-`AlgebraicGeometry.SheafOfModules.stalkFunctorRestrictScalarsFunctorIso`, which says that a
-restriction of scalars does not change the stalk. -/
-noncomputable def relativeFiberRestrictScalarsIso (q : PrimeSpectrum A) :
+/-- The fibre at a prime `q` of `A` of an `𝒪_{Spec A}`-module over `f^{-1}𝒪_{Spec R}` is its stalk
+at `q`, with scalars restricted along `(f^{-1}𝒪_{Spec R})_q ⟶ 𝒪_{Spec A, q}`, naturally in the
+module. -/
+def relativeFiberRestrictScalarsIso (q : PrimeSpectrum A) :
     SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
         DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
           (relativeRingedSpace R A).sheaf ≅
@@ -898,14 +702,9 @@ noncomputable def relativeFiberRestrictScalarsIso (q : PrimeSpectrum A) :
           (relativeRingStructureMap R A).hom q).hom
         (fiberToStalkRingHom R A q) rfl).symm
 
-/-- **The module-theoretic stalk identification of Stacks 0DHY.** The fibre at a prime `q` of `A`
-of the sheaf associated to an `A`-module `N`, read over `f^{-1}𝒪_{Spec R}`, is `A_q ⊗_A N` read
-over `R_{q ∩ R}` along `algebraMap R_{q ∩ R} A_q`, naturally in `N`.
-
-This is `relativeFiberRestrictScalarsIso` composed with `tildeStalkRestrictScalarsIso`, the two
-coefficient rings being identified by `specStalkRingIso_comp_germ_eq_algebraMap` and
-`specStalkRingIso_comp_commRingFiberStalkHom_eq_algebraMap`. -/
-noncomputable def relativeFiberFunctorIso (q : PrimeSpectrum A) :
+/-- The fibre at a prime `q` of `A`, over `f^{-1}𝒪_{Spec R}`, of the sheaf associated to an
+`A`-module `N` is the `R_{q ∩ R}`-module `A_q ⊗_A N`, naturally in `N`. -/
+def relativeFiberFunctorIso (q : PrimeSpectrum A) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal) :=
       Localization.AtPrime.algebraOfLiesOver (Ideal.under R q.asIdeal) q.asIdeal
@@ -946,14 +745,65 @@ noncomputable def relativeFiberFunctorIso (q : PrimeSpectrum A) :
             (Localization.AtPrime q.asIdeal)).comp
               (relativePointFiberIso R A q).hom.hom) rfl)
 
-/-- **The derived fibre of `relativeComplex` at a prime `q` of `A`.** It is the localisation
-`A_q ⊗_A M^•` of the complex `M^•`, read over `R_{q ∩ R}` through
-`algebraMap R_{q ∩ R} A_q` and `relativePointFiberIso`.
+/-- The fibre functor at a prime `q` of `A` on `f^{-1}𝒪_{Spec R}`-modules is additive. -/
+theorem additive_relativeFiber (q : PrimeSpectrum A) :
+    (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+      (relativeRingedSpace R A).sheaf).Additive :=
+  DCAG.instAdditiveSheafModuleFiberOfCommRing
+    (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
+    (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
 
-The fibre functor is exact, so its derived functor is computed degreewise
-(`CategoryTheory.Functor.mapDerivedCategoryFactors`), and degreewise it is
-`relativeFiberFunctorIso`. -/
-noncomputable def relativeFiberDerivedIso (q : PrimeSpectrum A)
+/-- The fibre functor at a prime `q` of `A` on `f^{-1}𝒪_{Spec R}`-modules is left exact. -/
+theorem preservesFiniteLimits_relativeFiber (q : PrimeSpectrum A) :
+    PreservesFiniteLimits
+      (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+        (relativeRingedSpace R A).sheaf) :=
+  DCAG.preservesFiniteLimits_sheafModuleFiberOfCommRing
+    (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
+    (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
+
+/-- The fibre functor at a prime `q` of `A` on `f^{-1}𝒪_{Spec R}`-modules is right exact. -/
+theorem preservesFiniteColimits_relativeFiber (q : PrimeSpectrum A) :
+    PreservesFiniteColimits
+      (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+        (relativeRingedSpace R A).sheaf) :=
+  DCAG.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
+    (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
+    (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
+
+/-- The fibre functor at a prime `q` of `A` on `𝒪_{Spec A}`-modules, over `f^{-1}𝒪_{Spec R}`,
+preserves zero morphisms. -/
+theorem preservesZeroMorphisms_restrictScalars_comp_relativeFiber (q : PrimeSpectrum A) :
+    (SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
+      DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+        (relativeRingedSpace R A).sheaf).PreservesZeroMorphisms :=
+  let := additive_relativeFiber R A q
+  ⟨fun X Y ↦ ((congrArg (fun φ ↦ (DCAG.sheafModuleFiberOfCommRing
+          (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf).map φ)
+        ((SheafOfModules.restrictScalars (relativeRingStructureMap R A)).map_zero X Y)).trans
+      ((DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+        (relativeRingedSpace R A).sheaf).map_zero _ _))⟩
+
+/-- The functor of `relativeFiberFunctorIso` preserves zero morphisms. -/
+theorem preservesZeroMorphisms_tilde_comp_relativeFiber (q : PrimeSpectrum A) :
+    (tilde.functor (CommRingCat.of A) ⋙
+      (SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
+        DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+          (relativeRingedSpace R A).sheaf)).PreservesZeroMorphisms :=
+  let := additive_relativeFiber R A q
+  let := preservesZeroMorphisms_restrictScalars_comp_relativeFiber R A q
+  ⟨fun X Y ↦ ((congrArg (fun φ ↦ (SheafOfModules.restrictScalars
+          (relativeRingStructureMap R A) ⋙
+        DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+          (relativeRingedSpace R A).sheaf).map φ)
+        ((tilde.functor (CommRingCat.of A)).map_zero X Y)).trans
+      ((SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
+        DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
+          (relativeRingedSpace R A).sheaf).map_zero _ _))⟩
+
+/-- **The derived fibre of the complex of `f^{-1}𝒪_{Spec R}`-modules of `M^•` at a prime `q` of
+`A`** is the complex of `R_{q ∩ R}`-modules `A_q ⊗_A M^•`. -/
+def relativeFiberDerivedIso (q : PrimeSpectrum A)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) :
     letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
         (Localization.AtPrime q.asIdeal) :=
@@ -970,54 +820,18 @@ noncomputable def relativeFiberDerivedIso (q : PrimeSpectrum A)
   letI : Algebra (Localization.AtPrime (Ideal.under R q.asIdeal))
       (Localization.AtPrime q.asIdeal) :=
     Localization.AtPrime.algebraOfLiesOver (Ideal.under R q.asIdeal) q.asIdeal
-  letI : (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-      (relativeRingedSpace R A).sheaf).Additive :=
-    DCAG.instAdditiveSheafModuleFiberOfCommRing
-      (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
-      (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
-  letI : PreservesFiniteLimits
-      (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-        (relativeRingedSpace R A).sheaf) :=
-    DCAG.preservesFiniteLimits_sheafModuleFiberOfCommRing
-      (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
-      (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
-  letI : PreservesFiniteColimits
-      (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-        (relativeRingedSpace R A).sheaf) :=
-    DCAG.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
-      (J := Opens.grothendieckTopology (relativeRingedSpace R A).carrier)
-      (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf
-  letI : (SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
-      DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-        (relativeRingedSpace R A).sheaf).PreservesZeroMorphisms :=
-    ⟨fun X Y => ((congrArg (fun φ => (DCAG.sheafModuleFiberOfCommRing
-            (Opens.pointGrothendieckTopology q) (relativeRingedSpace R A).sheaf).map φ)
-          ((SheafOfModules.restrictScalars (relativeRingStructureMap R A)).map_zero X Y)).trans
-        ((DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-          (relativeRingedSpace R A).sheaf).map_zero _ _))⟩
-  letI : (tilde.functor (CommRingCat.of A) ⋙
-      (SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
-        DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-          (relativeRingedSpace R A).sheaf)).PreservesZeroMorphisms :=
-    ⟨fun X Y => ((congrArg (fun φ => (SheafOfModules.restrictScalars
-            (relativeRingStructureMap R A) ⋙
-          DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-            (relativeRingedSpace R A).sheaf).map φ)
-          ((tilde.functor (CommRingCat.of A)).map_zero X Y)).trans
-        ((SheafOfModules.restrictScalars (relativeRingStructureMap R A) ⋙
-          DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
-            (relativeRingedSpace R A).sheaf).map_zero _ _))⟩
+  letI := additive_relativeFiber R A q
+  letI := preservesFiniteLimits_relativeFiber R A q
+  letI := preservesFiniteColimits_relativeFiber R A q
+  letI := preservesZeroMorphisms_restrictScalars_comp_relativeFiber R A q
+  letI := preservesZeroMorphisms_tilde_comp_relativeFiber R A q
   (DCAG.sheafModuleFiberOfCommRing (Opens.pointGrothendieckTopology q)
       (relativeRingedSpace R A).sheaf).mapDerivedCategoryFactors.app (relativeComplex R A M) ≪≫
     DerivedCategory.Q.mapIso
       ((NatIso.mapHomologicalComplex (relativeFiberFunctorIso R A q) (ComplexShape.up ℤ)).app M)
 
-/-- **Canonical Tor amplitude is unchanged by restriction of scalars along a ring
-isomorphism.** One direction is
-`AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv`,
-and the other is the same statement for the inverse isomorphism, the two restrictions of
-scalars cancelling. -/
-public theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
+/-- Restriction of scalars along a ring isomorphism does not change the Tor amplitude. -/
+theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
     {S T : Type u} [CommRing S] [CommRing T] (e : S ≃+* T)
     (K : CochainComplex (ModuleCat.{u} T) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical S (DerivedCategory.Q.obj
@@ -1025,7 +839,7 @@ public theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
           (ComplexShape.up ℤ)).obj K)) a b ↔
       HasTorAmplitudeCanonical T (DerivedCategory.Q.obj K) a b := by
   have hid : RingHom.id T = e.toRingHom.comp e.symm.toRingHom :=
-    RingHom.ext fun t => (e.apply_symm_apply t).symm
+    RingHom.ext fun t ↦ (e.apply_symm_apply t).symm
   have ecx : ((ModuleCat.restrictScalars.{u} e.symm.toRingHom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj
       (((ModuleCat.restrictScalars.{u} e.toRingHom).mapHomologicalComplex
@@ -1035,23 +849,17 @@ public theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
           (RingHom.id T) hid).symm ≪≫
         ModuleCat.restrictScalarsId.{u} T) (ComplexShape.up ℤ)).app K ≪≫
       (Functor.mapHomologicalComplexIdIso (ModuleCat.{u} T) (ComplexShape.up ℤ)).app K
-  exact ⟨fun h => BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
+  exact ⟨fun h ↦ BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
       ((ModuleCat.restrictScalars.{u} e.symm.toRingHom).mapDerivedCategoryFactors.app _ ≪≫
         DerivedCategory.Q.mapIso ecx) a b
       (BaseChangeTorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv e.symm _ a b h),
-    fun h => BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
+    fun h ↦ BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
       ((ModuleCat.restrictScalars.{u} e.toRingHom).mapDerivedCategoryFactors.app K) a b
       (BaseChangeTorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv e _ a b h)⟩
 
-/-- **The two sides of Stacks 0DHY agree at a single prime.** The derived fibre of
-`relativeComplex` at a prime `q` of `A` has Tor amplitude in `[a, b]` over the fibre of
-`f^{-1}𝒪_{Spec R}` if and only if the localisation of `M^•` at `q` has Tor amplitude in `[a, b]`
-over `R_{q ∩ R}`.
-
-The derived fibre is that localisation by `relativeFiberDerivedIso`; the change of coefficient
-ring along `relativePointFiberIso` is harmless because it is a ring isomorphism, and the two
-Tor-amplitude conventions are compared by
-`hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF`. -/
+/-- **The two sides of [Stacks, Tag 0DHY] agree at a prime `q` of `A`**: the derived fibre at `q` of
+the complex of `f^{-1}𝒪_{Spec R}`-modules of `M^•` has Tor amplitude in `[a, b]` if and only if the
+localisation of `M^•` at `q` has Tor amplitude in `[a, b]` over `R_{q ∩ R}`. -/
 theorem hasTorAmplitudeCanonical_derivedModuleFiber_iff (q : PrimeSpectrum A)
     (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     HasTorAmplitudeCanonical
@@ -1068,7 +876,7 @@ theorem hasTorAmplitudeCanonical_derivedModuleFiber_iff (q : PrimeSpectrum A)
     (hasTorAmplitudeCanonical_iff_of_iso (relativeFiberDerivedIso R A q M) a b) ?_
   refine Iff.trans (hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff
     (relativePointFiberIso R A q).commRingCatIsoToRingEquiv _ a b) ?_
-  exact hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF _ a b
+  exact hasTorAmplitudeCanonical_Q_obj_iff _ a b
 
 end Fibre
 
@@ -1079,22 +887,14 @@ open DCAG.Cohomology.TorAmplitude (LocallyHasFiniteTorDimension)
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-attribute [local instance] DCAG.Cohomology.TorAmplitude.restrictModules_preservesFiniteLimits
-  DCAG.Cohomology.TorAmplitude.restrictModules_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteLimits
+  AlgebraicGeometry.RingedSpace.restrictModules_preservesFiniteColimits
 
 variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 
-/-- **Stacks 0DHY, part (1).** Let `f : Spec A ⟶ Spec R` be the morphism of affine schemes of a
-ring map `R → A`, let `M^•` be a complex of `A`-modules and let `E` be the complex of
-`f^{-1}𝒪_{Spec R}`-modules attached to it. Then `E` has Tor amplitude in `[a, b]` over
-`f^{-1}𝒪_{Spec R}` if and only if `M^•`, read as a complex of `R`-modules, has Tor amplitude in
-`[a, b]` over `R`.
-
-Tor amplitude on the sheaf side is tested at the fibres of the topological points by
-`hasTorAmplitude_iff_forall_pointFiber`, where it becomes the Tor amplitude of the localisation
-of `M^•` at each prime of `A` over the corresponding localisation of `R`
-(`hasTorAmplitudeCanonical_derivedModuleFiber_iff`); that family of conditions is Tor amplitude
-over `R` by `hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime`. -/
+/-- **[Stacks, Tag 0DHY], part (1).**  Let `f : Spec A ⟶ Spec R` be the morphism of a ring map
+`R → A`, `M^•` a complex of `A`-modules and `E` its complex of `f^{-1}𝒪_{Spec R}`-modules.  Then `E`
+has Tor amplitude in `[a, b]` if and only if `M^•` has Tor amplitude in `[a, b]` over `R`. -/
 @[stacks 0DHY "part (1)"]
 theorem hasTorAmplitude_relativeComplex_iff (M : CochainComplex (ModuleCat.{u} A) ℤ) (a b : ℤ) :
     DCAG.Cohomology.TorAmplitude.HasTorAmplitude (relativeRingedSpace R A)
@@ -1105,18 +905,13 @@ theorem hasTorAmplitude_relativeComplex_iff (M : CochainComplex (ModuleCat.{u} A
   refine (hasTorAmplitude_iff_forall_pointFiber (relativeRingedSpace R A)
       (DerivedCategory.Q.obj (relativeComplex R A M)) a b).trans
     (Iff.trans ?_ (hasTorAmplitudeCanonical_restrictScalars_iff_forall_isPrime R A M a b).symm)
-  exact ⟨fun h p hp => (hasTorAmplitudeCanonical_derivedModuleFiber_iff R A ⟨p, hp⟩ M a b).1
+  exact ⟨fun h p hp ↦ (hasTorAmplitudeCanonical_derivedModuleFiber_iff R A ⟨p, hp⟩ M a b).1
       (h ⟨p, hp⟩),
-    fun h x => (hasTorAmplitudeCanonical_derivedModuleFiber_iff R A x M a b).2
+    fun h x ↦ (hasTorAmplitudeCanonical_derivedModuleFiber_iff R A x M a b).2
       (@h (x : PrimeSpectrum A).asIdeal (x : PrimeSpectrum A).isPrime)⟩
 
-/-- **Stacks 0DHY, part (2).** In the situation of part (1), the complex `E` of
-`f^{-1}𝒪_{Spec R}`-modules locally has finite Tor dimension if and only if `M^•`, read as a
-complex of `R`-modules, has finite Tor dimension over `R`.
-
-The space `Spec A` is quasi-compact, so locally finite Tor dimension is Tor amplitude in a
-single interval (`locallyHasFiniteTorDimension_iff_hasFiniteTorDimension`), and part (1)
-translates each interval. -/
+/-- **[Stacks, Tag 0DHY], part (2).**  In the situation of part (1), `E` locally has finite Tor
+dimension if and only if `M^•` has finite Tor dimension over `R`. -/
 @[stacks 0DHY "part (2)"]
 theorem locallyHasFiniteTorDimension_relativeComplex_iff
     (M : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -1129,7 +924,7 @@ theorem locallyHasFiniteTorDimension_relativeComplex_iff
     inferInstanceAs (CompactSpace (PrimeSpectrum A))
   exact (locallyHasFiniteTorDimension_iff_hasFiniteTorDimension
       (DerivedCategory.Q.obj (relativeComplex R A M))).trans
-    ((exists_congr fun a => exists_congr fun b =>
+    ((exists_congr fun a ↦ exists_congr fun b ↦
         hasTorAmplitude_relativeComplex_iff R A M a b).trans
       (DCAG.TorAmplitude.hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical
         R (DerivedCategory.Q.obj

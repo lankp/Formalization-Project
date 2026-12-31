@@ -2,50 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/QuasiCoherentSheaves/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafComparison
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Quasi-coherent sheaves on an affine scheme
+# The sheaf associated to a module on an affine scheme
 
-For a commutative ring `R` and an `R`-module `M`, the sheaf `M̃` on `Spec R` agrees canonically
-with the sheaf obtained by sheafifying `U ↦ 𝒪(U) ⊗_R M`, and the comparison is natural in `M`.
-The comparison is pinned down by its effect on global sections, where it sends `m` to `1 ⊗ m`.
-Consequently `M̃` is quasi-coherent, and maps out of it are determined by their action on global
-sections.
+For an `R`-module `M`, the sheaf `M̃` on `Spec R` is the sheafification of `U ↦ 𝒪(U) ⊗_R M`,
+naturally in `M`: both are left adjoints of the global sections as an `R`-module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.tildeAssociatedSheafNatIso` is the canonical natural comparison between the
-  two constructions, together with the equation on global sections that characterizes it.
-
-## Main results
-
-* `AlgebraicGeometry.tilde.adjunction` is the mapping property with global sections.
-
-## Implementation notes
-
-The comparison is produced as a natural isomorphism rather than as separate isomorphisms for
-each module, and the subtype bundles it with the equation on global sections that fixes the
-canonical choice: the bare natural isomorphism is already
-`AlgebraicGeometry.tilde.associatedSheafNatIso`, and what is added here is its characterization.
-
-Both constructions are left adjoints of global sections with scalars restricted along
-`R → Γ(Spec R, 𝒪)`, so uniqueness of left adjoints supplies the comparison. The adjunction for
-tensor sheafification is `DCAG.AssociatedSheaf.associatedSheafAdjunction`, and the equation on
-global sections is read off its unit: that unit is the explicit map `m ↦ 1 ⊗ m` of
-`DCAG.PresheafOfModules.ChangeOfRings.unitApp_apply` followed by sheafification, because the
-middle constituent of the adjunction is
-`DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`, the data form of Tag 03CU.
-
-Quasi-coherence and the mapping property are Mathlib's quasi-coherence instance for `M̃` and
-`AlgebraicGeometry.tilde.adjunction`.
+* `AlgebraicGeometry.tildeAssociatedSheafNatIso`: the natural isomorphism, with its value `1 ⊗ m` on
+  the global section of `m`.
 
 ## References
 
@@ -61,9 +41,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The canonical comparison between the affine construction `M ↦ M̃` on `Spec R` and tensor
-sheafification along `R → Γ(Spec R, 𝒪)`: a natural isomorphism of the two functors, together
-with the equation that on global sections it sends `m` to `1 ⊗ m`. -/
+/-- The natural isomorphism of `M̃` with the sheafification of `U ↦ 𝒪(U) ⊗_R M`, with the equation
+that it sends the global section of `m` to `1 ⊗ m`. -/
 @[stacks 01I7 "canonical functorial comparison", ega "I 1.8.6" "u = id on Spec R"]
 noncomputable def tildeAssociatedSheafNatIso (R : CommRingCat.{u}) :
     { e : tilde.functor R ≅
@@ -87,7 +66,7 @@ noncomputable def tildeAssociatedSheafNatIso (R : CommRingCat.{u}) :
   intro M m
   have h := adjT.homEquiv_leftAdjointUniq_hom_app adjA M
   rw [adjT.homEquiv_unit] at h
-  have h' := congrArg (fun f => f m) h
+  have h' := congrArg (fun f ↦ f m) h
   let G := constantModulePresheaf X M
   let : Algebra R (X.presheaf.obj (op ⊤)) := (θ.app (op ⊤)).hom.toAlgebra
   have hCR : (adjCR.unit.app G).app (op ⊤) m =
@@ -119,5 +98,3 @@ add_to_ega "I 4.1.1" "affine case"
 add_to_stacks 01I7 "mapping property" AlgebraicGeometry.tilde.adjunction
 
 end AlgebraicGeometry
-
-end

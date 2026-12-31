@@ -222,9 +222,11 @@ theorem sectionsPushforwardIso_hom_comp_restrictScalarsSquareMap :
     refine ((Scheme.Hom.appLE_comp_appLE (Spec.map b) j' _ ⊤ ⊤ h₀ le_rfl).trans ?_).trans
       (Scheme.Hom.map_appLE j₁' h₁ (homOfLE hle).op).symm
     congr 1
-  exact (ConcreteCategory.congr_hom h x).trans (congrArg
-    (sectionsPushforwardRingIso i j₁ φ₁ j₁' sq₁).hom.hom
-      (sectionsChartRestrictHom_apply j j₁ a ha _ x).symm)
+  refine (ModuleCat.restrictScalarsSquareMap_apply φ φ₁ a b hab _).trans
+    ((ConcreteCategory.congr_hom h x).trans (congrArg
+      (sectionsPushforwardRingIso i j₁ φ₁ j₁' sq₁).hom.hom ?_))
+  exact (sectionsChartRestrict_apply j j₁ a ha _ x).symm.trans
+    (sectionsChartRestrictHom_apply j j₁ a ha _ x).symm
 
 variable [IsAffineHom i]
 
@@ -277,10 +279,12 @@ theorem derivedSectionsChartStructureSheafIso_hom_comp_singleToMapSingle :
     (sectionsPushforwardIso_hom_comp_restrictScalarsSquareMap i j φ j' sq j₁ φ₁ j₁' sq₁ a b ha hb
       hab)
   rw [Functor.map_comp, Functor.map_comp] at hp
+  have hs := derivedSectionsChartSingleHom_comp_restrict j j₁ a ha N
+  rw [Functor.singleToMapSingle_eq] at hs ⊢
   exact structureSheaf_diagram F.mapDerivedCategory
     (derivedSectionsChartRestrict_naturality j j₁ a ha
       (derivedPushforwardStructureSheafIsoSingle i).hom)
-    (derivedSectionsChartSingleHom_comp_restrict j j₁ a ha N) hp
+    hs hp
     ((F.mapDerivedCategorySingleFunctor 0).inv.naturality
       (sectionsPushforwardIso i j₁ φ₁ j₁' sq₁).hom)
 

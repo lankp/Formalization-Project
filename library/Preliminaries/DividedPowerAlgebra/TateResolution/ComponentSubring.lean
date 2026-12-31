@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.HomogeneousComponent
 
 /-!
 # Subrings given by conditions on the homogeneous components

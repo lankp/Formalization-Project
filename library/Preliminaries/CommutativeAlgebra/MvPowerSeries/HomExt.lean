@@ -2,33 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/MvPowerSeries/HomExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.AdicCompletion.Basic
 public import Mathlib.RingTheory.MvPowerSeries.Equiv
-public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
-# Power series homomorphisms are determined by the constants and the variables
+# Ring maps from a power series ring
 
-A ring homomorphism out of a formal power series ring — in one variable, or in finitely many —
-into a ring separated for the adic topology of an ideal `I` is determined by what it does to the
-constants and to the variables, provided the variables land in `I`.
+Let `S` be a ring that is separated for the topology of an ideal `I`. Two ring maps from a power
+series ring to `S` that agree on the constants and the variables, and map the variables to `I`, are
+equal.
 
 ## Main results
 
-* `powerSeries_hom_ext`: the one-variable statement.
-* `mvPowerSeries_hom_ext`: the statement for `MvPowerSeries (Fin n)`, by induction on `n` through
-  `MvPowerSeries.finSuccEquiv`.
-
-## Implementation notes
-
-Separatedness is `IsHausdorff I S`, and the proof shows that the difference of the two maps lies
-in every power of `I`. The hypothesis that the variables land in `I` is what makes the inductive
-step gain one power of `I`, so it cannot be dropped: a homomorphism out of a power series ring is
-not determined by the constants and the variables alone.
+* `powerSeries_hom_ext`: one variable.
+* `mvPowerSeries_hom_ext`: finitely many variables.
 -/
 
 @[expose] public section
@@ -76,14 +66,14 @@ theorem mvPowerSeries_hom_ext {R S : Type*} [CommRing R] [CommRing S]
   | succ n ih =>
     let e := MvPowerSeries.finSuccEquiv R n
     have h := powerSeries_hom_ext I (f.comp e.symm.toRingHom) (g.comp e.symm.toRingHom)
-      (fun a => ?_) ?_ ?_
+      (fun a ↦ ?_) ?_ ?_
     · ext a
       have := DFunLike.congr_fun h (e a)
       simpa using this
     · have hinner := ih
         ((f.comp e.symm.toRingHom).comp PowerSeries.C)
         ((g.comp e.symm.toRingHom).comp PowerSeries.C)
-        (fun r => ?_) (fun i => ?_) (fun i => ?_)
+        (fun r ↦ ?_) (fun i ↦ ?_) (fun i ↦ ?_)
       · exact DFunLike.congr_fun hinner a
       · simpa [e, ← MvPowerSeries.finSuccEquiv_C] using hC r
       · simpa [e, ← MvPowerSeries.finSuccEquiv_X_succ] using hX i.succ

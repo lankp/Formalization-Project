@@ -2,151 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleChartCorrespondence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleImageData
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStructureMapComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
 
 /-!
-# The chart correspondence for modules
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  `AlgebraicGeometry.Space.chartCorrespondence`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`) is
-Stacks 03G4 for sheaves of
-*sets*: the `f`-maps of Stacks 03G3 from a sheaf `Q` on the small étale site of `Y` to a sheaf
-`P` on the small étale site of `X` are exactly the homomorphisms `Q ⟶ f_*P`.  This file upgrades
-that bijection to *modules*, which is what the implementation notes of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleImageData` describe as
-"that bijection
-together with the compatibility of the two algebraic fields".
-
-The upgrade is not an `extends`: `AlgebraicGeometry.Space.ModuleFMap` deliberately does not
-extend `AlgebraicGeometry.Space.FMap`, because `FMap` is stated for presheaves of types while a
-module is a presheaf of modules, so the two algebraic fields `map_add` and `map_smul` are added
-alongside the set-level data rather than inherited.  Accordingly the content here is exactly the
-two algebraic fields: *the bijection of Stacks 03G4 matches additive and semilinear maps of
-sections with morphisms of modules*.
-
-Both halves rest on one observation.  The sections of `f_*F` over an étale scheme chart `V`
-of `Y` carry their module structure *transported* along the direct image of sheaves of sets, in
-the sense of `CategoryTheory.Sheaf.moduleObjModule`, and
-`AlgebraicGeometry.Space.chartProjection` is a natural transformation of
-finite-product-preserving functors of sheaves of sets.  So
-`CategoryTheory.Sheaf.moduleAddObj_naturality` and
-`CategoryTheory.Sheaf.moduleSMulObj_naturality` say that a chart projection is additive and
-semilinear over the chartwise pullback of regular functions, which is
-`AlgebraicGeometry.Space.chartPullback`, and the chart projections jointly are injective because
-the sections of the direct image are a limit over the charts.
+# Linear maps over a morphism and the direct image of modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.moduleSetSheaf` is the sheaf of sets underlying a module.
-* `AlgebraicGeometry.Space.moduleChartProjection` is the projection of the sections of the direct
-  image over an étale scheme chart `V` of `Y` to the sections over an étale scheme chart of `X`
-  above `X ×_Y V`, as a natural transformation of finite-product-preserving functors of sheaves
-  of sets.  It is `AlgebraicGeometry.Space.chartProjection` precomposed with the comparison
-  `AlgebraicGeometry.Space.smallEtaleDirectImageRanIso` of the direct image with its right Kan
-  extension form.
-* `AlgebraicGeometry.Space.modulePushforwardCounitApp` is the canonical map of sections from a
-  module to its direct image at a diagram of étale scheme charts, and
-  `AlgebraicGeometry.Space.modulePushforwardCounit` is the linear map of sections along `f` it
-  makes up.
-* `AlgebraicGeometry.Space.ModuleFMap.toFMap` is the set-level `f`-map of Stacks 03G3 underlying
-  a linear map of sections along `f`.
-* `AlgebraicGeometry.Space.moduleFMapSetHom` is the set-level bijection
-  `AlgebraicGeometry.Space.fmapDirectImageEquiv` of Stacks 03G4 applied to the `f`-map
-  underlying a linear map of sections along `f`,
-  `AlgebraicGeometry.Space.moduleFMapSection` its action on sections, and
-  `AlgebraicGeometry.Space.moduleFMapHom` the morphism of `𝒪_Y`-modules it underlies.
-* `AlgebraicGeometry.Space.modulePushforwardHomFMap` is the linear map of sections attached to a
-  morphism of modules into the direct image, and
-  `AlgebraicGeometry.Space.modulePushforwardHomEquiv` is the module-level chart correspondence
-  the two make up.
+* `AlgebraicGeometry.Space.moduleSetSheaf`: the sheaf of sets of a module on the small étale site.
+* `AlgebraicGeometry.Space.moduleChartProjection`: the restriction of the sections of the direct
+  image over `V` to a chart over `X ×_Y V`, as a natural transformation.
+* `AlgebraicGeometry.Space.modulePushforwardCounitApp`: the map from the sections of `f_*F` over `V`
+  to those of `F` over `U`, for a diagram of charts.
+* `AlgebraicGeometry.Space.modulePushforwardCounit`: the canonical `f`-linear map from `f_*F` to
+  `F`.
+* `AlgebraicGeometry.Space.ModuleFMap.toFMap`: the `f`-map of sheaves of sets of an `f`-linear map.
+* `AlgebraicGeometry.Space.moduleFMapSetHom`: the homomorphism of sheaves of sets from `G` to `f_*F`
+  of an `f`-linear map.
+* `AlgebraicGeometry.Space.moduleFMapSection`: the section of `f_*F` that an `f`-linear map assigns
+  to a section of `G`.
+* `AlgebraicGeometry.Space.moduleFMapHom`: the homomorphism of modules from `G` to `f_*F` of an
+  `f`-linear map.
+* `AlgebraicGeometry.Space.modulePushforwardHomFMap`: the `f`-linear map of a homomorphism from `G`
+  to `f_*F`.
+* `AlgebraicGeometry.Space.modulePushforwardHomEquiv`: the homomorphisms from `G` to `f_*F` are the
+  `f`-linear maps from `G` to `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePushforwardCounitApp_add` and
-  `AlgebraicGeometry.Space.modulePushforwardCounitApp_smul`: a chart projection of the direct
-  image of modules is additive and semilinear over the chartwise pullback of regular functions.
-  These two are the whole module-level content on the counit side;
-  `AlgebraicGeometry.Space.moduleFMapSection_add` and
-  `AlgebraicGeometry.Space.moduleFMapSection_smul` are the same content on the other side, and
-  say that the homomorphism of Stacks 03G4 attached to a linear map of sections is a morphism of
-  `𝒪_Y`-modules.
-* `AlgebraicGeometry.Space.moduleChartProjection_ext`: a section of the direct image is
-  determined by its chart projections.  This is what reduces both to the components.
-* `AlgebraicGeometry.Space.moduleChartProjection_app_moduleFMapSection`: the chart projections
-  of the homomorphism attached to a linear map of sections are the components of that linear
-  map.
-* `AlgebraicGeometry.Space.moduleChartProjection_app_structureSharp`: a chart projection carries
-  the structure map `f♯` of Stacks 03G8 to `AlgebraicGeometry.Space.chartPullback`, which is why
-  the semilinearity coefficient is pullback of regular functions.
-* `AlgebraicGeometry.Space.chartBaseChangeMap_indexOfChartDiagram`: the chart morphism which the
-  cartesian form of a chart diagram induces is the vertical morphism of schemes of the diagram.
-
-## Implementation notes
-
-This file adds no new copy of the pointwise-limit apparatus.  The chart projection of an
-arbitrary sheaf of sets, and the computation of it as the projection of the limit cone, are
-`AlgebraicGeometry.Space.ranProj` and `AlgebraicGeometry.Space.ranProj_app_apply`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleStructureMapComp.lean`),
-which are used here
-through `AlgebraicGeometry.Space.chartProjection_eq_ranProj`; the limit itself is
-`AlgebraicGeometry.Space.ranChartCone` and
-`AlgebraicGeometry.Space.ranChartCone_π_ext`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartCorrespondence.lean`).
-
-The structure map of Stacks 03G8 enters this file in one place only:
-`AlgebraicGeometry.Space.moduleChartProjection_app_structureSharp` computes a chart projection
-of `f♯` with `AlgebraicGeometry.Space.chartProjection_structureMapApp` and nothing else.
-
-The private helper `chartMapPullback` exists only to make
-`AlgebraicGeometry.Space.chartPullback` and `AlgebraicGeometry.Space.chartDiagramPullback`
-visibly the same function of the vertical scheme morphism, so that `congrArg` can pass between
-them; it is not a third notion of pullback of regular functions and is deliberately private.
-
-Two elaboration constraints shape the proofs and are worth recording.  First,
-instance search does not find the transported algebraic structures through the spelling
-`(CategoryTheory.Sheaf.sectionsFunctor J W).obj (CategoryTheory.Sheaf.moduleSheaf R F)`, so
-every statement here is phrased with the module `F.val.obj W` or the direct image
-`((modulePushforward B S hS f).obj F).val.obj (op V)` — whose declared types carry the instances
-— and the transported-operation lemmas of
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback.lean` are then applied up to
-definitional equality, exactly as `AlgebraicGeometry.Space.structureMapApp_add` does for the
-structure map.  Second, those lemmas must be given their site, their coefficient ring and their
-two finite-product-preservation instances *explicitly*: the ring sheaf has to be presented as
-`AlgebraicGeometry.Space.structureRingSheaf`, whose declared topology is
-`AlgebraicGeometry.Space.SmallEtale.topology` on the nose, because presenting it as
-`AlgebraicGeometry.RingedSite.ringSheaf` of
-`AlgebraicGeometry.Space.smallEtaleRingedSite` leaves the topology to be unified through a
-semireducible projection and the elaborator then diverges on a universe constraint of the
-sheafification instances.
-
-The module universe is pinned to the universe `u` of the structure rings.  That is forced by the
-declaration of the direct image and not by any proof here:
-`AlgebraicGeometry.Space.modulePushforward`
-(`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/StructureMapSharp.lean`) is
-declared as a functor
-`Modules.{u, u} ⥤ Modules.{u, u}`, and the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ModuleDirectImage.lean` record why:
-the direct image of
-modules applies the direct image of sheaves of *sets* to the sheaf underlying the module, and
-that is available only at `u`.  Nothing in this file would need a different universe if that
-changed.
+* `AlgebraicGeometry.Space.moduleChartProjection_app`: the restriction `moduleChartProjection` is
+  the projection of the limit cone of the right Kan extension.
+* `AlgebraicGeometry.Space.moduleChartProjection_ext`: two sections of the direct image over `V` are
+  equal if their restrictions to all charts over `X ×_Y V` are.
+* `AlgebraicGeometry.Space.chartBaseChangeMap_indexOfChartDiagram`: the morphism of charts of
+  `indexOfChartDiagram f d` is that of `d`.
+* `AlgebraicGeometry.Space.chartPullback_indexOfChartDiagram`: the inverse image of regular
+  functions along the morphism of `indexOfChartDiagram f d` is that along the morphism of `d`.
+* `AlgebraicGeometry.Space.moduleChartProjection_app_structureSharp`: the restriction of `f♯(r)` to
+  a chart over `X ×_Y V` is the inverse image of the regular function `r`.
+* `AlgebraicGeometry.Space.modulePushforwardCounitApp_naturality`: the maps
+  `modulePushforwardCounitApp` are compatible with restriction.
+* `AlgebraicGeometry.Space.moduleChartProjection_app_moduleFMapSection`: the restriction of
+  `moduleFMapSection` to a chart is the value of the `f`-linear map.
+* `AlgebraicGeometry.Space.modulePushforwardHomFMap_toFMap`: the `f`-map of sheaves of sets of
+  `modulePushforwardHomFMap f F G a` is that of the homomorphism `a`.
+* `AlgebraicGeometry.Space.moduleFMapSetHom_modulePushforwardHomFMap`: the homomorphism of the
+  `f`-linear map of `a` is `a`.
 
 ## References
 
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
-* [Stacks Project, Tag 03G3](https://stacks.math.columbia.edu/tag/03G3)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
+* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
 @[expose] public section
@@ -163,21 +76,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The chart projections of the direct image of modules -/
 
-/-- The sheaf of sets underlying a module on the small étale site of an algebraic space. -/
+/-- The sheaf of sets of a module on the small étale site. -/
 noncomputable abbrev moduleSetSheaf (X : AlgebraicSpaces B S hS)
     (F : Modules.{u, u} B S hS X.1 X.2) :
     Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
   Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) F
 
-/-- The projection of the sections of the direct image over an étale scheme chart `V` of `Y` to
-the sections over an étale scheme chart of `X` above `X ×_Y V`, as a natural transformation of
-finite-product-preserving functors of sheaves of sets.
-
-This is `AlgebraicGeometry.Space.chartProjection` precomposed with the comparison
-`AlgebraicGeometry.Space.smallEtaleDirectImageRanIso` of the direct image of sheaves of sets
-with its right Kan extension form, which is the form in which the pointwise limit over the
-charts is available.  Being a natural transformation of finite-product-preserving functors is
-exactly what makes it compatible with the transported algebraic operations. -/
+/-- The restriction of the sections of the direct image over `V` to a chart over `X ×_Y V`, as a
+natural transformation. -/
 noncomputable def moduleChartProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     smallEtaleDirectImage B S hS f ⋙
@@ -187,8 +93,8 @@ noncomputable def moduleChartProjection (f : X ⟶ Y) (V : SmallEtale B S hS Y.1
       (sectionsFunctor.{u} (SmallEtale.topology B S hS Y.1) (op V)) ≫
     chartProjection B S hS f V j
 
-/-- The chart projection of the direct image is the projection of the limit cone, after the
-comparison with the right Kan extension form of the direct image. -/
+/-- The restriction `moduleChartProjection` is the projection of the limit cone of the right Kan
+extension. -/
 theorem moduleChartProjection_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
@@ -198,9 +104,8 @@ theorem moduleChartProjection_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
         (((smallEtaleDirectImageRanIso B S hS f).hom.app P).hom.app (op V) x) :=
   ranProj_app_apply B S hS X (chartBaseChange B S hS f V) P j _
 
-/-- Two sections of the direct image over an étale scheme chart `V` of `Y` agree as soon as all
-their chart projections agree: the sections are a limit over the étale scheme charts of `X`
-above `X ×_Y V`. -/
+/-- Two sections of the direct image over `V` are equal if their restrictions to all charts over `X
+×_Y V` are. -/
 theorem moduleChartProjection_ext (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     {x y : ((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)}
@@ -223,11 +128,7 @@ theorem moduleChartProjection_ext (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 
 /-! ### The chartwise pullback of regular functions, in the two spellings -/
 
-/-- Pullback of regular functions along a morphism of étale scheme charts over `f`.
-
-This exists only so that `AlgebraicGeometry.Space.chartPullback` and
-`AlgebraicGeometry.Space.chartDiagramPullback` are visibly one and the same function of the
-vertical morphism of schemes; it is not a third notion. -/
+/-- The inverse image of regular functions along a morphism of charts over `f`. -/
 private noncomputable def chartMapPullback (U : SmallEtale B S hS X.1)
     (V : SmallEtale B S hS Y.1)
     (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V) :
@@ -236,8 +137,7 @@ private noncomputable def chartMapPullback (U : SmallEtale B S hS X.1)
   (forget CommRingCat.{u}).map
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map g).op)
 
-/-- The chart morphism determined by a chart diagram is the vertical morphism of schemes of that
-diagram: the cartesian form of the diagram is compatible with the cartesian projection. -/
+/-- The morphism of charts of `indexOfChartDiagram f d` is that of `d`. -/
 theorem chartBaseChangeMap_indexOfChartDiagram (f : X ⟶ Y)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
     chartBaseChangeMap B S hS f d.V (indexOfChartDiagram B S hS f d) = d.g :=
@@ -245,8 +145,8 @@ theorem chartBaseChangeMap_indexOfChartDiagram (f : X ⟶ Y)
     ((yoneda_map_chartBaseChangeMap B S hS f d.V (indexOfChartDiagram B S hS f d)).trans
       (congrArg (fun q ↦ q.hom) (chartLift_projection B S hS f d)))
 
-/-- Pullback of regular functions along the chart morphism determined by a chart diagram is
-pullback along the vertical morphism of schemes of that diagram. -/
+/-- The inverse image of regular functions along the morphism of `indexOfChartDiagram f d` is that
+along the morphism of `d`. -/
 theorem chartPullback_indexOfChartDiagram (f : X ⟶ Y)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -258,13 +158,8 @@ theorem chartPullback_indexOfChartDiagram (f : X ⟶ Y)
 
 /-! ### The chart projections and the structure map -/
 
-/-- A chart projection of the direct image of the structure sheaf takes the structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8 to pullback of regular functions along the induced morphism
-of charts.
-
-This is `AlgebraicGeometry.Space.chartProjection_structureMapApp`, the chart formula for the
-structure map, after cancelling the comparison of the direct image with its right Kan extension
-form, which is the only thing the structure map is transported along. -/
+/-- The restriction of `f♯(r)` to a chart over `X ×_Y V` is the inverse image of the regular
+function `r`. -/
 theorem moduleChartProjection_app_structureSharp (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -292,18 +187,16 @@ theorem moduleChartProjection_app_structureSharp (f : X ⟶ Y) (V : SmallEtale B
 
 /-! ### The counit: the canonical linear map of sections into the direct image -/
 
-/-- The canonical map of sections from a module to its direct image, at a diagram of étale
-scheme charts: the chart projection at the étale scheme chart of `X` above `X ×_Y V` which the
-chart diagram names. -/
+/-- The map from the sections of `f_*F` over `V` to those of `F` over `U`, for a diagram of charts.
+-/
 noncomputable def modulePushforwardCounitApp (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) : F.val.obj (op d.U) :=
   (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
     (moduleSetSheaf B S hS X F) x
 
-/-- The canonical map of sections into the direct image is the set-level `f`-map that
-`AlgebraicGeometry.Space.ranFmap` attaches to the comparison of the direct image with its right
-Kan extension form.  This is what gives it its compatibility with restriction of both charts. -/
+/-- The maps `modulePushforwardCounitApp` are those of the `f`-map of the identity of `f_*F`, on
+sheaves of sets. -/
 theorem modulePushforwardCounitApp_eq (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
@@ -315,8 +208,7 @@ theorem modulePushforwardCounitApp_eq (f : X ⟶ Y) (F : Modules.{u, u} B S hS X
   moduleChartProjection_app B S hS f d.V (indexOfChartDiagram B S hS f d)
     (moduleSetSheaf B S hS X F) x
 
-/-- The canonical map of sections into the direct image is compatible with étale restriction of
-both charts. -/
+/-- The maps `modulePushforwardCounitApp` are compatible with restriction. -/
 theorem modulePushforwardCounitApp_naturality (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X.1 X.2) (d d' : ChartDiagram B S hS X.1 Y.1 f.hom)
     (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
@@ -334,7 +226,7 @@ theorem modulePushforwardCounitApp_naturality (f : X ⟶ Y)
   exact congrArg (fun z : F.val.obj (op d.U) ↦ (F.val.map i.op) z)
     (modulePushforwardCounitApp_eq B S hS f F d x).symm
 
-/-- A chart projection of the direct image of modules is additive. -/
+/-- The restriction `moduleChartProjection` is additive. -/
 private theorem moduleChartProjection_app_add (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
@@ -354,8 +246,7 @@ private theorem moduleChartProjection_app_add (f : X ⟶ Y) (F : Modules.{u, u} 
     (moduleChartProjection B S hS f V j) x y) ?_
   exact sectionsFunctor_map_moduleAddHom (structureRingSheaf B S hS X) F j.right _ _
 
-/-- A chart projection of the direct image of modules is semilinear over the chartwise pullback
-of regular functions. -/
+/-- The restriction `moduleChartProjection` is semilinear. -/
 private theorem moduleChartProjection_app_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
@@ -386,10 +277,7 @@ private theorem moduleChartProjection_app_smul (f : X ⟶ Y) (F : Modules.{u, u}
   rw [moduleChartProjection_app_structureSharp]
   exact sectionsFunctor_map_moduleSMulHom (structureRingSheaf B S hS X) F j.right _ _
 
-/-- **The canonical map of sections into the direct image is additive.**  The addition on the
-sections of the direct image over an étale scheme chart `V` of `Y` is the one transported along
-the direct image of sheaves of sets, and a chart projection is a natural transformation of
-finite-product-preserving functors, so it respects it. -/
+/-- The map `modulePushforwardCounitApp` is additive. -/
 theorem modulePushforwardCounitApp_add (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x y : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
@@ -398,11 +286,7 @@ theorem modulePushforwardCounitApp_add (f : X ⟶ Y) (F : Modules.{u, u} B S hS 
         modulePushforwardCounitApp B S hS f F d y :=
   moduleChartProjection_app_add B S hS f F d.V (indexOfChartDiagram B S hS f d) x y
 
-/-- **The canonical map of sections into the direct image is semilinear over the chartwise
-pullback of regular functions.**  The scalar action on the sections of the direct image over an
-étale chart `V` of `Y` is the transported action read through the structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X`, so a chart projection carries it to the action through
-`AlgebraicGeometry.Space.chartDiagramPullback`. -/
+/-- The map `modulePushforwardCounitApp` is semilinear. -/
 theorem modulePushforwardCounitApp_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (r : ((DCAG.SheafOfModules.Tensor.ringSheaf
@@ -413,7 +297,7 @@ theorem modulePushforwardCounitApp_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS
   rw [← chartPullback_indexOfChartDiagram]
   exact moduleChartProjection_app_smul B S hS f F d.V (indexOfChartDiagram B S hS f d) r x
 
-/-- The canonical map of sections into the direct image is natural in the module. -/
+/-- The map `modulePushforwardCounitApp` is natural in the module. -/
 theorem modulePushforwardCounitApp_map (f : X ⟶ Y) {F F' : Modules.{u, u} B S hS X.1 X.2}
     (a : F ⟶ F') (d : ChartDiagram B S hS X.1 Y.1 f.hom)
     (x : ((modulePushforward B S hS f).obj F).val.obj (op d.V)) :
@@ -425,8 +309,7 @@ theorem modulePushforwardCounitApp_map (f : X ⟶ Y) {F F' : Modules.{u, u} B S 
     ((Sheaf.moduleSheafFunctor
       (structureRingSheaf B S hS X)).map a) x
 
-/-- **Stacks 03LU, the counit of the chartwise universal property.**  The canonical linear map
-of sections along `f` from a module to its direct image. -/
+/-- The canonical `f`-linear map from `f_*F` to `F`. -/
 noncomputable def modulePushforwardCounit (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
     ModuleFMap B S hS f F ((modulePushforward B S hS f).obj F) where
   app := modulePushforwardCounitApp B S hS f F
@@ -436,8 +319,7 @@ noncomputable def modulePushforwardCounit (f : X ⟶ Y) (F : Modules.{u, u} B S 
 
 /-! ### The homomorphism attached to a linear map of sections -/
 
-/-- The `f`-map of sheaves of sets underlying a linear map of sections along `f`: a linear map
-of sections is exactly such an `f`-map together with additivity and semilinearity. -/
+/-- The `f`-map of sheaves of sets of an `f`-linear map. -/
 def ModuleFMap.toFMap {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.1 X.2}
     {G : Modules.{u, u} B S hS Y.1 Y.2} (ξ : ModuleFMap B S hS f F G) :
     FMap B S hS X.1 Y.1 f.hom (moduleSetSheaf B S hS X F).obj
@@ -445,15 +327,7 @@ def ModuleFMap.toFMap {f : X ⟶ Y} {F : Modules.{u, u} B S hS X.1 X.2}
   app := ξ.app
   naturality := ξ.naturality
 
-/-- **Stacks 03G4 for modules, the underlying homomorphism of sheaves of sets.**  The
-homomorphism into the direct image which the chart correspondence of Stacks 03G4 attaches to the
-`f`-map underlying a linear map of sections along `f`.
-
-This is the set-level bijection `AlgebraicGeometry.Space.fmapDirectImageEquiv` applied to
-`AlgebraicGeometry.Space.ModuleFMap.toFMap`, and nothing else: no second construction is made
-here, and the whole module-level content is the two algebraic fields that
-`AlgebraicGeometry.Space.moduleFMapSection_add` and
-`AlgebraicGeometry.Space.moduleFMapSection_smul` supply. -/
+/-- The homomorphism of sheaves of sets from `G` to `f_*F` of an `f`-linear map. -/
 noncomputable def moduleFMapSetHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G) :
     moduleSetSheaf B S hS Y G ⟶
@@ -461,16 +335,14 @@ noncomputable def moduleFMapSetHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 
   fmapDirectImageEquiv B S hS f (moduleSetSheaf B S hS X F) (moduleSetSheaf B S hS Y G)
     (ModuleFMap.toFMap B S hS ξ)
 
-/-- The section of the direct image of modules attached to a section of `G` by
-`AlgebraicGeometry.Space.moduleFMapSetHom`. -/
+/-- The section of `f_*F` that an `f`-linear map assigns to a section of `G`. -/
 noncomputable def moduleFMapSection (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
     (V : SmallEtale B S hS Y.1) (s : G.val.obj (op V)) :
     ((modulePushforward B S hS f).obj F).val.obj (op V) :=
   (moduleFMapSetHom B S hS f F G ξ).hom.app (op V) s
 
-/-- The chart projections of `AlgebraicGeometry.Space.moduleFMapSection` are the components of
-the linear map of sections: that is the property which characterizes it. -/
+/-- The restriction of `moduleFMapSection` to a chart is the value of the `f`-linear map. -/
 theorem moduleChartProjection_app_moduleFMapSection (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (ξ : ModuleFMap B S hS f F G) (V : SmallEtale B S hS Y.1)
@@ -505,9 +377,7 @@ theorem moduleChartProjection_app_moduleFMapSection (f : X ⟶ Y)
   exact fmapRanApp_π B S hS f (moduleSetSheaf B S hS X F) (moduleSetSheaf B S hS Y G)
     (ModuleFMap.toFMap B S hS ξ) V j s
 
-/-- The homomorphism attached to a linear map of sections is additive: its chart projections are
-the components of the linear map, those are additive, and a section of the direct image is
-determined by its chart projections. -/
+/-- The map `moduleFMapSection` is additive. -/
 theorem moduleFMapSection_add (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
     (V : SmallEtale B S hS Y.1) (s t : G.val.obj (op V)) :
@@ -517,13 +387,11 @@ theorem moduleFMapSection_add (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
   refine Eq.trans (moduleChartProjection_app_moduleFMapSection B S hS f F G ξ V j (s + t)) ?_
   refine Eq.trans (ξ.map_add (chartDiagramOfIndex B S hS f V j) s t) ?_
   refine Eq.trans ?_ (moduleChartProjection_app_add B S hS f F V j _ _).symm
-  rw [moduleChartProjection_app_moduleFMapSection, moduleChartProjection_app_moduleFMapSection]
-  rfl
+  exact (congrArg₂ (fun a b : F.val.obj j.right ↦ a + b)
+    (moduleChartProjection_app_moduleFMapSection B S hS f F G ξ V j s)
+    (moduleChartProjection_app_moduleFMapSection B S hS f F G ξ V j t)).symm
 
-/-- The homomorphism attached to a linear map of sections is semilinear over the structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X`, that is, a homomorphism of `𝒪_Y`-modules: its chart projections are the
-components of the linear map, those are semilinear over the chartwise pullback of regular
-functions, and a section of the direct image is determined by its chart projections. -/
+/-- The map `moduleFMapSection` is `𝒪_Y`-linear. -/
 theorem moduleFMapSection_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
     (V : SmallEtale B S hS Y.1)
@@ -536,12 +404,9 @@ theorem moduleFMapSection_smul (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
   refine Eq.trans (moduleChartProjection_app_moduleFMapSection B S hS f F G ξ V j (r • s)) ?_
   refine Eq.trans (ξ.map_smul (chartDiagramOfIndex B S hS f V j) r s) ?_
   refine Eq.trans ?_ (moduleChartProjection_app_smul B S hS f F V j r _).symm
-  rw [moduleChartProjection_app_moduleFMapSection]
-  rfl
+  exact (congrArg _ (moduleChartProjection_app_moduleFMapSection B S hS f F G ξ V j s)).symm
 
-/-- The homomorphism attached to a linear map of sections is compatible with étale restriction
-of the chart of `Y`: that is the naturality of
-`AlgebraicGeometry.Space.moduleFMapSetHom`. -/
+/-- The map `moduleFMapSection` is compatible with restriction. -/
 theorem moduleFMapSection_naturality (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
     {V W : SmallEtale B S hS Y.1} (g : W ⟶ V) (s : G.val.obj (op V)) :
@@ -555,8 +420,7 @@ theorem moduleFMapSection_naturality (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.
   exact ConcreteCategory.congr_hom
     ((moduleFMapSetHom B S hS f F G ξ).hom.naturality g.op) s
 
-/-- **Stacks 03G4 for modules, (3) implies (1).**  The morphism of `𝒪_Y`-modules into the direct
-image attached to a linear map of sections along `f`. -/
+/-- The homomorphism of modules from `G` to `f_*F` of an `f`-linear map. -/
 noncomputable def moduleFMapHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G) :
     G ⟶ (modulePushforward B S hS f).obj F where
@@ -572,10 +436,7 @@ noncomputable def moduleFMapHom (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2
 
 /-! ### The chartwise universal property of the direct image of modules -/
 
-/-- **Stacks 03LU, the universal correspondence.**  The linear map of sections along `f`
-attached to a morphism of `𝒪_Y`-modules into the direct image: its component at a diagram of
-étale scheme charts is the canonical map of sections of the direct image, composed with the
-morphism. -/
+/-- The `f`-linear map of a homomorphism from `G` to `f_*F`. -/
 noncomputable def modulePushforwardHomFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (a : G ⟶ (modulePushforward B S hS f).obj F) :
     ModuleFMap B S hS f F G where
@@ -595,9 +456,8 @@ noncomputable def modulePushforwardHomFMap (f : X ⟶ Y) (F : Modules.{u, u} B S
       ((a.val.app (op d.V)).hom.map_smul r s)) ?_
     exact modulePushforwardCounitApp_smul B S hS f F d r (a.val.app (op d.V) s)
 
-/-- The `f`-map underlying the linear map of sections attached to a morphism of modules into the
-direct image is the set-level `f`-map that the chart correspondence of Stacks 03G4 attaches to
-that morphism. -/
+/-- The `f`-map of sheaves of sets of `modulePushforwardHomFMap f F G a` is that of the homomorphism
+`a`. -/
 theorem modulePushforwardHomFMap_toFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) (a : G ⟶ (modulePushforward B S hS f).obj F) :
     ModuleFMap.toFMap B S hS (modulePushforwardHomFMap B S hS f F G a) =
@@ -607,9 +467,7 @@ theorem modulePushforwardHomFMap_toFMap (f : X ⟶ Y) (F : Modules.{u, u} B S hS
   refine FMap.ext B S hS (funext fun d ↦ funext fun s ↦ ?_)
   exact modulePushforwardCounitApp_eq B S hS f F d (a.val.app (op d.V) s)
 
-/-- The homomorphism of sheaves of sets attached to the linear map of sections of a morphism of
-modules into the direct image is that morphism: the two directions of the chart correspondence
-of Stacks 03G4 are mutually inverse, and they carry the algebraic structure along. -/
+/-- The homomorphism of the `f`-linear map of `a` is `a`. -/
 theorem moduleFMapSetHom_modulePushforwardHomFMap (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (a : G ⟶ (modulePushforward B S hS f).obj F) :
@@ -623,12 +481,7 @@ theorem moduleFMapSetHom_modulePushforwardHomFMap (f : X ⟶ Y)
   exact (fmapDirectImageEquiv B S hS f (moduleSetSheaf B S hS X F)
     (moduleSetSheaf B S hS Y G)).apply_symm_apply _
 
-/-- **Stacks 03LU, the chartwise universal property of the direct image of modules.**  The
-morphisms of `𝒪_Y`-modules from `G` into the direct image of `F` are exactly the linear maps of
-sections along `f` from `F` to `G`.
-
-This is the module-level chart correspondence: the bijection of Stacks 03G4 on underlying
-sheaves of sets, matched up with additivity and semilinearity on both sides. -/
+/-- The homomorphisms from `G` to `f_*F` are the `f`-linear maps from `G` to `F`. -/
 noncomputable def modulePushforwardHomEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) :
     (G ⟶ (modulePushforward B S hS f).obj F) ≃ ModuleFMap B S hS f F G where

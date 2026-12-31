@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Spectrum/Prime/Codimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -26,8 +27,6 @@ public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.LocalDimension
 
 universe u v w
 
-@[expose] public section
-
 namespace DCAG.Spectrum.RelativeCodimension
 
 open PrimeSpectrum
@@ -47,20 +46,12 @@ private lemma toENat_trdeg_residueField_eq_of_surjectiveOnStalks {R : Type*} [Co
 
 end DCAG.Spectrum.RelativeCodimension
 
-end
-
-@[expose] public section
-
 namespace PrimeSpectrum
 
-/-- **Stacks 00P2.** Let `k` be a field, let `f : S' → S` be a surjection of finite type
-`k`-algebras, let `x ∈ Spec S` be a point and let `x' = comap f x` be the corresponding point of
-`Spec S'`. Then the dimension of `Spec S'` at `x'` exceeds the dimension of `Spec S` at `x` by
-exactly the amount by which the height of `x'` exceeds the height of `x`. -/
-@[stacks 00P2 "`dim_x X` is `topologicalKrullDimAt`, Definition 0055 (4), and
-`height 𝔭` is `Ideal.height`, as in the sibling 00P1; the source's difference of differences is
-stated as the equivalent equality of sums, subtraction in `WithBot ℕ∞` being truncated."]
-public theorem topologicalKrullDimAt_comap_add_height_eq
+/-- Let `f : S' → S` be a surjection of algebras of finite type over a field, and let `x' ∈ Spec S'`
+be the image of `x ∈ Spec S`. Then `dim_{x'} Spec S' - dim_x Spec S = ht(x') - ht(x)`. -/
+@[stacks 00P2]
+theorem topologicalKrullDimAt_comap_add_height_eq
     (k : Type u) [Field k] {S' : Type v} {S : Type w} [CommRing S'] [CommRing S]
     [Algebra k S'] [Algebra k S] [Algebra.FiniteType k S'] (f : S' →ₐ[k] S)
     (hf : Function.Surjective f) (x : PrimeSpectrum S) :
@@ -79,5 +70,3 @@ public theorem topologicalKrullDimAt_comap_add_height_eq
   abel
 
 end PrimeSpectrum
-
-end

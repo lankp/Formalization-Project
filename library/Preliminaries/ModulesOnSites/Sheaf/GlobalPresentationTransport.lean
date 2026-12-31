@@ -2,62 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GlobalPresentationTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
+public import Preliminaries.CommutativeAlgebra.QuasiFinite.Descent
+public import Preliminaries.CommutativeAlgebra.Smooth.InfinitesimalLifting
+public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
 public import Preliminaries.ModulesOnSites.Sheaf.UliftTensorPresheaf
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
+public import Preliminaries.MoreOnAlgebra.CompleteIntersection.RingMap.Criteria
+public import Preliminaries.MoreOnAlgebra.Etale.Height
+public import Preliminaries.MoreOnAlgebra.FaithfullyFlatDescent
+public import Preliminaries.SetTheory.EssentiallySmallSchemes
+public import Preliminaries.Topology.Separation.IsolatedPoint
 
 /-!
-# Transporting a global presentation, and restricting one
-
-`SheafOfModules.HasGlobalPresentation` is a cokernel of a map between coproducts of copies of the
-universe-lifted structure sheaf, all three specified by their universal properties.  Any functor
-that preserves colimits and zero morphisms and carries the lifted structure sheaf to the lifted
-structure sheaf therefore carries a global presentation to one; that is
-`hasGlobalPresentation_of_functor`.  Its one application here is restriction along an arrow of
-the site, which gives `hasGlobalPresentation_overMap`: a global presentation of the restriction
-of a module to a slice restricts further along any arrow into that slice's base.
-
-Restriction stability is what lets two local conditions be tested on a common refinement of two
-coverings, which is the step every statement "a tensor product inherits a local property" takes.
-
-## Main results
-
-* `DCAG.SheafOfModules.GlobalPresentationTransport.hasGlobalPresentation_of_functor`: a global
-  presentation is carried by a colimit-preserving functor matching the two structure sheaves.
-* `DCAG.SheafOfModules.GlobalPresentationTransport.pushforwardUliftIso`: restriction along a
-  continuous functor commutes with the universe lift of the sections.
-* `DCAG.SheafOfModules.GlobalPresentationTransport.hasGlobalPresentation_overMap`: a global
-  presentation restricts along an arrow of the site.
-
-## Implementation notes
-
-`Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence` proves both
-statements for its own use, as
-`hasGlobalPresentation_map` and `hasGlobalPresentation_overMap`, and both are `private` there, so
-neither is importable; they are proved again here.  The route taken is shorter than that one:
-restriction between two slice sites is `SheafOfModules.overMap`, which is a single pushforward
-and is known to preserve colimits by
-`DCAG.SheafOfModules.overMap_preservesColimits`, so the comparison of an iterated slice with a
-slice that the other proof needs does not arise.
-
-The colimit preservation is used at the module universe `max u v w` in which a global
-presentation lives, over a ring sheaf at `w`; that is why
-`DCAG.SheafOfModules.overMap_preservesColimits` is stated with the universe of the ring sheaf
-independent of the universe of the module sections.
-
-The two sheafification instances on the slice topologies at the raised universe are supplied by
-`CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat` and
-`AlgebraicGeometry.SheafOfModules.wEqualsLocallyBijective_addCommGrpCat`, which hold on every
-site whose objects and morphisms lie below the universe of sections; so no sheafification
-hypothesis appears in the statements.
+# Global presentations along a functor
 
 ## References
 
 * [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
 -/
 
 @[expose] public section
@@ -72,9 +44,8 @@ section Transport
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- Precomposing every leg of a colimit cofan `Cofan.mk Z f` with the isomorphism `e : A ≅ B`
-gives again a colimit cofan. -/
-public def isColimitCofanPrecompose
+/-- A coproduct of copies of `B` is one of copies of `A ≅ B`. -/
+def isColimitCofanPrecompose
     {D : Type*} [Category D] {I : Type*} {A B Z : D}
     (e : A ≅ B) (f : I → (B ⟶ Z)) (h : IsColimit (Cofan.mk Z f)) :
     IsColimit (Cofan.mk Z (fun i ↦ e.hom ≫ f i)) := by
@@ -90,8 +61,8 @@ public def isColimitCofanPrecompose
     rw [Cofan.IsColimit.fac h (fun i ↦ e.inv ≫ s.inj i) i]
     simpa [Category.assoc] using congrArg (fun g ↦ e.inv ≫ g) hi
 
-/-- **A global presentation is carried by a functor that preserves colimits and zero morphisms
-and carries the universe-lifted structure sheaf to the universe-lifted structure sheaf.** -/
+/-- A functor that preserves colimits and zero morphisms and takes the structure sheaf to the
+structure sheaf preserves global presentations. -/
 theorem hasGlobalPresentation_of_functor
     {C' : Type u} [Category.{v} C'] {J' : GrothendieckTopology C'} {R' : Sheaf J' RingCat.{w}}
     (M : SheafOfModules.{w} R)
@@ -145,8 +116,7 @@ section Restriction
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- Restriction along a continuous functor commutes with the universe lift of the sections,
-which is computed objectwise. -/
+/-- Direct images of modules commute with the lift of the universe. -/
 noncomputable def pushforwardUliftIso
     {C' : Type u} [Category.{v} C'] {J' : GrothendieckTopology C'}
     {R' : Sheaf J' RingCat.{w}} {G : C' ⥤ C} [Functor.IsContinuous G J' J]
@@ -159,7 +129,7 @@ noncomputable def pushforwardUliftIso
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ ↦ Iso.refl _) (by intro X Y f; ext x; rfl))
 
-/-- **A global presentation restricts along an arrow of the site.** -/
+/-- If `M|_Y` has a global presentation, then so does `M|_X` for `X ⟶ Y`. -/
 theorem hasGlobalPresentation_overMap (M : SheafOfModules.{w} R) {X Y : C} (f : X ⟶ Y)
     (h : (M.over Y).HasGlobalPresentation) : (M.over X).HasGlobalPresentation := by
   have h1 : HasSheafify (J.over X) AddCommGrpCat.{max u v w} :=
@@ -199,5 +169,3 @@ theorem hasGlobalPresentation_overMap (M : SheafOfModules.{w} R) {X Y : C} (f : 
 end Restriction
 
 end DCAG.SheafOfModules.GlobalPresentationTransport
-
-end

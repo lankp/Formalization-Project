@@ -2,163 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/FaithfullyFlat/Descent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Geometry.Euclidean.Altitude
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.Noetherian.Nilpotent
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Sheaves.Init
-import Mathlib.RingTheory.Smooth.Quotient
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
-import Mathlib.RingTheory.Finiteness.Descent
-import Mathlib.RingTheory.PicardGroup
-import Mathlib.RingTheory.Flat.Equalizer
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.RingTheory.FinitePresentation
-import Preliminaries.Tags.EgaSgaAttribute
-import Preliminaries.Tags.StacksAttribute
-
-@[expose] public section
-
-universe uR uS uM uT
+public import Mathlib.RingTheory.Finiteness.Descent
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.TotallySplit
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Descent of finiteness properties
 
-A finiteness property of a module or an algebra can often be checked after a base change and
-deduced over the base ring. This file collects such descent statements for two kinds of base
-change: along a faithfully flat ring map, and along a localization of the base ring or a
-quotient of one.
-
-Let `S` be faithfully flat over `R`. A module whose base change to `S` is of finite presentation,
-finite projective or countably generated is again so over `R`, an `R`-algebra whose base change
-is of finite type is again so over `R`, and being Noetherian and being reduced descend from `S`
-to `R`. What drives the module statements is that a faithfully flat base change reflects
-surjectivity, so a generating family or a family of relations found over `S` may be replaced by
-one found over `R`.
-
-Let `S ⊆ R` be a multiplicative subset. A finite `S⁻¹R`-module of the form `S⁻¹M` already comes
-from `R`: finiteness of `S⁻¹M` is witnessed by the images of finitely many `x₁, …, xₙ ∈ M`, and
-for the resulting `ψ : Rⁿ → M` the quotient `M' = Rⁿ ⧸ K` maps to `M` with `S⁻¹M' ≅ S⁻¹M` as soon
-as `K ≤ Ker ψ` is `S`-saturated in `Ker ψ`. Taking `K = Ker ψ` makes `M'` finite; taking for `K`
-the relations obtained by clearing denominators in a finite generating family of the relations
-over `S⁻¹R` — available when `S⁻¹M` is finitely presented — makes `M'` of finite presentation.
-The same argument run over a quotient `R'` of `S⁻¹R` writes a finite `R'`-module as a base change
-`R' ⊗[R] M`.
-
-Finally, a map `f : S →ₐ[R] S'` of `R`-algebras with `S` of finite type and `S'` of finite
-presentation and flat is an isomorphism as soon as it is one modulo an ideal `I ⊆ R` all of whose
-elements are nilpotent. Surjectivity of the reduction makes `f` surjective, and Nakayama applied
-to `J = Ker f` makes it injective: `J` is finitely generated, injectivity of the reduction gives
-`J ≤ IS`, flatness of `S'` upgrades this to `J ≤ IS · J`, and `IS` consists of nilpotents, hence
-lies in the Jacobson radical of `S`.
-
 ## Main definitions
 
-* `Module.CountablyGenerated`: a module is spanned by an at most countable set of its elements.
+* `Module.CountablyGenerated`: a module is generated by a countable set.
 
 ## Main results
 
-* `Module.FinitePresentation.of_isBaseChange_of_faithfullyFlat`: finite presentation of a module
-  descends along a faithfully flat base change.
-* `countablyGenerated_of_faithfullyFlat_baseChange`: countable generation descends along a
-  faithfully flat base change.
-* `descent_noetherian`, `RingHom.FaithfullyFlat.isReduced`: a ring faithfully flat over which
-  there is a Noetherian, resp. reduced, ring is itself Noetherian, resp. reduced.
-* `Module.exists_finite_isLocalizedModule_comp`: a module whose localization at `S` is a finite
-  `S⁻¹R`-module receives a map from a finite `R`-module inducing an isomorphism of localizations,
-  from a finitely presented one when `S⁻¹M` is finitely presented.
-* `Module.exists_finite_isLocalizedModule_comp_atPrime`: the same at `S = p.primeCompl`.
-* `Module.exists_finite_isBaseChange_of_surjective_algebraMap`: a finite module over a quotient
-  `R'` of `S⁻¹R` is the base change of a finite `R`-module, of a finitely presented one when it
-  is finitely presented.
+Let `S` be faithfully flat over `R`.
+
+* `Module.FinitePresentation.of_isBaseChange_of_faithfullyFlat`,
+  `countablyGenerated_of_faithfullyFlat_baseChange`: a module is of finite presentation, or
+  countably generated, if its base change to `S` is.
+* `RingHom.FaithfullyFlat.isNoetherianRing`, `RingHom.FaithfullyFlat.isReduced`: `R` is Noetherian,
+  or reduced, if `S` is.
+
+Let `S` be a submonoid of `R`.
+
+* `Module.exists_finite_isLocalizedModule_comp`,
+  `Module.exists_finite_isLocalizedModule_comp_atPrime`: if `S⁻¹M` is finite (of finite
+  presentation) over `S⁻¹R`, then there is a finite `R`-module `M'` (of finite presentation) with a
+  map `M' → M` that induces `S⁻¹M' ≅ S⁻¹M`.
+* `Module.exists_finite_isBaseChange_of_surjective_algebraMap`: a finite module (of finite
+  presentation) over a quotient of `S⁻¹R` is the base change of such an `R`-module.
+
+A map from an algebra of finite type to a flat algebra of finite presentation is an isomorphism if
+it is one modulo an ideal of nilpotent elements.
 
 ## Implementation notes
 
-Base changes and localizations are taken abstractly rather than through a model: a base change of
-`M` to `S` is an `S`-module `N` with an `R`-linear `f : M →ₗ[R] N` such that `IsBaseChange S f`,
-and a localization of `M` at `S` is an `R`-algebra `Rₛ` with `IsLocalization S Rₛ` together with
-`f : M →ₗ[R] Mₛ` satisfying `IsLocalizedModule S f`. The concrete `M ⊗_R S`, `S⁻¹R` and `S⁻¹M`
-instantiate this with `S ⊗[R] M` and `f = TensorProduct.mk R S M 1`, resp. `Localization S` and
-`LocalizedModule S M` with `f = LocalizedModule.mkLinearMap S M`. Following Mathlib, the base
-ring is written on the left of the tensor product where the sources write `M ⊗_R S`; the two
-agree by `TensorProduct.comm`.
-
-For the same reason the isomorphism a source asserts is pinned to the map inducing it, rather
-than quantified over a choice of model: `IsBaseChange R' g` names the map `R' ⊗_R M → M'`,
-`r' ⊗ x ↦ r' • g x`, and `IsLocalizedModule S (f ∘ₗ φ)` says that `Mₛ`, viewed through
-`M' → M → Mₛ`, is a localization of `M'` at `S`. For a chosen localization `f' : M' →ₗ[R] M'ₛ`
-the latter is equivalent, by `IsLocalizedModule.map_comp` and
-`IsLocalizedModule.comp_iff_of_bijective_left`, to bijectivity of the induced
-`IsLocalizedModule.map S f' f φ : S⁻¹M' → S⁻¹M`, from which `IsLocalizedModule.linearEquiv`
-produces the isomorphism `S⁻¹M' ≅ S⁻¹M` the source asserts.
-
-In 05GJ, 05N5 and 05N6 the two items are one statement about one module, the finitely presented
-case appearing as an implication conjunct; this is equivalent to their conjunction, since a
-finitely presented module is finite. The module produced lives in the universe of `R`, both
-constructions being quotients of `Rⁿ`, and no injectivity is claimed: in the finitely presented
-case `K` is in general strictly smaller than the module of relations. Rings are `CommRing`s and
-modules `AddCommGroup`s because a quotient by a submodule is what the constructions produce.
-
-Only two features of the ring map `R → S⁻¹(R/I)` of 05N5 are used: every element of `S` becomes
-invertible, and the ring is generated by the image of `R` together with those inverses. That says
-exactly that it is a quotient of `S⁻¹R`, so that is the hypothesis made, with the ideal `I`
-playing no further role; the source's own case is `R' = Rₛ ⧸ I.map (algebraMap R Rₛ)` with
-`hsurj := Ideal.Quotient.mk_surjective`. Lemma 05GJ is the case `S = p.primeCompl` of 05N6 and
-nothing more, `IsLocalization.AtPrime Rₚ p` being an abbreviation for
-`IsLocalization p.primeCompl Rₚ`.
-
-That an ideal consists of nilpotents is spelled `I ≤ nilradical R`, the spelling that composes
-with the radical and Jacobson API. The reduction `S/IS → S'/IS'` is `Ideal.quotientMapₐ` applied
-to `f`, with its side condition `IS ≤ (IS').comap f` discharged inline so that the statement
-carries no hypothesis a user must supply, and the conclusion is `Function.Bijective f` rather than
-an `S ≃ₐ[R] S'`, the equivalence being `AlgEquiv.ofBijective f`. The source localises at each
-prime of `S` in order to put the ideal that Nakayama consumes inside a Jacobson radical; here
-`I ≤ nilradical R` puts `IS` inside the nilradical of `S` already, so no prime and no
-localisation occur below.
-
-The hypotheses are sharp. Flatness in 07RE cannot be dropped: over `R = k[ε]/(ε²)` with `I = (ε)`
-the quotient map `R[x] → R[x]/(εx)` is bijective modulo `ε` and of finite presentation, and is
-not injective, its target `R ⊕ ⨁_{n ≥ 1} R/(ε)` not being flat. Nor can finiteness of `S⁻¹M` in
-05N6: for `S = 1` the conclusion says that `M` itself is finite. The finiteness hypothesis of
-`Module.Projective.of_finite_of_isBaseChange_of_faithfullyFlat` is used by the argument but is not
-needed for the truth of the conclusion — Theorem 05A9 removes it by a Kaplansky dévissage — so
-the name records it, leaving the unqualified name for 05A9.
+Base changes and localizations are given by `IsBaseChange` and `IsLocalizedModule`.
 
 ## References
 
@@ -173,9 +59,14 @@ the name records it, leaving the unqualified name for 05A9.
 * [StacksProject 05N6](https://stacks.math.columbia.edu/tag/05N6)
 * [StacksProject 07RE](https://stacks.math.columbia.edu/tag/07RE)
 * [StacksProject 0GVD](https://stacks.math.columbia.edu/tag/0GVD)
+* For `Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat`:
+  [SGA, 1 VIII 3.6], [SGA, 3 VIB 10.8], [SGA, 3 XIX 2.1], [SGA, 6 VIII 1.6], [EGA, IV 2.7.1],
+  [EGA, IV 2.7.1.1]
 -/
 
 @[expose] public section
+
+universe uR uS uM uT
 
 universe u v w t
 
@@ -185,8 +76,7 @@ namespace Module
 
 /-- Let `R → S` be faithfully flat, let `l : P → M` be a surjection of `R`-modules with `P` finite
 over `R`, and assume the base change `S ⊗[R] M` is a finitely presented `S`-module. Then
-`ker l` is a finitely generated `R`-module. -/
-@[ega "IV 2.5.3" "special case"]
+`ker l` is a finitely generated `R`-module. See also [EGA, IV 2.5.3]. -/
 private theorem fg_ker_of_faithfullyFlat {R : Type*} [CommRing R] (S : Type*) [CommRing S]
     [Algebra R S] [Module.FaithfullyFlat R S] {P : Type*} [AddCommGroup P] [Module R P]
     [Module.Finite R P] {M : Type*} [AddCommGroup M] [Module R M]
@@ -199,19 +89,11 @@ private theorem fg_ker_of_faithfullyFlat {R : Type*} [CommRing R] (S : Type*) [C
       ((Module.FaithfullyFlat.lTensor_surjective_iff_surjective R S l).mpr hl)
   exact Module.Finite.of_finite_tensorProduct_of_faithfullyFlat S
 
-/-- **Stacks 03C4** (part 2). Let `R → S` be a faithfully flat ring map, let `M` be an `R`-module
-and let `f : M →ₗ[R] N` exhibit the `S`-module `N` as the base change of `M` along `R → S`. If `N`
-is a finitely presented `S`-module, then `M` is a finitely presented `R`-module. -/
-@[stacks 03C4 "Part (2). Part (1) is `Module.Finite.of_finite_tensorProduct_of_faithfullyFlat`
-and part (3) is `Module.Flat.of_flat_tensorProduct`, both in Mathlib.",
-  ega "IV 2.5.2"
-  "(ii), descent, affine",
-  ega "IV 2.5.3" "fin. pres., descent",
-  sga "1 VIII 1.11"
-    "fin. pres., descent",
-  sga "1 VIII 1.10" "fin. pres., affine",
-  sga "4½ Arcata 1.4.2"
-      "(ii), fin. presentation"]
+/-- Let `R → S` be a faithfully flat ring map, let `M` be an `R`-module and let `f : M →ₗ[R] N`
+exhibit the `S`-module `N` as the base change of `M` along `R → S`. If `N` is a finitely presented
+`S`-module, then `M` is a finitely presented `R`-module. See also [EGA, IV 2.5.2], [EGA, IV 2.5.3],
+[SGA, 1 VIII 1.11], [SGA, 1 VIII 1.10], [SGA, 4½ Arcata 1.4.2]. -/
+@[stacks 03C4]
 theorem FinitePresentation.of_isBaseChange_of_faithfullyFlat {R : Type*} [CommRing R]
     {S : Type*} [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
     {M : Type*} [AddCommGroup M] [Module R M]
@@ -254,8 +136,8 @@ theorem CountablyGenerated.of_linearEquiv {R M N : Type*} [Semiring R] [AddCommM
     (h : Module.CountablyGenerated R M) : Module.CountablyGenerated R N :=
   of_surjective (e : M →ₗ[R] N) e.surjective h
 
-/-- A module is countably generated iff there is a surjective `R`-linear map onto it
-from a free module `R^(I)` on an at most countable index set `I`. -/
+/-- A module is countably generated if and only if there is a surjective `R`-linear map onto it from
+a free module `R^(I)` on an at most countable index set `I`. -/
 theorem CountablyGenerated.iff_exists_surjective
     (R M : Type*) [Semiring R] [AddCommMonoid M] [Module R M] :
     Module.CountablyGenerated R M ↔
@@ -267,16 +149,16 @@ theorem CountablyGenerated.iff_exists_surjective
       (span_range_eq_top_iff_surjective_finsuppLinearCombination R).mp
         (by rwa [← hg, Submodule.span_insert_zero])⟩
   · rintro ⟨I, hI, f, hf⟩
-    have hfeq : f = Finsupp.linearCombination R fun i => f (Finsupp.single i 1) :=
-      Finsupp.lhom_ext' fun i => LinearMap.ext_ring (by simp)
-    exact ⟨Set.range fun i : I => f (Finsupp.single i 1), Set.countable_range _,
+    have hfeq : f = Finsupp.linearCombination R fun i ↦ f (Finsupp.single i 1) :=
+      Finsupp.lhom_ext' fun i ↦ LinearMap.ext_ring (by simp)
+    exact ⟨Set.range fun i : I ↦ f (Finsupp.single i 1), Set.countable_range _,
       (span_range_eq_top_iff_surjective_finsuppLinearCombination R).mpr (hfeq ▸ hf)⟩
 
 end Module
 
-/-- **Stacks 0GVD**. Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module.
-If the base change `S ⊗[R] M` is countably generated as an `S`-module, then `M` is countably
-generated as an `R`-module. -/
+/-- Let `R → S` be a faithfully flat ring map and let `M` be an `R`-module. If the base change
+`S ⊗[R] M` is countably generated as an `S`-module, then `M` is countably generated as an
+`R`-module. -/
 @[stacks 0GVD]
 theorem countablyGenerated_of_faithfullyFlat_baseChange
     (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] [Module.FaithfullyFlat R S]
@@ -285,10 +167,10 @@ theorem countablyGenerated_of_faithfullyFlat_baseChange
     Module.CountablyGenerated R M := by
   classical
   obtain ⟨Y, hYc, hYspan⟩ := h
-  choose fs hfs using fun y : Y => TensorProduct.exists_finset (y : S ⊗[R] M)
+  choose fs hfs using fun y : Y ↦ TensorProduct.exists_finset (y : S ⊗[R] M)
   have : Countable ↑Y := hYc.to_subtype
   set s : Set M := ⋃ y : Y, Prod.snd '' (fs y : Set (S × M))
-  refine ⟨s, Set.countable_iUnion fun y => ((fs y).finite_toSet.image _).countable, ?_⟩
+  refine ⟨s, Set.countable_iUnion fun y ↦ ((fs y).finite_toSet.image _).countable, ?_⟩
   set M' : Submodule R M := Submodule.span R s
   rw [← Submodule.range_subtype M', LinearMap.range_eq_top,
     ← Module.FaithfullyFlat.lTensor_surjective_iff_surjective R S M'.subtype]
@@ -297,47 +179,29 @@ theorem countablyGenerated_of_faithfullyFlat_baseChange
   intro y hy
   have hy' : y = ∑ p ∈ fs ⟨y, hy⟩, p.1 ⊗ₜ[R] p.2 := hfs ⟨y, hy⟩
   rw [SetLike.mem_coe, hy']
-  refine Submodule.sum_mem _ fun p hp => ⟨p.1 ⊗ₜ[R] ⟨p.2, ?_⟩, by simp⟩
+  refine Submodule.sum_mem _ fun p hp ↦ ⟨p.1 ⊗ₜ[R] ⟨p.2, ?_⟩, by simp⟩
   exact Submodule.subset_span (Set.mem_iUnion.mpr ⟨⟨y, hy⟩, p, hp, rfl⟩)
 
-/-- **Stacks 033E**. If `φ : R → S` is faithfully flat and `S` is Noetherian, then `R` is
-Noetherian. -/
-@[stacks 033E, ega "0 6.5.2" "special case", ega "IV 2.2.14" "affine source and target"]
-theorem descent_noetherian {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
+/-- If `φ : R → S` is faithfully flat and `S` is Noetherian, then `R` is Noetherian. See also
+[EGA, 0 6.5.2], [EGA, IV 2.2.14]. -/
+@[stacks 033E]
+theorem RingHom.FaithfullyFlat.isNoetherianRing {R S : Type*} [CommRing R] [CommRing S]
+    (φ : R →+* S)
     (hφ : φ.FaithfullyFlat) (hS : IsNoetherianRing S) : IsNoetherianRing R := by
   algebraize [φ]
   exact Submodule.IsNoetherian.of_isNoetherian_tensorProduct_of_faithfullyFlat (A := S)
     (isNoetherian_of_linearEquiv (Algebra.TensorProduct.rid R S S).symm.toLinearEquiv)
 
-/-- **Stacks 033F**. If `φ : R → S` is a faithfully flat ring map and `S` is reduced,
-then `R` is reduced. -/
-@[stacks 033F, ega "IV 11.3.13" "(i), reduced case"]
+/-- If `φ : R → S` is a faithfully flat ring map and `S` is reduced, then `R` is reduced. See also
+[EGA, IV 11.3.13]. -/
+@[stacks 033F]
 theorem RingHom.FaithfullyFlat.isReduced {R S : Type*} [CommRing R] [CommRing S] {φ : R →+* S}
     (hφ : φ.FaithfullyFlat) [IsReduced S] : IsReduced R :=
-  ⟨fun _ hx => RingHom.FaithfullyFlat.injective hφ ((hx.map φ).eq_zero.trans (map_zero φ).symm)⟩
+  ⟨fun _ hx ↦ RingHom.FaithfullyFlat.injective hφ ((hx.map φ).eq_zero.trans (map_zero φ).symm)⟩
 
-/- Stacks 00QQ, both directions, are Mathlib's: `Algebra.FinitePresentation.baseChange` is the
-ascending direction (which needs no flatness) and
-`Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat` is the
-descending one. Both are stated at the algebra level; the source's ring map `R → S` is
-`algebraMap R S`, and `RingHom.finitePresentation_algebraMap` passes between the two spellings.
-At the ring-map level the same pair is `RingHom.finitePresentation_isStableUnderBaseChange` and
-`RingHom.FinitePresentation.codescendsAlong_faithfullyFlat`. -/
-add_to_stacks 00QQ "a base change of an algebra of finite presentation is of finite presentation"
+add_to_stacks 00QQ "base change"
   Algebra.FinitePresentation.baseChange
-add_to_stacks 00QQ "finite presentation descends along a faithfully flat base change"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_sga "1 VIII 3.6" "affine case"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_sga "3 VIB 10.8" "special case"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_sga "3 XIX 2.1" "special case"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_sga "6 VIII 1.6" "special case"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_ega "IV 2.7.1" "special case"
-  Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
-add_to_ega "IV 2.7.1.1" "partial"
+add_to_stacks 00QQ "descent"
   Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat
 
 namespace Module
@@ -350,8 +214,8 @@ private theorem exists_le_and_fg_of_imp {R F : Type*} [CommRing R] [AddCommGroup
     ∃ K : Submodule R F, K ≤ L ∧ P K ∧ (Q → K.FG) := by
   by_cases hQ : Q
   · obtain ⟨K, hfg, hle, hP⟩ := h hQ
-    exact ⟨K, hle, hP, fun _ => hfg⟩
-  · exact ⟨L, le_rfl, hL, fun h => absurd h hQ⟩
+    exact ⟨K, hle, hP, fun _ ↦ hfg⟩
+  · exact ⟨L, le_rfl, hL, fun h ↦ absurd h hQ⟩
 
 section Localization
 
@@ -365,10 +229,10 @@ include S in
 /-- A finite `Rₛ`-module which is a localization of `M` at `S` is generated over `Rₛ` by the
 images of finitely many elements of `M`. -/
 private theorem exists_fin_span_range_comp [Module.Finite Rₛ Mₛ] :
-    ∃ (n : ℕ) (t : Fin n → M), Submodule.span Rₛ (Set.range fun i => f (t i)) = ⊤ := by
+    ∃ (n : ℕ) (t : Fin n → M), Submodule.span Rₛ (Set.range fun i ↦ f (t i)) = ⊤ := by
   obtain ⟨n, y, hy⟩ := Module.Finite.exists_fin (R := Rₛ) (M := Mₛ)
-  choose p hp using fun i => IsLocalizedModule.surj S f (y i)
-  refine ⟨n, fun i => (p i).1, top_unique (hy ▸ Submodule.span_le.2 ?_)⟩
+  choose p hp using fun i ↦ IsLocalizedModule.surj S f (y i)
+  refine ⟨n, fun i ↦ (p i).1, top_unique (hy ▸ Submodule.span_le.2 ?_)⟩
   rintro _ ⟨i, rfl⟩
   refine (Submodule.smul_mem_iff_of_isUnit _ (IsLocalization.map_units Rₛ (p i).2)).1 ?_
   rw [algebraMap_smul, ← Submonoid.smul_def, hp i]
@@ -403,19 +267,19 @@ private theorem exists_fg_saturated_le_ker (ι : F →ₗ[R] Fₛ) [IsLocalizedM
     ∃ K : Submodule R F, K.FG ∧ K ≤ LinearMap.ker ψ ∧
       ∀ z ∈ LinearMap.ker ψ, ∃ c : S, (c : R) • z ∈ K := by
   obtain ⟨m, k, hk⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hfg
-  have hkmem : ∀ j, Ψ (k j) = 0 := fun j =>
+  have hkmem : ∀ j, Ψ (k j) = 0 := fun j ↦
     LinearMap.mem_ker.1 (hk.le (Submodule.subset_span ⟨j, rfl⟩))
-  have hlift : ∀ j, ∃ (z : F) (c : S), (c : R) • k j = ι z := fun j =>
+  have hlift : ∀ j, ∃ (z : F) (c : S), (c : R) • k j = ι z := fun j ↦
     let ⟨⟨z, c⟩, hc⟩ := IsLocalizedModule.surj S ι (k j); ⟨z, c, hc⟩
   choose z c hc using hlift
-  have hz : ∀ j, ∃ d : S, (d : R) • ψ (z j) = 0 := fun j => by
+  have hz : ∀ j, ∃ d : S, (d : R) • ψ (z j) = 0 := fun j ↦ by
     obtain ⟨d, hd⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := f)
       (show f (ψ (z j)) = f 0 by
         rw [map_zero, ← hcomp, ← hc j, Ψ.map_smul_of_tower, hkmem j, smul_zero])
     exact ⟨d, by simpa [Submonoid.smul_def] using hd⟩
   choose d hd using hz
-  obtain ⟨w, hw⟩ : ∃ w : Fin m → F, ∀ j, w j = (d j : R) • z j := ⟨_, fun _ => rfl⟩
-  have hwker : ∀ j, w j ∈ LinearMap.ker ψ := fun j => by
+  obtain ⟨w, hw⟩ : ∃ w : Fin m → F, ∀ j, w j = (d j : R) • z j := ⟨_, fun _ ↦ rfl⟩
+  have hwker : ∀ j, w j ∈ LinearMap.ker ψ := fun j ↦ by
     rw [LinearMap.mem_ker, hw j, map_smul, hd j]
   have hspan : Submodule.span Rₛ (ι '' Set.range w) = LinearMap.ker Ψ := by
     rw [← Set.range_comp]
@@ -428,14 +292,13 @@ private theorem exists_fg_saturated_le_ker (ι : F →ₗ[R] Fₛ) [IsLocalizedM
       rw [algebraMap_smul, Submonoid.coe_mul, mul_smul, hc j, ← map_smul, ← hw j]
       exact Submodule.subset_span ⟨j, rfl⟩
   refine ⟨Submodule.span R (Set.range w), Submodule.fg_span (Set.finite_range w),
-    Submodule.span_le.2 (Set.range_subset_iff.2 hwker), fun x hx =>
+    Submodule.span_le.2 (Set.range_subset_iff.2 hwker), fun x hx ↦
       exists_smul_mem_span S Rₛ ι _ ?_⟩
   rw [hspan, LinearMap.mem_ker, hcomp, LinearMap.mem_ker.1 hx, map_zero]
 
-/-- Let `f : M → Mₛ` be a localization of `M` at `S`, let `ψ : F → M` be
-`R`-linear with `S⁻¹F → Mₛ` surjective (spelled: every `y : Mₛ` has `s • y = f (ψ x)`) and let
-`K ≤ Ker ψ` be a submodule in which `Ker ψ` is `S`-saturated. Then `Mₛ`, viewed through
-`F ⧸ K → M → Mₛ`, is a localization of `F ⧸ K` at `S`. -/
+/-- Let `f : M → S⁻¹M` be the localization, let `ψ : F → M` be a map with `S⁻¹F → S⁻¹M` surjective
+and let `K ≤ Ker ψ` be such that every element of `Ker ψ` has a multiple by an element of `S` in
+`K`. Then `F ⧸ K → M → S⁻¹M` is the localization of `F ⧸ K`. -/
 private theorem isLocalizedModule_comp_liftQ (ψ : F →ₗ[R] M)
     (K : Submodule R F) (hK : K ≤ LinearMap.ker ψ)
     (hsurj : ∀ y : Mₛ, ∃ (x : F) (s : S), s • y = f (ψ x))
@@ -458,18 +321,10 @@ private theorem isLocalizedModule_comp_liftQ (ψ : F →ₗ[R] M)
     rwa [Submonoid.smul_def, Submonoid.smul_def, Submonoid.coe_mul, ← sub_eq_zero, ← smul_sub,
       ← map_sub, ← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero, mul_smul]
 
-/-- **Stacks 05N6.** Let `R` be a ring, `S ⊆ R` a multiplicative subset, `M` an `R`-module and
-`f : M → Mₛ` a localization of `M` at `S`, over a localization `Rₛ` of `R` at `S`.
-
-1. If `Mₛ = S⁻¹M` is a finite `Rₛ`-module, then there is a finite `R`-module `M'` and an
-   `R`-linear map `φ : M' → M` inducing an isomorphism `S⁻¹M' ≅ S⁻¹M`, spelled
-   `IsLocalizedModule S (f ∘ₗ φ)`.
-2. If `Mₛ` is moreover a finitely presented `Rₛ`-module, then `M'` is of finite presentation
-   over `R`. -/
-@[stacks 05N6 "Localizations are abstract (`IsLocalization S Rₛ`, `IsLocalizedModule S f`); the
-induced isomorphism `S⁻¹M' → S⁻¹M` is pinned as `IsLocalizedModule S (f ∘ₗ φ)`; `M'` is produced
-in the universe of `R`. Items (1) and (2) are the two conjuncts, (2) as an implication about the
-same `M'`."]
+/-- Let `S` be a submonoid of `R` and let `M` be an `R`-module with `S⁻¹M` finite over `S⁻¹R`. There
+is a finite `R`-module `M'` with a map `φ : M' → M` that induces an isomorphism `S⁻¹M' ≅ S⁻¹M`. If
+`S⁻¹M` is of finite presentation, then `M'` can be taken of finite presentation. -/
+@[stacks 05N6]
 theorem exists_finite_isLocalizedModule_comp {R : Type u} [CommRing R] (S : Submonoid R)
     (Rₛ : Type v) [CommRing Rₛ] [Algebra R Rₛ] [IsLocalization S Rₛ]
     {M : Type w} [AddCommGroup M] [Module R M]
@@ -481,44 +336,35 @@ theorem exists_finite_isLocalizedModule_comp {R : Type u} [CommRing R] (S : Subm
   obtain ⟨n, t, ht⟩ := exists_fin_span_range_comp S Rₛ f
   let ψ := Fintype.linearCombination R t
   have hψ : ∀ x, ψ x = ∑ i, x i • t i := Fintype.linearCombination_apply R t
-  let Ψ := Fintype.linearCombination Rₛ fun i => f (t i)
+  let Ψ := Fintype.linearCombination Rₛ fun i ↦ f (t i)
   have hΨ : ∀ a, Ψ a = ∑ i, a i • f (t i) := Fintype.linearCombination_apply Rₛ _
   have hΨsurj : Function.Surjective Ψ :=
     (span_range_eq_top_iff_surjective_fintypeLinearCombination Rₛ _).mp ht
   let ι : (Fin n → R) →ₗ[R] (Fin n → Rₛ) :=
-    LinearMap.pi fun i => (Algebra.linearMap R Rₛ) ∘ₗ LinearMap.proj i
-  have hcomp : ∀ x : Fin n → R, Ψ (ι x) = f (ψ x) := fun x => by
+    LinearMap.pi fun i ↦ (Algebra.linearMap R Rₛ) ∘ₗ LinearMap.proj i
+  have hcomp : ∀ x : Fin n → R, Ψ (ι x) = f (ψ x) := fun x ↦ by
     rw [hΨ, hψ, map_sum]
-    exact Finset.sum_congr rfl fun i _ => by
+    exact Finset.sum_congr rfl fun i _ ↦ by
       rw [show ι x i = algebraMap R Rₛ (x i) from rfl, algebraMap_smul, map_smul]
-  have hsurj : ∀ y : Mₛ, ∃ (x : Fin n → R) (s : S), s • y = f (ψ x) := fun y => by
+  have hsurj : ∀ y : Mₛ, ∃ (x : Fin n → R) (s : S), s • y = f (ψ x) := fun y ↦ by
     obtain ⟨a, rfl⟩ := hΨsurj y
     obtain ⟨⟨x, s⟩, hs⟩ := IsLocalizedModule.surj S ι a
     exact ⟨x, s, by
       rw [← hcomp x, ← hs]
       exact (Ψ.map_smul_of_tower (s : R) a).symm⟩
   obtain ⟨K, hKle, hKsat, hKfg⟩ := exists_le_and_fg_of_imp (LinearMap.ker ψ)
-    (fun K => ∀ z ∈ LinearMap.ker ψ, ∃ c : S, (c : R) • z ∈ K) (Module.FinitePresentation Rₛ Mₛ)
-    (fun z hz => ⟨1, by simpa using hz⟩) fun _ =>
+    (fun K ↦ ∀ z ∈ LinearMap.ker ψ, ∃ c : S, (c : R) • z ∈ K) (Module.FinitePresentation Rₛ Mₛ)
+    (fun z hz ↦ ⟨1, by simpa using hz⟩) fun _ ↦
       exists_fg_saturated_le_ker S Rₛ f ι ψ Ψ hcomp (Module.FinitePresentation.fg_ker Ψ hΨsurj)
   exact ⟨(Fin n → R) ⧸ K, inferInstance, inferInstance, K.liftQ ψ hKle, inferInstance,
-    isLocalizedModule_comp_liftQ S f ψ K hKle hsurj hKsat, fun hfp =>
+    isLocalizedModule_comp_liftQ S f ψ K hKle hsurj hKsat, fun hfp ↦
       Module.finitePresentation_of_free_of_surjective K.mkQ K.mkQ_surjective
         (by simpa using hKfg hfp)⟩
 
-/-- **Stacks 05GJ.** Let `R` be a ring, `p ⊆ R` a prime ideal, `M` an `R`-module and
-`f : M → Mₚ` a localization of `M` at `p.primeCompl`, over a localization `Rₚ` of `R` at `p`.
-
-1. If `Mₚ` is a finite `Rₚ`-module, then there is a finite `R`-module `M'` and an `R`-linear map
-   `φ : M' → M` inducing an isomorphism `M'ₚ ≅ Mₚ`, spelled
-   `IsLocalizedModule p.primeCompl (f ∘ₗ φ)`.
-2. If `Mₚ` is moreover a finitely presented `Rₚ`-module, then `M'` is of finite presentation
-   over `R`. -/
-@[stacks 05GJ "The case `S = p.primeCompl` of 05N6
-(`Module.exists_finite_isLocalizedModule_comp`), stated in the same shape: localizations are
-abstract, the induced isomorphism `M'ₚ → Mₚ` is pinned as
-`IsLocalizedModule p.primeCompl (f ∘ₗ φ)`, `M'` is produced in the universe of `R`, and items (1)
-and (2) are the two conjuncts, (2) as an implication about the same `M'`."]
+/-- Let `p` be a prime of `R` and let `M` be an `R`-module with `M_p` finite over `R_p`. There is a
+finite `R`-module `M'` with a map `φ : M' → M` that induces an isomorphism `M'_p ≅ M_p`. If `M_p` is
+of finite presentation, then `M'` can be taken of finite presentation. -/
+@[stacks 05GJ]
 theorem exists_finite_isLocalizedModule_comp_atPrime {R : Type u} [CommRing R]
     (p : Ideal R) [p.IsPrime]
     (Rₚ : Type v) [CommRing Rₚ] [Algebra R Rₚ] [IsLocalization.AtPrime Rₚ p]
@@ -558,9 +404,9 @@ private theorem exists_smul_eq_one_tmul (hsurj : Function.Surjective (algebraMap
     rw [algebraMap_smul, ← map_smul, hms]
     simp⟩
 
-/-- For a surjection `Rₛ → R'` from a localization `Rₛ = S⁻¹R`, an `R`-linear map `g : M → M'`
-into an `R'`-module exhibits `M'` as the base change of `M` to `R'` as soon as its range spans
-`M'` over `R'` and its kernel dies in `R' ⊗[R] M`. -/
+/-- For a surjection `Rₛ → R'` from a localization `Rₛ = S⁻¹R`, an `R`-linear map `g : M → M'` into
+an `R'`-module exhibits `M'` as the base change of `M` to `R'` if its range spans `M'` over `R'` and
+its kernel dies in `R' ⊗[R] M`. -/
 private theorem isBaseChange_of_ker_le (hsurj : Function.Surjective (algebraMap Rₛ R'))
     {M' : Type t} [AddCommGroup M'] [Module R M'] [Module R' M'] [IsScalarTower R R' M']
     (g : M →ₗ[R] M') (hspan : Submodule.span R' (LinearMap.range g : Set M') = ⊤)
@@ -577,7 +423,7 @@ private theorem isBaseChange_of_ker_le (hsurj : Function.Surjective (algebraMap 
     refine ((isUnit_algebraMap S Rₛ (R' := R') s).smul_eq_zero).mp ?_
     rw [hsm]
     exact LinearMap.mem_ker.mp (hker (LinearMap.mem_ker.mpr h.symm))
-  exact IsBaseChange.of_equiv (LinearEquiv.ofBijective _ hbij) fun x => by simp
+  exact IsBaseChange.of_equiv (LinearEquiv.ofBijective _ hbij) fun x ↦ by simp
 
 variable {F : Type*} [AddCommGroup F] [Module R F]
   {F' : Type*} [AddCommGroup F'] [Module R F'] [Module R' F'] [IsScalarTower R R' F']
@@ -605,7 +451,7 @@ private theorem isBaseChange_liftQ (hsurj : Function.Surjective (algebraMap Rₛ
   refine isBaseChange_of_ker_le S Rₛ hsurj _ (by rwa [Submodule.range_liftQ]) ?_
   obtain ⟨ν, hν⟩ : ∃ ν : F' →ₗ[R'] R' ⊗[R] (F ⧸ K),
       ∀ c : F, ν (ι c) = (1 : R') ⊗ₜ[R] (K.mkQ c) :=
-    ⟨hι.lift ((TensorProduct.mk R R' (F ⧸ K) 1) ∘ₗ K.mkQ), fun c => hι.lift_eq _ c⟩
+    ⟨hι.lift ((TensorProduct.mk R R' (F ⧸ K) 1) ∘ₗ K.mkQ), fun c ↦ hι.lift_eq _ c⟩
   have hker : Submodule.span R' (ι '' K) ≤ LinearMap.ker ν := by
     rw [Submodule.span_le]
     rintro _ ⟨k, hk, rfl⟩
@@ -630,9 +476,9 @@ private theorem exists_fg_le_ker (hsurj : Function.Surjective (algebraMap Rₛ R
     exact ⟨ι c, hφ' c⟩
   obtain ⟨m, k, hk⟩ := Submodule.fg_iff_exists_fin_generating_family.mp
     (Module.FinitePresentation.fg_ker φ' hφ'surj)
-  have hkker : ∀ j, φ' (k j) = 0 := fun j =>
+  have hkker : ∀ j, φ' (k j) = 0 := fun j ↦
     LinearMap.mem_ker.mp (hk.le (Submodule.subset_span ⟨j, rfl⟩))
-  choose s c hsc using fun j : Fin m => exists_smul_mem_range S Rₛ hsurj hι (k j)
+  choose s c hsc using fun j : Fin m ↦ exists_smul_mem_range S Rₛ hsurj hι (k j)
   refine ⟨Submodule.span R (Set.range c), Submodule.fg_span (Set.finite_range c), ?_, ?_⟩
   · rw [Submodule.span_le]
     rintro _ ⟨j, rfl⟩
@@ -646,19 +492,14 @@ private theorem exists_fg_le_ker (hsurj : Function.Surjective (algebraMap Rₛ R
         rw [← hsc j, ← hu, smul_smul, u.inv_mul, one_smul]]
       exact Submodule.smul_mem _ _ (Submodule.subset_span
         ⟨c j, Submodule.subset_span ⟨j, rfl⟩, rfl⟩)
-    exact fun z hz => hle (hk.ge (LinearMap.mem_ker.mpr (by rw [hφ', hz])))
+    exact fun z hz ↦ hle (hk.ge (LinearMap.mem_ker.mpr (by rw [hφ', hz])))
 
 end BaseChange
 
-/-- **Stacks 05N5.** Let `R` be a ring, `S ⊆ R` a multiplicative subset, `Rₛ = S⁻¹R` and let
-`R'` be a quotient of `Rₛ` (for instance `R' = S⁻¹(R/I) = Rₛ/I·Rₛ` for an ideal `I ⊆ R`). For
-every finite `R'`-module `M'` there is a finite `R`-module `M` and an `R`-linear map
-`g : M → M'` exhibiting `M'` as the base change `R' ⊗_R M`, i.e. as `S⁻¹(M/IM)`; and if `M'` is
-finitely presented over `R'`, then `M` may be taken finitely presented over `R`. -/
-@[stacks 05N5 "Stated for an arbitrary surjection `Rₛ → R'` from a localization `Rₛ = S⁻¹R`
-in place of `R' = S⁻¹(R/I)`, of which it is the case `R' = Rₛ ⧸ I·Rₛ`; `S⁻¹(M/IM)` is the base
-change `R' ⊗_R M`, pinned by `IsBaseChange R' g` for the source's map `g : M → M'`. Items (1)
-and (2) are the two conjuncts."]
+/-- Let `S` be a submonoid of `R` and let `R'` be a quotient of `S⁻¹R`. A finite `R'`-module is the
+base change of a finite `R`-module. If it is of finite presentation, then the `R`-module can be
+taken of finite presentation. -/
+@[stacks 05N5]
 theorem exists_finite_isBaseChange_of_surjective_algebraMap {R : Type u} [CommRing R]
     (S : Submonoid R) (Rₛ : Type v) [CommRing Rₛ] [Algebra R Rₛ] [IsLocalization S Rₛ]
     {R' : Type w} [CommRing R'] [Algebra R R'] [Algebra Rₛ R'] [IsScalarTower R Rₛ R']
@@ -675,14 +516,12 @@ theorem exists_finite_isBaseChange_of_surjective_algebraMap {R : Type u} [CommRi
     ⟨Fintype.linearCombination R x, by
       rw [Fintype.range_linearCombination, Submodule.span_span_of_tower, hx]⟩
   obtain ⟨K, hKle, hKK, hKfg⟩ := exists_le_and_fg_of_imp (LinearMap.ker φ)
-    (fun K => ∀ c, φ c = 0 → ι c ∈ Submodule.span R' (ι '' K)) (Module.FinitePresentation R' M')
-    (fun z hz => Submodule.subset_span ⟨z, hz, rfl⟩) fun _ => exists_fg_le_ker S Rₛ hsurj hι φ hspan
+    (fun K ↦ ∀ c, φ c = 0 → ι c ∈ Submodule.span R' (ι '' K)) (Module.FinitePresentation R' M')
+    (fun z hz ↦ Submodule.subset_span ⟨z, hz, rfl⟩) fun _ ↦ exists_fg_le_ker S Rₛ hsurj hι φ hspan
   exact ⟨(Fin n → R) ⧸ K, inferInstance, inferInstance, K.liftQ φ hKle,
     Module.Finite.of_surjective K.mkQ K.mkQ_surjective,
     isBaseChange_liftQ S Rₛ hsurj hι φ hspan K hKle hKK,
-    fun h => Module.finitePresentation_of_surjective K.mkQ K.mkQ_surjective
+    fun h ↦ Module.finitePresentation_of_surjective K.mkQ K.mkQ_surjective
       (by simpa using hKfg h)⟩
 
 end Module
-
-end

@@ -2,131 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorAlgebraBundle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorAlgebra.ToTensorPower
-public import Preliminaries.CommutativeAlgebra.TensorAlgebra.SemilinearMap
 public import Preliminaries.CommutativeAlgebra.TensorAlgebra.ToTensorPowerRange
 public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras
-public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
-public import Preliminaries.ModulesOnSites.Sheaf.TensorExteriorSymmetricAlgebras
+public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
 
 /-!
-# Towards an inhabitant of the tensor-exterior-symmetric bundle
+# Tensor powers and symmetric powers of presheaves of modules
 
-`SheafOfModules.TensorExteriorSymmetricAlgebras J F` (in
-`Preliminaries.ModulesOnSites.Sheaf.TensorExteriorSymmetricAlgebras`) bundles the three
-graded algebras Stacks Section 17.21 attaches to a sheaf of modules `F`. Its tensor and exterior
-halves are built, as sheafifications of sectionwise algebras, in
-`Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras`. This file supplies three more
-of the inputs an inhabitant of that bundle needs:
-
-1. **the symmetric sectionwise algebra** — the family `U ↦ Symⁿ_{O(U)}(F(U))` of
-   `PresheafOfModules.symPow` made into a `DCAG.GradedAlgebra`, with its degree-one generator
-   and the commutation of that generator, sheafified to
-   `SheafOfModules.sectionwiseSymmetricAlgebra`; this is the symmetric analogue of the tensor and
-   exterior algebras of `SectionwiseAlgebras`;
-2. **the binary decomposition of the tensor algebra** — `TensorAlgebra.mulGradedPieceEquiv`, that
-   multiplication `Tⁱ ⊗_R Tʲ → Tⁱ⁺ʲ` inside `TensorAlgebra R M` is an isomorphism, and
-   `PresheafOfModules.tensorPowTensorIso`, the same sectionwise over a site. The latter is the
-   `e2` hypothesis of `SheafOfModules.tensorPowerSheafifyIso`;
-3. **the two low-degree identifications** — `TensorAlgebra.gradedPieceZeroEquiv` and
-   `gradedPieceOneEquiv`, and the sectionwise `PresheafOfModules.tensorPowZeroIso` and
-   `tensorPowOneIso`. The second of these gives the `e1` hypothesis of
-   `tensorPowerSheafifyIso` outright.
-
-It does **not** construct an inhabitant of the bundle; see the implementation notes for exactly
-what is still missing.
+Let `F` be a presheaf of modules over a presheaf of commutative rings.
 
 ## Main definitions
 
-* `TensorAlgebra.toTensorPower` and `TensorAlgebra.gradedPieceEquiv`: **the degree-`n` piece of
-  the tensor algebra is the `n`-th tensor power `⨂[R]^n M`.**
-* `TensorAlgebra.mulGradedPieceEquiv` and `mulGradedPieceEquivOfEq`: **multiplication identifies
-  `Tⁱ ⊗_R Tʲ` with `Tⁱ⁺ʲ`.**
-* `TensorAlgebra.gradedPieceZeroEquiv` and `gradedPieceOneEquiv`: the degree-zero and degree-one
-  pieces are the base ring and the module.
-* `PresheafOfModules.tensorPowTensorIso`, `tensorPowZeroIso` and `tensorPowOneIso`: the three
-  previous identifications, sectionwise over a site, as isomorphisms of presheaves of modules.
-* `SheafOfModules.sheafifyTensorPowOneIso` and `SheafOfModules.tensorPowRecursionIso`: the `e1`
-  and `e2` hypotheses of `SheafOfModules.tensorPowerSheafifyIso`, discharged for the family of
-  sectionwise tensor powers.
-* `PresheafOfModules.symPowGradedAlgebra`: **the sectionwise symmetric algebra of a presheaf of
-  modules**, as an `ℕ`-graded algebra of presheaves of modules, with `symPowGen` its degree-one
-  generator, `symPowMul` its multiplication and `symPowOne` its unit.
-* `SheafOfModules.sectionwiseSymmetricAlgebra`: **the symmetric algebra of a sheaf of modules**,
-  as a sheaf of graded algebras, with `sectionwiseSymmetricAlgebraGen` its degree-one generator.
-* `SymPow.one_mem_symmetricPower`, `ι_mem_symmetricPower`, `mul_mem_symmetricPower`: the grading
-  data of the symmetric algebra in the elementary form a sectionwise graded algebra needs.
-
-## Main results
-
-* `TensorAlgebra.mulGradedPieceEquiv_tmul` and `mulGradedPieceEquivOfEq_tmul`: the isomorphism
-  `Tⁱ ⊗ Tʲ ≅ Tⁱ⁺ʲ` is multiplication, read on pure tensors. This is what pins it down.
-* `SheafOfModules.sectionwiseSymmetricAlgebra_piece_eq_zero_of_neg`: the symmetric algebra is
-  concentrated in nonnegative degrees. This is the `symmetricPiece_eq_zero_of_neg` field of
-  `SheafOfModules.TensorExteriorSymmetricAlgebras`, discharged for this algebra.
-
-## Implementation notes
-
-**What is here and what is not.** This file does **not** construct an inhabitant of
-`SheafOfModules.TensorExteriorSymmetricAlgebras`. Two things are still missing for that.
-
-The first is the *presheaf-level universal property* that
-`DCAG.GradedAlgebra.isUniversal_sheafify` consumes: for a sheaf of graded algebras `B` and a
-degree-one generator `κ` of it, a unique `DCAG.GradedAlgebra.UnitalHom A (B.restrictScalars α)`
-carrying the sectionwise generator to `κ` on unit images. Its algebraic content is
-`TensorAlgebra.lift`, `ExteriorAlgebra.lift` and `SymmetricAlgebra.liftComm` into
-`DCAG.GradedAlgebra.Total`, the ungraded realization of `B.restrictScalars α`, followed by the
-projection `DCAG.GradedAlgebra.proj` onto a homogeneous component; uniqueness is
-`Submodule.pow_induction_on_left'` on the degree-`n` piece. Nothing below is specialized in
-anticipation of it.
-
-The second is the degree-zero comparison
-`(moduleSheafification J a).obj (PresheafOfModules.unit (O ⋙ forget₂ CommRingCat RingCat)) ≅
-SheafOfModules.unit (toRingCat J Osharp)`, the `e0` hypothesis of
-`SheafOfModules.tensorPowerSheafifyIso`. `PresheafOfModules.tensorPowZeroIso` below reduces it to
-that statement about the *unit* presheaf, which is a statement about sheafification alone: the
-sheafification of a presheaf of modules along a locally bijective morphism of presheaves of rings
-carries the free presheaf of rank one to the free sheaf of rank one. The route is
-`SheafOfModules.toSheaf`, which reflects isomorphisms, together with
-`(presheafToSheaf J AddCommGrpCat).IsLocalization J.W` and
-`GrothendieckTopology.W_iff_isLocallyBijective`.
-
-**Why the degree of the symmetric commutation law is a variable.** `symPowMul_self_comm` is
-stated for an arbitrary degree `i` rather than for the numeral `1`, even though `i = 1` is the
-only case used. With the numeral in place the elaborator reconciles the two sides of the equation
-by `isDefEq`, which unfolds the `Submodule` power `SymPow.symmetricPower (1 + 1)` and, through
-it, the reducible quotient `SymmetricAlgebra` — Mathlib defines `SymmetricAlgebra R M` as an
-`abbrev` for a `RingCon` quotient of `TensorAlgebra R M` — and does not terminate inside the
-heartbeat limit. With `i` a variable the `Submodule` power cannot reduce and the statement
-elaborates at once; instantiating `i := 1` at the point of use substitutes into an already
-elaborated statement and costs nothing. No heartbeat limit is raised anywhere below.
-
-**The retyping declarations.** As in
-`Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras`, every piece of data of the
-symmetric sectionwise algebra is introduced through an auxiliary declaration whose type is
-already spelled at `(symPow n F).obj X` rather than at
-`SymPow.symmetricPower n (O(X)) (F(X))`: `symPowMulApp`, `symPowOneSection`, `symPowGenApp`,
-`symPow_ext` and `symPowMulApp_coe`. The two types are definitionally equal, and the comparison
-is cheap in a position where the expected type is given and ruinous where it is not, for the
-reason just described. The tensor-algebra half of this file needs no such interposition.
-
-**Universes.** In the symmetric half the ring universe `w` and the module universe are not
-independent: `SymmetricAlgebra R M` for `R : Type w` and `M : Type a` lives in
-`Type (max w a)`, so everything is stated for modules in `max w a`, exactly as
-`PresheafOfModules.symPow` is. The same holds for the tensor-power half. The degree-zero
-identification `tensorPowZeroIso` is stated with the module universe equal to `w`, which is
-forced and not chosen: `PresheafOfModules.unit` of a presheaf of rings in universe `w` is a
-presheaf of modules in universe `w`. In the purely algebraic half the universes of `R` and `M`
-are independent.
-
-**No `@[stacks]` tag.** Tag 0FQW is the definition of a sheaf of graded algebras, carried by
-`SheafOfModules.GradedAlgebra`; Tag 01CG is the symmetric-power sheafification statement, which
-is not proved here. Everything below is infrastructure for Section 17.21 rather than the content
-of a tag.
+* `TensorAlgebra.gradedPieceEquiv`: the part of degree `n` of the tensor algebra is the `n`-th
+  tensor power.
+* `PresheafOfModules.tensorPowTensorIso`: the product of the `i`-th and the `j`-th tensor power of
+  `F` is the `(i + j)`-th.
+* `SheafOfModules.sectionwiseSymmetricAlgebra`: the graded algebra of the symmetric powers of the
+  sections of `F`.
 
 ## References
 
@@ -232,8 +129,7 @@ theorem toTensorAlgebra_toTensorPower (n : ℕ) {x : TensorAlgebra R M}
     TensorPower.toTensorAlgebra (toTensorPower n x) = x := by
   rw [← ofDirectSum_of (toTensorPower n x), ← toDirectSum_eq_of n hx, ofDirectSum_toDirectSum]
 
-/-- **The degree-`n` piece of the tensor algebra is the `n`-th tensor power.** The identification
-is `TensorAlgebra.toDirectSum` in one direction and `TensorPower.toTensorAlgebra` in the other. -/
+/-- The degree-`n` piece of the tensor algebra is the `n`-th tensor power. -/
 noncomputable def gradedPieceEquiv (n : ℕ) : gradedPiece R n M ≃ₗ[R] ⨂[R]^n M where
   toFun x := toTensorPower n (x : TensorAlgebra R M)
   map_add' _ _ := map_add (toTensorPower n) _ _
@@ -261,10 +157,10 @@ theorem gradedPieceEquiv_mul (i j : ℕ) (x : gradedPiece R i M) (y : gradedPiec
         mul_mem_gradedPiece x.2 y.2⟩ =
       TensorPower.mulEquiv (gradedPieceEquiv i x ⊗ₜ[R] gradedPieceEquiv j y) := by
   refine toTensorPower_of (i + j) _ ?_
-  rw [map_mul, toDirectSum_eq_of i x.2, toDirectSum_eq_of j y.2, DirectSum.of_mul_of]
-  rfl
+  rw [map_mul, toDirectSum_eq_of i x.2, toDirectSum_eq_of j y.2]
+  exact (DirectSum.of_mul_of ..)
 
-/-- **Multiplication in the tensor algebra identifies `Tⁱ ⊗ Tʲ` with `Tⁱ⁺ʲ`.** -/
+/-- Multiplication in the tensor algebra identifies `Tⁱ ⊗ Tʲ` with `Tⁱ⁺ʲ`. -/
 noncomputable def mulGradedPieceEquiv (i j : ℕ) :
     gradedPiece R i M ⊗[R] gradedPiece R j M ≃ₗ[R] gradedPiece R (i + j) M :=
   (TensorProduct.congr (gradedPieceEquiv i) (gradedPieceEquiv j)).trans
@@ -283,8 +179,8 @@ theorem mulGradedPieceEquiv_tmul (i j : ℕ) (x : gradedPiece R i M) (y : graded
       TensorAlgebra R M) = _
   rw [h, LinearEquiv.symm_apply_apply]
 
-/-- **The degree-zero piece of the tensor algebra is the base ring**, by injectivity of the
-structure map. -/
+/-- The degree-zero piece of the tensor algebra is the base ring, by injectivity of the structure
+map. -/
 noncomputable def gradedPieceZeroEquiv : R ≃ₗ[R] gradedPiece R 0 M :=
   (LinearEquiv.ofInjective (Algebra.linearMap R (TensorAlgebra R M))
       (algebraMap_leftInverse M).injective).trans
@@ -297,7 +193,7 @@ noncomputable def gradedPieceZeroEquiv : R ≃ₗ[R] gradedPiece R 0 M :=
 theorem gradedPieceZeroEquiv_apply (r : R) :
     (gradedPieceZeroEquiv (M := M) r : TensorAlgebra R M) = algebraMap R _ r := rfl
 
-/-- **The degree-one piece of the tensor algebra is the module**, by injectivity of `ι`. -/
+/-- The degree-one piece of the tensor algebra is the module, by injectivity of `ι`. -/
 noncomputable def gradedPieceOneEquiv : M ≃ₗ[R] gradedPiece R 1 M :=
   (LinearEquiv.ofInjective (ι R : M →ₗ[R] TensorAlgebra R M) ι_leftInverse.injective).trans
     (LinearEquiv.ofEq _ _ (pow_one _).symm)
@@ -335,15 +231,14 @@ section TensorPowRecursion
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat))
 
-/-- `TensorAlgebra.mulGradedPieceEquivOfEq` with its type spelled at the sections of
-`PresheafOfModules.tensorPow` and of `PresheafOfModules.tensorObj`. -/
+/-- The equivalence `mulGradedPieceEquivOfEq` for the sections of `tensorPow` and `tensorObj`. -/
 noncomputable def tensorPowMulEquivApp (i j k : ℕ) (h : i + j = k) (X : Cᵒᵖ) :
     ((tensorObj (tensorPow i F) (tensorPow j F)).obj X ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X]
       (tensorPow k F).obj X) :=
   TensorAlgebra.mulGradedPieceEquivOfEq i j k h
 
-/-- **Multiplication identifies the objectwise tensor product of two sectionwise tensor powers
-with the sectionwise tensor power of the sum of the degrees.** -/
+/-- Multiplication identifies the objectwise tensor product of two sectionwise tensor powers with
+the sectionwise tensor power of the sum of the degrees. -/
 noncomputable def tensorPowTensorIso (i j k : ℕ) (h : i + j = k) :
     tensorObj (tensorPow i F) (tensorPow j F) ≅ tensorPow k F :=
   PresheafOfModules.isoMk (fun X => (tensorPowMulEquivApp F i j k h X).toModuleIso)
@@ -361,13 +256,12 @@ noncomputable def tensorPowTensorIso (i j k : ℕ) (h : i + j = k) :
           (tensorPowSections i F X x) (tensorPowSections j F X y))).symm
       exact (map_mul _ _ _).symm
 
-/-- `TensorAlgebra.gradedPieceOneEquiv` with its type spelled at the sections of
-`PresheafOfModules.tensorPow`. -/
+/-- The equivalence `gradedPieceOneEquiv` for the sections of `tensorPow`. -/
 noncomputable def tensorPowOneApp (X : Cᵒᵖ) :
     F.obj X ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X] (tensorPow 1 F).obj X :=
   TensorAlgebra.gradedPieceOneEquiv
 
-/-- **The first sectionwise tensor power is the presheaf itself.** -/
+/-- The first tensor power of `F` is `F`. -/
 noncomputable def tensorPowOneIso : F ≅ tensorPow 1 F :=
   PresheafOfModules.isoMk (fun X => (tensorPowOneApp F X).toModuleIso) fun {X Y} f => by
     refine ModuleCat.hom_ext (LinearMap.ext fun m => Subtype.ext ?_)
@@ -386,14 +280,13 @@ section TensorPowZero
 variable {C : Type u} [Category.{v} C] {O : Cᵒᵖ ⥤ CommRingCat.{w}}
   (F : PresheafOfModules.{w} (O ⋙ forget₂ _ RingCat))
 
-/-- `TensorAlgebra.gradedPieceZeroEquiv` with its type spelled at the sections of
-`PresheafOfModules.unit` and of `PresheafOfModules.tensorPow`. -/
+/-- The equivalence `gradedPieceZeroEquiv` for the sections of `unit` and `tensorPow`. -/
 noncomputable def tensorPowZeroApp (X : Cᵒᵖ) :
     (PresheafOfModules.unit (O ⋙ forget₂ _ RingCat)).obj X ≃ₗ[(O ⋙ forget₂ _ RingCat).obj X]
       (tensorPow 0 F).obj X :=
   TensorAlgebra.gradedPieceZeroEquiv
 
-/-- **The zeroth sectionwise tensor power is the free presheaf of modules of rank one.** -/
+/-- The zeroth sectionwise tensor power is the free presheaf of modules of rank one. -/
 noncomputable def tensorPowZeroIso :
     PresheafOfModules.unit (O ⋙ forget₂ _ RingCat) ≅ tensorPow 0 F :=
   PresheafOfModules.isoMk (fun X => (tensorPowZeroApp F X).toModuleIso) fun {X Y} f => by
@@ -437,7 +330,7 @@ end Grading
 
 end SymPow
 
-/-! ### The sectionwise symmetric algebra as a graded algebra of presheaves of modules -/
+/-! ### The symmetric algebra -/
 
 namespace PresheafOfModules
 
@@ -467,13 +360,12 @@ theorem symPowMulSections_coe (i j : ℕ) (X : Cᵒᵖ)
     (symPowMulSections F i j X x y :
       SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) = x * y := rfl
 
-/-- `PresheafOfModules.symPowMulSections` with its type spelled at the sections of `symPow`. -/
+/-- The multiplication of symmetric powers on the sections of `symPow`. -/
 noncomputable def symPowMulApp (i j : ℕ) (X : Cᵒᵖ) :
     (symPow i F).obj X →+ (symPow j F).obj X →+ (symPow (i + j) F).obj X :=
   symPowMulSections F i j X
 
-/-- Two local sections of a sectionwise symmetric power agree as soon as they do in the
-symmetric algebra. -/
+/-- Two sections of a symmetric power are equal if they are equal in the symmetric algebra. -/
 theorem symPow_ext {n : ℕ} {X : Cᵒᵖ} {x y : (symPow n F).obj X}
     (h : (symPowSections n F X x :
         SymmetricAlgebra ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)) =
@@ -508,7 +400,7 @@ noncomputable def symPowMul (i j : ℕ) :
     map_smul_right := fun _ _ _ _ => Subtype.ext (mul_smul_comm _ _ _)
     naturality := fun _ _ _ => Subtype.ext (map_mul _ _ _) }
 
-/-- The unit of the sectionwise symmetric algebra over an object of the site, retyped. -/
+/-- The unit of the symmetric algebra of the sections over an object. -/
 noncomputable def symPowOneSection (X : Cᵒᵖ) : (symPow 0 F).obj X :=
   (⟨1, SymPow.one_mem_symmetricPower⟩ :
     SymPow.symmetricPower 0 ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X))
@@ -528,7 +420,7 @@ theorem heq_symPow {m n : ℕ} (hmn : m = n) {X : Cᵒᵖ}
   subst hmn
   exact heq_of_eq (Subtype.ext h)
 
-/-- **The sectionwise symmetric algebra of a presheaf of modules**, as an `ℕ`-graded algebra of
+/-- The sectionwise symmetric algebra of a presheaf of modules, as an `ℕ`-graded algebra of
 presheaves of modules on the family of sectionwise symmetric powers. -/
 noncomputable def symPowGradedAlgebra : DCAG.GradedAlgebra (fun n : ℕ => symPow n F) :=
   { mul := symPowMul F
@@ -537,7 +429,7 @@ noncomputable def symPowGradedAlgebra : DCAG.GradedAlgebra (fun n : ℕ => symPo
     one_mul := fun i _ _ => heq_symPow F (Nat.zero_add i) (one_mul _)
     mul_one := fun i _ _ => heq_symPow F (Nat.add_zero i) (mul_one _) }
 
-/-- `SymmetricAlgebra.ι` with its codomain spelled at the sections of `symPow 1 F`, retyped. -/
+/-- The map from the sections of `F` to the first symmetric power. -/
 noncomputable def symPowGenApp (X : Cᵒᵖ) :
     F.obj X →ₗ[(O ⋙ forget₂ _ RingCat).obj X] (symPow 1 F).obj X :=
   (SymmetricAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X)).codRestrict
@@ -562,8 +454,7 @@ theorem symPowGen_coe (X : Cᵒᵖ) (m : F.obj X) :
 theorem symPowGradedAlgebra_mul_app (i j : ℕ) (X : Cᵒᵖ) :
     ((symPowGradedAlgebra F).mul i j).app X = symPowMulApp F i j X := rfl
 
-/-- **The multiplication of the sectionwise symmetric algebra is commutative in two equal
-degrees.** -/
+/-- The multiplication of the sectionwise symmetric algebra is commutative in two equal degrees. -/
 theorem symPowMul_self_comm (i : ℕ) (X : Cᵒᵖ) (x y : (symPow i F).obj X) :
     ((symPowGradedAlgebra F).mul i i).app X x y =
       ((symPowGradedAlgebra F).mul i i).app X y x := by
@@ -590,7 +481,7 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (F : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat RingCat))
 
-/-- **The symmetric algebra of a sheaf of modules, as a sheaf of graded algebras.** -/
+/-- The symmetric algebra of a sheaf of modules, as a sheaf of graded algebras. -/
 noncomputable def sectionwiseSymmetricAlgebra : GradedAlgebra.{w, w} (toRingCat J Osharp) :=
   (PresheafOfModules.symPowGradedAlgebra F).extend.sheafify (toRingCatMap J a)
 
@@ -601,7 +492,7 @@ noncomputable def sectionwiseSymmetricAlgebraGen :
   (PresheafOfModules.symPowGradedAlgebra F).extend.sheafifyGen (toRingCatMap J a)
     (PresheafOfModules.symPowGen F)
 
-/-- **The symmetric algebra is concentrated in nonnegative degrees.** -/
+/-- The symmetric algebra is concentrated in nonnegative degrees. -/
 theorem sectionwiseSymmetricAlgebra_piece_eq_zero_of_neg {n : ℤ} (hn : n < 0) (X : Cᵒᵖ)
     (x : ((sectionwiseSymmetricAlgebra J a F).piece n).val.obj X) : x = 0 :=
   (PresheafOfModules.symPowGradedAlgebra F).extend.sheafify_piece_eq_zero
@@ -621,21 +512,20 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (F : PresheafOfModules.{w} (O ⋙ forget₂ CommRingCat RingCat))
 
-/-- **The `e1` hypothesis of `SheafOfModules.tensorPowerSheafifyIso`** for the family of
-sectionwise tensor powers: the sheafification of the first tensor power is the sheafification
-of `F`. -/
+/-- The `e1` hypothesis of `SheafOfModules.tensorPowerSheafifyIso` for the family of sectionwise
+tensor powers: the sheafification of the first tensor power is the sheafification of `F`. -/
 noncomputable def sheafifyTensorPowOneIso :
     (PresheafOfModules.moduleSheafification J a).obj (PresheafOfModules.tensorPow 1 F) ≅
       (PresheafOfModules.moduleSheafification J a).obj F :=
   (PresheafOfModules.moduleSheafification J a).mapIso (PresheafOfModules.tensorPowOneIso F).symm
 
-/-- **The `e2` hypothesis of `SheafOfModules.tensorPowerSheafifyIso`** for the family of
-sectionwise tensor powers: the tensor-power recursion. -/
+/-- The `e2` hypothesis of `SheafOfModules.tensorPowerSheafifyIso` for the family of sectionwise
+tensor powers: the tensor-power recursion. -/
 noncomputable def tensorPowRecursionIso (n : ℕ) :
     PresheafOfModules.tensorPow (n + 2) F ≅
       PresheafOfModules.tensorObj (PresheafOfModules.tensorPow 1 F)
         (PresheafOfModules.tensorPow (n + 1) F) :=
-  PresheafOfModules.tensorPowIsoTensor F 1 (n + 1) (n + 2) (by omega)
+  PresheafOfModules.tensorPowIsoTensor F 1 (n + 1) (n + 2) (by lia)
 
 end TensorPowerHypotheses
 

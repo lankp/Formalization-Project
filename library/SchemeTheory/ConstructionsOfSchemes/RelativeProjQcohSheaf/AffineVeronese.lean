@@ -2,71 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/AffineVeronese.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.CoherentMulSections
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjUniversal
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjDegreeOpenRepresents
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineGeneration
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.TripleComparisonSectionRing
-public import Preliminaries.Categories.Monoidal.TensorPow
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackRatio.Basic
 
 /-!
-# A quadruple over an affine base, as a triple over the graded ring of sections
+# The graded map induced by a quadruple on the ring of global sections
 
-Let `S` be a scheme, `𝒜` a graded `𝒪_S`-algebra (Situation 01NN) and fix `d > 0`. Section 01NS
-attaches to a test scheme `T` the quadruples `(d, g : T → S, L, ψ)`, and [Stacks, Tag 01NU] says
-that for `S` affine the functor `F_d` of their strict equivalence classes is representable by the
-open `U_d ⊆ Proj(A)`, `A = Γ(S, 𝒜)`; its proof identifies `F_d` with the functor of *triples* of
-open CategoryTheory.MonoidalCategory (tensorPow)
-Section 01N4, for which `U_d` represents the analogous functor by [Stacks, Tag 01N9].
-
-To the twisting of a quadruple this file attaches a triple over the graded ring `A = Γ(S, 𝒜)`,
-presented with its internal `ℕ`-grading
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.grading`: its degreewise maps are
-those of `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.globalSectionHom`, read on the
-iterated tensor powers `L ^⊗ n` through the comparison
-`DCAG.AlgebraicGeometry.CoherentMulSections.powCompare` with the integral tensor powers of
-[Stacks, Tag 01CU]. For `S` affine and `𝒜` quasi-coherent, the degree-`d` values of this triple
-generate `L`, so every quadruple over an affine base has exactly one classifying morphism
-`T ⟶ U_d`.
+Let `𝒜` be a graded algebra on a scheme `S` and `T` a scheme over `S`.  Let `A` be the
+graded ring of global sections of `𝒜`.  The graded map `ψ` of a quadruple over `T` induces a graded
+map from `A^{(d)}` to the ring of sections of `L`.  If `S` is affine and the pieces of `𝒜` are
+quasi-coherent, its values in degree one generate `L`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.veroneseRaw`: the degree-`n` value of the
-  transposed map, read on the iterated tensor power `L ^⊗ n`.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.veroneseSections`: the datum `ψ` of a triple
-  of Section 01N4 attached to the twisting of a quadruple, on the graded ring `A = Γ(S, 𝒜)`.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.onePowIso`: the identification
-  `L^{⊗ 1} ≅ L` of [Stacks, Tag 01CU] over `AlgebraicGeometry.Scheme.Modules`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.veroneseSections`: the induced graded map.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.mulSections_veroneseRaw`: the family is
-  multiplicative across degrees for the product
-  `DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections` of sections of iterated tensor powers.
-* `RelativeProjQcohSheaf.Quadruple.iSup_nonvanishingOpen_psiSection_eq_top`: over an affine base,
-  the degree-`d` values of the triple attached to a quadruple generate `L`.
-
-## Implementation notes
-
-A triple's `ψ` is indexed by a family of subgroups `𝒜 : ℕ → σ` with `[GradedRing 𝒜]`, while the
-sheaf side offers the summand types
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.sectionPieces`;
-`SheafGradedAlgebra.grading` is the family of ranges of the summand inclusions, and
-`of_component` passes between a subgroup element and its summand.
-
-`Nat.cast (k * d) = (k : ℤ) * (d : ℤ)` and `Nat.cast (k + l) = (k : ℤ) + (l : ℤ)` hold
-definitionally; the one transport needed is the `eqToHom` along `kd + ld = (k + l)d` that
-`Twisting.globalSectionHom_mul` carries, handled by `eqToHom_piece_app_eq`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.iSup_nonvanishingOpen_psiSection_eq_top`:
+  generation in degree one.
 
 ## References
 
 * [Stacks Project, Tag 01NU](https://stacks.math.columbia.edu/tag/01NU)
 * [Stacks Project, Tag 01N9](https://stacks.math.columbia.edu/tag/01N9)
-* [Stacks Project, Section 01N4](https://stacks.math.columbia.edu/tag/01N4)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01N4](https://stacks.math.columbia.edu/tag/01N4)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
@@ -98,26 +69,22 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 variable {T S : Scheme.{u}} {f : T ⟶ S} {B : SheafGradedAlgebra S} {d : ℕ}
   {L : T.Modules} [DCAG.Ample.IsInvertibleModule T L]
 
-/-! ### Degree bookkeeping in the graded ring of sections -/
-
-/-- The degree-`n` summand inclusion of the degree-`n` component of an element of the degree-`n`
-part of the section ring returns that element. -/
+/-- An element of degree `n` of the ring of sections is the image of its component of degree `n`. -/
 theorem of_component {n : ℕ} (a : B.grading (⊤ : S.Opens) n) :
     DirectSum.of (B.sectionPieces ⊤) n ((a : B.sectionRing ⊤) n) = (a : B.sectionRing ⊤) := by
   obtain ⟨y, hy⟩ := a.2
   rw [← hy, DirectSum.of_eq_same]
 
-/-- Reindexing a summand inclusion along an equality of degrees: the degree-`i` inclusion of a
-homogeneous section is the degree-`j` inclusion of its degree-`j` component. -/
+/-- The inclusion of a homogeneous section of degree `i = j` into the ring of sections is that of
+its component of degree `j`. -/
 theorem of_eq_of_apply {i j : ℕ} (hij : i = j) (w : B.sectionPieces ⊤ i) :
     DirectSum.of (B.sectionPieces ⊤) i w
       = DirectSum.of (B.sectionPieces ⊤) j (DirectSum.of (B.sectionPieces ⊤) i w j) := by
   subst hij
   rw [DirectSum.of_eq_same]
 
-/-- **The transport of a homogeneous section along an equality of degrees, on sections over `S`.**
-If the degree-`i` summand inclusion of `w` agrees with the degree-`j` summand inclusion of `z`,
-then the transport of `w` to degree `j` is `z`. -/
+/-- If a section `w` of degree `i` and a section `z` of degree `j` have the same image in the ring
+of sections and `i = j`, then `𝒜_i ≅ 𝒜_j` sends `w` to `z`. -/
 theorem eqToHom_piece_app_eq {i j : ℕ} (hij : i = j)
     (p : (situationAlgebra B).piece ((i : ℕ) : ℤ)
       = (situationAlgebra B).piece ((j : ℕ) : ℤ))
@@ -126,33 +93,25 @@ theorem eqToHom_piece_app_eq {i j : ℕ} (hij : i = j)
     (eqToHom p).val.app (op (⊤ : Opens S.toRingedSpace.carrier)) w = z := by
   subst hij
   have hw : w = z := by
-    have h := congrArg (fun u : B.sectionRing ⊤ => u i) hz
+    have h := congrArg (fun u : B.sectionRing ⊤ ↦ u i) hz
     simpa using h
   subst hw
-  rw [eqToHom_refl]
   rfl
 
-/-! ### The Veronese family of sections of a twisting -/
-
-/-- **The degree-`n` value of the map `A^{(d)} ⟶ Γ_*(T, L)` of Section 01N4 attached to a
-twisting**, `A = Γ(S, 𝒜)`, read on the *iterated* tensor power `L ^⊗ n`: the transposed map
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.sectionRingHom` on sections, followed by the
-inverse of the comparison `L ^⊗ n ≅ L^{⊗ n}` of [Stacks, Tag 01CU]. -/
+/-- The map from the global sections of `𝒜_{nd}` to those of the iterated tensor power of `L`
+induced by `ψ`. -/
 def veroneseRaw (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (n : ℕ)
     (x : B.sectionPieces ⊤ (n * d)) : Γ(MonoidalCategory.tensorPow L n, ⊤) :=
   (powCompare L n).inv.app ⊤ (sectionRingHom ψ n x)
 
-/-- `veroneseRaw` as an additive map. -/
+/-- The map `veroneseRaw ψ n`, as an additive map. -/
 def veroneseRawHom (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (n : ℕ) :
     B.sectionPieces ⊤ (n * d) →+ Γ(MonoidalCategory.tensorPow L n, ⊤) :=
-  AddMonoidHom.mk' (veroneseRaw ψ n) fun x y =>
-    (congrArg (fun z => (powCompare L n).inv.app ⊤ z)
+  AddMonoidHom.mk' (veroneseRaw ψ n) fun x y ↦
+    (congrArg (fun z ↦ (powCompare L n).inv.app ⊤ z)
       (map_add (sectionRingHom ψ n) x y)).trans (map_add _ _ _)
 
-/-- **The Veronese family is multiplicative across degrees.** The product
-`DCAG.AlgebraicGeometry.ProjChartFromRatios.mulSections` of the values on `x` and `y` is the
-value on any homogeneous section `z` of degree `(n + m)d` whose summand inclusion agrees with
-that of the graded product of `x` and `y`. -/
+/-- The maps `veroneseRaw` are multiplicative. -/
 theorem mulSections_veroneseRaw (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (n m : ℕ)
     (x : B.sectionPieces ⊤ (n * d)) (y : B.sectionPieces ⊤ (m * d))
     (z : B.sectionPieces ⊤ ((n + m) * d))
@@ -168,18 +127,17 @@ theorem mulSections_veroneseRaw (ψ : Twisting f (situationAlgebra B) (d : ℤ) 
         (op (⊤ : Opens S.toRingedSpace.carrier)) x y) = z :=
     eqToHom_piece_app_eq ((add_mul n m d).symm) _ _ z hz
   refine (mulSections_mulBilinear L n m (sectionRingHom ψ n x) (sectionRingHom ψ m y)).trans ?_
-  exact congrArg (fun w => (powCompare L (n + m)).inv.app ⊤ w)
+  exact congrArg (fun w ↦ (powCompare L (n + m)).inv.app ⊤ w)
     ((ψ.globalSectionHom_mul (n : ℤ) (m : ℤ) x y).trans
-      (congrArg (fun w => ψ.globalSectionHom ((n : ℤ) + (m : ℤ)) w) key))
+      (congrArg (fun w ↦ ψ.globalSectionHom ((n : ℤ) + (m : ℤ)) w) key))
 
-/-- **Stacks Project, Tag 01NU: the datum `ψ` of a triple of Section 01N4 attached to the
-twisting of a quadruple.** It is the degreewise family `A_{nd} →+ Γ(L ^⊗ n, ⊤)` that the twisting
-induces on the graded ring `A = Γ(S, 𝒜)` of Situation 01NN, with its internal `ℕ`-grading. -/
+/-- The graded map from `A^{(d)}` to the ring of sections of `L` induced by `ψ`
+([Stacks, Tag 01NU]). -/
 def veroneseSections (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) :
     VeroneseSections (B.grading (⊤ : S.Opens)) d L where
   toFun n := AddMonoidHom.mk'
-    (fun a => veroneseRaw ψ n ((a : B.sectionRing ⊤) (n * d)))
-    fun a b => map_add (veroneseRawHom ψ n) ((a : B.sectionRing ⊤) (n * d))
+    (fun a ↦ veroneseRaw ψ n ((a : B.sectionRing ⊤) (n * d)))
+    fun a b ↦ map_add (veroneseRawHom ψ n) ((a : B.sectionRing ⊤) (n * d))
       ((b : B.sectionRing ⊤) (n * d))
   map_mul n m a b ab hab := by
     have ha := of_component a
@@ -189,45 +147,40 @@ def veroneseSections (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) :
             ((b : B.sectionRing ⊤) (m * d)))
         = (ab : B.sectionRing ⊤) :=
       (DirectSum.of_mul_of _ _).symm.trans
-        (((congrArg (fun u : B.sectionRing ⊤ =>
+        (((congrArg (fun u : B.sectionRing ⊤ ↦
               u * DirectSum.of (B.sectionPieces ⊤) (m * d)
                 ((b : B.sectionRing ⊤) (m * d))) ha).trans
-          (congrArg (fun v : B.sectionRing ⊤ => (a : B.sectionRing ⊤) * v) hb)).trans hab.symm)
+          (congrArg (fun v : B.sectionRing ⊤ ↦ (a : B.sectionRing ⊤) * v) hb)).trans hab.symm)
     have hz := (of_eq_of_apply ((add_mul n m d).symm)
         (GradedMonoid.GMul.mul ((a : B.sectionRing ⊤) (n * d))
           ((b : B.sectionRing ⊤) (m * d)))).trans
-      (congrArg (fun u : B.sectionRing ⊤ =>
+      (congrArg (fun u : B.sectionRing ⊤ ↦
         DirectSum.of (B.sectionPieces ⊤) ((n + m) * d) (u ((n + m) * d))) hab')
     exact (mulSections_veroneseRaw ψ n m _ _ _ hz).symm
 
-/-! ### The degree-one value -/
-
-/-- The first integral tensor power `L^{⊗ 1}` of [Stacks, Tag 01CU], read as an object of
-`AlgebraicGeometry.Scheme.Modules`. -/
+/-- The tensor power `L^{⊗ 1}`, as a module on the scheme `T`. -/
 def onePowModule (L : T.Modules) [DCAG.Ample.IsInvertibleModule T L] : T.Modules :=
   (laurent L).piece 1
 
-/-- **`L^{⊗ 1} ≅ L`** of [Stacks, Tag 01CU], read over `AlgebraicGeometry.Scheme.Modules`. -/
+/-- The isomorphism `L^{⊗ 1} ≅ L` of modules on the scheme `T`. -/
 def onePowIso (L : T.Modules) [DCAG.Ample.IsInvertibleModule T L] : onePowModule L ≅ L :=
   letI := DCAG.SheafOfModules.isEquivalence_tensorRightFunctor_of_isInvertible
     T.toRingedSpace.presheaf (isSheafStruct T) L
   DCAG.SheafOfModules.TensorPower.tensorPowerOneIso T.toRingedSpace.presheaf
     (isSheafStruct T) L
 
-/-- The degree-one value of the transposed map on a global section of `𝒜_d`, before the
-identification `L^{⊗ 1} ≅ L`. -/
+/-- The image under `ψ` of a global section of `𝒜_d`, as a section of `L^{⊗ 1}`. -/
 def degreeOneLaurentSection (ψ : Twisting f (situationAlgebra B) (d : ℤ) L)
     (b : B.sectionPieces ⊤ d) : Γ(onePowModule L, ⊤) :=
   ψ.globalSectionHom 1 ((eqToHom (congrArg (situationAlgebra B).piece
     (one_mul ((d : ℕ) : ℤ)).symm)).val.app (op (⊤ : Opens S.toRingedSpace.carrier)) b)
 
-/-- `Twisting.degreeOneSectionHom` is that section read through `L^{⊗ 1} ≅ L`. -/
+/-- The isomorphism `L^{⊗ 1} ≅ L` sends `degreeOneLaurentSection ψ b` to `ψ(b)`. -/
 theorem onePowIso_hom_app_degreeOneLaurentSection
     (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (b : B.sectionPieces ⊤ d) :
     (onePowIso L).hom.app ⊤ (degreeOneLaurentSection ψ b) = ψ.degreeOneSectionHom b := rfl
 
-/-- **The degree-one value of the Veronese family is the degree-one value of the transposed
-map**, read across the comparison `L ^⊗ 1 ≅ L^{⊗ 1}` of [Stacks, Tag 01CU]. -/
+/-- The value of the induced graded map in degree one, in terms of `degreeOneLaurentSection`. -/
 theorem pow_veroneseSections_one (ψ : Twisting f (situationAlgebra B) (d : ℤ) L)
     {a : B.grading (⊤ : S.Opens) d} (b : B.sectionPieces ⊤ d)
     (hab : (a : B.sectionRing ⊤) = DirectSum.of (B.sectionPieces ⊤) d b) :
@@ -243,15 +196,13 @@ theorem pow_veroneseSections_one (ψ : Twisting f (situationAlgebra B) (d : ℤ)
       = veroneseRaw ψ 1 ((eqToHom (congrArg (situationAlgebra B).piece
           (one_mul ((d : ℕ) : ℤ)).symm)).val.app
             (op (⊤ : Opens S.toRingedSpace.carrier)) b)
-  exact congrArg (fun w : B.sectionPieces ⊤ (1 * d) => veroneseRaw ψ 1 w)
-    ((congrArg (fun u : B.sectionRing ⊤ => u (1 * d))
-      ((congrArg (fun u : B.sectionRing ⊤ => u ^ 1) hab).trans
+  exact congrArg (fun w : B.sectionPieces ⊤ (1 * d) ↦ veroneseRaw ψ 1 w)
+    ((congrArg (fun u : B.sectionRing ⊤ ↦ u (1 * d))
+      ((congrArg (fun u : B.sectionRing ⊤ ↦ u ^ 1) hab).trans
         (pow_one (DirectSum.of (B.sectionPieces ⊤) d b)))).trans hq)
 
-/-! ### Generation, and the classifying morphism over an affine base -/
-
-/-- **The nonvanishing open of a degree-one value of the Veronese family is that of the
-corresponding degree-one section of the twisting.** -/
+/-- The section of `L` that the induced graded map gives in degree one does not vanish exactly where
+`ψ(b)` does not. -/
 theorem nonvanishingOpen_psiSection_veroneseSections
     (ψ : Twisting f (situationAlgebra B) (d : ℤ) L) (b : B.sectionPieces ⊤ d) :
     nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) (veroneseSections ψ)
@@ -265,9 +216,8 @@ theorem nonvanishingOpen_psiSection_veroneseSections
     DCAG.Ample.nonvanishingLocus_congr (onePowIso L) _]
   exact DCAG.Ample.nonvanishingLocus_congr (powCompare L 1).symm _
 
-/-- **Stacks Project, Tag 01NU: the generation condition in the form a triple of Section 01N4
-carries it.** For an affine base and a quasi-coherent graded algebra, the degree-`d` values of
-the Veronese family of a quadruple's twisting generate `L`: their nonvanishing opens cover `T`. -/
+/-- If `S` is affine and the pieces of `𝒜` are quasi-coherent, the values in degree one of the
+graded map induced by a quadruple generate `L`. -/
 theorem Quadruple.iSup_nonvanishingOpen_psiSection_eq_top [IsAffine S]
     (hqc : ∀ n : ℤ, ((situationAlgebra B).piece n).IsQuasicoherent)
     (P : Quadruple f (situationAlgebra B) (d : ℤ)) :
@@ -275,10 +225,8 @@ theorem Quadruple.iSup_nonvanishingOpen_psiSection_eq_top [IsAffine S]
         (psiSection (B.grading (⊤ : S.Opens)) (veroneseSections P.twisting) a)) = ⊤ := by
   refine top_unique ?_
   rw [← Quadruple.iSup_nonvanishingOpen_eq_top hqc P]
-  refine iSup_le fun b => le_iSup_of_le ⟨DirectSum.of (B.sectionPieces ⊤) d b,
+  refine iSup_le fun b ↦ le_iSup_of_le ⟨DirectSum.of (B.sectionPieces ⊤) d b,
     B.of_mem_grading (⊤ : S.Opens) b⟩ (le_of_eq ?_)
   exact (nonvanishingOpen_psiSection_veroneseSections P.twisting b).symm
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
-
-end

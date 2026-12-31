@@ -2,45 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/Family.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; reduced to the declarations that this library needs; names of
-modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; reduced to the
+declarations that this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatGlobalSectionsBaseChange
+public import Mathlib.CategoryTheory.Noetherian
+public import Preliminaries.CommutativeAlgebra.Coherent.Basic
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.MoreOnAlgebra.TwoTermComplex.Noetherian
-public import Mathlib.Order.ULift
+public import SchemeTheory.CohomologyOfSchemes.Perfect.ProperFlatGlobalSections
 public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
 public import SchemeTheory.CohomologyOfSchemes.TwoAffineCech.TwoAffineCover
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleBaseChange
+public import SchemeTheory.Schemes.ModuleGlobalSections
 
 /-!
-# The two-term Čech complex of a scheme over a ring covered by two affine opens
+# Schemes covered by two affine opens
 
-Let `A` be a ring, `f : X ⟶ Spec A` separated, and `U₀, U₁` affine opens covering `X`. For a
-quasi-coherent `𝒪_X`-module `F` the alternating Čech complex of the covering, a complex of
-`A`-modules, has only two nonzero terms:
-
-`Γ(U₀, F) × Γ(U₁, F) ⟶ Γ(U₀ ⊓ U₁, F)`.
-
-So `Hⁱ(X, F)` is the kernel (`i = 0`) and the cokernel (`i = 1`) of a single `A`-linear map
-`cechD`, and vanishes for `i ≥ 2`; both terms are flat over `A` when `F` is; and the map `cechD`
-commutes with arbitrary base change `A ⟶ A'`.
+Let `f : X ⟶ Spec A` be separated, `X = U₀ ∪ U₁` with affine opens, and `F` a quasi-coherent module.
+Then `H⁰(X, F)` and `H¹(X, F)` are the kernel and the cokernel of
+`Γ(U₀, F) × Γ(U₁, F) ⟶ Γ(U₀ ∩ U₁, F)`.  This map is compatible with base change, and for a proper
+morphism and a coherent module over a Noetherian ring its kernel and cokernel are finite.
 
 ## Main definitions
 
-* `DCAG.TwoAffineCech.Cover`: the index type `ULift (Fin 2)` of the covering.
-* `DCAG.TwoAffineCech.cechD`: the degree-zero differential of the alternating Čech complex.
-* `DCAG.TwoAffineCech.cohomologyZeroIso`, `DCAG.TwoAffineCech.cohomologyOneIso`: `H⁰(X, F)`
-  and `H¹(X, F)` as the kernel and the cokernel of `cechD`.
-* `DCAG.TwoAffineCech.baseChangeEquiv`: the base-change isomorphism `A' ⊗_A Cᵖ ≃ C'ᵖ`.
+* `cohomologyZeroIso`, `cohomologyOneIso`: the two isomorphisms.
+* `baseChangeEquiv`: the base change of the Čech complex.
 
 ## Main results
 
-* `DCAG.TwoAffineCech.flat_X`: both terms of the complex are flat over `A` when `F` is.
-* `DCAG.TwoAffineCech.baseChangeEquiv_comm`: `cechD` commutes with base change.
-* `DCAG.TwoAffineCech.moduleFinite_ker`, `DCAG.TwoAffineCech.moduleFinite_coker`: over a
-  Noetherian base, for `f` proper and `F` coherent, the kernel and the cokernel of `cechD` are
-  finite `A`-modules.
+* `baseChangeEquiv_comm`: the compatibility with the differential.
+* `moduleFinite_cohomology`: the finiteness of cohomology.
+
+## References
+
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01FM, 02O6
 -/
 
 @[expose] public noncomputable section
@@ -52,20 +51,20 @@ universe u
 
 namespace DCAG.TwoAffineCech
 
-/-- A tuple of length at least three in a two-element index type has a repeated entry. -/
+/-- A family of at least three elements of a set with two elements is not injective. -/
 theorem not_injective_of_two_le {p : ℕ} (hp : 2 ≤ p) (i : Fin (p + 1) → Cover.{u}) :
     ¬ Function.Injective i := by
   intro hi
   have := Fintype.card_le_of_injective i hi
   simp only [Fintype.card_fin, Fintype.card_ulift] at this
-  omega
+  lia
 
 section Basic
 
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
   (U : Cover.{u} → X.Opens) (F : X.Modules)
 
-/-- **The alternating Čech complex of a two-element covering vanishes in degrees `≥ 2`.** -/
+/-- The alternating Čech complex of two opens is zero from the degree `2` on. -/
 theorem isZero_X_of_two_le {p : ℕ} (hp : 2 ≤ p) :
     IsZero ((DCAG.Cech.alternatingCechModuleComplex f U F).X p) := by
   rw [ModuleCat.isZero_iff_subsingleton]
@@ -74,7 +73,7 @@ theorem isZero_X_of_two_le {p : ℕ} (hp : 2 ≤ p) :
   funext i
   rw [s.2.1 i (not_injective_of_two_le hp i), t.2.1 i (not_injective_of_two_le hp i)]
 
-/-- **`H⁰` of the alternating Čech complex is the kernel of `cechD`.** -/
+/-- The cohomology of the Čech complex in degree `0` is the kernel of its differential. -/
 def homologyZeroIso :
     (DCAG.Cech.alternatingCechModuleComplex f U F).homology 0 ≅
       ModuleCat.of A (LinearMap.ker (cechD f U F)) :=
@@ -84,8 +83,7 @@ def homologyZeroIso :
       (kernelIsKernel _) ≪≫
     ModuleCat.kernelIsoKer _
 
-/-- **`H¹` of the alternating Čech complex is the cokernel of `cechD`**, the term in degree two
-being zero. -/
+/-- The cohomology of the Čech complex in degree `1` is the cokernel of its differential. -/
 def homologyOneIso :
     (DCAG.Cech.alternatingCechModuleComplex f U F).homology 1 ≅
       ModuleCat.of A ((DCAG.Cech.alternatingCechModuleComplex f U F).X 1 ⧸
@@ -100,8 +98,7 @@ def homologyOneIso :
 variable [IsSeparated f] [F.IsQuasicoherent] (hU : (⊤ : X.Opens) = ⨆ i, U i)
   (hUaff : ∀ i, IsAffineOpen (U i))
 
-/-- **The alternating Čech complex of a covering by two affine opens computes cohomology,
-`A`-linearly.** -/
+/-- The Čech complex of two affine opens computes the cohomology of `F` as a module over `A`. -/
 def homologyIsoCohomology (m : ℕ) :
     (DCAG.Cech.alternatingCechModuleComplex f U F).homology m ≅
       (ModuleCat.restrictScalars.{u} (DCAG.Cech.globalRingHom f).hom).obj
@@ -112,16 +109,16 @@ def homologyIsoCohomology (m : ℕ) :
       (DCAG.AlgebraicGeometry.ProperFlatGlobalSections.baseAlternatingCechComplexIsoExtend
         f U hU F).symm ≪≫
     DCAG.AlgebraicGeometry.ProperFlatGlobalSections.homologyBaseAlternatingCechComplexIso
-      f U hU F (fun _ s => DCAG.Cech.inter_isAffineOpen f U hUaff s) m
+      f U hU F (fun _ s ↦ DCAG.Cech.inter_isAffineOpen f U hUaff s) m
 
-/-- **`H⁰(X, F)` is the kernel of the two-term Čech differential**, `A`-linearly. -/
+/-- The group `H⁰(X, F)` is the kernel of the Čech differential. -/
 def cohomologyZeroIso :
     (ModuleCat.restrictScalars.{u} (DCAG.Cech.globalRingHom f).hom).obj
         ((((AlgebraicGeometry.moduleGlobalSections X)).rightDerived 0).obj F) ≅
       ModuleCat.of A (LinearMap.ker (cechD f U F)) :=
   (homologyIsoCohomology f U F hU hUaff 0).symm ≪≫ homologyZeroIso f U F
 
-/-- **`H¹(X, F)` is the cokernel of the two-term Čech differential**, `A`-linearly. -/
+/-- The group `H¹(X, F)` is the cokernel of the Čech differential. -/
 def cohomologyOneIso :
     (ModuleCat.restrictScalars.{u} (DCAG.Cech.globalRingHom f).hom).obj
         ((((AlgebraicGeometry.moduleGlobalSections X)).rightDerived 1).obj F) ≅
@@ -147,24 +144,24 @@ variable {A A' : Type u} [CommRing A] [CommRing A'] (φ : A →+* A')
   (U : Cover.{u} → X.Opens) (F : X.Modules) [IsSeparated f] [F.IsQuasicoherent]
   (hUaff : ∀ i, IsAffineOpen (U i))
 
-/-- The degree-`p` base-change isomorphism of the two-term Čech complex, as a linear
-equivalence `A' ⊗_A Cᵖ ≃ C'ᵖ`. -/
+/-- The base change of a term of the Čech complex is the term of the Čech complex of the base
+change. -/
 def baseChangeEquiv (p : ℕ) :
     letI : Algebra A A' := φ.toAlgebra
     A' ⊗[A] (DCAG.Cech.alternatingCechModuleComplex f U F).X p ≃ₗ[A']
-      (DCAG.Cech.alternatingCechModuleComplex f' (fun i => g ⁻¹ᵁ U i)
+      (DCAG.Cech.alternatingCechModuleComplex f' (fun i ↦ g ⁻¹ᵁ U i)
         ((Scheme.Modules.pullback g).obj F)).X p :=
   letI : Algebra A A' := φ.toAlgebra
-  (DCAG.Cech.alternatingCechModuleObjBaseChangeIso g U (fun i => g ⁻¹ᵁ U i) (Equiv.refl _)
-    F (fun _ => rfl) φ f f' (DCAG.Cech.baseRingHom_comp_app φ f f' g hsq) hsq hUaff
+  (DCAG.Cech.alternatingCechModuleObjBaseChangeIso g U (fun i ↦ g ⁻¹ᵁ U i) (Equiv.refl _)
+    F (fun _ ↦ rfl) φ f f' (DCAG.Cech.baseRingHom_comp_app φ f f' g hsq) hsq hUaff
     p).toLinearEquiv
 
-/-- **The two-term Čech differential commutes with base change.** -/
+/-- The Čech differential is compatible with base change. -/
 theorem baseChangeEquiv_comm :
     letI : Algebra A A' := φ.toAlgebra
     (baseChangeEquiv φ f f' g hsq U F hUaff 1).toLinearMap ∘ₗ
         (cechD f U F).baseChange A' =
-      cechD f' (fun i => g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F) ∘ₗ
+      cechD f' (fun i ↦ g ⁻¹ᵁ U i) ((Scheme.Modules.pullback g).obj F) ∘ₗ
         (baseChangeEquiv φ f f' g hsq U F hUaff 0).toLinearMap := by
   let : Algebra A A' := φ.toAlgebra
   have h := congrArg ModuleCat.Hom.hom
@@ -185,8 +182,7 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
   (hU : (⊤ : X.Opens) = ⨆ i, U i) (hUaff : ∀ i, IsAffineOpen (U i))
 
 omit [IsSeparated f] [F.IsQuasicoherent] in
-/-- **Finiteness of the cohomology over a Noetherian base**: for `f` proper over a Noetherian ring
-and `F` coherent, `Hⁱ(X, F)` is a finite `A`-module ([Stacks, Tag 02O6]). -/
+/-- For a proper scheme over a Noetherian ring the cohomology of a coherent module is finite. -/
 theorem moduleFinite_cohomology [IsNoetherianRing A] [IsProper f] [F.IsCoherent] (i : ℕ) :
     Module.Finite A ((ModuleCat.restrictScalars.{u} (DCAG.Cech.globalRingHom f).hom).obj
         ((((AlgebraicGeometry.moduleGlobalSections X)).rightDerived i).obj F)) := by

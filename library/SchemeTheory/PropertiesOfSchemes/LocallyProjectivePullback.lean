@@ -2,37 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/LocallyProjectivePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Quasicoherent
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.MoreOnAlgebra.Ideal.RelationsOfSequence
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingModuleProperties.Properties
 public import SchemeTheory.Descent.Modules.FpqcLocallyProjective
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleSectionsBaseChange
 public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.LocallyProjectiveCover
 public import SchemeTheory.Schemes.PullbackSections.Affine
 
 /-!
 # Pullback preserves local projectivity
 
-The pullback of a locally projective quasi-coherent module along a morphism of schemes is
-locally projective.
-
 ## Main results
 
-* `AlgebraicGeometry.projective_sections_pullback_of_le`: over an affine open of the source
-  mapping into an affine open of the target, the sections of a pullback are the base change of
-  the sections upstairs, hence projective as soon as those are.
-* `AlgebraicGeometry.pullback_isLocallyProjective`: local projectivity of a quasi-coherent
-  module is preserved by pullback.
-
-## Implementation notes
-
-An affine open of the source need not map into an affine open of the target, so the sections
-of the pullback over an arbitrary affine open are not a single base change. The affine opens
-that do map into an affine open of the target cover the source, and their spectra form a
-Zariski, hence fpqc, covering; local projectivity then follows from its fpqc descent, Tag 05JZ.
-Over the spectrum of the ring of functions on such an affine open, every affine open is
-contained in the whole space, so the base-change comparison applies a second time there.
+* `AlgebraicGeometry.projective_sections_pullback_of_le`: over an affine open that maps to an affine
+  open `U`, the sections of `f^* F` are projective if those of `F` over `U` are.
+* `AlgebraicGeometry.pullback_isLocallyProjective`: the pullback of a locally projective
+  quasi-coherent module is locally projective.
 
 ## References
 
@@ -48,9 +41,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Sections of a pullback over an affine open of the source are projective over the ring of
-functions on it, as soon as the sections over an affine open of the target containing their
-image are projective. -/
+/-- Let `f : Y ⟶ X` and `V` an affine open of `Y` that maps to an affine open `U` of `X`. If the
+sections of a quasi-coherent module `F` over `U` are projective, then so are those of `f^* F` over
+`V`. -/
 lemma projective_sections_pullback_of_le {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X.Modules)
     [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) {V : Y.Opens}
     (hV : IsAffineOpen V) (hVU : V ≤ f ⁻¹ᵁ U) (hproj : Module.Projective Γ(X, U) Γ(F, U)) :
@@ -65,8 +58,7 @@ lemma projective_sections_pullback_of_le {X Y : Scheme.{u}} (f : Y ⟶ X) (F : X
   exact Module.Projective.of_equiv'
     (affinePullbackSectionsBaseChangeIso f F hU hV hVU).toLinearEquiv
 
-/-- **Stacks Project, Tag 060M.** The pullback of a locally projective quasi-coherent module
-along a morphism of schemes is locally projective. -/
+/-- The pullback of a locally projective quasi-coherent module is locally projective. -/
 @[stacks 060M]
 theorem pullback_isLocallyProjective {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Modules)
     [G.IsQuasicoherent] (hG : Scheme.Modules.IsLocallyProjective G) :
@@ -76,10 +68,10 @@ theorem pullback_isLocallyProjective {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Mod
       f.toLRSHom.toShHom G (show G.IsQuasicoherent from inferInstance)
   refine isLocallyProjective_of_pullback_fpqc _ hFqc
     (I := {p : X.Opens × Y.Opens // IsAffineOpen p.1 ∧ IsAffineOpen p.2 ∧ p.1 ≤ f ⁻¹ᵁ p.2})
-    (fun i => Spec Γ(X, i.1.1)) (fun i => i.2.1.fromSpec) ?_ ?_
+    (fun i ↦ Spec Γ(X, i.1.1)) (fun i ↦ i.2.1.fromSpec) ?_ ?_
   · refine Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ ?_
     rw [Scheme.ofArrows_mem_precoverage_iff]
-    refine ⟨fun x => ?_, fun i => i.2.1.isOpenImmersion_fromSpec⟩
+    refine ⟨fun x ↦ ?_, fun i ↦ i.2.1.isOpenImmersion_fromSpec⟩
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
       (a := f x) (TopologicalSpace.Opens.mem_top _) (TopologicalSpace.Opens.isOpen ⊤)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
@@ -93,5 +85,3 @@ theorem pullback_isLocallyProjective {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Mod
     exact le_top
 
 end AlgebraicGeometry
-
-end

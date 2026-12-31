@@ -91,7 +91,7 @@ surjective in each degree when `β` is surjective;
 `exists_isGammaDerivation_comp_sub_eq_differential`, that every cocycle of the target is the image
 of a cocycle up to a coboundary; and `exists_isGammaDerivation_eq_differential`, that a cocycle
 whose image is a coboundary is a coboundary. The last two are AxiomMath's criterion
-`DifferentialGradedModule.General.IsQuasiIsomorphism` in elementwise form. The conventions (right
+`DifferentialGradedModule.IsQuasiIsomorphism` in elementwise form. The conventions (right
 modules, cohomological degrees, a Γ-derivation of homological degree `-n` having cohomological
 degree `n`) are those of the module docstring of `GammaDerivation`.
 

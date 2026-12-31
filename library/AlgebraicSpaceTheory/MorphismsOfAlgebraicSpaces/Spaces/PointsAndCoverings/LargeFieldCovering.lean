@@ -2,50 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsAndCoverings/LargeFieldCovering.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import Mathlib.FieldTheory.MvRatFunc.Rank
 public import Mathlib.RingTheory.Localization.Cardinality
 
 /-!
-# Geometric points over large algebraically closed fields cover the point set
-
-Let `X` and `Y` be algebraic spaces over a scheme `S`. Every point of `Y` is represented by a
-geometric point, and one may moreover insist that the algebraically closed field of that
-geometric point be at least as large as the cardinal `λ` of a scheme atlas of `Y` and strictly
-larger than the cardinal `λ` of a scheme atlas of `X`.
+# Geometric points over large algebraically closed fields
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.lambdaCard` is the cardinal `λ(T) = sup {ℵ₀, |κ(t)| ; t ∈ T}`
-  attached to a scheme `T` in Stacks 0488. For an algebraic space `X` the source sets
-  `λ(X) = λ(U)` for a scheme `U` with a surjective étale morphism `U → X`; here the atlas is
-  carried along as an explicit parameter, so the statements apply to any chosen atlas.
+* `AlgebraicGeometry.Scheme.lambdaCard`: the smallest infinite cardinal that bounds the
+  cardinalities of the residue fields of a scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_geometricPoint_liesOver_of_lambdaCard` is Stacks 0488
-  part (2): geometric points cover the point set, with two cardinal bounds imposed on the
-  field.
-
-## Implementation notes
-
-Part (1) of the source carries the tag on
-`AlgebraicGeometry.Space.exists_geometricRepresentative`, which produces the algebraic closure
-of an arbitrary field-valued representative. For part (2) that field has to be enlarged.
-Rather than the source's appeal to the existence of an algebraically closed extension of any
-prescribed cardinality, a concrete such extension is used: the algebraic
-closure of the fraction field of a polynomial ring in `ν` variables over the given field has
-cardinality exactly `ν` whenever `ν` is an uncountable cardinal above the cardinality of the
-field.
-
-The set-theoretic paragraph of the source — that the enlarged field spectrum is still an
-object of the site — is the inequality `ν < B.cutoff`. It holds because `λ` of an object of
-the site is bounded by the size of that object, hence lies below the cutoff, and the cutoff is
-a strong prelimit, hence closed under the successor-of-a-power step taken here.
+* `AlgebraicGeometry.Space.exists_geometricPoint_liesOver_of_lambdaCard`: every point of an
+  algebraic space has a geometric representative over a large algebraically closed field.
 
 ## References
 
@@ -60,97 +38,74 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The cardinal `λ(T) = sup {ℵ₀, |κ(t)| ; t ∈ T}` of Stacks 0488: the smallest infinite
-cardinal bounding all cardinalities of residue fields of the scheme `T`. -/
+/-- The cardinal $\lambda(T) = \sup\{\aleph_0, |\kappa(t)| : t \in T\}$ of a scheme `T`. -/
 noncomputable def Scheme.lambdaCard (T : Scheme.{u}) : Cardinal.{u} :=
   Cardinal.aleph0 ⊔ ⨆ t : T, Cardinal.mk (T.residueField t)
 
-/-- The cardinal `λ(T)` is bounded by the size of `T`: a residue field is a quotient of a
-stalk, and the stalks of `T` have cardinality at most `size T`. -/
+/-- The cardinal $\lambda(T)$ is at most the size of `T`. -/
 theorem Scheme.lambdaCard_le_size (T : Scheme.{u}) : T.lambdaCard ≤ T.size :=
-  sup_le T.aleph0_le_size <| ciSup_le' fun t =>
+  sup_le T.aleph0_le_size <| ciSup_le' fun t ↦
     (Cardinal.mk_le_of_surjective (T.residue_surjective t)).trans (T.mk_stalk_le_size t)
 
 namespace Space
 
-/-- Every point of a presheaf has a geometric representative whose field is above two
-prescribed cardinals, strictly above the first, provided both lie below the cutoff of the
-site.
+/-- A field of cardinality at most an infinite cardinal `κ` has an algebraically closed extension
+whose cardinality is the successor of `κ`. -/
+private theorem mk_algebraicClosure_eq_succ (K : Type u) [Field K] {κ : Cardinal.{u}}
+    (hκ : Cardinal.aleph0 ≤ κ) (hK : Cardinal.mk K ≤ κ) :
+    Cardinal.mk (AlgebraicClosure (FractionRing
+      (MvPolynomial (Order.succ κ).ord.ToType K))) = Order.succ κ := by
+  let R := MvPolynomial (Order.succ κ).ord.ToType K
+  have hν : Cardinal.aleph0 ≤ Order.succ κ := hκ.trans (Order.le_succ κ)
+  refine le_antisymm ((Algebra.IsAlgebraic.cardinalMk_le_max (FractionRing R) _).trans
+    (max_le ?_ hν)) ?_
+  · rw [FractionRing.cardinalMk]
+    refine MvPolynomial.cardinalMk_le_max.trans ?_
+    rw [Cardinal.mk_ord_toType]
+    exact max_le (max_le (hK.trans (Order.le_succ κ)) le_rfl) hν
+  · have hX : Function.Injective fun i : (Order.succ κ).ord.ToType ↦
+        algebraMap (FractionRing R) (AlgebraicClosure (FractionRing R))
+          (algebraMap R (FractionRing R) (MvPolynomial.X i)) := fun i j hij ↦
+      MvPolynomial.X_injective (IsFractionRing.injective R (FractionRing R)
+        ((algebraMap _ (AlgebraicClosure (FractionRing R))).injective hij))
+    simpa using Cardinal.mk_le_of_injective hX
 
-This is the cardinality-free heart of Stacks 0488 part (2): the two bounds enter only through
-the enlargement of the field of an arbitrary geometric representative. -/
-private theorem exists_geometricPoint_above_cardinals
+/-- Every point of a presheaf has a geometric representative whose field is larger than a cardinal
+below the cutoff of the site. -/
+private theorem exists_geometricPoint_above_cardinal
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (α β : Cardinal.{u}) (hα : α < B.cutoff) (hβ : β < B.cutoff)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) {α : Cardinal.{u}} (hα : α < B.cutoff)
     (y : points B S hS F) :
-    ∃ p : GeometricPoint B S hS F,
-      p.LiesOver y ∧ β ≤ Cardinal.mk p.val.carrier ∧ α < Cardinal.mk p.val.carrier := by
-  obtain ⟨p₀, hp₀⟩ := exists_geometricRepresentative B S hS F y
-  let κ := max (max (max Cardinal.aleph0 α) β) (Cardinal.mk p₀.val.carrier)
-  let ν := Order.succ κ
-  let ι := ν.ord.ToType
-  let L := AlgebraicClosure (FractionRing (MvPolynomial ι p₀.val.carrier))
-  have hκaleph : Cardinal.aleph0 ≤ κ := by simp [κ]
-  have hακ : α ≤ κ := by simp [κ]
-  have hβκ : β ≤ κ := by simp [κ]
-  have hk : Cardinal.mk p₀.val.carrier < B.cutoff := by
-    have h : (Spec (.of p₀.val.carrier)).size < B.cutoff := p₀.val.contained
+    ∃ p : GeometricPoint B S hS F, p.LiesOver y ∧ α < Cardinal.mk p.val.carrier := by
+  obtain ⟨p, hp⟩ := exists_geometricRepresentative B S hS F y
+  let κ := max (max Cardinal.aleph0 α) (Cardinal.mk p.val.carrier)
+  let L := AlgebraicClosure (FractionRing (MvPolynomial (Order.succ κ).ord.ToType p.val.carrier))
+  have hκ₀ : Cardinal.aleph0 ≤ κ := by simp [κ]
+  have hL : Cardinal.mk L = Order.succ κ := mk_algebraicClosure_eq_succ _ hκ₀ (le_max_right _ _)
+  have hp' : Cardinal.mk p.val.carrier < B.cutoff := by
+    have h : (Spec (.of p.val.carrier)).size < B.cutoff := p.val.contained
     rw [Scheme.size_Spec] at h
     exact (le_max_right _ _).trans_lt h
-  have hκ : κ < B.cutoff :=
-    max_lt (max_lt (max_lt B.aleph0_lt_cutoff hα) hβ) hk
-  have hν : ν < B.cutoff :=
-    (Order.succ_le_of_lt (Cardinal.cantor κ)).trans_lt (B.cutoff_isStrongPrelimit hκ)
-  have hνpos : Cardinal.aleph0 ≤ ν := hκaleph.trans (Order.le_succ κ)
-  have hLcard : Cardinal.mk L ≤ ν := by
-    have hfrac : Cardinal.mk (FractionRing (MvPolynomial ι p₀.val.carrier)) ≤ ν := by
-      rw [FractionRing.cardinalMk]
-      refine MvPolynomial.cardinalMk_le_max.trans ?_
-      rw [Cardinal.mk_ord_toType]
-      exact max_le (max_le ((le_max_right _ _).trans (Order.le_succ κ)) le_rfl) hνpos
-    exact (Algebra.IsAlgebraic.cardinalMk_le_max _ _).trans (max_le hfrac hνpos)
-  have hνleL : ν ≤ Cardinal.mk L := by
-    let R := MvPolynomial ι p₀.val.carrier
-    let K := FractionRing R
-    have hf : Function.Injective fun i : ι =>
-        algebraMap K (AlgebraicClosure K) (algebraMap R K (MvPolynomial.X i)) := fun i j hij =>
-      MvPolynomial.X_injective
-        (IsFractionRing.injective R K ((algebraMap K (AlgebraicClosure K)).injective hij))
-    simpa [ι] using Cardinal.mk_le_of_injective hf
-  have hlargeβ : β ≤ Cardinal.mk L := (hβκ.trans (Order.le_succ κ)).trans hνleL
-  have hlargeα : α < Cardinal.mk L := (hακ.trans_lt (Order.lt_succ κ)).trans_le hνleL
+  have hκ : κ < B.cutoff := max_lt (max_lt B.aleph0_lt_cutoff hα) hp'
   have hLsite : B.Contains (Spec (.of L)) := by
-    have hsize : (Spec (.of L)).size ≤ ν := by
-      rw [Scheme.size_Spec]
-      exact max_le hνpos hLcard
-    exact hsize.trans_lt hν
-  let g : Spec (.of L) ⟶ Spec (.of p₀.val.carrier) :=
-    Scheme.Spec.map (CommRingCat.ofHom (algebraMap p₀.val.carrier L)).op
-  let b : Spec (.of L) ⟶ S := g ≫ p₀.val.toBase
-  let eOver : Over.mk (⟨b⟩ : B.obj hLsite ⟶ B.obj hS) ⟶ p₀.val.siteObject :=
-    Over.homMk (⟨g⟩ : B.obj hLsite ⟶ B.obj p₀.val.contained) (by
-      apply B.inclusion.map_injective
-      change g ≫ p₀.val.toBase = b
-      rfl)
+    refine lt_of_eq_of_lt (Scheme.size_Spec _) (max_lt B.aleph0_lt_cutoff (hL.trans_lt ?_))
+    exact (Order.succ_le_of_lt (Cardinal.cantor κ)).trans_lt (B.cutoff_isStrongPrelimit hκ)
+  let g : Spec (.of L) ⟶ Spec (.of p.val.carrier) :=
+    Spec.map (CommRingCat.ofHom (algebraMap p.val.carrier L))
+  let e : Over.mk (⟨g ≫ p.val.toBase⟩ : B.obj hLsite ⟶ B.obj hS) ⟶ p.val.siteObject :=
+    Over.homMk (⟨g⟩ : B.obj hLsite ⟶ B.obj p.val.contained) (B.inclusion.map_injective rfl)
   let q : FieldValuedPoint B S hS F :=
     { carrier := L
       contained := hLsite
-      toBase := b
-      value := F.map eOver.op p₀.val.value }
-  exact ⟨⟨q, inferInstance⟩,
-    (FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS F
-      ⟨q, FieldValuedPoint.dominates_refl B S hS F q, ⟨eOver, rfl⟩⟩).trans hp₀,
-    hlargeβ, hlargeα⟩
+      toBase := g ≫ p.val.toBase
+      value := F.map e.op p.val.value }
+  refine ⟨⟨q, inferInstance⟩, (FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS F
+    ⟨q, FieldValuedPoint.dominates_refl B S hS F q, ⟨e, rfl⟩⟩).trans hp, ?_⟩
+  exact (((le_max_right _ _).trans (le_max_left _ _)).trans_lt (Order.lt_succ κ)).trans_eq hL.symm
 
-/-- **Stacks 0488, part (2).** As `k` ranges over all algebraically closed fields over `S`
-with `|k| ≥ λ(Y)` and `|k| > λ(X)` the geometric points `ȳ ∈ Y(k)` cover all of `|Y|`.
-
-Following the source, `λ(X)` and `λ(Y)` are read off from chosen scheme atlases `UX → X` and
-`UY → Y`; these are explicit parameters, so the statement applies to any choice. The
-algebraic-space hypotheses and the surjectivity and étaleness of the atlases are retained
-from the source but are not needed: all that is used of `UX` and `UY` is that they are
-objects of the site, whence `λ` of their underlying schemes is below the cutoff. -/
+/-- Let `UX` and `UY` be atlases of `X` and `Y`. Every point of `Y` has a geometric representative
+over an algebraically closed field whose cardinality is greater than $\lambda(UX)$ and at least
+$\lambda(UY)$ [Stacks Project, Tag 0488]. -/
 theorem exists_geometricPoint_liesOver_of_lambdaCard
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -172,10 +127,11 @@ theorem exists_geometricPoint_liesOver_of_lambdaCard
     (y : points B S hS Y) :
     ∃ p : GeometricPoint B S hS Y, p.LiesOver y ∧
       ((BigFppfOver.toScheme B S hS).obj UY).lambdaCard ≤ Cardinal.mk p.val.carrier ∧
-      ((BigFppfOver.toScheme B S hS).obj UX).lambdaCard < Cardinal.mk p.val.carrier :=
-  exists_geometricPoint_above_cardinals B S hS Y _ _
+      ((BigFppfOver.toScheme B S hS).obj UX).lambdaCard < Cardinal.mk p.val.carrier := by
+  obtain ⟨p, hp, h⟩ := exists_geometricPoint_above_cardinal B S hS Y (max_lt
     ((Scheme.lambdaCard_le_size _).trans_lt UX.left.property)
-    ((Scheme.lambdaCard_le_size _).trans_lt UY.left.property) y
+    ((Scheme.lambdaCard_le_size _).trans_lt UY.left.property)) y
+  exact ⟨p, hp, (le_max_right _ _).trans h.le, (le_max_left _ _).trans_lt h⟩
 
 end Space
 

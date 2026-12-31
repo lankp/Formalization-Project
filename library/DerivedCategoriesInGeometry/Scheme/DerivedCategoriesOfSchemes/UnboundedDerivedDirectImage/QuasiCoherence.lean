@@ -2,90 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/UnboundedDerivedDirectImage/QuasiCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.QcqsQuasiCoherentDerivedPushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.QuasiCoherentDerivedPushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.UnboundedDerivedDirectImage.UniformBound
 public import Preliminaries.DerivedCategories.Duality.AffineVanishing.DerivedBounds
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
-public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.Qcqs
-import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.QcohInduction.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
+public import Preliminaries.CohomologyOfSheaves.RingedSpace.DerivedPushforward
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
 
 /-!
-# The unbounded derived direct image preserves quasi-coherent cohomology
+# The derived direct image on modules on schemes
 
-Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes. Then `Rf_*` carries
-`D_QCoh(𝒪_X)` into `D_QCoh(𝒪_S)`: the cohomology sheaves of `Rf_*E` are quasi-coherent whenever
-those of `E` are. This is [Stacks, Tag 08D5] part (1).
+Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes. The derived direct image
+`Rf_* : D(𝒪_X) ⥤ D(𝒪_S)` is a triangulated functor.
+
+## Main definitions
+
+* `AlgebraicGeometry.derivedPushforwardModules`: the derived direct image on the derived categories
+  of `Scheme.Modules`.
+* `AlgebraicGeometry.derivedPushforwardModulesUnit`: the comparison from the direct image.
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasicoherent_homology_derivedPushforward_singleFunctor` — the case of a
-  quasi-coherent module placed in a single degree.
-* `AlgebraicGeometry.isQuasicoherent_derivedPushforward_affineLocal` — **[Stacks, Tag 08D5]
-  part (1)**, proved by the affine-local reduction.
-
-## Implementation notes
-
-The dévissage is the one of the source, in three steps.
-
-*A single degree.* On a bounded below object the unbounded derived direct image agrees with the
-bounded below one (`DCAG.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus`,
-the K-injective complexes computing both), and there the cohomology of `Rf_*` of a module is its
-higher direct image, which is quasi-coherent by [Stacks, Tag 01XJ]. The degree is moved by the
-shift, under which `D_QCoh(𝒪_S)` is stable.
-
-*A bounded object.* Induction on the length of the window. The canonical truncation triangle of
-[Stacks, Tag 08J5] splits off one degree at a time, `Rf_*` is exact, and `D_QCoh(𝒪_S)` is a
-triangulated subcategory of `D(𝒪_S)` — the quasi-coherent modules being a weak Serre subcategory
-(`DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre`) — so the middle
-vertex of the image triangle has quasi-coherent cohomology once the two others do.
-
-*An arbitrary object.* Fix a degree `n`. Truncating from above costs nothing in that degree, by
-[Stacks, Tag 08D4] part (1), which carries no vanishing hypothesis and may therefore be used with
-target the `𝒪_S`-modules. Truncating from below costs nothing either, once the truncation is deep
-enough: by `AlgebraicGeometry.exists_isZero_homology_derivedPushforward` the part cut off has
-`Rf_*` concentrated in degrees `≥ a - 1 + N`, which the long exact homology sequence of the
-truncation triangle turns into an isomorphism in degree `n` as soon as `a ≤ n + 1 - N`. What is
-left is bounded.
-
-The question is local on `S` — that is
-`AlgebraicGeometry.isQuasicoherent_derivedPushforward_of_affineTarget`, which reduces it to an
-affine target — so the quasi-compactness of `S` that the uniform bound needs is not a hypothesis
-of the final statement.
-
-Every imported statement used here — [Stacks, Tag 08D4], the convergence of the tower of
-truncations it rests on, and the affine-locality of quasi-coherence — is baked at
-`CategoryTheory.HasDerivedCategory.standard`, so that model is forced throughout. The locally
-small model of `library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean` arrives with
-the imports
-as a competing instance, and an object of `D(𝒪_X)` taken at that model is not an object of the
-same category; the standard model is therefore given a raised instance priority for this file.
-
-The two spellings `AlgebraicGeometry.Scheme.Modules X` and
-`SheafOfModules (structureSheafRing X.toRingedSpace)` of the category of
-`𝒪_X`-modules are definitionally equal but carry separately declared instances, and instance
-search does not cross between them. `AlgebraicGeometry.derivedPushforwardModules` and its unit
-fix the first spelling by a type ascription, which is what makes the statements of
-[Stacks, Tag 08D4] applicable.
-
-[Stacks, Tag 08D4] is stated with its source spelled `SheafOfModules X.ringCatSheaf`, so applying
-it to `Rf_*` mixes the two spellings: the hypotheses that `f_*` is additive and that `Rf_*` is its
-right derived functor are then asked for at a category spelled one way and an instance spelled the
-other, and no instance can answer that — the mixed instance arguments come out of *unification*
-with the type of `Rf_*`, not out of a search. The two applications below therefore name those two
-hypotheses explicitly, which lets them be crossed by unification, where `Scheme.Modules` does
-unfold.
+* `AlgebraicGeometry.derivedPushforwardModules_isTriangulated`: `Rf_*` is triangulated.
 
 ## References
 
 * [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
-* [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
-* [Stacks Project, Tag 08J5](https://stacks.math.columbia.edu/tag/08J5)
-* [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
 -/
 
 @[expose] public noncomputable section
@@ -97,51 +45,39 @@ namespace AlgebraicGeometry
 
 universe u
 
--- Every imported statement used here is baked at `CategoryTheory.HasDerivedCategory.standard`,
--- and the locally small model of
--- `library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`
--- arrives
--- with the imports as a competing instance of the same priority; raising the priority of the
--- standard model is what puts the two sides of every comparison below in one category.
+-- The imports are stated for the standard model; it takes precedence over the locally small one.
 attribute [local instance 2000] HasDerivedCategory.standard
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [QuasiSeparated f]
 
-/-! ### The derived direct image read on `Scheme.Modules` -/
-
-/-- **The unbounded derived direct image** `Rf_* : D(𝒪_X) ⥤ D(𝒪_S)`, read as a functor between
-the derived categories of `AlgebraicGeometry.Scheme.Modules`.
-
-This is `AlgebraicGeometry.RingedSpace.derivedPushforward` of the underlying morphism of ringed
-spaces; the type ascription is the crossing between the two interchangeable spellings of the
-category of modules on a scheme. -/
+/-- The unbounded derived direct image `Rf_* : D(𝒪_X) ⥤ D(𝒪_S)` on the derived categories of
+`Scheme.Modules`. It is reducible, so that lemmas on `RingedSpace.derivedPushforward` apply to it.
+-/
 abbrev derivedPushforwardModules : DerivedCategory X.Modules ⥤ DerivedCategory S.Modules :=
   RingedSpace.derivedPushforward f.toLRSHom.toShHom
 
-/-- The canonical comparison from degreewise pushforward to `derivedPushforwardModules`. -/
+/-- The canonical map from the direct image to `derivedPushforwardModules`. -/
 abbrev derivedPushforwardModulesUnit :
     (Scheme.Modules.pushforward f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ derivedPushforwardModules f :=
   RingedSpace.derivedPushforwardUnit f.toLRSHom.toShHom
 
-/-- `derivedPushforwardModules` is a right derived functor of degreewise pushforward. -/
+/-- The functor `derivedPushforwardModules` is a right derived functor of the direct image. -/
 instance derivedPushforwardModules_isRightDerivedFunctor :
     (derivedPushforwardModules f).IsRightDerivedFunctor (derivedPushforwardModulesUnit f)
       (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) :=
   RingedSpace.derivedPushforward_isRightDerivedFunctor f.toLRSHom.toShHom
 
-/-- The unbounded derived direct image commutes with the shift, by the universal property of a
-right derived functor. -/
+/-- The unbounded derived direct image commutes with the shift. -/
 instance derivedPushforwardModules_commShift : (derivedPushforwardModules f).CommShift ℤ :=
   Functor.IsRightDerivedFunctor.commShift _ (derivedPushforwardModulesUnit f)
     (HomotopyCategory.quasiIso X.Modules (ComplexShape.up ℤ)) ℤ
 
-/-- The unbounded derived direct image is an exact functor of triangulated categories: it is a
-total right derived functor out of the homotopy category of a Grothendieck abelian category. -/
+/-- The unbounded derived direct image is a triangulated functor. -/
 instance derivedPushforwardModules_isTriangulated :
     (derivedPushforwardModules f).IsTriangulated :=
-  DCAG.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
+  DCAG.Injectives.rightDerivedFunctor_isTriangulated
     (Scheme.Modules.pushforward f) (derivedPushforwardModules f)
     (derivedPushforwardModulesUnit f)
 
@@ -157,7 +93,7 @@ theorem isQuasicoherent_homology_derivedPushforward_single_zero (M : X.Modules)
       ((derivedPushforwardModules f).obj
         ((DerivedCategory.singleFunctor X.Modules 0).obj M))).IsQuasicoherent := by
   have : M.IsQuasicoherent := hM
-  obtain ⟨e⟩ := DCAG.Perfect.CechAugmentation.nonempty_obj_iso_rightDerivedFunctorPlus
+  obtain ⟨e⟩ := CategoryTheory.Functor.nonempty_obj_iso_rightDerivedFunctorPlus
     (Scheme.Modules.pushforward f) (derivedPushforwardModules f)
     (derivedPushforwardModulesUnit f)
     (fun I hI ↦ @isIso_app_isKInjective_of_isRightDerivedFunctor X _ _ _ _ _
@@ -202,30 +138,6 @@ theorem isQuasicoherent_homology_derivedPushforward_singleFunctor (M : X.Modules
       ((DerivedCategory.singleFunctor X.Modules 0).obj M)).symm ≪≫
     (derivedPushforwardModules f).mapIso
       (((DerivedCategory.singleFunctors X.Modules).shiftIso (-c) c 0 (by omega)).app M)) hshift i
-
-/-! ### Stacks 08D5, part (1) -/
-
-/-- The derived direct image preserves quasi-coherent cohomology when the target is affine: an
-affine scheme is quasi-compact and quasi-separated. -/
-@[ega "III 6.2.3" "affine target Y"]
-theorem preservesQuasicoherentOnAffineTarget : PreservesQuasicoherentOnAffineTarget.{u} :=
-  PreservesQuasicoherentOnAffineTarget.of_compactTarget preservesQuasicoherentOnCompactTarget
-
-/-- **[Stacks, Tag 08D5], part (1).** For a quasi-compact and quasi-separated morphism of schemes
-`f : X ⟶ S` the unbounded derived direct image `Rf_*` carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_S)`:
-the cohomology sheaves of `Rf_*E` are quasi-coherent whenever those of `E` are.
-
-The question is local on `S`, and over an affine open of `S` it is the quasi-compact-target case
-`AlgebraicGeometry.preservesQuasicoherentOnCompactTarget`; the name records that affine-local
-route, the same statement being reached by the compact-target route in
-`AlgebraicGeometry.isQuasicoherent_derivedPushforward`. -/
-@[stacks 08D5 "part (1)"]
-theorem isQuasicoherent_derivedPushforward_affineLocal
-    (E : QuasicoherentDerivedCategory X) :
-    DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent S.ringCatSheaf)
-      ((RingedSpace.derivedPushforward f.toLRSHom.toShHom).obj E.obj) :=
-  isQuasicoherent_derivedPushforward_of_affineTarget preservesQuasicoherentOnAffineTarget f E
 
 end AlgebraicGeometry
 

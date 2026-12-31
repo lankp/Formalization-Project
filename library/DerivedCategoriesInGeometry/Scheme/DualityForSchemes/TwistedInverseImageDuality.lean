@@ -2,68 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageDuality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCoherator
-public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeBiduality
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeCoherentDuality
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentDerivedSubcategory
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentCohomology
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaLocallySmall
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
-public import Preliminaries.CohomologyOfSheaves.TransportAlongIso
 public import Preliminaries.Categories.Monoidal.DualityFormulaYoneda
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationCompositionReduction
+public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
+import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomDiagonalLeftTensor
 
 /-!
-# The twisted inverse image of a dual
+# Quasi-coherent cohomology at the standard derived category
 
-Let `f : X ⟶ Y` be a quasi-compact quasi-separated morphism of quasi-compact quasi-separated
-schemes with `Y` Noetherian, let `a` be the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`
-of [Stacks, Tag 0A9E] and let `K` be a dualizing complex on `Y`, with duality functor
-`D_Y = R𝓗om(-, K)`. For `M` in `D^+_Coh(𝒪_Y)` there is an isomorphism
+The property of a complex of `𝒪_X`-modules to have quasi-coherent cohomology sheaves is stated here
+for the standard derived category.  Complexes with coherent cohomology and dualizing complexes on
+locally Noetherian schemes have it.
 
-`a(M) ≅ R𝓗om(Lf^* D_Y(M), a(K))`,
+## Main definitions
 
-natural in `M`. This is the step of the proof of [Stacks, Tag 0AU2] on the compactification: for
-`F` in `D_QCoh(𝒪_X)` the morphisms `F ⟶ R𝓗om(Lf^* D_Y(M), a(K))` are, by [Stacks, Tag 08DJ],
-the definition of `a`, [Stacks, Tag 08EU], [Stacks, Tag 08DJ] again and [Stacks, Tag 0A89], the
-morphisms `Rf_* F ⟶ M`, that is the morphisms `F ⟶ a(M)`.
+* `DCAG.Duality.TwistedInverseImageDuality.qcoh`: the complexes with quasi-coherent cohomology.
 
 ## Main results
 
-* `DCAG.Duality.isPseudoCoherent_derivedSheafHom_of_isDualizingComplex`: on a Noetherian
-  scheme, `D_Y(M)` is pseudo-coherent for `M` in `D^+_Coh(𝒪_Y)`.
-* `DCAG.Duality.TwistedInverseImageDuality.dualityIso`: the natural isomorphism above.
-
-## Implementation notes
-
-The derived internal Hom, the derived tensor product, the projection formula and biduality are
-available at the standard model `CategoryTheory.HasDerivedCategory.standard`, and `a` at the
-locally small model. The chain of bijections is formed at the standard model; the adjunction
-`Rf_* ⊣ a` is read there through `DCAG.DerivedModel.schemeModulesComparison` and
-`DCAG.DerivedModel.derivedPushforwardModelIso`
-(`CategoryTheory.DualityFormula.transportedHomEquiv`).
-
-## References
-
-* [Stacks Project, Tag 0AU2](https://stacks.math.columbia.edu/tag/0AU2)
-* [Stacks Project, Tag 08E8](https://stacks.math.columbia.edu/tag/08E8)
-* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
+* `DCAG.Duality.TwistedInverseImageDuality.qcoh_iff_isDQCoh`: `qcoh` is the property `IsDQCoh`.
+* `DCAG.Duality.TwistedInverseImageDuality.qcoh_of_isDualizingComplex`: dualizing complexes have
+  quasi-coherent cohomology.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -74,13 +45,11 @@ universe u
 
 namespace DCAG.Duality
 
-/-! ### Boundedness and pseudo-coherence of duals -/
-
 section Bounds
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- If the homology sheaves of `E` are coherent, they are quasi-coherent. -/
+/-- Coherent cohomology sheaves are quasi-coherent. -/
 private theorem isQuasicoherent_homology_of_isCoherent {X : Scheme.{u}}
     (E : DerivedCategory X.Modules)
     (h : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsCoherent) (i : ℤ) :
@@ -117,12 +86,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)) (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (DCAG.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
 
 /-- The bijection of the adjunction `- ⊗ᴸ B ⊣ R𝓗om(B, -)` of [Stacks, Tag 08J8] is natural in
 `B`: precomposing `R𝓗om(B, Z) ⟶ R𝓗om(B', Z)` corresponds to tensoring with `B' ⟶ B`. -/
@@ -139,13 +102,16 @@ theorem derivedTensorSheafHomAdjunction_homEquiv_symm_naturality_middle
         (θ ≫ ((RingedSite.derivedSheafHomBifunctor X).map l.op).app Z) =
       ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj A).map l ≫
         ((RingedSite.derivedTensorSheafHomAdjunction X B).homEquiv A Z).symm θ := by
-  simp only [RingedSite.derivedTensorSheafHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv,
-    Equiv.coe_fn_symm_mk]
-  rw [RingedSite.derivedCurryHomEquiv_dinaturality]
+  have h (C : DerivedCategory
+      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)))
+      (φ : A ⟶ ((RingedSite.derivedSheafHomBifunctor X).obj (op C)).obj Z) :
+      ((RingedSite.derivedTensorSheafHomAdjunction X C).homEquiv A Z).symm φ =
+        RingedSite.derivedCurryHomEquiv X A C Z φ :=
+    (Equiv.symm_apply_eq _).2 (by
+      rw [RingedSite.derivedTensorSheafHomAdjunction_homEquiv_apply, AddEquiv.symm_apply_apply])
+  rw [h, h, RingedSite.derivedCurryHomEquiv_dinaturality]
 
 end Site
-
-/-! ### The ingredients at the standard model -/
 
 section Standard
 
@@ -153,7 +119,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (X : Scheme.{u})
 
-/-- `D(𝒪_X)` at the standard model. -/
+/-- The standard derived category of `𝒪_X`-modules. -/
 abbrev Std := DerivedCategory (SheafOfModules.{u}
   (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O))
 
@@ -205,7 +171,7 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 abbrev push : Std X ⥤ Std Y :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom
 
-/-- `Lf^*` at the standard model. -/
+/-- The derived pullback `Lf^*` at the standard derived categories. -/
 abbrev pull : Std Y ⥤ Std X :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
 
@@ -245,9 +211,7 @@ theorem isIso_projectionMap [QuasiCompact f] [QuasiSeparated f] (F : Std X) (D :
 
 end Projection
 
-/-! ### Duals, biduality and the subcategories at the standard model -/
-
-/-- The comparison of the standard and the locally small model of `D(𝒪_X)`. -/
+/-- The equivalence of the standard and the locally small derived category of `𝒪_X`-modules. -/
 abbrev comparison (X : Scheme.{u}) : Std X ≌ DerivedCategory X.Modules :=
   DCAG.DerivedModel.schemeModulesComparison X
 
@@ -266,7 +230,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- `D_QCoh` read at the standard model. -/
+/-- The complexes with quasi-coherent cohomology, at the standard derived category. -/
 abbrev qcoh (X : Scheme.{u}) : ObjectProperty (Std X) :=
   DualityFormula.transportedProperty (comparison X) (Coherator.quasiCoherentProp X)
 
@@ -275,17 +239,16 @@ abbrev plusCoh (X : Scheme.{u}) : ObjectProperty (Std X) :=
   fun M => @DerivedCategoryB.derivedCategoryBPlus X.Modules _ _
     (AlgebraicGeometry.PerfectApproximation.standardModel X) (isCoherentSheaf X) M
 
-/-- An object of `D(𝒪_X)` at the standard model lies in `qcoh X` if and only if its cohomology
-sheaves are quasi-coherent. -/
+/-- A complex lies in `qcoh X` if and only if its cohomology sheaves are quasi-coherent. -/
 theorem qcoh_iff_isDQCoh (E : Std X) :
     qcoh X E ↔ DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing X.toRingedSpace) E :=
-  ⟨fun h i => (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
+  ⟨fun h i ↦ (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
       ((comparison X).functor.obj E) i).2 (h i),
-    fun h i => (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
+    fun h i ↦ (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_standard_iff
       ((comparison X).functor.obj E) i).1 (h i)⟩
 
-/-- On a locally Noetherian scheme, an object of `D(𝒪_X)` with coherent cohomology sheaves lies
-in `qcoh X`. -/
+/-- A complex with coherent cohomology on a locally Noetherian scheme has quasi-coherent
+cohomology. -/
 theorem qcoh_of_isCoherent [IsLocallyNoetherian X] (E : Std X)
     (h : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj E).IsCoherent) : qcoh X E :=
   (qcoh_iff_isDQCoh E).2 (isQuasicoherent_homology_of_isCoherent E h)
@@ -343,7 +306,7 @@ abbrev IsDualizing [IsLocallyNoetherian Y] (K : Std Y) : Prop := IsDualizingComp
 /-- A dualizing complex on a locally Noetherian scheme has quasi-coherent cohomology. -/
 theorem qcoh_of_isDualizingComplex [IsLocallyNoetherian Y] {K : Std Y} (hK : IsDualizingComplex K) :
     qcoh Y K :=
-  qcoh_of_isCoherent K fun i => isCoherent_homology_of_isDualizingComplex hK i
+  qcoh_of_isCoherent K fun i ↦ isCoherent_homology_of_isDualizingComplex hK i
 
 /-- A dualizing complex on a quasi-compact locally Noetherian scheme has bounded below cohomology,
 read at the locally small model. -/
@@ -361,7 +324,8 @@ theorem qcoh_sheafHom_pull [IsNoetherian Y] {K : Std Y} (hK : IsDualizingComplex
     (hM : plusCoh Y M) (A : Std X)
     (hA : qcohPlusProperty X ((comparison X).functor.obj A)) :
     qcoh X (((sheafHom X).obj (op ((pull f).obj (((sheafHom Y).obj (op M)).obj K)))).obj A) := by
-  have hP := AlgebraicGeometry.Scheme.Hom.isPseudoCoherent_derivedPullback f _
+  have hP := RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback
+    f.toLRSHom.toShHom _
     (isPseudoCoherent_derivedSheafHom_of_isDualizingComplex hK hM)
   have hP' := (AlgebraicGeometry.PerfectApproximation.isPseudoCoherent_standard_iff
     ((comparison X).functor.obj ((pull f).obj (((sheafHom Y).obj (op M)).obj K)))).1 hP

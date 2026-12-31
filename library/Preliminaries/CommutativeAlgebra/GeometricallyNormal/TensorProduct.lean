@@ -2,56 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyNormal/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Nilpotent.GeometricallyReduced
 public import Preliminaries.CommutativeAlgebra.GeometricallyNormal.Localization
-
-import Mathlib.Algebra.Field.Shrink
-
-import Mathlib.RingTheory.Localization.BaseChange
-import Preliminaries.CommutativeAlgebra.Nagata.Examples
-import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
-import Preliminaries.CommutativeAlgebra.Separable.TFAE
-import Preliminaries.CommutativeAlgebra.Smooth.Field
-import Preliminaries.CommutativeAlgebra.Smooth.Normal
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Nagata.Examples
+public import Preliminaries.CommutativeAlgebra.Separable.TFAE
+public import Preliminaries.CommutativeAlgebra.Smooth.Field
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Tensor products with a geometrically normal algebra are normal
+# Tensor products with a geometrically normal algebra
 
-Proof of `Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_isNormalRing` (Stacks 06DF):
-for a field `k`, a geometrically normal `k`-algebra `A` and a normal `k`-algebra `B`, the ring
-`A ⊗[k] B` is normal.
-
-The argument is the source's. Normality is local, and localizations of `A` stay geometrically
-normal (Lemma 06DE), so `A` and `B` may be assumed to be normal domains. A normal domain `B` over
-`k` is the directed union of its finitely generated normal `k`-subalgebras — the integral closure
-of a finitely generated subalgebra `C` in its fraction field is finite over `C`, fields being
-Nagata — and the maps `A ⊗[k] B' → A ⊗[k] B` are injective, so by Lemma 037D `B` may be assumed of
-finite type over `k`. Then `A ⊗[k] B` embeds into `K ⊗[k] B` and `A ⊗[k] L`, where `K` and `L` are
-the fraction fields: `K ⊗[k] B` is normal because `K/k` is separable, so `K` is a localization of
-a smooth `k`-algebra and normality ascends along smooth maps (Lemma 033C); and `A ⊗[k] L` is normal
-by geometric normality of `A`. An element of `K ⊗[k] L` lying in both subrings lies in `A ⊗[k] B`
-(linear algebra over `k`), which gives that `A ⊗[k] B` is integrally closed. It is reduced with
-finitely many minimal primes, since `K ⊗[k] B` is a reduced Noetherian localization of it into
-which it embeds, and Lemma 030C concludes.
+Let `A` be a geometrically normal algebra over a field `k`.
 
 ## Main results
 
-* `Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_field`: the base change of a
-  geometrically normal algebra to a field extension in any universe is normal.
-* `Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_isNormalRing`: Stacks 06DF.
-
-## Implementation notes
-
-Geometric normality is `Algebra.IsGeometricallyNormal` (Definition 0380), which quantifies over
-field extensions in the universe of `k`; the extension to all universes goes through the finitely
-generated subextensions, each of which is small over `k`. Normality is the library's `IsNormalRing`
-(Definition 00GV); neither algebra is assumed to be a domain or Noetherian, and `k`, `A`, `B` live
-in independent universes.
+* `Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_field`: `K ⊗[k] A` is normal for
+  field extensions `K/k` in every universe.
+* `Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_isNormalRing`: `A ⊗[k] B` is normal
+  for every normal `k`-algebra `B`.
 
 ## References
 
@@ -148,10 +120,7 @@ end Algebra.IsGeometricallyNormal
 
 namespace Algebra.IsGeometricallyNormal.TensorProductOfNormal
 
-/-- The base change of a normal ring to a geometrically reduced field extension is normal: over a
-finitely generated subextension `F/k`, separable by Lemma 030W, `F` is the fraction field of a
-smooth `k`-algebra (Lemma 0CBM's source, `Algebra.IsSeparableExtension.tfae_exists_smooth`). -/
-@[ega "0 23.1.7" "partial", ega "IV 21.14.4" "special case", ega "IV 6.7.6" "partial"]
+/-- The base change of a normal ring to a geometrically reduced field extension is normal. -/
 private theorem isNormalRing_tensorProduct_of_isGeometricallyReduced (k K B : Type*) [Field k]
     [Field K] [CommRing B] [Algebra k K] [Algebra k B] [Algebra.IsGeometricallyReduced k K]
     (hB : IsNormalRing B) : IsNormalRing (K ⊗[k] B) := by
@@ -282,52 +251,55 @@ private theorem map_map_includeRight_mapLeft :
   · rintro ⟨b, hb, rfl⟩
     exact ⟨Algebra.TensorProduct.includeRight b, Submonoid.mem_map_of_mem _ hb, by simp⟩
 
+/-- `A ⊗[k] Frac(B)` is the localization of `A ⊗[k] B` at the nonzerodivisors of `B`. -/
+private theorem isLocalization_mapRight :
+    let _ := (Algebra.TensorProduct.map (AlgHom.id k A)
+      (IsScalarTower.toAlgHom k B (FractionRing B))).toAlgebra
+    IsLocalization ((nonZeroDivisors B).map (Algebra.TensorProduct.includeRight (R := k) (A := A)))
+      (A ⊗[k] FractionRing B) := by
+  let _ := (Algebra.TensorProduct.map (AlgHom.id k A)
+    (IsScalarTower.toAlgHom k B (FractionRing B))).toAlgebra
+  have : IsScalarTower A (A ⊗[k] B) (A ⊗[k] FractionRing B) :=
+    IsScalarTower.of_algebraMap_eq fun a ↦ by
+      rw [RingHom.algebraMap_toAlgebra, Algebra.TensorProduct.algebraMap_apply,
+        Algebra.TensorProduct.algebraMap_apply]
+      simp
+  exact IsLocalization.tensorProduct_tensorProduct_right k A (nonZeroDivisors B) (FractionRing B)
+    (by ext b; simp [RingHom.algebraMap_toAlgebra])
+
 /-- `A ⊗[k] B` is integrally closed as soon as `Frac(A) ⊗[k] B` and `A ⊗[k] Frac(B)` are normal:
 it is the intersection of these two localizations inside `Frac(A) ⊗[k] Frac(B)`. -/
 private theorem isIntegrallyClosed_tensorProduct_of_fraction_baseChange
     (hS : IsNormalRing (FractionRing A ⊗[k] B)) (hT : IsNormalRing (A ⊗[k] FractionRing B)) :
     IsIntegrallyClosed (A ⊗[k] B) := by
-  let K := FractionRing A
-  let L := FractionRing B
   let R := A ⊗[k] B
-  let S := K ⊗[k] B
-  let T := A ⊗[k] L
-  let U := K ⊗[k] L
-  let f := IsScalarTower.toAlgHom k A K
-  let g := IsScalarTower.toAlgHom k B L
+  let S := FractionRing A ⊗[k] B
+  let T := A ⊗[k] FractionRing B
+  let U := FractionRing A ⊗[k] FractionRing B
+  let f := IsScalarTower.toAlgHom k A (FractionRing A)
+  let g := IsScalarTower.toAlgHom k B (FractionRing B)
   let _ : Algebra R S := (mapLeft (k := k) (A := A) (B := B)).toAlgebra
   let _ : Algebra R T := (Algebra.TensorProduct.map (AlgHom.id k A) g).toAlgebra
   let _ : Algebra R U := (Algebra.TensorProduct.map f g).toAlgebra
-  let _ : Algebra S U := (Algebra.TensorProduct.map (AlgHom.id k K) g).toAlgebra
-  let _ : Algebra T U := (Algebra.TensorProduct.map f (AlgHom.id k L)).toAlgebra
-  have : IsScalarTower A R T := IsScalarTower.of_algebraMap_eq fun a ↦ by
-    rw [RingHom.algebraMap_toAlgebra, Algebra.TensorProduct.algebraMap_apply,
-      Algebra.TensorProduct.algebraMap_apply]
-    simp [R, T, L, g]
-  have : IsScalarTower K S U := IsScalarTower.of_algebraMap_eq (R := K) (S := S) (A := U)
-    fun a ↦ by
-      rw [RingHom.algebraMap_toAlgebra, Algebra.TensorProduct.algebraMap_apply,
-        Algebra.TensorProduct.algebraMap_apply]
-      simp [S, U, K, L, g]
+  let _ : Algebra S U := (Algebra.TensorProduct.map (AlgHom.id k (FractionRing A)) g).toAlgebra
+  let _ : Algebra T U := (Algebra.TensorProduct.map f (AlgHom.id k (FractionRing B))).toAlgebra
   have : IsScalarTower R S U := IsScalarTower.of_algebraMap_eq' <| by
-    ext a <;> simp [RingHom.algebraMap_toAlgebra, R, S, U, K, L, f]
+    ext a <;> simp [RingHom.algebraMap_toAlgebra, R, S, U, f]
   have : IsScalarTower R T U := IsScalarTower.of_algebraMap_eq' <| by
-    ext a <;> simp [RingHom.algebraMap_toAlgebra, R, T, U, K, L, f, g]
+    ext a <;> simp [RingHom.algebraMap_toAlgebra, R, T, U, f, g]
   let M := Algebra.algebraMapSubmonoid R (nonZeroDivisors A)
   let N := (nonZeroDivisors B).map (Algebra.TensorProduct.includeRight (R := k) (A := A))
   have : IsLocalization M S := isLocalization_mapLeft
-  have : IsLocalization N T := IsLocalization.tensorProduct_tensorProduct_right k A
-    (nonZeroDivisors B) L (by ext b; simp [RingHom.algebraMap_toAlgebra, g])
+  have : IsLocalization N T := isLocalization_mapRight
   have : IsLocalization (N.map (algebraMap R S)) U := by
     rw [show N.map (algebraMap R S) = _ from map_map_includeRight_mapLeft]
-    exact IsLocalization.tensorProduct_tensorProduct_right k K (nonZeroDivisors B) L
-      (by ext b; simp [RingHom.algebraMap_toAlgebra, g])
+    exact isLocalization_mapRight
   have : IsIntegrallyClosed S := hS.isIntegrallyClosed
   have : IsIntegrallyClosed T := hT.isIntegrallyClosed
   exact isIntegrallyClosed_of_localization_intersection (S := S) (T := T) (U := U) M N
     (algebraMapSubmonoid_le_nonZeroDivisors_of_flat A R) map_includeRight_nonZeroDivisors_le
     fun s t hst ↦ Algebra.TensorProduct.exists_map_eq_of_map_eq_of_injective f g
-      (IsFractionRing.injective A K) s t (by simpa [RingHom.algebraMap_toAlgebra] using hst)
+      (IsFractionRing.injective A _) s t (by simpa [RingHom.algebraMap_toAlgebra] using hst)
 
 /-- `A ⊗[k] B` has finitely many minimal primes: its localization `Frac(A) ⊗[k] B` is Noetherian
 and `A ⊗[k] B` embeds into it. -/
@@ -347,8 +319,8 @@ private theorem finite_minimalPrimes_tensorProduct [IsDomain A] [Algebra.FiniteT
   rwa [← IsLocalization.minimalPrimes_comap
     (Algebra.algebraMapSubmonoid (A ⊗[k] B) (nonZeroDivisors A)), hker] at h
 
-/-- **06DF for domains, with `B` of finite type.** -/
-@[ega "IV 21.14.4" "special case"]
+/-- Let `A` be geometrically normal over `k` and a domain, and `B` a normal domain of finite type
+over `k`. Then `A ⊗[k] B` is normal. -/
 private theorem isNormalRing_tensorProduct_of_isDomain_of_finiteType [IsDomain A] [IsDomain B]
     [Algebra.FiniteType k B] [Algebra.IsGeometricallyNormal k A] (hB : IsNormalRing B) :
     IsNormalRing (A ⊗[k] B) := by
@@ -368,9 +340,31 @@ private theorem isNormalRing_tensorProduct_of_isDomain_of_finiteType [IsDomain A
 
 end FractionBaseChange
 
-/-- In a normal domain `B` over a field `k`, the image of a finitely generated domain `C` lies in
-a finitely generated normal subalgebra: the image of the integral closure of `C` in its fraction
-field, which is finite over `C` because fields are Nagata. -/
+/-- An injective map from a domain `C` to a normal domain `B` extends to an injective map from the
+integral closure of `C` in its field of fractions. -/
+private theorem exists_injective_algHom_integralClosure {k C B : Type*} [Field k] [CommRing C]
+    [IsDomain C] [CommRing B] [IsDomain B] [IsIntegrallyClosed B] [Algebra k C] [Algebra k B]
+    (f : C →ₐ[k] B) (hf : Function.Injective f) :
+    ∃ l : integralClosure C (FractionRing C) →ₐ[k] B,
+      Function.Injective l ∧ ∀ c, l (algebraMap C _ c) = f c := by
+  let i := IsScalarTower.toAlgHom k B (FractionRing B)
+  have hi : Function.Injective i := IsFractionRing.injective B (FractionRing B)
+  let g : FractionRing C →ₐ[k] FractionRing B :=
+    IsFractionRing.liftAlgHom (K := FractionRing C) (g := i.comp f) (hi.comp hf)
+  have hg (c : C) : g (algebraMap C (FractionRing C) c) = i (f c) :=
+    IsFractionRing.lift_algebraMap (K := FractionRing C) (g := (i.comp f).toRingHom) (hi.comp hf) c
+  let j := g.comp ((integralClosure C (FractionRing C)).val.restrictScalars k)
+  have hj (z) : j z ∈ i.range := (isIntegrallyClosed_iff (FractionRing B)).mp ‹_›
+    (IsIntegral.map_of_comp_eq f.toRingHom g.toRingHom (by ext c; exact (hg c).symm) z.2)
+  let e := AlgEquiv.ofInjective i hi
+  have hl (z) : i (e.symm (j.codRestrict i.range hj z)) = j z :=
+    congrArg Subtype.val (e.apply_symm_apply (j.codRestrict i.range hj z))
+  refine ⟨e.symm.toAlgHom.comp (j.codRestrict i.range hj), fun x y hxy ↦ ?_, fun c ↦ ?_⟩
+  · exact Subtype.ext (g.injective ((hl x).symm.trans ((congrArg i hxy).trans (hl y))))
+  · exact hi ((hl _).trans (hg c))
+
+/-- In a normal domain `B` over a field `k`, the image of a finitely generated domain lies in a
+finitely generated normal subalgebra. -/
 private theorem exists_fg_normal_subalgebra_of_finiteType {k C : Type u} {B : Type v} [Field k]
     [CommRing C] [IsDomain C] [CommRing B] [IsDomain B] [IsIntegrallyClosed B] [Algebra k C]
     [Algebra k B] [Algebra.FiniteType k C] (f : C →ₐ[k] B) (hf : Function.Injective f) :
@@ -383,31 +377,13 @@ private theorem exists_fg_normal_subalgebra_of_finiteType {k C : Type u} {B : Ty
     (Module.Finite.finiteType N)
   have : IsIntegrallyClosed N := integralClosure.isIntegrallyClosedOfFiniteExtension
     (FractionRing C)
-  let i := IsScalarTower.toAlgHom k B (FractionRing B)
-  have hfi : Function.Injective (i.comp f) :=
-    (IsFractionRing.injective B (FractionRing B)).comp hf
-  let g : FractionRing C →ₐ[k] FractionRing B :=
-    IsFractionRing.liftAlgHom (K := FractionRing C) (g := i.comp f) hfi
-  have hg (c : C) : g (algebraMap C (FractionRing C) c) = i (f c) :=
-    IsFractionRing.lift_algebraMap (K := FractionRing C) (g := (i.comp f).toRingHom) hfi c
-  let j : N →ₐ[k] FractionRing B := g.comp (N.val.restrictScalars k)
-  have hjmem (z : N) : j z ∈ i.range :=
-    (isIntegrallyClosed_iff (FractionRing B)).mp ‹IsIntegrallyClosed B›
-      (IsIntegral.map_of_comp_eq f.toRingHom g.toRingHom (by ext c; exact (hg c).symm) z.2)
-  let e := AlgEquiv.ofInjective i (IsFractionRing.injective B (FractionRing B))
-  let l : N →ₐ[k] B := e.symm.toAlgHom.comp (j.codRestrict i.range hjmem)
-  have hl (z : N) : i (l z) = j z :=
-    congrArg Subtype.val (e.apply_symm_apply (j.codRestrict i.range hjmem z))
-  have hli : Function.Injective l := fun x y hxy ↦
-    Subtype.ext (g.injective ((hl x).symm.trans ((congrArg i hxy).trans (hl y))))
+  obtain ⟨l, hl, hlf⟩ := exists_injective_algHom_integralClosure f hf
   refine ⟨l.range, (Subalgebra.fg_iff_finiteType _).mpr
       (Algebra.FiniteType.of_surjective l.rangeRestrict l.rangeRestrict_surjective),
-    IsNormalRing.congr (AlgEquiv.ofInjective l hli).toRingEquiv
+    IsNormalRing.congr (AlgEquiv.ofInjective l hl).toRingEquiv
       (IsNormalRing.of_isIntegrallyClosed N), ?_⟩
   rintro _ ⟨c, rfl⟩
-  have hjc : j (algebraMap C N c) = i (f c) := by simpa [j] using hg c
-  exact ⟨algebraMap C N c, IsFractionRing.injective B (FractionRing B)
-    (by simpa [i] using (hl _).trans hjc)⟩
+  exact ⟨algebraMap C N c, hlf c⟩
 
 /-- In a normal domain `B` over a field `k`, every finitely generated subalgebra lies in a
 finitely generated normal subalgebra. -/
@@ -424,9 +400,17 @@ private theorem exists_fg_normal_subalgebra {k : Type u} {B : Type v} [Field k] 
   exact ⟨T, hT, hn, fun b hb ↦
     hle ⟨e.symm ⟨b, hb⟩, congrArg Subtype.val (e.apply_symm_apply ⟨b, hb⟩)⟩⟩
 
-/-- **06DF for domains.** `B` is the directed union of its finitely generated normal subalgebras.
--/
-@[ega "IV 21.14.4" "special case"]
+private theorem range_map_val_mono {k A B : Type*} [CommRing k] [CommRing A] [CommRing B]
+    [Algebra k A] [Algebra k B] {S T : Subalgebra k B} (h : S ≤ T) :
+    (Algebra.TensorProduct.map (AlgHom.id k A) S.val).range ≤
+      (Algebra.TensorProduct.map (AlgHom.id k A) T.val).range := by
+  rw [show Algebra.TensorProduct.map (AlgHom.id k A) S.val =
+      (Algebra.TensorProduct.map (AlgHom.id k A) T.val).comp
+        (Algebra.TensorProduct.map (AlgHom.id k A) (Subalgebra.inclusion h)) by ext <;> simp]
+  exact AlgHom.range_comp_le_range _ _
+
+/-- Let `A` be geometrically normal over `k` and a domain, and `B` a normal domain over `k`. Then
+`A ⊗[k] B` is normal. -/
 private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v} {B : Type w}
     [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] [IsDomain A] [IsDomain B]
     [Algebra.IsGeometricallyNormal k A] (hB : IsNormalRing B) : IsNormalRing (A ⊗[k] B) := by
@@ -440,12 +424,8 @@ private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v}
     exact ⟨⟨U, hU, hN⟩, le_sup_left.trans hle, le_sup_right.trans hle⟩⟩
   let f (S : Subalgebra k B) : A ⊗[k] S →ₐ[k] A ⊗[k] B :=
     Algebra.TensorProduct.map (AlgHom.id k A) S.val
-  have hmono {S T : Subalgebra k B} (h : S ≤ T) : (f S).range ≤ (f T).range := by
-    have heq : (f T).comp (Algebra.TensorProduct.map (AlgHom.id k A)
-        (Subalgebra.inclusion h)) = f S := by
-      ext a <;> simp [f]
-    rw [← heq]
-    exact AlgHom.range_comp_le_range _ _
+  have hmono {S T : Subalgebra k B} (h : S ≤ T) : (f S).range ≤ (f T).range :=
+    range_map_val_mono h
   refine isNormalRing_of_directedUnion (ι := I) (fun S ↦ (f S.1).range.toSubring)
     (fun _ _ h ↦ hmono h) (fun x ↦ ?_) (fun S ↦ ?_)
   · induction x with
@@ -468,7 +448,7 @@ private theorem isNormalRing_tensorProduct_of_isDomain {k : Type u} {A : Type v}
 end Algebra.IsGeometricallyNormal.TensorProductOfNormal
 
 open Algebra.IsGeometricallyNormal.TensorProductOfNormal in
-/-- **Stacks 06DF.** The tensor product over a field `k` of a geometrically normal `k`-algebra and
+/-- The tensor product over a field `k` of a geometrically normal `k`-algebra and
 a normal `k`-algebra is a normal ring. -/
 @[stacks 06DF, ega "IV 21.14.4" "special case"]
 theorem Algebra.IsGeometricallyNormal.isNormalRing_tensorProduct_of_isNormalRing (k : Type u)

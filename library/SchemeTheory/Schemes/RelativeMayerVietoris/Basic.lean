@@ -2,61 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeMayerVietoris/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.Schemes.RelativeMayerVietoris.Restriction
 
 /-!
-# Degree-zero relative Mayer–Vietoris
+# Relative Mayer–Vietoris in degree zero
 
-Let `X` be a scheme, let `U` and `V` be opens of `X` and let `F` be an `𝒪_X`-module. Writing
-`j_W : W ⟶ X` for the inclusion of an open and `Φ_W := j_{W,*} j_W^* F`
-(`DCAG.AlgebraicGeometry.RelativeMayerVietoris.pushRestrict`), this file proves that
+Let `F` be a module on a scheme and let `Φ_W = j_{W,*} j_W^* F` for an open `W`. For opens `U` and
+`V` the module `Φ_{U ⊔ V}` is the kernel of the difference of the restrictions `Φ_U ⊞ Φ_V ⟶ Φ_{U ⊓
+V}`. On sections this is the sheaf condition.
 
-`Φ_{U ⊔ V} ≅ ker (Φ_U ⊞ Φ_V ⟶ Φ_{U ⊓ V})`,
+## Main definitions
 
-the map being the difference of the two restrictions. On sections over an open `T` this is exactly
-the sheaf condition for `F` and the two-element cover `{U ⊓ T, V ⊓ T}` of `(U ⊔ V) ⊓ T`.
-
-This is the degree-`0` case of relative Mayer–Vietoris, the exact sequence displayed in the proof
-of [Stacks, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC); pushing it forward along a
-morphism `f : X ⟶ S` is free, because `f_*` is a right adjoint and therefore preserves kernels.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mvDiff`: the difference of the restrictions.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mvRes`: the pair of restrictions `Φ_{U ⊔ V} ⟶ Φ_U ⊞
+  Φ_V`.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mayerVietorisIso`: the isomorphism `Φ_{U ⊔ V} ≅ ker
+  (mvDiff)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mvDiff`: the difference of the two restrictions
-  `Φ_U ⊞ Φ_V ⟶ Φ_{U ⊓ V}`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mvRes`: the pair of restrictions
-  `Φ_{U ⊔ V} ⟶ Φ_U ⊞ Φ_V`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mvRes_comp_mvDiff`: the composite is zero.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mayerVietorisIso`: **the isomorphism**
-  `Φ_{U ⊔ V} ≅ ker (mvDiff)`.
-* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mayerVietorisIso_hom_comp_ι`: the isomorphism,
-  followed by the kernel inclusion, is the pair of restrictions `mvRes`, so it is the map the
-  exact sequence of the source names.
-
-## Implementation notes
-
-The isomorphism is obtained by checking that the canonical map into the kernel is an isomorphism,
-and isomorphisms of `𝒪_X`-modules are detected on sections
-(`AlgebraicGeometry.Scheme.Modules.Hom.isIso_iff_isIso_app`); on sections one then has to produce a
-bijection of abelian groups. Injectivity is the separatedness half of the sheaf condition and
-surjectivity is the gluing half, both supplied by
-`SchemeTheory.Schemes.RelativeMayerVietoris.Restriction` once `resPush_app` has
-identified the restriction morphisms on sections.
-
-Sections of a biproduct are handled by `biprod_app_total`, which is `biprod.total` evaluated at a
-section: it writes a section of `Φ_U ⊞ Φ_V` as the sum of the images of its two components, so no
-identification of `Γ(Φ_U ⊞ Φ_V, T)` with a product of abelian groups is needed.
-
-The sections of `Φ_W` over `T` are the sections of `F` over `W.ι ''ᵁ (W.ι ⁻¹ᵁ T)`, and the two
-spellings agree only after unfolding semireducible definitions. Consequently the proofs that cross
-between them are written in term mode, where the elaborator works at default transparency; the
-corresponding `rw` steps fail. The `mvFst`, `mvSnd`, `mvInl`, `mvInr` abbreviations exist only so
-that the type ascriptions on `biprod.fst` and friends do not have to be repeated: as `abbrev`s
-they are reducible, so the `biprod` simp lemmas still apply to them.
+* `DCAG.AlgebraicGeometry.RelativeMayerVietoris.mayerVietorisIso_hom_comp_ι`: followed by the
+  inclusion of the kernel, the isomorphism is `mvRes`.
 
 ## References
 
@@ -86,7 +57,7 @@ spelling. -/
 theorem inf_image_preimage_le (U V T : X.Opens) :
     U.ι ''ᵁ (U.ι ⁻¹ᵁ T) ⊓ V.ι ''ᵁ (V.ι ⁻¹ᵁ T) ≤ (U ⊓ V).ι ''ᵁ ((U ⊓ V).ι ⁻¹ᵁ T) := by
   rw [ι_image_preimage, ι_image_preimage, ι_image_preimage]
-  exact fun x hx => ⟨⟨hx.1.1, hx.2.1⟩, hx.1.2⟩
+  exact fun x hx ↦ ⟨⟨hx.1.1, hx.2.1⟩, hx.1.2⟩
 
 /-! ### Elementary facts about sections of morphisms -/
 
@@ -186,12 +157,12 @@ theorem mvRes_app_snd (T : X.Opens) (x : Γ(pushRestrict F (U ⊔ V), T)) :
 /-- **Separatedness.** `mvRes` is injective on sections: a section of `Φ_{U ⊔ V}` is determined by
 its restrictions to `U` and `V`. -/
 theorem injective_mvRes_app (T : X.Opens) : Function.Injective ((mvRes F U V).app T) :=
-  fun x y hxy => eq_of_res_eq₂ F (sup_image_preimage_le U V T)
+  fun x y hxy ↦ eq_of_res_eq₂ F (sup_image_preimage_le U V T)
     (image_preimage_mono le_sup_left T) (image_preimage_mono le_sup_right T) x y
     (((mvRes_app_fst F U V T x).symm.trans
-      (congrArg (fun z => (mvFst F U V).app T z) hxy)).trans (mvRes_app_fst F U V T y))
+      (congrArg (fun z ↦ (mvFst F U V).app T z) hxy)).trans (mvRes_app_fst F U V T y))
     (((mvRes_app_snd F U V T x).symm.trans
-      (congrArg (fun z => (mvSnd F U V).app T z) hxy)).trans (mvRes_app_snd F U V T y))
+      (congrArg (fun z ↦ (mvSnd F U V).app T z) hxy)).trans (mvRes_app_snd F U V T y))
 
 /-- `mvDiff` on the image of the first inclusion is the restriction to `U ⊓ V`. -/
 theorem mvDiff_app_inl (T : X.Opens) (x : Γ(pushRestrict F U, T)) :
@@ -207,8 +178,8 @@ theorem mvDiff_app_inr (T : X.Opens) (x : Γ(pushRestrict F V, T)) :
       -res F (image_preimage_mono inf_le_right T) x := by
   have h : (mvInr F U V ≫ mvDiff F U V).app T =
       -res F (image_preimage_mono inf_le_right T) := by
-    rw [inr_comp_mvDiff, neg_app, resPush_app]
-    rfl
+    rw [inr_comp_mvDiff, neg_app]
+    exact congrArg Neg.neg (resPush_app F inf_le_right T)
   exact (app_comp_apply _ _ T x).trans (congr($h x))
 
 /-- **Gluing.** A section of `Φ_U ⊞ Φ_V` killed by the difference of the restrictions comes from a
@@ -238,18 +209,17 @@ noncomputable def mvKernelLift : pushRestrict F (U ⊔ V) ⟶ kernel (mvDiff F U
 theorem mvKernelLift_comp_ι : mvKernelLift F U V ≫ kernel.ι _ = mvRes F U V :=
   kernel.lift_ι _ _ _
 
-/-- **The degree-`0` relative Mayer–Vietoris isomorphism**, in the form that the canonical map
-into the kernel is invertible. -/
+/-- The canonical map from `Φ_{U ⊔ V}` to the kernel is an isomorphism. -/
 instance isIso_mvKernelLift : IsIso (mvKernelLift F U V) := by
   rw [Scheme.Modules.Hom.isIso_iff_isIso_app]
   intro T
   rw [ConcreteCategory.isIso_iff_bijective]
   have hfac : ∀ x, (kernel.ι (mvDiff F U V)).app T ((mvKernelLift F U V).app T x)
-      = (mvRes F U V).app T x := fun x =>
+      = (mvRes F U V).app T x := fun x ↦
     (app_comp_apply _ _ T x).trans (congr($(mvKernelLift_comp_ι F U V).app T x))
   have hinj : Function.Injective ((kernel.ι (mvDiff F U V)).app T) :=
     injective_app_of_mono _ T
-  refine ⟨fun x y hxy => injective_mvRes_app F U V T ?_, fun y => ?_⟩
+  refine ⟨fun x y hxy ↦ injective_mvRes_app F U V T ?_, fun y ↦ ?_⟩
   · rw [← hfac x, ← hfac y, hxy]
   · have h0 : (mvDiff F U V).app T ((kernel.ι (mvDiff F U V)).app T y) = 0 := by
       rw [app_comp_apply, kernel.condition, Scheme.Modules.Hom.zero_app]
@@ -257,14 +227,8 @@ instance isIso_mvKernelLift : IsIso (mvKernelLift F U V) := by
     obtain ⟨a, ha⟩ := exists_mvRes_app F U V T _ h0
     exact ⟨a, hinj ((hfac a).trans ha)⟩
 
-/-- **Degree-`0` relative Mayer–Vietoris.** For opens `U` and `V` of a scheme `X` and an
-`𝒪_X`-module `F`, the direct image of the restriction of `F` to `U ⊔ V` is the kernel of the
-difference of the two restrictions
-
-`j_{U,*} j_U^* F ⊞ j_{V,*} j_V^* F ⟶ j_{U ⊓ V,*} j_{U ⊓ V}^* F`.
-
-On sections over an open `T` this is the sheaf condition for the two-element cover
-`{U ⊓ T, V ⊓ T}` of `(U ⊔ V) ⊓ T`. -/
+/-- **Relative Mayer–Vietoris in degree zero.** The module `Φ_{U ⊔ V}` is the kernel of the
+difference of the restrictions `Φ_U ⊞ Φ_V ⟶ Φ_{U ⊓ V}`. -/
 noncomputable def mayerVietorisIso :
     pushRestrict F (U ⊔ V) ≅ kernel (mvDiff F U V) :=
   asIso (mvKernelLift F U V)
@@ -279,5 +243,3 @@ theorem mayerVietorisIso_hom_comp_ι :
   mvKernelLift_comp_ι F U V
 
 end DCAG.AlgebraicGeometry.RelativeMayerVietoris
-
-end

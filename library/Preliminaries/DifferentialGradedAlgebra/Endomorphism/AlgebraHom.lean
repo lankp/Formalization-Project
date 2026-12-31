@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/AlgebraHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,43 +10,16 @@ public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.Defs
 public import Preliminaries.DifferentialGradedAlgebra.Module.Restriction
 
 /-!
-# Left actions on a complex versus homomorphisms into its endomorphism algebra
+# Left actions and homomorphisms to the endomorphism algebra
 
-Let `R` be a commutative ring, `A` a differential graded `R`-algebra, `M` a cochain complex of
-`R`-modules and `E` an endomorphism differential graded algebra of `M`. A left differential graded
-action of `A` on `M` is the same thing as a homomorphism of differential graded algebras
-`A ⟶ E.algebra`: in one direction one extends the degreewise action by the direct-sum
-decomposition of `A`, and in the other one restricts a homomorphism to the homogeneous pieces and
-transports it along the identification of `E.algebra` with the cochains of `M`.
-
-Everything here is proved for an *arbitrary* presentation `E` of the endomorphism algebra, so that
-the canonical construction only has to be plugged in once; that is done in
-`Preliminaries.DifferentialGradedAlgebra.Endomorphism.Basic`.
+Let `A` be a differential graded `R`-algebra, `M` a cochain complex of `R`-modules and `E` an
+endomorphism differential graded algebra of `M`. A left action of `A` on `M` is a homomorphism
+`A ⟶ E.algebra` of differential graded algebras.
 
 ## Main definitions
 
-* `CochainComplex.EndomorphismDGA.ofLeftAction`: the homomorphism `A ⟶ E.algebra` attached to a
-  left action.
-* `CochainComplex.EndomorphismDGA.toLeftAction`: the left action attached to a homomorphism.
-
-## Main results
-
-* `CochainComplex.EndomorphismDGA.ofLeftAction_cochainEquiv`: on a homogeneous element,
-  `ofLeftAction` is given by the action of that element as a cochain. This is what makes the
-  correspondence canonical.
-* `CochainComplex.EndomorphismDGA.toAlgHom_toLeftAction`: `ofLeftAction` and `toLeftAction` are
-  mutually inverse, in the form needed to build the equivalence.
-* `DifferentialGradedAlgebra.LeftAction.ext_action` and
-  `CochainComplex.EndomorphismDGA.hom_ext`: the two extensionality principles the equivalence
-  needs.
-
-## Implementation notes
-
-A homomorphism out of `A` is determined by its restrictions to the homogeneous pieces, so
-`toLinearMap` is assembled with `DirectSum.toModule` out of the decomposition of `A`, and all of
-its multiplicativity statements are proved by `DirectSum.Decomposition.inductionOn`. The one
-genuinely degreewise identity, `toLinearMap_apply_grading`, is therefore proved first and used
-throughout.
+* `CochainComplex.EndomorphismDGA.ofLeftAction`: the homomorphism of a left action
+* `CochainComplex.EndomorphismDGA.toLeftAction`: the left action of a homomorphism
 
 ## References
 
@@ -72,7 +45,7 @@ theorem ext_action {L L' : A.LeftAction M}
   | mk f hone hmul hd =>
     cases L' with
     | mk g hone' hmul' hd' =>
-      obtain rfl : f = g := funext fun n => LinearMap.ext (h n)
+      obtain rfl : f = g := funext fun n ↦ LinearMap.ext (h n)
       rfl
 
 end DifferentialGradedAlgebra.LeftAction
@@ -94,12 +67,9 @@ theorem hom_ext {B : DifferentialGradedAlgebra R} {φ ψ : A.Hom B}
       cases h
       rfl
 
-/-! ### From a left action to a homomorphism -/
-
 variable (L : A.LeftAction M)
 
-/-- The degree-`n` part of the homomorphism attached to a left action, obtained by transporting
-the action along the identification of `E.algebra` with the cochains of `M`. -/
+/-- The homomorphism of a left action in degree `n`. -/
 def componentMap (n : ℤ) : A.grading n →ₗ[R] E.algebra.grading n :=
   (E.cochainEquiv n).symm.toLinearMap.comp (L.action n)
 
@@ -107,17 +77,17 @@ def componentMap (n : ℤ) : A.grading n →ₗ[R] E.algebra.grading n :=
 parts by the direct-sum decomposition of `A`. -/
 noncomputable def toLinearMap : A.A →ₗ[R] E.algebra.A :=
   (DirectSum.toModule R ℤ E.algebra.A
-      (fun n => (E.algebra.grading n).subtype.comp (componentMap A E L n))).comp
+      (fun n ↦ (E.algebra.grading n).subtype.comp (componentMap A E L n))).comp
     (DirectSum.decomposeAlgEquiv A.grading).toLinearMap
 
 /-- On a homogeneous element, the assembled linear map agrees with its degreewise part. -/
 theorem toLinearMap_apply_grading (n : ℤ) (a : A.grading n) :
     toLinearMap A E L a = componentMap A E L n a := by
   change DirectSum.toModule R ℤ E.algebra.A
-      (fun i => (E.algebra.grading i).subtype.comp (componentMap A E L i))
+      (fun i ↦ (E.algebra.grading i).subtype.comp (componentMap A E L i))
       (DirectSum.decompose A.grading (a : A.A)) = _
   rw [DirectSum.decompose_of_mem A.grading a.property,
-    ← DirectSum.lof_eq_of (R := R) (ι := ℤ) (M := fun i => A.grading i) n a,
+    ← DirectSum.lof_eq_of (R := R) (ι := ℤ) (M := fun i ↦ A.grading i) n a,
     DirectSum.toModule_lof]
   rfl
 
@@ -205,8 +175,8 @@ theorem toAlgHom_map_d (x : A.A) :
 differential graded action of `A` on `M`. -/
 noncomputable def ofLeftAction : A.Hom E.algebra where
   toAlgebraHom := toAlgHom A E L
-  map_grading := fun n _ hx => toAlgHom_mem_grading A E L n hx
-  map_d := fun x => toAlgHom_map_d A E L x
+  map_grading := fun n _ hx ↦ toAlgHom_mem_grading A E L n hx
+  map_d := fun x ↦ toAlgHom_map_d A E L x
 
 /-- On a homogeneous element, `ofLeftAction` is the action of that element as a cochain. -/
 theorem ofLeftAction_cochainEquiv (n : ℤ) (a : A.grading n) :
@@ -219,8 +189,6 @@ theorem ofLeftAction_cochainEquiv (n : ℤ) (a : A.grading n) :
   rw [hsub]
   exact cochainEquiv_componentMap A E L n a
 
-/-! ### From a homomorphism to a left action -/
-
 /-- The restriction of a homomorphism of differential graded algebras to the degree-`n` parts. -/
 def homComponentMap (φ : A.Hom E.algebra) (n : ℤ) :
     A.grading n →ₗ[R] E.algebra.grading n where
@@ -231,7 +199,7 @@ def homComponentMap (φ : A.Hom E.algebra) (n : ℤ) :
 /-- The left differential graded action of `A` on `M` attached to a homomorphism of differential
 graded algebras `A ⟶ E.algebra`. -/
 noncomputable def toLeftAction (φ : A.Hom E.algebra) : A.LeftAction M := by
-  refine ⟨fun n => (E.cochainEquiv n).toLinearMap.comp (homComponentMap A E φ n), ?_, ?_, ?_⟩
+  refine ⟨fun n ↦ (E.cochainEquiv n).toLinearMap.comp (homComponentMap A E φ n), ?_, ?_, ?_⟩
   · let oneA : A.grading 0 := ⟨1, SetLike.one_mem_graded A.grading⟩
     let oneE : E.algebra.grading 0 := ⟨1, SetLike.one_mem_graded E.algebra.grading⟩
     have hφ : homComponentMap A E φ 0 oneA = oneE :=
@@ -250,7 +218,7 @@ noncomputable def toLeftAction (φ : A.Hom E.algebra) : A.LeftAction M := by
       Subtype.ext (φ.toAlgebraHom.map_mul (a : A.A) (b : A.A))
     change E.cochainEquiv (n + m) fab = _
     rw [hmul, E.map_mul]
-    rfl
+    dsimp
   · intro n a
     let da : A.grading (n + 1) := ⟨A.d a, A.d_mem n a a.property⟩
     let fa := homComponentMap A E φ n a
@@ -259,7 +227,7 @@ noncomputable def toLeftAction (φ : A.Hom E.algebra) : A.LeftAction M := by
       Subtype.ext (φ.map_d a)
     change E.cochainEquiv (n + 1) fda = _
     rw [hd, E.map_d]
-    rfl
+    dsimp
 
 /-- The degreewise part of the action attached to `φ` is the restriction of `φ`. -/
 theorem componentMap_toLeftAction (φ : A.Hom E.algebra) (n : ℤ) (a : A.grading n) :

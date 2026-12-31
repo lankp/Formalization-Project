@@ -2,11 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Birational/IsoOverDenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.BirationalDenseOpenIso.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.CommutativeAlgebra.Noetherian.Spec
+public import SchemeTheory.MorphismsOfSchemes.Birational.ClosedDenseOpenIso
 public import SchemeTheory.Varieties.Morphisms.Birational.RestrictOpen
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteOverDenseOpen
 public import Preliminaries.Tags.StacksAttribute
@@ -14,44 +17,17 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # A birational morphism is an isomorphism over a dense open
 
-A birational morphism between schemes with finitely many irreducible components is an
-isomorphism over a dense open subscheme of its target, provided it is quasi-compact or
-separated and provided it is locally of finite type with reduced target or locally of finite
-presentation.
-
-The two hypotheses play different roles. The second one is what makes the morphism an
-isomorphism between *some* pair of dense opens, one in the source and one in the target. The
-first one is what lets that pair be replaced by a single dense open of the target: it makes the
-morphism finite over a dense open, and a finite morphism is closed, so the locus where the
-source open fails to cover the fibre can be removed from the target.
-
 ## Main results
 
+* `AlgebraicGeometry.finite_irreducibleComponents_opens`: an open of a scheme with finitely many
+  irreducible components has finitely many irreducible components.
 * `AlgebraicGeometry.exists_dense_open_isIso_morphismRestrict_of_isBirational`: a birational
-  morphism satisfying the two hypotheses is an isomorphism over a dense open of its target.
-
-## Implementation notes
-
-The proof is the composition of two results already available. Shrinking the target to a dense
-open over which the morphism becomes finite is
-`AlgebraicGeometry.exists_dense_open_isFinite`, whose hypothesis that the preimage of the
-generic points is exactly the generic points is supplied for a birational morphism by
-`AlgebraicGeometry.preimage_genericPoints_eq_genericPoints_of_isBirational`. Turning the
-resulting finite birational morphism into an isomorphism over a further dense open is
-`AlgebraicGeometry.exists_dense_open_isIso_morphismRestrict_of_isIntegralHom`, since a finite
-morphism is integral. Composing the two restrictions back into a single one uses Mathlib's
-`AlgebraicGeometry.morphismRestrictRestrict`.
-
-Both halves need the schemes involved to have finitely many irreducible components, and the
-second half needs this for the two open subschemes cut out along the way; that an open
-subscheme inherits the property is `AlgebraicGeometry.finite_irreducibleComponents_opens`,
-obtained by transporting generic points along the open immersion.
+  morphism, quasi-compact or separated, is an isomorphism over a dense open of the target under a
+  finiteness condition.
 
 ## References
 
 * [Stacks Project, Tag 0BAJ](https://stacks.math.columbia.edu/tag/0BAJ)
-* [Stacks Project, Tag 0BAI](https://stacks.math.columbia.edu/tag/0BAI)
-* [Stacks Project, Tag 0BAC](https://stacks.math.columbia.edu/tag/0BAC)
 -/
 
 @[expose] public section
@@ -62,8 +38,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An open subscheme of a scheme with finitely many irreducible components again has finitely
-many irreducible components: its generic points inject into those of the ambient scheme. -/
+/-- An open of a scheme with finitely many irreducible components has finitely many irreducible
+components. -/
 theorem finite_irreducibleComponents_opens {X : Scheme.{u}}
     [Finite (irreducibleComponents X)] (U : X.Opens) :
     Finite (irreducibleComponents U.toScheme) := by
@@ -71,16 +47,15 @@ theorem finite_irreducibleComponents_opens {X : Scheme.{u}}
   have hU : Topology.IsOpenEmbedding U.ι.base := U.ι.isOpenEmbedding
   have hUgen : Finite (genericPoints U.toScheme) := by
     refine Finite.of_injective
-      (fun η : genericPoints U.toScheme =>
+      (fun η : genericPoints U.toScheme ↦
         (⟨U.ι η.1, hU.mem_genericPoints η.2⟩ : genericPoints X)) ?_
     intro a b hab
-    exact Subtype.ext (hU.injective (congrArg (fun z : genericPoints X => (z : X)) hab))
+    exact Subtype.ext (hU.injective (congrArg (fun z : genericPoints X ↦ (z : X)) hab))
   exact Finite.of_equiv _ (genericPoints.equiv (α := U.toScheme))
 
-/-- **Stacks Project, Tag 0BAJ.** A birational morphism between schemes with finitely many
-irreducible components is an isomorphism over a dense open subscheme of its target, provided it
-is quasi-compact or separated and provided it is locally of finite type with reduced target or
-locally of finite presentation. -/
+/-- Let `f : X ⟶ Y` be a birational morphism, quasi-compact or separated, of schemes with finitely
+many irreducible components. If `f` is locally of finite presentation, or locally of finite type
+with `Y` reduced, then it is an isomorphism over a dense open of `Y` ([Stacks, Tag 0BAJ]). -/
 @[stacks 0BAJ]
 theorem exists_dense_open_isIso_morphismRestrict_of_isBirational
     {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -114,5 +89,3 @@ theorem exists_dense_open_isIso_morphismRestrict_of_isBirational
   · exact (Arrow.isIso_iff_isIso_of_isIso (morphismRestrictRestrict f V W).hom).mp hWiso
 
 end AlgebraicGeometry
-
-end

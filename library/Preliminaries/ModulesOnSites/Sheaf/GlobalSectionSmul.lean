@@ -2,48 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GlobalSectionSmul.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
-# Multiplication by a global section, as an endomorphism of the identity functor
+# Multiplication by a global section
 
-Let `R` be a sheaf of rings on a site whose rings of sections are commutative. A compatible
-family of local sections of `R` — an element of `(R.obj ⋙ forget RingCat).sections` — acts on
-every sheaf of `R`-modules by multiplication, naturally in the module, hence defines an
-endomorphism of the identity functor of `SheafOfModules R`. For a site with a terminal object
-`T`, in particular for the site of opens of a topological space with `T = ⊤`, a single section
-`f ∈ R(T)` restricts to such a compatible family and therefore acts in the same way.
-
-This is the form in which multiplication by a global section is consumed by the inverse-system
-results of Stacks 0H39 and 0BLB, which are stated for an arbitrary
-`f : End (𝟭 (SheafOfModules R))`.
+Let `R` be a sheaf of commutative rings on a site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.globalSectionToEnd`: multiplication by a compatible family of
-  sections, as an endomorphism of the identity functor.
-* `DCAG.SheafOfModules.terminalSection`: the compatible family obtained by restricting a
-  section over a terminal object.
-* `DCAG.SheafOfModules.terminalSectionToEnd`: multiplication by a section over a terminal
-  object.
-
-## Main results
-
-* `DCAG.SheafOfModules.globalSectionToEnd_apply` and `terminalSectionToEnd_apply`: on local
-  sections the endomorphism is scalar multiplication by the corresponding local scalar.
-
-## Implementation notes
-
-Commutativity of the rings of sections is assumed in the form `∀ U, IsMulCommutative
-(R.obj.obj U)`, which is what makes multiplication by a section `R.obj X`-linear and hence a
-morphism of sheaves of modules. The module universe is independent of the universes of the
-site and of the sheaf of rings.
+* `DCAG.SheafOfModules.globalSectionToEnd`: the endomorphism of the identity functor of sheaves of
+  `R`-modules of a global section of `R`.
+* `DCAG.SheafOfModules.terminalSectionToEnd`: the same for a section over a terminal object.
 
 ## References
 
@@ -63,9 +39,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 open scoped IsMulCommutative
 
-/-- Multiplication by a compatible family of local sections, on every sheaf of modules. The
-commutativity assumption expresses that the structure sheaf is a sheaf of commutative
-rings. -/
+/-- Multiplication by a compatible family of local sections, on every sheaf of modules. -/
 def globalSectionToEnd (f : (R.obj ⋙ forget RingCat).sections) :
     End (𝟭 (_root_.SheafOfModules.{m} R)) :=
   .of

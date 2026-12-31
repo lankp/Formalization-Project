@@ -2,42 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.DerivedLocality.InvertibilityOnAnOpenCover
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorIsoCompositionLaw
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ConnectivityOnABasis
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackModelAbstract
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackPseudoCoherent
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomStalkTransportClauses
-public import Preliminaries.CohomologyOfSheaves.DerivedCategory.FullnessOfExtensionByZeroDerived
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomRestriction
+public import Preliminaries.Injectives.DerivedCategory.LocallySmall
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.InternalHomRestriction
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 public import Preliminaries.SheavesOfModules.FiniteType
-public import Preliminaries.ModulesOnSites.OverFunctorExact
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorIsoCompositionLaw
-public import Preliminaries.CohomologyOfSheaves.DerivedLocality.InvertibilityOnAnOpenCover
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The canonical map of Tag 08I3 is local on the target
+# The comparison of derived pullback and internal hom is local on the target
 
-Let `h : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  This file shows that the canonical
-map of Tag 08I3,
+Let `h : X ⟶ Y` be a morphism of ringed spaces. The canonical morphism
+`Lh^* RSheafHom(K, M) ⟶ RSheafHom(Lh^* K, Lh^* M)` is an isomorphism if `h` is the inclusion of an
+open subspace. It is compatible with composition of morphisms. Hence, to be an isomorphism on
+cohomology in a given degree is a local condition on `Y`.
 
-`Lh^*R𝓗om(K, M) ⟶ R𝓗om(Lh^*K, Lh^*M)`,
+## Main definitions
 
-is compatible with restriction to open subspaces of `Y`, which is the step "the question is local
-on `Y`" of the proof of Tag 0GM7.
+* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.projectionMap`: the morphism
+  `L(W ⊗ P A) ⟶ L W ⊗ A` of a functor `P` with left adjoint `L`.
 
 ## Main results
 
-* `Transpose.isIso_homComparison_of_isIso_projectionMap`: the comparison of a functor `P` with
-  internal hom is invertible as soon as `P` has a left adjoint `L` for which the projection maps
-  `L(W ⊗ P A) ⟶ L W ⊗ A` are invertible.
-* `Transpose.isIso_projectionMap_of_isIso_unit`: for triangulated categories and a fully faithful
-  left adjoint, the projection maps are invertible as soon as `P` kills `H(A, C)` whenever it kills
-  `C`.
+* `DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_homComparison_of_isIso_projectionMap`:
+  if these morphisms are isomorphisms, then `P` commutes with internal hom.
+* `DCAG.Cohomology.DerivedOpenImmersion.isIso_derivedPullbackSheafHomMap_ofRestrict`: the statement
+  for an open subspace.
+* `DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackSheafHomMap_comp`: the compatibility
+  with composition.
+* `isIso_homologyMap_derivedPullbackSheafHomMap_of_local`: the locality.
+
+## References
+
+* [Stacks Project, Tag 0GM7](https://stacks.math.columbia.edu/tag/0GM7)
 -/
 
 @[expose] public noncomputable section
@@ -73,9 +90,8 @@ variable {D₁ D₂ : Type*} [Category D₁] [Category D₂]
   (m : T₁ ⋙ P ≅ P.prod P ⋙ T₂)
   {L : D₂ ⥤ D₁} (adj : L ⊣ P)
 
-/-- **The projection map** `L(W ⊗ P A) ⟶ L W ⊗ A` of a functor `P` with a left adjoint `L`: the
-transpose under the adjunction of `W ⊗ P A ⟶ P L W ⊗ P A ⟶ P(L W ⊗ A)`, the unit followed by the
-monoidality comparison. -/
+/-- For a functor `P` with left adjoint `L`, the projection morphism `L(W ⊗ P A) ⟶ L W ⊗ A`. It
+corresponds to `W ⊗ P A ⟶ P L W ⊗ P A ⟶ P(L W ⊗ A)`. -/
 @[sga "4 IV 10.5" "more general"]
 def projectionMap (W : D₂) (A : D₁) : L.obj (T₂.obj (W, P.obj A)) ⟶ T₁.obj (L.obj W, A) :=
   (adj.homEquiv _ _).symm (T₂.map (adj.unit.app W ×ₘ 𝟙 (P.obj A)) ≫ m.inv.app (L.obj W, A))
@@ -101,19 +117,18 @@ theorem homEquiv_symm_e₂_comp_homComparison
     Adjunction.homEquiv_naturality_right_symm]
   rfl
 
-/-- **A functor with a left adjoint whose projection maps are invertible commutes with internal
-hom**: the comparison `P H(A, B) ⟶ H(P A, P B)` is invertible.  Precomposition with it is, under
-the adjunction and the two tensor–hom bijections, precomposition with the projection map. -/
+/-- If the projection morphisms `L(W ⊗ P A) ⟶ L W ⊗ A` are isomorphisms for all `W`, then the
+comparison `P H(A, B) ⟶ H(P A, P B)` is an isomorphism. -/
 theorem isIso_homComparison_of_isIso_projectionMap
     (hnat₁ : TensorHomEquivNaturalLeft H₁ T₁ e₁) (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂)
     (A B : D₁) (hπ : ∀ W : D₂, IsIso (projectionMap P T₁ T₂ m adj W A)) :
     IsIso (homComparison P H₁ H₂ T₁ T₂ e₁ e₂ m A B) := by
   apply isIso_of_yoneda_map_bijective
   intro W
-  have hf : (fun g : W ⟶ P.obj ((H₁.obj (op A)).obj B) =>
+  have hf : (fun g : W ⟶ P.obj ((H₁.obj (op A)).obj B) ↦
       g ≫ homComparison P H₁ H₂ T₁ T₂ e₁ e₂ m A B) =
       (e₂ W (P.obj A) (P.obj B)).symm ∘ (adj.homEquiv _ _) ∘
-        (fun k => projectionMap P T₁ T₂ m adj W A ≫ k) ∘ e₁ _ _ _ ∘ (adj.homEquiv _ _).symm := by
+        (fun k ↦ projectionMap P T₁ T₂ m adj W A ≫ k) ∘ e₁ _ _ _ ∘ (adj.homEquiv _ _).symm := by
     funext g
     apply (e₂ W (P.obj A) (P.obj B)).injective
     apply (adj.homEquiv _ _).symm.injective
@@ -125,11 +140,11 @@ theorem isIso_homComparison_of_isIso_projectionMap
   refine (e₂ W (P.obj A) (P.obj B)).symm.bijective.comp
     ((adj.homEquiv _ _).bijective.comp ?_)
   refine Function.Bijective.comp ?_ ((e₁ _ _ _).bijective.comp (adj.homEquiv _ _).symm.bijective)
-  exact ⟨fun k k' h => (cancel_epi _).1 h,
-    fun k => ⟨inv (projectionMap P T₁ T₂ m adj W A) ≫ k, by simp⟩⟩
+  exact ⟨fun k k' h ↦ (cancel_epi _).1 h,
+    fun k ↦ ⟨inv (projectionMap P T₁ T₂ m adj W A) ≫ k, by simp⟩⟩
 
-/-- The image of the projection map under `P` is the unit followed by the monoidality
-comparison. -/
+/-- The unit followed by the image of the projection morphism under `P` is the unit tensored with
+`P A`, followed by the comparison of `P` with tensor products. -/
 theorem unit_comp_map_projectionMap (W : D₂) (A : D₁) :
     adj.unit.app _ ≫ P.map (projectionMap P T₁ T₂ m adj W A) =
       T₂.map (adj.unit.app W ×ₘ 𝟙 (P.obj A)) ≫ m.inv.app (L.obj W, A) :=
@@ -153,11 +168,8 @@ variable [HasZeroObject D₁] [HasZeroObject D₂] [Preadditive D₁] [Preadditi
   [Pretriangulated D₁] [Pretriangulated D₂] [P.CommShift ℤ] [P.IsTriangulated]
 
 include e₁ in
-/-- **The projection maps of a fully faithful left adjoint are invertible** as soon as `P` kills
-`H(A, C)` whenever it kills `C`.  The cone `C` of the projection map is killed by `P`, the unit
-being invertible, so there are no morphisms into it from `L W ⊗ A` — they correspond to morphisms
-`W ⟶ P H(A, C)` — nor from the shift of `L(W ⊗ P A)`; the long exact sequence then forces `C` to
-vanish. -/
+/-- Let `L` be a fully faithful left adjoint of `P`, and suppose that `P C = 0` implies
+`P H(A, C) = 0`. Then the projection morphisms `L(W ⊗ P A) ⟶ L W ⊗ A` are isomorphisms. -/
 theorem isIso_projectionMap_of_isIso_unit (hunit : IsIso adj.unit)
     (hker : ∀ (A C : D₁), IsZero (P.obj C) → IsZero (P.obj ((H₁.obj (op A)).obj C)))
     (W : D₂) (A : D₁) : IsIso (projectionMap P T₁ T₂ m adj W A) := by
@@ -196,11 +208,10 @@ variable {D₁ D₂ D₃ : Type*} [Category D₁] [Category D₂] [Category D₃
   (e₃ : ∀ A B C : D₃, (A ⟶ (H₃.obj (op B)).obj C) ≃ (T₃.obj (A, B) ⟶ C))
   (m : T₁ ⋙ P ≅ P.prod P ⋙ T₂) (m' : T₂ ⋙ P' ≅ P'.prod P' ⋙ T₃)
 
-/-- The monoidality comparison of a composite: that of the first functor, carried by the second,
-followed by that of the second. -/
+/-- The comparison of a composite of functors with tensor products. -/
 def compTensorIso : T₁ ⋙ (P ⋙ P') ≅ (P ⋙ P').prod (P ⋙ P') ⋙ T₃ :=
-  NatIso.ofComponents (fun X => P'.mapIso (m.app X) ≪≫ m'.app (P.obj X.1, P.obj X.2))
-    (fun {X Y} f => by
+  NatIso.ofComponents (fun X ↦ P'.mapIso (m.app X) ≪≫ m'.app (P.obj X.1, P.obj X.2))
+    (fun {X Y} f ↦ by
       have h₁ := m.hom.naturality f
       have h₂ := m'.hom.naturality (P.map f.1 ×ₘ P.map f.2)
       dsimp only [Functor.comp_map, Functor.prod_map, Functor.comp_obj, Functor.prod_obj] at h₁ h₂ ⊢
@@ -208,8 +219,8 @@ def compTensorIso : T₁ ⋙ (P ⋙ P') ≅ (P ⋙ P').prod (P ⋙ P') ⋙ T₃ 
       rw [← Category.assoc, ← P'.map_comp, h₁, P'.map_comp, Category.assoc, h₂]
       exact (Category.assoc _ _ _).symm)
 
-/-- **The comparison of a composite functor with internal hom is the composite of the
-comparisons**: `P'(P H(A, B)) ⟶ P' H(P A, P B) ⟶ H(P' P A, P' P B)`. -/
+/-- The comparison of a composite of functors `P` and `P'` with internal hom is the composite
+`P' P H(A, B) ⟶ P' H(P A, P B) ⟶ H(P' P A, P' P B)`. -/
 theorem homComparison_comp
     (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂) (hnat₃ : TensorHomEquivNaturalLeft H₃ T₃ e₃)
     (A B : D₁) :
@@ -243,9 +254,8 @@ variable {D₁ D₂ : Type*} [Category D₁] [Category D₂]
   (e₂ : ∀ A B C : D₂, (A ⟶ (H₂.obj (op B)).obj C) ≃ (T₂.obj (A, B) ⟶ C))
   (m : T₁ ⋙ P ≅ P.prod P ⋙ T₂) (m' : T₁ ⋙ P' ≅ P'.prod P' ⋙ T₂) (c : P ≅ P')
 
-/-- **The comparison with internal hom is invariant under an isomorphism of monoidal
-functors.**  If `c : P ≅ P'` carries the monoidality comparison of `P` to that of `P'`, the
-comparison of `P'` is that of `P` conjugated by `c`. -/
+/-- Let `c : P ≅ P'` be compatible with the comparisons with tensor products. Then the comparison of
+`P'` with internal hom is the one of `P`, under `c`. -/
 theorem homComparison_congr
     (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂) (hdin₂ : TensorHomEquivDinatural H₂ T₂ e₂)
     (htgt₂ : EquivalenceTranspose.CurriedTargetNatural H₂ T₂ e₂)
@@ -277,8 +287,8 @@ theorem homComparison_congr
   simp only [Category.assoc]
   rw [hc]
 
-/-- `homComparison_congr` with the compatibility of the monoidality comparisons stated on the
-forward maps: `c` is a monoidal natural isomorphism. -/
+/-- The statement of `homComparison_congr`, with the compatibility stated for the inverse
+comparisons. -/
 theorem homComparison_congr'
     (hnat₂ : TensorHomEquivNaturalLeft H₂ T₂ e₂) (hdin₂ : TensorHomEquivDinatural H₂ T₂ e₂)
     (htgt₂ : EquivalenceTranspose.CurriedTargetNatural H₂ T₂ e₂)
@@ -288,7 +298,7 @@ theorem homComparison_congr'
     homComparison P' H₁ H₂ T₁ T₂ e₁ e₂ m' A B =
       c.inv.app _ ≫ homComparison P H₁ H₂ T₁ T₂ e₁ e₂ m A B ≫
         (H₂.map (c.inv.app A).op).app (P.obj B) ≫ (H₂.obj (op (P'.obj A))).map (c.hom.app B) := by
-  refine homComparison_congr H₁ H₂ T₁ T₂ e₁ e₂ m m' c hnat₂ hdin₂ htgt₂ (fun X => ?_) A B
+  refine homComparison_congr H₁ H₂ T₁ T₂ e₁ e₂ m m' c hnat₂ hdin₂ htgt₂ (fun X ↦ ?_) A B
   have h := hm X
   have hcc : T₂.map (c.hom.app X.1 ×ₘ c.hom.app X.2) ≫ T₂.map (c.inv.app X.1 ×ₘ c.inv.app X.2) =
       𝟙 _ := by
@@ -301,8 +311,8 @@ theorem homComparison_congr'
     rw [← h, Iso.inv_hom_id_app_assoc]
   rw [h']
   simp only [Category.assoc]
-  rw [reassoc_of% hcc, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_app]
-  rfl
+  rw [reassoc_of% hcc, Iso.hom_inv_id_app_assoc]
+  exact (c.inv_hom_id_app _).symm
 
 end Congr
 
@@ -315,15 +325,15 @@ variable {CY CX CX' : Type*} [Category CY] [Category CX] [Category CX']
   (μg : pY ⋙ G ≅ G.prod G ⋙ pX) (μf : pX ⋙ F ≅ F.prod F ⋙ pX')
   (μh : pY ⋙ H ≅ H.prod H ⋙ pX')
 
-/-- A monoidality comparison conjugated by isomorphisms of the tensor bifunctors on each
-side. -/
+/-- The comparison of a functor with tensor products, for isomorphic bifunctors. It is reducible
+since it only abbreviates a composite of isomorphisms. -/
 abbrev bridgeTensorIso {C D : Type*} [Category C] [Category D] (P : C ⥤ D)
     {p q : C × C ⥤ C} {p' q' : D × D ⥤ D} (b : p ≅ q) (b' : p' ≅ q')
     (μ : p ⋙ P ≅ P.prod P ⋙ p') : q ⋙ P ≅ P.prod P ⋙ q' :=
   Functor.isoWhiskerRight b.symm P ≪≫ μ ≪≫ Functor.isoWhiskerLeft (P.prod P) b'
 
-/-- **A composition law for monoidality comparisons survives conjugation by isomorphisms of the
-tensor bifunctors.** -/
+/-- The comparisons of functors with isomorphic tensor products are compatible with composition if
+the original ones are. -/
 theorem bridgeTensorIso_comp
     (hlaw : ∀ X : CY × CY, c.hom.app (pY.obj X) ≫ μh.hom.app X =
       F.map (μg.hom.app X) ≫ μf.hom.app (G.obj X.1, G.obj X.2) ≫
@@ -369,8 +379,8 @@ theorem isIso_map_iff_of_comp_iff {C E : Type*} [Category C] [Category E] (Φ : 
     (h : IsIso (Φ.map (x ≫ y)) ↔ IsIso (Φ.map (z ≫ w))) :
     IsIso (Φ.map x) ↔ IsIso (Φ.map w) := by
   rw [Φ.map_comp, Φ.map_comp] at h
-  exact ⟨fun _ => have := h.1 inferInstance; IsIso.of_isIso_comp_left (Φ.map z) (Φ.map w),
-    fun _ => have := h.2 inferInstance; IsIso.of_isIso_comp_right (Φ.map x) (Φ.map y)⟩
+  exact ⟨fun _ ↦ have := h.1 inferInstance; IsIso.of_isIso_comp_left (Φ.map z) (Φ.map w),
+    fun _ ↦ have := h.2 inferInstance; IsIso.of_isIso_comp_right (Φ.map x) (Φ.map y)⟩
 
 end DCAG.Cohomology.DerivedInternalHomPullback.Transpose
 
@@ -383,12 +393,11 @@ open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance] preservesFiniteLimits_jStar preservesFiniteColimits_jStar
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u}) (U : TopologicalSpace.Opens X.carrier)
 
-/-- **Derived extension by zero is left adjoint to the derived pullback along the inclusion of an
-open subspace.** -/
+/-- The derived extension by zero is left adjoint to the derived pullback along the inclusion of an
+open subspace. -/
 def jShriekDerivedPullbackAdjunction :
     (jShriek U (structureSheafRing X)).mapDerivedCategory ⊣
       (derivedPullback (X.ofRestrict U.isOpenEmbedding) :
@@ -401,11 +410,11 @@ def jShriekDerivedPullbackAdjunction :
 fully faithful. -/
 instance isIso_jShriekDerivedPullbackAdjunction_unit :
     IsIso (jShriekDerivedPullbackAdjunction X U).unit := by
-  let := DCAG.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory (structureSheafRing X) U
-  have := (DCAG.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
-    (structureSheafRing X) U).full
-  have := (DCAG.DerivedGlueing.fullyFaithful_jShriek_mapDerivedCategory
-    (structureSheafRing X) U).faithful
+  let := DCAG.ExtensionByZero.fullyFaithfulMapDerivedCategoryJShriek (structureSheafRing X) U
+  have := (DCAG.ExtensionByZero.fullyFaithfulMapDerivedCategoryJShriek (structureSheafRing X)
+    U).full
+  have := (DCAG.ExtensionByZero.fullyFaithfulMapDerivedCategoryJShriek (structureSheafRing X)
+    U).faithful
   exact Adjunction.unit_isIso_of_L_fully_faithful _
 
 /-- An object of a derived category is zero exactly when its image under an exact functor
@@ -417,7 +426,7 @@ theorem isZero_obj_iff_of_iso_mapDerivedCategory {C D : Type*} [Category C] [Cat
     (Z : DerivedCategory C) :
     IsZero (P.obj Z) ↔ ∀ n : ℤ, IsZero (F.obj ((DerivedCategory.homologyFunctor C n).obj Z)) := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
-  refine forall_congr' fun n => ?_
+  refine forall_congr' fun n ↦ ?_
   exact Iso.isZero_iff ((DerivedCategory.homologyFunctor D n).mapIso (θ.app Z) ≪≫
     (DCAG.DerivedCategoryHomology.mapDerivedCategoryHomologyIso F n).app Z)
 
@@ -440,13 +449,13 @@ theorem isZero_modulePullback_ofRestrict_iff (M : SheafOfModules.{u} (structureS
     IsZero ((modulePullback (X.ofRestrict U.isOpenEmbedding)).obj M) ↔
       IsZero ((SheafOfModules.overFunctor (structureSheafRing X) U).obj M) :=
   ((AlgebraicGeometry.SheafOfModules.overFunctorIsoPullback X U M).isZero_iff).symm.trans
-    ⟨fun h => (Functor.map_isZero
+    ⟨fun h ↦ (Functor.map_isZero
         (U.sheafOfModulesEquivOver (structureSheafRing X)).inverse h).of_iso
         ((U.sheafOfModulesEquivOver (structureSheafRing X)).unitIso.app _),
-      fun h => Functor.map_isZero (U.sheafOfModulesEquivOver (structureSheafRing X)).functor h⟩
+      fun h ↦ Functor.map_isZero (U.sheafOfModulesEquivOver (structureSheafRing X)).functor h⟩
 
-/-- **The derived pullback along the inclusion of an open subspace vanishes exactly when the
-derived restriction to the slice site over the open does.** -/
+/-- The derived pullback to an open subspace `U` of an object is zero if and only if its restriction
+to the slice site over `U` is zero. -/
 theorem isZero_derivedPullback_ofRestrict_iff
     (Z : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
     IsZero ((derivedPullback (X.ofRestrict U.isOpenEmbedding)).obj Z) ↔
@@ -454,20 +463,13 @@ theorem isZero_derivedPullback_ofRestrict_iff
   rw [isZero_obj_iff_of_iso_mapDerivedCategory _ _
       (derivedPullbackOpenImmersionIso (X.ofRestrict U.isOpenEmbedding)) Z,
     isZero_obj_iff_of_iso_mapDerivedCategory _ _ (Iso.refl _) Z]
-  exact forall_congr' fun n => isZero_modulePullback_ofRestrict_iff X U _
+  exact forall_congr' fun n ↦ isZero_modulePullback_ofRestrict_iff X U _
 
--- `structureSheafRing` and `DCAG.SheafOfModules.Tensor.ringSheaf` are the same sheaf of rings
--- by `rfl`, and the statements below mix them.  `structureSheafRing` is `@[instance_reducible]`,
--- so it already unfolds both at `implicit` transparency and in instance search, and naming it
--- here would only take the latter away.  Its reduct stops at an explicit-constructor
--- projection, while `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`;
--- these two Mathlib definitions are the gap between them.
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf
 
-/-- **The derived pullback to an open subspace kills `R𝓗om(A, C)` as soon as it kills `C`.**
-Restriction to the slice site over the open commutes with the derived internal hom
-(Tag 08JB), and the derived internal hom into a zero object is zero. -/
+/-- If the restriction of `C` to an open subspace is zero, then so is the restriction of
+`RSheafHom(A, C)`. -/
 theorem isZero_derivedPullback_ofRestrict_derivedSheafHom
     (A C : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X))
     (hC : IsZero ((DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
@@ -484,61 +486,44 @@ theorem isZero_derivedPullback_ofRestrict_derivedSheafHom
       ((DCAG.SheafOfModules.ringedSite X.sheaf).over U)).obj
         (op ((SheafOfModules.overFunctor (structureSheafRing X) U).mapDerivedCategory.obj A)))
       hC').of_iso
-    ((AlgebraicGeometry.RingedSite.derivedHomRestriction
-      (DCAG.SheafOfModules.ringedSite X.sheaf) U).iso A C)
+    (AlgebraicGeometry.RingedSite.derivedHomRestrictionIso
+      (DCAG.SheafOfModules.ringedSite X.sheaf) U A C)
 
-/-- **Tag 08I3 along the inclusion of an open subspace is invertible**: for an open `U` of a
-ringed space `X` and arbitrary `K, M ∈ D(𝒪_X)`, the canonical map
-
-`R𝓗om(K, M)|_U ⟶ R𝓗om(K|_U, M|_U)`
-
-is an isomorphism.  Derived extension by zero is a fully faithful left adjoint of the restriction,
-and the restriction kills `R𝓗om(K, C)` whenever it kills `C`, so the projection maps of the
-adjunction are invertible. -/
+open DCAG.Cohomology.DerivedInternalHomPullback in
+/-- For an open subspace `U` of `X` and `K`, `M` in `D(O_X)`, the morphism
+`RSheafHom(K, M)|_U ⟶ RSheafHom(K|_U, M|_U)` is an isomorphism. -/
 theorem isIso_derivedPullbackSheafHomMap_ofRestrict
     (K M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X)) :
-    IsIso (DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackSheafHomMap
-      (X.ofRestrict U.isOpenEmbedding) K M) := by
-  let : (DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
-      (X.ofRestrict U.isOpenEmbedding)).CommShift ℤ :=
+    IsIso (derivedPullbackSheafHomMap (X.ofRestrict U.isOpenEmbedding) K M) := by
+  let : (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding)).CommShift ℤ :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_commShift _
-  have : (DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
-      (X.ofRestrict U.isOpenEmbedding)).IsTriangulated :=
+  have : (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding)).IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated _
   let adj : (ExtensionByZeroModules.jShriek U (structureSheafRing X)).mapDerivedCategory ⊣
-      DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
-        (X.ofRestrict U.isOpenEmbedding) := jShriekDerivedPullbackAdjunction X U
+      derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding) :=
+    jShriekDerivedPullbackAdjunction X U
   have hunit : IsIso adj.unit := isIso_jShriekDerivedPullbackAdjunction_unit X U
-  have hπ := fun W =>
-    DCAG.Cohomology.DerivedInternalHomPullback.Transpose.isIso_projectionMap_of_isIso_unit
-      (DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
-        (X.ofRestrict U.isOpenEmbedding))
+  have hπ := fun W ↦
+    Transpose.isIso_projectionMap_of_isIso_unit
+      (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding))
       (DCAG.SheafOfModules.derivedSheafHom X.sheaf)
-      (DCAG.Cohomology.DerivedInternalHomPullback.internalHomTensorUncurried X)
-      (DCAG.Cohomology.DerivedInternalHomPullback.internalHomTensorUncurried
-        (X.restrict U.isOpenEmbedding))
-      (fun A B C => (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
+      (internalHomTensorUncurried X) (internalHomTensorUncurried (X.restrict U.isOpenEmbedding))
+      (fun A B C ↦ (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
         (DCAG.SheafOfModules.ringedSite X.sheaf) A B C).toEquiv)
-      (DCAG.Cohomology.DerivedInternalHomPullback.pullbackTensorIso
-        (X.ofRestrict U.isOpenEmbedding)) adj hunit
-      (fun A C hC => isZero_derivedPullback_ofRestrict_derivedSheafHom X U A C hC) W K
-  exact DerivedInternalHomPullback.Transpose.isIso_homComparison_of_isIso_projectionMap
-    (DCAG.Cohomology.DerivedInternalHomPullback.derivedPullbackFunctor
-      (X.ofRestrict U.isOpenEmbedding))
+      (pullbackTensorIso (X.ofRestrict U.isOpenEmbedding)) adj hunit
+      (fun A C hC ↦ isZero_derivedPullback_ofRestrict_derivedSheafHom X U A C hC) W K
+  exact Transpose.isIso_homComparison_of_isIso_projectionMap
+    (derivedPullbackFunctor (X.ofRestrict U.isOpenEmbedding))
     (DCAG.SheafOfModules.derivedSheafHom X.sheaf)
     (DCAG.SheafOfModules.derivedSheafHom (X.restrict U.isOpenEmbedding).sheaf)
-    (DCAG.Cohomology.DerivedInternalHomPullback.internalHomTensorUncurried X)
-    (DCAG.Cohomology.DerivedInternalHomPullback.internalHomTensorUncurried
-      (X.restrict U.isOpenEmbedding))
-    (fun A B C => (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
+    (internalHomTensorUncurried X) (internalHomTensorUncurried (X.restrict U.isOpenEmbedding))
+    (fun A B C ↦ (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
       (DCAG.SheafOfModules.ringedSite X.sheaf) A B C).toEquiv)
-    (fun A B C => (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
+    (fun A B C ↦ (AlgebraicGeometry.RingedSite.derivedCurryHomEquiv
       (DCAG.SheafOfModules.ringedSite (X.restrict U.isOpenEmbedding).sheaf) A B C).toEquiv)
-    (DCAG.Cohomology.DerivedInternalHomPullback.pullbackTensorIso
-      (X.ofRestrict U.isOpenEmbedding)) adj
-    (DCAG.Cohomology.DerivedInternalHomPullback.tensorHomEquivNaturalLeft_ringedSpace X)
-    (DCAG.Cohomology.DerivedInternalHomPullback.tensorHomEquivNaturalLeft_ringedSpace
-      (X.restrict U.isOpenEmbedding)) K M hπ
+    (pullbackTensorIso (X.ofRestrict U.isOpenEmbedding)) adj
+    (tensorHomEquivNaturalLeft_ringedSpace X)
+    (tensorHomEquivNaturalLeft_ringedSpace (X.restrict U.isOpenEmbedding)) K M hπ
 
 end DCAG.Cohomology.DerivedOpenImmersion
 
@@ -550,32 +535,16 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
--- As above: `structureSheafRing` is `@[instance_reducible]` and must stay so, since instance
--- search has to see through it to find the additive structure of a hom group of the derived
--- category; only the two Mathlib definitions bridging its reduct with
--- `Tensor.ringSheaf X.sheaf` need the local attribute.
 attribute [local implicit_reducible] CategoryTheory.sheafCompose
   AlgebraicGeometry.SheafedSpace.sheaf
 
--- `Tensor.ringSheaf` is the third definition in that bridge, and it is seated one level lower,
--- at `instance_reducible`, because the three faults it answers for all live at `.instances`
--- transparency or below.  Per Lean core's reducibility attributes, `implicitReducible`
--- unfolds at `TransparencyMode.implicit`, *strictly above* `.instances`, while
--- `instanceReducible` unfolds at `.instances` and at every level above it; `.instances` is
--- where `rw` does its keyed matching and where instance search runs.  With `Tensor.ringSheaf`
--- left semireducible, `derivedPullbackSheafHomMap_comp`'s `rw` reported the pattern
--- `Transpose.homComparison (derivedPullbackFunctor g ⋙ derivedPullbackFunctor f) …` absent from
--- a target that displays as exactly that; `isIso_map_derivedPullbackSheafHomMap_comp_iff` could
--- not synthesize `IsIso` for a component of the composition isomorphism of Stacks 0D5S; and the
--- two statements of the `Cover` section below asked for `HasDerivedCategory` and for
--- `DerivedCategory.isIso_iff` at `SheafOfModules (structureSheafRing X)` and could not see that
--- that is the category their terms are written in.
 
 section Composite
 
 variable {X Y Z : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- Stacks 079U along `g` then `f`, compared with Stacks 079U along `f ≫ g`, componentwise. -/
+/-- The comparison of derived pullback and tensor products for `f ≫ g` is the one for `g` followed
+by the one for `f`, at a pair of objects. -/
 theorem derivedPullbackTensorIso_comp_app
     (W : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ×
       DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
@@ -591,9 +560,8 @@ theorem derivedPullbackTensorIso_comp_app
             (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).hom.app W.2) :=
   NatTrans.congr_app (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_comp f g) W
 
-/-- **Tag 08I3 along a composite.**  The canonical map along `f ≫ g` is the derived pullback
-along `f` of the canonical map along `g`, followed by the canonical map along `f`, read through
-the composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D5S. -/
+/-- The comparison for `f ≫ g` is the pullback along `f` of the comparison for `g`, followed by the
+comparison for `f`, under the isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`. -/
 theorem derivedPullbackSheafHomMap_comp
     (K M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
     derivedPullbackSheafHomMap (f ≫ g) K M =
@@ -636,8 +604,8 @@ theorem derivedPullbackSheafHomMap_comp
   refine h₁.trans ?_
   congr 2
 
-/-- Tag 08I3 along a composite is invertible after any functor exactly when the derived pullback
-along `f` of the map along `g`, followed by the map along `f`, is. -/
+/-- A functor carries the comparison for `f ≫ g` to an isomorphism if and only if it carries the
+pullback along `f` of the comparison for `g`, followed by the comparison for `f`, to one. -/
 theorem isIso_map_derivedPullbackSheafHomMap_comp_iff {E : Type*} [Category E]
     (Φ : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules X) ⥤ E)
     (K M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)) :
@@ -667,10 +635,9 @@ open DCAG.Cohomology.HigherDirectImage
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y) (V : TopologicalSpace.Opens Y)
 
-/-- **Tag 08I3 is compatible with restriction to an open subspace of the target**, after any
-functor.  For an open `V ⊆ Y`, the restriction to `h⁻¹(V)` of the canonical map along `h` is
-carried by `Φ` to an isomorphism exactly when the canonical map along
-`h|_{h⁻¹(V)} : h⁻¹(V) ⟶ V`, at the restrictions of `K` and `M`, is. -/
+/-- Let `V` be an open subspace of `Y`. A functor carries the restriction to `h⁻¹(V)` of the
+comparison for `h` to an isomorphism if and only if it carries the comparison for `h⁻¹(V) ⟶ V` and
+the restrictions of `K` and `M` to one. -/
 theorem isIso_map_map_derivedPullbackSheafHomMap_iff_restrict {E : Type*} [Category E]
     (Φ : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules
       (restrictToOpen X (preimageOpen h V))) ⥤ E)
@@ -742,10 +709,9 @@ theorem isIso_homologyMap_derivedPullback_openSubspaceInclusion_iff
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y)
 
-/-- **Tag 08I3 is local on the target, degree by degree.**  If every point `x` of `X` has an open
-neighbourhood `V` of `h(x)` in `Y` such that the canonical map along `h|_{h⁻¹(V)} : h⁻¹(V) ⟶ V`, at
-the restrictions of `K` and `M`, is invertible on degree-`n` cohomology, then so is the canonical
-map along `h`. -/
+/-- Suppose that each point `x` of `X` has an open neighbourhood `V` of `h(x)` such that the
+comparison for `h⁻¹(V) ⟶ V` and the restrictions of `K` and `M` is an isomorphism on `H^n`. Then the
+comparison for `h` is an isomorphism on `H^n`. -/
 theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_local (n : ℤ)
     (K M : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y))
     (hloc : ∀ x : X.carrier, ∃ V : TopologicalSpace.Opens Y, h.hom.base x ∈ V ∧
@@ -756,8 +722,8 @@ theorem isIso_homologyMap_derivedPullbackSheafHomMap_of_local (n : ℤ)
     IsIso ((DerivedCategory.homologyFunctor _ n).map (derivedPullbackSheafHomMap h K M)) := by
   choose V hxV hV using hloc
   refine DCAG.Cohomology.isIso_of_isIso_jStar_map_of_iSup_eq_top (structureSheafRing X)
-    (fun x => preimageOpen h (V x)) ?_ _ fun x => ?_
-  · refine eq_top_iff.2 fun x _ => TopologicalSpace.Opens.mem_iSup.2 ⟨x, hxV x⟩
+    (fun x ↦ preimageOpen h (V x)) ?_ _ fun x ↦ ?_
+  · refine eq_top_iff.2 fun x _ ↦ TopologicalSpace.Opens.mem_iSup.2 ⟨x, hxV x⟩
   · refine (isIso_homologyMap_derivedPullback_openSubspaceInclusion_iff (preimageOpen h (V x))
       _ n).1 ?_
     exact (isIso_map_map_derivedPullbackSheafHomMap_iff_restrict h (V x)

@@ -2,33 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/ExtendScalarsBijectiveOfModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 
 /-!
-# Bijectivity of an extended map, read through a model over isomorphic rings
+# Bijectivity of an extended map over isomorphic rings
 
 Let `φ : A →+* A'` be a ring map, `M` an `A`-module, `P` an `A'`-module and `u : M ⟶ P` an
-`A`-linear map (with `P` viewed over `A` through `φ`).  Its extension of scalars is the
-`A'`-linear map `A' ⊗_A M ⟶ P`, `b ⊗ m ↦ b • u m`.
-
-Suppose that this situation has a *model* over another pair of rings: an `R`-algebra `R'`, ring
-isomorphisms `R ≃+* A` and `R' ≃+* A'` compatible with the two ring maps, an `R`-module `Mc`
-additively isomorphic to `M` semilinearly, an `R'`-module `Pc` additively isomorphic to `P`
-semilinearly, and an `R'`-linear `c : R' ⊗_R Mc ⟶ Pc` agreeing with `b ⊗ m ↦ b • u m` through
-these identifications.  If `c` is bijective then so is the extension of scalars of `u`.
-
-The point is that the two tensor products are over *different* rings, so the two maps cannot be
-compared as morphisms of modules.  The additive map `R' ⊗_R Mc ⟶ A' ⊗_A M` that applies the two
-identifications factorwise is surjective, and that is all that is needed.
+`A`-linear map. It extends to `A' ⊗_A M ⟶ P`, `b ⊗ m ↦ b • u m`. This map is bijective if the
+corresponding map is for isomorphic rings `R ⟶ R'` and semilinearly isomorphic modules.
 
 ## Main results
 
-* `DCAG.ModuleCat.bijective_extendScalars_homEquiv_symm_of_model`: if the model map `c` is
-  bijective, then so is the extension of scalars of `u`.
+* `DCAG.ModuleCat.bijective_extendScalars_homEquiv_symm_of_model`: this statement.
 -/
 
 @[expose] public noncomputable section
@@ -49,22 +39,22 @@ variable {A A' : Type v} [CommRing A] [CommRing A'] (φ : A →+* A')
     (hcomp : ∀ r : R, φ (eR r) = eR' (algebraMap R R' r))
     (eM : Mc ≃+ M) (heM : ∀ (r : R) (x : Mc), eM (r • x) = eR r • eM x)
 
-/-- The unit `m ↦ 1 ⊗ m` of extension of scalars, as an additive map. -/
+/-- The additive map `m ↦ 1 ⊗ m`. -/
 abbrev extendScalarsUnit : M →+ (_root_.ModuleCat.extendScalars φ).obj M :=
   (((_root_.ModuleCat.extendRestrictScalarsAdj φ).unit.app M).hom : _ →ₗ[A] _).toAddMonoidHom
 
-/-- The unit of extension of scalars is `φ`-semilinear: `1 ⊗ (t • m) = φ t • (1 ⊗ m)`. -/
+/-- We have `1 ⊗ (t • m) = φ t • (1 ⊗ m)`. -/
 theorem extendScalarsUnit_smul (t : A) (m : M) :
     extendScalarsUnit φ (t • m) = φ t • extendScalarsUnit φ m :=
   ((_root_.ModuleCat.extendRestrictScalarsAdj φ).unit.app M).hom.map_smul t m
 
-/-- A scalar acting on the unit is a pure tensor: `b • (1 ⊗ m) = b ⊗ m`. -/
+/-- We have `b • (1 ⊗ m) = b ⊗ m`. -/
 theorem smul_extendScalarsUnit (b : A') (m : M) :
     b • extendScalarsUnit φ m = (b ⊗ₜ[A, φ] m : (_root_.ModuleCat.extendScalars φ).obj M) :=
   (_root_.ModuleCat.ExtendScalars.smul_tmul φ b 1 m).trans
     (congrArg (fun t ↦ (t ⊗ₜ[A, φ] m : (_root_.ModuleCat.extendScalars φ).obj M)) (mul_one b))
 
-/-- The additive map `R' ⊗_R Mc ⟶ A' ⊗_A M` applying the two identifications factorwise. -/
+/-- The additive map `R' ⊗_R Mc ⟶ A' ⊗_A M` induced by `eR'` and `eM`. -/
 def modelTensorToExtendScalars :
     R' ⊗[R] Mc →+ (_root_.ModuleCat.extendScalars φ).obj M :=
   TensorProduct.liftAddHom
@@ -83,7 +73,7 @@ def modelTensorToExtendScalars :
       change eR' (r • a) • extendScalarsUnit φ (eM x) = eR' a • extendScalarsUnit φ (eM (r • x))
       rw [heM, extendScalarsUnit_smul, smul_smul, Algebra.smul_def, map_mul, ← hcomp, mul_comm]
 
-/-- The additive map `modelTensorToExtendScalars : R' ⊗_R Mc ⟶ A' ⊗_A M` is surjective. -/
+/-- The map `modelTensorToExtendScalars` is surjective. -/
 theorem surjective_modelTensorToExtendScalars :
     Function.Surjective (modelTensorToExtendScalars φ eR eR' hcomp eM heM) := by
   intro w
@@ -95,7 +85,7 @@ theorem surjective_modelTensorToExtendScalars :
   · rintro w₁ w₂ ⟨z₁, e₁⟩ ⟨z₂, e₂⟩
     exact ⟨z₁ + z₂, (map_add _ _ _).trans (congrArg₂ (· + ·) e₁ e₂)⟩
 
-/-- The extension of scalars of `u` on the unit is `u`. -/
+/-- The extension of `u` sends `1 ⊗ m` to `u m`. -/
 theorem extendScalars_homEquiv_symm_extendScalarsUnit (m : M) :
     (((_root_.ModuleCat.extendRestrictScalarsAdj φ).homEquiv _ _).symm u).hom
         (extendScalarsUnit φ m) = u m :=
@@ -103,7 +93,8 @@ theorem extendScalars_homEquiv_symm_extendScalarsUnit (m : M) :
     (((_root_.ModuleCat.extendRestrictScalarsAdj φ).homEquiv _ _).apply_symm_apply u)
 
 include hcomp heM in
-/-- **Bijectivity of an extended map, read through a model over isomorphic rings.** -/
+/-- The map `A' ⊗_A M ⟶ P`, `b ⊗ m ↦ b • u m`, is bijective if the corresponding map `c : R' ⊗_R Mc
+⟶ Pc` is, for compatible isomorphisms of `R`, `R'`, `Mc` and `Pc` with `A`, `A'`, `M` and `P`. -/
 theorem bijective_extendScalars_homEquiv_symm_of_model
     (eP : P ≃+ Pc) (heP : ∀ (a : R') (p : P), eP (eR' a • p) = a • eP p)
     (c : R' ⊗[R] Mc → Pc) (hcadd : ∀ z w, c (z + w) = c z + c w)

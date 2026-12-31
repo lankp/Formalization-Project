@@ -2,41 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleDerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.Simplicial.ExtChangeOfUniverse
+public import Preliminaries.Categories.Localization.AbsoluteLeftDerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.CohomologyOfSheaves.DerivedFunctors.BoundedBelowComparison
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverTriangle
+public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.SectionwiseHomology
+public import Preliminaries.DerivedCategories.Absolute
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedBoundedCohomologicalDimension
+public import Preliminaries.DerivedCategories.DerivedFunctorLongExact
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.Injectives.GabrielPopescu
+public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
+public import Preliminaries.ModulesOnSites.RingedToposSmallModel
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.DoubleResolution
+public import Preliminaries.SheavesOfModules.Bridge.EssentialImage
+public import Preliminaries.SitesAndSheaves.LocallyBijectiveUniverse
+public import SchemeTheory.Descent.AssociatedModule.Quasicoherence
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffineAcyclic
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleEssSurjReduction
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule
 public import SchemeTheory.EtaleCohomology.SmallEtaleEnoughAffineObjects
-public import SchemeTheory.EtaleCohomology.SmallEtaleRingedSiteGrothendieck
-public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.AcyclicObject
 public import SchemeTheory.PropertiesOfSchemes.ExactOnAffineOpens
-public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.SectionwiseHomology
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.SupportedSectionsCanonicalMaps
+public import SchemeTheory.Schemes.RelativeMayerVietoris.Restriction
 
 /-!
-# The derived direct image `Rε_*` of the small étale site
+# The derived direct image to the small Zariski site
 
-Let `S` be a scheme and `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` the morphism of ringed sites of
-Stacks 08H7.  Its direct image `ε_*` on modules is restriction along the inclusion of the small
-Zariski site, `AlgebraicGeometry.SmallEtale.restrictModule`, right adjoint to the
-associated-module functor `ε^*`.  This file constructs the unbounded derived direct image
+Let `ε` be the morphism from the small étale site of a scheme `S` to its small Zariski site.  The
+derived direct image `Rε_* : D(S_étale, 𝒪) ⥤ D(𝒪_S)` is right adjoint to `ε^*`.  On a K-injective
+complex with quasi-coherent cohomology sheaves, `ε_*` commutes with cohomology.
 
-`Rε_* : D(S_étale, 𝒪) ⥤ D(𝒪_S)`
+## Main definitions
 
-from K-injective resolutions, shows that it is right adjoint to the functor `ε^*` induces on
-unbounded derived categories, and computes its cohomology sheaves on complexes with
-quasi-coherent cohomology: for such an `E`,
+* `AlgebraicGeometry.SmallEtale.derivedRestrictModule`: `Rε_*`
+* `AlgebraicGeometry.SmallEtale.derivedAssociatedModuleAdjunction`: `ε^* ⊣ Rε_*`
 
-`H^q(Rε_* E) = ε_* H^q(E)`.
+## Main results
 
-That is the step of the proof of Stacks 071Q which passes through Stacks 03DW, 01XB and 0BKZ.
-Its two inputs are the acyclicity of a quasi-coherent module on an affine object of the small
-étale site, `AlgebraicGeometry.SmallEtale.isZero_rightDerived_evaluation_of_isAffine`, and
-Stacks 0BKZ itself,
-`DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_of_acyclic_cover`.
+* `AlgebraicGeometry.SmallEtale.isIso_homologyComparison_restrictModuleOfSheaf`: `H^q(ε_* I)` is
+  `ε_* H^q(I)`
+
+## References
+
+* [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
+* [Stacks Project, Tag 08H7](https://stacks.math.columbia.edu/tag/08H7)
+* [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
 -/
 
 @[expose] public noncomputable section
@@ -51,25 +73,22 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### `ε^*` and `ε_*` on sheaves of modules -/
 
-/-- `ε^*` is additive, being the pullback of sheaves of modules along a morphism of ringed sites,
-hence a left adjoint of an additive functor. -/
+/-- The functor `ε^*` is additive. -/
 instance additive_associatedModuleOfSheaf : (associatedModuleOfSheaf B S hS).Additive :=
   SheafOfModules.pullback_additive (structureMap B S hS)
 
-/-- `ε^*` is right exact, being a left adjoint. -/
+/-- The functor `ε^*` is right exact. -/
 instance preservesFiniteColimits_associatedModuleOfSheaf :
     PreservesFiniteColimits (associatedModuleOfSheaf B S hS) :=
-  ⟨fun _ _ _ => preservesColimitsOfShape_associatedModuleOfSheaf B S hS _⟩
+  ⟨fun _ _ _ ↦ preservesColimitsOfShape_associatedModuleOfSheaf B S hS _⟩
 
-/-- `ε_*`, the restriction of a sheaf of modules on the small étale site of `S` to the small
-Zariski site, retyped with target `SheafOfModules.{u} S.ringCatSheaf` rather than
-`AlgebraicGeometry.Scheme.Modules`, the source of
-`AlgebraicGeometry.SmallEtale.associatedModuleOfSheaf`. -/
+/-- The functor `ε_*`, the restriction of modules on the small étale site of `S` to the small
+Zariski site. -/
 abbrev restrictModuleOfSheaf :
     SheafOfModules.{u} (structureSheaf B S hS) ⥤ SheafOfModules.{u} S.ringCatSheaf :=
   restrictModule B S hS
 
-/-- `ε^* ⊣ ε_*`, at the retypings `associatedModuleOfSheaf` and `restrictModuleOfSheaf`. -/
+/-- The adjunction `ε^* ⊣ ε_*`. -/
 def associatedModuleOfSheafAdjunction :
     associatedModuleOfSheaf B S hS ⊣ restrictModuleOfSheaf B S hS :=
   associatedModuleAdjunction B S hS
@@ -78,14 +97,13 @@ def associatedModuleOfSheafAdjunction :
 instance additive_restrictModuleOfSheaf : (restrictModuleOfSheaf B S hS).Additive :=
   (associatedModuleOfSheafAdjunction B S hS).right_adjoint_additive
 
-/-- `ε_*` is left exact, being a right adjoint. -/
+/-- The functor `ε_*` is left exact. -/
 instance preservesFiniteLimits_restrictModuleOfSheaf :
     PreservesFiniteLimits (restrictModuleOfSheaf B S hS) :=
   have := (associatedModuleOfSheafAdjunction B S hS).rightAdjoint_preservesLimits
   inferInstance
 
-/-- Every complex of `𝒪`-modules on the small étale site of `S` admits a quasi-isomorphism into a
-K-injective complex: these modules form a Grothendieck abelian category. -/
+/-- Every complex of modules on the small étale site of `S` has a K-injective resolution. -/
 theorem exists_quasiIso_isKInjective
     (K : CochainComplex (SheafOfModules.{u} (structureSheaf B S hS)) ℤ) :
     ∃ (I : CochainComplex (SheafOfModules.{u} (structureSheaf B S hS)) ℤ) (f : K ⟶ I),
@@ -96,29 +114,21 @@ theorem exists_quasiIso_isKInjective
 /-! ### `ε_*` on the cohomology of a K-injective complex -/
 
 open DCAG.Cohomology.HypercohomologyEdge.HomologyComparison in
-/-- **`ε_*` commutes with the cohomology of a K-injective complex with quasi-coherent cohomology
-sheaves**: for such a complex `I` of `𝒪`-modules on the small étale site of `S`, the comparison
-`H^q(ε_* I) ⟶ ε_* H^q(I)` is an isomorphism.
-
-Over an affine open `U` of `S`, the object `U` of the small étale site is affine, so the
-cohomology sheaves of `I` have no higher cohomology over it (Stacks 03DW and 01XB,
-`AlgebraicGeometry.SmallEtale.isZero_rightDerived_evaluation_of_isAffine`), and Stacks 0BKZ makes
-`I^{q-1}(U) ⟶ Z^q(I)(U) ⟶ H^q(I)(U) ⟶ 0` exact.  These are the sections over `U` of
-`ε_*` applied to the cokernel presentation of `H^q(I)`, and the affine opens form a basis of
-`S`, so that presentation stays a cokernel presentation after `ε_*`. -/
+/-- For a K-injective complex `I` of modules on the small étale site of `S` with quasi-coherent
+cohomology sheaves, the comparison `H^q(ε_* I) ⟶ ε_* H^q(I)` is an isomorphism. -/
 theorem isIso_homologyComparison_restrictModuleOfSheaf
     (I : CochainComplex (SheafOfModules.{u} (structureSheaf B S hS)) ℤ) (hI : I.IsKInjective)
     (hqc : ∀ m, (I.homology m).IsQuasicoherentOnSite) (q : ℤ) :
     IsIso (homologyComparison (restrictModuleOfSheaf B S hS) I q) := by
   obtain ⟨hex, hepi⟩ := Scheme.exact_and_epi_of_isAffineOpen.{u} (X := S)
-    (cyclesHomologyShortComplex (restrictModuleOfSheaf B S hS) I q) (fun U hU => by
+    (cyclesHomologyShortComplex (restrictModuleOfSheaf B S hS) I q) (fun U hU ↦ by
       have hU' : AlgebraicGeometry.IsAffine
           ((toScheme B S hS).obj ((opensToSmallEtale B S hS).obj U)) := hU
       exact DCAG.Cohomology.HypercohomologyEdge.exact_and_epi_sections_of_acyclic_cover
         (structureSheaf B S hS) I hI
-        (fun V => AlgebraicGeometry.IsAffine ((toScheme B S hS).obj V))
+        (fun V ↦ AlgebraicGeometry.IsAffine ((toScheme B S hS).obj V))
         (hasEnoughObjects_isAffine B S hS)
-        (fun V hV p hp m => isZero_rightDerived_evaluation_of_isAffine B S hS _ (hqc m) V hV p hp)
+        (fun V hV p hp m ↦ isZero_rightDerived_evaluation_of_isAffine B S hS _ (hqc m) V hV p hp)
         hU' q)
   exact isIso_homologyComparison_of_exact_of_epi _ I q hex hepi
 
@@ -129,13 +139,13 @@ section Derived
 variable [HasDerivedCategory.{w₁} (SheafOfModules.{u} S.ringCatSheaf)]
   [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B S hS))]
 
-/-- Degreewise `ε_*`, followed by localization to the derived category. -/
+/-- The functor `ε_*` from the homotopy category to the derived category. -/
 abbrev restrictModuleToDerived :
     HomotopyCategory (SheafOfModules.{u} (structureSheaf B S hS)) (ComplexShape.up ℤ) ⥤
       DerivedCategory (SheafOfModules.{u} S.ringCatSheaf) :=
   (restrictModuleOfSheaf B S hS).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- K-injective resolutions compute the derived direct image pointwise. -/
+/-- The functor `ε_*` has a pointwise right derived functor. -/
 instance restrictModuleToDerived_hasPointwiseRightDerivedFunctor :
     (restrictModuleToDerived B S hS).HasPointwiseRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheaf B S hS))
@@ -143,21 +153,20 @@ instance restrictModuleToDerived_hasPointwiseRightDerivedFunctor :
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       _, _, 0, _, _, 0} (restrictModuleToDerived B S hS) (exists_quasiIso_isKInjective B S hS)).1
 
-/-- **`Rε_*`**, the unbounded derived direct image along `ε : S_étale ⟶ S_Zar`: the total right
-derived functor of degreewise `ε_*`. -/
+/-- The derived direct image `Rε_* : D(S_étale, 𝒪) ⥤ D(𝒪_S)`. -/
 abbrev derivedRestrictModule :
     DerivedCategory (SheafOfModules.{u} (structureSheaf B S hS)) ⥤
       DerivedCategory (SheafOfModules.{u} S.ringCatSheaf) :=
   (restrictModuleToDerived B S hS).totalRightDerived DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheaf B S hS)) (ComplexShape.up ℤ))
 
-/-- The canonical comparison `ε_* K ⟶ Rε_* K`. -/
+/-- The comparison `ε_* K ⟶ Rε_* K`. -/
 abbrev derivedRestrictModuleUnit :
     restrictModuleToDerived B S hS ⟶ DerivedCategory.Qh ⋙ derivedRestrictModule B S hS :=
   (restrictModuleToDerived B S hS).totalRightDerivedUnit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheaf B S hS)) (ComplexShape.up ℤ))
 
-/-- A K-injective complex computes `Rε_*`. -/
+/-- The comparison `ε_* I ⟶ Rε_* I` is an isomorphism for a K-injective complex `I`. -/
 theorem isIso_derivedRestrictModuleUnit_app_of_isKInjective
     (I : CochainComplex (SheafOfModules.{u} (structureSheaf B S hS)) ℤ) (hI : I.IsKInjective) :
     IsIso ((derivedRestrictModuleUnit B S hS).app
@@ -166,16 +175,13 @@ theorem isIso_derivedRestrictModuleUnit_app_of_isKInjective
     (restrictModuleToDerived B S hS) (exists_quasiIso_isKInjective B S hS)).2
     DerivedCategory.Qh (derivedRestrictModule B S hS) (derivedRestrictModuleUnit B S hS) I hI
 
-/-- **`ε^* ⊣ Rε_*` on unbounded derived categories**, the adjunction induced by `ε^* ⊣ ε_*`,
-`ε^*` being exact (Stacks 08H8). -/
+/-- The adjunction `ε^* ⊣ Rε_*` between `D(𝒪_S)` and `D(S_étale, 𝒪)`. -/
 def derivedAssociatedModuleAdjunction :
     (associatedModuleOfSheaf B S hS).mapDerivedCategory ⊣ derivedRestrictModule B S hS :=
-  DCAG.Cohomology.SupportedComplexes.derivedAdjunctionOfExactLeftAdjoint
+  DCAG.DerivedFunctor.derivedAdjunction
     (associatedModuleOfSheafAdjunction B S hS) (derivedRestrictModule B S hS)
     (derivedRestrictModuleUnit B S hS) (exists_quasiIso_isKInjective B S hS)
 
 end Derived
 
 end AlgebraicGeometry.SmallEtale
-
-end

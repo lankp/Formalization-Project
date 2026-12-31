@@ -2,61 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/DescentDatumSaturation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.OpenImmersionEtaleDescent
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The subset of a chart cut out by a descent datum descends
+# The range of a descent datum descends
 
-Let `f : X ⟶ Y` be a morphism of presheaves on the big fppf site of a scheme `S`, let
-`h : yoneda.obj a ⟶ Y` be a chart of its target, let `q : c ⟶ a` be a surjective étale morphism
-of the site, and let `(m, r)` present a presheaf `A` as the base change of `f` along
-`yoneda.map q ≫ h`. When `r` is relatively representable it has a *range* in the underlying
-scheme of `c`, the image of the representing object of its base change along the identity. This
-file proves that that subset descends to `a` as a *subset*: it is saturated for `q`, and its
-image in `a` is closed, respectively locally closed, as soon as it is.
-
-This is the part of the effective descent of Stacks 03I2 which is free of any quasi-coherent
-input, and it is proved for an arbitrary descent datum, with no hypothesis on the property
-carried by `r`. For an open immersion the descended subset determines the descended object; a
-closed subscheme is instead determined by a quasi-coherent ideal, whose descent is Stacks 0247.
+Let `f : X ⟶ Y` be a morphism of presheaves on the big fppf site of `S`, `h : h_a ⟶ Y`, and
+`q : c ⟶ a` a surjective étale morphism of the site.  If the base change `r : A ⟶ h_c` of `f` is an
+immersion, then its image in `c` is the preimage of a locally closed subset of `a`.
 
 ## Main results
 
-* `IsOpenMap.isClosed_image_of_preimage_image_eq` and
-  `IsOpenMap.isLocallyClosed_image_of_preimage_image_eq`: a continuous open surjection is a
-  topological quotient map, so the image of a saturated closed set is closed; and, because a
-  saturated set has saturated coborder, the image of a saturated locally closed set is locally
-  closed.
-* `AlgebraicGeometry.Space.preimage_image_range_eq_range`: **the range of a descent datum is
-  saturated.** The preimage under the chart of the image of the range is the range again. No
-  property of `r` is used: only that it is relatively representable, and that its two pullbacks
-  to `c ×[a] c` have the same range, which is
-  `AlgebraicGeometry.Space.preimage_range_eq_preimage_range`.
-* `AlgebraicGeometry.Space.exists_isClosed_preimage_eq_range_of_isClosedImmersion` and
-  `AlgebraicGeometry.Space.exists_isLocallyClosed_preimage_eq_range_of_isImmersion`: **the
-  underlying set of a closed-immersion, respectively immersion, descent datum descends.** There
-  is a closed, respectively locally closed, subset of the base whose preimage under the chart is
-  the range of the datum.
-
-## Implementation notes
-
-The saturation of the range combines `AlgebraicGeometry.Space.preimage_range_eq_preimage_range`
-with `AlgebraicGeometry.Scheme.image_preimage_eq_of_isPullback`; the closed and locally closed
-conclusions are then read off by point-set topology, through `IsOpenMap.isQuotientMap` and
-`coborder_preimage`. `AlgebraicGeometry.Space.preimage_image_range_eq_range` needs the chart to be
-surjective, and uses it only to cancel `pullback.snd q q` against its own preimage; étaleness
-enters only through the openness of the chart in the two closed and locally closed statements.
+* `IsOpenMap.isLocallyClosed_image_of_preimage_image_eq`: the image of a saturated locally closed
+  set under an open continuous surjection is locally closed.
+* `AlgebraicGeometry.Space.preimage_image_range_eq_range`: the image of `r` is saturated for `q`.
+* `AlgebraicGeometry.Space.exists_isLocallyClosed_preimage_eq_range_of_isImmersion`
 
 ## References
 
-* [Stacks Project, Tag 023V](https://stacks.math.columbia.edu/tag/023V)
-* [Stacks Project, Tag 0247](https://stacks.math.columbia.edu/tag/0247)
-* [Stacks Project, Tag 02W8](https://stacks.math.columbia.edu/tag/02W8)
 * [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
 -/
 
@@ -66,12 +37,8 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-! ### Images of saturated sets under a continuous open surjection -/
-
-/-- The image of a *saturated* locally closed set under a continuous open surjection is locally
-closed. A set is locally closed exactly when its coborder is open, and the coborder of a
-preimage is the preimage of the coborder for an open continuous map, so the coborder of a
-saturated set is again saturated; quotient maps then transfer its openness. -/
+/-- The image of a saturated locally closed set under an open continuous surjection is locally
+closed. -/
 theorem IsOpenMap.isLocallyClosed_image_of_preimage_image_eq {X Y : Type*} [TopologicalSpace X]
     [TopologicalSpace Y] {φ : X → Y} (hopen : IsOpenMap φ) (hcont : Continuous φ)
     (hsurj : Function.Surjective φ) {T : Set X} (hsat : φ ⁻¹' (φ '' T) = T)
@@ -91,16 +58,9 @@ variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
     {a c : BigFppfOver B S hS} {h : yoneda.obj a ⟶ Y} {q : c ⟶ a}
     {A : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {m : A ⟶ X} {r : A ⟶ yoneda.obj c}
 
-/-- **The subset of the chart cut out by a descent datum is saturated.** Let `(m, r)` present `A`
-as the base change of `f` along `yoneda.map q ≫ h`, with `r` relatively representable and `q`
-surjective on underlying schemes. Then the preimage under `q` of the image of the range of the
-datum is the range again.
-
-The two pullbacks of the datum to `c ×[a] c` have the same range, by
-`AlgebraicGeometry.Space.preimage_range_eq_preimage_range`; the preimage under `q` of the image
-of a set is the image under one projection of the preimage under the other, by
-`AlgebraicGeometry.Scheme.image_preimage_eq_of_isPullback`; and the projection used to take the
-image is surjective, being a base change of `q`. No property of `r` is involved. -/
+/-- Let `r : A ⟶ h_c` be the base change of `f : X ⟶ Y` along `h_c ⟶ h_a ⟶ Y`.  If `r` is
+representable and `q : c ⟶ a` is surjective, then the image of `r` in `c` is the preimage of its
+image in `a`. -/
 theorem preimage_image_range_eq_range (sq : IsPullback m r f (yoneda.map q ≫ h))
     (hrep : yoneda.relativelyRepresentable r)
     (hqs : Surjective ((BigFppfOver.toScheme B S hS).map q)) :
@@ -118,10 +78,9 @@ theorem preimage_image_range_eq_range (sq : IsPullback m r f (yoneda.map q ≫ h
   rw [← Scheme.image_preimage_eq_of_isPullback sqD,
     preimage_range_eq_preimage_range sq hrep, Set.image_preimage_eq _ hsnd.surj]
 
-/-- **The underlying locally closed set of an immersion descent datum descends.** Let `(m, r)`
-present `A` as the base change of `f` along `yoneda.map q ≫ h`, with `q` surjective étale and `r`
-relatively representable with immersion represented base changes. Then there is a locally closed
-subset of the underlying scheme of `a` whose preimage under `q` is the range of the datum. -/
+/-- Let `r : A ⟶ h_c` be the base change of `f : X ⟶ Y` along `h_c ⟶ h_a ⟶ Y`, for a surjective
+étale morphism `q : c ⟶ a`.  If `r` is an immersion, then its image in `c` is the preimage of a
+locally closed subset of `a`. -/
 theorem exists_isLocallyClosed_preimage_eq_range_of_isImmersion
     (sq : IsPullback m r f (yoneda.map q ≫ h))
     (hqs : Surjective ((BigFppfOver.toScheme B S hS).map q))
@@ -147,5 +106,3 @@ theorem exists_isLocallyClosed_preimage_eq_range_of_isImmersion
 end Space
 
 end AlgebraicGeometry
-
-end

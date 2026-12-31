@@ -2,31 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsPseudoCoherenceStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsSliceSubcomplex
-public import Preliminaries.CohomologyOnSites.Perfect.LeftDualCoevaluationSectionOnASite
-public import Preliminaries.DerivedCategories.DerivedCategory.SpliceAtADegree
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RetractOfAPerfectObject
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
-public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreservation
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
-public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
-public import Preliminaries.CohomologyOnSites.TensorComplex.LocalPureTensorSections
-public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TotalComplexMono
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
-public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 public import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 public import Mathlib.Algebra.Homology.QuasiIso
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RetractOfAPerfectObject
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TotalComplexMono
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
+public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreservation
+public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
+public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsSliceSubcomplex
+public import Preliminaries.CohomologyOnSites.Perfect.LeftDualCoevaluationSectionOnASite
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlongAnExactFunctor
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
+public import Preliminaries.CohomologyOnSites.TensorComplex.LocalPureTensorSections
+public import Preliminaries.DerivedCategories.DerivedCategory.SpliceAtADegree
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorEssentiallySmall
 public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackGlobalPresentation
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
 
 /-!
 # The inductive step of the pseudo-coherence of an invertible object, on a ringed site
@@ -135,7 +150,7 @@ theorem exists_kFlat_splice (M : DCAG.SheafOfModules.DerivedMonoidal.DerivedModu
     exact fun i hi => DerivedCategory.isZero_homology_obj₃_of_triangle _ hT m hiso hepi i
       (by omega)
   obtain ⟨Lc, hLflat, hLle, ⟨eL⟩⟩ :=
-    DCAG.Cohomology.DerivedPullbackOnRingedTopoi.exists_flatRepresentative_of_isLE X L (m - 1) hL
+    DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE L (m - 1)
   obtain ⟨Mc, ι, π, hι, hπ, hdist⟩ :=
     CochainComplex.exists_splice_triangle E Lc m (eL.hom ≫ g)
   let e := isoTriangleOfIso₁₃ _ _ hdist hT (Iso.refl _) eL (by simp)
@@ -151,9 +166,9 @@ theorem exists_kFlat_splice (M : DCAG.SheafOfModules.DerivedMonoidal.DerivedModu
       (O := X.O) (Mc.X i) := fun i => by
     rcases lt_or_ge i m with h | h
     · have := hπ i h
-      exact DCAG.SheafOfModules.isFlat_of_iso X (asIso (π.f i)).symm (hLflat i)
+      exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso X.O (asIso (π.f i)).symm (hLflat i)
     · have := hι i h
-      exact DCAG.SheafOfModules.isFlat_of_iso X (asIso (ι.f i))
+      exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso X.O (asIso (ι.f i))
         (DCAG.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree _ (hE.termDirectSummand i))
   have hle : Mc.IsStrictlyLE (max b m) :=
     ⟨fun i hi => hMb i (by
@@ -197,7 +212,7 @@ theorem restrictMod_strictlyPerfect_data (W : X.C) (m : ℤ) (E : Complexes X.O)
         ((restrictMod E W).X i) := by
   have hRE : IsStrictlyPerfect (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)
       (restrictMod E W) :=
-    DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex (ovF X W) (Iso.refl _) hE
+    SheafOfModules.isStrictlyPerfect_map (ovF X W) (Iso.refl _) hE
   exact ⟨fun i hi => (ovF X W).map_isZero (E.isZero_of_isStrictlyGE m i hi),
     hRE.termDirectSummand⟩
 
@@ -259,7 +274,7 @@ theorem isPseudoCoherentFrom_slice_step (W : X.C) (m : ℤ) (Mc Nc : Complexes X
   obtain ⟨r⟩ := nonempty_retract_restrictMod_of_tensorIsoUnit W Mc Nc hMk hNk γ t ht hβ _
     (sliceGenSubcomplexι (L := restrictMod Mc W) tdeg a e') _ hs
   obtain ⟨Z, eZ, -⟩ := Pretriangulated.exists_iso_biprod_of_retraction r.i r.r r.retract
-  exact isPseudoCoherentFrom_left_of_biprod_general (X.over W) _ Z (m - 1)
+  exact isPseudoCoherentFrom_left_of_biprod (X.over W) _ Z (m - 1)
     (isPseudoCoherentFrom_of_iso (X.over W) (m - 1) hK' eZ.symm)
 
 /-- **The inductive step, given the approximation on the whole site.** Let `M` be invertible in
@@ -294,7 +309,7 @@ theorem isPseudoCoherentFrom_sub_one_of_approximation
     change (symmetricMonoidalDerived X.O).unitIso.inv ≫
       ((symmetricMonoidalDerived X.O).unitIso.hom ≫ γ.inv ≫ cmp.inv) ≫ cmp.hom = γ.inv
     simp
-  refine isPseudoCoherentFrom_of_locally_general X M (m - 1) (fun U => ?_)
+  refine isPseudoCoherentFrom_of_locally X M (m - 1) (fun U => ?_)
   obtain ⟨S₁, hS₁, hdata⟩ := exists_coveringSieve_coevaluationSection X U Mc Nc hMk hNk η
   refine ⟨fun {W} _ => (X.over W).IsPseudoCoherentFrom
       ((SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)

@@ -2,56 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionExtensionNoAmple/Cover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Basic
+public import SchemeTheory.PropertiesOfSchemes.FinGenFromCover.Powers
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Ample
 
 /-!
-# The cover the gluing argument of Stacks Tag 01PW needs, without ampleness
+# Covers by affine opens in nonvanishing loci
 
-`DCAG.SectionExtension.exists_common_degree_affine_cover` produces, **from ampleness of `L`**, a
-single degree `N` carrying a finite family `c i` of homogeneous elements whose nonvanishing loci
-are *affine* and cover `X`, together with a power of a prescribed element in that same degree.
+Let `L` be an invertible module on a quasi-compact scheme such that every point lies in the
+nonvanishing locus of a section of a positive power of `L`. This is weaker than ampleness, since the
+loci need not be affine; the pullback of an ample module along any morphism has the property.
 
-Ampleness is used there for exactly one thing: that the nonvanishing locus `X_b` through a point
-can be chosen affine. This file drops that, and keeps everything else:
+## Main definitions
 
-> if every point of a quasi-compact `X` lies in *some* `X_b` for `b` homogeneous of positive
-> degree, there is one degree `N` carrying a finite family `c i` and a finite family of **affine
-> opens `V i ⊆ X_{c i}`** covering `X`, plus a power of a prescribed element in degree `N`.
+* `DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing`
 
-The affine opens are obtained by refining each `X_{b}` along the basis of affine opens
-(`AlgebraicGeometry.Scheme.isBasis_affineOpens`) rather than by asking `X_b` to be affine itself.
-That weakening is the whole point: the gluing argument only ever uses an affine open *inside* a
-nonvanishing locus, because all it does on a chart is divide by the generator `c i`, and
-`DCAG.SectionExtension.exists_resTop_eq_smul` and
-`DCAG.SectionExtension.nonvanishingOpen_inf_eq_basicOpen` are both stated for an arbitrary open
-inside the nonvanishing locus.
+## Main results
 
-## The hypothesis, and why it is strictly weaker than ampleness
-
-`DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing` is `DCAG.Ample.IsAmple` with the
-affineness clause of
-`DCAG.AmpleTheory.isAmple_iff_forall_affine_nonvanishingOpen` deleted and quasi-compactness of
-`X` separated out. It is satisfied, with no ampleness anywhere, by the pullback `f^* M` of an ample
-module along any morphism: the preimages `f⁻¹(S_t)` of the affine nonvanishing opens of `S` are the
-nonvanishing opens of the pulled-back sections (Stacks Tag 0H78,
-`DCAG.AmplePullback.powNonvanishingOpen_pullbackPowSection`) and cover `X`, while being in
-general not affine. That is precisely the case part (1) of [Stacks, Tag 0892] needs, where
-assuming `f^* M` ample would be circular.
-
-## Main definitions and results
-
-* `DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing`: every point lies in the nonvanishing
-  locus of a homogeneous element of positive degree.
-* `DCAG.SectionExtensionNoAmple.exists_common_degree_affine_subcover`: the cover described above.
+* `DCAG.SectionExtensionNoAmple.exists_common_degree_affine_subcover`: finitely many sections of one
+  power of `L` and affine opens in their nonvanishing loci that cover `X`
 
 ## References
 
 * [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
-* [Stacks Project, Tag 01Q3](https://stacks.math.columbia.edu/tag/01Q3)
 * [Stacks Project, Tag 0892](https://stacks.math.columbia.edu/tag/0892)
 -/
 
@@ -66,8 +44,6 @@ universe u
 
 namespace DCAG.SectionExtensionNoAmple
 
-section Cover
-
 attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
   DCAG.SheafOfModules.symmetricCategoryPresheafOfModules
   DCAG.SheafInternalHom.isMonoidal_localIso
@@ -80,29 +56,14 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}} (L : X.Modules) [IsInvertibleModule X L]
 
-/-- **Every point lies in the nonvanishing locus of a homogeneous element of positive degree.**
-This is the clause of ampleness that the gluing argument of Stacks Tag 01PW actually consumes, with
-the affineness of the nonvanishing locus deleted — see the module documentation for why that
-deletion is the point. -/
+/-- Every point lies in the nonvanishing locus of a section of a positive tensor power of `L`. -/
 def HasPointwiseNonvanishing : Prop :=
   ∀ x : X, ∃ (d : ℕ) (b : powSections L d), 1 ≤ d ∧ x ∈ nvOpen L b
 
-/-- **The cover the gluing argument of Stacks Tag 01PW runs over, with no ampleness.** For `X`
-quasi-compact, `L` invertible with enough sections in the sense of
-`DCAG.SectionExtensionNoAmple.HasPointwiseNonvanishing`, and `a` homogeneous of positive degree
-`n`, there is one degree `N` carrying
-
-* a power `a'` of `a`, with the same nonvanishing locus — so `n ∣ N`, which is what lets a
-  consumer solve the degree equation of its own power family — and
-* a finite family `c i` of homogeneous elements of degree `N`,
-
-together with a finite family of **affine** opens `V i ≤ X_{c i}` covering `X`.
-
-The proof is `DCAG.SectionExtension.exists_common_degree_affine_cover` with one step inserted and
-one deleted: each pointwise nonvanishing locus is first refined to an affine open inside it, and
-the affineness of the nonvanishing locus is never asked for. The common degree is then produced by
-exactly the same two facts, `DCAG.FinGenFromCover.exists_common_degree_family` and
-`DCAG.AmpleAffineAvoidance.exists_pow_of_dvd`. -/
+/-- Let `X` be quasi-compact, `L` with `HasPointwiseNonvanishing`, and `a` a section of `L^⊗ n` with
+`n ≥ 1`. There are a positive multiple `N` of `n`, a section `a'` of `L^⊗ N` with the nonvanishing
+locus of `a`, and finitely many sections `c i` of `L^⊗ N` with affine opens `V i` in their
+nonvanishing loci that cover `X`. -/
 theorem exists_common_degree_affine_subcover (hX : CompactSpace X)
     (hpt : HasPointwiseNonvanishing L) {n : ℕ} (hn : 1 ≤ n) (a : powSections L n) :
     ∃ (N : ℕ) (a' : powSections L N) (ι : Type u) (_ : Finite ι)
@@ -117,26 +78,22 @@ theorem exists_common_degree_affine_subcover (hX : CompactSpace X)
       X.isBasis_affineOpens.exists_subset_of_mem_open (hmem x) (nvOpen L (b x)).2
     exact ⟨V, hxV, hV, hVle⟩
   choose V hxV hVaff hVle using hrefine
-  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun y : X => ((V y : X.Opens) : Set X))
-    (fun y => (V y).2) fun x _ => Set.mem_iUnion.mpr ⟨x, hxV x⟩
+  obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun y : X ↦ ((V y : X.Opens) : Set X))
+    (fun y ↦ (V y).2) fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hxV x⟩
   obtain ⟨N₀, b', hN₀, hb'⟩ :=
     DCAG.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ T})
-      (fun i => d i.1) (fun i => hd i.1) fun i => b i.1
+      (fun i ↦ d i.1) (fun i ↦ hd i.1) fun i ↦ b i.1
   have hN : 1 ≤ n * N₀ :=
-    Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+    Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by lia) (by lia))
   obtain ⟨a', ha'⟩ := DCAG.AmpleAffineAvoidance.exists_pow_of_dvd L a (dvd_mul_right n N₀) hN
-  choose c hc using fun i =>
+  choose c hc using fun i ↦
     DCAG.AmpleAffineAvoidance.exists_pow_of_dvd L (b' i) (dvd_mul_left N₀ n) hN
-  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.1) := fun i =>
+  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.1) := fun i ↦
     TopologicalSpace.Opens.ext (by rw [coe_nvOpen, coe_nvOpen, hc i, hb' i])
-  refine ⟨n * N₀, a', {y : X // y ∈ T}, inferInstance, c, fun i => V i.1, hN,
-    dvd_mul_right n N₀, ha', fun i => hVaff i.1, fun i => ?_, fun x _ => ?_⟩
+  refine ⟨n * N₀, a', {y : X // y ∈ T}, inferInstance, c, fun i ↦ V i.1, hN,
+    dvd_mul_right n N₀, ha', fun i ↦ hVaff i.1, fun i ↦ ?_, fun x _ ↦ ?_⟩
   · rw [hcoe i]; exact hVle i.1
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxy⟩
 
-end Cover
-
 end DCAG.SectionExtensionNoAmple
-
-end

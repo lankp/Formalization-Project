@@ -2,84 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CotangentAppIso/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 
 /-!
-# Sections of a module over an open, and the two restrictions of scalars that compare them
+# Sections of a module over an open and its restriction
 
-The module docstring of `SchemeTheory.MorphismsOfSchemes.ConormalAffineShape.Shape` records the
-one kind of step separating the sheaf-level passage to the affine model from the part (2)
-assertions of [Stacks, Tag 01R3](https://stacks.math.columbia.edu/tag/01R3): the tag's statements
-are isomorphisms of `Γ(X, V)`-modules, while everything obtained from
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` is an isomorphism of
-`Γ(V.toScheme, ⊤)`-modules, and the two rings are identified only by
-`AlgebraicGeometry.Scheme.Opens.topIso`, not definitionally. It names two missing
-restriction-of-scalars comparisons. This file supplies them.
+Let `ℳ` be a module on a scheme `X` and `V` an open of `X`. The sections of `ℳ` over `V` are the
+global sections of the restriction of `ℳ` to `V`, as modules over `Γ(X, V)`.
 
 ## Main definitions
 
-* `DCAG.Conormal.CotangentAppIso.sectionsCongr`: for `M : X.Modules` and equal opens
-  `V = V'`, the sections over `V` are the restriction of scalars along `X.presheaf.map` of that
-  equality of the sections over `V'`.
-* `DCAG.Conormal.CotangentAppIso.restrictFunctorSectionsIso`: the sections of
-  `(Scheme.Modules.restrictFunctor V.ι).obj M` over an open `W` of `V.toScheme` are the sections
-  of `M` over `V.ι ''ᵁ W`, with **no** change of scalars — the two rings are the same and the
-  action is the same, because `AlgebraicGeometry.Scheme.Opens.ι_appIso` is `Iso.refl`.
-* `DCAG.Conormal.CotangentAppIso.sectionsRestrictTopIso`: **the first comparison.** For
-  `M : X.Modules` and an open `V`, the `Γ(X, V)`-module `Γ(M, V)` is the restriction of scalars
-  along `V.topIso.inv` of the global sections of `M ∣_ V`.
-* `DCAG.Conormal.CotangentAppIso.isoSpecPushforwardTopSectionsIso`: **the second comparison.**
-  For an affine open `V` and a module `Q` on `Spec Γ(X, V)`, the restriction of scalars along
-  `V.topIso.inv` of the global sections of the pushforward of `Q` along
-  `AlgebraicGeometry.IsAffineOpen.isoSpec`'s inverse is
-  `AlgebraicGeometry.moduleSpecΓFunctor` of `Q` — which is the form the affine model's answer
-  is stated in.
-
-## Main results
-
-* `DCAG.Conormal.CotangentAppIso.sectionsRestrictTopIso_hom_apply`: the underlying map of the
-  first comparison is the restriction map of `M` along `V.ι ''ᵁ ⊤ = V`. Its two companions,
-  `restrictFunctorSectionsIso_hom_apply` and `isoSpecPushforwardTopSectionsIso_hom_apply`, say
-  that the other two comparisons are the identity on sections: only the scalars move.
-
-## Route, and two definitional facts
-
-Both `pushforward_sections_eq` and `moduleSpecΓFunctor_obj_eq` hold by `rfl`. The second of the
-two comparisons that `ConormalAffineShape.Shape` records as missing is therefore almost free: it
-is `ModuleCat.restrictScalarsComp'App` together with
-`AlgebraicGeometry.IsAffineOpen.isoSpec_inv_appTop`, and no transport of sections is involved at
-all.
-
-The first comparison is the one with real content, and it is *not* `rfl`: the module structure of
-`Γ((Scheme.Modules.restrictFunctor V.ι).obj M, W)` is the restriction of scalars of
-`Γ(M, V.ι ''ᵁ W)` along `(V.ι.appIso W).inv`, and at this pin the `inv` field of
-`AlgebraicGeometry.Scheme.Hom.appIso` is sealed, so the elaborator reports "definitions were not
-unfolded because their definition is not exposed: inv" and the objects are not interchangeable.
-What *is* `rfl` is the identification of that module with
-`(ModuleCat.restrictScalars ((V.ι.appIso W).inv).hom).obj (Γ(M, V.ι ''ᵁ W))`, keeping `appIso`
-abstract. `AlgebraicGeometry.Scheme.Opens.ι_appIso` then rewrites `appIso` to `Iso.refl` inside
-that expression, and `ModuleCat.restrictScalarsId'App` discharges it. So the sealed field is
-routed around rather than unfolded, and `Scheme.Modules.restrictAppIso` — the bridge
-`ConormalAffineShape.Shape` proposes — is not needed: it is an isomorphism of abelian groups
-(`Γ(M, U)` for a sheaf of modules is `AddCommGrp`-valued), and the content here is the module
-structure, which that isomorphism cannot see.
-
-## Universe situation
-
-A single universe `u`: `Scheme.{u}` with `SheafOfModules.{u}`, as everywhere in this cluster.
-
-## What is not done
-
-* **No clause of [Stacks, Tag 01R3] is discharged and no `stacks` attribute is attached.** Every
-  statement here is about an arbitrary sheaf of modules on an arbitrary scheme; nothing mentions
-  immersions, ideal sheaves, the conormal sheaf or `Ideal.Cotangent`.
-* **Nothing for a general open immersion.** `restrictFunctorSectionsIso` is stated for
-  `AlgebraicGeometry.Scheme.Opens.ι` only, since that is where `ι_appIso = Iso.refl` holds; for a
-  general open immersion the change of scalars along `appIso` is genuinely there.
+* `DCAG.Conormal.CotangentAppIso.sectionsCongr`: sections over two equal opens.
+* `DCAG.Conormal.CotangentAppIso.restrictFunctorSectionsIso`: sections of the restriction of `ℳ` to
+  `V` over an open of `V`.
+* `DCAG.Conormal.CotangentAppIso.sectionsRestrictTopIso`: the isomorphism `Γ(V, ℳ) ≅ Γ(V, ℳ|_V)`.
+* `DCAG.Conormal.CotangentAppIso.isoSpecPushforwardTopSectionsIso`: for an affine open `V`, the
+  global sections of the direct image along `Spec Γ(X, V) ≅ V`.
 
 ## References
 
@@ -96,13 +39,7 @@ namespace DCAG.Conormal.CotangentAppIso
 
 variable {X : Scheme.{u}}
 
-/-- **Transport of sections along an equality of opens.** For equal opens `V = V'` of `X`, the
-`Γ(X, V)`-module of sections of `M` over `V` is the restriction of scalars, along the restriction
-map of the structure sheaf, of the sections over `V'`.
-
-The equality is discharged by `subst`, after which the restriction map of the structure sheaf is
-the identity and `ModuleCat.restrictScalarsId'App` applies. It cannot be done by `rw`, since the
-equality of opens occurs in the type of the module being restricted. -/
+/-- For equal opens `V = V'`, the isomorphism `Γ(V, ℳ) ≅ Γ(V', ℳ)` of modules over `Γ(X, V)`. -/
 noncomputable def sectionsCongr (M : X.Modules) {V V' : X.Opens} (h : V = V') :
     M.val.obj (.op V) ≅
       (ModuleCat.restrictScalars (X.presheaf.map (eqToHom h.symm).op).hom).obj
@@ -110,7 +47,7 @@ noncomputable def sectionsCongr (M : X.Modules) {V V' : X.Opens} (h : V = V') :
   subst h
   exact (ModuleCat.restrictScalarsId'App _ (by simp; rfl) _).symm
 
-/-- `sectionsCongr` is the restriction map of `M` along the equality of opens. -/
+/-- The isomorphism `sectionsCongr ℳ h` is the restriction. -/
 theorem sectionsCongr_hom_apply (M : X.Modules) {V V' : X.Opens} (h : V = V')
     (x : M.val.obj (.op V)) :
     (sectionsCongr M h).hom.hom x = (M.val.map (eqToHom h.symm).op).hom x := by
@@ -119,32 +56,14 @@ theorem sectionsCongr_hom_apply (M : X.Modules) {V V' : X.Opens} (h : V = V')
     PresheafOfModules.map_id]
   rfl
 
-/-- **The sections of a restriction to an open subscheme, with no change of scalars.** For
-`M : X.Modules`, an open `V` of `X` and an open `W` of `V.toScheme`, the sections of
-`(Scheme.Modules.restrictFunctor V.ι).obj M` over `W` are the sections of `M` over `V.ι ''ᵁ W`.
-
-The two rings `Γ(V.toScheme, W)` and `Γ(X, V.ι ''ᵁ W)` are the same, and the two module
-structures differ by `(V.ι.appIso W).inv`, which is the identity by
-`AlgebraicGeometry.Scheme.Opens.ι_appIso`. The `inv` field of
-`AlgebraicGeometry.Scheme.Hom.appIso` is sealed at this pin, so the identification is *not*
-`rfl`; what is `rfl` is the presentation of the left-hand side as
-`ModuleCat.restrictScalars ((V.ι.appIso W).inv).hom` of the right-hand side, with `appIso`
-left abstract, and the rewrite happens inside that. -/
+/-- The sections of `ℳ|_V` over an open `W` of `V` are the sections of `ℳ` over `W`. -/
 noncomputable def restrictFunctorSectionsIso (M : X.Modules) (V : X.Opens)
     (W : V.toScheme.Opens) :
     ((Scheme.Modules.restrictFunctor V.ι).obj M).val.obj (.op W) ≅
       M.val.obj (.op (V.ι ''ᵁ W)) :=
   ModuleCat.restrictScalarsId'App ((V.ι.appIso W).inv).hom (by simp; rfl) _
 
-/-- **The first restriction-of-scalars comparison.** For `M : X.Modules` and an open `V` of `X`,
-the `Γ(X, V)`-module of sections of `M` over `V` is the restriction of scalars along
-`AlgebraicGeometry.Scheme.Opens.topIso`'s inverse of the *global* sections of the restriction of
-`M` to `V`.
-
-This is the module-level analogue of `AlgebraicGeometry.Scheme.Opens.topIso`, and the comparison
-`SchemeTheory.MorphismsOfSchemes.ConormalAffineShape.Shape` records as absent. Its underlying
-map is the restriction map of `M` along `V.ι ''ᵁ ⊤ = V`, and its linearity is the semilinearity
-of that restriction map, which is built into `PresheafOfModules.map`. -/
+/-- The sections of `ℳ` over `V` are the global sections of `ℳ|_V`, as modules over `Γ(X, V)`. -/
 noncomputable def sectionsRestrictTopIso (M : X.Modules) (V : X.Opens) :
     M.val.obj (.op V) ≅
       (ModuleCat.restrictScalars V.topIso.inv.hom).obj
@@ -153,25 +72,15 @@ noncomputable def sectionsRestrictTopIso (M : X.Modules) (V : X.Opens) :
     (ModuleCat.restrictScalars V.topIso.inv.hom).mapIso
       (restrictFunctorSectionsIso M V ⊤).symm
 
-/-- **The underlying map of the first comparison is the restriction map of `M` along
-`V.ι ''ᵁ ⊤ = V`**, the second factor of `sectionsRestrictTopIso` being the identity on
-sections. This is what a generator formula has to be pushed through. -/
+/-- The isomorphism `sectionsRestrictTopIso ℳ V` is the restriction from `V` to the image of `⊤`. -/
 theorem sectionsRestrictTopIso_hom_apply (M : X.Modules) (V : X.Opens)
     (x : M.val.obj (.op V)) :
     (sectionsRestrictTopIso M V).hom.hom x =
       (M.val.map (eqToHom V.ι_image_top).op).hom x :=
   sectionsCongr_hom_apply M V.ι_image_top.symm x
 
-/-- **The second restriction-of-scalars comparison.** For an affine open `V` of `X` and a module
-`Q` on `Spec Γ(X, V)`, the restriction of scalars along `V.topIso.inv` of the global sections of
-the pushforward of `Q` along `(IsAffineOpen.isoSpec hV).inv` is
-`AlgebraicGeometry.moduleSpecΓFunctor` of `Q`.
-
-The right-hand side is the shape in which `DCAG.Conormal.AffineModel` states its answer, so
-this is the step that carries an affine computation on `Spec Γ(X, V)` into `ModuleCat Γ(X, V)`.
-No transport of sections occurs: `hV.isoSpec.inv ⁻¹ᵁ ⊤ = ⊤` by `rfl`, and the content is the
-equality of ring maps `V.topIso.inv ≫ hV.isoSpec.inv.appTop = (Scheme.ΓSpecIso Γ(X, V)).inv`,
-which is `AlgebraicGeometry.IsAffineOpen.isoSpec_inv_appTop`. -/
+/-- For an affine open `V` and a module `𝒬` on `Spec Γ(X, V)`, the global sections of the direct
+image of `𝒬` to `V` are those of `𝒬`, as modules over `Γ(X, V)`. -/
 noncomputable def isoSpecPushforwardTopSectionsIso (V : X.Opens) (hV : IsAffineOpen V)
     (Q : (Spec Γ(X, V)).Modules) :
     (ModuleCat.restrictScalars V.topIso.inv.hom).obj
@@ -183,7 +92,7 @@ noncomputable def isoSpecPushforwardTopSectionsIso (V : X.Opens) (hV : IsAffineO
         rw [hV.isoSpec_inv_appTop, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
       rw [← CommRingCat.hom_comp, h]) _).symm
 
-/-- `isoSpecPushforwardTopSectionsIso` is the identity on sections: only the scalars move. -/
+/-- The isomorphism `isoSpecPushforwardTopSectionsIso V hV 𝒬` is the identity on sections. -/
 theorem isoSpecPushforwardTopSectionsIso_hom_apply (V : X.Opens) (hV : IsAffineOpen V)
     (Q : (Spec Γ(X, V)).Modules)
     (x : ((Scheme.Modules.pushforward hV.isoSpec.inv).obj Q).val.obj (.op ⊤)) :
@@ -191,5 +100,3 @@ theorem isoSpecPushforwardTopSectionsIso_hom_apply (V : X.Opens) (hV : IsAffineO
   rfl
 
 end DCAG.Conormal.CotangentAppIso
-
-end

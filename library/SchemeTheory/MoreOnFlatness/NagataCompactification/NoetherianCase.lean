@@ -2,54 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NagataCompactification/NoetherianCase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import SchemeTheory.MoreOnFlatness.Compactification.TwoOpens
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 public import SchemeTheory.PropertiesOfSchemes.ChowNoetherian.DenseAffineCover
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Nagata compactification over a Noetherian base
 
-Over a Noetherian base, a separated morphism of finite type is compactifiable. This is the
-induction of the Stacks proof of Nagata's theorem: a Noetherian scheme has a finite affine open
-cover all of whose members contain one fixed dense open
-(`AlgebraicGeometry.exists_finite_dense_affine_open_cover`), each member is quasi-affine and hence
-compactifiable, and two compactifiable opens with dense intersection whose union is everything
-glue to a compactification of the union (`AlgebraicGeometry.hasCompactification_of_two_opens`,
-[Stacks, Tag 0F40]).
-
 ## Main results
 
-* `AlgebraicGeometry.hasCompactification_of_isNoetherian`: a separated morphism of finite type to
-  a Noetherian scheme is compactifiable.
-
-## Implementation notes
-
-The induction runs over `Finset`s of opens of the source rather than over an iterated binary
-union, so the cover of `AlgebraicGeometry.exists_finite_dense_affine_open_cover` is used exactly
-as that statement produces it: a finite set `F` of affine opens covering the scheme and a dense
-open `U` below every member of `F`. For a subset `G ⊆ F` with `V ∈ F` the two opens that
-[Stacks, Tag 0F40] is applied to are the inverse images in `V ⊔ G.sup id` of `V` and of
-`G.sup id`; the inverse image of `U` lies in both and is dense, because the inclusion of an open
-subscheme is an open map.
-
-Every morphism out of a Noetherian scheme is quasi-compact, so the quasi-compactness that
-`AlgebraicGeometry.HasCompactification.of_isOpenImmersion` asks of the open immersions is
-automatic here and is never an extra assumption.
-
-The base case of the induction is the empty open, which is affine and hence quasi-affine, so it
-and the affine members of the cover are both handled by
-`AlgebraicGeometry.HasCompactification.of_isQuasiAffine`.
+* `AlgebraicGeometry.hasCompactification_of_isNoetherian`: a separated morphism of finite type to a
+  Noetherian scheme has a compactification.
 
 ## References
 
-* [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
 * [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
-* [Stacks Project, Tag 0200](https://stacks.math.columbia.edu/tag/0200)
+* [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
 -/
 
 @[expose] public section
@@ -60,94 +32,52 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Compactifiability passes from an open to a smaller open.** If `V ≤ W` are opens of `X` and
-`V` is compactifiable over `S`, then the inverse image of `V` in `W` — which is `V` again — is
-compactifiable over `S` as an open of `W`. -/
-theorem hasCompactification_restrict_of_le {X S : Scheme.{u}} (f : X ⟶ S) {V W : X.Opens}
+/-- Let `V ≤ W` be opens of `X`.  If `V` has a compactification over `S`, then so has the inverse
+image of `V` in `W`. -/
+private theorem hasCompactification_restrict_of_le {X S : Scheme.{u}} (f : X ⟶ S) {V W : X.Opens}
     (hVW : V ≤ W) [QuasiCompact (Scheme.Opens.isoOfLE hVW).hom]
     (h : HasCompactification (V.ι ≫ f)) :
     HasCompactification ((W.ι ⁻¹ᵁ V).ι ≫ (W.ι ≫ f)) := by
-  have : IsOpenImmersion (Scheme.Opens.isoOfLE hVW).hom := IsOpenImmersion.of_isIso _
   refine HasCompactification.of_eq ?_
     (HasCompactification.of_isOpenImmersion (Scheme.Opens.isoOfLE hVW).hom h)
   rw [← Category.assoc, Scheme.Opens.isoOfLE_hom_ι, Category.assoc]
 
-/-- **Nagata compactification over a Noetherian base.** A separated morphism of finite type to a
-Noetherian scheme is compactifiable.
+/-- If two opens with dense intersection have a compactification, then so has their union. -/
+private theorem hasCompactification_sup {X S : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S]
+    [IsNoetherian X] [LocallyOfFiniteType f] [IsSeparated f] {V W : X.Opens}
+    (hd : Dense ((V ⊓ W : X.Opens) : Set X)) (hV : HasCompactification (V.ι ≫ f))
+    (hW : HasCompactification (W.ι ≫ f)) : HasCompactification ((V ⊔ W).ι ≫ f) :=
+  hasCompactification_of_two_opens ((V ⊔ W).ι ≫ f) ((V ⊔ W).ι ⁻¹ᵁ V) ((V ⊔ W).ι ⁻¹ᵁ W)
+    (eq_top_iff.mpr fun x _ ↦ x.2) (hd.preimage (V ⊔ W).ι.isOpenEmbedding.isOpenMap)
+    (hasCompactification_restrict_of_le f le_sup_left hV)
+    (hasCompactification_restrict_of_le f le_sup_right hW)
 
-Cover the — Noetherian — source by finitely many affine opens each containing one fixed dense
-open. Each member is affine, hence quasi-affine, hence compactifiable; adding the members one at a
-time, the union so far and the next member are two opens with dense intersection, so
-[Stacks, Tag 0F40] compactifies their union. -/
-@[sga "4 XVII 3.2.2" "(ii)", sga "4½ Arcata 4.5.1" "more general", sga "7 XIII 2.1.6"]
+/-- A separated morphism of finite type to a Noetherian scheme has a compactification.  See also
+[SGA, 4½ Arcata 4.5.1]. -/
+@[sga "4 XVII 3.2.2" "(ii)", sga "7 XIII 2.1.6"]
 theorem hasCompactification_of_isNoetherian {X S : Scheme.{u}} (f : X ⟶ S) [IsNoetherian S]
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] : HasCompactification f := by
-  classical
-  have hX : IsNoetherian X := isNoetherian_of_locallyOfFiniteType f
-  obtain ⟨F, U, hFaffine, hFcover, hFle, hUdense⟩ :=
-    exists_finite_dense_affine_open_cover (X := X)
-  -- The empty open: empty, hence affine, hence quasi-affine.
-  have hbot : HasCompactification ((⊥ : X.Opens).ι ≫ f) := by
-    have : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
-    exact HasCompactification.of_isQuasiAffine _
-  -- A member of the cover: affine, hence quasi-affine.
-  have hmem : ∀ V ∈ F, HasCompactification (V.ι ≫ f) := by
-    intro V hV
-    have : IsAffine ((V : X.Opens) : Scheme.{u}) := hFaffine V hV
-    exact HasCompactification.of_isQuasiAffine _
-  -- Compactifiability of an open depends only on the open.
-  have hcongr : ∀ {V W : X.Opens}, V = W → HasCompactification (V.ι ≫ f) →
-      HasCompactification (W.ι ≫ f) := by
-    intro V W h hV
-    subst h
-    exact hV
-  -- The induction over subsets of the cover.
-  have key : ∀ G : Finset X.Opens, G ⊆ F → HasCompactification ((G.sup id).ι ≫ f) := by
-    intro G
-    induction G using Finset.induction_on with
-    | empty =>
-        intro _
-        exact hcongr Finset.sup_empty.symm hbot
-    | @insert V G hVG ih =>
-        intro hsub
-        have hVF : V ∈ F := hsub (Finset.mem_insert_self V G)
-        have hGF : G ⊆ F := fun W hW => hsub (Finset.mem_insert_of_mem hW)
-        have hsup : (insert V G).sup id = V ⊔ G.sup id := by simp
-        refine hcongr hsup.symm ?_
-        rcases Finset.eq_empty_or_nonempty G with rfl | hGne
-        · exact hcongr (by simp) (hmem V hVF)
-        · set W : X.Opens := V ⊔ G.sup id with hW
-          have hVW : V ≤ W := le_sup_left
-          have hGW : G.sup id ≤ W := le_sup_right
-          -- the two opens of `W`
-          have hcover : (W.ι ⁻¹ᵁ V) ⊔ (W.ι ⁻¹ᵁ G.sup id) = ⊤ := by
-            ext x
-            change (x.1 ∈ V ∨ x.1 ∈ G.sup id) ↔ True
-            exact iff_true_intro x.2
-          -- the inverse image of the dense open lies in both and is dense
-          obtain ⟨V₀, hV₀⟩ := hGne
-          have hUV : U ≤ V := hFle V hVF
-          have hUG : U ≤ G.sup id := le_trans (hFle V₀ (hGF hV₀)) (Finset.le_sup (f := id) hV₀)
-          have hdense : Dense (((W.ι ⁻¹ᵁ V) ⊓ (W.ι ⁻¹ᵁ G.sup id) : W.toScheme.Opens) :
-              Set W.toScheme) := by
-            refine (hUdense.preimage W.ι.isOpenEmbedding.isOpenMap).mono ?_
-            intro x hx
-            exact ⟨hUV hx, hUG hx⟩
-          exact hasCompactification_of_two_opens (W.ι ≫ f)
-            (W.ι ⁻¹ᵁ V) (W.ι ⁻¹ᵁ G.sup id) hcover hdense
-            (hasCompactification_restrict_of_le f hVW (hmem V hVF))
-            (hasCompactification_restrict_of_le f hGW (ih hGF))
-  -- The cover is everything.
-  have hFtop : F.sup id = ⊤ := by
-    refine le_antisymm le_top ?_
-    intro x _
-    obtain ⟨V, hVF, hxV⟩ := hFcover x
-    exact Finset.le_sup (f := id) hVF hxV
-  have htop : HasCompactification ((⊤ : X.Opens).ι ≫ f) :=
-    hcongr hFtop (key F Finset.Subset.rfl)
-  have : IsOpenImmersion X.topIso.inv := IsOpenImmersion.of_isIso _
-  refine HasCompactification.of_eq ?_
-    (HasCompactification.of_isOpenImmersion X.topIso.inv htop)
-  rw [← Category.assoc, Scheme.toIso_inv_ι, Category.id_comp]
+  have := isNoetherian_of_locallyOfFiniteType f
+  obtain ⟨F, U, hF, hFX, hUF, hU⟩ := exists_finite_dense_affine_open_cover (X := X)
+  have h : F.sup id = ⊥ ∨ U ≤ F.sup id ∧ HasCompactification ((F.sup id).ι ≫ f) := by
+    refine Finset.sup_induction (p := fun V ↦ V = ⊥ ∨ U ≤ V ∧ HasCompactification (V.ι ≫ f))
+      (Or.inl rfl) ?_ fun V hV ↦ ?_
+    · rintro V (rfl | ⟨hUV, hV⟩) W (rfl | ⟨hUW, hW⟩)
+      · exact Or.inl (bot_sup_eq _)
+      · exact Or.inr (by rw [bot_sup_eq]; exact ⟨hUW, hW⟩)
+      · exact Or.inr (by rw [sup_bot_eq]; exact ⟨hUV, hV⟩)
+      · exact Or.inr ⟨le_sup_of_le_left hUV,
+          hasCompactification_sup f (hU.mono (le_inf hUV hUW)) hV hW⟩
+    · have : IsAffine V.toScheme := hF V hV
+      exact Or.inr ⟨hUF V hV, HasCompactification.of_isQuasiAffine (V.ι ≫ f)⟩
+  have hX : F.sup id = ⊤ := eq_top_iff.mpr fun x _ ↦
+    let ⟨V, hV, hx⟩ := hFX x
+    Finset.le_sup (f := id) hV hx
+  rw [hX] at h
+  rcases h with h | ⟨-, h⟩
+  · have : IsEmpty X := ⟨fun x ↦ (h ▸ TopologicalSpace.Opens.mem_top x : x ∈ (⊥ : X.Opens))⟩
+    exact HasCompactification.of_isQuasiAffine f
+  · refine HasCompactification.of_eq ?_ (HasCompactification.of_isOpenImmersion X.topIso.inv h)
+    rw [← Category.assoc, Scheme.toIso_inv_ι, Category.id_comp]
 
 end AlgebraicGeometry

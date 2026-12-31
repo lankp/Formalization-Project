@@ -2,84 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DimensionZeroOverFieldDecent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresCardinality
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiCompactMonomorphicPoint
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverField
-public import SchemeTheory.Descent.SurjectiveEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartBridge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.QuasiCompactPointsFiniteFibres
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineChartAtPoint
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Support.CompatibleEtaleCharts
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FieldExtension
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import SchemeTheory.ConstructionsOfSchemes.RelativeDifferentialStalk.PullbackMono
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.PropertiesOfSchemes.Serre
 
 /-!
-# A decent algebraic space with finitely many points over a one-point base
+# Decent algebraic spaces with finitely many points over a field
 
-Stacks 0ACA compares five conditions on an algebraic space `X` locally of finite type over a
-field `k`: that `|X|` is finite, that `|X|` is discrete, that `dim(|X|) = 0`, that `dim(X) = 0`,
-and that `X ⟶ Spec(k)` is locally quasi-finite. The source asserts the last four to be
-equivalent, and that the first implies them **when `X` is decent**.
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/DimensionZeroOverField.lean` proves the
-implications among
-the last four which the available library supports and leaves condition (1) untreated. This file
-adds the arrow out of condition (1): a decent algebraic space locally of finite type over a
-one-point base whose point set is finite has discrete point set.
-
-## Main definitions
-
-No new definitions are introduced.
+A decent algebraic space with finitely many points, locally of finite type over a scheme with at
+most one point, is discrete.
 
 ## Main results
 
-* `AlgebraicGeometry.discreteTopology_of_finite_of_locallyOfFiniteType`: a scheme with finitely
-  many points which is locally of finite type over a scheme with at most one point is discrete.
-* `AlgebraicGeometry.Space.discreteTopology_points_of_finite_of_isDecentSpace` is Stacks 0ACA,
-  condition (1) implies condition (2) for a decent algebraic space.
-
-## Implementation notes
-
-The scheme-level statement is the "Jacobson-type" input the space-level one needs, and Mathlib
-supplies both halves of it. A scheme with at most one point is `T1Space`, hence a
-`JacobsonSpace`; `AlgebraicGeometry.LocallyOfFiniteType.jacobsonSpace` propagates that to the
-source of a morphism locally of finite type; and a finite Jacobson space is discrete, which is
-Mathlib's `JacobsonSpace.discreteTopology` read for `Set.toFinite`. Concretely: a finite type
-algebra over a field with finitely many primes has dimension zero, because a Jacobson domain
-with finitely many maximal ideals is a field.
-
-Decency enters only to make one *affine* étale chart finite. For a point `x` of `|X|` the chart
-is `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`; each point `y` of `|X|` has a
-quasi-compact monomorphic field-valued representative, whose fibre in that chart is finite by
-Tag 03JV (`AlgebraicGeometry.Space.finite_setFibre_of_isQuasiCompact_fieldMorphism`, which uses
-only the quasi-compactness); and `|X|` being finite, the chart is the union of finitely many such
-fibres. Only quasi-compactness of the representative is used, so the hypothesis could be weakened
-to that; it is left as decency because that is the source's hypothesis.
-
-The hypothesis on the base is `Subsingleton` of its underlying scheme rather than that it is the
-spectrum of a field, matching
-`AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_dimension_le_zero`; the two one-point
-reductions this file shares with that one are stated there.
-
-**What is not proved.** The implications from condition (2) or (3) back to condition (4) or (5)
-are not here. Without a decency hypothesis they need the transcendence-degree input recorded in
-the implementation notes of
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/DimensionZeroOverField.lean`. With one
-they are within
-reach of the argument above — the preimage of an isolated point of `|X|` in a chart is open and,
-by Tag 03JV, finite, and an open subspace of a Jacobson space is Jacobson — but that is not
-carried out here. Condition (1) is treated only in the direction the source states it, and only
-for a decent space: a finite point set says nothing about the topology of a chart without the
-finiteness of the chart fibres.
+* `AlgebraicGeometry.discreteTopology_of_finite_of_locallyOfFiniteType`: the statement for schemes.
+* `AlgebraicGeometry.Space.discreteTopology_points_of_finite_of_isDecentSpace`: the statement above
+  (Stacks 0ACA, (1) implies (2)).
 
 ## References
 
-* [Stacks Project, Tag 03I8](https://stacks.math.columbia.edu/tag/03I8)
-* [Stacks Project, Tag 03JV](https://stacks.math.columbia.edu/tag/03JV)
+* [Stacks Project, Tag 03JX](https://stacks.math.columbia.edu/tag/03JX)
 * [Stacks Project, Tag 0ACA](https://stacks.math.columbia.edu/tag/0ACA)
 -/
 
@@ -91,14 +57,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **A finite scheme locally of finite type over a one-point base is discrete.** If the target
-of a morphism of schemes locally of finite type has at most one point and the source has
-finitely many points, then the source is a discrete topological space.
-
-The target is `T1Space`, hence a `JacobsonSpace`, so the source is a Jacobson space by
-`AlgebraicGeometry.LocallyOfFiniteType.jacobsonSpace`, and a finite Jacobson space is discrete.
-This is the ring-theoretic fact that a finite type algebra over a field with finitely many primes
-has dimension zero. -/
+/-- A scheme with finitely many points, locally of finite type over a scheme with at most one
+point, is discrete. -/
 theorem discreteTopology_of_finite_of_locallyOfFiniteType {U V : Scheme.{u}} (h : U ⟶ V)
     [Subsingleton V] [LocallyOfFiniteType h] [Finite U] : DiscreteTopology U :=
   have : JacobsonSpace (U : Type u) := LocallyOfFiniteType.jacobsonSpace h
@@ -111,62 +71,29 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {k : BigFppfOver B S hS}
 
-/-- **Stacks 0ACA, condition (1) implies condition (2) for a decent space.** Let `X` be a
-decent algebraic space over `S`, locally of finite type over a representable base whose
-underlying scheme has at most one point. If the point set of `X` is finite, then it is discrete.
-
-An affine étale chart through a given point of `|X|` has finite fibre above every point of `|X|`,
-by Tag 03JV applied to the quasi-compact monomorphic field-valued representative that decency
-supplies there; so the chart has finitely many points, and being locally of finite type over a
-one-point base it is discrete. The chart is open on points, so the given point is isolated. -/
-@[stacks 0ACA "decent clause of the corrected statement: (1) => (2)"]
+/-- **Stacks 0ACA**, (1) implies (2) for a decent space.  Let `X` be a decent algebraic space,
+locally of finite type over a scheme with at most one point.  If `|X|` is finite, then it is
+discrete. -/
+@[stacks 0ACA "(1) implies (2)"]
 theorem discreteTopology_points_of_finite_of_isDecentSpace
     (hX : IsAlgebraicSpace B S hS X)
     (hk : Subsingleton ((BigFppfOver.toScheme B S hS).obj k)) (g : X ⟶ yoneda.obj k)
     (hg : IsLocallyOfFiniteType B S hS g) (hdec : IsDecentSpace B S hS X)
     (hfin : Finite (points B S hS X)) :
     DiscreteTopology (points B S hS X) := by
-  classical
-  rw [discreteTopology_iff_isOpen_singleton]
-  intro x
-  obtain ⟨W, b, hWaff, hb, w, hwx⟩ := exists_affine_etale_chart_at_point B S hS X hX x
-  have hWcpt : CompactSpace ((BigFppfOver.toScheme B S hS).obj W) :=
-    have := hWaff
-    inferInstance
-  have hbet : IsEtale B S hS b := isEtale_of_presheaf_etale B S hS hb
-  -- The chart is covered by the finitely many fibres above the finitely many points of `|X|`.
-  have hWfin : Finite (points B S hS (yoneda.obj W)) := by
-    have hcov : (Set.univ : Set (points B S hS (yoneda.obj W))) ⊆
-        ⋃ y : points B S hS X, setFibre B S hS b (hdec y).choose := by
-      intro z _
-      refine Set.mem_iUnion.2 ⟨pointsMap B S hS (yoneda.obj W) b z, ?_⟩
-      exact ((hdec (pointsMap B S hS (yoneda.obj W) b z)).choose_spec.1).symm
-    have hfin' : (Set.univ : Set (points B S hS (yoneda.obj W))).Finite :=
-      Set.Finite.subset (Set.finite_iUnion fun y ↦
-        finite_setFibre_of_isQuasiCompact_fieldMorphism B S hS (hdec y).choose
-          (hdec y).choose_spec.2.2 hWcpt hbet) hcov
-    exact Set.finite_univ_iff.mp hfin'
-  have hWfin' : Finite ((BigFppfOver.toScheme B S hS).obj W) :=
+  refine discreteTopology_iff_isOpen_singleton.2 fun x ↦ ?_
+  obtain ⟨W, b, hW, hb, w, rfl⟩ := exists_affine_etale_chart_at_point B S hS X hX x
+  have : Finite (points B S hS (yoneda.obj W)) := Set.finite_univ_iff.1 <|
+    Set.Finite.of_finite_fibers (pointsMap B S hS (yoneda.obj W) b) (Set.toFinite _) fun y _ ↦
+      (hasFiniteChartFibersAtEveryPoint_of_isDecentSpace B S hS hdec y W hW b hb).inter_of_right _
+  have : Finite ((BigFppfOver.toScheme B S hS).obj W) :=
     Finite.of_equiv _ (pointsEquivScheme B S hS W)
-  -- The chart is locally of finite type over the base, read on the chart square over `𝟙`.
-  have := isMultiplicative_presheaf_etale B S hS
-  have hid : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (𝟙 (yoneda.obj k)) :=
-    MorphismProperty.id_mem _ _
-  have hcomm : yoneda.map (yoneda.preimage (b ≫ g)) ≫ 𝟙 (yoneda.obj k) = b ≫ g := by
-    rw [Category.comp_id, yoneda.map_preimage]
-  have hft := hg W k b (𝟙 (yoneda.obj k)) (yoneda.preimage (b ≫ g)) hb hid hcomm
-  have hdisc : DiscreteTopology ((BigFppfOver.toScheme B S hS).obj W) :=
-    have := hk
-    have := hft
-    discreteTopology_of_finite_of_locallyOfFiniteType
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (b ≫ g)))
-  -- The chart is open on points, so the image of an isolated point is isolated.
-  have hwopen : @IsOpen _ (pointTopology B S hS (yoneda.obj W)) {w} := by
-    rw [isOpen_pointTopology_yoneda_iff_isOpen_image]
-    exact Set.image_singleton ▸ isOpen_discrete _
-  have hop := isOpenMap_pointsMap_of_presheafEtale B S hS b hb {w} hwopen
-  rwa [Set.image_singleton, hwx] at hop
+  have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (b ≫ g))) :=
+    hg W k b (𝟙 _) _ hb (presheaf_etale_id B S hS k)
+      (by rw [Category.comp_id, yoneda.map_preimage])
+  have := discreteTopology_of_finite_of_locallyOfFiniteType
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (b ≫ g)))
+  exact isOpen_singleton_pointsMap_of_discreteTopology B S hS b hb w
 
 end Space
 

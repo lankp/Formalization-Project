@@ -2,45 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekComparisonIndependence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekComparisonLocal
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.ClosureCompactification
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompactificationMap
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekComparisonLocal
 
 /-!
-# Invertibility of `μ_{f,K}` does not depend on the compactification
+# The comparison map of the upper shriek functor and the compactification
 
-Let `g : X̄₁ ⟶ X̄₂` be a proper morphism of compactifications of `X` over `Y` with `g⁻¹(X) = X`.
-The comparison map `Lf̄^*K ⊗ ā(L) ⟶ ā(K ⊗ L)` of the monoidal adjunction `Lf̄^* ⊣ Rf̄_*`
-(`CategoryTheory.Adjunction.comparisonMap`) becomes invertible on `X` for `f̄₁` exactly when it
-does for `f̄₂`, for `L` and `K ⊗ L` bounded below. This is the part of the proof of
-[Stacks, Tag 0B6T] showing that `μ_{f,K}` does not depend on the compactification, read for
-invertibility: [Stacks, Tag 0B6R] writes the comparison map of `f̄₁ = f̄₂ ∘ g` through those of
-`g` and `f̄₂`, and [Stacks, Tag 0B6P] along the open `X ⊆ X̄₂`, over which `g` is the identity,
-compares the comparison map of `g` with that of the identity of `X`, which is invertible.
-
-Unlike the source, which uses [Stacks, Tag 0B6Q] at the object `Lf̄₂^*K ⊗ ā₂(𝒪_Y)`, the argument
-uses the base change map of [Stacks, Tag 0A9L] only at the bounded below objects `ā₂(L)` and
-`ā₂(K ⊗ L)`, where [Stacks, Tag 0A9P] makes it invertible.
+The map `Lf^* K ⊗ f^! 𝒪_Y ⟶ f^! K` of [Stacks, Tag 0B6T] is defined with a compactification of `f`.
+This file shows that it is an isomorphism for one compactification if and only if it is for another
+that maps to it.  It also computes it for the closure of a closed subscheme of an open.
 
 ## Main results
 
-* `DCAG.Duality.isIso_map_comparisonMap_congr` — equal morphisms have the same comparison maps.
-* `DCAG.Duality.isIso_map_comparisonMap_comp_iff` — the comparison map of a composite `g ≫ q`
-  is invertible after a functor exactly when that of the composite adjunction is.
-* `DCAG.Duality.isIso_map_comparisonMap_iff_of_compactificationMap` — the independence of the
+* `DCAG.Duality.isIso_map_comparisonMap_congr`, `DCAG.Duality.isIso_map_comparisonMap_comp_iff`:
+  comparison maps of equal and of composed morphisms.
+* `DCAG.Duality.isIso_map_comparisonMap_iff_of_compactificationMap`: independence of the
   compactification.
-* `DCAG.Duality.isIso_map_comparisonMap_of_closedInOpen` — the comparison map on `U` at the
-  compactification of `U` by closure in a proper `P`, from those of `π : P ⟶ V` and of the closed
-  immersion `U ⟶ A ⊆ P`.
+* `DCAG.Duality.isIso_map_comparisonMap_of_closedInOpen`: the closure of a closed subscheme of an
+  open.
+
+## References
+
+* [Stacks Project, Tag 0B6R](https://stacks.math.columbia.edu/tag/0B6R)
+* [Stacks Project, Tag 0B6T](https://stacks.math.columbia.edu/tag/0B6T)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -51,7 +44,7 @@ universe u
 
 namespace DCAG.Duality
 
-/-- **Equal morphisms have the same comparison maps**, after any functor. -/
+/-- Equal morphisms have the same comparison maps. -/
 theorem isIso_map_comparisonMap_congr {X Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     [CompactSpace Y] [QuasiSeparatedSpace Y] {q q' : X ⟶ Y} (h : q = q')
     [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y),
@@ -88,9 +81,8 @@ variable {Z X Y : Scheme.{u}} (g : Z ⟶ X) (q : X ⟶ Y) [CompactSpace Z] [Quas
       (isQuasicoherent_homology_derivedPushforward_of_qcqs (g ≫ q))
       (quasiCoherentDerivedPullbackTensorIso (g ≫ q)).hom E K)]
 
-/-- **The comparison map of `g ≫ q` is that of the composite adjunction**, up to the
-identification of the twisted inverse images, for invertibility after any functor
-([Stacks, Tag 0B6R] with the composition formulas for `Lh^*`, `Rh_*` and `a_h`). -/
+/-- A functor maps the comparison map of `g ≫ q` to an isomorphism if and only if it does so for
+the comparison map of the composite of the adjunctions ([Stacks, Tag 0B6R]). -/
 theorem isIso_map_comparisonMap_comp_iff {E : Type*} [Category E]
     (H : quasiCoherentDerivedCategory Z ⥤ E) (K L : quasiCoherentDerivedCategory Y) :
     IsIso (H.map ((quasiCoherentDerivedAdjunction (g ≫ q)
@@ -119,9 +111,10 @@ theorem isIso_map_comparisonMap_comp_iff {E : Type*} [Category E]
 
 end Comp
 
-/-- The comparison map of `f ≫ p` restricted along the base change `j'` of an open immersion `j`
-is invertible exactly when `f'^×` inverts the restriction by `j` of that of `p`, for the base
-change `f'` of a proper `f` over a Noetherian `Y`, with `L` and `K ⊗ L` bounded below. -/
+/-- Let `f'` be the base change of a proper morphism `f` along an open immersion `j`.  The
+restriction of the comparison map of `f ≫ p` along the base change of `j` is an isomorphism if and
+only if `f'^×` maps the restriction along `j` of that of `p` to one, for `L` and `K ⊗ L` bounded
+below. -/
 private theorem isIso_map_pullback_comparisonMap_comp_iff {U V X Y B : Scheme.{u}}
     [CompactSpace U] [QuasiSeparatedSpace U] [CompactSpace V] [QuasiSeparatedSpace V]
     [CompactSpace X] [QuasiSeparatedSpace X] [QuasiSeparatedSpace Y] [CompactSpace B]
@@ -166,17 +159,9 @@ private theorem isIso_map_pullback_comparisonMap_comp_iff {U V X Y B : Scheme.{u
   have := isNoetherian_of_isOpenImmersion j
   have := isNoetherian_of_isProper f'
   rw [isIso_map_comparisonMap_comp_iff f p]
-  have : NatTrans.IsMonoidal
-      (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w).hom :=
-    inferInstanceAs (NatTrans.IsMonoidal ((quasiCoherentDerivedPullbackCompIso j' f).hom ≫
-      (quasiCoherentDerivedPullbackCongr sq.w).hom))
   have := isIso_twoSquare_of_isOpenImmersion j' f' f j sq
-  have : ∀ A C : quasiCoherentDerivedCategory Y,
-      IsIso (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' j) A C) := fun A C =>
-    ⟨⟨Functor.LaxMonoidal.μ _ _ _, Functor.Monoidal.δ_μ _ _ _, Functor.Monoidal.μ_δ _ _ _⟩⟩
-  have : ∀ A C : quasiCoherentDerivedCategory X,
-      IsIso (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' j') A C) := fun A C =>
-    ⟨⟨Functor.LaxMonoidal.μ _ _ _, Functor.Monoidal.δ_μ _ _ _, Functor.Monoidal.μ_δ _ _ _⟩⟩
+  have := isIso_δ_quasiCoherentDerivedPullback j
+  have := isIso_δ_quasiCoherentDerivedPullback j'
   have := isIso_rightAdjointBaseChange_app_of_isOpenImmersion j' f' f j sq _
     (isBoundedBelow_twistedInverseImage_obj p L hL)
   have := isIso_rightAdjointBaseChange_app_of_isOpenImmersion j' f' f j sq _
@@ -193,12 +178,7 @@ private theorem isIso_map_pullback_comparisonMap_comp_iff {U V X Y B : Scheme.{u
       (isQuasicoherent_homology_derivedPushforward_of_qcqs j))
     (quasiCoherentDerivedAdjunction j' (isQuasicoherent_homology_derivedPullback' j')
       (isQuasicoherent_homology_derivedPushforward_of_qcqs j'))
-    (quasiCoherentDerivedPullbackCompIso f' j)
-    (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w)
-    (DCAG.CategoryTheory.BaseChange.squareComposite_δ_compat _ _
-      (NatTrans.IsMonoidal.δ_comp_tensorHom (quasiCoherentDerivedPullbackCompIso f' j).hom)
-      (NatTrans.IsMonoidal.δ_comp_tensorHom
-        (quasiCoherentDerivedPullbackCompIso j' f ≪≫ quasiCoherentDerivedPullbackCongr sq.w).hom))
+    _ _ (squareComposite_δ_compat_quasiCoherentDerivedPullback j' f' f j sq.w)
     (twistedInverseImageAdjunction f (isQuasicoherent_homology_derivedPushforward_of_qcqs f))
     (twistedInverseImageAdjunction f'
       (isQuasicoherent_homology_derivedPushforward_of_qcqs f')) K L
@@ -228,11 +208,9 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] [IsNoetherian
       (isQuasicoherent_homology_derivedPushforward_of_qcqs (𝟙 X.left))
       (quasiCoherentDerivedPullbackTensorIso (𝟙 X.left)).hom E K)]
 
-/-- **Invertibility of the comparison map on `X` does not depend on the compactification**
-(the independence part of the proof of [Stacks, Tag 0B6T], for invertibility): for a proper
-morphism `g : X̄₁ ⟶ X̄₂` of compactifications of `X` over `Y` with `g⁻¹(X) = X`, the restriction to
-`X` of the comparison map of `f̄₁` at `(K, L)` is invertible exactly when that of `f̄₂` is, for `L`
-and `K ⊗ L` bounded below. -/
+/-- Let `g : X̄₁ ⟶ X̄₂` be a proper morphism of compactifications of `X` over `Y` with `g⁻¹(X) =
+X`.  The restriction to `X` of the comparison map of the first at `(K, L)` is an isomorphism if and
+only if that of the second is, for `L` and `K ⊗ L` bounded below ([Stacks, Tag 0B6T]). -/
 theorem isIso_map_comparisonMap_iff_of_compactificationMap (hg : g ≫ c₂.toBase = c₁.toBase)
     (sq : IsPullback c₁.immersion (𝟙 X.left) g c₂.immersion)
     (K L : quasiCoherentDerivedCategory Y.left) (hL : DerivedCategoryB.IsBoundedBelow L.obj)
@@ -258,7 +236,7 @@ theorem isIso_map_comparisonMap_iff_of_compactificationMap (hg : g ≫ c₂.toBa
       (isQuasicoherent_homology_derivedPushforward_of_qcqs (𝟙 X.left))).comparisonMap
         (twistedInverseImageAdjunction (𝟙 X.left)
           (isQuasicoherent_homology_derivedPushforward_of_qcqs (𝟙 X.left))) A B) :=
-    fun A B => Adjunction.isIso_comparisonMap_of_isEquivalence _ _ A B
+    fun A B ↦ Adjunction.isIso_comparisonMap_of_isEquivalence _ _ A B
   rw [isIso_map_comparisonMap_congr hg.symm,
     isIso_map_pullback_comparisonMap_comp_iff c₂.toBase sq K L hL hKL]
   exact NatIso.isIso_map_iff (twistedInverseImageIdIso X.left _) _
@@ -290,12 +268,11 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] {U V : FTS S}
       (isQuasicoherent_homology_derivedPushforward_of_qcqs ((closedInOpenImmersion a ι).imageι ≫ π))
       (quasiCoherentDerivedPullbackTensorIso ((closedInOpenImmersion a ι).imageι ≫ π)).hom E K)]
 
-/-- **The comparison map at the compactification by closure in `P`**: for `g : U ⟶ V` factored
-as a closed immersion `ι : U ⟶ A` into an open `A ⊆ P` of a proper `π : P ⟶ V` with `P`
-Noetherian, the restriction to `U` of the comparison map of `Ū ⟶ P ⟶ V` at `(K, L)` is invertible
-as soon as the comparison map of `π` at `(K, L)` and all comparison maps of `ι` are, for `L` and
-`K ⊗ L` bounded below. This is the source's reduction of [Stacks, Tag 0B6U] (e) to a perfect
-closed immersion and a projective space, through [Stacks, Tag 0B6R] and [Stacks, Tag 0B6P]. -/
+/-- Let `g : U ⟶ V` be the composite of a closed immersion `ι : U ⟶ A`, an open immersion `A ⟶ P`
+and a proper morphism `π : P ⟶ V` with `P` Noetherian, and let `Z` be the closure of `U` in `P`.
+Let `L` and `K ⊗ L` be bounded below.  If the comparison map of `π` at `(K, L)` and all comparison
+maps of `ι` are isomorphisms, then the comparison map of `Z ⟶ V` at `(K, L)` is an isomorphism on
+`U`. -/
 theorem isIso_map_comparisonMap_of_closedInOpen
     (K L : quasiCoherentDerivedCategory V.left) (hL : DerivedCategoryB.IsBoundedBelow L.obj)
     (hKL : DerivedCategoryB.IsBoundedBelow (K ⊗ L).obj)

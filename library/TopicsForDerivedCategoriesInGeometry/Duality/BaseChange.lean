@@ -93,11 +93,11 @@ and `Y` is quasi-compact and quasi-separated, so does `f : W ⟶ Y`. -/
 theorem isQcqsHom_of_isPullback (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : AlgebraicSpace.IsQuasiSeparatedSpace Y) :
     IsQcqsHom f :=
-  have hWqc := isQuasiCompactSpace_of_isPullback B.contains_terminal sq hg.srcQc hg.tgtQs hYqc
-  have hWqs := isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sq hg.srcQs hYqs
-  ⟨hWqc, hWqs, hYqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hYqs hWqc
+  have hWqc := isQuasiCompactSpace_of_isPullback sq hg.srcQc hg.tgtQs hYqc
+  have hWqs := isAbsolutelyQuasiSeparated_of_isPullback sq hg.srcQs hYqs
+  ⟨hWqc, hWqs, hYqs, isQuasiCompact_of_isQuasiCompactSpace B S hS Y.2 hYqs hWqc
     f.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal W.2 hWqs f.hom⟩
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS W.2 hWqs f.hom⟩
 
 /-- A flat `v : Y ⟶ Z` makes `X` and `Y` Tor independent over `Z` (Stacks 08IP). -/
 theorem torIndependent_of_isFlat (g : X ⟶ Z) (hv : IsFlat B S hS v.hom) :
@@ -111,33 +111,34 @@ of the unit `E ⟶ Rv_* Lv^* E`, followed by `Lu^*` of the inverse of the isomor
 theorem upperTimesBaseChange_app (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : AlgebraicSpace.IsQuasiSeparatedSpace Y)
     (hv : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
-    haveI := isIso_quasicoherentDerivedRightAdjointBaseChange B.contains_terminal sq hg.srcQc
+    haveI := isIso_quasicoherentDerivedRightAdjointBaseChange sq hg.srcQc
       hg.srcQs hg.tgtQs
       hYqc hYqs (torIndependent_of_isFlat g hv)
     (upperTimesBaseChange sq hg hYqc hYqs hv).app E =
       (AlgebraicSpace.pullQc u).map
-          ((upperTimes g hg).map ((squareAdjG B.contains_terminal hg.tgtQs hYqc hYqs).unit.app E)) ≫
+          ((upperTimes g hg).map ((squareAdjG hg.tgtQs hYqc hYqs).unit.app E)) ≫
         (AlgebraicSpace.pullQc u).map
-          ((inv (quasicoherentDerivedRightAdjointBaseChange B.contains_terminal sq hg.srcQc hg.srcQs
+          ((inv (quasicoherentDerivedRightAdjointBaseChange sq hg.srcQc hg.srcQs
             hg.tgtQs
             hYqc hYqs)).app ((AlgebraicSpace.pullQc v).obj E)) ≫
-          (squareAdjG' B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs).counit.app
+          (squareAdjG' sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs).counit.app
             ((upperTimes f (isQcqsHom_of_isPullback sq hg hYqc hYqs)).obj
-              ((AlgebraicSpace.pullQc v).obj E)) :=
-  haveI : IsIso (RightAdjointBaseChange.rightAdjointMate
-      (squareAdjF B.contains_terminal hg.srcQc hg.srcQs hg.tgtQs)
-      (squareAdjF' B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
-      (squareAdjG B.contains_terminal hg.tgtQs hYqc hYqs)
-      (squareAdjG' B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
-      (squareBaseChange B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)) :=
-    isIso_quasicoherentDerivedRightAdjointBaseChange B.contains_terminal sq hg.srcQc hg.srcQs
+              ((AlgebraicSpace.pullQc v).obj E)) := by
+  rw [upperTimesBaseChange_eq]
+  have : IsIso (RightAdjointBaseChange.rightAdjointMate
+      (squareAdjF hg.srcQc hg.srcQs hg.tgtQs)
+      (squareAdjF' sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
+      (squareAdjG hg.tgtQs hYqc hYqs)
+      (squareAdjG' sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
+      (squareBaseChange sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)) :=
+    isIso_quasicoherentDerivedRightAdjointBaseChange sq hg.srcQc hg.srcQs
       hg.tgtQs
       hYqc hYqs (torIndependent_of_isFlat g hv)
-  RightAdjointBaseChange.map_app (squareAdjF B.contains_terminal hg.srcQc hg.srcQs hg.tgtQs)
-    (squareAdjF' B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
-      (squareAdjG B.contains_terminal hg.tgtQs hYqc hYqs)
-    (squareAdjG' B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
-    (squareBaseChange B.contains_terminal sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs) E
+  exact RightAdjointBaseChange.map_app (squareAdjF hg.srcQc hg.srcQs hg.tgtQs)
+    (squareAdjF' sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
+      (squareAdjG hg.tgtQs hYqc hYqs)
+    (squareAdjG' sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs)
+    (squareBaseChange sq hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs) E
 
 end Square
 
@@ -153,16 +154,16 @@ theorem isIso_upperTimesBaseChange_app_of_isAffine {U' U : BigFppfOver B S hS}
     {g : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩}
     {f : W ⟶ ⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩} {u : W ⟶ X}
     (sq : IsPullback u f g (representedSpaceMap B S hS v₀)) (hgp : IsProper B S hS g.hom)
-    (hg : IsQcqsHom g) (hZN : IsNoetherian B S hS B.contains_terminal (yoneda.obj U))
+    (hg : IsQcqsHom g) (hZN : IsNoetherian B S hS (yoneda.obj U))
     (hYqc : IsQuasiCompactSpace B S hS (yoneda.obj U'))
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj U'))
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj U'))
     (hv : IsFlat B S hS (representedSpaceMap B S hS v₀).hom)
     (E : (AlgebraicSpace.Dqc ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).FullSubcategory)
     (hE : DerivedCategoryB.IsBoundedBelow E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app E) := by
   rw [upperTimesBaseChange_eq]
   exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_hasFiniteTorDimension
-    B.contains_terminal v₀ sq hgp hZN
+    v₀ sq hgp hZN
     (torIndependent_of_isFlat g hv) (HasFiniteTorDimension.of_isFlat hv) E hE
 
 end DCAG.Duality

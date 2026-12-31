@@ -91,8 +91,9 @@ attribute [local instance 10000] AddCommGrpCat.FilteredColimits.forget_preserves
   DerivedCategory.instAdditiveShiftFunctorInt instHasWeakSheafifyOfHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+-- The statement file does not import these two; without them Lean finds the instances it has there.
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -1166,8 +1167,10 @@ theorem ex_arithmetic_conic_bundle (hR : B.Contains (Spec (.of BaseRing.{u}))) :
       FMLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = ∅ := by
   have h : hR = Space.contains_spec_of_countable B BaseRing := rfl
   subst h
-  obtain ⟨-, -, ⟨g, hg⟩, hreg⟩ := isPullback_conic_primeTwo.{u}
-  obtain ⟨v, hv, hv5⟩ := pointFive_mem_image_compl_regularLocus B
+  have h2 := isPullback_conic_primeTwo.{u}
+  have h5 := pointFive_mem_image_compl_regularLocus B
+  obtain ⟨-, -, ⟨g, hg⟩, hreg⟩ := h2
+  obtain ⟨v, hv, hv5⟩ := h5
   have hloc := fullyFaithfulLocus_and_equivalenceLocus_conic B
   refine ⟨⟨pointTwo B, (eq_pointTwo_iff B).1 rfl, hloc.1, hloc.2, ⟨_, g, _, hg, hreg⟩,
       notMem_regularLocus_of_ptsMap_conic_eq_pointTwo B⟩,
@@ -1181,7 +1184,8 @@ theorem ex_arithmetic_conic_bundle (hR : B.Contains (Spec (.of BaseRing.{u}))) :
       not_faithful_fibreTransform_conic B x (DCAG.Examples.Elliptic.dbCoh_structureObj _)⟩,
     (isRelPerfOver_idealSheaf_conic B).1, (isRelPerfOver_idealSheaf_conic B).2,
     fmLocus_eq_empty_and_FMLocus_eq_empty_conic B⟩
-  · obtain ⟨e⟩ := nonempty_germTransformSg_conic_iso_shiftFunctor B s
+  · have he := nonempty_germTransformSg_conic_iso_shiftFunctor B s
+    obtain ⟨e⟩ := he
     exact ⟨_, (isInducedOnDsg_fibreTransformSg (conic _) (conic _) s.localHom _ _ _ _ _ _ _ _ _
       _).of_iso_right e, isInducedOnDsg_shiftFunctor _ _⟩
 

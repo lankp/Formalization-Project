@@ -1,72 +1,39 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/DerivedBaseChangeOfSections.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/DerivedBaseChangeOfSections.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/ModulesOnACategory/CartesianEnlargementOfSubcomplexes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.CartesianObjects
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.BaseChange
 public import Preliminaries.CohomologyOnSites.ModulesOnACategory.QuasiCoherentCohomologyUnderFlatRestrictions
 
 /-!
-# The base-change condition without flatness
+# The comparison map of derived sections on a complex
 
-Let `C` be a category viewed as a site with the chaotic topology and let `O` be a presheaf of
-rings on `C` whose section rings are commutative. For `a : V ⟶ U` in `Cᵒᵖ` the cartesian
-condition of Stacks 0GYV on an object `K` of `D(O)` is the invertibility of
-`comparison bc a K : RΓ(V, K) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, K)`, which is by definition an adjoint
-transpose under the base-change datum `bc`. Statements about derived base change on *complexes* —
-Stacks 0GYI among them — instead speak of the invertibility of `α.app M ≫ Q.map b`, where `α`
-presents a total left derived functor of termwise extension of scalars and `b` is a map of
-complexes out of that termwise extension.
+Let `C` be a category with the chaotic topology and `O` a presheaf of commutative rings on `C`. For
+a complex `P` of `O`-modules and `a : V ⟶ U` in `Cᵒᵖ`, the comparison map
+`RΓ(V, P) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, P)` is an isomorphism if and only if the map
+`P(V) ⊗^L_{O(V)} O(U) ⟶ P(V) ⊗_{O(V)} O(U) ⟶ P(U)` is one.
 
-This file identifies the two for an object in the image of `DerivedCategory.Q`. Nothing here
-assumes the restriction homomorphism `O(V) → O(U)` is flat; that hypothesis is what
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_comparison_iff` needs and avoids, by
-using the exactness of extension of scalars to descend it to derived categories as it stands
-instead of deriving it.
+## Main definitions
+
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.sectionsComplexFunctor`: the complex of sections
+  over an object.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.derivedSectionsComparison`: the map
+  `P(V) ⊗^L_{O(V)} O(U) ⟶ P(U)`.
 
 ## Main results
 
-* `CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_homEquiv_symm`: the
-  adjoint transpose, under the adjunction between a left derived model of extension of scalars and
-  derived restriction of scalars, of a morphism of the form `Q(g)` followed by the factorization of
-  derived restriction of scalars: it is the comparison of the model, followed by `Q` of the
-  degreewise adjoint transpose of `g`.
-* `DCAG.ModulesOnACategory.CartesianObjects.isIso_comparison_Q_iff_isLeftDerived`: the canonical
-  comparison map at `Q(P^•)` is invertible exactly when `α` followed by `Q` of the base-change map
-  of sections of `P^•` is.
-
-## Implementation notes
-
-The two halves of the identification are already available and neither is about flatness. That
-invertibility of the transpose does not depend on which left adjoint of derived restriction of
-scalars forms it is
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_homEquiv_symm_iff`; it is what allows the
-abstract `bc.baseChange a` to be replaced by a left derived model. That the counit of the derived
-adjunction involves nothing beyond the degreewise counit is
-`CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_counit_app_eq`; it is
-what makes the transpose computable, and it is the only place where being a left *derived* functor
-rather than an exact one enters.
-
-The first result is therefore the exact analogue, for a left derived functor, of
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.mapDerivedCategory_homEquiv_symm`, and the
-second has the same proof as
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_comparison_Q_iff` with the former put in
-place of the latter.
-
-Commutativity of the two section rings is unavoidable and is not a hypothesis beyond those of the
-source: extension of scalars `M ↦ M ⊗_{O(V)} O(U)` requires a commutative `O(V)`, so there is no
-base change along a restriction map of `O` without it. It is introduced as
-`DCAG.ModulesOnACategory.CartesianObjects.commRingOfComm`, which keeps the underlying ring
-structure of `RingCat`, so that the module categories involved are the ones `D(O)` is built from.
+* `DCAG.ModulesOnACategory.QuasiCoherentEquivalence.isIso_comparison_Q_iff_derivedSections`: the
+  comparison map is an isomorphism if and only if this map is one.
 
 ## References
 
 * [Stacks Project, Tag 0GYV](https://stacks.math.columbia.edu/tag/0GYV)
-* [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
-* [Stacks Project, Tag 0GYI](https://stacks.math.columbia.edu/tag/0GYI)
 -/
 
 @[expose] public noncomputable section
@@ -79,19 +46,10 @@ namespace CochainComplex.DerivedExtensionScalars
 
 universe uR uA uM wR wA
 
-/-- **The adjoint transpose under the derived extension–restriction adjunction.** Let
-`f : R →+* A` be a homomorphism of commutative rings, let `F` be a total left derived model of
-extension of scalars with comparison `comparison`, and let `g : X^• ⟶ Y^•|_R` be a map of
-complexes into the restriction of scalars of `Y^•`. The adjoint transpose of `g`, formed in the
-derived categories under `derivedExtensionScalarsAdjunction`, is the comparison of the model at
-`X^•` followed by `Q` of the degreewise adjoint transpose of `g`.
-
-This is the analogue, for a left derived functor, of
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.mapDerivedCategory_homEquiv_symm`, which
-computes the same transpose when extension of scalars is exact and so needs no derived correction.
-Only the normalization of the derived counit
-(`derivedExtensionScalarsAdjunction_counit_app_eq`) and the naturality of `comparison` enter. -/
-public theorem derivedExtensionScalarsAdjunction_homEquiv_symm
+/-- Let `F` be the left derived functor of extension of scalars along `f : R ⟶ A`, with comparison
+`c`, and let `X ⟶ Y` be a morphism of complexes from an `R`-complex to an `A`-complex. Its adjoint
+transpose in the derived categories is `c` followed by the adjoint transpose of complexes. -/
+theorem derivedExtensionScalarsAdjunction_homEquiv_symm
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     [HasDerivedCategory.{wR} (ModuleCat.{max uR uA uM} R)]
     [HasDerivedCategory.{wA} (ModuleCat.{max uR uA uM} A)] :
@@ -149,73 +107,101 @@ public theorem derivedExtensionScalarsAdjunction_homEquiv_symm
 
 end CochainComplex.DerivedExtensionScalars
 
-namespace DCAG.ModulesOnACategory.CartesianObjects
+namespace DCAG.ModulesOnACategory.QuasiCoherentEquivalence
+
+open CochainComplex.DerivedExtensionScalars
 
 universe w u v r
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ RingCat.{r})
+variable {C : Type u} [Category.{v} C]
 
-/-- **The base-change condition on a complex, without flatness.** Let `a : V ⟶ U` in `Cᵒᵖ`, with
-`O(V)` and `O(U)` commutative, let `T` be a total left derived model of extension of scalars along
-`O(V) → O(U)` with comparison `α`, and let `bc` be a derived base-change datum for `O`. Then the
-canonical comparison map `RΓ(V, Q(P^•)) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, Q(P^•))` is an isomorphism exactly
-when `α` at `P^•(V)`, followed by `Q` of the base-change map of sections of `P^•`, is.
+/-- The complex of sections over `V` of a complex of `O`-modules. -/
+abbrev sectionsComplexFunctor (O : Cᵒᵖ ⥤ RingCat.{r}) (V : Cᵒᵖ) :
+    CochainComplex (PresheafOfModules.{max u v r w} O) ℤ ⥤
+      CochainComplex (ModuleCat.{max u v r w} (O.obj V)) ℤ :=
+  (PresheafOfModules.evaluation.{max u v r w} O V).mapHomologicalComplex (ComplexShape.up ℤ)
 
-The left-hand condition is `IsQC bc` at `a`, and the right-hand one is the hypothesis and the
-conclusion of Stacks 0GYI. Invertibility of the left-hand map does not depend on the choice of
-`bc`, by `isIso_homEquiv_symm_iff`; which left adjoint of derived restriction of scalars forms the
-transpose is immaterial, and taking it to be `T` makes the transpose computable through
-`derivedExtensionScalarsAdjunction_homEquiv_symm`.
+variable {O : Cᵒᵖ ⥤ RingCat.{r}}
 
-Unlike `DCAG.ModulesOnACategory.QuasiCoherentCohomology.isIso_comparison_iff`, no flatness of
-the restriction homomorphism is assumed: extension of scalars is not required to be exact, only to
-have a left derived functor, which it always has. -/
-public theorem isIso_comparison_Q_iff_isLeftDerived {U V : Cᵒᵖ} (a : V ⟶ U)
-    (hV : ∀ x y : O.obj V, x * y = y * x) (hU : ∀ x y : O.obj U, x * y = y * x) :
-    letI := commRingOfComm (O.obj V) hV
-    letI := commRingOfComm (O.obj U) hU
-    letI : (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).IsLeftAdjoint :=
-      (ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom).isLeftAdjoint
-    letI : (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).Additive :=
-      (ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom).left_adjoint_additive
-    ∀ (T : CategoryTheory.Functor (DerivedCategory (ModuleCat.{max u v r w} (O.obj V)))
-      (DerivedCategory (ModuleCat.{max u v r w} (O.obj U))))
-    (α : DerivedCategory.Q ⋙ T ⟶
-      (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).mapHomologicalComplex
-        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
-    [T.IsLeftDerivedFunctor α
-      (HomologicalComplex.quasiIso (ModuleCat.{max u v r w} (O.obj V)) (ComplexShape.up ℤ))]
-    (bc : BaseChangeData.{w} O)
-    (P : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ),
+/-- A monomorphism of complexes is one on the complexes of sections. -/
+lemma mono_sectionsComplexFunctor_map
+    {P Q : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ} (φ : P ⟶ Q) [Mono φ] (V : Cᵒᵖ) :
+    Mono ((sectionsComplexFunctor.{w} O V).map φ) :=
+  HomologicalComplex.mono_of_mono_f _ fun i ↦
+    have : Mono (φ.f i) := inferInstanceAs
+      (Mono ((HomologicalComplex.eval _ (ComplexShape.up ℤ) i).map φ))
+    inferInstanceAs (Mono ((PresheafOfModules.evaluation.{max u v r w} O V).map (φ.f i)))
+
+variable {U V : Cᵒᵖ} (a : V ⟶ U) (hO : ∀ (V : Cᵒᵖ) (x y : O.obj V), x * y = y * x)
+
+/-- Extension of scalars along `O(V) → O(U)`. -/
+def extendSections : ModuleCat.{max u v r w} (O.obj V) ⥤ ModuleCat.{max u v r w} (O.obj U) :=
+  letI := commRingOfComm (O.obj V) (hO V)
+  letI := commRingOfComm (O.obj U) (hO U)
+  ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom
+
+/-- Extension of scalars is left adjoint to restriction of scalars. -/
+def extendSectionsAdj :
+    extendSections.{w} a hO ⊣ ModuleCat.restrictScalars.{max u v r w} (O.map a).hom :=
+  letI := commRingOfComm (O.obj V) (hO V)
+  letI := commRingOfComm (O.obj U) (hO U)
+  ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom
+
+/-- Extension of scalars is additive. -/
+instance additive_extendSections : (extendSections.{w} a hO).Additive :=
+  (extendSectionsAdj.{w} a hO).left_adjoint_additive
+
+/-- The derived base change of a complex maps to its base change. -/
+def dBaseChangeComparison :
+    DerivedCategory.Q ⋙ dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U) ⟶
+      (extendSections.{w} a hO).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
+  letI := commRingOfComm (O.obj V) (hO V)
+  letI := commRingOfComm (O.obj U) (hO U)
+  (totalDerivedExtensionScalars.{r, r, max u v w} (O.map a).hom).comparison
+
+/-- The map `P(V) ⊗_{O(V)} O(U) ⟶ P(U)` of complexes of sections. -/
+def sectionsComparison :
+    sectionsComplexFunctor.{w} O V ⋙
+      (extendSections.{w} a hO).mapHomologicalComplex (ComplexShape.up ℤ) ⟶
+        sectionsComplexFunctor.{w} O U :=
+  NatTrans.mapHomologicalComplex (sectionsBaseChange.{w} O a (extendSectionsAdj.{w} a hO))
+    (ComplexShape.up ℤ)
+
+/-- The map `P(V) ⊗^L_{O(V)} O(U) ⟶ P(U)` in the derived category of `O(U)`-modules. -/
+def derivedSectionsComparison (P : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) :
+    (dBaseChange.{r, max u v w} (O.map a) (hO V) (hO U)).obj
+        (DerivedCategory.Q.obj ((sectionsComplexFunctor.{w} O V).obj P)) ⟶
+      DerivedCategory.Q.obj ((sectionsComplexFunctor.{w} O U).obj P) :=
+  (dBaseChangeComparison.{w} a hO).app _ ≫
+    DerivedCategory.Q.map ((sectionsComparison.{w} a hO).app P)
+
+/-- The comparison map `RΓ(V, P) ⊗^L_{O(V)} O(U) ⟶ RΓ(U, P)` of a complex `P` is an isomorphism if
+and only if the map `P(V) ⊗^L_{O(V)} O(U) ⟶ P(U)` is one. -/
+theorem isIso_comparison_Q_iff_derivedSections (bc : BaseChangeData.{w} O)
+    (P : CochainComplex (PresheafOfModules.{max u v r w} O) ℤ) :
     IsIso (comparison.{w} bc a (DerivedCategory.Q.obj P)) ↔
-      IsIso (α.app (((PresheafOfModules.evaluation.{max u v r w} O V).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj P) ≫
-        DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
-          (sectionsBaseChange.{w} O a
-            (ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom))
-          (ComplexShape.up ℤ)).app P)) := by
-  let := commRingOfComm (O.obj V) hV
-  let := commRingOfComm (O.obj U) hU
-  let : (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).IsLeftAdjoint :=
-    (ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom).isLeftAdjoint
-  let : (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).Additive :=
-    (ModuleCat.extendRestrictScalarsAdj.{max u v w, r, r} (O.map a).hom).left_adjoint_additive
-  intro T α hT bc P
-  have := hT
+      IsIso (derivedSectionsComparison.{w} a hO P) := by
+  let := commRingOfComm (O.obj V) (hO V)
+  let := commRingOfComm (O.obj U) (hO U)
+  let T := totalDerivedExtensionScalars.{r, r, max u v w} (O.map a).hom
+  let α : DerivedCategory.Q ⋙ T.functor ⟶
+      (ModuleCat.extendScalars.{r, r, max u v r w} (O.map a).hom).mapHomologicalComplex
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q := T.comparison
+  have : T.functor.IsLeftDerivedFunctor α (HomologicalComplex.quasiIso
+      (ModuleCat.{max u v r w} (O.obj V)) (ComplexShape.up ℤ)) := T.isLeftDerived
   unfold comparison
   rw [isIso_homEquiv_symm_iff (bc.baseChangeAdj a)
-      (CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction.{r, r,
-        max u v w} (O.map a).hom T α),
+      (derivedExtensionScalarsAdjunction.{r, r, max u v w} (O.map a).hom T.functor α),
     restrictionMap_Q]
   simp only [← Category.assoc, Adjunction.homEquiv_naturality_right_symm, isIso_comp_right_iff]
   rw [Category.assoc, Adjunction.homEquiv_naturality_left_symm, isIso_comp_left_iff]
   dsimp only [Functor.comp_obj]
-  rw [CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction_homEquiv_symm.{r, r,
-    max u v w} (O.map a).hom T α]
+  rw [derivedExtensionScalarsAdjunction_homEquiv_symm.{r, r, max u v w} (O.map a).hom T.functor
+    α]
   exact Iff.rfl
 
-end DCAG.ModulesOnACategory.CartesianObjects
+end DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 
 end

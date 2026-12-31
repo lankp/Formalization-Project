@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/EpiLocallySurjective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,29 +13,11 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 /-!
 # Epimorphisms of sheaves of modules are the locally surjective morphisms
 
-Let `R : Sheaf J RingCat` be a sheaf of rings on a site. A morphism `f : M ⟶ N` of sheaves
-of `R`-modules is an epimorphism exactly when the underlying morphism of sheaves of abelian
-groups is locally surjective, i.e. when every section of `N` is, after restriction along the
-arrows of some covering sieve, in the image of `f`.
-
-## Main definitions
-
-* `counitApp`: the counit `(sheafification (𝟙 R.obj)).obj M.val ⟶ M` of the sheafification
-  adjunction for presheaves of modules, at a sheaf of modules `M`.
-
 ## Main results
 
-* `isLocallySurjective_of_epi`: an epimorphism of sheaves of modules has locally surjective
-  underlying morphism of presheaves of abelian groups.
-* `epi_of_isLocallySurjective`: the converse.
-* `epi_iff_isLocallySurjective`: the two statements combined.
-* `epi_toSheaf_map` and the instance `preservesEpimorphismsToSheaf`: the forgetful functor to
-  sheaves of abelian groups preserves epimorphisms.
-* `imageSieve_mem_of_epi` and `exists_covering_of_epi`: the section-level form, saying that
-  every section of the target is locally in the image.
-
-The results are stated for `SheafOfModules.{t} R` with `R : Sheaf J RingCat.{u}`, the universe
-`t` of the module sections being independent of the universe `u` of the ring sections.
+* `DCAG.SheafOfModules.EpiMono.epi_iff_isLocallySurjective`: this statement.
+* `DCAG.SheafOfModules.EpiMono.exists_covering_of_epi`: every section of the target lifts locally
+  along an epimorphism.
 
 ## References
 
@@ -71,9 +54,8 @@ lemma counitApp_naturality {M N : SheafOfModules.{t} R} (f : M ⟶ N) :
       counitApp M ≫ f :=
   (PresheafOfModules.sheafificationAdjunction (J := J) (𝟙 R.obj)).counit.naturality f
 
-/-- If `f` is an epimorphism of sheaves of modules, then sheafifying the inclusion of the
-image of `f.val` (an image taken in the abelian category of presheaves of modules) gives an
-isomorphism of sheaves of modules. -/
+/-- If `f` is an epimorphism of sheaves of modules, then the sheafification of the inclusion of its
+image, formed in presheaves of modules, is an isomorphism. -/
 lemma isIsoSheafificationMapImageι {M N : SheafOfModules.{t} R} (f : M ⟶ N) [Epi f] :
     IsIso ((PresheafOfModules.sheafification (J := J) (𝟙 R.obj)).map (image.ι f.val)) := by
   have h1 : Epi ((PresheafOfModules.sheafification (J := J) (𝟙 R.obj)).map
@@ -134,9 +116,8 @@ instance preservesEpimorphismsToSheaf :
       isLocallySurjective_of_epi f
     exact Sheaf.epi_of_isLocallySurjective _
 
-/-- If `f` is an epimorphism of sheaves of modules, then for every object `V` and every section `s`
-of `N` over `V`, the sieve of arrows along which `s` restricts into the image of `f` is a covering
-sieve. -/
+/-- If `f` is an epimorphism of sheaves of modules, then the arrows along which a section of the
+target restricts to the image of `f` form a covering sieve. -/
 theorem imageSieve_mem_of_epi {M N : SheafOfModules.{t} R} (f : M ⟶ N) [Epi f] {V : C}
     (s : ToType (((PresheafOfModules.toPresheaf R.obj).obj N.val).obj (op V))) :
     Presheaf.imageSieve ((PresheafOfModules.toPresheaf R.obj).map f.val) s ∈ J V :=

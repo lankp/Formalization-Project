@@ -2,85 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedPushforward/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.ClosedQuotient
+public import Mathlib.CategoryTheory.Subterminal
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
 public import Preliminaries.ModulesOnSites.ToposThickening.RestrictScalarsEssentialImage
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.ClosedQuotient
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
 
 /-!
-# Direct image along a closed quotient morphism is fully faithful, with known essential image
+# Direct images along closed immersions of modules on `X` that the ideal annihilates
 
-Let `i : Z ⟶ X` be a morphism of ringed spaces which is a homeomorphism onto a closed subset
-and whose comorphism `i^♯ : 𝒪_X ⟶ i_* 𝒪_Z` is surjective, and let `ℐ = ker i^♯`. Then
-[Stacks, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS) asserts that
+## Main definitions
 
-1. `i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` is exact;
-2. `i_*` is fully faithful;
-3. the essential image of `i_*` consists of the `𝒪_X`-modules `𝒢` with `ℐ𝒢 = 0`.
-
-Clause (1) is
-`DCAG.ClosedImmersion.preservesFiniteColimits_modulePushforward`. This file proves
-clauses (2) and (3), and transports both to a closed immersion of schemes, where the
-direct image is Mathlib's `AlgebraicGeometry.Scheme.Modules.pushforward` — the two functors
-are *equal*, not merely isomorphic.
+* `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.fullyFaithfulModulePushforward`:
+  the direct image of modules along a closed immersion of ringed spaces is fully faithful.
+* `DCAG.ClosedImmersion.fullyFaithfulPushforward`: the direct image of modules along a closed
+  immersion of schemes is fully faithful.
 
 ## Main results
 
-In the namespace `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces`:
-
-* `fullyFaithfulModulePushforward`: the direct image `i_*` is fully faithful.
-* `modulePushforward_essImage_iff`: `𝒢` is a direct image exactly when every section of the
-  kernel ideal annihilates every section of `𝒢`.
-
-For a closed immersion of schemes:
-
-* `DCAG.ClosedImmersion.full_pushforward`, `DCAG.ClosedImmersion.faithful_pushforward`,
-  `DCAG.ClosedImmersion.pushforward_essImage_iff`: the same two clauses for
-  `AlgebraicGeometry.Scheme.Modules.pushforward`.
-* `DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero`: for a module annihilated by the
-  comorphism's kernel, the unit `M ⟶ i_* i^* M` of the pullback–pushforward adjunction is an
-  isomorphism.
-* `DCAG.ClosedImmersion.epi_unit_app`: for *every* module the same unit is an epimorphism.
-  `i_* i^* M` is the quotient of `M` by the ideal of the closed subscheme, so no hypothesis on
-  `M` is needed; the clause above is the case where that quotient map is injective as well.
-
-## Implementation notes
-
-Unlike the source's proof, nothing here is a stalkwise argument.
-
-The direct image factors, *by definition* (`modulePushforward_eq`, a `rfl`), as
-
-    Mod(𝒪_Z) --modulePushforwardPushedRing--> Mod(i_* 𝒪_Z) --restrictScalars i^♯--> Mod(𝒪_X)
-
-and each clause is the conjunction of the corresponding statement about the two factors.
-
-*The second factor.* Restriction of scalars along a locally surjective morphism of sheaves of
-rings is fully faithful (`DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective`,
-whose inverse on morphisms is Mathlib's
-`PresheafOfModules.restrictHomEquivOfIsLocallySurjective`) and its essential image is exactly
-the modules annihilated sectionwise by the kernel
-(`Deformation.ToposThickening.essImage_restrictScalars_iff`). The latter is stated for an
-arbitrary site and an arbitrary locally surjective morphism of sheaves of rings, so it applies
-to `Opens X` verbatim; it is *not* merely a topos-level analogue of what is wanted here.
-
-*The first factor.* It is essentially surjective because the counit of the descent adjunction is
-an isomorphism (`moduleDescendCompPushforwardIso`), and `Functor.essImage_comp_of_essSurj` then
-says the composite's essential image is the second factor's. It is fully faithful because the
-*unit* of the underlying presheaf-level adjunction is an isomorphism, which is the one new
-computation here and is cheap: the unit's component at `V` is `N.map` of the counit of
-`opensMap i ⊣ opensFunctor i`, and that counit is an isomorphism because
-`(opensMap i).obj ((opensFunctor i).obj V) = V` on the nose and `Opens Z` is a partial order,
-so its two coherence squares are `Subsingleton.elim`.
-
-Universes: `Deformation.ToposThickening.essImage_restrictScalars_iff` ties the module universe
-to the universe of the sheaves of rings, so everything here is at the space universe `u`. That
-is no restriction for the intended consumers: `RingedSpaceModuleAdjunction.modulePushforward`
-and `AlgebraicGeometry.Scheme.Modules` are both at `u` already.
+* `RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.modulePushforward_essImage_iff`:
+  a module on `X` is a direct image from `Z` if and only if the ideal of `Z` annihilates it.
+* `DCAG.ClosedImmersion.pushforward_essImage_iff`: a module on a scheme `X` is a direct image from
+  the closed subscheme `Z` if and only if the ideal of `Z` annihilates it.
+* `DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero`: if the ideal of `Z` annihilates `M`, then
+  `M ⟶ i_* i^* M` is an isomorphism.
+* `DCAG.ClosedImmersion.epi_unit_app`: the morphism `M ⟶ i_* i^* M` of a closed immersion is an
+  epimorphism.
 
 ## References
 
@@ -97,10 +50,7 @@ namespace RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces
 
 variable (S : ClosedQuotientMorphismOfRingedSpaces.{u})
 
-/-- The comorphism of a closed quotient morphism is locally surjective as a morphism of sheaves
-of rings. This is the defining field `isLocallySurjective` read through the forgetful functor
-`CommRingCat ⥤ RingCat`, which changes neither the underlying sheaves of sets nor therefore
-local surjectivity. -/
+/-- The morphism `𝒪_X ⟶ i_* 𝒪_Z` is locally surjective. -/
 theorem structureSheafHom_isLocallySurjective :
     Sheaf.IsLocallySurjective (structureSheafHom S.i) := by
   have h0 : Presheaf.IsLocallySurjective (Opens.grothendieckTopology S.X.carrier)
@@ -109,16 +59,12 @@ theorem structureSheafHom_isLocallySurjective :
   have h1 := (Presheaf.isLocallySurjective_iff_whisker_forget _ _).1 h0
   exact (Presheaf.isLocallySurjective_iff_whisker_forget _ _).2 h1
 
-/-- The counit of `opensMap i ⊣ opensFunctor i` is an isomorphism: `i⁻¹(i_! V) = V`, and
-`Opens Z` is a partial order, so the inverse and the two coherence squares are forced. -/
+/-- The counit of the adjunction of `i⁻¹` on open sets is an isomorphism. -/
 theorem isIso_opensAdjunction_counit (V : Opens S.Z) :
     IsIso (S.opensAdjunction.counit.app V) :=
   ⟨eqToHom (S.opensMap_opensFunctor_obj V).symm, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
 
-/-- The unit of the presheaf-level descent adjunction is an isomorphism. Its component at a
-presheaf of modules `N` and an open `V` of `Z` is `N.map` of the counit of
-`opensMap i ⊣ opensFunctor i` at `V`, which is an isomorphism; and
-`PresheafOfModules.toPresheaf` reflects isomorphisms. -/
+/-- The unit of the adjunction of the direct image of presheaves is an isomorphism. -/
 theorem isIso_descendPresheafAdjunction_unit :
     IsIso S.descendPresheafAdjunction.{u, u}.unit := by
   rw [NatTrans.isIso_iff_isIso_app]
@@ -135,15 +81,12 @@ theorem isIso_descendPresheafAdjunction_unit :
       (N.presheaf.mapIso (asIso (S.opensAdjunction.counit.app V.unop)).op).hom)
   exact isIso_of_reflects_iso _ (PresheafOfModules.toPresheaf (structureSheafRing S.Z).obj)
 
-/-- Pushforward of presheaves of modules from `Z` to `X`, over the ring `i_* 𝒪_Z`, is fully
-faithful: it is a left adjoint whose unit is an isomorphism. -/
+/-- The direct image of presheaves of modules over `i_* 𝒪_Z` is fully faithful. -/
 noncomputable def fullyFaithfulPushPresheaf : S.pushPresheaf.{u, u}.FullyFaithful :=
   have := S.isIso_descendPresheafAdjunction_unit
   Adjunction.fullyFaithfulLOfIsIsoUnit S.descendPresheafAdjunction
 
-/-- Pushforward of sheaves of modules from `Z` to `X`, over the ring `i_* 𝒪_Z`, is fully
-faithful. It agrees with `pushPresheaf` under the fully faithful forgetful functors to
-presheaves of modules, so full faithfulness transfers along those. -/
+/-- The direct image of sheaves of modules over `i_* 𝒪_Z` is fully faithful. -/
 noncomputable def fullyFaithfulModulePushforwardPushedRing :
     S.modulePushforwardPushedRing.{u, u}.FullyFaithful := by
   have h := S.fullyFaithfulPushPresheaf
@@ -161,13 +104,11 @@ noncomputable def fullyFaithfulModulePushforwardPushedRing :
     (SheafOfModules.forget S.pushedRingSheaf)
   exact .ofFullyFaithful _
 
-/-- Pushforward of sheaves of modules over the ring `i_* 𝒪_Z` is essentially surjective: the
-counit of the descent adjunction is an isomorphism, so every `i_* 𝒪_Z`-module on `X` is the
-pushforward of its descent. -/
+/-- The direct image of sheaves of modules over `i_* 𝒪_Z` is essentially surjective. -/
 instance essSurj_modulePushforwardPushedRing : S.modulePushforwardPushedRing.{u, u}.EssSurj where
   mem_essImage M := ⟨S.moduleDescend.obj M, ⟨S.moduleDescendCompPushforwardIso.app M⟩⟩
 
-/-- The direct image is fully faithful, as the composite of the two fully faithful factors. -/
+/-- The direct image of modules is fully faithful, as a composition of two such functors. -/
 private noncomputable def fullyFaithfulModulePushforwardAux :
     (modulePushforward S.i).FullyFaithful :=
   have := S.structureSheafHom_isLocallySurjective
@@ -175,26 +116,22 @@ private noncomputable def fullyFaithfulModulePushforwardAux :
     (DCAG.SheafOfModules.ChangeOfRings.fullyFaithfulOfIsLocallySurjective
       (structureSheafHom S.i))
 
-/-- **[Stacks, Tag 08KS], full faithfulness** (faithfulness half). -/
+/-- The direct image of modules is faithful. -/
 theorem faithful_modulePushforward : (modulePushforward S.i).Faithful :=
   S.fullyFaithfulModulePushforwardAux.faithful
 
-/-- **[Stacks, Tag 08KS], full faithfulness** (fullness half). -/
+/-- The direct image of modules is full. -/
 theorem full_modulePushforward : (modulePushforward S.i).Full :=
   S.fullyFaithfulModulePushforwardAux.full
 
-/-- **[Stacks, Tag 08KS], full faithfulness.** The direct image
-`i_* : Mod(𝒪_Z) ⥤ Mod(𝒪_X)` along a homeomorphism onto a closed subset with surjective
-comorphism is fully faithful. -/
+/-- The direct image of modules along a closed immersion of ringed spaces is fully faithful. -/
 @[stacks 08KS "full faithfulness"]
 noncomputable def fullyFaithfulModulePushforward : (modulePushforward S.i).FullyFaithful :=
   have := S.full_modulePushforward
   have := S.faithful_modulePushforward
   .ofFullyFaithful _
 
-/-- **[Stacks, Tag 08KS], the essential image.** An `𝒪_X`-module `𝒢` is a direct image
-`i_* ℱ` exactly when `ℐ𝒢 = 0`, i.e. when every section of the kernel ideal `ℐ = ker i^♯` over
-an open `U` annihilates every section of `𝒢` over `U`. -/
+/-- A module on `X` is a direct image from `Z` if and only if the ideal of `Z` annihilates it. -/
 @[stacks 08KS "the essential image"]
 theorem modulePushforward_essImage_iff (M : SheafOfModules.{u} (structureSheafRing S.X)) :
     (modulePushforward S.i).essImage M ↔
@@ -207,7 +144,7 @@ theorem modulePushforward_essImage_iff (M : SheafOfModules.{u} (structureSheafRi
       (G := SheafOfModules.restrictScalars (structureSheafHom S.i))) M)]
   refine (Deformation.ToposThickening.essImage_restrictScalars_iff
     (structureSheafHom S.i) M).trans ?_
-  exact ⟨fun h U a ha m => h (op U) a ha m, fun h U a ha m => h U.unop a ha m⟩
+  exact ⟨fun h U a ha m ↦ h (op U) a ha m, fun h U a ha m ↦ h U.unop a ha m⟩
 
 end RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces
 
@@ -217,50 +154,26 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X)
 
 variable [AlgebraicGeometry.IsClosedImmersion i]
 
-/-- **[Stacks, Tag 08KS], full faithfulness, for schemes** (faithfulness half). -/
+/-- The direct image of modules along a closed immersion of schemes is faithful. -/
 theorem faithful_pushforward : (Scheme.Modules.pushforward i).Faithful :=
   (closedQuotientOfClosedImmersion i).faithful_modulePushforward
 
-/-- **[Stacks, Tag 08KS], full faithfulness, for schemes** (fullness half). -/
+/-- The direct image of modules along a closed immersion of schemes is full. -/
 theorem full_pushforward : (Scheme.Modules.pushforward i).Full :=
   (closedQuotientOfClosedImmersion i).full_modulePushforward
 
-/-- **[Stacks, Tag 08KS], full faithfulness, for a closed immersion of schemes.** Mathlib's
-`AlgebraicGeometry.Scheme.Modules.pushforward` along a closed immersion is fully faithful: it
-is literally `RingedSpaceModuleAdjunction.modulePushforward` of the underlying morphism of
-ringed spaces.
-
-The `@[stacks 08KS]` attribute sits on the ringed-space form
-`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.fullyFaithfulModulePushforward`,
-which is the tag's own generality; this is its specialization to schemes. -/
+/-- The direct image of modules along a closed immersion of schemes is fully faithful. -/
 noncomputable def fullyFaithfulPushforward : (Scheme.Modules.pushforward i).FullyFaithful :=
   (closedQuotientOfClosedImmersion i).fullyFaithfulModulePushforward
 
-/-- **[Stacks, Tag 08KS], the essential image, for a closed immersion of schemes.** A sheaf of
-modules `M` on `X` is a direct image along `i` exactly when the kernel of the comorphism
-`i^♯` annihilates it section by section: for every open `U`, every function on `U` that dies
-under `i^♯` kills every section of `M` over `U`.
-
-Both the scalars and the sections are spelled with `Γ`, which is the spelling the `Module`
-instance is found at and the one `AlgebraicGeometry.zeroScheme_ideal_of_trivialization` and the
-rest of the Chapter 31 API use. Mixing the two available spellings — `Γ(X, U)` scalars acting
-on `M.val.obj (op U)`, the `ModuleCat` object — is what fails to elaborate; either spelling on
-its own is fine, and the two conditions are interchangeable by `Iff.rfl`.
-
-The `@[stacks 08KS]` attribute sits on the ringed-space form
-`RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces.modulePushforward_essImage_iff`,
-which is the tag's own generality; this is its specialization to schemes. -/
+/-- A module on a scheme `X` is a direct image from the closed subscheme `Z` if and only if the
+ideal of `Z` annihilates it. -/
 theorem pushforward_essImage_iff (M : X.Modules) :
     (Scheme.Modules.pushforward i).essImage M ↔
       ∀ (U : X.Opens) (a : Γ(X, U)), (i.app U).hom a = 0 → ∀ m : Γ(M, U), a • m = 0 :=
   (closedQuotientOfClosedImmersion i).modulePushforward_essImage_iff M
 
-/-- **The consumer-facing form of [Stacks, Tag 08KS].** If the kernel of the comorphism of a
-closed immersion `i` annihilates `M` section by section, then the unit
-`M ⟶ i_* i^* M` of the pullback–pushforward adjunction is an isomorphism.
-
-This is what identifies `i_* i^* M` with `M` itself; combined with exactness of `i_*` it is
-the form in which 08KS is used to compute cokernels on a closed subscheme. -/
+/-- If the ideal of `Z` annihilates `M`, then `M ⟶ i_* i^* M` is an isomorphism. -/
 theorem isIso_unit_app_of_smul_eq_zero (M : X.Modules)
     (h : ∀ (U : X.Opens) (a : Γ(X, U)), (i.app U).hom a = 0 → ∀ m : Γ(M, U), a • m = 0) :
     IsIso ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M) := by
@@ -270,36 +183,22 @@ theorem isIso_unit_app_of_smul_eq_zero (M : X.Modules)
     (Scheme.Modules.pullbackPushforwardAdjunction i)).mpr
       ((pushforward_essImage_iff i M).mpr h)
 
-/-- **The unit of `i^* ⊣ i_*` along a closed immersion is an epimorphism**, at every
-`𝒪_X`-module, with no hypothesis on the module: `i_* i^* M` is the quotient of `M` by the ideal
-of the closed subscheme.
+/-- The kernel of `𝒪_X ⟶ i_* 𝒪_Z` annihilates the image of `M ⟶ i_* i^* M`. -/
+private theorem smul_image_unit_app_eq_zero (M : X.Modules) (U : X.Opens) (a : Γ(X, U))
+    (ha : (i.app U).hom a = 0)
+    (m : Γ(Abelian.image ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M), U)) :
+    a • m = 0 := by
+  refine DCAG.AlgebraicGeometry.CardinalGeneration.injective_app_of_mono
+    (Abelian.image.ι ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M)) U ?_
+  rw [Scheme.Modules.Hom.app_smul, map_zero]
+  exact (pushforward_essImage_iff i _).mp
+    ((Scheme.Modules.pushforward i).obj_mem_essImage ((Scheme.Modules.pullback i).obj M)) U a ha _
 
-This is a consequence of [Stacks, Tag 08KS] and needs no stalkwise computation. The target
-`i_* i^* M` is a direct image, hence annihilated by the kernel of the comorphism
-(`DCAG.ClosedImmersion.pushforward_essImage_iff`); so is the image `E` of the unit, being a
-submodule of it; so `E` is itself a direct image `i_* E₀`, and the inclusion `E ⟶ i_* i^* M` is
-`i_*` of some `e₀ : E₀ ⟶ i^* M` because `i_*` is full. Transposing the projection
-`M ⟶ E = i_* E₀` across the adjunction gives `p₀ : i^* M ⟶ E₀` with
-`η_M ≫ i_*(p₀ ≫ e₀) = η_M`, and `η_M` is the image of `𝟙` under the hom-set bijection, so
-`p₀ ≫ e₀ = 𝟙`. Thus `i_*(e₀)` is a split epimorphism, and the unit, which factors as the
-projection onto its image followed by that inclusion, is an epimorphism. -/
+/-- The morphism `M ⟶ i_* i^* M` of a closed immersion is an epimorphism. -/
 theorem epi_unit_app (M : X.Modules) :
     Epi ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M) := by
   have hfull := full_pushforward i
-  have hT : ∀ (U : X.Opens) (a : Γ(X, U)), (i.app U).hom a = 0 →
-      ∀ m : Γ((Scheme.Modules.pushforward i).obj
-        ((Scheme.Modules.pullback i).obj M), U), a • m = 0 :=
-    (pushforward_essImage_iff i _).mp
-      ((Scheme.Modules.pushforward i).obj_mem_essImage ((Scheme.Modules.pullback i).obj M))
-  have hE : ∀ (U : X.Opens) (a : Γ(X, U)), (i.app U).hom a = 0 →
-      ∀ m : Γ(Abelian.image ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M), U),
-        a • m = 0 := by
-    intro U a ha m
-    refine DCAG.AlgebraicGeometry.CardinalGeneration.injective_app_of_mono
-      (Abelian.image.ι ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M)) U ?_
-    rw [Scheme.Modules.Hom.app_smul, map_zero]
-    exact hT U a ha _
-  obtain ⟨E₀, ⟨iso⟩⟩ := (pushforward_essImage_iff i _).mpr hE
+  obtain ⟨E₀, ⟨iso⟩⟩ := (pushforward_essImage_iff i _).mpr (smul_image_unit_app_eq_zero i M)
   obtain ⟨e₀, he₀⟩ := (Scheme.Modules.pushforward i).map_surjective
     (iso.hom ≫ Abelian.image.ι ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app M))
   obtain ⟨p₀, hp₀⟩ := ((Scheme.Modules.pullbackPushforwardAdjunction i).homEquiv M E₀).surjective

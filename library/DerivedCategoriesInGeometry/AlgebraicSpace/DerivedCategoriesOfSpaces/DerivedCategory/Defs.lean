@@ -6,13 +6,17 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.InverseSystemSpaces
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSheafify
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.LimitPerfectObjects
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardHigherDirectImages
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
 public import Preliminaries.Categories.Limits.AddCommGrp
 public import Preliminaries.Categories.Limits.FunctorToTypes
 public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
@@ -20,7 +24,7 @@ public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
 /-!
 # The definitions on the derived category of an algebraic space
 
-The vocabulary on derived categories of the results of [GL26] and [GL26b] stated in `Preprints/`:
+The vocabulary on derived categories of the results of [GL26] and [GL26b] stated in `preprints/`:
 for an algebraic space `X` over a scheme, the derived category `D(X)` of the modules on its small
 étale site, the full subcategories used in the statements, the derived pullback and direct image of
 a morphism, and the derived tensor product.  It holds definitions only; their API is in
@@ -70,7 +74,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- `D(X) = D(𝒪_X)`: the unbounded derived category of `𝒪_X`-modules on the small étale
 site of the algebraic space `X` (GL26 §2.2, `sec:prelim_stacks_categories`), in
-AxiomMath's canonical model (`results/AXIOMMATH_MAP.md`, A.0).  An abbreviation, so that the
+AxiomMath's canonical model.  An abbreviation, so that the
 triangulated structure of a derived category, its shift and its homology functors apply. -/
 abbrev D (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
   DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))

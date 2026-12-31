@@ -5,8 +5,16 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.MoreOnAlgebra.BaseChange
+import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBase
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleChartSmallerBase
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PointsAndCoverings.ChangeOfBaseScheme
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Extension
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuasiCompactDiagonalQuasiAffine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineRepresentable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
@@ -141,7 +149,7 @@ theorem isQuasiAffineHom_diagonal_overIntegers {X : AlgebraicSpaces B S hS}
     · rw [Category.assoc, hpb.isoIsPullback_hom_snd]
       simp [diag, ← ObjectProperty.FullSubcategory.comp_hom]
   exact IsQuasiAffineHom.of_isPullback
-    (IsPullback.of_horiz_isIso (fst := 𝟙 X'.1) (g := e.hom) ⟨by simp [he]⟩) hdiag
+    (IsPullback.of_horiz_isIso (fst := 𝟙 X'.1) (g := e.hom) ⟨by simpa using he.symm⟩) hdiag
 
 /-- For a quasi-affine scheme `U` over `S`, the structure morphism `ΛU ⟶ Spec ℤ` is
 quasi-affine. -/

@@ -2,40 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Open/Generizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Ideal.HasGoingUp
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Specialization.Lifting
 
 /-!
-# Open morphisms are generizing
-
-An open morphism of schemes lifts generalizations of points: if a point of the target
-generalizes the image of a point of the source, that generalization is itself the image of a
-generalization. Affine-locally this is the going-down property for the corresponding ring map,
-which openness of the map on spectra supplies. Consequently a universally open morphism lifts
-generalizations after every base change.
+# Open morphisms lift generalizations
 
 ## Main results
 
-* `AlgebraicGeometry.liftsGeneralizations_of_isOpenMap`: an open morphism of schemes lifts
-  generalizations.
-
-## Implementation notes
-
-The generizing condition is expressed by `LiftsGeneralizations`. Its universal version is the
-universal closure of the corresponding topological morphism property, matching Mathlib's
-formulation of `UniversallyOpen`. The proof of the first result reduces to the affine case twice,
-once at the target and once at the source, since both `topologically GeneralizingMap` and
-`topologically IsOpenMap` are Zariski-local on each side.
+* `AlgebraicGeometry.liftsGeneralizations_of_isOpenMap`: this statement.
 
 ## References
 
-* [EGA IV, Corollary 1.10.4]
 * [Stacks Project, Tag 040F](https://stacks.math.columbia.edu/tag/040F)
 -/
 
@@ -47,9 +33,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An open morphism of schemes lifts generalizations of points. -/
+/-- An open morphism of schemes lifts generalizations of points ([Stacks, Tag 040F]). -/
 @[stacks 040F "open morphisms", ega "IV 1.10.3" "a) ⇒ b)", ega "IV 2.3.5" "partial"]
-public lemma liftsGeneralizations_of_isOpenMap {X Y : Scheme.{u}} (f : X ⟶ Y)
+lemma liftsGeneralizations_of_isOpenMap {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : IsOpenMap f) : LiftsGeneralizations f := by
   rw [liftsGeneralizations_iff_generalizingMap]
   wlog hY : ∃ R, Y = Spec R

@@ -2,24 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Thickenings/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Basic
+public import SchemeTheory.CohomologyOfSchemes.InjectiveQcoh.IdealPowerQuasicoherent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
+public import SchemeTheory.MoreOnFlatness.SubschemeLimitQcqs
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.FinitePresentationOpenImmersion
+public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 public import SchemeTheory.LimitsOfSchemes.AffineFromFiniteSurjective
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 
 /-!
 # Affineness of a thickening
 
-Any thickening of an affine scheme is affine. A thickening is a closed immersion, hence a finite
-morphism, and it is surjective, so the target of a finite surjective morphism with affine source
-is affine.
-
 ## Main results
 
-* `DCAG.Thickenings.isAffine_of_isThickening`: the ambient scheme of a thickening of an affine
-  scheme is affine.
+* `DCAG.Thickenings.isAffine_of_isThickening`: a thickening of an affine scheme is affine.
 
 ## References
 
@@ -36,9 +44,7 @@ universe u
 
 namespace DCAG.Thickenings
 
-/-- **A thickening of an affine scheme is affine.** A closed immersion is a finite morphism, and
-a thickening is surjective, so this is the affineness of the target of a finite surjective
-morphism with affine source. -/
+/-- A thickening of an affine scheme is affine. -/
 @[stacks 06AD]
 theorem isAffine_of_isThickening {X X' : Scheme.{u}} {i : X ⟶ X'} (hi : IsThickening i)
     [IsAffine X] : IsAffine X' :=
@@ -47,5 +53,3 @@ theorem isAffine_of_isThickening {X X' : Scheme.{u}} {i : X ⟶ X'} (hi : IsThic
   AffineFromFiniteSurjective.isAffine_of_finite_surjective i
 
 end DCAG.Thickenings
-
-end

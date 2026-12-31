@@ -2,67 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/TensorComplex/MonoidalStructureOnPresheaves.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Algebra.Homology.Additive
 public import Mathlib.Algebra.Homology.Bifunctor
 public import Preliminaries.ModulesOnSites.RingedSite
 
-/-! # The monoidal structure on presheaves of modules on a ringed site
+/-!
+# Presheaves of modules on a ringed site form a monoidal category
 
-Sheaves of modules on a ringed site `(C, O)` are indexed by the sheaf of (not necessarily
-commutative) rings `AlgebraicGeometry.RingedSite.ringSheaf`, while the monoidal structure
-`PresheafOfModulesOfCommRing.monoidalCategory` on presheaves of modules is only available over a
-presheaf of *commutative* rings. This file records, once, the instances that bridge the two
-and that every construction of a tensor product of complexes of modules on a ringed site
-needs: the `CommRing` structure on the sections of `ringSheaf`, the monoidal structure on
-presheaves of modules over it, and the preservation of zero morphisms and additivity of the
-tensor bifunctor and of its partial applications, which is what makes the total complex of a
-double complex of tensor products available and what lets it be compared with a shift.
-
-All six are declared as **file-local** instances, exactly as they were when each consumer
-declared its own copy: `CommRing (X.ringSheaf.obj.obj U)` would otherwise be a second route to
-`Ring (X.ringSheaf.obj.obj U)` alongside the one `RingCat` already carries, and registering it
-globally puts that diamond in front of every downstream file. A consumer switches them on with
-
-```lean
-attribute [local instance] AlgebraicGeometry.RingedSite.ringSheafSectionsCommRing
-  AlgebraicGeometry.RingedSite.presheafOfModulesMonoidalCategory
-  AlgebraicGeometry.RingedSite.curriedTensorPreservesZeroMorphisms
-  AlgebraicGeometry.RingedSite.curriedTensorObjPreservesZeroMorphisms
-  AlgebraicGeometry.RingedSite.curriedTensorAdditive
-  AlgebraicGeometry.RingedSite.curriedTensorObjAdditive
-```
-
-which is the same idiom as
-`AlgebraicGeometry.SheafOfModules.presheafOfModulesMonoidalCategory` and its consumer
-`Preliminaries.SheavesOfModules.InvertibleLocallyFree.Basic`.
+Let `(C, O)` be a ringed site. The presheaves of `O`-modules form a monoidal category, whose tensor
+product is formed over each object of `C`, and this tensor product is additive in each variable. The
+instances are local, because the commutative ring structure on the sections of the structure sheaf
+is a second route to the ring structure that `RingCat` carries.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.ringSheafSectionsCommRing`: the sections of the structure sheaf
-  are a commutative ring, at the spelling `X.ringSheaf` at which sheaves of modules are indexed.
-* `AlgebraicGeometry.RingedSite.presheafOfModulesMonoidalCategory`: presheaves of modules over
-  the structure sheaf of a ringed site are monoidal, the tensor product being the pointwise one.
+* `AlgebraicGeometry.RingedSite.ringSheafSectionsCommRing`: the sections of the structure sheaf form
+  a commutative ring.
+* `AlgebraicGeometry.RingedSite.presheafOfModulesMonoidalCategory`: the monoidal structure on
+  presheaves of `O`-modules.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.curriedTensorPreservesZeroMorphisms` and
-  `AlgebraicGeometry.RingedSite.curriedTensorObjPreservesZeroMorphisms`: the tensor bifunctor
-  and its partial applications preserve zero morphisms.
-* `AlgebraicGeometry.RingedSite.curriedTensorAdditive` and
-  `AlgebraicGeometry.RingedSite.curriedTensorObjAdditive`: they are additive. Both are needed by
-  `Mathlib`'s comparison of the total complex of a bifunctor with a shift, and both hold for the
-  same reason as the two above: the tensor product of presheaves of modules is pointwise, and
-  the pointwise tensor product is bilinear.
+* `AlgebraicGeometry.RingedSite.curriedTensorAdditive`,
+  `AlgebraicGeometry.RingedSite.curriedTensorObjAdditive`: the tensor product is additive in each
+  variable.
 
 ## References
 
-* [Stacks Project, Tag 0A91](https://stacks.math.columbia.edu/tag/0A91)
-* [Stacks Project, Tag 0A92](https://stacks.math.columbia.edu/tag/0A92)
 * [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
 -/
 
@@ -76,44 +53,18 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, u, u})
 
-/-- The sections of the structure sheaf of a ringed site are a commutative ring, also at the
-spelling `X.ringSheaf` at which sheaves of modules are indexed. -/
+/-- The sections of the structure sheaf of a ringed site form a commutative ring. -/
 noncomputable local instance ringSheafSectionsCommRing (U : X.Cᵒᵖ) :
     CommRing ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U) :=
   inferInstanceAs (CommRing (X.O.obj.obj U))
 
-/-- Presheaves of modules over the structure sheaf of a ringed site are monoidal, the tensor
-product being the pointwise one. -/
+/-- The presheaves of modules on a ringed site form a monoidal category with the objectwise tensor
+product. -/
 noncomputable local instance presheafOfModulesMonoidalCategory :
     MonoidalCategory (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :=
   PresheafOfModulesOfCommRing.monoidalCategory (R := X.O.obj)
 
-/-- The tensor bifunctor of presheaves of modules on a ringed site preserves zero morphisms. -/
-local instance curriedTensorPreservesZeroMorphisms :
-    (curriedTensor
-      (PresheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).PreservesZeroMorphisms where
-  map_zero {A B} := by
-    apply NatTrans.ext
-    funext C
-    ext U : 1
-    refine ModuleCat.MonoidalCategory.tensor_ext fun a c => ?_
-    change (0 : B.obj U) ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] c = 0
-    exact TensorProduct.zero_tmul _ _
-
-/-- Tensoring with a fixed presheaf of modules on a ringed site preserves zero morphisms. -/
-local instance curriedTensorObjPreservesZeroMorphisms
-    (A : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :
-    ((curriedTensor
-      (PresheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).obj A).PreservesZeroMorphisms where
-  map_zero {B C} := by
-    ext U : 1
-    refine ModuleCat.MonoidalCategory.tensor_ext fun a b => ?_
-    change a ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] (0 : C.obj U) = 0
-    exact TensorProduct.tmul_zero _ _
-
-/-- The tensor bifunctor of presheaves of modules on a ringed site is additive. -/
+/-- The tensor product of presheaves of modules is additive in the first variable. -/
 local instance curriedTensorAdditive :
     (curriedTensor
       (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).Additive where
@@ -121,11 +72,11 @@ local instance curriedTensorAdditive :
     apply NatTrans.ext
     funext C
     ext U : 1
-    refine ModuleCat.MonoidalCategory.tensor_ext fun a c => ?_
+    refine ModuleCat.MonoidalCategory.tensor_ext fun a c ↦ ?_
     change (f.app U a + g.app U a) ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] c = _
     exact TensorProduct.add_tmul _ _ _
 
-/-- Tensoring with a fixed presheaf of modules on a ringed site is additive. -/
+/-- The tensor product of presheaves of modules is additive in the second variable. -/
 local instance curriedTensorObjAdditive
     (A : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :
     ((curriedTensor
@@ -133,9 +84,24 @@ local instance curriedTensorObjAdditive
         (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).obj A).Additive where
   map_add {B C f g} := by
     ext U : 1
-    refine ModuleCat.MonoidalCategory.tensor_ext fun a b => ?_
+    refine ModuleCat.MonoidalCategory.tensor_ext fun a b ↦ ?_
     change a ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj U] (f.app U b + g.app U b) = _
     exact TensorProduct.tmul_add _ _ _
+
+/-- The tensor product of presheaves of modules preserves zero morphisms in the first variable. -/
+local instance curriedTensorPreservesZeroMorphisms :
+    (curriedTensor
+      (PresheafOfModules.{u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_additive _
+
+/-- The tensor product of presheaves of modules preserves zero morphisms in the second variable. -/
+local instance curriedTensorObjPreservesZeroMorphisms
+    (A : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) :
+    ((curriedTensor
+      (PresheafOfModules.{u}
+        (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).obj A).PreservesZeroMorphisms :=
+  Functor.preservesZeroMorphisms_of_additive _
 
 end AlgebraicGeometry.RingedSite
 

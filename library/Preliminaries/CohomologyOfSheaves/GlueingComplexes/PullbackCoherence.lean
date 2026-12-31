@@ -2,26 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/GlueingComplexes/PullbackCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.Pullback
 
 /-!
-# A coherence of comparison isomorphisms over a cube of morphisms of ringed spaces
+# Glueing at a later stage
 
-Given morphisms of ringed spaces `pW : W' ⟶ W`, `tC : W ⟶ Wᵢ`, `iU : W ⟶ U`, `tA : U ⟶ Uᵢ`,
-`iUᵢ : Wᵢ ⟶ Uᵢ`, `iU' : W' ⟶ U'`, `pU : U' ⟶ U` and composites `pCᵢ = pW ≫ tC`,
-`pAᵢ = pU ≫ tA` forming commutative squares, the comparison isomorphisms of derived pullback
-attached to the two ways of going from `W'` to `Uᵢ` agree. This is the associativity of the
-composition isomorphisms of Tag 0D5S, applied three times.
+Glueing data for the derived category on the terms of a system of ringed spaces are compared at two
+stages through the comparisons of derived pullbacks. Their coherence is the associativity of
+[Stacks, Tag 0D5S].
+
+## Main definitions
+
+* `DCAG.Cohomology.GlueingComplexes.overlapComparison`: the isomorphism on an intersection that two
+  isomorphisms with the restrictions of an object give.
 
 ## Main results
 
-* `DCAG.Cohomology.GlueingComplexes.cube_path_coherence`: the coherence.
-* `DCAG.Cohomology.GlueingComplexes.inv_comp_inv_comp_inv_comp_inv`: inverting a composite of
-  four isomorphisms.
+* `DCAG.Cohomology.GlueingComplexes.cube_path_coherence`: the coherence of the comparisons for the
+  two paths in a cube.
+* `DCAG.Cohomology.GlueingComplexes.squareIso_inv_comp_map_comp_squareIso_hom_of_factorIso`: the
+  compatibility on an intersection passes to a later stage.
+* `DCAG.Cohomology.GlueingComplexes.exists_glueing_derivedRestrict_iso_of_homCongr`: compatible data
+  glue at the later stage, to an object with the given pullback.
 
 ## References
 
@@ -46,7 +53,7 @@ variable {W' W Wi U' U Ui : RingedSpace.{u, u}} (pW : W' ⟶ W) (tC : W ⟶ Wi) 
   (e1 : pW ≫ tC = pCi) (e2 : pU ≫ tA = pAi) (e3 : iU ≫ tA = tC ≫ iUi)
   (e4 : pW ≫ iU = iU' ≫ pU) (e5 : pCi ≫ iUi = iU' ≫ pAi) (M : DerivedModules Ui)
 
-/-- The square comparison followed by the comparison of its second path is the comparison of
+/-- The comparison for a square followed by the comparison for its second path is the comparison for
 its first path. -/
 private theorem squareIso_hom_app_comp_factorIso :
     (derivedRestrictSquareIso pCi iUi iU' pAi e5).hom.app M ≫
@@ -55,7 +62,7 @@ private theorem squareIso_hom_app_comp_factorIso :
   simp only [derivedRestrictSquareIso, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
     Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
 
-/-- **The comparison isomorphisms of the two paths from `W'` to `Uᵢ` agree.** -/
+/-- The comparisons for the two paths from `W'` to `Uᵢ` are equal. -/
 theorem cube_path_coherence :
     (derivedRestrictSquareIso pW iU iU' pU e4).inv.app ((derivedRestrict tA).obj M) ≫
         (derivedRestrict pW).map ((derivedRestrictSquareIso iU tA tC iUi e3).hom.app M) ≫
@@ -78,10 +85,10 @@ theorem cube_path_coherence :
   simp only [Category.assoc, s₁]
   have t₂ : (factorIso pW tC pCi e1).hom.app ((derivedRestrict iUi).obj M) ≫
       (factorIso pCi iUi (pCi ≫ iUi) rfl).hom.app M =
-        (pathIsoInner pW tC iUi (tC ≫ iUi) rfl (pCi ≫ iUi) hκ M).hom := by
-    rw [s₂]; rfl
-  rw [t₂, s₃, s₄, s₅, ← s₆]
-  rfl
+        (pathIsoInner pW tC iUi (tC ≫ iUi) rfl (pCi ≫ iUi) hκ M).hom :=
+    (congrArg Iso.hom s₂).symm
+  rw [t₂, s₃, s₄, s₅]
+  exact (congrArg Iso.hom s₆).symm
 
 end Coherence
 
@@ -110,8 +117,8 @@ variable {W' Wj Wi UA' UjA UiA UB' UjB UiB X' : RingedSpace.{u, u}}
   (c : (derivedRestrict tC).obj ((derivedRestrict iUi).obj EA) ≅
     (derivedRestrict tC).obj ((derivedRestrict iVi).obj EB))
 
-/-- The comparison on `W'` of the identifications `a` and `b`, read through the square
-comparisons of the faces over `W'` at the stage `i`. -/
+/-- The isomorphism on `W'` that the isomorphisms `a` and `b` with the restrictions of `E` give, in
+terms of the objects at the stage `i`. -/
 def overlapComparison :
     (derivedRestrict pCi).obj ((derivedRestrict iUi).obj EA) ≅
       (derivedRestrict pCi).obj ((derivedRestrict iVi).obj EB) :=
@@ -119,11 +126,9 @@ def overlapComparison :
     (overlapIso jU' jV' iU' iV' h').app E ≪≫ ((derivedRestrict iV').mapIso b).symm ≪≫
     ((derivedRestrictSquareIso pCi iVi iV' pVi e5B).app EB).symm
 
-/-- **The compatibility on the overlap, moved to a later stage.** Let `c` be an isomorphism at
-a later stage whose pullback is, through the comparison of the factorisation `pW ≫ tC = pCᵢ`,
-the comparison on `W'` of the identifications `a` and `b`. Then its transport to the pullbacks
-of `EA` and `EB` along `tA` and `tB` is, through the square comparisons of the faces over `W'`,
-the comparison on `W'` of the transported identifications. -/
+/-- Let `c` be an isomorphism at a later stage whose pullback to `W'` is the isomorphism that `a`
+and `b` give. Then the isomorphism that `c` gives for the pullbacks of `EA` and `EB` along `tA` and
+`tB` is compatible with the isomorphisms that `a` and `b` give. -/
 theorem squareIso_inv_comp_map_comp_squareIso_hom_of_factorIso
     (hcθ : (factorIso pW tC pCi e1).inv.app ((derivedRestrict iUi).obj EA) ≫
         (derivedRestrict pW).map c.hom ≫
@@ -168,7 +173,7 @@ theorem squareIso_inv_comp_map_comp_squareIso_hom_of_factorIso
   simp only [Category.assoc, ← kB]
 
 include e2A e4A e2B e4B in
-/-- **The glued object at a later stage pulls back to the given object.** -/
+/-- The pullback of the glued object at a later stage is the given object `E`. -/
 theorem nonempty_iso_derivedRestrict_glueing_of_factorIso {Xj : RingedSpace.{u, u}}
     {jU : UjA ⟶ Xj} {jV : UjB ⟶ Xj} {p : X' ⟶ Xj}
     [SheafedSpace.IsOpenImmersion jU'] [SheafedSpace.IsOpenImmersion jV']
@@ -193,10 +198,8 @@ theorem nonempty_iso_derivedRestrict_glueing_of_factorIso {Xj : RingedSpace.{u, 
   exact ⟨φ⟩
 
 include e2A e3A e4A e2B e3B e4B in
-/-- **Glueing at a later stage.** If the pullback of `c` to `W'`, read through the comparison of
-the factorisation `pW ≫ tC = pCᵢ`, is the comparison on `W'` of `a` and `b`, the pullbacks of `EA`
-and `EB` to the later stage glue, along the transport of `c`, to an object whose pullback to `X'`
-is `E`. -/
+/-- If the pullback of `c` to `W'` is the isomorphism that `a` and `b` give, then the pullbacks of
+`EA` and `EB` to the later stage glue along `c` to an object whose pullback to `X'` is `E`. -/
 theorem exists_glueing_derivedRestrict_iso_of_homCongr {Xj : RingedSpace.{u, u}}
     {jU : UjA ⟶ Xj} {jV : UjB ⟶ Xj} {p : X' ⟶ Xj}
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]

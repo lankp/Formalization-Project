@@ -5,7 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildeEquivalence.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineCase
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeCoherentDerivedHom
@@ -63,25 +66,25 @@ variable (R : CommRingCat.{u})
 
 /-- For every object $M$ of $D(R)$, the derived global sections of its derived sheafification
 are $M$: the inverse of the unit of the adjoint equivalence of [Stacks, Tag 06Z0]
-(`AlgebraicGeometry.StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_unit`). -/
+(`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_unit`). -/
 def derivedGlobalSectionsTildeIso (M : DerivedCategory (ModuleCat.{u} R)) :
     (derivedGlobalSectionsOver (𝟙 (Spec R))).obj ((tilde.functor R).mapDerivedCategory.obj M) ≅
       M :=
-  have := StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_unit R
+  have := isIso_derivedTildeGlobalSectionsAdjunction_unit R
   ((derivedGlobalSectionsOver (𝟙 (Spec R))).mapIso ((derivedTildeCompι R).app M)).symm ≪≫
     (asIso ((derivedTildeGlobalSectionsAdjunction R).val.unit.app M)).symm
 
 /-- For every object $A$ of $D(\mathcal{O}_{\operatorname{Spec} R})$ with quasi-coherent
 cohomology sheaves, the derived sheafification of its derived global sections is $A$: the counit
 of the adjoint equivalence of [Stacks, Tag 06Z0]
-(`AlgebraicGeometry.StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_counit_app`). -/
+(`AlgebraicGeometry.isIso_derivedTildeGlobalSectionsAdjunction_counit_app`). -/
 def tildeDerivedGlobalSectionsIso (A : DerivedCategory (Spec R).Modules)
     (hA : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj A).IsQuasicoherent) :
     (tilde.functor R).mapDerivedCategory.obj ((derivedGlobalSectionsOver (𝟙 (Spec R))).obj A) ≅
       A :=
   have : IsIso ((derivedTildeGlobalSectionsAdjunction R).val.counit.app A) :=
-    StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨A, hA⟩
+    isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨A, hA⟩
   ((derivedTildeCompι R).app ((derivedGlobalSectionsOver (𝟙 (Spec R))).obj A)).symm ≪≫
     asIso ((derivedTildeGlobalSectionsAdjunction R).val.counit.app A)
 
@@ -94,7 +97,7 @@ theorem isQuasicoherent_homology_of_derivedCategoryB_isCoherent {X : Scheme.{u}}
     (hA : DerivedCategoryB.derivedCategoryB (fun M : X.Modules ↦ M.IsCoherent) A) (n : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules n).obj A).IsQuasicoherent :=
   have := hA n
-  isQuasicoherent_of_isCoherent _
+  SheafOfModules.isQuasicoherent_of_isCoherent _
 
 /-- The derived global sections of an object of
 $D^b_{\mathrm{coh}}(\mathcal{O}_{\operatorname{Spec} R})$ lie in $D^b_{\mathrm{coh}}(R)$: they
@@ -137,8 +140,8 @@ theorem derivedGlobalSectionsOver_map_tildeDerivedGlobalSectionsIso_hom
     (derivedGlobalSectionsOver (𝟙 (Spec R))).map (tildeDerivedGlobalSectionsIso R A hA).hom =
       (derivedGlobalSectionsTildeIso R ((derivedGlobalSectionsOver (𝟙 (Spec R))).obj A)).hom := by
   have hc : IsIso ((derivedTildeGlobalSectionsAdjunction R).val.counit.app A) :=
-    StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨A, hA⟩
-  have hu := StandardModel.isIso_derivedTildeGlobalSectionsAdjunction_unit R
+    isIso_derivedTildeGlobalSectionsAdjunction_counit_app R ⟨A, hA⟩
+  have hu := isIso_derivedTildeGlobalSectionsAdjunction_unit R
   have h := (derivedTildeGlobalSectionsAdjunction R).val.right_triangle_components A
   refine ((derivedGlobalSectionsOver (𝟙 (Spec R))).map_comp _ _).trans ?_
   refine congrArg (fun y ↦ (derivedGlobalSectionsOver (𝟙 (Spec R))).map
@@ -147,14 +150,14 @@ theorem derivedGlobalSectionsOver_map_tildeDerivedGlobalSectionsIso_hom
 
 /-- Derived global sections on $\operatorname{Spec} R$ are bijective on the morphisms between
 objects with quasi-coherent cohomology sheaves, being an equivalence on these
-(`AlgebraicGeometry.StandardModel.derivedGlobalSectionsQuasicoherent_isEquivalence`,
+(`AlgebraicGeometry.derivedGlobalSectionsQuasicoherent_isEquivalence`,
 [Stacks, Tag 06Z0]). -/
 theorem bijective_derivedGlobalSectionsOver_map (E F : DerivedCategory (Spec R).Modules)
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj E).IsQuasicoherent)
     (hF : ∀ n : ℤ, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj F).IsQuasicoherent) :
     Function.Bijective (fun u : E ⟶ F ↦ (derivedGlobalSectionsOver (𝟙 (Spec R))).map u) := by
-  have := StandardModel.derivedGlobalSectionsQuasicoherent_isEquivalence R
-  let P := StandardModel.derivedQuasicoherent R
+  have := derivedGlobalSectionsQuasicoherent_isEquivalence R
+  let P := derivedQuasicoherent R
   have h1 := (Functor.FullyFaithful.ofFullyFaithful
     (derivedGlobalSectionsQuasicoherent R)).map_bijective (X := ⟨E, hE⟩) (Y := ⟨F, hF⟩)
   have h2 := P.fullyFaithfulι.map_bijective (X := ⟨E, hE⟩) (Y := ⟨F, hF⟩)

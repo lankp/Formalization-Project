@@ -118,7 +118,7 @@ def ofPostcompInt : G.CommShift₂Int where
     let := CommShift.ofComp (postcompObjIso e X') ℤ
     have := CommShift.ofComp_compatibility (postcompObjIso e X) ℤ
     have := CommShift.ofComp_compatibility (postcompObjIso e X') ℤ
-    refine NatTrans.commShift_of_whiskerRight _ ι
+    refine NatTrans.CommShift.of_comp_faithful (G := ι)
       (NatTrans.commShift_of_eq_conj (postcompObjIso e X) (postcompObjIso e X') (H.map f) ?_)
     ext Y
     simp
@@ -128,7 +128,7 @@ def ofPostcompInt : G.CommShift₂Int where
     let := CommShift.ofComp (postcompFlipIso e Y') ℤ
     have := CommShift.ofComp_compatibility (postcompFlipIso e Y) ℤ
     have := CommShift.ofComp_compatibility (postcompFlipIso e Y') ℤ
-    refine NatTrans.commShift_of_whiskerRight _ ι
+    refine NatTrans.CommShift.of_comp_faithful (G := ι)
       (NatTrans.commShift_of_eq_conj (postcompFlipIso e Y) (postcompFlipIso e Y') (H.flip.map g) ?_)
     ext X
     simp

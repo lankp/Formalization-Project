@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HypercohomologyEdge/AcyclicObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,51 +12,29 @@ public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.BoundedBelowObjects
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.MilnorSequence
 public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceAcyclicCover
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.EventuallyConstantDifference
+public import Preliminaries.Categories.Limits.InverseSystemDifference
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MilnorTriangleOfTower
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Hypercohomology over an acyclic object of a ringed site
+/-!
+# Hypercohomology over an object without higher cohomology
 
 Let `(C, O)` be a ringed site, `K` an object of the unbounded derived category of `O`-modules and
-`B` a class of objects of `C` large enough to cover the site. If every cohomology sheaf of `K` has
-vanishing higher cohomology over every member of `B`, then over each member `U` of `B` the
-hypercohomology edge morphism
-
-`H^q(U, K) ⟶ Γ(U, H^q(K))`
-
-is an isomorphism in every degree. This is Stacks 0BKZ.
-
-`K` is the derived limit of its truncation tower `τ_{≥ -n}K` (Tag 0D6P with `d = 0`), so derived
-sections over `U` give the Milnor short exact sequence of Tag 0BKX
-
-`0 ⟶ R¹lim H^{q-1}(U, τ_{≥ -n}K) ⟶ H^q(U, K) ⟶ lim H^q(U, τ_{≥ -n}K) ⟶ 0`.
-
-The tower of hypercohomology modules is eventually constant, so `H^q(U, K) ⟶ H^q(U, τ_{≥ -N}K)`
-is an isomorphism for `N` large, and the claim reduces to the bounded below case.
+`B` a class of objects that covers the site. If the cohomology sheaves of `K` have no higher
+cohomology over the members of `B`, then the edge morphism `H^q(U, K) ⟶ Γ(U, H^q(K))` is an
+isomorphism for every `U` in `B` and every `q`.
 
 ## Main results
 
-* `DCAG.Cohomology.HypercohomologyEdge.hasProduct_truncGETower`: the truncation tower of an
-  object of the derived category has a product.
 * `DCAG.Cohomology.HypercohomologyEdge.isEventuallyConstantTo_truncGETower_derivedSections`: the
-  tower of degree-`q` hypercohomology modules over `U` is eventually constant.
-* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_of_acyclic_cover`:
-  **Stacks 0BKZ**.
-
-## Implementation notes
-
-Three steps are taken in term mode rather than by `rw`: the identification of
-`τ_{≥ -(n+1)}K ⟶ τ_{≥ -n}K` with the transition map of the tower, and the two identifications of
-the limit projection with the comparison induced by `τ_{≥ -N}`. In each case the two sides print
-identically but carry different `HasProduct` instance terms, so `rw` reports no occurrence.
+  inverse system `n ↦ H^q(U, τ_{≥ -n}K)` is eventually constant.
+* `DCAG.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_of_acyclic_cover`: the edge
+  morphism is an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
-* [Stacks Project, Tag 0BKX](https://stacks.math.columbia.edu/tag/0BKX)
 * [Stacks Project, Tag 0D6P](https://stacks.math.columbia.edu/tag/0D6P)
-* [Stacks Project, Tag 0BK7](https://stacks.math.columbia.edu/tag/0BK7)
 -/
 
 @[expose] public noncomputable section
@@ -74,9 +52,8 @@ section Tower
 
 variable {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
 
-/-- **The canonical maps into the truncation tower form a cone.** The truncation map
-`K ⟶ τ_{≥ -m}K` composed with any transition map of `DCAG.DerivedLimit.truncGETower` is the
-truncation map of the target stage. -/
+/-- The morphisms `K ⟶ τ_{≥ -m}K` are compatible with the transition maps of the truncation
+tower. -/
 lemma truncGEπ_comp_truncGETower_map (K : DerivedCategory A) {j k : ℕᵒᵖ} (φ : j ⟶ k) :
     (DerivedCategory.TStructure.t.truncGEπ (-(j.unop : ℤ))).app K ≫
         (DCAG.DerivedLimit.truncGETower A K).map φ =
@@ -86,7 +63,7 @@ lemma truncGEπ_comp_truncGETower_map (K : DerivedCategory A) {j k : ℕᵒᵖ} 
     (fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K) (fun n ↦ ?_) φ
   rw [DCAG.DerivedLimit.truncGETower_map_homOfLE_succ]
   exact DerivedCategory.TStructure.t.π_natTransTruncGEOfLE_app
-    (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega) K
+    (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by lia) K
 
 end Tower
 
@@ -100,7 +77,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 attribute [local instance] evaluation_additive
 
 omit [IsGrothendieckAbelian.{g} (SheafOfModules.{wModule} O)] in
-/-- The truncation tower of an object has a product in the derived category. -/
+/-- The objects of the truncation tower of `K` have a product in the derived category. -/
 lemma hasProduct_truncGETower (K : DerivedCategory (SheafOfModules.{wModule} O)) :
     HasProduct fun n : ℕ ↦
       (DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).obj ⟨n⟩ :=
@@ -109,9 +86,9 @@ lemma hasProduct_truncGETower (K : DerivedCategory (SheafOfModules.{wModule} O))
     (fun n ↦ ⟨-(n : ℤ), inferInstanceAs
       (((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj K).IsGE (-(n : ℤ)))⟩)).fst
 
-/-- **The tower of hypercohomology modules of the truncation tower is eventually constant.** If
-the cohomology sheaves of `K` have no higher cohomology over `U`, then every transition map of the
-tower `n ↦ H^q(U, τ_{≥ -n}K)` landing at an index `N` with `-N ≤ q` is invertible. -/
+/-- Let the cohomology sheaves of `K` have no higher cohomology over `U`. Then the transition maps
+of the inverse system `n ↦ H^q(U, τ_{≥ -n}K)` with target of index `N` are isomorphisms if
+`-N ≤ q`. -/
 lemma isEventuallyConstantTo_truncGETower_derivedSections (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O))
     (hK : ∀ (q : ℤ) (p : ℕ), 0 < p →
@@ -123,47 +100,54 @@ lemma isEventuallyConstantTo_truncGETower_derivedSections (U : C)
         (ModuleCat.{wModule} (O.obj.obj (.op U))) q).IsEventuallyConstantTo ⟨N⟩ := by
   intro j φ
   have hjN : N ≤ j.unop := leOfHom φ.unop
-  have hπj := DerivedCategory.isIso_homologyMap_truncGEπ_app
-    (-(j.unop : ℤ)) q (by omega) K
-  have hπN := DerivedCategory.isIso_homologyMap_truncGEπ_app (-(N : ℤ)) q (by omega) K
-  have heq := congrArg (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-    (truncGEπ_comp_truncGETower_map K φ)
-  have heq' : (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DerivedCategory.TStructure.t.truncGEπ (-(j.unop : ℤ))).app K) ≫
-      (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ) =
-      (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K) :=
-    ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map_comp _ _).symm.trans heq
-  have hsheaf : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
+  have : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
       ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ)) := by
-    have hcomp : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DerivedCategory.TStructure.t.truncGEπ (-(j.unop : ℤ))).app K) ≫
-        (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-          ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ)) := by
-      rw [heq']; exact hπN
-    have := hπj
-    have := hcomp
-    exact IsIso.of_isIso_comp_left
-      ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DerivedCategory.TStructure.t.truncGEπ (-(j.unop : ℤ))).app K))
-      ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
-        ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ))
-  have hG : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q ⋙
-      SheafOfModules.evaluation O (.op U)).map
-      ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ)) := by
-    have := hsheaf
-    exact Functor.map_isIso (SheafOfModules.evaluation O (.op U)) _
+    have h₁ := DerivedCategory.isIso_homologyMap_truncGEπ_app (-(j.unop : ℤ)) q (by lia) K
+    have h₂ := DerivedCategory.isIso_homologyMap_truncGEπ_app (-(N : ℤ)) q (by lia) K
+    exact @IsIso.of_isIso_fac_left _ _ _ _ _ _ _ _ h₁ h₂ ((Functor.map_comp _ _ _).symm.trans
+      (congrArg (DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) q).map
+        (truncGEπ_comp_truncGETower_map K φ)))
   exact DCAG.NatTransSquare.isIso_map_of_isIso_app (hypercohomologyEdge O U q)
     ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K).map φ)
     (isIso_hypercohomologyEdge_app_truncGE O U K hK (-(j.unop : ℤ)) q)
-    (isIso_hypercohomologyEdge_app_truncGE O U K hK (-(N : ℤ)) q) hG
+    (isIso_hypercohomologyEdge_app_truncGE O U K hK (-(N : ℤ)) q)
+    (Functor.map_isIso (SheafOfModules.evaluation O (.op U)) _)
 
-/-- **Stacks Project Tag 0BKZ.** If the cohomology sheaves of an object of the unbounded derived
-category of `O`-modules have no higher cohomology over the members of a class of objects covering
-the site, then over each member its degree-`q` hypercohomology is the module of sections of its
-degree-`q` cohomology sheaf: the hypercohomology edge morphism is invertible there, in every
-degree. -/
+/-- Under the hypotheses of `isIso_hypercohomologyEdge_app_of_acyclic_cover`, the morphism
+`H^q(U, K) ⟶ H^q(U, τ_{≥ -N}K)` is an isomorphism if `-N < q`. -/
+private lemma isIso_homologyMap_derivedSections_truncGEπ_app (U : C)
+    (K : DerivedCategory (SheafOfModules.{wModule} O))
+    (B : ObjectProperty C) (hB : J.HasEnoughObjects B)
+    (hvan : ∀ V : C, B V → ∀ p : ℕ, 0 < p → ∀ m : ℤ,
+      IsZero (((SheafOfModules.evaluation O (.op V)).rightDerived p).obj
+        ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) m).obj K)))
+    (hU : B U) (q : ℤ) (N : ℕ) (hN : -(N : ℤ) < q) :
+    IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{wModule} (O.obj.obj (.op U))) q).map
+      ((derivedSections O U).map
+        ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K))) := by
+  have hK := fun (m : ℤ) (p : ℕ) (hp : 0 < p) ↦ hvan U hU p hp m
+  have := hasProduct_truncGETower O K
+  obtain ⟨δ, hδ⟩ := DCAG.InverseSystem.exists_distTriang_milnor_of_isIso
+    (DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K)
+    (fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K)
+    (fun n ↦ truncGEπ_comp_truncGETower_map K (homOfLE (Nat.le_succ n)).op)
+    (fun L c pr d hL hc ↦
+      DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic
+        O K B hB hvan L c pr d hL hc)
+  obtain ⟨_, _, _, _, _, _, _, r, _, _, _, hr, hπ⟩ :=
+    exists_milnor_shortExact_derivedSections O U _ K _ ⟨δ, hδ⟩ q
+  have h₁ : IsIso r := hr.isIso_g_iff.mpr (isZero_cokernel_inverseSystemDifference _ N fun n hn ↦
+    isIso_homologyMap_derivedSections_truncGETower_map O U K hK (q - 1) n (by lia))
+  have h₂ := (isEventuallyConstantTo_truncGETower_derivedSections O U K hK q N
+    (by lia)).isIso_π_of_isLimit (limit.isLimit _)
+  have h := (hπ N).trans (congrArg (fun f ↦ (DerivedCategory.homologyFunctor
+    (ModuleCat.{wModule} (O.obj.obj (.op U))) q).map ((derivedSections O U).map f))
+      (Pi.lift_comp_π _ N))
+  exact h ▸ IsIso.comp_isIso' h₁ h₂
+
+/-- Let `B` be a class of objects that covers the site, and let the cohomology sheaves of `K` have
+no higher cohomology over the members of `B`. Then the edge morphism `H^q(U, K) ⟶ Γ(U, H^q(K))` is
+an isomorphism for every `U` in `B` and every `q`. -/
 @[stacks 0BKZ]
 theorem isIso_hypercohomologyEdge_app_of_acyclic_cover (U : C)
     (K : DerivedCategory (SheafOfModules.{wModule} O))
@@ -173,64 +157,12 @@ theorem isIso_hypercohomologyEdge_app_of_acyclic_cover (U : C)
         ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) m).obj K)))
     (hU : B U) (q : ℤ) :
     IsIso ((hypercohomologyEdge O U q).app K) := by
-  have hK : ∀ (m : ℤ) (p : ℕ), 0 < p →
-      IsZero (((SheafOfModules.evaluation O (.op U)).rightDerived p).obj
-        ((DerivedCategory.homologyFunctor (SheafOfModules.{wModule} O) m).obj K)) :=
-    fun m p hp ↦ hvan U hU p hp m
-  have hprod := hasProduct_truncGETower O K
-  obtain ⟨N, hN⟩ : ∃ N : ℕ, -(N : ℤ) ≤ q - 1 := ⟨(1 - q).toNat, by omega⟩
-  obtain ⟨δ, hδ⟩ := DCAG.InverseSystem.exists_distTriang_milnor_of_isIso
-    (DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K)
-    (fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K)
-    (fun n ↦ by
-      rw [DCAG.DerivedLimit.truncGETower_map_homOfLE_succ]
-      exact DerivedCategory.TStructure.t.π_natTransTruncGEOfLE_app
-        (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega) K)
-    (fun L c pr d hL hc ↦
-      DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic
-        O K B hB hvan L c pr d hL hc)
-  obtain ⟨hprodE, ar, br, htr, har, ep, i, r, hz, hep, hi, hseq, hr⟩ :=
-    exists_milnor_shortExact_derivedSections O U
-      (DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K) K
-      (Pi.lift fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K)
-      ⟨δ, hδ⟩ q
-  have hzero := DCAG.InverseSystem.isZero_cokernel_milnorDifference_functor
-    ((DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) K ⋙ derivedSections O U) ⋙
-      DerivedCategory.homologyFunctor (ModuleCat.{wModule} (O.obj.obj (.op U))) (q - 1)) N
-    (fun n hn ↦ isIso_homologyMap_derivedSections_truncGETower_map O U K hK (q - 1) n (by omega))
-  have hπlim : IsIso (limit.π ((DCAG.DerivedLimit.truncGETower
-      (SheafOfModules.{wModule} O) K ⋙ derivedSections O U) ⋙
-      DerivedCategory.homologyFunctor (ModuleCat.{wModule} (O.obj.obj (.op U))) q) ⟨N⟩) :=
-    (isEventuallyConstantTo_truncGETower_derivedSections O U K hK q N
-      (by omega)).isIso_π_of_isLimit (limit.isLimit _)
-  have hlift : (Pi.lift (f := fun n : ℕ ↦ (DCAG.DerivedLimit.truncGETower
-        (SheafOfModules.{wModule} O) K).obj ⟨n⟩)
-        fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K) ≫
-      Pi.π (fun n : ℕ ↦ (DCAG.DerivedLimit.truncGETower
-        (SheafOfModules.{wModule} O) K).obj ⟨n⟩) N =
-      (DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K :=
-    Pi.lift_comp_π (f := fun n : ℕ ↦ (DCAG.DerivedLimit.truncGETower
-      (SheafOfModules.{wModule} O) K).obj ⟨n⟩)
-      (fun n : ℕ ↦ (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K) N
-  have h1 : IsIso ((DerivedCategory.homologyFunctor
-      (ModuleCat.{wModule} (O.obj.obj (.op U))) q).map ((derivedSections O U).map
-        ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K))) := by
-    have h3 : (DerivedCategory.homologyFunctor
-        (ModuleCat.{wModule} (O.obj.obj (.op U))) q).map ((derivedSections O U).map
-          ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K)) =
-        r ≫ limit.π ((DCAG.DerivedLimit.truncGETower
-          (SheafOfModules.{wModule} O) K ⋙ derivedSections O U) ⋙
-          DerivedCategory.homologyFunctor
-            (ModuleCat.{wModule} (O.obj.obj (.op U))) q) ⟨N⟩ :=
-      (congrArg (fun f ↦ (DerivedCategory.homologyFunctor
-        (ModuleCat.{wModule} (O.obj.obj (.op U))) q).map
-          ((derivedSections O U).map f)) hlift).symm.trans (hr N).symm
-    rw [h3]
-    exact IsIso.comp_isIso' (hseq.isIso_g_iff.mpr hzero) hπlim
+  obtain ⟨N, hN⟩ : ∃ N : ℕ, -(N : ℤ) < q := ⟨(1 - q).toNat, by lia⟩
   exact (isIso_hypercohomologyEdge_app_iff_of_isIso_map O U q
-    ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K) h1
-    (DerivedCategory.isIso_homologyMap_truncGEπ_app (-(N : ℤ)) q (by omega) K)).2
-    (isIso_hypercohomologyEdge_app_truncGE O U K hK (-(N : ℤ)) q)
+    ((DerivedCategory.TStructure.t.truncGEπ (-(N : ℤ))).app K)
+    (isIso_homologyMap_derivedSections_truncGEπ_app O U K B hB hvan hU q N hN)
+    (DerivedCategory.isIso_homologyMap_truncGEπ_app (-(N : ℤ)) q (by lia) K)).2
+    (isIso_hypercohomologyEdge_app_truncGE O U K (fun m p hp ↦ hvan U hU p hp m) (-(N : ℤ)) q)
 
 end DCAG.Cohomology.HypercohomologyEdge
 

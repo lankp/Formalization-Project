@@ -2,34 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineChartBaseChangePresieve.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseChangeChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
 
 /-!
-# Covering a chart of the target by charts whose base change along an affine morphism is affine
+# Affine charts with affine base change
 
-Let `f : X ⟶ Y` be a representable morphism of algebraic spaces over a scheme `S` contained in a
-big fppf site `B`, affine in the sense of Stacks 03WF. Every étale scheme chart `V` of `Y`
-carries a covering presieve whose members `W` are affine charts and whose base changes
-`W ×_Y X` along `f` are affine charts of `X`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.SmallEtale.affineChartPresieve`: the presieve on an étale chart
-  consisting of every arrow whose source chart has affine underlying scheme.
-
-## Main results
-
-* `AlgebraicGeometry.Space.SmallEtale.generate_affineChartPresieve_mem`: that presieve generates
-  a covering sieve: every étale chart is covered by its affine charts.
-* `AlgebraicGeometry.Space.exists_presieve_isAffine_smallBaseChange`: for an affine morphism
-  `f : X ⟶ Y` and a chart `V` of `Y`, a covering presieve of `V` whose members are affine and
-  have affine base change along `f`.
+Let `f : X ⟶ Y` be an affine morphism of algebraic spaces. Every étale chart of `Y` is covered by
+affine charts whose base changes along `f` are affine.
 
 ## References
 
@@ -50,14 +43,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Every étale chart is covered by its affine charts -/
 
-/-- The presieve on an étale chart `V` of `F` consisting of every arrow into `V` whose source
-chart has affine underlying scheme. -/
+/-- The presieve on an étale chart `V` of the arrows to `V` with affine source. -/
 def SmallEtale.affineChartPresieve (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (V : SmallEtale B S hS F) : Presieve V :=
   fun {W} _ ↦ IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj W)
 
-/-- Every étale chart of an algebraic space is covered by its affine charts: the presieve of
-arrows with affine source generates a covering sieve. -/
+/-- The affine charts over an étale chart cover it. -/
 theorem SmallEtale.generate_affineChartPresieve_mem (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (V : SmallEtale B S hS F) :
     Sieve.generate (SmallEtale.affineChartPresieve B S hS F V) ∈
@@ -69,11 +60,8 @@ theorem SmallEtale.generate_affineChartPresieve_mem (F : (BigFppfOver B S hS)ᵒ
 
 /-! ### Affine base change along an affine morphism -/
 
-/-- Let `f : X ⟶ Y` be a representable morphism of algebraic spaces over `S` which is affine in the
-sense of Stacks 03WF, and let `V` be an étale scheme chart of `Y`.  Then `V` carries a covering
-presieve each of whose members `W` is an affine chart of `Y` and whose base change `W ×_Y X`
-along `f` — the chart of `X` formed by `AlgebraicGeometry.Space.smallBaseChange` as in
-Stacks 03G2, part (4) — is an affine chart of `X`. -/
+/-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces. Every étale chart of `Y` has a
+covering presieve whose members are affine and have affine base changes along `f`. -/
 theorem exists_presieve_isAffine_smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) (haff : IsAffineHom B S hS f.hom)
     (V : SmallEtale B S hS Y.1) :

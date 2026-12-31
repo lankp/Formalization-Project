@@ -2,50 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/SectionUniverseLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.ModulesOnSites.MixedUniverseTensor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 public import SchemeTheory.Descent.RingUniverseLift
-public import Preliminaries.ModulesOnSites.MixedUniverseTensor
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
 
 /-!
-# Changing the universes commutes with sheafification of presheaves of modules
+# Universe lifts and sheafification of presheaves of modules
 
-Let `α : R₀ ⟶ R.obj` be a locally bijective morphism from a presheaf of rings to a sheaf of
-rings, so that sheaves of `R`-modules are the sheafification of presheaves of `R₀`-modules.
-Raising the universe of the sections commutes with that sheafification: the sheafification of
-the universe lift of a presheaf of modules is the universe lift of the sheafification. Likewise,
-lowering the universe of the coefficient rings commutes with sheafification. A global
-presentation, and hence quasi-coherence, of a sheaf of modules is carried to the universe lift of
-its sections.
+Sheafification of presheaves of modules commutes with raising the universe of the sections and with
+lowering the universe of the rings.
 
 ## Main definitions
 
-* `PresheafOfModules.uliftSheafificationUnit`: the universe lift of the sheafification unit of a
-  presheaf of modules, read as a morphism into the universe lift of the sheafification.
-* `PresheafOfModules.sheafificationUliftObjIso`: raising the universe of the sections commutes
-  with sheafification of presheaves of modules.
-* `DCAG.Modules.sheafificationRingULiftDownIso`: lowering the universe of the coefficient
-  rings commutes with sheafification of presheaves of modules.
+* `PresheafOfModules.uliftSheafificationUnit`: the universe lift of the unit of sheafification.
+* `PresheafOfModules.sheafificationUliftObjIso`: the universe lift of the sections commutes with
+  sheafification.
+* `DCAG.Modules.sheafificationRingULiftDownIso`: lowering the universe of the rings commutes with
+  sheafification.
 
 ## Main results
 
-* `PresheafOfModules.toPresheaf_map_uliftSheafificationUnit`: on sections, the universe lift of
-  the sheafification unit is the sheafification unit whiskered by the universe lift of abelian
-  groups.
-* `PresheafOfModules.w_uliftSheafificationUnit`: the universe lift of the sheafification unit is
-  inverted by sheafification.
 * `SheafOfModules.hasGlobalPresentation_uliftForPresentation` and
-  `SheafOfModules.isQuasicoherentOnSite_uliftForPresentation`: a global presentation, resp.
-  quasi-coherence, of a sheaf of modules is one of the universe lift of its sections.
+  `SheafOfModules.isQuasicoherentOnSite_uliftForPresentation`: the universe lift of the sections
+  preserves global presentations and quasi-coherence.
 
 ## References
 
-* [Stacks Project, Tag 06WN](https://stacks.math.columbia.edu/tag/06WN)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
 -/
@@ -66,17 +54,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 section
 
-/-- The universe lift of the sheafification unit of a presheaf of modules, read as a morphism
-from the universe lift of the presheaf into the universe lift of the sections of its
-sheafification. -/
+/-- The universe lift of the unit of sheafification of a presheaf of modules. -/
 noncomputable def uliftSheafificationUnit (M : PresheafOfModules.{m} R₀) :
     M.uliftSections.{t} ⟶ (restrictScalars α).obj ((SheafOfModules.forget R).obj
       (SheafOfModules.uliftForPresentation.{u, v, r, m, t} ((sheafification.{m} α).obj M))) :=
   ulift.{t}.map ((sheafificationAdjunction.{m} α).unit.app M)
 
-/-- On sections, the universe lift of the sheafification unit of a presheaf of modules is the
-sheafification unit of its presheaf of abelian groups, whiskered by the universe lift of abelian
-groups. -/
+/-- On presheaves of abelian groups, `uliftSheafificationUnit` is the unit of sheafification
+followed by the universe lift. -/
 theorem toPresheaf_map_uliftSheafificationUnit (M : PresheafOfModules.{m} R₀) :
     (toPresheaf R₀).map (uliftSheafificationUnit.{u, v, r, m, t} α M) =
       Functor.whiskerRight (CategoryTheory.toSheafify J M.presheaf)
@@ -89,8 +74,7 @@ section
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{max t m}]
 
-/-- The universe lift of the sheafification unit of a presheaf of modules is inverted by
-sheafification. -/
+/-- Sheafification inverts `uliftSheafificationUnit`. -/
 theorem w_uliftSheafificationUnit (M : PresheafOfModules.{m} R₀) :
     (J.W.inverseImage (toPresheaf R₀)) (uliftSheafificationUnit.{u, v, r, m, t} α M) := by
   have h₁ : Presheaf.IsLocallyInjective J
@@ -103,8 +87,7 @@ theorem w_uliftSheafificationUnit (M : PresheafOfModules.{m} R₀) :
     exact Presheaf.isLocallySurjective_whiskerRight_uliftFunctor J _
   exact GrothendieckTopology.W_of_isLocallyBijective J _
 
-/-- Raising the universe of the sections commutes with sheafification of presheaves of modules:
-the sheafification of the universe lift of `M` is the universe lift of the sheafification of
+/-- The sheafification of the universe lift of `M` is the universe lift of the sheafification of
 `M`. -/
 noncomputable def sheafificationUliftObjIso [HasWeakSheafify J AddCommGrpCat.{max t m}]
     (M : PresheafOfModules.{m} R₀) :
@@ -122,7 +105,7 @@ namespace SheafOfModules
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-- A global presentation of a sheaf of modules gives one of the universe lift of its sections. -/
+/-- If a sheaf of modules has a global presentation, so does the universe lift of its sections. -/
 theorem hasGlobalPresentation_uliftForPresentation {M : SheafOfModules.{m} R}
     (h : M.HasGlobalPresentation) :
     (uliftForPresentation.{u, v, r, m, max u v r} M).HasGlobalPresentation := by
@@ -137,7 +120,7 @@ theorem hasGlobalPresentation_uliftForPresentation {M : SheafOfModules.{m} R}
       uliftForPresentation.{u, v, r, m, max u v r} M :=
     uliftForPresentationSelfIso'.{u, v, r, m, max u v r} _
   refine ⟨I, K, P, Q, fun i ↦ γ.inv ≫ ι i, fun k ↦ γ.inv ≫ κ k,
-    ⟨isColimit_cofan_comp_iso γ.symm ι hP⟩, ⟨isColimit_cofan_comp_iso γ.symm κ hQ⟩,
+    ⟨isColimitCofanCompIso γ.symm ι hP⟩, ⟨isColimitCofanCompIso γ.symm κ hQ⟩,
     a, b ≫ δ.inv, ?_, ⟨?_⟩⟩
   · rw [← Category.assoc, hab, zero_comp]
   · exact hb.ofIsoColimit (Cofork.ext δ.symm rfl)
@@ -164,8 +147,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 universe z
 
-/-- The sheafification unit of a presheaf of modules over the universe lift of the coefficient
-rings, read as a morphism of presheaves of modules over the original coefficient rings. -/
+/-- The unit of sheafification of a presheaf of modules over the universe lift of a presheaf of
+rings, as a morphism of presheaves of modules over the presheaf of rings. -/
 noncomputable def sheafificationRingULiftDownUnit
     (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (presheafRingULiftDown.{u, v, r, z, m} 𝒪).obj P ⟶
@@ -179,8 +162,8 @@ noncomputable def sheafificationRingULiftDownUnit
     ((PresheafOfModules.sheafificationAdjunction.{m}
       (𝟙 (structureSheafRingULift.{u, v, r, z} hset).obj)).unit.app P)
 
-/-- On sections, lowering the universe of the coefficient rings leaves the sheafification unit
-of a presheaf of modules unchanged. -/
+/-- On presheaves of abelian groups, `sheafificationRingULiftDownUnit` is the unit of
+sheafification. -/
 theorem toPresheaf_map_sheafificationRingULiftDownUnit
     (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (PresheafOfModules.toPresheaf
@@ -189,8 +172,7 @@ theorem toPresheaf_map_sheafificationRingULiftDownUnit
       CategoryTheory.toSheafify J P.presheaf :=
   rfl
 
-/-- Lowering the universe of the coefficient rings commutes with sheafification of presheaves
-of modules. -/
+/-- Lowering the universe of the rings commutes with sheafification of presheaves of modules. -/
 noncomputable def sheafificationRingULiftDownIso
     (P : PresheafOfModules.{m} (ringPresheaf (ringULift.{u, v, r, z} 𝒪))) :
     (PresheafOfModules.sheafification.{m}
@@ -215,5 +197,3 @@ noncomputable def sheafificationRingULiftDownIso
       (𝟙 (SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj)).counit).app _
 
 end DCAG.Modules
-
-end

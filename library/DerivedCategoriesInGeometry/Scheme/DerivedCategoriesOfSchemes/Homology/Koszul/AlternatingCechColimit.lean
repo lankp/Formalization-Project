@@ -2,31 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/Koszul/AlternatingCechColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Filtered
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalk
+public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs
 public import Preliminaries.DerivedCategories.Koszul.AlternatingCechFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalk
 public import Preliminaries.MoreOnAlgebra.Homology.Koszul.ContragredientComplex
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingCochainGroups
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PrecedingIdealSections
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.LocalCohomology.LowDegree
 
 /-!
 # The alternating Čech complex as a colimit of contragredient Koszul complexes
 
-Let `A` be a commutative ring and `f₀, …, f_{r-1}` a finite family of elements of `A`. The
-basic opens `D(f_i)` cover an open of `Spec A`, and for an `A`-module `M` the alternating Čech
-complex of the quasi-coherent sheaf `M^~` with respect to this family is canonically the
-filtered colimit, over the exponent `e`, of the contragredient complexes
-`Hom_A(I^•(f^{e+1}), M)` of the truncated Koszul complexes.
-
-Explicitly, a linear form `t` on the `(p+1)`-st exterior power at stage `e` is sent to the
-alternating Čech cochain whose value on the tuple `(i₀, …, i_p)` is the fraction
+Let `A` be a commutative ring, `f₀, …, f_{r-1}` elements of `A` and `M` an `A`-module. The
+alternating Čech complex of `M^~` for the principal opens `D(f_i)` is the colimit over `e` of the
+complexes `Hom_A(I^•(f^{e+1}), M)` of the truncated Koszul complexes ([Stacks, Tag 08D0]). A linear
+form `t` on the `(p+1)`-st exterior power at the stage `e` has as value on the tuple `(i₀, …, i_p)`
+the fraction
 
 `(-1)^p · t([i₀, …, i_p]) / ∏_j f(i_j)^(e+1) ∈ M^~(D(f_{i₀}) ∩ ⋯ ∩ D(f_{i_p}))`.
 
@@ -44,30 +42,12 @@ alternating Čech cochain whose value on the tuple `(i₀, …, i_p)` is the fra
 * `Koszul.koszulCoconeIsColimit`: that cocone is a colimit.
 * `Koszul.alternatingCechComplexIso`: the resulting canonical isomorphism, together with
   `Koszul.alternatingCechComplexIso_naturality` and
-  `Koszul.alternatingCechComplexIso_ι_apply`, which say that it is natural in the module and
-  that it is given by the displayed fraction formula.
-
-## Implementation notes
-
-The ring and the coefficient module have independent universes. The sections of `M^~` are
-therefore built here rather than taken from `AlgebraicGeometry.StructureSheaf`, whose binders
-place the ring and the module in one and the same universe;
-`DCAG.LocalCohomology.associatedAbPresheaf_eq_tilde` records that in the common universe the two
-constructions agree definitionally.
-
-The source indexes the inverse system of Koszul complexes by the exponent, starting at one;
-here the direct system is indexed by `e : ℕ` with exponent `e + 1`.
-
-That the cocone is a colimit is checked degreewise, and in each degree by the two conditions
-for a filtered colimit of abelian groups: every alternating Čech cochain is the image of some
-linear form at some stage, and a linear form whose cochain vanishes dies at a later stage.
-Both reduce to the corresponding statements for a single fraction `m / g^{e+1}` on a basic open
-`D(g)`, which are `sectionFraction_surjective` and
-`LocalizedModule.mk_powers_eq_zero_iff`.
+  `Koszul.colimit_ι_alternatingCechComplexIso_hom`, which say that it is natural in the module and
+  that it is the comparison map on each stage.
 
 ## References
 
-* [Stacks Project, Tag 08D0](https://stacks.math.columbia.edu/tag/08D0)
+* [Stacks, Tag 08D0](https://stacks.math.columbia.edu/tag/08D0)
 -/
 
 @[expose] public section
@@ -143,6 +123,26 @@ private theorem moduleSections_apply_congr {M : ModuleCat.{v} A}
     (h : s = t) (x : U) : s.1 x = t.1 x :=
   congrFun (congrArg Subtype.val h) x
 
+/-- If one section `s` is the fraction `a / g` on `D(g)` and `b / h` on `D(h)`, then
+`(g h)ⁿ h a = (g h)ⁿ g b` for some `n`. -/
+private theorem exists_pow_smul_eq_of_sectionFraction {M : ModuleCat.{v} A}
+    {U : Opens (PrimeSpectrum.Top A)} {s : DCAG.LocalCohomology.moduleSections M U} {g h : A}
+    {a b : M} (hg : PrimeSpectrum.basicOpen g ≤ U) (hh : PrimeSpectrum.basicOpen h ≤ U)
+    (Hg : sectionFraction M a g _ le_rfl = (associatedAbPresheaf M).map (homOfLE hg).op s)
+    (Hh : sectionFraction M b h _ le_rfl = (associatedAbPresheaf M).map (homOfLE hh).op s) :
+    ∃ n : ℕ, (g * h) ^ n • h • a = (g * h) ^ n • g • b := by
+  have H : LocalizedModule.mk (h • a) (⟨g * h, Submonoid.mem_powers _⟩ : Submonoid.powers (g * h)) =
+      LocalizedModule.mk (g • b) ⟨g * h, Submonoid.mem_powers _⟩ := by
+    refine away_mk_eq_of_stalks M (g * h) _ _ ⟨g * h, Submonoid.mem_powers _⟩
+      ⟨g * h, Submonoid.mem_powers _⟩ (fun x ↦ x.2) (fun x ↦ x.2) fun x ↦ ?_
+    obtain ⟨hx, hx'⟩ := (PrimeSpectrum.basicOpen_mul g h).le x.2
+    exact (LocalizedModule.mk_cancel_common_right ⟨g, hx⟩ ⟨h, hx'⟩ a).trans
+      ((moduleSections_apply_congr Hg ⟨x.1, hx⟩).trans
+        ((moduleSections_apply_congr Hh ⟨x.1, hx'⟩).symm.trans
+          (LocalizedModule.mk_cancel_common_left ⟨g, hx⟩ ⟨h, hx'⟩ b).symm))
+  obtain ⟨⟨_, k, rfl⟩, hk⟩ := LocalizedModule.mk_eq.mp H
+  exact ⟨k + 1, by simpa only [Submonoid.smul_def, pow_succ, mul_smul] using hk⟩
+
 /-- On a quasi-compact open, a locally fractional section is given by finitely many fractions
 `a i / b i` with compatible numerators, on a finite cover by basic opens. -/
 theorem sectionFraction_finite_cover (M : ModuleCat.{v} A)
@@ -155,48 +155,25 @@ theorem sectionFraction_finite_cover (M : ModuleCat.{v} A)
         sectionFraction M (a i) (b i) _ le_rfl := by
   classical
   choose g hxg igU a H using fun x : U ↦ sectionFraction_exists M U s x.1 x.2
-  have (i j : U) : LocalizedModule.mk (g i • a j)
-      (⟨g i * g j, Submonoid.mem_powers _⟩ : Submonoid.powers (g i * g j)) =
-      LocalizedModule.mk (g j • a i) ⟨g i * g j, Submonoid.mem_powers _⟩ := by
-    apply away_mk_eq_of_stalks M (g i * g j) _ _
-      ⟨g i * g j, Submonoid.mem_powers _⟩
-      ⟨g i * g j, Submonoid.mem_powers _⟩ (fun x ↦ x.2) (fun x ↦ x.2)
-    intro x
-    have hi : x.1 ∈ PrimeSpectrum.basicOpen (g i) :=
-      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.2 |>.1
-    have hj : x.1 ∈ PrimeSpectrum.basicOpen (g j) :=
-      (PrimeSpectrum.basicOpen_mul (g i) (g j)).le x.2 |>.2
-    have Hi := moduleSections_apply_congr (H i) ⟨x.1, hi⟩
-    have Hj := moduleSections_apply_congr (H j) ⟨x.1, hj⟩
-    exact (LocalizedModule.mk_cancel_common_left ⟨g i, hi⟩ ⟨g j, hj⟩ (a j)).trans
-      (Hj.trans (Hi.symm.trans
-        (LocalizedModule.mk_cancel_common_right ⟨g i, hi⟩ ⟨g j, hj⟩ (a i)).symm))
-  simp only [LocalizedModule.mk_eq, Submonoid.smul_def, Subtype.exists,
-    Submonoid.mem_powers_iff, exists_prop, exists_exists_eq_and,
-    ← mul_smul, ← pow_succ, ← mul_assoc _ (_ * _)] at this
-  choose n hn using this
+  choose n hn using fun i j ↦ exists_pow_smul_eq_of_sectionFraction (igU i) (igU j) (H i) (H j)
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
     (fun i ↦ (PrimeSpectrum.basicOpen (g i) : Set (PrimeSpectrum A)))
     (fun _ ↦ (PrimeSpectrum.basicOpen _).2)
     (fun x hx ↦ Set.mem_iUnion_of_mem ⟨x, hx⟩ (hxg _))
-  let N := (t ×ˢ t).sup fun x ↦ n x.1 x.2 + 1
+  let N := (t ×ˢ t).sup fun x ↦ n x.1 x.2
   refine ⟨t, inferInstance, fun i ↦ g i ^ N • a i, fun i ↦ g i ^ (N + 1),
     fun x ↦ by simpa using igU x.1, fun x hx ↦ by simpa using ht hx,
     fun i j ↦ ?_, fun i ↦ ?_⟩
-  · dsimp
-    convert_to (g i * g ↑j) ^ N • g j • a i = (g i * g ↑j) ^ N • g i • a j
-    · module
-    · module
-    have hN : n i j + 1 ≤ N :=
-      (t ×ˢ t).le_sup (f := fun x ↦ n x.1 x.2 + 1) (b := ⟨_, _⟩) (by simp)
-    rw [← Nat.sub_add_cancel hN, pow_add, mul_smul, mul_smul]
-    congr 1
-    convert! (hn i j).symm using 1 <;> module
+  · have hN : n i j ≤ N := (t ×ˢ t).le_sup (f := fun x ↦ n x.1 x.2) (b := ⟨_, _⟩) (by simp)
+    have h : (g i * g j) ^ N • g j • a i = (g i * g j) ^ N • g i • a j := by
+      rw [← Nat.sub_add_cancel hN, pow_add, mul_smul, mul_smul, hn]
+    simp only [smul_smul] at h ⊢
+    convert h using 2 <;> ring
   · apply Subtype.ext
     funext x
     have hx : x.1 ∈ PrimeSpectrum.basicOpen (g i) := by simpa using x.2
-    have Hi := moduleSections_apply_congr (H i) ⟨x.1, hx⟩
-    refine Hi.symm.trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
+    refine (moduleSections_apply_congr (H i) ⟨x.1, hx⟩).symm.trans
+      (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
     simp [Submonoid.smul_def, pow_succ', mul_smul]
 
 /-- Every locally fractional section on a basic open `D(g)` is a single fraction with
@@ -309,8 +286,8 @@ noncomputable def koszulCechFraction {r : ℕ} (f : Fin r → A)
     TopCat.PrelocalPredicate.sheafifyOf (P := DCAG.LocalCohomology.moduleIsFractionPrelocal M)
       ⟨m, a, fun x ↦ ⟨ha x, rfl⟩⟩⟩
 
-/-- A point of the intersection of the basic opens `D(f (i j))` does not lie in the vanishing
-locus of any product of powers of the `f (i j)`. -/
+/-- At a point of the intersection of the basic opens `D(f (i j))` the product of the `n`-th powers
+of the `f (i j)` does not vanish. -/
 private lemma prod_pow_mem_primeCompl {r q : ℕ} (f : Fin r → A) (i : Fin q → Fin r) (n : ℕ)
     (x : inter (X := PrimeSpectrum.Top A) (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) :
     ∏ j, f (i j) ^ n ∈ x.1.asIdeal.primeCompl :=
@@ -400,22 +377,6 @@ private lemma koszulCechFraction_face_factor {r p : ℕ} (f : Fin r → A)
   exact (LocalizedModule.mk_cancel_common_left
     ⟨f (i j) ^ (e + 1), ha⟩ ⟨dface, hb⟩ m).symm
 
-private lemma ιMulti_smul_factors {R E : Type*} [CommRing R] [AddCommGroup E] [Module R E]
-    (n : ℕ) (v : Fin n → E) (a : Fin n → R) :
-    ExteriorAlgebra.ιMulti R n (fun i => a i • v i) =
-      (∏ i, a i) • ExteriorAlgebra.ιMulti R n v := by
-  induction n with
-  | zero => simp [ExteriorAlgebra.ιMulti]
-  | succ n ih =>
-    rw [Koszul.ιMulti_succ_apply, Koszul.ιMulti_succ_apply]
-    simp only [Fin.tail_def]
-    rw [ih]
-    simp only [Fin.prod_univ_succ]
-    simp only [map_smul, mul_smul_comm]
-    rw [smul_mul_assoc, smul_smul]
-    congr 1
-    ring
-
 private lemma transition_wedge {r p : ℕ} (f : Fin r → A)
     (i : Fin (p + 1) → Fin r) :
     exteriorPower.map (p + 1) (coordinatewiseMul f) (koszulBasisWedge p i) =
@@ -423,13 +384,13 @@ private lemma transition_wedge {r p : ℕ} (f : Fin r → A)
   apply Subtype.ext
   simp only [koszulBasisWedge, exteriorPower.map_apply_ιMulti,
     exteriorPower.ιMulti_apply_coe, SetLike.val_smul]
-  have h : (coordinatewiseMul f) ∘ (fun j => Pi.single (i j) 1) =
-      fun j => f (i j) • Pi.single (i j) 1 := by
+  have h : (coordinatewiseMul f) ∘ (fun j ↦ Pi.single (i j) 1) =
+      fun j ↦ f (i j) • Pi.single (i j) 1 := by
     funext j
     ext k
     by_cases hki : k = i j <;>
       simp [coordinatewiseMul, hki]
-  rw [h, ιMulti_smul_factors]
+  rw [h, AlternatingMap.map_smul_univ]
 
 private lemma systemTransition_wedge {r p : ℕ} (f : Fin r → A) (e : ℕ)
     (i : Fin (p + 1) → Fin r) :
@@ -438,10 +399,8 @@ private lemma systemTransition_wedge {r p : ℕ} (f : Fin r → A) (e : ℕ)
   rw [KoszulIdealComplexSystem.transition_f]
   exact transition_wedge f i
 
-/-- A linear form on the stage-`e` term, read on the transition of a basis wedge, picks up the
-product of the entries of `f` along the tuple. The terms of the truncated Koszul complex are the
-exterior powers only up to unfolding, so this is stated for the linear form rather than left to
-`map_smul` at the point of use. -/
+/-- The value of a linear form on the transition of a basis wedge `[i₀, …, i_p]` is its value on the
+wedge multiplied by `∏ⱼ f(i_j)`. -/
 @[ega "III 1.2.2" "partial"]
 private lemma systemTransition_wedge_apply {r p : ℕ} (f : Fin r → A) (e : ℕ)
     {M : ModuleCat.{v} A} (t : (koszulIdealComplexPower f e).X p →ₗ[A] M)
@@ -517,8 +476,8 @@ private lemma koszulIdealDifferential_wedge {r : ℕ} (f : Fin r → A) (e p : �
   congr 1
   simp [Koszul.seqDual_apply_single]
 
-/-- A linear form on the stage-`e` term, read on the differential of a basis wedge, is the
-signed alternating sum of its values on the faces. -/
+/-- The value of a linear form on the differential of a basis wedge is the signed alternating sum of
+its values on the faces. -/
 private lemma koszulIdealDifferential_wedge_apply {r p : ℕ} (f : Fin r → A) (e : ℕ)
     {M : ModuleCat.{v} A} (t : (koszulIdealComplexPower f e).X p →ₗ[A] M)
     (i : Fin (p + 2) → Fin r) :
@@ -530,6 +489,20 @@ private lemma koszulIdealDifferential_wedge_apply {r p : ℕ} (f : Fin r → A) 
       (map_sum t _ Finset.univ).trans <|
         Finset.sum_congr rfl fun _ _ ↦ map_smul t _ _
 
+private lemma neg_one_pow_smul_koszulBasisWedge_swap {r p : ℕ} (f : Fin r → A)
+    {M : ModuleCat.{v} A} (e : ℕ) (t : (koszulIdealComplexPower f e).X p →ₗ[A] M)
+    (i : Fin (p + 1) → Fin r) {j k : Fin (p + 1)} (hjk : j ≠ k) :
+    (-1 : A) ^ p • t (koszulBasisWedge p (i ∘ Equiv.swap j k)) =
+      -((-1 : A) ^ p • t (koszulBasisWedge p i)) := by
+  calc
+    _ = (-1 : A) ^ p • t ((-1 : A) • koszulBasisWedge p i) :=
+      congrArg (fun z ↦ (-1 : A) ^ p • t z) (koszulBasisWedge_swap i j k hjk)
+    _ = (-1 : A) ^ p • ((-1 : A) • t (koszulBasisWedge p i)) :=
+      congrArg (fun z ↦ (-1 : A) ^ p • z) (map_smul t (-1 : A) _)
+    _ = (-1 : A) • ((-1 : A) ^ p • t (koszulBasisWedge p i)) := by
+      rw [smul_comm]
+    _ = _ := neg_one_smul A _
+
 private lemma koszulCechFraction_swap {r p : ℕ} (f : Fin r → A)
     (M : ModuleCat.{v} A) (e : ℕ)
     (t : (koszulIdealComplexPower f e).X p →ₗ[A] M)
@@ -537,17 +510,6 @@ private lemma koszulCechFraction_swap {r p : ℕ} (f : Fin r → A)
     koszulCechFraction f M e p t (i ∘ Equiv.swap j k) =
       -permIso (fun l ↦ PrimeSpectrum.basicOpen (f l))
         (associatedAbPresheaf M) i (Equiv.swap j k) (koszulCechFraction f M e p t i) := by
-  have hnum : (-1 : A) ^ p • t (koszulBasisWedge p (i ∘ Equiv.swap j k)) =
-      -((-1 : A) ^ p • t (koszulBasisWedge p i)) := by
-    calc
-      _ = (-1 : A) ^ p • t ((-1 : A) • koszulBasisWedge p i) := by
-        rw [koszulBasisWedge_swap i j k hjk]
-        rfl
-      _ = (-1 : A) ^ p • ((-1 : A) • t (koszulBasisWedge p i)) :=
-        congrArg (fun z ↦ (-1 : A) ^ p • z) (map_smul t (-1 : A) _)
-      _ = (-1 : A) • ((-1 : A) ^ p • t (koszulBasisWedge p i)) := by
-        rw [smul_comm]
-      _ = _ := neg_one_smul A _
   apply Subtype.ext
   funext x
   have hopen : inter (X := PrimeSpectrum.Top A)
@@ -560,7 +522,7 @@ private lemma koszulCechFraction_swap {r p : ℕ} (f : Fin r → A)
   change LocalizedModule.mk
       ((-1 : A) ^ p • t (koszulBasisWedge p (i ∘ Equiv.swap j k))) _ =
     - (koszulCechFraction f M e p t i).1 ((eqToHom hopen) x)
-  rw [hnum]
+  rw [neg_one_pow_smul_koszulBasisWedge_swap f e t i hjk]
   simp only [LocalizedModule.mk_neg]
   rw [neg_inj]
   simp only [koszulCechFraction]
@@ -618,9 +580,50 @@ noncomputable def koszulStageComponent {r : ℕ} (f : Fin r → A)
           · intro i j k hjk
             exact koszulCechFraction_swap (f := f) (M := M) (e := e) (p := p)
               t i j k hjk⟩
-      map_zero' := by exact Subtype.ext <| funext fun i ↦ koszulCechFraction_zero f M e p i
+      map_zero' := by
+        exact Subtype.ext <| funext fun i ↦ koszulCechFraction_zero f M e p i
       map_add' t s := by
         exact Subtype.ext <| funext fun i ↦ koszulCechFraction_add f M e p t s i }
+
+/-- The alternating sum of the restrictions of the fractions of the faces of a tuple is the fraction
+of the tuple for the linear form composed with the Koszul differential. -/
+private lemma koszulCechFraction_differential {r : ℕ} (f : Fin r → A)
+    (M : ModuleCat.{v} A) (e p : ℕ) (t : (koszulIdealComplexPower f e).X p →ₗ[A] M)
+    (i : Fin (p + 2) → Fin r) :
+    (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
+      (associatedAbPresheaf M).map (homOfLE (inter_le_omit _ i j)).op
+        (koszulCechFraction f M e p t (i ∘ j.succAbove))) =
+      koszulCechFraction f M e (p + 1)
+        (t.comp ((koszulIdealComplexPower f e).d (p + 1) p).hom) i := by
+  apply Subtype.ext
+  funext x
+  let ev : DCAG.LocalCohomology.moduleSections M (inter
+      (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) →+ LocalizedModule x.1.asIdeal.primeCompl M :=
+    { toFun := fun s ↦ s.1 x
+      map_zero' := rfl
+      map_add' := fun _ _ ↦ rfl }
+  change ev (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
+    (associatedAbPresheaf M).map
+      (homOfLE (inter_le_omit _ i j)).op
+      (koszulCechFraction f M e p t (i ∘ j.succAbove))) = _
+  refine (map_sum ev _ Finset.univ).trans ?_
+  change (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
+    ((associatedAbPresheaf M).map
+      (homOfLE (inter_le_omit _ i j)).op
+      (koszulCechFraction f M e p t (i ∘ j.succAbove))).1 x) =
+    LocalizedModule.mk ((-1 : A) ^ (p + 1) •
+      t (((koszulIdealComplexPower f e).d (p + 1) p).hom
+        (koszulBasisWedge (p + 1) i))) _
+  simp only [koszulCechFraction_face_factor, koszulIdealDifferential_wedge_apply]
+  simp only [pow_succ, mul_neg, mul_one, neg_smul, smul_neg,
+    neg_neg, Finset.smul_sum, Finset.sum_neg_distrib]
+  rw [LocalizedModule.mk_finset_sum]
+  apply Finset.sum_congr rfl
+  intro j _
+  rw [← Int.cast_smul_eq_zsmul A, Int.cast_pow, Int.cast_neg, Int.cast_one,
+    LocalizedModule.smul'_mk, LocalizedModule.smul'_mk]
+  congr 1
+  module
 
 /-- The comparison map from the stage-`e` contragredient complex to the alternating Čech
 complex. -/
@@ -632,44 +635,7 @@ noncomputable def koszulStageMap {r : ℕ} (f : Fin r → A)
     simp only [DCAG.Cech.alternatingCechComplex_d, koszulHomComplex, CochainComplex.of_d]
     apply AddCommGrpCat.hom_ext
     apply AddMonoidHom.ext
-    intro t
-    apply Subtype.ext
-    funext i
-    change (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-      (associatedAbPresheaf M).map
-        (homOfLE (inter_le_omit _ i j)).op
-        (koszulCechFraction f M e p t (i ∘ j.succAbove))) =
-      koszulCechFraction f M e (p + 1)
-        (t.comp ((koszulIdealComplexPower f e).d (p + 1) p).hom) i
-    apply Subtype.ext
-    funext x
-    let ev : DCAG.LocalCohomology.moduleSections M (inter
-        (fun j ↦ PrimeSpectrum.basicOpen (f j)) i) →+ LocalizedModule x.1.asIdeal.primeCompl M :=
-      { toFun := fun s ↦ s.1 x
-        map_zero' := rfl
-        map_add' := fun _ _ ↦ rfl }
-    change ev (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-      (associatedAbPresheaf M).map
-        (homOfLE (inter_le_omit _ i j)).op
-        (koszulCechFraction f M e p t (i ∘ j.succAbove))) = _
-    refine (map_sum ev _ Finset.univ).trans ?_
-    change (∑ j : Fin (p + 2), (-1 : ℤ) ^ j.val •
-      ((associatedAbPresheaf M).map
-        (homOfLE (inter_le_omit _ i j)).op
-        (koszulCechFraction f M e p t (i ∘ j.succAbove))).1 x) =
-      LocalizedModule.mk ((-1 : A) ^ (p + 1) •
-        t (((koszulIdealComplexPower f e).d (p + 1) p).hom
-          (koszulBasisWedge (p + 1) i))) _
-    simp only [koszulCechFraction_face_factor, koszulIdealDifferential_wedge_apply]
-    simp only [pow_succ, mul_neg, mul_one, neg_smul, smul_neg,
-      neg_neg, Finset.smul_sum, Finset.sum_neg_distrib]
-    rw [LocalizedModule.mk_finset_sum]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [← Int.cast_smul_eq_zsmul A, Int.cast_pow, Int.cast_neg, Int.cast_one,
-      LocalizedModule.smul'_mk, LocalizedModule.smul'_mk]
-    congr 1
-    module)
+    exact fun t ↦ Subtype.ext <| funext fun i ↦ koszulCechFraction_differential f M e p t i)
 
 /-- The comparison maps are compatible with the transitions of the direct system. -/
 theorem koszulStageMap_transition {r : ℕ} (f : Fin r → A)
@@ -722,6 +688,12 @@ private noncomputable def orderedIndexEquiv (r p : ℕ) :
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }).trans Set.powersetCard.ofFinEmbEquiv
 
+private lemma orderedIndexEquiv_apply {r p : ℕ} (i : OrdIndex (I := Fin r) p)
+    (j : Fin (p + 1)) :
+    Set.powersetCard.ofFinEmbEquiv.symm (orderedIndexEquiv r p i) j = i.1 j :=
+  congrArg (fun k : Fin (p + 1) ↪o Fin r ↦ k j)
+    (Equiv.symm_apply_apply Set.powersetCard.ofFinEmbEquiv _)
+
 private noncomputable def orderedExteriorBasis (r p : ℕ) :
     Module.Basis (OrdIndex (I := Fin r) p) A (⋀[A]^(p + 1) (Fin r → A)) :=
   (DCAG.RegularSequence.wedgeBasis A r (p + 1)).reindex (orderedIndexEquiv r p).symm
@@ -730,15 +702,13 @@ private lemma orderedExteriorBasis_apply {r p : ℕ} (i : OrdIndex (I := Fin r) 
     orderedExteriorBasis (A := A) r p i = koszulBasisWedge p i.1 := by
   rw [orderedExteriorBasis, Module.Basis.reindex_apply, Equiv.symm_symm,
     DCAG.RegularSequence.wedgeBasis_apply]
-  simp only [orderedIndexEquiv, Equiv.trans_apply, Equiv.symm_apply_apply]
-  simp only [koszulBasisWedge]
-  rfl
+  simp only [orderedIndexEquiv_apply, koszulBasisWedge]
 
 private lemma alternating_ext_ordered {r p : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A)
     {s t : alternatingSubgroup (X := PrimeSpectrum.Top A)
       (fun i ↦ PrimeSpectrum.basicOpen (f i)) (associatedAbPresheaf M) p}
     (h : ∀ i : OrdIndex (I := Fin r) p, s.1 i.1 = t.1 i.1) : s = t :=
-  (cAddEquiv (X := PrimeSpectrum.Top A) (fun i ↦ PrimeSpectrum.basicOpen (f i))
+  (ordAddEquivAlternating (X := PrimeSpectrum.Top A) (fun i ↦ PrimeSpectrum.basicOpen (f i))
     (associatedAbPresheaf M) p).symm.injective (funext h)
 
 private lemma inter_basicOpen {r q : ℕ} (f : Fin r → A) (i : Fin q → Fin r) :
@@ -856,9 +826,9 @@ theorem koszulStageComponent_jointly_surjective {r : ℕ} (f : Fin r → A)
   have hN : e i ≤ N := Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
   simp only [one_smul, Submonoid.smul_def, smul_smul, ← pow_add, Finset.prod_pow]
   congr 2
-  omega
+  lia
 
-/-- **Stacks Project, Tag 08D0.** The alternating Čech complex of `M^~` for the basic opens of
+/-- [Stacks, Tag 08D0]. The alternating Čech complex of `M^~` for the basic opens of
 a finite family is the filtered colimit of the contragredient complexes of the truncated Koszul
 complexes on the powers of that family. -/
 @[ega "III 2.1.2" "special case"]
@@ -889,7 +859,7 @@ noncomputable def koszulCoconeIsColimit {r : ℕ} (f : Fin r → A)
       ((koszulHomDiagram f M).map (homOfLE (Nat.le_add_right e k))).f p s
     exact sub_eq_zero.mp ((map_sub _ _ _).symm.trans hk)
 
-/-- **Stacks Project, Tag 08D0.** The canonical identification between the colimit of the
+/-- [Stacks, Tag 08D0]. The canonical identification between the colimit of the
 contragredient Koszul complexes and the alternating Čech complex of `M^~`. -/
 @[stacks 08D0, ega "III 2.1.2" "special case"]
 noncomputable def alternatingCechComplexIso {r : ℕ} (f : Fin r → A) (M : ModuleCat.{v} A) :
@@ -904,7 +874,7 @@ theorem colimit_ι_alternatingCechComplexIso_hom {r : ℕ} (f : Fin r → A)
       koszulStageMap f M e :=
   colimit.isoColimitCocone_ι_hom ⟨koszulCocone f M, koszulCoconeIsColimit f M⟩ e
 
-/-- **Stacks Project, Tag 08D0.** The identification is natural in the module. -/
+/-- [Stacks, Tag 08D0]. The identification is natural in the module. -/
 @[stacks 08D0]
 theorem alternatingCechComplexIso_naturality {r : ℕ} (f : Fin r → A)
     (M N : ModuleCat.{v} A) (g : M ⟶ N) :

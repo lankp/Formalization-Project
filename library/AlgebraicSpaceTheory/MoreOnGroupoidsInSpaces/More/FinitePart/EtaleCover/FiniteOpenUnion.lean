@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover/FiniteOpenUnion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -29,6 +30,7 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 
 /-!
 # Finite open unions as étale charts of the finite part
@@ -89,21 +91,6 @@ theorem presheaf_yoneda_map
     P.of_isPullback (sq.map (BigFppfOver.toScheme B S hS)) hg⟩
   exact MorphismProperty.relative_map hf
 
-private theorem isFinite_of_presheaf_isFinite
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
-    (hf : (MorphismProperty.inverseImage (@IsFinite.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf f) :
-    Space.IsFinite B S hS f := by
-  intro U hU ξ
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hU
-  let V := hf.rep.pullback ξ
-  let p : V ⟶ U := hf.rep.snd ξ
-  have hp : IsFinite ((BigFppfOver.toScheme B S hS).map p) :=
-    hf.property_snd ξ
-  exact ⟨V, p, hf.rep.fst ξ, isAffine_of_isAffineHom
-    ((BigFppfOver.toScheme B S hS).map p), hp, hf.rep.isPullback ξ⟩
-
 private theorem exists_finiteOpenSubspace_of_represented_open
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
@@ -129,7 +116,7 @@ private theorem exists_finiteOpenSubspace_of_represented_open
     (MorphismProperty.cancel_left_of_respectsIso (P := (MorphismProperty.inverseImage
       (@IsFinite.{u}) (BigFppfOver.toScheme B S hS)).presheaf)
       (Subfunctor.toRange j) _).mp (by simpa [← Category.assoc, Z] using hfin)
-  exact ⟨⟨a, Z, ⟨hZ, hopen⟩, isFinite_of_presheaf_isFinite B S hS _ hfinite⟩, rfl, HEq.rfl⟩
+  exact ⟨⟨a, Z, ⟨hZ, hopen⟩, Space.isFinite_of_presheaf_isFinite _ hfinite⟩, rfl, HEq.rfl⟩
 
 private theorem finiteOpenSubspace_ext
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

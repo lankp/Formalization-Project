@@ -5,14 +5,29 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.GenericRationalFunctions
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralDominantMorphism
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.RepresentedQuasicoherentCohomologyComparison
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiSeparatedVeryReasonable
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeConditionComparisons
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentSituation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackInvertible
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedTwistedCohomology
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
+public import AlgebraicSpaceTheory.ResolutionOfSurfacesRevisited.Spaces.RegularAlterationImpliedProperties
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedTensorSingle
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedModuleSingle.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import Preliminaries.CohomologyOfSheaves.Category.ModuleCat.Sheaf.EtaSheaf
+public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCoverOfSize
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerCongr
 public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
+public import SchemeTheory.Varieties.TwistedSheaf.EulerPolynomialProper
 
 /-!
 # Invertible modules on a scheme and on the algebraic space it represents
@@ -57,6 +72,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (T : BigFppfOver B S hS)
 
+/-- The complex associated with a module `L` on `T` is the module `ε^*L` in degree zero. -/
+theorem representedModuleSingle_eq (L : ((BigFppfOver.toScheme B S hS).obj T).Modules) :
+    representedModuleSingle T L =
+      (DerivedCategory.singleFunctor (SheafOfModules.{u}
+        (ringedToposStructureRingSheaf B S hS (schemeSpace T))) 0).obj
+        ((representedAssociatedModule B S hS T (schemeSpace T).property).obj L) :=
+  rfl
+
 /-- The associated module of an invertible module on a scheme is flat. -/
 theorem isFlat_representedAssociatedModule_of_isInvertible
     (L : ((BigFppfOver.toScheme B S hS).obj T).Modules)
@@ -65,7 +88,7 @@ theorem isFlat_representedAssociatedModule_of_isInvertible
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
       (O := (smallEtaleRingedTopos B S hS (schemeSpace T)).O)
       ((representedAssociatedModule B S hS T (schemeSpace T).property).obj L) :=
-  (DCAG.SheafOfModules.FlatCoproduct.isFlat_iff_exactFunctor_sheafTensor_ofSize _ _).2
+  (DCAG.SheafOfModules.FlatCoproduct.isFlat_iff_exactFunctor_sheafTensor _ _).2
     (DCAG.SheafOfModules.isFlat_of_isInvertible_ringedSite
       (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O _ _
       (isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associatedModule

@@ -2,48 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IntegralMorphismDirectedLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, documentation, imports and
+proofs revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.IntegralAlgebraFiniteColimitQcqs
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.IntegralAlgebraFiniteColimit
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.IntegralFiniteSystemFixedOnOpen
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.IntegralLimitFinitePresentationFixedOnOpen
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineOfUniversallyClosedSurjection
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteMorphismSeparated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralDirectImageAlgebra
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeSpecFiniteFinitePresentation
 
 /-!
-# An integral morphism to a qcqs algebraic space is a directed limit of finite ones
+# An integral morphism is a directed limit of finite morphisms of finite presentation
 
-Stacks 09YA: let `f : X ⟶ Y` be an integral morphism of algebraic spaces over `S`, with `Y`
-quasi-compact and quasi-separated.  Then `X` is a directed limit `X = lim X_i` of algebraic
-spaces `X_i` finite and of finite presentation over `Y`.
+Let `f : X ⟶ Y` be an integral morphism of algebraic spaces over `S` with `Y` quasi-compact and
+quasi-separated. Then `X` is a directed limit of algebraic spaces finite and of finite presentation
+over `Y`.
 
-The proof is the source's.  The direct image `𝒜 = f_* 𝒪_X` is an integral quasi-coherent
-`𝒪_Y`-algebra; by Stacks 082C it is a directed colimit `𝒜 = colim 𝒜_i` of quasi-coherent
-`𝒪_Y`-algebras that are finite and of finite presentation; the stages are the relative spectra
-`X_i = \underline{Spec}_Y(𝒜_i)` of Stacks 081W, finite and of finite presentation over `Y`
-because the `𝒜_i` are, and `X = lim X_i` because `𝒜 = colim 𝒜_i`.
+## Main definitions
+
+* `AlgebraicGeometry.Space.IntegralFiniteSystem.ofIsColimit`: the relative spectra of a directed
+  system of algebras, finite and of finite presentation, with colimit `f_* 𝒪_X`.
+* `AlgebraicGeometry.Space.integralFiniteSystemOfIsIntegralHom`: an integral morphism `f : X ⟶ Y` of
+  algebraic spaces over `S`, with `Y` quasi-compact and quasi-separated, presents `X` as a directed
+  limit `X = lim X_i` of algebraic spaces `X_i` finite and of finite presentation over `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isColimit_pushforwardAlgebra_of_isIntegralHom`: Stacks 082C
-  applied to `f_* 𝒪_X`.
-* `AlgebraicGeometry.Space.integralFiniteSystemOfIsIntegralHom`: **Stacks 09YA**, the inverse
-  system, as an `AlgebraicGeometry.Space.IntegralFiniteSystem`.
-
-## Implementation notes
-
-The relative spectrum of a stage is the functor of points
-`AlgebraicGeometry.Space.relativeSpecPoints` of Stacks 081W, which is an algebraic space finite
-and of finite presentation over `Y` for a finite, finitely presented quasi-coherent algebra
-(`AlgebraicGeometry.Space.isAlgebraicSpace_isFinite_isFinitePresentation_relativeSpecPointsπ`).
-Two facts give `X = lim X_i`: the relative spectrum turns a colimit of algebras over a connected
-index into a limit of presheaves
-(`AlgebraicGeometry.Space.isLimitMapConeRelativeSpecPointsFunctor`), and an affine `f` identifies
-`X` with the relative spectrum of `f_* 𝒪_X` (`AlgebraicGeometry.Space.isIso_toRelativeSpecPoints`).
-
-`AlgebraicGeometry.Space.IntegralFiniteSystem` presents `X` as the limit of a directed inverse
-system of presheaves on the big fppf site, indexed by a nonempty directed preorder in the universe
-of the schemes, the limit being the objectwise one, that is, the limit of fppf sheaves.
+* `AlgebraicGeometry.Space.exists_isColimit_pushforwardAlgebra_of_isIntegralHom`: [Stacks Project,
+  Tag 082C] for `f_* 𝒪_X`. For an integral morphism `f : X ⟶ Y` of algebraic spaces with `Y`
+  quasi-compact and quasi-separated, the direct image `f_* 𝒪_X` is the colimit of a system, over a
+  nonempty directed preorder, of quasi-coherent `𝒪_Y`-algebras which are finite and of finite
+  presentation.
 
 ## References
 
@@ -63,15 +56,14 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **Stacks 082C for `f_* 𝒪_X`.**  For an integral morphism `f : X ⟶ Y` of algebraic spaces with
-`Y` quasi-compact and quasi-separated, the direct image `f_* 𝒪_X` is the colimit of a directed
-system, over a nonempty directed preorder, of quasi-coherent `𝒪_Y`-algebras that are finite and
-of finite presentation.  The direct image is quasi-coherent because `f` is affine, hence
-quasi-compact and quasi-separated, and integral because `f` is. -/
+/-- [Stacks Project, Tag 082C] for `f_* 𝒪_X`. For an integral morphism `f : X ⟶ Y` of algebraic
+spaces with `Y` quasi-compact and quasi-separated, the direct image `f_* 𝒪_X` is the colimit of a
+system, over a nonempty directed preorder, of quasi-coherent `𝒪_Y`-algebras which are finite and of
+finite presentation. -/
 theorem exists_isColimit_pushforwardAlgebra_of_isIntegralHom (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsIntegralHom B S hS f) (hYqc : IsQuasiCompactSpace B S hS Y)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y) :
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y) :
     ∃ (I : Type u) (_ : Preorder I) (_ : Nonempty I) (_ : IsDirected I (· ≤ ·))
       (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y hY)
       (t : D ⟶ (Functor.const I).obj (pushforwardAlgebra B S hS
@@ -82,70 +74,70 @@ theorem exists_isColimit_pushforwardAlgebra_of_isIntegralHom (f : X ⟶ Y)
   let fa : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩ := ObjectProperty.homMk f
   have haff : IsAffineHom B S hS f := isAffineHom_of_isIntegralHom f hf
   have hA : (pushforwardAlgebra B S hS (Over.mk fa)).IsQuasicoherent :=
-    isQuasicoherent_pushforwardAlgebra_of_modulePushforward B S hS fa
-      (isQuasiCompact_of_isAffineHom' B S hS f hX hY haff)
+    isQuasicoherent_pushforwardAlgebra_of_qcqs B S hS fa
+      (isQuasiCompact_of_isAffineHom B S hS f hX hY haff)
       (isQuasiSeparated_of_isAffineHom B S hS f hX hY haff)
-      fun h₁ h₂ F hF => isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS fa h₁ h₂ F hF
   exact (isFiltered_isColimit_finiteSubalgebra_and_exists_directed_finite B S hS
     Y hY hYqc hYqs _ hA (isIntegral_pushforwardAlgebra_of_isIntegralHom B S hS fa hf)).2
 
-/-- **Stacks 09YA.** An integral morphism `f : X ⟶ Y` of algebraic spaces over `S`, with `Y`
-quasi-compact and quasi-separated, presents `X` as a directed limit `X = lim X_i` of algebraic
-spaces `X_i` finite and of finite presentation over `Y`.
+variable {B S hS} in
+/-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces and `𝒜_i` a directed system of
+quasi-coherent `𝒪_Y`-algebras with colimit `f_* 𝒪_X`. Then `X` is the limit of the relative spectra
+of the `𝒜_i`. -/
+def isLimitToRelativeSpecPointsCone {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hf : IsAffineHom B S hS f.hom) {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
+    {D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    (t : D ⟶ (Functor.const I).obj (pushforwardAlgebra B S hS (Over.mk f)))
+    (ht : IsColimit (Cocone.mk _ t)) : IsLimit (toRelativeSpecPointsCone B S hS f t) :=
+  have : IsFiltered I := isFiltered_of_directed_le_nonempty I
+  have : IsConnected I := IsFiltered.isConnected I
+  have := isIso_toRelativeSpecPoints B S hS (f := f) hf
+  (isLimitMapConeRelativeSpecPointsFunctor B S hS ht).ofIsoLimit
+    (Cone.ext (asIso (toRelativeSpecPoints B S hS f)).symm fun j ↦
+      (IsIso.inv_hom_id_assoc (toRelativeSpecPoints B S hS f)
+        (relativeSpecPointsMap B S hS (t.app j.unop))).symm)
 
-The system is a directed inverse system of algebraic spaces over `Y` indexed by a nonempty
-directed preorder, with a cone from `X` compatible with `f` which is a limit cone; every stage is
-finite and of finite presentation over `Y`
-(`AlgebraicGeometry.Space.IntegralFiniteSystem`).  The stages are the relative spectra
-`\underline{Spec}_Y(𝒜_i)` (Stacks 081W) of the finite, finitely presented algebras of
-Stacks 082C presenting `f_* 𝒪_X`. -/
+variable {B S hS} in
+/-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces and `𝒜_i` a directed system, with
+colimit `f_* 𝒪_X`, of quasi-coherent `𝒪_Y`-algebras which are finite and of finite presentation.
+Their relative spectra present `X` as a directed limit of algebraic spaces finite and of finite
+presentation over `Y`. -/
+def IntegralFiniteSystem.ofIsColimit {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
+    (hf : IsAffineHom B S hS f.hom) {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
+    {D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2}
+    (t : D ⟶ (Functor.const I).obj (pushforwardAlgebra B S hS (Over.mk f)))
+    (ht : IsColimit (Cocone.mk _ t))
+    (hD : ∀ i, (D.obj i).IsQuasicoherent ∧ (D.obj i).IsFinite ∧ (D.obj i).IsFinitePresentation) :
+    IntegralFiniteSystem B S hS f.hom :=
+  have h (i : I) := isAlgebraicSpace_isFinite_isFinitePresentation_relativeSpecPointsπ B S hS
+    (D.obj i) (hD i).1 (hD i).2.1 (hD i).2.2
+  { indexType := I
+    diagram := D.op ⋙ relativeSpecPointsFunctor B S hS Y
+    structureMap := relativeSpecPointsπNatTrans B S hS (Y := Y) D
+    limitCone := (toRelativeSpecPointsCone B S hS f t).π
+    compatible i := ((Category.assoc _ _ _).trans
+      ((congrArg (toRelativeSpecPoints B S hS f ≫ ·)
+        (relativeSpecPointsMap_comp_π B S hS (t.app i.unop))).trans
+          (toRelativeSpecPoints_comp_π B S hS f))).symm
+    isLimit := isLimitToRelativeSpecPointsCone f hf t ht
+    stageAlgebraicSpace i := (h i.unop).1
+    stageFinite i := (h i.unop).2.1
+    stageFinitePresentation i := (h i.unop).2.2 }
+
+/-- An integral morphism `f : X ⟶ Y` of algebraic spaces over `S`, with `Y` quasi-compact and
+quasi-separated, presents `X` as a directed limit `X = lim X_i` of algebraic spaces `X_i` finite and
+of finite presentation over `Y`. -/
 @[stacks 09YA]
 def integralFiniteSystemOfIsIntegralHom (f : X ⟶ Y) (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (hf : IsIntegralHom B S hS f)
     (hYqc : IsQuasiCompactSpace B S hS Y)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y) :
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y) :
     IntegralFiniteSystem B S hS f :=
   Classical.choice <| by
     obtain ⟨I, _, _, _, D, t, ht, hD⟩ :=
       exists_isColimit_pushforwardAlgebra_of_isIntegralHom B S hS f hX hY hf hYqc hYqs
-    let Ya : AlgebraicSpaces B S hS := ⟨Y, hY⟩
-    let fa : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ Ya := ObjectProperty.homMk f
-    have : IsFiltered I := isFiltered_of_directed_le_nonempty I
-    have : IsConnected I := IsFiltered.isConnected I
-    have := isIso_toRelativeSpecPoints B S hS (f := fa) (isAffineHom_of_isIntegralHom f hf)
-    have hspec : ∀ i : I,
-        IsAlgebraicSpace B S hS (relativeSpecPoints B S hS (X := Ya) (D.obj i)) ∧
-        IsFinite B S hS (relativeSpecPointsπ B S hS (X := Ya) (D.obj i)) ∧
-        IsFinitePresentation B S hS (relativeSpecPointsπ B S hS (X := Ya) (D.obj i)) := fun i =>
-      isAlgebraicSpace_isFinite_isFinitePresentation_relativeSpecPointsπ B S hS (X := Ya) (D.obj i)
-        (hD i).1 (hD i).2.1 (hD i).2.2
-    let c : Cone (D.op ⋙ relativeSpecPointsFunctor B S hS Ya) :=
-      toRelativeSpecPointsCone B S hS fa t
-    have hc : IsLimit ((relativeSpecPointsFunctor B S hS Ya).mapCone (Cocone.mk _ t).op) :=
-      isLimitMapConeRelativeSpecPointsFunctor B S hS ht
-    have hlim : IsLimit c := hc.ofIsoLimit
-      (Cone.ext (asIso (toRelativeSpecPoints B S hS fa)).symm fun j => by
-        change relativeSpecPointsMap B S hS (t.app j.unop) =
-          inv (toRelativeSpecPoints B S hS fa) ≫ toRelativeSpecPoints B S hS fa ≫
-            relativeSpecPointsMap B S hS (t.app j.unop)
-        rw [IsIso.inv_hom_id_assoc])
-    have hcomp : ∀ i : Iᵒᵖ,
-        f = c.π.app i ≫ (relativeSpecPointsπNatTrans B S hS (Y := Ya) D).app i := by
-      intro i
-      change f = (toRelativeSpecPoints B S hS fa ≫ relativeSpecPointsMap B S hS (t.app i.unop)) ≫
-        relativeSpecPointsπ B S hS (X := Ya) (D.obj i.unop)
-      rw [Category.assoc, relativeSpecPointsMap_comp_π, toRelativeSpecPoints_comp_π]
-      rfl
-    exact ⟨{
-      indexType := I
-      diagram := D.op ⋙ relativeSpecPointsFunctor B S hS Ya
-      structureMap := relativeSpecPointsπNatTrans B S hS (Y := Ya) D
-      limitCone := c.π
-      compatible := hcomp
-      isLimit := hlim
-      stageAlgebraicSpace := fun i => (hspec i.unop).1
-      stageFinite := fun i => (hspec i.unop).2.1
-      stageFinitePresentation := fun i => (hspec i.unop).2.2 }⟩
+    let fa : (⟨X, hX⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y, hY⟩ := ObjectProperty.homMk f
+    exact ⟨.ofIsColimit fa (isAffineHom_of_isIntegralHom f hf) t ht hD⟩
 
 end AlgebraicGeometry.Space
 

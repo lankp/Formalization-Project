@@ -66,6 +66,16 @@ def mapDerivedCategoryModelIso {C D : Type*} [Category C] [Abelian C] [Category 
       F.mapDerivedCategory.obj K :=
   (F.mapDerivedCategoryFactors.app A).symm ≪≫ F.mapDerivedCategory.mapIso eA
 
+/-- The isomorphism $Q(F(A)) \cong F(K)$ is the canonical isomorphism $Q(F(A)) \cong F(Q(A))$
+followed by the image under $F$ of $Q(A) \cong K$. -/
+theorem mapDerivedCategoryModelIso_hom {C D : Type*} [Category C] [Abelian C] [Category D]
+    [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
+    (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+    {K : DerivedCategory C} {A : CochainComplex C ℤ} (eA : DerivedCategory.Q.obj A ≅ K) :
+    (F.mapDerivedCategoryModelIso eA).hom =
+      F.mapDerivedCategoryFactors.inv.app A ≫ F.mapDerivedCategory.map eA.hom :=
+  rfl
+
 variable {C₁ C₂ C₃ : Type*} [Category C₁] [Abelian C₁] [Category C₂] [Abelian C₂] [Category C₃]
   [Abelian C₃] [HasDerivedCategory C₁] [HasDerivedCategory C₂] [HasDerivedCategory C₃]
   (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)

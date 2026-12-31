@@ -2,66 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SupportGeometricStalkCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorIsomorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportChartZariski
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The support of a quasi-coherent module is nonvanishing of the stalk at a geometric point
+# The support of a quasi-coherent module and its geometric stalks
 
-Let `X` be an algebraic space over a scheme `S` and let `F` be a quasi-coherent `𝒪_X`-module.
-The support of `F` in the sense of Stacks 04KA is defined by nonvanishing of the stalk at
-*some* geometric point over the given point of `X`.  For a quasi-coherent module the choice of
-geometric point is immaterial: a point of `X` lies in the support exactly when the stalk of `F`
-at *any* one geometric point over it is nonzero.  This is the first equivalence of Stacks 07TZ
-part (2).
-
-The passage from "some" to "any" is the comparison
-
-`(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}`
-
-of Stacks 05VP along an étale neighbourhood `φ : (U, ū) → (X, x̄)` with `U` a scheme.  Through
-that comparison nonvanishing of `F_{x̄}` is nonvanishing of the Zariski stalk of the chart
-restriction of `F` at the point `u` under `x̄`, because the base change is along a faithfully
-flat ring map; and nonvanishing of that Zariski stalk is membership of `u` in the support of
-the chart restriction, which by Stacks 07TY is the inverse image of the support of `F`.  Since
-`|φ|` carries `u` to the image of `x̄`, the resulting criterion no longer mentions the
-neighbourhood, so it holds for every geometric point over the point.
-
-The same comparison supplies the comparison hypothesis of
-`AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf`, the support equality
-for an arbitrary `𝒪_X`-module satisfying the comparison; for a quasi-coherent module, the
-setting of Stacks 07TY, this gives the support equality of Stacks 07TY with no further
-hypothesis.
-
-## Main results
-
-* `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent`
-  is **Stacks 07TY** for a quasi-coherent module: the support of the restriction of `F` to an
-  étale scheme chart is the inverse image of the support of `F`.
-* `AlgebraicGeometry.Space.nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart`
-  identifies nonvanishing of the stalk of a quasi-coherent module at a geometric point with
-  membership of the chart point of any small étale neighbourhood in the support of the chart
-  restriction.
-* `AlgebraicGeometry.Space.mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver`
-  is the **first equivalence of Stacks 07TZ part (2)**: for a quasi-coherent module and a
-  geometric point lying over a point of `X`, that point lies in the support exactly when the
-  stalk at that geometric point is nonzero.
-
-## Implementation notes
-
-Stacks 05VP is available at module universe `m = u`, so the results below are stated for
-`AlgebraicGeometry.Space.Modules.{u, u}`.
-
-The second equivalence of Stacks 07TZ part (2), nonvanishing of the stalk against nonvanishing
-of its fibre over the residue field of `𝒪_{X, x̄}`, is Nakayama's lemma and needs the stalk to
-be a finite `𝒪_{X, x̄}`-module.  That finiteness is
-`AlgebraicGeometry.Space.module_finite_geometricModuleStalk` and the equivalence is
-`AlgebraicGeometry.Space.nontrivial_geometricModuleStalk_iff_nontrivial_residueFibre`; neither
-is proved in this file, because both live in modules that import this one.
+Let `F` be a quasi-coherent module on an algebraic space `X`. The support of the restriction of `F`
+to an étale chart is the preimage of the support of `F`. A point of `X` lies in the support of `F`
+if and only if the stalk of `F` at a given geometric point above it is not zero.
 
 ## References
 
@@ -81,38 +35,10 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Stacks 07TY for a quasi-coherent module -/
+/-! ### The support and the stalk at a geometric point -/
 
-/-- **Stacks 07TY.** Let `X` be an algebraic space over `S`, let `F` be a quasi-coherent
-`𝒪_X`-module and let `φ : U ⟶ X` be an étale morphism from a scheme, that is, an object of the
-small étale site of `X`.  Then the support of `φ^* F` as a module on the *scheme* `U` is the
-inverse image under `|φ|` of the support of `F`:
-`Supp(φ^* F) = |φ|^{-1}(Supp(F))`.
-
-The proof is `AlgebraicGeometry.Space.supp_restrictToChart_eq_preimage_supportOfSheaf` with its
-comparison `(φ^* F)_u ⊗_{𝒪_{U, u}} 𝒪_{X, x̄} ≅ F_{x̄}` supplied by Stacks 05VP,
-`AlgebraicGeometry.Space.isIso_chartStalkTensorComparison`, which holds because `F` is
-quasi-coherent. -/
-@[stacks 07TY "the support of a quasi-coherent module pulled back along an étale chart"]
-theorem supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
-    SheafOfModules.supp (restrictToChart B S hS X.2 F U) =
-      (fun u => pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
-          U.obj.hom
-          ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm u)) ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) :=
-  supp_restrictToChart_eq_preimage_supportOfSheaf B S hS X U F
-    (fun _ V => ⟨let := isIso_chartStalkTensorComparison B S hS X.2 V F
-      asIso (chartStalkTensorComparison B S hS X.2 V F)⟩)
-
-/-! ### The stalk at a geometric point against the support -/
-
-/-- **The stalk of a quasi-coherent module at a geometric point is nonzero exactly when the
-chart point of a small étale neighbourhood lies in the support of the chart restriction.**
-
-This transports `AlgebraicGeometry.Space.nontrivial_chartStalkTensorEtaleLocalRing_iff_mem_supp`
-along the comparison isomorphism of Stacks 05VP. -/
+/-- Let `U` be an étale neighbourhood of the geometric point `x̄` with point `u`. The stalk `F_{x̄}`
+of a quasi-coherent module `F` is not zero if and only if `u` lies in the support of `F|_U`. -/
 theorem nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart
     (X : AlgebraicSpaces B S hS) {x : GeometricPoint B S hS X.1}
     (V : SmallEtaleNeighborhood x) (F : Modules.{u, u} B S hS X.1 X.2)
@@ -126,18 +52,52 @@ theorem nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart
   exact (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
     (chartStalkTensorComparison B S hS X.2 V F))).nontrivial_congr.symm
 
-/-- **Stacks 07TZ, part (2), first equivalence.** Let `F` be a quasi-coherent `𝒪_X`-module on an
-algebraic space `X` and let `x̄` be a geometric point lying over a point `x` of `X`.  Then
+/-! ### The support on an étale chart -/
 
-`x ∈ Supp(F) ↔ F_{x̄} ≠ 0`.
+/-- Let `F` be a quasi-coherent `𝒪_X`-module and `φ : U ⟶ X` an étale chart. The support of `φ^*F`
+on the scheme `U` is the preimage of the support of `F`. -/
+@[stacks 07TY "the support of a quasi-coherent module pulled back along an étale chart"]
+theorem supp_restrictToChart_eq_preimage_supportOfSheaf_of_isQuasicoherent
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
+    SheafOfModules.supp (restrictToChart B S hS X.2 F U) =
+      (fun u ↦ pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+          U.obj.hom
+          ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm u)) ⁻¹'
+        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+  have key (y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) :
+      Nontrivial (geometricModuleStalk B S hS X (geometricPointMap U.obj.hom y) F) ↔
+        pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U) y.image ∈
+          SheafOfModules.supp (restrictToChart B S hS X.2 F U) :=
+    nontrivial_geometricModuleStalk_iff_mem_supp_restrictToChart B S hS X
+      (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) F
+  ext u
+  have hyu : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)
+      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm u) = u :=
+    (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).apply_symm_apply u
+  constructor
+  · intro hu
+    obtain ⟨ybar, hybar⟩ := exists_geometricRepresentative B S hS
+      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
+      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm u)
+    refine (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F _).mpr
+      ⟨geometricPointMap U.obj.hom ybar, ?_, (key ybar).mpr ?_⟩
+    · exact (geometricPointMap_image U.obj.hom ybar).trans (congrArg _ hybar)
+    · rwa [hybar, hyu]
+  · intro hu
+    obtain ⟨xbar, hlies, hnt⟩ :=
+      (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F _).mp hu
+    obtain ⟨ybar, hyb, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS
+      (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X.1).obj U)) X.2
+      U.obj.hom (isEtale_chartToSpace B S hS X U) xbar _ hlies.symm
+    have hxy : geometricPointMap U.obj.hom ybar = xbar := Subtype.ext hval
+    have hmem := (key ybar).mp (hxy ▸ hnt)
+    rwa [hyb, hyu] at hmem
 
-The support of Stacks 04KA is defined by nonvanishing of the stalk at some geometric point over
-`x`; the content here is that for a quasi-coherent module every geometric point over `x`
-detects the support, so the equivalence holds at the given `x̄`.
+/-! ### A geometric point above a given point -/
 
-Pick a small étale neighbourhood of `x̄`.  Nonvanishing of `F_{x̄}` is membership of the chart
-point in the support of the chart restriction, and that support is the inverse image of the
-support of `F` by Stacks 07TY; the chart point maps to the image of `x̄`, which is `x`. -/
+/-- Let `F` be a quasi-coherent `𝒪_X`-module and `x̄` a geometric point above the point `x` of `X`.
+The point `x` lies in the support of `F` if and only if `F_{x̄}` is not zero. -/
 @[stacks 07TZ "part (2), first equivalence: the support against the stalk at a geometric point"]
 theorem mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver
     (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)

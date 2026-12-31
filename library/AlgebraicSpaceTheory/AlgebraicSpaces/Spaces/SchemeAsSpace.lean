@@ -2,53 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SchemeAsSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Schemes as algebraic spaces, and algebraic spaces over varying bases (Stacks 04U8)
+# Schemes as algebraic spaces
 
-Let `S` be a scheme contained in a big fppf site `B`. A scheme `U` over `S` is an algebraic
-space over `S`, namely its presheaf of points; this is the inclusion by Yoneda, and it is
-functorial in `U`.
-
-Stacks 04U8 describes the morphisms of the category whose objects are pairs consisting of a
-scheme over `S` and an algebraic space over it — the comma category of the inclusion of
-algebraic spaces over Yoneda — as a map of base schemes together with a map over the source
-scheme into the base change. This file carries the inclusion of schemes and the reading of a
-comma object's structure map as a morphism of algebraic spaces, which is what that
-description is phrased with; the hom-set equation itself is **not** proved here, see the
-implementation notes.
+A scheme `U` over a scheme `S` is an algebraic space over `S`, namely the presheaf which it
+represents on the big fppf site of `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.schemeSpace`: a scheme over `S`, regarded as an algebraic space over
-  `S`.
-* `AlgebraicGeometry.schemeSpaceMap`: the morphism of algebraic spaces induced by a morphism
-  of schemes over `S`.
-* `AlgebraicGeometry.schemeSpaceFunctor`: the two together, as the Yoneda embedding of the
-  schemes over `S` corestricted to the algebraic spaces over `S`.
-
-## Implementation notes
-
-All algebraic spaces are presheaves on the one fixed big fppf site of `S`, so the inclusion
-of a scheme is `CategoryTheory.yoneda` and algebraicity of the result is Stacks 025Z. A
-morphism of algebraic spaces is a morphism of presheaves
-(`CategoryTheory.ObjectProperty.homMk` into the full subcategory), so both the induced map
-and the structure map of a comma object are produced by that constructor, and
-`commaHomAsSpaceMap` is the identity on the underlying map of presheaves.
-
-The hom-set equation of Stacks 04U8 is not in this file: it is stated with the fibre product
-in the category of algebraic spaces over `S` and with the fact that that square is a
-pullback, which is Stacks 02X2, a result this library does not yet have.
-
-`schemeSpace` and `schemeSpaceMap` take the site, the base scheme and the containment
-implicitly, since the scheme over `S` determines all three; `schemeSpaceFunctor` has nothing
-to infer them from and so takes them explicitly.
+* `AlgebraicGeometry.schemeSpace`: the algebraic space of a scheme over `S`.
+* `AlgebraicGeometry.schemeSpaceMap`: the morphism of algebraic spaces of a morphism of schemes
+  over `S`.
+* `AlgebraicGeometry.schemeSpaceFunctor`: the functor from schemes over `S` to algebraic spaces
+  over `S`.
 
 ## References
 
@@ -66,16 +39,16 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- A scheme over `S`, regarded as an algebraic space over `S`: its presheaf of points. -/
+/-- The algebraic space over `S` of a scheme over `S`: the presheaf which it represents. -/
 def schemeSpace (U : BigFppfOver B S hS) : AlgebraicSpaces B S hS :=
   ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
 
-/-- The morphism of algebraic spaces over `S` induced by a morphism of schemes over `S`. -/
+/-- The morphism of algebraic spaces over `S` of a morphism of schemes over `S`. -/
 def schemeSpaceMap {U V : BigFppfOver B S hS} (g : U ⟶ V) :
     schemeSpace U ⟶ schemeSpace V :=
   ObjectProperty.homMk (yoneda.map g)
 
-/-- The morphism underlying `schemeSpaceMap` is the Yoneda image of the morphism. -/
+/-- The morphism of presheaves of `schemeSpaceMap g` is the one which `g` represents. -/
 theorem schemeSpaceMap_hom {U V : BigFppfOver B S hS} (g : U ⟶ V) :
     (schemeSpaceMap g).hom = yoneda.map g := rfl
 
@@ -83,31 +56,19 @@ section Functor
 
 variable (B) (S) (hS)
 
-/-- Reading a scheme over `S` as an algebraic space over `S` is functorial: the Yoneda
-embedding of the schemes over `S` of a big fppf site, corestricted to the algebraic spaces
-over `S`.
-
-This and `AlgebraicGeometry.schemeSpace` are the vocabulary of Stacks 04U8 rather than part
-of its content, which is the hom-set equation `AlgebraicGeometry.spaceHomEquivPullbackHom`,
-so neither carries that tag; see the implementation notes. -/
+/-- The functor from the schemes over `S` of a big fppf site to the algebraic spaces over `S`. -/
 def schemeSpaceFunctor : BigFppfOver B S hS ⥤ AlgebraicSpaces B S hS where
   obj U := schemeSpace U
   map g := schemeSpaceMap g
-  map_id := by
-    intro T
-    apply ObjectProperty.hom_ext
-    rfl
-  map_comp := by
-    intro T U V g k
-    apply ObjectProperty.hom_ext
-    rfl
+  map_id _ := ObjectProperty.hom_ext _ (yoneda.map_id _)
+  map_comp _ _ := ObjectProperty.hom_ext _ (yoneda.map_comp _ _)
 
-/-- On objects, the corestricted Yoneda embedding is the representable presheaf. -/
+/-- On objects, `schemeSpaceFunctor` is the Yoneda embedding. -/
 @[simp]
 theorem schemeSpaceFunctor_obj_val (U : BigFppfOver B S hS) :
     ((schemeSpaceFunctor B S hS).obj U).1 = yoneda.obj U := rfl
 
-/-- On morphisms, the corestricted Yoneda embedding is the Yoneda image of the morphism. -/
+/-- On morphisms, `schemeSpaceFunctor` is the Yoneda embedding. -/
 @[simp]
 theorem schemeSpaceFunctor_map_hom {U V : BigFppfOver B S hS} (g : U ⟶ V) :
     ((schemeSpaceFunctor B S hS).map g).hom = yoneda.map g := rfl
@@ -115,5 +76,3 @@ theorem schemeSpaceFunctor_map_hom {U V : BigFppfOver B S hS} (g : U ⟶ V) :
 end Functor
 
 end AlgebraicGeometry
-
-end

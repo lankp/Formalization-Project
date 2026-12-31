@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedFunctorLongExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -12,62 +13,25 @@ public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 
 /-!
-# The long exact sequence of right derived functors
+# The long exact sequence of right derived functors for a sequence of functors
 
-Let `F ⟶ G ⟶ H` be a short complex of additive functors between abelian categories which is
-*short exact on injective objects*: for every injective `X`, the short complex
-`F.obj X ⟶ G.obj X ⟶ H.obj X` is short exact.  Then the right derived functors of `F`, `G` and
-`H` fit into a long exact sequence
-
-`0 ⟶ R⁰F ⟶ R⁰G ⟶ R⁰H ⟶ R¹F ⟶ R¹G ⟶ R¹H ⟶ R²F ⟶ ⋯`
-
-whose connecting morphisms are natural transformations `RⁿH ⟶ Rⁿ⁺¹F`.
-
-The hypothesis is stated on injective objects only, rather than asking `G ⟶ H` to be an
-epimorphism of functors; this is the form in which the hypothesis occurs in practice (sheaf
-restriction maps are surjective only on injective sheaves).
+Let `F ⟶ G ⟶ H` be natural transformations of additive functors such that
+`0 ⟶ F(X) ⟶ G(X) ⟶ H(X) ⟶ 0` is exact for the injective objects `X`. Then the right derived functors
+have a long exact sequence `0 ⟶ R⁰F ⟶ R⁰G ⟶ R⁰H ⟶ R¹F ⟶ ⋯`.
 
 ## Main definitions
 
-* `CategoryTheory.NatTrans.appShortComplex`: the short complex `F.obj X ⟶ G.obj X ⟶ H.obj X`.
-* `CategoryTheory.NatTrans.mapHomologicalComplexShortComplex`: the short complex of homological
-  complexes obtained by applying the two natural transformations degreewise.
-* `CategoryTheory.rightDerivedDelta`: the connecting natural transformation
-  `H.rightDerived n ⟶ F.rightDerived (n + 1)`.
+* `CategoryTheory.NatTrans.appShortComplex`: the short complex `F(X) ⟶ G(X) ⟶ H(X)`.
+* `CategoryTheory.NatTrans.mapHomologicalComplexShortComplex`: the short complex
+  `F(K) ⟶ G(K) ⟶ H(K)` of complexes.
+* `CategoryTheory.rightDerivedDelta`: the connecting morphism `RⁿH ⟶ Rⁿ⁺¹F`.
 
 ## Main results
 
-* `CategoryTheory.NatTrans.shortExact_mapHomologicalComplexShortComplex`: a short complex of
-  functors which is short exact at every term of a homological complex `K` induces a short
-  exact sequence of homological complexes.
-* `CategoryTheory.mono_rightDerived_zero_app`: the sequence begins with `0 ⟶ R⁰F ⟶ R⁰G`.
-* `CategoryTheory.exact_rightDerived_composableArrows₅`: exactness of every six-term window.
-
-## Implementation notes
-
-`Functor.rightDerived` is computed from a chosen injective resolution, and the connecting
-morphism is the snake-lemma connecting morphism
-(`CategoryTheory.ShortComplex.ShortExact.δ`) of the short exact sequence of complexes obtained
-by applying the functors to that resolution.  Naturality of the connecting morphism comes from
-`HomologicalComplex.HomologySequence.δ_naturality` applied to the morphism of short exact
-sequences of complexes induced by a comparison map of injective resolutions.
-
-The long exact sequence and the distinguished triangle are two *packagings of the same
-hypothesis*, not two packagings of the same proof: they share only
-`NatTrans.shortExact_mapHomologicalComplexShortComplex`, the observation that applying the
-functors degreewise to a complex of injectives gives a short exact sequence of complexes.  From
-there the long exact sequence uses the snake lemma in `B` and Mathlib's
-`Functor.rightDerived` (pointwise injective resolutions of *objects*), while the triangle uses
-`DerivedCategory.triangleOfSES`.  Turning the triangle into one for *total* right derived
-functors on the unbounded derived category additionally requires a functorial K-injective
-resolution, which is not part of this file.
-
-`InjectiveResolution.isoRightDerivedObj` has target
-`(HomologicalComplex.homologyFunctor _ _ n).obj K`, whereas the homology sequence is stated
-using `K.homology n`.  The two are definitionally equal but not syntactically so, and the
-mismatch blocks `Category.assoc`; `InjectiveResolution.isoRightDerivedObj'` is the same
-isomorphism with the second spelling, and the primed naturality lemmas are restatements of the
-Mathlib ones in that spelling.
+* `CategoryTheory.NatTrans.shortExact_mapHomologicalComplexShortComplex`: the sequence
+  `0 ⟶ F(K) ⟶ G(K) ⟶ H(K) ⟶ 0` is exact if it is in each degree.
+* `CategoryTheory.mono_rightDerived_zero_app`,
+  `CategoryTheory.exact_rightDerived_composableArrows₅`: the long exact sequence.
 -/
 
 @[expose] public section
@@ -81,7 +45,7 @@ open Category Limits ComposableArrows
 variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   [Abelian A] [Abelian B] {F G H : A ⥤ B}
 
-/-- The short complex `F.obj X ⟶ G.obj X ⟶ H.obj X`. -/
+/-- The short complex `F(X) ⟶ G(X) ⟶ H(X)`. -/
 @[simps]
 def NatTrans.appShortComplex (i : F ⟶ G) (q : G ⟶ H) (hiq : i ≫ q = 0) (X : A) :
     ShortComplex B :=
@@ -92,7 +56,7 @@ section
 variable [HasInjectiveResolutions A] [F.Additive] [G.Additive] [H.Additive]
   (i : F ⟶ G) (q : G ⟶ H) (hiq : i ≫ q = 0) {ι : Type*} (c : ComplexShape ι)
 
-/-- The short complex of homological complexes obtained by applying `i` and `q` degreewise. -/
+/-- The short complex `F(K) ⟶ G(K) ⟶ H(K)` of complexes, for a complex `K`. -/
 @[reducible]
 def NatTrans.mapHomologicalComplexShortComplex (K : HomologicalComplex A c) :
     ShortComplex (HomologicalComplex B c) :=
@@ -102,7 +66,8 @@ def NatTrans.mapHomologicalComplexShortComplex (K : HomologicalComplex A c) :
       ext n
       simp)
 
-/-- Functoriality of `NatTrans.mapHomologicalComplexShortComplex` in the complex. -/
+/-- The morphism of the short complexes `mapHomologicalComplexShortComplex` given by a morphism of
+complexes. -/
 @[simps]
 def NatTrans.mapHomologicalComplexShortComplexMap {K L : HomologicalComplex A c} (phi : K ⟶ L) :
     NatTrans.mapHomologicalComplexShortComplex i q hiq c K ⟶
@@ -114,8 +79,8 @@ def NatTrans.mapHomologicalComplexShortComplexMap {K L : HomologicalComplex A c}
   comm₂₃ := (NatTrans.mapHomologicalComplex q c).naturality phi
 
 omit [HasInjectiveResolutions A] in
-/-- If `0 → F(K^n) → G(K^n) → H(K^n) → 0` is short exact for every `n`, then the short
-complex `NatTrans.mapHomologicalComplexShortComplex i q hiq c K` is short exact. -/
+/-- If `0 ⟶ F(Kⁿ) ⟶ G(Kⁿ) ⟶ H(Kⁿ) ⟶ 0` is exact for all `n`, then so is the sequence
+`0 ⟶ F(K) ⟶ G(K) ⟶ H(K) ⟶ 0` of complexes. -/
 lemma NatTrans.shortExact_mapHomologicalComplexShortComplex (K : HomologicalComplex A c)
     (h : ∀ n, (NatTrans.appShortComplex i q hiq (K.X n)).ShortExact) :
     (NatTrans.mapHomologicalComplexShortComplex i q hiq c K).ShortExact :=
@@ -125,21 +90,21 @@ end
 
 section Derived
 
-/-- The successor relation of the `ℕ`-indexed cochain complex shape, as a `Rel` proof. -/
+/-- In the complex shape of cochain complexes `n` is related to `n + 1`. -/
 lemma ComplexShape.up_rel_succ (n : ℕ) : (ComplexShape.up ℕ).Rel n (n + 1) := rfl
 
 variable [HasInjectiveResolutions A] [F.Additive] [G.Additive] [H.Additive]
 
-/-- `InjectiveResolution.isoRightDerivedObj`, with its target spelled as the homology of a
-complex rather than as a value of the homology functor.  The two are definitionally equal,
-but only the former lets `Category.assoc` fire. -/
+/-- The isomorphism of `RⁿE(X)` with the cohomology of `E(I)` in degree `n`, for an injective
+resolution `I` of `X`. It is `InjectiveResolution.isoRightDerivedObj`, with the cohomology not
+written as a value of the homology functor. -/
 noncomputable def InjectiveResolution.isoRightDerivedObj' {X : A} (P : InjectiveResolution X)
     (E : A ⥤ B) [E.Additive] (n : ℕ) :
     (E.rightDerived n).obj X ≅
       ((E.mapHomologicalComplex (ComplexShape.up ℕ)).obj P.cocomplex).homology n :=
   P.isoRightDerivedObj E n
 
-/-- Naturality in the *functor* variable of `InjectiveResolution.isoRightDerivedObj'`. -/
+/-- The isomorphism `InjectiveResolution.isoRightDerivedObj'` is natural in the functor. -/
 lemma homologyMap_comp_isoRightDerivedObj'_inv (a : F ⟶ G) {X : A}
     (P : InjectiveResolution X) (n : ℕ) :
     HomologicalComplex.homologyMap
@@ -159,15 +124,14 @@ variable (i : F ⟶ G) (q : G ⟶ H) (hiq : i ≫ q = 0)
 include hinj
 
 omit [HasInjectiveResolutions A] in
-/-- The short exact sequence of complexes obtained from an injective resolution. -/
+/-- For an injective resolution `I` the sequence `0 ⟶ F(I) ⟶ G(I) ⟶ H(I) ⟶ 0` is exact. -/
 lemma InjectiveResolution.shortExact_map {X : A} (P : InjectiveResolution X) :
     (NatTrans.mapHomologicalComplexShortComplex i q hiq (ComplexShape.up ℕ)
       P.cocomplex).ShortExact :=
   NatTrans.shortExact_mapHomologicalComplexShortComplex i q hiq _ _
-    fun n => hinj _ (P.injective n)
+    fun n ↦ hinj _ (P.injective n)
 
-/-- The connecting morphism of the long exact sequence of right derived functors,
-computed from an injective resolution. -/
+/-- The connecting morphism `RⁿH(X) ⟶ Rⁿ⁺¹F(X)` given by an injective resolution of `X`. -/
 noncomputable def InjectiveResolution.rightDerivedDelta {X : A} (P : InjectiveResolution X)
     (n : ℕ) : (H.rightDerived n).obj X ⟶ (F.rightDerived (n + 1)).obj X :=
   (P.isoRightDerivedObj' H n).hom ≫
@@ -175,8 +139,8 @@ noncomputable def InjectiveResolution.rightDerivedDelta {X : A} (P : InjectiveRe
       (P.isoRightDerivedObj' F (n + 1)).inv
 
 omit [HasInjectiveResolutions A] in
-/-- Naturality of the snake-lemma connecting map for the resolved sequences, stated
-with `homologyMap`. -/
+/-- The connecting morphisms of the sequences `0 ⟶ F(I) ⟶ G(I) ⟶ H(I) ⟶ 0` are natural in the
+injective resolution `I`. -/
 @[reassoc]
 lemma InjectiveResolution.delta_naturality {X Y : A}
     (P : InjectiveResolution X) (Q : InjectiveResolution Y)
@@ -193,7 +157,7 @@ lemma InjectiveResolution.delta_naturality {X Y : A}
     (InjectiveResolution.shortExact_map i q hiq hinj P)
     (InjectiveResolution.shortExact_map i q hiq hinj Q) n (n + 1) (ComplexShape.up_rel_succ n)
 
-/-- The connecting morphism is natural. -/
+/-- The connecting morphism `RⁿH(X) ⟶ Rⁿ⁺¹F(X)` is natural in `X`. -/
 lemma InjectiveResolution.rightDerivedDelta_naturality {X Y : A} (f : X ⟶ Y)
     (P : InjectiveResolution X) (Q : InjectiveResolution Y)
     (phi : P.cocomplex ⟶ Q.cocomplex) (comm : P.ι.f 0 ≫ phi.f 0 = f ≫ Q.ι.f 0) (n : ℕ) :
@@ -206,17 +170,14 @@ lemma InjectiveResolution.rightDerivedDelta_naturality {X Y : A} (f : X ⟶ Y)
     (_ ≫= ((InjectiveResolution.delta_naturality_assoc i q hiq hinj P Q phi n _).symm.trans
       (_ ≫= (InjectiveResolution.isoRightDerivedObj_inv_naturality f P Q phi comm F (n + 1)).symm)))
 
-/-- The connecting morphism of the long exact sequence of right derived functors,
-as a natural transformation. -/
+/-- The connecting morphism `RⁿH ⟶ Rⁿ⁺¹F`, as a natural transformation. -/
 noncomputable def rightDerivedDelta (n : ℕ) : H.rightDerived n ⟶ F.rightDerived (n + 1) where
   app X := InjectiveResolution.rightDerivedDelta i q hiq hinj (injectiveResolution X) n
   naturality _ _ f :=
     InjectiveResolution.rightDerivedDelta_naturality i q hiq hinj f _ _
       (InjectiveResolution.desc f _ _) (InjectiveResolution.desc_commutes_zero f _ _) n
 
-/-- Exactness of the six-term window
-`Rⁿ F X ⟶ Rⁿ G X ⟶ Rⁿ H X ⟶ Rⁿ⁺¹ F X ⟶ Rⁿ⁺¹ G X ⟶ Rⁿ⁺¹ H X`
-of the long exact sequence of right derived functors. -/
+/-- The sequence `RⁿF(X) ⟶ RⁿG(X) ⟶ RⁿH(X) ⟶ Rⁿ⁺¹F(X) ⟶ Rⁿ⁺¹G(X) ⟶ Rⁿ⁺¹H(X)` is exact. -/
 lemma exact_rightDerived_composableArrows₅ {X : A} (P : InjectiveResolution X) (n : ℕ) :
     (ComposableArrows.mk₅
       ((NatTrans.rightDerived i n).app X) ((NatTrans.rightDerived q n).app X)
@@ -237,7 +198,7 @@ lemma exact_rightDerived_composableArrows₅ {X : A} (P : InjectiveResolution X)
       (InjectiveResolution.shortExact_map i q hiq hinj P) n (n + 1)
       (ComplexShape.up_rel_succ n))
 
-/-- The long exact sequence of right derived functors starts with `0 ⟶ R⁰F ⟶ R⁰G`. -/
+/-- The morphism `R⁰F(X) ⟶ R⁰G(X)` is a monomorphism. -/
 lemma mono_rightDerived_zero_app (X : A) : Mono ((NatTrans.rightDerived i 0).app X) := by
   let P := injectiveResolution X
   let S := NatTrans.mapHomologicalComplexShortComplex i q hiq (ComplexShape.up ℕ) P.cocomplex

@@ -2,42 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/EventualMonomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, documentation, imports and
+proofs revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.EventualIsomorphism
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Limits.LimitTail
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Separated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.LimitsOfSchemes.RelativeApproximation.ClosedImmersionDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.ClosedImmersion
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Immersion
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.SmallDominantIndex
 
 /-!
 # Monomorphisms into a directed limit of algebraic spaces
 
-Let `X = lim Xᵢ` be a directed inverse limit of quasi-separated algebraic spaces over a base
-algebraic space, with affine transition morphisms.  A monomorphism `Y ⟶ X` whose source is
-quasi-compact and locally of finite type over the base is already a monomorphism into `Xᵢ` for
-all sufficiently large `i`.
+Let `X = lim Xᵢ` be a directed limit of quasi-separated algebraic spaces over a base algebraic
+space, with affine transition morphisms. Let `Y ⟶ X` be a monomorphism with `Y` quasi-compact and
+locally of finite type over the base. Then `Y ⟶ Xᵢ` is a monomorphism for all sufficiently large
+`i`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.eventually_mono_comp_limitπ`: the eventual monomorphism at the
-  stages of the inverse system, which is **Stacks 0828, part (4)**.
-
-## Implementation notes
-
-The proof follows the Stacks project.  The fibre products `Zᵢ = Y ×_{Xᵢ} Y` form an inverse
-system whose transition morphisms are base changes of the relative diagonals of the affine,
-hence separated, transition morphisms `Xⱼ ⟶ Xᵢ`, so they are closed immersions.  Because
-`Y ⟶ X` is a monomorphism, the diagonals `Y ⟶ Zᵢ` form a limiting cone.  Over the tail of the
-index preorder above a stage `i₀`, the system `Zᵢ` is a system of quasi-compact algebraic spaces
-over `Z_{i₀}` whose source `Y` is locally of finite presentation over `Z_{i₀}` (the relative
-diagonal of a morphism locally of finite type), so the eventual isomorphism of Stacks 0828,
-part (3), applies to it: the diagonal `Y ⟶ Y ×_{Xᵢ} Y` is an isomorphism for `i` large, which
-says that `Y ⟶ Xᵢ` is a monomorphism.
+* `AlgebraicGeometry.Space.eventually_mono_comp_limitπ`: let `X = lim Xᵢ` be a directed limit of
+  algebraic spaces over an algebraic space `Bspace`, with affine transition morphisms and
+  quasi-separated stages, and let `f : Y ⟶ X` be a monomorphism whose source is quasi-compact and
+  locally of finite type over `Bspace`. Then `Y ⟶ Xᵢ` is a monomorphism for all sufficiently large
+  `i`.
 
 ## References
 
@@ -56,9 +54,8 @@ namespace CategoryTheory.Limits
 
 variable {C : Type*} [Category* C] [HasPullbacks C]
 
-/-- The comparison `Y ×_P Y' ⟶ Y ×_Q Y'` induced by a morphism `i : P ⟶ Q` is a base change of
-the relative diagonal of `i`.  This is `CategoryTheory.Limits.pullback_map_diagonal_isPullback`
-with the two composites `a ≫ i`, `b ≫ i` replaced by morphisms equal to them. -/
+/-- The comparison `Y ×_P Y' ⟶ Y ×_Q Y'` induced by a morphism `i : P ⟶ Q` is a base change of the
+relative diagonal of `i`. -/
 theorem isPullback_map_diagonal_of_comp_eq {Y Y' P Q : C} (a : Y ⟶ P) (b : Y' ⟶ P)
     (i : P ⟶ Q) (a' : Y ⟶ Q) (b' : Y' ⟶ Q) (ha : a ≫ i = a') (hb : b ≫ i = b') :
     IsPullback (pullback.fst a b ≫ a)
@@ -72,8 +69,8 @@ namespace Cone
 
 variable {J : Type*} [Category* J] {D : J ⥤ C} (c : Cone D) {Y : C} (f : Y ⟶ c.pt)
 
-/-- The inverse system of the kernel pairs `Y ×_{D j} Y` of the composites `Y ⟶ c.pt ⟶ D j`,
-with the transition morphisms induced by those of `D`. -/
+/-- The inverse system of the kernel pairs `Y ×_{D j} Y` of the composites `Y ⟶ c.pt ⟶ D j`, with
+the transition morphisms induced by those of `D`. -/
 noncomputable abbrev kernelPairDiagram : J ⥤ C where
   obj j := pullback (f ≫ c.π.app j) (f ≫ c.π.app j)
   map {j k} φ := pullback.map _ _ _ _ (𝟙 Y) (𝟙 Y) (D.map φ) (by simp) (by simp)
@@ -94,8 +91,8 @@ theorem kernelPairDiagram_map_snd {j k : J} (φ : j ⟶ k) :
     (c.kernelPairDiagram f).map φ ≫ pullback.snd _ _ = pullback.snd _ _ := by
   simp [kernelPairDiagram]
 
-/-- Each transition morphism of the system of kernel pairs is a base change of the relative
-diagonal of the corresponding transition morphism of `D`. -/
+/-- Each transition morphism of the system of kernel pairs is a base change of the relative diagonal
+of the corresponding transition morphism of `D`. -/
 theorem isPullback_kernelPairDiagram_map {j k : J} (φ : j ⟶ k) :
     IsPullback (pullback.fst _ _ ≫ f ≫ c.π.app j) ((c.kernelPairDiagram f).map φ)
       (pullback.diagonal (D.map φ))
@@ -108,36 +105,35 @@ theorem isPullback_kernelPairDiagram_map {j k : J} (φ : j ⟶ k) :
 noncomputable abbrev kernelPairDiagonalCone : Cone (c.kernelPairDiagram f) where
   pt := Y
   π :=
-    { app := fun j => pullback.diagonal (f ≫ c.π.app j)
-      naturality := fun j k φ => by apply pullback.hom_ext <;> simp [kernelPairDiagram] }
+    { app := fun j ↦ pullback.diagonal (f ≫ c.π.app j)
+      naturality := fun j k φ ↦ by apply pullback.hom_ext <;> simp [kernelPairDiagram] }
 
-/-- Over a cofiltered index category, the relative diagonals of a monomorphism into the cone
-point of a limiting cone form a limiting cone over the kernel pairs at the stages: the limit of
-the kernel pairs is the kernel pair `Y ×_{c.pt} Y`, which is `Y` as `f` is a monomorphism. -/
+/-- Over a cofiltered index category, the relative diagonals of a monomorphism into the cone point
+of a limiting cone form a limiting cone over the kernel pairs at the stages. -/
 noncomputable def isLimitKernelPairDiagonalCone [IsCofiltered J] (hc : IsLimit c) [Mono f] :
     IsLimit (c.kernelPairDiagonalCone f) := by
   have j₀ : J := Classical.choice IsCofiltered.nonempty
   have hfst : ∀ (σ : Cone (c.kernelPairDiagram f)) (j : J),
-      σ.π.app j ≫ pullback.fst _ _ = σ.π.app j₀ ≫ pullback.fst _ _ := fun σ j => by
+      σ.π.app j ≫ pullback.fst _ _ = σ.π.app j₀ ≫ pullback.fst _ _ := fun σ j ↦ by
     rw [← σ.w (IsCofiltered.minToLeft j j₀), ← σ.w (IsCofiltered.minToRight j j₀),
       Category.assoc, Category.assoc, kernelPairDiagram_map_fst, kernelPairDiagram_map_fst]
   have hsnd : ∀ (σ : Cone (c.kernelPairDiagram f)) (j : J),
-      σ.π.app j ≫ pullback.snd _ _ = σ.π.app j₀ ≫ pullback.snd _ _ := fun σ j => by
+      σ.π.app j ≫ pullback.snd _ _ = σ.π.app j₀ ≫ pullback.snd _ _ := fun σ j ↦ by
     rw [← σ.w (IsCofiltered.minToLeft j j₀), ← σ.w (IsCofiltered.minToRight j j₀),
       Category.assoc, Category.assoc, kernelPairDiagram_map_snd, kernelPairDiagram_map_snd]
   have hfstsnd : ∀ σ : Cone (c.kernelPairDiagram f),
-      σ.π.app j₀ ≫ pullback.fst _ _ = σ.π.app j₀ ≫ pullback.snd _ _ := fun σ => by
-    refine (cancel_mono f).1 (hc.hom_ext fun j => ?_)
+      σ.π.app j₀ ≫ pullback.fst _ _ = σ.π.app j₀ ≫ pullback.snd _ _ := fun σ ↦ by
+    refine (cancel_mono f).1 (hc.hom_ext fun j ↦ ?_)
     have h := σ.π.app j ≫= pullback.condition (f := f ≫ c.π.app j) (g := f ≫ c.π.app j)
     rw [reassoc_of% (hfst σ j), reassoc_of% (hsnd σ j)] at h
     simpa only [Category.assoc] using h
   exact
-    { lift := fun σ => σ.π.app j₀ ≫ pullback.fst _ _
-      fac := fun σ j => by
+    { lift := fun σ ↦ σ.π.app j₀ ≫ pullback.fst _ _
+      fac := fun σ j ↦ by
         apply pullback.hom_ext
         · simpa using (hfst σ j).symm
         · simpa [hfstsnd σ] using (hsnd σ j).symm
-      uniq := fun σ m hm => by
+      uniq := fun σ m hm ↦ by
         rw [← hm j₀]
         simp }
 
@@ -147,10 +143,25 @@ end CategoryTheory.Limits
 
 namespace AlgebraicGeometry.Space
 
-/-- **Stacks 0828, part (4).** Let `X = lim Xᵢ` be a directed limit of algebraic spaces over an
-algebraic space `Bspace`, with affine transition morphisms and quasi-separated stages, and let
-`f : Y ⟶ X` be a monomorphism whose source is quasi-compact and locally of finite type over
-`Bspace`.  Then `Y ⟶ Xᵢ` is a monomorphism for all sufficiently large `i`. -/
+/-- For an inverse system with affine transition morphisms, the transition morphisms of the system
+of kernel pairs `Y ×_{Xᵢ} Y` are closed immersions. -/
+theorem isClosedImmersion_kernelPairDiagram_map {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {J : Type*} [Category* J] {D : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hD : ∀ j, IsAlgebraicSpace B S hS (D.obj j)) (c : Cone D)
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ c.pt) {j k : J} (φ : j ⟶ k)
+    (hφ : IsAffineHom B S hS (D.map φ)) :
+    IsClosedImmersion B S hS ((c.kernelPairDiagram f).map φ) :=
+  have : MorphismProperty.IsStableUnderBaseChange (MorphismProperty.presheaf
+      (MorphismProperty.inverseImage
+        (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS))) := MorphismProperty.relative_isStableUnderBaseChange _
+  MorphismProperty.of_isPullback (c.isPullback_kernelPairDiagram_map f φ)
+    (isSeparated_of_isAffineHom B S hS (D.map φ) (hD j) (hD k) hφ)
+
+/-- [Stacks Project, Tag 0828], part (4). Let `X = lim Xᵢ` be a directed limit of algebraic spaces
+over an algebraic space `Bspace`, with affine transition morphisms and quasi-separated stages, and
+let `f : Y ⟶ X` be a monomorphism whose source is quasi-compact and locally of finite type over
+`Bspace`. Then `Y ⟶ Xᵢ` is a monomorphism for all sufficiently large `i`. -/
 @[stacks 0828 "part (4): monomorphism"]
 theorem eventually_mono_comp_limitπ
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (contains : B.Contains S)
@@ -167,76 +178,40 @@ theorem eventually_mono_comp_limitπ
     (f : Y ⟶ c.pt) [Mono f]
     (affine : ∀ ⦃i j : I⦄ (h : i ≤ j), IsAffineHom B S contains (D.map (homOfLE h).op))
     (quasiSeparated : ∀ i,
-      IsAbsolutelyQuasiSeparated B S contains B.contains_terminal (D.obj (op i)))
+      IsAbsolutelyQuasiSeparated B S contains (D.obj (op i)))
     (finiteType : IsLocallyOfFiniteType B S contains (f ≫ s)) :
     ∀ᶠ i in atTop, Mono (f ≫ c.π.app (op i)) := by
-  classical
   obtain ⟨i₀⟩ := ‹Nonempty I›
-  -- The system `Zₐ = Y ×_{Xₐ} Y` of kernel pairs and the cone of diagonals over it.
   let Z := c.kernelPairDiagram f
   let δ := c.kernelPairDiagonalCone f
-  have hδ : IsLimit δ := c.isLimitKernelPairDiagonalCone f isLimit
-  -- Its transition morphisms are closed immersions.
-  have hAffineOp : ∀ {a b : Iᵒᵖ} (φ : a ⟶ b), IsAffineHom B S contains (D.map φ) := by
-    intro a b φ
-    have h : b.unop ≤ a.unop := leOfHom φ.unop
-    rw [show φ = (homOfLE h).op from Subsingleton.elim _ _]
-    exact affine h
-  have _ : MorphismProperty.IsStableUnderBaseChange
-      (MorphismProperty.presheaf (MorphismProperty.inverseImage
-        (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S contains))) :=
-    MorphismProperty.relative_isStableUnderBaseChange _
-  have hZclosed : ∀ {a b : Iᵒᵖ} (φ : a ⟶ b), IsClosedImmersion B S contains (Z.map φ) :=
-    fun {a b} φ => MorphismProperty.of_isPullback (c.isPullback_kernelPairDiagram_map f φ)
-      (isSeparated_of_isAffineHom B S contains (D.map φ) (algebraicStage a.unop)
-        (algebraicStage b.unop) (hAffineOp φ))
-  have hZalg : ∀ a : Iᵒᵖ, IsAlgebraicSpace B S contains (Z.obj a) := fun a =>
+  let G := limitTailForget i₀
+  have hZclosed {a b : Iᵒᵖ} (φ : a ⟶ b) : IsClosedImmersion B S contains (Z.map φ) :=
+    isClosedImmersion_kernelPairDiagram_map (fun a ↦ algebraicStage a.unop) c f φ
+      (affine (leOfHom φ.unop))
+  have hZalg (a : Iᵒᵖ) : IsAlgebraicSpace B S contains (Z.obj a) :=
     isAlgebraicSpace_pullback B S contains _ _ algebraic algebraic (algebraicStage a.unop)
-  -- The tail of the index preorder above `i₀`, with its inclusion into `Iᵒᵖ`.
-  have : Nonempty (LimitTail I i₀) := ⟨⟨i₀, le_rfl⟩⟩
-  have : IsDirected (LimitTail I i₀) (· ≤ ·) := by
-    refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
-  let G : (LimitTail I i₀)ᵒᵖ ⥤ Iᵒᵖ :=
-    (limitTailOverEquiv i₀).functor ⋙ Over.forget (op i₀)
-  have : G.Initial := by dsimp only [G]; infer_instance
-  have hδt : IsLimit (δ.whisker G) := (Functor.Initial.isLimitWhiskerEquiv G δ).symm hδ
-  -- The tail system lies over `Z_{i₀}`.
-  let τ : (G ⋙ Z) ⟶ (Functor.const ((LimitTail I i₀)ᵒᵖ)).obj (Z.obj (op i₀)) :=
-    { app := fun j => Z.map (homOfLE j.unop.2).op
-      naturality := fun j k φ =>
-        ((Z.map_comp (G.map φ) ((homOfLE k.unop.2).op)).symm.trans
-            (congrArg (fun x : G.obj j ⟶ op i₀ => Z.map x) (Subsingleton.elim _ _))).trans
-          (Category.comp_id _).symm }
-  have hτ : (δ.whisker G).π ≫ τ =
-      (Functor.const ((LimitTail I i₀)ᵒᵖ)).map (δ.π.app (op i₀)) :=
-    NatTrans.ext (funext fun j => (δ.w (homOfLE j.unop.2).op).trans (Category.id_comp _).symm)
   have hgFT : IsLocallyOfFiniteType B S contains (f ≫ c.π.app (op i₀)) := by
     refine isLocallyOfFiniteType_of_comp B S contains algebraic (algebraicStage i₀)
       algebraicBase _ (t.app (op i₀)) ?_
-    have hi : c.π.app (op i₀) ≫ t.app (op i₀) = s := by
-      exact congrArg (fun η => η.app (op i₀)) commutes
-    simpa only [Category.assoc, hi] using finiteType
-  -- Part (3) at the tail system.
-  have hres := eventually_isIso_comp_limitπ B S contains (Z.obj (op i₀)) (hZalg (op i₀))
-    (G ⋙ Z) (fun j => hZalg (op j.1)) τ (δ.whisker G) hδt (δ.π.app (op i₀)) hτ Y algebraic
-    (𝟙 Y) (IsIso.id Y)
-    (fun j => isQuasiCompactSpace_pullback B S contains B.contains_terminal _ _ algebraic
+    rw [Category.assoc]
+    exact (congrArg (fun η ↦ f ≫ η.app (op i₀)) commutes) ▸ finiteType
+  have hdiag : IsLocallyOfFinitePresentation B S contains (𝟙 Y ≫ δ.π.app (op i₀)) := by
+    rw [Category.id_comp]
+    exact isLocallyOfFinitePresentation_pullbackDiagonal B S contains _ algebraic
+      (algebraicStage i₀) hgFT
+  obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 <| eventually_isIso_comp_limitπ B S contains
+    (Z.obj (op i₀)) (hZalg (op i₀)) (G ⋙ Z) (fun j ↦ hZalg (op j.1))
+      (limitTailToStage Z (le_refl i₀))
+    (δ.whisker G)
+    ((Functor.Initial.isLimitWhiskerEquiv G δ).symm (c.isLimitKernelPairDiagonalCone f isLimit))
+    (δ.π.app (op i₀)) (whisker_limitTailForget_π_comp i₀ Z δ) Y algebraic (𝟙 Y) (IsIso.id Y)
+    (fun j ↦ isQuasiCompactSpace_pullback B S contains _ _ algebraic
       (algebraicStage j.1) quasiCompact quasiCompact (quasiSeparated j.1))
-    (fun j => isLocallyOfFiniteType_of_isClosedImmersion B S contains _
+    (fun j ↦ isLocallyOfFiniteType_of_isClosedImmersion B S contains _
       (hZclosed (homOfLE j.2).op))
-    (fun x y h => hZclosed (G.map (homOfLE h).op))
-    (by
-      convert isLocallyOfFinitePresentation_pullbackDiagonal B S contains _ algebraic
-        (algebraicStage i₀) hgFT using 1
-      exact Category.id_comp _)
-  obtain ⟨j₀, hj₀⟩ := eventually_atTop.1 hres
-  refine eventually_atTop.2 ⟨j₀.1, fun i hi => ?_⟩
-  have hiso : IsIso (𝟙 Y ≫ pullback.diagonal (f ≫ c.π.app (op i))) := hj₀ ⟨i, j₀.2.trans hi⟩ hi
-  rw [Category.id_comp] at hiso
-  exact (pullback.isIso_diagonal_iff (f ≫ c.π.app (op i))).1 hiso
+    (fun x y h ↦ hZclosed (G.map (homOfLE h).op)) hdiag
+  exact eventually_atTop.2 ⟨j₀.1, fun i hi ↦ (pullback.isIso_diagonal_iff (f ≫ c.π.app (op i))).1
+    (Category.id_comp (pullback.diagonal (f ≫ c.π.app (op i))) ▸ hj₀ ⟨i, j₀.2.trans hi⟩ hi)⟩
 
 end AlgebraicGeometry.Space
 

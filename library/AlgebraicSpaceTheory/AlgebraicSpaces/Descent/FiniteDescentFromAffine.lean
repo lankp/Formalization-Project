@@ -2,42 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FiniteDescentFromAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EffectiveEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFinite
 public import SchemeTheory.Descent.FpqcAffine
-public import SchemeTheory.Descent.ProperFpqcLocalAtTarget
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Effective descent of integral and finite morphisms reduces to the affine case
-
-For the integral and for the finite morphisms of schemes, effective descent along the surjective
-étale morphisms of the big fppf site of `S`
-(`AlgebraicGeometry.Space.IsEffectiveDescentAlongSurjectiveEtale`) follows from effective
-descent for the affine morphisms, since both properties are contained in
-`AlgebraicGeometry.IsAffineHom` and both satisfy fppf descent.
+# fppf descent of integral and finite morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.isIntegralHom_descendsAlong_fppf` and
-  `AlgebraicGeometry.isFinite_descendsAlong_fppf`: integral and finite morphisms of schemes
-  satisfy fppf descent.
-* `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isIntegralHom_of_isAffineHom`
-  and `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isFinite_of_isAffineHom`:
-  effective descent along the surjective étale morphisms of the big fppf site of `S` for the
-  affine morphisms implies it for the integral, respectively the finite, morphisms.
+* `AlgebraicGeometry.isIntegralHom_descendsAlong_fppf`,
+  `AlgebraicGeometry.isFinite_descendsAlong_fppf`
 
 ## References
 
 * [Stacks Project, Tag 02L9](https://stacks.math.columbia.edu/tag/02L9)
 * [Stacks Project, Tag 02LA](https://stacks.math.columbia.edu/tag/02LA)
-* [Stacks Project, Tag 0245](https://stacks.math.columbia.edu/tag/0245)
-* [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
-* [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
 -/
 
 @[expose] public section
@@ -48,14 +33,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### fppf descent of integral and of finite morphisms -/
-
-/-- A property of morphisms of schemes which is Zariski-local at the target and descends along the
-surjective flat quasi-compact morphisms descends along the surjective flat morphisms locally of
-finite presentation. -/
-alias descendsAlong_fppf_of := Space.descendsAlong_fppf
-
-/-- Integral morphisms of schemes descend along the surjective flat quasi-compact morphisms. -/
+/-- Integral morphisms of schemes satisfy fpqc descent. -/
 private theorem isIntegralHom_descendsAlong_qc :
     MorphismProperty.DescendsAlong (@IsIntegralHom.{u} : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) := by
@@ -65,17 +43,16 @@ private theorem isIntegralHom_descendsAlong_qc :
   rw [IsIntegralHom.eq_universallyClosed_inf_isAffineHom]
   exact .inf
 
-/-- Integral morphisms of schemes satisfy fppf descent: if the base change of a morphism along a
-surjective flat morphism locally of finite presentation is integral, then so is the morphism. -/
-@[ega "IV 2.7.1" "(xvii), special case", sga "1 VIII 5.7" "special case"]
+/-- Integral morphisms of schemes satisfy fppf descent.  See also [EGA, IV 2.7.1],
+[SGA 1, VIII 5.7]. -/
 theorem isIntegralHom_descendsAlong_fppf :
     MorphismProperty.DescendsAlong (@IsIntegralHom.{u} : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation) :=
-  @descendsAlong_fppf_of _ isIntegralHom_descendsAlong_qc.{u}
-    Space.isZariskiLocalAtTarget_isIntegralHom.{u}
+  have := isIntegralHom_descendsAlong_qc.{u}
+  have := Space.isZariskiLocalAtTarget_isIntegralHom.{u}
+  descendsAlong_fppf_of_descendsAlong_fpqc _
 
-/-- Finite morphisms of schemes satisfy fppf descent: if the base change of a morphism along a
-surjective flat morphism locally of finite presentation is finite, then so is the morphism. -/
+/-- Finite morphisms of schemes satisfy fppf descent. -/
 theorem isFinite_descendsAlong_fppf :
     MorphismProperty.DescendsAlong (@IsFinite.{u} : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation) := by
@@ -84,45 +61,24 @@ theorem isFinite_descendsAlong_fppf :
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) := by
     rw [IsFinite.eq_inf]
     exact .inf
-  exact @descendsAlong_fppf_of _ hqc Space.isZariskiLocalAtTarget_isFinite.{u}
-
-/-! ### The two reductions to the affine case -/
+  have := Space.isZariskiLocalAtTarget_isFinite.{u}
+  exact descendsAlong_fppf_of_descendsAlong_fpqc _
 
 namespace Space
 
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- An integral morphism of schemes is affine. -/
+/-- Integral morphisms of schemes are affine. -/
 @[ega "II 6.1.2"]
 theorem isIntegralHom_le_isAffineHom :
     (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u}) ≤
       (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u}) :=
   fun _ _ _ _ ↦ inferInstance
 
-/-- A finite morphism of schemes is affine. -/
+/-- Finite morphisms of schemes are affine. -/
 theorem isFinite_le_isAffineHom :
     (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u}) ≤
       (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u}) :=
   fun _ _ _ _ ↦ inferInstance
 
-/-- If affine morphisms of schemes descend effectively along the surjective étale morphisms of the
-big fppf site of `S`, then so do integral morphisms. -/
-theorem isEffectiveDescentAlongSurjectiveEtale_isIntegralHom_of_isAffineHom
-    (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS
-      (@_root_.AlgebraicGeometry.IsAffineHom.{u} : MorphismProperty Scheme.{u})) :
-    IsEffectiveDescentAlongSurjectiveEtale B S hS
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u}) :=
-  have _hri : MorphismProperty.RespectsIso
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have : MorphismProperty.DescendsAlong
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation) :=
-    isIntegralHom_descendsAlong_fppf.{u}
-  isEffectiveDescentAlongSurjectiveEtale_of_le hdesc isIntegralHom_le_isAffineHom.{u}
-
 end Space
 
 end AlgebraicGeometry
-
-end

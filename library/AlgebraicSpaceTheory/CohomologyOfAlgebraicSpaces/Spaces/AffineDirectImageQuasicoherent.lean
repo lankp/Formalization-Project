@@ -1,80 +1,42 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/AffineDirectImageQuasicoherent.lean
+StacksFrontier/AlgebraicGeometry/Spaces/AffineDirectImageQuasicoherent.lean,
+AffineDirectImageQuasicoherentUnconditional.lean, AffinePushforwardQuasicoherentUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffinePushforwardQuasicoherent
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleMorphismBaseChange
+public import Mathlib.RingTheory.Etale.Finite
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartQuasicoherentGlueing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardTriangle
 
 /-!
-# Quasi-coherence of the direct image along an affine morphism of algebraic spaces
+# The direct image along an affine morphism is quasi-coherent
 
-Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over a scheme `S` of a big fppf site
-`B` and let `F` be a quasi-coherent `𝒪_X`-module. Stacks 07U8 asserts that `f_*F` is
-quasi-coherent, that it agrees with the total derived direct image, and that its formation
-commutes with arbitrary base change; the source proves all three by reducing to the affine
-morphism of schemes of Stacks 02KG.
+Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over `S` and `F` a quasi-coherent
+`𝒪_X`-module.  Then `f_*F` is quasi-coherent.
 
-This file carries out that reduction for the first assertion. Quasi-coherence of an
-`𝒪_Y`-module is quasi-coherence of its restrictions to the étale scheme charts of `Y`
-(Stacks 03LZ); the restriction of `f_*F` to a chart is the direct image of the restriction of
-`F` along the base change of `f` to that chart (Stacks 03LX); and that base change is again
-affine. What remains — quasi-coherence of the direct image along an affine morphism whose
-target is the algebraic space of a scheme of the site — is the hypothesis.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.SchemeTargetAffinePushforwardQuasicoherent` is the first assertion
-  of Stacks 07U8 restricted to a target represented by a scheme of the site.
+Quasi-coherence of a module on `Y` is that of its restrictions to the étale charts of `Y` ([Stacks,
+Tag 03LZ]), and the restriction of `f_*F` to a chart is the direct image along the base change of
+`f` ([Stacks, Tag 03LX]).  Over a scheme `f` is represented by an affine morphism of schemes
+([Stacks, Tag 03WG]).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_isAffineHom` is the first
-  assertion of **Stacks 07U8** for an arbitrary target, granted that restriction.
-
-## Implementation notes
-
-The comparison of `f_*F` with the total derived direct image and the base-change assertion of
-Stacks 07U8 are not treated, and the attribute carries a part string naming the one assertion
-that is.
-
-The hypothesis is genuinely missing from this development rather than merely unproved here. The
-identification of quasi-coherent modules on the
-small étale site of the algebraic space of a scheme with quasi-coherent modules on the scheme —
-the equivalence of Stacks 03LY cut down to the quasi-coherent objects — *is* available, as
-`AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence`, and it is compatible with
-the direct image by `AlgebraicGeometry.Space.representedModulePushforwardSquareIso`. For a
-represented source and target the hypothesis is therefore exactly equivalent to a statement
-about schemes, by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_representedSpaceMap_iff`: that
-the direct image on the small étale site of a scheme along an affine morphism preserves
-quasi-coherence. The Zariski form of that is proved, as
-`DCAG.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom`, which
-carries the `@[stacks 02KG]` attribute; what is missing is carrying it across the Zariski-étale
-comparison.  The two inputs for that are in the library as well — Stacks 070S (2) on the small étale
-site, `AlgebraicGeometry.SmallEtale.sectionsComparisonSheafifiesToIso`, and the base-change
-assertion of Stacks 02KG,
-`DCAG.AlgebraicGeometry.AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom` — so what
-is owed is the assembly of the natural comparison whose bijectivity they supply pointwise.
-
-The module universe is the universe `u` of the structure rings, which is the only one at which
-`AlgebraicGeometry.Space.modulePushforward` exists.
+* `modulePushforwardInvIsoModulePullback`: the direct image along the inverse of an isomorphism is
+  the inverse image along the isomorphism.
+* `isQuasicoherentOnSite_modulePushforward_of_isAffineHom`: `f_*F` is quasi-coherent.
 
 ## References
 
-* [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
-* [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
-* [Stacks Project, Tag 03LZ](https://stacks.math.columbia.edu/tag/03LZ)
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02KG, 03GA, 03LU, 03LX, 03LZ, 03WG, 07U8
 -/
 
 @[expose] public noncomputable section
@@ -87,31 +49,55 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The first assertion of Stacks 07U8 for a target represented by a scheme of the site**, as
-a proposition: for every affine morphism `f : X ⟶ V` of algebraic spaces whose target is the
-algebraic space of a scheme `V` of the big fppf site, and every quasi-coherent `𝒪_X`-module
-`F`, the direct image `f_*F` is quasi-coherent.
+/-! ### The direct image along the inverse of an isomorphism -/
 
-This is the case in which the source reduces to the affine morphism of schemes of
-Stacks 02KG. -/
-def SchemeTargetAffinePushforwardQuasicoherent : Prop :=
-  ∀ (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V),
-    IsAffineHom B S hS f.hom →
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
-        ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite
+/-- For an isomorphism `e : X ≅ Y` of algebraic spaces the functors `(e⁻¹)_*` and `e^*` from
+`𝒪_Y`-modules to `𝒪_X`-modules agree. -/
+def modulePushforwardInvIsoModulePullback {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) :
+    modulePushforward B S hS e.inv ≅ modulePullback B S hS e.hom :=
+  Adjunction.rightAdjointUniq (modulePullbackAdjunction B S hS e.inv)
+    ((modulePushforwardCoherence B S hS).modulePullbackEquivalence e.symm).toAdjunction
 
-/-- **Stacks 07U8, the quasi-coherence of the direct image.** Let `f : X ⟶ Y` be an affine
-morphism of algebraic spaces over `S` and let `F` be a quasi-coherent `𝒪_X`-module. Then the
-direct image `f_*F` is quasi-coherent.
+/-- The direct image along the inverse of an isomorphism preserves quasi-coherence. -/
+theorem isQuasicoherentOnSite_modulePushforward_of_isIso {X Y : AlgebraicSpaces B S hS}
+    (e : X ≅ Y) (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
+    ((modulePushforward B S hS e.inv).obj F).IsQuasicoherentOnSite :=
+  SheafOfModules.IsQuasicoherentOnSite.of_iso
+    ((modulePushforwardInvIsoModulePullback B S hS e).app F).symm
+    (isQuasicoherentOnSite_modulePullback_of_isEtale B S hS e.hom
+      (isEtale_of_isIso B S hS e.hom.hom) F hF)
 
-The hypothesis `h` is the same statement for a target represented by a scheme of the site.
-Everything else is the reduction of the source: quasi-coherence is chartwise by Stacks 03LZ,
-the restriction of `f_*F` to a chart is the direct image along the base change of `f` by
-Stacks 03LX, and a base change of an affine morphism is affine. -/
-@[stacks 07U8 "quasi-coherence of the direct image, reduced chartwise to the case of a target \
-represented by a scheme of the site, which is the hypothesis h"]
+/-! ### The direct image along an affine morphism -/
+
+/-- The direct image of a quasi-coherent module along an affine morphism to the algebraic space of a
+scheme is quasi-coherent. -/
+private theorem isQuasicoherentOnSite_modulePushforward_schemeSpace (V : BigFppfOver B S hS)
+    {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
+    ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite := by
+  obtain ⟨hrel, hprop⟩ := presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS
+    X.property (schemeSpace V).property hf
+  obtain ⟨T', g, fst, hsq⟩ := hrel (a := V) (𝟙 (schemeSpace V).obj)
+  have hgaff : _root_.AlgebraicGeometry.IsAffineHom
+      (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left) :=
+    hprop.2 (𝟙 (schemeSpace V).obj) fst g hsq
+  have hfst : IsIso fst := hsq.isIso_fst_of_isIso (IsIso.id _)
+  have hemb : IsIso (ObjectProperty.homMk fst : schemeSpace T' ⟶ X) :=
+    (ObjectProperty.isIso_hom_iff _).1 hfst
+  have hw : fst ≫ f.hom = yoneda.map g := hsq.w.trans (Category.comp_id _)
+  have hcomp : (ObjectProperty.homMk fst : schemeSpace T' ⟶ X) ≫ f = schemeSpaceMap g :=
+    ObjectProperty.hom_ext _ hw
+  have hk : inv (ObjectProperty.homMk fst : schemeSpace T' ⟶ X) ≫ schemeSpaceMap g = f := by
+    rw [← hcomp, IsIso.inv_hom_id_assoc]
+  exact SheafOfModules.IsQuasicoherentOnSite.of_iso (modulePushforwardTriangleApp B S hS hk F)
+    (isQuasicoherentOnSite_modulePushforward_representedSpaceMap B S hS g _
+      (isQuasicoherentOnSite_modulePushforward_of_isIso B S hS
+        (asIso (ObjectProperty.homMk fst : schemeSpace T' ⟶ X)) F hF))
+
+/-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over `S` and `F` a quasi-coherent
+`𝒪_X`-module.  Then the direct image `f_*F` is quasi-coherent. -/
+@[stacks 07U8 "quasi-coherence of the direct image"]
 theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom
-    (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite := by
@@ -130,7 +116,7 @@ theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom
     isAffineHom_of_isPullback ((IsPullback.of_hasPullback c.hom f.hom).flip) hf
   have h1 : ((modulePushforward B S hS f').obj
       ((etaleModulePullback B S hS i hiEt).obj F)).IsQuasicoherentOnSite :=
-    h ((SmallEtale.toOver B S hS Y.1).obj U) f' hf' _
+    isQuasicoherentOnSite_modulePushforward_schemeSpace B S hS _ f' hf' _
       (isQuasicoherentOnSite_etaleModulePullback B S hS i hiEt F hF)
   have h2 : ((etaleModulePullback B S hS c hc).obj
       ((modulePushforward B S hS f).obj F)).IsQuasicoherentOnSite :=
@@ -139,6 +125,12 @@ theorem isQuasicoherentOnSite_modulePushforward_of_isAffineHom
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((modulePullbackIsoEtaleModulePullback B S hS c hc).app
       ((modulePushforward B S hS f).obj F)).symm h2
+
+/-- The direct image along an affine morphism of algebraic spaces preserves quasi-coherence. -/
+theorem pushforwardPreservesQuasicoherence_of_isAffineHom {X Y : AlgebraicSpaces B S hS}
+    (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) :
+    PushforwardPreservesQuasicoherence B S hS f :=
+  isQuasicoherentOnSite_modulePushforward_of_isAffineHom B S hS f hf
 
 end AlgebraicGeometry.Space
 

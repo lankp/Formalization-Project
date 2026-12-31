@@ -2,100 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PseudoCoherent/StandardOpenSideCondition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.AffineOpenLocalization
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Localization
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.RestrictTarget
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
+public import Preliminaries.SheavesOnSpaces.Conormal.RestrictPullback
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.SideCondition
+public import SchemeTheory.Schemes.Zariski.StandardOpenCover
 
 /-!
-# The side condition of Stacks 09VA at the standard opens of an affine space
+# Relative pseudo-coherence on a standard open covering
 
-Stacks 09VE and Stacks 09VD are proved in
-`StacksFrontier/AlgebraicGeometry/PseudoCoherent/StandardCoverSideCondition.lean` granted three
-residual hypotheses `hOb`, `hOV` and `hOS`, each a form of the side condition of Stacks 09VA at
-an intermediate scheme. This file discharges them and places the two tags.
+## Main definitions
+
+* `AlgebraicGeometry.AffineSpace.algEquivMvPolynomial`: the global sections of an affine space over
+  an affine scheme `S` as the polynomial algebra over `Γ(S, ⊤)`.
+* `AlgebraicGeometry.Scheme.Modules.PushforwardStructureSheafPseudoCoherentOver`: the pushforwards
+  of `𝒪_Y` along the closed immersions of `Y` into affine spaces over `S` are pseudo-coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.AffineSpace.algEquivMvPolynomial`: the ring of global sections of
-  `𝔸(n; S)` over an affine base is the polynomial ring `Γ(S, ⊤)[xᵢ]`, as a `Γ(S, ⊤)`-algebra.
-* `AlgebraicGeometry.exists_algHom_specMap_of_isAffine`: a closed immersion of an affine scheme
-  into a finite-dimensional affine space over an affine base, *over that base*, is the spectrum
-  of a surjection of `Γ(S, ⊤)`-algebras out of a polynomial ring.
-* `AlgebraicGeometry.Scheme.Modules.pushforwardStructureSheafPseudoCoherentOver_of_relative`:
-  **the side condition of Stacks 09VA at every closed immersion of `Y` into an affine space over
-  `S` lying over `S`**, granted that `Γ(Y, ⊤)` is pseudo-coherent relative to `Γ(S, ⊤)` as a
-  module over itself.
-* `AlgebraicGeometry.Scheme.Modules.pushforwardStructureSheafPseudoCoherentOver_basicOpen`:
-  that side condition at a standard open of an affine space over `S`.
-* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_basicOpen`:
-  **Stacks 09VE**, with nothing assumed.
-
-## Implementation notes
-
-**Why the residual hypotheses are replaced rather than supplied.** The three hypotheses `hOb`, `hOV`
-and `hOS` of
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_basicOpen'` and
-`AlgebraicGeometry.Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_affineOpen'` ask for
-the side condition at *every* closed immersion `p : Y ⟶ 𝔸ᴺ_S`, with no compatibility with the
-structure morphisms, and in that shape they are **false**: the counterexample recorded in the
-implementation notes of
-`library/SchemeTheory/MoreOnMorphisms/PseudoCoherent/SideCondition.lean` applies verbatim at `N = 1`
-and
-`Y = D(1) ⊆ 𝔸⁰_S`. So nothing can be obtained from those results by instantiation, and the proofs
-are replayed here against the predicate
-`AlgebraicGeometry.Scheme.Modules.PushforwardStructureSheafPseudoCoherentOver`, which carries the
-compatibility `p ≫ 𝔸ᴺ_S ↘ S = g`. Every call site has that equation: it is the `hqo` produced by
-`AlgebraicGeometry.exists_isClosedImmersion_affineSpace`.
-
-**Where the mathematics is.** The one algebraic input is
-`PseudoCoherence.isModuleRelativelyPseudoCoherent_localizationAway`: a localization away from one
-element of a relatively pseudo-coherent algebra is relatively pseudo-coherent. Applied to a
-polynomial algebra — which is relatively pseudo-coherent over its base by
-`PseudoCoherence.isModuleRelativelyPseudoCoherent_mvPolynomial_self` — it says that
-`Γ(S, ⊤)[x₁, …, x_M]_a` is pseudo-coherent relative to `Γ(S, ⊤)`. That single statement covers all
-three residues: `Γ(D(a) ⊆ 𝔸ᴹ_S, ⊤)` is such a localization for `hOb` and, with `Γ(S, ⊤)` replaced
-by `Γ(V, ⊤)`, for `hOV`; and for `hOS`, with `V = S_b` a standard open,
-`Γ(𝔸ⁿ_V, ⊤) = Γ(V, ⊤)[y₁, …, yₙ] = (Γ(S, ⊤)[y₁, …, yₙ])_b` is again one.
-
-**Why `hV` is restored in Stacks 09VD.** The library's arbitrary-affine-open form drops the
-hypothesis that `V` is a *standard* open of `S` as a free strengthening. It is not free: `hOS` is
-dischargeable only because for `V = S_b` the sections `Γ(𝔸ⁿ_V, ⊤)` are a localization away of a
-polynomial ring over `Γ(S, ⊤)`, which for an arbitrary affine open `V` they are not. Stacks 09VD
-makes that hypothesis, and the statement tagged below is the one Stacks 09VD states.
-
-**No `isoSpecFin` transport of pseudo-coherence.** The passage from the module-level statement to
-the sheaf-level one is
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_singleFunctor_pushforward_unit_specMap`
-followed by `AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_pushforward_isIso_iff`, exactly as
-in `AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_singleFunctor_pushforward_unit_affineSpace`;
-the renaming of the index type is done once and geometrically, inside
-`AlgebraicGeometry.AffineSpace.isoSpecFin`.
-
-**An expected linter finding.** The two tagged statements carry the instance `[QuasiCompact f]`
-that Stacks 09VE and Stacks 09VD include and that their proofs do not use — it is automatic for a
-morphism of affine schemes. It is kept because the statement follows the source, so `lake lint`
-reports one `unusedArguments` finding on this file, on
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_standardCover`; the same
-pattern is already present in
-`library/Preliminaries/CohomologyOfSheaves/StandardCoverGluing.lean`,
-`library/Preliminaries/CohomologyOfSheaves/AffineOpenLocalization.lean` and
-`StacksFrontier/AlgebraicGeometry/PseudoCoherent/StandardCoverSideCondition.lean`.
-
-The derived categories are the ones provided by `CategoryTheory.HasDerivedCategory.standard`,
-which is made a local instance; there is no global instance, so a user of these results makes the
-same declaration.
+* `AlgebraicGeometry.exists_algHom_specMap_of_isAffine`: a closed immersion of an affine scheme into
+  an affine space over an affine base is given by a surjection from a polynomial algebra.
+* `AlgebraicGeometry.Scheme.Modules.pushforwardStructureSheafPseudoCoherentOver_basicOpen`: the
+  property holds for the standard opens of an affine space.
+* `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_standardCover`:
+  `m`-pseudo-coherence relative to an affine base can be tested on a standard open covering.
 
 ## References
 
-* [The Stacks Project, Lemma 36.61.5 (09VE)](https://stacks.math.columbia.edu/tag/09VE)
-* [The Stacks Project, Lemma 36.61.4 (09VD)](https://stacks.math.columbia.edu/tag/09VD)
-* [The Stacks Project, Lemma 36.61.2 (09VC)](https://stacks.math.columbia.edu/tag/09VC)
-* [The Stacks Project, Lemma 36.60.9 (09VA)](https://stacks.math.columbia.edu/tag/09VA)
-* [The Stacks Project, Lemma 15.82.11 (0679)](https://stacks.math.columbia.edu/tag/0679)
+* [Stacks Project, Tag 09VE](https://stacks.math.columbia.edu/tag/09VE)
+* [Stacks Project, Tag 09VD](https://stacks.math.columbia.edu/tag/09VD)
+* [Stacks Project, Tag 09VC](https://stacks.math.columbia.edu/tag/09VC)
+* [Stacks Project, Tag 09VA](https://stacks.math.columbia.edu/tag/09VA)
+* [Stacks Project, Tag 0679](https://stacks.math.columbia.edu/tag/0679)
 -/
 
 @[expose] public noncomputable section
@@ -111,14 +56,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AffineSpace
 
-/-- **The global sections of affine `n`-space over an affine base form the polynomial ring in `n`
-variables**, as an algebra over the global sections of the base.
-
-The underlying ring map is the one Mathlib's `AlgebraicGeometry.AffineSpace.isoOfIsAffine`
-produces, namely evaluation of a polynomial at the coordinates of the affine space; it is an
-isomorphism because `AlgebraicGeometry.AffineSpace.isoOfIsAffine_hom_appTop` factors the global
-sections of that isomorphism of schemes through it, and it is a morphism of `Γ(S, ⊤)`-algebras
-because evaluation restricts on constants to the structure map. -/
+/-- The global sections of an affine space over an affine scheme `S` form the polynomial algebra
+over `Γ(S, ⊤)`. -/
 public def algEquivMvPolynomial (n : Type u) (S : Scheme.{u}) [IsAffine S]
     [Algebra Γ(S, ⊤) Γ(AffineSpace n S, ⊤)]
     (halg : algebraMap Γ(S, ⊤) Γ(AffineSpace n S, ⊤) =
@@ -134,13 +73,13 @@ public def algEquivMvPolynomial (n : Type u) (S : Scheme.{u}) [IsAffine S]
   { (asIso (CommRingCat.ofHom
       (eval₂Hom ((AffineSpace.over n S).hom.appTop).hom
         (AffineSpace.coord S)))).commRingCatIsoToRingEquiv with
-    commutes' := fun r => by
+    commutes' := fun r ↦ by
       change eval₂Hom ((AffineSpace.over n S).hom.appTop).hom (AffineSpace.coord S)
         (algebraMap Γ(S, ⊤) (MvPolynomial n Γ(S, ⊤)) r) = _
       rw [MvPolynomial.algebraMap_eq, eval₂Hom_C, halg] }
 
-/-- The polynomial presentation of the global sections of a finite-dimensional affine space over
-an affine base, with the variables indexed by `Fin M`. -/
+/-- The global sections of affine `M`-space over an affine scheme `S` form the polynomial algebra
+over `Γ(S, ⊤)` in `M` variables. -/
 public def algEquivMvPolynomialFin (M : ℕ) (S : Scheme.{u}) [IsAffine S]
     [Algebra Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)]
     (halg : algebraMap Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤) =
@@ -149,8 +88,8 @@ public def algEquivMvPolynomialFin (M : ℕ) (S : Scheme.{u}) [IsAffine S]
   (MvPolynomial.renameEquiv (σ := Fin M) (τ := ULift.{u} (Fin M)) Γ(S, ⊤)
     Equiv.ulift.symm).trans (algEquivMvPolynomial _ S halg)
 
-/-- The global sections of a finite-dimensional affine space over an affine base are a finite-type
-algebra over the global sections of the base. -/
+/-- The global sections of affine `M`-space over an affine scheme `S` form a `Γ(S, ⊤)`-algebra of
+finite type. -/
 public theorem algebraFiniteType_appTop (M : ℕ) (S : Scheme.{u}) [IsAffine S]
     [Algebra Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)]
     (halg : algebraMap Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤) =
@@ -159,10 +98,8 @@ public theorem algebraFiniteType_appTop (M : ℕ) (S : Scheme.{u}) [IsAffine S]
   Algebra.FiniteType.of_surjective (algEquivMvPolynomialFin M S halg).toAlgHom
     (algEquivMvPolynomialFin M S halg).surjective
 
-/-- **The global sections of a finite-dimensional affine space over an affine base are
-pseudo-coherent relative to the base as a module over themselves.** This is
-`PseudoCoherence.isModuleRelativelyPseudoCoherent_mvPolynomial_self` carried along
-`AlgebraicGeometry.AffineSpace.algEquivMvPolynomialFin`. -/
+/-- The global sections of affine `M`-space over an affine scheme `S` are pseudo-coherent relative
+to `Γ(S, ⊤)`, as a module over themselves. -/
 public theorem isModuleRelativelyPseudoCoherent_appTop (M : ℕ) (S : Scheme.{u}) [IsAffine S]
     [Algebra Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)]
     [Algebra.FiniteType Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)]
@@ -176,17 +113,17 @@ public theorem isModuleRelativelyPseudoCoherent_appTop (M : ℕ) (S : Scheme.{u}
 
 end AffineSpace
 
-/-- **A closed immersion of an affine scheme into a finite-dimensional affine space over an affine
-base, over that base, is the spectrum of a surjection of polynomial algebras.** Let `S` be affine,
-`Y` affine, and `p : Y ⟶ 𝔸ᴺ_S` a closed immersion with `p ≫ 𝔸ᴺ_S ↘ S = g`. Read through
-`AlgebraicGeometry.Scheme.isoSpec` on the source and
-`AlgebraicGeometry.AffineSpace.isoSpecFin` on the target, `p` is `Spec α` for a surjection of
-`Γ(S, ⊤)`-algebras `α : Γ(S, ⊤)[x₁, …, x_N] ↠ Γ(Y, ⊤)`.
+/-- A homomorphism of rings whose morphism of spectra is a closed immersion is surjective. -/
+private theorem surjective_of_isClosedImmersion_specMap {A B : CommRingCat.{u}} (φ : A ⟶ B)
+    [IsClosedImmersion (Spec.map φ)] : Function.Surjective φ.hom := by
+  have h := (IsClosedImmersion.isAffine_surjective_of_isAffine (Spec.map φ)).2
+  refine Function.Surjective.of_comp (g := (Scheme.ΓSpecIso A).hom.hom) ?_
+  rw [← RingHom.coe_comp, ← CommRingCat.hom_comp, ← Scheme.ΓSpecIso_naturality,
+    CommRingCat.hom_comp, RingHom.coe_comp]
+  exact (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso B).hom).2.comp h
 
-This is `AlgebraicGeometry.AffineSpace.exists_algHom_specMap` with the source allowed to be an
-arbitrary affine scheme rather than an affine space, and with the algebra structure on `Γ(Y, ⊤)`
-supplied by `g`. Surjectivity of `α` is surjectivity on global sections of a closed immersion of
-affine schemes, and that `α` is a morphism of `Γ(S, ⊤)`-algebras is the hypothesis `hp`. -/
+/-- Let `S` and `Y` be affine.  A closed immersion `Y ⟶ 𝔸ᴺ_S` over `S` is given by a surjection of
+`Γ(S, ⊤)`-algebras `Γ(S, ⊤)[x₁, …, x_N] → Γ(Y, ⊤)`. -/
 public theorem exists_algHom_specMap_of_isAffine {S Y : Scheme.{u}} [IsAffine S] [IsAffine Y]
     {N : ℕ} (p : Y ⟶ AffineSpace (ULift.{u} (Fin N)) S) [IsClosedImmersion p] (g : Y ⟶ S)
     (hp : p ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = g)
@@ -207,43 +144,21 @@ public theorem exists_algHom_specMap_of_isAffine {S Y : Scheme.{u}} [IsAffine S]
   have hcomm : CommRingCat.ofHom (MvPolynomial.C (σ := Fin N) (R := Γ(S, ⊤))) ≫
       Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom) = g.appTop :=
     Spec.map_injective (by rwa [Spec.map_comp, hmap])
-  have hsurj : Function.Surjective
-      (CommRingCat.Hom.hom
-        (Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom))) := by
-    have hnat := Scheme.ΓSpecIso_naturality
-      (Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom))
-    rw [hmap] at hnat
-    have hq : Function.Surjective
-        (CommRingCat.Hom.hom
-          ((Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom).appTop)) :=
-      Scheme.Hom.app_surjective _ ⊤ (isAffineOpen_top _)
-    have heq := congrArg (fun f => (CommRingCat.Hom.hom f : _ → _)) hnat
-    simp only [CommRingCat.hom_comp, RingHom.coe_comp] at heq
-    have hcomp : Function.Surjective
-        ((CommRingCat.Hom.hom
-            (Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom))) ∘
-          (CommRingCat.Hom.hom
-            ((Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial (Fin N) Γ(S, ⊤)))).hom))) :=
-      heq ▸ ((ConcreteCategory.bijective_of_isIso
-        ((Scheme.ΓSpecIso Γ(Y, ⊤)).hom)).2.comp hq)
-    exact hcomp.of_comp
+  have : IsClosedImmersion
+      (Spec.map (Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom))) := by
+    rw [hmap]
+    infer_instance
   refine ⟨{ CommRingCat.Hom.hom
       (Spec.preimage (Y.isoSpec.inv ≫ p ≫ (AffineSpace.isoSpecFin N S).hom)) with
-      commutes' := fun r => ?_ }, hsurj, by rwa [CommRingCat.ofHom_hom]⟩
+      commutes' := fun r ↦ ?_ }, surjective_of_isClosedImmersion_specMap _,
+        by rwa [CommRingCat.ofHom_hom]⟩
   rw [MvPolynomial.algebraMap_eq, halg]
-  exact congrArg (fun f => (CommRingCat.Hom.hom f) r) hcomm
+  exact congrArg (fun f ↦ (CommRingCat.Hom.hom f) r) hcomm
 
 namespace Scheme.Modules
 
-/-- **The side condition of Stacks 09VA at the closed immersions of `Y` into the
-finite-dimensional affine spaces over `S` that lie over `S`**: for every closed immersion
-`p : Y ⟶ 𝔸ᴺ_S` with `N` finite and `p ≫ 𝔸ᴺ_S ↘ S = g`, the pushforward `p_*𝒪_Y` is a
-pseudo-coherent sheaf of `𝒪_{𝔸ᴺ_S}`-modules.
-
-This is `AlgebraicGeometry.Scheme.Modules.PushforwardStructureSheafPseudoCoherent` with the
-compatibility with the structure morphisms added. That compatibility is not optional: without it
-the predicate is false even at `Y = D(1) ⊆ 𝔸⁰_S`, by the counterexample in the implementation
-notes of `library/SchemeTheory/MoreOnMorphisms/PseudoCoherent/SideCondition.lean`. -/
+/-- For each closed immersion `p` of `Y` into an affine space over `S`, the module `p_* 𝒪_Y` is
+pseudo-coherent. -/
 public abbrev PushforwardStructureSheafPseudoCoherentOver (S Y : Scheme.{u}) (g : Y ⟶ S) : Prop :=
   ∀ (N : ℕ) (p : Y ⟶ AffineSpace (ULift.{u} (Fin N)) S), IsClosedImmersion p →
     p ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = g →
@@ -251,16 +166,9 @@ public abbrev PushforwardStructureSheafPseudoCoherentOver (S Y : Scheme.{u}) (g 
         ((DerivedCategory.singleFunctor (AffineSpace (ULift.{u} (Fin N)) S).Modules 0).obj
           ((pushforward p).obj (SheafOfModules.unit Y.ringCatSheaf)))
 
-/-- **The side condition of Stacks 09VA over `S`, reduced to relative pseudo-coherence of the
-global sections.** If `Γ(Y, ⊤)` is pseudo-coherent relative to `Γ(S, ⊤)` as a module over itself,
-then for every closed immersion `p : Y ⟶ 𝔸ᴺ_S` over `S` the sheaf `p_*𝒪_Y` is pseudo-coherent.
-
-`AlgebraicGeometry.exists_algHom_specMap_of_isAffine` writes `p` as the spectrum of a surjection
-`α` of `Γ(S, ⊤)`-algebras out of a polynomial ring; relative pseudo-coherence applied to that one
-presentation is the side condition on `Spec α` by
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_singleFunctor_pushforward_unit_specMap`; and
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherent_pushforward_isIso_iff` carries it back to
-`𝔸ᴺ_S`. -/
+/-- Let `S` and `Y` be affine, with `Γ(Y, ⊤)` pseudo-coherent relative to `Γ(S, ⊤)` as a module over
+itself.  Then `p_* 𝒪_Y` is pseudo-coherent for each closed immersion `p` of `Y` into an affine space
+over `S`. -/
 public theorem pushforwardStructureSheafPseudoCoherentOver_of_relative {S Y : Scheme.{u}}
     [IsAffine S] [IsAffine Y] (g : Y ⟶ S)
     [Algebra Γ(S, ⊤) Γ(Y, ⊤)] (halg : algebraMap Γ(S, ⊤) Γ(Y, ⊤) = g.appTop.hom)
@@ -271,7 +179,7 @@ public theorem pushforwardStructureSheafPseudoCoherentOver_of_relative {S Y : Sc
   intro N p hp hover
   have := hp
   obtain ⟨α, hα, hspec⟩ := exists_algHom_specMap_of_isAffine p g hover halg
-  have hmod := fun m : ℤ => DCAG.PseudoCoherence.IsPseudoCoherentFrom.ofIso (h m N α hα)
+  have hmod := fun m : ℤ ↦ DCAG.PseudoCoherence.IsPseudoCoherentFrom.of_iso (h m N α hα)
     (((ModuleCat.restrictScalars.{u} α.toRingHom).mapDerivedCategorySingleFunctor 0).app
       (ModuleCat.of Γ(Y, ⊤) Γ(Y, ⊤)))
   have hside := isPseudoCoherent_singleFunctor_pushforward_unit_specMap
@@ -287,16 +195,8 @@ public theorem pushforwardStructureSheafPseudoCoherentOver_of_relative {S Y : Sc
   exact ((isPseudoCoherent_pushforward_isIso_iff (AffineSpace.isoSpecFin N S).inv _).mpr
     hside).of_iso e
 
-/-- **The side condition of Stacks 09VA at a standard open of a finite-dimensional affine space
-over an affine base.** This is the hypothesis `hOb` of
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_basicOpen'`, repaired by
-the compatibility with the structure morphisms and discharged.
-
-`Γ(D(a) ⊆ 𝔸ᴹ_S, ⊤)` is the localization of `Γ(𝔸ᴹ_S, ⊤)` away from `a`
-(`AlgebraicGeometry.Γ_restrict_isLocalization`), and `Γ(𝔸ᴹ_S, ⊤)` is pseudo-coherent relative to
-`Γ(S, ⊤)` as a module over itself
-(`AlgebraicGeometry.AffineSpace.isModuleRelativelyPseudoCoherent_appTop`), so
-`PseudoCoherence.isModuleRelativelyPseudoCoherent_localizationAway` applies. -/
+/-- Let `Y` be a standard open of an affine space over an affine scheme `S`.  Then `p_* 𝒪_Y` is
+pseudo-coherent for each closed immersion `p` of `Y` into an affine space over `S`. -/
 public theorem pushforwardStructureSheafPseudoCoherentOver_basicOpen (M : ℕ) (S : Scheme.{u})
     [IsAffine S] (a : Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)) :
     PushforwardStructureSheafPseudoCoherentOver S
@@ -318,12 +218,10 @@ public theorem pushforwardStructureSheafPseudoCoherentOver_basicOpen (M : ℕ) (
     ((((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).ι ≫
       (AffineSpace.over (ULift.{u} (Fin M)) S).hom).appTop).hom.toAlgebra
   have htow : IsScalarTower Γ(S, ⊤) Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤)
-      Γ(((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).toScheme, ⊤) := by
-    refine IsScalarTower.of_algebraMap_eq' ?_
-    change ((((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).ι ≫
-      (AffineSpace.over (ULift.{u} (Fin M)) S).hom).appTop).hom = _
-    rw [Scheme.Hom.comp_appTop]
-    rfl
+      Γ(((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).toScheme, ⊤) :=
+    IsScalarTower.of_algebraMap_eq' <| congrArg CommRingCat.Hom.hom <| Scheme.Hom.comp_appTop
+      ((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).ι
+      (AffineSpace.over (ULift.{u} (Fin M)) S).hom
   have hFTU : Algebra.FiniteType Γ(S, ⊤)
       Γ(((AffineSpace (ULift.{u} (Fin M)) S).basicOpen a).toScheme, ⊤) :=
     Algebra.FiniteType.trans hFTX (IsLocalization.finiteType_of_monoid_fg (Submonoid.powers a) _)
@@ -335,10 +233,10 @@ attribute [local instance] MvPolynomial.algebraMvPolynomial
 
 /-! ### Stacks 09VE and Stacks 09VD -/
 
-/-- **Enlarging the base of the local condition of Stacks 09UI along a morphism locally of finite
-type.** This is
-`AlgebraicGeometry.Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_of_comp` with its
-side condition asked for only at the closed immersions that lie over `S`. -/
+/-- Let `i : X ⟶ Y` be a closed immersion of affine schemes over `S` with `i_* E`
+`m`-pseudo-coherent, and let `p_* 𝒪_Y` be pseudo-coherent for the closed immersions `p` of `Y` into
+affine spaces over `S`.  Then `j_* E` is `m`-pseudo-coherent for some closed immersion `j` of `X`
+into an affine space over `S`. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_of_comp_over {X Y S : Scheme.{u}}
     [IsAffine Y] [IsAffine S] (i : X ⟶ Y) [IsClosedImmersion i] (g : Y ⟶ S)
     [LocallyOfFiniteType g] (hO : PushforwardStructureSheafPseudoCoherentOver S Y g)
@@ -352,31 +250,23 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_of_comp_over {X Y S :
   exact ⟨N, i ≫ p, inferInstance, by rw [Category.assoc, hpo],
     IsPseudoCoherentFromAfterPushforward.comp i p (hO N p hp hpo) h⟩
 
-/-- The structure morphism of a finite-dimensional affine space is locally of finite type. -/
+/-- The structure morphism of affine `N`-space is locally of finite type. -/
 private theorem locallyOfFiniteType_affineSpace_over_hom (N : ℕ) (S : Scheme.{u}) :
     LocallyOfFiniteType (AffineSpace.over (ULift.{u} (Fin N)) S).hom := by
   rw [AffineSpace.over_hom_eq]
   infer_instance
 
-/-- The composite of the inclusion of a standard open of a finite-dimensional affine space with the
-structure morphism is locally of finite type. -/
+/-- A standard open of affine `N`-space over `S` is locally of finite type over `S`. -/
 private theorem locallyOfFiniteType_basicOpen_ι_comp_over (N : ℕ) (S : Scheme.{u})
     (a : Γ(AffineSpace (ULift.{u} (Fin N)) S, ⊤)) :
     LocallyOfFiniteType (((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).ι ≫
       (AffineSpace.over (ULift.{u} (Fin N)) S).hom) :=
   MorphismProperty.comp_mem _ _ _ inferInstance (locallyOfFiniteType_affineSpace_over_hom N S)
 
-/-- **The second paragraph of the proof of Stacks 09VD.** This is
-`AlgebraicGeometry.Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_basicOpen` with its
-side condition asked for only at the closed immersions that lie over `S`. -/
+/-- If the pushforward of `E` along some closed immersion of `X` into an affine space over `S` is
+`m`-pseudo-coherent, so is that of the restriction of `E` to a basic open of `X`. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_basicOpen_over {X S : Scheme.{u}}
-    [IsAffine S] (f : X ⟶ S)
-    (hO : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) S, ⊤)),
-      PushforwardStructureSheafPseudoCoherentOver S
-        ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).toScheme
-        (((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).ι ≫
-          (AffineSpace.over (ULift.{u} (Fin N)) S).hom))
-    (E : DerivedCategory X.Modules) (m : ℤ) (g : Γ(X, ⊤))
+    [IsAffine S] (f : X ⟶ S) (E : DerivedCategory X.Modules) (m : ℤ) (g : Γ(X, ⊤))
     (h : ∃ (N : ℕ) (j : X ⟶ AffineSpace (ULift.{u} (Fin N)) S),
       IsClosedImmersion j ∧
         j ≫ (AffineSpace.over (ULift.{u} (Fin N)) S).hom = f ∧
@@ -401,25 +291,22 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_basicOpen_over {X S :
     exists_isPseudoCoherentFromAfterPushforward_of_comp_over
       (j ∣_ ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen g'))
       (((AffineSpace (ULift.{u} (Fin N)) S).basicOpen g').ι ≫
-        (AffineSpace.over (ULift.{u} (Fin N)) S).hom) (hO N g') _ m
+        (AffineSpace.over (ULift.{u} (Fin N)) S).hom)
+      (pushforwardStructureSheafPseudoCoherentOver_basicOpen N S g') _ m
       (IsPseudoCoherentFromAfterPushforward.morphismRestrict j
         ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen g') E m hpc)
   refine ⟨N', l, hl, ?_, hlpc⟩
   rw [hlo, ← Category.assoc, morphismRestrict_ι, Category.assoc, hjo]
 
-/-- **The local step of the proof of Stacks 09VE.** This is
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFromAfterPushforward_morphismRestrict_basicOpen'`
-with its side condition asked for only at the closed immersions that lie over `S`. -/
+/-- Let `i : X ⟶ 𝔸ᴹ_S` be a closed immersion and `W` a standard open of `𝔸ᴹ_S`.  If the pushforward
+of `E` on `i⁻¹ W` along some closed immersion into an affine space over `S` is `m`-pseudo-coherent,
+so is that along `i⁻¹ W ⟶ W`. -/
 public theorem isPseudoCoherentFromAfterPushforward_morphismRestrict_basicOpen_over
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] {M : ℕ}
     (i : X ⟶ AffineSpace (ULift.{u} (Fin M)) S) [IsClosedImmersion i] (f : X ⟶ S)
     [LocallyOfFiniteType f]
     (hover : i ≫ (AffineSpace.over (ULift.{u} (Fin M)) S).hom = f)
     (y : Γ(AffineSpace (ULift.{u} (Fin M)) S, ⊤))
-    (hOy : PushforwardStructureSheafPseudoCoherentOver S
-      ((AffineSpace (ULift.{u} (Fin M)) S).basicOpen y).toScheme
-      (((AffineSpace (ULift.{u} (Fin M)) S).basicOpen y).ι ≫
-        (AffineSpace.over (ULift.{u} (Fin M)) S).hom))
     (E : DerivedCategory X.Modules) (m : ℤ)
     (h : ∃ (k : ℕ) (l : (i ⁻¹ᵁ (AffineSpace (ULift.{u} (Fin M)) S).basicOpen y).toScheme ⟶
         AffineSpace (ULift.{u} (Fin k)) S),
@@ -452,18 +339,30 @@ public theorem isPseudoCoherentFromAfterPushforward_morphismRestrict_basicOpen_o
         Category.assoc, hover])
   rw [isPseudoCoherentFromAfterPushforward_comp_iff] at key
   rw [isPseudoCoherentFromAfterPushforward_iff]
-  exact isPseudoCoherentFrom_of_pushforward_mapDerivedCategory q (hOy N q hq hqo) m _ key
+  exact isPseudoCoherentFrom_of_pushforward_mapDerivedCategory q
+    (pushforwardStructureSheafPseudoCoherentOver_basicOpen M S y N q hq hqo) m _ key
 
-/-- **The implication (1) ⇒ (2) of Stacks 09VE.** This is
-`AlgebraicGeometry.Scheme.Modules.exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen'`
-with its side condition asked for only at the closed immersions that lie over `S`. -/
+/-- Let `i : X ⟶ Y` be a closed immersion.  A point outside its image has an open neighbourhood on
+which `i_* E` is pseudo-coherent. -/
+private theorem exists_isPseudoCoherentFrom_derivedRestrict_of_notMem_range {X Y : Scheme.{u}}
+    (i : X ⟶ Y) [IsClosedImmersion i] (E : DerivedCategory X.Modules) (m : ℤ) {x : Y}
+    (hx : x ∉ Set.range i.toLRSHom.toShHom.hom.base) :
+    ∃ W : Opens Y, x ∈ W ∧ RingedSpace.IsPseudoCoherentFrom
+      ((RingedSpace.derivedRestrictModules (X := Y.toRingedSpace) W).obj
+        ((pushforward i).mapDerivedCategory.obj E)) m := by
+  have hi := DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom i
+  let W : Opens Y := ⟨(Set.range i.toLRSHom.toShHom.hom.base)ᶜ, hi.isClosed_range.isOpen_compl⟩
+  have hbot : (Opens.map i.toLRSHom.toShHom.hom.base).obj W = ⊥ := by
+    ext w
+    simp [W]
+  exact ⟨W, hx, (RingedSpace.isPseudoCoherent_of_isZero
+    (RingedSpace.isZero_derivedRestrict_derivedPushforward_of_preimage_eq_bot
+      i.toLRSHom.toShHom W hi hbot E)).isPseudoCoherentFrom m⟩
+
+/-- If for the members of a standard open covering of `X` the pushforward of `E` along some closed
+immersion into an affine space over `S` is `m`-pseudo-coherent, then this holds for `X`. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_over
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) [LocallyOfFiniteType f]
-    (hOb : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) S, ⊤)),
-      PushforwardStructureSheafPseudoCoherentOver S
-        ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).toScheme
-        (((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).ι ≫
-          (AffineSpace.over (ULift.{u} (Fin N)) S).hom))
     (E : DerivedCategory X.Modules) (m : ℤ) {n : ℕ} (g : Fin n → Γ(X, ⊤))
     (hg : PrimeSpectrum.IsStandardOpenCoverOfSpectrum g)
     (h : ∀ j : Fin n, ∃ (k : ℕ) (l : (X.basicOpen (g j)).toScheme ⟶
@@ -478,7 +377,7 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_o
           IsPseudoCoherentFromAfterPushforward i E m := by
   obtain ⟨M, i, hi, hiover⟩ := exists_isClosedImmersion_affineSpace f
   have := hi
-  choose y hy using fun j => i.app_surjective ⊤ (isAffineOpen_top _) (g j)
+  choose y hy using fun j ↦ i.app_surjective ⊤ (isAffineOpen_top _) (g j)
   have hpre : ∀ j, i ⁻¹ᵁ ((AffineSpace (ULift.{u} (Fin M)) S).basicOpen (y j)) =
       X.basicOpen (g j) := by
     intro j
@@ -489,7 +388,7 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_o
   refine ⟨M, i, hi, hiover, ?_⟩
   rw [isPseudoCoherentFromAfterPushforward_iff]
   refine RingedSpace.isPseudoCoherentFrom_of_local_restrict
-    (X := (AffineSpace (ULift.{u} (Fin M)) S).toRingedSpace) _ m fun x => ?_
+    (X := (AffineSpace (ULift.{u} (Fin M)) S).toRingedSpace) _ m fun x ↦ ?_
   by_cases hx : x ∈ Set.range i.toLRSHom.toShHom.hom.base
   · obtain ⟨z, rfl⟩ := hx
     have hz : z ∈ (⨆ j, X.basicOpen (g j)) := by
@@ -498,30 +397,15 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_o
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hz
     rw [← hpre j] at hj
     refine ⟨(AffineSpace (ULift.{u} (Fin M)) S).basicOpen (y j), hj, ?_⟩
-    refine isPseudoCoherentFrom_derivedRestrictModules_of_morphismRestrict i _ E m ?_
+    refine (isPseudoCoherentFromAfterPushforward_morphismRestrict_iff i _ E m).1 ?_
     exact isPseudoCoherentFromAfterPushforward_morphismRestrict_basicOpen_over i f hiover (y j)
-      (hOb M (y j)) E m (by rw [hpre j]; exact h j)
-  · have hopen : IsOpen (Set.range i.toLRSHom.toShHom.hom.base)ᶜ :=
-      (DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom i).isClosed_range.isOpen_compl
-    have hbot : (Opens.map i.toLRSHom.toShHom.hom.base).obj
-        ⟨(Set.range i.toLRSHom.toShHom.hom.base)ᶜ, hopen⟩ = ⊥ := by
-      ext w
-      simp
-    have hzero := RingedSpace.isZero_derivedRestrict_derivedPushforward_of_preimage_eq_bot
-      i.toLRSHom.toShHom ⟨(Set.range i.toLRSHom.toShHom.hom.base)ᶜ, hopen⟩
-      (DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom i) hbot E
-    exact ⟨⟨(Set.range i.toLRSHom.toShHom.hom.base)ᶜ, hopen⟩, hx,
-      RingedSpace.IsPseudoCoherentFrom.of_isZero hzero m⟩
+      E m (by rw [hpre j]; exact h j)
+  · exact exists_isPseudoCoherentFrom_derivedRestrict_of_notMem_range i E m hx
 
-/-- **Stacks 09VE.** Let `f : X ⟶ S` be a morphism of affine schemes locally of finite type, let
-`E` be an object of `D(𝒪_X)` and let the basic opens of `g : Fin n → Γ(X, ⊤)` be a standard affine
-open cover of `X`. Then the equivalent conditions of Stacks 09VC hold for every pair
-`(X_{gⱼ} ⟶ S, E|_{X_{gⱼ}})` if and only if they hold for the pair `(X ⟶ S, E)`.
-
-This is
-`AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_basicOpen'` with its
-hypothesis `hOb` discharged by
-`AlgebraicGeometry.Scheme.Modules.pushforwardStructureSheafPseudoCoherentOver_basicOpen`. -/
+/-- Let `f : X ⟶ S` be a morphism of affine schemes locally of finite type, and let the basic opens
+of the `g j` cover `X`.  The pushforward of `E` along some closed immersion of `X` into an affine
+space over `S` is `m`-pseudo-coherent if and only if this holds for the restriction of `E` to each
+of these basic opens. -/
 @[stacks 09VE]
 public theorem isPseudoCoherentFrom_some_iff_forall_standardCover {X S : Scheme.{u}}
     [IsAffine X] [IsAffine S] (f : X ⟶ S) [LocallyOfFiniteType f] [QuasiCompact f]
@@ -537,13 +421,9 @@ public theorem isPseudoCoherentFrom_some_iff_forall_standardCover {X S : Scheme.
         IsClosedImmersion i ∧
           i ≫ (AffineSpace.over (ULift.{u} (Fin k)) S).hom = f ∧
             IsPseudoCoherentFromAfterPushforward i E m) :=
-  ⟨exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_over f
-      (fun N a => pushforwardStructureSheafPseudoCoherentOver_basicOpen N S a) E m g hg,
-    fun h j => exists_isPseudoCoherentFromAfterPushforward_basicOpen_over f
-      (fun N a => pushforwardStructureSheafPseudoCoherentOver_basicOpen N S a) E m (g j) h⟩
+  ⟨exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen_over f E m g hg,
+    fun h j ↦ exists_isPseudoCoherentFromAfterPushforward_basicOpen_over f E m (g j) h⟩
 
 end Scheme.Modules
 
 end AlgebraicGeometry
-
-end

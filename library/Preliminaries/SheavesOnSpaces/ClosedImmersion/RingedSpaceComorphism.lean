@@ -2,35 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersion/RingedSpaceComorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Constructions
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.Geometry.RingedSpace.Stalks
 public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Preliminaries.SheavesOnSpaces.ClosedImmersion.Pushforward
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 
 /-!
-# A closed immersion of schemes is a closed quotient of ringed spaces
+# The morphism of ringed spaces of a closed immersion of schemes
 
-A closed immersion of schemes `i : Z ⟶ X` is in particular a morphism of ringed spaces whose
-underlying continuous map is a closed embedding and whose comorphism of structure sheaves
-`𝒪_X ⟶ i_* 𝒪_Z` is surjective as a morphism of sheaves. These are the two conditions that make
-the underlying morphism of ringed spaces a *closed quotient morphism*.
+Let `i : Z ⟶ X` be a closed immersion of schemes.
 
 ## Main results
 
-* `isClosedEmbedding_base_toShHom`: the map of underlying spaces of the morphism of presheafed
-  spaces induced by a closed immersion of schemes is a closed embedding.
-* `isLocallySurjective_c_toShHom`: the structure-sheaf comorphism of a closed immersion of
-  schemes is locally surjective.
-* `epi_unitToPushforwardObjUnit_structureSheafHom`: the comorphism of structure sheaves of a
-  closed immersion of schemes is an epimorphism of sheaves of modules.
+* `DCAG.ClosedImmersion.isClosedEmbedding_base_toShHom`: `i` is a closed embedding of spaces.
+* `DCAG.ClosedImmersion.isLocallySurjective_c_toShHom`: `𝒪_X ⟶ i_* 𝒪_Z` is surjective.
+* `DCAG.ClosedImmersion.epi_unitToPushforwardObjUnit_structureSheafHom`: it is an epimorphism of
+  sheaves of modules.
 
 ## References
 
@@ -46,8 +37,8 @@ universe u
 
 namespace DCAG.ClosedImmersion
 
-/-- The map of underlying topological spaces of a closed immersion of schemes remains a closed
-embedding after forgetting the scheme structure down to presheafed spaces. -/
+/-- A closed immersion of schemes is a closed embedding of spaces, as a morphism of presheafed
+spaces. -/
 theorem isClosedEmbedding_base_toShHom {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] :
     Topology.IsClosedEmbedding
@@ -55,8 +46,8 @@ theorem isClosedEmbedding_base_toShHom {Z X : Scheme.{u}} (i : Z ⟶ X)
         i.toLRSHom.toShHom).base) :=
   AlgebraicGeometry.IsClosedImmersion.isClosedEmbedding i
 
-/-- The structure-sheaf comorphism `𝒪_X ⟶ i_* 𝒪_Z` of a closed immersion of schemes is locally
-surjective. -/
+/-- For a closed immersion of schemes `i : Z ⟶ X`, the morphism of sheaves of rings
+`𝒪_X ⟶ i_* 𝒪_Z` is locally surjective. -/
 theorem isLocallySurjective_c_toShHom {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] :
     TopCat.Presheaf.IsLocallySurjective
@@ -82,11 +73,10 @@ theorem isLocallySurjective_c_toShHom {Z X : Scheme.{u}} (i : Z ⟶ X)
       i.toLRSHom.toShHom.hom.base Z.toSheafedSpace.IsSheaf
       (AlgebraicGeometry.IsClosedImmersion.isClosedEmbedding i) x hx
     have hss := CommRingCat.subsingleton_of_isTerminal hterm
-    exact fun _ => ⟨0, hss.elim _ _⟩
+    exact fun _ ↦ ⟨0, hss.elim _ _⟩
 
-/-- The comorphism of structure sheaves of a closed immersion of schemes `i : Z ⟶ X`, as the
-morphism `SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i)` of sheaves of
-`𝒪_X`-modules, is an epimorphism. -/
+/-- For a closed immersion of schemes `i : Z ⟶ X`, the morphism `𝒪_X ⟶ i_* 𝒪_Z` is an epimorphism
+of sheaves of `𝒪_X`-modules. -/
 theorem epi_unitToPushforwardObjUnit_structureSheafHom {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] :
     Epi (_root_.SheafOfModules.unitToPushforwardObjUnit
@@ -110,5 +100,3 @@ theorem epi_unitToPushforwardObjUnit_structureSheafHom {Z X : Scheme.{u}} (i : Z
     (show Epi ((_root_.SheafOfModules.toSheaf R).map h) by infer_instance)
 
 end DCAG.ClosedImmersion
-
-end

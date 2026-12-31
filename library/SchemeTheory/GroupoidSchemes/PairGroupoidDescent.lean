@@ -2,15 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/PairGroupoidDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.Scheme.SingleMorphismAction
 public import SchemeTheory.GroupoidSchemes.PairGroupoid
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.EquivariantScheme
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.ActionArrows
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Equivariant.ActionGroupoid
-public import SchemeTheory.Descent.Scheme.SingleMorphismAction
 
 /-!
 # Groupoid schemes cartesian over a pair groupoid, and descent data
@@ -28,48 +27,7 @@ cocycle law as a diagram on the triple product.
 * `AlgebraicGeometry.pairTargetPullbackIso` and `AlgebraicGeometry.pairSourcePullbackIso`
   identify the two fibre products of a scheme over `X` with the arrow scheme of the pair
   groupoid with the two binary products `V ×_S X` and `X ×_S V` formed in `Over S`.
-* `AlgebraicGeometry.descentDatumToEquivariant` and
-  `AlgebraicGeometry.descentDatumToEquivariantFunctor` build the equivariant scheme of a
-  descent datum, and `AlgebraicGeometry.EquivariantScheme.pairDescentDatum` the descent datum
-  of an equivariant scheme.
-* `AlgebraicGeometry.descentDatumCartesianOver` is the groupoid scheme cartesian over the pair
-  groupoid which a descent datum determines, and
-  `AlgebraicGeometry.descentDatumCartesianOverObjectsIso` identifies its object scheme, over
-  `X`, with the scheme `V` the descent datum is carried by.
-
-## Implementation notes
-
-**The cocycle laws.**  A generalized arrow of the pair groupoid is a pair of generalized points
-of `X`, and composition of arrows is `(x, y) ∘ (y, z) = (x, z)`. So the cocycle law of an
-equivariant scheme, `AlgebraicGeometry.EquivariantScheme.pairAct_act`, is the law
-`(v · x) · y = v · y`, which `AlgebraicGeometry.cocycle_iff_gluingAction_act_act` shows is
-equivalent to the cocycle diagram of a descent datum.
-
-**Spellings.**  `DCAG.Groupoids.GroupoidScheme` reaches its object and arrow schemes through
-projections, so the fields of an equivariant scheme are stated in terms of
-`(pairGroupoid f).objects` and `(pairGroupoid f).arrows` while this file's own statements use
-`CategoryTheory.Over.mk f` and `AlgebraicGeometry.pairArrows f`.  The two spellings are
-definitionally equal but not syntactically so, and `pairGroupoid` is not reducible, so `rw`
-cannot cross between them.  `AlgebraicGeometry.EquivariantScheme.pairObjMap` and
-`AlgebraicGeometry.EquivariantScheme.pairDescentIso` are reducible restatements of
-`obj.hom` and `descentIso` which put the seam in one place; past it, every statement here is
-in the second spelling, and the crossings are made by `exact` and `Eq.trans`, which check up
-to definitional equality.
-
-**The base scheme.**  Tag 0APF is stated for a morphism `f : X ⟶ Y` of schemes *over a base
-`S`*, with the pair groupoid `(X, X ×_Y X, s, t, c)` regarded as a groupoid scheme over `S`.
-This file treats the case `Y = S`, where the groupoid scheme is `U = X`, `R = X ×_S X`. The
-case `Y = S` is not an instance of the general statement up to definitional equality, since
-`CategoryTheory.Over.map (𝟙 S)` is not the identity functor.
-
-**The inverse of the equivalence.**  The equivalence of Tag 0APE is produced from a `Nonempty`
-by `Classical.choice`, and the equations
-`AlgebraicGeometry.cartesianOverEquivalenceEquivariantScheme_obj_eq`,
-`AlgebraicGeometry.cartesianOverEquivalenceEquivariantScheme_descentIso_hom` and
-`AlgebraicGeometry.cartesianOverEquivalenceEquivariantScheme_map_hom` concern its *forward*
-functor only. `AlgebraicGeometry.descentDatumCartesianOverObjectsIso` identifies the object
-scheme of the cartesian groupoid attached to a descent datum through the counit, as an
-isomorphism over `X`.
+* `AlgebraicGeometry.descentDatumToEquivariant` is the equivariant scheme of a descent datum.
 
 ## References
 

@@ -155,14 +155,16 @@ theorem sectionsChartRestrict_sheafExtChartSMul (q : ℤ) (v σ) :
   have := isIso_derivedSectionsChartBaseChange_app j j' (CommRingCat.ofHom (algebraMap R R')) ha E
     (isQuasicoherent_homology_of_derivedCategoryB_isCoherent hE.2)
   rw [← cancel_epi ((derivedSectionsChartBaseChange j j' (CommRingCat.ofHom (algebraMap R R'))
-    ha).app E), globalSectionsDerivedSheafExtLinearEquiv_restrict, equiv_sheafExtChartSMul]
+    ha).app E), globalSectionsDerivedSheafExtLinearEquiv_restrict, equiv_sheafExtChartSMul,
+    diagonalExtSMul_apply, diagonalExtSMul_apply]
   have := flat_of_specMap_comp_eq j j' ha
   have := epi_of_specMap_comp_eq j j' ha
+  rw [diagonalExtOperator_eq, diagonalExtOperator_eq]
   exact (restrict_action_diagram (derivedExtend R R') q
     ((extendScalars_map_diagonalOperator_localizedMorphism k R' _ _).trans
       (congrArg (diagonalOperator · _) (eq_localizedMorphism k R' _ _
         (sectionsHochschildSheafEquiv_restrict f j hj j' hj' ha v)).symm))
-    (diagonalExtOperator_naturality _ _)
+    (diagonalOperator_naturality _ _)
     (globalSectionsDerivedSheafExtLinearEquiv_restrict j j' _ ha E F hE hF q σ)).symm
 
 end Restrict

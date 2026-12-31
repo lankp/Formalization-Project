@@ -2,33 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/FamilyOfRationalPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-public import SchemeTheory.PicardSchemesOfCurves.HilbertSymmetricPower
-public import SchemeTheory.PicardSchemesOfCurves.HilbertAbelMap
-public import SchemeTheory.PicardSchemesOfCurves.HilbertSchemeSmoothness
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.SymmetricPower
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.FamilyDivisor
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.Smooth
 public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Finrank
 
 /-!
-# Hilbert families of points over an algebraically closed field
+# The base change of a sum of points
 
-For a separated smooth relative curve `X` over a field `k`, the family `[x₁] + ⋯ + [xₙ]` of a
-tuple of points is compatible with base change, and over an algebraically closed field every
-degree-`d` Hilbert family over `Spec k` is of this form.
+Let $X$ be a separated scheme over $S$ that is smooth of relative dimension one. The Hilbert family
+$[x_1] + \dots + [x_n]$ of morphisms $x_i : T \to X$ is compatible with base change.
 
 ## Main results
 
-* `DCAG.Hilbert.baseChange_familyOfPoints`: the base change of `[x₁] + ⋯ + [xₙ]` along
-  `g` is `[g ≫ x₁] + ⋯ + [g ≫ xₙ]`.
+* `DCAG.Hilbert.baseChange_familyOfPoints`: the base change along $g$ of $[x_1] + \dots + [x_n]$ is
+  $[x_1 g] + \dots + [x_n g]$.
 
 ## References
 
 * [Stacks Project, Tag 0B9F](https://stacks.math.columbia.edu/tag/0B9F)
-* [Stacks Project, Tag 0B9G](https://stacks.math.columbia.edu/tag/0B9G)
 -/
 
 @[expose] public noncomputable section
@@ -39,17 +38,18 @@ universe u
 
 namespace DCAG.Hilbert
 
-/-- **The family of a tuple of points is compatible with base change**: the base change of
-`[x₁] + ⋯ + [xₙ]` along `g : T' ⟶ T` is `[g ≫ x₁] + ⋯ + [g ≫ xₙ]`. -/
+/-- The base change along $g : T' \to T$ of the family $[x_1] + \dots + [x_n]$ is the family
+$[x_1 g] + \dots + [x_n g]$. -/
 theorem baseChange_familyOfPoints {S : Scheme.{u}} (X : Over S) [SmoothOfRelativeDimension 1 X.hom]
     [IsSeparated X.hom] {T' T : Over S} (g : T' ⟶ T) {n : ℕ} (x : Fin n → (T ⟶ X)) :
-    DCAG.Hilbert.baseChange X g (familyOfPoints X T x) =
-      familyOfPoints X T' fun i => g ≫ x i := by
+    baseChange X g (familyOfPoints X T x) = familyOfPoints X T' fun i ↦ g ≫ x i := by
   refine HilbertFamily.ext ?_
-  change (familyOfPoints X T x).ideal.comap (familyBaseChangeMap X g) = _
-  rw [familyOfPoints_ideal, familyOfPoints_ideal, DCAG.IdealSheaf.comap_prod]
-  refine Finset.prod_congr rfl fun i _ => ?_
+  rw [baseChange_ideal, familyOfPoints_ideal, familyOfPoints_ideal,
+    DCAG.IdealSheaf.comap_prod]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
   have := isClosedImmersion_pointGraph_of_isSeparated X _ (x i)
   exact pointIdeal_comap_familyBaseChangeMap X g _
 
 end DCAG.Hilbert
+
+end

@@ -2,31 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Devissage/CompactGeneratedNatTransPositions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Preliminaries.Categories.EqToHomAbsorption
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleCoproduct
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorCounitDevissage
-public import Preliminaries.DerivedCategories.CompactObjects.ThickSubcategory
-public import Preliminaries.DerivedCategories.CompactObjects.CellStructure
-public import Preliminaries.DerivedCategories.CompactObjects.CompactGenerators
+public import Preliminaries.DifferentialGradedAlgebra.Module.HomotopyLifting
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
 public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Ext
 
-/-! # The remaining two positions of the five lemma for a transformation of exact functors
+/-!
+# Transformations of exact functors on a distinguished triangle
 
-`DCAG.CompactDevissage.isIso_app_obj₃` says that a transformation `τ : F ⟶ G` of exact
-functors compatible with the translation is invertible at the third vertex of a distinguished
-triangle as soon as it is invertible at the first two. The dévissage of [Stacks, Tag 0FQE] asks
-for all three positions, and the other two are deduced here by rotating the triangle: the inverse
-rotation moves the second vertex into third position, and the rotation moves the shift of the
-first vertex there.
+Let `τ : F ⟶ G` be a transformation of exact functors of triangulated categories that commutes with
+the shift. If `τ` is an isomorphism on two objects of a distinguished triangle, it is one on the
+third. Here the third object is the second or the first of the triangle.
 
 ## Main results
 
-* `DCAG.CompactDevissage.isIso_app_obj₂`
-* `DCAG.CompactDevissage.isIso_app_obj₁`
+* `DCAG.CompactDevissage.isIso_app_obj₂`: `τ` is an isomorphism on the second object.
+* `DCAG.CompactDevissage.isIso_app_obj₁`: `τ` is an isomorphism on the first object.
+
+## References
+
+* [Stacks Project, Tag 0FQE](https://stacks.math.columbia.edu/tag/0FQE)
 -/
 
 @[expose] public noncomputable section
@@ -48,8 +55,8 @@ variable {D : Type u₁} [Category.{v₁} D] [Preadditive D] [Limits.HasZeroObje
   {F G : D ⥤ D'} [F.CommShift ℤ] [G.CommShift ℤ] [F.IsTriangulated] [G.IsTriangulated]
   (τ : F ⟶ G) [NatTrans.CommShift τ ℤ]
 
-/-- Invertibility of `τ` at the second vertex of a distinguished triangle, from the first and the
-third: the inverse rotation moves the second vertex into third position. -/
+/-- If `τ` is an isomorphism on the first and the third object of a distinguished triangle, it is
+one on the second. -/
 theorem isIso_app_obj₂ (T : Pretriangulated.Triangle D)
     (hT : T ∈ Pretriangulated.distinguishedTriangles) (h₁ : IsIso (τ.app T.obj₁))
     (h₃ : IsIso (τ.app T.obj₃)) : IsIso (τ.app T.obj₂) :=
@@ -57,8 +64,8 @@ theorem isIso_app_obj₂ (T : Pretriangulated.Triangle D)
     (Pretriangulated.inv_rot_of_distTriang T hT)
     (isIso_app_shift τ h₃ (-1)) h₁
 
-/-- Invertibility of `τ` at the first vertex of a distinguished triangle, from the second and the
-third: the rotation moves the shift of the first vertex into third position. -/
+/-- If `τ` is an isomorphism on the second and the third object of a distinguished triangle, it is
+one on the first. -/
 theorem isIso_app_obj₁ (T : Pretriangulated.Triangle D)
     (hT : T ∈ Pretriangulated.distinguishedTriangles) (h₂ : IsIso (τ.app T.obj₂))
     (h₃ : IsIso (τ.app T.obj₃)) : IsIso (τ.app T.obj₁) := by
@@ -66,11 +73,9 @@ theorem isIso_app_obj₁ (T : Pretriangulated.Triangle D)
     isIso_app_obj₃ τ T.rotate
       (Pretriangulated.rot_of_distTriang T hT) h₂ h₃
   exact isIso_app_of_iso τ
-    ((shiftFunctorCompIsoId D (1 : ℤ) (-1) (by omega)).app T.obj₁)
+    ((shiftFunctorCompIsoId D (1 : ℤ) (-1) (by lia)).app T.obj₁)
     (isIso_app_shift τ h (-1))
 
 end FiveLemma
 
 end DCAG.CompactDevissage
-
-end

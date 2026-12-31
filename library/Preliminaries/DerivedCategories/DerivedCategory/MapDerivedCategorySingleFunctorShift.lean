@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/MapDerivedCategorySingleFunctorShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,23 +11,18 @@ public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Shift.SingleFunctors
 
 /-!
-# The single-functor comparison of an exact functor commutes with shifts
+# An exact functor and the single complexes, with the shift
 
-Let `F : C₁ ⥤ C₂` be an exact additive functor between abelian categories and write
-`F.mapDerivedCategory : D(C₁) ⥤ D(C₂)` for the induced functor. Mathlib's
-`CategoryTheory.Functor.mapDerivedCategorySingleFunctor n` identifies `F(A[-n])` with `(F A)[-n]`
-separately in each degree `n`. This file proves that these identifications are compatible with
-the identifications `A[-q] ≅ (A[0])[-q]` of a single complex with the shift of the single complex
-in degree `0` (`DerivedCategory.singleFunctors`), the derived functor being moved past the shift
-by its `CommShift` structure: the family is an isomorphism of `CategoryTheory.SingleFunctors`.
+An exact additive functor `F : C₁ ⥤ C₂` satisfies `F(A[-n]) ≅ (F A)[-n]` in the derived categories
+(`CategoryTheory.Functor.mapDerivedCategorySingleFunctor`). These isomorphisms commute with the
+shift.
 
 ## Main definitions
 
-* `DCAG.MapDerivedCategorySingleShift.precomp`: precomposition of a family of single functors
-  with a functor.
-* `DCAG.MapDerivedCategorySingleShift.mapDerivedCategorySingleFunctorsIso`: the isomorphism of
-  single functors `(single ⋙ F.mapDerivedCategory) ≅ (F ⋙ single)` whose components are
-  `CategoryTheory.Functor.mapDerivedCategorySingleFunctor`.
+* `DCAG.MapDerivedCategorySingleShift.precomp`: a family of single functors, composed with a functor
+  into its source.
+* `DCAG.MapDerivedCategorySingleShift.mapDerivedCategorySingleFunctorsIso`: the isomorphisms
+  `F(A[-n]) ≅ (F A)[-n]`, as an isomorphism of families of single functors.
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +38,8 @@ section Precomp
 variable {C₁ : Type u₁} [Category.{v₁} C₁] {C₂ : Type u₂} [Category.{v₂} C₂]
   {D : Type u₃} [Category.{v₃} D] [Preadditive D] [HasShift D ℤ]
 
-/-- **Precomposition of a family of single functors with a functor** `F : C₁ ⥤ C₂`: the functors
-`F ⋙ S.functor a`, with the shift isomorphisms of `S` whiskered by `F`. -/
+/-- The family of single functors `F ⋙ S.functor a`, for a family `S` and a functor `F : C₁ ⥤ C₂`.
+-/
 @[simps functor]
 def precomp (F : C₁ ⥤ C₂) (S : SingleFunctors C₂ D ℤ) : SingleFunctors C₁ D ℤ where
   functor a := F ⋙ S.functor a
@@ -72,46 +68,42 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁]
   {C₂ : Type u₂} [Category.{v₂} C₂] [Abelian C₂]
   (F : C₁ ⥤ C₂) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- At the level of cochain complexes, applying `F` degreewise to the single complexes is
-precomposing the single complexes with `F`, compatibly with shifts. -/
+/-- An additive functor `F` carries the complex `A[-n]` to `(F A)[-n]`, and these isomorphisms of
+complexes commute with the shift. -/
 def mapHomologicalComplexSingleFunctorsIso :
     (CochainComplex.singleFunctors C₁).postcomp (F.mapHomologicalComplex (ComplexShape.up ℤ)) ≅
       precomp F (CochainComplex.singleFunctors C₂) :=
   SingleFunctors.isoMk
-    (fun a => HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) a)
-    (fun n a a' ha' => by
+    (fun a ↦ HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) a)
+    (fun n a a' ha' ↦ by
       ext X i
-      obtain rfl : a' = a + n := by omega
+      obtain rfl : a' = a + n := by lia
       by_cases h : i = a
       · subst h
-        simp only [CochainComplex.singleFunctors, Functor.comp_obj,
-          CochainComplex.shiftFunctor_obj_X', SingleFunctors.postcomp_functor,
-          Functor.mapHomologicalComplex_obj_X, NatTrans.comp_app,
-          SingleFunctors.postcomp_shiftIso_hom_app, NatIso.ofComponents_hom_app, Category.assoc,
+        simp only [CochainComplex.singleFunctors, NatTrans.comp_app, HomologicalComplex.comp_f]
+        refine Eq.trans ?_ (congrArg (· ≫ (((precomp F
+          (CochainComplex.singleFunctors C₂)).shiftIso n i (i + n) ha').hom.app X).f i)
+          (HomologicalComplex.singleMapHomologicalComplex_hom_app_self
+            F (ComplexShape.up ℤ) (i + n) X)).symm
+        simp only [Functor.comp_obj, CochainComplex.shiftFunctor_obj_X',
+          SingleFunctors.postcomp_functor, Functor.mapHomologicalComplex_obj_X,
+          SingleFunctors.postcomp_shiftIso_hom_app, NatIso.ofComponents_hom_app,
           HomologicalComplex.comp_f, Functor.mapHomologicalComplex_commShiftIso_inv_app_f,
           Functor.mapHomologicalComplex_map_f, HomologicalComplex.Hom.isoOfComponents_hom_f,
-          eqToIso.hom, eqToHom_map, HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
+          eqToIso.hom, Category.id_comp,
+          HomologicalComplex.singleMapHomologicalComplex_hom_app_self,
           HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq, eqToIso.inv,
-          eqToHom_trans, Category.id_comp, Functor.whiskerRight_app, precomp_shiftIso_hom_app]
-        change _ = ((shiftFunctor (HomologicalComplex C₂ (ComplexShape.up ℤ)) n).map
-            ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) (i + n)).hom.app
-              X)).f i ≫ (HomologicalComplex.Hom.isoOfComponents _ _).hom.f i
-        rw [CochainComplex.shiftFunctor_map_f',
-          HomologicalComplex.singleMapHomologicalComplex_hom_app_self]
-        simp only [HomologicalComplex.singleObjXSelf, HomologicalComplex.singleObjXIsoOfEq,
-          eqToHom_map, eqToIso.hom]
-        dsimp only [HomologicalComplex.Hom.isoOfComponents]
-        simp only [eqToIso.hom, eqToIso.inv, eqToHom_trans]
-        exact (eqToHom_trans _ _).trans (eqToHom_trans _ _).symm
+          CochainComplex.singleFunctors, precomp_shiftIso_hom_app]
+        rw [eqToHom_map F, eqToHom_map F, eqToHom_map F]
+        exact (congrArg (_ ≫ ·) (eqToHom_trans _ _)).trans ((eqToHom_trans _ _).trans
+          ((congrArg (· ≫ _) (eqToHom_trans _ _)).trans (eqToHom_trans _ _)).symm)
       · apply IsZero.eq_of_tgt
         exact HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) a (F.obj X) i h)
 
 variable [HasDerivedCategory.{w₁} C₁] [HasDerivedCategory.{w₂} C₂]
 
-/-- The isomorphism `(single ⋙ F.mapDerivedCategory) ≅ (F ⋙ single)` of families of single
-functors into `D(C₂)`. Its components are `CategoryTheory.Functor.mapDerivedCategorySingleFunctor`
-(`mapDerivedCategorySingleFunctorsIso_hom_hom_app`); being an isomorphism of single functors, it
-is compatible with the shift isomorphisms. -/
+/-- An exact functor `F` carries `A[-n]` in the derived category to `(F A)[-n]`, and these
+isomorphisms commute with the shift. -/
 def mapDerivedCategorySingleFunctorsIso :
     (DerivedCategory.singleFunctors C₁).postcomp F.mapDerivedCategory ≅
       precomp F (DerivedCategory.singleFunctors C₂) :=
@@ -123,12 +115,12 @@ def mapDerivedCategorySingleFunctorsIso :
       (F.mapHomologicalComplex (ComplexShape.up ℤ)) DerivedCategory.Q).symm ≪≫
     (SingleFunctors.postcompFunctor C₁ ℤ DerivedCategory.Q).mapIso
       (mapHomologicalComplexSingleFunctorsIso F) ≪≫
-    SingleFunctors.isoMk (fun _ => Functor.associator _ _ _) (fun n a a' ha' => by
+    SingleFunctors.isoMk (fun _ ↦ Functor.associator _ _ _) (fun n a a' ha' ↦ by
       ext X
       simp [precomp, DerivedCategory.singleFunctors])
 
-/-- The components of `mapDerivedCategorySingleFunctorsIso` are Mathlib's single-functor
-comparisons. -/
+/-- The components of `mapDerivedCategorySingleFunctorsIso` are the isomorphisms
+`Functor.mapDerivedCategorySingleFunctor`. -/
 lemma mapDerivedCategorySingleFunctorsIso_hom_hom_app (a : ℤ) (A : C₁) :
     ((mapDerivedCategorySingleFunctorsIso F).hom.hom a).app A =
       (F.mapDerivedCategorySingleFunctor a).hom.app A := by
@@ -144,8 +136,8 @@ lemma mapDerivedCategorySingleFunctorsIso_hom_hom_app (a : ℤ) (A : C₁) :
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.refl_hom,
     Functor.whiskerLeft_app, Functor.associator_inv_app, DerivedCategory.Q_obj_single_obj,
     NatTrans.id_app, Category.comp_id]
-  erw [Category.comp_id, Category.id_comp]
-  rfl
+  exact (congrArg (F.mapDerivedCategoryFactors.hom.app _ ≫ ·) (Category.comp_id _)).trans
+    (Category.id_comp _).symm
 
 end Exact
 

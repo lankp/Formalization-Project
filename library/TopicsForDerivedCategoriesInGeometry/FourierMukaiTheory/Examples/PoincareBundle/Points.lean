@@ -6,14 +6,14 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleCharts
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ProperConnectedFibresOverAffine
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.LocalRingDepth
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.DepthBound
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension
 public import SchemeTheory.EtaleCohomology.Trace.PointCountMonotone
 public import SchemeTheory.Varieties.Curve.SmoothStalk
 public import SchemeTheory.Varieties.Smooth.Regular
@@ -70,8 +70,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] BigFppfSite.hasPullbacks_schemes pointTopology
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 
@@ -99,7 +97,7 @@ theorem range_pointsMap_pointSpaceHom :
     Set.range (pointsMap B S hS _ (pointSpaceHom hS hk σ a).hom) = {spacePoint hS hk σ a} := by
   have key (x) : pointsMap B S hS _ (pointSpaceHom hS hk σ a).hom x = spacePoint hS hk σ a := by
     refine (pointsEquivScheme B S hS (overObject hS hk σ A)).injective ?_
-    refine (pointsToScheme_pointsMap B S hS (pointSiteHom hS hk σ a) x).trans ?_
+    refine (pointsToScheme_pointsMap_yoneda B S hS (pointSiteHom hS hk σ a) x).trans ?_
     rw [spacePoint_eq, Equiv.apply_symm_apply]
     exact congrArg a.left (Subsingleton.elim (α := PrimeSpectrum k) _ _)
   refine Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩
@@ -114,7 +112,7 @@ theorem exists_spacePoint_eq [IsAlgClosed k] {p : Pts (schemeSpace (overObject h
     (hp : IsClosedPt p) : ∃ a : 𝟙_ (Over (Spec (.of k))) ⟶ A, spacePoint hS hk σ a = p := by
   let e := pointsEquivScheme B S hS (overObject hS hk σ A)
   have hx : IsClosed ({e p} : Set A.left) := by
-    have := hp.preimage (continuous_pointsEquivScheme_symm (overObject hS hk σ A))
+    have := hp.preimage (schemePointsHomeomorph B S hS (overObject hS hk σ A)).symm.continuous
     exact (Set.ext fun x ↦ e.symm_apply_eq : e.symm ⁻¹' {p} = {e p}) ▸ this
   refine ⟨Over.homMk (pointOfClosedPoint A.hom (e p) hx) (pointOfClosedPoint_comp _ _ _), ?_⟩
   rw [spacePoint_eq]
@@ -141,7 +139,7 @@ theorem isClosedPt_spacePoint : IsClosedPt (spacePoint hS hk σ a) := by
   rw [spacePoint_eq]
   have := isClosedImmersion_point_left a
   have hc : IsClosed ({IsLocalRing.closedPoint k} : Set (PrimeSpectrum k)) := isClosed_discrete _
-  have h := isClosedMap_pointsEquivScheme_symm (overObject hS hk σ A) _
+  have h := (schemePointsHomeomorph B S hS (overObject hS hk σ A)).symm.isClosedMap _
     (a.left.isClosedEmbedding.isClosedMap _ hc)
   have hi : (pointsEquivScheme B S hS (overObject hS hk σ A)).symm ''
       (a.left '' {IsLocalRing.closedPoint k}) =
@@ -182,13 +180,14 @@ theorem isInvertible_and_isTrivial_poincareSheaf :
           DCAG.SheafOfModules.schemeTensor A.left
             (DCAG.Groupoids.pullbackOver (DCAG.Groupoids.translate a)
               (DCAG.Divisors.invertibleSheaf' (DCAG.Groupoids.unitIdeal A)))
-            (DCAG.Divisors.negativeTwist' (DCAG.Groupoids.unitIdeal A))) :=
+            (DCAG.Divisors.negativeTwist' (DCAG.Groupoids.unitIdeal A))) := by
   have := isCommMonObj_of_isProper_of_geometricallyIntegral A
   have hL := DCAG.Groupoids.isInvertible_invertibleSheaf_unitIdeal A hA
   have hN := DCAG.Groupoids.isInvertible_negativeTwist_unitIdeal A hA
   have hLN := DCAG.Groupoids.isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal A hA
-  ⟨DCAG.Groupoids.isInvertible_poincareSheaf A hA,
-    DCAG.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf A _ _ hL hN hLN,
+  have hP := DCAG.Groupoids.isInvertible_poincareSheaf A hA
+  rw [DCAG.Groupoids.poincareSheaf_eq] at hP ⊢
+  exact ⟨hP, DCAG.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf A _ _ hL hN hLN,
     DCAG.Groupoids.isTrivial_pullbackOver_id_one_mumfordSheaf A _ _ hL hN hLN,
     DCAG.Groupoids.nonempty_pullbackOver_point_mumfordSheaf_iso A _ _ hL hN⟩
 
@@ -239,9 +238,9 @@ Source statement: "Moreover, its transform $\Phi_{\mathcal{P}}(\mathcal{O}_a)$ i
 $\mathcal{P}$ to $\{a\}\times_kA\cong A$, which is an invertible sheaf."
 
 The restriction is the inverse image under `(a, 1) : A ⟶ A ×_k A`, the module of
-`isInvertible_and_isTrivial_poincareSheaf`. -/
+`isInvertible_and_isTrivial_poincareSheaf`.  The statement holds over any field. -/
 @[paper Lan26k "exm:poincare" "(transform of a point)"]
-theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
+theorem nonempty_transformOver_pointSheaf_iso :
     Nonempty ((transformOver (schemeSpaceMap (overHom hS hk σ A))
         (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
           (pointSheaf hS hk σ a) ≅
@@ -251,17 +250,19 @@ theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
     DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf
       (DCAG.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
         (DCAG.Groupoids.poincareSheaf A)) := by
+  have hK := dqc_poincareKernel hS hk σ A hA
+  rw [poincareKernel_eq] at hK ⊢
   have hP := DCAG.Groupoids.isInvertible_poincareSheaf A hA
   have := smooth_of_isAbelianVariety k A
   have ha := isClosedImmersion_pointSpaceHom hS hk σ a
   have hfl : IsFlatHom (schemeSpaceMap (overHom hS hk σ A)) :=
-    isFlat_of_isGorenstein B S hS (schemeSpace _).2 (schemeSpace _).2 _
+    isFlat_of_isGorenstein B S hS _
       (isEllipticFibration_of_isAbelianVariety hS hk σ A hA).isGorenstein
   obtain ⟨e⟩ := nonempty_transformOver_push_section_iso (schemeSpaceMap (overHom hS hk σ A))
     (schemeSpaceMap (overHom hS hk σ A)) (pointSpaceHom hS hk σ a)
     (pointSpaceHom_comp_structure hS hk σ a)
     (isQuasiCompact_of_isClosedImmersion B S hS _ (schemeSpace _).2 (schemeSpace _).2 ha)
-    (isQuasiSeparated_of_isClosedImmersion B S hS ha) hfl (dqc_poincareKernel hS hk σ A hA)
+    (isQuasiSeparated_of_isClosedImmersion B S hS ha) hfl hK
   obtain ⟨e'⟩ := nonempty_pull_squareModule_iso hS hk σ A
     (f' := overHom hS hk σ A ≫ pointSiteHom hS hk σ a) (g' := 𝟙 _) (f := toUnit A ≫ a) (g := 𝟙 A)
     (Functor.map_comp _ _ _) (CategoryTheory.Functor.map_id _ _)
@@ -269,7 +270,7 @@ theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
       (schemeSpaceMap_comp _ _).symm)
     ((sectionFibre_snd _ _ _ _).trans (schemeSpaceMap_id _).symm)
     (DCAG.Groupoids.poincareSheaf A) hP
-  rw [pointSheaf_eq, poincareKernel_eq]
+  rw [pointSheaf_eq]
   exact ⟨⟨e ≪≫ e'⟩, DCAG.Groupoids.isInvertible_pullbackOver _ _ hP⟩
 
 include hA in
@@ -278,7 +279,7 @@ include hA in
 
 Source statement: "In particular, $\operatorname{Supp}(\Phi_{\mathcal{P}}(\mathcal{O}_a))=|A|$." -/
 @[paper Lan26k "exm:poincare" "(support)"]
-theorem supp_transformOver_pointSheaf [IsAlgClosed k] :
+theorem supp_transformOver_pointSheaf :
     supp _ ((transformOver (schemeSpaceMap (overHom hS hk σ A))
       (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
         (pointSheaf hS hk σ a)) = Set.univ := by
@@ -307,13 +308,13 @@ theorem localRingDepth_eq_one {p : Pts (schemeSpace (overObject hS hk σ A))} (h
   have := smooth_of_isAbelianVariety k A
   have hx : IsClosed ({e p} : Set A.left) :=
     (Set.ext fun x ↦ e.symm_apply_eq : e.symm ⁻¹' {p} = {e p}) ▸
-      hp.preimage (continuous_pointsEquivScheme_symm U)
+      hp.preimage (schemePointsHomeomorph B S hS U).symm.continuous
   have hR : IsDiscreteValuationRing (A.left.presheaf.stalk (e p)) :=
     IsCurve.isDiscreteValuationRing_stalk_of_isClosed k A.hom hx
   have ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)))
         (yoneda.map (𝟙 U)) :=
-    (presheaf_yoneda_map_iff B S hS inferInstance (𝟙 U)).2 (by
+    (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ (𝟙 U)).2 (by
       rw [CategoryTheory.Functor.map_id]
       infer_instance)
   have hu : ChartPoint B S hS U (yoneda.map (𝟙 U)) (e p) p := by
@@ -335,7 +336,7 @@ points.
 
 Source statement: "Thus, the support appearing in Theorem 5.2 need not be finite." -/
 @[paper Lan26k "exm:poincare" "(infinite support)"]
-theorem infinite_supp_transformOver_pointSheaf [IsAlgClosed k] :
+theorem infinite_supp_transformOver_pointSheaf :
     {p | IsClosedPt p ∧ p ∈ supp _ ((transformOver (schemeSpaceMap (overHom hS hk σ A))
       (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
         (pointSheaf hS hk σ a))}.Infinite := by
@@ -345,7 +346,7 @@ theorem infinite_supp_transformOver_pointSheaf [IsAlgClosed k] :
     (pointsEquivScheme B S hS (overObject hS hk σ A)).symm.injective.injOn).mono ?_
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨?_, Set.mem_univ _⟩
-  have h := isClosedMap_pointsEquivScheme_symm (overObject hS hk σ A) {x} hx
+  have h := (schemePointsHomeomorph B S hS (overObject hS hk σ A)).symm.isClosedMap {x} hx
   rwa [Set.image_singleton] at h
 
 end DCAG.Examples

@@ -5,6 +5,12 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.PushforwardBiduality
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorComparisonIso
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorUnit
@@ -114,7 +120,7 @@ theorem eq_tensorComparison_iff {H : D ⥤ D} (adjE : tensorLeft E ⊣ H) (G₀ 
   have hβ : (interchange M (F.obj B) E).inv ≫ (β_ E (M ⊗ F.obj B)).inv =
       (β_ E M).inv ▷ F.obj B ≫ (α_ E M (F.obj B)).hom := by
     rw [Iso.inv_comp_eq, BraidedCategory.braiding_tensor_right_inv]
-    simp [interchange, SymmetricCategory.braiding_swap_eq_inv_braiding E (F.obj B)]
+    simp [interchange_hom, SymmetricCategory.braiding_swap_eq_inv_braiding E (F.obj B)]
   have hs : ((adjR.comp adj').homEquiv _ _).symm c =
       G.map ((β_ E (M ⊗ F.obj B)).inv ≫ E ◁ c ≫ adjE.counit.app _) ≫ adj'.counit.app _ := by
     rw [Adjunction.homEquiv_counit, Adjunction.comp_counit_app, hc, Functor.comp_map,
@@ -138,8 +144,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
@@ -230,7 +234,8 @@ theorem exists_qcReflexMapOfAdj_comp_eq {E A : (Dqc X).FullSubcategory}
     homEquiv_symm_qcReflexMapOfAdj _ _ _
   have h₃ : m.hom.app E ≫ (braidQc E).hom.app _ =
       (braidQc E).hom.app (H.obj A) ≫ (tensorQcRight E).map (r.hom.app A) :=
-    (braidQc E).hom.naturality (r.hom.app A)
+    (congrArg (· ≫ (braidQc E).hom.app _) (tensorQcRightMapIso_hom_app (r.app A) E)).trans
+      ((braidQc E).hom.naturality (r.hom.app A))
   refine h₁.trans (Eq.symm ?_)
   rw [Adjunction.homEquiv_counit, hc, NatTrans.naturality_assoc, ← Adjunction.homEquiv_counit, h₂]
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ adj₁.counit.app A) h₃)).trans

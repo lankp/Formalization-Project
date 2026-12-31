@@ -105,7 +105,7 @@ theorem exists_isOpen_forall_localRingDimension_eq (hX : IsDecentSpace B S hS X.
     rw [Set.sUnion_eq_biUnion]
     exact (NoetherianSpace.finite_irreducibleComponents.subset fun Z hZ ↦ hZ.1).isClosed_biUnion
       fun Z hZ ↦ isClosed_of_mem_irreducibleComponents Z hZ.1
-  refine ⟨_, isOpenMap_pointsMap_of_etale B S hS X.2 U a ha _
+  refine ⟨_, AlgebraicGeometry.Space.isOpenMap_pointsMap_of_presheafEtale B S hS a ha _
     (hC.isOpen_compl.preimage e.continuous), ⟨y, fun ⟨Z, hZ, hy⟩ ↦ hZ.2 hy, rfl⟩, ?_⟩
   rintro _ ⟨v, hv, rfl⟩ hz
   obtain ⟨Z, hZ, hvZ, hd⟩ :=

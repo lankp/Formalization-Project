@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UliftForPresentationPreservesInjectives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Adjunction
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
 public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroUnitULift
@@ -15,29 +16,7 @@ public import Preliminaries.SitesAndSheaves.UniverseLiftSeparator
 public import SchemeTheory.Descent.SectionUniverseLift
 
 /-!
-# The universe lift of sheaves of modules preserves injective objects
-
-Let `R` be a sheaf of rings on a site `C`. Raising the universe of the sections of sheaves of
-`R`-modules, `SheafOfModules.uliftForPresentationFunctor`, carries injective objects to injective
-objects, from the universe `max v r` of the morphisms of the site and of the rings to any universe
-containing the site.
-
-The lift has no left adjoint, so this is proved through Baer's criterion in the form
-`CategoryTheory.IsGrothendieckAbelian.generatingMonomorphisms_rlp`: it suffices to extend along
-the subobjects of one separator of the larger category. The lift of a separator is a separator,
-since the essential image of the lift is closed under subobjects
-(`SheafOfModules.exists_iso_uliftForPresentationMap_of_mono`) and contains the separating family
-`j_{U!} 𝒪_U` of the extensions by zero of the structure sheaf; and an extension problem along a
-subobject of a lift is the lift of an extension problem in the smaller universe.
-
-## Main results
-
-* `SheafOfModules.injective_uliftForPresentation_of_isSeparator`: the lift of an injective sheaf
-  of modules is injective, given a separator of the larger category which is a lift.
-* `SheafOfModules.isSeparator_uliftForPresentation_of_isSeparator`: the lift of a separator is a
-  separator.
-* `SheafOfModules.uliftForPresentationFunctor_preservesInjectiveObjects`: **the universe lift of
-  sheaves of modules preserves injective objects.**
+# The lift to a larger universe preserves injective sheaves of modules
 -/
 
 @[expose] public noncomputable section
@@ -56,9 +35,8 @@ variable [HasWeakSheafify J AddCommGrpCat.{max t m}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max t m}]
   [IsGrothendieckAbelian.{z} (SheafOfModules.{max t m} R)]
 
-/-- **The universe lift of an injective sheaf of modules is injective**, as soon as the larger
-category of sheaves of modules is Grothendieck abelian with a separator which is itself a
-universe lift. -/
+/-- If the lift of `G` is a separator, then the lift of an injective sheaf of modules is injective.
+-/
 theorem injective_uliftForPresentation_of_isSeparator {G : SheafOfModules.{m} R}
     (hG : IsSeparator (uliftForPresentation.{u, v, r, m, t} G))
     (I : SheafOfModules.{m} R) [Injective I] :
@@ -69,7 +47,7 @@ theorem injective_uliftForPresentation_of_isSeparator {G : SheafOfModules.{m} R}
   obtain ⟨T', i', _, e, he⟩ := exists_iso_uliftForPresentationMap_of_mono T.arrow
   have key : HasLiftingProperty (uliftForPresentationMap.{u, v, r, m, t} i')
       (0 : uliftForPresentation.{u, v, r, m, t} I ⟶ 0) := by
-    refine ⟨fun {f g} sq => ?_⟩
+    refine ⟨fun {f g} sq ↦ ?_⟩
     let l := uliftForPresentationMap.{u, v, r, m, t}
       (Injective.factorThru (uliftForPresentationMapDown f) i')
     have hl : uliftForPresentationMap.{u, v, r, m, t} i' ≫ l = f := by
@@ -87,8 +65,7 @@ open DCAG.SheafOfModules
 
 attribute [local instance] siteHasSheafify siteWEqualsLocallyBijective
 
-/-- The extension by zero `j_{U!} 𝒪_U` of the structure sheaf, with sections in a universe
-containing the site, is the universe lift of the one with sections in the universe `max v r`. -/
+/-- The extension by zero of `O_U` in the larger universe is a lift. -/
 theorem extensionByZeroUnit_mem_essImage_uliftForPresentationFunctor
     [HasWeakSheafify J AddCommGrpCat.{max v r}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{max v r}] (U : C) :
@@ -106,8 +83,7 @@ theorem extensionByZeroUnit_mem_essImage_uliftForPresentationFunctor
       (PresheafOfModules.sheafification.{max u v r t} (𝟙 R.obj)).mapIso e.symm ≪≫
       extensionByZeroUnitULiftIso.{u, v, r, t} R U⟩⟩
 
-/-- The extensions by zero `j_{U!} 𝒪_U` of the structure sheaf separate sheaves of modules:
-morphisms out of `j_{U!} 𝒪_U` are the sections over `U` (Stacks 0G1V). -/
+/-- The extensions by zero of the `O_U` separate sheaves of modules. -/
 theorem isSeparating_ofObj_extensionByZeroUnit :
     (ObjectProperty.ofObj (extensionByZeroUnit.{u, v, r, t} R)).IsSeparating := by
   intro M N f g h
@@ -120,7 +96,7 @@ theorem isSeparating_ofObj_extensionByZeroUnit :
 variable [HasSheafify J AddCommGrpCat.{max v r}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max v r}]
 
-/-- **The universe lift of a separator of sheaves of modules is a separator.** -/
+/-- The lift of a separator is a separator. -/
 theorem isSeparator_uliftForPresentation_of_isSeparator {G : SheafOfModules.{max v r} R}
     (hG : IsSeparator G) :
     IsSeparator (uliftForPresentation.{u, v, r, max v r, max u v r t} G) := by
@@ -134,9 +110,7 @@ theorem isSeparator_uliftForPresentation_of_isSeparator {G : SheafOfModules.{max
   · rintro _ ⟨U⟩
     exact extensionByZeroUnit_mem_essImage_uliftForPresentationFunctor.{u, v, r, t} R U
 
-/-- **The universe lift of sheaves of modules preserves injective objects**, from the universe
-`max v r` of the morphisms of the site and of the rings to any universe containing the site, as
-soon as sheaves of modules in the smaller universe have a separator. -/
+/-- The lift to a larger universe preserves injective sheaves of modules. -/
 theorem uliftForPresentationFunctor_preservesInjectiveObjects
     [HasSeparator (SheafOfModules.{max v r} R)] :
     (uliftForPresentationFunctor.{u, v, r, max v r, max u v r t} (R := R)).PreservesInjectiveObjects
@@ -151,5 +125,3 @@ theorem uliftForPresentationFunctor_preservesInjectiveObjects
 end Separator
 
 end SheafOfModules
-
-end

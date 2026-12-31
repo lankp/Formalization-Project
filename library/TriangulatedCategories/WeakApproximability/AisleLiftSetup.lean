@@ -107,6 +107,16 @@ def K : ℤ := S.A + 1
 /-- The envelope bound `B = 3A`. -/
 def B : ℤ := 3 * S.A
 
+/-- The cutoff `K` is `A + 1`. -/
+theorem K_eq : S.K = S.A + 1 := rfl
+
+/-- The envelope bound `B` is `3A`. -/
+theorem B_eq : S.B = 3 * S.A := rfl
+
+/-- Every morphism from `G` to an object of `D^{≤-A}` is zero. -/
+theorem hom_eq_zero_of_le {Y : D} (hY : S.tD.le (-S.A) Y) (f : S.G ⟶ Y) : f = 0 :=
+  S.G_hom_vanishing hY f
+
 /-- The class `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`. -/
 def P : ObjectProperty D := envelope.{vD} S.G (-S.B) S.B ⊓ S.tD.le S.K
 
@@ -256,8 +266,7 @@ theorem tD_le_zero_eq_coprod [HasCoproducts.{v} D] : S.tD.le 0 = Coprod.{v} (shi
 aisle. -/
 theorem G_mem_le_zero [HasCoproducts.{v} D] : S.tD.le 0 S.G := by
   rw [S.tD_le_zero_eq_coprod]
-  apply Coprod.of_mem
-  exact ⟨0, le_rfl, ⟨(shiftFunctorZero D ℤ).symm.app S.G⟩⟩
+  exact coprod_shiftTail_self S.G
 
 end GluingSetup
 end DCAG.WeakApproximability

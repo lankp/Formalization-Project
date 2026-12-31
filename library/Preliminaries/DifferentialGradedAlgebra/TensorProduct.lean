@@ -2,54 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/TensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.LinearAlgebra.TensorProduct.Graded.Internal
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 
 /-!
 # Tensor products of differential graded algebras
 
-For differential graded algebras `(A, d)` and `(B, d)` over a commutative ring `R`, the tensor
-product `A ⊗_R B` is again a differential graded algebra: its multiplication carries the Koszul
-sign, `(a ⊗ b) · (a' ⊗ b') = (-1)^(deg b · deg a') (a a' ⊗ b b')`, its grading is the total
-degree, and its differential is `d (a ⊗ b) = d a ⊗ b + (-1)^(deg a) (a ⊗ d b)`.
+The tensor product `A ⊗_R B` of two differential graded algebras is a differential graded algebra
+with the product `(a ⊗ b) · (a' ⊗ b') = (-1)^(deg b · deg a') (a a' ⊗ b b')`, the total degree as
+grading and the differential `d (a ⊗ b) = d a ⊗ b + (-1)^(deg a) (a ⊗ d b)`.
 
 ## Main definitions
 
-* `DifferentialGradedAlgebra.tensorProductGrading`: the total grading, spanned by the
-  homogeneous pure tensors of a given total degree.
-* `DifferentialGradedAlgebra.tensorProductDifferential`: the signed tensor differential.
-* `DifferentialGradedAlgebra.TensorProductData`: the differential graded algebra axioms for
-  these explicit data.
-* `DifferentialGradedAlgebra.gradedTensorProduct`: the verification of those axioms, and
-  `DifferentialGradedAlgebra.tensorProduct`: the resulting differential graded algebra.
+* `DifferentialGradedAlgebra.tensorProductGrading`: the total grading
+* `DifferentialGradedAlgebra.tensorProductDifferential`: the differential
+* `DifferentialGradedAlgebra.tensorProduct`: the differential graded algebra
 
 ## Main results
 
-* `DifferentialGradedAlgebra.tmul_mem_grading`: a pure tensor of homogeneous elements of degrees
-  `p` and `q` has degree `p + q`.
-* `DifferentialGradedAlgebra.tensorProductDifferential_tmul`: the signed differential formula on
-  a pure tensor whose first factor is homogeneous.
-
-## Implementation notes
-
-The underlying algebra is Mathlib's `GradedTensorProduct`, which already has the Koszul-signed
-multiplication; its underlying module is identified with `A ⊗_R B` by `GradedTensorProduct.of`.
-The total grading is defined as the span of the homogeneous pure tensors of the given total
-degree, and the direct-sum decomposition it carries is obtained by reorganizing
-`A ⊗_R B = ⨁_(p,q) A^p ⊗ B^q` along the fibres of `(p, q) ↦ p + q`; the chain of equivalences
-`totalEquiv`, `componentEquiv` and `gradingEquiv` performs that reorganization.
-
-The construction produces a concrete `DifferentialGradedAlgebra`, so it can serve directly as
-the coefficient algebra for differential graded modules; it is stated through
-`TensorProductData` so that the grading and the differential appearing in the result are the two
-explicit ones defined here rather than whichever ones a bundled construction happens to choose.
+* `DifferentialGradedAlgebra.tensorProductDifferential_tmul`: the differential on pure tensors
 
 ## References
 
@@ -112,7 +88,7 @@ private theorem of_zsmul_tmul (n : ℤ) (x : A.A) (y : B.A) :
 
 /-- The signed differential on a pure tensor whose first factor has degree `p`, with the sign
 written as the integer `(-1)^p`. -/
-public lemma tensorProductDifferential_tmul_aux (p : ℤ) (a : A.grading p) (b : B.A) :
+public lemma tensorProductDifferential_tmul_zsmul (p : ℤ) (a : A.grading p) (b : B.A) :
     tensorProductDifferential A B ((a : A.A) ᵍ⊗ₜ[R] b) =
       (A.d a ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading) +
         (p.negOnePow : ℤ) • ((a : A.A) ᵍ⊗ₜ[R] B.d b) := by
@@ -122,11 +98,11 @@ public lemma tensorProductDifferential_tmul_aux (p : ℤ) (a : A.grading p) (b :
 
 /-- The signed differential on a pure tensor whose first factor has degree `p`, with the sign
 acting as the unit `(-1)^p`. -/
-public lemma tensorProductDifferential_tmul_aux' (p : ℤ) (a : A.grading p) (b : B.A) :
+public lemma tensorProductDifferential_tmul_units_smul (p : ℤ) (a : A.grading p) (b : B.A) :
     tensorProductDifferential A B ((a : A.A) ᵍ⊗ₜ[R] b) =
       (A.d a ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading) +
         p.negOnePow • ((a : A.A) ᵍ⊗ₜ[R] B.d b) := by
-  simpa only [Units.smul_def] using tensorProductDifferential_tmul_aux A B p a b
+  simpa only [Units.smul_def] using tensorProductDifferential_tmul_zsmul A B p a b
 
 /-- Regrouping `⨁_(p,q) A^p ⊗ B^q` along the fibres of `(p, q) ↦ p + q`. -/
 public noncomputable def fiberEquiv :
@@ -217,7 +193,7 @@ public lemma fiberMap_mem (n : ℤ) (x : totalComponents A B n) :
       exact Submodule.subset_span ⟨pq.val.1, pq.val.2, (a : A.A), (b : B.A), a.property, b.property,
         pq.property, rfl⟩
 
-/-- The degree-`n` part of the total grading is exactly the image of the fibre over `n`. -/
+/-- The part of degree `n` of the total grading is the image of the summands with `p + q = n`. -/
 public lemma fiberMap_range_eq (n : ℤ) :
     LinearMap.range (fiberMap A B n) = tensorProductGrading A B n := by
   apply le_antisymm
@@ -319,7 +295,7 @@ public theorem totalGradedMonoid :
       have hq : b * d ∈ B.grading (q + s) := SetLike.mul_mem_graded hb hd
       convert tmul_mem_total A B (p + r) (q + s) (a * c) (b * d) hp hq using 1
       congr 1
-      omega
+      lia
     exact h (Submodule.apply_mem_map₂ _ hx hy)
 
 /-- The graded tensor product is a graded algebra for the total grading. -/
@@ -340,15 +316,15 @@ public lemma differential_mem_total (n : ℤ)
   | mem x hx =>
     obtain ⟨p, q, a, b, ha, hb, hpq, rfl⟩ := hx
     rw [show a = (⟨a, ha⟩ : A.grading p) from rfl]
-    rw [tensorProductDifferential_tmul_aux]
+    rw [tensorProductDifferential_tmul_zsmul]
     apply Submodule.add_mem
     · convert tmul_mem_total A B (p + 1) q (A.d a) b (A.d_mem p a ha) hb using 1
       congr 1
-      omega
+      lia
     · apply zsmul_mem
       convert tmul_mem_total A B p (q + 1) a (B.d b) ha (B.d_mem q b hb) using 1
       congr 1
-      omega
+      lia
   | zero => simp
   | add x y hx hy ihx ihy => simpa using (tensorProductGrading A B (n + 1)).add_mem ihx ihy
   | smul r x hx ih => simpa using (tensorProductGrading A B (n + 1)).smul_mem r ih
@@ -361,9 +337,9 @@ public lemma differential_sq_tmul (p : ℤ) (a : A.grading p) (b : B.A) :
   have ha : A.d (a : A.A) ∈ A.grading (p + 1) := A.d_mem p a a.property
   have hA : A.d (A.d (a : A.A)) = 0 := by simpa using LinearMap.congr_fun A.d_comp_d (a : A.A)
   have hB : B.d (B.d b) = 0 := by simpa using LinearMap.congr_fun B.d_comp_d b
-  rw [tensorProductDifferential_tmul_aux, map_add, map_zsmul]
-  rw [tensorProductDifferential_tmul_aux A B (p + 1) ⟨A.d a, ha⟩ b,
-    tensorProductDifferential_tmul_aux A B p a (B.d b)]
+  rw [tensorProductDifferential_tmul_zsmul, map_add, map_zsmul]
+  rw [tensorProductDifferential_tmul_zsmul A B (p + 1) ⟨A.d a, ha⟩ b,
+    tensorProductDifferential_tmul_zsmul A B p a (B.d b)]
   simp only [hA, hB, GradedTensorProduct.tmul, TensorProduct.zero_tmul,
     TensorProduct.tmul_zero, map_zero, zero_add, add_zero, smul_zero]
   rw [Int.negOnePow_succ]
@@ -399,12 +375,6 @@ public lemma tmul_mul (p q r s : ℤ)
     (GradedTensorProduct.tmul_coe_mul_coe_tmul A.grading B.grading
       (a : A.A) b c (d : B.A))
 
-/-- A unit scalar on the left factor of a product can be taken out. -/
-public lemma units_smul_mul (u : ℤˣ)
-    (x y : A.grading ᵍ⊗[R] B.grading) :
-    (u • x) * y = u • (x * y) := by
-  exact smul_mul_assoc u x y
-
 /-- A unit scalar on the right factor of a product can be taken out. -/
 public lemma mul_units_smul (u : ℤˣ)
     (x y : A.grading ᵍ⊗[R] B.grading) :
@@ -436,6 +406,16 @@ public lemma units_smul_tmul_right (u : ℤˣ) (x : A.A) (y : B.A) :
   simp only [GradedTensorProduct.tmul, Units.smul_def,
     ← Int.cast_smul_eq_zsmul R, TensorProduct.tmul_smul, LinearEquiv.map_smul]
 
+private lemma koszulSigns_leibniz (p q r : ℤ) :
+    (q * r).negOnePow * (p + r).negOnePow = p.negOnePow * ((q + 1) * r).negOnePow ∧
+      (q * r).negOnePow * p.negOnePow = (p + q).negOnePow * (q * (r + 1)).negOnePow ∧
+      (q * r).negOnePow * ((p + r).negOnePow * q.negOnePow) =
+        (p + q).negOnePow * r.negOnePow * (q * r).negOnePow := by
+  simp only [← Int.negOnePow_add]
+  refine ⟨congrArg _ (by ring), ?_, congrArg _ (by ring)⟩
+  rw [show p + q + q * (r + 1) = q * r + p + 2 * q by ring, Int.negOnePow_add _ (2 * q),
+    Int.negOnePow_two_mul, mul_one]
+
 /-- The graded Leibniz rule for the signed differential on a product of two pure tensors of
 homogeneous elements. -/
 public lemma differential_leibniz_tmul (p q r s : ℤ)
@@ -455,45 +435,26 @@ public lemma differential_leibniz_tmul (p q r s : ℤ)
   have hdb : B.d (b : B.A) ∈ B.grading (q + 1) := B.d_mem q b b.property
   have hdc : A.d (c : A.A) ∈ A.grading (r + 1) := A.d_mem r c c.property
   have hdd : B.d (d : B.A) ∈ B.grading (s + 1) := B.d_mem s d d.property
-  have hA : A.d ((a : A.A) * c) =
-      A.d a * c + p.negOnePow • ((a : A.A) * A.d c) := by
-    simpa only [Units.smul_def] using
-      (A.leibniz p r (a : A.A) (c : A.A) a.property c.property)
-  have hB : B.d ((b : B.A) * d) =
-      B.d b * d + q.negOnePow • ((b : B.A) * B.d d) := by
-    simpa only [Units.smul_def] using
-      (B.leibniz q s (b : B.A) (d : B.A) b.property d.property)
+  have hA : A.d ((a : A.A) * c) = A.d a * c + p.negOnePow • ((a : A.A) * A.d c) :=
+    A.leibniz p r a.1 c.1 a.2 c.2
+  have hB : B.d ((b : B.A) * d) = B.d b * d + q.negOnePow • ((b : B.A) * B.d d) :=
+    B.leibniz q s b.1 d.1 b.2 d.2
   rw [tmul_mul A B p q r s a b c d, map_zsmul_unit,
-    tensorProductDifferential_tmul_aux' A B (p + r) ⟨_, hab⟩ ((b : B.A) * d)]
-  rw [tensorProductDifferential_tmul_aux' A B p a b,
-    tensorProductDifferential_tmul_aux' A B r c d]
+    tensorProductDifferential_tmul_units_smul A B (p + r) ⟨_, hab⟩ ((b : B.A) * d)]
+  rw [tensorProductDifferential_tmul_units_smul A B p a b,
+    tensorProductDifferential_tmul_units_smul A B r c d]
   simp only [mul_add, add_mul, smul_add]
   rw [hA, hB]
   simp only [tmul_add_left, tmul_add_right, units_smul_tmul_left,
-    units_smul_tmul_right, smul_add, units_smul_mul, mul_units_smul, smul_smul]
+    units_smul_tmul_right, smul_add, smul_mul_assoc, mul_units_smul, smul_smul]
   rw [tmul_mul A B (p + 1) q r s ⟨A.d a, hda⟩ b c d,
     tmul_mul A B p (q + 1) r s a ⟨B.d b, hdb⟩ c d,
     tmul_mul A B p q (r + 1) s a b ⟨A.d c, hdc⟩ d,
     tmul_mul A B p q r (s + 1) a b c ⟨B.d d, hdd⟩]
   simp only [smul_smul]
-  have hs2 : (q * r).negOnePow * (p + r).negOnePow =
-      p.negOnePow * ((q + 1) * r).negOnePow := by
-    simp only [Int.negOnePow_add, add_mul, one_mul]
-    ac_rfl
-  have hs3 : (q * r).negOnePow * p.negOnePow =
-      (p + q).negOnePow * (q * (r + 1)).negOnePow := by
-    simp only [Int.negOnePow_add, mul_add, mul_one]
-    calc
-      (q * r).negOnePow * p.negOnePow =
-          p.negOnePow * (q * r).negOnePow := by ac_rfl
-      _ = p.negOnePow * ((q.negOnePow * q.negOnePow) * (q * r).negOnePow) := by
-        rw [Int.units_mul_self, one_mul]
-      _ = p.negOnePow * q.negOnePow * ((q * r).negOnePow * q.negOnePow) := by ac_rfl
-  have hs4 : (q * r).negOnePow * ((p + r).negOnePow * q.negOnePow) =
-      (p + q).negOnePow * r.negOnePow * (q * r).negOnePow := by
-    simp only [Int.negOnePow_add]
-    ac_rfl
-  rw [hs2, hs3, hs4]; abel
+  rw [(koszulSigns_leibniz p q r).1, (koszulSigns_leibniz p q r).2.1,
+    (koszulSigns_leibniz p q r).2.2]
+  abel
 
 /-- The graded Leibniz rule for the signed differential and the total grading. -/
 public lemma differential_leibniz_total (n m : ℤ)
@@ -596,6 +557,6 @@ public lemma tensorProductDifferential_tmul (p : ℤ) (a : A.grading p) (b : B.A
     (tensorProduct A B).d (((a : A.A) ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading)) =
       (A.d a ᵍ⊗ₜ[R] b : A.grading ᵍ⊗[R] B.grading) +
         (p.negOnePow : ℤ) • ((a : A.A) ᵍ⊗ₜ[R] B.d b) :=
-  tensorProductDifferential_tmul_aux A B p a b
+  tensorProductDifferential_tmul_zsmul A B p a b
 
 end DifferentialGradedAlgebra

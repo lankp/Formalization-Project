@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/RestrictionSubgroupoidFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.BaseChangeSquare
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.RestrictionArrowSections
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Quot.CurvesPlusStrictlyFull
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IsoInvariance
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceOfRepresentable
 
 /-!
@@ -102,7 +102,7 @@ private theorem isFinite_yoneda_map_of_range_eq_preimage
     (hfin : Space.IsFinite B S hS (A.ι ≫ sp)) :
     Space.IsFinite B S hS (yoneda.map i ≫ q) := by
   have hoim : IsOpenImmersion B S hS (yoneda.map i) :=
-    (presheaf_yoneda_map_iff B S hS inferInstance i).2 hoi
+    (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ i).2 hoi
   have _ : Mono (yoneda.map i) := mono_of_presheaf_isOpenImmersion hoim
   have gen : ∀ Zt : Subfunctor (yoneda.obj V), Subfunctor.range (yoneda.map i) = Zt →
       ∃ j : yoneda.obj W ≅ Zt.toFunctor, j.inv ≫ yoneda.map i = Zt.ι := by

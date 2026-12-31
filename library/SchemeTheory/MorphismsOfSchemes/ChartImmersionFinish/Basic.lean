@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ChartImmersionFinish/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,93 +11,22 @@ public import SchemeTheory.MorphismsOfSchemes.ChartDegreeEqualisation.Basic
 public import SchemeTheory.MorphismsOfSchemes.ChartDictionary.Basic
 
 /-!
-# Steps 2 and 4 of Stacks Tag 01VS: `ChartImmersion` is a theorem
+# Some power of an ample module gives an immersion into projective space
 
-`DCAG.AmpleImmersionReduction.ChartImmersion f L` says that for an ample `L` on a scheme locally
-of finite type over `S` some positive power of `L` carries a generating family of global sections
-whose pinned morphism to projective space over `S` is an immersion. It is steps 2 and 4 of the
-proof of [Stacks, Tag 01VS], and it was one of the named inputs of that tag. This file proves it:
-`DCAG.ChartImmersionFinish.chartImmersion`.
-
-## The three pieces that were missing, and where they come from
-
-Everything geometric is available in the library; what this file adds is the join:
-
-1. **The algebra generators.** [Stacks, Tag 01T2] is formalized as
-   `DCAG.AmpleChartsOverBase.exists_generating_family_finiteType_of_isAmple`, whose per-chart
-   datum is `RingHom.FiniteType (f.appLE V (nvCover s i) e).hom` — finite-type-ness of the ring
-   map, not a generating set. `RingHom.FiniteType` is by definition `Algebra.FiniteType` for
-   `RingHom.toAlgebra`, which is by definition `Subalgebra.FG ⊤`, which is by definition the
-   existence of a `Finset` whose `Algebra.adjoin` is `⊤`, so this is destructuring:
-   `DCAG.ChartImmersionFinish.exists_finset_adjoin_eq_top`. Composed with
-   `DCAG.ChartDictionary.mem_closure_of_adjoin_eq_top` it becomes the `Subring.closure` statement
-   the chart condition is phrased in, `exists_finset_forall_mem_closure`.
-
-2. **The index type.** `DCAG.ChartDegreeEqualisation.exists_family_ratio_eq` returns the
-   equalised family indexed by `ι ⊕ (Σ i, κ i)` — the covering sections on the left, the
-   numerators of the generators on the right — while a morphism to `ℙⁿ_S` is pinned by a
-   `Fin (n + 1)`-indexed family. Re-indexing along an equivalence and padding with the zero section
-   is the pattern of `DCAG.AmpleImmersionReduction.exists_generating_family_of_isAmple`. The only
-   property of the padded family that is needed is that it agrees with the original one along the
-   embedding `q ↦ (eqv q).castSucc`, and `DCAG.ChartImmersionFinish.ratio_reindex` says what that
-   does to the coordinate ratios: they are the restrictions of the original ones, along an
-   inclusion of opens that is in fact an equality.
-
-3. **The sub-family of charts.** `DCAG.ChartDictionary.isImmersion_of_closure` asks for an
-   affine chart, an affine open of the base over it and the generation statement at *every* index.
-   The equalised family cannot supply that: the nonvanishing open of a numerator is an arbitrary
-   open of `X`, neither affine nor over an affine open of `S`, and no generation statement about it
-   is available. But step 4 is a Zariski-local argument on the target that only ever uses the
-   chartwise hypothesis at an index whose chart contains the given point, so the hypotheses are
-   only needed on a sub-family whose charts already cover `X` — which the `inl` part does.
-   `DCAG.ChartImmersionFinish.isImmersion_of_isImmersion_standardChart_subcover` and
-   `isImmersion_of_closure_subcover` are that generalisation, with the covering sub-family given
-   as an indexing map `ψ : J → Fin (n + 1)` rather than as a subset, so that the affine opens of
-   the base are indexed by `J` and no choice is needed to recover them.
-
-The three are entangled and cannot be done in sequence: the generation hypothesis is a property of
-*which* family is chosen, and the family that has it is the equalised one, so the re-indexing has
-to happen before the family defines the morphism.
-
-## The transport
-
-The generators of 01T2 live on the chart `X_{s₀ i}` of the covering family; the generation
-hypothesis is about the chart of the *equalised* family. The two opens are equal, but the rings of
-sections over them are not the same term, and the ratios of the equalised family cannot be
-rewritten along the equality because the open occurs in their type.
-`DCAG.ChartImmersionFinish.forall_mem_closure_chart` does the move once and for all, at the level
-of `Subring.closure` rather than of `Algebra.adjoin`, where it is the image of a surjection:
-restriction along an equality of opens is surjective, and
-`AlgebraicGeometry.Scheme.Hom.appLE_map` says the structure map of the smaller chart is the
-restriction of the structure map of the larger.
+Let `ℒ` be an ample invertible module on `X` and `f : X ⟶ S` locally of finite type. Some positive
+power of `ℒ` has generating sections whose morphism to `ℙⁿ_S` is an immersion: the sections include
+numerators of generators of the rings of the charts.
 
 ## Main results
 
-* `DCAG.ChartImmersionFinish.exists_finset_adjoin_eq_top`,
-  `exists_finset_forall_mem_closure`: **`RingHom.FiniteType` as a generating set.**
-* `DCAG.ChartImmersionFinish.ratio_reindex`: **the coordinate ratios of a re-indexed family.**
-* `DCAG.ChartImmersionFinish.isImmersion_of_isImmersion_standardChart_subcover`,
-  `isImmersion_of_closure_subcover`: **step 4 and the chart route on a covering sub-family.**
-* `DCAG.ChartImmersionFinish.forall_mem_closure_chart`: **the generation hypothesis transported
-  between two equal charts.**
-* `DCAG.ChartImmersionFinish.chartImmersion`: **`DCAG.AmpleImmersionReduction.ChartImmersion`,
-  with no hypothesis beyond the two it carries itself.**
-
-## No Stacks attribute is attached
-
-`ChartImmersion` is **not** a statement of the Stacks Project: it says nothing about `𝒪(1)` and
-nothing about any degree beyond the single one it produces, as the docstring of the condition
-records. [Stacks, Tag 01VS] additionally needs
-`DCAG.AmpleImmersionReduction.TwistPassage`, which no declaration in this repository proves; see
-`StacksFrontier/AlgebraicGeometry/ChartImmersionFinish/Consequences.lean` for exactly what the
-present theorem does and does not make unconditional.
+* `DCAG.ChartImmersionFinish.isImmersion_of_closure_subcover`: the morphism of sections is an
+  immersion if the ratios generate the rings of enough affine charts to cover `X`.
+* `DCAG.ChartImmersionFinish.chartImmersion`: the statement on the powers of `ℒ`.
 
 ## References
 
-* [Stacks Project, Tag 01VS](https://stacks.math.columbia.edu/tag/01VS)
 * [Stacks Project, Tag 01T2](https://stacks.math.columbia.edu/tag/01T2)
-* [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
-* [Stacks Project, Tag 01NE](https://stacks.math.columbia.edu/tag/01NE)
+* [Stacks Project, Tag 01VS](https://stacks.math.columbia.edu/tag/01VS)
 -/
 
 @[expose] public noncomputable section
@@ -109,27 +38,29 @@ universe u
 
 namespace DCAG.ChartImmersionFinish
 
+/-- A composite of an immersion and an open immersion is an immersion. -/
+instance respectsRight_isOpenImmersion :
+    MorphismProperty.RespectsRight @IsImmersion @IsOpenImmersion where
+  postcomp _ hi _ hf := by
+    have := hi
+    have := hf
+    infer_instance
+
 /-! ### Finite type as a generating set -/
 
-/-- **`RingHom.FiniteType` is a finite algebra generating set.** -/
-theorem exists_finset_adjoin_eq_top {R A : Type*} [CommRing R] [CommRing A] (φ : R →+* A)
-    (h : φ.FiniteType) :
-    ∃ t : Finset A, @Algebra.adjoin R A _ _ φ.toAlgebra (↑t : Set A) = ⊤ :=
-  let _ := φ.toAlgebra; h.out
-
-/-- **`RingHom.FiniteType` gives a finite set whose subring closure with the image is everything.**
--/
+/-- If `φ : R →+* A` is of finite type, a finite set and the image of `R` generate the ring `A`. -/
 theorem exists_finset_forall_mem_closure {R A : Type*} [CommRing R] [CommRing A] (φ : R →+* A)
     (h : φ.FiniteType) :
     ∃ t : Finset A, ∀ y : A, y ∈ Subring.closure (Set.range φ ∪ (↑t : Set A)) := by
   let _ := φ.toAlgebra
-  obtain ⟨t, ht⟩ := exists_finset_adjoin_eq_top φ h
-  refine ⟨t, fun y => ?_⟩
+  obtain ⟨t, ht⟩ : (⊤ : Subalgebra R A).FG := h.out
+  refine ⟨t, fun y ↦ ?_⟩
   have := DCAG.ChartDictionary.mem_closure_of_adjoin_eq_top (R := R) (A := A)
     (subset_refl (↑t : Set A)) ht y
   rwa [RingHom.algebraMap_toAlgebra] at this
 
-/-- **The generating statement pushes forward along a surjection.** -/
+/-- Let `θ : A →+* B` be surjective. If a set `t` and the image of `R` generate the ring `A`, then
+`θ(t)` and the image of `R` generate `B`. -/
 theorem forall_mem_closure_map {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     (φ : R →+* A) (θ : A →+* B) (hθ : Function.Surjective θ) {t : Set A}
     (h : ∀ y : A, y ∈ Subring.closure (Set.range φ ∪ t)) (z : B) :
@@ -149,30 +80,28 @@ section Restriction
 
 variable {X : Scheme.{u}}
 
-/-- Restricting twice is restricting once. -/
+/-- Two successive restrictions of a function are one restriction. -/
 theorem resO_resO {W₁ W₂ W₃ : X.Opens} (h₁₂ : W₂ ≤ W₁) (h₂₃ : W₃ ≤ W₂) (a : Γ(X, W₁)) :
     resO h₂₃ (resO h₁₂ a) = resO (h₂₃.trans h₁₂) a := by
   change (X.presheaf.map (homOfLE h₂₃).op).hom ((X.presheaf.map (homOfLE h₁₂).op).hom a) = _
   rw [← CommRingCat.comp_apply, ← X.presheaf.map_comp]
-  exact congrArg (fun q => (X.presheaf.map q).hom a) (Subsingleton.elim _ _)
+  exact congrArg (fun q ↦ (X.presheaf.map q).hom a) (Subsingleton.elim _ _)
 
-/-- Restriction along `le_rfl` is the identity. -/
+/-- The restriction of a function to its own domain is the function. -/
 theorem resO_self {W : X.Opens} (h : W ≤ W) (a : Γ(X, W)) : resO h a = a := by
-  change (X.presheaf.map (homOfLE h).op).hom a = a
-  rw [show (homOfLE h).op = 𝟙 (op W) from Subsingleton.elim _ _, X.presheaf.map_id]
-  rfl
+  simp [resO]
 
-/-- **Restriction along an equality of opens is surjective.** -/
+/-- The restriction of functions between equal opens is surjective. -/
 theorem surjective_resO_of_eq {W W' : X.Opens} (h : W = W') (h' : W ≤ W') :
-    Function.Surjective fun a : Γ(X, W') => resO h' a := by
+    Function.Surjective fun a : Γ(X, W') ↦ resO h' a := by
   subst h
-  exact fun a => ⟨a, resO_self h' a⟩
+  exact fun a ↦ ⟨a, resO_self h' a⟩
 
-/-- **Restriction along an inclusion of opens, as a ring homomorphism.** -/
+/-- The restriction of functions as a ring homomorphism. -/
 def resOHom {W W' : X.Opens} (h : W' ≤ W) : Γ(X, W) →+* Γ(X, W') :=
   (X.presheaf.map (homOfLE h).op).hom
 
-/-- The ring homomorphism `resOHom h` sends a section `a` to its restriction `resO h a`. -/
+/-- The value of `resOHom h` at a function is its restriction. -/
 @[simp] theorem resOHom_apply {W W' : X.Opens} (h : W' ≤ W) (a : Γ(X, W)) :
     resOHom h a = resO h a := rfl
 
@@ -184,13 +113,8 @@ section Reindex
 
 variable {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L]
 
-/-- **The coordinate ratios of a re-indexed family are the restrictions of the original ones.**
-If `s' ∘ φ = s` then the `φ i`-th chart of `s'` is contained in the `i`-th chart of `s` — in fact
-equal to it — and the ratio `s'_{φ k} / s'_{φ i}` is the restriction of `s_k / s_i`.
-
-This is what makes the padding of a family along an injection usable: the chart conditions and the
-generation hypothesis are stated about the ratios, and the ratios of the padded family at the
-padded indices are those of the original family. -/
+/-- If `s' ∘ φ = s`, the ratios of `s'` at indices `φ i` and `φ k` are the restrictions of the
+ratios of `s`. -/
 theorem ratio_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(L, ⊤)) (φ : ι → ι')
     (hφ : ∀ i, s' (φ i) = s i) (i k : ι) :
     ratio s' (φ i) (φ k) = resO (le_of_eq (congrArg (nvOpen L) (hφ i))) (ratio s i k) := by
@@ -201,16 +125,16 @@ theorem ratio_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(
     congrArg _ (hφ i)
   have e₂ : resT (nvCover s' (φ i)) (s' (φ k)) = resT (nvCover s' (φ i)) (s k) :=
     congrArg _ (hφ k)
-  exact (congrArg (fun z => resO hle (ratio s i k) • z) e₁).trans (h.trans e₂.symm)
+  exact (congrArg (fun z ↦ resO hle (ratio s i k) • z) e₁).trans (h.trans e₂.symm)
 
-/-- The chart of a re-indexed family is the chart of the original. -/
+/-- If `s' ∘ φ = s`, the nonvanishing open of `s'` at `φ i` is that of `s` at `i`. -/
 theorem nvCover_reindex {ι ι' : Type*} (s : ι → Γ(L, ⊤)) (s' : ι' → Γ(L, ⊤)) (φ : ι → ι')
     (hφ : ∀ i, s' (φ i) = s i) (i : ι) : nvCover s' (φ i) = nvCover s i :=
   congrArg (nvOpen L) (hφ i)
 
 end Reindex
 
-/-! ### Step 4 on a sub-family of charts -/
+/-! ### Immersions from a part of the charts -/
 
 section Subcover
 
@@ -219,36 +143,29 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 variable {X : Scheme.{u}} {L : X.Modules} [DCAG.Ample.IsInvertibleModule X L] {n : ℕ}
 
 open DCAG.SectionsToProjectiveSpace in
-/-- **Step 4 of the proof of [Stacks, Tag 01VS], on a sub-family of the charts.** This is
-`DCAG.AmpleImmersionReduction.isImmersion_of_isImmersion_standardChart` with the chartwise
-hypothesis asked for only at the indices of a subset `J` whose charts already cover `X`.
-
-The generalisation is needed and not cosmetic. The family that the degree equalisation produces
-carries, besides the covering sections, the *numerators* of the algebra generators, and nothing
-says that the nonvanishing open of a numerator is affine or maps into an affine open of the base.
-The proof of the ungeneralised statement only ever uses the chartwise hypothesis at an index whose
-chart contains the given point, so the restriction costs nothing: being an immersion is Zariski
-local on the target and the charts indexed by `J` already cover. -/
-theorem isImmersion_of_isImmersion_standardChart_subcover {S : Scheme.{u}}
+/-- Let `p : X ⟶ ℙⁿ_S` be the morphism of generating sections `s₀, …, sₙ`. If the `X_{sᵢ}` with `i`
+in a part of the indices cover `X`, and `p` is an immersion of each of these into `D₊(Tᵢ)`, then `p`
+is an immersion. -/
+theorem isImmersion_of_isImmersion_standardOpen_subcover {S : Scheme.{u}}
     (s : Fin (n + 1) → Γ(L, ⊤)) (hs : GeneratesStalks s) (p : X ⟶ projectiveSpaceOver n S)
     (hchart : ∀ k, (nvCover s k).ι ≫ p ≫ projectiveSpaceOver.toIntegralAtUniverse n S =
       toProjectiveSpaceAtUniverse (chartRatio s k) (span_range_chartRatio s k))
     {J : Type*} (ψ : J → Fin (n + 1)) (hJ : ∀ x : X, ∃ j, x ∈ nvCover s (ψ j))
     (hcl : ∀ j : J, ∃ g : (nvCover s (ψ j)).toScheme ⟶
-        (projectiveSpaceOver.standardChart n S (ψ j)).toScheme,
+        (ProjectiveSpace.standardOpen n S (ψ j)).toScheme,
       IsImmersion g ∧
-        g ≫ (projectiveSpaceOver.standardChart n S (ψ j)).ι = (nvCover s (ψ j)).ι ≫ p) :
+        g ≫ (ProjectiveSpace.standardOpen n S (ψ j)).ι = (nvCover s (ψ j)).ι ≫ p) :
     IsImmersion p := by
   have hop : MorphismProperty.HasOfPostcompProperty (@IsImmersion) (@IsOpenImmersion) :=
-    ⟨fun q i _ hqi => MorphismProperty.HasOfPostcompProperty.of_postcomp
+    ⟨fun q i _ hqi ↦ MorphismProperty.HasOfPostcompProperty.of_postcomp
       (W := @IsImmersion) (W' := (⊤ : MorphismProperty Scheme)) q i trivial hqi⟩
   apply IsZariskiLocalAtTarget.of_forall_source_exists_preimage (P := @IsImmersion) p
   intro x
   obtain ⟨j, hi⟩ := hJ x
-  have hpre : p ⁻¹ᵁ projectiveSpaceOver.standardChart n S (ψ j) = nvCover s (ψ j) :=
-    DCAG.AmpleImmersionReduction.preimage_standardChart s hs p hchart (ψ j)
-  refine ⟨projectiveSpaceOver.standardChart n S (ψ j), ?_, ?_⟩
-  · exact show x ∈ p ⁻¹ᵁ projectiveSpaceOver.standardChart n S (ψ j) from hpre ▸ hi
+  have hpre : p ⁻¹ᵁ ProjectiveSpace.standardOpen n S (ψ j) = nvCover s (ψ j) :=
+    DCAG.AmpleImmersionReduction.preimage_standardOpen s hs p hchart (ψ j)
+  refine ⟨ProjectiveSpace.standardOpen n S (ψ j), ?_, ?_⟩
+  · exact show x ∈ p ⁻¹ᵁ ProjectiveSpace.standardOpen n S (ψ j) from hpre ▸ hi
   · rw [hpre]
     obtain ⟨g, hgcl, hgfac⟩ := hcl j
     rw [← hgfac]
@@ -256,9 +173,9 @@ theorem isImmersion_of_isImmersion_standardChart_subcover {S : Scheme.{u}}
     infer_instance
 
 open DCAG.SectionsToProjectiveSpace in
-/-- **The chart route of [Stacks, Tag 01VS] through step 4, on a sub-family of the charts.** This
-is `DCAG.ChartDictionary.isImmersion_of_closure` with affineness of the chart, the affine open of
-the base and the generation hypothesis demanded only at the indices of a covering subset `J`. -/
+/-- Let `p : X ⟶ ℙⁿ_S` be the morphism of generating sections `s₀, …, sₙ`. If the affine `X_{sᵢ}`
+with `i` in a part of the indices cover `X`, lie over affine opens `Vᵢ` of `S`, and have rings
+generated by the ratios `sₖ / sᵢ` and the functions from `Vᵢ`, then `p` is an immersion. -/
 theorem isImmersion_of_closure_subcover (s : Fin (n + 1) → Γ(L, ⊤)) (hs : GeneratesStalks s)
     {S : Scheme.{u}} {f : X ⟶ S} (p : X ⟶ projectiveSpaceOver n S)
     (hpf : p ≫ pullback.fst (terminal.from S)
@@ -270,32 +187,30 @@ theorem isImmersion_of_closure_subcover (s : Fin (n + 1) → Γ(L, ⊤)) (hs : G
     (V : J → S.Opens) (hV : ∀ j : J, IsAffineOpen (V j))
     (hle : ∀ j : J, nvCover s (ψ j) ≤ f ⁻¹ᵁ V j)
     (hgen : ∀ (j : J) (y : Γ(X, nvCover s (ψ j))), y ∈ Subring.closure
-      (Set.range (fun r => (f.appLE (V j) (nvCover s (ψ j)) (hle j)).hom r) ∪
+      (Set.range (fun r ↦ (f.appLE (V j) (nvCover s (ψ j)) (hle j)).hom r) ∪
         Set.range (ratio s (ψ j)))) :
     IsImmersion p :=
-  isImmersion_of_isImmersion_standardChart_subcover s hs p hchart ψ hJ
-    fun j => DCAG.ChartDictionary.exists_isImmersion_standardChart s p hpf (ψ j) (hchart (ψ j))
+  isImmersion_of_isImmersion_standardOpen_subcover s hs p hchart ψ hJ
+    fun j ↦ DCAG.ChartDictionary.exists_isImmersion_standardOpen s p hpf (ψ j) (hchart (ψ j))
       (hV j) (hle j) (haff j) (hgen j)
 
 end Subcover
 
-/-! ### The generation hypothesis on the chart of the equalised family -/
+/-! ### Generators on equal opens -/
 
 section Transport
 
 variable {X S : Scheme.{u}} {f : X ⟶ S}
 
-/-- **The generation hypothesis transports along an equality of charts.** The algebra generators
-of [Stacks, Tag 01T2] are produced on the chart `X_{a i}` of the *covering* family, while the
-generation hypothesis that step 4 consumes is about the chart of the *equalised* family. The two
-opens are equal, and this moves the statement from one to the other, enlarging the generating set
-to any set containing the restrictions — which is how the generators become coordinate ratios. -/
+/-- Let `W = U` be opens of `X` over `V`. If a set `t` and the functions from `V` generate `Γ(X,
+U)`, then a set that contains the restrictions of `t` and the functions from `V` generate `Γ(X, W)`.
+-/
 theorem forall_mem_closure_chart {U W : X.Opens} (hWU : W = U) {V : S.Opens}
     (hleU : U ≤ f ⁻¹ᵁ V) (hleW : W ≤ f ⁻¹ᵁ V) {t : Set Γ(X, U)}
     (ht : ∀ y : Γ(X, U), y ∈ Subring.closure
-      (Set.range (fun r => (f.appLE V U hleU).hom r) ∪ t))
+      (Set.range (fun r ↦ (f.appLE V U hleU).hom r) ∪ t))
     {T : Set Γ(X, W)} (hT : resO hWU.le '' t ⊆ T) (y : Γ(X, W)) :
-    y ∈ Subring.closure (Set.range (fun r => (f.appLE V W hleW).hom r) ∪ T) := by
+    y ∈ Subring.closure (Set.range (fun r ↦ (f.appLE V W hleW).hom r) ∪ T) := by
   have hcomp : (resOHom hWU.le).comp (f.appLE V U hleU).hom = (f.appLE V W hleW).hom :=
     congrArg CommRingCat.Hom.hom (Scheme.Hom.appLE_map f hleU (homOfLE hWU.le).op)
   have h := forall_mem_closure_map (f.appLE V U hleU).hom (resOHom hWU.le)
@@ -305,7 +220,7 @@ theorem forall_mem_closure_chart {U W : X.Opens} (hWU : W = U) {V : S.Opens}
 
 end Transport
 
-/-! ### Steps 2 and 4 of Stacks Tag 01VS -/
+/-! ### The immersion of a power of an ample module -/
 
 section Main
 
@@ -322,76 +237,61 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {X S : Scheme.{u}}
 
-/-- **Steps 2 and 4 of the proof of [Stacks, Tag 01VS]**, i.e.
-`DCAG.AmpleImmersionReduction.ChartImmersion f L`, with no hypothesis beyond the ampleness and
-finite type that the condition carries itself. For an ample `L` on a scheme locally of finite type
-over `S`, some positive power of `L` has a generating family of global sections whose pinned
-morphism to projective space over `S` is an immersion.
+/-- A section of a power of `ℒ` has the nonvanishing open of an element of the section ring. -/
+private theorem exists_powSections_nvOpen_eq (L : X.Modules) [DCAG.Ample.IsInvertibleModule X L]
+    (N : ℕ) (s : Γ(tensorPowModule X L (N : ℤ), ⊤)) :
+    ∃ a : DCAG.GradedSections.powSections L N, DCAG.AmpleFiniteAvoidance.nvOpen L a =
+      nvOpen (tensorPowModule X L (N : ℤ)) s := by
+  obtain ⟨a, ha⟩ := DCAG.AmpleFiniteAvoidance.exists_powSections_nvLocus_eq L N s
+  refine ⟨a, TopologicalSpace.Opens.ext ?_⟩
+  rw [DCAG.AmpleFiniteAvoidance.coe_nvOpen, ha, DCAG.NonvanishingOpen.coe_nonvanishingOpen]
 
-The family is the equalised one of `DCAG.ChartDegreeEqualisation.exists_family_ratio_eq`, run on
-the cover of `DCAG.AmpleChartsOverBase.exists_generating_family_finiteType_of_isAmple` and on the
-algebra generators that cover's `RingHom.FiniteType` clause supplies — so each generator is a
-coordinate ratio of the family — and then re-indexed to `Fin (M + 1)` and padded with the zero
-section. On each chart of the covering part of that family the ratios together with the sections
-of `𝒪_S(Vᵢ)` therefore generate the sections of the chart, which is exactly the hypothesis
-`DCAG.ChartDictionary.isImmersion_of_closure` consumes; the numerator part of the family carries
-no such hypothesis and none is needed, which is what
-`DCAG.ChartImmersionFinish.isImmersion_of_closure_subcover` is for.
-
-**This is not [Stacks, Tag 01VS]** and no attribute is attached: it says nothing about `𝒪(1)` and
-nothing about any degree beyond the single one it produces. -/
-theorem chartImmersion (f : X ⟶ S) (L : X.Modules)
-    [DCAG.Ample.IsInvertibleModule X L] :
-    DCAG.AmpleImmersionReduction.ChartImmersion f L := by
-  classical
-  intro hL hft
+/-- Let `ℒ` be ample on `X` and `f : X ⟶ S` locally of finite type. Some positive power of `ℒ` has
+generating sections `s₀, …, sₙ` such that some of the `X_{sᵢ}` are affine, cover `X`, lie over
+affine opens `Vᵢ` of `S`, and have rings generated by the ratios `sₖ / sᵢ` and the functions from
+`Vᵢ`. -/
+private theorem exists_family_mem_closure (f : X ⟶ S) [LocallyOfFiniteType f] (L : X.Modules)
+    [DCAG.Ample.IsInvertibleModule X L] (hL : IsAmple X L) :
+    ∃ (N m n : ℕ) (s : Fin (n + 1) → Γ(tensorPowModule X L (N : ℤ), ⊤)) (ψ : Fin m → Fin (n + 1))
+      (V : Fin m → S.Opens) (hle : ∀ i, nvCover s (ψ i) ≤ f ⁻¹ᵁ V i), 1 ≤ N ∧
+      (∀ x : X, ∃ i, x ∈ nvCover s (ψ i)) ∧ (∀ i, IsAffineOpen (nvCover s (ψ i))) ∧
+      (∀ i, IsAffineOpen (V i)) ∧ ∀ i (y : Γ(X, nvCover s (ψ i))), y ∈ Subring.closure
+        (Set.range (fun r ↦ (f.appLE (V i) (nvCover s (ψ i)) (hle i)).hom r) ∪
+          Set.range (ratio s (ψ i))) := by
   obtain ⟨N₀, m, s₀, hN₀, hgen₀, haff₀, hover⟩ :=
     DCAG.AmpleChartsOverBase.exists_generating_family_finiteType_of_isAmple L hL f
   choose V hVaff hle₀ hFT using hover
-  choose t ht using fun i => exists_finset_forall_mem_closure _ (hFT i)
-  choose a ha using fun i =>
-    DCAG.AmpleFiniteAvoidance.exists_powSections_nvLocus_eq L N₀ (s₀ i)
-  have hcov₀ : ∀ {U : Fin (m + 1) → X.Opens}, (∀ i, U i = nvCover s₀ i) → ∀ x : X, ∃ i, x ∈ U i :=
-    fun hU x => (exists_mem_nvCover_of_generatesStalks s₀ hgen₀ x).imp fun i hi => (hU i).ge hi
-  have hUa : ∀ i, DCAG.AmpleFiniteAvoidance.nvOpen L (a i) = nvCover s₀ i := by
-    intro i
-    refine TopologicalSpace.Opens.ext ?_
-    rw [DCAG.AmpleFiniteAvoidance.coe_nvOpen, ha i,
-      DCAG.NonvanishingOpen.coe_nonvanishingOpen]
-  obtain ⟨N₁, s₁, hnv, hN₁, hgen₁, hr⟩ :=
-    DCAG.ChartDegreeEqualisation.exists_family_ratio_eq L hL hN₀ a
-      (hcov₀ hUa)
-      (fun i (j : {x : Γ(X, nvCover s₀ i) // x ∈ t i}) => resO (hUa i).le (j : Γ(X, nvCover s₀ i)))
-  obtain ⟨M, ⟨eqv⟩⟩ : ∃ M : ℕ,
-      Nonempty ((Fin (m + 1) ⊕ (Σ i, {x : Γ(X, nvCover s₀ i) // x ∈ t i})) ≃ Fin M) :=
-    ⟨_, ⟨Finite.equivFin _⟩⟩
-  obtain ⟨s₂, hφ⟩ : ∃ s₂ : Fin (M + 1) → Γ(tensorPowModule X L (N₁ : ℤ), ⊤),
-      ∀ q, s₂ (eqv q).castSucc = s₁ q :=
-    ⟨Fin.lastCases 0 fun k => s₁ (eqv.symm k), fun q => by
-      simp only [Fin.lastCases_castSucc, Equiv.symm_apply_apply]⟩
-  have hW : ∀ i, nvCover s₂ (eqv (Sum.inl i)).castSucc = nvCover s₀ i := fun i =>
-    (nvCover_reindex s₁ s₂ (fun q => (eqv q).castSucc) hφ (Sum.inl i)).trans
-      ((hnv i).trans (hUa i))
-  have hcov₂ := hcov₀ hW
-  have hle₂ : ∀ i, nvCover s₂ (eqv (Sum.inl i)).castSucc ≤ f ⁻¹ᵁ V i := fun i =>
-    (hW i).le.trans (hle₀ i)
-  have hgen₂ : GeneratesStalks s₂ :=
-    DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem s₂ fun x =>
-      (hcov₂ x).elim fun i hi => ⟨_, hi⟩
-  refine ⟨(N₁ : ℤ), M, s₂, by exact_mod_cast hN₁, hgen₂, fun p hpf hchart => ?_⟩
-  refine isImmersion_of_closure_subcover s₂ hgen₂ p hpf hchart
-    (fun i => (eqv (Sum.inl i)).castSucc) hcov₂ (fun i => by rw [hW i]; exact haff₀ i) V hVaff
-    hle₂ ?_
-  intro i y
-  refine forall_mem_closure_chart (hW i) (hle₀ i) (hle₂ i) (ht i) ?_ y
+  choose t ht using fun i ↦ exists_finset_forall_mem_closure _ (hFT i)
+  choose a ha using fun i ↦ exists_powSections_nvOpen_eq L N₀ (s₀ i)
+  have hcov {U : Fin (m + 1) → X.Opens} (hU : ∀ i, U i = nvCover s₀ i) (x : X) : ∃ i, x ∈ U i :=
+    (exists_mem_nvCover_of_generatesStalks s₀ hgen₀ x).imp fun i hi ↦ (hU i).ge hi
+  obtain ⟨N₁, s₁, hnv, hN₁, -, hr⟩ :=
+    DCAG.ChartDegreeEqualisation.exists_family_ratio_eq L hL hN₀ a (hcov ha)
+      fun i (j : {x : Γ(X, nvCover s₀ i) // x ∈ t i}) ↦ resO (ha i).le j.1
+  obtain ⟨n, s, φ, hφ, -⟩ := DCAG.AmpleChartsOverBase.exists_fin_family s₁
+  have hW (i) : nvCover s (φ (Sum.inl i)) = nvCover s₀ i :=
+    (nvCover_reindex s₁ s φ hφ (Sum.inl i)).trans ((hnv i).trans (ha i))
+  refine ⟨N₁, m + 1, n, s, fun i ↦ φ (Sum.inl i), V, fun i ↦ (hW i).le.trans (hle₀ i), hN₁,
+    hcov hW, fun i ↦ hW i ▸ haff₀ i, hVaff, fun i ↦ forall_mem_closure_chart (hW i) (hle₀ i) _
+      (ht i) ?_⟩
   rintro z ⟨w, hw, rfl⟩
-  refine ⟨(eqv (Sum.inr (Sigma.mk i ⟨w, hw⟩))).castSucc, ?_⟩
-  rw [ratio_reindex s₁ s₂ (fun q => (eqv q).castSucc) hφ (Sum.inl i)
-    (Sum.inr (Sigma.mk i ⟨w, hw⟩)), hr i ⟨w, hw⟩]
+  refine ⟨φ (Sum.inr ⟨i, w, hw⟩), ?_⟩
+  rw [ratio_reindex s₁ s φ hφ (Sum.inl i) (Sum.inr ⟨i, w, hw⟩), hr i ⟨w, hw⟩]
   simp only [resO_resO]
+
+/-- Let `ℒ` be ample on `X` and `f : X ⟶ S` locally of finite type. Some positive power of `ℒ` has
+generating sections whose morphism to `ℙⁿ_S` is an immersion. -/
+theorem chartImmersion (f : X ⟶ S) (L : X.Modules)
+    [DCAG.Ample.IsInvertibleModule X L] :
+    DCAG.AmpleImmersionReduction.ChartImmersion f L := by
+  intro hL hft
+  obtain ⟨N, m, n, s, ψ, V, hle, hN, hcov, haff, hV, hgen⟩ := exists_family_mem_closure f L hL
+  have hs : GeneratesStalks s :=
+    DCAG.AmpleImmersionReduction.generatesStalks_of_forall_exists_mem s fun x ↦
+      (hcov x).elim fun i hi ↦ ⟨_, hi⟩
+  exact ⟨N, n, s, by exact_mod_cast hN, hs, fun p hpf hchart ↦
+    isImmersion_of_closure_subcover s hs p hpf hchart ψ hcov haff V hV hle hgen⟩
 
 end Main
 
 end DCAG.ChartImmersionFinish
-
-end

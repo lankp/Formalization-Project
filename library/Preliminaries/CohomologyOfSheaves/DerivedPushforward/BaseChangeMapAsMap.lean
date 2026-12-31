@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/BaseChangeMapAsMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,15 +10,15 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.BaseChangeMap
 public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 
 /-!
-# The derived base change map as the base change map of the derived adjunctions
+# The derived base change map as the base change map of adjunctions
 
-The derived base change map `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K` of [Stacks, Tag 08HY] for a commutative
-square of ringed spaces is `DCAG.CategoryTheory.BaseChange.map` of the two derived adjunctions
-and the two identifications of the composite derived pullbacks, at the standard model.
+Let `g' ≫ f = f' ≫ g` be a commutative square of ringed spaces, with `f : X ⟶ Y`, `f' : X' ⟶ Y'`,
+`g : Y' ⟶ Y` and `g' : X' ⟶ X`. The derived base change map `Lg^* Rf_* K ⟶ Rf'_* Lg'^* K` is the
+base change map `DCAG.CategoryTheory.BaseChange.map` of the two derived adjunctions.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_map`
+* `DCAG.Cohomology.DerivedBaseChange.derivedBaseChangeMap_eq_map`: the statement.
 -/
 
 @[expose] public noncomputable section

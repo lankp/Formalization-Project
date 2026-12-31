@@ -2,36 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Localization/RelocalizeCostructuredArrow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproducts
 public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRepresentable
 public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrict
 
 /-!
-# Scheme charts of a lower-shriek extension
+# Morphisms from representable presheaves to an extension
 
-Let `f : V ⟶ U` be a morphism of a category `C` and let `G` be a presheaf of sets on `C/V`, with
-lower-shriek extension `Λ G = CategoryTheory.OverShriek.relocalizePresheafFunctor f G` on `C/U`.
-A morphism `h_W ⟶ G` from a representable presheaf is a section of `G` over `W`, and a morphism
-`h_{W'} ⟶ Λ G` is a factorization `ψ : W'.left ⟶ V` of `W'.hom` through `f` together with a
-section of `G` over `(W'.left, ψ)`. So the two categories of representable charts are equivalent:
-a chart `(W, x)` of `G` goes to the chart `(j W, (W.hom, x))` of `Λ G`, `j = Over.map f`, and a
-chart `(W', (ψ, x))` of `Λ G` comes back as `((W'.left, ψ), x)`. Both functors leave the
-underlying object of `C` unchanged.
+Let `f : V ⟶ U` be a morphism of a category `C`, `G` a presheaf of sets on `C/V` and `Λ G` its
+extension to `C/U`. A chart of a presheaf is a morphism to it from a representable presheaf. The
+categories of charts of `G` and of `Λ G` are equivalent, and the equivalence does not change the
+underlying objects of `C`.
 
 ## Main definitions
 
-* `CategoryTheory.OverShriek.relocalizeChart`: the functor on charts.
-* `CategoryTheory.OverShriek.relocalizeChartInv`: the functor in the other direction.
-* `CategoryTheory.OverShriek.relocalizeChartEquivalence`: the two form an equivalence.
+* `CategoryTheory.OverShriek.relocalizeChart`, `CategoryTheory.OverShriek.relocalizeChartInv`: the
+  functors between the categories of charts.
+* `CategoryTheory.OverShriek.relocalizeChartEquivalence`: they are an equivalence.
 
 ## Main results
 
-* `CategoryTheory.OverShriek.relocalizeChart_hom`: the chart `j W ⟶ Λ G` attached to a chart
-  `x : h_W ⟶ G` is `Λ x` read through the tautological identification `h_{j W} ≅ Λ h_W`.
+* `CategoryTheory.OverShriek.relocalizeChart_hom`: the chart of `Λ G` of a chart `x : h_W ⟶ G` is
+  the isomorphism `h_{W → U} ≅ Λ h_W` followed by `Λ x`.
 -/
 
 @[expose] public section
@@ -44,8 +39,8 @@ namespace CategoryTheory.OverShriek
 
 variable {C : Type u} [Category.{v} C] {U V : C} (f : V ⟶ U) (G : (Over V)ᵒᵖ ⥤ Type v)
 
-/-- Two sections of the coproduct presheaf which are equal as pairs have components related by
-restriction along a morphism of `C/V` with identity underlying morphism. -/
+/-- If sections `t` and `t'` of `G` give the same section of the coproduct presheaf, then `t'` is
+the restriction of `t` along a morphism over the identity. -/
 lemma map_eq_of_sigmaMk_eq {W : C} {ψ ψ' : W ⟶ V} {t : G.obj (op (Over.mk ψ))}
     {t' : G.obj (op (Over.mk ψ'))}
     (h : (⟨ψ, t⟩ : Σ χ : W ⟶ V, G.obj (op (Over.mk χ))) = ⟨ψ', t'⟩)
@@ -55,27 +50,25 @@ lemma map_eq_of_sigmaMk_eq {W : C} {ψ ψ' : W ⟶ V} {t : G.obj (op (Over.mk ψ
   rw [op_id, G.map_id]
   exact eq_of_heq h'
 
-/-- Restriction along an endomorphism of `C/V` whose underlying morphism is the identity is the
-identity. -/
+/-- The restriction of a section along an endomorphism over the identity is the section. -/
 lemma map_eq_self {W : C} {ψ : W ⟶ V} (e : Over.mk ψ ⟶ Over.mk ψ) (he : e.left = 𝟙 W)
     (t : G.obj (op (Over.mk ψ))) : G.map e.op t = t := by
   obtain rfl : e = 𝟙 _ := Over.OverMorphism.ext he
-  rw [op_id, G.map_id]
-  rfl
+  exact G.map_id_apply _ t
 
-/-- The section of `Λ G` over `j W` named by a chart `x : h_W ⟶ G`: the factorization is the
-structure morphism of `W` and the section is the one `x` names. -/
+/-- The section of `Λ G` over `W → V → U` of a chart `h_W ⟶ G`. -/
 def relocalizeChartSection (A : CostructuredArrow yoneda G) :
     ((relocalizePresheafFunctor f).obj G).obj (op ((Over.map f).obj A.left)) :=
   relocalizeMk f G (W := op ((Over.map f).obj A.left)) A.left.hom (yonedaEquiv A.hom) rfl
 
-/-- The element named by a chart is the restriction of the one named by its target. -/
+/-- The section of a chart is the restriction of the section of the target of a morphism of charts.
+-/
 private theorem yonedaEquiv_hom_eq_map {F : (Over V)ᵒᵖ ⥤ Type v}
     {A B : CostructuredArrow yoneda F} (k : A ⟶ B) :
     yonedaEquiv A.hom = F.map k.left.op (yonedaEquiv B.hom) := by
   rw [yonedaEquiv_naturality, CostructuredArrow.w k]
 
-/-- The chart of `Λ G` attached to a chart of `G`, on morphisms. -/
+/-- A morphism of charts of `G` gives a morphism of charts of `Λ G`. -/
 lemma relocalizeChart_w {A B : CostructuredArrow yoneda G} (k : A ⟶ B) :
     yoneda.map ((Over.map f).map k.left) ≫ yonedaEquiv.symm (relocalizeChartSection f G B) =
       yonedaEquiv.symm (relocalizeChartSection f G A) := by
@@ -89,8 +82,7 @@ lemma relocalizeChart_w {A B : CostructuredArrow yoneda G} (k : A ⟶ B) :
   rw [hA]
   exact sigmaMk_eq G (yonedaEquiv B.hom) _ k.left rfl
 
-/-- **The charts of `G` give charts of `Λ G`**: a chart `x : h_W ⟶ G` goes to the chart
-`h_{j W} ⟶ Λ G` naming the section `(W.hom, x)`. -/
+/-- The functor from the charts of `G` to the charts of `Λ G`. -/
 @[simps]
 def relocalizeChart :
     CostructuredArrow yoneda G ⥤
@@ -100,30 +92,32 @@ def relocalizeChart :
   map_id _ := CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (by simp))
   map_comp _ _ := CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (by simp))
 
-/-- The factorization through `f` carried by a chart of `Λ G`. -/
+/-- The morphism to `V` of a chart of `Λ G`. It is an abbreviation, so that lemmas on the section of
+the chart apply to it. -/
 abbrev chartFactor (A : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)) :
     A.left.left ⟶ V :=
   (yonedaEquiv A.hom).1.1
 
-/-- The section of `G` carried by a chart of `Λ G`. -/
+/-- The section of `G` of a chart of `Λ G`. It is an abbreviation, so that lemmas on the section of
+the chart apply to it. -/
 abbrev chartSection (A : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)) :
     G.obj (op (Over.mk (chartFactor f G A))) :=
   (yonedaEquiv A.hom).1.2
 
-/-- The section carried by the chart `k ≫ B` of `Λ G` is the restriction of the one carried by
-`B`. -/
+/-- The section of a chart of `Λ G` is the restriction of the section of the target of a morphism of
+charts. -/
 lemma yonedaEquiv_hom_of_hom {A B : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)}
     (k : A ⟶ B) :
     yonedaEquiv A.hom =
       ((relocalizePresheafFunctor f).obj G).map k.left.op (yonedaEquiv B.hom) :=
   yonedaEquiv_hom_eq_map k
 
-/-- A morphism of charts of `Λ G` is compatible with the two factorizations. -/
+/-- A morphism of charts of `Λ G` is compatible with the morphisms to `V`. -/
 lemma chartFactor_comp {A B : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)}
     (k : A ⟶ B) : k.left.left ≫ chartFactor f G B = chartFactor f G A :=
-  (congrArg (fun x => x.1.1) (yonedaEquiv_hom_of_hom f G k)).symm
+  (congrArg (fun x ↦ x.1.1) (yonedaEquiv_hom_of_hom f G k)).symm
 
-/-- A morphism of charts of `Λ G` is compatible with the two sections. -/
+/-- A morphism of charts of `Λ G` is compatible with the sections of `G`. -/
 lemma chartSection_map {A B : CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)}
     (k : A ⟶ B) :
     G.map (Over.homMk k.left.left (chartFactor_comp f G k) :
@@ -139,11 +133,10 @@ lemma chartSection_map {A B : CostructuredArrow yoneda ((relocalizePresheafFunct
     (Over.homMk (𝟙 _) (by simpa using chartFactor_comp f G k)) rfl
   rw [map_op_comp] at h'
   rw [← h']
-  exact congrArg (fun e : Over.mk (chartFactor f G A) ⟶ Over.mk (chartFactor f G B) =>
+  exact congrArg (fun e : Over.mk (chartFactor f G A) ⟶ Over.mk (chartFactor f G B) ↦
     G.map e.op (chartSection f G B)) (Over.OverMorphism.ext (Category.id_comp _).symm)
 
-/-- **The charts of `Λ G` give charts of `G`**: a chart naming the section `(ψ, x)` over `W'`
-goes to the chart of `G` over `(W'.left, ψ)` naming `x`. -/
+/-- The functor from the charts of `Λ G` to the charts of `G`. -/
 @[simps]
 def relocalizeChartInv :
     CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G) ⥤
@@ -156,10 +149,10 @@ def relocalizeChartInv :
   map_id _ := CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (by simp))
   map_comp _ _ := CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (by simp))
 
-/-- The unit of the chart equivalence: the identity of the underlying object. -/
+/-- The unit of the equivalence of the categories of charts. -/
 def relocalizeChartUnitIso :
     𝟭 (CostructuredArrow yoneda G) ≅ relocalizeChart f G ⋙ relocalizeChartInv f G :=
-  NatIso.ofComponents (fun A => CostructuredArrow.isoMk
+  NatIso.ofComponents (fun A ↦ CostructuredArrow.isoMk
     (Over.isoMk (Iso.refl _) (by
       change 𝟙 _ ≫ (𝟙 _ ≫ A.left.hom) = _
       simp)) (by
@@ -171,11 +164,11 @@ def relocalizeChartUnitIso :
       exact CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext
         ((Category.comp_id _).trans (Category.id_comp _).symm)))
 
-/-- The counit of the chart equivalence: the identity of the underlying object. -/
+/-- The counit of the equivalence of the categories of charts. -/
 def relocalizeChartCounitIso :
     relocalizeChartInv f G ⋙ relocalizeChart f G ≅
       𝟭 (CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)) :=
-  NatIso.ofComponents (fun A => CostructuredArrow.isoMk
+  NatIso.ofComponents (fun A ↦ CostructuredArrow.isoMk
     (Over.isoMk (Iso.refl _) (by
       change 𝟙 _ ≫ A.left.hom = chartFactor f G A ≫ f
       rw [Category.id_comp]
@@ -198,7 +191,7 @@ def relocalizeChartCounitIso :
       exact CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext
         ((Category.comp_id _).trans (Category.id_comp _).symm)))
 
-/-- **The charts of `G` and of its lower-shriek extension `Λ G` are equivalent categories.** -/
+/-- The categories of charts of `G` and of `Λ G` are equivalent. -/
 def relocalizeChartEquivalence :
     CostructuredArrow yoneda G ≌ CostructuredArrow yoneda ((relocalizePresheafFunctor f).obj G)
     where
@@ -209,8 +202,8 @@ def relocalizeChartEquivalence :
   functor_unitIso_comp _ :=
     CostructuredArrow.hom_ext _ _ (Over.OverMorphism.ext (Category.comp_id _))
 
-/-- The chart `h_{j W} ⟶ Λ G` attached to a chart `x : h_W ⟶ G` is `Λ x`, read through the
-tautological identification of `h_{j W}` with `Λ h_W`. -/
+/-- The chart of `Λ G` of a chart `x : h_W ⟶ G` is the isomorphism `h_{W → U} ≅ Λ h_W` followed by
+`Λ x`. -/
 lemma relocalizeChart_hom (A : CostructuredArrow yoneda G) :
     yonedaEquiv.symm (relocalizeChartSection f G A) =
       relocalizeYonedaFactorHom f (W := (Over.map f).obj A.left) (ψ := A.left.hom) rfl ≫
@@ -220,9 +213,7 @@ lemma relocalizeChart_hom (A : CostructuredArrow yoneda G) :
   have h : yonedaEquiv (relocalizeYonedaFactorHom f (W := (Over.map f).obj A.left)
       (ψ := A.left.hom) rfl) = ⟨⟨A.left.hom, 𝟙 (Over.mk A.left.hom)⟩, rfl⟩ :=
     yonedaEquiv.apply_symm_apply _
-  rw [h]
-  rfl
+  exact (congrArg (((relocalizePresheafFunctor f).map A.hom).app
+    (op ((Over.map f).obj A.left))) h).symm
 
 end CategoryTheory.OverShriek
-
-end

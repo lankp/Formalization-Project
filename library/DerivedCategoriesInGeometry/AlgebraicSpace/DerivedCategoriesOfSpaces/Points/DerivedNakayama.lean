@@ -6,12 +6,15 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.DerivedFibreTensor
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowNaturalTransformations
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGELTSingle
 public import Preliminaries.DerivedCategories.PseudoCoherentLocalVanishing
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionLocalizationComp
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedHomology
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!
 # A derived Nakayama lemma for complexes with finitely generated, unbounded cohomology

@@ -2,71 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeDimensionAtPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPoint
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import SchemeTheory.Descent.Germ.TranscendenceDegree
 public import SchemeTheory.Descent.Germs.FiberDimension
-public import SchemeTheory.Descent.Germs.FiberLocalRingDimension
 
 /-!
-# Relative dimension and transcendence degree at a point of a morphism of algebraic spaces
+# Relative dimension at a point
 
-Stacks 04NM introduces three numerical invariants at a point `x` of a morphism of algebraic
-spaces `f : X ⟶ Y`: the dimension of the local ring of the fibre at `x`, the dimension of
-the fibre at `x`, and the transcendence degree of `x` over its image. Each is defined by
-testing the corresponding property of germs of schemes (Tags 04NJ, 04NL, 04NK) on étale
-scheme charts at the point.
+Three invariants of a morphism `f : X ⟶ Y` of algebraic spaces at a point `x` of `X`, read on étale
+charts.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.HasFiberLocalRingDimension` is the dimension condition on the
-  local ring of the fibre at a point.
-* `AlgebraicGeometry.Space.HasRelativeDimensionAt` is relative dimension `d` at a point.
-* `AlgebraicGeometry.Space.HasTranscendenceDegreeAt` says the transcendence degree at a
-  point is a specified value in `ℕ∞`.
+* `AlgebraicGeometry.Space.HasFiberLocalRingDimension`: the dimension of the local ring of the fibre
+  at `x`.
+* `AlgebraicGeometry.Space.HasRelativeDimensionAt`: the dimension of the fibre at `x`.
+* `AlgebraicGeometry.Space.HasTranscendenceDegreeAt`: the transcendence degree of `x` over its
+  image.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_compatible_etale_charts_comp`: two composable morphisms of
-  algebraic spaces over `S` admit surjective étale scheme charts of all three spaces,
-  compatible with both morphisms and with a chosen point of the source, on which relative
-  dimension and transcendence degree of each morphism and of the composite can be read.
-
-The rest of the chart-locality API comes from Tag 04NC.
-
-## Implementation notes
-
-All three use the every-chart condition
-`AlgebraicGeometry.Space.HoldsOnEveryEtaleChartAtPoint` of Tag 04NC. Each of the three germ
-properties is étale local on source and target (Tags 04NJ, 04NL, 04NK), so by
-`AlgebraicGeometry.Space.chart_property_iff_of_pointedCharts` the condition does not depend
-on the chosen chart, and by
-`AlgebraicGeometry.Space.holdsOnEveryEtaleChartAtPoint_iff_some` it agrees with the
-some-chart condition for algebraic spaces. Keeping them as abbreviations lets clients apply
-that API without an extra unfolding lemma.
-
-The germ-level properties live in the namespace `AlgebraicGeometry`, and the first of them
-shares its name with the space-level predicate defined here; inside
-`AlgebraicGeometry.Space` the short name is the space-level one, so the germ-level property
-is written out in full.
-
-The algebraic-space hypotheses on source and target are recorded in the first definition, as
-in the source, but unused: the predicate itself is meaningful for an arbitrary morphism of
-presheaves, and clients supply the hypotheses when they apply the chart equivalence.
-
-The compatible charts of `exists_compatible_etale_charts_comp` are obtained by lifting a
-surjective étale atlas of the final target back through the second morphism and then through
-the first (Tag 02X1); the chart of the source is surjective, so some point of it lies over the
-chosen point (Tag 03H5), and the points of the other two charts are its images. Each of the
-six comparisons is an instance of
-`AlgebraicGeometry.Space.holdsOnEveryEtaleChartAtPoint_iff_chartMap` for the germ property
-defining the invariant, which is étale local on source and target by Tags 04NL and 04NK. No
-finite-type hypothesis on either morphism is needed: both invariants are defined, and read on
-charts, for an arbitrary morphism.
+* `AlgebraicGeometry.Space.exists_compatible_etale_charts_comp`: étale charts of `X ⟶ Y ⟶ Z` on
+  which the relative dimensions and transcendence degrees of both morphisms and of the composite are
+  read.
 
 ## References
 
@@ -81,8 +50,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Stacks 04NM, dimension of the local ring of a fibre.** The local ring of the fibre of
-`f` has dimension `d` at `x`, tested on every étale chart at `x`. -/
+/-- **Stacks 04NM.** The local ring of the fibre of `f` at `x` has dimension `d`. -/
 @[stacks 04NM "local_ring_fibre_dimension"]
 abbrev HasFiberLocalRingDimension (d : ℕ∞) (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -91,18 +59,14 @@ abbrev HasFiberLocalRingDimension (d : ℕ∞) (B : BigFppfSite.{u}) (S : Scheme
   HoldsOnEveryEtaleChartAtPoint B S hS
     (@_root_.AlgebraicGeometry.HasFiberLocalRingDimension.{u} d) f x
 
-/-- **Stacks 04NM, relative dimension at a point.** A morphism of algebraic spaces has
-relative dimension `d` at `x` if its fibre has dimension `d` at the corresponding point in
-every étale chart. -/
+/-- **Stacks 04NM.** The fibre of `f` has dimension `d` at `x`. -/
 @[stacks 04NM "relative_dimension_at_point"]
 abbrev HasRelativeDimensionAt (d : ℕ∞) (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) (x : points B S hS F) : Prop :=
   HoldsOnEveryEtaleChartAtPoint B S hS (@HasFiberDimensionAt.{u} d) f x
 
-/-- **Stacks 04NM, transcendence degree at a point.** The transcendence degree of `x` over
-its image under `f` is `r`. For algebraic spaces this is equivalently tested on one or every
-étale scheme chart at `x`. -/
+/-- **Stacks 04NM.** The transcendence degree of `x` over its image under `f` is `r`. -/
 @[stacks 04NM "transcendence_degree"]
 abbrev HasTranscendenceDegreeAt (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G) (x : points B S hS F) (r : ℕ∞) :
@@ -110,14 +74,29 @@ abbrev HasTranscendenceDegreeAt (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.C
   HoldsOnEveryEtaleChartAtPoint B S hS
     (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} r) f x
 
-/-! ### Compatible charts for a composite -/
+/-- A property of germs which is étale local on the source and the target may be read at `x` on an
+étale chart with a point `u` over `x`. -/
+private theorem holdsOnEveryEtaleChartAtPoint_iff_yoneda_map {B : BigFppfSite.{u}} {S : Scheme.{u}}
+    {hS : B.Contains S} {Q : ∀ {X Y : GermOfScheme.{u}}, MorphismOfGerms X Y → Prop}
+    (hQ : MorphismOfGerms.IsEtaleLocalOnSourceAndTarget Q)
+    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
+    (hG : IsAlgebraicSpace B S hS G) {f : F ⟶ G} {x : points B S hS F} {U V : BigFppfOver B S hS}
+    {a : yoneda.obj U ⟶ F} {b : yoneda.obj V ⟶ G} {α : U ⟶ V}
+    (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf b)
+    (hcomm : a ≫ f = yoneda.map α ≫ b) {u : points B S hS (yoneda.obj U)}
+    (hu : pointsMap B S hS (yoneda.obj U) a u = x) :
+    HoldsOnEveryEtaleChartAtPoint B S hS Q f x ↔
+      HoldsOnEveryEtaleChartAtPoint B S hS Q (yoneda.map α) u := by
+  obtain ⟨p, hp⟩ := Quot.exists_rep u
+  exact holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS Q hQ hF hG f x a b α ha hb hcomm u p hp hu
 
-/-- **Compatible étale charts for a composite.** Two composable morphisms `f : X ⟶ Y` and
-`g : Y ⟶ Z` of algebraic spaces over `S` admit surjective étale scheme charts `a`, `b`, `c` of
-the three spaces, morphisms `α`, `β` of the site between them making both squares commute, and
-points `u`, `v`, `w` of the three charts over the chosen point `x` of `X`, its image under `f`
-and its image under `f ≫ g`. On these charts the relative dimension and the transcendence
-degree at the corresponding point agree for `f`, for `g` and for the composite. -/
+/-- Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of algebraic spaces and `x` a point of `X`. There
+are surjective étale charts `U ⟶ V ⟶ W` of `X ⟶ Y ⟶ Z` and a point `u` of `U` over `x` such that the
+relative dimensions and the transcendence degrees of `f`, `g` and `f ≫ g` at `x` and its image are
+those of the charts at `u` and its image. -/
 theorem exists_compatible_etale_charts_comp
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -165,50 +144,25 @@ theorem exists_compatible_etale_charts_comp
     exists_surjective_etale_presentation_lift B S hS hY hZ g W c hcSurj hcEtale
   obtain ⟨U, a, α, hcommF, haSurj, haEtale⟩ :=
     exists_surjective_etale_presentation_lift B S hS hX hY f V b hbSurj hbEtale
-  obtain ⟨u, hu⟩ := (surjective_iff_surjective_pointsMap B S hS X hX U a).mp haSurj x
-  let v : points B S hS (yoneda.obj V) :=
-    pointsMap B S hS (yoneda.obj U) (yoneda.map α) u
-  let w : points B S hS (yoneda.obj W) :=
-    pointsMap B S hS (yoneda.obj V) (yoneda.map β) v
-  have hvb : pointsMap B S hS (yoneda.obj V) b v = pointsMap B S hS X f x :=
-    (congrFun (pointsMap_comp B S hS (yoneda.obj U) (yoneda.map α) b) u).symm.trans (by
-      rw [← hcommF, pointsMap_comp B S hS (yoneda.obj U) a f, Function.comp_apply, hu])
-  have hwc : pointsMap B S hS (yoneda.obj W) c w = pointsMap B S hS X (f ≫ g) x :=
-    (congrFun (pointsMap_comp B S hS (yoneda.obj V) (yoneda.map β) c) v).symm.trans (by
-      rw [← hcommG, pointsMap_comp B S hS (yoneda.obj V) b g, Function.comp_apply, hvb,
-        pointsMap_comp B S hS X f g, Function.comp_apply])
-  have hcomp : a ≫ (f ≫ g) = yoneda.map (α ≫ β) ≫ c := by
+  obtain ⟨u, hu⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS X hX U a).mp haSurj x
+  have hv : pointsMap B S hS _ b (pointsMap B S hS _ (yoneda.map α) u) =
+      pointsMap B S hS X f x := by
+    rw [← pointsMap_comp_apply, ← hcommF, pointsMap_comp_apply, hu]
+  have hw : pointsMap B S hS _ c (pointsMap B S hS _ (yoneda.map β)
+      (pointsMap B S hS _ (yoneda.map α) u)) = pointsMap B S hS X (f ≫ g) x := by
+    rw [← pointsMap_comp_apply, ← hcommG, pointsMap_comp_apply, hv, pointsMap_comp_apply]
+  have hcomp : a ≫ f ≫ g = yoneda.map (α ≫ β) ≫ c := by
     rw [← Category.assoc, hcommF, Category.assoc, hcommG, Functor.map_comp, Category.assoc]
-  obtain ⟨p, hp⟩ := Quot.exists_rep u
-  have hpV : (FieldValuedPoint.map B S hS (yoneda.obj U) (yoneda.map α) p).class
-      B S hS (yoneda.obj V) = v :=
-    congrArg (pointsMap B S hS (yoneda.obj U) (yoneda.map α)) hp
-  exact ⟨U, V, W, a, b, c, α, β, u, v, w, haSurj, haEtale, hbSurj, hbEtale,
-    hcSurj, hcEtale, hcommF.symm, hcommG.symm, hu, rfl, rfl, hvb, hwc,
-    fun d => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@HasFiberDimensionAt.{u} d)
-      (fiberDimensionAt_isEtaleLocalOnSourceAndTarget d) hX hY f x a b α
-      haEtale hbEtale hcommF u p hp hu,
-    fun d => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@HasFiberDimensionAt.{u} d)
-      (fiberDimensionAt_isEtaleLocalOnSourceAndTarget d) hY hZ g
-      (pointsMap B S hS X f x) b c β hbEtale hcEtale hcommG v _ hpV hvb,
-    fun d => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@HasFiberDimensionAt.{u} d)
-      (fiberDimensionAt_isEtaleLocalOnSourceAndTarget d) hX hZ (f ≫ g) x a c (α ≫ β)
-      haEtale hcEtale hcomp u p hp hu,
-    fun r => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} r)
-      (MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget r)
-      hX hY f x a b α haEtale hbEtale hcommF u p hp hu,
-    fun r => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} r)
-      (MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget r)
-      hY hZ g (pointsMap B S hS X f x) b c β hbEtale hcEtale hcommG v _ hpV hvb,
-    fun r => holdsOnEveryEtaleChartAtPoint_iff_chartMap B S hS
-      (@MorphismOfGerms.HasResidueFieldTranscendenceDegree.{u} r)
-      (MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget r)
-      hX hZ (f ≫ g) x a c (α ≫ β) haEtale hcEtale hcomp u p hp hu⟩
+  have hdim := fiberDimensionAt_isEtaleLocalOnSourceAndTarget.{u}
+  have htr := MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget.{u}
+  exact ⟨U, V, W, a, b, c, α, β, u, _, _, haSurj, haEtale, hbSurj, hbEtale, hcSurj, hcEtale,
+    hcommF.symm, hcommG.symm, hu, rfl, rfl, hv, hw,
+    fun d ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (hdim d) hX hY haEtale hbEtale hcommF hu,
+    fun d ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (hdim d) hY hZ hbEtale hcEtale hcommG hv,
+    fun d ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (hdim d) hX hZ haEtale hcEtale hcomp hu,
+    fun r ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (htr r) hX hY haEtale hbEtale hcommF hu,
+    fun r ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (htr r) hY hZ hbEtale hcEtale hcommG hv,
+    fun r ↦ holdsOnEveryEtaleChartAtPoint_iff_yoneda_map (htr r) hX hZ haEtale hcEtale hcomp hu⟩
 
 end AlgebraicGeometry.Space
 

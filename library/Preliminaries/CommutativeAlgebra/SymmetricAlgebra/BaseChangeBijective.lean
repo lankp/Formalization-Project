@@ -2,30 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/SymmetricAlgebra/BaseChangeBijective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import Preliminaries.CommutativeAlgebra.TensorAlgebra.Localization
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import Preliminaries.CommutativeAlgebra.TensorAlgebra.Localization
+public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
 
 /-!
-# The symmetric algebra of a base change, through a semilinear map
-
-Let `φ : R →+* R'` be a ring homomorphism and `u : M →ₛₗ[φ] M'` a semilinear map whose
-`R'`-linear extension `R' ⊗[R] M ⟶ M'` is bijective, that is, `u` exhibits `M'` as the base
-change of `M`.  Then the comparison
-
-`R' ⊗[R] Sym_R(M) ⟶ Sym_{R'}(M')`,   `b ⊗ s ↦ b · Sym(u)(s)`,
-
-is bijective.  This is `SymmetricAlgebra.exists_algEquiv_baseChange` (Stacks 0C6F (2)) read
-through `u`; it is the form in which the restriction maps of a cartesian presheaf of modules
-are transported to the presheaf of its sectionwise symmetric algebras.
+# Base change of the symmetric algebra along a semilinear map
 
 ## Main results
 
-* `SymmetricAlgebra.bijective_of_bijective_baseChange`: the comparison is bijective.
+* `SymmetricAlgebra.bijective_of_bijective_baseChange`: let `u : M → M'` be semilinear along
+  `R → R'`. If `R' ⊗[R] M → M'` is bijective, then so is `R' ⊗[R] Sym_R(M) → Sym_{R'}(M')`.
 -/
 
 @[expose] public section
@@ -55,7 +49,7 @@ private theorem AddMonoidHom.exists_mem_of_mem_ideal_span {T A' S : Type*} [Semi
     (hmul : ∀ s t, c (s * t) = c s * c t) (K : S) (hK : ∀ s k, k ∈ K → s * k ∈ K)
     {X : Set A'} (hX : ∀ x ∈ X, ∃ t ∈ K, c t = x) {x : A'} (hx : x ∈ Ideal.span X) :
     ∃ t ∈ K, c t = x := by
-  refine Submodule.span_induction (p := fun x _ => ∃ t ∈ K, c t = x) (fun x hx => hX x hx)
+  refine Submodule.span_induction (p := fun x _ ↦ ∃ t ∈ K, c t = x) (fun x hx ↦ hX x hx)
     ?_ ?_ ?_ hx
   · exact ⟨0, zero_mem _, map_zero _⟩
   · rintro _ _ _ _ ⟨t, ht, rfl⟩ ⟨t₂, ht₂, rfl⟩
@@ -71,19 +65,28 @@ private theorem bijective_mapₛₗ_id {S N P : Type*} [CommRing S] [AddCommGrou
     [AddCommGroup P] [Module S P] (e : N ≃ₗ[S] P) :
     Function.Bijective (mapₛₗ (RingHom.id S) e.toLinearMap) :=
   Function.bijective_iff_has_inverse.mpr ⟨mapₛₗ (RingHom.id S) e.symm.toLinearMap,
-    fun x => (mapₛₗ_eq_comp (χ := RingHom.id S) e.toLinearMap e.symm.toLinearMap LinearMap.id
-      (fun _ => rfl) (fun m => (e.symm_apply_apply m).symm) x).symm.trans
-      (mapₛₗ_eq_self LinearMap.id (fun _ => rfl) (fun _ => rfl) x),
-    fun x => (mapₛₗ_eq_comp (χ := RingHom.id S) e.symm.toLinearMap e.toLinearMap LinearMap.id
-      (fun _ => rfl) (fun m => (e.apply_symm_apply m).symm) x).symm.trans
-      (mapₛₗ_eq_self LinearMap.id (fun _ => rfl) (fun _ => rfl) x)⟩
+    fun x ↦ (mapₛₗ_eq_comp (χ := RingHom.id S) e.toLinearMap e.symm.toLinearMap LinearMap.id
+      (fun _ ↦ rfl) (fun m ↦ (e.symm_apply_apply m).symm) x).symm.trans
+      (mapₛₗ_eq_self LinearMap.id (fun _ ↦ rfl) (fun _ ↦ rfl) x),
+    fun x ↦ (mapₛₗ_eq_comp (χ := RingHom.id S) e.symm.toLinearMap e.toLinearMap LinearMap.id
+      (fun _ ↦ rfl) (fun m ↦ (e.apply_symm_apply m).symm) x).symm.trans
+      (mapₛₗ_eq_self LinearMap.id (fun _ ↦ rfl) (fun _ ↦ rfl) x)⟩
 
 variable {R R' : Type*} [CommRing R] [CommRing R'] (φ : R →+* R')
   {M M' : Type*} [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R' M']
 
-/-- **The symmetric algebra of a base change.**  If the `R'`-linear extension of a `φ`-semilinear
-map `u : M ⟶ M'` is bijective, then so is every additive map
-`R' ⊗[R] Sym_R(M) ⟶ Sym_{R'}(M')` sending `b ⊗ s` to `b · Sym(u)(s)`. -/
+/-- An additive map `R' ⊗[R] M ⟶ M'` sending `b ⊗ m` to `b • u m` is `R'`-linear. -/
+private theorem map_smul_of_map_tmul (u : M →ₛₗ[φ] M')
+    (c : letI := φ.toAlgebra; R' ⊗[R] M →+ M')
+    (hc : letI := φ.toAlgebra; ∀ (b : R') (m : M), c (b ⊗ₜ m) = b • u m) (b : R')
+    (z : letI := φ.toAlgebra; R' ⊗[R] M) : letI := φ.toAlgebra; c (b • z) = b • c z := by
+  let := φ.toAlgebra
+  induction z using TensorProduct.inductionOn with
+  | tmul b' m => rw [TensorProduct.smul_tmul', hc, hc, smul_eq_mul, mul_smul]
+  | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, smul_add]
+
+/-- If the `R'`-linear extension of a `φ`-semilinear map `u : M ⟶ M'` is bijective, then so is every
+additive map `R' ⊗[R] Sym_R(M) ⟶ Sym_{R'}(M')` sending `b ⊗ s` to `b · Sym(u)(s)`. -/
 theorem bijective_of_bijective_baseChange (u : M →ₛₗ[φ] M')
     (hu : letI := φ.toAlgebra
       ∃ c : R' ⊗[R] M →+ M', (∀ (b : R') (m : M), c (b ⊗ₜ m) = b • u m) ∧
@@ -95,13 +98,8 @@ theorem bijective_of_bijective_baseChange (u : M →ₛₗ[φ] M')
     Function.Bijective Ψ := by
   let := φ.toAlgebra
   obtain ⟨c, hc, hcb⟩ := hu
-  have hcl : ∀ (b' : R') (z : R' ⊗[R] M), c (b' • z) = b' • c z := by
-    intro b' z
-    induction z using TensorProduct.inductionOn with
-    | tmul b m => rw [TensorProduct.smul_tmul', hc, hc, smul_eq_mul, mul_smul]
-    | add x y hx hy => rw [smul_add, map_add, map_add, hx, hy, smul_add]
   let cL : (R' ⊗[R] M) ≃ₗ[R'] M' :=
-    { AddEquiv.ofBijective c hcb with map_smul' := hcl }
+    { AddEquiv.ofBijective c hcb with map_smul' := map_smul_of_map_tmul φ u c hc }
   obtain ⟨e, he⟩ := SymmetricAlgebra.exists_algEquiv_baseChange R R' M
   let g := mapₛₗ (RingHom.id R') cL.toLinearMap
   have hmul := TensorProduct.map_mul_of_map_tmul Ψ (algebraMap R' _) (mapₛₗ φ u) hΨ
@@ -124,20 +122,16 @@ theorem bijective_of_bijective_baseChange (u : M →ₛₗ[φ] M')
         rw [hc, one_smul]
     | mul x y hx hy => rw [map_mul, hmul, hx, hy, map_mul]
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add]
-  have hfun : (Ψ : R' ⊗[R] SymmetricAlgebra R M → SymmetricAlgebra R' M') = g ∘ e.symm := by
-    funext p
-    rw [Function.comp_apply, ← key, AlgEquiv.apply_symm_apply]
-  rw [hfun]
+  rw [show (Ψ : R' ⊗[R] SymmetricAlgebra R M → SymmetricAlgebra R' M') = g ∘ e.symm from
+    funext fun p ↦ by rw [Function.comp_apply, ← key, AlgEquiv.apply_symm_apply]]
   exact (bijective_mapₛₗ_id cL).comp e.symm.bijective
 
 end SymmetricAlgebra
 
 namespace TensorProduct
 
-/-- **Bijectivity of a base change comparison is invariant under isomorphism of its data.**  If
-`Ψ₀ : R' ⊗[R] P ⟶ P'` is bijective and `Ψ : R' ⊗[R] Q ⟶ Q'` agrees with it through an
-`R`-linear equivalence `e : P ≃ Q` and an additive equivalence `e' : P' ≃ Q'`, then `Ψ` is
-bijective. -/
+/-- Let `Ψ₀ : R' ⊗[R] P → P'` be bijective. A map `Ψ : R' ⊗[R] Q → Q'` that corresponds to it under
+isomorphisms `P ≃ Q` and `P' ≃ Q'` is bijective. -/
 theorem bijective_of_bijective_of_equiv {R R' : Type*} [CommRing R] [CommRing R'] [Algebra R R']
     {P Q P' Q' : Type*} [AddCommGroup P] [Module R P] [AddCommGroup Q] [Module R Q]
     [AddCommGroup P'] [AddCommGroup Q'] (e : P ≃ₗ[R] Q) (e' : P' ≃+ Q')
@@ -175,13 +169,57 @@ private theorem mul_mem_range_lTensor_subtype {R R' A : Type*} [CommSemiring R]
       rw [LinearMap.lTensor_tmul, Algebra.TensorProduct.tmul_mul_tmul]
       exact ⟨(b' * b) ⊗ₜ ⟨a * j.1, J.mul_mem_left a j.2⟩, rfl⟩
 
-/-- **Base change of a quotient by the ideal generated by the image of a module.**  Let
-`φ : R →+* R'`, and let `h : A →+* A'` exhibit the `R'`-algebra `A'` as the base change of the
-`R`-algebra `A` (structure maps `ι`, `ι'`).  Let `n : M ⟶ A` be `R`-linear and `n' : M' ⟶ A'` be
-`R'`-linear, compatible with a `φ`-semilinear `u : M ⟶ M'` whose image spans `M'`.  Let
-`q : A ⟶ Q` and `q' : A' ⟶ Q'` be surjective ring maps with kernels the ideals generated by `n(M)`
-and by `n'(M')`, and let `Q` be an `R`-module through `q ∘ ι`.  Then every additive map
-`R' ⊗[R] Q ⟶ Q'` sending `b ⊗ q(a)` to `q'(ι'(b) h(a))` is bijective. -/
+/-- Let `c : R' ⊗[R] A → A'` be a surjective ring map, and `u : M → M'` a semilinear map whose image
+generates `M'`. Every element of the ideal generated by the image of `n' : M' → A'` comes from
+`R' ⊗[R] J`, where `J` is the ideal generated by the image of `n : M → A`. -/
+private theorem exists_mem_range_lTensor_of_mem_span {R R' A A' : Type*} [CommRing R]
+    [CommRing R'] [CommRing A] [CommRing A'] (φ : R →+* R') (ι : R →+* A) (ι' : R' →+* A')
+    (h : A →+* A') {M M' : Type*} [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R' M']
+    (u : M →ₛₗ[φ] M') (hu : ∀ m' : M', m' ∈ Submodule.span R' (Set.range u))
+    (n : letI := ι.toAlgebra; M →ₗ[R] A) (n' : letI := ι'.toAlgebra; M' →ₗ[R'] A')
+    (hnn : ∀ m, h (n m) = n' (u m)) (c : letI := φ.toAlgebra; letI := ι.toAlgebra; R' ⊗[R] A →+ A')
+    (hc : letI := φ.toAlgebra; letI := ι.toAlgebra
+      ∀ (b : R') (a : A), c (b ⊗ₜ[R] a) = ι' b * h a)
+    (hcs : Function.Surjective c) {x : A'} (hx : x ∈ Ideal.span (Set.range n')) :
+    letI := φ.toAlgebra; letI := ι.toAlgebra
+    ∃ t ∈ LinearMap.range (LinearMap.lTensor R'
+      ((Ideal.span (Set.range n)).restrictScalars R).subtype), c t = x := by
+  let := φ.toAlgebra
+  let := ι.toAlgebra
+  let := ι'.toAlgebra
+  have hcmul := map_mul_of_map_tmul c ι' h hc
+  have hK := mul_mem_range_lTensor_subtype (R := R) (R' := R') (Ideal.span (Set.range n))
+  refine AddMonoidHom.exists_mem_of_mem_ideal_span c hcs hcmul _ hK ?_ hx
+  rintro _ ⟨m', rfl⟩
+  refine Submodule.span_induction (p := fun m' _ ↦ ∃ t ∈ LinearMap.range (LinearMap.lTensor R'
+    ((Ideal.span (Set.range n)).restrictScalars R).subtype), c t = n' m') ?_ ?_ ?_ ?_ (hu m')
+  · rintro _ ⟨m, rfl⟩
+    refine ⟨1 ⊗ₜ n m, ⟨1 ⊗ₜ ⟨n m, Ideal.subset_span ⟨m, rfl⟩⟩, rfl⟩, ?_⟩
+    rw [hc, map_one, one_mul, hnn]
+  · exact ⟨0, zero_mem _, by rw [map_zero, map_zero]⟩
+  · rintro _ _ _ _ ⟨t, ht, e⟩ ⟨t₂, ht₂, e₂⟩
+    exact ⟨t + t₂, add_mem ht ht₂, by rw [map_add, map_add, e, e₂]⟩
+  · rintro b _ _ ⟨t, ht, hct⟩
+    refine ⟨(b ⊗ₜ 1) * t, hK _ _ ht, ?_⟩
+    rw [hcmul, hct, hc, map_one, mul_one, map_smul]
+    exact (_root_.Algebra.smul_def ..).symm
+
+/-- Let `Ψ ∘ π = q ∘ c` with `π`, `q` and `c` surjective. If `π` vanishes on the kernel of `q ∘ c`,
+then `Ψ` is bijective. -/
+private theorem bijective_of_apply_eq {B A P Q : Type*} [AddCommGroup B] [AddCommGroup A]
+    [AddCommGroup P] [AddCommGroup Q] {π : B →+ P} (hπ : Function.Surjective π) {c : B →+ A}
+    (hc : Function.Surjective c) {q : A →+ Q} (hq : Function.Surjective q) {Ψ : P →+ Q}
+    (h : ∀ t, Ψ (π t) = q (c t)) (hker : ∀ t, q (c t) = 0 → π t = 0) : Function.Bijective Ψ := by
+  refine ⟨(injective_iff_map_eq_zero Ψ).mpr fun z hz ↦ ?_, .of_comp (g := π) ?_⟩
+  · obtain ⟨t, rfl⟩ := hπ z
+    exact hker t ((h t).symm.trans hz)
+  · rw [show Ψ ∘ π = q ∘ c from funext h]
+    exact hq.comp hc
+
+/-- Let `A'` be the base change of the `R`-algebra `A` along `R → R'`. Let `Q` be the quotient of
+`A` by the ideal generated by the image of `n : M → A`, and `Q'` that of `A'` by the ideal of
+`n' : M' → A'`, where a semilinear map `M → M'` compatible with `n` and `n'` has an image that
+generates `M'`. Then `R' ⊗[R] Q → Q'` is bijective. -/
 theorem bijective_quotient_baseChange {R R' A A' Q Q' : Type*} [CommRing R] [CommRing R']
     [CommRing A] [CommRing A'] [CommRing Q] [CommRing Q'] (φ : R →+* R') (ι : R →+* A)
     (ι' : R' →+* A') (h : A →+* A')
@@ -206,15 +244,13 @@ theorem bijective_quotient_baseChange {R R' A A' Q Q' : Type*} [CommRing R] [Com
   let p : A →ₗ[R] Q :=
     { toFun := q
       map_add' := map_add _
-      map_smul' := fun r a => (hsmul r a).symm }
+      map_smul' := fun r a ↦ (hsmul r a).symm }
   let Jr : Submodule R A := (Ideal.span (Set.range n)).restrictScalars R
   have hex : Function.Exact Jr.subtype p := by
     intro a
     change q a = 0 ↔ a ∈ Set.range Jr.subtype
     rw [← RingHom.mem_ker, hqker]
-    exact ⟨fun ha => ⟨⟨a, ha⟩, rfl⟩, fun ⟨x, hx⟩ => hx ▸ x.2⟩
-  have hπs := LinearMap.lTensor_surjective R' (g := p) hq
-  have hcmul := map_mul_of_map_tmul c ι' h hc
+    exact ⟨fun ha ↦ ⟨⟨a, ha⟩, rfl⟩, fun ⟨x, hx⟩ ↦ hx ▸ x.2⟩
   have hΨc : ∀ t, Ψ (LinearMap.lTensor R' p t) = q' (c t) := by
     intro t
     induction t using TensorProduct.inductionOn with
@@ -222,33 +258,11 @@ theorem bijective_quotient_baseChange {R R' A A' Q Q' : Type*} [CommRing R] [Com
       rw [LinearMap.lTensor_tmul, hc]
       exact hΨ b a
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
-  let K := LinearMap.range (LinearMap.lTensor R' Jr.subtype)
-  have hK := mul_mem_range_lTensor_subtype (R := R) (R' := R') (Ideal.span (Set.range n))
-  have hJ'K : ∀ x ∈ Ideal.span (Set.range n'), ∃ t ∈ K, c t = x := by
-    refine fun x hx => AddMonoidHom.exists_mem_of_mem_ideal_span c hcb.2 hcmul K hK ?_ hx
-    rintro _ ⟨m', rfl⟩
-    refine Submodule.span_induction (p := fun m' _ => ∃ t ∈ K, c t = n' m') ?_ ?_ ?_ ?_ (hu m')
-    · rintro _ ⟨m, rfl⟩
-      refine ⟨1 ⊗ₜ n m, ⟨1 ⊗ₜ ⟨n m, Ideal.subset_span ⟨m, rfl⟩⟩, rfl⟩, ?_⟩
-      rw [hc, map_one, one_mul, hnn]
-    · exact ⟨0, zero_mem _, by rw [map_zero, map_zero]⟩
-    · rintro _ _ _ _ ⟨t, ht, e⟩ ⟨t₂, ht₂, e₂⟩
-      exact ⟨t + t₂, add_mem ht ht₂, by rw [map_add, map_add, e, e₂]⟩
-    · rintro b _ _ ⟨t, ht, hct⟩
-      refine ⟨(b ⊗ₜ 1) * t, hK _ _ ht, ?_⟩
-      rw [hcmul, hct, hc, map_one, mul_one, map_smul]
-      rfl
-  refine ⟨fun z₁ z₂ hz => ?_, fun y => ?_⟩
-  · obtain ⟨t₁, rfl⟩ := hπs z₁
-    obtain ⟨t₂, rfl⟩ := hπs z₂
-    rw [hΨc, hΨc, ← sub_eq_zero, ← map_sub, ← map_sub, ← RingHom.mem_ker, hq'ker] at hz
-    obtain ⟨t, ht, hct⟩ := hJ'K _ hz
-    rw [← sub_eq_zero, ← map_sub, ← hcb.1 hct]
-    exact (lTensor_exact R' hex hq t).2 ht
-  · obtain ⟨a2, rfl⟩ := hq' y
-    obtain ⟨t, rfl⟩ := hcb.2 a2
-    exact ⟨LinearMap.lTensor R' p t, hΨc t⟩
+  refine bijective_of_apply_eq (π := (LinearMap.lTensor R' p).toAddMonoidHom)
+    (LinearMap.lTensor_surjective R' (g := p) hq) hcb.2 (q := q'.toAddMonoidHom) hq' hΨc
+    fun t ht ↦ (lTensor_exact R' hex hq t).2 ?_
+  obtain ⟨s, hs, hst⟩ := exists_mem_range_lTensor_of_mem_span φ ι ι' h u hu n n' hnn c hc hcb.2
+    (hq'ker ▸ (RingHom.mem_ker (f := q')).mpr ht)
+  exact hcb.1 hst ▸ hs
 
 end TensorProduct
-
-end

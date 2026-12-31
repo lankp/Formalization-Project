@@ -2,26 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/FiniteOverSmooth/NormalFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
-public import SchemeTheory.MoreOnMorphisms.NormalMorphism
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.MoreOnMorphisms.Basic
+public import SchemeTheory.MoreOnMorphisms.NormalMorphism
+public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
 public import SchemeTheory.Varieties.Geometrically.Reduced
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Fibres of a normal morphism
 
-A normal morphism of schemes, in the sense of Stacks Tag 0390, is flat with geometrically normal
-fibres. This file records the two consequences of that definition which the spreading-out
-arguments of Tags 057J and 057K use: each fibre, as a scheme over the residue field of its base
-point, is geometrically normal, and a normal morphism is flat with geometrically reduced fibres.
-
-A normal scheme stays normal along an open immersion; this is the version of Tag 033J for an
-arbitrary open immersion rather than for an open subscheme.
+A normal morphism of schemes is flat with geometrically normal fibres.
 
 ## Main results
 
@@ -30,21 +24,12 @@ arbitrary open immersion rather than for an open subscheme.
 * `AlgebraicGeometry.Scheme.Hom.IsNormal.flat` and
   `AlgebraicGeometry.Scheme.Hom.IsNormal.geometricallyReduced`: a normal morphism is flat with
   geometrically reduced fibres.
-* `AlgebraicGeometry.isNormal_of_isOpenImmersion`: normality passes to the source of an open
-  immersion.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Hom.IsNormal` is stated pointwise, with the fibre condition attached to
-the point `f.asFiber x` of the fibre over `f x`. Recovering the fibrewise statement over an
-arbitrary point `s` of the base therefore means producing, for a point `y` of the fibre over `s`,
-the point of `X` it comes from and the identification of `f.asFiber` of that point with `y`;
-that is `AlgebraicGeometry.Scheme.Hom.isGeometricallyNormalAt_asFiber` below.
+* `AlgebraicGeometry.isNormal_of_isOpenImmersion`: an open subscheme of a normal scheme is normal.
 
 ## References
 
-* [Stacks Project, Tag 0390](https://stacks.math.columbia.edu/tag/0390)
-* [Stacks Project, Tag 033J](https://stacks.math.columbia.edu/tag/033J)
+* [Stacks Project, Definition 37.20.1 (Tag 0390)](https://stacks.math.columbia.edu/tag/0390)
+* [Stacks Project, Lemma 28.7.2 (Tag 033J)](https://stacks.math.columbia.edu/tag/033J)
 -/
 
 @[expose] public section
@@ -55,7 +40,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Normality passes to the source of an open immersion, the stalks being unchanged. -/
+/-- Normality passes to the source of an open immersion. -/
 theorem isNormal_of_isOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j]
     [IsNormal Y] : IsNormal X := by
   refine (isNormal_iff_stalk_normal X).2 fun x ↦ ?_
@@ -79,15 +64,7 @@ theorem geometricallyReduced_of_isGeometricallyNormal {k : Type u} [Field k] {X 
   (geometricallyReduced_iff_forall_isGeometricallyReducedAt f).2
     fun x K _ _ x' hx' ↦ IsNormalRing.isReduced (hf x K x' hx')
 
-/-- Transporting the canonical point of a fibre along an equality of base points does not change
-its image in the total space. -/
-theorem fiberι_cast_asFiber {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) {y : Y} (hy : f x = y) :
-    f.fiberι y (hy ▸ f.asFiber x) = x := by
-  cases hy
-  exact f.fiberι_asFiber x
-
-/-- The fibre condition in the definition of a normal morphism, read at an arbitrary point of an
-arbitrary fibre rather than at a point of the shape `f.asFiber x`. -/
+/-- A normal morphism `f` is geometrically normal at every point of every fibre. -/
 private theorem isGeometricallyNormalAt_of_fiberι {X S : Scheme.{u}} (f : X ⟶ S)
     (hf : IsNormal f) (x : X) (s : S) (hx : f x = s) :
     ∀ y : f.fiber s, f.fiberι s y = x →
@@ -99,14 +76,14 @@ private theorem isGeometricallyNormalAt_of_fiberι {X S : Scheme.{u}} (f : X ⟶
   subst hy'
   exact (hf x).2
 
-/-- **Stacks Project, Tag 0390.** Every fibre of a normal morphism is geometrically normal over
-the residue field of its base point. -/
+/-- Every fibre of a normal morphism is geometrically normal over the residue field of its base
+point. -/
 @[ega "IV 6.8.4" "6.8.4(ii)"]
 theorem IsNormal.isGeometricallyNormal_fiber {X S : Scheme.{u}} {f : X ⟶ S} (hf : IsNormal f)
     (s : S) : IsGeometricallyNormal (f.fiberToSpecResidueField s) := fun y ↦
   isGeometricallyNormalAt_of_fiberι f hf (f.fiberι s y) s (f.apply_fiberι s y) y rfl
 
-/-- **Stacks Project, Tag 0391**, in the direction needed here: a normal morphism is flat. -/
+/-- A normal morphism is flat. -/
 theorem IsNormal.flat {X S : Scheme.{u}} {f : X ⟶ S} (hf : IsNormal f) : Flat f :=
   Flat.of_stalkMap f fun x ↦ show IsFlatAt f.toLRSHom.toShHom x from (hf x).1
 
@@ -120,5 +97,3 @@ theorem IsNormal.geometricallyReduced {X S : Scheme.{u}} {f : X ⟶ S} (hf : IsN
 end Scheme.Hom
 
 end AlgebraicGeometry
-
-end

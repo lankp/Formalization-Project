@@ -2,51 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EffectiveCartierBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierDivisor
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import SchemeTheory.Divisors.DivisorFlatPullback.Basic
+public import SchemeTheory.Divisors.EffectiveCartierComplement
 public import SchemeTheory.Divisors.RegularImmersion.BaseChangeDivisor
 
 /-!
-# Base change of a relative effective Cartier divisor on an algebraic space
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `D ⊆ X` be a
-closed subspace which is an effective Cartier divisor and whose structure morphism `D ⟶ Y` is
-flat — in the terminology of Stacks 0EPP, a *relative* effective Cartier divisor.  Then for
-every morphism `g : Y' ⟶ Y` the inverse image of `D` in the fibre product `X' = Y' ×_Y X` is
-again an effective Cartier divisor, that is, the pullback of `D` along the projection
-`g' : X' ⟶ X` is defined in the sense of Stacks 083Y.
+# Base change of a relative effective Cartier divisor
 
 ## Main results
 
-* `AlgebraicGeometry.isEffectiveCartierDivisor_comap_of_isPullback`: the scheme case Stacks
-  056Q read on an arbitrary cartesian square rather than on the chosen fibre product.
-
-## Implementation notes
-
-Stacks 0EPN states the base change `g : Y' ⟶ Y` as a morphism of schemes; here `g` is an
-arbitrary morphism of algebraic spaces. Likewise the fibre product `X' = Y' ×_Y X` and its
-projection `g' : X' ⟶ X` are an arbitrary cartesian square; the chosen fibre product
-`AlgebraicGeometry.AlgebraicSpaces.fiberProduct` with its square
-`AlgebraicGeometry.Space.AlgebraicSpaces.isPullback_fiberProduct` is one instance.
+* `AlgebraicGeometry.isEffectiveCartierDivisor_comap_of_isPullback`: the base change of an effective
+  Cartier divisor that is flat over the base is an effective Cartier divisor (Stacks 056Q), for an
+  arbitrary cartesian square.
 
 ## References
 
-* [Stacks Project, Tag 0EPN](https://stacks.math.columbia.edu/tag/0EPN)
 * [Stacks Project, Tag 056Q](https://stacks.math.columbia.edu/tag/056Q)
-* [Stacks Project, Tag 083B](https://stacks.math.columbia.edu/tag/083B)
-* [Stacks Project, Tag 083C](https://stacks.math.columbia.edu/tag/083C)
-* [Stacks Project, Tag 083Y](https://stacks.math.columbia.edu/tag/083Y)
-* [Stacks Project, Tag 02X1](https://stacks.math.columbia.edu/tag/02X1)
-* [Stacks Project, Tag 0EPP](https://stacks.math.columbia.edu/tag/0EPP)
 -/
 
 @[expose] public section
@@ -57,12 +36,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The scheme case of base change of a relative effective Cartier divisor, on an arbitrary
-cartesian square.**  If `I` is an effective Cartier ideal sheaf on `X` whose closed subscheme is
-flat over `Y`, then its inverse image along the projection `p : W ⟶ X` of any fibre product of
-`f : X ⟶ Y` and `g : Z ⟶ Y` is an effective Cartier ideal sheaf.  This is Stacks 056Q read on a
-cartesian square instead of on `pullback g f`. -/
-@[ega "IV 21.15.9" "partial"]
+/-- Let `I` be the ideal sheaf of an effective Cartier divisor on `X` that is flat over `Y`.  Then
+the inverse image of `I` in a fibre product `W` of `X` and `Z` over `Y` is the ideal sheaf of an
+effective Cartier divisor (Stacks 056Q). -/
 theorem isEffectiveCartierDivisor_comap_of_isPullback
     {X Y Z W : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) {p : W ⟶ X} {q : W ⟶ Z}
     (hsq : IsPullback q p g f) (I : X.IdealSheafData)

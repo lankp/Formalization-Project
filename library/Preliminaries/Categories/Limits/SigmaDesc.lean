@@ -1,7 +1,8 @@
 /-
+Added to AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316, by Pat Lank:
+StacksFrontier/CategoryTheory/Limits/SigmaDesc.lean
 Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pat Lank
 -/
 module
 

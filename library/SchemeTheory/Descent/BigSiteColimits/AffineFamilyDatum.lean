@@ -2,81 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/BigSiteColimits/AffineFamilyDatum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.BigSiteColimits.AffineDescentDatum
 public import SchemeTheory.Descent.BigSiteColimits.AffineDescentSpan
+public import SchemeTheory.Descent.BigSiteColimits.CechAmitsur
 public import SchemeTheory.Descent.BigSiteColimits.FiniteDisjointSections
 
 /-!
-# The descent datum carried by the sections over a covering family
+# The descent datum of sections over a covering family
 
-A descent datum relative to a covering *family* `{Y i ⟶ T}` is a descent datum relative to the
-single ring map `A → ∀ i, B i` into the product of the coefficient rings of the members, on the
-product `∀ i, N(Y i)` of the modules of sections.  No coproduct is formed inside the site: the
-double overlaps `Pb i j` and the triple overlaps `Pb₃ i j k` enter only through the products
-`∀ i j, N(Pb i j)` and `∀ i j k, N(Pb₃ i j k)`, which play the roles of the two auxiliary groups
-of `Module.Descent.exists_datum_of_comparison`.  That engine is stated for arbitrary groups in
-those two slots, so the family case is an instantiation of it and not a second development.
-
-Every hypothesis of the engine is discharged here componentwise.  The coaction is restriction
-along the first projection of the double overlap, its retraction is restriction along the
-diagonal, and the two maps into the sections over the triple overlaps are restrictions along two
-of its three projections; each compatibility is then functoriality of restriction
-(`PresheafOfModules.restrictₛₗ_restrictₛₗ_op`) together with one commutation of the overlaps, in
-exactly the way `PresheafOfModules.exists_datum_of_baseChange` discharges them for a single
-covering morphism.  No finiteness of the index type is used: it is needed to *build* the two
-comparisons, not to assemble the datum from them.
-
-The two comparisons are built by cancelling a base change member by member.  The one on the
-double overlaps is `Module.Descent.exists_cancelBaseChange_pi` at the family of coefficient rings
-of the members; the one on the triple overlaps is the same statement one degree up, at the family
-of coefficient rings of the double overlaps, composed with the first comparison tensored with the
-product.  The second application is indexed by a sigma type over the index type rather than by a
-product of it, which is what lets `LinearEquiv.piCurry` transport between `∀ i j, _` and
-`∀ q : Σ _, _, _` without an auxiliary equivalence; the `A`-linearity of the conclusion of
-`Module.Descent.exists_cancelBaseChange_pi`, rather than mere additivity, is what makes tensoring
-the first comparison with the product available.
-
-The remaining input is the amalgamation half of the sheaf axiom.  For a sheaf of modules it is
-`SheafOfModules.isSheafFor_ofArrows`, so what is owed is only the translation of a compatible
-family of elements into the locus where the two restrictions to the overlaps agree: a pair of
-arrows into two members agreeing over the object covered factors through the fibre product of
-those two members, and the compatibility of the family is then the equality of the two
-restrictions to that fibre product.
+Let `N` be a presheaf of modules and `{Y i ⟶ T}` a finite family with double and triple fibre
+products `Pb i j` and `Pb₃ i j k`.
 
 ## Main results
 
-* `Module.Descent.exists_cancelBaseChange_pi_pair`: **the two comparisons of a family descent
-  datum at once**, the second characterised in terms of the first, from the member-wise
-  base-change comparisons over the double and the triple overlaps.
-* `PresheafOfModules.exists_family_datum_of_baseChange`: **the descent datum carried by the
-  product of the modules of sections over the members of a covering family**, with its coaction
-  characterised as restriction along the first projection of the double overlaps.
-* `SheafOfModules.exists_restrictₛₗ_eq_of_pairwise_eq`: **a family of sections agreeing on the
-  double overlaps is the family of restrictions of a single section**, which is the amalgamation
-  half of the sheaf axiom in the form the descent datum consumes.
-
-## Implementation notes
-
-The comparison on the double overlaps is assumed additive and its values on pure tensors are
-given, rather than it being assumed semilinear: the two restrictions it is compared with are
-semilinear along two different ring maps, so there is no single ring over which it could be read
-as a linear map.  Its semilinearity for the action of the product of the coefficient rings is
-derived from its values, by induction on the tensor product, and is the one place where that
-induction occurs.
-
-The maps out of the products are built as bundled additive maps with their application lemmas
-stated as `rfl` lemmas immediately afterwards, so that every subsequent step is a rewrite rather
-than an unfolding.
+* `Module.Descent.exists_cancelBaseChange_pi_pair`: the tensor products of `∏ i, B i` with
+  `∏ i, M i`, once and twice, in terms of base changes for the pairs and triples.
+* `PresheafOfModules.exists_family_datum_of_baseChange`: `∏ i, N(Y i)` carries a descent datum over
+  `∏ i, B i`.
+* `SheafOfModules.exists_restrictₛₗ_eq_of_pairwise_eq`: sections of a sheaf over the `Y i` that
+  agree on the `Pb i j` come from a section over `T`.
 
 ## References
 
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 * [Stacks Project, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
 * [Stacks Project, Tag 0238](https://stacks.math.columbia.edu/tag/0238)
+* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public section
@@ -87,27 +42,10 @@ universe y z v u
 
 namespace Module.Descent
 
-/-- **The two comparisons of a family descent datum at once, the second characterised through the
-first.**  Let `{Y i}` be a finite family with coefficient rings `B i`, let `D i j` be the
-coefficient ring of the double overlap of the `i`-th and `j`-th members and `D₃ i j k` that of a
-triple overlap, each identified with a tensor product by a ring isomorphism whose values on pure
-tensors are given by the explicit maps `v i j` and `u i j k` and by the structural maps.  Let the
-`D i j`-module `Mv i j` be the base change of the `B j`-module `M j` and the `D₃ i j k`-module
-`Mv₃ i j k` the base change of `Mv j k`.  Then there are an additive identification
-`(∀ i, B i) ⊗[A] (∀ i, M i) ≃+ ∀ i j, Mv i j` and an injection
-`(∀ i, B i) ⊗[A] ((∀ i, B i) ⊗[A] (∀ i, M i)) →+ ∀ i j k, Mv₃ i j k` whose values on pure tensors
-are `v i j (s i) • ρ i j (m j)` and `u i j k (s i) • ρ₃ i j k (e y j k)`.
-
-This is the shape `PresheafOfModules.exists_family_datum_of_baseChange` takes its two comparisons
-in: the hypothesis characterising the second one refers to the first, so the two must be produced
-by a single statement.
-
-The second application of `Module.Descent.exists_cancelBaseChange_pi` is indexed by `Σ _ : ι, ι`
-rather than by `ι × ι`, which is what makes `LinearEquiv.piCurry` the transport between
-`∀ i j, _` and the product over that index; with a product index an auxiliary equivalence would
-have to be built first.  Only one family of `Algebra` instances is assumed at each level, the
-other inclusion being the explicit `v` or `u`, so the diagonal `i = j` of a self-product remains
-admissible. -/
+/-- Let `D i j = B i ⊗[A] B j` and `D₃ i j k = B i ⊗[A] D j k`, let `Mv i j` be the base change of
+the `B j`-module `M j` along `B j → D i j`, and `Mv₃ i j k` that of `Mv j k` along
+`D j k → D₃ i j k`. Then `(∏ i, B i) ⊗[A] ∏ i, M i` is the product of the `Mv i j`, and the tensor
+product of it with `∏ i, B i` injects into the product of the `Mv₃ i j k`. -/
 theorem exists_cancelBaseChange_pi_pair
     (A : Type*) [CommRing A] {ι : Type*} [Finite ι]
     (B : ι → Type*) [∀ i, CommRing (B i)] [∀ i, Algebra A (B i)]
@@ -145,16 +83,16 @@ theorem exists_cancelBaseChange_pi_pair
         ∀ (s : ∀ i, B i) (y : (∀ i, B i) ⊗[A] (∀ i, M i)) (i j k : ι),
           e₃ (s ⊗ₜ[A] y) i j k = u i j k (s i) • ρ₃ i j k (e y j k) := by
   obtain ⟨e, he⟩ := exists_cancelBaseChange_pi A B B D v ψ hv hw ρ hρ
-  obtain ⟨f, hf⟩ := exists_cancelBaseChange_pi A B (fun q : Σ _ : ι, ι => D q.1 q.2)
-    (fun i q => D₃ i q.1 q.2) (fun i q => u i q.1 q.2) (fun i q => ψ₃ i q.1 q.2)
-    (fun i q => hu i q.1 q.2) (fun i q => hw₃ i q.1 q.2)
-    (fun i q => ρ₃ i q.1 q.2) (fun i q => hρ₃ i q.1 q.2)
+  obtain ⟨f, hf⟩ := exists_cancelBaseChange_pi A B (fun q : Σ _ : ι, ι ↦ D q.1 q.2)
+    (fun i q ↦ D₃ i q.1 q.2) (fun i q ↦ u i q.1 q.2) (fun i q ↦ ψ₃ i q.1 q.2)
+    (fun i q ↦ hu i q.1 q.2) (fun i q ↦ hw₃ i q.1 q.2)
+    (fun i q ↦ ρ₃ i q.1 q.2) (fun i q ↦ hρ₃ i q.1 q.2)
   let cur : (∀ i j, Mv i j) ≃ₗ[A] ∀ q : Σ _ : ι, ι, Mv q.1 q.2 :=
-    (LinearEquiv.piCurry A fun i j => Mv i j).symm
+    (LinearEquiv.piCurry A fun i j ↦ Mv i j).symm
   let cur₃ : (∀ (i : ι) (q : Σ _ : ι, ι), Mv₃ i q.1 q.2) ≃ₗ[A] ∀ i j k, Mv₃ i j k :=
-    LinearEquiv.piCongrRight fun i => LinearEquiv.piCurry A fun j k => Mv₃ i j k
+    LinearEquiv.piCongrRight fun i ↦ LinearEquiv.piCurry A fun j k ↦ Mv₃ i j k
   refine ⟨e.toAddEquiv, ((TensorProduct.congr (LinearEquiv.refl A (∀ i, B i))
-      (e.trans cur)).trans (f.trans cur₃)).toAddMonoidHom, he, ?_, fun s y i j k => ?_⟩
+      (e.trans cur)).trans (f.trans cur₃)).toAddMonoidHom, he, ?_, fun s y i j k ↦ ?_⟩
   · exact ((TensorProduct.congr (LinearEquiv.refl A (∀ i, B i))
       (e.trans cur)).trans (f.trans cur₃)).injective
   · change cur₃ (f (TensorProduct.congr (LinearEquiv.refl A (∀ i, B i)) (e.trans cur)
@@ -168,32 +106,48 @@ namespace PresheafOfModules
 
 variable {C : Type u} [Category.{v} C] {R : Cᵒᵖ ⥤ RingCat.{z}}
 
-/-- **The descent datum carried by the product of the modules of sections over the members of a
-covering family.**
+/-- A map from `(∏ i, B i) ⊗[A] ∏ i, M i` to a product over pairs that multiplies by the `i`-th
+component of the ring on pure tensors is semilinear in it. -/
+private theorem apply_smul_of_apply_tmul {A : Type*} [CommRing A] {ι : Type*} {B : ι → Type*}
+    [∀ i, CommRing (B i)] [∀ i, Algebra A (B i)] {D : ι → ι → Type*} [∀ i j, CommRing (D i j)]
+    {M : ι → Type*} [∀ i, AddCommGroup (M i)] [∀ i, Module A (M i)]
+    {W : ι → ι → Type*} [∀ i j, AddCommGroup (W i j)] [∀ i j, Module (D i j) (W i j)]
+    (v : ∀ i j, B i →+* D i j) (ρ : ∀ i j, M j → W i j)
+    (e : (∀ i, B i) ⊗[A] (∀ i, M i) →+ ∀ i j, W i j)
+    (he : ∀ s m i j, e (s ⊗ₜ m) i j = v i j (s i) • ρ i j (m j))
+    (s : ∀ i, B i) (y : (∀ i, B i) ⊗[A] (∀ i, M i)) (i j : ι) :
+    e (s • y) i j = v i j (s i) • e y i j := by
+  induction y with
+  | tmul t m =>
+    rw [TensorProduct.smul_tmul', smul_eq_mul, he, he, Pi.mul_apply, map_mul, mul_smul]
+  | add y y' hy hy' =>
+    rw [smul_add, map_add, map_add, Pi.add_apply, Pi.add_apply, hy, hy', Pi.add_apply,
+      Pi.add_apply, smul_add]
 
-Let `{Y i}` be a family of objects, let `Pb i j` carry two projections `pr₁ i j` and `pr₂ i j` to
-the `i`-th and the `j`-th member and `Pb₃ i j k` three projections `t₁₂`, `t₁₃`, `t₂₃` to the
-double overlaps, and let `δ i` be a diagonal of `Pb i i`.  Let the sections over `Y i` be a module
-over a commutative ring `Bi i` which is an algebra over a commutative ring `A`, let `D i j` and
-`D₃ i j k` act on the sections over the overlaps, and let `v₁`, `u₁`, `w₁₂`, `w₁₃` and `wδ` be the
-ring maps along which restriction is semilinear.  Suppose the comparison `e` on the double
-overlaps carries `s ⊗ₜ u` at the slot `(i, j)` to `v₁ i j (s i) • (restriction of u j along
-pr₂ i j)` and the injection `e₃` on the triple overlaps carries `s ⊗ₜ y` at `(i, j, k)` to
-`u₁ i j k (s i) • (restriction of e y j k along t₂₃ i j k)`.  Then the product of the modules of
-sections over the members carries a descent datum relative to `A → ∀ i, Bi i`, whose coaction is
-restriction along the first projections of the double overlaps.
+/-- An additive map from `(∏ i, B i) ⊗[A] ∏ i, M i` to `M i` with the values of the action on pure
+tensors is the `i`-th component of the action. -/
+private theorem eq_counit_apply {A : Type*} [CommRing A] {ι : Type*} {B : ι → Type*}
+    [∀ i, CommRing (B i)] [∀ i, Algebra A (B i)] {M : ι → Type*} [∀ i, AddCommGroup (M i)]
+    [∀ i, Module A (M i)] [∀ i, Module (B i) (M i)] [∀ i, IsScalarTower A (B i) (M i)] {i : ι}
+    (r : (∀ i, B i) ⊗[A] (∀ i, M i) →+ M i) (hr : ∀ s m, r (s ⊗ₜ m) = s i • m i)
+    (x : (∀ i, B i) ⊗[A] (∀ i, M i)) :
+    r x = Module.Descent.counit A (∀ i, B i) (∀ i, M i) x i := by
+  induction x with
+  | tmul s m => rw [hr, Module.Descent.counit_tmul, Pi.smul_apply']
+  | add x x' hx hx' => rw [map_add, map_add, Pi.add_apply, hx, hx']
 
-Every hypothesis is either a commutation of the overlaps, a factorisation of the identity through
-a diagonal, an identity between the induced ring maps, or semilinearity of restriction along one
-arrow; the five commutations are the ones
-`AlgebraicGeometry.FibredSite.exists_affine_triple_self_product` returns, taken at a pair and at a
-triple of members.  No finiteness of the index type is used: it enters only in the construction of
-the two comparisons, in
-`Module.Descent.exists_cancelBaseChange_pi_pair`.
+/-- Restriction along `g` and then along a section `f` of `g` is the identity. -/
+private theorem restrictₛₗ_restrictₛₗ_of_comp_eq_id {N : PresheafOfModules.{y} R} {Y Z : C}
+    {f : Y ⟶ Z} {g : Z ⟶ Y} (h : f ≫ g = 𝟙 Y) (m : N.obj (op Y)) :
+    N.restrictₛₗ f.op (N.restrictₛₗ g.op m) = m :=
+  (N.restrictₛₗ_restrictₛₗ_op _ _ _).trans (by rw [h]; simp)
 
-This is the family analogue of `PresheafOfModules.exists_datum_of_baseChange`, obtained from the
-same engine `Module.Descent.exists_datum_of_comparison`, which is stated for arbitrary groups in
-the two auxiliary slots precisely so that both instantiations are available. -/
+/-- Let `{Y i}` be a family with objects `Pb i j` over the pairs and `Pb₃ i j k` over the triples,
+with the projections and diagonals of a covering. Let restriction be semilinear over the given ring
+maps, let `e` identify `(∏ i, B i) ⊗[A] ∏ i, N(Y i)` with the product of the `N(Pb i j)`, and let
+`e₃` inject the tensor product with a second factor `∏ i, B i` into the product of the
+`N(Pb₃ i j k)`. Then `∏ i, N(Y i)` carries a descent datum over `∏ i, B i` whose coaction is
+restriction along the first projections. -/
 theorem exists_family_datum_of_baseChange {N : PresheafOfModules.{y} R}
     {ι : Type*} {Y : ι → C} {Pb : ι → ι → C} {Pb₃ : ι → ι → ι → C}
     (pr₁ : ∀ i j, Pb i j ⟶ Y i) (pr₂ : ∀ i j, Pb i j ⟶ Y j) (δ : ∀ i, Y i ⟶ Pb i i)
@@ -236,83 +190,34 @@ theorem exists_family_datum_of_baseChange {N : PresheafOfModules.{y} R}
       ∀ (uu : ∀ i, N.obj (op (Y i))) (i j : ι),
         e (d.coaction uu) i j = N.restrictₛₗ (pr₁ i j).op (uu i) := by
   let P : (∀ i, N.obj (op (Y i))) →+ ∀ i j, N.obj (op (Pb i j)) :=
-    .mk' (fun uu i j => N.restrictₛₗ (pr₁ i j).op (uu i))
-      fun _ _ => by funext i j; exact map_add _ _ _
-  have hPapp : ∀ (uu : ∀ i, N.obj (op (Y i))) (i j : ι),
-      P uu i j = N.restrictₛₗ (pr₁ i j).op (uu i) := fun _ _ _ => rfl
+    .mk' (fun uu i j ↦ N.restrictₛₗ (pr₁ i j).op (uu i)) fun _ _ ↦ by ext; exact map_add _ _ _
   let U : (∀ i j, N.obj (op (Pb i j))) →+ ∀ i j k, N.obj (op (Pb₃ i j k)) :=
-    .mk' (fun w i j k => N.restrictₛₗ (t₁₂ i j k).op (w i j))
-      fun _ _ => by funext i j k; exact map_add _ _ _
-  have hUapp : ∀ (w : ∀ i j, N.obj (op (Pb i j))) (i j k : ι),
-      U w i j k = N.restrictₛₗ (t₁₂ i j k).op (w i j) := fun _ _ _ _ => rfl
+    .mk' (fun w i j k ↦ N.restrictₛₗ (t₁₂ i j k).op (w i j)) fun _ _ ↦ by ext; exact map_add _ _ _
   let V : (∀ i j, N.obj (op (Pb i j))) →+ ∀ i j k, N.obj (op (Pb₃ i j k)) :=
-    .mk' (fun w i j k => N.restrictₛₗ (t₁₃ i j k).op (w i k))
-      fun _ _ => by funext i j k; exact map_add _ _ _
-  have hVapp : ∀ (w : ∀ i j, N.obj (op (Pb i j))) (i j k : ι),
-      V w i j k = N.restrictₛₗ (t₁₃ i j k).op (w i k) := fun _ _ _ _ => rfl
-  have hes : ∀ (s : ∀ i, Bi i) (y : (∀ i, Bi i) ⊗[A] (∀ i, N.obj (op (Y i)))) (i j : ι),
-      e (s • y) i j = v₁ i j (s i) • e y i j := by
-    intro s y
-    induction y with
-    | tmul t uu =>
-      intro i j
-      rw [TensorProduct.smul_tmul', smul_eq_mul, he, he, Pi.mul_apply, map_mul, mul_smul]
-    | add y y' hy hy' =>
-      intro i j
-      rw [smul_add, map_add]
-      simp only [Pi.add_apply]
-      rw [hy, hy', map_add]
-      simp only [Pi.add_apply]
-      rw [smul_add]
-  have hyc : ∀ (uu : ∀ i, N.obj (op (Y i)))
-      (y : (∀ i, Bi i) ⊗[A] (∀ i, N.obj (op (Y i)))), P uu = e y →
-      ∀ i j, e y i j = N.restrictₛₗ (pr₁ i j).op (uu i) := fun uu y hy i j => by
-    rw [← hy, hPapp]
-  have hesm : ∀ (s : ∀ i, Bi i) (uu : ∀ i, N.obj (op (Y i)))
-      (y : (∀ i, Bi i) ⊗[A] (∀ i, N.obj (op (Y i)))), P uu = e y → P (s • uu) = e (s • y) := by
-    intro s uu y hy
-    funext i j
-    rw [hPapp, hes, hyc uu y hy]
-    exact hsmq₁ i j (s i) (uu i)
-  have hrp : ∀ (uu : ∀ i, N.obj (op (Y i))) (i : ι),
-      N.restrictₛₗ (δ i).op (P uu i i) = uu i := by
-    intro uu i
-    rw [hPapp, N.restrictₛₗ_restrictₛₗ_op, hδ₁]
-    simp
-  have hrec : ∀ (x : (∀ i, Bi i) ⊗[A] (∀ i, N.obj (op (Y i)))) (i : ι),
-      N.restrictₛₗ (δ i).op (e x i i) =
-        Module.Descent.counit A (∀ i, Bi i) (∀ i, N.obj (op (Y i))) x i := by
-    intro x
-    induction x with
-    | tmul s uu =>
-      intro i
-      rw [he, hsmδ, hwδ, N.restrictₛₗ_restrictₛₗ_op, hδ₂, Module.Descent.counit_tmul]
-      simp
-    | add x x' hx hx' =>
-      intro i
-      simp only [map_add, Pi.add_apply]
-      rw [hx, hx']
-  have hu : ∀ (s : ∀ i, Bi i) (uu : ∀ i, N.obj (op (Y i)))
-      (y : (∀ i, Bi i) ⊗[A] (∀ i, N.obj (op (Y i)))), P uu = e y →
-      e₃ (s ⊗ₜ[A] y) = U (e (s ⊗ₜ[A] uu)) := by
-    intro s uu y hy
-    funext i j k
-    rw [hUapp, he₃tmul, hyc uu y hy, N.restrictₛₗ_restrictₛₗ_op, he, hsm₁₂, h₁₂,
+    .mk' (fun w i j k ↦ N.restrictₛₗ (t₁₃ i j k).op (w i k)) fun _ _ ↦ by ext; exact map_add _ _ _
+  let ε (i : ι) := (N.restrictₛₗ (δ i).op).toAddMonoidHom.comp <|
+    (Pi.evalAddMonoidHom _ i).comp <| (Pi.evalAddMonoidHom _ i).comp e.toAddMonoidHom
+  refine (Module.Descent.exists_datum_of_comparison A (∀ i, Bi i) e P
+    (fun s uu y (hy : P uu = e y) ↦ funext₂ fun i j ↦ ?_) (fun w i ↦ N.restrictₛₗ (δ i).op (w i i))
+    (fun uu ↦ funext fun i ↦ ?_)
+    (fun x ↦ funext fun i ↦ eq_counit_apply (ε i) (fun s uu ↦ ?_) x) e₃ he₃ U V
+    (fun s uu y hy ↦ funext₃ fun i j k ↦ ?_) (fun s uu ↦ funext₃ fun i j k ↦ ?_)
+    (fun uu ↦ funext₃ fun i j k ↦ ?_)).imp fun d hd uu i j ↦ congrFun₂ (hd uu) i j
+  · exact (hsmq₁ i j (s i) (uu i)).trans <| (congrArg (v₁ i j (s i) • ·) (congrFun₂ hy i j)).trans
+      (apply_smul_of_apply_tmul v₁ (fun i j ↦ N.restrictₛₗ (pr₂ i j).op) ↑e he s y i j).symm
+  · exact restrictₛₗ_restrictₛₗ_of_comp_eq_id (hδ₁ i) _
+  · change N.restrictₛₗ (δ i).op (e (s ⊗ₜ uu) i i) = _
+    rw [he, hsmδ, hwδ, restrictₛₗ_restrictₛₗ_of_comp_eq_id (hδ₂ i)]
+  · change _ = N.restrictₛₗ (t₁₂ i j k).op (e (s ⊗ₜ uu) i j)
+    have hy' : N.restrictₛₗ (pr₁ j k).op (uu j) = e y j k := congrFun₂ hy j k
+    rw [he₃tmul, ← hy', N.restrictₛₗ_restrictₛₗ_op, he, hsm₁₂, h₁₂,
       N.restrictₛₗ_restrictₛₗ_op, hc₂]
-  have hv : ∀ (s : ∀ i, Bi i) (uu : ∀ i, N.obj (op (Y i))),
-      e₃ (s ⊗ₜ[A] ((1 : ∀ i, Bi i) ⊗ₜ[A] uu)) = V (e (s ⊗ₜ[A] uu)) := by
-    intro s uu
-    funext i j k
-    rw [hVapp, he₃tmul, he, Pi.one_apply, map_one, one_smul, N.restrictₛₗ_restrictₛₗ_op, he,
-      hsm₁₃, h₁₃, N.restrictₛₗ_restrictₛₗ_op, hc₃]
-  have huv : ∀ uu : ∀ i, N.obj (op (Y i)), U (P uu) = V (P uu) := by
-    intro uu
-    funext i j k
-    rw [hUapp, hVapp, hPapp, hPapp, N.restrictₛₗ_restrictₛₗ_op, N.restrictₛₗ_restrictₛₗ_op, hc₁]
-  obtain ⟨d, hd⟩ := Module.Descent.exists_datum_of_comparison A (∀ i, Bi i) e P hesm
-    (fun w i => N.restrictₛₗ (δ i).op (w i i)) (fun uu => funext (hrp uu))
-    (fun x => funext (hrec x)) e₃ he₃ U V hu hv huv
-  exact ⟨d, fun uu i j => by rw [hd uu, hPapp]⟩
+  · change _ = N.restrictₛₗ (t₁₃ i j k).op (e (s ⊗ₜ uu) i k)
+    rw [he₃tmul, he, Pi.one_apply, map_one, one_smul, N.restrictₛₗ_restrictₛₗ_op, he, hsm₁₃, h₁₃,
+      N.restrictₛₗ_restrictₛₗ_op, hc₃]
+  · change N.restrictₛₗ (t₁₂ i j k).op (N.restrictₛₗ (pr₁ i j).op (uu i)) =
+      N.restrictₛₗ (t₁₃ i j k).op (N.restrictₛₗ (pr₁ i k).op (uu i))
+    rw [N.restrictₛₗ_restrictₛₗ_op, N.restrictₛₗ_restrictₛₗ_op, hc₁]
 
 end PresheafOfModules
 
@@ -322,20 +227,8 @@ universe w uC vC r m
 
 variable {C : Type uC} [Category.{vC} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-- **A family of sections over the members of a covering family which agree on the double
-overlaps is the family of restrictions of a single section.**
-
-This is the amalgamation half of the sheaf axiom for the family, in the form the descended module
-of a family descent datum is cut out by: the locus where the two restrictions to the overlaps
-agree.  The translation is that a pair of arrows into two members which agree over the object
-covered factors through the fibre product of those two members, by its universal property, so the
-compatibility asked of a family of elements is implied by the equality of the two restrictions to
-each fibre product.
-
-Nothing is assumed affine, quasi-compact or finite, and the sheaf axiom used is
-`SheafOfModules.isSheafFor_ofArrows`, which is `N.cond` read for a family of arrows.  Only the
-existence half is concluded; the uniqueness half is
-`SheafOfModules.injective_restrict`. -/
+/-- Sections of a sheaf of modules over the members of a covering of `T` that agree on the fibre
+products are the restrictions of a section over `T`. -/
 theorem exists_restrictₛₗ_eq_of_pairwise_eq (N : SheafOfModules.{m} R) {T : C} {ι : Type w}
     {Y : ι → C} (g : ∀ i, Y i ⟶ T) {Pb : ι → ι → C}
     (pr₁ : ∀ i j, Pb i j ⟶ Y i) (pr₂ : ∀ i j, Pb i j ⟶ Y j)
@@ -361,5 +254,3 @@ theorem exists_restrictₛₗ_eq_of_pairwise_eq (N : SheafOfModules.{m} R) {T : 
   exact ⟨n, hn⟩
 
 end SheafOfModules
-
-end

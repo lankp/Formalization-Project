@@ -5,9 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
 public import SchemeTheory.AlgebraicCurves.Models.SplitConicCohomology
 public import SchemeTheory.AlgebraicCurves.Models.SplitConicLocal
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Defs
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.RegularLocus
 

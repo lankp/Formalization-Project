@@ -2,54 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekComparisonCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.AffineBaseChange.DerivedIsoLocality
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekComparisonIndependence
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekBounded
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-public import Mathlib.RingTheory.MvPolynomial.Localization
-public import Preliminaries.Fields.PurelyTranscendental
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.QuasiFiniteAffineSpace
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.FibreDimensionBound
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonAffine
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaQuasiCoherent
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Composition
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Flat
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.SmoothTarget
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekFibreDimensionCharts
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafCharts
+public import SchemeTheory.ConstructionsOfSchemes.AffineBaseChange.DerivedIsoLocality
+public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
+public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.SmoothTarget
 
 /-!
-# Invertibility of `μ_{f,K}` is local, and its reduction to the charts
+# The comparison map of the upper shriek functor for perfect morphisms
 
-The map `μ_{f,K} : Lf^*K ⊗ᴸ f^!𝒪_Y ⟶ f^!K` of [Stacks, Tag 0B6T] is invertible exactly when
-`Lj^*` of the comparison map `Lf̄^*K ⊗ ā(𝒪_Y) ⟶ ā(K)` of the compactification is
-(`DCAG.Duality.isIso_upperShriekCompareWithPullback_iff`). This file reduces that to the
-affine charts `U ⊆ f⁻¹(V)` of `f`, following the proof of [Stacks, Tag 0B6U] (e): invertibility
-in `D_QCoh` is local; the construction commutes with restriction to opens of the source and the
-target; on a chart the compactification may be replaced by the closure of `U` in `Pⁿ_V`; and
-there the comparison map is assembled from those of `Pⁿ_V ⟶ V` and of the closed immersion
-`U ⟶ 𝔸ⁿ_V`.
+Let `f` be a perfect morphism of schemes separated and of finite type over a Noetherian scheme,
+with compactification `f = f̄ ∘ j`.  Then the restriction to `X` of the comparison map `Lf̄^* K ⊗
+f̄^× 𝒪_Y ⟶ f̄^× K` is an isomorphism for bounded below `K`.  The question is local; on affine opens
+the compactification can be replaced by the closure in a projective space.  See the proof of
+[Stacks, Tag 0B6U (e)].
 
 ## Main results
 
-* `DCAG.Duality.isIso_of_forall_isIso_quasiCoherentDerivedPullback` — invertibility in
-  `D_QCoh(𝒪_X)` is local on `X`.
-* `DCAG.Duality.isIso_map_comparisonMap_iff_of_compactification` — the restriction to `X` of
-  the comparison map of a compactification is invertible for one compactification exactly when it
-  is for another.
+* `DCAG.Duality.isIso_of_forall_isIso_quasiCoherentDerivedPullback`: isomorphisms in `D_QCoh` are
+  local.
+* `DCAG.Duality.isIso_map_comparisonMap_iff_of_compactification`: independence of the
+  compactification.
+* `DCAG.Duality.isIso_map_comparisonMap_of_perfect`: the statement on the comparison map.
+
+## References
+
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
+* [Stacks Project, Tag 0A9U](https://stacks.math.columbia.edu/tag/0A9U)
+* [Stacks Project, Tag 0B6P](https://stacks.math.columbia.edu/tag/0B6P)
+* [Stacks Project, Tag 0B6R](https://stacks.math.columbia.edu/tag/0B6R)
+* [Stacks Project, Tag 0B6T](https://stacks.math.columbia.edu/tag/0B6T)
+* [Stacks Project, Tag 0B6U](https://stacks.math.columbia.edu/tag/0B6U)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -62,15 +54,15 @@ namespace DCAG.Duality
 
 /-! ### Locality -/
 
-/-- **Invertibility in `D_QCoh(𝒪_X)` is local on `X`**: a morphism whose derived pullbacks to
-the members of an open covering are invertible is invertible. -/
+/-- A morphism of `D_QCoh(𝒪_X)` is an isomorphism if its restrictions to the members of an open
+cover are. -/
 theorem isIso_of_forall_isIso_quasiCoherentDerivedPullback {X : Scheme.{u}} {I : Type*}
     (U : I → X.Opens) (hU : TopologicalSpace.IsOpenCover U)
     {A B : quasiCoherentDerivedCategory X} (φ : A ⟶ B)
     (h : ∀ i, IsIso ((quasiCoherentDerivedPullback' (U i).ι).map φ)) : IsIso φ := by
   have : IsIso φ.hom := by
     refine DCAG.AlgebraicGeometry.AffineBaseChange.isIso_derived_of_isIso_restrict U hU φ.hom
-      fun i => ?_
+      fun i ↦ ?_
     have : IsIso ((derivedPullback (U i).ι).map φ.hom) :=
       Functor.map_isIso (ObjectProperty.ι _) ((quasiCoherentDerivedPullback' (U i).ι).map φ)
     exact (NatIso.isIso_map_iff (derivedRestrictIsoDerivedPullback (U i).ι) φ.hom).2 this
@@ -79,26 +71,14 @@ theorem isIso_of_forall_isIso_quasiCoherentDerivedPullback {X : Scheme.{u}} {I :
 
 /-! ### Boundedness -/
 
-/-- A derived pullback along an open immersion of a bounded below object is bounded below. -/
-theorem isBoundedBelow_quasiCoherentDerivedPullback_obj {Z W : Scheme.{u}} (e : Z ⟶ W)
-    [IsOpenImmersion e] (K : quasiCoherentDerivedCategory W)
-    (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
-    DerivedCategoryB.IsBoundedBelow ((quasiCoherentDerivedPullback' e).obj K).obj :=
-  let ⟨n₀, hn₀⟩ := hK
-  ⟨n₀, fun m hm => ((Scheme.Modules.restrictFunctor e).map_isZero (hn₀ m hm)).of_iso
-    ((DerivedCategory.homologyFunctor Z.Modules m).mapIso
-        ((derivedRestrictIsoDerivedPullback e).app K.obj).symm ≪≫
-      (DerivedCategoryB.mapDerivedCategoryHomologyIso
-        (Scheme.Modules.restrictFunctor e) m).app K.obj)⟩
-
-/-- Tensoring with the structure sheaf preserves boundedness below. -/
+/-- The tensor product of a bounded below complex with the structure sheaf is bounded below. -/
 theorem isBoundedBelow_tensor_derivedStructureSheaf {Z : Scheme.{u}}
     (K : quasiCoherentDerivedCategory Z) (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
     DerivedCategoryB.IsBoundedBelow (K ⊗ DerivedPushforward.derivedStructureSheaf Z).obj := by
   rw [← tensorUnit_quasiCoherentDerivedCategory]
   exact DerivedCategoryB.isBoundedBelow_of_iso ((ObjectProperty.ι _).mapIso (ρ_ K)).symm hK
 
-/-- Derived direct image along an isomorphism of compact schemes is an equivalence. -/
+/-- The derived pushforward along an isomorphism is an equivalence. -/
 private theorem isEquivalence_quasiCoherentDerivedPushforward_of_isIso {A B : Scheme.{u}}
     [CompactSpace A] [CompactSpace B] (e : A ⟶ B) [IsIso e] :
     (quasiCoherentDerivedPushforward e
@@ -116,11 +96,9 @@ section CompactificationData
 variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] [IsNoetherian S]
   {X Y : FTS S} (f : X ⟶ Y)
 
-/-- **Invertibility of the comparison map on `X` does not depend on the compactification**
-(the independence part of the proof of [Stacks, Tag 0B6T], for invertibility): for any two
-compactifications of `X` over `Y`, the restriction to `X` of the comparison map at `(K, L)` is
-invertible for the first exactly when it is for the second, for `L` and `K ⊗ L` bounded below.
-Both are compared with the dominating compactification. -/
+/-- The restriction to `X` of the comparison map at `(K, L)` is an isomorphism for one
+compactification of `X` over `Y` if and only if it is for another, for `L` and `K ⊗ L` bounded
+below ([Stacks, Tag 0B6T]). -/
 theorem isIso_map_comparisonMap_iff_of_compactification
     (c₁ c₂ : CompactificationOf (Over.mk f.left))
     (K L : quasiCoherentDerivedCategory Y.left) (hL : DerivedCategoryB.IsBoundedBelow L.obj)
@@ -166,11 +144,10 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] [IsNoetherian
   (c : CompactificationOf (Over.mk f.left))
 
 omit [IsOpenImmersion jU.left] in
-/-- **The comparison map on an open of `X` is that of the restricted compactification**: for open
-immersions `U ⟶ X`, `V ⟶ Y` with `U ⟶ X ⟶ Y` factoring through `g : U ⟶ V`, the restriction to
-`U` of the comparison map of `X̄ ⟶ Y` at `(K, L)` is invertible exactly when the restriction to
-`U` of the comparison map of `X̄ ×_Y V ⟶ V` at the restrictions of `K` and `L` is, for `L` and
-`K ⊗ L` bounded below ([Stacks, Tag 0B6P] with [Stacks, Tag 0A9P]). -/
+/-- Let `g : U ⟶ V` be a restriction of `f : X ⟶ Y` to opens.  The restriction to `U` of the
+comparison map of `X̄ ⟶ Y` at `(K, L)` is an isomorphism if and only if that of `X̄ ×_Y V ⟶ V` at
+the restrictions of `K` and `L` is, for `L` and `K ⊗ L` bounded below ([Stacks, Tags 0B6P, 0A9P]).
+-/
 theorem isIso_map_comparisonMap_restrictOpen_iff (K L : quasiCoherentDerivedCategory Y.left)
     (hL : DerivedCategoryB.IsBoundedBelow L.obj)
     (hKL : DerivedCategoryB.IsBoundedBelow (K ⊗ L).obj) :
@@ -207,9 +184,8 @@ end RestrictOpen
 
 section AffineTarget
 
-/-- **The comparison map of `g ≫ e` for an isomorphism `e`** is invertible at `(K, L)` exactly
-when that of `g` is at `(Le^*K, a_e L)`: by [Stacks, Tag 0B6R] it is the latter followed by `a_g`
-of the comparison map of `e`, which is invertible since `Re_*` is an equivalence. -/
+/-- The comparison map of `g ≫ e`, for an isomorphism `e`, is an isomorphism at `(K, L)` if and
+only if that of `g` is at `(Le^* K, e^× L)` ([Stacks, Tag 0B6R]). -/
 theorem isIso_comparisonMap_comp_iso_iff {A B C : Scheme.{u}} [CompactSpace A]
     [QuasiSeparatedSpace A] [CompactSpace B] [QuasiSeparatedSpace B] [CompactSpace C]
     [QuasiSeparatedSpace C] (g : A ⟶ B) (e : B ⟶ C) [IsIso e]
@@ -235,9 +211,8 @@ theorem isIso_comparisonMap_comp_iso_iff {A B C : Scheme.{u}} [CompactSpace A]
     (twistedInverseImageAdjunction e (isQuasicoherent_homology_derivedPushforward_of_qcqs e)) K L
   exact isIso_comp_right_iff _ _
 
-/-- **[Stacks, Tag 0A9U] over an affine target, in two variables**: for `q : A ⟶ B` perfect and
-proper with `B` affine and Noetherian, the comparison map `Lq^*K ⊗ a(L) ⟶ a(K ⊗ L)` is
-invertible, by `DCAG.Duality.isIso_comparisonMap_of_specTarget` along `B ≅ Spec Γ(B)`. -/
+/-- For a perfect proper morphism `q` to an affine Noetherian scheme, the comparison map `Lq^* K ⊗
+q^× L ⟶ q^×(K ⊗ L)` is an isomorphism ([Stacks, Tag 0A9U]). -/
 theorem isIso_comparisonMap_of_isAffine {A B : Scheme.{u}} (q : A ⟶ B) [IsProper q] [Perfect q]
     [IsNoetherian B] [IsAffine B] [CompactSpace A] [QuasiSeparatedSpace A]
     (K L : quasiCoherentDerivedCategory B) :
@@ -257,9 +232,8 @@ theorem isIso_comparisonMap_of_isAffine {A B : Scheme.{u}} (q : A ⟶ B) [IsProp
   have : Perfect q' := perfect_comp q e.hom
   exact isIso_comparisonMap_of_specTarget q' _ _
 
-/-- **[Stacks, Tag 0A9U] over an affine target**: for `q : A ⟶ B` perfect and proper with `B`
-affine and Noetherian, the comparison map `Lq^*K ⊗ a(𝒪_B) ⟶ a(K ⊗ 𝒪_B)` is invertible, by
-`DCAG.Duality.isIso_comparisonMap_structureSheaf_of_specTarget` along `B ≅ Spec Γ(B)`. -/
+/-- For a perfect proper morphism `q` to an affine Noetherian scheme `B`, the comparison map `Lq^*
+K ⊗ q^× 𝒪_B ⟶ q^×(K ⊗ 𝒪_B)` is an isomorphism ([Stacks, Tag 0A9U]). -/
 theorem isIso_comparisonMap_structureSheaf_of_isAffine {A B : Scheme.{u}} (q : A ⟶ B)
     [IsProper q] [Perfect q] [IsNoetherian B] [IsAffine B] [CompactSpace A]
     [QuasiSeparatedSpace A] (K : quasiCoherentDerivedCategory B) :
@@ -295,7 +269,7 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable {S : Scheme.{u}} [IsNoetherian S] {X Y : FTS S} (f : X ⟶ Y)
 
-/-- The projection `Pⁿ_V ⟶ V` of a chart compactification is smooth. -/
+/-- The projection `Pⁿ_V ⟶ V` is smooth. -/
 private theorem ChartCompactification.smooth_π {U : X.left.Opens} {V : Y.left.Opens}
     (hV : IsAffineOpen V) (hUV : U ≤ f.left ⁻¹ᵁ V)
     (p : Dualizing.PolynomialPresentation (f.left.appLE V U hUV).hom) :
@@ -303,7 +277,7 @@ private theorem ChartCompactification.smooth_π {U : X.left.Opens} {V : Y.left.O
   have : Smooth (projToSpecCoeff Γ(Y.left, V) p.variableCount) := smooth_projToSpecCoeff _ _
   exact smooth_comp (projToSpecCoeff Γ(Y.left, V) p.variableCount) hV.isoSpec.inv
 
-/-- For `f` perfect, the closed immersion `U ⟶ 𝔸ⁿ_V` of a chart compactification is perfect. -/
+/-- For `f` perfect, the closed immersion `U ⟶ 𝔸ⁿ_V` is perfect. -/
 private theorem ChartCompactification.perfect_ι [Perfect f.left] {U : X.left.Opens}
     (hU : IsAffineOpen U) {V : Y.left.Opens} (hV : IsAffineOpen V) (hUV : U ≤ f.left ⁻¹ᵁ V)
     (p : Dualizing.PolynomialPresentation (f.left.appLE V U hUV).hom) :
@@ -325,12 +299,46 @@ private theorem ChartCompactification.perfect_ι [Perfect f.left] {U : X.left.Op
     exact Scheme.Hom.resLE_comp_ι f.left hUV
   simpa only [Category.assoc] using h'
 
-/-- **The comparison map on an affine chart.** For a perfect morphism `f` of `FTS S`, `S`
-Noetherian, any compactification `j`, affine opens `U ⊆ f⁻¹(V)` with a polynomial presentation
-of `Γ(Y, V) ⟶ Γ(X, U)`, and `K` bounded below, the restriction to `U` of the comparison map
-`Lf̄^*K ⊗ ā(𝒪_Y) ⟶ ā(K)` is invertible: restrict `j` to the chart, pass to the compactification
-of `U` by its closure in `Pⁿ_V`, and assemble from `Pⁿ_V ⟶ V` and the closed immersion
-`U ⟶ 𝔸ⁿ_V`, both perfect, where [Stacks, Tag 0A9U] applies. -/
+/-- For a perfect morphism `f` and affine opens `U ⊆ f⁻¹(V)`, the restriction to `U` of the
+comparison map of the closure of `U` in `Pⁿ_V` is an isomorphism at bounded below complexes. -/
+private theorem isIso_map_comparisonMap_chartCompactification [Perfect f.left]
+    {U : X.left.Opens} (hU : IsAffineOpen U) {V : Y.left.Opens} (hV : IsAffineOpen V)
+    (hUV : U ≤ f.left ⁻¹ᵁ V) (p : Dualizing.PolynomialPresentation (f.left.appLE V U hUV).hom)
+    (K : quasiCoherentDerivedCategory (FTS.ofAffineOpen Y V hV).left)
+    (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
+    IsIso ((quasiCoherentDerivedPullback' (compactification f hU hV hUV p).immersion).map
+      ((quasiCoherentDerivedAdjunction (compactification f hU hV hUV p).toBase
+        (isQuasicoherent_homology_derivedPullback' (compactification f hU hV hUV p).toBase)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs
+          (compactification f hU hV hUV p).toBase)).comparisonMap
+        (twistedInverseImageAdjunction (compactification f hU hV hUV p).toBase
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs
+            (compactification f hU hV hUV p).toBase)) K
+        (DerivedPushforward.derivedStructureSheaf (FTS.ofAffineOpen Y V hV).left))) := by
+  have : IsAffine V.toScheme := hV
+  have : IsNoetherian Y.left := ⟨⟩
+  have : IsNoetherian V.toScheme := isNoetherian_of_isOpenImmersion V.ι
+  have : IsNoetherian (FTS.ofAffineOpen Y V hV).left :=
+    inferInstanceAs (IsNoetherian V.toScheme)
+  have : IsAffine (FTS.ofAffineOpen Y V hV).left := inferInstanceAs (IsAffine V.toScheme)
+  let R := Γ(Y.left, V)
+  let n := p.variableCount
+  have : IsNoetherian (AlgebraicGeometry.Proj (polyGrading R n)) :=
+    isNoetherian_of_isProper (π f hV hUV p)
+  have := smooth_π f hV hUV p
+  have : Perfect (π f hV hUV p) := perfect_of_flat_of_locallyOfFinitePresentation _
+  have := perfect_ι f hU hV hUV p
+  have : IsNoetherian (chartOpen R n).toScheme := isNoetherian_of_isOpenImmersion (chartι R n)
+  exact isIso_map_comparisonMap_of_closedInOpen (π f hV hUV p) (chartι R n) (ι f hU hUV p)
+    K _
+    (DCAG.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj _)
+    (isBoundedBelow_tensor_derivedStructureSheaf K hK)
+    (isIso_comparisonMap_structureSheaf_of_isAffine _ K)
+    (isIso_comparisonMap_of_isAffine (ι f hU hUV p))
+
+/-- Let `f` be perfect, and let `U ⊆ f⁻¹(V)` be affine opens with a polynomial presentation of
+`Γ(Y, V) → Γ(X, U)`.  The restriction to `U` of the comparison map of every compactification of `f`
+is an isomorphism at `(K, 𝒪_Y)` for `K` bounded below. -/
 theorem isIso_map_comparisonMap_of_chart [Perfect f.left]
     (j : CompactificationOf (Over.mk f.left)) {U : X.left.Opens} (hU : IsAffineOpen U)
     {V : Y.left.Opens} (hV : IsAffineOpen V) (hUV : U ≤ f.left ⁻¹ᵁ V)
@@ -356,8 +364,6 @@ theorem isIso_map_comparisonMap_of_chart [Perfect f.left]
   let iV := FTS.ofAffineOpenι Y V hV
   let c₁ := j.restrictOpenPullback f g _ _ w
   let c₀ := compactification f hU hV hUV p
-  let R := Γ(Y.left, V)
-  let n := p.variableCount
   have hO := DCAG.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj
     (SheafOfModules.unit Y.left.ringCatSheaf)
   let K' := (quasiCoherentDerivedPullback' iV.left).obj K
@@ -374,22 +380,11 @@ theorem isIso_map_comparisonMap_of_chart [Perfect f.left]
     (isBoundedBelow_tensor_derivedStructureSheaf K hK)).2 ?_
   refine (Adjunction.isIso_map_comparisonMap_iff_of_iso_right _ _ _ _ eO).2 ?_
   refine (isIso_map_comparisonMap_iff_of_compactification g c₁ c₀ K' O' hO' hKO').2 ?_
-  have : IsNoetherian (AlgebraicGeometry.Proj (polyGrading R n)) :=
-    isNoetherian_of_isProper (π f hV hUV p)
-  have := smooth_π f hV hUV p
-  have : Perfect (π f hV hUV p) := perfect_of_flat_of_locallyOfFinitePresentation _
-  have := perfect_ι f hU hV hUV p
-  have : IsNoetherian (chartOpen R n).toScheme := isNoetherian_of_isOpenImmersion (chartι R n)
-  exact isIso_map_comparisonMap_of_closedInOpen (π f hV hUV p) (chartι R n) (ι f hU hUV p)
-    K' O' hO' hKO' (isIso_comparisonMap_structureSheaf_of_isAffine _ K')
-    (isIso_comparisonMap_of_isAffine (ι f hU hUV p))
+  exact isIso_map_comparisonMap_chartCompactification f hU hV hUV p K' hK'
 
-/-- **The comparison map of a compactification of a perfect morphism is invertible on `X`**
-([Stacks, Tag 0B6U] (e), through `DCAG.Duality.isIso_upperShriekCompareWithPullback_iff`): for
-a perfect morphism `f` of `FTS S`, `S` Noetherian, any compactification `j` and `K` bounded
-below, `Lj^*` of the comparison map `Lf̄^*K ⊗ ā(𝒪_Y) ⟶ ā(K)` is invertible. Invertibility is
-local, and `X` is covered by affine charts, where `DCAG.Duality.isIso_map_comparisonMap_of_chart`
-applies. -/
+/-- Let `f` be perfect.  The restriction to `X` of the comparison map `Lf̄^* K ⊗ f̄^× 𝒪_Y ⟶ f̄^×(K
+⊗ 𝒪_Y)` of every compactification is an isomorphism for `K` bounded below.  See [Stacks, Tag 0B6U
+(e)]. -/
 theorem isIso_map_comparisonMap_of_perfect [Perfect f.left]
     (j : CompactificationOf (Over.mk f.left)) (K : quasiCoherentDerivedCategory Y.left)
     (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
@@ -400,10 +395,10 @@ theorem isIso_map_comparisonMap_of_perfect [Perfect f.left]
         (twistedInverseImageAdjunction j.toBase
           (isQuasicoherent_homology_derivedPushforward_of_qcqs j.toBase))
         K (DerivedPushforward.derivedStructureSheaf Y.left))) := by
-  choose U hU V hV hUV hxU _ p using fun x : X.left => exists_chart_presentation f x ⊤ trivial
+  choose U hU V hV hUV hxU _ p using fun x : X.left ↦ exists_chart_presentation f x ⊤ trivial
   exact isIso_of_forall_isIso_quasiCoherentDerivedPullback U
-    (TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun x _ =>
-      TopologicalSpace.Opens.mem_iSup.2 ⟨x, hxU x⟩)) _ fun x =>
+    (TopologicalSpace.IsOpenCover.mk (eq_top_iff.2 fun x _ ↦
+      TopologicalSpace.Opens.mem_iSup.2 ⟨x, hxU x⟩)) _ fun x ↦
     isIso_map_comparisonMap_of_chart f j (hU x) (hV x) (hUV x) (p x).some K hK
 
 end Chart

@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocallyFiniteFreeSummand/LeftDualOnSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.SheavesOfModules.Coevaluation
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The dual sheaf is a left dual
-
-Let `(X, O_X)` be a ringed space and let `F` be a sheaf of `O_X`-modules which is locally a
-direct summand of a finite free module. Stacks 0FNV asserts that the dual `F^∨`, together with
-the coevaluation and evaluation of
-`library/Preliminaries/SheavesOfModules/Coevaluation.lean` and
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/SheafHom.lean`, is a left dual of
-`F` in the
-monoidal category of `O_X`-modules — the monoidal structure constructed in
-`library/Preliminaries/ModulesOnSites/Sheaf/OnSpaceMonoidal.lean`.
+# The dual of a finite locally free module
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.OnSpace.dualSheafExactPairing` is the exact pairing.
+* `DCAG.SheafOfModules.OnSpace.evaluationTensor`: the evaluation `F^∨ ⊗ F ⟶ 𝒪`.
+* `DCAG.SheafOfModules.OnSpace.coevaluationTensor`: the coevaluation `𝒪 ⟶ F ⊗ F^∨`.
+* `DCAG.SheafOfModules.OnSpace.dualSheafExactPairing`: if `F` is locally a direct summand of a
+  finite free module, then `F^∨` is the left dual of `F`.
 
-## Implementation notes
+## Main results
 
-The snake identities are checked locally: around every point the coevaluation is a finite sum
-of pure tensors (`coevaluation_locally_sum`), and on such an open both composites reduce, by
-the section formulas for the associator and the two unitors, to the dual-basis identity.
+* `DCAG.SheafOfModules.OnSpace.coevaluation_locally_sum`: Near every point, the coevaluation is a
+  finite sum of tensors `e_j ⊗ l_j`.
 
 ## References
 
@@ -56,14 +50,7 @@ attribute [local instance] monoidal
 
 variable (X : AlgebraicGeometry.RingedSpace.{u, u})
 
-/-- **The monoidal structure of `monoidal`, at the spelling of the index the site-level tensor
-API carries.** `DCAG.SheafOfModules.Tensor.ringSheaf ⟨X.presheaf, X.IsSheaf⟩` has
-`⟨X.presheaf ⋙ forget₂ CommRingCat RingCat, _⟩` for its underlying sheaf of rings — the first
-component reaches `X.presheaf` by an iota step, available at every transparency — whereas
-`structureSheafRing X` reaches that only after a delta step; a goal is keyed into the typeclass
-discrimination tree with only `@[reducible]` definitions unfolded, and `structureSheafRing` is
-`@[instance_reducible]`, so `monoidal` is not retrieved at the site-level spelling. The two
-indices are equal by `rfl`, so this is that same structure under a key the search does find. -/
+/-- The tensor product of modules over `DCAG.SheafOfModules.Tensor.ringSheaf`. -/
 @[instance_reducible]
 noncomputable def monoidalRingSheaf :
     MonoidalCategory
@@ -72,25 +59,19 @@ noncomputable def monoidalRingSheaf :
 
 attribute [local instance] monoidalRingSheaf
 
-/-- The evaluation pairing `F^∨ ⊗ F ⟶ O_X`, with its source written as the tensor product of
-`monoidal` rather than as `tensorSheaf`.  The two are equal objects by `monoidal_tensorObj`, but
-only one of the spellings matches the section formulas of
-`library/Preliminaries/ModulesOnSites/Sheaf/OnSpaceMonoidal.lean`, and mixing them makes
-a goal fail to be type-correct
-at `implicit` transparency. -/
-@[sga "3 VIB 11.8.0" "more general", sga "5 IIIB 5.0" "5.0.2, special case"]
+/-- The evaluation `F^∨ ⊗ F ⟶ 𝒪`. -/
+@[sga "3 VIB 11.8.0" "more general"]
 noncomputable abbrev evaluationTensor (F : SheafOfModules.{u} (structureSheafRing X)) :
     dualSheaf X F ⊗ F ⟶ 𝟙_ (SheafOfModules.{u} (structureSheafRing X)) :=
   evaluation X F
 
-/-- The coevaluation `O_X ⟶ F ⊗ F^∨`, with its target written as the tensor product of
-`monoidal`; see `evaluationTensor`. -/
+/-- The coevaluation `𝒪 ⟶ F ⊗ F^∨`. -/
 noncomputable abbrev coevaluationTensor (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F) :
     𝟙_ (SheafOfModules.{u} (structureSheafRing X)) ⟶ F ⊗ dualSheaf X F :=
   coevaluation X F hF
 
-/-- The evaluation pairing on a local pure tensor is the value of the functional. -/
+/-- The evaluation sends `l ⊗ f` to `l f`. -/
 theorem evaluation_tmul (F : SheafOfModules.{u} (structureSheafRing X))
     (U : Opens X.carrier) (l : (dualSheaf X F).val.obj (op U)) (f : F.val.obj (op U)) :
     ((evaluationTensor X F).val.app (op U)).hom
@@ -99,9 +80,9 @@ theorem evaluation_tmul (F : SheafOfModules.{u} (structureSheafRing X))
   have h := DCAG.SheafOfModules.Tensor.sheafificationAdjunction_unit_comp_homEquiv_symm
     (N := SheafOfModules.unit (structureSheafRing X))
     (_root_.DCAG.SheafOfModules.evaluationPresheaf X.presheaf (structureSheafRing X).property F)
-  exact congrArg (fun q => (q.app (op U)).hom (l ⊗ₜ[X.presheaf.obj (op U)] f)) h
+  exact congrArg (fun q ↦ (q.app (op U)).hom (l ⊗ₜ[X.presheaf.obj (op U)] f)) h
 
-/-- Restriction along the identity does nothing. -/
+/-- The restriction of a section to its own open set is the section. -/
 theorem map_id_apply (F : SheafOfModules.{u} (structureSheafRing X))
     (U : Opens X.carrier) (s : F.val.obj (op U)) :
     (F.val.map (𝟙 U).op).hom s = s := by
@@ -109,8 +90,8 @@ theorem map_id_apply (F : SheafOfModules.{u} (structureSheafRing X))
   exact ModuleCat.restrictScalarsId'App_inv_apply _
     (congrArg RingCat.Hom.hom ((structureSheafRing X).obj.map_id (op U))) _ _
 
-/-- If the coevaluation is the finite sum `∑ j, e j ⊗ l j` on `U`, then `(e, l)` is a dual
-basis for `F` over `U`. -/
+/-- If the coevaluation over `U` is the sum of the `e_j ⊗ l_j`, then every section `f` is the sum of
+the `l_j(f) • e_j`. -/
 theorem coevaluation_sum_identity
     (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F)
@@ -123,7 +104,7 @@ theorem coevaluation_sum_identity
     (V : (Over U)ᵒᵖ) (f : F.val.obj (op V.unop.left)) :
     ∑ j, dualValue X F (l j) V f • resSection X F V (e j) = f := by
   classical
-  have hc := congrArg (fun q : SheafOfModules.unit (structureSheafRing X) ⟶ sheafHom X F F =>
+  have hc := congrArg (fun q : SheafOfModules.unit (structureSheafRing X) ⟶ sheafHom X F F ↦
     homApp X F F ((q.val.app (op U)).hom (1 : X.presheaf.obj (op U))) V f)
     (coevaluation_comp_tensorDualToEndomorphism X F hF)
   change homApp X F F (((tensorDualToEndomorphism X F).val.app (op U)).hom
@@ -132,16 +113,15 @@ theorem coevaluation_sum_identity
         (1 : X.presheaf.obj (op U))) V f at hc
   rw [h, identityEndomorphism_apply_one] at hc
   rw [map_sum] at hc
-  refine Eq.trans (Finset.sum_congr rfl fun j _ =>
+  refine Eq.trans (Finset.sum_congr rfl fun j _ ↦
     (tensorDualToEndomorphism_tmul_apply X F U (e j) (l j) V f).symm) ?_
   refine Eq.trans ?_ hc
   exact (sheafHom_sum_apply X F F U Finset.univ
-    (fun j => ((tensorDualToEndomorphism X F).val.app (op U)).hom
+    (fun j ↦ ((tensorDualToEndomorphism X F).val.app (op U)).hom
       (toTensorSheafSection X F (dualSheaf X F) (op U)
         (e j ⊗ₜ[X.presheaf.obj (op U)] l j))) V f).symm
 
-/-- Around every point there is an open on all of whose subopens the coevaluation is a finite
-sum of pure tensors. -/
+/-- Near every point, the coevaluation is a finite sum of tensors `e_j ⊗ l_j`. -/
 theorem coevaluation_locally_sum
     (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F) (x : X.carrier) :
@@ -152,10 +132,10 @@ theorem coevaluation_locally_sum
           ∑ j, toTensorSheafSection X F (dualSheaf X F) (op U)
             (e j ⊗ₜ[X.presheaf.obj (op U)] l j) := by
   obtain ⟨W, hxW, n, ⟨r⟩⟩ := hF x
-  refine ⟨W, hxW, fun U k => ⟨n,
-    fun j => (F.val.map k.op).hom (splittingBasisSection X F W n r.r j),
-    fun j => ((dualSheaf X F).val.map k.op).hom (splittingDualSection X F W n r.i j), ?_⟩⟩
-  have h := congrArg (fun s =>
+  refine ⟨W, hxW, fun U k ↦ ⟨n,
+    fun j ↦ (F.val.map k.op).hom (splittingBasisSection X F W n r.r j),
+    fun j ↦ ((dualSheaf X F).val.map k.op).hom (splittingDualSection X F W n r.i j), ?_⟩⟩
+  have h := congrArg (fun s ↦
       (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
         ((dualSheaf X F)))).val.map k.op).hom s)
     (coevaluation_apply_eq_sum_of_retract X F hF W n r.i r.r r.retract)
@@ -167,10 +147,11 @@ theorem coevaluation_locally_sum
       ((X.presheaf.map k.op).hom 1) = _ at hn
     rw [map_one] at hn
     exact hn
-  · exact Finset.sum_congr rfl fun j _ =>
+  · exact Finset.sum_congr rfl fun j _ ↦
       tensorSection_restrict X F (dualSheaf X F) k _ _
 
-/-- A dual basis for `F` over `U` expands every section of the dual over `U`. -/
+/-- If every section `f` is the sum of the `l_j(f) • e_j`, then every linear form `s` is the sum of
+the `s(e_j) • l_j`. -/
 theorem dual_sum_identity
     (F : SheafOfModules.{u} (structureSheafRing X))
     (U : Opens X.carrier) {I : Type*} [Fintype I]
@@ -186,10 +167,10 @@ theorem dual_sum_identity
   ext f
   change dualValue X F (∑ j, dualEval X F s (e j) • l j) V f = dualValue X F s V f
   refine Eq.trans (sheafHom_sum_apply X F (SheafOfModules.unit (structureSheafRing X)) U
-    Finset.univ (fun j => dualEval X F s (e j) • l j) V f) ?_
+    Finset.univ (fun j ↦ dualEval X F s (e j) • l j) V f) ?_
   calc
     _ = ∑ j, dualValue X F s V (dualValue X F (l j) V f • resSection X F V (e j)) := by
-      refine Finset.sum_congr rfl fun j _ => ?_
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
       refine Eq.trans (sheafHom_smul_apply X F _ U (dualEval X F s (e j)) (l j) V f) ?_
       refine Eq.trans ?_ ((s.app V).hom.map_smul (dualValue X F (l j) V f)
         (resSection X F V (e j))).symm
@@ -198,11 +179,11 @@ theorem dual_sum_identity
         PresheafOfModules.naturality_apply s
           (Over.homMk V.unop.hom : V.unop ⟶ Over.mk (𝟙 U)).op (e j)
       exact (mul_comm _ _).trans (congrArg
-        (fun z : X.presheaf.obj (op V.unop.left) => dualValue X F (l j) V f * z) hn.symm)
+        (fun z : X.presheaf.obj (op V.unop.left) ↦ dualValue X F (l j) V f * z) hn.symm)
     _ = _ := (map_sum (s.app V).hom _ _).symm.trans
       (congrArg (dualValue X F s V) (hb V f))
 
-/-- A finite expansion of the coevaluation, rewritten with the pure tensors of `tensorObjTmul`. -/
+/-- The statement that the coevaluation is a sum of tensors, for `tensorObjTmul`. -/
 private theorem coevaluation_one_eq_sum_tensorObjTmul
     (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F)
@@ -214,11 +195,30 @@ private theorem coevaluation_one_eq_sum_tensorObjTmul
         (e j ⊗ₜ[X.presheaf.obj (op U)] l j)) :
     ((coevaluation X F hF).val.app (op U)).hom (1 : X.presheaf.obj (op U)) =
       ∑ j, tensorObjTmul X F (dualSheaf X F) (op U) (e j) (l j) :=
-  h.trans (Finset.sum_congr rfl fun j _ =>
+  h.trans (Finset.sum_congr rfl fun j _ ↦
     (tensorObjTmul_eq X F (dualSheaf X F) (op U) (e j) (l j)).symm)
 
-/-- The first snake identity, checked on sections of an open carrying a finite expansion of
-the coevaluation. -/
+/-- The morphism `(F ⊗ F^∨) ⊗ F ⟶ F` sends `(e ⊗ l) ⊗ s` to `l(s) • e`. -/
+private theorem associator_evaluation_apply
+    (F : SheafOfModules.{u} (structureSheafRing X)) (U : Opens X.carrier)
+    (e : F.val.obj (op U)) (l : (dualSheaf X F).val.obj (op U)) (s : F.val.obj (op U)) :
+    (((α_ F (dualSheaf X F) F).hom ≫ F ◁ evaluationTensor X F ≫
+      (ρ_ F).hom).val.app (op U)).hom
+        (tensorObjTmul X (F ⊗ dualSheaf X F) F (op U)
+          (tensorObjTmul X F (dualSheaf X F) (op U) e l) s) =
+      dualEval X F l s • e := by
+  have h1 := associator_tmul X F (dualSheaf X F) F (op U) e l s
+  have h2 := (whiskerLeft_tmul X F (evaluationTensor X F) (op U) e
+    (tensorObjTmul X (dualSheaf X F) F (op U) l s)).trans
+    (congrArg (fun z : (𝟙_ (SheafOfModules.{u} (structureSheafRing X))).val.obj (op U) ↦
+      tensorObjTmul X F (𝟙_ (SheafOfModules.{u} (structureSheafRing X))) (op U) e z)
+      (evaluation_tmul X F U l s))
+  have h3 := rightUnitor_tmul X F (op U) e (dualEval X F l s)
+  exact sheaf_comp3_app_apply_of X (α_ F (dualSheaf X F) F).hom
+    (F ◁ evaluationTensor X F) (ρ_ F).hom (op U) _ h1 h2 h3
+
+/-- The composition `F ⟶ F ⊗ F^∨ ⊗ F ⟶ F` is the identity where the coevaluation is a sum of
+tensors. -/
 theorem evaluation_coevaluation_apply_of_sum
     (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F)
@@ -232,7 +232,6 @@ theorem evaluation_coevaluation_apply_of_sum
     (((λ_ F).inv ≫ coevaluationTensor X F hF ▷ F ≫
       (α_ F (dualSheaf X F) F).hom ≫ F ◁ evaluationTensor X F ≫
       (ρ_ F).hom).val.app (op U)).hom s = s := by
-  classical
   have h' := coevaluation_one_eq_sum_tensorObjTmul X F hF U e l h
   have hstart : (((λ_ F).inv).val.app (op U)).hom s =
       tensorObjTmul X (𝟙_ (SheafOfModules.{u} (structureSheafRing X))) F (op U)
@@ -245,36 +244,42 @@ theorem evaluation_coevaluation_apply_of_sum
         (tensorObjTmul X F (dualSheaf X F) (op U) (e j) (l j)) s := by
     refine Eq.trans (whiskerRight_tmul X (coevaluationTensor X F hF) F (op U)
       (unitSection X (op U) 1) s) ?_
-    refine Eq.trans (congrArg (fun z : (F ⊗ dualSheaf X F).val.obj (op U) =>
+    refine Eq.trans (congrArg (fun z : (F ⊗ dualSheaf X F).val.obj (op U) ↦
       tensorObjTmul X (F ⊗ dualSheaf X F) F (op U) z s) h') ?_
     exact tensorObjTmul_sum_left X (F ⊗ dualSheaf X F) F (op U) Finset.univ _ s
-  have hterm (j : I) :
-      (((α_ F (dualSheaf X F) F).hom ≫ F ◁ evaluationTensor X F ≫
-        (ρ_ F).hom).val.app (op U)).hom
-          (tensorObjTmul X (F ⊗ dualSheaf X F) F (op U)
-            (tensorObjTmul X F (dualSheaf X F) (op U) (e j) (l j)) s) =
-      dualEval X F (l j) s • e j := by
-    have h1 := associator_tmul X F (dualSheaf X F) F (op U) (e j) (l j) s
-    have h2 := (whiskerLeft_tmul X F (evaluationTensor X F) (op U) (e j)
-      (tensorObjTmul X (dualSheaf X F) F (op U) (l j) s)).trans
-      (congrArg (fun z : (𝟙_ (SheafOfModules.{u} (structureSheafRing X))).val.obj (op U) =>
-        tensorObjTmul X F (𝟙_ (SheafOfModules.{u} (structureSheafRing X))) (op U) (e j) z)
-        (evaluation_tmul X F U (l j) s))
-    have h3 := rightUnitor_tmul X F (op U) (e j) (dualEval X F (l j) s)
-    exact sheaf_comp3_app_apply_of X (α_ F (dualSheaf X F) F).hom
-      (F ◁ evaluationTensor X F) (ρ_ F).hom (op U) _ h1 h2 h3
   refine Eq.trans (sheaf_comp3_app_apply_of X (λ_ F).inv (coevaluationTensor X F hF ▷ F)
     ((α_ F (dualSheaf X F) F).hom ≫ F ◁ evaluationTensor X F ≫ (ρ_ F).hom) (op U) s
     hstart hcoev rfl) ?_
   rw [map_sum]
-  refine Eq.trans (Finset.sum_congr rfl fun j _ => hterm j) ?_
+  refine Eq.trans (Finset.sum_congr rfl fun j _ ↦
+    associator_evaluation_apply X F U (e j) (l j) s) ?_
   have hb := coevaluation_sum_identity X F hF U e l h (op (Over.mk (𝟙 U))) s
-  refine Eq.trans (Finset.sum_congr rfl fun j _ => ?_) hb
-  exact congrArg (fun z : F.val.obj (op U) => dualEval X F (l j) s • z)
+  refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) hb
+  exact congrArg (fun z : F.val.obj (op U) ↦ dualEval X F (l j) s • z)
     (map_id_apply X F U (e j)).symm
 
-/-- The second snake identity, checked on sections of an open carrying a finite expansion of
-the coevaluation. -/
+/-- The morphism `F^∨ ⊗ (F ⊗ F^∨) ⟶ F^∨` sends `s ⊗ (e ⊗ l)` to `s(e) • l`. -/
+private theorem associator_inv_evaluation_apply
+    (F : SheafOfModules.{u} (structureSheafRing X)) (U : Opens X.carrier)
+    (e : F.val.obj (op U)) (l s : (dualSheaf X F).val.obj (op U)) :
+    (((α_ (dualSheaf X F) F (dualSheaf X F)).inv ≫ evaluationTensor X F ▷ dualSheaf X F ≫
+      (λ_ (dualSheaf X F)).hom).val.app (op U)).hom
+        (tensorObjTmul X (dualSheaf X F) (F ⊗ dualSheaf X F) (op U) s
+          (tensorObjTmul X F (dualSheaf X F) (op U) e l)) =
+      dualEval X F s e • l := by
+  have h1 := associator_inv_tmul X (dualSheaf X F) F (dualSheaf X F) (op U) s e l
+  have h2 := (whiskerRight_tmul X (evaluationTensor X F) (dualSheaf X F) (op U)
+    (tensorObjTmul X (dualSheaf X F) F (op U) s e) l).trans
+    (congrArg (fun z : (𝟙_ (SheafOfModules.{u} (structureSheafRing X))).val.obj (op U) ↦
+      tensorObjTmul X (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))
+        (dualSheaf X F) (op U) z l)
+      (evaluation_tmul X F U s e))
+  have h3 := leftUnitor_tmul X (dualSheaf X F) (op U) (dualEval X F s e) l
+  exact sheaf_comp3_app_apply_of X (α_ (dualSheaf X F) F (dualSheaf X F)).inv
+    (evaluationTensor X F ▷ dualSheaf X F) (λ_ (dualSheaf X F)).hom (op U) _ h1 h2 h3
+
+/-- The composition `F^∨ ⟶ F^∨ ⊗ F ⊗ F^∨ ⟶ F^∨` is the identity where the coevaluation is a sum of
+tensors. -/
 theorem coevaluation_evaluation_apply_of_sum
     (F : SheafOfModules.{u} (structureSheafRing X))
     (hF : IsLocallyFiniteFreeSummand X F)
@@ -289,7 +294,6 @@ theorem coevaluation_evaluation_apply_of_sum
       (α_ (dualSheaf X F) F (dualSheaf X F)).inv ≫
       evaluationTensor X F ▷ dualSheaf X F ≫
       (λ_ (dualSheaf X F)).hom).val.app (op U)).hom s = s := by
-  classical
   have h' := coevaluation_one_eq_sum_tensorObjTmul X F hF U e l h
   have hstart : (((ρ_ (dualSheaf X F)).inv).val.app (op U)).hom s =
       tensorObjTmul X (dualSheaf X F)
@@ -304,37 +308,21 @@ theorem coevaluation_evaluation_apply_of_sum
         (tensorObjTmul X F (dualSheaf X F) (op U) (e j) (l j)) := by
     refine Eq.trans (whiskerLeft_tmul X (dualSheaf X F) (coevaluationTensor X F hF) (op U) s
       (unitSection X (op U) 1)) ?_
-    refine Eq.trans (congrArg (fun z : (F ⊗ dualSheaf X F).val.obj (op U) =>
+    refine Eq.trans (congrArg (fun z : (F ⊗ dualSheaf X F).val.obj (op U) ↦
       tensorObjTmul X (dualSheaf X F) (F ⊗ dualSheaf X F) (op U) s z) h') ?_
     exact tensorObjTmul_sum_right X (dualSheaf X F) (F ⊗ dualSheaf X F) (op U) s
       Finset.univ _
-  have hterm (j : I) :
-      (((α_ (dualSheaf X F) F (dualSheaf X F)).inv ≫
-        evaluationTensor X F ▷ dualSheaf X F ≫
-        (λ_ (dualSheaf X F)).hom).val.app (op U)).hom
-          (tensorObjTmul X (dualSheaf X F) (F ⊗ dualSheaf X F) (op U) s
-            (tensorObjTmul X F (dualSheaf X F) (op U) (e j) (l j))) =
-      dualEval X F s (e j) • l j := by
-    have h1 := associator_inv_tmul X (dualSheaf X F) F (dualSheaf X F) (op U) s (e j) (l j)
-    have h2 := (whiskerRight_tmul X (evaluationTensor X F) (dualSheaf X F) (op U)
-      (tensorObjTmul X (dualSheaf X F) F (op U) s (e j)) (l j)).trans
-      (congrArg (fun z : (𝟙_ (SheafOfModules.{u} (structureSheafRing X))).val.obj (op U) =>
-        tensorObjTmul X (𝟙_ (SheafOfModules.{u} (structureSheafRing X)))
-          (dualSheaf X F) (op U) z (l j))
-        (evaluation_tmul X F U s (e j)))
-    have h3 := leftUnitor_tmul X (dualSheaf X F) (op U) (dualEval X F s (e j)) (l j)
-    exact sheaf_comp3_app_apply_of X (α_ (dualSheaf X F) F (dualSheaf X F)).inv
-      (evaluationTensor X F ▷ dualSheaf X F) (λ_ (dualSheaf X F)).hom (op U) _ h1 h2 h3
   refine Eq.trans (sheaf_comp3_app_apply_of X (ρ_ (dualSheaf X F)).inv
     (dualSheaf X F ◁ coevaluationTensor X F hF)
     ((α_ (dualSheaf X F) F (dualSheaf X F)).inv ≫ evaluationTensor X F ▷ dualSheaf X F ≫
       (λ_ (dualSheaf X F)).hom) (op U) s hstart hcoev rfl) ?_
   rw [map_sum]
-  refine Eq.trans (Finset.sum_congr rfl fun j _ => hterm j) ?_
+  refine Eq.trans (Finset.sum_congr rfl fun j _ ↦
+    associator_inv_evaluation_apply X F U (e j) (l j) s) ?_
   exact dual_sum_identity X F U e l (coevaluation_sum_identity X F hF U e l h) s
 
-/-- **The exact pairing exhibiting `F^∨` as a left dual of `F`** in the monoidal category of
-`O_X`-modules, for `F` locally a direct summand of a finite free module. -/
+/-- If `F` is locally a direct summand of a finite free module, then `F^∨` is the left dual of `F`.
+-/
 @[instance_reducible]
 noncomputable def dualSheafExactPairing
     (F : SheafOfModules.{u} (structureSheafRing X))
@@ -349,7 +337,7 @@ noncomputable def dualSheafExactPairing
       apply hom_ext_of_locally X
       intro x
       obtain ⟨W, hxW, hW⟩ := coevaluation_locally_sum X F hF x
-      refine ⟨W, hxW, fun U k => ?_⟩
+      refine ⟨W, hxW, fun U k ↦ ?_⟩
       obtain ⟨n, e, l, h⟩ := hW U k
       ext s
       exact coevaluation_evaluation_apply_of_sum X F hF U e l h s
@@ -360,7 +348,7 @@ noncomputable def dualSheafExactPairing
       apply hom_ext_of_locally X
       intro x
       obtain ⟨W, hxW, hW⟩ := coevaluation_locally_sum X F hF x
-      refine ⟨W, hxW, fun U k => ?_⟩
+      refine ⟨W, hxW, fun U k ↦ ?_⟩
       obtain ⟨n, e, l, h⟩ := hW U k
       ext s
       exact evaluation_coevaluation_apply_of_sum X F hF U e l h s }

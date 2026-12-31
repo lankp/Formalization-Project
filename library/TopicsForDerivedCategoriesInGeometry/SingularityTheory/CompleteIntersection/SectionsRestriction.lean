@@ -140,9 +140,11 @@ theorem map_derivedSectionsChartComparison_comp_baseChange (K : CochainComplex X
         ((globalSectionsOver (𝟙 (Spec R'))).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (Functor.mapHomologicalComplexCompHom (restrictFunctorChartHom j j' a ha) K) := by
     ext i : 1
-    rfl
-  simp only [Functor.mapDerivedCategoryModelIso, Functor.mapIso_refl, Iso.trans_hom,
-    Iso.symm_hom, Iso.app_inv, Iso.refl_hom] at h3
+    refine Eq.trans ?_ (HomologicalComplex.comp_f _ _ i).symm
+    rw [Functor.mapHomologicalComplex_map_f, Functor.mapHomologicalComplexCompHom_f]
+    exact eq_whisker (sectionsComplexBaseChange_f a (restrictComplex j K) i).symm _
+  simp only [Functor.mapDerivedCategoryModelIso_hom, Iso.refl_hom,
+    CategoryTheory.Functor.map_id] at h3
   rw [derivedSectionsChartBaseChange_app, hc, Functor.map_comp]
   refine (baseChange_diagram (derivedGlobalSectionsBaseChange a) hg h1 ?_ h4).trans
     (eq_whisker (Category.assoc _ _ _) _)
@@ -205,9 +207,13 @@ theorem sectionsChartRestrictHom_apply (N : X.Modules) (s : (sectionsChart j).ob
         (ModuleCat.restrictScalars.{u, u, u} a.hom).map
           ((globalSectionsOver (𝟙 (Spec R'))).map ((restrictFunctorChartHom j j' a ha).app N)) :=
     ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} a.hom).homEquiv_naturality_right _ _).trans
-      (eq_whisker (Equiv.apply_symm_apply _ _) _)
+      (eq_whisker (homEquiv_globalSectionsBaseChange_app a _) _)
   rw [h, sectionsChartRestrict_apply]
-  refine (restrictFunctorChartHom_app_app j j' a ha N ⊤ _).trans ?_
+  have h₁ : (globalSectionsRestrict a).app ((Scheme.Modules.restrictFunctor j).obj N) s =
+      N.presheaf.map (homOfLE (j.image_mono (le_top : Spec.map a ''ᵁ ⊤ ≤ ⊤))).op s :=
+    globalSectionsRestrict_app_apply a _ s
+  refine (restrictFunctorChartHom_app_app j j' a ha N ⊤ _).trans
+    ((congrArg (N.presheaf.map _) h₁).trans ?_)
   exact ConcreteCategory.congr_hom (N.presheaf.map_comp _ _).symm s
 
 /-- The restriction of sections for a complex of modules, term by term. -/
@@ -341,6 +347,7 @@ theorem derivedSectionsChartSingleHom_comp_restrict (N : X.Modules) :
   have h₅ := F.mapDerivedCategoryFactors.hom_inv_id_app
     ((CochainComplex.singleFunctor (ModuleCat.{u} R') 0).obj ((sectionsChart j').obj N))
   rw [Functor.map_comp, Functor.map_comp, Functor.map_comp] at h₁
+  rw [Functor.singleToMapSingle_eq]
   exact single_diagram F.mapDerivedCategory h₂ h₁ h₃ h₄ h₅
 
 /-- For a quasi-coherent module $N$ on $X$, the object $N_U$ is $\Gamma(U, N)$ in degree zero, as

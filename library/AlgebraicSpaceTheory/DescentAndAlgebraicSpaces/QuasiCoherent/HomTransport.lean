@@ -2,41 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/HomTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canonical
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.FamilyPullback
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomDescent
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.PullbackComparison
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMorphismHomDescent
-public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EquivariantQuasicoherentPullback.Reindexing
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EquivariantQuasicoherentPullback.NamedFlattening
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
+public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.EquivariantQuasicoherentPullback.Reindexing
 public import Preliminaries.Categories.Functor.DescentOfMaps
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
 
 /-!
-# Inverse images of morphisms of inverse images
+# Morphisms between pullbacks of modules
 
-Let `M`, `N` be modules on an algebraic space `A`. For a morphism `p : P ⟶ A` a morphism
-`ψ : p^*M ⟶ p^*N` has an inverse image along any `g : T ⟶ P`, which read through the comparisons
-of Stacks 03LU is a morphism `v^*M ⟶ v^*N` for `v = g ≫ p`. These inverse images compose, and
-the condition of Stacks 04W5 at a pair of morphisms with equal composites is the equality of the
-two inverse images. Descent of morphisms along a surjective étale morphism (Stacks 04W6) then
-only needs the condition at the kernel pair.
+Let `M` and `N` be modules on an algebraic space `A`, and `v = g ≫ p` a composition of morphisms to
+`A`. The pullback along `g` of a morphism `p^*M ⟶ p^*N` is regarded as a morphism `v^*M ⟶ v^*N`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.homTransport`: the inverse image of `ψ`.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.homRebase`: a morphism `g^*p^*M ⟶ g^*p^*N` read as
-  a morphism `v^*M ⟶ v^*N`.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.homTransport`: the pullback of a morphism
+  `p^*M ⟶ p^*N` as a morphism `v^*M ⟶ v^*N`.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.pullbackComparisonNatIso`: the comparison of the
+  iterated pullback with that along the composition, as a natural isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.homTransport_homTransport`: composition.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.exists_homTransport_eq_of_isPullback`: descent of
-  morphisms along a surjective étale morphism, compatible at its kernel pair.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.homTransport_homTransport`: the pullbacks of
+  morphisms compose.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.map_comp_canonicalComparison_iff`: compatibility
+  with the canonical comparison is equality of the two pullbacks.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.exists_homTransport_eq_of_isPullback`: a morphism
+  descends along a surjective étale morphism if its two pullbacks to the fibre product are equal.
 -/
 
 @[expose] public noncomputable section
@@ -50,7 +49,7 @@ namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : AlgebraicSpaces B S hS} (M N : Modules.{u, u} B S hS A.1 A.2)
 
-/-- A morphism `g^*p^*M ⟶ g^*p^*N`, read as a morphism `v^*M ⟶ v^*N` for `v = g ≫ p`. -/
+/-- A morphism `g^*p^*M ⟶ g^*p^*N`, regarded as a morphism `v^*M ⟶ v^*N` for `v = g ≫ p`. -/
 def homRebase {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v)
     (ψ : (modulePullback B S hS g).obj ((modulePullback B S hS p).obj M) ⟶
@@ -58,8 +57,8 @@ def homRebase {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T 
     (modulePullback B S hS v).obj M ⟶ (modulePullback B S hS v).obj N :=
   (pullbackComparison B S hS g p v hv M).hom ≫ ψ ≫ (pullbackComparison B S hS g p v hv N).inv
 
-/-- The inverse image along `g : T ⟶ P` of a morphism `ψ : p^*M ⟶ p^*N`, read as a morphism
-`v^*M ⟶ v^*N` for `v = g ≫ p` through the comparisons of Stacks 03LU. -/
+/-- The pullback along `g` of a morphism `p^*M ⟶ p^*N`, regarded as a morphism `v^*M ⟶ v^*N` for
+`v = g ≫ p`. -/
 def homTransport {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v) (ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     (modulePullback B S hS v).obj M ⟶ (modulePullback B S hS v).obj N :=
@@ -67,7 +66,7 @@ def homTransport {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v :
 
 variable {M N}
 
-/-- The defining formula of `homRebase`. -/
+/-- The definition of `homRebase` as a composition. -/
 theorem homRebase_def {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v)
     (ψ : (modulePullback B S hS g).obj ((modulePullback B S hS p).obj M) ⟶
@@ -76,53 +75,35 @@ theorem homRebase_def {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A}
       (pullbackComparison B S hS g p v hv M).hom ≫ ψ ≫ (pullbackComparison B S hS g p v hv N).inv :=
   rfl
 
-/-- The defining formula of `homTransport`. -/
+/-- The definition of `homTransport` by `homRebase`. -/
 theorem homTransport_def {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v) (ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     homTransport M N g hv ψ = homRebase M N g hv ((modulePullback B S hS g).map ψ) :=
   rfl
 
-/-- Reading a morphism `g^*p^*M ⟶ g^*p^*N` as a morphism `v^*M ⟶ v^*N` is injective. -/
+/-- The map `homRebase` is injective. -/
 theorem homRebase_injective {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A}
     {v : T ⟶ A} (hv : g ≫ p = v) : Function.Injective (homRebase M N g hv) := by
   intro ψ₁ ψ₂ h
   rw [homRebase_def, homRebase_def] at h
   simpa using h
 
-/-- The inverse image of the inverse image of a morphism of modules is its inverse image. -/
+/-- The pullback of the pullback of a morphism `M ⟶ N` is its pullback along the composition. -/
 theorem homTransport_map {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v) (χ : M ⟶ N) :
     homTransport M N g hv ((modulePullback B S hS p).map χ) = (modulePullback B S hS v).map χ := by
   rw [homTransport_def, homRebase_def, pullbackComparison_inv_naturality B S hS,
     Iso.hom_inv_id_assoc]
 
-/-- The comparison of Stacks 03LU at a factorization, written with the comparison of iterated
-inverse images. -/
+/-- The comparison of [Stacks, Tag 03LU] at a factorization, written with the comparison of
+iterated inverse images. -/
 theorem pullbackComparison_hom_eq {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
     {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
     (pullbackComparison B S hS g p v hv M).hom =
-      eqToHom (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv.symm) ≫
+      eqToHom (congrArg (fun q : T ⟶ A ↦ (modulePullback B S hS q).obj M) hv.symm) ≫
         (modulePullbackCompIso B S hS g p).inv.app M := by
   subst hv
   simp [pullbackComparison]
-
-/-- The comparisons of Stacks 03LU for a factorization through two morphisms compose. -/
-theorem pullbackComparison_trans_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T)
-    (g : T ⟶ P) (p : P ⟶ A) {v : T ⟶ A} (hv : g ≫ p = v) {v' : T' ⟶ A} (hv' : w ≫ v = v')
-    (hv'' : (w ≫ g) ≫ p = v') (M : Modules.{u, u} B S hS A.1 A.2) :
-    pullbackComparison B S hS w v v' hv' M ≪≫
-        (modulePullback B S hS w).mapIso (pullbackComparison B S hS g p v hv M) =
-      pullbackComparison B S hS (w ≫ g) p v' hv'' M ≪≫
-        pullbackComparison B S hS w g (w ≫ g) rfl ((modulePullback B S hS p).obj M) := by
-  subst hv hv'
-  apply Iso.ext
-  have h := congrArg Iso.hom (mapIso_pullbackComparison B S hS w g p M)
-  simp only [Functor.mapIso_hom, Iso.trans_hom, Iso.symm_hom, Iso.app_hom, Iso.app_inv] at h
-  simp only [Iso.trans_hom, Functor.mapIso_hom]
-  rw [h, pullbackComparison_rfl, pullbackComparison_rfl, pullbackComparison_rfl,
-    pullbackComparison_hom_eq]
-  simp only [Iso.symm_hom, Iso.app_inv, Iso.inv_hom_id_app_assoc]
-  exact (Category.id_comp _).symm
 
 /-- Conjugating the image of a morphism by two factorizations of the same isomorphisms. -/
 private theorem conj_map_eq_of_comp_eq {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
@@ -134,7 +115,7 @@ private theorem conj_map_eq_of_comp_eq {C D : Type*} [Category* C] [Category* D]
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% hM, hN]
 
-/-- **Inverse images of rebased morphisms.** -/
+/-- The pullback of a morphism given by `homRebase` is given by `homRebase`. -/
 theorem homTransport_homRebase {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (g : T ⟶ P)
     {p : P ⟶ A} {v : T ⟶ A} (hv : g ≫ p = v) {v' : T' ⟶ A} (hv' : w ≫ v = v') {g' : T' ⟶ P}
     (hw : w ≫ g = g') (hv'' : g' ≫ p = v')
@@ -145,14 +126,14 @@ theorem homTransport_homRebase {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) 
         (homTransport ((modulePullback B S hS p).obj M) ((modulePullback B S hS p).obj N) w hw
           ψ) := by
   subst hw
-  have hM := congrArg Iso.hom (pullbackComparison_trans_mapIso w g p hv hv' hv'' M)
-  have hN := congrArg Iso.inv (pullbackComparison_trans_mapIso w g p hv hv' hv'' N)
+  have hM := congrArg Iso.hom (pullbackComparison_trans B S hS w g p v hv _ rfl v' hv' hv'' M)
+  have hN := congrArg Iso.inv (pullbackComparison_trans B S hS w g p v hv _ rfl v' hv' hv'' N)
   simp only [Iso.trans_hom, Iso.trans_inv, Functor.mapIso_hom, Functor.mapIso_inv] at hM hN
   rw [homTransport_def, homTransport_def, homRebase_def, homRebase_def, homRebase_def,
     homRebase_def]
   exact conj_map_eq_of_comp_eq (modulePullback B S hS w) _ _ _ _ _ _ _ _ ψ hM hN
 
-/-- **Inverse images of morphisms compose.** -/
+/-- The pullbacks of morphisms between pullbacks compose. -/
 theorem homTransport_homTransport {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (g : T ⟶ P)
     {p : P ⟶ A} {v : T ⟶ A} (hv : g ≫ p = v) {v' : T' ⟶ A} (hv' : w ≫ v = v')
     (hv'' : (w ≫ g) ≫ p = v')
@@ -161,7 +142,7 @@ theorem homTransport_homTransport {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ 
   rw [homTransport_def g hv ψ, homTransport_homRebase w g hv hv' rfl hv'', homTransport_map,
     homTransport_def]
 
-/-- Inverse images along equal morphisms agree. -/
+/-- The pullbacks of a morphism along equal morphisms are equal. -/
 theorem homTransport_congr {P T : AlgebraicSpaces B S hS} {g g' : T ⟶ P} (h : g = g')
     {p : P ⟶ A} {v : T ⟶ A} (hv : g ≫ p = v) (hv' : g' ≫ p = v)
     (ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
@@ -169,37 +150,36 @@ theorem homTransport_congr {P T : AlgebraicSpaces B S hS} {g g' : T ⟶ P} (h : 
   subst h
   rfl
 
-/-- The comparisons of Stacks 03LU at a factorization `g ≫ p = v`, as a natural isomorphism
+/-- The comparisons of [Stacks, Tag 03LU] at a factorization `g ≫ p = v`, as a natural isomorphism
 `p^* ⋙ g^* ≅ v^*`. -/
 def pullbackComparisonNatIso {P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶ A)
     (v : T ⟶ A) (hv : g ≫ p = v) :
     modulePullback B S hS p ⋙ modulePullback B S hS g ≅ modulePullback B S hS v :=
-  NatIso.ofComponents (fun M => (pullbackComparison B S hS g p v hv M).symm)
-    fun χ => pullbackComparison_inv_naturality B S hS g p v hv χ
+  NatIso.ofComponents (fun M ↦ (pullbackComparison B S hS g p v hv M).symm)
+    fun χ ↦ pullbackComparison_inv_naturality B S hS g p v hv χ
 
-/-- The component of `pullbackComparisonNatIso` at `M` is the inverse of the comparison
-isomorphism `pullbackComparison` at `M`. -/
+/-- The component of `pullbackComparisonNatIso` at `M` is the inverse of the comparison isomorphism
+`pullbackComparison` at `M`. -/
 theorem pullbackComparisonNatIso_hom_app {P T : AlgebraicSpaces B S hS} (g : T ⟶ P)
     (p : P ⟶ A) (v : T ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
     (pullbackComparisonNatIso g p v hv).hom.app M = (pullbackComparison B S hS g p v hv M).inv :=
   rfl
 
-/-- **Descent along the comparison of Stacks 03LU is being an inverse image.** -/
+/-- A morphism `v^*M ⟶ v^*N` descends along the comparison for `v = g ≫ p` if and only if it is the
+pullback along `g` of a morphism `p^*M ⟶ p^*N`. -/
 theorem descendsAlong_pullbackComparisonNatIso_iff {P T : AlgebraicSpaces B S hS} (g : T ⟶ P)
     (p : P ⟶ A) (v : T ⟶ A) (hv : g ≫ p = v)
     (φ : (modulePullback B S hS v).obj M ⟶ (modulePullback B S hS v).obj N) :
     Functor.DescendsAlong (pullbackComparisonNatIso g p v hv) φ ↔
       ∃ ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N,
         homTransport M N g hv ψ = φ := by
-  refine exists_congr fun ψ => ?_
+  refine exists_congr fun ψ ↦ ?_
   rw [pullbackComparisonNatIso_hom_app, pullbackComparisonNatIso_hom_app, homTransport_def,
     homRebase_def]
   exact Iso.eq_inv_comp _
 
-/-! ### The condition of Stacks 04W5 -/
-
-/-- The canonical comparison at a pair of morphisms with equal composites, through the
-comparisons of Stacks 03LU at the common composite. -/
+/-- The canonical comparison at a pair of morphisms with equal composites, through the comparisons
+of [Stacks, Tag 03LU] at the common composite. -/
 theorem canonicalComparison_hom_eq_pullbackComparison {P Y : AlgebraicSpaces B S hS}
     (a b : P ⟶ Y) (u : Y ⟶ A) (hab : a ≫ u = b ≫ u) (M : Modules.{u, u} B S hS A.1 A.2) :
     (canonicalComparison a b u u hab M).hom =
@@ -210,16 +190,19 @@ theorem canonicalComparison_hom_eq_pullbackComparison {P Y : AlgebraicSpaces B S
     eqToIso.hom, Iso.symm_inv, Iso.app_hom]
   exact comp₃_congr rfl rfl rfl
 
+/-- Two morphisms commute with the isomorphisms `α⁻¹ ≫ β` and `α'⁻¹ ≫ β'` if and only if their
+conjugates by `α`, `α'` and by `β`, `β'` are equal. -/
 private theorem conj_eq_iff {C : Type*} [Category* C] {X₁ X₂ Y₁ Y₂ Z₁ Z₂ : C} (α : Z₁ ≅ X₁)
     (β : Z₁ ≅ Y₁) (α' : Z₂ ≅ X₂) (β' : Z₂ ≅ Y₂) (f : X₁ ⟶ X₂) (g : Y₁ ⟶ Y₂) :
     f ≫ α'.inv ≫ β'.hom = (α.inv ≫ β.hom) ≫ g ↔ α.hom ≫ f ≫ α'.inv = β.hom ≫ g ≫ β'.inv := by
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · rw [← cancel_mono β'.hom, Category.assoc, Category.assoc, h]
     simp
   · rw [← cancel_epi α.hom, reassoc_of% h]
     simp
 
-/-- **The condition of Stacks 04W5 at a pair is the equality of the two inverse images.** -/
+/-- A morphism `u^*M ⟶ u^*N` commutes with the canonical comparisons for `a` and `b`, where
+`a ≫ u = b ≫ u`, if and only if its pullbacks along `a` and `b` are equal. -/
 theorem map_comp_canonicalComparison_iff {P Y : AlgebraicSpaces B S hS} (a b : P ⟶ Y)
     (u : Y ⟶ A) (hab : a ≫ u = b ≫ u)
     (ψ : (modulePullback B S hS u).obj M ⟶ (modulePullback B S hS u).obj N) :
@@ -230,9 +213,8 @@ theorem map_comp_canonicalComparison_iff {P Y : AlgebraicSpaces B S hS} (a b : P
     homTransport_def, homTransport_def, homRebase_def, homRebase_def]
   exact conj_eq_iff _ _ _ _ _ _
 
-/-! ### Descent along a surjective étale morphism -/
-
-/-- **The condition at the kernel pair gives the condition at every pair.** -/
+/-- If the pullbacks of a morphism to the fibre product of `u` with itself are equal, then so are
+its pullbacks along all `a` and `b` with `a ≫ u = b ≫ u`. -/
 theorem homTransport_eq_of_isPullback {R U Y P : AlgebraicSpaces B S hS} {s t : R ⟶ U}
     {u : U ⟶ Y} (hk : IsPullback s.hom t.hom u.hom u.hom) {q : U ⟶ A}
     (ψ : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N) {r : R ⟶ A}
@@ -240,18 +222,16 @@ theorem homTransport_eq_of_isPullback {R U Y P : AlgebraicSpaces B S hS} {s t : 
     (a b : P ⟶ U) (hab : a ≫ u = b ≫ u) (hab' : b ≫ q = a ≫ q) :
     homTransport M N a rfl ψ = homTransport M N b hab' ψ := by
   obtain ⟨h, rfl, rfl⟩ : ∃ h : P ⟶ R, h ≫ s = a ∧ h ≫ t = b :=
-    ⟨ObjectProperty.homMk (hk.lift a.hom b.hom (congrArg (fun f => f.hom) hab)),
+    ⟨ObjectProperty.homMk (hk.lift a.hom b.hom (congrArg (fun f ↦ f.hom) hab)),
       ObjectProperty.hom_ext _ (hk.lift_fst _ _ _), ObjectProperty.hom_ext _ (hk.lift_snd _ _ _)⟩
   have h₁ : h ≫ r = (h ≫ s) ≫ q := by rw [← hs, Category.assoc]
   rw [← homTransport_homTransport h s hs h₁ rfl, ← homTransport_homTransport h t ht h₁ hab', hst]
 
-/-- **Descent of morphisms along a surjective étale morphism, from the condition at its kernel
-pair** (Stacks 04W6 for the covering `{u}`). A morphism `ψ : q^*M ⟶ q^*N` for `q = u ≫ π`
-whose inverse images along the two projections of the kernel pair of `u` agree is the inverse
-image along `u` of a morphism `π^*M ⟶ π^*N`. -/
+/-- Let `u : U ⟶ Y` be a surjective étale morphism and `q = u ≫ π`. A morphism `q^*M ⟶ q^*N` whose
+pullbacks along the two projections of the fibre product of `u` with itself are equal is the
+pullback of a morphism `π^*M ⟶ π^*N` ([Stacks, Tag 04W6]). -/
 theorem exists_homTransport_eq_of_isPullback {U Y R : AlgebraicSpaces B S hS} (u : U ⟶ Y)
-    (hu : IsEtale B S hS u.hom) (hrep : yoneda.relativelyRepresentable u.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) {s t : R ⟶ U}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ u.hom)) {s t : R ⟶ U}
     (hk : IsPullback s.hom t.hom u.hom u.hom) (π : Y ⟶ A) {q : U ⟶ A} (hq : u ≫ π = q)
     (ψ : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N)
     {r : R ⟶ A} (hs : s ≫ q = r) (ht : t ≫ q = r)
@@ -263,8 +243,8 @@ theorem exists_homTransport_eq_of_isPullback {U Y R : AlgebraicSpaces B S hS} (u
   have hψ₀ : homRebase M N u hq ψ₀ = ψ := by
     rw [homRebase_def]
     simp [ψ₀]
-  obtain ⟨χ, hχ⟩ := exists_modulePullback_map_eq_of_dominated B S hS u hu hrep hcov ψ₀
-    fun P a b hab => by
+  obtain ⟨χ, hχ⟩ := exists_modulePullback_map_eq_of_dominated B S hS u (hcov.etale ()) hcov ψ₀
+    fun P a b hab ↦ by
       rw [map_comp_canonicalComparison_iff]
       apply homRebase_injective (a ≫ u) (v := a ≫ q) (by rw [Category.assoc, hq])
       rw [← homTransport_homRebase a u hq rfl rfl, ← homTransport_homRebase b u hq
@@ -272,15 +252,14 @@ theorem exists_homTransport_eq_of_isPullback {U Y R : AlgebraicSpaces B S hS} (u
       exact homTransport_eq_of_isPullback hk ψ hs ht hst a b hab _
   exact ⟨χ, by rw [homTransport_def, hχ, hψ₀]⟩
 
-/-- **A morphism is determined by its inverse image along an étale covering**, in the form of
-inverse images of morphisms of inverse images. -/
+/-- A morphism `π^*M ⟶ π^*N` is determined by its pullback along an étale covering. -/
 theorem homTransport_injective {U Y : AlgebraicSpaces B S hS} (u : U ⟶ Y)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) {π : Y ⟶ A}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit ↦ U.1) (fun _ ↦ u.hom)) {π : Y ⟶ A}
     {q : U ⟶ A} (hq : u ≫ π = q) : Function.Injective (homTransport M N u hq) := by
   intro χ₁ χ₂ h
   rw [homTransport_def, homTransport_def] at h
-  exact modulePullback_map_injective_of_isEtaleCovering B S hS (fun _ : Unit => U) (fun _ => u)
-    hcov χ₁ χ₂ fun _ => homRebase_injective u hq h
+  exact modulePullback_map_injective_of_isEtaleCovering B S hS (fun _ : Unit ↦ U) (fun _ ↦ u)
+    hcov χ₁ χ₂ fun _ ↦ homRebase_injective u hq h
 
 end AlgebraicGeometry.Space.QuasiCoherentDescent
 

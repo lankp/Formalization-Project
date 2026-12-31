@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.NumericalIntersection
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ResidualSpace
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Chow.GenericFibreResidueFieldSquare
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersions
@@ -14,6 +15,8 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClose
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionProper
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Morphisms.Support.ZeroDimensionalTestModules
+public import SchemeTheory.Descent.ZariskiModuleChartComparison
 public import SchemeTheory.MorphismsOfSchemes.EtaleOverFieldFinite
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedImmersionStalk
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.Adjoint
@@ -52,9 +55,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X U Z : AlgebraicSpaces B S hS} {s : U ⟶ X} {x : Representative X} {i : Z ⟶ U}
   {b : Z ⟶ x.space}
@@ -80,7 +80,7 @@ theorem isAffineSpace_and_isRegularSpace_of_isPullback
     exact isEtale_comp B S hS (isEtale_of_isIso B S hS e'.hom)
       (isEtale_of_isPullback B S hS _ _ _ _ sq hs)
   have : Etale ((BigFppfOver.toScheme B S hS).map φ) :=
-    (presheaf_yoneda_map_iff B S hS inferInstance φ).1
+    (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ φ).1
       ((isEtale_iff_presheaf_of_yoneda B S hS _).1 hφ)
   have : CompactSpace ((BigFppfOver.toScheme B S hS).obj W) := inferInstance
   exact ⟨⟨W, isAffine_of_etale_of_field x.carrier ((BigFppfOver.toScheme B S hS).map φ), ⟨e'.symm⟩⟩,

@@ -2,80 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FormallySmooth/TopologicalRings/Completion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.AdicCompletion.Completeness
-public import Mathlib.RingTheory.AdicCompletion.RingHom
-public import Mathlib.RingTheory.AdicCompletion.Topology
-public import Mathlib.RingTheory.Finiteness.Ideal
-public import Mathlib.RingTheory.LocalRing.Pullback
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Mathlib.RingTheory.Smooth.Basic
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.RingTheory.TensorProduct.Quotient
-public import Mathlib.Tactic.Abel
-public import Mathlib.Topology.Algebra.Module.Basic
-public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
-public import Mathlib.Topology.Algebra.Nonarchimedean.Completion
-public import Mathlib.Topology.Algebra.UniformRing
-public import Mathlib.Topology.UniformSpace.AbstractCompletion
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.Flat.LimitExactness
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
-public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
 public import Preliminaries.MoreOnAlgebra.AdicLifting
-public import Preliminaries.MoreOnAlgebra.BaseChange
-public import Preliminaries.MoreOnAlgebra.Topological
-public import Preliminaries.MoreOnAlgebra.Algebra.AdicTopology.Continuous
-public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicCriterion
 public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicCompletionComparison
-
-@[expose] public section
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicCriterion
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Formally smooth maps of topological rings: adic completion
 
-Stacks Project, Chapter 15 "More on Algebra". The tags treated here are
+## References
 
-07ED.
-
-## Tag 07ED — Formal smoothness and adic completion
-
-For a continuous homomorphism between rings with finitely generated adic ideals,
-formal smoothness is unchanged by completing the target or by completing both
-the source and target.
-
-### Main results
-
-* `isFormallySmooth_iff_adicCompletion`: formal smoothness is equivalent
-  for a map, its map to the completed target, and the induced map on completions.
-
-### Implementation notes
-
-The completions are uniform completions of the rings equipped with their adic
-topologies. On each completed ring, formal smoothness is evaluated using the
-adic topology defined by the extension of the original ideal. The maps to and
-between completions are the canonical maps induced by the original continuous
-ring homomorphism. The exported `uniformCompletionRingEquiv` identifies this
-model with `AdicCompletion`, compatibly with the canonical ring maps.
-
-### References
-
-* Stacks Project, Tag 07ED.
-
+* [Stacks Project, Tag 07ED](https://stacks.math.columbia.edu/tag/07ED)
 -/
+
+@[expose] public section
 
 /-! ### Stacks Tag 07ED -/
 
 section
-
-@[expose] public section
 
 open scoped Topology Uniformity
 
@@ -87,7 +36,7 @@ namespace DCAG.FormallySmooth.TopologicalRings
 
 /-- A ring homomorphism from `R` with the `I`-adic topology to a discrete ring is continuous
 if and only if its kernel contains a power of `I`. -/
-public theorem continuous_ringHom_to_discrete_iff
+theorem continuous_ringHom_to_discrete_iff
     {R A : Type*} [CommRing R] (I : Ideal R)
     [CommRing A] [TopologicalSpace A] [DiscreteTopology A] (f : R →+* A) :
     @Continuous R A I.adicTopology _ f ↔ ∃ n : ℕ, I ^ n ≤ RingHom.ker f := by
@@ -109,7 +58,7 @@ public theorem continuous_ringHom_to_discrete_iff
 
 /-- A ring homomorphism is continuous for the `I`-adic and `J`-adic topologies if and only if
 the preimage of every power of `J` contains a power of `I`. -/
-public theorem continuous_ringHom_adic_iff
+theorem continuous_ringHom_adic_iff
     {R S : Type*} [CommRing R] [CommRing S] (I : Ideal R) (J : Ideal S)
     (f : R →+* S) :
     @Continuous R S I.adicTopology J.adicTopology f ↔
@@ -177,7 +126,7 @@ private theorem completion_sub_coe_mem_adic_pow
     exact AdicCompletionBridge.adicCompletionRingEquiv_coe I (by rfl : IsAdic I) r
   have he : e.toRingHom.comp Completion.coeRingHom =
       (algebraMap R (AdicCompletion I R)) :=
-    RingHom.ext fun r => (her r).trans (AdicCompletion.algebraMap_apply I r).symm
+    RingHom.ext fun r ↦ (her r).trans (AdicCompletion.algebraMap_apply I r).symm
   intro x n
   obtain ⟨r, hr⟩ := Submodule.Quotient.mk_surjective (I ^ n • (⊤ : Submodule R R))
     ((e x).val n)
@@ -199,14 +148,14 @@ private theorem completion_sub_coe_mem_adic_pow
   exact (show x - Completion.coeRingHom r = y from e.injective hye.symm) ▸ hy
 
 /-- The canonical completion map is continuous for the extended ideal topology. -/
-theorem continuous_coeRingHom_adic
+theorem UniformSpace.Completion.continuous_coeRingHom_adic
     {R : Type*} [CommRing R] (I : Ideal R) :
     letI : WithIdeal R := ⟨I⟩
     @Continuous R (Completion R) I.adicTopology
       (I.map Completion.coeRingHom).adicTopology Completion.coeRingHom := by
   let : WithIdeal R := ⟨I⟩
   refine (continuous_ringHom_adic_iff I (I.map Completion.coeRingHom)
-    Completion.coeRingHom).mpr fun n => ⟨n, fun r hr => ?_⟩
+    Completion.coeRingHom).mpr fun n ↦ ⟨n, fun r hr ↦ ?_⟩
   change Completion.coeRingHom r ∈ (I.map Completion.coeRingHom) ^ n
   rw [← Ideal.map_pow]
   exact Ideal.mem_map_of_mem Completion.coeRingHom hr
@@ -225,7 +174,7 @@ private theorem ringHom_ext_adic_completion
       g = h := by
   let : WithIdeal R := ⟨I⟩
   intro g h hg hh hcomp
-  refine RingHom.ext fun x => ?_
+  refine RingHom.ext fun x ↦ ?_
   obtain ⟨k, hk⟩ := (continuous_ringHom_to_discrete_iff
     (I.map Completion.coeRingHom) g).mp hg
   obtain ⟨l, hl⟩ := (continuous_ringHom_to_discrete_iff
@@ -241,7 +190,7 @@ private theorem ringHom_ext_adic_completion
   exact DFunLike.congr_fun hcomp r
 
 /-- The induced completion map is continuous for the extended ideal topologies. -/
-theorem continuous_mapRingHom_adic
+theorem UniformSpace.Completion.continuous_mapRingHom_adic
     {R S : Type*} [CommRing R] [CommRing S]
     (I : Ideal R) (J : Ideal S) (f : R →+* S)
     (hf : @Continuous R S I.adicTopology J.adicTopology f) :
@@ -274,7 +223,7 @@ theorem continuous_mapRingHom_adic
     _ = Jhat ^ n := Ideal.map_pow Completion.coeRingHom J n
 
 /-- A local homomorphism induces a local homomorphism on maximal ideal completions. -/
-theorem isLocalHom_mapRingHom {R S : Type*} [CommRing R] [CommRing S]
+theorem UniformSpace.Completion.isLocalHom_mapRingHom {R S : Type*} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S]
     (hR : (IsLocalRing.maximalIdeal R).FG) (hS : (IsLocalRing.maximalIdeal S).FG)
     (f : R →+* S) [IsLocalHom f]
@@ -285,10 +234,11 @@ theorem isLocalHom_mapRingHom {R S : Type*} [CommRing R] [CommRing S]
     IsLocalHom (Completion.mapRingHom f hf) := by
   let : WithIdeal R := ⟨IsLocalRing.maximalIdeal R⟩
   let : WithIdeal S := ⟨IsLocalRing.maximalIdeal S⟩
-  let := isLocalRing_uniformCompletion hR
-  let := isLocalRing_uniformCompletion hS
+  let := UniformSpace.Completion.isLocalRing hR
+  let := UniformSpace.Completion.isLocalRing hS
   apply ((IsLocalRing.local_hom_TFAE (Completion.mapRingHom f hf)).out 3 1).mp
-  rw [maximalIdeal_uniformCompletion_eq_map hR, maximalIdeal_uniformCompletion_eq_map hS,
+  rw [UniformSpace.Completion.maximalIdeal_eq_map hR,
+    UniformSpace.Completion.maximalIdeal_eq_map hS,
     Ideal.map_map]
   have hfactor : (Completion.mapRingHom f hf).comp Completion.coeRingHom =
       Completion.coeRingHom.comp f := RingHom.ext (Completion.mapRingHom_coe hf)
@@ -297,13 +247,23 @@ theorem isLocalHom_mapRingHom {R S : Type*} [CommRing R] [CommRing S]
 
 private theorem discrete_ideal_quotient
     {A : Type*} [CommRing A] [TopologicalSpace A] [DiscreteTopology A]
-    (K : Ideal A) : DiscreteTopology (A ⧸ K) := by
-  apply discreteTopology_iff_isOpen_singleton.mpr
-  intro y
-  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-  simpa only [Set.image_singleton] using
-    (QuotientRing.isOpenQuotientMap_mk K).isOpenMap
-      ({a} : Set A) (isOpen_discrete _)
+    (K : Ideal A) : DiscreteTopology (A ⧸ K) :=
+  QuotientAddGroup.discreteTopology (isOpen_discrete (K : Set A))
+
+/-- A continuous map from an adic ring to a discrete ring extends to the completion. -/
+private theorem exists_extension_of_discreteTopology
+    {R D : Type*} [CommRing R] [CommRing D] [TopologicalSpace D] [DiscreteTopology D]
+    (I : Ideal R) :
+    letI : WithIdeal R := ⟨I⟩
+    ∀ g : R →+* D, Continuous g → ∃ G : Completion R →+* D,
+      @Continuous (Completion R) D (I.map Completion.coeRingHom).adicTopology _ G ∧
+        G.comp Completion.coeRingHom = g := by
+  let : WithIdeal R := ⟨I⟩
+  intro g hg
+  rcases @DiscreteTopology.eq_bot D _ _ with rfl
+  let : UniformSpace D := ⊥
+  exact ⟨Completion.extensionHom g hg, continuous_extensionHom_adic I g hg,
+    extensionHom_comp_coeRingHom g hg⟩
 
 private theorem formallySmoothTop_target_completion_iff.{u, v, w}
     {R : Type v} {S : Type w} [CommRing R] [CommRing S]
@@ -322,55 +282,23 @@ private theorem formallySmoothTop_target_completion_iff.{u, v, w}
   let : TopologicalSpace (Completion S) := Jhat.adicTopology
   let : IsTopologicalRing (Completion S) := Jhat.nonarchimedean.toIsTopologicalRing
   have hcoe : Continuous (Completion.coeRingHom : S →+* Completion S) :=
-    continuous_coeRingHom_adic J
+    UniformSpace.Completion.continuous_coeRingHom_adic J
   constructor
   · intro hs A _ _ _ K hK fa hfa gbar hgbar hcomm
-    have hbar : Continuous (gbar.comp Completion.coeRingHom) := hgbar.comp hcoe
-    have hcomm' : (gbar.comp Completion.coeRingHom).comp f =
-        (Ideal.Quotient.mk K).comp fa := by
-      simpa only [RingHom.comp_assoc] using hcomm
     obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK fa hfa
-      (gbar.comp Completion.coeRingHom) hbar hcomm'
-    let : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
-    rcases @DiscreteTopology.eq_bot A _ _ with rfl
-    let : UniformSpace A := ⊥
-    let gext : Completion S →+* A := Completion.extensionHom g hg
-    have hgext : Continuous gext := continuous_extensionHom_adic J g hg
-    refine ⟨gext, hgext, ?_, ?_⟩
-    · rw [← RingHom.comp_assoc, extensionHom_comp_coeRingHom]
-      exact hgf
-    · apply ringHom_ext_adic_completion J hJ
-      · exact (continuous_of_discreteTopology :
-          Continuous (Ideal.Quotient.mk K : A →+* A ⧸ K)).comp hgext
-      · exact hgbar
-      · rw [RingHom.comp_assoc, extensionHom_comp_coeRingHom]
-        exact hπg
+      (gbar.comp Completion.coeRingHom) (hgbar.comp hcoe) hcomm
+    have : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
+    obtain ⟨G, hG, hGg⟩ := exists_extension_of_discreteTopology J g hg
+    refine ⟨G, hG, ?_, ringHom_ext_adic_completion J hJ _ _ ((continuous_of_discreteTopology :
+      Continuous (Ideal.Quotient.mk K : A →+* A ⧸ K)).comp hG) hgbar ?_⟩
+    · rw [← RingHom.comp_assoc, hGg, hgf]
+    · rw [RingHom.comp_assoc, hGg, hπg]
   · intro hs A _ _ _ K hK fa hfa gbar hgbar hcomm
-    let : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
-    let : UniformSpace (A ⧸ K) := ⊥
-    have hgbar' : @Continuous S (A ⧸ K) _
-        (⊥ : UniformSpace (A ⧸ K)).toTopologicalSpace gbar := by
-      rw [UniformSpace.toTopologicalSpace_bot, ← (@DiscreteTopology.eq_bot (A ⧸ K)
-        (topologicalRingQuotientTopology K) (discrete_ideal_quotient K))]
-      exact hgbar
-    let barext : Completion S →+* A ⧸ K := Completion.extensionHom gbar hgbar'
-    have hbarext' : @Continuous (Completion S) (A ⧸ K) Jhat.adicTopology
-        (⊥ : UniformSpace (A ⧸ K)).toTopologicalSpace barext :=
-      continuous_extensionHom_adic J gbar hgbar'
-    have hbarext : Continuous barext := by
-      change @Continuous (Completion S) (A ⧸ K) Jhat.adicTopology
-        (topologicalRingQuotientTopology K) barext
-      rw [@DiscreteTopology.eq_bot (A ⧸ K)
-        (topologicalRingQuotientTopology K) (discrete_ideal_quotient K)]
-      exact hbarext'
-    have hcomm' : barext.comp (Completion.coeRingHom.comp f) =
-        (Ideal.Quotient.mk K).comp fa := by
-      rw [← RingHom.comp_assoc, extensionHom_comp_coeRingHom]
-      exact hcomm
-    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK fa hfa barext hbarext hcomm'
-    refine ⟨g.comp Completion.coeRingHom, hg.comp hcoe, ?_, ?_⟩
-    · simpa only [RingHom.comp_assoc] using hgf
-    · rw [← RingHom.comp_assoc, hπg, extensionHom_comp_coeRingHom]
+    have : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
+    obtain ⟨b, hb, hbg⟩ := exists_extension_of_discreteTopology J gbar hgbar
+    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK fa hfa b hb (by rw [← RingHom.comp_assoc, hbg, hcomm])
+    exact ⟨g.comp Completion.coeRingHom, hg.comp hcoe, hgf,
+      by rw [← RingHom.comp_assoc, hπg, hbg]⟩
 
 private theorem formallySmoothTop_source_completion_iff.{u, v, w}
     {R : Type v} {T : Type w} [CommRing R] [CommRing T]
@@ -391,51 +319,28 @@ private theorem formallySmoothTop_source_completion_iff.{u, v, w}
     (RingHom.FormallySmoothTop.{u} (F.comp Completion.coeRingHom) ↔ RingHom.FormallySmoothTop.{u} F)
   intro F hF
   have hcoe : Continuous (Completion.coeRingHom : R →+* Completion R) :=
-    continuous_coeRingHom_adic I
+    UniformSpace.Completion.continuous_coeRingHom_adic I
   constructor
   · intro hs A _ _ _ K hK fa hfa gbar hgbar hcomm
-    have hfa' : Continuous (fa.comp Completion.coeRingHom) := hfa.comp hcoe
-    have hcomm' : gbar.comp (F.comp Completion.coeRingHom) =
-        (Ideal.Quotient.mk K).comp (fa.comp Completion.coeRingHom) := by
-      simpa only [RingHom.comp_assoc] using congrArg
-        (fun q : Completion R →+* A ⧸ K => q.comp Completion.coeRingHom) hcomm
-    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK
-      (fa.comp Completion.coeRingHom) hfa' gbar hgbar hcomm'
-    let : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
-    refine ⟨g, hg, ?_, hπg⟩
-    exact ringHom_ext_adic_completion I hI (g.comp F) fa (hg.comp hF) hfa
-      (by simpa only [RingHom.comp_assoc] using hgf)
+    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK (fa.comp Completion.coeRingHom) (hfa.comp hcoe) gbar hgbar
+      (congrArg (fun q : Completion R →+* A ⧸ K ↦ q.comp Completion.coeRingHom) hcomm)
+    exact ⟨g, hg, ringHom_ext_adic_completion I hI (g.comp F) fa (hg.comp hF) hfa hgf, hπg⟩
   · intro hs A _ _ _ K hK fa hfa gbar hgbar hcomm
-    let : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
-    rcases @DiscreteTopology.eq_bot A _ _ with rfl
-    let : UniformSpace A := ⊥
-    let faext : Completion R →+* A := Completion.extensionHom fa hfa
-    have hfaext : Continuous faext := continuous_extensionHom_adic I fa hfa
-    have hcomm' : gbar.comp F = (Ideal.Quotient.mk K).comp faext := by
-      apply ringHom_ext_adic_completion I hI
-      · exact hgbar.comp hF
-      · exact (continuous_of_discreteTopology :
-          Continuous (Ideal.Quotient.mk K : A →+* A ⧸ K)).comp hfaext
-      · rw [RingHom.comp_assoc, RingHom.comp_assoc, extensionHom_comp_coeRingHom]
-        exact hcomm
-    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK faext hfaext gbar hgbar hcomm'
-    refine ⟨g, hg, ?_, hπg⟩
-    rw [← RingHom.comp_assoc, hgf, extensionHom_comp_coeRingHom]
+    have : DiscreteTopology (A ⧸ K) := discrete_ideal_quotient K
+    obtain ⟨G, hG, hGf⟩ := exists_extension_of_discreteTopology I fa hfa
+    obtain ⟨g, hg, hgf, hπg⟩ := hs A K hK G hG gbar hgbar
+      (ringHom_ext_adic_completion I hI _ _ (hgbar.comp hF) ((continuous_of_discreteTopology :
+        Continuous (Ideal.Quotient.mk K : A →+* A ⧸ K)).comp hG)
+        (by rw [RingHom.comp_assoc, RingHom.comp_assoc, hGf, hcomm]))
+    exact ⟨g, hg, by rw [← RingHom.comp_assoc, hgf, hGf], hπg⟩
 
 /-- Formal smoothness of a continuous homomorphism of adic rings is unchanged
-by completing the target, or by completing both source and target.
-
-The hypotheses are exactly those of Stacks 07ED: rings `R` and `S` with
-finitely generated ideals `m` and `n`, endowed with the `m`-adic and `n`-adic
-topologies, and a continuous ring homomorphism `f : R →+* S`. The completions
-carry the adic topologies of the extended ideals `m R^∧` and `n S^∧`; since `m`
-and `n` are finitely generated, these are the `m`-adic and `n`-adic topologies
-of the completions (Stacks 05GG). -/
+by completing the target, or by completing both source and target. -/
 @[stacks 07ED,
   ega "0 19.3.6" "adic top., f.g. ideals",
   ega "0 19.9.4" "a) <=> b) <=> c)",
   ega "IV 17.5.3" "d) ⇔ d')"]
-public theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
+theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
     {R : Type v} {S : Type w} [CommRing R] [CommRing S]
     (m : Ideal R) (n : Ideal S) (hm : m.FG) (hn : n.FG) (f : R →+* S)
     (hf : @Continuous R S m.adicTopology n.adicTopology f) :
@@ -465,8 +370,8 @@ public theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
   let : TopologicalSpace (Completion S) := nhat.adicTopology
   let : IsTopologicalRing (Completion S) := nhat.nonarchimedean.toIsTopologicalRing
   let : IsLinearTopology (Completion S) (Completion S) := nhat.isLinearTopology
-  have hto : Continuous toShat := (continuous_coeRingHom_adic n).comp hf
-  have hfhat : Continuous fhat := continuous_mapRingHom_adic m n f hf
+  have hto : Continuous toShat := (UniformSpace.Completion.continuous_coeRingHom_adic n).comp hf
+  have hfhat : Continuous fhat := UniformSpace.Completion.continuous_mapRingHom_adic m n f hf
   have hfactor : fhat.comp Completion.coeRingHom = toShat :=
     RingHom.ext (Completion.mapRingHom_coe hf)
   have htarget : RingHom.FormallySmoothTop.{u} f ↔ RingHom.FormallySmoothTop.{u} toShat :=
@@ -480,7 +385,5 @@ public theorem isFormallySmooth_iff_adicCompletion.{u, v, w}
       Continuous toShat ∧ RingHom.FormallySmoothTop.{u} toShat) ∧
     (Continuous toShat ∧ RingHom.FormallySmoothTop.{u} toShat ↔
       Continuous fhat ∧ RingHom.FormallySmoothTop.{u} fhat)
-  exact ⟨⟨fun h => ⟨hto, htarget.mp h.2⟩, fun h => ⟨hf, htarget.mpr h.2⟩⟩,
-    ⟨fun h => ⟨hfhat, hsource.mp h.2⟩, fun h => ⟨hto, hsource.mpr h.2⟩⟩⟩
-
-end
+  exact ⟨⟨fun h ↦ ⟨hto, htarget.mp h.2⟩, fun h ↦ ⟨hf, htarget.mpr h.2⟩⟩,
+    ⟨fun h ↦ ⟨hfhat, hsource.mp h.2⟩, fun h ↦ ⟨hto, hsource.mpr h.2⟩⟩⟩

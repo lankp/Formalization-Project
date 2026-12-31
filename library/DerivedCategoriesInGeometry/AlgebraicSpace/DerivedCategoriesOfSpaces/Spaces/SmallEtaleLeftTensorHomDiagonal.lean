@@ -2,31 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleLeftTensorHomDiagonal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedPullbackTensorCoherence
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomTransport
 public import Preliminaries.Categories.Adjunction.LeftTensorHomDiagonalTransport
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleShift
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
-# The tensor–Hom diagonal on an algebraic space and on its equi-universe model
+# The map `P ⊗^L RHom(M, K) ⟶ RHom(M, P ⊗^L K)` on an algebraic space and on its small model
 
-Let `X` be an algebraic space. The derived internal Hom of `D(𝒪_X)` and its adjunction with
-`⊗^L` are those of the equi-universe model `AlgebraicGeometry.Space.smallEtaleModelRingedSite`,
-transported along the derived equivalence `E : D(𝒪_X) ≌ D(𝒪_model)`, and `E` carries `⊗^L` to
-the derived tensor product of the model by Stacks 07A4 for the morphism of ringed topoi from the
-model. By the compatibility of Stacks 07A4 with the associators of `⊗^L`, the tensor–Hom
-diagonal `P ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, P ⊗^L K)` of `X` built from the associator of `⊗^L` is
-the diagonal of the model at `E P`, `E M`, `E K`, brought back along `E`.
+The equivalence of the derived categories of an algebraic space and of the small model of its étale
+site is compatible with the associators of the derived tensor products. So it is compatible with the
+maps `P ⊗^L RHom(M, K) ⟶ RHom(M, P ⊗^L K)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleModelDerivedTensorIso_associativity`: `E` is compatible
-  with the associators of `⊗^L` on `X` and on the model.
-* `AlgebraicGeometry.Space.isIso_leftTensorHomDiagonal_of_model`: the diagonal of `X` is
-  invertible as soon as the diagonal of the model is.
+* `AlgebraicGeometry.Space.smallEtaleModelDerivedTensorIso_associativity`: the compatibility with
+  the associators.
+* `AlgebraicGeometry.Space.isIso_leftTensorHomDiagonal_of_model`: the map on the algebraic space is
+  an isomorphism if that on the model is.
 
 ## References
 
@@ -43,21 +55,17 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
-
-/-- **The derived equivalence with the model is compatible with the associators of `⊗^L`**,
-through its comparison `E(K ⊗^L L) ≅ E K ⊗^L E L` of Stacks 07A4. -/
+/-- The equivalence of derived categories with the model is compatible with the associators of
+`⊗^L`. -/
 theorem smallEtaleModelDerivedTensorIso_associativity (X : AlgebraicSpaces B S hS)
     (A A' A'' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.map
@@ -99,10 +107,8 @@ theorem smallEtaleModelDerivedTensorIso_associativity (X : AlgebraicSpaces B S h
         (smallEtaleModelRingedSite B S hS X.1 X.2))
       (smallEtaleDerivedTensorProduct B S hS X) A A' A'')
 
-/-- **The tensor–Hom diagonal of `X` is invertible as soon as that of the model is**, at the
-images of the three objects under the derived equivalence. Both diagonals are built from the
-associators of `⊗^L`: `P ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, P ⊗^L K)` is the adjoint, for
-`- ⊗^L M ⊣ R𝓗om(M, -)`, of `(P ⊗^L R𝓗om(M, K)) ⊗^L M ≅ P ⊗^L (R𝓗om(M, K) ⊗^L M) ⟶ P ⊗^L K`. -/
+/-- The map `P ⊗^L RHom(M, K) ⟶ RHom(M, P ⊗^L K)` on an algebraic space is an isomorphism if the
+corresponding map on the model is. -/
 theorem isIso_leftTensorHomDiagonal_of_model (X : AlgebraicSpaces B S hS)
     (P M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (h : IsIso (CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal

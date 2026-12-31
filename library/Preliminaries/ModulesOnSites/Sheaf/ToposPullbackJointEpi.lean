@@ -2,52 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackJointEpi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Preliminaries.ModulesOnSites.Sheaf.FactorizationToRelation
-public import Preliminaries.SitesAndSheaves.Topos.TypeSheafJointEpi
-public import Preliminaries.SitesAndSheaves.Topos.TypeSheafSections
-public import Mathlib.CategoryTheory.Sites.Limits
 
-/-! # The inverse image of the factorization-to-relation epimorphism
+/-!
+# Factorizations, relations and inverse images
 
-Let `(C, J)` and `(D, K)` be sites, `Φ : Sh(D) ⥤ Sh(C)` a left exact, colimit-preserving functor
-between their categories of sheaves of sets, `R` a sheaf of rings on `(D, K)` with commuting
-sections and `M` a sheaf of `R`-modules.  For each `n` the morphisms
-
-`factorizationToRelation R M n l : factorizationSheaf R M n l ⟶ relationSheaf R M n`
-
-assemble, over all ranks `l`, into one morphism out of the coproduct `⨿_l`, and Stacks 08FC part
-(2) for `M` says exactly that that morphism is an epimorphism.  This file proves that the
-corresponding morphism for the inverse-image sheaf of rings and module of Stacks 03D2 is then an
-epimorphism too.
-
-That is the whole categorical content of Stacks 05VD, in the route that avoids Stacks 03CR: the
-relation side is carried across by left exactness (the sheaf of relations is a finite limit, see
-`Preliminaries.ModulesOnSites.Sheaf.ToposPullbackRelationSheaf`), the factorization
-side is carried across in the easy direction, the `∃ l` is carried across because `Φ` preserves
-coproducts, and epimorphy is carried across because `Φ` has a right adjoint.
+Let `Φ` be a left exact functor between categories of sheaves of sets that preserves coproducts and
+epimorphisms, such as the inverse image of a morphism of topoi, and `M` a sheaf of modules.
 
 ## Main results
 
-* `DCAG.Sheaves.ToposPullback.epi_sigmaDesc_factorizationToRelation_map`: the inverse image of
-  the factorization-to-relation epimorphism is an epimorphism.
-
-## Implementation notes
-
-**The hypotheses on `Φ` are exactly the three properties of an inverse image that the argument
-uses**, stated as instance arguments rather than derived from an adjunction, so that the lemma
-applies to any functor with them: left exactness, preservation of the coproduct over `ℕ`, and
-preservation of epimorphisms.  For the inverse image of a morphism of topoi all three come from
-`CategoryTheory.MorphismOfTopoi.preservesFiniteLimits` and from its adjunction.
-
-**No sheafification hypothesis is needed here.**  Epimorphy is used as epimorphy, not as local
-surjectivity, so `HasSheafify` appears only where the two are compared — in
-`Preliminaries.SitesAndSheaves.Topos.TypeSheafJointEpi` and
-`Preliminaries.SitesAndSheaves.Topos.TypeSheafSections`, which this file imports for the
-callers' benefit but does not use itself.
+* `DCAG.Sheaves.ToposPullback.epi_sigmaDesc_factorizationToRelation_map`: if the sheaves of
+  factorizations of `M` cover the sheaf of relations, then the same holds for the image of `M` under
+  `Φ`.
 
 ## References
 
@@ -84,9 +56,8 @@ variable [HasCoproduct (fun l : ℕ => factorizationSheaf R M n l)]
 omit [HasCoproduct (fun l : ℕ => factorizationSheaf (pullbackRingSheaf J Φ R)
   (pullbackModuleObj J Φ R M) n l)] in
 include hc in
-/-- The coproduct comparison intertwines the inverse image of the factorization-to-relation
-morphism with the factorization-to-relation morphism of the inverse images, after the
-rank-by-rank comparison on the source. -/
+/-- The image under `Φ` of the morphism from factorizations to relations is the morphism for the
+image of `M`, under the comparison of coproducts. -/
 theorem sigmaComparison_comp_map_sigmaDesc :
     Limits.sigmaComparison Φ (fun l : ℕ => factorizationSheaf R M n l) ≫
         (Φ.map (Limits.Sigma.desc (fun l : ℕ => factorizationToRelation R M n l hc)) ≫
@@ -120,9 +91,7 @@ theorem sigmaDesc_comp_eq :
     Limits.Sigma.ι_comp_desc]
 
 include hc in
-/-- **The inverse image of the factorization-to-relation epimorphism is an epimorphism.**
-Stacks 08FC part (2) for a sheaf of modules is the epimorphy of the left-hand side; this says
-that it passes to the inverse image, which is the categorical content of Stacks 05VD. -/
+/-- The inverse image of the factorization-to-relation epimorphism is an epimorphism. -/
 theorem epi_sigmaDesc_factorizationToRelation_map
     [Limits.PreservesColimit
       (Discrete.functor (fun l : ℕ => factorizationSheaf R M n l)) Φ]

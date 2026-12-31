@@ -2,56 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/DerivedTensorHomDiagonalLeftTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
 public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingCounitFormula
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingOnModels
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorMonoidalClosed
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorSheafHomAdjunctionSlot
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorHomAdjunction
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorHomDiagonalModels
-public import Preliminaries.CohomologyOnSites.InternalHom.UncurryTensorHomInterchange
-public meta import Preliminaries.HomologicalAlgebra.HEqCongr
+public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeAsTranspose
 
 /-!
-# The diagonal of Stacks 0BYS is the adjoint of the associator followed by evaluation
+# The diagonal morphism of the derived tensor product and the adjunction
 
-Let `X` be a ringed site and `P`, `K`, `M` objects of `D(O)`. The diagonal morphism of
-Stacks 0BYS,
-
-`P ⊗^𝐋_O RSheafHom(M, K) ⟶ RSheafHom(M, P ⊗^𝐋_O K)`,
-
-constructed from complex models (`AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal`), is
-the morphism corresponding under the tensor–internal-Hom adjunction of Stacks 08J8 to
-
-`(P ⊗^𝐋 RSheafHom(M, K)) ⊗^𝐋 M ≅ P ⊗^𝐋 (RSheafHom(M, K) ⊗^𝐋 M) ⟶ P ⊗^𝐋 K`,
-
-the associativity constraint of Stacks 0FPT followed by `P ⊗^𝐋 -` of the evaluation morphism;
-that is, it is `CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal` for the derived tensor
-product, the derived internal Hom and the adjunction of Stacks 08J8.
+Let `X` be a ringed site and `P`, `K`, `M` objects of `D(O)`. The morphism
+`P ⊗ᴸ RSheafHom(M, K) ⟶ RSheafHom(M, P ⊗ᴸ K)`, defined by complexes, corresponds under the
+tensor-Hom adjunction to `(P ⊗ᴸ RSheafHom(M, K)) ⊗ᴸ M ≅ P ⊗ᴸ (RSheafHom(M, K) ⊗ᴸ M) ⟶ P ⊗ᴸ K`, the
+associator followed by the evaluation.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_derivedTensorHomDiagonal_of_models`: the
-  transpose of the diagonal under Stacks 08J8 is the associator followed by the evaluation.
-* `AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal`: the two
-  descriptions of the diagonal agree.
-
-## Implementation notes
-
-The identification is checked on models: a K-flat `A` for `P`, a K-flat `B` for `M`, a
-K-injective `I` for `K` and a K-flat resolution `s : F ⟶ SheafHom(B, I)`. Precomposing with the
-class of `s`, the transposes of both sides are computed by the bijection of Stacks 08J8 on
-representatives (`AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_model`), the associator on
-K-flat complexes (`DCAG.SheafOfModules.DerivedTensorProduct.comparison_tensorComplexAssociator`)
-and the characterisation of the diagonal at arbitrary models
-(`AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal_eq_ofModels`), and the comparison comes
-down to the chain-level identity
-`AlgebraicGeometry.RingedSite.uncurryMap_tensorHomInterchange`.
+* `AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal`: this statement.
 
 ## References
 
@@ -63,6 +38,7 @@ down to the chain-level identity
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
+open DCAG.SheafOfModules.Tensor (ringSheaf tensorComplex)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -70,26 +46,25 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The hom-set bijection of the adjunction of Stacks 08J8 is the inverse of the bijection
-`AlgebraicGeometry.RingedSite.derivedCurryHomEquiv` it is built from. -/
+/-- The bijection of the adjunction between `- ⊗ᴸ B` and `RSheafHom(B, -)` is the inverse of
+`derivedCurryHomEquiv`. -/
 theorem derivedTensorSheafHomAdjunction_homEquiv_apply
-    (A B Z : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+    (A B Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))
     (f : ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj A).obj B ⟶ Z) :
     ((derivedTensorSheafHomAdjunction X B).homEquiv A Z) f =
       (derivedCurryHomEquiv X A B Z).symm f := by
-  rw [derivedTensorSheafHomAdjunction, Adjunction.mkOfHomEquiv_homEquiv, Equiv.coe_fn_mk]
+  rw [derivedTensorSheafHomAdjunction]
+  exact DFunLike.congr_fun (congrFun (congrFun (Adjunction.mkOfHomEquiv_homEquiv _) A) Z) f
 
-/-- **Reducing the identification of the diagonal along an isomorphism onto the internal Hom.**
-If the transpose of `δ` agrees with the associator followed by the evaluation after
-precomposing with `P ⊗^𝐋 σ` for an isomorphism `σ : Z ⟶ RSheafHom(M, K)`, it agrees without. -/
+/-- Let `σ : Z ⟶ RSheafHom(M, K)` be an isomorphism. If the transpose of `(P ⊗ᴸ σ) ≫ δ` is the
+associator followed by the transpose of `σ`, then the transpose of `δ` is the associator followed by
+the evaluation. -/
 theorem derivedCurryHomEquiv_eq_of_whiskerLeft
-    {P M K Z : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    {P M K Z : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
     (σ : Z ⟶ ((derivedSheafHomBifunctor X).obj (op M)).obj K) [IsIso σ]
     (δ : ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj P).obj
         (((derivedSheafHomBifunctor X).obj (op M)).obj K) ⟶
@@ -114,12 +89,11 @@ theorem derivedCurryHomEquiv_eq_of_whiskerLeft
   rw [h1, h2, CategoryTheory.Functor.map_comp, ← reassoc_of% h3] at h
   exact (cancel_epi _).1 h
 
-/-- **The evaluation on a K-flat resolution of an internal Hom complex.** For K-flat `F`, `B`,
-a K-injective `I` and `s : F ⟶ SheafHom(B, I)`, the transpose of the class of `s` is the K-flat
-comparison followed by the class of the uncurrying of `s`. -/
+/-- Let `F` and `B` be K-flat, `I` K-injective and `s : F ⟶ SheafHom(B, I)`. The transpose of the
+class of `s` is `F ⊗ᴸ B ≅ Tot(F ⊗ B) ⟶ I`, where the second map is the transpose of `s`. -/
 theorem derivedCurryHomEquiv_Q_map_comp_inv
-    {M K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    {F B I : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {M K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {F B I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective]
     (hF : DCAG.SheafOfModules.IsKFlat X.O F) (hB : DCAG.SheafOfModules.IsKFlat X.O B)
     (eB : DerivedCategory.Q.obj B ≅ M) (eI : DerivedCategory.Q.obj I ≅ K)
@@ -130,13 +104,11 @@ theorem derivedCurryHomEquiv_Q_map_comp_inv
       ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj
           (DerivedCategory.Q.obj F)).map eB.inv ≫
         ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonRight F B hB).hom ≫
-          DerivedCategory.Q.map (uncurryMap X s) ≫ eI.hom := by
-  have hT := DCAG.SheafOfModules.kFlat_tensorComplex X.O hF hB
-  have hm := derivedCurryHomEquiv_model X F B I hF hB hT s (uncurryMap X s)
-    (homologyMap_globalHomologyClass_uncurryMap X s)
-  have hn := derivedCurryHomEquiv_comp_map_of_id X (DerivedCategory.Q.obj F)
-    (DerivedCategory.Q.obj B) M (DerivedCategory.Q.obj I) K eB.inv eI.hom
+          DerivedCategory.Q.map (curryHomEquiv X F B I s) ≫ eI.hom := by
+  have hm := derivedCurryHomEquiv_model X F B I hF hB s
+  have hn := derivedCurryHomEquiv_naturality X (𝟙 (DerivedCategory.Q.obj F)) eB.inv eI.hom
     (DerivedCategory.Q.map s ≫ (derivedSheafHomComparison X B I).inv)
+  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at hn
   have hiso : (derivedSheafHomObjectsModelIso X eB eI ≪≫ derivedSheafHomComparison X B I).inv =
       (derivedSheafHomComparison X B I).inv ≫
         (((derivedSheafHomBifunctor X).map eB.inv.op).app (DerivedCategory.Q.obj I) ≫
@@ -147,12 +119,11 @@ theorem derivedCurryHomEquiv_Q_map_comp_inv
     exact ((derivedSheafHomBifunctor X).map eB.inv.op).naturality eI.hom
   rw [hiso, ← Category.assoc, hn, hm, Category.assoc]
 
-/-- The source comparison of the diagonal at arbitrary models, precomposed with the class of a
-morphism `s : F ⟶ SheafHom(B, I)`, is the K-flat comparison at `(A, F)` followed by
+/-- For `s : F ⟶ SheafHom(B, I)` and `A` K-flat, the morphism `P ⊗ᴸ s` is on complexes
 `Tot(A ⊗ s)`. -/
 theorem whiskerLeft_comp_derivedTensorHomSourceIsoOfModels_hom
-    {P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    {A I B F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I B F : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective]
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (eA : DerivedCategory.Q.obj A ≅ P)
     (eI : DerivedCategory.Q.obj I ≅ K) (eB : DerivedCategory.Q.obj B ≅ M)
@@ -174,12 +145,11 @@ theorem whiskerLeft_comp_derivedTensorHomSourceIsoOfModels_hom
       (DerivedCategory.Q.map s))]
   rw [comparisonLeft_tensorTotal_naturality_right X A s hA]
 
-/-- The inverse of the target comparison of the diagonal at arbitrary models, written as a
-morphism out of the class of `SheafHom(B, J)` followed by maps induced in the two variables of
-the derived internal Hom. -/
+/-- The isomorphism `SheafHom(B, J) ≅ RSheafHom(M, P ⊗ᴸ K)` is `SheafHom(B, J) ≅ RSheafHom(B, J)`
+followed by the morphisms induced in the two variables. -/
 theorem derivedTensorHomTargetIsoOfModels_inv_eq
-    {P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    {A I B J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I B J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [J.IsKInjective]
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (eA : DerivedCategory.Q.obj A ≅ P)
     (eI : DerivedCategory.Q.obj I ≅ K) (eB : DerivedCategory.Q.obj B ≅ M)
@@ -197,8 +167,7 @@ theorem derivedTensorHomTargetIsoOfModels_inv_eq
   rw [reassoc_of% (((derivedSheafHomBifunctor X).map eB.inv.op).naturality
     (inv (DerivedCategory.Q.map q)))]
 
-/-- The diagram chase closing the identification of the diagonal on models, in an arbitrary
-category with a bifunctor, every morphism being a variable. -/
+/-- The composition of the commutative squares, for a bifunctor `T` on a category. -/
 private theorem diagonal_models_chase {D : Type*} [Category D] (T : D ⥤ D ⥤ D)
     {P QA QF QB M K QI QT QTB QFB QAFB QAI QJ QTI : D}
     (eA : QA ≅ P) (b : M ⟶ QB) (e : QI ⟶ K)
@@ -222,7 +191,7 @@ private theorem diagonal_models_chase {D : Type*} [Category D] (T : D ⥤ D ⥤ 
     rw [← reassoc_of% h5, Iso.hom_inv_id, Category.comp_id]
   have hsw : ∀ {Y Y' : D} (g : Y ⟶ Y'),
       (T.map eA.inv).app Y ≫ (T.obj QA).map g = (T.obj P).map g ≫ (T.map eA.inv).app Y' :=
-    fun g => ((T.map eA.inv).naturality g).symm
+    fun g ↦ ((T.map eA.inv).naturality g).symm
   have hinv : (T.map eA.inv).app K ≫ (T.map eA.hom).app K = 𝟙 _ := by
     rw [← NatTrans.comp_app, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
       CategoryTheory.Functor.map_id, NatTrans.id_app]
@@ -233,42 +202,38 @@ private theorem diagonal_models_chase {D : Type*} [Category D] (T : D ⥤ D ⥤ 
   rw [reassoc_of% hbig, reassoc_of% h4, reassoc_of% h5', reassoc_of% hL, reassoc_of% (hsw r'),
     reassoc_of% (hsw ev), reassoc_of% (hsw e), hinv, Category.comp_id]
 
-/-- **The left K-flat comparison is natural in the second complex**, at the uncurrying
-`F ⊗ B ⟶ I` of a morphism `s : F ⟶ SheafHom(B, I)`, with the left comparison at the K-flat
-complex `F ⊗ B` read as the K-flat comparison. -/
-theorem tensorObj_map_Q_map_uncurryMap_comp_comparisonLeft
-    {A I B F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
-    [I.IsKInjective]
+/-- For `s : F ⟶ SheafHom(B, I)` with transpose `s'` the isomorphisms between `⊗ᴸ` and the tensor
+product of complexes carry `A ⊗ᴸ s'` to `Tot(A ⊗ s')`. -/
+theorem tensorObj_map_Q_map_curryHomEquiv_comp_comparisonLeft
+    {A I B F : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hB : DCAG.SheafOfModules.IsKFlat X.O B)
     (hF : DCAG.SheafOfModules.IsKFlat X.O F) (s : F ⟶ (sheafHomComplex X B I).obj) :
     ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj
-        (DerivedCategory.Q.obj A)).map (DerivedCategory.Q.map (uncurryMap X s)) ≫
+        (DerivedCategory.Q.obj A)).map (DerivedCategory.Q.map (curryHomEquiv X F B I s)) ≫
       ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A I hA).hom =
       ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparison A
-          (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj F).obj B) hA
+          (((tensorComplex X.O).obj F).obj B) hA
           (DCAG.SheafOfModules.kFlat_tensorComplex X.O hF hB)).hom ≫
         DerivedCategory.Q.map
-          (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).map (uncurryMap X s)) := by
+          (((tensorComplex X.O).obj A).map (curryHomEquiv X F B I s)) := by
   have h := (DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft_naturality
-    (𝟙 A) (uncurryMap X s) hA hA
+    (𝟙 A) (curryHomEquiv X F B I s) hA hA
   simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
   rw [h, (DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft_eq_comparison
     A _ hA (DCAG.SheafOfModules.kFlat_tensorComplex X.O hF hB)]
   rfl
 
-/-- **The associator on K-flat complexes, through the one-sided comparisons**: the left
-comparison at `(A, F)` followed by the right comparison at `(A ⊗ F, B)` and the associator of
-total tensor complexes is the associator of `⊗^L` followed by the comparisons at `(F, B)` and
-`(A, F ⊗ B)`. -/
+/-- For K-flat complexes the isomorphisms between `⊗ᴸ` and the tensor product of complexes carry the
+associator of `⊗ᴸ` to that of complexes. -/
 theorem comparisonLeft_comparisonRight_tensorComplexAssociator
-    {A F B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {A F B : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hF : DCAG.SheafOfModules.IsKFlat X.O F)
     (hB : DCAG.SheafOfModules.IsKFlat X.O B) :
     ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map
         ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A F hA).hom).app
           (DerivedCategory.Q.obj B) ≫
       ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonRight
-          (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).obj F) B hB).hom ≫
+          (((tensorComplex X.O).obj A).obj F) B hB).hom ≫
         DerivedCategory.Q.map
           (DCAG.SheafOfModules.DerivedTensorProduct.tensorComplexAssociator A F B).hom =
       ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).associatorGeneral
@@ -276,7 +241,7 @@ theorem comparisonLeft_comparisonRight_tensorComplexAssociator
         ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj (DerivedCategory.Q.obj A)).map
           ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonRight F B hB).hom ≫
           ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparison A
-            (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj F).obj B) hA
+            (((tensorComplex X.O).obj F).obj B) hA
             (DCAG.SheafOfModules.kFlat_tensorComplex X.O hF hB)).hom := by
   have hT := DCAG.SheafOfModules.kFlat_tensorComplex X.O hA hF
   have hFB := DCAG.SheafOfModules.kFlat_tensorComplex X.O hF hB
@@ -291,37 +256,84 @@ theorem comparisonLeft_comparisonRight_tensorComplexAssociator
     hA hF hB
   rw [f3a, f3b, f4, f3c]
 
-/-- The associator of total tensor complexes followed by `A ⊗ s♭` and a quasi-isomorphism
-`q`, read in `D(O)` after `Q(q)⁻¹`. -/
-theorem Q_map_tensorComplexAssociator_comp_uncurryMap
-    {A I B F J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+/-- The associator followed by `Tot(A ⊗ s')` and by a quasi-isomorphism `q`, after composition with
+the inverse of `q` in `D(O)`. -/
+theorem Q_map_tensorComplexAssociator_comp_curryHomEquiv
+    {A I B F J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (s : F ⟶ (sheafHomComplex X B I).obj) (q : tensorTotal X A I ⟶ J)
     [IsIso (DerivedCategory.Q.map q)] :
     DerivedCategory.Q.map
       ((DCAG.SheafOfModules.DerivedTensorProduct.tensorComplexAssociator A F B).hom ≫
-        ((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).map (uncurryMap X s) ≫
+        ((tensorComplex X.O).obj A).map (curryHomEquiv X F B I s) ≫
         (tensorTotalIsoTensorComplex X A I).inv ≫ q) ≫ inv (DerivedCategory.Q.map q) ≫
       DerivedCategory.Q.map (tensorTotalIsoTensorComplex X A I).hom =
     DerivedCategory.Q.map
         (DCAG.SheafOfModules.DerivedTensorProduct.tensorComplexAssociator A F B).hom ≫
       DerivedCategory.Q.map
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).map (uncurryMap X s)) := by
+        (((tensorComplex X.O).obj A).map (curryHomEquiv X F B I s)) := by
   have e1 := (DerivedCategory.Q.map_comp
-      (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).map (uncurryMap X s))
+      (((tensorComplex X.O).obj A).map (curryHomEquiv X F B I s))
       ((tensorTotalIsoTensorComplex X A I).inv ≫ q)).trans
-    (congrArg (fun z => DerivedCategory.Q.map
-        (((DCAG.SheafOfModules.Tensor.tensorComplex X.O).obj A).map (uncurryMap X s)) ≫ z)
+    (congrArg (fun z ↦ DerivedCategory.Q.map
+        (((tensorComplex X.O).obj A).map (curryHomEquiv X F B I s)) ≫ z)
       (DerivedCategory.Q.map_comp (tensorTotalIsoTensorComplex X A I).inv q))
   rw [CategoryTheory.Functor.map_comp, e1]
   simp only [Category.assoc, IsIso.hom_inv_id_assoc, Iso.inv_hom_id_map, Category.comp_id]
 
-/-- **The identification of the diagonal after precomposing with a K-flat resolution of the
-internal Hom.** On models `A` (K-flat) for `P`, `B` (K-flat) for `M`, `I` (K-injective) for
-`K`, and `s : F ⟶ SheafHom(B, I)` with `F` K-flat, the transpose of `(P ⊗^𝐋 Q(s)) ≫ δ` is the
-associator followed by `P ⊗^𝐋 -` of the transpose of `Q(s)`. -/
+/-- The inverse of the isomorphism `Q (A ⊗ I) ≅ P ⊗ᴸ K` in terms of the comparison isomorphism. -/
+private theorem derivedTensorObjectsIsoOfModels_inv_eq
+    {P K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (hA : DCAG.SheafOfModules.IsKFlat X.O A)
+    (eA : DerivedCategory.Q.obj A ≅ P) (eI : DerivedCategory.Q.obj I ≅ K) :
+    (derivedTensorObjectsIsoOfModels X hA eA eI).inv =
+    DerivedCategory.Q.map (tensorTotalIsoTensorComplex X A I).hom ≫
+      ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A I hA).inv ≫
+        ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj
+          (DerivedCategory.Q.obj A)).map eI.hom ≫
+          ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.hom).app K := by
+  dsimp only [derivedTensorObjectsIsoOfModels, Iso.trans_inv, CategoryTheory.Functor.mapIso_inv,
+    Iso.app_inv, Iso.symm_inv, CategoryTheory.Functor.mapIso_hom]
+  simp only [Category.assoc]
+
+/-- The composite of `P ⊗ᴸ σ` with the diagonal morphism on representatives, as a morphism of
+complexes between comparison isomorphisms. -/
+private theorem comp_derivedTensorHomTargetIsoOfModels_inv_eq
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I B F J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    [J.IsKInjective] (hA : DCAG.SheafOfModules.IsKFlat X.O A)
+    (eA : DerivedCategory.Q.obj A ≅ P) (eI : DerivedCategory.Q.obj I ≅ K)
+    (eB : DerivedCategory.Q.obj B ≅ M) (s : F ⟶ (sheafHomComplex X B I).obj)
+    (q : tensorTotal X A I ⟶ J) [IsIso (DerivedCategory.Q.map q)] :
+    (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.inv).app
+        (DerivedCategory.Q.obj F) ≫
+      ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A F hA).hom ≫
+        DerivedCategory.Q.map (tensorTotalIsoTensorComplex X A F).inv ≫
+          DerivedCategory.Q.map (tensorTotalMap X (𝟙 A) s)) ≫
+      DerivedCategory.Q.map (derivedTensorHomMapOfModels X (N := B) q) ≫
+        (derivedSheafHomComparison X B J).inv ≫
+          (((derivedSheafHomBifunctor X).map eB.inv.op).app (DerivedCategory.Q.obj J) ≫
+            ((derivedSheafHomBifunctor X).obj (op M)).map
+              (inv (DerivedCategory.Q.map q) ≫
+                (derivedTensorObjectsIsoOfModels X hA eA eI).inv)) =
+    (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.inv).app
+        (DerivedCategory.Q.obj F) ≫
+      ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A F hA).hom) ≫
+      (DerivedCategory.Q.map ((tensorTotalIsoTensorComplex X A F).inv ≫
+          tensorTotalMap X (𝟙 A) s ≫ tensorHomInterchange X A I B ≫ homMap X (𝟙 B) q) ≫
+        (derivedSheafHomComparison X B J).inv) ≫
+          (((derivedSheafHomBifunctor X).map eB.inv.op).app (DerivedCategory.Q.obj J) ≫
+            ((derivedSheafHomBifunctor X).obj (op M)).map
+              (inv (DerivedCategory.Q.map q) ≫
+                (derivedTensorObjectsIsoOfModels X hA eA eI).inv)) := by
+  simp only [derivedTensorHomMapOfModels, CategoryTheory.Functor.map_comp, Category.assoc]
+
+/-- Let `A`, `B`, `F` be K-flat complexes for `P`, `M` and `Z`, let `I` be K-injective for `K` and
+let `s : F ⟶ SheafHom(B, I)`, with class `σ`. The transpose of `P ⊗ᴸ σ` followed by the diagonal
+morphism is the associator followed by `P ⊗ᴸ -` of the transpose of `σ`. -/
 theorem derivedCurryHomEquiv_whiskerLeft_derivedTensorHomDiagonal_of_models
-    {P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    {A I B F J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I B F J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective] [J.IsKInjective]
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hB : DCAG.SheafOfModules.IsKFlat X.O B)
     (hF : DCAG.SheafOfModules.IsKFlat X.O F)
@@ -348,62 +360,28 @@ theorem derivedCurryHomEquiv_whiskerLeft_derivedTensorHomDiagonal_of_models
     simp only [Category.assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id]
   rw [hδ', ← Category.assoc, whiskerLeft_comp_derivedTensorHomSourceIsoOfModels_hom,
     derivedTensorHomTargetIsoOfModels_inv_eq, derivedCurryHomEquiv_Q_map_comp_inv X hF hB eB eI s]
-  have harg : (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.inv).app
-          (DerivedCategory.Q.obj F) ≫
-        ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A F hA).hom ≫
-          DerivedCategory.Q.map (tensorTotalIsoTensorComplex X A F).inv ≫
-            DerivedCategory.Q.map (tensorTotalMap X (𝟙 A) s)) ≫
-        DerivedCategory.Q.map (derivedTensorHomMapOfModels X (N := B) q) ≫
-          (derivedSheafHomComparison X B J).inv ≫
-            (((derivedSheafHomBifunctor X).map eB.inv.op).app (DerivedCategory.Q.obj J) ≫
-              ((derivedSheafHomBifunctor X).obj (op M)).map
-                (inv (DerivedCategory.Q.map q) ≫
-                  (derivedTensorObjectsIsoOfModels X hA eA eI).inv)) =
-      (((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.inv).app
-          (DerivedCategory.Q.obj F) ≫
-        ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A F hA).hom) ≫
-        (DerivedCategory.Q.map ((tensorTotalIsoTensorComplex X A F).inv ≫
-            tensorTotalMap X (𝟙 A) s ≫ tensorHomInterchange X A I B ≫ homMap X (𝟙 B) q) ≫
-          (derivedSheafHomComparison X B J).inv) ≫
-            (((derivedSheafHomBifunctor X).map eB.inv.op).app (DerivedCategory.Q.obj J) ≫
-              ((derivedSheafHomBifunctor X).obj (op M)).map
-                (inv (DerivedCategory.Q.map q) ≫
-                  (derivedTensorObjectsIsoOfModels X hA eA eI).inv)) := by
-    simp only [derivedTensorHomMapOfModels, CategoryTheory.Functor.map_comp, Category.assoc]
-  rw [harg, derivedCurryHomEquiv_naturality]
+  rw [comp_derivedTensorHomTargetIsoOfModels_inv_eq X hA eA eI eB s q,
+    derivedCurryHomEquiv_naturality]
   have hT := DCAG.SheafOfModules.kFlat_tensorComplex X.O hA hF
-  have hTB := DCAG.SheafOfModules.kFlat_tensorComplex X.O hT hB
-  rw [derivedCurryHomEquiv_model X _ B J hT hB hTB _ _
-    (homologyMap_globalHomologyClass_uncurryMap X _), uncurryMap_tensorHomInterchange]
-  have f5 := tensorObj_map_Q_map_uncurryMap_comp_comparisonLeft X hA hB hF s
-  have hobj : (derivedTensorObjectsIsoOfModels X hA eA eI).inv =
-      DerivedCategory.Q.map (tensorTotalIsoTensorComplex X A I).hom ≫
-        ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).comparisonLeft A I hA).inv ≫
-          ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj
-            (DerivedCategory.Q.obj A)).map eI.hom ≫
-            ((DCAG.SheafOfModules.derivedTensorProductFunctor X).map eA.hom).app K := by
-    dsimp only [derivedTensorObjectsIsoOfModels, Iso.trans_inv, CategoryTheory.Functor.mapIso_inv,
-      Iso.app_inv, Iso.symm_inv, CategoryTheory.Functor.mapIso_hom]
-    simp only [Category.assoc]
+  rw [derivedCurryHomEquiv_model X _ B J hT hB, curryHomEquiv_tensorHomInterchange]
+  have f5 := tensorObj_map_Q_map_curryHomEquiv_comp_comparisonLeft X hA hB hF s
   have h4 := comparisonLeft_comparisonRight_tensorComplexAssociator X hA hF hB
-  have hbig := Q_map_tensorComplexAssociator_comp_uncurryMap X s q
-  rw [hobj]
+  have hbig := Q_map_tensorComplexAssociator_comp_curryHomEquiv X (B := B) s q
+  rw [derivedTensorObjectsIsoOfModels_inv_eq X hA eA eI]
   exact diagonal_models_chase _ eA eB.inv eI.hom _ _ _ _ _ _ _
-    (DerivedCategory.Q.map (uncurryMap X s))
+    (DerivedCategory.Q.map (curryHomEquiv X F B I s))
     _ _ _ _ _ _ hbig h4 f5
     ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).associatorGeneral_naturality_right
       _ _ _)
     ((DCAG.SheafOfModules.canonicalDerivedTensorProduct X).associatorGeneral_naturality_left
       _ _ _)
 
-
-/-- **The transpose of the diagonal of Stacks 0BYS on models**: for models `A` (K-flat) of `P`,
-`B` (K-flat) of `M`, `I` (K-injective) of `K` and a quasi-isomorphism `s : F ⟶ SheafHom(B, I)`
-from a K-flat `F`, the transpose of the diagonal is the associator followed by `P ⊗^𝐋 -` of the
-evaluation morphism. -/
+/-- The transpose of the diagonal morphism is the associator followed by the evaluation, for
+representatives `A`, `B`, `I` of `P`, `M`, `K` as above and a K-flat resolution of
+`SheafHom(B, I)`. -/
 theorem derivedCurryHomEquiv_derivedTensorHomDiagonal_of_models
-    {P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
-    {A I B F J : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
+    {A I B F J : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     [I.IsKInjective] [J.IsKInjective]
     (hA : DCAG.SheafOfModules.IsKFlat X.O A) (hB : DCAG.SheafOfModules.IsKFlat X.O B)
     (hF : DCAG.SheafOfModules.IsKFlat X.O F)
@@ -427,17 +405,14 @@ theorem derivedCurryHomEquiv_derivedTensorHomDiagonal_of_models
     intro σ _ hσ
     have h := derivedCurryHomEquiv_whiskerLeft_derivedTensorHomDiagonal_of_models X hA hB hF eA eI
       eB s q hq σ hσ
-    exact eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq
-      (derivedCurryHomEquiv_eq_of_whiskerLeft X σ (derivedTensorHomDiagonal X P K M)
-        (eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq h) (by heq_congr))))))
-      (by heq_congr)))
-  exact key _ rfl
+    exact derivedCurryHomEquiv_eq_of_whiskerLeft X σ (derivedTensorHomDiagonal X P K M) h
+  exact key (DerivedCategory.Q.map s ≫
+    (derivedSheafHomObjectsModelIso X eB eI ≪≫ derivedSheafHomComparison X B I).inv) rfl
 
-
-/-- A morphism `P ⊗^𝐋 RSheafHom(M, K) ⟶ RSheafHom(M, P ⊗^𝐋 K)` whose transpose under Stacks 08J8
-is the associator followed by the evaluation morphism is the adjunction-theoretic diagonal. -/
+/-- A morphism whose transpose is the associator followed by the evaluation is the diagonal morphism
+of the adjunction. -/
 theorem eq_leftTensorHomDiagonal_of_derivedCurryHomEquiv
-    {P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
+    {P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))}
     (δ : ((DCAG.SheafOfModules.derivedTensorProductFunctor X).obj P).obj
         (((derivedSheafHomBifunctor X).obj (op M)).obj K) ⟶
       ((derivedSheafHomBifunctor X).obj (op M)).obj
@@ -453,15 +428,12 @@ theorem eq_leftTensorHomDiagonal_of_derivedCurryHomEquiv
         (DCAG.SheafOfModules.canonicalDerivedTensorProduct X).associatorGeneral P M K := by
   rw [← (derivedCurryHomEquiv X _ M _).symm_apply_apply δ, h,
     CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal,
-    derivedTensorSheafHomAdjunction_homEquiv_apply, derivedTensorSheafHomAdjunction_counit_app_eq]
+    derivedTensorSheafHomAdjunction_homEquiv_apply, derivedTensorSheafHomAdjunction_counit_app]
 
-/-- **The diagonal of Stacks 0BYS is the adjunction-theoretic tensor–Hom diagonal.** For objects
-`P`, `K`, `M` of `D(O)` the diagonal morphism
-`P ⊗^𝐋_O RSheafHom(M, K) ⟶ RSheafHom(M, P ⊗^𝐋_O K)` built from complex models is the morphism
-corresponding under the adjunction of Stacks 08J8 to the associator of Stacks 0FPT followed by
-`P ⊗^𝐋 -` of the evaluation morphism. -/
+/-- The morphism `P ⊗ᴸ RSheafHom(M, K) ⟶ RSheafHom(M, P ⊗ᴸ K)` defined by complexes is the one which
+corresponds to the associator followed by the evaluation. -/
 theorem derivedTensorHomDiagonal_eq_leftTensorHomDiagonal
-    (P K M : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (P K M : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     derivedTensorHomDiagonal X P K M =
       CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal
         (DCAG.SheafOfModules.derivedTensorProductFunctor X) (derivedSheafHomBifunctor X)
@@ -478,10 +450,7 @@ theorem derivedTensorHomDiagonal_eq_leftTensorHomDiagonal
     (isKFlat_kFlatModel X P) (isKFlat_kFlatModel X M) hF (kFlatModelIso X P)
     (kInjectiveModelIso X K) (kFlatModelIso X M) s
     ((kInjectiveAugmentation X).app (tensorTotal X (kFlatModel X P) (kInjectiveModel X K))) hq
-  exact eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq
-    (eq_leftTensorHomDiagonal_of_derivedCurryHomEquiv X (derivedTensorHomDiagonal X P K M)
-      (eq_of_heq (HEq.trans (by heq_congr) (HEq.trans (heq_of_eq h') (by heq_congr))))))
-    (by heq_congr)))
+  exact eq_leftTensorHomDiagonal_of_derivedCurryHomEquiv X _ h'
 
 end AlgebraicGeometry.RingedSite
 

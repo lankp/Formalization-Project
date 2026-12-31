@@ -2,34 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/DerivedAdjunctionCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.BifunctorShift
 public import Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
 public import Preliminaries.DerivedCategories.HomotopyCategory.AdjunctionCommShift
 
 /-!
 # The derived adjunction of a morphism of ringed topoi commutes with the shift
 
-Let `f` be a morphism of ringed topoi. The adjunction `Lf^* ⊣ Rf_*` of Stacks 07A6
-(`DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction`) is compatible with the shifts
-of the two derived categories, for the shifts `Lf^*` and `Rf_*` carry as total derived functors.
-On a K-flat complex `M` with flat terms the unit at `M` is the degreewise unit followed by the
-comparison maps of `Rf_*` and of `Lf^*`, the latter invertible there; each of these commutes
-with the shift, the K-flat complexes with flat terms are stable under translation, and every
-object of the derived category is the image of one.
+Let `f` be a morphism of ringed topoi. The adjunction `Lf^* ⊣ Rf_*` is compatible with the shifts of
+the two derived categories.
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.kFlat_shift`: a translate of a K-flat complex is K-flat.
+* `CochainComplex.KFlatBifunctor.kFlat_shift`: a shift of a K-flat complex is K-flat.
 * `DCAG.Cohomology.DerivedPullbackPushforwardAdjunction.isKFlat_isStableUnderShift`: the
-  K-flat complexes with flat terms are stable under translation.
-* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_unit_commShift` and
-  `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_commShift`: the unit of
-  `Lf^* ⊣ Rf_*` commutes with the shift, so the adjunction is compatible with the shifts.
+  K-flat complexes with flat terms are stable under shifts.
+* `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedAdjunction_commShift`: the adjunction is
+  compatible with the shifts.
+
+## Implementation notes
+
+The unit of `Lf^* ⊣ Rf_*` is compared with a composite of transformations compatible with the shifts
+on the K-flat complexes with flat terms. This suffices, since every object of the derived category
+is the image of one.
+
+## References
+
+* [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
 -/
 
 @[expose] public section
@@ -50,8 +52,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
       K₁.HasMapBifunctor K₂ F (ComplexShape.up ℤ)]
 
 omit [HasZeroObject B] [HasBinaryBiproducts B] in
-/-- A translate of a complex which is K-flat for `F` is K-flat for `F`: the total complex of
-`F(G, K[n])` is the translate of that of `F(G, K)`. -/
+/-- A shift of a complex that is K-flat for `F` is K-flat for `F`. -/
 theorem kFlat_shift {K : CochainComplex B ℤ} (hK : KFlat F K) (n : ℤ) : KFlat F (K⟦n⟧) := by
   intro G hG
   have h := hK G hG
@@ -64,6 +65,40 @@ theorem kFlat_shift {K : CochainComplex B ℤ} (hK : KFlat F K) (n : ℤ) : KFla
 
 end CochainComplex.KFlatBifunctor
 
+namespace CategoryTheory
+
+/-- Let `ε : 𝟭 ⟶ L ⋙ R` be a transformation that is induced by `η : 𝟭 ⟶ G ⋙ F` through comparisons
+`α : Q ⋙ L ⟶ G ⋙ Q'` and `β : F ⋙ Q ⟶ Q' ⋙ R`. If `η`, `α` and `β` commute with the shift, every
+object is of the form `Q(M)`, and `α` is an isomorphism at these `M`, then `ε` commutes with the
+shift. -/
+private theorem NatTrans.commShift_of_fac {E C C' D D' : Type*} [Category* E] [Category* C]
+    [Category* C'] [Category* D] [Category* D'] [HasShift E ℤ] [HasShift C ℤ] [HasShift C' ℤ]
+    [HasShift D ℤ] [HasShift D' ℤ] (ι : E ⥤ C) {Q : C ⥤ D} {Q' : C' ⥤ D'} {G : C ⥤ C'} {F : C' ⥤ C}
+    {L : D ⥤ D'} {R : D' ⥤ D} [ι.CommShift ℤ] [Q.CommShift ℤ] [Q'.CommShift ℤ] [G.CommShift ℤ]
+    [F.CommShift ℤ] [L.CommShift ℤ] [R.CommShift ℤ] [(ι ⋙ Q).EssSurj]
+    (η : 𝟭 C ⟶ G ⋙ F) (α : Q ⋙ L ⟶ G ⋙ Q') (β : F ⋙ Q ⟶ Q' ⋙ R) (ε : 𝟭 D ⟶ L ⋙ R)
+    [NatTrans.CommShift η ℤ] [NatTrans.CommShift α ℤ] [NatTrans.CommShift β ℤ]
+    (hα : ∀ M, IsIso (α.app (ι.obj M)))
+    (h : ∀ M, ε.app (Q.obj M) ≫ R.map (α.app M) = Q.map (η.app M) ≫ β.app (G.obj M)) :
+    NatTrans.CommShift ε ℤ := by
+  let c := Functor.whiskerLeft ι (Functor.whiskerRight α R)
+  have : ∀ M, IsIso (c.app M) := fun M ↦ inferInstanceAs (IsIso (R.map (α.app (ι.obj M))))
+  have : IsIso c := NatIso.isIso_of_isIso_app _
+  have : NatTrans.CommShift (inv c) ℤ := NatTrans.CommShift.of_isIso c ℤ
+  refine NatTrans.commShift_of_whiskerLeft (ι ⋙ Q) _ (NatTrans.commShift_of_eq (θ :=
+    (ι ⋙ Q).rightUnitor.hom ≫ Functor.whiskerLeft ι Q.leftUnitor.inv ≫
+      Functor.whiskerLeft ι (Functor.whiskerRight η Q) ≫
+      Functor.whiskerLeft ι (Functor.associator G F Q).hom ≫
+      Functor.whiskerLeft ι (Functor.whiskerLeft G β) ≫
+      Functor.whiskerLeft ι (Functor.associator G Q' R).inv ≫ inv c ≫
+      Functor.whiskerLeft ι (Functor.associator Q L R).hom ≫
+      (Functor.associator ι Q (L ⋙ R)).inv) ?_)
+  ext M
+  have := h (ι.obj M)
+  simp [c, ← reassoc_of% this]
+
+end CategoryTheory
+
 universe v u w v' u' w'
 
 namespace DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
@@ -73,16 +108,13 @@ variable {Y : RingedTopos.{v', u', w'}}
   [HasSheafify Y.J AddCommGrpCat.{w'}]
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
 
-/-- The K-flat complexes with flat terms are stable under translation. -/
+/-- The K-flat complexes with flat terms are stable under shifts. -/
 instance isKFlat_isStableUnderShift : (IsKFlat (Y := Y)).IsStableUnderShift ℤ where
-  isStableUnderShiftBy n := ⟨fun M hM => by
-    have e : (M⟦n⟧).as = M.as⟦n⟧ := by
-      cases M
-      with_unfolding_all rfl
-    change IsKFlat (M⟦n⟧)
-    unfold IsKFlat
-    rw [e]
-    exact ⟨CochainComplex.KFlatBifunctor.kFlat_shift _ hM.1 n, fun i => hM.2 (i + n)⟩⟩
+  isStableUnderShiftBy n := ⟨fun M hM ↦ by
+    obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective M
+    have h : IsKFlat (Y := Y) ((HomotopyCategory.quotient _ (.up ℤ)).obj (K⟦n⟧)) :=
+      ⟨CochainComplex.KFlatBifunctor.kFlat_shift _ hM.1 n, fun i ↦ hM.2 (i + n)⟩
+    exact (congrArg (IsKFlat (Y := Y)) (Quotient.functor_obj_shift _ ℤ K n)).mpr h⟩
 
 end DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
 
@@ -115,84 +147,18 @@ instance essSurj_isKFlat_ι_comp_Qh :
     exact ⟨⟨K, hK⟩, ⟨Localization.isoOfHom DerivedCategory.Qh
       (HomotopyCategory.quasiIso _ _) s hs ≪≫ e⟩⟩
 
-omit [IsGrothendieckAbelian.{w}
-  (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))] in
-/-- The comparison map `Lf^* ∘ Q ⟶ Q ∘ f^*` is invertible on a K-flat complex with flat terms. -/
-private theorem isIso_derivedPullbackComparison_app_of_isKFlat (f : RingedToposHom X Y)
-    {M : HomotopyCategory
-      (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))
-      (ComplexShape.up ℤ)} (hM : IsKFlat M) :
-    IsIso ((derivedPullbackComparison f).app M) :=
-  isIso_derivedPullbackComparison_app f IsKFlat (fun N => hasResolutions_isKFlat (Y := Y) N)
-    (pullbackInvertsQuasiIso_isKFlat f) M hM
-
-/-- Where the comparison map is invertible, the unit of `Lf^* ⊣ Rf_*` is the degreewise unit
-followed by the comparison maps of `Rf_*` and of `Lf^*`. -/
-private theorem derivedAdjunction_unit_app_eq (f : RingedToposHom X Y)
-    (M : HomotopyCategory
-      (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))
-      (ComplexShape.up ℤ)) [IsIso ((derivedPullbackComparison f).app M)] :
-    (derivedAdjunction f).unit.app (DerivedCategory.Qh.obj M) =
-      DerivedCategory.Qh.map ((pullbackAdjPushforwardMapHomotopy f).unit.app M) ≫
-        ((pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-          (sourceQuasiIso X)).app ((pullbackMapHomotopy f).obj M) ≫
-        inv ((derivedPushforward (X := X) (Y := Y) f).map
-          ((derivedPullbackComparison f).app M)) := by
-  rw [← Category.assoc, IsIso.eq_comp_inv]
-  exact derivedPullbackPushforwardAdjunction_unit_fac f (kFlatLeftDerivedPullback f) M
-
-/-- **The unit of `Lf^* ⊣ Rf_*` commutes with the shift.** -/
+/-- The unit of `Lf^* ⊣ Rf_*` commutes with the shift. -/
 instance derivedAdjunction_unit_commShift (f : RingedToposHom X Y) :
-    NatTrans.CommShift (derivedAdjunction f).unit ℤ := by
-  let P := IsKFlat (Y := Y)
-  let Qh := (DerivedCategory.Qh : HomotopyCategory
-    (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))
-    (ComplexShape.up ℤ) ⥤ _)
-  let QhX := (DerivedCategory.Qh : HomotopyCategory
-    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J) X.O))
-    (ComplexShape.up ℤ) ⥤ _)
-  let pb := pullbackMapHomotopy f
-  let pf := pushforwardMapHomotopy f
-  let Lf := derivedPullback f
-  let Rf := derivedPushforward (X := X) (Y := Y) f
-  let α := derivedPullbackComparison f
-  let β := (pushforwardOnHomotopy (X := X) (Y := Y) f).totalRightDerivedUnit DerivedCategory.Qh
-    (sourceQuasiIso X)
-  let C := Functor.whiskerLeft P.ι (Functor.whiskerRight α Rf)
-  have hα : ∀ M : P.FullSubcategory, IsIso (α.app M.obj) := fun M =>
-    isIso_derivedPullbackComparison_app_of_isKFlat f M.property
-  have : IsIso C := by
-    have : ∀ M, IsIso (C.app M) := fun M => by
-      have := hα M
-      exact inferInstanceAs (IsIso (Rf.map (α.app M.obj)))
-    exact NatIso.isIso_of_isIso_app _
-  have : NatTrans.CommShift (inv C) ℤ := NatTrans.CommShift.of_isIso C ℤ
+    NatTrans.CommShift (derivedAdjunction f).unit ℤ :=
   have : NatTrans.CommShift (pullbackAdjPushforwardMapHomotopy f).unit ℤ :=
-    Adjunction.commShift_mapHomotopyCategory_unit (pullbackAdjPushforwardModules f)
-  refine NatTrans.commShift_of_whiskerLeft (P.ι ⋙ Qh) _ ?_
-  refine NatTrans.commShift_of_eq (θ :=
-    (P.ι ⋙ Qh).rightUnitor.hom ≫ Functor.whiskerLeft P.ι Qh.leftUnitor.inv ≫
-      Functor.whiskerLeft P.ι (Functor.whiskerRight (pullbackAdjPushforwardMapHomotopy f).unit Qh) ≫
-      Functor.whiskerLeft P.ι (Functor.associator pb pf Qh).hom ≫
-      Functor.whiskerLeft P.ι (Functor.whiskerLeft pb β) ≫
-      Functor.whiskerLeft P.ι (Functor.associator pb QhX Rf).inv ≫
-      inv C ≫
-      Functor.whiskerLeft P.ι (Functor.associator Qh Lf Rf).hom ≫
-      (Functor.associator P.ι Qh (Lf ⋙ Rf)).inv) ?_
-  ext M
-  have := hα M
-  simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Functor.rightUnitor_hom_app,
-    Functor.leftUnitor_inv_app, NatIso.isIso_inv_app]
-  refine (derivedAdjunction_unit_app_eq f M.obj).trans ?_
-  let DY := DerivedCategory
-    (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J) Y.O))
-  exact ((Category.id_comp (obj := DY) _).trans ((Category.id_comp (obj := DY) _).trans
-    (congrArg (_ ≫ ·) ((Category.id_comp (obj := DY) _).trans (congrArg (_ ≫ ·)
-      ((Category.id_comp (obj := DY) _).trans (Category.comp_id (obj := DY) _))))))).symm
+    Adjunction.commShift_mapHomotopyCategoryAdjunction_unit (pullbackAdjPushforwardModules f)
+  NatTrans.commShift_of_fac (IsKFlat (Y := Y)).ι (pullbackAdjPushforwardMapHomotopy f).unit
+    (derivedPullbackComparison f) (derivedPushforwardUnit f) _
+    (fun M ↦ isIso_derivedPullbackComparison_app f IsKFlat (hasResolutions_isKFlat (Y := Y))
+      (pullbackInvertsQuasiIso_isKFlat f) _ M.property)
+    (derivedPullbackPushforwardAdjunction_unit_fac f (kFlatLeftDerivedPullback f))
 
-/-- **The adjunction `Lf^* ⊣ Rf_*` of Stacks 07A6 is compatible with the shifts** of the two
-derived categories, for the shifts `Lf^*` and `Rf_*` carry as total derived functors. -/
+/-- The adjunction `Lf^* ⊣ Rf_*` is compatible with the shifts of the derived categories. -/
 instance derivedAdjunction_commShift (f : RingedToposHom X Y) :
     (derivedAdjunction f).CommShift ℤ :=
   Adjunction.CommShift.mk' _ _ inferInstance

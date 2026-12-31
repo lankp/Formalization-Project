@@ -2,57 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/RankSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Preliminaries.CommutativeAlgebra.FiniteLocallyFree.Module
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
 public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
 public import SchemeTheory.Divisors.Meromorphic.AffineSections
+public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
 
 /-!
 # Sections of a finite locally free sheaf on an affine open
 
-The sections of a quasi-coherent, finite locally free sheaf of modules over an affine open `U`
-form a finite projective module over `Γ(X, U)`, and if the sheaf has constant rank `d` then that
-module has rank `d` at every prime of `Γ(X, U)`.
+The sections of a quasi-coherent finite locally free sheaf of modules over an affine open `U` form a
+finite projective module over `Γ(X, U)`. If the sheaf has rank `d`, this module has rank `d` at
+every prime.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_of_sheaf`: a sheaf of modules
-  finite locally free of rank `d` in the sense of Stacks Tag 01C6 (3) is pointwise finite
-  locally free of rank `d`.
-* `AlgebraicGeometry.moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree`: the global
-  sections of a quasi-coherent, pointwise finite locally free sheaf on `Spec R` are finite and
-  projective.
 * `AlgebraicGeometry.SheafOfModules.module_finite_and_projective_sections`: the sections over an
-  affine open of a quasi-coherent finite locally free sheaf are finite and projective.
-* `AlgebraicGeometry.SheafOfModules.rankAtStalk_sections`: those sections have rank `d`
-  everywhere when the sheaf has constant rank `d`.
-
-## Implementation notes
-
-The two transport lemmas for the constant-rank condition,
-`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso` and
-`AlgebraicGeometry.Scheme.Modules.IsFiniteLocallyFreeOfRank.restrict`, are used below and
-proved in `Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf`, which states the rank
-as an implicit argument. `Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank` and
-`Module.finite_and_projective_of_isFiniteLocallyFree`, the two module-level inputs, come from
-`Preliminaries.CommutativeAlgebra.Norm.Projective`.
-
-The bridge from the local-generators form of Stacks Tag 01C6 (3) to the pointwise form is the
-constant-rank analogue of the `mpr` direction of
-`AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFree_iff`, and uses the same flag-free
-identification of a free sheaf under `AlgebraicGeometry.Scheme.Modules.overEquiv`: the
-preservation of discrete colimits is supplied by
-`CategoryTheory.Limits.preservesColimitsOfShape_of_discrete` and the unit comparison is
-`Iso.refl`.
-
-The passage from the sheaf to a module is through `AlgebraicGeometry.IsAffineOpen.fromSpec`, so
-the ring of scalars is literally `Γ(X, U)` and no transport along a ring isomorphism is needed;
-the sections themselves are identified by `AlgebraicGeometry.affineSectionsLinearEquiv`.
+  affine open are finite and projective.
+* `AlgebraicGeometry.SheafOfModules.rankAtStalk_sections`: their rank.
 
 ## References
 
@@ -68,31 +44,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
-
-/-- A sheaf of modules on a scheme that is finite locally free of rank `d` in the
-local-generators sense of Stacks Tag 01C6 (3) is pointwise finite locally free of rank `d`. -/
-theorem isFiniteLocallyFreeOfRank_of_sheaf {X : Scheme.{u}} (M : X.Modules) (d : ℕ)
-    [h : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M d] :
-    IsFiniteLocallyFreeOfRank M d := by
-  obtain ⟨q, hfree, hrank⟩ := h.exists_isFiniteLocallyFreeOfRankData
-  intro x
-  obtain ⟨i, hi⟩ := ((_root_.Opens.coversTop_iff X q.X).mp q.coversTop).exists_mem x
-  let U : X.Opens := q.X i
-  let I := (q.generators i).I
-  refine ⟨U, hi, ⟨?_⟩⟩
-  have hdisc : PreservesColimitsOfShape (Discrete I) (overEquiv (X := X) U).functor :=
-    preservesColimitsOfShape_of_discrete _
-  have hunit : SheafOfModules.unit (U.toScheme).ringCatSheaf ≅
-      (overEquiv (X := X) U).functor.obj
-        (SheafOfModules.unit (X.ringCatSheaf.over U)) := Iso.refl _
-  have hπ : IsIso (q.generators i).π := hfree.isIso i
-  let eFree := @SheafOfModules.mapFreeIso _ _ _ _ _ _ _ _ _ _ _ _
-    (overEquiv (X := X) U).functor I hdisc hunit
-  let eM := ((overEquiv (X := X) U).functor.mapIso (@asIso _ _ _ _ _ hπ)) ≪≫
-    (overFunctorEquiv (X := X) U).app M |>.symm
-  exact eM ≪≫ eFree.symm ≪≫
-    (SheafOfModules.freeFunctor (R := (U.toScheme).ringCatSheaf)).mapIso
-      ((hrank i).some.trans Equiv.ulift.symm).toIso
 
 end AlgebraicGeometry.Scheme.Modules
 
@@ -117,7 +68,7 @@ theorem moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree
     obtain ⟨U, hx, I, hI, ⟨eU⟩⟩ := hF x
     exact ⟨U, hx, I, hI, ⟨(Scheme.Modules.restrictFunctor (Scheme.Opens.ι U)).mapIso e ≪≫ eU⟩⟩
   exact Module.finite_and_projective_of_isFiniteLocallyFree
-    ((tilde_isFiniteLocallyFree_iff R M).mp htilde)
+    ((AlgebraicGeometry.isFiniteLocallyFree_tilde_iff R M).mp htilde)
 
 end AlgebraicGeometry
 
@@ -149,11 +100,11 @@ theorem rankAtStalk_sections {X : Scheme.{u}} (F : X.Modules)
   let G := F.restrict U.2.fromSpec
   have hG : Scheme.Modules.IsFiniteLocallyFreeOfRank G d :=
     Scheme.Modules.IsFiniteLocallyFreeOfRank.restrict U.2.fromSpec
-      (Scheme.Modules.isFiniteLocallyFreeOfRank_of_sheaf F d)
+      (Scheme.Modules.isFiniteLocallyFreeOfRank_of_sheafOfModules F d inferInstance)
   have hfrom : IsIso G.fromTildeΓ :=
     Scheme.Modules.isIso_fromTildeΓ_of_isQuasicoherent (R := CommRingCat.of Γ(X, U.1)) G
   have hM : Module.IsFiniteLocallyFreeOfRank Γ(X, U.1) (moduleSpecΓFunctor.obj G) d :=
-    (tilde_isFiniteLocallyFreeOfRank_iff _ _ d).mp
+    (AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff _ _ d).mp
       (Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso (@asIso _ _ _ _ _ hfrom).symm hG)
   exact fun p ↦
     (congrFun (Module.rankAtStalk_eq_of_equiv (affineSectionsLinearEquiv F U.2)) p).symm.trans

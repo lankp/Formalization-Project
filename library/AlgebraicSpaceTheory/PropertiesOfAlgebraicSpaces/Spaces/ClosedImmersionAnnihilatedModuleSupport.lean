@@ -2,34 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionAnnihilatedModuleSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionDirectImageOffSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleStalkLargeFiber
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import Preliminaries.MoreOnAlgebra.Henselian.PermanenceOfProperties.DepthRegularityAndFibres
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# Modules annihilated by the ideal of a closed immersion vanish off the closed subspace
+# Modules annihilated by the ideal of a closed subspace are supported on it
 
-Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, and let `ℐ = ker(i♯) ⊆ 𝒪_X` be the ideal cutting out `Z`. This file records that
-an `𝒪_X`-module annihilated by `ℐ` has exactly one section over every étale chart of `X` whose
-points avoid the point set of `Z`.
+Let `i : Z ⟶ X` be a closed immersion of algebraic spaces, `ℐ` the kernel of `𝒪_X ⟶ i_* 𝒪_Z` and `M`
+an `𝒪_X`-module annihilated by `ℐ`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.one_mem_kerIdeal_structureSharp_of_isEmpty`: over a chart whose base
-  change along `i` has empty underlying scheme, the unit section of `𝒪_X` lies in `ℐ`.
-* `AlgebraicGeometry.Space.subsingleton_sections_of_annihilatedByKerIdeal_of_isEmpty` and
-  `…_of_chartPreimage_eq_empty`: hence an `ℐ`-annihilated module has at most one section there.
+* `AlgebraicGeometry.Space.supportOfSheaf_subset_of_annihilatedByKerIdeal`: the support of `M` lies
+  in `Z`.
+* `AlgebraicGeometry.Space.subsingleton_geometricModuleStalk_of_annihilatedByKerIdeal_of_notMem`:
+  the stalk of `M` at a geometric point outside `Z` is zero.
 
 ## References
 
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 * [Stacks Project, Tag 04CJ](https://stacks.math.columbia.edu/tag/04CJ)
+* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
+* [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
 @[expose] public noncomputable section
@@ -42,9 +48,9 @@ namespace DCAG.SheafOfModules
 
 variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D} {R : Sheaf K RingCat.{w}}
 
-/-- A sheaf of `R`-modules whose sections over `U` are killed by the unit section of `R` has at
-most one section over `U`: the unit acts as the identity. -/
-theorem subsingleton_obj_of_one_smul_eq_zero (M : SheafOfModules.{w} R) (U : Dᵒᵖ)
+/-- A sheaf of modules has at most one section over `U` if the unit section of the ring maps all
+sections over `U` to zero. -/
+private theorem subsingleton_obj_of_one_smul_eq_zero (M : SheafOfModules.{w} R) (U : Dᵒᵖ)
     (h : ∀ m : M.val.obj U, (1 : R.obj.obj U) • m = 0) : Subsingleton (M.val.obj U) :=
   ⟨fun m m' ↦ by rw [← one_smul (R.obj.obj U) m, ← one_smul (R.obj.obj U) m', h m, h m']⟩
 
@@ -55,10 +61,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
 
-/-- Over an étale chart of `X` whose base change along `i` has empty underlying scheme, the unit
-section of `𝒪_X` lies in the ideal `ℐ = ker(i♯)` cutting out the closed subspace: the sections of
-`i_*𝒪_Z` over such a chart form the zero ring, so every section of `𝒪_X` is killed by `i♯`. -/
-theorem one_mem_kerIdeal_structureSharp_of_isEmpty (i : Z ⟶ X)
+/-- Over a chart with empty preimage in `Z`, the kernel of `𝒪_X ⟶ i_* 𝒪_Z` contains the unit
+section. -/
+private theorem one_mem_kerIdeal_structureSharp_of_isEmpty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.1)
     (hV : IsEmpty ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS i hi).obj V)))) :
@@ -68,10 +73,8 @@ theorem one_mem_kerIdeal_structureSharp_of_isEmpty (i : Z ⟶ X)
   rw [SheafOfModules.mem_kerIdeal, RingHom.mem_ker]
   exact Subsingleton.elim _ _
 
-/-- An `𝒪_X`-module annihilated by the ideal cutting out the closed subspace has at most one
-section over an étale chart of `X` whose base change along `i` has empty underlying scheme.
-
-The unit section of `𝒪_X` lies in the ideal there, and it acts as the identity. -/
+/-- A module annihilated by the kernel of `𝒪_X ⟶ i_* 𝒪_Z` has at most one section over a chart with
+empty preimage in `Z`. -/
 theorem subsingleton_sections_of_annihilatedByKerIdeal_of_isEmpty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AnnihilatedByKerIdeal B S hS i M) (V : SmallEtale B S hS X.1)
@@ -82,8 +85,8 @@ theorem subsingleton_sections_of_annihilatedByKerIdeal_of_isEmpty (i : Z ⟶ X)
   exact DCAG.SheafOfModules.subsingleton_obj_of_one_smul_eq_zero M (op V)
     fun m ↦ hM (op V) 1 h1 m
 
-/-- The geometric form: an `𝒪_X`-module annihilated by the ideal cutting out the closed subspace
-has at most one section over an étale chart of `X` whose points avoid the point set of `Z`. -/
+/-- A module annihilated by the kernel of `𝒪_X ⟶ i_* 𝒪_Z` has at most one section over a chart
+without points over `Z`. -/
 theorem subsingleton_sections_of_annihilatedByKerIdeal_of_chartPreimage_eq_empty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AnnihilatedByKerIdeal B S hS i M) (V : SmallEtale B S hS X.1)
@@ -92,18 +95,10 @@ theorem subsingleton_sections_of_annihilatedByKerIdeal_of_chartPreimage_eq_empty
   subsingleton_sections_of_annihilatedByKerIdeal_of_isEmpty B S hS i hi M hM V
     (isEmpty_smallBaseChange_of_disjoint_range B S hS i hi V hV)
 
-/-! ### The support of such a module -/
-
 attribute [local instance] pointTopology
 
-/-- **The support of an abelian sheaf vanishing off the closed subspace.** An abelian sheaf on
-the small étale site of `X` with at most one section over every chart whose points avoid the
-point set of `Z` has support contained in the point set of `Z`.
-
-By part (6) of Stacks 04KB the support of a sheaf is the union of the images of the supports of
-its sections, and the complement of the preimage of the point set of `Z` is an open — the
-preimage is closed for a closed immersion — on which every section restricts to zero, hence is
-contained in the largest open zero locus of that section. -/
+/-- For a closed immersion `i : Z ⟶ X`, an abelian sheaf with at most one section over every chart
+without points over `Z` is supported on `Z`. -/
 theorem supportOfSheaf_subset_range_of_subsingleton_sections (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
     (F : Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{v})
@@ -124,12 +119,8 @@ theorem supportOfSheaf_subset_range_of_subsingleton_sections (i : Z ⟶ X)
   have := hF W hW
   exact Subsingleton.elim _ _
 
-/-- **A module annihilated by the ideal cutting out a closed subspace is supported on it.** For
-a closed immersion `i : Z ⟶ X` of algebraic spaces, the support of the abelian sheaf underlying
-an `𝒪_X`-module annihilated by `ℐ = ker(i♯)` is contained in the point set of `Z`.
-
-Over a chart whose points avoid the point set of `Z` the unit section of `𝒪_X` lies in `ℐ`, so
-the module has no nonzero section there. -/
+/-- For a closed immersion `i : Z ⟶ X`, a module annihilated by the kernel of `𝒪_X ⟶ i_* 𝒪_Z` is
+supported on `Z`. -/
 theorem supportOfSheaf_subset_of_annihilatedByKerIdeal (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AnnihilatedByKerIdeal B S hS i M) :
@@ -139,13 +130,8 @@ theorem supportOfSheaf_subset_of_annihilatedByKerIdeal (i : Z ⟶ X)
     subsingleton_sections_of_annihilatedByKerIdeal_of_chartPreimage_eq_empty B S hS i hi.rep M
       hM W hW
 
-/-- **The geometric stalks of such a module vanish off the closed subspace.** For a closed
-immersion `i : Z ⟶ X` of algebraic spaces, the geometric stalk of an `𝒪_X`-module annihilated
-by `ℐ = ker(i♯)` is zero at every geometric point of `X` whose image misses the point set
-of `Z`.
-
-A nonzero geometric stalk puts the point it lies over in the support of the underlying abelian
-sheaf (Stacks 04KA), which the previous statement confines to the point set of `Z`. -/
+/-- For a closed immersion `i : Z ⟶ X`, the stalk of a module annihilated by the kernel of
+`𝒪_X ⟶ i_* 𝒪_Z` at a geometric point outside `Z` is zero. -/
 theorem subsingleton_geometricModuleStalk_of_annihilatedByKerIdeal_of_notMem (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AnnihilatedByKerIdeal B S hS i M) (x : GeometricPoint B S hS X.1)
@@ -157,15 +143,8 @@ theorem subsingleton_geometricModuleStalk_of_annihilatedByKerIdeal_of_notMem (i 
     ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X M x.image).mpr
       ⟨x, rfl, hnt⟩))
 
-/-- **The fibre at a point of the small étale site of such a module vanishes off the closed
-subspace.** For a closed immersion `i : Z ⟶ X` of algebraic spaces, the fibre at the point of
-Stacks 04K0 determined by a geometric point `x̄` of `X` whose image misses the point set of `Z`
-of an `𝒪_X`-module annihilated by `ℐ = ker(i♯)` has at most one element.
-
-This is the previous statement read through the two comparisons of the geometric stalk with the
-fibre: `AlgebraicGeometry.Space.geometricModuleStalkAddEquiv` and
-`DCAG.moduleStalkLargeFiberAddEquiv`. It is the form the conservativity of
-`AlgebraicGeometry.Space.isIso_of_isIso_geometricModuleStalk` consumes. -/
+/-- For a closed immersion `i : Z ⟶ X`, the fibre of a module annihilated by the kernel of
+`𝒪_X ⟶ i_* 𝒪_Z` at the point of the site of a geometric point outside `Z` is zero. -/
 theorem subsingleton_sheafModuleFiber_of_annihilatedByKerIdeal_of_notMem (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : AnnihilatedByKerIdeal B S hS i M) (x : GeometricPoint B S hS X.1)
@@ -181,5 +160,3 @@ theorem subsingleton_sheafModuleFiber_of_annihilatedByKerIdeal_of_notMem (i : Z 
   exact hzero.elim _ _
 
 end AlgebraicGeometry.Space
-
-end

@@ -61,8 +61,6 @@ open DCAG.AlgebraicSpace DCAG.BaseChange DCAG.RelativelyPerfect
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -152,6 +150,7 @@ theorem nonempty_pull_spanTransform_iso {W V T Y₁ Y₂ : AlgebraicSpaces B S h
     @asIso _ _ _ _ (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app F)
       (Mates.isIso_theta_app_of_isFlat sq hc hs hh F (qcohDerived_smallEtaleDerivedTensor W _ _
         (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS p₁ A hA) hE))
+  rw [spanTransform_obj]
   exact ⟨e ≪≫ (push q).mapIso ((smallEtaleDerivedPullbackTensorIso g).app ((pull p₁).obj A, E) ≪≫
     ((tensor V).mapIso ((BaseChange.pullComp B S hS g p₁).symm.app A)).app _)⟩
 
@@ -294,11 +293,11 @@ theorem mem_supp_transformOver_iff_and_supAt_transformOver_eq {U : BigFppfOver B
   have hp₂ : IsProperHom (pullback.snd f₁ f₂) := isProperHom_snd hf₁
   obtain ⟨e⟩ := nonempty_pull_spanTransform_iso (p₁ := pullback.fst f₁ f₂) sq hp₂.2.1.2
     (IntegralTransform.isQuasiSeparated_of_isProper hp₂) (isFlatHom_fromSpecStalkHom ha) hE.dqc
-      hA.1.2
+      hA.dqc
   obtain ⟨h₁, h₂⟩ := mem_supp_iff_and_supAt_eq_sup_pull_fromSpecStalkHom ha hu
     (transformOver_preserves_dbCoh_of_isRelativelyPerfect f₁ f₂
       isNoetherianSpace_fieldSpace hf₁ hf₂ hE.dqc hE.isPseudoCoherent hE₁ A
-        hA).1.2
+        hA).dqc
   exact ⟨h₁.trans (not_congr e.isZero_iff), h₂.trans (DerivedCategory.sup_eq_of_iso e)⟩
 
 /-- [Lan26k, Lemma 5.1], for any object `M` of $D^b_{\operatorname{coh}}(Y_1)$ with `x` in its

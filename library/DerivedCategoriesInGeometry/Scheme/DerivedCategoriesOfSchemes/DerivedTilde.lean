@@ -2,36 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedTilde.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.Basic
-public import SchemeTheory.CohomologyOfSchemes.DerivedTilde.Quasicoherent
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
 # Derived sheafification on an affine scheme is exact
 
-For a commutative ring `R`, derived sheafification `D(R) ⥤ D_QCoh(𝒪_{Spec R})` is an exact functor
-of triangulated categories.
+For a commutative ring `R` the functor `D(R) ⥤ D_QCoh(𝒪_{Spec R})` induced by `M ↦ M̃` is
+triangulated.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedTilde_isTriangulated`: derived sheafification takes distinguished
-  triangles to distinguished triangles.
-
-## Implementation notes
-
-The functor `(tilde.functor R).mapDerivedCategory` is exact, and complexes with quasi-coherent
-cohomology form a triangulated subcategory
-(`AlgebraicGeometry.derivedQuasicoherent_isTriangulated`), so exactness of the corestriction
-follows from `CategoryTheory.ObjectProperty.isTriangulated_lift`.
+* `AlgebraicGeometry.derivedTilde_isTriangulated`: derived sheafification is triangulated.
 
 ## References
 
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
 -/
-
 
 @[expose] public noncomputable section
 
@@ -41,8 +36,7 @@ universe w₁ w₂ u
 
 namespace AlgebraicGeometry
 
-/-- Derived sheafification on an affine scheme is exact as a functor of triangulated
-categories. -/
+/-- Derived sheafification `D(R) ⥤ D_QCoh(𝒪_{Spec R})` is a triangulated functor. -/
 instance derivedTilde_isTriangulated (R : CommRingCat.{u})
     [HasDerivedCategory.{w₁} (ModuleCat.{u} R)] [HasDerivedCategory.{w₂} (Spec R).Modules] :
     (derivedTilde R).IsTriangulated := by

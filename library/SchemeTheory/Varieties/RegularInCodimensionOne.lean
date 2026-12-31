@@ -50,6 +50,7 @@ theorem exists_algebraMap_eq_of_forall_coheight_eq_one {k : Type u} [Field k] [I
   have : IsVariety k f := {}
   have := DCAG.LinearSystemScheme.geometricallyIntegral k f
   have := isIso_globalSections_of_geometricallyIntegral k f
+  have : Nonempty (⊤ : Z.Opens) := ⟨⟨genericPoint Z, trivial⟩⟩
   obtain ⟨s, hs⟩ := exists_germToFunctionField_eq_of_forall_mem_range Z ⊤ c fun z ↦
     mem_range_algebraMap_stalk_of_forall_coheight_eq_one z.1 fun y hy _ ↦ hc y hy
   obtain ⟨a, ha⟩ := (ConcreteCategory.bijective_of_isIso

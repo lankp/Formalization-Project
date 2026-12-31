@@ -2,17 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/Subgroups/Separation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Separatedness of a group scheme and its identity section
@@ -92,8 +89,11 @@ immersion. -/
 theorem isSeparated_iff_isClosedImmersion_one {S G : Scheme.{u}} (f : G ⟶ S)
     [GrpObj (Over.mk f)] :
     IsSeparated f ↔ IsClosedImmersion (η[Over.mk f]).left := by
-  refine ⟨fun hf => ?_, fun he => ?_⟩
-  · exact @IsClosedImmersion.of_comp S G S _ f ((one_left_comp_eq_id f).symm ▸ inferInstance) hf
+  refine ⟨fun hf ↦ ?_, fun he ↦ ?_⟩
+  · have : IsClosedImmersion ((η[Over.mk f]).left ≫ f) := by
+      rw [one_left_comp_eq_id f]
+      exact inferInstanceAs (IsClosedImmersion (𝟙 S))
+    exact IsClosedImmersion.of_comp _ f
   · rw [isSeparated_iff]
     exact MorphismProperty.of_isPullback
       ((CategoryTheory.GrpObj.diagonal_isPullback_inv_mul

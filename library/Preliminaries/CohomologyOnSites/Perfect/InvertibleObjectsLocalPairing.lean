@@ -2,17 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsLocalPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsPairedSplitting
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalHomotopy
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.LocalPairing
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.TensorProduct
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.AdditivityOfDirectAndInverseImage
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsGlobalSplitting
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalComplexMapOfARetraction
+public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsPairedSplitting
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.DistinguishedTriangles
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.Representatives
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
+public import Preliminaries.DerivedCategories.DerivedCategory.MapsInverseUpToHomotopy
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackGlobalPresentation
 public import Preliminaries.ModulesOnSites.Sites.OverMapComp
-public import Preliminaries.CohomologyOfSheaves.InvertibleDerivedLocalPairing
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
 
 /-!
 # A derived isomorphism of strictly perfect complexes is locally a homotopy equivalence
@@ -42,7 +54,10 @@ universe u d
 
 namespace AlgebraicGeometry.RingedSite.InvertibleDerived
 
-open DCAG.Cohomology.InvertibleDerived (Q_map_comp_eq_id_of_factors homotopyEquivOfNullHomotopic)
+open CategoryTheory.Functor (Q_map_comp_eq_id_of_factors mapHomotopyEquivOfNullHomotopic)
+
+attribute [local instance] DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits
+  DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits
 
 variable (X : RingedSite.{u, u, u})
   [∀ W : X.C, HasSheafify (X.J.over W) AddCommGrpCat.{u}]
@@ -86,40 +101,46 @@ theorem homotopyEquivSieve_mem (U : X.C)
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U))]
     (φ : DerivedCategory.Q.obj A ≅ DerivedCategory.Q.obj B) :
     homotopyEquivSieve X U A B ∈ X.J U := by
-  obtain ⟨S₁, hS₁, hrep⟩ := exists_coveringSieve_complexMap X U hA φ.hom
+  obtain ⟨S₁, hS₁, hrep⟩ := SheafOfModules.exists_coveringSieve_Q_map
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)
+    (hD := fun _ ↦ HasDerivedCategory.standard _) hA φ.hom
   refine X.J.transitive hS₁ _ fun V f hf => ?_
   let _ : HasDerivedCategory
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over V)) :=
     HasDerivedCategory.standard _
-  obtain ⟨hsheaf, hlocal, hadd, hlim, hcolim, a, ha⟩ := hrep f hf
+  obtain ⟨a, ha⟩ := hrep f hf
   let H := SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f
   have hQa : IsIso (DerivedCategory.Q.map a) := by
     have : IsIso (H.mapDerivedCategoryFactors.hom.app A ≫ DerivedCategory.Q.map a) :=
       ha ▸ ((H.mapDerivedCategory.mapIso φ ≪≫ H.mapDerivedCategoryFactors.app B).isIso_hom)
     exact IsIso.of_isIso_comp_left (H.mapDerivedCategoryFactors.hom.app A) _
-  have hB' := isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f hB
-  obtain ⟨S₂, hS₂, hrep₂⟩ := exists_coveringSieve_complexMap X V hB' (inv (DerivedCategory.Q.map a))
+  have hB' := SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f
+    hB
+  obtain ⟨S₂, hS₂, hrep₂⟩ := SheafOfModules.exists_coveringSieve_Q_map
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.O)
+    (hD := fun _ ↦ HasDerivedCategory.standard _) hB' (inv (DerivedCategory.Q.map a))
   refine X.J.transitive hS₂ _ fun W g hg => ?_
   let _ : HasDerivedCategory
       (SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)) :=
     HasDerivedCategory.standard _
-  obtain ⟨hsheaf', hlocal', hadd', hlim', hcolim', b, hb⟩ := hrep₂ g hg
+  obtain ⟨b, hb⟩ := hrep₂ g hg
   obtain ⟨e₁, e₂⟩ := Q_map_comp_eq_id_of_factors
     (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g) a b hb
   have h1 : DerivedCategory.Q.map ((restr X g).map a ≫ b - 𝟙 _) = 0 := by
     rw [Functor.map_sub, e₁, CategoryTheory.Functor.map_id, sub_self]
   have h2 : DerivedCategory.Q.map (b ≫ (restr X g).map a - 𝟙 _) = 0 := by
     rw [Functor.map_sub, e₂, CategoryTheory.Functor.map_id, sub_self]
-  obtain ⟨S₃, hS₃, hn₃⟩ := exists_coveringSieve_homotopy_zero_of_derived_zero_overMap X W
-    (isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
-      (isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f hA)) _ h1
-  obtain ⟨S₄, hS₄, hn₄⟩ := exists_coveringSieve_homotopy_zero_of_derived_zero_overMap X W
-    (isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hB') _ h2
+  obtain ⟨S₃, hS₃, hn₃⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
+    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g
+      (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) f hA)) _
+        h1
+  obtain ⟨S₄, hS₄, hn₄⟩ := SheafOfModules.exists_coveringSieve_homotopy_zero_of_Q_map_eq_zero
+    (SheafOfModules.isStrictlyPerfect_overMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hB') _ h2
   refine X.J.superset_covering ?_ (X.J.intersection_covering hS₃ hS₄)
   rintro W' h ⟨h3, h4⟩
   obtain ⟨k₁⟩ := hn₃ h h3
   obtain ⟨k₂⟩ := hn₄ h h4
-  let E := homotopyEquivOfNullHomotopic
+  let E := CategoryTheory.Functor.mapHomotopyEquivOfNullHomotopic
     (SheafOfModules.overMap.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) h) _ _ k₁ k₂
   exact ⟨(HomotopyEquiv.ofIso (((restrCompIso X f (h ≫ g)).app A).symm ≪≫
       ((restrCompIso X g h).app ((restr X f).obj A)).symm)).trans (E.trans

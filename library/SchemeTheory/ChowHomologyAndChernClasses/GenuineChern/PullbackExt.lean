@@ -2,29 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/GenuineChern/PullbackExt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjDegreeOne.Epi
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
 public import SchemeTheory.MorphismsOfSchemes.Smooth.CotangentSheafCorepresentable
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBasicOpen.Basic
 
 /-!
-# Morphisms out of the pullback of a quasi-coherent module are determined over an affine open
+# Morphisms from the pullback of a quasi-coherent module
 
-Let `f : Y ⟶ X` be a morphism of schemes mapping into an affine open `U` of `X`, and let `ℰ` be a
-quasi-coherent `𝒪_X`-module. A morphism `f^*ℰ ⟶ 𝒩` is determined by its values on the pullbacks
-`f^*x` of the sections `x ∈ Γ(U, ℰ)`.
-
-The adjoint transposes `ℰ ⟶ f_*𝒩` of two such morphisms agree on `Γ(U, ℰ)`; over a basic open
-`D(g) ⊆ U` the sections of `ℰ` are the localization of `Γ(U, ℰ)` at `g`, and `g` acts invertibly
-on `Γ(f⁻¹D(g), 𝒩)`, so the transposes agree there; and the preimages of those basic opens cover
-the preimage of every open of `X`.
+Let `f : Y ⟶ X` be a morphism of schemes that maps into an affine open `U` of `X`, and let `ℰ` be a
+quasi-coherent module on `X`. A morphism `f^*ℰ ⟶ 𝒩` is determined by its values on the pullbacks of
+the sections of `ℰ` over `U`.
 
 ## Main results
 
-* `DCAG.Chow.GenuineChern.pullback_hom_ext_of_isAffineOpen`.
+* `DCAG.Chow.GenuineChern.homEquiv_app_apply`: the adjoint transpose of a morphism out of a
+  pullback, read on sections.
+* `DCAG.Chow.GenuineChern.app_basicOpen_eq`: over a basic open of `U`, two morphisms `ℰ ⟶ f_*𝒩`
+  agreeing on `Γ(U, ℰ)` agree.
+* `DCAG.Chow.GenuineChern.pullback_hom_ext_of_isAffineOpen`: a morphism out of the pullback of a
+  quasi-coherent module along a morphism into an affine open `U` is determined by its values on the
+  pulled-back sections over `U`.
 -/
 
 @[expose] public noncomputable section
@@ -44,9 +46,9 @@ omit [E.IsQuasicoherent] in
 theorem homEquiv_app_apply (φ : (Scheme.Modules.pullback f).obj E ⟶ N) (V : X.Opens)
     (x : Γ(E, V)) :
     (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv E N φ).val.app (op V)) x =
-      φ.val.app (op (f ⁻¹ᵁ V)) (unitSection f E V x) := by
-  rw [Adjunction.homEquiv_unit]
-  rfl
+      φ.val.app (op (f ⁻¹ᵁ V)) (unitSection f E V x) :=
+  congrArg (fun ψ : E ⟶ (Scheme.Modules.pushforward f).obj N ↦ ψ.val.app (op V) x)
+    (Adjunction.homEquiv_unit ..)
 
 include hU in
 /-- Over a basic open of `U`, two morphisms `ℰ ⟶ f_*𝒩` agreeing on `Γ(U, ℰ)` agree. -/
@@ -57,15 +59,14 @@ theorem app_basicOpen_eq {t₁ t₂ : E ⟶ (Scheme.Modules.pushforward f).obj N
   let : Module Γ(X, U) Γ(E, X.basicOpen g) :=
     Module.compHom _ (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom
   have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen g) Γ(E, X.basicOpen g) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   let ρ : Γ(E, U) →ₗ[Γ(X, U)] Γ(E, X.basicOpen g) :=
     { toFun a := E.presheaf.map (homOfLE (X.basicOpen_le g)).op a
       map_add' a b := map_add _ a b
       map_smul' r a := Scheme.Modules.map_smul E (homOfLE (X.basicOpen_le g)) r a }
   have hloc : IsLocalizedModule (Submonoid.powers g) ρ :=
-    isLocalizedModule_restrict_basicOpen E hU g ρ fun _ => rfl
+    isLocalizedModule_restrict_basicOpen E hU g ρ fun _ ↦ rfl
   obtain ⟨⟨x, ⟨_, n, rfl⟩⟩, hx⟩ := hloc.surj z
-  -- `g ^ n • z` is the restriction of `x`
   have hx' : (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom (g ^ n) • z =
       E.presheaf.map (homOfLE (X.basicOpen_le g)).op x := hx
   have key : ∀ t : E ⟶ (Scheme.Modules.pushforward f).obj N,
@@ -75,21 +76,20 @@ theorem app_basicOpen_eq {t₁ t₂ : E ⟶ (Scheme.Modules.pushforward f).obj N
           (t.app U x) := by
     intro t
     rw [← Scheme.Modules.Hom.app_smul t]
-    refine (congrArg (fun w => t.app (X.basicOpen g) w) hx').trans ?_
+    refine (congrArg (fun w ↦ t.app (X.basicOpen g) w) hx').trans ?_
     exact (PresheafOfModules.naturality_apply t.val (homOfLE (X.basicOpen_le g)).op x)
   have hunit : IsUnit ((X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom (g ^ n)) := by
     rw [map_pow]
     exact (X.toRingedSpace.isUnit_res_basicOpen g).pow n
   obtain ⟨w, hw⟩ := hunit
   have e₁ := key t₁
-  have e₂ := key t₂
-  rw [h x, ← e₂, ← hw] at e₁
-  have := congrArg (fun m => (↑w⁻¹ : Γ(X, X.basicOpen g)) • m) e₁
+  rw [h x, ← key t₂, ← hw] at e₁
+  have := congrArg (fun m ↦ (↑w⁻¹ : Γ(X, X.basicOpen g)) • m) e₁
   simpa only [smul_smul, Units.inv_mul, one_smul] using this
 
 include hU hfU in
-/-- **A morphism out of the pullback of a quasi-coherent module along a morphism into an affine
-open `U` is determined by its values on the pulled-back sections over `U`.** -/
+/-- A morphism out of the pullback of a quasi-coherent module along a morphism into an affine open
+`U` is determined by its values on the pulled-back sections over `U`. -/
 theorem pullback_hom_ext_of_isAffineOpen {φ ψ : (Scheme.Modules.pullback f).obj E ⟶ N}
     (h : ∀ x : Γ(E, U), φ.val.app (op (f ⁻¹ᵁ U)) (unitSection f E U x) =
       ψ.val.app (op (f ⁻¹ᵁ U)) (unitSection f E U x)) :
@@ -97,14 +97,14 @@ theorem pullback_hom_ext_of_isAffineOpen {φ ψ : (Scheme.Modules.pullback f).ob
   apply ((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv E N).injective
   set t₁ := (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv E N φ
   set t₂ := (Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv E N ψ
-  have hU' : ∀ x : Γ(E, U), t₁.app U x = t₂.app U x := fun x => by
+  have hU' : ∀ x : Γ(E, U), t₁.app U x = t₂.app U x := fun x ↦ by
     change t₁.val.app (op U) x = t₂.val.app (op U) x
     rw [homEquiv_app_apply, homEquiv_app_apply]
     exact h x
   have hUW : (⊤ : Y.Opens) ≤ f ⁻¹ᵁ U := hfU.ge
-  refine Scheme.Modules.hom_ext _ _ fun V => ?_
+  refine Scheme.Modules.hom_ext _ _ fun V ↦ ?_
   ext y
-  refine DCAG.Smooth.section_ext_of_restrict_basicOpen f N hU hUW V _ _ fun g hg => ?_
+  refine DCAG.Smooth.section_ext_of_restrict_basicOpen f N hU hUW V _ _ fun g hg ↦ ?_
   have n₁ := PresheafOfModules.naturality_apply t₁.val (homOfLE hg).op y
   have n₂ := PresheafOfModules.naturality_apply t₂.val (homOfLE hg).op y
   change ((Scheme.Modules.pushforward f).obj N).presheaf.map (homOfLE hg).op
@@ -113,5 +113,3 @@ theorem pullback_hom_ext_of_isAffineOpen {φ ψ : (Scheme.Modules.pullback f).ob
   exact n₁.symm.trans ((app_basicOpen_eq f hU E hU' g _).trans n₂)
 
 end DCAG.Chow.GenuineChern
-
-end

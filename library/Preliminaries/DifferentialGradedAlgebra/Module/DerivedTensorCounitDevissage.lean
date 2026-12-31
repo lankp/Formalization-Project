@@ -2,62 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/DerivedTensorCounitDevissage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Localization.Saturated.Closure
-public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorCoproduct
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorHom
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryDevissage
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorTriangulated
 public import Preliminaries.DifferentialGradedAlgebra.Module.PropertyPFiltrationInduction
 
-/-! # The closure properties of the comparison from the derived to the plain tensor product
+/-!
+# The modules at which the derived tensor product is the tensor product
 
-Let `(A, d)` and `(B, d)` be differential graded algebras over a commutative ring `R` and let `N`
-be a differential graded `(A, B)`-bimodule. The comparison
-`DifferentialGraded.Bimodule.derivedTensorFunctorCounit` of Tag 0BZ2 is a morphism
-`- ⊗_A^𝐋 N ⟶ - ⊗_A N` of functors `K(A, d) ⥤ D(B, d)`. This file collects the closure properties
-of the class of differential graded `A`-modules at which that comparison is invertible: direct
-sums, translations, and the two remaining terms of an admissible short exact sequence.
+Let `N` be a differential graded `(A, B)`-bimodule. The differential graded `A`-modules `M` for
+which `M ⊗_A^𝐋 N ⟶ M ⊗_A N` is an isomorphism of `D(B, d)` are closed under direct sums, shifts and
+the third term of an admissible short exact sequence.
 
 ## Main results
 
-* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_directSumObj`: invertibility
-  passes to a direct sum.
-* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_shift` and
-  `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_shiftObj`: invertibility
-  passes to a translation.
-* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_middle_of_admissible` and
-  `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_quotient_of_admissible`:
-  invertibility at two terms of an admissible short exact sequence gives it at the third.
-* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_iff_quasiIso`: **the
-  comparison at `M` is invertible exactly when the plain tensor product of a property-(P)
-  resolution `P → M` with `N` is a quasi-isomorphism.**
-
-## Implementation notes
-
-The closure properties are instances of generic dévissage lemmas for a morphism between exact
-functors that preserve the colimit in question and are compatible with the translation, collected
-in the namespace `DCAG.NatTransDevissage`. Exactness of `- ⊗_A^𝐋 N` is
-`DifferentialGraded.Bimodule.derivedTensorFunctor_isTriangulated`, exactness of `- ⊗_A N` on
-homotopy categories is Tag 09LR, and the compatibility of the comparison with the translation is
-`DifferentialGraded.Bimodule.derivedTensorFunctorCounit_commShift`.
-
-The direct sum step is proved on the plain side, through
-`DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_iff_quasiIso`: each module of
-the family is resolved by one orthogonal on the left to the acyclic modules, and the direct sum
-of those resolutions is again orthogonal on the left
-(`DifferentialGradedModule.leftOrthogonal_acyclic_directSumObj`).
+* `DifferentialGradedModule.isIso_of_isIso_app_regularModule`: a morphism of exact functors on
+  `D(A, d)` that preserve direct sums is an isomorphism if it is an isomorphism at `A`.
+* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_iff_quasiIso`: for a resolution
+  `P ⟶ M`, the morphism is an isomorphism at `M` if and only if `P ⊗_A N ⟶ M ⊗_A N` is a
+  quasi-isomorphism.
+* `DifferentialGraded.Bimodule.isIso_derivedTensorFunctorCounit_app_directSumObj`, `…_app_shiftObj`,
+  `…_app_middle_of_admissible`, `…_app_quotient_of_admissible`: the closure properties.
 
 ## References
 
-* [Stacks Project, Tag 0BZ2](https://stacks.math.columbia.edu/tag/0BZ2), the comparison.
-* [Stacks Project, Tag 09LR](https://stacks.math.columbia.edu/tag/09LR), exactness of the plain
-  tensor functor.
-* [Stacks Project, Tag 09LT](https://stacks.math.columbia.edu/tag/09LT), the adjunction.
-* [Stacks Project, Tag 09KW](https://stacks.math.columbia.edu/tag/09KW), saturation of the
-  quasi-isomorphisms.
+* [Stacks Project, Tag 0BZ2](https://stacks.math.columbia.edu/tag/0BZ2)
 -/
 
 @[expose] public noncomputable section
@@ -65,42 +41,25 @@ of those resolutions is again orthogonal on the left
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped DirectSum
 
-/- This file is stated against the admissible-sequence pretriangulated structure of Tag 09KH,
-which is not an instance; it is activated here explicitly. -/
-attribute [local instance 10000] DifferentialGradedModule.instPretriangulatedHomotopyCategory'
-
 universe u
 
 namespace DCAG.NatTransDevissage
-
-/-! ### Generic dévissage lemmas for a morphism of functors -/
 
 section Colimits
 
 variable {D : Type*} [Category D] {D' : Type*} [Category D'] {F G : D ⥤ D'} (τ : F ⟶ G)
 
-/-- Invertibility of `τ` at an object only depends on the isomorphism class of that object. -/
-lemma isIso_app_of_iso {X Y : D} (e : X ≅ Y) (hX : IsIso (τ.app X)) : IsIso (τ.app Y) := by
-  have h : τ.app Y = inv (F.map e.hom) ≫ τ.app X ≫ G.map e.hom := by
-    rw [← τ.naturality e.hom, IsIso.inv_hom_id_assoc]
-  rw [h]
-  infer_instance
+/-- Whether `τ` is invertible at `X` depends only on the isomorphism class of `X`. -/
+lemma isIso_app_of_iso {X Y : D} (e : X ≅ Y) (hX : IsIso (τ.app X)) : IsIso (τ.app Y) :=
+  (NatTrans.isIso_app_iff_of_iso τ e).1 hX
 
-/-- If `τ` is invertible on a diagram whose colimit both `F` and `G` preserve, it is invertible
+/-- If `F` and `G` preserve the colimit of `Z` and `τ` is invertible on `Z`, then `τ` is invertible
 at the colimit. -/
 lemma isIso_app_of_isColimit {J : Type*} [Category J] (Z : J ⥤ D) {c : Cocone Z}
     (hc : IsColimit c) [PreservesColimit Z F] [PreservesColimit Z G]
-    (h : ∀ j, IsIso (τ.app (Z.obj j))) : IsIso (τ.app c.pt) := by
-  have hF := isColimitOfPreserves F hc
-  have hG := isColimitOfPreserves G hc
-  have heq : τ.app c.pt =
-      (IsColimit.coconePointsIsoOfNatIso hF hG
-        (NatIso.ofComponents (fun j => asIso (τ.app (Z.obj j))) (fun _ => by simp))).hom := by
-    refine hF.hom_ext fun j => ?_
-    rw [IsColimit.comp_coconePointsIsoOfNatIso_hom]
-    exact τ.naturality (c.ι.app j)
-  rw [heq]
-  infer_instance
+    (h : ∀ j, IsIso (τ.app (Z.obj j))) : IsIso (τ.app c.pt) :=
+  have : IsIso (Functor.whiskerLeft Z τ) := (NatTrans.isIso_iff_isIso_app _).2 h
+  isIso_app_coconePt_of_preservesColimit Z τ c hc
 
 end Colimits
 
@@ -109,8 +68,7 @@ section Shift
 variable {D : Type*} [Category D] [HasShift D ℤ] {D' : Type*} [Category D'] [HasShift D' ℤ]
   {F G : D ⥤ D'} [F.CommShift ℤ] [G.CommShift ℤ] (τ : F ⟶ G) [NatTrans.CommShift τ ℤ]
 
-/-- The morphism of triangles `F.mapTriangle.obj T ⟶ G.mapTriangle.obj T` induced by a morphism
-`τ : F ⟶ G` of functors compatible with the shift. All three components are `τ` itself. -/
+/-- The morphism of triangles `F.mapTriangle.obj T ⟶ G.mapTriangle.obj T` with components `τ`. -/
 def mapTriangleHom (T : Triangle D) : F.mapTriangle.obj T ⟶ G.mapTriangle.obj T where
   hom₁ := τ.app _
   hom₂ := τ.app _
@@ -119,13 +77,13 @@ def mapTriangleHom (T : Triangle D) : F.mapTriangle.obj T ⟶ G.mapTriangle.obj 
   comm₂ := τ.naturality _
   comm₃ :=
     (Category.assoc _ _ _).trans
-      ((congrArg (fun z => F.map T.mor₃ ≫ z)
+      ((congrArg (fun z ↦ F.map T.mor₃ ≫ z)
           (NatTrans.shift_app_comm τ (1 : ℤ) T.obj₁)).trans
         ((Category.assoc _ _ _).symm.trans
-          ((congrArg (fun z => z ≫ (G.commShiftIso (1 : ℤ)).hom.app T.obj₁)
+          ((congrArg (fun z ↦ z ≫ (G.commShiftIso (1 : ℤ)).hom.app T.obj₁)
               (τ.naturality T.mor₃)).trans (Category.assoc _ _ _))))
 
-/-- If `τ` is invertible at `X` it is invertible at every shift of `X`. -/
+/-- If `τ` is invertible at `X`, then it is invertible at the shifts of `X`. -/
 lemma isIso_app_shift {X : D} (hX : IsIso (τ.app X)) (n : ℤ) : IsIso (τ.app (X⟦n⟧)) := by
   rw [NatTrans.app_shift τ n X]
   infer_instance
@@ -141,15 +99,15 @@ variable {D : Type*} [Category D] [Preadditive D] [HasZeroObject D] [HasShift D 
   {F G : D ⥤ D'} [F.CommShift ℤ] [G.CommShift ℤ] [F.IsTriangulated] [G.IsTriangulated]
   (τ : F ⟶ G) [NatTrans.CommShift τ ℤ]
 
-/-- If `τ` is invertible at the first two vertices of a distinguished triangle it is invertible
+/-- If `τ` is invertible at the first two objects of a distinguished triangle, then it is invertible
 at the third. -/
 lemma isIso_app_obj₃ (T : Triangle D) (hT : T ∈ distTriang D) (h₁ : IsIso (τ.app T.obj₁))
     (h₂ : IsIso (τ.app T.obj₂)) : IsIso (τ.app T.obj₃) :=
   isIso₃_of_isIso₁₂ (mapTriangleHom τ T) (F.map_distinguished T hT)
     (G.map_distinguished T hT) h₁ h₂
 
-/-- If `τ` is invertible at the outer two vertices of a distinguished triangle it is invertible
-at the middle one. -/
+/-- If `τ` is invertible at the first and the third object of a distinguished triangle, then it is
+invertible at the second. -/
 lemma isIso_app_obj₂ (T : Triangle D) (hT : T ∈ distTriang D) (h₁ : IsIso (τ.app T.obj₁))
     (h₃ : IsIso (τ.app T.obj₃)) : IsIso (τ.app T.obj₂) :=
   isIso₂_of_isIso₁₃ (mapTriangleHom τ T) (F.map_distinguished T hT)
@@ -163,40 +121,66 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra R)
 
-/-- **A morphism of `K(A, d)` becomes invertible in `D(A, d)` exactly when it is a
-quasi-isomorphism.** -/
+/-- A morphism of `K(A, d)` is an isomorphism in `D(A, d)` if and only if it is a quasi-isomorphism.
+-/
 theorem isIso_q_map_iff_quasiIsomorphisms {X Y : HomotopyCategory A} (s : X ⟶ Y) :
-    IsIso ((quasiIsomorphisms' A).Q.map s) ↔ quasiIsomorphisms' A s := by
+    IsIso ((quasiIsomorphisms A).Q.map s) ↔ quasiIsomorphisms A s := by
   rw [← MorphismProperty.mem_invertedClosure_iff,
-    (quasiIsomorphisms_isSaturated' A).invertedClosure_eq]
+    (quasiIsomorphisms_isSaturated A).invertedClosure_eq]
 
-/-- **A homomorphism of differential graded modules becomes invertible in `D(A, d)` exactly when
-it is a quasi-isomorphism.** -/
+/-- A homomorphism of differential graded modules is an isomorphism in `D(A, d)` if and only if it
+is a quasi-isomorphism. -/
 theorem isIso_q_map_toHomotopyCategory_map_iff {M N : DifferentialGradedModule A} (f : M ⟶ N) :
-    IsIso ((quasiIsomorphisms' A).Q.map ((toHomotopyCategory A).map f)) ↔
+    IsIso ((quasiIsomorphisms A).Q.map ((toHomotopyCategory A).map f)) ↔
       QuasiIso ((forgetToCochainComplex A).map f) :=
-  (isIso_q_map_iff_quasiIsomorphisms A _).trans (quasiIsomorphisms_map_iff' A f)
+  (isIso_q_map_iff_quasiIsomorphisms A _).trans (quasiIsomorphisms_map_iff A f)
 
-/-- **A functor preserving two direct sums inverts the map between them induced by a family of
-morphisms it inverts.** -/
+/-- The shifts of a quasi-isomorphism are quasi-isomorphisms. -/
+theorem quasiIso_shiftFunctor_map {M N : DifferentialGradedModule A} (f : M ⟶ N) (k : ℤ)
+    (hf : QuasiIso ((forgetToCochainComplex A).map f)) :
+    QuasiIso ((forgetToCochainComplex A).map ((shiftFunctor A k).map f)) := by
+  rw [← isIso_q_map_toHomotopyCategory_map_iff] at hf ⊢
+  have : IsIso ((toHomotopyCategory A ⋙ (quasiIsomorphisms A).Q).map f) := hf
+  exact (NatIso.isIso_map_iff ((toHomotopyCategory A ⋙ (quasiIsomorphisms A).Q).commShiftIso k) f).2
+    (inferInstanceAs (IsIso (((toHomotopyCategory A ⋙ (quasiIsomorphisms A).Q).map f)⟦k⟧')))
+
+variable {A} in
+/-- Let `τ : F ⟶ G` be a morphism of exact functors on `D(A, d)` that preserve direct sums. If `τ`
+is an isomorphism at `A`, then `τ` is an isomorphism. -/
+theorem isIso_of_isIso_app_regularModule {E : Type*} [Category E] [Preadditive E] [HasZeroObject E]
+    [HasShift E ℤ] [∀ n : ℤ, (CategoryTheory.shiftFunctor E n).Additive] [Pretriangulated E]
+    {F G : derivedCategory.{u, u, u} A ⥤ E} [F.CommShift ℤ] [G.CommShift ℤ] [F.IsTriangulated]
+      [G.IsTriangulated]
+    [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) F]
+    [∀ ι : Type u, PreservesColimitsOfShape (Discrete ι) G] (τ : F ⟶ G) [NatTrans.CommShift τ ℤ]
+    (h : IsIso (τ.app ((toHomotopyCategory A ⋙ (quasiIsomorphisms A).Q).obj (regularModule A)))) :
+      IsIso τ :=
+  have := property_of_coproducts_of_two_out_of_three_of_shifts A (fun K ↦ IsIso (τ.app K))
+    (fun K hK ↦ DCAG.NatTransDevissage.isIso_app_of_isColimit τ (Discrete.functor K)
+      (colimit.isColimit _) fun j ↦ hK j.as)
+    (fun T hT ↦ ⟨DCAG.NatTransDevissage.isIso_app_obj₃ τ T hT, DCAG.NatTransDevissage.isIso_app_obj₂
+      τ T hT,
+      isIso₁_of_isIso₂₃ (DCAG.NatTransDevissage.mapTriangleHom τ T) (F.map_distinguished T hT)
+        (G.map_distinguished T hT)⟩)
+    (DCAG.NatTransDevissage.isIso_app_shift τ h)
+  NatIso.isIso_of_isIso_app τ
+
+/-- If a functor `Φ` preserves the direct sums of `N` and `N'` and `Φ (f i)` is an isomorphism for
+every `i`, then `Φ (⨁ᵢ f i)` is an isomorphism. -/
 theorem isIso_map_directSumMap {ι : Type u} [DecidableEq ι]
-    (N : ι → DifferentialGradedModule A) {N' : ι → DifferentialGradedModule A}
-    (f : ∀ i, N i ⟶ N' i)
+    {N N' : ι → DifferentialGradedModule A} (f : ∀ i, N i ⟶ N' i)
     {E : Type*} [Category E] (Φ : DifferentialGradedModule A ⥤ E)
     [PreservesColimit (Discrete.functor N) Φ] [PreservesColimit (Discrete.functor N') Φ]
-    (hf : ∀ i, IsIso (Φ.map (f i))) : IsIso (Φ.map (directSumMap N f)) := by
-  have hc := isColimitOfPreserves Φ (isColimit_directSumObj N)
-  have hc' := isColimitOfPreserves Φ (isColimit_directSumObj N')
+    (hf : ∀ i, IsIso (Φ.map (f i))) : IsIso (Φ.map (directSumMap f)) := by
+  have hc := isColimitOfPreserves Φ (isColimitDirectSumObj N)
+  have hc' := isColimitOfPreserves Φ (isColimitDirectSumObj N')
   let β : Discrete.functor N ⋙ Φ ≅ Discrete.functor N' ⋙ Φ :=
-    Discrete.natIso (fun j => asIso (Φ.map (f j.as)))
-  have heq : Φ.map (directSumMap N f) =
-      (IsColimit.coconePointsIsoOfNatIso hc hc' β).hom := by
-    refine hc.hom_ext fun j => ?_
+    Discrete.natIso (fun j ↦ asIso (Φ.map (f j.as)))
+  have heq : Φ.map (directSumMap f) = (IsColimit.coconePointsIsoOfNatIso hc hc' β).hom := by
+    refine hc.hom_ext fun j ↦ ?_
     rw [IsColimit.comp_coconePointsIsoOfNatIso_hom]
-    change Φ.map (directSumInj N j.as) ≫ Φ.map (directSumMap N f) =
-      Φ.map (f j.as) ≫ Φ.map (directSumInj N' j.as)
-    rw [← Φ.map_comp, ← Φ.map_comp]
-    exact congrArg Φ.map (directSumInj_comp_directSumDesc N _ j.as)
+    exact (Φ.map_comp _ _).symm.trans
+      ((congrArg Φ.map (directSumInj_comp_directSumMap f j.as)).trans (Φ.map_comp _ _))
   rw [heq]
   infer_instance
 
@@ -208,115 +192,102 @@ open DifferentialGradedModule DCAG.NatTransDevissage
 
 variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 
-/-! ### The plain side of the comparison and direct sums -/
-
-/-- The plain side of the comparison, read as a functor on `Mod_{(A, d)}`, preserves the direct
-sum of a family of differential graded modules. -/
+/-- The functor `M ↦ M ⊗_A N` to `D(B, d)` preserves direct sums. -/
 theorem preservesColimit_tensorFunctorToDerivedCategory (N : Bimodule A B) {ι : Type u}
     (M : ι → DifferentialGradedModule A) :
     PreservesColimit (Discrete.functor M)
-      (tensorCompFunctor N ⋙ toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q) := by
-  have := preservesColimit_tensorCompFunctor N M
+      (tensorCompFunctor N ⋙ toHomotopyCategory B ⋙ (quasiIsomorphisms B).Q) := by
+  have := (tensorCompFunctorAdjunction N).leftAdjoint_preservesColimits
   have : PreservesColimit (Discrete.functor M ⋙ tensorCompFunctor N)
-      (toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q) := inferInstance
+      (toHomotopyCategory B ⋙ (quasiIsomorphisms B).Q) := inferInstance
   infer_instance
 
-/-! ### The criterion in terms of the plain tensor product -/
-
-/-- **The comparison at `M` is invertible exactly when the plain tensor product with `N` of a
-resolution `P → M` by a left-orthogonal module is a quasi-isomorphism.** -/
+/-- Let `f : P ⟶ M` be a quasi-isomorphism such that `P` has no maps to acyclic modules in `K(A)`.
+Then `M ⊗_A^𝐋 N ⟶ M ⊗_A N` is an isomorphism if and only if `P ⊗_A N ⟶ M ⊗_A N` is a
+quasi-isomorphism. -/
 theorem isIso_derivedTensorFunctorCounit_app_iff_quasiIso (N : Bimodule A B)
     {P M : DifferentialGradedModule A} (f : P ⟶ M)
     (hf : QuasiIso ((forgetToCochainComplex A).map f))
-    (hP : (acyclic' A).leftOrthogonal ((toHomotopyCategory A).obj P)) :
+    (hP : (acyclic A).leftOrthogonal ((toHomotopyCategory A).obj P)) :
     IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj M)) ↔
       QuasiIso ((forgetToCochainComplex B).map ((tensorCompFunctor N).map f)) := by
   have hPiso := isIso_derivedTensorFunctorCounit_app_of_leftOrthogonal N _ hP
-  have hfiso : IsIso ((quasiIsomorphisms' A).Q.map ((toHomotopyCategory A).map f)) :=
+  have hfiso : IsIso ((quasiIsomorphisms A).Q.map ((toHomotopyCategory A).map f)) :=
     (isIso_q_map_toHomotopyCategory_map_iff A f).2 hf
-  have hTf : IsIso (((quasiIsomorphisms' A).Q ⋙ derivedTensorFunctor N).map
+  have hTf : IsIso (((quasiIsomorphisms A).Q ⋙ derivedTensorFunctor N).map
       ((toHomotopyCategory A).map f)) := by
     change IsIso ((derivedTensorFunctor N).map
-      ((quasiIsomorphisms' A).Q.map ((toHomotopyCategory A).map f)))
+      ((quasiIsomorphisms A).Q.map ((toHomotopyCategory A).map f)))
     infer_instance
   have hplain :
       IsIso ((tensorFunctorToDerivedCategory N).map ((toHomotopyCategory A).map f)) ↔
         QuasiIso ((forgetToCochainComplex B).map ((tensorCompFunctor N).map f)) :=
     (NatIso.isIso_map_iff
-      (Functor.isoWhiskerRight (tensorCompFunctor_quotient N) (quasiIsomorphisms' B).Q)
+      (Functor.isoWhiskerRight (tensorCompFunctorQuotientIso N) (quasiIsomorphisms B).Q)
         f).symm.trans (isIso_q_map_toHomotopyCategory_map_iff B ((tensorCompFunctor N).map f))
   rw [← hplain]
   have hnat := (derivedTensorFunctorCounit N).naturality ((toHomotopyCategory A).map f)
-  refine ⟨fun hM => ?_, fun hordinary => ?_⟩
-  · have : IsIso (((quasiIsomorphisms' A).Q ⋙ derivedTensorFunctor N).map
+  refine ⟨fun hM ↦ ?_, fun hordinary ↦ ?_⟩
+  · have : IsIso (((quasiIsomorphisms A).Q ⋙ derivedTensorFunctor N).map
         ((toHomotopyCategory A).map f) ≫ (derivedTensorFunctorCounit N).app _) := inferInstance
     exact IsIso.of_isIso_fac_left (f := (derivedTensorFunctorCounit N).app _) hnat.symm
   · have : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj P) ≫
         (tensorFunctorToDerivedCategory N).map ((toHomotopyCategory A).map f)) := inferInstance
-    exact IsIso.of_isIso_fac_left (f := ((quasiIsomorphisms' A).Q ⋙ derivedTensorFunctor N).map
+    exact IsIso.of_isIso_fac_left (f := ((quasiIsomorphisms A).Q ⋙ derivedTensorFunctor N).map
       ((toHomotopyCategory A).map f)) hnat
 
-/-! ### The closure properties -/
-
-/-- **Invertibility of the comparison passes to a direct sum.** -/
+/-- If `Mᵢ ⊗_A^𝐋 N ⟶ Mᵢ ⊗_A N` is an isomorphism for every `i`, then so is the morphism for `⨁ᵢ Mᵢ`.
+-/
 theorem isIso_derivedTensorFunctorCounit_app_directSumObj (N : Bimodule A B) {ι : Type u}
-    [DecidableEq ι] (M : ι → DifferentialGradedModule A)
+    (M : ι → DifferentialGradedModule A)
     (h : ∀ i, IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj (M i)))) :
     IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj (directSumObj M))) := by
-  choose P g hg hPorth using fun i => exists_quasiIso_leftOrthogonal_acyclic A (M i)
+  classical
+  choose P g hg hPorth using fun i ↦ exists_isQuasiIsomorphism_leftOrthogonal.{u, u, u} (M i)
   have := preservesColimit_tensorFunctorToDerivedCategory N P
   have := preservesColimit_tensorFunctorToDerivedCategory N M
-  refine (isIso_derivedTensorFunctorCounit_app_iff_quasiIso N (directSumMap P g)
-    (quasiIso_directSumMap P g
-      (fun i => isQuasiIsomorphism_of_quasiIso (g i) (hg i)))
+  refine (isIso_derivedTensorFunctorCounit_app_iff_quasiIso N (directSumMap g)
+    (quasiIso_directSumMap g hg)
     (leftOrthogonal_acyclic_directSumObj P hPorth)).2 ?_
   rw [← isIso_q_map_toHomotopyCategory_map_iff B]
-  exact isIso_map_directSumMap A P g
-    (tensorCompFunctor N ⋙ toHomotopyCategory B ⋙ (quasiIsomorphisms' B).Q)
-    (fun i => (isIso_q_map_toHomotopyCategory_map_iff B _).2
-      ((isIso_derivedTensorFunctorCounit_app_iff_quasiIso N (g i) (hg i) (hPorth i)).1 (h i)))
+  exact isIso_map_directSumMap A g
+    (tensorCompFunctor N ⋙ toHomotopyCategory B ⋙ (quasiIsomorphisms B).Q)
+    (fun i ↦ (isIso_q_map_toHomotopyCategory_map_iff B _).2
+      ((isIso_derivedTensorFunctorCounit_app_iff_quasiIso N (g i)
+        (quasiIso_of_isQuasiIsomorphism _ (hg i)) (hPorth i)).1 (h i)))
 
-/-- The image in `K(A, d)` of a translated differential graded module is the translation of its
-image. -/
-theorem toHomotopyCategory_obj_shift (A : DifferentialGradedAlgebra R)
-    (M : DifferentialGradedModule A) (k : ℤ) :
-    ((toHomotopyCategory A).obj M)⟦k⟧ = (toHomotopyCategory A).obj (shift M k) := by
-  rw [Quotient.functor_obj_shift]
-  exact congrArg (fun F : DifferentialGradedModule A ⥤ DifferentialGradedModule A => _root_.id
-    ((toHomotopyCategory A).obj (F.obj M))) (shiftFunctor_eq_shiftFunctor (A := A) k)
-
-/-- **Invertibility of the comparison passes to a translated module.** -/
+/-- If `M ⊗_A^𝐋 N ⟶ M ⊗_A N` is an isomorphism, then so is the morphism for `M[k]`. -/
 theorem isIso_derivedTensorFunctorCounit_app_shiftObj (N : Bimodule A B)
     (M : DifferentialGradedModule A) (k : ℤ)
     (h : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj M))) :
     IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj (shift M k))) :=
   isIso_app_of_iso (derivedTensorFunctorCounit N)
-    (eqToIso (toHomotopyCategory_obj_shift A M k))
+    (quotientShiftIso M k).symm
     (isIso_app_shift (derivedTensorFunctorCounit N) h k)
 
-/-- **Invertibility of the comparison at the outer terms of an admissible short exact sequence
-gives it at the middle term.** -/
+/-- Let `K ⟶ L ⟶ M` be an admissible short exact sequence. If `- ⊗_A^𝐋 N ⟶ - ⊗_A N` is an
+isomorphism at `K` and `M`, then also at `L`. -/
 theorem isIso_derivedTensorFunctorCounit_app_middle_of_admissible (N : Bimodule A B)
     {K L M : DifferentialGradedModule A} (i : K ⟶ L) (p : L ⟶ M)
     (hip : IsAdmissibleShortExact i p)
     (hK : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj K)))
     (hM : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj M))) :
     IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj L)) :=
-  isIso_app_obj₂ (derivedTensorFunctorCounit N) (associatedTriangle A i p hip)
-    (associatedTriangle_mem_distTriang A i p hip) hK hM
+  isIso_app_obj₂ (derivedTensorFunctorCounit N) (associatedTriangle i p hip)
+    (isDistinguishedTriangle_associatedTriangle i p hip) hK hM
 
-/-- **Invertibility of the comparison at the first two terms of an admissible short exact
-sequence gives it at the quotient.** -/
+/-- Let `K ⟶ L ⟶ M` be an admissible short exact sequence. If `- ⊗_A^𝐋 N ⟶ - ⊗_A N` is an
+isomorphism at `K` and `L`, then also at `M`. -/
 theorem isIso_derivedTensorFunctorCounit_app_quotient_of_admissible (N : Bimodule A B)
     {K L M : DifferentialGradedModule A} (i : K ⟶ L) (p : L ⟶ M)
     (hip : IsAdmissibleShortExact i p)
     (hK : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj K)))
     (hL : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj L))) :
     IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj M)) :=
-  isIso_app_obj₃ (derivedTensorFunctorCounit N) (associatedTriangle A i p hip)
-    (associatedTriangle_mem_distTriang A i p hip) hK hL
+  isIso_app_obj₃ (derivedTensorFunctorCounit N) (associatedTriangle i p hip)
+    (isDistinguishedTriangle_associatedTriangle i p hip) hK hL
 
-/-- Invertibility of the comparison only depends on the isomorphism class of the module. -/
+/-- Whether `M ⊗_A^𝐋 N ⟶ M ⊗_A N` is an isomorphism depends only on the isomorphism class of `M`. -/
 theorem isIso_derivedTensorFunctorCounit_app_of_iso (N : Bimodule A B)
     {M M' : DifferentialGradedModule A} (e : M ≅ M')
     (h : IsIso ((derivedTensorFunctorCounit N).app ((toHomotopyCategory A).obj M))) :
@@ -325,5 +296,3 @@ theorem isIso_derivedTensorFunctorCounit_app_of_iso (N : Bimodule A B)
     e h
 
 end DifferentialGraded.Bimodule
-
-end

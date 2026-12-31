@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.GlobalDerivedHomLinear
 public import SchemeTheory.Varieties.EulerChar.CohomologyLinear
 public import SchemeTheory.Varieties.GlobalFunctionsOverField.Defs
@@ -50,6 +51,10 @@ namespace AlgebraicGeometry.Scheme
 attribute [local instance] RingedSpace.linearGlobalFunctions
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
+
+/-- `AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions` as a composite. -/
+theorem baseFieldToGlobalFunctions_eq :
+    baseFieldToGlobalFunctions k f = ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom := rfl
 
 /-- The image of $c \in k$ in $\Gamma(X, \mathcal O_X)$ is the image under $f$ of the global
 function $c$ of $\operatorname{Spec} k$. -/

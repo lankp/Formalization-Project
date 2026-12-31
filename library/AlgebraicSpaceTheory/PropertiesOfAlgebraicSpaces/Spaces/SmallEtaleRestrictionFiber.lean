@@ -2,58 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleRestrictionFiber.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.Topology.Separation.CompletelyRegular
+public import Mathlib.Topology.Compactification.OnePoint.Basic
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingEtaleInvariance
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZero
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageStalkAbelian
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The fibre at a lift of the restriction of a sheaf along an étale morphism
+# The stalks of a restriction along an étale morphism
 
-Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over a scheme `S`, let `x̄` be a
-geometric point of `Y` and let `t` be a lift of `x̄` to `X`.  Restriction of sheaves along `f`
-is restriction along postcomposition of étale charts, so the fibre at the point of the small
-étale site attached to `t` of the restriction of a sheaf on `Y` is a colimit of the same
-sections as the fibre at `x̄` of the sheaf itself, reindexed along postcomposition.  That
-reindexing is initial, so the two fibres agree:
-
-`(F|_X)_t = F_x̄`.
-
-This is Stacks' Equation 08GT with coefficients in an arbitrary category with colimits of the
-size of the site, in the shape in which a point of a site computes its fibre.
+Let `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `x̄` be a geometric point of
+`Y` and let `t` be a lift of `x̄` to `X`.  For a sheaf `F` on the small étale site of `Y` the stalk
+of `F|_X` at `t` is the stalk of `F` at `x̄`.  This is Stacks 08GT.  The reason is that the étale
+neighbourhoods of `t` are initial among those of `x̄`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.liftNeighborhoodPostcomp` is postcomposition from the small étale
-  neighbourhoods of the geometric point attached to a lift to the small étale neighbourhoods
-  of the original point.
-* `AlgebraicGeometry.Space.liftFiberPostcomp` is the same functor read on the categories of
-  elements of the two fibre functors: it sends a lift of `t` to an étale chart `W` of `X` to
-  the induced lift of `x̄` to `W` viewed as a chart of `Y`.
+* `AlgebraicGeometry.Space.restrictionPresheafFiberIso`: the isomorphism for presheaves with values
+  in a category with colimits.
+* `AlgebraicGeometry.Space.restrictionSheafFiberIso`: the isomorphism for abelian sheaves.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.restrictionPresheafFiberIso`: for the fibre functors of points of the
-  small étale site, the fibre at `t` of the restriction of a presheaf on `Y` is its fibre at `x̄`,
-  naturally in the presheaf.
-* `AlgebraicGeometry.Space.restrictionPresheafFiberIso_toPresheafFiber`: that comparison on
-  germs, which characterises it.
-* `AlgebraicGeometry.Space.restrictionSheafFiberIso` and
-  `AlgebraicGeometry.Space.restrictionSheafFiberIso_toPresheafFiber`: the same for sheaves and
-  the restriction functor `AlgebraicGeometry.Space.abelianEtaleRestriction`.
-
-## Implementation notes
-
-The geometric point of `Y` obtained by pushing the geometric point attached to a lift `t`
-forward along `f` is the original point `x̄`, but it is not *syntactically* so: its section is
-`f ∘ t` rather than `x̄`'s own section, and the two agree only by the defining property of `t`.
-The small étale neighbourhoods of the two points therefore have the same charts and the same
-lifts and differ only in which proposition the lift is required to satisfy, so
-`AlgebraicGeometry.Space.liftImageNeighborhoodEquiv` is the identity on all data.
+* `AlgebraicGeometry.Space.restrictionPresheafFiberIso_toPresheafFiber`,
+  `AlgebraicGeometry.Space.restrictionSheafFiberIso_toPresheafFiber`: their values on germs.
 
 ## References
 
@@ -74,9 +52,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
   {x : GeometricPoint B S hS Y.1}
 
-/-- The small étale neighbourhoods of the image under `f` of the geometric point attached to a
-lift `t` of `x̄` are the small étale neighbourhoods of `x̄`: the chart and the lift are the same
-data, and only the proposition they satisfy is spelled differently. -/
+/-- The étale neighbourhoods of the image under `f` of the geometric point given by a lift `t` of
+`x̄` are the étale neighbourhoods of `x̄`. -/
 def liftImageNeighborhoodEquiv (t : GeometricPointLift B S hS f.hom x) :
     SmallEtaleNeighborhood (geometricPointMap f.hom (liftGeometricPoint B S hS f t)) ≌
       SmallEtaleNeighborhood x where
@@ -90,27 +67,25 @@ def liftImageNeighborhoodEquiv (t : GeometricPointLift B S hS f.hom x) :
       map g := ⟨g.hom, g.point_comp⟩
       map_id _ := rfl
       map_comp _ _ := rfl }
-  unitIso := NatIso.ofComponents (fun A => Iso.refl A) (fun _ => rfl)
-  counitIso := NatIso.ofComponents (fun A => Iso.refl A) (fun _ => rfl)
+  unitIso := NatIso.ofComponents (fun A ↦ Iso.refl A) (fun _ ↦ rfl)
+  counitIso := NatIso.ofComponents (fun A ↦ Iso.refl A) (fun _ ↦ rfl)
   functor_unitIso_comp _ := rfl
 
-/-- Postcomposition with `f`, from the small étale neighbourhoods of the geometric point
-attached to a lift `t` of `x̄` to the small étale neighbourhoods of `x̄`. -/
+/-- Composition with `f`, from the étale neighbourhoods of a lift of `x̄` to those of `x̄`. -/
 def liftNeighborhoodPostcomp (t : GeometricPointLift B S hS f.hom x) :
     SmallEtaleNeighborhood (liftGeometricPoint B S hS f t) ⥤ SmallEtaleNeighborhood x :=
   SmallEtaleNeighborhood.postcomp B S hS f hf (liftGeometricPoint B S hS f t) ⋙
     (liftImageNeighborhoodEquiv B S hS f t).functor
 
-/-- Postcomposition is initial on the neighbourhoods of the point attached to a lift. -/
+/-- Composition with `f` is initial on the étale neighbourhoods of a lift. -/
 instance initial_liftNeighborhoodPostcomp (t : GeometricPointLift B S hS f.hom x) :
     (liftNeighborhoodPostcomp B S hS f hf t).Initial :=
   have := SmallEtaleNeighborhood.initial_postcomp B S hS f hf
     (liftGeometricPoint B S hS f t)
   Functor.initial_comp_equivalence _ _
 
-/-- Postcomposition with `f` read on the categories of elements of the two fibre functors: a
-lift of the geometric point attached to `t` into an étale chart `W` of `X` goes to the induced
-lift of `x̄` into `W` viewed as an étale chart of `Y`. -/
+/-- Composition with `f`, from the categories of elements of the fibre functor at a lift of `x̄` to
+that of the fibre functor at `x̄`. -/
 def liftFiberPostcomp (t : GeometricPointLift B S hS f.hom x) :
     (liftSitePoint B S hS f t).fiber.Elements ⥤
       (etaleSitePoint B S hS Y.1 x Y.2).fiber.Elements :=
@@ -118,7 +93,7 @@ def liftFiberPostcomp (t : GeometricPointLift B S hS f.hom x) :
     liftNeighborhoodPostcomp B S hS f hf t ⋙
       (neighborhoodFiberElementsEquiv B S hS Y.1 x).functor
 
-/-- The reindexing of elements is initial, postcomposition being initial on neighbourhoods. -/
+/-- Composition with `f` is initial on the categories of elements of the fibre functors. -/
 instance initial_liftFiberPostcomp (t : GeometricPointLift B S hS f.hom x) :
     (liftFiberPostcomp B S hS f hf t).Initial := by
   have : (liftNeighborhoodPostcomp B S hS f hf t ⋙
@@ -138,9 +113,8 @@ section Fiber
 
 variable {A : Type v} [Category.{w} A] [HasColimitsOfSize.{u, u} A]
 
-/-- For the fibre functors of points of the small étale site, the fibre at the point attached to
-a lift `t` of `x̄` of the restriction along `f` of a presheaf on the small étale site of `Y` is
-the fibre of that presheaf at `x̄`, naturally in the presheaf. -/
+/-- The fibre at a lift `t` of `x̄` of the restriction to `X` of a presheaf on the small étale site
+of `Y` is the fibre of the presheaf at `x̄`. -/
 @[stacks 08GT "the fibre of a restriction at a lift"]
 def restrictionPresheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
     (Functor.whiskeringLeft (SmallEtale B S hS X.1)ᵒᵖ (SmallEtale B S hS Y.1)ᵒᵖ A).obj
@@ -151,9 +125,8 @@ def restrictionPresheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
     (Functor.Elements.π (etaleSitePoint B S hS Y.1 x Y.2).fiber).op
     (liftFiberPostcomp B S hS f hf t).op
 
-/-- On germs, `AlgebraicGeometry.Space.restrictionPresheafFiberIso` carries the germ at the lift
-`t` of a section over an étale chart `W` of `X` to the germ at `x̄` of the same section, read over
-the chart `W` of `Y` and at the induced lift. -/
+/-- The isomorphism `restrictionPresheafFiberIso` maps the germ at `t` of a section over a chart `W`
+of `X` to the germ at `x̄` of the same section over `W`, as a chart of `Y`. -/
 @[stacks 08GT "the comparison on germs"]
 theorem restrictionPresheafFiberIso_toPresheafFiber (t : GeometricPointLift B S hS f.hom x)
     (P : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ A) (W : SmallEtale B S hS X.1)
@@ -169,20 +142,18 @@ theorem restrictionPresheafFiberIso_toPresheafFiber (t : GeometricPointLift B S 
 
 end Fiber
 
-/-- For abelian sheaves, the fibre at the point attached to a lift
-`t` of `x̄` of the restriction along `f` of an abelian sheaf on the small étale site of `Y` is
-its fibre at `x̄`, naturally in the sheaf. -/
+/-- The stalk at a lift `t` of `x̄` of the restriction to `X` of an abelian sheaf on the small étale
+site of `Y` is the stalk of the sheaf at `x̄`. -/
 @[stacks 08GT "the fibre of a restriction of abelian sheaves at a lift"]
 def restrictionSheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
     abelianEtaleRestriction B S hS f hf ⋙ (liftSitePoint B S hS f t).sheafFiber ≅
       (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u}) :=
   NatIso.ofComponents
-    (fun G => (restrictionPresheafFiberIso B S hS f hf t).app G.obj)
-    (fun α => (restrictionPresheafFiberIso B S hS f hf t).hom.naturality α.hom)
+    (fun G ↦ (restrictionPresheafFiberIso B S hS f hf t).app G.obj)
+    (fun α ↦ (restrictionPresheafFiberIso B S hS f hf t).hom.naturality α.hom)
 
-/-- On germs, `AlgebraicGeometry.Space.restrictionSheafFiberIso` carries the germ at
-the lift `t` of a section over an étale chart `W` of `X` to the germ at `x̄` of the same section
-over `W` read as a chart of `Y`, at the induced lift. -/
+/-- The isomorphism `restrictionSheafFiberIso` maps the germ at `t` of a section over a chart `W` of
+`X` to the germ at `x̄` of the same section over `W`, as a chart of `Y`. -/
 @[stacks 08GT "the comparison of abelian sheaf fibres on germs"]
 theorem restrictionSheafFiberIso_toPresheafFiber (t : GeometricPointLift B S hS f.hom x)
     (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})

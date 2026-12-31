@@ -2,48 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Immersions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ZariskiCover
-public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.RepresentableByAlgebraicSpaces
-public import Mathlib.CategoryTheory.MorphismProperty.Representable
-public import Mathlib.CategoryTheory.Subfunctor.Image
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Local criteria for immersions of algebraic spaces
+# Representable properties of morphisms of algebraic spaces
 
 A morphism of algebraic spaces over a scheme `S` is an open immersion, a closed immersion or an
-immersion exactly when every one of its base changes to a representable presheaf is. Each of the
-three properties is `(P.inverseImage (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf`
-for a property `P` of morphisms of schemes, and the results are proved for an arbitrary `P`.
+immersion if every base change of it to a scheme over `S` is.  Each of these is
+`(P.inverseImage (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf` for a property `P` of
+morphisms of schemes, and the results hold for every `P`.
 
 ## Main results
 
-* `CategoryTheory.MorphismProperty.presheaf_iff_forall_presheaf_pullback_snd`: a morphism
-  of presheaves satisfies `P.presheaf` if and only if each of its base changes to a
-  representable presheaf does.
-* `CategoryTheory.MorphismProperty.presheaf_of_isIso`: an isomorphism of presheaves
-  satisfies `P.presheaf`.
-* `AlgebraicGeometry.IsAlgebraicSpace.of_iso`: being an algebraic space is invariant under
-  isomorphism of presheaves.
-* `AlgebraicGeometry.Space.isOpenSubspace_top` and
-  `AlgebraicGeometry.Space.isZariskiCover_top`: an algebraic space is an open subspace of
-  itself, and the one-member family consisting of itself is a Zariski covering of it.
-* `AlgebraicGeometry.Space.exists_surjective_etale_chart_of_presheaf` and
-  `AlgebraicGeometry.Space.exists_isZariskiCover_of_presheaf`: a morphism satisfying
-  `P.presheaf` has a surjective étale chart, respectively a Zariski covering of its
-  target, along which the base change again satisfies `P.presheaf`.
-* `AlgebraicGeometry.Space.exists_etale_isPullback_presheaf_of_chart`: a surjective étale
-  chart of the target along which the base change satisfies `P.presheaf` makes every
-  representable base change satisfy `P.presheaf` after a surjective étale morphism of the
-  site.
-* `CategoryTheory.MorphismProperty.relative_isStableUnderComposition`: the relative property
-  attached to a morphism property stable under composition is again stable under composition,
-  so that `CategoryTheory.MorphismProperty.comp_mem` applies to it.
+* `CategoryTheory.MorphismProperty.presheaf_iff_forall_presheaf_pullback_snd`: a morphism of
+  presheaves has the property if and only if its base changes to representable presheaves do.
+* `CategoryTheory.MorphismProperty.presheaf_of_isIso`: isomorphisms have the property.
+* `AlgebraicGeometry.Space.mono_of_presheaf`: a morphism which is representable by monomorphisms is
+  a monomorphism.
+* `AlgebraicGeometry.IsAlgebraicSpace.of_iso`: a presheaf isomorphic to an algebraic space is one.
+* `AlgebraicGeometry.Space.isZariskiCover_top`: an algebraic space covers itself.
+* `AlgebraicGeometry.Space.exists_surjective_etale_chart_of_presheaf`,
+  `AlgebraicGeometry.Space.exists_isZariskiCover_of_presheaf`: the property holds on a surjective
+  étale chart, and on a Zariski covering, of the target.
+* `AlgebraicGeometry.Space.exists_etale_isPullback_presheaf_of_chart`: if it holds on one
+  surjective étale chart, then it holds on every scheme over the target after a surjective étale
+  base change.
 
 ## References
 
@@ -63,15 +53,15 @@ namespace CategoryTheory.MorphismProperty
 
 variable {C : Type u} [Category.{v} C] (P : MorphismProperty C) {F G : Cᵒᵖ ⥤ Type v}
 
-/-- An isomorphism of presheaves satisfies `P.presheaf` as soon as `P` contains the
+/-- An isomorphism of presheaves is representable with every property `P` which contains the
 identities and respects isomorphisms. -/
 theorem presheaf_of_isIso [P.ContainsIdentities] [P.RespectsIso] (f : F ⟶ G) [IsIso f] :
     P.presheaf f :=
   relative.of_exists fun a g ↦
     ⟨a, g ≫ inv f, 𝟙 a, IsPullback.of_vert_isIso ⟨by simp⟩, P.id_mem a⟩
 
-/-- If every base change of `f` to a representable presheaf satisfies `P.presheaf`, then so
-does `f`. -/
+/-- If every base change of `f` to a representable presheaf is representable with `P`, then so is
+`f`. -/
 theorem presheaf_of_forall_presheaf_pullback_snd [P.RespectsIso] {f : F ⟶ G}
     (h : ∀ (Z : C) (g : yoneda.obj Z ⟶ G), P.presheaf (pullback.snd f g)) :
     P.presheaf f := by
@@ -81,8 +71,8 @@ theorem presheaf_of_forall_presheaf_pullback_snd [P.RespectsIso] {f : F ⟶ G}
     hq.rep.snd (𝟙 _), ?_, hq.property_snd (𝟙 _)⟩
   simpa using ((hq.rep.isPullback (𝟙 _)).flip.paste_vert (IsPullback.of_hasPullback f g).flip).flip
 
-/-- A morphism of presheaves satisfies `P.presheaf` precisely when each of its base changes
-to a representable presheaf does. -/
+/-- A morphism of presheaves is representable with `P` if and only if each of its base changes to a
+representable presheaf is. -/
 theorem presheaf_iff_forall_presheaf_pullback_snd [P.RespectsIso] (f : F ⟶ G) :
     P.presheaf f ↔ ∀ (Z : C) (g : yoneda.obj Z ⟶ G), P.presheaf (pullback.snd f g) := by
   have := relative_isStableUnderBaseChange (F := yoneda) P
@@ -95,33 +85,56 @@ namespace AlgebraicGeometry
 /-- A presheaf isomorphic to an algebraic space over `S` is an algebraic space over `S`. -/
 theorem IsAlgebraicSpace.of_iso {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {F F' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (h : IsAlgebraicSpace B S hS F) (e : F ≅ F') :
-    IsAlgebraicSpace B S hS F' where
-  isSheaf := (Presheaf.isSheaf_of_iso_iff e).1 h.isSheaf
-  diagonal_representable := by
-    refine (MorphismProperty.arrow_mk_iso_iff yoneda.relativelyRepresentable
-      (Arrow.isoMk e (Limits.prod.mapIso e e) ?_)).1 h.diagonal_representable
-    simp [diag]
-  exists_atlas := by
-    obtain ⟨U, a, h₁, h₂⟩ := h.exists_atlas
-    exact ⟨U, a ≫ e.hom, MorphismProperty.RespectsIso.postcomp _ e.hom a h₁,
-      MorphismProperty.RespectsIso.postcomp _ e.hom a h₂⟩
+    IsAlgebraicSpace B S hS F' :=
+  isAlgebraicSpace_of_iso B S hS e.symm h
 
 namespace Space
+
+section Mono
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- A morphism of presheaves which is representable by monomorphisms of schemes is a monomorphism.
+-/
+theorem mono_of_presheaf {P : MorphismProperty Scheme.{u}}
+    {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
+    (hP : P ≤ MorphismProperty.monomorphisms Scheme.{u})
+    (hf : (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f) : Mono f :=
+  MorphismProperty.presheaf_monomorphisms_le_monomorphisms _
+    (MorphismProperty.relative_monotone
+      (fun _ _ _ h ↦ (BigFppfOver.toScheme B S hS).mono_of_mono_map (hP _ h)) _ hf)
+
+/-- A morphism of the big fppf site of `S` which is an open immersion of schemes is a monomorphism.
+-/
+lemma inverseImage_isOpenImmersion_le_monomorphisms :
+    (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty
+      Scheme.{u})
+        (BigFppfOver.toScheme B S hS)) ≤
+      MorphismProperty.monomorphisms (BigFppfOver B S hS) :=
+  fun _ _ _ (_ : _root_.AlgebraicGeometry.IsOpenImmersion _) ↦
+    (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
+
+/-- An open immersion of presheaves on the big fppf site of `S` is a monomorphism. -/
+lemma mono_of_presheaf_isOpenImmersion {F P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : P ⟶ F}
+    (hp : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} :
+      MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf p) : Mono p :=
+  Space.mono_of_isOpenImmersion B S hS p hp
+
+end Mono
 
 section Top
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The top subfunctor of an algebraic space is an open subspace of it: its inclusion is an
-isomorphism. -/
+/-- An algebraic space is an open subspace of itself. -/
 theorem isOpenSubspace_top (hF : IsAlgebraicSpace B S hS F) :
     IsOpenSubspace B S hS (⊤ : Subfunctor F) :=
   ⟨hF.of_iso (asIso (Subfunctor.ι (⊤ : Subfunctor F))).symm,
     MorphismProperty.presheaf_of_isIso _ _⟩
 
-/-- An algebraic space over `S` is Zariski covered by the one-member family consisting of its top
-subfunctor. -/
+/-- An algebraic space is a Zariski covering of itself. -/
 theorem isZariskiCover_top (hF : IsAlgebraicSpace B S hS F) :
     IsZariskiCover B S hS PUnit.{u + 1} (fun _ ↦ (⊤ : Subfunctor F)) :=
   ⟨fun _ ↦ isOpenSubspace_top hF,
@@ -133,9 +146,8 @@ end Top
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (P : MorphismProperty Scheme.{u}) {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- A morphism of presheaves on the big fppf site of `S` which satisfies the presheaf
-property attached to `P` has a surjective étale chart of its target along which its base
-change again satisfies that property, as soon as its target is an algebraic space. -/
+/-- Let `f : F ⟶ G` be a morphism to an algebraic space which is representable with `P`. Then `G`
+has a surjective étale chart such that the base change of `f` to it is representable with `P`. -/
 theorem exists_surjective_etale_chart_of_presheaf [P.RespectsIso]
     (hG : IsAlgebraicSpace B S hS G) {f : F ⟶ G}
     (hf : (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f) :
@@ -151,9 +163,8 @@ theorem exists_surjective_etale_chart_of_presheaf [P.RespectsIso]
   exact ⟨V, g, h₁, h₂,
     ((MorphismProperty.presheaf_iff_forall_presheaf_pullback_snd _ f).1 hf) V g⟩
 
-/-- A morphism of presheaves on the big fppf site of `S` which satisfies the presheaf
-property attached to `P` has a Zariski covering of its target along which its base change
-again satisfies that property, as soon as its target is an algebraic space. -/
+/-- Let `f : F ⟶ G` be a morphism to an algebraic space which is representable with `P`. Then `G`
+has a Zariski covering such that the base change of `f` to each member is representable with `P`. -/
 theorem exists_isZariskiCover_of_presheaf (hG : IsAlgebraicSpace B S hS G) {f : F ⟶ G}
     (hf : (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf f) :
     ∃ (I : Type u) (U : I → Subfunctor G), IsZariskiCover B S hS I U ∧
@@ -164,11 +175,10 @@ theorem exists_isZariskiCover_of_presheaf (hG : IsAlgebraicSpace B S hS G) {f : 
   exact ⟨PUnit.{u + 1}, fun _ ↦ ⊤, isZariskiCover_top hG,
     fun _ ↦ MorphismProperty.pullback_snd _ _ hf⟩
 
-/-- A surjective étale chart `g` of the target along which the base change of `f` satisfies
-the presheaf property attached to `P` produces, over every representable base change of `f`,
-a surjective étale morphism of the site after which that base change again satisfies the
-property. -/
-theorem exists_etale_isPullback_presheaf_of_chart [P.RespectsIso] {f : F ⟶ G}
+/-- Let `g` be a surjective étale chart of `G` such that the base change of `f : F ⟶ G` to it is
+representable with `P`. Then for every `h : yoneda.obj a ⟶ G` there is a surjective étale morphism
+`q : c ⟶ a` such that the base change of `f` along `yoneda.map q ≫ h` is representable with `P`. -/
+theorem exists_etale_isPullback_presheaf_of_chart {f : F ⟶ G}
     {V : BigFppfOver B S hS} {g : yoneda.obj V ⟶ G}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -200,11 +210,7 @@ end Space
 
 end AlgebraicGeometry
 
-add_to_stacks 02YV "parts (1)-(3), in the generality of a relatively representable morphism \
-property: the relative property of a property stable under composition is again stable under \
-composition" CategoryTheory.MorphismProperty.relative_isStableUnderComposition
-add_to_stacks 02YV "parts (1)-(3), the conclusion read off from that stability: a composite of \
-two morphisms with a property stable under composition again has it"
+add_to_stacks 02YV "parts (1)-(3), for a property stable under composition"
+  CategoryTheory.MorphismProperty.relative_isStableUnderComposition
+add_to_stacks 02YV "parts (1)-(3), for the composition of two morphisms"
   CategoryTheory.MorphismProperty.comp_mem
-
-end

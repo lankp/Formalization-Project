@@ -2,59 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/AlmostBlowUp/IsomorphismAwayFromCenter.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import SchemeTheory.Divisors.EffectiveCartier
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
 public import SchemeTheory.MoreOnFlatness.MoreMorphisms.AlmostBlowUp.SupportedSections
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
-# Closed subschemes that are isomorphisms away from a closed subset
+# Closed subschemes that are isomorphisms outside a closed subset
 
-For a closed subset `Z` of a scheme `X`, the ideal sheaf of sections of the structure sheaf
-supported on `Z` is the kernel of the inclusion of the open complement of `Z`. Consequently the
-closed subscheme cut out by a quasi-coherent ideal sheaf `J` restricts to an isomorphism over the
-complement of `Z` exactly when `J` is contained in that ideal sheaf, so the supported-sections
-ideal cuts out the largest closed subscheme that is an isomorphism away from `Z`.
-
-That is what makes the modification of an almost blowup square an isomorphism away from the
-centre of the square: the modification agrees, after removing the sections supported on the
-exceptional subscheme, with the blowup of the centre, and both the removal and the blowup are
-isomorphisms over the complement of the centre.
+Let $Z$ be a closed subset of a scheme $X$. The ideal of sections supported on $Z$ is the kernel of
+the inclusion of the complement. It is the largest ideal sheaf whose closed subscheme is $X$ over
+the complement of $Z$.
 
 ## Main results
 
-* `AlgebraicGeometry.supportedSectionsIdeal_eq_complementKernel`: the ideal of sections supported
-  on a closed set is the kernel of the inclusion of its open complement.
-* `AlgebraicGeometry.restrict_isIso_iff_comap_bot`: the closed immersion cut out by an ideal sheaf
-  restricts to an isomorphism over an open exactly when the inverse-image ideal there is trivial.
-* `AlgebraicGeometry.isIso_restrict_iff_le_supportedSectionsIdeal`: that restriction is an
-  isomorphism over the complement of a closed set exactly when the ideal sheaf is contained in the
-  ideal of sections supported on that set.
-
-## Implementation notes
-
-`AlgebraicGeometry.restrict_isIso_iff_comap_bot` compares the closed subscheme of the
-inverse-image ideal with the restriction of the closed immersion along the canonical isomorphism
-between the inverse image of an ideal sheaf and the pullback of its closed subscheme; both
-directions then reduce to the criterion that a closed immersion is an isomorphism exactly when its
-kernel vanishes.
-
-`AlgebraicGeometry.isIso_restrict_compl_support` cancels the supported-sections factor out of the
-identification that the almost blowup square provides. The identification is of schemes over `X`,
-so restricting it over the complement of the centre leaves a commuting triangle in which two of
-the three morphisms are known to be isomorphisms: the blowup morphism by
-`AlgebraicGeometry.isIso_blowUp_restrict_compl_support`, and the supported-sections closed
-immersion by `AlgebraicGeometry.isIso_restrict_iff_le_supportedSectionsIdeal` applied to the
-exceptional subscheme, whose complement is the inverse image of the complement of the centre.
+* `AlgebraicGeometry.supportedSectionsIdeal_eq_complementKernel`
+* `AlgebraicGeometry.restrict_isIso_iff_comap_bot`: a closed subscheme is everything over an open if
+  and only if the restriction of its ideal is zero
+* `AlgebraicGeometry.isIso_restrict_iff_le_supportedSectionsIdeal`
 
 ## References
 
@@ -62,7 +35,7 @@ exceptional subscheme, whose complement is the inverse image of the complement o
 * [Stacks Project, Tag 0EV8](https://stacks.math.columbia.edu/tag/0EV8)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
 open CategoryTheory Opposite TopologicalSpace
 
@@ -70,9 +43,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The ideal of sections supported on a closed set is the kernel of the inclusion of its open
+/-- The ideal of sections supported on a closed subset is the kernel of the inclusion of its
 complement. -/
-public theorem supportedSectionsIdeal_eq_complementKernel {X : Scheme.{u}} (Z : Set X)
+theorem supportedSectionsIdeal_eq_complementKernel {X : Scheme.{u}} (Z : Set X)
     (hZ : IsClosed Z) :
     supportedSectionsIdeal Z =
       (Scheme.Opens.ι (X := X) ⟨Zᶜ, hZ.isOpen_compl⟩).ker := by
@@ -95,9 +68,9 @@ public theorem supportedSectionsIdeal_eq_complementKernel {X : Scheme.{u}} (Z : 
       (fun V : X.affineOpens => RingHom.ker (j.app V.1).hom)
   exact congrArg _ (funext hN)
 
-/-- The closed immersion cut out by an ideal sheaf restricts to an isomorphism over an open
-exactly when the inverse-image ideal on that open is trivial. -/
-public theorem restrict_isIso_iff_comap_bot {X : Scheme.{u}} (J : X.IdealSheafData)
+/-- The closed immersion of an ideal sheaf is an isomorphism over an open `U` if and only if the
+inverse image of the ideal sheaf on `U` is zero. -/
+theorem restrict_isIso_iff_comap_bot {X : Scheme.{u}} (J : X.IdealSheafData)
     (U : X.Opens) :
     IsIso (J.subschemeι ∣_ U) ↔ J.comap U.ι = ⊥ := by
   let e : (J.comap U.ι).subscheme ≅ (J.subschemeι ⁻¹ᵁ U).toScheme :=
@@ -108,11 +81,10 @@ public theorem restrict_isIso_iff_comap_bot {X : Scheme.{u}} (J : X.IdealSheafDa
   rw [← isIso_comp_left_iff e.hom (J.subschemeι ∣_ U), he,
     IsClosedImmersion.isIso_iff_ker_eq_bot, Scheme.IdealSheafData.ker_subschemeι]
 
-/-- **Stacks Project, Tag 0EV8.** The closed subscheme cut out by an ideal sheaf is an
-isomorphism over the complement of a closed set exactly when the ideal sheaf is contained in the
-ideal of sections supported on that set. -/
+/-- The closed immersion of an ideal sheaf is an isomorphism over the complement of a closed subset
+`Z` if and only if the ideal sheaf is contained in the ideal of sections supported on `Z`. -/
 @[stacks 0EV8 "(1) iff (2)"]
-public theorem isIso_restrict_iff_le_supportedSectionsIdeal {X : Scheme.{u}} (Z : Set X)
+theorem isIso_restrict_iff_le_supportedSectionsIdeal {X : Scheme.{u}} (Z : Set X)
     (hZ : IsClosed Z) (J : X.IdealSheafData) :
     IsIso (J.subschemeι ∣_ (⟨Zᶜ, hZ.isOpen_compl⟩ : X.Opens)) ↔
       J ≤ supportedSectionsIdeal Z := by

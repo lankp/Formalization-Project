@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPullbackSymmetric.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -14,27 +14,8 @@ public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackUnitalCoun
 /-!
 # The pullback of a symmetric algebra along a morphism of ringed topoi
 
-Let `f : X ⟶ Y` be a morphism of ringed topoi, `M` a sheaf of `𝒪_Y`-modules and `Sym(M)` a
-symmetric algebra of `M`. The pullback `f^*Sym(M)` of sheaves of graded algebras (Stacks 0FQX) is
-a symmetric algebra of `f^*M`: the comparison `Sym(f^*M) ⟶ f^*Sym(M)` extending the pullback of
-the generator is an isomorphism in every degree. Its inverse is the transpose, along the graded
-adjunction `f^* ⊣ f_*`, of the homomorphism `Sym(M) ⟶ f_*Sym(f^*M)` extending the transposed
-generator; the two composites are the identity by the universal properties, once the unit and the
-counit of the graded adjunction are known to preserve the unit sections.
-
-## Main results
-
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.unitApp_map_one`: the unit of the graded
-  adjunction preserves the unit sections; for the counit this is `counitApp_map_one`.
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.pushforwardGradedAlgebraHom_map_one` and
-  `pushforwardGradedAlgebra_mul_one_one_comm`: the direct image preserves unital homomorphisms
-  and commutativity in degrees `(1, 1)`.
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.isIso_symmetricPullbackHom_app`: the comparison
-  `Sym(f^*M) ⟶ f^*Sym(M)` is an isomorphism in every degree.
-
 ## References
 
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
 * [Stacks Project, Tag 01CF](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
@@ -71,7 +52,7 @@ omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCom
     (i j : ℤ) (U : Y.Cᵒᵖ) (x : ((pushforwardGradedAlgebra f A).piece i).val.obj U)
     (y : ((pushforwardGradedAlgebra f A).piece j).val.obj U) (V : X.Cᵒᵖ)
     (e : (f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w)).obj (smallYoneda.{w} U.unop))).obj.obj V) :
+      ((presheafToSheaf Y.J (Type w)).obj (shrinkYoneda.{w}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f (A.piece (i + j)) U
       (((pushforwardGradedAlgebra f A).mul i j).app U x y)).hom.app V e =
       (A.mul i j).app V ((pushedSectionEquiv f (A.piece i) U x).hom.app V e)
@@ -79,8 +60,7 @@ omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCom
   transposedMultiplicationAt_apply f A i j U x y V e
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The unit of a direct image graded algebra, read through the transposed description of its
-local sections, is the constant unit of the source. -/
+/-- The adjoint of the unit of `f_* A` is the unit of `A`. -/
 theorem pushedSectionEquiv_one
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (U : Y.Cᵒᵖ) :
@@ -100,19 +80,19 @@ theorem pushedSectionEquiv_one
   rw [← h1, h2, Equiv.apply_symm_apply]
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The value of the unit of a direct image graded algebra on its transposed sections. -/
+/-- The adjoint of the unit of `f_* A` on sections. -/
 theorem pushedSectionEquiv_one_app
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (U : Y.Cᵒᵖ) (V : X.Cᵒᵖ)
     (e : (f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w)).obj (smallYoneda.{w} U.unop))).obj.obj V) :
+      ((presheafToSheaf Y.J (Type w)).obj (shrinkYoneda.{w}.obj U.unop))).obj.obj V) :
     (pushedSectionEquiv f (A.piece 0) U ((pushforwardGradedAlgebra f A).one.eval U)).hom.app V e =
       A.one.eval V := by
   rw [pushedSectionEquiv_one]
   rfl
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The direct image of a unital homomorphism of sheaves of graded algebras is unital.** -/
+/-- The direct image of a unital homomorphism is unital. -/
 theorem pushforwardGradedAlgebraHom_map_one
     {A A' : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
     (g : A ⟶ A') (hg : ∀ V, (g.app 0).val.app V (A.one.eval V) = A'.one.eval V) (U : Y.Cᵒᵖ) :
@@ -127,7 +107,7 @@ theorem pushforwardGradedAlgebraHom_map_one
   exact (hg V).trans (pushedSectionEquiv_one_app f A' U V e).symm
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **Commutativity in degrees `(1, 1)` passes to the direct image.** -/
+/-- If sections of degree one of `A` commute, then so do those of `f_* A`. -/
 theorem pushforwardGradedAlgebra_mul_one_one_comm
     (A : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (hA : ∀ (V : X.Cᵒᵖ) (x y : (A.piece 1).val.obj V),
@@ -144,7 +124,7 @@ theorem pushforwardGradedAlgebra_mul_one_one_comm
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} Y.C] in
-/-- The unit of the inverse image of a graded algebra, as the inverse image of its unit. -/
+/-- The unit of the inverse image of `B` is the inverse image of that of `B`. -/
 theorem inverseImageGradedAlgebra_one_eval
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (V : X.Cᵒᵖ) (t : (f.toToposHom.inverseImage.obj (⊤_ (Sheaf Y.J (Type w)))).obj.obj V) :
@@ -158,8 +138,7 @@ theorem inverseImageGradedAlgebra_one_eval
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} Y.C] in
-/-- The unit of a pullback graded algebra is the change-of-rings image of the unit of the inverse
-image. -/
+/-- The unit of `f^* B` is the image of that of the inverse image. -/
 theorem toposPullbackGradedAlgebra_one_eval
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (V : X.Cᵒᵖ) :
@@ -170,7 +149,7 @@ theorem toposPullbackGradedAlgebra_one_eval
   (pullbackScalarUnit_app f (B.piece 0) V _).symm
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- **The unit of the pullback-pushforward adjunction of graded algebras preserves the unit.** -/
+/-- The unit `B ⟶ f_* f^* B` is unital. -/
 theorem unitApp_map_one
     (B : SheafOfModules.GradedAlgebra.{w, w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (U : Y.Cᵒᵖ) :
@@ -210,7 +189,7 @@ variable {M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)}
   (hSc : ∀ (V : X.Cᵒᵖ) (x y : (S'.piece 1).val.obj V),
     (S'.mul 1 1).app V x y = (S'.mul 1 1).app V y x)
 
-/-- The pullback of the generator of `A`, a degree-one generator of the pullback of `A`. -/
+/-- The pullback of the generator of `A`. -/
 noncomputable abbrev pullbackGen :
     f.toRingedToposModulesHom.pullbackModules.obj M ⟶ ((gradedPull f).obj A).piece 1 :=
   f.toRingedToposModulesHom.pullbackModules.map ι
@@ -218,45 +197,43 @@ noncomputable abbrev pullbackGen :
 include hAc in
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} Y.C] in
-/-- The pulled-back generator has pairwise commuting image. -/
+/-- The values of `pullbackGen` commute. -/
 theorem pairwiseCommutes_pullbackGen : PairwiseCommutes (pullbackGen f ι) :=
-  fun U _ _ => toposPullbackGradedAlgebra_mul_one_one_comm f.toRingedToposModulesHom A hAc U _ _
+  fun U _ _ ↦ toposPullbackGradedAlgebra_mul_one_one_comm f.toRingedToposModulesHom A hAc U _ _
 
-/-- **The comparison `Sym(f^*M) ⟶ f^*Sym(M)`**: the unital homomorphism out of the symmetric
-algebra of the pulled-back module extending the pullback of the generator. -/
+/-- The homomorphism `Sym(f^* M) ⟶ f^* Sym(M)`. -/
 noncomputable def symmetricPullbackHom : UnitalHom S' ((gradedPull f).obj A) :=
   hS.isUniversal.desc _ (pullbackGen f ι) (pairwiseCommutes_pullbackGen f ι hAc)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} Y.C] in
-/-- The comparison carries the generator of `Sym(f^*M)` to the pullback of the generator. -/
+/-- `symmetricPullbackHom` takes the generator to the pullback of the generator. -/
 theorem gen_comp_symmetricPullbackHom_app_one :
     ι' ≫ (symmetricPullbackHom f ι hAc ι' hS).app 1 = pullbackGen f (ι := ι) :=
   hS.isUniversal.desc_extends _ _ _
 
-/-- The transpose of the generator of `S'`, a degree-one generator of its direct image. -/
+/-- The adjoint `M ⟶ f_* Sym^1(f^* M)` of the generator. -/
 noncomputable abbrev pushforwardGen :
     M ⟶ ((gradedPush f).obj S').piece 1 :=
   f.pullbackAdjPushforwardModulesViaComparison.unit.app M ≫ f.pushforwardModules.map ι'
 
-/-- The homomorphism `Sym(M) ⟶ f_*Sym(f^*M)` extending the transposed generator of `Sym(f^*M)`. -/
+/-- The homomorphism `Sym(M) ⟶ f_* Sym(f^* M)`. -/
 noncomputable def symmetricPushforwardHom : UnitalHom A ((gradedPush f).obj S') :=
   hA.isUniversal.desc _ (pushforwardGen f ι')
-    (fun U _ _ => pushforwardGradedAlgebra_mul_one_one_comm f S' hSc U _ _)
+    (fun U _ _ ↦ pushforwardGradedAlgebra_mul_one_one_comm f S' hSc U _ _)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The homomorphism `Sym(M) ⟶ f_*Sym(f^*M)` carries the generator to the transposed one. -/
+/-- `symmetricPushforwardHom` takes the generator to `pushforwardGen`. -/
 theorem gen_comp_symmetricPushforwardHom_app_one :
     ι ≫ (symmetricPushforwardHom f ι hA ι' hSc).app 1 = pushforwardGen f (ι' := ι') :=
   hA.isUniversal.desc_extends _ _ _
 
-/-- The inverse comparison `f^*Sym(M) ⟶ Sym(f^*M)`, the transpose of
-`symmetricPushforwardHom`. -/
+/-- The homomorphism `f^* Sym(M) ⟶ Sym(f^* M)`. -/
 noncomputable def symmetricPullbackInv : (gradedPull f).obj A ⟶ S' :=
   ((gradedAdj f).homEquiv A S').symm (symmetricPushforwardHom f ι hA ι' hSc).toHom
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse comparison is the pullback of its transpose followed by the counit. -/
+/-- `symmetricPullbackInv` is the pullback of its adjoint followed by the counit. -/
 theorem symmetricPullbackInv_eq :
     symmetricPullbackInv f ι hA ι' hSc =
       (gradedPull f).map (symmetricPushforwardHom f ι hA ι' hSc).toHom ≫
@@ -264,24 +241,25 @@ theorem symmetricPullbackInv_eq :
   (gradedAdj f).homEquiv_counit (g := (symmetricPushforwardHom f ι hA ι' hSc).toHom)
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse comparison preserves the unit. -/
+/-- `symmetricPullbackInv` is unital. -/
 theorem symmetricPullbackInv_map_one (U : X.Cᵒᵖ) :
     ((symmetricPullbackInv f ι hA ι' hSc).app 0).val.app U (((gradedPull f).obj A).one.eval U) =
       S'.one.eval U := by
   have h1 := gradedPull_map_one f (symmetricPushforwardHom f ι hA ι' hSc).toHom
     (symmetricPushforwardHom f ι hA ι' hSc).map_one U
   rw [symmetricPullbackInv_eq]
-  exact (congrArg (fun x => (((gradedAdj f).counit.app S').app 0).val.app U x) h1).trans
+  exact (congrArg (fun x ↦ (((gradedAdj f).counit.app S').app 0).val.app U x) h1).trans
     (counitApp_map_one f S' U)
 
-/-- The inverse comparison, as a unital homomorphism. -/
+/-- `symmetricPullbackInv` as a unital homomorphism. -/
 noncomputable def symmetricPullbackInvUnital : UnitalHom ((gradedPull f).obj A) S' where
   app n := (symmetricPullbackInv f ι hA ι' hSc).app n
   map_mul := (symmetricPullbackInv f ι hA ι' hSc).map_mul
   map_one := symmetricPullbackInv_map_one f ι hA ι' hSc
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse comparison is degreewise the transpose along the module adjunction. -/
+/-- The components of `symmetricPullbackInv` are the adjoints of those of `symmetricPushforwardHom`.
+-/
 theorem symmetricPullbackInv_app (n : ℤ) :
     (symmetricPullbackInv f ι hA ι' hSc).app n =
       (f.pullbackAdjPushforwardModulesViaComparison.homEquiv _ _).symm
@@ -291,7 +269,7 @@ theorem symmetricPullbackInv_app (n : ℤ) :
     (g := (symmetricPushforwardHom f ι hA ι' hSc).app n)).symm
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The comparison followed by its inverse is the identity of `Sym(f^*M)`. -/
+/-- `symmetricPullbackHom` followed by its inverse is the identity. -/
 theorem symmetricPullbackHom_comp_inv :
     (symmetricPullbackHom f ι hAc ι' hS).comp (symmetricPullbackInvUnital f ι hA ι' hSc) =
       UnitalHom.id S' := by
@@ -308,14 +286,14 @@ theorem symmetricPullbackHom_comp_inv :
     (f.pullbackAdjPushforwardModulesViaComparison.homEquiv_unit (f := ι')).symm).trans
     (Equiv.symm_apply_apply _ _)
 
-/-- The direct image of the comparison, as a unital homomorphism. -/
+/-- The direct image of `symmetricPullbackHom`. -/
 noncomputable def pushforwardSymmetricPullbackHom :
     UnitalHom ((gradedPush f).obj S') ((gradedPush f).obj ((gradedPull f).obj A)) where
   app n := ((gradedPush f).map (symmetricPullbackHom f ι hAc ι' hS).toHom).app n
   map_mul := ((gradedPush f).map (symmetricPullbackHom f ι hAc ι' hS).toHom).map_mul
   map_one := pushforwardGradedAlgebraHom_map_one f _ (symmetricPullbackHom f ι hAc ι' hS).map_one
 
-/-- The unit of the graded adjunction at `A`, as a unital homomorphism. -/
+/-- The unit `A ⟶ f_* f^* A` as a unital homomorphism. -/
 noncomputable def gradedAdjUnitUnital :
     UnitalHom A ((gradedPush f).obj ((gradedPull f).obj A)) where
   app n := ((gradedAdj f).unit.app A).app n
@@ -323,14 +301,13 @@ noncomputable def gradedAdjUnitUnital :
   map_one := unitApp_map_one f A
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The transpose of the inverse comparison followed by the direct image of the comparison is
-the unit of the graded adjunction. -/
+/-- `symmetricPushforwardHom` followed by the direct image of `symmetricPullbackHom` is the unit. -/
 theorem symmetricPushforwardHom_comp :
     (symmetricPushforwardHom f ι hA ι' hSc).comp (pushforwardSymmetricPullbackHom f ι hAc ι' hS) =
       gradedAdjUnitUnital f (A := A) := by
   refine hA.isUniversal.hom_ext (κ := ι ≫ ((gradedAdj f).unit.app A).app 1)
-    (fun U s u => pushforwardGradedAlgebra_mul_one_one_comm f ((gradedPull f).obj A)
-      (fun V x y => toposPullbackGradedAlgebra_mul_one_one_comm f.toRingedToposModulesHom A hAc
+    (fun U s u ↦ pushforwardGradedAlgebra_mul_one_one_comm f ((gradedPull f).obj A)
+      (fun V x y ↦ toposPullbackGradedAlgebra_mul_one_one_comm f.toRingedToposModulesHom A hAc
         V x y) U _ _) ?_ rfl
   rw [UnitalHom.comp_app, ← Category.assoc, gen_comp_symmetricPushforwardHom_app_one]
   change (f.pullbackAdjPushforwardModulesViaComparison.unit.app M ≫ f.pushforwardModules.map ι') ≫
@@ -340,7 +317,7 @@ theorem symmetricPushforwardHom_comp :
   exact (f.pullbackAdjPushforwardModulesViaComparison.unit.naturality ι).symm
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
-/-- The inverse comparison followed by the comparison is the identity of `f^*Sym(M)`. -/
+/-- `symmetricPullbackInv` followed by `symmetricPullbackHom` is the identity. -/
 theorem symmetricPullbackInv_comp_hom :
     symmetricPullbackInv f ι hA ι' hSc ≫ (symmetricPullbackHom f ι hAc ι' hS).toHom = 𝟙 _ := by
   apply ((gradedAdj f).homEquiv _ _).injective
@@ -350,15 +327,13 @@ theorem symmetricPullbackInv_comp_hom :
 
 omit [HasWeakSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}] in
 include hA hSc in
-/-- **The comparison `Sym(f^*M) ⟶ f^*Sym(M)` is an isomorphism in every degree.** -/
+/-- The homomorphism `Sym(f^* M) ⟶ f^* Sym(M)` is an isomorphism. -/
 theorem isIso_symmetricPullbackHom_app (n : ℤ) :
     IsIso ((symmetricPullbackHom f ι hAc ι' hS).app n) :=
   ⟨(symmetricPullbackInv f ι hA ι' hSc).app n,
-    congrArg (fun g => UnitalHom.app g n) (symmetricPullbackHom_comp_inv f ι hA hAc ι' hS hSc),
-    congrArg (fun g => Hom.app g n) (symmetricPullbackInv_comp_hom f ι hA hAc ι' hS hSc)⟩
+    congrArg (fun g ↦ UnitalHom.app g n) (symmetricPullbackHom_comp_inv f ι hA hAc ι' hS hSc),
+    congrArg (fun g ↦ Hom.app g n) (symmetricPullbackInv_comp_hom f ι hA hAc ι' hS hSc)⟩
 
 end Symmetric
 
 end DCAG.Sheaves.GradedAlgebraEssentiallySmall
-
-end

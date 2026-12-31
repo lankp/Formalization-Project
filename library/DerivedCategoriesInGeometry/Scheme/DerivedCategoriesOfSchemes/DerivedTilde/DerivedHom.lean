@@ -89,6 +89,17 @@ def derivedGlobalSectionsDerivedSheafHomTildeIso (K L : DerivedCategory (ModuleC
       (affinePseudoCoherentDerivedSheafHomIso R K L hK hL) ≪≫
     derivedGlobalSectionsTildeIso R _
 
+/-- The isomorphism `derivedGlobalSectionsDerivedSheafHomTildeIso` is the composite of its two
+steps. -/
+theorem derivedGlobalSectionsDerivedSheafHomTildeIso_hom (K L : DerivedCategory (ModuleCat.{u} R))
+    (hK : DCAG.PseudoCoherence.IsPseudoCoherent K)
+    (hL : (DerivedCategory.TStructure.t).plus L) :
+    (derivedGlobalSectionsDerivedSheafHomTildeIso R K L hK hL).hom =
+      (derivedGlobalSectionsOver (𝟙 (Spec R))).map
+          (affinePseudoCoherentDerivedSheafHomIso R K L hK hL).hom ≫
+        (derivedGlobalSectionsTildeIso R _).hom :=
+  rfl
+
 /-- Let $R$ be a commutative ring, $K$ a pseudo-coherent object of $D(R)$ and $L$ a bounded below
 object of $D(R)$.  This is the isomorphism of $R$-modules $H^n(R\operatorname{Hom}_R(K, L)) \cong
 \operatorname{Hom}_{D(R)}(K, L[n])$, the composite of

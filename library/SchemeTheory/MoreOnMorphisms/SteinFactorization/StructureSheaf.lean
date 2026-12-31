@@ -2,43 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/SteinFactorization/StructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.Topology.Sheaves.SheafCondition.Sites
-public import SchemeTheory.MoreOnMorphisms.SteinFactorization.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Normalization
 
 /-!
-# The structure sheaf of the relative normalization
+# The structure sheaf of the normalization
 
-Let `f : X ⟶ S` be a universally closed, quasi-separated morphism of schemes and let
-`S' = f.normalization` be the normalization of `S` in `X`, so that `f` factors as
-`X --f'--> S' --π--> S` with `f' = f.toNormalization` and `π = f.fromNormalization`.  This file
-proves that the canonical map `𝒪_{S'} ⟶ f'_*𝒪_X` is an isomorphism, i.e. that
-`f'_*𝒪_X = 𝒪_{S'}`.
-
-Over an affine open `U ⊆ S` the sections of `S'` are the integral closure of `Γ(S, U)` in
-`Γ(X, f⁻¹U)`, and that integral closure is everything because `f` is universally closed; this
-gives the assertion on the opens `π⁻¹U`.  The basic opens of these affine opens form a basis of
-`S'`, and on a basic open both sides are the same localization — the right-hand side by the
-qcqs lemma `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs` — so the map is an isomorphism
-on a basis, hence an isomorphism of sheaves.
+Let `f : X ⟶ S` be universally closed and quasi-separated, with factorization `X ⟶ S' ⟶ S`, `S' =
+f.normalization`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.isIntegral_app_of_universallyClosed`: for a universally closed
-  morphism and an affine open `U` of the target, `Γ(S, U) ⟶ Γ(X, f⁻¹U)` is an integral ring map.
-* `DCAG.AlgebraicGeometry.isIso_app_basicOpen`: if `g.app U` is an isomorphism for an affine
-  open `U` with qcqs preimage, then so is `g.app (Y.basicOpen r)` for every `r : Γ(Y, U)`.
-* `DCAG.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen`: a morphism of schemes whose
-  sections map is an isomorphism on the basic opens of an affine cover of the target induces an
-  isomorphism `𝒪_Y ⟶ g_*𝒪_X`.
-* `DCAG.SteinFactorization.isIso_app_toNormalization`: the sections of the relative
-  normalization over `π⁻¹U` agree with the sections of `X` over `f⁻¹U`.
-* `DCAG.SteinFactorization.isIso_c_toNormalization`: clause (3) of [Stacks, Tag 03GY], that
-  `f'_*𝒪_X = 𝒪_{S'}`.
+* `DCAG.AlgebraicGeometry.isIntegral_app_of_universallyClosed`: for a universally closed morphism,
+  `Γ(X, f⁻¹ U)` is integral over `Γ(S, U)` for `U` affine.
+* `DCAG.AlgebraicGeometry.isIso_app_basicOpen`,
+  `DCAG.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen`: criteria for `g_* 𝒪_X = 𝒪_Y`.
+* `DCAG.SteinFactorization.isIso_c_toNormalization`: the pushforward of `𝒪_X` to `S'` is `𝒪_{S'}`.
 
 ## References
 
@@ -55,10 +39,8 @@ universe u
 
 namespace DCAG.AlgebraicGeometry
 
-/-- For a universally closed morphism `f : X ⟶ Y` and an affine open `U ⊆ Y`, the ring map
-`Γ(Y, U) ⟶ Γ(X, f⁻¹U)` is integral.  This is the affine-open form of
-`AlgebraicGeometry.isIntegral_appTop_of_universallyClosed`, obtained from it by restricting `f`
-over `U`. -/
+/-- For `f : X ⟶ Y` universally closed and `U` an affine open of `Y`, the ring map `Γ(Y, U) ⟶ Γ(X,
+f⁻¹ U)` is integral. -/
 public theorem isIntegral_app_of_universallyClosed {X Y : Scheme.{u}} (f : X ⟶ Y)
     [UniversallyClosed f] {U : Y.Opens} (hU : IsAffineOpen U) : (f.app U).hom.IsIntegral := by
   have : IsAffine U.toScheme := hU
@@ -70,10 +52,8 @@ public theorem isIntegral_app_of_universallyClosed {X Y : Scheme.{u}} (f : X ⟶
     CommRingCat.hom_comp, RingHom.isIntegral_respectsIso.cancel_left_isIso,
     CommRingCat.hom_comp, RingHom.isIntegral_respectsIso.cancel_right_isIso] at h
 
-/-- Let `g : X ⟶ Y` be a morphism of schemes and let `U ⊆ Y` be an affine open whose preimage is
-quasi-compact and quasi-separated.  If `Γ(Y, U) ⟶ Γ(X, g⁻¹U)` is an isomorphism, then so is
-`Γ(Y, Y.basicOpen r) ⟶ Γ(X, g⁻¹(Y.basicOpen r))` for every section `r` over `U`: both sides are
-the localization away from `r`, the target by the qcqs lemma. -/
+/-- Let `U` be an affine open of `Y` with quasi-compact quasi-separated inverse image under `g : X ⟶
+Y`.  If `Γ(Y, U) ⟶ Γ(X, g⁻¹ U)` is an isomorphism, so is the map for each basic open of `U`. -/
 public theorem isIso_app_basicOpen {X Y : Scheme.{u}} (g : X ⟶ Y) {U : Y.Opens}
     (hU : IsAffineOpen U) (hc : IsCompact (g ⁻¹ᵁ U).1) (hqs : IsQuasiSeparated (g ⁻¹ᵁ U).1)
     [IsIso (g.app U)] (r : Γ(Y, U)) : IsIso (g.app (Y.basicOpen r)) := by
@@ -106,10 +86,8 @@ public theorem isIso_app_basicOpen {X Y : Scheme.{u}} (g : X ⟶ Y) {U : Y.Opens
   rw [key]
   infer_instance
 
-/-- A morphism `g : X ⟶ Y` of schemes for which `Γ(Y, V) ⟶ Γ(X, g⁻¹V)` is an isomorphism for
-every basic open `V` of every member of an affine open cover of `Y` satisfies `g_*𝒪_X = 𝒪_Y`:
-such basic opens form a basis of `Y`, and a morphism of sheaves that is an isomorphism on a
-basis is an isomorphism. -/
+/-- Let affine opens `V i` cover `Y`.  If the maps on sections of `g : X ⟶ Y` are isomorphisms for
+the basic opens of the `V i`, then `g_* 𝒪_X = 𝒪_Y`. -/
 public theorem isIso_c_of_isIso_app_basicOpen {X Y : Scheme.{u}} (g : X ⟶ Y) {ι : Type*}
     (V : ι → Y.Opens) (hV : ∀ i, IsAffineOpen (V i)) (hcov : ⨆ i, V i = ⊤)
     (h : ∀ (i : ι) (r : Γ(Y, V i)), IsIso (g.app (Y.basicOpen r))) : IsIso g.c := by
@@ -130,11 +108,8 @@ namespace DCAG.SteinFactorization
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [UniversallyClosed f] [QuasiSeparated f]
 
-/-- **Stacks Project, Tag 03GY.**  For a universally closed, quasi-separated morphism
-`f : X ⟶ S` and an affine open `U ⊆ S`, the canonical map from the sections of the normalization
-of `S` in `X` over `π⁻¹U` to the sections of `X` over `f⁻¹U` is an isomorphism: the former are
-the integral closure of `Γ(S, U)` in `Γ(X, f⁻¹U)`, and `Γ(X, f⁻¹U)` is already integral over
-`Γ(S, U)`. -/
+/-- For `U` an affine open of `S`, the sections of the normalization over `U` are those of `X` over
+`U`. -/
 public theorem isIso_app_toNormalization {U : S.Opens} (hU : IsAffineOpen U) :
     IsIso (f.toNormalization.app (f.fromNormalization ⁻¹ᵁ U)) := by
   let _ : Algebra ↑Γ(S, U) ↑Γ(X, f ⁻¹ᵁ U) := (f.app U).hom.toAlgebra
@@ -154,10 +129,7 @@ public theorem isIso_app_toNormalization {U : S.Opens} (hU : IsAffineOpen U) :
   exact (Scheme.Hom.appLE_congr _ le_rfl rfl (by simp [← Scheme.Hom.comp_preimage])
     fun g ↦ IsIso g).mpr key
 
-/-- **Stacks Project, Tag 03GY.**  Clause (3) of the factorization of a universally closed,
-quasi-separated morphism `f : X ⟶ S`: the canonical map from the structure sheaf of the
-normalization `S'` of `S` in `X` to the pushforward of the structure sheaf of `X` along the
-first map `f' : X ⟶ S'` is an isomorphism, that is, `f'_*𝒪_X = 𝒪_{S'}`. -/
+/-- The pushforward of `𝒪_X` to the normalization `S'` of `S` in `X` is `𝒪_{S'}`. -/
 @[stacks 03GY "pushforward_structure_sheaf"]
 public theorem isIso_c_toNormalization : IsIso f.toNormalization.c := by
   refine DCAG.AlgebraicGeometry.isIso_c_of_isIso_app_basicOpen _

@@ -2,110 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/NoetherianCoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
-public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import SchemeTheory.MorphismsOfSchemes.AffineQcohEquivalence.Basic
-public import SchemeTheory.Schemes.QcohLimits.Basic
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectAffine
 
 /-!
-# Coherence on a locally Noetherian scheme
+# Coherent modules on a locally Noetherian scheme
 
-On a locally Noetherian scheme a quasi-coherent module of finite type is coherent, and with the
-converse (which holds on any ringed space) this closes the five-way equivalence of
-[Stacks, Tag 01XZ]: coherent, quasi-coherent of finite type, of finite presentation, the `tilde`
-of a finite module on every affine open, and the same on *some* affine open covering.
+On a locally Noetherian scheme a quasi-coherent module of finite type is coherent.  The reason is
+that a quasi-coherent submodule of a quasi-coherent module of finite type is again of finite type,
+since the sections over an affine open form a Noetherian module.
 
-The engine is `isFiniteType_of_mono`: on a locally Noetherian scheme a quasi-coherent submodule
-of a quasi-coherent module of finite type is of finite type. Over an affine open `U` the ambient
-module is the `tilde` of a finite `Γ(X, U)`-module, which is a Noetherian module because
-`Γ(X, U)` is a Noetherian ring; the submodule's module of sections injects into it, hence is
-finite as well, and finiteness over every affine open is finite type by
-`isFiniteType_of_cover_isFiniteTildeOn`.
+## Main definitions
 
-Feeding that to the kernel of a map out of a finite free module gives the second condition of
-coherence. The only obstacle is that the condition of [Stacks, Tag 01BV] quantifies over the
-*slice* site at an open `W`, where no affine opens and no points are available, whereas the
-engine lives on the open subscheme `W`. `isFiniteType_of_overEquiv_functor` is the bridge: it
-transports being of finite type backwards along `AlgebraicGeometry.Scheme.Modules.overEquiv`,
-the equivalence between modules on the slice site at `W` and modules on `W` as a scheme. This is
-the transport whose absence is recorded as the blocking obstruction in the implementation notes
-of `library/SchemeTheory/CohomologyOfSchemes/CoherentTFAE/Basic.lean`.
+* `specModuleMap`: the homomorphism of the sections over an affine open given by a homomorphism of
+  modules.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isFiniteType_overEquiv_inverse` and
-  `DCAG.SheafOfModules.isFiniteType_of_overEquiv_functor`: being of finite type transports
-  between the slice site at an open `W` of a scheme and the open subscheme `W`.
-* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_of_mono`: **on a locally Noetherian scheme
-  a quasi-coherent submodule of a quasi-coherent module of finite type is of finite type.**
-* `DCAG.AlgebraicGeometry.CoherentTFAE.isFiniteType_kernel`: the kernel of a morphism from a
-  quasi-coherent module of finite type to a quasi-coherent module is of finite type.
-* `DCAG.AlgebraicGeometry.CoherentTFAE.stacksIsCoherent_of_isQuasicoherent_of_isFiniteType`:
-  **(2) ⇒ (1) of [Stacks, Tag 01XZ]**, a quasi-coherent module of finite type on a locally
-  Noetherian scheme is coherent, and `isCoherent_iff_isQuasicoherent_and_isFiniteType` for the
-  equivalence.
-* `DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_tilde`: the sheaf associated with a finite
-  module over a Noetherian ring is coherent. This is the affine model, and the witness that the
-  coherence predicate holds of modules other than the zero module.
-
-## Implementation notes
-
-`specModuleMap` is the map on sections over an affine open induced by a morphism of modules,
-built as the image of that morphism under
-`restrictFunctor U.ι ⋙ restrictFunctor hU.isoSpec.inv ⋙ moduleSpecΓFunctor`. Its injectivity
-for a monomorphism is `injective_specModuleMap`, and rests on
-`AlgebraicGeometry.mono_restrictFunctor_map` and `mono_moduleSpecΓFunctor_map`: a monomorphism of
-modules on a scheme is injective on sections over every open, and both restriction along an open
-immersion and taking global sections read off sections over a single open.
-
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` is a left adjoint, so that it preserves
-monomorphisms is not formal; `AlgebraicGeometry.mono_restrictFunctor_map` gets it from the
-sectionwise description, that a monomorphism of modules is injective on sections over every open.
-
-The two coherence predicates of this repository — `SheafOfModules.IsCoherent` of
-Stacks Tag 01BW and `DCAG.SheafOfModules.IsCoherent` of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/Coherent.lean` — are the same two
-fields under two
-names. The closure theory (Stacks 01BY, 01BZ) is stated for the second and the implications of
-Stacks 01XZ already proved are stated for the first, so both are provided here:
-`stacksIsCoherent_of_isQuasicoherent_of_isFiniteType` for the second and
-`isCoherent'_of_isQuasicoherent_of_isFiniteType` for the first, the latter by the field-by-field
-conversion. This duplication is not introduced and not resolved here. The `stacksIsCoherent_`
-prefix for a conclusion in `DCAG.SheafOfModules.IsCoherent` is the convention of
-`DCAG.AlgebraicGeometry.ProperMapping.stacksIsCoherent` and
-`AlgebraicGeometry.CoherentAbelian.stacksIsCoherent_of_isCoherent`; the unprefixed names in this
-namespace — `DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_of_isQuasicoherent_of_isFiniteType`
-of `library/SchemeTheory/CohomologyOfSchemes/LocallyNoetherian/StructureSheafCoherent.lean` and
-`DCAG.AlgebraicGeometry.CoherentTFAE.isCoherent_of_mono_of_isQuasicoherent` of
-`StacksFrontier/AlgebraicGeometry/Cohomology/LocallyNoetherian/SubQuotient.lean` — are the
-statements of the same two results for `SheafOfModules.IsCoherent`, and neither conclusion
-implies the other without that conversion.
-
-The universes are forced, not chosen: `DCAG.SheafOfModules.IsCoherent` puts the space, the
-sheaf of rings, the sections and the index types of the free modules in one universe, so
-everything here is at `Scheme.{u}` with `SheafOfModules.{u}` and no narrowing to `Type 0` is
-needed anywhere.
-
-`isFiniteType_overEquiv_inverse` is `DCAG.SheafOfModules.isFiniteType_pushforward` applied to
-`TopologicalSpace.Opens.overEquivalence`, which is available because
-`Scheme.Modules.overEquiv` is by construction a
-`SheafOfModules.pushforwardPushforwardEquivalence`, so its inverse *is* a pushforward. It is
-applied with all arguments explicit: with the ring sheaves left to unification the `IsIso`
-instance for the comparison morphism is demanded before the sheaves are known and the
-application fails.
+* `isFiniteType_of_mono`: quasi-coherent submodules of modules of finite type.
+* `isFiniteType_kernel`: kernels of homomorphisms of quasi-coherent modules.
+* `stacksIsCoherent_of_isQuasicoherent_of_isFiniteType`: quasi-coherent modules of finite type are
+  coherent.
+* `isCoherent_tilde`: the module on `Spec R` given by a finite module over a Noetherian ring is
+  coherent.
 
 ## References
 
-* [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
-* [Stacks Project, Tag 01BV](https://stacks.math.columbia.edu/tag/01BV)
-* [Stacks Project, Tag 01PB](https://stacks.math.columbia.edu/tag/01PB)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01BV, 01XZ
 -/
 
 @[expose] public section
@@ -123,10 +57,8 @@ section Transport
 
 variable {X : Scheme.{u}}
 
-/-- **Being of finite type transports from an open subscheme to the slice site.** The inverse of
-`AlgebraicGeometry.Scheme.Modules.overEquiv` is a pushforward of sheaves of modules along the
-equivalence of sites `TopologicalSpace.Opens.overEquivalence`, so this is
-`isFiniteType_pushforward`. -/
+/-- A module of finite type on an open subscheme `U` is of finite type on the site of the opens in
+`U`. -/
 theorem isFiniteType_overEquiv_inverse (U : X.Opens) {N : U.toScheme.Modules}
     (h : SheafOfModules.IsFiniteType.{u, u, u} N) :
     SheafOfModules.IsFiniteType.{u, u, u} ((Scheme.Modules.overEquiv U).inverse.obj N) :=
@@ -135,9 +67,8 @@ theorem isFiniteType_overEquiv_inverse (U : X.Opens) {N : U.toScheme.Modules}
     ((Opens.sheafRestrictSheafEquivOver (A := RingCat.{u}) U).app X.ringCatSheaf).inv
     (Iso.isIso_inv _) (Opens.sheafOfModulesEquivOverInverseUnit U X.ringCatSheaf) N h
 
-/-- **Being of finite type transports from the slice site at an open to the open subscheme, and
-back.** A sheaf of modules on the slice site at `U` is of finite type as soon as its image on the
-open subscheme `U` is. -/
+/-- A module on the site of the opens in `U` is of finite type if the module on the open subscheme
+`U` is. -/
 theorem isFiniteType_of_overEquiv_functor (U : X.Opens)
     {M : SheafOfModules.{u} (X.ringCatSheaf.over U)}
     (h : SheafOfModules.IsFiniteType.{u, u, u} ((Scheme.Modules.overEquiv U).functor.obj M)) :
@@ -159,26 +90,22 @@ section Sections
 
 variable {X : Scheme.{u}}
 
-/-- **Global sections on a spectrum preserve monomorphisms**: the global section functor reads
-off the sections over `⊤`, over which a monomorphism is injective. -/
+/-- On `Spec R` a monomorphism of modules is injective on global sections. -/
 theorem mono_moduleSpecΓFunctor_map {R : CommRingCat.{u}} {A B : (Spec R).Modules} (g : A ⟶ B)
     [Mono g] : Mono (moduleSpecΓFunctor.map g) := by
   have happ : Mono (g.app ⊤) := by
     have hg : Mono ((Scheme.Modules.toPresheaf (Spec R)).map g) := by infer_instance
     exact (NatTrans.mono_iff_mono_app _).mp hg (Opposite.op ⊤)
   rw [ModuleCat.mono_iff_injective]
-  exact fun x y hxy => (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mp happ hxy
+  exact fun x y hxy ↦ (ConcreteCategory.mono_iff_injective_of_preservesPullback _).mp happ hxy
 
-/-- **The `Γ(X, U)`-module map attached to a morphism of modules and an affine open `U`.** It is
-the image of the morphism under the restriction to `U`, the transport to `Spec Γ(X, U)` and the
-global section functor, so `specModuleMap` is to `specModule` what a functor's action on
-morphisms is to its action on objects. -/
+/-- The homomorphism of the sections over an affine open `U` given by a homomorphism of modules. -/
 noncomputable def specModuleMap {K G : X.Modules} (f : K ⟶ G) {U : X.Opens}
     (hU : IsAffineOpen U) : specModule K hU ⟶ specModule G hU :=
   moduleSpecΓFunctor.map ((Scheme.Modules.restrictFunctor hU.isoSpec.inv).map
     ((Scheme.Modules.restrictFunctor U.ι).map f))
 
-/-- **A monomorphism of modules is injective on the module attached to an affine open.** -/
+/-- A monomorphism of modules is injective on the sections over an affine open. -/
 theorem injective_specModuleMap {K G : X.Modules} (f : K ⟶ G) [Mono f] {U : X.Opens}
     (hU : IsAffineOpen U) : Function.Injective (specModuleMap f hU) := by
   have h1 : Mono ((Scheme.Modules.restrictFunctor U.ι).map f) := mono_restrictFunctor_map _ f
@@ -188,9 +115,8 @@ theorem injective_specModuleMap {K G : X.Modules} (f : K ⟶ G) [Mono f] {U : X.
   have h3 : Mono (specModuleMap f hU) := mono_moduleSpecΓFunctor_map _
   exact (ModuleCat.mono_iff_injective _).mp h3
 
-/-- **A quasi-coherent module of finite type has finite module of sections over every affine
-open.** This is the module-level content of (2) ⇒ (4) of [Stacks, Tag 01XZ], which
-`isFiniteTildeOn_of_isQuasicoherent_of_isFiniteType` packages as a statement about `tilde`. -/
+/-- The sections of a quasi-coherent module of finite type over an affine open are a finite module.
+-/
 theorem finite_specModule_of_isFiniteType (F : X.Modules) [F.IsQuasicoherent]
     [SheafOfModules.IsFiniteType.{u, u, u} F] {U : X.Opens} (hU : IsAffineOpen U) :
     Module.Finite Γ(X, U) (specModule F hU) :=
@@ -210,11 +136,8 @@ section Noetherian
 
 variable {X : Scheme.{u}} [IsLocallyNoetherian X]
 
-/-- **On a locally Noetherian scheme a quasi-coherent submodule of a quasi-coherent module of
-finite type is of finite type.** Over an affine open `U` the ambient module has a finite module
-of sections over the Noetherian ring `Γ(X, U)`, hence a Noetherian one; the submodule's module of
-sections injects into it and is therefore finite too, and finiteness over every affine open is
-finite type by (4) ⇒ (5) ⇒ (2) of [Stacks, Tag 01XZ]. -/
+/-- On a locally Noetherian scheme a quasi-coherent submodule of a quasi-coherent module of finite
+type is of finite type. -/
 theorem isFiniteType_of_mono {K G : X.Modules}
     [K.IsQuasicoherent] [G.IsQuasicoherent] [SheafOfModules.IsFiniteType.{u, u, u} G]
     (ι : K ⟶ G) [Mono ι] : SheafOfModules.IsFiniteType.{u, u, u} K := by
@@ -230,9 +153,8 @@ theorem isFiniteType_of_mono {K G : X.Modules}
   exact (isQuasicoherent_isFiniteType_of_cover_isFiniteTildeOn K
     (exists_affineOpenCover_isFiniteTildeOn K h)).2
 
-/-- **On a locally Noetherian scheme the kernel of a morphism from a quasi-coherent module of
-finite type to a quasi-coherent module is of finite type.** The kernel is quasi-coherent, and it
-is a submodule of the source. -/
+/-- On a locally Noetherian scheme the kernel of a homomorphism from a quasi-coherent module of
+finite type to a quasi-coherent module is of finite type. -/
 theorem isFiniteType_kernel {G H : X.Modules} [G.IsQuasicoherent]
     [SheafOfModules.IsFiniteType.{u, u, u} G] [H.IsQuasicoherent] (φ : G ⟶ H) :
     SheafOfModules.IsFiniteType.{u, u, u} (kernel φ) :=
@@ -246,8 +168,7 @@ section KernelOverOpen
 
 variable {X : Scheme.{u}}
 
-/-- The free module on the slice site at an open `W` of a scheme is the free module on `W` as a
-scheme, read through `AlgebraicGeometry.Scheme.Modules.overEquiv`. -/
+/-- The free module on an open subscheme `W` is the one on the site of the opens in `W`. -/
 noncomputable def freeOverEquivIso (W : X.Opens) (I : Type u) :
     (free I : SheafOfModules.{u} W.toScheme.ringCatSheaf) ≅
       (Scheme.Modules.overEquiv W).functor.obj
@@ -260,11 +181,8 @@ noncomputable def freeOverEquivIso (W : X.Opens) (I : Type u) :
 
 variable [IsLocallyNoetherian X]
 
-/-- **The second condition of [Stacks, Tag 01BV] for a quasi-coherent module of finite type on a
-locally Noetherian scheme.** The whole statement is read on the open subscheme `W`, where the
-module is quasi-coherent of finite type and the free module is quasi-coherent, so that
-`isFiniteType_kernel` applies; the conclusion comes back to the slice site along
-`isFiniteType_of_overEquiv_functor`. -/
+/-- Let `F` be a quasi-coherent module of finite type on a locally Noetherian scheme.  The kernel of
+a homomorphism from a finite free module on an open `W` to `F|_W` is of finite type. -/
 theorem isFiniteType_kernel_free_over (F : X.Modules) [F.IsQuasicoherent]
     [SheafOfModules.IsFiniteType.{u, u, u} F] (W : X.Opens) {I : Type u} [Finite I]
     (φ : (free I : SheafOfModules.{u} (X.ringCatSheaf.over W)) ⟶ F.over W) :
@@ -273,8 +191,7 @@ theorem isFiniteType_kernel_free_over (F : X.Modules) [F.IsQuasicoherent]
       (Scheme.Modules.overEquiv W).functor.obj (free I) := freeOverEquivIso W I
   have b : (Scheme.Modules.overEquiv W).functor.obj (F.over W) ≅ F.restrict W.ι :=
     (Scheme.Modules.overFunctorEquiv W).app F
-  have hq : (free (R := W.toScheme.ringCatSheaf) I).IsQuasicoherent :=
-    AffineQcohEquivalence.isQuasicoherent_free I
+  have hq : (free (R := W.toScheme.ringCatSheaf) I).IsQuasicoherent := inferInstance
   have hqr : (F.restrict W.ι).IsQuasicoherent :=
     Scheme.Modules.isQuasicoherent_restrictFunctor W.ι F
   have hqa : ((Scheme.Modules.overEquiv W).functor.obj
@@ -303,28 +220,20 @@ section Characterization
 
 variable {X : Scheme.{u}} [IsLocallyNoetherian X]
 
-/-- **(2) ⇒ (1) of [Stacks, Tag 01XZ].** A quasi-coherent module of finite type on a locally
-Noetherian scheme is coherent.
-
-Coherence is local on the base, so it is enough to check it on `⊤`; there the first condition is
-that restriction preserves finite type, and the second is `isFiniteType_kernel_free_over` after
-`isFiniteType_kernel_of_epi_comp` replaces a module with finitely many generating sections by the
-finite free module surjecting onto it. -/
+/-- On a locally Noetherian scheme a quasi-coherent module of finite type is coherent. -/
 theorem stacksIsCoherent_of_isQuasicoherent_of_isFiniteType (F : X.Modules) [F.IsQuasicoherent]
-    [SheafOfModules.IsFiniteType.{u, u, u} F] : DCAG.SheafOfModules.IsCoherent F := by
-  refine DCAG.SheafOfModules.isCoherent_of_coversTop F (fun _ : PUnit.{u + 1} => (⊤ : X.Opens))
+    [SheafOfModules.IsFiniteType.{u, u, u} F] : SheafOfModules.IsCoherent F := by
+  refine DCAG.SheafOfModules.isCoherent_of_coversTop F (fun _ : PUnit.{u + 1} ↦ (⊤ : X.Opens))
     ((Opens.coversTop_iff _ _).2 (TopologicalSpace.IsOpenCover.mk (by simp)))
-    (fun _ W _ => ⟨DCAG.SheafOfModules.isFiniteType_over_of_isFiniteType W, ?_⟩)
+    (fun _ W _ ↦ ⟨DCAG.SheafOfModules.isFiniteType_over_of_isFiniteType W, ?_⟩)
   intro N σ hσ g
   have hfin := hσ
   exact DCAG.SheafOfModules.isFiniteType_kernel_of_epi_comp σ.π g
     (isFiniteType_kernel_free_over F W (σ.π ≫ g))
 
-/-- **The sheaf associated with a finite module over a Noetherian ring is coherent.** This is the
-affine model of [Stacks, Tag 01XZ], and it is what makes the coherence predicate non-vacuous: it
-exhibits coherent modules other than the zero module. -/
+/-- The module on `Spec R` given by a finite module over a Noetherian ring `R` is coherent. -/
 theorem isCoherent_tilde {R : CommRingCat.{u}} [IsNoetherianRing R] (M : ModuleCat.{u} R)
-    [Module.Finite R M] : DCAG.SheafOfModules.IsCoherent (tilde M) :=
+    [Module.Finite R M] : SheafOfModules.IsCoherent (tilde M) :=
   have : SheafOfModules.IsFiniteType.{u, u, u} (tilde M) :=
     (AlgebraicGeometry.tilde_isFiniteType_iff M).mpr inferInstance
   stacksIsCoherent_of_isQuasicoherent_of_isFiniteType _
@@ -332,5 +241,3 @@ theorem isCoherent_tilde {R : CommRingCat.{u}} [IsNoetherianRing R] (M : ModuleC
 end Characterization
 
 end DCAG.AlgebraicGeometry.CoherentTFAE
-
-end

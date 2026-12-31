@@ -9,38 +9,14 @@ module
 public import Mathlib.RingTheory.Nullstellensatz
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.EtaleLocal.Criterion
-public import Mathlib.Algebra.CharP.Defs
-public import Mathlib.Algebra.CharZero.Infinite
 public import Mathlib.Combinatorics.Nullstellensatz
 public import Mathlib.FieldTheory.PrimeField
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Preliminaries.CommutativeAlgebra.Artinian.FiniteType
-public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
-public import SchemeTheory.MorphismsOfSchemes.Smooth.AtPoint
 public import SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
-public import Mathlib.RingTheory.Etale.Basic
-public import Mathlib.RingTheory.RingHom.Etale
-public import Mathlib.RingTheory.Unramified.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Defs
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-public import Mathlib.LinearAlgebra.Matrix.Nonsingular
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import Mathlib.RingTheory.Ideal.Operations
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.Algebra.MvPolynomial.PDeriv
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
 public import Preliminaries.CommutativeAlgebra.Kaehler.Basic
-public import Mathlib.RingTheory.Derivation.Basic
-public import Mathlib.RingTheory.Kaehler.Basic
-public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-public import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 
 /-!
 # Affine space, coordinate shears and the sub-power graph

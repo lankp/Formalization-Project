@@ -2,63 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
 public import SchemeTheory.MoreOnFlatness.Devissage.OneStep.BaseChange
-public import Preliminaries.SheavesOfModules.Quasicoherent
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
 
 /-!
 # Base change of a complete dévissage
 
-A complete dévissage stays complete after an arbitrary change of pointed base schemes with
-affine new base. The resulting stages, modules and free-module maps are the base changes of
-the original ones.
+A complete dévissage of $F/X/S$ over $s$ is carried by a morphism $(S', s') → (S, s)$ of pointed
+schemes with $S'$ affine to a complete dévissage over $s'$, whose stages are the base changes of the
+stages of the given one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DevissageStage.baseChange`: the base change of a stage of a complete
-  dévissage, along a one-step dévissage of the base-changed situation realizing the base
-  change of the given one.
-* `AlgebraicGeometry.StageIsBaseChange`: the cartesian diagrams and the compatibility of the
-  free-module map with affine base change, exhibiting one stage as a base change of another.
-* `AlgebraicGeometry.ChainIsBaseChange`: the same at every stage of a chain.
+* `AlgebraicGeometry.DevissageStage.baseChange`: the base change of a stage
+* `AlgebraicGeometry.StageIsBaseChange`, `AlgebraicGeometry.ChainIsBaseChange`: a stage or a chain
+  is a base change of another one
 
 ## Main results
 
-* `AlgebraicGeometry.cokernelIsoOfAlphaComparison`: the comparison of the cokernels of the
-  free-module maps of two stages whose finite morphisms sit in a cartesian square and whose
-  free-module maps correspond.
-* `AlgebraicGeometry.cokernelIsoOfStageIsBaseChange`: the cokernel of the free-module map of a
-  base-changed stage is the base change of the cokernel of the original one.
-* `AlgebraicGeometry.exists_completeDevissage_baseChange`: a complete dévissage base-changes
-  to a complete dévissage, stagewise.
-
-## Implementation notes
-
-The base-changed module is the inverse image of the original module, up to a prescribed
-isomorphism, and the comparison of the direct images is the canonical base-change morphism
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans`, which is invertible here
-because the finite morphism of a stage is affine. The free-module comparison is the canonical
-identification `AlgebraicGeometry.Scheme.Modules.pullbackFreeIso` of the inverse image of a
-free module with a free module of the same rank.
-
-Nothing is tied to the canonical fibre product `X ×_S S'`: the construction takes the
-base-changed source as an arbitrary scheme sitting in a cartesian square, and likewise takes
-an arbitrary one-step dévissage of the base-changed situation realizing the base change of
-the given one. This is what makes the induction over a chain go through without transporting
-the tail along an isomorphism of the ambient scheme: the inductive step applies the
-hypothesis to the smooth scheme of the base-changed stage directly.
-
-The generic point of the distinguished fibre of the base-changed stage is the generic point
-of that fibre, which exists because the smooth structure morphism is geometrically
-irreducible; it maps to the generic point of the original fibre because the comparison of
-fibres attached to a cartesian square is surjective.
+* `AlgebraicGeometry.cokernelIsoOfStageIsBaseChange`: the cokernel of a base change of a stage is
+  the inverse image of the cokernel
+* `AlgebraicGeometry.exists_completeDevissage_baseChange`: the base change of a complete dévissage
 
 ## References
 
@@ -81,9 +50,9 @@ variable {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {F : X.Modules}
   [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
   [LocallyOfFiniteType f'] [F'.IsQuasicoherent] [F'.IsFiniteType]
 
-/-- The free-module map of the base change of a stage: the inverse image of the original
-free-module map, read through the canonical identification of the inverse image of a free
-module and through the base-change comparison of the direct images. -/
+/-- The map from a free module for the base change of a stage: the inverse image of the map of the
+stage, along the isomorphism of the inverse image of a free module with a free module and the base
+change map of the direct image. -/
 def baseChangedAlpha (D : DevissageStage f F s) (E : OneStepDevissage f' F' s')
     {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
     (hz : IsPullback pZ E.π D.oneStep.π pY)
@@ -95,15 +64,13 @@ def baseChangedAlpha (D : DevissageStage f F s) (E : OneStepDevissage f' F' s')
     (AffinePushforward.baseChangeNatTrans hz.w).app D.oneStep.G ≫
     (Scheme.Modules.pushforward E.π).map (eqToHom hG.symm)
 
-/-- The point of the smooth scheme of a base-changed stage lying under the generic point of
-its distinguished fibre maps to the corresponding point of the original stage. -/
+/-- The generic point of the distinguished fibre of the base change of a stage maps to that of the
+stage. -/
 lemma pY_fiberι_genericPoint (hs : h s' = s) (D : DevissageStage f F s)
     (E : OneStepDevissage f' F' s') {pY : E.Y ⟶ D.oneStep.Y}
     (hy : IsPullback pY E.g D.oneStep.g h) {η : E.g.fiber s'}
     (hη : IsGenericPoint η Set.univ) :
     pY (E.g.fiberι s' η) = D.oneStep.g.fiberι s D.genericPoint := by
-  have : GeometricallyIrreducible D.oneStep.g := D.oneStep.geometrically_irreducible
-  have : GeometricallyIrreducible E.g := E.geometrically_irreducible
   have hcomm := congrArg (fun k : E.g.fiber s' ⟶ D.oneStep.Y => k.base η)
     (fiberMapOfIsPullback_comp_fiberι hy s')
   calc
@@ -115,9 +82,8 @@ lemma pY_fiberι_genericPoint (hs : h s' = s) (D : DevissageStage f F s)
       cases hs
       simp [fiberIsoOfEq]
 
-/-- The free-module map of a base-changed stage is an isomorphism over the residue field of any
-point of the base-changed smooth scheme lying over the generic point of the distinguished fibre
-of the original stage. -/
+/-- The map from the free module of the base change of a stage is an isomorphism over the residue
+field of every point over the generic point of the distinguished fibre of the stage. -/
 lemma isIso_baseChangedAlpha_of_map_eq (D : DevissageStage f F s)
     (E : OneStepDevissage f' F' s') {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
     (hz : IsPullback pZ E.π D.oneStep.π pY)
@@ -125,9 +91,6 @@ lemma isIso_baseChangedAlpha_of_map_eq (D : DevissageStage f F s)
     (hη : pY (E.g.fiberι s' η) = D.oneStep.g.fiberι s D.genericPoint) :
     IsIso ((Scheme.Modules.pullback (E.Y.fromSpecResidueField (E.g.fiberι s' η))).map
       (baseChangedAlpha D E hz hG)) := by
-  have : D.oneStep.G.IsQuasicoherent := D.oneStep.quasi_coherent_G
-  have : IsFinite D.oneStep.π := D.oneStep.finite
-  have : IsAffineHom D.oneStep.π := D.oneStep.finite.toIsAffineHom
   have hpt : IsIso ((Scheme.Modules.pullback
       (D.oneStep.Y.fromSpecResidueField (pY (E.g.fiberι s' η)))).map D.alpha) := by
     rw [hη]
@@ -135,19 +98,14 @@ lemma isIso_baseChangedAlpha_of_map_eq (D : DevissageStage f F s)
   have := isIso_pullback_map_fromSpecResidueField pY D.alpha (E.g.fiberι s' η) hpt
   have : IsIso ((AffinePushforward.baseChangeNatTrans hz.w).app D.oneStep.G) :=
     AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hz D.oneStep.G
-  suffices hiso : IsIso ((Scheme.Modules.pullback
-      (E.Y.fromSpecResidueField (E.g.fiberι s' η))).map
-        ((Scheme.Modules.pullbackFreeIso pY (ULift.{u} (Fin D.rank))).inv ≫
-          (Scheme.Modules.pullback pY).map D.alpha ≫
-          (AffinePushforward.baseChangeNatTrans hz.w).app D.oneStep.G ≫
-          (Scheme.Modules.pushforward E.π).map (eqToHom hG.symm))) from hiso
+  rw [baseChangedAlpha]
   have : IsIso (Scheme.Modules.pullbackFreeIso pY (ULift.{u} (Fin D.rank))).inv :=
     Iso.isIso_inv _
   refine Functor.isIso_map_comp _ _ _ (Functor.map_isIso _ _) ?_
   refine Functor.isIso_map_comp _ _ _ inferInstance ?_
   exact Functor.isIso_map_comp _ _ _ (Functor.map_isIso _ _) (Functor.map_isIso _ _)
 
-/-- The free-module map of a base-changed stage is again an isomorphism over the residue
+/-- The map from the free module of the base change of a stage is an isomorphism over the residue
 field of the generic point of the distinguished fibre. -/
 lemma isIso_baseChangedAlpha_genericFiber (hs : h s' = s) (D : DevissageStage f F s)
     (E : OneStepDevissage f' F' s') {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
@@ -158,37 +116,41 @@ lemma isIso_baseChangedAlpha_genericFiber (hs : h s' = s) (D : DevissageStage f 
       (baseChangedAlpha D E hz hG)) :=
   isIso_baseChangedAlpha_of_map_eq D E hz hG (pY_fiberι_genericPoint hs D E hy hη)
 
-/-- The generic point of the distinguished fibre of a one-step dévissage: the fibre is
-irreducible because the smooth structure morphism is geometrically irreducible. -/
+/-- The generic point of the distinguished fibre of a one-step dévissage. -/
 def OneStepDevissage.fiberGenericPoint (E : OneStepDevissage f' F' s') : E.g.fiber s' :=
-  have : GeometricallyIrreducible E.g := E.geometrically_irreducible
   genericPoint (E.g.fiber s')
 
-/-- `OneStepDevissage.fiberGenericPoint` is the generic point of the distinguished fibre. -/
+/-- The generic point of the distinguished fibre is a generic point. -/
 lemma OneStepDevissage.isGenericPoint_fiberGenericPoint (E : OneStepDevissage f' F' s') :
     IsGenericPoint E.fiberGenericPoint Set.univ :=
-  have : GeometricallyIrreducible E.g := E.geometrically_irreducible
   genericPoint_spec _
 
-/-- The base change of a stage of a complete dévissage along a one-step dévissage of the
-base-changed situation realizing the base change of the given one. The rank is unchanged and
-the free-module map is `AlgebraicGeometry.baseChangedAlpha`. -/
-def DevissageStage.baseChange (hs : h s' = s) (D : DevissageStage f F s)
-    (E : OneStepDevissage f' F' s') {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
-    (hy : IsPullback pY E.g D.oneStep.g h) (hz : IsPullback pZ E.π D.oneStep.π pY)
-    (hG : E.G = (Scheme.Modules.pullback pZ).obj D.oneStep.G) :
+/-- Let `E` be a one-step dévissage whose finite morphism is a base change of that of a stage, with
+the inverse image as its module, and let the generic point of its distinguished fibre map to that of
+the stage. Then `E` with the inverse image of the map from the free module is a stage. -/
+def DevissageStage.ofIsPullback (D : DevissageStage f F s) (E : OneStepDevissage f' F' s')
+    {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z} (hz : IsPullback pZ E.π D.oneStep.π pY)
+    (hG : E.G = (Scheme.Modules.pullback pZ).obj D.oneStep.G)
+    (hη : pY (E.g.fiberι s' E.fiberGenericPoint) = D.oneStep.g.fiberι s D.genericPoint) :
     DevissageStage f' F' s' where
   oneStep := E
   rank := D.rank
   alpha := baseChangedAlpha D E hz hG
   genericPoint := E.fiberGenericPoint
   genericPoint_spec := E.isGenericPoint_fiberGenericPoint
-  genericFiber_isIso :=
-    isIso_baseChangedAlpha_genericFiber hs D E hy hz hG E.isGenericPoint_fiberGenericPoint
+  genericFiber_isIso := isIso_baseChangedAlpha_of_map_eq D E hz hG hη
 
-/-- One stage of a complete dévissage is the base change of another: the three cartesian
-squares, the identification of the modules and the compatibility of the free-module maps with
-affine base change. -/
+/-- The base change of a stage of a complete dévissage whose one-step dévissage is a given base
+change. -/
+def DevissageStage.baseChange (hs : h s' = s) (D : DevissageStage f F s)
+    (E : OneStepDevissage f' F' s') {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
+    (hy : IsPullback pY E.g D.oneStep.g h) (hz : IsPullback pZ E.π D.oneStep.π pY)
+    (hG : E.G = (Scheme.Modules.pullback pZ).obj D.oneStep.G) :
+    DevissageStage f' F' s' :=
+  D.ofIsPullback E hz hG (pY_fiberι_genericPoint hs D E hy E.isGenericPoint_fiberGenericPoint)
+
+/-- A stage of a complete dévissage is a base change of another one: morphisms with three cartesian
+squares, under which the modules and the maps from the free modules correspond. -/
 structure StageIsBaseChange (h : S' ⟶ S) (pX : X' ⟶ X) (D : DevissageStage f F s)
     (D' : DevissageStage f' F' s') where
   /-- The base-changed smooth scheme. -/
@@ -210,7 +172,7 @@ structure StageIsBaseChange (h : S' ⟶ S) (pX : X' ⟶ X) (D : DevissageStage f
         (fun i : ULift.{u} (Fin D.rank) => ULift.up (Fin.cast rank_eq.symm i.down)) ≫
         D'.alpha
 
-/-- The free-module map of a base change is the base change of the free-module map. -/
+/-- The map from the free module of the base change of a stage corresponds to that of the stage. -/
 lemma baseChangedAlpha_comp (D : DevissageStage f F s) (E : OneStepDevissage f' F' s')
     {pY : E.Y ⟶ D.oneStep.Y} {pZ : E.Z ⟶ D.oneStep.Z}
     (hz : IsPullback pZ E.π D.oneStep.π pY)
@@ -232,7 +194,7 @@ lemma baseChangedAlpha_comp (D : DevissageStage f F s) (E : OneStepDevissage f' 
   exact Iso.hom_inv_id_assoc (Scheme.Modules.pullbackFreeIso pY (ULift.{u} (Fin D.rank))) _
 
 /-- The base change of a stage is a base change of it. -/
-def DevissageStage.isBaseChange_baseChange (hs : h s' = s) (D : DevissageStage f F s)
+def DevissageStage.isBaseChangeBaseChange (hs : h s' = s) (D : DevissageStage f F s)
     (E : OneStepDevissage f' F' s') (pX : X' ⟶ X) {pY : E.Y ⟶ D.oneStep.Y}
     {pZ : E.Z ⟶ D.oneStep.Z} (hy : IsPullback pY E.g D.oneStep.g h)
     (hx : IsPullback pZ E.i D.oneStep.i pX) (hz : IsPullback pZ E.π D.oneStep.π pY)
@@ -247,11 +209,9 @@ def DevissageStage.isBaseChange_baseChange (hs : h s' = s) (D : DevissageStage f
   rank_eq := rfl
   alpha_baseChange := baseChangedAlpha_comp D E hz hG
 
-/-- The comparison of cokernels available whenever the square of the finite morphisms of two
-stages is cartesian, the module on the second closed subscheme is the inverse image of the
-first, the ranks agree and the free-module maps correspond: the cokernel of the second stage is
-the inverse image of the cokernel of the first. Both the base change and the standard
-restriction of a stage supply this data. -/
+/-- Let two stages be given with a cartesian square of their finite morphisms, under which the
+modules and the maps from the free modules correspond. Then the cokernel of the second map is the
+inverse image of that of the first. -/
 def cokernelIsoOfAlphaComparison {D : DevissageStage f F s} {D' : DevissageStage f' F' s'}
     {pY : D'.oneStep.Y ⟶ D.oneStep.Y} {pZ : D'.oneStep.Z ⟶ D.oneStep.Z}
     (hz : IsPullback pZ D'.oneStep.π D.oneStep.π pY)
@@ -264,9 +224,6 @@ def cokernelIsoOfAlphaComparison {D : DevissageStage f F s} {D' : DevissageStage
       SheafOfModules.freeMap (R := D'.oneStep.Y.ringCatSheaf)
         (fun i : ULift.{u} (Fin D.rank) => ULift.up (Fin.cast hrank.symm i.down)) ≫ D'.alpha) :
     (Scheme.Modules.pullback pY).obj D.coker ≅ D'.coker := by
-  have : D.oneStep.G.IsQuasicoherent := D.oneStep.quasi_coherent_G
-  have : IsFinite D.oneStep.π := D.oneStep.finite
-  have : IsAffineHom D.oneStep.π := D.oneStep.finite.toIsAffineHom
   have : IsIso ((AffinePushforward.baseChangeNatTrans hz.w).app D.oneStep.G) :=
     AffineBaseChangeIso.isIso_baseChangeNatTrans_of_isAffineHom hz D.oneStep.G
   exact PreservesCokernel.iso (Scheme.Modules.pullback pY) D.alpha ≪≫
@@ -282,25 +239,22 @@ def cokernelIsoOfAlphaComparison {D : DevissageStage f F s} {D' : DevissageStage
             (SheafOfModules.freeMap_finCast_eq_eqToHom hrank.symm)).trans
           (Category.assoc _ _ _).symm))
 
-/-- The cokernel of the free-module map of a base-changed stage is the inverse image of the
-cokernel of the free-module map of the original stage. -/
+/-- The cokernel of a base change of a stage is the inverse image of the cokernel of the stage. -/
 def cokernelIsoOfStageIsBaseChange {pX : X' ⟶ X} {D : DevissageStage f F s}
     {D' : DevissageStage f' F' s'} (hstage : StageIsBaseChange h pX D D') :
     (Scheme.Modules.pullback hstage.pY).obj D.coker ≅ D'.coker :=
   cokernelIsoOfAlphaComparison hstage.z_square hstage.G_eq hstage.rank_eq
     hstage.alpha_baseChange
 
-/-- A stage whose free-module map has zero cokernel base-changes to a stage whose
-free-module map has zero cokernel. -/
+/-- If the cokernel of a stage is zero, then so is the cokernel of a base change of it. -/
 lemma isZero_coker_of_stageIsBaseChange {pX : X' ⟶ X} {D : DevissageStage f F s}
     {D' : DevissageStage f' F' s'} (hstage : StageIsBaseChange h pX D D')
     (hz : IsZero D.coker) : IsZero D'.coker :=
   ((Scheme.Modules.pullback hstage.pY).map_isZero hz).of_iso
     (cokernelIsoOfStageIsBaseChange hstage).symm
 
-/-- A one-step dévissage base-changes along an arbitrary cartesian square over an affine new
-base: Stacks 05H7 produces it over the canonical fibre product, and it is carried from there
-to the given source by `AlgebraicGeometry.OneStepDevissage.ofSourceIso`. -/
+/-- A one-step dévissage has a base change along every cartesian square over a morphism with affine
+source. -/
 theorem OneStepDevissage.exists_baseChange_of_isPullback (hs : h s' = s) [IsAffine S']
     (D : OneStepDevissage f F s) {pX : X' ⟶ X} (hX : IsPullback pX f' f h)
     (eF : (Scheme.Modules.pullback pX).obj F ≅ F') :
@@ -320,19 +274,17 @@ theorem OneStepDevissage.exists_baseChange_of_isPullback (hs : h s' = s) [IsAffi
   refine B.x_square.of_iso (Iso.refl _) (Iso.refl _) hX.isoPullback.symm (Iso.refl _)
     ?_ ?_ ?_ ?_ <;> simp
 
-/-- A stage of a complete dévissage base-changes to a stage over an affine new base, along any
-cartesian square. -/
+/-- A stage has a base change along every cartesian square over a morphism with affine source. -/
 private theorem exists_stageIsBaseChange (hs : h s' = s) [IsAffine S'] (D : DevissageStage f F s)
     {pX : X' ⟶ X} (hX : IsPullback pX f' f h) (eF : (Scheme.Modules.pullback pX).obj F ≅ F') :
     ∃ D' : DevissageStage f' F' s', Nonempty (StageIsBaseChange h pX D D') := by
   obtain ⟨E, pY, pZ, hy, hx, hzq, hG⟩ :=
     OneStepDevissage.exists_baseChange_of_isPullback hs D.oneStep hX eF
-  exact ⟨_, ⟨D.isBaseChange_baseChange hs E pX hy hx hzq hG⟩⟩
+  exact ⟨_, ⟨D.isBaseChangeBaseChange hs E pX hy hx hzq hG⟩⟩
 
 end Stage
 
-/-- Every stage of a complete dévissage chain is a base change of the corresponding stage of
-another one. -/
+/-- The stages of a chain are base changes of the stages of another one. -/
 inductive ChainIsBaseChange {S S' : Scheme.{u}} {s : S} {s' : S'} (h : S' ⟶ S) :
     {X : Scheme.{u}} → {f : X ⟶ S} → {F : X.Modules} → {hl : LocallyOfFiniteType f} →
       {hq : F.IsQuasicoherent} → {ht : F.IsFiniteType} →
@@ -370,9 +322,7 @@ section Chain
 
 variable {S S' : Scheme.{u}} {s : S} {s' : S'} {h : S' ⟶ S}
 
-/-- Stagewise base change of a complete dévissage chain: the inductive step applies the
-hypothesis to the smooth scheme of the base-changed stage, whose structure morphism sits in a
-cartesian square over the smooth scheme of the original stage. -/
+/-- A chain has a base change along every cartesian square over a morphism with affine source. -/
 private theorem exists_devissageChain_baseChange (hs : h s' = s) [IsAffine S']
     {X : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {hl : LocallyOfFiniteType f}
     {hq : F.IsQuasicoherent} {ht : F.IsFiniteType} (C : DevissageChain s X f F hl hq ht) :
@@ -409,9 +359,8 @@ private theorem exists_devissageChain_baseChange (hs : h s' = s) [IsAffine S']
       (cokernelIsoOfStageIsBaseChange hstage)
     exact ⟨.more D' hqC' htC' hlY' tail', .more hstage htail⟩
 
-/-- **Stacks 05HJ.** A complete dévissage of `F/X/S` over `s` base-changes, stage by stage, to
-a complete dévissage of the base-changed module over `s'`, for any cartesian square whose
-new base is affine. -/
+/-- A nonempty complete dévissage over `s` has a base change over `s'` along every cartesian square
+over a morphism `(S', s') ⟶ (S, s)` with `S'` affine. -/
 @[stacks 05HJ]
 theorem exists_completeDevissage_baseChange {X X' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'}
     {F : X.Modules} {F' : X'.Modules} (hs : h s' = s) [IsAffine S'] [LocallyOfFiniteType f]

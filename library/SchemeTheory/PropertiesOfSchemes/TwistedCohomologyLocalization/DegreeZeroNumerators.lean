@@ -2,54 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedCohomologyLocalization/DegreeZeroNumerators.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.Locality.DegreeZeroSections
 public import SchemeTheory.CohomologyOfSchemes.TwistedCohomologyLocalization.NumeratorCriterion
 public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.GradedSectionInjective
-public import Preliminaries.CohomologyOfSheaves.Locality.DegreeZeroSections
 import all Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TwistSectionRing
 import all SchemeTheory.PropertiesOfSchemes.PrincipalOpens.GradedSectionInjective
 
 /-!
-# The numerator statements of the twisted localization map in degree zero
+# Restriction of twisted sections to a nonvanishing open, in cohomological degree zero
 
-Let `X` be a scheme, `ℒ` an invertible `𝒪_X`-module, `s ∈ Γ(X, ℒ)` a global section and `ℱ` a
-quasi-coherent `𝒪_X`-module. Through the degree-zero comparison `H⁰(U, -) ≅ Γ(U, -)` (`HzeroIso`),
-natural in the module and in the open, the numerator statements
-`DCAG.Cohomology.TwistedLocalizationMap.RestrictKernelTorsion` and
-`DCAG.Cohomology.TwistedLocalizationMap.RestrictPowerSurjective` become statements about
-twisted sections. Under it:
+Let `ℒ` be an invertible module on a scheme `X` with a global section `s`, and `ℱ` a quasi-coherent
+module.
 
-* the action of `sᵏ` on cohomology is multiplication of sections by `sᵏ`, up to the reindexing
-  comparison between the degrees `k + n` and `n + k`;
-* the restriction maps and the untwisting isomorphism `s^{-n}` are the restriction of sections
-  and multiplication of sections by `sⁿ`.
+## Main definitions
 
-In degree zero the kernel statement holds over every quasi-compact open, and the surjectivity
-statement over every affine open on which `ℒ` is trivial.
+* `DCAG.Cohomology.TwistedLocalizationMap.toSection`: the section that corresponds to a class in
+  `H⁰(U, 𝒢)`.
 
 ## Main results
 
-* `DCAG.Cohomology.TwistedLocalizationMap.sectionPowerAction_comp_twistedPowerAddIso`:
-  multiplying a twist by `sᵐ` is the graded action of `sᵐ`.
-* `DCAG.Cohomology.TwistedLocalizationMap.toSection`: the degree-zero comparison, with its
-  compatibility with restriction, with the maps induced by morphisms of modules, and with
-  untwisting.
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictKernelTorsion_zero_of_isCompact`: the kernel
-  statement in degree zero over a quasi-compact open.
-* `DCAG.Cohomology.TwistedLocalizationMap.exists_twistedSection_of_isAffineOpen`: on an affine
-  open trivializing `ℒ`, every section of `ℱ` over `A ∩ X_s` times some `sᴺ` extends to `A`.
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictPowerSurjective_zero_of_generator`: the
-  surjectivity statement in degree zero over an affine open on which `ℒ` is trivial.
+* `DCAG.Cohomology.TwistedLocalizationMap.restrictKernelTorsion_zero_of_isCompact`: a class in
+  `H⁰(A, ℱ ⊗ ℒ^{⊗ n})`, where `A` is quasi-compact, that vanishes on `A ∩ X_s` is killed by a power
+  of `s`.
+* `DCAG.Cohomology.TwistedLocalizationMap.exists_twistedSection_of_isAffineOpen`: if `A` is affine
+  and `ℒ` is trivial on `A`, then every section of `ℱ` over `A ∩ X_s` extends to `A` after
+  multiplication by a power of `s`.
+* `DCAG.Cohomology.TwistedLocalizationMap.restrictPowerSurjective_zero_of_generator`: the same for
+  classes in `H⁰`.
 
 ## References
 
-* [Stacks Project, Tag 09MR](https://stacks.math.columbia.edu/tag/09MR)
 * [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
-* [Stacks Project, Tag 01P7](https://stacks.math.columbia.edu/tag/01P7)
-* [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
 -/
 
 @[expose] public noncomputable section
@@ -77,15 +65,14 @@ attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 variable (s : L.sections) (F : X.Modules)
 
-/-- The degree-`n` component of the `n`-th power of the homogeneous section attached to `s` is
-the value on the unit global section of the morphism `𝒪_X ⟶ ℒ^{⊗ n}` representing `sⁿ`. -/
+/-- The definitions `sectionPower` and `powerSectionValue` of the power `s ^ n` agree. -/
 theorem sectionPower_eq_powerSectionValue (n : ℕ) :
     sectionPower X L s n = PowerSection.powerSectionValue X L s n := by
   rw [sectionPower, ← DCAG.Cohomology.PowerSection.of_powerSectionValue X L s n,
     DirectSum.of_eq_same]
 
-/-- Composing two reindexing comparisons of tensor powers is the reindexing along the composite
-equality of degrees. -/
+/-- The composite of the isomorphisms of tensor powers given by two equalities of degrees is that
+given by the composite equality. -/
 theorem tensorPowerReindex_app_trans {i j k : ℤ} (h₁ : i = j) (h₂ : j = k)
     (U : Opens X.toRingedSpace)
     (z : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L i).val.obj
@@ -99,9 +86,8 @@ theorem tensorPowerReindex_app_trans {i j k : ℤ} (h₁ : i = j) (h₂ : j = k)
   subst h₁ h₂
   rfl
 
-/-- Multiplying a twisted section over an open by `sᵐ` is the value there of a morphism of
-sheaves: multiplication by the global section `sᵐ`, followed by the coherence isomorphism
-`(ℱ ⊗ ℒ^{⊗ n}) ⊗ ℒ^{⊗ m} ≅ ℱ ⊗ ℒ^{⊗ (n + m)}`. -/
+/-- Multiplication of a section of `ℱ ⊗ ℒ^{⊗ n}` by `s ^ m` is the value of `sectionPowerAction`
+followed by `twistedPowerAddIso`. -/
 private theorem twistSectionByPower_eq_app (n m : ℕ)
     (U : Opens X.toRingedSpace)
     (a : (twist X L F (n : ℤ)).val.obj (op U)) :
@@ -117,13 +103,43 @@ private theorem twistSectionByPower_eq_app (n m : ℕ)
       (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (m : ℤ))
       (sectionPower X L s m)) (op U) a
   rw [globalSectionHom_app] at hsp
-  exact congrArg (fun z => (twistedPowerAddIso X L F n m).hom.val.app (op U) z) hsp.symm
+  exact congrArg (fun z ↦ (twistedPowerAddIso X L F n m).hom.val.app (op U) z) hsp.symm
 
-/-- The two spellings of the degree of `sᵐ · ξ` for `ξ` of degree `n`. -/
+/-- The degree of `s ^ m · ξ` for `ξ` of degree `n`, as the cast of a sum. -/
 theorem degree_add_swap (n m : ℕ) : (m : ℤ) + (n : ℤ) = ((n + m : ℕ) : ℤ) := by push_cast; ring
 
-/-- The two multiplications by `sᵐ`, `sectionPowerAction` followed by `twistedPowerAddIso` and
-`actionOf` followed by the reindexing, agree on a pure tensor `x ⊗ y`. -/
+/-- The value of `actionOf` for `s ^ m` on `x ⊗ y` is the tensor of `x` and the product of `s ^ m`
+and `y`. -/
+private theorem actionOf_reindexTwist_pure (n m : ℕ) (U : Opens X.toRingedSpace)
+    (x : F.val.obj (op U))
+    (y : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+      (n : ℤ)).val.obj (op U)) :
+    ((actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
+          (PowerSection.powerSectionValue X L s m) ≫
+        reindexTwist X L F (degree_add_swap n m)).val.app (op U))
+      (tensorSectionAtOpen X L F U n x y) =
+    tensorSectionsAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) F
+      (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L ((n + m : ℕ) : ℤ)) x
+      ((TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
+          (degree_add_swap n m)).hom.val.app (op U)
+        (tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) L (m : ℤ) (n : ℤ)
+          ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+            (m : ℤ)).val.map (terminal.from U).op
+            (PowerSection.powerSectionValue X L s m)) y)) := by
+  have h := twistActionHom_pure (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
+    (globalSectionHom (sectionSiteRing X) (sectionSiteSheaf X)
+      (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (m : ℤ))
+      (PowerSection.powerSectionValue X L s m)) (op U) x y
+  rw [globalSectionHom_app] at h
+  refine (congrArg ((reindexTwist X L F (degree_add_swap n m)).val.app (op U)).hom h).trans ?_
+  exact tensorSections_tensorProductIsoAt (sectionSiteRing X) (sectionSiteSheaf X) (op U)
+    F F (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L ((m : ℤ) + (n : ℤ)))
+    (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L ((n + m : ℕ) : ℤ))
+    (Iso.refl F) (TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
+      (degree_add_swap n m)) x _
+
+/-- The two definitions `sectionPowerAction` and `actionOf` of the multiplication by `s ^ m` agree
+on `x ⊗ y`. -/
 private theorem sectionPowerAction_twistedPowerAddIso_pure (n m : ℕ)
     (U : Opens X.toRingedSpace) (x : F.val.obj (op U))
     (y : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
@@ -141,41 +157,7 @@ private theorem sectionPowerAction_twistedPowerAddIso_pure (n m : ℕ)
   have hL := (twistSectionByPower_eq_app X L s F n m U
       (tensorSectionAtOpen X L F U n x y)).symm.trans
     (twistSectionByPower_tensorSectionAtOpen X L F s n m U x y)
-  have hR := twistActionHom_pure (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
-    (globalSectionHom (sectionSiteRing X) (sectionSiteSheaf X)
-      (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (m : ℤ))
-      (PowerSection.powerSectionValue X L s m)) (op U) x y
-  rw [globalSectionHom_app] at hR
-  have hRHS : ((actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
-            (PowerSection.powerSectionValue X L s m) ≫
-          reindexTwist X L F (degree_add_swap n m)).val.app (op U))
-        (tensorSectionAtOpen X L F U n x y) =
-      tensorSectionsAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) F
-        (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L ((n + m : ℕ) : ℤ)) x
-        ((TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
-            (degree_add_swap n m)).hom.val.app (op U)
-          (tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) L
-            (m : ℤ) (n : ℤ)
-            ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
-              (m : ℤ)).val.map (terminal.from U).op
-              (PowerSection.powerSectionValue X L s m)) y)) := by
-    change (reindexTwist X L F (degree_add_swap n m)).val.app (op U)
-      ((twistActionHom (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
-        (globalSectionHom (sectionSiteRing X) (sectionSiteSheaf X)
-          (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (m : ℤ))
-          (PowerSection.powerSectionValue X L s m))).val.app (op U)
-        (tensorSectionsAt (sectionSiteRing X) (sectionSiteSheaf X) (op U) F
-          (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (n : ℤ)) x y)) = _
-    rw [hR]
-    exact tensorSections_tensorProductIsoAt (sectionSiteRing X) (sectionSiteSheaf X) (op U)
-      F F (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
-        ((m : ℤ) + (n : ℤ)))
-      (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L ((n + m : ℕ) : ℤ))
-      (Iso.refl F)
-      (TensorPower.tensorPowerReindex (sectionSiteRing X) (sectionSiteSheaf X) L
-        (degree_add_swap n m))
-      x _
-  rw [hL, sectionPower_eq_powerSectionValue X L s m, hRHS,
+  rw [hL, sectionPower_eq_powerSectionValue X L s m, actionOf_reindexTwist_pure,
     tensorPowerMulSectionAt_comm (sectionSiteRing X) (sectionSiteSheaf X) (op U) L
       (m : ℤ) (n : ℤ)
       ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (m : ℤ)).val.map
@@ -183,8 +165,8 @@ private theorem sectionPowerAction_twistedPowerAddIso_pure (n m : ℕ)
     tensorPowerReindex_app_trans]
   rfl
 
-/-- Multiplying a twist by `sᵐ` is the graded action `actionOf` of `sᵐ`, up to the reindexing
-comparison between the two spellings `m + n` and `n + m` of the resulting degree. -/
+/-- The two definitions `sectionPowerAction` and `actionOf` of the multiplication by `s ^ m`
+agree. -/
 theorem sectionPowerAction_comp_twistedPowerAddIso (n m : ℕ) :
     sectionPowerAction (sectionSiteRing X) (sectionSiteSheaf X) L
           (twist X L F (n : ℤ)) (m : ℤ)
@@ -194,12 +176,10 @@ theorem sectionPowerAction_comp_twistedPowerAddIso (n m : ℕ) :
       actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (m : ℤ) (n : ℤ)
           (PowerSection.powerSectionValue X L s m) ≫
         reindexTwist X L F (degree_add_swap n m) :=
-  tensorSheaf_hom_ext (sectionSiteRing X) (sectionSiteSheaf X) fun U x y =>
+  tensorSheaf_hom_ext (sectionSiteRing X) (sectionSiteSheaf X) fun U x y ↦
     sectionPowerAction_twistedPowerAddIso_pure X L s F n m U.unop x y
 
-/-! ### The degree-zero comparison -/
-
-/-- An isomorphism of sheaves of modules is injective on the sections over every open. -/
+/-- An isomorphism of modules is injective on sections. -/
 private theorem iso_val_app_injective {M N : X.Modules} (e : M ≅ N)
     (U : (Opens X.toRingedSpace)ᵒᵖ)
     {a b : M.val.obj U} (hab : e.hom.val.app U a = e.hom.val.app U b) : a = b := by
@@ -207,34 +187,32 @@ private theorem iso_val_app_injective {M N : X.Modules} (e : M ≅ N)
     congrArg (e.inv.val.app U) hab
   rwa [e.hom_inv_id] at h1
 
-/-- The degree-zero comparison `H⁰(U, 𝒢) ⟶ Γ(U, 𝒢)` (the isomorphism `HzeroIso`), read on a
-cohomology class. -/
+/-- The section over `U` that corresponds to a class in `H⁰(U, 𝒢)`. It is an abbreviation, so that
+`rw` sees the isomorphism `HzeroIso`. -/
 abbrev toSection (G : X.Modules) (U : X.Opens)
     (ξ : (Hgroup X.ringCatSheaf U 0 G : Type u)) : G.val.obj (op U) :=
   ConcreteCategory.hom ((HzeroIso X.ringCatSheaf U).hom.app G) ξ
 
-/-- The degree-zero comparison is bijective. -/
+/-- The map `H⁰(U, 𝒢) → Γ(U, 𝒢)` is bijective. -/
 theorem bijective_toSection (G : X.Modules) (U : X.Opens) :
     Function.Bijective (toSection X G U) :=
   bijective_Hzero X.ringCatSheaf U G
 
-/-- The degree-zero comparison is natural in the module: the map induced on `H⁰` by a morphism of
-sheaves becomes the map it induces on sections. -/
+/-- The map `H⁰(U, 𝒢) → Γ(U, 𝒢)` is natural in the module. -/
 theorem toSection_map (U : X.Opens) {G G' : X.Modules} (φ : G ⟶ G')
     (ξ : (Hgroup X.ringCatSheaf U 0 G : Type u)) :
     toSection X G' U (ConcreteCategory.hom ((Hfunctor X.ringCatSheaf U 0).map φ) ξ) =
       φ.val.app (op U) (toSection X G U ξ) :=
   Hzero_map X.ringCatSheaf U φ ξ
 
-/-- The degree-zero comparison is natural in the open: restriction of degree-zero classes becomes
-restriction of sections. -/
+/-- The map `H⁰(U, 𝒢) → Γ(U, 𝒢)` commutes with restriction. -/
 theorem toSection_Hrestrict {U V : X.Opens} (h : U ≤ V) (G : X.Modules)
     (ξ : (Hgroup X.ringCatSheaf V 0 G : Type u)) :
     toSection X G U (ConcreteCategory.hom (Hrestrict X.ringCatSheaf h 0 G) ξ) =
       G.val.map (homOfLE h).op (toSection X G V ξ) :=
   Hzero_Hrestrict X.ringCatSheaf h G ξ
 
-/-- Undoing the twist by `sⁿ` is, in degree zero, multiplication of sections by `sⁿ`. -/
+/-- In degree zero the isomorphism `untwistIso` is multiplication of sections by `s ^ n`. -/
 theorem toSection_untwist (U : X.Opens) (n : ℕ)
     (y : (Hgroup X.ringCatSheaf (U ⊓ nonvanishingOpen L s) 0 F : Type u)) :
     toSection X (twist X L F (n : ℤ)) (U ⊓ nonvanishingOpen L s)
@@ -255,11 +233,10 @@ theorem toSection_untwist (U : X.Opens) (n : ℕ)
     (sectionPowerHom (sectionSiteRing X) (sectionSiteSheaf X) L s n)
     (op (U ⊓ nonvanishingOpen L s))
   refine hsp.trans ?_
-  rw [hu, sectionPower_eq_powerSectionValue X L s n]
-  rfl
+  rw [sectionPower_eq_powerSectionValue X L s n]
+  exact congrArg (tensorSectionAtOpen X L F _ n _) hu
 
-/-- Multiplication of a twisted section by `sᵐ` is the graded action of `sᵐ`, read on sections
-over an open, up to the reindexing comparison of the degree. -/
+/-- Multiplication of a section of `ℱ ⊗ ℒ^{⊗ n}` by `s ^ m` is the value of `actionOf`. -/
 theorem twistSectionByPower_eq_actionOf (n m : ℕ) (U : Opens X.toRingedSpace)
     (a : (twist X L F (n : ℤ)).val.obj (op U)) :
     twistSectionByPower X L F s n m U a =
@@ -270,8 +247,7 @@ theorem twistSectionByPower_eq_actionOf (n m : ℕ) (U : Opens X.toRingedSpace)
     sectionPowerAction_comp_twistedPowerAddIso X L s F n m]
   rfl
 
-/-- Restricting a degree-zero class along `restrictTwist` is restricting its section to
-`A ∩ X_s`. -/
+/-- In degree zero the map `restrictTwist` is the restriction of sections to `A ∩ X_s`. -/
 private theorem toSection_restrictTwist (A : X.Opens) (n : ℕ)
     (ξ : (Hgroup X.ringCatSheaf A 0 (twist X L F (n : ℤ)) : Type u)) :
     toSection X (twist X L F (n : ℤ)) (A ⊓ nonvanishingOpen L s)
@@ -281,9 +257,8 @@ private theorem toSection_restrictTwist (A : X.Opens) (n : ℕ)
         (toSection X (twist X L F (n : ℤ)) A ξ) :=
   toSection_Hrestrict X inf_le_left (twist X L F (n : ℤ)) ξ
 
-/-- The kernel statement in degree zero, over a quasi-compact open: a section of `ℱ ⊗ ℒ^{⊗ n}`
-over a quasi-compact open `A` whose restriction to `A ∩ X_s` vanishes is killed by a power of
-`s`. -/
+/-- Let `A` be a quasi-compact open. A class in `H⁰(A, ℱ ⊗ ℒ^{⊗ n})` that vanishes on `A ∩ X_s` is
+killed by a power of `s`. -/
 theorem restrictKernelTorsion_zero_of_isCompact [F.IsQuasicoherent] (A : X.Opens)
     (hA : IsCompact (A : Set X)) :
     RestrictKernelTorsion X L s F 0 A := by
@@ -311,19 +286,46 @@ theorem restrictKernelTorsion_zero_of_isCompact [F.IsQuasicoherent] (A : X.Opens
     (toSection_map X A (actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (k : ℤ) (n : ℤ)
       (PowerSection.powerSectionValue X L s k)) ξ).trans (hact.trans (map_zero _).symm)⟩
 
-/-- Restricting a section along `V ≤ V` does nothing. -/
+/-- The restriction of a section along `V ≤ V` is the section. -/
 private theorem res_self
     (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     {V : Opens X.toRingedSpace} (h : V ≤ V) (z : M.val.obj (op V)) :
     M.val.map (homOfLE h).op z = z := by
-  refine Eq.trans (congrArg (fun φ => M.val.presheaf.map φ z)
+  refine Eq.trans (congrArg (fun φ ↦ M.val.presheaf.map φ z)
     (Subsingleton.elim (homOfLE h).op (𝟙 (op V)))) ?_
-  rw [M.val.presheaf.map_id]
-  rfl
+  exact congr($(M.val.presheaf.map_id _) z)
 
-/-- Let `A` be an affine open inside an open `W₀` on which `ℒ` has a frame `g`, and let `t` be a
-section of `ℱ` over `A ∩ X_s`. Then for some `N` there is a section of `ℱ ⊗ ℒ^{⊗ N}` over `A`
-restricting on `A ∩ X_s` to `t ⊗ sᴺ`. -/
+/-- Let `A` be an affine open on which `s = r • l`, and let `t` be a section of `ℱ` over an open `W`
+that is the basic open of `r`. Then for some `N` the section `t ⊗ s ^ N` extends to a section of
+`ℱ ⊗ ℒ^{⊗ N}` over `A`. -/
+private theorem exists_twistedSection_of_eq_basicOpen [F.IsQuasicoherent]
+    {A W : Opens X.toRingedSpace} (hA : IsAffineOpen A) (r : (sectionSiteRing X).obj (op A))
+    (l : L.val.obj (op A)) (hs : s.eval (op A) = r • l) (hW : W = X.basicOpen r) (hWA : W ≤ A)
+    (t : F.val.obj (op W)) :
+    ∃ (N : ℕ) (a : (twist X L F (N : ℤ)).val.obj (op A)),
+      (twist X L F (N : ℤ)).val.map (homOfLE hWA).op a =
+        tensorSectionAtOpen X L F W N t
+          ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
+            (N : ℤ)).val.map (terminal.from W).op (sectionPower X L s N)) := by
+  subst hW
+  obtain ⟨e, c, hc⟩ := DCAG.ModuleSectionExtension.exists_pow_smul_eq_res F hA r t
+  obtain ⟨q, hq⟩ := sectionPower_restrict_dvd_smul X L s A r l hs e
+  let P := TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (e : ℤ)
+  refine ⟨e, tensorSectionAtOpen X L F A e c q, ?_⟩
+  have hsq : P.val.map (terminal.from (X.basicOpen r)).op (sectionPower X L s e) =
+      X.presheaf.map (homOfLE hWA).op r ^ e • P.val.map (homOfLE hWA).op q := by
+    rw [← res_terminal_comp X P hWA (sectionPower X L s e), hq]
+    exact (PresheafOfModules.map_smul P.val (homOfLE hWA).op (r ^ e) q).trans
+      (congrArg (· • _) (map_pow (X.presheaf.map (homOfLE hWA).op).hom r e))
+  refine (tensorSectionAtOpen_res X L F e hWA c q).trans ?_
+  refine (congrArg (fun y ↦ tensorSectionAtOpen X L F (X.basicOpen r) e y
+    (P.val.map (homOfLE hWA).op q)) hc.symm).trans ?_
+  exact (tensorSectionsAt_smul_comm X F P (op (X.basicOpen r)) _ _ _).trans
+    (congrArg (tensorSectionAtOpen X L F (X.basicOpen r) e t) hsq.symm)
+
+/-- Let `A` be an affine open inside an open on which `g` generates `ℒ`, and let `t` be a section of
+`ℱ` over `A ∩ X_s`. Then for some `N` the section `t ⊗ s ^ N` extends to a section of `ℱ ⊗ ℒ^{⊗ N}`
+over `A`. -/
 theorem exists_twistedSection_of_isAffineOpen [F.IsQuasicoherent] {W₀ : Opens X.toRingedSpace}
     (g : GeneratorSections X.toRingedSpace L W₀) {A : Opens X.toRingedSpace}
     (hAaff : IsAffineOpen A) (hAW₀ : A ≤ W₀)
@@ -335,72 +337,12 @@ theorem exists_twistedSection_of_isAffineOpen [F.IsQuasicoherent] {W₀ : Opens 
           ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
             (N : ℤ)).val.map
             (terminal.from (A ⊓ nonvanishingOpen L s)).op (sectionPower X L s N)) := by
-  obtain ⟨r, hs, hAr⟩ := exists_scalar_section_inf_eq_basicOpen X L s
-    (generatorRestrict L hAW₀ g)
-  have hr1 : A ⊓ nonvanishingOpen L s ≤ X.basicOpen r := le_of_eq hAr
-  have hr2 : X.basicOpen r ≤ A ⊓ nonvanishingOpen L s := le_of_eq hAr.symm
-  obtain ⟨e, c, hc⟩ := DCAG.ModuleSectionExtension.exists_pow_smul_eq_res F hAaff r
-    (F.val.map (homOfLE hr2).op t)
-  obtain ⟨q, hq⟩ := sectionPower_restrict_dvd_smul X L s A r
-    (generatorRestrict L hAW₀ g).val hs e
-  refine ⟨e, tensorSectionAtOpen X L F A e (r ^ (e - e) • c) q, ?_⟩
-  have hbase : (twist X L F (e : ℤ)).val.map (homOfLE (X.basicOpen_le r)).op
-          (tensorSectionAtOpen X L F A e (r ^ (e - e) • c) q) =
-        tensorSectionAtOpen X L F (X.basicOpen r) e (F.val.map (homOfLE hr2).op t)
-          ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (e : ℤ)).val.map
-            (terminal.from (X.basicOpen r)).op (sectionPower X L s e)) := by
-    have hring : DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) (r ^ e) =
-        DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) (r ^ (e - e)) *
-          DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) r ^ e := by
-      rw [DCAG.ModuleSectionExtension.resR, DCAG.ModuleSectionExtension.resR,
-        DCAG.ModuleSectionExtension.resR, map_pow, map_pow, ← pow_add,
-        Nat.sub_add_cancel (le_refl e)]
-    have hmod : DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) (r ^ e) •
-          DCAG.ModuleSectionExtension.res F hr2 t =
-        DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) (r ^ (e - e)) •
-          DCAG.ModuleSectionExtension.res F (X.basicOpen_le r) c := by
-      rw [hring, mul_smul]
-      exact congrArg
-        (fun z => DCAG.ModuleSectionExtension.resR (X.basicOpen_le r) (r ^ (e - e)) • z) hc
-    have e1 := PresheafOfModules.map_smul F.val (homOfLE (X.basicOpen_le r)).op
-      (r ^ (e - e)) c
-    have e2 := (res_terminal_comp X (TensorPower.tensorPower (sectionSiteRing X)
-      (sectionSiteSheaf X) L (e : ℤ)) (X.basicOpen_le r) (sectionPower X L s e)).symm
-    have e3 := congrArg (fun z => (TensorPower.tensorPower (sectionSiteRing X)
-      (sectionSiteSheaf X) L (e : ℤ)).val.map (homOfLE (X.basicOpen_le r)).op z) hq
-    have e4 := PresheafOfModules.map_smul (TensorPower.tensorPower (sectionSiteRing X)
-      (sectionSiteSheaf X) L (e : ℤ)).val (homOfLE (X.basicOpen_le r)).op (r ^ e) q
-    refine (tensorSectionAtOpen_res X L F e (X.basicOpen_le r) (r ^ (e - e) • c) q).trans ?_
-    refine (congrArg (fun y => tensorSectionAtOpen X L F (X.basicOpen r) e y
-      ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (e : ℤ)).val.map
-        (homOfLE (X.basicOpen_le r)).op q)) (e1.trans hmod.symm)).trans ?_
-    refine (tensorSectionsAt_smul_comm X F (TensorPower.tensorPower (sectionSiteRing X)
-      (sectionSiteSheaf X) L (e : ℤ)) (op (X.basicOpen r)) _ _ _).trans ?_
-    exact congrArg (fun z => tensorSectionAtOpen X L F (X.basicOpen r) e
-      (F.val.map (homOfLE hr2).op t) z) (e2.trans (e3.trans e4)).symm
-  have step1 : ∀ z : (twist X L F (e : ℤ)).val.obj (op A),
-      (twist X L F (e : ℤ)).val.map
-          (homOfLE (inf_le_left : A ⊓ nonvanishingOpen L s ≤ A)).op z =
-        (twist X L F (e : ℤ)).val.map (homOfLE hr1).op
-          ((twist X L F (e : ℤ)).val.map (homOfLE (X.basicOpen_le r)).op z) := by
-    intro z
-    refine Eq.trans ?_ (res_comp X (twist X L F (e : ℤ)) (X.basicOpen_le r) hr1 z).symm
-    exact congrArg (fun φ => (twist X L F (e : ℤ)).val.presheaf.map φ z)
-      (Subsingleton.elim _ _)
-  have ht2 : F.val.map (homOfLE hr1).op (F.val.map (homOfLE hr2).op t) = t :=
-    (res_comp X F hr2 hr1 t).trans (res_self X F (hr1.trans hr2) t)
-  have hs2 := res_terminal_comp X (TensorPower.tensorPower (sectionSiteRing X)
-    (sectionSiteSheaf X) L (e : ℤ)) hr1 (sectionPower X L s e)
-  refine ((step1 _).trans (congrArg (fun z =>
-    (twist X L F (e : ℤ)).val.map (homOfLE hr1).op z) hbase)).trans ?_
-  exact (tensorSectionAtOpen_res X L F e hr1 (F.val.map (homOfLE hr2).op t)
-      ((TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L (e : ℤ)).val.map
-        (terminal.from (X.basicOpen r)).op (sectionPower X L s e))).trans
-    (congrArg₂ (fun y z => tensorSectionAtOpen X L F (A ⊓ nonvanishingOpen L s) e y z) ht2 hs2)
+  obtain ⟨r, hs, hAr⟩ := exists_scalar_section_inf_eq_basicOpen X L s (generatorRestrict L hAW₀ g)
+  exact exists_twistedSection_of_eq_basicOpen X L s F hAaff r (generatorRestrict L hAW₀ g).val hs
+    hAr inf_le_left t
 
-/-- The surjectivity statement in degree zero, over an affine open trivializing `ℒ`: every
-section of `ℱ` over `A ∩ X_s` becomes, after multiplication by some `sᴺ`, the restriction of a
-section of `ℱ ⊗ ℒ^{⊗ N}` over `A`. -/
+/-- Let `A` be an affine open inside an open on which `g` generates `ℒ`. Every class in
+`H⁰(A ∩ X_s, ℱ)` extends to `A` after multiplication by a power of `s`. -/
 theorem restrictPowerSurjective_zero_of_generator [F.IsQuasicoherent] {W₀ : Opens X.toRingedSpace}
     (g : GeneratorSections X.toRingedSpace L W₀) {A : Opens X.toRingedSpace}
     (hAaff : IsAffineOpen A) (hAW₀ : A ≤ W₀) :
@@ -415,5 +357,3 @@ theorem restrictPowerSurjective_zero_of_generator [F.IsQuasicoherent] {W₀ : Op
   exact ha
 
 end DCAG.Cohomology.TwistedLocalizationMap
-
-end

@@ -2,39 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/MapDerivedCategorySquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
-# A commuting square of exact functors commutes on derived categories
+# Squares of exact functors on derived categories
 
-A square of abelian categories and exact additive functors which commutes up to a natural
-isomorphism induces a square of the functors on unbounded derived categories, commuting up to
-a natural isomorphism as well.
-
-This is the derived form of a base-change square of underived functors; it is what lets a
-2-square be transported to derived categories before the mates correspondence is applied to it.
+A square of exact functors between abelian categories that commutes up to isomorphism induces such a
+square of functors between the derived categories.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.mapDerivedCategorySquareIso`: the induced isomorphism
-  `T.mapDerivedCategory ⋙ R.mapDerivedCategory ≅ L.mapDerivedCategory ⋙ B.mapDerivedCategory`
-  attached to an isomorphism `T ⋙ R ≅ L ⋙ B`.  The four functors are implicit arguments, read
-  off the given isomorphism: supplying them explicitly lets the four categories be fixed by two
-  of them while the other two are only definitionally of the right type, and instance search for
-  the exactness of those two then runs on a goal whose categories are spelled otherwise than in
-  their own types.
-
-## Implementation notes
-
-The isomorphism is produced by `CategoryTheory.Localization.liftNatIso` at
-`DerivedCategory.Q`: both composites are liftings of functors defined on cochain complexes, by
-`CategoryTheory.Functor.mapDerivedCategoryFactors` on each factor, and
-`CategoryTheory.Functor.mapHomologicalComplexCompIso` transports the given isomorphism to
-complexes. Lifting rather than defining the components by hand is what supplies naturality.
+* `CategoryTheory.Functor.mapDerivedCategorySquareIso`: the isomorphism of the composites.
 -/
 
 @[expose] public noncomputable section
@@ -55,10 +38,8 @@ variable {C₁ : Type u₁} [Category.{v₁} C₁] [Abelian C₁] [HasDerivedCat
   [R.Additive] [PreservesFiniteLimits R] [PreservesFiniteColimits R]
   [B.Additive] [PreservesFiniteLimits B] [PreservesFiniteColimits B]
 
-/-- **A square of exact functors which commutes commutes on derived categories.** An
-isomorphism `T ⋙ R ≅ L ⋙ B` of composites of exact additive functors between abelian
-categories induces an isomorphism of the composites of the induced functors on unbounded
-derived categories. -/
+/-- An isomorphism `T ⋙ R ≅ L ⋙ B` between composites of exact functors induces an isomorphism
+between the composites of the functors on derived categories. -/
 def mapDerivedCategorySquareIso (e : T ⋙ R ≅ L ⋙ B) :
     T.mapDerivedCategory ⋙ R.mapDerivedCategory ≅
       L.mapDerivedCategory ⋙ B.mapDerivedCategory :=
@@ -76,5 +57,3 @@ def mapDerivedCategorySquareIso (e : T ⋙ R ≅ L ⋙ B) :
       (Functor.isoWhiskerRight L.mapDerivedCategoryFactors B.mapDerivedCategory).symm)
 
 end CategoryTheory.Functor
-
-end

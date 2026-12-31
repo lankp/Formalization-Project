@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Ample.AmpleCriteria
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 public import SchemeTheory.Divisors.DivisorSheaf.Defs
 public import SchemeTheory.Divisors.RatCartier.Defs
@@ -77,12 +77,12 @@ complete linear system of $L^{\otimes n}$ on the fibre defines a rational map wh
 finite onto its image ([Mur25, Definition 2.5 (iv)]).  On an empty fibre there is no condition.  In
 the source `h` is proper and maximally dominating; the condition does not use this. -/
 def IsRelativelyBigModule {Y W : Scheme.{u}} (h : Y ⟶ W) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] : Prop :=
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] : Prop :=
   ∃ n > 0, ∀ w ∈ genericPoints W, Nonempty (h.fiber w) →
     let N : Y.Modules :=
-      DCAG.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2 L (n : ℕ)
+      DCAG.SheafOfModules.TensorPower.tensorPower Y.presheaf Y.ringCatSheaf.2 L (n : ℕ)
     haveI : DCAG.Ample.IsInvertibleModule Y N :=
-      DCAG.SheafOfModules.Invertible.tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.2 L _
+      DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower Y.presheaf Y.ringCatSheaf.2 L _
     IsBigOverField (k := W.residueField w) (h.fiberToSpecResidueField w)
       ((Scheme.Modules.pullback (h.fiberι w)).obj N)
 
@@ -99,7 +99,7 @@ proper. -/
 def IsRelativelyBig {Y W : Scheme.{u}} [IsNormal Y] [IsLocallyNoetherian Y] (h : Y ⟶ W)
     (D : AlgebraicCycle Y ℚ) : Prop :=
   ∃ (r : ℕ) (E : AlgebraicCycle Y ℤ) (_ : 0 < r) (_ : E.toRat = r • D) (_ : E.IsLocallyPrincipal)
-    (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E)),
+    (_ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E)),
     IsRelativelyBigModule h (divisorSheaf E)
 
 end AlgebraicGeometry

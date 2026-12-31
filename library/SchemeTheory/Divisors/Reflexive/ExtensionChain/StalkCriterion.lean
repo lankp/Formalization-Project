@@ -2,84 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Reflexive/ExtensionChain/StalkCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.Reflexive.DoubleDual
-public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomStalk
+public import SchemeTheory.Divisors.Reflexive.Basic
 
 /-!
-# Reflexivity of a coherent module on a scheme is reflexivity of its stalks
+# The stalks of the dual of a module of finite presentation
 
-Let `F` be a sheaf of modules on a scheme `X`.  Its dual `F^∨ = SheafHom(F, 𝒪_X)` is the
-internal hom into the structure sheaf, and `F` is reflexive when the canonical map
-`F ⟶ F^∨∨` of `SchemeTheory.Divisors.Reflexive.DoubleDual` is an isomorphism.
-This file compares that global condition with the algebraic reflexivity of the stalks.
-
-The comparison rests on [Stacks, Tag 01CP]: for `F` of finite presentation the canonical map
-from the stalk of an internal hom to the module of maps of stalks is an isomorphism.  Applying
-it to `F^∨` identifies `(F^∨)_x` with the `𝒪_{X,x}`-linear dual of `F_x`
-(`dualStalkEquiv`), and applying it again to `F^∨∨` identifies `(F^∨∨)_x` with the dual of
-`(F^∨)_x`.  Under these identifications the stalk of the canonical map `F ⟶ F^∨∨` becomes the
-algebraic evaluation map `F_x ⟶ (F_x)^∨∨`, which is the content of
-`dualStalkEquiv_eq_dualStalkEquiv_toDoubleDual`: both sides send a pair of germs to the germ of
-the value of the functional.  Reflexivity of `F` therefore makes the algebraic evaluation map
-bijective.
-
-This is the implication (1) ⇒ (2) of [Stacks, Tag 0AY3], and it is the step through which
-[Stacks, Tag 0EBI] and [Stacks, Tag 0AY4] reduce to the algebraic theory of reflexive modules
-in `Preliminaries.MoreOnAlgebra.Reflexive`.
+Let `F` be an `𝒪_X`-module of finite presentation on a scheme `X`. The stalk of `F^∨` at `x` is the
+dual of the `𝒪_{X,x}`-module `F_x` ([Stacks, Tag 01CP]).
 
 ## Main definitions
 
-* `dualSheafHom F` — the dual `F^∨`, packaged as a `DCAG.SheafOfModules.SheafHom` so that the
-  stalk comparison of Tag 01CP applies to it.  Its underlying module is `dualSheaf F` on the
-  nose.
-* `dualStalkEquiv F x` — the stalk of `F^∨` at `x` is the `𝒪_{X,x}`-linear dual of `F_x`.
-* `stalkMapOfHom f x` — the map induced on stalks by a morphism of modules on a scheme.
+* `unitModuleStalkLinearEquiv`: the stalk of the unit module of `R` at `y` is `R_y`, as an
+  `R_y`-module
+* `dualStalkEquiv`: for `F` of finite presentation the stalk of `F^∨` at `x` is the `𝒪_{X,x}`-linear
+  dual of the stalk of `F`
 
 ## Main results
 
-* `dualStalkEquiv_germ` — the germ formula pinning down `dualStalkEquiv`.
-
-## Implementation notes
-
-`isReflexive_stalk_of_isReflexive` carries the hypothesis `[(dualSheaf F).IsFinitePresentation]`
-in addition to `[F.IsFinitePresentation]`.  Over a locally Noetherian scheme and for `F`
-coherent this is automatic — it is coherence of the internal hom, [Stacks, Tag 01Y2], which
-rests on [Stacks, Tag 01CQ].
-
-**01CQ is proved.**  Both of its clauses are formalized and tagged in
-`library/Preliminaries/SheavesOfModules/InternalHomCoherent/LocalKernel.lean`, and the discharge is
-packaged as
-`DCAG.AlgebraicGeometry.ReflexiveModules.isFinitePresentation_dualSheaf`
-(`ExtensionChain/Depth.lean`), which is 01Y2 for the dual.  That is what makes 0EBI's two parts
-unconditional.
-
-The hypothesis is nonetheless kept here, deliberately, and dropping it would be a loss.
-`isReflexive_stalk_of_isReflexive` is stated for an **arbitrary** scheme with only the two
-finite-presentation hypotheses — no integrality, no Noetherian hypothesis, no coherence —
-whereas the discharge needs a coherent structure sheaf, i.e. `[IsLocallyNoetherian X]`.  So
-narrowing this statement to 0AY3's own hypotheses in order to remove the binder would trade a
-theorem that holds on any scheme for one that holds only on locally Noetherian schemes, and it
-would still earn no tag (see below).  Anyone wanting the unconditional form at 0AY3's
-generality should add a corollary alongside, not narrow this.
-
-**No `@[stacks 0AY3]` attribute is placed.** Tag 0AY3 is a three-way equivalence; only
-(1) ⇒ (2) is proved here, and only under the extra finite-presentation hypothesis on the dual.
-
-The identification of the stalk of the structure sheaf — read as the unit module, so that it is
-the target of the internal hom — with the stalk of `𝒪_X` as a ring is
-`structStalkLinearEquiv`; it is built from the comparison of a filtered colimit in
-`CommRingCat` with the same colimit in `AddCommGrpCat`, and `structStalkLinearEquiv_germ` says
-it is the identity on germs.
+* `dualStalkEquiv_germ`: the dual stalk comparison on germs: the germ of a local functional,
+  evaluated at the germ of a local section, is the germ of the value
 
 ## References
 
-* [Stacks Project, Tag 0AVU](https://stacks.math.columbia.edu/tag/0AVU)
-* [Stacks Project, Tag 0AY3](https://stacks.math.columbia.edu/tag/0AY3)
 * [Stacks Project, Tag 01CP](https://stacks.math.columbia.edu/tag/01CP)
 -/
 
@@ -163,8 +113,7 @@ public lemma unitModuleStalkLinearEquiv_germ {Y : TopCat.{u}}
 
 variable {X : Scheme.{u}}
 
-/-- The dual `F^∨ = SheafHom(F, 𝒪_X)`, packaged as a `SheafHom` so that the stalk comparison of
-[Stacks, Tag 01CP] applies to it. Its underlying module is `dualSheaf F` on the nose. -/
+/-- The dual `F^∨ = SheafHom(F, 𝒪_X)`, as a `SheafHom`. -/
 @[sga "3 III 0.6"]
 public def dualSheafHom (F : X.Modules) :
     SheafHom X.sheaf F (SheafOfModules.unit (structureSheaf X.sheaf)) where
@@ -183,11 +132,8 @@ public def dualSheafHom (F : X.Modules) :
         invFun := e
         left_inv := e.apply_symm_apply
         right_inv := e.symm_apply_apply
-        map_add' := by
-          intro f g
-          apply e.injective
-          simp only [Equiv.apply_symm_apply]
-          rfl }
+        map_add' := fun f g => e.injective ((e.apply_symm_apply _).trans
+          (congrArg₂ (· + ·) (e.apply_symm_apply f) (e.apply_symm_apply g)).symm) }
   restrict_natural := by
     intro U V hVU s W hWV m
     change ((homRestr X.sheaf.obj F.val
@@ -232,8 +178,8 @@ public lemma structStalkLinearEquiv_germ (X : Scheme.{u}) (x : X) (U : X.Opens) 
       = X.presheaf.germ U x hx r :=
   unitModuleStalkLinearEquiv_germ X.presheaf x U hx r
 
-/-- **[Stacks, Tag 01CP] for the dual.** For `F` of finite presentation the stalk of `F^∨` at
-`x` is the `𝒪_{X,x}`-linear dual of the stalk of `F`. -/
+/-- For `F` of finite presentation the stalk of `F^∨` at `x` is the `𝒪_{X,x}`-linear dual of the
+stalk of `F` ([Stacks, Tag 01CP]). -/
 public def dualStalkEquiv (F : X.Modules) [F.IsFinitePresentation] (x : X) :
     (dualSheaf F).presheaf.stalk x ≃ₗ[X.presheaf.stalk x]
       Module.Dual (X.presheaf.stalk x) (F.presheaf.stalk x) :=
@@ -242,7 +188,8 @@ public def dualStalkEquiv (F : X.Modules) [F.IsFinitePresentation] (x : X) :
     (sheafHomStalkLinearEquivOfFinitePresentation (dualSheafHom F) x).equiv
   e₀.trans (postcompLinearEquiv (structStalkLinearEquiv X x))
 
-/-- The value of the dual stalk comparison, in terms of the comparison of Tag 01CP. -/
+/-- The value of `dualStalkEquiv` in terms of the comparison of the stalk of a sheaf-hom with the
+homomorphisms of stalks. -/
 public lemma dualStalkEquiv_apply (F : X.Modules) [F.IsFinitePresentation] (x : X)
     (sigma : (dualSheaf F).presheaf.stalk x) (m : F.presheaf.stalk x) :
     dualStalkEquiv F x sigma m =

@@ -17,8 +17,7 @@ GL26 §2.2, `sec:prelim_stacks_functors`: for a morphism `f : X ⟶ Y` of algebr
 the derived pullback `Lf^* : D(Y) ⥤ D(X)`, the derived direct image `Rf_* : D(X) ⥤ D(Y)`,
 the adjunction `Lf^* ⊣ Rf_*`, and the derived tensor product `⊗^L` on `D(X)`.  All four are
 AxiomMath's, renamed in
-`AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`
-(`results/AXIOMMATH_MAP.md`, A.4):
+`AlgebraicSpace/DerivedCategoriesOfSpaces/DerivedCategory/Defs.lean`:
 
 | here | AxiomMath | Stacks |
 |---|---|---|

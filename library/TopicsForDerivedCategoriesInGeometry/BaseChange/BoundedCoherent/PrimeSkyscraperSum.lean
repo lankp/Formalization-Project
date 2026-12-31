@@ -6,16 +6,42 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SteinConnectedFibreCore
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteTypeSchemesOfSite
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Chow.GenericFibreResidueFieldSquare
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FppfMorphismDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.BaseSpace.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocusRelativeSizeBound
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteCoproductLargeValued
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineDerivedPullbackQuotient
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
 public import Preliminaries.Categories.Limits.ZeroCoproduct
-public import Preliminaries.DerivedCategories.DerivedCategory.ShiftedSumIsProduct
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CommutativeAlgebra.Smooth.SmoothAt
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
 public import Preliminaries.Injectives.DerivedCategory.ProductsAndCoproducts
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import SchemeTheory.Schemes.SpecInt
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
 
@@ -59,7 +85,6 @@ The base scheme is the terminal scheme, which is `Spec ℤ`
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open AlgebraicGeometry.BigFppfOver (terminalObj)
 
 namespace DCAG.BaseChange
 
@@ -69,7 +94,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] Space.isGrothendieckAbelian_modules
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
@@ -105,7 +129,8 @@ abbrev specIntSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal :=
 /-- The ring of global functions of `Spec ℤ`, as an object of the site.
 An abbreviation: the statements on `Γ(U, ⊤)` for an affine `U` apply to it. -/
 abbrev specIntRing : CommRingCat.{u} :=
-  Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj (terminalObj B _
+  Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj
+    (baseObject B _
     B.contains_terminal), ⊤)
 
 /-- The scheme underlying `Spec 𝔽_p`, as an object of the site, is affine. -/
@@ -126,7 +151,7 @@ abbrev primeFieldSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal
 
 /-- The structure morphism `Spec 𝔽_p ⟶ Spec ℤ` in the big fppf site.
 An abbreviation: the lemmas on morphisms to the terminal object apply to it. -/
-abbrev primeFieldObjectHom : primeFieldObject B p ⟶ terminalObj B _
+abbrev primeFieldObjectHom : primeFieldObject B p ⟶ baseObject B _
     B.contains_terminal :=
   Over.mkIdTerminal.from _
 
@@ -138,6 +163,10 @@ abbrev primeFieldHom : primeFieldSpace B p ⟶ specIntSpace B :=
 /-- The point `(p) ∈ |Spec ℤ|`, the class of `Spec 𝔽_p ⟶ Spec ℤ`. -/
 def primeFieldPoint : Pts (specIntSpace B) :=
   (AlgebraicSpace.ofHom (primeFieldHom B p)).point
+
+/-- `(p)` is the class of `Spec 𝔽_p ⟶ Spec ℤ`. -/
+theorem primeFieldPoint_eq :
+    primeFieldPoint B p = (AlgebraicSpace.ofHom (primeFieldHom B p)).point := rfl
 
 /-- A representative `Spec k ⟶ Spec ℤ` represents the point `(p)` if and only if `p = 0` in `k`. -/
 theorem represents_primeFieldPoint_iff (x : Representative (specIntSpace B)) :
@@ -193,7 +222,7 @@ theorem isSMulRegular_natCast_specInt : IsSMulRegular (specIntRing B) (p : specI
 theorem nonempty_push_primeFieldHom_iso :
     Nonempty ((push (primeFieldHom B p)).obj (structureDerived (primeFieldSpace B p)) ≅
       (representedAffineDerivedAssociated B _ B.contains_terminal
-        (terminalObj B _ B.contains_terminal)).obj
+        (baseObject B _ B.contains_terminal)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
           (ModuleCat.of (specIntRing B) (QuotSMulTop (p : specIntRing B) (specIntRing B))))) :=
   nonempty_pushforward_structureDerived_iso B _ B.contains_terminal (primeFieldObjectHom B p)
@@ -207,14 +236,14 @@ theorem exists_push_primeFieldHom_iso_single :
   obtain ⟨i⟩ := nonempty_push_primeFieldHom_iso B p
   let R' := Γ((BigFppfOver.toScheme B _ B.contains_terminal).obj (primeFieldObject B p), ⊤)
   let Φ := representedAffineAssociated B _ B.contains_terminal
-    (terminalObj B _ B.contains_terminal)
+    (baseObject B _ B.contains_terminal)
   obtain ⟨e⟩ := ModuleCat.nonempty_restrictScalars_self_iso_quotSMulTop
     (surjective_primeFieldObjectHom B p) (ker_primeFieldObjectHom B p)
   refine ⟨Φ.obj _, fun h ↦ ?_, ⟨i ≪≫ (Φ.mapDerivedCategorySingleFunctor 0).app _⟩⟩
   have := (representedAffineAssociatedFullyFaithful B _ B.contains_terminal
-    (terminalObj B _ B.contains_terminal)).full
+    (baseObject B _ B.contains_terminal)).full
   have := (representedAffineAssociatedFullyFaithful B _ B.contains_terminal
-    (terminalObj B _ B.contains_terminal)).faithful
+    (baseObject B _ B.contains_terminal)).faithful
   have hM := IsZero.of_full_of_faithful_of_isZero Φ _ h
   have h₁ : Subsingleton R' := ModuleCat.subsingleton_of_isZero (hM.of_iso e)
   have h₂ : Nontrivial R' :=
@@ -235,7 +264,7 @@ theorem isZero_pull_push_primeFieldHom (h : (p : x.carrier) ≠ 0) :
     map_natCast e p ▸ (IsUnit.mk0 _ h).map e
   exact (isZero_pullback_representedAffineDerivedAssociated_quotSMulTop B _ B.contains_terminal
     (U' := x.siteObject B _ B.contains_terminal _) (U :=
-      terminalObj B _ B.contains_terminal) x.value
+      baseObject B _ B.contains_terminal) x.value
     (isSMulRegular_natCast_specInt B p) hu).of_iso ((pull x.hom).mapIso i)
 
 /-- The derived pullback of `(t_p)_*𝒪` to a representative of the point `(p)` is `𝒪 ⊕ 𝒪[1]`. -/
@@ -250,7 +279,7 @@ theorem nonempty_pull_push_primeFieldHom_iso (h : (p : x.carrier) = 0) :
   obtain ⟨j⟩ := nonempty_pullback_representedAffineDerivedAssociated_quotSMulTop_iso B _
     B.contains_terminal
     (U' := x.siteObject B _ B.contains_terminal _) (U :=
-      terminalObj B _ B.contains_terminal) x.value
+      baseObject B _ B.contains_terminal) x.value
     (isSMulRegular_natCast_specInt B p) hu
   exact ⟨(pull x.hom).mapIso i ≪≫ j⟩
 
@@ -296,7 +325,7 @@ instance hasCoproduct_pull_primeSkyscraperSummand :
 /-- The derived pullback of `(t_n)_*𝒪[n]` to a field-valued point other than `p n` is zero. -/
 theorem isZero_pull_primeSkyscraperSummand (n : ℕ+) (h : (p n : x.carrier) ≠ 0) :
     IsZero ((pull x.hom).obj (primeSkyscraperSummand B p n)) := by
-  let := commShift_smallEtaleDerivedModulePullback B _ B.contains_terminal x.hom
+  let := instCommShiftSmallEtaleDerivedModulePullback B _ B.contains_terminal x.hom
   exact ((shiftFunctor _ (n : ℤ)).map_isZero (isZero_pull_push_primeFieldHom B (p n) x h)).of_iso
     (((pull x.hom).commShiftIso (n : ℤ)).app _)
 
@@ -305,7 +334,7 @@ theorem isZero_pull_primeSkyscraperSummand (n : ℕ+) (h : (p n : x.carrier) ≠
 theorem nonempty_pull_primeSkyscraperSummand_iso (n : ℕ+) (h : (p n : x.carrier) = 0) :
     Nonempty ((pull x.hom).obj (primeSkyscraperSummand B p n) ≅
       (structureDerived x.space)⟦(n : ℤ)⟧ ⊞ (structureDerived x.space)⟦(n + 1 : ℤ)⟧) := by
-  let := commShift_smallEtaleDerivedModulePullback B _ B.contains_terminal x.hom
+  let := instCommShiftSmallEtaleDerivedModulePullback B _ B.contains_terminal x.hom
   obtain ⟨i⟩ := nonempty_pull_push_primeFieldHom_iso B (p n) x h
   have := preservesBinaryBiproduct_of_preservesBiproduct
     (shiftFunctor (D B _ B.contains_terminal x.space) (n : ℤ))
@@ -356,8 +385,9 @@ theorem preservesColimitsOfShape_pnat_homologyFunctor {S : Scheme.{u}} {hS : B.C
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) j) :=
   have : IsGrothendieckAbelian.{u} (Space.Modules.{u, u} B S hS X.1 X.2) :=
     Space.isGrothendieckAbelian_modules B S hS X.1 X.2
-  DCAG.ShiftedSum.derivedHomology_preservesCoproducts
-    (A := Space.Modules.{u, u} B S hS X.1 X.2) ℕ+ j
+  have := countableAB4_of_isGrothendieckAbelian.{u} (Space.Modules.{u, u} B S hS X.1 X.2)
+  DerivedCategory.preservesColimitsOfShape_discrete_homologyFunctor
+    (Space.Modules.{u, u} B S hS X.1 X.2) ℕ+ j
 
 /-- The cohomology of `(t_n)_*𝒪[n]` in degree `j` is that of `(t_n)_*𝒪` in degree `n + j`. -/
 def homologyPrimeSkyscraperSummandIso (n : ℕ+) (j : ℤ) :

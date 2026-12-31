@@ -2,33 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangeCoefficients.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteLocallyFreeCoherent
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.SmoothLocalProperties
+public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ClosedSubsetsOfProperSpaces
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafDirectImage
-public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Deformations.DerivedExistenceHypotheses
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkGerm
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
-public import SchemeTheory.TopologiesOnSchemes.FinitePresentationOnSiteOfIsFinitePresentation
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Stacks.PresheafFibredCategory
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsEpiFullyFaithful
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesId
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sites.Cohomology.DerivedPushforward.PullbackAdjunction
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.Stacks.CoherentLocallyNoetherian
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.TopologiesOnSchemes.FinitePresentationOnSite
 
 /-!
 # Coefficients for cohomology and base change: modules placed in degree zero
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces.  Cohomology and base change (Stacks 0A1P)
-takes a bounded complex `G` of `𝒪_X`-modules whose terms are of finite presentation, flat over
-`Y` and of support proper over `Y`.  This file checks these conditions for a module placed in
-degree zero, in particular for `𝒪_X`, which is how Stacks 0CTM applies Stacks 0A1P.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces. Cohomology and base change (Stacks 0A1P) takes a
+bounded complex `G` of `𝒪_X`-modules whose terms are of finite presentation, flat over `Y` and of
+support proper over `Y`. These conditions hold for `𝒪_X` placed in degree zero when `f` is proper
+and flat.
 
 ## Main results
 
@@ -79,11 +96,11 @@ theorem isFlatOver_structureSheafModule (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom
   (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f _).2
     ((isFlat_iff_forall_isFlatOverAtGeometricPoint_structureSheafModule B S hS f).1 hfl)
 
-/-- A zero `𝒪_X`-module is flat over `Y`: its geometric stalks vanish. -/
+/-- A zero `𝒪_X`-module is flat over `Y`. -/
 theorem isFlatOver_of_isZero (f : X ⟶ Y) {M : Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
     IsFlatOver B S hS X.2 f.hom M := by
   have := SheafOfModules.IsQuasicoherentOnSite.of_isZero hM
-  refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f M).2 fun x => ?_
+  refine (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f M).2 fun x ↦ ?_
   have : Subsingleton (geometricModuleStalk B S hS X x M) := by
     rw [← not_nontrivial_iff_subsingleton, nontrivial_geometricModuleStalk_iff]
     rintro ⟨N, s, hs⟩
@@ -94,7 +111,7 @@ theorem isFlatOver_of_isZero (f : X ⟶ Y) {M : Modules.{u, u} B S hS X.1 X.2} (
   unfold IsFlatOverAtGeometricPoint
   infer_instance
 
-/-- A zero `𝒪_X`-module is of finite presentation: it is the cokernel of the identity of `𝒪_X`. -/
+/-- A zero `𝒪_X`-module is of finite presentation. -/
 theorem isFinitePresentation_of_isZero {M : Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
     M.IsFinitePresentation :=
   have h := DCAG.SheafOfModules.LocalCokernel.isFinitePresentation_cokernel

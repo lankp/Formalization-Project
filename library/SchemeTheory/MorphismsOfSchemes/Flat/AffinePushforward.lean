@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Flat/AffinePushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,31 +12,14 @@ public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
 
 /-!
-# Flatness over a base is unchanged by an affine direct image
+# Flatness of affine direct images
 
-Let `f : X ⟶ Y` be an affine morphism of schemes and let `g : Y ⟶ S`. A quasi-coherent
-`𝒪_X`-module `F` is flat over `S` if and only if its direct image `f_* F` is flat over `S`.
-
-Both sides are checked on sections over compatible affine opens (Tag 01U4), and the sections of
-`f_* F` over an open `W` of `Y` are by construction the sections of `F` over `f ⁻¹ᵁ W`, with
-scalars restricted along `f`. Restricting those scalars further along `g` is restricting them
-along `f ≫ g`, so the two flatness conditions are the same condition on the same module. That
-`f` is affine enters twice: it makes `f ⁻¹ᵁ W` affine for `W` affine, so the affine-open criterion
-for `f ≫ g` is reachable from the one for `g`, and it makes `f_* F` quasi-coherent.
-
-## Main results
-
-* `AlgebraicGeometry.isFlatOver_pushforward_iff` is the equivalence.
-
-## Implementation notes
-
-The structure morphism of `X` is the composite `f ≫ g`, and flatness over the base is the
-stalkwise predicate `AlgebraicGeometry.IsFlatOver` of Tag 08KT.
+* `AlgebraicGeometry.isFlatOver_pushforward_iff`: for an affine morphism `f : X ⟶ Y` over `S`, a
+  quasi-coherent module on `X` is flat over `S` if and only if its direct image is.
 
 ## References
 
 * [Stacks Project, Tag 0FLM](https://stacks.math.columbia.edu/tag/0FLM)
-* [Stacks Project, Tag 01U4](https://stacks.math.columbia.edu/tag/01U4)
 -/
 
 @[expose] public section
@@ -47,21 +30,19 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The two `Γ(S, V)`-module structures on the sections of `f_* F` over `W` — restriction of
-scalars along `g` of the canonical `Γ(Y, W)`-structure, and restriction of scalars along `f ≫ g`
-of the `Γ(X, f ⁻¹ᵁ W)`-structure on the sections of `F` — coincide, since the composite of the
-two restriction maps is the restriction map of the composite. -/
+/-- For `f : X ⟶ Y` and `g : Y ⟶ S`, the structures of `Γ(S, V)`-module on `Γ(f_* F, W) = Γ(F,
+f⁻¹(W))` given by `g` and by `f ≫ g` are equal. -/
 private theorem module_compHom_appLE_pushforward {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     (F : X.Modules) (W : Y.Opens) (V : S.Opens) (hWV : W ≤ g ⁻¹ᵁ V) :
     Module.compHom Γ((Scheme.Modules.pushforward f).obj F, W) (g.appLE V W hWV).hom =
       Module.compHom Γ(F, f ⁻¹ᵁ W) ((f ≫ g).appLE V (f ⁻¹ᵁ W) fun _ hx => hWV hx).hom := by
   refine Module.ext' _ _ fun a m => ?_
-  change (f.app W ((g.appLE V W hWV).hom a)) • (show Γ(F, f ⁻¹ᵁ W) from m) = _
-  rw [← Scheme.Hom.appLE_eq_app, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
-  rfl
+  have h : g.appLE V W hWV ≫ f.app W = (f ≫ g).appLE V (f ⁻¹ᵁ W) fun _ hx => hWV hx := by
+    rw [← Scheme.Hom.appLE_eq_app, Scheme.Hom.appLE_comp_appLE]
+  exact congrArg (fun k => k.hom a • (show Γ(F, f ⁻¹ᵁ W) from m)) h
 
-/-- Flatness over `S` of the sections of `F` on `f ⁻¹ᵁ W` is flatness over `S` of the sections of
-`f_* F` on `W`. -/
+/-- The sections of `f_* F` over `W` are flat over `Γ(S, V)` if and only if the sections of `F` over
+`f⁻¹(W)` are. -/
 private theorem flat_pushforward_sections_iff {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     (F : X.Modules) (W : Y.Opens) (V : S.Opens) (hWV : W ≤ g ⁻¹ᵁ V) :
     @Module.Flat Γ(S, V) Γ((Scheme.Modules.pushforward f).obj F, W) _ _
@@ -71,8 +52,8 @@ private theorem flat_pushforward_sections_iff {X Y S : Scheme.{u}} (f : X ⟶ Y)
   Iff.of_eq (congrArg (fun m : Module Γ(S, V) Γ(F, f ⁻¹ᵁ W) => @Module.Flat _ _ _ _ m)
     (module_compHom_appLE_pushforward f g F W V hWV))
 
-/-- **Stacks Project, Tag 0FLM.** A quasi-coherent module on the source of an affine morphism is
-flat over a base scheme if and only if its direct image is. -/
+/-- **Stacks 0FLM.** Let `f : X ⟶ Y` be an affine morphism of schemes over `S`. A quasi-coherent
+module on `X` is flat over `S` if and only if its direct image is. -/
 @[stacks 0FLM]
 public theorem isFlatOver_pushforward_iff {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     [IsAffineHom f] (F : X.Modules) [F.IsQuasicoherent] :

@@ -2,77 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/Gate18b/FlatRestrictionFreeModuleUniverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorFreeModuleUniverse
-public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessFreeModuleUniverse
-public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Flat.CategoryTheory
 public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactness
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessFreeModuleUniverse
+public import Preliminaries.ModulesOnSites.ExtensionByZeroTensorFreeModuleUniverse
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Restriction to an object preserves flatness, at a free module universe
-
-Let `(C, O)` be a ringed site whose objects lie in `Type u`, whose morphisms lie in `v` and
-whose structure sheaf has sections in `w`, let `U` be an object of `C` and let `F` be a flat
-sheaf of `O`-modules with sections in `max v a`. Then the restriction `F|_U` of `F` to the site
-localized at `U` is a flat sheaf of `O|_U`-modules. This is Stacks 0E8J with the module
-universe a free parameter and no smallness assumption on `C`.
-
-## Main results
-
-* `DCAG.SheafOfModules.FlatRestriction.FreeModuleUniverse.isFlat_over`: **Stacks 0E8J** at a
-  free module universe.
-
-## Universes
-
-`DCAG.SheafOfModules.FlatRestriction.isFlat_over` states the same thing at
-`RingedSite.{u, u, u}`. At a free module universe the two inputs are the following.
-
-* The reflection of exactness by extension by zero, Stacks 0E8G, is
-  `DCAG.Sites.ExtensionByZero.FreeModuleUniverse.extensionByZero_exact_iff`, for objects in
-  `Type u`, morphisms in `v`, ring sections in `w` and module sections in `max v a`.
-* The comparison `j_{U!}(-) ⊗ F ≅ j_{U!}(- ⊗ F|_U)`, Stacks 0E8I, is
-  `DCAG.Sites.ExtensionByZero.FreeModuleUniverse.restrictionTensorIso`, at the same shape.
-
-The module universe has the form `max v a`, which says that it dominates the universe `v` of the
-morphisms of the site. The bound is used in 0E8G, on Grothendieck's AB4 for the direct sum over a
-hom-set of `C` that computes the sections of an extension by zero.
-
-## Strong sheafification is not an extra hypothesis
-
-Stacks 0E8G at a free module universe asks for `HasSheafify`, the *left exact* sheafification,
-on `X.J` and on `X.J.over U`, where this statement's hypotheses only name `HasWeakSheafify`.
-Nothing is assumed to bridge that:
-`AlgebraicGeometry.SheafOfModules.hasSheafify_of_locallyBijective` produces `HasSheafify` from
-`HasWeakSheafify` together with `GrothendieckTopology.WEqualsLocallyBijective`, at wholly
-independent universes, and both of those are already hypotheses of the comparison
-`restrictionTensorIso` that this proof runs through. The two instances are therefore derived
-inside the proof, and the statement's hypotheses are exactly those of 0E8I at this shape.
-
-## Implementation notes
-
-The one abstract step of the proof — a functor that preserves and reflects exactness, an exact
-functor it intertwines with, and the conclusion that the intertwined functor is exact — is
-`DCAG.SheafOfModules.FlatRestriction.exactFunctor_of_reflecting_extension_exported`, whose
-universes are already independent.
-
-The auxiliary facts about tensoring that the argument needs (additivity, preservation of finite
-colimits, and exactness of tensoring with a flat module) are stated here at independent
-universes. The right-exactness they rest on,
-`DCAG.SheafOfModules.TensorColimits.tensorLeft_preservesColimits` of Stacks 05NB, is already
-stated at independent universes. `DCAG.SheafOfModules.FlatSquareZero.tensorLeft_additive` puts
-the sections of the ring and the sections of the modules in one universe `w`, so it does not
-apply here.
+# Restriction to an object preserves flatness
 
 ## References
 
 * [Stacks Project, Tag 0E8J](https://stacks.math.columbia.edu/tag/0E8J)
-* [Stacks Project, Tag 0E8G](https://stacks.math.columbia.edu/tag/0E8G)
-* [Stacks Project, Tag 0E8I](https://stacks.math.columbia.edu/tag/0E8I)
-* [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
 -/
 
 @[expose] public section
@@ -89,21 +44,13 @@ open DCAG.SheafOfModules.TensorColimits (tensorLeft_preservesColimits)
 open DCAG.Sites.ExtensionByZero.FreeModuleUniverse
   (tensorLeftIsoSheafTensorRight extendByZero sliceSheafTensorRight restrictionTensorIso)
 
-/-! ### Tensoring with a flat sheaf of modules, at a free module universe -/
-
 section SheafLevel
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{max v a}]
   [HasWeakSheafify J AddCommGrpCat.{max v a}]
 
-/-- A functor between abelian categories that preserves finite colimits is additive. -/
-private theorem additive_of_preservesFiniteColimits {A B : Type*} [Category* A] [Category* B]
-    [Abelian A] [Abelian B] (T : A ⥤ B) [PreservesFiniteColimits T] : T.Additive :=
-  have := preservesBinaryBiproducts_of_preservesBinaryCoproducts T
-  Functor.additive_of_preservesBinaryBiproducts T
-
-/-- Tensoring with a sheaf of modules preserves finite colimits. -/
+/-- The tensor product with a sheaf of modules preserves finite colimits. -/
 private theorem tensorLeft_preservesFiniteColimits (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{max v a} (ringSheaf O)) :
     PreservesFiniteColimits
@@ -114,15 +61,14 @@ private theorem tensorLeft_preservesFiniteColimits (O : Sheaf J CommRingCat.{w})
   exact PreservesColimitsOfSize.preservesFiniteColimits
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max v a, max v a} O).obj F)
 
-/-- Tensoring with a sheaf of modules is an additive functor, because it preserves
-finite colimits. -/
+/-- The tensor product with a sheaf of modules is additive. -/
 private instance tensorLeft_additive (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{max v a} (ringSheaf O)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max v a, max v a} O).obj F).Additive :=
   have := tensorLeft_preservesFiniteColimits J O F
-  additive_of_preservesFiniteColimits _
+  rightExactFunctor_le_additiveFunctor _ _ _ this
 
-/-- For a flat sheaf of modules, tensoring on the left with it is exact. -/
+/-- The tensor product with a flat sheaf of modules is exact. -/
 private theorem tensorLeft_exact_of_isFlat (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{max v a} (ringSheaf O))
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
@@ -135,9 +81,39 @@ private theorem tensorLeft_exact_of_isFlat (O : Sheaf J CommRingCat.{w})
 
 end SheafLevel
 
-/-! ### Restriction preserves flatness, at a free module universe -/
-
 section Flat
+
+/-- Let `E : B ⥤ A` preserve and reflect exactness, `T` be exact and `G` preserve finite colimits,
+with `E ⋙ T ≅ G ⋙ E`. Then `G` is exact. -/
+theorem exactFunctor_of_reflecting_extension
+    {A : Type*} [Category* A] [Abelian A] {B : Type*} [Category* B] [Abelian B]
+    (E : B ⥤ A) (T : A ⥤ A) (G : B ⥤ B)
+    [E.Additive] [T.Additive] [G.Additive]
+    (hE : ∀ S : ShortComplex B, (S.map E).Exact ↔ S.Exact)
+    (hT : exactFunctor A A T) (hG : PreservesFiniteColimits G)
+    (α : E ⋙ T ≅ G ⋙ E) :
+    exactFunctor B B G := by
+  have hmap : ∀ S : ShortComplex B, S.Exact → (S.map G).Exact := by
+    intro S hS
+    have hSE : (S.map E).Exact := (hE S).2 hS
+    have hSET : ((S.map E).map T).Exact := by
+      have hT' := (exactFunctor_iff T).mp hT
+      have : PreservesFiniteLimits T := hT'.1
+      have : PreservesFiniteColimits T := hT'.2
+      exact hSE.map T
+    have hIso : S.map (E ⋙ T) ≅ S.map (G ⋙ E) := S.mapNatIso α
+    have hSGE : (S.map (G ⋙ E)).Exact := by
+      apply (ShortComplex.exact_iff_of_iso hIso).mp
+      simpa only [ShortComplex.map_comp] using hSET
+    exact (hE (S.map G)).1 (by simpa only [ShortComplex.map_comp] using hSGE)
+  rw [exactFunctor_iff]
+  refine ⟨?_, hG⟩
+  apply (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono G).2
+  intro S hS
+  refine ⟨hmap S hS.exact, ?_⟩
+  let Smono : ShortComplex B := ShortComplex.mk (0 : S.X₁ ⟶ S.X₁) S.f (by simp)
+  have hSmono : Smono.Exact := (Smono.exact_iff_mono (by simp [Smono])).2 hS.mono_f
+  exact ((Smono.map G).exact_iff_mono (by simp [Smono])).1 (hmap Smono hSmono)
 
 variable (X : RingedSite.{u, v, w}) (U : X.C)
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max v a}]
@@ -145,19 +121,15 @@ variable (X : RingedSite.{u, v, w}) (U : X.C)
   [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{max v a}]
   [HasWeakSheafify (X.J.over U) AddCommGrpCat.{max v a}]
 
-/-- Extension by zero is additive, being a left adjoint. -/
+/-- Extension by zero is additive. -/
 private instance extendByZero_additive : (extendByZero.{max v a} X U).Additive :=
   have : PreservesFiniteColimits (extendByZero.{max v a} X U) :=
     PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} (extendByZero.{max v a} X U)
-  additive_of_preservesFiniteColimits _
+  rightExactFunctor_le_additiveFunctor _ _ _ this
 
-/-- **Restriction preserves flatness, at a free module universe.** Restriction to an object of
-a ringed site preserves flatness of module sheaves, for objects of the site in `Type u`, morphisms
-in `v`, the structure sheaf in `w` and the modules in `max v a`, with no smallness assumption on
-the site. -/
-@[stacks 0E8J "objects in Type u, morphisms in v, ring sections in w, modules in max v a, \
-and no smallness assumption on the site", sga "4 V 1.6.1"]
-public theorem isFlat_over
+/-- Restriction to an object of a ringed site preserves flatness. -/
+@[stacks 0E8J "for modules in a larger universe", sga "4 V 1.6.1"]
+theorem isFlat_over
     (F : SheafOfModules.{max v a} (ringSheaf X.O))
     (hF : AlgebraicGeometry.SheafOfModules.IsFlat F) :
     AlgebraicGeometry.SheafOfModules.IsFlat (O := X.O.over U) (F.over U) := by
@@ -168,7 +140,7 @@ public theorem isFlat_over
   have hG : exactFunctor _ _
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, max v a, max v a}
         (X.O.over U)).obj (F.over U)) :=
-    @DCAG.SheafOfModules.FlatRestriction.exactFunctor_of_reflecting_extension_exported
+    @exactFunctor_of_reflecting_extension
       _ _ _ _ _ _
       (extendByZero.{max v a} X U)
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max v a, max v a} X.O).obj F)
@@ -176,7 +148,7 @@ public theorem isFlat_over
         (X.O.over U)).obj (F.over U))
       inferInstance inferInstance
       (tensorLeft_additive (X.J.over U) (X.O.over U) (F.over U))
-      (fun S => DCAG.Sites.ExtensionByZero.FreeModuleUniverse.extensionByZero_exact_iff.{a,
+      (fun S ↦ DCAG.Sites.ExtensionByZero.FreeModuleUniverse.extensionByZero_exact_iff.{a,
         w, v, u} X.J (ringSheaf X.O) U S)
       (tensorLeft_exact_of_isFlat X.J X.O F hF)
       (tensorLeft_preservesFiniteColimits (X.J.over U) (X.O.over U) (F.over U))
@@ -195,5 +167,3 @@ public theorem isFlat_over
 end Flat
 
 end DCAG.SheafOfModules.FlatRestriction.FreeModuleUniverse
-
-end

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs
@@ -12,13 +14,24 @@ public import SchemeTheory.MorphismsOfSchemes.Dominant.FunctionFieldMap
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Functorial
 public import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Defs
 public import SchemeTheory.MorphismsOfSchemes.Properties.Excellent
-import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.NormalizationDescent
+import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
 import SchemeTheory.MorphismsOfSchemes.Birational.StrictTransform.Basic
+import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
 import SchemeTheory.MorphismsOfSchemes.Normalization.RelativeSmoothBaseChange
 import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Basic
 import SchemeTheory.MorphismsOfSchemes.NormalizationIn.Dominant
 import SchemeTheory.MorphismsOfSchemes.NormalizationIn.GenericFibre
 import SchemeTheory.MorphismsOfSchemes.Properties.ExcellentCriteria
+import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+import SchemeTheory.Varieties.CurveLocalRing.Basic
+import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 
 /-!
 # Normalizations in a finite algebra along a birational morphism

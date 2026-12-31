@@ -286,12 +286,11 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
   refine ⟨fun h ↦ perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂ h, fun h ↦ ?_⟩
   obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs f₁ f₂ hS'qs hY₁qc hY₁qs hY₂qc hY₂qs
   have hp₂qc : IsQuasiCompact B S hS (pullback.snd f₁ f₂).hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal Y₂.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) Y₂.2
       hY₂qs hWqc
       (pullback.snd f₁ f₂).hom
   have hp₂qs : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom :=
     (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-      B.contains_terminal
       (pullback f₁ f₂).2 hWqs (pullback.snd f₁ f₂).hom
   -- compact generators and the box product
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁qc hY₁qs

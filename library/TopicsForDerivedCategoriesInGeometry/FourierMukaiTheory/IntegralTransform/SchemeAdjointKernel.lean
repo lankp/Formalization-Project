@@ -52,8 +52,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
+  DCAG.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules
 
 /-- The functor $M \mapsto \mathbf{R}q_*(\mathbf{L}p^*M \otimes^{\mathbf{L}} K)$ on the complexes
 with quasi-coherent cohomology, for morphisms of schemes $p \colon W \to X$ and $q \colon W \to Y$
@@ -66,7 +65,7 @@ def spanQc {W X Y : Scheme.{u}} (p : W ⟶ X) (q : W ⟶ Y) [QuasiCompact q] [Qu
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor
       W.toRingedSpace.sheaf).flip.obj K ⋙
     DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward q.toLRSHom.toShHom)
-    fun M ↦ isQuasicoherent_derivedPushforward_affineLocal q
+    fun M ↦ isQuasicoherent_derivedPushforward q
       ⟨_, isQCohAll_dtenR (isQCohAll_dpull p M.property) hK⟩
 
 section Site

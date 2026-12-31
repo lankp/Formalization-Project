@@ -2,58 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/UniversallyClosedImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Universal closedness descends along a surjection of the source
+# Universally closed morphisms and surjections
 
-Let `X ⟶ Y` be a surjective morphism of algebraic spaces over `S`, both of them over a base
-algebraic space `Z`. If `X` is universally closed over `Z`, then so is `Y`. This is the first
-assertion of Stacks 08AJ, and the second is the observation that `Y` is then proper over `Z`
-as soon as it is separated and of finite type over `Z`.
-
-The argument is purely topological. Fix a base change `T ⟶ Z`. A closed set `K` of
-`|T ×_Z Y|` has closed preimage `K'` in `|T ×_Z X|`, and the image of `K'` in `|T|` is the
-image of `K`, because `|T ×_Z X| → |T ×_Z Y|` is surjective — this is Stacks 03MH,
-surjectivity on points being stable under base change. The projection of `T ×_Z X` is closed
-by hypothesis, so the image of `K` is closed.
-
-## Main definitions
-
-No new definitions are introduced.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isClosedMap_pointsMap_of_surjective_comp`: if a composite has
-  closed map on points and the first factor is surjective on points, then the second factor
-  has closed map on points.
-* `AlgebraicGeometry.Space.universallyClosed_of_isSurjective`: the first assertion of
-  Stacks 08AJ.
-
-## Implementation notes
-
-The space-level statement is what a development of algebraic spaces needs. The corresponding
-scheme-level statement is Stacks 03GN, and the proofs of Stacks 082H and Stacks 0A4X cite
-03GN only after their object of interest has already been shown to be a *scheme*; the
-argument never uses that, and 08AJ is the form in which it applies to an algebraic space.
-
-The comparison of the two base changes is the pasting isomorphism
-`(T ×_Z Y) ×_Y X ≅ T ×_Z X` of `CategoryTheory.Limits.pullbackLeftPullbackSndIso`, which
-identifies the projection of `T ×_Z X` to `T` with the composite of the base change
-`(T ×_Z Y) ×_Y X ⟶ T ×_Z Y` of `X ⟶ Y` and the projection of `T ×_Z Y` to `T`. Its
-surjectivity on points is `AlgebraicGeometry.Space.surjective_pointsMap_of_isPullback`, the
-content of Stacks 03MH.
-
-`AlgebraicGeometry.Space.pointTopology` is installed as a local instance so that
-`IsClosedMap` elaborates without explicit topology arguments.
+Let `X ⟶ Y` be a surjective morphism of algebraic spaces over `Z`. If `X` is universally closed over
+`Z`, then so is `Y`.
 
 ## References
 
@@ -75,14 +37,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The topological step -/
-
-/-- **A closed map on points descends along a surjection on points.** If the map on points of
-a composite `f ≫ g` of morphisms of presheaves on the big fppf site of `S` is closed and the
-map on points of `f` is surjective, then the map on points of `g` is closed.
-
-The image under `g` of a closed set `K` is the image under `f ≫ g` of the preimage of `K`
-under `f`, which is closed because the map on points of `f` is continuous. -/
+/-- Let `f : X ⟶ Y` be surjective on points and let `f ≫ g` be closed on points. Then `g` is closed
+on points. -/
 theorem isClosedMap_pointsMap_of_surjective_comp
     {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : Function.Surjective (pointsMap B S hS X f))
@@ -95,20 +51,11 @@ theorem isClosedMap_pointsMap_of_surjective_comp
   rw [himg]
   exact hfg _ (hK.preimage (continuous_pointsMap B S hS f))
 
-/-! ### Stacks 08AJ -/
-
-/-- **Stacks 08AJ, first assertion.** Let `p : X ⟶ Z` and `q : Y ⟶ Z` be morphisms of
-algebraic spaces over `S` and let `f : X ⟶ Y` be a morphism over `Z`. If `p` is universally
-closed and `f` is surjective, then `q` is universally closed.
-
-A base change `T ×_Z Y ⟶ T` of `q` is, after the pasting isomorphism
-`(T ×_Z Y) ×_Y X ≅ T ×_Z X`, preceded by the base change of `f`, which is surjective on
-points by Stacks 03MH; the composite is the base change `T ×_Z X ⟶ T` of `p`, closed by
-hypothesis. -/
+/-- Let `X ⟶ Y` be a surjective morphism of algebraic spaces over `Z`. If `X ⟶ Z` is universally
+closed, then so is `Y ⟶ Z`. -/
 @[stacks 08AJ "first assertion: universal closedness"]
 theorem universallyClosed_of_isSurjective {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (_hX : IsAlgebraicSpace B S hS X) (_hY : IsAlgebraicSpace B S hS Y)
-    (_hZ : IsAlgebraicSpace B S hS Z) (f : X ⟶ Y) (p : X ⟶ Z) (q : Y ⟶ Z)
+    (f : X ⟶ Y) (p : X ⟶ Z) (q : Y ⟶ Z)
     (hcomm : f ≫ q = p) (hf : IsSurjective B S hS f)
     (hp : UniversallyClosed B S hS p) :
     UniversallyClosed B S hS q := by

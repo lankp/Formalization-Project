@@ -2,16 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/CohomologyBaseChangeNoetherianTorAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectTensorFlatPullbackBound
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorAmplitudeQuasiCoherentDetection
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardQuasiCoherence
-public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGeneral
 
 /-!
 # A lower bound for `Rf_*(E ⊗^L 𝒢^•) ⊗^L ℱ`
@@ -19,9 +16,7 @@ public import Preliminaries.CohomologyOnSites.DerivedTensor.RightTExactnessGener
 Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces, `E` perfect
 on `X` and `𝒢^•` a bounded complex of `𝒪_X`-modules flat over `Y`, with `E ⊗^L 𝒢^•` in
 `D_QCoh(𝒪_X)`. Then there is an integer `m` such that `Rf_*(E ⊗^L 𝒢^•) ⊗^L ℱ ∈ D^{≥ m}` for every
-quasi-coherent `𝒪_Y`-module `ℱ`. By the projection formula (Stacks 08IN) this object is
-`Rf_*((E ⊗^L 𝒢^•) ⊗^L Lf^*ℱ)`, the inner object has no cohomology below a uniform bound, and
-`Rf_*` is left t-exact.
+quasi-coherent `𝒪_Y`-module `ℱ`.
 
 ## Main results
 
@@ -63,7 +58,7 @@ theorem exists_isGE_smallEtaleDerivedTensor_pushforward_tensor (f : X ⟶ Y)
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)))).obj
           ((DerivedCategory.singleFunctor _ 0).obj F)).IsGE m := by
   obtain ⟨m, hm⟩ := exists_isGE_smallEtaleDerivedTensor_tensor_pullback f hX E hE G hGb a hGa hG
-  refine ⟨m, fun F hF => ?_⟩
+  refine ⟨m, fun F hF ↦ ?_⟩
   have hFq : QcohDerived B S hS Y ((DerivedCategory.singleFunctor _ 0).obj F) :=
     (DerivedCategoryB.derivedCategoryBPlus_singleFunctor_obj _
       (WeakSerre.isWeakSerre_of_isWeakSerreClass _) F hF).2
@@ -80,9 +75,9 @@ theorem exists_isGE_smallEtaleDerivedTensor_pushforward_tensor (f : X ⟶ Y)
 /-- **`Rf_*(E ⊗^L 𝒢^•)` has finite Tor amplitude** when `Y` is quasi-separated, `f` quasi-compact
 and quasi-separated, `X` quasi-compact, `E` perfect, `𝒢^•` a bounded complex of modules flat over
 `Y` with `E ⊗^L 𝒢^•` in `D_QCoh(𝒪_X)`, and `Rf_*(E ⊗^L 𝒢^•)` has no cohomology above `b`. -/
-theorem exists_hasTorAmplitude_derivedModulePushforward_tensor (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_hasTorAmplitude_derivedModulePushforward_tensor
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hX : IsQuasiCompactSpace B S hS X.1)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS Y.1) (hX : IsQuasiCompactSpace B S hS X.1)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
@@ -99,9 +94,8 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_tensor (hZ : B.Contains 
   obtain ⟨m, hm⟩ := exists_isGE_smallEtaleDerivedTensor_pushforward_tensor f hfqc hfqs hX E hE G
     hGb a hGa hG hM
   have hK := qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs _ hM
-  refine ⟨m, (hasTorAmplitude_iff_hasTorAmplitudeOnQuasicoherent_standardModel
-    hZ Y hYqs _ _ hK m b).2
-    fun F hF i hi => ?_⟩
+  refine ⟨m, (hasTorAmplitude_iff_hasTorAmplitudeOnQuasicoherent_standardModel Y hYqs _ _ hK m b).2
+    fun F hF i hi ↦ ?_⟩
   have hi' : i < m ∨ b < i := by
     simp only [Set.mem_Icc, not_and_or, not_le] at hi
     exact hi
@@ -116,7 +110,7 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_tensor (hZ : B.Contains 
       (smallEtaleDerivedTensorProduct B S hS Y) ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)))
       ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F) b 0
-    exact (DerivedCategory.isLE_iff _ (b + 0)).1 this i (by omega)
+    exact (DerivedCategory.isLE_iff _ (b + 0)).1 this i (by rwa [add_zero])
 
 end AlgebraicGeometry.Space
 

@@ -2,54 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/HomRestrictScalarsComponent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TensorMateFormula
+public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
 public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexChangeOfRings
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelRestrictScalars
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.BaseChangeMap
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
 public import Preliminaries.Categories.Adjunction.UniqueCompApp
-import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarRestrictionTransport
+public import Preliminaries.Categories.Adjunction.UniqueComp
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeMap
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomComplexChangeOfRings
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ModelRestrictScalars
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 
 /-!
 # A component formula for the change-of-rings isomorphism of derived Hom
 
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso` — [stacks 0E1W] — is built from
-four factors, and `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app` displays
-them: the transported restriction comparison `τ`, the descended model comparison
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso`, the comparison of derived extension of
-scalars with the scalar lift, and the inverse scalar-restriction comparison `δ`. This file
-evaluates the model comparison by
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_hom_app_of_iso` and the third factor by
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_inv_app`, so that every factor of the
-resulting formula is a unit or counit of one of the four adjunctions in play, the
-scalar-restriction comparison, or the representative model comparison
-`DCAG.DerivedHom.BaseChange.derivedHomChangeOfRingsModelIso` at an explicit K-flat/K-injective
-pair.
+The components of the isomorphism of [stacks 0E1W], and of its inverse, are products of four
+explicit isomorphisms.
 
 ## Main results
 
-* `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_inv_app` — **the inverse of the
-  composite**, in the four named factors of
+* `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_inv_app` — the inverse of the
+  composite, in the four named factors of
   `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app`.
-
-## Implementation notes
-
-`DCAG.DerivedHom.BaseChange.exists_kFlatKInjectiveJoin` produces the two representatives and the
-K-injective resolution for any pair of objects, so the formulas apply at every component of the
-isomorphism.
-
-The statement repeats the `letI` instances and the `let` abbreviations of
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app` verbatim, and binds the
-third factor by an ascribed `let` to
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso`, which is definitionally the local
-`let` of that statement.
 
 ## References
 
@@ -67,16 +46,7 @@ universe uR uA uM
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The inverse component of [stacks 0E1W], in the four named factors.**
-
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app` displays the component of
-the change-of-rings isomorphism as a composite of four factors, each of them a component of an
-isomorphism; this is the inverse of that composite, the four inverses in the opposite order.  The
-transported restriction comparison `τ`, the model comparison `modelRestrictScalarsNatIso` and the
-scalar-restriction comparison `δ` are simply read in the other direction, and the comparison `eF`
-of the two derived extensions of scalars — the factor whose expansion into units and counits is
-`DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_inv_app` — appears through its `hom`,
-which `DCAG.DerivedHom.BaseChange.derivedExtensionScalarsLiftIso_hom_app` expands. -/
+/-- The inverse component of [stacks 0E1W], in the four named factors. -/
 public theorem derivedHomRestrictScalarsNatIso_inv_app
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=

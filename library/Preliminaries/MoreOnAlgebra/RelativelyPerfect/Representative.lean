@@ -2,144 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Representative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib
 public import Preliminaries.DerivedCategories.DerivedCategory.QuasiIsoFromDerivedIso
-public import Preliminaries.MoreOnAlgebra.Homology.PseudoCoherent
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.EpiResData
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
-public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
-public import Mathlib.Algebra.Homology.DerivedCategory.Basic
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomologicalFunctor
-public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
-public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
-public import Mathlib.CategoryTheory.Abelian.Pseudoelements
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.Int.ConditionallyCompleteOrder
-public import Mathlib.Algebra.Order.Star.Int
-public import Mathlib.Order.SuccPred.Int
-public import Mathlib.Tactic.Ring.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.HomComplex.Basic
-public import Preliminaries.MoreOnAlgebra.HomComplex.CochainScalarTower
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.MoreOnAlgebra.HomComplex.Linear
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.CochainBaseChange
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Criterion
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.GlobalDimension
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjectiveResolutionModel
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Termwise
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Tensor
 import Preliminaries.CohomologyOfSheaves.Modules.AlternatingCechModuleFlat
-
-@[expose] public noncomputable section
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
+import Preliminaries.MoreOnAlgebra.TorAmplitude.GlobalDimension
 
 /-!
-# Computing derived Hom from a pseudo-coherent complex
+# Complexes that compute derived Hom after every base change
 
-Let `R → A` be flat. If `K` is pseudo-coherent and `L` has finite Tor-dimension over `R`, then
-`K` and `L` admit representatives `P` and `F` such that `P` is bounded above with finite free
-terms and `F` is bounded with terms flat over `R`. The complex `Homᴬ(P, F)` is bounded below,
-termwise flat over `R` and computes derived Hom; after an arbitrary base change on `R` it is the
-Hom complex of the base-changed representatives, which again computes derived Hom. That these
-base-changed representatives are the derived base changes of `K` and `L` is proved in
-`StacksFrontier/Homology/RelativelyPerfect/RepresentativeBaseChange.lean`.
+Let `R → A` be flat, `K` a pseudo-coherent complex of `A`-modules and `L` a complex of finite Tor
+dimension over `R`. There are a bounded above complex `P` of finite free modules isomorphic to `K`
+in `D(A)` and a bounded complex `F` of modules flat over `R` isomorphic to `L`. The complex
+`Hom(P, F)` is bounded below, has terms flat over `R` and computes derived Hom, also after every
+base change of `R`.
+
+That the base changes of `P` and `F` are the derived base changes of `K` and `L` is in
+`Preliminaries.MoreOnAlgebra.RelativelyPerfect.RepresentativeBaseChange`.
 
 ## Main definitions
 
-* `DCAG.RelativelyPerfect.IsCanonicalHomComplexBaseChangeIso`: the property singling out
-  the canonical comparison between the scalar extension of a Hom complex and the Hom complex of
-  the scalar extensions.
+* `DCAG.RelativelyPerfect.IsCanonicalHomComplexBaseChangeIso`: an isomorphism of the base change of
+  a Hom complex with the Hom complex of the base changes is the canonical one
 
 ## Main results
 
-* `DCAG.RelativelyPerfect.exists_homComplex_representation`: simultaneous choice of the
-  two representatives, computation of derived Hom, the canonical identification of the base
-  changed Hom complex, and the finite-presentation refinement for a relatively perfect second
-  argument. The complete Stacks 0E1U, which also identifies the base-changed representatives
-  with the derived base changes, is
-  `DCAG.RelativelyPerfect.relativeHomComplex_represents_RHom` in
-  `StacksFrontier/Homology/RelativelyPerfect/RepresentativeBaseChange.lean`.
+* `DCAG.RelativelyPerfect.exists_homComplex_representation`: the statement above
 
 ## Implementation notes
 
-Objects of the derived categories are presented by cochain complexes. That a Hom complex
-represents derived Hom is the standard cohomological characterization: its degree-`n` classes map
-bijectively to morphisms into the `n`-fold shift; this is supplied by Stacks 0A66
-(`homComplex_represents_RHom`). Under base change the asserted isomorphism of Hom complexes
-records the canonical termwise base-change identification.
-
-The ring and module universes are independent. The Tor-amplitude hypothesis raises the
-coefficient ring with `ULift` to the ambient module universe, restricting scalars along its
-canonical ring equivalence. This accommodates the projective-resolution Tor-amplitude model
-`DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude`, whose ring and module universes
-  coincide, without restricting the
-original ring or module universes.
-
-The final refinement uses relative `R`-perfectness as in Stacks 0DHS: pseudo-coherence over `A`
-together with the finite Tor dimension over `R` already assumed. Its proof truncates a finite-free
-representative of `L`, whose boundary cokernel is both relatively flat and finitely presented.
-
-Pseudo-coherence enters through `DCAG.PseudoCoherence.pseudoCoherent_iff_all` (Stacks
-064U), which produces a representative only up to an isomorphism of `D(A)`. Flatness of the
-boundary cokernel, on the other hand, is Stacks 0653 in its termwise form, and reaching it from
-the projective-resolution Tor amplitude of the target needs an actual quasi-isomorphism of
-complexes; `CochainComplex.exists_quasiIso_of_derived_iso` produces one, using that a bounded
-above complex of projectives is K-projective. `PseudoCoherence.derivedTensorHomologyIsoTermwise`,
-in `RelativelyPerfect/Criterion.lean`, and the two isomorphisms of double complexes identify the
-projective-resolution model of
-`H^i(P ⊗ᴸ M)` with the cohomology of the termwise tensor product at a K-flat `P`; they stand in
-for the symmetric monoidal structure on cochain complexes (Stacks 0FNI), which is owned
-elsewhere, and carry no tag.
+The Tor amplitude is that of `DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude`, for which the ring
+and the modules have the same universe. So `R` is lifted to the universe of the modules.
 
 ## References
 
-* [The Stacks Project, Lemma 15.85.13 (0E1U)](https://stacks.math.columbia.edu/tag/0E1U)
+* [Stacks Project, Tag 0E1U](https://stacks.math.columbia.edu/tag/0E1U)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open scoped ChangeOfRings TensorProduct
@@ -150,10 +58,9 @@ open DCAG.PseudoCoherence
 
 universe u v w uR uA uM uB
 
-/-- An isomorphism between the scalar extension of a Hom complex and the Hom complex of the
-scalar extensions is the canonical one if, on every homogeneous component, it sends
-`a ⊗ z` evaluated at `b ⊗ x` to `ab ⊗ z(x)`. -/
-public def IsCanonicalHomComplexBaseChangeIso
+/-- An isomorphism of the base change of `Hom(P, F)` with the Hom complex of the base changes is the
+canonical one: it sends `a ⊗ z` to the cochain `b ⊗ x ↦ ab ⊗ z(x)`. -/
+def IsCanonicalHomComplexBaseChangeIso
     {A : Type u} {A' : Type v} [CommRing A] [CommRing A'] (f : A →+* A')
     (P F : CochainComplex (ModuleCat.{w} A) ℤ)
     (e : ((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex
@@ -170,10 +77,8 @@ public def IsCanonicalHomComplexBaseChangeIso
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-! ### The two representatives -/
-
-/-- Pseudo-coherence in every degree produces a bounded above complex of finite free modules
-together with a quasi-isomorphism onto the given complex. -/
+/-- A pseudo-coherent complex has a quasi-isomorphism from a bounded above complex of finite free
+modules. -/
 @[sga "6 II 2.3.2" "b)"]
 private lemma exists_boundedAbove_finiteFree_of_pseudoCoherentFrom
     {A : Type u} [CommRing A] (K : CochainComplex (ModuleCat.{v} A) ℤ)
@@ -190,10 +95,8 @@ private lemma exists_boundedAbove_finiteFree_of_pseudoCoherentFrom
   obtain ⟨π, hπ⟩ := CochainComplex.exists_quasiIso_of_derived_iso P K d e
   exact ⟨P, d, π, hd, hff, hπ⟩
 
-/-! ### Bounds and flatness of the Hom complex -/
-
-/-- The Hom complex out of a complex bounded above by `d` into a complex bounded below by `a`
-vanishes strictly below `a - d`. -/
+/-- If `P` vanishes above `d` and `F` vanishes below `a`, then `Hom(P, F)` vanishes below `a - d`.
+-/
 private lemma homComplexR_isStrictlyGE
     {A : Type u} [CommRing A] (P F : CochainComplex (ModuleCat.{v} A) ℤ)
     (d a : ℤ) [P.IsStrictlyLE d] [F.IsStrictlyGE a] :
@@ -206,10 +109,10 @@ private lemma homComplexR_isStrictlyGE
   intro p q hpq
   by_cases hp : d < p
   · exact (P.isZero_of_isStrictlyLE d p hp).eq_of_src _ _
-  · exact (F.isZero_of_isStrictlyGE a q (by omega)).eq_of_tgt _ _
+  · exact (F.isZero_of_isStrictlyGE a q (by lia)).eq_of_tgt _ _
 
-/-- Homomorphisms from a finite free module into a finitely presented module form a finitely
-presented module. -/
+/-- The homomorphisms from a finite free to a finitely presented module form a finitely presented
+module. -/
 private lemma hom_finitePresentation_of_finiteFree
     {A : Type u} [CommRing A] (M N : ModuleCat.{v} A)
     [Module.Finite A M] [Module.Free A M] [Module.FinitePresentation A N] :
@@ -219,8 +122,8 @@ private lemma hom_finitePresentation_of_finiteFree
   exact Module.FinitePresentation.of_equiv
     (e.trans (ModuleCat.homLinearEquiv (M := M) (N := N)).symm)
 
-/-- Each term of the Hom complex from a finite free complex into a bounded complex of finitely
-presented modules is finitely presented. -/
+/-- If `P` has finite free terms and `F` is bounded with finitely presented terms, then `Hom(P, F)`
+has finitely presented terms. -/
 private lemma homComplexR_finitePresentation
     {A : Type u} [CommRing A] (P F : CochainComplex (ModuleCat.{v} A) ℤ)
     (a b n : ℤ) [F.IsStrictlyGE a] [F.IsStrictlyLE b]
@@ -233,11 +136,8 @@ private lemma homComplexR_finitePresentation
     hom_finitePresentation_of_finiteFree _ _
   exact Module.FinitePresentation.of_equiv (homCochainRestrict P F n a b).symm
 
-/-- A finite product of flat modules is flat. -/
-private alias flat_pi_of_finite := DCAG.Cech.flat_pi_of_finite
-
-/-- Homomorphisms from a finite free `A`-module into an `A`-module which is flat over `R` form an
-`A`-module which is flat over `R`. -/
+/-- The homomorphisms from a finite free `A`-module to an `A`-module that is flat over `R` form a
+module flat over `R`. -/
 private lemma hom_flat_of_finiteFree
     {R : Type w} {A : Type u} [CommRing R] [CommRing A] (f : R →+* A)
     (M N : ModuleCat.{v} A) [Module.Finite A M] [Module.Free A M]
@@ -251,11 +151,11 @@ private lemma hom_flat_of_finiteFree
       (ModuleCat.of A (Module.Free.ChooseBasisIndex A M → N))) := by
     change Module.Flat R (Module.Free.ChooseBasisIndex A M →
       ((ModuleCat.restrictScalars f).obj N))
-    exact flat_pi_of_finite _
+    exact DCAG.Cech.flat_pi_of_finite _
   exact Module.Flat.of_linearEquiv eR.symm
 
-/-- Each term of the Hom complex from a finite free complex into a bounded complex of relatively
-flat modules is relatively flat. -/
+/-- If `P` has finite free terms and `F` is bounded with terms flat over `R`, then `Hom(P, F)` has
+terms flat over `R`. -/
 private lemma homComplexR_flat
     {R : Type w} {A : Type u} [CommRing R] [CommRing A] (f : R →+* A)
     (P F : CochainComplex (ModuleCat.{v} A) ℤ) (a b n : ℤ)
@@ -278,16 +178,14 @@ private lemma homComplexR_flat
       ((t : {t : CochainComplex.HomComplex.Triplet n // a ≤ t.q ∧ t.q ≤ b}) →
         ((ModuleCat.restrictScalars f).obj
           (ModuleCat.of A (P.X t.val.p ⟶ F.X t.val.q))))
-    exact flat_pi_of_finite _
+    exact DCAG.Cech.flat_pi_of_finite _
   exact Module.Flat.of_linearEquiv e
-
-/-! ### Base change of the Hom complex -/
 
 open scoped ModuleCat.Algebra
 
 attribute [local instance] CochainComplex.HomComplex.Cochain.isScalarTower
 
-/-- The base-change map on cochains sends `a ⊗ z`, evaluated at `b ⊗ x`, to `ab ⊗ z(x)`. -/
+/-- The base change of cochains sends `a ⊗ z` to the cochain `b ⊗ x ↦ ab ⊗ z(x)`. -/
 lemma homCochainBaseChange_tmul
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (n p q : ℤ) (hpq : p + n = q)
@@ -301,7 +199,7 @@ lemma homCochainBaseChange_tmul
   change a • (b ⊗ₜ[A] (z.v p q hpq).hom x) = _
   exact TensorProduct.smul_tmul' a b _
 
-/-- A canonical base-change isomorphism of Hom complexes is unique. -/
+/-- There is at most one canonical isomorphism for the base change of a Hom complex. -/
 private lemma canonicalHomComplexBaseChangeIso_unique
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ)
@@ -322,7 +220,8 @@ private lemma canonicalHomComplexBaseChangeIso_unique
   apply LinearMap.ext
   intro t
   induction t using TensorProduct.inductionOn with
-  | add t t' ht ht' => erw [map_add, map_add, ht, ht']
+  | add t t' ht ht' =>
+    exact (map_add _ _ _).trans ((congrArg₂ (· + ·) ht ht').trans (map_add _ _ _).symm)
   | tmul a z =>
     apply CochainComplex.HomComplex.Cochain.ext
     intro p q hpq
@@ -330,12 +229,13 @@ private lemma canonicalHomComplexBaseChangeIso_unique
     apply LinearMap.ext
     intro t
     induction t using TensorProduct.inductionOn with
-    | add t t' ht ht' => erw [map_add, map_add, ht, ht']
+    | add t t' ht ht' =>
+    exact (map_add _ _ _).trans ((congrArg₂ (· + ·) ht ht').trans (map_add _ _ _).symm)
     | tmul b x =>
       exact (h₁ n p q hpq a b z x).trans (h₂ n p q hpq a b z x).symm
 
-/-- There is exactly one canonical base-change isomorphism of Hom complexes out of a finite free
-complex into a bounded complex. -/
+/-- If `P` has finite free terms and `F` is bounded, there is exactly one canonical isomorphism for
+the base change of `Hom(P, F)`. -/
 private lemma existsUnique_canonicalHomComplexBaseChangeIso
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (a b : ℤ)
@@ -358,8 +258,8 @@ private lemma existsUnique_canonicalHomComplexBaseChangeIso
     exact canonicalHomComplexBaseChangeIso_unique f P F e _ he
       (homCochainBaseChange_tmul f P F)
 
-/-- After base change, the Hom complex out of a finite free complex still computes derived
-Hom. -/
+/-- If `P` is bounded above with free terms, the Hom complex of the base changes of `P` and `F`
+computes derived Hom. -/
 private lemma homComplex_baseChange_represents_RHom
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (d n : ℤ)
@@ -378,13 +278,7 @@ private lemma homComplex_baseChange_represents_RHom
   have (i : ℤ) : Projective ((Ext.obj P).X i) := inferInstance
   exact homComplex_represents_RHom (Ext.obj P) (Ext.obj F) d n
 
-/-! ### The projective-resolution model of the derived tensor product
-
-At a K-flat complex the projective-resolution model of `H^i(P ⊗ᴸ M)` and the cohomology of the
-termwise tensor product agree, so the two Tor-amplitude conditions transfer along a
-quasi-isomorphism. -/
-
-/-- A quasi-isomorphism identifies the vanishing of homology in each degree. -/
+/-- A quasi-isomorphism preserves and reflects the vanishing of the cohomology in each degree. -/
 private lemma isZero_homology_iff_of_quasiIso {C : Type*} [Category C] [Abelian C]
     {P L : CochainComplex C ℤ} (π : P ⟶ L) [QuasiIso π] (i : ℤ) :
     IsZero (P.homology i) ↔ IsZero (L.homology i) :=
@@ -392,8 +286,8 @@ private lemma isZero_homology_iff_of_quasiIso {C : Type*} [Category C] [Abelian 
     (quasiIsoAt_iff_isIso_homologyMap _ i).1 inferInstance
   (asIso (HomologicalComplex.homologyMap π i)).isZero_iff
 
-/-- A K-flat complex quasi-isomorphic to a complex of projective-resolution Tor amplitude in
-`[a, b]` has termwise Tor amplitude in `[a, b]`. -/
+/-- Let `P` be K-flat and quasi-isomorphic to a complex of Tor amplitude in `[a, b]`. The cohomology
+of the complexes `P ⊗ M` vanishes outside `[a, b]`. -/
 private lemma termwise_torAmplitude_of_quasiIso {R : Type u} [CommRing R]
     (P L : CochainComplex (ModuleCat.{u} R) ℤ) (π : P ⟶ L) [QuasiIso π] (hP : P.KFlat)
     (a b : ℤ) (hL : DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude L a b) :
@@ -410,7 +304,7 @@ private lemma termwise_torAmplitude_of_quasiIso {R : Type u} [CommRing R]
     ((tensorRight (DCAG.TorAmplitude.FaithfullyFlat.projResComplex M)).map π) i).2
     (hL M i hi)
 
-/-- Projective-resolution Tor amplitude gives the corresponding cohomological bounds. -/
+/-- A complex of Tor amplitude in `[a, b]` has cohomology in the degrees `[a, b]` only. -/
 private lemma isZero_homology_of_torAmplitude {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ)
     (hK : DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude K a b) (i : ℤ) (hi : i < a ∨ b <
@@ -419,9 +313,7 @@ private lemma isZero_homology_of_torAmplitude {R : Type u} [CommRing R]
   (hK (ModuleCat.of R R) i hi).of_iso
     (DCAG.TorAmplitude.derivedTensorHomologyUnitIso R K i).symm
 
-/-! ### Truncating a relatively flat representative -/
-
-/-- Restriction of scalars detects the vanishing of homology. -/
+/-- The cohomology of a complex vanishes if that of its restriction of scalars does. -/
 private lemma isZero_homology_of_restrictScalars
     {R : Type u} {A : Type v} [CommRing R] [CommRing A] (f : R →+* A)
     (P : CochainComplex (ModuleCat.{max u v} A) ℤ) (i : ℤ)
@@ -432,85 +324,9 @@ private lemma isZero_homology_of_restrictScalars
   exact ((P.sc i).exact_map_iff_of_faithful (ModuleCat.restrictScalars f)).mp
     ((HomologicalComplex.exactAt_iff_isZero_homology _ i).mpr h)
 
-/-- Restriction of scalars detects a lower cohomological bound. -/
-private lemma isGE_of_restrictScalars
-    {R : Type u} {A : Type v} [CommRing R] [CommRing A] (f : R →+* A)
-    (P : CochainComplex (ModuleCat.{max u v} A) ℤ) (a : ℤ)
-    (h : ∀ i : ℤ, i < a → IsZero
-      (((ModuleCat.restrictScalars f).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj P |>.homology i)) :
-    P.IsGE a := by
-  rw [CochainComplex.isGE_iff]
-  intro i hi
-  rw [HomologicalComplex.exactAt_iff_isZero_homology]
-  exact isZero_homology_of_restrictScalars f P i (h i hi)
-
-/-- The degree-`a` term of a lower truncation is the cokernel of the incoming differential. -/
-private def truncGEXIsoCokernel {A : Type v} [Ring A]
-    (P : CochainComplex (ModuleCat.{w} A) ℤ) (a : ℤ) :
-    (P.truncGE a).X a ≅ cokernel (P.d (a - 1) a) :=
-  P.truncGEXIsoOpcycles a ≪≫
-    IsColimit.coconePointUniqueUpToIso (P.opcyclesIsCokernel (a - 1) a (by simp))
-      (colimit.isColimit _)
-
-/-- Truncating a complex of finite free modules leaves finitely presented terms. -/
-private lemma finitePresentation_truncGE
-    {A : Type v} [Ring A] (P : CochainComplex (ModuleCat.{max u v} A) ℤ)
-    (hP : ∀ i, Module.Finite A (P.X i) ∧ Module.Free A (P.X i))
-    (a i : ℤ) : Module.FinitePresentation A ((P.truncGE a).X i) := by
-  rcases lt_trichotomy i a with hi | hiEq | hi
-  · have : Subsingleton ((P.truncGE a).X i) :=
-      ModuleCat.isZero_iff_subsingleton.mp ((P.truncGE a).isZero_of_isStrictlyGE a i hi)
-    infer_instance
-  · subst i
-    have := (hP (a - 1)).1
-    have := (hP a).1
-    have := (hP a).2
-    have := Module.finitePresentation_of_projective A (P.X a)
-    have := PseudoCoherence.finitePresentation_cokernel (P.d (a - 1) a)
-    let e := truncGEXIsoCokernel P a
-    exact Module.FinitePresentation.of_equiv e.symm.toLinearEquiv
-  · have := (hP i).1
-    have := (hP i).2
-    have := Module.finitePresentation_of_projective A (P.X i)
-    exact Module.FinitePresentation.of_equiv (P.truncGEXIso a i hi).symm.toLinearEquiv
-
-/-- A lower truncation has relatively flat terms when its boundary cokernel is flat. -/
-private lemma flat_restrictScalars_truncGE
-    {R : Type u} {A : Type v} [CommRing R] [CommRing A] (f : R →+* A)
-    (P : CochainComplex (ModuleCat.{max u v} A) ℤ) (a : ℤ)
-    (hflat : ∀ i, Module.Flat R ((ModuleCat.restrictScalars f).obj (P.X i)))
-    [Module.Flat R (cokernel ((ModuleCat.restrictScalars f).map
-      (P.d (a - 1) a)) : ModuleCat.{max u v} R)] (i : ℤ) :
-    Module.Flat R ((ModuleCat.restrictScalars f).obj ((P.truncGE a).X i)) := by
-  let U := ModuleCat.restrictScalars f
-  rcases lt_trichotomy i a with hi | hiEq | hi
-  · have : Subsingleton (U.obj ((P.truncGE a).X i)) :=
-      ModuleCat.isZero_iff_subsingleton.mp
-        (U.map_isZero ((P.truncGE a).isZero_of_isStrictlyGE a i hi))
-    rw [Module.Flat.iff_lTensor_preserves_injective_linearMap]
-    intro N N' _ _ _ _ g _
-    exact fun x y _ ↦ Subsingleton.elim x y
-  · subst i
-    let e := truncGEXIsoCokernel P a
-    exact Module.Flat.of_linearEquiv
-      (U.mapIso e ≪≫ PreservesCokernel.iso U (P.d (a - 1) a)).toLinearEquiv
-  · have := hflat i
-    exact Module.Flat.of_linearEquiv (U.mapIso (P.truncGEXIso a i hi)).toLinearEquiv
-
-/-- Restriction along a flat scalar extension preserves flat modules. -/
-private lemma flat_restrictScalars_of_flat
-    {R : Type w} {A : Type u} [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
-    (M : ModuleCat.{v} A) [Module.Flat A M] :
-    Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj M) := by
-  have : Module.Flat A ((ModuleCat.restrictScalars (algebraMap R A)).obj M) :=
-    ‹Module.Flat A M›
-  have : IsScalarTower R A ((ModuleCat.restrictScalars (algebraMap R A)).obj M) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
-  exact Module.Flat.trans R A ((ModuleCat.restrictScalars (algebraMap R A)).obj M)
-
-/-- Truncating a relatively flat representative at a lower Tor bound gives a bounded
-relatively flat representative. -/
+/-- Let `P` be a bounded above complex of `A`-modules that are flat over `R`, and quasi-isomorphic
+to a complex `L` of Tor amplitude in `[a, b]` over `R`. The complex `τ^{≥ a} P` is bounded, has
+terms flat over `R` and is isomorphic to `L` in `D(A)`. -/
 private lemma exists_bounded_flat_of_boundedAbove_flat
     {R : Type (max u w)} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (P L : CochainComplex (ModuleCat.{max u w} A) ℤ) (a b d : ℤ) [P.IsStrictlyLE d]
@@ -539,17 +355,18 @@ private lemma exists_bounded_flat_of_boundedAbove_flat
   have : Module.Flat R (cokernel (U.map (P.d (a - 1) a)) : ModuleCat.{max u w} R) :=
     DCAG.TorAmplitude.Termwise.cokernel_flat_of_termwise_torAmplitude PR a b hPRflat htor
   have hGE : P.IsGE a := by
-    refine isGE_of_restrictScalars (algebraMap R A) P a fun i hi ↦ ?_
+    refine PseudoCoherence.isGE_of_restrictScalars (algebraMap R A) P a fun i hi ↦ ?_
     have hLz : IsZero (LR.homology i) :=
       isZero_homology_of_torAmplitude LR a b hL i (Or.inl hi)
     exact (isZero_homology_iff_of_quasiIso πR i).2 hLz
   have := hGE
   exact ⟨PseudoCoherence.truncGE_isStrictlyLE P a d,
-    flat_restrictScalars_truncGE (algebraMap R A) P a hflat,
+    PseudoCoherence.flat_restrictScalars_truncGE_X.{max u w, u, w} (algebraMap R A) P a hflat,
     ⟨(asIso (DerivedCategory.Q.map (P.πTruncGE a))).symm ≪≫
       asIso (DerivedCategory.Q.map π)⟩⟩
 
-/-- Finite relative Tor dimension yields a bounded relatively flat representative. -/
+/-- A complex of finite Tor dimension over `R` is isomorphic in `D(A)` to a bounded complex of
+`A`-modules that are flat over `R`. -/
 private lemma exists_bounded_flat_of_finiteTorDimension
     {R : Type (max u w)} {A : Type u} [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (L : CochainComplex (ModuleCat.{max u w} A) ℤ) (a b : ℤ)
@@ -564,20 +381,20 @@ private lemma exists_bounded_flat_of_finiteTorDimension
     (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj L
   have hbounded : ∃ M : ℤ, ∀ n : ℤ, M ≤ n → IsZero (L.homology n) := by
     exact ⟨b + 1, fun n hn ↦ isZero_homology_of_restrictScalars _ L n
-      (isZero_homology_of_torAmplitude LR a b hL n (Or.inr (by omega)))⟩
-  obtain ⟨d, ⟨P⟩⟩ := ProjectiveResolutionLemma.exists_projectiveResolution L hbounded
+      (isZero_homology_of_torAmplitude LR a b hL n (Or.inr (by lia)))⟩
+  obtain ⟨d, ⟨P⟩⟩ := CochainComplex.exists_projectiveResolutionLE L hbounded
   have := P.boundedAbove
   have := P.quasiIso
   have hflat : ∀ i, Module.Flat R (U.obj (P.complex.X i)) := by
     intro i
     have := P.projective i
     have : Module.Flat A (P.complex.X i) := inferInstance
-    exact flat_restrictScalars_of_flat (P.complex.X i)
+    exact PseudoCoherence.flat_restrictScalars (P.complex.X i)
   obtain ⟨hLE, hf, e⟩ := exists_bounded_flat_of_boundedAbove_flat P.complex L a b d hflat P.α hL
   exact ⟨P.complex.truncGE a, ⟨d, inferInstance, hLE⟩, hf, e⟩
 
-/-- Pseudo-coherence gives finite presentation of the terms in the bounded relatively
-flat representative. -/
+/-- A pseudo-coherent complex of finite Tor dimension over `R` is isomorphic in `D(A)` to a bounded
+complex of finitely presented `A`-modules that are flat over `R`. -/
 private lemma exists_bounded_flat_finitePresentation_of_pseudoCoherentFrom
     {R : Type (max u w)} {A : Type u} [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (L : CochainComplex (ModuleCat.{max u w} A) ℤ) (a b : ℤ)
@@ -598,13 +415,13 @@ private lemma exists_bounded_flat_finitePresentation_of_pseudoCoherentFrom
     intro i
     have := (hP i).2
     have : Module.Flat A (P.X i) := Module.Flat.of_free
-    exact flat_restrictScalars_of_flat (P.X i)
+    exact PseudoCoherence.flat_restrictScalars (P.X i)
   obtain ⟨hLE, hf, e⟩ := exists_bounded_flat_of_boundedAbove_flat P L a b d hflat π hL
   exact ⟨P.truncGE a, ⟨d, inferInstance, hLE⟩, hf,
-    fun i ↦ finitePresentation_truncGE P hP a i, e⟩
+    PseudoCoherence.finitePresentation_truncGE_X P hP a, e⟩
 
-/-- The relatively flat representative can be chosen finitely presented whenever
-its derived object is pseudo-coherent. -/
+/-- A complex `L` of finite Tor dimension over `R` is isomorphic in `D(A)` to a bounded complex of
+`A`-modules that are flat over `R`, with finitely presented terms if `L` is pseudo-coherent. -/
 private lemma exists_bounded_flat_with_finitePresentation
     {R : Type (max u w)} {A : Type u} [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (L : CochainComplex (ModuleCat.{max u w} A) ℤ) (a b : ℤ)
@@ -624,21 +441,17 @@ private lemma exists_bounded_flat_with_finitePresentation
   · obtain ⟨F, hb, hf, he⟩ := exists_bounded_flat_of_finiteTorDimension L a b hL
     exact ⟨F, hb, hf, he, fun hp ↦ (h hp).elim⟩
 
-/-! ### The main statement -/
+/-- Let `R → A` be flat, `K` a pseudo-coherent complex and `L` a complex of finite Tor dimension
+over `R`. There are a bounded above complex `P` of finite free modules isomorphic to `K` in `D(A)`
+and a bounded complex `F` of `A`-modules flat over `R` isomorphic to `L`, such that `Hom(P, F)` is
+bounded below, has terms flat over `R` and computes derived Hom. For every `R → R'`, the base change
+of `Hom(P, F)` to `A ⊗_R R'` is canonically the Hom complex of the base changes, and this computes
+derived Hom. If `A` is finitely presented over `R` and `L` is pseudo-coherent, the terms of `F` and
+of `Hom(P, F)` are finitely presented.
 
-/-- For a flat map `R → A`, a pseudo-coherent complex `K` and a complex `L` of finite
-Tor-dimension over `R` admit representatives `P` and `F` for which `Homᴬ(P, F)` is a bounded-below
-complex of `R`-flat `A`-modules computing derived Hom. For every `R → R'`, the termwise base change
-of `Homᴬ(P, F)` along `A → A ⊗[R] R'` is canonically the Hom complex of the termwise base changes,
-which computes derived Hom between those. If `A` is finitely presented over `R` and `L` is perfect
-relative to `R`, the terms of `F` and of the Hom complex may moreover be chosen finitely presented
-over `A`.
-
-This is the existence half of Stacks 0E1U, in independent universes. It does not identify the
-base-changed representatives with the derived base changes `K ⊗ᴸ_A A'` and `L ⊗ᴸ_A A'`, and it
-speaks of one choice of `P` and `F` only. The full statement, for every choice and with those
-identifications, is `DCAG.RelativelyPerfect.relativeHomComplex_represents_RHom`. -/
-public theorem exists_homComplex_representation
+This is the existence of the complexes in Stacks 0E1U. The full statement is
+`DCAG.RelativelyPerfect.relativeHomComplex_represents_RHom`. -/
+theorem exists_homComplex_representation
     (R : Type uR) (A : Type uA) [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (K L : CochainComplex (ModuleCat.{max uR uA uM} A) ℤ) :
     letI : HasDerivedCategory (ModuleCat.{max uR uA uM} R) :=
@@ -692,43 +505,26 @@ public theorem exists_homComplex_representation
         (∀ i : ℤ, Module.FinitePresentation A (F.X i)) ∧
           ∀ n : ℤ,
             Module.FinitePresentation A ((CochainComplex.HomComplexR A P F).X n)) := by
-  intro hK hL
+  intro hK ⟨a, b, hL⟩
   let : Algebra (ULift.{max uA uM} R) A := ULift.algebra' R A
   have : Module.Flat (ULift.{max uA uM} R) A := Module.Flat.ulift_left_iff.mpr inferInstance
-  obtain ⟨P, d, πK, hd, hP, hπK⟩ :=
-    exists_boundedAbove_finiteFree_of_pseudoCoherentFrom K hK
-  obtain ⟨a, b, hL⟩ := hL
+  obtain ⟨P, d, πK, hd, hP, _⟩ := exists_boundedAbove_finiteFree_of_pseudoCoherentFrom K hK
   obtain ⟨F, ⟨c, hGE, hLE⟩, hFlift, ⟨eF⟩, hfp⟩ :=
     exists_bounded_flat_with_finitePresentation.{uA, max uR uM} (R := ULift.{max uA uM} R) L a b hL
-  have hF (i : ℤ) : Module.Flat R
-      ((ModuleCat.restrictScalars (algebraMap R A)).obj (F.X i)) := by
-    have h := hFlift i
-    change Module.Flat (ULift.{max uA uM} R)
-      ((ModuleCat.restrictScalars (algebraMap R A)).obj (F.X i)) at h
-    exact Module.Flat.ulift_left_iff.mp h
-  have := hd
-  have := hπK
-  have := hGE
-  have := hLE
+  have hF (i : ℤ) : Module.Flat R ((ModuleCat.restrictScalars (algebraMap R A)).obj (F.X i)) :=
+    Module.Flat.ulift_left_iff.1 (show Module.Flat (ULift.{max uA uM} R)
+      ((ModuleCat.restrictScalars (algebraMap R A)).obj (F.X i)) from hFlift i)
   have (i : ℤ) : Module.Finite A (P.X i) := (hP i).1
   have (i : ℤ) : Module.Free A (P.X i) := (hP i).2
-  have (i : ℤ) : Projective (P.X i) := inferInstance
-  have (i : ℤ) : Module.Flat R
-      ((ModuleCat.restrictScalars (algebraMap R A)).obj (F.X i)) := hF i
   refine ⟨P, F, asIso (DerivedCategory.Q.map πK), eF, ⟨d, hd⟩, hP, ⟨a, c, hGE, hLE⟩, hF,
     ⟨a - d, homComplexR_isStrictlyGE P F d a⟩,
-    (fun i ↦ homComplexR_flat (algebraMap R A) P F a c i),
-    (fun n ↦ homComplex_represents_RHom P F d n), ?_, ?_⟩
-  · intro R' _ _
-    dsimp only
-    let A' := A ⊗[R] R'
-    let f : A →+* A' := Algebra.TensorProduct.includeLeftRingHom
-    obtain ⟨e, he, huniq⟩ := existsUnique_canonicalHomComplexBaseChangeIso f P F a c
-    refine ⟨e, ⟨he, ?_⟩, fun e' he' ↦ huniq e' he'.1⟩
-    intro n
-    exact ⟨inferInstance, homComplex_baseChange_represents_RHom f P F d n⟩
-  · intro _ hpseudo
-    have (i : ℤ) : Module.FinitePresentation A (F.X i) := hfp hpseudo i
-    exact ⟨hfp hpseudo, fun n ↦ homComplexR_finitePresentation P F a c n⟩
+    fun i ↦ homComplexR_flat (algebraMap R A) P F a c i,
+    fun n ↦ homComplex_represents_RHom P F d n, fun R' _ _ ↦ ?_, fun _ hpseudo ↦ ?_⟩
+  · obtain ⟨e, he, huniq⟩ := existsUnique_canonicalHomComplexBaseChangeIso
+      (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R] R') P F a c
+    exact ⟨e, ⟨he, fun n ↦ ⟨inferInstance, homComplex_baseChange_represents_RHom _ P F d n⟩⟩,
+      fun e' he' ↦ huniq e' he'.1⟩
+  · have := hfp hpseudo
+    exact ⟨this, fun n ↦ homComplexR_finitePresentation P F a c n⟩
 
 end DCAG.RelativelyPerfect

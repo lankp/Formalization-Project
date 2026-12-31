@@ -2,26 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/NoetherNormalization/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import Mathlib.RingTheory.KrullDimension.Field
-public import Mathlib.RingTheory.Localization.Away.AdjoinRoot
-public import Mathlib.RingTheory.NoetherNormalization
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Order.Lattice.Nat
-public import Mathlib.Tactic.Ring.RingNF
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Algebra.MvPolynomial.Monad
-public import Mathlib.Algebra.Polynomial.BigOperators
+public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Dimension of integral extensions, for Noether normalization at a point
@@ -61,7 +48,7 @@ theorem exists_ltSeries_lift_of_isIntegral {R T : Type*} [CommRing R] [CommRing 
     let Qp : PrimeSpectrum T := ⟨Q, hQprime⟩
     have hcomapQp : PrimeSpectrum.comap (algebraMap R T) Qp = p.last := PrimeSpectrum.ext hQcomap
     have hltQp : q'.last < Qp := by
-      refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hQge fun heq => ?_)
+      refine (PrimeSpectrum.asIdeal_lt_asIdeal _ _).mp (lt_of_le_of_ne hQge fun heq ↦ ?_)
       have hcc : PrimeSpectrum.comap (algebraMap R T) q'.last =
           PrimeSpectrum.comap (algebraMap R T) Qp :=
         PrimeSpectrum.ext (congrArg (Ideal.comap (algebraMap R T)) heq)
@@ -78,27 +65,13 @@ theorem ringKrullDim_eq_of_injective_isIntegral
     ringKrullDim R = ringKrullDim T := by
   let := f.toAlgebra
   have : Algebra.IsIntegral R T := ⟨hint⟩
-  refine le_antisymm (iSup_le fun p => ?_) ?_
+  refine le_antisymm (iSup_le fun p ↦ ?_) ?_
   · obtain ⟨q, hqlen, _⟩ := exists_ltSeries_lift_of_isIntegral (hint.comap_surjective hinj) p
     rw [← hqlen]
     exact Order.LTSeries.length_le_krullDim q
-  · refine Order.krullDim_le_of_strictMono (PrimeSpectrum.comap f) fun x y hxy => ?_
+  · refine Order.krullDim_le_of_strictMono (PrimeSpectrum.comap f) fun x y hxy ↦ ?_
     rw [← PrimeSpectrum.asIdeal_lt_asIdeal] at hxy ⊢
     have : x.asIdeal.IsPrime := x.isPrime
     exact Ideal.IsIntegral.under_lt_under hxy
 
-@[expose] public section
-
-@[expose] public section
-
-/-!
-### Ingredients
-
-The notation used throughout is:
-
-* `Ψ` is the composite algebra hom `(finSuccEquiv R n) ∘ (subst n e)`, from
-  `MvPolynomial (Fin (n+1)) R` to `(MvPolynomial (Fin n) R)[X]`.
-* `D ν = ∑ i, e i * ν i` is the tilted degree of a multi-index.
-* `P ν = ∏ i, (Ψ (X i)) ^ (ν i)` is the image of the variable part of the
-  monomial `X^ν`; it is monic of degree `D ν`.
--/
+/-! ### The substitution -/

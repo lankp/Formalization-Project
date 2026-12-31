@@ -2,55 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/Descending/InfiniteProducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.CategoryTheory.Limits.Constructions.Filtered
-public import SchemeTheory.LimitsOfSchemes.CofilteredLimits.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 
 /-!
 # Infinite products of schemes affine over a base
 
-An arbitrary family of schemes affine over a fixed scheme `S` has a product in the category
-`Over S` of schemes over `S`. That product is the inverse limit of the products of the finite
-subfamilies, and each projection onto such a finite subproduct is an affine morphism.
-
-Schemes over `S` are the objects of `CategoryTheory.Over S`. The inverse system of finite
-subproducts is Mathlib's `CategoryTheory.Limits.ProductsFromFiniteCofiltered.liftToFinsetObj`,
-indexed by the opposite of the finite subsets of the index type, and its canonical cone is
-`CategoryTheory.Limits.ProductsFromFiniteCofiltered.finiteSubproductsCone`.
+An arbitrary family of schemes affine over a fixed scheme `S` has a product in the category `Over S`
+of schemes over `S`. That product is the inverse limit of the products of the finite subfamilies,
+and each projection onto such a finite subproduct is an affine morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isAffineHom_over_finiteProduct`: the structure morphism of a finite product
-  of schemes affine over `S` is affine.
-
-## Implementation notes
-
-Mathlib's `CategoryTheory.Limits.ProductsFromFiniteCofiltered.isLimitFiniteSubproductsCone` and
-`liftToFinsetLimitCone` prove the same statements as `finiteSubproductsConeIsLimit` and
-`hasProduct_of_hasLimit_liftToFinsetObj` under the stronger hypothesis
-`HasLimitsOfShape (Finset (Discrete I))ᵒᵖ C`. That hypothesis is unavailable here: in `Over S`
-the existence of such inverse limits is what is being established, and only the single limit of
-the system of finite subproducts is at hand.
-
-The objects of the system of finite subproducts are products indexed by a `Finset`, so their
-projections are stated once and for all as `finiteSubproductπ`. Composing with that named
-projection keeps every subsequent rewrite type-correct without having to unfold
-`liftToFinsetObj`.
-
-## References
-
-* [Stacks Project, Tag 0CNI](https://stacks.math.columbia.edu/tag/0CNI)
+* `AlgebraicGeometry.isAffineHom_over_finiteProduct`: the structure morphism of a finite product of
+  schemes affine over `S` is affine.
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Limits.ProductsFromFiniteCofiltered
 
 universe u v w
 
@@ -72,8 +46,8 @@ private lemma affine_of_isLimitOverProduct {S : Scheme.{u}} {J : Type w} [Finite
     | some j => simpa [Over.ConstructProducts.widePullbackDiagramOfDiagramOver] using hF ⟨j⟩
   exact Scheme.isAffine_of_isLimit c' hc₂
 
-/-- The structure morphism of the product in `Over S` of a finite family of schemes affine
-over `S` is again affine. -/
+/-- The structure morphism of the product in `Over S` of a finite family of schemes affine over `S`
+is again affine. -/
 lemma isAffineHom_over_finiteProduct {S : Scheme.{u}} {J : Type w} [Finite J]
     (F : J → Over S) (hF : ∀ j, IsAffineHom (F j).hom) : IsAffineHom (∏ᶜ F).hom := by
   apply isAffineHom_of_forall_exists_isAffineOpen
@@ -90,7 +64,7 @@ lemma isAffineHom_over_finiteProduct {S : Scheme.{u}} {J : Type w} [Finite J]
   have hG : ∀ j, IsAffine (G.obj j).left := by
     intro j
     have : MorphismProperty.IsStableUnderBaseChangeAlong (P := @IsAffineHom) U.ι :=
-      ⟨fun pb hf => MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hf⟩
+      ⟨fun pb hf ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback pb hf⟩
     have : IsAffineHom (pullback.snd (F j.as).hom U.ι) :=
       MorphismProperty.pullback_snd _ _ (hF j.as)
     exact isAffine_of_isAffineHom (pullback.snd (F j.as).hom U.ι)
@@ -102,5 +76,3 @@ lemma isAffineHom_over_finiteProduct {S : Scheme.{u}} {J : Type w} [Finite J]
   exact ⟨U, hUmem, hU, hpre⟩
 
 end AlgebraicGeometry
-
-end

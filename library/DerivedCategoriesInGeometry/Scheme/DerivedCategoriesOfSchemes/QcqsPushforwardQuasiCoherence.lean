@@ -2,64 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/Coherator/QcqsPushforwardQuasiCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardQuasiCoherence
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsPushforwardBounds
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImageQcqs.Qcqs
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
-# The derived direct image along a qcqs morphism has quasi-coherent cohomology
+# Quasi-coherence of the derived direct image for a quasi-compact target
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes with `Y`
-quasi-compact, and let `E` be an object of `D(𝒪_X)` whose cohomology sheaves are quasi-coherent.
-Then every cohomology sheaf of `Rf_*E` is quasi-coherent: `Rf_*` carries `D_QCoh(𝒪_X)` into
-`D_QCoh(𝒪_Y)`. This is part (1) of [Stacks, Tag 08D5].
-
-The argument is the one the source gives. Fix a degree `i` and let `N` be the integer of
-[Stacks, Tag 01XJ] produced by `AlgebraicGeometry.exists_isLE_derivedPushforward_obj`. The
-truncation `τ_{≥ i-N}E` has the same `H ⁱ(Rf_*-)` as `E`, by
-`AlgebraicGeometry.exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ`, and it is
-*bounded below*. On a bounded below object the statement is formal: `Rf_*` is exact, preserves
-lower cohomological bounds, and carries a single quasi-coherent sheaf placed in one degree into
-`D⁺_QCoh` by the quasi-coherence clause of [Stacks, Tag 01XJ]; and the quasi-coherent modules on
-a scheme form a weak Serre subcategory, so
-`DerivedCategoryB.derivedCategoryBPlus_map_obj_of_isGE` applies.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes and `E` an object of
+`D(𝒪_X)` with quasi-coherent cohomology. If `E` is bounded below or `Y` is quasi-compact, then
+`Rf_* E` has quasi-coherent cohomology [Stacks, Tag 08D5], part (1). The first case follows from the
+one of a module, and the second from the first by truncation.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedCategoryBPlus_derivedPushforward_singleFunctor_obj` — `Rf_*` of a
-  quasi-coherent sheaf placed in degree `0` lies in `D⁺_QCoh(𝒪_Y)`, for `f` quasi-compact and
-  quasi-separated.
-* `AlgebraicGeometry.derivedCategoryBPlus_derivedPushforward_obj_of_isGE` — `Rf_*` carries a
-  bounded below object of `D_QCoh(𝒪_X)` into `D⁺_QCoh(𝒪_Y)`, for `f` quasi-compact and
-  quasi-separated, with no hypothesis on `Y`.
-* `AlgebraicGeometry.isQuasicoherent_homologyFunctor_derivedPushforward` — **[Stacks, Tag 08D5]
-  part (1)** for a quasi-compact quasi-separated morphism with quasi-compact target.
-
-## Implementation notes
-
-The bounded below case needs nothing of the uniform bound: only the quasi-coherence clause of
-[Stacks, Tag 01XJ], which holds for an arbitrary quasi-compact quasi-separated morphism. The
-uniform bound enters exactly once, to cut an *unbounded* `E` down to a bounded below object
-without changing `H ⁱ(Rf_*E)`, and that is why the general case of part (1) carries the
-hypothesis `CompactSpace Y` while the bounded below case does not.
-
-**The two spellings of quasi-coherence.** `AlgebraicGeometry.Scheme.Modules X` and
-`SheafOfModules (structureSheafRing X.toRingedSpace)` are definitionally equal
-but instance search does not cross them, so the weak Serre structure and the quasi-coherence
-clause of [Stacks, Tag 01XJ] are supplied explicitly rather than by `inferInstance`.
+* `AlgebraicGeometry.derivedCategoryBPlus_derivedPushforward_obj_of_isGE`: the case of an object
+  that is bounded below.
+* `AlgebraicGeometry.isQuasicoherent_homologyFunctor_derivedPushforward`: the case of a
+  quasi-compact target.
 
 ## References
 
 * [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
 * [Stacks Project, Tag 08D4](https://stacks.math.columbia.edu/tag/08D4)
 * [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
-* [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
 @[expose] public noncomputable section
@@ -79,7 +69,7 @@ attribute [local instance]
 
 variable {X Y : Scheme.{u}}
 
-/-- The shift commutation of `Rf_*`, as a right derived functor of `f_*`. -/
+/-- The functor `Rf_*` commutes with the shift, as a right derived functor. -/
 private noncomputable abbrev derivedPushforwardCommShift (f : X ⟶ Y)
     [IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))] :
     (derivedPushforward f.toLRSHom.toShHom).CommShift ℤ :=
@@ -88,15 +78,9 @@ private noncomputable abbrev derivedPushforwardCommShift (f : X ⟶ Y)
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
       (ComplexShape.up ℤ)) ℤ
 
-/-- **`Rf_*` of a quasi-coherent sheaf placed in degree zero is bounded below with
-quasi-coherent cohomology.** For a quasi-compact quasi-separated `f` and a quasi-coherent
-`𝒪_X`-module `M`, the object `Rf_*(M[0])` lies in `D⁺_QCoh(𝒪_Y)`.
-
-Boundedness below is `AlgebraicGeometry.isGE_derivedPushforward_obj`, which holds for any
-morphism; quasi-coherence of the cohomology is the quasi-coherence clause of [Stacks, Tag 01XJ]
-read through `DCAG.SmallDerivedCategory.prop_homologyFunctor_obj_singleFunctor_obj`, since on a
-bounded below object `Rf_*` is computed by the bounded below right derived functor of `f_*`. -/
-public theorem derivedCategoryBPlus_derivedPushforward_singleFunctor_obj (f : X ⟶ Y)
+/-- For a quasi-coherent module `M` the object `Rf_*(M[0])` is bounded below with quasi-coherent
+cohomology. -/
+theorem derivedCategoryBPlus_derivedPushforward_singleFunctor_obj (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
     (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (hM : M.IsQuasicoherent) :
     DerivedCategoryB.derivedCategoryBPlus
@@ -116,16 +100,8 @@ public theorem derivedCategoryBPlus_derivedPushforward_singleFunctor_obj (f : X 
     (fun p ↦ @DCAG.AlgebraicGeometry.HigherDirectImageQcoh.isQuasicoherent_higherDirectImage
       X Y f ‹_› ‹_› M (hM : (M : X.Modules).IsQuasicoherent) p) 0 n
 
-/-- **`Rf_*` carries a bounded below object of `D_QCoh(𝒪_X)` into `D⁺_QCoh(𝒪_Y)`.** For `f`
-quasi-compact and quasi-separated — with no hypothesis on the target — and `E` an object of
-`D(𝒪_X)` with quasi-coherent cohomology sheaves living in degrees `≥ a`, every cohomology sheaf
-of `Rf_*E` is quasi-coherent and vanishes below `a`.
-
-`Rf_*` is a triangulated functor preserving lower cohomological bounds, the quasi-coherent
-modules on `Y` form a weak Serre subcategory, and the value of `Rf_*` at a single quasi-coherent
-sheaf lies in `D⁺_QCoh(𝒪_Y)`; so this is
-`DerivedCategoryB.derivedCategoryBPlus_map_obj_of_isGE`. -/
-public theorem derivedCategoryBPlus_derivedPushforward_obj_of_isGE (f : X ⟶ Y)
+/-- If `E` is bounded below with quasi-coherent cohomology, then so is `Rf_* E`. -/
+theorem derivedCategoryBPlus_derivedPushforward_obj_of_isGE (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -145,16 +121,9 @@ public theorem derivedCategoryBPlus_derivedPushforward_obj_of_isGE (f : X ⟶ Y)
     (fun L m hL ↦ isGE_derivedPushforward_obj f L m hL) E a hE
     (fun q ↦ derivedCategoryBPlus_derivedPushforward_singleFunctor_obj f _ (hcoh q))
 
-/-- **[Stacks, Tag 08D5] part (1).** Let `f : X ⟶ Y` be a quasi-compact and quasi-separated
-morphism of schemes with `Y` quasi-compact, and let `E` be an object of `D(𝒪_X)` whose cohomology
-sheaves are quasi-coherent. Then every cohomology sheaf of `Rf_*E` is quasi-coherent; that is,
-`Rf_*` carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`.
-
-Fix `i`. By `AlgebraicGeometry.exists_isIso_homologyFunctor_map_derivedPushforward_truncGEπ` there
-is an `N`, independent of `E` and of `i`, with `H ⁱ(Rf_*E) ≅ H ⁱ(Rf_*(τ_{≥ i-N}E))`; the
-truncation is bounded below and still has quasi-coherent cohomology sheaves, so
-`AlgebraicGeometry.derivedCategoryBPlus_derivedPushforward_obj_of_isGE` applies to it. -/
-public theorem isQuasicoherent_homologyFunctor_derivedPushforward (f : X ⟶ Y)
+/-- Let `f` be quasi-compact and quasi-separated and `Y` quasi-compact. If `E` has quasi-coherent
+cohomology, then so has `Rf_* E`. -/
+theorem isQuasicoherent_homologyFunctor_derivedPushforward (f : X ⟶ Y)
     [QuasiCompact f] [QuasiSeparated f] [CompactSpace Y]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
     (hcoh : ∀ i : ℤ, ((DerivedCategory.homologyFunctor
@@ -173,7 +142,7 @@ public theorem isQuasicoherent_homologyFunctor_derivedPushforward (f : X ⟶ Y)
   have hBplus := derivedCategoryBPlus_derivedPushforward_obj_of_isGE f
     ((DerivedCategory.TStructure.t.truncGE (i - (N : ℤ))).obj E) hcohGE (i - (N : ℤ))
     inferInstance
-  have _ := hN E hcoh (i - (N : ℤ)) i (by omega)
+  have _ := hN E hcoh (i - (N : ℤ)) i (by lia)
   exact (SheafOfModules.isQuasicoherent (structureSheafRing Y.toRingedSpace)).prop_of_iso
     (asIso ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).map

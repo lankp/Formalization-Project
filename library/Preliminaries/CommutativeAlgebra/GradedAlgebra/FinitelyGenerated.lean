@@ -2,49 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GradedAlgebra/FinitelyGenerated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 public import Mathlib.RingTheory.GradedAlgebra.Homogeneous.Ideal
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.GradedAlgebra.FiniteType
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Finitely generated graded rings
@@ -66,6 +31,7 @@ Let `S = ⨁_{n ≥ 0} S_n` be a graded ring with irrelevant ideal `S₊`.
 -/
 
 @[expose] public section
+
 section GradedModuleFG
 
 variable {S : Type*} [CommRing S]
@@ -79,10 +45,9 @@ noncomputable local instance instModuleZero : Module (𝒜 0) M :=
 
 /-- The actions of `𝒜 0` and `S` on `M` form a scalar tower. -/
 local instance instTowerZero : IsScalarTower (𝒜 0) S M := by
-  refine ⟨fun a s m => ?_⟩
+  refine ⟨fun a s m ↦ ?_⟩
   change ((a • s) • m : M) = (↑a : S) • s • m
-  rw [Algebra.smul_def, mul_smul]
-  rfl
+  simp [Algebra.smul_def, mul_smul]
 
 /-- The degree-`k` graded piece `𝒜 k` of `S`, as an `𝒜 0`-submodule of `S`. -/
 @[ega "II 2.1.1", ega "II 2.4.5" "case A = S_0"]
@@ -105,47 +70,6 @@ theorem coe_gradePieceSubmodule (k : ℕ) : (gradePieceSubmodule 𝒜 k : Set S)
 
 end GradedModuleFG
 
--- ===== merged from DCAG.Ch10.Sec58.Tag07Z4 =====
-
-@[expose] public section
-/-
-## Formalization notes
-
-We model the graded ring $S$ by a type `A` with a `CommRing` structure together
-with a grading `𝒜 : ℕ → σ` (where `σ` is a `SetLike` family of additive
-submonoids) satisfying `[GradedRing 𝒜]`.
-
-The `GradedRing 𝒜` class is exactly Mathlib's interface for the graded-ring data
-in the informal problem. It bundles two pieces:
-
-* The multiplicative compatibility `S_d · S_e ⊆ S_{d+e}` together with
-  `1 ∈ S_0` (via the `GradedMonoid` / `SetLike.GradedMonoid` component), and
-
-* The genuine direct-sum decomposition `S = ⨁_{d} S_d`, via the
-  `DirectSum.Decomposition 𝒜` component which `GradedRing` extends. Concretely,
-  `(inferInstance : DirectSum.Decomposition 𝒜)` succeeds, so every element of
-  `A` decomposes uniquely as a finite sum of its homogeneous components. We also
-  list `[DirectSum.Decomposition 𝒜]` explicitly below to make this hypothesis
-  visible, even though it is already implied by `[GradedRing 𝒜]`.
-
-* The degree-$0$ piece $S_0$ is the carrier subring `↥(𝒜 0)`. Mathlib provides a
-  canonical `Algebra ↥(𝒜 0) A` instance, so "generates $S$ as an algebra over
-  $S_0$" (Definition 3) is `Algebra.adjoin ↥(𝒜 0) (Set.range f) = ⊤`.
-
-* The irrelevant ideal $S_+$ (Definition 2) is
-  `(HomogeneousIdeal.irrelevant 𝒜).toIdeal`, which by
-  `HomogeneousIdeal.mem_irrelevant_iff` consists of the elements whose
-  degree-$0$ projection is zero.
-
-* "Generates $S_+$ as an ideal" (Definition 4) is
-  `Ideal.span (Set.range f) = (HomogeneousIdeal.irrelevant 𝒜).toIdeal`.
-
-* The hypothesis "$f_i \in S_+$ is homogeneous of strictly positive degree" is
-  expressed via a degree function `d : I → ℕ` with `0 < d i` and `f i ∈ 𝒜 (d i)`.
-  Indeed an element of `𝒜 (d i)` with `0 < d i` automatically lies in the
-  irrelevant ideal.
--/
-
 open DirectSum
 
 section Helpers
@@ -154,12 +78,11 @@ variable {σ A : Type*}
 variable [CommRing A] [SetLike σ A] [AddSubmonoidClass σ A]
 variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- If `b` is homogeneous of degree `j` and `n < j`, then the degree-`n`
-homogeneous component of `a * b` vanishes, since every homogeneous component of
-`a * b` lives in a degree `≥ j > n`. -/
+/-- If `b` is homogeneous of degree `j` and `n < j`, then the component of degree `n` of `a * b` is
+zero. -/
 theorem proj_mul_eq_zero_of_lt (a b : A) (j n : ℕ) (hb : b ∈ 𝒜 j) (hlt : n < j) :
     (GradedRing.proj 𝒜 n) (a * b) = 0 := by
-  rw [GradedRing.proj_apply, DirectSum.coe_decompose_mul_of_right_mem_of_not_le 𝒜 hb (by omega)]
+  rw [GradedRing.proj_apply, DirectSum.coe_decompose_mul_of_right_mem_of_not_le 𝒜 hb (by lia)]
 
 /-- A homogeneous element of degree `i ≠ n` has vanishing degree-`n` projection. -/
 theorem proj_eq_zero_of_mem_ne {x : A} {i n : ℕ} (hx : x ∈ 𝒜 i) (hne : i ≠ n) :
@@ -178,8 +101,8 @@ theorem proj_mem (x : A) (n : ℕ) : (GradedRing.proj 𝒜 n) x ∈ 𝒜 n := by
   rw [GradedRing.proj_apply]
   exact SetLike.coe_mem _
 
-/-- The degree-`n` homogeneous component of `a * b` (for `b` of degree `j ≤ n`)
-equals `(proj (n - j) a) * b`. -/
+/-- The degree-`n` homogeneous component of `a * b` (for `b` of degree `j ≤ n`) equals
+`(proj (n - j) a) * b`. -/
 theorem proj_mul_eq (a b : A) (j n : ℕ) (hb : b ∈ 𝒜 j) (hle : j ≤ n) :
     (GradedRing.proj 𝒜 n) (a * b) = (GradedRing.proj 𝒜 (n - j)) a * b := by
   rw [GradedRing.proj_apply, GradedRing.proj_apply,
@@ -197,7 +120,7 @@ theorem mem_irrelevant_of_mem_of_pos {x : A} {n : ℕ} (hx : x ∈ 𝒜 n) (hn :
     x ∈ (HomogeneousIdeal.irrelevant 𝒜).toIdeal := by
   change x ∈ HomogeneousIdeal.irrelevant 𝒜
   rw [HomogeneousIdeal.mem_irrelevant_iff]
-  exact proj_eq_zero_of_mem_ne 𝒜 hx (by omega)
+  exact proj_eq_zero_of_mem_ne 𝒜 hx (by lia)
 
 /-- Every element of the `𝒜 0`-subalgebra generated by `s` differs from a degree-zero
 constant by an element of the ideal generated by `s`. -/
@@ -240,17 +163,13 @@ theorem mem_adjoin_of_span_eq_irrelevant {I : Type*} (f : I → A) (d : I → �
     rw [smul_eq_mul, ← hidx]
     by_cases hcase : d idx ≤ n
     · rw [proj_mul_eq 𝒜 _ _ (d idx) n (hf idx) hcase]
-      exact Subalgebra.mul_mem _ (ih (n - d idx) (by have := hd idx; omega) _ (proj_mem 𝒜 _ _))
+      exact Subalgebra.mul_mem _ (ih (n - d idx) (by have := hd idx; lia) _ (proj_mem 𝒜 _ _))
         (Algebra.subset_adjoin ⟨idx, rfl⟩)
-    · rw [proj_mul_eq_zero_of_lt 𝒜 _ _ (d idx) n (hf idx) (by omega)]
+    · rw [proj_mul_eq_zero_of_lt 𝒜 _ _ (d idx) n (hf idx) (by lia)]
       exact Subalgebra.zero_mem _
 
-/-- Stacks Tag 07Z4: for a family `(f i)` of homogeneous elements of strictly
-positive degree in a graded ring `A` with grading `𝒜` (the `GradedRing 𝒜`
-hypothesis, together with the explicit `DirectSum.Decomposition 𝒜`, encodes the
-direct-sum decomposition `A = ⨁_d 𝒜 d`), the family generates `A` as an algebra
-over the degree-zero subring `𝒜 0` if and only if it generates the irrelevant
-ideal `S₊` as an ideal of `A`. -/
+/-- A family of homogeneous elements of positive degree generates the graded ring `A` as an algebra
+over `𝒜 0` if and only if it generates the irrelevant ideal. -/
 @[stacks 07Z4, ega "II 2.1.3", ega "II 2.1.4" "partial"]
 theorem generates_algebra_iff_generates_irrelevant
     {I : Type*} (f : I → A) (d : I → ℕ)

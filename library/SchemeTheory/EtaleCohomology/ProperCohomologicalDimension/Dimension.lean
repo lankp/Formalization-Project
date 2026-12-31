@@ -2,44 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/ProperCohomologicalDimension/Dimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.Topology.KrullDimension
+public import Mathlib.Topology.GDelta.Basic
+public import Mathlib.Topology.Irreducible
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.NowhereDense
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Strict dimension drops for closed subsets, specializations and fibres
-
-This file proves three strict upper bounds on topological Krull dimension:
-
-* a closed subscheme of an irreducible Noetherian scheme which is not all of it has strictly
-  smaller dimension;
-* a subset of a space all of whose points specialize to a closed point outside the subset has
-  strictly smaller dimension than the space;
-* the fibres of a dominant morphism `f : X ⟶ P`, locally of finite type, from an irreducible
-  quasi-compact Noetherian scheme to a Jacobson scheme with at least two points, have dimension
-  strictly smaller than `X`.
-
-## References
-
-* [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
+# Closed subsets of an irreducible space
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory TopologicalSpace Topology
-
-universe u
-
 namespace DCAG.EtaleCohomology
 
-/-- In an irreducible space a closed subset which is not everything is nowhere dense. -/
-@[ega "0 2.1.1" "partial"]
+/-- A proper closed subset of an irreducible space is nowhere dense. -/
 theorem isNowhereDense_of_isClosed_of_ne_univ {X : Type*} [TopologicalSpace X]
     [IrreducibleSpace X] {S : Set X} (hS : IsClosed S) (hne : S ≠ Set.univ) :
     IsNowhereDense S := by
@@ -55,5 +38,3 @@ theorem isNowhereDense_of_isClosed_of_ne_univ {X : Type*} [TopologicalSpace X]
   rwa [hS.closure_eq] at this
 
 end DCAG.EtaleCohomology
-
-end

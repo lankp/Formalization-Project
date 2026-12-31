@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/SubcategoryLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,46 +14,25 @@ public import Mathlib.CategoryTheory.Localization.OfQuotient
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A subcategory of complexes localizing onto the derived category
+# Subcategories of complexes that localize onto the derived category
 
-Let `C` be an abelian category and `P` a property of objects of the homotopy category
-`K(C)`, closed under isomorphisms. Write `Pc` for the corresponding property of cochain
-complexes, that is `Pc K ↔ P (quotient K)`. Suppose that `P` localizes onto the derived
-category, in the sense that `P.ι ⋙ DerivedCategory.Qh` is a localization functor for the
-quasi-isomorphisms between objects of `P`. Then so does the subcategory of complexes:
-`Pc.ι ⋙ DerivedCategory.Q` is a localization functor for the quasi-isomorphisms between
-complexes satisfying `Pc`.
-
-This is the two-step factorisation `Pc.ι ⋙ Q = (Pc → P) ⋙ (P.ι ⋙ Qh)`. The second step is
-the hypothesis; the first step — passing from complexes satisfying `Pc` to objects of `K(C)`
-satisfying `P` — is a localization at the homotopy equivalences between them, which is the
-general criterion `Functor.isLocalization_of_essSurj_of_full_of_exists_cylinders` applied to
-the cylinder of a complex. The two are then composed with
-`CategoryTheory.Functor.IsLocalization.comp`.
-
-## Main results
-
-* `CategoryTheory.ObjectProperty.complexSubcategoryQuotient_isLocalization`: the first step.
-* `CategoryTheory.ObjectProperty.ι_comp_Q_isLocalization`: the conclusion.
+Let `C` be an abelian category and `P` a property of objects of the homotopy category `K(C)`, closed
+under isomorphisms.
 
 ## Main definitions
 
-* `CategoryTheory.ObjectProperty.complexSubcategory`: the property `Pc` of complexes.
-* `CategoryTheory.ObjectProperty.complexSubcategoryQuotient`: the functor from complexes
-  satisfying `Pc` to objects of `K(C)` satisfying `P`.
+* `CategoryTheory.ObjectProperty.complexSubcategory`: the property of a complex that its class in
+  `K(C)` satisfies `P`.
+* `CategoryTheory.ObjectProperty.complexSubcategoryQuotient`: the functor from these complexes to
+  the objects of `K(C)` that satisfy `P`.
 
-## Implementation notes
+## Main results
 
-Only closure of `P` under isomorphisms is used; `P` need not be pre-triangulated. Stability
-of `Pc` under passing to the cylinder of a complex, which the cylinder criterion needs, is
-automatic: the cylinder of `K` is homotopy equivalent to `K`, so the two have isomorphic
-images in `K(C)`.
-
-This is the pattern Mathlib uses for the bounded below derived category, in
-`Mathlib.Algebra.Homology.HomotopyCategory.Plus` and
-`Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInjectives`, generalised from
-the boundedness property to an arbitrary isomorphism-closed one.
--/
+* `CategoryTheory.ObjectProperty.complexSubcategoryQuotient_isLocalization`: this functor is the
+  localization at the homotopy equivalences.
+* `CategoryTheory.ObjectProperty.ι_comp_Q_isLocalization`: if the derived category is the
+  localization of the objects of `K(C)` that satisfy `P` at the quasi-isomorphisms, then it is that
+of these complexes.  -/
 
 @[expose] public noncomputable section
 
@@ -67,26 +46,25 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   (P : ObjectProperty (HomotopyCategory C (ComplexShape.up ℤ)))
   [P.IsClosedUnderIsomorphisms]
 
-/-- The property of cochain complexes corresponding to a property `P` of objects of the
-homotopy category: the class of the complex satisfies `P`. -/
+/-- The property of a complex that its class in the homotopy category satisfies `P`. -/
 abbrev complexSubcategory : ObjectProperty (CochainComplex C ℤ) :=
   P.inverseImage (HomotopyCategory.quotient C (ComplexShape.up ℤ))
 
-/-- The functor from complexes satisfying `complexSubcategory P` to objects of the homotopy
-category satisfying `P`. -/
+/-- The functor from the complexes whose class satisfies `P` to the objects of the homotopy category
+that satisfy `P`. -/
 abbrev complexSubcategoryQuotient :
     (complexSubcategory P).FullSubcategory ⥤ P.FullSubcategory :=
   P.lift ((complexSubcategory P).ι ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ))
     (fun X ↦ X.2)
 
-/-- `complexSubcategoryQuotient` is full, the homotopy quotient being full. -/
+/-- The functor `complexSubcategoryQuotient` is full. -/
 instance : (complexSubcategoryQuotient P).Full :=
   Functor.Full.of_comp_faithful_iso (P.liftCompιIso
     ((complexSubcategory P).ι ⋙ HomotopyCategory.quotient C (ComplexShape.up ℤ))
     (fun X ↦ X.2))
 
 omit [P.IsClosedUnderIsomorphisms] in
-/-- Every object of `P.FullSubcategory` is the image of a complex. -/
+/-- Every object of the homotopy category that satisfies `P` is the class of a complex. -/
 theorem complexSubcategoryQuotient_obj_surjective :
     Function.Surjective (complexSubcategoryQuotient P).obj := fun X ↦ by
   obtain ⟨L, hL⟩ := HomotopyCategory.quotient_obj_surjective X.obj
@@ -95,22 +73,20 @@ theorem complexSubcategoryQuotient_obj_surjective :
   rw [hL]
   exact X.property
 
-/-- `complexSubcategoryQuotient` is essentially surjective, every object of the homotopy
-category being the class of a complex. -/
+/-- The functor `complexSubcategoryQuotient` is essentially surjective. -/
 instance : (complexSubcategoryQuotient P).EssSurj where
   mem_essImage X := by
     obtain ⟨L, rfl⟩ := complexSubcategoryQuotient_obj_surjective P X
     exact ⟨L, ⟨Iso.refl _⟩⟩
 
-/-- The cylinder of a complex satisfying `complexSubcategory P` again satisfies it, since it
-is homotopy equivalent to the complex. -/
+/-- If the class of a complex satisfies `P`, then so does the class of its cylinder. -/
 theorem complexSubcategory_cylinder (K : CochainComplex C ℤ)
     (hK : complexSubcategory P K) : complexSubcategory P K.cylinder :=
   P.prop_of_iso (HomotopyCategory.isoOfHomotopyEquiv
     (cylinder.homotopyEquiv K (fun n ↦ ⟨n - 1, by simp⟩))).symm hK
 
-/-- Complexes satisfying `complexSubcategory P` localize at their homotopy equivalences onto
-the objects of `K(C)` satisfying `P`. -/
+/-- The objects of the homotopy category that satisfy `P` are the localization of the complexes
+whose class satisfies `P` at the homotopy equivalences. -/
 instance complexSubcategoryQuotient_isLocalization :
     (complexSubcategoryQuotient P).IsLocalization
       ((HomologicalComplex.homotopyEquivalences C (ComplexShape.up ℤ)).inverseImage
@@ -135,7 +111,8 @@ instance complexSubcategoryQuotient_isLocalization :
 
 variable [HasDerivedCategory.{w} C]
 
-/-- The comparison of the two factorisations of `Pc.ι ⋙ Q`. -/
+/-- The two functors from the complexes whose class satisfies `P` to the derived category, directly
+and through the homotopy category, are isomorphic. -/
 def complexSubcategoryQuotientCompIso :
     complexSubcategoryQuotient P ⋙ (P.ι ⋙ DerivedCategory.Qh) ≅
       (complexSubcategory P).ι ⋙ DerivedCategory.Q :=
@@ -144,8 +121,9 @@ def complexSubcategoryQuotientCompIso :
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (DerivedCategory.quotientCompQhIso C)
 
-/-- If the objects of `K(C)` satisfying `P` localize onto the derived category, then so do
-the complexes satisfying `complexSubcategory P`. -/
+/-- Suppose that the derived category is the localization at the quasi-isomorphisms of the objects
+of the homotopy category that satisfy `P`. Then it is that of the complexes whose class satisfies
+`P`. -/
 theorem ι_comp_Q_isLocalization
     [(P.ι ⋙ DerivedCategory.Qh).IsLocalization
       ((HomotopyCategory.quasiIso C (ComplexShape.up ℤ)).inverseImage P.ι)] :

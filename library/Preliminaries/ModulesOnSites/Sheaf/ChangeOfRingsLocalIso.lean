@@ -2,105 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ChangeOfRingsLocalIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
 public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsTensor
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
-public import Preliminaries.Tags.StacksAttribute
 
-/-! # Change of rings preserves local isomorphisms, and base change of a tensor product sheaf
+/-!
+# Extension of scalars, sheafification and tensor products
 
-Let `θ : A₁ ⟶ A₂` be a morphism of presheaves of commutative rings on a site `(C, J)` whose
-underlying presheaves of rings are both sheaves. The change-of-rings functor
-`DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ`, i.e. `G ↦ A₂ ⊗_{p,A₁} G`, carries a
-*local isomorphism* of presheaves of `A₁`-modules — a morphism which sheafification inverts,
-equivalently one which is locally injective and locally surjective — to a local isomorphism of
-presheaves of `A₂`-modules. This is the fact that makes extension of scalars for *sheaves* of
-modules compatible with sheafification, and with it the sheaf-level base change of a tensor
-product follows from the presheaf-level one of
-`Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsTensor`:
-
-`A₂ ⊗_{A₁} (F ⊗_{A₁} G) ≅ (A₂ ⊗_{A₁} F) ⊗_{A₂} (A₂ ⊗_{A₁} G)` for sheaves of `A₁`-modules.
-
-This is step 4 of the chain of bijections recorded in
-`Preliminaries.ModulesOnSites.Sheaf.InverseImageTensor`, at the level of sheaves:
-the pullback of Stacks 03D6 part (2) is the inverse image followed by extension of scalars, so
-this says the second half of that pullback is monoidal.
+Let `θ : A₁ ⟶ A₂` be a morphism of sheaves of commutative rings on a site.
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.ChangeOfRings.sheafifyChangeOfRingsAdjunction`: change of rings
-  followed by sheafification is left adjoint to restriction of scalars of the underlying
-  presheaf of modules of a sheaf.
-* `DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsUnit`: the change-of-rings image of a
-  sheafification unit.
-* `DCAG.Sheaves.RingedToposModules.extendScalarsSheafifyIso`: extension of scalars for
-  sheaves of modules computes the sheafification of a change of rings, i.e.
-  `(A₂ ⊗_{p,A₁} P)^# ≅ A₂ ⊗_{A₁} P^#`.
-* `DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso`: **base change of a tensor
-  product of sheaves of modules**, `A₂ ⊗_{A₁} (F ⊗_{A₁} G) ≅ (A₂ ⊗_{A₁} F) ⊗_{A₂}
-  (A₂ ⊗_{A₁} G)`.
+* `DCAG.Sheaves.RingedToposModules.extendScalarsSheafifyIso`: extension of scalars commutes with
+  sheafification.
+* `DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso`: extension of scalars commutes with
+  tensor products.
 
 ## Main results
 
-* `DCAG.PresheafOfModules.ChangeOfRings.localIso_changeOfRings_map`: change of rings preserves
-  local isomorphisms.
-* `DCAG.PresheafOfModules.ChangeOfRings.localIso_iff_isIso_sheafification`: a morphism of
-  presheaves of modules is a local isomorphism if and only if sheafification inverts it. This is
-  Mathlib's `PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms`, read at
-  one morphism.
-* `DCAG.PresheafOfModules.ChangeOfRings.localIso_sheafificationUnit`: the unit of the
-  sheafification of presheaves of modules is a local isomorphism.
-
-## Implementation notes
-
-The proof that change of rings preserves local isomorphisms is by the universal property, not
-by a computation on sections, and in particular it does not redo the work of Tag 05NA. A
-morphism `g` is inverted by sheafification exactly when precomposition with `g` is bijective on
-morphisms into every sheaf of modules, and the composite functor `sheafification ∘ changeOfRings`
-is a left adjoint whose right adjoint takes values in presheaves of modules which are sheaves —
-restriction of scalars does not change the underlying presheaf of abelian groups. So
-`Adjunction.homEquiv_naturality_left` turns precomposition with the change-of-rings image of `u`
-into precomposition with `u` itself, which is bijective into a sheaf by Mathlib's
-`PresheafOfModules.homEquivOfIsLocallyBijective`; `CategoryTheory.isIso_of_coyoneda_map_bijective`
-then concludes.
-
-Two spellings of one object have to be crossed, and both times the move is a *term*-level
-coercion, which checks at default transparency, rather than a `rw` or a binder ascription,
-which do not:
-
-* the unit of the sheafification adjunction has target
-  `(SheafOfModules.forget _ ⋙ PresheafOfModules.restrictScalars (𝟙 _)).obj P^#` rather than
-  `(P^#).val`; `DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsUnit` is declared at the
-  second type and elaborated from the first, which works because
-  `PresheafOfModules.restrictScalars (𝟙 R)` is definitionally the identity functor (as Mathlib's
-  own `inferInstanceAs (𝟭 _).Full` instance for it records);
-* `DCAG.SheafOfModules.TensorSheafification.structureSheaf A h` and
-  `DCAG.Sheaves.RingedToposModules.commRingSheaf J A h` are two names for the sheaf of rings
-  `⟨A ⋙ forget₂ CommRingCat RingCat, h⟩`, so `DCAG.SheafOfModules.Tensor.sheafTensor` and
-  `DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso` are available for sheaves of
-  modules over the second spelling without any comparison map.
-
-The sheafification inside `DCAG.SheafOfModules.Tensor.sheafTensor` is the sealed
-`DCAG.SheafOfModules.Tensor.sheafification`, whereas
-`DCAG.Sheaves.RingedToposModules.extendScalars`,
-`DCAG.Sheaves.RingedToposModules.extendScalarsSheafifyIso` and
-`DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso` are built from Mathlib's
-`PresheafOfModules.sheafification`, so the two meet at both ends of
-`DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso`. There the crossing is an isomorphism,
-not a coercion: the component at the objectwise tensor product of the functor isomorphism
-`eqToIso (DCAG.SheafOfModules.Tensor.sheafification_def _)` over `A₁`, and of
-`eqToIso (DCAG.SheafOfModules.Tensor.sheafification_def _).symm` over `A₂`, which is the
-isomorphism along which `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` is transported.
-
-The tensor product of sheaves of modules used here is `DCAG.SheafOfModules.Tensor.sheafTensor`,
-the sheafification of the objectwise tensor product.
+* `DCAG.PresheafOfModules.ChangeOfRings.localIso_changeOfRings_map`: extension of scalars of
+  presheaves of modules preserves locally bijective morphisms.
 
 ## References
 
@@ -125,9 +50,8 @@ section LocalIso
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- A morphism of presheaves of modules over a presheaf of commutative rings whose underlying
-presheaf of rings is a sheaf is a local isomorphism — i.e. locally bijective on the underlying
-presheaves of abelian groups — if and only if sheafification inverts it. -/
+/-- A morphism of presheaves of modules is locally bijective if and only if its sheafification is an
+isomorphism. -/
 theorem localIso_iff_isIso_sheafification {A : Cᵒᵖ ⥤ CommRingCat.{w}}
     (h : Presheaf.IsSheaf J (ringPresheaf A))
     {P Q : PresheafOfModules.{w} (ringPresheaf A)} (g : P ⟶ Q) :
@@ -150,9 +74,8 @@ theorem localIso_sheafificationUnit {A : Cᵒᵖ ⥤ CommRingCat.{w}}
   rw [PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app]
   exact J.W_toSheafify _
 
-/-- Change of rings along `θ : A₁ ⟶ A₂` followed by sheafification of presheaves of
-`A₂`-modules is left adjoint to restriction of scalars of the underlying presheaf of modules of
-a sheaf: the composite of the adjunction of Tag 03CU with the sheafification adjunction. -/
+/-- Extension of scalars followed by sheafification is left adjoint to restriction of scalars of the
+underlying presheaf of modules. -/
 def sheafifyChangeOfRingsAdjunction {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
     (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂)) :
     changeOfRings θ ⋙
@@ -163,11 +86,7 @@ def sheafifyChangeOfRingsAdjunction {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (�
   (changeOfRingsAdjunction θ).comp
     (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J A₂ h₂) (𝟙 _))
 
-/-- **Change of rings preserves local isomorphisms.** If `u` is a morphism of presheaves of
-`A₁`-modules which sheafification inverts, then `A₂ ⊗_{p,A₁} u` is a morphism of presheaves of
-`A₂`-modules which sheafification inverts. Equivalently, `sheafification ∘ changeOfRings θ`
-factors through sheafification of presheaves of `A₁`-modules, which is what makes extension of
-scalars for sheaves of modules compatible with sheafification. -/
+/-- Extension of scalars of presheaves of modules preserves locally bijective morphisms. -/
 theorem localIso_changeOfRings_map {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
     (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
     {P Q : PresheafOfModules.{w} (ringPresheaf A₁)} (u : P ⟶ Q)
@@ -188,9 +107,7 @@ theorem localIso_changeOfRings_map {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ
         PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map u ≫ x) =
           (adj.homEquiv P T).symm ∘ ψ ∘ (adj.homEquiv Q T) := by
       funext x
-      refine ((Equiv.symm_apply_eq _).2 ?_).symm
-      rw [adj.homEquiv_naturality_left u x]
-      rfl
+      exact ((Equiv.symm_apply_eq _).2 (adj.homEquiv_naturality_left u x).symm).symm
     rw [hcomp]
     exact (adj.homEquiv P T).symm.bijective.comp
       (ψ.bijective.comp (adj.homEquiv Q T).bijective)
@@ -200,9 +117,8 @@ theorem localIso_changeOfRings_map {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ
 variable {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
   (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 
-/-- The change-of-rings image of the sheafification unit of a presheaf of `A₁`-modules, read as
-a morphism into the change of rings of the underlying presheaf of modules of the associated
-sheaf. The two possible targets differ only by a restriction of scalars along an identity. -/
+/-- The change-of-rings image of the sheafification unit of a presheaf of `A₁`-modules, read as a
+morphism into the change of rings of the underlying presheaf of modules of the associated sheaf. -/
 def changeOfRingsUnit (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
     (changeOfRings θ).obj P ⟶ (changeOfRings θ).obj
       ((PresheafOfModules.sheafification (R := commRingSheaf J A₁ h₁) (𝟙 _)).obj P).val :=
@@ -235,9 +151,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
   (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 
-/-- **Extension of scalars commutes with sheafification.** The sheafification of the
-change-of-rings presheaf `A₂ ⊗_{p,A₁} P` is the extension of scalars of the sheafification of
-`P`: `(A₂ ⊗_{p,A₁} P)^# ≅ A₂ ⊗_{A₁} P^#`. -/
+/-- Extension of scalars commutes with sheafification: `(A₂ ⊗_{p,A₁} P)^# ≅ A₂ ⊗_{A₁} P^#`. -/
 def extendScalarsSheafifyIso (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
     (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).obj
         ((changeOfRings θ).obj P) ≅
@@ -247,18 +161,8 @@ def extendScalarsSheafifyIso (P : PresheafOfModules.{w} (ringPresheaf A₁)) :
 
 variable [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- **Base change of a tensor product of sheaves of modules.** Extension of scalars along a
-morphism `θ : A₁ ⟶ A₂` of presheaves of commutative rings whose underlying presheaves of rings
-are sheaves carries the tensor product sheaf over `A₁` to the tensor product sheaf over `A₂`:
-`A₂ ⊗_{A₁} (F ⊗_{A₁} G) ≅ (A₂ ⊗_{A₁} F) ⊗_{A₂} (A₂ ⊗_{A₁} G)`.
-
-It is `extendScalarsSheafifyIso` inverted, followed by the sheafification of
-`DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsTensorObjIso` and by
-`DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso`, entered and left through the
-defining equation `DCAG.SheafOfModules.Tensor.sheafification_def` of the sealed sheafification
-inside `DCAG.SheafOfModules.Tensor.sheafTensor`, over `A₁` and over `A₂`.
-
-This is step 4 of the chain of Tag 03EL at the level of sheaves of modules. -/
+/-- Extension of scalars commutes with tensor products: `A₂ ⊗_{A₁} (F ⊗_{A₁} G) ≅ (A₂ ⊗_{A₁} F)
+⊗_{A₂} (A₂ ⊗_{A₁} G)`. -/
 def extendScalarsTensorIso (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (extendScalars J θ h₁ h₂).obj ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨A₁,
         Presheaf.isSheaf_of_isSheaf_comp _ A₁

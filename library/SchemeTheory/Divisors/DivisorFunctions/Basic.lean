@@ -5,11 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveLineDivisorDegree.SpecOrder
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
 public import SchemeTheory.Divisors.DivisorFunctions.Defs
 public import SchemeTheory.Divisors.DivisorSheaf.Basic
-import SchemeTheory.ChowHomologyAndChernClasses.PrincipalDivisorPullback
-import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.Basic
+import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
 import SchemeTheory.Divisors.RatCartier.Regular
 import SchemeTheory.Divisors.WeilDivisor.Basic
 import SchemeTheory.MorphismsOfSchemes.RegularCodimensionOne
@@ -78,7 +77,7 @@ theorem ord_algebraMap_stalk_pos {x : X} (hx : coheight x = 1) {a : X.presheaf.s
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 ha
   refine lt_of_le_of_ne (ord_algebraMap_stalk_nonneg a) fun h ↦ hu ?_
   obtain ⟨b, hb⟩ := (mem_range_algebraMap_stalk_iff_zero_le_ord hx (inv_ne_zero h0)).2
-    (by rw [DCAG.Chow.ord_inv_functionField h0, ← h, neg_zero])
+    (by rw [AlgebraicGeometry.Scheme.ord_inv h0, ← h, neg_zero])
   refine IsUnit.of_mul_eq_one b (IsFractionRing.injective (X.presheaf.stalk x) X.functionField ?_)
   rw [map_mul, hb, mul_inv_cancel₀ h0, map_one]
 
@@ -260,7 +259,8 @@ theorem exists_mem_basicOpen_smul_mem_divisorFunctions {x : X} (hx : coheight x 
     ∃ t : Γ(X, ⊤), x ∈ X.basicOpen t ∧ t • f ∈ divisorFunctions D ⊤ := by
   let T : Set X := {z | coheight z = 1 ∧ X.ord f z + D z < 0}
   have hT : T.Finite := by
-    refine (D.finite_support_of_compactSpace.union (DCAG.Chow.finite_support_ord f)).subset
+    refine (D.finite_support_of_compactSpace.union
+      (AlgebraicGeometry.Scheme.finite_support_ord f)).subset
       fun z hz ↦ ?_
     by_contra hn
     rw [Set.mem_union, not_or, Function.notMem_support, Function.notMem_support] at hn

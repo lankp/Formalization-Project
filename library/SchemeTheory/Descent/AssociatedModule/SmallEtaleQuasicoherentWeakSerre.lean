@@ -2,44 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleQuasicoherentWeakSerre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.ModulesOnSites.Presheaf.InternalHomSections
+public import Preliminaries.ModulesOnSites.RingedToposSmallModel
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 public import SchemeTheory.CohomologyOfSchemes.AmpleH1Vanishing.SectionsEpi
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffineAcyclic
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleExactAssociatedModule
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleOpenCoverQuasicoherence
 public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
-public import SchemeTheory.EtaleCohomology.SmallEtaleRingedSiteGrothendieck
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffineAcyclic
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleQuasicoherentAbelian
+public import SchemeTheory.Descent.EtaleLocal.Fiber
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.TopologiesOnSchemes.Size.UniversallyClosedCutoff
 
 /-!
 # Quasi-coherent modules on the small étale site form a weak Serre subcategory
 
-Let `S` be a scheme and `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` the morphism of ringed sites whose
-inverse image `ε^* = (𝓕 ↦ 𝓕^a)` is `AlgebraicGeometry.SmallEtale.associatedModule` and whose
-direct image is the restriction `AlgebraicGeometry.SmallEtale.restrictModule`. The
-quasi-coherent `𝒪`-modules on `S_étale` are closed under kernels, cokernels and extensions, so
-they form a weak Serre subcategory of all `𝒪`-modules.
+The quasi-coherent modules on the small étale site of a scheme `S` are closed under kernels,
+cokernels and extensions in the category of all sheaves of modules.
 
 ## Main results
 
 * `AlgebraicGeometry.SmallEtale.isQuasicoherentOnSite_kernel` and
   `AlgebraicGeometry.SmallEtale.isQuasicoherentOnSite_cokernel`: the kernel and the cokernel of a
-  morphism of quasi-coherent `𝒪`-modules on `S_étale` are quasi-coherent, as the instances
-  `AlgebraicGeometry.SmallEtale.isClosedUnderKernels_isQuasicoherentOnSite` and
-  `AlgebraicGeometry.SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite`.
-* `AlgebraicGeometry.SmallEtale.epi_restrictModule_map_g_of_isZero_rightDerived`: the
-  restriction to `S_Zar` of a short exact sequence `0 → 𝓗₁ → 𝓔 → 𝓗₂ → 0` on `S_étale` is exact
-  on the right as soon as `H¹(U_étale, 𝓗₁)` vanishes for the affine opens `U` of `S`.
-* `AlgebraicGeometry.SmallEtale.isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived`:
-  under that vanishing, an extension of two quasi-coherent `𝒪`-modules on `S_étale` is
-  quasi-coherent.
-* `AlgebraicGeometry.SmallEtale.isClosedUnderExtensions_isQuasicoherentOnSite`: quasi-coherent
-  `𝒪`-modules on `S_étale` are closed under extensions.
+  morphism of quasi-coherent modules are quasi-coherent.
+* `AlgebraicGeometry.SmallEtale.epi_restrictModule_map_g_of_isZero_rightDerived`: the restriction to
+  `S_Zar` of a short exact sequence `0 → 𝓗₁ → 𝓔 → 𝓗₂ → 0` on `S_étale` is exact on the right if
+  `H¹(U_étale, 𝓗₁)` vanishes for the affine opens `U` of `S`.
+* `AlgebraicGeometry.SmallEtale.isClosedUnderExtensions_isQuasicoherentOnSite`: an extension of
+  quasi-coherent modules is quasi-coherent.
 
 ## References
 
@@ -58,19 +55,6 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Kernels and cokernels -/
-
-/-- Naturality of the counit, conjugated by the inverse counits:
-`f ≫ ε_Y⁻¹ = ε_X⁻¹ ≫ ε^* ε_* f`. -/
-private theorem comp_inv_counit_eq {X Y : SheafOfModules.{u} (structureSheaf B S hS)} (f : X ⟶ Y)
-    [IsIso ((associatedModuleAdjunction B S hS).counit.app X)]
-    [IsIso ((associatedModuleAdjunction B S hS).counit.app Y)] :
-    f ≫ inv ((associatedModuleAdjunction B S hS).counit.app Y) =
-      inv ((associatedModuleAdjunction B S hS).counit.app X) ≫
-        (associatedModule B S hS).map ((restrictModule B S hS).map f) := by
-  rw [IsIso.eq_inv_comp, ← Category.assoc, IsIso.comp_inv_eq]
-  exact ((associatedModuleAdjunction B S hS).counit.naturality f).symm
-
 /-- An `𝒪`-module on `S_étale` isomorphic to `ε^* 𝓜` for a quasi-coherent `𝓜` on `S_Zar` is
 quasi-coherent. -/
 private theorem isQuasicoherentOnSite_of_iso_associatedModule
@@ -81,38 +65,20 @@ private theorem isQuasicoherentOnSite_of_iso_associatedModule
     (isQuasicoherentOnSite_associatedModule_of_isQuasicoherent B S hS 𝓜 h𝓜)
 
 /-- The kernel of a morphism of quasi-coherent `𝒪`-modules on `S_étale` is quasi-coherent. -/
-public theorem isQuasicoherentOnSite_kernel
+theorem isQuasicoherentOnSite_kernel
     {X Y : SheafOfModules.{u} (structureSheaf B S hS)} (f : X ⟶ Y)
     (hX : X.IsQuasicoherentOnSite) (hY : Y.IsQuasicoherentOnSite) :
-    (kernel f).IsQuasicoherentOnSite := by
-  have hX' := isQuasicoherent_restrictModule B S hS X hX
-  have hY' := isQuasicoherent_restrictModule B S hS Y hY
-  have := isIso_counit B S hS X hX hX'
-  have := isIso_counit B S hS Y hY hY'
-  have : PreservesFiniteLimits (associatedModule B S hS) :=
-    preservesFiniteLimits_associatedModule B S hS
-  exact isQuasicoherentOnSite_of_iso_associatedModule B S hS
-    (@DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel S _ _ _ hX' hY')
-    (PreservesKernel.iso (associatedModule B S hS) ((restrictModule B S hS).map f) ≪≫
-      (kernel.mapIso _ _ (asIso ((associatedModuleAdjunction B S hS).counit.app X)).symm
-        (asIso ((associatedModuleAdjunction B S hS).counit.app Y)).symm
-        (comp_inv_counit_eq B S hS f)).symm)
+    (kernel f).IsQuasicoherentOnSite :=
+  (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} (structureSheaf B S hS)).prop_kernel
+    f hX hY
 
 /-- The cokernel of a morphism of quasi-coherent `𝒪`-modules on `S_étale` is quasi-coherent. -/
-public theorem isQuasicoherentOnSite_cokernel
+theorem isQuasicoherentOnSite_cokernel
     {X Y : SheafOfModules.{u} (structureSheaf B S hS)} (f : X ⟶ Y)
     (hX : X.IsQuasicoherentOnSite) (hY : Y.IsQuasicoherentOnSite) :
-    (cokernel f).IsQuasicoherentOnSite := by
-  have hX' := isQuasicoherent_restrictModule B S hS X hX
-  have hY' := isQuasicoherent_restrictModule B S hS Y hY
-  have := isIso_counit B S hS X hX hX'
-  have := isIso_counit B S hS Y hY hY'
-  exact isQuasicoherentOnSite_of_iso_associatedModule B S hS
-    (@DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel S _ _ _ hX' hY')
-    (PreservesCokernel.iso (associatedModule B S hS) ((restrictModule B S hS).map f) ≪≫
-      (cokernel.mapIso _ _ (asIso ((associatedModuleAdjunction B S hS).counit.app X)).symm
-        (asIso ((associatedModuleAdjunction B S hS).counit.app Y)).symm
-        (comp_inv_counit_eq B S hS f)).symm)
+    (cokernel f).IsQuasicoherentOnSite :=
+  (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} (structureSheaf B S hS)).prop_cokernel
+    f hX hY
 
 /-! ### Extensions -/
 
@@ -122,7 +88,7 @@ variable {B S hS}
 
 /-- The restriction to `S_Zar` of a short exact sequence `0 → 𝓗₁ → 𝓔 → 𝓗₂ → 0` on `S_étale` is
 exact on the right when `H¹(U_étale, 𝓗₁)` vanishes for every affine open `U` of `S`. -/
-public theorem epi_restrictModule_map_g_of_isZero_rightDerived
+theorem epi_restrictModule_map_g_of_isZero_rightDerived
     {T : ShortComplex (SheafOfModules.{u} (structureSheaf B S hS))} (hT : T.ShortExact)
     (h : ∀ U : S.Opens, IsAffineOpen U →
       IsZero (((SheafOfModules.evaluation (structureSheaf B S hS)
@@ -138,7 +104,7 @@ public theorem epi_restrictModule_map_g_of_isZero_rightDerived
       DCAG.Cohomology.SectionsEpi.epi_map_g_of_isZero_rightDerived_one
         (SheafOfModules.evaluation (structureSheaf B S hS) (op ((opensToSmallEtale B S hS).obj U)))
         hT (h U hU)
-  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
+  refine DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s ↦ ?_⟩
   intro x hx
   obtain ⟨V, hV, hxV, hVU⟩ := (Opens.isBasis_iff_nbhd.1 S.isBasis_affineOpens) hx
   exact ⟨V, homOfLE hVU, hsurj V hV _, hxV⟩
@@ -146,7 +112,7 @@ public theorem epi_restrictModule_map_g_of_isZero_rightDerived
 /-- The middle term of a short exact sequence `0 → 𝓗₁ → 𝓔 → 𝓗₂ → 0` of `𝒪`-modules on
 `S_étale` with `𝓗₁` and `𝓗₂` quasi-coherent is quasi-coherent, as soon as `H¹(U_étale, 𝓗₁)`
 vanishes for every affine open `U` of `S`. -/
-public theorem isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived
+theorem isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived
     {T : ShortComplex (SheafOfModules.{u} (structureSheaf B S hS))} (hT : T.ShortExact)
     (h₁ : T.X₁.IsQuasicoherentOnSite) (h₃ : T.X₃.IsQuasicoherentOnSite)
     (h : ∀ U : S.Opens, IsAffineOpen U →
@@ -163,7 +129,7 @@ public theorem isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived
   have hR₁ := isQuasicoherent_restrictModule B S hS T.X₁ h₁
   have hR₃ := isQuasicoherent_restrictModule B S hS T.X₃ h₃
   have hR₂ : ((restrictModule B S hS).obj T.X₂).IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_X₂_of_shortExact hRT hR₁ hR₃
+    DCAG.AlgebraicGeometry.QcohExtension.isQuasicoherent_X₂_of_shortExact _ hRT hR₁ hR₃
   have : PreservesFiniteLimits (associatedModule B S hS) :=
     preservesFiniteLimits_associatedModule B S hS
   have hLRT := hRT.map_of_exact (associatedModule B S hS)
@@ -179,11 +145,11 @@ variable (B S hS) in
 /-- Quasi-coherent `𝒪`-modules on `S_étale` are closed under extensions: in a short exact
 sequence `0 → 𝓗₁ → 𝓔 → 𝓗₂ → 0` of `𝒪`-modules with `𝓗₁` and `𝓗₂` quasi-coherent, `𝓔` is
 quasi-coherent. -/
-public instance isClosedUnderExtensions_isQuasicoherentOnSite :
+instance isClosedUnderExtensions_isQuasicoherentOnSite :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureSheaf B S hS)).IsClosedUnderExtensions where
   prop_X₂_of_shortExact {T} hT h₁ h₃ :=
-    isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived hT h₁ h₃ fun U hU =>
+    isQuasicoherentOnSite_X₂_of_shortExact_of_isZero_rightDerived hT h₁ h₃ fun U hU ↦
       isZero_rightDerived_evaluation_of_isAffine B S hS T.X₁ h₁ ((opensToSmallEtale B S hS).obj U)
         hU 1 Nat.one_pos
 

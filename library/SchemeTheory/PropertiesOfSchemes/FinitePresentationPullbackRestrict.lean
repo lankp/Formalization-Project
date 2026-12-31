@@ -2,37 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/FinitePresentationPullbackRestrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
 public import Preliminaries.SheavesOfModules.FiniteType
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
 
 /-!
-# Finite presentation of a pullback restricted to an open
-
-Two consequences of Stacks Tag 01BQ (finite presentation is stable under pullback, proved as
-`DCAG.Modules.isFinitePresentation_pullback`) and Stacks Tag 0H96 (the cokernel of a map from
-a finite type module to a finitely presented one is finitely presented, proved as
-`DCAG.SheafOfModules.isFinitePresentation_cokernel`), in the shape a relative statement over
-an open of the base needs them.
+# Finite presentation over an open, for pullbacks and cokernels
 
 ## Main results
 
-* `DCAG.Modules.isFinitePresentation_pullback_on_preimage`: if `F` restricted to `U ⊆ X` is of
-  finite presentation, then `g^* F` restricted to `g ⁻¹ᵁ U` is of finite presentation, for any
-  `g : Y ⟶ X`. The two restrictions are compared through `g ∣_ U`.
-* `DCAG.Modules.isFinitePresentation_pullback_cokernel`: the restriction to `f ⁻¹ᵁ U` of a
-  cokernel `coker (α : G ⟶ F)` is of finite presentation as soon as the restriction of `F` is,
-  with `G` of finite type.
-
-## Implementation notes
-
-Both statements take finite presentation of the restricted module as an explicit hypothesis
-rather than an instance: the consumers obtain it as a `have`, over an open of the base that is
-not fixed.
+* `DCAG.Modules.isFinitePresentation_pullback_on_preimage`: if `F` is of finite presentation over
+  `U`, then `g^* F` is over `g ⁻¹ᵁ U`.
+* `DCAG.Modules.isFinitePresentation_pullback_cokernel`: if `F` is of finite presentation over
+  `f ⁻¹ᵁ U`, then so is the cokernel of a map `G ⟶ F` with `G` of finite type.
 
 ## References
 
@@ -48,10 +38,8 @@ universe u
 
 namespace DCAG.Modules
 
-/-- **Finite presentation over an open is inherited by a pullback over its preimage.** The
-pullback of `F` along `g` restricted to `g ⁻¹ᵁ U` is the pullback along `g ∣_ U` of the
-restriction of `F` to `U`, because `(g ⁻¹ᵁ U).ι ≫ g = (g ∣_ U) ≫ U.ι`, so Stacks Tag 01BQ
-applies to `g ∣_ U`. -/
+/-- If the restriction of `F` to an open `U` is of finite presentation, then so is the restriction
+of `g^* F` to `g ⁻¹ᵁ U`. -/
 theorem isFinitePresentation_pullback_on_preimage
     {Y X : Scheme.{u}} (g : Y ⟶ X) (F : X.Modules) (U : X.Opens)
     (hfp : ((Scheme.Modules.pullback U.ι).obj F).IsFinitePresentation) :
@@ -63,9 +51,8 @@ theorem isFinitePresentation_pullback_on_preimage
   exact (SheafOfModules.isFinitePresentation (g ⁻¹ᵁ U).toScheme.ringCatSheaf).prop_of_iso
     e.symm (isFinitePresentation_pullback (g ∣_ U) _ hfp)
 
-/-- **A cokernel is of finite presentation over an open where its target is.** Restriction to an
-open commutes with cokernels and preserves finite type, so this is Stacks Tag 0H96 on
-`f ⁻¹ᵁ U`. -/
+/-- Let `α : G ⟶ F` be a map of modules with `G` of finite type. If the restriction of `F` to
+`f ⁻¹ᵁ U` is of finite presentation, then so is that of the cokernel of `α`. -/
 theorem isFinitePresentation_pullback_cokernel
     {X S : Scheme.{u}} (f : X ⟶ S) (F G : X.Modules)
     [G.IsFiniteType] (U : S.Opens)
@@ -82,5 +69,3 @@ theorem isFinitePresentation_pullback_cokernel
     (PreservesCokernel.iso T α).symm hC
 
 end DCAG.Modules
-
-end

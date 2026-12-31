@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/InternalHomShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,47 +10,24 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.InternalHomFunctor
 public import Preliminaries.DifferentialGradedAlgebra.Module.InternalHomPresentation
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # The internal hom functor and shifts
+/-!
+# The internal hom and shifts
 
-Tag 0FQR produces, for *some* pair of presentations of `Hom^•_B(N, P)` and `Hom^•_B(N, P[k])`,
-a sign-free isomorphism between the shift of the first and the second. The internal hom functor
-of Tag 0FQQ, however, is built on one fixed presentation per module,
-`DifferentialGradedModule.homModulePresentation`, and those presentations are chosen
-independently for `P` and for `P[k]`. Comparing them is what the shift compatibility of the
-internal hom functor needs, and this file does it: the comparison isomorphisms
-`DifferentialGradedModule.HomModuleData.compare` between presentations transport the
-isomorphism of Tag 0FQR onto *any* chosen pair of presentations, and the resulting map is the
-unique one matching the identifications of the graded pieces.
+For every pair of presentations of `Hom^•_B(N, P)` and `Hom^•_B(N, P[k])` as right differential
+graded `A`-modules there is a unique isomorphism `Hom^•_B(N, P)[k] ≅ Hom^•_B(N, P[k])` under which
+corresponding elements are the same homogeneous maps on `N`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.HomModuleData.IsShiftComparison`: the property characterizing a
-  comparison between the shift of a presentation of `Hom^•_B(N, P)` and a presentation of
-  `Hom^•_B(N, P[k])` — corresponding elements have homogeneous maps taking the same values.
-* `DifferentialGradedModule.HomModuleData.shiftComparison`: that comparison, for an arbitrary
-  pair of presentations.
-* `DifferentialGradedModule.homPresentationShiftIso`: the comparison for the presentations the
-  internal hom functor actually uses.
+* `DifferentialGradedModule.HomModuleData.IsShiftComparison`: the property that characterizes the
+  isomorphism
+* `DifferentialGradedModule.HomModuleData.shiftComparison`: the isomorphism for a pair of
+  presentations
+* `DifferentialGradedModule.homPresentationShiftIso`: the isomorphism for the internal hom functor
 
 ## Main results
 
-* `DifferentialGradedModule.HomModuleData.isShiftComparison_shiftComparison` and
-  `DifferentialGradedModule.HomModuleData.shiftComparison_unique`: the comparison exists and is
-  the only homomorphism with the characterizing property. Uniqueness is what makes the
-  comparisons a coherent system: any identity between composites of them that holds after
-  applying the identifications holds outright.
-* `DifferentialGradedModule.homPresentationShiftIso_apply`: the characterizing property of
-  `DifferentialGradedModule.homPresentationShiftIso`.
-
-## Implementation notes
-
-The characterizing property is stated on *values* of the associated homogeneous maps at
-homogeneous elements of `N`, exactly as Tag 0FQR states its own conclusion; recovering an
-equality of homogeneous maps from it is `DifferentialGradedModule.homogeneousMap_ext`.
-
-The shift of a presentation is not itself presented on the nose — `shift H.module k` has the
-right graded pieces only after the degree shift `n ↦ n + k` — which is why the comparison is
-phrased as a homomorphism satisfying a property rather than as an equality of presentations.
+* `DifferentialGradedModule.HomModuleData.shiftComparison_unique`: the uniqueness
 
 ## References
 
@@ -71,9 +48,8 @@ variable {R : Type u} [CommRing R] {A B : DifferentialGradedAlgebra R}
 
 namespace HomModuleData
 
-/-- The property characterizing a comparison between the `k`-shift of a presentation of
-`Hom^•_B(N, P)` and a presentation of `Hom^•_B(N, P[k])`: an element of degree `n + k` on the
-left and its image on the right have homogeneous maps taking the same values on `N`. -/
+/-- An element of degree `n + k` of `Hom^•_B(N, P)` and its image in `Hom^•_B(N, P[k])` are the same
+map on `N`. -/
 def IsShiftComparison (k : ℤ) (H : HomModuleData A B N P L)
     (Hk : HomModuleData A B N (shift P k) L) (φ : shift H.module k ⟶ Hk.module) : Prop :=
   ∀ (n p : ℤ) (f : H.module.grading (n + k)) (x : N.grading p),
@@ -97,7 +73,7 @@ theorem shiftComparison_unique {k : ℤ} {H : HomModuleData A B N P L}
           Hk.module.grading n) =
         ⟨ψ.toFun (f' : H.module.M), ψ.map_grading n _ f'.property⟩ := by
       apply (Hk.homogeneousEquiv n).injective
-      exact homogeneousMap_ext fun p x => (hφ n p f' x).trans (hψ n p f' x).symm
+      exact homogeneousMap_ext fun p x ↦ (hφ n p f' x).trans (hψ n p f' x).symm
     exact congrArg Subtype.val h
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -131,7 +107,7 @@ theorem isShiftComparison_shiftComparisonOf {k : ℤ} {H₀ : HomModuleData A B 
       ⟨e.hom.toFun ((compareGraded H H₀ (n + k) f : H₀.module.M)),
         e.hom.map_grading n _ (compareGraded H H₀ (n + k) f).property⟩,
     he n p (compareGraded H H₀ (n + k) f) x]
-  exact congrArg (fun g : HomogeneousMap B N P (n + k) => (g.1 : N.M →ₗ[R] P.M) (x : N.M))
+  exact congrArg (fun g : HomogeneousMap B N P (n + k) ↦ (g.1 : N.M →ₗ[R] P.M) (x : N.M))
     (homogeneousEquiv_compareGraded H H₀ (n + k) f)
 
 /-- The comparison between the `k`-shift of any presentation of `Hom^•_B(N, P)` and any
@@ -160,7 +136,8 @@ def homPresentationShiftIso (P : DifferentialGradedModule B) (k : ℤ) :
   HomModuleData.shiftComparison k (homModulePresentation A B N L P)
     (homModulePresentation A B N L (shift P k))
 
-/-- The characterizing property of `DifferentialGradedModule.homPresentationShiftIso`. -/
+/-- An element of `Hom^•_B(N, P)[k]` and its image under `homPresentationShiftIso` are the same map
+on `N`. -/
 theorem homPresentationShiftIso_apply (P : DifferentialGradedModule B) (k : ℤ) :
     HomModuleData.IsShiftComparison k (homModulePresentation A B N L P)
       (homModulePresentation A B N L (shift P k)) (homPresentationShiftIso A B N L P k).hom :=

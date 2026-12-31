@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ClosedPoints
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FiniteThickening
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardReflectsIsomorphisms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardCohomology
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.InfinitesimalNeighbourhood
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.QuasiAffine
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DualityRightAdjoint
@@ -51,8 +51,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -188,7 +186,7 @@ theorem isZero_modulePushforward_obj_iff_of_isFinite {M : Space.Modules.{u, u} B
   rw [range_ptsMap_eq_range_closedSubspaceOfIsClosedImmersion p hp] at hMp
   obtain ⟨n, hn⟩ := (cohSupported_iff_exists_idealPowSubmodule_eq_bot hV Z ⟨M, hM⟩).1 hMp
   let i := nthOrderNeighbourhoodInclusion B S hS V Z n
-  have hW := isNoetherian_closedSubfunctor B S hS B.contains_terminal V hV
+  have hW := isNoetherian_closedSubfunctor B S hS V hV
     (nthOrderNeighbourhood B S hS V Z n).2
   obtain ⟨N, hN, ⟨e⟩⟩ :=
     exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso hV Z n hM

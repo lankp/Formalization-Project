@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/Finrank.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
 public import Mathlib.RingTheory.Flat.LocallyFree
 public import Preliminaries.CommutativeAlgebra.Norm.Projective
@@ -13,47 +15,20 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
 
 /-!
-# Finite local freeness of a given rank and the rank function
-
-A finite flat morphism of schemes has a rank function `AlgebraicGeometry.Scheme.Hom.finrank`,
-sending a point of the target to the rank at that point of the direct image of the structure
-sheaf. This file identifies being finite locally free of rank `r` with that rank function being
-constantly `r`, which is the comparison left as a `TODO` in Mathlib's
-`Mathlib/AlgebraicGeometry/Morphisms/FlatRank.lean`.
+# The rank function of a finite flat morphism
 
 ## Main results
 
-* `Module.isFiniteLocallyFreeOfRank_of_rankAtStalk_eq`: a finite flat module whose rank at every
-  stalk equals `r` is finite locally free of rank `r`.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq`: a finite flat morphism of
-  schemes is finite locally free of rank `r` exactly when its rank function is constantly `r`.
-
-## Implementation notes
-
-The module-level criterion is the engine: Mathlib's
-`Module.Free.away_of_finite_of_flat_of_rankAtStalk_constant` produces, around each prime, an
-element away from which the module is free, and the rank of that free localisation is read off
-the hypothesis through `Module.rankAtStalk_isBaseChange`. The localising elements obtained this
-way generate the unit ideal because no maximal ideal can contain all of them, which is exactly
-the covering family that `Module.IsFiniteLocallyFreeOfRank` asks for. The converse direction is
-`Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank`, already available.
-
-Passing to schemes is done in two steps. Over an affine target the statement is transported to
-modules by `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_module_of_isAffine`, with
-`RingHom.finrank` as the intermediary: it is *by definition* the rank at stalks of the target
-ring map, so no rewriting is needed to pass between the two, only a type ascription. Relating
-`RingHom.finrank` of the global sections map to `AlgebraicGeometry.Scheme.Hom.finrank` uses the
-cartesian square comparing a morphism of affine schemes with the spectrum of its global sections
-map. The general case follows because being finite locally free of rank `r` is Zariski local at
-the target and the rank function is compatible with base change.
-
-No local finite presentation is needed: the module-level criterion only uses finiteness and
-flatness.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_iff_forall_finrank_eq`: a finite flat morphism is finite
+  locally free of rank `r` if and only if its rank function `AlgebraicGeometry.Scheme.Hom.finrank`
+  is constant with value `r`.
+* `Module.isFiniteLocallyFreeOfRank_of_rankAtStalk_eq`: a finite flat module of rank `r` at every
+  prime is finite locally free of rank `r`.
 
 ## References
 
 * [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 00NW](https://stacks.math.columbia.edu/tag/00NW)
+* [Stacks Project, Tag 00NX](https://stacks.math.columbia.edu/tag/00NX)
 -/
 
 @[expose] public section
@@ -64,10 +39,7 @@ universe u
 
 namespace Module
 
-/-- A finite flat module whose rank at every stalk is `r` is finite locally free of rank `r`:
-around each prime Mathlib's `Module.Free.away_of_finite_of_flat_of_rankAtStalk_constant` gives an
-element away from which the module is free, that free localisation has rank `r` because rank at
-stalks is a base-change invariant, and the elements so obtained generate the unit ideal. -/
+/-- A finite flat module of rank `r` at every prime is finite locally free of rank `r`. -/
 theorem isFiniteLocallyFreeOfRank_of_rankAtStalk_eq {R M : Type u} [CommRing R] [AddCommGroup M]
     [Module R M] [Module.Finite R M] [Module.Flat R M] (r : ℕ)
     (h : ∀ p : PrimeSpectrum R, Module.rankAtStalk M p = r) :
@@ -104,8 +76,8 @@ end Module
 
 namespace DCAG.Morphisms
 
-/-- For a finite flat morphism of affine schemes, the rank of the global sections map at a prime
-of the target ring is the rank function of the morphism at the corresponding point. -/
+/-- For a finite flat morphism of affine schemes, the rank of the ring map at a prime is the rank
+function of the morphism at the corresponding point. -/
 private theorem ringHom_finrank_appTop_eq {X S : Scheme.{u}} [IsAffine X] [IsAffine S]
     (f : X ⟶ S) [Flat f] [IsFinite f] (p : PrimeSpectrum Γ(S, ⊤)) :
     f.appTop.hom.finrank p = f.finrank (S.isoSpec.inv.base p) := by
@@ -118,8 +90,7 @@ private theorem ringHom_finrank_appTop_eq {X S : Scheme.{u}} [IsAffine X] [IsAff
   rw [← Scheme.Hom.finrank_SpecMap_eq_finrank f.finite_appTop f.flat_appTop]
   exact Scheme.Hom.finrank_of_isPullback _ _ _ _ hpb p
 
-/-- The affine-target case of the comparison between finite local freeness of rank `r` and the
-rank function. -/
+/-- The statement of `isFiniteLocallyFreeOfRank_iff_forall_finrank_eq` for an affine target. -/
 private theorem isFiniteLocallyFreeOfRank_iff_forall_finrank_eq_of_isAffine {X S : Scheme.{u}}
     [IsAffine S] (f : X ⟶ S) [IsFinite f] [Flat f] (r : ℕ) :
     IsFiniteLocallyFreeOfRank f r ↔ ∀ s : S, f.finrank s = r := by
@@ -136,8 +107,8 @@ private theorem isFiniteLocallyFreeOfRank_iff_forall_finrank_eq_of_isAffine {X S
   rw [ringHom_finrank_appTop_eq f (S.isoSpec.hom.base s)] at h2
   simpa using h2
 
-/-- A finite flat morphism of schemes is finite locally free of rank `r` exactly when its rank
-function `AlgebraicGeometry.Scheme.Hom.finrank` is constantly `r`. -/
+/-- A finite flat morphism is finite locally free of rank `r` if and only if its rank function is
+constant with value `r`. -/
 theorem isFiniteLocallyFreeOfRank_iff_forall_finrank_eq {X S : Scheme.{u}} (f : X ⟶ S)
     [IsFinite f] [Flat f] (r : ℕ) :
     IsFiniteLocallyFreeOfRank f r ↔ ∀ s : S, f.finrank s = r := by

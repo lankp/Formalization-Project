@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
 public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
 public import Preliminaries.ModulesOnSites.Sheaf.FlatTwoOutOfThree
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
@@ -105,15 +106,6 @@ def tensorStructureSheafIso (X : RingedSpace.{u, u}) :
       (SheafOfModules.curriedTensor_sheafTensor X.sheaf).symm]
   exact MonoidalCategory.rightUnitorNatIso (Modules X)
 
-/-- Flatness is transported along an isomorphism of `O_X`-modules. -/
-theorem isFlat_of_iso {M N : Modules X} (e : M ≅ N)
-    (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) M) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) N :=
-  DCAG.SheafOfModules.isFlat_of_exactFunctor_sheafTensorFlip X.sheaf N
-    ((exactFunctor _ _).prop_of_iso
-      ((DCAG.SheafOfModules.Tensor.sheafTensor X.sheaf).flip.mapIso e)
-      (DCAG.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat X.sheaf M hM))
-
 /-- **The structure sheaf is a flat `O_X`-module.** Tensoring with it is the identity
 functor. -/
 theorem isFlat_structureSheafModule (X : RingedSpace.{u, u}) :
@@ -123,53 +115,6 @@ theorem isFlat_structureSheafModule (X : RingedSpace.{u, u}) :
     ((exactFunctor _ _).prop_of_iso (tensorStructureSheafIso X).symm
       (by rw [exactFunctor_iff]; exact ⟨inferInstance, inferInstance⟩))
 
-/-- A zero `O_X`-module is flat: it is the kernel of the identity of the structure sheaf, which
-sits in a short exact sequence whose other two terms are the flat structure sheaf. -/
-theorem isFlat_kernel_id_structureSheafModule (X : RingedSpace.{u, u}) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf)
-      (kernel (𝟙 (structureSheafModule X))) :=
-  DCAG.SheafOfModules.FlatTwoOutOfThree.isFlat_left_of_shortExact X.sheaf
-    (ShortComplex.mk (kernel.ι (𝟙 (structureSheafModule X))) (𝟙 (structureSheafModule X))
-      (kernel.condition _))
-    { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel _) }
-    (isFlat_structureSheafModule X) (isFlat_structureSheafModule X)
-
-/-- **The structure sheaf in degree zero is a K-flat complex.** `Tot(G ⊗_{O_X} O_X[0])` is `G`,
-by the right unitor of the monoidal structure on complexes of `O_X`-modules, so it is acyclic
-whenever `G` is. -/
-theorem kFlat_single_structureSheafModule (X : RingedSpace.{u, u}) :
-    KFlat X ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X)) := by
-  let mono := DCAG.Cohomology.MonoidalComplexes.symmetricMonoidalComplexes X
-  let _ := mono.monoidal
-  intro G hG
-  have eG : ((DCAG.SheafOfModules.Tensor.tensorComplex X.sheaf).obj G).obj
-      ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X)) ≅ G := by
-    rw [← mono.tensor_eq_total, show (CochainComplex.singleFunctor (Modules X) 0).obj
-      (structureSheafModule X) = 𝟙_ (DCAG.Cohomology.MonoidalComplexes.Complexes X) from
-      mono.unit_eq_structureSheaf.symm]
-    exact MonoidalCategory.rightUnitor G
-  rw [HomologicalComplex.acyclic_iff] at hG ⊢
-  exact fun i => HomologicalComplex.ExactAt.of_iso (hG i) eG.symm
-
-/-- If `P` is termwise flat and `Coker(d_P^{a-1})` is flat, then `P.truncGE a` is termwise
-flat. -/
-private theorem isFlat_truncGE_X_of_isFlat_cokernel_d (P : CochainComplex (Modules X) ℤ) (a : ℤ)
-    (hP : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) (P.X i))
-    (ha : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf)
-      (cokernel (P.d (a - 1) a))) (i : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) ((P.truncGE a).X i) := by
-  rcases lt_trichotomy i a with hlt | heq | hgt
-  · exact isFlat_of_iso
-      (IsZero.iso (isZero_kernel_of_mono (𝟙 (structureSheafModule X)))
-        ((P.truncGE a).isZero_of_isStrictlyGE a i hlt))
-      (isFlat_kernel_id_structureSheafModule X)
-  · have e : P.opcycles a ≅ (cokernel (P.d (a - 1) a) : Modules X) :=
-      IsColimit.coconePointUniqueUpToIso
-        (P.opcyclesIsCokernel (a - 1) a (by simp)) (colimit.isColimit _)
-    rw [heq]
-    exact isFlat_of_iso (e.symm ≪≫ (P.truncGEXIsoOpcycles a).symm) ha
-  · exact isFlat_of_iso (P.truncGEXIso a i hgt).symm (hP i)
-
 section Derived
 
 variable [HasDerivedCategory.{d} (OXMod.{u} X)]
@@ -178,123 +123,6 @@ variable [HasDerivedCategory.{d} (OXMod.{u} X)]
 -- `structureSheafOfRings` is not reducible, so an instance proved at one spelling does not fire
 -- at the other.
 attribute [local instance] _root_.DCAG.Cohomology.TorAmplitude.hasDerivedCategoryModules
-
-/-- **Derived tensoring a K-flat complex with the structure sheaf in degree zero is the
-identity.** K-flatness makes the derived tensor product the total tensor complex, which the
-right unitor identifies with the complex itself. -/
-def derivedTensorUnitIsoOfKFlat (K : CochainComplex (Modules X) ℤ) (hK : KFlat X K) :
-    ((DCAG.Cohomology.TorAmplitude.derTensor X).tensor.obj (DerivedCategory.Q.obj K)).obj
-        (DerivedCategory.Q.obj
-          ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X))) ≅
-      DerivedCategory.Q.obj K :=
-  let mono := DCAG.Cohomology.MonoidalComplexes.symmetricMonoidalComplexes X
-  letI := mono.monoidal
-  have eK : ((DCAG.SheafOfModules.Tensor.tensorComplex X.sheaf).obj K).obj
-      ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X)) ≅ K := by
-    rw [← mono.tensor_eq_total, show (CochainComplex.singleFunctor (Modules X) 0).obj
-      (structureSheafModule X) = 𝟙_ (DCAG.Cohomology.MonoidalComplexes.Complexes X) from
-      mono.unit_eq_structureSheaf.symm]
-    exact MonoidalCategory.rightUnitor K
-  (DCAG.Cohomology.TorAmplitude.derTensor X).comparison K _ hK
-      (kFlat_single_structureSheafModule X) ≪≫
-    DerivedCategory.Q.mapIso eK
-
-/-- **Derived tensoring with the structure sheaf in degree zero is the identity on
-`D(O_X)`.** Every object is the image of a K-flat complex, by Tag 06YS. -/
-def derivedTensorUnitIso (E : DerivedCategory (Modules X)) :
-    ((DCAG.Cohomology.TorAmplitude.derTensor X).tensor.obj E).obj
-        (DerivedCategory.Q.obj
-          ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X))) ≅ E :=
-  let K := Classical.choose (exists_kFlatResolution X (DerivedCategory.Q.objPreimage E))
-  let hK := Classical.choose_spec (exists_kFlatResolution X (DerivedCategory.Q.objPreimage E))
-  let q := Classical.choose hK
-  letI : QuasiIso q := (Classical.choose_spec hK).2.2.1
-  let eK : DerivedCategory.Q.obj K ≅ E :=
-    asIso (DerivedCategory.Q.map q) ≪≫ DerivedCategory.Q.objObjPreimageIso E
-  (((DCAG.Cohomology.TorAmplitude.derTensor X).tensor.mapIso eK).app
-      (DerivedCategory.Q.obj
-        ((CochainComplex.singleFunctor (Modules X) 0).obj (structureSheafModule X)))).symm ≪≫
-    derivedTensorUnitIsoOfKFlat K (Classical.choose_spec hK).1 ≪≫ eK
-
-/-- **An object of Tor amplitude in `[a, b]` is concentrated in `[a, b]`.** Its derived tensor
-product with the structure sheaf is itself. -/
-theorem isZero_homology_of_hasTorAmplitude (E : DerivedCategory (Modules X)) (a b : ℤ)
-    (hE : DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b) (i : ℤ)
-    (hi : i ∉ Set.Icc a b) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules X) i).obj E) :=
-  (hE (structureSheafModule X) i hi).of_iso
-    ((DerivedCategory.homologyFunctor (Modules X) i).mapIso (derivedTensorUnitIso E).symm)
-
-/-- **The direction of Tag 08CI producing the representative.** An object of `D(O_X)` with Tor
-amplitude in `[a, b]` is the image of a complex of flat `O_X`-modules vanishing in every degree
-outside `[a, b]`.
-
-A flat resolution `P` of a strictly `LE b` representative is truncated at `a`; the only term
-that changes is the one in degree `a`, which becomes `Coker(d_P^{a-1})`, flat by Tag 08CH. -/
-theorem exists_flat_representative_of_hasTorAmplitude (E : DerivedCategory (Modules X))
-    (a b : ℤ) (hab : a ≤ b)
-    (hE : DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b) :
-    ∃ K : CochainComplex (Modules X) ℤ,
-      (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
-        (O := X.sheaf) (K.X i)) ∧
-      (∀ i : ℤ, i ∉ Set.Icc a b → IsZero (K.X i)) ∧
-      Nonempty (DerivedCategory.Q.obj K ≅ E) := by
-  classical
-  have hEGE : E.IsGE a := by
-    rw [DerivedCategory.isGE_iff]
-    exact fun i hi => isZero_homology_of_hasTorAmplitude E a b hE i
-      (by simp only [Set.mem_Icc]; omega)
-  have hELE : E.IsLE b := by
-    rw [DerivedCategory.isLE_iff]
-    exact fun i hi => isZero_homology_of_hasTorAmplitude E a b hE i
-      (by simp only [Set.mem_Icc]; omega)
-  obtain ⟨M, hMLE, ⟨eM⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE E b
-  let Pflat : ObjectProperty (Modules X) := fun F =>
-    AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.sheaf) F
-  let _ : Pflat.ContainsZero :=
-    ⟨⟨kernel (𝟙 (structureSheafModule X)), isZero_kernel_of_mono _,
-      isFlat_kernel_id_structureSheafModule X⟩⟩
-  have hcover : ∀ F : Modules X, ∃ (G : Modules X) (_ : Pflat G) (f : G ⟶ F), Epi f := by
-    intro F
-    obtain ⟨G, f, hG, hf⟩ := DCAG.SheafOfModules.exists_epi_from_flat X.sheaf F
-    exact ⟨G, hG, f, hf⟩
-  obtain ⟨P, f, -, hf, hPflat, hPLE⟩ :=
-    (CochainComplex.exists_quasiIso_prop Pflat hcover b).1 M
-  let _ : QuasiIso f := hf
-  have eP : DerivedCategory.Q.obj P ≅ E := asIso (DerivedCategory.Q.map f) ≪≫ eM.symm
-  let _ : P.IsGE a :=
-    (DerivedCategory.isGE_Q_obj_iff P a).1 (DerivedCategory.TStructure.t.isGE_of_iso eP.symm a)
-  have hPamp : DCAG.Cohomology.TorAmplitude.HasTorAmplitude X
-      (DerivedCategory.Q.obj P) a b := fun F i hi =>
-    (hE F i hi).of_iso ((DerivedCategory.homologyFunctor (Modules X) i).mapIso
-      (((DCAG.Cohomology.TorAmplitude.derTensor X).tensor.mapIso eP).app
-        ((DerivedCategory.singleFunctor (Modules X) 0).obj F)))
-  have hCokerFlat := DCAG.Cohomology.TorAmplitude.FlatCokernel.isFlat_cokernel_of_hasTorAmplitude
-    P a b ⟨b, hPLE⟩ hPflat hPamp
-  have hTruncLE : (P.truncGE a).IsStrictlyLE b := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    exact fun i hi => (P.isZero_of_isStrictlyLE b i hi).of_iso (P.truncGEXIso a i (by omega))
-  refine ⟨P.truncGE a, isFlat_truncGE_X_of_isFlat_cokernel_d P a hPflat hCokerFlat,
-    fun i hi => ?_, ⟨(asIso (DerivedCategory.Q.map (P.πTruncGE a))).symm ≪≫ eP⟩⟩
-  obtain hlt | hgt : i < a ∨ b < i := by simpa only [Set.mem_Icc, not_and_or, not_le] using hi
-  · exact (P.truncGE a).isZero_of_isStrictlyGE a i hlt
-  · exact (P.truncGE a).isZero_of_isStrictlyLE b i hgt
-
-/-- An object of `D(O_X)` has Tor amplitude in `[a, b]` exactly when some complex
-of flat `O_X`-modules vanishing in every degree outside `[a, b]` represents it. -/
-@[stacks 08CI, sga "4 XVII 4.1.9" "(i), (iii)", sga "6 I 5.1" "ringed space case"]
-theorem hasTorAmplitude_iff_exists_flat_representative (E : DerivedCategory (Modules X))
-    (a b : ℤ) (hab : a ≤ b) :
-    DCAG.Cohomology.TorAmplitude.HasTorAmplitude X E a b ↔
-      ∃ K : CochainComplex (Modules X) ℤ,
-        (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u}
-          (O := X.sheaf) (K.X i)) ∧
-        (∀ i : ℤ, i ∉ Set.Icc a b → IsZero (K.X i)) ∧
-        Nonempty (DerivedCategory.Q.obj K ≅ E) where
-  mp hE := exists_flat_representative_of_hasTorAmplitude E a b hab hE
-  mpr := fun ⟨K, hKflat, hKzero, ⟨eK⟩⟩ =>
-    DCAG.TorAmplitude.FlatRepresentative.hasTorAmplitude_of_flat_representative
-      E a b K hKflat hKzero eK
 
 end Derived
 

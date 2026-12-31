@@ -2,32 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/TowerLTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 
 /-!
-# Naturality of the heterobasic associator, and the flatness it transports
+# Associativity of the tensor product over two rings and flatness
 
-For a ring map `A → C`, a `C`-module `D` and a `C`-module `P` that is also an `A`-module over `C`,
-the heterobasic associativity isomorphism `(D ⊗[C] P) ⊗[A] X ≅ D ⊗[C] (P ⊗[A] X)` is natural in
-`X`. Consequently `(D ⊗[C] P) ⊗[A] u` is injective exactly when `D ⊗[C] (P ⊗[A] u)` is, and
-flatness over `A` passes between `P` and `D ⊗[C] P`.
+Let `A → C` be a ring map, `D` a `C`-module and `P` a `C`-module.
 
 ## Main results
 
-* `TensorProduct.AlgebraTensorModule.assoc_comp_lTensor`: naturality in `X` of
-  `(D ⊗[C] P) ⊗[A] X ≅ D ⊗[C] (P ⊗[A] X)`.
+* `TensorProduct.AlgebraTensorModule.assoc_comp_lTensor`: the isomorphism
+  `(D ⊗[C] P) ⊗[A] X ≅ D ⊗[C] (P ⊗[A] X)` is natural in `X`.
 * `TensorProduct.AlgebraTensorModule.lTensor_baseChange_injective_iff`: `(D ⊗[C] P) ⊗[A] u` is
   injective if and only if `D ⊗[C] (P ⊗[A] u)` is.
-
-* `Module.Flat.tensorProduct_of_flat_left`: if `P` is flat over `A` and `D` is flat over `C`, then
+* `Module.Flat.tensorProduct_of_flat_left`: if `P` is flat over `A` and `D` over `C`, then
   `D ⊗[C] P` is flat over `A`.
-* `Module.Flat.of_tensorProduct_of_faithfullyFlat`: conversely, if `D` is faithfully flat over `C`
-  and `D ⊗[C] P` is flat over `A`, then `P` is flat over `A`.
+* `Module.Flat.of_tensorProduct_of_faithfullyFlat`: if `D` is faithfully flat over `C` and
+  `D ⊗[C] P` is flat over `A`, then `P` is flat over `A`.
 
 ## References
 

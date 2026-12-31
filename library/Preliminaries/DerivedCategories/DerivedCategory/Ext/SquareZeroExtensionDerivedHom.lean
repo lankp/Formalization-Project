@@ -6,26 +6,14 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
-public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
-public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.DualNumber
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.ExactSequences
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Polynomial.Basic
 public import Preliminaries.DerivedCategories.DerivedCategory.Products
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
+public import Preliminaries.DerivedCategories.Elementary
 
 /-!
 # The complex `⨁ₙ Mₙ[n]` over `k[x][ε]` and its derived Hom out of `k[x]`
@@ -61,24 +49,7 @@ universe w w' u
 
 namespace DCAG.SquareZeroExt
 
-/-! ### Generalities -/
-
 section General
-
-/-- In a product of a family which vanishes away from `i`, the projection onto the `i`-th factor
-is an isomorphism. -/
-theorem isIso_fan_proj_of_isZero {C : Type*} [Category* C] [HasZeroMorphisms C] {J : Type*}
-    {F : J → C} (c : Fan F) (hc : IsLimit c) (i : J)
-    (h : ∀ j, j ≠ i → IsZero (F j)) : IsIso (c.proj i) := by
-  classical
-  let p := Fan.IsLimit.lift hc fun j => if e : i = j then eqToHom (congrArg F e) else 0
-  refine ⟨⟨p, ?_, ?_⟩⟩
-  · refine Fan.IsLimit.hom_ext hc _ _ fun j => ?_
-    by_cases hj : j = i
-    · subst j
-      simp [p, Category.assoc, Fan.IsLimit.fac]
-    · exact (h j hj).eq_of_tgt _ _
-  · simp [p, Fan.IsLimit.fac]
 
 variable {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory.{w} C]
 
@@ -92,29 +63,8 @@ theorem isZero_homology_singleFunctor (M : C) {q : ℤ} (hq : q ≠ 0) :
 
 end General
 
-/-! ### The objects `Mₙ₊₁[n+1]` and their direct sum -/
-
 variable (k : Type u) [Field k]
 
-
-/-- Modules over a ring have exact countable direct sums. -/
-theorem moduleCat_hasExactCountableDirectSums (R : Type u) [Ring R] :
-    HasExactCountableDirectSums (ModuleCat.{u} R) :=
-  ⟨⟨fun _ _ => inferInstance⟩, fun _ _ => ⟨inferInstance, inferInstance⟩⟩
-
-/-- The derived category `D(R)` of modules over a ring has countable coproducts. -/
-instance hasCoproductsOfShape_nat_derivedCategory (R : Type u) [Ring R]
-    [HasDerivedCategory.{w'} (ModuleCat.{u} R)] :
-    HasCoproductsOfShape ℕ (DerivedCategory (ModuleCat.{u} R)) :=
-  have := derivedCategory_hasCountableCoproducts (ModuleCat.{u} R)
-    (moduleCat_hasExactCountableDirectSums R)
-  inferInstance
-
-/-- The derived category `D(R)` of modules over a ring has countable products. -/
-instance hasProductsOfShape_nat_derivedCategory (R : Type u) [Ring R]
-    [HasDerivedCategory.{w'} (ModuleCat.{u} R)] :
-    HasProductsOfShape ℕ (DerivedCategory (ModuleCat.{u} R)) :=
-  DCAG.DerivedProducts.hasProductsOfShape_nat
 
 end DCAG.SquareZeroExt
 

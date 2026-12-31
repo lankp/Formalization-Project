@@ -7,23 +7,14 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohenMacaulayLocus
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StalkMaps.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ConcentratedDualizingModule
-public import Preliminaries.CommutativeAlgebra.Depth.SemilinearEquivCohenMacaulay
 public import Preliminaries.MoreOnAlgebra.Reflexive
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
-public import Preliminaries.Tags.Attribute
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
-public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.Divisors.Reflexive.DoubleDual
 public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
-public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
 public import SchemeTheory.MorphismsOfSchemes.Birational.Defs
-public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.Varieties.FiberRank.GenericPoint
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ClosedImmersionUpperShriekDualizing
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StalkMaps.Pushforward

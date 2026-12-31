@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedUniqueness
 public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
 public import Preliminaries.Tags.Attribute

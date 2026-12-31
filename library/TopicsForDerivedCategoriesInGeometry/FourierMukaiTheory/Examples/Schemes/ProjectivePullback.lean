@@ -3,7 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PullbackPushforwardTensorQCoh
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumberSpectrum
+import SchemeTheory.Varieties.EulerChar.CohomologyLinear
+import SchemeTheory.PropertiesOfSchemes.Noetherian
+import SchemeTheory.MorphismsOfSchemes.LocalCompleteIntersection
+import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectionFormulaStructureSheaf
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.LowerShriekCovariance
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.UnitStructureSheaf
 import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
@@ -88,7 +93,7 @@ theorem isDQCoh_of_boundedCoherentDerived {K : DerivedCategory Y.Modules}
     DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing Y.toRingedSpace) K := fun i ↦ by
   have : ((DerivedCategory.homologyFunctor Y.Modules i).obj K).IsCoherent := hK.2 i
   have h : ((DerivedCategory.homologyFunctor Y.Modules i).obj K).IsQuasicoherent :=
-    isQuasicoherent_of_isCoherent _
+    SheafOfModules.isQuasicoherent_of_isCoherent _
   exact h
 
 /-- The projection formula `Rp_*𝒪_X ⊗^L K ≅ Rp_*(𝒪_X ⊗^L Lp^*K)`, natural in `K ∈ Dᵇ_coh(Y)`. -/
@@ -114,7 +119,7 @@ def pullbackPushforwardDbCohIso
   let unitIso (Z : Scheme.{u}) : (derivedTensorProductFunctor Z.toRingedSpace.sheaf).obj
       (singleUnit Z.toRingedSpace) ≅ 𝟭 _ :=
     DCAG.DerivedTensor.RingedSite.DerivedTensorProduct.leftUnitNatIso
-      (DCAG.RingedSpace.toRingedSite Z.toRingedSpace)
+      (AlgebraicGeometry.RingedSpace.toRingedSite Z.toRingedSpace)
       (canonicalDerivedTensorProduct Z.toRingedSpace.sheaf)
   ((boundedCoherentDerived Y).fullyFaithfulι.whiskeringRight _).preimageIso
     (Functor.isoWhiskerRight (boundedCoherentPullbackPullIso p).symm

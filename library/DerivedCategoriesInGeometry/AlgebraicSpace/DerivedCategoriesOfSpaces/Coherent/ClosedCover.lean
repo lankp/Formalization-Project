@@ -5,10 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSupportSeparation
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeCartesian
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPointsInjective
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceChartEq
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionRange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
 public import Preliminaries.DerivedCategories.Triangulated.Generators
@@ -49,8 +54,6 @@ open DCAG.BaseChange
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -102,7 +105,7 @@ theorem dbCoh_le_of_range_union_eq_univ
     hT.inter (isClosedMap_ptsMap_of_isProperHom j
       (isProper_of_isClosedImmersion B S hS V.2 X.2 j.hom hj)).isClosed_range
   obtain ⟨M₁, M₂, a, p, w, hex, hM₁, hM₂, hs₁, hs₂⟩ :=
-    exists_shortExact_coherent_supportOfSheaf_subset B S hS X B.contains_terminal hX M hM _ _
+    exists_shortExact_coherent_supportOfSheaf_subset B S hS X hX M hM _ _
       (hc k hk) (hc i hi)
       (by rw [← Set.inter_union_distrib_left, Set.union_comm, hcov, Set.inter_univ]; rfl)
   exact P.ext_of_isTriangulatedClosed₂ _ hex.singleTriangle_distinguished

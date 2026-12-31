@@ -2,26 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/BlowupPreimageSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.EtalePullbackComponents
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.PreimagePointSet
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupDominating
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RelativeDimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Chow.IntegralClosedSubspaceMaps
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
 
 /-!
-# The points of a closed subspace whose inverse image under a blowup is prescribed
+# The points of a closed subspace with given inverse image under a blowup
 
-Let `b : X' ⟶ X` be the blowup of an algebraic space `X` in a closed subspace `Z`, let
-`Z' ⊆ X'` be a closed subspace and let `W ⊆ X` be a closed subspace whose inverse image under
-`b` is `Z' + dE`, the sum of `Z'` with `d` copies of the exceptional divisor `E = b^{-1}(Z)`.
-Then every point of `W` lies in `|Z| ∪ |b|(|Z'|)`.
-
-This is the support clause of the second centre that Stacks 0860 forms on the base: in the
-source it is read off Stacks 085N, but it is in fact automatic once the inverse image is known.
-A point `x` of `W` outside `Z` lies in the open complement `X ∖ Z`, over which `b` is an
-isomorphism by Stacks 085T part (1), so `x = |b|(x')` for a point `x'` of `b^{-1}(W) = Z' + dE`;
-since `x ∉ |Z|`, the point `x'` is not on `E`, so it is on `Z'`.
+Let `b : X' ⟶ X` be the blowup of an algebraic space in a closed subspace `Z`, with exceptional
+divisor `E`, and let `W ⊆ X` be a closed subspace with inverse image `Z' + dE`.  Then every point of
+`W` lies in `|Z| ∪ |b|(|Z'|)`.  This is the statement on supports in the proof of Stacks 0860.
 
 ## Main results
 
@@ -45,19 +54,13 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X X' : AlgebraicSpaces B S hS}
 
-/-- **The points of a closed subspace with inverse image `Z' + dE` lie in `|Z| ∪ |b|(|Z'|)`.**
-Let `b : X' ⟶ X` be the blowup of `X` in `Z` and let `W ⊆ X` be a closed subspace with
-`b^{-1}(W) = Z' + dE`, where `E = b^{-1}(Z)`.  Then `|W| ⊆ |Z| ∪ |b|(|Z'|)`.
-
-Off `Z` the blowup is an isomorphism (Stacks 085T part (1),
-`AlgebraicGeometry.Space.isIso_fromPreimage_openComplement`), so a point of `W` outside `Z` is
-the image of a point of `b^{-1}(W)` outside `E`, and the points of the sum `Z' + dE` outside `E`
-are points of `Z'`. -/
+/-- Let `b : X' ⟶ X` be the blowup of `X` in `Z` with exceptional divisor `E`, and `W ⊆ X` a closed
+subspace with `b⁻¹(W) = Z' + dE`.  Then `|W| ⊆ |Z| ∪ |b|(|Z'|)`. -/
 theorem subspacePointSet_subset_union_image_of_preimage_eq
     {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b)
     (Z' : ClosedSubspaces B S hS X'.1) (W : ClosedSubspaces B S hS X.1) (d : ℕ)
     (hWpre : preimageClosedSubspace b W =
-      sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
+      sumClosedSubspacesList X' (fun _ : Unit ↦ preimageClosedSubspace b Z) Z'
         (List.replicate d ())) :
     subspacePointSet B S hS X.1 W.1 ⊆
       subspacePointSet B S hS X.1 Z.1 ∪
@@ -65,35 +68,28 @@ theorem subspacePointSet_subset_union_image_of_preimage_eq
   intro x hxW
   by_cases hxZ : x ∈ subspacePointSet B S hS X.1 Z.1
   · exact Or.inl hxZ
-  right
-  set U := openComplementOfClosedSubspace B S hS X Z with hU
-  have hxU : x ∈ subspacePointSet B S hS X.1 U.1 := by
-    rw [subspacePointSet_openComplement]
-    exact hxZ
-  obtain ⟨u, rfl⟩ := hxU
+  obtain ⟨u, hu⟩ : x ∈ subspacePointSet B S hS X.1
+      (openComplementOfClosedSubspace B S hS X Z).1 := by
+    rwa [subspacePointSet_openComplement]
   have := isIso_fromPreimage_openComplement hb
-  obtain ⟨v, hv⟩ := pointsMap_surjective_of_isIso B S hS (U.1.fromPreimage b.hom) u
-  set x' := pointsMap B S hS _ (U.1.preimage b.hom).ι v with hx'
-  have hbx' : pointsMap B S hS X'.1 b.hom x' = pointsMap B S hS U.1.toFunctor U.1.ι u := by
-    rw [hx', ← hv, ← pointsMap_comp_apply, ← pointsMap_comp_apply, Subfunctor.fromPreimage_ι]
-  have hx'D : x' ∈ subspacePointSet B S hS X'.1
-      (sumClosedSubspacesList X' (fun _ : Unit => preimageClosedSubspace b Z) Z'
-        (List.replicate d ())).1 := by
-    rw [← hWpre]
-    change x' ∈ subspacePointSet B S hS X'.1 (W.1.preimage b.hom)
-    rw [subspacePointSet_preimage, Set.mem_preimage, hbx']
-    exact hxW
-  have hx'E : x' ∉ subspacePointSet B S hS X'.1 (preimageClosedSubspace b Z).1 := by
-    change x' ∉ subspacePointSet B S hS X'.1 (Z.1.preimage b.hom)
-    rw [subspacePointSet_preimage, Set.mem_preimage, hbx']
-    exact hxZ
+  obtain ⟨v, hv⟩ := pointsMap_surjective_of_isIso B S hS
+    ((openComplementOfClosedSubspace B S hS X Z).1.fromPreimage b.hom) u
+  set x' := pointsMap B S hS _
+    ((openComplementOfClosedSubspace B S hS X Z).1.preimage b.hom).ι v with hx'
+  have hbx' : pointsMap B S hS X'.1 b.hom x' = x := by
+    rw [hx', ← hu, ← hv, ← pointsMap_comp_apply, ← pointsMap_comp_apply,
+      Subfunctor.fromPreimage_ι]
+  have mem_preimage (T : ClosedSubspaces B S hS X.1) :
+      x' ∈ subspacePointSet B S hS X'.1 (preimageClosedSubspace b T).1 ↔
+        x ∈ subspacePointSet B S hS X.1 T.1 := by
+    rw [← hbx']
+    exact Set.ext_iff.1 (subspacePointSet_preimage B S hS b.hom T.1) x'
   by_cases hx'Z' : x' ∈ subspacePointSet B S hS X'.1 Z'.1
-  · exact ⟨x', hx'Z', hbx'⟩
-  · exact absurd hx'D (Set.disjoint_singleton_left.1
-      (disjoint_subspacePointSet_sumClosedSubspacesList X'
-        (fun _ : Unit => preimageClosedSubspace b Z) Z' {x'}
-        (Set.disjoint_singleton_left.2 hx'Z') (fun _ => Set.disjoint_singleton_left.2 hx'E)
-        (List.replicate d ())))
+  · exact Or.inr ⟨x', hx'Z', hbx'⟩
+  · exact absurd (hWpre ▸ (mem_preimage W).2 hxW) (Set.disjoint_singleton_left.1
+      (disjoint_subspacePointSet_sumClosedSubspacesList X' _ Z' {x'}
+        (Set.disjoint_singleton_left.2 hx'Z')
+        (fun _ ↦ Set.disjoint_singleton_left.2 (mt (mem_preimage Z).1 hxZ)) _))
 
 end AlgebraicGeometry.Space
 

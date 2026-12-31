@@ -2,10 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/AffineSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.CategoryTheory.Adjunction.Additive
@@ -18,36 +23,16 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Topology.Sheaves.SheafCondition.Sites
 
 /-!
-# Internal Hom for an affine morphism
+# The restriction of a module to an affine open
 
-Let `f : Y ⟶ X` be an affine morphism of schemes. Restriction of scalars from modules over
-`f_* 𝒪_Y` to modules over `𝒪_X` has a right adjoint, namely the internal-Hom functor
-`ℰom_{𝒪_X}(f_* 𝒪_Y, -)`. This file computes its sections on an affine open of `X`: they are
-the module homomorphisms from the sections of `𝒪_Y` over the inverse image.
+Let `f : Y ⟶ X` be an affine morphism of schemes. Restriction of scalars from modules over `f_* 𝒪_Y`
+to modules over `𝒪_X` has a right adjoint, the functor `ℰom_{𝒪_X}(f_* 𝒪_Y, -)`. Its sections are
+computed on the affine opens of `X`.
 
 ## Main definitions
 
-* `CategoryTheory.ffAddEquiv` and `CategoryTheory.isoAddEquiv` are the additive refinements of
-  the hom-set bijections induced by a fully faithful additive functor and by isomorphisms of
-  source and target.
-* `AlgebraicGeometry.moduleSpecSectionsIso` identifies the global sections of a restriction to
-  `Spec Γ(X, V)` with the sections over the affine open `V`.
-* `AlgebraicGeometry.coextSecToHom` identifies the coextension-of-scalars sections over `U`
-  with morphisms over `U`.
-
-## Implementation notes
-
-The adjunction part of the source is the general restriction-of-scalars result
-`RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction`, whose chosen right adjoint is
-`RingedSpaceModuleAdjunction.homSheaf`; the tag is attached to it rather than restated. The
-section formula is an additive equivalence; the right-hand side is the group of `Γ(X,U)`-linear
-maps from `Γ(Y,f⁻¹U)` to `Γ(U,F)`.
-
-The computation transports the problem to `Spec Γ(X, U)` along `IsAffineOpen.isoSpec` and then
-applies the `tilde`–global-sections adjunction there. The identification of global sections of
-a restriction to `Spec Γ(X, U)` with sections on the affine open itself is
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.restrictSectionsEquiv` composed with
-`sectionsCongrSelf`.
+* `AlgebraicGeometry.moduleSpecSectionsIso`: the global sections of the restriction of a module to
+  `Spec Γ(X, V)` are its sections over the affine open `V`.
 
 ## References
 

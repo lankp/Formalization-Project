@@ -2,65 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposEquivalencePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Subterminal
 public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalence
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
 
 /-!
-# Pullback of sheaves of modules along an equivalence of ringed topoi
-
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi whose direct image
-is an equivalence of topoi and whose structure map is an isomorphism.  Composing it with its
-inverse `AlgebraicGeometry.RingedToposHom.inverse` gives a self-morphism of `(Sh(D), O_D)`
-which is the identity up to canonical isomorphism, and this file shows that pulling sheaves of
-modules back along that round trip is the identity functor.
-
-The argument never touches the pullback itself, which is a sheafified tensor product and whose
-sections are inaccessible.  Instead it identifies the *direct* image, whose underlying sheaf of
-sets is a direct image and whose scalar action is a restriction of scalars, with the identity
-functor, and then transports that across the adjunction `f^* ⊣ f_*` of Stacks 03D7: a left
-adjoint of the identity functor is the identity functor.
-
-The only input about the round trip is
-`AlgebraicGeometry.RingedToposHom.forgetRing_map_comp_inverse_fSharp`, which says that its
-structure map is the unit of `f⁻¹ ⊣ f_*`.
-
-## Main definitions
-
-* `DCAG.Sheaves.RingedToposModules.isoOfSheafIso`: an isomorphism of the underlying sheaves
-  of sets which commutes with the additions and the scalar multiplications is an isomorphism of
-  sheaves of modules.
-* `AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoId`: the direct image of sheaves of
-  modules along a self-morphism of a ringed topos whose direct image of sheaves of sets is the
-  identity functor, and whose structure map is the corresponding isomorphism, is the identity
-  functor.
-
-## Main results
-
-* `DCAG.CategoryTheory.binaryOp_comp_hom_app`: if a functor `L` is isomorphic to the identity
-  and a binary operation `m` is carried by `L` to an operation `m'`, then the isomorphism
-  intertwines `m` and `m'`.  This is the general fact behind the two compatibility checks.
-
-## Implementation notes
-
-`DCAG.CategoryTheory.binaryOp_comp_hom_app` is stated for the isomorphism `𝟭 ≅ L` rather than
-`L ≅ 𝟭` because in that direction the product comparison of `L` need not be inverted: the
-required identity `e.hom.app (A ⨯ B) ≫ prodComparison L A B = prod.map (e.hom.app A)
-(e.hom.app B)` is an instance of `prod.hom_ext` and naturality, whereas the other direction has
-to exhibit the product comparison as an isomorphism first.  Since the direct image of the round
-trip receives, rather than emits, the unit of the adjunction, this is the direction that is
-needed anyway.
-
-## References
-
-* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
-* [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
+# Direct images of modules along an endomorphism isomorphic to the identity
 -/
 
 @[expose] public noncomputable section
@@ -75,8 +33,7 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [HasBinaryProducts C] {L : C ⥤ C} (e : 𝟭 C ≅ L)
 
-/-- For a functor isomorphic to the identity, the isomorphism followed by the binary-product
-comparison is the product of the isomorphism with itself. -/
+/-- An isomorphism `𝟭 ≅ L` respects products. -/
 lemma hom_app_comp_prodComparison (A B : C) :
     e.hom.app (A ⨯ B) ≫ prodComparison L A B = prod.map (e.hom.app A) (e.hom.app B) := by
   refine prod.hom_ext ?_ ?_
@@ -85,22 +42,14 @@ lemma hom_app_comp_prodComparison (A B : C) :
   · rw [Category.assoc, prodComparison_snd, prod.map_snd]
     exact (e.hom.naturality (prod.snd : A ⨯ B ⟶ B)).symm
 
-/-- **Transport of a binary operation along an isomorphism to the identity functor.**  Let `L`
-be isomorphic to the identity functor and let `m : A ⨯ B ⟶ D` be a binary operation whose
-image under `L` is the operation `m'` read through the binary-product comparison.  Then the
-isomorphism intertwines `m` and `m'`.
-
-This is the shape in which the operation equations of
-`DCAG.Sheaves.ToposPullback.PullbackModuleData` are stated, so it turns each of them into the
-statement that the isomorphism is additive, respectively linear. -/
+/-- An isomorphism `𝟭 ≅ L` respects binary operations. -/
 lemma binaryOp_comp_hom_app {A B D : C} (m : A ⨯ B ⟶ D) (m' : L.obj A ⨯ L.obj B ⟶ L.obj D)
     (hm : L.map m = prodComparison L A B ≫ m') :
     m ≫ e.hom.app D = prod.map (e.hom.app A) (e.hom.app B) ≫ m' := by
   rw [← hom_app_comp_prodComparison e A B, Category.assoc, ← hm]
   exact e.hom.naturality m
 
-/-- A product of a morphism with an identity, followed by a product of an identity with a
-morphism, is the product of the two morphisms. -/
+/-- The product of two morphisms is that of one factor followed by the other. -/
 lemma prodMap_id_comp_prodMap_id {A A' B B' : C} (c : A ⟶ A') (t : B ⟶ B') :
     prod.map (𝟙 A) t ≫ prod.map c (𝟙 B') = prod.map c t := by
   rw [prod.map_map, Category.id_comp, Category.comp_id]
@@ -119,15 +68,13 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (s : Sheaf.moduleSheaf R M ≅ Sheaf.moduleSheaf R N)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- If an isomorphism of the underlying sheaves of sets of two sheaves of modules is additive,
-so is its inverse. -/
+/-- The inverse of an additive isomorphism of sheaves of sets is additive. -/
 lemma moduleAddHom_inv_comm
     (hadd : Sheaf.moduleAddHom R M ≫ s.hom = prod.map s.hom s.hom ≫ Sheaf.moduleAddHom R N) :
     Sheaf.moduleAddHom R N ≫ s.inv = prod.map s.inv s.inv ≫ Sheaf.moduleAddHom R M := by
   exact (CommSq.vert_inv (g := prod.mapIso s s) (h := s) ⟨hadd⟩).w
 
-/-- If an isomorphism of the underlying sheaves of sets of two sheaves of modules is compatible
-with the scalar multiplications, so is its inverse. -/
+/-- The inverse of a linear isomorphism of sheaves of sets is linear. -/
 lemma moduleSMulHom_inv_comm
     (hsmul : Sheaf.moduleSMulHom R M ≫ s.hom =
       prod.map (𝟙 (Sheaf.ringSheaf R)) s.hom ≫ Sheaf.moduleSMulHom R N) :
@@ -136,10 +83,7 @@ lemma moduleSMulHom_inv_comm
   exact (CommSq.vert_inv (g := prod.mapIso (Iso.refl (Sheaf.ringSheaf R)) s) (h := s)
     ⟨hsmul⟩).w
 
-/-- **An isomorphism of sheaves of modules from an isomorphism of the underlying sheaves of
-sets.**  The two conditions are that it commutes with the addition maps and with the
-scalar-multiplication maps; `DCAG.Sheaves.RingedToposModules.moduleAddHom_comp_iff` and
-`.moduleSMulHom_comp_iff` read them on sections. -/
+/-- An additive and linear isomorphism of sheaves of sets, as one of sheaves of modules. -/
 def isoOfSheafIso
     (hadd : Sheaf.moduleAddHom R M ≫ s.hom = prod.map s.hom s.hom ≫ Sheaf.moduleAddHom R N)
     (hsmul : Sheaf.moduleSMulHom R M ≫ s.hom =
@@ -155,8 +99,7 @@ def isoOfSheafIso
     (((Sheaf.moduleSheafFunctor R).map_comp _ _).trans
       (s.inv_hom_id.trans ((Sheaf.moduleSheafFunctor R).map_id N).symm))
 
-/-- The underlying morphism of sheaves of sets of
-`DCAG.Sheaves.RingedToposModules.isoOfSheafIso` is the morphism it was built from. -/
+/-- The isomorphism of sheaves of sets of `isoOfSheafIso s` is `s`. -/
 @[simp]
 lemma moduleSheafFunctor_map_isoOfSheafIso_hom (hadd) (hsmul) :
     (Sheaf.moduleSheafFunctor R).map (isoOfSheafIso s hadd hsmul).hom = s.hom := rfl
@@ -174,13 +117,7 @@ variable {Y : RingedTopos.{v, u, w}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
-/-- The underlying sheaf of sets of the direct image of a sheaf of modules along a
-self-morphism of a ringed topos, identified with the direct image of the underlying sheaf of
-sets through a given isomorphism of the direct image with the identity functor.
-
-A `def` with an ascribed type: the two spellings of the codomain are definitionally equal, but
-not syntactically, and a rewrite in a goal mentioning both fails its motive check.  Ascribing
-the type makes the elaborator discharge the identification once, at default transparency. -/
+/-- The sheaves of sets of `M` and `k_* M` are isomorphic if `𝟭 ≅ k_*`. -/
 def pushforwardModulesSheafIso (k : RingedToposHom Y Y)
     (e : 𝟭 Y.Topos ≅ k.toToposHom.pushforward)
     (M : SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)) :
@@ -194,9 +131,7 @@ section
 variable (k : RingedToposHom Y Y) (e : 𝟭 Y.Topos ≅ k.toToposHom.pushforward)
   (M : SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O))
 
-/-- The identification of the underlying sheaves of sets is additive: it is the transport
-along the isomorphism to the identity functor of the addition of `M`, which is
-`DCAG.Sheaves.ToposPullback.moduleAdd_map_aux'`. -/
+/-- `pushforwardModulesSheafIso` is additive. -/
 lemma moduleAddHom_comp_pushforwardModulesSheafIso_hom :
     Sheaf.moduleAddHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M ≫
         (pushforwardModulesSheafIso k e M).hom =
@@ -208,19 +143,9 @@ lemma moduleAddHom_comp_pushforwardModulesSheafIso_hom :
     (moduleAdd_map_aux' Y.J k.toToposHom.pushforward
       ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M)
 
-/-- The identification of the underlying sheaves of sets is compatible with the scalar
-multiplications.  The transport along the isomorphism to the identity functor carries the
-scalar along the same isomorphism, and the hypothesis `he` says that this is the structure map
-of the self-morphism, along which the direct image restricts its scalars. -/
-lemma moduleSMulHom_comp_pushforwardModulesSheafIso_hom
-    (he : Y.forgetRing.map k.fSharp = e.hom.app (Y.forgetRing.obj Y.O)) :
+/-- The scalar action of `M`, followed by `pushforwardModulesSheafIso`. -/
+private lemma moduleSMulHom_comp_eq_prodMap_comp :
     Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M ≫
-        (pushforwardModulesSheafIso k e M).hom =
-      prod.map (𝟙 (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)))
-          (pushforwardModulesSheafIso k e M).hom ≫
-        Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)
-          ((pushforwardModules k).obj M) := by
-  have h₁ : Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M ≫
         (pushforwardModulesSheafIso k e M).hom =
       prod.map
           (e.hom.app (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)))
@@ -230,12 +155,22 @@ lemma moduleSMulHom_comp_pushforwardModulesSheafIso_hom
             ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O))
           (pullbackModuleObj Y.J k.toToposHom.pushforward
             ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M) :=
-    DCAG.CategoryTheory.binaryOp_comp_hom_app e _ _
-      (moduleSMul_map_aux' Y.J k.toToposHom.pushforward
-        ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M)
+  DCAG.CategoryTheory.binaryOp_comp_hom_app e _ _
+    (moduleSMul_map_aux' Y.J k.toToposHom.pushforward
+      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M)
+
+/-- `pushforwardModulesSheafIso` is linear. -/
+lemma moduleSMulHom_comp_pushforwardModulesSheafIso_hom
+    (he : Y.forgetRing.map k.fSharp = e.hom.app (Y.forgetRing.obj Y.O)) :
+    Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M ≫
+        (pushforwardModulesSheafIso k e M).hom =
+      prod.map (𝟙 (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)))
+          (pushforwardModulesSheafIso k e M).hom ≫
+        Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)
+          ((pushforwardModules k).obj M) := by
   have h₂ : Sheaf.moduleSMulHom ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)
         ((pushforwardModules k).obj M) =
-      prod.map ((sheafCompose Y.J (forget RingCat.{w})).map k.fSharpRing)
+      prod.map ((sheafCompose Y.J (forget RingCat.{w})).map k.structureRingMap)
             (𝟙 (Sheaf.moduleSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)
               ((pushforwardModules k).obj M))) ≫
           Sheaf.moduleSMulHom
@@ -244,9 +179,9 @@ lemma moduleSMulHom_comp_pushforwardModulesSheafIso_hom
             (pullbackModuleObj Y.J k.toToposHom.pushforward
               ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M) :=
     DCAG.Sheaves.RingedToposModules.moduleSMulHom_restrictScalars _ _
-  have h₃ : (sheafCompose Y.J (forget RingCat.{w})).map k.fSharpRing =
+  have h₃ : (sheafCompose Y.J (forget RingCat.{w})).map k.structureRingMap =
       e.hom.app (Sheaf.ringSheaf ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)) := he
-  refine h₁.trans ?_
+  refine (moduleSMulHom_comp_eq_prodMap_comp k e M).trans ?_
   refine Eq.symm ((congrArg (fun m ↦ prod.map (𝟙 (Sheaf.ringSheaf
     ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)))
       (pushforwardModulesSheafIso k e M).hom ≫ m) h₂).trans ?_)
@@ -264,7 +199,7 @@ lemma moduleSMulHom_comp_pushforwardModulesSheafIso_hom
       (pullbackModuleObj Y.J k.toToposHom.pushforward
         ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O) M)) h₃
 
-/-- **The direct image of a sheaf of modules along a round trip is the module itself.** -/
+/-- The isomorphism `M ≅ k_* M` of sheaves of modules. -/
 def pushforwardModulesIsoIdApp
     (he : Y.forgetRing.map k.fSharp = e.hom.app (Y.forgetRing.obj Y.O)) :
     M ≅ (pushforwardModules k).obj M :=
@@ -274,9 +209,8 @@ def pushforwardModulesIsoIdApp
 
 end
 
-/-- **The direct image of sheaves of modules along a round trip is the identity functor.**  Its
-components are `AlgebraicGeometry.RingedToposHom.pushforwardModulesIsoIdApp`, and naturality is
-the naturality of the given isomorphism of the underlying sheaves of sets. -/
+/-- The direct image `k_*` of sheaves of modules is isomorphic to the identity if that of sheaves of
+sets is, compatibly with the ring sheaves. -/
 def pushforwardModulesIsoId (k : RingedToposHom Y Y)
     (e : 𝟭 Y.Topos ≅ k.toToposHom.pushforward)
     (he : Y.forgetRing.map k.fSharp = e.hom.app (Y.forgetRing.obj Y.O)) :
@@ -293,5 +227,3 @@ def pushforwardModulesIsoId (k : RingedToposHom Y Y)
 end SelfMorphism
 
 end AlgebraicGeometry.RingedToposHom
-
-end

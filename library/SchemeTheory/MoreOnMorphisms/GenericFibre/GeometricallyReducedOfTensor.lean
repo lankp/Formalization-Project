@@ -2,29 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/GeometricallyReducedOfTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
-
 public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.TFAE
+import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
 
 /-!
 # Geometric reducedness from a single domain base change
 
-If `K̄` is an algebraic closure of a field `K` and `L ⊗[K] K̄` is a domain, then the `K`-algebra
-`L` is geometrically reduced.
+If `K̄` is an algebraic closure of a field `K` and `L ⊗[K] K̄` is a domain, then the `K`-algebra `L`
+is geometrically reduced.
 
 ## Main results
 
-* `Algebra.isGeometricallyReduced_of_isDomain_tensor_isAlgClosure`: if `K̄` is an algebraic
-  closure of `K` and `L ⊗[K] K̄` is a domain, then `L` is geometrically reduced over `K`.
+* `Algebra.isGeometricallyReduced_of_isDomain_tensor_isAlgClosure`: if `K̄` is an algebraic closure
+  of `K` and `L ⊗[K] K̄` is a domain, then `L` is geometrically reduced over `K`.
 
 ## References
 
-* [Stacks Project, Tag 0559](https://stacks.math.columbia.edu/tag/0559)
-* [Stacks Project, Tag 030V](https://stacks.math.columbia.edu/tag/030V)
+* [Stacks Project, Lemma 37.27.5 (Tag 0559)](https://stacks.math.columbia.edu/tag/0559)
+* [Stacks Project, Lemma 10.44.4 (Tag 030V)](https://stacks.math.columbia.edu/tag/030V)
 -/
 
 @[expose] public section
@@ -48,5 +47,3 @@ theorem isGeometricallyReduced_of_isDomain_tensor_isAlgClosure (K : Type u) [Fie
         (Algebra.TensorProduct.comm K Kbar L).injective)
 
 end Algebra
-
-end

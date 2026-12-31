@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationQcqsAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.KoszulDetection
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.OneStep
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.UnitLocus
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import Preliminaries.CohomologyOnSites.TopCohomologyFinitenessGeneral
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeChartSections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleFiniteTypeQuotient
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedFunctorAmplitudeUnbounded
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsPseudoCoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.ApproximationQcqsRestrict
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.KoszulDetection
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.PseudoCoherentCohomologyUnconditional
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
-public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.Summands
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
-public import Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral
-public import Preliminaries.CohomologyOnSites.Perfect.PseudoCoherenceGeneral
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectiveQuasicoherentPushforward
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.UnitLocus
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.OneStep
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherenceAlongAnExactFunctor
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.TriangulatedSubcategory
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
 
 /-!
 # Approximation by perfect complexes on an algebraic space with a final affine chart
@@ -40,8 +31,7 @@ Let `X` be an algebraic space whose small étale site has a final object with af
 scheme, for instance an affine algebraic space, and let `a₁, …, a_r` be global functions on `X`
 whose unit loci cover exactly the complement of a subset `Z ⊆ |X|`. Approximation holds for every
 triple `(Z, E, m)` with `E` in `D_QCoh(𝒪_X)` `m`-pseudo-coherent and `Hⁱ(E)` supported on `Z` for
-`i ≥ m - r + 1`. This is the content of Stacks 08HM, proved on the étale site itself: the
-approximating objects are built from Koszul objects on powers of the `aᵢ`.
+`i ≥ m - r + 1` (Stacks 08HM).
 -/
 
 @[expose] public noncomputable section

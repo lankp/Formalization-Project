@@ -2,90 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/RelativeAssassin.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Flat.Stability
 public import Mathlib.RingTheory.Flat.TorsionFree
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.ENatToNat
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.FlatBaseChange
-public import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Comparison of the candidate relative assassins of a module over a ring map
+# Six variants of the relative assassin
 
-Let `R → S` be a ring map and let `N` be an `S`-module. Writing `𝔭 = R ∩ 𝔮` for the
-contraction of a prime `𝔮` of `S`, there are six sets of primes of `S` attached to this data:
+Let `R → S` be a ring map and `N` an `S`-module. With `𝔭 = R ∩ 𝔮`, consider the primes `𝔮` of `S`
+with
 
-* `A`: the primes `𝔮` with `𝔮 ∈ Ass_S(N ⊗_R κ(𝔭))`;
-* `A'`: the primes `𝔮` in the image of `Ass_{S ⊗_R κ(𝔭)}(N ⊗_R κ(𝔭))` under the canonical map
-  `Spec(S ⊗_R κ(𝔭)) → Spec(S)`;
-* `A_fin`: the primes `𝔮` with `𝔮 ∈ Ass_S(N / 𝔭N)`;
-* `A'_fin`: the primes `𝔮` with `𝔮 ∈ Ass_S(N / 𝔭'N)` for *some* prime `𝔭'` of `R`;
-* `B`: the primes `𝔮` with `𝔮 ∈ Ass_S(N ⊗_R M)` for some `R`-module `M`;
-* `B_fin`: the same with `M` a finite `R`-module.
-
-They are always related by `A = A'`, by `A_fin ⊆ A`, `B_fin ⊆ B`, `A_fin ⊆ A'_fin ⊆ B_fin` and
-`A ⊆ B`; if `S` is Noetherian then `A = A_fin` and `B = B_fin`; if `N` is flat over `R` then
-`A = A_fin = A'_fin` and `B = B_fin`; and if moreover `R` is Noetherian all six coincide.
+* `A`: `𝔮 ∈ Ass_S(N ⊗ κ(𝔭))`;
+* `A'`: `𝔮` in the image of `Ass_{S ⊗ κ(𝔭)}(N ⊗ κ(𝔭))`;
+* `A_fin`: `𝔮 ∈ Ass_S(N / 𝔭N)`;
+* `A'_fin`: `𝔮 ∈ Ass_S(N / 𝔭'N)` for some prime `𝔭'` of `R`;
+* `B`, `B_fin`: `𝔮 ∈ Ass_S(N ⊗ M)` for some `R`-module `M`, or some finite one.
 
 ## Main results
 
-* `Module.relativeAssassin_comparison`: the same comparisons with `Ass` read as Mathlib's
-  `associatedPrimes`.
+* `Module.relativeAssassin_comparison`: `A = A'`, `A_fin ⊆ A`, `B_fin ⊆ B`, `A_fin ⊆ A'_fin ⊆ B_fin`
+  and `A ⊆ B`. If `S` is Noetherian, then `A = A_fin` and `B = B_fin`. If `N` is flat over `R`, then
+  `A = A_fin = A'_fin` and `B = B_fin`; if moreover `R` is Noetherian, all six agree.
 
 ## Implementation notes
 
-In `Module.relativeAssassin_comparison_annihilator`, `𝔮 ∈ Ass_S(P)` means that the prime `𝔮`
-is the annihilator of some element of `P`, spelled `∃ m : P, (⊥ : Submodule S P).colon {m} = 𝔮`.
-In `Module.relativeAssassin_comparison`, `Ass` is Mathlib's `associatedPrimes`: the primes equal
-to the *radical* of the annihilator of an element. The two agree over a Noetherian ring
-(`Submodule.isAssociatedPrime_iff`), but not in general.
-
-`N / 𝔭N` is spelled `N ⧸ (Ideal.map (algebraMap R S) 𝔭 • ⊤)`, which is canonically isomorphic
-to `N ⊗[R] (R ⧸ 𝔭)`. The fibre module of `A'` is spelled as the base change
-`(S ⊗[R] κ(𝔭)) ⊗[S] N`, there being no `Module (S ⊗[R] κ(𝔭)) (N ⊗[R] κ(𝔭))` instance in
-Mathlib; the two are the same `S`-module by
-`TensorProduct.AlgebraTensorModule.cancelBaseChange R S S N κ(𝔭)` (after `TensorProduct.comm`).
-
-`B` and `B_fin` quantify over `R`-modules in `Type (max u v)`, where `R : Type u` and
-`S : Type v`. This universe contains a copy of every residue field `κ(𝔭)` of `R`, and a witness
-for every element of `B` computed in any universe.
+`Ass` is Mathlib's `associatedPrimes`, defined by the radical of the annihilator. `N / 𝔭N` is
+written `N ⧸ 𝔭S • ⊤`, and the fibre module in `A'` is `(S ⊗[R] κ(𝔭)) ⊗[S] N`. In `B` and `B_fin` the
+modules range over `Type (max u v)`.
 
 ## References
 
@@ -149,7 +98,7 @@ private theorem isPrime_of_comap_isPrime {S T : Type*} [CommRing S] [CommRing T]
     (h : ∀ x : T, ∃ u : T, IsUnit u ∧ ∃ s : S, u * x = algebraMap S T s)
     {J : Ideal T} (hJ : (J.comap (algebraMap S T)).IsPrime) : J.IsPrime := by
   rw [Ideal.isPrime_iff]
-  refine ⟨fun htop => hJ.ne_top (by simp [htop]), fun {a b} hab => ?_⟩
+  refine ⟨fun htop ↦ hJ.ne_top (by simp [htop]), fun {a b} hab ↦ ?_⟩
   obtain ⟨u, hu, sa, ha⟩ := h a
   obtain ⟨v, hv, sb, hb⟩ := h b
   have key : sa * sb ∈ J.comap (algebraMap S T) := by
@@ -194,13 +143,6 @@ private theorem colon_le_colon_map (f : P →ₗ[S] Q) (z : P) :
   rw [mem_colon_singleton, mem_bot] at hs ⊢
   rw [← map_smul, hs, map_zero]
 
-/-- An injective `S`-linear map preserves the annihilator of an element. -/
-private theorem colon_map_eq (f : P →ₗ[S] Q) (hf : Function.Injective f) (z : P) :
-    (⊥ : Submodule S Q).colon {f z} = (⊥ : Submodule S P).colon {z} := by
-  refine le_antisymm (fun s hs => ?_) (colon_le_colon_map f z)
-  rw [mem_colon_singleton, mem_bot] at hs ⊢
-  exact hf (by rw [map_smul, hs, map_zero])
-
 /-- An element killing `z` lies in any ideal equal to the radical of the annihilator of `z`. -/
 private theorem mem_of_smul_eq_zero {q : Ideal S} {z : P}
     (hz : q = ((⊥ : Submodule S P).colon {z}).radical) {a : S} (h : a • z = 0) : a ∈ q := by
@@ -216,15 +158,13 @@ private theorem exists_finset_span_pow_smul_eq_zero [IsNoetherianRing S] {q : Id
   obtain ⟨m, hm⟩ := Ideal.exists_radical_pow_le_of_fg ((⊥ : Submodule S P).colon {z})
     (by rw [← hz]; exact IsNoetherian.noetherian q)
   obtain ⟨G, hG⟩ := IsNoetherian.noetherian (q ^ (m + 1))
-  refine ⟨m, G, hG, fun g hg => ?_⟩
+  refine ⟨m, G, hG, fun g hg ↦ ?_⟩
   have hg' := hm (by rw [← hz]; exact Ideal.pow_le_pow_right (Nat.le_succ m) hg)
   rwa [mem_colon_singleton, mem_bot] at hg'
 
 end Radical
 
-/-! ### Localization of modules and associated primes
-
-Parts of Stacks 05BZ and 05C0, for an `S`-linear localization map along a submonoid of `R`. -/
+/-! ### Localization of modules and associated primes -/
 
 section CompEquiv
 
@@ -259,9 +199,9 @@ private theorem exists_forall_smul_eq_zero {P : Type*} [AddCommGroup P] [Module 
   induction s using Finset.induction with
   | empty => exact ⟨1, one_mem _, by simp⟩
   | insert a s ha ih =>
-      obtain ⟨r, hr, hrs⟩ := ih fun x hx => h x (Finset.mem_insert_of_mem hx)
+      obtain ⟨r, hr, hrs⟩ := ih fun x hx ↦ h x (Finset.mem_insert_of_mem hx)
       obtain ⟨r', hr', hr'a⟩ := h a (Finset.mem_insert_self a s)
-      refine ⟨r' * r, mul_mem hr' hr, fun x hx => ?_⟩
+      refine ⟨r' * r, mul_mem hr' hr, fun x hx ↦ ?_⟩
       rcases Finset.mem_insert.mp hx with rfl | hx
       · rw [mul_comm, mul_smul, hr'a, smul_zero]
       · rw [mul_smul, hrs x hx, smul_zero]
@@ -295,19 +235,19 @@ private theorem exists_smul_eq_of_mem_associatedPrimes (T : Submonoid R) (f : M 
       ∀ t : S, f (t • z) = (t * algebraMap R S r) • w := by
   obtain ⟨hq, w, hw⟩ := h
   obtain ⟨⟨z, ⟨r, hr⟩⟩, hzr⟩ := IsLocalizedModule.surj T (f.restrictScalars R) w
-  refine ⟨hq, w, z, r, hr, hw, fun t => ?_⟩
+  refine ⟨hq, w, z, r, hr, hw, fun t ↦ ?_⟩
   have hfz : f z = algebraMap R S r • w := by
     simpa [Submonoid.smul_def, algebraMap_smul] using hzr.symm
   rw [map_smul, hfz, smul_smul]
 
-/-- **Stacks 05BZ (2)**: a prime avoiding the denominators and associated to a module is
-associated to its localization. -/
+/-- A prime avoiding the denominators and associated to a module is associated to its
+localization. -/
 private theorem mem_associatedPrimes_of_isLocalizedModule (T : Submonoid R) (f : M →ₗ[S] M')
     [IsLocalizedModule T (f.restrictScalars R)] {q : Ideal S}
     (hT : ∀ r ∈ T, algebraMap R S r ∉ q) (h : q ∈ associatedPrimes S M) :
     q ∈ associatedPrimes S M' := by
   obtain ⟨hq, z, hz⟩ := h
-  refine ⟨hq, f z, radical_eq_of_le_of_le hq hz (colon_le_colon_map f z) fun s hs => ?_⟩
+  refine ⟨hq, f z, radical_eq_of_le_of_le hq hz (colon_le_colon_map f z) fun s hs ↦ ?_⟩
   rw [mem_colon_singleton, mem_bot] at hs
   obtain ⟨r, hr, hrz⟩ := exists_smul_eq_zero_of_map_eq_zero T f (x := s • z)
     (by rwa [map_smul])
@@ -315,16 +255,16 @@ private theorem mem_associatedPrimes_of_isLocalizedModule (T : Submonoid R) (f :
     mem_of_smul_eq_zero hz (by rwa [mul_smul, algebraMap_smul])
   exact (hq.mem_or_mem key).resolve_left (hT r hr)
 
-/-- **Stacks 05C0**: if the denominators act injectively, a prime associated to the localization
-is associated to the module. -/
+/-- If the denominators act injectively, a prime associated to the localization is associated to the
+module. -/
 private theorem mem_associatedPrimes_of_isLocalizedModule_of_isSMulRegular (T : Submonoid R)
     (f : M →ₗ[S] M') [IsLocalizedModule T (f.restrictScalars R)]
     (hreg : ∀ r ∈ T, IsSMulRegular M r) {q : Ideal S} (h : q ∈ associatedPrimes S M') :
     q ∈ associatedPrimes S M := by
   have hT : ∀ r ∈ T, algebraMap R S r ∉ q :=
-    fun r hr => algebraMap_notMem_of_mem_associatedPrimes T f h hr
+    fun r hr ↦ algebraMap_notMem_of_mem_associatedPrimes T f h hr
   obtain ⟨hq, w, z, r, hr, hw, hfz⟩ := exists_smul_eq_of_mem_associatedPrimes T f h
-  refine ⟨hq, z, radical_eq_of_le_of_le hq hw (fun s hs => ?_) fun s hs => ?_⟩
+  refine ⟨hq, z, radical_eq_of_le_of_le hq hw (fun s hs ↦ ?_) fun s hs ↦ ?_⟩
   · rw [mem_colon_singleton, mem_bot] at hs ⊢
     obtain ⟨r'', hr'', h'⟩ := exists_smul_eq_zero_of_map_eq_zero T f (x := s • z)
       (by rw [hfz, mul_comm, mul_smul, hs, smul_zero])
@@ -333,23 +273,22 @@ private theorem mem_associatedPrimes_of_isLocalizedModule_of_isSMulRegular (T : 
     have h0 : (s * algebraMap R S r) • w = 0 := by rw [← hfz, hs, map_zero]
     exact (hq.mem_or_mem (mem_of_smul_eq_zero hw h0)).resolve_right (hT r hr)
 
-/-- **Stacks 05BZ (3)**: over a Noetherian ring, a prime associated to a localization is
-associated to the module. -/
+/-- Over a Noetherian ring, a prime associated to a localization is associated to the module. -/
 private theorem mem_associatedPrimes_of_isLocalizedModule_of_isNoetherianRing [IsNoetherianRing S]
     (T : Submonoid R) (f : M →ₗ[S] M') [IsLocalizedModule T (f.restrictScalars R)] {q : Ideal S}
     (h : q ∈ associatedPrimes S M') : q ∈ associatedPrimes S M := by
   classical
   have hT : ∀ r ∈ T, algebraMap R S r ∉ q :=
-    fun r hr => algebraMap_notMem_of_mem_associatedPrimes T f h hr
+    fun r hr ↦ algebraMap_notMem_of_mem_associatedPrimes T f h hr
   obtain ⟨hq, w, z, r, hr, hw, hfz⟩ := exists_smul_eq_of_mem_associatedPrimes T f h
   obtain ⟨m, G, hG, hpow⟩ := exists_finset_span_pow_smul_eq_zero hw
-  have hker : ∀ x ∈ G.image (fun g : S => g • z), ∃ r' ∈ T, r' • x = 0 := by
+  have hker : ∀ x ∈ G.image (fun g : S ↦ g • z), ∃ r' ∈ T, r' • x = 0 := by
     intro x hx
     obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hx
     have hgq : g ∈ q ^ (m + 1) := by rw [← hG]; exact Submodule.subset_span hg
     exact exists_smul_eq_zero_of_map_eq_zero T f
       (by rw [hfz, mul_comm, mul_smul, hpow g hgq, smul_zero])
-  obtain ⟨r', hr', hr'G⟩ := exists_forall_smul_eq_zero T (G.image (fun g : S => g • z)) hker
+  obtain ⟨r', hr', hr'G⟩ := exists_forall_smul_eq_zero T (G.image (fun g : S ↦ g • z)) hker
   refine ⟨hq, algebraMap R S r' • z, radical_eq_of_pow_le_of_le hq (Nat.succ_ne_zero m) ?_ ?_⟩
   · rw [← hG, Submodule.span_le]
     intro g hg
@@ -406,7 +345,7 @@ private theorem associatedPrimes_fibre (p : Ideal R) [p.IsPrime] :
         associatedPrimes (S ⊗[R] p.ResidueField) ((S ⊗[R] p.ResidueField) ⊗[S] N) := by
   rw [← LinearEquiv.AssociatedPrimes.eq (fibreEquiv (N := N) p)]
   exact associatedPrimes_eq_image_comap _
-    fun J hJ => isPrime_of_comap_isPrime (exists_isUnit_mul_eq_algebraMap p) hJ
+    fun J hJ ↦ isPrime_of_comap_isPrime (exists_isUnit_mul_eq_algebraMap p) hJ
 
 /-- Associated primes are insensitive to a universe lift of the second tensor factor. -/
 private theorem associatedPrimes_uLift (K : Type u) [AddCommGroup K] [Module R K] :
@@ -486,7 +425,6 @@ private theorem smul_eq_zero_of_mem (p : Ideal R) {r : R} (hr : r ∈ p) (z : N 
   | add x y hx hy => rw [smul_add, hx, hy, add_zero]
 
 /-- For a flat `N` every element of `R ∖ 𝔭` acts injectively on `N ⊗_R R/𝔭`. -/
-@[ega "IV 12.1.1.1" "special case"]
 private theorem isSMulRegular_tensor_quotient_of_flat [Module.Flat R N] (p : Ideal R) [p.IsPrime]
     {r : R} (hr : r ∈ p.primeCompl) : IsSMulRegular (N ⊗[R] (R ⧸ p)) r := by
   have : Module.Flat (R ⧸ p) ((R ⧸ p) ⊗[R] N) := Module.Flat.baseChange R (R ⧸ p) N
@@ -502,11 +440,7 @@ private theorem isSMulRegular_tensor_quotient_of_flat [Module.Flat R N] (p : Ide
 
 end FibreLocalization
 
-/-! ### Realising an element of a tensor product on a finitely generated submodule
-
-Every module is the directed colimit of its finitely generated submodules and tensor products
-commute with colimits, so a relation between elements of `P ⊗ M` that holds in `P ⊗ M` already
-holds in `P ⊗ M₁` for some finitely generated `M₁ ≤ M`. -/
+/-! ### Relations in a tensor product hold in a finitely generated submodule -/
 
 section Colimit
 
@@ -537,18 +471,17 @@ private theorem exists_fg_forall_lTensor_inclusion_eq_zero {M₀ : Submodule R M
   classical
   revert hs
   induction s using Finset.induction with
-  | empty => exact fun _ => ⟨M₀, h₀, le_rfl, by simp⟩
+  | empty => exact fun _ ↦ ⟨M₀, h₀, le_rfl, by simp⟩
   | insert a s ha ih =>
       intro hs
-      obtain ⟨M₁, hfg₁, hle₁, h₁⟩ := ih fun x hx => hs x (Finset.mem_insert_of_mem hx)
+      obtain ⟨M₁, hfg₁, hle₁, h₁⟩ := ih fun x hx ↦ hs x (Finset.mem_insert_of_mem hx)
       obtain ⟨M₂, hfg₂, hle₂, h₂⟩ := exists_fg_lTensor_inclusion_eq P h₀ (x := a) (y := 0)
         (by rw [hs a (Finset.mem_insert_self a s), map_zero])
       have hcomp : ∀ (M' : Submodule R M) (h1 : M₀ ≤ M') (h2 : M' ≤ M₁ ⊔ M₂) (w : P ⊗[R] M₀),
           (M₀.inclusion (hle₁.trans le_sup_left)).lTensor P w
-            = (M'.inclusion h2).lTensor P ((M₀.inclusion h1).lTensor P w) := fun M' h1 h2 w => by
-        rw [← LinearMap.lTensor_comp_apply]
-        rfl
-      refine ⟨M₁ ⊔ M₂, hfg₁.sup hfg₂, hle₁.trans le_sup_left, fun x hx => ?_⟩
+            = (M'.inclusion h2).lTensor P ((M₀.inclusion h1).lTensor P w) := fun M' h1 h2 w ↦ by
+        exact DFunLike.congr_fun (LinearMap.lTensor_comp P (M'.inclusion h2) (M₀.inclusion h1)) w
+      refine ⟨M₁ ⊔ M₂, hfg₁.sup hfg₂, hle₁.trans le_sup_left, fun x hx ↦ ?_⟩
       rcases Finset.mem_insert.mp hx with rfl | hx
       · rw [hcomp M₂ hle₂ le_sup_right, h₂]; simp
       · rw [hcomp M₁ hle₁ le_sup_left, h₁ x hx, map_zero]
@@ -594,7 +527,7 @@ private theorem mem_fibre_of_mem_quot (q : PrimeSpectrum S)
     (PrimeSpectrum.comap (algebraMap R S) q).asIdeal
   refine mem_associatedPrimes_of_isLocalizedModule
     (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.primeCompl
-    (fibreMk N (PrimeSpectrum.comap (algebraMap R S) q).asIdeal) (fun r hr hmem => hr hmem) ?_
+    (fibreMk N (PrimeSpectrum.comap (algebraMap R S) q).asIdeal) (fun r hr hmem ↦ hr hmem) ?_
   rw [← LinearEquiv.AssociatedPrimes.eq
     (quotSMulEquivTensorQuot (N := N) (PrimeSpectrum.comap (algebraMap R S) q).asIdeal)]
   exact h
@@ -628,7 +561,7 @@ private theorem exists_finite_of_mem_tensor_of_noetherian [IsNoetherianRing S] (
   obtain ⟨M₀, hfin₀, hsub⟩ := TensorProduct.exists_finite_submodule_right_of_setFinite
     (M := N) {z} (Set.finite_singleton z)
   obtain ⟨z₀, hz₀⟩ := hsub rfl
-  have hker : ∀ x ∈ G.image (fun g : S => g • z₀), M₀.subtype.lTensor N x = 0 := by
+  have hker : ∀ x ∈ G.image (fun g : S ↦ g • z₀), M₀.subtype.lTensor N x = 0 := by
     intro x hx
     obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hx
     rw [lTensor_smul, hz₀, hpow g (by rw [← hG]; exact Submodule.subset_span hg)]
@@ -664,7 +597,7 @@ private theorem mem_quot_of_mem_fibre_of_flat [Module.Flat R N] (q : PrimeSpectr
   exact mem_associatedPrimes_of_isLocalizedModule_of_isSMulRegular
     (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.primeCompl
     (fibreMk N (PrimeSpectrum.comap (algebraMap R S) q).asIdeal)
-    (fun r hr => isSMulRegular_tensor_quotient_of_flat N _ hr) h
+    (fun r hr ↦ isSMulRegular_tensor_quotient_of_flat N _ hr) h
 
 /-- For a flat `N` the prime `𝔭'` in the description of `A'_fin` is forced: it is `R ∩ 𝔮`. -/
 private theorem comap_eq_of_mem_quot_of_flat [Module.Flat R N] (q : PrimeSpectrum S)
@@ -704,7 +637,8 @@ private theorem exists_finite_of_mem_tensor_of_flat [Module.Flat R N] (q : Ideal
   obtain ⟨z₀, hz₀⟩ := hsub rfl
   refine ⟨M₀, inferInstance, inferInstance, hfin₀, hq, z₀, ?_⟩
   rw [hz, ← hz₀]
-  exact congrArg Ideal.radical (colon_map_eq (AlgebraTensorModule.lTensor S N M₀.subtype)
+  exact congrArg Ideal.radical (FlatBaseChange.colon_singleton_apply
+    (f := AlgebraTensorModule.lTensor S N M₀.subtype)
     (Module.Flat.lTensor_preserves_injective_linearMap (M := N) M₀.subtype
       (Submodule.injective_subtype M₀)) z₀)
 
@@ -717,14 +651,14 @@ private theorem exists_prime_mem_tensor_quot_of_mem_tensor_finite [IsNoetherianR
   revert h
   refine IsNoetherianRing.induction_on_isQuotientEquivQuotientPrime (A := R) (M := M)
     ‹Module.Finite R M›
-    (motive := fun P _ _ _ => q ∈ associatedPrimes S (N ⊗[R] P) →
+    (motive := fun P _ _ _ ↦ q ∈ associatedPrimes S (N ⊗[R] P) →
       ∃ p : PrimeSpectrum R, q ∈ associatedPrimes S (N ⊗[R] (R ⧸ p.asIdeal)))
-    (fun P _ _ _ _ hq => absurd hq (by
+    (fun P _ _ _ _ hq ↦ absurd hq (by
       rw [associatedPrimes.eq_empty_of_subsingleton]; exact Set.notMem_empty _))
-    (fun P _ _ _ p e hq => ⟨p, by
+    (fun P _ _ _ p e hq ↦ ⟨p, by
       rwa [← LinearEquiv.AssociatedPrimes.eq
         (AlgebraTensorModule.congr (LinearEquiv.refl S N) e)]⟩)
-    (fun P₁ _ _ _ P₂ _ _ _ P₃ _ _ _ f g hf _ hfg ih₁ ih₃ hq => ?_)
+    (fun P₁ _ _ _ P₂ _ _ _ P₃ _ _ _ f g hf _ hfg ih₁ ih₃ hq ↦ ?_)
   rcases associatedPrimes.subset_union_of_exact
     (M := N ⊗[R] P₁) (M' := N ⊗[R] P₂) (M'' := N ⊗[R] P₃)
     (f := AlgebraTensorModule.lTensor S N f) (g := AlgebraTensorModule.lTensor S N g)
@@ -751,19 +685,62 @@ end Steps
 Here `𝔮 ∈ Ass_S(P)` means that `𝔮` is prime and equal to the annihilator of some element of
 `P`, spelled `∃ m : P, (⊥ : Submodule S P).colon {m} = 𝔮`. -/
 
-/-- The comparisons of `Module.relativeAssassin_comparison_annihilator` with `Ass` read as
-Mathlib's `associatedPrimes`, whose members are the primes equal to the *radical* of the
-annihilator of an element. With `𝔭 = R ∩ 𝔮`, the six sets are the primes `𝔮` of `S` in
-`associatedPrimes` of `N ⊗_R κ(𝔭)`, the contractions of those of `(S ⊗_R κ(𝔭)) ⊗_S N` over the
-fibre ring, those of `N / 𝔭N`, those of `N / 𝔭'N` for some prime `𝔭'` of `R`, those of `N ⊗_R M`
-for some `R`-module `M`, and those of `N ⊗_R M` for some finite `R`-module `M`. Then (1)
-`A = A'`; (2) `A_fin ⊆ A`, `B_fin ⊆ B`, `A_fin ⊆ A'_fin ⊆ B_fin` and `A ⊆ B`; (3) if `S` is
-Noetherian then `A = A_fin` and `B = B_fin`; (4) if `N` is flat over `R` then
-`A = A_fin = A'_fin` and `B = B_fin`; (5) if `R` is Noetherian and `N` is flat over `R` then all
-six sets are equal. This radical-annihilator variant agrees with
-`Module.relativeAssassin_comparison_annihilator` when `S` is Noetherian
-(`Submodule.isAssociatedPrime_iff`). -/
-public theorem _root_.Module.relativeAssassin_comparison (R : Type u) (S : Type v) [CommRing R]
+private theorem relativeAssassin_comparison_of_subset (R : Type u) (S : Type v) [CommRing R]
+    [CommRing S] [Algebra R S] (N : Type w) [AddCommGroup N] [Module S N] [Module R N]
+    [IsScalarTower R S N] {A A' Afin A'fin B Bfin : Set (PrimeSpectrum S)}
+    (hA : A = {q | q.asIdeal ∈ associatedPrimes S
+    (N ⊗[R] (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.ResidueField)})
+    (hAfin : Afin = {q | q.asIdeal ∈ associatedPrimes S
+    (N ⧸ ((PrimeSpectrum.comap (algebraMap R S) q).asIdeal.map (algebraMap R S) •
+    (⊤ : Submodule S N)))})
+    (hA'fin : A'fin = {q | ∃ p : PrimeSpectrum R,
+    q.asIdeal ∈ associatedPrimes S (N ⧸ (p.asIdeal.map (algebraMap R S) • (⊤ : Submodule S N)))})
+    (hB : B = {q | ∃ (M : Type (max u v)) (_ : AddCommGroup M) (_ : Module R M),
+    q.asIdeal ∈ associatedPrimes S (N ⊗[R] M)})
+    (hBfin : Bfin = {q | ∃ (M : Type (max u v)) (_ : AddCommGroup M) (_ : Module R M)
+    (_ : Module.Finite R M), q.asIdeal ∈ associatedPrimes S (N ⊗[R] M)}) (h1 : A = A')
+    (h2A : Afin ⊆ A) (h2AB : A ⊆ B) (hBB : Bfin ⊆ B) (hAA'fin : Afin ⊆ A'fin)
+    (hA'finB : A'fin ⊆ Bfin) :
+    A = A' ∧ (Afin ⊆ A ∧ Bfin ⊆ B ∧ Afin ⊆ A'fin ∧ A'fin ⊆ Bfin ∧ A ⊆ B) ∧
+      (IsNoetherianRing S → A = Afin ∧ B = Bfin) ∧
+      (Module.Flat R N → A = Afin ∧ Afin = A'fin ∧ B = Bfin) ∧
+      (IsNoetherianRing R → Module.Flat R N → A = A' ∧ A' = Afin ∧ Afin = A'fin ∧ A'fin = Bfin ∧
+      Bfin = B) := by
+  have hAfl : Module.Flat R N → A = Afin := by
+    intro _
+    subst hA hAfin
+    exact Set.Subset.antisymm (fun q hq ↦ mem_quot_of_mem_fibre_of_flat N q hq) h2A
+  have hfl : Module.Flat R N → Afin = A'fin := by
+    intro _
+    subst hAfin hA'fin
+    refine Set.Subset.antisymm hAA'fin ?_
+    rintro q ⟨p, hp⟩
+    rwa [← comap_eq_of_mem_quot_of_flat N q p hp] at hp
+  have hBfl : Module.Flat R N → B = Bfin := by
+    intro _
+    subst hB hBfin
+    refine Set.Subset.antisymm ?_ hBB
+    rintro q ⟨M, i1, i2, h⟩
+    exact exists_finite_of_mem_tensor_of_flat N q.asIdeal M h
+  refine ⟨h1, ⟨h2A, hBB, hAA'fin, hA'finB, h2AB⟩, ?_, fun hN ↦ ⟨hAfl hN, hfl hN, hBfl hN⟩, ?_⟩
+  · intro _
+    subst hA hAfin hB hBfin
+    refine ⟨Set.Subset.antisymm (fun q hq ↦ mem_quot_of_mem_fibre_of_noetherian N q hq) h2A,
+      Set.Subset.antisymm ?_ hBB⟩
+    rintro q ⟨M, i1, i2, h⟩
+    exact exists_finite_of_mem_tensor_of_noetherian N q.asIdeal M h
+  · intro _ hN
+    refine ⟨h1, h1.symm.trans (hAfl hN), hfl hN, Set.Subset.antisymm hA'finB ?_, (hBfl hN).symm⟩
+    subst hA'fin hBfin
+    rintro q ⟨M, i1, i2, i3, h⟩
+    exact exists_mem_quot_of_mem_tensor_finite N q.asIdeal M h
+
+/-- Let `A`, `A'`, `A_fin`, `A'_fin`, `B`, `B_fin` be the six sets of primes of `S` in the
+introduction of this file, for Mathlib's `associatedPrimes`. Then `A = A'`, `A_fin ⊆ A`,
+`B_fin ⊆ B`, `A_fin ⊆ A'_fin ⊆ B_fin` and `A ⊆ B`. If `S` is Noetherian, then `A = A_fin` and
+`B = B_fin`. If `N` is flat over `R`, then `A = A_fin = A'_fin` and `B = B_fin`; if moreover `R` is
+Noetherian, all six agree. -/
+theorem _root_.Module.relativeAssassin_comparison (R : Type u) (S : Type v) [CommRing R]
     [CommRing S]
     [Algebra R S] (N : Type w) [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
     {A A' Afin A'fin B Bfin : Set (PrimeSpectrum S)}
@@ -797,11 +774,11 @@ public theorem _root_.Module.relativeAssassin_comparison (R : Type u) (S : Type 
     simp only [Set.mem_ofPred_eq,
       associatedPrimes_fibre (N := N) (PrimeSpectrum.comap (algebraMap R S) q).asIdeal,
       Set.mem_image]
-    refine ⟨fun ⟨J, hJ, hJq⟩ => ⟨⟨J, hJ.1⟩, hJ, PrimeSpectrum.ext hJq⟩,
-      fun ⟨Q, hQ, hQq⟩ => ⟨Q.asIdeal, hQ, congrArg PrimeSpectrum.asIdeal hQq⟩⟩
+    refine ⟨fun ⟨J, hJ, hJq⟩ ↦ ⟨⟨J, hJ.1⟩, hJ, PrimeSpectrum.ext hJq⟩,
+      fun ⟨Q, hQ, hQq⟩ ↦ ⟨Q.asIdeal, hQ, congrArg PrimeSpectrum.asIdeal hQq⟩⟩
   have h2A : Afin ⊆ A := by
     subst hA hAfin
-    exact fun q h => mem_fibre_of_mem_quot N q h
+    exact fun q h ↦ mem_fibre_of_mem_quot N q h
   have h2AB : A ⊆ B := by
     subst hA hB
     intro q hq
@@ -813,44 +790,12 @@ public theorem _root_.Module.relativeAssassin_comparison (R : Type u) (S : Type 
     exact ⟨M, i1, i2, h⟩
   have hAA'fin : Afin ⊆ A'fin := by
     subst hAfin hA'fin
-    exact fun q hq => ⟨PrimeSpectrum.comap (algebraMap R S) q, hq⟩
+    exact fun q hq ↦ ⟨PrimeSpectrum.comap (algebraMap R S) q, hq⟩
   have hA'finB : A'fin ⊆ Bfin := by
     subst hA'fin hBfin
     rintro q ⟨p, hp⟩
     exact exists_finite_of_mem_quot N p.asIdeal q.asIdeal hp
-  have hAfl : Module.Flat R N → A = Afin := by
-    intro _
-    subst hA hAfin
-    exact Set.Subset.antisymm (fun q hq => mem_quot_of_mem_fibre_of_flat N q hq) h2A
-  have hfl : Module.Flat R N → Afin = A'fin := by
-    intro _
-    subst hAfin hA'fin
-    refine Set.Subset.antisymm hAA'fin ?_
-    rintro q ⟨p, hp⟩
-    rwa [← comap_eq_of_mem_quot_of_flat N q p hp] at hp
-  have hBfl : Module.Flat R N → B = Bfin := by
-    intro _
-    subst hB hBfin
-    refine Set.Subset.antisymm ?_ hBB
-    rintro q ⟨M, i1, i2, h⟩
-    exact exists_finite_of_mem_tensor_of_flat N q.asIdeal M h
-  refine ⟨h1, ⟨h2A, hBB, hAA'fin, hA'finB, h2AB⟩, ?_, fun hN => ⟨hAfl hN, hfl hN, hBfl hN⟩, ?_⟩
-  · intro _
-    subst hA hAfin hB hBfin
-    refine ⟨Set.Subset.antisymm (fun q hq => mem_quot_of_mem_fibre_of_noetherian N q hq) h2A,
-      Set.Subset.antisymm ?_ hBB⟩
-    rintro q ⟨M, i1, i2, h⟩
-    exact exists_finite_of_mem_tensor_of_noetherian N q.asIdeal M h
-  · intro _ hN
-    refine ⟨h1, h1.symm.trans (hAfl hN), hfl hN, Set.Subset.antisymm hA'finB ?_, (hBfl hN).symm⟩
-    subst hA'fin hBfin
-    rintro q ⟨M, i1, i2, i3, h⟩
-    exact exists_mem_quot_of_mem_tensor_finite N q.asIdeal M h
+  exact relativeAssassin_comparison_of_subset R S N hA hAfin hA'fin hB hBfin h1 h2A h2AB hBB
+    hAA'fin hA'finB
 
 end DCAG.AssociatedPrimes.RelativeAssassin
-
-open TensorProduct
-
-namespace Module
-
-end Module

@@ -2,98 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/GlobalSectionsTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.RingTheory.TensorProduct.Basic
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The module `M ⊗_A 𝒪` attached to a module over the global functions of a site
+# The sheaf of modules of a module over the global functions
 
-Let `(C, J)` be a site, let `O` be a sheaf of commutative rings on it and write
-`A = Γ(C, O)` for the ring of compatible families of sections of `O`.  For an `A`-module `M`
-the assignment `U ↦ O(U) ⊗_A M` is a presheaf of `O`-modules, and its sheafification is the
-`O`-module written `M ⊗_A 𝒪`.  This file constructs that presheaf, the functor it defines, the
-sheafified functor, and the canonical `A`-linear map from `M` to the global sections of
-`M ⊗_A 𝒪`.
+Let `O` be a sheaf of commutative rings on a site `(C, J)` and `A = Γ(C, O)` the ring of compatible
+families of sections. For an `A`-module `M` the sheafification of the presheaf `U ↦ O(U) ⊗_A M` is a
+sheaf of `O`-modules `M ⊗_A 𝒪`. The functor `M ↦ M ⊗_A 𝒪` is left adjoint to global sections.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteModules.ringSheafOfSite`: a sheaf of commutative rings read as a sheaf
-  of rings, and `GlobalFunctionRing` the ring `A` of its global sections.
-* `DCAG.Cohomology.SiteModules.globalSectionEvalHom`: evaluation `A →+* O(U)` of a global
-  function at an object of the site, and the `A`-algebra structure it puts on `O(U)`.
-* `DCAG.Cohomology.SiteModules.sectionTensorPresheaf`: the presheaf of `O`-modules
-  `U ↦ O(U) ⊗_A M`, with `sectionTensorPresheafFunctor` its functoriality in `M`.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafFunctor`: the functor `M ↦ M ⊗_A 𝒪` from
-  `A`-modules to `O`-modules, the sheafification of `sectionTensorPresheafFunctor`.
-* `DCAG.Cohomology.SiteModules.sectionsOfTensorPresheafHom`: the `A`-linear map
-  `M ⟶ Γ(C, F)` carried by a morphism of presheaves of modules `(U ↦ O(U) ⊗_A M) ⟶ F`,
-  namely `m ↦ 1 ⊗ m`.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafUnit`: the canonical `A`-linear map
-  `M ⟶ Γ(C, M ⊗_A 𝒪)`, the above at the unit of sheafification.
-* `DCAG.Cohomology.SiteModules.sectionTensorPresheafHomOfSections`: the morphism of presheaves
-  of `O`-modules `(U ↦ O(U) ⊗_A M) ⟶ F` carried by an `A`-linear map `θ : M ⟶ Γ(C, F)`, namely
-  `a ⊗ m ↦ a · θ(m)|_U`; it is the inverse of `sectionsOfTensorPresheafHom`.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafAdjunction`: the adjunction exhibiting
-  `M ↦ M ⊗_A 𝒪` as the left adjoint of global sections.
-
-## Main results
-
-* `DCAG.Cohomology.SiteModules.sectionTensorPresheaf_map_tmul` and
-  `sectionTensorPresheafFunctorMap_app_tmul`: the restriction maps of `U ↦ O(U) ⊗_A M`, and its
-  functoriality in `M`, computed on a tensor.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafUnit_eval`: the canonical map evaluated at an
-  object of the site is the sheafification map applied to `1 ⊗ m`.
-* `DCAG.Cohomology.SiteModules.sectionTensorPresheafHomEquiv`: morphisms of presheaves of
-  `O`-modules from `U ↦ O(U) ⊗_A M` into a sheaf of `O`-modules `F` are the `A`-linear maps
-  `M ⟶ Γ(C, F)`.
-* `DCAG.Cohomology.SiteModules.sectionTensorHomEquiv`: the same for morphisms of sheaves of
-  `O`-modules `M ⊗_A 𝒪 ⟶ F`, which is the universal property of `M ⊗_A 𝒪`.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafFunctor_isLeftAdjoint`: `M ↦ M ⊗_A 𝒪` is a
-  left adjoint, hence preserves all colimits and in particular is right exact.
-* `DCAG.Cohomology.SiteModules.sectionTensorSheafAdjunction_unit_app`: the unit of the
-  adjunction is the canonical map `sectionTensorSheafUnit`.
-
-## Implementation notes
-
-The ring `A` of global functions lies in the universe `max u r`, where `u` is the universe of
-the objects of the site and `r` that of the rings of sections of `O`.  On the small étale site
-of an algebraic space these differ — the objects lie one universe above the rings — so `A` is
-strictly larger than the rings of `O`, and the extension-of-scalars functor for presheaves of
-modules over a presheaf of rings at a *fixed* universe, which is what
-`DCAG.PresheafOfModules.ChangeOfRings.changeOfRings` provides, does not apply: there is no
-presheaf of rings with constant value `A` at the universe of `O`.  The presheaf
-`U ↦ O(U) ⊗_A M` is therefore assembled directly from `TensorProduct`, whose base ring and
-modules may lie in unrelated universes.  The module universe is `max u r w` for an `A`-module
-universe `w`: extension of scalars raises it to that of the rings, and global sections raise it
-to that of the objects of the site.
-
-`A` is spelled `DCAG.Cohomology.SiteModules.GlobalSectionRing` of the ring sheaf rather than
-as the section ring of the bare presheaf, although the two are the same by definition.  This is
-what lets instance search find `DCAG.Cohomology.SiteModules.sectionsModule`, the `A`-module
-structure on the global sections of a sheaf of modules: that instance is indexed by a sheaf of
-rings, and unification does not recover a sheaf from its underlying presheaf.  For the same
-reason no module structure is declared on the sections of a general presheaf of modules, which
-would shadow it.
-
-Restriction along `f` is `A`-linear because a compatible family of sections of `O` restricts to
-itself, which is `globalSectionEvalHom_naturality`; that is the only input beyond the ring
-structure, and it is what makes `U ↦ O(U) ⊗_A M` a presheaf of modules at all.
-
-The map `O(U) ⊗_A M → F(U)` attached to `θ : M ⟶ Γ(C, F)` is built with
-`TensorProduct.liftAddHom`, so it is only additive to begin with and its `O(U)`-linearity is a
-separate lemma.  An `A`-linear construction would need an `A`-module structure on the sections of
-`F`, which is not declared: the scalars of a sheaf of `O`-modules are the sections of `O` over an
-object, and restricting them along evaluation at that object would shadow the structure the
-sheaves-of-modules API uses.  What makes the additive map well defined is instead commutativity
-of `O(U)`.  Scalars acting on sections of `F` must be presented in the `RingCat` spelling of the
-sections of `O`, which is `ringSheafSection`; the `CommRingCat` spelling carries a `Ring`
-projection that instance search does not identify with the one the module structure uses.
+* `DCAG.Cohomology.SiteModules.sectionTensorPresheafFunctor`: the functor `M ↦ (U ↦ O(U) ⊗_A M)`.
+* `DCAG.Cohomology.SiteModules.sectionTensorSheafFunctor`: the functor `M ↦ M ⊗_A 𝒪`.
+* `DCAG.Cohomology.SiteModules.sectionTensorSheafAdjunction`: the adjunction with global sections.
 
 ## References
 
@@ -116,23 +47,20 @@ section Setup
 
 variable (O : Sheaf J CommRingCat.{r})
 
-/-- A sheaf of commutative rings on a site, read as a sheaf of rings: the rings over which its
-sheaves of modules are indexed. -/
+/-- The sheaf of rings underlying a sheaf of commutative rings. -/
 abbrev ringSheafOfSite : Sheaf J RingCat.{r} :=
   (sheafCompose J (forget₂ CommRingCat.{r} RingCat.{r})).obj O
 
-/-- The ring `A = Γ(C, O)` of compatible families of sections of a sheaf of commutative
-rings. -/
+/-- The ring `Γ(C, O)` of compatible families of sections of `O`. -/
 abbrev GlobalFunctionRing := GlobalSectionRing (ringSheafOfSite O)
 
-/-- The global functions of a sheaf of commutative rings form a commutative ring, the
-operations being pointwise. -/
+/-- The ring `Γ(C, O)` is commutative. -/
 instance globalFunctionRingCommRing : CommRing (GlobalFunctionRing O) :=
   { (inferInstance : Ring (GlobalFunctionRing O)) with
     mul_comm := fun a b => Subtype.ext (funext fun X =>
       mul_comm (G := O.obj.obj X) (a.val X) (b.val X)) }
 
-/-- Evaluation of a compatible family of sections of `O` at an object of the site. -/
+/-- The evaluation `Γ(C, O) ⟶ O(X)` at an object `X`. -/
 def globalSectionEvalHom (X : Cᵒᵖ) : GlobalFunctionRing O →+* O.obj.obj X where
   toFun a := a.val X
   map_one' := rfl
@@ -140,23 +68,21 @@ def globalSectionEvalHom (X : Cᵒᵖ) : GlobalFunctionRing O →+* O.obj.obj X 
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- Evaluation at an object makes the sections of `O` there an algebra over the global
-functions. -/
+/-- The ring `O(X)` as an algebra over `Γ(C, O)`. -/
 instance algebraGlobalSectionEval (X : Cᵒᵖ) : Algebra (GlobalFunctionRing O) (O.obj.obj X) :=
   (globalSectionEvalHom O X).toAlgebra
 
-/-- The structure map of that algebra is evaluation of a global function. -/
+/-- The structure map `Γ(C, O) ⟶ O(X)` is the evaluation at `X`. -/
 @[simp] theorem algebraMap_globalSectionEval (X : Cᵒᵖ) (a : GlobalFunctionRing O) :
     algebraMap (GlobalFunctionRing O) (O.obj.obj X) a = a.val X := rfl
 
 variable {O}
 
-/-- A global function restricts to a global function: the defining compatibility of a
-compatible family of sections of `O`. -/
+/-- The evaluations of a global function are compatible with the restriction maps. -/
 theorem globalSectionEvalHom_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : GlobalFunctionRing O) :
     (O.obj.map f).hom (globalSectionEvalHom O X a) = globalSectionEvalHom O Y a := a.2 f
 
-/-- The restriction map of `O` along `f`, as a map of modules over the global functions. -/
+/-- The restriction map of `O` along `f` as a `Γ(C, O)`-linear map. -/
 def restrictionLinearMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     (O.obj.obj X) →ₗ[GlobalFunctionRing O] (O.obj.obj Y) where
   toFun x := (O.obj.map f).hom x
@@ -172,20 +98,19 @@ section Presheaf
 
 variable {O : Sheaf J CommRingCat.{r}}
 
-/-- The restriction map of the presheaf `U ↦ O(U) ⊗_A M`, as a map of `A`-modules. -/
+/-- The restriction map of the presheaf `U ↦ O(U) ⊗_A M`, as an `A`-linear map. -/
 def tensorRestriction (M : ModuleCat.{w} (GlobalFunctionRing O)) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M →ₗ[GlobalFunctionRing O]
       TensorProduct (GlobalFunctionRing O) (O.obj.obj Y) M :=
   TensorProduct.map (restrictionLinearMap f) LinearMap.id
 
-/-- Restriction in `O(U) ⊗_A M` restricts the first factor and leaves the second. -/
+/-- The restriction map of `U ↦ O(U) ⊗_A M` sends `a ⊗ m` to `a|_Y ⊗ m`. -/
 @[simp] theorem tensorRestriction_tmul (M : ModuleCat.{w} (GlobalFunctionRing O))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : O.obj.obj X) (m : M) :
     tensorRestriction M f (a ⊗ₜ[GlobalFunctionRing O] m) =
       ((O.obj.map f).hom a) ⊗ₜ[GlobalFunctionRing O] m := rfl
 
-/-- A map out of `O(U) ⊗_A M` that is additive and satisfies a scalar identity on tensors satisfies
-it everywhere. -/
+/-- An additive map from `O(U) ⊗_A M` is semilinear if it is so on pure tensors. -/
 private theorem tensor_map_smul_of_tmul {M : ModuleCat.{w} (GlobalFunctionRing O)} {X : Cᵒᵖ}
     {N S G : Type*} [AddCommMonoid N] [DistribSMul S N]
     [FunLike G (TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M) N]
@@ -198,7 +123,7 @@ private theorem tensor_map_smul_of_tmul {M : ModuleCat.{w} (GlobalFunctionRing O
   | tmul a m => exact h a m
   | add x y hx hy => simp only [smul_add, map_add, hx, hy]
 
-/-- Restriction in `O(U) ⊗_A M` is semilinear along the restriction map of `O`. -/
+/-- The restriction map of `U ↦ O(U) ⊗_A M` is semilinear along the restriction map of `O`. -/
 theorem tensorRestriction_smul (M : ModuleCat.{w} (GlobalFunctionRing O))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (b : O.obj.obj X)
     (t : TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M) :
@@ -206,18 +131,18 @@ theorem tensorRestriction_smul (M : ModuleCat.{w} (GlobalFunctionRing O))
   refine tensor_map_smul_of_tmul (tensorRestriction M f) b ((O.obj.map f).hom b)
     (fun a m => ?_) t
   change tensorRestriction M f ((b * a) ⊗ₜ[GlobalFunctionRing O] m) = _
-  rw [tensorRestriction_tmul, map_mul]
-  rfl
+  exact (tensorRestriction_tmul ..).trans
+    (congrArg (· ⊗ₜ[GlobalFunctionRing O] m) (map_mul (O.obj.map f).hom b a))
 
-/-- Restriction along an identity is the identity. -/
+/-- The restriction map of `U ↦ O(U) ⊗_A M` along the identity is the identity. -/
 theorem tensorRestriction_id (M : ModuleCat.{w} (GlobalFunctionRing O)) (X : Cᵒᵖ) :
     tensorRestriction M (𝟙 X) = LinearMap.id := by
   apply TensorProduct.ext'
   intro a m
   change ((O.obj.map (𝟙 X)).hom a) ⊗ₜ[GlobalFunctionRing O] m = a ⊗ₜ[GlobalFunctionRing O] m
-  rw [O.obj.map_id]; rfl
+  exact congrArg (· ⊗ₜ[GlobalFunctionRing O] m) (ConcreteCategory.congr_hom (O.obj.map_id X) a)
 
-/-- Restriction along a composite is the composite of the restrictions. -/
+/-- The restriction maps of `U ↦ O(U) ⊗_A M` are compatible with composition. -/
 theorem tensorRestriction_comp (M : ModuleCat.{w} (GlobalFunctionRing O))
     {X Y Z : Cᵒᵖ} (f : X ⟶ Y) (g : Y ⟶ Z) :
     tensorRestriction M (f ≫ g) = (tensorRestriction M g).comp (tensorRestriction M f) := by
@@ -225,22 +150,19 @@ theorem tensorRestriction_comp (M : ModuleCat.{w} (GlobalFunctionRing O))
   intro a m
   change ((O.obj.map (f ≫ g)).hom a) ⊗ₜ[GlobalFunctionRing O] m =
     ((O.obj.map g).hom ((O.obj.map f).hom a)) ⊗ₜ[GlobalFunctionRing O] m
-  rw [O.obj.map_comp]; rfl
+  exact congrArg (· ⊗ₜ[GlobalFunctionRing O] m) (ConcreteCategory.congr_hom (O.obj.map_comp f g) a)
 
-/-- `O(U) ⊗_A M` is a module over the sections of `O` at `U` read in `RingCat`, which is the
-spelling the sheaves-of-modules API uses.  The ring is the same as the one coming from
-`CommRingCat`, but instance search does not unfold the forgetful functor. -/
+/-- The module `O(U) ⊗_A M` over the ring `O(U)`, seen in `RingCat`. -/
 instance moduleTensorRingSheafObj (M : ModuleCat.{w} (GlobalFunctionRing O)) (X : Cᵒᵖ) :
     Module ((ringSheafOfSite O).obj.obj X) (TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M) :=
   inferInstanceAs (Module (O.obj.obj X) (TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M))
 
-/-- The module `O(U) ⊗_A M` of sections of `M ⊗_A 𝒪` over an object, before
-sheafification. -/
+/-- The `O(U)`-module `O(U) ⊗_A M`. -/
 def sectionTensorPresheafObj (M : ModuleCat.{w} (GlobalFunctionRing O)) (X : Cᵒᵖ) :
     ModuleCat.{max r w} ((ringSheafOfSite O).obj.obj X) :=
   ModuleCat.of _ (TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M)
 
-/-- The restriction map of the presheaf `U ↦ O(U) ⊗_A M`, as a semilinear map of modules. -/
+/-- The restriction map of `U ↦ O(U) ⊗_A M`, as a semilinear map. -/
 def sectionTensorPresheafMap (M : ModuleCat.{w} (GlobalFunctionRing O)) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     sectionTensorPresheafObj M X ⟶ (ModuleCat.restrictScalars
       ((ringSheafOfSite O).obj.map f).hom).obj (sectionTensorPresheafObj M Y) :=
@@ -251,8 +173,7 @@ def sectionTensorPresheafMap (M : ModuleCat.{w} (GlobalFunctionRing O)) {X Y : C
       map_add' := map_add (tensorRestriction M f)
       map_smul' := tensorRestriction_smul M f }
 
-/-- The presheaf of `O`-modules `U ↦ O(U) ⊗_A M` attached to a module `M` over the ring `A` of
-global functions of `O`. -/
+/-- The presheaf of `O`-modules `U ↦ O(U) ⊗_A M`. -/
 def sectionTensorPresheaf (M : ModuleCat.{w} (GlobalFunctionRing O)) :
     PresheafOfModules.{max r w} (ringSheafOfSite O).obj where
   obj X := sectionTensorPresheafObj M X
@@ -268,23 +189,21 @@ def sectionTensorPresheaf (M : ModuleCat.{w} (GlobalFunctionRing O)) :
       ModuleCat.comp_apply]
     exact LinearMap.congr_fun (tensorRestriction_comp M f g) t
 
-/-- The restriction map of the presheaf `U ↦ O(U) ⊗_A M`, computed on a tensor. -/
+/-- The restriction map of `sectionTensorPresheaf M` sends `a ⊗ m` to `a|_Y ⊗ m`. -/
 @[simp] theorem sectionTensorPresheaf_map_tmul (M : ModuleCat.{w} (GlobalFunctionRing O))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : O.obj.obj X) (m : M) :
     (sectionTensorPresheaf M).map f (a ⊗ₜ[GlobalFunctionRing O] m) =
       ((O.obj.map f).hom a) ⊗ₜ[GlobalFunctionRing O] m := rfl
 
-/-- Scalars from `A` may be moved across the tensor: `1 ⊗ a m` is `a` times `1 ⊗ m`, the
-scalar acting through its value at the object. -/
+/-- We have `1 ⊗ a m = a|_X • (1 ⊗ m)` for `a : A`. -/
 theorem sectionTensorPresheaf_one_tmul_smul (M : ModuleCat.{w} (GlobalFunctionRing O))
     (X : Cᵒᵖ) (a : GlobalFunctionRing O) (m : M) :
     (((1 : O.obj.obj X) ⊗ₜ[GlobalFunctionRing O] (a • m)) : (sectionTensorPresheaf M).obj X)
       = a.val X •
         (((1 : O.obj.obj X) ⊗ₜ[GlobalFunctionRing O] m) : (sectionTensorPresheaf M).obj X) := by
-  rw [← TensorProduct.smul_tmul]
-  rfl
+  exact (TensorProduct.smul_tmul ..).symm
 
-/-- Tensors add in the second variable: `1 ⊗ (m₁ + m₂)` splits. -/
+/-- We have `1 ⊗ (m₁ + m₂) = 1 ⊗ m₁ + 1 ⊗ m₂`. -/
 theorem sectionTensorPresheaf_one_tmul_add (M : ModuleCat.{w} (GlobalFunctionRing O))
     (X : Cᵒᵖ) (m₁ m₂ : M) :
     (((1 : O.obj.obj X) ⊗ₜ[GlobalFunctionRing O] (m₁ + m₂)) : (sectionTensorPresheaf M).obj X)
@@ -292,25 +211,25 @@ theorem sectionTensorPresheaf_one_tmul_add (M : ModuleCat.{w} (GlobalFunctionRin
         + (((1 : O.obj.obj X) ⊗ₜ[GlobalFunctionRing O] m₂) : (sectionTensorPresheaf M).obj X) :=
   TensorProduct.tmul_add _ _ _
 
-/-- The map `O(U) ⊗_A M → O(U) ⊗_A N` induced by an `A`-linear map `M → N`. -/
+/-- The map `O(U) ⊗_A M ⟶ O(U) ⊗_A N` induced by `φ : M ⟶ N`. -/
 def tensorCoefficient {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N) (X : Cᵒᵖ) :
     TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M →ₗ[GlobalFunctionRing O]
       TensorProduct (GlobalFunctionRing O) (O.obj.obj X) N :=
   TensorProduct.map LinearMap.id φ.hom
 
-/-- A map of coefficients acts on the second factor of a tensor. -/
+/-- The map `tensorCoefficient φ` sends `a ⊗ m` to `a ⊗ φ m`. -/
 @[simp] theorem tensorCoefficient_tmul {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N)
     (X : Cᵒᵖ) (a : O.obj.obj X) (m : M) :
     tensorCoefficient φ X (a ⊗ₜ[GlobalFunctionRing O] m) =
       a ⊗ₜ[GlobalFunctionRing O] (φ.hom m) := rfl
 
-/-- A map of coefficients is linear over the sections of `O`. -/
+/-- The map `tensorCoefficient φ` is `O(U)`-linear. -/
 theorem tensorCoefficient_smul {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N)
     (X : Cᵒᵖ) (b : O.obj.obj X) (t : TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M) :
     tensorCoefficient φ X (b • t) = b • tensorCoefficient φ X t := by
   exact tensor_map_smul_of_tmul (tensorCoefficient φ X) b b (fun _ _ => rfl) t
 
-/-- A map of coefficients commutes with restriction. -/
+/-- The map `tensorCoefficient φ` commutes with the restriction maps. -/
 theorem tensorCoefficient_comp_tensorRestriction
     {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     (tensorCoefficient φ Y).comp (tensorRestriction M f) =
@@ -319,7 +238,7 @@ theorem tensorCoefficient_comp_tensorRestriction
   intro a m
   rfl
 
-/-- The morphism of presheaves of `O`-modules induced by an `A`-linear map of coefficients. -/
+/-- The morphism of presheaves of `O`-modules induced by an `A`-linear map. -/
 def sectionTensorPresheafFunctorMap {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N) :
     sectionTensorPresheaf M ⟶ sectionTensorPresheaf N where
   app X := ModuleCat.ofHom (X := sectionTensorPresheafObj M X) (Y := sectionTensorPresheafObj N X)
@@ -331,7 +250,7 @@ def sectionTensorPresheafFunctorMap {M N : ModuleCat.{w} (GlobalFunctionRing O)}
     simp only [ModuleCat.comp_apply]
     exact LinearMap.congr_fun (tensorCoefficient_comp_tensorRestriction φ f) t
 
-/-- The morphism of presheaves induced by a map of coefficients, on a tensor. -/
+/-- The morphism `sectionTensorPresheafFunctorMap φ` sends `a ⊗ m` to `a ⊗ φ m`. -/
 @[simp] theorem sectionTensorPresheafFunctorMap_app_tmul
     {M N : ModuleCat.{w} (GlobalFunctionRing O)} (φ : M ⟶ N) (X : Cᵒᵖ) (a : O.obj.obj X) (m : M) :
     ((sectionTensorPresheafFunctorMap φ).app X).hom (a ⊗ₜ[GlobalFunctionRing O] m) =
@@ -339,8 +258,7 @@ def sectionTensorPresheafFunctorMap {M N : ModuleCat.{w} (GlobalFunctionRing O)}
 
 variable (O)
 
-/-- The functor `M ↦ (U ↦ O(U) ⊗_A M)` from modules over the global functions of `O` to
-presheaves of `O`-modules. -/
+/-- The functor `M ↦ (U ↦ O(U) ⊗_A M)` from `A`-modules to presheaves of `O`-modules. -/
 def sectionTensorPresheafFunctor :
     ModuleCat.{w} (GlobalFunctionRing O) ⥤ PresheafOfModules.{max r w} (ringSheafOfSite O).obj where
   obj M := sectionTensorPresheaf M
@@ -363,15 +281,14 @@ section Sheaf
 
 variable {O : Sheaf J CommRingCat.{r}}
 
-/-- The presheaf of `O`-modules underlying a sheaf of `O`-modules, in the shape produced by
-Mathlib's sheafification adjunction. -/
+/-- The presheaf of modules underlying a sheaf of modules, as in the sheafification adjunction. -/
 abbrev underlyingPresheaf (F : SheafOfModules.{max u r w} (ringSheafOfSite O)) :
     PresheafOfModules.{max u r w} (ringSheafOfSite O).obj :=
   (SheafOfModules.forget (ringSheafOfSite O) ⋙
     PresheafOfModules.restrictScalars (𝟙 (ringSheafOfSite O).obj)).obj F
 
-/-- The `A`-linear map `M ⟶ Γ(C, F)` carried by a morphism of presheaves of `O`-modules from
-`U ↦ O(U) ⊗_A M` to `F`: it sends `m` to the compatible family of sections `1 ⊗ m`. -/
+/-- The `A`-linear map `M ⟶ Γ(C, F)`, `m ↦ ψ(1 ⊗ m)`, of a morphism `ψ` from `U ↦ O(U) ⊗_A M` to
+`F`. -/
 def sectionsOfTensorPresheafHom {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (ψ : sectionTensorPresheaf M ⟶ underlyingPresheaf F) :
@@ -393,8 +310,7 @@ def sectionsOfTensorPresheafHom {M : ModuleCat.{max u r w} (GlobalFunctionRing O
         (congrArg (ψ.app X).hom (sectionTensorPresheaf_one_tmul_smul M X a m)).trans
           (map_smul _ _ _) }
 
-/-- The global section associated with a morphism out of `U ↦ O(U) ⊗_A M`, evaluated at an
-object of the site. -/
+/-- The global section of `m` has the value `ψ(1 ⊗ m)` at `X`. -/
 @[simp] theorem sectionsOfTensorPresheafHom_eval {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (ψ : sectionTensorPresheaf M ⟶ underlyingPresheaf F) (m : M) (X : Cᵒᵖ) :
@@ -404,8 +320,7 @@ object of the site. -/
 variable (O) [HasWeakSheafify J AddCommGrpCat.{max u r w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r w}]
 
-/-- The functor `M ↦ M ⊗_A 𝒪` from modules over the global functions of `O` to sheaves of
-`O`-modules: the sheafification of `U ↦ O(U) ⊗_A M`. -/
+/-- The functor `M ↦ M ⊗_A 𝒪`, the sheafification of `U ↦ O(U) ⊗_A M`. -/
 def sectionTensorSheafFunctor : ModuleCat.{max u r w} (GlobalFunctionRing O) ⥤
     SheafOfModules.{max u r w} (ringSheafOfSite O) :=
   sectionTensorPresheafFunctor.{u, v, r, max u r w} O ⋙
@@ -413,16 +328,14 @@ def sectionTensorSheafFunctor : ModuleCat.{max u r w} (GlobalFunctionRing O) ⥤
 
 variable {O}
 
-/-- The canonical `A`-linear map from `M` to the global sections of `M ⊗_A 𝒪`: it sends `m` to
-the compatible family of sections obtained from `1 ⊗ m` by sheafification. -/
+/-- The canonical map `M ⟶ Γ(C, M ⊗_A 𝒪)`, `m ↦ 1 ⊗ m`. -/
 def sectionTensorSheafUnit (M : ModuleCat.{max u r w} (GlobalFunctionRing O)) :
     M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj ((sectionTensorSheafFunctor O).obj M) :=
   sectionsOfTensorPresheafHom
     ((PresheafOfModules.sheafificationAdjunction
       (𝟙 (ringSheafOfSite O).obj)).unit.app (sectionTensorPresheaf M))
 
-/-- The canonical map to the global sections of `M ⊗_A 𝒪`, evaluated at an object of the
-site. -/
+/-- The value at `X` of the global section of `M ⊗_A 𝒪` given by `m` is the image of `1 ⊗ m`. -/
 @[simp] theorem sectionTensorSheafUnit_eval
     (M : ModuleCat.{max u r w} (GlobalFunctionRing O)) (m : M) (X : Cᵒᵖ) :
     ((sectionTensorSheafUnit M).hom m).eval X =
@@ -436,15 +349,14 @@ section Adjunction
 
 variable {O : Sheaf J CommRingCat.{r}}
 
-/-- A section of `O` over an object of the site, read as a section of the underlying sheaf of
-rings.  This is the spelling in which the sheaves-of-modules API expects scalars. -/
+/-- A section of `O`, as a section of the underlying sheaf of rings. -/
 def ringSheafSection {X : Cᵒᵖ} (a : O.obj.obj X) : (ringSheafOfSite O).obj.obj X := a
 
-/-- Reading a product of sections of `O` in `RingCat` multiplies the readings. -/
+/-- The map `ringSheafSection` is multiplicative. -/
 theorem ringSheafSection_mul {X : Cᵒᵖ} (a b : O.obj.obj X) :
     ringSheafSection (O := O) (a * b) = ringSheafSection a * ringSheafSection b := rfl
 
-/-- Two additive maps out of `O(U) ⊗_A M` agree as soon as they agree on tensors. -/
+/-- Two additive maps from `O(U) ⊗_A M` are equal if they agree on pure tensors. -/
 theorem sectionTensorAddHom_ext {M : ModuleCat.{w} (GlobalFunctionRing O)} {X : Cᵒᵖ}
     {N : Type*} [AddCommMonoid N]
     {g h : TensorProduct (GlobalFunctionRing O) (O.obj.obj X) M →+ N}
@@ -455,12 +367,8 @@ theorem sectionTensorAddHom_ext {M : ModuleCat.{w} (GlobalFunctionRing O)} {X : 
   | tmul a m => exact hgh a m
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
-/-- The additive map `O(U) ⊗_A M → F(U)` attached to an `A`-linear map `θ : M ⟶ Γ(C, F)`: it
-sends `a ⊗ m` to `a` times the value over `U` of the global section `θ m`.
-
-It is built as an additive map rather than an `A`-linear one because no `A`-module structure is
-declared on the sections of `F`; the scalars from `A` cross the tensor because the sections of
-`O` over an object commute. -/
+/-- The additive map `O(U) ⊗_A M ⟶ F(U)`, `a ⊗ m ↦ a • θ(m)|_U`, of an `A`-linear map `θ : M ⟶ Γ(C,
+F)`. -/
 def sectionTensorLift {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) (X : Cᵒᵖ) :
@@ -475,14 +383,14 @@ def sectionTensorLift {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     (fun c a m => by
       change ringSheafSection (c • a) • (θ.hom m).eval X =
         ringSheafSection a • (θ.hom (c • m)).eval X
-      have hs : (θ.hom (c • m)).eval X = ringSheafSection (c.val X) • (θ.hom m).eval X := by
-        rw [map_smul]; rfl
+      have hs : (θ.hom (c • m)).eval X = ringSheafSection (c.val X) • (θ.hom m).eval X :=
+        congrArg (fun s ↦ s.eval X) (map_smul θ.hom c m)
       have he : ringSheafSection (O := O) (c • a) =
           ringSheafSection a * ringSheafSection (c.val X) :=
         mul_comm (G := O.obj.obj X) (c.val X) a
       rw [hs, smul_smul, he])
 
-/-- The map attached to `θ : M ⟶ Γ(C, F)` sends `a ⊗ m` to `a` times the value of `θ m`. -/
+/-- The map `sectionTensorLift θ` sends `a ⊗ m` to `a • θ(m)|_X`. -/
 @[simp] theorem sectionTensorLift_tmul {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) (X : Cᵒᵖ) (a : O.obj.obj X)
@@ -490,7 +398,7 @@ def sectionTensorLift {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     sectionTensorLift θ X (a ⊗ₜ[GlobalFunctionRing O] m) =
       ringSheafSection a • (θ.hom m).eval X := rfl
 
-/-- The map attached to `θ : M ⟶ Γ(C, F)` is linear over the sections of `O`. -/
+/-- The map `sectionTensorLift θ` is `O(U)`-linear. -/
 theorem sectionTensorLift_smul {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) (X : Cᵒᵖ) (b : O.obj.obj X)
@@ -501,8 +409,7 @@ theorem sectionTensorLift_smul {M : ModuleCat.{max u r w} (GlobalFunctionRing O)
   change sectionTensorLift θ X ((b * a) ⊗ₜ[GlobalFunctionRing O] m) = _
   rw [sectionTensorLift_tmul, sectionTensorLift_tmul, smul_smul, ringSheafSection_mul]
 
-/-- The map attached to `θ : M ⟶ Γ(C, F)` commutes with restriction, because the values of a
-global section of `F` restrict to one another. -/
+/-- The map `sectionTensorLift θ` commutes with the restriction maps. -/
 theorem sectionTensorLift_restriction {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) {X Y : Cᵒᵖ} (f : X ⟶ Y)
@@ -511,16 +418,15 @@ theorem sectionTensorLift_restriction {M : ModuleCat.{max u r w} (GlobalFunction
       F.val.map f (sectionTensorLift θ X t) := by
   induction t using TensorProduct.inductionOn with
   | tmul a m =>
-      rw [tensorRestriction_tmul, sectionTensorLift_tmul, sectionTensorLift_tmul,
-        PresheafOfModules.map_smul F.val f (ringSheafSection a) ((θ.hom m).eval X),
-        PresheafOfModules.sections_property (θ.hom m) f]
-      rfl
+      rw [tensorRestriction_tmul, sectionTensorLift_tmul, sectionTensorLift_tmul]
+      exact ((F.val.map_smul f (ringSheafSection a) ((θ.hom m).eval X)).trans
+        (congrArg (_ • ·) (PresheafOfModules.sections_property (θ.hom m) f))).symm
   | add x y hx hy =>
       rw [map_add, map_add, map_add, hx, hy]
       exact (map_add _ _ _).symm
 
-/-- The morphism of presheaves of `O`-modules `(U ↦ O(U) ⊗_A M) ⟶ F` attached to an `A`-linear
-map `θ : M ⟶ Γ(C, F)`: over `U` it sends `a ⊗ m` to `a` times the value of `θ m` over `U`. -/
+/-- The morphism from the presheaf `U ↦ O(U) ⊗_A M` to `F`, `a ⊗ m ↦ a • θ(m)|_U`, of an `A`-linear
+map `θ : M ⟶ Γ(C, F)`. -/
 def sectionTensorPresheafHomOfSections {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (θ : M ⟶ (globalSectionsFunctor (ringSheafOfSite O)).obj F) :
@@ -535,7 +441,7 @@ def sectionTensorPresheafHomOfSections {M : ModuleCat.{max u r w} (GlobalFunctio
     simp only [ModuleCat.comp_apply]
     exact sectionTensorLift_restriction θ f t
 
-/-- The morphism of presheaves attached to `θ : M ⟶ Γ(C, F)`, evaluated on a tensor. -/
+/-- The morphism `sectionTensorPresheafHomOfSections θ` sends `a ⊗ m` to `a • θ(m)|_X`. -/
 @[simp] theorem sectionTensorPresheafHomOfSections_app_tmul
     {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
@@ -544,8 +450,7 @@ def sectionTensorPresheafHomOfSections {M : ModuleCat.{max u r w} (GlobalFunctio
     ((sectionTensorPresheafHomOfSections θ).app X).hom (a ⊗ₜ[GlobalFunctionRing O] m) =
       ringSheafSection a • (θ.hom m).eval X := rfl
 
-/-- A morphism of presheaves of `O`-modules out of `U ↦ O(U) ⊗_A M`, over a fixed object of the
-site, as an additive map out of the bare tensor product. -/
+/-- The component at `X` of a morphism from `U ↦ O(U) ⊗_A M` to `F`, as an additive map. -/
 def sectionTensorAppAddHom {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)}
     (ψ : sectionTensorPresheaf M ⟶ underlyingPresheaf F) (X : Cᵒᵖ) :
@@ -554,12 +459,8 @@ def sectionTensorAppAddHom {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
   map_zero' := map_zero (ψ.app X).hom
   map_add' x y := map_add (ψ.app X).hom x y
 
-/-- **Morphisms of presheaves of `O`-modules from `U ↦ O(U) ⊗_A M` to a sheaf of `O`-modules `F`
-are the `A`-linear maps `M ⟶ Γ(C, F)`.**
-
-Such a morphism is determined by the images of the sections `1 ⊗ m`, which form a compatible
-family and hence a global section of `F`, and every `A`-linear map `M ⟶ Γ(C, F)` arises this
-way. -/
+/-- The morphisms from the presheaf `U ↦ O(U) ⊗_A M` to a sheaf of modules `F` are the `A`-linear
+maps `M ⟶ Γ(C, F)`. -/
 def sectionTensorPresheafHomEquiv (M : ModuleCat.{max u r w} (GlobalFunctionRing O))
     (F : SheafOfModules.{max u r w} (ringSheafOfSite O)) :
     (sectionTensorPresheaf M ⟶ underlyingPresheaf F) ≃
@@ -581,7 +482,7 @@ def sectionTensorPresheafHomEquiv (M : ModuleCat.{max u r w} (GlobalFunctionRing
   right_inv θ := ModuleCat.hom_ext <| LinearMap.ext fun m => Subtype.ext <| funext fun X =>
     one_smul ((ringSheafOfSite O).obj.obj X) ((θ.hom m).eval X)
 
-/-- Precomposition with a map of coefficients, on the presheaf-level correspondence. -/
+/-- The bijection `sectionTensorPresheafHomEquiv` is natural in `M`. -/
 theorem sectionTensorPresheafHomOfSections_comp_left
     {M N : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F : SheafOfModules.{max u r w} (ringSheafOfSite O)} (φ : M ⟶ N)
@@ -593,8 +494,7 @@ theorem sectionTensorPresheafHomOfSections_comp_left
     (h := (sectionTensorLift θ X).comp (tensorCoefficient φ X).toAddMonoidHom)
     (fun a m => rfl) t
 
-/-- Postcomposition with a morphism of sheaves of modules, on the presheaf-level
-correspondence. -/
+/-- The bijection `sectionTensorPresheafHomEquiv` is natural in `F`. -/
 theorem sectionsOfTensorPresheafHom_comp_right
     {M : ModuleCat.{max u r w} (GlobalFunctionRing O)}
     {F G : SheafOfModules.{max u r w} (ringSheafOfSite O)}
@@ -607,12 +507,7 @@ theorem sectionsOfTensorPresheafHom_comp_right
 variable (O) [HasWeakSheafify J AddCommGrpCat.{max u r w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r w}]
 
-/-- **Morphisms of sheaves of `O`-modules `M ⊗_A 𝒪 ⟶ F` are the `A`-linear maps
-`M ⟶ Γ(C, F)`.**
-
-This is the universal property of `M ⊗_A 𝒪`: the presheaf-level correspondence
-`DCAG.Cohomology.SiteModules.sectionTensorPresheafHomEquiv` composed with the sheafification
-adjunction. -/
+/-- The morphisms `M ⊗_A 𝒪 ⟶ F` are the `A`-linear maps `M ⟶ Γ(C, F)`. -/
 def sectionTensorHomEquiv (M : ModuleCat.{max u r w} (GlobalFunctionRing O))
     (F : SheafOfModules.{max u r w} (ringSheafOfSite O)) :
     ((sectionTensorSheafFunctor O).obj M ⟶ F) ≃
@@ -621,13 +516,7 @@ def sectionTensorHomEquiv (M : ModuleCat.{max u r w} (GlobalFunctionRing O))
     (𝟙 (ringSheafOfSite O).obj)).homEquiv (sectionTensorPresheaf M) F).trans
     (sectionTensorPresheafHomEquiv M F)
 
-/-- **The functor `M ↦ M ⊗_A 𝒪` is left adjoint to global sections.**
-
-Consequently it preserves all colimits; in particular it is right exact, which is what a
-presentation of `M` by free `A`-modules is used for.  This is a construction used towards
-Stacks 07UZ, which is proved in full, and registered, as
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf` and
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`. -/
+/-- The functor `M ↦ M ⊗_A 𝒪` is left adjoint to global sections. -/
 def sectionTensorSheafAdjunction :
     sectionTensorSheafFunctor O ⊣ globalSectionsFunctor (ringSheafOfSite O) :=
   Adjunction.mkOfHomEquiv
@@ -645,7 +534,7 @@ def sectionTensorSheafAdjunction :
             (𝟙 (ringSheafOfSite O).obj)).homEquiv_naturality_right k h)) ?_
         exact sectionsOfTensorPresheafHom_comp_right _ h }
 
-/-- The functor `M ↦ M ⊗_A 𝒪` is a left adjoint, hence preserves all colimits. -/
+/-- The functor `M ↦ M ⊗_A 𝒪` is a left adjoint. -/
 instance sectionTensorSheafFunctor_isLeftAdjoint :
     (sectionTensorSheafFunctor O).IsLeftAdjoint :=
   (sectionTensorSheafAdjunction O).isLeftAdjoint

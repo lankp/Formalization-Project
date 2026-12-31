@@ -52,7 +52,7 @@ def IsRelativelyNef {Y W : Scheme.{u}} [IsNormal Y] [IsLocallyNoetherian Y] (h :
     [IsProper h] (D : AlgebraicCycle Y ℚ) : Prop :=
   IsRatCartier D ∧ ∀ (r : ℕ) (E : AlgebraicCycle Y ℤ) (_ : 0 < r) (_ : E.toRat = r • D)
     (_ : E.IsLocallyPrincipal)
-    (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E))
+    (_ : DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E))
     (w : W) (C : Scheme.{u}) (i : C ⟶ h.fiber w) (_ : IsClosedImmersion i) (_ : IsIntegral C)
     (hC : topologicalKrullDim C = 1), 0 ≤ relativeCurveDegree h E r i hC.le
 

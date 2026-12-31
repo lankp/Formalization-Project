@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/GeometricallyReducedCohenMacaulay.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.PropertiesOfSchemes.Dimension
 public import Mathlib.AlgebraicGeometry.Geometrically.Reduced
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
@@ -13,34 +17,18 @@ public import SchemeTheory.PropertiesOfSchemes.CohenMacaulayCharacterization
 /-!
 # Geometrically reduced curves are Cohen–Macaulay
 
-A reduced locally Noetherian scheme of dimension at most one is Cohen–Macaulay: reducedness is
-Serre's condition `(S₁)` together with `(R₀)`, and in dimension at most one `(S₁)` already gives
-the equality of depth and dimension at every local ring.
-
-Applied to a curve — a scheme of dimension at most one which is proper over a field — this says
-that a geometrically reduced curve is Cohen–Macaulay, and applied to the fibres of a family of
-curves it says that a fibre which is geometrically reduced is Cohen–Macaulay. These are the two
-readings of the inclusion `Curves^{geomred} ⊂ Curves^{CM}` of open substacks of the stack of
-curves: the first on the curves parametrized by a field-valued point, the second on the fibres
-of an arbitrary family.
+A reduced locally Noetherian scheme of dimension at most one is Cohen–Macaulay: a reduced scheme
+satisfies Serre's condition `(S₁)`, which in dimension at most one says that every local ring has
+depth equal to its dimension.  In particular a geometrically reduced curve over a field is
+Cohen–Macaulay.
 
 ## Main results
 
 * `AlgebraicGeometry.isCohenMacaulay_of_isReduced_of_topologicalKrullDim_le_one`: a reduced
   locally Noetherian scheme of dimension at most one is Cohen–Macaulay.
 * `AlgebraicGeometry.isCohenMacaulay_of_geometricallyReduced_of_topologicalKrullDim_le_one`: a
-  geometrically reduced scheme of dimension at most one over a field is Cohen–Macaulay.
-
-## Implementation notes
-
-The dimension hypothesis is `TopologicalSpace.topologicalKrullDim`, which bounds the Krull
-dimension of every local ring; this is the same shape as the dimension hypothesis of Tag 0B3D,
-the normal analogue in dimension at most two.
-
-Geometric reducedness is `AlgebraicGeometry.GeometricallyReduced`, reducedness of every
-field-valued base change. Over a field it yields reducedness of the scheme itself by taking the
-base change along the identity, so no flatness hypothesis is needed; for a fibre it yields
-reducedness of that fibre.
+  geometrically reduced scheme of dimension at most one, locally of finite type over a field, is
+  Cohen–Macaulay.
 
 ## References
 
@@ -57,32 +45,29 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A reduced locally Noetherian scheme of dimension at most one is Cohen–Macaulay. Reducedness
-gives Serre's condition `(S₁)`, which in dimension at most one forces the depth of every local
-ring to equal its dimension. -/
+/-- A reduced locally Noetherian scheme of dimension at most one is Cohen–Macaulay. -/
 @[ega "IV 5.7.8" "more general", ega "IV 6.11.9" "partial"]
 theorem isCohenMacaulay_of_isReduced_of_topologicalKrullDim_le_one (X : Scheme.{u})
     [IsLocallyNoetherian X] [IsReduced X] (hX : topologicalKrullDim X ≤ 1) :
     IsCohenMacaulay X := by
   rw [topologicalKrullDim_eq_iSup_krullDimOfRing_stalk] at hX
-  refine (isCohenMacaulay_iff_forall_hasPropertySk X).2 fun k =>
-    (hasPropertySk_iff X k).mpr fun x => ?_
+  refine (isCohenMacaulay_iff_forall_hasPropertySk X).2 fun k ↦
+    (hasPropertySk_iff X k).mpr fun x ↦ ?_
   have hdim : ringKrullDim (X.presheaf.stalk x) ≤ (1 : WithBot ℕ∞) :=
-    (le_iSup (fun y : X => ringKrullDim (X.presheaf.stalk y)) x).trans hX
+    (le_iSup (fun y : X ↦ ringKrullDim (X.presheaf.stalk y)) x).trans hX
   have hS₁ := (hasPropertySk_iff X 1).mp
     ((isReduced_iff_hasPropertyS1_and_isRegularInCodimension_zero X).mp inferInstance).1 x
   rw [Nat.cast_one, min_eq_right hdim] at hS₁
   exact (min_le_right _ _).trans hS₁
 
-/-- A scheme which is geometrically reduced over a field is reduced: it is its own base change
-along the identity of the base. -/
+/-- A geometrically reduced scheme over a field is reduced. -/
 @[ega "IV 4.6.1" "(b) ⇒ (e)", ega "IV 7.3.9" "more general"]
 theorem isReduced_of_geometricallyReduced {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [GeometricallyReduced f] : IsReduced X :=
   GeometricallyReduced.geometrically_isReduced (𝟙 (Spec (.of k))) (𝟙 X) f (.id_horiz f)
 
-/-- **A geometrically reduced curve is Cohen–Macaulay.** A scheme of dimension at most one which
-is locally of finite type and geometrically reduced over a field is Cohen–Macaulay. -/
+/-- A geometrically reduced scheme of dimension at most one, locally of finite type over a field,
+is Cohen–Macaulay. -/
 @[stacks 0E1G "the inclusion read on a curve over a field, the curves being the objects of the \
   stack parametrized by a field-valued point", ega "IV 5.7.8" "special case"]
 theorem isCohenMacaulay_of_geometricallyReduced_of_topologicalKrullDim_le_one {k : Type u}

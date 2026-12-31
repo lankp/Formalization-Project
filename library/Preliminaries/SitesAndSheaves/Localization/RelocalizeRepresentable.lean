@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Localization/RelocalizeRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,84 +12,35 @@ public import Mathlib.CategoryTheory.MorphismProperty.Representable
 public import Preliminaries.SitesAndSheaves.Localization.Relocalize
 
 /-!
-# Relocalization of a representable presheaf, and connected limits
+# Extension of representable presheaves, and connected limits
 
-Let `C` be a category and let `f : V ⟶ U` be a morphism of `C`.  Stacks 03EH attaches to `f` the
-relocalization functor `j = Over.map f : C/V ⥤ C/U`, and its presheaf level lower shriek is
-`CategoryTheory.OverShriek.relocalizePresheafFunctor f`, written `Λ` here:
-
-```
-  Λ G = (W --a--> U) ↦ { (ψ, s) | ψ : W ⟶ V, s ∈ G(W --ψ--> V), ψ ≫ f = a } .
-```
-
-Two structural facts about `Λ` are proved, the analogues for relocalization — and at the presheaf
-level — of Stacks 03HU and Stacks 04BB for the localization lower shriek `j_{U!}`.
-
-1. **`Λ` carries representables to representables**: `Λ h_Z ≅ h_{j Z}`, naturally in `Z`.  A
-   section of `Λ h_Z` over `(W --a--> U)` is a factorization `a = ψ ≫ f` together with a morphism
-   `(W --ψ--> V) ⟶ Z` of `C/V`; the morphism determines the factorization, so the data is exactly a
-   morphism `(W --a--> U) ⟶ (Z.left --Z.hom ≫ f--> U)` of `C/U`.  This is
-   `relocalizeYonedaIso`, and it is the presheaf level, general site form of Stacks 03I4 (2).
-2. **`Λ` commutes with connected limits**, in particular with fibre products.  As in the source's
-   proof of Stacks 04BB, this is read off from the identification of `Λ` with an operation on
-   slices: `Λ` is by construction the presheaf level form of Stacks 00Y1,
-   `Φ_V = presheafFunctorToOver : PSh(C/V) ≌ PSh(C)/h_V`, followed by `Over.map h_f` and by the
-   inverse `Φ_U^{-1} = fiberFunctor 𝟙` of the same equivalence at `U`.  The two equivalences
-   preserve all limits, and `Over.map` preserves the connected ones because
-   `Over.map h ⋙ Over.forget = Over.forget` and `Over.forget` both preserves and reflects them.
-   Connectedness is what the statement needs: `Λ` does *not* preserve the terminal presheaf, which
-   it carries to `h_{j(⊤)} = h_{(V --f--> U)}` (`relocalizeTerminalIso`).
-
-The two together say that `Λ` carries a fibre product over a representable presheaf to a fibre
-product over a representable presheaf (`isPullback_map_relocalize`), and that every morphism from a
-representable presheaf into `Λ G` is `Λ` of a morphism from a representable presheaf
-(`exists_eq_relocalizeYonedaFactorIso_comp`).  Together they identify the represented base changes
-of `Λ p` with `Λ` of the represented base changes of `p`, over objects of `C/V` with the same
-underlying object of `C` (`isPullback_map_relocalize_of_factor`), and hence transport the morphism
-property `P.presheaf` of Mathlib's `CategoryTheory.MorphismProperty.relative` across `Λ` in both
-directions (`presheaf_map_relocalize` and `presheaf_of_presheaf_map_relocalize`).  That is the form
-in which a property of a morphism of algebraic spaces over `S`, tested on scheme base changes, is
-compared with the same property of the morphism viewed over a larger base.
+Let `f : V ⟶ U` be a morphism of a category `C` and `Λ` the extension of presheaves from `C/V` to
+`C/U`.
 
 ## Main definitions
 
-* `CategoryTheory.OverShriek.relocalizeYonedaHom` and
-  `CategoryTheory.OverShriek.relocalizeYonedaIso`: the comparison `Λ h_Z ≅ h_{j Z}`, as a natural
-  transformation and as a natural isomorphism of functors `C/V ⥤ PSh(C/U)`.
-* `CategoryTheory.OverShriek.relocalizeYonedaFactorIso`: a factorization `ψ ≫ f = W.hom` of the
-  structure morphism of `W : C/U` presents `h_W` as `Λ h_{(W.left, ψ)}`.
+* `CategoryTheory.OverShriek.relocalizeYonedaIso`: `Λ h_Z` is represented by `Z → V → U`.
+* `CategoryTheory.OverShriek.relocalizeYonedaFactorIso`: if `ψ ≫ f = W.hom`, then `h_W` is `Λ h_ψ`.
 
 ## Main results
 
-* `CategoryTheory.Over.preservesLimitsOfShape_map_of_isConnected`: `Over.map h` preserves limits
-  of every connected shape.
 * `CategoryTheory.OverShriek.preservesLimitsOfShape_relocalizePresheafFunctor`: `Λ` preserves
-  limits of every connected shape, in particular fibre products.
-* `CategoryTheory.OverShriek.exists_eq_relocalizeYonedaFactorIso_comp`: a morphism
-  `h_W ⟶ Λ G` is `Λ σ` for a morphism `σ : h_{(W.left, ψ)} ⟶ G`, read through
-  `relocalizeYonedaFactorIso`.
-* `CategoryTheory.OverShriek.isPullback_map_relocalize_of_factor`: a represented base change of
-  `Λ p` is `Λ` of a represented base change of `p`.
-* `CategoryTheory.OverShriek.presheaf_map_relocalize` and
-  `CategoryTheory.OverShriek.presheaf_of_presheaf_map_relocalize`: the morphism property
-  `P.presheaf` transported across `Λ`, in both directions.
-* `CategoryTheory.OverShriek.relocalize_map_diagonal`: `Λ` of a relative diagonal is the relative
-  diagonal of `Λ`.
-
-## Implementation notes
-
-No declaration here carries a `@[stacks]` tag.  The two facts are the relocalization analogues of
-Stacks 03HU and Stacks 04BB, whose statements for `j_{U!}` are carried by
-`CategoryTheory.OverShriek.overShriekSheafifyYonedaIso` and
-`CategoryTheory.OverShriek.preservesLimitsOfShape_of_isConnected`; the source states them for
-relocalization only in the fppf setting of Stacks 03I4 (2), about sheaves rather than presheaves.
+  connected limits.
+* `CategoryTheory.OverShriek.exists_eq_relocalizeYonedaFactorIso_comp`: each morphism `h_W ⟶ Λ G`
+  comes from a morphism `h_ψ ⟶ G` with `ψ ≫ f = W.hom`.
+* `CategoryTheory.OverShriek.isPullback_map_relocalize_of_factor`: the base change of `Λ p` along
+  `h_W ⟶ Λ B` is the extension of a base change of `p`.
+* `CategoryTheory.OverShriek.presheaf_map_relocalize`,
+  `CategoryTheory.OverShriek.presheaf_of_presheaf_map_relocalize`: a property of representable
+  morphisms holds for `Λ p` if and only if it holds for `p`.
+* `CategoryTheory.OverShriek.relocalize_map_diagonal`: `Λ` sends the diagonal of `p` to the
+  diagonal of `Λ p`.
 
 ## References
 
 * [Stacks Project, Tag 03HU](https://stacks.math.columbia.edu/tag/03HU)
-* [Stacks Project, Tag 04BB](https://stacks.math.columbia.edu/tag/04BB)
-* [Stacks Project, Tag 04IL](https://stacks.math.columbia.edu/tag/04IL)
 * [Stacks Project, Tag 03I4](https://stacks.math.columbia.edu/tag/03I4)
+* [Stacks Project, Tag 04BB](https://stacks.math.columbia.edu/tag/04BB)
 -/
 
 @[expose] public section
@@ -99,9 +51,7 @@ universe w w' v u
 
 namespace CategoryTheory
 
-/-- **`Over.map` preserves connected limits.**  Mapping to a larger base and then forgetting the
-structure morphism is forgetting the structure morphism, and `Over.forget` both preserves and
-reflects limits of a connected shape. -/
+/-- The functor `Over.map h` preserves connected limits. -/
 instance Over.preservesLimitsOfShape_map_of_isConnected {T : Type u} [Category.{v} T]
     {J : Type w} [Category.{w'} J] [IsConnected J] {X Y : T} (h : X ⟶ Y) :
     PreservesLimitsOfShape J (Over.map h) :=
@@ -113,59 +63,41 @@ namespace OverShriek
 
 variable {C : Type u} [Category.{v} C] {U V : C} (f : V ⟶ U)
 
-/-! ### `Λ` preserves connected limits -/
-
-/-- The presheaf level form of Stacks 00Y1 is an equivalence, so its functor `Φ_U` preserves
-limits. -/
+/-- The functor from presheaves on `C/U` to presheaves over `h_U` is an equivalence. -/
 instance isEquivalence_presheafFunctorToOver :
     (presheafFunctorToOver (U := U) (C := C)).IsEquivalence :=
   (presheafEquivalence (U := U)).isEquivalence_functor
 
-/-- The inverse `Φ_U^{-1} = (F, φ) ↦ F_φ` of the presheaf level form of Stacks 00Y1 preserves
-limits. -/
+/-- The functor from presheaves over `h_U` to presheaves on `C/U` is an equivalence. -/
 instance isEquivalence_fiberFunctor_id :
     (fiberFunctor (𝟙 (yoneda.obj U)) (C := C)).IsEquivalence :=
   (presheafEquivalence (U := U)).isEquivalence_inverse
 
-/-- **`Λ` commutes with limits of every connected shape**, in particular with fibre products
-(`J = WalkingCospan`) and with equalizers (`J = WalkingParallelPair`).
-
-`Λ` is `Φ_V` followed by `Over.map h_f` followed by `Φ_U^{-1}`; the two equivalences preserve all
-limits and `Over.map` preserves the connected ones.  This is the relocalization analogue, at the
-presheaf level, of Stacks 04BB, proved the same way.  It fails for non-connected shapes: `Λ` does
-not preserve the terminal presheaf, by `relocalizeTerminalIso`. -/
+/-- The extension of presheaves along `f : V ⟶ U` preserves connected limits. -/
 instance preservesLimitsOfShape_relocalizePresheafFunctor
     {J : Type w} [Category.{w'} J] [IsConnected J] :
     PreservesLimitsOfShape J (relocalizePresheafFunctor f) :=
   inferInstanceAs (PreservesLimitsOfShape J
     (presheafFunctorToOver ⋙ Over.map (yoneda.map f) ⋙ fiberFunctor (𝟙 (yoneda.obj U))))
 
-/-! ### `Λ` of a representable presheaf -/
-
-/-- **The comparison `Λ h_Z ⟶ h_{j Z}`.**  A section of `Λ h_Z` over `(W --a--> U)` is a pair
-`(ψ, s)` with `ψ ≫ f = a` and `s : (W --ψ--> V) ⟶ Z`; it is sent to the morphism
-`(W --a--> U) ⟶ j Z` of `C/U` with the same underlying morphism `s.left : W ⟶ Z.left` of `C`. -/
+/-- The morphism `Λ h_Z ⟶ h_{Z → V → U}` that sends a section to its morphism to `Z`. -/
 def relocalizeYonedaHom :
     yoneda ⋙ relocalizePresheafFunctor f ⟶ Over.map f ⋙ yoneda where
   app Z :=
-    { app := fun W => ↾fun p => Over.homMk p.val.snd.left
+    { app := fun W ↦ ↾fun p ↦ Over.homMk p.val.snd.left
         ((Category.assoc p.val.snd.left Z.hom f).symm.trans
-          ((congrArg (fun t => t ≫ f) (Over.w p.val.snd)).trans p.2))
-      naturality := fun _ _ _ => by ext p; exact Over.OverMorphism.ext rfl }
+          ((congrArg (fun t ↦ t ≫ f) (Over.w p.val.snd)).trans p.2))
+      naturality := fun _ _ _ ↦ by ext p; exact Over.OverMorphism.ext rfl }
   naturality Z Z' k := by ext W p; exact Over.OverMorphism.ext rfl
 
-/-- **The comparison `Λ h_Z ⟶ h_{j Z}` is bijective on sections.**
-
-It is injective because the morphism `s : (W --ψ--> V) ⟶ Z` of `C/V` underlying a section
-determines its factorization, `ψ = s.left ≫ Z.hom`; it is surjective because a morphism
-`t : W ⟶ j Z` of `C/U` provides the factorization `(t.left ≫ Z.hom) ≫ f = W.hom`. -/
+/-- The morphism `Λ h_Z ⟶ h_{Z → V → U}` is bijective on sections. -/
 theorem bijective_relocalizeYonedaHom_app_app (Z : Over V) (W : (Over U)ᵒᵖ) :
     Function.Bijective (((relocalizeYonedaHom f).app Z).app W) := by
   refine ⟨?_, ?_⟩
   · rintro ⟨⟨ψ, s⟩, h⟩ ⟨⟨ψ', s'⟩, h'⟩ he
     have hl : s.left = s'.left := congrArg Over.Hom.left he
     have hψ : ψ = ψ' :=
-      (Over.w s).symm.trans ((congrArg (fun t => t ≫ Z.hom) hl).trans (Over.w s'))
+      (Over.w s).symm.trans ((congrArg (fun t ↦ t ≫ Z.hom) hl).trans (Over.w s'))
     subst hψ
     exact Subtype.ext (congrArg (Sigma.mk ψ) (Over.OverMorphism.ext hl))
   · intro t
@@ -173,49 +105,42 @@ theorem bijective_relocalizeYonedaHom_app_app (Z : Over V) (W : (Over U)ᵒᵖ) 
       (Category.assoc t.left Z.hom f).trans (Over.w t)⟩, ?_⟩
     exact Over.OverMorphism.ext rfl
 
-/-- A bijective map of sets is an isomorphism. -/
+/-- The morphism `Λ h_Z ⟶ h_{Z → V → U}` is an isomorphism on sections. -/
 instance isIso_relocalizeYonedaHom_app_app (Z : Over V) (W : (Over U)ᵒᵖ) :
     IsIso (((relocalizeYonedaHom f).app Z).app W) :=
   (isIso_iff_bijective _).2 (bijective_relocalizeYonedaHom_app_app f Z W)
 
-/-- A morphism of presheaves which is bijective on sections is an isomorphism. -/
+/-- The morphism `Λ h_Z ⟶ h_{Z → V → U}` is an isomorphism. -/
 instance isIso_relocalizeYonedaHom_app (Z : Over V) :
     IsIso ((relocalizeYonedaHom f).app Z) :=
   NatIso.isIso_of_isIso_app _
 
-/-- A natural transformation whose components are isomorphisms is an isomorphism. -/
+/-- The natural transformation `Λ h_Z ⟶ h_{Z → V → U}` is an isomorphism. -/
 instance isIso_relocalizeYonedaHom : IsIso (relocalizeYonedaHom f) :=
   NatIso.isIso_of_isIso_app _
 
-/-- **`Λ` carries a representable presheaf to a representable presheaf**: `Λ h_Z ≅ h_{j Z}`,
-naturally in `Z`.  This is the presheaf level, general site form of Stacks 03I4 (2), and the
-relocalization analogue of Stacks 03HU. -/
+/-- The extension `Λ h_Z` of a representable presheaf is represented by `Z → V → U`, naturally in
+`Z`. -/
 noncomputable def relocalizeYonedaIso :
     yoneda ⋙ relocalizePresheafFunctor f ≅ Over.map f ⋙ yoneda :=
   asIso (relocalizeYonedaHom f)
 
-/-! ### Morphisms from a representable presheaf into `Λ G` -/
-
-/-- A factorization `ψ ≫ f = W.hom` of the structure morphism of an object `W` of `C/U` exhibits
-`W` as the image under `j = Over.map f` of the object `(W.left --ψ--> V)` of `C/V`. -/
+/-- If `ψ ≫ f = W.hom`, then `W` is the image of `ψ` under `C/V ⥤ C/U`. -/
 def relocalizeFactorIso {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     W ≅ (Over.map f).obj (Over.mk ψ) :=
   Over.isoMk (Iso.refl W.left) (by simpa using h)
 
-/-- A factorization `ψ ≫ f = W.hom` presents `h_W` as `Λ h_{(W.left, ψ)}`: it identifies `W` with
-`j (W.left, ψ)` and `Λ h_{(W.left, ψ)}` with `h_{j (W.left, ψ)}`. -/
+/-- If `ψ ≫ f = W.hom`, then `h_W` is isomorphic to `Λ h_ψ`. -/
 noncomputable def relocalizeYonedaFactorIso {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     yoneda.obj W ≅ (relocalizePresheafFunctor f).obj (yoneda.obj (Over.mk ψ)) :=
   yoneda.mapIso (relocalizeFactorIso f h) ≪≫ ((relocalizeYonedaIso f).app (Over.mk ψ)).symm
 
-/-- The morphism `h_W ⟶ Λ h_{(W.left, ψ)}` named by the *tautological* section `(ψ, 𝟙)` of
-`Λ h_{(W.left, ψ)}` over `W`.  It is the isomorphism `relocalizeYonedaFactorIso`
-(`relocalizeYonedaFactorIso_hom`), in the form in which the Yoneda lemma computes it. -/
+/-- If `ψ ≫ f = W.hom`, the morphism `h_W ⟶ Λ h_ψ` of the section `(ψ, 𝟙)` of `Λ h_ψ` over `W`. -/
 noncomputable def relocalizeYonedaFactorHom {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     yoneda.obj W ⟶ (relocalizePresheafFunctor f).obj (yoneda.obj (Over.mk ψ)) :=
   yonedaEquiv.symm ⟨⟨ψ, 𝟙 (Over.mk ψ)⟩, h⟩
 
-/-- The tautological section `(ψ, 𝟙)` is the section named by `relocalizeYonedaFactorHom`. -/
+/-- The section of `relocalizeYonedaFactorHom` is `(ψ, 𝟙)`. -/
 private theorem yonedaEquiv_relocalizeYonedaFactorHom {W : Over U} {ψ : W.left ⟶ V}
     (h : ψ ≫ f = W.hom) :
     yonedaEquiv (relocalizeYonedaFactorHom f h) =
@@ -223,8 +148,7 @@ private theorem yonedaEquiv_relocalizeYonedaFactorHom {W : Over U} {ψ : W.left 
         ((relocalizePresheafFunctor f).obj (yoneda.obj (Over.mk ψ))).obj (op W)) :=
   yonedaEquiv.apply_symm_apply _
 
-/-- The comparison of fact 1 carries the tautological section to the identification of `W` with
-`j (W.left, ψ)`: the underlying morphism of `C` of both is the identity of `W.left`. -/
+/-- The composite `h_W ⟶ Λ h_ψ ⟶ h_{ψ ≫ f}` is the identification of `W` with `ψ ≫ f`. -/
 theorem relocalizeYonedaFactorHom_comp {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     relocalizeYonedaFactorHom f h ≫ (relocalizeYonedaHom f).app (Over.mk ψ) =
       yoneda.map (relocalizeFactorIso f h).hom := by
@@ -232,8 +156,7 @@ theorem relocalizeYonedaFactorHom_comp {W : Over U} {ψ : W.left ⟶ V} (h : ψ 
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_relocalizeYonedaFactorHom]
   exact Over.OverMorphism.ext rfl
 
-/-- `relocalizeYonedaFactorIso` is the tautological section: both become the identification of `W`
-with `j (W.left, ψ)` after the comparison of fact 1, which is an isomorphism. -/
+/-- The isomorphism `h_W ≅ Λ h_ψ` is given by the section `(ψ, 𝟙)`. -/
 theorem relocalizeYonedaFactorIso_hom {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     (relocalizeYonedaFactorIso f h).hom = relocalizeYonedaFactorHom f h := by
   have hinv : (relocalizeYonedaHom f).app (Over.mk ψ) ≫
@@ -243,16 +166,8 @@ theorem relocalizeYonedaFactorIso_hom {W : Over U} {ψ : W.left ⟶ V} (h : ψ �
     ← relocalizeYonedaFactorHom_comp f h, Category.assoc, hinv]
   exact Category.comp_id _
 
-/-- **Every morphism from a representable presheaf into `Λ G` is `Λ` of a morphism from a
-representable presheaf.**  A morphism `h_W ⟶ Λ G` is a section of `Λ G` over `W`, that is a
-factorization `ψ ≫ f = W.hom` together with a section of `G` over `(W.left --ψ--> V)`, i.e. a
-morphism `σ : h_{(W.left, ψ)} ⟶ G`; and `Λ σ`, read through the presentation
-`relocalizeYonedaFactorIso` of `h_W` as `Λ h_{(W.left, ψ)}`, is the morphism one started with.
-
-This is what reduces a represented base change over `Λ G` to a represented base change over `G`:
-together with `isPullback_map_relocalize` it says that every such base change of `Λ` of a morphism
-is `Λ` of a represented base change, over an object of `C/V` with the same underlying object of
-`C`. -/
+/-- For each morphism `h_W ⟶ Λ G` there are `ψ` with `ψ ≫ f = W.hom` and `σ : h_ψ ⟶ G` such that it
+is `h_W ≅ Λ h_ψ` followed by `Λ σ`. -/
 theorem exists_eq_relocalizeYonedaFactorIso_comp {G : (Over V)ᵒᵖ ⥤ Type v} {W : Over U}
     (g : yoneda.obj W ⟶ (relocalizePresheafFunctor f).obj G) :
     ∃ (ψ : W.left ⟶ V) (h : ψ ≫ f = W.hom) (σ : yoneda.obj (Over.mk ψ) ⟶ G),
@@ -268,32 +183,18 @@ theorem exists_eq_relocalizeYonedaFactorIso_comp {G : (Over V)ᵒᵖ ⥤ Type v}
     rw [yonedaEquiv_comp, yonedaEquiv_relocalizeYonedaFactorHom, ← hp]
     exact Subtype.ext (congrArg (Sigma.mk p.val.fst) hsigma.symm)
   exact main.trans
-    (congrArg (fun t => t ≫ (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd))
+    (congrArg (fun t ↦ t ≫ (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd))
       (relocalizeYonedaFactorIso_hom f p.2).symm)
 
-/-! ### Representable morphisms and their properties
-
-A morphism property `P` of `C` gives the property `P.presheaf` of a morphism of presheaves on `C`:
-that it is representable, and that `P` holds for every represented base change of it.  Combining
-the two facts, `Λ` carries `P₁.presheaf` to `P₂.presheaf` whenever `P₂` holds for `j k` as soon as
-`P₁` holds for `k`, and conversely — the represented base changes of `Λ p` are exactly `Λ` of the
-represented base changes of `p`, over objects of `C/V` with the same underlying object of `C`. -/
-
-/-- The inverse of the presentation `relocalizeYonedaFactorIso` of `h_W` as `Λ h_{(W.left, ψ)}`,
-in terms of the comparison of fact 1. -/
+/-- The inverse of `h_W ≅ Λ h_ψ` is `Λ h_ψ ≅ h_{ψ ≫ f}` followed by the identification of `ψ ≫ f`
+with `W`. -/
 theorem relocalizeYonedaFactorIso_inv {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) :
     (relocalizeYonedaFactorIso f h).inv =
       (relocalizeYonedaIso f).hom.app (Over.mk ψ) ≫ yoneda.map (relocalizeFactorIso f h).inv := by
   simp [relocalizeYonedaFactorIso]
 
-/-- **A represented base change of `Λ p` is `Λ` of a represented base change of `p`.**  Let
-`g : h_W ⟶ Λ B` be `Λ σ` read through the presentation of `h_W` as `Λ h_{(W.left, ψ)}`, as
-`exists_eq_relocalizeYonedaFactorIso_comp` provides, and let the represented base change of `p` by
-`σ` be given by `fst₀` and `snd₀`.  Then `Λ` of that base change is a base change of `Λ p` by `g`,
-its own `snd` being `j snd₀` read through the identification of `W` with `j (W.left, ψ)`.
-
-Both facts are used: `Λ` preserves the cartesian square, and the comparison of fact 1 identifies
-its two right hand corners with representables. -/
+/-- Let `g : h_W ⟶ Λ B` be `h_W ≅ Λ h_ψ` followed by `Λ σ`. If `h_b` is the base change of `p : A ⟶
+B` along `σ`, then the object `b → V → U` represents the base change of `Λ p` along `g`. -/
 theorem isPullback_map_relocalize_of_factor {A B : (Over V)ᵒᵖ ⥤ Type v} {p : A ⟶ B}
     {W : Over U} {ψ : W.left ⟶ V} (h : ψ ≫ f = W.hom) {σ : yoneda.obj (Over.mk ψ) ⟶ B}
     {g : yoneda.obj W ⟶ (relocalizePresheafFunctor f).obj B}
@@ -308,23 +209,18 @@ theorem isPullback_map_relocalize_of_factor {A B : (Over V)ᵒᵖ ⥤ Type v} {p
     (Iso.refl _) (by simp) ?_ (by simp) ?_
   · rw [Iso.symm_hom, relocalizeYonedaFactorIso_inv, Functor.map_comp,
       ← Category.assoc, ← Category.assoc]
-    exact congrArg (fun t => t ≫ yoneda.map (relocalizeFactorIso f h).inv)
+    exact congrArg (fun t ↦ t ≫ yoneda.map (relocalizeFactorIso f h).inv)
       ((relocalizeYonedaIso f).hom.naturality snd₀)
   · simp [hg]
 
-/-- **`Λ` carries a representable morphism with property `P₁` to a representable morphism with
-property `P₂`**, as soon as `P₂` holds for `j k` whenever `P₁` holds for `k`.
-
-Every morphism `h_W ⟶ Λ B` is `Λ` of a morphism `h_{(W.left, ψ)} ⟶ B`
-(`exists_eq_relocalizeYonedaFactorIso_comp`), so a represented base change of `Λ p` is `Λ` of a
-represented base change of `p` (`isPullback_map_relocalize_of_factor`); that gives both
-representability of `Λ p` and, two base changes of one cospan being isomorphic over it, the
-property for an arbitrary represented base change. -/
+/-- Let `P₁` and `P₂` be properties of morphisms of `C/V` and `C/U` such that `P₁ k` implies `P₂`
+for the image of `k`. If `p` is representable with property `P₁`, then `Λ p` is representable with
+property `P₂`. -/
 theorem presheaf_map_relocalize {P₁ : MorphismProperty (Over V)} {P₂ : MorphismProperty (Over U)}
     [P₂.RespectsIso] (hP : ∀ {a b : Over V} (k : a ⟶ b), P₁ k → P₂ ((Over.map f).map k))
     {A B : (Over V)ᵒᵖ ⥤ Type v} {p : A ⟶ B} (hp : MorphismProperty.presheaf P₁ p) :
     MorphismProperty.presheaf P₂ ((relocalizePresheafFunctor f).map p) := by
-  refine ⟨fun W g => ?_, fun W b' g fst snd hsq => ?_⟩
+  refine ⟨fun W g ↦ ?_, fun W b' g fst snd hsq ↦ ?_⟩
   · obtain ⟨ψ, h, σ, hg⟩ := exists_eq_relocalizeYonedaFactorIso_comp f g
     obtain ⟨b, snd₀, fst₀, hpb⟩ := hp.rep σ
     exact ⟨(Over.map f).obj b, (Over.map f).map snd₀ ≫ (relocalizeFactorIso f h).inv, _,
@@ -340,28 +236,23 @@ theorem presheaf_map_relocalize {P₁ : MorphismProperty (Over V)} {P₂ : Morph
     rw [← hsnd, P₂.cancel_left_of_respectsIso, P₂.cancel_right_of_respectsIso]
     exact hP snd₀ (hp.property σ fst₀ snd₀ hpb)
 
-/-- **Conversely, a representable morphism whose image under `Λ` has property `P₂` has property
-`P₁`**, as soon as `P₁` holds for `k` whenever `P₂` holds for `j k`.
-
-A represented base change of `p` by `σ : h_a ⟶ B` becomes, under `Λ`, a represented base change of
-`Λ p` by `Λ σ` whose `snd` is `j snd₀` up to isomorphism, so the hypothesis applies to it.
-Representability of `p` is assumed rather than deduced: it is what the consumer has about the
-morphism it starts from, and `Λ` does not visibly reflect it. -/
+/-- Let `P₁` and `P₂` be properties of morphisms of `C/V` and `C/U` such that `P₂` for the image of
+`k` implies `P₁ k`. If `p` is representable and `Λ p` has property `P₂`, then `p` has property `P₁`.
+-/
 theorem presheaf_of_presheaf_map_relocalize
     {P₁ : MorphismProperty (Over V)} {P₂ : MorphismProperty (Over U)} [P₂.RespectsIso]
     (hP : ∀ {a b : Over V} (k : a ⟶ b), P₂ ((Over.map f).map k) → P₁ k)
     {A B : (Over V)ᵒᵖ ⥤ Type v} {p : A ⟶ B} (hrep : yoneda.relativelyRepresentable p)
     (hp : MorphismProperty.presheaf P₂ ((relocalizePresheafFunctor f).map p)) :
     MorphismProperty.presheaf P₁ p := by
-  refine ⟨hrep, fun a b σ fst snd hsq => ?_⟩
+  refine ⟨hrep, fun a b σ fst snd hsq ↦ ?_⟩
   have h : (a.hom : a.left ⟶ V) ≫ f = ((Over.map f).obj a).hom := rfl
   have key := hp.property _ _ _ (isPullback_map_relocalize_of_factor f
     (W := (Over.map f).obj a) (ψ := a.hom) h (σ := σ) (snd₀ := snd) (fst₀ := fst) rfl hsq)
   exact hP snd ((P₂.cancel_right_of_respectsIso _ _).1 key)
 
-/-- **`Λ` of a relative diagonal is the relative diagonal of `Λ`**, read through the comparison
-isomorphism which fact 2 provides.  Both sides have the same two components, `Λ` of the identity
-and the identity. -/
+/-- The extension of the diagonal of `p` is the diagonal of `Λ p`, under the isomorphism of `Λ` of
+the fibre product with the fibre product. -/
 theorem relocalize_map_diagonal {A B : (Over V)ᵒᵖ ⥤ Type v} (p : A ⟶ B) :
     (relocalizePresheafFunctor f).map (pullback.diagonal p) ≫
         (PreservesPullback.iso (relocalizePresheafFunctor f) p p).hom =
@@ -371,5 +262,3 @@ theorem relocalize_map_diagonal {A B : (Over V)ᵒᵖ ⥤ Type v} (p : A ⟶ B) 
 end OverShriek
 
 end CategoryTheory
-
-end

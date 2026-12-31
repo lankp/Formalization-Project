@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwoAffineCech/SquareModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -10,24 +11,21 @@ public import SchemeTheory.ConstructionsOfSchemes.TwoAffineCech.AffineModel
 public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
 
 /-!
-# The two-term Čech engine on an arbitrary affine base change
+# The Čech complex of an invertible module on a base change
 
-The results of `SchemeTheory.ConstructionsOfSchemes.TwoAffineCech.AffineModel` are stated for the
-chosen fibre product `X_A = Spec A ×_k X`. This file restates them for any cartesian square
-`XT ⟶ X`, `XT ⟶ Spec A` over `X ⟶ Spec k` and `Spec A ⟶ Spec k`, with the two-affine cover of
-`XT` pulled back from `X`, by transporting the finite projective model along the comparison
-isomorphism `XT ≅ X_A`.
+Let `X` be a proper scheme over a field `k`, covered by two affine opens, `A` a `k`-algebra, `X_A` a
+base change of `X` to `Spec A` and `L` an invertible module on `X_A`. If the cohomology of degree
+`1` of `L` vanishes on all fibres, then the module of global sections of `L` is finite projective
+over `A` and commutes with base change.
 
 ## Main results
 
-* `DCAG.TwoAffineCech.hasFiniteProjectiveModel_of_isPullback`: the two-term Čech differential
-  of an invertible module on `XT` has a finite projective model.
-* `DCAG.TwoAffineCech.surjective_cechD_of_isPullback`: if `H¹` vanishes on every fibre, the
-  differential is surjective.
-* `DCAG.TwoAffineCech.projective_ker_cechD_of_isPullback`: if `H¹` vanishes on every fibre,
-  its kernel `H⁰` is a finite projective `A`-module.
-* `DCAG.TwoAffineCech.finrank_residueField_tensor_ker_cechD_of_isPullback`: under the same
-  hypothesis, the rank of `H⁰` at a point is the dimension of `H⁰` of the fibre.
+* `DCAG.TwoAffineCech.hasFiniteProjectiveModel_of_isPullback`: a model of the Čech complex by finite
+  projective modules.
+* `DCAG.TwoAffineCech.surjective_cechD_of_isPullback`: the surjectivity of the Čech differential.
+* `DCAG.TwoAffineCech.projective_ker_cechD_of_isPullback`: its kernel is finite projective.
+* `DCAG.TwoAffineCech.finrank_residueField_tensor_ker_cechD_of_isPullback`: the rank of the kernel
+  at a point.
 -/
 
 @[expose] public noncomputable section
@@ -47,36 +45,36 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (fX : X ⟶ Spec (.of k)) [IsPr
   (hT : IsPullback gT fT fX (Spec.map (CommRingCat.ofHom (algebraMap k A))))
   (L : XT.Modules) [DCAG.Ample.IsInvertibleModule XT L]
 
-/-- The two-affine cover of `XT` pulled back from `X`. -/
-abbrev sqCover : Cover.{u} → XT.Opens := fun i => gT ⁻¹ᵁ U i
+/-- The covering of `X_A` by the inverse images of the two affine opens of `X`. -/
+abbrev sqCover : Cover.{u} → XT.Opens := fun i ↦ gT ⁻¹ᵁ U i
 
 include hU in
-/-- The opens `gT ⁻¹ᵁ U i` cover `XT`. -/
+/-- The inverse images of the two opens cover `X_A`. -/
 theorem iSup_sqCover : (⊤ : XT.Opens) = ⨆ i, sqCover U gT i := by
   rw [← Scheme.Hom.preimage_iSup, ← hU, Scheme.Hom.preimage_top]
 
 omit [IsProper fX] in
 include hT hUaff in
-/-- Each pulled-back open `gT ⁻¹ᵁ U i` is affine. -/
+/-- The inverse images of the two opens are affine. -/
 theorem isAffineOpen_sqCover (i : Cover.{u}) : IsAffineOpen (sqCover U gT i) :=
   have : IsAffineHom gT := MorphismProperty.of_isPullback hT.flip (isAffineHom_of_isAffine _)
   (hUaff i).preimage _
 
 include hT in
-/-- The base change `fT : XT ⟶ Spec A` of `fX` is separated. -/
+/-- The morphism `X_A ⟶ Spec A` is separated. -/
 theorem isSeparated_of_isPullback' : IsSeparated fT :=
   MorphismProperty.of_isPullback hT inferInstance
 
 include hT in
-/-- The base change `fT : XT ⟶ Spec A` of `fX` is proper. -/
+/-- The morphism `X_A ⟶ Spec A` is proper. -/
 theorem isProper_of_isPullback' : IsProper fT :=
   MorphismProperty.of_isPullback hT inferInstance
 
 omit [IsProper fX] in
 include hT in
-/-- An invertible module on a base change of `X` to an affine scheme is flat over the base. -/
+/-- An invertible module on `X_A` is flat over `A`. -/
 theorem isFlatOver_of_isPullback : IsFlatOver fT.toLRSHom.toShHom L := by
-  have hL' : SheafOfModules.IsInvertible _ _ L := isInvertible_of_isInvertibleModule L
+  have hL' : DCAG.SheafOfModules.IsInvertible _ _ L := isInvertible_of_isInvertibleModule L
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} L :=
     (DCAG.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry L).mp
       (@DCAG.Divisors.isFiniteLocallyFree_of_isInvertible _ L hL')
@@ -84,8 +82,7 @@ theorem isFlatOver_of_isPullback : IsFlatOver fT.toLRSHom.toShHom L := by
   exact AlgebraicGeometry.VectorBundleCodimensionOne.isFlatOver_of_isFiniteLocallyFree _ L
 
 include hT hUaff in
-/-- Each term of the alternating Čech complex of `L` for the pulled-back cover is a flat
-`A`-module. -/
+/-- The terms of the Čech complex of `L` are flat over `A`. -/
 theorem flat_cech_of_isPullback (n : ℕ) :
     Module.Flat A ((DCAG.Cech.alternatingCechModuleComplex fT (sqCover U gT) L).X n) :=
   have : IsSeparated fT := isSeparated_of_isPullback' fX gT fT hT
@@ -93,8 +90,8 @@ theorem flat_cech_of_isPullback (n : ℕ) :
     (isFlatOver_of_isPullback fX gT fT hT L) n
 
 include hU hUaff hT in
-/-- **The two-term Čech differential of an invertible module on any base change of `X` to an
-affine scheme has a finite projective model.** -/
+/-- The Čech differential of an invertible module on `X_A` has a model by finite projective
+`A`-modules. -/
 theorem hasFiniteProjectiveModel_of_isPullback :
     DCAG.TwoTermComplex.HasFiniteProjectiveModel (cechD fT (sqCover U gT) L) := by
   let e : XT ≅ pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) fX := hT.flip.isoPullback
@@ -115,7 +112,7 @@ theorem hasFiniteProjectiveModel_of_isPullback :
   have hcomm := baseChangeEquiv_comm (RingHom.id A) (baseFamily fX) fT e.hom hsq
     (baseCover fX U) LA (isAffineOpen_baseCover fX U hUaff)
   have h1 := hbc.of_linearEquiv _ _ _ hcomm
-  have hcover : (fun i => e.hom ⁻¹ᵁ (baseCover fX U (A := A) i)) = sqCover U gT := by
+  have hcover : (fun i ↦ e.hom ⁻¹ᵁ (baseCover fX U (A := A) i)) = sqCover U gT := by
     funext i
     rw [← Scheme.Hom.comp_preimage, he₂]
   have h2 : DCAG.TwoTermComplex.HasFiniteProjectiveModel
@@ -127,7 +124,8 @@ theorem hasFiniteProjectiveModel_of_isPullback :
   exact h2.of_linearEquiv _ _ _ (cechD_congr fT (sqCover U gT) iso)
 
 include hU hUaff hT in
-/-- **If `H¹` vanishes on every fibre, the two-term Čech differential is onto.** -/
+/-- If the cohomology of degree `1` of `L` vanishes on all fibres, then the Čech differential is
+surjective. -/
 theorem surjective_cechD_of_isPullback
     (h : ∀ x : Spec (.of A), Module.finrank ((Spec (.of A)).residueField x)
       (fibreCohomology fT L x 1) = 0) :
@@ -135,7 +133,7 @@ theorem surjective_cechD_of_isPullback
   have : IsProper fT := isProper_of_isPullback' fX gT fT hT
   have hmodel := hasFiniteProjectiveModel_of_isPullback fX U hU hUaff gT fT hT L
   have := flat_cech_of_isPullback fX U hUaff gT fT hT L 1
-  refine hmodel.surjective_of_forall fun p => ?_
+  refine hmodel.surjective_of_forall fun p ↦ ?_
   have hfin := hmodel.finiteDimensional_coker_fibre p
   have hdim := finrank_cohomologyOverField_one_eq fT (sqCover U gT) L
     (iSup_sqCover U hU gT) (isAffineOpen_sqCover fX U hUaff gT fT hT) p
@@ -145,8 +143,8 @@ theorem surjective_cechD_of_isPullback
   exact hsub
 
 include hU hUaff hT in
-/-- **If `H¹` vanishes on every fibre, `H⁰`, the kernel of the two-term Čech differential, is a
-finite projective module.** -/
+/-- If the cohomology of degree `1` of `L` vanishes on all fibres, then the kernel of the Čech
+differential is a finite projective `A`-module. -/
 theorem projective_ker_cechD_of_isPullback
     (h : ∀ x : Spec (.of A), Module.finrank ((Spec (.of A)).residueField x)
       (fibreCohomology fT L x 1) = 0) :
@@ -157,8 +155,9 @@ theorem projective_ker_cechD_of_isPullback
     (surjective_cechD_of_isPullback fX U hU hUaff gT fT hT L h)
 
 include hU hUaff hT in
-/-- **The rank of `H⁰` at a point is the dimension of `H⁰` of the fibre**, when every fibre has
-vanishing `H¹`. -/
+/-- If the cohomology of degree `1` of `L` vanishes on all fibres, then the rank of the kernel of
+the Čech differential at a point is the dimension of the space of global sections of `L` on the
+fibre. -/
 theorem finrank_residueField_tensor_ker_cechD_of_isPullback
     (h : ∀ x : Spec (.of A), Module.finrank ((Spec (.of A)).residueField x)
       (fibreCohomology fT L x 1) = 0) (p : PrimeSpectrum A) :

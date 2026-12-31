@@ -2,84 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjBridge/SituationComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.ModuleValuedComplex
 public import Preliminaries.CommutativeAlgebra.DirectSum.GradedRingEquiv
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.RelativeProjSectionRings
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.SectionRing
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjBridge.Basic
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
 
 /-!
-# The two relative-`Proj` substrates have the same graded rings of local sections
+# Two graded rings of sections of a sheaf of graded algebras
 
-This repository carries two inputs for the relative homogeneous spectrum of a quasi-coherent
-graded `𝒪_S`-algebra. One is
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`, whose section ring over an open
-is graded by `DirectSum.of_mul_of` read off the multiplication of the algebra. The other is
-`DCAG.RelativeProj.Situation`, whose section ring carries the graded structure selected by
-`Classical.choice` from `DCAG.RelativeProj.Situation.sectionRingStructure_exists`. **For one and
-the same sheaf of graded algebras this file identifies the two section rings as graded rings.**
-
-The underlying additive groups and the gradings are equal by `rfl`: both are
-`⨁_{k ≥ 0} Γ(𝒜ₖ, U)` graded by the summands. The one divergence is the `CommRing` instance, and
-it closes in a single step, because the chosen structure's defining equation
-`mul_homogeneous` says its multiplication of homogeneous sections is the multiplication of the
-graded algebra — which is what `SheafGradedAlgebra.gMul_def` says by `rfl`. So the comparison is
-carried by the **identity map**, and no transport appears anywhere.
+Let `A` be a commutative sheaf of graded algebras on a scheme `S`, zero in negative degrees and with
+quasi-coherent homogeneous parts. The graded rings of sections of `A` as a `SheafGradedAlgebra` and
+as a `RelativeProj.Situation` are isomorphic, compatibly with the functions on the base and with
+restriction.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjBridge.situationOfGradedAlgebra`: the
-  `DCAG.RelativeProj.Situation` on the same data as
-  `DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra`.
-* `…situationSectionRingEquiv`: **the two graded rings of local sections over an open are the
-  same ring.**
-* `…situationSectionGradedHom` and `…situationSectionGradedInv`: that isomorphism and its inverse
-  as homomorphisms of graded rings.
-
-## Main results
-
-* `…gMul_situationOfGradedAlgebra`: the two multiplications of homogeneous sections agree.
-* `…situationSectionRingEquiv_of`: the comparison is the identity on a homogeneous section.
-* `…situationSectionRingEquiv_strHom`: it carries the structure map to the canonical map from the
-  structure sheaf.
-* `…situationSectionRingEquiv_resRingHom`: **it is natural in the open.**
-
-## Implementation notes
-
-The comparison is assembled by `DirectSum.gradedCongrRingEquiv` from the degreewise identity
-`AddEquiv.refl`, with the two type families passed explicitly; without that the elaborator spends
-the whole heartbeat budget in `whnf` on the section groups of a sheaf of modules.
-
-`DCAG.RelativeProj.Situation.sectionRingGradedRing` is indexed by `U : s.base.Opens`. For
-`s = situationOfGradedAlgebra …` that type is `S.Opens` definitionally, but the situation is a
-plain `def`, which instance search does not unfold, so `Semiring (s.sectionRing U)` is not
-synthesizable for `U : S.Opens`. `…gcommRingSituationOfGradedAlgebra` is that instance with
-`U : S.Opens`; its body is the same term.
-
-## Not done here
-
-This settles the algebra of the comparison of the two presentations of a relative `Proj`, in full
-generality. **The glueing is settled elsewhere**, and no longer remains: the two presentations are
-glued by two different frameworks — `DCAG.AlgebraicGeometry.RelativeProj.RelativeProjData` on
-the `SheafGradedAlgebra` side and `DCAG.RelativeProj.Data` on the `Situation` side — so that
-`AlgebraicGeometry.reesDataIso`, which compares two `DCAG.RelativeProj.Data`, does not apply;
-but `DCAG.AlgebraicGeometry.ProjPresentation.exists_iso_relativeProj`
-(`library/SchemeTheory/ConstructionsOfSchemes/ProjPresentationCompare/Basic.lean`) compares exactly
-those two
-frameworks, from a graded ring isomorphism over each affine open of the base — which is what the
-comparison above supplies. `AlgebraicGeometry.ProjectiveBundlePresentationsAgree` is proved that
-way, as `AlgebraicGeometry.projectiveBundlePresentationsAgree` in
-`library/SchemeTheory/MorphismsOfSchemes/Projective/BaseChange.lean`, and the same route puts the
-Rees algebra on the `SheafGradedAlgebra` substrate in
-`library/SchemeTheory/Divisors/ReesProjBridge.lean`.
-
-Only the algebra is treated here. The same comparison for a graded module over it is
-`StacksFrontier.AlgebraicGeometry.RelativeProjBridge.SituationModuleComparison`, where it is easier:
-a graded module carries no structure chosen by `Classical.choice`, so the two graded scalar
-actions are equal as instances rather than degreewise.
+* `situationOfGradedAlgebra`: the sheaf of graded algebras `A`, as a `RelativeProj.Situation`.
 
 ## References
 
@@ -103,10 +47,7 @@ variable {S : Scheme.{u}} (A : SheafOfModules.GradedAlgebra.{u, u} S.ringCatShea
 
 /-! ### The situation on the same data -/
 
-/-- **The relative-`Proj` situation of a sheaf of graded algebras**, on the same data as
-`DCAG.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra`. The two carry the same
-pieces and the same multiplication, so every comparison below is between two gradings of one
-additive group. -/
+/-- The sheaf of graded algebras `A`, as a `RelativeProj.Situation`. -/
 def situationOfGradedAlgebra : DCAG.RelativeProj.Situation.{u} where
   base := S
   algebra := A
@@ -114,9 +55,7 @@ def situationOfGradedAlgebra : DCAG.RelativeProj.Situation.{u} where
   negative_isZero n hn := isZero_piece_of_neg A hneg n hn
   isQuasicoherent := hqc
 
-/-- The graded-ring structure on the homogeneous sections over an open, indexed by `S.Opens`.
-This is `DCAG.RelativeProj.Situation.sectionRingGradedRing` verbatim; see the implementation
-notes for why the restatement is needed. -/
+/-- The homogeneous sections over an open of `S` form a commutative graded ring. -/
 instance gcommRingSituationOfGradedAlgebra (U : S.Opens) :
     DirectSum.GCommRing ((situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U) :=
   DCAG.RelativeProj.Situation.sectionRingGradedRing
@@ -124,9 +63,7 @@ instance gcommRingSituationOfGradedAlgebra (U : S.Opens) :
 
 /-! ### The comparison -/
 
-/-- **The two multiplications of homogeneous sections agree.** On the `SheafGradedAlgebra` side
-this is `SheafGradedAlgebra.gMul_def`, true by `rfl`; on the `Situation` side it is the defining
-equation `mul_homogeneous` of the chosen section-ring structure. -/
+/-- The two products of homogeneous sections are equal. -/
 theorem gMul_situationOfGradedAlgebra (U : S.Opens) (i j : ℕ)
     (a : (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U i)
     (b : (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U j) :
@@ -140,29 +77,29 @@ theorem gMul_situationOfGradedAlgebra (U : S.Opens) (i j : ℕ)
     (eq_of_heq ((DCAG.RelativeProj.Situation.sectionRingStructure
       (situationOfGradedAlgebra A hcomm hneg hqc)).mul_homogeneous U i j a b)).symm
 
-/-- **The graded rings of local sections of the two substrates over an open are the same ring.**
-The map is the identity; only the two `CommRing` instances have to be reconciled, which
-`DCAG.AlgebraicGeometry.RelativeProjBridge.gMul_situationOfGradedAlgebra` does degreewise. -/
+/-- The isomorphism of the two rings of sections over an open; it is the identity on homogeneous
+sections. -/
 def situationSectionRingEquiv (U : S.Opens) :
     (toSheafGradedAlgebra A hcomm hneg hqc).sectionRing U ≃+*
       (situationOfGradedAlgebra A hcomm hneg hqc).sectionRing U :=
   DirectSum.gradedCongrRingEquiv
-    (A := fun k : ℕ => (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
-    (B := fun k : ℕ => (situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
-    (fun _ => AddEquiv.refl _)
-    (fun i j a b => gMul_situationOfGradedAlgebra A hcomm hneg hqc U i j a b)
+    (A := fun k : ℕ ↦ (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
+    (B := fun k : ℕ ↦ (situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
+    (fun _ ↦ AddEquiv.refl _)
+    (fun i j a b ↦ gMul_situationOfGradedAlgebra A hcomm hneg hqc U i j a b)
 
-/-- The comparison leaves a homogeneous section where it is. -/
+/-- The isomorphism of the two rings of sections is the identity on homogeneous sections. -/
 theorem situationSectionRingEquiv_of (U : S.Opens) (k : ℕ)
     (y : (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k) :
     situationSectionRingEquiv A hcomm hneg hqc U (DirectSum.of _ k y) =
       DirectSum.of ((situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U) k y :=
   DirectSum.gradedCongr_of
-    (A := fun k : ℕ => (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
-    (B := fun k : ℕ => (situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
-    (fun _ => AddEquiv.refl _) k y
+    (A := fun k : ℕ ↦ (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
+    (B := fun k : ℕ ↦ (situationOfGradedAlgebra A hcomm hneg hqc).sectionPieces U k)
+    (fun _ ↦ AddEquiv.refl _) k y
 
-/-- The inverse comparison leaves a homogeneous section where it is. -/
+/-- The inverse of the isomorphism of the two rings of sections is the identity on homogeneous
+sections. -/
 theorem situationSectionRingEquiv_symm_of (U : S.Opens) (k : ℕ)
     (y : (toSheafGradedAlgebra A hcomm hneg hqc).sectionPieces U k) :
     (situationSectionRingEquiv A hcomm hneg hqc U).symm
@@ -173,7 +110,7 @@ theorem situationSectionRingEquiv_symm_of (U : S.Opens) (k : ℕ)
 
 /-! ### Compatibility with the gradings -/
 
-/-- The comparison preserves degrees. -/
+/-- The isomorphism of the two rings of sections preserves degrees. -/
 theorem situationSectionRingEquiv_mem_grading (U : S.Opens) (k : ℕ)
     {x : (toSheafGradedAlgebra A hcomm hneg hqc).sectionRing U}
     (hx : x ∈ (toSheafGradedAlgebra A hcomm hneg hqc).grading U k) :
@@ -183,7 +120,7 @@ theorem situationSectionRingEquiv_mem_grading (U : S.Opens) (k : ℕ)
   rw [situationSectionRingEquiv_of]
   exact ⟨y, rfl⟩
 
-/-- The inverse comparison preserves degrees. -/
+/-- The inverse of the isomorphism of the two rings of sections preserves degrees. -/
 theorem situationSectionRingEquiv_symm_mem (U : S.Opens) (k : ℕ)
     {x : (situationOfGradedAlgebra A hcomm hneg hqc).sectionRing U}
     (hx : x ∈ (situationOfGradedAlgebra A hcomm hneg hqc).sectionRingGrading U k) :
@@ -192,14 +129,15 @@ theorem situationSectionRingEquiv_symm_mem (U : S.Opens) (k : ℕ)
   obtain ⟨y, rfl⟩ := hx
   exact ⟨y, (situationSectionRingEquiv_symm_of A hcomm hneg hqc U k y).symm⟩
 
-/-- **The comparison as a homomorphism of graded rings.** -/
+/-- The isomorphism of the two rings of sections, as a homomorphism of graded rings. -/
 def situationSectionGradedHom (U : S.Opens) :
     (toSheafGradedAlgebra A hcomm hneg hqc).grading U →+*ᵍ
       (situationOfGradedAlgebra A hcomm hneg hqc).sectionRingGrading U where
   toRingHom := (situationSectionRingEquiv A hcomm hneg hqc U).toRingHom
   map_mem hx := situationSectionRingEquiv_mem_grading A hcomm hneg hqc U _ hx
 
-/-- **The inverse comparison as a homomorphism of graded rings.** -/
+/-- The inverse of the isomorphism of the two rings of sections, as a homomorphism of graded rings.
+-/
 def situationSectionGradedInv (U : S.Opens) :
     (situationOfGradedAlgebra A hcomm hneg hqc).sectionRingGrading U →+*ᵍ
       (toSheafGradedAlgebra A hcomm hneg hqc).grading U where
@@ -213,7 +151,7 @@ theorem situationSectionGradedHom_comp_inv (U : S.Opens) :
         (situationSectionGradedInv A hcomm hneg hqc U) =
       GradedRingHom.id
         ((situationOfGradedAlgebra A hcomm hneg hqc).sectionRingGrading U) :=
-  GradedRingHom.ext fun x =>
+  GradedRingHom.ext fun x ↦
     (situationSectionRingEquiv A hcomm hneg hqc U).apply_symm_apply x
 
 /-- The composite of `situationSectionGradedHom` followed by `situationSectionGradedInv` is the
@@ -222,13 +160,13 @@ theorem situationSectionGradedInv_comp_hom (U : S.Opens) :
     (situationSectionGradedInv A hcomm hneg hqc U).comp
         (situationSectionGradedHom A hcomm hneg hqc U) =
       GradedRingHom.id ((toSheafGradedAlgebra A hcomm hneg hqc).grading U) :=
-  GradedRingHom.ext fun x =>
+  GradedRingHom.ext fun x ↦
     (situationSectionRingEquiv A hcomm hneg hqc U).symm_apply_apply x
 
 /-! ### The structure map, and naturality in the open -/
 
-/-- **The comparison carries the structure map to the canonical map from the structure sheaf.**
-Both send a function to its multiple of the unit section, placed in degree zero. -/
+/-- The isomorphism of the two rings of sections is compatible with the homomorphisms from the
+functions on the base. -/
 theorem situationSectionRingEquiv_strHom (U : S.Opens) (r : Γ(S, U)) :
     situationSectionRingEquiv A hcomm hneg hqc U
         ((toSheafGradedAlgebra A hcomm hneg hqc).strHom U r) =
@@ -237,8 +175,7 @@ theorem situationSectionRingEquiv_strHom (U : S.Opens) (r : Γ(S, U)) :
     ((DCAG.RelativeProj.Situation.sectionRingStructure
       (situationOfGradedAlgebra A hcomm hneg hqc)).baseMap_apply U r).symm
 
-/-- **The comparison is natural in the open.** Both restrictions are, on a homogeneous section,
-the restriction map of its homogeneous piece. -/
+/-- The isomorphisms of the two rings of sections commute with restriction. -/
 theorem situationSectionRingEquiv_resRingHom {U V : S.Opens} (h : U ≤ V)
     (x : (toSheafGradedAlgebra A hcomm hneg hqc).sectionRing V) :
     situationSectionRingEquiv A hcomm hneg hqc U

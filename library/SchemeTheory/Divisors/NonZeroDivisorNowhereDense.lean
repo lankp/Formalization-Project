@@ -2,44 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Meromorphic/NonZeroDivisorNowhereDense.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.Topology.GDelta.Basic
 
 /-!
 # The vanishing locus of a nonzerodivisor is nowhere dense
 
-Let `X` be a scheme, `U` an affine open of `X` and `b ∈ Γ(X, U)` a nonzerodivisor. Then the
-locus in `U` where `b` vanishes is nowhere dense in `X`. This is the topological input of the
-support clauses of Stacks Tag 02P0: there the denominator ideal `I` of a regular meromorphic
-section satisfies `(b) ⊆ I` on a suitable affine open, so `V(I) ⊆ V(b)` is nowhere dense.
+Let `X` be a scheme, `U` an affine open of `X` and `b ∈ Γ(X, U)` a nonzerodivisor. The locus in `U`
+where `b` vanishes is nowhere dense in `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.inf_basicOpen_ne_bot_of_mem_nonZeroDivisors`: on an affine open, the basic
-  open of a nonzerodivisor meets every nonempty open subset. Equivalently, that basic open is
-  dense in the affine open.
-* `AlgebraicGeometry.isNowhereDense_sdiff_basicOpen_of_mem_nonZeroDivisors`: the complement of
-  that basic open inside the affine open is nowhere dense in `X`.
-
-## Implementation notes
-
-The ring-theoretic content is a single line: if `b` is a nonzerodivisor and `f * b` is
-nilpotent then `f` is nilpotent, because `fⁿ bⁿ = 0` and `bⁿ` is again a nonzerodivisor. The
-translation into geometry is
-`AlgebraicGeometry.Scheme.isNilpotent_iff_basicOpen_eq_bot_of_isCompact`
-— which needs only quasi-compactness of `U` — together with
-`AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le`, which needs `U` affine and supplies a
-basic open of `U` inside a given open neighbourhood.
-
-Nowhere density is then proved by hand rather than through a subspace argument. Writing
-`Z = U \ X.basicOpen b`, the set `Z` is closed in `U` because `X.basicOpen b ≤ U`, so
-`closure Z ∩ U = Z`; and a point of `interior (closure Z)` lies in `closure U`, so its
-neighbourhood `interior (closure Z)` meets `U` in a nonempty open subset of `U` disjoint from
-`X.basicOpen b`, contradicting density.
+* `AlgebraicGeometry.inf_basicOpen_ne_bot_of_mem_nonZeroDivisors`: on an affine open `U` of a
+  scheme, the basic open set of a nonzerodivisor `b ∈ Γ(X, U)` meets every nonempty open subset of
+  `U`: it is dense in `U`
+* `AlgebraicGeometry.isNowhereDense_sdiff_basicOpen_of_mem_nonZeroDivisors`: on an affine open `U`
+  of a scheme, the part of `U` where a nonzerodivisor `b ∈ Γ(X, U)` vanishes is a nowhere dense
+  subset of `X`
 
 ## References
 
@@ -58,8 +40,7 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- A power of a nonzerodivisor only annihilates what the element itself annihilates: if `f * b`
-is nilpotent and `b` is a nonzerodivisor, then `f` is nilpotent. -/
+/-- If `f * b` is nilpotent and `b` is a nonzerodivisor, then `f` is nilpotent. -/
 theorem isNilpotent_of_isNilpotent_mul_of_mem_nonZeroDivisors {R : Type*} [CommRing R]
     {f b : R} (hb : b ∈ R⁰) (h : IsNilpotent (f * b)) : IsNilpotent f := by
   obtain ⟨n, hn⟩ := h
@@ -82,9 +63,8 @@ theorem inf_basicOpen_ne_bot_of_mem_nonZeroDivisors {U : X.Opens} (hU : IsAffine
   rw [← hbot, X.basicOpen_mul]
   exact inf_le_inf_right _ hfW
 
-/-- **The vanishing locus of a nonzerodivisor is nowhere dense.** On an affine open `U` of a
-scheme, the part of `U` where a nonzerodivisor `b ∈ Γ(X, U)` vanishes is a nowhere dense subset
-of `X`. -/
+/-- On an affine open `U` of a scheme, the part of `U` where a nonzerodivisor `b ∈ Γ(X, U)` vanishes
+is a nowhere dense subset of `X`. -/
 theorem isNowhereDense_sdiff_basicOpen_of_mem_nonZeroDivisors {U : X.Opens}
     (hU : IsAffineOpen U) {b : Γ(X, U)} (hb : b ∈ (Γ(X, U))⁰) :
     IsNowhereDense ((U : Set X) \ (X.basicOpen b : Set X)) := by

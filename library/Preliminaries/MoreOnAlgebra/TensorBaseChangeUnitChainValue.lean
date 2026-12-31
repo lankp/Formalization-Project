@@ -2,70 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeUnitChainValue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TensorBaseChangeBridge
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLift
 
 /-!
-# The keystone at a K-flat pair, with the [stacks 068I] candidate replaced by its value
+# The base change of a derived tensor product at K-flat complexes
 
-`Dualizing.eq_derivedTensorBaseChange_iff_unit_monoidal` says that the [stacks 068I] candidate
-`μ'` agrees with the lax monoidal structure map `Dualizing.derivedTensorBaseChange` of derived base
-change if and only if the unit `η` of [stacks 0GMT] is monoidal for `μ'` and the lax structure
-`Dualizing.restrictScalarsDerivedLaxTensor` of derived restriction of scalars.  In that equation
-`μ'` still occurs as the opaque component of the transported monoidality isomorphism of
-[stacks 068I].
-
-`Dualizing.tensorBaseChangeMor_comp_eq_q_obj` evaluates that component at a pair of localizations
-of K-flat complexes, but only after postcomposition with the two invertible factors that identify
-`F (Q K ⊗ᴸ_R Q L)` with the class of `A ⊗_R (K ⊗_R L)`.  Those two factors are exactly the `hom` of
-`DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`, so the evaluation can be solved for `μ'`
-itself.  This file does that, and substitutes the result into the keystone.
-
-What comes out is the keystone at a K-flat pair as one equation of morphisms
-`Q K ⊗ᴸ_R Q L ⟶ Res_f (F (Q K ⊗ᴸ_R Q L))` in `D(R)` whose factors are, in order: the unit of
-[stacks 0GMT] in both variables; the lax monoidal structure map of derived restriction of scalars;
-the [stacks 0A63] tensor of two components of the model comparison `comparison`; the K-flat
-description `CochainComplex.DerivedTensor.derivedTensor_comparison` of the [stacks 0A63] tensor
-product over `A`; the ordinary tensor base-change isomorphism `e` of total complexes, pinned
-summand by summand by `CochainComplex.DerivedTensor.IsTensorBaseChangeIso`; and the K-flat
-description of `F (Q K ⊗ᴸ_R Q L)`.  Every one of those but the lax structure map is a localized
-chain map or a localization comparison.  So the only object of the keystone that is still not
-chain-level is the lax monoidal structure map of restriction of scalars, i.e. the inverse component
-of [stacks 0E1W], and `Dualizing.restrictScalarsDerivedProjection_eq_evaluation` is the hook
-through which its computed values enter.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.  What this file changes is that the other
-hypothesis, at a K-flat pair, no longer mentions the transported monoidality isomorphism of
-[stacks 068I], only the ordinary tensor base-change isomorphism of total complexes.
+Let `f : R → A` be a homomorphism of commutative rings and `K` and `L` K-flat complexes of
+`R`-modules. The morphism `(K ⊗ᴸ_R A) ⊗ᴸ_A (L ⊗ᴸ_R A) ⟶ (K ⊗ᴸ_R L) ⊗ᴸ_R A` is given by the
+isomorphism of the tensor products of complexes.
 
 ## Main results
 
-* `Dualizing.tensorBaseChangeMor_eq_q_obj` -- **the value of the [stacks 068I] candidate** at a
-  pair of localizations of K-flat complexes, with nothing postcomposed:
-  `Dualizing.tensorBaseChangeMor_comp_eq_q_obj` solved for the candidate across
-  `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`.
-
-## Implementation notes
-
-The hypothesis `hK` enters only through
-`DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`, whose invertibility needs the total
-tensor complex of `K` and `L` to be K-flat; `hL` enters there and in
-`CochainComplex.DerivedTensor.derivedTensor_comparison` over `R`.  Neither is used by
-`Dualizing.eq_derivedTensorBaseChange_iff_unit_monoidal`, which holds at arbitrary objects.
+* `Dualizing.tensorBaseChangeMor_eq_q_obj`: the formula for the morphism.
 
 ## References
 
 * [Stacks Project, Tag 0A63](https://stacks.math.columbia.edu/tag/0A63)
 * [Stacks Project, Tag 068I](https://stacks.math.columbia.edu/tag/068I)
-* [Stacks Project, Tag 0E1W](https://stacks.math.columbia.edu/tag/0E1W)
-* [Stacks Project, Tag 0GMT](https://stacks.math.columbia.edu/tag/0GMT)
 -/
 
 @[expose] public section
@@ -92,18 +50,9 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **The value of the [stacks 068I] candidate at a pair of localizations of K-flat complexes.**
-
-`Dualizing.tensorBaseChangeMor_comp_eq_q_obj` gives the value of `μ'` composed with
-`F (derivedTensor_comparison)` and `comparison` at the total tensor complex; those two factors are
-the `hom` of `DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso`, which is invertible, so the
-equation solves for `μ'`.
-
-The result: `μ'` at `(Q K, Q L)` is the [stacks 0A63] tensor over `A` of the two components of the
-model comparison, then the K-flat description of the [stacks 0A63] tensor product over `A`, then
-the ordinary tensor base-change isomorphism `e` of total complexes, then the inverse of the K-flat
-description of `F (Q K ⊗ᴸ_R Q L)`.  Nothing in it is a derived-functor lift or an adjoint
-transpose, and the total derived model `D` of [stacks 068I] does not occur. -/
+/-- Let `K` and `L` be K-flat complexes. The morphism `tensorBaseChangeMor` at `K` and `L` is the
+isomorphism `e` of tensor products of complexes, taken between the representatives of the derived
+functors. -/
 theorem tensorBaseChangeMor_eq_q_obj
     (D : TotalDerivedExtensionScalars.{uR, max uR uA uM, uA, max uR uA uM + 1,
       max uR uA uM + 1} f)
@@ -128,7 +77,7 @@ theorem tensorBaseChangeMor_eq_q_obj
                       max uR uA uM} f).obj K),
                     DerivedCategory.Q.obj ((extensionOfScalarsCochain.{uR, uA,
                       max uR uA uM} f).obj L)))) ≫
-            (derivedTensor_comparison.{uA, max uR uA uM} A
+            (derivedTensorComparison.{uA, max uR uA uM} A
                 ((extensionOfScalarsCochain.{uR, uA, max uR uA uM} f).obj K)
                 ((extensionOfScalarsCochain.{uR, uA, max uR uA uM} f).obj L) hFL).hom ≫
               DerivedCategory.Q.map e.hom ≫
@@ -141,7 +90,7 @@ theorem tensorBaseChangeMor_eq_q_obj
     (_root_.DCAG.DerivedHom.BaseChange.tensorKFlatComparisonIso.{uR, uA, uM} f F
       comparison K L hK hL)).mpr hcan) ?_
   exact Eq.trans (Category.assoc _ _ _)
-    (congrArg (fun z =>
+    (congrArg (fun z ↦
       (derivedHomAdjunctionOverRing.{uA, max uR uA uM, max uR uA uM + 1} A).tensor.map
         ((CategoryTheory.Prod.mkHom (comparison.app K) (comparison.app L) :
           ((F.obj (DerivedCategory.Q.obj K), F.obj (DerivedCategory.Q.obj L)) :

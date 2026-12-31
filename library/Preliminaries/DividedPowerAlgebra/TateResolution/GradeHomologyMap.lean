@@ -8,10 +8,10 @@ module
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedHomology
 public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableDerivation
 public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableDifferential
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenPolynomial
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.ExistsUnique
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionLeibniz
-public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddExtensionUnique
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.OddVariable
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.SignRule
 
 /-!
 # Maps on the homology of differential graded algebras
@@ -238,13 +238,13 @@ theorem IsDifferentialGradedAlgebra.mul_mem_range_of_mem_range {x y : A}
 variable (𝒜) in
 include 𝒜 in
 /-- The product of a cycle and a boundary, homogeneous or not, is a boundary.  Rests on AxiomMath's
-`differential_mul_signRingHom` and `differential_signRingHom`. -/
+`differential_mul_sign`. -/
 theorem IsDifferentialGradedAlgebra.mul_mem_range {x y : A} (hx : dA x = 0)
     (hy : y ∈ LinearMap.range dA) : x * y ∈ LinearMap.range dA := by
   obtain ⟨w, rfl⟩ := hy
   refine ⟨signRingHom 𝒜 1 x * w, ?_⟩
-  rw [differential_mul_signRingHom 𝒜, differential_signRingHom 𝒜, hx, map_zero, neg_zero, zero_mul,
-    zero_add, signRingHom_signRingHom]
+  rw [differential_mul_sign 𝒜, IsGradedDerivation.map_signRingHom 𝒜 dA, hx, map_zero, neg_zero,
+    zero_mul, zero_add, signRingHom_involutive 𝒜 1 x]
 
 end Products
 

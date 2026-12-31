@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/DimensionOne/Valuation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -13,30 +14,19 @@ public import SchemeTheory.Varieties.DimensionOne.IntegralClosure
 /-!
 # Valuations and subrings of a common fraction field
 
-Surjectivity of the multiplication map `A ⊗[ℤ] B → K` forces the subring `A` to contain an
-element of valuation greater than one at every place where `B` is contained in the valuation
-ring: otherwise the whole image of the tensor product would be bounded by one. Combining
-finitely many such places produces a single element of `A` large at all of them, whose inverse
-is then small enough to lie in the Jacobson radical of the integral closure.
+Let `A` and `B` be subrings of a field `K` such that the multiplication map `A ⊗[ℤ] B → K` is
+surjective. For each nontrivial valuation of `K` that is at most one on `B`, some element of `A` has
+valuation greater than one. For finitely many valuations there is one element of `A` with valuation
+greater than one at all of them.
 
 ## Main results
 
-* `WithZero.exists_lt_pow`: powers of an element greater than one are cofinal.
-* `Valuation.exists_ne_zero_forall_one_lt`: a single element of a subring is large at every
-  member of a finite family of places at which some element is large.
-* `Valuation.exists_one_lt_of_tensorProduct_surjective`: surjectivity of the multiplication map
-  produces an element of the first subring of valuation greater than one.
-* `Ring.exists_mem_jacobson_of_valuation_lt_one`: an element of small valuation at every height
-  one prime of a Dedekind domain lies in its Jacobson radical.
-* `Ring.exists_pos_pow_mem_jacobson`: a positive power of an element of the Jacobson radical of
-  the integral closure comes from the Jacobson radical of the base.
-
-## Implementation notes
-
-The value group is written multiplicatively as `WithZero Γ`, matching Mathlib's adic valuations
-on a Dedekind domain. The finite family of places is indexed by a `Finset`, and the inductive
-step replaces a witness `x` by `x ^ N + y` for `N` large, which is large at the old places
-because the valuation of the sum is that of the dominant term.
+* `Valuation.exists_one_lt_of_tensorProduct_surjective`: the element of `A` for one valuation.
+* `Valuation.exists_ne_zero_forall_one_lt`: a common element for finitely many valuations.
+* `Ring.exists_mem_jacobson_of_valuation_lt_one`: an element with valuation less than one at each
+  height one prime of a Dedekind domain lies in its Jacobson radical.
+* `Ring.exists_pos_pow_mem_jacobson`: a positive power of an element of the Jacobson radical of the
+  integral closure lies in the Jacobson radical of the base.
 
 ## References
 
@@ -47,9 +37,9 @@ because the valuation of the sum is that of the dominant term.
 
 namespace WithZero
 
-/-- In a multiplicatively archimedean linearly ordered group with zero adjoined, the powers of
-an element greater than one are cofinal. -/
-public lemma exists_lt_pow {Γ : Type*} [CommGroup Γ] [LinearOrder Γ]
+/-- In a multiplicatively archimedean linearly ordered group with zero, the powers of an element
+greater than one are unbounded. -/
+lemma exists_lt_pow {Γ : Type*} [CommGroup Γ] [LinearOrder Γ]
     [IsOrderedMonoid Γ] [MulArchimedean Γ] {a : WithZero Γ} (ha : 1 < a)
     (b : WithZero Γ) : ∃ n : ℕ, b < a ^ n := by
   obtain ⟨a, rfl⟩ := WithZero.ne_zero_iff_exists.mp (ne_of_gt (zero_lt_one.trans ha))
@@ -63,10 +53,10 @@ end WithZero
 
 namespace Valuation
 
-/-- Given a finite family of valuations at each of which some element of a subring has value
-greater than one, a single nonzero element of the subring has value greater than one at all of
+/-- Suppose that for each valuation of a finite family some element of a subring has valuation
+greater than one. Then a nonzero element of the subring has valuation greater than one at all of
 them. -/
-public lemma exists_ne_zero_forall_one_lt {K : Type*} [CommRing K] [Nontrivial K]
+lemma exists_ne_zero_forall_one_lt {K : Type*} [CommRing K] [Nontrivial K]
     {Γ : Type*} [CommGroup Γ] [LinearOrder Γ] [IsOrderedMonoid Γ] [MulArchimedean Γ]
     {ι : Type*} (A : Subring K) (v : ι → Valuation K (WithZero Γ))
     (s : Finset ι) (h : ∀ i ∈ s, ∃ x : A, 1 < v i x) :
@@ -75,11 +65,11 @@ public lemma exists_ne_zero_forall_one_lt {K : Type*} [CommRing K] [Nontrivial K
   induction s using Finset.induction_on with
   | empty => exact ⟨1, one_ne_zero, by simp⟩
   | @insert i s hi ih =>
-    obtain ⟨x, hx, hxs⟩ := ih (fun j hj => h j (Finset.mem_insert_of_mem hj))
+    obtain ⟨x, hx, hxs⟩ := ih (fun j hj ↦ h j (Finset.mem_insert_of_mem hj))
     by_cases hxi : 1 < v i x
     · exact ⟨x, hx, by simpa only [Finset.mem_insert, forall_eq_or_imp] using And.intro hxi hxs⟩
     obtain ⟨y, hy⟩ := h i (Finset.mem_insert_self _ _)
-    choose n hn using fun j : s => WithZero.exists_lt_pow (hxs j j.property) (v j y)
+    choose n hn using fun j : s ↦ WithZero.exists_lt_pow (hxs j j.property) (v j y)
     let N := s.attach.sup n + 1
     have hdom (j : ι) (hj : j ∈ s) : v j y < v j x ^ N :=
       (hn ⟨j, hj⟩).trans_le
@@ -100,9 +90,10 @@ public lemma exists_ne_zero_forall_one_lt {K : Type*} [CommRing K] [Nontrivial K
         rw [(v j).map_add_eq_of_lt_left (by simpa only [map_pow] using hdom j hj), map_pow]
         exact one_lt_pow₀ (hxs j hj) (by simp [N])
 
-/-- If the multiplication map from `A ⊗[ℤ] B` is surjective and the valuation is bounded by one
-on `B` but not on the whole field, then some element of `A` has valuation greater than one. -/
-public lemma exists_one_lt_of_tensorProduct_surjective {K : Type*} [CommRing K]
+/-- Let `A` and `B` be subrings of `K` with surjective multiplication map `A ⊗[ℤ] B → K`. If a
+valuation is at most one on `B` but not on `K`, then it is greater than one at some element of
+`A`. -/
+lemma exists_one_lt_of_tensorProduct_surjective {K : Type*} [CommRing K]
     {Γ : Type*} [CommGroup Γ] [LinearOrder Γ] [IsOrderedMonoid Γ]
     (A B : Subring K) (v : Valuation K (WithZero Γ))
     (hv : ∃ z, 1 < v z) (hB : ∀ b : B, v b ≤ 1)
@@ -110,7 +101,8 @@ public lemma exists_one_lt_of_tensorProduct_surjective {K : Type*} [CommRing K]
       (Algebra.TensorProduct.lift (B := B) A.subtype.toIntAlgHom
         B.subtype.toIntAlgHom (fun _ _ ↦ Commute.all _ _))) :
     ∃ x : A, 1 < v x := by
-  by_contra! h
+  by_contra h
+  push Not at h
   obtain ⟨z, hz⟩ := hv
   have hbound (t : TensorProduct ℤ A B) :
       v (Algebra.TensorProduct.lift (B := B) A.subtype.toIntAlgHom
@@ -127,15 +119,15 @@ end Valuation
 
 namespace Ring
 
-/-- An element of the fraction field of a Dedekind domain whose valuation is less than one at
-every height one prime lies in the Jacobson radical of the domain. -/
-public lemma exists_mem_jacobson_of_valuation_lt_one
+/-- An element of the fraction field of a Dedekind domain with valuation less than one at each
+height one prime lies in the Jacobson radical of the domain. -/
+lemma exists_mem_jacobson_of_valuation_lt_one
     {R K : Type*} [CommRing R] [IsDedekindDomain R] [Field K]
     [Algebra R K] [IsFractionRing R K] (hR : ¬ IsField R) {x : K}
     (hx : ∀ p : IsDedekindDomain.HeightOneSpectrum R, p.valuation K x < 1) :
     ∃ y : R, algebraMap R K y = x ∧ y ∈ Ring.jacobson R := by
   obtain ⟨y, rfl⟩ := IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one
-    K x (fun p => (hx p).le)
+    K x (fun p ↦ (hx p).le)
   refine ⟨y, rfl, ?_⟩
   rw [← Ideal.jacobson_bot, Ideal.jacobson, Ideal.mem_sInf]
   intro m hm
@@ -143,21 +135,20 @@ public lemma exists_mem_jacobson_of_valuation_lt_one
     ⟨m, hm.2.isPrime, Ring.ne_bot_of_isMaximal_of_not_isField hm.2 hR⟩
   exact (p.valuation_lt_one_iff_mem y).mp (hx p)
 
-/-- A positive power of a nonzero element of the Jacobson radical of the integral closure is
-the image of an element of the Jacobson radical of the base. -/
-public lemma exists_pos_pow_mem_jacobson
-    {R K C : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
-    [Ring.DimensionLEOne R] [Finite (MaximalSpectrum R)] [Field K]
+/-- A positive power of an element of the Jacobson radical of the integral closure is the image of
+an element of the Jacobson radical of the base. -/
+lemma exists_pos_pow_mem_jacobson
+    {R K C : Type*} [CommRing R] [IsDomain R] [Ring.DimensionLEOne R] [Field K]
     [Algebra R K] [IsFractionRing R K] [CommRing C]
     [Algebra R C] [Algebra C K] [IsScalarTower R C K] [IsIntegralClosure C R K]
-    (x : C) (hx : x ≠ 0) (hxj : x ∈ Ring.jacobson C) :
+    (x : C) (hxj : x ∈ Ring.jacobson C) :
     ∃ n : ℕ, n ≠ 0 ∧ ∃ y : R,
       algebraMap R C y = x ^ n ∧ y ∈ Ideal.jacobson (⊥ : Ideal R) := by
   have := IsIntegralClosure.isIntegral_algebra R K (A := C)
-  obtain ⟨n, y, hy⟩ := IsIntegralClosure.exists_pow_mul_mem_range R K C x hx hxj x
+  obtain ⟨n, y, hy⟩ := IsIntegralClosure.exists_pow_mul_mem_range R K C x hxj x
   refine ⟨n + 1, Nat.succ_ne_zero _, y, ?_, ?_⟩
   · simpa only [pow_succ] using hy
-  · apply mem_jacobson_of_algebraMap_mem (S := C) (fun a b hab =>
+  · apply mem_jacobson_of_algebraMap_mem (S := C) (fun a b hab ↦
       IsFractionRing.injective R K (by
         simp only [IsScalarTower.algebraMap_apply R C K, hab]))
     rw [hy, Ideal.jacobson_bot]

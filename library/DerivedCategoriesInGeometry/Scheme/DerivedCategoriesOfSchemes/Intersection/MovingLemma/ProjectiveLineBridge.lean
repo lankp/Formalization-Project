@@ -6,11 +6,9 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.Schemes.Glueing.ProjectiveLineSeparated
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 public import SchemeTheory.ChowHomologyAndChernClasses.UniversalPrincipalDivisor
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The glued projective line is the projective space of a plane
@@ -289,64 +287,35 @@ private theorem pullback_snd_comp_eq_fst_comp {C : Type*} [Category C] [HasPullb
     pullbackSymmetry_hom_comp_snd_assoc]
   exact h.symm
 
-/-- Morphisms `g₀`, `g₁` out of the two charts of the glued line that agree on the punctured line
-agree on every pairwise pullback of the gluing cover. -/
-theorem lineDesc_compat {Y : Scheme.{u}} (g₀ g₁ : Spec (.of (Polynomial R)) ⟶ Y)
-    (h : projectiveLinePuncturedChart R ≫ g₀ =
-      Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate R).toRingHom) ≫ g₁)
-    (x y : (projectiveLineGluingData R).openCover.I₀) :
-    pullback.fst ((projectiveLineGluingData R).openCover.f x)
-        ((projectiveLineGluingData R).openCover.f y) ≫ (if x.down then g₁ else g₀) =
-      pullback.snd ((projectiveLineGluingData R).openCover.f x)
-        ((projectiveLineGluingData R).openCover.f y) ≫ (if y.down then g₁ else g₀) := by
-  have h₀₁ : pullback.fst (projectiveLineXChart R) (projectiveLineYChart R) ≫ g₀ =
-      pullback.snd (projectiveLineXChart R) (projectiveLineYChart R) ≫ g₁ := by
-    rw [← (isPullback_projectiveLineCharts R).isoPullback_inv_fst,
-      ← (isPullback_projectiveLineCharts R).isoPullback_inv_snd, Category.assoc, Category.assoc, h]
-  rcases x with ⟨x⟩
-  rcases y with ⟨y⟩
-  cases x <;> cases y
-  · exact congrArg (· ≫ g₀) (pullback_fst_eq_snd_of_mono (projectiveLineXChart R))
-  · exact h₀₁
-  · exact pullback_snd_comp_eq_fst_comp h₀₁
-  · exact congrArg (· ≫ g₁) (pullback_fst_eq_snd_of_mono (projectiveLineYChart R))
-
 /-- A morphism out of the glued projective line, from morphisms out of its two charts that agree on
 the overlap. -/
 def lineDesc {Y : Scheme.{u}} (g₀ g₁ : Spec (.of (Polynomial R)) ⟶ Y)
     (h : projectiveLinePuncturedChart R ≫ g₀ =
       Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate R).toRingHom) ≫ g₁) :
     projectiveLine R ⟶ Y :=
-  (projectiveLineGluingData R).openCover.glueMorphisms
-    (fun i => if i.down then g₁ else g₀) (lineDesc_compat R g₀ g₁ h)
+  pushout.desc g₀ g₁ (by rw [h, projectiveLineInversionIso_hom_comp_puncturedChart])
 
 /-- `lineDesc g₀ g₁ h` restricts to `g₀` on the `x`-chart. -/
 @[reassoc (attr := simp)]
 theorem xChart_lineDesc {Y : Scheme.{u}} (g₀ g₁ : Spec (.of (Polynomial R)) ⟶ Y)
     (h : projectiveLinePuncturedChart R ≫ g₀ =
       Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate R).toRingHom) ≫ g₁) :
-    projectiveLineXChart R ≫ lineDesc R g₀ g₁ h = g₀ := by
-  exact Scheme.Cover.ι_glueMorphisms (projectiveLineGluingData R).openCover
-    (fun i => if i.down then g₁ else g₀) (lineDesc_compat R g₀ g₁ h) (projectiveLineXIndex R)
+    projectiveLineXChart R ≫ lineDesc R g₀ g₁ h = g₀ :=
+  pushout.inl_desc _ _ _
 
 /-- `lineDesc g₀ g₁ h` restricts to `g₁` on the `y`-chart. -/
 @[reassoc (attr := simp)]
 theorem yChart_lineDesc {Y : Scheme.{u}} (g₀ g₁ : Spec (.of (Polynomial R)) ⟶ Y)
     (h : projectiveLinePuncturedChart R ≫ g₀ =
       Spec.map (CommRingCat.ofHom (projectiveLineOverlapInverseCoordinate R).toRingHom) ≫ g₁) :
-    projectiveLineYChart R ≫ lineDesc R g₀ g₁ h = g₁ := by
-  exact Scheme.Cover.ι_glueMorphisms (projectiveLineGluingData R).openCover
-    (fun i => if i.down then g₁ else g₀) (lineDesc_compat R g₀ g₁ h) (projectiveLineYIndex R)
+    projectiveLineYChart R ≫ lineDesc R g₀ g₁ h = g₁ :=
+  pushout.inr_desc _ _ _
 
 /-- Two morphisms out of the glued projective line agreeing on both charts are equal. -/
 theorem line_hom_ext {Y : Scheme.{u}} (f₁ f₂ : projectiveLine R ⟶ Y)
     (h₀ : projectiveLineXChart R ≫ f₁ = projectiveLineXChart R ≫ f₂)
-    (h₁ : projectiveLineYChart R ≫ f₁ = projectiveLineYChart R ≫ f₂) : f₁ = f₂ := by
-  refine (projectiveLineGluingData R).openCover.hom_ext _ _ fun i => ?_
-  rcases i with ⟨i⟩
-  cases i
-  · exact h₀
-  · exact h₁
+    (h₁ : projectiveLineYChart R ≫ f₁ = projectiveLineYChart R ≫ f₂) : f₁ = f₂ :=
+  pushout.hom_ext h₀ h₁
 
 /-! ### The two halves of the isomorphism -/
 

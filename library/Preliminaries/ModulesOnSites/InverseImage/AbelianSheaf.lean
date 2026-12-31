@@ -2,64 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/InverseImage/AbelianSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Limits
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
 public import Mathlib.CategoryTheory.Monoidal.Internal.Types.CommGrp_
-public import Mathlib.CategoryTheory.Limits.ExactFunctor
-public import Mathlib.CategoryTheory.Abelian.Exact
-public import Mathlib.CategoryTheory.Sites.EpiMono
-public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.CategoryTheory.Sites.Whiskering
-public import Mathlib.Algebra.Category.Grp.AB
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Exactness of inverse image on abelian sheaves
+# The inverse image of abelian sheaves is exact
 
-A sheaf of abelian groups on a site is the same thing as an internal commutative group object
-in the category of sheaves of sets: the group operations of an abelian sheaf are a
-`GrpObj` structure on its underlying sheaf of sets, and conversely the operations of an
-internal commutative group can be read sectionwise as abelian groups of sections. Transporting
-the geometric inverse image of a morphism of topoi through this identification gives the
-inverse image on abelian sheaves, and exactness then follows from exactness of the geometric
-inverse image.
+Sheaves of abelian groups on a site are the commutative group objects of the category of sheaves of
+sets. So the inverse image of a morphism of topoi induces a functor on abelian sheaves. It is exact.
 
 ## Main definitions
 
-* `CategoryTheory.Sites.AbelianSheaf.internalSheaf` turns an abelian sheaf into an internal
-  commutative group object in sheaves of sets.
-* `CategoryTheory.Sites.AbelianSheaf.externalSheaf` is its inverse, reading the operations of
-  an internal commutative group sectionwise.
-* `CategoryTheory.Sites.abelianInverseImage` is the canonical functor between
-  `Sheaf K AddCommGrpCat` and `Sheaf J AddCommGrpCat` attached to a morphism of topoi.
-* `CategoryTheory.Sites.abelianInverseImage_forgetIso` identifies its underlying sheaf of sets
-  with the geometric inverse image.
+* `CategoryTheory.Sites.AbelianSheaf.equivalence`: abelian sheaves are the commutative group objects
+  in sheaves of sets.
+* `CategoryTheory.Sites.abelianInverseImage`: the inverse image of abelian sheaves along a morphism
+  of topoi.
+* `CategoryTheory.Sites.abelianInverseImageForgetIso`: its underlying sheaf of sets is the inverse
+  image of the underlying sheaf of sets.
 
 ## Main results
 
-* `CategoryTheory.Sites.abelianInverseImage_exact` gives exactness, with
-  `PreservesFiniteLimits` and `PreservesFiniteColimits` instances for downstream use.
-
-## Implementation notes
-
-The construction internalizes the group operations, applies the geometric inverse image,
-and reads the operations sectionwise. Its underlying sheaf comparison is definitional.
-The two sites and their two sheaf-value universes are independent; no sheafification or
-internal/external comparison is required of callers. The ring structure plays no role.
-
-The functor and the adjunction induced on internal commutative groups by a morphism of topoi
-are Mathlib's `CategoryTheory.Functor.mapCommGrp` and
-`CategoryTheory.Adjunction.mapCommGrp` applied to the inverse image, its right adjoint and
-their adjunction; the braidings come from `Functor.Braided.ofChosenFiniteProducts`, which is
-supplied for those two functors only, as Mathlib recommends, rather than globally.
+* `CategoryTheory.Sites.abelianInverseImage_exact`: the inverse image of abelian sheaves is exact.
 
 ## References
 
+* [Stacks Project, Tag 00YV](https://stacks.math.columbia.edu/tag/00YV)
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
@@ -76,7 +52,8 @@ variable {C : Type u} [Category.{v} C]
 
 namespace AbelianSheaf
 
-/-- The additive operations of an abelian presheaf, regarded as internal group operations. -/
+/-- The group object structure on the underlying presheaf of sets of a presheaf of abelian groups.
+-/
 @[sga "3 I 2.1.1" "partial, special case"]
 noncomputable abbrev presheafGrpObj (R : C ⥤ AddCommGrpCat.{w}) :
     GrpObj (R ⋙ forget AddCommGrpCat.{w}) where
@@ -92,7 +69,7 @@ noncomputable abbrev presheafGrpObj (R : C ⥤ AddCommGrpCat.{w}) :
   left_inv := by ext X x; exact neg_add_cancel _
   right_inv := by ext X x; exact add_neg_cancel _
 
-/-- Internalize the sectionwise operations and homomorphisms of abelian presheaves. -/
+/-- Presheaves of abelian groups as commutative group objects in presheaves of sets. -/
 noncomputable def presheafCommGrp : (C ⥤ AddCommGrpCat.{w}) ⥤ CommGrp (C ⥤ Type w) where
   obj R := by
     letI := presheafGrpObj R
@@ -106,7 +83,7 @@ noncomputable def presheafCommGrp : (C ⥤ AddCommGrpCat.{w}) ⥤ CommGrp (C ⥤
       (by ext X x; exact map_zero (f.app X).hom)
       (by ext X x; exact map_add (f.app X).hom _ _))
 
-/-- Evaluate an internal group in a functor category at an object. -/
+/-- The value at an object of a group object in a functor category is a group object. -/
 noncomputable abbrev evaluationGrpObj (R : C ⥤ Type w) [GrpObj R] (X : C) :
     GrpObj (R.obj X) where
   one := (MonObj.one (X := R)).app X
@@ -118,7 +95,7 @@ noncomputable abbrev evaluationGrpObj (R : C ⥤ Type w) [GrpObj R] (X : C) :
   left_inv := congr_app (GrpObj.left_inv R) X
   right_inv := congr_app (GrpObj.right_inv R) X
 
-/-- Read the internal commutative group operations as abelian groups of sections. -/
+/-- The presheaf of abelian groups given by a commutative group object in presheaves of sets. -/
 noncomputable def abelianPresheaf (R : CommGrp (C ⥤ Type w)) : C ⥤ AddCommGrpCat.{w} where
   obj X :=
     letI := evaluationGrpObj R.X X
@@ -142,7 +119,7 @@ noncomputable def abelianPresheaf (R : CommGrp (C ⥤ Type w)) : C ⥤ AddCommGr
     apply (forget AddCommGrpCat.{w}).map_injective
     exact R.X.map_comp f g
 
-/-- Read internal homomorphisms sectionwise as homomorphisms of abelian presheaves. -/
+/-- Commutative group objects in presheaves of sets as presheaves of abelian groups. -/
 noncomputable def abelianPresheaves : CommGrp (C ⥤ Type w) ⥤ (C ⥤ AddCommGrpCat.{w}) where
   obj := abelianPresheaf
   map {R S} f := {
@@ -168,7 +145,8 @@ variable [CartesianMonoidalCategory C] [BraidedCategory C]
   {D : Type u'} [Category.{v'} D] [CartesianMonoidalCategory D] [BraidedCategory D]
   {F : C ⥤ D} [F.Braided] (hF : F.FullyFaithful)
 
-/-- Pull internal commutative group operations back along a fully faithful cartesian functor. -/
+/-- An object whose image under a fully faithful cartesian functor is a commutative group object is
+one. -/
 noncomputable abbrev pullCommGrp (X : C) [GrpObj (F.obj X)] [IsCommMonObj (F.obj X)] :
     CommGrp C := by
   letI := hF.grpObj X
@@ -176,7 +154,8 @@ noncomputable abbrev pullCommGrp (X : C) [GrpObj (F.obj X)] [IsCommMonObj (F.obj
           comm := { mul_comm := hF.map_injective (by
             simp [Functor.map_comp, IsCommMonObj.mul_comm] ) } }
 
-/-- A morphism preserves pulled-back operations when its image preserves the original ones. -/
+/-- A morphism is a homomorphism of the group objects of `pullCommGrp` if its image is a
+homomorphism. -/
 lemma isMonHom_pullGrpObj {X Y : C} [GrpObj (F.obj X)] [GrpObj (F.obj Y)]
     (f : X ⟶ Y) [IsMonHom (F.map f)] :
     letI := hF.grpObj X
@@ -216,7 +195,7 @@ noncomputable local instance : BraidedCategory (Sheaf J (Type w)) :=
 noncomputable local instance : (sheafToPresheaf J (Type w)).Braided :=
   .ofChosenFiniteProducts _
 
-/-- The internal commutative group attached to an ordinary abelian sheaf. -/
+/-- The commutative group object in sheaves of sets given by an abelian sheaf. -/
 noncomputable abbrev internalSheafObj (R : Sheaf J AddCommGrpCat.{w}) :
     CommGrp (Sheaf J (Type w)) := by
   letI : GrpObj ((sheafToPresheaf J (Type w)).obj
@@ -227,7 +206,7 @@ noncomputable abbrev internalSheafObj (R : Sheaf J AddCommGrpCat.{w}) :
   exact pullCommGrp (fullyFaithfulSheafToPresheaf J (Type w))
     ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)
 
-/-- Internalize ordinary abelian sheaves and their homomorphisms. -/
+/-- Abelian sheaves as commutative group objects in sheaves of sets. -/
 noncomputable def internalSheaf : Sheaf J AddCommGrpCat.{w} ⥤
     CommGrp (Sheaf J (Type w)) where
   obj := internalSheafObj J
@@ -244,8 +223,7 @@ noncomputable def internalSheaf : Sheaf J AddCommGrpCat.{w} ⥤
     exact InducedCategory.homMk (Grp.homMk
       ((sheafCompose J (forget AddCommGrpCat.{w})).map f))
 
-/-- An abelian presheaf is a sheaf if its underlying presheaf of sets is a sheaf.
-The existing limit of sets supplies the smallness needed even for a larger site. -/
+/-- A presheaf of abelian groups is a sheaf if its underlying presheaf of sets is one. -/
 lemma isSheaf_of_forget (P : Cᵒᵖ ⥤ AddCommGrpCat.{w})
     (h : Presheaf.IsSheaf J (P ⋙ forget AddCommGrpCat.{w})) : Presheaf.IsSheaf J P := by
   rw [Presheaf.isSheaf_iff_isLimit] at h ⊢
@@ -262,7 +240,7 @@ lemma isSheaf_of_forget (P : Cᵒᵖ ⥤ AddCommGrpCat.{w})
     reflectsLimit_of_reflectsIsomorphisms D (forget AddCommGrpCat.{w})
   exact ⟨isLimitOfReflects (forget AddCommGrpCat.{w}) t⟩
 
-/-- Read an internal commutative group in sheaves as an ordinary abelian sheaf. -/
+/-- Commutative group objects in sheaves of sets as abelian sheaves. -/
 noncomputable def externalSheaf : CommGrp (Sheaf J (Type w)) ⥤
     Sheaf J AddCommGrpCat.{w} where
   obj R := ⟨abelianPresheaf ((sheafToPresheaf J (Type w)).mapCommGrp.obj R),
@@ -271,8 +249,43 @@ noncomputable def externalSheaf : CommGrp (Sheaf J (Type w)) ⥤
       exact R.X.property)⟩
   map f := ⟨abelianPresheaves.map ((sheafToPresheaf J (Type w)).mapCommGrp.map f)⟩
 
-/-- Reading the group operations of an abelian sheaf sectionwise and then internalizing them
-recovers the sheaf, naturally in it. One half of `equivalence`. -/
+/-- The sum of two sections of the abelian sheaf of the group object of `R` is their sum in `R`. -/
+private lemma toMul_add_externalSheaf_internalSheaf (R : Sheaf J AddCommGrpCat.{w}) (U : Cᵒᵖ)
+    (x y : ((externalSheaf J).obj ((internalSheaf J).obj R)).obj.obj U) :
+    (Additive.toMul (x + y) : R.obj.obj U) =
+      (Additive.toMul x : R.obj.obj U) + (Additive.toMul y : R.obj.obj U) := by
+  let := evaluationGrpObj
+    ((sheafToPresheaf J (Type w)).mapCommGrp.obj
+      ((internalSheaf J).obj R)).X U
+  let : IsCommMonObj
+      (((sheafToPresheaf J (Type w)).mapCommGrp.obj
+        ((internalSheaf J).obj R)).X.obj U) :=
+    ⟨congr_app (IsCommMonObj.mul_comm
+      ((sheafToPresheaf J (Type w)).mapCommGrp.obj
+        ((internalSheaf J).obj R)).X) U⟩
+  let : CommGroup
+      (((sheafToPresheaf J (Type w)).mapCommGrp.obj
+        ((internalSheaf J).obj R)).X.obj U) :=
+    CommGrpTypeEquivalenceCommGrp.commGrpCommGroup _
+  change Additive (((sheafToPresheaf J (Type w)).mapCommGrp.obj
+    ((internalSheaf J).obj R)).X.obj U) at x y
+  change Additive.toMul (x + y) =
+    @Add.add (R.obj.obj U) (inferInstance : Add (R.obj.obj U))
+      (Additive.toMul x) (Additive.toMul y)
+  rw [toMul_add]
+  let : GrpObj ((sheafToPresheaf J (Type w)).obj
+      ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)) :=
+    AbelianSheaf.presheafGrpObj R.obj
+  let : IsCommMonObj ((sheafToPresheaf J (Type w)).obj
+      ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)) :=
+    (AbelianSheaf.presheafCommGrp.obj R.obj).comm
+  exact congrArg
+    (fun m => (ConcreteCategory.hom (m.app U))
+      (Additive.toMul x, Additive.toMul y))
+    (map_pullCommGrp_mul (fullyFaithfulSheafToPresheaf J (Type w))
+      ((sheafCompose J (forget AddCommGrpCat.{w})).obj R))
+
+/-- The composite of `internalSheaf` and `externalSheaf` is isomorphic to the identity. -/
 public noncomputable def internalExternalIso
     (J : GrothendieckTopology C) :
     internalSheaf J ⋙ externalSheaf J ≅ 𝟭 (Sheaf J AddCommGrpCat.{w}) := by
@@ -283,37 +296,7 @@ public noncomputable def internalExternalIso
         invFun := Additive.ofMul
         left_inv _ := rfl
         right_inv _ := rfl
-        map_add' x y := by
-          let := evaluationGrpObj
-            ((sheafToPresheaf J (Type w)).mapCommGrp.obj
-              ((internalSheaf J).obj R)).X U
-          let : IsCommMonObj
-              (((sheafToPresheaf J (Type w)).mapCommGrp.obj
-                ((internalSheaf J).obj R)).X.obj U) :=
-            ⟨congr_app (IsCommMonObj.mul_comm
-              ((sheafToPresheaf J (Type w)).mapCommGrp.obj
-                ((internalSheaf J).obj R)).X) U⟩
-          let : CommGroup
-              (((sheafToPresheaf J (Type w)).mapCommGrp.obj
-                ((internalSheaf J).obj R)).X.obj U) :=
-            CommGrpTypeEquivalenceCommGrp.commGrpCommGroup _
-          change Additive (((sheafToPresheaf J (Type w)).mapCommGrp.obj
-            ((internalSheaf J).obj R)).X.obj U) at x y
-          change Additive.toMul (x + y) =
-            @Add.add (R.obj.obj U) (inferInstance : Add (R.obj.obj U))
-              (Additive.toMul x) (Additive.toMul y)
-          rw [toMul_add]
-          let : GrpObj ((sheafToPresheaf J (Type w)).obj
-              ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)) :=
-            AbelianSheaf.presheafGrpObj R.obj
-          let : IsCommMonObj ((sheafToPresheaf J (Type w)).obj
-              ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)) :=
-            (AbelianSheaf.presheafCommGrp.obj R.obj).comm
-          exact congrArg
-            (fun m => (ConcreteCategory.hom (m.app U))
-              (Additive.toMul x, Additive.toMul y))
-            (map_pullCommGrp_mul (fullyFaithfulSheafToPresheaf J (Type w))
-              ((sheafCompose J (forget AddCommGrpCat.{w})).obj R)) }) (by
+        map_add' := by exact toMul_add_externalSheaf_internalSheaf J R U }) (by
           intro U V f
           ext x
           rfl)
@@ -322,8 +305,7 @@ public noncomputable def internalExternalIso
     ext U x
     rfl
 
-/-- Internalizing a sectionwise group object and then reading its operations back off recovers
-the group object, naturally in it. The other half of `equivalence`. -/
+/-- The composite of `externalSheaf` and `internalSheaf` is isomorphic to the identity. -/
 public noncomputable def externalInternalIso
     (J : GrothendieckTopology C) :
     externalSheaf J ⋙ internalSheaf J ≅ 𝟭 (CommGrp (Sheaf J (Type w))) := by
@@ -334,8 +316,7 @@ public noncomputable def externalInternalIso
       (Functor.OplaxMonoidal.η U ≫
         (Functor.LaxMonoidal.ε U ≫ U.map (MonObj.one (X := R.X)))) ≫ 𝟙 _ = _
     apply U.map_injective
-    simp only [Category.comp_id, Functor.Monoidal.η_ε_assoc]
-    rfl
+    exact ((Category.comp_id ..)).trans (Functor.Monoidal.η_ε_assoc ..)
   · let U := sheafToPresheaf J (Type w)
     let : U.Braided := .ofChosenFiniteProducts _
     change (fullyFaithfulSheafToPresheaf J (Type w)).preimage
@@ -345,15 +326,14 @@ public noncomputable def externalInternalIso
     simp only [Category.comp_id, Functor.Monoidal.δ_μ_assoc, Iso.refl_hom]
     change U.map (ObjectProperty.homMk (U.map (MonObj.mul (X := R.X)))) =
       U.map ((𝟙 R.X ⊗ₘ 𝟙 R.X) ≫ MonObj.mul (X := R.X))
-    rw [MonoidalCategory.id_tensorHom_id, Category.id_comp]
-    rfl
+    exact congrArg U.map ((congrArg (· ≫ MonObj.mul (X := R.X))
+      (MonoidalCategory.id_tensorHom_id _ _)).trans (Category.id_comp _)).symm
   · intro X Y g
     apply CommGrp.hom_ext
     rfl
 
-/-- Abelian sheaves on a site are the same thing as commutative group objects in its category of
-sheaves of types. The two directions are `internalSheaf` and `externalSheaf`, and the unit and
-counit are `internalExternalIso` and `externalInternalIso`. -/
+/-- The category of abelian sheaves on a site is equivalent to that of commutative group objects in
+sheaves of sets. -/
 @[sga "3 IV 4.3.18"]
 public noncomputable def equivalence
     (J : GrothendieckTopology C) :
@@ -387,16 +367,16 @@ noncomputable local instance : PreservesFiniteLimits f.inverseImage :=
 structures. -/
 noncomputable local instance : f.inverseImage.Braided := .ofChosenFiniteProducts _
 
-/-- The canonical inverse image of ordinary abelian sheaves: apply geometric inverse image
-to their group operations and read the resulting operations as abelian groups of sections. -/
+/-- The inverse image of abelian sheaves along a morphism of topoi: the inverse image of sheaves of
+sets, applied to the group operations. -/
 noncomputable def abelianInverseImage :
     Sheaf K AddCommGrpCat.{w'} ⥤ Sheaf J AddCommGrpCat.{w} :=
   AbelianSheaf.internalSheaf K ⋙ f.inverseImage.mapCommGrp ⋙
     AbelianSheaf.externalSheaf J
 
-/-- Forgetting the abelian-group operations recovers the geometric inverse image, naturally
-in the sheaf. In this construction the underlying sheaves and their maps agree definitionally. -/
-noncomputable def abelianInverseImage_forgetIso :
+/-- The underlying sheaf of sets of the inverse image of an abelian sheaf is the inverse image of
+its underlying sheaf of sets. -/
+noncomputable def abelianInverseImageForgetIso :
     abelianInverseImage f ⋙ sheafCompose J (forget AddCommGrpCat.{w}) ≅
       sheafCompose K (forget AddCommGrpCat.{w'}) ⋙ f.inverseImage := Iso.refl _
 
@@ -427,7 +407,7 @@ private theorem abelianInverseImage_preservesFiniteLimitsProof
   have : PreservesFiniteLimits (abelianInverseImage f ⋙ G) := by
     have : PreservesFiniteLimits
         (sheafCompose K (forget AddCommGrpCat.{w'}) ⋙ f.inverseImage) := inferInstance
-    exact preservesFiniteLimits_of_natIso (abelianInverseImage_forgetIso f).symm
+    exact preservesFiniteLimits_of_natIso (abelianInverseImageForgetIso f).symm
   exact preservesFiniteLimits_of_reflects_of_preserves (abelianInverseImage f) G
 
 @[sga "4 IV 13.6" "special case"]
@@ -447,7 +427,7 @@ private theorem abelianInverseImage_preservesFiniteColimitsProof
     adj.leftAdjoint_preservesColimits
   exact PreservesColimitsOfSize.preservesFiniteColimits _
 
-/-- The inverse image of a morphism of topoi is exact on ordinary abelian sheaves. -/
+/-- The inverse image of abelian sheaves along a morphism of topoi is exact. -/
 @[stacks 04JC "inverse_image_exact"]
 theorem abelianInverseImage_exact :
     exactFunctor (Sheaf K AddCommGrpCat.{w'}) (Sheaf J AddCommGrpCat.{w})
@@ -456,12 +436,12 @@ theorem abelianInverseImage_exact :
   exact ⟨abelianInverseImage_preservesFiniteLimitsProof f,
     abelianInverseImage_preservesFiniteColimitsProof f⟩
 
-/-- Canonical inverse image of abelian sheaves preserves finite limits. -/
+/-- The inverse image of abelian sheaves preserves finite limits. -/
 instance abelianInverseImage_preservesFiniteLimits :
     PreservesFiniteLimits (abelianInverseImage f) :=
   (abelianInverseImage_exact f).1
 
-/-- Canonical inverse image of abelian sheaves preserves finite colimits. -/
+/-- The inverse image of abelian sheaves preserves finite colimits. -/
 instance abelianInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits (abelianInverseImage f) :=
   (abelianInverseImage_exact f).2

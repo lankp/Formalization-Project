@@ -2,129 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
+public import Preliminaries.ModulesOnSites.RingedTopos
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforward
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedTopos
-public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
 # Pullback and pushforward of sheaves of modules on ringed topoi
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi: a morphism of
-topoi `f` together with a map of structure sheaves. Stacks 03D6 defines the pushforward of a
-sheaf of `O_C`-modules `F` as the direct image `f_*F` with its scalar action restricted along
-`f♯ : O_D ⟶ f_*O_C`, and the pullback of a sheaf of `O_D`-modules `G` as
-`O_C ⊗_{f⁻¹O_D} f⁻¹G`. Stacks 03D7 is the assertion that these are adjoint:
-`Hom_{O_C}(f^*G, F) = Hom_{O_D}(G, f_*F)`.
-
-The proof is the one in the source: the adjunction is the composite of the change-of-rings
-adjunction of Stacks 03CZ on `Sh(C)` along `f⁻¹O_D ⟶ O_C` with the inverse-image/direct-image
-adjunction of Stacks 03D3 for the morphism of topoi `f`, the latter being proved here for an
-arbitrary morphism of topoi.
+Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi.
 
 ## Main definitions
 
-* `DCAG.Sheaves.RingedToposModules.ofSheafHom`, `homEquivSubtype`: a morphism of sheaves of
-  modules is the same thing as a morphism of the underlying sheaves of sets which is additive
-  and compatible with scalar multiplication.
-* `DCAG.Sheaves.RingedToposModules.inverseImageModules`,
-  `directImageModules`: the inverse image of sheaves of modules along a morphism of topoi
-  (Stacks 03D2) and the direct image over the inverse-image ring, read as a sheaf of
-  `O`-modules by restriction of scalars along the unit `O ⟶ f_*f⁻¹O`.
-* `DCAG.Sheaves.RingedToposModules.inverseImageModuleSheafIso`: the inverse image of a sheaf
-  of modules and the inverse image of its underlying sheaf of sets are the same sheaf of sets,
-  as an isomorphism of functors.
-* `DCAG.Sheaves.RingedToposModules.commRingSheaf`, `extendScalars`: extension of scalars
-  for sheaves of modules along a morphism of sheaves of commutative rings on a site.
-* `DCAG.Sheaves.RingedToposModules.inverseImageCommRingPresheaf`: the inverse image of a
-  sheaf of commutative rings along a morphism of topoi, as a presheaf of commutative rings.
-* `DCAG.Sheaves.RingedToposModules.RingedToposHom`: a morphism of ringed topoi.
-* `DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules`,
-  `DCAG.Sheaves.RingedToposModules.pushforwardModules`: the two functors of Stacks 03D6.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.homEquiv_binary_iff`: a square expressing compatibility
-  of a morphism `Φ A ⟶ B` with a binary operation holds if and only if the corresponding
-  square for its adjunct holds. This is the mechanism by which linearity is transported
-  across the adjunction `f⁻¹ ⊣ f_*`.
-* `DCAG.Sheaves.RingedToposModules.toposModulesHomEquiv` and
-  `inverseImageAdjDirectImageModules` (Stacks 03D3): for a morphism of topoi, the inverse
-  image of sheaves of modules is left adjoint to the direct image.
-* `DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction` (Stacks 03CZ):
-  extension of scalars is left adjoint to restriction of scalars.
-* `DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules` (Stacks 03D7, ringed
-  topoi): pullback of sheaves of modules along a morphism of ringed topoi is left adjoint to
-  pushforward.
-* `DCAG.Sheaves.RingedToposModules.moduleSheaf_pushforwardModules` and
-  `pushforwardModules_smul`: the pushforward functor is the one Stacks 03D6 part (1)
-  prescribes — its underlying sheaf is the direct image, and its action is the restriction
-  along `f♯` of the direct-image action of Stacks 03D1.
-
-## Implementation notes
-
-Stacks 03D3 is proved here for an arbitrary morphism of topoi, not only for one coming from
-a morphism of sites. There is no description of `f⁻¹` or `f_*` on sections, so a morphism of
-sheaves of modules cannot be transported by hand; instead the two linearity conditions are
-written as commuting squares of morphisms of sheaves of sets (`moduleAddHom_comp_iff`,
-`moduleSMulHom_comp_iff`) and transported across the hom-set bijection of `f⁻¹ ⊣ f_*` by
-`homEquiv_binary_iff`. Because that transport is an `iff`, the bijection is obtained in both
-directions at once, which is the implication the source leaves out ("we omit the proof of the
-implication `β` linear ⇒ `α` linear"). The ring map along which the direct image is restricted
-is `DCAG.Sheaves.ToposPushforward.ringUnit`, the unit `O ⟶ f_*f⁻¹O` as a map of sheaves of
-rings; the adjunct of the identity of `f⁻¹O` is exactly that unit
-(`homEquiv_id_eq_ringUnit`), which is why the inverse image of the scalar multiplication
-transports to the restricted one.
-
-Extension of scalars is built from the presheaf-level tensor product of Stacks 03CU followed
-by Mathlib's sheafification of presheaves of modules, and the sheaf-level adjunction is
-obtained from the presheaf-level one by
-`CategoryTheory.Adjunction.restrictFullyFaithful` along the fully faithful inclusion of
-sheaves of modules into presheaves of modules. Mathlib's own change-of-rings left adjoint for
-sheaves of modules is available only for small sites whose objects, morphisms and sections all
-lie in one universe, because it is obtained from
-`PresheafOfModules.pullbackObjIsDefined_eq_top`; no such restriction is imposed here. Stacks
-03CU is stated for presheaves of *commutative* rings, so the inverse-image ring has to be
-produced as a presheaf of commutative rings: `inverseImageCommRingPresheaf` transports the
-commutativity of the multiplication through the inverse image
-(`ringMulHom_comm`, `ringMulObj_comm`) and is set up so that forgetting commutativity returns
-`DCAG.Sheaves.ToposPullback.pullbackRingPresheaf` on the nose
-(`ringPresheaf_inverseImageCommRingPresheaf`), so that the two categories of sheaves of
-modules involved are literally the same.
-
-`RingedToposHom` records the structure map in both forms, `f♯ : O_D ⟶ f_*O_C` and
-`f⁻¹O_D ⟶ O_C`, together with the requirement that they be adjunct on underlying sheaves of
-sets. Stacks 01D3 part (2) takes only the direct-image form as data, the inverse-image form
-(which is the one Stacks 03D6 part (2) uses) being recovered from it by the adjunction
-`f⁻¹ ⊣ f_*` for sheaves of rings, i.e. by Stacks 00YV. That instance of 00YV for sheaves of
-rings is not available in this development, so the two forms and their compatibility are
-carried as data; this is the same notion, presented so that neither form has to be
-constructed from the other.
-
-Accordingly `pushforwardModules` is defined as "restrict to `f⁻¹O_D`, push forward, restrict
-along the unit", which is the composite the adjunction produces, and the two lemmas
-`moduleSheaf_pushforwardModules` and `pushforwardModules_smul` identify it with the functor
-Stacks 03D6 part (1) describes: its underlying sheaf of sets is the direct image, and its
-action is the restriction along `f♯` of the direct-image action of Stacks 03D1. Those two
-facts pin the sheaf of modules down completely. The alternative, defining the functor as
-`f_*` followed by restriction along `f♯` and then comparing the two by an isomorphism, was
-tried and is not viable: the two module structures are definitionally equal but the kernel
-does not check it in reasonable time, the comparison going through the transported additive
-structure of every direct image.
-
-The two topoi have independent universes throughout: the objects, morphisms and sections of
-the source and of the target site are unrelated, and the sections of a sheaf of modules lie
-in the universe of the sections of its sheaf of rings, as in
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback.lean`. Nothing is asserted at a
-narrower universe than the statement supports.
+* `DCAG.Sheaves.RingedToposModules.RingedToposHom`: morphisms of ringed topoi, with both forms `O_D
+  ⟶ f_*O_C` and `f⁻¹O_D ⟶ O_C` of the structure map.
+* `DCAG.Sheaves.RingedToposModules.pushforwardModules`: the pushforward, the direct image with
+  scalars restricted to `O_D`.
+* `DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules`: the pullback `O_C ⊗_{f⁻¹O_D}
+  f⁻¹G`.
+* `DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules`: the adjunction between pullback
+  and pushforward.
 
 ## References
 
@@ -150,9 +55,8 @@ variable {E : Type u} [Category.{v} E] {F : Type u'} [Category.{v'} F]
   [HasFiniteProducts E] [HasFiniteProducts F]
   {Φ : F ⥤ E} {Ψ : E ⥤ F} (adj : Φ ⊣ Ψ)
 
-/-- The adjunct of the product comparison of `Φ` followed by a product of two morphisms is
-the product of their adjuncts, followed by the inverse of the product comparison of `Ψ`.
-Stated as a compatibility with the product comparison of `Ψ`, so that no inverse appears. -/
+/-- The adjunct of the product comparison of `Φ` followed by a product of two morphisms is the
+product of their adjuncts, followed by the inverse of the product comparison of `Ψ`. -/
 lemma homEquiv_prodComparison_prodMap {A₁ A₂ : F} {B₁ B₂ : E}
     (a₁ : Φ.obj A₁ ⟶ B₁) (a₂ : Φ.obj A₂ ⟶ B₂) :
     adj.homEquiv (A₁ ⨯ A₂) (B₁ ⨯ B₂) (prodComparison Φ A₁ A₂ ≫ prod.map a₁ a₂) ≫
@@ -166,10 +70,8 @@ lemma homEquiv_prodComparison_prodMap {A₁ A₂ : F} {B₁ B₂ : E}
       Category.assoc, prod.map_snd, ← Category.assoc, prodComparison_snd,
       adj.homEquiv_naturality_left, prod.map_snd]
 
-/-- A square expressing that a morphism `a : Φ A ⟶ B` is compatible with a binary operation
-`m` on the source and `n` on the target holds if and only if the corresponding square for the
-adjunct of `a` holds. The morphism `n'` is the operation transported to `Ψ`, specified by its
-compatibility `hn` with the product comparison. -/
+/-- A morphism `a : Φ A ⟶ B` is compatible with binary operations if and only if the adjoint
+morphism is. -/
 lemma homEquiv_binary_iff {A A₁ A₂ : F} {B B₁ B₂ : E} (a : Φ.obj A ⟶ B)
     (a₁ : Φ.obj A₁ ⟶ B₁) (a₂ : Φ.obj A₂ ⟶ B₂) (m : A₁ ⨯ A₂ ⟶ A) (n : B₁ ⨯ B₂ ⟶ B)
     (n' : Ψ.obj B₁ ⨯ Ψ.obj B₂ ⟶ Ψ.obj B) (hn : prodComparison Ψ B₁ B₂ ≫ n' = Ψ.map n) :
@@ -191,7 +93,7 @@ private lemma comp_eq_iff_prodComparison_comp {A A₁ A₂ : F} {B : E} [IsIso (
 
 end Adjunct
 
-/-! ## Morphisms of sheaves of modules as morphisms of the underlying sheaves of sets -/
+/-! ## Morphisms of sheaves of modules and of sheaves of sets -/
 
 section ModuleHom
 
@@ -231,6 +133,7 @@ noncomputable def ofSheafHom (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R 
         refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ ?_)
         exact (natTrans_app_map_apply (Sheaf.sectionsRestrict g) s x).symm } hsmul
 
+/-- The morphism of sheaves of sets of `ofSheafHom s` is `s`. -/
 @[simp]
 lemma moduleSheafFunctor_map_ofSheafHom
     (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N) (hadd) (hsmul) :
@@ -256,7 +159,7 @@ lemma sectionsFunctor_map_prodMap_moduleAddHom
     map_snd_prodObjMk, Sheaf.sectionsFunctor_map_moduleAddHom]
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- A morphism of the underlying sheaves of sets is additive on sections exactly when it
+/-- A morphism of the underlying sheaves of sets is additive on sections if and only if it
 commutes with the addition maps of the two sheaves of modules. -/
 lemma moduleAddHom_comp_iff (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N) :
     Sheaf.moduleAddHom R M ≫ s = prod.map s s ≫ Sheaf.moduleAddHom R N ↔
@@ -294,7 +197,7 @@ lemma sectionsFunctor_map_prodMap_moduleSMulHom
     Sheaf.sectionsFunctor_map_moduleSMulHom]
 
 /-- A morphism of the underlying sheaves of sets is compatible with scalar multiplication on
-sections exactly when it commutes with the scalar-multiplication maps. -/
+sections if and only if it commutes with the scalar-multiplication maps. -/
 lemma moduleSMulHom_comp_iff (s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N) :
     Sheaf.moduleSMulHom R M ≫ s =
         prod.map (𝟙 (Sheaf.ringSheaf R)) s ≫ Sheaf.moduleSMulHom R N ↔
@@ -331,10 +234,8 @@ lemma moduleSMulHom_comp_moduleSheafFunctor_map (α : M ⟶ N) :
   (moduleSMulHom_comp_iff _).mpr fun X r x ↦
     Sheaf.sectionsFunctor_map_moduleSheafFunctor_map_smul R α X r x
 
-/-- Scalar multiplication on a sheaf of modules obtained by restriction of scalars is the
-original scalar multiplication, with the scalars carried along the morphism of sheaves of
-rings. This is the form in which the restriction appears in a square for a morphism of
-sheaves of modules. -/
+/-- Scalar multiplication on a sheaf of modules obtained by restriction of scalars is the original
+scalar multiplication, with the scalars carried along the morphism of sheaves of rings. -/
 lemma prodMap_moduleSMulHom_restrictScalars {R' : Sheaf J RingCat.{w}} (α : R ⟶ R')
     {N' : SheafOfModules.{w} R'} (b : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R' N') :
     prod.map (𝟙 (Sheaf.ringSheaf R)) b ≫
@@ -405,6 +306,7 @@ noncomputable def homEquivSubtype :
   left_inv _ := hom_ext_moduleSheafFunctor rfl
   right_inv _ := Subtype.ext rfl
 
+/-- The morphism of sheaves of sets of `homEquivSubtype.symm s` is `s`. -/
 @[simp]
 lemma moduleSheafFunctor_map_homEquivSubtype_symm
     (s : {s : Sheaf.moduleSheaf R M ⟶ Sheaf.moduleSheaf R N //
@@ -415,7 +317,7 @@ lemma moduleSheafFunctor_map_homEquivSubtype_symm
 
 end ModuleHom
 
-/-! ## Inverse image and direct image of sheaves of modules along a morphism of topoi -/
+/-! ## Inverse and direct image of sheaves of modules -/
 
 section ToposModules
 
@@ -432,16 +334,14 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (f : MorphismOfTopoi (Sheaf J (Type w)) (Sheaf K (Type w')))
   (O : Sheaf K RingCat.{w'})
 
-/-- The inverse image of sheaves of modules along a morphism of topoi, as a functor to
-sheaves of modules over the inverse-image sheaf of rings. This is Stacks 03D2. -/
+/-- The inverse image of sheaves of modules along a morphism of topoi, as a functor to sheaves of
+modules over the inverse-image sheaf of rings. -/
 noncomputable abbrev inverseImageModules :
     SheafOfModules.{w'} O ⥤ SheafOfModules.{w} (inverseImageRingSheaf f O) :=
   pullbackModuleFunctor J f.inverseImage O
 
-/-- The direct image of a sheaf of modules over the inverse-image sheaf of rings, read as a
-sheaf of `O`-modules by restriction of scalars along the unit `O ⟶ f_*f⁻¹O`. This is the
-right-hand side of the adjunction of Stacks 03D3: the direct image of sheaves of modules
-restricted along the unit, `DCAG.Sheaves.ToposPushforward.pushforwardModulesAlong`. -/
+/-- The direct image of a sheaf of modules over the inverse-image sheaf of rings, read as a sheaf of
+`O`-modules by restriction of scalars along the unit `O ⟶ f_*f⁻¹O`. -/
 noncomputable abbrev directImageModules :
     SheafOfModules.{w} (inverseImageRingSheaf f O) ⥤ SheafOfModules.{w'} O :=
   pushforwardModulesAlong f (inverseImageRingSheaf f O) (ringUnit f O)
@@ -487,12 +387,8 @@ lemma moduleSheafFunctor_map_inverseImageModules_map (φ : G ⟶ G') :
     pullbackModuleMap_val_app_apply J f.inverseImage O φ X x
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- **Taking the inverse image of a sheaf of modules does not change the underlying sheaf of
-sets**: `f⁻¹𝒢 ≅ f⁻¹|𝒢|`, as an isomorphism of functors to sheaves of sets. The two sides are
-the same object and the same morphism of sheaves of sets, by
-`moduleSheafFunctor_map_inverseImageModules_map`; what the bundled isomorphism adds is a
-morphism of the two spellings, so that a composition crossing from one to the other is
-syntactically well formed and can be rewritten. -/
+/-- Taking the inverse image of a sheaf of modules does not change the underlying sheaf of sets:
+`f⁻¹𝒢 ≅ f⁻¹|𝒢|`, as an isomorphism of functors to sheaves of sets. -/
 noncomputable def inverseImageModuleSheafIso :
     inverseImageModules f O ⋙ Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O) ≅
       Sheaf.moduleSheafFunctor O ⋙ f.inverseImage :=
@@ -541,9 +437,8 @@ lemma homEquiv_moduleAddHom_iff
   exact comp_eq_iff_prodComparison_comp (Φ := f.inverseImage) _ _
     (moduleAdd_map_aux' J f.inverseImage O G) a _
 
-/-- Compatibility with scalar multiplication for a morphism out of an inverse-image sheaf of
-modules is equivalent to the same compatibility for its adjunct, the scalars on the target
-side acting through the unit `O ⟶ f_*f⁻¹O`. -/
+/-- A morphism out of an inverse image of a sheaf of modules is compatible with scalar
+multiplication if and only if the adjoint morphism is. -/
 lemma homEquiv_moduleSMulHom_iff
     (a : Sheaf.moduleSheaf (inverseImageRingSheaf f O) ((inverseImageModules f O).obj G) ⟶
       Sheaf.moduleSheaf (inverseImageRingSheaf f O) F) :
@@ -569,9 +464,8 @@ lemma homEquiv_moduleSMulHom_iff
   exact comp_eq_iff_prodComparison_comp (Φ := f.inverseImage) _ _
     (moduleSMul_map_aux' J f.inverseImage O G) a _
 
-/-- **Stacks 03D3**: the canonical bijection between morphisms out of an inverse-image sheaf
-of modules and morphisms into the direct image, the latter read as a sheaf of `O`-modules by
-restriction of scalars along the unit `O ⟶ f_*f⁻¹O`. -/
+/-- The bijection between the morphisms `f⁻¹G ⟶ F` of sheaves of modules over `f⁻¹O` and the
+morphisms `G ⟶ f_*F` over `O`. -/
 @[stacks 03D3 "the canonical bijection `Hom_{f⁻¹O}(f⁻¹G, F) = Hom_O(G, f_*F)` itself"]
 noncomputable def toposModulesHomEquiv (G : SheafOfModules.{w'} O)
     (F : SheafOfModules.{w} (inverseImageRingSheaf f O)) :
@@ -583,6 +477,8 @@ noncomputable def toposModulesHomEquiv (G : SheafOfModules.{w'} O)
           and_congr (homEquiv_moduleAddHom_iff f O a) (homEquiv_moduleSMulHom_iff f O a)).trans
       (homEquivSubtype (R := O) (M := G) (N := (directImageModules f O).obj F)).symm)
 
+/-- On sheaves of sets, `toposModulesHomEquiv` is the bijection of the adjunction for sheaves of
+sets. -/
 @[simp]
 lemma moduleSheafFunctor_map_toposModulesHomEquiv
     (α : (inverseImageModules f O).obj G ⟶ F) :
@@ -591,6 +487,8 @@ lemma moduleSheafFunctor_map_toposModulesHomEquiv
         (Sheaf.moduleSheaf (inverseImageRingSheaf f O) F)
           ((Sheaf.moduleSheafFunctor (inverseImageRingSheaf f O)).map α) := rfl
 
+/-- On sheaves of sets, the inverse of `toposModulesHomEquiv` is the inverse bijection of the
+adjunction for sheaves of sets. -/
 @[simp]
 lemma moduleSheafFunctor_map_toposModulesHomEquiv_symm
     (β : G ⟶ (directImageModules f O).obj F) :
@@ -600,9 +498,8 @@ lemma moduleSheafFunctor_map_toposModulesHomEquiv_symm
         (Sheaf.moduleSheaf (inverseImageRingSheaf f O) F)).symm
           ((Sheaf.moduleSheafFunctor O).map β) := rfl
 
-/-- **Stacks 03D3** as an adjunction: the inverse image of sheaves of modules along a
-morphism of topoi is left adjoint to the direct image, read as a sheaf of `O`-modules by
-restriction of scalars along the unit `O ⟶ f_*f⁻¹O`. -/
+/-- The inverse image of sheaves of modules is left adjoint to the direct image, with scalars
+restricted along `O ⟶ f_*f⁻¹O`. -/
 @[stacks 03D3 "the bijection as an adjunction, hence natural in both variables"]
 noncomputable def inverseImageAdjDirectImageModules :
     inverseImageModules f O ⊣ directImageModules f O :=
@@ -657,21 +554,15 @@ def commRingSheafMap : commRingSheaf J A₁ h₁ ⟶ commRingSheaf J A₂ h₂ :
 
 variable [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Extension of scalars for sheaves of modules along a morphism of sheaves of commutative
-rings: the sectionwise tensor product `A₂ ⊗[A₁] -`, sheafified. This is the functor
-`Mod(O₁) ⟶ Mod(O₂)` of Stacks 03CZ. -/
+/-- Extension of scalars for sheaves of modules along a morphism of sheaves of commutative rings:
+the sectionwise tensor product `A₂ ⊗[A₁] -`, sheafified. -/
 noncomputable def extendScalars :
     SheafOfModules.{w} (commRingSheaf J A₁ h₁) ⥤ SheafOfModules.{w} (commRingSheaf J A₂ h₂) :=
   SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
     DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ ⋙
     PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)
 
-/-- **Stacks 03CZ**: extension of scalars is left adjoint to restriction of scalars.
-
-Built from the explicit presheaf-level adjunction
-  `DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction`, so that
-the sections of the unit are computable; see
-`DCAG.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction_unit_app_val_app_apply`. -/
+/-- Extension of scalars is left adjoint to restriction of scalars. -/
 noncomputable def extendRestrictScalarsAdjunction :
     extendScalars J θ h₁ h₂ ⊣ SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂) :=
   Adjunction.restrictFullyFaithful
@@ -692,8 +583,6 @@ theorem forget_map_extendRestrictScalarsAdjunction_unit_app
           ((PresheafOfModules.sheafificationAdjunction
               (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit.app
             ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val)) := by
-  rw [extendRestrictScalarsAdjunction, Adjunction.map_restrictFullyFaithful_unit_app,
-    Adjunction.comp_unit_app]
   rfl
 
 /-- The sections of the unit of `extendRestrictScalarsAdjunction` over an object `V`: a section
@@ -709,8 +598,9 @@ theorem extendRestrictScalarsAdjunction_unit_app_val_app_apply
       = (SheafOfModules.forget (commRingSheaf J A₁ h₁)).map
           ((extendRestrictScalarsAdjunction J θ h₁ h₂).unit.app L) from rfl,
     forget_map_extendRestrictScalarsAdjunction_unit_app, PresheafOfModules.comp_app]
-  rw (transparency := .default) [ModuleCat.hom_comp, LinearMap.comp_apply,
-    DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply]
+  exact congrArg ((CategoryTheory.toSheafify J
+    ((DCAG.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj L.val).presheaf).app V)
+    (DCAG.PresheafOfModules.ChangeOfRings.changeOfRingsAdjunction_unit_app_apply θ L.val V x)
 
 end ChangeOfRings
 
@@ -727,12 +617,9 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   (hcomm : ∀ (X : Dᵒᵖ) (a b : (Sheaf.sectionsFunctor K X).obj (Sheaf.ringSheaf O)),
     a * b = b * a)
 
-set_option synthInstance.maxHeartbeats 400000 in
-/- Instance search for this binary product otherwise times out exploring limits in
-`Dᵒᵖ ⥤ RingCat`. -/
-local instance : HasBinaryProducts (Sheaf K (Type w')) := inferInstance
-
-noncomputable local instance : HasBinaryProduct (Sheaf.ringSheaf O) (Sheaf.ringSheaf O) :=
+local instance : HasBinaryProduct (Sheaf.ringSheaf O) (Sheaf.ringSheaf O) :=
+  have : HasFiniteProducts (Sheaf K (Type w')) := inferInstance
+  have : HasBinaryProducts (Sheaf K (Type w')) := hasLimitsOfShape_discrete _ _
   HasLimitsOfShape.has_limit _
 
 include hcomm in
@@ -796,9 +683,8 @@ noncomputable def inverseImageSectionsCommRing (X : Cᵒᵖ) :
       ringMulObj_comm O hcomm (Φ ⋙ Sheaf.sectionsFunctor J X) a b }
 
 include hcomm in
-/-- The inverse image of a sheaf of commutative rings along a finite-product-preserving
-functor of sheaves of sets, as a presheaf of commutative rings. Its underlying presheaf of
-rings is the inverse-image presheaf of rings of Stacks 03D2. -/
+/-- The inverse image of a sheaf of commutative rings along a finite-product-preserving functor of
+sheaves of sets, as a presheaf of commutative rings. -/
 noncomputable def inverseImageCommRingPresheaf : Cᵒᵖ ⥤ CommRingCat.{w} where
   obj X :=
     letI := inverseImageSectionsCommRing J Φ O hcomm X
@@ -837,10 +723,8 @@ lemma ringSheaf_mul_comm (X : RingedTopos.{v, u, w})
     a * b = b * a :=
   mul_comm (G := ToType (X.O.obj.obj Z)) a b
 
-/-- A *morphism of ringed topoi* `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)`: a morphism of the
-underlying topoi together with the map of structure sheaves, recorded in both its
-direct-image form `f♯ : O_D ⟶ f_*O_C` and its inverse-image form `f⁻¹O_D ⟶ O_C`, the two
-being required to correspond under the adjunction `f⁻¹ ⊣ f_*`. -/
+/-- A morphism of ringed topoi: a morphism of topoi with the structure map in the two forms `O_D ⟶
+f_*O_C` and `f⁻¹O_D ⟶ O_C`, which correspond under the adjunction. -/
 structure RingedToposHom (X : RingedTopos.{v, u, w}) (Y : RingedTopos.{v', u', w'})
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -908,9 +792,8 @@ lemma fSharp_underlying :
           (ringUnit f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ≫
         f.toToposHom.pushforward.map
           ((sheafCompose X.J (forget RingCat.{w})).map f.fSharpInverseImage) := by
-  rw [f.fSharp_adjunct,
-    ringSheafMap_ringUnit f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)]
-  rfl
+  refine f.fSharp_adjunct.trans ((Adjunction.homEquiv_unit ..).trans ?_)
+  exact congrArg (· ≫ _) (ringSheafMap_ringUnit f.toToposHom _).symm
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] in
@@ -929,11 +812,8 @@ lemma fSharp_sections (Z : Y.Cᵒᵖ)
     (fSharp_underlying f)).trans
       ((Sheaf.sectionsFunctor Y.J Z).map_comp_apply _ _ _)).symm
 
-/-- **Stacks 03D6, part (1)**: the pushforward of a sheaf of `O_C`-modules along a morphism
-of ringed topoi. As a sheaf of abelian groups it is the direct image `f_*F`
-(`moduleSheaf_pushforwardModules`), and its scalar action is the restriction along the
-direct-image form `f♯ : O_D ⟶ f_*O_C` of the structure map of the direct-image action of
-Stacks 03D1 (`pushforwardModules_smul`). -/
+/-- The pushforward of a sheaf of `O_C`-modules: the direct image `f_*F` with scalars restricted
+along `O_D ⟶ f_*O_C`. -/
 @[stacks 03D6 "part (1)"]
 noncomputable def pushforwardModules :
     SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
@@ -941,10 +821,8 @@ noncomputable def pushforwardModules :
   SheafOfModules.restrictScalars f.fSharpInverseImage ⋙
     directImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
 
-/-- The scalar action on the pushforward of a sheaf of modules along a morphism of ringed
-topoi is the restriction, along the direct-image form `f♯ : O_D ⟶ f_*O_C` of the structure
-map, of the direct-image action `f_*O_C × f_*F ⟶ f_*F` of Stacks 03D1. This is the module
-structure prescribed by Stacks 03D6, part (1). -/
+/-- The scalar multiplication of the pushforward is that of `f_*O_C` on `f_*F`, composed with `O_D ⟶
+f_*O_C`. -/
 lemma pushforwardModules_smul (F : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (Z : Y.Cᵒᵖ)
     (r : (Sheaf.sectionsFunctor Y.J Z).obj
@@ -986,18 +864,13 @@ noncomputable def extendScalarsFSharp :
 
 namespace RingedToposHom
 
-/-- **Stacks 03CZ** along the inverse-image form `f♯ : f⁻¹O_D ⟶ O_C` of the structure map of a
-morphism of ringed topoi: extension of scalars along `f♯` (`extendScalarsFSharp`) is left
-adjoint to restriction of scalars along it. This is the second factor of the adjunction of
-Stacks 03D7 below, and the one canonical name for it. -/
+/-- Extension of scalars along `f⁻¹O_D ⟶ O_C` is left adjoint to restriction of scalars. -/
 noncomputable abbrev extendRestrictScalarsFSharpAdjunction :=
   extendRestrictScalarsAdjunction X.J (fSharpCommRing f)
     (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property
 
-/-- **Stacks 03D6, part (2)**: the pullback of a sheaf of `O_D`-modules along a morphism of
-ringed topoi: `O_C ⊗_{f⁻¹O_D} f⁻¹G`, i.e. the inverse image of Stacks 03D2 followed by
-extension of scalars along the inverse-image form of the structure map. -/
+/-- The pullback of a sheaf of `O_D`-modules: `O_C ⊗_{f⁻¹O_D} f⁻¹G`. -/
 @[stacks 03D6 "part (2)",
   stacks 03D6 "part (2), for the two-field morphism of ringed topoi",
   ega "0 4.3.1" "Ψ* functor",
@@ -1010,10 +883,8 @@ noncomputable def pullbackModules :
 
 end RingedToposHom
 
-/-- **Stacks 03D7**, the ringed-topoi case: for a morphism of ringed topoi
-`(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)`, pullback of sheaves of modules is left adjoint to
-pushforward. The adjunction supplies the canonical bijection
-`Hom_{O_C}(f^*G, F) = Hom_{O_D}(G, f_*F)`, naturally in both variables. -/
+/-- The pullback of sheaves of modules along a morphism of ringed topoi is left adjoint to the
+pushforward. -/
 @[stacks 03D7 "ringed topoi"]
 noncomputable def pullbackAdjPushforwardModules :
     f.pullbackModules ⊣ pushforwardModules f :=

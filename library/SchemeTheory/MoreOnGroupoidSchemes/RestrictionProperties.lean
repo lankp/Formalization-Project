@@ -2,48 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/More/RestrictionProperties.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
-public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
-public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
+import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
+import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
 
 /-!
-# Morphism properties of a restricted groupoid scheme
+# Properties of the source and target maps of a restriction
 
-The arrow scheme of the restriction of a groupoid scheme `G` along `g : U' ⟶ U` is an iterated
-fibre product of the source and target maps of `G` with `g`, and its source map is a composite
-of two projections of those fibre products.  So every property of morphisms of schemes which
-is stable under base change — and, for the hypotheses phrased on `G` itself rather than on the
-composite, also under composition — passes from the data of `G` and `g` to the source and
-target maps of the restriction.  Local finite type, local finite presentation and flatness are
-the three instances the source records.
+Let `(U, R, s, t, c)` be a groupoid scheme and `g : U' ⟶ U` a morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.restriction_source_mem` and `AlgebraicGeometry.restriction_target_mem`
-  give an arbitrary base-change-stable property for the source and target maps of a
-  restriction.
-* `AlgebraicGeometry.restrictionSource_locallyOfFiniteType` and
-  `AlgebraicGeometry.restrictionTarget_locallyOfFiniteType` treat local finite type.
-* `AlgebraicGeometry.restrictionSource_locallyOfFinitePresentation` and
-  `AlgebraicGeometry.restrictionTarget_locallyOfFinitePresentation` treat local finite
-  presentation.
-
-## Implementation notes
-
-The source's assertions each concern both structure maps, so the conclusions for the source and
-the target are stated separately.  A restriction is represented by
-`AlgebraicGeometry.GroupoidScheme.Restriction`, so the results apply to any groupoid equipped
-with the specified identifications with the canonical fibre products, and in particular to
-`AlgebraicGeometry.GroupoidScheme.restrict`.  A morphism to the object scheme canonically gives
-its domain a scheme structure over the base; the three named instances use this to form
-`AlgebraicGeometry.GroupoidScheme.restrict`.
+* `AlgebraicGeometry.restriction_source_mem`, `AlgebraicGeometry.restriction_target_mem`: a property
+  of `h : U' ×_{g, U, t} R ⟶ U` that is stable under base change passes to the source and target
+  maps of the restriction along `g`.
 
 ## References
 
@@ -59,15 +38,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Pre- and postcomposing with isomorphisms preserves a property respecting isomorphisms. -/
+/-- A property that respects isomorphisms is invariant under composition with isomorphisms. -/
 private lemma property_iso_comp {P : MorphismProperty Scheme.{u}} [P.RespectsIso]
     {A B C D : Scheme.{u}} (i : A ⟶ B) (f : B ⟶ C) (j : C ⟶ D)
     [IsIso i] [IsIso j] (hf : P f) : P (i ≫ f ≫ j) := by
   have hif : P (i ≫ f) := (P.cancel_left_of_respectsIso i f).mpr hf
   exact (P.cancel_right_of_respectsIso (i ≫ f) j).mpr hif
 
-/-- The source map of the canonical arrow scheme of a restriction has every property which is
-stable under base change and holds for the source map composed with the projection. -/
+/-- If `h : U' ×_{g, U, t} R ⟶ U` has a property that is stable under base change, then so does the
+source map of the restriction. -/
 private lemma restrictionSource_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (P : MorphismProperty Scheme) [P.IsStableUnderBaseChange]
     (hP : P ((pullback.snd g G.target ≫ G.source).left)) :
@@ -77,8 +56,8 @@ private lemma restrictionSource_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' 
     (pullback.snd g G.target) (pullback.fst G.source g)).paste_vert
       (IsPullback.of_hasPullback G.source g)).map (Over.forget S)) hP
 
-/-- The source map of a restriction inherits a property from the source map of the groupoid and
-the restricting morphism, provided the property is stable under base change and composition. -/
+/-- If `s` and `g` have a property that is stable under base change and composition, then so does
+the source map of the restriction. -/
 private lemma restrictionSource_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] [P.IsStableUnderComposition] {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects)
@@ -88,7 +67,8 @@ private lemma restrictionSource_property {P : MorphismProperty Scheme.{u}}
     (overFibreProduct_comp (pullback.snd g G.target) G.source
       (overFibreProduct_snd g G.target hg) hs)
 
-/-- The companion of `restrictionSource_property` for the target map. -/
+/-- If `t` and `g` have a property that is stable under base change and composition, then so does
+the target map of the restriction. -/
 private lemma restrictionTarget_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] [P.IsStableUnderComposition] {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects)
@@ -100,8 +80,7 @@ private lemma restrictionTarget_property {P : MorphismProperty Scheme.{u}}
   dsimp [restrictionTarget, restrictionArrows]
   exact P.comp_mem _ _ hOuter hInner
 
-/-- Transport of a property from the source map of the canonical arrow scheme of a restriction
-to the source map of any groupoid scheme realizing that restriction. -/
+/-- A property of the source map does not depend on the choice of the restriction. -/
 private lemma restriction_source_eq_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (R : GroupoidScheme.Restriction G g)
@@ -114,7 +93,7 @@ private lemma restriction_source_eq_property {P : MorphismProperty Scheme.{u}}
   dsimp only [Over.comp_left, Over.Hom.left]
   exact property_iso_comp _ _ _ h
 
-/-- The companion of `restriction_source_eq_property` for the target map. -/
+/-- A property of the target map does not depend on the choice of the restriction. -/
 private lemma restriction_target_eq_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (R : GroupoidScheme.Restriction G g)
@@ -127,8 +106,8 @@ private lemma restriction_target_eq_property {P : MorphismProperty Scheme.{u}}
   dsimp only [Over.comp_left, Over.Hom.left]
   exact property_iso_comp _ _ _ h
 
-/-- The source map of the restriction along `g : U' ⟶ G.objects.left` has every property
-stable under base change and composition which holds for the source map of `G` and for `g`. -/
+/-- If `s` and `g` have a property that is stable under base change and composition, then so does
+the source map of `GroupoidScheme.restrict`. -/
 private lemma restrict_source_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] [P.IsStableUnderComposition] {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
@@ -137,8 +116,8 @@ private lemma restrict_source_property {P : MorphismProperty Scheme.{u}}
       ).groupoid.source.left :=
   restriction_source_eq_property G _ _ (restrictionSource_property G _ hs hg)
 
-/-- The target map of the restriction along `g : U' ⟶ G.objects.left` has every property
-stable under base change and composition which holds for the target map of `G` and for `g`. -/
+/-- If `t` and `g` have a property that is stable under base change and composition, then so does
+the target map of `GroupoidScheme.restrict`. -/
 private lemma restrict_target_property {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange] [P.IsStableUnderComposition] {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
@@ -147,20 +126,20 @@ private lemma restrict_target_property {P : MorphismProperty Scheme.{u}}
       ).groupoid.target.left :=
   restriction_target_eq_property G _ _ (restrictionTarget_property G _ ht hg)
 
-/-- The source map of a restriction has every morphism property which is stable under base
-change and holds for the source map after pulling back the target. -/
+/-- Let `P` be a property of morphisms that is stable under base change. If `h : U' ×_{g, U, t} R ⟶
+U` has `P`, then so does the source map of the restriction along `g`. -/
 @[stacks 04MV "source map"]
-public theorem restriction_source_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
+theorem restriction_source_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (R : GroupoidScheme.Restriction G g)
     (P : MorphismProperty Scheme) [P.IsStableUnderBaseChange]
     (hP : P ((pullback.snd g G.target ≫ G.source).left)) :
     P R.groupoid.source.left :=
   restriction_source_eq_property G g R (restrictionSource_mem G g P hP)
 
-/-- The target map of a restriction has every morphism property which is stable under base
-change and holds for the source map after pulling back the target. -/
+/-- Let `P` be a property of morphisms that is stable under base change. If `h : U' ×_{g, U, t} R ⟶
+U` has `P`, then so does the target map of the restriction along `g`. -/
 @[stacks 04MV "target map"]
-public theorem restriction_target_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
+theorem restriction_target_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S}
     (g : U' ⟶ G.objects) (R : GroupoidScheme.Restriction G g)
     (P : MorphismProperty Scheme) [P.IsStableUnderBaseChange]
     (hP : P ((pullback.snd g G.target ≫ G.source).left)) :
@@ -171,10 +150,10 @@ public theorem restriction_target_mem {S : Scheme.{u}} (G : GroupoidScheme S) {U
   rw [P.cancel_left_of_respectsIso]
   exact restriction_source_mem G g R P hP
 
-/-- The source map of a restriction is locally of finite type if the original source map
-and the restricting morphism are locally of finite type. -/
+/-- If `s` and `g` are locally of finite type, then so is the source map of the restriction along
+`g`. -/
 @[stacks 04MP "part (1), source map"]
-public theorem restrictionSource_locallyOfFiniteType {S : Scheme.{u}}
+theorem restrictionSource_locallyOfFiniteType {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
     [LocallyOfFiniteType G.source.left] [LocallyOfFiniteType g] :
     let U'_S : Over S := Over.mk (g ≫ G.objects.hom)
@@ -183,10 +162,10 @@ public theorem restrictionSource_locallyOfFiniteType {S : Scheme.{u}}
   dsimp only
   exact restrict_source_property (P := @LocallyOfFiniteType) G g inferInstance inferInstance
 
-/-- The target map of a restriction is locally of finite type if the original target map
-and the restricting morphism are locally of finite type. -/
+/-- If `t` and `g` are locally of finite type, then so is the target map of the restriction along
+`g`. -/
 @[stacks 04MP "part (1), target map"]
-public theorem restrictionTarget_locallyOfFiniteType {S : Scheme.{u}}
+theorem restrictionTarget_locallyOfFiniteType {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
     [LocallyOfFiniteType G.target.left] [LocallyOfFiniteType g] :
     let U'_S : Over S := Over.mk (g ≫ G.objects.hom)
@@ -195,10 +174,10 @@ public theorem restrictionTarget_locallyOfFiniteType {S : Scheme.{u}}
   dsimp only
   exact restrict_target_property (P := @LocallyOfFiniteType) G g inferInstance inferInstance
 
-/-- The source map of a restriction is locally of finite presentation if the original source map
-and the restricting morphism are locally of finite presentation. -/
+/-- If `s` and `g` are locally of finite presentation, then so is the source map of the restriction
+along `g`. -/
 @[stacks 04MP "part (2), source map"]
-public theorem restrictionSource_locallyOfFinitePresentation {S : Scheme.{u}}
+theorem restrictionSource_locallyOfFinitePresentation {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
     [LocallyOfFinitePresentation G.source.left] [LocallyOfFinitePresentation g] :
     let U'_S : Over S := Over.mk (g ≫ G.objects.hom)
@@ -208,10 +187,10 @@ public theorem restrictionSource_locallyOfFinitePresentation {S : Scheme.{u}}
   dsimp only
   exact restrict_source_property (P := @LocallyOfFinitePresentation) G g inferInstance inferInstance
 
-/-- The target map of a restriction is locally of finite presentation if the original target map
-and the restricting morphism are locally of finite presentation. -/
+/-- If `t` and `g` are locally of finite presentation, then so is the target map of the restriction
+along `g`. -/
 @[stacks 04MP "part (2), target map"]
-public theorem restrictionTarget_locallyOfFinitePresentation {S : Scheme.{u}}
+theorem restrictionTarget_locallyOfFinitePresentation {S : Scheme.{u}}
     (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
     [LocallyOfFinitePresentation G.target.left] [LocallyOfFinitePresentation g] :
     let U'_S : Over S := Over.mk (g ≫ G.objects.hom)

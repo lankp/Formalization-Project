@@ -2,75 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/ProperLimitOfFiniteTypeOverZ.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.LimitsOfSchemes.AbsoluteNoetherianApproximation
+public import Preliminaries.Injectives.KInjective.SmallAcyclicComplexes
 public import SchemeTheory.LimitsOfSchemes.GoodDiagramFromStep
-public import SchemeTheory.LimitsOfSchemes.ImageSystemLimit
 public import SchemeTheory.LimitsOfSchemes.ProperFinitePresentationLimit
 public import SchemeTheory.LimitsOfSchemes.ProperImageSystemModels
 
 /-!
 # A proper morphism as a limit of proper morphisms over bases of finite type over the integers
 
-A proper morphism onto a quasi-compact and quasi-separated scheme is the inverse limit of a
-directed system of proper morphisms whose targets are of finite type over `ℤ` and whose
-transition morphisms are affine on both sources and targets.
+A proper morphism onto a quasi-compact and quasi-separated scheme is a directed inverse limit of
+proper morphisms whose targets are of finite type over `ℤ`, with affine transition morphisms on
+sources and targets.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_isLimit_isProper_finiteType_arrow`: **Stacks 0A0P**.
-* `AlgebraicGeometry.LimitNoetherianSituation.eventually_isProper_morphismAt`: the conclusion of
-  [Stacks, Tag 0CNV] with no hypothesis beyond the tag's own, the factorisation it needs being
-  supplied by [Stacks, Tag 09ZR].
-* `AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.finiteType_terminalFrom_image`: the
-  stages of the image system of a good diagram are of finite type over `ℤ` whenever the stages of
-  the base system are.
-
-## Implementation notes
-
-The inverse system is the pair of image systems of two good diagrams over one absolute Noetherian
-approximation of the base. Writing `S = lim Sⱼ` with every `Sⱼ` of finite type over `ℤ` and every
-transition affine ([Stacks, Tag 01ZA]), a good diagram ([Stacks, Tag 0CNN]) for `f : X ⟶ S` and
-the degenerate good diagram for `𝟙 S` have image systems with limits `X` and `S`
-([Stacks, Tag 0CNQ]); [Stacks, Tag 0CNR] produces a morphism between those systems inducing `f`,
-and [Stacks, Tag 0CNV] makes its components proper from some stage onwards. Restricting to that
-tail and reindexing it by a directed preorder gives the system, and the two image cones are
-jointly a limiting cone in the arrow category.
-
-**Tag 0CNV is unconditional here.** The library's
-`AlgebraicGeometry.LimitNoetherianSituation.eventually_isProper_morphismAt_of_exists_factorisation`
-asks for the factorisation of `f` as a closed immersion followed by a proper morphism of finite
-presentation, and does not carry `@[stacks 0CNV]` itself. [Stacks, Tag 09ZR] is available as
-`AlgebraicGeometry.exists_isClosedImmersion_isProper_finitePresentation`, which supplies the
-factorisation over a quasi-compact quasi-separated target and so discharges the hypothesis
-outright.
-
-The three order-theoretic auxiliaries below — that the opposite of a directed preorder is
-cofiltered, that `CategoryTheory.Over.map` along a transition is initial, and that a cofiltered
-essentially small category is the target of an initial functor out of the opposite of a directed
-preorder — are proved here rather than reused because the available forms are stated for the over
-categories of a *scheme* system rather than of the index preorder itself.
-
-Each stage of the image system of a good diagram is a closed subscheme of a base change of the
-diagram's model, which is of finite type over the base stage, so finite type over `ℤ` propagates
-from the base system to the image system by composition; that is
-`GoodDiagram.finiteType_terminalFrom_image`. Affineness of the transition morphisms is already
-`AlgebraicGeometry.LimitNoetherianSituation.GoodDiagram.isAffineHom_imageSystem`.
+* `AlgebraicGeometry.exists_isLimit_isProper_finiteType_arrow`: the statement above.
+* `AlgebraicGeometry.LimitNoetherianSituation.eventually_isProper_morphismAt`: the stages of a
+  proper morphism over a limit of Noetherian schemes are proper at late stages.
 
 ## References
 
 * [Stacks Project, Tag 0A0P](https://stacks.math.columbia.edu/tag/0A0P)
-* [Stacks Project, Tag 01ZA](https://stacks.math.columbia.edu/tag/01ZA)
-* [Stacks Project, Tag 09ZR](https://stacks.math.columbia.edu/tag/09ZR)
-* [Stacks Project, Tag 0CNM](https://stacks.math.columbia.edu/tag/0CNM)
-* [Stacks Project, Tag 0CNN](https://stacks.math.columbia.edu/tag/0CNN)
-* [Stacks Project, Tag 0CNQ](https://stacks.math.columbia.edu/tag/0CNQ)
-* [Stacks Project, Tag 0CNR](https://stacks.math.columbia.edu/tag/0CNR)
-* [Stacks Project, Tag 0CNV](https://stacks.math.columbia.edu/tag/0CNV)
 -/
 
 @[expose] public section
@@ -83,9 +40,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Order-theoretic auxiliaries -/
+/-! ### Directed preorders -/
 
-/-- The opposite of a directed preorder is cofiltered, or empty. -/
+/-- The opposite of a directed preorder is cofiltered or empty. -/
 theorem isCofilteredOrEmpty_opposite_of_isDirected {I : Type u} [Preorder I]
     [IsDirected I (· ≤ ·)] : IsCofilteredOrEmpty Iᵒᵖ where
   cone_objs A B := by
@@ -96,25 +53,8 @@ theorem isCofilteredOrEmpty_opposite_of_isDirected {I : Type u} [Preorder I]
     simp only [Category.id_comp]
     exact Subsingleton.elim _ _
 
-/-- Pushing forward along a transition morphism of a directed preorder is an initial functor
-between the over categories of its opposite. -/
-theorem initial_overMap_of_isDirected {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
-    {i j : I} (hij : i ≤ j) :
-    (Over.map ((homOfLE hij).op) : Over (op j) ⥤ Over (op i)).Initial := by
-  let : IsCofilteredOrEmpty Iᵒᵖ := isCofilteredOrEmpty_opposite_of_isDirected
-  let : IsCofiltered (Over (op j)) := inferInstance
-  refine Functor.initial_of_exists_of_isCofiltered
-    (F := (Over.map ((homOfLE hij).op) : Over (op j) ⥤ Over (op i))) ?_ ?_
-  · intro Y
-    obtain ⟨k, hjk, hYk⟩ := @IsDirected.directed I (· ≤ ·) inferInstance j Y.left.unop
-    exact ⟨Over.mk ((homOfLE hjk).op), ⟨Over.homMk ((homOfLE hYk).op)⟩⟩
-  · intro Y Z g h
-    refine ⟨Z, 𝟙 Z, ?_⟩
-    simpa only [Functor.map_id, Category.id_comp] using
-      Over.OverMorphism.ext (Subsingleton.elim _ _)
-
-/-- A cofiltered category whose objects and morphisms live in one universe receives an initial
-functor from the opposite of a directed preorder in that universe. -/
+/-- A cofiltered category in one universe receives an initial functor from the opposite of a
+directed preorder in that universe. -/
 theorem exists_isDirectedOrder_initial {C : Type u} [Category.{u} C] [IsCofiltered C] :
     ∃ (K : Type u) (_ : Preorder K) (_ : Nonempty K) (_ : IsDirectedOrder K)
       (F : Kᵒᵖ ⥤ C), F.Initial := by
@@ -134,10 +74,9 @@ namespace LimitNoetherianSituation
 
 namespace GoodDiagram
 
-/-- **The stages of the image system of a good diagram are of finite type over `ℤ`** as soon as
-the stages of the base system are. A stage is a closed subscheme of a base change of the
-diagram's model, which is of finite type over a stage of the base system. -/
-theorem finiteType_terminalFrom_image {I : Type u} [Preorder I] [Nonempty I]
+/-- The stages of the image system of a good diagram are of finite type over `ℤ` if the stages of
+the base system are. -/
+theorem finiteType_terminal_from_image {I : Type u} [Preorder I] [Nonempty I]
     [IsDirected I (· ≤ ·)] (D : LimitNoetherianSituation.{u, u} I) {X : Scheme.{u}}
     {f : X ⟶ D.limitScheme} (G : GoodDiagram D f)
     (hlft : ∀ i : I, LocallyOfFiniteType (terminal.from (D.system.obj (op i))))
@@ -164,16 +103,10 @@ theorem finiteType_terminalFrom_image {I : Type u} [Preorder I] [Nonempty I]
 
 end GoodDiagram
 
-/-! ### Tag 0CNV -/
+/-! ### Eventual properness -/
 
-/-- **[Stacks, Tag 0CNV].** In Situation [Stacks, Tag 0CNM], the components of a morphism of the
-image systems of two good diagrams which induces a proper morphism on the limits are proper from
-some stage onwards.
-
-The factorisation of `f` as a closed immersion followed by a proper morphism of finite
-presentation, which is the input
-`AlgebraicGeometry.LimitNoetherianSituation.eventually_isProper_morphismAt_of_exists_factorisation`
-asks for, is [Stacks, Tag 09ZR]. -/
+/-- The components of a morphism of the image systems of two good diagrams which induces a proper
+morphism on the limits are proper at all late stages. -/
 theorem eventually_isProper_morphismAt {I : Type u} [Preorder I] [Nonempty I]
     [IsDirected I (· ≤ ·)] (D : LimitNoetherianSituation.{u, u} I)
     {X Y : Scheme.{u}} {pX : X ⟶ D.limitScheme} {pY : Y ⟶ D.limitScheme}
@@ -189,26 +122,40 @@ theorem eventually_isProper_morphismAt {I : Type u} [Preorder I] [Nonempty I]
   have _hFS : FinallySmall.{u} I := finallySmall_of_essentiallySmall I
   have _hYc : CompactSpace Y := QuasiCompact.compactSpace_of_compactSpace pY
   have _hYq : QuasiSeparatedSpace Y := quasiSeparatedSpace_of_quasiSeparated pY
-  exact eventually_isProper_morphismAt_of_exists_factorisation D f hf GX GY i₀ hX hY F
-    (exists_isClosedImmersion_isProper_finitePresentation f)
+  obtain ⟨X', g, ι, hι, hιg, hprop, hfp⟩ := exists_isClosedImmersion_isProper_finitePresentation f
+  obtain ⟨j, Z, hZ, hpZ, hIso⟩ := exists_isProper_imageSystem_model D g hfp GY
+  exact eventually_isProper_morphismAt_of_exists_properModel D f hf GX GY i₀ hX hY F
+    ⟨X', g, ι, hι, hιg, GoodDiagram.ofStage GY j, Z, hZ, hpZ, hIso⟩
 
 end LimitNoetherianSituation
 
-/-! ### Tag 0A0P -/
+/-! ### The limit of proper morphisms -/
 
-/-- The image cone of a good diagram stays limiting after whiskering by an initial functor. -/
-private def isLimit_whisker_imageCone {I : Type u} [Preorder I] [Nonempty I]
-    [IsDirected I (· ≤ ·)] (D : LimitNoetherianSituation.{u, u} I) {X : Scheme.{u}}
-    (f : X ⟶ D.limitScheme) [QuasiSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
-    (G : LimitNoetherianSituation.GoodDiagram D f)
-    {K : Type u} [Category.{u} K] (F : K ⥤ Over (op G.index)) [F.Initial] :
-    IsLimit ((LimitNoetherianSituation.GoodDiagram.imageCone G).whisker F) :=
-  (Functor.Initial.isLimitWhiskerEquiv F _).symm
-    (LimitNoetherianSituation.GoodDiagram.isLimit_imageCone D f G)
+/-- A morphism of diagrams as a diagram of arrows. -/
+private def arrowDiagram {K : Type*} [Category K] {C : Type*} [Category C] {A B : K ⥤ C}
+    (φ : A ⟶ B) : K ⥤ Arrow C where
+  obj j := Arrow.mk (φ.app j)
+  map g := Arrow.homMk' (A.map g) (B.map g) (φ.naturality g)
 
-/-- **Stacks 0A0P.** A proper morphism onto a quasi-compact and quasi-separated scheme is the
-inverse limit, over a directed set, of an inverse system of proper morphisms whose targets are of
-finite type over `ℤ` and whose transition morphisms are affine on both sources and targets. -/
+/-- The limit of a morphism of diagrams is the limit of the diagram of its components. -/
+private theorem exists_isLimit_arrowDiagram {K : Type*} [Category K] {C : Type*} [Category C]
+    {A B : K ⥤ C} (φ : A ⟶ B) {a : Cone A} {b : Cone B} (ha : IsLimit a) (hb : IsLimit b)
+    (f : a.pt ⟶ b.pt) (h : ∀ j, a.π.app j ≫ φ.app j = f ≫ b.π.app j) :
+    ∃ c : Cone (arrowDiagram φ), Nonempty (IsLimit c) ∧ Nonempty (c.pt ≅ Arrow.mk f) := by
+  let c : Cone (arrowDiagram φ) :=
+    { pt := Arrow.mk f
+      π :=
+        { app j := Arrow.homMk' (a.π.app j) (b.π.app j) (h j)
+          naturality j k g := Arrow.hom_ext _ _
+            ((Category.id_comp (a.π.app k)).trans (a.w g).symm)
+            ((Category.id_comp (b.π.app k)).trans (b.w g).symm) } }
+  have hl : Arrow.leftFunc.mapCone c = a := rfl
+  have hr : Arrow.rightFunc.mapCone c = b := rfl
+  exact ⟨c, ⟨Comma.fstSndJointlyReflectLimit (hl.symm ▸ ha) (hr.symm ▸ hb)⟩, ⟨Iso.refl _⟩⟩
+
+/-- A proper morphism onto a quasi-compact and quasi-separated scheme is the limit, over a directed
+set, of an inverse system of proper morphisms whose targets are of finite type over `ℤ` and whose
+transition morphisms are affine on sources and targets. -/
 @[stacks 0A0P]
 theorem exists_isLimit_isProper_finiteType_arrow
     {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f]
@@ -222,94 +169,37 @@ theorem exists_isLimit_isProper_finiteType_arrow
       (∀ {i j : Iᵒᵖ} (g : i ⟶ j),
         IsAffineHom (D.map g).left ∧ IsAffineHom (D.map g).right) ∧
       Nonempty (IsLimit c) ∧ Nonempty (c.pt ≅ Arrow.mk f) := by
-  classical
-  -- **Step 1** ([Stacks, Tag 01ZA]): an absolute Noetherian approximation of the base.
-  obtain ⟨J, _, _, _, B, hBS, hBlft⟩ :=
-    Scheme.FiniteTypeApproximation.exists_limitNoetherianSituation_of_isOneAffineOpenStep
-      Scheme.FiniteTypeApproximation.isOneAffineOpenStep S
+  obtain ⟨J, _, _, _, B, hBS, hBlft⟩ := exists_limitNoetherianSituation S
   subst hBS
-  have hBqc : ∀ i : J, QuasiCompact (terminal.from (B.system.obj (op i))) := by
-    intro i
-    have _hn : IsNoetherian (B.system.obj (op i)) := B.noetherian i
-    have _hc : CompactSpace (B.system.obj (op i)) := inferInstance
-    infer_instance
-  let : IsCofilteredOrEmpty (Jᵒᵖ) := isCofilteredOrEmpty_opposite_of_isDirected
-  -- **Step 2** ([Stacks, Tag 0CNN]): good diagrams for `f` and for the identity.
-  obtain ⟨GX⟩ := LimitNoetherianSituation.nonempty_goodDiagram_of_isOneAffineOpenStep
-    Scheme.FiniteTypeApproximation.isOneAffineOpenStep B f
+  have hBqc (i : J) : QuasiCompact (terminal.from (B.system.obj (op i))) :=
+    have := B.noetherian i; inferInstance
+  obtain ⟨GX⟩ := LimitNoetherianSituation.nonempty_goodDiagram B f
   obtain ⟨GY⟩ := LimitNoetherianSituation.nonempty_goodDiagram_id B
   have hf : f ≫ 𝟙 B.limitScheme = f := Category.comp_id f
-  -- **Step 3** ([Stacks, Tag 0CNR]): a morphism of the two image systems inducing `f`.
-  obtain ⟨i₀, hX, hY, ⟨M⟩⟩ :=
-    LimitNoetherianSituation.exists_morphismAt_of_isLimit B f hf GX GY
-      (LimitNoetherianSituation.GoodDiagram.isLimit_imageCone B f GX)
-  -- **Step 4** ([Stacks, Tag 0CNV]): its components are proper from some stage onwards.
-  obtain ⟨i₃, hi₃, hproper⟩ :=
-    LimitNoetherianSituation.eventually_isProper_morphismAt B f hf GX GY i₀ hX hY M
-  -- **Step 5**: reindex the tail above `i₃` by a directed preorder.
-  let : IsCofiltered (Over (op i₃)) := inferInstance
-  obtain ⟨K, _, hKne, hKdir, E, hE⟩ := exists_isDirectedOrder_initial (C := Over (op i₃))
-  let : E.Initial := hE
+  have hlX := LimitNoetherianSituation.GoodDiagram.isLimitImageCone B f GX
+  have hlY := LimitNoetherianSituation.GoodDiagram.isLimitImageCone B (𝟙 B.limitScheme) GY
+  obtain ⟨i₀, hX, hY, ⟨M⟩⟩ := B.exists_morphismAt_of_isLimit f hf GX GY hlX
+  obtain ⟨i₃, hi₃, hproper⟩ := B.eventually_isProper_morphismAt f hf GX GY i₀ hX hY M
+  have : IsCofilteredOrEmpty (Jᵒᵖ) := isCofilteredOrEmpty_opposite_of_isDirected
+  obtain ⟨K, _, hK, hK', E, _⟩ := exists_isDirectedOrder_initial (C := Over (op i₃))
   let R : Over (op i₃) ⥤ Over (op i₀) := Over.map ((homOfLE hi₃).op)
-  let : R.Initial := initial_overMap_of_isDirected hi₃
   let HX : Over (op i₀) ⥤ Over (op GX.index) := Over.map ((homOfLE hX).op)
   let HY : Over (op i₀) ⥤ Over (op GY.index) := Over.map ((homOfLE hY).op)
-  let : HX.Initial := initial_overMap_of_isDirected hX
-  let : HY.Initial := initial_overMap_of_isDirected hY
-  let KX : Kᵒᵖ ⥤ Over (op GX.index) := E ⋙ R ⋙ HX
-  let KY : Kᵒᵖ ⥤ Over (op GY.index) := E ⋙ R ⋙ HY
-  have hER : (E ⋙ R).Initial := Functor.initial_comp E R
-  let : (E ⋙ R).Initial := hER
-  have hKX : KX.Initial := Functor.initial_comp (E ⋙ R) HX
-  have hKY : KY.Initial := Functor.initial_comp (E ⋙ R) HY
-  let : KX.Initial := hKX
-  let : KY.Initial := hKY
-  let SX : Kᵒᵖ ⥤ Scheme.{u} := KX ⋙ LimitNoetherianSituation.GoodDiagram.imageSystem GX
-  let SY : Kᵒᵖ ⥤ Scheme.{u} := KY ⋙ LimitNoetherianSituation.GoodDiagram.imageSystem GY
-  -- **Step 6**: the system of arrows and its cone.
-  let AA : Kᵒᵖ ⥤ Arrow Scheme.{u} :=
-    { obj j := Arrow.mk (M.maps.app (R.obj (E.obj j)))
-      map := fun {j k} g => Arrow.homMk' (SX.map g) (SY.map g) (by
-        simpa [SX, SY, KX, KY, Functor.comp_map] using M.maps.naturality (R.map (E.map g)))
-      map_id := fun j => by
-        refine Arrow.hom_ext _ _ ?_ ?_
-        · exact SX.map_id j
-        · exact SY.map_id j
-      map_comp := fun {j k l} g h => by
-        refine Arrow.hom_ext _ _ ?_ ?_
-        · exact SX.map_comp g h
-        · exact SY.map_comp g h }
-  let cX : Cone SX := (LimitNoetherianSituation.GoodDiagram.imageCone GX).whisker KX
-  let cY : Cone SY := (LimitNoetherianSituation.GoodDiagram.imageCone GY).whisker KY
-  let c : Cone AA :=
-    { pt := Arrow.mk f
-      π :=
-        { app := fun j => Arrow.homMk' (cX.π.app j) (cY.π.app j) (M.induces (R.obj (E.obj j)))
-          naturality := fun j k g => by
-            refine Arrow.hom_ext _ _ ?_ ?_
-            · exact (Category.id_comp (cX.π.app k)).trans (cX.w g).symm
-            · exact (Category.id_comp (cY.π.app k)).trans (cY.w g).symm } }
-  have hcX : IsLimit cX := isLimit_whisker_imageCone B f GX KX
-  have hcY : IsLimit cY := isLimit_whisker_imageCone B (𝟙 B.limitScheme) GY KY
-  have hleft : Arrow.leftFunc.mapCone c = cX := rfl
-  have hright : Arrow.rightFunc.mapCone c = cY := rfl
-  have hc : IsLimit c := by
-    refine Comma.fstSndJointlyReflectLimit ?_ ?_
-    · exact hleft.symm ▸ hcX
-    · exact hright.symm ▸ hcY
-  refine ⟨K, inferInstance, hKne, hKdir, AA, c, ?_, ?_, ?_, ⟨hc⟩, ⟨Iso.refl _⟩⟩
-  · intro j
-    exact hproper (R.obj (E.obj j)) (leOfHom (E.obj j).hom.unop)
-  · intro j
-    exact LimitNoetherianSituation.GoodDiagram.finiteType_terminalFrom_image B GY hBlft hBqc
-      (KY.obj j)
-  · intro j k g
-    exact ⟨LimitNoetherianSituation.GoodDiagram.isAffineHom_imageSystem GX hX
-        (R.map (E.map g)),
-      LimitNoetherianSituation.GoodDiagram.isAffineHom_imageSystem GY hY (R.map (E.map g))⟩
+  have : R.Initial := Over.initial_map _
+  have : HX.Initial := Over.initial_map _
+  have : HY.Initial := Over.initial_map _
+  obtain ⟨c, hc, hf⟩ := exists_isLimit_arrowDiagram (Functor.whiskerLeft (E ⋙ R) M.maps)
+    ((Functor.Initial.isLimitWhiskerEquiv (E ⋙ R) _).symm
+      ((Functor.Initial.isLimitWhiskerEquiv HX _).symm hlX))
+    ((Functor.Initial.isLimitWhiskerEquiv (E ⋙ R) _).symm
+      ((Functor.Initial.isLimitWhiskerEquiv HY _).symm hlY)) f
+    fun j ↦ M.induces (R.obj (E.obj j))
+  exact ⟨K, inferInstance, hK, hK', _, c,
+    fun j ↦ hproper (R.obj (E.obj j)) (leOfHom (E.obj j).hom.unop),
+    fun j ↦ LimitNoetherianSituation.GoodDiagram.finiteType_terminal_from_image B GY hBlft hBqc _,
+    fun g ↦ ⟨LimitNoetherianSituation.GoodDiagram.isAffineHom_imageSystem GX hX (R.map (E.map g)),
+      LimitNoetherianSituation.GoodDiagram.isAffineHom_imageSystem GY hY (R.map (E.map g))⟩, hc, hf⟩
 
 end AlgebraicGeometry
-
-end
 
 end

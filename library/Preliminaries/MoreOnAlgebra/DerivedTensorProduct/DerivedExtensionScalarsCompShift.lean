@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
 public import Preliminaries.DerivedCategories.HomotopyCategory.KFlatNatTransCommShift
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedExtensionScalars
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsComp
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
 
 /-!
 # Composition of derived extensions of scalars, and shifts

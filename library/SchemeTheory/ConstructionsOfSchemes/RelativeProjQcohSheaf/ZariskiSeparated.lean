@@ -2,103 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/ZariskiSeparated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentAlgebraCongr
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.QuadrupleUnique
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionFunctor
-public import SchemeTheory.LimitsOfSchemes.MorphismGlue
+public import SchemeTheory.Divisors.ZeroSchemeData
+public import SchemeTheory.LimitsOfSchemes.Descend
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.MorphismDescentAgree
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
+public import SchemeTheory.Schemes.PseudoCoherentRelative.TildeExact
 
 /-!
-# `F_d` is a separated presheaf on the Zariski site
+# Strict equivalence of quadruples is local
 
-Let `S` be a scheme and `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN), and fix an
-integer `d`. Section 01NS attaches to `d` the functor `F_d` whose value on a test scheme `T` is
-the set of strict equivalence classes of quadruples `(d, f : T → S, L, ψ)`. Step (1) of the proof
-of Tag 01NV is that `F_d` is a **Zariski sheaf**. That has two halves, and this file proves the
-first of them, unconditionally:
+Let `𝒜` be a graded algebra on a scheme `S`. Two quadruples over `T ⟶ S` are strictly equivalent if
+their restrictions to the members of an open cover of `T` are. Hence an element of `F_d(T)` is
+determined by its restrictions to an open cover: the functor `F_d` is a separated presheaf.
 
-**a class in `F_d(T)` is determined by its restrictions to the members of an open covering of
-`T`.**
-
-## The argument
-
-Two quadruples `P`, `Q` over the same `f : T ⟶ S` whose restrictions to the members of an open
-covering are strictly equivalent are strictly equivalent. The comparison is *not* glued from the
-local ones. Instead the degree-one component `ψ_1 : f^*𝒜_d ⟶ L` of `ψ`, which Section 01NS
-requires to be surjective, is used: sheaves of `𝒪_T`-modules form an abelian category, and two
-epimorphisms out of one object each of whose kernels is killed by the other have canonically
-isomorphic targets. The hypothesis that makes that applicable,
-
-`kernel.ι (P.ψ_1) ≫ Q.ψ_1 = 0`,
-
-is a single equation between morphisms of sheaves of modules, hence local, and locally it holds
-because a local comparison exists: pulling back, `Q.ψ_1` factors through `P.ψ_1`, which kills its
-own kernel. Only the functoriality of the inverse image and the fact that it preserves the zero
-morphism enter — the inverse image is *not* required to be exact, and no kernel is ever glued.
-
-The isomorphism `β : L ≅ L'` so obtained is promoted to an isomorphism of the Laurent algebras by
-`...RelativeProjQcohSheaf.LaurentAlgebraCongr.laurentCongrIso`, and the compatibility of that
-isomorphism with `ψ` in *every* integral degree is again checked locally. What makes the check go
-through in all degrees at once is `...RelativeProjQcohSheaf.laurent_app_eq_of_app_one`: on each
-member of the covering the restriction of the global comparison and the given local comparison are
-two homomorphisms of Laurent algebras with the same degree-one component — the two agree there
-because the restricted `ψ_1` is still surjective — so they agree in every degree.
+The proof does not glue the isomorphisms of the invertible sheaves. The components of degree one of
+the two maps `ψ` are epimorphisms from `f^*𝒜_d`, and each kills the kernel of the other, since it
+does so locally. This gives an isomorphism of the invertible sheaves.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Twisting.app_comp_eq_of_cover`: a morphism
-  carrying one `ψ` to another is detected by the restrictions of the two maps to an open
-  covering.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.strictlyEquivalent_of_cover`:
-  **strict equivalence of quadruples is local on the test scheme.**
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.eq_of_pullback_eq_of_cover`: a class in
-  `F_d(T)` is determined by its restrictions to an open covering of `T`, and
-  `...Fd.eq_of_pullback_eq_of_openImmersion_cover`: the same for a jointly surjective family of
-  open immersions, which is how the Zariski topology on `Sch` presents its coverings.
-
-## No tag is claimed
-
-Nothing here carries a `stacks` attribute. What is proved is the separatedness half of step (1)
-of the proof of Tag 01NV; the **glueing** half — assembling a quadruple over `T` out of
-quadruples given on the members of a covering and strict equivalences on the overlaps — is not
-proved, so the Zariski-sheaf property of `F_d` is not established and the hypothesis carrying it
-in `StacksFrontier.AlgebraicGeometry.RelativeProjQcohSheaf.Representable` is not discharged. What
-`...RelativeProjQcohSheaf.SmallModel.Fd.isSheaf_functor_of_exists_amalgamation` does with the
-separatedness proved here is to *reduce* that hypothesis to the glueing half alone: `F_d` is a
-Zariski sheaf as soon as compatible families on covering sieves have amalgamations. The
-separatedness is used a second time in
-`SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.ZariskiAmalgamation`, to show that the
-glueing half is *equivalent* to `...ZariskiAmalgamation.QuadrupleGlues`, the glueing described
-above stated for a covering of `T` by opens and for a morphism `T ⟶ S` that is itself glued from
-the local ones; that reformulation is not a proof of it. The
-separatedness also gives the locality of the smallness of the sets `F_d(T)`
-(`...SmallModel.Fd.small_of_cover`), and through it the derivation of that smallness from Tag
-01NU (`...SmallModel.Fd.small_of_baseCover`).
-
-## Implementation notes
-
-The locality of strict equivalence is proved for a covering by *opens* of `T`, because that is the
-shape in which the locality of morphisms of sheaves of modules is available. The passage to a
-jointly surjective family of open immersions, which is the shape of a Zariski covering, is made
-once and only at the level of `F_d`: an open immersion is an isomorphism onto its image
-(`AlgebraicGeometry.Scheme.Hom.isoOpensRange`) and `F_d` carries an isomorphism of test schemes to
-a bijection by its two functor laws, so the two restrictions have the same kernel. Making the same
-passage for quadruples would need the descent of a strict equivalence along an isomorphism of test
-schemes, which is more than is wanted here.
-
-`hom_ext_of_opens_cover` is `DCAG.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullback_cover`
-restated at the spelling `DCAG.RingedSpace.pullbackFunctor (ringedSpaceHom g)` that the
-quadruples of Section 01NS are written in; the two functors, and the two categories of sheaves of
-modules, are equal by `rfl`, so it is the same theorem and not a second proof.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.strictlyEquivalent_of_cover`: strict
+  equivalence is local on `T`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Fd.eq_of_pullback_eq_of_cover`: an element of
+  `F_d(T)` is determined by its restrictions to an open cover.
 
 ## References
 
 * [Stacks Project, Tag 01NV](https://stacks.math.columbia.edu/tag/01NV)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 00AN](https://stacks.math.columbia.edu/tag/00AN)
 -/
@@ -123,12 +67,8 @@ variable {T' T S : Scheme.{u}}
 
 /-! ### Two epimorphisms whose kernels kill each other -/
 
-/-- **Two epimorphisms out of one object of an abelian category whose kernels are each killed by
-the other have canonically isomorphic targets**, by an isomorphism carrying the first
-epimorphism to the second.
-
-Both maps factor through the other by `CategoryTheory.Abelian.epiDesc`, and the two factorisations
-are mutually inverse because an epimorphism can be cancelled. -/
+/-- Let `p : X ⟶ Y` and `q : X ⟶ Z` be epimorphisms in an abelian category, each of which kills the
+kernel of the other. Then there is an isomorphism `e : Y ≅ Z` with `p ≫ e = q`. -/
 private theorem exists_iso_of_epi_pair {C : Type*} [Category C] [Abelian C] {X Y Z : C}
     (p : X ⟶ Y) (q : X ⟶ Z) [Epi p] [Epi q]
     (hpq : kernel.ι p ≫ q = 0) (hqp : kernel.ι q ≫ p = 0) :
@@ -143,14 +83,10 @@ private theorem exists_iso_of_epi_pair {C : Type*} [Category C] [Abelian C] {X Y
          Abelian.comp_epiDesc] },
     Abelian.comp_epiDesc p q hpq⟩
 
-/-! ### Locality of morphisms of sheaves of modules, at the spelling of Section 01NS -/
+/-! ### Locality of morphisms of sheaves of modules -/
 
-/-- **Equality of morphisms of sheaves of modules is local**, at the spelling
-`DCAG.RingedSpace.pullbackFunctor (ringedSpaceHom g)` of the inverse image that the quadruples
-of Section 01NS are written in. This is
-`DCAG.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullback_cover`; the two spellings of the
-inverse image, and the two of the category of sheaves of modules on a scheme, are equal by
-`rfl`. -/
+/-- Two morphisms of sheaves of modules are equal if their inverse images on the members of an open
+cover are. -/
 theorem hom_ext_of_opens_cover
     {M N : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)} {φ φ' : M ⟶ N}
     {ι : Type*} (W : ι → T.Opens) (hW : ∀ x : T, ∃ a, x ∈ W a)
@@ -158,32 +94,27 @@ theorem hom_ext_of_opens_cover
       (pullbackFunctor (ringedSpaceHom (W a).ι)).map φ') : φ = φ' :=
   DCAG.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullback_cover W hW h
 
-/-- The inverse image of sheaves of modules along a morphism of schemes kills the zero morphism,
-at the spelling of Section 01NS. The inverse image is a left adjoint, hence additive. -/
+/-- The inverse image of the zero morphism is zero. -/
 private theorem map_zero_pullbackFunctor (g : T' ⟶ T)
     (M N : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)) :
     (pullbackFunctor (ringedSpaceHom g)).map (0 : M ⟶ N) = 0 :=
   (Scheme.Modules.pullback g).map_zero M N
 
-/-- **The hypothesis of `exists_iso_of_epi_pair`, verified locally.** If after restriction to each
-member of an open covering `q` factors through `p`, then the kernel of `p` is killed by `q`.
-
-Only the functoriality of the inverse image and the fact that it preserves the zero morphism are
-used; the inverse image is *not* required to be exact, and the kernel of `p` is never compared
-with a kernel on a member of the covering. -/
+/-- If the inverse image of `q` factors through that of `p` on each member of an open cover, then
+`q` kills the kernel of `p`. -/
 private theorem kernel_comp_eq_zero_of_cover {ι : Type*} (W : ι → T.Opens)
     (hW : ∀ x : T, ∃ a, x ∈ W a)
     {M N N' : SheafOfModules.{u} (structureRingSheaf T.toRingedSpace)} (p : M ⟶ N) (q : M ⟶ N')
     (h : ∀ a, ∃ v, (pullbackFunctor (ringedSpaceHom (W a).ι)).map p ≫ v =
       (pullbackFunctor (ringedSpaceHom (W a).ι)).map q) :
     kernel.ι p ≫ q = 0 := by
-  refine hom_ext_of_opens_cover W hW fun a => ?_
+  refine hom_ext_of_opens_cover W hW fun a ↦ ?_
   obtain ⟨v, hv⟩ := h a
   rw [CategoryTheory.Functor.map_comp, ← hv, ← Category.assoc,
     ← CategoryTheory.Functor.map_comp, kernel.condition, map_zero_pullbackFunctor, zero_comp,
     map_zero_pullbackFunctor]
 
-/-! ### Reading the pullback of `ψ` backwards -/
+/-! ### Homomorphisms with isomorphic inverse images -/
 
 namespace Twisting
 
@@ -193,10 +124,9 @@ variable {f : T ⟶ S}
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L']
 
-/-- **A morphism carrying the pullback of `ψ` to the pullback of `ψ'` in degree `n` produces one
-carrying the inverse image of `ψ_n` to the inverse image of `ψ'_n`.** The contraction of the
-iterated pullback inside `Twisting.pullbackApp` is an isomorphism and is cancelled; the comparison
-of the integral tensor powers of Tag 01CU is transposed to the other side. -/
+/-- If `w` carries the pullback of `ψ` to the pullback of `ψ'` in degree `n`, then `w`, up to the
+comparison of the tensor powers with inverse images, carries the inverse image of `ψ_n` to that of
+`ψ'_n`. -/
 theorem map_app_comp_of_pullbackApp (ψ : Twisting f A d L) (ψ' : Twisting f A d L')
     (g : T' ⟶ T) (n : ℤ)
     (w : (laurent ((pullbackFunctor (ringedSpaceHom g)).obj L)).piece n ⟶
@@ -216,10 +146,8 @@ theorem map_app_comp_of_pullbackApp (ψ : Twisting f A d L) (ψ' : Twisting f A 
     simp only [Category.assoc]
   rw [hassoc, h2, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
-/-- **The transport of a global morphism carries `ψ` to `ψ'` after inverse image if it does so
-after transport.** This is `map_app_comp_of_pullbackApp` with the morphism `w` of the shape the
-transport of a global morphism has, so that the two copies of the comparison of the integral
-tensor powers cancel and the conclusion is about `ψ_n ≫ u` itself. -/
+/-- If the morphism on the pullbacks given by `u` carries the pullback of `ψ` to the pullback of
+`ψ'` in degree `n`, then the inverse images of `ψ_n ≫ u` and `ψ'_n` are equal. -/
 theorem map_app_comp_of_pullbackApp_laurentTransport (ψ : Twisting f A d L)
     (ψ' : Twisting f A d L') (g : T' ⟶ T) (n : ℤ)
     (u : (laurent L).piece n ⟶ (laurent L').piece n)
@@ -233,16 +161,14 @@ theorem map_app_comp_of_pullbackApp_laurentTransport (ψ : Twisting f A d L)
   rw [CategoryTheory.Functor.map_comp, ← hu]
   exact ψ.map_app_comp_of_pullbackApp ψ' g n _ h
 
-/-- **A morphism carrying one `ψ` to another is detected by an open covering of the test
-scheme.** If after restriction to each member of an open covering the transport of `u` carries the
-restricted `ψ` to the restricted `ψ'`, then `u` carries `ψ_n` to `ψ'_n`. -/
+/-- A morphism `u` carries `ψ_n` to `ψ'_n` if it does so on each member of an open cover. -/
 theorem app_comp_eq_of_cover {ι : Type*} (W : ι → T.Opens) (hW : ∀ x : T, ∃ a, x ∈ W a)
     (ψ : Twisting f A d L) (ψ' : Twisting f A d L') (n : ℤ)
     (u : (laurent L).piece n ⟶ (laurent L').piece n)
     (h : ∀ a, ψ.pullbackApp (W a).ι n ≫ laurentTransport (W a).ι L L' n n u =
       ψ'.pullbackApp (W a).ι n) :
     ψ.app n ≫ u = ψ'.app n :=
-  hom_ext_of_opens_cover W hW fun a =>
+  hom_ext_of_opens_cover W hW fun a ↦
     ψ.map_app_comp_of_pullbackApp_laurentTransport ψ' (W a).ι n u (h a)
 
 end Twisting
@@ -254,9 +180,8 @@ namespace Quadruple
 variable {f : T ⟶ S}
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
 
-/-- The first condition on a witness of a strict equivalence, read as the identification of the
-degree-one component of `γ` with `β` through the identification `L^{⊗ 1} = L` of Tag 01CU. This
-is the form `...RelativeProjQcohSheaf.laurent_app_eq_of_app_one` consumes. -/
+/-- An isomorphism of the algebras of tensor powers given by `β` in degree one is `β` under the
+identification of `L^{⊗1}` with `L`. -/
 private theorem app_one_comp_oneIsoL {P Q : Quadruple f A d} {β : P.L ≅ Q.L}
     {γ : laurent P.L ≅ laurent Q.L} (h1 : γ.hom.app 1 = (pieceOneIso β).hom) :
     γ.hom.app 1 ≫ (oneIsoL Q.L).hom = (oneIsoL P.L).hom ≫ β.hom := by
@@ -264,90 +189,73 @@ private theorem app_one_comp_oneIsoL {P Q : Quadruple f A d} {β : P.L ≅ Q.L}
   rw [h]
   simp
 
-/-- **Strict equivalence of quadruples is local on the test scheme.** Two quadruples over the
-same morphism `f : T ⟶ S` whose restrictions to the members of an open covering of `T` are
-strictly equivalent are strictly equivalent.
+/-- If two quadruples are strictly equivalent on each member of an open cover, then there is an
+isomorphism of the first tensor powers of their invertible sheaves that carries `ψ₁` to `ψ'₁`. -/
+private theorem exists_iso_app_one_of_cover {ι : Type*} (W : ι → T.Opens)
+    (hW : ∀ x : T, ∃ a, x ∈ W a) (P Q : Quadruple f A d)
+    (h : ∀ a, StrictlyEquivalent (P.pullback (W a).ι) (Q.pullback (W a).ι)) :
+    ∃ e : (laurent P.L).piece 1 ≅ (laurent Q.L).piece 1,
+      P.twisting.app 1 ≫ e.hom = Q.twisting.app 1 := by
+  let := P.epi_app_one
+  let := Q.epi_app_one
+  refine exists_iso_of_epi_pair _ _ (kernel_comp_eq_zero_of_cover W hW _ _ fun a ↦ ?_)
+    (kernel_comp_eq_zero_of_cover W hW _ _ fun a ↦ ?_)
+  · obtain ⟨β, γ, -, hψ⟩ := h a
+    exact ⟨_, P.twisting.map_app_comp_of_pullbackApp Q.twisting (W a).ι 1 (γ.hom.app 1) (hψ 1)⟩
+  · obtain ⟨β, γ, -, hψ⟩ := h a
+    have hγ : γ.hom.app 1 ≫ γ.inv.app 1 =
+        CategoryStruct.id ((laurent (P.pullback (W a).ι).L).piece 1) :=
+      congrArg (fun φ : laurent (P.pullback (W a).ι).L ⟶ laurent (P.pullback (W a).ι).L ↦
+        φ.app 1) γ.hom_inv_id
+    refine ⟨_, Q.twisting.map_app_comp_of_pullbackApp P.twisting (W a).ι 1 (γ.inv.app 1) ?_⟩
+    change (Q.pullback (W a).ι).twisting.app 1 ≫ γ.inv.app 1 =
+      (P.pullback (W a).ι).twisting.app 1
+    rw [← hψ 1, Category.assoc, hγ, Category.comp_id]
 
-Nothing is assumed beyond Situation 01NN; in particular the comparison is not glued. The
-degree-one component `ψ_1` of `ψ`, surjective by `Quadruple.epi_app_one`, and its counterpart for
-the second quadruple are two epimorphisms out of `f^*𝒜_d`, and each kills the other's kernel
-because it does so after restriction to a member of the covering, where a comparison exists. So
-their targets `L^{⊗ 1}` and `(L')^{⊗ 1}` are isomorphic over `f^*𝒜_d`, which gives the
-isomorphism `β : L ≅ L'`, and `...LaurentAlgebraCongr.laurentCongrIso` promotes it to an
-isomorphism `γ` of the Laurent algebras with that degree-one component.
+/-- Let `Γ` be an isomorphism of the algebras of tensor powers that carries `ψ₁` to `ψ'₁`, and let
+`β` and `γ` give a strict equivalence of the pullbacks of the quadruples along `g`. Then the
+pullback of `Γ` is `γ` in every degree. -/
+private theorem laurentTransport_app_eq (P Q : Quadruple f A d) (g : T' ⟶ T)
+    (Γ : laurent P.L ≅ laurent Q.L) (hΓ : P.twisting.app 1 ≫ Γ.hom.app 1 = Q.twisting.app 1)
+    (β : (P.pullback g).L ≅ (Q.pullback g).L)
+    (γ : laurent (P.pullback g).L ≅ laurent (Q.pullback g).L)
+    (h1 : γ.hom.app 1 = (pieceOneIso β).hom)
+    (hψ : (P.pullback g).twisting.app 1 ≫ γ.hom.app 1 = (Q.pullback g).twisting.app 1)
+    (n : ℤ) : laurentTransport g P.L Q.L n n (Γ.hom.app n) = γ.hom.app n := by
+  let : Epi ((P.pullback g).twisting.app 1) := (P.pullback g).epi_app_one
+  have hδ1 : (P.pullback g).twisting.app 1 ≫ laurentTransport g P.L Q.L 1 1 (Γ.hom.app 1) =
+      (Q.pullback g).twisting.app 1 :=
+    Twisting.pullbackApp_comp_laurentTransport_of_app P.twisting Q.twisting g 1
+      (Γ.hom.app 1) hΓ
+  have heq1 : laurentTransport g P.L Q.L 1 1 (Γ.hom.app 1) = γ.hom.app 1 :=
+    (cancel_epi ((P.pullback g).twisting.app 1)).mp (hδ1.trans hψ.symm)
+  have hone : γ.hom.app 1 ≫ (oneIsoL (Q.pullback g).L).hom =
+      (oneIsoL (P.pullback g).L).hom ≫ β.hom := app_one_comp_oneIsoL h1
+  exact laurent_app_eq_of_app_one (γ := laurentPullbackHom g Γ.hom)
+    (γ' := γ.hom) (e := β) (by rw [laurentPullbackHom_app, heq1]; exact hone) hone n
 
-That `γ` carries `ψ` to `ψ'` in *every* integral degree is then local as well: on each member of
-the covering the restriction of `γ` and the given local comparison are homomorphisms of Laurent
-algebras whose degree-one components agree — they agree because the restricted `ψ_1` is still
-surjective — hence agree in every degree by
-`...RelativeProjQcohSheaf.laurent_app_eq_of_app_one`. -/
+/-- Two quadruples over `f : T ⟶ S` are strictly equivalent if their restrictions to the members of
+an open cover of `T` are. -/
 theorem strictlyEquivalent_of_cover {ι : Type*} (W : ι → T.Opens)
     (hW : ∀ x : T, ∃ a, x ∈ W a) (P Q : Quadruple f A d)
     (h : ∀ a, StrictlyEquivalent (P.pullback (W a).ι) (Q.pullback (W a).ι)) :
     StrictlyEquivalent P Q := by
-  have h' : ∀ a : ι, ∃ (β : (P.pullback (W a).ι).L ≅ (Q.pullback (W a).ι).L)
-      (γ : laurent (P.pullback (W a).ι).L ≅ laurent (Q.pullback (W a).ι).L),
-      γ.hom.app 1 = (pieceOneIso β).hom ∧
-        ∀ n : ℤ, (P.pullback (W a).ι).twisting.app n ≫ γ.hom.app n =
-          (Q.pullback (W a).ι).twisting.app n := h
-  choose βa γa h1 hψ using h'
-  let := P.epi_app_one
-  let := Q.epi_app_one
-  have hfwd : ∀ a : ι, ∃ v,
-      (pullbackFunctor (ringedSpaceHom (W a).ι)).map (P.twisting.app 1) ≫ v =
-        (pullbackFunctor (ringedSpaceHom (W a).ι)).map (Q.twisting.app 1) := fun a =>
-    ⟨_, P.twisting.map_app_comp_of_pullbackApp Q.twisting (W a).ι 1 ((γa a).hom.app 1) (hψ a 1)⟩
-  have hbwd : ∀ a : ι, ∃ v,
-      (pullbackFunctor (ringedSpaceHom (W a).ι)).map (Q.twisting.app 1) ≫ v =
-        (pullbackFunctor (ringedSpaceHom (W a).ι)).map (P.twisting.app 1) := by
-    intro a
-    have hh : (γa a).hom.app 1 ≫ (γa a).inv.app 1 =
-        CategoryStruct.id ((laurent (P.pullback (W a).ι).L).piece 1) :=
-      congrArg (fun φ : laurent (P.pullback (W a).ι).L ⟶ laurent (P.pullback (W a).ι).L =>
-        φ.app 1) (γa a).hom_inv_id
-    have hgoal : (Q.pullback (W a).ι).twisting.app 1 ≫ (γa a).inv.app 1 =
-        (P.pullback (W a).ι).twisting.app 1 := by
-      rw [← hψ a 1, Category.assoc, hh, Category.comp_id]
-    exact ⟨_, Q.twisting.map_app_comp_of_pullbackApp P.twisting (W a).ι 1 ((γa a).inv.app 1)
-      hgoal⟩
-  obtain ⟨e, he⟩ := exists_iso_of_epi_pair (P.twisting.app 1) (Q.twisting.app 1)
-    (kernel_comp_eq_zero_of_cover W hW _ _ hfwd) (kernel_comp_eq_zero_of_cover W hW _ _ hbwd)
-  obtain ⟨Γ, hΓ1⟩ : ∃ Γ : laurent P.L ≅ laurent Q.L, Γ.hom.app 1 = e.hom :=
+  obtain ⟨e, he⟩ := exists_iso_app_one_of_cover W hW P Q h
+  obtain ⟨Γ, hΓ⟩ : ∃ Γ : laurent P.L ≅ laurent Q.L, Γ.hom.app 1 = e.hom :=
     ⟨laurentCongrIso ((oneIsoL P.L).symm ≪≫ e ≪≫ oneIsoL Q.L), by
       rw [laurentCongrIso_app_one]; simp⟩
-  have hcompat1 : P.twisting.app 1 ≫ Γ.hom.app 1 = Q.twisting.app 1 := by rw [hΓ1]; exact he
-  have key : ∀ (a : ι) (n : ℤ),
-      laurentTransport (W a).ι P.L Q.L n n (Γ.hom.app n) = (γa a).hom.app n := by
-    intro a n
-    let : Epi ((P.pullback (W a).ι).twisting.app 1) := (P.pullback (W a).ι).epi_app_one
-    have hδ1 : (P.pullback (W a).ι).twisting.app 1 ≫
-          laurentTransport (W a).ι P.L Q.L 1 1 (Γ.hom.app 1) =
-        (Q.pullback (W a).ι).twisting.app 1 :=
-      Twisting.pullbackApp_comp_laurentTransport_of_app P.twisting Q.twisting (W a).ι 1
-        (Γ.hom.app 1) hcompat1
-    have heq1 : laurentTransport (W a).ι P.L Q.L 1 1 (Γ.hom.app 1) = (γa a).hom.app 1 :=
-      (cancel_epi ((P.pullback (W a).ι).twisting.app 1)).mp (hδ1.trans (hψ a 1).symm)
-    have hone : (γa a).hom.app 1 ≫ (oneIsoL (Q.pullback (W a).ι).L).hom =
-        (oneIsoL (P.pullback (W a).ι).L).hom ≫ (βa a).hom := app_one_comp_oneIsoL (h1 a)
-    exact laurent_app_eq_of_app_one (γ := laurentPullbackHom (W a).ι Γ.hom)
-      (γ' := (γa a).hom) (e := βa a) (by rw [laurentPullbackHom_app, heq1]; exact hone) hone n
-  refine (strictlyEquivalent_iff_exists_hom P Q).mpr ⟨Γ, fun n => ?_⟩
-  refine Twisting.app_comp_eq_of_cover W hW P.twisting Q.twisting n (Γ.hom.app n) fun a => ?_
-  rw [key a n]
-  exact hψ a n
+  refine (strictlyEquivalent_iff_exists_hom P Q).mpr ⟨Γ, fun n ↦ ?_⟩
+  refine Twisting.app_comp_eq_of_cover W hW P.twisting Q.twisting n (Γ.hom.app n) fun a ↦ ?_
+  obtain ⟨β, γ, h1, hψ⟩ := h a
+  rw [laurentTransport_app_eq P Q (W a).ι Γ (by rw [hΓ]; exact he) β γ h1 (hψ 1) n]
+  exact hψ n
 
 end Quadruple
 
 /-! ### `F_d` is a separated presheaf -/
 
-/-- **`F_d` is a separated presheaf**: a class in `F_d(T)` is determined by its restrictions to
-the members of an open covering of `T`. This is the separatedness half of step (1) of the proof
-of Tag 01NV, and it is unconditional.
-
-A class consists of a morphism `T ⟶ S` and a strict equivalence class of quadruples over it. The
-morphism is determined because a morphism of schemes is determined by its restrictions to an open
-covering (`AlgebraicGeometry.Scheme.hom_ext_of_forall`), and the class of the quadruple is then
-determined by `Quadruple.strictlyEquivalent_of_cover`. -/
+/-- An element of `F_d(T)` is determined by its restrictions to the members of an open cover of
+`T`. -/
 theorem Fd.eq_of_pullback_eq_of_cover
     {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
     {ι : Type*} (W : ι → T.Opens) (hW : ∀ x : T, ∃ a, x ∈ W a) (ξ η : Fd A d T)
@@ -355,12 +263,12 @@ theorem Fd.eq_of_pullback_eq_of_cover
   obtain ⟨f₁, q₁⟩ := ξ
   obtain ⟨f₂, q₂⟩ := η
   obtain rfl : f₁ = f₂ := by
-    refine Scheme.hom_ext_of_forall f₁ f₂ fun x => ?_
+    refine Scheme.hom_ext_of_forall f₁ f₂ fun x ↦ ?_
     obtain ⟨a, ha⟩ := hW x
-    exact ⟨W a, ha, congrArg (fun ζ : Fd A d (W a) => ζ.1) (h a)⟩
+    exact ⟨W a, ha, congrArg (fun ζ : Fd A d (W a) ↦ ζ.1) (h a)⟩
   obtain ⟨P, rfl⟩ := Quotient.exists_rep q₁
   obtain ⟨Q, rfl⟩ := Quotient.exists_rep q₂
-  refine (Fd.mk_eq_mk_iff P Q).mpr (Quadruple.strictlyEquivalent_of_cover W hW P Q fun a => ?_)
+  refine (Fd.mk_eq_mk_iff P Q).mpr (Quadruple.strictlyEquivalent_of_cover W hW P Q fun a ↦ ?_)
   exact (Fd.mk_eq_mk_iff (P.pullback (W a).ι) (Q.pullback (W a).ι)).mp (h a)
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf

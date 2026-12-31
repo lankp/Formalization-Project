@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/PairGroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.Stabilizer.Compose
+public import SchemeTheory.GroupoidSchemes.Basic
 
 /-!
 # The groupoid scheme of a morphism of schemes
@@ -117,7 +118,7 @@ lemma pairInverse_source : pairInverse f ≫ pairSource f = pairTarget f :=
 
 /-- For a composable pair of arrows of the pair groupoid, the first coordinate of the first
 factor and the second coordinate of the second factor have the same image in `S`. -/
-lemma pairComposition_aux :
+lemma pairComposition_condition :
     ((pullback.fst (pairSource f) (pairTarget f)).left ≫ pullback.fst f f) ≫ f =
       ((pullback.snd (pairSource f) (pairTarget f)).left ≫ pullback.snd f f) ≫ f := by
   have h1 := Over.w (pullback.fst (pairSource f) (pairTarget f))
@@ -130,7 +131,7 @@ lemma pairComposition_aux :
 def pairCompLeft : (pullback (pairSource f) (pairTarget f)).left ⟶ pullback f f :=
   pullback.lift ((pullback.fst (pairSource f) (pairTarget f)).left ≫ pullback.fst f f)
     ((pullback.snd (pairSource f) (pairTarget f)).left ≫ pullback.snd f f)
-    (pairComposition_aux f)
+    (pairComposition_condition f)
 
 /-- The first coordinate of `pairCompLeft f` is the first coordinate of the first factor. -/
 @[simp]
@@ -178,7 +179,7 @@ lemma pairComposition_lift_source {T : Over S} (a b : T ⟶ pairArrows f)
     (pullback.lift a b w ≫ pairComposition f) ≫ pairSource f = b ≫ pairSource f := by
   rw [Category.assoc, pairComposition_source, ← Category.assoc, pullback.lift_snd]
 
-/-- **The groupoid scheme of a morphism of schemes.**  For `f : X ⟶ S` this is the groupoid
+/-- The groupoid scheme of a morphism of schemes.  For `f : X ⟶ S` this is the groupoid
 scheme over `S` with objects `X`, arrows `X ×_S X`, target the first and source the second
 projection, identity the diagonal, inverse the exchange of factors, and composition
 `(x, y) ∘ (y, z) = (x, z)`. -/
@@ -196,39 +197,16 @@ def pairGroupoid : GroupoidScheme S where
   target_inverse := pairInverse_target f
   source_comp := pairComposition_source f
   target_comp := pairComposition_target f
-  left_identity := by
-    intro T a w
-    refine pairArrow_ext f ?_ ?_
-    · rw [pairComposition_lift_target]
-      simp
-    · rw [pairComposition_lift_source]
-  right_identity := by
-    intro T a w
-    refine pairArrow_ext f ?_ ?_
-    · rw [pairComposition_lift_target]
-    · rw [pairComposition_lift_source]
-      simp
-  left_inverse := by
-    intro T a w
-    refine pairArrow_ext f ?_ ?_
-    · rw [pairComposition_lift_target]
-      simp
-    · rw [pairComposition_lift_source]
-      simp
-  right_inverse := by
-    intro T a w
-    refine pairArrow_ext f ?_ ?_
-    · rw [pairComposition_lift_target]
-      simp
-    · rw [pairComposition_lift_source]
-      simp
-  assoc := by
-    intro T a b c wab wbc w₁ w₂
-    refine pairArrow_ext f ?_ ?_
-    · rw [pairComposition_lift_target, pairComposition_lift_target,
-        pairComposition_lift_target]
-    · rw [pairComposition_lift_source, pairComposition_lift_source,
-        pairComposition_lift_source]
+  left_identity _ a w := pairArrow_ext f (by simp)
+    (pairComposition_lift_source ..)
+  right_identity _ a w := pairArrow_ext f (pairComposition_lift_target ..)
+    (by simp)
+  left_inverse _ a w := pairArrow_ext f (by simp)
+    (by simp)
+  right_inverse _ a w := pairArrow_ext f (by simp)
+    (by simp)
+  assoc _ a b c wab wbc w₁ w₂ := pairArrow_ext f (by simp only [pairComposition_lift_target])
+    (by simp only [pairComposition_lift_source])
 
 /-- The object scheme of `pairGroupoid f` is `X` over `S`. -/
 @[simp]

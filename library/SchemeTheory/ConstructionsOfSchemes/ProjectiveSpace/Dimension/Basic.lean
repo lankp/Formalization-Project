@@ -2,73 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Dimension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.KrullDimension.Field
 public import Mathlib.RingTheory.KrullDimension.Polynomial
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.CommutativeAlgebra.GradedAlgebra.SymmetricAway.DegreeOneChart
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.Equidimensional
 public import Preliminaries.Topology.Dimension.LocalKrullDim
 
 /-!
 # The dimension of projective space
 
-Projective space `ℙ^{r-1}` over a field `K` is `Proj` of the polynomial algebra on `r` variables,
-graded by total degree. It is covered by the `r` standard affine charts `D₊(Xᵢ)`, and each chart
-is the spectrum of a polynomial algebra on `r - 1` variables over `K`
-(`DCAG.SymmetricAway.chartAlgEquiv`), hence has dimension `r - 1`. Two facts follow.
-
-The topological Krull dimension of `ℙ^{r-1}` is `r - 1`. The lower bound is that a chart is a
-subspace. The upper bound is local: the dimension of a space is the supremum of its local
-dimensions (`TopologicalSpace.topologicalKrullDim_eq_iSup_topologicalKrullDimAt`), and the local
-dimension at a point is bounded by the dimension of any open neighbourhood of it, so by the
-dimension of whichever chart contains the point.
-
-`ℙ^{r-1}` is equidimensional. Each chart is irreducible, being the spectrum of a polynomial
-algebra over a field; an irreducible component of the whole space which meets a chart therefore
-restricts to the chart's unique irreducible component, namely the whole chart, and so contains
-that chart. A component thus has dimension at least `r - 1`, and at most the dimension of the
-whole space, which is `r - 1`.
-
-Together these are what `AlgebraicGeometry.RelativeDimension` asks of a nonempty fibre, and so
-they are the input to the relative dimension of a projective bundle: the fibres of a projective
-bundle of rank `r` are the projective spaces `ℙ^{r-1}` over the residue fields of the base.
+Projective space `ℙ^{r-1}` over a field `K`, the `Proj` of the polynomial algebra on `r` variables,
+has dimension `r - 1`, and every irreducible component of it has this dimension.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.topologicalKrullDim_basicOpen`: a standard chart of projective space
-  has dimension one less than the number of variables.
-* `DCAG.ProjectiveSpace.topologicalKrullDim_proj`: so does projective space itself.
-* `DCAG.ProjectiveSpace.irreducibleSpace_basicOpen`: each standard chart is irreducible.
-* `DCAG.ProjectiveSpace.basicOpen_subset_of_mem_irreducibleComponents`: an irreducible
-  component contains every standard chart it meets.
-* `DCAG.ProjectiveSpace.equidimensional_proj`: projective space over a field is
-  equidimensional.
-* `DCAG.ProjectiveSpace.equidimensional_and_topologicalKrullDim_proj_fin`: the two statements
-  together, for the variables indexed by `Fin r`.
-
-## Implementation notes
-
-The index type of the variables is an arbitrary finite type `σ`, and the dimension is
-`Nat.card σ - 1`; `Fin r` versions of the two main results are derived at the end, because that
-is the form in which a projective bundle of rank `r` presents its fibres. Nonemptiness of `σ` is
-needed for the dimension — for `σ` empty `Proj K` is the empty scheme, whose dimension is `⊥` and
-not `0` — but not for equidimensionality, which is vacuous there.
-
-The charts are handled as *subspaces* of `Proj`, i.e. through the coercion of
-`AlgebraicGeometry.Proj.basicOpen` to a `Set`, rather than as the open subschemes
-`Scheme.Opens.toScheme`: the two carriers agree, and the subspace form is the one that
-`topologicalKrullDim_subspace_le` and `preimage_mem_irreducibleComponents` expect.
-
-Only `iSup_basicOpen_X_eq_top` carries a `@[stacks]` attribute, for the covering half of tag
-01NG, which it proves for an arbitrary coefficient ring and index type; the affine-space half of
-that tag is `AlgebraicGeometry.ProjectiveSpace.basicOpenXIsoAffineSpace`. Nothing else here is one
-of the assertions of a Stacks tag. The relative dimension of a projective bundle is part of tag
-02TX, whose statement is about the relative `Proj` of a symmetric algebra; this is one input to it.
+* `DCAG.ProjectiveSpace.topologicalKrullDim_basicOpen`: A standard chart of projective space has
+  dimension one less than the number of variables.
+* `DCAG.ProjectiveSpace.topologicalKrullDim_proj`: The dimension of projective space over a field is
+  one less than the number of variables.
+* `DCAG.ProjectiveSpace.irreducibleSpace_basicOpen`: Each standard chart of projective space over a
+  field is irreducible: it is the spectrum of a polynomial algebra over the field.
+* `DCAG.ProjectiveSpace.basicOpen_subset_of_mem_irreducibleComponents`: An irreducible component of
+  projective space contains every standard chart that it meets.
+* `DCAG.ProjectiveSpace.equidimensional_proj`: Every irreducible component of projective space over
+  a field has the dimension of the whole space.
+* `DCAG.ProjectiveSpace.equidimensional_and_topologicalKrullDim_proj_fin`: `ℙ^{r-1}` over a field is
+  equidimensional of dimension `r - 1`: the two conditions that
+  `AlgebraicGeometry.RelativeDimension` asks of a nonempty fibre.
 
 ## References
 
@@ -94,13 +91,11 @@ section Covering
 
 variable {R : Type u} [CommRing R] {σ : Type v}
 
-/-- **The standard opens `D₊(Xᵢ)` cover `Proj` of the polynomial algebra graded by total
-degree.** For `R = ℤ` and `σ = Fin (n + 1)` this is the standard covering of projective
-`n`-space over the integers. -/
+/-- The standard opens `D₊(Xᵢ)` cover `Proj` of the polynomial algebra graded by total degree. -/
 @[stacks 01NG "standard-open covering"]
 theorem iSup_basicOpen_X_eq_top (R : Type u) [CommRing R] (σ : Type v) :
     (⨆ i : σ, Proj.basicOpen (homogeneousSubmodule σ R) (X i)) = ⊤ :=
-  Proj.iSup_basicOpen_eq_top' _ X (fun i => ⟨1, X_mem_homogeneousSubmodule_one i⟩)
+  Proj.iSup_basicOpen_eq_top' _ X (fun i ↦ ⟨1, X_mem_homogeneousSubmodule_one i⟩)
     (adjoin_range_X_gradeZero R σ)
 
 /-- Every point of `Proj` of the polynomial algebra lies in one of the standard charts. -/
@@ -143,8 +138,7 @@ def chartHomeo (i : σ) :
   (Proj.basicOpenIsoSpec (homogeneousSubmodule σ K) (X i)
     (X_mem_homogeneousSubmodule_one i) Nat.one_pos).hom.homeomorph
 
-/-- **A standard chart of projective space has dimension one less than the number of
-variables.** -/
+/-- A standard chart of projective space has dimension one less than the number of variables. -/
 theorem topologicalKrullDim_basicOpen (i : σ) :
     topologicalKrullDim ((Proj.basicOpen (homogeneousSubmodule σ K) (X i) :
         Set (Proj (homogeneousSubmodule σ K)))) = ((Nat.card σ - 1 : ℕ) : WithBot ℕ∞) := by
@@ -159,7 +153,7 @@ theorem topologicalKrullDim_le (K : Type u) [Field K] (σ : Type v) [Finite σ] 
     topologicalKrullDim (Proj (homogeneousSubmodule σ K))
       ≤ ((Nat.card σ - 1 : ℕ) : WithBot ℕ∞) := by
   rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
-  refine iSup_le fun x => ?_
+  refine iSup_le fun x ↦ ?_
   obtain ⟨i, hi⟩ := exists_mem_basicOpen_X (R := K) x
   refine le_trans ?_ (topologicalKrullDim_basicOpen (K := K) i).le
   exact topologicalKrullDimAt_le_of_isOpen (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).2 hi
@@ -173,8 +167,7 @@ theorem le_topologicalKrullDim (K : Type u) [Field K] {σ : Type v} [Finite σ] 
   exact topologicalKrullDim_subspace_le (Proj (homogeneousSubmodule σ K))
     ((Proj.basicOpen (homogeneousSubmodule σ K) (X i) : Set (Proj (homogeneousSubmodule σ K))))
 
-/-- **The dimension of projective space over a field is one less than the number of
-variables.** -/
+/-- The dimension of projective space over a field is one less than the number of variables. -/
 theorem topologicalKrullDim_proj (K : Type u) [Field K] (σ : Type v) [Finite σ] [Nonempty σ] :
     topologicalKrullDim (Proj (homogeneousSubmodule σ K))
       = ((Nat.card σ - 1 : ℕ) : WithBot ℕ∞) :=
@@ -193,9 +186,7 @@ instance irreducibleSpace_basicOpen (i : σ) :
   (chartHomeo (K := K) i).isOpenEmbedding.irreducibleSpace
 
 omit [Finite σ] in
-/-- **An irreducible component of projective space contains every standard chart it meets.** The
-chart is irreducible, so it is its own unique irreducible component, and restriction to an open
-set carries irreducible components to irreducible components. -/
+/-- An irreducible component of projective space contains every standard chart that it meets. -/
 theorem basicOpen_subset_of_mem_irreducibleComponents
     {Z : Set (Proj (homogeneousSubmodule σ K))}
     (hZ : Z ∈ irreducibleComponents (Proj (homogeneousSubmodule σ K))) (i : σ)
@@ -215,9 +206,8 @@ theorem basicOpen_subset_of_mem_irreducibleComponents
     rw [hpre]; trivial
   exact hmem
 
-/-- **Projective space over a field is equidimensional.** Every irreducible component contains a
-standard chart, so its dimension is at least that of a chart; and it is a subspace of the whole
-space, so its dimension is at most that of the whole space. The two bounds coincide. -/
+/-- Every irreducible component of projective space over a field has the dimension of the whole
+space. -/
 theorem equidimensional_proj (K : Type u) [Field K] (σ : Type v) [Finite σ] :
     TopologicalSpace.Equidimensional (Proj (homogeneousSubmodule σ K)) := by
   have key : ∀ Z ∈ irreducibleComponents (Proj (homogeneousSubmodule σ K)),
@@ -235,19 +225,19 @@ theorem equidimensional_proj (K : Type u) [Field K] (σ : Type v) [Finite σ] :
 
 /-! ### Projective space on `Fin r` variables -/
 
-/-- **The dimension of `ℙ^{r-1}` over a field is `r - 1`.** -/
+/-- The dimension of `ℙ^{r-1}` over a field is `r - 1`. -/
 theorem topologicalKrullDim_proj_fin (K : Type u) [Field K] {r : ℕ} (hr : 0 < r) :
     topologicalKrullDim (Proj (homogeneousSubmodule (Fin r) K))
       = ((r - 1 : ℕ) : WithBot ℕ∞) := by
   have : Nonempty (Fin r) := ⟨⟨0, hr⟩⟩
   rw [topologicalKrullDim_proj, Nat.card_eq_fintype_card, Fintype.card_fin]
 
-/-- **`ℙ^{r-1}` over a field is equidimensional.** -/
+/-- `ℙ^{r-1}` over a field is equidimensional. -/
 theorem equidimensional_proj_fin (K : Type u) [Field K] (r : ℕ) :
     TopologicalSpace.Equidimensional (Proj (homogeneousSubmodule (Fin r) K)) :=
   equidimensional_proj K (Fin r)
 
-/-- **`ℙ^{r-1}` over a field is equidimensional of dimension `r - 1`**: the two conditions that
+/-- `ℙ^{r-1}` over a field is equidimensional of dimension `r - 1`: the two conditions that
 `AlgebraicGeometry.RelativeDimension` asks of a nonempty fibre. -/
 theorem equidimensional_and_topologicalKrullDim_proj_fin (K : Type u) [Field K] {r : ℕ}
     (hr : 0 < r) :
@@ -257,5 +247,3 @@ theorem equidimensional_and_topologicalKrullDim_proj_fin (K : Type u) [Field K] 
   ⟨equidimensional_proj_fin K r, topologicalKrullDim_proj_fin K hr⟩
 
 end DCAG.ProjectiveSpace
-
-end

@@ -2,47 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackTopDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackBounded
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackEtale
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
-public import SchemeTheory.LimitsOfSchemes.DerivedPullbackTopDegree
-public import SchemeTheory.LimitsOfSchemes.TopDegreeComparison
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.DerivedCategories.DerivedCategory.TruncGEOfIsLESingle
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
+public import Preliminaries.DerivedCategories.StrictlyPerfectApproximation
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.AbelianPushforwardExact
+public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.LimitsOfSchemes.AlgebraicGeometry.TopDegreeBaseChange.Basic
+public import SchemeTheory.LimitsOfSchemes.DerivedPullbackTopDegree
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
 # The top cohomology of a derived pullback of algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces. For a module `M` on `Y` placed in degree `d`,
-the degree-`d` cohomology of `Lf^*(M[-d])` is the inverse image `f^*M`; and for an object `K` of
-`D(𝒪_Y)` with no cohomology above degree `d`, `H^d(Lf^*K) ≅ f^*H^d(K)`. This is the step of
-Stacks 0EX3 (c) used in the proof of Stacks 0E1J (3), for the small étale site of an algebraic
-space.
-
-The proof is the one for ringed spaces in
-`library/SchemeTheory/LimitsOfSchemes/DerivedPullbackTopDegree.lean`: `M[-d]` has a
-flat representative with zero terms above `d`
-(`AlgebraicGeometry.Space.exists_flat_representative_of_isLE`), on which `Lf^*` is computed
-degreewise, and the right exact functor `f^*` commutes with the top cohomology of such a complex
-(`DCAG.AlgebraicGeometry.TopDegreeBaseChange.mapTopHomologyIso`). Right t-exactness of `Lf^*`
-(`AlgebraicGeometry.Space.isLE_smallEtaleDerivedModulePullback_obj`) then reduces the case of
-`K` to that of `H^d(K)[-d]` (`DCAG.TopDegreeComparison.topDegreeIso`).
+Let `f : X ⟶ Y` be a morphism of algebraic spaces. For a module `M` on `Y` placed in degree `d`, the
+degree-`d` cohomology of `Lf^*(M[-d])` is the inverse image `f^*M`; and for an object `K` of
+`D(𝒪_Y)` with no cohomology above degree `d`, `H^d(Lf^*K) ≅ f^*H^d(K)`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackSingleMap` and
-  `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackTopDegreeMap`: the canonical
-  maps `H^d(Lf^*(M[-d])) ⟶ f^*M` and `H^d(Lf^*K) ⟶ f^*H^d(K)`, from the comparison `Lf^* ⟶ f^*`,
-  with their invertibility.
-
-## References
-
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
-* [Stacks Project, Tag 0E1J](https://stacks.math.columbia.edu/tag/0E1J)
+  `AlgebraicGeometry.Space.homologySmallEtaleDerivedModulePullbackTopDegreeMap`: the canonical maps
+  `H^d(Lf^*(M[-d])) ⟶ f^*M` and `H^d(Lf^*K) ⟶ f^*H^d(K)`, from the comparison `Lf^* ⟶ f^*`, with
+  their invertibility.
 -/
 
 @[expose] public noncomputable section
@@ -61,12 +70,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The canonical comparison maps -/
 
-/-- **The canonical map `Lf^*(M[-d]) ⟶ (f^*M)[-d]`** for a morphism of algebraic spaces: the
-comparison `Lf^* ⟶ f^*` of the derived pullback with degreewise pullback
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackComparison`) at the single complex on
-`M`, read through the identifications of the single functors with their homotopy-category and
-derived-category forms, followed by the identification of the pullback of modules of the morphism
-of small étale ringed topoi with `AlgebraicGeometry.Space.modulePullback`. -/
+/-- The comparison `Lf^*(M[-d]) ⟶ (f^*M)[-d]` for a module `M` placed in degree `d`. -/
 def smallEtaleDerivedToOrdinaryPullbackSingle (f : X ⟶ Y)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (d : ℤ) :
     (smallEtaleDerivedModulePullback B S hS f).obj ((DerivedCategory.singleFunctor _ d).obj M) ⟶
@@ -82,8 +86,8 @@ def smallEtaleDerivedToOrdinaryPullbackSingle (f : X ⟶ Y)
     (DerivedCategory.singleFunctorIsoCompQh _ d).inv.app _ ≫
     (DerivedCategory.singleFunctor _ d).map ((pullbackModulesIsoModulePullback B S hS f).hom.app M)
 
-/-- **The canonical map `H^d(Lf^*(M[-d])) ⟶ f^*M`**: `smallEtaleDerivedToOrdinaryPullbackSingle`
-on degree-`d` cohomology, followed by `H^d(N[-d]) ≅ N`. -/
+/-- The canonical map `H^d(Lf^*(M[-d])) ⟶ f^*M`: `smallEtaleDerivedToOrdinaryPullbackSingle` on
+degree-`d` cohomology, followed by `H^d(N[-d]) ≅ N`. -/
 def homologySmallEtaleDerivedModulePullbackSingleMap (f : X ⟶ Y)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (d : ℤ) :
     (DerivedCategory.homologyFunctor _ d).obj
@@ -92,56 +96,64 @@ def homologySmallEtaleDerivedModulePullbackSingleMap (f : X ⟶ Y)
   (DerivedCategory.homologyFunctor _ d).map (smallEtaleDerivedToOrdinaryPullbackSingle f M d) ≫
     (DCAG.AlgebraicGeometry.TopDegreeBaseChange.homologySingleIso _ d).hom
 
+/-- Every complex of `𝒪_Y`-modules with zero terms above `d` receives a quasi-isomorphism from a
+complex of flat modules with zero terms above `d`. -/
+theorem exists_quasiIso_isFlat_isStrictlyLE
+    (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (d : ℤ)
+    [P.IsStrictlyLE d] :
+    ∃ (F : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
+      (s : F ⟶ P), QuasiIso s ∧ (∀ n, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+        (O := (smallEtaleRingedTopos B S hS Y).O) (F.X n)) ∧ F.IsStrictlyLE d := by
+  let Pflat : ObjectProperty (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
+    fun F ↦ AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
+      (O := (smallEtaleRingedTopos B S hS Y).O) F
+  have _ : Pflat.ContainsZero :=
+    ⟨⟨⊥_ _, initialIsInitial.isZero, isFlat_of_isZero B S hS initialIsInitial.isZero⟩⟩
+  have hcover (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
+      ∃ (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (_ : Pflat G)
+        (g : G ⟶ F), Epi g :=
+    have ⟨G, g, hG, hg⟩ := DCAG.SheafOfModules.FlatCover.exists_epi_from_isFlat_ofSize
+      (smallEtaleRingedTopos B S hS Y).O F
+    ⟨G, hG, g, hg⟩
+  obtain ⟨F, s, -, hs, hFflat, hFLE⟩ := (CochainComplex.exists_quasiIso_prop Pflat hcover d).1 P
+  exact ⟨F, s, hs, hFflat, hFLE⟩
+
 open DCAG.AlgebraicGeometry.TopDegreeBaseChange in
-/-- **The comparison `Lf^*(Q P) ⟶ Q(f^*P)` is invertible on degree-`d` cohomology for every
-complex `P` with zero terms above `d`.** Take a quasi-isomorphism `s : F ⟶ P` from a complex of
-flat modules with zero terms above `d`; at `F` the comparison is invertible (Stacks 06YY, `F` is
-K-flat), `Lf^*` inverts `s`, and `H^d(f^*s)` is invertible because `f^*` is right exact. -/
+/-- The inverse image of a quasi-isomorphism between complexes with zero terms above `d` is an
+isomorphism on degree-`d` cohomology. -/
+theorem isIso_homologyFunctor_map_smallEtaleModulePullbackOnHomotopy_map (f : X ⟶ Y)
+    {F P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ}
+    (s : F ⟶ P) [QuasiIso s] (d : ℤ) (hF : F.IsStrictlyLE d) (hP : P.IsStrictlyLE d) :
+    IsIso ((DerivedCategory.homologyFunctor _ d).map
+      ((smallEtaleModulePullbackOnHomotopy B S hS f).map
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) := by
+  let G := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
+    (smallEtaleRingedToposHom B S hS f).toModulesHom
+  have := RingedToposHom.pullbackModules_preservesFiniteColimits (smallEtaleRingedToposHom B S hS f)
+  exact isIso_homologyFunctor_map_Qh_map_quotient_map_of_isIso_homologyMap
+    ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map s) d
+    (isIso_homologyMap_map_of_isStrictlyLE G s d
+      hF hP ((quasiIsoAt_iff_isIso_homologyMap s d).1 inferInstance))
+
+/-- The comparison `Lf^*(Q P) ⟶ Q(f^*P)` is an isomorphism on degree-`d` cohomology for every
+complex `P` with zero terms above `d`. -/
 theorem isIso_homologyFunctor_map_smallEtaleDerivedModulePullbackComparison_app (f : X ⟶ Y)
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (d : ℤ)
     (hP : P.IsStrictlyLE d) :
     IsIso ((DerivedCategory.homologyFunctor _ d).map
       ((smallEtaleDerivedModulePullbackComparison B S hS f).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj P))) := by
-  have := hP
-  let Pflat : ObjectProperty (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :=
-    fun F => AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
-      (O := (smallEtaleRingedTopos B S hS Y).O) F
-  have _ : Pflat.ContainsZero :=
-    ⟨⟨⊥_ _, initialIsInitial.isZero, isFlat_of_isZero B S hS initialIsInitial.isZero⟩⟩
-  have hcover : ∀ F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y),
-      ∃ (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (_ : Pflat G)
-        (g : G ⟶ F), Epi g := by
-    intro F
-    obtain ⟨G, g, hG, hg⟩ :=
-      DCAG.SheafOfModules.FlatCover.exists_epi_from_isFlat_ofSize
-        (smallEtaleRingedTopos B S hS Y).O F
-    exact ⟨G, hG, g, hg⟩
-  obtain ⟨F, s, -, hs, hFflat, hFLE⟩ := (CochainComplex.exists_quasiIso_prop Pflat hcover d).1 P
-  have := hFLE
-  have hcompF := isIso_smallEtaleDerivedModulePullbackComparison_app B S hS f _
+  obtain ⟨F, s, hs, hFflat, hFLE⟩ := exists_quasiIso_isFlat_isStrictlyLE P d
+  have := isIso_smallEtaleDerivedModulePullbackComparison_app B S hS f _
     (smallEtaleModuleKFlat_of_isStrictlyLE B S hS Y F d hFflat)
-  let G := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-    (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
-    (smallEtaleRingedToposHom B S hS f).toModulesHom
-  have := RingedToposHom.pullbackModules_preservesFiniteColimits (smallEtaleRingedToposHom B S hS f)
-  have hmap : IsIso (HomologicalComplex.homologyMap
-      ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map s) d) :=
-    DCAG.AlgebraicGeometry.TopDegreeBaseChange.isIso_homologyMap_map_of_isStrictlyLE G s d
-      hFLE hP ((quasiIsoAt_iff_isIso_homologyMap s d).1 (hs.quasiIsoAt d))
-  have hψ : IsIso ((DerivedCategory.homologyFunctor _ d).map
-      ((smallEtaleModulePullbackOnHomotopy B S hS f).map
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) :=
-    isIso_homologyFunctor_map_Qh_map_quotient_map_of_isIso_homologyMap
-      ((G.mapHomologicalComplex (ComplexShape.up ℤ)).map s) d hmap
+  have := isIso_homologyFunctor_map_smallEtaleModulePullbackOnHomotopy_map f s d hFLE hP
   have hQs := DCAG.AlgebraicGeometry.TopDegreeBaseChange.isIso_Qh_map_quotient_map s hs
   have hLs : IsIso ((DerivedCategory.homologyFunctor _ d).map
       ((DerivedCategory.Qh ⋙ smallEtaleDerivedModulePullback B S hS f).map
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) :=
     ((smallEtaleDerivedModulePullback B S hS f ⋙ DerivedCategory.homologyFunctor _ d).mapIso
       (@asIso _ _ _ _ _ hQs)).isIso_hom
-  have nat := (smallEtaleDerivedModulePullbackComparison B S hS f).naturality
-    ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)
   have hRHS : IsIso ((DerivedCategory.homologyFunctor _ d).map
       ((smallEtaleDerivedModulePullbackComparison B S hS f).app
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj F) ≫
@@ -149,13 +161,13 @@ theorem isIso_homologyFunctor_map_smallEtaleDerivedModulePullbackComparison_app 
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) := by
     rw [Functor.map_comp]
     infer_instance
-  rw [← nat, Functor.map_comp] at hRHS
+  rw [← (smallEtaleDerivedModulePullbackComparison B S hS f).naturality, Functor.map_comp] at hRHS
   exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor _ d).map
     ((DerivedCategory.Qh ⋙ smallEtaleDerivedModulePullback B S hS f).map
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))) _
 
-/-- **`H^d(Lf^*(M[-d])) = f^*M`**: the canonical map
-`homologySmallEtaleDerivedModulePullbackSingleMap` is an isomorphism. -/
+/-- `H^d(Lf^*(M[-d])) = f^*M`: the canonical map `homologySmallEtaleDerivedModulePullbackSingleMap`
+is an isomorphism. -/
 theorem isIso_homologySmallEtaleDerivedModulePullbackSingleMap (f : X ⟶ Y)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (d : ℤ) :
     IsIso (homologySmallEtaleDerivedModulePullbackSingleMap f M d) := by
@@ -180,9 +192,9 @@ theorem isIso_homologySmallEtaleDerivedModulePullbackSingleMap (f : X ⟶ Y)
         (DerivedCategory.singleFunctor _ d).mapIso
           ((pullbackModulesIsoModulePullback B S hS f).app M))).isIso_hom)
 
-/-- **The canonical map `H^d(Lf^*K) ⟶ f^*H^d(K)`** for an object `K` of `D(𝒪_Y)` with no
-cohomology above degree `d`: `H^d` of `Lf^*` of the truncation `K ⟶ τ^{≥d}K = H^d(K)[-d]`,
-followed by `homologySmallEtaleDerivedModulePullbackSingleMap`. -/
+/-- The canonical map `H^d(Lf^*K) ⟶ f^*H^d(K)` for an object `K` of `D(𝒪_Y)` with no cohomology
+above degree `d`: `H^d` of `Lf^*` of the truncation `K ⟶ τ^{≥d}K = H^d(K)[-d]`, followed by
+`homologySmallEtaleDerivedModulePullbackSingleMap`. -/
 def homologySmallEtaleDerivedModulePullbackTopDegreeMap (f : X ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (d : ℤ)
     (hK : K.IsLE d) :
@@ -194,16 +206,15 @@ def homologySmallEtaleDerivedModulePullbackTopDegreeMap (f : X ⟶ Y)
         (DCAG.AlgebraicGeometry.TopDegreeBaseChange.truncGEIsoSingleHomology K d hK).hom)) ≫
     homologySmallEtaleDerivedModulePullbackSingleMap f _ d
 
-/-- **`H^d(Lf^*K) = f^*H^d(K)`** for `K` with no cohomology above `d`: the canonical map
-`homologySmallEtaleDerivedModulePullbackTopDegreeMap` is an isomorphism. This is the step of
-Stacks 0EX3 (c) used in the proof of Stacks 0E1J (3). -/
+/-- `H^d(Lf^*K) = f^*H^d(K)` for `K` with no cohomology above `d`: the canonical map
+`homologySmallEtaleDerivedModulePullbackTopDegreeMap` is an isomorphism. -/
 theorem isIso_homologySmallEtaleDerivedModulePullbackTopDegreeMap (f : X ⟶ Y)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (d : ℤ)
     (hK : K.IsLE d) :
     IsIso (homologySmallEtaleDerivedModulePullbackTopDegreeMap f K d hK) := by
   have := DCAG.TopDegreeComparison.isIso_homologyMap_map_truncGEπ_app
     (smallEtaleDerivedModulePullback B S hS f)
-    (fun E n hE => isLE_smallEtaleDerivedModulePullback_obj f E n hE) K d d le_rfl
+    (fun E n hE ↦ isLE_smallEtaleDerivedModulePullback_obj f E n hE) K d d le_rfl
   have := isIso_homologySmallEtaleDerivedModulePullbackSingleMap f
     ((DerivedCategory.homologyFunctor _ d).obj K) d
   rw [homologySmallEtaleDerivedModulePullbackTopDegreeMap]
@@ -212,5 +223,3 @@ theorem isIso_homologySmallEtaleDerivedModulePullbackTopDegreeMap (f : X ⟶ Y)
   exact IsIso.comp_isIso' inferInstance inferInstance
 
 end AlgebraicGeometry.Space
-
-end

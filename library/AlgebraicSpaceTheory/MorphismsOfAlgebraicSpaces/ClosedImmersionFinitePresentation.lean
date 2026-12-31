@@ -2,99 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/ClosedImmersionFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
-public import SchemeTheory.Descent.EtaleLocal.FinitePresentationLocalAtSource
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import SchemeTheory.PropertiesOfSchemes.CharacterizingModulesFinite.Basic
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.KernelIdealAffineChartFiniteType
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.KernelIdealAffineChartFiniteType
+public import SchemeTheory.PropertiesOfSchemes.CharacterizingModulesFinite.Basic
 
 /-!
-# A closed immersion of algebraic spaces of finite presentation
+# Closed immersions of algebraic spaces of finite presentation
 
-Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  The structure map of `i` has a kernel
-`𝓘 = Ker(𝒪_X ⟶ i_*𝒪_Z) = AlgebraicGeometry.Space.kernelIdealSheaf B S hS i`, a sheaf of ideals
-of `𝒪_X` on the small étale ringed site of `X`.  Being of finite presentation is for `i` the
-same as finite type of `𝓘` as an `𝒪_X`-module.
-
-Both sides are read on the *affine* étale scheme charts of `X`.  On the side of finite
-presentation that is the every-étale-chart definition together with Stacks 03MJ: local finite
-presentation is étale local on source and target, so it may be tested on the squares of charts
-in which the chart of the source is the base change `Z ×_X C` of a chart `C` along `i`, and
-there the morphism of schemes being tested is a closed immersion.  On the side of finite type
-it is finiteness of the sections over the affine charts,
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_iff_forall_affine_moduleFinite`.  With both sides
-on an affine chart the statement is the case of schemes, Stacks 01TV.
-
-Passing from the affine charts back to all of `X` uses that local finite presentation is
-Zariski local on the target together with Stacks 03G2, part (4) on schemes
-(`AlgebraicGeometry.Space.exists_isPullback_snd_comp`): the cartesian projection over the chart
-cut out by an affine open of a chart's scheme is the base change of the projection over that
-chart along the inclusion of the affine open.
+A closed immersion `i : Z ⟶ X` of algebraic spaces is of finite presentation if and only if its
+ideal sheaf is of finite type.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiSeparated_of_isClosedImmersion`: a closed immersion of
-  algebraic spaces is quasi-separated.
-* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_of_forall_affine_chart`: local finite
-  presentation of a closed immersion is read on the affine étale charts.
-* `AlgebraicGeometry.Space.isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf`:
-  **Stacks 084Q** — a closed immersion of algebraic spaces is of finite presentation exactly
-  when its kernel ideal sheaf is of finite type.
-* `AlgebraicGeometry.Space.fg_ideal_ker_rep_snd_of_isFinitePresentation`: the forward direction
-  of Tag 084Q on an étale chart that need not be surjective.
-
-## Implementation notes
-
-The conclusion is stated for `AlgebraicGeometry.Space.IsFinitePresentation`, which is the
-source's own reading, and not only for its first conjunct
-`AlgebraicGeometry.Space.IsLocallyOfFinitePresentation`: the other two conjuncts hold for every
-closed immersion.  Quasi-compactness is
-`AlgebraicGeometry.Space.isQuasiCompact_of_isClosedImmersion'`, and quasi-separatedness follows
-from `AlgebraicGeometry.Space.isQuasiSeparated_of_mono` once a closed immersion is known to be a
-monomorphism, which it is because a closed immersion of schemes is one and
-`AlgebraicGeometry.BigFppfOver.toScheme` is faithful.
-
-Finite type of `𝓘` is finite type of the sheaf of modules it determines, that is
-`SheafOfModules.IsFiniteTypeOnSite` applied to
-`SheafOfModules.Submodule.toSheafOfModules`: a `SheafOfModules.Submodule` records a submodule of
-the sections over every object of the site together with locality of membership, and
-`toSheafOfModules` assembles those submodules into a sheaf of modules over the same sheaf of
-rings.
-
-Comparing finite type of `𝓘` on the small étale site of `X` with finite generation of the
-ideals it cuts out on the charts is
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker`, whose
-two halves are the equivalence of finite type on the site with finiteness of the sections over
-the affine charts and the identification, at a chart, of those sections with the kernel of
-pullback of regular functions along the cartesian projection (Stacks 03G8, part (2)).
-
-`AlgebraicGeometry.Space.isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf_of_chart`
-below carries the same comparison as an explicit hypothesis `hchart`.  That hypothesis is now
-unnecessary — the unconditional statement is the theorem above — and the declaration is
-retained only because four modules of the `Quot` development consume it; those uses should be
-migrated to the unconditional form.
+* `AlgebraicGeometry.Space.isQuasiSeparated_of_isClosedImmersion`: a closed immersion is
+  quasi-separated.
+* `AlgebraicGeometry.Space.isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart`: `i` is of
+  finite presentation if and only if its ideal on one surjective étale chart is finitely generated
+  on every affine open.
+* `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_of_forall_affine_chart`: `i` is locally of
+  finite presentation if its base changes to the affine étale charts are.
+* `AlgebraicGeometry.Space.isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf`: the
+  statement above.
 
 ## References
 
 * [Stacks Project, Tag 084Q](https://stacks.math.columbia.edu/tag/084Q)
-* [Stacks Project, Tag 01TV](https://stacks.math.columbia.edu/tag/01TV)
-* [Stacks Project, Tag 03MJ](https://stacks.math.columbia.edu/tag/03MJ)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
 @[expose] public section
@@ -107,27 +44,23 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A closed immersion of algebraic spaces over `S` is quasi-separated.** It is a
-monomorphism, so its relative diagonal is an isomorphism and in particular quasi-compact. -/
+/-- A closed immersion of algebraic spaces over `S` is quasi-separated. -/
 theorem isQuasiSeparated_of_isClosedImmersion {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : F ⟶ G}
     (hf : IsClosedImmersion B S hS f) : IsQuasiSeparated B S hS f :=
   isQuasiSeparated_of_mono B S hS f (mono_of_isClosedImmersion B S hS f hf)
 
 variable {X Z : AlgebraicSpaces B S hS}
 
-/-- **For a closed immersion, finite presentation is local finite presentation.** The two
-remaining conjuncts of finite presentation, quasi-compactness and quasi-separatedness, hold for
-every closed immersion of algebraic spaces: the first by
-`AlgebraicGeometry.Space.isQuasiCompact_of_isClosedImmersion'`, the second because a closed
-immersion is a monomorphism. -/
+/-- A closed immersion is of finite presentation if and only if it is locally of finite
+presentation. -/
 theorem isFinitePresentation_iff_isLocallyOfFinitePresentation (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     IsFinitePresentation B S hS i.hom ↔ IsLocallyOfFinitePresentation B S hS i.hom :=
   ⟨fun h ↦ h.1, fun h ↦ ⟨h, isQuasiCompact_of_isClosedImmersion' B S hS hi,
     isQuasiSeparated_of_isClosedImmersion B S hS hi⟩⟩
 
-/-- Local finite presentation of a closed immersion follows from that of its base change along one
-surjective étale chart. -/
+/-- A closed immersion is locally of finite presentation if its base change to one surjective étale
+chart is. -/
 private theorem isLocallyOfFinitePresentation_of_surjectiveEtaleChart (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
     (hbEtale : (MorphismProperty.inverseImage
@@ -149,19 +82,8 @@ private theorem isLocallyOfFinitePresentation_of_surjectiveEtaleChart (i : Z ⟶
       (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
         (hi.rep.isPullback b).flip hbSurj, ((hi.rep.isPullback b).w).symm, h⟩
 
-/-- **On any étale scheme chart, the ideal cut out by the base change of a closed immersion of
-finite presentation is finitely generated over every affine open.**  Surjectivity of the chart
-is not needed: local finite presentation of a morphism of algebraic spaces is by definition the
-chartwise condition of Stacks 03MJ, so it holds on the square of charts whose source chart is
-the base change `Z ×_X V` of `V` along `i`, where the morphism being tested is the closed
-immersion `Z ×_X V ⟶ V`; finite generation of its ideal over the affine opens is then the case
-of schemes, `AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker` (Stacks 01TV).
-
-This is the forward direction of
-`AlgebraicGeometry.Space.isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart` below, which
-is Tag 084Q; surjectivity of the chart is what the *converse* needs, to get back from one chart
-to the morphism of spaces.  No attribute is attached here: one direction of a tag is not the
-tag. -/
+/-- Let `i : Z ⟶ X` be a closed immersion of finite presentation and `V` an étale chart of `X`. The
+ideal of `Z ×_X V` in `V` is finitely generated on every affine open. -/
 theorem fg_ideal_ker_rep_snd_of_isFinitePresentation (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (h : IsFinitePresentation B S hS i.hom)
     {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
@@ -183,26 +105,9 @@ theorem fg_ideal_ker_rep_snd_of_isFinitePresentation (i : Z ⟶ X)
     ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b))).1
     (h.1 _ V (hi.rep.fst b) b (hi.rep.snd b) ha hbEtale hcomm) A
 
-/-- **Stacks 084Q, with finite type of the ideal sheaf read on a surjective étale chart.** A
-closed immersion `i : Z ⟶ X` of algebraic spaces over `S` is of finite presentation if and only
-if, on one surjective étale scheme chart `U ⟶ X`, the ideal cut out by the base-changed closed
-immersion `Z ×_X U ⟶ U` is finitely generated over every affine open of `U`.
-
-The ideal appearing on the right is the chart-level reading of the quasi-coherent sheaf of
-ideals `𝓘 = Ker(𝒪_X ⟶ i_*𝒪_Z)` of the source: by Stacks 03LX it is the restriction of `𝓘` to
-`U`, and finite generation over the affine opens of `U` is finite type of that restriction.
-The reading of finite type of `𝓘` itself, as a module on the small étale site of `X`, which is
-the source's own condition, is
-`AlgebraicGeometry.Space.isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf` below.
-
-Local finite presentation is étale local on source and target (Stacks 03MJ), which is how the
-chart is used; on the chart the statement is the case of schemes,
-`AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker` (Stacks 01TV). The remaining two
-conjuncts of finite presentation hold for every closed immersion, by
-`AlgebraicGeometry.Space.isFinitePresentation_iff_isLocallyOfFinitePresentation`. -/
-@[ega "IV 1.4.5" "closed immersion case",
-  ega "IV 8.6.1" "more general",
-  sga "3 XI 6.4" "more general"]
+/-- **Stacks 084Q, on a chart.** Let `V` be a surjective étale chart of `X`. A closed immersion `i :
+Z ⟶ X` is of finite presentation if and only if the ideal of `Z ×_X V` in `V` is finitely generated
+on every affine open. See also [EGA, IV 1.4.5], [EGA, IV 8.6.1], [SGA, 3 XI 6.4]. -/
 theorem isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
     (hbEtale : (MorphismProperty.inverseImage
@@ -221,15 +126,28 @@ theorem isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart (i : Z ⟶ X)
   exact isLocallyOfFinitePresentation_of_surjectiveEtaleChart B S hS i hi hbEtale hbSurj
     ((_root_.AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker _).2 h)
 
-/-- **Local finite presentation of a closed immersion is read on the affine étale charts.**
-If the cartesian projection `Z ×_X C ⟶ C` is locally of finite presentation for every étale
-chart `C` of `X` whose scheme is affine, then `i` is locally of finite presentation.
+/-- If the base change of a closed immersion to the open subscheme `A` of `V` is locally of finite
+presentation, then so is the restriction to `A` of its base change to `V`. -/
+private theorem locallyOfFinitePresentation_morphismRestrict_snd (i : Z ⟶ X)
+    (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} (b : yoneda.obj V ⟶ X.1)
+    (A : ((BigFppfOver.toScheme B S hS).obj V).Opens)
+    (h : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd (yoneda.map (openSubHom V A) ≫ b)))) :
+    _root_.AlgebraicGeometry.LocallyOfFinitePresentation
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b) ∣_ A) := by
+  have : MorphismProperty.RespectsIso
+      (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS hi.rep b (openSubHom V A) _ rfl
+  rw [toScheme_map_openSubHom B S hS V A] at hsq
+  rw [← hsq.isoIsPullback_hom_snd _ _
+    (_root_.AlgebraicGeometry.isPullback_morphismRestrict
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) A).flip] at h
+  exact (MorphismProperty.cancel_left_of_respectsIso
+    (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) _ _).1 h
 
-The affine opens of the scheme of a surjective étale chart `b` cut out affine charts, and the
-cartesian projection over such a chart is the base change of the projection over `b` along the
-inclusion of that affine open — `AlgebraicGeometry.Space.exists_isPullback_snd_comp`, which is
-Stacks 03G2 part (4) on schemes.  Local finite presentation is Zariski local on the target, so
-it holds over `b`, and Stacks 03MJ then gives it on every chart. -/
+/-- A closed immersion `i : Z ⟶ X` is locally of finite presentation if `Z ×_X C ⟶ C` is locally of
+finite presentation for every affine étale chart `C` of `X`. -/
 theorem isLocallyOfFinitePresentation_of_forall_affine_chart (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
     (hchartLFP : ∀ C : SmallEtale B S hS X.1,
@@ -244,54 +162,26 @@ theorem isLocallyOfFinitePresentation_of_forall_affine_chart (i : Z ⟶ X)
     _root_.AlgebraicGeometry.HasRingHomProperty.instIsZariskiLocalAtTarget
       (P := @_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u})
       (Q := RingHom.FinitePresentation)
-  have : MorphismProperty.RespectsIso
-      (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
   have hb : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) := by
-    refine _root_.AlgebraicGeometry.IsZariskiLocalAtTarget.of_iSup_eq_top
-      (fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens => A.1)
-      (iSup_affineOpens_eq_top _) fun A => ?_
-    obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS hi.rep b (openSubHom V A.1) _ rfl
-    rw [toScheme_map_openSubHom B S hS V A.1] at hsq
-    have hLFP : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-        ((BigFppfOver.toScheme B S hS).map
-          (hi.rep.snd (yoneda.map (openSubHom V A.1) ≫ b))) :=
-      hchartLFP (openChart B S hS X.1 ⟨CostructuredArrow.mk b, hbchart⟩ A.1) A.2
-    rw [← hsq.isoIsPullback_hom_snd _ _
-      (_root_.AlgebraicGeometry.isPullback_morphismRestrict
-        ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) A.1).flip] at hLFP
-    exact (MorphismProperty.cancel_left_of_respectsIso
-      (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) _ _).1 hLFP
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) :=
+    _root_.AlgebraicGeometry.IsZariskiLocalAtTarget.of_iSup_eq_top
+      (fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens ↦ A.1)
+      (iSup_affineOpens_eq_top _) fun A ↦
+        locallyOfFinitePresentation_morphismRestrict_snd B S hS i hi b A.1
+          (hchartLFP (openChart B S hS X.1 ⟨CostructuredArrow.mk b, hbchart⟩ A.1) A.2)
   exact isLocallyOfFinitePresentation_of_surjectiveEtaleChart B S hS i hi hbEtale hbSurj hb
 
 /-- **Stacks 084Q.** A closed immersion `i : Z ⟶ X` of algebraic spaces over `S` is of finite
-presentation if and only if the associated quasi-coherent sheaf of ideals
-`𝓘 = Ker(𝒪_X ⟶ i_*𝒪_Z)` is of finite type as an `𝒪_X`-module, that is, of finite type on the
-small étale site of `X` in the sense of Stacks 03DL (5), which is how Properties of Spaces,
-Section 66.30 reads the condition.
-
-Both implications go through the affine étale charts of `X`.  On such a chart `C` the sections
-of `𝓘` are the ideal cut out by the cartesian projection `Z ×_X C ⟶ C`
-(`AlgebraicGeometry.Space.ker_structureSharp_app_eq_ker_appTop`, Stacks 03G8 part (2)), and
-finite type of `𝓘` is finite generation of those ideals
-(`AlgebraicGeometry.Space.isFiniteTypeOnSite_kernelIdealSheaf_iff_forall_affine_fg_ker`); on the
-other side, finite generation of that ideal over an affine chart is local finite presentation of
-the projection, by the case of schemes (Stacks 01TV) together with
-`AlgebraicGeometry.Scheme.IdealSheafData.isFiniteType_of_fg_ideal_top`.  Local finite
-presentation on all affine charts is local finite presentation of `i`, and the two remaining
-conjuncts of finite presentation hold for every closed immersion. -/
-@[stacks 084Q "finite type of the ideal sheaf on the small étale site of the target",
-  ega "IV 1.4.5" "closed immersion case",
-  ega "IV 8.6.1" "more general",
-  sga "3 XI 6.4" "more general"]
+presentation if and only if its ideal sheaf `Ker(𝒪_X ⟶ i_*𝒪_Z)` is of finite type on the small étale
+site of `X`. See also [EGA, IV 1.4.5], [EGA, IV 8.6.1], [SGA, 3 XI 6.4]. -/
+@[stacks 084Q]
 theorem isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     IsFinitePresentation B S hS i.hom ↔
       SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS i).toSheafOfModules := by
-  refine ⟨isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation B S hS i hi, fun hft => ?_⟩
+  refine ⟨isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation B S hS i hi, fun hft ↦ ?_⟩
   refine (isFinitePresentation_iff_isLocallyOfFinitePresentation B S hS i hi).2 ?_
-  refine isLocallyOfFinitePresentation_of_forall_affine_chart B S hS i hi fun C hCaff => ?_
+  refine isLocallyOfFinitePresentation_of_forall_affine_chart B S hS i hi fun C hCaff ↦ ?_
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.1.left) := hCaff
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.1.hom)) := hi.property_snd C.1.hom

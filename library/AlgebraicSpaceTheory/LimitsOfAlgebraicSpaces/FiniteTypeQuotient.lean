@@ -51,9 +51,6 @@ universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -217,13 +214,12 @@ them is `ℱ`.  For Noetherian schemes this is AxiomMath's
 `AlgebraicGeometry.exists_finiteTypeQuasicoherentSubobject_epi_comp`. -/
 theorem exists_finiteTypeQuasicoherentSubobject_epi_comp
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     {G M : Modules.{u, u} B S hS X.1 X.2}
     [G.IsQuasicoherentOnSite] (hM : M.IsFiniteType) (f : G ⟶ M) [Epi f] :
     ∃ T : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G, Epi (T.obj.arrow ≫ f) := by
   obtain ⟨hfil, ⟨hc⟩⟩ :=
-    isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs
-      B.contains_terminal X hqc hqs G
+    isFiltered_and_nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs X hqc hqs G
   have hdir : Directed (· ≤ ·) fun T : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G ↦
       imageSubobject (T.obj.arrow ≫ f) := by
     have hmono {T U : FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 G} (h : T ⟶ U) :

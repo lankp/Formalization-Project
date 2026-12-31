@@ -2,32 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Meromorphic/ConstantOnIntegral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Sites.ConstantSheaf
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.Topology.Sheaves.Sheafify
 public import Mathlib.Topology.Sheaves.Skyscraper
 public import Preliminaries.SheavesOnSpaces.Sheaf.Constant
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
 
 /-!
 # Meromorphic functions on an integral scheme
 
-On an integral scheme `X` the sheaf of meromorphic functions — the sheaf of total quotient
-rings of the structure sheaf — is the constant sheaf on the function field of `X`. Moreover the
-identification sends a regular function to the constant function given by its germ at the
-generic point.
-
 ## Main results
 
-* `AlgebraicGeometry.nonempty_totalQuotientSheafIsoConstant` and
-  `AlgebraicGeometry.totalQuotientSheafIsoConstant`: the sheaf of total quotient rings of an
-  integral scheme is isomorphic, as a sheaf of commutative rings, to the constant sheaf on the
-  function field, by an isomorphism which carries a regular section to the constant section
-  determined by its germ at the generic point.
+* `AlgebraicGeometry.nonempty_totalQuotientSheafIsoConstant`,
+  `AlgebraicGeometry.totalQuotientSheafIsoConstant`: the sheaf of meromorphic functions on an
+  integral scheme is the constant sheaf on the function field. A regular function is mapped to its
+  germ at the generic point.
 
 ## References
 
@@ -175,11 +199,11 @@ private noncomputable def totalQuotientGenericStalkCocone (X : Scheme.{u})
   exact {
     pt := X.functionField
     ι := {
-      app := fun U => by
+      app := fun U ↦ by
         letI : Nonempty U.unop.1 := by
           simpa using ((genericPoint_spec X).mem_open_set_iff U.unop.1.2).mp U.unop.2
         exact totalQuotientOpenToFunctionField X U.unop.1
-      naturality := fun U V inc => by
+      naturality := fun U V inc ↦ by
         let : Nonempty U.unop.1 := by
           simpa using ((genericPoint_spec X).mem_open_set_iff U.unop.1.2).mp U.unop.2
         let : Nonempty V.unop.1 := by
@@ -196,11 +220,8 @@ private noncomputable def totalQuotientGenericStalkHom (X : Scheme.{u}) [IsInteg
 private lemma totalQuotientGenericStalkHom_germ (X : Scheme.{u}) [IsIntegral X]
     (U : X.Opens) [Nonempty U] (hU : genericPoint X ∈ U) :
     (X.presheaf.totalQuotientPresheaf).germ U (genericPoint X) hU ≫
-      totalQuotientGenericStalkHom X = totalQuotientOpenToFunctionField X U := by
-  change colimit.ι _ (op ⟨U, hU⟩) ≫ colimit.desc _
-    (totalQuotientGenericStalkCocone X) = _
-  rw [colimit.ι_desc]
-  rfl
+      totalQuotientGenericStalkHom X = totalQuotientOpenToFunctionField X U :=
+  colimit.ι_desc (totalQuotientGenericStalkCocone X) (op ⟨U, hU⟩)
 
 private noncomputable def totalQuotientToGenericSkyscraperPresheaf (X : Scheme.{u})
     [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
@@ -281,59 +302,63 @@ private lemma totalQuotientToGenericSkyscraperPresheaf_stalk_bijective (X : Sche
   stalk_map_bijective_of_isIso_app_nonempty_affineOpen X _ _
     (fun U hU _ ↦ totalQuotientToGenericSkyscraperPresheaf_app_isIso X U hU) x
 
-private noncomputable def totalQuotientToGenericSkyscraper (X : Scheme.{u})
-    [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
-    totalQuotientSheaf X.sheaf ⟶
-      skyscraperSheaf (genericPoint X) X.functionField :=
-  (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map
-    (totalQuotientToGenericSkyscraperPresheaf X) ≫
-      (sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)).inv
+/-- The morphism of sheaves given by a morphism from a presheaf to a sheaf. -/
+private noncomputable def sheafLift {X : TopCat.{u}} {F : TopCat.Presheaf CommRingCat.{u} X}
+    {G : TopCat.Sheaf CommRingCat.{u} X} (α : F ⟶ G.obj) :
+    (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).obj F ⟶ G :=
+  ⟨sheafifyLift (Opens.grothendieckTopology X) α G.property⟩
 
-private lemma stalk_map_presheafToSheaf_map_isIso {X : TopCat.{u}}
-    (F G : TopCat.Presheaf CommRingCat X) (α : F ⟶ G)
-    (hα : ∀ x, IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map α)) (x : X) :
-    IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
-      ((presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map α).hom) := by
-  let J := Opens.grothendieckTopology X
-  let β := (presheafToSheaf J CommRingCat).map α
-  have hnat : α ≫ toSheafify J G = toSheafify J F ≫ β.hom :=
-    CategoryTheory.toSheafify_naturality J α
-  have hunitF : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
-      (toSheafify J F)) :=
+private lemma toSheafify_sheafLift {X : TopCat.{u}} {F : TopCat.Presheaf CommRingCat.{u} X}
+    {G : TopCat.Sheaf CommRingCat.{u} X} (α : F ⟶ G.obj) :
+    toSheafify (Opens.grothendieckTopology X) F ≫ (sheafLift α).hom = α :=
+  toSheafify_sheafifyLift _ α G.property
+
+private lemma sheafLift_app_toSheafify_app {X : TopCat.{u}} {F : TopCat.Presheaf CommRingCat.{u} X}
+    {G : TopCat.Sheaf CommRingCat.{u} X} (α : F ⟶ G.obj) (U : (Opens X)ᵒᵖ) (a : F.obj U) :
+    (sheafLift α).hom.app U ((toSheafify (Opens.grothendieckTopology X) F).app U a) = α.app U a :=
+  ConcreteCategory.congr_hom (congrArg (fun q ↦ q.app U) (toSheafify_sheafLift α)) a
+
+/-- A morphism from a presheaf to a sheaf that is bijective on stalks identifies the
+sheafification with that sheaf. -/
+private lemma isIso_sheafLift {X : TopCat.{u}} {F : TopCat.Presheaf CommRingCat.{u} X}
+    {G : TopCat.Sheaf CommRingCat.{u} X} (α : F ⟶ G.obj)
+    (hα : ∀ x, Function.Bijective ((TopCat.Presheaf.stalkFunctor CommRingCat x).map α)) :
+    IsIso (sheafLift α) := by
+  refine (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso _).2 fun x ↦ ?_
+  have : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
+      (toSheafify (Opens.grothendieckTopology X) F)) :=
     TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x CommRingCat F
-  have hunitG : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
-      (toSheafify J G)) :=
-    TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x CommRingCat G
-  have hEq := congrArg ((TopCat.Presheaf.stalkFunctor CommRingCat x).map) hnat
-  simp only [Functor.map_comp] at hEq
-  have hright : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
-      (toSheafify J F) ≫ (TopCat.Presheaf.stalkFunctor CommRingCat x).map β.hom) := by
-    rw [← hEq]
-    infer_instance
-  let : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
-      (toSheafify J F) ≫ (TopCat.Presheaf.stalkFunctor CommRingCat x).map β.hom) := hright
-  exact IsIso.of_isIso_comp_left
-    ((TopCat.Presheaf.stalkFunctor CommRingCat x).map (toSheafify J F))
-    ((TopCat.Presheaf.stalkFunctor CommRingCat x).map β.hom)
+  have : IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
+      (toSheafify (Opens.grothendieckTopology X) F) ≫
+        (TopCat.Presheaf.stalkFunctor CommRingCat x).map (sheafLift α).hom) := by
+    rw [← Functor.map_comp, toSheafify_sheafLift]
+    exact (ConcreteCategory.isIso_iff_bijective _).2 (hα x)
+  exact IsIso.of_isIso_comp_left ((TopCat.Presheaf.stalkFunctor CommRingCat x).map
+    (toSheafify (Opens.grothendieckTopology X) F)) _
 
-private lemma totalQuotientToGenericSkyscraper_isIso (X : Scheme.{u}) [IsIntegral X]
-    [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
-    IsIso (totalQuotientToGenericSkyscraper X) := by
-  classical
-  let β := (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map
-    (totalQuotientToGenericSkyscraperPresheaf X)
-  have hβ : IsIso β := by
-    apply (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso β).2
-    intro y
-    exact stalk_map_presheafToSheaf_map_isIso
-      (X.presheaf.totalQuotientPresheaf)
-      (skyscraperPresheaf (genericPoint X) X.functionField)
-      (totalQuotientToGenericSkyscraperPresheaf X)
-      (fun z ↦ (ConcreteCategory.isIso_iff_bijective _).2
-        (totalQuotientToGenericSkyscraperPresheaf_stalk_bijective X z)) y
-  let e := sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)
-  change IsIso (β ≫ e.inv)
-  exact IsIso.comp_isIso' hβ e.isIso_inv
+/-- Two presheaves with morphisms to one sheaf that are bijective on stalks have isomorphic
+sheafifications, and sections with the same image correspond to each other. -/
+private lemma exists_sheafify_iso {X : TopCat.{u}} {F F' : TopCat.Presheaf CommRingCat.{u} X}
+    {G : TopCat.Sheaf CommRingCat.{u} X} (α : F ⟶ G.obj) (γ : F' ⟶ G.obj)
+    (hα : ∀ x, Function.Bijective ((TopCat.Presheaf.stalkFunctor CommRingCat x).map α))
+    (hγ : ∀ x, Function.Bijective ((TopCat.Presheaf.stalkFunctor CommRingCat x).map γ)) :
+    ∃ e : (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).obj F ≅
+        (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).obj F',
+      ∀ (U : (Opens X)ᵒᵖ) (a : F.obj U) (b : F'.obj U), α.app U a = γ.app U b →
+        e.hom.hom.app U ((toSheafify (Opens.grothendieckTopology X) F).app U a) =
+          (toSheafify (Opens.grothendieckTopology X) F').app U b := by
+  have := isIso_sheafLift α hα
+  have := isIso_sheafLift γ hγ
+  have : IsIso (sheafLift γ).hom :=
+    Functor.map_isIso (sheafToPresheaf (Opens.grothendieckTopology X) CommRingCat) (sheafLift γ)
+  refine ⟨asIso (sheafLift α) ≪≫ (asIso (sheafLift γ)).symm, fun U a b hab ↦ ?_⟩
+  apply (ConcreteCategory.bijective_of_isIso ((sheafLift γ).hom.app U)).1
+  have h : (sheafLift α ≫ inv (sheafLift γ)) ≫ sheafLift γ = sheafLift α :=
+    (Category.assoc _ _ _).trans
+      ((congrArg (sheafLift α ≫ ·) (IsIso.inv_hom_id _)).trans (Category.comp_id _))
+  exact (ConcreteCategory.congr_hom (congrArg (fun q ↦ q.hom.app U) h) _).trans
+    ((sheafLift_app_toSheafify_app α U a).trans
+      (hab.trans (sheafLift_app_toSheafify_app γ U b).symm))
 
 /-! ### The constant presheaf on the function field -/
 
@@ -341,7 +366,7 @@ private noncomputable def constantGenericStalkCocone (X : Scheme.{u}) [IsIntegra
     Cocone ((OpenNhds.inclusion (genericPoint X)).op ⋙
       (Functor.const (Opens X)ᵒᵖ).obj X.functionField) := by
   refine { pt := X.functionField, ι := ?_ }
-  refine { app := fun _ => 𝟙 X.functionField, naturality := ?_ }
+  refine { app := fun _ ↦ 𝟙 X.functionField, naturality := ?_ }
   intro U V f
   simp
 
@@ -355,10 +380,8 @@ private lemma constantGenericStalkHom_germ (X : Scheme.{u}) [IsIntegral X]
     (U : X.Opens) (hU : genericPoint X ∈ U) :
     TopCat.Presheaf.germ (C := CommRingCat) (X := X)
       ((Functor.const (Opens X)ᵒᵖ).obj X.functionField) U
-      (genericPoint X) hU ≫ constantGenericStalkHom X = 𝟙 X.functionField := by
-  change colimit.ι _ (op ⟨U, hU⟩) ≫ colimit.desc _ (constantGenericStalkCocone X) = _
-  rw [colimit.ι_desc]
-  rfl
+      (genericPoint X) hU ≫ constantGenericStalkHom X = 𝟙 X.functionField :=
+  colimit.ι_desc (constantGenericStalkCocone X) (op ⟨U, hU⟩)
 
 private noncomputable def constantToGenericSkyscraperPresheaf (X : Scheme.{u})
     [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
@@ -387,18 +410,18 @@ private lemma constantToGenericSkyscraperPresheaf_app (X : Scheme.{u}) [IsIntegr
       rw [constantToGenericSkyscraperPresheaf,
         StalkSkyscraperPresheafAdjunctionAuxs.fromStalk_to_skyscraper]
 
+private lemma constantToGenericSkyscraperPresheaf_app_eqToHom (X : Scheme.{u})
+    [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)]
+    (U : X.Opens) (hU : genericPoint X ∈ U) :
+    (constantToGenericSkyscraperPresheaf X).app (op U) ≫ eqToHom (ite_eq_left hU) =
+      𝟙 X.functionField :=
+  (constantToGenericSkyscraperPresheaf_app X U hU).trans (constantGenericStalkHom_germ X U hU)
+
 private lemma constantToGenericSkyscraperPresheaf_app_isIso (X : Scheme.{u})
     [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)]
     (U : X.Opens) (hU : genericPoint X ∈ U) :
     IsIso ((constantToGenericSkyscraperPresheaf X).app (op U)) := by
-  have hcomp : (constantToGenericSkyscraperPresheaf X).app (op U) ≫
-      eqToHom (ite_eq_left hU) = 𝟙 X.functionField := by
-    calc
-      _ = TopCat.Presheaf.germ (C := CommRingCat) (X := X)
-            ((Functor.const (Opens X)ᵒᵖ).obj X.functionField) U
-            (genericPoint X) hU ≫ constantGenericStalkHom X :=
-        constantToGenericSkyscraperPresheaf_app X U hU
-      _ = 𝟙 X.functionField := constantGenericStalkHom_germ X U hU
+  have hcomp := constantToGenericSkyscraperPresheaf_app_eqToHom X U hU
   have hcast : IsIso (eqToHom (ite_eq_left hU) :
       (skyscraperPresheaf (genericPoint X) X.functionField).obj (op U) ⟶
         X.functionField) := (eqToIso (ite_eq_left hU)).isIso_hom
@@ -417,137 +440,6 @@ private lemma constantToGenericSkyscraperPresheaf_stalk_bijective (X : Scheme.{u
     (fun U _ _ ↦ constantToGenericSkyscraperPresheaf_app_isIso X U
       (genericPoint_mem_of_nonempty X U)) x
 
-private noncomputable def constantToGenericSkyscraper (X : Scheme.{u})
-    [IsIntegral X] [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
-    constantSheafOnSpace X CommRingCat X.functionField ⟶
-      skyscraperSheaf (genericPoint X) X.functionField := by
-  let γ := constantToGenericSkyscraperPresheaf X
-  exact (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map γ ≫
-    (sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)).inv
-
-private lemma constantToGenericSkyscraper_isIso (X : Scheme.{u}) [IsIntegral X]
-    [∀ U : Opens X, Decidable (genericPoint X ∈ U)] :
-    IsIso (constantToGenericSkyscraper X) := by
-  classical
-  let α := constantToGenericSkyscraperPresheaf X
-  let β := (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map α
-  have hβ : IsIso β := by
-    apply (TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso β).2
-    intro x
-    exact stalk_map_presheafToSheaf_map_isIso
-      ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)
-      (skyscraperPresheaf (genericPoint X) X.functionField) α
-      (fun y ↦ (ConcreteCategory.isIso_iff_bijective _).2
-        (constantToGenericSkyscraperPresheaf_stalk_bijective X y)) x
-  let e := sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)
-  change IsIso (β ≫ e.inv)
-  exact IsIso.comp_isIso' hβ e.isIso_inv
-
-private lemma constantToGenericSkyscraper_toSheafify_app (X : Scheme.{u}) [IsIntegral X]
-    [∀ U : Opens X, Decidable (genericPoint X ∈ U)] (U : X.Opens)
-    (hU : genericPoint X ∈ U) (a : X.functionField) :
-    (((eqToHom (ite_eq_left hU) :
-      (skyscraperPresheaf (genericPoint X) X.functionField).obj (op U) ⟶
-        X.functionField).hom)
-      (((constantToGenericSkyscraper X).hom.app (op U)).hom
-        (((toSheafify (Opens.grothendieckTopology X)
-          ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)).app (op U)).hom a))) = a := by
-  classical
-  let F := (Functor.const (Opens X)ᵒᵖ).obj X.functionField
-  let P := skyscraperPresheaf (genericPoint X) X.functionField
-  let γ := constantToGenericSkyscraperPresheaf X
-  let β := (presheafToSheaf (Opens.grothendieckTopology X) CommRingCat).map γ
-  let σ := sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)
-  let hP := (skyscraperSheaf (genericPoint X) X.functionField).property
-  have hNat : (β.hom.app (op U)).hom
-        (((toSheafify (Opens.grothendieckTopology X) F).app (op U)).hom a) =
-      ((toSheafify (Opens.grothendieckTopology X) P).app (op U)).hom
-        ((γ.app (op U)).hom a) := by
-    have h := congrArg (fun q => (q.app (op U)).hom a)
-      (CategoryTheory.toSheafify_naturality (Opens.grothendieckTopology X) γ)
-    simpa only [NatTrans.comp_app, CommRingCat.comp_apply] using h.symm
-  have hUnit (b : (P.obj (op U))) :
-      (σ.inv.hom.app (op U)).hom
-        (((toSheafify (Opens.grothendieckTopology X) P).app (op U)).hom b) = b := by
-    change ((isoSheafify (Opens.grothendieckTopology X) hP).inv.app (op U)).hom
-        (((toSheafify (Opens.grothendieckTopology X) P).app (op U)).hom b) = b
-    rw [isoSheafify_inv]
-    have h := congrArg (fun q => (q.app (op U)).hom b)
-      (toSheafify_sheafifyLift (Opens.grothendieckTopology X) (𝟙 P) hP)
-    change ((sheafifyLift (Opens.grothendieckTopology X) (𝟙 P) hP).app (op U)).hom
-        (((toSheafify (Opens.grothendieckTopology X) P).app (op U)).hom b) =
-      ((𝟙 P : P ⟶ P).app (op U)).hom b
-    exact h
-  have hGamma : (eqToHom (ite_eq_left hU) : P.obj (op U) ⟶ X.functionField).hom
-      ((γ.app (op U)).hom a) = a := by
-    have h1 := congrArg (fun q => q.hom a)
-      (constantToGenericSkyscraperPresheaf_app X U hU)
-    have h2 := congrArg (fun q => q.hom a)
-      (constantGenericStalkHom_germ X U hU)
-    simpa [CommRingCat.comp_apply] using h1.trans h2
-  change (eqToHom (ite_eq_left hU) : P.obj (op U) ⟶ CommRingCat.of X.functionField).hom
-      ((σ.inv.hom.app (op U)).hom
-        ((β.hom.app (op U)).hom
-          (((toSheafify (Opens.grothendieckTopology X) F).app (op U)).hom a))) = a
-  rw [hNat, hUnit, hGamma]
-
-private lemma totalQuotientToGenericSkyscraper_toTotalQuotient_app (X : Scheme.{u})
-    [IsIntegral X]
-    [∀ U : Opens X, Decidable (genericPoint X ∈ U)] (U : X.Opens)
-    [Nonempty U] (hU : genericPoint X ∈ U) (s : Γ(X, U)) :
-    ((eqToHom (ite_eq_left hU) :
-      (skyscraperSheaf (genericPoint X) X.functionField).obj.obj (op U) ⟶
-        X.functionField).hom)
-      (((totalQuotientToGenericSkyscraper X).hom.app (op U)).hom
-        (((toTotalQuotientSheaf X.sheaf).hom.app (op U)).hom s)) =
-      (X.germToFunctionField U).hom s := by
-  classical
-  let J := Opens.grothendieckTopology X
-  let Q := X.presheaf.totalQuotientPresheaf
-  let τ := X.presheaf.toTotalQuotientPresheaf
-  let α := totalQuotientToGenericSkyscraperPresheaf X
-  let P := skyscraperPresheaf (genericPoint X) X.functionField
-  let σ := sheafificationIso (skyscraperSheaf (genericPoint X) X.functionField)
-  have hnatα : ((sheafifyMap J α).app (op U)).hom
-      (((toSheafify J Q).app (op U)).hom ((τ.app (op U)).hom s)) =
-      ((toSheafify J P).app (op U)).hom
-        ((α.app (op U)).hom ((τ.app (op U)).hom s)) := by
-    have h := congrArg (fun q : Q ⟶ sheafify J P =>
-      (q.app (op U)).hom ((τ.app (op U)).hom s)) (toSheafify_naturality J α)
-    simpa only [NatTrans.comp_app, CommRingCat.comp_apply] using h.symm
-  change (eqToHom (ite_eq_left hU) : P.obj (op U) ⟶ CommRingCat.of X.functionField).hom
-      (((σ.inv.hom.app (op U)).hom
-        ((((sheafifyMap J α).app (op U)).hom)
-          (((toSheafify J Q).app (op U)).hom ((τ.app (op U)).hom s))))) = _
-  rw [hnatα]
-  have hUnit : (σ.inv.hom.app (op U)).hom
-      (((toSheafify J P).app (op U)).hom
-        ((α.app (op U)).hom ((τ.app (op U)).hom s))) =
-      (α.app (op U)).hom ((τ.app (op U)).hom s) := by
-    change ((isoSheafify J (skyscraperSheaf (genericPoint X) X.functionField).property).inv.app
-        (op U)).hom (((toSheafify J P).app (op U)).hom
-          ((α.app (op U)).hom ((τ.app (op U)).hom s))) = _
-    rw [isoSheafify_inv]
-    have hh := congrArg (fun q => (q.app (op U)).hom
-        ((α.app (op U)).hom ((τ.app (op U)).hom s)))
-      (toSheafify_sheafifyLift J (𝟙 P)
-        (skyscraperSheaf (genericPoint X) X.functionField).property)
-    change ((sheafifyLift J (𝟙 P)
-        (skyscraperSheaf (genericPoint X) X.functionField).property).app
-        (op U)).hom (((toSheafify J P).app (op U)).hom
-          ((α.app (op U)).hom ((τ.app (op U)).hom s))) =
-      ((𝟙 P : P ⟶ P).app (op U)).hom ((α.app (op U)).hom ((τ.app (op U)).hom s))
-    exact hh
-  rw [hUnit]
-  have hpres : (eqToHom (ite_eq_left hU) : P.obj (op U) ⟶
-      CommRingCat.of X.functionField).hom ((α.app (op U)).hom ((τ.app (op U)).hom s)) =
-      (totalQuotientOpenToFunctionField X U).hom ((τ.app (op U)).hom s) := by
-    have hh := congrArg (fun q => q.hom ((τ.app (op U)).hom s))
-      (totalQuotientToGenericSkyscraperPresheaf_app X U hU)
-    simpa [P, skyscraperSheaf, CommRingCat.comp_apply] using hh
-  rw [hpres]
-  exact totalQuotientOpenToFunctionField_algebraMap_localization X U s
-
 /-! ### The comparison isomorphism -/
 
 /-- On an integral scheme the sheaf of meromorphic functions — the sheaf of total quotient rings
@@ -565,67 +457,20 @@ theorem nonempty_totalQuotientSheafIsoConstant (X : Scheme.{u}) [IsIntegral X] :
           ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)).app (Opposite.op U)
             (X.presheaf.germ U (genericPoint X) h s) } := by
   classical
-  let f := totalQuotientToGenericSkyscraper X
-  let g := constantToGenericSkyscraper X
-  have : IsIso f := totalQuotientToGenericSkyscraper_isIso X
-  have : IsIso g := constantToGenericSkyscraper_isIso X
-  let e : totalQuotientSheaf X.sheaf ≅
-      constantSheafOnSpace X CommRingCat X.functionField := asIso f ≪≫ (asIso g).symm
-  refine ⟨⟨e, ?_⟩⟩
-  intro U s h
-  have : IsIso g.hom := by
-    change IsIso ((sheafToPresheaf
-      (Opens.grothendieckTopology X) CommRingCat).map g)
-    exact Functor.map_isIso (sheafToPresheaf
-      (Opens.grothendieckTopology X) CommRingCat) g
-  have : IsIso (g.hom.app (op U)) := by infer_instance
-  apply (ConcreteCategory.bijective_of_isIso (g.hom.app (op U))).1
-  change (g.hom.app (op U))
-      ((e.hom.hom.app (op U))
-        ((toTotalQuotientSheaf X.sheaf).hom.app (op U) s)) =
-    (g.hom.app (op U))
-      ((toSheafify (Opens.grothendieckTopology X)
-        ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)).app (op U)
-          (X.presheaf.germ U (genericPoint X) h s))
-  dsimp only [e]
-  dsimp only [Iso.trans, Iso.symm]
-  change (g.hom.app (op U)).hom
-      (((asIso g).inv.hom.app (op U)).hom
-        ((f.hom.app (op U)).hom
-          ((toTotalQuotientSheaf X.sheaf).hom.app (op U) s))) =
-    (g.hom.app (op U)).hom
-      (((toSheafify (Opens.grothendieckTopology X)
-        ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)).app (op U)).hom
-          ((X.presheaf.germ U (genericPoint X) h).hom s))
-  let : Nonempty U := ⟨genericPoint X, h⟩
-  let v := (f.hom.app (op U)).hom
-    ((toTotalQuotientSheaf X.sheaf).hom.app (op U) s)
-  have hcancel : (g.hom.app (op U)).hom (((asIso g).inv.hom.app (op U)).hom v) = v := by
-    have hcomp : (asIso g).inv.hom.app (op U) ≫ (asIso g).hom.hom.app (op U) = 𝟙 _ :=
-      congrArg (fun q => q.hom.app (op U)) (asIso g).inv_hom_id
-    have hh := congrArg (fun q => q.hom v) hcomp
-    change ((asIso g).hom.hom.app (op U)).hom
-      (((asIso g).inv.hom.app (op U)).hom v) = v
-    simpa only [CommRingCat.comp_apply, CategoryTheory.id_apply] using hh
-  rw [hcancel]
-  have : IsIso (eqToHom (ite_eq_left h) :
-      (skyscraperSheaf (genericPoint X) X.functionField).obj.obj (op U) ⟶
-        CommRingCat.of X.functionField) := (eqToIso (ite_eq_left h)).isIso_hom
-  apply (ConcreteCategory.bijective_of_isIso
-    (eqToHom (ite_eq_left h) :
-      (skyscraperSheaf (genericPoint X) X.functionField).obj.obj (op U) ⟶
-        CommRingCat.of X.functionField)).1
-  calc
-    _ = (X.germToFunctionField U).hom s :=
-      totalQuotientToGenericSkyscraper_toTotalQuotient_app X U h s
-    _ = ((eqToHom (ite_eq_left h) :
-          (skyscraperSheaf (genericPoint X) X.functionField).obj.obj (op U) ⟶
-            CommRingCat.of X.functionField).hom)
-        ((g.hom.app (op U)).hom
-          (((toSheafify (Opens.grothendieckTopology X)
-            ((Functor.const (Opens X)ᵒᵖ).obj X.functionField)).app (op U)).hom
-              ((X.presheaf.germ U (genericPoint X) h).hom s))) :=
-      (constantToGenericSkyscraper_toSheafify_app X U h ((X.germToFunctionField U).hom s)).symm
+  obtain ⟨e, he⟩ := exists_sheafify_iso (G := skyscraperSheaf (genericPoint X) X.functionField)
+    (totalQuotientToGenericSkyscraperPresheaf X) (constantToGenericSkyscraperPresheaf X)
+    (totalQuotientToGenericSkyscraperPresheaf_stalk_bijective X)
+    (constantToGenericSkyscraperPresheaf_stalk_bijective X)
+  refine ⟨⟨e, fun U s h ↦ he (op U) (X.presheaf.toTotalQuotientPresheaf.app (op U) s)
+    (X.presheaf.germ U (genericPoint X) h s) ?_⟩⟩
+  have : Nonempty U := ⟨genericPoint X, h⟩
+  have : IsIso (eqToHom (ite_eq_left h) : (skyscraperPresheaf (genericPoint X)
+      X.functionField).obj (op U) ⟶ X.functionField) := (eqToIso (ite_eq_left h)).isIso_hom
+  apply (ConcreteCategory.bijective_of_isIso (eqToHom (ite_eq_left h) : (skyscraperPresheaf
+    (genericPoint X) X.functionField).obj (op U) ⟶ X.functionField)).1
+  exact ((ConcreteCategory.congr_hom (totalQuotientToGenericSkyscraperPresheaf_app X U h) _).trans
+      (totalQuotientOpenToFunctionField_algebraMap_localization X U s)).trans
+    (ConcreteCategory.congr_hom (constantToGenericSkyscraperPresheaf_app_eqToHom X U h) _).symm
 
 /-- An isomorphism between the sheaf of meromorphic functions on an integral scheme and the
 constant sheaf on its function field, carrying a regular section to the constant section

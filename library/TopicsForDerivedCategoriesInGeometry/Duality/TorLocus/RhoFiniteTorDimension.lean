@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 public import TopicsForDerivedCategoriesInGeometry.Duality.Nagata
 public import TopicsForDerivedCategoriesInGeometry.Duality.TorLocus.TorDimensionLocus
 
@@ -40,7 +42,6 @@ namespace DCAG.Duality
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -67,8 +68,8 @@ Remark 4.2 (4)], by
 `DCAG.RelativelyPerfect.hasGlobalFiniteTorDimension_iff_hasFiniteTorDimension`. -/
 @[paper GL26 "lem:neeman186" "(1)", paper Nee23 "9.12" "(i), Noetherian algebraic spaces"]
 theorem isIso_rho_app_of_hasFiniteTorDimension (D : RhoData f g)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hftd : HasFiniteTorDimension f)
+    (hXN : IsNoetherian B S hS X.1)
+    (hYN : IsNoetherian B S hS Y.1) (hftd : HasFiniteTorDimension f)
     (E : (AlgebraicSpace.Dqc X).FullSubcategory) : IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
   have hp₂ := D.c₂.isQcqsHom_p hXN.1 hXN.2.1

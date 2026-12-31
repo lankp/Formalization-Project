@@ -2,25 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/KFlatKInjectiveJoin.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
 public import Preliminaries.MoreOnAlgebra.TensorMateFormula
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorInvertibleScalar
+public import Preliminaries.MoreOnAlgebra.RestrictionIsoComputation
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ModelRestrictScalars
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalar
 
 /-!
-# Joining the K-flat and the K-injective description of one object
+# The change-of-rings isomorphism at a K-flat and a K-injective complex
 
-The descended change-of-rings comparison for derived Hom,
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso`, is a natural isomorphism on all of
-`D(R)ᵒᵖ × D(A)`, and `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_hom_app` computes its
-component at a pair `(Q K, Q J)` with `K` K-flat over `R` and `J` K-injective over `A`, where the
-representative comparison `DCAG.DerivedHom.BaseChange.derivedHomChangeOfRingsModelIso` is
-defined. This file computes the components at an arbitrary pair by naturality, and in particular
-at a pair whose covariant variable is given by its K-flat description `A ⊗_R X` for a K-flat
-complex `X` of `R`-modules.
+The inverse of the change-of-rings isomorphism
+`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso` is computed at a pair of objects given by a
+K-flat and a K-injective complex.
 
 ## Main results
 
@@ -67,10 +64,8 @@ private theorem app_eq_map_comp_app_comp_map_of_iso {C D E : Type*} [Category C]
   rw [← Category.assoc, τ.naturality, Category.assoc, ← Functor.map_comp, hid,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
-/-- **The inverse component of the descended change-of-rings comparison at an arbitrary pair.**
-With the data of `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_hom_app_of_iso`, the
-inverse component at `(X, Y)` is the inverse of the representative comparison, conjugated by the
-same two isomorphisms in the opposite order. -/
+/-- The inverse of the change-of-rings comparison at `(X, Y)` is the inverse of the comparison for
+the representatives, conjugated by the given isomorphisms. -/
 theorem modelRestrictScalarsNatIso_inv_app_of_iso
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (J : CochainComplex (ModuleCat.{u} A) ℤ)
     (I : CochainComplex (ModuleCat.{u} R) ℤ) [J.IsKInjective] [I.IsKInjective]
@@ -92,5 +87,3 @@ theorem modelRestrictScalarsNatIso_inv_app_of_iso
   rw [app_eq_map_comp_app_comp_map_of_iso _ eX eY, hrep]
 
 end DCAG.DerivedHom.BaseChange
-
-end

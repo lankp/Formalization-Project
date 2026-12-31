@@ -2,52 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DeRham/Complex/ExteriorAlgebraComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
 
 /-!
-# Comparing the exterior algebras of isomorphic sheaves of modules
+# Exterior algebras of isomorphic sheaves of modules
 
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.pieceIso` compares two exterior algebras of
-*one* sheaf of modules. This file compares the exterior algebras of two *isomorphic* sheaves of
-modules: an isomorphism `c : M ≅ N` makes an exterior algebra of `N` into an exterior algebra of
-`M`, by precomposing its generator with `c`, and the resulting comparison is an isomorphism in
-every degree.
-
-This is the degreewise invertibility statement used for sheaves of relative differential forms:
-once the canonical map on relative differentials is known to be an isomorphism, every exterior
-power of it is.
+An isomorphism `M ≅ N` of sheaves of modules induces isomorphisms between the exterior powers of `M`
+and `N`.
 
 ## Main definitions
 
-* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.pieceIsoOfIso` is the degreewise comparison
-  of the exterior algebras of two isomorphic sheaves of modules.
+* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.pieceIsoOfIso`: the isomorphism in each degree
 
 ## Main results
 
-* `SheafOfModules.GradedAlgebra.SquareZero.comp`: precomposing a square-zero degree-one
-  generator with any morphism of sheaves of modules leaves it square-zero.
-* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app`: the comparison
-  homomorphism out of an exterior algebra of `M` into one of `N` extending an isomorphism
-  `M ⟶ N` is an isomorphism in every degree.
-
-## Implementation notes
-
-The transport of the unique-extension statement itself is
-`SheafOfModules.GradedAlgebra.IsExteriorAlgebra.comp_iso` of
-`Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences`, which this file
-imports; nothing is constructed there either. `isIso_desc_app` is then `pieceIso` applied to it,
-so the inverse it produces is the comparison homomorphism in the other direction, not an ad hoc
-map.
-
-## References
-
-* [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
--/
+* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.isIso_desc_app`: the homomorphism of exterior
+  algebras that extends an isomorphism `M ⟶ N` is an isomorphism in every degree -/
 
 @[expose] public section
 

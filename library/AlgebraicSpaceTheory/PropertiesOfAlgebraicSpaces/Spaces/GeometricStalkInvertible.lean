@@ -2,88 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricStalkInvertible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorIsomorphism
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Mathlib.RingTheory.IsTensorProduct
-public import Mathlib.LinearAlgebra.FreeModule.Basic
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedInvertibleQuasicoherent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkTensor
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedReduced
-public import Preliminaries.ModulesOnSites.Sheaf.Invertible
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.InvertibleModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModuleComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkTensor
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
 
 /-!
-# The stalk of an invertible module at a geometric point is free of rank one
-
-Let `X` be an algebraic space over a scheme `S`, let `ℒ` be an invertible `𝒪_X`-module and let
-`x̄` be a geometric point of `X`.  Then the geometric stalk `ℒ_{x̄}` is free of rank one over
-the étale local ring `𝒪_{X, x̄}`, and — by Stacks 05VP and faithfully flat descent — the
-Zariski stalk `(φ^* ℒ)_u` of the restriction of `ℒ` to a scheme chart `U` of a small étale
-neighbourhood is free of rank one over the local ring `𝒪_{U, u}` of the chart.
-
-The argument is the one `DCAG.SheafOfModules.module_invertible_grpStalk` carries out for a
-ringed space, transposed to a point of the small étale site: invertibility gives an `𝒪_X`-module
-`𝒩` with `ℒ ⊗ 𝒩 ≅ 𝒪_X` (Stacks 0B8K), the stalk functor at the site point turns that into a
-linear equivalence `ℒ_{x̄} ⊗_{𝒪_{X, x̄}} 𝒩_{x̄} ≃ 𝒪_{X, x̄}` of stalks, so `ℒ_{x̄}` is an
-invertible module, and the Picard group of the local ring `𝒪_{X, x̄}` is trivial.
-
-## Main definitions
-
-* `DCAG.unitModuleStalkIso`: the stalk at a point of a site of a sheaf of commutative rings
-  viewed as a module over itself is the stalk ring.
-* `AlgebraicGeometry.Space.etaleLocalRingToGeometricModuleStalkAddEquiv`: a trivialisation of
-  the stalk before the extension of scalars, read as an additive comparison of the étale local
-  ring with the geometric stalk.
+# The geometric stalks of an invertible module on an algebraic space
 
 ## Main results
 
-* `AlgebraicGeometry.Space.module_invertible_moduleStalk`: the stalk of an invertible module at
-  the point of the small étale site determined by a geometric point is an invertible module
-  over the stalk of the structure sheaf there.
-* `AlgebraicGeometry.Space.nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule`:
-  **the geometric stalk of an invertible module is free of rank one** over the étale local ring.
-
-## Implementation notes
-
-Two presentations of the stalk are in play and both are needed.  Tensor compatibility,
-`AlgebraicGeometry.Space.geometricModuleStalkTensorIso`, is stated for the stalk functor
-`DCAG.sheafModuleFiberOfCommRing`, whose values are `DCAG.moduleStalk`, whereas
-`AlgebraicGeometry.Space.geometricModuleStalk` is built from `DCAG.moduleStalkLarge`.
-`DCAG.moduleStalkLargeLinearEquiv` is the comparison between them, available because the
-module universe here is the universe of the structure rings.
-
-The passage from the stalk over the fibre of the structure sheaf to the geometric stalk over
-the étale local ring is the extension of scalars along
-`AlgebraicGeometry.Space.pointStalkRingEquiv`, which is a ring *equivalence*; a trivialisation
-of the one therefore transports to a trivialisation of the other.  The transport is written as
-an additive equivalence plus its scalar law, exactly as
-`AlgebraicGeometry.Space.etaleLocalRingToStructureSheafStalkAddEquiv` does for the structure
-sheaf itself, the case of the statements below at `ℒ = 𝒪_X`.
-
-Quasi-coherence of `ℒ`, which the Zariski-stalk statement needs because Stacks 05VP does, is
-not an added hypothesis: it is supplied by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isInvertibleModule`.
-
-No `stacks` attribute is attached, matching the ringed-space statements
-`DCAG.SheafOfModules.module_invertible_grpStalk` and
-`DCAG.SheafOfModules.nonempty_grpStalk_linearEquiv`, which are the same mathematics and are
-likewise untagged: each is a composition of Stacks 0B8K with the triviality of the Picard group
-of a local ring, and the final statement adds Stacks 05VP, every part of which carries its own
-tag where it is proved.
+* `AlgebraicGeometry.Space.module_invertible_moduleStalk`: the stalk of an invertible module at a
+  geometric point is an invertible module.
+* `AlgebraicGeometry.Space.nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule`: it is
+  free of rank one over the étale local ring.
 
 ## References
 
 * [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
-* [Stacks Project, Tag 05VP](https://stacks.math.columbia.edu/tag/05VP)
-* [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
-* [Stacks Project, Tag 08AH](https://stacks.math.columbia.edu/tag/08AH)
 -/
 
 @[expose] public section
@@ -102,9 +51,7 @@ variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
 
 attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
 
-/-- **The stalk of a sheaf of commutative rings as a module over itself is the stalk ring**, in
-the `DCAG.moduleStalk` presentation.  It is `DCAG.unitModuleStalkLargeEquiv` carried across
-the comparison of the two presentations of the stalk. -/
+/-- The stalk of a sheaf of commutative rings as a module over itself is the stalk of the rings. -/
 noncomputable def unitModuleStalkIso :
     moduleStalk p O (SheafOfModules.unit (commRingSheafToRingSheaf O)) ≅
       ModuleCat.of ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj)
@@ -118,10 +65,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The stalk of an invertible module at a point of the small étale site is an invertible
-module.**  By Stacks 0B8K there is an `𝒪_X`-module `𝒩` with `ℒ ⊗ 𝒩 ≅ 𝒪_X`; the stalk functor
-takes that isomorphism to a linear equivalence `ℒ_{x̄} ⊗ 𝒩_{x̄} ≃ 𝒪_{X, x̄}` of stalks, and a
-module admitting such a partner is invertible.  No hypothesis on the stalk ring is needed. -/
+/-- The stalk of an invertible module at a geometric point is an invertible module over the stalk of
+the structure sheaf. -/
 theorem module_invertible_moduleStalk (X : AlgebraicSpaces B S hS)
     (x : GeometricPoint B S hS X.1) (L : Modules.{u, u} B S hS X.1 X.2)
     (hL : IsInvertibleModule X L) :
@@ -139,11 +84,8 @@ theorem module_invertible_moduleStalk (X : AlgebraicSpaces B S hS)
     DCAG.unitModuleStalkIso (etaleSitePoint B S hS X.1 x X.2)
       (smallEtaleRingedTopos B S hS X).O).toLinearEquiv
 
-/-- **The stalk of an invertible module at a point of the small étale site is free of rank
-one**, before the extension of scalars to the étale local ring.  The stalk of the structure
-sheaf there is a local ring, being the étale local ring up to
-`AlgebraicGeometry.Space.pointStalkRingEquiv`, and the Picard group of a local ring is
-trivial. -/
+/-- The stalk of an invertible module at a geometric point, as a filtered colimit over the étale
+neighbourhoods, is free of rank one over the stalk of the structure sheaf. -/
 theorem nonempty_linearEquiv_moduleStalkLarge_of_isInvertibleModule
     (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
     (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L) :
@@ -176,17 +118,14 @@ variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
       ↥(((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj))
 
-/-- **A trivialisation of the stalk before the extension of scalars gives one of the geometric
-stalk**, as an additive comparison of the étale local ring with the geometric stalk: the
-extension of scalars defining the geometric stalk is along the ring *equivalence*
-`AlgebraicGeometry.Space.pointStalkRingEquiv`, so it changes neither the underlying additive
-group nor the property of being free of rank one. -/
+/-- The bijection of the étale local ring with the geometric stalk of $F$, defined by a basis of the
+stalk of $F$ over the stalk of the structure sheaf. -/
 noncomputable def etaleLocalRingToGeometricModuleStalkAddEquiv :
     ↥(etaleLocalRing B S hS X.1 x) ≃+ ↥(geometricModuleStalk B S hS X x F) :=
   ((pointStalkRingEquiv B S hS X x).symm.toAddEquiv.trans g.symm.toAddEquiv).trans
     (geometricModuleStalkAddEquiv B S hS X x F)
 
-/-- The comparison is the trivialisation read through the two identifications of the stalks. -/
+/-- The value of this bijection. -/
 theorem etaleLocalRingToGeometricModuleStalkAddEquiv_apply
     (a : ↥(etaleLocalRing B S hS X.1 x)) :
     etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g a =
@@ -194,30 +133,27 @@ theorem etaleLocalRingToGeometricModuleStalkAddEquiv_apply
         (g.symm ((pointStalkRingEquiv B S hS X x).symm a)) :=
   rfl
 
-/-- The comparison of the étale local ring with the geometric stalk is linear over the étale
-local ring. -/
+/-- This bijection is linear over the étale local ring. -/
 theorem etaleLocalRingToGeometricModuleStalkAddEquiv_smul
     (a b : ↥(etaleLocalRing B S hS X.1 x)) :
     etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g (a • b) =
       a • etaleLocalRingToGeometricModuleStalkAddEquiv B S hS X x F g b := by
   refine Eq.trans
     (etaleLocalRingToGeometricModuleStalkAddEquiv_apply B S hS X x F g (a • b)) ?_
-  refine Eq.trans ?_ (congrArg (fun w => a • w)
+  refine Eq.trans ?_ (congrArg (fun w ↦ a • w)
     (etaleLocalRingToGeometricModuleStalkAddEquiv_apply B S hS X x F g b)).symm
-  refine Eq.trans (congrArg (fun r => geometricModuleStalkAddEquiv B S hS X x F (g.symm r))
+  refine Eq.trans (congrArg (fun r ↦ geometricModuleStalkAddEquiv B S hS X x F (g.symm r))
     (map_mul (pointStalkRingEquiv B S hS X x).symm a b)) ?_
   refine Eq.trans (congrArg (geometricModuleStalkAddEquiv B S hS X x F)
     (map_smul g.symm ((pointStalkRingEquiv B S hS X x).symm a)
       ((pointStalkRingEquiv B S hS X x).symm b))) ?_
   refine Eq.trans (geometricModuleStalkAddEquiv_smul B S hS X x F
     ((pointStalkRingEquiv B S hS X x).symm a) _) ?_
-  exact congrArg (fun c => c • geometricModuleStalkAddEquiv B S hS X x F
+  exact congrArg (fun c ↦ c • geometricModuleStalkAddEquiv B S hS X x F
       (g.symm ((pointStalkRingEquiv B S hS X x).symm b)))
     ((pointStalkRingEquiv B S hS X x).apply_symm_apply a)
 
-/-- **The geometric stalk of an invertible module is free of rank one.**  For an invertible
-`𝒪_X`-module `ℒ` on an algebraic space `X` and a geometric point `x̄`, the stalk `ℒ_{x̄}` of
-Stacks 05VQ is isomorphic to the étale local ring `𝒪_{X, x̄}` as a module over it. -/
+/-- The geometric stalk of an invertible module is free of rank one over the étale local ring. -/
 theorem nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule
     (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsInvertibleModule X L) :
     Nonempty (↥(geometricModuleStalk B S hS X x L) ≃ₗ[↥(etaleLocalRing B S hS X.1 x)]
@@ -227,5 +163,3 @@ theorem nonempty_linearEquiv_geometricModuleStalk_of_isInvertibleModule
     (etaleLocalRingToGeometricModuleStalkAddEquiv_smul B S hS X x L h)).symm⟩
 
 end AlgebraicGeometry.Space
-
-end

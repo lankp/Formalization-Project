@@ -2,14 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/LevelZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.LiftStep
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.Basic
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.SectionsComplete
-public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.Basic
+public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.LiftStep
 
 /-!
 # The faces at level zero
@@ -18,9 +24,8 @@ Let `s : W ⟶ X` be a closed immersion cut out by `I · 𝒪_X`, so that `ℱ /
 `ℱ` be trivial along `s`. For a face `j : F ⟶ X` (with `ℱ' = j^* ℱ`) whose own closed fibre
 `s' : A ⟶ F` maps into `W` by `i : A ⟶ W` (`i ≫ s = s' ≫ j`), the face map
 `H¹(X, ℱ / Iℱ) → H¹(X, j_* (ℱ' / Iℱ'))` is, up to isomorphisms, `H¹(W, 𝒪_W) → H¹(W, i_* i^* 𝒪_W)`.
-So joint injectivity of the face maps of `DCAG.CubeOpenAtUnit.surjective_quoDrop_app_top`
-reduces to joint injectivity on `H¹(W, 𝒪_W)` of the units of the faces, which is the degree-one
-Künneth injectivity `DCAG.KunnethLowDegree.injective_H1_faces` in the cube.
+So joint injectivity of the face maps reduces to joint injectivity on `H¹(W, 𝒪_W)` of the units of
+the faces.
 
 ## Main results
 
@@ -61,7 +66,31 @@ theorem unit_comp_unit (a : A ⟶ B) (b : B ⟶ C) (M : C.Modules) :
   simp only [Category.assoc] at h
   exact h
 
-/-- **Two factorizations of one morphism give the same composite unit up to isomorphism.** -/
+/-- The isomorphism `(a ≫ b)_* (a ≫ b)^* ≅ b_* a_* a^* b^*`. -/
+private def pushforwardPullbackCompIso (a : A ⟶ B) (b : B ⟶ C) (M : C.Modules) :
+    (Scheme.Modules.pushforward (a ≫ b)).obj ((Scheme.Modules.pullback (a ≫ b)).obj M) ≅
+      (Scheme.Modules.pushforward b).obj ((Scheme.Modules.pushforward a).obj
+        ((Scheme.Modules.pullback a).obj ((Scheme.Modules.pullback b).obj M))) :=
+  (Scheme.Modules.pushforward (a ≫ b)).mapIso ((Scheme.Modules.pullbackComp a b).app M).symm ≪≫
+    ((Scheme.Modules.pushforwardComp a b).app _).symm
+
+/-- The composite of the units for `b` and `a` is the unit for `a ≫ b`, up to
+`(a ≫ b)_* (a ≫ b)^* ≅ b_* a_* a^* b^*`. -/
+private theorem unit_comp_map_unit (a : A ⟶ B) (b : B ⟶ C) (M : C.Modules) :
+    (Scheme.Modules.pullbackPushforwardAdjunction b).unit.app M ≫
+        (Scheme.Modules.pushforward b).map
+          ((Scheme.Modules.pullbackPushforwardAdjunction a).unit.app
+            ((Scheme.Modules.pullback b).obj M)) =
+      (Scheme.Modules.pullbackPushforwardAdjunction (a ≫ b)).unit.app M ≫
+        (pushforwardPullbackCompIso a b M).hom := by
+  change _ = _ ≫ (Scheme.Modules.pushforward (a ≫ b)).map
+      ((Scheme.Modules.pullbackComp a b).inv.app M) ≫
+    (Scheme.Modules.pushforwardComp a b).inv.app _
+  rw [← Category.assoc, ← unit_comp_unit, Category.assoc, Category.assoc]
+  exact (congrArg (fun t ↦ _ ≫ _ ≫ t)
+    ((Scheme.Modules.pushforwardComp a b).hom_inv_id_app _)).trans (by simp)
+
+/-- Two factorizations of one morphism give the same composite unit up to isomorphism. -/
 theorem exists_iso_unit_unit {a : A ⟶ B} {b : B ⟶ C} {B' : Scheme.{u}} {a' : A ⟶ B'}
     {b' : B' ⟶ C} (h : a ≫ b = a' ≫ b') (M : C.Modules) :
     ∃ Z : (Scheme.Modules.pushforward b').obj ((Scheme.Modules.pushforward a').obj
@@ -76,28 +105,6 @@ theorem exists_iso_unit_unit {a : A ⟶ B} {b : B ⟶ C} {B' : Scheme.{u}} {a' :
           (Scheme.Modules.pushforward b).map
             ((Scheme.Modules.pullbackPushforwardAdjunction a).unit.app
               ((Scheme.Modules.pullback b).obj M)) := by
-  let E : ∀ {B'' : Scheme.{u}} (a'' : A ⟶ B'') (b'' : B'' ⟶ C),
-      (Scheme.Modules.pushforward (a'' ≫ b'')).obj
-          ((Scheme.Modules.pullback (a'' ≫ b'')).obj M) ≅
-        (Scheme.Modules.pushforward b'').obj ((Scheme.Modules.pushforward a'').obj
-          ((Scheme.Modules.pullback a'').obj ((Scheme.Modules.pullback b'').obj M))) :=
-    fun a'' b'' => (Scheme.Modules.pushforward (a'' ≫ b'')).mapIso
-        ((Scheme.Modules.pullbackComp a'' b'').app M).symm ≪≫
-      ((Scheme.Modules.pushforwardComp a'' b'').app _).symm
-  have hE : ∀ {B'' : Scheme.{u}} (a'' : A ⟶ B'') (b'' : B'' ⟶ C),
-      (Scheme.Modules.pullbackPushforwardAdjunction b'').unit.app M ≫
-          (Scheme.Modules.pushforward b'').map
-            ((Scheme.Modules.pullbackPushforwardAdjunction a'').unit.app
-              ((Scheme.Modules.pullback b'').obj M)) =
-        (Scheme.Modules.pullbackPushforwardAdjunction (a'' ≫ b'')).unit.app M ≫
-          (E a'' b'').hom := by
-    intro B'' a'' b''
-    change _ = _ ≫ (Scheme.Modules.pushforward (a'' ≫ b'')).map
-        ((Scheme.Modules.pullbackComp a'' b'').inv.app M) ≫
-      (Scheme.Modules.pushforwardComp a'' b'').inv.app _
-    rw [← Category.assoc, ← unit_comp_unit, Category.assoc, Category.assoc]
-    exact (congrArg (fun t => _ ≫ _ ≫ t)
-      ((Scheme.Modules.pushforwardComp a'' b'').hom_inv_id_app _)).trans (by simp)
   -- the units of the two equal composites agree up to the identification of the targets
   obtain ⟨D, hD⟩ : ∃ D : (Scheme.Modules.pushforward (a ≫ b)).obj
         ((Scheme.Modules.pullback (a ≫ b)).obj M) ≅
@@ -107,8 +114,9 @@ theorem exists_iso_unit_unit {a : A ⟶ B} {b : B ⟶ C} {B' : Scheme.{u}} {a' :
     generalize a ≫ b = c at h ⊢
     subst h
     exact ⟨Iso.refl _, (Category.comp_id _).symm⟩
-  refine ⟨(E a' b').symm ≪≫ D.symm ≪≫ E a b, ?_⟩
-  rw [← Category.assoc, hE a' b', hE a b, hD]
+  refine ⟨(pushforwardPullbackCompIso a' b' M).symm ≪≫ D.symm ≪≫
+    pushforwardPullbackCompIso a b M, ?_⟩
+  rw [← Category.assoc, unit_comp_map_unit a' b', unit_comp_map_unit a b, hD]
   simp
 
 end Units
@@ -121,7 +129,7 @@ variable {R : Type u} [CommRing R] {X : Scheme.{u}} (g : X ⟶ Spec (.of R)) (m 
 /-- The face of `(X, ℒ)` given by a closed immersion `j`, with `ℒ' = j^* ℒ` and the adjunction
 unit `ℒ ⟶ j_* j^* ℒ`. -/
 def Face.ofClosedImmersion {F : Scheme.{u}} (j : F ⟶ X) [IsClosedImmersion j] : Face L :=
-  haveI := AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback j L
+  have := AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback j L
   { F := F, j := j, G' := (Scheme.Modules.pullback j).obj L,
     u := (Scheme.Modules.pullbackPushforwardAdjunction j).unit.app L }
 
@@ -145,7 +153,7 @@ theorem exists_quoMap_comp {F A : Scheme.{u}} (j : F ⟶ X) [IsClosedImmersion j
         (Scheme.Modules.pushforward s).map
           ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app
             ((Scheme.Modules.pullback s).obj L)) := by
-  have := AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback j L
+  have := AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback j L
   obtain ⟨Z, hZ⟩ := exists_iso_unit_unit hcomm L
   let β := idealQuotientPushforwardIso (baseIdealSheaf R m (j ≫ g)) 1
     ((Scheme.Modules.pullback j).obj L) s' hs'
@@ -157,20 +165,49 @@ theorem exists_quoMap_comp {F A : Scheme.{u}} (j : F ⟶ X) [IsClosedImmersion j
           (quoπ (j ≫ g) m ((Scheme.Modules.pullback j).obj L) 1) :=
     (Face.ofClosedImmersion L j).quoπ_quoMap 1
   rw [← Category.assoc, hq, ← Category.assoc, quoπ_comp_idealQuotientPushforwardIso_hom, ← hZ]
-  have := congrArg (fun t => (Scheme.Modules.pullbackPushforwardAdjunction j).unit.app L ≫
+  have := congrArg (fun t ↦ (Scheme.Modules.pullbackPushforwardAdjunction j).unit.app L ≫
     (Scheme.Modules.pushforward j).map t ≫ Z.hom)
     (quoπ_comp_idealQuotientPushforwardIso_hom (m := m) (j ≫ g)
       ((Scheme.Modules.pullback j).obj L) s' hs')
   simp only [Functor.map_comp, Category.assoc] at this ⊢
   exact this
 
+include hs in
+/-- If `s^* ℒ ≅ 𝒪_W`, the face map at level one factors the unit `𝒪_W ⟶ i_* i^* 𝒪_W` of the closed
+fibre of the face. -/
+private theorem exists_quoMap_comp_unit {F A : Scheme.{u}} (j : F ⟶ X) [IsClosedImmersion j]
+    (s' : A ⟶ F) [IsClosedImmersion s'] (hs' : s'.ker = baseIdealSheaf R m (j ≫ g) ^ 1)
+    (i : A ⟶ W) (hcomm : i ≫ s = s' ≫ j)
+    (τ : (Scheme.Modules.pullback s).obj L ≅ SheafOfModules.unit W.ringCatSheaf) :
+    ∃ ψ, (Face.ofClosedImmersion L j).quoMap (g := g) (I := m) 1 ≫ ψ =
+      (idealQuotientPushforwardIso (baseIdealSheaf R m g) 1 L s hs ≪≫
+          (Scheme.Modules.pushforward s).mapIso τ).hom ≫
+        (Scheme.Modules.pushforward s).map
+          ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app
+            (SheafOfModules.unit W.ringCatSheaf)) := by
+  obtain ⟨ψ, hψ⟩ := exists_quoMap_comp g m L s hs j s' hs' i hcomm
+  refine ⟨ψ ≫ (Scheme.Modules.pushforward s).map ((Scheme.Modules.pushforward i).map
+    ((Scheme.Modules.pullback i).map τ.hom)), ?_⟩
+  rw [← Category.assoc, hψ, Iso.trans_hom, Category.assoc, Category.assoc, ← Functor.map_comp]
+  exact congrArg ((idealQuotientPushforwardIso (baseIdealSheaf R m g) 1 L s hs).hom ≫ ·)
+    ((congrArg (Scheme.Modules.pushforward s).map
+      ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.naturality τ.hom).symm).trans
+      (Functor.map_comp _ _ _))
+
 /-- Applying `H¹` to an isomorphism gives an injective map. -/
 theorem H_map_injective_of_isIso {Y : Scheme.{u}} {M N : Y.Modules} (φ : M ⟶ N) [IsIso φ] (n : ℕ) :
     Function.Injective ((H Y n).map φ).hom :=
   (ConcreteCategory.bijective_of_isIso ((H Y n).map φ)).1
 
+/-- A natural transformation of functors to modules maps the kernel of `F(f)` to that of `G(f)`. -/
+private theorem map_app_apply_eq_zero {C : Type*} [Category* C] {S : Type*} [Ring S]
+    {F G : C ⥤ ModuleCat S} (κ : F ⟶ G) {M N : C} (f : M ⟶ N) (c : F.obj M)
+    (h : (F.map f).hom c = 0) : (G.map f).hom ((κ.app M).hom c) = 0 :=
+  (LinearMap.congr_fun (ModuleCat.hom_ext_iff.1 (κ.naturality f)) c).symm.trans
+    ((congrArg (κ.app N).hom h).trans (LinearMap.map_zero _))
+
 include hs in
-/-- **Reduction of the face condition at level one to `H¹(W, 𝒪_W)`.** Let `s : W ⟶ X` be cut out
+/-- Reduction of the face condition at level one to `H¹(W, 𝒪_W)`. Let `s : W ⟶ X` be cut out
 by `𝔪 · 𝒪_X`, with `s^* ℒ ≅ 𝒪_W`, and let faces `jᵢ : Fᵢ ⟶ X` have closed fibres `s'ᵢ : Aᵢ ⟶ Fᵢ`
 (cut out by `𝔪 · 𝒪_{Fᵢ}`) mapping to `W` by `aᵢ`. If the units `𝒪_W ⟶ aᵢ_* aᵢ^* 𝒪_W` are jointly
 injective on `H¹(W, 𝒪_W)`, the face maps of `ℒ` at level one are jointly injective on
@@ -186,41 +223,19 @@ theorem jointlyInjective_quoMap_one {ι : Type*} {F A : ι → Scheme.{u}} (j : 
     (c : (H X 1).obj (quo g m L 1))
     (hc : ∀ i, ((H X 1).map ((Face.ofClosedImmersion L (j i)).quoMap (g := g) (I := m) 1)).hom c
       = 0) : c = 0 := by
-  let α := idealQuotientPushforwardIso (baseIdealSheaf R m g) 1 L s hs
-  let θI : quo g m L 1 ≅ (Scheme.Modules.pushforward s).obj (SheafOfModules.unit W.ringCatSheaf) :=
-    α ≪≫ (Scheme.Modules.pushforward s).mapIso τ
-  let θ := θI.hom
+  let θ := idealQuotientPushforwardIso (baseIdealSheaf R m g) 1 L s hs ≪≫
+    (Scheme.Modules.pushforward s).mapIso τ
   let κ := (DCAG.Cohomology.ClosedImmersion.closedImmersionCohomologyIso s 1).inv
-  have hκ : ∀ G, Function.Injective (κ.app G).hom := fun G =>
+  have hκ : ∀ G, Function.Injective (κ.app G).hom := fun G ↦
     (ConcreteCategory.bijective_of_isIso (κ.app G)).1
-  refine H_map_injective_of_isIso θ 1 (Eq.trans ?_ (LinearMap.map_zero _).symm)
+  clear_value κ
+  refine H_map_injective_of_isIso θ.hom 1 (Eq.trans ?_ (LinearMap.map_zero _).symm)
   refine hκ _ (Eq.trans ?_ (LinearMap.map_zero _).symm)
-  refine hK _ fun i => ?_
-  obtain ⟨ψ, hψ⟩ := exists_quoMap_comp g m L s hs (j i) (s' i) (hs' i) (a i) (hcomm i)
-  have hnat := LinearMap.congr_fun (ModuleCat.hom_ext_iff.1
-    (κ.naturality ((Scheme.Modules.pullbackPushforwardAdjunction (a i)).unit.app
-      (SheafOfModules.unit W.ringCatSheaf)))) (((H X 1).map θ).hom c)
-  simp only [Functor.comp_map, ModuleCat.hom_comp] at hnat
-  refine Eq.trans hnat.symm (Eq.trans ?_ (LinearMap.map_zero (κ.app _).hom))
-  refine congrArg (κ.app _).hom ?_
-  have hu : τ.hom ≫ (Scheme.Modules.pullbackPushforwardAdjunction (a i)).unit.app
-        (SheafOfModules.unit W.ringCatSheaf) =
-      (Scheme.Modules.pullbackPushforwardAdjunction (a i)).unit.app
-          ((Scheme.Modules.pullback s).obj L) ≫
-        (Scheme.Modules.pushforward (a i)).map ((Scheme.Modules.pullback (a i)).map τ.hom) :=
-    (Scheme.Modules.pullbackPushforwardAdjunction (a i)).unit.naturality τ.hom
-  have hcomp : θ ≫ (Scheme.Modules.pushforward s).map
-      ((Scheme.Modules.pullbackPushforwardAdjunction (a i)).unit.app
-        (SheafOfModules.unit W.ringCatSheaf)) =
-      ((Face.ofClosedImmersion L (j i)).quoMap (g := g) (I := m) 1 ≫ ψ) ≫
-        (Scheme.Modules.pushforward s).map ((Scheme.Modules.pushforward (a i)).map
-          ((Scheme.Modules.pullback (a i)).map τ.hom)) := by
-    rw [hψ, Category.assoc, ← Functor.map_comp, ← hu]
-    change α.hom ≫ (Scheme.Modules.pushforward s).map τ.hom ≫ _ = α.hom ≫ _
-    exact congrArg (α.hom ≫ ·) ((Scheme.Modules.pushforward s).map_comp _ _).symm
-  have := congrArg (fun t => ((H X 1).map t).hom c) hcomp
-  simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply, hc i, map_zero] at this
-  exact this
+  refine hK _ fun i ↦ map_app_apply_eq_zero κ _ _ ?_
+  obtain ⟨ψ, hψ⟩ := exists_quoMap_comp_unit g m L s hs (j i) (s' i) (hs' i) (a i) (hcomm i) τ
+  have hc' := congrArg (fun t ↦ ((H X 1).map t).hom c) hψ
+  simp only [Functor.map_comp, ModuleCat.hom_comp, LinearMap.comp_apply, hc i, map_zero] at hc'
+  exact hc'.symm
 
 end DCAG.CubeOpenAtUnit
 

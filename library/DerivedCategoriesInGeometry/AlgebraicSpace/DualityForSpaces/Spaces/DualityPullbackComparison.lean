@@ -2,108 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualityPullbackComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentGrothendieck
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Comparing the right adjoint of pushforward with derived pullback on algebraic spaces
+# Comparing the right adjoint of the direct image with the derived pullback
 
-Let `f : X ⟶ Y` be a morphism of quasi-compact quasi-separated algebraic spaces over a scheme
-`S` and let `a` be a right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For `K, L` in
-`D_QCoh(𝒪_Y)` there is a canonical map
-
-  `Lf^*K ⊗ᴸ_{𝒪_X} a(L) ⟶ a(K ⊗ᴸ_{𝒪_Y} L)`,
-
-the map adjoint to the inverse projection formula followed by the identity of `K` tensored with
-the trace `Rf_*(a(L)) ⟶ L`. At `L = 𝒪_Y`, composed with `a` applied to the right unitor, it is
-the map displayed in [Stacks, Tag 0E5P],
-
-  `Lf^*K ⊗ᴸ_{𝒪_X} a(𝒪_Y) ⟶ a(K)`,
-
-functorial in `K`.
+Let `f : X ⟶ Y` be a morphism of quasi-compact quasi-separated algebraic spaces and `a` a right
+adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For `K` and `L` in `D_QCoh(𝒪_Y)` there is a map `Lf^*
+K ⊗ a(L) ⟶ a(K ⊗ L)`, adjoint to the inverse of the projection formula followed by `K` tensored with
+the trace `Rf_* a(L) ⟶ L`. For `L = 𝒪_Y` it gives `Lf^* K ⊗ a(𝒪_Y) ⟶ a(K)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.derivedStructureSheaf` — `𝒪_F` in degree zero, as an object of
-  `D_QCoh(𝒪_F)`.
-* `AlgebraicGeometry.Space.PullbackComparisonData` — the derived tensor products of the two
-  quasi-coherent derived categories, derived pullback and derived pushforward along `f` with
-  their adjunction, and the compatibility of derived pullback with the two tensor products.
-* `AlgebraicGeometry.Space.PullbackComparisonData.projectionFormulaMap` — the
-  projection-formula map `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`.
-* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTensor` — the two-variable
-  comparison map, and
-  `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullback` — the map displayed in
-  [Stacks, Tag 0E5P].
-* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackNatTrans` — the displayed
-  map as a natural transformation of functors of `K`.
+* `AlgebraicGeometry.Space.derivedStructureSheaf`: the structure sheaf as an object of `D_QCoh`.
+* `AlgebraicGeometry.Space.PullbackComparisonData`: tensor products on `D_QCoh` of the source and
+  the target, with an adjunction between them that is compatible with the tensor products.
+* `AlgebraicGeometry.Space.PullbackComparisonData.projectionFormulaMap`: the map
+  `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)`.
+* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTensor`: the map
+  `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)`.
+* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackNatTrans`: the map
+  `Lf^* K ⊗ a(𝒪_Y) ⟶ a(K)`, natural in `K`.
 
 ## Main results
 
-All in the namespace `AlgebraicGeometry.Space.PullbackComparisonData`.
-
-* `compareWithPullback_naturality` — the displayed map is functorial in `K`;
-  `compareWithPullbackTensor_naturality_left`, `compareWithPullbackTensor_naturality_right` and
-  `compareWithPullbackTensor_naturality` are the naturality of the two-variable map.
-
-## Implementation notes
-
-*Which inputs are data, and why.* The quasi-coherent derived categories of `X` and of `Y` are
-the ones of [Stacks, Tag 071X]. On them this repository has neither derived pullback nor derived
-pushforward, nor the derived tensor product: derived-level quasi-coherence of the tensor product
-is available for schemes only (`DCAG.Duality.isQuasicoherent_homology_derivedTensor`), and no
-restriction of derived pullback or of derived pushforward along a morphism of algebraic spaces to
-the complexes with quasi-coherent cohomology exists. The two tensor products, the two derived
-functors along `f`, their adjunction and the compatibility of derived pullback with the tensor
-products are therefore carried as data, exactly as in
-`AlgebraicGeometry.Space.TorIndependentBaseChangeSquare.DualityData`.
-
-*Which inputs are hypotheses, and why.* The source cites a result at each remaining point.
-
-* The right adjoint `a` and the adjunction `Rf_* ⊣ a` come from [Stacks, Tag 0E55], an existence
-  statement; they are explicit arguments, which is the shape the source's own "let `a` be the
-  right adjoint" asks for and the shape in which a consumer has them.
-* Invertibility of `projectionFormulaMap` is [Stacks, Tag 08IN], the projection formula for a
-  quasi-compact quasi-separated morphism of algebraic spaces. It is hypothesised as an `IsIso`
-  instance, a `Prop`, so no further datum enters.
-* The right unitor `ρ`, sending `K` to `K ⊗ᴸ_{𝒪_Y} 𝒪_Y ≅ K`, is an explicit argument, as in
-  `DCAG.Duality.compareWithPullback`: the carried tensor product is a bifunctor with no unit,
-  so there is no unitor to invoke. Taking `ρ` as an isomorphism of functors rather than a family
-  of isomorphisms is what makes `compareWithPullback_naturality` follow from naturality of the
-  two-variable map. The unit *object* is not hypothesised: it is
-  `AlgebraicGeometry.Space.derivedStructureSheaf`.
-
-Each comparison map is a function of those inputs, and `compareWithPullbackTensor_eq_of_counit`
-and `compareWithPullback_eq_of_counit` show the inputs determine it uniquely.
-
-*The module universe is `u`.* `AlgebraicGeometry.Space.QuasicoherentDerivedCategory` is stated at
-a free universe for the module sections, but `SheafOfModules.isQuasicoherentOnSite_unit` places
-the structure sheaf among the quasi-coherent modules only when that universe is the universe of
-the structure rings, so `𝒪_F` is an object of `D_QCoh(𝒪_F)` only there.
-
-*Compatibility with distinguished triangles.* For a natural transformation between functors
-commuting with translation this is `CategoryTheory.NatTrans.CommShift`; it is
-`compareWithPullbackNatTrans_commShift`, with `compareWithPullback_shift` as its componentwise
-form. It takes further inputs, of a different kind than the three the source cites: the two
-carried tensor products commute with translation in each variable
-(`CategoryTheory.Functor.CommShift₂Int`), derived pullback and derived pushforward commute with
-translation, `a` does so compatibly with `adja`, and the carried projection formula and the right
-unitor commute with translation. The shift on `D_QCoh(𝒪_F)` is not among them: quasi-coherence of
-every cohomology sheaf is stable under translation, which is
-`derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift`, and the shift of `D(𝒪_F)` descends
-along it.
+* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTensor_naturality`,
+  `compareWithPullback_naturality`: both maps are natural.
 
 ## References
 
@@ -133,8 +76,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u}]
   [(smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- A quasi-coherent `𝒪_F`-module in degree zero lies in `D_QCoh(𝒪_F)`: its zeroth cohomology
-sheaf is the module itself and the others vanish, and a zero module is quasi-coherent. -/
+/-- A quasi-coherent module in degree zero is in `D_QCoh(𝒪_F)`. -/
 theorem derivedCategoryB_singleFunctor_obj (M : Modules.{u, u} B S hS F hF)
     (hM : M.IsQuasicoherentOnSite) :
     DerivedCategoryB.derivedCategoryB
@@ -165,11 +107,9 @@ end StructureSheaf
 
 /-! ### The data entering the comparison -/
 
-/-- The data entering the comparison of a right adjoint of pushforward with derived pullback
-along a morphism `f : X ⟶ Y` of algebraic spaces: `f` is quasi-compact and quasi-separated, the
-quasi-coherent derived categories of `X` and of `Y` carry derived tensor products, derived
-pullback and derived pushforward along `f` act on them and are adjoint, and derived pullback is
-compatible with the two tensor products. -/
+/-- Tensor products on `D_QCoh(𝒪_X)` and `D_QCoh(𝒪_Y)`, for a quasi-compact quasi-separated morphism
+`f : X ⟶ Y`, with adjoint functors `Lf^* ⊣ Rf_*` between them and a comparison of `Lf^*` with the
+tensor products. -/
 structure PullbackComparisonData (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
@@ -225,10 +165,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The projection-formula map -/
 
-/-- The projection-formula map `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`: the adjoint
-transpose, for the adjunction `Lf^* ⊣ Rf_*`, of the compatibility of derived pullback with the
-two tensor products followed by the counit of that adjunction in the pushforward factor. Its
-invertibility is [Stacks, Tag 08IN]. -/
+/-- The map `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)` of the projection formula. It is adjoint to the
+comparison of `Lf^*` with the tensor products, followed by the counit of `Lf^* ⊣ Rf_*` in the second
+factor. -/
 def projectionFormulaMap (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (D.tensorY.obj K).obj (D.pushforward.obj E) ⟶
@@ -238,7 +177,7 @@ def projectionFormulaMap (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2
     (CategoryTheory.Prod.swap _ _ ⋙ Functor.uncurry.obj D.tensorX)
     D.tensorPullbackComparison E K
 
-/-- The projection-formula map is natural in both arguments. -/
+/-- The map of the projection formula is natural in both arguments. -/
 theorem projectionFormulaMap_naturality
     {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
     {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (φ : E ⟶ E') (h : K ⟶ K') :
@@ -252,7 +191,7 @@ theorem projectionFormulaMap_naturality
     (CategoryTheory.Prod.swap _ _ ⋙ Functor.uncurry.obj D.tensorX)
     D.tensorPullbackComparison φ h
 
-/-- Naturality of the projection-formula map in the pulled-back argument. -/
+/-- The map `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)` is natural in `K`. -/
 theorem projectionFormulaMap_naturality_left
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K') :
@@ -261,7 +200,7 @@ theorem projectionFormulaMap_naturality_left
         D.pushforward.map ((D.tensorX.map (D.pullback.map h)).app E) := by
   simpa using D.projectionFormulaMap_naturality (𝟙 E) h
 
-/-- Naturality of the projection-formula map in the pushed-forward argument. -/
+/-- The map `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)` is natural in `E`. -/
 theorem projectionFormulaMap_naturality_right
     {E E' : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2} (φ : E ⟶ E')
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
@@ -281,19 +220,17 @@ variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
   (adja : D.pushforward ⊣ a)
 
-/-- **The two-variable comparison map of [Stacks, Tag 0E5P]**:
-`Lf^*K ⊗ᴸ_{𝒪_X} a(L) ⟶ a(K ⊗ᴸ_{𝒪_Y} L)`, for a right adjoint `a` of
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. It is the map adjoint to the inverse of the projection
-formula `Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} a(L)) ≅ K ⊗ᴸ_{𝒪_Y} Rf_*(a(L))` followed by the identity of `K`
-tensored with the trace map `adja.counit.app L : Rf_*(a(L)) ⟶ L`. -/
+/-- The map `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)`, for a right adjoint `a` of `Rf_*`. It is adjoint to the
+inverse of the projection formula `K ⊗ Rf_* a(L) ≅ Rf_*(Lf^* K ⊗ a(L))`, followed by `K` tensored
+with the trace `Rf_* a(L) ⟶ L`. -/
 @[stacks 0E5P "two-variable construction"]
 def compareWithPullbackTensor (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (D.tensorX.obj (D.pullback.obj K)).obj (a.obj L) ⟶ a.obj ((D.tensorY.obj K).obj L) :=
   adja.homEquiv _ _ (inv (D.projectionFormulaMap (a.obj L) K) ≫
     (D.tensorY.obj K).map (adja.counit.app L))
 
-/-- The adjoint transpose of the two-variable comparison map is the inverse projection formula
-followed by the identity of `K` tensored with the trace map. -/
+/-- The map `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)` is adjoint to the inverse of the projection formula followed
+by `K` tensored with the trace. -/
 @[stacks 0E5P "two-variable adjunction characterization"]
 theorem homEquiv_symm_compareWithPullbackTensor
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
@@ -302,8 +239,8 @@ theorem homEquiv_symm_compareWithPullbackTensor
         (D.tensorY.obj K).map (adja.counit.app L) :=
   (adja.homEquiv _ _).symm_apply_apply _
 
-/-- `Rf_*` of the two-variable comparison map followed by the trace map is the inverse
-projection formula followed by the identity of `K` tensored with the trace map. -/
+/-- The direct image of `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)`, followed by the trace, is the inverse of the
+projection formula followed by `K` tensored with the trace. -/
 theorem map_compareWithPullbackTensor_comp_counit
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     D.pushforward.map (D.compareWithPullbackTensor adja K L) ≫
@@ -368,9 +305,8 @@ theorem compareWithPullbackTensor_naturality
 
 variable (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
 
-/-- **Equation 86.7.0.1 of [Stacks, Tag 0E5P]**: the comparison map
-`Lf^*K ⊗ᴸ_{𝒪_X} a(𝒪_Y) ⟶ a(K)`, the two-variable comparison map at `L = 𝒪_Y` followed by `a`
-applied to the right unitor `K ⊗ᴸ_{𝒪_Y} 𝒪_Y ≅ K`. -/
+/-- The map `Lf^* K ⊗ a(𝒪_Y) ⟶ a(K)`, for an isomorphism `ρ` from `K ⊗ 𝒪_Y` to `K` that is natural
+in `K`. -/
 @[stacks 0E5P]
 def compareWithPullback (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     (D.tensorX.obj (D.pullback.obj K)).obj
@@ -378,7 +314,7 @@ def compareWithPullback (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
   D.compareWithPullbackTensor adja K (derivedStructureSheaf B S hS Y.1 Y.2) ≫
     a.map (ρ.hom.app K)
 
-/-- Equation 86.7.0.1 is functorial in `K`. -/
+/-- The map `Lf^* K ⊗ a(𝒪_Y) ⟶ a(K)` is natural in `K`. -/
 @[stacks 0E5P "functoriality in K"]
 theorem compareWithPullback_naturality
     {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2} (h : K ⟶ K') :
@@ -401,8 +337,7 @@ theorem compareWithPullback_naturality
 
 end Comparison
 
-/-- The source of Equation 86.7.0.1 as a functor of `K`: derived pullback followed by tensoring
-with a fixed object, which for the displayed map is `a(𝒪_Y)`. -/
+/-- The functor that sends `K` to `Lf^* K ⊗ T`. -/
 def compareWithPullbackSource (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
       QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
@@ -418,8 +353,7 @@ variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
   (adja : D.pushforward ⊣ a)
   (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
 
-/-- Equation 86.7.0.1 as a natural transformation of functors of `K`, which is its
-functoriality in `K`. -/
+/-- The map `Lf^* K ⊗ a(𝒪_Y) ⟶ a(K)`, as a natural transformation in `K`. -/
 @[stacks 0E5P "functoriality in K, as a natural transformation"]
 def compareWithPullbackNatTrans :
     D.compareWithPullbackSource (a.obj (derivedStructureSheaf B S hS Y.1 Y.2)) ⟶ a where
@@ -439,9 +373,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u}]
   [(smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- Quasi-coherence of every cohomology sheaf is stable under translation: the cohomology
-sheaves of `K⟦a⟧` are those of `K`, renumbered. So `D_QCoh(𝒪_F)` carries the shift of the
-derived category of `𝒪_F`-modules. -/
+/-- The shift of a complex with quasi-coherent cohomology has quasi-coherent cohomology. -/
 instance derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift :
     (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
@@ -469,8 +401,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Compatibility with distinguished triangles -/
 
-/-- The projection-formula map as a natural transformation of functors of `K`, the pushed-forward
-argument being fixed: at `K` it is `K ⊗ᴸ_{𝒪_Y} Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ_{𝒪_X} E)`. -/
+/-- The map `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)`, as a natural transformation in `K`. -/
 def projectionFormulaNatTrans (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     D.tensorY.flip.obj (D.pushforward.obj E) ⟶
       D.compareWithPullbackSource E ⋙ D.pushforward where
@@ -478,9 +409,9 @@ def projectionFormulaNatTrans (E : QuasicoherentDerivedCategory.{u, u} B S hS X.
   naturality K K' h := by
     simpa [compareWithPullbackSource] using D.projectionFormulaMap_naturality_left E h
 
-/-- The source of Equation 86.7.0.1 commutes with translation when derived pullback and the
-derived tensor product of `D_QCoh(𝒪_X)` do. -/
-instance compareWithPullbackSource_commShift
+/-- The functor that sends `K` to `Lf^* K ⊗ T` commutes with the shift if `Lf^*` and the tensor
+product do. -/
+instance compareWithPullbackSourceCommShift
     (T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     [D.pullback.CommShift ℤ] [D.tensorX.CommShift₂Int] :
     (D.compareWithPullbackSource T).CommShift ℤ := by
@@ -497,8 +428,8 @@ variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
   (adja : D.pushforward ⊣ a)
   (ρ : D.tensorY.flip.obj (derivedStructureSheaf B S hS Y.1 Y.2) ≅ 𝟭 _)
 
-/-- The projection formula is an isomorphism of functors of `K`, each of its components being
-invertible. -/
+/-- If the maps of the projection formula are isomorphisms, then so is the natural transformation.
+-/
 instance isIso_projectionFormulaNatTrans
     (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
     IsIso (D.projectionFormulaNatTrans E) := by

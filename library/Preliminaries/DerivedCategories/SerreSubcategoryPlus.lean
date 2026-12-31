@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+import SchemeTheory.Descent.FlatBaseChange
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCoherent.Modules
@@ -71,7 +75,7 @@ private noncomputable def derivedOp :
 private instance isEquivalence_derivedOp : P.derivedOp.IsEquivalence :=
   haveI : P.opEquivalence.symm.functor.Additive := additive_opEquivalence_inverse P
   haveI : P.opEquivalence.inverse.mapDerivedCategory.IsEquivalence :=
-    (Dualizing.mapDerivedCategoryEquivalenceOfEquivalence
+    (CategoryTheory.Equivalence.mapDerivedCategory
       P.opEquivalence.symm).isEquivalence_functor
   Functor.isEquivalence_trans _ _
 

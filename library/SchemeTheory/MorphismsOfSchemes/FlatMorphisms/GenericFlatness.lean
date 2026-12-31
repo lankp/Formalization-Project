@@ -2,12 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FlatMorphisms/GenericFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.GenericFlatness.GenericFinitePresentation
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
+public import Mathlib.RingTheory.Finiteness.Descent
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.Properties
+public import Mathlib.Topology.Baire.Lemmas
 public import SchemeTheory.Descent.Modules.FpqcFinitePresentation
 public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
@@ -27,28 +34,9 @@ public import SchemeTheory.Divisors.Meromorphic.AffineSections
 /-!
 # Generic flatness over a reduced base
 
-For a finite type morphism to a reduced scheme and a finite type quasi-coherent
-module on its source, there is a dense open part of the base over which both
-the morphism and the module are flat and finitely presented.
-
-## Main results
-
-* `AlgebraicGeometry.exists_dense_open_flat_finitePresentation` gives the common dense
-  open for the morphism and the module.
-
-## Implementation notes
-
-The base change to an open `U` is expressed as the restricted morphism from
-`f ⁻¹ᵁ U` to `U`; the module on it is the restriction along the canonical open
-immersion. The four properties share the same open and are therefore stated
-together under its existential quantifier.
-
-The open set is built affine-locally. Over an affine open of the base, affine generic
-flatness supplies a dense open on which every pair of source charts is simultaneously good,
-and the union of the resulting basic open sets over all affine opens of the base is the
-required dense open. Flatness and finite presentation of the morphism are then checked on
-the basic affine charts the good-away condition provides, and the sheaf-level conclusions
-are assembled from an open cover of the preimage.
+* `AlgebraicGeometry.exists_dense_open_flat_finitePresentation`: a morphism of finite type to a
+  reduced scheme and a quasi-coherent module of finite type on its source are flat and of finite
+  presentation over a dense open of the base.
 
 ## References
 
@@ -64,7 +52,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A finitely presented cyclic algebra module has quasi-compact support complement. -/
+/-- If a quotient of `R` is finitely presented as an `R`-module, the complement of its support is
+quasi-compact. -/
 private theorem cyclic_support_compl_isCompact
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     [Module.FinitePresentation R A]
@@ -89,7 +78,7 @@ private theorem cyclic_support_compl_isCompact
   exact (support_isClosed_and_compl_isCompact_of_eq_zeroLocus_FG
     (R := R) (M := A) hAnn hsupp).2
 
-/-- Base changing a cyclic quotient still gives a cyclic module over the new algebra. -/
+/-- The base change of a quotient `B ⧸ I` to a `B`-algebra `C` is a quotient of `C`. -/
 private theorem tensor_quotient_algebraMap_surjective
     {B C : Type u} [CommRing B] [CommRing C] [Algebra B C]
     (I : Ideal B) :
@@ -108,16 +97,14 @@ private theorem tensor_quotient_algebraMap_surjective
       change (b • c) ⊗ₜ[B] (1 : B ⧸ I) = _
       rw [Algebra.smul_def]
     rw [htmul]
-    change algebraMap C (C ⊗[B] (B ⧸ I)) _ = _
-    rw [Algebra.TensorProduct.algebraMap_apply]
-    rfl
+    exact Algebra.TensorProduct.algebraMap_apply _
   | add z z' hz hz' =>
     obtain ⟨c, rfl⟩ := hz
     obtain ⟨d, rfl⟩ := hz'
     exact ⟨c + d, map_add (Algebra.linearMap C (C ⊗[B] (B ⧸ I))) c d⟩
 
-/-- The complement of the support of a finitely presented base change of a cyclic quotient is
-quasi-compact. -/
+/-- If the base change of `B ⧸ I` to `C` is finitely presented as a `C`-module, the complement of
+its support is quasi-compact. -/
 private theorem tensor_quotient_support_compl_isCompact
     {B C : Type u} [CommRing B] [CommRing C] [Algebra B C]
     (I : Ideal B) [Module.FinitePresentation C (C ⊗[B] (B ⧸ I))] :
@@ -125,8 +112,8 @@ private theorem tensor_quotient_support_compl_isCompact
   cyclic_support_compl_isCompact (R := C) (A := C ⊗[B] (B ⧸ I))
     (tensor_quotient_algebraMap_surjective I)
 
-/-- A good-away witness for an affine overlap quotient makes its localized overlap
-quasi-compact. -/
+/-- If `B ⧸ I` is of finite presentation and free after inverting `a`, the complement of the support
+of its localization is quasi-compact. -/
 private theorem affineOverlap_localized_support_compl_isCompact
     {R B : Type u} [CommRing R] [CommRing B] [Algebra R B]
     (I : Ideal B) (a : R)
@@ -139,7 +126,8 @@ private theorem affineOverlap_localized_support_compl_isCompact
   have : Module.FinitePresentation C (C ⊗[B] (B ⧸ I)) := h.2.1
   exact tensor_quotient_support_compl_isCompact I
 
-/-- A good-away witness also gives the condition for the algebra as a module over itself. -/
+/-- If `M` over `B` is of finite presentation and free after inverting `a`, so is `B` over itself.
+-/
 private theorem isFinitePresentationFreeAway_self
     {R B M : Type*} [CommRing R] [CommRing B] [Algebra R B]
     [AddCommGroup M] [Module B M] {a : R}
@@ -151,8 +139,7 @@ private theorem isFinitePresentationFreeAway_self
   exact ⟨h.1, Module.FinitePresentation.of_equiv e, h.2.2.1,
     Module.Free.of_equiv (e.restrictScalars (Localization.Away a))⟩
 
-/-- The localization of `B` at the image of the powers of `a` is the localization away from the
-image of `a`. -/
+/-- The localization of `B` at the powers of the image of `a` is the localization at one element. -/
 private theorem isLocalization_away_algebraMapSubmonoid
     {R : Type*} (B : Type*) [CommRing R] [CommRing B] [Algebra R B] (a : R) :
     IsLocalization.Away (algebraMap R B a)
@@ -160,8 +147,8 @@ private theorem isLocalization_away_algebraMapSubmonoid
   rw [IsLocalization.Away, ← Algebra.algebraMapSubmonoid_powers (R := R) (S := B)]
   infer_instance
 
-/-- The spectrum of the localization of `B` at the image of the powers of `a` is an open
-subscheme of `Spec B`. -/
+/-- The spectrum of the localization of `B` at the powers of the image of `a` is an open subscheme
+of `Spec B`. -/
 private theorem isOpenImmersion_spec_map_localization
     {R : Type*} (B : Type*) [CommRing R] [CommRing B] [Algebra R B] (a : R) :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (algebraMap B
@@ -169,8 +156,9 @@ private theorem isOpenImmersion_spec_map_localization
   rw [Algebra.algebraMapSubmonoid_powers]
   infer_instance
 
-/-- A good-away witness gives finite presentation and flatness for the map on the corresponding
-basic affine charts. This transports both properties across the canonical localization models. -/
+/-- If the ring of an affine open `W` of `X` over an affine open `V` of `S` is of finite
+presentation and free after inverting `a ∈ Γ(S, V)`, the ring map of the corresponding basic opens
+is of finite presentation and flat. -/
 private theorem affineGood_basicOpen_ringHom_properties
     {X S : Scheme.{u}} (f : X ⟶ S) (V : S.affineOpens) (W : X.affineOpens)
     (hWV : W.1 ≤ f ⁻¹ᵁ V.1) (a : Γ(S, V.1))
@@ -186,69 +174,39 @@ private theorem affineGood_basicOpen_ringHom_properties
           (X.basicOpen ((f.appLE V.1 W.1 hWV).hom a))
           (by simp [Scheme.Hom.appLE])).hom := by
   let g := (f.appLE V.1 W.1 hWV).hom
-  let R := Γ(S, V.1)
+  let : Algebra Γ(S, V.1) Γ(X, W.1) := g.toAlgebra
   let A := Localization.Away a
-  let A' := Γ(S, S.basicOpen a)
-  let B := Γ(X, W.1)
-  let : Algebra R B := g.toAlgebra
-  let Bf := Localization (Algebra.algebraMapSubmonoid B (Submonoid.powers a))
-  let C := Γ(X, X.basicOpen (g a))
-  have : IsLocalization.Away a A := Localization.isLocalization
-  have : IsLocalization.Away a A' := V.2.isLocalization_basicOpen a
-  have : IsLocalization.Away (g a) Bf := isLocalization_away_algebraMapSubmonoid B a
-  have : IsLocalization.Away (g a) C := W.2.isLocalization_basicOpen (g a)
-  let : Algebra R Bf := ((algebraMap B Bf).comp g).toAlgebra
-  let : Algebra A Bf := (IsLocalization.Away.map A Bf g a).toAlgebra
-  let : Algebra R C := ((algebraMap B C).comp g).toAlgebra
-  let : Algebra A' C := (IsLocalization.Away.map A' C g a).toAlgebra
-  let eA : A ≃ₐ[R] A' := IsLocalization.algEquiv (Submonoid.powers a) A A'
-  let eB : Bf ≃ₐ[B] C := IsLocalization.algEquiv (Submonoid.powers (g a)) Bf C
-  have hcomm : (IsLocalization.Away.map A' C g a).comp eA.toRingEquiv.toRingHom =
-      eB.toRingEquiv.toRingHom.comp (IsLocalization.Away.map A Bf g a) := by
-    refine IsLocalization.ringHom_ext (M := Submonoid.powers a) (S := A) ?_
-    ext r
-    change IsLocalization.Away.map A' C g a (eA (algebraMap R A r)) =
-      eB (IsLocalization.Away.map A Bf g a (algebraMap R A r))
-    rw [eA.commutes, IsLocalization.Away.map, IsLocalization.map_eq, IsLocalization.Away.map,
-      IsLocalization.map_eq, eB.commutes]
-  let f₁ : CommRingCat.of A ⟶ CommRingCat.of Bf :=
-    CommRingCat.ofHom (IsLocalization.Away.map A Bf g a)
-  let f₂ : CommRingCat.of A' ⟶ CommRingCat.of C :=
-    CommRingCat.ofHom (IsLocalization.Away.map A' C g a)
-  have harrow : Arrow.mk f₁ ≅ Arrow.mk f₂ := by
-    refine Arrow.isoMk eA.toRingEquiv.toCommRingCatIso eB.toRingEquiv.toCommRingCatIso ?_
-    ext x
-    exact congrArg (fun k : A →+* C => k x) hcomm
+  let Bf := Localization (Algebra.algebraMapSubmonoid Γ(X, W.1) (Submonoid.powers a))
+  have : IsLocalization.Away a Γ(S, S.basicOpen a) := V.2.isLocalization_basicOpen a
+  have : IsLocalization.Away (g a) Bf := isLocalization_away_algebraMapSubmonoid _ a
+  have : IsLocalization.Away (g a) Γ(X, X.basicOpen (g a)) := W.2.isLocalization_basicOpen (g a)
+  have key {P : ∀ {R T : Type u} [CommRing R] [CommRing T], (R →+* T) → Prop}
+      (hP : RingHom.RespectsIso P) (hA : P (IsLocalization.Away.map A Bf g a)) :
+      P (IsLocalization.Away.map Γ(S, S.basicOpen a) Γ(X, X.basicOpen (g a)) g a) :=
+    (hP.isLocalization_away_iff _ _ g a).mp ((hP.isLocalization_away_iff A Bf g a).mpr hA)
+  rw [IsAffineOpen.appLE_eq_away_map f V.2 W.2 hWV a]
   have : Algebra.FinitePresentation A Bf := h.1
-  have hfp₁ : RingHom.FinitePresentation (IsLocalization.Away.map A Bf g a) :=
-    RingHom.finitePresentation_algebraMap.mpr inferInstance
-  have hfp₂ : RingHom.FinitePresentation (IsLocalization.Away.map A' C g a) :=
-    (RingHom.finitePresentation_respectsIso.arrow_mk_iso_iff harrow).mp hfp₁
-  have hflat₁ : RingHom.Flat (IsLocalization.Away.map A Bf g a) := by
-    have : Module.Free A Bf := h.2.2.1
-    rw [← RingHom.algebraMap_toAlgebra (IsLocalization.Away.map A Bf g a)]
-    exact RingHom.flat_algebraMap_iff.mpr inferInstance
-  have hflat₂ : RingHom.Flat (IsLocalization.Away.map A' C g a) :=
-    (RingHom.Flat.respectsIso.arrow_mk_iso_iff harrow).mp hflat₁
-  have hEq := IsAffineOpen.appLE_eq_away_map f V.2 W.2 hWV a
-  rw [hEq]
-  exact ⟨by simpa [f₂] using hfp₂, by simpa [f₂] using hflat₂⟩
+  have : Module.Free A Bf := h.2.2.1
+  exact ⟨key RingHom.finitePresentation_respectsIso
+      (RingHom.finitePresentation_algebraMap.mpr inferInstance),
+    key RingHom.Flat.respectsIso (RingHom.flat_algebraMap_iff.mpr inferInstance)⟩
 
-/-- The complement of the preimage of an affine open in an affine chart is closed. -/
+/-- The complement of the preimage of an affine open in the spectrum of the ring of another one is
+closed. -/
 private theorem isClosed_affineOverlap_compl
     {X : Scheme.{u}} (U V : X.affineOpens) :
     IsClosed (Set.univ \ U.2.fromSpec ⁻¹' (V.1 : Set X)) := by
   rw [Set.sdiff_eq, Set.univ_inter]
   exact (V.1.2.preimage U.2.fromSpec.continuous).isClosed_compl
 
-/-- The ideal defining the complement of an affine chart overlap. -/
+/-- An ideal of `Γ(X, U)` that defines the complement of `V` in the affine open `U`. -/
 private noncomputable def affineOverlapIdeal
     {X : Scheme.{u}} (U V : X.affineOpens) : Ideal Γ(X, U.1) := by
   exact (PrimeSpectrum.isClosed_iff_zeroLocus_ideal _).mp (isClosed_affineOverlap_compl U V)
     |>.choose
 
-/-- In an affine chart, the overlap with another affine chart is the complement of the support
-of the cyclic quotient cut out by `affineOverlapIdeal`. -/
+/-- The preimage of `V` in the spectrum of `Γ(X, U)` is the complement of the support of the
+quotient by `affineOverlapIdeal U V`. -/
 private theorem affineOverlap_preimage_eq_support_compl
     {X : Scheme.{u}} (U V : X.affineOpens) :
     U.2.fromSpec ⁻¹' (V.1 : Set X) =
@@ -272,8 +230,8 @@ private theorem affineOverlap_preimage_eq_support_compl
 
 section
 
-/-- The image of the spectrum of a localization of an affine chart at a section is the basic
-open set that section cuts out. -/
+/-- The spectrum of a localization of `Γ(X, W)` at `a` has the basic open of `a` as its image in
+`X`. -/
 private theorem range_localized_affineChart
     {X : Scheme.{u}} (W : X.affineOpens) (a : Γ(X, W.1))
     (C : Type u) [CommRing C] [Algebra Γ(X, W.1) C] [IsLocalization.Away a C] :
@@ -291,8 +249,8 @@ private theorem range_localized_affineChart
   change Set.range (W.2.fromSpec ∘ PrimeSpectrum.comap (algebraMap Γ(X, W.1) C)) = _
   exact (hcomp.trans (congrArg (fun t => W.2.fromSpec '' t) hrange)).trans himage
 
-/-- A good-away witness for an affine overlap makes the intersection of the corresponding
-basic open set with the other chart quasi-compact. -/
+/-- If the quotient by `affineOverlapIdeal W W'` is of finite presentation and free after inverting
+`a`, the intersection of the basic open of `a` in `W` with `W'` is quasi-compact. -/
 private theorem affineOverlap_basicOpen_inter_isCompact
     {X S : Scheme.{u}} (f : X ⟶ S) (V : S.affineOpens) (W W' : X.affineOpens)
     (hWV : W.1 ≤ f ⁻¹ᵁ V.1) (a : Γ(S, V.1))
@@ -316,24 +274,18 @@ private theorem affineOverlap_basicOpen_inter_isCompact
     Module.support_tensorProduct_eq_preimage_comap
   have hoverlap : (Module.support B (B ⧸ I))ᶜ = W.2.fromSpec ⁻¹' (W'.1 : Set X) :=
     (affineOverlap_preimage_eq_support_compl W W').symm
-  have hpre : (Module.support C (C ⊗[B] (B ⧸ I)))ᶜ = j ⁻¹' (W'.1 : Set X) := by
-    rw [hsupp, ← Set.preimage_compl, hoverlap]
-    rfl
+  have hpre : (Module.support C (C ⊗[B] (B ⧸ I)))ᶜ = j ⁻¹' (W'.1 : Set X) :=
+    (congrArg compl hsupp).trans
+      (congrArg (PrimeSpectrum.comap (algebraMap B C) ⁻¹' ·) hoverlap)
   have hrange : Set.range j = (X.basicOpen ((f.appLE V.1 W.1 hWV).hom a) : Set X) :=
     range_localized_affineChart W ((f.appLE V.1 W.1 hWV).hom a) C
   have heq : j '' (Module.support C (C ⊗[B] (B ⧸ I)))ᶜ =
       (X.basicOpen ((f.appLE V.1 W.1 hWV).hom a) : Set X) ∩ W'.1 :=
-    calc j '' (Module.support C (C ⊗[B] (B ⧸ I)))ᶜ
-        = j '' (j ⁻¹' (W'.1 : Set X)) := congrArg (fun t => j '' t) hpre
-      _ = (W'.1 : Set X) ∩ Set.range j := Set.image_preimage_eq_inter_range
-      _ = (W'.1 : Set X) ∩ (X.basicOpen ((f.appLE V.1 W.1 hWV).hom a) : Set X) :=
-          congrArg (fun t => (W'.1 : Set X) ∩ t) hrange
-      _ = (X.basicOpen ((f.appLE V.1 W.1 hWV).hom a) : Set X) ∩ W'.1 := Set.inter_comm _ _
-  rw [← heq]
-  exact hcomp.image j.continuous
+    (congrArg (j '' ·) hpre).trans <| Set.image_preimage_eq_inter_range.trans <|
+      (congrArg ((W'.1 : Set X) ∩ ·) hrange).trans (Set.inter_comm _ _)
+  exact heq ▸ hcomp.image j.continuous
 
-/-- An open subset covered by affine opens whose pairwise intersections are quasi-compact is
-quasi-separated. -/
+/-- An open covered by affine opens with quasi-compact pairwise intersections is quasi-separated. -/
 private theorem isQuasiSeparated_of_affine_cover
     {X : Scheme.{u}} {T : X.Opens} {ι : Type*} (W : ι → X.Opens)
     (hW : ∀ i, IsAffineOpen (W i)) (hcover : ⨆ i, W i = T)
@@ -364,8 +316,9 @@ private theorem isQuasiSeparated_of_affine_cover
   exact (isQuasiSeparated_iff_quasiSeparatedSpace _ T.2).mpr
     (Scheme.quasiSeparatedSpace_of_isOpenCover W' hcov haff hcomp)
 
-/-- Over a basic affine chart of the base where the good-away condition holds on every pair of
-source charts, the inverse image of the chart is quasi-separated. -/
+/-- Let affine opens `W` cover the preimage of an affine open `V` of the base. If the quotients by
+the ideals of their pairwise intersections are of finite presentation and free after inverting `a`,
+the preimage of the basic open of `a` is quasi-separated. -/
 private theorem affineGood_preimage_isQuasiSeparated
     {X S : Scheme.{u}} (f : X ⟶ S) (V : S.affineOpens)
     (s : Set X.affineOpens) (hcover : f ⁻¹ᵁ V.1 = ⨆ W ∈ s, W.1)
@@ -399,85 +352,32 @@ private theorem affineGood_preimage_isQuasiSeparated
 
 end
 
-/-- The intersection of a finite family of dense open sets is dense. -/
-@[ega "I 7.1.1" "density clause"]
-private theorem dense_sInter_of_finite
-    {X : Type*} [TopologicalSpace X] {s : Set (Set X)} (hs : s.Finite)
-    (ho : ∀ U ∈ s, IsOpen U) (hd : ∀ U ∈ s, Dense U) : Dense (⋂₀ s) := by
-  induction s, hs using Set.Finite.induction_on with
-  | empty => simp
-  | @insert U s hUs hs ih =>
-    simp only [sInter_insert, forall_mem_insert] at ho hd ⊢
-    exact (hd.1).inter_of_isOpen_left (ih ho.2 hd.2) ho.1
-
-/-- A finite family of finite type algebras and finite modules has a common dense open on which
-all affine generic-flatness conclusions hold. -/
+/-- Let `R` be reduced, and let `B i` be finitely many `R`-algebras of finite type with finite
+modules `M i`. There is a dense open of `Spec R` that is a union of basic opens of elements after
+whose inversion all `B i` and `M i` are of finite presentation and free. -/
 private theorem exists_dense_open_common_good
     {R : Type u} [CommRing R] [_root_.IsReduced R] {ι : Type*} [Finite ι]
     (B : ι → Type u) [∀ i, CommRing (B i)] [∀ i, Algebra R (B i)]
     [∀ i, Algebra.FiniteType R (B i)]
     (M : ι → Type u) [∀ i, AddCommGroup (M i)] [∀ i, Module (B i) (M i)]
     [∀ i, Module.Finite (B i) (M i)] :
-    ∃ W : Set (PrimeSpectrum R), IsOpen W ∧ Dense W ∧
-      ∀ i x, x ∈ W → ∃ a : R, x ∈ basicOpen a ∧
-        Algebra.IsFinitePresentationFreeAway R (B i) (M i) a := by
-  classical
-  let P (i : ι) :=
-    Algebra.exists_isOpen_dense_isFinitePresentationFreeAway
-      (R := R) (S := B i) (M := M i)
-  let U (i : ι) : Set (PrimeSpectrum R) := (P i).choose
-  have hU (i : ι) : IsOpen (U i) ∧ Dense (U i) ∧
-      ∀ x ∈ U i, ∃ a : R, x ∈ basicOpen a ∧
-        (basicOpen a : Set (PrimeSpectrum R)) ⊆ U i ∧
-        Algebra.IsFinitePresentationFreeAway R (B i) (M i) a := (P i).choose_spec
-  let W : Set (PrimeSpectrum R) := ⋂₀ Set.range U
-  have hrange : (Set.range U).Finite := Set.finite_range U
-  have hWopen : IsOpen W := hrange.isOpen_sInter fun V hV => by
-    obtain ⟨i, rfl⟩ := hV
-    exact (hU i).1
-  have hWdense : Dense W := dense_sInter_of_finite hrange
-    (fun V hV => by obtain ⟨i, rfl⟩ := hV; exact (hU i).1)
-    (fun V hV => by obtain ⟨i, rfl⟩ := hV; exact (hU i).2.1)
-  refine ⟨W, hWopen, hWdense, ?_⟩
-  intro i x hx
-  have hxUi : x ∈ U i := Set.mem_sInter.mp hx (U i) ⟨i, rfl⟩
-  obtain ⟨a, hxa, -, hgood⟩ := (hU i).2.2 x hxUi
-  exact ⟨a, hxa, hgood⟩
+    ∃ W : Set (PrimeSpectrum R), IsOpen W ∧ Dense W ∧ ∀ x ∈ W, ∃ a : R, x ∈ basicOpen a ∧
+      (basicOpen a : Set (PrimeSpectrum R)) ⊆ W ∧
+        ∀ i, Algebra.IsFinitePresentationFreeAway R (B i) (M i) a := by
+  cases nonempty_fintype ι
+  choose U hUo hUd hU using fun i =>
+    Algebra.exists_isOpen_dense_isFinitePresentationFreeAway (R := R) (S := B i) (M := M i)
+  have hfin : (Set.range U).Finite := Set.finite_range U
+  refine ⟨⋂₀ Set.range U, hfin.isOpen_sInter (Set.forall_mem_range.mpr hUo),
+    hfin.dense_sInter (Set.forall_mem_range.mpr hUo) (Set.forall_mem_range.mpr hUd), fun x hx => ?_⟩
+  choose a hxa haU ha using fun i => hU i x (Set.mem_sInter.mp hx _ ⟨i, rfl⟩)
+  refine ⟨∏ i, a i, x.asIdeal.primeCompl.prod_mem fun i _ => hxa i, ?_,
+    fun i => (ha i).of_dvd (Finset.dvd_prod_of_mem _ (Finset.mem_univ i))⟩
+  rintro y hy _ ⟨i, rfl⟩
+  exact haU i fun h => hy (Ideal.mem_of_dvd _ (Finset.dvd_prod_of_mem _ (Finset.mem_univ i)) h)
 
-/-- Over a finite family, the pointwise generic-flatness witnesses can be shrunk to one basic
-open.  The product lies in every witness open, and the good-away condition is preserved when its
-element is replaced by a multiple. -/
-private theorem exists_common_basicOpen_good
-    {R : Type u} [CommRing R] {ι : Type*} [Finite ι]
-    (B : ι → Type u) [∀ i, CommRing (B i)] [∀ i, Algebra R (B i)]
-    (M : ι → Type u) [∀ i, AddCommGroup (M i)] [∀ i, Module (B i) (M i)]
-    {x : PrimeSpectrum R}
-    (h : ∀ i, ∃ a : R, x ∈ basicOpen a ∧
-      Algebra.IsFinitePresentationFreeAway R (B i) (M i) a) :
-    ∃ a : R, x ∈ basicOpen a ∧
-      ∀ i, Algebra.IsFinitePresentationFreeAway R (B i) (M i) a := by
-  classical
-  let : Fintype ι := Fintype.ofFinite ι
-  choose a ha using h
-  refine ⟨∏ i, a i, ?_, ?_⟩
-  · have hxmem : ∀ i, a i ∈ x.asIdeal.primeCompl := fun i => (ha i).1
-    change (∏ i, a i) ∈ x.asIdeal.primeCompl
-    have hprod : ∀ s : Finset ι, (∀ i ∈ s, a i ∈ x.asIdeal.primeCompl) →
-        (∏ i ∈ s, a i) ∈ x.asIdeal.primeCompl := by
-      intro s
-      induction s using Finset.induction_on with
-      | empty => simp
-      | @insert i s hi ih =>
-        intro h
-        rw [Finset.prod_insert hi]
-        exact x.asIdeal.primeCompl.mul_mem
-          (h i (Finset.mem_insert_self i s))
-          (ih (fun j hj => h j (Finset.mem_insert_of_mem hj)))
-    simpa using hprod Finset.univ (fun i _ => hxmem i)
-  · intro i
-    exact (ha i).2.of_dvd (Finset.dvd_prod_of_mem _ (Finset.mem_univ i))
-
-/-- Finite type and quasicoherence imply finite generation of sections on an affine open. -/
+/-- The sections of a quasi-coherent module of finite type over an affine open form a finite module.
+-/
 private lemma moduleFinite_sections_on_affine
     {S : Scheme.{u}} (F : S.Modules) [F.IsFiniteType] [F.IsQuasicoherent]
     (U : S.affineOpens) : Module.Finite Γ(S, U.1) Γ(F, U.1) := by
@@ -505,15 +405,10 @@ private lemma moduleFinite_sections_on_affine
   have hq' : Function.Surjective q' := e.surjective.comp hq
   exact Module.Finite.of_surjective q' hq'
 
-/-- The underlying module of extension of scalars is the usual tensor product.
-
-The `Bf`-module structure on the extension of scalars is the one carried by the `ModuleCat`
-object, so it is supplied explicitly on the tensor product before the linearity of the
-comparison map is checked. -/
+/-- Extension of scalars of a module is the tensor product. -/
 private noncomputable def moduleExtendScalarsTensorEquiv
     {B Bf : Type u} [CommRing B] [CommRing Bf] [Algebra B Bf]
-    (N : ModuleCat.{u} (CommRingCat.of B))
-    [IsScalarTower B Bf Bf] :
+    (N : ModuleCat.{u} (CommRingCat.of B)) :
     let Nf := (ModuleCat.extendScalars (algebraMap B Bf)).obj N
     (Nf : Type u) ≃ₗ[Bf] Bf ⊗[B] (N : Type u) := by
   let A : Type u := (ModuleCat.restrictScalars (algebraMap B Bf)).obj (ModuleCat.of Bf Bf)
@@ -530,8 +425,17 @@ private noncomputable def moduleExtendScalarsTensorEquiv
     | add w w' hw hw' => rw [smul_add, map_add, map_add, smul_add, hw, hw']
   exact { e.toAddEquiv with map_smul' := key }
 
-/-- Over a basic affine chart where the good-away condition holds, the pullback of the module
-to the localized chart is finitely presented. -/
+/-- The pullback of a quasi-coherent module on the spectrum of `B` to the spectrum of `C` is the
+module of the extension of scalars of its global sections. -/
+private noncomputable def pullbackIsoTildeExtendScalars {B C : CommRingCat.{u}} (φ : B ⟶ C)
+    (G : (Spec B).Modules) [G.IsQuasicoherent] :
+    (Scheme.Modules.pullback (Spec.map φ)).obj G ≅
+      tilde ((ModuleCat.extendScalars φ.hom).obj (moduleSpecΓFunctor.obj G)) :=
+  ((Scheme.Modules.pullback (Spec.map φ)).mapIso (asIso G.fromTildeΓ)).symm ≪≫
+    (AlgebraicGeometry.pullbackTildeIso B C φ).app (moduleSpecΓFunctor.obj G)
+
+/-- If a `B`-module is of finite presentation and free after inverting `a`, the pullback of its
+quasi-coherent module to the localization is of finite presentation. -/
 private theorem affineGood_pullback_finitePresentation
     {R B M : Type u} [CommRing R] [CommRing B] [Algebra R B]
     [AddCommGroup M] [Module B M] (a : R)
@@ -542,49 +446,20 @@ private theorem affineGood_pullback_finitePresentation
     ((Scheme.Modules.pullback
       (Spec.map (CommRingCat.ofHom (algebraMap B Bf)))).obj G).IsFinitePresentation := by
   let Bf := Localization (Algebra.algebraMapSubmonoid B (Submonoid.powers a))
-  let φ : CommRingCat.of B ⟶ CommRingCat.of Bf :=
-    CommRingCat.ofHom (algebraMap B Bf)
-  have : IsScalarTower B Bf Bf := IsScalarTower.of_algebraMap_eq' (by
-    ext r
-    simp)
-  let N : ModuleCat (CommRingCat.of B) := AlgebraicGeometry.moduleSpecΓFunctor.obj G
-  let eExt := TensorProduct.AlgebraTensorModule.congr
-    (LinearEquiv.refl Bf Bf) eN
-  have hfpExt : Module.FinitePresentation Bf (Bf ⊗[B] N) :=
-    eExt.finitePresentation_iff.mpr h.2.1
-  let Nf : ModuleCat (CommRingCat.of Bf) :=
-    (ModuleCat.extendScalars (algebraMap B Bf)).obj N
-  let eNf : (Nf : Type u) ≃ₗ[Bf] Bf ⊗[B] (N : Type u) :=
-    moduleExtendScalarsTensorEquiv (B := B) (Bf := Bf) N
-  have hfpNf : Module.FinitePresentation (CommRingCat.of Bf) Nf := by
-    have : Module.FinitePresentation Bf (Bf ⊗[B] N) := hfpExt
-    exact Module.FinitePresentation.of_equiv eNf.symm
-  have htilde : (tilde Nf).IsFinitePresentation :=
-    (AlgebraicGeometry.tilde_isFinitePresentation_iff Nf).2 hfpNf
-  let eT := (AlgebraicGeometry.pullbackTildeIso
-    (CommRingCat.of B) (CommRingCat.of Bf) φ).app N
-  have hpullTilde :
-      ((Scheme.Modules.pullback (Spec.map φ)).obj (tilde N)).IsFinitePresentation :=
-    (SheafOfModules.isFinitePresentation (Spec (CommRingCat.of Bf)).ringCatSheaf).prop_of_iso
-      eT.symm htilde
-  have hGiso : IsIso G.fromTildeΓ :=
-    (AlgebraicGeometry.isQuasicoherent_iff_isIso_fromTildeΓ G).mp inferInstance
-  have eG : tilde N ≅ G := @asIso _ _ _ _ G.fromTildeΓ hGiso
+  let N := moduleSpecΓFunctor.obj G
+  let Nf : ModuleCat (CommRingCat.of Bf) := (ModuleCat.extendScalars (algebraMap B Bf)).obj N
+  let e : (Nf : Type u) ≃ₗ[Bf] Bf ⊗[B] M := (moduleExtendScalarsTensorEquiv N).trans
+    (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl Bf Bf) eN)
+  have : Module.FinitePresentation Bf (Bf ⊗[B] M) := h.2.1
+  have hNf : Module.FinitePresentation (CommRingCat.of Bf) Nf :=
+    Module.FinitePresentation.of_equiv e.symm
   exact (SheafOfModules.isFinitePresentation (Spec (CommRingCat.of Bf)).ringCatSheaf).prop_of_iso
-    ((Scheme.Modules.pullback (Spec.map φ)).mapIso eG) hpullTilde
+    (pullbackIsoTildeExtendScalars (CommRingCat.ofHom (algebraMap B Bf)) G).symm
+    ((AlgebraicGeometry.tilde_isFinitePresentation_iff Nf).2 hNf)
 
-/-- The ring map and module on any compatible pair of affine opens have the finite type
-hypotheses needed by affine generic flatness. -/
-private theorem affineFiniteData
-    {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    (F : X.Modules) [F.IsFiniteType] [F.IsQuasicoherent]
-    (V : S.affineOpens) (U : X.affineOpens) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    (f.appLE V.1 U.1 hUV).hom.FiniteType ∧
-      Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-  ⟨f.finiteType_appLE V.2 U.2 hUV, moduleFinite_sections_on_affine F U⟩
 
-/-- The inverse image of an affine open under a quasi-compact morphism is covered by finitely
-many affine opens of the source. -/
+/-- The preimage of an affine open under a quasi-compact morphism is a finite union of affine opens.
+-/
 private theorem exists_finite_affine_cover_preimage
     {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] (V : S.affineOpens) :
     ∃ s : Set X.affineOpens, s.Finite ∧
@@ -597,7 +472,9 @@ private theorem exists_finite_affine_cover_preimage
   apply SetLike.coe_injective
   simpa only [Scheme.Hom.coe_preimage, Opens.coe_iSup] using hcover
 
-/-- The finite affine cover over a base chart together with its common dense good locus. -/
+/-- Finitely many affine opens that cover the preimage of an affine open `V` of the base, with a
+dense open of the spectrum of `Γ(S, V)` on which their rings, the sections of `F` and the quotients
+that define their pairwise intersections are locally of finite presentation and free. -/
 private structure AffineCommonGoodData
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -627,130 +504,43 @@ private structure AffineCommonGoodData
       Algebra.IsFinitePresentationFreeAway Γ(S, V.1)
         Γ(X, U.1) (Γ(X, U.1) ⧸ affineOverlapIdeal U U') a)
 
-/-- On an affine part of the base, the finitely many affine charts in a quasi-compact
-preimage have a common dense open where their coordinate algebras, section modules, and pairwise
-overlap quotients satisfy the affine generic-flatness conclusion. -/
+/-- For every affine open `V` of the base there are affine opens and a dense open as in
+`AffineCommonGoodData`. -/
 private theorem exists_dense_open_affine_common_good
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     (V : S.affineOpens) :
     Nonempty (AffineCommonGoodData f F V) := by
-  classical
   obtain ⟨s, hs, hcover⟩ := exists_finite_affine_cover_preimage f V
-  let ι := {U : X.affineOpens // U ∈ s}
-  let : Fintype ι := hs.fintype
-  let R := Γ(S, V.1)
-  let B (i : ι) : Type u := Γ(X, i.1.1)
-  let M (i : ι) : Type u := Γ(F, i.1.1)
-  have hUV (i : ι) : i.1.1 ≤ f ⁻¹ᵁ V.1 := by
+  have : Finite s := hs
+  have hUV (i : s) : i.1.1 ≤ f ⁻¹ᵁ V.1 := by
     rw [hcover]
     exact le_iSup_of_le i.1 (le_iSup_of_le i.2 le_rfl)
-  let hAlg : ∀ i, Algebra R (B i) := fun i =>
-    (f.appLE V.1 i.1.1 (hUV i)).hom.toAlgebra
-  have hdata (i : ι) :
-      (f.appLE V.1 i.1.1 (hUV i)).hom.FiniteType ∧
-        Module.Finite Γ(X, i.1.1) Γ(F, i.1.1) :=
-    affineFiniteData f F V i.1 (hUV i)
-  have : ∀ i, Algebra.FiniteType R (B i) := fun i =>
-      (RingHom.finiteType_algebraMap (A := R) (B := B i)).mp (by
-      have hmap : algebraMap R (B i) = (f.appLE V.1 i.1.1 (hUV i)).hom := by
-        simpa [hAlg, R, B, hUV] using
-          (RingHom.algebraMap_toAlgebra (f.appLE V.1 i.1.1 (hUV i)).hom)
-      rw [hmap]
-      exact (hdata i).1)
-  have : ∀ i, Module.Finite (B i) (M i) := fun i => hdata i |>.2
-  let ι' := ι ⊕ (ι × ι)
-  let B' (j : ι') : Type u := match j with
-    | Sum.inl i => B i
-    | Sum.inr ij => B ij.1
-  let M' (j : ι') : Type u := match j with
-    | Sum.inl i => M i
-    | Sum.inr ij => B ij.1 ⧸ affineOverlapIdeal ij.1.1 ij.2.1
-  let : ∀ j, CommRing (B' j) := fun j => by
-    cases j with
-    | inl i => exact inferInstance
-    | inr ij => exact inferInstance
-  let : ∀ j, Algebra R (B' j) := fun j => by
-    cases j with
-    | inl i => exact hAlg i
-    | inr ij => exact hAlg ij.1
-  let : ∀ j, AddCommGroup (M' j) := fun j => by
-    cases j with
-    | inl i => exact inferInstance
-    | inr ij => exact inferInstance
-  let : ∀ j, Module (B' j) (M' j) := fun j => by
-    cases j with
-    | inl i => exact inferInstance
-    | inr ij => exact inferInstance
-  have : ∀ j, Algebra.FiniteType R (B' j) := fun j => by
-    cases j with
-    | inl i => exact inferInstance
-    | inr ij => exact inferInstance
-  have : ∀ j, Module.Finite (B' j) (M' j) := fun j => by
-    cases j with
-    | inl i => exact hdata i |>.2
-    | inr ij =>
-      exact Module.Finite.of_surjective
-        (Algebra.linearMap (B ij.1) (B ij.1 ⧸ affineOverlapIdeal ij.1.1 ij.2.1))
-        (by
-          intro x
-          obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective x
-          exact ⟨b, rfl⟩)
-  obtain ⟨W, hWopen, hWdense, hgood⟩ :=
-    exists_dense_open_common_good (R := R) (ι := ι') (B := B') (M := M')
-  let GoodElement := {a : R // ∀ k : ι',
-    Algebra.IsFinitePresentationFreeAway R (B' k) (M' k) a}
-  let goodLocus : Set (PrimeSpectrum R) :=
-    ⋃ a : GoodElement, (basicOpen a.1 : Set (PrimeSpectrum R))
-  have hgoodOpen : IsOpen goodLocus := isOpen_iUnion fun a => PrimeSpectrum.isOpen_basicOpen
-  have hWgood : W ⊆ goodLocus := by
-    intro x hx
-    have hpoint : ∀ k : ι', ∃ a : R, x ∈ basicOpen a ∧
-        Algebra.IsFinitePresentationFreeAway R (B' k) (M' k) a :=
-      fun k => hgood k x hx
-    obtain ⟨a, hxa, hall⟩ := exists_common_basicOpen_good B' M' hpoint
-    exact Set.mem_iUnion.mpr ⟨⟨a, hall⟩, hxa⟩
-  have hgoodDense : Dense goodLocus := hWdense.mono hWgood
+  let (i : s) : Algebra Γ(S, V.1) Γ(X, i.1.1) := (f.appLE V.1 i.1.1 (hUV i)).hom.toAlgebra
+  have (i : s) : Algebra.FiniteType Γ(S, V.1) Γ(X, i.1.1) :=
+    f.finiteType_appLE V.2 i.1.2 (hUV i)
+  have (i : s) : Module.Finite Γ(X, i.1.1) Γ(F, i.1.1) := moduleFinite_sections_on_affine F i.1
+  obtain ⟨W₁, ho₁, hd₁, h₁⟩ := exists_dense_open_common_good (R := Γ(S, V.1))
+    (fun i : s => Γ(X, i.1.1)) (fun i => Γ(F, i.1.1))
+  obtain ⟨W₂, ho₂, hd₂, h₂⟩ := exists_dense_open_common_good (R := Γ(S, V.1))
+    (fun i : s × s => Γ(X, i.1.1.1)) (fun i => Γ(X, i.1.1.1) ⧸ affineOverlapIdeal i.1.1 i.2.1)
   refine ⟨{
     charts := s
     charts_finite := hs
     charts_cover := hcover
-    goodLocus := goodLocus
-    goodLocus_open := hgoodOpen
-    goodLocus_dense := hgoodDense
-    goodAt := ?_ }⟩
-  intro x hx
-  rcases Set.mem_iUnion.mp hx with ⟨⟨a, hall⟩, hxa⟩
-  refine ⟨a, hxa, ?_, ?_, ?_⟩
-  · intro z hz
-    exact Set.mem_iUnion.mpr ⟨⟨a, hall⟩, hz⟩
-  · intro U hU
-    let i : ι := ⟨U, hU⟩
-    let : Algebra Γ(S, V.1) Γ(X, U.1) :=
-      (f.appLE V.1 U.1 (by
-        rw [hcover]
-        exact le_iSup_of_le U (le_iSup_of_le hU le_rfl))).hom.toAlgebra
-    let : Module Γ(X, U.1) Γ(F, U.1) := inferInstance
-    have hAlgEq : hAlg i = (f.appLE V.1 U.1
-        (by
-          rw [hcover]
-          exact le_iSup_of_le U (le_iSup_of_le hU le_rfl))).hom.toAlgebra := rfl
-    simpa [i, B, M, R, hUV, hAlgEq] using hall (Sum.inl i)
-  · intro U U' hU hU'
-    let i : ι := ⟨U, hU⟩
-    let j : ι := ⟨U', hU'⟩
-    let : Algebra Γ(S, V.1) Γ(X, U.1) :=
-      (f.appLE V.1 U.1 (by
-        rw [hcover]
-        exact le_iSup_of_le U (le_iSup_of_le hU le_rfl))).hom.toAlgebra
-    have hAlgEq : hAlg i = (f.appLE V.1 U.1
-        (by
-          rw [hcover]
-          exact le_iSup_of_le U (le_iSup_of_le hU le_rfl))).hom.toAlgebra := rfl
-    simpa [i, j, B', M', B, M, R, hUV, hAlgEq] using hall (Sum.inr (i, j))
+    goodLocus := W₁ ∩ W₂
+    goodLocus_open := ho₁.inter ho₂
+    goodLocus_dense := hd₁.inter_of_isOpen_left hd₂ ho₁
+    goodAt := fun x hx => ?_ }⟩
+  obtain ⟨a, hxa, haW, ha⟩ := h₁ x hx.1
+  obtain ⟨b, hxb, hbW, hb⟩ := h₂ x hx.2
+  refine ⟨a * b, x.asIdeal.primeCompl.mul_mem hxa hxb, fun y hy => ?_,
+    fun U hU => (ha ⟨U, hU⟩).of_dvd (dvd_mul_right a b),
+    fun U U' hU hU' => (hb ⟨⟨U, hU⟩, ⟨U', hU'⟩⟩).of_dvd (dvd_mul_left b a)⟩
+  exact ⟨haW fun h => hy (Ideal.mul_mem_right b _ h), hbW fun h => hy (Ideal.mul_mem_left _ a h)⟩
 
-/-- A choice of common good data over an affine open of the base. -/
+/-- A choice of `AffineCommonGoodData` for an affine open of the base. -/
 private noncomputable def affineCommonGoodDataChoice
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -758,8 +548,7 @@ private noncomputable def affineCommonGoodDataChoice
     AffineCommonGoodData f F V :=
   Classical.choice (exists_dense_open_affine_common_good f F V)
 
-/-- The open subset of an affine open of the base over which the chosen common good data holds,
-viewed as an open of the base. -/
+/-- The dense open chosen for an affine open of the base, as an open of the base. -/
 private noncomputable def affineCommonGoodChartOpen
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -769,15 +558,14 @@ private noncomputable def affineCommonGoodChartOpen
     ⟨(affineCommonGoodDataChoice f F V).goodLocus,
       (affineCommonGoodDataChoice f F V).goodLocus_open⟩
 
-/-- The common good loci on all affine base charts assemble to a dense open of the base. -/
+/-- The union of the opens chosen for the affine opens of the base. -/
 private noncomputable def affineCommonGoodOpen
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
     (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] : S.Opens :=
   ⨆ V : S.affineOpens, affineCommonGoodChartOpen f F V
 
-/-- The open subset of the base over which all affine generic-flatness conclusions hold is
-dense. -/
+/-- The open `affineCommonGoodOpen f F` is dense. -/
 private theorem affineCommonGoodOpen_dense
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -809,7 +597,8 @@ private theorem affineCommonGoodOpen_dense
       exact ⟨q, hq.2, rfl⟩⟩
   exact ⟨hVaff'.fromSpec q, ⟨hqO, hqGoodOpen⟩⟩
 
-/-- A point in the assembled good open belongs to one of the affine good loci. -/
+/-- A point lies in `affineCommonGoodOpen f F` if and only if it lies in the open chosen for some
+affine open. -/
 private theorem mem_affineCommonGoodOpen_iff
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -825,8 +614,8 @@ private theorem mem_affineCommonGoodOpen_iff
   · rintro ⟨V, p, rfl, hp⟩
     exact ⟨V, p, hp, rfl⟩
 
-/-- Every point of the good open subset of the base lies in a basic open set of some affine open
-on which the chosen common good data holds. -/
+/-- Every point of `affineCommonGoodOpen f F` has a basic open neighbourhood on which the rings and
+modules of the choice are of finite presentation and free. -/
 private theorem exists_affine_common_good_at_mem
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -871,17 +660,13 @@ private theorem isQuasiSeparated_preimage_of_isOpenEmbedding
     (hVc.image hj.continuous) (Set.image_subset_iff.mpr hWT)
     (hj.isOpenMap _ hWo) (hWc.image hj.continuous)
 
-/-- Quasi-separatedness of morphisms is Zariski-local at the target.  Mathlib derives this from
-its affine characterisation; the affine target property is named here rather than being left
-to instance search. -/
-@[sga "4 IV 8.5.5" "Zariski target coverings"]
+/-- Being quasi-separated is Zariski local on the target. -/
 private theorem isZariskiLocalAtTarget_quasiSeparated :
     IsZariskiLocalAtTarget @QuasiSeparated :=
   @HasAffineProperty.instIsZariskiLocalAtTarget _ _
     instHasAffinePropertyQuasiSeparatedQuasiSeparatedSpaceCarrierCarrierCommRingCat
 
-/-- The dense open of the base produced for generic flatness has quasi-separated restricted
-morphism. -/
+/-- The restriction of `f` over `affineCommonGoodOpen f F` is quasi-separated. -/
 private theorem affineCommonGoodOpen_quasiSeparated
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -918,8 +703,8 @@ private theorem affineCommonGoodOpen_quasiSeparated
 
 end
 
-/-- A quasi-coherent module on an affine scheme is flat over an affine base as soon as its module
-of global sections is flat over the ring of the base. -/
+/-- For a ring map `A → B`, a quasi-coherent module on `Spec B` with global sections flat over `A`
+is flat over `Spec A`. -/
 private theorem flatOver_spec_of_flat_sections
     {A B : CommRingCat.{u}} (φ : A ⟶ B)
     (G : (Spec B).Modules) [G.IsQuasicoherent]
@@ -938,30 +723,24 @@ private theorem flatOver_spec_of_flat_sections
   have : Module.Flat A N := h
   have : Module.Flat R N := Module.Flat.trans R A N
   apply ((AlgebraicGeometry.isFlatOver_tfae g G).out 4 1).mp
-  refine ⟨PUnit.{u+1}, fun _ => ⊤, ?_, fun _ => isAffineOpen_top _, fun _ =>
-    ⟨PUnit.{u+1}, fun _ => ⊤, ?_, fun _ => isAffineOpen_top _, fun _ => ?_⟩⟩
-  · simp [IsOpenCover]
-  · simp
-  · let : Module R Γ(G, ⊤) := Module.compHom _ (g.appLE ⊤ ⊤ (by simp)).hom
-    let e : N ≃ₗ[R] Γ(G, ⊤) :=
-      { AddEquiv.refl _ with
-        map_smul' := by
-          intro r m
-          change (φ.hom ((Scheme.ΓSpecIso A).hom r)) • m =
-            @SMul.smul Γ(Spec B, ⊤) Γ(G, ⊤) inferInstance
-              ((g.appLE ⊤ ⊤ (by simp)).hom r) m
-          have heq : (Scheme.ΓSpecIso B).inv (φ.hom ((Scheme.ΓSpecIso A).hom r)) =
-              g.appTop r := by
-            change (((Scheme.ΓSpecIso A).hom ≫ φ ≫ (Scheme.ΓSpecIso B).inv) r) = _
-            rw [Scheme.ΓSpecIso_inv_naturality φ, Iso.hom_inv_id_assoc]
-          change @SMul.smul Γ(Spec B, ⊤) Γ(G, ⊤) inferInstance
-            ((Scheme.ΓSpecIso B).inv (φ.hom ((Scheme.ΓSpecIso A).hom r))) m = _
-          rw [heq]
-          rfl }
-    exact (Module.Flat.equiv_iff e).mp inferInstance
+  refine ⟨PUnit.{u+1}, fun _ => ⊤, by simp [IsOpenCover], fun _ => isAffineOpen_top _, fun _ =>
+    ⟨PUnit.{u+1}, fun _ => ⊤, by simp, fun _ => isAffineOpen_top _, fun _ => ?_⟩⟩
+  let : Module R Γ(G, ⊤) := Module.compHom _ (g.appLE ⊤ ⊤ (by simp)).hom
+  let e : N ≃ₗ[R] Γ(G, ⊤) :=
+    { AddEquiv.refl _ with
+      map_smul' := by
+        intro r m
+        have heq : (Scheme.ΓSpecIso B).inv (φ.hom ((Scheme.ΓSpecIso A).hom r)) = g.appTop r := by
+          change (((Scheme.ΓSpecIso A).hom ≫ φ ≫ (Scheme.ΓSpecIso B).inv) r) = _
+          rw [Scheme.ΓSpecIso_inv_naturality φ, Iso.hom_inv_id_assoc]
+        change @SMul.smul Γ(Spec B, ⊤) Γ(G, ⊤) inferInstance
+          ((Scheme.ΓSpecIso B).inv (φ.hom ((Scheme.ΓSpecIso A).hom r))) m = _
+        rw [heq]
+        rfl }
+  exact (Module.Flat.equiv_iff e).mp inferInstance
 
-/-- Over a basic affine chart where the good-away condition holds, the pullback of the module to
-the localized chart is flat over the localized base. -/
+/-- If a `B`-module is of finite presentation and free after inverting `a ∈ R`, the pullback of its
+quasi-coherent module to the localization is flat over the localization of `R` at `a`. -/
 private theorem affineGood_pullback_flat
     {R B M : Type u} [CommRing R] [CommRing B] [Algebra R B]
     [AddCommGroup M] [Module B M] (a : R)
@@ -983,23 +762,13 @@ private theorem affineGood_pullback_flat
   have : H.IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent (Spec (CommRingCat.of C)).ringCatSheaf).prop_of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback (Spec.map φ)).app G) inferInstance
-  let e : H ≅ tilde N' :=
-    ((Scheme.Modules.pullback (Spec.map φ)).mapIso (asIso G.fromTildeΓ)).symm ≪≫
-      (AlgebraicGeometry.pullbackTildeIso
-        (CommRingCat.of B) (CommRingCat.of C) φ).app N
-  let eΓ : (moduleSpecΓFunctor (R := CommRingCat.of C)).obj H ≅
-      (moduleSpecΓFunctor (R := CommRingCat.of C)).obj (tilde N') :=
-    (moduleSpecΓFunctor (R := CommRingCat.of C)).mapIso e
-  let eT : (moduleSpecΓFunctor (R := CommRingCat.of C)).obj (tilde N') ≅ N' :=
-    ((tilde.toTildeΓNatIso (R := CommRingCat.of C)).app N').symm
   let e' : ((moduleSpecΓFunctor (R := CommRingCat.of C)).obj H : Type u) ≃ₗ[C] N' :=
-    (eΓ ≪≫ eT).toLinearEquiv
+    (moduleSpecΓFunctor.mapIso (pullbackIsoTildeExtendScalars φ G) ≪≫
+      ((tilde.toTildeΓNatIso (R := CommRingCat.of C)).app N').symm).toLinearEquiv
   let e'' : N' ≃ₗ[C] C ⊗[B] M := (moduleExtendScalarsTensorEquiv N).trans
     (TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl C C) eN)
-  let : Module A N' := Module.compHom _ ψ.hom
   let : Module A (moduleSpecΓFunctor.obj H) := Module.compHom _ ψ.hom
   let : Module A (C ⊗[B] M) := Module.compHom _ ψ.hom
-  have : IsScalarTower A C N' := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A C (moduleSpecΓFunctor.obj H) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A C (C ⊗[B] M) := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
@@ -1007,12 +776,11 @@ private theorem affineGood_pullback_flat
   let eA : ((moduleSpecΓFunctor.obj H : Type u)) ≃ₗ[A] (C ⊗[B] M) :=
     { (e'.trans e'').toAddEquiv with
       map_smul' := fun r x => (e'.trans e'').map_smul (ψ.hom r) x }
-  have hf : Module.Flat A (moduleSpecΓFunctor.obj H) :=
-    (Module.Flat.equiv_iff eA).mpr inferInstance
-  exact flatOver_spec_of_flat_sections ψ H hf
+  exact flatOver_spec_of_flat_sections ψ H ((Module.Flat.equiv_iff eA).mpr inferInstance)
 
-/-- Every point over the good open subset of the base has a compatible pair of affine charts and
-a section of the base on whose basic open set the good-away condition holds. -/
+/-- Every point over `affineCommonGoodOpen f F` has an affine open neighbourhood `W` over an affine
+open `V` such that the ring of `W` and the sections of `F` are of finite presentation and free after
+inverting some `a ∈ Γ(S, V)`. -/
 private theorem exists_affine_good_neighborhood
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -1046,8 +814,64 @@ private theorem exists_affine_good_neighborhood
     rw [Scheme.basicOpen_res, ← Scheme.preimage_basicOpen]
     exact ⟨hxW, hybasic⟩
 
-/-- Every point over the good open subset of the base lies in the range of an open immersion
-along which the module becomes flat and finitely presented over the base. -/
+/-- Let `W ⊆ X` and `V ⊆ S` be affine opens with `f(W) ⊆ V`. On the spectra of the localizations of
+`Γ(X, W)` and `Γ(S, V)` at `a ∈ Γ(S, V)` the morphism `f` is given by the ring map between them. -/
+private lemma spec_localization_comp_eq
+    {X S : Scheme.{u}} (f : X ⟶ S) (V : S.affineOpens) (W : X.affineOpens)
+    (hWV : W.1 ≤ f ⁻¹ᵁ V.1) (a : Γ(S, V.1)) :
+    letI : Algebra Γ(S, V.1) Γ(X, W.1) := (f.appLE V.1 W.1 hWV).hom.toAlgebra
+    letI C := Localization (Algebra.algebraMapSubmonoid Γ(X, W.1) (Submonoid.powers a))
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, W.1) C)) ≫ W.2.fromSpec) ≫ f =
+      Spec.map (CommRingCat.ofHom (algebraMap (Localization.Away a) C)) ≫
+        Spec.map (CommRingCat.ofHom (algebraMap Γ(S, V.1) (Localization.Away a))) ≫
+          V.2.fromSpec := by
+  let : Algebra Γ(S, V.1) Γ(X, W.1) := (f.appLE V.1 W.1 hWV).hom.toAlgebra
+  let C := Localization (Algebra.algebraMapSubmonoid Γ(X, W.1) (Submonoid.powers a))
+  have h : f.appLE V.1 W.1 hWV ≫ CommRingCat.ofHom (algebraMap Γ(X, W.1) C) =
+      CommRingCat.ofHom (algebraMap Γ(S, V.1) (Localization.Away a)) ≫
+        CommRingCat.ofHom (algebraMap (Localization.Away a) C) := by
+    ext r
+    change algebraMap Γ(X, W.1) C (algebraMap Γ(S, V.1) Γ(X, W.1) r) =
+      algebraMap (Localization.Away a) C (algebraMap Γ(S, V.1) (Localization.Away a) r)
+    simp only [← IsScalarTower.algebraMap_apply]
+  rw [Category.assoc, ← IsAffineOpen.SpecMap_appLE_fromSpec f V.2 W.2 hWV, ← Spec.map_comp_assoc, h,
+    Spec.map_comp_assoc]
+
+/-- Let `j₀` and `i₀` be open immersions with `j₀ ≫ f = q ≫ i₀`, the image of `i₀` in the open `U`
+of the target of `f`. They factor through the preimage of `U` and `U`, compatibly with the
+restriction of `f`. -/
+private lemma exists_lift_preimage
+    {X S Y T : Scheme.{u}} (f : X ⟶ S) (U : S.Opens) (j₀ : Y ⟶ X) (i₀ : T ⟶ S) (q : Y ⟶ T)
+    [IsOpenImmersion j₀] [IsOpenImmersion i₀] (hcomm : j₀ ≫ f = q ≫ i₀)
+    (hU : Set.range i₀ ⊆ (U : Set S)) :
+    ∃ (j : Y ⟶ (f ⁻¹ᵁ U).toScheme) (i : T ⟶ U.toScheme), IsOpenImmersion j ∧ IsOpenImmersion i ∧
+      j ≫ (f ⁻¹ᵁ U).ι = j₀ ∧ j ≫ f.resLE U (f ⁻¹ᵁ U) le_rfl = q ≫ i := by
+  have hjU : Set.range j₀ ⊆ Set.range (f ⁻¹ᵁ U).ι := by
+    rw [Scheme.Opens.range_ι]
+    rintro _ ⟨z, rfl⟩
+    change (j₀ ≫ f) z ∈ U
+    rw [hcomm]
+    exact hU ⟨q z, rfl⟩
+  have hiU : Set.range i₀ ⊆ Set.range U.ι := by rwa [Scheme.Opens.range_ι]
+  refine ⟨IsOpenImmersion.lift _ j₀ hjU, IsOpenImmersion.lift _ i₀ hiU, inferInstance,
+    inferInstance, IsOpenImmersion.lift_fac _ _ _, (cancel_mono U.ι).mp ?_⟩
+  rw [Category.assoc, Scheme.Hom.resLE_comp_ι, IsOpenImmersion.lift_fac_assoc, hcomm,
+    Category.assoc, IsOpenImmersion.lift_fac]
+
+/-- For a commutative square `j ≫ i = p ≫ q` with open immersions `i` and `q`, the pullback along
+`j` of the restriction of `F` along `i` is the pullback along `p` of its restriction along `q`. -/
+private noncomputable def pullbackRestrictIso
+    {X Y T Z : Scheme.{u}} (i : T ⟶ X) (q : Z ⟶ X) [IsOpenImmersion i] [IsOpenImmersion q]
+    (j : Y ⟶ T) (p : Y ⟶ Z) (h : j ≫ i = p ≫ q) (F : X.Modules) :
+    (Scheme.Modules.pullback j).obj (F.restrict i) ≅
+      (Scheme.Modules.pullback p).obj (F.restrict q) :=
+  (Scheme.Modules.pullback j).mapIso ((Scheme.Modules.restrictFunctorIsoPullback i).app F) ≪≫
+    (Scheme.Modules.pullbackComp j i).app F ≪≫ (Scheme.Modules.pullbackCongr h).app F ≪≫
+    ((Scheme.Modules.pullbackComp p q).app F).symm ≪≫
+    (Scheme.Modules.pullback p).mapIso ((Scheme.Modules.restrictFunctorIsoPullback q).app F).symm
+
+/-- Every point over `affineCommonGoodOpen f F` has an open neighbourhood on which `F` is of finite
+presentation and flat over the base. -/
 private theorem exists_openImmersion_sheaf_good
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -1062,102 +886,37 @@ private theorem exists_openImmersion_sheaf_good
       ((Scheme.Modules.pullback j).obj
         (F.restrict (f ⁻¹ᵁ affineCommonGoodOpen f F).ι)).IsFinitePresentation := by
   let U := affineCommonGoodOpen f F
-  let g := f.resLE U (f ⁻¹ᵁ U) le_rfl
-  let F' := F.restrict (f ⁻¹ᵁ U).ι
   obtain ⟨V, W, hWV, a, haU, hx, hgood⟩ := exists_affine_good_neighborhood f F x
-  let R := Γ(S, V.1)
-  let B := Γ(X, W.1)
-  let k : R ⟶ B := f.appLE V.1 W.1 hWV
-  let : Algebra R B := k.hom.toAlgebra
-  let A := Localization.Away a
-  let C := Localization (Algebra.algebraMapSubmonoid B (Submonoid.powers a))
-  let φ : B ⟶ CommRingCat.of C := CommRingCat.ofHom (algebraMap B C)
-  let ρ : R ⟶ CommRingCat.of A := CommRingCat.ofHom (algebraMap R A)
-  let ψ : CommRingCat.of A ⟶ CommRingCat.of C := CommRingCat.ofHom (algebraMap A C)
-  have : IsLocalization.Away (k.hom a) C := isLocalization_away_algebraMapSubmonoid B a
-  have : IsOpenImmersion (Spec.map φ) := isOpenImmersion_spec_map_localization B a
+  let : Algebra Γ(S, V.1) Γ(X, W.1) := (f.appLE V.1 W.1 hWV).hom.toAlgebra
+  let C := Localization (Algebra.algebraMapSubmonoid Γ(X, W.1) (Submonoid.powers a))
+  let φ : Γ(X, W.1) ⟶ CommRingCat.of C := CommRingCat.ofHom (algebraMap Γ(X, W.1) C)
+  let q := Spec.map (CommRingCat.ofHom (algebraMap (Localization.Away a) C))
+  have : IsLocalization.Away ((f.appLE V.1 W.1 hWV).hom a) C :=
+    isLocalization_away_algebraMapSubmonoid _ a
+  have : IsOpenImmersion (Spec.map φ) := isOpenImmersion_spec_map_localization _ a
   have : IsOpenImmersion W.2.fromSpec := W.2.isOpenImmersion_fromSpec
   have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
-  let j₀ := Spec.map φ ≫ W.2.fromSpec
-  let i₀ := Spec.map ρ ≫ V.2.fromSpec
-  let q := Spec.map ψ
-  have hjrange : Set.range j₀ = (X.basicOpen (k.hom a) : Set X) :=
-    range_localized_affineChart W (k.hom a) C
-  have hirange : Set.range i₀ = (S.basicOpen a : Set S) :=
-    range_localized_affineChart V a A
-  have hcomm : j₀ ≫ f = q ≫ i₀ := by
-    calc
-      j₀ ≫ f = Spec.map φ ≫ (Spec.map k ≫ V.2.fromSpec) := by
-        dsimp [j₀, k]
-        rw [Category.assoc]
-        exact congrArg (fun z : Spec B ⟶ S => Spec.map φ ≫ z)
-          (IsAffineOpen.SpecMap_appLE_fromSpec f V.2 W.2 hWV).symm
-      _ = Spec.map (k ≫ φ) ≫ V.2.fromSpec := by rw [Spec.map_comp, Category.assoc]
-      _ = Spec.map (ρ ≫ ψ) ≫ V.2.fromSpec := by
-        congr 2
-        ext r
-        change algebraMap B C (algebraMap R B r) = algebraMap A C (algebraMap R A r)
-        simp only [← IsScalarTower.algebraMap_apply]
-      _ = q ≫ i₀ := by simp [q, i₀, Spec.map_comp, Category.assoc]
-  have hiU : Set.range i₀ ⊆ Set.range U.ι := by
-    rw [hirange, Scheme.Opens.range_ι]
-    exact haU
-  have hjU : Set.range j₀ ⊆ Set.range (f ⁻¹ᵁ U).ι := by
-    rw [Scheme.Opens.range_ι]
-    rintro _ ⟨z, rfl⟩
-    have heq := congrArg (fun t : Spec (CommRingCat.of C) ⟶ S => t z) hcomm
-    change f (j₀ z) = i₀ (q z) at heq
-    change f (j₀ z) ∈ U
-    rw [heq]
-    apply haU
-    change i₀ (q z) ∈ (S.basicOpen a : Set S)
-    exact hirange ▸ Set.mem_range_self (q z)
-  let j := IsOpenImmersion.lift (f ⁻¹ᵁ U).ι j₀ hjU
-  let i := IsOpenImmersion.lift U.ι i₀ hiU
-  have : IsOpenImmersion j := inferInstance
-  have : IsOpenImmersion i := inferInstance
-  have hj : j ≫ (f ⁻¹ᵁ U).ι = j₀ := IsOpenImmersion.lift_fac _ _ _
-  have hi : i ≫ U.ι = i₀ := IsOpenImmersion.lift_fac _ _ _
-  have heq : j ≫ g = q ≫ i := by
-    apply (cancel_mono U.ι).mp
-    calc
-      (j ≫ g) ≫ U.ι = j ≫ (g ≫ U.ι) := Category.assoc _ _ _
-      _ = j ≫ ((f ⁻¹ᵁ U).ι ≫ f) := by rw [Scheme.Hom.resLE_comp_ι]
-      _ = (j ≫ (f ⁻¹ᵁ U).ι) ≫ f := (Category.assoc _ _ _).symm
-      _ = j₀ ≫ f := by rw [hj]
-      _ = q ≫ i₀ := hcomm
-      _ = (q ≫ i) ≫ U.ι := by rw [Category.assoc, hi]
+  obtain ⟨j, i, _, _, hj, heq⟩ := exists_lift_preimage f U (Spec.map φ ≫ W.2.fromSpec) _ q
+    (spec_localization_comp_eq f V W hWV a)
+    ((range_localized_affineChart V a (Localization.Away a)).trans_subset haU)
   let G := F.restrict W.2.fromSpec
   let H := (Scheme.Modules.pullback (Spec.map φ)).obj G
-  let e₁ : (Scheme.Modules.pullback j).obj F' ≅
-      (Scheme.Modules.pullback j₀).obj F :=
-    (Scheme.Modules.pullback j).mapIso
-        ((Scheme.Modules.restrictFunctorIsoPullback (f ⁻¹ᵁ U).ι).app F) ≪≫
-      (Scheme.Modules.pullbackComp j (f ⁻¹ᵁ U).ι).app F ≪≫
-      (Scheme.Modules.pullbackCongr hj).app F
-  let e₂ : H ≅ (Scheme.Modules.pullback j₀).obj F :=
-    (Scheme.Modules.pullback (Spec.map φ)).mapIso
-        ((Scheme.Modules.restrictFunctorIsoPullback W.2.fromSpec).app F) ≪≫
-      (Scheme.Modules.pullbackComp (Spec.map φ) W.2.fromSpec).app F
-  let e := e₁ ≪≫ e₂.symm
-  have hflat : AlgebraicGeometry.IsFlatOver q.toLRSHom.toShHom H :=
-    affineGood_pullback_flat a hgood G (affineSectionsLinearEquiv F W.2)
-  have hfp : H.IsFinitePresentation :=
-    affineGood_pullback_finitePresentation a hgood G (affineSectionsLinearEquiv F W.2)
-  refine ⟨Spec (CommRingCat.of C), j, inferInstance, ?_, ?_, ?_⟩
-  · have hx' : x.1 ∈ (X.basicOpen (k.hom a) : Set X) := hx
-    rw [← hjrange] at hx'
-    obtain ⟨z, hz⟩ := hx'
+  let e := pullbackRestrictIso (f ⁻¹ᵁ U).ι W.2.fromSpec j (Spec.map φ) hj F
+  refine ⟨Spec (CommRingCat.of C), j, inferInstance, ?_, fun z => ?_, ?_⟩
+  · obtain ⟨z, hz⟩ := (range_localized_affineChart W _ C).ge hx
     exact ⟨z, (f ⁻¹ᵁ U).ι.isOpenEmbedding.injective
       ((congrArg (fun t : Spec (CommRingCat.of C) ⟶ X => t z) hj).trans hz)⟩
-  · have hc := (AlgebraicGeometry.isFlatOver_comp_iff_of_etale q i H).mpr hflat
+  · have hflat : AlgebraicGeometry.IsFlatOver q.toLRSHom.toShHom H :=
+      affineGood_pullback_flat a hgood G (affineSectionsLinearEquiv F W.2)
+    have hc := (AlgebraicGeometry.isFlatOver_comp_iff_of_etale q i H).mpr hflat
     rw [← heq] at hc
-    intro z
-    exact (isFlatOverAt_iff_of_moduleIso (j ≫ g).toLRSHom.toShHom e z).mpr (hc z)
+    exact (isFlatOverAt_iff_of_moduleIso (j ≫ _).toLRSHom.toShHom e z).mpr (hc z)
   · exact (SheafOfModules.isFinitePresentation
-      (Spec (CommRingCat.of C)).ringCatSheaf).prop_of_iso e.symm hfp
+      (Spec (CommRingCat.of C)).ringCatSheaf).prop_of_iso e.symm
+        (affineGood_pullback_finitePresentation a hgood G (affineSectionsLinearEquiv F W.2))
 
-/-- Over the good open subset of the base the module is flat and finitely presented. -/
+/-- Over `affineCommonGoodOpen f F` the module `F` is of finite presentation and flat over the base.
+-/
 private theorem affineCommonGoodOpen_sheaf_properties
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]
     [LocallyOfFiniteType f] [QuasiCompact f]
@@ -1191,9 +950,10 @@ private theorem affineCommonGoodOpen_sheaf_properties
         mem₀ := Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ 𝒰.mem₀ }
     exact AlgebraicGeometry.isFinitePresentation_of_pullback_fpqcCover G 𝒱 (fun x => (hs x).2.2.2)
 
-/-- A ring-map property stable under composition with localizations away from an element, and
-preserved by such localizations, transfers from one compatible pair of affine charts to a pair
-of affine charts of the restricted morphism around a given point. -/
+/-- Let `Q` be a property of ring maps preserved by localization at one element and by composition
+with such localizations of the target. If `Q` holds for the ring map of `f` on affine open
+neighbourhoods of `x` and its image, it holds for the restriction of `f` over an open `U` on some
+affine open neighbourhoods. -/
 private theorem exists_resLE_appLE_of_appLE
     {X S : Scheme.{u}} {Q : ∀ {R T : Type u} [CommRing R] [CommRing T],
       (R →+* T) → Prop}
@@ -1236,8 +996,9 @@ private theorem exists_resLE_appLE_of_appLE
   rw [Scheme.Hom.resLE_appLE]
   exact (f.appLE_congr e himageA.symm himageB.symm (fun k => Q k.hom)).mp hAB
 
-/-- A ring-map property satisfied by the localized charts around a good neighborhood of a point
-is satisfied by a pair of affine charts of the restricted morphism around that point. -/
+/-- Let `Q` be a property of ring maps as in `exists_resLE_appLE_of_appLE` that follows from
+flatness and finite presentation. Then `Q` holds for the restriction of `f` over
+`affineCommonGoodOpen f F` on some affine open neighbourhoods of every point. -/
 private theorem exists_resLE_appLE_of_good_neighborhood
     {X S : Scheme.{u}} {Q : ∀ {R T : Type u} [CommRing R] [CommRing T],
       (R →+* T) → Prop}
@@ -1266,9 +1027,9 @@ private theorem exists_resLE_appLE_of_good_neighborhood
     (hQ V W hWV a (affineGood_basicOpen_ringHom_properties f V W hWV a
       (isFinitePresentationFreeAway_self hgood)))
 
-/-- **Stacks Project, Tag 052B.** A finite type morphism and a finite type
-quasi-coherent module become flat and finitely presented over a common dense
-open of a reduced base. -/
+/-- **Stacks 052B.** Let `f : X ⟶ S` be a morphism of finite type with `S` reduced and `F` a
+quasi-coherent module of finite type on `X`. There is a dense open of `S` over which `f` is flat and
+of finite presentation and `F` is flat over the base and of finite presentation. -/
 @[stacks 052B, ega "IV 8.9.4" "more general"]
 public theorem exists_dense_open_flat_finitePresentation
     {X S : Scheme.{u}} (f : X ⟶ S) [IsReduced S]

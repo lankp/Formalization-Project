@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/Quotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,37 +12,9 @@ public import Mathlib.CategoryTheory.Quotient
 /-!
 # Adjunctions between quotient categories
 
-Let `r` and `s` be relations on the morphisms of categories `C` and `D`, and let `L : C ⥤ D` be
-left adjoint to `R : D ⥤ C`. If both functors descend to the quotient categories — that is, if
-`L' : Quotient r ⥤ Quotient s` and `R' : Quotient s ⥤ Quotient r` are given together with
-natural isomorphisms filling the two squares relating them to `L` and `R` — then `L'` is left
-adjoint to `R'`.
-
-The descent is formal: the unit and the counit of the descended adjunction are the images of the
-unit and the counit of the given one, which is legitimate because a natural transformation
-between functors out of a quotient category may be defined on the images of the objects of `C`
-alone (`CategoryTheory.Quotient.natTransLift`), and because the triangle identities are then
-images of the triangle identities downstairs.
-
-## Main definitions
-
-* `CategoryTheory.Quotient.adjunctionLift`: the adjunction between the canonical lifts
-  `CategoryTheory.Quotient.lift` of `L ⋙ Quotient.functor s` and of `R ⋙ Quotient.functor r`.
-* `CategoryTheory.Quotient.adjunctionOfSquares`: the adjunction between arbitrary descents,
-  obtained from the previous one by transporting along the comparison isomorphisms.
-
-## Implementation notes
-
-The canonical lifts are used as an intermediary because `CategoryTheory.Quotient.lift_spec`
-identifies `Quotient.functor r ⋙ Quotient.lift r F H` with `F` *on the nose*, so the unit and
-counit of `adjunctionLift` can be written without any intervening isomorphism and the triangle
-identities reduce to the ones downstairs by `Functor.map_comp`. The general statement is then a
-transport along natural isomorphisms, for which `CategoryTheory.Adjunction.ofNatIsoLeft` and
-`CategoryTheory.Adjunction.ofNatIsoRight` are available.
-
-Note that no compatibility between the two comparison isomorphisms is required: being adjoint is
-invariant under natural isomorphism of each of the two functors separately.
--/
+Let `r` and `s` be relations on the morphisms of `C` and `D`, and let `L ⊣ R` be an adjunction
+between `C` and `D`. If both functors descend to functors `L'` and `R'` between the quotient
+categories, then `L' ⊣ R'`. -/
 
 @[expose] public section
 
@@ -53,8 +25,7 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 variable (r : HomRel C) (s : HomRel D) {L : C ⥤ D} {R : D ⥤ C}
 
-/-- An adjunction descends to the canonical lifts of its two functors to the quotient
-categories. The unit and the counit are the images of the unit and the counit downstairs. -/
+/-- An adjunction descends to the lifts of its two functors to the quotient categories. -/
 def adjunctionLift (adj : L ⊣ R)
     (hL : ∀ (x y : C) (f₁ f₂ : x ⟶ y), r f₁ f₂ →
       (L ⋙ functor s).map f₁ = (L ⋙ functor s).map f₂)
@@ -62,15 +33,15 @@ def adjunctionLift (adj : L ⊣ R)
       (R ⋙ functor r).map f₁ = (R ⋙ functor r).map f₂) :
     lift r (L ⋙ functor s) hL ⊣ lift s (R ⋙ functor r) hR where
   unit := natTransLift r
-    { app := fun X => (functor r).map (adj.unit.app X)
-      naturality := fun X Y f => by
+    { app := fun X ↦ (functor r).map (adj.unit.app X)
+      naturality := fun X Y f ↦ by
         change (functor r).map f ≫ (functor r).map (adj.unit.app Y) =
           (functor r).map (adj.unit.app X) ≫ (functor r).map (R.map (L.map f))
         rw [← Functor.map_comp, ← Functor.map_comp]
         exact congrArg (functor r).map (adj.unit.naturality f) }
   counit := natTransLift s
-    { app := fun Y => (functor s).map (adj.counit.app Y)
-      naturality := fun X Y f => by
+    { app := fun Y ↦ (functor s).map (adj.counit.app Y)
+      naturality := fun X Y f ↦ by
         change (functor s).map (L.map (R.map f)) ≫ (functor s).map (adj.counit.app Y) =
           (functor s).map (adj.counit.app X) ≫ (functor s).map f
         rw [← Functor.map_comp, ← Functor.map_comp]
@@ -88,12 +59,8 @@ def adjunctionLift (adj : L ⊣ R)
     rw [← Functor.map_comp, adj.right_triangle_components Y]
     exact (functor r).map_id _
 
-/-- **An adjunction descends to the quotient categories.** If `L ⊣ R` and both functors are
-compatible, up to natural isomorphism, with functors `L'` and `R'` between the quotient
-categories, then `L' ⊣ R'`.
-
-No compatibility between the two comparison isomorphisms is needed: being adjoint is invariant
-under natural isomorphism of each of the two functors separately. -/
+/-- If `L ⊣ R` and both functors are compatible, up to natural isomorphism, with functors `L'` and
+`R'` between the quotient categories, then `L' ⊣ R'`. -/
 def adjunctionOfSquares {L' : Quotient r ⥤ Quotient s} {R' : Quotient s ⥤ Quotient r}
     (adj : L ⊣ R) (α : L ⋙ functor s ≅ functor r ⋙ L')
     (β : R ⋙ functor r ≅ functor s ⋙ R') : L' ⊣ R' := by

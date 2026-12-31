@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/ReduceModIdealExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,10 +11,6 @@ public import Mathlib.RingTheory.AdicCompletion.Functoriality
 
 /-!
 # Reduction modulo an ideal preserves exactness
-
-If `f` and `g` are exact and `g` is surjective, their reductions modulo an ideal `I` are exact.
-Surjectivity of `g` is what the proof needs: it makes an element of the middle term killed by `g`
-modulo `I` differ from one in the image of `f` by an element of `I • ⊤`.
 -/
 
 @[expose] public section

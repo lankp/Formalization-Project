@@ -2,82 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleKernelQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineKernelBaseChange
-public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentLocality
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.CategoryTheory.ObjectProperty.Kernels
+public import Preliminaries.ModulesOnSites.Sheaf.RelationsKernel
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
+public import SchemeTheory.ConstructionsOfSchemes.SheafComplexLocality.Basic
 
 /-!
-# The kernel clause of Stacks 03M1, and the largest quasi-coherent submodule
+# Kernels of quasi-coherent modules on an algebraic space
 
-Let `F` be an algebraic space over a scheme `S` and let `f : M ⟶ N` be a morphism of
-quasi-coherent `𝒪_F`-modules.  This file proves that `ker f` is quasi-coherent, with no
-hypothesis, and deduces Stacks 04CK: an `𝒪_X`-submodule `G` of a quasi-coherent `𝒪_X`-module
-`M` contains a unique quasi-coherent submodule `G'` through which every map from a
-quasi-coherent module into `G` factors, and `G'` is the largest quasi-coherent submodule of `M`
-contained in `G`.
-
-## Main results
-
-* `Module.BaseChange.bijective_liftBaseChange_of_kernelData`: **flat base change commutes with
-  kernels, with both kernels presented by an injection whose image is the kernel of the map of
-  sections** rather than by `LinearMap.ker`.
-* `SheafOfModules.uliftForPresentationApp`: the map on universe-lifted sections at an object
-  induced by a morphism of sheaves of modules.
-* `AlgebraicGeometry.Space.SmallEtale.hasSectionBaseChangeOn_kernel`: **the sections of a kernel
-  over the objects of a class are the base change of its sections over the chart as soon as those
-  of the two modules are**, over a chart whose underlying scheme is affine.
-* `AlgebraicGeometry.Space.hasGlobalPresentation_over_kernel`: a kernel of a morphism of
-  quasi-coherent `𝒪_F`-modules has a global presentation on every chart with affine underlying
-  scheme.
-* `AlgebraicGeometry.Space.kernel_isQuasicoherentOnSite` and
-  `AlgebraicGeometry.Space.isClosedUnderKernels`: **the kernel clause of Stacks 03M1 for the
-  small étale ringed site of an algebraic space, with no hypothesis.**
-
-## Implementation notes
-
-The kernel clause is the one closure clause of Stacks 03M1 that global presentations on the
-affine charts do not give by themselves: the sections of a kernel over an object of a chart are
-the kernel of the sections, and exhibiting *those* as the base change of the sections over the
-chart needs the ring map to be flat.  Both inputs of that step are in
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineKernelBaseChange` —
-flatness of the ring
-map induced by a morphism between objects with affine underlying scheme, and flat base change of
-a kernel; what is carried out here is the assembly they were prepared for.
-
-`Module.BaseChange.bijective_liftBaseChange_of_kernelData` is the algebraic half, and it takes
-the two kernels as data: a consumer holds the sections of the kernel sheaf and an injection of
-them into the sections of the source, not a `LinearMap.ker`, so asking for that injection
-together with the two properties identifying its image keeps the conclusion about the map the
-consumer already has.  Inside, the two injections are turned into identifications with the
-honest kernels and `Module.BaseChange.bijective_liftBaseChange_ker` is applied across them.
-
-The kernel is the one taken on the whole small étale site, and its restriction `(ker f).over V`
-is used as it stands: no comparison with a kernel formed on the slice at the chart is needed.
-The three facts identifying the sections of a kernel — vanishing of the composite, injectivity
-of the inclusion and exactness on sections — are stated for the restricted morphism `f.over V`,
-and each is proved by reading the corresponding fact of
-`AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineKernelBaseChange` at the
-underlying object
-`W.left` of the site, the sections of a restriction at `W` being the sections at `W.left` and the
-restriction maps agreeing likewise.  They are separate statements because that reading is the one
-step of the assembly that unfolds the restriction functor, and doing all three of them inside the
-main argument exceeds its elaboration budget.
-
-Two covering families of the chart would be produced by treating `M` and `N` separately, and the
-base-change condition for the kernel is needed at one object at a time; the single family
-refining both is
-`AlgebraicGeometry.Space.SmallEtale.exists_hasSectionBaseChangeOn_pair_of_isQuasicoherentOnSite`.
-
-The module instances of the base-change comparison for `M` and for `N` are rebuilt here with the
-same values rather than taken from the hypotheses, because they live inside the statement of
-`AlgebraicGeometry.Space.SmallEtale.HasSectionBaseChangeOn` and instance search does not see
-them there; the hypotheses are then restated against the rebuilt ones.  The ones for the kernel
-need no rebuilding, being the bindings the goal itself introduces.
+The kernel of a morphism of quasi-coherent modules on an algebraic space is quasi-coherent.
 
 ## References
 
@@ -94,29 +33,19 @@ open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 
 namespace Module.BaseChange
 
-/-- An injection onto the kernel of a linear map, with image exactly that kernel, is an
-identification with `LinearMap.ker`. -/
+/-- An injective linear map whose image is the kernel of `g` identifies its source with the kernel
+of `g`. -/
 private noncomputable def equivKerOfKernelData {R K M N : Type*} [CommRing R]
     [AddCommGroup K] [AddCommGroup M] [AddCommGroup N] [Module R K] [Module R M] [Module R N]
     (g : M →ₗ[R] N) (j : K →ₗ[R] M)
     (hz : ∀ x, g (j x) = 0) (hj : Function.Injective j) (hk : ∀ z, g z = 0 → ∃ x, j x = z) :
     K ≃ₗ[R] LinearMap.ker g :=
-  LinearEquiv.ofBijective (j.codRestrict (LinearMap.ker g) fun x => LinearMap.mem_ker.mpr (hz x))
-    ⟨fun _ _ hab => hj (congrArg Subtype.val hab),
-      fun y => (hk y.1 (LinearMap.mem_ker.mp y.2)).imp fun _ hx => Subtype.ext hx⟩
+  LinearEquiv.ofBijective (j.codRestrict (LinearMap.ker g) fun x ↦ LinearMap.mem_ker.mpr (hz x))
+    ⟨fun _ _ hab ↦ hj (congrArg Subtype.val hab),
+      fun y ↦ (hk y.1 (LinearMap.mem_ker.mp y.2)).imp fun _ hx ↦ Subtype.ext hx⟩
 
-/-- **Flat base change commutes with kernels, with the two kernels given as data.**
-
-Let `Bc` be a flat `A`-algebra, let `gT` and `gW` be the two maps whose kernels are in question,
-and let `jT` and `jW` be injections of two further modules onto those kernels — `hzT`, `hzW`
-place the images inside them and `hkT`, `hkW` exhaust them.  If the sources and the targets of
-`gT` and `gW` are compared by `rM` and `rN` exhibiting the latter as base changes, and `rK`
-compares the two further modules compatibly, then `rK` exhibits its target as the base change of
-its source.
-
-The two injections are turned into identifications with `LinearMap.ker gT` and `LinearMap.ker
-gW`, and `Module.BaseChange.bijective_liftBaseChange_ker` is transported across them by
-`Module.BaseChange.bijective_liftBaseChange_of_comm`. -/
+/-- Flat base change commutes with kernels: if the base change maps of `MT ⟶ MW` and `NT ⟶ NW` are
+bijective, then so is that of the kernels `KT ⟶ KW`. -/
 theorem bijective_liftBaseChange_of_kernelData
     {A Bc : Type*} [CommRing A] [CommRing Bc] [Algebra A Bc] [Module.Flat A Bc]
     {MT MW NT NW KT KW : Type*}
@@ -136,16 +65,16 @@ theorem bijective_liftBaseChange_of_kernelData
     (hkT : ∀ z, gT z = 0 → ∃ x, jT x = z) (hkW : ∀ z, gW z = 0 → ∃ y, jW y = z)
     (hng : ∀ x, rN (gT x) = gW (rM x)) (hnj : ∀ x, jW (rK x) = rM (jT x)) :
     Function.Bijective (rK.liftBaseChange Bc) := by
-  have hmem : ∀ x : LinearMap.ker gT, rM (x : MT) ∈ LinearMap.ker gW := fun x => by
+  have hmem : ∀ x : LinearMap.ker gT, rM (x : MT) ∈ LinearMap.ker gW := fun x ↦ by
     rw [LinearMap.mem_ker, ← hng, LinearMap.mem_ker.mp x.2, map_zero]
   let kap : LinearMap.ker gT →ₗ[A] LinearMap.ker gW :=
-    { toFun := fun x => ⟨rM (x : MT), hmem x⟩
-      map_add' := fun x y => Subtype.ext (map_add rM (x : MT) (y : MT))
-      map_smul' := fun c x => Subtype.ext (map_smul rM c (x : MT)) }
-  have hbij := bijective_liftBaseChange_ker A Bc gT gW rM rN hng hM hN kap fun _ => rfl
+    { toFun := fun x ↦ ⟨rM (x : MT), hmem x⟩
+      map_add' := fun x y ↦ Subtype.ext (map_add rM (x : MT) (y : MT))
+      map_smul' := fun c x ↦ Subtype.ext (map_smul rM c (x : MT)) }
+  have hbij := bijective_liftBaseChange_ker A Bc gT gW rM rN hng hM hN kap fun _ ↦ rfl
   refine bijective_liftBaseChange_of_comm rK kap
     (equivKerOfKernelData gT jT hzT hjT hkT) (equivKerOfKernelData gW jW hzW hjW hkW)
-    (fun n => Subtype.ext (hnj n)) hbij
+    (fun n ↦ Subtype.ext (hnj n)) hbij
 
 end Module.BaseChange
 
@@ -155,9 +84,7 @@ universe w v r m t
 
 variable {C : Type w} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
 
-/-- The map on the universe-lifted sections at an object induced by a morphism of sheaves of
-modules.  The universe lift of `SheafOfModules.uliftForPresentation` acts on the sections by
-`ULift.up`, so the induced map is the component of the morphism read through it. -/
+/-- The map on the universe-lifted sections over `U` of a morphism of sheaves of modules. -/
 def uliftForPresentationApp {M N : SheafOfModules.{m} R} (φ : M ⟶ N) (U : Cᵒᵖ) :
     (uliftForPresentation.{w, v, r, m, t} M).val.obj U →ₗ[R.obj.obj U]
       (uliftForPresentation.{w, v, r, m, t} N).val.obj U where
@@ -165,8 +92,7 @@ def uliftForPresentationApp {M N : SheafOfModules.{m} R} (φ : M ⟶ N) (U : C�
   map_add' x y := congrArg ULift.up (map_add (φ.val.app U).hom x.down y.down)
   map_smul' c x := congrArg ULift.up (map_smul (φ.val.app U).hom c x.down)
 
-/-- The map on universe-lifted sections induced by a morphism of sheaves of modules commutes with
-restriction, by naturality of the morphism. -/
+/-- The map on universe-lifted sections commutes with restriction. -/
 theorem uliftForPresentationApp_map_apply {M N : SheafOfModules.{m} R} (φ : M ⟶ N) {U U' : Cᵒᵖ}
     (h : U ⟶ U') (x : (uliftForPresentation.{w, v, r, m, t} M).val.obj U) :
     (uliftForPresentation.{w, v, r, m, t} N).val.map h (uliftForPresentationApp φ U x) =
@@ -184,49 +110,99 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 namespace SmallEtale
 
-/-- The composite of the inclusion of a kernel of `𝒪_F`-modules with the morphism vanishes on
-the universe-lifted sections over an object of the slice at a chart. -/
+/-- The composite `ker f ⟶ M ⟶ N` is zero on universe-lifted sections. -/
 theorem uliftApp_over_kernel_eq_zero {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N)
     (V : (smallEtaleRingedSite B S hS F hF).C) (W : (Over V)ᵒᵖ)
     (x : (SheafOfModules.uliftForPresentation.{u + 1, u, u, max (u + 1) m, u + 1}
       ((kernel f).over V)).val.obj W) :
     SheafOfModules.uliftForPresentationApp (f.over V) W
       (SheafOfModules.uliftForPresentationApp ((kernel.ι f).over V) W x) = 0 :=
-  congrArg ULift.up (app_kernel_ι_comp_eq_zero B S hS F hF f (op W.unop.left) x.down)
+  congrArg ULift.up (DCAG.SheafOfModules.ComplexLocality.app_kernel_ι_app f (op W.unop.left) x.down)
 
-/-- The inclusion of a kernel of `𝒪_F`-modules is injective on the universe-lifted sections over
-an object of the slice at a chart. -/
+/-- The inclusion `ker f ⟶ M` is injective on universe-lifted sections. -/
 theorem uliftApp_over_kernel_injective {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N)
     (V : (smallEtaleRingedSite B S hS F hF).C) (W : (Over V)ᵒᵖ) :
     Function.Injective (fun x : (SheafOfModules.uliftForPresentation.{u + 1, u, u,
-        max (u + 1) m, u + 1} ((kernel f).over V)).val.obj W =>
-      SheafOfModules.uliftForPresentationApp ((kernel.ι f).over V) W x) := fun _ _ hab =>
+        max (u + 1) m, u + 1} ((kernel f).over V)).val.obj W ↦
+      SheafOfModules.uliftForPresentationApp ((kernel.ι f).over V) W x) := fun _ _ hab ↦
   ULift.down_injective
-    (injective_app_kernel_ι B S hS F hF f (op W.unop.left) (congrArg ULift.down hab))
+    (DCAG.SheafOfModules.injective_app_kernel_ι f (op W.unop.left) (congrArg ULift.down hab))
 
-/-- A universe-lifted section of the source of a morphism of `𝒪_F`-modules killed by it over an
-object of the slice at a chart is the image of a section of the kernel. -/
+/-- A universe-lifted section of `M` that `f` maps to zero is a section of `ker f`. -/
 theorem uliftApp_over_exists_kernel {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N)
     (V : (smallEtaleRingedSite B S hS F hF).C) (W : (Over V)ᵒᵖ)
     (z : (SheafOfModules.uliftForPresentation.{u + 1, u, u, max (u + 1) m, u + 1}
       (M.over V)).val.obj W)
     (hz : SheafOfModules.uliftForPresentationApp (f.over V) W z = 0) :
     ∃ x, SheafOfModules.uliftForPresentationApp ((kernel.ι f).over V) W x = z := by
-  obtain ⟨w, hw⟩ := exists_app_kernel_ι_eq B S hS F hF f (op W.unop.left) z.down
-    (congrArg ULift.down hz)
+  obtain ⟨w, hw⟩ := SheafOfModules.exists_kernel_val_app.{u + 1, u, u, max (u + 1) m} f
+    (op W.unop.left) z.down (congrArg ULift.down hz)
   exact ⟨ULift.up w, ULift.down_injective hw⟩
 
-/-- **The sections of a kernel over the objects of a class are the base change of its sections
-over the chart as soon as those of the two modules are.**  Let `V` be a chart with affine
-underlying scheme and let `f : M ⟶ N` be a morphism of `𝒪_F`-modules; if the base-change
-condition holds for `M` and for `N` at every object of a class `Q` consisting of objects with
-affine underlying scheme, then it holds for `ker f` there.
+section Sections
 
-The ring map induced on global functions by the structural morphism of such an object is flat,
-every morphism of the small étale site being étale
-(`AlgebraicGeometry.Space.SmallEtale.flat_gamma_of_isAffine`), and the sections of the kernel are
-the kernel of the sections, so this is
-`Module.BaseChange.bijective_liftBaseChange_of_kernelData`. -/
+variable {V : (smallEtaleRingedSite B S hS F hF).C}
+  (X : SheafOfModules.{max (u + 1) m} (((DCAG.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS F hF).O)).over V)) (W : Over V)
+
+/-- The sections over `W` are a module over the functions on `W`. -/
+private abbrev moduleSections :
+    Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
+      (X.val.obj (op W)) :=
+  inferInstanceAs (Module ((((DCAG.SheafOfModules.Tensor.ringSheaf
+    (smallEtaleRingedSite B S hS F hF).O)).over V).obj.obj (op W)) (X.val.obj (op W)))
+
+/-- The sections over `V` are a module over the functions on `V`. -/
+private abbrev moduleSectionsTop :
+    Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
+      (X.val.obj (op (Over.mk (𝟙 V)))) :=
+  moduleSections B S hS F hF X (Over.mk (𝟙 V))
+
+/-- The functions on `W` are an algebra over those on `V`. -/
+private noncomputable abbrev algebraFunctions :
+    Algebra Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤) :=
+  RingHom.toAlgebra ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS F).map
+    (Over.mkIdTerminal.from W : W ⟶ Over.mk (𝟙 V)).left)).appTop.hom
+
+/-- The sections over `W` are a module over the functions on `V`. -/
+private noncomputable abbrev moduleSectionsRestrict :
+    Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
+      (X.val.obj (op W)) :=
+  let _ := moduleSections B S hS F hF X W
+  let _ := algebraFunctions B S hS F hF W
+  Module.compHom _ (algebraMap
+    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
+    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤))
+
+/-- The two module structures on the sections over `W` are compatible. -/
+private theorem isScalarTower_moduleSections :
+    let _ := moduleSections B S hS F hF X W
+    let _ := moduleSectionsRestrict B S hS F hF X W
+    let _ := algebraFunctions B S hS F hF W
+    IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
+      (X.val.obj (op W)) := by
+  intro _ _ _
+  exact IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+
+/-- The restriction of sections from `V` to `W` is linear over the functions on `V`. -/
+private noncomputable abbrev sectionsRestriction :
+    let _ := moduleSectionsTop B S hS F hF X
+    let _ := moduleSectionsRestrict B S hS F hF X W
+    X.val.obj (op (Over.mk (𝟙 V))) →ₗ[Γ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS F).obj V), ⊤)] X.val.obj (op W) :=
+  let _ := moduleSectionsTop B S hS F hF X
+  let _ := moduleSectionsRestrict B S hS F hF X W
+  { toFun := fun n ↦ X.val.map (Over.mkIdTerminal.from W).op n
+    map_add' := map_add (X.val.map (Over.mkIdTerminal.from W).op).hom
+    map_smul' := fun c n ↦ (X.val.map_smul (Over.mkIdTerminal.from W).op c n).symm ▸ rfl }
+
+end Sections
+
+/-- Let `V` be an affine étale chart and `f : M ⟶ N` a morphism of modules. If the sections of `M`
+and `N` over certain affine objects over `V` are the base change of the sections over `V`, then so
+are those of `ker f`. -/
 theorem hasSectionBaseChangeOn_kernel {V : (smallEtaleRingedSite B S hS F hF).C}
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V)))
     {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N) {Q : Over V → Prop}
@@ -242,53 +218,16 @@ theorem hasSectionBaseChangeOn_kernel {V : (smallEtaleRingedSite B S hS F hF).C}
   intro W hQW mKT mKW algW mKWA twKW
   have hflat := SmallEtale.flat_gamma_of_isAffine B S hS F (U := W.left) (W := V)
     (Over.mkIdTerminal.from W : W ⟶ Over.mk (𝟙 V)).left (hQ W hQW) hV rfl
-  let mUT : ∀ X : SheafOfModules.{max (u + 1) m}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V),
-      Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
-        (X.val.obj (op (Over.mk (𝟙 V)))) := fun X =>
-    inferInstanceAs (Module
-      ((((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).over V).obj.obj
-        (op (Over.mk (𝟙 V)))) (X.val.obj (op (Over.mk (𝟙 V)))))
-  let mUW : ∀ X : SheafOfModules.{max (u + 1) m}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V),
-      Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-        (X.val.obj (op W)) := fun X =>
-    inferInstanceAs (Module
-      ((((DCAG.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS F hF).O)).over V).obj.obj (op W))
-      (X.val.obj (op W)))
-  let mUWA : ∀ X : SheafOfModules.{max (u + 1) m}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V),
-      Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
-        (X.val.obj (op W)) := fun X =>
-    Module.compHom _ (algebraMap
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤))
-  have twUW : ∀ X : SheafOfModules.{max (u + 1) m}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V),
-      IsScalarTower
-        Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj V), ⊤)
-        Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)
-        (X.val.obj (op W)) := fun _ =>
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let res : ∀ X : SheafOfModules.{max (u + 1) m}
-      (((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over V),
-      X.val.obj (op (Over.mk (𝟙 V))) →ₗ[Γ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj V), ⊤)] X.val.obj (op W) := fun X =>
-    { toFun := fun n => X.val.map (Over.mkIdTerminal.from W).op n
-      map_add' := map_add (X.val.map (Over.mkIdTerminal.from W).op).hom
-      map_smul' := fun c n =>
-        (X.val.map_smul (Over.mkIdTerminal.from W).op c n).symm ▸ rfl }
-  have hM' : Function.Bijective ((res (SheafOfModules.uliftForPresentation.{u + 1, u, u,
-      max (u + 1) m, u + 1} (M.over V))).liftBaseChange
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)) :=
-    hM W hQW
-  have hN' : Function.Bijective ((res (SheafOfModules.uliftForPresentation.{u + 1, u, u,
-      max (u + 1) m, u + 1} (N.over V))).liftBaseChange
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W.left), ⊤)) :=
-    hN W hQW
-  exact Module.BaseChange.bijective_liftBaseChange_of_kernelData hM' hN'
+  let _ := fun X ↦ moduleSectionsTop.{m, u} B S hS F hF (V := V) X
+  let _ := fun X ↦ moduleSections.{m, u} B S hS F hF X W
+  let _ := fun X ↦ moduleSectionsRestrict.{m, u} B S hS F hF X W
+  have _ := fun X ↦ isScalarTower_moduleSections.{m, u} B S hS F hF X W
+  let res := fun X ↦ sectionsRestriction B S hS F hF X W
+  exact Module.BaseChange.bijective_liftBaseChange_of_kernelData
+    (rM := res (SheafOfModules.uliftForPresentation.{u + 1, u, u, max (u + 1) m, u + 1} (M.over V)))
+    (rN := res (SheafOfModules.uliftForPresentation.{u + 1, u, u, max (u + 1) m, u + 1} (N.over V)))
+    (show Function.Bijective ((res _).liftBaseChange _) from hM W hQW)
+    (show Function.Bijective ((res _).liftBaseChange _) from hN W hQW)
     (SheafOfModules.uliftForPresentationApp (f.over V) (op (Over.mk (𝟙 V))))
     (SheafOfModules.uliftForPresentationApp (f.over V) (op W))
     (SheafOfModules.uliftForPresentationApp ((kernel.ι f).over V) (op (Over.mk (𝟙 V))))
@@ -299,21 +238,15 @@ theorem hasSectionBaseChangeOn_kernel {V : (smallEtaleRingedSite B S hS F hF).C}
     (uliftApp_over_kernel_injective B S hS F hF f V (op W))
     (uliftApp_over_exists_kernel B S hS F hF f V (op (Over.mk (𝟙 V))))
     (uliftApp_over_exists_kernel B S hS F hF f V (op W))
-    (fun x => SheafOfModules.uliftForPresentationApp_map_apply (f.over V)
+    (fun x ↦ SheafOfModules.uliftForPresentationApp_map_apply (f.over V)
       (Over.mkIdTerminal.from W : W ⟶ Over.mk (𝟙 V)).op x)
-    (fun x => (SheafOfModules.uliftForPresentationApp_map_apply ((kernel.ι f).over V)
+    (fun x ↦ (SheafOfModules.uliftForPresentationApp_map_apply ((kernel.ι f).over V)
       (Over.mkIdTerminal.from W : W ⟶ Over.mk (𝟙 V)).op x).symm)
 
 end SmallEtale
 
-/-- **A kernel of a morphism of quasi-coherent `𝒪_F`-modules has a global presentation on every
-chart whose underlying scheme is affine.**
-
-The base-change condition for the two modules holds over one common covering family of the chart
-(`AlgebraicGeometry.Space.SmallEtale`'s
-`exists_hasSectionBaseChangeOn_pair_of_isQuasicoherentOnSite`), hence for the kernel by
-`AlgebraicGeometry.Space.SmallEtale.hasSectionBaseChangeOn_kernel`, and a module whose sections
-are base changes over such a family is globally presented. -/
+/-- The kernel of a morphism of quasi-coherent modules has a global presentation on every affine
+étale chart. -/
 theorem hasGlobalPresentation_over_kernel {M N : Modules.{u, max (u + 1) m} B S hS F hF}
     (f : M ⟶ N) (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (V : (smallEtaleRingedSite B S hS F hF).C)
@@ -324,29 +257,17 @@ theorem hasGlobalPresentation_over_kernel {M N : Modules.{u, max (u + 1) m} B S 
       hM hN V hV
   exact SmallEtale.hasGlobalPresentation_of_hasSectionBaseChangeOn B S hS F hF
     ((kernel f).over V) hV gZ hcov
-    (SmallEtale.hasSectionBaseChangeOn_kernel B S hS F hF hV f (fun _ hW => hW.1) hbcM hbcN)
+    (SmallEtale.hasSectionBaseChangeOn_kernel B S hS F hF hV f (fun _ hW ↦ hW.1) hbcM hbcN)
 
-/-- **The kernel clause of Stacks 03M1 for the small étale ringed site of an algebraic space**,
-with no hypothesis: a kernel of a morphism of quasi-coherent `𝒪_F`-modules is quasi-coherent.
-
-The étale charts with affine underlying scheme cover the final object of the small étale site,
-the kernel is globally presented on each of them by
-`AlgebraicGeometry.Space.hasGlobalPresentation_over_kernel`, and a module globally presented on a
-covering family of the final object is quasi-coherent. -/
+/-- The kernel of a morphism of quasi-coherent modules on an algebraic space is quasi-coherent. -/
 theorem kernel_isQuasicoherentOnSite {M N : Modules.{u, max (u + 1) m} B S hS F hF} (f : M ⟶ N)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) :
     (kernel f).IsQuasicoherentOnSite :=
   DCAG.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation (kernel f)
     (SmallEtale.coversTop_affineCharts B S hS F)
-    fun V => hasGlobalPresentation_over_kernel B S hS F hF f hM hN V.1 V.2
+    fun V ↦ hasGlobalPresentation_over_kernel B S hS F hF f hM hN V.1 V.2
 
-/-- **The kernel clause of Stacks 03M1 for the small étale ringed site of an algebraic space**, in
-the form of the `CategoryTheory.ObjectProperty.IsClosedUnderKernels` class, with no hypothesis.
-
-It is the instance hypothesis of
-`AlgebraicGeometry.Space.existsUnique_quasicoherentSubobject_of_isClosedUnderKernels`.  The class
-asks about the vertex of an arbitrary limiting kernel fork, so the canonical kernel is
-transported along `CategoryTheory.Limits.IsLimit.conePointUniqueUpToIso`. -/
+/-- The quasi-coherent modules on an algebraic space are closed under kernels. -/
 theorem isClosedUnderKernels :
     ObjectProperty.IsClosedUnderKernels
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, max (u + 1) m}

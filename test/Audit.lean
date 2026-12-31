@@ -601,7 +601,6 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.Adjunction.rightAdjointUniq_ofNatIsoLeft_hom
 #print axioms CochainComplex.exists_compatible_lifts
 #print axioms CochainComplex.toCocycle_injective
-#print axioms DerivedCategory.mono_homologyFunctor_map_hom₃
 #print axioms CategoryTheory.ObjectProperty.exists_colimit_of_sequentialUnions
 #print axioms CategoryTheory.ObjectProperty.liftCompιIso_hom_app
 #print axioms CategoryTheory.ObjectProperty.liftCompιIso_inv_app
@@ -879,8 +878,6 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 -- `library/Preliminaries/Categories/Adjunction/`)
 #print axioms AlgebraicGeometry.IsNoetherian.of_iso
 #print axioms CategoryTheory.Adjunction.isEquivalence_left_iff
-#print axioms CategoryTheory.Adjunction.MateUnitCounitSquares.prop_map_unit_app_iff
-#print axioms CategoryTheory.Adjunction.MateUnitCounitSquares.prop_map_counit_app_iff
 -- Objects which dualize the morphisms into another object, and Serre duality under equivalences
 -- ([Lan26k, Lemmas 2.5 and 2.8])
 #print axioms CategoryTheory.IsHomDualizing.map
@@ -890,6 +887,9 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.exists_dual_bijective_of_isHomDualizing
 #print axioms CategoryTheory.IsSerreTrace.isIso_compare
 #print axioms CategoryTheory.IsSerreTrace.compareIso
+#print axioms CategoryTheory.IsSerreTrace.finrank_hom_shift_one
+#print axioms LinearMap.nonempty_quotient_range_dualMap_equiv
+#print axioms LinearMap.nonempty_quotient_range_equiv_quotient_maximalIdeal
 #print axioms SymmetricAlgebra.finite_moduleOfCommute_of_mvPolynomial
 #print axioms DirectSum.lmap_homogeneousEnd
 #print axioms CochainComplex.HomComplex.Cocycle.equivHomShift_symm_f
@@ -924,8 +924,6 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms Algebra.FiniteType.exists_finset_subset_adjoin_eq_top
 -- Bounded complexes with cohomology in a Serre class ([Lan26k, Lemma 4.2])
 #print axioms CochainComplex.exists_quasiIso_forall_prop_X
--- Morphisms into a complex whose cohomology objects have no higher extensions ([Lan26k, Lemma 4.1])
-#print axioms DerivedCategory.nonempty_hom_shift_equiv
 #print axioms PrimeSpectrum.not_isClosed_of_forall_eq_zero
 -- Lan26k Lemmas 6.7 and 6.8 (`TriangulatedCategories/OrthogonalDecomposition/`):
 #print axioms CategoryTheory.ObjectProperty.isOrthogonalDecomposition_essImage
@@ -987,7 +985,6 @@ example (X : DCAG.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
 #print axioms DerivedCategory.isZero_homology_singleFunctor_obj_of_ne
 #print axioms CochainComplex.truncGEXIsoCokernel
 #print axioms Submodule.bijective_smul_submoduleOf
-#print axioms CategoryTheory.Limits.isIso_map_sigmaDesc_of_isZero
 #print axioms CategoryTheory.MonoidalClosed.retractTensorIhom
 #print axioms CategoryTheory.MonoidalLinear.of_smul_id
 #print axioms CategoryTheory.MonoidalLinear.isZero_tensorObj_of_smul_id_left_eq_zero

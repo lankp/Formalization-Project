@@ -2,45 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/RelativelyPerfect/Colimit/HomComplexColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
+public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexQuasiIso
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.HomComplexBaseChange
-import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.PolynomialRetract
+import Preliminaries.MoreOnAlgebra.RelativelyPerfect.Representative
+import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ComplexDescent
+import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.ExtensionScalars
 import all Preliminaries.MoreOnAlgebra.RelativelyPerfect.Colimit.HomComplexBaseChange
 
 /-!
-# Filtered colimits of derived morphism groups
+# Morphisms between extensions of scalars over a filtered colimit of rings
 
-Homology of tensor products of Hom complexes along a filtered diagram of rings, the resulting
-filtered colimit descriptions of derived morphism groups, and lifting of Tor amplitude along a
-change of scalar universe.
+Let `K` be pseudo-coherent and `L` of finite Tor dimension over `R` in the derived category of a
+flat `R`-algebra `A`. The functor from `A`-algebras to sets of `PseudoCoherence.derivedHomFunctor`,
+the morphisms between the extensions of scalars of `K` and `L`, preserves the filtered colimits over
+which `L` is computed by its extension of scalars. `K` is represented by a bounded above complex `P`
+of finite free modules and `L` by a bounded complex `F` of modules flat over `R`; the morphisms are
+the homology of the tensor product of the Hom complex of `P` and `F`.
 
-This is part 6 of 10 of `StacksFrontier.Homology.RelativelyPerfect.Colimit`.
+## References
+
+* [Stacks Project, Tag 0DHX](https://stacks.math.columbia.edu/tag/0DHX)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits ZeroObject
+open CategoryTheory CategoryTheory.Limits
 open CochainComplex.DerivedExtensionScalars
 open DCAG.TorAmplitude
 open scoped TensorProduct
 
-open DCAG.HomologyColimit
-
 namespace PseudoCoherence
 
-open DCAG.RelativelyPerfect (finite_homCochain_support homCochainBaseChange
-    homCochainBaseChange_bijective homCochainBaseChange_tmul homCochainExtendScalars
-    homCochainRestrict homComplexBaseChange linearMap_isBaseChange_of_finiteFree)
+open DCAG.RelativelyPerfect (homCochainBaseChange homCochainBaseChange_bijective
+    homCochainBaseChange_tmul homCochainExtendScalars homComplexBaseChange)
+open CochainComplex (HomComplex HomComplexR)
+open CochainComplex.HomComplex (Cochain Cocycle CohomologyClass)
+open DCAG.HomComplex (TensorHomMap.precomp TensorHomMap.postcomp)
 
 universe uI uJ uR uA uM
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] CochainComplex.DerivedTensor.instAdditiveModuleCatExtensionScalars
-  CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
+attribute [-instance] CochainComplex.DerivedTensor.instIsLeftAdjointModuleCatExtensionScalars
 
 section HomComplexHomology
 
@@ -52,36 +62,35 @@ universe t
 
 universe s
 
-set_option backward.isDefEq.respectTransparency false in
+/-- `homComplexRHomologyEquivDerivedHom_naturality` for objects isomorphic to the images of the
+complexes. -/
 private lemma homComplexRHomologyEquivDerivedHom_naturality_congr
     {A : Type u} {B : Type w} [CommRing A] [CommRing B]
     (P F : CochainComplex (ModuleCat.{v} A) ℤ)
     (P' F' : CochainComplex (ModuleCat.{v} B) ℤ)
-    (h : Function.Bijective (fun z : CochainComplex.HomComplex.CohomologyClass P F 0 ↦
-      DerivedCategory.Qh.map (CochainComplex.HomComplex.CohomologyClass.homAddEquiv z)))
-    (h' : Function.Bijective (fun z : CochainComplex.HomComplex.CohomologyClass P' F' 0 ↦
-      DerivedCategory.Qh.map (CochainComplex.HomComplex.CohomologyClass.homAddEquiv z)))
+    [P.IsKProjective]
+    [P'.IsKProjective]
     {X Y : DerivedCategory (ModuleCat.{v} A)}
     {X' Y' : DerivedCategory (ModuleCat.{v} B)}
     (α : X ≅ DerivedCategory.Q.obj P) (β : Y ≅ DerivedCategory.Q.obj F)
     (α' : X' ≅ DerivedCategory.Q.obj P') (β' : Y' ≅ DerivedCategory.Q.obj F')
-    (ψ : CochainComplex.HomComplex P F ⟶ CochainComplex.HomComplex P' F')
+    (ψ : HomComplex P F ⟶ HomComplex P' F')
     (T : (X ⟶ Y) → (X' ⟶ Y'))
     (hψ : ∀ g : P ⟶ F, ∃ g' : P' ⟶ F',
-      ψ.f 0 (CochainComplex.HomComplex.Cochain.ofHom g) =
-        CochainComplex.HomComplex.Cochain.ofHom g' ∧
+      ψ.f 0 (Cochain.ofHom g) =
+        Cochain.ofHom g' ∧
       T (α.hom ≫ DerivedCategory.Q.map g ≫ β.inv) =
         α'.hom ≫ DerivedCategory.Q.map g' ≫ β'.inv)
-    (x : (CochainComplex.HomComplexR A P F).homology 0) :
+    (x : (HomComplexR A P F).homology 0) :
     Iso.homCongr α'.symm β'.symm
-      (homComplexRHomologyEquivDerivedHom P' F' h'
-        (homologyForgetMap (E := CochainComplex.HomComplexR A P F)
-          (F := CochainComplex.HomComplexR B P' F') ψ 0 x)) =
-      T (Iso.homCongr α.symm β.symm (homComplexRHomologyEquivDerivedHom P F h x)) := by
+      (homComplexRHomologyEquivDerivedHom P' F'
+        (homologyForgetMap (E := HomComplexR A P F)
+          (F := HomComplexR B P' F') ψ 0 x)) =
+      T (Iso.homCongr α.symm β.symm (homComplexRHomologyEquivDerivedHom P F x)) := by
   let T' := fun g ↦ Iso.homCongr α' β' (T (Iso.homCongr α.symm β.symm g))
   have hp : ∀ g : P ⟶ F, ∃ g' : P' ⟶ F',
-      ψ.f 0 (CochainComplex.HomComplex.Cochain.ofHom g) =
-        CochainComplex.HomComplex.Cochain.ofHom g' ∧
+      ψ.f 0 (Cochain.ofHom g) =
+        Cochain.ofHom g' ∧
       T' (DerivedCategory.Q.map g) = DerivedCategory.Q.map g' := by
     intro g
     obtain ⟨g', hg', hT⟩ := hψ g
@@ -89,29 +98,10 @@ private lemma homComplexRHomologyEquivDerivedHom_naturality_congr
     dsimp [T', Iso.homCongr]
     rw [hT]
     simp [Category.assoc]
-  have hh := homComplexRHomologyEquivDerivedHom_naturality P F P' F' h h' ψ T' hp x
-  have he : homologyForgetMap (E := CochainComplex.HomComplexR A P F)
-      (F := CochainComplex.HomComplexR B P' F') ψ 0 x =
-      (((CochainComplex.HomComplexR B P' F').sc 0).mapHomologyIso
-        (forget₂ (ModuleCat.{v} B) Ab)).hom
-        (HomologicalComplex.homologyMap ψ 0
-          ((((CochainComplex.HomComplexR A P F).sc 0).mapHomologyIso
-            (forget₂ (ModuleCat.{v} A) Ab)).inv x)) := rfl
-  rw [he]
-  have hh' := congrArg (Iso.homCongr α'.symm β'.symm) hh
-  simpa only [T', Iso.homCongr, Iso.symm_hom, Iso.symm_inv, Equiv.coe_fn_mk,
-    ConcreteCategory.comp_apply, Category.assoc,
-    Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc, Iso.hom_inv_id, Category.comp_id] using hh'
+  have hh := homComplexRHomologyEquivDerivedHom_naturality P F P' F' ψ T' hp x
+  exact (congrArg (Iso.homCongr α'.symm β'.symm) hh).trans (by simp [T', Iso.homCongr])
 
-/-- For a K-projective source, the map `H^0(Hom(P, F)) → Hom_{D}(P, F)` is bijective. -/
-private lemma qh_map_homAddEquiv_bijective {A : Type u} [CommRing A]
-    (P F : CochainComplex (ModuleCat.{v} A) ℤ) [P.IsKProjective] :
-    Function.Bijective (fun z : CochainComplex.HomComplex.CohomologyClass P F 0 ↦
-      DerivedCategory.Qh.map (CochainComplex.HomComplex.CohomologyClass.homAddEquiv z)) :=
-  (CochainComplex.IsKProjective.Qh_map_bijective P _).comp
-    CochainComplex.HomComplex.CohomologyClass.homAddEquiv.bijective
-
-/-- Extension of scalars of a bounded-above complex of free modules is K-projective. -/
+/-- The extension of scalars of a bounded above complex of free modules is K-projective. -/
 private lemma isKProjective_extendScalars_obj {A : Type u} {B : Type v} [CommRing A] [CommRing B]
     (f : A →+* B) (P : CochainComplex (ModuleCat.{w} A) ℤ) (d : ℤ)
     [P.IsStrictlyLE d] [∀ i, Module.Free A (P.X i)] :
@@ -127,13 +117,15 @@ private lemma isKProjective_extendScalars_obj {A : Type u} {B : Type v} [CommRin
     inferInstance
   exact CochainComplex.isKProjective_of_projective _ d
 
+/-- The homology in degree zero of the base change of the Hom complex of `P` and `F` is the group of
+morphisms between their extensions of scalars. -/
 private def homComplexBaseChangeHomologyEquivDerivedHom
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (a b d : ℤ)
     [P.IsStrictlyLE d] [F.IsStrictlyGE a] [F.IsStrictlyLE b]
     [∀ i, Module.Finite A (P.X i)] [∀ i, Module.Free A (P.X i)] :
     (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)).obj
-      (CochainComplex.HomComplexR A P F)).homology 0 ≃
+      (HomComplexR A P F)).homology 0 ≃
       (DerivedCategory.Q.obj
         (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)).obj P) ⟶
       DerivedCategory.Q.obj
@@ -146,9 +138,10 @@ private def homComplexBaseChangeHomologyEquivDerivedHom
       ((HomologicalComplex.homologyFunctor (ModuleCat.{max v w} B) (.up ℤ) 0).map
         (homComplexBaseChange f P F))
       |> Equiv.ofBijective _).trans
-    (homComplexRHomologyEquivDerivedHom (Ext.obj P) (Ext.obj F)
-      (qh_map_homAddEquiv_bijective _ _))
+    (homComplexRHomologyEquivDerivedHom (Ext.obj P) (Ext.obj F))
 
+/-- `homComplexBaseChangeHomologyEquivDerivedHom` for a derived functor that is computed on `P` and
+`F` by the extension of scalars. -/
 private def homComplexBaseChangeHomologyEquivLeftDerivedHom
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{w} A) ℤ) (a b d : ℤ)
@@ -160,11 +153,12 @@ private def homComplexBaseChangeHomologyEquivLeftDerivedHom
       (ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q)
     [IsIso (α.app P)] [IsIso (α.app F)] :
     (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)).obj
-      (CochainComplex.HomComplexR A P F)).homology 0 ≃
+      (HomComplexR A P F)).homology 0 ≃
       (L.obj (DerivedCategory.Q.obj P) ⟶ L.obj (DerivedCategory.Q.obj F)) :=
   (homComplexBaseChangeHomologyEquivDerivedHom f P F a b d).trans
     (Iso.homCongr (asIso (α.app P)).symm (asIso (α.app F)).symm)
 
+/-- The functor `S ↦ S ⊗ E` from `R`-algebras to complexes of `R`-modules. -/
 private def tensorComplexFunctor {R : Type u} [CommRing R]
     {ι : Type t} {shape : ComplexShape ι}
     (E : HomologicalComplex (ModuleCat.{v} R) shape) :
@@ -180,11 +174,9 @@ private def tensorComplexFunctor {R : Type u} [CommRing R]
       d_comp_d' := by
         intro i j k hij hjk
         apply ModuleCat.hom_ext
-        change ((E.d j k).hom.lTensor S).comp ((E.d i j).hom.lTensor S) = 0
-        rw [← LinearMap.lTensor_comp]
-        have h : (E.d j k).hom.comp (E.d i j).hom = 0 :=
-          congrArg ModuleCat.Hom.hom (E.d_comp_d i j k)
-        rw [h, LinearMap.lTensor_zero] }
+        have h := congrArg (fun a ↦ a.hom.lTensor S) (E.d_comp_d i j k)
+        rwa [ModuleCat.hom_comp, LinearMap.lTensor_comp, ModuleCat.hom_zero,
+          LinearMap.lTensor_zero] at h }
   map f :=
     { f := fun i ↦ (tensorModuleFunctor (E.X i)).map f
       comm' := by
@@ -193,16 +185,11 @@ private def tensorComplexFunctor {R : Type u} [CommRing R]
         apply TensorProduct.ext
         ext s x
         rfl }
-  map_id S := by
-    apply HomologicalComplex.hom_ext
-    intro i
-    exact (tensorModuleFunctor (E.X i)).map_id S
-  map_comp f g := by
-    apply HomologicalComplex.hom_ext
-    intro i
-    exact (tensorModuleFunctor (E.X i)).map_comp f g
+  map_id S := HomologicalComplex.hom_ext _ _ fun i ↦ (tensorModuleFunctor (E.X i)).map_id S
+  map_comp f g :=
+    HomologicalComplex.hom_ext _ _ fun i ↦ (tensorModuleFunctor (E.X i)).map_comp f g
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The complex `B ⊗ E` is the extension of scalars of `E`, as complexes of abelian groups. -/
 private def tensorComplexForgetIso {A : Type u} [CommRing A]
     {ι : Type t} {shape : ComplexShape ι}
     (B : Under (CommRingCat.of A)) (E : HomologicalComplex (ModuleCat.{v} A) shape) :
@@ -212,7 +199,7 @@ private def tensorComplexForgetIso {A : Type u} [CommRing A]
       (((ModuleCat.extendScalars.{u, u, v} B.hom.hom).mapHomologicalComplex shape).obj E) :=
   Iso.refl _
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The homology of `B ⊗ E` is that of the extension of scalars of `E`. -/
 private def tensorComplexHomologyEquiv {A : Type u} [CommRing A]
     {ι : Type t} {shape : ComplexShape ι}
     (B : Under (CommRingCat.of A))
@@ -225,7 +212,8 @@ private def tensorComplexHomologyEquiv {A : Type u} [CommRing A]
   exact Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
     (homologyForgetMap (tensorComplexForgetIso B E).hom i))
 
-private def isColimit_types_of_equiv
+/-- A cocone of sets with bijections to a filtered colimit is a colimit. -/
+private def isColimitOfTypeEquiv
     {I : Type w} [Category.{t} I] [IsFilteredOrEmpty I]
     {F : I ⥤ Type u} {G : I ⥤ Type v}
     (s : Cocone F) (c : Cocone G) (hs : IsColimit s)
@@ -245,7 +233,8 @@ private def isColimit_types_of_equiv
     refine ⟨j, f, ?_⟩
     simpa only [hmap, Equiv.apply_symm_apply] using congrArg (e j) hf
 
-private def isColimit_tensorComplex_homology_of_isColimit_forget
+/-- The homology of `S ⊗ E` commutes with filtered colimits in the algebra `S`. -/
+private def isColimitTensorComplexHomology
     {R : Type u} [CommRing R]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     {F : I ⥤ CommAlgCat.{w} R} {c : Cocone F}
@@ -255,13 +244,15 @@ private def isColimit_tensorComplex_homology_of_isColimit_forget
     IsColimit ((tensorComplexFunctor E ⋙
       HomologicalComplex.homologyFunctor (ModuleCat.{max w v} R) shape i ⋙
       forget _).mapCocone c) :=
-  isColimit_shortComplex_homology_of_isColimit_terms
+  isColimitHomologyOfIsColimitTerms
     ((tensorComplexFunctor E ⋙ HomologicalComplex.shortComplexFunctor _ shape i).mapCocone c)
-    (isColimit_tensorModuleFunctor_of_isColimit_forget hc (E.X (shape.prev i)))
-    (isColimit_tensorModuleFunctor_of_isColimit_forget hc (E.X i))
-    (isColimit_tensorModuleFunctor_of_isColimit_forget hc (E.X (shape.next i)))
+    (isColimitTensorModuleFunctor hc (E.X (shape.prev i)))
+    (isColimitTensorModuleFunctor hc (E.X i))
+    (isColimitTensorModuleFunctor hc (E.X (shape.next i)))
 
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- The map `B ⊗ E → C ⊗ E` in terms of extensions of scalars. -/
 private lemma tensorComplexFunctor_map_comp
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -292,6 +283,8 @@ private lemma tensorComplexFunctor_map_comp
     exact (extendScalarsComp_inv_app_one_tmul_tmul f g (E.X n) b m).symm
 
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- The base change map of the Hom complex is natural on homology in degree zero. -/
 private lemma homComplexBaseChange_homology_naturality
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -303,20 +296,20 @@ private lemma homComplexBaseChange_homology_naturality
       (ModuleCat.extendScalarsComp.{u, max u v} f g) (.up ℤ)
     let _UB := (forget₂ (ModuleCat.{max u v} B) Ab).mapHomologicalComplex (.up ℤ)
     let UC := (forget₂ (ModuleCat.{max u v} C) Ab).mapHomologicalComplex (.up ℤ)
-    let τ := extensionScalarsUnitComplex g (Ef.obj (CochainComplex.HomComplexR A P F)) ≫
-      UC.map (e.inv.app (CochainComplex.HomComplexR A P F))
+    let τ := extensionScalarsUnitComplex g (Ef.obj (HomComplexR A P F)) ≫
+      UC.map (e.inv.app (HomComplexR A P F))
     let ψ := homComplexMap (ModuleCat.extendScalars.{u, u, max u v} g) (Ef.obj P) (Ef.obj F) ≫
-      UC.map (DCAG.HomComplex.TensorHomMap.precomp C (Efg.obj P) (Eg.obj (Ef.obj P)) (Eg.obj
+      UC.map (TensorHomMap.precomp C (Efg.obj P) (Eg.obj (Ef.obj P)) (Eg.obj
         (Ef.obj F)) (e.hom.app
         P) ≫
-        DCAG.HomComplex.TensorHomMap.postcomp C (Efg.obj P) (Eg.obj (Ef.obj F)) (Efg.obj F)
+        TensorHomMap.postcomp C (Efg.obj P) (Eg.obj (Ef.obj F)) (Efg.obj F)
           (e.inv.app F))
     (forget₂ (ModuleCat.{max u v} B) Ab).map
         (HomologicalComplex.homologyMap (homComplexBaseChange f P F) 0) ≫
-      homologyForgetMap (E := CochainComplex.HomComplexR B (Ef.obj P) (Ef.obj F))
-        (F := CochainComplex.HomComplexR C (Efg.obj P) (Efg.obj F)) ψ 0 =
-      homologyForgetMap (E := Ef.obj (CochainComplex.HomComplexR A P F))
-        (F := Efg.obj (CochainComplex.HomComplexR A P F)) τ 0 ≫
+      homologyForgetMap (E := HomComplexR B (Ef.obj P) (Ef.obj F))
+        (F := HomComplexR C (Efg.obj P) (Efg.obj F)) ψ 0 =
+      homologyForgetMap (E := Ef.obj (HomComplexR A P F))
+        (F := Efg.obj (HomComplexR A P F)) τ 0 ≫
           (forget₂ (ModuleCat.{max u v} C) Ab).map
         (HomologicalComplex.homologyMap (homComplexBaseChange (g.comp f) P F) 0) := by
   dsimp only
@@ -324,9 +317,9 @@ private lemma homComplexBaseChange_homology_naturality
   simpa only [Functor.map_comp, Category.assoc] using
     homComplexBaseChange_naturality_underlying f g P F
 
-set_option maxHeartbeats 600000 in
--- elaborating the composite natural transformations of derived functors below
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- `tensorComplexHomologyEquiv` is natural in the algebra. -/
 private lemma tensorComplexHomologyEquiv_comp
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -366,6 +359,9 @@ private lemma tensorComplexHomologyEquiv_comp
   exact (ConcreteCategory.congr_hom hh x).symm
 
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- The homology in degree zero of the tensor product of the Hom complex of `P` and `F` with `B` is
+the group of morphisms between their derived extensions of scalars. -/
 private def tensorHomComplexHomologyEquivDerivedHom
     {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     (P F : CochainComplex (ModuleCat.{max u v} A) ℤ) (a b d : ℤ)
@@ -373,19 +369,20 @@ private def tensorHomComplexHomologyEquivDerivedHom
     [∀ i, Module.Finite A (P.X i)] [∀ i, Module.Free A (P.X i)]
     [IsIso ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P)]
     [IsIso ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app F)] :
-    ((tensorComplexFunctor (CochainComplex.HomComplexR A P F)).obj
+    ((tensorComplexFunctor (HomComplexR A P F)).obj
       ((commAlgCatEquivUnder (CommRingCat.of A)).inverse.obj
         (Under.mk (CommRingCat.ofHom f)))).homology 0 ≃
       ((totalDerivedExtensionScalars.{u, u, v} f).functor.obj (DerivedCategory.Q.obj P) ⟶
        (totalDerivedExtensionScalars.{u, u, v} f).functor.obj (DerivedCategory.Q.obj F)) :=
   (tensorComplexHomologyEquiv (Under.mk (CommRingCat.ofHom f))
-    (CochainComplex.HomComplexR A P F) 0).trans
+    (HomComplexR A P F) 0).trans
       (homComplexBaseChangeHomologyEquivLeftDerivedHom f P F a b d
         (totalDerivedExtensionScalars.{u, u, v} f).functor
         (totalDerivedExtensionScalars.{u, u, v} f).comparison)
 
 section RepresentativeIsomorphisms
 universe u₁ u₂ u₃ v₁ v₂ v₃
+/-- The conjugation of morphisms by isomorphisms commutes with a composition of functors. -/
 private lemma homCongr_map_naturality
     {C : Type u₁} {D : Type u₂} {E : Type u₃}
     [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E]
@@ -405,25 +402,10 @@ private lemma homCongr_map_naturality
 end RepresentativeIsomorphisms
 
 section ScalarTowerNaturality
-variable
-    (comp : ∀ {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C),
-      (totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
-        (totalDerivedExtensionScalars.{u, u, v} g).functor ≅
-        (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).functor)
-    (hcomp : ∀ {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
-      (f : A →+* B) (g : B →+* C)
-      (P : CochainComplex (ModuleCat.{max u v} A) ℤ),
-      (comp f g).hom.app (DerivedCategory.Q.obj P) ≫
-        (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P =
-        (totalDerivedExtensionScalars.{u, u, v} g).functor.map
-          ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P) ≫
-          (totalDerivedExtensionScalars.{u, u, v} g).comparison.app
-            (((ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex (.up ℤ)).obj P) ≫
-          (extensionOfScalarsComplexComp.{u, v} f g).inv.app P)
 
 set_option backward.isDefEq.respectTransparency false in
-include hcomp in
+-- objects given by composed functors are compared with their values
+/-- `homComplexBaseChangeHomologyEquivLeftDerivedHom` is natural in the ring. -/
 private lemma homComplexBaseChangeHomologyEquivLeftDerivedHom_comp
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C)
@@ -435,53 +417,51 @@ private lemma homComplexBaseChangeHomologyEquivLeftDerivedHom_comp
     [IsIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P)]
     [IsIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F)]
     (x : (((ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex (.up ℤ)).obj
-      (CochainComplex.HomComplexR A P F)).homology 0) :
+      (HomComplexR A P F)).homology 0) :
     let Ef := (ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex (.up ℤ)
     let Eg := (ModuleCat.extendScalars.{u, u, max u v} g).mapHomologicalComplex (.up ℤ)
     let Efg := (ModuleCat.extendScalars.{u, u, max u v} (g.comp f)).mapHomologicalComplex (.up ℤ)
     let e : Efg ≅ Ef ⋙ Eg := NatIso.mapHomologicalComplex
       (ModuleCat.extendScalarsComp.{u, max u v} f g) (.up ℤ)
     let UC := (forget₂ (ModuleCat.{max u v} C) Ab).mapHomologicalComplex (.up ℤ)
-    let τ := extensionScalarsUnitComplex g (Ef.obj (CochainComplex.HomComplexR A P F)) ≫
-      UC.map (e.inv.app (CochainComplex.HomComplexR A P F))
+    let τ := extensionScalarsUnitComplex g (Ef.obj (HomComplexR A P F)) ≫
+      UC.map (e.inv.app (HomComplexR A P F))
     homComplexBaseChangeHomologyEquivLeftDerivedHom (g.comp f) P F a b d
       (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).functor
       (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison
-        (homologyForgetMap (E := Ef.obj (CochainComplex.HomComplexR A P F))
-        (F := Efg.obj (CochainComplex.HomComplexR A P F)) τ 0 x) =
-      derivedHomBaseChange comp f g
+        (homologyForgetMap (E := Ef.obj (HomComplexR A P F))
+        (F := Efg.obj (HomComplexR A P F)) τ 0 x) =
+      derivedHomBaseChange f g
         (homComplexBaseChangeHomologyEquivLeftDerivedHom f P F a b d
           (totalDerivedExtensionScalars.{u, u, v} f).functor
           (totalDerivedExtensionScalars.{u, u, v} f).comparison x) := by
   intro Ef Eg Efg e UC τ
   let ψ := homComplexMap (ModuleCat.extendScalars.{u, u, max u v} g) (Ef.obj P) (Ef.obj F) ≫
-    UC.map (DCAG.HomComplex.TensorHomMap.precomp C (Efg.obj P) (Eg.obj (Ef.obj P)) (Eg.obj (Ef.obj
+    UC.map (TensorHomMap.precomp C (Efg.obj P) (Eg.obj (Ef.obj P)) (Eg.obj (Ef.obj
       F)) (e.hom.app P) ≫
-      DCAG.HomComplex.TensorHomMap.postcomp C (Efg.obj P) (Eg.obj (Ef.obj F)) (Efg.obj F)
+      TensorHomMap.postcomp C (Efg.obj P) (Eg.obj (Ef.obj F)) (Efg.obj F)
         (e.inv.app F))
   have := isKProjective_extendScalars_obj f P d
   have := isKProjective_extendScalars_obj (g.comp f) P d
-  have h := qh_map_homAddEquiv_bijective (Ef.obj P) (Ef.obj F)
-  have h' := qh_map_homAddEquiv_bijective (Efg.obj P) (Efg.obj F)
   have hn := homComplexBaseChange_homology_naturality f g P F
   have hx := ConcreteCategory.congr_hom hn x
-  change homologyForgetMap (E := CochainComplex.HomComplexR B (Ef.obj P) (Ef.obj F))
+  change homologyForgetMap (E := HomComplexR B (Ef.obj P) (Ef.obj F))
       (F :=
-        CochainComplex.HomComplexR C (Efg.obj P) (Efg.obj F)) ψ 0 (HomologicalComplex.homologyMap
+        HomComplexR C (Efg.obj P) (Efg.obj F)) ψ 0 (HomologicalComplex.homologyMap
         (homComplexBaseChange f P F) 0 x) =
     HomologicalComplex.homologyMap (homComplexBaseChange (g.comp f) P F) 0
-      (homologyForgetMap (E := Ef.obj (CochainComplex.HomComplexR A P F))
-        (F := Efg.obj (CochainComplex.HomComplexR A P F)) τ 0 x) at hx
+      (homologyForgetMap (E := Ef.obj (HomComplexR A P F))
+        (F := Efg.obj (HomComplexR A P F)) τ 0 x) at hx
   change Iso.homCongr
       (asIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P)).symm
       (asIso ((totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app F)).symm
-      (homComplexRHomologyEquivDerivedHom (Efg.obj P) (Efg.obj F) h'
+      (homComplexRHomologyEquivDerivedHom (Efg.obj P) (Efg.obj F)
         (HomologicalComplex.homologyMap (homComplexBaseChange (g.comp f) P F) 0
-          (homologyForgetMap (E := Ef.obj (CochainComplex.HomComplexR A P F))
-        (F := Efg.obj (CochainComplex.HomComplexR A P F)) τ 0 x))) = _
+          (homologyForgetMap (E := Ef.obj (HomComplexR A P F))
+        (F := Efg.obj (HomComplexR A P F)) τ 0 x))) = _
   rw [← hx]
   apply homComplexRHomologyEquivDerivedHom_naturality_congr
-    (Ef.obj P) (Ef.obj F) (Efg.obj P) (Efg.obj F) h h'
+    (Ef.obj P) (Ef.obj F) (Efg.obj P) (Efg.obj F)
     (asIso ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P))
     (asIso ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app F))
   intro z
@@ -490,13 +470,13 @@ private lemma homComplexBaseChangeHomologyEquivLeftDerivedHom_comp
     rw [ConcreteCategory.comp_apply, homComplexMap_ofHom]
     exact homComplexPrePostcomp_ofHom (e.hom.app P) (e.inv.app F) (Eg.map z)
   · simp only [asIso_hom, asIso_inv]
-    rw [derivedHomBaseChange_ofHom comp hcomp f g P F z]
+    rw [derivedHomBaseChange_ofHom f g P F z]
     simp only [Functor.map_comp, Category.assoc]
     rfl
 
--- elaborating the composite natural transformations of derived functors below
 set_option backward.isDefEq.respectTransparency false in
-include hcomp in
+-- objects given by composed functors are compared with their values
+/-- `tensorHomComplexHomologyEquivDerivedHom` is natural in the algebra. -/
 private lemma tensorHomComplexHomologyEquivDerivedHom_naturality
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* B) (g : B →+* C) (f' : A →+* C) (h : g.comp f = f')
@@ -510,13 +490,13 @@ private lemma tensorHomComplexHomologyEquivDerivedHom_naturality
     letI := f.toAlgebra
     letI := f'.toAlgebra
     let q : B →ₐ[A] C := { __ := g, commutes' := fun x ↦ congrArg (fun k : A →+* C ↦ k x) h }
-    ∀ x : ((tensorComplexFunctor (CochainComplex.HomComplexR A P F)).obj
+    ∀ x : ((tensorComplexFunctor (HomComplexR A P F)).obj
         (CommAlgCat.of A B)).homology 0,
       tensorHomComplexHomologyEquivDerivedHom f' P F a b d
         (HomologicalComplex.homologyMap
-          ((tensorComplexFunctor (CochainComplex.HomComplexR A P F)).map (CommAlgCat.ofHom q)) 0 x)
+          ((tensorComplexFunctor (HomComplexR A P F)).map (CommAlgCat.ofHom q)) 0 x)
             =
-      derivedHomBaseChangeAlong comp f g f' h
+      derivedHomBaseChangeAlong f g f' h
         (tensorHomComplexHomologyEquivDerivedHom f P F a b d x) := by
   subst f'
   let := f.toAlgebra
@@ -525,12 +505,12 @@ private lemma tensorHomComplexHomologyEquivDerivedHom_naturality
   rw [derivedHomBaseChangeAlong_rfl]
   dsimp only [tensorHomComplexHomologyEquivDerivedHom, Equiv.trans_apply]
   rw [tensorComplexHomologyEquiv_comp]
-  exact homComplexBaseChangeHomologyEquivLeftDerivedHom_comp comp hcomp f g P F a b d _
+  exact homComplexBaseChangeHomologyEquivLeftDerivedHom_comp f g P F a b d _
 
--- elaborating the composite natural transformations of derived functors below
-set_option backward.isDefEq.respectTransparency false in
-include hcomp in
-private def isColimit_derivedHomFunctor_of_representatives
+/-- The functor of morphisms between the extensions of scalars of `P` and `F` preserves a filtered
+colimit of algebras, if the derived extension of scalars of `F` is its extension of scalars over
+each of them. -/
+private def isColimitDerivedHomFunctorOfRepresentatives
     {A : Type u} [CommRing A]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     (J : I ⥤ Under (CommRingCat.of A)) (c : Cocone J)
@@ -542,7 +522,7 @@ private def isColimit_derivedHomFunctor_of_representatives
     (hF : ∀ i, IsIso ((totalDerivedExtensionScalars.{u, u, v}
       (J.obj i).hom.hom).comparison.app F))
     [IsIso ((totalDerivedExtensionScalars.{u, u, v} c.pt.hom.hom).comparison.app F)] :
-    IsColimit ((derivedHomFunctor comp hcomp (DerivedCategory.Q.obj P)
+    IsColimit ((derivedHomFunctor (DerivedCategory.Q.obj P)
       (DerivedCategory.Q.obj F)).mapCocone c) := by
   have (n : ℤ) : Module.Flat A (P.X n) := inferInstance
   have hP (B : Under (CommRingCat.of A)) :
@@ -551,20 +531,20 @@ private def isColimit_derivedHomFunctor_of_representatives
       (totalDerivedExtensionScalars.{u, u, v} B.hom.hom) P d
   have (i : I) := hF i
   let T := (commAlgCatEquivUnder (CommRingCat.of A)).inverse ⋙
-    tensorComplexFunctor (CochainComplex.HomComplexR A P F) ⋙
+    tensorComplexFunctor (HomComplexR A P F) ⋙
     HomologicalComplex.homologyFunctor (ModuleCat.{max u v} A) (.up ℤ) 0 ⋙ forget _
   have hT : IsColimit (T.mapCocone c) :=
-    isColimit_tensorComplex_homology_of_isColimit_forget
+    isColimitTensorComplexHomology
       (c := (commAlgCatEquivUnder (CommRingCat.of A)).inverse.mapCocone c)
-      hc (CochainComplex.HomComplexR A P F) 0
-  let H := derivedHomFunctor comp hcomp (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj F)
+      hc (HomComplexR A P F) 0
+  let H := derivedHomFunctor (DerivedCategory.Q.obj P) (DerivedCategory.Q.obj F)
   have key {X Y : Under (CommRingCat.of A)}
       [IsIso ((totalDerivedExtensionScalars.{u, u, v} X.hom.hom).comparison.app F)]
       [IsIso ((totalDerivedExtensionScalars.{u, u, v} Y.hom.hom).comparison.app F)]
       (φ : X ⟶ Y) (x) :=
-    tensorHomComplexHomologyEquivDerivedHom_naturality comp hcomp X.hom.hom φ.right.hom Y.hom.hom
+    tensorHomComplexHomologyEquivDerivedHom_naturality X.hom.hom φ.right.hom Y.hom.hom
       (congrArg CommRingCat.Hom.hom (Under.w φ)) P F a b d x
-  apply isColimit_types_of_equiv (T.mapCocone c) (H.mapCocone c) hT
+  apply isColimitOfTypeEquiv (T.mapCocone c) (H.mapCocone c) hT
     (fun i ↦ tensorHomComplexHomologyEquivDerivedHom.{u, v} (A := A) (J.obj i).hom.hom P F a b d)
     (tensorHomComplexHomologyEquivDerivedHom.{u, v} (A := A) c.pt.hom.hom P F a b d)
   · intro i j q x
@@ -572,20 +552,19 @@ private def isColimit_derivedHomFunctor_of_representatives
   · intro i x
     exact key (Y := c.pt) (c.ι.app i) x
 
--- elaborating the composite natural transformations of derived functors below
-set_option backward.isDefEq.respectTransparency false in
-include hcomp in
-private def isColimit_derivedHomFunctor_of_iso
+/-- The preservation of a colimit by `derivedHomFunctor` depends on the objects up to isomorphism.
+-/
+private def isColimitDerivedHomFunctorOfIso
     {A : Type u} [CommRing A]
     {I : Type uI} [Category.{uJ} I] [IsFiltered I]
     (J : I ⥤ Under (CommRingCat.of A)) (c : Cocone J)
     {K L K' L' : DerivedCategory (ModuleCat.{max u v} A)}
     (eK : K ≅ K') (eL : L ≅ L')
-    (hc : IsColimit ((derivedHomFunctor comp hcomp K L).mapCocone c)) :
-    IsColimit ((derivedHomFunctor comp hcomp K' L').mapCocone c) := by
-  apply isColimit_types_of_equiv
-    ((derivedHomFunctor comp hcomp K L).mapCocone c)
-    ((derivedHomFunctor comp hcomp K' L').mapCocone c) hc
+    (hc : IsColimit ((derivedHomFunctor K L).mapCocone c)) :
+    IsColimit ((derivedHomFunctor K' L').mapCocone c) := by
+  apply isColimitOfTypeEquiv
+    ((derivedHomFunctor K L).mapCocone c)
+    ((derivedHomFunctor K' L').mapCocone c) hc
     (fun i ↦ Iso.homCongr
       ((totalDerivedExtensionScalars.{u, u, v} (J.obj i).hom.hom).functor.mapIso eK)
       ((totalDerivedExtensionScalars.{u, u, v} (J.obj i).hom.hom).functor.mapIso eL))
@@ -595,7 +574,7 @@ private def isColimit_derivedHomFunctor_of_iso
   all_goals
     have key {X Y : Under (CommRingCat.of A)} (φ : X ⟶ Y) (x) :=
       (homCongr_map_naturality _ _ _
-        (comp X.hom.hom φ.right.hom ≪≫
+        (derivedExtensionScalarsComp.{u, v} X.hom.hom φ.right.hom ≪≫
           derivedExtensionScalarsCongr (congrArg CommRingCat.Hom.hom (Under.w φ))) eK eL x).symm
   · intro i j q x
     exact key (J.map q) x
@@ -609,6 +588,7 @@ section LiftedHomRepresentatives
 universe u v w
 attribute [local instance] RingHomInvPair.of_ringEquiv Algebra.TensorProduct.rightAlgebra
 
+/-- The restriction of scalars along an isomorphism of rings is a semilinear isomorphism. -/
 private def restrictScalarsSemilinearEquiv {R : Type u} {S : Type v}
     [Ring R] [Ring S] (e : R ≃+* S) (M : ModuleCat.{w} S) :
     (ModuleCat.restrictScalars e.toRingHom).obj M ≃ₛₗ[RingHomClass.toRingHom e] M :=
@@ -616,19 +596,23 @@ private def restrictScalarsSemilinearEquiv {R : Type u} {S : Type v}
     ((ModuleCat.semilinearMapAddEquiv (RingHomClass.toRingHom e) _ M).symm (𝟙 _))
     Function.bijective_id
 
+/-- The restriction of scalars along an isomorphism of rings preserves free modules. -/
 private lemma free_restrictScalars_of_ringEquiv {R : Type u} {S : Type v}
     [Ring R] [Ring S] (e : R ≃+* S) (M : ModuleCat.{w} S) [Module.Free S M] :
     Module.Free R ((ModuleCat.restrictScalars e.toRingHom).obj M) :=
   Module.Free.of_equiv (restrictScalarsSemilinearEquiv e M).symm
 
+/-- The restriction of scalars along an isomorphism of rings preserves finite modules. -/
 private lemma finite_restrictScalars_of_ringEquiv {R : Type u} {S : Type v}
     [Ring R] [Ring S] (e : R ≃+* S) (M : ModuleCat.{w} S) [Module.Finite S M] :
     Module.Finite R ((ModuleCat.restrictScalars e.toRingHom).obj M) :=
   Module.Finite.of_surjective (restrictScalarsSemilinearEquiv e M).symm.toLinearMap
     (restrictScalarsSemilinearEquiv e M).symm.surjective
 
--- elaborating the composite natural transformations of derived functors below
 set_option backward.isDefEq.respectTransparency false in
+-- objects given by composed functors are compared with their values
+/-- On a bounded above complex over `A` that is flat over `R`, with `A` flat over `R`, the derived
+extension of scalars to `S ⊗ A` is the extension of scalars. -/
 lemma isIso_tensorBaseChange_comparison_app_of_flat
     {R : Type uR} [CommRing R] (A : Type uA) [CommRing A] [Algebra R A]
     [Module.Flat R A] (S : Type uR) [CommRing S] [Algebra R S]
@@ -646,30 +630,16 @@ lemma isIso_tensorBaseChange_comparison_app_of_flat
   let : IsScalarTower R A' B := IsScalarTower.of_algebraMap_eq fun r ↦ (f.commutes r).symm
   let e : S ⊗[R] A' ≃ₐ[S] B :=
     Algebra.TensorProduct.congr (AlgEquiv.refl : S ≃ₐ[S] S) ULift.algEquiv
-  have hp : Algebra.IsPushout R S A' B := Algebra.IsPushout.of_equiv e (by
+  have : Algebra.IsPushout R S A' B := Algebra.IsPushout.of_equiv e (by
     ext x
     change e (1 ⊗ₜ[R] x) = f x
     change (Algebra.TensorProduct.map (AlgHom.id S S)
       (ULift.algEquiv : A' ≃ₐ[R] A).toAlgHom) (1 ⊗ₜ[R] x) = _
     rw [Algebra.TensorProduct.map_tmul]
     rfl)
-  let : Algebra.IsPushout R A' S B := Algebra.IsPushout.symm hp
-  let DR := totalDerivedExtensionScalars.{uR, uR, max uA uM} (algebraMap R S)
   let DA := totalDerivedExtensionScalars.{max uR uA, max uR uA, uM} f.toRingHom
-  let : DR.functor.IsLeftDerivedFunctor DR.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (.up ℤ)) := DR.isLeftDerived
-  let : DA.functor.IsLeftDerivedFunctor DA.comparison
-      (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} A') (.up ℤ)) := DA.isLeftDerived
-  let P' : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ :=
-    ((ModuleCat.restrictScalars (algebraMap R A')).mapHomologicalComplex (.up ℤ)).obj P
-  have (n : ℤ) : Module.Flat R (P'.X n) := inferInstanceAs
-    (Module.Flat R ((ModuleCat.restrictScalars (algebraMap R (ULift.{uR} A))).obj (P.X n)))
-  have : P'.IsStrictlyLE d := inferInstance
-  have : IsIso (DR.comparison.app P') :=
-    isIso_comparison_app_of_isStrictlyLE_flat DR P' d
-  exact isIso_comparison_app_of_torIndependent.{uR, max uR uA, uR, max uR uA, uM}
-    (torIndependent_of_flat (R := R) (A := A') (B := S))
-    DR.functor DA.functor DR.comparison DA.comparison P
+  exact isIso_comparison_app_of_isPushout.{uR, max uR uA, uM} (R := R) (S := S)
+    DA.functor DA.comparison DA.isLeftDerived P d
 
 end LiftedHomRepresentatives
 
@@ -683,18 +653,14 @@ section Coinciding
 
 variable {S : Type u} [CommRing S]
 
-/-- The projective-resolution model of `H^i(K ⊗ᴸ N)` used by
-  `DCAG.TorAmplitude.FaithfullyFlat.HasTorAmplitude`
-vanishes as soon as the cohomology of the total left derived functor of termwise tensoring
-by `N` does. A K-flat resolution of `K` computes both, since tensoring with the chosen
-projective resolution of `N` inverts quasi-isomorphisms. -/
+/-- The cohomology of `K ⊗ᴸ N`, computed with a projective resolution of `N`, is zero if that of a
+derived functor of the tensor product with `N` is: a K-flat resolution of `K` computes both. -/
 private theorem isZero_derivedTensorHomology_of_termwiseDerived
     (K : CochainComplex (ModuleCat.{u} S) ℤ) (N : ModuleCat.{u} S) (i : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).obj
       ((termwiseDerived N).obj (DerivedCategory.Q.obj K)))) :
     IsZero (DCAG.TorAmplitude.FaithfullyFlat.derivedTensorHomology K N i) := by
   obtain ⟨E, π, hE, _, hπ, _⟩ := CochainComplex.KFlat.exists_kFlat_resolution K
-  have := hπ
   have hPN : (DCAG.TorAmplitude.FaithfullyFlat.projResComplex N).KFlat :=
     kFlat_of_isStrictlyLE_projective (ProjectiveResolution.of N).cochainComplex 0 inferInstance
   have := quasiIso_tensorRight_map hPN π
@@ -725,7 +691,7 @@ private theorem isZero_derivedTensorHomology_of_termwiseDerived
         asIso ((termwiseDerivedCounit N).app E)) ≪≫
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} S) i).app _).isZero_iff.1 h
 
-/-- Termwise tensoring by isomorphic modules gives isomorphic functors. -/
+/-- The tensor products with isomorphic modules are isomorphic functors. -/
 private def tensorModuleRightCongr {N N' : ModuleCat.{u} S} (α : N ≅ N') :
     tensorModuleRight N ≅ tensorModuleRight N' :=
   NatIso.ofComponents
@@ -736,8 +702,7 @@ private def tensorModuleRightCongr {N N' : ModuleCat.{u} S} (α : N ≅ N') :
       intro x y
       rfl)
 
-/-- The total left derived functors of termwise tensoring by isomorphic modules are
-isomorphic, by uniqueness of total left derived functors. -/
+/-- The derived tensor products with isomorphic modules are isomorphic functors. -/
 private def termwiseDerivedCongr {N N' : ModuleCat.{u} S} (α : N ≅ N') :
     termwiseDerived N ≅ termwiseDerived N' := by
   letI := isLeftDerivedFunctor_termwiseDerivedCounit N
@@ -754,9 +719,8 @@ section ScalarLift
 
 variable {R : Type u} [CommRing R]
 
-/-- A complex whose localization has Tor amplitude in `[a, b]` for a certified derived tensor
-product has, after raising the coefficient ring to the module universe, Tor amplitude in
-`[a, b]` in the projective-resolution sense of `DCAG.TorAmplitude.FaithfullyFlat`. -/
+/-- The Tor amplitude of a complex does not change when the ring is lifted to the universe of the
+modules. -/
 private theorem hasTorAmplitude_scalarLift_complex
     (D : DerivedTensoringDatum.{u, max u v} R)
     (K : CochainComplex (ModuleCat.{max u v} R) ℤ) (a b : ℤ)
@@ -786,6 +750,8 @@ end ScalarLift
 
 end TorAmplitudeLift
 
+/-- A pseudo-coherent `K` is represented by a bounded above complex of finite free modules, and an
+`L` of finite Tor dimension over `R` by a bounded complex of modules flat over `R`. -/
 private theorem exists_bounded_homComplex_representatives
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] [Algebra R A] [Module.Flat R A]
     (D : DerivedTensoringDatum.{uR, max uR uA uM} R)
@@ -806,9 +772,7 @@ private theorem exists_bounded_homComplex_representatives
   have hPK : DCAG.PseudoCoherence.IsPseudoCoherent (DerivedCategory.Q.obj PK) := by
     obtain ⟨Q, hQ, ⟨eQ⟩⟩ := hK
     exact ⟨Q, hQ, ⟨eQ ≪≫ eK.symm⟩⟩
-  have hPK' : ∀ m : ℤ, DCAG.PseudoCoherence.IsPseudoCoherentFrom
-      (DerivedCategory.Q.obj PK) m := by
-    intro m
+  have hPK' (m : ℤ) : DCAG.PseudoCoherence.IsPseudoCoherentFrom (DerivedCategory.Q.obj PK) m := by
     obtain ⟨Q, hQ, α, hα⟩ := (DCAG.PseudoCoherence.pseudoCoherent_iff_all _).mp hPK m
     exact ⟨Q, ⟨hQ.lowerBound, hQ.upperBound, hQ.finiteFree⟩, α, hα⟩
   obtain ⟨a, b, hL⟩ := hL
@@ -832,5 +796,3 @@ private theorem exists_bounded_homComplex_representatives
   exact ⟨P, F, ⟨eP ≪≫ eK⟩, ⟨eF ≪≫ eL⟩, hd, hP, hFbounds, hF⟩
 
 end PseudoCoherence
-
-end

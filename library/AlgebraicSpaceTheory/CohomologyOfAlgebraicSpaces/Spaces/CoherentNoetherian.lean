@@ -1,188 +1,341 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/CoherentNoetherian.lean
+StacksFrontier/AlgebraicGeometry/Spaces/CoherentNoetherian.lean,
+CoherentStructureSheaf.lean, FiniteDirectImageCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStructureSheaf
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
+public import SchemeTheory.Descent.LocalProperties.Noetherian
 
 /-!
-# Coherence of a module on a locally Noetherian algebraic space
+# Coherent modules on a locally Noetherian algebraic space
 
-Let `F` be an algebraic space over a scheme `S` which is locally Noetherian, in the sense of
-Stacks 03E6 for the étale-local scheme property `AlgebraicGeometry.IsLocallyNoetherian`.  A
-module on `F` which is *cartesian on affine charts* is then coherent exactly when it is
-quasi-coherent and of finite type.  This is the implication (2) ⇒ (1) of Stacks 07UB, with the
-remaining input — passing from quasi-coherence to the base change property of the sections over
-an affine chart, which is Stacks 03DX(2) — carried as the explicit hypothesis
-`AlgebraicGeometry.Space.IsCartesianOnAffineCharts`.
-
-What this file adds to `AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules` is
-the *discharge
-of the covering*.  The general forms proved there carry an abstract predicate `Good` on étale
-charts together with three hypotheses about it: that the `Good` charts cover, that they are
-affine, and that their rings of sections are Noetherian.  Here `Good` is instantiated with
-affineness together with Noetherianity of the ring of global sections, which makes the second
-and third hypotheses projections of `Good` itself; the covering hypothesis is the one that needs
-local Noetherianity of `F`, and it is
-`AlgebraicGeometry.Space.exists_covering_through_noetherianAffine`, which lives downstream of
-`CoherentModules` and so cannot be used there.  What is left is `IsCartesianOnAffineCharts`.
+A module on a locally Noetherian algebraic space is coherent if and only if it is quasi-coherent and
+of finite type; in particular the structure sheaf is coherent.  The étale charts that are affine
+with Noetherian ring of functions cover the space.  Over such a chart the relations between finitely
+many sections are finitely generated, and by flatness they generate the relations over every such
+chart above it.
 
 ## Main results
 
-All three live in the namespace `AlgebraicGeometry.Space`, whose name is dropped here because
-the third of them is too long to qualify on one line.
-
-* `isFiniteType_relations_of_isCartesian_of_isLocallyNoetherian`: on a locally Noetherian
-  algebraic space, the relations among a finite family of sections of a module cartesian on
-  affine charts are of finite type on the slice site.
-* `isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian`: such a module is coherent on the
-  small étale ringed site as soon as it is of finite type.
-* `isCoherent_iff_isQuasicoherent_and_isFiniteType_of_isCartesian_of_isLocallyNoetherian` is
-  the resulting form of Stacks 07UB(1) ⇔ 07UB(2).
-
-## Implementation notes
-
-The three results carry `IsCartesianOnAffineCharts` and therefore do **not** carry
-`@[stacks 07UB]`.  Deriving it from `SheafOfModules.IsQuasicoherentOnSite` is the chart
-criterion `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite`, which is
-not imported here; the hypothesis is the same one carried by
-`AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections` and by the kernel and cokernel
-results
-built on it, and no second spelling of it is introduced.  Its name is part of each name below
-for that reason: the three general forms in `CoherentModules` carry it too, so what distinguishes
-these is only the discharge of the covering, and both inputs are named.
-
-Two partial discharges of the hypothesis are already in the tree, and between them they say what
-is still owed.  A module which is *globally* a coproduct of copies of `𝒪_F` satisfies it
-outright, by `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isColimit_cofan`; and
-`AlgebraicGeometry.Space.SmallEtale.isCartesianOnAffineCharts_of_essSurj` obtains it from
-essential surjectivity of the associated-module functor on the slices at affine charts.  Both of
-those are confined to module universe `u`, the first because `SheafOfModules.free` exists only
-there.  Neither gets as far as quasi-coherence: `SheafOfModules.IsQuasicoherentOnSite` presents
-the module only on the members of *some* covering of an affine chart, and the passage from that
-to a presentation over the chart itself is the localization step of Stacks 03DX(2) which neither
-lemma performs.
-
-The general forms in `CoherentModules` ask for the base change property only *between the `Good`
-charts*, so a module trivialized on each chart of a covering satisfies them with no 03DX input
-at all; that is the route of
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteLocallyFreeCoherent`, and it is why
-the three
-results below, which fix `Good` before knowing the module, are the ones that still have to carry
-`IsCartesianOnAffineCharts` in full.
-
-The module universe here is free, as it is in Stacks 07UB(2).  Nothing in this file synthesizes
-a sheafification, a cokernel or an abelian structure on the ambient category of modules, and
-neither `SheafOfModules.IsQuasicoherentOnSite`, `SheafOfModules.IsCoherentOnSite`,
-`PresheafOfModules.IsFiniteType` nor `IsCartesianOnAffineCharts` pins it; in particular
-Mathlib's universe-pinned `SheafOfModules.IsFiniteType` is deliberately not named, the
-sectionwise `PresheafOfModules.IsFiniteType` of Stacks 03DL being used instead.
-
-`AlgebraicGeometry.Space.IsNoetherianAffineChart` exists only so that the `Good`
-predicate is written once; each result below is a single application of the corresponding
-general form of `CoherentModules`, with no proof duplicated.  The passage between the site's own
-`(smallEtaleRingedSite …).C`/`.J` projections and `AlgebraicGeometry.Space.SmallEtale` with
-`AlgebraicGeometry.Space.SmallEtale.topology` is definitional, and so is the identification of
-the ring of global sections with `AlgebraicGeometry.Space.chartRing`.  The two spellings of the
-category of charts carry different `CategoryTheory.Category` instance terms and may not be mixed
-under `rw`, so every statement below is phrased with the ringed site's projections, as the
-general forms are.
+* `exists_covering_through_noetherianAffine`: the Noetherian affine charts cover.
+* `isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType`: the criterion for coherence.
+* `isCoherent_structureSheaf`: the structure sheaf is coherent.
 
 ## References
 
-* [Stacks Project, Tag 07UB](https://stacks.math.columbia.edu/tag/07UB)
-* [Stacks Project, Tag 07UA](https://stacks.math.columbia.edu/tag/07UA)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 03E6](https://stacks.math.columbia.edu/tag/03E6)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03DL, 03DX, 03E6, 03E8, 04JS, 07UA, 07UB
 -/
 
 @[expose] public section
 
-open CategoryTheory Opposite
+open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
-universe u m
+universe u v w m
+
+/-! ### Relations over a Noetherian ring, and their flat base change -/
+
+/-- Over a Noetherian commutative ring the relations between finitely many elements of a module are
+generated by finitely many of them. -/
+theorem IsNoetherianRing.exists_fin_generating_relations {A : Type*} [CommRing A]
+    [IsNoetherianRing A] {M : Type*} [AddCommGroup M] [Module A M] {n : ℕ} (s : Fin n → M) :
+    ∃ (k : ℕ) (g : Fin k → Fin n → A),
+      (∀ j, ∑ i, g j i • s i = 0) ∧
+        ∀ x : Fin n → A, ∑ i, x i • s i = 0 →
+          ∃ b : Fin k → A, ∀ i, x i = ∑ j, b j * g j i := by
+  classical
+  set L : (Fin n → A) →ₗ[A] M := Fintype.linearCombination A s with hL
+  have hmem : ∀ x : Fin n → A, x ∈ LinearMap.ker L ↔ ∑ i, x i • s i = 0 := by
+    intro x
+    rw [LinearMap.mem_ker, hL, Fintype.linearCombination_apply]
+  obtain ⟨k, g₀, hg₀⟩ :=
+    Submodule.fg_iff_exists_fin_generating_family.1 (IsNoetherian.noetherian (LinearMap.ker L))
+  refine ⟨k, fun j ↦ (g₀ j : Fin n → A), fun j ↦ ?_, fun x hx ↦ ?_⟩
+  · exact (hmem _).1 (hg₀ ▸ Submodule.subset_span ⟨j, rfl⟩)
+  · have hx' : x ∈ Submodule.span A (Set.range g₀) := by rw [hg₀]; exact (hmem x).2 hx
+    obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun A).1 hx'
+    exact ⟨b, fun i ↦ by simpa [Finset.sum_apply, smul_eq_mul] using (congrFun hb i).symm⟩
+
+/-- Let `A'` be a flat `A`-algebra, and let the relations between `s₁, …, sₙ` in an `A`-module `M`
+be generated by `g₁, …, g_k`.  If `∑ᵢ tᵢ ⊗ sᵢ = 0` in `A' ⊗[A] M`, then the tuple `(tᵢ)` is a
+combination of the images of the `g_j` over `A'`. -/
+theorem Module.Flat.exists_coeffs_of_sum_tmul_eq_zero {A A' : Type*} [CommRing A] [CommRing A']
+    [Algebra A A'] [Module.Flat A A'] {M : Type*} [AddCommGroup M] [Module A M]
+    {n k : ℕ} (s : Fin n → M) (g : Fin k → Fin n → A)
+    (hspan : ∀ x : Fin n → A, ∑ i, x i • s i = 0 →
+      ∃ b : Fin k → A, ∀ i, x i = ∑ j, b j * g j i)
+    (t : Fin n → A') (ht : ∑ i, t i ⊗ₜ[A] s i = (0 : A' ⊗[A] M)) :
+    ∃ c : Fin k → A', ∀ i, t i = ∑ j, c j * algebraMap A A' (g j i) := by
+  have ht' : ∑ i, s i ⊗ₜ[A] t i = (0 : M ⊗[A] A') := by
+    have h := congrArg (TensorProduct.comm A A' M) ht
+    rw [map_sum, map_zero] at h
+    simpa only [TensorProduct.comm_tmul] using h
+  obtain ⟨l, a, y, hay, has⟩ :=
+    TensorProduct.vanishesTrivially_of_sum_tmul_eq_zero_of_rTensor_injective A
+      (Module.Flat.rTensor_preserves_injective_linearMap _ Subtype.val_injective) ht'
+  choose b hb using fun j : Fin l ↦ hspan (fun i ↦ a i j) (has j)
+  refine ⟨fun r ↦ ∑ j, algebraMap A A' (b j r) * y j, fun i ↦ ?_⟩
+  rw [hay i]
+  have h1 : ∀ j : Fin l, a i j • y j
+      = ∑ r, algebraMap A A' (b j r) * algebraMap A A' (g r i) * y j := by
+    intro j
+    rw [Algebra.smul_def, hb j i, map_sum]
+    simp only [map_mul, Finset.sum_mul]
+  rw [Finset.sum_congr rfl fun j _ ↦ h1 j, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun r _ ↦ by
+    rw [Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+
+namespace CategoryTheory.GrothendieckTopology
+
+/-- If every object of a site has a covering sieve whose members factor through objects with the
+property `Good`, then the objects over `U` with the property `Good` cover the slice at `U`. -/
+lemma coversTop_over_subtype {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+    (Good : C → Prop) (U : C)
+    (hcov : ∀ W : C, ∃ Sv : Sieve W, Sv ∈ J W ∧
+      ∀ ⦃Y : C⦄ (h : Y ⟶ W), Sv h →
+        ∃ (A : C) (l : Y ⟶ A) (m : A ⟶ W), Good A ∧ h = l ≫ m) :
+    (J.over U).CoversTop (Subtype.val : {V : Over U // Good V.left} → Over U) := by
+  intro Z
+  obtain ⟨Sv, hSv, hfac⟩ := hcov Z.left
+  refine (J.over U).superset_covering ?_ (J.overEquiv_symm_mem_over Z Sv hSv)
+  intro Y q hq
+  rw [Sieve.overEquiv_symm_iff] at hq
+  obtain ⟨A, l, mm, hA, hql⟩ := hfac q.left hq
+  rw [Sieve.mem_ofObjects_iff]
+  refine ⟨⟨Over.mk (mm ≫ Z.hom), hA⟩, ⟨Over.homMk l ?_⟩⟩
+  change l ≫ mm ≫ Z.hom = Y.hom
+  rw [← Category.assoc, ← hql]
+  exact Over.w q
+
+end CategoryTheory.GrothendieckTopology
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- An étale chart of `F` is a *Noetherian affine chart* when the scheme underlying it is affine
-with Noetherian ring of global sections.  Affineness is `AlgebraicGeometry.Space.IsAffineChart`
-rather than a second spelling of it.
+/-! ### Noetherian affine charts cover -/
 
-This is the `Good` predicate with which the general coherence results of
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules` are instantiated below.
-It is spelled as
-in `AlgebraicGeometry.Space.exists_covering_through_noetherianAffine`, which is what supplies the
-covering, and its two components discharge the remaining two hypotheses of those results, each
-by a projection and each only up to definitional equality: the affineness hypothesis there is
-phrased with the composite functor `SmallEtale.toOver ⋙ BigFppfOver.toScheme` and the Noetherian
-one with `AlgebraicGeometry.Space.chartRing`. -/
+/-- An étale chart is Noetherian affine if its scheme is affine with Noetherian ring of functions.
+-/
 abbrev IsNoetherianAffineChart (A : SmallEtale B S hS F) : Prop :=
   IsAffineChart B S hS F A ∧
     IsNoetherianRing (Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS F).obj A))))
 
-/-- **The relations clause of coherence on a locally Noetherian algebraic space.**  The
-relations among a finite family of sections of a module cartesian on affine charts, over any
-étale chart `U` of a locally Noetherian algebraic space, are of finite type on the slice site
-at `U`.
+/-- A morphism of étale charts that is surjective on schemes generates a covering sieve. -/
+theorem sieve_generate_singleton_chart_mem_topology {P W : SmallEtale B S hS F} (c : P ⟶ W)
+    (hcs : Surjective ((BigFppfOver.toScheme B S hS).map
+      ((SmallEtale.toOver B S hS F).map c))) :
+    Sieve.generate (Presieve.singleton c) ∈ SmallEtale.topology B S hS F W := by
+  have hpre : Presieve.singleton c ∈ SmallEtale.precoverage B S hS F W := by
+    rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_singleton]
+    exact B.singleton_mem_etalePrecoverage _ hcs (etale_toScheme_toOver_map B S hS F c)
+  exact Precoverage.generate_mem_toGrothendieck hpre
 
-This is `AlgebraicGeometry.Space.isFiniteType_relations_of_isCartesian` with its covering
-hypotheses discharged at the Noetherian affine charts. -/
-theorem isFiniteType_relations_of_isCartesian_of_isLocallyNoetherian
-    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (M : Modules.{u, m} B S hS F hF) (hcart : IsCartesianOnAffineCharts M)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (n : ℕ) (s : Fin n → M.val.obj (op U)) :
-    PresheafOfModules.IsFiniteType ((smallEtaleRingedSite B S hS F hF).J.over U)
-      (PresheafOfModules.relations M.val s) :=
-  isFiniteType_relations_of_isCartesian B S hS F hF M (IsNoetherianAffineChart B S hS F)
-    (exists_covering_through_noetherianAffine B S hS F hF Fact.out)
-    (fun _ hA => hA.1) (fun _ hA => hA.2)
-    (fun _ _ hA hA' f => hcart _ _ hA.1 hA'.1 f) U n s
+/-- Every étale chart of a locally Noetherian algebraic space has locally Noetherian scheme: a case
+of [Stacks, Tag 03E8]. -/
+theorem isLocallyNoetherian_chart {Y : AlgebraicSpaces B S hS}
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (V : SmallEtale B S hS Y.1) :
+    IsLocallyNoetherian
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) :=
+  (exists_atlas_iff_forall_etale B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)
+    Y.2).1 hY V.1.left V.1.hom V.2
 
-/-- **Stacks 07UB(2) ⇒ 07UB(1) on the site, modulo Stacks 03DX(2).**  A module of finite type on
-a locally Noetherian algebraic space which is cartesian on affine charts is coherent on the
-small étale ringed site.
+variable {F} in
+/-- Restriction of a linear combination of sections. -/
+theorem chartRestrictLinear_sum_smul {hF : IsAlgebraicSpace B S hS F}
+    (M : Modules.{u, m} B S hS F hF) {V W : SmallEtale B S hS F} (g : W ⟶ V) {ι : Type*}
+    [Fintype ι] (c : ι → chartRing B S hS F hF V) (x : ι → M.val.obj (op V)) :
+    chartRestrictLinear M g (∑ j, c j • x j)
+      = ∑ j, chartRestrict (hF := hF) g (c j) • chartRestrictLinear M g (x j) := by
+  rw [map_sum]
+  exact Finset.sum_congr rfl fun j _ ↦ chartRestrictLinear_smul M g (c j) (x j)
 
-Quasi-coherence of the module is not used: it is the base change criterion `hcart` which
-replaces it, and over an affine chart that criterion is what quasi-coherence gives by
-Stacks 03DX(2). -/
+/-- Every étale chart of a locally Noetherian algebraic space has a covering sieve whose members
+factor through Noetherian affine charts. -/
+theorem exists_covering_through_noetherianAffine (hF : IsAlgebraicSpace B S hS F)
+    (hLN : HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (W : SmallEtale B S hS F) :
+    ∃ Sv : Sieve W, Sv ∈ SmallEtale.topology B S hS F W ∧
+      ∀ ⦃Y : SmallEtale B S hS F⦄ (h : Y ⟶ W), Sv h →
+        ∃ (A : SmallEtale B S hS F) (l : Y ⟶ A) (m : A ⟶ W),
+          (IsAffine ((BigFppfOver.toScheme B S hS).obj
+              ((SmallEtale.toOver B S hS F).obj A)) ∧
+            IsNoetherianRing (Scheme.Γ.obj (op ((BigFppfOver.toScheme B S hS).obj
+              ((SmallEtale.toOver B S hS F).obj A))))) ∧ h = l ≫ m := by
+  let T := BigFppfOver.toScheme B S hS
+  let L := SmallEtale.toOver B S hS F
+  let G := AffineEtale.inclusion B S hS F
+  have hdense : G.IsCoverDense (SmallEtale.topology B S hS F) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS F hF).2.isCoverDense'
+  let Sv : Sieve W :=
+    { arrows := fun Y h ↦ ∃ (A : SmallEtale B S hS F) (l : Y ⟶ A) (m : A ⟶ W),
+        (IsAffine (T.obj (L.obj A)) ∧
+          IsNoetherianRing (Scheme.Γ.obj (op (T.obj (L.obj A))))) ∧ h = l ≫ m
+      downward_closed := by
+        rintro Y Z h ⟨A, l, m, hA, rfl⟩ g
+        exact ⟨A, g ≫ l, m, hA, by simp⟩ }
+  refine ⟨Sv, ?_, fun Y h hh ↦ hh⟩
+  refine (SmallEtale.topology B S hS F).superset_covering ?_
+    (G.is_cover_of_isCoverDense (SmallEtale.topology B S hS F) W)
+  rintro Y k ⟨⟨A, lift, map, fac⟩⟩
+  have hA : IsAffine (T.obj (L.obj (G.obj A))) := AffineEtale.isAffine_toScheme B S hS F A
+  have hAN : IsLocallyNoetherian (T.obj (L.obj (G.obj A))) :=
+    isLocallyNoetherian_chart B S hS (Y := ⟨F, hF⟩) hLN (G.obj A)
+  exact ⟨G.obj A, lift, map, ⟨hA, IsLocallyNoetherian.component_noetherian
+    ⟨⊤, isAffineOpen_top (T.obj (L.obj (G.obj A)))⟩⟩, fac.symm⟩
+
+/-! ### Relations between sections -/
+
+variable {B S hS F} {hF : IsAlgebraicSpace B S hS F}
+
+/-- Let `M` be cartesian on affine charts, `φ : V' ⟶ V` a morphism of affine charts, and let the
+relations between the sections `x₁, …, xₙ` of `M` over `V` be generated by `g₁, …, g_k`.  Then the
+relations between their restrictions to `V'` are generated by the restrictions of the `g_j`. -/
+private theorem exists_coeffs_of_sum_smul_chartRestrictLinear_eq_zero
+    {M : Modules.{u, m} B S hS F hF}
+    (hM : IsCartesianOnAffineCharts M) {V V' : SmallEtale B S hS F}
+    (hV : IsAffineChart B S hS F V) (hV' : IsAffineChart B S hS F V') (φ : V' ⟶ V) {n k : ℕ}
+    (x : Fin n → M.val.obj (op V)) (g : Fin k → Fin n → chartRing B S hS F hF V)
+    (hg : ∀ y : Fin n → chartRing B S hS F hF V, ∑ i, y i • x i = 0 →
+      ∃ b : Fin k → chartRing B S hS F hF V, ∀ i, y i = ∑ j, b j * g j i)
+    (t : Fin n → chartRing B S hS F hF V') (ht : ∑ i, t i • chartRestrictLinear M φ (x i) = 0) :
+    ∃ c : Fin k → chartRing B S hS F hF V',
+      ∀ i, t i = ∑ j, c j * chartRestrict (hF := hF) φ (g j i) := by
+  let _ := chartAlgebra (hF := hF) φ
+  have : Module.Flat (chartRing B S hS F hF V) (chartRing B S hS F hF V') :=
+    flat_chartRestrict_of_isAffine (hF := hF) φ hV hV'
+  refine Module.Flat.exists_coeffs_of_sum_tmul_eq_zero (A := chartRing B S hS F hF V)
+    (A' := chartRing B S hS F hF V') x g hg t ((hM _ _ hV hV' φ).1 ?_)
+  rw [map_sum, map_zero, ← ht]
+  exact Finset.sum_congr rfl fun i _ ↦ sectionsBaseChange_tmul M φ _ _
+
+/-- Let `σ₁, …, σ_k` generate the relations between the sections `s₁, …, sₙ` over a Noetherian
+affine chart `V`.  Then they generate them over every chart above `V` that maps to a Noetherian
+affine chart above `V`. -/
+private theorem exists_sum_smul_relations_eq {M : Modules.{u, m} B S hS F hF}
+    (hM : IsCartesianOnAffineCharts M) {U : (smallEtaleRingedSite B S hS F hF).C} {n : ℕ}
+    (s : Fin n → M.val.obj (op U)) {V A W Z : Over U} (hV : IsAffineChart B S hS F V.left)
+    (hA : IsAffineChart B S hS F A.left) {k : ℕ}
+    (σ : Fin k → (PresheafOfModules.relations M.val s).obj (op V))
+    (hσ : ∀ y : Fin n → chartRing B S hS F hF V.left,
+      ∑ i, y i • M.val.restrictₛₗ V.hom.op (s i) = 0 →
+        ∃ b : Fin k → chartRing B S hS F hF V.left, ∀ i, y i = ∑ j, b j * (σ j).val i)
+    (l : Z ⟶ A) (a : A ⟶ W) (f : W ⟶ V) (t : (PresheafOfModules.relations M.val s).obj (op W)) :
+    ∃ c : Fin k → chartRing B S hS F hF Z.left,
+      ∑ j, c j • (PresheafOfModules.relations M.val s).restrictₛₗ ((l ≫ a) ≫ f).op (σ j) =
+        (PresheafOfModules.relations M.val s).restrictₛₗ (l ≫ a).op t := by
+  have hres (i : Fin n) : M.val.restrictₛₗ A.hom.op (s i) =
+      chartRestrictLinear M (a ≫ f).left (M.val.restrictₛₗ V.hom.op (s i)) :=
+    (M.val.congr_map_apply (congrArg Quiver.Hom.op (Over.w (a ≫ f))) (s i)).symm.trans
+      (M.val.map_comp_apply V.hom.op (a ≫ f).left.op (s i))
+  have hrel : ∑ i, chartRestrict (hF := hF) a.left (t.val i) •
+      chartRestrictLinear M (a ≫ f).left (M.val.restrictₛₗ V.hom.op (s i)) = 0 := by
+    have h := ((PresheafOfModules.relations M.val s).restrictₛₗ a.op t).2
+    rw [LinearMap.mem_ker, Fintype.linearCombination_apply] at h
+    simp only [← hres]
+    exact h
+  obtain ⟨c, hc⟩ := exists_coeffs_of_sum_smul_chartRestrictLinear_eq_zero hM hV hA (a ≫ f).left _
+    (fun j ↦ (σ j).val) hσ _ hrel
+  refine ⟨fun j ↦ chartRestrict (hF := hF) l.left (c j), Subtype.ext (funext fun i ↦ ?_)⟩
+  refine (SheafOfModules.relations_sum_val Finset.univ _ _ i).trans ?_
+  change ∑ j, chartRestrict (hF := hF) l.left (c j) *
+    chartRestrict (hF := hF) ((l ≫ a) ≫ f).left ((σ j).val i) =
+      chartRestrict (hF := hF) (l.left ≫ a.left) (t.val i)
+  refine Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_)
+    ((map_sum (chartRestrict (hF := hF) l.left) _ _).symm.trans
+      ((congrArg (chartRestrict (hF := hF) l.left) (hc i)).symm.trans
+        (chartRestrict_comp_apply _ _ _).symm))
+  exact (congrArg (chartRestrict (hF := hF) l.left (c j) * ·)
+    ((congrArg (fun φ : Z ⟶ V ↦ chartRestrict (hF := hF) φ.left ((σ j).val i))
+      (Category.assoc l a f)).trans (chartRestrict_comp_apply _ _ _))).trans (map_mul _ _ _).symm
+
+/-- On a locally Noetherian algebraic space, the relations between finitely many sections of a
+module that is cartesian on affine charts are generated by finitely many over each Noetherian affine
+chart. -/
+private theorem exists_generators_relations_of_isCartesian
+    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
+    {M : Modules.{u, m} B S hS F hF} (hM : IsCartesianOnAffineCharts M)
+    {U : (smallEtaleRingedSite B S hS F hF).C} {n : ℕ} (s : Fin n → M.val.obj (op U)) (V : Over U)
+    (hV : IsNoetherianAffineChart B S hS F V.left) :
+    ∃ (k : ℕ) (σ : Fin k → (PresheafOfModules.relations M.val s).obj (op V)),
+      PresheafOfModules.Generates ((smallEtaleRingedSite B S hS F hF).J.over U)
+        (PresheafOfModules.relations M.val s) σ := by
+  let _ := instCommRingChartRing B S hS F hF V.left
+  have : IsNoetherianRing (chartRing B S hS F hF V.left) := hV.2
+  obtain ⟨k, g, hg, hspan⟩ := IsNoetherianRing.exists_fin_generating_relations
+    (A := chartRing B S hS F hF V.left) fun i ↦ M.val.restrictₛₗ V.hom.op (s i)
+  let σ (j : Fin k) : (PresheafOfModules.relations M.val s).obj (op V) :=
+    ⟨g j, LinearMap.mem_ker.2 ((Fintype.linearCombination_apply _ _ _).trans (hg j))⟩
+  refine ⟨k, σ, fun W f t ↦ ?_⟩
+  obtain ⟨R, hR, hfac⟩ := exists_covering_through_noetherianAffine B S hS F hF Fact.out W.left
+  refine ⟨(Sieve.overEquiv W).symm R,
+    (smallEtaleRingedSite B S hS F hF).J.overEquiv_symm_mem_over W R hR, fun Z q hq ↦ ?_⟩
+  obtain ⟨A, l, a, hA, hla⟩ := hfac q.left ((Sieve.overEquiv_symm_iff R q).1 hq)
+  let l' : Z ⟶ Over.mk (a ≫ W.hom) := Over.homMk l
+    ((Category.assoc l a W.hom).symm.trans ((congrArg (· ≫ W.hom) hla.symm).trans (Over.w q)))
+  have hq' : q = l' ≫ Over.homMk a := Over.OverMorphism.ext hla
+  rw [hq']
+  exact exists_sum_smul_relations_eq hM s hV.1 hA.1 σ hspan l' (Over.homMk a) f t
+
+/-! ### The criterion for coherence -/
+
+variable (B S hS F) (hF)
+
+/-- A module of finite type on a locally Noetherian algebraic space that is cartesian on affine
+charts is coherent on the small étale site. -/
 theorem isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian
-    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     (M : Modules.{u, m} B S hS F hF) (hcart : IsCartesianOnAffineCharts M)
     (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :
     SheafOfModules.IsCoherentOnSite M :=
-  .mk' hft (isFiniteType_relations_of_isCartesian_of_isLocallyNoetherian B S hS F hF M hcart)
+  .mk' hft fun U _ s ↦ ⟨{V : Over U // IsNoetherianAffineChart B S hS F V.left}, Subtype.val,
+    (smallEtaleRingedSite B S hS F hF).J.coversTop_over_subtype _ U
+      (exists_covering_through_noetherianAffine B S hS F hF Fact.out),
+    fun V ↦ exists_generators_relations_of_isCartesian hcart s V.1 V.2⟩
 
-/-- **Stacks 07UB(1) ⇔ 07UB(2), modulo Stacks 03DX(2).**  A module on a locally Noetherian
-algebraic space which is cartesian on affine charts is coherent exactly when it is
-quasi-coherent and of finite type.
-
-The forward direction is the two parent projections of `AlgebraicGeometry.Space.IsCoherent` and
-needs neither the hypothesis `hcart` nor local Noetherianity; the reverse direction is
-`AlgebraicGeometry.Space.isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian`.  The module
-universe is free, as it is in Stacks 07UB(2).
-
-The single hypothesis `hcart` is Stacks 03DX(2) for the charts of `F`, so this statement does
-not carry `@[stacks 07UB]`. -/
+/-- A module on a locally Noetherian algebraic space that is cartesian on affine charts is coherent
+if and only if it is quasi-coherent and of finite type. -/
 theorem isCoherent_iff_isQuasicoherent_and_isFiniteType_of_isCartesian_of_isLocallyNoetherian
-    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     (M : Modules.{u, m} B S hS F hF) (hcart : IsCartesianOnAffineCharts M) :
     IsCoherent B S hS F hF M ↔
       (M.IsQuasicoherentOnSite ∧
         PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :=
-  isCoherent_iff_isQuasicoherent_and_isFiniteType_of_isCartesian B S hS F hF M
-    (IsNoetherianAffineChart B S hS F)
-    (exists_covering_through_noetherianAffine B S hS F hF Fact.out)
-    (fun _ hA => hA.1) (fun _ hA => hA.2)
-    (fun _ _ hA hA' f => hcart _ _ hA.1 hA'.1 f)
+  ⟨fun h ↦ ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite.isFiniteType⟩, fun h ↦
+    { __ := h.1
+      __ := isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian B S hS F hF M hcart h.2 }⟩
+
+/-- A module on a locally Noetherian algebraic space is coherent if and only if it is quasi-coherent
+and of finite type. -/
+@[stacks 07UB "conditions (1) and (2)"]
+theorem isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType
+    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
+    (M : Modules.{u, u} B S hS F hF) :
+    IsCoherent B S hS F hF M ↔
+      (M.IsQuasicoherentOnSite ∧
+        PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :=
+  ⟨fun h ↦ ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite.isFiniteType⟩, fun h ↦
+    (isCoherent_iff_isQuasicoherent_and_isFiniteType_of_isCartesian_of_isLocallyNoetherian
+      B S hS F hF M (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF M h.1)).2 h⟩
+
+/-- The structure sheaf of a locally Noetherian algebraic space is coherent. -/
+@[stacks 07UB "structure sheaf"]
+instance isCoherent_structureSheaf
+    [Fact (HasEtaleLocalProperty B S hS F (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))] :
+    IsCoherent B S hS F hF
+      (SheafOfModules.unit (ringSheaf (smallEtaleRingedSite B S hS F hF).O)) :=
+  (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS F hF _).2
+    ⟨SheafOfModules.isQuasicoherentOnSite_unit _, PresheafOfModules.isFiniteType_unit _⟩
 
 end AlgebraicGeometry.Space
 

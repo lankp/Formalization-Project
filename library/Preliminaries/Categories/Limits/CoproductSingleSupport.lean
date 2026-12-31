@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/CoproductSingleSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -30,9 +30,9 @@ public def coprodIsoOfSingleSupport {D : Type*} [Category D] [Preadditive D] {ι
     (A : ι → D) [HasCoproduct A] (i₀ : ι) (h : ∀ i, i ≠ i₀ → IsZero (A i)) :
     ∐ A ≅ A i₀ := by
   classical
-  refine ⟨Sigma.desc (fun i => if hi : i = i₀ then eqToHom (congrArg A hi) else 0),
+  refine ⟨Sigma.desc (fun i ↦ if hi : i = i₀ then eqToHom (congrArg A hi) else 0),
     Sigma.ι A i₀, ?_, by simp⟩
-  refine Sigma.hom_ext _ _ fun i => ?_
+  refine Sigma.hom_ext _ _ fun i ↦ ?_
   by_cases hi : i = i₀
   · subst hi
     simp

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/Flat/FlatCompletion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,18 +11,18 @@ public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.TensorLimit
 /-!
 # Flatness of the adic completion of a module
 
-This file proves that the `I`-adic completion of a flat module over a Noetherian ring is flat, that
-the completion `(⊕_{α ∈ A} R)^∧` is flat, and that `R^∧` is Noetherian and `M^∧` is flat over
-`R^∧` when `I` is finitely generated, `R/I` is Noetherian, `M/IM` is flat over `R/I` and
-`Tor₁ᴿ(M, R/I) = 0`.
+The `I`-adic completion of a flat module over a Noetherian ring is flat, in particular
+`(⊕_{α ∈ A} R)^∧`.  If `I` is finitely generated, `R/I` is Noetherian, `M/IM` is flat over `R/I` and
+`Tor₁ᴿ(M, R/I) = 0`, then `R^∧` is Noetherian and `M^∧` is flat over `R^∧`.
 
 ## Main definitions
 
-* `quotientTower`, `adicCompletionCone`, `adicCompletionIsLimit`
+* `AdicCompletion.quotientTower`, `AdicCompletion.quotientCone`,
+  `AdicCompletion.isLimitQuotientCone`
 
 ## Main results
 
-* `adicCompletion_flat_of_flat`
+* `AdicCompletion.flat_of_flat`
 * `AdicCompletion.flat_directSum`
 * `AdicCompletion.isNoetherianRing_and_flat_of_flat_quotient`
 -/
@@ -45,7 +45,7 @@ open scoped TensorProduct
 
 /-- The tower of quotients `M ⧸ Iⁿ • ⊤` of a module `M`, with the canonical projections as
 transition maps. -/
-noncomputable def quotientTower {R : Type u} [CommRing R] (I : Ideal R)
+noncomputable def AdicCompletion.quotientTower {R : Type u} [CommRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] : ℕᵒᵖ ⥤ ModuleCat.{u} R where
   obj n := ModuleCat.of R (M ⧸ (I ^ n.unop • (⊤ : Submodule R M)))
   map {n m} f := ModuleCat.ofHom (AdicCompletion.transitionMap I M (leOfHom f.unop))
@@ -58,10 +58,10 @@ noncomputable def quotientTower {R : Type u} [CommRing R] (I : Ideal R)
     ext x
     rfl
 
-/-- The cone over `quotientTower I M` with vertex the `I`-adic completion of `M` and the
-evaluation maps as projections. -/
-noncomputable def adicCompletionCone {R : Type u} [CommRing R] (I : Ideal R)
-    (M : Type u) [AddCommGroup M] [Module R M] : Cone (quotientTower I M) where
+/-- The cone over `AdicCompletion.quotientTower I M` with vertex the `I`-adic completion of `M` and
+the evaluation maps as projections. -/
+noncomputable def AdicCompletion.quotientCone {R : Type u} [CommRing R] (I : Ideal R)
+    (M : Type u) [AddCommGroup M] [Module R M] : Cone (AdicCompletion.quotientTower I M) where
   pt := ModuleCat.of R (AdicCompletion I M)
   π := {
     app n := ModuleCat.ofHom (AdicCompletion.eval I M n.unop)
@@ -70,20 +70,20 @@ noncomputable def adicCompletionCone {R : Type u} [CommRing R] (I : Ideal R)
       ext x
       exact (x.property (leOfHom f.unop)).symm }
 
-/-- The `I`-adic completion of `M` is the limit of the tower `quotientTower I M`. -/
-noncomputable def adicCompletionIsLimit {R : Type u} [CommRing R] (I : Ideal R)
-    (M : Type u) [AddCommGroup M] [Module R M] : IsLimit (adicCompletionCone I M) :=
+/-- The `I`-adic completion of `M` is the limit of the tower `AdicCompletion.quotientTower I M`. -/
+noncomputable def AdicCompletion.isLimitQuotientCone {R : Type u} [CommRing R] (I : Ideal R)
+    (M : Type u) [AddCommGroup M] [Module R M] : IsLimit (AdicCompletion.quotientCone I M) :=
   IsLimit.mk
-    (fun s => ModuleCat.ofHom {
-      toFun := fun x => ⟨fun n => (s.π.app (.op n)) x, by
+    (fun s ↦ ModuleCat.ofHom {
+      toFun := fun x ↦ ⟨fun n ↦ (s.π.app (.op n)) x, by
         intro m n h
         have hw := s.w (homOfLE h).op
-        have := congrArg (fun f : s.pt ⟶ (quotientTower I M).obj (.op m) => f x) hw
+        have := congrArg (fun f : s.pt ⟶ (AdicCompletion.quotientTower I M).obj (.op m) ↦ f x) hw
         change (AdicCompletion.transitionMap I M h) ((s.π.app (.op n)) x) =
           (s.π.app (.op m)) x at this
         exact this⟩
-      map_add' x y := AdicCompletion.ext fun n => (s.π.app (.op n)).hom.map_add x y
-      map_smul' r x := AdicCompletion.ext fun n => (s.π.app (.op n)).hom.map_smul r x })
+      map_add' x y := AdicCompletion.ext fun n ↦ (s.π.app (.op n)).hom.map_add x y
+      map_smul' r x := AdicCompletion.ext fun n ↦ (s.π.app (.op n)).hom.map_smul r x })
     (by
       intro s n
       ext x
@@ -91,18 +91,19 @@ noncomputable def adicCompletionIsLimit {R : Type u} [CommRing R] (I : Ideal R)
     (by
       intro s f hf
       ext x
-      refine AdicCompletion.ext fun n => ?_
-      have h := congrArg (fun g : s.pt ⟶ (quotientTower I M).obj (.op n) => g x) (hf (.op n))
+      refine AdicCompletion.ext fun n ↦ ?_
+      have h := congrArg (fun g : s.pt ⟶ (AdicCompletion.quotientTower I M).obj (.op n) ↦ g x)
+        (hf (.op n))
       exact h)
 
 /-- The `I`-adic completion of a flat module over a Noetherian ring is flat. -/
-theorem adicCompletion_flat_of_flat {R : Type u} [CommRing R]
+theorem AdicCompletion.flat_of_flat {R : Type u} [CommRing R]
     [IsNoetherianRing R] (I : Ideal R)
     (M : Type u) [AddCommGroup M] [Module R M] [Module.Flat R M] :
     Module.Flat R (AdicCompletion I M) := by
-  let F := quotientTower I M
+  let F := AdicCompletion.quotientTower I M
   let qmod : ∀ n : ℕ, Module (R ⧸ I ^ n) (F.obj (.op n)) :=
-    fun n => Module.instQuotientIdealSubmoduleHSMulTop M (I ^ n)
+    fun n ↦ Module.instQuotientIdealSubmoduleHSMulTop M (I ^ n)
   have hscalar : ∀ n : ℕ, let := qmod n
       IsScalarTower R (R ⧸ I ^ n) (F.obj (.op n)) := by
     intro n
@@ -110,13 +111,14 @@ theorem adicCompletion_flat_of_flat {R : Type u} [CommRing R]
     infer_instance
   have hflat : ∀ n : ℕ, let := qmod n
       Module.Flat (R ⧸ I ^ n) (F.obj (.op n)) :=
-    fun n => Module.Flat.quotient_smul_top (I ^ n)
+    fun n ↦ Module.Flat.quotient_smul_top (I ^ n)
   have hsurj : ∀ n : ℕ, Function.Surjective
       (F.map (homOfLE (Nat.le_succ n)).op) :=
-    fun n => transitionMap_surjective I M (Nat.le_succ n)
+    fun n ↦ transitionMap_surjective I M (Nat.le_succ n)
   have : Module.Flat R (limit.cone F).pt :=
     (flat_limit_and_tensor_limit_of_flat_quotients I F qmod hscalar hflat hsurj).1
-  let e := ((limit.isLimit F).conePointUniqueUpToIso (adicCompletionIsLimit I M)).toLinearEquiv
+  let e := ((limit.isLimit F).conePointUniqueUpToIso
+    (AdicCompletion.isLimitQuotientCone I M)).toLinearEquiv
   exact Module.Flat.of_linearEquiv e.symm
 
 private theorem ulift_pow_smul_top {R : Type u} [CommRing R]
@@ -128,6 +130,8 @@ private theorem ulift_pow_smul_top {R : Type u} [CommRing R]
   simpa using Submodule.restrictScalars_map_smul_eq (I ^ n)
     (⊤ : Submodule (ULift.{v} R) M)
 
+/-- The quotient of `M` by the `n`-th power of the ideal is the same over `R` and over the lift of
+`R` to a larger universe. -/
 private noncomputable def uliftQuotientEquiv {R : Type u} [CommRing R]
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] (n : ℕ) :
     (M ⧸ ((I.map (algebraMap R (ULift.{v} R))) ^ n •
@@ -165,22 +169,23 @@ private theorem uliftQuotientEquiv_transition {R : Type u} [CommRing R]
     simp only [Submodule.mkQ_apply, uliftQuotientEquiv_mk]
     exact (Submodule.factor_mk (Submodule.pow_smul_top_le I M h) x).symm
 
+/-- The completion of `M` is the same over `R` and over the lift of `R` to a larger universe. -/
 private noncomputable def uliftAdicCompletionEquiv {R : Type u} [CommRing R]
     (I : Ideal R) (M : Type v) [AddCommGroup M] [Module R M] :
     AdicCompletion (I.map (algebraMap R (ULift.{v} R))) M ≃ₗ[R]
       AdicCompletion I M where
-  toFun x := ⟨fun n => uliftQuotientEquiv I M n (x.val n), by
+  toFun x := ⟨fun n ↦ uliftQuotientEquiv I M n (x.val n), by
     intro m n h
     rw [← uliftQuotientEquiv_transition I M h, x.property h]⟩
-  invFun x := ⟨fun n => (uliftQuotientEquiv I M n).symm (x.val n), by
+  invFun x := ⟨fun n ↦ (uliftQuotientEquiv I M n).symm (x.val n), by
     intro m n h
     apply (uliftQuotientEquiv I M m).injective
     rw [uliftQuotientEquiv_transition I M h]
     simp [x.property h]⟩
-  left_inv x := AdicCompletion.ext fun n => (uliftQuotientEquiv I M n).symm_apply_apply (x.val n)
-  right_inv x := AdicCompletion.ext fun n => (uliftQuotientEquiv I M n).apply_symm_apply (x.val n)
-  map_add' x y := AdicCompletion.ext fun n => (uliftQuotientEquiv I M n).map_add (x.val n) (y.val n)
-  map_smul' r x := AdicCompletion.ext fun n => (uliftQuotientEquiv I M n).map_smul r (x.val n)
+  left_inv x := AdicCompletion.ext fun n ↦ (uliftQuotientEquiv I M n).symm_apply_apply (x.val n)
+  right_inv x := AdicCompletion.ext fun n ↦ (uliftQuotientEquiv I M n).apply_symm_apply (x.val n)
+  map_add' x y := AdicCompletion.ext fun n ↦ (uliftQuotientEquiv I M n).map_add (x.val n) (y.val n)
+  map_smul' r x := AdicCompletion.ext fun n ↦ (uliftQuotientEquiv I M n).map_smul r (x.val n)
 
 private theorem adicCompletion_flat_of_flat_general {R : Type u} [CommRing R]
     [IsNoetherianRing R] (I : Ideal R)
@@ -194,7 +199,7 @@ private theorem adicCompletion_flat_of_flat_general {R : Type u} [CommRing R]
   let N := ULift.{u} M
   have hN : Module.Flat S N := Module.Flat.ulift_right_iff.mpr hM
   have hS : Module.Flat S (AdicCompletion J N) :=
-    adicCompletion_flat_of_flat J N
+    AdicCompletion.flat_of_flat J N
   have hSM : Module.Flat S (AdicCompletion J M) := by
     let e := (AdicCompletion.congr J (ULift.moduleEquiv : N ≃ₗ[S] M)).restrictScalars S
     exact Module.Flat.of_linearEquiv e.symm
@@ -203,20 +208,18 @@ private theorem adicCompletion_flat_of_flat_general {R : Type u} [CommRing R]
   exact Module.Flat.of_linearEquiv (uliftAdicCompletionEquiv I M).symm
 
 /-- For a Noetherian ring `R` and an ideal `I`, the `I`-adic completion `(⊕_{α ∈ A} R)^∧` of an
-arbitrary direct sum of copies of `R` is a flat `R`-module. -/
-@[stacks 06LE, ega "0 7.3.3" "more general", sga "1 IV 3.1" "more general"]
+arbitrary direct sum of copies of `R` is a flat `R`-module. See also [EGA, 0 7.3.3],
+[SGA, 1 IV 3.1]. -/
+@[stacks 06LE]
 theorem AdicCompletion.flat_directSum
     (R : Type u) [CommRing R] (I : Ideal R) (A : Type v) [IsNoetherianRing R] :
-    Module.Flat R (AdicCompletion I (DirectSum A (fun _ : A => R))) := by
-  have : Module.Flat R (DirectSum A (fun _ : A => R)) := inferInstance
+    Module.Flat R (AdicCompletion I (DirectSum A (fun _ : A ↦ R))) := by
+  have : Module.Flat R (DirectSum A (fun _ : A ↦ R)) := inferInstance
   exact adicCompletion_flat_of_flat_general I _
 
 end FlatDirectSum
 
 section CompletionFlat
-
-set_option maxRecDepth 4096
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -231,13 +234,34 @@ private theorem flat_of_equiv {R S M N : Type*} [CommRing R] [CommRing S]
   have hx' : ∑ i, e (a i) • f (x i) = 0 := by
     simpa only [map_sum, hf, map_zero] using congrArg f hx
   obtain ⟨k, b, y, hxy, hab⟩ := Module.Flat.isTrivialRelation_of_sum_smul_eq_zero hx'
-  refine ⟨k, fun i j => e.symm (b i j), fun j => f.symm (y j), ?_, ?_⟩
+  refine ⟨k, fun i j ↦ e.symm (b i j), fun j ↦ f.symm (y j), ?_, ?_⟩
   · intro i
     apply f.injective
     simpa only [map_sum, hf, e.apply_symm_apply, f.apply_symm_apply] using hxy i
   · intro j
     apply e.injective
     simpa only [map_sum, map_mul, e.apply_symm_apply, map_zero] using hab j
+
+/-- A semilinear isomorphism over an isomorphism of the quotient rings preserves flatness. -/
+private theorem flat_iff_of_semilinear_equiv {R S M N : Type*} [CommRing R] [CommRing S]
+    [AddCommGroup M] [AddCommGroup N] [Module R M] [Module S N] {e : R ≃+* S} {I : Ideal R}
+    {J : Ideal S} [RingHomInvPair (↑e : R →+* S) (↑e.symm : S →+* R)]
+    [RingHomInvPair (↑e.symm : S →+* R) (↑e : R →+* S)]
+    {q : (M ⧸ I • (⊤ : Submodule R M)) ≃ₛₗ[(↑e : R →+* S)] N ⧸ J • (⊤ : Submodule S N)}
+    {er : R ⧸ I ≃+* S ⧸ J} (hq : ∀ r x, q (r • x) = er r • q x) :
+    Module.Flat (R ⧸ I) (M ⧸ I • (⊤ : Submodule R M))
+      ↔ Module.Flat (S ⧸ J) (N ⧸ J • (⊤ : Submodule S N)) := by
+  constructor
+  · intro h
+    let := h
+    apply flat_of_equiv er.symm q.toAddEquiv.symm
+    intro r x
+    apply q.injective
+    change q (q.symm (r • x)) = q (er.symm r • q.symm x)
+    rw [hq, q.apply_symm_apply, er.apply_symm_apply, q.apply_symm_apply]
+  · intro h
+    let := h
+    exact flat_of_equiv er q.toAddEquiv hq
 
 private theorem flat_quotient_iff_of_equiv {R S M N : Type*} [CommRing R] [CommRing S]
     [AddCommGroup M] [AddCommGroup N] [Module R M] [Module S N]
@@ -254,11 +278,11 @@ private theorem flat_quotient_iff_of_equiv {R S M N : Type*} [CommRing R] [CommR
     subst J
     apply le_antisymm
     · rw [Submodule.map_le_iff_le_comap]
-      refine Submodule.smul_le.2 fun r hr x _ => ?_
+      refine Submodule.smul_le.2 fun r hr x _ ↦ ?_
       change f (r • x) ∈ I.map e • (⊤ : Submodule S N)
       rw [hf]
       exact Submodule.smul_mem_smul (Ideal.mem_map_of_mem e hr) Submodule.mem_top
-    · refine Submodule.smul_le.2 fun s hs y _ => ?_
+    · refine Submodule.smul_le.2 fun s hs y _ ↦ ?_
       obtain ⟨r, hr, rfl⟩ := (Ideal.mem_map_iff_of_surjective e e.surjective).mp hs
       refine Submodule.mem_map.2 ⟨r • f.symm y,
         Submodule.smul_mem_smul hr Submodule.mem_top, ?_⟩
@@ -272,17 +296,33 @@ private theorem flat_quotient_iff_of_equiv {R S M N : Type*} [CommRing R] [CommR
     change Submodule.Quotient.mk (f (r • x)) =
       (Submodule.Quotient.mk (e r • f x) : N ⧸ J • (⊤ : Submodule S N))
     rw [hf]
-  constructor
-  · intro h
-    let := h
-    apply flat_of_equiv er.symm q.toAddEquiv.symm
-    intro r x
-    apply q.injective
-    change q (q.symm (r • x)) = q (er.symm r • q.symm x)
-    rw [hq, q.apply_symm_apply, er.apply_symm_apply, q.apply_symm_apply]
-  · intro h
-    let := h
-    exact flat_of_equiv er q.toAddEquiv hq
+  exact flat_iff_of_semilinear_equiv hq
+
+/-- If the lifted module is flat modulo the lifted ideal with vanishing first Tor, then the module
+is flat modulo each power of the ideal. -/
+private theorem flat_quotient_pow_of_tor1Vanishes_ulift {R : Type u} {M : Type v} [CommRing R]
+    [AddCommGroup M] [Module R M] {I : Ideal R} {n : ℕ} {e : R ≃+* (ULift.{v} R)}
+    {f : M ≃+ (ULift.{u} M)} (hf : ∀ r x, f (r • x) = e r • f x)
+    (hflat' : Module.Flat ((ULift.{v} R) ⧸ (I.map e)) ((ULift.{u} M) ⧸ (I.map e) • (⊤ : Submodule
+      (ULift.{v} R) (ULift.{u} M))))
+    (ht : Tor1Vanishes (ULift.{v} R) (ULift.{u} M) ((ULift.{v} R) ⧸ (I.map e))) :
+    Module.Flat (R ⧸ I ^ n) (M ⧸ I ^ n • (⊤ : Submodule R M)) := by
+  let S : Type (max u v) := ULift.{v} R
+  let N : Type (max v u) := ULift.{u} M
+  let J : Ideal S := I.map e
+  obtain ⟨et⟩ := nonempty_tor_iso_flip S 1
+  have ht' : Tor1Vanishes S (S ⧸ J) N :=
+    ht.of_iso ((et.app (ModuleCat.of S (S ⧸ J))).app (ModuleCat.of S N))
+  have hpow : Module.Flat (S ⧸ J ^ n) (N ⧸ J ^ n • (⊤ : Submodule S N)) := by
+    cases n with
+    | zero =>
+      have : Subsingleton (N ⧸ J ^ 0 • (⊤ : Submodule S N)) := by
+        rw [pow_zero, one_smul]
+        infer_instance
+      infer_instance
+    | succ n => exact flat_quotient_pow J hflat' ht' (n + 1) (Nat.succ_pos n)
+  exact (flat_quotient_iff_of_equiv e f hf (I ^ n) (J ^ n)
+    (Ideal.map_pow e I n).symm).mpr hpow
 
 private theorem flat_quotient_pow_of_isZero_tor
     {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M]
@@ -298,7 +338,7 @@ private theorem flat_quotient_pow_of_isZero_tor
   let e : R ≃+* S := ULift.ringEquiv.symm
   let f : M ≃+ N := (ULift.moduleEquiv : N ≃ₗ[R] M).symm.toAddEquiv
   let J : Ideal S := I.map e
-  have hf : ∀ r x, f (r • x) = e r • f x := fun _ _ => rfl
+  have hf : ∀ r x, f (r • x) = e r • f x := fun _ _ ↦ rfl
   have hflat' := (flat_quotient_iff_of_equiv e f hf I J rfl).mp hflat
   let er := Ideal.quotientEquiv I J e rfl
   let g : (S ⧸ J) ≃ₗ[S] ULift.{v} (R ⧸ I) :=
@@ -319,20 +359,9 @@ private theorem flat_quotient_pow_of_isZero_tor
   have ht : Tor1Vanishes S N (S ⧸ J) :=
     htor.of_iso (((Tor (ModuleCat.{max u v} S) 1).obj (ModuleCat.of S N)).mapIso
       g.toModuleIso)
-  obtain ⟨et⟩ := tor_symm_canonically_iso S 1
-  have ht' : Tor1Vanishes S (S ⧸ J) N :=
-    ht.of_iso ((et.app (ModuleCat.of S (S ⧸ J))).app (ModuleCat.of S N))
-  have hpow : Module.Flat (S ⧸ J ^ n) (N ⧸ J ^ n • (⊤ : Submodule S N)) := by
-    cases n with
-    | zero =>
-      have : Subsingleton (N ⧸ J ^ 0 • (⊤ : Submodule S N)) := by
-        rw [pow_zero, one_smul]
-        infer_instance
-      infer_instance
-    | succ n => exact flat_quotient_pow J hflat' ht' (n + 1) (Nat.succ_pos n)
-  exact (flat_quotient_iff_of_equiv e f hf (I ^ n) (J ^ n)
-    (Ideal.map_pow e I n).symm).mpr hpow
+  exact flat_quotient_pow_of_tor1Vanishes_ulift hf hflat' ht
 
+/-- The projection of the lifted completed ring to `R ⧸ I ^ n`. -/
 private abbrev liftedEval {R : Type u} [CommRing R] (I : Ideal R) (n : ℕ) :
     ULift.{v} (AdicCompletion I R) →+* R ⧸ I ^ n :=
   (AdicCompletion.evalₐ I n).toRingHom.comp ULift.ringEquiv.toRingHom
@@ -361,6 +390,7 @@ private theorem ker_liftedEval {R : Type u} [CommRing R] (I : Ideal R)
           AdicCompletion I R).symm.toRingHom) ^ n = _
       rw [Ideal.map_map, hc]
 
+/-- The structure of a module over the completed ring on `M ⧸ I ^ n M`. -/
 private abbrev quotientModule {R : Type u} [CommRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] (n : ℕ) :
     Module (ULift.{v} (AdicCompletion I R))
@@ -369,6 +399,7 @@ private abbrev quotientModule {R : Type u} [CommRing R] (I : Ideal R)
 
 attribute [local instance] quotientModule
 
+/-- The inverse system of the modules `M ⧸ I ^ n M` over the completed ring. -/
 private noncomputable def completionTower {R : Type u} [CommRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] :
     ℕᵒᵖ ⥤ ModuleCat.{max u v} (ULift.{v} (AdicCompletion I R)) where
@@ -398,6 +429,7 @@ private noncomputable def completionTower {R : Type u} [CommRing R] (I : Ideal R
     induction x using Submodule.Quotient.induction_on
     rfl
 
+/-- The completion of `M` as a cone over the inverse system of the modules `M ⧸ I ^ n M`. -/
 private noncomputable def completionCone {R : Type u} [CommRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] : Cone (completionTower I M) where
   pt := ModuleCat.of _ (ULift.{u} (AdicCompletion I M))
@@ -412,18 +444,19 @@ private noncomputable def completionCone {R : Type u} [CommRing R] (I : Ideal R)
       ext x
       exact congrArg ULift.up (x.down.property (leOfHom f.unop)).symm }
 
+/-- The completion of `M` is the limit of the modules `M ⧸ I ^ n M` over the completed ring. -/
 private noncomputable def completionConeIsLimit {R : Type u} [CommRing R] (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] : IsLimit (completionCone I M) :=
   IsLimit.mk
-    (fun s => ModuleCat.ofHom {
-      toFun x := ⟨⟨fun n => ((s.π.app (.op n)) x).down, by
+    (fun s ↦ ModuleCat.ofHom {
+      toFun x := ⟨⟨fun n ↦ ((s.π.app (.op n)) x).down, by
         intro m n h
-        exact congrArg (fun f : s.pt ⟶ (completionTower I M).obj (.op m) => (f x).down)
+        exact congrArg (fun f : s.pt ⟶ (completionTower I M).obj (.op m) ↦ (f x).down)
           (s.w (homOfLE h).op)⟩⟩
-      map_add' x y := ULift.down_injective <| AdicCompletion.ext fun n =>
+      map_add' x y := ULift.down_injective <| AdicCompletion.ext fun n ↦
         congrArg ULift.down ((s.π.app (.op n)).hom.map_add x y)
       map_smul' r x := by
-        refine ULift.down_injective (AdicCompletion.ext fun n => ?_)
+        refine ULift.down_injective (AdicCompletion.ext fun n ↦ ?_)
         change ((s.π.app (.op n)) (r • x)).down =
           r.down.val n • ((s.π.app (.op n)) x).down
         rw [AdicCompletion.val_smul_eq_evalₐ_smul]
@@ -432,9 +465,37 @@ private noncomputable def completionConeIsLimit {R : Type u} [CommRing R] (I : I
     (by
       intro s f hf
       ext x
-      exact ULift.down_injective <| AdicCompletion.ext fun n =>
-        congrArg (fun g : s.pt ⟶ (completionTower I M).obj (.op n) => (g x).down) (hf (.op n)))
+      exact ULift.down_injective <| AdicCompletion.ext fun n ↦
+        congrArg (fun g : s.pt ⟶ (completionTower I M).obj (.op n) ↦ (g x).down) (hf (.op n)))
 
+/-- The quotient of the completion of `R` by the `n`-th power of the extension of `I` is `R / I^n`.
+-/
+private theorem exists_quotient_pow_ringEquiv {R : Type u} [CommRing R] (I : Ideal R) (hI : I.FG)
+    (n : ℕ) : ∃ e : (ULift.{v} (AdicCompletion I R) ⧸
+      (I.map (algebraMap R (ULift.{v} (AdicCompletion I R)))) ^ n) ≃+* (R ⧸ I ^ n),
+      ∀ a, e (Ideal.Quotient.mk _ a) = liftedEval.{u, v} I n a := by
+  have hsur : Function.Surjective (liftedEval.{u, v} I n) :=
+    (AdicCompletion.surjective_evalₐ I n).comp ULift.down_surjective
+  refine ⟨(Ideal.quotEquivOfEq (ker_liftedEval I hI n).symm).trans
+    (RingHom.quotientKerEquivOfSurjective hsur), fun a ↦ ?_⟩
+  rw [RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk]
+  exact RingHom.quotientKerEquivOfSurjective_apply_mk hsur a
+
+/-- If the action of `A` on `N` factors through `e : A ⧸ J ≃ S`, then `A`, `A ⧸ J` and `N` form a
+scalar tower. -/
+private theorem isScalarTower_compHom {A S N : Type*} [CommRing A] [CommRing S] [AddCommGroup N]
+    [Module A N] [Module S N] {J : Ideal A} (e : (A ⧸ J) ≃+* S)
+    (he : ∀ (a : A) (x : N), a • x = e (Ideal.Quotient.mk J a) • x) :
+    letI : Module (A ⧸ J) N := Module.compHom N e.toRingHom
+    IsScalarTower A (A ⧸ J) N := by
+  let : Module (A ⧸ J) N := Module.compHom N e.toRingHom
+  refine ⟨fun a b x ↦ ?_⟩
+  obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
+  change e (Ideal.Quotient.mk J (a * b)) • x = a • (e (Ideal.Quotient.mk J b) • x)
+  rw [he, map_mul, map_mul, mul_smul]
+
+/-- For a finitely generated ideal `I` with Noetherian completion of `R`, the completion of `M` is
+flat over that of `R` if each `M / I^n M` is flat over `R / I^n`. -/
 private theorem adicCompletion_flat_of_flat_quotients
     {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M]
     (I : Ideal R) (hI : I.FG) [IsNoetherianRing (AdicCompletion I R)]
@@ -443,38 +504,21 @@ private theorem adicCompletion_flat_of_flat_quotients
   let A := ULift.{v} (AdicCompletion I R)
   let J : Ideal A := I.map (algebraMap R A)
   let F := completionTower I M
-  have hsur : ∀ n, Function.Surjective (liftedEval.{u, v} I n) := fun n =>
-    (AdicCompletion.surjective_evalₐ I n).comp ULift.down_surjective
-  let e (n : ℕ) : (A ⧸ J ^ n) ≃+* (R ⧸ I ^ n) :=
-    (Ideal.quotEquivOfEq (ker_liftedEval I hI n).symm).trans
-      (RingHom.quotientKerEquivOfSurjective (hsur n))
-  have he (n : ℕ) (a : A) : e n (Ideal.Quotient.mk (J ^ n) a) = liftedEval I n a := by
-    change (RingHom.quotientKerEquivOfSurjective (hsur n))
-      ((Ideal.quotEquivOfEq (ker_liftedEval I hI n).symm) (Ideal.Quotient.mk (J ^ n) a)) = _
-    rw [Ideal.quotEquivOfEq_mk]
-    exact RingHom.quotientKerEquivOfSurjective_apply_mk (hsur n) a
+  choose e he using exists_quotient_pow_ringEquiv.{u, v} I hI
   let qmod (n : ℕ) : Module (A ⧸ J ^ n) (F.obj (.op n)) :=
     Module.compHom (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) (e n).toRingHom
   have hscalar : ∀ n, let := qmod n
-      IsScalarTower A (A ⧸ J ^ n) (F.obj (.op n)) := by
-    intro n
-    let : Module (A ⧸ J ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) := qmod n
-    change IsScalarTower A (A ⧸ J ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M)))
-    constructor
-    intro a b x
-    obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-    change e n (Ideal.Quotient.mk (J ^ n) (a * b)) • x =
-      liftedEval I n a • (e n (Ideal.Quotient.mk (J ^ n) b) • x)
-    rw [he, he, map_mul, mul_smul]
+      IsScalarTower A (A ⧸ J ^ n) (F.obj (.op n)) := fun n ↦
+    isScalarTower_compHom (N := ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) (e n)
+      fun a x ↦ congrArg (· • x) (he n a).symm
   have hflat' : ∀ n, let := qmod n
-      Module.Flat (A ⧸ J ^ n) (F.obj (.op n)) := by
-    intro n
-    let : Module (A ⧸ J ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) := qmod n
+      Module.Flat (A ⧸ J ^ n) (F.obj (.op n)) := fun n ↦ by
     have := hflat n
+    let : Module (A ⧸ J ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) := qmod n
     have : Module.Flat (R ⧸ I ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))) :=
       Module.Flat.ulift_right_iff.mpr ‹_›
-    change Module.Flat (A ⧸ J ^ n) (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M)))
-    exact flat_of_equiv (e n) (AddEquiv.refl _) (fun _ _ => rfl)
+    exact flat_of_equiv (e n) (AddEquiv.refl (ULift.{u} (M ⧸ I ^ n • (⊤ : Submodule R M))))
+      (fun _ _ ↦ rfl)
   have htrans : ∀ n, Function.Surjective (F.map (homOfLE (Nat.le_succ n)).op) := by
     intro n x
     obtain ⟨y, hy⟩ := transitionMap_surjective I M (Nat.le_succ n) x.down
@@ -490,8 +534,9 @@ private theorem adicCompletion_flat_of_flat_quotients
 
 /-- Let `R` be a commutative ring, `I ⊆ R` a finitely generated ideal and `M` an `R`-module. If
 `R/I` is Noetherian, `M/IM` is flat over `R/I` and `Tor₁ᴿ(M, R/I) = 0`, then the `I`-adic
-completion `R^∧` is a Noetherian ring and the `I`-adic completion `M^∧` is flat over `R^∧`. -/
-@[stacks 0AGW, ega "0 10.2.3" "forward implication"]
+completion `R^∧` is a Noetherian ring and the `I`-adic completion `M^∧` is flat over `R^∧`. See
+also [EGA, 0 10.2.3]. -/
+@[stacks 0AGW]
 theorem AdicCompletion.isNoetherianRing_and_flat_of_flat_quotient
     {R : Type u} {M : Type v} [CommRing R] [AddCommGroup M] [Module R M]
     (I : Ideal R) (hI : I.FG) (hRI : IsNoetherianRing (R ⧸ I))
@@ -502,12 +547,10 @@ theorem AdicCompletion.isNoetherianRing_and_flat_of_flat_quotient
         (ModuleCat.of (ULift.{v} R) (ULift.{v} (R ⧸ I))))) :
     IsNoetherianRing (AdicCompletion I R) ∧
       Module.Flat (AdicCompletion I R) (AdicCompletion I M) := by
-  have := (completion_noetherian R I hRI hI).1
+  have := (isNoetherianRing_and_isAdicComplete_adicCompletion R I hRI hI).1
   exact ⟨this, adicCompletion_flat_of_flat_quotients I hI
     (flat_quotient_pow_of_isZero_tor I hflat htor)⟩
 
 end
 
 end CompletionFlat
-
-end

@@ -2,63 +2,81 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineBaseChangeModuleOfAction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageChartSections
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageCoherence
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDirectImageCartesian
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentNoetherian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsRightExact
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCoveringSet
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.ModuleFinitenessDescent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctionsPushforward
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AlgebraSheafImageQuasicoherent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardExactSequence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoproductCartesian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSourceModuleFMapCompDischarge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FittingIdealPullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSectionChartValue
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismToAffineScheme
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineBijective
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleCounitFork
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplex
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import Preliminaries.CommutativeAlgebra.RingTheory.TensorProduct.PushoutAction
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.LocallyBijective
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.Meromorphic.TotalQuotient
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.Schemes.IdealSheafComapMul
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
 public import SchemeTheory.TopologiesOnSchemes.BaseIdealMultiple
 
 /-!
 # Modules with an action of an algebra, and modules on the base change
 
-Let `p : X ⟶ V` be a morphism from an algebraic space to an affine scheme of the site, let
-`q : W ⟶ V` be a morphism of affine schemes, and let `X' = W ×_V X` with its projections
-`pr : X' ⟶ X` and `pr' : X' ⟶ W`.  Writing `A = Γ(V, 𝒪)` and `R = Γ(W, 𝒪)`, an `𝒪_X`-module `F`
-together with a ring map `ρ : R → End(F)` which on `A` is multiplication by the pulled back
-functions is the same thing as a module over `p^* R̃ = pr_* 𝒪_{X'}`, and Stacks 67.20.10 says
-that a quasi-coherent such module is `pr_* F'` for a unique quasi-coherent `𝒪_{X'}`-module `F'`.
-
-This file constructs `F'` and proves `pr_* F' ≅ F` compatibly with the action of `R`, with no
-appeal to a general relative spectrum: `F'` is the quotient of `pr^* F` by the relations
-`pr^*(ρ r) = r`, for `r ∈ R`, and on the base change `U ×_X X' = U ×_V W` of an affine étale
-chart `U` of `X` its sections are `Γ(U) ⊗_A R ⊗_{Γ(U)} F(U)` modulo those relations, which is
-`F(U)` by `Algebra.IsPushout.sub_tmul_actionLift_mem`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.pullbackFunction`: the pullback `pr'^♯ r` of a function on `W`, a
-  global function on `X'`.
-* `AlgebraicGeometry.Space.moduleOfActionRelations`: the morphism `∐_{r ∈ R} pr^* F ⟶ pr^* F` whose
-  `r`-th component is `pr^*(ρ r) - pr'^♯ r`.
-* `AlgebraicGeometry.Space.moduleOfAction`: the `𝒪_{X'}`-module `F'`, its cokernel.
-* `AlgebraicGeometry.Space.toPushforwardModuleOfAction`: the comparison
-  `F ⟶ pr_* F'`, `s ↦ [1 ⊗ s]`, with `pr_*` computed on the base-changed charts.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isIso_toPushforwardModuleOfAction`: the comparison is an isomorphism
-  when `F` is quasi-coherent.
-* `AlgebraicGeometry.Space.toPushforwardModuleOfAction_comp_globalSmul`: it carries `ρ r` to
-  multiplication by `pr'^♯ r`.
+Let `q : W ⟶ V` be a morphism of affine schemes, `X' = X ×_V W` with the projections `pr : X' ⟶ X`
+and `pr' : X' ⟶ W`, and `F` a quasi-coherent module on `X` with an action `ρ` of `Γ(W)` that extends
+the action of `Γ(V)`. The quotient `F'` of `pr^* F` by the relations `pr^*(ρ r) = pr'^♯ r` is a
+quasi-coherent module on `X'` with `pr_* F' ≅ F`.
 
 ## References
 
 * [Stacks Project, Tag 08AT](https://stacks.math.columbia.edu/tag/08AT)
-* [Stacks Project, Lemma 67.20.10](https://stacks.math.columbia.edu/tag/082A)
 -/
 
 @[expose] public noncomputable section
@@ -67,8 +85,6 @@ open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
 open DCAG.Cohomology.SiteModules
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -78,8 +94,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {V W : BigFppfOver B S hS} {X X' : AlgebraicSpaces B S hS}
   (p : X ⟶ schemeSpace V) (q : W ⟶ V) (pr' : X' ⟶ schemeSpace W) (pr : X' ⟶ X)
 
-/-- The pullback along `pr' : X' ⟶ W` of a function on `W`, as a global section of the structure
-sheaf of `X'`. -/
+/-- The pullback along `pr' : X' ⟶ W` of a function on `W`. -/
 abbrev pullbackFunction (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     ↥(GlobalSectionRing ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X'.1 X'.2).O))) :=
@@ -88,15 +103,14 @@ abbrev pullbackFunction (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
 variable (F : Modules.{u, u} B S hS X.1 X.2)
   (ρ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+* End F)
 
-/-- The relations `pr^*(ρ r) - pr'^♯ r` on `pr^* F`, assembled over all `r ∈ R`. -/
+/-- The sum over `r` of the morphisms `pr^*(ρ r) - pr'^♯ r` of `pr^* F`. -/
 def moduleOfActionRelations :
-    (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) => (modulePullback B S hS pr).obj F) ⟶
+    (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦ (modulePullback B S hS pr).obj F) ⟶
       (modulePullback B S hS pr).obj F :=
-  Sigma.desc fun r => (modulePullback B S hS pr).map (ρ r).asHom -
+  Sigma.desc fun r ↦ (modulePullback B S hS pr).map (ρ r).asHom -
     globalSmul _ (pullbackFunction B S hS pr' r) ((modulePullback B S hS pr).obj F)
 
-/-- **The `𝒪_{X'}`-module attached to an `𝒪_X`-module with an action of `Γ(W)`**: the quotient
-of `pr^* F` by the relations `pr^*(ρ r) = pr'^♯ r`. -/
+/-- The quotient `F'` of `pr^* F` by the relations `pr^*(ρ r) = pr'^♯ r`. -/
 def moduleOfAction : Modules.{u, u} B S hS X'.1 X'.2 :=
   cokernel (moduleOfActionRelations B S hS pr' pr F ρ)
 
@@ -104,8 +118,7 @@ def moduleOfAction : Modules.{u, u} B S hS X'.1 X'.2 :=
 def moduleOfActionπ : (modulePullback B S hS pr).obj F ⟶ moduleOfAction B S hS pr' pr F ρ :=
   cokernel.π _
 
-/-- In `F'`, the endomorphism `pr^*(ρ r)` of `pr^* F` and multiplication by `pr'^♯ r` agree after
-composing with the projection `pr^* F ⟶ F'`. -/
+/-- The endomorphisms `pr^*(ρ r)` and `pr'^♯ r` of `pr^* F` agree after the projection to `F'`. -/
 theorem ι_moduleOfActionRelations_moduleOfActionπ (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     (modulePullback B S hS pr).map (ρ r).asHom ≫ moduleOfActionπ B S hS pr' pr F ρ =
       globalSmul _ (pullbackFunction B S hS pr' r) _ ≫ moduleOfActionπ B S hS pr' pr F ρ := by
@@ -114,33 +127,33 @@ theorem ι_moduleOfActionRelations_moduleOfActionπ (r : Γ((BigFppfOver.toSchem
     sub_eq_zero] at h
   exact h
 
-/-- On `F'` multiplication by `pr'^♯ r` is induced by `ρ r`. -/
+/-- Multiplication by `pr'^♯ r` on `F'` is induced by `pr^*(ρ r)`. -/
 theorem moduleOfActionπ_globalSmul (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     moduleOfActionπ B S hS pr' pr F ρ ≫
         globalSmul _ (pullbackFunction B S hS pr' r) (moduleOfAction B S hS pr' pr F ρ) =
       (modulePullback B S hS pr).map (ρ r).asHom ≫ moduleOfActionπ B S hS pr' pr F ρ := by
   rw [comp_globalSmul, ι_moduleOfActionRelations_moduleOfActionπ]
 
-/-- The coproduct of copies of `pr^* F` indexed by `Γ(W)` is quasi-coherent when `F` is. -/
+/-- The coproduct of the copies of `pr^* F` indexed by `Γ(W)` is quasi-coherent if `F` is. -/
 private theorem isQuasicoherentOnSite_coproduct_modulePullback (hF : F.IsQuasicoherentOnSite) :
-    (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+    (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
       (modulePullback B S hS pr).obj F).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_coproduct_of_isCartesian B S hS X'.1 X'.2 _
-    (coproductIsCoproduct fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+    (coproductIsCoproduct fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
       (modulePullback B S hS pr).obj F)
-    fun _ => isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _
+    fun _ ↦ isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS pr F hF)
 
-/-- `F'` is quasi-coherent when `F` is: it is a cokernel of quasi-coherent modules. -/
+/-- The module `F'` is quasi-coherent if `F` is. -/
 theorem isQuasicoherentOnSite_moduleOfAction (hF : F.IsQuasicoherentOnSite) :
     (moduleOfAction B S hS pr' pr F ρ).IsQuasicoherentOnSite :=
-  @isQuasicoherentOnSite_cokernel B S hS X'.1 X'.2 _ _
-    (isQuasicoherentOnSite_coproduct_modulePullback B S hS (W := W) pr F hF)
-    (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS pr F hF) _
+  have := isQuasicoherentOnSite_coproduct_modulePullback B S hS (W := W) pr F hF
+  have := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS pr F hF
+  isQuasicoherentOnSite_cokernel B S hS X'.1 X'.2 _
 
 variable (hrep : yoneda.relativelyRepresentable pr.hom)
 
-/-- The section `[1 ⊗ s]` of `F'` over the base-changed chart `U ×_X X'`. -/
+/-- The section `[1 ⊗ s]` of `F'` over `U ×_X X'`, for a section `s` of `F` over `U`. -/
 def toModuleOfActionApp (U : SmallEtale B S hS X.1) (s : F.val.obj (op U)) :
     (moduleOfAction B S hS pr' pr F ρ).val.obj (op (baseChangeChart B S hS pr hrep U)) :=
   (moduleOfActionπ B S hS pr' pr F ρ).val.app (op (baseChangeChart B S hS pr hrep U))
@@ -156,7 +169,7 @@ theorem toModuleOfActionApp_add (U : SmallEtale B S hS X.1) (s t : F.val.obj (op
     (modulePullbackChartSection_add B S hS pr F (baseChangeChartDiagram B S hS pr hrep U) s
       t)).trans (map_add _ _ _)
 
-/-- The map `s ↦ [1 ⊗ s]` is linear along the restriction `Γ(U) → Γ(U ×_X X')`. -/
+/-- The map `s ↦ [1 ⊗ s]` is linear along `Γ(U) ⟶ Γ(U ×_X X')`. -/
 theorem toModuleOfActionApp_smul (U : SmallEtale B S hS X.1)
     (a : ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.obj (op U))
@@ -177,7 +190,7 @@ theorem toModuleOfActionApp_smul (U : SmallEtale B S hS X.1)
             (op (baseChangeChart B S hS pr hrep U)) from
           chartDiagramRestrict B S hS pr (baseChangeChartDiagram B S hS pr hrep U) a) _)
 
-/-- The map `s ↦ [1 ⊗ s]` commutes with restriction along a morphism of charts. -/
+/-- The map `s ↦ [1 ⊗ s]` commutes with the restriction along a morphism of charts. -/
 theorem toModuleOfActionApp_naturality {U₁ U₂ : SmallEtale B S hS X.1} (g : U₁ ⟶ U₂)
     (s : F.val.obj (op U₂)) :
     (moduleOfAction B S hS pr' pr F ρ).val.map ((smallBaseChange B S hS pr hrep).map g).op
@@ -203,27 +216,27 @@ theorem toModuleOfActionApp_naturality {U₁ U₂ : SmallEtale B S hS X.1} (g : 
   exact congrArg ((moduleOfActionπ B S hS pr' pr F ρ).val.app
     (op (baseChangeChart B S hS pr hrep U₁))).hom h'.symm
 
-/-- **The comparison `F ⟶ pr_* F'`**, with the direct image computed on the base-changed
-charts: a section `s` of `F` over `U` goes to the class of `1 ⊗ s` over `U ×_X X'`. -/
+/-- The morphism `F ⟶ pr_* F'` that takes `s` to `[1 ⊗ s]`, with `pr_*` computed on the charts
+`U ×_X X'`. -/
 def toPushforwardModuleOfAction :
     F ⟶ (smallBaseChangeModulePushforward B S hS pr hrep).obj
       (moduleOfAction B S hS pr' pr F ρ) where
   val := PresheafOfModules.homMk
-    { app := fun U => AddCommGrpCat.ofHom
+    { app := fun U ↦ AddCommGrpCat.ofHom
         { toFun := toModuleOfActionApp B S hS pr' pr F ρ hrep U.unop
           map_zero' := by
             have := toModuleOfActionApp_add B S hS pr' pr F ρ hrep U.unop 0 0
             rw [add_zero] at this
             exact left_eq_add.mp this
           map_add' := toModuleOfActionApp_add B S hS pr' pr F ρ hrep U.unop }
-      naturality := fun {U₁ U₂} g => by
+      naturality := fun {U₁ U₂} g ↦ by
         ext s
         exact (toModuleOfActionApp_naturality B S hS pr' pr F ρ hrep g.unop s).symm }
-    (fun U a s => toModuleOfActionApp_smul B S hS pr' pr F ρ hrep U.unop a s)
+    (fun U a s ↦ toModuleOfActionApp_smul B S hS pr' pr F ρ hrep U.unop a s)
 
-/-! ### The comparison is bijective on affine charts -/
+/-! ### Affine charts -/
 
-/-- The action of `Γ(W)` on the sections of `F` over a chart `U`, by `S`-linear endomorphisms. -/
+/-- The action of `Γ(W)` on `F(U)` by `Γ(U)`-linear endomorphisms. -/
 def moduleOfActionChartAction (U : SmallEtale B S hS X.1) :
     Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+*
       Module.End (chartRing B S hS X.1 X.2 U) (F.val.obj (op U)) where
@@ -233,51 +246,51 @@ def moduleOfActionChartAction (U : SmallEtale B S hS X.1) :
   map_zero' := by rw [map_zero]; rfl
   map_add' r r' := by rw [map_add]; rfl
 
-/-- The relation `pr^*(ρ r) - pr'^♯ r` on `pr^* F`. -/
+/-- The endomorphism `pr^*(ρ r) - pr'^♯ r` of `pr^* F`. -/
 abbrev moduleOfActionRelation (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     (modulePullback B S hS pr).obj F ⟶ (modulePullback B S hS pr).obj F :=
   (modulePullback B S hS pr).map (ρ r).asHom -
     globalSmul _ (pullbackFunction B S hS pr' r) ((modulePullback B S hS pr).obj F)
 
-/-- The `r`-th component of `moduleOfActionRelations` is `moduleOfActionRelation r`. -/
+/-- The component of `moduleOfActionRelations` at `r` is `moduleOfActionRelation r`. -/
 theorem ι_moduleOfActionRelations (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     Sigma.ι _ r ≫ moduleOfActionRelations B S hS pr' pr F ρ =
       moduleOfActionRelation B S hS pr' pr F ρ r :=
   Sigma.ι_comp_desc _ r
 
-/-- Each relation `pr^*(ρ r) - pr'^♯ r` vanishes in `F'`. -/
+/-- The relation `pr^*(ρ r) - pr'^♯ r` is zero in `F'`. -/
 theorem moduleOfActionRelation_moduleOfActionπ (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     moduleOfActionRelation B S hS pr' pr F ρ r ≫ moduleOfActionπ B S hS pr' pr F ρ = 0 := by
   rw [Preadditive.sub_comp, ι_moduleOfActionRelations_moduleOfActionπ, sub_self]
 
-/-- Every section of `∐ pr^* F` over an affine chart is carried by `moduleOfActionRelations`
-into the sum of the images of the individual relations. -/
+/-- Over an affine chart, the image of `moduleOfActionRelations` lies in every subgroup that
+contains the images of the relations `pr^*(ρ r) - pr'^♯ r`. -/
 theorem moduleOfActionRelations_app_mem (Z : SmallEtale B S hS X'.1)
     (hZ : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj Z))
     (N : AddSubgroup (((modulePullback B S hS pr).obj F).val.obj (op Z)))
     (hN : ∀ r x, (moduleOfActionRelation B S hS pr' pr F ρ r).val.app (op Z) x ∈ N)
-    (x : (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+    (x : (∐ fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
       (modulePullback B S hS pr).obj F).val.obj (op Z)) :
     (moduleOfActionRelations B S hS pr' pr F ρ).val.app (op Z) x ∈ N := by
   classical
   obtain ⟨y, rfl⟩ := (DCAG.Sites.bijective_coproductSectionsMap _
-    (coproductIsCoproduct fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+    (coproductIsCoproduct fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
       (modulePullback B S hS pr).obj F) Z
     (isQuasiCompactObject_of_isAffine B S hS X'.1 Z hZ)).2 x
   induction y using DirectSum.induction_on with
   | zero => rw [map_zero, map_zero]; exact N.zero_mem
   | of r v =>
     have h := DCAG.Sites.coproductSectionsMap_lof
-      (Cofan.mk _ (Sigma.ι fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+      (Cofan.mk _ (Sigma.ι fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
         (modulePullback B S hS pr).obj F)) (op Z) r v
     rw [← DirectSum.lof_eq_of (R := ((DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj.obj (op Z)), h]
-    have h2 := congrArg (fun φ => φ.val.app (op Z) v)
+    have h2 := congrArg (fun φ ↦ φ.val.app (op Z) v)
       (ι_moduleOfActionRelations B S hS pr' pr F ρ r)
     simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app, ModuleCat.hom_comp,
       LinearMap.coe_comp, Function.comp_apply] at h2
     change (moduleOfActionRelations B S hS pr' pr F ρ).val.app (op Z)
-      ((Sigma.ι (fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) =>
+      ((Sigma.ι (fun _ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) ↦
         (modulePullback B S hS pr).obj F) r).val.app (op Z) v) ∈ N
     rw [h2]
     exact hN r v
@@ -288,8 +301,7 @@ section Bijective
 variable {pr' pr} (sq : IsPullback pr' pr (schemeSpaceMap q) p)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
 
-/-- The comparison `F(U) → F'(U ×_X X')` is bijective on an affine chart `U`; this is the shared
-proof of injectivity and surjectivity. -/
+/-- The map `F(U) ⟶ F'(U ×_X X')` is bijective for an affine chart `U` and a quasi-coherent `F`. -/
 private theorem bijective_toModuleOfActionApp_aux (sq : IsPullback pr' pr (schemeSpaceMap q) p)
     (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
@@ -326,11 +338,11 @@ private theorem bijective_toModuleOfActionApp_aux (sq : IsPullback pr' pr (schem
       (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U))).toAlgebra
   have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (chartRing B S hS X.1 X.2 U)
       (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    IsScalarTower.of_algebraMap_eq fun _ => rfl
+    IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
   have : IsScalarTower Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
       (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
-    IsScalarTower.of_algebraMap_eq fun x => (ConcreteCategory.congr_hom hpo.w x).symm
+    IsScalarTower.of_algebraMap_eq fun x ↦ (ConcreteCategory.congr_hom hpo.w x).symm
   have : Algebra.IsPushout Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) (chartRing B S hS X.1 X.2 U)
       (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) :=
@@ -381,21 +393,21 @@ private theorem bijective_toModuleOfActionApp_aux (sq : IsPullback pr' pr (schem
       algebraMap Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)
         (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U)) r • z) = _
     refine (bc.map_sub _ _).trans ?_
-    rw [e1, e2]
-    rfl
+    rw [e1]
+    exact congrArg _ e2
   let U' := baseChangeChart B S hS pr hrep U
   let c := ((moduleOfActionπ B S hS pr' pr F ρ).val.app (op U')).hom
   have hσ : ∀ m, modulePullbackChartSection B S hS pr F d m =
-      bc ((1 : chartRing B S hS X'.1 X'.2 U') ⊗ₜ[chartRing B S hS X.1 X.2 U] m) := fun m =>
+      bc ((1 : chartRing B S hS X'.1 X'.2 U') ⊗ₜ[chartRing B S hS X.1 X.2 U] m) := fun m ↦
     ((modulePullbackChartBaseChange_tmul B S hS pr F d 1 m).trans (one_smul _ _)).symm
   have hcrel : ∀ n ∈ Algebra.IsPushout.relations (chartRing B S hS X'.1 X'.2 U') ρU,
       c (bc n) = 0 := by
     intro n hn
     refine Submodule.iSup_induction (motive := fun (x : chartRing B S hS X'.1 X'.2 U' ⊗[
-      chartRing B S hS X.1 X.2 U] F.val.obj (op U)) => c (bc x) = 0) _ hn ?_ ?_ ?_
+      chartRing B S hS X.1 X.2 U] F.val.obj (op U)) ↦ c (bc x) = 0) _ hn ?_ ?_ ?_
     · rintro r _ ⟨z, rfl⟩
       rw [key]
-      exact congrArg (fun φ => φ.val.app (op U') (bc z))
+      exact congrArg (fun φ ↦ φ.val.app (op U') (bc z))
         (moduleOfActionRelation_moduleOfActionπ B S hS pr' pr F ρ r)
     · exact (congrArg c (map_zero bc)).trans (map_zero c)
     · intro x y hx hy
@@ -417,13 +429,13 @@ private theorem bijective_toModuleOfActionApp_aux (sq : IsPullback pr' pr (schem
     (surjective_val_app_of_epi_of_isQuasicoherentOnSite
       (Abelian.factorThruImage (moduleOfActionRelations B S hS pr' pr F ρ)) inferInstance hSig hIm
       U' hU')
-  refine ⟨(injective_iff_map_eq_zero _).2 fun m hm => ?_, fun w => ?_⟩
+  refine ⟨(injective_iff_map_eq_zero _).2 fun m hm ↦ ?_, fun w ↦ ?_⟩
   · change c (modulePullbackChartSection B S hS pr F d m) = 0 at hm
     obtain ⟨x, hx⟩ := (hexact _).1 hm
     have hmem := moduleOfActionRelations_app_mem B S hS pr' pr F ρ U' hU'
       ((Algebra.IsPushout.relations (chartRing B S hS X'.1 X'.2 U') ρU).map
         (bc : _ →ₗ[chartRing B S hS X'.1 X'.2 U'] _)).toAddSubgroup
-      (fun r y => by
+      (fun r y ↦ by
         obtain ⟨z, rfl⟩ := hbc.2 y
         exact ⟨_, Algebra.IsPushout.relationMap_mem_relations _ ρU r z, key r z⟩) x
     rw [hx, hσ m] at hmem
@@ -444,9 +456,7 @@ private theorem bijective_toModuleOfActionApp_aux (sq : IsPullback pr' pr (schem
     exact h.symm.trans ((congrArg c hz).trans hx)
 
 include sq in
-/-- **The comparison `F(U) → F'(U ×_X X')` is injective on an affine chart `U`**, for a
-quasi-coherent `F` whose action of `Γ(W)` restricts on `Γ(V)` to multiplication by the pulled
-back functions. -/
+/-- The map `F(U) ⟶ F'(U ×_X X')` is injective for an affine chart `U` and a quasi-coherent `F`. -/
 theorem injective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
       globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F)
@@ -457,9 +467,7 @@ theorem injective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
   (bijective_toModuleOfActionApp_aux B S hS p q F ρ hrep sq hF hρ U hU).1
 
 include sq in
-/-- **The comparison `F(U) → F'(U ×_X X')` is surjective on an affine chart `U`**, for a
-quasi-coherent `F` whose action of `Γ(W)` restricts on `Γ(V)` to multiplication by the pulled
-back functions. -/
+/-- The map `F(U) ⟶ F'(U ×_X X')` is surjective for an affine chart `U` and a quasi-coherent `F`. -/
 theorem surjective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
       globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F)
@@ -470,9 +478,7 @@ theorem surjective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
   (bijective_toModuleOfActionApp_aux B S hS p q F ρ hrep sq hF hρ U hU).2
 
 include sq in
-/-- **The comparison `F(U) → F'(U ×_X X')` is bijective on an affine chart `U`**, for a
-quasi-coherent `F` whose action of `Γ(W)` restricts on `Γ(V)` to multiplication by the pulled
-back functions. -/
+/-- The map `F(U) ⟶ F'(U ×_X X')` is bijective for an affine chart `U` and a quasi-coherent `F`. -/
 theorem bijective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
       globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F)
@@ -484,18 +490,17 @@ theorem bijective_toModuleOfActionApp (hF : F.IsQuasicoherentOnSite)
     surjective_toModuleOfActionApp B S hS p q F ρ hrep sq hF hρ U hU⟩
 
 include sq in
-/-- **`pr_* F' ≅ F`**: the comparison of `AlgebraicGeometry.Space.toPushforwardModuleOfAction`
-is an isomorphism for a quasi-coherent `F`. -/
+/-- The morphism `F ⟶ pr_* F'` is an isomorphism for a quasi-coherent `F`. -/
 theorem isIso_toPushforwardModuleOfAction (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
       globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F) :
     IsIso (toPushforwardModuleOfAction B S hS pr' pr F ρ hrep) :=
-  SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS X.1 X.2 _ fun U hU =>
+  SmallEtale.isIso_of_bijective_app_of_isAffineChart B S hS X.1 X.2 _ fun U hU ↦
     bijective_toModuleOfActionApp B S hS p q F ρ hrep sq hF hρ U hU
 
 end Bijective
 
-/-- **The comparison carries `ρ r` to multiplication by `pr'^♯ r`.** -/
+/-- The morphism `F ⟶ pr_* F'` takes `ρ r` to multiplication by `pr'^♯ r`. -/
 theorem toPushforwardModuleOfAction_comp_globalSmul
     (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)) :
     toPushforwardModuleOfAction B S hS pr' pr F ρ hrep ≫
@@ -503,7 +508,7 @@ theorem toPushforwardModuleOfAction_comp_globalSmul
           (globalSmul _ (pullbackFunction B S hS pr' r) (moduleOfAction B S hS pr' pr F ρ)) =
       (ρ r).asHom ≫ toPushforwardModuleOfAction B S hS pr' pr F ρ hrep := by
   ext U s
-  have h := congrArg (fun φ => φ.val.app (op (baseChangeChart B S hS pr hrep U.unop))
+  have h := congrArg (fun φ ↦ φ.val.app (op (baseChangeChart B S hS pr hrep U.unop))
     (modulePullbackChartSection B S hS pr F (baseChangeChartDiagram B S hS pr hrep U.unop) s))
     (moduleOfActionπ_globalSmul B S hS pr' pr F ρ r)
   refine h.trans ?_
@@ -512,13 +517,13 @@ theorem toPushforwardModuleOfAction_comp_globalSmul
     (modulePullbackChartSection_map B S hS pr F (ρ r).asHom
       (baseChangeChartDiagram B S hS pr hrep U.unop) s)
 
-/-- On sections, the comparison carries `ρ r` to multiplication by `pr'^♯ r`. -/
+/-- The map `F(U) ⟶ F'(U ×_X X')` takes `ρ r` to multiplication by `pr'^♯ r`. -/
 theorem toModuleOfActionApp_action (r : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
     (U : SmallEtale B S hS X.1) (s : F.val.obj (op U)) :
     toModuleOfActionApp B S hS pr' pr F ρ hrep U ((ρ r).asHom.val.app (op U) s) =
       (pullbackFunction B S hS pr' r).1 (op (baseChangeChart B S hS pr hrep U)) •
         toModuleOfActionApp B S hS pr' pr F ρ hrep U s :=
-  (congrArg (fun φ => φ.val.app (op U) s)
+  (congrArg (fun φ ↦ φ.val.app (op U) s)
     (toPushforwardModuleOfAction_comp_globalSmul B S hS pr' pr F ρ hrep r)).symm
 
 section Coherent
@@ -527,33 +532,20 @@ variable {pr' pr} (sq : IsPullback pr' pr (schemeSpaceMap q) p)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
 
 include sq in
-/-- **`F'` is coherent** on a locally Noetherian `X'` as soon as, over an affine étale chart `U`
-of `X` surjective on points, the sections of `F` are generated over `Γ(U)` by the
-`ρ(Γ(W))`-translates of finitely many sections. -/
-theorem isCoherent_moduleOfAction (hF : F.IsQuasicoherentOnSite)
+/-- If finitely many sections generate `F(U)` over `Γ(U)` and `Γ(W)`, for an affine chart `U` of
+`X`, then the sections of `F'` over `U ×_X X'` are a finite module. -/
+theorem moduleFinite_sections_moduleOfAction (hrep : yoneda.relativelyRepresentable pr.hom)
+    (hF : F.IsQuasicoherentOnSite)
     (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
       globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F)
-    [Fact (HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (U : SmallEtale B S hS X.1)
     (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hUsurj : IsSurjective B S hS U.1.hom) (g : Finset (F.val.obj (op U)))
+    (g : Finset (F.val.obj (op U)))
     (hg : Submodule.span (chartRing B S hS X.1 X.2 U)
       {x | ∃ r, ∃ y ∈ g, x = (ρ r).asHom.val.app (op U) y} = ⊤) :
-    IsCoherent B S hS X'.1 X'.2 (moduleOfAction B S hS pr' pr F ρ) := by
-  have hpr : IsAffineHom B S hS pr.hom :=
-    IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq)
-      (isAffineHom_yoneda_map B S hS q)
-  have hrep := relativelyRepresentable_of_isAffineHom B S hS pr hpr
-  have hU' := isAffine_smallBaseChange_obj B S hS pr hrep hpr U hU
-  have hF' := isQuasicoherentOnSite_moduleOfAction B S hS pr' pr F ρ hF
+    Module.Finite (chartRing B S hS X'.1 X'.2 (baseChangeChart B S hS pr hrep U))
+      ((moduleOfAction B S hS pr' pr F ρ).val.obj (op (baseChangeChart B S hS pr hrep U))) := by
   have hbij := bijective_toModuleOfActionApp B S hS p q F ρ hrep sq hF hρ U hU
-  refine (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X'.1 X'.2 _).2
-    ⟨hF', isFiniteType_of_coversTop_affine_moduleFinite B S hS X'.1 X'.2 _
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _ hF')
-      (fun _ : PUnit.{u + 2} => baseChangeChart B S hS pr hrep U) (fun _ => hU')
-      (SmallEtale.coversTop_of_isSurjective B S hS X'.1 X'.2 _
-        (isSurjective_smallBaseChange_obj_hom B S hS pr hrep U hUsurj))
-      (fun _ => ?_)⟩
   classical
   refine ⟨⟨g.image (toModuleOfActionApp B S hS pr' pr F ρ hrep U), ?_⟩⟩
   rw [eq_top_iff]
@@ -582,8 +574,33 @@ theorem isCoherent_moduleOfAction (hF : F.IsQuasicoherentOnSite)
     rw [toModuleOfActionApp_smul]
     exact Submodule.smul_mem _ _ hx
 
+include sq in
+/-- Let `X'` be locally Noetherian and `U` an affine chart that covers `X`. If finitely many
+sections generate `F(U)` over `Γ(U)` and `Γ(W)`, then `F'` is coherent. -/
+theorem isCoherent_moduleOfAction (hF : F.IsQuasicoherentOnSite)
+    (hρ : ∀ a, (ρ (((BigFppfOver.toScheme B S hS).map q).appTop a)).asHom =
+      globalSmul _ (pullbackToGlobalFunctions B S hS X V p a) F)
+    [Fact (HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
+    (U : SmallEtale B S hS X.1)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hUsurj : IsSurjective B S hS U.1.hom) (g : Finset (F.val.obj (op U)))
+    (hg : Submodule.span (chartRing B S hS X.1 X.2 U)
+      {x | ∃ r, ∃ y ∈ g, x = (ρ r).asHom.val.app (op U) y} = ⊤) :
+    IsCoherent B S hS X'.1 X'.2 (moduleOfAction B S hS pr' pr F ρ) := by
+  have hpr : IsAffineHom B S hS pr.hom :=
+    IsAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom _ _ _ sq)
+      (isAffineHom_yoneda_map B S hS q)
+  have hrep := relativelyRepresentable_of_isAffineHom B S hS pr hpr
+  have hU' := isAffine_smallBaseChange_obj B S hS pr hrep hpr U hU
+  have hF' := isQuasicoherentOnSite_moduleOfAction B S hS pr' pr F ρ hF
+  exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X'.1 X'.2 _).2
+    ⟨hF', isFiniteType_of_coversTop_affine_moduleFinite B S hS X'.1 X'.2 _
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _ hF')
+      (fun _ : PUnit.{u + 2} ↦ baseChangeChart B S hS pr hrep U) (fun _ ↦ hU')
+      (SmallEtale.coversTop_of_isSurjective B S hS X'.1 X'.2 _
+        (isSurjective_smallBaseChange_obj_hom B S hS pr hrep U hUsurj))
+      (fun _ ↦ moduleFinite_sections_moduleOfAction B S hS p q F ρ sq hrep hF hρ U hU g hg)⟩
+
 end Coherent
 
 end AlgebraicGeometry.Space
-
-end

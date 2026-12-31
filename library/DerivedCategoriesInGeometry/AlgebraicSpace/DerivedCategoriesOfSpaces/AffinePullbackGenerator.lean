@@ -2,32 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/AffinePullbackGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerreSchemeUniverse
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentExtension
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectCompact
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardAffineConservative
-public import Preliminaries.DerivedCategories.Generators
 public import Preliminaries.DerivedCategories.LocallySmallCompactEnvelope
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 
 /-!
 # Pulling back a compact generator of `D_QCoh` along an affine morphism
 
 Let `g : X ⟶ X₀` be an affine morphism of algebraic spaces and `G` a compact object of
 `D_QCoh(𝒪_{X₀})` which is a weak generator. Then `Lg^*G` is a compact weak generator of
-`D_QCoh(𝒪_X)`: it is compact because `Rg_*` commutes with direct sums on `D_QCoh`, and it is a
-weak generator because `Hom(Lg^*G[n], K) = Hom(G[n], Rg_*K)` and `Rg_*` is conservative on
-`D_QCoh` for affine `g`.
+`D_QCoh(𝒪_X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isWeakTriangulatedGenerator_quasicoherentDerivedModulePullback`: the
-  weak generation statement above.
+* `isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModulePullback`, in the
+  namespace `AlgebraicGeometry.Space`: the statement above.
+* `AlgebraicGeometry.Space.prop_of_isCompactObject_of_isWeakTriangulatedGenerator`: a triangulated
+  property that is stable under retracts and holds for a compact weak generator holds for every
+  compact object.
 
 ## References
 
@@ -60,14 +58,14 @@ theorem isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModu
     IsCompactObject.{u} ((quasicoherentDerivedModulePullback g).obj G) ∧
       (ObjectProperty.singleton
         ((quasicoherentDerivedModulePullback g).obj G)).IsWeakTriangulatedGenerator := by
-  have hqc := isQuasiCompact_of_isAffineHom' B S hS g.hom X.2 X₀.2 hg
+  have hqc := isQuasiCompact_of_isAffineHom B S hS g.hom X.2 X₀.2 hg
   have hqs := isQuasiSeparated_of_isAffineHom B S hS g.hom X.2 X₀.2 hg
   refine ⟨isCompactObject_quasicoherentDerivedModulePullback g hqc hqs G hGc, ?_⟩
   rw [ObjectProperty.isWeakTriangulatedGenerator_iff]
   intro K hK
   let R := quasicoherentDerivedPushforward B S hS g hqc hqs
   let adj := quasicoherentDerivedModuleAdjunction B S hS g hqc hqs
-  have hRK : ¬ IsZero (R.obj K) := fun h =>
+  have hRK : ¬ IsZero (R.obj K) := fun h ↦
     hK (ObjectProperty.isZero_fullSubcategory_of_isZero_obj
       (isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS g hg K.obj K.property
         ((ObjectProperty.ι _).map_isZero h |>.of_iso
@@ -75,7 +73,7 @@ theorem isCompactObject_and_isWeakTriangulatedGenerator_quasicoherentDerivedModu
   obtain ⟨E, hE, n, f, hf⟩ := (ObjectProperty.isWeakTriangulatedGenerator_iff _).1 hG _ hRK
   obtain rfl := (ObjectProperty.singleton_iff _ _).1 hE
   refine ⟨_, (ObjectProperty.singleton_iff _ _).2 rfl, n,
-    adj.homEquiv _ _ |>.symm (f ≫ (R.commShiftIso n).inv.app K), fun h0 => hf ?_⟩
+    adj.homEquiv _ _ |>.symm (f ≫ (R.commShiftIso n).inv.app K), fun h0 ↦ hf ?_⟩
   have := congrArg (adj.homEquiv _ _) h0
   rw [Equiv.apply_symm_apply, Adjunction.homEquiv_apply, Functor.map_zero, comp_zero] at this
   rw [← cancel_mono ((R.commShiftIso n).inv.app K), this, zero_comp]

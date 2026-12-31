@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/DerivedTensorDatumBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TensorProduct
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Transporting derived tensor product data on a ringed site
-
-A derived tensor product datum `DCAG.SheafOfModules.DerivedTensorProduct Y` on a ringed site `Y`
-has the same fields as a datum `DCAG.DerivedTensor.RingedSite.DerivedTensorProduct Y.O` for its
-structure sheaf, so it can be read as one with the same bifunctor. As a consequence, on a ringed
-space the derived tensor product `DCAG.SheafOfModules.derivedTensor` of two perfect objects is
-perfect.
+# Derived tensor products on ringed sites and ringed spaces
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDatum`: a derived tensor product
-  datum on a ringed site `Y`, read as one for the structure sheaf `Y.O`.
+* `DCAG.SheafOfModules.DerivedTensorProduct.toRingedSiteDatum`: a derived tensor product on a ringed
+  site as one for its structure sheaf.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSpace.isPerfect_derivedTensor`: on a ringed space the derived tensor
-  product `DCAG.SheafOfModules.derivedTensor` of two perfect objects is perfect.
+* `AlgebraicGeometry.RingedSpace.isPerfect_derivedTensor`: the derived tensor product of two perfect
+  objects on a ringed space is perfect.
 
 ## References
 
-* [Stacks Project, Lemma 20.46.6 (Tag 09J5)](https://stacks.math.columbia.edu/tag/09J5)
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 * [Stacks Project, Tag 08CM](https://stacks.math.columbia.edu/tag/08CM)
 -/
@@ -55,8 +47,8 @@ variable (Y : AlgebraicGeometry.RingedSite.{u, u, u})
   [∀ (K₁ K₂ : CochainComplex (AlgebraicGeometry.RingedSite.Modules Y) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Y.O) (ComplexShape.up ℤ)]
 
-/-- A derived tensor product datum on a ringed site `Y`, read as a derived tensor product datum
-for its structure sheaf `Y.O`, with the same fields. -/
+/-- A derived tensor product on a ringed site `Y` as a derived tensor product for its structure
+sheaf `Y.O`, with the same fields. -/
 def toRingedSiteDatum (T : DCAG.SheafOfModules.DerivedTensorProduct Y) :
     DCAG.DerivedTensor.RingedSite.DerivedTensorProduct Y.O where
   tensor := T.tensor
@@ -91,9 +83,8 @@ variable (X : RingedSpace.{u, u})
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} X.sheaf)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor X.sheaf) (ComplexShape.up ℤ)]
 
-/-- On a ringed space the derived tensor product `DCAG.SheafOfModules.derivedTensor` takes a
-pair of perfect objects of `D(O_X)` to a perfect object. -/
-@[stacks 09J5 "at the derived tensor product of the internal Hom development"]
+/-- The derived tensor product `DCAG.SheafOfModules.derivedTensor` of two perfect objects of
+`D(O_X)` on a ringed space is perfect. -/
 theorem isPerfect_derivedTensor
     (K L : DerivedCategory (StructureSheafModules X.sheaf))
     (hK : IsPerfect (X := X) K)

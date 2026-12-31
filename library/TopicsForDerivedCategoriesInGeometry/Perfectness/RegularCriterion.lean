@@ -59,7 +59,7 @@ theorem isRegularSpace_of_dbCoh_le_perf
     .of_hasPullback _ _
   obtain ⟨haff, hreg⟩ := isAffineSpace_and_isRegularSpace_of_isPullback hX.2.1 T sq het
   obtain ⟨z⟩ := nonempty_pts_of_isPullback sq
-    ((surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj)
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 T c).1 hsurj)
   have hr := isRegularLocalRing_stalk_of_perf_push T
     (isClosedImmersion_of_isPullback B S hS sq.flip hx)
     haff hreg (perf_push_structureObj_of_isPullback hX hperf sq hx het) z

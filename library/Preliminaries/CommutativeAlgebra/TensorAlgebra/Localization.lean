@@ -2,24 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/TensorAlgebra/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
-public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
-# Tensor, symmetric and exterior algebras commute with base change
+# Tensor, symmetric and exterior algebras and base change
 
-Let `R` be a commutative semiring, `A` a commutative `R`-algebra and `M` an `R`-module (rings
-and an additive group for the exterior algebra). Forming the tensor, symmetric and exterior
-algebras commutes with base change along `R → A`, sending `ι (a ⊗ₜ m)` to `a ⊗ₜ ι m`.
+For an `R`-algebra `A` and an `R`-module `M`, the tensor, symmetric and exterior algebras of
+`A ⊗[R] M` are the base changes of those of `M`.  For a localization `A` of `R` they are the
+localizations.
 
-Taking `A = S⁻¹R` (any `A` with `IsLocalization S A`) gives Stacks 0C6F: `A ⊗[R] M` is a model of
-`S⁻¹M` by `IsLocalization.tensorProduct_isLocalizedModule`, and `A ⊗[R] B` is the localization of
-an `R`-algebra `B`.
+## References
+
+* [Stacks Project, Tag 0C6F](https://stacks.math.columbia.edu/tag/0C6F)
 -/
 
 @[expose] public section
@@ -32,8 +32,8 @@ variable (R : Type*) [CommSemiring R] (A : Type*) [CommSemiring A] [Algebra R A]
     (M : Type*) [AddCommMonoid M] [Module R M]
 
 /-- The symmetric algebra of a base change is isomorphic to the base change of the symmetric
-algebra, sending `ι (1 ⊗ₜ m)` to `1 ⊗ₜ ι m`.
-Taking `A = S⁻¹R` gives compatibility with localization. -/
+algebra, sending `ι (1 ⊗ₜ m)` to `1 ⊗ₜ ι m`. Taking `A = S⁻¹R` gives compatibility with
+localization. -/
 @[stacks 0C6F "(2)"]
 theorem SymmetricAlgebra.exists_algEquiv_baseChange :
     ∃ e : SymmetricAlgebra A (A ⊗[R] M) ≃ₐ[A] A ⊗[R] SymmetricAlgebra R M,
@@ -41,7 +41,7 @@ theorem SymmetricAlgebra.exists_algEquiv_baseChange :
   ⟨.ofAlgHom (lift ((ι R M).baseChange A))
       (AlgHom.liftEquiv R A _ _
         (lift ((ι A (A ⊗[R] M)).restrictScalars R ∘ₗ TensorProduct.mk R A M 1)))
-      (by ext; simp) (by ext; simp), fun m => by simp⟩
+      (by ext; simp) (by ext; simp), fun m ↦ by simp⟩
 
 end Semiring
 
@@ -76,9 +76,8 @@ section Ring
 variable (R : Type*) [CommRing R] (A : Type*) [CommRing A] [Algebra R A]
     (M : Type*) [AddCommGroup M] [Module R M]
 
-/-- The exterior algebra of a base change is isomorphic to the base change of the exterior
-algebra, sending `ι (1 ⊗ₜ m)` to `1 ⊗ₜ ι m`.
-Taking `A = S⁻¹R` gives compatibility with localization. -/
+/-- The exterior algebra of a base change is isomorphic to the base change of the exterior algebra,
+sending `ι (1 ⊗ₜ m)` to `1 ⊗ₜ ι m`. Taking `A = S⁻¹R` gives compatibility with localization. -/
 @[stacks 0C6F "(3)"]
 theorem ExteriorAlgebra.exists_algEquiv_baseChange :
     ∃ e : ExteriorAlgebra A (A ⊗[R] M) ≃ₐ[A] A ⊗[R] ExteriorAlgebra R M,
@@ -86,7 +85,7 @@ theorem ExteriorAlgebra.exists_algEquiv_baseChange :
   ⟨.ofAlgHom
       (lift A ⟨(ι R).baseChange A, (ι R).baseChange_mul_self_eq_zero (ι_sq_zero (R := R))⟩)
       (AlgHom.liftEquiv R A _ _ (lift R ⟨(ι A).restrictScalars R ∘ₗ TensorProduct.mk R A M 1,
-        fun m => by rw [LinearMap.comp_apply, LinearMap.restrictScalars_apply, ι_sq_zero]⟩))
-      (by ext; simp) (by ext; simp), fun m => by simp⟩
+        fun m ↦ by rw [LinearMap.comp_apply, LinearMap.restrictScalars_apply, ι_sq_zero]⟩))
+      (by ext; simp) (by ext; simp), fun m ↦ by simp⟩
 
 end Ring

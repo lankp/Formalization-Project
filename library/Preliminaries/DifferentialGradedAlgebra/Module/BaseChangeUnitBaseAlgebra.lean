@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BaseChangeUnitBaseAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,57 +13,31 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorCounit
 public import Preliminaries.DifferentialGradedAlgebra.Module.RegularModuleCohomology
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # The map of Stacks 0BZ4 is an isomorphism over the base ring
+/-!
+# The base-change map over the base ring
 
-Let `R` be a commutative ring and let `(B, d)` and `(C, d)` be differential graded `R`-algebras.
-Stacks 0BZ4 is the canonical map
-`(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` of `D(C, d)`, for a third differential
-graded `R`-algebra `(A, d)`; it is the hypothesis of Stacks 0BZ5, which the source assumes rather
-than proves. This file discharges it unconditionally in the case `A = R`, that is when the first
-algebra is the base ring placed in degree zero with zero differential.
-
-The reason is the one the source gives in its proof of Stacks 0BZE: for `A = R` the left-hand
-factor `(R ⊗_R B)_B` is the regular right differential graded `B`-module, and the comparison from
-the derived to the plain tensor product is invertible at the regular module because the regular
-module is orthogonal on the left to the acyclic modules (Stacks 09K1). So no K-flatness of `C` is
-needed, which is what Stacks 09S4 would ask for.
+Let `R` be a commutative ring and let `(B, d)` and `(C, d)` be differential graded `R`-algebras. For
+a third differential graded algebra `(A, d)` there is a canonical map
+`(A ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (A ⊗_R B ⊗_R C)_C` in `D(C, d)`. For `A = R` it is an
+isomorphism without a condition on `B` or `C`: the module `(R ⊗_R B)_B` is the regular module of
+`B`, which is left orthogonal to the acyclic modules.
 
 ## Main definitions
 
-* `DifferentialGraded.unitTensorDown`: the `R`-linear map `R ⊗_R B → B`, `r ⊗ b ↦ r • b`.
-* `DifferentialGraded.unitBaseChangeIso`: the identification `B ≅ (R ⊗_R B)_B` of right
-  differential graded `B`-modules.
+* `DifferentialGraded.unitBaseChangeIso`: the isomorphism `B ≅ (R ⊗_R B)_B`
+* `DifferentialGraded.Bimodule.derivedTensorFunctorCompIsoDegreeZeroBase`: the composite of derived
+  tensor functors over the base ring
 
 ## Main results
 
-* `DifferentialGraded.isIso_derivedTensorBaseChangeComparison_degreeZeroBase`: **the map of
-  Stacks 0BZ4 is an isomorphism when the first algebra is the base ring in degree zero**, hence
-  the hypothesis of Stacks 0BZ5 holds for that triple with nothing assumed.
-* `DifferentialGraded.Bimodule.derivedTensorFunctorCompIsoDegreeZeroBase`: **Stacks 0BZ5** for
-  that triple, unconditionally.
-
-## Implementation notes
-
-The graded tensor product of Tag 065W has `R ⊗_R B` for its carrier as a plain tensor product of
-`R`-modules, so the identification with `B` is the left unitor `R ⊗_R B ≅ B` of
-`TensorProduct.lid`. What has to be checked is that it is a homomorphism of differential graded
-modules. The Koszul signs are all trivial here: the first factor sits in degree zero, so the
-grading of a pure tensor `r ⊗ b` is the grading of `b`, the signed differential of Tag 065W
-reduces to `r ⊗ d b` because `R` carries the zero differential, and the product
-`(r ⊗ b)(1 ⊗ c) = r ⊗ bc` is sign-free because `1` has degree zero.
-
-Both differential graded algebras and their modules live in a single universe, which is the
-encoding of the differential graded chapter in this tree (Tag 09JJ).
+* `DifferentialGraded.isIso_derivedTensorBaseChangeComparison_degreeZeroBase`: the canonical map is
+  an isomorphism for `A = R`
 
 ## References
 
-* [Stacks Project, Tag 0BZ4](https://stacks.math.columbia.edu/tag/0BZ4), the canonical map.
-* [Stacks Project, Tag 0BZ5](https://stacks.math.columbia.edu/tag/0BZ5), which assumes it is an
-  isomorphism, and [Tag 09S4](https://stacks.math.columbia.edu/tag/09S4), which deduces that
-  from K-flatness of `C`.
-* [Stacks Project, Tag 09K1](https://stacks.math.columbia.edu/tag/09K1) for the left
-  orthogonality of the regular module, and
-  [Tag 065W](https://stacks.math.columbia.edu/tag/065W) for the graded tensor product.
+* [Stacks Project, Tag 0BZ4](https://stacks.math.columbia.edu/tag/0BZ4)
+* [Stacks Project, Tag 0BZ5](https://stacks.math.columbia.edu/tag/0BZ5)
+* [Stacks Project, Tag 0BZE](https://stacks.math.columbia.edu/tag/0BZE)
 -/
 
 @[expose] public noncomputable section
@@ -77,10 +51,7 @@ namespace DifferentialGraded
 
 variable {R : Type u} [CommRing R] (B : DifferentialGradedAlgebra.{u, u} R)
 
-/-! ### The unitor `R ⊗_R B ≅ B` -/
-
-/-- The `R`-linear map `R ⊗_R B → B` sending `r ⊗ b` to `r • b`, where the source is the graded
-tensor product of Tag 065W of the base ring in degree zero with `B`. -/
+/-- The `R`-linear map `R ⊗_R B → B`, `r ⊗ b ↦ r • b`. -/
 def unitTensorDown :
     ((degreeZero R R).grading ᵍ⊗[R] B.grading) →ₗ[R] B.A :=
   (TensorProduct.lid R B.A).toLinearMap ∘ₗ
@@ -135,7 +106,7 @@ theorem unitTensorDown_mem_grading (n : ℤ)
     have key : unitTensorDown B
         ((a ᵍ⊗ₜ[R] b : (degreeZero R R).grading ᵍ⊗[R] B.grading)) ∈ B.grading n := by
       rcases eq_or_ne p 0 with rfl | hp
-      · obtain rfl : q = n := by omega
+      · obtain rfl : q = n := by lia
         rw [unitTensorDown_tmul]
         exact (B.grading _).smul_mem a hb
       · obtain rfl : a = 0 := by
@@ -150,9 +121,7 @@ theorem unitTensorDown_mem_grading (n : ℤ)
     exact key
   exact hle hx
 
-/-- The unitor commutes with the differentials: the signed differential of Tag 065W on `R ⊗_R B`
-reduces to `r ⊗ d b`, because the base ring in degree zero carries the zero differential and the
-Koszul sign in degree zero is trivial. -/
+/-- The map `R ⊗_R B → B` commutes with the differentials. -/
 theorem unitTensorDown_d (x : (degreeZero R R).grading ᵍ⊗[R] B.grading) :
     unitTensorDown B (((degreeZero R R).tensorProduct B).d x) =
       B.d (unitTensorDown B x) := by
@@ -178,13 +147,11 @@ theorem one_tmul_unitTensorDown (x : (degreeZero R R).grading ᵍ⊗[R] B.gradin
   have hadd : ∀ y z : B.A,
       ((1 : R) ᵍ⊗ₜ[R] (y + z) : (degreeZero R R).grading ᵍ⊗[R] B.grading) =
         ((1 : R) ᵍ⊗ₜ[R] y) + ((1 : R) ᵍ⊗ₜ[R] z) :=
-    fun y z =>
+    fun y z ↦
       map_add (GradedTensorProduct.includeRight (degreeZero R R).grading B.grading) y z
   induction x using gradedTensor_induction with
   | tmul r b => rw [unitTensorDown_tmul, ← tmul_eq_one_tmul_smul]
   | add z w hz hw => rw [map_add, hadd, hz, hw]
-
-/-! ### The identification of the regular module with `(R ⊗_R B)_B` -/
 
 /-- `b ↦ 1 ⊗ b`, as a homomorphism of right differential graded `B`-modules from the regular
 module to `(R ⊗_R B)_B`. -/
@@ -212,37 +179,21 @@ def unitBaseChangeInv :
     ext x
     exact unitTensorDown_d B x
 
-/-- **The regular right differential graded `B`-module is `(R ⊗_R B)_B`**, the base-change module
-of Tag 0BZ4 for the base ring in degree zero. -/
+/-- The regular right differential graded `B`-module is `(R ⊗_R B)_B`. -/
 def unitBaseChangeIso :
     regularModule B ≅ baseChangeModule (degreeZero R R) B where
   hom := unitBaseChangeHom B
   inv := unitBaseChangeInv B
   hom_inv_id :=
-    DifferentialGradedModule.Hom.ext (LinearMap.ext fun b =>
+    DifferentialGradedModule.Hom.ext (LinearMap.ext fun b ↦
       show unitTensorDown B ((1 : R) ᵍ⊗ₜ[R] b) = b by rw [unitTensorDown_tmul, one_smul])
   inv_hom_id :=
-    DifferentialGradedModule.Hom.ext (LinearMap.ext fun x =>
+    DifferentialGradedModule.Hom.ext (LinearMap.ext fun x ↦
       one_tmul_unitTensorDown B x)
 
-/-! ### Stacks 0BZ4 and Stacks 0BZ5 over the base ring -/
-
-/-- **The canonical map of Stacks 0BZ4 is an isomorphism when the first algebra is the base ring
-in degree zero.** For differential graded `R`-algebras `(B, d)` and `(C, d)`, the map
-`(R ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (R ⊗_R B ⊗_R C)_C` of `D(C, d)` is invertible, with nothing
-assumed about `B` or `C`.
-
-By `DifferentialGraded.Bimodule.isIso_derivedTensorBaseChangeComparison_iff` the assertion is
-that the comparison of Tag 09LS from the derived to the plain tensor product with
-`{}_B(B ⊗_R C)_C` is invertible at the right differential graded `B`-module `(R ⊗_R B)_B`. That
-module is the regular module, by `DifferentialGraded.unitBaseChangeIso`, and the regular module
-is orthogonal on the left to the acyclic modules by Tag 09K1, where the plain tensor product
-already computes the derived one.
-
-This is the hypothesis that Stacks 0BZ5 assumes and that Stacks 09S4 discharges from K-flatness
-of `C`; over the base ring no K-flatness is needed. -/
-@[stacks 0BZ4 "the canonical map is an isomorphism when the first algebra is the base ring in \
-degree zero"]
+/-- The canonical map `(R ⊗_R B)_B ⊗_B^𝐋 {}_B(B ⊗_R C)_C ⟶ (R ⊗_R B ⊗_R C)_C` in `D(C, d)` is an
+isomorphism. -/
+@[stacks 0BZ4 "the canonical map if the first algebra is the base ring in degree zero"]
 theorem isIso_derivedTensorBaseChangeComparison_degreeZeroBase
     (C : DifferentialGradedAlgebra.{u, u} R) :
     IsIso (derivedTensorBaseChangeComparison (degreeZero R R) B C) := by
@@ -255,18 +206,9 @@ theorem isIso_derivedTensorBaseChangeComparison_degreeZeroBase
 
 namespace Bimodule
 
-/-- **Stacks 0BZ5 when the first algebra is the base ring in degree zero**, with nothing assumed.
-For a differential graded `R`-algebra `(C, d)`, a differential graded `(R, B)`-bimodule `N` and a
-differential graded `(B, C)`-bimodule `N'`, the composite of `- ⊗_R^𝐋 N : D(R) ⥤ D(B, d)` and
-`- ⊗_B^𝐋 N' : D(B, d) ⥤ D(C, d)` is the derived tensor functor of the differential graded
-`(R, C)`-bimodule `N'' = Ñ ⊗_B Ñ'` of Stacks 0BZ3.
-
-This is `DifferentialGraded.Bimodule.derivedTensorFunctorCompIsoOfBaseChange` with its only
-hypothesis — the map of Tag 0BZ4, which Stacks 0BZ5 assumes to be an isomorphism — supplied by
-`DifferentialGraded.isIso_derivedTensorBaseChangeComparison_degreeZeroBase`. Here `D(R)` is the
-derived category of the base ring viewed as a differential graded algebra concentrated in degree
-zero, which is the derived category of `R`-modules by
-`DifferentialGradedModule.degreeZeroDerivedEquivalence`. -/
+/-- For a differential graded `(R, B)`-bimodule `N` and a differential graded `(B, C)`-bimodule
+`N'`, the composite of `- ⊗_R^𝐋 N` and `- ⊗_B^𝐋 N'` is the derived tensor functor of the bimodule
+`Ñ ⊗_B Ñ'`. -/
 @[stacks 0BZ5 "unconditionally when the first algebra is the base ring in degree zero"]
 def derivedTensorFunctorCompIsoDegreeZeroBase
     (C : DifferentialGradedAlgebra.{u, u} R)

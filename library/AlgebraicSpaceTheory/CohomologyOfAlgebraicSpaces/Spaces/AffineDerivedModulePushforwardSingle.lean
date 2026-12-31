@@ -2,38 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineDerivedModulePushforwardSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorDegreeZero
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.InvertibleModule
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentDerivedPushforwardAffine
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.PicardStackSection
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorDegreeZero
+public import SchemeTheory.PicardSchemesOfCurves.Group
 
 /-!
 # The derived direct image of a quasi-coherent module along an affine morphism
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf site
-`B`, with derived direct image `Rf_* = AlgebraicGeometry.Space.derivedModulePushforward f`.  The
-unit of `Rf_*` as a right derived functor of the direct image of modules, read at the complexes
-`M[0]`, is a canonical map `(f_*M)[0] ⟶ Rf_*(M[0])`.  If `f` is affine and `M` is quasi-coherent
-this map is an isomorphism: `Rf_*(M[0])` lives in degree `0` (it lives in degrees `≥ 0` for every
-`f`, and in degrees `≤ 0` by Stacks 073H through
-`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`), and in degree `0`
-the map is `f_* ⟶ R⁰f_*`, invertible because `f_*` is left exact.  In particular
-`f_*𝒪_X ⟶ Rf_*𝒪_X` is an isomorphism for affine `f`, the first step of the proof of
-Stacks 08IJ.
+Let `f : X ⟶ Y` be an affine morphism of algebraic spaces and `M` a quasi-coherent module on `X`.
+The canonical morphism `(f_* M)[0] ⟶ Rf_* (M[0])` is an isomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.modulePushforwardSingleToDerived`: the canonical map
-  `(f_*M)[0] ⟶ Rf_*(M[0])`, natural in `M`.
-* `AlgebraicGeometry.Space.derivedModulePushforwardSingleIsoOfIsAffineHom`:
-  `Rf_*(M[0]) ≅ (f_*M)[0]` for affine `f` and quasi-coherent `M`.
-* `AlgebraicGeometry.Space.derivedModulePushforwardStructureModuleIso`:
-  `Rf_*𝒪_X ≅ f_*𝒪_X` for affine `f`.
+* `AlgebraicGeometry.Space.modulePushforwardSingleToDerived`: the morphism `(f_* M)[0] ⟶ Rf_*
+  (M[0])`.
+* `AlgebraicGeometry.Space.derivedModulePushforwardSingleIsoOfIsAffineHom`: the isomorphism
+  `Rf_* (M[0]) ≅ (f_* M)[0]` for affine `f` and quasi-coherent `M`.
+* `AlgebraicGeometry.Space.derivedModulePushforwardStructureModuleIso`: the isomorphism
+  `Rf_* 𝒪_X ≅ f_* 𝒪_X` for affine `f`.
 
 ## References
 
@@ -66,8 +59,8 @@ variable (f : X ⟶ Y)
   (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
 
-/-- **The canonical map `(f_*M)[0] ⟶ RF(M[0])`** of a right derived functor `RF` of the direct
-image with unit `α`: the unit at the complexes `M[0]`. -/
+/-- The morphism `(f_* M)[0] ⟶ RF(M[0])`, natural in `M`, for a right derived functor `RF` of the
+direct image. -/
 def modulePushforwardSingleToRightDerived :
     modulePushforward B S hS f ⋙ DerivedCategory.singleFunctor _ 0 ⟶
       DerivedCategory.singleFunctor _ 0 ⋙ RF :=
@@ -80,33 +73,30 @@ variable [RF.IsRightDerivedFunctor α
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
 
 include α in
-/-- A right derived functor of the direct image carries `D^{≥ n}` into `D^{≥ n}`. -/
+/-- A right derived functor of the direct image maps `D^{≥ n}` to `D^{≥ n}`. -/
 theorem isGE_rightDerived_modulePushforward_obj
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ) (hE : E.IsGE n) :
     (RF.obj E).IsGE n :=
   DCAG.SmallDerivedCategory.isGE_obj_of_isGE (modulePushforward B S hS f) RF α
-    (fun I hI => isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh RF α I hI)
+    (fun I hI ↦ isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh RF α I hI)
     E n hE
 
 include α in
-/-- A right derived functor of the direct image carries a module placed in degree `0` into
-degrees `≥ 0`. -/
+/-- A right derived functor of the direct image maps `M[0]` to `D^{≥ 0}`. -/
 theorem isGE_rightDerived_modulePushforward_obj_singleFunctor
     (M : Modules.{u, u} B S hS X.1 X.2) :
     (RF.obj ((DerivedCategory.singleFunctor _ 0).obj M)).IsGE 0 :=
-  DCAG.SmallDerivedCategory.isGE_obj_of_isGE (modulePushforward B S hS f) RF α
-    (fun I hI => isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh RF α I hI)
-    _ 0 inferInstance
+  isGE_rightDerived_modulePushforward_obj B S hS f RF α _ 0 inferInstance
 
 include α in
-/-- A right derived functor of the direct image along an affine morphism carries a
-quasi-coherent module placed in degree `0` into degrees `≤ 0` (Stacks 073H). -/
+/-- A right derived functor of the direct image along an affine morphism maps `M[0]` to `D^{≤ 0}`
+for quasi-coherent `M`. -/
 theorem isLE_rightDerived_modulePushforward_obj_singleFunctor_of_isAffineHom
     (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) :
     (RF.obj ((DerivedCategory.singleFunctor _ 0).obj M)).IsLE 0 := by
   refine isLE_rightDerived_modulePushforward_of_isAffineHom B S hS f RF α hf _
-    (fun q => ?_) 0 inferInstance
+    (fun q ↦ ?_) 0 inferInstance
   let P := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
   by_cases hq : q = 0
@@ -116,9 +106,8 @@ theorem isLE_rightDerived_modulePushforward_obj_singleFunctor_of_isAffineHom
     · exact P.prop_of_isZero (DerivedCategory.isZero_of_isGE _ 0 q hq)
     · exact P.prop_of_isZero (DerivedCategory.isZero_of_isLE _ 0 q hq)
 
-/-- **The canonical map `(f_*M)[0] ⟶ RF(M[0])` is invertible for an affine morphism `f` and a
-quasi-coherent module `M`.**  The target lives in degree `0`, and in degree `0` the map is
-`f_* ⟶ R⁰f_*`, invertible because `f_*` is left exact. -/
+/-- Let `RF` be a right derived functor of the direct image along an affine morphism `f`. For
+quasi-coherent `M`, the morphism `(f_* M)[0] ⟶ RF(M[0])` is an isomorphism. -/
 theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
     (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) :
@@ -132,15 +121,15 @@ theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
-    DCAG.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
+    DCAG.Injectives.rightDerivedFunctor_isTriangulated
       (modulePushforward B S hS f) RF α
   rw [DerivedCategory.isIso_iff]
   intro n
   by_cases hn : n = 0
   · subst hn
     have := DCAG.DerivedFunctor.isIso_singleUnitHomology_app (modulePushforward B S hS f) RF α
-      (fun M => isGE_rightDerived_modulePushforward_obj_singleFunctor B S hS f RF α M)
-      (fun J hJ => DCAG.DerivedFunctor.isIso_unit_app_single_of_injective _ _ _
+      (fun M ↦ isGE_rightDerived_modulePushforward_obj_singleFunctor B S hS f RF α M)
+      (fun J hJ ↦ DCAG.DerivedFunctor.isIso_unit_app_single_of_injective _ _ _
         (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) J hJ) M
     rw [DCAG.DerivedFunctor.singleUnitHomology_app] at this
     simp only [modulePushforwardSingleToRightDerived, NatTrans.comp_app, Functor.whiskerLeft_app,
@@ -155,15 +144,14 @@ theorem isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom
 
 end RightDerived
 
-/-- **The canonical map `(f_*M)[0] ⟶ Rf_*(M[0])`** for the derived direct image
-`AlgebraicGeometry.Space.derivedModulePushforward`: its unit
-`AlgebraicGeometry.Space.derivedModulePushforwardUnit` at the complexes `M[0]`. -/
+/-- The morphism `(f_* M)[0] ⟶ Rf_* (M[0])`, natural in `M`. -/
 abbrev modulePushforwardSingleToDerived (f : X ⟶ Y) :
     modulePushforward B S hS f ⋙ DerivedCategory.singleFunctor _ 0 ⟶
       DerivedCategory.singleFunctor _ 0 ⋙ derivedModulePushforward B S hS f :=
   modulePushforwardSingleToRightDerived B S hS f _ (derivedModulePushforwardUnit B S hS f)
 
-/-- **`(f_*M)[0] ⟶ Rf_*(M[0])` is an isomorphism for affine `f` and quasi-coherent `M`.** -/
+/-- The morphism `(f_* M)[0] ⟶ Rf_* (M[0])` is an isomorphism for affine `f` and quasi-coherent `M`.
+-/
 theorem isIso_modulePushforwardSingleToDerived_app_of_isAffineHom (f : X ⟶ Y)
     (hf : IsAffineHom B S hS f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : M.IsQuasicoherentOnSite) :
@@ -171,8 +159,7 @@ theorem isIso_modulePushforwardSingleToDerived_app_of_isAffineHom (f : X ⟶ Y)
   isIso_modulePushforwardSingleToRightDerived_app_of_isAffineHom B S hS f _
     (derivedModulePushforwardUnit B S hS f) hf M hM
 
-/-- **`Rf_*(M[0]) ≅ (f_*M)[0]` for an affine morphism `f` and a quasi-coherent module `M`**: the
-inverse of the canonical map `AlgebraicGeometry.Space.modulePushforwardSingleToDerived`. -/
+/-- The isomorphism `Rf_* (M[0]) ≅ (f_* M)[0]` for affine `f` and quasi-coherent `M`. -/
 def derivedModulePushforwardSingleIsoOfIsAffineHom (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
     (derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj M) ≅
@@ -180,8 +167,7 @@ def derivedModulePushforwardSingleIsoOfIsAffineHom (f : X ⟶ Y) (hf : IsAffineH
   have := isIso_modulePushforwardSingleToDerived_app_of_isAffineHom B S hS f hf M hM
   (asIso ((modulePushforwardSingleToDerived B S hS f).app M)).symm
 
-/-- **`Rf_*𝒪_X ≅ f_*𝒪_X` for an affine morphism `f`**, in `D(𝒪_Y)`: the inverse of the canonical
-map `f_*𝒪_X ⟶ Rf_*𝒪_X`. -/
+/-- The isomorphism `Rf_* 𝒪_X ≅ f_* 𝒪_X` for affine `f`. -/
 def derivedModulePushforwardStructureModuleIso (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom) :
     (derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule X)) ≅

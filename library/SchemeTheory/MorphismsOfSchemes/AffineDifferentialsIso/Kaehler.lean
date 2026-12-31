@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineDifferentialsIso/Kaehler.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,91 +11,30 @@ public import SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 
 /-!
-# The comparison with the Kähler differentials is split injective on an affine open
+# Kähler differentials and the cotangent sheaf over an affine open
 
-Let `f : X ⟶ S` be a morphism of schemes, let `V` be an affine open of `S` and let
-`U ≤ f ⁻¹ᵁ V` be an affine open of `X`. Stacks 01UT asserts that the sections of `Ω_{X/S}` on
-`U` are uniquely isomorphic to the Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)`, compatibly
-with the universal derivations, and `AffineDifferentials` shows that this is equivalent to one
-explicitly given map `kaehlerToSections` being an isomorphism. This file proves that that map
-is a split monomorphism.
+Let `f : X ⟶ S` be a morphism of schemes and `U` and `V` affine opens of `X` and `S` with `f(U) ⊆
+V`. The Kähler differentials `Ω` of `Γ(X, U)` over `Γ(S, V)` define a quasi-coherent module on `Spec
+Γ(X, U)`.
 
 ## Main definitions
 
-* `kaehlerModule` is the Kähler differentials of `f.appLE V U hUV`.
-* `toTildeTop` is the comparison of a module with the global sections of the quasi-coherent
-  sheaf it defines on the spectrum of its base ring.
-* `kaehlerSeed` is the universal differential of `Γ(X, U)` over `Γ(S, V)`, read as an additive
-  map from `Γ(Spec Γ(X, U), ⊤)` to the global sections of that quasi-coherent sheaf.
-* `kaehlerRetraction` is restriction to `⊤` followed by the inverse comparison.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.kaehlerModule`: the module `Ω`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.kaehlerSeed`: the universal derivation on the
+  global sections of `Spec Γ(X, U)`.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.kaehlerRetraction`: the map from the sections over
+  `U` of the direct image of the quasi-coherent module to `Ω`.
 
 ## Main results
 
-* `fromSpec_appLE_top`: the comorphism of `hU.fromSpec` on `U`, followed by restriction to the
-  whole spectrum, is the inverse of the global-sections comparison.
-* `kaehlerSeed_mul` and `kaehlerSeed_base`: the seed is Leibniz and annihilates the image of
-  `Γ(S, V)`, which are the hypotheses of the construction in the companion file.
-
-## Implementation notes
-
-The route is to feed `exists_relativeDifferentials_hom_of_affine` the quasi-coherent sheaf
-`tilde` of the Kähler differentials on `Spec Γ(X, U)`, whose global sections are those Kähler
-differentials by `tilde.isoTop`. That produces a morphism out of `Ω_{X/S}` sending the
-universal relative differential of a section of `𝒪_X` over `U` to the universal differential of
-that section; evaluating it on `U`, restricting to the whole spectrum and inverting the
-global-sections comparison gives a retraction of `kaehlerToSections`, and the identity
-`kaehlerToSections ≫ retraction = 𝟙` follows because the universal differentials generate, by
-`CommRingCat.KaehlerDifferential.ext`.
-
-Choosing `Spec Γ(X, U)` as the model of the affine open, through `hU.fromSpec`, rather than `U`
-as an open subscheme, is what keeps the statement in the coordinate ring `Γ(X, U)` of the tag's
-statement itself: the Kähler differentials are formed on `f.appLE V U hUV` directly and no
-comparison of rings has to be transported through them. The one comparison that does appear is the
-global-sections comparison `Scheme.ΓSpecIso`, and the single lemma `fromSpec_appLE_top`
-identifies it with the comorphism, which is where the two bookkeeping facts
-`hU.fromSpec_app_self` and `hU.fromSpec_preimage_self` are used.
-
-The scalar bookkeeping is the other cost. Mathlib equips the sections of a sheaf of modules on
-`Spec R` with an `R`-action and records in `Scheme.Modules.smul_Spec_def` that it is the action
-of the structure sheaf read through `ΓSpecIso`; `smul_Spec_top` is that statement on `⊤`, where
-the restriction map involved is the identity, and it is what makes the Leibniz rule for the seed
-and the linearity of the retraction come out.
-
-Everything is in a single universe: the schemes are in `Scheme.{u}`, the coordinate ring is in
-`CommRingCat.{u}` and the Kähler differentials in `ModuleCat.{u}`, so no universe side
-condition arises.
-
-Three transparency points. The additive and Leibniz properties of the seed
-and the linearity of the retraction are written in term mode out of `congrArg` and `Eq.trans`:
-the global sections of the quasi-coherent sheaf carry two spellings, as an abelian group through
-`Γ(·, ⊤)` and as a module through the forgetful functor to sheaves of modules over the base
-ring, and a `show` that moves between them makes the goal type-incorrect at implicit
-transparency, after which `rw [map_add]` fails to find a pattern the goal displays. Second, the
-retraction is built with `ModuleCat.ofHom` on the `Γ(·, U)` spelling of its source rather than
-on the sections of the pushforward presheaf: at the latter spelling the scalar ring is reached
-through `X.ringCatSheaf` composed with the forgetful functor to rings, and the module instance
-is not found, while the two objects agree by eta so the composite with the evaluated morphism
-still typechecks. Third, the retraction needs its own `rfl` lemma, since `inv` of an
-isomorphism does not unfold and the definitional equality is not available to the elaborator
-at the point of use.
-
-## What is not done here
-
-Stacks 01UT is not closed in this file: `kaehlerToSections` is shown here to be a split
-monomorphism only. Its surjectivity, equivalently that `Γ(Ω_{X/S}, U)` is generated by the
-universal relative differentials of sections over `U`, is proved in
-`SchemeTheory.MorphismsOfSchemes.AffineDifferentialsIso.Surjective`, which shows that the
-morphism produced by `exists_relativeDifferentials_hom_of_affine` is injective on sections over
-`U`; the full tag statement is `Surjective.existsUnique_affineDifferentialsIso`. The
-isomorphism is not shown to be natural in `U` and `V`, nor compatible with composition of
-morphisms, and quasi-coherence of `Ω_{X/S}` is not deduced from it. No tag attribute is
-attached to any declaration here.
+* `DCAG.AlgebraicGeometry.AffineDifferentialsIso.kaehlerSeed_mul`,
+  `DCAG.AlgebraicGeometry.AffineDifferentialsIso.kaehlerSeed_base`: `kaehlerSeed` is a derivation
+  over `Γ(S, V)`.
 
 ## References
 
 * [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
 * [Stacks Project, Tag 01UO](https://stacks.math.columbia.edu/tag/01UO)
-* [Stacks Project, Tag 01R2](https://stacks.math.columbia.edu/tag/01R2)
 -/
 
 @[expose] public section
@@ -109,8 +49,8 @@ section Kaehler
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens}
 
-/-- The comorphism of `hU.fromSpec` on `U`, followed by the restriction to the whole of
-`Spec Γ(X, U)`, is the inverse of the global-sections comparison. -/
+/-- On sections, the morphism `Spec Γ(X, U) ⟶ X` over `U` is the canonical isomorphism of `Γ(X, U)`
+with the global sections of its spectrum. -/
 theorem fromSpec_appLE_top :
     hU.fromSpec.appLE U ⊤ (le_of_eq hU.fromSpec_preimage_self.symm) =
       (Scheme.ΓSpecIso Γ(X, U)).inv := by
@@ -121,19 +61,19 @@ theorem fromSpec_appLE_top :
 
 variable (hV : IsAffineOpen V) (hUV : U ≤ f ⁻¹ᵁ V)
 
-/-- The Kähler differentials of the ring map that `f` induces on the two affine opens. -/
+/-- The Kähler differentials of `Γ(X, U)` over `Γ(S, V)`. -/
 noncomputable abbrev kaehlerModule : ModuleCat.{u} Γ(X, U) :=
   CommRingCat.KaehlerDifferential (f.appLE V U hUV)
 
-/-- The comparison of the Kähler differentials with the global sections of the quasi-coherent
-sheaf they define on `Spec Γ(X, U)`. -/
+/-- The canonical map from the Kähler differentials to the global sections of their quasi-coherent
+module on `Spec Γ(X, U)`. -/
 noncomputable abbrev toTildeTop :
     kaehlerModule f hUV ⟶
       (modulesSpecToSheaf.obj (tilde (kaehlerModule f hUV))).presheaf.obj (op ⊤) :=
   tilde.toOpen (kaehlerModule f hUV) ⊤
 
-/-- The universal differential of `Γ(X, U)` over `Γ(S, V)`, read on the global sections of
-`Spec Γ(X, U)` with values in the global sections of the associated quasi-coherent sheaf. -/
+/-- The universal derivation of `Γ(X, U)` over `Γ(S, V)`, as a map from the global sections of `Spec
+Γ(X, U)` to those of the quasi-coherent module of the Kähler differentials. -/
 noncomputable def kaehlerSeed :
     Γ(Spec Γ(X, U), ⊤) →+ Γ(tilde (kaehlerModule f hUV), ⊤) :=
   AddMonoidHom.mk'
@@ -145,8 +85,8 @@ noncomputable def kaehlerSeed :
         (ModuleCat.Derivation.d_add (CommRingCat.KaehlerDifferential.D (f.appLE V U hUV))
           _ _)).trans (map_add (toTildeTop f hUV).hom _ _))
 
-/-- The `Γ(X, U)`-action on sections over `⊤` of a sheaf of modules on `Spec Γ(X, U)` is the
-action of the global sections of the structure sheaf. -/
+/-- On the global sections of a module on `Spec A`, the action of `A` is that of the global sections
+of the structure sheaf. -/
 theorem smul_Spec_top {A : CommRingCat.{u}} {M : (Spec A).Modules}
     (y : Γ(Spec A, ⊤)) (x : Γ(M, ⊤)) :
     (Scheme.ΓSpecIso A).hom y • x = y • x := by
@@ -155,8 +95,8 @@ theorem smul_Spec_top {A : CommRingCat.{u}} {M : (Spec A).Modules}
     CategoryTheory.Functor.map_id]
   rfl
 
-/-- The global-sections comparison carries the universal differential of a section coming from
-`Γ(X, U)` to the value of the seed. -/
+/-- Pullback of a section over `U` to `Spec Γ(X, U)`, followed by the canonical isomorphism to `Γ(X,
+U)`, is the identity. -/
 theorem ΓSpecIso_hom_appLE_top (r : Γ(X, U)) :
     (Scheme.ΓSpecIso Γ(X, U)).hom (hU.fromSpec.appLE U ⊤
       (le_of_eq hU.fromSpec_preimage_self.symm) r) = r :=
@@ -164,7 +104,7 @@ theorem ΓSpecIso_hom_appLE_top (r : Γ(X, U)) :
       (congrArg (fun g => (CommRingCat.Hom.hom g) r) (fromSpec_appLE_top hU))).trans
     (Iso.inv_hom_id_apply (Scheme.ΓSpecIso Γ(X, U)) r)
 
-/-- The seed satisfies the Leibniz rule. -/
+/-- The Leibniz rule for `kaehlerSeed`. -/
 theorem kaehlerSeed_mul (y y' : Γ(Spec Γ(X, U), ⊤)) :
     kaehlerSeed f hUV (y * y') =
       y • kaehlerSeed f hUV y' + y' • kaehlerSeed f hUV y := by
@@ -190,7 +130,7 @@ theorem kaehlerSeed_mul (y y' : Γ(Spec Γ(X, U), ⊤)) :
   refine h1.trans (h2.trans ?_)
   rw [smul_Spec_top, smul_Spec_top]
 
-/-- The seed annihilates the image of `Γ(S, V)`. -/
+/-- The map `kaehlerSeed` vanishes on the image of `Γ(S, V)`. -/
 theorem kaehlerSeed_base (r : Γ(S, V)) :
     kaehlerSeed f hUV (hU.fromSpec.appLE U ⊤
       (le_of_eq hU.fromSpec_preimage_self.symm) (f.appLE V U hUV r)) = 0 :=
@@ -201,13 +141,12 @@ theorem kaehlerSeed_base (r : Γ(S, V)) :
       (ModuleCat.Derivation.d_map
         (CommRingCat.KaehlerDifferential.D (f.appLE V U hUV)) r)).trans (map_zero _))
 
-/-- The inclusion of `⊤` into the preimage of `U`, which is all of `Spec Γ(X, U)`. -/
+/-- The inclusion of the whole spectrum in the preimage of `U` under `Spec Γ(X, U) ⟶ X`. -/
 noncomputable abbrev topToPreimage : (⊤ : (Spec Γ(X, U)).Opens) ⟶ hU.fromSpec ⁻¹ᵁ U :=
   homOfLE (le_of_eq hU.fromSpec_preimage_self.symm)
 
-/-- Restriction to `⊤` followed by the inverse of the global-sections comparison, as a
-`Γ(X, U)`-linear map from the sections on `U` of the pushforward of the quasi-coherent sheaf
-attached to the Kähler differentials. -/
+/-- The map from the sections over `U` of the direct image of the quasi-coherent module of the
+Kähler differentials to the Kähler differentials. -/
 noncomputable def kaehlerRetraction :
     ModuleCat.of Γ(X, U)
         Γ((Scheme.Modules.pushforward hU.fromSpec).obj
@@ -242,7 +181,7 @@ noncomputable def kaehlerRetraction :
           ((inv (toTildeTop f hUV)).hom.map_smul r
             ((tilde (kaehlerModule f hUV)).presheaf.map (topToPreimage hU).op x)) }
 
-/-- The retraction is restriction to `⊤` followed by the inverse comparison. -/
+/-- The value of `kaehlerRetraction` at a section. -/
 theorem kaehlerRetraction_apply
     (x : Γ((Scheme.Modules.pushforward hU.fromSpec).obj (tilde (kaehlerModule f hUV)), U)) :
     (kaehlerRetraction f hU hUV).hom x =

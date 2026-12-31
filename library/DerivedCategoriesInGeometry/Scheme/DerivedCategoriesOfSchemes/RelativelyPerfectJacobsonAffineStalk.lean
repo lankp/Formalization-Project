@@ -2,37 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectJacobsonAffineStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectThickening
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBridge
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorDimensionStalkBridge
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeRestriction
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Sheaves.ClosedImmersion.StalkRingMapSurjective
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.AffineAvatar
-public import Preliminaries.CohomologyOfSheaves.TransportAlongIso
-public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.JacobsonFibre
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeRestriction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorDimensionStalkBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TorAmplitudeOnOpens
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.PolynomialBaseChange.IsDualizingComplex
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedPullback
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.Perfect.FibreDescent
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsSelfIso
+public import Preliminaries.SheavesOfModules.StalkRestrictOpenExactness
 
 /-!
-# Derived stalks over the base on an affine chart
+# Derived stalks over the local rings of the base
 
-For a morphism of schemes `f : X ⟶ S` and a point `x` of `X`, the derived stalk of an object `E`
-of `D(𝒪_X)` at `x`, read over the local ring `𝒪_{S, f x}`, is computed here in two situations.
+Let `f : X ⟶ S` be a morphism of schemes, `E` an object of `D(𝒪_X)` and `x` a point of `X`.  The
+derived stalk of `E` at `x` is an object of `D(𝒪_{S, f(x)})` by restriction of scalars.  It does not
+change under restriction to an open subscheme, and its Tor amplitude may be computed with the stalk
+of the structure sheaf as a sheaf of rings instead of the local ring.
 
-* Across an open immersion `j : V ⟶ X`: the derived stalk of the derived pullback of `E` at `y`,
-  read over the base along `j ≫ f`, is the derived stalk of `E` at `j y`.
-* On `Spec A` over `Spec R`: the derived stalk at a prime `q` of the sheaf `M̃^•` associated to a
-  complex of `A`-modules is the localisation `M_q`, read over `R_{q ∩ R}`.
+## Main definitions
+
+* `AlgebraicGeometry.derivedStalkOverBaseDerivedPullbackIso`: for an open immersion `j : V ⟶ X`, the
+  derived stalk of `Lj^*E` at `y` is the derived stalk of `E` at `j(y)`, over the local ring of the
+  base.
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.hasTorAmplitudeCanonical_derivedStalk_iff_structureSheafOfRings`:
-  the derived stalk over the local ring and over the `RingCat`-valued stalk of the structure sheaf
-  define the same Tor amplitude over the base.
-* `AlgebraicGeometry.derivedStalkOverBaseDerivedPullbackIso`: the open-immersion statement.
--/
+  the Tor amplitude of the derived stalk over the local ring of the base. -/
 
 @[expose] public noncomputable section
 
@@ -45,13 +54,9 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry
 
-/-! ### The two spellings of the derived stalk over the base -/
-
-/-- **The two spellings of the derived stalk over the base define the same Tor amplitude.** For a
-morphism `f : X ⟶ S`, a point `x` of `X` and an object `E` of `D(𝒪_X)`, the derived stalk of `E`
-over the local ring `𝒪_{X, x}`, read over `𝒪_{S, f x}` along the stalk map, has Tor amplitude in
-`[a, b]` exactly when the derived stalk over the `RingCat`-valued stalk of the structure sheaf,
-read over `𝒪_{S, f x}` along the stalk map and the comparison of the two stalk rings, does. -/
+/-- **The derived stalk of `E` at `x`, over the local ring `𝒪_{S, f(x)}`, has Tor amplitude in
+`[a, b]` if and only if the derived stalk over the stalk of the structure sheaf in `RingCat` does.**
+-/
 theorem Scheme.Hom.hasTorAmplitudeCanonical_derivedStalk_iff_structureSheafOfRings
     {X S : Scheme.{u}} (f : X ⟶ S) (x : X) (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (a b : ℤ) :
@@ -73,21 +78,15 @@ theorem Scheme.Hom.hasTorAmplitudeCanonical_derivedStalk_iff_structureSheafOfRin
           (structureSheafOfRings.{u} X.toRingedSpace) x).mapDerivedCategory.obj E) :=
     (ModuleCat.restrictScalars (f.stalkMap x).hom).mapDerivedCategory.mapIso
         ((derivedStalkSpellingFunctorIso x).app E) ≪≫
-      PseudoCoherence.restrictScalarsCompObjIso (f.stalkMap x).hom
-        (ringCatStalkRingEquiv x).symm.toRingHom
+      (DCAG.DerivedInverseLimit.derivedRestrictScalarsComp (f.stalkMap x).hom
+        (ringCatStalkRingEquiv x).symm.toRingHom _ rfl).app
         ((AlgebraicGeometry.SheafOfModules.derivedStalkFunctor X.ringCatSheaf x).obj E)
-  exact ⟨fun h => BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b h,
-    fun h => BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b h⟩
+  exact ⟨fun h ↦ BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b h,
+    fun h ↦ BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b h⟩
 
-/-! ### Across an open immersion -/
-
-/-- **The derived stalk over the base across an open immersion.** For an open immersion
-`j : V ⟶ X`, a morphism `f : X ⟶ S`, an object `E` of `D(𝒪_X)` and a point `y` of `V`, the
-derived stalk at `y` of the derived pullback of `E` along `j`, read over `𝒪_{S, f (j y)}` along
-the stalk map of `j ≫ f`, is the derived stalk of `E` at `j y`, read along the stalk map of `f`.
-
-The stalk of a derived pullback is the derived extension of scalars along the stalk map of `j`,
-which is a ring isomorphism, and restricting scalars along it undoes that extension. -/
+/-- **Derived stalks do not change under restriction to an open subscheme.**  For an open immersion
+`j : V ⟶ X` and a point `y` of `V`, the isomorphism in the derived category of `𝒪_{S, f(j(y))}`
+between the derived stalk of `Lj^*E` at `y` and the derived stalk of `E` at `j(y)`. -/
 def derivedStalkOverBaseDerivedPullbackIso {X S V : Scheme.{u}} (f : X ⟶ S) (j : V ⟶ X)
     [IsOpenImmersion j] (E : DerivedCategory X.Modules) (y : V) :
     (ModuleCat.restrictScalars ((j ≫ f).stalkMap y).hom).mapDerivedCategory.obj
@@ -102,11 +101,13 @@ def derivedStalkOverBaseDerivedPullbackIso {X S V : Scheme.{u}} (f : X ⟶ S) (j
     DCAG.ModuleSkyscraper.stalkMap_hom_comp j f y
   (ModuleCat.restrictScalars ((j ≫ f).stalkMap y).hom).mapDerivedCategory.mapIso
       ((derivedPullbackStalkIso j y).app E) ≪≫
-    eqToIso (congrArg (fun φ : S.presheaf.stalk (f.base (j.base y)) →+* V.presheaf.stalk y =>
+    eqToIso (congrArg (fun φ : S.presheaf.stalk (f.base (j.base y)) →+* V.presheaf.stalk y ↦
       (ModuleCat.restrictScalars φ).mapDerivedCategory.obj
         ((totalDerivedExtensionScalars.{u, u, u} e.toRingHom).functor.obj
           ((derivedStalkFunctor (j.base y)).obj E))) hτ) ≪≫
-    (PseudoCoherence.restrictScalarsCompObjIso σ e.toRingHom _).symm ≪≫
+    ((DCAG.DerivedInverseLimit.derivedRestrictScalarsComp σ
+        e.toRingHom _ rfl).app
+        _).symm ≪≫
     (ModuleCat.restrictScalars σ).mapDerivedCategory.mapIso
       ((totalDerivedExtendRestrictScalarsSelfIso.{u, u} e).app _)
 

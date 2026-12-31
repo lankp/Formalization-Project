@@ -2,94 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/AdmissibleDominating.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.IdealPowerHomColimit.Restriction
 public import SchemeTheory.Divisors.Admissible
-public import SchemeTheory.Divisors.ClassifyingMorphism
-public import SchemeTheory.Divisors.EffectiveCartier.SumPullback
-public import SchemeTheory.Divisors.ExceptionalChart
 public import SchemeTheory.Divisors.Transform.FlatBaseChange
 public import SchemeTheory.Divisors.Transform.Product
 public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# A common admissible blowup dominating finitely many admissible blowups
+# An admissible blowup that dominates finitely many others
 
-Let `X` be a scheme, `U ⊆ X` an open subscheme and `b_i : Y_i ⟶ X`, `i ∈ ι`, a finite family of
-`U`-admissible blowups. Then there is a `U`-admissible blowup `b : X' ⟶ X` which factors through
-every `b_i`, each factor map `X' ⟶ Y_i` itself being a `b_i⁻¹(U)`-admissible blowup.
+Let `U` be an open of a scheme `X`. For finitely many `U`-admissible blowups `f i : Y i ⟶ X` there
+is a `U`-admissible blowup that factors through each `f i` by an `(f i)⁻¹ U`-admissible blowup. Its
+center is the product of the centers.
 
-The centre of the dominating blowup is the product of the centres: if `Y_i` is the blowup of `X`
-in `I_i`, then `X'` is the blowup of `X` in `I = I_1 ⋯ I_n`. A product of finitely many
-finite-type ideal sheaves is of finite type and its support is the union of the supports, so the
-product is again a legitimate centre; and blowing up a product is the same as blowing up the
-factors one after another (Stacks tag 080A), which is what produces the factorization.
+The library has two constructions of the blowup: `DCAG.Blowup.blowUp`, glued from the `Proj` of the
+Rees algebras over the affine opens, and `AlgebraicGeometry.blowUp`, the relative `Proj` of the Rees
+algebra. Both have the universal property, so they are isomorphic.
+
+## Main definitions
+
+* `DCAG.Blowup.blowUpIso`: the isomorphism of the two blowups.
 
 ## Main results
 
-* `DCAG.Blowup.exists_admissibleBlowup_dominating`: the dominating `U`-admissible blowup, with
-  its admissible factorization through each member of the family.
-
-Along the way this file supplies, for the blowup `DCAG.Blowup.blowUp` of
-`library/SchemeTheory/Divisors/ReesSheafData.lean`, the three geometric inputs of the
-universal property that were so far available only for the parallel construction
-`AlgebraicGeometry.blowUp` of
-`library/SchemeTheory/Divisors/ReesAlgebra/BlowUp.lean`:
-
-* `DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal_reesData`: Stacks tag 02OS, second
-  assertion;
-* `DCAG.Blowup.isIso_blowUpToBase_restrict_compl_support_reesData`: Stacks tag 02OS, first
-  assertion;
-* `DCAG.Blowup.isTerminal_blowUp_reesData`: Stacks tag 0806.
-
-These give `DCAG.Blowup.blowUpOverIso`, the canonical isomorphism over the base between the two
-constructions, and hence `DCAG.Blowup.isAdmissibleBlowup_iff`, which says that admissibility may
-equally be tested against either one.
-
-No `@[stacks]` attribute is attached to any of those three: tags 02OS and 0806 are already carried
-by `DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal`,
-`AlgebraicGeometry.isIso_blowUp_restrict_compl_support` and `DCAG.Blowup.isTerminal_blowUp`,
-which state the same mathematics for `AlgebraicGeometry.blowUp`. What is proved here is that
-content for the second construction, which the admissibility predicate happens to be phrased
-against; it is a duplication forced by the two parallel models, not a second formalization of the
-tags.
+* `DCAG.Blowup.isTerminal_blowUp_reesData`: the universal property of `DCAG.Blowup.blowUp`.
+* `DCAG.Blowup.isAdmissibleBlowup_iff`: admissible blowups in terms of `AlgebraicGeometry.blowUp`.
+* `DCAG.Blowup.exists_admissibleBlowup_dominating`
 
 ## Implementation notes
 
-The statement is more general than the source. Stacks assumes `X` quasi-compact and
-quasi-separated and `U` quasi-compact, and indexes the family by `Fin n`; none of that is used.
-The construction by a product of ideal sheaves needs no finiteness hypothesis on `X` or on `U`,
-and an arbitrary finite index type in its own universe does as well as `Fin n`. The open relative
-to which a factor map is admissible is the inverse image `b_i⁻¹(U)` of the original open.
-
-The repository carries **two** constructions of the blowup of a scheme in a quasi-coherent ideal
-sheaf, both relative `Proj`s of the Rees algebra but glued from different local data, with
-disjoint import closures: `DCAG.Blowup.blowUp`, the relative `Proj` of the family of ordinary
-Rees algebras `Γ(X, V)[I(V)t]`, and `AlgebraicGeometry.blowUp`, the relative `Proj` of the Rees
-algebra as a quasi-coherent graded sheaf. `DCAG.Blowup.IsAdmissibleBlowup` is phrased in terms
-of the former, while Stacks tags 0806, 080A and 0805 — the universal property, blowing up a
-product, and flat base change — are available only for the latter. Rather than state the result
-about a different notion of admissibility, or duplicate those three tags, the two constructions
-are compared once and for all: both are final objects of the category of `X`-schemes on which the
-inverse image of the centre is an effective Cartier divisor, so they are canonically isomorphic
-over `X`. What this file has to prove for `DCAG.Blowup.blowUp` is that it *is* such a final
-object, which needs the two assertions of tag 02OS and the existence of the classifying morphism.
-Both halves of tag 02OS are proved from the affine charts of tag 0804 that
-`library/SchemeTheory/Divisors/AffineChart.lean` and
-`library/SchemeTheory/Divisors/ExceptionalChart.lean` already supply, and the classifying
-morphism from the ring-level one of
-`library/SchemeTheory/Divisors/Existence.lean` together with the chart square
-`DCAG.Blowup.isPullback_blowUpChart`. Everything else — the gluing of the classifying morphism
-and the reduction of tag 0806 to its geometric inputs — is already stated for an arbitrary
-morphism and applies verbatim.
-
-The helper names carry the suffix `reesData` after `DCAG.Blowup.reesData`, the relative-`Proj`
-datum the construction they are about is glued from, because the namespace `DCAG.Blowup`
-already holds the homonymous statements for `AlgebraicGeometry.blowUp`.
+The suffix `reesData` marks statements on `DCAG.Blowup.blowUp` whose counterpart for
+`AlgebraicGeometry.blowUp` has the name without it.
 
 ## References
 
@@ -109,15 +58,7 @@ namespace DCAG.Blowup
 
 /-! ### The exceptional divisor is an effective Cartier divisor -/
 
-/-- **Stacks Project, Tag 02OS, second assertion**, for `DCAG.Blowup.blowUp`. The exceptional
-divisor of the blowup of a scheme in a quasi-coherent sheaf of ideals is an effective Cartier
-divisor: every point of the blowup lies on one of the affine charts of tag 0804, and
-`DCAG.Blowup.exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart` exhibits the exceptional
-ideal there as generated by a single nonzerodivisor.
-
-No attribute is attached: the tag is carried by
-`DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal`, which is the same statement for
-`AlgebraicGeometry.blowUp`. -/
+/-- The exceptional divisor of a blowup is an effective Cartier divisor. -/
 @[ega "IV 19.4.1", sga "6 XIII 7.1.4" "more general"]
 theorem isEffectiveCartierDivisor_exceptionalIdeal_reesData {S : Scheme.{u}}
     (ℐ : S.IdealSheafData) :
@@ -133,23 +74,22 @@ theorem isEffectiveCartierDivisor_exceptionalIdeal_reesData {S : Scheme.{u}}
   rw [Scheme.Hom.image_top_eq_opensRange]
   exact hr
 
-/-! ### The blowup is an isomorphism away from its centre -/
+/-! ### The blowup is an isomorphism outside its center -/
 
 section Ring
 
 variable {R : Type u} [CommRing R] (I : Ideal R)
 
-/-- A degree-one element of the Rees algebra attached to `r ∈ I` is the one attached to `1 ∈ I`
-scaled by `r`. -/
+/-- If `1` lies in `I`, then the degree-one element given by `r` is `r` times the one given by `1`.
+-/
 theorem reesDegOne_eq_mul {r : R} (hr : r ∈ I) (h1 : (1 : R) ∈ I) :
     reesDegOne I hr = algebraMap R (reesAlgebra I) r * reesDegOne I h1 := by
   apply Subtype.ext
   change monomial 1 r = (algebraMap R R[X] r) * monomial 1 1
   rw [Polynomial.algebraMap_eq, C_mul_monomial, mul_one]
 
-/-- **The chart at the unit section is the whole `Proj` of the Rees algebra.** When `1 ∈ I` every
-standard affine chart `D₊(r⁽¹⁾)`, `r ∈ I`, is contained in `D₊(1⁽¹⁾)`, because `r⁽¹⁾` is a
-multiple of `1⁽¹⁾`; and those charts cover. -/
+/-- If `1` lies in `I`, then the basic open of the degree-one element given by `1` is `Proj` of the
+Rees algebra. -/
 theorem basicOpen_reesDegOne_one_eq_top (h1 : (1 : R) ∈ I) :
     Proj.basicOpen (reesGrading I) (reesDegOne I h1) = ⊤ := by
   rw [eq_top_iff, ← iSup_basicOpen_reesDegOne_eq_top I]
@@ -158,8 +98,7 @@ theorem basicOpen_reesDegOne_one_eq_top (h1 : (1 : R) ∈ I) :
   intro hmem
   exact hx (by rw [reesDegOne_eq_mul I r.2 h1]; exact Ideal.mul_mem_left _ _ hmem)
 
-/-- **The affine blowup algebra at the unit section is the base ring.** Its generators `y/1` are
-the images of elements of `R`, and a localization away from `1` is faithful. -/
+/-- The affine blowup algebra `R[I/1]` is `R`. -/
 theorem bijective_algebraMap_affineBlowup_one :
     Function.Bijective (algebraMap R (affineBlowup I (1 : R))) := by
   have hM : Submonoid.powers (1 : R) ≤ nonZeroDivisors R := by
@@ -186,32 +125,31 @@ end Ring
 
 variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
 
-/-- **The blowup is an isomorphism over an affine open where the centre is the unit ideal.** The
-chart attached to the unit section is then the whole of the part of the blowup lying over that
-open, and its structure morphism is `Spec` of an isomorphism. -/
+/-- If `1` lies in the ideal of the center over `U`, then the chart given by `1` is the inverse
+image of `U`. -/
+theorem opensRange_blowUpAffineChart_one (U : S.affineOpens) (h1 : (1 : Γ(S, U.1)) ∈ ℐ.ideal U) :
+    (blowUpAffineChart ℐ U h1).opensRange =
+      DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := by
+  simp only [blowUpAffineChart, Scheme.Hom.opensRange_comp, opensRange_specAffineBlowupι,
+    basicOpen_reesDegOne_one_eq_top, Scheme.Hom.image_top_eq_opensRange,
+    ← blowUpToBase_preimage_coe]
+
+/-- The blowup is an isomorphism over an affine open on which the center is the unit ideal. -/
 theorem isIso_blowUpToBase_restrict_affine_reesData (U : S.affineOpens) (hI : ℐ.ideal U = ⊤) :
     IsIso (DCAG.Blowup.blowUpToBase ℐ ∣_ (U : S.Opens)) := by
   have h1 : (1 : Γ(S, U.1)) ∈ ℐ.ideal U := hI ▸ Submodule.mem_top
-  have hrange : (blowUpAffineChart ℐ U h1).opensRange
-      = DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := by
-    simp only [blowUpAffineChart, Scheme.Hom.opensRange_comp, opensRange_specAffineBlowupι,
-      basicOpen_reesDegOne_one_eq_top, Scheme.Hom.image_top_eq_opensRange,
-      ← blowUpToBase_preimage_coe]
-  have hset : Set.range (blowUpAffineChart ℐ U h1).base
-      = Set.range (DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens)).ι.base := by
-    rw [Scheme.Opens.range_ι, ← hrange]
-    rfl
+  have hset : Set.range (blowUpAffineChart ℐ U h1).base =
+      Set.range (DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens)).ι.base :=
+    (congrArg (fun V : (DCAG.Blowup.blowUp ℐ).Opens ↦ (V : Set (DCAG.Blowup.blowUp ℐ)))
+      (opensRange_blowUpAffineChart_one ℐ U h1)).trans (Scheme.Opens.range_ι _).symm
   let e := IsOpenImmersion.isoOfRangeEq (blowUpAffineChart ℐ U h1)
     (DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens)).ι hset
   have hfac : e.hom ≫ (DCAG.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens)).ι
       = blowUpAffineChart ℐ U h1 := IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hset
-  have hunit : IsIso (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1)))))) := by
-    have : IsIso (CommRingCat.ofHom
-        (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1))))) :=
-      (ConcreteCategory.isIso_iff_bijective _).mpr
-        (bijective_algebraMap_affineBlowup_one (ℐ.ideal U))
-    infer_instance
+  have : IsIso (CommRingCat.ofHom
+      (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1))))) :=
+    (ConcreteCategory.isIso_iff_bijective _).mpr
+      (bijective_algebraMap_affineBlowup_one (ℐ.ideal U))
   have key : e.hom ≫ (DCAG.Blowup.blowUpToBase ℐ ∣_ (U : S.Opens))
       = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1)
           (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1)))))
@@ -224,8 +162,7 @@ theorem isIso_blowUpToBase_restrict_affine_reesData (U : S.affineOpens) (hI : �
     infer_instance
   exact IsIso.of_isIso_comp_left e.hom _
 
-/-- **The blowup is an isomorphism over any open disjoint from the centre.** The affine opens of
-such an open cover it, and on each of them the centre is the unit ideal. -/
+/-- The blowup is an isomorphism over every open outside the support of the center. -/
 theorem isIso_blowUpToBase_restrict_of_subset_compl_support_reesData (W : S.Opens)
     (hW : (W : Set S) ⊆ (ℐ.support : Set S)ᶜ) :
     IsIso (DCAG.Blowup.blowUpToBase ℐ ∣_ W) := by
@@ -237,21 +174,14 @@ theorem isIso_blowUpToBase_restrict_of_subset_compl_support_reesData (W : S.Open
       (Set.subset_compl_iff_disjoint_right.mp
         fun z hz ↦ hW (Scheme.Opens.ι_image_le W V.1 hz)))
 
-/-- **Stacks Project, Tag 02OS, first assertion**, for `DCAG.Blowup.blowUp`. The blowup is an
-isomorphism over the open complement of the closed subscheme cut out by the centre.
-
-No attribute is attached: the tag is carried by
-`AlgebraicGeometry.isIso_blowUp_restrict_compl_support`, which is the same statement for
-`AlgebraicGeometry.blowUp`. -/
+/-- The blowup is an isomorphism over the complement of the support of the center. -/
 instance isIso_blowUpToBase_restrict_compl_support_reesData :
     IsIso (DCAG.Blowup.blowUpToBase ℐ ∣_ ℐ.support.compl) :=
   isIso_blowUpToBase_restrict_of_subset_compl_support_reesData ℐ _ fun _ hz ↦ hz
 
 /-! ### The universal property -/
 
-/-- The structure morphism of the chart of the blowup over an affine open `U` of the base is the
-structure morphism of the blowup of `Spec Γ(S, U)` in `ℐ(U)`, read through the affine
-identification of `U`. The two sides differ only by associativity. -/
+/-- The chart of the blowup over an affine open `U` is the blowup of `Spec Γ(S, U)`. -/
 theorem chartToOpen_eq_toSpec_comp (U : S.affineOpens) :
     DCAG.RelativeProj.chartToOpen (fun V : S.affineOpens ↦ reesGrading (ℐ.ideal V)) U
         (reesBase ℐ U)
@@ -259,11 +189,8 @@ theorem chartToOpen_eq_toSpec_comp (U : S.affineOpens) :
   (Category.assoc (Proj.toSpecZero (reesGrading (ℐ.ideal U))) (Spec.map (reesBase ℐ U))
     (DCAG.RelativeProj.isAffineOpen U).isoSpec.inv).symm
 
-/-- **The classifying morphism into the blowup, locally over an affine open of the base.** If the
-centre becomes the principal ideal generated by a nonzerodivisor along a morphism `w : W ⟶ U` to
-an affine open of the base, then `W` admits a morphism to the blowup over the base. The chart of
-the blowup over `U` is the blowup of `Spec Γ(S, U)` in `ℐ(U)`, where the morphism is
-`DCAG.Blowup.exists_hom_toSpec`, and the chart square carries it to the blowup. -/
+/-- Let `w` be a morphism to an affine open `U` of `S` along which the ideal of the center is
+generated by an element that is not a zero divisor. Then `w` lifts to the blowup. -/
 theorem exists_hom_blowUp_of_ideal_eq_span_reesData (U : S.affineOpens) {W : Scheme.{u}}
     (w : W ⟶ (U : S.Opens).toScheme) (t : Γ(W, ⊤)) (ht : t ∈ nonZeroDivisors Γ(W, ⊤))
     (hIt : (ℐ.ideal U).map (specHomRingHom
@@ -291,11 +218,8 @@ theorem exists_hom_blowUp_of_ideal_eq_span_reesData (U : S.affineOpens) {W : Sch
           (U : S.Opens).ι := (Category.assoc _ _ _).symm
     _ = w ≫ (U : S.Opens).ι := by rw [hc]
 
-/-- **The existence half of Stacks Project, Tag 0806**, for `DCAG.Blowup.blowUp`. A scheme over
-`S` on which the inverse image of the centre is an effective Cartier divisor admits a morphism to
-the blowup over `S`. The construction is local on the source: by tag 01WS every point has an
-affine neighbourhood lying over an affine open of the base on which the inverse image of the
-centre is cut out by a nonzerodivisor, and the local morphisms glue by the uniqueness half. -/
+/-- A morphism to `S` lifts to the blowup if the inverse image of the center is an effective Cartier
+divisor. -/
 theorem exists_hom_blowUp_of_isEffectiveCartierDivisor_reesData {Y : Scheme.{u}} (f : Y ⟶ S)
     (hcartier : DCAG.Divisors.IsEffectiveCartierDivisor (ℐ.comap f)) :
     ∃ g : Y ⟶ DCAG.Blowup.blowUp ℐ, g ≫ DCAG.Blowup.blowUpToBase ℐ = f := by
@@ -326,17 +250,8 @@ theorem exists_hom_blowUp_of_isEffectiveCartierDivisor_reesData {Y : Scheme.{u}}
         Set.image_singleton])
   exact ⟨h, by rw [hh, Scheme.Hom.resLE_comp_ι]⟩
 
-/-- **Stacks Project, Tag 0806**, for `DCAG.Blowup.blowUp`. The blowup of a scheme in a
-quasi-coherent sheaf of ideals is a final object of the category of schemes over the base on which
-the inverse image of the centre is an effective Cartier divisor. Unconditional: separatedness is
-`DCAG.RelativeProj.Data.isSeparated_toBase`, the two assertions of tag 02OS are
-`DCAG.Blowup.isEffectiveCartierDivisor_exceptionalIdeal_reesData` and
-`DCAG.Blowup.isIso_blowUpToBase_restrict_compl_support_reesData`, density of the complement of
-an effective Cartier divisor is tag 07ZU, and the classifying morphism is
-`DCAG.Blowup.exists_hom_blowUp_of_isEffectiveCartierDivisor_reesData`.
-
-No attribute is attached: the tag is carried by `DCAG.Blowup.isTerminal_blowUp`, which is the
-same statement for `AlgebraicGeometry.blowUp`. -/
+/-- The blowup is the final object of the schemes over `S` on which the inverse image of the center
+is an effective Cartier divisor. -/
 @[ega "IV 19.4.1", sga "6 XIII 7.1.4" "more general"]
 theorem isTerminal_blowUp_reesData :
     ∃ h : IsCartierOver ℐ (Over.mk (DCAG.Blowup.blowUpToBase ℐ)),
@@ -349,34 +264,31 @@ theorem isTerminal_blowUp_reesData :
 
 /-! ### Comparison of the two constructions of the blowup -/
 
-/-- **The two constructions of the blowup agree.** The canonical isomorphism over the base between
-`DCAG.Blowup.blowUp` and `AlgebraicGeometry.blowUp`: both are final objects of the same
-category, by `DCAG.Blowup.isTerminal_blowUp_reesData` and `DCAG.Blowup.isTerminal_blowUp`. -/
+/-- The two constructions of the blowup are isomorphic over `S`. -/
 def blowUpOverIso : Over.mk (DCAG.Blowup.blowUpToBase ℐ) ≅
     Over.mk (AlgebraicGeometry.blowUpToBase ℐ) :=
   (ObjectProperty.ι (IsCartierOver ℐ)).mapIso
     ((Classical.choice (Classical.choose_spec (isTerminal_blowUp_reesData ℐ))).uniqueUpToIso
       (Classical.choice (Classical.choose_spec (isTerminal_blowUp ℐ))))
 
-/-- The comparison isomorphism carries one blowup morphism to the other. -/
+/-- `blowUpOverIso` is compatible with the morphisms to `S`. -/
 theorem blowUpOverIso_hom_left_comp :
     (blowUpOverIso ℐ).hom.left ≫ AlgebraicGeometry.blowUpToBase ℐ =
       DCAG.Blowup.blowUpToBase ℐ :=
   Over.w (blowUpOverIso ℐ).hom
 
-/-- The comparison isomorphism, as an isomorphism of schemes. -/
+/-- The two constructions of the blowup are isomorphic. -/
 def blowUpIso : DCAG.Blowup.blowUp ℐ ≅ AlgebraicGeometry.blowUp ℐ :=
   (Over.forget S).mapIso (blowUpOverIso ℐ)
 
-/-- The scheme-level comparison isomorphism carries one blowup morphism to the other. -/
+/-- `blowUpIso` is an isomorphism over `S`. -/
 @[simp]
 theorem blowUpIso_hom_comp :
     (blowUpIso ℐ).hom ≫ AlgebraicGeometry.blowUpToBase ℐ = DCAG.Blowup.blowUpToBase ℐ :=
   blowUpOverIso_hom_left_comp ℐ
 
-/-- **Admissibility may be tested against either construction of the blowup.**
-`DCAG.Blowup.IsAdmissibleBlowup` is phrased with `DCAG.Blowup.blowUp`; this says the same
-condition with `AlgebraicGeometry.blowUp` defines the same predicate. -/
+/-- A morphism is a `U`-admissible blowup if and only if it is `AlgebraicGeometry.blowUp I`, up to
+an isomorphism, for a center `I` of finite presentation with support outside `U`. -/
 theorem isAdmissibleBlowup_iff {X X' : Scheme.{u}} (U : X.Opens) (f : X' ⟶ X) :
     IsAdmissibleBlowup U f ↔ ∃ I : X.IdealSheafData,
       AlgebraicGeometry.FinitePresentation I.subschemeι ∧
@@ -392,9 +304,9 @@ theorem isAdmissibleBlowup_iff {X X' : Scheme.{u}} (U : X.Opens) (f : X' ⟶ X) 
     rw [Iso.trans_hom, Iso.symm_hom, Category.assoc, ← blowUpIso_hom_comp I,
       Iso.inv_hom_id_assoc, he]
 
-/-! ### Products of centres -/
+/-! ### Products of centers -/
 
-/-- A product of finitely many finite-type quasi-coherent ideal sheaves is of finite type. -/
+/-- A finite product of ideal sheaves of finite type is of finite type. -/
 theorem isFiniteType_prod {X : Scheme.{u}} {ι : Type*} (s : Finset ι)
     (I : ι → X.IdealSheafData) (hI : ∀ i, (I i).IsFiniteType) :
     (s.prod I).IsFiniteType := by
@@ -407,9 +319,8 @@ theorem isFiniteType_prod {X : Scheme.{u}} {ι : Type*} (s : Finset ι)
     rw [Finset.prod_insert ha]
     exact (hI a).mul ih
 
-/-- The support of a product of finitely many quasi-coherent ideal sheaves, each supported away
-from an open `U`, is again disjoint from `U`: the support of a product is the union of the
-supports. -/
+/-- If the supports of finitely many ideal sheaves lie outside `U`, then so does the support of
+their product. -/
 theorem disjoint_support_prod {X : Scheme.{u}} (U : X.Opens) {ι : Type*} (s : Finset ι)
     (I : ι → X.IdealSheafData)
     (hI : ∀ i ∈ s, Disjoint (U : Set X) ((I i).support : Set X)) :
@@ -427,18 +338,49 @@ theorem disjoint_support_prod {X : Scheme.{u}} (U : X.Opens) {ι : Type*} (s : F
 
 /-! ### The dominating admissible blowup -/
 
-/-- **Stacks Project, Tag 080N.** Let `U` be an open subscheme of a scheme `X` and let
-`b_i : Y_i ⟶ X`, `i ∈ ι`, be a finite family of `U`-admissible blowups. There is a `U`-admissible
-blowup `b : X' ⟶ X` which factors through every `b_i`, with each factor map `X' ⟶ Y_i` itself a
-`b_i⁻¹(U)`-admissible blowup.
+/-- If `K` is the inverse image of `Z` along an isomorphism `e`, then `e` lifts to an isomorphism of
+the blowups. -/
+theorem exists_iso_blowUp_of_comap_eq {Y Y' : Scheme.{u}} (e : Y' ≅ Y)
+    (Z : Y.IdealSheafData) (K : Y'.IdealSheafData) (hK : Z.comap e.hom = K) :
+    ∃ g : AlgebraicGeometry.blowUp K ≅ AlgebraicGeometry.blowUp Z,
+      g.hom ≫ AlgebraicGeometry.blowUpToBase Z =
+        AlgebraicGeometry.blowUpToBase K ≫ e.hom := by
+  subst hK
+  obtain ⟨g, hg⟩ := AlgebraicGeometry.exists_isPullback_blowUpToBase_comap e.hom Z
+  have : IsIso g := hg.isIso_snd_of_isIso
+  exact ⟨asIso g, hg.w.symm⟩
 
-Take `X'` to be the blowup of `X` in the product `I = ∏ I_i` of the centres. The product is again
-of finite type and supported away from `U`, so `b` is `U`-admissible. Writing `I = I_i · J_i`,
-blowing up a product is blowing up the factors in succession (Stacks tag 080A), so `X'` is the
-blowup of `Y_i` in the inverse image of `J_i`; flat base change along the isomorphism
-`Y_i ≅ Bl_{I_i}(X)` (Stacks tag 0805) identifies that inverse image taken on `Y_i` with the one
-taken on `Bl_{I_i}(X)`. The inverse image of `J_i` on `Y_i` is again of finite type and supported
-away from `b_i⁻¹(U)`, so the factor map is `b_i⁻¹(U)`-admissible. -/
+/-- Let `f` be the blowup in `I`, up to an isomorphism. The blowup in `I * J` is the composite of
+`f` and a morphism `g`. If `J` is of finite presentation with support outside `U`, then `g` is an
+`f⁻¹ U`-admissible blowup. -/
+theorem exists_isAdmissibleBlowup_comp_eq_blowUpToBase_mul {X Y : Scheme.{u}} (U : X.Opens)
+    (f : Y ⟶ X) (I J : X.IdealSheafData)
+    (hJ : AlgebraicGeometry.FinitePresentation J.subschemeι)
+    (hJU : Disjoint (U : Set X) (J.support : Set X)) (e : Y ≅ AlgebraicGeometry.blowUp I)
+    (he : e.hom ≫ AlgebraicGeometry.blowUpToBase I = f) :
+    ∃ g : AlgebraicGeometry.blowUp (I * J) ⟶ Y,
+      g ≫ f = AlgebraicGeometry.blowUpToBase (I * J) ∧ IsAdmissibleBlowup (f ⁻¹ᵁ U) g := by
+  obtain ⟨r, hr⟩ := exists_iso_blowUp_of_comap_eq e
+    (J.comap (AlgebraicGeometry.blowUpToBase I)) (J.comap f)
+    (by rw [← Scheme.IdealSheafData.comap_comp, he])
+  let q := (AlgebraicGeometry.blowUpMulIso I J).symm
+  have hq : q.hom.left ≫ AlgebraicGeometry.blowUpToBase
+      (J.comap (AlgebraicGeometry.blowUpToBase I)) ≫ AlgebraicGeometry.blowUpToBase I =
+        AlgebraicGeometry.blowUpToBase (I * J) := Over.w q.hom
+  refine ⟨q.hom.left ≫ r.inv ≫ AlgebraicGeometry.blowUpToBase (J.comap f), ?_,
+    (isAdmissibleBlowup_iff _ _).mpr ⟨J.comap f, finitePresentation_comap_subschemeι J f hJ, ?_,
+      (Over.forget X).mapIso q ≪≫ r.symm, Category.assoc _ _ _⟩⟩
+  · rw [Category.assoc, Category.assoc]
+    refine (congrArg (q.hom.left ≫ ·) ?_).trans hq
+    calc r.inv ≫ AlgebraicGeometry.blowUpToBase (J.comap f) ≫ f
+        = r.inv ≫ (AlgebraicGeometry.blowUpToBase (J.comap f) ≫ e.hom) ≫
+            AlgebraicGeometry.blowUpToBase I := by rw [Category.assoc, he]
+      _ = _ := by rw [← hr, Category.assoc, Iso.inv_hom_id_assoc]
+  · rw [Scheme.IdealSheafData.support_comap]
+    exact hJU.preimage f.base
+
+/-- For finitely many `U`-admissible blowups `f i` there is a `U`-admissible blowup that factors
+through each `f i` by an `(f i)⁻¹ U`-admissible blowup. -/
 @[stacks 080N]
 theorem exists_admissibleBlowup_dominating {X : Scheme.{u}} (U : X.Opens)
     {ι : Type*} [Finite ι] (Y : ι → Scheme.{u})
@@ -451,65 +393,22 @@ theorem exists_admissibleBlowup_dominating {X : Scheme.{u}} (U : X.Opens)
             (∀ i, IsAdmissibleBlowup (f i ⁻¹ᵁ U) (g i)) := by
   classical
   have : Fintype ι := Fintype.ofFinite ι
-  choose I hIfp hIdisj e he using fun i ↦ (isAdmissibleBlowup_iff U (f i)).mp (hf i)
-  have hprodfp : ∀ s : Finset ι,
+  choose I hI hIU e he using fun i ↦ (isAdmissibleBlowup_iff U (f i)).mp (hf i)
+  have hfp : ∀ s : Finset ι,
       AlgebraicGeometry.FinitePresentation (∏ i ∈ s, I i).subschemeι := fun s ↦
     (finitePresentation_subschemeι_iff_isFiniteType _).mpr (isFiniteType_prod s I fun i ↦
-      (finitePresentation_subschemeι_iff_isFiniteType (I i)).mp (hIfp i))
-  have hproddisj : ∀ s : Finset ι, Disjoint (U : Set X) ((∏ i ∈ s, I i).support : Set X) :=
-    fun s ↦ disjoint_support_prod U s I fun j _ ↦ hIdisj j
-  let K : X.IdealSheafData := Finset.univ.prod I
-  refine ⟨AlgebraicGeometry.blowUp K, AlgebraicGeometry.blowUpToBase K,
-    (isAdmissibleBlowup_iff U _).mpr
-      ⟨K, hprodfp _, hproddisj _, Iso.refl _, Category.id_comp _⟩, ?_⟩
-  let J : ∀ i, X.IdealSheafData := fun i ↦ (Finset.univ.erase i).prod I
-  let L : ∀ i, (AlgebraicGeometry.blowUp (I i)).IdealSheafData := fun i ↦
-    (J i).comap (AlgebraicGeometry.blowUpToBase (I i))
-  let M : ∀ i, (Y i).IdealSheafData := fun i ↦ (L i).comap (e i).hom
-  let eprod : ∀ i, Over.mk (AlgebraicGeometry.blowUpToBase (L i) ≫
-      AlgebraicGeometry.blowUpToBase (I i)) ≅ Over.mk (AlgebraicGeometry.blowUpToBase K) := by
-    intro i
-    have hprod : I i * J i = K :=
-      Finset.mul_prod_erase Finset.univ I (Finset.mem_univ i)
-    exact (AlgebraicGeometry.blowUpMulIso (I i) (J i)).trans (eqToIso
-      (congrArg (fun T : X.IdealSheafData ↦ Over.mk (AlgebraicGeometry.blowUpToBase T)) hprod))
-  let q : ∀ i, AlgebraicGeometry.blowUp K ≅ AlgebraicGeometry.blowUp (L i) := fun i ↦
-    (Over.forget X).mapIso (eprod i).symm
-  have hMfp : ∀ i, AlgebraicGeometry.FinitePresentation (M i).subschemeι := fun i ↦
-    finitePresentation_comap_subschemeι (L i) (e i).hom
-      (finitePresentation_comap_subschemeι (J i) (AlgebraicGeometry.blowUpToBase (I i))
-        (hprodfp _))
-  have H : ∀ i, ∃ h : AlgebraicGeometry.blowUp (M i) ⟶ AlgebraicGeometry.blowUp (L i),
-      IsPullback (AlgebraicGeometry.blowUpToBase (M i)) h (e i).hom
-        (AlgebraicGeometry.blowUpToBase (L i)) := by
-    intro i
-    have : IsIso (e i).hom := (e i).isIso_hom
-    have : IsOpenImmersion (e i).hom := IsOpenImmersion.of_isIso _
-    have : Flat (e i).hom := inferInstance
-    exact AlgebraicGeometry.exists_isPullback_blowUpToBase_comap (e i).hom (L i)
-  let r : ∀ i, AlgebraicGeometry.blowUp (M i) ≅ AlgebraicGeometry.blowUp (L i) := fun i ↦ by
-    have : IsIso (Classical.choose (H i)) :=
-      (Classical.choose_spec (H i)).isIso_snd_of_isIso (e i).isIso_hom
-    exact asIso (Classical.choose (H i))
-  have hMeq : ∀ i, M i = (J i).comap (f i) := by
-    intro i
-    change ((J i).comap (AlgebraicGeometry.blowUpToBase (I i))).comap (e i).hom = _
-    rw [← Scheme.IdealSheafData.comap_comp, he i]
-  have hMdisj : ∀ i,
-      Disjoint ((f i ⁻¹ᵁ U : (Y i).Opens) : Set (Y i)) ((M i).support : Set (Y i)) := by
-    intro i
-    rw [hMeq i, Scheme.IdealSheafData.support_comap]
-    exact (hproddisj _).preimage (f i).base
-  refine ⟨fun i ↦ (q i).hom ≫ (r i).inv ≫ AlgebraicGeometry.blowUpToBase (M i), fun i ↦ ?_,
-    fun i ↦ (isAdmissibleBlowup_iff (f i ⁻¹ᵁ U) _).mpr
-      ⟨M i, hMfp i, hMdisj i, (q i) ≪≫ (r i).symm, Category.assoc _ _ _⟩⟩
-  have hq : (q i).hom ≫ AlgebraicGeometry.blowUpToBase (L i) ≫
-      AlgebraicGeometry.blowUpToBase (I i) = AlgebraicGeometry.blowUpToBase K :=
-    Over.w (eprod i).symm.hom
-  have hcompat : AlgebraicGeometry.blowUpToBase (M i) ≫ (e i).hom =
-      (r i).hom ≫ AlgebraicGeometry.blowUpToBase (L i) := (Classical.choose_spec (H i)).w
-  rw [← he i, ← hq]
-  simp only [Category.assoc, reassoc_of% hcompat, Iso.inv_hom_id_assoc]
+      (finitePresentation_subschemeι_iff_isFiniteType (I i)).mp (hI i))
+  have hU : ∀ s : Finset ι, Disjoint (U : Set X) ((∏ i ∈ s, I i).support : Set X) :=
+    fun s ↦ disjoint_support_prod U s I fun j _ ↦ hIU j
+  have h : ∀ i, ∃ g : AlgebraicGeometry.blowUp (∏ i, I i) ⟶ Y i,
+      g ≫ f i = AlgebraicGeometry.blowUpToBase (∏ i, I i) ∧
+        IsAdmissibleBlowup (f i ⁻¹ᵁ U) g := fun i ↦ by
+    rw [← Finset.mul_prod_erase Finset.univ I (Finset.mem_univ i)]
+    exact exists_isAdmissibleBlowup_comp_eq_blowUpToBase_mul U (f i) (I i) _ (hfp _) (hU _)
+      (e i) (he i)
+  choose g hg hgU using h
+  exact ⟨_, AlgebraicGeometry.blowUpToBase (∏ i, I i), (isAdmissibleBlowup_iff U _).mpr
+    ⟨_, hfp _, hU _, Iso.refl _, Category.id_comp _⟩, g, hg, hgU⟩
 
 end DCAG.Blowup
 

@@ -2,35 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/StalkOfSize.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Sheaves.Stalks
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
+public import Mathlib.Topology.Category.TopCat.OpenNhds
+public import Mathlib.Topology.Sheaves.Presheaf
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Stalks of a presheaf whose coefficients are larger than its space
+# Stalks of presheaves with values in a larger universe
 
-For a presheaf of `Type (max u t)`-valued sections on a space `X : TopCat.{u}`, the stalk at a
-point `x` is the colimit of the sections over the open neighbourhoods of `x`, a colimit over the
-`u`-small category `(OpenNhds x)ᵒᵖ`. This file defines that stalk and the germs of sections in
-it, with the coefficient universe independent of the universe of the space, unlike
-`TopCat.Presheaf.stalk`, whose coefficient category has its morphisms in the universe of the
-space.
+The stalk of a presheaf with values in `Type (max u t)` on a space in `TopCat.{u}`. For
+`TopCat.Presheaf.stalk` the universe of the values is that of the space.
 
 ## Main definitions
 
-* `TopCat.Presheaf.stalkOfSize`: the stalk of a presheaf of `Type (max u t)`-valued sections on a
-  space of `TopCat.{u}`.
-* `TopCat.Presheaf.germOfSize`: the germ at `x` of a section over an open neighbourhood of `x`.
+* `TopCat.Presheaf.stalkOfSize`: the stalk at a point.
+* `TopCat.Presheaf.germOfSize`: the germ of a section at a point.
 
 ## Main results
 
-* `TopCat.Presheaf.germOfSize_res_apply`: the germ of a restricted section is the germ of the
-  section.
-* `TopCat.Presheaf.germOfSize_eq`: two sections with the same germ at `x` agree on an open
-  neighbourhood of `x`.
+* `TopCat.Presheaf.germOfSize_res_apply`: a section and its restriction have the same germ.
+* `TopCat.Presheaf.germOfSize_eq`: sections with the same germ agree on a neighbourhood.
 -/
 
 @[expose] public section
@@ -45,20 +42,19 @@ namespace TopCat.Presheaf
 
 variable {X : TopCat.{u}}
 
-/-- The stalk at `x` of a presheaf of `Type (max u t)`-valued sections on a space of `TopCat.{u}`:
-the colimit of the sections over the open neighbourhoods of `x`. -/
+/-- The stalk at `x` of a presheaf with values in `Type (max u t)`: the colimit of the sections
+over the open neighbourhoods of `x`. -/
 def stalkOfSize (𝒢 : X.Presheaf (Type (max u t))) (x : X) : Type (max u t) :=
   colimit ((OpenNhds.inclusion x).op ⋙ 𝒢)
 
-/-- The germ at `x` of a section of `𝒢` over an open neighbourhood `V` of `x`: its image in the
-stalk at `x`. -/
+/-- The germ at `x` of the sections over an open neighbourhood `V` of `x`. -/
 @[ega "0 3.1.6" "special case"]
 def germOfSize (𝒢 : X.Presheaf (Type (max u t))) (V : Opens X) (x : X) (hx : x ∈ V) :
     𝒢.obj (op V) ⟶ stalkOfSize.{u, t} 𝒢 x :=
   colimit.ι ((OpenNhds.inclusion x).op ⋙ 𝒢) (op ⟨V, hx⟩)
 
-/-- The germ at `x` of the restriction of a section to a smaller open neighbourhood of `x` is the
-germ of the section. -/
+/-- A section and its restriction to a smaller open neighbourhood of `x` have the same germ at
+`x`. -/
 lemma germOfSize_res_apply (𝒢 : X.Presheaf (Type (max u t))) {V W : Opens X} (i : V ⟶ W) (x : X)
     (hx : x ∈ V) (s : 𝒢.obj (op W)) :
     germOfSize.{u, t} 𝒢 V x hx (𝒢.map i.op s) = germOfSize.{u, t} 𝒢 W x (i.le hx) s :=
@@ -66,8 +62,7 @@ lemma germOfSize_res_apply (𝒢 : X.Presheaf (Type (max u t))) {V W : Opens X} 
     (colimit.w ((OpenNhds.inclusion x).op ⋙ 𝒢)
       (op (show (⟨V, hx⟩ : OpenNhds x) ⟶ ⟨W, i.le hx⟩ from i)))) s
 
-/-- Two sections with the same germ at `x` have equal restrictions to some open neighbourhood of
-`x`. -/
+/-- Two sections with the same germ at `x` agree on an open neighbourhood of `x`. -/
 lemma germOfSize_eq (𝒢 : X.Presheaf (Type (max u t))) {V W : Opens X} (x : X) (hV : x ∈ V)
     (hW : x ∈ W) (s : 𝒢.obj (op V)) (s' : 𝒢.obj (op W))
     (h : germOfSize.{u, t} 𝒢 V x hV s = germOfSize.{u, t} 𝒢 W x hW s') :
@@ -76,7 +71,5 @@ lemma germOfSize_eq (𝒢 : X.Presheaf (Type (max u t))) {V W : Opens X} (x : X)
   exact ⟨(unop U).1, (unop U).2, iV.unop, iW.unop, e⟩
 
 end TopCat.Presheaf
-
-end
 
 end

@@ -2,61 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Functors/Pullback/SheafStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.ConcreteCategory.ReflectsIso
 public import Mathlib.CategoryTheory.Sites.LocalSite
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.Topology.Sheaves.Functors
 public import Mathlib.Topology.Sheaves.Sheafify
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Stalk of the pullback sheaf
+# The stalks of a pullback sheaf
 
-For a continuous map `f : X ⟶ Y` and a sheaf of sets `G` on `Y`, the stalk of
-the pullback sheaf `f⁻¹ G` at a point `x : X` is canonically isomorphic to the
-stalk of `G` at `f x`.
+Let `f : X ⟶ Y` be a continuous map, `G` a sheaf of sets on `Y` and `x` a point of `X`.
 
 ## Main definitions
 
-* `stalkPullbackSheafIso`: the isomorphism `(f⁻¹ G)_x ≅ G_{f x}`.
+* `stalkPullbackSheafIso`: the isomorphism `(f⁻¹G)_x ≅ G_{f(x)}`.
 
 ## Main results
 
-* `stalkPullbackSheafIso_inv_germ`: the inverse of `stalkPullbackSheafIso` sends the germ of a
-  section `s` of `G` to the germ of the pullback of `s`.
+* `stalkPullbackSheafIso_inv_germ`: its inverse sends the germ of a section of `G` to the germ of
+  its pullback.
+
+## References
+
+* [Stacks Project, Tag 008H](https://stacks.math.columbia.edu/tag/008H)
 -/
 
 @[expose] public section
@@ -67,11 +40,7 @@ universe u
 
 variable {X Y : TopCat.{u}} (f : X ⟶ Y)
 
-/--
-For a continuous map `f : X ⟶ Y` of topological spaces, a point `x : X`, and a sheaf of sets `G`
-on `Y`, the canonical isomorphism between the stalk of the pullback sheaf `f⁻¹ G` at `x` and the
-stalk of `G` at `f x`.
--/
+/-- The isomorphism `(f⁻¹G)_x ≅ G_{f(x)}` for a sheaf of sets `G` on `Y`. -/
 @[stacks 008H, sga "4 IV 7.1" "partial"]
 noncomputable def stalkPullbackSheafIso (G : Y.Sheaf (Type u)) (x : X) :
     ((TopCat.Sheaf.pullback (Type u) f).obj G).presheaf.stalk x ≅
@@ -84,13 +53,15 @@ noncomputable def stalkPullbackSheafIso (G : Y.Sheaf (Type u)) (x : X) :
           ((Presheaf.pullback (Type u) f).obj
             ((TopCat.Sheaf.forget (Type u) Y).obj G)))) :=
     Presheaf.stalkFunctor_map_unit_toSheafify_isIso x (Type u) _
-  exact (@asIso _ _ _ _ _ hIso).symm ≪≫ (Presheaf.stalkPullbackIso (Type u) f
+  exact (asIso ((Presheaf.stalkFunctor (Type u) x).map
+    (CategoryTheory.toSheafify (Opens.grothendieckTopology X) ((Presheaf.pullback (Type u) f).obj
+      ((TopCat.Sheaf.forget (Type u) Y).obj G))))).symm ≪≫ (Presheaf.stalkPullbackIso (Type u) f
     ((TopCat.Sheaf.forget (Type u) Y).obj G) x).symm
 
 open Opposite
 
-/-- Comparing the two models of the sheaf pullback carries the unit of one adjunction to the unit
-of the other. -/
+/-- The isomorphism from the pullback of sheaves to the sheafification of the pullback of presheaves
+is compatible with the units of the adjunctions. -/
 lemma pullbackIso_unit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     (F : Y.Sheaf (Type u)) (V : Opens Y) (s : F.obj.obj (op V)) :
     ((TopCat.Sheaf.pullbackIso (Type u) g).app F).hom.hom.app
@@ -109,8 +80,8 @@ lemma pullbackIso_unit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
         ((TopCat.Presheaf.pullback (Type u) g).obj F.presheaf)) ↦
       m.hom.app (op V) s) (adj₁.unit_leftAdjointUniq_hom_app adj₂ F)
 
-/-- The unit of the constructed sheaf pullback adjunction is the sheafification of the unit of the
-presheaf pullback adjunction. -/
+/-- The unit of the adjunction for the sheafification of the pullback of presheaves is the unit for
+presheaves followed by the sheafification. -/
 lemma pullbackConstruction_unit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     (F : Y.Sheaf (Type u)) (V : Opens Y) (s : F.obj.obj (op V)) :
     (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
@@ -123,8 +94,8 @@ lemma pullbackConstruction_unit {Y Z : TopCat.{u}} (g : Z ⟶ Y)
             F.presheaf).app (op V) s) :=
   rfl
 
-/-- The identification of the stalks of a pullback sheaf sends the germ of a section of the
-pullback coming from `s` to the germ of `s`. -/
+/-- The inverse of `(g⁻¹F)_z ≅ F_{g(z)}` sends the germ of a section `s` to the germ of its
+pullback. -/
 lemma stalkPullbackSheafIso_inv_germ {Y Z : TopCat.{u}} (g : Z ⟶ Y)
     (F : Y.Sheaf (Type u)) (z : Z) (V : Opens Y) (hz : g z ∈ V)
     (s : F.obj.obj (op V)) :

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Topology/NowhereDense/OpenMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,16 +12,11 @@ public import Mathlib.Topology.Maps.Basic
 /-!
 # Closed nowhere dense subsets and open maps
 
-A closed set is nowhere dense exactly when its complement is open and dense. Open maps
-preserve density under preimages; continuous open surjections also detect density and
-openness of subsets. These facts give both parts of Stacks tag 03HR.
-
 ## Main results
 
-* `isClosedNowhereDense_preimage_of_isOpenMap` (Stacks 03HR, part 1): the preimage of a closed
-  nowhere dense subset under a continuous open map is closed nowhere dense.
-* `isClosedNowhereDense_preimage_iff_of_surjective_isOpenMap` (Stacks 03HR, part 2): for a
-  surjective continuous open map the converse holds as well.
+* `isClosedNowhereDense_preimage_of_isOpenMap`: the preimage of a closed nowhere dense subset under
+  a continuous open map is closed and nowhere dense.
+* `isClosedNowhereDense_preimage_iff_of_surjective_isOpenMap`: for a surjection the converse holds.
 
 ## References
 
@@ -32,8 +27,8 @@ openness of subsets. These facts give both parts of Stacks tag 03HR.
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
 
-/-- **Stacks 03HR** (part 1). If `f : X → Y` is a continuous open map and `T ⊆ Y` is closed
-nowhere dense, then `f⁻¹(T)` is closed nowhere dense in `X`. -/
+/-- The preimage of a closed nowhere dense subset `T` of `Y` under a continuous open map `f : X → Y`
+is closed and nowhere dense. -/
 @[stacks 03HR "(1)"]
 theorem isClosedNowhereDense_preimage_of_isOpenMap
     (f : X → Y) (hfc : Continuous f) (hfo : IsOpenMap f)
@@ -44,8 +39,8 @@ theorem isClosedNowhereDense_preimage_of_isOpenMap
   simpa only [Set.preimage_compl] using
     And.intro (hT_compl.1.preimage hfc) (hT_compl.2.preimage hfo)
 
-/-- **Stacks 03HR** (part 2). If `f : X → Y` is a surjective continuous open map, then `T ⊆ Y` is
-closed nowhere dense if and only if `f⁻¹(T)` is closed nowhere dense in `X`. -/
+/-- For a surjective continuous open map `f : X → Y`, a subset `T` of `Y` is closed and nowhere
+dense if and only if its preimage is. -/
 @[stacks 03HR "(2)"]
 theorem isClosedNowhereDense_preimage_iff_of_surjective_isOpenMap
     (f : X → Y) (hfc : Continuous f) (hfo : IsOpenMap f) (hfs : Function.Surjective f)

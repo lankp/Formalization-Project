@@ -2,134 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackQuasicoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpaceGlobalPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackGlobalPresentation
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationAssembly
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackFinitePresentation
-public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedEtaleLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullback
-import Preliminaries.Tags.StacksAttribute
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpaceGlobalPresentation
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
-# Pullback of modules along a morphism of algebraic spaces and quasi-coherence
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  Stacks 03GA asserts that the pullback functor
-`f^* : Mod(𝒪_Y) ⟶ Mod(𝒪_X)` of Stacks 03LU carries quasi-coherent modules to quasi-coherent
-modules, and so induces a functor `QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)`.  Its proof is a single appeal to
-the quasi-coherent clause of Stacks 03DO, the general statement for a morphism of ringed topoi.
-
-Because `AlgebraicGeometry.Space.modulePullback` is *by definition* the pullback of modules of
-Stacks 03D6 (2) attached to the morphism of small étale ringed topoi of Stacks 03G8, every
-clause of Stacks 03DO applies to it on the nose, with no comparison isomorphism and with every
-typeclass hypothesis already available on the small étale site of an algebraic space.  Four
-cases of Stacks 03GA are proved here outright: `f` arbitrary and `F` globally presented, `f`
-arbitrary and `F` of finite presentation, `f` étale with `F` merely quasi-coherent, and `f`
-factoring through an étale chart of `Y` with affine underlying scheme, again with `F` merely
-quasi-coherent.  For an arbitrary `f` and an arbitrary quasi-coherent `F` the statement is
-reduced to the inverse-image factor of the quasi-coherent clause of Stacks 03DO, isolated as
-`AlgebraicGeometry.Space.HasLocalInverseImagePresentations`.
+# The pullback of quasi-coherent modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.quasicoherentPullbackOfIsEtale`: that functor along an étale
-  morphism, where no further input is needed.
+* `AlgebraicGeometry.Space.quasicoherentPullbackOfIsEtale`: the pullback functor of quasi-coherent
+  modules along an étale morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_presentation`: **Stacks 03GA
-  for a module with a global presentation**, along an arbitrary morphism of algebraic spaces.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isFinitePresentation`:
-  **Stacks 03GA for a module of finite presentation**, along an arbitrary morphism of algebraic
-  spaces.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isEtale`: **Stacks 03GA
-  along an étale morphism**, for an arbitrary quasi-coherent module.
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_affineChartFactorization`:
-  **Stacks 03GA along a morphism factoring through an affine étale chart of the target**, for an
-  arbitrary quasi-coherent module.
-
-## Implementation notes
-
-**What the four unconditional cases rest on.**  For a globally presented `F` the inverse image
-`f⁻¹F` carries the same presentation, because `f⁻¹` is a left adjoint and takes `𝒪_Y` to
-`f⁻¹𝒪_Y`; that is
-`DCAG.Sheaves.Quasicoherence.isQuasicoherentOnSite_pullbackModules_of_presentation`.  For an
-`F` of finite presentation a finite presentation over an object is a point of a sheaf of sets
-indexed by `ℕ × ℕ`, which transports along `f⁻¹`, so the sibling clause 03DL (7) holds
-outright; quasi-coherence then follows from
-`DCAG.SheafOfModules.isQuasicoherentOnSite_of_quasicoherentData`.  For an étale `f` the
-pullback of Stacks 03LU is restriction of sections along postcomposition of étale charts
-(Stacks' Equation 03LW), along which global presentations transfer chartwise.  For an `f`
-factoring as `k ≫ φ` with `φ` the structure morphism of an étale chart `V` of `Y` whose
-underlying scheme is affine, Stacks 03DX presents `F|_V`, the comparison of Stacks 04M0 turns
-that into a *global* presentation of `φ^*F` on the chart space
-(`AlgebraicGeometry.Space.nonempty_presentation_modulePullback_chartToSpace_of_isAffine`), and
-the globally presented case applies to `k`; the two pullbacks are matched by
-`AlgebraicGeometry.Space.modulePullbackCompIso`, the composition comparison of Stacks 03LU.
-
-**The general case is proved elsewhere, and needs nothing from this file.**  The affine-chart
-case is the general case localized at *one* chart of the target, and the geometric input that
-completes it is that the étale charts of `X` whose composite with `f` factors through an affine
-étale chart of `Y` cover `X`.  That input is available, proved directly as
-`AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagram` of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/AffineChartDiagramCover.lean`, and
-the general case
-follows from it with the affine-chart case,
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_coversTop_etaleModulePullback` and
-`AlgebraicGeometry.Space.modulePullbackCompIso`:
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite` of
-`PropertiesOfAlgebraicSpaces/Spaces/ModulePullbackQuasicoherentFromChartDiagrams.lean` is
-Stacks 03GA for an arbitrary morphism and an arbitrary quasi-coherent module, unconditionally.
-
-The covering is obtained directly, without descending a covering of the spaces-étale site of
-Stacks 03G0 through the comparison of Stacks 03G1.
-
-**So `HasLocalInverseImagePresentations` is not what Stacks 03GA needs.**  It is the
-inverse-image factor — a statement about `f⁻¹F` *before* extension of scalars — and the
-chart-diagram route to 03GA bypasses `f⁻¹F` entirely.  It remains undischarged, and the
-statements below that assume it are therefore weaker than
-`isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite`, not alternatives to it.  The
-predicate is kept, isolated rather than left inline in the style of
-`AlgebraicGeometry.Space.HasAffineChartPresentations`, because it is the hypothesis of the
-reduction of Stacks 03DO to its inverse-image factor and a consumer may still wish to carry it;
-but a caller wanting 03GA should use the unconditional statement instead.
-
-The typeclass hypotheses of the general statement — sheafification of presheaves of abelian
-groups on the small étale site and on each of its slices, and the agreement of local
-equivalences with locally bijective morphisms there — are the instances
-`AlgebraicGeometry.Space.SmallEtale.instHasSheafify`,
-`AlgebraicGeometry.Space.SmallEtale.instHasSheafifyOver`,
-`AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective` and
-`AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijectiveOver` of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleSite.lean`, all of which
-rest on
-`AlgebraicGeometry.Space.SmallEtale.instEssentiallySmall`.  They are found by instance search
-with nothing to say here.
-
-The module universe is the universe of the structure rings, as it is for
-`AlgebraicGeometry.Space.modulePullback`; see the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullback.lean`.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_presentation`: the pullback of a
+  module with a global presentation is quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isFinitePresentation`: the
+  pullback of a module of finite presentation is quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isEtale`: the pullback of a
+  quasi-coherent module along an étale morphism is quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine`: the
+  pullback of a quasi-coherent module along the composition of a morphism to an affine étale chart
+  with the chart is quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_affineChartFactorization`: the
+  pullback of a quasi-coherent module along a morphism that factors through an affine étale chart is
+  quasi-coherent.
 
 ## References
 
 * [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
-* [Stacks Project, Tag 03DO](https://stacks.math.columbia.edu/tag/03DO)
-* [Stacks Project, Tag 03D2](https://stacks.math.columbia.edu/tag/03D2)
-* [Stacks Project, Tag 03G9](https://stacks.math.columbia.edu/tag/03G9)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
 @[expose] public section
@@ -144,14 +61,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-! ### Cases of Stacks 03GA that need no further input -/
+/-! ### Pullback of quasi-coherent modules -/
 
-/-- **Stacks 03GA for a module with a global presentation.**  If an `𝒪_Y`-module `F` admits a
-`SheafOfModules.Presentation` then its pullback `f^*F` of Stacks 03LU along an arbitrary
-morphism `f : X ⟶ Y` of algebraic spaces is quasi-coherent.
-
-The inverse image of Stacks 03D2 is a left adjoint carrying `𝒪_Y` to `f⁻¹𝒪_Y`, so it carries
-the presentation along; extension of scalars to `𝒪_X` carries it further. -/
+/-- The pullback of a module with a global presentation is quasi-coherent. -/
 @[stacks 03GA "the pullback of a module with a global presentation is quasi-coherent"]
 theorem isQuasicoherentOnSite_modulePullback_of_presentation (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS Y.1 Y.2) (P : F.Presentation) :
@@ -159,14 +71,7 @@ theorem isQuasicoherentOnSite_modulePullback_of_presentation (f : X ⟶ Y)
   DCAG.Sheaves.Quasicoherence.isQuasicoherentOnSite_pullbackModules_of_presentation
     (smallEtaleRingedToposModulesHom B S hS f) P
 
-/-- **Stacks 03GA for a module of finite presentation.**  The pullback `f^*F` of Stacks 03LU of
-an `𝒪_Y`-module of finite presentation along an arbitrary morphism `f : X ⟶ Y` of algebraic
-spaces is quasi-coherent.
-
-Unlike the globally presented case this assumes only *local* presentations, which transport
-along `f⁻¹` because a finite presentation over an object is a point of a sheaf of sets indexed
-by `ℕ × ℕ`.  The clause 03DL (7) of Stacks 03DO therefore holds outright, and a module of
-finite presentation is quasi-coherent. -/
+/-- The pullback of a module of finite presentation is quasi-coherent. -/
 @[stacks 03GA "the pullback of a module of finite presentation is quasi-coherent"]
 theorem isQuasicoherentOnSite_modulePullback_of_isFinitePresentation (f : X ⟶ Y)
     (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsFinitePresentation) :
@@ -181,13 +86,7 @@ theorem isQuasicoherentOnSite_modulePullback_of_isFinitePresentation (f : X ⟶ 
     (SheafOfModules.IsFinitePresentation.exists_quasicoherentData
       ((modulePullback B S hS f).obj F)).choose
 
-/-- **Stacks 03GA along an étale morphism.**  The pullback functor
-`f^* : Mod(𝒪_Y) ⟶ Mod(𝒪_X)` of Stacks 03LU along an étale morphism `f : X ⟶ Y` of algebraic
-spaces preserves quasi-coherence, with no hypothesis on the module beyond quasi-coherence.
-
-Along an étale morphism the pullback of Stacks 03LU is restriction of sections along
-postcomposition of étale charts, by Stacks' Equation 03LW, and quasi-coherence is inherited by
-that restriction. -/
+/-- The pullback of a quasi-coherent module along an étale morphism is quasi-coherent. -/
 @[stacks 03GA "the pullback functor preserves quasi-coherence along an étale morphism"]
 theorem isQuasicoherentOnSite_modulePullback_of_isEtale (f : X ⟶ Y)
     (hf : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
@@ -197,27 +96,18 @@ theorem isQuasicoherentOnSite_modulePullback_of_isEtale (f : X ⟶ Y)
     ((modulePullbackIsoEtaleModulePullback B S hS f hf).app F).symm
     (isQuasicoherentOnSite_etaleModulePullback B S hS f hf F hF)
 
-/-- **Stacks 03GA along an étale morphism, in the form the source states it**: the pullback of
-Stacks 03LU along an étale morphism of algebraic spaces restricts to a functor
-`QCoh(𝒪_Y) ⥤ QCoh(𝒪_X)` between the categories of quasi-coherent modules of Stacks 03G9. -/
+/-- The pullback functor of quasi-coherent modules along an étale morphism. -/
 @[stacks 03GA "the induced functor on quasi-coherent modules, along an étale morphism"]
 noncomputable def quasicoherentPullbackOfIsEtale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
     QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 ⥤
       QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePullback B S hS f)
-    fun F => isQuasicoherentOnSite_modulePullback_of_isEtale B S hS f hf F.obj F.property
+    fun F ↦ isQuasicoherentOnSite_modulePullback_of_isEtale B S hS f hf F.obj F.property
 
 /-! ### The case of a morphism factoring through an affine étale chart of the target -/
 
-/-- **Stacks 03GA for a morphism factoring through an affine étale chart of the target.**  The
-pullback of Stacks 03LU of a quasi-coherent `𝒪_Y`-module along a composite
-`k ≫ φ : X ⟶ Y`, where `φ` is the structure morphism of an étale chart `V` of `Y` whose
-underlying scheme is affine and `k` is arbitrary, is quasi-coherent.
-
-By Stacks 03DX the restriction `F|_V` has a global presentation, which the comparison of
-Stacks 04M0 turns into a global presentation of `φ^*F` on the small étale site of the chart
-space; the globally presented case of Stacks 03GA then applies to `k`, and the two pullbacks are
-matched by the composition comparison of Stacks 03LU. -/
+/-- The pullback of a quasi-coherent module along the composition of a morphism to an affine étale
+chart with the chart is quasi-coherent. -/
 theorem isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine
     (V : SmallEtale B S hS Y.1)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
@@ -230,13 +120,8 @@ theorem isQuasicoherentOnSite_modulePullback_comp_chartToSpace_of_isAffine
     ((modulePullbackCompIso B S hS k (chartToSpace B S hS Y V)).app F)
     (isQuasicoherentOnSite_modulePullback_of_presentation B S hS k _ P)
 
-/-- **Stacks 03GA along a morphism factoring through an affine étale chart of the target.**  If
-`f : X ⟶ Y` factors as `k ≫ φ` with `φ` the structure morphism of an étale chart of `Y` whose
-underlying scheme is affine, then `f^*` carries quasi-coherent `𝒪_Y`-modules to quasi-coherent
-`𝒪_X`-modules, with no hypothesis on `k` and none on the module beyond quasi-coherence.
-
-This is the general case of Stacks 03GA localized at one chart of the target; see the
-implementation notes for what the general case still needs. -/
+/-- The pullback of a quasi-coherent module along a morphism that factors through an affine étale
+chart is quasi-coherent. -/
 @[stacks 03GA "the pullback along a morphism factoring through an affine chart of the target"]
 theorem isQuasicoherentOnSite_modulePullback_of_affineChartFactorization (f : X ⟶ Y)
     (V : SmallEtale B S hS Y.1)

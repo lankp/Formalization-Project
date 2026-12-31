@@ -2,40 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/Jacobian/RiemannRochEffective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SupportedSectionsSubsheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleLocallyRinged
+public import Mathlib.AlgebraicGeometry.Morphisms.FlatRank
+public import Mathlib.CategoryTheory.Action.Concrete
+public import Mathlib.CategoryTheory.Action.Continuous
+public import Mathlib.CategoryTheory.Limits.ConcreteCategory.WithAlgebraicStructures
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
+public import Mathlib.CategoryTheory.ObjectProperty.Comma
+public import Preliminaries.Categories.FiberedCategory.IdentityFunctor
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
+public import Preliminaries.CommutativeAlgebra.Category.ModuleCat.Sheaf.FlatTensorShortExact
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.LocusBaseChange
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
+public import Preliminaries.CommutativeAlgebra.Flat.BaseChange
+public import Preliminaries.CommutativeAlgebra.Flat.BaseChangeAlongFlatAlgebra
+public import Preliminaries.CommutativeAlgebra.Noetherian.TensorProduct
+public import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationSections
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.SiteConverse
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.LocalGeneration
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentFromCoherence
+public import Preliminaries.MoreOnAlgebra.CharacterModule.Duality
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import Preliminaries.SheavesOfModules.SectionOfTop
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import Preliminaries.SheavesOnSpaces.PresheafOfModules.StalkMap
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
 public import SchemeTheory.AlgebraicCurves.LinearSeries
 public import SchemeTheory.AlgebraicCurves.VanishingResults.DualizingExtension
-public import SchemeTheory.Varieties.EulerCharTruncation.Basic
-public import SchemeTheory.Divisors.RegularSectionIntegral
-public import SchemeTheory.Divisors.ZeroSchemeRegular
-public import SchemeTheory.Divisors.ZeroSchemeIdealSheaf
-public import SchemeTheory.Varieties.Curve.DivisorDegree
-public import SchemeTheory.PicardSchemesOfCurves.HilbertAbelMapDegree
-public import SchemeTheory.PicardSchemesOfCurves.CurveDegreeHom
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.PicardSchemesOfCurves.Degree.Curve
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.FamilyDegree
 
 /-!
 # Picard classes of degree at least the genus are effective
 
-On an integral scheme proper of dimension at most one over a field whose global functions are
-the constants, an invertible module of degree at least the genus has a nonzero section
-(the existence half of Riemann-Roch), and so its class is the class of an effective Cartier
-divisor finite locally free over the field of the same degree.
+Let `X` be a proper scheme of dimension at most one over a field `k` whose global functions are the
+constants. The degree of an invertible module `ℒ` is `χ(ℒ) - χ(𝒪_X)`, so `deg ℒ ≥ g` gives
+`h⁰(ℒ) ≥ 1 + h¹(ℒ)`, and `ℒ` has a nonzero section. If `X` is integral, the zero scheme of the
+section is an effective Cartier divisor.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_section_ne_zero_of_genus_le_invertibleCurveDegree`: the nonzero
-  section.
+* `AlgebraicGeometry.exists_section_ne_zero_of_genus_le_invertibleCurveDegree`: the section.
 * `AlgebraicGeometry.exists_isEffectiveCartierDivisor_picardClass_eq`: the effective divisor.
-
-## Implementation notes
-
-The degree is `χ(ℒ) - χ(𝒪_X)`, so with `H^i = 0` for `i ≥ 2` (Tag 02UZ) it reads
-`deg ℒ = h⁰(ℒ) - h¹(ℒ) - 1 + g`, whence `deg ℒ ≥ g` forces `h⁰(ℒ) ≥ 1`. The divisor is the zero
-scheme of the section, an effective Cartier divisor because `X` is integral; its degree is read
-off its Picard class by Tag 0AYY.
 
 ## References
 
@@ -54,14 +74,13 @@ namespace AlgebraicGeometry
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- The genus is the dimension of the first cohomology of the structure sheaf, read in the
-`AlgebraicGeometry.cohomologyOverField` spelling that the degree uses. -/
+/-- The genus is the dimension of the first cohomology of the structure sheaf. -/
 theorem genus_eq_finrank_cohomologyOverField_unit_one' :
     genus f = Module.finrank k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) 1) :=
   (structureSheafCohomologyIsoCohomologyOverField k f 1).toLinearEquiv.finrank_eq
 
 
-/-- **A module whose space of global sections is nonzero has a nonzero global section.** -/
+/-- A module with nonzero cohomology in degree zero has a nonzero global section. -/
 lemma exists_eval_top_ne_zero_of_nontrivial_h0 (L : X.Modules)
     (h : Nontrivial (cohomologyOverField k f L 0)) :
     ∃ s : L.sections, s.eval (Opposite.op ⊤) ≠ 0 := by
@@ -77,35 +96,29 @@ lemma exists_eval_top_ne_zero_of_nontrivial_h0 (L : X.Modules)
 variable [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
 
 include hdim in
-/-- On a scheme of dimension at most one proper over a field, all cohomology above degree one
-vanishes. This is Tag 02UZ specialised to `d = 1`. -/
+/-- The cohomology of a proper scheme of dimension at most one over a field is zero in degrees above
+one ([Stacks, Tag 02UZ]). -/
 theorem isZero_cohomologyOverField_of_two_le' (F : X.Modules) (m : ℕ) (hm : 2 ≤ m) :
     IsZero (cohomologyOverField k f F m) :=
   isZero_cohomologyOverField_of_topologicalKrullDim_le k f F (d := 1) (by simpa using hdim)
-    (by omega)
+    (by lia)
 
-/-- **The dimension count of the Riemann-Roch formula.** On a proper scheme of dimension at most
-one over a field whose only global functions are the constants, an invertible module of degree at
-least the genus has `h⁰(ℒ) ≥ 1 + h¹(ℒ)`. -/
+/-- An invertible module of degree at least the genus satisfies `h⁰(ℒ) ≥ 1 + h¹(ℒ)`. -/
 theorem one_le_finrank_h0_of_genus_le_invertibleCurveDegree
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hdeg : (genus f : ℤ) ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     1 + Module.finrank k (cohomologyOverField k f L 1) ≤
       Module.finrank k (cohomologyOverField k f L 0) := by
-  have hdegeq := invertibleCurveDegree_eq_sub_of_isZero k f hdim L
-    (isZero_cohomologyOverField_of_two_le' k f hdim L)
-    (isZero_cohomologyOverField_of_two_le' k f hdim (SheafOfModules.unit X.ringCatSheaf))
+  have hdegeq := invertibleCurveDegree_eq_finrank_sub k f hdim L
   rw [hdegeq, finrank_cohomologyOverField_unit_zero_eq_one f,
     ← genus_eq_finrank_cohomologyOverField_unit_one' k f] at hdeg
-  omega
+  lia
 
-/-- **An invertible module of degree at least the genus has a nonzero global section.** This is
-the existence half of the Riemann-Roch formula on a proper scheme of dimension at most one over a
-field whose only global regular functions are the constants. -/
+/-- An invertible module of degree at least the genus has a nonzero global section. -/
 theorem exists_section_ne_zero_of_genus_le_invertibleCurveDegree
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     (hdeg : (genus f : ℤ) ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     ∃ s : L.sections, s.eval (op ⊤) ≠ 0 :=
   exists_eval_top_ne_zero_of_nontrivial_h0 k f L
@@ -113,12 +126,11 @@ theorem exists_section_ne_zero_of_genus_le_invertibleCurveDegree
       (M := (cohomologyOverField k f L 0 : Type u)) (by
         have := one_le_finrank_h0_of_genus_le_invertibleCurveDegree
           k f hdim L hdeg
-        omega))
+        lia))
 
-/-- **A Picard class of degree at least the genus is the class of an effective Cartier divisor.**
-On an integral scheme proper of dimension at most one over a field `k` whose only global
-functions are the constants, every Picard class `c` with `deg c ≥ g` is `[𝒪_X(D)]` for an
-effective Cartier divisor `D` finite locally free over `k` of degree `deg c`. -/
+/-- Let `X` be integral and proper of dimension at most one over a field `k`, with global functions
+`k`. Every Picard class `c` of degree at least the genus is the class of an effective Cartier
+divisor `D` that is finite locally free over `k` of degree `deg c`. -/
 theorem exists_isEffectiveCartierDivisor_picardClass_eq [IsIntegral X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (c : DCAG.Picard.ofScheme X)
     (hc : (genus f : ℤ) ≤ invertibleCurveDegreeHom k f hdim c) :
@@ -126,9 +138,9 @@ theorem exists_isEffectiveCartierDivisor_picardClass_eq [IsIntegral X]
       DCAG.Morphisms.IsFiniteLocallyFreeOfRank (D.subschemeι ≫ f) d ∧
       (d : ℤ) = invertibleCurveDegreeHom k f hdim c ∧ DCAG.Divisors.picardClass D = c := by
   set L := DCAG.Picard.picardRepresentative X.toRingedSpace c
-  have hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L.obj := L.property
+  have hL : DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L.obj := L.property
   obtain ⟨s, hs⟩ := exists_section_ne_zero_of_genus_le_invertibleCurveDegree k f hdim L.obj hc
-  have hL' : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L.obj := hL
+  have hL' : DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L.obj := hL
   set D := zeroScheme X L.obj (s.eval (op ⊤))
   have hcart : DCAG.Divisors.IsEffectiveCartierDivisor D :=
     isEffectiveCartierDivisor_zeroScheme_of_ne_zero L.obj (s.eval (op ⊤)) hs

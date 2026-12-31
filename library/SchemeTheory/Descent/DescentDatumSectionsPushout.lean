@@ -2,62 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/DescentDatumSectionsPushout.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation.Surjective
+public import AlgebraicSpaceTheory.Bootstrap.Groupoids.QuotientSheaf.OpenSaturation
+public import Mathlib.CategoryTheory.Sites.Subcanonical
+public import SchemeTheory.Schemes.Points.FieldValued
+public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
 public import SchemeTheory.Descent.SectionsPushoutIntersection
 public import SchemeTheory.GroupoidSchemes.DescentDatumInvariantSet
 
 /-!
 # Rings of functions on an invariant subset of a descent datum
 
-Let `f : X ⟶ S` be a flat morphism of affine schemes and let `D` be a descent datum relative to
-`f`, with underlying scheme `V` over `X`, quasi-separated, and gluing isomorphism
-`φ : V ×_S X ≅ X ×_S V`. Let `E ⊆ V` be an intersection of a nonempty family of quasi-compact
-opens which is invariant under `φ` set-theoretically, and write `E ×_S X` and `X ×_S E` for the
-inverse images of `E` under the projections `V ×_S X ⟶ V` and `X ×_S V ⟶ V`. This file proves:
-
-* `Γ(E ×_S X)` is `Γ(E) ⊗_{Γ(S)} Γ(X)` and `Γ(X ×_S E)` is `Γ(X) ⊗_{Γ(S)} Γ(E)`, as pushout
-  squares of rings;
-* `φ` induces an isomorphism `Φ : Γ(E ×_S X) ≅ Γ(X ×_S E)`;
-* `Φ` lies over `Γ(X) ⊗_{Γ(S)} Γ(X)`.
+Let `f : X ⟶ S` be a morphism of schemes, `(V, φ)` a descent datum relative to `f`, and `E` an
+invariant subset of `V`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentDatum.transitionSectionsIso` : the isomorphism
-  `Γ(E ×_S X, 𝒪) ≅ Γ(X ×_S E, 𝒪)` induced by the gluing isomorphism of the datum on the rings of
-  functions.
+* `AlgebraicGeometry.DescentDatum.transitionSectionsIso`: the isomorphism
+  `Φ : Γ(E ×[S] X) ≅ Γ(X ×[S] E)` given by `φ`.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentDatum.transitionPullbackIso_hom_comp_pullbackFst` and
-  `AlgebraicGeometry.DescentDatum.transitionPullbackIso_hom_comp_pullbackSnd`, with their two
-  companions for the inverse: the gluing isomorphism lies over `X ×_S X`, read on the literal
-  fibre products.
-* `AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionSource` and
-  `AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionTarget` : `Γ(E ×_S X)`
-  and `Γ(X ×_S E)` are pushouts of `Γ(E)` and `Γ(X)` over `Γ(S)`.
-* `AlgebraicGeometry.DescentDatum.structureMap_comp_transitionSectionsIso_hom` and
-  `AlgebraicGeometry.DescentDatum.base_comp_transitionSectionsIso_hom` : `Φ` lies over
-  `Γ(X) ⊗_{Γ(S)} Γ(X)`.
-
-## Implementation notes
-
-`E ×_S X` and `X ×_S E` are the inverse images `pullback.fst ⁻¹' E` and `pullback.snd ⁻¹' E`. Both
-pushout squares have `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap` as their comparison
-morphism, and `Φ` is `AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap` of `φ⁻¹`, with inverse
-that of `φ`. The containments `E ×_S X ⊆ φ⁻¹(X ×_S E)` and `X ×_S E ⊆ (φ⁻¹)⁻¹(E ×_S X)` are
-arguments of `AlgebraicGeometry.DescentDatum.transitionSectionsIso`;
-`AlgebraicGeometry.DescentDatum.transitionSectionsIsoOfInvariant` supplies them from set-theoretic
-invariance of `E`.
+* `AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionSource`,
+  `AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionTarget`: for `f` a flat
+  morphism of affine schemes, both rings are tensor products of `Γ(E)` and `Γ(X)` over `Γ(S)`.
+* `AlgebraicGeometry.DescentDatum.structureMap_comp_transitionSectionsIso_hom`,
+  `AlgebraicGeometry.DescentDatum.base_comp_transitionSectionsIso_hom`: `Φ` lies over `Γ(X) ⊗ Γ(X)`.
 
 ## References
 
-* [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
 * [Stacks Project, Tag 0APJ](https://stacks.math.columbia.edu/tag/0APJ)
-* [Stacks Project, Tag 023G](https://stacks.math.columbia.edu/tag/023G)
-* [Stacks Project, Tag 023N](https://stacks.math.columbia.edu/tag/023N)
+* [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
 -/
 
 @[expose] public section
@@ -76,16 +56,14 @@ variable {S X : Scheme.{u}} {f : X ⟶ S} (D : DescentDatum f)
 
 /-! ### The gluing isomorphism lies over `X ×_S X` -/
 
-/-- The gluing isomorphism on the literal fibre products, written via the `Over` category. -/
+/-- The gluing isomorphism on the fibre products in terms of that on the products over `S`. -/
 private theorem transitionPullbackIso_hom_eq :
     D.transitionPullbackIso.hom =
       (Over.prodLeftIsoPullback ((Over.map f).obj D.over) (Over.mk f)).inv ≫
         D.transition.hom.left.left ≫
           (Over.prodLeftIsoPullback (Over.mk f) ((Over.map f).obj D.over)).hom := rfl
 
-/-- The gluing isomorphism preserves the first component of the base: on the literal fibre
-products, `φ` followed by the projection of `X ×_S V` to `X` is the projection of `V ×_S X` to
-`V` followed by the structure morphism `V ⟶ X`. -/
+/-- The gluing isomorphism is compatible with the first projections to `X`. -/
 theorem transitionPullbackIso_hom_comp_pullbackFst :
     D.transitionPullbackIso.hom ≫ pullback.fst f (D.over.hom ≫ f) =
       pullback.fst (D.over.hom ≫ f) f ≫ D.over.hom := by
@@ -101,9 +79,7 @@ theorem transitionPullbackIso_hom_comp_pullbackFst :
     DescentData.gluing_hom_fst, Over.comp_left, ← Category.assoc, h2]
   rfl
 
-/-- The gluing isomorphism preserves the second component of the base: on the literal fibre
-products, `φ` followed by the projection of `X ×_S V` to `V` and then by the structure morphism
-`V ⟶ X` is the projection of `V ×_S X` to `X`. -/
+/-- The gluing isomorphism is compatible with the second projections to `X`. -/
 theorem transitionPullbackIso_hom_comp_pullbackSnd :
     D.transitionPullbackIso.hom ≫ pullback.snd f (D.over.hom ≫ f) ≫ D.over.hom =
       pullback.snd (D.over.hom ≫ f) f := by
@@ -118,19 +94,18 @@ theorem transitionPullbackIso_hom_comp_pullbackSnd :
   have h1' : (Over.prodLeftIsoPullback (Over.mk f) ((Over.map f).obj D.over)).hom ≫
       pullback.snd f (D.over.hom ≫ f) ≫ D.over.hom =
       (prod.snd ≫ structureMap f D.over :
-        Over.mk f ⨯ (Over.map f).obj D.over ⟶ Over.mk f).left := by
-    rw [Over.comp_left, ← Category.assoc, h1]
-    rfl
+        Over.mk f ⨯ (Over.map f).obj D.over ⟶ Over.mk f).left :=
+    (Category.assoc _ _ _).symm.trans (congrArg (· ≫ D.over.hom) h1)
   rw [transitionPullbackIso_hom_eq, Category.assoc, Category.assoc, h1', ← Over.comp_left,
     DescentData.gluing_hom_snd_structureMap, h2]
 
-/-- The inverse of the gluing isomorphism preserves the first component of the base. -/
+/-- The inverse of the gluing isomorphism is compatible with the first projections to `X`. -/
 theorem transitionPullbackIso_inv_comp_pullbackFst :
     D.transitionPullbackIso.inv ≫ pullback.fst (D.over.hom ≫ f) f ≫ D.over.hom =
       pullback.fst f (D.over.hom ≫ f) := by
   rw [← D.transitionPullbackIso_hom_comp_pullbackFst, Iso.inv_hom_id_assoc]
 
-/-- The inverse of the gluing isomorphism preserves the second component of the base. -/
+/-- The inverse of the gluing isomorphism is compatible with the second projections to `X`. -/
 theorem transitionPullbackIso_inv_comp_pullbackSnd :
     D.transitionPullbackIso.inv ≫ pullback.snd (D.over.hom ≫ f) f =
       pullback.snd f (D.over.hom ≫ f) ≫ D.over.hom := by
@@ -140,10 +115,8 @@ theorem transitionPullbackIso_inv_comp_pullbackSnd :
 
 variable (E : Set D.over.left)
 
-/-- The isomorphism `Γ(E ×_S X, 𝒪) ≅ Γ(X ×_S E, 𝒪)` of rings of functions induced by the gluing
-isomorphism `φ` of a descent datum, where `E ×_S X` and `X ×_S E` are the inverse images of `E`
-under the two projections. It takes as hypotheses the containments `E ×_S X ⊆ φ⁻¹(X ×_S E)` and
-`X ×_S E ⊆ (φ⁻¹)⁻¹(E ×_S X)`. -/
+/-- The isomorphism `Φ : Γ(E ×[S] X) ≅ Γ(X ×[S] E)` of rings of functions given by the gluing
+isomorphism. -/
 def transitionSectionsIso
     (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))
@@ -172,7 +145,24 @@ def transitionSectionsIso
       ((Scheme.sectionsRingOnSubsetMap_congr D.transitionPullbackIso.inv_hom_id _ _ _ h₀).trans
         (Scheme.sectionsRingOnSubsetMap_id _ h₀))
 
-/-- `Φ` is the restriction map along `φ⁻¹`. -/
+/-- The restriction along `V ×[S] X ⟶ V` followed by `Φ` is the restriction along the composite
+`X ×[S] V ≅ V ×[S] X ⟶ V`. -/
+lemma sectionsRingOnSubsetMap_comp_transitionSectionsIso_hom
+    (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
+      ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))
+    (h₂ : (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) ⊆
+      ⇑D.transitionPullbackIso.inv ⁻¹' (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E)) :
+    Scheme.sectionsRingOnSubsetMap (pullback.fst (D.over.hom ≫ f) f) E
+          (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) (Set.Subset.refl _) ≫
+        (D.transitionSectionsIso E h₁ h₂).hom =
+      Scheme.sectionsRingOnSubsetMap
+        (D.transitionPullbackIso.inv ≫ pullback.fst (D.over.hom ≫ f) f) E
+        (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) h₂ :=
+  Scheme.sectionsRingOnSubsetMap_comp D.transitionPullbackIso.inv
+    (pullback.fst (D.over.hom ≫ f) f) E (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E)
+    (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) (Set.Subset.refl _) h₂
+
+/-- The isomorphism `Φ` is the pullback of functions along `φ⁻¹`. -/
 lemma transitionSectionsIso_hom
     (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))
@@ -181,14 +171,13 @@ lemma transitionSectionsIso_hom
     (D.transitionSectionsIso E h₁ h₂).hom =
       Scheme.sectionsRingOnSubsetMap D.transitionPullbackIso.inv _ _ h₂ := rfl
 
-/-- Set-theoretic invariance of `E` gives the containment `E ×_S X ⊆ φ⁻¹(X ×_S E)`. -/
+/-- For `E` invariant, the gluing isomorphism maps `E ×[S] X` into `X ×[S] E`. -/
 lemma subset_preimage_transitionPullbackIso_hom (hE : D.IsTransitionInvariantSet E) :
     (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) :=
   fun z hz ↦ D.mem_of_isTransitionInvariantSet E hE z hz
 
-/-- Set-theoretic invariance of `E` gives the containment `X ×_S E ⊆ φ(E ×_S X)`, in the form
-`X ×_S E ⊆ (φ⁻¹)⁻¹(E ×_S X)`. -/
+/-- For `E` invariant, the inverse of the gluing isomorphism maps `X ×[S] E` into `E ×[S] X`. -/
 lemma subset_preimage_transitionPullbackIso_inv (hE : D.IsTransitionInvariantSet E) :
     (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.inv ⁻¹' (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) :=
@@ -196,11 +185,8 @@ lemma subset_preimage_transitionPullbackIso_inv (hE : D.IsTransitionInvariantSet
 
 /-! ### `Φ` lies over `Γ(X) ⊗_{Γ(S)} Γ(X)` -/
 
-/-- `Φ` carries the `Γ(E)`-leg of the first square to the `Γ(X)`-leg of the second: composed
-with the structure map `Γ(X, ⊤) ⟶ Γ(E, 𝒪_V|_E)`, the comparison morphism of
-`AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionSource` followed by `Φ`
-is the `Γ(X, ⊤)`-leg of
-`AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionTarget`. -/
+/-- The isomorphism `Φ` is compatible with the maps from `Γ(X)` for the first factor of
+`X ×[S] X`. -/
 theorem structureMap_comp_transitionSectionsIso_hom (E : Set D.over.left)
     (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))
@@ -219,11 +205,8 @@ theorem structureMap_comp_transitionSectionsIso_hom (E : Set D.over.left)
     ← Scheme.Hom.comp_appTop, ← Scheme.Hom.comp_appTop,
     D.transitionPullbackIso_inv_comp_pullbackFst]
 
-/-- `Φ` carries the `Γ(X)`-leg of the first square to the `Γ(E)`-leg of the second: the
-`Γ(X, ⊤)`-leg of `AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionSource`
-followed by `Φ` is the comparison morphism of
-`AlgebraicGeometry.DescentDatum.isPushout_sectionsRingOnSubset_transitionTarget` precomposed with
-the structure map `Γ(X, ⊤) ⟶ Γ(E, 𝒪_V|_E)`. -/
+/-- The isomorphism `Φ` is compatible with the maps from `Γ(X)` for the second factor of
+`X ×[S] X`. -/
 theorem base_comp_transitionSectionsIso_hom (E : Set D.over.left)
     (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))
@@ -246,13 +229,8 @@ theorem base_comp_transitionSectionsIso_hom (E : Set D.over.left)
 
 variable [IsAffine S] [IsAffine X] [Flat f] [QuasiSeparatedSpace D.over.left]
 
-/-- For `f : X ⟶ S` a flat morphism of affine schemes and `E` an intersection of a nonempty
-family of quasi-compact opens of the quasi-separated scheme `V` underlying a descent datum,
-```
-Γ(E ×_S X, 𝒪) = Γ(E, 𝒪_V|_E) ⊗_{Γ(S, ⊤)} Γ(X, ⊤),
-```
-as a pushout square of rings with comparison morphism
-`AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap`. -/
+/-- Let `f` be a flat morphism of affine schemes, `V` quasi-separated, and `E` an intersection of
+quasi-compact open subsets. Then `Γ(E ×[S] X)` is the pushout of `Γ(E)` and `Γ(X)` over `Γ(S)`. -/
 theorem isPushout_sectionsRingOnSubset_transitionSource {I : Type u} [Nonempty I]
     (U : I → D.over.left.Opens) (hU : ∀ i, IsCompact (U i : Set D.over.left))
     (E : Set D.over.left) (hE : E = ⋂ i, (U i : Set D.over.left)) :
@@ -265,14 +243,8 @@ theorem isPushout_sectionsRingOnSubset_transitionSource {I : Type u} [Nonempty I
   isPushout_sectionsRingOnSubsetMap_of_flat_of_isAffine
     (IsPullback.of_hasPullback (D.over.hom ≫ f) f) U hU E hE
 
-/-- For `f : X ⟶ S` a flat morphism of affine schemes and `E` an intersection of a nonempty
-family of quasi-compact opens of the quasi-separated scheme `V` underlying a descent datum,
-```
-Γ(X ×_S E, 𝒪) = Γ(E, 𝒪_V|_E) ⊗_{Γ(S, ⊤)} Γ(X, ⊤),
-```
-as a pushout square of rings with comparison morphism
-`AlgebraicGeometry.Scheme.sectionsRingOnSubsetMap`, the base change being taken along the
-projection `X ×_S V ⟶ V`. -/
+/-- Let `f` be a flat morphism of affine schemes, `V` quasi-separated, and `E` an intersection of
+quasi-compact open subsets. Then `Γ(X ×[S] E)` is the pushout of `Γ(E)` and `Γ(X)` over `Γ(S)`. -/
 theorem isPushout_sectionsRingOnSubset_transitionTarget {I : Type u} [Nonempty I]
     (U : I → D.over.left.Opens) (hU : ∀ i, IsCompact (U i : Set D.over.left))
     (E : Set D.over.left) (hE : E = ⋂ i, (U i : Set D.over.left)) :
@@ -288,7 +260,3 @@ theorem isPushout_sectionsRingOnSubset_transitionTarget {I : Type u} [Nonempty I
 end DescentDatum
 
 end AlgebraicGeometry
-
-end
-
-end

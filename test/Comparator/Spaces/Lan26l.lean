@@ -78,7 +78,7 @@ open scoped TensorProduct
 
 -- the instances that the challenge and its solution must choose in the same way
 attribute [local instance 10000] Module.Projective.of_free PiTensorProduct.instAddCommGroup
-  extendScalars_additive Functor.preservesZeroMorphisms_of_additive
+  ModuleCat.additive_extendScalars Functor.preservesZeroMorphisms_of_additive
 
 /-- **Remark 4.3**, by `exists_barComplex_conormalTruncationTriangle`. -/
 theorem rmk_bar_notation_truncation_triangle {k R : Type u} [Field k] [CommRing R] [Algebra k R]

@@ -2,60 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/PicardSchemeCurve/PointedCurveStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
-public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineDegreeZero.Modules
-public import SchemeTheory.LimitsOfSchemes.Invertible
-public import SchemeTheory.CohomologyOfSchemes.PushforwardCoherent
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.Basic
-public import SchemeTheory.MorphismsOfSchemes.RelativeSpecBaseChange.BaseChange
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineDegreeZero.Modules
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.LimitsOfSchemes.Invertible
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.QuasicoherentPushforward
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecBaseChange.BaseChange
 public import SchemeTheory.Varieties.Curve.Defs
 public import SchemeTheory.Varieties.Defs.Projective
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The structure sheaf of a pointed smooth projective curve after base change
+# The structure sheaf of a pointed curve after base change
 
-Let `k` be a field and `X` a smooth projective curve over `k` with a `k`-rational point. Then
-`𝒪_T ⟶ f_{T,*}𝒪_{X_T}` is an isomorphism for every `k`-scheme `T`.
+Let $X$ be a smooth projective curve over a field $k$ with a rational point. For every $k$-scheme
+$T$ the morphism $\mathcal{O}_T \to f_{T,*}\mathcal{O}_{X_T}$ is an isomorphism, where
+$f_T \colon X_T \to T$ is the projection. First
+$f_*\mathcal{O}_X = \mathcal{O}_{\operatorname{Spec} k}$, because $\Gamma(X, \mathcal{O}_X)$ is a
+field with a $k$-homomorphism to $k$. This is preserved by the flat base change to $T$.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffinePushforward.unitToPushforwardUnit_eq_baseChangeNatTrans`: the
-  comparison `𝒪 ⟶ f_*𝒪` of a commutative square's right edge is the base-change morphism of the
-  square, conjugated by the identifications of the inverse images of the structure sheaves.
+* `DCAG.AlgebraicGeometry.AffinePushforward.unitToPushforwardUnit_eq_baseChangeNatTrans`: for a
+  commutative square, the morphism from the structure sheaf to its direct image is given by the
+  base change morphism.
 * `DCAG.AlgebraicGeometry.AffinePushforward.isIso_unitToPushforwardUnit_of_isPullback`:
-  `f_*𝒪_X = 𝒪_S` is inherited by a base change along a flat morphism.
-* `AlgebraicGeometry.isIso_c_of_section_of_universallyClosed`: a universally closed morphism from
-  an integral scheme to the spectrum of a field which admits a section has `f_*𝒪_X = 𝒪_S`.
-* `AlgebraicGeometry.isIso_c_baseChange_of_isCurve_of_section`: for a smooth projective curve
-  `f : X ⟶ Spec k` with a `k`-rational point, `𝒪_T ⟶ f_{T,*}𝒪_{X_T}` is an isomorphism for every
-  `k`-scheme `T`.
-
-## Implementation notes
-
-The conclusion is stated as `IsIso (pullback.snd f g).toLRSHom.toHom.c`, invertibility of the
-comparison of sheaves of rings, while flat base change in degree zero
-(`DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat`) is stated
-for sheaves of modules. The two spellings are identified by
-`DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_unitToPushforwardObjUnit`.
-
-Smoothness and dimension one are not used: it suffices that `X` is integral and `f` universally
-closed, so that `Γ(X, 𝒪_X)` is a field.
+  $f_*\mathcal{O}_X = \mathcal{O}_S$ is preserved by flat base change.
+* `AlgebraicGeometry.isIso_c_of_section_of_universallyClosed`: $f_*\mathcal{O}_X = \mathcal{O}_S$
+  for a universally closed integral scheme over a field with a rational point.
+* `AlgebraicGeometry.isIso_c_baseChange_of_section_of_universallyClosed`,
+  `AlgebraicGeometry.isIso_c_baseChange_of_isCurve_of_section`: the statement after base change.
 
 ## References
 
 * [Stacks Project, Tag 0B9U](https://stacks.math.columbia.edu/tag/0B9U)
-* [Stacks Project, Tag 0B9N](https://stacks.math.columbia.edu/tag/0B9N)
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 04L2](https://stacks.math.columbia.edu/tag/04L2)
 -/
 
 @[expose] public noncomputable section
@@ -69,7 +61,7 @@ namespace DCAG.AlgebraicGeometry.AffinePushforward
 
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- The comparison `𝒪 ⟶ h_*𝒪` is unchanged by transport along an equality of morphisms. -/
+/-- The morphisms `𝒪 ⟶ a_* 𝒪` and `𝒪 ⟶ b_* 𝒪` agree for equal morphisms `a` and `b`. -/
 private theorem unitToPushforwardUnit_pushforwardCongr {a b : X' ⟶ S} (e : a = b) :
     Scheme.Modules.unitToPushforwardUnit a ≫
         (Scheme.Modules.pushforwardCongr e).hom.app (Scheme.unitModule X') =
@@ -79,165 +71,108 @@ private theorem unitToPushforwardUnit_pushforwardCongr {a b : X' ⟶ S} (e : a =
     ext M U; simp
   rw [hcongr, Iso.refl_hom, NatTrans.id_app, Category.comp_id]
 
-/-- The unit of the pullback--pushforward adjunction of `h` at `𝒪_B`, followed by the image under
-`h_*` of the identification `h^*𝒪_B ≅ 𝒪_A`, is the comparison `𝒪_B ⟶ h_*𝒪_A`. -/
+/-- The composite `𝒪_B ⟶ h_* h^* 𝒪_B ≅ h_* 𝒪_A` is the morphism `𝒪_B ⟶ h_* 𝒪_A`. -/
 private theorem unit_app_comp_pullbackUnitIso {A B : Scheme.{u}} (h : A ⟶ B) :
     (Scheme.Modules.pullbackPushforwardAdjunction h).unit.app (Scheme.unitModule B) ≫
         (Scheme.Modules.pushforward h).map (Scheme.Modules.pullbackUnitIso h).hom =
       Scheme.Modules.unitToPushforwardUnit h := by
   simpa only [Adjunction.homEquiv_unit] using Scheme.Modules.pullbackUnitIso_homEquiv h
 
-/-- **The base-change morphism computes the comparison `𝒪_{S'} ⟶ f'_*𝒪_{X'}`.** For a
-commutative square `g' ≫ f = f' ≫ g` of schemes, the comparison of the right edge is obtained
-from the comparison of the left edge by applying `g^*`, following with the base-change morphism
-at the structure sheaf of `X`, and identifying the inverse images of the two structure sheaves
-with structure sheaves. -/
+/-- For a commutative square `g' ≫ f = f' ≫ g` the two composites `𝒪_S ⟶ g_* 𝒪 ⟶ g_* f'_* 𝒪` and
+`𝒪_S ⟶ f_* 𝒪 ⟶ f_* g'_* 𝒪` agree under the isomorphism `f_* g'_* ≅ g_* f'_*`. -/
+private theorem unitToPushforwardUnit_comp_pushforwardSquareIso (w : g' ≫ f = f' ≫ g) :
+    Scheme.Modules.unitToPushforwardUnit f ≫
+        (Scheme.Modules.pushforward f).map (Scheme.Modules.unitToPushforwardUnit g') ≫
+          (pushforwardSquareIso w).hom.app (Scheme.unitModule X') =
+      Scheme.Modules.unitToPushforwardUnit g ≫
+        (Scheme.Modules.pushforward g).map (Scheme.Modules.unitToPushforwardUnit f') := by
+  have h₁ := Scheme.Modules.unitToPushforwardUnit_comp g' f
+  have h₂ := Scheme.Modules.unitToPushforwardUnit_comp f' g
+  have h₃ := unitToPushforwardUnit_pushforwardCongr (X' := X') w
+  rw [← h₁, ← h₂] at h₃
+  simpa [pushforwardSquareIso] using (Iso.comp_inv_eq ((Scheme.Modules.pushforwardComp f' g).app
+    (Scheme.unitModule X'))).2 (h₃.trans (Category.assoc _ _ _).symm)
+
+/-- For a commutative square `g' ≫ f = f' ≫ g` of schemes the morphism `𝒪_{S'} ⟶ f'_* 𝒪_{X'}` is,
+under `g^* 𝒪_S ≅ 𝒪_{S'}` and `g'^* 𝒪_X ≅ 𝒪_{X'}`, the composite of the pullback
+`g^* 𝒪_S ⟶ g^* f_* 𝒪_X` of `𝒪_S ⟶ f_* 𝒪_X` and the base change morphism
+`g^* f_* 𝒪_X ⟶ f'_* g'^* 𝒪_X`. -/
 theorem unitToPushforwardUnit_eq_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
     (Scheme.Modules.pullbackUnitIso g).hom ≫ Scheme.Modules.unitToPushforwardUnit f' =
       (Scheme.Modules.pullback g).map (Scheme.Modules.unitToPushforwardUnit f) ≫
         (baseChangeNatTrans w).app (Scheme.unitModule X) ≫
         (Scheme.Modules.pushforward f').map (Scheme.Modules.pullbackUnitIso g').hom := by
   apply ((Scheme.Modules.pullbackPushforwardAdjunction g).homEquiv _ _).injective
+  have h₁ := (Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality
+    (Scheme.Modules.unitToPushforwardUnit f)
+  have h₂ := FlatBaseChangeCohomology.pushforward_unit_comp_pushforwardSquareIso w
+    (Scheme.unitModule X)
+  have h₃ := (pushforwardSquareIso w).hom.naturality (Scheme.Modules.pullbackUnitIso g').hom
+  dsimp only [Functor.id_obj, Functor.id_map, Functor.comp_obj, Functor.comp_map] at h₁ h₂ h₃
   simp only [Adjunction.homEquiv_unit, Functor.map_comp]
-  conv_lhs => rw [← Category.assoc, unit_app_comp_pullbackUnitIso g]
-  calc Scheme.Modules.unitToPushforwardUnit g ≫
-        (Scheme.Modules.pushforward g).map (Scheme.Modules.unitToPushforwardUnit f')
-      = Scheme.Modules.unitToPushforwardUnit (f' ≫ g) ≫
-          (Scheme.Modules.pushforwardComp f' g).inv.app (Scheme.unitModule X') := by
-        rw [← Scheme.Modules.unitToPushforwardUnit_comp f' g]; simp
-    _ = Scheme.Modules.unitToPushforwardUnit (g' ≫ f) ≫
-          (Scheme.Modules.pushforwardCongr w).hom.app (Scheme.unitModule X') ≫
-          (Scheme.Modules.pushforwardComp f' g).inv.app (Scheme.unitModule X') := by
-        rw [← Category.assoc, unitToPushforwardUnit_pushforwardCongr w]
-    _ = Scheme.Modules.unitToPushforwardUnit f ≫
-          (Scheme.Modules.pushforward f).map (Scheme.Modules.unitToPushforwardUnit g') ≫
-          (Scheme.Modules.pushforwardComp g' f).hom.app (Scheme.unitModule X') ≫
-          (Scheme.Modules.pushforwardCongr w).hom.app (Scheme.unitModule X') ≫
-          (Scheme.Modules.pushforwardComp f' g).inv.app (Scheme.unitModule X') := by
-        rw [← Scheme.Modules.unitToPushforwardUnit_comp g' f]; simp
-    _ = Scheme.Modules.unitToPushforwardUnit f ≫
-          (Scheme.Modules.pushforward f).map (Scheme.Modules.unitToPushforwardUnit g') ≫
-          (pushforwardSquareIso w).hom.app (Scheme.unitModule X') := by
-        rw [show (pushforwardSquareIso w).hom.app (Scheme.unitModule X') =
-          (Scheme.Modules.pushforwardComp g' f).hom.app (Scheme.unitModule X') ≫
-            (Scheme.Modules.pushforwardCongr w).hom.app (Scheme.unitModule X') ≫
-            (Scheme.Modules.pushforwardComp f' g).inv.app (Scheme.unitModule X') from by
-              simp [pushforwardSquareIso]]
-    _ = Scheme.Modules.unitToPushforwardUnit f ≫
-          (Scheme.Modules.pushforward f).map
-            ((Scheme.Modules.pullbackPushforwardAdjunction g').unit.app (Scheme.unitModule X) ≫
-              (Scheme.Modules.pushforward g').map (Scheme.Modules.pullbackUnitIso g').hom) ≫
-          (pushforwardSquareIso w).hom.app (Scheme.unitModule X') := by
-        rw [unit_app_comp_pullbackUnitIso g']
-    _ = Scheme.Modules.unitToPushforwardUnit f ≫
-          (Scheme.Modules.pushforward f).map
-            ((Scheme.Modules.pullbackPushforwardAdjunction g').unit.app
-              (Scheme.unitModule X)) ≫
-          (pushforwardSquareIso w).hom.app
-            ((Scheme.Modules.pullback g').obj (Scheme.unitModule X)) ≫
-          (Scheme.Modules.pushforward g).map ((Scheme.Modules.pushforward f').map
-            (Scheme.Modules.pullbackUnitIso g').hom) := by
-        rw [Functor.map_comp, Category.assoc]
-        refine congrArg (fun z => Scheme.Modules.unitToPushforwardUnit f ≫
-          (Scheme.Modules.pushforward f).map
-            ((Scheme.Modules.pullbackPushforwardAdjunction g').unit.app
-              (Scheme.unitModule X)) ≫ z) ?_
-        exact (pushforwardSquareIso w).hom.naturality
-          (Scheme.Modules.pullbackUnitIso g').hom
-    _ = Scheme.Modules.unitToPushforwardUnit f ≫
-          ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
-              ((Scheme.Modules.pushforward f).obj (Scheme.unitModule X)) ≫
-            (Scheme.Modules.pushforward g).map
-              ((baseChangeNatTrans w).app (Scheme.unitModule X))) ≫
-          (Scheme.Modules.pushforward g).map ((Scheme.Modules.pushforward f').map
-            (Scheme.Modules.pullbackUnitIso g').hom) := by
-        rw [← FlatBaseChangeCohomology.pushforward_unit_comp_pushforwardSquareIso w
-          (Scheme.unitModule X)]
-        simp
-    _ = _ := by
-        have hnat : (Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
-              (Scheme.unitModule S) ≫
-            (Scheme.Modules.pushforward g).map ((Scheme.Modules.pullback g).map
-              (Scheme.Modules.unitToPushforwardUnit f)) =
-            Scheme.Modules.unitToPushforwardUnit f ≫
-              (Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
-                ((Scheme.Modules.pushforward f).obj (Scheme.unitModule X)) :=
-          ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.naturality
-            (Scheme.Modules.unitToPushforwardUnit f)).symm
-        simp only [← Category.assoc]
-        rw [hnat]
+  rw [reassoc_of% (unit_app_comp_pullbackUnitIso g),
+    ← unitToPushforwardUnit_comp_pushforwardSquareIso w, ← unit_app_comp_pullbackUnitIso g',
+    Functor.map_comp, Category.assoc, h₃, reassoc_of% h₂, reassoc_of% h₁]
 
-/-- **`f_*𝒪_X = 𝒪_S` is inherited by a flat base change.** For a cartesian square whose base
-change `g` is flat and whose quasi-compact quasi-separated right edge `f` satisfies
-`f_*𝒪_X = 𝒪_S`, the base change `f'` satisfies `f'_*𝒪_{X'} = 𝒪_{S'}`. -/
+/-- Let `f : X ⟶ S` be quasi-compact and quasi-separated with `𝒪_S ≅ f_* 𝒪_X`, and let `f'` be its
+base change along a flat morphism `S' ⟶ S`. Then `𝒪_{S'} ≅ f'_* 𝒪_{X'}`. -/
 @[sga "7 VII 1.3.8" "partial"]
 theorem isIso_unitToPushforwardUnit_of_isPullback (H : IsPullback g' f' f g)
     [Flat g] [QuasiCompact f] [QuasiSeparated f]
     (hf : IsIso (Scheme.Modules.unitToPushforwardUnit f)) :
     IsIso (Scheme.Modules.unitToPushforwardUnit f') := by
-  have hbc : IsIso ((baseChangeNatTrans H.w).app (Scheme.unitModule X)) :=
-    FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat H (Scheme.unitModule X)
-  have hrhs : IsIso ((Scheme.Modules.pullback g).map
-      (Scheme.Modules.unitToPushforwardUnit f) ≫
-      (baseChangeNatTrans H.w).app (Scheme.unitModule X) ≫
-      (Scheme.Modules.pushforward f').map (Scheme.Modules.pullbackUnitIso g').hom) := by
-    have : IsIso ((Scheme.Modules.pullback g).map
-      (Scheme.Modules.unitToPushforwardUnit f)) := inferInstance
-    infer_instance
-  have hcomp : IsIso ((Scheme.Modules.pullbackUnitIso g).hom ≫
+  have := FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat H (Scheme.unitModule X)
+  have : IsIso ((Scheme.Modules.pullbackUnitIso g).hom ≫
       Scheme.Modules.unitToPushforwardUnit f') := by
-    rw [unitToPushforwardUnit_eq_baseChangeNatTrans H.w]; exact hrhs
-  exact IsIso.of_isIso_comp_left (Scheme.Modules.pullbackUnitIso g).hom
-    (Scheme.Modules.unitToPushforwardUnit f')
+    rw [unitToPushforwardUnit_eq_baseChangeNatTrans H.w]
+    infer_instance
+  exact IsIso.of_isIso_comp_left (Scheme.Modules.pullbackUnitIso g).hom _
 
 end DCAG.AlgebraicGeometry.AffinePushforward
 
 namespace AlgebraicGeometry
 
-/-- **A universally closed morphism from an integral scheme to the spectrum of a field which
-admits a section has only constant functions.** The comparison of sheaves of rings of `f` is an
-isomorphism, that is, `f_*𝒪_X = 𝒪_S`. -/
+/-- Let `f : X ⟶ Spec k` be a universally closed morphism from an integral scheme with a section,
+where `k` is a field. Then `𝒪_{Spec k} ⟶ f_* 𝒪_X` is an isomorphism. -/
 theorem isIso_c_of_section_of_universallyClosed {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsIntegral X] [UniversallyClosed f]
     (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ f = 𝟙 _) :
     IsIso f.toLRSHom.toHom.c := by
   let _ : Field Γ(X, ⊤) := (isField_of_universallyClosed k f).toField
-  set α : k →+* Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom
-  set β : Γ(X, ⊤) →+* k := (Scheme.ΓSpecIso (.of k)).hom.hom.comp σ.appTop.hom
-  have hring : σ.appTop.hom.comp f.appTop.hom = RingHom.id _ :=
-    congrArg CommRingCat.Hom.hom (congrArg Scheme.Hom.appTop hσ)
-  have hleft : Function.LeftInverse β α := by
-    intro x
-    have h : σ.appTop.hom (f.appTop.hom ((Scheme.ΓSpecIso (.of k)).inv.hom x)) =
-        (Scheme.ΓSpecIso (.of k)).inv.hom x := DFunLike.congr_fun hring _
-    change (Scheme.ΓSpecIso (.of k)).hom.hom
-      (σ.appTop.hom (f.appTop.hom ((Scheme.ΓSpecIso (.of k)).inv.hom x))) = x
-    rw [h]
-    simp
-  have hαiso : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) := by
-    rw [ConcreteCategory.isIso_iff_bijective]
-    refine ⟨hleft.injective, fun y => ⟨β y, β.injective (hleft (β y))⟩⟩
-  have hf : IsIso f.appTop :=
-    IsIso.of_isIso_comp_left (Scheme.ΓSpecIso (.of k)).inv f.appTop
-  exact (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_bijective_appTop f).2
+  have h : f.appTop ≫ σ.appTop = 𝟙 _ := by rw [← Scheme.Hom.comp_appTop, hσ, Scheme.Hom.id_appTop]
+  have : Nontrivial Γ(Spec (.of k), ⊤) :=
+    (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.toEquiv.nontrivial
+  have : Mono σ.appTop := ConcreteCategory.mono_of_injective _ σ.appTop.hom.injective
+  have : IsSplitEpi σ.appTop := ⟨⟨f.appTop, h⟩⟩
+  have := isIso_of_mono_of_isSplitEpi σ.appTop
+  have : IsIso (f.appTop ≫ σ.appTop) := h ▸ inferInstance
+  have := IsIso.of_isIso_comp_right f.appTop σ.appTop
+  exact (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_bijective_appTop f).2
     (ConcreteCategory.bijective_of_isIso f.appTop)
 
-/-- Let `k` be a field and let `X` be a smooth projective curve over `k` with a `k`-rational
-point, given as a section `σ` of its structure morphism `f`. Then `𝒪_T ⟶ f_{T,*}𝒪_{X_T}` is an
-isomorphism for every `k`-scheme `T`. -/
+/-- Let `X` be an integral, universally closed and quasi-separated scheme over a field `k` with a
+rational point. Then `𝒪_T ⟶ f_{T,*} 𝒪_{X_T}` is an isomorphism for every `k`-scheme `T`, where
+`f_T : X_T ⟶ T` is the projection. -/
+theorem isIso_c_baseChange_of_section_of_universallyClosed {k : Type u} [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) [IsIntegral X] [UniversallyClosed f] [QuasiSeparated f]
+    (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ f = 𝟙 _) {T : Scheme.{u}} (g : T ⟶ Spec (.of k)) :
+    IsIso (pullback.snd f g).toLRSHom.toHom.c :=
+  (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_unitToPushforwardObjUnit _).2 <|
+    DCAG.AlgebraicGeometry.AffinePushforward.isIso_unitToPushforwardUnit_of_isPullback
+      (IsPullback.of_hasPullback f g) <|
+      (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_unitToPushforwardObjUnit f).1
+        (isIso_c_of_section_of_universallyClosed f σ hσ)
+
+/-- **Let `X` be a smooth projective curve over a field `k` with a rational point. Then
+`𝒪_T ⟶ f_{T,*} 𝒪_{X_T}` is an isomorphism for every `k`-scheme `T`**, where `f_T : X_T ⟶ T` is the
+projection. -/
 @[stacks 0B9U]
 theorem isIso_c_baseChange_of_isCurve_of_section {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsCurve k f] [IsProjectiveVariety k f] [Smooth f]
     (σ : Spec (.of k) ⟶ X) (hσ : σ ≫ f = 𝟙 _)
     {T : Scheme.{u}} (g : T ⟶ Spec (.of k)) :
-    IsIso (pullback.snd f g).toLRSHom.toHom.c := by
-  have hf : IsIso (Scheme.Modules.unitToPushforwardUnit f) :=
-    (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_unitToPushforwardObjUnit
-      f).1 (isIso_c_of_section_of_universallyClosed f σ hσ)
-  exact (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_unitToPushforwardObjUnit
-    (pullback.snd f g)).2
-    (DCAG.AlgebraicGeometry.AffinePushforward.isIso_unitToPushforwardUnit_of_isPullback
-      (IsPullback.of_hasPullback f g) hf)
+    IsIso (pullback.snd f g).toLRSHom.toHom.c :=
+  isIso_c_baseChange_of_section_of_universallyClosed f σ hσ g
 
 end AlgebraicGeometry
 

@@ -2,59 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/SheafComposeColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.Grp.Basic
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
-public import Mathlib.CategoryTheory.Sites.Limits
 
 /-!
 # Colimits and composition of a sheaf with a functor
 
-Let `(C, J)` be a site and let `F : A ⥤ B` be a functor between two categories in which
-sheafification of `C`-presheaves exists.  Composition with `F` carries sheaves to sheaves as
-soon as `CategoryTheory.GrothendieckTopology.HasSheafCompose` holds, giving the functor
-`CategoryTheory.sheafCompose`.  This file proves that `CategoryTheory.sheafCompose` preserves
-colimits when `F` preserves colimits and sheafification, and that the universe lift of abelian
-groups satisfies the latter hypothesis.
+If a functor `F : A ⥤ B` preserves colimits and sheafification, then composition with `F`
+preserves colimits of sheaves. The universe lift of abelian groups preserves sheafification.
 
 ## Main results
 
-* `CategoryTheory.preservesColimitsOfShape_sheafCompose`: `CategoryTheory.sheafCompose`
-  preserves colimits of a given shape.
-* `AddCommGrpCat.preservesSheafification_uliftFunctor`: the universe lift of abelian groups
-  preserves sheafification.
-
-## Implementation notes
-
-For the universe lift of abelian groups `CategoryTheory.sheafCompose` is neither a left nor a
-right adjoint, so colimit preservation is proved from the sheafification side.  The composite
-`CategoryTheory.presheafToSheaf ⋙ CategoryTheory.sheafCompose` is isomorphic to
-`(Functor.whiskeringRight _ _ _).obj F ⋙ CategoryTheory.presheafToSheaf` by
-`CategoryTheory.sheafComposeNatIso`, and both of those preserve colimits.  A colimit cocone of a
-diagram of sheaves is recognised, through the isomorphism
-`CategoryTheory.sheafToPresheaf ⋙ CategoryTheory.presheafToSheaf ≅ 𝟭`, as the image under
-sheafification of a colimit cocone of the underlying presheaves, which is where that composite
-applies; a second colimit cocone of the same diagram is then isomorphic to it.
-
-That the universe lift preserves sheafification is immediate from the hypothesis
-`CategoryTheory.GrothendieckTopology.WEqualsLocallyBijective` at both universes, because local
-injectivity and local surjectivity are conditions on sections and `ULift` is a bijection on
-sections.  The hypothesis holds for every Grothendieck topology on a site whose objects and
-morphisms lie below the universe of sections, and at every universe on an essentially small
-site.
-
-The two section-level statements — that the universe lift preserves local injectivity and local
-surjectivity — are `CategoryTheory.Presheaf.isLocallyInjective_whiskerRight_uliftFunctor` and
-`CategoryTheory.Presheaf.isLocallySurjective_whiskerRight_uliftFunctor` of
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos`, and they are *not*
-imported
-from there: that file carries the whole sheaf-of-modules comparison of Stacks 01BH, and its
-instances make the `HasColimit` synthesis inside
-`CategoryTheory.preservesColimitsOfShape_sheafCompose` above exceed the synthesis heartbeat
-budget.  Both are two lines on the sections, so they are proved inline below instead.
+* `CategoryTheory.preservesColimitsOfShape_sheafCompose`: composition with `F` preserves colimits
+  of sheaves.
+* `DCAG.Sheaves.UniverseLift.isLocallyInjective_uliftFunctor` and
+  `DCAG.Sheaves.UniverseLift.isLocallySurjective_uliftFunctor`: the universe lift preserves
+  locally injective and locally surjective morphisms of abelian presheaves.
+* `AddCommGrpCat.preservesSheafification_uliftFunctor`: the universe lift preserves sheafification.
 
 ## References
 
@@ -65,7 +33,7 @@ budget.  Both are two lines on the sections, so they are proved inline below ins
 
 open CategoryTheory CategoryTheory.Limits
 
-universe w w' t m v u
+universe w w' u v m t
 
 namespace CategoryTheory
 
@@ -76,17 +44,16 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [HasWeakSheafify J A] [HasWeakSheafify J B] [J.HasSheafCompose F]
   [J.PreservesSheafification F]
 
-/-- Composing a sheaf with a functor that preserves colimits and sheafification preserves
-colimits of sheaves: a colimit of sheaves is the sheafification of the colimit of the underlying
-presheaves, where both hypotheses apply. -/
-public theorem preservesColimitsOfShape_sheafCompose (K : Type w) [Category.{w'} K]
+/-- Composition of sheaves with a functor that preserves colimits of shape `K` and sheafification
+preserves colimits of shape `K`. -/
+theorem preservesColimitsOfShape_sheafCompose (K : Type w) [Category.{w'} K]
     [HasColimitsOfShape K (Cᵒᵖ ⥤ A)]
     [PreservesColimitsOfShape K ((Functor.whiskeringRight Cᵒᵖ A B).obj F)] :
     PreservesColimitsOfShape K (sheafCompose J F) := by
   have hstep : PreservesColimitsOfShape K (presheafToSheaf J A ⋙ sheafCompose J F) :=
     preservesColimitsOfShape_of_natIso
       (sheafComposeNatIso J F (sheafificationAdjunction J A) (sheafificationAdjunction J B))
-  refine ⟨fun {D} => ⟨fun {c} hc => ?_⟩⟩
+  refine ⟨fun {D} ↦ ⟨fun {c} hc ↦ ?_⟩⟩
   let D' := D ⋙ sheafToPresheaf J A
   let e : D' ⋙ presheafToSheaf J A ≅ D :=
     Functor.isoWhiskerLeft D (asIso (sheafificationAdjunction J A).counit)
@@ -100,7 +67,7 @@ public theorem preservesColimitsOfShape_sheafCompose (K : Type w) [Category.{w'}
       (Functor.isoWhiskerRight e (sheafCompose J F)) _).symm
       (isColimitOfPreserves (presheafToSheaf J A ⋙ sheafCompose J F)
         (colimit.isColimit D'))).ofIsoColimit ?_
-    refine Cocone.ext (Iso.refl _) fun j => ?_
+    refine Cocone.ext (Iso.refl _) fun j ↦ ?_
     simp [c₂]
   exact ⟨hGc₂.ofIsoColimit ((Cocone.functoriality D (sheafCompose J F)).mapIso
     (hc₂.uniqueUpToIso hc))⟩
@@ -109,28 +76,54 @@ end SheafCompose
 
 end CategoryTheory
 
+namespace DCAG.Sheaves.UniverseLift
+
+variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
+
+/-- The universe lift of abelian groups preserves locally injective morphisms of abelian presheaves.
+-/
+theorem isLocallyInjective_uliftFunctor {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{m}} (f : P ⟶ Q)
+    [Presheaf.IsLocallyInjective J f] :
+    Presheaf.IsLocallyInjective J (Functor.whiskerRight f AddCommGrpCat.uliftFunctor.{t, m}) where
+  equalizerSieve_mem x y h := by
+    have he : Presheaf.equalizerSieve (F := P ⋙ AddCommGrpCat.uliftFunctor.{t, m}) x y =
+        Presheaf.equalizerSieve x.down y.down := by
+      ext V i
+      simp only [Presheaf.equalizerSieve_apply]
+      exact ⟨fun h ↦ congrArg ULift.down h, fun h ↦ ULift.ext h⟩
+    rw [he]
+    exact Presheaf.equalizerSieve_mem J f x.down y.down (congrArg ULift.down h)
+
+/-- The universe lift of abelian groups preserves locally surjective morphisms of abelian
+presheaves. -/
+theorem isLocallySurjective_uliftFunctor {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{m}} (f : P ⟶ Q)
+    [Presheaf.IsLocallySurjective J f] :
+    Presheaf.IsLocallySurjective J (Functor.whiskerRight f AddCommGrpCat.uliftFunctor.{t, m}) where
+  imageSieve_mem {X} s := by
+    have he : Presheaf.imageSieve (Functor.whiskerRight f AddCommGrpCat.uliftFunctor.{t, m}) s =
+        Presheaf.imageSieve f s.down := by
+      ext V i
+      simp only [Presheaf.imageSieve_apply]
+      exact ⟨fun ⟨x, hx⟩ ↦ ⟨x.down, congrArg ULift.down hx⟩,
+        fun ⟨x, hx⟩ ↦ ⟨ULift.up x, ULift.ext hx⟩⟩
+    rw [he]
+    exact Presheaf.imageSieve_mem J f (U := Opposite.op X) s.down
+
+end DCAG.Sheaves.UniverseLift
+
 namespace AddCommGrpCat
 
-variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-  [HasWeakSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-  [HasWeakSheafify J AddCommGrpCat.{max t m}]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{max t m}]
+open DCAG.Sheaves.UniverseLift
 
-/-- The universe lift of abelian groups preserves sheafification: becoming an isomorphism after
-sheafification is local bijectivity, which is a condition on sections. -/
-public instance preservesSheafification_uliftFunctor :
+variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
+  [J.WEqualsLocallyBijective AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{max t m}]
+
+/-- The universe lift of abelian groups preserves sheafification. -/
+instance preservesSheafification_uliftFunctor :
     J.PreservesSheafification AddCommGrpCat.uliftFunctor.{t, m} where
-  le := by
-    intro P₁ P₂ f hf
-    rw [GrothendieckTopology.W_iff_isLocallyBijective] at hf
-    rw [MorphismProperty.inverseImage_iff, GrothendieckTopology.W_iff_isLocallyBijective]
-    refine ⟨⟨fun a b h => ?_⟩, ⟨fun a => ?_⟩⟩
-    · exact J.superset_covering (fun _ _ hg => ULift.ext hg)
-        (hf.1.equalizerSieve_mem a.down b.down (congrArg ULift.down h))
-    · refine J.superset_covering ?_ (hf.2.imageSieve_mem a.down)
-      intro Y g hg
-      exact ⟨ULift.up hg.choose, ULift.ext hg.choose_spec⟩
+  le P Q f hf := by
+    obtain ⟨_, _⟩ := (J.W_iff_isLocallyBijective f).1 hf
+    exact (J.W_iff_isLocallyBijective (Functor.whiskerRight f AddCommGrpCat.uliftFunctor.{t, m})).2
+      ⟨isLocallyInjective_uliftFunctor f, isLocallySurjective_uliftFunctor f⟩
 
 end AddCommGrpCat
-
-end

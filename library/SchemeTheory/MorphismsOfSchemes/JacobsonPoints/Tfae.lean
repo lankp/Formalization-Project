@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/JacobsonPoints/Tfae.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -16,20 +16,11 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
 /-!
 # Jacobson schemes and finite type points
 
-For a scheme `S`, being Jacobson is equivalent to its finite type points being exactly its
-closed points. It is also equivalent to closed points of every scheme locally of finite type
-over `S` mapping to closed points of `S`, either with or without explicitly recording that the
-induced residue field extension is finite.
-
 ## Main results
 
-* `AlgebraicGeometry.jacobsonSpace_finiteTypePoints_tfae` gives the four equivalent
-  characterizations.
-
-## Implementation notes
-
-The finiteness of the residue field extension uses the algebra structure induced by the
-canonical residue field map. Closed points are expressed by closed singleton subsets.
+* `AlgebraicGeometry.jacobsonSpace_finiteTypePoints_tfae`: a scheme `S` is Jacobson if and only if
+  its finite type points are its closed points, and if and only if morphisms locally of finite type
+  to `S` take closed points to closed points.
 
 ## References
 
@@ -44,11 +35,20 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- A scheme is Jacobson exactly when its finite type points are its closed points; equivalently,
-closed points under every locally finite type morphism to it have closed image, and the induced
-residue field extensions are finite. -/
+/-- A point that is closed in `T` is closed in its fibre. -/
+private theorem isClosed_singleton_asFiber {T S : Scheme.{u}} (f : T ⟶ S) {t : T}
+    (ht : IsClosed ({t} : Set T)) : IsClosed ({f.asFiber t} : Set (f.fiber (f t))) := by
+  have hpre : (f.fiberι (f t)) ⁻¹' ({t} : Set T) = {f.asFiber t} := by
+    ext z
+    simp only [Set.mem_preimage, Set.mem_singleton_iff]
+    exact (f.fiberι (f t)).isEmbedding.injective.eq_iff' (f.fiberι_asFiber t)
+  exact hpre ▸ ht.preimage (f.fiberι _).continuous
+
+/-- For a scheme `S` the following are equivalent: `S` is Jacobson; its finite type points are its
+closed points; every morphism `T ⟶ S` locally of finite type takes closed points to closed points;
+it does so with finite extensions of residue fields ([Stacks, Tag 01TB]). -/
 @[stacks 01TB, ega "IV 10.4.7" "(1) => (3)", ega "IV 10.9.2" "more general"]
-public theorem jacobsonSpace_finiteTypePoints_tfae (S : Scheme.{u}) :
+theorem jacobsonSpace_finiteTypePoints_tfae (S : Scheme.{u}) :
     List.TFAE [
       JacobsonSpace S,
       S.finiteTypePoints = {s | IsClosed ({s} : Set S)},
@@ -61,16 +61,9 @@ public theorem jacobsonSpace_finiteTypePoints_tfae (S : Scheme.{u}) :
             Module.Finite (S.residueField (f t)) (T.residueField t))] := by
   tfae_have 1 → 4 := by
     intro _ T f _ t ht
-    have hclosedFiber : IsClosed ({f.asFiber t} : Set (f.fiber (f t))) := by
-      have hpre : (f.fiberι (f t)) ⁻¹' ({t} : Set T) = {f.asFiber t} := by
-        ext z
-        simp only [Set.mem_preimage, Set.mem_singleton_iff]
-        exact (f.fiberι (f t)).isEmbedding.injective.eq_iff' (f.fiberι_asFiber t)
-      rw [← hpre]
-      exact ht.preimage (f.fiberι _).continuous
     exact ⟨mem_closedPoints_iff.mp (f.closedPoints_subset_preimage_closedPoints
       (mem_closedPoints_iff.mpr ht)),
-      (isClosed_asFiber_iff_finite_residueField f t).mp hclosedFiber⟩
+      (isClosed_asFiber_iff_finite_residueField f t).mp (isClosed_singleton_asFiber f ht)⟩
   tfae_have 4 → 3 := by
     intro h T f _ t ht
     exact (h T f t ht).1
@@ -93,5 +86,3 @@ public theorem jacobsonSpace_finiteTypePoints_tfae (S : Scheme.{u}) :
   tfae_finish
 
 end AlgebraicGeometry
-
-end

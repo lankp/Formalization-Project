@@ -9,7 +9,7 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.EtaleLocalRing.Ca
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Defs
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.DirectImageStalkStrictHenselization
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.FlatBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StrictHenselizationClosedPointStalk
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Localization.Counit
@@ -63,8 +63,6 @@ open DCAG.AlgebraicSpace DCAG.IntegralTransform
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

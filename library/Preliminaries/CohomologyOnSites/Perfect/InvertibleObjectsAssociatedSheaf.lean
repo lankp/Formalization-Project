@@ -2,12 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsAssociatedSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.UnitRetract
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.InvertibleRingKunneth
+public import Preliminaries.SheavesOfModules.AssociatedSheaf.Tensor
+public import Preliminaries.SheavesOfModules.FlatFinitePresentation
 public import Preliminaries.ModulesOnSites.SectionTensorGlobalSections
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsIdempotentSplitting
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
@@ -15,7 +19,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransport
 public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
-public import Preliminaries.CohomologyOfSheaves.InvertibleDerivedAssociated
+public import Preliminaries.CohomologyOfSheaves.InvertibleDerived.Associated
 public import Preliminaries.SheavesOfModules.AssociatedSheaf.FreeRetract
 
 /-!
@@ -122,7 +126,7 @@ theorem isIso_assocAdj_unit (N : ModuleCat.{u} (GammaRing X))
     ⟨ModuleCat.ofHom (eL.symm.toLinearMap ∘ₗ g), ModuleCat.ofHom (f ∘ₗ eL.toLinearMap), by
       refine ModuleCat.hom_ext (LinearMap.ext fun m => ?_)
       exact (congrArg f (eL.apply_symm_apply (g m))).trans (LinearMap.congr_fun hfg m)⟩
-  exact DCAG.Cohomology.InvertibleDerived.isIso_unit_of_retract (assocAdj X) ρ
+  exact CategoryTheory.Adjunction.isIso_unit_app_of_retract (assocAdj X) ρ
 
 /-- **The counit of `assocF ⊣ gammaF` is an isomorphism at a finite free sheaf of modules.** -/
 theorem isIso_assocAdj_counit_free (n : ℕ) :

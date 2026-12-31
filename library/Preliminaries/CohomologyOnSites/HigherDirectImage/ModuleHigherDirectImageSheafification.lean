@@ -2,91 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/HigherDirectImage/ModuleHigherDirectImageSheafification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedSites
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Limits
 public import Mathlib.CategoryTheory.Adjunction.Additive
 public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
 public import Preliminaries.CohomologyOnSites.DerivedLimit.OlssonLaszloSituation
-public import Preliminaries.CohomologyOnSites.LocallyQuasiCompact.HigherDirectImageLocalVanishing
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.LocalVanishing
 public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCoarsening
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The higher direct image of a sheaf of modules for a coarser topology
+# Higher direct images for a coarser topology
 
-Let `C` be a category carrying two Grothendieck topologies `J' ≤ J` and let `R` be a sheaf of
-rings for the finer topology `J`, so that the identity functor of `C` is the comparison morphism
-of ringed sites `ε : (C_J, R) ⟶ (C_{J'}, R)`. Its direct image `ε_*` is `SheafOfModules.ofLE`,
-which changes neither the underlying presheaf of modules nor the morphisms. This file proves
+Let `J' ≤ J` be two topologies on a category `C` and `R` a sheaf of rings for `J`. The identity of
+`C` defines a morphism of ringed sites `ε : (C_J, R) ⟶ (C_J', R)`. Its direct image `ε_*` does not
+change the underlying presheaf of modules. The sheaf `R^p ε_* M` is associated to the presheaf
+`U ↦ H^p_J(U, M)` for the topology `J'`. So it vanishes if `H^p_J(U, M)` vanishes for the members
+`U` of a `J'`-covering of each object.
 
-`R^pε_* M = a'(U ↦ H^p_J(U, M))`,
-
-where `a'` is `J'`-sheafification of presheaves of `R`-modules, and deduces that `R^pε_*M = 0` as
-soon as `H^p_J(U, M)` vanishes for the members `U` of a family of objects which `J'`-covers every
-object of `C`.
+The presheaves of modules are over the ring `R.ofLE h`, which is `R` as a sheaf for `J'`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.ModuleHigherDirectImage.forgetOfLE`: the underlying presheaf of modules of a
-  sheaf of modules for `J`, read over the sheaf of rings for the coarser topology.
-* `DCAG.Cohomology.ModuleHigherDirectImage.sheafificationOfLE`: `a'`, the `J'`-sheafification
-  of a presheaf of `R`-modules, as a sheaf of modules for the coarser topology.
+* `DCAG.Cohomology.ModuleHigherDirectImage.forgetOfLE`: the underlying presheaf of modules.
+* `DCAG.Cohomology.ModuleHigherDirectImage.sheafificationOfLE`: the associated sheaf for `J'`.
+* `DCAG.Cohomology.ModuleHigherDirectImage.moduleCohomologyIso`: the value of the derived presheaf
+  at `U` is `H^p_J(U, M)`.
+* `DCAG.Cohomology.ModuleHigherDirectImage.rightDerivedOfLEIso`: the sheaf `R^p ε_* M` as an
+  associated sheaf.
 
 ## Main results
 
-* `DCAG.Cohomology.ModuleHigherDirectImage.rightDerivedOfLEIso`: **Stacks 072W** for `ε` and
-  sheaves of modules — `R^pε_*` is `a'` applied to the cohomology presheaf, the latter being the
-  `p`-th right derived functor of the forgetful functor `Mod(R) ⥤ PMod(R)`.
-* `DCAG.Cohomology.ModuleHigherDirectImage.moduleCohomologyIso`: the cohomology presheaf,
-  evaluated at `U`, is `H^p_J(U, -)`.
-* `DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj`: `R^pε_*M = 0` when
-  the cohomology of `M` vanishes in degree `p` over a `J'`-covering family of objects.
-* `DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj_of_weakSerre`: the same
-  conclusion from assumptions (2) and (3) of Stacks 07A8, in the shape they are stated there.
+* `DCAG.Cohomology.ModuleHigherDirectImage.isZero_rightDerived_ofLE_obj`: the vanishing of
+  `R^p ε_* M`.
 * `DCAG.Cohomology.ModuleHigherDirectImage.isZero_homology_derivedPushforward_singleFunctor_obj`:
-  the same vanishing read in the unbounded derived category, as `Hᵖ(Rε_*(M[0])) = 0` for any right
-  derived functor `Rε_*` of `ε_*`.
-
-## The argument
-
-The direct image `ε_*` does not change the underlying presheaf of modules, so `ε_*` is the
-forgetful functor `Mod(R) ⥤ PMod(R)` followed by `J'`-sheafification: the counit of
-`a' ⊣ forget` is invertible because the forgetful functor is fully faithful. Sheafification of
-presheaves of modules is exact — it preserves finite limits, and all colimits because it is a
-left adjoint — so it can be pulled out of a right derived functor, which identifies `R^pε_*` with
-`a'` applied to the `p`-th right derived functor of the forgetful functor. Evaluation of
-presheaves of modules at an object is exact as well, so the value of that derived presheaf at `U`
-is `H^p_J(U, -)`.
-
-For the vanishing, each section of the cohomology presheaf over an object `U` restricts to zero
-along the members of a `J'`-covering of `U` by objects on which the cohomology vanishes, so the
-presheaf of abelian groups underlying the cohomology presheaf has zero `J'`-sheafification. Since
-sheafification of presheaves of modules commutes with forgetting the module structures and the
-functor to abelian sheaves is faithful, `a'` of the cohomology presheaf is a zero sheaf of
-modules.
-
-## Implementation notes
-
-Both the forgetful functor and `J'`-sheafification are written over the sheaf of rings
-`R.ofLE h` for the coarser topology rather than over `R`. The two presheaves of rings are equal,
-but the restriction-of-scalars functor along `𝟙 (R.ofLE h).obj` is only *definitionally* the
-identity, and the fullness of the right adjoint of `PresheafOfModules.sheafification` — which is
-what makes the counit invertible — is an instance stated for the identity of one and the same
-presheaf of rings. Spelling the source of the sheafification as `PresheafOfModules R.obj` makes
-that instance, and with it the invertibility of the counit, unavailable.
+  the vanishing for a right derived functor of `ε_*` on the unbounded derived category.
 
 ## References
 
 * [Stacks Project, Tag 072W](https://stacks.math.columbia.edu/tag/072W)
 * [Stacks Project, Tag 07A8](https://stacks.math.columbia.edu/tag/07A8)
-* [Stacks Project, Tag 01FW](https://stacks.math.columbia.edu/tag/01FW)
 -/
 
 @[expose] public noncomputable section
@@ -100,7 +76,7 @@ universe u v r m w dJ dJ'
 variable {C : Type u} [Category.{v} C] {J J' : GrothendieckTopology C}
   (h : J' ≤ J) (R : Sheaf J RingCat.{r})
 
-/-- A faithful functor which preserves zero morphisms reflects zero objects. -/
+/-- A faithful functor that preserves zero morphisms reflects zero objects. -/
 private theorem isZero_of_isZero_map {A B : Type*} [Category* A] [Category* B]
     [HasZeroMorphisms A] [HasZeroMorphisms B] (F : A ⥤ B) [F.Faithful]
     [F.PreservesZeroMorphisms] {X : A} (hX : IsZero (F.obj X)) : IsZero X := by
@@ -109,24 +85,16 @@ private theorem isZero_of_isZero_map {A B : Type*} [Category* A] [Category* B]
   rw [F.map_id, F.map_zero]
   exact (IsZero.iff_id_eq_zero _).1 hX
 
-/-- Every element of a zero object of `AddCommGrpCat` is zero. -/
-private theorem eq_zero_of_isZero {A : AddCommGrpCat.{m}} (hA : IsZero A) (a : ToType A) :
-    a = 0 := by
-  simpa using ConcreteCategory.congr_hom ((IsZero.iff_id_eq_zero A).1 hA) a
-
-/-- The underlying presheaf of modules of a sheaf of modules for the finer topology `J`, taken
-over the sheaf of rings for the coarser topology `J'`. The two presheaves of rings are equal; this
-is `SheafOfModules.forget` with its target written in the form to which `J'`-sheafification of
-presheaves of modules applies. -/
+/-- The underlying presheaf of modules of a sheaf of modules for `J`, over the sheaf of rings for
+`J'`. -/
 abbrev forgetOfLE : SheafOfModules.{m} R ⥤ PresheafOfModules.{m} (R.ofLE h).obj :=
   SheafOfModules.forget R
 
-/-- The functor `forgetOfLE h R` is additive. -/
+/-- The functor `forgetOfLE` is additive. -/
 instance additive_forgetOfLE : (forgetOfLE.{u, v, r, m} h R).Additive where
   map_add := rfl
 
-/-- `ε_*` is additive: it changes neither the underlying presheaves of modules nor the morphisms
-between them. -/
+/-- The direct image `ε_*` is additive. -/
 instance additive_ofLE : (SheafOfModules.ofLE.{u, v, r, m} h R).Additive where
   map_add := rfl
 
@@ -134,17 +102,16 @@ section Sheafification
 
 variable [HasSheafify J' AddCommGrpCat.{m}] [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **The `J'`-sheafification of a presheaf of `R`-modules**, as a sheaf of modules for the
-coarser topology `J'`. This is the functor `a'` of Stacks 072W for the comparison morphism `ε`. -/
+/-- The sheaf for `J'` associated to a presheaf of `R`-modules. -/
 abbrev sheafificationOfLE :
     PresheafOfModules.{m} (R.ofLE h).obj ⥤ SheafOfModules.{m} (R.ofLE h) :=
   PresheafOfModules.sheafification (𝟙 (R.ofLE h).obj)
 
-/-- The sheafification functor `sheafificationOfLE h R` is additive, being a left adjoint. -/
+/-- The functor `sheafificationOfLE` is additive. -/
 instance additive_sheafificationOfLE : (sheafificationOfLE.{u, v, r, m} h R).Additive :=
   (PresheafOfModules.sheafificationAdjunction (𝟙 (R.ofLE h).obj)).left_adjoint_additive
 
-/-- `a'` preserves finite colimits, being a left adjoint. -/
+/-- The functor `sheafificationOfLE` is right exact. -/
 instance preservesFiniteColimits_sheafificationOfLE :
     PreservesFiniteColimits (sheafificationOfLE.{u, v, r, m} h R) :=
   have : PreservesColimitsOfSize.{0, 0} (sheafificationOfLE.{u, v, r, m} h R) :=
@@ -152,15 +119,12 @@ instance preservesFiniteColimits_sheafificationOfLE :
       (𝟙 (R.ofLE h).obj)).leftAdjoint_preservesColimits
   inferInstance
 
-/-- **`a'` is exact, hence preserves homology.** It preserves finite limits because
-sheafification is left exact, and finite colimits because it is a left adjoint. -/
+/-- The functor `sheafificationOfLE` is exact. -/
 instance preservesHomology_sheafificationOfLE :
     (sheafificationOfLE.{u, v, r, m} h R).PreservesHomology :=
   Functor.preservesHomologyOfExact _
 
-/-- **`ε_*` is the forgetful functor to presheaves of modules followed by `J'`-sheafification.**
-The underlying presheaf of modules of `ε_*M` is that of `M`, and it is already a `J'`-sheaf, so
-the counit of `a' ⊣ forget` is invertible there. -/
+/-- The direct image `ε_* M` is the sheaf for `J'` associated to the presheaf `M`. -/
 def forgetCompSheafificationOfLEIso :
     forgetOfLE.{u, v, r, m} h R ⋙ sheafificationOfLE.{u, v, r, m} h R ≅
       SheafOfModules.ofLE.{u, v, r, m} h R :=
@@ -175,15 +139,12 @@ section Derived
 variable [HasSheafify J AddCommGrpCat.{m}] [J.WEqualsLocallyBijective AddCommGrpCat.{m}]
   [EnoughInjectives (SheafOfModules.{m} R)]
 
-/-- Evaluation of presheaves of modules at an object is exact, hence preserves homology. -/
+/-- The value of presheaves of modules at an object is an exact functor. -/
 instance preservesHomology_evaluation (U : Cᵒᵖ) :
     (PresheafOfModules.evaluation.{m} (R.ofLE h).obj U).PreservesHomology :=
   Functor.preservesHomologyOfExact _
 
-/-- **The cohomology presheaf computes cohomology over an object.** The value at `U` of the `p`-th
-right derived functor of the forgetful functor to presheaves of modules is the cohomology
-`H^p_J(U, M)` of `DCAG.Cohomology.moduleCohomology`, because evaluation of presheaves of modules
-at `U` is exact. -/
+/-- The value at `U` of the `p`-th right derived functor of `forgetOfLE` is `H^p_J(U, M)`. -/
 def moduleCohomologyIso (p : ℕ) (M : SheafOfModules.{m} R) (U : C) :
     moduleCohomology R U p M ≅
       (PresheafOfModules.evaluation.{m} (R.ofLE h).obj (op U)).obj
@@ -191,8 +152,7 @@ def moduleCohomologyIso (p : ℕ) (M : SheafOfModules.{m} R) (U : C) :
   (Functor.rightDerivedCompIso (forgetOfLE.{u, v, r, m} h R)
     (PresheafOfModules.evaluation.{m} (R.ofLE h).obj (op U)) p).app M
 
-/-- The sections of the cohomology presheaf over an object with vanishing cohomology form a zero
-group. -/
+/-- If `H^p_J(U, M) = 0`, then the derived presheaf of abelian groups vanishes at `U`. -/
 theorem isZero_cohomologyPresheaf_obj (p : ℕ) (M : SheafOfModules.{m} R) (U : C)
     (hU : IsZero (moduleCohomology R U p M)) :
     IsZero (((PresheafOfModules.toPresheaf.{m} (R.ofLE h).obj).obj
@@ -202,11 +162,8 @@ theorem isZero_cohomologyPresheaf_obj (p : ℕ) (M : SheafOfModules.{m} R) (U : 
 
 variable [HasSheafify J' AddCommGrpCat.{m}] [J'.WEqualsLocallyBijective AddCommGrpCat.{m}]
 
-/-- **Stacks 072W for the comparison of two topologies, on sheaves of modules.** The `p`-th higher
-direct image `R^pε_*` of the comparison `ε : (C_J, R) ⟶ (C_{J'}, R)` of a topology and a coarser
-one is the `J'`-sheafification of the cohomology presheaf `U ↦ H^p_J(U, -)`, the latter being the
-`p`-th right derived functor of the forgetful functor from sheaves of `R`-modules to presheaves of
-`R`-modules. -/
+/-- The sheaf `R^p ε_* M` is associated to the presheaf `U ↦ H^p_J(U, M)`, the `p`-th right derived
+functor of `forgetOfLE`. -/
 @[stacks 072W "sheaves of modules, for a topology and a coarser one"]
 def rightDerivedOfLEIso (p : ℕ) :
     (SheafOfModules.ofLE.{u, v, r, m} h R).rightDerived p ≅
@@ -217,14 +174,8 @@ def rightDerivedOfLEIso (p : ℕ) :
 
 variable [J'.HasSheafCompose (forget AddCommGrpCat.{m})]
 
-/-- **The higher direct image of a sheaf of modules for a coarser topology vanishes when its
-cohomology does on a covering family of objects.** If every object of `C` has a `J'`-covering by
-members of a family `B` of objects of `C`, and `H^p_J(U, M)` is zero for every `U` in `B`, then
-`R^pε_*M = 0`.
-
-By Stacks 072W the sheaf `R^pε_*M` is the `J'`-sheafification of the presheaf `U ↦ H^p_J(U, M)`,
-and a section of that presheaf over any object dies on a `J'`-covering, namely on one by members
-of `B`. No positivity of `p` is needed. -/
+/-- If every object of `C` has a `J'`-covering by objects `U` with a property `B` and
+`H^p_J(U, M) = 0` for these `U`, then `R^p ε_* M = 0`. -/
 theorem isZero_rightDerived_ofLE_obj (p : ℕ) (M : SheafOfModules.{m} R) (B : Set C)
     (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
     (hvan : ∀ U : C, B U → IsZero (moduleCohomology R U p M)) :
@@ -238,7 +189,7 @@ theorem isZero_rightDerived_ofLE_obj (p : ℕ) (M : SheafOfModules.{m} R) (B : S
     rw [Sieve.generate_le_iff]
     rintro V g ⟨i⟩
     have hz := isZero_cohomologyPresheaf_obj.{u, v, r, m} h R p M (𝒰.X i) (hvan _ (hmem i))
-    exact (eq_zero_of_isZero hz _).trans (eq_zero_of_isZero hz _).symm
+    exact (AddCommGrpCat.subsingleton_of_isZero hz).elim _ _
   refine IsZero.of_iso ?_ ((rightDerivedOfLEIso.{u, v, r, m} h R p).app M)
   refine isZero_of_isZero_map (SheafOfModules.toSheaf.{m} (R.ofLE h)) ?_
   refine IsZero.of_iso
@@ -246,11 +197,9 @@ theorem isZero_rightDerived_ofLE_obj (p : ℕ) (M : SheafOfModules.{m} R) (B : S
   exact (PresheafOfModules.sheafificationCompToSheaf (𝟙 (R.ofLE h).obj)).app
     (((forgetOfLE.{u, v, r, m} h R).rightDerived p).obj M)
 
-/-- **`R^pε_*F = 0` for `p > 0` and `F` in `A`, from assumptions (2) and (3) of Stacks 07A8.**
-The hypotheses are stated exactly as in
-`DCAG.Cohomology.CompareTopologies.isWeakSerre_imageOfLE`: every object of `C` has a
-`J'`-covering by members of `B`, and the cohomology `H^p_J(U, F)` vanishes for `p > 0`, for `U` in
-`B` and for `F` in `A`. -/
+/-- If every object of `C` has a `J'`-covering by objects with a property `B`, and `H^p_J(U, F) = 0`
+for `p > 0`, for `U` with `B` and for `F` with a property `A`, then `R^p ε_* F = 0` for `p > 0` and
+`F` with `A`. -/
 theorem isZero_rightDerived_ofLE_obj_of_weakSerre
     (A : ObjectProperty (SheafOfModules.{m} R)) (B : Set C)
     (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
@@ -258,7 +207,7 @@ theorem isZero_rightDerived_ofLE_obj_of_weakSerre
       IsZero (moduleCohomology R U p F))
     (p : ℕ) (hp : 0 < p) (F : SheafOfModules.{m} R) (hF : A F) :
     IsZero (((SheafOfModules.ofLE.{u, v, r, m} h R).rightDerived p).obj F) :=
-  isZero_rightDerived_ofLE_obj.{u, v, r, m} h R p F B hB fun U hU => hvan U hU p hp F hF
+  isZero_rightDerived_ofLE_obj.{u, v, r, m} h R p F B hB fun U hU ↦ hvan U hU p hp F hF
 
 section DerivedCategory
 
@@ -273,12 +222,9 @@ variable [IsGrothendieckAbelian.{w} (SheafOfModules.{m} R)]
     (HomotopyCategory.quasiIso (SheafOfModules.{m} R) (ComplexShape.up ℤ))]
 
 include ε in
-/-- **`Hᵖ(Rε_*(M[0])) = 0`, the vanishing read in the derived category.** For any right derived
-functor `Rε_*` of `ε_*` on the unbounded derived category, the degree-`p` cohomology of
-`Rε_*` applied to `M` placed in degree `0` vanishes under the hypotheses of
-`isZero_rightDerived_ofLE_obj`. This is that statement transported along
-`DCAG.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived`, which identifies
-`Hᵖ(Rε_*(M[0]))` with the classical `R^pε_*M`. -/
+/-- Under the assumptions of `isZero_rightDerived_ofLE_obj`, the cohomology in degree `p` of
+`Rε_* M` vanishes, for every right derived functor `Rε_*` of `ε_*` on the unbounded derived
+category. -/
 theorem isZero_homology_derivedPushforward_singleFunctor_obj (p : ℕ) (M : SheafOfModules.{m} R)
     (B : Set C)
     (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
@@ -288,7 +234,7 @@ theorem isZero_homology_derivedPushforward_singleFunctor_obj (p : ℕ) (M : Shea
   IsZero.of_iso (isZero_rightDerived_ofLE_obj.{u, v, r, m} h R p M B hB hvan)
     ((DCAG.DerivedFunctor.singleCompDerivedCompHomologyIsoRightDerived
       (SheafOfModules.ofLE.{u, v, r, m} h R) Rε ε
-      (fun K => ⟨_, (DCAG.Injectives.kInjectiveResolutionInclusion _).app K,
+      (fun K ↦ ⟨_, (DCAG.Injectives.kInjectiveResolutionInclusion _).app K,
         inferInstance, inferInstance⟩) p).app M)
 
 end DerivedCategory

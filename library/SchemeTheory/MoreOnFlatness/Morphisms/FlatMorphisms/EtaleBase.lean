@@ -2,49 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FlatMorphisms/EtaleBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.CategoryTheory.Adjunction.Limits
-public import Mathlib.Geometry.RingedSpace.OpenImmersion
-public import Mathlib.Topology.Sheaves.Module
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
 public import SchemeTheory.MorphismsOfSchemes.Etale.Basic
 public import SchemeTheory.MorphismsOfSchemes.Flat.Module
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.PullbackFlatness
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 
 /-!
-# Flatness over an étale intermediate scheme
+# Flatness over an étale scheme over the base
 
-Let `X ⟶ T ⟶ S` be morphisms of schemes, with `T ⟶ S` étale. A quasi-coherent module on `X`
-is flat over `S` at a point precisely when it is flat over `T` there. Consequently, flatness
-over either base is equivalent.
-
-The forward implication is the substantial one: the graph of `X ⟶ T` is an open immersion into
-`X ×_S T`, because the diagonal of an étale — hence unramified — morphism is, so flatness over
-`S` of the module transfers to its pullback along the first projection by base change, and the
-graph identifies that pullback over `T` with the module itself. The converse is the composition
-property of flatness over a base, applied to the flat morphism `T ⟶ S`.
+Let $X → T → S$ be morphisms of schemes with $T → S$ étale. A quasi-coherent module on $X$ is flat
+over $S$ if and only if it is flat over $T$.
 
 ## Main results
 
-* `AlgebraicGeometry.isFlatOverAt_comp_iff_of_etale` compares flatness at a point over the two
-  bases.
-* `AlgebraicGeometry.isFlatOver_comp_iff_of_etale` compares global flatness over the two bases.
-
-## Implementation notes
-
-The source's pointwise assertion and its global consequence are stated separately. Flatness of
-a module over a base is the stalkwise predicate `AlgebraicGeometry.IsFlatOverAt`, applied to the
-underlying morphisms of ringed spaces of the schemes.
+* `AlgebraicGeometry.isFlatOverAt_comp_iff_of_etale`: the equivalence at a point
+* `AlgebraicGeometry.isFlatOver_comp_iff_of_etale`: the equivalence for the module
 
 ## References
 
@@ -59,37 +39,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-section Helpers
-
 open CategoryTheory.Limits RingedSpaceModuleAdjunction
-
-/-- The graph of a morphism `X ⟶ T` over an unramified morphism `T ⟶ S` is an open immersion
-into the fibre product of `X ⟶ S` with `T ⟶ S`. -/
-private lemma isOpenImmersion_graph {X T S : Scheme.{u}} (f : X ⟶ T)
-    (g : T ⟶ S) [AlgebraicGeometry.Unramified g] :
-    IsOpenImmersion (pullback.lift (𝟙 X) f (by simp : 𝟙 X ≫ f ≫ g = f ≫ g)) := by
-  have : IsOpenImmersion (pullback.mapDesc f (𝟙 T) g) :=
-    MorphismProperty.of_isPullback (pullback_map_diagonal_isPullback f (𝟙 T) g)
-      (AlgebraicGeometry.Unramified.isOpenImmersion_diagonal g)
-  let i : X ⟶ pullback (f ≫ g) g :=
-    pullback.lift (𝟙 X) f (by simp : 𝟙 X ≫ f ≫ g = f ≫ g)
-  let e := pullback.congrHom (f₁ := f ≫ g) (f₂ := f ≫ g)
-    (g₁ := g) (g₂ := 𝟙 T ≫ g) rfl (Category.id_comp g)
-  have hi : pullback.fst f (𝟙 T) ≫ i ≫ e.hom =
-      pullback.mapDesc f (𝟙 T) g := by
-    apply pullback.hom_ext <;>
-      simp only [Category.assoc, i, e, pullback.mapDesc, pullback.congrHom, pullback.map]
-    · erw [pullback.lift_fst, pullback.lift_fst, pullback.lift_fst]
-    · erw [pullback.lift_snd, pullback.lift_snd, pullback.lift_snd]
-      simp [pullback.condition (f := f) (g := 𝟙 T)]
-  have hc : IsOpenImmersion (pullback.fst f (𝟙 T) ≫ i ≫ e.hom) := by
-    rw [hi]
-    infer_instance
-  exact (MorphismProperty.cancel_right_of_respectsIso @IsOpenImmersion i e.hom).mp
-    ((MorphismProperty.cancel_left_of_respectsIso @IsOpenImmersion
-      (pullback.fst f (𝟙 T)) (i ≫ e.hom)).mp hc)
-
-end Helpers
 
 variable {X T S : Scheme.{u}} (f : X ⟶ T) (g : T ⟶ S)
   (F : SheafOfModules.{u}
@@ -97,68 +47,55 @@ variable {X T S : Scheme.{u}} (f : X ⟶ T) (g : T ⟶ S)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj X.sheaf))
   [F.IsQuasicoherent]
 
-section Pointwise
+/-- The inverse image of a module along a section `i` of `p`, after the inverse image along `p`, is
+the module. -/
+private noncomputable def modulePullbackIsoOfComp {X P : Scheme.{u}} (i : X ⟶ P) (p : P ⟶ X)
+    (h : i ≫ p = 𝟙 X) (F : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) :
+    (modulePullback i.toLRSHom.toShHom).obj ((modulePullback p.toLRSHom.toShHom).obj F) ≅ F :=
+  have hid : i.toLRSHom.toShHom ≫ p.toLRSHom.toShHom = 𝟙 _ := by
+    rw [← LocallyRingedSpace.comp_toShHom, ← Scheme.Hom.comp_toLRSHom, h]
+    exact LocallyRingedSpace.id_toShHom' X.toLocallyRingedSpace
+  ((DCAG.PullbackPseudofunctor.modulePullbackCompIso
+      p.toLRSHom.toShHom i.toLRSHom.toShHom).app F).symm ≪≫
+    (eqToIso (congrArg modulePullback hid)).app F ≪≫
+    (DCAG.PullbackPseudofunctor.modulePullbackIdIso _).app F
 
-open CategoryTheory.Limits RingedSpaceModuleAdjunction
+/-- Let `g` be étale. If a quasi-coherent module is flat at a point along `f ≫ g`, then it is flat
+there along `f`. -/
+private theorem isFlatOverAt_of_comp_of_etale [Etale g] (x : X)
+    (hF : IsFlatOverAt (f ≫ g).toLRSHom.toShHom F x) : IsFlatOverAt f.toLRSHom.toShHom F x := by
+  let p₁ : pullback (f ≫ g) g ⟶ X := pullback.fst (f ≫ g) g
+  let p₂ : pullback (f ≫ g) g ⟶ T := pullback.snd (f ≫ g) g
+  let i : X ⟶ pullback (f ≫ g) g := pullback.lift (𝟙 X) f (by simp)
+  let Fm : SheafOfModules.{u} (structureSheafRing X.toRingedSpace) := F
+  have : Fm.IsQuasicoherent := ‹F.IsQuasicoherent›
+  have hi₁ : i ≫ p₁ = 𝟙 X := pullback.lift_fst _ _ _
+  have hi₂ : i ≫ p₂ = f := pullback.lift_snd _ _ _
+  have : Etale (i ≫ p₁) := hi₁ ▸ inferInstance
+  have : Etale i := Etale.of_comp i p₁
+  have hF' : IsFlatOverAt (f ≫ g).toLRSHom.toShHom Fm (p₁ (i x)) := by
+    rwa [show p₁ (i x) = x from congrArg (fun k : X ⟶ X ↦ k x) hi₁]
+  have hres := (isFlatOverAt_iff_modulePullback_isFlatOverAt i p₂ _ x (Flat.stalkMap i x)).mp
+    (modulePullback_isFlatOverAt (IsPullback.of_hasPullback (f ≫ g) g) Fm (i x) hF')
+  rw [isFlatOverAt_iff_of_moduleIso (i ≫ p₂).toLRSHom.toShHom
+    (modulePullbackIsoOfComp i p₁ hi₁ Fm) x] at hres
+  rwa [hi₂] at hres
 
-/-- Flatness of a quasi-coherent module at a point is unchanged when the base
-is replaced by an étale intermediate scheme. -/
+/-- Let `T ⟶ S` be étale. A quasi-coherent module on a scheme over `T` is flat over `S` at a point
+if and only if it is flat over `T` there. -/
 @[stacks 05B9 "pointwise statement"]
-public theorem isFlatOverAt_comp_iff_of_etale [Etale g] (x : X) :
+theorem isFlatOverAt_comp_iff_of_etale [Etale g] (x : X) :
     AlgebraicGeometry.IsFlatOverAt (f ≫ g).toLRSHom.toShHom F x ↔
-      AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x := by
-  constructor
-  · intro hF
-    have : AlgebraicGeometry.Unramified g := ⟨fun y =>
-      ((etaleAt_iff_smoothAt_and_unramifiedAt g y).mp ((etale_iff_forall_etaleAt g).mp ‹_› y)).2⟩
-    let P := pullback (f ≫ g) g
-    let p₁ : P ⟶ X := pullback.fst (f ≫ g) g
-    let p₂ : P ⟶ T := pullback.snd (f ≫ g) g
-    let i : X ⟶ P := pullback.lift (𝟙 X) f (by simp : 𝟙 X ≫ (f ≫ g) = f ≫ g)
-    let Fm : SheafOfModules.{u}
-        (structureSheafRing X.toRingedSpace) := F
-    have : Fm.IsQuasicoherent := ‹F.IsQuasicoherent›
-    have hi₁ : i ≫ p₁ = 𝟙 X := pullback.lift_fst _ _ _
-    have hi₂ : i ≫ p₂ = f := pullback.lift_snd _ _ _
-    have : IsOpenImmersion i := isOpenImmersion_graph f g
-    let F' := (modulePullback p₁.toLRSHom.toShHom).obj Fm
-    have hpoint : p₁ (i x) = x := congrArg (fun k : X ⟶ X => k x) hi₁
-    have hF' : IsFlatOverAt (f ≫ g).toLRSHom.toShHom Fm (p₁ (i x)) := by rw [hpoint]; exact hF
-    have hback := modulePullback_isFlatOverAt
-      (IsPullback.of_hasPullback (f ≫ g) g) Fm (i x) hF'
-    have hiFlat : AlgebraicGeometry.IsFlatAt i.toLRSHom.toShHom x := by
-      change (i.stalkMap x).hom.Flat
-      exact Flat.stalkMap i x
-    have hres := (AlgebraicGeometry.isFlatOverAt_iff_modulePullback_isFlatOverAt
-      i p₂ F' x hiFlat).mp hback
-    have hid : i.toLRSHom.toShHom ≫ p₁.toLRSHom.toShHom = 𝟙 _ := by
-      rw [← LocallyRingedSpace.comp_toShHom, ← Scheme.Hom.comp_toLRSHom, hi₁]
-      change LocallyRingedSpace.Hom.toShHom
-        (𝟙 X.toLocallyRingedSpace) = 𝟙 (X.toSheafedSpace)
-      exact LocallyRingedSpace.id_toShHom' X.toLocallyRingedSpace
-    let epull : (modulePullback i.toLRSHom.toShHom).obj F' ≅ Fm :=
-      ((DCAG.PullbackPseudofunctor.modulePullbackCompIso
-          p₁.toLRSHom.toShHom i.toLRSHom.toShHom).app Fm).symm ≪≫
-        (eqToIso (congrArg modulePullback hid)).app Fm ≪≫
-        (DCAG.PullbackPseudofunctor.modulePullbackIdIso _).app Fm
-    have hsame :=
-      (isFlatOverAt_iff_of_moduleIso (i ≫ p₂).toLRSHom.toShHom epull x).mp hres
-    rwa [hi₂] at hsame
-  · intro hF
-    apply IsFlatOverAt.comp f.toLRSHom.toShHom g.toLRSHom.toShHom F x hF
-    change (g.stalkMap (f x)).hom.Flat
-    exact Flat.stalkMap g (f x)
+      AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x :=
+  ⟨isFlatOverAt_of_comp_of_etale f g F x, fun hF ↦
+    IsFlatOverAt.comp f.toLRSHom.toShHom g.toLRSHom.toShHom F x hF (Flat.stalkMap g (f x))⟩
 
-/-- A quasi-coherent module is flat over the base if and only if it is flat
-over an étale intermediate scheme. -/
+/-- Let `T ⟶ S` be étale. A quasi-coherent module on a scheme over `T` is flat over `S` if and only
+if it is flat over `T`. -/
 @[stacks 05B9 "global statement"]
-public theorem isFlatOver_comp_iff_of_etale [Etale g] :
+theorem isFlatOver_comp_iff_of_etale [Etale g] :
     AlgebraicGeometry.IsFlatOver (f ≫ g).toLRSHom.toShHom F ↔
-      AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom F := by
-  change (∀ x : X, AlgebraicGeometry.IsFlatOverAt (f ≫ g).toLRSHom.toShHom F x) ↔
-    ∀ x : X, AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x
-  exact forall_congr' fun x => isFlatOverAt_comp_iff_of_etale f g F x
-
-end Pointwise
+      AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom F :=
+  forall_congr' fun x ↦ isFlatOverAt_comp_iff_of_etale f g F x
 
 end AlgebraicGeometry

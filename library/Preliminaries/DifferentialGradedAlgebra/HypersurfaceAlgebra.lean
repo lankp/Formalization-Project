@@ -5,31 +5,39 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.KFlat.LargeUniverse
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedTensorLeftPropertyP
+public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategoryProducts
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleComposition
+public import Preliminaries.Categories.EqToHomAbsorption
+public import Mathlib.LinearAlgebra.FreeProduct.Basic
 public import Mathlib.Algebra.DualNumber
 public import Preliminaries.DifferentialGradedAlgebra.BarResolution
 public import Preliminaries.DifferentialGradedAlgebra.LeftModule
 public import Preliminaries.DifferentialGradedAlgebra.Module.DegreeZeroAlgebra
 public import Preliminaries.DifferentialGradedAlgebra.Module.Restriction
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # The differential graded algebra $Q[y\mid\partial(y)=f]$ and its modules
 
-Let `f` be an element of a commutative ring `Q`.  The algebra $A=Q[y\mid\partial(y)=f]$, with `y`
-of homological degree one and $y^2=0$, is a differential graded `Q`-algebra with an augmentation
-$A\to Q/(f)$.  A complex `U` of `Q`-modules in degrees $j\ge0$ with maps
-$\sigma\colon U_j\to U_{j+1}$ such that $\partial\sigma+\sigma\partial=f$ and $\sigma^2=0$ is a
-differential graded `A`-module, with `y` acting as `σ`.
+Let `f` be an element of a commutative ring `Q`. The algebra $A=Q[y\mid\partial(y)=f]$, with `y` of
+homological degree one and $y^2=0$, is a differential graded `Q`-algebra with an augmentation $A\to
+Q/(f)$. A complex `U` of `Q`-modules in degrees $j\ge0$ with maps $\sigma\colon U_j\to U_{j+1}$ such
+that $\partial\sigma+\sigma\partial=f$ and $\sigma^2=0$ is a differential graded `A`-module, on
+which `y` acts as `σ`.
 
 ## Main definitions
 
-* `DifferentialGradedAlgebra.hypersurfaceAlgebra`: the algebra $Q[y\mid\partial(y)=f]$.
-* `DifferentialGradedAlgebra.hypersurfaceAugmentation`: the augmentation to $Q/(f)$.
-* `DifferentialGraded.LeftModule.hypersurfaceModule`: the module of a square-zero homotopy.
+* `DifferentialGradedAlgebra.hypersurfaceAlgebra`: the algebra $Q[y\mid\partial(y)=f]$
+* `DifferentialGradedAlgebra.hypersurfaceAugmentation`: the augmentation to $Q/(f)$
+* `DifferentialGraded.LeftModule.hypersurfaceModule`: the module given by `U` and `σ`
 
 ## Implementation notes
 
-The underlying algebra is Mathlib's `DualNumber Q`, and the underlying module is
-$\bigoplus_jU_j$ with $U_j$ in the degree $-j$ of AxiomMath's differential graded modules.
+The underlying algebra is `DualNumber Q`. The underlying module is $\bigoplus_jU_j$ with $U_j$ in
+degree $-j$.
 
 ## References
 
@@ -147,8 +155,8 @@ theorem hypersurfaceD_apply (x : DualNumber Q) :
     hypersurfaceD f x = TrivSqZeroExt.inl (f * x.snd) :=
   rfl
 
-/-- The Leibniz rule for $x\mapsto f\,x_1$ on the dual numbers $x=x_0+x_1y$, for a sign `s` which is
-that of the degree of `x`. -/
+/-- The Leibniz rule for $x\mapsto f\,x_1$ on the dual numbers $x=x_0+x_1y$, where `s` is the sign
+of the degree of `x`. -/
 private theorem inl_mul_snd_mul_eq (x y : DualNumber Q) {s : ℤ} (h1 : s * x.fst = x.fst)
     (h2 : s * x.snd = -x.snd) :
     (TrivSqZeroExt.inl (f * (x * y).snd) : DualNumber Q) =
@@ -165,8 +173,8 @@ private theorem inl_mul_snd_mul_eq (x y : DualNumber Q) {s : ℤ} (h1 : s * x.fs
     rw [zsmul_eq_mul]
     linear_combination -(f * y.snd) * h2
 
-/-- **The differential graded algebra** $Q[y\mid\partial(y)=f]$ of an element `f` of `Q`, with `y`
-of homological degree one ([Avr98, Remark 2.2.1]). -/
+/-- The differential graded algebra $Q[y\mid\partial(y)=f]$ with `y` of homological degree one
+[Avr98, Remark 2.2.1]. -/
 noncomputable def hypersurfaceAlgebra : DifferentialGradedAlgebra.{u, u} Q where
   A := DualNumber Q
   grading := exteriorGrading Q
@@ -439,9 +447,9 @@ private theorem totalDel_hypersurfaceAction {m : ℤ} {a : (hypersurfaceAlgebra 
     change totalDel del (a • totalSig sig x) = a • f • x + -(a • totalSig sig (totalDel del x))
     rw [map_smul, ← h, smul_add, add_neg_cancel_right]
 
-/-- **The differential graded module of a square-zero homotopy** ([Avr98, Remark 2.2.1]): a complex
-`U` of `Q`-modules with maps `σ` such that $\partial\sigma+\sigma\partial=f$ and $\sigma^2=0$ is a
-differential graded module over $Q[y\mid\partial(y)=f]$ with $yu=\sigma(u)$. -/
+/-- A complex `U` of `Q`-modules with maps `σ` such that $\partial\sigma+\sigma\partial=f$ and
+$\sigma^2=0$, as a differential graded module over $Q[y\mid\partial(y)=f]$ with $yu=\sigma(u)$
+[Avr98, Remark 2.2.1]. -/
 noncomputable def hypersurfaceModule : LeftModule (hypersurfaceAlgebra f) :=
   letI : Module (hypersurfaceAlgebra f).A (⨁ j, U j) :=
     Module.compHom _ (hypersurfaceAction (f := f) sig hss).toRingHom

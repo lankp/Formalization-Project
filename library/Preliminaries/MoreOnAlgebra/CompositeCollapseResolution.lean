@@ -2,30 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/CompositeCollapseResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.CompositeCollapse
 public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedPostcomposeIndexing
-public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Composite
+public import Preliminaries.MoreOnAlgebra.CompositeCollapse
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
 
 /-!
-# The collapse isomorphism on a resolution
+# The derived functors of a composite, on injective resolutions
 
-`DCAG.RightDerivedComp.objIsoOfAcyclicImage` identifies `Rⁿ(G ⋙ T)(A)` with `Rⁿ T(G A)` for a
-`G`-acyclic object `A`, when `G` carries injective objects to `T`-acyclic ones.  This file
-computes the composite of a map `Rⁿ T(η) : Rⁿ T(Z) ⟶ Rⁿ T(G A)` with the inverse of that collapse
-on injective resolutions: if `γ : I ⟶ G(J)` is a map of complexes from an injective resolution of
-`Z` to `G` applied to the chosen injective resolution `J` of `A`, lifting `η` in degree zero, then
-the composite is the degree-`n` cohomology of `T(γ)`, read through the identifications of the two
-derived functors with cohomology on `I` and on `J`.
+Let `A` be acyclic for a left exact functor `G` that takes injective objects to `T`-acyclic ones.
+Then `Rⁿ(G ⋙ T)(A)` is isomorphic to `Rⁿ T(G A)`. This file computes the composite of `Rⁿ T(η)`, for
+a morphism `η : Z ⟶ G A`, with the inverse of this isomorphism on injective resolutions.
 
 ## Main results
 
 * `DCAG.RightDerivedComp.isoRightDerivedObj_inv_comp_map_comp_objIsoOfAcyclicImage_inv`: the
-  computation.
+  composite is the cohomology of `T(γ)`, for a map `γ` of the resolutions that lifts `η`.
+* `DCAG.RightDerivedComp.isoRightDerivedObj_inv_comp_rightDerivedCompIso_hom_app`: the isomorphism
+  `Rⁿ(F ⋙ G) ≅ Rⁿ F ⋙ G` for an exact functor `G`, on an injective resolution.
 -/
 
 @[expose] public noncomputable section
@@ -40,8 +37,8 @@ variable {C D E : Type*} [Category* C] [Category* D] [Category* E]
   [PreservesFiniteLimits T]
 
 omit [HasInjectiveResolutions C] [G.Additive] [PreservesFiniteLimits G] in
-/-- `CategoryTheory.InjectiveResolution.isoRightDerivedObjOfQuasiIso` followed by the cohomology
-of `F(β)` is the identification on the injective resolution. -/
+/-- The isomorphism `CategoryTheory.InjectiveResolution.isoRightDerivedObjOfQuasiIso`, followed by
+the cohomology of `F(β)`, is the isomorphism on the injective resolution. -/
 theorem isoRightDerivedObjOfQuasiIso_hom_comp {F : D ⥤ E} [F.Additive] (P : ObjectProperty D)
     (hI₁ : ∀ Y : D, ∃ (Z : D) (_ : P Z) (i : Y ⟶ Z), Mono i)
     (hI₂ : ∀ S : ShortComplex D, S.ShortExact → P S.X₁ → P S.X₂ →
@@ -57,16 +54,28 @@ theorem isoRightDerivedObjOfQuasiIso_hom_comp {F : D ⥤ E} [F.Additive] (P : Ob
   exact (Category.assoc _ _ _).trans <|
     (congrArg _ (@IsIso.inv_hom_id _ _ _ _ _ hi)).trans (Category.comp_id _)
 
-/-- **The inverse of the collapse isomorphism after `Rⁿ T(η)`, on resolutions.**  Let `A` be
-`G`-acyclic, let `G` carry injective objects to `T`-acyclic ones, let `η : Z ⟶ G A`, let `I` be
-an injective resolution of `Z` and let `γ : I ⟶ G(J)` be a map of complexes into `G` applied to
-the chosen injective resolution `J` of `A` which lifts `η` in degree zero.  Then `Rⁿ T(η)`
-followed by the inverse of `DCAG.RightDerivedComp.objIsoOfAcyclicImage` is, on `I` and on `J`,
-the degree-`n` cohomology of `T(γ)`.
+omit [PreservesFiniteLimits G] in
+/-- For a `G`-acyclic object `A` with injective resolution `J`, the isomorphism of `Hⁿ(T(G(J)))`
+with `Rⁿ T(G A)` is the cohomology of `T(δ)`, for the lift `δ` of the identity to a resolution of
+`G A`. -/
+private lemma isoRightDerivedObjOfAcyclic_hom_comp {A : C}
+    (hGT : ∀ Z : C, Injective Z → acyclic T (G.obj Z)) [QuasiIso (mapι G (injectiveResolution A))]
+    (n : ℕ) :
+    (isoRightDerivedObjOfAcyclic T (mapι G (injectiveResolution A))
+        (fun q ↦ hGT _ ((injectiveResolution A).injective q)) n).hom ≫
+        (HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
+          ((T.mapHomologicalComplex _).map (descOfResolution (mapι G (injectiveResolution A))
+            (injectiveResolution (G.obj A)))) =
+      ((injectiveResolution (G.obj A)).isoRightDerivedObj T n).hom :=
+  isoRightDerivedObjOfQuasiIso_hom_comp (acyclic T) (exists_mono_acyclic T)
+    (fun S hS h₁ h₂ ↦ acyclic_shortExact T S hS h₁ h₂) _ (mapι G (injectiveResolution A)) _
+    (comp_descOfResolution _ _) (fun q ↦ hGT _ ((injectiveResolution A).injective q))
+    (fun q ↦ have := (injectiveResolution (G.obj A)).injective q; acyclic_of_injective T _) n
 
-The collapse is computed on the chosen resolution of `G A`, through a comparison `δ` of `G(J)`
-with it; `γ ≫ δ` lifts `η` to that resolution, so `Rⁿ T(η)` is the cohomology of `T(γ ≫ δ)`, and
-the factor `T(δ)` cancels against the inverse of its cohomology in the collapse. -/
+/-- Let `A` be `G`-acyclic, let `G` take injective objects to `T`-acyclic ones, and let
+`η : Z ⟶ G A`. Let `I` be an injective resolution of `Z` and `J` the chosen one of `A`, and let
+`γ : I ⟶ G(J)` lift `η`. Then `Rⁿ T(η)`, followed by the inverse of
+`DCAG.RightDerivedComp.objIsoOfAcyclicImage`, is the cohomology of `T(γ)`. -/
 theorem isoRightDerivedObj_inv_comp_map_comp_objIsoOfAcyclicImage_inv {A : C}
     (hA : ∀ n, 0 < n → IsZero ((G.rightDerived n).obj A))
     (hGT : ∀ Z : C, Injective Z → acyclic T (G.obj Z))
@@ -90,23 +99,17 @@ theorem isoRightDerivedObj_inv_comp_map_comp_objIsoOfAcyclicImage_inv {A : C}
     exact (Category.assoc _ _ _).trans (congrArg (η ≫ ·) hδ₀)
   have hnat := InjectiveResolution.isoRightDerivedObj_hom_naturality η I K (γ ≫ δ) hφ T n
   let X := isoRightDerivedObjOfAcyclic T (mapι G (injectiveResolution A))
-    (fun q => hGT _ ((injectiveResolution A).injective q)) n
+    (fun q ↦ hGT _ ((injectiveResolution A).injective q)) n
   have hX : X.hom ≫ (HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
       ((T.mapHomologicalComplex _).map δ) = (K.isoRightDerivedObj T n).hom :=
-    isoRightDerivedObjOfQuasiIso_hom_comp (acyclic T) (exists_mono_acyclic T)
-      (fun S hS h₁ h₂ => acyclic_shortExact T S hS h₁ h₂) K (mapι G (injectiveResolution A)) δ hδ
-      (fun q => hGT _ ((injectiveResolution A).injective q))
-      (fun q => have := K.injective q; acyclic_of_injective T _) n
-  have hinv : (objIsoOfAcyclicImage G T hA hGT n).inv =
-      X.hom ≫ ((injectiveResolution A).isoRightDerivedObj (G ⋙ T) n).inv := rfl
-  have hiso : IsIso ((HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
-      ((T.mapHomologicalComplex _).map δ)) :=
-    have : IsIso (X.hom ≫ (HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
-        ((T.mapHomologicalComplex _).map δ)) := by
-      rw [hX]
-      infer_instance
-    IsIso.of_isIso_comp_left X.hom _
-  rw [hinv, ← Category.assoc, ← Category.assoc]
+    isoRightDerivedObjOfAcyclic_hom_comp G T hGT n
+  have : IsIso (X.hom ≫ (HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
+      ((T.mapHomologicalComplex _).map δ)) := hX ▸ inferInstance
+  have := IsIso.of_isIso_comp_left X.hom ((HomologicalComplex.homologyFunctor E
+    (ComplexShape.up ℕ) n).map ((T.mapHomologicalComplex _).map δ))
+  rw [show (objIsoOfAcyclicImage G T hA hGT n).inv =
+      X.hom ≫ ((injectiveResolution A).isoRightDerivedObj (G ⋙ T) n).inv from rfl,
+    ← Category.assoc, ← Category.assoc]
   congr 1
   rw [← cancel_mono ((HomologicalComplex.homologyFunctor E (ComplexShape.up ℕ) n).map
       ((T.mapHomologicalComplex _).map δ)), Category.assoc, Category.assoc, hX, hnat,
@@ -118,10 +121,8 @@ variable {C D D' : Type*} [Category* C] [Category* D] [Category* D'] [Abelian C]
   [Abelian D'] [EnoughInjectives C] (F : C ⥤ D) [F.Additive] (G : D ⥤ D') [G.Additive]
   [G.PreservesHomology]
 
-/-- **`CategoryTheory.Functor.rightDerivedCompIso` on the chosen injective resolution.**  Read
-through the identifications of `Rⁿ(F ⋙ G)(X)` and of `Rⁿ F(X)` with cohomology on the chosen
-injective resolution `J` of `X`, pulling the exact functor `G` out of the right derived functor is
-the comparison `Hⁿ(G(F(J))) ≅ G(Hⁿ(F(J)))` of the exact `G` with cohomology. -/
+/-- Let `G` be exact and let `J` be the chosen injective resolution of `X`. On `J`, the isomorphism
+of `Rⁿ(F ⋙ G)(X)` with `G(Rⁿ F(X))` is that of `Hⁿ(G(F(J)))` with `G(Hⁿ(F(J)))`. -/
 theorem isoRightDerivedObj_inv_comp_rightDerivedCompIso_hom_app (n : ℕ) (X : C) :
     ((injectiveResolution X).isoRightDerivedObj (F ⋙ G) n).inv ≫
         (F.rightDerivedCompIso G n).hom.app X =
@@ -138,5 +139,3 @@ theorem isoRightDerivedObj_inv_comp_rightDerivedCompIso_hom_app (n : ℕ) (X : C
 end PostCompose
 
 end DCAG.RightDerivedComp
-
-end

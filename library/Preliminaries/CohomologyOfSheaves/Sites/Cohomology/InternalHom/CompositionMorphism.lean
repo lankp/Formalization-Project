@@ -2,67 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/CompositionMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
 public import Preliminaries.CohomologyOnSites.InternalHom.EvaluatingSections
 public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplex
-import Preliminaries.Tags.StacksAttribute
 
-/-! # The composition morphism of internal Hom complexes on a ringed site
+/-!
+# The composition of internal Hom complexes on a ringed site
 
-Let `(C, O)` be a ringed site and let `K`, `L` and `M` be complexes of `O`-modules. Composing a
-homogeneous local section of `SheafHom(L, M)` with one of `SheafHom(K, L)` gives a homogeneous
-local section of `SheafHom(K, M)`, and that operation is `O`-bilinear and compatible with
-restriction along arrows of the site. This file assembles it into the canonical morphism of
-complexes of `O`-modules of Stacks 0A91,
+Let $K$, $L$ and $M$ be complexes of modules on a ringed site $(\mathcal C, \mathcal O)$.  The
+composition of homogeneous local sections defines a morphism of complexes of $\mathcal O$-modules
 
-`Tot(SheafHom(L, M) ⊗_O SheafHom(K, L)) ⟶ SheafHom(K, M)`,
+$$\mathrm{Tot}(\mathcal Hom^\bullet(L, M) \otimes \mathcal Hom^\bullet(K, L)) \to \mathcal
+Hom^\bullet(K, M),$$
 
-and characterises it by its values on homogeneous local pure tensors: the pure tensor of a
-degree-`p` section `β` of `SheafHom(L, M)` and a degree-`q` section `γ` of `SheafHom(K, L)` goes
-to their composite, with no extra sign.
+which sends $\beta \otimes \gamma$ to $\beta \circ \gamma$, without a sign.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.compositionCochain` and
-  `AlgebraicGeometry.RingedSite.compositionSection`: the composite of two homogeneous local
-  sections, as a cochain and as a section of `SheafHom(K, M)`.
-* `AlgebraicGeometry.RingedSite.compositionMap`: the composition morphism of Stacks 0A91.
+* `AlgebraicGeometry.RingedSite.compositionSection`: the composite of two homogeneous local
+  sections.
+* `AlgebraicGeometry.RingedSite.compositionMap`: the morphism of complexes.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.compositionSection_d`: the Leibniz rule for composition.
-* `AlgebraicGeometry.RingedSite.compositionMap_tensorTotalSection`: the characterisation of
-  `compositionMap` on homogeneous local pure tensors.
-
-## Implementation notes
-
-The construction has three stages. Composition of homogeneous local sections is defined through
-the characterising identification `SheafHomComplex.sectionsEquiv` of the sections of an internal
-Hom complex with ordinary cochains, so that `Cochain.comp` and its Leibniz rule `δ_comp` supply
-the algebra; everything about it is then proved in the evaluation vocabulary of
-`DCAG.Ch21.Sec34.HomSectionEvaluation`, through
-`AlgebraicGeometry.RingedSite.homSection_ext`. Its `O`-bilinearity makes it a morphism out of
-the degreewise tensor product of presheaves, and the Leibniz rule makes the resulting family a
-morphism out of the total complex of the double complex of those tensor products. Finally
-`AlgebraicGeometry.RingedSite.sheafifyLift` passes from that presheaf-level morphism to one out
-of the degreewise sheafification, which is `AlgebraicGeometry.RingedSite.tensorTotal`.
-
-The monoidal structure on presheaves of modules is over the presheaf of *commutative* rings
-`O`; it is switched on file-locally from
-`DCAG.Ch21.Sec34.RingedSiteMonoidalInstances`, at the spelling `X.ringSheaf.obj` at
-which sheaves of modules are indexed, exactly as in
-`DCAG.Ch21.Sec34.TensorTotalComplex`; the two spellings of the ring are definitionally
-equal.
+* `AlgebraicGeometry.RingedSite.compositionSection_d`: the Leibniz rule.
+* `AlgebraicGeometry.RingedSite.compositionMap_tensorTotalSection`: the values of `compositionMap`.
 
 ## References
 
 * [Stacks Project, Tag 0A91](https://stacks.math.columbia.edu/tag/0A91)
-* [Stacks Project, Tag 0A8N](https://stacks.math.columbia.edu/tag/0A8N)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A8I](https://stacks.math.columbia.edu/tag/0A8I)
 -/
 
 @[expose] public section
@@ -83,18 +55,17 @@ section Sections
 variable
   {K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
 
-/-- The cochain from `K|_U` to `M|_U` obtained by composing a degree-`q` section `γ` of
-`SheafHom(K, L)` over `U` with a degree-`p` section `β` of `SheafHom(L, M)` over `U`. -/
+/-- The cochain $\beta \circ \gamma$ from $K|_U$ to $M|_U$, for $\beta \in \mathcal Hom^p(L, M)(U)$
+and $\gamma \in \mathcal Hom^q(K, L)(U)$. -/
 noncomputable def compositionCochain (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
     Cochain (restrictComplex X K U) (restrictComplex X M U) n :=
   Cochain.comp ((sheafHomComplex X K L).sectionsEquiv U q γ)
-    ((sheafHomComplex X L M).sectionsEquiv U p β) (by omega)
+    ((sheafHomComplex X L M).sectionsEquiv U p β) (by lia)
 
-/-- The degree-`n` section of `SheafHom(K, M)` over `U` obtained by composing a degree-`q`
-section `γ` of `SheafHom(K, L)` with a degree-`p` section `β` of `SheafHom(L, M)`, where
-`p + q = n`. -/
+/-- The section $\beta \circ \gamma$ of $\mathcal Hom^n(K, M)$ over $U$, for
+$\beta \in \mathcal Hom^p(L, M)(U)$ and $\gamma \in \mathcal Hom^q(K, L)(U)$ with $p + q = n$. -/
 noncomputable def compositionSection (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
@@ -109,34 +80,33 @@ lemma compositionSection_cochain (U : X.C) (p q n : ℤ) (hn : p + q = n)
       compositionCochain X U p q n hn β γ :=
   ((sheafHomComplex X K M).sectionsEquiv U n).apply_symm_apply _
 
-/-- Evaluating a composite section over an object of the slice site over `U` is evaluating the
-two factors in turn, with no extra sign. -/
+/-- The value of $\beta \circ \gamma$ at a section $x$ over $V \to U$ is $\beta(\gamma(x))$. -/
 lemma compositionSection_applyOver (U V : X.C) (i : V ⟶ U) (p q n r s t : ℤ) (hn : p + q = n)
     (hrs : r + q = s) (hst : s + p = t)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) (x : (K.X r).val.obj (op V)) :
-    applyHomSectionOver X (sheafHomComplex X K M) U V i n r t (by omega)
+    applyHomSectionOver X (sheafHomComplex X K M) U V i n r t (by lia)
         (compositionSection X U p q n hn β γ) x =
       applyHomSectionOver X (sheafHomComplex X L M) U V i p s t hst β
         (applyHomSectionOver X (sheafHomComplex X K L) U V i q r s hrs γ x) := by
-  change (((sheafHomComplex X K M).sectionsEquiv U n
-      (compositionSection X U p q n hn β γ)).v r t (by omega)).val.app (op (Over.mk i)) x = _
-  rw [compositionSection_cochain, compositionCochain,
-    Cochain.comp_v _ _ (show q + p = n by omega) r s t hrs hst]
-  rfl
+  have h := congrArg (fun c : Cochain (restrictComplex X K U) (restrictComplex X M U) n ↦
+    (c.v r t (by lia)).val.app (op (Over.mk i)) x)
+    (compositionSection_cochain X U p q n hn β γ)
+  exact h.trans (congrArg (fun f : (restrictComplex X K U).X r ⟶ (restrictComplex X M U).X t ↦
+    f.val.app (op (Over.mk i)) x) (Cochain.comp_v _ _ (show q + p = n by lia) r s t hrs hst))
 
-/-- `compositionSection_applyOver` with the intermediate degree `r + q`. -/
+/-- The value of $\beta \circ \gamma$ at $x$, with the intermediate degree written $r + q$. -/
 private lemma compositionSection_applyOver_add (U V : X.C) (i : V ⟶ U) (p q n r t : ℤ)
     (hn : p + q = n) (hrt : r + n = t)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) (x : (K.X r).val.obj (op V)) :
     applyHomSectionOver X (sheafHomComplex X K M) U V i n r t hrt
         (compositionSection X U p q n hn β γ) x =
-      applyHomSectionOver X (sheafHomComplex X L M) U V i p (r + q) t (by omega) β
+      applyHomSectionOver X (sheafHomComplex X L M) U V i p (r + q) t (by lia) β
         (applyHomSectionOver X (sheafHomComplex X K L) U V i q r (r + q) rfl γ x) :=
-  compositionSection_applyOver X U V i p q n r (r + q) t hn rfl (by omega) β γ x
+  compositionSection_applyOver X U V i p q n r (r + q) t hn rfl (by lia) β γ x
 
-/-- Composition is additive in the section of `SheafHom(L, M)`. -/
+/-- $(\beta + \beta') \circ \gamma = \beta \circ \gamma + \beta' \circ \gamma$. -/
 lemma compositionSection_add_left (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (β β' : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
@@ -147,7 +117,7 @@ lemma compositionSection_add_left (U : X.C) (p q n : ℤ) (hn : p + q = n)
     compositionSection_applyOver_add, compositionSection_applyOver_add,
     applyHomSectionOver_add_left]
 
-/-- Composition is additive in the section of `SheafHom(K, L)`. -/
+/-- $\beta \circ (\gamma + \gamma') = \beta \circ \gamma + \beta \circ \gamma'$. -/
 lemma compositionSection_add_right (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ γ' : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
@@ -158,7 +128,7 @@ lemma compositionSection_add_right (U : X.C) (p q n : ℤ) (hn : p + q = n)
     compositionSection_applyOver_add, compositionSection_applyOver_add,
     applyHomSectionOver_add_left, applyHomSectionOver_add_right]
 
-/-- Composition is `O(U)`-linear in the section of `SheafHom(L, M)`. -/
+/-- $(c \beta) \circ \gamma = c (\beta \circ \gamma)$ for $c \in \mathcal O(U)$. -/
 lemma compositionSection_smul_left (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (c : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
@@ -168,7 +138,7 @@ lemma compositionSection_smul_left (U : X.C) (p q n : ℤ) (hn : p + q = n)
   rw [applyHomSectionOver_smul_left, compositionSection_applyOver_add,
     compositionSection_applyOver_add, applyHomSectionOver_smul_left]
 
-/-- Composition is `O(U)`-linear in the section of `SheafHom(K, L)`. -/
+/-- $\beta \circ (c \gamma) = c (\beta \circ \gamma)$ for $c \in \mathcal O(U)$. -/
 lemma compositionSection_smul_right (U : X.C) (p q n : ℤ) (hn : p + q = n)
     (c : (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op U))
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
@@ -178,7 +148,7 @@ lemma compositionSection_smul_right (U : X.C) (p q n : ℤ) (hn : p + q = n)
   rw [applyHomSectionOver_smul_left, compositionSection_applyOver_add,
     compositionSection_applyOver_add, applyHomSectionOver_smul_left, applyHomSectionOver_smul_right]
 
-/-- Composition is compatible with restriction along an arrow of the site. -/
+/-- Composition commutes with restriction along $V \to U$. -/
 lemma compositionSection_restrict (U V : X.C) (i : V ⟶ U) (p q n : ℤ) (hn : p + q = n)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
@@ -193,32 +163,29 @@ lemma compositionSection_restrict (U V : X.C) (i : V ⟶ U) (p q n : ℤ) (hn : 
     compositionSection_applyOver_add, applyHomSectionOver_restrict_comp,
     applyHomSectionOver_restrict_comp]
 
-/-- **The Leibniz rule for composition**, at the level of cochains: the differential of a
-composite is the composite with the differential of the outer factor, plus the composite with
-the differential of the inner factor up to the sign `(-1)^p`. -/
+/-- The Leibniz rule for cochains: $d(\beta \circ \gamma) = d\beta \circ \gamma + (-1)^p \beta \circ
+d\gamma$. -/
 lemma compositionCochain_δ (U : X.C) (p q n n' : ℤ) (hn : p + q = n) (hn' : n + 1 = n')
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
     δ n n' (compositionCochain X U p q n hn β γ) =
-      compositionCochain X U (p + 1) q n' (by omega)
+      compositionCochain X U (p + 1) q n' (by lia)
           (((sheafHomComplex X L M).obj.d p (p + 1)).val.app (op U) β) γ +
-        p.negOnePow • compositionCochain X U p (q + 1) n' (by omega) β
+        p.negOnePow • compositionCochain X U p (q + 1) n' (by lia) β
           (((sheafHomComplex X K L).obj.d q (q + 1)).val.app (op U) γ) := by
   rw [compositionCochain, compositionCochain, compositionCochain,
     (sheafHomComplex X L M).sectionsEquiv_d, (sheafHomComplex X K L).sectionsEquiv_d]
   exact δ_comp _ _ _ (q + 1) (p + 1) n' hn' rfl rfl
 
-/-- **The Leibniz rule for composition.** The differential of a composite section is the
-composite with the differential of the outer factor, plus the composite with the differential of
-the inner factor up to the sign `(-1)^p`. -/
+/-- The Leibniz rule: $d(\beta \circ \gamma) = d\beta \circ \gamma + (-1)^p \beta \circ d\gamma$. -/
 lemma compositionSection_d (U : X.C) (p q n n' : ℤ) (hn : p + q = n) (hn' : n + 1 = n')
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
     ((sheafHomComplex X K M).obj.d n n').val.app (op U)
         (compositionSection X U p q n hn β γ) =
-      compositionSection X U (p + 1) q n' (by omega)
+      compositionSection X U (p + 1) q n' (by lia)
           (((sheafHomComplex X L M).obj.d p (p + 1)).val.app (op U) β) γ +
-        p.negOnePow • compositionSection X U p (q + 1) n' (by omega) β
+        p.negOnePow • compositionSection X U p (q + 1) n' (by lia) β
           (((sheafHomComplex X K L).obj.d q (q + 1)).val.app (op U) γ) := by
   refine ((sheafHomComplex X K M).sectionsEquiv U n').injective ?_
   rw [(sheafHomComplex X K M).sectionsEquiv_d, compositionSection_cochain,
@@ -226,8 +193,8 @@ lemma compositionSection_d (U : X.C) (p q n n' : ℤ) (hn : p + q = n) (hn' : n 
   simp only [Units.smul_def]
   rw [map_zsmul, compositionSection_cochain]
 
-/-- Composition of homogeneous local sections, as a morphism out of the degreewise tensor
-product of the underlying presheaves of modules of the two internal Hom complexes. -/
+/-- The composition $\mathcal Hom^p(L, M) \otimes \mathcal Hom^q(K, L) \to \mathcal Hom^n(K, M)$, on
+the tensor product of presheaves. -/
 noncomputable def compositionTensorMap (p q n : ℤ) (hn : p + q = n) :
     (underlyingPresheafComplex X (sheafHomComplex X L M).obj).X p ⊗
         (underlyingPresheafComplex X (sheafHomComplex X K L).obj).X q ⟶
@@ -241,8 +208,7 @@ noncomputable def compositionTensorMap (p q n : ℤ) (hn : p + q = n) :
   naturality {U V} f := ModuleCat.MonoidalCategory.tensor_ext fun β γ ↦
     (compositionSection_restrict X U.unop V.unop f.unop p q n hn β γ).symm
 
-/-- `compositionTensorMap` sends a local pure tensor of homogeneous sections to their
-composite. -/
+/-- The map `compositionTensorMap` sends $\beta \otimes \gamma$ to $\beta \circ \gamma$. -/
 lemma compositionTensorMap_tmul (p q n : ℤ) (hn : p + q = n) (U : X.Cᵒᵖ)
     (β : ((underlyingPresheafComplex X (sheafHomComplex X L M).obj).X p).obj U)
     (γ : ((underlyingPresheafComplex X (sheafHomComplex X K L).obj).X q).obj U) :
@@ -257,21 +223,19 @@ section Morphism
 variable
   (K L M : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
 
-/-- The presheaf-level source of the composition morphism: the total complex of the double
-complex of pointwise tensor products of the underlying presheaves of the two internal Hom
-complexes. -/
+/-- The total complex of the tensor product of presheaves of $\mathcal Hom^\bullet(L, M)$ and
+$\mathcal Hom^\bullet(K, L)$. It is an abbreviation, so that the lemmas on total complexes apply. -/
 noncomputable abbrev compositionPresheafSource :
     CochainComplex (PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj) ℤ :=
   tensorTotalPresheaf X (sheafHomComplex X L M).obj (sheafHomComplex X K L).obj
 
-/-- The degree-`n` component of the presheaf-level composition morphism, assembled from the
-degreewise composition maps on the summands of the total complex. -/
+/-- The composition in degree $n$, on the total complex of presheaves. -/
 noncomputable def compositionPresheafDegree (n : ℤ) :
     (compositionPresheafSource X K L M).X n ⟶
       (underlyingPresheafComplex X (sheafHomComplex X K M).obj).X n :=
   HomologicalComplex.mapBifunctorDesc fun p q h ↦ compositionTensorMap X p q n (by simpa using h)
 
-/-- `compositionPresheafDegree` restricts to `compositionTensorMap` on each summand. -/
+/-- On the summand of degree $(p, q)$, `compositionPresheafDegree` is `compositionTensorMap`. -/
 lemma ι_compositionPresheafDegree (p q n : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) :
     HomologicalComplex.ιMapBifunctor
@@ -283,7 +247,7 @@ lemma ι_compositionPresheafDegree (p q n : ℤ)
       compositionTensorMap X p q n (by simpa using h) :=
   HomologicalComplex.ι_mapBifunctorDesc _ p q h
 
-/-- The presheaf-level composition morphism. -/
+/-- The composition, as a morphism from the total complex of presheaves. -/
 noncomputable def compositionPresheafMap :
     compositionPresheafSource X K L M ⟶
       underlyingPresheafComplex X (sheafHomComplex X K M).obj where
@@ -296,9 +260,9 @@ noncomputable def compositionPresheafMap :
       HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
       HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
       HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _ (ComplexShape.up_mk p (p + 1) rfl) q (n + 1)
-        (show p + 1 + q = n + 1 by omega),
+        (show p + 1 + q = n + 1 by lia),
       HomologicalComplex.mapBifunctor.d₂_eq _ _ _ _ p (ComplexShape.up_mk q (q + 1) rfl) (n + 1)
-        (show p + (q + 1) = n + 1 by omega),
+        (show p + (q + 1) = n + 1 by lia),
       Preadditive.add_comp, Linear.units_smul_comp, Linear.units_smul_comp, Category.assoc,
       Category.assoc, ι_compositionPresheafDegree, ι_compositionPresheafDegree]
     have hε₁ : ComplexShape.ε₁ (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
@@ -312,8 +276,7 @@ noncomputable def compositionPresheafMap :
       PresheafOfModules.zsmul_app]
     exact compositionSection_d X U.unop p q n (n + 1) hpq' rfl β γ
 
-/-- `compositionPresheafMap` sends a local pure tensor of homogeneous sections, included into
-the total complex, to their composite. -/
+/-- The morphism `compositionPresheafMap` sends $\beta \otimes \gamma$ to $\beta \circ \gamma$. -/
 lemma compositionPresheafMap_tmul (p q n : ℤ) (hn : p + q = n) (U : X.C)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :
@@ -330,20 +293,14 @@ lemma compositionPresheafMap_tmul (p q n : ℤ) (hn : p + q = n) (U : X.C)
     (ι_compositionPresheafDegree X K L M p q n (by simpa using hn))).trans
       (compositionTensorMap_tmul X p q n hn (op U) β γ)
 
-/-- **The composition morphism of internal Hom complexes** of Stacks 0A91:
-
-`Tot(SheafHom(L, M) ⊗_O SheafHom(K, L)) ⟶ SheafHom(K, M)`.
-
-It is the morphism out of the degreewise sheafification determined by the presheaf-level
-composition morphism. -/
+/-- The composition $\mathrm{Tot}(\mathcal Hom^\bullet(L, M) \otimes \mathcal Hom^\bullet(K, L)) \to
+\mathcal Hom^\bullet(K, M)$ [Stacks, Tag 0A91]. -/
 noncomputable def compositionMap :
     tensorTotal X (sheafHomComplex X L M).obj (sheafHomComplex X K L).obj ⟶
       (sheafHomComplex X K M).obj :=
   sheafifyLift X (compositionPresheafMap X K L M)
 
-/-- The characterisation of `compositionMap`: it sends the homogeneous local pure tensor of a
-degree-`p` section `β` of `SheafHom(L, M)` and a degree-`q` section `γ` of `SheafHom(K, L)` to
-their composite, with no extra sign. -/
+/-- The morphism `compositionMap` sends $\beta \otimes \gamma$ to $\beta \circ \gamma$. -/
 lemma compositionMap_tensorTotalSection (U : X.C) (p q : ℤ)
     (β : ((sheafHomComplex X L M).obj.X p).val.obj (op U))
     (γ : ((sheafHomComplex X K L).obj.X q).val.obj (op U)) :

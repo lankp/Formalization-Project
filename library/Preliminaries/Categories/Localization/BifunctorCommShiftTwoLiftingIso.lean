@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Localization/BifunctorCommShiftTwoLiftingIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,59 +10,12 @@ public import Preliminaries.Categories.Localization.BifunctorCommShiftTwo
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The lifting isomorphism of a bifunctor descended through two localizations
+# The lifting isomorphism of a bifunctor on localizations
 
-Let `L₁ : C₁ ⥤ D₁` and `L₂ : C₂ ⥤ D₂` be localization functors compatible with the shifts, and
-let `G : C₁ ⥤ C₂ ⥤ E` be a bifunctor which commutes with the shifts in both variables and which
-`G' : D₁ ⥤ D₂ ⥤ E` lifts in the sense of `CategoryTheory.Localization.Lifting₂`.
-`CategoryTheory.Functor.CommShift₂.ofLocalization` equips `G'` with the descended two-variable
-commutation.  This file proves that **the lifting isomorphism is itself compatible with those
-shifts**, which is the two-variable analogue of Mathlib's
-`CategoryTheory.NatTrans.commShift_iso_hom_of_localization`.
-
-## Main results
-
-* `CategoryTheory.Localization.lifting₂_iso_hom_app_commShift`: the component of the lifting
-  isomorphism at an object of `C₁` commutes with the shift in the second variable.
-* `CategoryTheory.Localization.lifting₂_iso_hom_commShift₂`: **the lifting isomorphism commutes
-  with the shifts in both variables**, and `lifting₂_iso_hom_commShift₂Int` at the standard `ℤ`
-  setup.
-
-## Implementation notes
-
-**Why this is the piece that was missing.**  A bifunctor obtained by descent reaches its
-consumers only through its lifting isomorphism: every computation of it on the image of the two
-localization functors — the K-flat comparison of [Stacks, Tag 06YU] is the example this file was
-written for — is a composite in which that isomorphism is one factor.  A shift statement about
-the descended bifunctor is therefore unusable until the isomorphism is known to be
-shift-compatible, and that is *not* formally automatic: `CategoryTheory.Functor.CommShift₂` is
-data, and the descended data is built from `CategoryTheory.Localization.bifunctorCommShiftIso`
-rather than by transport along the lifting isomorphism.
-
-What makes it true is `CategoryTheory.Localization.objCommShift_commShiftIso_hom_app_app`, which
-computes the descended commutation isomorphism over the images of the two localization functors
-as a four-factor composite whose two outer factors are the lifting isomorphism and its inverse.
-The compatibility is then exactly the cancellation of those two factors against the ones the
-equation of `CategoryTheory.NatTrans.CommShift` supplies — the same cancellation as in Mathlib's
-one-variable `CategoryTheory.NatTrans.commShift_iso_hom_of_localization`, which is the proof
-below in the second variable and, after `CategoryTheory.Localization.Lifting₂.flip`, in the
-first.
-
-**The two seats in the type.**  The source bifunctor of the lifting isomorphism is written
-`(((whiskeringLeft₂ E).obj L₁).obj L₂).obj G'`, and `CategoryTheory.Functor.whiskeringLeft₂` is a
-plain `def`: the term is definitionally `L₁ ⋙ (G' ⋙ (whiskeringLeft C₂ D₂ E).obj L₂)`, which is
-the shape `CategoryTheory.Functor.CommShift₂.precomp₁` and `precomp₂` match, but instance search
-does not unfold it and reports no instance.  Both statements below therefore seat the instance
-with `inferInstanceAs` at the unfolded spelling, and the seat has to sit **in the type**: the
-source and target `CategoryTheory.Functor.CommShift` data are instance arguments of
-`CategoryTheory.NatTrans.CommShift`, so they are synthesized while the statement is elaborated
-and a `haveI` in the proof is too late.  A consumer has to repeat the seat for the same reason.
-
-## References
-
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
--/
+Let `G' : D₁ ⥤ D₂ ⥤ E` lift a bifunctor `G : C₁ ⥤ C₂ ⥤ E` through localizations `L₁` and `L₂`, and
+let `G` commute with the shifts. For the structure
+`CategoryTheory.Functor.CommShift₂.ofLocalization` on `G'`, the isomorphism of the lifting commutes
+with the shifts. -/
 
 @[expose] public noncomputable section
 
@@ -83,15 +36,8 @@ variable {C₁ C₂ D₁ D₂ E : Type*} [Category* C₁] [Category* C₂] [Cate
   [∀ X₁ : C₁, (G.obj X₁).CommShift M]
   [∀ (X₁ Y₁ : C₁) (f : X₁ ⟶ Y₁), NatTrans.CommShift (G.map f) M]
 
-/-- **The component of the lifting isomorphism at an object of `C₁` commutes with the shift in
-the second variable**, for the descended structure of
-`CategoryTheory.Localization.objCommShift`.
-
-This is Mathlib's `CategoryTheory.NatTrans.commShift_iso_hom_of_localization` read through
-`CategoryTheory.Localization.objCommShift_commShiftIso_hom_app_app`: the descended commutation
-isomorphism over the images of the two localization functors is a composite whose outer two
-factors are the lifting isomorphism and its inverse, and they cancel against the two factors the
-equation supplies. -/
+/-- The component of the lifting isomorphism at an object of `C₁` commutes with the shift in the
+second variable. -/
 theorem lifting₂_iso_hom_app_commShift (X₁ : C₁) :
     letI := objCommShift (M := M) L₁ L₂ W₁ W₂ G G' (L₁.obj X₁)
     NatTrans.CommShift (F₁ := L₂ ⋙ G'.obj (L₁.obj X₁)) (F₂ := G.obj X₁)
@@ -104,7 +50,7 @@ theorem lifting₂_iso_hom_app_commShift (X₁ : C₁) :
   have hap := objCommShift_commShiftIso_hom_app_app L₁ L₂ W₁ W₂ G G' X₁ X₂ a
   -- the two components of the lifting isomorphism cancel, at the nesting the goal presents
   have key : ∀ Y : C₂, ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').inv.app X₁).app Y ≫
-      ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').hom.app X₁).app Y = 𝟙 _ := fun Y => by
+      ((Lifting₂.iso L₁ L₂ W₁ W₂ G G').hom.app X₁).app Y = 𝟙 _ := fun Y ↦ by
     simp
   dsimp at hco hap ⊢
   rw [hco, hap]
@@ -125,13 +71,7 @@ variable {C₁ C₂ D₁ D₂ E : Type*} [Category* C₁] [Category* C₂] [Cate
   (G : C₁ ⥤ C₂ ⥤ E) (G' : D₁ ⥤ D₂ ⥤ E) [Lifting₂ L₁ L₂ W₁ W₂ G G']
   (h : CommShift₂Setup E M) [G.CommShift₂ h]
 
-/-- **The lifting isomorphism of a bifunctor descended through two localizations commutes with
-the shifts in both variables**, for the descended structure
-`CategoryTheory.Functor.CommShift₂.ofLocalization`.
-
-Each half is `CategoryTheory.Localization.lifting₂_iso_hom_app_commShift`, in the second variable
-at the components of the isomorphism and in the first at the components of its flip, which is
-the lifting datum `CategoryTheory.Localization.Lifting₂.flip`. -/
+/-- The lifting isomorphism commutes with the shifts in both variables. -/
 theorem lifting₂_iso_hom_commShift₂ :
     letI := Functor.CommShift₂.ofLocalization L₁ L₂ W₁ W₂ G G' h
     letI : ((((whiskeringLeft₂ E).obj L₁).obj L₂).obj G').CommShift₂ h :=
@@ -156,9 +96,8 @@ variable {C₁ C₂ D₁ D₂ E : Type*} [Category* C₁] [Category* C₂] [Cate
   [W₁.ContainsIdentities] [W₂.ContainsIdentities] [L₁.CommShift ℤ] [L₂.CommShift ℤ]
   (G : C₁ ⥤ C₂ ⥤ E) (G' : D₁ ⥤ D₂ ⥤ E) [Lifting₂ L₁ L₂ W₁ W₂ G G'] [G.CommShift₂Int]
 
-/-- `CategoryTheory.Localization.lifting₂_iso_hom_commShift₂` at the standard `ℤ` setup
-`CategoryTheory.CommShift₂Setup.int`, with Mathlib's sign `(-1) ^ (p * q)`.  This is the form
-every consumer asks for. -/
+/-- The lifting isomorphism commutes with the shifts by `ℤ` in both variables, with the sign
+`(-1) ^ (p * q)`. -/
 theorem lifting₂_iso_hom_commShift₂Int :
     letI := Functor.CommShift₂.ofLocalizationInt L₁ L₂ W₁ W₂ G G'
     letI : ((((whiskeringLeft₂ E).obj L₁).obj L₂).obj G').CommShift₂Int :=

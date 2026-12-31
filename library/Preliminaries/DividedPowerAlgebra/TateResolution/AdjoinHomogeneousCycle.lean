@@ -163,8 +163,8 @@ algebra. -/
 theorem isDifferentialGradedAlgebra_adjoinExteriorVariable (h : Even z.degree) :
     IsDifferentialGradedAlgebra (OddVariableExtension.grade A.grade (z.degree + 1))
       (oddExtensionDifferential A.grade A.differential (z.degree + 1) z.val) :=
-  oddExtensionDifferential_isDGA A.grade A.differential (z.degree + 1) z.degree.succ_pos h.add_one
-    z.val z.mem_grade z.differential_eq_zero
+  oddExtensionDifferential_isDGA A.grade A.differential z.degree.succ_pos h.add_one z.mem_grade
+    z.differential_eq_zero
 
 /-- The algebra $A\langle x \mid \partial x = z\rangle$, for a cycle `z` of even degree $d$: the
 variable `x` is an exterior variable, of degree $d+1$ ([Avr98, Construction 6.1.1]). -/

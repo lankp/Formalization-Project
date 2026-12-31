@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineDifferentials/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,99 +10,32 @@ public import Mathlib.AlgebraicGeometry.AffineScheme
 public import SchemeTheory.MorphismsOfSchemes.Differentials.Relative
 
 /-!
-# Sections of the relative differentials on an open where the base is affine
+# Relative differentials on an open and Kähler differentials of its sections
 
-Let `f : X ⟶ S` be a morphism of schemes, let `V` be an open of `S` and let `U ≤ f ⁻¹ᵁ V` be an
-open of `X`, so that `f` induces a ring map `Γ(S, V) ⟶ Γ(X, U)`. This file constructs the
-canonical comparison
-
-`Ω_{Γ(X, U) / Γ(S, V)} ⟶ Γ(Ω_{X/S}, U)`,
-
-shows that it is characterized by carrying the ring-theoretic universal derivation to the
-universal relative derivation, and shows that Stacks 01UT — the assertion that for `U` and `V`
-affine the sections of `Ω_{X/S}` on `U` are *uniquely* isomorphic to those Kähler differentials,
-compatibly with the universal derivations — holds exactly when this one map is an isomorphism.
+Let `f : X ⟶ S` be a morphism of schemes, `V` an open of `S` and `U ≤ f ⁻¹ᵁ V` an open of `X`. The
+universal property of the Kähler differentials gives a map `Ω_{Γ(X, U) / Γ(S, V)} ⟶ Γ(Ω_{X/S}, U)`.
+It carries the universal derivation to the universal relative derivation and is the only possible
+inverse of an isomorphism compatible with the derivations.
 
 ## Main definitions
 
-* `comorphismDerivation` reads a derivation relative to the inverse image of the structure
-  sheaf of the base as a derivation relative to the comorphism of `f`.
-* `sectionsDerivation` is the universal relative derivation, read on an open `U ≤ f ⁻¹ᵁ V` as a
-  ring-theoretic derivation of `Γ(X, U)` over `Γ(S, V)`.
-* `kaehlerToSections` is the induced map from the Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)`
-  to the sections of `Ω_{X/S}` on `U`.
+* `DCAG.AlgebraicGeometry.AffineDifferentials.comorphismDerivation`: a derivation relative to
+  `f⁻¹ 𝒪_S`, read as a derivation relative to the comorphism of `f`.
+* `DCAG.AlgebraicGeometry.AffineDifferentials.sectionsDerivation`: the universal relative derivation
+  as a derivation of `Γ(X, U)` over `Γ(S, V)`.
+* `DCAG.AlgebraicGeometry.AffineDifferentials.kaehlerToSections`: the map
+  `Ω_{Γ(X, U) / Γ(S, V)} ⟶ Γ(Ω_{X/S}, U)`.
 
 ## Main results
 
-* `d_appLE_eq_zero`: a relative derivation annihilates the image of `Γ(S, V)` in `Γ(X, U)`.
-* `kaehlerToSections_d` computes the comparison on the universal differential of a section.
-* `iso_unique`: at most one isomorphism `Γ(Ω_{X/S}, U) ≅ Ω_{Γ(X, U) / Γ(S, V)}` carries the
-  universal relative derivation to the ring-theoretic one. This is the uniqueness half of
-  Stacks 01UT, and it needs neither `U` nor `V` to be affine.
-* `existsUnique_affineDifferentialsIso_iff_isIso`: that unique-existence statement is
-  equivalent to `kaehlerToSections` being an isomorphism.
-
-## Implementation notes
-
-The route is the universal property of Kähler differentials, in its `CommRingCat` packaging:
-`Γ(Ω_{X/S}, U)` is a module over `Γ(X, U)`, and the universal relative derivation of `f`
-provides, on the single open `U`, an additive Leibniz map `Γ(X, U) → Γ(Ω_{X/S}, U)`. The one
-thing that has to be checked is that this map annihilates the image of `Γ(S, V)`. The relative
-derivation of `f` is by definition a derivation relative to the structural map
-`f⁻¹ 𝒪_S ⟶ 𝒪_X`, whose vanishing condition is stated on sections of the inverse image sheaf —
-a sheafified colimit, so its sections are not directly computable. The vanishing condition on
-the comorphism `f.c` is the usable one, and the two are interchanged by the very adjunction
-that defines the structural map: transposing back gives the comorphism, which is
-`comorphismDerivation`. The Leibniz and restriction-compatibility data are carried over
-unchanged, so this costs only the transposition. With the vanishing condition in hand,
-`Γ(S, V)` is annihilated because `f.appLE` is the comorphism on `V` followed by a restriction,
-and a relative derivation commutes with restriction.
-
-The comparison itself is then Mathlib's `ModuleCat.Derivation.desc`, and both the uniqueness
-half and the reduction to an isomorphism come from the fact that the universal differentials
-generate: `CommRingCat.KaehlerDifferential.ext`.
-
-The Kähler differentials are spelled `CommRingCat.KaehlerDifferential (f.appLE V U hUV)`. That
-is by definition `ModuleCat.of Γ(X, U) Ω[Γ(X, U)⁄Γ(S, V)]` for the algebra structure obtained
-from the ring map, and its universal differential is the ring-theoretic one; so this is the
-same object as the pair consisting of the carrier and derivation of the module of
-differentials of `Γ(S, V) → Γ(X, U)`.
-
-Everything is in a single universe: the schemes are in `Scheme.{u}`, and `X.Modules` is
-`SheafOfModules.{u} X.ringCatSheaf`, so the sections on an open live in `ModuleCat.{u}`. No
-universe-polymorphic coefficient module is used, and no universe side condition arises.
-
-Three transparency points. First, `comorphismDerivation` is a definition, so
-the equality of its underlying additive map with the given one does not hold by instance-level
-unfolding; it is recorded as the separate `rfl` lemma `comorphismDerivation_d` and rewritten
-explicitly, and a hypothesis introduced by `have` is already too opaque for even that. Second,
-the carrier of `Γ(Ω_{X/S}, U)` is reached through the `RingCat` spelling of the structure sheaf
-while the Kähler differentials are built over the `CommRingCat` spelling, so the two zeros of
-that module come by different instance paths and the closing step of `d_appLE_eq_zero` is a
-definitional check rather than a rewrite. Third, and the reason the uniqueness arguments are
-written in term mode out of `congrArg` and `Eq.trans` rather than with `rw`: both `TopCat.Sheaf`
-and `AlgebraicGeometry.Scheme.Modules` are definitions, so a goal mentioning
-`(relativeDifferentials f).val.obj (.op U)` is not type-correct at implicit transparency and
-rewriting inside it fails to find patterns that are plainly displayed in the goal. Marking
-those two definitions locally implicit-reducible moves the failure rather than removing it
-(`Scheme.presheaf` is next), while term-level `congrArg` needs only default transparency and
-goes through unchanged.
-
-## What is not done here
-
-Stacks 01UT itself is not proved: `kaehlerToSections` is not shown to be an isomorphism, and
-that is exactly the affine content of the tag. The three declarations that the remaining
-implication needs are absent from this library at the time of writing: the restriction
-comparison for relative differentials (Stacks 01US), the quasi-coherence of `Ω_{X/S}` (Stacks
-08S2 together with 01R2), and the global-sections form of Stacks 01UO, which would need a
-relative derivation to be *constructed* from ring data and therefore needs the vanishing
-condition on the inverse image sheaf in the direction opposite to the one established here.
+* `DCAG.AlgebraicGeometry.AffineDifferentials.iso_unique`: at most one isomorphism
+  `Γ(Ω_{X/S}, U) ≅ Ω_{Γ(X, U) / Γ(S, V)}` is compatible with the universal derivations.
+* `DCAG.AlgebraicGeometry.AffineDifferentials.existsUnique_affineDifferentialsIso_iff_isIso`: there
+  is exactly one if and only if `kaehlerToSections` is an isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 01UT](https://stacks.math.columbia.edu/tag/01UT)
-* [Stacks Project, Tag 01US](https://stacks.math.columbia.edu/tag/01US)
-* [Stacks Project, Tag 00RO](https://stacks.math.columbia.edu/tag/00RO)
 -/
 
 @[expose] public section
@@ -118,9 +51,7 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 /-! ### Reading a relative derivation along the comorphism -/
 
 /-- A derivation of the structure sheaf of `X` relative to the inverse image of the structure
-sheaf of `S`, read as a derivation relative to the comorphism of `f`. The underlying additive
-maps and the Leibniz and restriction-compatibility data are unchanged; only the vanishing
-condition is transported, across the adjunction defining the structural map. -/
+sheaf of `S`, read as a derivation relative to the comorphism of `f`. -/
 noncomputable def comorphismDerivation (M : X.Modules)
     (D : SheafOfModules.SheafDerivation (inverseImageStructureMap f) M) :
     PresheafOfModulesOfCommRing.Derivation M.val f.c := by
@@ -152,8 +83,7 @@ theorem d_appLE_eq_zero (M : X.Modules)
       M.val.map (homOfLE hUV).op (D.d ((f.app V).hom r)) := by
     rw [← comorphismDerivation_d f M D U, ← comorphismDerivation_d f M D (f ⁻¹ᵁ V)]
     exact (comorphismDerivation f M D).d_map (homOfLE hUV).op _
-  rw [Scheme.Hom.appLE, CommRingCat.comp_apply, h1, h0, map_zero]
-  rfl
+  exact h1.trans ((congrArg _ h0).trans (map_zero _))
 
 /-! ### The comparison with the Kähler differentials of the sections -/
 
@@ -182,7 +112,7 @@ theorem kaehlerToSections_d (a : Γ(X, U)) :
       (Scheme.Hom.universalRelativeDerivation f).d a :=
   (sectionsDerivation f V U hUV).desc_d a
 
-/-! ### Uniqueness, and the reduction of Stacks 01UT to one isomorphism -/
+/-! ### Uniqueness -/
 
 /-- If `g ≫ h = 𝟙` and `g x = y`, then `h y = x`. -/
 private theorem hom_apply_eq_of_comp_eq_id {R : Type*} [Ring R] {A B : ModuleCat R}
@@ -217,10 +147,10 @@ theorem kaehlerToSections_eq_inv
   exact (kaehlerToSections_d f V U hUV a).trans
     (inv_hom_apply_d f V U hUV e he a).symm
 
-/-- **Uniqueness half of Stacks Project, Tag 01UT.** There is at most one isomorphism from the
+/-- **Stacks 01UT, uniqueness.** There is at most one isomorphism from the
 sections on `U` of the sheaf of relative differentials of `f` to the Kähler differentials of
 `Γ(S, V) ⟶ Γ(X, U)` carrying the universal relative derivation to the ring-theoretic universal
-derivation. Neither `U` nor `V` needs to be affine for this. -/
+derivation. -/
 theorem iso_unique
     (e e' : (Scheme.Hom.relativeDifferentials f).val.obj (.op U) ≅
       CommRingCat.KaehlerDifferential (f.appLE V U hUV))
@@ -233,12 +163,9 @@ theorem iso_unique
     ((kaehlerToSections_eq_inv f V U hUV e he).symm.trans
       (kaehlerToSections_eq_inv f V U hUV e' he')))
 
-/-- **Stacks Project, Tag 01UT, reduced to a single isomorphism.** The sections on `U` of the
-sheaf of relative differentials of `f` are uniquely isomorphic to the Kähler differentials of
-`Γ(S, V) ⟶ Γ(X, U)`, compatibly with the universal derivations, precisely when the canonical
-comparison map `kaehlerToSections` is an isomorphism. The uniqueness is unconditional; it is
-the existence that Stacks 01UT asserts for `U` and `V` affine, and this equivalence turns that
-assertion into a statement about one explicitly given map. -/
+/-- The sections on `U` of the sheaf of relative differentials of `f` are uniquely isomorphic to the
+Kähler differentials of `Γ(S, V) ⟶ Γ(X, U)`, compatibly with the universal derivations, if and only
+if `kaehlerToSections` is an isomorphism. -/
 theorem existsUnique_affineDifferentialsIso_iff_isIso :
     (∃! e : (Scheme.Hom.relativeDifferentials f).val.obj (.op U) ≅
         CommRingCat.KaehlerDifferential (f.appLE V U hUV),

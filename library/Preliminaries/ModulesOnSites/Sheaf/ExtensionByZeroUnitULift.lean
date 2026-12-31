@@ -2,44 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ExtensionByZeroUnitULift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroUnit
 public import Mathlib.Algebra.Category.Grp.Ulift
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.LinearAlgebra.Finsupp.LSum
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ExtensionByZeroUnit
 
 /-!
-# Two spellings of `j_{U!} O_U`, and the isomorphism between them
+# The extension by zero of the structure sheaf and the lift to a larger universe
 
-The extension by zero of the structure sheaf of the localised site `C/U` is the sheafification of
-a presheaf of free modules on the arrows into `U`, with a `ULift` raising the module universe
-above the hom-sets of the site. There are two such presheaves:
-
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheaf`, with sections `ULift (X ⟶ U) →₀ R(X)`;
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheafULift`, with sections
-  `ULift ((X ⟶ U) →₀ R(X))`.
-
-We construct the isomorphism between them and between their sheafifications
-`extensionByZeroUnit` and `extensionByZeroUnitULift`.
+The sections of the free presheaf of modules on the arrows into `U` can be lifted to a larger
+universe before or after the free module is formed.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.presheafULift`: the functor
-  `PresheafOfModules.{v} R ⥤ PresheafOfModules.{max v t} R` raising the universe of the values of
-  a presheaf of modules by wrapping them in `ULift`.
-* `DCAG.SheafOfModules.moduleULift`: the same for sheaves of modules.
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheafBase`: the presheaf with sections
-  `(X ⟶ U) →₀ R(X)`.
-* `DCAG.SheafOfModules.extensionByZeroUnitULift`: the sheafification of
-  `presheafULift.obj extensionByZeroUnitPresheafBase`.
-* `DCAG.SheafOfModules.extensionByZeroUnitPresheafULiftIso`: the isomorphism
-  `extensionByZeroUnitPresheaf R U ≅ presheafULift.obj (extensionByZeroUnitPresheafBase R U)`.
-* `DCAG.SheafOfModules.extensionByZeroUnitULiftIso`: the isomorphism
-  `extensionByZeroUnitULift R U ≅ extensionByZeroUnit R U`.
+* `DCAG.SheafOfModules.extensionByZeroUnitULiftIso`: the two extensions by zero of the structure
+  sheaf are isomorphic.
+* `DCAG.SheafOfModules.moduleULift`: the lift of a sheaf of modules to a larger universe.
 
 ## References
 
@@ -55,8 +36,7 @@ namespace DCAG.SheafOfModules
 
 /-! ### Raising the universe of the values of a presheaf of modules -/
 
-/-- Raise the universe of the values of a presheaf of modules, keeping the site and the
-coefficient ring presheaf fixed: the sections over `X` become `ULift (M(X))`. -/
+/-- The lift of a presheaf of modules to a larger universe, over the same presheaf of rings. -/
 noncomputable def presheafULift.{t, v, w, u₁, v₁}
     {C : Type u₁} [Category.{v₁} C] (R : Cᵒᵖ ⥤ RingCat.{w}) :
     PresheafOfModules.{v} R ⥤ PresheafOfModules.{max v t} R where
@@ -71,8 +51,7 @@ noncomputable def presheafULift.{t, v, w, u₁, v₁}
         ext x
         exact congrArg ULift.up (congrArg (fun φ => φ x.down) (f.naturality g)) }
 
-/-- Raise the universe of the values of a sheaf of modules: the sections over `X` become
-`ULift (M(X))`. -/
+/-- The lift of a sheaf of modules to a larger universe, over the same sheaf of rings. -/
 noncomputable def moduleULift.{t, v, w, u₁, v₁}
     {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{w}) :
     SheafOfModules.{v} R ⥤ SheafOfModules.{max v t} R where
@@ -85,7 +64,7 @@ universe u₁ v₁ w t
 
 variable {C : Type u₁} [Category.{v₁} C]
 
-/-! ### The second spelling of the extension by zero of the structure sheaf -/
+/-! ### The extension by zero of the structure sheaf -/
 
 section Base
 
@@ -114,17 +93,15 @@ lemma extensionByZeroUnitBaseRestriction_smul (U : C) {X Y : Cᵒᵖ} (f : X ⟶
     extensionByZeroUnitBaseRestriction R U f (r • x) =
       R.map f r • extensionByZeroUnitBaseRestriction R U f x := by
   rw [extensionByZeroUnitBaseRestriction, AddMonoidHom.comp_apply, AddMonoidHom.comp_apply,
-    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) (r • x) =
-      Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) (r • x) from rfl,
-    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) x =
-      Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x from rfl,
+    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) (r • x) = Finsupp.mapRange
+    (R.map f) (map_zero (R.map f).hom) (r • x) from rfl,
+    show (Finsupp.mapRange.addMonoidHom (R.map f).hom.toAddMonoidHom) x = Finsupp.mapRange (R.map
+    f) (map_zero (R.map f).hom) x from rfl,
     Finsupp.mapRange_smul' r (R.map f r) x (fun a => map_mul (R.map f).hom r a),
-    show (Finsupp.mapDomain.addMonoidHom (fun h : X.unop ⟶ U => f.unop ≫ h))
-        (R.map f r • Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x) =
-      Finsupp.mapDomain _ (R.map f r • Finsupp.mapRange (R.map f)
-        (map_zero (R.map f).hom) x) from rfl,
-    Finsupp.mapDomain_smul]
-  rfl
+    show (Finsupp.mapDomain.addMonoidHom (fun h : X.unop ⟶ U => f.unop ≫ h)) (R.map f r •
+    Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x) = Finsupp.mapDomain _ (R.map f r •
+    Finsupp.mapRange (R.map f) (map_zero (R.map f).hom) x) from rfl]
+  exact (Finsupp.mapDomain_smul ..)
 
 /-- The presheaf of abelian groups underlying the unlifted extension by zero. -/
 noncomputable def extensionByZeroUnitBaseAb (U : C) : Cᵒᵖ ⥤ AddCommGrpCat.{max v₁ w} where
@@ -152,8 +129,7 @@ lemma extensionByZeroUnitPresheafBase_map_single (U : C) {X Y : Cᵒᵖ} (f : X 
       Finsupp.single (f.unop ≫ h) (R.map f r) :=
   extensionByZeroUnitBaseRestriction_single R U f h r
 
-/-- The universe lift of `extensionByZeroUnitPresheafBase R U`: its sections over `X` are
-`ULift ((X ⟶ U) →₀ R(X))`. -/
+/-- The lift of `extensionByZeroUnitPresheafBase R U` to a larger universe. -/
 noncomputable abbrev extensionByZeroUnitPresheafULift (U : C) :
     PresheafOfModules.{max u₁ v₁ w t} R :=
   (presheafULift.{max u₁ v₁ w t} R).obj (extensionByZeroUnitPresheafBase R U)
@@ -199,9 +175,13 @@ noncomputable def extensionByZeroUnitPresheafULiftIso (U : C) :
         ULift.up ((extensionByZeroUnitPresheafBase R U).map f
           (extensionByZeroUnitULiftSectionsEquiv.{u₁, v₁, w, t} R U X
             (Finsupp.single (ULift.up a) r)).down)
-      rw [extensionByZeroUnitPresheaf_map_single, extensionByZeroUnitULiftSectionsEquiv_single,
-        extensionByZeroUnitULiftSectionsEquiv_single, extensionByZeroUnitPresheafBase_map_single]
-      rfl)
+      refine (congrArg (extensionByZeroUnitULiftSectionsEquiv.{u₁, v₁, w, t} R U Y)
+        (extensionByZeroUnitPresheaf_map_single ..)).trans
+          ((extensionByZeroUnitULiftSectionsEquiv_single.{u₁, v₁, w, t} ..).trans
+            (congrArg ULift.up ?_))
+      exact ((congrArg (fun z ↦ (extensionByZeroUnitPresheafBase R U).map f z.down)
+        (extensionByZeroUnitULiftSectionsEquiv_single.{u₁, v₁, w, t} ..)).trans
+          (extensionByZeroUnitPresheafBase_map_single ..)).symm)
 
 end Compare
 

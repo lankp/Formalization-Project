@@ -2,60 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/FiniteTypeSubobjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.Topology.Sheaves.Abelian
+public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.CategoryTheory.Filtered.Basic
-public import Mathlib.CategoryTheory.Subobject.Basic
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
 public import Preliminaries.SheavesOfModules.ResolutionsAndBounds.BiproductQuasicoherent
 public import SchemeTheory.MorphismsOfSchemes.Scheme.QuasiCoherent.LargestSubsheaf
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Finite type quasi-coherent submodules
+# Quasi-coherent submodules of finite type
 
-The quasi-coherent submodules of finite type of a quasi-coherent module `F` on a scheme form a
-diagram over `F`: a subobject of `F` in the category of modules, together with the conditions
-that its underlying module be quasi-coherent and of finite type. Stacks 01PG says that this
-diagram is filtered and that `F` is its colimit; the filteredness is proved here.
+The quasi-coherent submodules of finite type of a quasi-coherent module on a scheme form a filtered
+category. This is the first statement of [Stacks, Tag 01PG].
 
 ## Main definitions
 
-* `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectProperty` is the property of a subobject of
-  `F` that its underlying module is quasi-coherent and of finite type.
-* `AlgebraicGeometry.FiniteTypeQuasicoherentSubobject` is the category of such subobjects.
-* `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectFunctor` is the diagram they form, and
-  `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectCocone` its canonical cocone with point
-  `F`.
+* `AlgebraicGeometry.FiniteTypeQuasicoherentSubobject`: the category of these submodules.
+* `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectFunctor`,
+  `AlgebraicGeometry.finiteTypeQuasicoherentSubobjectCocone`: the diagram that they form and its
+  cocone with point `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.unit_isQuasicoherent_and_isFiniteType`: the structure sheaf is
-  quasi-coherent and of finite type as a module over itself.
-* `AlgebraicGeometry.finiteType_biprod`: the direct sum of two modules of finite type is of
-  finite type.
-* `AlgebraicGeometry.imageSubobject_isQuasicoherent` and
-  `AlgebraicGeometry.imageSubobject_isFiniteType`: the image of a morphism of modules is
-  quasi-coherent when its source and target are, and of finite type when its source is.
-* `AlgebraicGeometry.finiteTypeQuasicoherentSubobject_isFiltered`: the first assertion of
-  Stacks 01PG. The category is filtered, because the image in `F` of the direct sum of two
-  finite type quasi-coherent submodules is again one.
-
-## Implementation notes
-
-A submodule is a categorical `Subobject` in `X.Modules`, so that two submodules with the same
-image in `F` are equal, and the category of submodules satisfying a property is the
-corresponding `ObjectProperty.FullSubcategory`; its morphisms are the inclusions, which makes
-the canonical cocone well defined. Filteredness rather than directedness of a partial order is
-what the subobject formulation gives: between two objects there is at most one morphism, so the
-`cocone_maps` condition is automatic.
+* `AlgebraicGeometry.imageSubobject_isQuasicoherent`,
+  `AlgebraicGeometry.imageSubobject_isFiniteType`: the image of a morphism is quasi-coherent if
+  source and target are, and of finite type if the source is.
+* `AlgebraicGeometry.finiteTypeQuasicoherentSubobject_isFiltered`: the statement above.
 
 ## References
 
@@ -72,19 +51,17 @@ universe u
 
 open _root_.SheafOfModules
 
-/-- The property of a subobject of `F` that its underlying module is quasi-coherent and of
-finite type. -/
+/-- The property of a subobject of `F` to be quasi-coherent and of finite type. -/
 def finiteTypeQuasicoherentSubobjectProperty {X : Scheme.{u}} (F : X.Modules) :
     ObjectProperty (Subobject F) :=
-  fun G => SheafOfModules.IsQuasicoherent (G : X.Modules) ∧
+  fun G ↦ SheafOfModules.IsQuasicoherent (G : X.Modules) ∧
     SheafOfModules.IsFiniteType (G : X.Modules)
 
-/-- The category of quasi-coherent finite type subobjects of an `𝒪_X`-module `F`. -/
+/-- The category of quasi-coherent subobjects of finite type of a module on a scheme. -/
 abbrev FiniteTypeQuasicoherentSubobject {X : Scheme.{u}} (F : X.Modules) :=
   (finiteTypeQuasicoherentSubobjectProperty F).FullSubcategory
 
-/-- A module generated by finitely many sections over each member of a covering is of finite
-type. -/
+/-- A module generated by finitely many global sections is of finite type. -/
 private lemma isFiniteType_of_generatingSections {X : Scheme.{u}} {M : X.Modules}
     (G : M.GeneratingSections) [G.IsFiniteType] : M.IsFiniteType := by
   have h : G.localGeneratorsData.IsFiniteType := by
@@ -93,8 +70,7 @@ private lemma isFiniteType_of_generatingSections {X : Scheme.{u}} {M : X.Modules
     exact ⟨(inferInstance : G.IsFiniteType).finite⟩
   exact SheafOfModules.IsFiniteType.mk.{u, u, u} ⟨G.localGeneratorsData, h⟩
 
-/-- The structure sheaf, as a module over itself, is quasi-coherent and of finite type: it is
-the free module on a one-element index type. -/
+/-- The structure sheaf is quasi-coherent and of finite type. -/
 lemma unit_isQuasicoherent_and_isFiniteType {X : Scheme.{u}} :
     (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent ∧
       (SheafOfModules.unit X.ringCatSheaf).IsFiniteType := by
@@ -105,17 +81,14 @@ lemma unit_isQuasicoherent_and_isFiniteType {X : Scheme.{u}} :
   exact ⟨(SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso e (by infer_instance),
     isFiniteType_of_generatingSections σ⟩
 
-/-- The direct sum of two modules of finite type is of finite type: it is an extension of one by
-the other, and finite type is stable under extensions. -/
+/-- The direct sum of two modules of finite type is of finite type. -/
 theorem finiteType_biprod {X : Scheme.{u}} (M N : X.Modules)
     [HasBinaryBiproduct M N] [M.IsFiniteType] [N.IsFiniteType] :
     (M ⊞ N).IsFiniteType :=
   DCAG.SheafOfModules.isFiniteType_middle_of_shortExact _
     (ShortComplex.Splitting.ofHasBinaryBiproduct M N).shortExact ‹_› ‹_›
 
-/-- The image of a morphism between quasi-coherent modules is quasi-coherent: the largest
-quasi-coherent subobject of the image receives the source, so its inclusion into the image is
-both monic and epic. -/
+/-- The image of a morphism of quasi-coherent modules is quasi-coherent. -/
 lemma imageSubobject_isQuasicoherent {X : Scheme.{u}} {M N : X.Modules}
     [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N) :
     (Subobject.underlying.obj (imageSubobject f)).IsQuasicoherent := by
@@ -129,8 +102,7 @@ lemma imageSubobject_isQuasicoherent {X : Scheme.{u}} {M N : X.Modules}
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
     (@asIso _ _ _ _ G.1.arrow hGiso) G.2
 
-/-- The image of a morphism out of a module of finite type is of finite type: it is a quotient
-of the source. -/
+/-- The image of a module of finite type is of finite type. -/
 lemma imageSubobject_isFiniteType {X : Scheme.{u}} {M N : X.Modules}
     [M.IsFiniteType] (f : M ⟶ N) :
     (Subobject.underlying.obj (imageSubobject f)).IsFiniteType := by
@@ -140,63 +112,50 @@ lemma imageSubobject_isFiniteType {X : Scheme.{u}} {M N : X.Modules}
   exact @DCAG.SheafOfModules.isFiniteType_of_epi'.{u} _ _ _ _ _ _ _ _ _
     (factorThruImageSubobject f) inferInstance hp
 
-/-- The diagram of all quasi-coherent finite type subobjects of `F`. -/
+/-- The diagram of the quasi-coherent subobjects of finite type of `F`. -/
 noncomputable def finiteTypeQuasicoherentSubobjectFunctor {X : Scheme.{u}} (F : X.Modules) :
     FiniteTypeQuasicoherentSubobject F ⥤ X.Modules :=
   (finiteTypeQuasicoherentSubobjectProperty F).ι ⋙ Subobject.underlying
 
-/-- The canonical cocone from the quasi-coherent finite type subobjects of `F` to `F`, whose
-legs are their inclusions. -/
+/-- The cocone of the quasi-coherent subobjects of finite type of `F`, with point `F`. -/
 noncomputable def finiteTypeQuasicoherentSubobjectCocone {X : Scheme.{u}} (F : X.Modules) :
     Cocone (finiteTypeQuasicoherentSubobjectFunctor F) :=
   Cocone.mk F
-    { app := fun G => G.obj.arrow
-      naturality := fun {_ _} f => Subobject.underlying_arrow f.hom }
+    { app := fun G ↦ G.obj.arrow
+      naturality := fun {_ _} f ↦ Subobject.underlying_arrow f.hom }
 
-/-- **Stacks Project, Tag 01PG.** The category of quasi-coherent finite type submodules of a
-quasi-coherent module is filtered.
+/-- Two quasi-coherent submodules of finite type of a quasi-coherent module lie in a third. -/
+private lemma exists_le_and_le {X : Scheme.{u}} {F : X.Modules} [F.IsQuasicoherent]
+    (A B : FiniteTypeQuasicoherentSubobject F) :
+    ∃ C : FiniteTypeQuasicoherentSubobject F, A.1 ≤ C.1 ∧ B.1 ≤ C.1 := by
+  have : (A.1 : X.Modules).IsQuasicoherent := A.2.1
+  have : (B.1 : X.Modules).IsQuasicoherent := B.2.1
+  have : (A.1 : X.Modules).IsFiniteType := A.2.2
+  have : (B.1 : X.Modules).IsFiniteType := B.2.2
+  let : HasBinaryBiproducts X.Modules := HasBinaryBiproducts.of_hasBinaryProducts
+  let : HasBinaryBiproduct (A.1 : X.Modules) (B.1 : X.Modules) :=
+    HasBinaryBiproduct.of_hasBinaryProduct _ _
+  have : ((A.1 : X.Modules) ⊞ (B.1 : X.Modules)).IsQuasicoherent :=
+    directSum_isQuasicoherent X.ringCatSheaf (A.1 : X.Modules) (B.1 : X.Modules)
+  have := finiteType_biprod (A.1 : X.Modules) (B.1 : X.Modules)
+  let f : (A.1 : X.Modules) ⊞ (B.1 : X.Modules) ⟶ F := biprod.desc A.1.arrow B.1.arrow
+  exact ⟨⟨imageSubobject f, imageSubobject_isQuasicoherent f, imageSubobject_isFiniteType f⟩,
+    Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f) (by simp [f]),
+    Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f) (by simp [f])⟩
 
-This is the directedness half of the tag; the other half, that the canonical cocone over this
-diagram is a colimit cocone, is
-`AlgebraicGeometry.isColimit_finiteTypeQuasicoherentSubobjectCocone`. Together the two are the
-tag's assertion that a quasi-coherent module is the directed colimit of its quasi-coherent
-submodules of finite type, so the tag is attached to both. -/
+/-- The category of quasi-coherent submodules of finite type of a quasi-coherent module on a scheme
+is filtered. -/
 @[stacks 01PG]
 instance finiteTypeQuasicoherentSubobject_isFiltered {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] :
     IsFiltered (FiniteTypeQuasicoherentSubobject F) := by
-  classical
   let P := finiteTypeQuasicoherentSubobjectProperty F
   refine {
-    cocone_objs := ?_
-    cocone_maps := ?_
+    cocone_objs A B := ?_
+    cocone_maps A B f g := ⟨B, 𝟙 B, P.hom_ext (Subsingleton.elim _ _)⟩
     nonempty := ?_ }
-  · intro A B
-    have : (A.1 : X.Modules).IsQuasicoherent := A.2.1
-    have : (B.1 : X.Modules).IsQuasicoherent := B.2.1
-    have : (A.1 : X.Modules).IsFiniteType := A.2.2
-    have : (B.1 : X.Modules).IsFiniteType := B.2.2
-    let : HasBinaryBiproducts X.Modules := HasBinaryBiproducts.of_hasBinaryProducts
-    let : HasBinaryBiproduct (A.1 : X.Modules) (B.1 : X.Modules) :=
-      HasBinaryBiproduct.of_hasBinaryProduct _ _
-    have : ((A.1 : X.Modules) ⊞ (B.1 : X.Modules)).IsQuasicoherent :=
-      directSum_isQuasicoherent X.ringCatSheaf (A.1 : X.Modules) (B.1 : X.Modules)
-    have := finiteType_biprod (A.1 : X.Modules) (B.1 : X.Modules)
-    let f : (A.1 : X.Modules) ⊞ (B.1 : X.Modules) ⟶ F := biprod.desc A.1.arrow B.1.arrow
-    let I : Subobject F := imageSubobject f
-    have hA : A.1 ≤ I := by
-      apply Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f)
-      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
-      rw [Category.assoc, imageSubobject_arrow_comp]
-      simp [f]
-    have hB : B.1 ≤ I := by
-      apply Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f)
-      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.1.arrow
-      rw [Category.assoc, imageSubobject_arrow_comp]
-      simp [f]
-    exact ⟨⟨I, imageSubobject_isQuasicoherent f, imageSubobject_isFiniteType f⟩,
-      P.homMk (homOfLE hA), P.homMk (homOfLE hB), trivial⟩
-  · exact fun A B f g => ⟨B, 𝟙 B, P.hom_ext (Subsingleton.elim _ _)⟩
+  · obtain ⟨C, hA, hB⟩ := exists_le_and_le A B
+    exact ⟨C, P.homMk (homOfLE hA), P.homMk (homOfLE hB), trivial⟩
   · let : Preadditive X.Modules := inferInstance
     let O : X.Modules := SheafOfModules.unit X.ringCatSheaf
     let : O.IsQuasicoherent := (unit_isQuasicoherent_and_isFiniteType (X := X)).1

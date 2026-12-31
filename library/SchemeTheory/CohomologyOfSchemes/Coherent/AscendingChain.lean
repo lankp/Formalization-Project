@@ -2,48 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/AscendingChain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Subobject
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.Order.OrderIsoNat
-public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectAffine
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Ascending chains of quasi-coherent submodules of a coherent sheaf
+# Ascending chains of quasi-coherent submodules
 
-On a Noetherian scheme every ascending chain of quasi-coherent submodules of a coherent sheaf
-of modules eventually stabilizes.
+On a Noetherian scheme an ascending chain of quasi-coherent submodules of a coherent module is
+stationary.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_eventually_constant_quasicoherentSubobjects` is the ascending chain
-  condition for quasi-coherent subobjects of a coherent sheaf.
-
-## Implementation notes
-
-Submodules of a sheaf of modules are represented by categorical subobjects. A chain is a
-monotone sequence of such subobjects, each of whose underlying sheaves is quasi-coherent, and
-its eventual constancy expresses stabilization of the whole ascending chain rather than only of
-consecutive terms.
-
-The proof is local. On an affine chart `Spec A` of a Noetherian scheme a coherent sheaf becomes
-the sheaf associated with a finite `A`-module `M`, and the quasi-coherent subobjects of that
-sheaf correspond, through `AlgebraicGeometry.tildeEquiv` and the order isomorphism between
-subobjects of equivalent objects, to the submodules of `M`; those satisfy the ascending chain
-condition because `A` is Noetherian. A finite affine subcover turns the chartwise stabilization
-indices into a single one, and `subobject_eq_of_restrictSubobject_eq` glues: an inclusion of
-subobjects which is an isomorphism on each member of an open cover is an isomorphism, checked on
-stalks.
+* `ModuleCat.wellFoundedGT_subobject`: the statement for a finite module over a Noetherian ring.
+* `AlgebraicGeometry.exists_eventually_constant_quasicoherentSubobjects`: the statement on a
+  Noetherian scheme.
 
 ## References
 
-* [Stacks Project, Tag 01Y8](https://stacks.math.columbia.edu/tag/01Y8)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01Y8
 -/
 
 public section
@@ -54,6 +35,7 @@ universe u
 
 namespace AlgebraicGeometry
 
+/-- The equivalence of the categories of modules given by an isomorphism of schemes. -/
 private noncomputable def modulesEquivOfIso {Y Z : Scheme.{u}} (e : Y ≅ Z) :
     Y.Modules ≌ Z.Modules :=
   CategoryTheory.Equivalence.mk (Scheme.Modules.restrictFunctor e.inv)
@@ -65,28 +47,29 @@ private noncomputable def modulesEquivOfIso {Y Z : Scheme.{u}} (e : Y ≅ Z) :
       Scheme.Modules.restrictFunctorCongr e.inv_hom_id ≪≫
       Scheme.Modules.restrictFunctorId (X := Z))
 
+/-- The equivalence of the categories of quasi-coherent modules given by an isomorphism of schemes.
+-/
 private noncomputable def quasicoherentModulesEquivOfIso {Y Z : Scheme.{u}} (e : Y ≅ Z) :
     (SheafOfModules.isQuasicoherent Y.ringCatSheaf).FullSubcategory ≌
       (SheafOfModules.isQuasicoherent Z.ringCatSheaf).FullSubcategory := by
   let E := modulesEquivOfIso e
   let QY := SheafOfModules.isQuasicoherent Y.ringCatSheaf
   let QZ := SheafOfModules.isQuasicoherent Z.ringCatSheaf
-  let F := ObjectProperty.lift QZ (QY.ι ⋙ E.functor) (fun M => by
+  let F := ObjectProperty.lift QZ (QY.ι ⋙ E.functor) (fun M ↦ by
     change ((Scheme.Modules.restrictFunctor e.inv).obj M.obj).IsQuasicoherent
     have : M.obj.IsQuasicoherent := M.property
     exact Scheme.Modules.isQuasicoherent_restrictFunctor e.inv M.obj)
-  let G := ObjectProperty.lift QY (QZ.ι ⋙ E.inverse) (fun M => by
+  let G := ObjectProperty.lift QY (QZ.ι ⋙ E.inverse) (fun M ↦ by
     change ((Scheme.Modules.restrictFunctor e.hom).obj M.obj).IsQuasicoherent
     have : M.obj.IsQuasicoherent := M.property
     exact Scheme.Modules.isQuasicoherent_restrictFunctor e.hom M.obj)
   exact CategoryTheory.Equivalence.mk F G
-    (NatIso.ofComponents (fun M => ObjectProperty.isoMk QY (E.unitIso.app M.obj))
-      fun f => ObjectProperty.hom_ext _ (E.unitIso.hom.naturality f.hom))
-    (NatIso.ofComponents (fun M => ObjectProperty.isoMk QZ (E.counitIso.app M.obj))
-      fun f => ObjectProperty.hom_ext _ (E.counitIso.hom.naturality f.hom))
+    (NatIso.ofComponents (fun M ↦ ObjectProperty.isoMk QY (E.unitIso.app M.obj))
+      fun f ↦ ObjectProperty.hom_ext _ (E.unitIso.hom.naturality f.hom))
+    (NatIso.ofComponents (fun M ↦ ObjectProperty.isoMk QZ (E.counitIso.app M.obj))
+      fun f ↦ ObjectProperty.hom_ext _ (E.counitIso.hom.naturality f.hom))
 
-/-- The subobject of `F|_Y` cut out by a subobject of `F`, along an open immersion `f : Y ⟶ X`.
-Restriction preserves monomorphisms, so the restricted arrow still presents a subobject. -/
+/-- The restriction of a subobject along an open immersion. -/
 private noncomputable def restrictSubobject {X Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
     {F : X.Modules} (S : Subobject F) :
     Subobject ((Scheme.Modules.restrictFunctor f).obj F) :=
@@ -94,18 +77,39 @@ private noncomputable def restrictSubobject {X Y : Scheme.{u}} (f : Y ⟶ X) [Is
     mono_restrictFunctor_map f S.arrow
   Subobject.mk ((Scheme.Modules.restrictFunctor f).map S.arrow)
 
-/-- A finite module over a Noetherian ring satisfies the ascending chain condition on
-subobjects. -/
+/-- A finite module over a Noetherian ring satisfies the ascending chain condition on subobjects. -/
 theorem _root_.ModuleCat.wellFoundedGT_subobject {R : Type u} [Ring R] [IsNoetherianRing R]
     (M : ModuleCat.{u} R) [Module.Finite R M] : WellFoundedGT (Subobject M) := by
   rw [wellFoundedGT_iff_monotone_chain_condition]
   intro a
   obtain ⟨n, hn⟩ := WellFoundedGT.monotone_chain_condition (α := Submodule R M)
-    ⟨fun n => ModuleCat.subobjectModule M (a n), fun _ _ h =>
+    ⟨fun n ↦ ModuleCat.subobjectModule M (a n), fun _ _ h ↦
       (ModuleCat.subobjectModule M).monotone (a.monotone h)⟩
-  exact ⟨n, fun m hnm => (ModuleCat.subobjectModule M).injective (hn m hnm)⟩
+  exact ⟨n, fun m hnm ↦ (ModuleCat.subobjectModule M).injective (hn m hnm)⟩
 
-/-- Quasi-coherent subobjects of a pullback of `tilde M` along `Y ≅ Spec R` correspond to
+/-- The restriction of a quasi-coherent subobject is quasi-coherent. -/
+private theorem isQuasicoherent_restrictSubobject {X Y : Scheme.{u}} (f : Y ⟶ X)
+    [IsOpenImmersion f] {F : X.Modules} (S : Subobject F) [(S : X.Modules).IsQuasicoherent] :
+    (restrictSubobject f S : Y.Modules).IsQuasicoherent :=
+  have : Mono ((Scheme.Modules.restrictFunctor f).map S.arrow) :=
+    mono_restrictFunctor_map f S.arrow
+  (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
+    (Subobject.underlyingIso ((Scheme.Modules.restrictFunctor f).map S.arrow)).symm
+    (Scheme.Modules.isQuasicoherent_restrictFunctor f S)
+
+/-- The restriction of subobjects preserves the order. -/
+private theorem restrictSubobject_mono {X Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
+    {F : X.Modules} : Monotone (restrictSubobject f (F := F)) := by
+  intro A B hAB
+  have : Mono ((Scheme.Modules.restrictFunctor f).map A.arrow) :=
+    mono_restrictFunctor_map f A.arrow
+  have : Mono ((Scheme.Modules.restrictFunctor f).map B.arrow) :=
+    mono_restrictFunctor_map f B.arrow
+  exact Subobject.mk_le_mk_of_comm
+    ((Scheme.Modules.restrictFunctor f).map (Subobject.ofLE A B hAB))
+    (by rw [← Functor.map_comp, Subobject.ofLE_arrow])
+
+/-- The quasi-coherent subobjects of the module on `Y ≅ Spec R` given by an `R`-module `M` are the
 subobjects of `M`. -/
 private noncomputable def subobjectOrderIsoOfTilde {Y : Scheme.{u}} {R : CommRingCat.{u}}
     (e : Y ≅ Spec R) (A : Y.Modules) (M : ModuleCat.{u} R)
@@ -144,13 +148,13 @@ private theorem acc_quasicoherentSubobjects_of_finiteTilde
   have hGQmono (n : ℕ) : Mono (GQarrow n) :=
     (ObjectProperty.ι QY).mono_of_mono_map (inferInstanceAs (Mono (G n).arrow))
   let φ := subobjectOrderIsoOfTilde e A M hA hAQ
-  have hfm : Monotone fun n => φ (Subobject.mk (GQarrow n)) := fun n m hnm =>
+  have hfm : Monotone fun n ↦ φ (Subobject.mk (GQarrow n)) := fun n m hnm ↦
     φ.monotone <| Subobject.mk_le_mk_of_comm
       (ObjectProperty.homMk (X := GQ n) (Y := GQ m) (Subobject.ofLE (G n) (G m) (hmono hnm)))
       (ObjectProperty.hom_ext _ (Subobject.ofLE_arrow (h := hmono hnm)))
   obtain ⟨n, hn⟩ :=
     (ModuleCat.wellFoundedGT_subobject M).monotone_chain_condition ⟨_, hfm⟩
-  refine ⟨n, fun m hnm => ?_⟩
+  refine ⟨n, fun m hnm ↦ ?_⟩
   have hq : Subobject.mk (GQarrow n) = Subobject.mk (GQarrow m) := φ.injective (hn m hnm)
   let i := Subobject.isoOfMkEqMk (GQarrow n) (GQarrow m) hq
   have hcomm : (ObjectProperty.ι QY).map i.hom ≫ (G m).arrow = (G n).arrow := by
@@ -177,23 +181,6 @@ private theorem acc_quasicoherentSubobjects_on_affineChart
   let e : Y ≅ Spec (CommRingCat.of Γ(X, U)) := r ≪≫ hU.isoSpec
   let Ff := Scheme.Modules.restrictFunctor f
   let A : Y.Modules := Ff.obj F
-  let H (n : ℕ) : Subobject A := restrictSubobject f (G n)
-  have hHqc (n : ℕ) : (H n : Y.Modules).IsQuasicoherent := by
-    have : (G n : X.Modules).IsQuasicoherent := hG n
-    have : Mono ((Scheme.Modules.restrictFunctor f).map (G n).arrow) :=
-      mono_restrictFunctor_map f (G n).arrow
-    exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
-      (Subobject.underlyingIso (Ff.map (G n).arrow)).symm
-      (Scheme.Modules.isQuasicoherent_restrictFunctor f (G n))
-  have hHmono' : Monotone H := by
-    intro n m hnm
-    have : Mono ((Scheme.Modules.restrictFunctor f).map (G n).arrow) :=
-      mono_restrictFunctor_map f (G n).arrow
-    have : Mono ((Scheme.Modules.restrictFunctor f).map (G m).arrow) :=
-      mono_restrictFunctor_map f (G m).arrow
-    change Subobject.mk (Ff.map (G n).arrow) ≤ Subobject.mk (Ff.map (G m).arrow)
-    exact Subobject.mk_le_mk_of_comm (Ff.map (Subobject.ofLE (G n) (G m) (hmono hnm)))
-      (by rw [← Functor.map_comp, Subobject.ofLE_arrow])
   have hA : A ≅ (Scheme.Modules.pullback e.hom).obj (AlgebraicGeometry.tilde M) :=
     ((Scheme.Modules.restrictFunctorCongr (Scheme.Hom.isoOpensRange_hom_ι f)).symm ≪≫
       (Scheme.Modules.restrictFunctorComp r.hom U.ι)).app F ≪≫
@@ -202,10 +189,12 @@ private theorem acc_quasicoherentSubobjects_on_affineChart
         ((Scheme.Modules.pullback hU.isoSpec.hom).obj (AlgebraicGeometry.tilde M)) ≪≫
       (Scheme.Modules.pullbackComp r.hom hU.isoSpec.hom).app (AlgebraicGeometry.tilde M)
   exact acc_quasicoherentSubobjects_of_finiteTilde
-    (CommRingCat.of Γ(X, U)) e A M hA H hHqc hHmono'
+    (CommRingCat.of Γ(X, U)) e A M hA (fun n ↦ restrictSubobject f (G n))
+    (fun n ↦ have := hG n; isQuasicoherent_restrictSubobject f (G n))
+    ((restrictSubobject_mono f).comp hmono)
 
-/-- If two nested subobjects `A ≤ B` of `F` have the same restriction along an open immersion `f`,
-then the restriction along `f` of the inclusion of `A` in `B` is an isomorphism. -/
+/-- If `A ≤ B` have the same restriction along an open immersion, then the restriction of `A ⟶ B` is
+an isomorphism. -/
 private lemma isIso_restrictFunctor_map_ofLE {X Y : Scheme.{u}} (f : Y ⟶ X)
     [IsOpenImmersion f] {F : X.Modules} {A B : Subobject F} (hle : A ≤ B)
     (h : restrictSubobject f B = restrictSubobject f A) :
@@ -227,6 +216,27 @@ private lemma isIso_restrictFunctor_map_ofLE {X Y : Scheme.{u}} (f : Y ⟶ X)
   rw [hfactor]
   infer_instance
 
+/-- If the restrictions of `A ≤ B` along an open immersion `f` are equal, then the map of the stalks
+at the points `f y` is an isomorphism. -/
+private lemma isIso_stalkFunctor_map_ofLE {X Y : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
+    {F : X.Modules} {A B : Subobject F} (hle : A ≤ B)
+    (h : restrictSubobject f B = restrictSubobject f A) (y : Y) :
+    IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).map
+      (Subobject.ofLE A B hle).mapPresheaf) := by
+  let q : (A : X.Modules) ⟶ (B : X.Modules) := Subobject.ofLE A B hle
+  let E := Scheme.Modules.restrictStalkNatIso f y
+  let L := Scheme.Modules.restrictFunctor f ⋙ Scheme.Modules.toPresheaf Y ⋙
+    TopCat.Presheaf.stalkFunctor Ab.{u} y
+  have := isIso_restrictFunctor_map_ofLE f hle h
+  have : IsIso (L.map q) := Functor.map_isIso
+    (Scheme.Modules.toPresheaf Y ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} y)
+    ((Scheme.Modules.restrictFunctor f).map q)
+  have hE : IsIso (E.hom.app (A : X.Modules) ≫
+      (Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).map q) := by
+    rw [← E.hom.naturality q]
+    infer_instance
+  exact (isIso_comp_left_iff (E.hom.app (A : X.Modules)) _).mp hE
+
 private lemma subobject_eq_of_restrictSubobject_eq
     {X : Scheme.{u}} (F : X.Modules) (A B : Subobject F) (hle : A ≤ B) (𝒰 : X.OpenCover)
     (hlocal : ∀ i, restrictSubobject (𝒰.f i) B = restrictSubobject (𝒰.f i) A) :
@@ -240,29 +250,9 @@ private lemma subobject_eq_of_restrictSubobject_eq
   have hqsh : IsIso qsh := by
     rw [TopCat.Presheaf.isIso_iff_stalkFunctor_map_iso]
     intro x
-    let i := 𝒰.idx x
     obtain ⟨y, hy⟩ := 𝒰.covers x
-    rw [← hy]
-    let f := 𝒰.f i
-    let E := Scheme.Modules.restrictStalkNatIso f y
-    let L := Scheme.Modules.restrictFunctor f ⋙ Scheme.Modules.toPresheaf (𝒰.X i) ⋙
-      TopCat.Presheaf.stalkFunctor Ab.{u} y
-    have := isIso_restrictFunctor_map_ofLE f hle (hlocal i)
-    have : IsIso (L.map q) := Functor.map_isIso
-      (Scheme.Modules.toPresheaf (𝒰.X i) ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} y)
-      ((Scheme.Modules.restrictFunctor f).map q)
-    have hηcomp : IsIso (E.hom.app (A : X.Modules) ≫
-        (Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).map q) := by
-      rw [← E.hom.naturality q]
-      infer_instance
-    have hηcomp' : IsIso (E.hom.app (A : X.Modules) ≫
-        (TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).map q.mapPresheaf) := by
-      simpa only [Functor.comp_obj, Functor.comp_map, Scheme.Modules.toPresheaf_obj,
-        Scheme.Modules.toPresheaf_map] using hηcomp
-    change IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} (f y)).map
-      ((TopCat.Sheaf.forget Ab.{u} X).map qsh))
-    rw [hunderlying]
-    exact (isIso_comp_left_iff (E.hom.app (A : X.Modules)) _).mp hηcomp'
+    rw [show qsh.hom = q.mapPresheaf from hunderlying, ← hy]
+    exact isIso_stalkFunctor_map_ofLE _ hle (hlocal _) y
   have hqP : IsIso q.mapPresheaf := by
     rw [← hunderlying]
     exact Functor.map_isIso (TopCat.Sheaf.forget Ab.{u} X) qsh
@@ -270,8 +260,8 @@ private lemma subobject_eq_of_restrictSubobject_eq
     (isIso_iff_of_reflects_iso q (Scheme.Modules.toPresheaf X)).mp (by simpa using hqP)
   exact Subobject.eq_of_comm (asIso q) (Subobject.ofLE_arrow hle)
 
-/-- **Stacks Project, Tag 01Y8.** An ascending chain of quasi-coherent submodules of a coherent
-sheaf on a Noetherian scheme eventually stabilizes. -/
+/-- An ascending chain of quasi-coherent submodules of a coherent module on a Noetherian scheme is
+stationary. -/
 @[stacks 01Y8]
 public theorem exists_eventually_constant_quasicoherentSubobjects
     (X : Scheme.{u}) [IsNoetherian X] (F : X.Modules) [F.IsCoherent]
@@ -292,8 +282,8 @@ public theorem exists_eventually_constant_quasicoherentSubobjects
       (𝒰.f i) M (Classical.choice hmodel)
   choose N hN using hstab
   have hN₀ (i : 𝒰.I₀) : N i ≤ Finset.univ.sup N := Finset.le_sup (Finset.mem_univ i)
-  refine ⟨Finset.univ.sup N, fun m hm => (subobject_eq_of_restrictSubobject_eq F _ (G m)
-    (hmono hm) 𝒰 fun i => ?_).symm⟩
+  refine ⟨Finset.univ.sup N, fun m hm ↦ (subobject_eq_of_restrictSubobject_eq F _ (G m)
+    (hmono hm) 𝒰 fun i ↦ ?_).symm⟩
   exact (hN i m ((hN₀ i).trans hm)).trans (hN i _ (hN₀ i)).symm
 
 end AlgebraicGeometry

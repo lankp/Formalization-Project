@@ -2,41 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QcohOverAlgebra/RestrictScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
-public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
 public import SchemeTheory.ConstructionsOfSchemes.RestrictScalarsColimits.Basic
 
 /-!
 # Restriction of scalars reflects colimits, epimorphisms and generating sections
 
-Let `α : R ⟶ R'` be a morphism of sheaves of rings on a site `(C, J)`.  Restriction of scalars
-`SheafOfModules.restrictScalars α` does not change the underlying sheaf of abelian groups of a
-sheaf of modules, so it reflects isomorphisms, colimits and epimorphisms.  Consequently a family
-of sections of an `R'`-module which generates it after restriction of scalars already generates
-it as an `R'`-module.  No local surjectivity hypothesis on `α` is involved.
+Let `α : R ⟶ R'` be a morphism of sheaves of rings on a site. Restriction of scalars along `α`
+reflects isomorphisms, colimits and epimorphisms, and sections that generate an `R'`-module as an
+`R`-module generate it as an `R'`-module.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.QcohOverAlgebra.freeComparison`: the canonical morphism from the free
-  `R`-module on a type to the restriction of scalars of the free `R'`-module on it.
-* `DCAG.AlgebraicGeometry.QcohOverAlgebra.generatingSectionsOfRestrictScalars`: a family of
-  generating sections of `(restrictScalars α).obj N` is a family of generating sections of `N`.
+* `DCAG.AlgebraicGeometry.QcohOverAlgebra.freeComparison`: The canonical morphism from the free
+  sheaf of `R`-modules on a type `I` to the restriction of scalars of the free sheaf of `R'`-modules
+  on `I`.
+* `DCAG.AlgebraicGeometry.QcohOverAlgebra.generatingSectionsOfRestrictScalars`: A family of sections
+  of a sheaf of `R'`-modules `N` which generates `N` after restriction of scalars along `α : R ⟶ R'`
+  already generates `N` as a sheaf of `R'`-modules, with the same index type and the same sections.
 
 ## Main results
 
 * `DCAG.AlgebraicGeometry.QcohOverAlgebra.reflectsIsomorphisms_restrictScalars`,
   `DCAG.AlgebraicGeometry.QcohOverAlgebra.reflectsColimitsOfShape_restrictScalars` and
-  `DCAG.AlgebraicGeometry.QcohOverAlgebra.reflectsEpimorphisms_restrictScalars`: restriction
-  of scalars reflects isomorphisms, colimits and epimorphisms.
-* `DCAG.AlgebraicGeometry.QcohOverAlgebra.preservesFiniteLimits_restrictScalars`: restriction
-  of scalars preserves finite limits, in particular kernels.
-* `DCAG.AlgebraicGeometry.QcohOverAlgebra.freeComparison_comp`: the morphism from the free
-  `R`-module on a family of sections of an `R'`-module factors through the restriction of scalars
-  of the morphism from the free `R'`-module on it.
+  `DCAG.AlgebraicGeometry.QcohOverAlgebra.reflectsEpimorphisms_restrictScalars`: restriction of
+  scalars reflects isomorphisms, colimits and epimorphisms.
+* `DCAG.AlgebraicGeometry.QcohOverAlgebra.preservesFiniteLimits_restrictScalars`: Restriction of
+  scalars along a morphism of sheaves of rings preserves finite limits; in particular it preserves
+  kernels.
+* `DCAG.AlgebraicGeometry.QcohOverAlgebra.freeComparison_comp`: The morphism from the free sheaf of
+  `R`-modules on a family of sections of an `R'`-module `N` factors through the restriction of
+  scalars of the morphism from the free sheaf of `R'`-modules on the same family.
 -/
 
 @[expose] public section
@@ -88,9 +89,8 @@ noncomputable instance preservesFiniteLimits_restrictScalars :
 
 /-! ### Generating sections over the bigger sheaf of rings -/
 
-/-- The canonical morphism from the free sheaf of `R`-modules on a type `I` to the restriction
-of scalars of the free sheaf of `R'`-modules on `I`.  It is the morphism attached to the
-tautological family of sections of the free `R'`-module. -/
+/-- The canonical morphism from the free sheaf of `R`-modules on a type `I` to the restriction of
+scalars of the free sheaf of `R'`-modules on `I`. -/
 noncomputable def freeComparison (I : Type u) :
     SheafOfModules.free.{u} (R := R) I ⟶
       (SheafOfModules.restrictScalars.{u} α).obj (SheafOfModules.free.{u} (R := R') I) :=
@@ -124,5 +124,3 @@ noncomputable def generatingSectionsOfRestrictScalars {N : SheafOfModules.{u} R'
       (epi_of_epi (freeComparison α σ.I) _)
 
 end DCAG.AlgebraicGeometry.QcohOverAlgebra
-
-end

@@ -2,44 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/DerivedFibreOverField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatFibreEulerCharacteristic
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import SchemeTheory.Schemes.ModuleSpecGammaAdditive
-public import SchemeTheory.Varieties.EulerChar.EulerCharacteristic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreBettiBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreEulerCharacteristic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProperFlatDerivedPushforward
 
 /-!
-# The derived fibre of a direct image over a field is the cohomology
+# The derived fibre of a direct image over a field
 
-Let `K` be a field, `g : Y ⟶ Spec K` a morphism of schemes and `ℱ` an `𝒪_Y`-module. The object
-`Rg_*ℱ` of `D(𝒪_{Spec K})` has derived fibre at the unique point of `Spec K`, and the dimension
-of its `i`-th cohomology is the dimension of the sheaf cohomology `H^i(Y, ℱ)` over `K`:
-
-`dim_{κ(s)} H^i(Rg_*ℱ ⊗^L κ(s)) = dim_K H^i(Y, ℱ)`.
+Let `K` be a field, `g : Y ⟶ Spec K` a morphism of schemes and `ℱ` an `𝒪_Y`-module. The derived
+fibre of `Rg_*ℱ` at the point of `Spec K` has cohomology of dimension `dim_K Hⁱ(Y, ℱ)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DerivedFibreOverField.pushforwardCompSectionsIso`: global sections over
-  `Spec K` of a direct image are global sections over `Y`, `K`-linearly.
-* `AlgebraicGeometry.DerivedFibreOverField.sectionsHomologyDerivedPushforwardIso`: the
-  `K`-linear isomorphism `Γ(Spec K, H^n(Rg_*ℱ)) ≅ H^n(Y, ℱ)`, the target being
-  `AlgebraicGeometry.cohomologyOverField`.
+* `AlgebraicGeometry.DerivedFibreOverField.sectionsHomologyDerivedPushforwardIso`: the isomorphism
+  `Γ(Spec K, Hⁿ(Rg_*ℱ)) ≅ Hⁿ(Y, ℱ)`.
 
 ## Main results
 
-* `AlgebraicGeometry.DerivedFibreOverField.derivedFiberBetti_specField`: on the spectrum of a
-  field the derived-fibre Betti number is the dimension of the global sections of the
-  cohomology.
-* `AlgebraicGeometry.DerivedFibreOverField.derivedFiberBetti_derivedPushforwardModule`:
-  the derived-fibre Betti number of `Rg_*ℱ` in degree `n ≥ 0` is `dim_K H^n(Y, ℱ)`, and
-  `derivedFiberBetti_derivedPushforwardModule_of_neg` that it vanishes in negative degrees.
-* `AlgebraicGeometry.DerivedFibreOverField.chiDerivedFibre_derivedPushforwardModule`: the
-  derived-fibre Euler characteristic of `Rg_*ℱ` is `∑ (-1)^n dim_K H^n(Y, ℱ)`, and
-  `chiDerivedFibre_derivedPushforwardModule_eq_eulerCharacteristic` that it is
-  `AlgebraicGeometry.eulerCharacteristic` for `g` proper and `ℱ` coherent.
+* `AlgebraicGeometry.DerivedFibreOverField.derivedFiberBetti_derivedPushforwardModule`: the
+  derived-fibre Betti numbers of `Rg_*ℱ`.
+* `AlgebraicGeometry.DerivedFibreOverField.chiDerivedFibre_derivedPushforwardModule`: its
+  derived-fibre Euler characteristic.
 -/
 
 @[expose] public noncomputable section
@@ -60,20 +48,20 @@ variable (K : Type u) [Field K] {Y : Scheme.{u}} (g : Y ⟶ Spec (.of K))
 abbrev sectionsRingHom : CommRingCat.of K →+* Y.ringCatSheaf.obj.obj (op ⊤) :=
   ((Scheme.ΓSpecIso (.of K)).inv ≫ g.appLE ⊤ ⊤ (by simp)).hom
 
-/-- Global sections over `Spec K` of a direct image are global sections over `Y`, as
-`K`-modules: `Γ(Spec K, g_*ℱ) = Γ(g⁻¹(Spec K), ℱ) = Γ(Y, ℱ)`, the identity on elements. -/
+/-- Global sections over `Spec K` of a direct image are the global sections over `Y`, as
+`K`-modules. -/
 def pushforwardCompSectionsIso :
     modulePushforward g.toLRSHom.toShHom ⋙ moduleSpecΓFunctor ≅
       SheafOfModules.evaluation Y.ringCatSheaf (op ⊤) ⋙
         ModuleCat.restrictScalars (sectionsRingHom K g) :=
-  NatIso.ofComponents (fun F =>
+  NatIso.ofComponents (fun F ↦
     let A := (modulePushforward g.toLRSHom.toShHom ⋙ moduleSpecΓFunctor).obj F
     let B := (SheafOfModules.evaluation Y.ringCatSheaf (op ⊤) ⋙
         ModuleCat.restrictScalars (sectionsRingHom K g)).obj F
     let e : A →ₗ[CommRingCat.of K] B :=
-      { toFun := fun x => x
-        map_add' := fun _ _ => rfl
-        map_smul' := fun k x => by
+      { toFun := fun x ↦ x
+        map_add' := fun _ _ ↦ rfl
+        map_smul' := fun k x ↦ by
           change HSMul.hSMul (α := (structureSheafRing Y.toRingedSpace).obj.obj (op ⊤))
             (β := F.val.obj (op ⊤)) _ x =
             HSMul.hSMul (α := (structureSheafRing Y.toRingedSpace).obj.obj (op ⊤))
@@ -91,16 +79,15 @@ def pushforwardCompSectionsIso :
           rfl }
     { hom := ModuleCat.ofHom (X := A) (Y := B) e
       inv := ModuleCat.ofHom (X := B) (Y := A)
-        { toFun := fun x => x
-          map_add' := fun _ _ => rfl
-          map_smul' := fun k x => (e.map_smul k x).symm }
+        { toFun := fun x ↦ x
+          map_add' := fun _ _ ↦ rfl
+          map_smul' := fun k x ↦ (e.map_smul k x).symm }
       hom_inv_id := rfl
-      inv_hom_id := rfl }) (fun _ => rfl)
+      inv_hom_id := rfl }) (fun _ ↦ rfl)
 
 variable (F : Y.Modules)
 
-/-- With `J` the chosen injective resolution of `ℱ` extended by zero to `ℤ`, `Rg_*ℱ ≅ g_*J` in
-`D(𝒪_{Spec K})`. -/
+/-- For the chosen injective resolution `J` of `ℱ`, `Rg_*ℱ ≅ g_*J` in `D(𝒪_{Spec K})`. -/
 def derivedPushforwardModuleIsoResolution :
     ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F ≅
       DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ _).obj
@@ -119,20 +106,18 @@ def derivedPushforwardModuleIsoResolution :
     (asIso ((derivedPushforwardUnit g.toLRSHom.toShHom).app
       ((HomotopyCategory.quotient _ (.up ℤ)).obj (injectiveResolution F).cochainComplex))).symm
 
-/-- The direct image `g_*J` of the chosen injective resolution, as a complex of
-`𝒪_{Spec K}`-modules. -/
+/-- The complex `g_*J` of `𝒪_{Spec K}`-modules, for the chosen injective resolution `J` of `ℱ`. -/
 abbrev pushforwardResolution : HomologicalComplex (Spec (.of K)).Modules (.up ℤ) :=
   ((modulePushforward g.toLRSHom.toShHom).mapHomologicalComplex (.up ℤ)).obj
     (injectiveResolution F).cochainComplex
 
-/-- The global sections `Γ(Y, J)` of the chosen injective resolution, as a complex of
-`Γ(Y, 𝒪_Y)`-modules. -/
+/-- The complex `Γ(Y, J)` of `Γ(Y, 𝒪_Y)`-modules, for the chosen injective resolution `J` of `ℱ`. -/
 abbrev sectionsResolution :
     HomologicalComplex (ModuleCat (Y.ringCatSheaf.obj.obj (op ⊤))) (.up ℤ) :=
   ((SheafOfModules.evaluation Y.ringCatSheaf (op ⊤)).mapHomologicalComplex (.up ℤ)).obj
     (injectiveResolution F).cochainComplex
 
-/-- The cohomology sheaves of `Rg_*ℱ` are the homology of `g_*J`. -/
+/-- The cohomology sheaves of `Rg_*ℱ` are those of `g_*J`. -/
 def homologyDerivedPushforwardModuleIso (i : ℤ) :
     (DerivedCategory.homologyFunctor (Spec (.of K)).Modules i).obj
         (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F) ≅
@@ -141,19 +126,18 @@ def homologyDerivedPushforwardModuleIso (i : ℤ) :
     (DerivedCategory.homologyFunctorFactorsh _ i).app _ ≪≫
     (HomotopyCategory.homologyFunctorFactors _ _ i).app _
 
-/-- `Γ(Spec K, g_*J) ≅ Γ(Y, J)` as complexes of `K`-modules, termwise
-`pushforwardCompSectionsIso`. -/
+/-- `Γ(Spec K, g_*J) ≅ Γ(Y, J)` as complexes of `K`-modules. -/
 def sectionsComplexIso :
     (moduleSpecΓFunctor.mapHomologicalComplex (.up ℤ)).obj (pushforwardResolution K g F) ≅
       ((ModuleCat.restrictScalars (sectionsRingHom K g)).mapHomologicalComplex (.up ℤ)).obj
         (sectionsResolution F) :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (pushforwardCompSectionsIso K g).app ((injectiveResolution F).cochainComplex.X n))
-    (fun i j _ => ((pushforwardCompSectionsIso K g).hom.naturality
+    (fun n ↦ (pushforwardCompSectionsIso K g).app ((injectiveResolution F).cochainComplex.X n))
+    (fun i j _ ↦ ((pushforwardCompSectionsIso K g).hom.naturality
       ((injectiveResolution F).cochainComplex.d i j)).symm)
 
-/-- Global sections over `Spec K` of the homology of `g_*J` are the homology of `Γ(Y, J)`,
-`K`-linearly. -/
+/-- The global sections over `Spec K` of the cohomology of `g_*J` are the cohomology of `Γ(Y, J)`,
+as `K`-modules. -/
 def sectionsHomologyIso (i : ℤ) :
     moduleSpecΓFunctor.obj ((pushforwardResolution K g F).homology i) ≅
       (ModuleCat.restrictScalars (sectionsRingHom K g)).obj
@@ -163,7 +147,7 @@ def sectionsHomologyIso (i : ℤ) :
   have hexact : PreservesFiniteLimits (ModuleCat.restrictScalars (sectionsRingHom K g)) ∧
       PreservesFiniteColimits (ModuleCat.restrictScalars (sectionsRingHom K g)) :=
     ((Functor.exact_tfae (ModuleCat.restrictScalars (sectionsRingHom K g))).out 2 4).mp
-      fun S hS => by
+      fun S hS ↦ by
         rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hS ⊢
         exact hS
   have := hexact.1
@@ -173,7 +157,7 @@ def sectionsHomologyIso (i : ℤ) :
     ((sectionsResolution F).sc i |>.mapHomologyIso
       (ModuleCat.restrictScalars (sectionsRingHom K g)))
 
-/-- `H^n(Y, ℱ)` over `K` is the homology of `Γ(Y, J)`, with scalars restricted to `K`. -/
+/-- `Hⁿ(Y, ℱ)` is the cohomology of `Γ(Y, J)`, as a `K`-module. -/
 def cohomologyOverFieldIsoHomology (n : ℕ) :
     cohomologyOverField K g F n ≅
       (ModuleCat.restrictScalars (sectionsRingHom K g)).obj
@@ -200,8 +184,8 @@ theorem isZero_homology_derivedPushforwardModule_of_neg {i : ℤ} (hi : i < 0) :
         ((injectiveResolution F).cochainComplex.isZero_of_isStrictlyGE 0 i hi)))
     (homologyDerivedPushforwardModuleIso K g F i)
 
-/-- On the spectrum of a field the derived-fibre Betti number is the dimension of the global
-sections of the cohomology. -/
+/-- For `E ∈ D(𝒪_{Spec K})` the `i`-th derived-fibre Betti number is the dimension of `Γ(Spec K,
+Hⁱ(E))`. -/
 theorem derivedFiberBetti_specField (E : DerivedCategory (Spec (.of K)).Modules)
     (hE : RingedSpace.IsPseudoCoherent (X := (Spec (.of K)).toRingedSpace) E) (i : ℤ)
     (pt : Spec (.of K)) :
@@ -224,8 +208,7 @@ theorem derivedFiberBetti_specField (E : DerivedCategory (Spec (.of K)).Modules)
 variable (hE : RingedSpace.IsPseudoCoherent (X := (Spec (.of K)).toRingedSpace)
   (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F))
 
-/-- For `n ≥ 0`, the `n`-th derived-fibre Betti number of `Rg_*ℱ` at the point of `Spec K` is
-`dim_K H^n(Y, ℱ)`. -/
+/-- For `n ≥ 0`, the `n`-th derived-fibre Betti number of `Rg_*ℱ` is `dim_K Hⁿ(Y, ℱ)`. -/
 theorem derivedFiberBetti_derivedPushforwardModule (n : ℕ) (pt : Spec (.of K)) :
     DerivedFibreBetti.derivedFiberBetti (Spec (.of K))
         (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F) hE n pt =
@@ -233,8 +216,7 @@ theorem derivedFiberBetti_derivedPushforwardModule (n : ℕ) (pt : Spec (.of K))
   rw [derivedFiberBetti_specField]
   exact (sectionsHomologyDerivedPushforwardIso K g F n).toLinearEquiv.finrank_eq
 
-/-- The derived-fibre Betti numbers of `Rg_*ℱ` at the point of `Spec K` vanish in negative
-degrees. -/
+/-- The derived-fibre Betti numbers of `Rg_*ℱ` vanish in negative degrees. -/
 theorem derivedFiberBetti_derivedPushforwardModule_of_neg {i : ℤ} (hi : i < 0)
     (pt : Spec (.of K)) :
     DerivedFibreBetti.derivedFiberBetti (Spec (.of K))
@@ -244,14 +226,13 @@ theorem derivedFiberBetti_derivedPushforwardModule_of_neg {i : ℤ} (hi : i < 0)
     (moduleSpecΓFunctor.map_isZero (isZero_homology_derivedPushforwardModule_of_neg K g F hi))
   exact Module.finrank_zero_of_subsingleton
 
-/-- The derived-fibre Euler characteristic of `Rg_*ℱ` at the point of `Spec K` is
-`∑ (-1)^n dim_K H^n(Y, ℱ)`. -/
+/-- The derived-fibre Euler characteristic of `Rg_*ℱ` is `∑ (-1)ⁿ dim_K Hⁿ(Y, ℱ)`. -/
 theorem chiDerivedFibre_derivedPushforwardModule (pt : Spec (.of K)) :
     DerivedFibreBetti.chiDerivedFibre (Spec (.of K))
         (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F) hE pt =
       ∑ᶠ n : ℕ, (-1 : ℤ) ^ n * (Module.finrank K (cohomologyOverField K g F n) : ℤ) := by
   rw [DerivedFibreBetti.chiDerivedFibre_apply]
-  set f : ℤ → ℤ := fun i => (i.negOnePow : ℤ) *
+  set f : ℤ → ℤ := fun i ↦ (i.negOnePow : ℤ) *
     (DerivedFibreBetti.derivedFiberBetti (Spec (.of K))
       (ProperFlatFibreEulerCharacteristic.derivedPushforwardModule g F) hE i pt : ℤ)
   have hsupp : Set.univ ∩ Function.support f = Set.range ((↑) : ℕ → ℤ) ∩ Function.support f := by
@@ -259,12 +240,12 @@ theorem chiDerivedFibre_derivedPushforwardModule (pt : Spec (.of K)) :
     simp only [Set.univ_inter, Set.mem_inter_iff, Set.mem_range, Function.mem_support,
       iff_and_self]
     intro hi
-    refine ⟨i.toNat, Int.toNat_of_nonneg (not_lt.1 fun hneg => hi ?_)⟩
+    refine ⟨i.toNat, Int.toNat_of_nonneg (not_lt.1 fun hneg ↦ hi ?_)⟩
     simp only [f, derivedFiberBetti_derivedPushforwardModule_of_neg K g F hE hneg,
       Nat.cast_zero, mul_zero]
   rw [← finsum_mem_univ, finsum_mem_inter_support_eq f _ _ hsupp,
     finsum_mem_range Nat.cast_injective]
-  refine finsum_congr fun n => ?_
+  refine finsum_congr fun n ↦ ?_
   simp only [f, derivedFiberBetti_derivedPushforwardModule, Int.coe_negOnePow_natCast]
 
 end AlgebraicGeometry.DerivedFibreOverField

@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
+public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.Algebra.Module.Projective
 public import Mathlib.RingTheory.GradedAlgebra.TensorProduct
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.BaseChangeOfSubmodule

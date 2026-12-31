@@ -2,88 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/QuadrupleUnique.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.LaurentPullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.UnionPullback
 
 /-!
-# Relative Proj as a functor: the witness of a strict equivalence is unique
+# Uniqueness of a strict equivalence
 
-Let `S` be a scheme, `𝒜` a graded `𝒪_S`-algebra (Situation 01NN) and `d` an integer. Two
-quadruples `(d, f : T → S, L, ψ)` and `(d, f, L', ψ')` over a test scheme `T` are *strictly
-equivalent* (Section 01NS) when there is an isomorphism `β : L ≅ L'` carrying `ψ` to `ψ'`, the
-composite `β ∘ ψ` being spelled through the isomorphism `γ` of Laurent algebras induced by `β`.
-`...RelativeProjQcohSheaf.Quadruple.StrictlyEquivalent` records that as an existential
-statement. This file proves that **the pair `(β, γ)` it asserts the existence of is uniquely
-determined**, so that the relation comes with a canonical comparison rather than a chosen one.
-
-## Why uniqueness is the interesting half
-
-A comparison that is merely chosen satisfies no identity it is not given. With uniqueness, every
-identity between composites of comparisons holds automatically, because both sides are
-comparisons of the same pair of quadruples: that is `Quadruple.eq_trans_of_witness` below, the
-statement that the comparison of `P` with `R` is the composite of the comparisons of `P` with `Q`
-and of `Q` with `R`. For a family of quadruples given on the members of an open cover, agreeing
-pairwise on the overlaps, that is the cocycle condition on the triple overlaps, which is what the
-glueing of the invertible modules `L` into a single invertible module consumes.
-
-## Where the surjectivity of `ψ` enters
-
-Section 01NS requires the degree-one component `f^*𝒜_d ⟶ L` of `ψ` to be surjective, and
-`Quadruple.epi_app_one` carries that. It is exactly the hypothesis that makes the witness unique:
-the two conditions on a witness say that `ψ ≫ γ = ψ'` in every degree, so in degree one two
-witnesses agree after composition with the epimorphism `ψ_1`, hence agree. The degree-one
-component of `γ` is `β` read through the identification `L^{⊗ 1} = L` of Tag 01CU, so `β` is
-determined as well, and `γ` is then determined in every other degree by its multiplicativity.
+Let `𝒜` be a graded algebra on a scheme `S` and `T` a scheme over `S`.  The isomorphism
+`L ≅ L'` that gives a strict equivalence of two quadruples is unique, and so is the isomorphism of
+the Laurent algebras.  Hence strict equivalences compose.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurent_app_eq_of_app_one`: **a homomorphism
-  of the Laurent algebras of two invertible modules is determined by its degree-one component**,
-  provided that component is the image of an isomorphism `L ≅ L'` under the identification
-  `L^{⊗ 1} = L`. This is the statement the implementation notes of
-  `...RelativeProjQcohSheaf.Quadruple` assert informally when they explain why recording a strict
-  equivalence as a pair `(β, γ)` describes the same relation as recording `β` alone.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.strictlyEquivalent_witness_unique`:
-  **the witness of a strict equivalence of quadruples is unique**, in both components.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.eq_trans_of_witness`: **the
-  comparisons of three quadruples compose**, the form in which uniqueness is consumed by a
-  glueing argument.
-
-## Implementation notes
-
-The degreewise statement is an induction out of degree one, two-sided, and it is the same
-induction as the one `...RelativeProjQcohSheaf.LaurentCongr.congrIso_mul` and
-`...RelativeProjQcohSheaf.UnionFunctor.pieceIso_hom_eq_laurentPullback` carry out. Upwards it is
-the successor comparison `L^{⊗ n} ⊗ L ≅ L^{⊗ (n+1)}` of Tag 01CU, which is invertible.
-Downwards there is no recursion to unfold — the negative tensor powers are iterates of a chosen
-quasi-inverse of right tensoring — so the step is taken by cancellation: the two sides in degree
-`n` become equal after tensoring on the right by `L'`, and tensoring by an invertible module is
-an equivalence, hence faithful.
-
-What turns the multiplicativity of a homomorphism of sheaves of graded algebras, which is stated
-on homogeneous local sections, into the commuting square the induction consumes is
-`...RelativeProjQcohSheaf.mulSheaf_comp_app`, and what identifies multiplication by the first
-power with the successor comparison is `...LaurentPullback.mulIso_one_right`. The multiplication
-of the Laurent algebra is read through `...LaurentPullback.mulSheaf_laurent`, which identifies
-the morphism-level multiplication of a sheaf of graded algebras with the coherent multiplication
-of Tag 01CU. `...RelativeProjQcohSheaf.mulSheaf_comp_app` is stated for a ringed space, and at a
-scheme its conclusion mixes `DCAG.RingedSpace.structureRingSheaf` with
-`AlgebraicGeometry.SheafedSpace.sheaf`; the two are equal by `rfl` and not syntactically equal,
-so a `rw` into it reports a missing pattern rather than the cause. The crossing is made once, by
-writing out the multiplicativity square at the spelling of a scheme and closing it by `exact`.
-
-Degree zero is reached by the downward step from degree one rather than from the unit law of Tag
-01CU: taking it that way avoids writing an identity morphism of the degree-zero piece, which is
-the one place where the definitionally equal spellings `(laurent L).piece 0`,
-`(laurent L').piece 0` and `𝟙_` would have to be reconciled inside a `rw`.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurent_app_eq_of_app_one`: a homomorphism of
+  Laurent algebras is determined by its component of degree one, if that is an isomorphism.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.strictlyEquivalent_witness_unique`: the
+  uniqueness.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.Quadruple.eq_trans_of_witness`: the composition.
 
 ## References
 
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
@@ -108,16 +51,8 @@ variable {T : Scheme.{u}} {L L' : SheafOfModules.{u} (structureRingSheaf T.toRin
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L]
   [DCAG.SheafOfModules.IsInvertible T.toRingedSpace.presheaf (isSheafStruct T) L']
 
-/-! ### A homomorphism of Laurent algebras is determined by its degree-one component -/
-
-/-- **The successor law of a homomorphism of the Laurent algebras.** A homomorphism `γ` whose
-degree-one component is an isomorphism `e : L ⟶ L'` read through the identification
-`L^{⊗ 1} = L` of Tag 01CU satisfies, in every integral degree, the commuting square expressing
-its component in degree `n + 1` through its component in degree `n` and `e`.
-
-This is the multiplicativity of `γ` in bidegree `(n, 1)`, with multiplication by the first power
-rewritten as the successor comparison `L^{⊗ n} ⊗ L ≅ L^{⊗ (n + 1)}` on either side and the
-identification `L^{⊗ 1} = L` cancelled out. -/
+/-- The component of degree `n + 1` of a homomorphism of Laurent algebras, in terms of those of
+degrees `n` and `1`. -/
 theorem laurent_succIso_comp_app (γ : laurent L ⟶ laurent L') (e : L ⟶ L')
     (hone : γ.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e) (n : ℤ) :
     (succIso L n).hom ≫ γ.app (n + 1) =
@@ -133,9 +68,8 @@ theorem laurent_succIso_comp_app (γ : laurent L ⟶ laurent L') (e : L ⟶ L')
   simp only [tensorHom_def', Category.assoc, MonoidalCategory.whiskerLeft_comp]
   rw [whisker_exchange_assoc (γ.app n) ((oneIsoL L').hom)]
 
-/-- The upward step: two homomorphisms of the Laurent algebras with the same degree-one
-component, which agree in degree `n`, agree in degree `n + 1`, because the successor comparison
-of Tag 01CU is invertible. -/
+/-- Two homomorphisms of Laurent algebras that agree in the degrees `1` and `n` agree in degree
+`n + 1`. -/
 private theorem laurent_app_eq_succ {γ γ' : laurent L ⟶ laurent L'} {e : L ⟶ L'}
     (hone : γ.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e)
     (hone' : γ'.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e)
@@ -143,11 +77,8 @@ private theorem laurent_app_eq_succ {γ γ' : laurent L ⟶ laurent L'} {e : L �
   refine (Iso.cancel_iso_hom_left (succIso L n) _ _).mp ?_
   rw [laurent_succIso_comp_app γ e hone n, laurent_succIso_comp_app γ' e hone' n, h]
 
-/-- The downward step, which is what reaches the negative degrees: the two components in degree
-`n` become equal after tensoring on the right by `L'`, and tensoring by an invertible module is
-an equivalence, hence faithful. The isomorphism cancelled on the left is the whiskering of the
-degree-one component, which is invertible because it comes from an isomorphism of the invertible
-modules. -/
+/-- Two homomorphisms of Laurent algebras that agree in degree `n + 1` and are the same isomorphism
+in degree `1` agree in degree `n`. -/
 private theorem laurent_app_eq_of_succ {γ γ' : laurent L ⟶ laurent L'} {e : L ≅ L'}
     (hone : γ.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e.hom)
     (hone' : γ'.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e.hom)
@@ -165,14 +96,8 @@ private theorem laurent_app_eq_of_succ {γ γ' : laurent L ⟶ laurent L'} {e : 
     (h4.trans
       (bridge_tensorRight T.toRingedSpace.presheaf (isSheafStruct T) (γ'.app n) L').symm)
 
-/-- **A homomorphism of the Laurent algebras of two invertible modules is determined by its
-degree-one component**, as soon as that component is the image of an isomorphism `e : L ≅ L'`
-under the identification `L^{⊗ 1} = L` of Tag 01CU: two such homomorphisms with the same `e`
-agree in every integral degree.
-
-The induction is two-sided out of degree one: upwards the successor comparison of Tag 01CU is
-invertible, downwards the whiskering `- ⊗ L'` is faithful. Degree zero is the downward step from
-degree one. -/
+/-- Two homomorphisms of Laurent algebras with the same isomorphism as component of degree `1` agree
+in every degree. -/
 theorem laurent_app_eq_of_app_one {γ γ' : laurent L ⟶ laurent L'} {e : L ≅ L'}
     (hone : γ.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e.hom)
     (hone' : γ'.app 1 ≫ (oneIsoL L').hom = (oneIsoL L).hom ≫ e.hom) (n : ℤ) :
@@ -190,22 +115,14 @@ namespace Quadruple
 variable {S : Scheme.{u}} {f : T ⟶ S}
   {A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf S.toRingedSpace)} {d : ℤ}
 
-/-- The first condition on a witness of a strict equivalence, read as the identification of the
-degree-one component of `γ` with `β` through `L^{⊗ 1} = L`. This is the form
-`laurent_app_eq_of_app_one` consumes. -/
+/-- The component of degree one of `γ` is `β`, up to the isomorphisms `L^{⊗ 1} ≅ L`. -/
 private theorem app_one_comp_oneIso {P Q : Quadruple f A d} (β : P.L ≅ Q.L)
     (γ : laurent P.L ≅ laurent Q.L) (h1 : γ.hom.app 1 = (pieceOneIso β).hom) :
     γ.hom.app 1 ≫ (oneIsoL Q.L).hom = (oneIsoL P.L).hom ≫ β.hom := by
   rw [show γ.hom.app 1 = P.oneIso.hom ≫ β.hom ≫ Q.oneIso.inv from h1]
   simp
 
-/-- **The witness of a strict equivalence of quadruples is unique.** Two pairs `(β, γ)` and
-`(β', γ')` witnessing the strict equivalence of the same two quadruples are equal.
-
-The degree-one components of `γ` and `γ'` agree because both compose with the degree-one
-component of `ψ`, an epimorphism by `Quadruple.epi_app_one`, to the degree-one component of
-`ψ'`; `β` and `β'` are those components read through `L^{⊗ 1} = L`, hence equal; and `γ` and
-`γ'` then agree in every degree by `laurent_app_eq_of_app_one`. -/
+/-- The pair `(β, γ)` that gives a strict equivalence of two quadruples is unique. -/
 theorem strictlyEquivalent_witness_unique {P Q : Quadruple f A d}
     {β β' : P.L ≅ Q.L} {γ γ' : laurent P.L ≅ laurent Q.L}
     (h1 : γ.hom.app 1 = (pieceOneIso β).hom)
@@ -220,17 +137,12 @@ theorem strictlyEquivalent_witness_unique {P Q : Quadruple f A d}
     ((app_one_comp_oneIso β γ h1).symm.trans
       (hone ▸ app_one_comp_oneIso β' γ' h1')))
   subst hβ
-  exact ⟨rfl, Iso.ext (SheafOfModules.GradedAlgebra.Hom.ext fun n =>
+  exact ⟨rfl, Iso.ext (SheafOfModules.GradedAlgebra.Hom.ext fun n ↦
       laurent_app_eq_of_app_one (e := β) (app_one_comp_oneIso β γ h1)
         (app_one_comp_oneIso β γ' h1') n)⟩
 
-/-- **The comparisons of three quadruples compose**: if `β` witnesses the strict equivalence of
-`P` with `Q`, `δ` that of `Q` with `R` and `ε` that of `P` with `R`, then `ε` is the composite of
-`β` and `δ`.
-
-This is the form in which the uniqueness of the witness is consumed by a glueing argument: for a
-family of quadruples on the members of an open cover which agree pairwise on the overlaps, it is
-the cocycle condition on the triple overlaps. -/
+/-- The isomorphisms of modules that give strict equivalences of `P` with `Q`, of `Q` with `R` and
+of `P` with `R` compose. -/
 theorem eq_trans_of_witness {P Q R : Quadruple f A d}
     {β : P.L ≅ Q.L} {γ : laurent P.L ≅ laurent Q.L}
     (h1 : γ.hom.app 1 = (pieceOneIso β).hom)
@@ -253,5 +165,3 @@ theorem eq_trans_of_witness {P Q R : Quadruple f A d}
 end Quadruple
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf
-
-end

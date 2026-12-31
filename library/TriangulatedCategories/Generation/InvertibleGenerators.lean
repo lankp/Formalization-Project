@@ -89,7 +89,7 @@ theorem shiftOrthogonal_shift {A X : C} (h : shiftOrthogonal A X) (m : ℤ) :
 /-- If `A` is compact and `F` is an exact functor which commutes with direct sums, the objects `X`
 such that `F(X)` receives only zero morphisms from the shifts of `A` form a localizing subcategory;
 so they are all the objects if they include generators. -/
-theorem shiftOrthogonal_obj_of_localizingClosure [HasCoproducts.{w} C] {D : Type*}
+theorem shiftOrthogonal_obj_of_localizingClosure {D : Type*}
     [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] (F : D ⥤ C) [F.CommShift ℤ]
     [F.IsTriangulated]
@@ -132,7 +132,7 @@ theorem shiftOrthogonal_of_tensorObj {G G' A X : C} (e : G ⊗ G' ≅ 𝟙_ C)
   rw [Functor.map_zero, ← cancel_epi (((tensorRight G).commShiftIso n).app A).inv, comp_zero]
   exact h n _
 
-variable [HasCoproducts.{w} C] [∀ X : C, (tensorRight X).IsTriangulated]
+variable [∀ X : C, (tensorRight X).IsTriangulated]
   [∀ (X : C) (J : Type w), PreservesColimitsOfShape (Discrete J) (tensorRight X)]
 
 /-- **Generation by the inverses of invertible generators.** Let `C` be a tensor triangulated

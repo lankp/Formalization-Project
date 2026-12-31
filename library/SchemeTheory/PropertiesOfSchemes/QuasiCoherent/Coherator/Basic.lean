@@ -2,33 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/Coherator/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.PropertiesOfSchemes.QuasiCoherent.Coherator.Grothendieck
 
 /-!
-# The coherator, limits and injectives in quasi-coherent modules
-
-For a scheme `X` the category `QCoh(𝒪_X)` of quasi-coherent `𝒪_X`-modules is Grothendieck
-abelian (`AlgebraicGeometry.quasicoherentModules_isGrothendieckAbelian`).  This file records
-the three consequences of that which [Stacks, Tag 077P] asserts: the inclusion of `QCoh(𝒪_X)`
-into all `𝒪_X`-modules has a right adjoint, the *coherator*; `QCoh(𝒪_X)` has all limits; and it
-has enough injectives.
+# The coherator, and limits and injectives of quasi-coherent modules
 
 ## Main results
 
 * `AlgebraicGeometry.quasicoherentInclusion_isLeftAdjoint`: the inclusion of the quasi-coherent
-  modules has a right adjoint.
-* `AlgebraicGeometry.quasicoherentModules_hasLimitsOfSize`: `QCoh(𝒪_X)` has all limits.
-* `AlgebraicGeometry.quasicoherentModules_enoughInjectives`: `QCoh(𝒪_X)` has enough
-  injectives.
+  modules has a right adjoint, the coherator.
+* `AlgebraicGeometry.quasicoherentModules_hasLimitsOfSize`: the category of quasi-coherent modules
+  has limits.
+* `AlgebraicGeometry.quasicoherentModules_enoughInjectives`: it has enough injectives.
 
 ## References
 
@@ -43,8 +34,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The inclusion of quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules has a right
-adjoint**, the coherator. -/
+/-- The inclusion of the quasi-coherent modules into all modules on a scheme has a right adjoint,
+the coherator. -/
 @[stacks 077P "coherator_adjoint", sga "6 II 3.2"]
 theorem quasicoherentInclusion_isLeftAdjoint (X : Scheme.{u}) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.IsLeftAdjoint :=
@@ -54,19 +45,17 @@ theorem quasicoherentInclusion_isLeftAdjoint (X : Scheme.{u}) :
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι⟩
   isLeftAdjoint_of_preservesColimits_of_isSeparating.{u} (isSeparator_separator _) _
 
-/-- **The category of quasi-coherent modules on a scheme has all limits.** -/
+/-- The category of quasi-coherent modules on a scheme has limits. -/
 @[stacks 077P "all_limits"]
 instance quasicoherentModules_hasLimitsOfSize (X : Scheme.{u}) :
     HasLimitsOfSize.{u, u}
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
   inferInstance
 
-/-- **The category of quasi-coherent modules on a scheme has enough injectives.** -/
+/-- The category of quasi-coherent modules on a scheme has enough injectives. -/
 @[stacks 077P "enough_injectives", sga "6 II 3.1" "more general"]
 instance quasicoherentModules_enoughInjectives (X : Scheme.{u}) :
     EnoughInjectives (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
   inferInstance
 
 end AlgebraicGeometry
-
-end

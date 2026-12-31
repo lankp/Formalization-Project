@@ -2,35 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CoherentSubmoduleColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentAbelian
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjectsDirected
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
 
 /-!
-# Coherent submodules of a quasi-coherent module on a locally Noetherian algebraic space
+# The coherent submodules of a quasi-coherent module
 
-Let `X` be a locally Noetherian algebraic space over a scheme `S` and `F` a quasi-coherent
-`𝒪_X`-module.  The coherent submodules of `F` form a directed system, and if `F` is a filtered
-colimit of coherent modules, then `F` is the colimit of its coherent submodules.
+The coherent submodules of a quasi-coherent module `F` on a locally Noetherian algebraic space form
+a filtered category.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.coherentSubobjectProperty` is the property of a subobject of `F`
-  that its underlying module is coherent.
-* `AlgebraicGeometry.Space.CoherentSubobject` is the category of coherent submodules of `F`,
-  `AlgebraicGeometry.Space.coherentSubobjectFunctor` the diagram they form and
-  `AlgebraicGeometry.Space.coherentSubobjectCocone` its canonical cocone with point `F`.
+* `AlgebraicGeometry.Space.CoherentSubobject`: the category of coherent submodules of `F`.
+* `AlgebraicGeometry.Space.coherentSubobjectCocone`: the cocone of their inclusions in `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFiltered_coherentSubobject`: the coherent submodules of a
-  quasi-coherent module on a locally Noetherian algebraic space form a directed system.
+* `AlgebraicGeometry.Space.isFiltered_coherentSubobject`: the category of coherent submodules is
+  filtered.
 
 ## References
 
@@ -50,38 +48,35 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
 
-/-- The property of a subobject of `F` that its underlying module is coherent. -/
+/-- A subobject of `F` is coherent if its underlying module is. -/
 def coherentSubobjectProperty (F : Modules.{u, u} B S hS X hX) :
     ObjectProperty (Subobject F) :=
-  fun G => IsCoherent B S hS X hX (G : Modules.{u, u} B S hS X hX)
+  fun G ↦ IsCoherent B S hS X hX (G : Modules.{u, u} B S hS X hX)
 
 /-- The category of coherent submodules of `F`, with the inclusions as morphisms. -/
 abbrev CoherentSubobject (F : Modules.{u, u} B S hS X hX) :=
   (coherentSubobjectProperty B S hS X hX F).FullSubcategory
 
-/-- The diagram of all coherent submodules of `F`. -/
+/-- The diagram of the coherent submodules of `F`. -/
 noncomputable def coherentSubobjectFunctor (F : Modules.{u, u} B S hS X hX) :
     CoherentSubobject B S hS X hX F ⥤ Modules.{u, u} B S hS X hX :=
   (coherentSubobjectProperty B S hS X hX F).ι ⋙ Subobject.underlying
 
-/-- The canonical cocone given by the inclusions of the coherent submodules of `F`. -/
+/-- The cocone of the inclusions of the coherent submodules in `F`. -/
 noncomputable def coherentSubobjectCocone (F : Modules.{u, u} B S hS X hX) :
     Cocone (coherentSubobjectFunctor B S hS X hX F) :=
   Cocone.mk F
-    { app := fun G => G.obj.arrow
-      naturality := fun {_ _} f => Subobject.underlying_arrow f.hom }
+    { app := fun G ↦ G.obj.arrow
+      naturality := fun {_ _} f ↦ Subobject.underlying_arrow f.hom }
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for image subobjects in the category of modules on the space is deep
-/-- On a locally Noetherian algebraic space, the image in a quasi-coherent module `F` of a
-morphism from a coherent module is a coherent submodule of `F`. -/
+/-- On a locally Noetherian algebraic space, the image of a coherent module in a quasi-coherent
+module is coherent. -/
 theorem isCoherent_imageSubobject
-    [Fact (HasEtaleLocalProperty B S hS X (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [Fact (HasEtaleLocalProperty B S hS X (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     {M F : Modules.{u, u} B S hS X hX} (f : M ⟶ F) (hM : IsCoherent B S hS X hX M)
     (hF : F.IsQuasicoherentOnSite) :
     IsCoherent B S hS X hX ((imageSubobject f : Subobject F) : Modules.{u, u} B S hS X hX) := by
   have hker := isClosedUnderKernels_quasicoherentSheaves B S hS X hX
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X hX)
   have hcoker := isClosedUnderCokernels_quasicoherentSheaves B S hS X hX
   have hq : ((imageSubobject f : Subobject F) :
       Modules.{u, u} B S hS X hX).IsQuasicoherentOnSite :=
@@ -92,10 +87,10 @@ theorem isCoherent_imageSubobject
   exact isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X hX
     (factorThruImageSubobject f) hq hM
 
-/-- The coherent submodules of a quasi-coherent `𝒪_X`-module on a locally Noetherian algebraic
-space form a directed system. -/
+/-- The coherent submodules of a quasi-coherent module on a locally Noetherian algebraic space form
+a filtered category. -/
 theorem isFiltered_coherentSubobject
-    [Fact (HasEtaleLocalProperty B S hS X (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    [Fact (HasEtaleLocalProperty B S hS X (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))]
     (F : Modules.{u, u} B S hS X hX) [F.IsQuasicoherentOnSite] :
     IsFiltered (CoherentSubobject B S hS X hX F) := by
   classical

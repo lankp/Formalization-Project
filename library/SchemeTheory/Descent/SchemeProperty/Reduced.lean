@@ -2,36 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SchemeProperty/Reduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Morphisms.UnderlyingMap
-public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Descent of reducedness along flat surjective morphisms
-
-A reduced source of a flat surjective morphism of schemes has reduced target.
+# Reducedness descends along flat surjective morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.isReduced_of_flat_of_surjective` shows that reducedness descends
-  along flat surjective morphisms of schemes.
-
-## Implementation notes
-
-Reducedness, flatness, and surjectivity are expressed by Mathlib's corresponding
-typeclasses on schemes and scheme morphisms. Reducedness of the target is checked stalkwise;
-at a point of the target, surjectivity supplies a preimage, and the induced map on stalks is
-a flat local homomorphism of local rings, hence faithfully flat by
-`Module.FaithfullyFlat.of_flat_of_isLocalHom`. Reducedness then descends along that map by
-`RingHom.FaithfullyFlat.isReduced`.
+* `AlgebraicGeometry.isReduced_of_flat_of_surjective`: the target of a flat surjective morphism with
+  reduced source is reduced.
 
 ## References
 
@@ -46,11 +30,12 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The target of a flat surjective morphism of schemes with reduced source is reduced. -/
-@[stacks 06QM, sga "3 VIB 2.1.2" "partial"]
+/-- The target of a flat surjective morphism of schemes with reduced source is reduced. See also
+[SGA, 3 VIB 2.1.2]. -/
+@[stacks 06QM]
 lemma isReduced_of_flat_of_surjective {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Flat f] [Surjective f] [IsReduced X] : IsReduced Y := by
-  refine @isReduced_of_isReduced_stalk Y (fun y => ?_)
+  refine @isReduced_of_isReduced_stalk Y (fun y ↦ ?_)
   obtain ⟨x, rfl⟩ := f.surjective y
   have hff : (f.stalkMap x).hom.FaithfullyFlat := by
     let : Algebra (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=

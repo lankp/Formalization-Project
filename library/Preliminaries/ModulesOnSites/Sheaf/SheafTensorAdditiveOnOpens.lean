@@ -2,40 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafTensorAdditiveOnOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.Bifunctor
 public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Mathlib.Topology.Sheaves.Sheaf
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 
 /-!
-# Additivity of the sheaf tensor product, named for the open-cover site of a space
+# The tensor product of sheaves of modules on a topological space is additive
 
-`DCAG.SheafOfModules.Tensor.sheafTensor_additive` and
-`DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive` are already global instances, proved for
-an arbitrary small site `(C, J)` from the two hypotheses `HasWeakSheafify J AddCommGrpCat.{max u
-v}` and `J.WEqualsLocallyBijective AddCommGrpCat.{max u v}`.  At the open-cover site `Opens Y` of
-a space `Y : TopCat.{u}` those two hypotheses hold (the site is essentially small), but instance
-search cannot find them on its own: it would have to solve `max ?v u =?= u` for the unknown
-category-level `?v` of `Opens Y` before it can even look for the hypotheses, and that equation
-has no unique solution. So every one of nine files restated `sheafTensor_additive` and
-`sheafTensor_obj_additive` by name, each time at its own sheaf of rings. This file gives that
-restatement one shared home, over an arbitrary space and sheaf of rings on it, so the nine copies
-can be replaced by `attribute [local instance]` lines pointing here.
+## Main results
 
-## Main definitions
-
-* `DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive`
-* `DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive`
-* `DCAG.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor`: the total tensor
-  complexes exist, at the same site.
+* `DCAG.Topology.SheafTensorAdditiveOnOpens.sheafTensorAdditive`: the instances of an arbitrary
+  site, for the site of open subsets.
 -/
 
 @[expose] public noncomputable section

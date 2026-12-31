@@ -2,90 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleSections
 
 /-!
-# The chart restriction of a quasi-coherent module as a functor
-
-`AlgebraicGeometry.Space.chartSmallEtaleRestriction`, `AlgebraicGeometry.Space.chartSchemeQcoh`
-and `AlgebraicGeometry.Space.chartSchemeModule` are all defined *objectwise*: each takes a module
-(and, for the last two, a proof of quasi-coherence) and returns a module, with no action on
-morphisms.  So there is nothing for
-`AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` to be natural in, and a morphism of
-`𝒪_X`-modules — such as the inclusion `ℐⁿ𝒢 ⟶ 𝒢` — cannot be transported to the chart at all.
-
-This file supplies the missing functors and the naturality square.  It is bookkeeping rather than
-mathematics: every ingredient is already natural.
+# Restriction of quasi-coherent modules to an étale chart as a functor
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartSchemeRestrictionFunctor`: restriction to the small étale site
-  of a chart, as a functor.
+* `AlgebraicGeometry.Space.chartSchemeRestrictionFunctor`: restriction of $𝒪_X$-modules to the small
+  étale site of an étale chart.
 * `AlgebraicGeometry.Space.chartSmallEtaleQcohFunctor`,
   `AlgebraicGeometry.Space.chartSchemeEtaleQcohFunctor`,
-  `AlgebraicGeometry.Space.chartSchemeQcohFunctor`: the same on the quasi-coherent modules, and
-  its composites with the two equivalences.
-* `AlgebraicGeometry.Space.chartSchemeModuleFunctor` and
-  `AlgebraicGeometry.Space.chartSchemeEtaleModuleFunctor`: the underlying sheaves of modules.
+  `AlgebraicGeometry.Space.chartSchemeQcohFunctor`: restriction of quasi-coherent modules to the
+  small étale site of the chart, to that of its scheme, and to the scheme itself.
+* `AlgebraicGeometry.Space.chartSchemeModuleFunctor`,
+  `AlgebraicGeometry.Space.chartSchemeEtaleModuleFunctor`: the last two with values in all modules.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartSchemeModuleFunctor_obj`,
-  `AlgebraicGeometry.Space.chartSchemeEtaleModuleFunctor_obj` and the `obj` lemmas beside them:
-  the functors agree on objects with the objectwise constructions, by `rfl`.
-* `DCAG.CategoryTheory.comp_unit_comp_map`: the abstract square built from the unit of an
-  adjunction and a commuting square out of the left adjoint.
-* `AlgebraicGeometry.Space.counit_naturality_chartSchemeEtaleQcohFunctor` and
-  `AlgebraicGeometry.Space.associatedModuleChartSchemeModuleIso_naturality`: the second factor of
-  the chart transport is natural.
-* `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality` and
-  `AlgebraicGeometry.Space.chartSchemeModuleFunctorIsoRestrictModule`: **the chart restriction of
-  a quasi-coherent `𝒪_X`-module is naturally isomorphic, as a functor of the module, to the
-  restriction along the inclusion of the small Zariski site of its restriction to the small étale
-  site of the chart scheme**, with
-  `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` as its components.
-
-## Implementation notes
-
-The functors are assembled from `CategoryTheory.SheafOfModules.overFunctor` and
-`CategoryTheory.SheafOfModules.pushforward` — `AlgebraicGeometry.Space.chartSmallEtaleRestriction`
-is their composite read at one object — then corestricted to the quasi-coherent modules by
-`CategoryTheory.ObjectProperty.lift` and composed with the inverses of the two comparison
-equivalences.  Every `obj` lemma below is `rfl`: the objectwise definitions were already these
-functors applied to an object, and the membership field of a full subcategory is a proposition.
-
-The naturality square has two halves, and both are naturality of something already natural:
-
-* the unit of `AlgebraicGeometry.SmallEtale.associatedModuleAdjunction`, which is where
-  `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` gets its first factor;
-* the counit of `AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'`, which is its second.
-
-What makes them compose is that
-`AlgebraicGeometry.Space.chartSchemeQcohFunctor` *is* `chartSchemeEtaleQcohFunctor` followed by
-the inverse of that equivalence, `AlgebraicGeometry.Space.chartSchemeQcohFunctor_eq`, and that
-the corestriction of the associated-module functor to the quasi-coherent modules is
-`CategoryTheory.ObjectProperty.lift`, so that composing it back with the inclusion returns the
-uncorestricted functor on the nose.
-
-**The square is glued by an abstract lemma, and that is not a stylistic choice.**  The concrete
-naturality goal is large, and on it every rewrite whose pattern is headed by a composition —
-`CategoryTheory.Category.assoc`, `CategoryTheory.Adjunction.unit_naturality`,
-`CategoryTheory.Functor.map_comp` — spends the entire heartbeat budget inside `isDefEq`, testing
-the pattern against each of the many composites and functor applications the goal contains.  The
-same rewrites on `DCAG.CategoryTheory.comp_unit_comp_map`, whose goal has four morphisms in it,
-are instant, and the concrete statement then follows from it by a single `exact`, whose
-definitional check decomposes into the component identifications, each of which is `rfl` on its
-own.  For the same reason
-`AlgebraicGeometry.Space.associatedModuleChartSchemeModuleIso_naturality` distributes
-`CategoryTheory.Functor.map_comp` by `Eq.trans` rather than by `rw ... at`: the rewrite leaves
-a subterm whose argument is not a composition, and deciding that costs the budget.
-
-No declaration here carries a `stacks` tag: this is an input to the reduction of Stacks 07UM to a
-chart, not an assertion of any tag.
+* `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality`: the isomorphism between
+  the restriction to the scheme of the chart and the restriction, along the inclusion of the opens,
+  of the module on the small étale site is natural.
 
 ## References
 
@@ -103,19 +46,9 @@ namespace DCAG.CategoryTheory
 
 open CategoryTheory
 
-/-- **A square built from the unit of an adjunction and a morphism out of the left adjoint.**
-Let `L ⊣ R`, let `a : P ⟶ Q` and let `cP : L.obj P ⟶ Y`, `cQ : L.obj Q ⟶ Y'` and `d : Y ⟶ Y'`
-make the evident square commute.  Then the two composites
-
-`P ⟶ Q ⟶ R(L Q) ⟶ R Y'`  and  `P ⟶ R(L P) ⟶ R Y ⟶ R Y'`
-
-agree.
-
-This is the shape of the naturality square of
-`AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule`, isolated so that the rewrites are
-performed on a goal of this size: the concrete goal is large enough that a rewrite whose pattern
-is headed by a composition spends the whole heartbeat budget in `isDefEq` on candidate
-subterms. -/
+/-- Let `L ⊣ R` be an adjunction and let `L.map a ≫ cQ = cP ≫ d` for morphisms `a : P ⟶ Q`, `cP :
+L.obj P ⟶ Y`, `cQ : L.obj Q ⟶ Y'` and `d : Y ⟶ Y'`. Then the square of `a`, `R.map d` and the
+morphisms `P ⟶ R.obj Y` and `Q ⟶ R.obj Y'` adjoint to `cP` and `cQ` commutes. -/
 theorem comp_unit_comp_map {C D : Type*} [Category C] [Category D] {L : C ⥤ D} {R : D ⥤ C}
     (adj : L ⊣ R) {P Q : C} (a : P ⟶ Q) {Y Y' : D} (cP : L.obj P ⟶ Y) (cQ : L.obj Q ⟶ Y')
     (d : Y ⟶ Y') (h : L.map a ≫ cQ = cP ≫ d) :
@@ -130,14 +63,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### Restriction to the small étale site of a chart, as a functor -/
+/-! ### Restriction to the small étale site of a chart -/
 
-/-- **The restriction of an `𝒪_X`-module to an étale chart, read on the small étale site of the
-chart, as a functor of the module.**
-
-This is `CategoryTheory.SheafOfModules.overFunctor` followed by the pushforward along the
-comparison functor of Stacks 04M0, which is what
-`AlgebraicGeometry.Space.chartSmallEtaleRestriction` is at one object. -/
+/-- The restriction of $𝒪_X$-modules to the small étale site of an étale chart, as a functor. -/
 noncomputable def chartSchemeRestrictionFunctor (V : SmallEtale B S hS X.1) :
     SheafOfModules.{u} (structureRingSheaf B S hS X) ⥤
       SheafOfModules.{u} (chartStructureRingSheaf B S hS X V) :=
@@ -151,11 +79,8 @@ noncomputable def chartSchemeRestrictionFunctor (V : SmallEtale B S hS X.1) :
       (isContinuous_chartLocalization_chartSpace B S hS X V)
       (𝟙 _)
 
-/-- **The restriction of a quasi-coherent `𝒪_X`-module to an étale chart, as a functor of the
-module**, with values in the quasi-coherent modules on the small étale site of the chart.
-
-The corestriction is possible by
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_chartSmallEtaleRestriction`. -/
+/-- The restriction of quasi-coherent $𝒪_X$-modules to the small étale site of an étale chart, as a
+functor to quasi-coherent modules. -/
 noncomputable def chartSmallEtaleQcohFunctor (V : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).FullSubcategory ⥤
@@ -164,13 +89,12 @@ noncomputable def chartSmallEtaleQcohFunctor (V : SmallEtale B S hS X.1) :
   ObjectProperty.lift _
     ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} (structureRingSheaf B S hS X)).ι ⋙
       chartSchemeRestrictionFunctor B S hS X V)
-    fun M => isQuasicoherentOnSite_chartSmallEtaleRestriction B S hS X M.obj M.property V
+    fun M ↦ isQuasicoherentOnSite_chartSmallEtaleRestriction B S hS X M.obj M.property V
 
-/-! ### The two transports, as functors -/
+/-! ### Restriction to the scheme of a chart -/
 
-/-- **The restriction of a quasi-coherent `𝒪_X`-module to the small étale site of an étale scheme
-chart, as a functor of the module.**  This is
-`AlgebraicGeometry.Space.chartSchemeEtaleQcoh` with its action on morphisms. -/
+/-- The restriction of quasi-coherent $𝒪_X$-modules to the small étale site of the scheme of an
+étale chart, as a functor to quasi-coherent modules. -/
 noncomputable def chartSchemeEtaleQcohFunctor (A : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).FullSubcategory ⥤
@@ -181,9 +105,8 @@ noncomputable def chartSchemeEtaleQcohFunctor (A : SmallEtale B S hS X.1) :
     (representedQuasicoherentEquivalence B S hS
       ((SmallEtale.toOver B S hS X.1).obj A)).inverse
 
-/-- **The chart restriction of a quasi-coherent `𝒪_X`-module, as a functor of the module**, with
-values in the quasi-coherent `AlgebraicGeometry.Scheme.Modules` on the chart scheme.  This is
-`AlgebraicGeometry.Space.chartSchemeQcoh` with its action on morphisms. -/
+/-- The restriction of quasi-coherent $𝒪_X$-modules to the scheme of an étale chart, as a functor to
+quasi-coherent modules. -/
 noncomputable def chartSchemeQcohFunctor (A : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).FullSubcategory ⥤
@@ -192,8 +115,8 @@ noncomputable def chartSchemeQcohFunctor (A : SmallEtale B S hS X.1) :
     (representedQuasicoherentSchemeEquivalence B S hS
       ((SmallEtale.toOver B S hS X.1).obj A)).inverse
 
-/-- **The chart restriction of a quasi-coherent `𝒪_X`-module as an
-`AlgebraicGeometry.Scheme.Modules` on the chart scheme, functorially in the module.** -/
+/-- The restriction of quasi-coherent $𝒪_X$-modules to the scheme of an étale chart, as a functor to
+all modules. -/
 noncomputable abbrev chartSchemeModuleFunctor (A : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).FullSubcategory ⥤
@@ -201,8 +124,8 @@ noncomputable abbrev chartSchemeModuleFunctor (A : SmallEtale B S hS X.1) :
   chartSchemeQcohFunctor B S hS X A ⋙
     (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).ι
 
-/-- **The restriction of a quasi-coherent `𝒪_X`-module to the small étale site of the chart
-scheme, as a sheaf of modules, functorially in the module.** -/
+/-- The restriction of quasi-coherent $𝒪_X$-modules to the small étale site of the scheme of an
+étale chart, as a functor to all modules. -/
 noncomputable abbrev chartSchemeEtaleModuleFunctor (A : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).FullSubcategory ⥤
@@ -213,15 +136,10 @@ noncomputable abbrev chartSchemeEtaleModuleFunctor (A : SmallEtale B S hS X.1) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (representedSchemeStructureSheaf B S hS ((SmallEtale.toOver B S hS X.1).obj A))).ι
 
-/-! ### Naturality of the chart transport -/
+/-! ### Naturality -/
 
-/-- **The counit of the equivalence of Descent, Proposition 03DX (2) is natural in the
-`𝒪_X`-module**, read in the category of quasi-coherent modules on the small étale site of the
-chart scheme.
-
-This is the naturality of that counit at the morphism which
-`AlgebraicGeometry.Space.chartSchemeEtaleQcohFunctor` produces, with the two sides spelled
-through the functors of this file. -/
+/-- The counit of the equivalence of Tag 03DX (2) at the restriction of a quasi-coherent
+$𝒪_X$-module is natural in the module. -/
 theorem counit_naturality_chartSchemeEtaleQcohFunctor (A : SmallEtale B S hS X.1)
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : M ⟶ N) :
@@ -243,12 +161,8 @@ theorem counit_naturality_chartSchemeEtaleQcohFunctor (A : SmallEtale B S hS X.1
       ((SmallEtale.toOver B S hS X.1).obj A).left.property).counitIso.hom.naturality
     ((chartSchemeEtaleQcohFunctor B S hS X A).map φ)
 
-/-- **The square identifying the associated module of the chart restriction with the restriction
-to the small étale site of the chart scheme is natural in the `𝒪_X`-module.**
-
-This is `AlgebraicGeometry.Space.counit_naturality_chartSchemeEtaleQcohFunctor` pushed forward
-along the inclusion of the quasi-coherent modules, which is where the corestriction of the
-associated-module functor to the quasi-coherent modules becomes that functor itself. -/
+/-- The isomorphism between the associated module of the restriction to the scheme of an étale chart
+and the restriction to its small étale site is natural in the $𝒪_X$-module. -/
 theorem associatedModuleChartSchemeModuleIso_naturality (A : SmallEtale B S hS X.1)
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : M ⟶ N) :
@@ -258,7 +172,7 @@ theorem associatedModuleChartSchemeModuleIso_naturality (A : SmallEtale B S hS X
       (associatedModuleChartSchemeModuleIso B S hS X N.obj N.property A).hom
     = (associatedModuleChartSchemeModuleIso B S hS X M.obj M.property A).hom ≫
       (chartSchemeEtaleModuleFunctor B S hS X A).map φ :=
-  have h := congrArg (fun k =>
+  have h := congrArg (fun k ↦
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (representedSchemeStructureSheaf B S hS
         ((SmallEtale.toOver B S hS X.1).obj A))).ι.map k)
@@ -270,12 +184,8 @@ theorem associatedModuleChartSchemeModuleIso_naturality (A : SmallEtale B S hS X
       (representedSchemeStructureSheaf B S hS
         ((SmallEtale.toOver B S hS X.1).obj A))).ι.map_comp _ _)))
 
-/-- **The chart transport is natural in the module**: the naturality square of
-`AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` for the functors of this file.
-
-Both halves are naturality of something already natural — the unit of the associated-module
-adjunction and the counit of the equivalence of Descent, Proposition 03DX (2) — and
-`DCAG.CategoryTheory.comp_unit_comp_map` is what glues them. -/
+/-- The isomorphism `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` is natural in the
+$𝒪_X$-module. -/
 theorem chartSchemeModuleIsoRestrictModule_naturality (A : SmallEtale B S hS X.1)
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : M ⟶ N) :

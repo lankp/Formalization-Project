@@ -10,7 +10,26 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FaithfullyFlatPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DirectImageDevissage
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Coherator.AffineDerivedPushforwardAcyclic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DirectImageInDerivedCategory
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.FppfDescent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.RelativeFinitePushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.StructureSheafComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
+public import Preliminaries.Categories.Adjunction.MateOfInvertibleCounit
+public import Preliminaries.Categories.Monoidal.InternalHomTransfer
 public import Preliminaries.CohomologyOnSites.DerivedTensor.UnitLeftIso
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomAdditive
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorComparison
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
+public import Preliminaries.DerivedCategories.HomFromSingleOfCycles
+public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
+public import Preliminaries.ModulesOnSites.Localization.FlatRestriction
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.OpenImmersions
 public import SchemeTheory.MoreOnMorphisms.EtaleCoverFiniteLocallyFree
 
 /-!
@@ -50,7 +69,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y Z T : AlgebraicSpaces B S hS}
 
@@ -125,11 +143,12 @@ private lemma exists_affine_etale_surjective_lift
       Etale ((BigFppfOver.toScheme B S hS).map f) ∧
       Surjective ((BigFppfOver.toScheme B S hS).map f) := by
   have : HasPullback y.hom w.hom := HasLimitsOfShape.has_limit _
-  have := BigFppfOver.isStableUnderBaseChange_inverseImage B S hS (@Surjective.{u})
+  have := CategoryTheory.MorphismProperty.inverseImage_isStableUnderBaseChange
+    (BigFppfOver.toScheme B S hS) (@Surjective.{u})
   have sq := IsPullback.of_hasPullback y w
   have hQqc : IsQuasiCompactSpace B S hS (pullback y w).1 :=
     isQuasiCompactSpace_of_iso B S hS (AlgebraicSpaces.isPullback_hom B S hS sq).isoPullback.symm
-      (isQuasiCompactSpace_pullback B S hS B.contains_terminal y.hom w.hom
+      (isQuasiCompactSpace_pullback B S hS y.hom w.hom
         (isAlgebraicSpace_yoneda B S hS U) Z.2
         (isQuasiCompactSpace_yoneda_of_isAffine B S hS U inferInstance) hWqc hZqs)
   obtain ⟨V, c, hV, hcs, hce⟩ :=
@@ -171,11 +190,11 @@ theorem PushMem.of_forall_opens_lift (T : BigFppfOver B S hS)
     (m : (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ Z)
     {I : Type*} [Finite I] [Nonempty I] (O : I → ((BigFppfOver.toScheme B S hS).obj T).Opens)
     (hO : ⨆ i, O i = ⊤) (hOc : ∀ i, CompactSpace (O i).toScheme)
-    (hl : ∀ i, ∃ g : yoneda.obj (siteOpenObject B S hS T (O i)) ⟶ W.1,
-      g ≫ w.hom = yoneda.map (siteOpenObjectInclusion B S hS T (O i)) ≫ m.hom) :
+    (hl : ∀ i, ∃ g : yoneda.obj (openSiteObject B S hS T (O i)) ⟶ W.1,
+      g ≫ w.hom = yoneda.map (openSiteObjectHom B S hS T (O i)) ≫ m.hom) :
     PushMem P m := by
-  have hTqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T) :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal T inferInstance
+  have hTqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T) :=
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS T inferInstance
   have hOo (i) := representableOpenSubobject_isOpen B S hS T (O i)
   have hOqc (i) := representableOpenSubobject_isQuasiCompact B S hS T (O i) (hOc i)
   refine pushMem_of_forall_openPointsSubspace (T := ⟨_, isAlgebraicSpace_yoneda B S hS T⟩) hTqs m
@@ -183,14 +202,14 @@ theorem PushMem.of_forall_opens_lift (T : BigFppfOver B S hS)
     (iUnion_range_pointsMap_representableOpenSubobject T O hO) fun i ↦ ?_
   obtain ⟨g, hg⟩ := hl i
   let e := representableOpenSubobjectIso B S hS T (O i)
-  have he : e.inv ≫ yoneda.map (siteOpenObjectInclusion B S hS T (O i)) =
+  have he : e.inv ≫ yoneda.map (openSiteObjectHom B S hS T (O i)) =
       (representableOpenSubobject B S hS T (O i)).ι :=
     (Iso.inv_comp_eq e).2 (Subfunctor.toRange_ι _).symm
   let k : (⟨_, (hOo i).1⟩ : AlgebraicSpaces B S hS) ⟶ W := ObjectProperty.homMk (e.inv ≫ g)
-  have h := hw.comp k (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal W.2 hWqs
+  have h := hw.comp k (isQuasiCompact_of_isQuasiCompactSpace B S hS W.2 hWqs
     (hOqc i) k.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal (hOo i).1
-      (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS B.contains_terminal hTqs _ (hOo i))
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS (hOo i).1
+      (isAbsolutelyQuasiSeparated_of_isOpenSubspace B S hS hTqs _ (hOo i))
         k.hom)
   have hk : k ≫ w = ObjectProperty.homMk (representableOpenSubobject B S hS T (O i)).ι ≫ m :=
     ObjectProperty.hom_ext _ ((Category.assoc _ _ _).trans ((congrArg (e.inv ≫ ·) hg).trans
@@ -216,13 +235,13 @@ theorem PushMem.of_isEtale_of_isAffine (hWqc : IsQuasiCompactSpace B S hS W.1)
   obtain ⟨T, _, p, I, _, _, O, hflat, hfp, hO, hOc, hl⟩ := exists_finiteLocallyFree_openCover_lift f
   obtain ⟨r⟩ := nonempty_retract_derivedModulePushforward_structureModule B S hS p hflat hfp
   have haff (X : BigFppfOver B S hS) (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj X)) :
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj X) :=
-    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal X inferInstance
+      IsAbsolutelyQuasiSeparated B S hS (yoneda.obj X) :=
+    isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS X inferInstance
   refine PushMem.of_retract (representedSpaceMap B S hS p)
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS
       (isAlgebraicSpace_yoneda B S hS U)
       (haff U inferInstance) (isQuasiCompactSpace_yoneda_of_isAffine B S hS T inferInstance) _)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
       (isAlgebraicSpace_yoneda B S hS T) (haff T inferInstance) _) r
     (PushMem.of_forall_opens_lift hw hWqs T _ O hO hOc fun i ↦ ?_)
   obtain ⟨g, hg⟩ := hl i
@@ -230,7 +249,7 @@ theorem PushMem.of_isEtale_of_isAffine (hWqc : IsQuasiCompactSpace B S hS W.1)
   have hsq : (pullback.fst y w).hom ≫ y.hom = (pullback.snd y w).hom ≫ w.hom :=
     congrArg (·.hom) (IsPullback.of_hasPullback y w).w
   have hg' : yoneda.map g ≫ c ≫ (pullback.fst y w).hom =
-      yoneda.map (siteOpenObjectInclusion B S hS T (O i)) ≫ yoneda.map p := by
+      yoneda.map (openSiteObjectHom B S hS T (O i)) ≫ yoneda.map p := by
     rw [← hf, ← yoneda.map_comp, hg, yoneda.map_comp]
   rw [Category.assoc, Category.assoc, ← hsq]
   exact ((Category.assoc _ _ _).trans (congrArg _ (Category.assoc _ _ _))).symm.trans

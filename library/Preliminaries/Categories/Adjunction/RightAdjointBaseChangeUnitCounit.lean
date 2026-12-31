@@ -2,41 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/RightAdjointBaseChangeUnitCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Adjunction.PushedForwardTwistedBaseChange
 
 /-!
-# The base change map of right adjoints against units and counits
+# The base change map of right adjoints and the counits
 
-In the situation of
-`library/Preliminaries/Categories/Adjunction/PushedForwardTwistedBaseChange.lean`
-— a square of categories whose four "pullbacks" `Lf, Lf', Lg, Lg'` have right adjoints
-`Rf, Rf', Rg, Rg'`, whose two "pushforwards" `Rf, Rf'` have right adjoints `a, a'`, and in which
-the mate `ξ : a' ⋙ Rg' ⟶ Rg ⋙ a` of the comparison of the composite pushforwards is invertible —
-the base change map `β : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` of pushforward along pullback and the base change
-map `α : a ⋙ Lg' ⟶ Lg ⋙ a'` of the right adjoints are compatible with the counits ("trace maps")
-and with the units of `Rf ⊣ a` and `Rf' ⊣ a'`:
-
-* `Lg(Tr_K) = Tr'_{Lg K} ∘ Rf'(α_K) ∘ β_{a K}`, the categorical content of [Stacks, Tag 0B6J];
-* `a'(β_M) ∘ α_{Rf M} ∘ Lg'(η_M) = η'_{Lg' M}`, the categorical content of [Stacks, Tag 0B6K].
-
-Only the invertibility of `ξ` is used, never that of `β`: the proofs are the source's, with the
-isomorphism `β^∨` of the source replaced by `ξ` and the pentagon of [Stacks, Tag 0B65] replaced by
-the defining property of `ξ` as the conjugate of `β` (`rightAdjointSquare_natTrans_eq`).
+Let `Lf, Lf', Lg, Lg'` be the functors of a commutative square with right adjoints
+`Rf, Rf', Rg, Rg'`, let `Rf ⊣ a` and `Rf' ⊣ a'`, and let the mate `ξ : a' ⋙ Rg' ⟶ Rg ⋙ a` be an
+isomorphism. The base change maps `β : Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` and `α : a ⋙ Lg' ⟶ Lg ⋙ a'` are
+compatible with the counits: `Lg(Tr_K)` is the composite of `β_{a K}`, of `Rf'(α_K)` and of
+`Tr'_{Lg K}`.
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.mateEquiv_symm_app_leftAdjointUniq` — the inverse mate of a
-  square of right adjoints changes by conjugation with `Adjunction.leftAdjointUniq` when the left
-  adjoints are replaced by other left adjoints of the same functors.
+* `DCAG.CategoryTheory.BaseChange.mateEquiv_symm_app_leftAdjointUniq`: the inverse mate for other
+  choices of the left adjoints
+* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq`: a formula for `α_K`
+* `DCAG.CategoryTheory.BaseChange.map_counit_eq_twoSquare_comp_map_rightAdjointBaseChange`: the
+  compatibility with the counits
 
-* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq` — `α_K` through the unit of
-  `Lg ⊣ Rg`, `ξ⁻¹` and the counit of `Lg' ⊣ Rg'`.
-* `DCAG.CategoryTheory.BaseChange.map_counit_eq_twoSquare_comp_map_rightAdjointBaseChange` —
-  the trace maps agree via `α` and `β`.
+## References
+
+* [Stacks Project, Tag 0B6J](https://stacks.math.columbia.edu/tag/0B6J)
 -/
 
 @[expose] public noncomputable section
@@ -45,10 +37,9 @@ open CategoryTheory
 
 namespace DCAG.CategoryTheory.BaseChange
 
-/-- **The inverse mate under other choices of left adjoints.** For `x : R₁ ⋙ G ⟶ H ⋙ R₂` and two
-pairs of left adjoints `L₁, L₁'` of `R₁` and `L₂, L₂'` of `R₂`, the inverse mate for the primed
-adjunctions is the inverse mate for the unprimed ones, conjugated by the comparisons
-`Adjunction.leftAdjointUniq` of the left adjoints. -/
+/-- Let `x : R₁ ⋙ G ⟶ H ⋙ R₂`, and let `L₁, L₁'` be left adjoints of `R₁` and `L₂, L₂'` left
+adjoints of `R₂`. The inverse mates of `x` for the two choices correspond to each other through the
+isomorphisms `L₁ ≅ L₁'` and `L₂ ≅ L₂'`. -/
 theorem mateEquiv_symm_app_leftAdjointUniq {C D E F : Type*} [Category C] [Category D]
     [Category E] [Category F] {G : C ⥤ E} {H : D ⥤ F} {L₁ L₁' : C ⥤ D} {R₁ : D ⥤ C}
     {L₂ L₂' : E ⥤ F} {R₂ : F ⥤ E} (adj₁ : L₁ ⊣ R₁) (adj₁' : L₁' ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
@@ -60,11 +51,11 @@ theorem mateEquiv_symm_app_leftAdjointUniq {C D E F : Type*} [Category C] [Categ
   have e : ∀ {L₁ : C ⥤ D} {L₂ : E ⥤ F} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (K : C),
       ((mateEquiv adj₁ adj₂).symm x).app K =
       L₂.map (G.map (adj₁.unit.app K)) ≫ L₂.map (x.app (L₁.obj K)) ≫
-        adj₂.counit.app (H.obj (L₁.obj K)) := fun _ _ K => by simp [mateEquiv]
+        adj₂.counit.app (H.obj (L₁.obj K)) := fun _ _ K ↦ by simp [mateEquiv]
   set u := Adjunction.leftAdjointUniq adj₁ adj₁'
   set u' := Adjunction.leftAdjointUniq adj₂' adj₂
   have n₁ : ∀ {P Q : E} (φ : P ⟶ Q), u'.hom.app P ≫ L₂.map φ = L₂'.map φ ≫ u'.hom.app Q :=
-    fun φ => (u'.hom.naturality φ).symm
+    fun φ ↦ (u'.hom.naturality φ).symm
   have n₂ : x.app (L₁.obj K) ≫ R₂.map (H.map (u.hom.app K)) =
       G.map (R₁.map (u.hom.app K)) ≫ x.app (L₁'.obj K) :=
     (x.naturality (u.hom.app K)).symm
@@ -106,8 +97,8 @@ private lemma twoSquare_app_comp_counit_aux (N : S') :
   rw [← rightAdjointSquare_natTrans_eq] at h
   simpa only [Adjunction.comp_counit_app, Functor.comp_map, Functor.comp_obj] using h.symm
 
-/-- **The base change map of right adjoints at an object**: `α_K` is `Lg'` of `a` of the unit of
-`Lg ⊣ Rg` at `K`, then `Lg'` of `ξ⁻¹` at `Lg K`, then the counit of `Lg' ⊣ Rg'`. -/
+/-- The map `α_K` is the composite of `Lg'` of `a` of the unit of `Lg ⊣ Rg` at `K`, of `Lg'` of
+`ξ⁻¹` at `Lg K` and of the counit of `Lg' ⊣ Rg'`. -/
 theorem rightAdjointBaseChange_app_eq (K : S) :
     (rightAdjointBaseChange adjf adjf' adjg adjg' eg ef adja adja').app K =
       Lg'.map (a.map (adjg.unit.app K)) ≫
@@ -125,9 +116,8 @@ theorem rightAdjointBaseChange_app_eq (K : S) :
   rw [h₁, reassoc_of% h₂, ← a'.map_comp, adjg.left_triangle_components, a'.map_id,
     Category.comp_id]
 
-/-- **[Stacks, Tag 0B6J] over abstract adjunctions: the trace maps agree via the base change
-maps.** `Lg` of the counit of `Rf ⊣ a` at `K` is the base change map `β` at `a K`, followed by
-`Rf'` of the base change map `α` at `K` and the counit of `Rf' ⊣ a'` at `Lg K`. -/
+/-- `Lg` of the counit of `Rf ⊣ a` at `K` is the composite of `β` at `a K`, of `Rf'` of `α` at `K`
+and of the counit of `Rf' ⊣ a'` at `Lg K`. -/
 theorem map_counit_eq_twoSquare_comp_map_rightAdjointBaseChange (K : S) :
     Lg.map (adja.counit.app K) =
       (twoSquare adjf adjf' eg ef).app (a.obj K) ≫

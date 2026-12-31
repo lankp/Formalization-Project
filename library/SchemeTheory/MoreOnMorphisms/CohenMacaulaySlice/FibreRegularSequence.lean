@@ -2,43 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/CohenMacaulaySlice/FibreRegularSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MoreOnMorphisms.Defs
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.Serre.Reduced
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
+public import Preliminaries.CommutativeAlgebra.Depth.Criteria
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.AlgebraicGeometry.Fiber
+public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
 
 /-!
-# Lifting a maximal regular sequence of a Cohen–Macaulay fibre to the source
-
-Let `f : X ⟶ S` be a morphism of schemes with locally Noetherian fibres and let `x : X` be a
-point at which `f` is Cohen–Macaulay.  The local ring of the fibre through `x` then carries a
-regular sequence whose length is its Krull dimension, and because the fibre inclusion is
-surjective on stalks that sequence lifts to a family of germs at `x` on `X`.
+# Lifting a maximal regular sequence of a Cohen–Macaulay fibre
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.exists_lift_fibre_isRegular_of_isCohenMacaulayLocalRing`: a family
-  of germs at `x` whose length is the Krull dimension of the fibre's local ring and whose image in
-  that local ring is a regular sequence.
-
-## Implementation notes
-
-The sequence in the fibre comes from `exists_isRegular_length_eq_depth_of_cohenMacaulay`, whose
-length is the depth; Cohen–Macaulayness is exactly the statement that the depth agrees with
-`Module.supportDim`, which is the Krull dimension by `Module.supportDim_self_eq_ringKrullDim`.
-
-The lift is a family `Fin r → 𝒪_{X, x}`; a germ at `x` is transported to a germ at the image of
-the fibre point by the dependent rewrite along `Scheme.Hom.fiberι_asFiber`.
+* `DCAG.AlgebraicGeometry.exists_lift_fibre_isRegular_of_isCohenMacaulayLocalRing`: if the local
+  ring of the fibre of `f : X ⟶ S` through `x` is Cohen–Macaulay of dimension `r`, then there are
+  `r` elements of `𝒪_{X, x}` whose images in it form a regular sequence.
 
 ## References
 
-* [Stacks Project, Tag 0570](https://stacks.math.columbia.edu/tag/0570)
-* [Stacks Project, Tag 045R](https://stacks.math.columbia.edu/tag/045R)
+* [Stacks Project, Lemma 37.23.4 (Tag 0570)](https://stacks.math.columbia.edu/tag/0570)
 -/
 
 @[expose] public section
@@ -49,23 +39,14 @@ universe u
 
 namespace DCAG.AlgebraicGeometry
 
-/-- Transporting a germ along an equality of points and back is the identity. -/
-theorem cast_symm_cast_eq {α : Sort*} {β : α → Sort*} {a b : α} (h : a = b) (y : β a) :
+/-- The transport along an equality followed by the transport back is the identity. -/
+private theorem cast_symm_cast_eq {α : Sort*} {β : α → Sort*} {a b : α} (h : a = b) (y : β a) :
     h.symm ▸ (h ▸ y) = y := by
   cases h
   rfl
 
-/-- Two successive transports of a germ along equalities of points compose. -/
-theorem cast_cast_eq {α : Sort*} {β : α → Sort*} {a b c : α} (h : a = b) (g : b = c) (y : β a) :
-    g ▸ (h ▸ y) = h.trans g ▸ y := by
-  cases h
-  cases g
-  rfl
-
-/-- **A maximal regular sequence of a Cohen–Macaulay fibre lifts to germs on the source.**  If
-the local ring of the fibre of `f` through `x` is Cohen–Macaulay, there is a family of germs of
-`𝒪_X` at `x` whose image in that local ring is a regular sequence of length its Krull
-dimension. -/
+/-- If the local ring of the fibre of `f` through `x` is Cohen–Macaulay, there are elements of
+`𝒪_{X, x}`, as many as its Krull dimension, whose images in it form a regular sequence. -/
 theorem exists_lift_fibre_isRegular_of_isCohenMacaulayLocalRing {X S : Scheme.{u}} (f : X ⟶ S)
     (x : X) (hf : ∀ y : S, IsLocallyNoetherian (f.fiber y))
     (hCM : letI := hf (f x)
@@ -73,28 +54,24 @@ theorem exists_lift_fibre_isRegular_of_isCohenMacaulayLocalRing {X S : Scheme.{u
     ∃ (r : ℕ) (h : Fin r → X.presheaf.stalk x),
       (r : WithBot ℕ∞) = ringKrullDim ((f.fiber (f x)).presheaf.stalk (f.asFiber x)) ∧
         RingTheory.Sequence.IsRegular ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
-          (List.ofFn fun i : Fin r =>
+          (List.ofFn fun i : Fin r ↦
             ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom
               ((f.fiberι_asFiber x).symm ▸ h i)) := by
-  classical
   let _ := hf (f x)
   set R := (f.fiber (f x)).presheaf.stalk (f.asFiber x)
-  obtain ⟨ss, -, hssreg, hsslen⟩ := exists_isRegular_length_eq_depth_of_cohenMacaulay hCM
+  obtain ⟨ss, -, hreg, hlen⟩ := exists_isRegular_length_eq_depth_of_cohenMacaulay hCM
   have hdepth : (Module.depthSup R (IsLocalRing.maximalIdeal R) R : WithBot ℕ∞) =
       ringKrullDim R := by
     rwa [← Module.supportDim_self_eq_ringKrullDim]
-  have hssdim : (ss.length : WithBot ℕ∞) = ringKrullDim R :=
-    (congrArg (fun n : ℕ∞ => (n : WithBot ℕ∞)) hsslen).trans hdepth
-  choose h₀ hh₀ using fun i => (f.fiberι (f x)).stalkMap_surjective (f.asFiber x) (ss.get i)
-  refine ⟨ss.length, fun i => f.fiberι_asFiber x ▸ h₀ i, hssdim, ?_⟩
-  have hfun : (fun i : Fin ss.length =>
+  choose h hh using fun i ↦ (f.fiberι (f x)).stalkMap_surjective (f.asFiber x) (ss.get i)
+  refine ⟨ss.length, fun i ↦ f.fiberι_asFiber x ▸ h i,
+    (congrArg (fun n : ℕ∞ ↦ (n : WithBot ℕ∞)) hlen).trans hdepth, ?_⟩
+  have hfun : (fun i : Fin ss.length ↦
       ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom
-        ((f.fiberι_asFiber x).symm ▸ (f.fiberι_asFiber x ▸ h₀ i))) = ss.get := by
+        ((f.fiberι_asFiber x).symm ▸ (f.fiberι_asFiber x ▸ h i))) = ss.get := by
     funext i
-    rw [cast_symm_cast_eq (β := fun z => ↑(X.presheaf.stalk z)) (f.fiberι_asFiber x) (h₀ i)]
-    exact hh₀ i
+    rw [cast_symm_cast_eq (β := fun z ↦ ↑(X.presheaf.stalk z)) (f.fiberι_asFiber x) (h i)]
+    exact hh i
   rwa [hfun, List.ofFn_get]
 
 end DCAG.AlgebraicGeometry
-
-end

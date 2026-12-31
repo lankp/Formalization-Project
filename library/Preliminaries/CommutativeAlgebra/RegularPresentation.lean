@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.RingTheory.Localization.Algebra
 public import Mathlib.RingTheory.RegularLocalRing.Polynomial
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.LocalRing
@@ -66,17 +69,19 @@ private theorem topologicalKrullDimAt_eq_natCast_sub [Algebra.FiniteType k S] {n
   refine le_antisymm ?_ (le_iInf fun ⟨U, hx, hU⟩ ↦ ?_)
   · exact (PrimeSpectrum.topologicalKrullDimAt_le_ringKrullDim_of_notMem x (g := 1)
       x.isPrime.one_notMem (Localization.Away (1 : S))).trans
-        (gci_localization_dim k S 1 n c f e hdim (hne 1 x.isPrime.one_notMem)).le
+        (ringKrullDim_localizationAway_quotient_span_range k S 1 n c f e hdim
+          (hne 1 x.isPrime.one_notMem)).le
   · obtain ⟨_, ⟨g, rfl⟩, hxg, hgU⟩ :=
       PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx hU
-    exact (gci_localization_dim_ge k S g n c f e (hne g hxg)).trans
+    exact (le_ringKrullDim_localizationAway_quotient_span_range k S g n c f e (hne g hxg)).trans
       ((PrimeSpectrum.ringKrullDim_le_topologicalKrullDim_basicOpen g
         (Localization.Away g)).trans (topologicalKrullDim_le_of_subset hgU))
 
 /-- Let `S ≅ k[x₁, …, xₙ]/(f₁, …, f_c)` be a presentation of an algebra over a field with
 `dim S = n - c`.  For a prime `q` of `S` with inverse image `q'` in the polynomial ring,
 `height q' = height q + c`: every localization of `S` away from an element has dimension `n - c`
-(AxiomMath's `gci_localization_dim_ge`), so the dimension of `Spec S` at `q` is `n - c`, and the
+(AxiomMath's `le_ringKrullDim_localizationAway_quotient_span_range`), so the dimension of `Spec S`
+at `q` is `n - c`, and the
 codimension formula `PrimeSpectrum.topologicalKrullDimAt_add_height_comap_eq_natCard_add_height`
 applies. -/
 theorem height_comap_eq_height_add {n c : ℕ} (f : Fin c → MvPolynomial (Fin n) k)

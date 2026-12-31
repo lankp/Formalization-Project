@@ -2,45 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageVanishingOnCoveringChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseHigherDirectImageAcyclic
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyBaseChangeMap
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatBaseChangePushforwardCollapse
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentUnconditional
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentImpliesCartesian
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCoveringSet
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompIsoEtaleRestriction
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsTerminalChart
-public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageSectionsOverChart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.RlimBasic
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.Varieties.Geometrically.Reduced
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.GlobalSectionsTerminalChart
+import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsTerminalObject
 
 /-!
-# Vanishing of a higher direct image from one covering chart
-
-Let `p : X ⟶ Y` be a representable, quasi-compact and quasi-separated morphism of algebraic spaces
-and let `U` be an affine étale chart of `Y` which covers the final object of the small étale site
-of `Y`.  This file proves that `R^q p_* M = 0`, for a quasi-coherent `𝒪_X`-module `M`, as soon as
-the cohomology `H^q(X ×_Y U, M)` of the base change over the single chart `U` vanishes.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isZero_of_isAffineSpace_of_isZero_globalSections`: a quasi-coherent
-  module on an affine algebraic space with no global sections is zero.
+# A quasi-coherent module without global sections on an affine space
 
 ## References
 
-* [Stacks Project, Tag 071Z](https://stacks.math.columbia.edu/tag/071Z)
-* [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
-* [Stacks Project, Tag 08AQ](https://stacks.math.columbia.edu/tag/08AQ)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.SheafOfModules.Tensor (ringSheaf)
@@ -48,16 +49,13 @@ open DCAG.Cohomology.SiteModules
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-noncomputable section
-
 universe u
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A sheaf of modules on the small étale site is zero if every section restricts to zero along
-every arrow of some covering sieve. -/
+/-- A module is zero if each of its sections restricts to zero on some covering. -/
 private theorem isZero_of_forall_locally_restrict_eq_zero (Y : AlgebraicSpaces B S hS)
     (K : Modules.{u, u} B S hS Y.1 Y.2)
     (h : ∀ V : SmallEtale B S hS Y.1, ∃ T ∈ (SmallEtale.topology B S hS Y.1) V,
@@ -71,7 +69,7 @@ private theorem isZero_of_forall_locally_restrict_eq_zero (Y : AlgebraicSpaces B
   exact subsingleton_of_forall_eq 0 fun x ↦
     DCAG.SheafOfModules.eq_zero_of_locally_eq_zero x hT fun _ g hg ↦ hT0 g hg x
 
-/-- A quasi-coherent module on an affine algebraic space with no global sections is zero. -/
+/-- A quasi-coherent module on an affine algebraic space is zero if its global sections are. -/
 theorem isZero_of_isAffineSpace_of_isZero_globalSections (Y : AlgebraicSpaces B S hS)
     (hY : IsAffineSpace B S hS Y.1) (M : Modules.{u, u} B S hS Y.1 Y.2)
     (hM : M.IsQuasicoherentOnSite)
@@ -83,8 +81,8 @@ theorem isZero_of_isAffineSpace_of_isZero_globalSections (Y : AlgebraicSpaces B 
     have hz := h.of_iso ((globalSectionsIsoEvaluation
       (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) hV).app M).symm
     rw [ModuleCat.isZero_iff_subsingleton] at hz ⊢
-    exact ⟨fun a b ↦ congrArg ULift.down (@Subsingleton.elim _ hz (ULift.up a) (ULift.up b))⟩
-  have hcart := SmallEtale.isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
+    exact ⟨fun a b ↦ congrArg ULift.down (hz.allEq (ULift.up a) (ULift.up b))⟩
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM
   have hzaff : ∀ W : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 W →
       IsZero (M.val.obj (op W)) := by
     intro W hW
@@ -107,5 +105,3 @@ theorem isZero_of_isAffineSpace_of_isZero_globalSections (Y : AlgebraicSpaces B 
     ((congrArg (M.val.map g'.op) h0).trans (map_zero _))
 
 end AlgebraicGeometry.Space
-
-end

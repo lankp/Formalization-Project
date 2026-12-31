@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/PolynomialBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Polynomial.AlgebraMap
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.TensorProduct.Basic
+public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # Polynomial rings and extension of the coefficient algebra
@@ -69,7 +67,6 @@ theorem polynomialRight_X :
 
 /-- The comparison isomorphism identifies the polynomials whose coefficients lie in the right
 factor with the polynomials over the right factor. -/
-@[simp]
 theorem polynomialRight_map_includeRight (p : Polynomial S) :
     polynomialRight R A S (p.map (includeRight : S →ₐ[R] A ⊗[R] S).toRingHom) =
       includeRight p := by

@@ -2,34 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/LocallySurjectiveBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 public import Mathlib.CategoryTheory.Sites.LocallySurjective
 
 /-!
 # Local surjectivity of presheaves of types is stable under base change
 
-A base change of a locally surjective map of presheaves of types is locally surjective: if
-`f : F ⟶ G` is locally surjective and the square with sides `p : W ⟶ G'`, `q : W ⟶ F`,
-`g : G' ⟶ G` and `f` is a pullback square, then `p` is locally surjective.
-
 ## Main results
 
-* `CategoryTheory.Presheaf.isLocallySurjective_of_isPullback`: local surjectivity is inherited
-  by the projection of a pullback square.
-
-## Implementation notes
-
-The statement is for `Type`-valued presheaves, where a pullback square is detected objectwise:
-evaluation at an object of the site preserves limits, so the fibre product of presheaves has the
-expected sections. Over a map in the image sieve of `f` at the section pushed forward along `g`,
-the local lift of that section and the section itself agree over `G`, hence come from a section
-of `W`. This shows that the image sieve of `f` at the pushed section refines the image sieve of
-`p`, which is therefore covering.
+* `CategoryTheory.Presheaf.isLocallySurjective_of_isPullback`: a base change of a locally
+  surjective map of presheaves of types is locally surjective.
 -/
 
 @[expose] public section
@@ -42,20 +28,8 @@ namespace CategoryTheory.Presheaf
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- **Local surjectivity is stable under base change.** If the square
-
-```
-W --q--> F
-|        |
-p        f
-v        v
-G' --g-> G
-```
-
-is a pullback square of presheaves of types and `f` is locally surjective, then so is `p`.
-
-Local surjectivity of `f` is an instance argument, named `hf` so that a caller holding it as a
-hypothesis can supply it as `(hf := ‹_›)`. -/
+/-- A base change `p : W ⟶ G'` of a locally surjective map `f : F ⟶ G` of presheaves of types is
+locally surjective. -/
 theorem isLocallySurjective_of_isPullback {W F G' G : Cᵒᵖ ⥤ Type w}
     {p : W ⟶ G'} {q : W ⟶ F} {g : G' ⟶ G} {f : F ⟶ G} (h : IsPullback p q g f)
     [hf : IsLocallySurjective J f] :

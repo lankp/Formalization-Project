@@ -31,6 +31,7 @@ functors commuting with the shifts.
 
 ## Main results
 
+* `CategoryTheory.hasPolynomialExtGrowth_iff`: the bound in the definition.
 * `CategoryTheory.hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank`: over a division
   ring, the groups are finite-dimensional and their dimensions form a sequence of polynomial growth.
 * `CategoryTheory.hasPolynomialExtGrowth_map_iff`: invariance under a fully faithful linear
@@ -64,14 +65,19 @@ variable [Semiring k] [Linear k C]
 
 variable {k}
 
+/-- `HasPolynomialExtGrowth` in terms of its bound. -/
+theorem hasPolynomialExtGrowth_iff {E F : C} : HasPolynomialExtGrowth k E F ↔
+    ∃ c d : ℕ, ∀ n : ℕ, Module.rank k (E ⟶ F⟦(n : ℤ)⟧) ≤ ((c * (n + 1) ^ d : ℕ) : Cardinal.{v}) :=
+  .rfl
+
 /-- Polynomial growth of extensions passes along `k`-linear injections
 $\operatorname{Hom}(E, F[n]) \to \operatorname{Hom}(E', F'[n])$. -/
 theorem HasPolynomialExtGrowth.of_injective {D : Type u'} [Category.{v'} D] [Preadditive D]
     [HasShift D ℤ] [Linear k D] {E F : C} {E' F' : D} (h : HasPolynomialExtGrowth k E' F')
     (φ : ∀ n : ℕ, (E ⟶ F⟦(n : ℤ)⟧) →ₗ[k] (E' ⟶ F'⟦(n : ℤ)⟧))
     (hφ : ∀ n, Function.Injective (φ n)) : HasPolynomialExtGrowth k E F := by
-  obtain ⟨c, d, hcd⟩ := h
-  refine ⟨c, d, fun n ↦ ?_⟩
+  obtain ⟨c, d, hcd⟩ := hasPolynomialExtGrowth_iff.1 h
+  refine hasPolynomialExtGrowth_iff.2 ⟨c, d, fun n ↦ ?_⟩
   have h := (LinearMap.lift_rank_le_of_injective (φ n) (hφ n)).trans
     (Cardinal.lift_le.{v}.2 (hcd n))
   rwa [Cardinal.lift_natCast, ← Cardinal.lift_natCast.{v', v}, Cardinal.lift_le] at h
@@ -89,7 +95,7 @@ theorem hasPolynomialExtGrowth_congr {D : Type u'} [Category.{v'} D] [Preadditiv
 notion is not vacuous. -/
 theorem HasPolynomialExtGrowth.of_isZero {E : C} (hE : IsZero E) (F : C) :
     HasPolynomialExtGrowth k E F := by
-  refine ⟨1, 0, fun n ↦ ?_⟩
+  refine hasPolynomialExtGrowth_iff.2 ⟨1, 0, fun n ↦ ?_⟩
   have : Subsingleton (E ⟶ F⟦(n : ℤ)⟧) := ⟨fun f g ↦ hE.eq_of_src f g⟩
   rcases subsingleton_or_nontrivial k with hk | hk <;> simp
 
@@ -118,6 +124,7 @@ growth" ([Lan26l, Theorem 5.5] (`thm:global_growth`)). -/
 theorem hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank (E F : C) :
     HasPolynomialExtGrowth k E F ↔ (∀ n : ℕ, Module.Finite k (E ⟶ F⟦(n : ℤ)⟧)) ∧
       HasPolynomialGrowth fun n : ℕ ↦ Module.finrank k (E ⟶ F⟦(n : ℤ)⟧) := by
+  rw [hasPolynomialExtGrowth_iff, hasPolynomialGrowth_iff]
   constructor
   · rintro ⟨c, d, h⟩
     exact ⟨fun n ↦ Module.rank_lt_aleph0_iff.1 ((h n).trans_lt Cardinal.natCast_lt_aleph0),

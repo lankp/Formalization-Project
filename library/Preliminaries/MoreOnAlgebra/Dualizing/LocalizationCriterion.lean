@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/LocalizationCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -10,76 +10,29 @@ public import Preliminaries.MoreOnAlgebra.Dualizing.Gluing
 public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension.Criteria
 
 /-!
-# Gluing dualizing complexes along a standard open cover
+# Dualizing complexes are local on the ring
 
-Let `A` be a Noetherian ring and let `f : ι → A` be a family generating the unit ideal. If the
-derived localization of `K ∈ D(A)` at every `f i` is a dualizing complex over `A_{f i}`, then `K`
-is a dualizing complex over `A`: this is [stacks 0A7H], proved here as
-`Dualizing.isDualizingComplex_of_localizations`.
+Let `A` be a Noetherian ring, `f_i` elements that generate the unit ideal and `K` an object of
+`D(A)`. If the localizations of `K` at the `f_i` are dualizing complexes, then so is `K`.
 
-The three defining conditions of [stacks 0A7B] are glued separately. Finiteness of the cohomology
-and boundedness come from pseudo-coherence, which descends along a standard open cover, and are
-proved in `Preliminaries.MoreOnAlgebra.Dualizing.Gluing`. The two conditions treated here both
-reduce
-to vanishing statements about `Ext` groups, and both use the same comparison: for `X`
-pseudo-coherent and `Y` bounded below, derived Hom commutes with the flat base change `A → A_g`
-([stacks 0A6A]), and the cohomology of a derived localization is the localization of the
-cohomology, so each `Ext^n_A(X, Y)` is a module whose localizations along the cover are the
-`Ext^n_{A_g}(X_g, Y_g)`.
-
-Finite injective dimension is then tested by vanishing of `Ext^i_A(A/J, K)` in high degrees
-([stacks 0A5T]); the single complex on `A/J` is pseudo-coherent over a Noetherian ring, and the
-injective amplitudes of the localizations of a finite subfamily of the cover supply a common
-upper bound.
-
-The homothety condition `A → RHom_A(K, K)` needs no compatibility between the base-change
-comparison and the homothety, which is what makes it accessible: away from degree zero the
-relevant cohomology vanishes locally, hence globally, and in degree zero the localization of
-`E = End_{D(A)}(K)` is *abstractly* linearly isomorphic to `A_g`. Since `A_g ⊗_A E` is a unital
-`A_g`-algebra that is free of rank one as a module, its structure map is automatically bijective
-(`bijective_algebraMap_of_linearEquiv`), and bijectivity of `A → E` is local on the cover. The
-rank-one input to `Dualizing.homothety_quasiIso_of_rankOne` is an arbitrary linear equivalence,
-so this suffices.
+The cohomology of `RHom_A(X, Y)` commutes with the localization if `X` is pseudo-coherent and `Y`
+bounded below. This gives the finite injective dimension of `K`, and that `RHom_A(K, K)` is `A` in
+degree zero.
 
 ## Main results
 
-* `Dualizing.derivedInternalHomModelIso₂` — a bounded-below complex of injectives computes
-  `RHom_R(X, -)` by the ordinary Hom complex, for an arbitrary first variable.
-* `Dualizing.homologyDerivedInternalHomModelIso` and
-  `Dualizing.extAddEquivHomologyDerivedInternalHom` — the degree-`n` cohomology of `RHom_R(X, Y)`
-  read on the Hom complex of models, and as `Hom_{D(R)}(X, Y⟦n⟧)`.
-* `Dualizing.localizationAwayDerivedInternalHomIso` — derived Hom out of a pseudo-coherent object
-  into a bounded-below object commutes with the base change `A → A_g` ([stacks 0A6A]).
-* `Dualizing.isZero_homology_derivedInternalHom_of_localizations` — vanishing of a cohomology
-  module of such a derived Hom is local on a standard open cover.
-* `Dualizing.hasFiniteInjectiveDimension_of_localizations` — condition (1) of [stacks 0A7B]
-  glues.
-* `Dualizing.isZero_homology_homComplexR_of_localizations` — the nonzero degrees of condition (3)
-  glue.
-* `Dualizing.bijective_algebraMap_of_localizations` — an algebra whose base changes along a
-  standard open cover are free of rank one has bijective structure map.
-* `Dualizing.isDualizingComplex_of_localizations` — [stacks 0A7H].
-
-## Implementation notes
-
-The derived internal Hom used here is `DCAG.DerivedHom.ScalarTransportedInternalHom.hom`, the
-  bifunctor whose
-base-change morphism [stacks 0E1X] is the one [stacks 0A6A] proves invertible. Its value at a
-bounded-below injective representative in the second variable is computed by the ordinary Hom
-complex: `Dualizing.derivedInternalHomModelIso₂` is the two-variable form of
-`Dualizing.derivedInternalHomModelIso`, which treats only the diagonal.
-
-The derived localization functor is `DCAG.PseudoCoherence.localizationAwayFunctorAux`,
-which is definitionally `(ModuleCat.extendScalars (algebraMap R R_g)).mapDerivedCategory`; the
-exactness instances are rebuilt wherever it is used, as elsewhere in the pseudo-coherence
-development, and the `IsLeftDerivedFunctor` certificate that [stacks 0E1X] asks for is
-`Functor.isLeftDerivedFunctor_of_inverts` applied to `Functor.mapDerivedCategoryFactors`.
+* `Dualizing.extAddEquivHomologyDerivedInternalHom`: the cohomology of `RHom_R(X, Y)` is
+  `Hom_{D(R)}(X, Y[n])`
+* `Dualizing.localizationAwayDerivedInternalHomIso`: `RHom_A(X, Y)` commutes with the localization
+* `Dualizing.hasFiniteInjectiveDimension_of_localizations`: finite injective dimension is local
+* `Dualizing.isDualizingComplex_of_localizations`: the statement above
 
 ## References
 
 * [Stacks Project, Tag 0A7H](https://stacks.math.columbia.edu/tag/0A7H)
-* [Stacks Project, Tag 0A5T](https://stacks.math.columbia.edu/tag/0A5T)
 * [Stacks Project, Tag 0A6A](https://stacks.math.columbia.edu/tag/0A6A)
+* [Stacks Project, Tag 0A64](https://stacks.math.columbia.edu/tag/0A64)
+* [Stacks Project, Tag 0A7B](https://stacks.math.columbia.edu/tag/0A7B)
 -/
 
 @[expose] public section
@@ -92,7 +45,7 @@ namespace Dualizing
 
 universe u v w
 
-/-- Localizing a universe-lifted module agrees with localizing the module itself. -/
+/-- The localization of a module does not change under its lift to a larger universe. -/
 noncomputable def localizedModuleUliftIso {R : Type u} [CommRing R]
     (S : Submonoid R) {M : Type v} [AddCommGroup M] [Module R M] :
     ModuleCat.of R (LocalizedModule S (ULift.{u} M)) ≅ ModuleCat.of R (LocalizedModule S M) :=
@@ -104,7 +57,7 @@ section Models
 
 variable {R : Type u} [CommRing R]
 
-/-- Conjugation by isomorphisms in both variables identifies Hom complexes. -/
+/-- Isomorphisms of complexes give an isomorphism of their Hom complexes. -/
 noncomputable def homComplexCongrIso₂
     {I₁ I₂ J₁ J₂ : CochainComplex (ModuleCat.{v} R) ℤ} (e₁ : I₁ ≅ J₁) (e₂ : I₂ ≅ J₂) :
     CochainComplex.HomComplexR R I₁ I₂ ≅ CochainComplex.HomComplexR R J₁ J₂ := by
@@ -120,7 +73,7 @@ noncomputable def homComplexCongrIso₂
       inv_hom_id := by simp [← DCAG.HomComplex.TensorHomMap.postcomp_comp] }
   exact p ≪≫ q
 
-/-- Restriction along a ring equivalence commutes with the Hom complex, in both variables. -/
+/-- The restriction of scalars along an isomorphism of rings commutes with the Hom complex. -/
 noncomputable def homComplexRestrictScalarsIso₂
     {S : Type w} [CommRing S] (e : S ≃+* R) (I J : CochainComplex (ModuleCat.{v} R) ℤ) :
     (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
@@ -131,12 +84,12 @@ noncomputable def homComplexRestrictScalarsIso₂
         (((ModuleCat.restrictScalars.{v} e.toRingHom).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj J) := by
   let F := ModuleCat.restrictScalars.{v} e.toRingHom
-  haveI : F.Additive := inferInstance
+  have : F.Additive := inferInstance
   apply HomologicalComplex.Hom.isoOfComponents
-    (fun n => by
+    (fun n ↦ by
       let h := cochainAddEquivOfFullyFaithful F I J n
       let f : F.obj ((CochainComplex.HomComplexR R I J).X n) →ₗ[S] _ := {
-        toFun := fun z => h z
+        toFun := fun z ↦ h z
         map_add' := h.map_add
         map_smul' := by
           intro s z
@@ -145,9 +98,8 @@ noncomputable def homComplexRestrictScalarsIso₂
           rfl }
       exact (LinearEquiv.ofBijective f h.bijective).toModuleIso)
 
-/-- **Two-variable model for derived internal Hom.** A bounded-below complex of injectives
-computes `RHom_R(X, -)` by the ordinary Hom complex, for an arbitrary first variable presented
-by a cochain model. -/
+/-- Let `X` be represented by a complex `L`, and `I` be a bounded below complex of injective
+modules. Then `RHom_R(X, I)` is the complex `Hom(L, I)`. -/
 noncomputable def derivedInternalHomModelIso₂
     {X : DerivedCategory (ModuleCat.{max u v} R)}
     (L : CochainComplex (ModuleCat.{max u v} R) ℤ) (eL : X ≅ DerivedCategory.Q.obj L)
@@ -165,16 +117,10 @@ noncomputable def derivedInternalHomModelIso₂
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I
   let LS : CochainComplex (ModuleCat.{max u v} S) ℤ :=
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj L
-  haveI : J.IsStrictlyGE a := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro i hi
-    exact Functor.map_isZero F ((CochainComplex.isStrictlyGE_iff I a).mp hGE i hi)
-  haveI : ∀ i, Injective (J.X i) := by
-    intro i
-    change Injective (F.obj (I.X i))
-    have : Injective (I.X i) := hInj i
-    infer_instance
-  haveI : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
+  have : J.IsStrictlyGE a := inferInstanceAs
+    (CochainComplex.IsStrictlyGE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) a)
+  have (i : ℤ) : Injective (J.X i) := inferInstanceAs (Injective (F.obj (I.X i)))
+  have : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
   let eJ : E.functor.obj (DerivedCategory.Q.obj I) ≅ DerivedCategory.Q.obj J :=
     F.mapDerivedCategoryFactors.app I
   let eLS : E.functor.obj X ≅ DerivedCategory.Q.obj LS :=
@@ -190,8 +136,8 @@ noncomputable def derivedInternalHomModelIso₂
     DerivedCategory.Q.mapIso eC ≪≫
     DerivedCategory.Q.mapIso (homComplexCongrIso₂ eL'.symm eI.symm)
 
-/-- The degree-`n` cohomology module of `RHom_R(X, Y)` is the degree-`n` cohomology of the Hom
-complex of the chosen models, when the model of `Y` is a bounded-below complex of injectives. -/
+/-- Let `X` be represented by a complex `L` and `Y` by a bounded below complex `I` of injective
+modules. The cohomology of `RHom_R(X, Y)` is that of the complex `Hom(L, I)`. -/
 noncomputable def homologyDerivedInternalHomModelIso
     {X Y : DerivedCategory (ModuleCat.{max u v} R)}
     (L : CochainComplex (ModuleCat.{max u v} R) ℤ) (eL : X ≅ DerivedCategory.Q.obj L)
@@ -209,9 +155,8 @@ noncomputable def homologyDerivedInternalHomModelIso
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{max u v} R) n).app
       (CochainComplex.HomComplexR R L I)
 
-/-- **Stacks 0A64 for the derived internal Hom bifunctor.** The degree-`n` cohomology module of
-`RHom_R(X, Y)` is the group of morphisms `X ⟶ Y⟦n⟧` in the derived category, whenever `Y` is
-represented by a bounded-below complex of injectives. -/
+/-- The isomorphism `H^n(RHom_R(X, Y)) ≅ Hom_{D(R)}(X, Y[n])`, for `Y` represented by a bounded
+below complex of injective modules. This is Stacks 0A64. -/
 noncomputable def extAddEquivHomologyDerivedInternalHom
     {X Y : DerivedCategory (ModuleCat.{max u v} R)}
     (L : CochainComplex (ModuleCat.{max u v} R) ℤ) (eL : X ≅ DerivedCategory.Q.obj L)
@@ -222,7 +167,7 @@ noncomputable def extAddEquivHomologyDerivedInternalHom
       ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, max u v} R).obj (Opposite.op X, Y)))
         ≃+
       (X ⟶ Y⟦n⟧) := by
-  haveI : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
+  have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
   let H := CochainComplex.HomComplexR R L I
   let eMod := homologyDerivedInternalHomModelIso L eL I a hGE hInj eI n
   let V := forget₂ (ModuleCat.{max u v} R) AddCommGrpCat
@@ -238,9 +183,9 @@ noncomputable def extAddEquivHomologyDerivedInternalHom
     η.app (I⟦n⟧) ≪≫ (DerivedCategory.Q.commShiftIso n).app I ≪≫ eShift.symm
   let g : (DerivedCategory.Qh.obj (q.obj L) ⟶ DerivedCategory.Qh.obj (q.obj (I⟦n⟧))) →+
       (X ⟶ Y⟦n⟧) := {
-    toFun := fun x => eSrc.inv ≫ x ≫ eTgt.hom
+    toFun := fun x ↦ eSrc.inv ≫ x ≫ eTgt.hom
     map_zero' := by simp
-    map_add' := fun x y => by simp }
+    map_add' := fun x y ↦ by simp }
   let eFin : (DerivedCategory.Qh.obj (q.obj L) ⟶ DerivedCategory.Qh.obj (q.obj (I⟦n⟧))) ≃+
       (X ⟶ Y⟦n⟧) :=
     AddEquiv.ofBijective g (Iso.homCongr eSrc eTgt).bijective
@@ -254,8 +199,8 @@ open DCAG.PseudoCoherence
 
 variable {A : Type u} [CommRing A]
 
-/-- **Stacks 0A6A for a principal localization.** Derived Hom out of a pseudo-coherent object
-into a bounded-below object commutes with the flat base change `A → A_g`. -/
+/-- Let `X` be pseudo-coherent and `Y` bounded below. The localization of `RHom_A(X, Y)` at `g` is
+`RHom_{A_g}(X_g, Y_g)`. -/
 noncomputable def localizationAwayDerivedInternalHomIso (g : A)
     (X Y : DerivedCategory (ModuleCat.{u} A)) (hX : IsPseudoCoherent X) (b : ℤ)
     (hY : DerivedCategory.IsGE Y b) :
@@ -269,9 +214,9 @@ noncomputable def localizationAwayDerivedInternalHomIso (g : A)
   have hflat : fm.Flat :=
     RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat B (Submonoid.powers g))
   let Fm := ModuleCat.extendScalars.{u, u, u} fm
-  have : Fm.Additive := extendScalars_additive.{u, u} _
+  have : Fm.Additive := ModuleCat.additive_extendScalars _
   have : PreservesFiniteLimits Fm :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ hflat
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ hflat
   have : PreservesColimitsOfSize.{0, 0} Fm :=
     (ModuleCat.extendRestrictScalarsAdj.{u, u, u} fm).leftAdjoint_preservesColimits
   have : PreservesFiniteColimits Fm := PreservesColimitsOfSize.preservesFiniteColimits Fm
@@ -290,8 +235,8 @@ noncomputable def localizationAwayDerivedInternalHomIso (g : A)
     Y) (DCAG.DerivedHom.BaseChangeIso.isIso_derivedHomBaseChange.{u, u, u} fm F α X Y
       (Or.inr (Or.inr (Or.inl ⟨hflat, hX, ⟨b, hY⟩⟩))))
 
-/-- Vanishing of a cohomology module of derived Hom out of a pseudo-coherent object into a
-bounded-below object is local on a standard open cover. -/
+/-- Let `X` be pseudo-coherent and `Y` bounded below, and let the `f_i` generate the unit ideal. The
+cohomology of `RHom_A(X, Y)` in a degree vanishes if that of its localizations at the `f_i` does. -/
 theorem isZero_homology_derivedInternalHom_of_localizations
     {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (X Y : DerivedCategory (ModuleCat.{u} A)) (hX : IsPseudoCoherent X) (b : ℤ)
@@ -304,7 +249,7 @@ theorem isZero_homology_derivedInternalHom_of_localizations
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj
       ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, u} A).obj (Opposite.op X, Y))) := by
   rw [ModuleCat.isZero_iff_subsingleton]
-  refine Module.subsingleton_of_localizationSpan_range f hspan fun i => ?_
+  refine Module.subsingleton_of_localizationSpan_range f hspan fun i ↦ ?_
   have hi : IsZero ((DerivedCategory.homologyFunctor
       (ModuleCat.{u} (Localization.Away (f i))) n).obj
     ((localizationAwayFunctorAux.{u, u} (f i)).obj
@@ -321,8 +266,8 @@ section InjectiveDimension
 
 open DCAG.PseudoCoherence DCAG.InjectiveDimension
 
-/-- A bounded-below object of a derived category with enough injectives is represented by a
-complex of injectives supported in the same degrees. -/
+/-- An object without cohomology below `a`, in the derived category of an abelian category with
+enough injectives, is represented by a complex of injective objects that vanishes below `a`. -/
 theorem exists_boundedBelow_injective_representative {C : Type u} [Category.{v} C] [Abelian C]
     [HasDerivedCategory.{w} C] [EnoughInjectives C] (K : DerivedCategory C) (a : ℤ)
     [K.IsGE a] :
@@ -334,12 +279,12 @@ theorem exists_boundedBelow_injective_representative {C : Type u} [Category.{v} 
   have hiso : IsIso (DerivedCategory.Q.map φ.hom) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso (φ := φ.hom)).mpr inferInstance
   exact ⟨((InjectiveObject.ι C).mapHomologicalComplex (.up ℤ)).obj I.obj, inferInstance,
-    fun n => inferInstanceAs (Injective ((InjectiveObject.ι C).obj (I.obj.X n))),
+    fun n ↦ inferInstanceAs (Injective ((InjectiveObject.ι C).obj (I.obj.X n))),
     ⟨e ≪≫ @asIso _ _ _ _ (DerivedCategory.Q.map φ.hom) hiso⟩⟩
 
 variable {A : Type u} [CommRing A]
 
-/-- The single complex on a finite module over a Noetherian ring is pseudo-coherent. -/
+/-- A finite module over a Noetherian ring is pseudo-coherent. -/
 theorem isPseudoCoherent_singleFunctor_obj [IsNoetherianRing A] (N : ModuleCat.{u} A)
     [Module.Finite A N] :
     IsPseudoCoherent ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N) := by
@@ -362,11 +307,25 @@ theorem isPseudoCoherent_singleFunctor_obj [IsNoetherianRing A] (N : ModuleCat.{
         Finite.of_subsingleton
       exact Module.Finite.of_finite
   exact (pseudoCoherent_iff_boundedAbove_finite_homology S 0 A).2.1.mpr
-    ⟨⟨0, fun i hi => DerivedCategory.isZero_of_isLE S 0 i hi⟩, hfin⟩
+    ⟨⟨0, fun i hi ↦ DerivedCategory.isZero_of_isLE S 0 i hi⟩, hfin⟩
 
-/-- `Ext` out of a single complex, read on the derived localization. If the derived localization
-of `Y` away from `g` has injective amplitude in `[c, d]`, then for `i` outside `[c, d]` the
-degree-`i` cohomology of `RHom_{A_g}(N_g, Y_g)` vanishes, for every `A`-module `N`. -/
+/-- The localization of a module in degree zero is a module in degree zero. -/
+private theorem exists_localizationAway_single_iso (g : A) (N : ModuleCat.{u} A) :
+    ∃ N' : ModuleCat.{u} (Localization.Away g), Nonempty ((localizationAwayFunctorAux.{u, u} g).obj
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N) ≅
+        (DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away g)) 0).obj N') := by
+  let fm : A →+* Localization.Away g := algebraMap A _
+  let Fm := ModuleCat.extendScalars.{u, u, u} fm
+  have : Fm.Additive := ModuleCat.additive_extendScalars _
+  have : PreservesFiniteLimits Fm := ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
+    (RingHom.flat_algebraMap_iff.2 (IsLocalization.flat _ (Submonoid.powers g)))
+  have : PreservesColimitsOfSize.{0, 0} Fm :=
+    (ModuleCat.extendRestrictScalarsAdj.{u, u, u} fm).leftAdjoint_preservesColimits
+  have : PreservesFiniteColimits Fm := PreservesColimitsOfSize.preservesFiniteColimits Fm
+  exact ⟨Fm.obj N, ⟨(Fm.mapDerivedCategorySingleFunctor 0).app N⟩⟩
+
+/-- Let the localization of `Y` at `g` have injective amplitude in `[c, d]`. For every module `N`,
+the cohomology of `RHom_{A_g}(N_g, Y_g)` vanishes outside `[c, d]`. -/
 theorem isZero_homology_derivedInternalHom_localizationAway_single
     (g : A) (N : ModuleCat.{u} A) (Y : DerivedCategory (ModuleCat.{u} A)) (c d : ℤ)
     (hamp : HasInjectiveAmplitude ((localizationAwayFunctorAux.{u, u} g).obj Y) c d)
@@ -376,90 +335,71 @@ theorem isZero_homology_derivedInternalHom_localizationAway_single
         (Opposite.op ((localizationAwayFunctorAux.{u, u} g).obj
             ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N)),
           (localizationAwayFunctorAux.{u, u} g).obj Y))) := by
-  let B := Localization.Away g
-  let fm : A →+* B := algebraMap A B
-  have hflat : fm.Flat :=
-    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat B (Submonoid.powers g))
-  let Fm := ModuleCat.extendScalars.{u, u, u} fm
-  have : Fm.Additive := extendScalars_additive.{u, u} _
-  have : PreservesFiniteLimits Fm :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ hflat
-  have : PreservesColimitsOfSize.{0, 0} Fm :=
-    (ModuleCat.extendRestrictScalarsAdj.{u, u, u} fm).leftAdjoint_preservesColimits
-  have : PreservesFiniteColimits Fm := PreservesColimitsOfSize.preservesFiniteColimits Fm
-  -- the localization of the single complex is the single complex on the localized module
-  let eSingle : (localizationAwayFunctorAux.{u, u} g).obj
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N) ≅
-      (DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj (Fm.obj N) :=
-    (Fm.mapDerivedCategorySingleFunctor 0).app N
-  -- a bounded-below injective representative of the localization of `Y`
+  obtain ⟨N', ⟨e⟩⟩ := exists_localizationAway_single_iso g N
   obtain ⟨I, hIGE, hILE, hIinj, ⟨eI⟩⟩ := hamp
-  -- `Ext` out of a single complex vanishes outside the injective amplitude
   have hExt : Subsingleton (DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj (Fm.obj N))
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away g)) 0).obj N')
       ((localizationAwayFunctorAux.{u, u} g).obj Y) i) :=
-    (hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
-      ((localizationAwayFunctorAux.{u, u} g).obj Y) c d).1.1
-        ⟨I, hIGE, hILE, hIinj, ⟨eI⟩⟩ (Fm.obj N) i hi
-  have hSrc : Subsingleton ((localizationAwayFunctorAux.{u, u} g).obj
+    (hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing _ c d).1.1
+      ⟨I, hIGE, hILE, hIinj, ⟨eI⟩⟩ N' i hi
+  have : Subsingleton ((localizationAwayFunctorAux.{u, u} g).obj
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N) ⟶
       ((localizationAwayFunctorAux.{u, u} g).obj Y)⟦i⟧) :=
-    Equiv.subsingleton (Iso.homCongr eSingle (Iso.refl _))
+    Equiv.subsingleton (Iso.homCongr e (Iso.refl _))
   rw [ModuleCat.isZero_iff_subsingleton]
-  exact Equiv.subsingleton (AddEquiv.toEquiv
-    (extAddEquivHomologyDerivedInternalHom
-      ((CochainComplex.singleFunctor (ModuleCat.{u} B) 0).obj (Fm.obj N))
-      (eSingle ≪≫ (DerivedCategory.singleFunctorIsoCompQ (C := ModuleCat.{u} B) 0).app (Fm.obj N))
-      I c hIGE hIinj eI i))
+  exact Equiv.subsingleton (extAddEquivHomologyDerivedInternalHom
+    ((CochainComplex.singleFunctor (ModuleCat.{u} (Localization.Away g)) 0).obj N')
+    (e ≪≫ (DerivedCategory.singleFunctorIsoCompQ _ 0).app N')
+    I c hIGE hIinj eI i).toEquiv
 
-/-- **Condition (1) of [stacks 0A7B] glues**, the first half of [stacks 0A7H]. If the derived
-localization of `K` at every member of a family generating the unit ideal is a dualizing complex,
-then `K` has finite injective dimension. -/
+/-- Let `f_i` generate the unit ideal and let the localizations of `K` at the `f_i` have injective
+amplitudes with upper bound `b`. For a finite module `N`, `Ext^i(N, K)` vanishes for `i > b`. -/
+private theorem subsingleton_ext_of_localizations [IsNoetherianRing A] {ι : Type w} (f : ι → A)
+    (hspan : Ideal.span (Set.range f) = ⊤) (K : DerivedCategory (ModuleCat.{u} A)) (c b : ℤ)
+    [hK : K.IsGE c] (h : ∀ j, ∃ a' b', b' ≤ b ∧
+      HasInjectiveAmplitude ((localizationAwayFunctorAux.{u, u} (f j)).obj K) a' b')
+    (N : ModuleCat.{u} A) [Module.Finite A N] (i : ℤ) (hi : b < i) :
+    Subsingleton (DerivedCategory.Ext ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N)
+      K i) := by
+  obtain ⟨I, hIGE, hIinj, ⟨eK⟩⟩ := exists_boundedBelow_injective_representative K c
+  have hzero := isZero_homology_derivedInternalHom_of_localizations f hspan _ K
+    (isPseudoCoherent_singleFunctor_obj N) c hK i fun j ↦
+      let ⟨a', b', hb', hab⟩ := h j
+      isZero_homology_derivedInternalHom_localizationAway_single (f j) N K a' b' hab i
+        (Or.inr (hb'.trans_lt hi))
+  rw [ModuleCat.isZero_iff_subsingleton] at hzero
+  exact Equiv.subsingleton (extAddEquivHomologyDerivedInternalHom
+    ((CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj N)
+    ((DerivedCategory.singleFunctorIsoCompQ (C := ModuleCat.{u} A) 0).app N)
+    I c hIGE hIinj eK i).symm.toEquiv
+
+/-- Let the `f_i` generate the unit ideal. If the localizations of `K` at the `f_i` are dualizing
+complexes, then `K` has finite injective dimension. -/
 theorem hasFiniteInjectiveDimension_of_localizations [IsNoetherianRing A]
     {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (K : DerivedCategory (ModuleCat.{u} A))
     (hK : ∀ i, IsDualizingComplex ((localizationAwayFunctorAux.{u, u} (f i)).obj K)) :
     HasFiniteInjectiveDimension K := by
-  classical
-  obtain ⟨s, hsfin, hspan'⟩ := exists_finite_index_set_span_eq_top f hspan
-  have : Finite s := hsfin
-  choose a b hab using fun j : s => (hK j.1).finiteInjectiveDimension
+  obtain ⟨s, hs, hspan'⟩ := exists_finite_index_set_span_eq_top f hspan
+  have : Finite s := hs
+  choose a b hab using fun j : s ↦ (hK j.1).finiteInjectiveDimension
   obtain ⟨b', hb'⟩ := Finite.bddAbove_range b
   obtain ⟨c, -, hGE, -⟩ := isGE_and_isLE_of_localizations f hspan K hK
-  obtain ⟨I, hIGE, hIinj, ⟨eK⟩⟩ := exists_boundedBelow_injective_representative K c
   refine ⟨c, b', ?_⟩
   apply (hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing K c b').1.2
   apply (hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing K c b').2.2
   intro J i hi
-  let N : ModuleCat.{u} A := ModuleCat.of A (Shrink.{u} (A ⧸ J))
-  let X := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj N
-  rcases hi with hi | hi
-  · -- below the lower bound, vanishing is the t-structure argument
-    have : X.IsLE 0 := by
-      dsimp [X]
-      infer_instance
-    have : (K⟦i⟧).IsGE (c - i) :=
-      DerivedCategory.TStructure.t.isGE_shift K c i (c - i) (by omega)
-    exact subsingleton_of_forall_eq 0 (fun φ ↦
-      DerivedCategory.TStructure.t.zero φ 0 (c - i) (by omega))
-  · -- above the common upper bound of the local amplitudes, vanishing is local
-    have hNfin : Module.Finite A N :=
-      Module.Finite.equiv (Shrink.linearEquiv A (A ⧸ J)).symm
-    have hXpc : IsPseudoCoherent X := isPseudoCoherent_singleFunctor_obj N
-    have hzero : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj
-        ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, u} A).obj (Opposite.op X, K))) :=
-      isZero_homology_derivedInternalHom_of_localizations (fun j : s => f j.1) hspan' X K hXpc c
-        hGE i fun j => isZero_homology_derivedInternalHom_localizationAway_single (f j.1) N K
-          (a j) (b j) (hab j) i (Or.inr ((hb' ⟨j, rfl⟩).trans_lt hi))
-    rw [ModuleCat.isZero_iff_subsingleton] at hzero
-    exact Equiv.subsingleton (AddEquiv.toEquiv
-      (extAddEquivHomologyDerivedInternalHom
-        ((CochainComplex.singleFunctor (ModuleCat.{u} A) 0).obj N)
-        ((DerivedCategory.singleFunctorIsoCompQ (C := ModuleCat.{u} A) 0).app N)
-        I c hIGE hIinj eK i).symm)
+  have : Module.Finite A (Shrink.{u} (A ⧸ J)) := .equiv (Shrink.linearEquiv A (A ⧸ J)).symm
+  obtain hi | hi := hi
+  · have : (K⟦i⟧).IsGE (c - i) :=
+      DerivedCategory.TStructure.t.isGE_shift K c i (c - i) (by lia)
+    exact subsingleton_of_forall_eq 0 fun φ ↦
+      DerivedCategory.TStructure.t.zero φ 0 (c - i) (by lia)
+  · exact subsingleton_ext_of_localizations (fun j : s ↦ f j.1) hspan' K c b'
+      (fun j ↦ ⟨a j, b j, hb' ⟨j, rfl⟩, hab j⟩) (ModuleCat.of A (Shrink.{u} (A ⧸ J))) i hi
 
-/-- If the homothety of a representative is a quasi-isomorphism, its endomorphism complex has
-no cohomology away from degree zero. -/
+/-- If the homothety of a complex `J` is a quasi-isomorphism, the complex `Hom(J, J)` has cohomology
+in degree zero only. -/
 theorem isZero_homology_homComplexR_of_quasiIso_homothety {R : Type u} [CommRing R]
     (J : CochainComplex (ModuleCat.{max u v} R) ℤ) (h : QuasiIso (homothety J)) (n : ℤ)
     (hn : n ≠ 0) :
@@ -469,7 +409,7 @@ theorem isZero_homology_homComplexR_of_quasiIso_homothety {R : Type u} [CommRing
   let eLift : (V.mapHomologicalComplex (ComplexShape.up ℤ)).obj H ≅
       liftedEndomorphismComplex J :=
     HomologicalComplex.Hom.isoOfComponents
-      (fun k => (AddEquiv.ulift.symm :
+      (fun k ↦ (AddEquiv.ulift.symm :
         CochainComplex.HomComplex.Cochain J J k ≃+
           ULift.{u} (CochainComplex.HomComplex.Cochain J J k)).toAddCommGrpIso)
   have hsrc : IsZero (((CochainComplex.singleFunctor AddCommGrpCat.{max u v} 0).obj
@@ -490,14 +430,14 @@ theorem isZero_homology_homComplexR_of_quasiIso_homothety {R : Type u} [CommRing
     constructor
     intro x y
     have h0 := hV.eq_of_src (𝟙 _) 0
-    have hxy := congrArg (fun φ => φ.hom (x - y)) h0
+    have hxy := congrArg (fun φ ↦ φ.hom (x - y)) h0
     change x - y = 0 at hxy
     exact sub_eq_zero.mp hxy
   exact Equiv.subsingleton eV.toEquiv
 
-/-- **The off-diagonal half of condition (3) glues.** If the derived localization of `K` at every
-member of a family generating the unit ideal is a dualizing complex, then the endomorphism complex
-of any bounded-below injective representative of `K` has no cohomology away from degree zero. -/
+/-- Let the `f_i` generate the unit ideal and let the localizations of `K` at the `f_i` be dualizing
+complexes. If `K` is represented by a bounded below complex `J` of injective modules, then
+`Hom(J, J)` has cohomology in degree zero only. -/
 theorem isZero_homology_homComplexR_of_localizations [IsNoetherianRing A]
     {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -510,17 +450,15 @@ theorem isZero_homology_homComplexR_of_localizations [IsNoetherianRing A]
   have hzero : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj
       ((DCAG.DerivedHom.ScalarTransportedInternalHom.hom.{u, u} A).obj (Opposite.op K, K))) := by
     refine isZero_homology_derivedInternalHom_of_localizations f hspan K K hpc c hGE n
-      fun i => ?_
+      fun i ↦ ?_
     obtain ⟨p, q, I, hIGE, hILE, hIinj, ⟨eI⟩⟩ := (hK i).finiteInjectiveDimension
     exact (isZero_homology_homComplexR_of_quasiIso_homothety I
       ((hK i).homothetyQuasiIso I ⟨eI.symm⟩ hIinj ⟨p, q, hIGE, hILE⟩) n hn).of_iso
         (homologyDerivedInternalHomModelIso I eI I p hIGE hIinj eI n)
   exact hzero.of_iso (homologyDerivedInternalHomModelIso J eJ J a hJGE hJinj eJ n).symm
 
-/-- The two conditions of [stacks 0A7B] that are controlled by the cohomology modules of `K` —
-finite injective dimension and finiteness of the cohomology — glue along a standard open cover.
-The homothety condition is a hypothesis here; it is discharged in
-`Dualizing.isDualizingComplex_of_localizations`. -/
+/-- Let the `f_i` generate the unit ideal and let the localizations of `K` at the `f_i` be dualizing
+complexes. If the homothety of `K` is an isomorphism, then `K` is a dualizing complex. -/
 theorem isDualizingComplex_of_localizations_of_homothetyQuasiIso [IsNoetherianRing A]
     {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -530,11 +468,9 @@ theorem isDualizingComplex_of_localizations_of_homothetyQuasiIso [IsNoetherianRi
   ⟨hasFiniteInjectiveDimension_of_localizations f hspan K hK,
     finite_homology_of_localizations f hspan K hK, homothetyQuasiIso⟩
 
-/-- [stacks 0A7H] reduced to a rank-one statement. Given, for each bounded injective
-representative `J` of `K`, *any* `A`-linear equivalence `H⁰(Hom^•_A(J, J)) ≃ₗ[A] A` — no
-compatibility with the homothety is required, by `Dualizing.homothety_quasiIso_of_rankOne` — the
-complex `K` is dualizing. The remaining degrees are handled by
-`Dualizing.isZero_homology_homComplexR_of_localizations`. -/
+/-- Let the `f_i` generate the unit ideal and let the localizations of `K` at the `f_i` be dualizing
+complexes. If `H^0(Hom(J, J)) ≅ A` for every bounded complex `J` of injective modules that
+represents `K`, then `K` is a dualizing complex. -/
 theorem isDualizingComplex_of_localizations_of_rankOne [IsNoetherianRing A]
     {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (K : DerivedCategory (ModuleCat.{u} A))
@@ -549,7 +485,7 @@ theorem isDualizingComplex_of_localizations_of_rankOne [IsNoetherianRing A]
   obtain ⟨e⟩ := hrank J hJ hJinj hJbound
   obtain ⟨a, -, hJGE, -⟩ := hJbound
   have : J.IsKInjective := CochainComplex.isKInjective_of_injective J a
-  exact quasiIso_homothety_of_rankOne J e fun n hn =>
+  exact quasiIso_homothety_of_rankOne J e fun n hn ↦
     isZero_homology_homComplexR_of_localizations f hspan K hK J a hJGE hJinj
       (Classical.choice hJ).symm n hn
 
@@ -559,10 +495,8 @@ section Homothety
 
 open DCAG.PseudoCoherence DCAG.InjectiveDimension TensorProduct
 
-/-- An algebra that is free of rank one as a module is its own base ring: if the algebra map
-becomes bijective after localizing at every member of a family generating the unit ideal, it is
-bijective. The local hypothesis asks only for *some* linear equivalence `A_g ≃ₗ A_g ⊗_A E`, with
-no compatibility with the algebra map; unitality supplies the rest. -/
+/-- Let `E` be an `A`-algebra and let the `f_i` generate the unit ideal of `A`. If the localizations
+of `E` at the `f_i` are free modules of rank one, then `A → E` is bijective. -/
 theorem bijective_algebraMap_of_localizations {A : Type u} [CommRing A] {E : Type v} [Ring E]
     [Algebra A E] {ι : Type w} (f : ι → A) (hspan : Ideal.span (Set.range f) = ⊤)
     (h : ∀ i, Nonempty (Localization.Away (f i) ≃ₗ[Localization.Away (f i)]
@@ -570,9 +504,9 @@ theorem bijective_algebraMap_of_localizations {A : Type u} [CommRing A] {E : Typ
     Function.Bijective (algebraMap A E) := by
   have hb : Function.Bijective (Algebra.linearMap A E) := by
     refine bijective_of_isLocalized_span (Set.range f) hspan
-      (fun r : Set.range f => Localization.Away r.1) (fun _ => Algebra.linearMap A _)
-      (fun r : Set.range f => TensorProduct A (Localization.Away r.1) E)
-      (fun r => TensorProduct.mk A (Localization.Away r.1) E 1)
+      (fun r : Set.range f ↦ Localization.Away r.1) (fun _ ↦ Algebra.linearMap A _)
+      (fun r : Set.range f ↦ TensorProduct A (Localization.Away r.1) E)
+      (fun r ↦ TensorProduct.mk A (Localization.Away r.1) E 1)
       (Algebra.linearMap A E) ?_
     intro r
     obtain ⟨i, hi⟩ := r.2
@@ -585,7 +519,7 @@ theorem bijective_algebraMap_of_localizations {A : Type u} [CommRing A] {E : Typ
       apply IsLocalizedModule.linearMap_ext (Submonoid.powers (r : A))
         (Algebra.linearMap A (Localization.Away (r : A)))
         ((TensorProduct.mk A (Localization.Away (r : A)) E) 1)
-      refine LinearMap.ext fun a => ?_
+      refine LinearMap.ext fun a ↦ ?_
       simp only [LinearMap.coe_comp, Function.comp_apply, LinearMap.coe_restrictScalars]
       rw [IsLocalizedModule.map_apply]
       simp [Algebra.algebraMap_eq_smul_one, Algebra.TensorProduct.one_def]
@@ -593,9 +527,7 @@ theorem bijective_algebraMap_of_localizations {A : Type u} [CommRing A] {E : Typ
     exact bijective_algebraMap_of_linearEquiv e
   exact hb
 
-/-- If the homothety of a bounded injective representative is a quasi-isomorphism, the zeroth
-cohomology of its endomorphism complex is free of rank one: it is linearly isomorphic to the base
-ring. -/
+/-- If the homothety of a complex `I` is a quasi-isomorphism, then `H^0(Hom(I, I)) ≅ R`. -/
 theorem linearEquiv_homology_homComplexR_of_quasiIso_homothety {R : Type u} [CommRing R]
     (I : CochainComplex (ModuleCat.{u} R) ℤ) (h : QuasiIso (homothety I)) :
     Nonempty ((CochainComplex.HomComplexR R I I).homology 0 ≃ₗ[R] R) := by
@@ -616,9 +548,8 @@ theorem linearEquiv_homology_homComplexR_of_quasiIso_homothety {R : Type u} [Com
 
 variable {A : Type u} [CommRing A]
 
-/-- **Stacks Project, Tag 0A7H.** A complex over a Noetherian ring is dualizing as soon as its
-derived localization at every member of a family of elements generating the unit ideal is a
-dualizing complex over the corresponding localization. -/
+/-- Let `A` be a Noetherian ring and let the `f_i` generate the unit ideal. If the localizations of
+`K` at the `f_i` are dualizing complexes, then so is `K`. -/
 @[stacks 0A7H]
 theorem isDualizingComplex_of_localizations [IsNoetherianRing A]
     {ι : Type w} (f : ι → A) (K : DerivedCategory (ModuleCat.{u} A))
@@ -638,7 +569,7 @@ theorem isDualizingComplex_of_localizations [IsNoetherianRing A]
       (homologyDerivedInternalHomModelIso J eJ J a hJGE hJinj eJ 0).symm.toLinearEquiv
   have hbij : Function.Bijective (algebraMap A (End (DerivedCategory.Q.obj J))) := by
     refine bijective_algebraMap_of_localizations (A := A)
-      (E := End (DerivedCategory.Q.obj J)) f hspan fun i => ?_
+      (E := End (DerivedCategory.Q.obj J)) f hspan fun i ↦ ?_
     obtain ⟨p, q, I, hIGE, hILE, hIinj, ⟨eI⟩⟩ := (hK i).finiteInjectiveDimension
     obtain ⟨eB⟩ := linearEquiv_homology_homComplexR_of_quasiIso_homothety I
       ((hK i).homothetyQuasiIso I ⟨eI.symm⟩ hIinj ⟨p, q, hIGE, hILE⟩)
@@ -659,5 +590,3 @@ theorem isDualizingComplex_of_localizations [IsNoetherianRing A]
 end Homothety
 
 end Dualizing
-
-end

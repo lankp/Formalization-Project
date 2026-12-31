@@ -2,41 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.DenseSubsite.InducedTopology
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineSiteQuasiCoherentObjects
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.CartesianBrownRepresentability
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.BaseChange
+public import Preliminaries.CohomologyOnSites.ModulesOnACategory.GeneratingFamily
+public import Preliminaries.DerivedCategories.BrownRepresentability
 public import Preliminaries.DerivedCategories.GeneratingFamilyAlongAdjunction
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.PullbackQuasiCoherentBaseChange
+public import Preliminaries.DerivedCategories.WeakBrownRepresentability
+public import SchemeTheory.Descent.QuasiCoherentModulesAndAffines
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The small affine Zariski site of a scheme as a `Type u`-small ringed site
+# The small affine Zariski site of a scheme
 
-Let `X` be a scheme in `Scheme.{u}`. This file packages the small affine Zariski site of `X` — the
-affine opens of the underlying space, with **all** inclusions as arrows, as in
-[Stacks, Tag 0GZX] — as a `AlgebraicGeometry.RingedSite.{u, u, u}`: both its objects and its
-morphisms live in `Type u`, and so does the universe of sections of its structure sheaf.
-
-That is the whole point of the packaging. The library already has the same site built out of the
-big Zariski site, `AlgebraicGeometry.smallAffineZariskiRingedSite`, but there the objects are
-objects of the big Zariski site and therefore live in `Type (u + 1)`; every index universe
-derived from it is `max (u + 1) w`, while the derived category of `𝒪_X`-modules on the space `X`
-has morphisms in `Type u` and direct sums indexed by `Type u` only. The coverage note of
-`Scheme/DerivedCategoriesOfSchemes/AffineSiteQuasiCoherentObjects.lean` records that
-obstruction and names the fix, which is this file: the affine opens of the *space*,
-`{U : X.Opens // IsAffineOpen U}`, already form a `Type u`, and they carry the inclusion order,
-hence a `CategoryTheory.SmallCategory` instance with morphisms in `Type u`.
-
-Everything the library proves about the small affine site is then available at these universes.
-In particular the generating family of [Stacks, Tag 0GYG] produced by
-`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_qc_generating_family`, whose index
-universe is `max u v r w` for a site with objects in `Type u`, morphisms in `Type v`, section
-rings in `Type r` and modules in `Type w`, is indexed by a `Type u` here — see
-`AlgebraicGeometry.exists_generating_family_affineChaoticDerivedQuasiCoherent`.
+Let `X` be a scheme. The affine opens of `X`, with all inclusions, form a small category in the
+universe of `X` ([Stacks, Tag 0GZX]). With the Zariski topology and with the chaotic topology it is
+a ringed site. For the chaotic topology the complexes with quasi-coherent cohomology are the
+cartesian objects of [Stacks, Tag 0GYV], and they have a set of generators in the sense of
+[Stacks, Tag 0GYG].
 
 ## Main definitions
 
@@ -58,110 +45,26 @@ rings in `Type r` and modules in `Type w`, is indexed by a `Type u` here — see
   exactly when its members cover `U` pointwise, so the topology is the Zariski one.
 * `AlgebraicGeometry.flat_presheaf_map_of_isAffineOpen`: the restriction homomorphism
   `Γ(X, U) ⟶ Γ(X, V)` attached to an inclusion `V ≤ U` of affine opens is flat.
-* `AlgebraicGeometry.affineChaotic_isQC_eq_hasQuasicoherentCohomology`,
-  `AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC` and
-  `AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC_functor_comp_ι`: **the equivalence
-  (4) ≃ (5) of [Stacks, Tag 0GZZ]** at these universes, in the sharp form of an equality of
-  subcategories of `D(X_affine, 𝒪)`.
+* `AlgebraicGeometry.affineChaotic_isQC_eq_hasQuasicoherentCohomology` and
+  `AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC`: the equivalence
+  (4) ≃ (5) of [Stacks, Tag 0GZZ], as an equality of subcategories of `D(X_affine, 𝒪)`.
 * `AlgebraicGeometry.exists_generating_family_affineChaoticDerivedQuasiCoherent` and
-  `AlgebraicGeometry.exists_generating_family_qcohCohomology_affineChaotic`: **a generating
+  `AlgebraicGeometry.exists_generating_family_qcohCohomology_affineChaotic`: a generating
   family in the sense of [Stacks, Tag 0GYG] for `QC(X_affine, 𝒪)` and for
-  `D_QCoh(X_affine, 𝒪)`, indexed by a `Type u`**, for an arbitrary scheme `X : Scheme.{u}` and
-  with no hypothesis.
+  `D_QCoh(X_affine, 𝒪)`, indexed by a `Type u`.
 * `AlgebraicGeometry.affineChaotic_qcohCohomologyProperty_isClosedUnderColimitsOfShape`:
   `D_QCoh(X_affine, 𝒪)` is closed under arbitrary direct sums, which is what makes the second
   condition of [Stacks, Tag 0GYG] statable on it.
 
-## Implementation notes
-
-**The arrows are all inclusions, not the basic opens.** Mathlib has
-`AlgebraicGeometry.Scheme.AffineZariskiSite`, which is the same *type*
-`{U : X.Opens // IsAffineOpen U}` in `Type u`, but its order is `U ≤ V ↔ ∃ f : Γ(X, V),
-X.basicOpen f = U`, so its arrows are only the basic-open inclusions; its own module docstring
-records that this differs from the Stacks definition. The site of [Stacks, Tag 0GZX] has all
-inclusions, and that is the one built here, as the subtype coercion
-`↥X.affineOpens → X.Opens` is monotone for the inclusion order inherited from `X.Opens`. The two
-sites have the same objects and the same structure presheaf, and both are dense subsites of
-`X.Opens`, but they are different categories, so no statement here is about Mathlib's site.
-
-**Density is easier here than for the basic opens.** `affineOpensToOpens` is *full*, because an
-inclusion of affine opens is an arrow of the site, so
-`CategoryTheory.Functor.IsLocallyFull` is automatic; only cover-density needs an argument, and
-that is `AlgebraicGeometry.Scheme.isBasis_affineOpens`.
-
-**Flatness is where the geometry enters.** For affine opens `V ≤ U` the induced morphism of
-schemes `X ∣_ᵤ V ⟶ X ∣_ᵤ U` is an open immersion between affine schemes, hence flat, and
-`AlgebraicGeometry.Scheme.Hom.flat_appTop` turns that into flatness of the map on global
-functions. This is what [Stacks, Tag 0GZR] consumes, through
-`DCAG.ModulesOnACategory.QuasiCoherentCohomology.isQC_eq_hasQuasicoherentCohomology`, to
-identify `QC(X_affine, 𝒪)` with `D_QCoh(X_affine, 𝒪)` on the nose.
-
-**No `stacks 0GYG` and no `stacks 0A9E` attribute is attached.** Tag 0GYG is weak Brown
-representability itself, which the library has as
-`CategoryTheory.Pretriangulated.exists_iso_preadditiveYoneda_of_isHomological_of_generating`;
-`exists_generating_family_affineChaoticDerivedQuasiCoherent` produces a family satisfying its
-hypothesis, which is [Stacks, Tag 0GYZ], not the tag itself. And nothing here is a statement
-about `D_QCoh(𝒪_X)`: of the comparisons (1) ≃ (2) ≃ (3) ≃ (4) of [Stacks, Tag 0GZZ] the step
-(1) ≃ (3) is proved — on modules in
-`Scheme/DerivedCategoriesOfSchemes/AffineOpensQuasiCoherentReflection.lean` and on
-derived categories in
-`Scheme/DerivedCategoriesOfSchemes/AffineOpensDerivedComparison.lean` — and the step
-(3) ≃ (4), which is where the family below lives, in
-`Scheme/DualityForSchemes/DerivedQCoh/AffineOpensChaoticComparison.lean`. The family below
-is
-carried across that chain to `D_QCoh(𝒪_X)`, and [Stacks, Tag 0A9E] deduced from it, in
-`Scheme/DualityForSchemes/DerivedQCoh/AffineOpensChaoticQuasicoherentEquality.lean`.
-
-## Coverage limits
-
-What this file removes is the *universe* obstruction described in the section "The hom-universe
-obstruction to (1) ≃ (5)" of
-`Scheme/DerivedCategoriesOfSchemes/AffineSiteQuasiCoherentObjects.lean`: with the site
-packaged at `RingedSite.{u, u, u}`, the morphisms of `QC(X_affine, 𝒪)` and the index universe of
-its direct sums are `Type u`, matching `D_QCoh(𝒪_X)`. It does **not** supply the comparisons
-themselves.
-
-**Both comparisons are now available**, and neither carries a hypothesis.
-
-* (1) ≃ (3), on derived categories: the packaging makes `affineOpensToOpens` a dense subsite of
-  `X.Opens`, the site carrying `𝒪_X` itself, so the two Stacks steps (1) ≃ (2) ≃ (3) collapse to
-  one, and `AlgebraicGeometry.Scheme.quasicoherentDerivedAffineOpensEquivalence` (in
-  `Scheme/DerivedCategoriesOfSchemes/AffineOpensDerivedComparison.lean`) is
-  `D_QCoh(𝒪_X) ≌ D_QCoh(X_{affine, Zar}, 𝒪)`, induced by derived restriction. At the level of
-  single modules it is `AlgebraicGeometry.Scheme.affineOpensModuleRestrictionEquivalence` with
-  `…isQuasicoherentOnSite_affineOpensModuleRestriction_iff`.
-* (3) ≃ (4), the change of topology, is the second conclusion of [Stacks, Tag 07A8], available
-  for an arbitrary coarsening as
-  `DCAG.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfLE` and in the chaotic
-  shape as `derivedPullbackEquivalenceImageOfBot`, both in
-`library/Preliminaries/CohomologyOnSites/ChangeOfTopology/CoarseningDerivedEquivalence.lean`.
-
-Instantiating the chaotic case **here** asked for three things, all of them now supplied: the
-vanishing of `H^p_Zar(U, F)` for `p > 0`, `U` an affine open and `F` quasi-coherent **on the
-affine site**, which is
-`AlgebraicGeometry.Scheme.isZero_moduleCohomology_affineZariskiRingedSite`; that the
-quasi-coherent modules on the affine site form a weak Serre subcategory, which is
-`AlgebraicGeometry.Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski`; and a bridge
-between `DerivedCategoryB.derivedCategoryB (isQuasicoherentOnSite R)` and
-`qcohCohomologyProperty`, which live over the different ambient categories
-`DerivedCategory (SheafOfModules R)` and `DerivedCategory (PresheafOfModules O)`, which is
-`AlgebraicGeometry.Scheme.affineChaoticQcohCohomologyEquivalence`.
-
-The family below is produced on the **chaotic** site only: the machinery behind it,
-`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_qc_generating_family`, is stated
-for modules over a presheaf of rings on a bare category, and the identification of `QC` with
-`D_QCoh` that carries it to `qcohCohomologyProperty` needs `J = ⊥`. So the Zariski affine site
-carries no such family directly.
-
 ## References
 
-* [Stacks Project, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
-* [Stacks Project, Tag 0GZX](https://stacks.math.columbia.edu/tag/0GZX)
-* [Stacks Project, Tag 0GZR](https://stacks.math.columbia.edu/tag/0GZR)
-* [Stacks Project, Tag 0GZ0](https://stacks.math.columbia.edu/tag/0GZ0)
-* [Stacks Project, Tag 0GYZ](https://stacks.math.columbia.edu/tag/0GYZ)
-* [Stacks Project, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG)
-* [Stacks Project, Tag 0GYW](https://stacks.math.columbia.edu/tag/0GYW)
+* [Stacks, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
+* [Stacks, Tag 0GZX](https://stacks.math.columbia.edu/tag/0GZX)
+* [Stacks, Tag 0GZR](https://stacks.math.columbia.edu/tag/0GZR)
+* [Stacks, Tag 0GZ0](https://stacks.math.columbia.edu/tag/0GZ0)
+* [Stacks, Tag 0GYZ](https://stacks.math.columbia.edu/tag/0GYZ)
+* [Stacks, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG)
+* [Stacks, Tag 0GYW](https://stacks.math.columbia.edu/tag/0GYW)
 -/
 
 @[expose] public noncomputable section
@@ -206,7 +109,7 @@ instance : X.affineOpensToOpens.IsCoverDense (Opens.grothendieckTopology X) wher
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
     exact ⟨V, homOfLE hVU, ⟨⟨V, hV⟩, 𝟙 _, homOfLE hVU, rfl⟩, hxV⟩
 
-/-- **The Zariski topology on the affine opens of `X`**, induced from the topology of `X.Opens`
+/-- The Zariski topology on the affine opens of `X`, induced from the topology of `X.Opens`
 along the cover-dense inclusion. By `AlgebraicGeometry.Scheme.mem_affineOpensTopology` a sieve
 covers an affine open exactly when its members cover it pointwise, which is the Zariski topology
 of [Stacks, Tag 0GZX]. -/
@@ -219,7 +122,7 @@ instance : X.affineOpensToOpens.IsDenseSubsite X.affineOpensTopology
     (Opens.grothendieckTopology X) := by
   unfold Scheme.affineOpensTopology; infer_instance
 
-/-- **The covers of the affine site are the Zariski covers.** A sieve `S` on an affine open `U`
+/-- The covers of the affine site are the Zariski covers. A sieve `S` on an affine open `U`
 of `X` belongs to `Scheme.affineOpensTopology` exactly when every point of `U` lies in some
 affine open admitting an arrow of `S` into `U`. -/
 theorem Scheme.mem_affineOpensTopology {U : X.affineOpens} {S : Sieve U} :
@@ -234,16 +137,15 @@ theorem Scheme.mem_affineOpensTopology {U : X.affineOpens} {S : Sieve U} :
 
 /-! ### The two ringed sites -/
 
-/-- **The ringed site `(X_{affine, Zar}, 𝒪)` of [Stacks, Tag 0GZZ] (3), as a
-`RingedSite.{u, u, u}`.** The affine opens of `X` with all inclusions as arrows and the Zariski
+/-- The ringed site `(X_{affine, Zar}, 𝒪)` of [Stacks, Tag 0GZZ] (3), as a
+`RingedSite.{u, u, u}`. The affine opens of `X` with all inclusions as arrows and the Zariski
 topology, carrying the restriction of the structure sheaf of `X`, `U ↦ Γ(X, U)`. -/
 def Scheme.affineZariskiRingedSite : RingedSite.{u, u, u} :=
   affineRingedSite X.affineOpensTopology (Opens.grothendieckTopology X) X.affineOpensToOpens
     X.sheaf
 
-/-- **The ringed site `(X_affine, 𝒪)` of [Stacks, Tag 0GZZ] (4), as a `RingedSite.{u, u, u}`.**
-The same category and structure sheaf as `Scheme.affineZariskiRingedSite`, read with the chaotic
-topology, for which sheaves agree with presheaves. -/
+/-- The ringed site `(X_affine, 𝒪)` of [Stacks, Tag 0GZZ] (4): the affine opens of `X` with the
+chaotic topology. -/
 def Scheme.affineChaoticRingedSite : RingedSite.{u, u, u} :=
   X.affineZariskiRingedSite.chaotic
 
@@ -253,7 +155,7 @@ theorem Scheme.affineChaoticRingedSite_J : X.affineChaoticRingedSite.J = ⊥ := 
 
 /-! ### Flatness of the restriction homomorphisms -/
 
-/-- **The restriction homomorphisms between affine opens are flat.** For affine opens `V ≤ U` of
+/-- The restriction homomorphisms between affine opens are flat. For affine opens `V ≤ U` of
 a scheme `X` the restriction `Γ(X, U) ⟶ Γ(X, V)` is a flat ring homomorphism: the induced
 morphism of schemes `X ∣_ᵤ V ⟶ X ∣_ᵤ U` is an open immersion between affine schemes, hence
 flat, and `AlgebraicGeometry.Scheme.Hom.flat_appTop` reads that off on global functions. -/
@@ -295,7 +197,7 @@ section BaseChange
 
 open DCAG.ModulesOnACategory.QuasiCoherentEquivalence
 open DCAG.ModulesOnACategory.QuasiCoherentCohomology
-open DCAG.ModulesOnACategory.PullbackQuasiCoherentBaseChange
+open DCAG.ModulesOnACategory (baseChangeDataOfComm)
 
 /-- Derived base-change data on the affine site of `X`: the derived extension-of-scalars functors
 along the restriction homomorphisms of the structure sheaf, with their adjunctions to derived
@@ -306,16 +208,8 @@ def affineChaoticBaseChangeData :
   baseChangeDataOfComm (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj
     (mul_comm_affineChaoticRingedSite_ringSheaf X)
 
-/-- **[Stacks, Tag 0GZZ], the equivalence (4) ≃ (5), as an equality of subcategories.** On the
-affine site of `X` read with the chaotic topology, the object property cutting out
-`QC(X_affine, 𝒪)` and the one cutting out `D_QCoh(X_affine, 𝒪)` are the same property of
-`D(X_affine, 𝒪)`. This is [Stacks, Tag 0GZR] applied to the flat restriction homomorphisms
-`AlgebraicGeometry.flat_affineChaoticRingedSite_O_map`.
-
-[Stacks, Tag 0GZZ] (not registered here: this is not the whole statement of the tag): the
-equivalence (4) ≃ (5), on the Type u-small affine site of a scheme, as an equality of
-subcategories of D(X_affine, 𝒪)
--/
+/-- The subcategories `QC(X_affine, 𝒪)` and `D_QCoh(X_affine, 𝒪)` of `D(X_affine, 𝒪)` are equal.
+This is (4) ≃ (5) in [Stacks, Tag 0GZZ]. -/
 theorem affineChaotic_isQC_eq_hasQuasicoherentCohomology
     (bc : BaseChangeData.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj) :
@@ -323,13 +217,8 @@ theorem affineChaotic_isQC_eq_hasQuasicoherentCohomology
   isQC_eq_hasQuasicoherentCohomology.{w} X.affineChaoticRingedSite rfl
     (fun a ↦ flat_affineChaoticRingedSite_O_map X a) bc
 
-/-- **[Stacks, Tag 0GZZ], the equivalence (4) ≃ (5).** For a scheme `X`, the derived category of
-modules on the affine site `X_affine` with quasi-coherent cohomology is canonically equivalent to
-the category `QC(X_affine, 𝒪)` of quasi-coherent objects of [Stacks, Tag 0GYV].
-
-[Stacks, Tag 0GZZ] (not registered here: this is not the whole statement of the tag): the
-equivalence (4) ≃ (5), on the Type u-small affine site of a scheme
--/
+/-- The category `D_QCoh(X_affine, 𝒪)` is equivalent to the category `QC(X_affine, 𝒪)` of [Stacks,
+Tag 0GYV]. This is (4) ≃ (5) in [Stacks, Tag 0GZZ]. -/
 def affineChaoticDerivedQuasiCoherentEquivQC
     (bc : BaseChangeData.{w}
       (DCAG.SheafOfModules.Tensor.ringSheaf X.affineChaoticRingedSite.O).obj) :
@@ -337,14 +226,7 @@ def affineChaoticDerivedQuasiCoherentEquivQC
   derivedQuasiCoherentEquivQC.{w} X.affineChaoticRingedSite rfl
     (fun a ↦ flat_affineChaoticRingedSite_O_map X a) bc
 
-/-- **[Stacks, Tag 0GZZ], direct sums in (4).** `D_QCoh(X_affine, 𝒪)` is closed under direct
-sums indexed by an arbitrary type: it is the same subcategory of `D(X_affine, 𝒪)` as
-`QC(X_affine, 𝒪)`, which is closed under them by [Stacks, Tag 0GYW]. In particular the
-subcategory has the direct sums the generating family of [Stacks, Tag 0GYG] is stated with.
-
-[Stacks, Tag 0GZZ] (not registered here: this is not the whole statement of the tag): (4) is
-closed under arbitrary direct sums, on the Type u-small affine site of a scheme
--/
+/-- The subcategory `D_QCoh(X_affine, 𝒪)` of `D(X_affine, 𝒪)` is closed under direct sums. -/
 instance affineChaotic_qcohCohomologyProperty_isClosedUnderColimitsOfShape (J : Type t) :
     ObjectProperty.IsClosedUnderColimitsOfShape
       (qcohCohomologyProperty.{w} X.affineChaoticRingedSite) (Discrete J) := by
@@ -354,21 +236,10 @@ instance affineChaotic_qcohCohomologyProperty_isClosedUnderColimitsOfShape (J : 
 
 /-! ### The generating family of [Stacks, Tag 0GYG], indexed by a `Type u` -/
 
-/-- **`QC(X_affine, 𝒪) = D_QCoh(X_affine, 𝒪)` has a generating family in the sense of
-[Stacks, Tag 0GYG], indexed by a `Type u`.** For an arbitrary scheme `X : Scheme.{u}` there is a
-family `E : ι → QC(X_affine, 𝒪)` with `ι : Type u` such that every nonzero object receives a
-nonzero morphism from some `E i`, and every morphism from some `E i` into a countable direct sum
-`∐ K` factors as a direct sum of morphisms `E (j n) ⟶ K n` preceded by a morphism
-`E i ⟶ ∐ₙ E (j n)`.
-
-The members of `E` are **not** claimed to be compact, and no hypothesis is carried: not
-quasi-compactness, not quasi-separatedness, and no compact generation. The content is
-[Stacks, Tag 0GYZ], available as
-`DCAG.ModulesOnACategory.QuasiCoherentEquivalence.exists_qc_generating_family`, whose index
-universe is `max u v r w` for a site with objects in `Type u`, morphisms in `Type v`, section
-rings in `Type r` and modules in `Type w`. What this statement adds is that on the affine site of
-a scheme packaged as a `RingedSite.{u, u, u}` all four of those are `u`, so the index type is a
-`Type u` — the universe in which the direct sums of `D_QCoh(𝒪_X)` are indexed. -/
+/-- For a scheme `X` there is a family of objects `E_i` of `QC(X_affine, 𝒪)`, indexed by a type in
+the universe of `X`, such that every nonzero object receives a nonzero morphism from some `E_i`, and
+every morphism from some `E_i` to a countable direct sum `∐ K_n` factors through a direct sum of
+morphisms `E_{j(n)} ⟶ K_n`. This is [Stacks, Tag 0GYZ] for the affine site. -/
 theorem exists_generating_family_affineChaoticDerivedQuasiCoherent :
     ∃ (ι : Type u) (E : ι → QC.{u} (affineChaoticBaseChangeData.{u} X)),
       (∀ K : QC.{u} (affineChaoticBaseChangeData.{u} X), ¬ IsZero K →
@@ -379,17 +250,8 @@ theorem exists_generating_family_affineChaoticDerivedQuasiCoherent :
   exists_qc_generating_family.{u} (affineChaoticBaseChangeData.{u} X)
     (mul_comm_affineChaoticRingedSite_ringSheaf X)
 
-/-- **`D_QCoh(X_affine, 𝒪)` has a generating family in the sense of [Stacks, Tag 0GYG], indexed
-by a `Type u`.** The same statement as
-`AlgebraicGeometry.exists_generating_family_affineChaoticDerivedQuasiCoherent`, read on the
-subcategory of `D(X_affine, 𝒪)` cut out by quasi-coherence of the cohomology sheaves rather than
-on the cartesian objects.
-
-The two subcategories are equal, by
-`AlgebraicGeometry.affineChaotic_isQC_eq_hasQuasicoherentCohomology`, so the comparison
-`AlgebraicGeometry.affineChaoticDerivedQuasiCoherentEquivQC` is an equivalence whose functors are
-inclusions of object properties; `CategoryTheory.exists_generating_family_of_equivalence` carries
-the family and both of its conditions across it. -/
+/-- The statement of `exists_generating_family_affineChaoticDerivedQuasiCoherent` for the category
+`D_QCoh(X_affine, 𝒪)`. -/
 theorem exists_generating_family_qcohCohomology_affineChaotic :
     ∃ (ι : Type u)
       (E : ι → (qcohCohomologyProperty.{u} X.affineChaoticRingedSite).FullSubcategory),
@@ -410,5 +272,3 @@ theorem exists_generating_family_qcohCohomology_affineChaotic :
 end BaseChange
 
 end AlgebraicGeometry
-
-end

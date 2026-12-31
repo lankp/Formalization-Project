@@ -2,45 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorRaisedSymmetry.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedUnitor
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 
 /-!
-# Symmetry of the Stacks 0GMW tensor product, and the right unitor
+# Symmetry of the tensor product of sheaves of modules in an arbitrary universe
 
-`DCAG.SheafOfModules.Tensor.sheafTensor`, the tensor product of sheaves of modules whose module
-universes are independent of the universe of the ring sheaf, is symmetric in its two arguments
-when the two module universes agree.  This file proves that, and draws the two consequences the
-presentation of a tensor product needs: the tensor product is right exact in its *first*
-variable, and tensoring with the universe-lifted structure sheaf on the right changes nothing.
-
-Mathlib's monoidal structure on presheaves of modules requires the module universe to contain the
-universe of the ring, so its braiding is unavailable here.  The symmetry is therefore built by
-hand from `PresheafOfModules.tensorMk`: on sections it is `x ⊗ₜ y ↦ y ⊗ₜ x`, and that it is an
-isomorphism and that it is natural are both `PresheafOfModules.tensorObj_hom_ext` on pure
-tensors.
+The universe of the modules is independent of that of the rings.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.TensorRaised.presheafTensorSwapIso`: the symmetry of the objectwise
-  tensor product of presheaves of modules.
-* `DCAG.SheafOfModules.TensorRaised.tensorRightRaised`: the Stacks 0GMW tensor product with its
-  *second* argument fixed.
+* `DCAG.SheafOfModules.TensorRaised.tensorSwapRaisedIso`: the isomorphism `F ⊗ G ≅ G ⊗ F`.
+* `DCAG.SheafOfModules.TensorRaised.rightUnitorRaisedIso`: the right unitor.
 
 ## Main results
 
-* `DCAG.SheafOfModules.TensorRaised.tensorSwapRaisedIso` and
-  `DCAG.SheafOfModules.TensorRaised.tensorSwapRaised_naturality`: the symmetry of the tensor
-  product of sheaves of modules, and its naturality.
-* `DCAG.SheafOfModules.TensorRaised.tensorRightRaised_preservesColimits`: **Stacks 05NB in the
-  first variable** — tensoring on the right by a fixed sheaf of modules preserves colimits.
-* `DCAG.SheafOfModules.TensorRaised.rightUnitorRaisedIso`: **the right unitor** at the raised
-  universe.
+* `DCAG.SheafOfModules.TensorRaised.tensorRightRaised_preservesColimits`: the functor `- ⊗ G`
+  preserves colimits.
 
 ## References
 
@@ -77,6 +59,7 @@ noncomputable def presheafTensorSwap
     (fun _ _ _ _ ↦ TensorProduct.smul_tmul' _ _ _)
     (fun _ _ f x y ↦ PresheafOfModules.tensorObj_restrictₛₗ_tmul (F := G) (G := F) f y x)
 
+/-- The morphism `presheafTensorSwap` sends `x ⊗ₜ y` to `y ⊗ₜ x`. -/
 @[simp]
 lemma presheafTensorSwap_tmul
     (F G : PresheafOfModules.{z} (O ⋙ forget₂ CommRingCat RingCat)) (X : Cᵒᵖ)
@@ -92,16 +75,8 @@ noncomputable def presheafTensorSwapIso
   hom := presheafTensorSwap F G
   inv := presheafTensorSwap G F
   hom_inv_id := PresheafOfModules.tensorObj_hom_ext fun X x y ↦ by
-    rw [show PresheafOfModules.Hom.app (presheafTensorSwap F G ≫ presheafTensorSwap G F) X
-        (x ⊗ₜ y) = PresheafOfModules.Hom.app (presheafTensorSwap G F) X
-          (PresheafOfModules.Hom.app (presheafTensorSwap F G) X (x ⊗ₜ y)) from rfl,
-      presheafTensorSwap_tmul, presheafTensorSwap_tmul]
     rfl
   inv_hom_id := PresheafOfModules.tensorObj_hom_ext fun X x y ↦ by
-    rw [show PresheafOfModules.Hom.app (presheafTensorSwap G F ≫ presheafTensorSwap F G) X
-        (x ⊗ₜ y) = PresheafOfModules.Hom.app (presheafTensorSwap F G) X
-          (PresheafOfModules.Hom.app (presheafTensorSwap G F) X (x ⊗ₜ y)) from rfl,
-      presheafTensorSwap_tmul, presheafTensorSwap_tmul]
     rfl
 
 /-- The symmetry of the objectwise tensor product is natural in both variables. -/
@@ -128,8 +103,7 @@ section Sheaf
 
 variable [HasWeakSheafify J AddCommGrpCat.{z}] [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
 
-/-- **The tensor product of sheaves of modules is symmetric**, at a module universe independent
-of the universe of the ring sheaf. -/
+/-- The tensor product of sheaves of modules is symmetric: `F ⊗ G ≅ G ⊗ F`. -/
 noncomputable def tensorSwapRaisedIso (R : Sheaf J CommRingCat.{w})
     (F G : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F).obj G ≅
@@ -172,8 +146,7 @@ noncomputable def tensorRightRaisedIso (R : Sheaf J CommRingCat.{w})
       exact naturality)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
-/-- **Tensoring on the right by a fixed sheaf of modules preserves colimits**, at a module
-universe independent of the ring universe.  This is Stacks 05NB in the first variable. -/
+/-- The tensor product with a sheaf of modules from the right preserves colimits. -/
 theorem tensorRightRaised_preservesColimits (R : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     PreservesColimitsOfSize.{colimitMorphismUniverse, z}
@@ -193,8 +166,8 @@ section Unitor
 variable [HasWeakSheafify J AddCommGrpCat.{max t w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max t w}]
 
-/-- **The right unitor at the raised universe.**  Tensoring a sheaf of modules on the right with
-the universe-lifted structure sheaf is that sheaf. -/
+/-- The tensor product of a sheaf of modules with the lifted structure sheaf from the right is the
+sheaf. -/
 noncomputable def rightUnitorRaisedIso (R : Sheaf J CommRingCat.{w})
     (N : SheafOfModules.{max t w} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, max t w, max t w} (R)).flip.obj

@@ -2,49 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/UniversallyExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Module.StablyFree.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
 public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Characterizations of universally exact sequences
@@ -80,7 +47,7 @@ the map `Nᵏ → Nⁱ` sending `z` to `fun i ↦ ∑ j, a i j • z j`. For `N 
 `Matrix.mulVecLin`. -/
 private def mulVecModule {ι κ : Type*} [Fintype κ] (a : ι → κ → R) (N : Type w)
     [AddCommGroup N] [Module R N] : (κ → N) →ₗ[R] (ι → N) :=
-  LinearMap.pi fun i => ∑ j, a i j • LinearMap.proj j
+  LinearMap.pi fun i ↦ ∑ j, a i j • LinearMap.proj j
 
 private lemma mulVecModule_apply {ι κ : Type*} [Fintype κ] (a : ι → κ → R) (N : Type w)
     [AddCommGroup N] [Module R N] (z : κ → N) (i : ι) :
@@ -94,7 +61,7 @@ private lemma piScalarRight_comp_lTensor {ι κ : Type*} [Fintype ι] [Decidable
     [DecidableEq κ] (a : ι → κ → R) (N : Type w) [AddCommGroup N] [Module R N] :
     (TensorProduct.piScalarRight R R N ι).toLinearMap ∘ₗ lTensor N (mulVecModule a R)
       = mulVecModule a N ∘ₗ (TensorProduct.piScalarRight R R N κ).toLinearMap := by
-  refine TensorProduct.ext' fun x v => funext fun i => ?_
+  refine TensorProduct.ext' fun x v ↦ funext fun i ↦ ?_
   simp [TensorProduct.piScalarRight_apply, TensorProduct.piScalarRightHom_tmul,
     Finset.sum_smul, mul_smul]
 
@@ -102,14 +69,13 @@ private lemma piScalarRight_comp_lTensor {ι κ : Type*} [Fintype ι] [Decidable
 private lemma piScalarRight_comp_rTensor {ι : Type*} [Fintype ι] [DecidableEq ι]
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N) :
     (TensorProduct.piScalarRight R R N ι).toLinearMap ∘ₗ f.rTensor (ι → R)
-      = (LinearMap.pi fun i => f ∘ₗ LinearMap.proj i) ∘ₗ
+      = (LinearMap.pi fun i ↦ f ∘ₗ LinearMap.proj i) ∘ₗ
         (TensorProduct.piScalarRight R R M ι).toLinearMap := by
-  refine TensorProduct.ext' fun x v => funext fun i => ?_
+  refine TensorProduct.ext' fun x v ↦ funext fun i ↦ ?_
   simp [TensorProduct.piScalarRight_apply, TensorProduct.piScalarRightHom_tmul]
 
 /-- The image of multiplication by `a` on `Nⁱ` is cut out by the vanishing of the corresponding
-class in `N ⊗ Q`, where `Q` is the cokernel of multiplication by `a` on `Rᵏ`. This is the
-exactness of the rows of the source's diagram in the proof of (2) ⇒ (3). -/
+class in `N ⊗ Q`, where `Q` is the cokernel of multiplication by `a` on `Rᵏ`. -/
 private lemma mem_range_mulVecModule_iff {n m : ℕ} (a : Fin n → Fin m → R) (N : Type w)
     [AddCommGroup N] [Module R N] (x : Fin n → N) :
     x ∈ LinearMap.range (mulVecModule a N) ↔
@@ -157,17 +123,17 @@ coordinates against the standard basis. -/
 private lemma finsupp_eq_sum_smul_single {k : ℕ} (w : Fin k →₀ R) :
     w = ∑ j, w j • Finsupp.single j (1 : R) := by
   conv_lhs => rw [← Finsupp.univ_sum_single w]
-  exact Finset.sum_congr rfl fun j _ => by rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [Finsupp.smul_single, smul_eq_mul, mul_one]
 
-/-- Two maps out of a finite free module agree as soon as they agree on the standard basis. -/
+/-- Two maps out of a finite free module agree if they agree on the standard basis. -/
 private lemma linearMap_ext_single {k : ℕ} {N : Type*} [AddCommGroup N] [Module R N]
     {F G : (Fin k →₀ R) →ₗ[R] N}
     (hFG : ∀ i, F (Finsupp.single i (1 : R)) = G (Finsupp.single i (1 : R))) : F = G := by
-  refine LinearMap.ext fun w => ?_
+  refine LinearMap.ext fun w ↦ ?_
   conv_lhs => rw [finsupp_eq_sum_smul_single w]
   conv_rhs => rw [finsupp_eq_sum_smul_single w]
   rw [map_sum, map_sum]
-  exact Finset.sum_congr rfl fun i _ => by rw [map_smul, map_smul, hFG i]
+  exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, map_smul, hFG i]
 
 /-- The value of `Finsupp.linearCombination` on a finite index type, as a sum over the whole
 index type. -/
@@ -178,8 +144,8 @@ theorem linearCombination_apply_fin {R : Type*} [CommSemiring R] {k : ℕ} {N : 
   intro j
   simp
 
-/-- A finitely presented module is the cokernel of a map of finite free modules
-`Rⁿ → Rᵐ`, written with `Fin n →₀ R`. -/
+/-- A finitely presented module is the cokernel of a map of finite free modules `Rⁿ → Rᵐ`, written
+with `Fin n →₀ R`. -/
 private lemma exists_fin_presentation (R : Type u) [CommRing R] (P : Type w) [AddCommGroup P]
     [Module R P] [Module.FinitePresentation R P] :
     ∃ (n m : ℕ) (α : (Fin n →₀ R) →ₗ[R] (Fin m →₀ R)) (g : (Fin m →₀ R) →ₗ[R] P),
@@ -265,7 +231,7 @@ private lemma rTensor_piScalarRight_symm {ι : Type*} [Fintype ι] [DecidableEq 
     {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (x : ι → M) :
     f.rTensor (ι → R) ((TensorProduct.piScalarRight R R M ι).symm x)
-      = (TensorProduct.piScalarRight R R N ι).symm fun i => f (x i) := by
+      = (TensorProduct.piScalarRight R R N ι).symm fun i ↦ f (x i) := by
   rw [LinearEquiv.eq_symm_apply]
   simpa [funext_iff] using LinearMap.congr_fun (piScalarRight_comp_rTensor (ι := ι) f)
     ((TensorProduct.piScalarRight R R M ι).symm x)
@@ -273,16 +239,15 @@ private lemma rTensor_piScalarRight_symm {ι : Type*} [Fintype ι] [DecidableEq 
 /-- The image of multiplication by the matrix whose columns are a finite family of vectors is the
 span of that family. -/
 private lemma range_mulVecModule_eq_span {n m : ℕ} (s : Fin m → (Fin n → R)) :
-    LinearMap.range (mulVecModule (fun i j => s j i) R) = Submodule.span R (Set.range s) := by
-  have h : mulVecModule (fun i j => s j i) R = Fintype.linearCombination R s := by
-    refine LinearMap.ext fun z => funext fun i => ?_
+    LinearMap.range (mulVecModule (fun i j ↦ s j i) R) = Submodule.span R (Set.range s) := by
+  have h : mulVecModule (fun i j ↦ s j i) R = Fintype.linearCombination R s := by
+    refine LinearMap.ext fun z ↦ funext fun i ↦ ?_
     rw [Fintype.linearCombination_apply, mulVecModule_apply, Finset.sum_apply]
-    exact Finset.sum_congr rfl fun j _ => by simp [mul_comm]
+    exact Finset.sum_congr rfl fun j _ ↦ by simp [mul_comm]
   rw [h, Fintype.range_linearCombination]
 
 /-- Item (3) makes `f₁ ⊗ Q` injective when `Q` is the quotient of a finite free module by a
-finitely generated submodule. This is the reverse reading of the diagram of the source's proof
-of (2) ⇒ (3). -/
+finitely generated submodule. -/
 private lemma injective_rTensor_quotient_of_fg {M₁ M₂ : Type*} [AddCommGroup M₁] [Module R M₁]
     [AddCommGroup M₂] [Module R M₂] {f₁ : M₁ →ₗ[R] M₂}
     (H3 : ∀ (n m : ℕ) (x : Fin n → M₁) (y : Fin m → M₂) (a : Fin n → Fin m → R),
@@ -291,10 +256,10 @@ private lemma injective_rTensor_quotient_of_fg {M₁ M₂ : Type*} [AddCommGroup
     Function.Injective (f₁.rTensor ((Fin n → R) ⧸ K)) := by
   classical
   obtain ⟨k, s, hs⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hK
-  have hKa : LinearMap.range (mulVecModule (fun (i : Fin n) (j : Fin k) => s j i) R) = K := by
+  have hKa : LinearMap.range (mulVecModule (fun (i : Fin n) (j : Fin k) ↦ s j i) R) = K := by
     rw [range_mulVecModule_eq_span, hs]
   rw [← hKa]
-  set a : Fin n → Fin k → R := fun i j => s j i with ha
+  set a : Fin n → Fin k → R := fun i j ↦ s j i with ha
   set K' := LinearMap.range (mulVecModule a R) with hK'
   refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr ?_)
   intro ζ hζ
@@ -302,16 +267,16 @@ private lemma injective_rTensor_quotient_of_fg {M₁ M₂ : Type*} [AddCommGroup
   set x := (TensorProduct.piScalarRight R R M₁ (Fin n)) η with hxdef
   have hη : η = (TensorProduct.piScalarRight R R M₁ (Fin n)).symm x := by
     rw [hxdef, LinearEquiv.symm_apply_apply]
-  have hy : (fun i => f₁ (x i)) ∈ LinearMap.range (mulVecModule a M₂) := by
+  have hy : (fun i ↦ f₁ (x i)) ∈ LinearMap.range (mulVecModule a M₂) := by
     rw [mem_range_mulVecModule_iff, ← rTensor_piScalarRight_symm, ← hη, lTensor_rTensor_comm]
     exact hζ
   obtain ⟨y, hy⟩ := hy
-  obtain ⟨z, hz⟩ := H3 n k x y a fun i => by
+  obtain ⟨z, hz⟩ := H3 n k x y a fun i ↦ by
     have hi := congrFun hy i
     rw [mulVecModule_apply] at hi
     exact hi.symm
   have hx : x ∈ LinearMap.range (mulVecModule a M₁) :=
-    ⟨z, funext fun i => by rw [mulVecModule_apply, ← hz i]⟩
+    ⟨z, funext fun i ↦ by rw [mulVecModule_apply, ← hz i]⟩
   rw [mem_range_mulVecModule_iff, ← hη] at hx
   exact hx
 
@@ -343,17 +308,15 @@ private lemma injective_rTensor_of_finite {M₁ M₂ : Type*} [AddCommGroup M₁
   have hζ' : f₁.rTensor ((Fin n → R) ⧸ K') (lTensor M₁ K'.mkQ η) = 0 := by
     rw [← lTensor_rTensor_comm, ← hω, ← LinearMap.comp_apply, ← LinearMap.lTensor_comp,
       show K'.mkQ ∘ₗ K'.subtype = 0 from
-        LinearMap.ext fun w => (Submodule.Quotient.mk_eq_zero _).mpr w.2]
+        LinearMap.ext fun w ↦ (Submodule.Quotient.mk_eq_zero _).mpr w.2]
     simp
   have hzero : lTensor M₁ K'.mkQ η = 0 :=
     injective_rTensor_quotient_of_fg H3 hK'fg (by rw [hζ', map_zero])
   rw [← Submodule.liftQ_mkQ K' p hK'le, LinearMap.lTensor_comp, LinearMap.comp_apply, hzero,
     map_zero]
 
-/-- **(3) ⇒ (1)** of Stacks 058K: solvability of the linear systems of item (3) makes `f₁ ⊗ Q`
-injective for every module `Q`. A given element of `M₁ ⊗ Q` involves only finitely many
-elements of `Q`, and only finitely many relations between them, so `Q` may be replaced by a
-finitely generated, then by a finitely presented, module. -/
+/-- If every finite linear system over `M₁` that is solvable in `M₂` is solvable in `M₁`, then
+`f₁ ⊗ Q` is injective for every module `Q`. -/
 private theorem injective_rTensor_of_solvable {M₁ M₂ : Type*} [AddCommGroup M₁] [Module R M₁]
     [AddCommGroup M₂] [Module R M₂] {f₁ : M₁ →ₗ[R] M₂}
     (H3 : ∀ (n m : ℕ) (x : Fin n → M₁) (y : Fin m → M₂) (a : Fin n → Fin m → R),
@@ -361,7 +324,7 @@ private theorem injective_rTensor_of_solvable {M₁ M₂ : Type*} [AddCommGroup 
     (Q : Type*) [AddCommGroup Q] [Module R Q] : Function.Injective (f₁.rTensor Q) := by
   refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr ?_)
   intro ζ hζ
-  have htop : Function.Surjective ((⊤ : Submodule R Q).subtype) := fun q => ⟨⟨q, trivial⟩, rfl⟩
+  have htop : Function.Surjective ((⊤ : Submodule R Q).subtype) := fun q ↦ ⟨⟨q, trivial⟩, rfl⟩
   obtain ⟨Q₀, -, hQ₀fg, ζ₀, hζ₀⟩ := exists_fg_le_of_mem_range_lTensor M₁ (⊤ : Submodule R Q)
     (LinearMap.mem_range.mpr (LinearMap.lTensor_surjective M₁ htop ζ))
   obtain ⟨Q₁, hQ₁fg, hle, heq⟩ := exists_fg_lTensor_inclusion_eq (N := M₂) hQ₀fg
@@ -384,8 +347,8 @@ private lemma exists_upperBound {J : Type*} [Preorder J] [IsDirected J (· ≤ �
   | insert a s _ ih =>
       obtain ⟨k, hk, hs⟩ := ih
       obtain ⟨k', hk1, hk2⟩ := exists_ge_ge (α := J) a k
-      exact ⟨k', hk.trans hk2, fun j hj =>
-        (Finset.mem_insert.mp hj).elim (fun hja => hja ▸ hk1) fun hj => (hs j hj).trans hk2⟩
+      exact ⟨k', hk.trans hk2, fun j hj ↦
+        (Finset.mem_insert.mp hj).elim (fun hja ↦ hja ▸ hk1) fun hj ↦ (hs j hj).trans hk2⟩
 
 section DirectedColimit
 
@@ -401,13 +364,12 @@ private lemma map_homOfLE_map_homOfLE (D : J ⥤ ModuleCat.{v} A) {i j k : J} (h
     (hjk : j ≤ k) (u : D.obj i) :
     (D.map (homOfLE hjk)).hom ((D.map (homOfLE hij)).hom u)
       = (D.map (homOfLE (hij.trans hjk))).hom u := by
-  rw [← ModuleCat.comp_apply, ← D.map_comp]
-  rfl
+  rw [← ModuleCat.comp_apply, ← D.map_comp, homOfLE_comp]
 
 /-- The values of a functor on a preordered type form a directed system of modules. -/
 private lemma directedSystem_functor (D : J ⥤ ModuleCat.{v} A) :
-    DirectedSystem (fun j => (D.obj j : Type v))
-      (fun _ _ h => ((D.map (homOfLE h)).hom : _ → _)) where
+    DirectedSystem (fun j ↦ (D.obj j : Type v))
+      (fun _ _ h ↦ ((D.map (homOfLE h)).hom : _ → _)) where
   map_self u := by simp
   map_map {i j k} hij hjk u := map_homOfLE_map_homOfLE D hij hjk u
 
@@ -419,18 +381,18 @@ omit [IsDirected J (· ≤ ·)] [Nonempty J] in
 /-- A colimit cocone on a directed system of modules is the direct limit of the system: some
 isomorphism from `Module.DirectLimit` onto its point carries the canonical maps to the legs. -/
 private lemma exists_linearEquiv_directLimit [DecidableEq J] {c : Cocone D} (hc : IsColimit c) :
-    ∃ e : Module.DirectLimit (fun j => (D.obj j : Type v))
-        (fun _ _ h => (D.map (homOfLE h)).hom) ≃ₗ[A] c.pt,
+    ∃ e : Module.DirectLimit (fun j ↦ (D.obj j : Type v))
+        (fun _ _ h ↦ (D.map (homOfLE h)).hom) ≃ₗ[A] c.pt,
       ∀ (j : J) (u : D.obj j),
-        e (Module.DirectLimit.of A J _ (fun _ _ h => (D.map (homOfLE h)).hom) j u)
+        e (Module.DirectLimit.of A J _ (fun _ _ h ↦ (D.map (homOfLE h)).hom) j u)
           = (c.ι.app j).hom u := by
-  refine ⟨((ModuleCat.directLimitIsColimit (R := A) (fun j => (D.obj j : Type v))
-    (fun _ _ h => (D.map (homOfLE h)).hom)).coconePointUniqueUpToIso hc).toLinearEquiv,
-    fun j u => ?_⟩
-  exact congrFun (congrArg (fun g => (ModuleCat.Hom.hom g : _ → _))
+  refine ⟨((ModuleCat.directLimitIsColimit (R := A) (fun j ↦ (D.obj j : Type v))
+    (fun _ _ h ↦ (D.map (homOfLE h)).hom)).coconePointUniqueUpToIso hc).toLinearEquiv,
+    fun j u ↦ ?_⟩
+  exact congrFun (congrArg (fun g ↦ (ModuleCat.Hom.hom g : _ → _))
     (IsColimit.comp_coconePointUniqueUpToIso_hom
-      (ModuleCat.directLimitIsColimit (R := A) (fun j => (D.obj j : Type v))
-        (fun _ _ h => (D.map (homOfLE h)).hom)) hc j)) u
+      (ModuleCat.directLimitIsColimit (R := A) (fun j ↦ (D.obj j : Type v))
+        (fun _ _ h ↦ (D.map (homOfLE h)).hom)) hc j)) u
 
 /-- The legs of a colimit cocone on a directed system of modules are jointly surjective. -/
 private lemma exists_leg_apply_eq {c : Cocone D} (hc : IsColimit c) (w : c.pt) :
@@ -454,12 +416,12 @@ private lemma exists_map_eq_zero {c : Cocone D} (hc : IsColimit c) {j : J} {u : 
 private lemma exists_leg_apply_eq_pi {ι : Type*} [Finite ι] {c : Cocone D} (hc : IsColimit c)
     (y : ι → c.pt) : ∃ (j : J) (u : ι → D.obj j), ∀ l, (c.ι.app j).hom (u l) = y l := by
   classical
-  choose js us hus using fun l => exists_leg_apply_eq hc (y l)
+  choose js us hus using fun l ↦ exists_leg_apply_eq hc (y l)
   obtain ⟨j, -, hj⟩ := exists_upperBound (Set.finite_range js).toFinset (Classical.arbitrary J)
-  have hle : ∀ l, js l ≤ j := fun l =>
+  have hle : ∀ l, js l ≤ j := fun l ↦
     hj _ ((Set.finite_range js).mem_toFinset.mpr ⟨l, rfl⟩)
-  exact ⟨j, fun l => (D.map (homOfLE (hle l))).hom (us l),
-    fun l => by rw [cocone_ι_map_apply, hus l]⟩
+  exact ⟨j, fun l ↦ (D.map (homOfLE (hle l))).hom (us l),
+    fun l ↦ by rw [cocone_ι_map_apply, hus l]⟩
 
 omit [Nonempty J] in
 /-- A finite family of elements of one stage that vanish in the colimit already vanish together
@@ -468,9 +430,9 @@ private lemma exists_map_eq_zero_pi {ι : Type*} [Finite ι] {c : Cocone D} (hc 
     {j : J} (u : ι → D.obj j) (hu : ∀ l, (c.ι.app j).hom (u l) = 0) :
     ∃ (k : J) (hjk : j ≤ k), ∀ l, (D.map (homOfLE hjk)).hom (u l) = 0 := by
   classical
-  choose ks hks hks0 using fun l => exists_map_eq_zero hc (hu l)
+  choose ks hks hks0 using fun l ↦ exists_map_eq_zero hc (hu l)
   obtain ⟨k, hk, hkall⟩ := exists_upperBound (Set.finite_range ks).toFinset j
-  refine ⟨k, hk, fun l => ?_⟩
+  refine ⟨k, hk, fun l ↦ ?_⟩
   have hlk : ks l ≤ k := hkall _ ((Set.finite_range ks).mem_toFinset.mpr ⟨l, rfl⟩)
   rw [← map_homOfLE_map_homOfLE D (hks l) hlk, hks0 l, map_zero]
 
@@ -482,10 +444,10 @@ private lemma exists_map_eq_sum_smul {n m : ℕ} {c : Cocone D} (hc : IsColimit 
     (hxy : ∀ i, (c.ι.app j).hom (x i) = ∑ l, a i l • (c.ι.app j).hom (y l)) :
     ∃ (k : J) (hjk : j ≤ k), ∀ i,
       (D.map (homOfLE hjk)).hom (x i) = ∑ l, a i l • (D.map (homOfLE hjk)).hom (y l) := by
-  obtain ⟨k, hjk, hk⟩ := exists_map_eq_zero_pi hc (fun i => x i - ∑ l, a i l • y l) fun i => by
+  obtain ⟨k, hjk, hk⟩ := exists_map_eq_zero_pi hc (fun i ↦ x i - ∑ l, a i l • y l) fun i ↦ by
     rw [map_sub, map_sum, sub_eq_zero, hxy i]
     simp
-  refine ⟨k, hjk, fun i => ?_⟩
+  refine ⟨k, hjk, fun i ↦ ?_⟩
   have hki := hk i
   rw [map_sub, map_sum, sub_eq_zero] at hki
   simpa using hki
@@ -499,21 +461,21 @@ private noncomputable def isColimitOfJointlySurjective (c : Cocone D)
       ∃ (k : J) (hjk : j ≤ k), (D.map (homOfLE hjk)).hom u = 0) :
     IsColimit c := by
   classical
-  set hL := ModuleCat.directLimitIsColimit (R := A) (fun j => (D.obj j : Type v))
-    (fun _ _ h => (D.map (homOfLE h)).hom) with hLdef
+  set hL := ModuleCat.directLimitIsColimit (R := A) (fun j ↦ (D.obj j : Type v))
+    (fun _ _ h ↦ (D.map (homOfLE h)).hom) with hLdef
   have hfac : ∀ (j : J) (u : D.obj j),
-      (hL.desc c).hom (Module.DirectLimit.of A J _ (fun _ _ h => (D.map (homOfLE h)).hom) j u)
-        = (c.ι.app j).hom u := fun j u =>
-    congrFun (congrArg (fun g => (ModuleCat.Hom.hom g : _ → _)) (hL.fac c j)) u
+      (hL.desc c).hom (Module.DirectLimit.of A J _ (fun _ _ h ↦ (D.map (homOfLE h)).hom) j u)
+        = (c.ι.app j).hom u := fun j u ↦
+    congrFun (congrArg (fun g ↦ (ModuleCat.Hom.hom g : _ → _)) (hL.fac c j)) u
   have : IsIso (hL.desc c) := by
-    refine (ConcreteCategory.isIso_iff_bijective _).mpr ⟨?_, fun w => ?_⟩
-    · refine (injective_iff_map_eq_zero _).mpr fun z hz => ?_
+    refine (ConcreteCategory.isIso_iff_bijective _).mpr ⟨?_, fun w ↦ ?_⟩
+    · refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
       obtain ⟨j, u, rfl⟩ := Module.DirectLimit.exists_of z
       rw [hfac] at hz
       obtain ⟨k, hjk, hk⟩ := hzero j u hz
-      have hof : (Module.DirectLimit.of A J (fun j => (D.obj j : Type v))
-            (fun _ _ h => (D.map (homOfLE h)).hom) k) ((D.map (homOfLE hjk)).hom u)
-          = Module.DirectLimit.of A J _ (fun _ _ h => (D.map (homOfLE h)).hom) j u :=
+      have hof : (Module.DirectLimit.of A J (fun j ↦ (D.obj j : Type v))
+            (fun _ _ h ↦ (D.map (homOfLE h)).hom) k) ((D.map (homOfLE hjk)).hom u)
+          = Module.DirectLimit.of A J _ (fun _ _ h ↦ (D.map (homOfLE h)).hom) j u :=
         Module.DirectLimit.of_f
       rw [← hof, hk]
       exact map_zero _
@@ -580,7 +542,7 @@ private lemma stageFree_finitePresentation (p : Stage A N) :
 private lemma stageRel_fg (p : Stage A N) : (stageRel A N p).FG :=
   Submodule.fg_span (Set.Finite.subset
     (Set.Finite.preimage Subtype.val_injective.injOn p.2.finite_toSet)
-    fun _ hw => Finset.mem_coe.mpr hw.1)
+    fun _ hw ↦ Finset.mem_coe.mpr hw.1)
 
 private lemma stageModule_finitePresentation (p : Stage A N) :
     Module.FinitePresentation A (stageModule A N p) := by
@@ -655,7 +617,7 @@ private lemma nonempty_stage : Nonempty (Stage A N) :=
 omit [AddCommGroup N] [Module A N] in
 private lemma isDirected_stage : IsDirected (Stage A N) (· ≤ ·) := by
   classical
-  exact ⟨fun p q => ⟨(p.1 ∪ q.1, p.2 ∪ q.2),
+  exact ⟨fun p q ↦ ⟨(p.1 ∪ q.1, p.2 ∪ q.2),
     ⟨Finset.subset_union_left, Finset.subset_union_left⟩,
     ⟨Finset.subset_union_right, Finset.subset_union_right⟩⟩⟩
 
@@ -684,7 +646,7 @@ private lemma mem_fibreProduct {p : Stage A M₃} {z : M₂ × stageModule A M�
 /-- The injection of the fibre product sequence at a stage. -/
 private noncomputable def fibreProductF (h : Function.Exact f₁ f₂) (p : Stage A M₃) :
     M₁ →ₗ[A] fibreProduct f₂ p :=
-  LinearMap.codRestrict _ (f₁.prod 0) fun x => by
+  LinearMap.codRestrict _ (f₁.prod 0) fun x ↦ by
     simp [h.apply_apply_eq_zero]
 
 /-- The surjection of the fibre product sequence at a stage. -/
@@ -697,7 +659,7 @@ finitely presented module at that stage. -/
 private noncomputable def stageComplex (h : Function.Exact f₁ f₂) (p : Stage A M₃) :
     ShortComplex (ModuleCat.{v} A) :=
   ModuleCat.shortComplexOfCompEqZero (fibreProductF f₁ f₂ h p) (fibreProductG f₂ p)
-    (LinearMap.ext fun _ => rfl)
+    (LinearMap.ext fun _ ↦ rfl)
 
 /-- The transition map of the system of fibre products. -/
 private noncomputable def fibreProductTrans {p q : Stage A M₃} (hpq : p ≤ q) :
@@ -706,7 +668,7 @@ private noncomputable def fibreProductTrans {p q : Stage A M₃} (hpq : p ≤ q)
     (((LinearMap.fst A M₂ (stageModule A M₃ p)).prod
         (stageTrans A M₃ hpq ∘ₗ LinearMap.snd A M₂ (stageModule A M₃ p))) ∘ₗ
       (fibreProduct f₂ p).subtype)
-    fun z => by
+    fun z ↦ by
       rw [mem_fibreProduct]
       simpa [stageLeg_stageTrans] using (mem_fibreProduct f₂).mp z.2
 
@@ -743,7 +705,7 @@ private noncomputable def stageCocone (h : Function.Exact f₁ f₂) :
     Cocone (stageFunctor f₁ f₂ h) where
   pt := ModuleCat.shortComplexOfCompEqZero f₁ f₂ h.linearMap_comp_eq_zero
   ι :=
-    { app := fun p =>
+    { app := fun p ↦
         { τ₁ := 𝟙 _
           τ₂ := ModuleCat.ofHom
             (LinearMap.fst A M₂ (stageModule A M₃ p) ∘ₗ (fibreProduct f₂ p).subtype)
@@ -754,7 +716,7 @@ private noncomputable def stageCocone (h : Function.Exact f₁ f₂) :
           comm₂₃ := by
             ext z
             exact (mem_fibreProduct f₂).mp z.2 }
-      naturality := fun p q φ => by
+      naturality := fun p q φ ↦ by
         refine ShortComplex.Hom.ext ?_ ?_ ?_
         · exact (Category.comp_id _).trans rfl
         · ext z
@@ -764,11 +726,38 @@ private noncomputable def stageCocone (h : Function.Exact f₁ f₂) :
 
 end System
 
-/-! ### The two steps involving the colimit description -/
+/-! ### Filtered colimits -/
 
-/-- **(5) ⇒ (6)** of Stacks 058K: if every map from a finitely presented module to `M₃` lifts to
-`M₂`, then the sequence is the colimit of a directed system of split exact sequences with
-finitely presented cokernels. -/
+/-- If every map from a finitely presented module to `M₃` lifts to `M₂`, then the fibre product
+sequences split. -/
+private theorem nonempty_splitting_stageFunctor {R : Type u}
+    [CommRing R] [Small.{v} R] {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂]
+    [Module R M₂] [AddCommGroup M₃] [Module R M₃] {f₁ : M₁ →ₗ[R] M₂} {f₂ : M₂ →ₗ[R] M₃}
+    (h : Function.Exact f₁ f₂) (h₁ : Function.Injective f₁)
+    (H : ∀ (P : Type v) [AddCommGroup P] [Module R P] [Module.FinitePresentation R P],
+    Function.Surjective (LinearMap.compRight (M := P) R f₂)) (p : Stage R M₃) :
+    Nonempty ((stageFunctor f₁ f₂ h).obj p).Splitting := by
+  classical
+  have := stageModule_finitePresentation R M₃ p
+  obtain ⟨g, hg⟩ := H (stageModule R M₃ p) (stageLeg R M₃ p)
+  have hgu : ∀ u, f₂ (g u) = stageLeg R M₃ p u := fun u ↦ LinearMap.congr_fun hg u
+  refine ⟨ShortComplex.Splitting.ofExactOfSection _ ?_
+    (ModuleCat.ofHom (LinearMap.codRestrict _ (g.prod LinearMap.id)
+      (fun u ↦ (mem_fibreProduct f₂).mpr (hgu u)))) ?_ ?_⟩
+  · rw [ShortComplex.moduleCat_exact_iff]
+    rintro ⟨⟨w, u⟩, hwu⟩ hz
+    have hu : u = 0 := hz
+    obtain ⟨x, hx⟩ := (h w).mp (by rw [(mem_fibreProduct f₂).mp hwu, hu, map_zero])
+    exact ⟨x, Subtype.ext (Prod.ext hx hu.symm)⟩
+  · ext u
+    rfl
+  · rw [ModuleCat.mono_iff_injective]
+    intro x x' hxx
+    exact h₁ (congrArg Prod.fst (Subtype.ext_iff.mp hxx))
+
+/-- (5) ⇒ (6) of Stacks 058K: if every map from a finitely presented module to `M₃` lifts to `M₂`,
+then the sequence is the colimit of a directed system of split exact sequences with finitely
+presented cokernels. -/
 private theorem exists_directed_split_colimit_of_surjective_compRight
     {R : Type u} [CommRing R] [Small.{v} R] {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁]
     [AddCommGroup M₂] [Module R M₂] [AddCommGroup M₃] [Module R M₃] {f₁ : M₁ →ₗ[R] M₂}
@@ -786,11 +775,11 @@ private theorem exists_directed_split_colimit_of_surjective_compRight
   have hdir := isDirected_stage R M₃
   have hne := nonempty_stage R M₃
   refine ⟨Stage R M₃, inferInstance, hdir, hne, stageFunctor f₁ f₂ h, stageCocone f₁ f₂ h,
-    ?_, Iso.refl _, fun p => ⟨?_, stageModule_finitePresentation R M₃ p, ?_⟩⟩
+    ?_, Iso.refl _, fun p ↦ ⟨?_, stageModule_finitePresentation R M₃ p, ?_⟩⟩
   · refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_
-    · exact isColimitOfJointlySurjective _ (fun w => ⟨Classical.arbitrary _, w, rfl⟩)
-        (fun p u hu => ⟨p, le_refl p, hu⟩)
-    · refine isColimitOfJointlySurjective _ (fun w => ?_) ?_
+    · exact isColimitOfJointlySurjective _ (fun w ↦ ⟨Classical.arbitrary _, w, rfl⟩)
+        (fun p u hu ↦ ⟨p, le_refl p, hu⟩)
+    · refine isColimitOfJointlySurjective _ (fun w ↦ ?_) ?_
       · obtain ⟨q, u, hu⟩ := exists_stageLeg_eq R M₃ (f₂ w)
         exact ⟨q, ⟨(w, u), (mem_fibreProduct f₂).mpr hu.symm⟩, rfl⟩
       · rintro p ⟨⟨w, u⟩, hwu⟩ hz
@@ -798,24 +787,9 @@ private theorem exists_directed_split_colimit_of_surjective_compRight
         obtain ⟨q, hpq, hq⟩ := exists_stageTrans_eq_zero R M₃ u
           (by rw [← (mem_fibreProduct f₂).mp hwu, hw, map_zero])
         exact ⟨q, hpq, Subtype.ext (Prod.ext hw hq)⟩
-    · exact isColimitOfJointlySurjective _ (fun x => exists_stageLeg_eq R M₃ x)
-        (fun _ u hu => exists_stageTrans_eq_zero R M₃ u hu)
-  · have := stageModule_finitePresentation R M₃ p
-    obtain ⟨g, hg⟩ := H (stageModule R M₃ p) (stageLeg R M₃ p)
-    have hgu : ∀ u, f₂ (g u) = stageLeg R M₃ p u := fun u => LinearMap.congr_fun hg u
-    refine ⟨ShortComplex.Splitting.ofExactOfSection _ ?_
-      (ModuleCat.ofHom (LinearMap.codRestrict _ (g.prod LinearMap.id)
-        (fun u => (mem_fibreProduct f₂).mpr (hgu u)))) ?_ ?_⟩
-    · rw [ShortComplex.moduleCat_exact_iff]
-      rintro ⟨⟨w, u⟩, hwu⟩ hz
-      have hu : u = 0 := hz
-      obtain ⟨x, hx⟩ := (h w).mp (by rw [(mem_fibreProduct f₂).mp hwu, hu, map_zero])
-      exact ⟨x, Subtype.ext (Prod.ext hx hu.symm)⟩
-    · ext u
-      rfl
-    · rw [ModuleCat.mono_iff_injective]
-      intro x x' hxx
-      exact h₁ (congrArg Prod.fst (Subtype.ext_iff.mp hxx))
+    · exact isColimitOfJointlySurjective _ (fun x ↦ exists_stageLeg_eq R M₃ x)
+        (fun _ u hu ↦ exists_stageTrans_eq_zero R M₃ u hu)
+  · exact nonempty_splitting_stageFunctor h h₁ H p
   · change IsIso (𝟙 (ModuleCat.of R M₁))
     infer_instance
 
@@ -831,96 +805,119 @@ private lemma eq_sum_smul_splitting_r {R : Type u} [CommRing R]
     (y : Fin m → S.X₂) (a : Fin n → Fin m → R)
     (hxy : ∀ i, S.f.hom (x i) = ∑ l, a i l • y l) (i : Fin n) :
     x i = ∑ l, a i l • sp.r.hom (y l) := by
-  have hr : sp.r.hom (S.f.hom (x i)) = x i := by
-    rw [← ModuleCat.comp_apply, sp.f_r]
-    rfl
+  have hr : sp.r.hom (S.f.hom (x i)) = x i :=
+    LinearMap.congr_fun (congrArg ModuleCat.Hom.hom sp.f_r) (x i)
   rw [← hr, hxy i, map_sum]
   simp
 
-/-- **(6) ⇒ (3)** of Stacks 058K: in a colimit of a directed system of split exact sequences
-whose left-hand maps to `M₁` are isomorphisms, a linear system as in item (3) can be solved at a
-stage of the system, where the retraction of the splitting solves it. -/
-private theorem solvable_of_directed_split_colimit
-    {R : Type u} [CommRing R] [Small.{v} R] {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁]
-    [AddCommGroup M₂] [Module R M₂] [AddCommGroup M₃] [Module R M₃] {f₁ : M₁ →ₗ[R] M₂}
-    {f₂ : M₂ →ₗ[R] M₃} (h : Function.Exact f₁ f₂)
-    (H : ∃ (J : Type v) (_ : Preorder J) (_ : IsDirected J (· ≤ ·)) (_ : Nonempty J)
-        (F : J ⥤ ShortComplex (ModuleCat.{v} R)) (c : Cocone F)
-        (_ : IsColimit c)
-        (_ : c.pt ≅ ModuleCat.shortComplexOfCompEqZero f₁ f₂ h.linearMap_comp_eq_zero),
-      ∀ j, Nonempty (F.obj j).Splitting ∧ Module.FinitePresentation R (F.obj j).X₃ ∧
-        IsIso ((c.ι.app j).τ₁))
-    (n m : ℕ) (x : Fin n → M₁) (y : Fin m → M₂) (a : Fin n → Fin m → R)
-    (hxy : ∀ i, f₁ (x i) = ∑ j, a i j • y j) :
-    ∃ z : Fin m → M₁, ∀ i, x i = ∑ j, a i j • z j := by
-  classical
-  obtain ⟨J, _, _, _, F, c, hc, e, hst⟩ := H
-  -- move the point of the colimit cocone to the given sequence, and pass to the middle terms
-  let c' : Cocone F :=
-    { pt := ModuleCat.shortComplexOfCompEqZero f₁ f₂ h.linearMap_comp_eq_zero
-      ι := { app := fun j => c.ι.app j ≫ e.hom
-             naturality := fun _ _ φ => by
-               rw [← Category.assoc, c.w φ]
-               simp } }
-  have hc₂ : IsColimit (ShortComplex.π₂.mapCocone c') :=
-    isColimitOfPreserves (ShortComplex.π₂ (C := ModuleCat.{v} R))
-      (hc.ofIsoColimit (Cocone.ext e fun _ => rfl))
-  -- the legs at `M₁` are isomorphisms, so every element of `M₁` comes from every stage
-  have hxpull : ∀ (j : J) (w : M₁), ∃ v : (F.obj j).X₁, ((c'.ι.app j).τ₁).hom v = w := by
-    intro j w
-    have h₁ : IsIso ((c.ι.app j).τ₁) := (hst j).2.2
-    have h₂ : IsIso e.hom.τ₁ :=
-      ⟨e.inv.τ₁, by rw [← ShortComplex.comp_τ₁, e.hom_inv_id, ShortComplex.id_τ₁],
-        by rw [← ShortComplex.comp_τ₁, e.inv_hom_id, ShortComplex.id_τ₁]⟩
-    have : IsIso ((c'.ι.app j).τ₁) := (inferInstance : IsIso ((c.ι.app j).τ₁ ≫ e.hom.τ₁))
-    exact ⟨(inv ((c'.ι.app j).τ₁)).hom w, by simp⟩
-  -- lift the `y`'s to a stage `j₀`, and lift `x` there too
-  obtain ⟨j₀, y', hy'⟩ : ∃ (j : J) (u : Fin m → (F.obj j).X₂),
-      ∀ l, ((c'.ι.app j).τ₂).hom (u l) = y l := exists_leg_apply_eq_pi hc₂ y
-  choose x' hx' using fun i => hxpull j₀ (x i)
-  -- the relation holds in `M₂`, hence already at some later stage `k`
-  obtain ⟨k, hk, hk0⟩ := exists_map_eq_sum_smul hc₂ (fun i => (F.obj j₀).f.hom (x' i)) y' a
-    fun i => by
-      have h1 : ((c'.ι.app j₀).τ₂).hom ((F.obj j₀).f.hom (x' i)) = f₁ (x i) := by
-        rw [← τ₁_comm_apply (c'.ι.app j₀), hx' i]
-        rfl
-      change ((c'.ι.app j₀).τ₂).hom ((F.obj j₀).f.hom (x' i))
-        = ∑ l, a i l • ((c'.ι.app j₀).τ₂).hom (y' l)
-      rw [h1, hxy i]
-      simp [hy']
-  have hkey : ∀ i, (F.obj k).f.hom ((F.map (homOfLE hk)).τ₁.hom (x' i))
-      = ∑ l, a i l • (F.map (homOfLE hk)).τ₂.hom (y' l) := fun i => by
-    rw [τ₁_comm_apply (F.map (homOfLE hk))]
-    exact hk0 i
-  -- at the stage `k` the sequence splits, and the retraction of the splitting solves the system
-  obtain ⟨sp⟩ := (hst k).1
-  refine ⟨fun l => ((c'.ι.app k).τ₁).hom (sp.r.hom ((F.map (homOfLE hk)).τ₂.hom (y' l))),
-    fun i => ?_⟩
-  have hlegcomp : ∀ (j j' : J) (hjj' : j ≤ j') (w : (F.obj j).X₁),
-      ((c'.ι.app j').τ₁).hom ((F.map (homOfLE hjj')).τ₁.hom w) = ((c'.ι.app j).τ₁).hom w :=
-    fun _ _ hjj' w => cocone_ι_map_apply (ShortComplex.π₁.mapCocone c') hjj' w
-  have hleg : ((c'.ι.app k).τ₁).hom ((F.map (homOfLE hk)).τ₁.hom (x' i)) = x i := by
-    rw [hlegcomp j₀ k hk (x' i), hx' i]
-  rw [← hleg, eq_sum_smul_splitting_r sp _ _ a hkey i, map_sum]
+/-- Let a short exact sequence be the colimit of a directed system of split exact sequences whose
+left-hand maps to the first term are isomorphisms. A linear system in the first term with a solution
+in the middle term has a solution in the first term: it can be solved at a stage of the system,
+where the retraction of the splitting solves it. -/
+private theorem exists_eq_sum_smul_of_isColimit {R : Type u} [CommRing R] {J : Type v} [Preorder J]
+    [IsDirected J (· ≤ ·)] [Nonempty J] {F : J ⥤ ShortComplex (ModuleCat.{v} R)} {c : Cocone F}
+    (hc : IsColimit (ShortComplex.π₂.mapCocone c)) (hs : ∀ j, Nonempty (F.obj j).Splitting)
+    (hiso : ∀ j, IsIso (c.ι.app j).τ₁) {n m : ℕ} (x : Fin n → c.pt.X₁) (y : Fin m → c.pt.X₂)
+    (a : Fin n → Fin m → R) (hxy : ∀ i, c.pt.f.hom (x i) = ∑ j, a i j • y j) :
+    ∃ z : Fin m → c.pt.X₁, ∀ i, x i = ∑ j, a i j • z j := by
+  -- lift `y` and `x` to a stage `j`
+  obtain ⟨j, y', hy'⟩ : ∃ (j : J) (u : Fin m → (F.obj j).X₂),
+      ∀ l, (c.ι.app j).τ₂.hom (u l) = y l := exists_leg_apply_eq_pi hc y
+  have := hiso j
+  have hx' (i) : (c.ι.app j).τ₁.hom ((inv (c.ι.app j).τ₁).hom (x i)) = x i := by simp
+  -- the relation holds at some later stage `k`
+  obtain ⟨k, hk, hk₀⟩ := exists_map_eq_sum_smul hc
+    (fun i ↦ (F.obj j).f.hom ((inv (c.ι.app j).τ₁).hom (x i))) y' a fun i ↦ by
+      refine (τ₁_comm_apply (c.ι.app j) _).symm.trans
+        ((congrArg c.pt.f.hom (hx' i)).trans ((hxy i).trans ?_))
+      exact Finset.sum_congr rfl fun l _ ↦ congrArg (a i l • ·) (hy' l).symm
+  have hkey (i) : (F.obj k).f.hom ((F.map (homOfLE hk)).τ₁.hom ((inv (c.ι.app j).τ₁).hom (x i))) =
+      ∑ l, a i l • (F.map (homOfLE hk)).τ₂.hom (y' l) :=
+    (τ₁_comm_apply (F.map (homOfLE hk)) _).trans (hk₀ i)
+  -- where the sequence splits
+  obtain ⟨s⟩ := hs k
+  refine ⟨fun l ↦ (c.ι.app k).τ₁.hom (s.r.hom ((F.map (homOfLE hk)).τ₂.hom (y' l))), fun i ↦ ?_⟩
+  have hleg := cocone_ι_map_apply (ShortComplex.π₁.mapCocone c) hk ((inv (c.ι.app j).τ₁).hom (x i))
+  refine (hleg.trans (hx' i)).symm.trans ((congrArg (c.ι.app k).τ₁.hom
+    (eq_sum_smul_splitting_r s _ _ a hkey i)).trans ?_)
   simp
 
 /-! ### The theorem -/
 
-/-- **Stacks 058K.** Let `0 → M₁ →[f₁] M₂ →[f₂] M₃ → 0` be a short exact sequence of `R`-modules.
-The following are equivalent:
-1. the sequence is universally exact, that is, `f₁ ⊗ id_Q` is injective for every `R`-module `Q`;
-2. for every finitely presented `R`-module `Q` the sequence
-   `0 → M₁ ⊗ Q → M₂ ⊗ Q → M₃ ⊗ Q → 0` is exact;
-3. whenever `x i ∈ M₁`, `y j ∈ M₂` and `a i j ∈ R` satisfy `f₁ (x i) = ∑ j, a i j • y j` for all
-   `i`, there are `z j ∈ M₁` with `x i = ∑ j, a i j • z j` for all `i`;
-4. every commutative square `f₁ ∘ β = γ ∘ α` with `α : Rⁿ → Rᵐ`, `β : Rⁿ → M₁` and `γ : Rᵐ → M₂`
-   admits `δ : Rᵐ → M₁` with `δ ∘ α = β`;
-5. for every finitely presented `R`-module `P` the map `Hom_R(P, M₂) → Hom_R(P, M₃)` given by
-   postcomposition with `f₂` is surjective;
-6. the sequence is the colimit of a directed system of split exact sequences
-   `0 → M₁ → M_{2,j} → M_{3,j} → 0` with `M_{3,j}` finitely presented. -/
-@[stacks 058K "Items (1)-(6), in the source's order, as a `List.TFAE`."]
-public theorem _root_.Function.Exact.universallyExact_tfae {R : Type u} [CommRing R] [Small.{v} R]
+/-- (2) ⇒ (3) of Stacks 058K: if `f₁ ⊗ Q` is injective for every finitely presented `Q`, then a
+linear system in `M₁` with a solution in `M₂` has a solution in `M₁`. -/
+private theorem exists_eq_sum_smul_of_injective_rTensor {R : Type u} [CommRing R] [Small.{v} R]
+    {M₁ M₂ : Type v} [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
+    {f₁ : M₁ →ₗ[R] M₂}
+    (H : ∀ (Q : Type v) [AddCommGroup Q] [Module R Q] [Module.FinitePresentation R Q],
+      Function.Injective (f₁.rTensor Q)) {n m : ℕ} (x : Fin n → M₁) (y : Fin m → M₂)
+    (a : Fin n → Fin m → R) (hxy : ∀ i, f₁ (x i) = ∑ j, a i j • y j) :
+    ∃ z : Fin m → M₁, ∀ i, x i = ∑ j, a i j • z j := by
+  let K := LinearMap.range (mulVecModule a R)
+  have : Small.{v} ((Fin n → R) ⧸ K) := small_of_surjective K.mkQ_surjective
+  have : Module.FinitePresentation R ((Fin n → R) ⧸ K) :=
+    Module.finitePresentation_of_surjective K.mkQ K.mkQ_surjective
+      (by rw [Submodule.ker_mkQ]; exact Submodule.fg_range _)
+  let e := Shrink.linearEquiv.{v} R ((Fin n → R) ⧸ K)
+  have : Module.FinitePresentation R (Shrink.{v} ((Fin n → R) ⧸ K)) :=
+    e.finitePresentation_iff.mpr inferInstance
+  -- the image of `x` in `M₂ⁿ` comes from `M₂ᵐ`, so its class in `M₂ ⊗ Q` vanishes
+  have hy : (fun i ↦ f₁ (x i)) ∈ LinearMap.range (mulVecModule a M₂) :=
+    ⟨y, funext fun i ↦ by rw [mulVecModule_apply, hxy i]⟩
+  rw [mem_range_mulVecModule_iff] at hy
+  -- and so does the class of `x` in `M₁ ⊗ Q`
+  have hx : lTensor M₁ K.mkQ ((TensorProduct.piScalarRight R R M₁ (Fin n)).symm x) = 0 := by
+    apply rTensor_injective_congr f₁ e (H _)
+    rwa [map_zero, ← lTensor_rTensor_comm, rTensor_piScalarRight_symm]
+  obtain ⟨z, hz⟩ := (mem_range_mulVecModule_iff a M₁ x).2 hx
+  exact ⟨z, fun i ↦ by rw [← hz, mulVecModule_apply]⟩
+
+/-- (4) ⇒ (5) of Stacks 058K: a map from a finitely presented module to `M₃` lifts to `M₂` if maps
+`Rⁿ → M₁` extend along `α : Rⁿ → Rᵐ` whenever they do so in `M₂`. -/
+private theorem surjective_compRight_of_forall_exists_comp_eq {R : Type u} [CommRing R]
+    {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
+    [AddCommGroup M₃] [Module R M₃] {f₁ : M₁ →ₗ[R] M₂} {f₂ : M₂ →ₗ[R] M₃}
+    (h : Function.Exact f₁ f₂) (h₂ : Function.Surjective f₂)
+    (H : ∀ (n m : ℕ) (α : (Fin n →₀ R) →ₗ[R] (Fin m →₀ R)) (β : (Fin n →₀ R) →ₗ[R] M₁)
+      (γ : (Fin m →₀ R) →ₗ[R] M₂), f₁ ∘ₗ β = γ ∘ₗ α → ∃ δ : (Fin m →₀ R) →ₗ[R] M₁, δ ∘ₗ α = β)
+    (P : Type v) [AddCommGroup P] [Module R P] [Module.FinitePresentation R P] :
+    Function.Surjective (LinearMap.compRight (M := P) R f₂) := by
+  intro φ
+  obtain ⟨n, m, α, g, hg, hαg⟩ := exists_fin_presentation R P
+  -- lift `φ ∘ g` to `γ : Rᵐ → M₂`, and `γ ∘ α` to `β : Rⁿ → M₁`
+  obtain ⟨γ, hγ⟩ := Module.projective_lifting_property f₂ (φ ∘ₗ g) h₂
+  have hγ' (w) : f₂ (γ w) = φ (g w) := LinearMap.congr_fun hγ w
+  obtain ⟨β, hβ⟩ := Module.projective_lifting_property f₁.rangeRestrict
+    ((γ ∘ₗ α).codRestrict (LinearMap.range f₁) fun v ↦ (h _).mp
+      (by rw [LinearMap.comp_apply, hγ', hαg.apply_apply_eq_zero, map_zero]))
+    f₁.surjective_rangeRestrict
+  obtain ⟨δ, hδ⟩ := H n m α β γ
+    (LinearMap.ext fun v ↦ congrArg Subtype.val (LinearMap.congr_fun hβ v))
+  -- the lift `γ - f₁ ∘ δ` kills the relations, hence descends to `P`
+  have hker : LinearMap.ker g ≤ LinearMap.ker (γ - f₁ ∘ₗ δ) := fun w hw ↦ by
+    obtain ⟨v, rfl⟩ := (hαg w).mp hw
+    have hv : f₁ (β v) = γ (α v) := congrArg Subtype.val (LinearMap.congr_fun hβ v)
+    have hv' : δ (α v) = β v := LinearMap.congr_fun hδ v
+    rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.comp_apply, hv', hv, sub_self]
+  refine ⟨(LinearMap.ker g).liftQ _ hker ∘ₗ (g.quotKerEquivOfSurjective hg).symm.toLinearMap,
+    LinearMap.ext fun p ↦ ?_⟩
+  obtain ⟨w, rfl⟩ := hg p
+  simp [LinearMap.quotKerEquivOfSurjective_symm_apply, h.apply_apply_eq_zero, hγ']
+
+/-- For an exact sequence `0 → M₁ →[f₁] M₂ →[f₂] M₃ → 0` of `R`-modules the following are
+equivalent:
+
+1. it is universally exact: `f₁ ⊗ Q` is injective for every module `Q`;
+2. `0 → M₁ ⊗ Q → M₂ ⊗ Q → M₃ ⊗ Q → 0` is exact for every finitely presented `Q`;
+3. if `f₁ (x i) = ∑ j, a i j • y j` for finitely many `x i ∈ M₁`, then `x i = ∑ j, a i j • z j` for
+   some `z j ∈ M₁`;
+4. for `α : Rⁿ → Rᵐ`, `β : Rⁿ → M₁` and `γ : Rᵐ → M₂` with `f₁ ∘ β = γ ∘ α` there is `δ : Rᵐ → M₁`
+   with `δ ∘ α = β`;
+5. `Hom_R(P, M₂) → Hom_R(P, M₃)` is surjective for every finitely presented `P`;
+6. the sequence is a directed colimit of split exact sequences `0 → M₁ → M_{2,j} → M_{3,j} → 0` with
+   `M_{3,j}` finitely presented. -/
+@[stacks 058K]
+theorem _root_.Function.Exact.universallyExact_tfae {R : Type u} [CommRing R] [Small.{v} R]
     {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂] [Module R M₂]
     [AddCommGroup M₃] [Module R M₃] {f₁ : M₁ →ₗ[R] M₂} {f₂ : M₂ →ₗ[R] M₃}
     (h : Function.Exact f₁ f₂) (h₁ : Function.Injective f₁) (h₂ : Function.Surjective f₂) :
@@ -941,115 +938,38 @@ public theorem _root_.Function.Exact.universallyExact_tfae {R : Type u} [CommRin
             (_ : c.pt ≅ ModuleCat.shortComplexOfCompEqZero f₁ f₂ h.linearMap_comp_eq_zero),
           ∀ j, Nonempty (F.obj j).Splitting ∧ Module.FinitePresentation R (F.obj j).X₃ ∧
             IsIso ((c.ι.app j).τ₁) ] := by
-  classical
-  tfae_have 1 → 2 := fun H1 Q _ _ _ =>
-    ⟨H1 Q, rTensor_exact Q h h₂, LinearMap.rTensor_surjective Q h₂⟩
-  tfae_have 2 → 3 := by
-    intro H2 n m x y a hxy
-    set K := LinearMap.range (mulVecModule a R) with hK
-    have : Small.{v} ((Fin n → R) ⧸ K) := small_of_surjective (Submodule.mkQ_surjective K)
-    have : Module.FinitePresentation R ((Fin n → R) ⧸ K) :=
-      Module.finitePresentation_of_surjective K.mkQ (Submodule.mkQ_surjective K)
-        (by rw [Submodule.ker_mkQ, hK]; exact Submodule.fg_range _)
-    have : Module.FinitePresentation R (Shrink.{v} ((Fin n → R) ⧸ K)) :=
-      (Shrink.linearEquiv R ((Fin n → R) ⧸ K)).finitePresentation_iff.mpr inferInstance
-    have hinjQ : Function.Injective (f₁.rTensor ((Fin n → R) ⧸ K)) :=
-      rTensor_injective_congr f₁ (Shrink.linearEquiv R ((Fin n → R) ⧸ K))
-        (H2 (Shrink.{v} ((Fin n → R) ⧸ K))).1
-    -- the image of `x` in `M₂ⁿ` is in the image of `M₂ᵐ`
-    have hy : (fun i => f₁ (x i)) ∈ LinearMap.range (mulVecModule a M₂) :=
-      ⟨y, funext fun i => by rw [mulVecModule_apply]; exact (hxy i).symm⟩
-    rw [mem_range_mulVecModule_iff] at hy
-    -- so its class in `M₂ ⊗ Q` vanishes; by injectivity so does the class of `x` in `M₁ ⊗ Q`
-    have hx0 : lTensor M₁ K.mkQ ((TensorProduct.piScalarRight R R M₁ (Fin n)).symm x) = 0 := by
-      apply hinjQ
-      rwa [map_zero, ← lTensor_rTensor_comm, rTensor_piScalarRight_symm]
-    obtain ⟨z, hz⟩ := (mem_range_mulVecModule_iff a M₁ x).2 hx0
-    exact ⟨z, fun i => by rw [← hz, mulVecModule_apply]⟩
+  tfae_have 1 → 2 := fun H Q _ _ _ ↦
+    ⟨H Q, rTensor_exact Q h h₂, LinearMap.rTensor_surjective Q h₂⟩
+  tfae_have 2 → 3 := fun H _ _ ↦ exists_eq_sum_smul_of_injective_rTensor fun Q _ _ _ ↦ (H Q).1
   tfae_have 3 → 4 := by
-    intro H3 n m α β γ hsq
-    have hγ : ∀ (w : Fin m →₀ R), γ w = ∑ j, w j • γ (Finsupp.single j (1 : R)) := by
-      intro w
-      conv_lhs => rw [finsupp_eq_sum_smul_single w]
-      rw [map_sum]
-      simp only [map_smul]
-    obtain ⟨z, hz⟩ := H3 n m (fun i => β (Finsupp.single i 1)) (fun j => γ (Finsupp.single j 1))
-      (fun i j => α (Finsupp.single i 1) j) (by
-        intro i
-        have := LinearMap.congr_fun hsq (Finsupp.single i (1 : R))
-        simp only [LinearMap.comp_apply] at this
-        rw [this, hγ])
-    refine ⟨Finsupp.linearCombination R z, linearMap_ext_single fun i => ?_⟩
+    intro H n m α β γ hsq
+    obtain ⟨z, hz⟩ := H n m (fun i ↦ β (Finsupp.single i 1)) (fun j ↦ γ (Finsupp.single j 1))
+      (fun i j ↦ α (Finsupp.single i 1) j) fun i ↦ by
+        refine (LinearMap.congr_fun hsq (Finsupp.single i 1)).trans ?_
+        conv_lhs => rw [LinearMap.comp_apply, finsupp_eq_sum_smul_single (α _), map_sum]
+        exact Finset.sum_congr rfl fun j _ ↦ map_smul γ _ _
+    refine ⟨Finsupp.linearCombination R z, linearMap_ext_single fun i ↦ ?_⟩
     rw [LinearMap.comp_apply, linearCombination_apply_fin, hz i]
-  tfae_have 4 → 5 := by
-    intro H4 P _ _ _ φ
-    obtain ⟨n, m, α, g, hgsurj, hgex⟩ := exists_fin_presentation R P
-    -- lift `φ ∘ g` to `M₂` using freeness of `Rᵐ`
-    obtain ⟨h₂', hh₂'⟩ := Module.projective_lifting_property f₂ (φ ∘ₗ g) h₂
-    -- and lift `h₂' ∘ α` to `M₁`, using freeness of `Rⁿ` and exactness at `M₂`
-    have hmem : ∀ i : Fin n, ∃ u : M₁, f₁ u = h₂' (α (Finsupp.single i (1 : R))) := by
-      intro i
-      refine (h _).mp ?_
-      have hval := LinearMap.congr_fun hh₂' (α (Finsupp.single i (1 : R)))
-      simp only [LinearMap.comp_apply] at hval
-      rw [hval, hgex.apply_apply_eq_zero, map_zero]
-    choose u hu using hmem
-    set hh₁ := Finsupp.linearCombination R u with hdefh₁
-    have hf₁h₁ : f₁ ∘ₗ hh₁ = h₂' ∘ₗ α := by
-      refine linearMap_ext_single fun i => ?_
-      rw [LinearMap.comp_apply, LinearMap.comp_apply, hdefh₁,
-        Finsupp.linearCombination_single, one_smul, hu i]
-    obtain ⟨k₁, hk₁⟩ := H4 n m α hh₁ h₂' hf₁h₁
-    -- correct the lift so that it kills the relations
-    set h₂'' := h₂' - f₁ ∘ₗ k₁ with hdefh₂''
-    have hh₂''α : h₂'' ∘ₗ α = 0 := by
-      rw [hdefh₂'', LinearMap.sub_comp, LinearMap.comp_assoc, hk₁, hf₁h₁, sub_self]
-    -- descend it to `P`
-    have hle : LinearMap.ker g ≤ LinearMap.ker h₂'' := by
-      intro w hw
-      rw [LinearMap.mem_ker] at hw ⊢
-      obtain ⟨t, rfl⟩ := (hgex w).mp hw
-      exact LinearMap.congr_fun hh₂''α t
-    set ψ := (LinearMap.ker g).liftQ h₂'' hle ∘ₗ
-      (LinearMap.quotKerEquivOfSurjective g hgsurj).symm.toLinearMap with hdefψ
-    have hψ : ψ ∘ₗ g = h₂'' := by
-      refine LinearMap.ext fun w => ?_
-      have hq : (LinearMap.quotKerEquivOfSurjective g hgsurj).symm (g w)
-          = Submodule.Quotient.mk w := by
-        rw [LinearEquiv.symm_apply_eq]
-        simp [LinearMap.quotKerEquivOfSurjective]
-      simp [hdefψ, hq]
-    refine ⟨ψ, ?_⟩
-    change f₂ ∘ₗ ψ = φ
-    refine LinearMap.ext fun p => ?_
-    obtain ⟨w, rfl⟩ := hgsurj p
-    have hw := LinearMap.congr_fun hψ w
-    have h2 := LinearMap.congr_fun hh₂' w
-    simp only [LinearMap.comp_apply] at hw h2 ⊢
-    rw [hw, hdefh₂'']
-    simp only [LinearMap.sub_apply, LinearMap.comp_apply, map_sub, h.apply_apply_eq_zero,
-      sub_zero]
-    exact h2
-  tfae_have 5 → 6 := fun H5 =>
-    exists_directed_split_colimit_of_surjective_compRight h h₁ h₂ H5
-  tfae_have 3 → 1 := fun H3 Q _ _ => injective_rTensor_of_solvable H3 Q
-  tfae_have 6 → 3 := fun H6 n m x y a hxy =>
-    solvable_of_directed_split_colimit h H6 n m x y a hxy
+  tfae_have 4 → 5 := surjective_compRight_of_forall_exists_comp_eq h h₂
+  tfae_have 5 → 6 := exists_directed_split_colimit_of_surjective_compRight h h₁ h₂
+  tfae_have 3 → 1 := fun H Q _ _ ↦ injective_rTensor_of_solvable H Q
+  tfae_have 6 → 3 := by
+    rintro ⟨J, _, _, _, F, c, hc, e, hst⟩ n m x y a hxy
+    refine exists_eq_sum_smul_of_isColimit (c := c.extend e.hom)
+      (isColimitOfPreserves ShortComplex.π₂ (hc.extendIso e.hom)) (fun j ↦ (hst j).1) (fun j ↦ ?_)
+      x y a hxy
+    have := (hst j).2.2
+    exact IsIso.comp_isIso' this (inferInstanceAs (IsIso (ShortComplex.π₁.map e.hom)))
   tfae_finish
 
 end DCAG.RingTheory.UniversalExactTFAE
 
-@[expose] public section
-
 open CategoryTheory CategoryTheory.Limits
-
-end
 
 namespace DCAG.RingTheory.UniversalExactSplit
 
 /-- A linear map admitting a retraction is injective after tensoring with any module: the tensored
-retraction is a left inverse of the tensored map. -/
-@[sga "3 I 4.6.6" "special case"]
+retraction is a left inverse of the tensored map. See also [SGA, 3 I 4.6.6]. -/
 private lemma rTensor_injective_of_comp_eq_id {R : Type*} [CommSemiring R] {M N : Type*}
     [AddCommMonoid M] [Module R M] [AddCommMonoid N] [Module R N] {f : M →ₗ[R] N} {r : N →ₗ[R] M}
     (hr : r ∘ₗ f = LinearMap.id) (Q : Type*) [AddCommMonoid Q] [Module R Q] :
@@ -1057,12 +977,10 @@ private lemma rTensor_injective_of_comp_eq_id {R : Type*} [CommSemiring R] {M N 
   intro a b hab
   simpa [← LinearMap.comp_apply, ← LinearMap.rTensor_comp, hr] using congrArg (r.rTensor Q) hab
 
-/-- **Stacks 058L.** Let `0 → M₁ →[f₁] M₂ →[f₂] M₃ → 0` be a short exact sequence of `R`-modules
-with `M₃` of finite presentation. Then `f₂` admits an `R`-linear section — equivalently, the
-sequence is split — if and only if the sequence is universally exact, that is, if and only if
-`f₁ ⊗ id_Q : M₁ ⊗ Q → M₂ ⊗ Q` is injective for every `R`-module `Q`. -/
-@[stacks 058L "Exactness is hypothesised; splitness is the existence of a section of `f₂`."]
-public theorem _root_.Function.Exact.split_iff_forall_rTensor_injective {R : Type u} [CommRing R]
+/-- An exact sequence `0 → M₁ →[f₁] M₂ → M₃ → 0` with `M₃` of finite presentation splits if and only
+if `f₁ ⊗ Q` is injective for every module `Q`. -/
+@[stacks 058L]
+theorem _root_.Function.Exact.split_iff_forall_rTensor_injective {R : Type u} [CommRing R]
     [Small.{v} R] {M₁ M₂ M₃ : Type v} [AddCommGroup M₁] [Module R M₁] [AddCommGroup M₂]
     [Module R M₂] [AddCommGroup M₃] [Module R M₃] [Module.FinitePresentation R M₃]
     {f₁ : M₁ →ₗ[R] M₂} {f₂ : M₂ →ₗ[R] M₃} (h : Function.Exact f₁ f₂)
@@ -1081,7 +999,3 @@ public theorem _root_.Function.Exact.split_iff_forall_rTensor_injective {R : Typ
     exact ⟨l, by simpa using hl⟩
 
 end DCAG.RingTheory.UniversalExactSplit
-
-@[expose] public section
-
-end

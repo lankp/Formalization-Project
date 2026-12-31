@@ -2,48 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/MayerVietoris/PowerTorsionRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.ExtSequence
 public import Preliminaries.CohomologyOfSheaves.MayerVietoris.PowerTorsionDescent
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
+public import Preliminaries.MoreOnAlgebra.PowerLift.HomTorsion
 
 /-!
-# Power-torsion morphism groups and restriction to an open subspace
+# Power-torsion of morphism groups, and restriction to open subsets
 
-Let `X` be a topological space, `O` a sheaf of commutative rings on it and `U` an open subspace.
-A global section `a` of `O` restricts to a global section `a|_U` of `𝒪_U`, and the two scalars
-act on the two derived categories `D(𝒪_X)` and `D(𝒪_U)`. This file proves that restriction
-`D(j^*)` is semilinear for that pair of scalars, and deduces that the property "every morphism
-into `F` out of this object is killed by a power of `a`" is transported along the
-adjunction `D(j_!) ⊣ D(j^*)`: a statement on `U` about `a|_U` becomes a statement on `X` about
-`a`, with the extension by zero in the source. Combined with Mayer--Vietoris descent
-(`DCAG.ExtensionByZero.homPowerTorsion_of_cover`), if `X = U ∪ V` and the property holds on
-`U`, `V` and `U ∩ V` for the restricted morphism groups and the restricted scalar, then it holds
-on `X`.
+Let $\mathcal O$ be a sheaf of commutative rings on $X$, $a$ a global section and $E, F \in
+D(\mathcal O)$.  If $X = U \cup V$ and on each of $U$, $V$ and $U \cap V$ every morphism from a
+shift of $E$ to $F$ is killed by a power of $a$, then so is every morphism $E[n] \to F$.
+
+The restriction $D(\mathcal O) \to D(\mathcal O_U)$ is semilinear for $a \mapsto a|_U$, and it is
+right adjoint to the extension by zero.  So the assumption on $U$ is a statement about $j_{U!}
+(E|_U)$, to which the Mayer-Vietoris triangle applies.
 
 ## Main definitions
 
-* `DCAG.ExtensionByZero.restrictGlobalSection` and
-  `DCAG.ExtensionByZero.restrictGlobalSectionHom`: restriction of a global section of `O` to
-  the open subspace, and the ring homomorphism it defines.
+* `DCAG.ExtensionByZero.restrictGlobalSection`, `DCAG.ExtensionByZero.restrictGlobalSectionHom`: the
+  restriction $a \mapsto a|_U$ of global sections.
 
 ## Main results
 
-* `DCAG.ExtensionByZero.jStar_map_globalSmul`: restricting multiplication by `a` to `U` is
-  multiplication by `a|_U`.
-* `DCAG.ExtensionByZero.derivedRestriction_map_smul`: `D(j^*)` is semilinear over
-  `Γ(X, 𝒪_X) ⟶ Γ(U, 𝒪_U)`.
-* `DCAG.ExtensionByZero.homPowerTorsion_jShriek`: power torsion transfers from `U` to `X`
-  across extension by zero.
-* `DCAG.ExtensionByZero.homPowerTorsion_of_restrictions`: if `X = U ∪ V` and power torsion
-  holds on `U`, `V` and `U ∩ V` for the restricted scalar, it holds on `X`.
-
-## Implementation notes
-
-The scalar is taken as an element of `DCAG.Cohomology.SiteModules.GlobalSectionRing O`, a
-compatible family of sections over all the opens. For the site of opens of a space `⊤` is
-terminal, so that ring is `Γ(X, 𝒪_X)`.
+* `DCAG.ExtensionByZero.derivedRestriction_map_smul`: $(a \varphi)|_U = a|_U \varphi|_U$.
+* `DCAG.ExtensionByZero.homPowerTorsion_jShriek`: power-torsion of the morphisms $A \to F|_U$ gives
+  that of the morphisms $j_{U!} A \to F$.
+* `DCAG.ExtensionByZero.homPowerTorsion_of_restrictions`: the statement for a covering $X = U \cup
+  V$.
 
 ## References
 
@@ -53,6 +43,7 @@ terminal, so that ring is `Γ(X, 𝒪_X)`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated TopologicalSpace
+open DCAG.Topology (openSubspace)
 open Opposite
 open DCAG.Cohomology.SiteModules
 open ExtensionByZeroModules
@@ -62,9 +53,9 @@ universe u
 
 namespace DCAG.Koszul.PowerLift
 
-/-- Conjugating the scalar endomorphism `r • 𝟙` by an isomorphism gives the scalar endomorphism
-of the other object. -/
-public theorem smul_id_conj {R : Type*} [CommRing R] {C : Type*} [Category* C] [Preadditive C]
+/-- The conjugate of $r \cdot \mathrm{id}_A$ by an isomorphism $A \cong B$ is
+$r \cdot \mathrm{id}_B$. -/
+theorem smul_id_conj {R : Type*} [CommRing R] {C : Type*} [Category* C] [Preadditive C]
     [Linear R C] {A B : C} (e : A ≅ B) (r : R) : e.inv ≫ (r • 𝟙 A) ≫ e.hom = r • 𝟙 B := by
   rw [Linear.smul_comp, Linear.comp_smul, Category.id_comp, e.inv_hom_id]
 
@@ -81,16 +72,13 @@ section Restrict
 
 variable {X : TopCat.{u}} (U : Opens X) (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- The restriction of a global section of `O` to the open subspace `U`: a global section is a
-compatible family of sections over all the opens of `X`, and its restriction is that family read
-on the opens of `U`, through the image functor of the open embedding. -/
-public def restrictGlobalSection (a : GlobalSectionRing O) : GlobalSectionRing (resRing U O) :=
-  ⟨fun W => a.1 (op ((TopCat.Presheaf.imF U).obj W.unop)),
-    fun {_ _} f => a.2 ((TopCat.Presheaf.imF U).op.map f)⟩
+/-- The restriction $a|_U$ of a global section $a$ of $\mathcal O$. -/
+def restrictGlobalSection (a : GlobalSectionRing O) : GlobalSectionRing (resRing U O) :=
+  ⟨fun W ↦ a.1 (op ((TopCat.Presheaf.imF U).obj W.unop)),
+    fun {_ _} f ↦ a.2 ((TopCat.Presheaf.imF U).op.map f)⟩
 
-/-- Restriction of global sections to an open subspace, as a ring homomorphism: the ring
-operations on both sides are computed open by open. -/
-public def restrictGlobalSectionHom :
+/-- The restriction of global sections to $U$, as a ring homomorphism. -/
+def restrictGlobalSectionHom :
     GlobalSectionRing O →+* GlobalSectionRing (resRing U O) where
   toFun := restrictGlobalSection U O
   map_one' := rfl
@@ -98,54 +86,52 @@ public def restrictGlobalSectionHom :
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- The ring homomorphism `restrictGlobalSectionHom U O` sends a global section `a` to its
-restriction `restrictGlobalSection U O a`. -/
+/-- The value of `restrictGlobalSectionHom` at $a$ is $a|_U$. -/
 @[simp]
-public theorem restrictGlobalSectionHom_apply (a : GlobalSectionRing O) :
+theorem restrictGlobalSectionHom_apply (a : GlobalSectionRing O) :
     restrictGlobalSectionHom U O a = restrictGlobalSection U O a := rfl
 
-set_option synthInstance.maxHeartbeats 200000 in
--- instance search for `map_pow` on the ring hom between the global section rings
-/-- Restriction of global sections to `U` commutes with powers: `(a ^ k)|_U = (a|_U) ^ k`. -/
+
+/-- $(a^k)|_U = (a|_U)^k$. -/
 @[simp]
-public theorem restrictGlobalSection_pow (a : GlobalSectionRing O) (k : ℕ) :
+theorem restrictGlobalSection_pow (a : GlobalSectionRing O) (k : ℕ) :
     restrictGlobalSection U O (a ^ k) = restrictGlobalSection U O a ^ k :=
-  map_pow (restrictGlobalSectionHom U O) a k
+  Subtype.ext (funext fun _ ↦ rfl)
 
 variable [∀ Y : (Opens X)ᵒᵖ, IsMulCommutative (O.obj.obj Y)]
 
-/-- The rings of sections of `𝒪_U` are rings of sections of `O`, so they are commutative with
-`O`'s. -/
-public instance resRing_isMulCommutative :
-    ∀ W : (Opens (Topology.openSubspace U))ᵒᵖ, IsMulCommutative ((resRing U O).obj.obj W) :=
-  fun W =>
+/-- If the rings of sections of $\mathcal O$ are commutative, then so are those of $\mathcal
+O_U$. -/
+instance resRing_isMulCommutative :
+    ∀ W : (Opens (openSubspace U))ᵒᵖ, IsMulCommutative ((resRing U O).obj.obj W) :=
+  fun W ↦
     inferInstanceAs (IsMulCommutative (O.obj.obj (op ((TopCat.Presheaf.imF U).obj W.unop))))
 
-/-- Restricting multiplication by a global section `a` to the open subspace `U` is
-multiplication by the restricted section `a|_U`: over an open `W` of `U` both act as
-multiplication by the section of `O` over the image of `W`. -/
-public theorem jStar_map_globalSmul (a : GlobalSectionRing O) (M : SheafOfModules.{u} O) :
+/-- The restriction to $U$ of the multiplication by $a$ on $\mathcal M$ is the multiplication by
+$a|_U$. -/
+theorem jStar_map_globalSmul (a : GlobalSectionRing O) (M : SheafOfModules.{u} O) :
     (jStar U O).map (globalSmul O a M) =
       globalSmul (resRing U O) (restrictGlobalSection U O a) ((jStar U O).obj M) := by
   ext W x
   rfl
 
-/-- `DCAG.ExtensionByZero.jStar_map_globalSmul` written with the scalar endomorphisms. -/
-public theorem jStar_map_smul_id (a : GlobalSectionRing O) (M : SheafOfModules.{u} O) :
+/-- The restriction to $U$ of $a \cdot \mathrm{id}_{\mathcal M}$ is $a|_U \cdot \mathrm{id}$. -/
+theorem jStar_map_smul_id (a : GlobalSectionRing O) (M : SheafOfModules.{u} O) :
     (jStar U O).map (a • 𝟙 M) = restrictGlobalSection U O a • 𝟙 ((jStar U O).obj M) := by
   rw [← globalSmul_eq_smul_id, jStar_map_globalSmul, globalSmul_eq_smul_id]
 
-/-- Restriction is semilinear degreewise on complexes. -/
-public theorem mapHomologicalComplex_jStar_smul_id (a : GlobalSectionRing O)
+/-- The restriction to $U$ of $a \cdot \mathrm{id}_K$, for a complex $K$, is
+$a|_U \cdot \mathrm{id}$. -/
+theorem mapHomologicalComplex_jStar_smul_id (a : GlobalSectionRing O)
     (K : CochainComplex (SheafOfModules.{u} O) ℤ) :
     ((jStar U O).mapHomologicalComplex (ComplexShape.up ℤ)).map (a • 𝟙 K) =
       restrictGlobalSection U O a • 𝟙 _ :=
-  HomologicalComplex.hom_ext _ _ fun i => by
+  HomologicalComplex.hom_ext _ _ fun i ↦ by
     simpa using jStar_map_smul_id U O a (K.X i)
 
-/-- Derived restriction takes the scalar endomorphism of an object in the image of the
-localization functor to the restricted scalar endomorphism. -/
-public theorem derivedRestriction_map_smul_id_Q (a : GlobalSectionRing O)
+/-- The restriction to $U$ of $a \cdot \mathrm{id}_K$ in $D(\mathcal O)$, for a complex $K$, is
+$a|_U \cdot \mathrm{id}$. -/
+theorem derivedRestriction_map_smul_id_Q (a : GlobalSectionRing O)
     (K : CochainComplex (SheafOfModules.{u} O) ℤ) :
     (derivedRestriction O U).map (a • 𝟙 (DerivedCategory.Q.obj K)) =
       restrictGlobalSection U O a • 𝟙 ((derivedRestriction O U).obj
@@ -157,9 +143,9 @@ public theorem derivedRestriction_map_smul_id_Q (a : GlobalSectionRing O)
   rw [hnat, Linear.smul_comp, Category.id_comp]
   exact congrArg _ (Category.comp_id _)
 
-/-- Derived restriction takes the scalar endomorphism of any object to the restricted scalar
-endomorphism. -/
-public theorem derivedRestriction_map_smul_id (a : GlobalSectionRing O)
+/-- The restriction to $U$ of $a \cdot \mathrm{id}_M$, for $M \in D(\mathcal O)$, is
+$a|_U \cdot \mathrm{id}$. -/
+theorem derivedRestriction_map_smul_id (a : GlobalSectionRing O)
     (M : DerivedCategory (SheafOfModules.{u} O)) :
     (derivedRestriction O U).map (a • 𝟙 M) =
       restrictGlobalSection U O a • 𝟙 ((derivedRestriction O U).obj M) := by
@@ -168,9 +154,8 @@ public theorem derivedRestriction_map_smul_id (a : GlobalSectionRing O)
     derivedRestriction_map_smul_id_Q]
   exact smul_id_conj ((derivedRestriction O U).mapIso e) _
 
-/-- Derived restriction to an open subspace is semilinear over the restriction map on global
-sections: `(a • φ)|_U = a|_U • φ|_U`. -/
-public theorem derivedRestriction_map_smul (a : GlobalSectionRing O)
+/-- $(a \varphi)|_U = a|_U \varphi|_U$ for a morphism $\varphi$ of $D(\mathcal O)$. -/
+theorem derivedRestriction_map_smul (a : GlobalSectionRing O)
     {M N : DerivedCategory (SheafOfModules.{u} O)} (φ : M ⟶ N) :
     (derivedRestriction O U).map (a • φ) =
       restrictGlobalSection U O a • (derivedRestriction O U).map φ := by
@@ -178,10 +163,9 @@ public theorem derivedRestriction_map_smul (a : GlobalSectionRing O)
   rw [h, CategoryTheory.Functor.map_comp, derivedRestriction_map_smul_id]
   simp only [Linear.smul_comp, Category.id_comp]
 
-/-- If every morphism from `A` into the restriction of `F` to `U` is killed by a power of the
-restricted global section `a|_U`, then every morphism from the extension by zero of `A` into `F`
-is killed by the same power of `a`. -/
-public theorem homPowerTorsion_jShriek (a : GlobalSectionRing O)
+/-- If every morphism $A \to F|_U$ is killed by a power of $a|_U$, then every morphism
+$j_{U!} A \to F$ is killed by a power of $a$. -/
+theorem homPowerTorsion_jShriek (a : GlobalSectionRing O)
     (A : DerivedCategory (SheafOfModules.{u} (resRing U O)))
     (F : DerivedCategory (SheafOfModules.{u} O))
     (h : HomPowerTorsion (restrictGlobalSection U O a) A ((derivedRestriction O U).obj F)) :
@@ -193,10 +177,9 @@ public theorem homPowerTorsion_jShriek (a : GlobalSectionRing O)
     comp_zero, derivedRestriction_map_smul, restrictGlobalSection_pow, Linear.comp_smul]
   rwa [Adjunction.homEquiv_apply] at hk
 
-/-- If on `U` every morphism from each shift of `E|_U` into `F|_U` is killed by a power of
-`a|_U`, then on `X` every morphism from each shift of `j_{U!}(E|_U)` into `F` is killed by a
-power of `a`. -/
-public theorem homPowerTorsion_derivedExtensionRestriction (a : GlobalSectionRing O)
+/-- If every morphism $E|_U[n] \to F|_U$ is killed by a power of $a|_U$, for all $n$, then every
+morphism $(j_{U!} (E|_U))[n] \to F$ is killed by a power of $a$. -/
+theorem homPowerTorsion_derivedExtensionRestriction (a : GlobalSectionRing O)
     (E F : DerivedCategory (SheafOfModules.{u} O))
     (h : ∀ n : ℤ, HomPowerTorsion (restrictGlobalSection U O a)
       (((derivedRestriction O U).obj E)⟦n⟧) ((derivedRestriction O U).obj F)) (n : ℤ) :
@@ -207,12 +190,10 @@ public theorem homPowerTorsion_derivedExtensionRestriction (a : GlobalSectionRin
 
 end Restrict
 
-/-- Let `X` be a topological space covered by two opens `U` and `V`, let `O` be a sheaf of
-commutative rings on `X`, let `a` be a global section of `O` and let `E` and `F` be objects of
-`D(𝒪_X)`. If on each of `U`, `V` and `U ∩ V` every morphism from each shift of the restriction
-of `E` into the restriction of `F` is annihilated by a power of the restriction of `a`, then
-every morphism `E⟦n⟧ ⟶ F` is annihilated by a power of `a`. -/
-public theorem homPowerTorsion_of_restrictions {X : TopCat.{u}}
+/-- Let $X = U \cup V$ and $E, F \in D(\mathcal O)$. If on each of $U$, $V$ and $U \cap V$ every
+morphism from a shift of the restriction of $E$ to that of $F$ is killed by a power of the
+restriction of $a$, then every morphism $E[n] \to F$ is killed by a power of $a$. -/
+theorem homPowerTorsion_of_restrictions {X : TopCat.{u}}
     (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
     [∀ Y : (Opens X)ᵒᵖ, IsMulCommutative (O.obj.obj Y)]
     (a : GlobalSectionRing O) (U V : Opens X) (hUV : U ⊔ V = ⊤)

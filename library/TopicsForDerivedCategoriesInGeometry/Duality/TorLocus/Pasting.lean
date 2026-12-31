@@ -75,10 +75,10 @@ pseudo-coherent, and for the proper morphism `e` perfect means of finite Tor-dim
 @[paper Nee23 "6.2" "for Noetherian algebraic spaces"]
 theorem isIso_pullQc_map_upperTimesBaseChange_app (sq : IsPullback u f g v)
     (sq' : IsPullback u' e f v') (hg : IsQcqsHom g) (hgp : IsProper B S hS g.hom)
-    (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hZN :
-      IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hVN :
-      IsNoetherian B S hS B.contains_terminal V.1)
+    (hXN : IsNoetherian B S hS X.1) (hZN :
+      IsNoetherian B S hS Z.1)
+    (hYN : IsNoetherian B S hS Y.1) (hVN :
+      IsNoetherian B S hS V.1)
     (hvf : IsFlat B S hS v.hom) (hv'f : IsFlat B S hS v'.hom)
     (he : Space.IsPerfect B S hS e.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((pullQc u').map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E)) := by

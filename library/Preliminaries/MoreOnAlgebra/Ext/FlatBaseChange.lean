@@ -8,9 +8,9 @@ module
 public import Preliminaries.CommutativeAlgebra.CategoryOfModules.RestrictScalars
 public import Preliminaries.MoreOnAlgebra.Duality.DerivedTilde.AffineExtTildeIso
 public import Preliminaries.MoreOnAlgebra.Ext.Single
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransportReconciliation
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 
 /-!

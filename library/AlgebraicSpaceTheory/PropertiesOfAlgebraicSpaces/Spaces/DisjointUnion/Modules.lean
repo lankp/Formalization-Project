@@ -2,17 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DisjointUnion/Modules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Categories.Adjunction.PiProduct
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomDescent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.DisjointUnion.Covering
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canonical
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomDescent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZero
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenImmersionModulePushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSharpBaseChange
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleTopos
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteCoproductLargeValued
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import Preliminaries.Categories.Adjunction.PiProduct
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
+public import Preliminaries.MoreOnAlgebra.Derivation.Extension
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
+public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
 
 /-!
 # Modules on a disjoint union of algebraic spaces
@@ -24,14 +33,14 @@ equivalence, with quasi-inverse `(N i)_i ↦ ∏ i, (j i)_* N i`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isZero_modules_of_forall_isEmpty`: every module on an algebraic
-  space all of whose étale charts are empty is zero.
-* `AlgebraicGeometry.Space.isEmpty_of_comp_eq_of_ne`: an algebraic space mapping to two
-  distinct summands compatibly has only empty charts.
-* `AlgebraicGeometry.Space.isZero_etaleModulePullback_modulePushforward_of_ne`: the direct
-  image from one summand restricts to zero on another.
-* `AlgebraicGeometry.Space.isEquivalence_pi'_etaleModulePullback_of_isColimit`: the
-  restrictions to the summands identify `Mod(𝒪_Z)` with `∏ i, Mod(𝒪_{X i})`.
+* `AlgebraicGeometry.Space.isZero_modules_of_forall_isEmpty`: every module on an algebraic space all
+  of whose étale charts are empty is zero.
+* `AlgebraicGeometry.Space.isEmpty_of_comp_eq_of_ne`: an algebraic space mapping to two distinct
+  summands compatibly has only empty charts.
+* `AlgebraicGeometry.Space.isZero_etaleModulePullback_modulePushforward_of_ne`: the direct image
+  from one summand restricts to zero on another.
+* `AlgebraicGeometry.Space.isEquivalence_pi'_etaleModulePullback_of_isColimit`: the restrictions to
+  the summands identify `Mod(𝒪_Z)` with `∏ i, Mod(𝒪_{X i})`.
 -/
 
 @[expose] public noncomputable section
@@ -41,9 +50,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -61,35 +67,34 @@ theorem isZero_modules_of_forall_isEmpty {T : AlgebraicSpaces B S hS}
   have hsub : ∀ (V : SmallEtale B S hS T.1) (x y : M.val.obj (op V)), x = y := by
     intro V x y
     have hbot : (⊥ : Sieve V) ∈ SmallEtale.topology B S hS T.1 V :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS T.1 ⊥).2 fun z => (h V).elim z
-    exact (hM.isSeparated _ hbot).ext fun _ _ hf => hf.elim
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS T.1 ⊥).2 fun z ↦ (h V).elim z
+    exact (hM.isSeparated _ hbot).ext fun _ _ hf ↦ hf.elim
   refine (IsZero.iff_id_eq_zero M).2
-    (SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V => ?_))
+    (SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V ↦ ?_))
   ext x
   exact hsub V.unop _ _
 
 variable {ι : Type u} {X : ι → AlgebraicSpaces B S hS} {Z : AlgebraicSpaces B S hS}
   {j : ∀ i, X i ⟶ Z}
 
-/-- An algebraic space with compatible morphisms to two distinct summands of a disjoint union
-has only empty étale charts. -/
+/-- An algebraic space with compatible morphisms to two distinct summands of a disjoint union has
+only empty étale charts. -/
 theorem isEmpty_of_comp_eq_of_ne
     (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj Z)
-      fun i => (algebraicSpacesToSheaf B S hS).map (j i)))
+      fun i ↦ (algebraicSpacesToSheaf B S hS).map (j i)))
     {k i : ι} (hki : k ≠ i) {T : AlgebraicSpaces B S hS} (a : T ⟶ X k) (b : T ⟶ X i)
     (w : a ≫ j k = b ≫ j i) (V : SmallEtale B S hS T.1) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS T.1).obj V)) := by
   let v : T.1.obj (op V.1.left) := yonedaEquiv V.1.hom
   refine Sheaf.isEmpty_toScheme_of_eq_of_ne _ hc hki (a.hom.app _ v) (b.hom.app _ v) ?_
-  exact congrArg (fun φ : T ⟶ Z => φ.hom.app (op V.1.left) v) w
+  exact congrArg (fun φ : T ⟶ Z ↦ φ.hom.app (op V.1.left) v) w
 
 section Equivalence
 
 variable (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj Z)
-  fun i => (algebraicSpacesToSheaf B S hS).map (j i)))
+  fun i ↦ (algebraicSpacesToSheaf B S hS).map (j i)))
 
-/-- The restriction to the summand `k` of the direct image from another summand `i ≠ k` is
-zero. -/
+/-- The restriction to the summand `k` of the direct image from another summand `i ≠ k` is zero. -/
 theorem isZero_etaleModulePullback_modulePushforward_of_ne {k i : ι} (hki : k ≠ i)
     (N : Modules.{u, u} B S hS (X i).1 (X i).2) :
     IsZero ((etaleModulePullback.{u, u} B S hS (j k) (isEtale_cofanInj_of_isColimit hc k)).obj
@@ -110,7 +115,7 @@ theorem eq_of_forall_etaleModulePullback_map_eq {M N : Modules.{u, u} B S hS Z.1
         (etaleModulePullback.{u, u} B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)).map ψ) :
     φ = ψ := by
   refine QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS X j
-    (isEtaleCovering_cofanInj_of_isColimit hc) φ ψ fun i => ?_
+    (isEtaleCovering_cofanInj_of_isColimit hc) φ ψ fun i ↦ ?_
   let e := modulePullbackIsoEtaleModulePullback B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)
   exact (Iso.cancel_iso_hom_right _ _ (e.app N)).1 ((e.hom.naturality φ).trans
     ((congrArg (e.hom.app M ≫ ·) (h i)).trans (e.hom.naturality ψ).symm))
@@ -118,9 +123,9 @@ theorem eq_of_forall_etaleModulePullback_map_eq {M N : Modules.{u, u} B S hS Z.1
 /-- Restriction to all the summands of a disjoint union, as a functor to the product, is
 faithful. -/
 theorem faithful_pi'_etaleModulePullback :
-    (Functor.pi' fun i =>
+    (Functor.pi' fun i ↦
       etaleModulePullback.{u, u} B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)).Faithful :=
-  ⟨fun {_ _} φ ψ h => eq_of_forall_etaleModulePullback_map_eq hc φ ψ fun i => congrFun h i⟩
+  ⟨fun {_ _} φ ψ h ↦ eq_of_forall_etaleModulePullback_map_eq hc φ ψ fun i ↦ congrFun h i⟩
 
 /-- The counit `j i^* (j i)_* ⟶ 𝟭` is invertible for the injection of a summand, an open
 immersion. -/
@@ -131,19 +136,17 @@ theorem isIso_etaleModulePullbackAdjunction_counit_of_isColimit_cofan (i : ι)
   isIso_etaleModulePullbackAdjunction_counit B S hS (j i)
     (isOpenImmersion_cofanInj_of_isColimit hc i) N
 
-/-- **Modules on a disjoint union.** Restriction to the summands identifies `𝒪_Z`-modules on a
-disjoint union `Z = ⨆ i, X i` of algebraic spaces with families of `𝒪_{X i}`-modules. -/
+/-- Restriction to the summands identifies `𝒪_Z`-modules on a disjoint
+union `Z = ⨆ i, X i` of algebraic spaces with families of `𝒪_{X i}`-modules. -/
 theorem isEquivalence_pi'_etaleModulePullback_of_isColimit :
-    (Functor.pi' fun i =>
+    (Functor.pi' fun i ↦
       etaleModulePullback.{u, u} B S hS (j i) (isEtale_cofanInj_of_isColimit hc i)).IsEquivalence :=
   have := faithful_pi'_etaleModulePullback hc
   Adjunction.isEquivalence_pi'_of_isZero
-    (fun i => etaleModulePullbackAdjunction B S hS (j i) (isEtale_cofanInj_of_isColimit hc i))
+    (fun i ↦ etaleModulePullbackAdjunction B S hS (j i) (isEtale_cofanInj_of_isColimit hc i))
     (isIso_etaleModulePullbackAdjunction_counit_of_isColimit_cofan hc)
-    (fun _ _ hki N => isZero_etaleModulePullback_modulePushforward_of_ne hc hki N)
+    (fun _ _ hki N ↦ isZero_etaleModulePullback_modulePushforward_of_ne hc hki N)
 
 end Equivalence
 
 end AlgebraicGeometry.Space
-
-end

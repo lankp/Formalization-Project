@@ -2,75 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SheafSupportSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The support of a sheaf through its sections and under surjections
-
-Let `F` be an abelian sheaf on the small étale site of an algebraic space `X`. Its support is
-the set of points at which some geometric stalk is nonzero, while the support of a section
-over an étale chart is the complement of the largest open on which that section vanishes.
-This file relates the two: the support of the sheaf is the union, over all charts and all
-sections, of the images of the supports of the sections, and a surjection of abelian sheaves
-cannot enlarge the support.
-
-The bridge is a criterion for a germ to vanish. A germ at a geometric point `p` is
-represented by a section `σ` over a small étale neighbourhood `N` of `p`, and it vanishes
-exactly when the point of `N` carried by `p` lies in the largest open zero locus of `σ`. The
-substantial direction is that the open zero locus can be refined to a neighbourhood: the zero
-locus is an open set of points of the chart, hence an open subscheme of it, the lift of `p`
-lands in that open subscheme, and an affine open of the open subscheme through that lift is
-again an étale chart of `X` small enough to lie in the site.
+# The support of a sheaf and the supports of its sections
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.neighborhoodPoint` is the geometric point of a small étale
-  neighbourhood of a geometric point given by the chosen lift.
+* `AlgebraicGeometry.Space.neighborhoodPoint`: the geometric point of the chart of an étale
+  neighbourhood.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_geometricRepresentative` — every point of a presheaf over
-  the big fppf site is the image of a geometric point: replace the field of a representative
-  by its algebraic closure, which is still small enough for the site.
-* `AlgebraicGeometry.Space.germ_eq_zero_iff` and
-  `AlgebraicGeometry.Space.subsingleton_stalkSet_iff` — the vanishing criteria for a germ and
-  for a whole geometric stalk, resting on
-  `AlgebraicGeometry.Space.exists_neighborhood_imageInOpen`.
-* `AlgebraicGeometry.Space.supportOfSheaf_eq_iUnion_image_supportOfSection` — **Stacks 04KB**,
-  part (4): the support of the sheaf is the union of the images of the supports of its local
-  sections.
-* `AlgebraicGeometry.Space.supportOfSheaf_subset_of_isLocallySurjective` — **Stacks 04KB**,
-  part (5): a surjection of abelian sheaves does not enlarge the support.
-
-## Implementation notes
-
-Surjectivity of a map of abelian sheaves is `CategoryTheory.Sheaf.IsLocallySurjective`, which
-is the Stacks Project's notion of a surjection of sheaves: locally on a covering every section
-of the target lifts. It is *not* replaced by `CategoryTheory.Epi` here. The two agree whenever
-the category of abelian sheaves on the site has sheafification, and locally surjective
-always implies epi, but sheafification of `AddCommGrpCat`-valued sheaves on the small étale
-site of an algebraic space is not available at the universe at which `supportOfSheaf` is
-stated — the colimits it needs are indexed one universe above the site — so `Epi` is strictly
-weaker information there and cannot be used.
-
-The topology on the point sets is `AlgebraicGeometry.Space.pointTopology`, a local instance,
-exactly as in `AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupport`; no
-algebraicity hypothesis
-is needed to speak of it, and the two clauses carry one only because the geometric stalks
-compute the support only for an algebraic space.
+* `AlgebraicGeometry.Space.neighborhoodPoint_image`: the point of `neighborhoodPoint X N` lies over
+  that of the geometric point.
+* `AlgebraicGeometry.Space.neighborhoodPoint_image_map`: a morphism of étale neighbourhoods is
+  compatible with the points of the charts.
+* `AlgebraicGeometry.Space.exists_neighborhood_imageInOpen`: every open set of points of the chart
+  that contains the point contains the image of a smaller étale neighbourhood.
+* `AlgebraicGeometry.Space.germ_eq_zero_iff`: a section has germ zero at a geometric point if and
+  only if the point lies in its open zero locus.
+* `AlgebraicGeometry.Space.subsingleton_stalkSet_iff`: the stalk at a geometric point is zero if and
+  only if every section over every étale neighbourhood is zero near the point.
+* `AlgebraicGeometry.Space.supportOfSheaf_eq_iUnion_image_supportOfSection`: the support of a sheaf
+  is the union of the images of the supports of its sections.
+* `AlgebraicGeometry.Space.supportOfSheaf_subset_of_isLocallySurjective`: if `F ⟶ G` is surjective,
+  then the support of `G` lies in that of `F`.
 
 ## References
 
-* [Stacks Project, Lemma 66.21.2 (Tag 04KB)](https://stacks.math.columbia.edu/tag/04KB)
-* [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
-* [Stacks Project, Tag 04JY](https://stacks.math.columbia.edu/tag/04JY)
-* [Stacks Project, Tag 04K0](https://stacks.math.columbia.edu/tag/04K0)
-* [Stacks Project, Tag 04K5](https://stacks.math.columbia.edu/tag/04K5)
+* [Stacks Project, Tag 04KB](https://stacks.math.columbia.edu/tag/04KB)
 -/
 
 @[expose] public section
@@ -90,8 +59,7 @@ attribute [local instance] pointTopology
 
 /-! ### The geometric point carried by a small étale neighbourhood -/
 
-/-- The geometric point of an étale chart given by the chosen lift of a geometric point of the
-algebraic space to a small étale neighbourhood. -/
+/-- The geometric point of the chart of an étale neighbourhood. -/
 noncomputable def neighborhoodPoint {p : GeometricPoint B S hS X}
     (N : SmallEtaleNeighborhood p) :
     GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj N.chart)) :=
@@ -100,8 +68,7 @@ noncomputable def neighborhoodPoint {p : GeometricPoint B S hS X}
      toBase := p.val.toBase
      value := N.point }, p.property⟩
 
-/-- The image of `AlgebraicGeometry.Space.neighborhoodPoint` in the points of the algebraic
-space is the image of the geometric point it came from. -/
+/-- The point of `neighborhoodPoint X N` lies over that of the geometric point. -/
 theorem neighborhoodPoint_image {p : GeometricPoint B S hS X}
     (N : SmallEtaleNeighborhood p) :
     pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj N.chart))
@@ -112,8 +79,7 @@ theorem neighborhoodPoint_image {p : GeometricPoint B S hS X}
     N.chart.obj.hom.app (op p.val.siteObject) N.point⟩ : FieldValuedPoint B S hS X) = p.val
   rw [N.point_comp]
 
-/-- A refinement of small étale neighbourhoods carries the geometric point of the source to
-the geometric point of the target. -/
+/-- A morphism of étale neighbourhoods is compatible with the points of the charts. -/
 theorem neighborhoodPoint_image_map {p : GeometricPoint B S hS X}
     {M N : SmallEtaleNeighborhood p} (f : M ⟶ N) :
     pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj M.chart))
@@ -122,21 +88,25 @@ theorem neighborhoodPoint_image_map {p : GeometricPoint B S hS X}
       (neighborhoodPoint B S hS X N).image := by
   rw [pointsMap_class]
   congr 1
-  change (⟨p.val.carrier, p.val.contained, p.val.toBase,
-      M.point ≫ (SmallEtale.toOver B S hS X).map f.hom⟩ :
-    FieldValuedPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj N.chart))) = _
-  rw [f.point_comp]
-  rfl
+  exact congrArg (fun q ↦ (⟨p.val.carrier, p.val.contained, p.val.toBase, q⟩ :
+    FieldValuedPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X).obj N.chart)))) f.point_comp
 
 /-! ### Refining a neighbourhood into an open set of points -/
 
-/-- An open set of points of a small étale neighbourhood containing the point carried by the
-geometric point is accounted for by a refinement of that neighbourhood: there is a smaller
-small étale neighbourhood whose image lies inside the open set.
+/-- A point of an open set with values in a field factors through an affine open subset. -/
+private theorem exists_affine_factor {K : Type u} [Field K] {X : Scheme.{u}}
+    (w : Spec (.of K) ⟶ X) (O : X.Opens) (hw : w (IsLocalRing.closedPoint K) ∈ O) :
+    ∃ (R : CommRingCat.{u}) (j : Spec R ⟶ X) (q : Spec (.of K) ⟶ Spec R),
+      _root_.AlgebraicGeometry.IsOpenImmersion j ∧ Set.range j ⊆ O ∧ q ≫ j = w := by
+  obtain ⟨R, j, hj, hrange, hsubset⟩ := Scheme.exists_affine_mem_range_and_range_subset hw
+  have : Set.range w ⊆ Set.range j := by
+    rintro _ ⟨a, rfl⟩
+    rwa [Subsingleton.elim a (IsLocalRing.closedPoint K)]
+  exact ⟨R, j, _root_.AlgebraicGeometry.IsOpenImmersion.lift j w this, hj, hsubset,
+    _root_.AlgebraicGeometry.IsOpenImmersion.lift_fac j w this⟩
 
-The open set is the point set of an open subscheme of the chart, the chosen lift of the
-geometric point lands in that open subscheme, and an affine open of it through the lift is an
-étale chart of `X` in the site, by `AlgebraicGeometry.Space.etale_comp_of_scheme`. -/
+/-- Every open set of points of the chart that contains the point contains the image of a smaller
+étale neighbourhood. -/
 theorem exists_neighborhood_imageInOpen {p : GeometricPoint B S hS X}
     (N : SmallEtaleNeighborhood p)
     (W : Set (points B S hS
@@ -151,42 +121,28 @@ theorem exists_neighborhood_imageInOpen {p : GeometricPoint B S hS X}
   have hmem : ∀ z : points B S hS (yoneda.obj A),
       z ∈ W ↔ pointsToScheme B S hS A z ∈ O := fun z ↦
     (injective_pointsToScheme B S hS A).mem_set_image.symm
-  let w : Spec (.of p.val.carrier) ⟶ T.obj A := T.map N.point
-  have hwO : w (IsLocalRing.closedPoint p.val.carrier) ∈ O :=
-    (hmem (neighborhoodPoint B S hS X N).image).1 hp
-  obtain ⟨R, j, hj, hrange, hsubset⟩ :=
-    Scheme.exists_affine_mem_range_and_range_subset
-      (x := w (IsLocalRing.closedPoint p.val.carrier)) (U := O) hwO
-  have : _root_.AlgebraicGeometry.IsOpenImmersion j := hj
-  have hw : Set.range w ⊆ Set.range j := by
-    rintro _ ⟨a, rfl⟩
-    simpa only [Subsingleton.elim a (IsLocalRing.closedPoint p.val.carrier)] using hrange
-  let q := _root_.AlgebraicGeometry.IsOpenImmersion.lift j w hw
-  have hq : q ≫ j = w := _root_.AlgebraicGeometry.IsOpenImmersion.lift_fac j w hw
+  obtain ⟨R, j, q, hj, hsubset, hq⟩ := exists_affine_factor (T.map N.point) O
+    ((hmem (neighborhoodPoint B S hS X N).image).1 hp)
   let V : BigFppfOver B S hS :=
     Over.mk (ObjectProperty.homMk (j ≫ B.inclusion.map A.hom) :
       (⟨Spec R, Scheme.size_lt_of_isOpenImmersion j A.left.property⟩ : B.Schemes) ⟶ B.obj hS)
-  let jOver : V ⟶ A := Over.homMk (ObjectProperty.homMk j) (ObjectProperty.hom_ext _ rfl)
-  let C : SmallEtale B S hS X :=
-    ⟨CostructuredArrow.mk (yoneda.map jOver ≫ N.chart.obj.hom),
-      etale_comp_of_scheme B S hS jOver _ (by rw [show T.map jOver = j from rfl]; infer_instance)
-        N.chart.property⟩
-  let g : C ⟶ N.chart := ObjectProperty.homMk (CostructuredArrow.homMk jOver rfl)
-  let qOver : p.val.siteObject ⟶ V := Over.homMk (ObjectProperty.homMk q) (by
+  let j' : V ⟶ A := Over.homMk (ObjectProperty.homMk j) (ObjectProperty.hom_ext _ rfl)
+  let C : SmallEtale B S hS X := ⟨CostructuredArrow.mk (yoneda.map j' ≫ N.chart.obj.hom),
+    etale_comp_of_scheme B S hS j' _ (by rw [show T.map j' = j from rfl]; infer_instance)
+      N.chart.property⟩
+  let g : C ⟶ N.chart := ObjectProperty.homMk (CostructuredArrow.homMk j' rfl)
+  let q' : p.val.siteObject ⟶ V := Over.homMk (ObjectProperty.homMk q) (by
     apply ObjectProperty.hom_ext
-    change q ≫ B.inclusion.map V.hom = B.inclusion.map p.val.siteObject.hom
-    rw [show B.inclusion.map V.hom = j ≫ B.inclusion.map A.hom from rfl, ← Category.assoc, hq]
+    change q ≫ j ≫ B.inclusion.map A.hom = B.inclusion.map p.val.siteObject.hom
+    rw [← Category.assoc, hq]
     exact congrArg B.inclusion.map N.point.w)
-  have hqOver : qOver ≫ jOver = N.point := Over.OverMorphism.ext (ObjectProperty.hom_ext _ hq)
-  let M : SmallEtaleNeighborhood p :=
-    ⟨C, qOver, by
-      change N.chart.obj.hom.app (op p.val.siteObject) (qOver ≫ jOver) = _
-      rw [hqOver]
-      exact N.point_comp⟩
-  refine ⟨M, ⟨g, hqOver⟩, fun z ↦ (hmem _).2 ?_⟩
-  rw [pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X).map g) z]
-  change T.map jOver (pointsToScheme B S hS V z) ∈ O
-  exact hsubset ⟨pointsToScheme B S hS V z, rfl⟩
+  have hq' : q' ≫ j' = N.point := Over.OverMorphism.ext (ObjectProperty.hom_ext _ hq)
+  refine ⟨⟨C, q', ?_⟩, ⟨g, hq'⟩, fun z ↦ (hmem _).2 ?_⟩
+  · change N.chart.obj.hom.app (op p.val.siteObject) (q' ≫ j') = _
+    rw [hq']
+    exact N.point_comp
+  · rw [pointsToScheme_pointsMap_yoneda B S hS ((SmallEtale.toOver B S hS X).map g) z]
+    exact hsubset ⟨pointsToScheme B S hS V z, rfl⟩
 
 /-! ### Vanishing of a germ -/
 
@@ -194,9 +150,8 @@ variable (hX : IsAlgebraicSpace B S hS X)
 
 include hX
 
-/-- A germ of an abelian sheaf at a geometric point vanishes exactly when the point of the
-chart carried by the geometric point lies in the largest open zero locus of the representing
-section. -/
+/-- A section has germ zero at a geometric point if and only if the point lies in its open zero
+locus. -/
 theorem germ_eq_zero_iff
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     {p : GeometricPoint B S hS X} (N : SmallEtaleNeighborhood p)
@@ -225,8 +180,8 @@ theorem germ_eq_zero_iff
       (largestOpenZeroLocus B S hS X F N.chart σ).2 hp
     exact ⟨op M, f.op, (key M.chart f.hom).mpr hf⟩
 
-/-- A geometric stalk of an abelian sheaf vanishes exactly when every section on every small
-étale neighbourhood of the point vanishes near it. -/
+/-- The stalk at a geometric point is zero if and only if every section over every étale
+neighbourhood is zero near the point. -/
 theorem subsingleton_stalkSet_iff
     (F : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v})
     (p : GeometricPoint B S hS X) :
@@ -251,14 +206,7 @@ theorem subsingleton_stalkSet_iff
 
 /-! ### The support of a sheaf through its sections -/
 
-/-- **Stacks 04KB, part (4).** The support of an abelian sheaf on the small étale site of an
-algebraic space is the union, over all étale charts and all sections on them, of the images of
-the supports of those sections.
-
-A point of the support carries a geometric point with a nonzero stalk, hence a neighbourhood
-and a section whose germ there is nonzero, and that section has the point of the chart in its
-support. Conversely a point in the support of a section is the image of a geometric point of
-the chart, whose germ there is then nonzero. -/
+/-- The support of a sheaf is the union of the images of the supports of its sections. -/
 @[stacks 04KB "sheaf_support_sections",
   stacks 04KB "part (4): the support of a sheaf is the union of the section supports"]
 theorem supportOfSheaf_eq_iUnion_image_supportOfSection
@@ -274,7 +222,8 @@ theorem supportOfSheaf_eq_iUnion_image_supportOfSection
     obtain ⟨N, σ, hσ⟩ : ∃ (N : SmallEtaleNeighborhood p) (σ : F.obj.obj (op N.chart)),
         (neighborhoodPoint B S hS X N).image ∉
           (largestOpenZeroLocus B S hS X F N.chart σ).1 := by
-      by_contra! h
+      by_contra h
+      push Not at h
       exact hn ((subsingleton_stalkSet_iff B S hS X hX F p).mpr h)
     exact ⟨N.chart, σ, (neighborhoodPoint B S hS X N).image, hσ,
       (neighborhoodPoint_image B S hS X N).trans hp⟩
@@ -296,13 +245,7 @@ theorem supportOfSheaf_eq_iUnion_image_supportOfSection
 
 /-! ### The support of a sheaf under a surjection -/
 
-/-- **Stacks 04KB.** A surjection of abelian sheaves on the small étale site of an algebraic
-space does not enlarge the support: the support of the target is contained in the support of
-the source.
-
-A surjection of sheaves is surjective on every geometric stalk by Stacks 04K5, so a point at
-which the stalk of the source is a subsingleton is one at which the stalk of the target is one
-too. -/
+/-- If `F ⟶ G` is surjective, then the support of `G` lies in that of `F`. -/
 @[stacks 04KB "part (5): support along a surjection"]
 theorem supportOfSheaf_subset_of_isLocallySurjective
     {F G : Sheaf (SmallEtale.topology B S hS X) AddCommGrpCat.{v}} (a : F ⟶ G)

@@ -2,59 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorQuasicoherentOnSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
-public import Preliminaries.ModulesOnSites.Sheaf.TensorFiniteness
-public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationTransport
-public import Preliminaries.ModulesOnSites.Sheaf.TensorGlobalPresentation
-public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedRestriction
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
+public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationTransport
+import Preliminaries.ModulesOnSites.Sheaf.TensorFiniteness
+import Preliminaries.ModulesOnSites.Sheaf.TensorGlobalPresentation
+import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedRestriction
 
 /-!
-# Quasi-coherence of a tensor product of sheaves of modules on a ringed site
-
-Stacks 03L6 asserts that each of the local module types of Stacks 03DL is inherited by a tensor
-product.  This file proves the quasi-coherence clause for `SheafOfModules.IsQuasicoherentOnSite`,
-the predicate of Stacks 03DL(6) phrased with the global condition of Stacks 03DE(6), and for the
-tensor product of Stacks 0GMW, `DCAG.SheafOfModules.Tensor.sheafTensor`.
-
-Each factor has a global presentation over the members of a family covering the final object
-(Stacks 03DN); the objects admitting an arrow into a member of each of the two families again
-cover, and over such an object both presentations restrict.  The tensor product of two globally
-presented sheaves of modules is globally presented, so the restriction of the globally formed
-tensor product is too, and Stacks 03DN turns that back into quasi-coherence.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorLocalProperties.tensorSheaf_isQuasicoherentOnSite`: **the tensor
-  product of two quasi-coherent sheaves of modules on a ringed site is quasi-coherent.**
-
-## Implementation notes
-
-The statement carries no `UnivLE` and no sheafification instance on any slice at the universe `w`
-of the module sections, so nothing may be proved on a slice site at that universe — in particular
-the tensor product cannot be formed there.  Everything instead happens at the raised universe
-`max u v w` in which `SheafOfModules.HasGlobalPresentation` states its presentations, where
-sheafification on the site and on every slice is free, and where
-`max (max u v) v w = max u v w` makes the slice universe agree with the one on the whole site.
-
-The isomorphism fed to
-`DCAG.SheafOfModules.TensorRaised.hasGlobalPresentation_of_tensorIso` is assembled from the
-universe lift commuting with the tensor product on the whole site, the tensor product commuting
-with restriction at the raised universe, and the universe lift commuting with restriction, which
-is `uliftOverIso` and is computed objectwise.
+# Tensor products of quasi-coherent sheaves of modules
 
 ## References
 
 * [Stacks Project, Tag 03L6](https://stacks.math.columbia.edu/tag/03L6)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
-* [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 0GMW](https://stacks.math.columbia.edu/tag/0GMW)
 -/
 
 @[expose] public section
@@ -67,8 +33,7 @@ namespace DCAG.SheafOfModules.TensorLocalProperties
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Raising the universe of the sections commutes with restriction to a slice site, both being
-computed objectwise. -/
+/-- The lift to a larger universe commutes with restriction to an object. -/
 noncomputable def uliftOverIso {R : Sheaf J RingCat.{w}} (N : SheafOfModules.{w} R) (V : C) :
     SheafOfModules.uliftForPresentation.{max u v, v, w, w, t} (N.over V) ≅
       (SheafOfModules.uliftForPresentation.{u, v, w, w, t} N).over V :=
@@ -78,8 +43,7 @@ noncomputable def uliftOverIso {R : Sheaf J RingCat.{w}} (N : SheafOfModules.{w}
 variable (J) [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Over an object on which both factors have a global presentation, so does the restriction of
-their tensor product. -/
+/-- If `F|_V` and `G|_V` have global presentations, then so does `(F ⊗ G)|_V`. -/
 private theorem hasGlobalPresentation_tensorSheaf_over (R : Sheaf J CommRingCat.{w})
     (F G : SheafOfModules.{w} (CategoryTheory.Sheaf.toRingCat J R)) (V : C)
     (hF : (F.over V).HasGlobalPresentation) (hG : (G.over V).HasGlobalPresentation) :
@@ -108,8 +72,7 @@ private theorem hasGlobalPresentation_tensorSheaf_over (R : Sheaf J CommRingCat.
           (R.over V)).obj _).mapIso (e G)).symm)
     hF hG
 
-/-- **Stacks Project, Tag 03L6, quasi-coherent case.** The tensor product of two quasi-coherent
-sheaves of modules on a ringed site is quasi-coherent. -/
+/-- The tensor product of two quasi-coherent sheaves of modules is quasi-coherent. -/
 @[stacks 03L6 "quasi_coherent", ega "I 9.1.1" "more general"]
 theorem tensorSheaf_isQuasicoherentOnSite (R : Sheaf J CommRingCat.{w})
     (F G : SheafOfModules.{w} (CategoryTheory.Sheaf.toRingCat J R))
@@ -143,5 +106,3 @@ theorem tensorSheaf_isQuasicoherentOnSite (R : Sheaf J CommRingCat.{w})
       (Classical.choice z.2.2.2).2 (hB z.2.1))
 
 end DCAG.SheafOfModules.TensorLocalProperties
-
-end

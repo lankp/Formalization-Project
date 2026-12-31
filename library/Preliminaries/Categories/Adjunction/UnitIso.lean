@@ -66,7 +66,7 @@ carries the unit of `L₁ ⊣ R₁` at `c` to an isomorphism iff the unit of `L�
 theorem isIso_map_unit_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : TwoSquare R₁ H G R₂)
     (hα : IsIso α) (hlam : IsIso ((mateEquiv adj₁ adj₂).symm α)) (c : C₁) :
     IsIso (G.map (adj₁.unit.app c)) ↔ IsIso (adj₂.unit.app (G.obj c)) :=
-  (mateUnitCounitSquares adj₁ adj₂ α).prop_map_unit_app_iff (.isomorphisms _) c
+  prop_map_unit_app_iff_of_mates adj₁ adj₂ α (.isomorphisms _) c
     inferInstance inferInstance
 
 /-- If `α : R₁ ⋙ G ⟶ H ⋙ R₂` and its left mate `G ⋙ L₂ ⟶ L₁ ⋙ H` are isomorphisms, then `H`
@@ -75,7 +75,7 @@ carries the counit of `L₁ ⊣ R₁` at `d` to an isomorphism iff the counit of
 theorem isIso_map_counit_iff_of_mates (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : TwoSquare R₁ H G R₂)
     (hα : IsIso α) (hlam : IsIso ((mateEquiv adj₁ adj₂).symm α)) (d : D₁) :
     IsIso (H.map (adj₁.counit.app d)) ↔ IsIso (adj₂.counit.app (H.obj d)) :=
-  (mateUnitCounitSquares adj₁ adj₂ α).prop_map_counit_app_iff (.isomorphisms _) d
+  prop_map_counit_app_iff_of_mates adj₁ adj₂ α (.isomorphisms _) d
     inferInstance inferInstance
 
 end Mates

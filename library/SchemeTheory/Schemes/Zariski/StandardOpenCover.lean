@@ -1,37 +1,33 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/Zariski/StandardOpenCover.lean
+StacksFrontier/AlgebraicGeometry/PseudoCoherent/BasicOpenLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Standard open coverings of a prime spectrum
 
-A *standard open covering* of a standard open `D(f)` in the prime spectrum of a commutative
-ring is a finite family of elements whose standard opens have supremum `D(f)`; taking `f = 1`
-gives a standard open covering of the whole spectrum.
-
-This file collects the basic facts about such coverings. A standard open is covered by a
-family of standard opens exactly when the covering elements generate the unit ideal after
-localizing away from it, every open cover of a standard open admits a finite refinement by
-standard opens, and a containment `D(g) ≤ D(f)` is witnessed both by a divisibility relation
-between a power of `g` and `f` and by the invertibility of `f` after localizing away from `g`.
+A *standard open covering* of `D(f)` in the prime spectrum of a commutative ring is a finite family
+of elements whose standard opens have the union `D(f)`; for `f = 1` it covers the spectrum.
 
 ## Main definitions
 
-* `PrimeSpectrum.IsStandardOpenCover`: a finite family of elements whose standard opens cover a
-  specified standard open.
-* `PrimeSpectrum.IsStandardOpenCoverOfSpectrum`: the specialization to the whole spectrum.
+* `PrimeSpectrum.IsStandardOpenCover`, and `PrimeSpectrum.IsStandardOpenCoverOfSpectrum` for `f = 1`
 
 ## Main results
 
 * `PrimeSpectrum.exists_finite_basicOpen_refinement`: every open cover of a standard open has a
   finite refinement by standard opens.
+* `AlgebraicGeometry.Scheme.isStandardOpenCoverOfSpectrum_iff_iSup_basicOpen_eq_top`: global
+  sections of an affine scheme `X` give a standard open covering of `Spec Γ(X, ⊤)` exactly if their
+  basic opens cover `X`.
 
 ## References
 
@@ -43,13 +39,13 @@ between a power of `g` and `f` and by the invertibility of `f` after localizing 
 
 open TopologicalSpace
 
+universe u v w
+
 add_to_stacks 01HS "invertible_on_smaller_open"
   PrimeSpectrum.basicOpen_le_basicOpen_iff_algebraMap_isUnit
 add_to_ega "I 1.3.2" "(a) ⇔ (f)" PrimeSpectrum.basicOpen_le_basicOpen_iff_algebraMap_isUnit
 
 namespace PrimeSpectrum
-
-universe u v w
 
 /-- A family `D(g i)`, indexed by `Fin n`, is a standard open covering of `D(f)` when its
 supremum is `D(f)`. -/
@@ -71,38 +67,31 @@ lemma exists_finite_basicOpen_refinement {R : Type u} [CommSemiring R]
     ∃ (n : ℕ) (g : Fin n → R) (a : Fin n → ι),
       PrimeSpectrum.basicOpen f = ⨆ j, PrimeSpectrum.basicOpen (g j) ∧
         ∀ j, PrimeSpectrum.basicOpen (g j) ≤ U (a j) := by
-  let β := Σ i, {g : R // PrimeSpectrum.basicOpen g ≤ U i ∧
-    PrimeSpectrum.basicOpen g ≤ PrimeSpectrum.basicOpen f}
-  have hcov : (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum R)) ⊆
-      ⋃ b : β, (PrimeSpectrum.basicOpen b.2.1 : Set (PrimeSpectrum R)) := by
-    intro p hp
-    obtain ⟨i, hpi⟩ := Opens.mem_iSup.mp (hU hp)
-    obtain ⟨v, hvb, hpv, hvU⟩ :=
+  have h (p : PrimeSpectrum.basicOpen f) : ∃ (i : ι) (g : R), p.1 ∈ PrimeSpectrum.basicOpen g ∧
+      PrimeSpectrum.basicOpen g ≤ U i ∧ PrimeSpectrum.basicOpen g ≤ PrimeSpectrum.basicOpen f := by
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hU p.2)
+    obtain ⟨_, ⟨g, rfl⟩, hp, hg⟩ :=
       PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open
-        (show p ∈ U i ⊓ PrimeSpectrum.basicOpen f from ⟨hpi, hp⟩)
-        ((U i ⊓ PrimeSpectrum.basicOpen f).isOpen)
-    obtain ⟨g, rfl⟩ := hvb
-    exact Set.mem_iUnion.mpr ⟨⟨i, ⟨g, hvU.trans inf_le_left,
-      hvU.trans inf_le_right⟩⟩, hpv⟩
+        (show p.1 ∈ U i ⊓ PrimeSpectrum.basicOpen f from ⟨hi, p.2⟩) (Opens.isOpen _)
+    exact ⟨i, g, hp, hg.trans inf_le_left, hg.trans inf_le_right⟩
+  choose a g hp hgU hgf using h
   obtain ⟨t, ht⟩ := (PrimeSpectrum.isCompact_basicOpen f).elim_finite_subcover
-      (fun b : β ↦ (PrimeSpectrum.basicOpen b.2.1 : Set (PrimeSpectrum R)))
-      (fun b ↦ (PrimeSpectrum.basicOpen b.2.1).isOpen) hcov
-  let φ : Fin t.card → β := fun j ↦ t.equivFin.symm j
-  refine ⟨t.card, fun j ↦ (φ j).2.1, fun j ↦ (φ j).1, ?_, ?_⟩
-  · apply le_antisymm
-    · intro p hp
-      obtain ⟨b, hbt, hpb⟩ := Set.mem_iUnion₂.mp (ht hp)
-      refine Opens.mem_iSup.mpr ⟨t.equivFin ⟨b, hbt⟩, ?_⟩
-      have hφg : (φ (t.equivFin ⟨b, hbt⟩)).2.1 = b.2.1 :=
-        congrArg (fun x : β ↦ x.2.1) (by simp [φ])
-      change p ∈ (PrimeSpectrum.basicOpen ((φ (t.equivFin ⟨b, hbt⟩)).2.1) :
-        Set (PrimeSpectrum R))
-      rwa [hφg]
-    · intro p hp
-      obtain ⟨j, hpj⟩ := Opens.mem_iSup.mp hp
-      exact (φ j).2.2.2 hpj
-  · exact fun j ↦ (φ j).2.2.1
+    (fun p ↦ (PrimeSpectrum.basicOpen (g p) : Set (PrimeSpectrum R)))
+    (fun p ↦ (PrimeSpectrum.basicOpen (g p)).isOpen)
+    fun p h ↦ Set.mem_iUnion.mpr ⟨⟨p, h⟩, hp _⟩
+  refine ⟨t.card, fun j ↦ g (t.equivFin.symm j), fun j ↦ a (t.equivFin.symm j),
+    le_antisymm (fun p h ↦ ?_) (iSup_le fun j ↦ hgf _), fun j ↦ hgU _⟩
+  obtain ⟨b, hb, hpb⟩ := Set.mem_iUnion₂.mp (ht h)
+  exact Opens.mem_iSup.mpr ⟨t.equivFin ⟨b, hb⟩, by simpa using hpb⟩
 
 end PrimeSpectrum
 
-end
+open AlgebraicGeometry in
+/-- For an affine scheme `X`, a finite family of global sections is a standard open cover of
+`Spec Γ(X, ⊤)` exactly when the basic opens it defines cover `X`. -/
+theorem AlgebraicGeometry.Scheme.isStandardOpenCoverOfSpectrum_iff_iSup_basicOpen_eq_top
+    {X : Scheme.{u}} [IsAffine X] {n : ℕ} (g : Fin n → Γ(X, ⊤)) :
+    PrimeSpectrum.IsStandardOpenCoverOfSpectrum g ↔ (⨆ j, X.basicOpen (g j)) = ⊤ := by
+  rw [PrimeSpectrum.IsStandardOpenCoverOfSpectrum, PrimeSpectrum.IsStandardOpenCover,
+    PrimeSpectrum.basicOpen_one, PrimeSpectrum.iSup_basicOpen_eq_top_iff,
+    ← (isAffineOpen_top X).iSup_basicOpen_eq_self_iff (s := Set.range g), iSup_range']

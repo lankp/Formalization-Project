@@ -2,98 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StrictTransform/Iterated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
 public import SchemeTheory.Divisors.IteratedBaseChange.Basic
-public import SchemeTheory.Divisors.Quasicoherent
+public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 
 /-!
-# Iterated strict transforms: the geometry of the comparison
+# Exceptional divisors under iterated base change
 
-Let `f : X ⟶ S` be a morphism of schemes, let `b : S₁ ⟶ S` and `c : S₂ ⟶ S₁` be a composable
-pair, and let `d : T ⟶ S` be identified with `c ≫ b` as an `S`-scheme. Base changing `f` along
-`b` and then along `c` gives the same scheme as base changing it along `d`
-(`DCAG.IteratedBaseChange.iso`). This file transports the *exceptional preimage* of
-`DCAG.StrictTransform` across that identification: given ideal sheaves `E` on `S₁`, `E'` on
-`S₂` and `E''` on `T`, the inverse image of `pr_T^{-1}(Supp E'')` is the union of the inverse
-image of `pr_{S₁}^{-1}(Supp E)` and of `pr_{S₂}^{-1}(Supp E')`, as soon as the corresponding
-identity of supports holds on `S₂`.
-
-For the blowup situation of tag 080I — `b` the blowup of `S` in `I`, `c` the blowup of the
-blowup in `J`, `d` the blowup of `S` in a third centre `K` whose support is
-`Supp I ∪ b(Supp J)` — that identity of supports on `S₂` follows from the identity
-`b^{-1}(Supp K) = Supp(b^{-1}I) ∪ Supp J` on `S₁`, which in turn needs the blowup morphism to be
-injective over the complement of its centre. See the implementation notes.
+Let `f : X ⟶ S` be a morphism of schemes, `b` the blowup of `S` in `I`, `c` the blowup of the result
+in `J`, and `K` a center on `S` whose blowup is the composite of `b` and `c` and whose support is
+`Supp I ∪ b (Supp J)`. The iterated base change of `X` is the base change to the blowup in `K`, and
+the inverse image of the exceptional divisor of the latter is the union of those of `b` and `c`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule_union_eq`: enlarging the support
-  condition by a set on which the module has no nonzero sections over opens disjoint from the
-  original set does not enlarge the submodule of supported sections.
-* `DCAG.StrictTransform.injOn_of_isIso_morphismRestrict` and
-  `DCAG.StrictTransform.injOn_preimage_of_isIso_morphismRestrict`: a morphism that restricts to
-  an isomorphism over an open is injective over that open.
-* `DCAG.StrictTransform.preimage_supportSet_union_of_injOn`: the identity
-  `b^{-1}(Supp K) = b^{-1}(Supp I) ∪ Supp J` from `Supp K = Supp I ∪ b(Supp J)` and injectivity
-  of `b` away from `Supp I`.
-* `DCAG.StrictTransform.supportSet_exceptionalIdeal`: the support of the exceptional ideal of a
-  blowup is the inverse image of the support of the centre.
-* `DCAG.StrictTransform.preimage_supportSet_blowUp`: the previous two combined, for a blowup.
-* `DCAG.StrictTransform.isOpenImmersion_preimage_ι_comp_fst` and
-  `DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst`: over an open where
-  the second morphism is an isomorphism — for a blowup, away from the exceptional divisor — the
-  projection of the base change to `X` is an open immersion.
-* `DCAG.StrictTransform.exceptionalComplement_blowUp`: the open complement of the exceptional
-  preimage of a blowup is the inverse image of the open complement of the centre.
-* `DCAG.StrictTransform.iso_preimage_exceptionalPreimage`: **the transport**, in the generality
-  of `DCAG.IteratedBaseChange.iso`.
-* `DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp`: the transport in the shape
-  tag 080I states it, from the hypothesis `Supp K = Supp I ∪ b(Supp J)` of that tag.
-
-## Implementation notes
-
-The transport `DCAG.StrictTransform.iso_preimage_exceptionalPreimage` mentions neither `b` nor
-`f` in its hypothesis: everything it needs is the identity
-`e_{hom}^{left,-1}(Supp E'') = c^{-1}(Supp E) ∪ Supp E'` of subsets of `S₂`, because
-`DCAG.IteratedBaseChange.iso_hom_snd` identifies the composite of the transport with the
-projection to `T` as the projection to `S₂` followed by `e.hom.left`, and the remaining
-`pr_{S₁}` term is moved across by `CategoryTheory.Limits.pullback.condition`. That is why the
-statement is free of blowups, and why the blowup instance below is a two-step rewrite.
-
-**Injectivity away from the centre is [Stacks, Tag 02OS], and it IS now in the repository --
-this paragraph used to deny it.** The declaration carrying the tag is
-`AlgebraicGeometry.isIso_blowUp_restrict_compl_support`, with
-`@[stacks 02OS "isomorphism_off_center"]`, in
-`library/SchemeTheory/Divisors/IsomorphismOffCenter/Basic.lean`; at the `.compl`
-spelling of the open it is available to instance synthesis as the untagged wrapper
-`AlgebraicGeometry.isIso_blowUpToBase_restrict_compl_support` in
-`library/SchemeTheory/Divisors/IsoOffCentre.lean`, whose body is that theorem. Both are
-verified axiom-clean. So the three statements named below CAN now drop their hypothesis and become
-unconditional, and **tag 080I's hypothesis `hK` is usable now** -- that work is not done here only
-because this file is not the place for it. It is
-carried here as the hypothesis `IsIso (AlgebraicGeometry.blowUpToBase I ∣_ I.support.compl)`,
-which is literally the hypothesis `DCAG.Blowup.exists_nonempty_isTerminal_blowUp`
-(`library/SchemeTheory/ConstructionsOfSchemes/Blowup/TerminalRelativeProj.lean`) already takes, and
-the
-blowup instance of the `[IsIso (b ∣_ V)]` hypothesis of
-`DCAG.Blowup.exists_hom_of_isOpenCover`
-(`library/SchemeTheory/Divisors/Existence.lean`). Nothing in the tree produces one,
-so `DCAG.StrictTransform.preimage_supportSet_blowUp`,
-`DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst` and
-`DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp` carry it and no `@[stacks]`
-attribute. Discharging that hypothesis from the library's 02OS instance is a small, well-scoped
-step not taken here. The three statements whose hypotheses mention only `b` and `V` —
-`injOn_of_isIso_morphismRestrict`, `injOn_preimage_of_isIso_morphismRestrict` and
-`isOpenImmersion_preimage_ι_comp_fst` — are unconditional in that generality and are the two
-places tag 02OS is used at all in the tag 080I argument.
-
-`DCAG.StrictTransform.exceptionalPreimage` is an `abbrev` for a preimage of
-`AlgebraicGeometry.Scheme.IdealSheafData.support`, a `TopologicalSpace.Closeds`, whereas the
-statement of tag 080I speaks of `AlgebraicGeometry.Scheme.IdealSheafData.supportSet`. The two are
-the same term — `support` is `supportSet` bundled with its closedness — so the statements below
-are phrased with `supportSet` throughout and the identifications are `rfl`.
+* `AlgebraicGeometry.Scheme.Modules.supportedSectionsSubmodule_union_eq`: sections with support in a
+  union.
+* `DCAG.StrictTransform.supportSet_exceptionalIdeal`: the support of the exceptional divisor.
+* `DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst`
+* `DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp`
 
 ## References
 
@@ -113,11 +44,9 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-- Enlarging the support condition from a closed set `Z` to `Z ∪ W` does not change the
-submodule of supported sections, provided `F` has no nonzero sections supported in `W` over any
-open disjoint from `Z`. This is how the strict transform for a bigger centre is recognised as the
-strict transform for the smaller one. -/
-public lemma supportedSectionsSubmodule_union_eq (Z W : Set X) (hZ : IsClosed Z)
+/-- Let `Z` be closed. If `F` has no nonzero section with support in `W` over the opens that do not
+meet `Z`, then the sections with support in `Z ∪ W` are those with support in `Z`. -/
+lemma supportedSectionsSubmodule_union_eq (Z W : Set X) (hZ : IsClosed Z)
     (F : X.Modules)
     (h : ∀ U : X.Opens, (U : Set X) ∩ Z = ∅ → ∀ s : Γ(F, U),
       s ∈ (supportedSectionsSubmodule W F).toSubmodule.obj (op U) → s = 0) :
@@ -150,9 +79,8 @@ namespace DCAG.StrictTransform
 
 variable {X S S' S₁ S₂ T : Scheme.{u}}
 
-/-- A morphism that restricts to an isomorphism over an open `V` is injective on the inverse
-image of `V`. -/
-public lemma injOn_of_isIso_morphismRestrict (b : S' ⟶ S) (V : S.Opens) [IsIso (b ∣_ V)] :
+/-- A morphism that is an isomorphism over an open `V` is injective on the inverse image of `V`. -/
+lemma injOn_of_isIso_morphismRestrict (b : S' ⟶ S) (V : S.Opens) [IsIso (b ∣_ V)] :
     Set.InjOn b.base ((b ⁻¹ᵁ V : S'.Opens) : Set S') := by
   have hinj : Function.Injective ((b ⁻¹ᵁ V).ι ≫ b).base := by
     rw [← morphismRestrict_ι, Scheme.Hom.comp_base, TopCat.coe_comp]
@@ -160,15 +88,14 @@ public lemma injOn_of_isIso_morphismRestrict (b : S' ⟶ S) (V : S.Opens) [IsIso
   intro x hx y hy h
   exact congrArg Subtype.val (@hinj ⟨x, hx⟩ ⟨y, hy⟩ h)
 
-/-- Preimage-of-a-set form of `DCAG.StrictTransform.injOn_of_isIso_morphismRestrict`. -/
-public lemma injOn_preimage_of_isIso_morphismRestrict (b : S' ⟶ S) (V : S.Opens)
+/-- The statement of `injOn_of_isIso_morphismRestrict` for the inverse image as a set. -/
+lemma injOn_preimage_of_isIso_morphismRestrict (b : S' ⟶ S) (V : S.Opens)
     [IsIso (b ∣_ V)] : Set.InjOn b.base (b.base ⁻¹' (V : Set S)) :=
   injOn_of_isIso_morphismRestrict b V
 
-/-- If the support of `K` is the support of `I` together with the image of the support of `J`,
-and `b` is injective away from the support of `I`, then the inverse image of the support of `K`
-is the inverse image of the support of `I` together with the support of `J`. -/
-public lemma preimage_supportSet_union_of_injOn (b : S' ⟶ S) (I K : S.IdealSheafData)
+/-- If `Supp K = Supp I ∪ b (Supp J)` and `b` is injective outside the inverse image of `Supp I`,
+then `b⁻¹ (Supp K) = b⁻¹ (Supp I) ∪ Supp J`. -/
+lemma preimage_supportSet_union_of_injOn (b : S' ⟶ S) (I K : S.IdealSheafData)
     (J : S'.IdealSheafData) (hb : Set.InjOn b.base (b.base ⁻¹' I.supportSetᶜ))
     (hK : K.supportSet = I.supportSet ∪ b.base '' J.supportSet) :
     b.base ⁻¹' K.supportSet = b.base ⁻¹' I.supportSet ∪ J.supportSet := by
@@ -186,23 +113,17 @@ public lemma preimage_supportSet_union_of_injOn (b : S' ⟶ S) (I K : S.IdealShe
     · exact Or.inl hz
     · exact Or.inr ⟨z, hz, rfl⟩
 
-/-- The support of the exceptional ideal of a blowup is the inverse image of the support of the
-centre. -/
-public lemma supportSet_exceptionalIdeal (I : S.IdealSheafData) :
+/-- The support of the exceptional divisor is the inverse image of the support of the center. -/
+lemma supportSet_exceptionalIdeal (I : S.IdealSheafData) :
     (AlgebraicGeometry.exceptionalIdeal I).supportSet =
       (AlgebraicGeometry.blowUpToBase I).base ⁻¹' I.supportSet :=
   congrArg
     (fun C : Closeds (AlgebraicGeometry.blowUp I) ↦ (C : Set (AlgebraicGeometry.blowUp I)))
     (Scheme.IdealSheafData.support_comap I (AlgebraicGeometry.blowUpToBase I))
 
-/-- **The support identity of [Stacks, Tag 080I] on the first blowup.** If the support of `K` is
-the support of `I` together with the image of the support of `J` under the blowup of `I`, then
-the inverse image of the support of `K` is the support of the exceptional ideal together with the
-support of `J`.
-
-The hypothesis `IsIso (blowUpToBase I ∣_ I.support.compl)` is [Stacks, Tag 02OS]; see the
-implementation notes of this file. -/
-public lemma preimage_supportSet_blowUp (I K : S.IdealSheafData)
+/-- If `Supp K = Supp I ∪ b (Supp J)` for the blowup `b` in `I`, then `b⁻¹ (Supp K)` is the union of
+the exceptional divisor and `Supp J`. -/
+lemma preimage_supportSet_blowUp (I K : S.IdealSheafData)
     (J : (AlgebraicGeometry.blowUp I).IdealSheafData)
     [IsIso (AlgebraicGeometry.blowUpToBase I ∣_ I.support.compl)]
     (hK : K.supportSet = I.supportSet ∪
@@ -213,10 +134,9 @@ public lemma preimage_supportSet_blowUp (I K : S.IdealSheafData)
   exact preimage_supportSet_union_of_injOn _ I K J
     (injOn_preimage_of_isIso_morphismRestrict _ I.support.compl) hK
 
-/-- **Over an open where the second morphism is an isomorphism, the projection of the base change
-to `X` is an open immersion.** This is what lets a vanishing statement about a module on `X` be
-read off the base change away from the exceptional locus. -/
-public lemma isOpenImmersion_preimage_ι_comp_fst (f : X ⟶ S) (b : S' ⟶ S) (V : S.Opens)
+/-- If `b : S' ⟶ S` is an isomorphism over an open `V`, then the projection of `X ×_S S'` to `X` is
+an open immersion over `V`. -/
+lemma isOpenImmersion_preimage_ι_comp_fst (f : X ⟶ S) (b : S' ⟶ S) (V : S.Opens)
     [IsIso (b ∣_ V)] :
     IsOpenImmersion ((pullback.snd f b ⁻¹ᵁ (b ⁻¹ᵁ V)).ι ≫ pullback.fst f b) := by
   have h1 : f ≫ 𝟙 S = 𝟙 X ≫ f := by simp
@@ -238,23 +158,19 @@ public lemma isOpenImmersion_preimage_ι_comp_fst (f : X ⟶ S) (b : S' ⟶ S) (
     inferInstance
   infer_instance
 
-/-- The open complement of the exceptional preimage of a blowup is the inverse image of the open
-complement of the centre. -/
-public lemma exceptionalComplement_blowUp (f : X ⟶ S) (I : S.IdealSheafData) :
+/-- The complement of the inverse image of the exceptional divisor is the inverse image of the
+complement of the center. -/
+lemma exceptionalComplement_blowUp (f : X ⟶ S) (I : S.IdealSheafData) :
     exceptionalComplement f (AlgebraicGeometry.blowUpToBase I)
         (AlgebraicGeometry.exceptionalIdeal I) =
       pullback.snd f (AlgebraicGeometry.blowUpToBase I) ⁻¹ᵁ
-        (AlgebraicGeometry.blowUpToBase I ⁻¹ᵁ I.support.compl) := by
-  refine Opens.ext ?_
-  change (pullback.snd f (AlgebraicGeometry.blowUpToBase I)).base ⁻¹'
-      ((AlgebraicGeometry.exceptionalIdeal I).supportSet)ᶜ = _
-  rw [supportSet_exceptionalIdeal]
-  rfl
+        (AlgebraicGeometry.blowUpToBase I ⁻¹ᵁ I.support.compl) :=
+  Opens.ext (congrArg (fun s ↦ (pullback.snd f (AlgebraicGeometry.blowUpToBase I)).base ⁻¹' sᶜ)
+    (supportSet_exceptionalIdeal I))
 
-/-- **Away from the exceptional divisor of a blowup, the projection of the base change to `X` is
-an open immersion.** The hypothesis `IsIso (blowUpToBase I ∣_ I.support.compl)` is
-[Stacks, Tag 02OS]; see the implementation notes of this file. -/
-public lemma isOpenImmersion_exceptionalComplement_ι_comp_fst (f : X ⟶ S)
+/-- Outside the inverse image of the exceptional divisor, the projection of the base change of `X`
+to `X` is an open immersion. -/
+lemma isOpenImmersion_exceptionalComplement_ι_comp_fst (f : X ⟶ S)
     (I : S.IdealSheafData) [IsIso (AlgebraicGeometry.blowUpToBase I ∣_ I.support.compl)] :
     IsOpenImmersion ((exceptionalComplement f (AlgebraicGeometry.blowUpToBase I)
         (AlgebraicGeometry.exceptionalIdeal I)).ι ≫
@@ -262,20 +178,15 @@ public lemma isOpenImmersion_exceptionalComplement_ι_comp_fst (f : X ⟶ S)
   rw [exceptionalComplement_blowUp]
   exact isOpenImmersion_preimage_ι_comp_fst f _ I.support.compl
 
-/-- The preimage of a set under a composite of morphisms is the iterated preimage. -/
+/-- The inverse image under a composite is the iterated inverse image. -/
 private theorem preimage_comp {A B C : Scheme.{u}} (p : A ⟶ B) (q : B ⟶ C) (Z : Set C) :
     (p ≫ q).base ⁻¹' Z = p.base ⁻¹' (q.base ⁻¹' Z) := by
   rw [Scheme.Hom.comp_base, TopCat.coe_comp, Set.preimage_comp]
 
-/-- **The transport of the exceptional preimage across an iterated base change.** Base changing
-`f` along `b` and then along `c` is base changing it along `d`
-(`DCAG.IteratedBaseChange.iso`); under that identification the inverse image of the exceptional
-preimage for `E''` is the union of the inverse image of the exceptional preimage for `E` and the
-exceptional preimage for `E'`, as soon as the corresponding identity of supports holds on `S₂`.
-
-This is the geometric step of [Stacks, Tag 080I]: it is what makes the open over which the
-iterated strict transform is unchanged the intersection of the two such opens. -/
-public lemma iso_preimage_exceptionalPreimage (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
+/-- Let `d` be the composite of `b` and `c`. If the inverse image of the support of `E''` is the
+union of `c⁻¹ (Supp E)` and `Supp E'`, then the same holds for the inverse images in the iterated
+base change of `X`. -/
+lemma iso_preimage_exceptionalPreimage (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
     (d : T ⟶ S) (e : Over.mk (c ≫ b) ≅ Over.mk d) (E : S₁.IdealSheafData)
     (E' : S₂.IdealSheafData) (E'' : T.IdealSheafData)
     (hE : e.hom.left.base ⁻¹' E''.supportSet = c.base ⁻¹' E.supportSet ∪ E'.supportSet) :
@@ -289,14 +200,9 @@ public lemma iso_preimage_exceptionalPreimage (f : X ⟶ S) (b : S₁ ⟶ S) (c 
     ← pullback.condition (f := pullback.snd f b) (g := c), preimage_comp]
   rfl
 
-/-- **The transport of [Stacks, Tag 080I] in the shape that tag states it.** The centres are a
-blowup `b` of `S` in `I`, a blowup `c` of the blowup in `J`, and a third centre `K` on `S` whose
-support is `Supp I ∪ b(Supp J)`; the exceptional ideals are the exceptional ideals of the three
-blowups.
-
-The hypothesis `IsIso (blowUpToBase I ∣_ I.support.compl)` is [Stacks, Tag 02OS]; see the
-implementation notes of this file. -/
-public lemma iso_preimage_exceptionalPreimage_blowUp (f : X ⟶ S) (I K : S.IdealSheafData)
+/-- In the iterated base change of `X`, the inverse image of the exceptional divisor of the blowup
+in `K` is the union of those of the blowups in `I` and `J`. -/
+lemma iso_preimage_exceptionalPreimage_blowUp (f : X ⟶ S) (I K : S.IdealSheafData)
     (J : (AlgebraicGeometry.blowUp I).IdealSheafData)
     [IsIso (AlgebraicGeometry.blowUpToBase I ∣_ I.support.compl)]
     (hK : K.supportSet = I.supportSet ∪

@@ -2,71 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FlatteningFunctor/WeilRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
+public import Preliminaries.CommutativeAlgebra.Noetherian.ULift
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCoherentImage.Basic
-public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
 public import SchemeTheory.Divisors.FinitePresentationWitness.Basic
-public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.IsoLocusAffineTests
-public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionTFAE.Basic
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Basic
+public import SchemeTheory.Divisors.Reflexive.DualMap
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.LimitsOfSchemes.AffineNoetherianApproximation
+public import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.MapToFiniteType
+public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.EtaleLocalRepresentability
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.ClosedImmersion
 public import SchemeTheory.Schemes.Immersion.BaseChange
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The Weil restriction of a closed subscheme
 
-Let `f : X ⟶ S` be a morphism of schemes and `i : Y ⟶ X` a closed subscheme of `X`.  The *Weil
-restriction* `f_* Y` is the subfunctor of the final functor on schemes over `S` recording where
-`Y` becomes all of `X`: a scheme `T` over `S` is a section exactly when the base change
-`Y_T ⟶ X_T` of `i` is an isomorphism.  When `f` is of finite presentation, flat and pure, Tag
-07AI asserts that this functor is represented by a closed immersion into `S`, of finite
-presentation as soon as `Y ⟶ S` is.
-
-The source's proof is three lines: let `I` be the ideal sheaf of `Y` in `X` and
-`u : 𝒪_X ⟶ 𝒪_X/I` the surjection; then `Y_T ⟶ X_T` is an isomorphism exactly when `u_T` is, so
-the statement is Tag 05PF for `u`.  Carrying that out is what this file does.
-
-`𝒪_X/I` is spelled `i_* 𝒪_Y`, and `u` is `SheafOfModules.unitToPushforwardObjUnit`; the two agree
-because `cokernel (I ⟶ 𝒪_X) ≅ i_* 𝒪_Y` for a closed immersion, which is
-`DCAG.Flatness.WeilRestriction.quotientIsoPushforwardUnit` below — `u` is an epimorphism, so it
-is the cokernel of its own kernel, and its kernel is the ideal sheaf.  This spelling is forced:
-nothing in the library builds `𝒪_X/I` as a quotient of `𝒪_X` by an `IdealSheafData`.
-
-The equivalence `Y_T ⟶ X_T` iso `↔` `u_T` iso is proved as a chain of four reformulations.  Since
-`u` is the cokernel of `κ : I ⟶ 𝒪_X` and pulling back preserves cokernels, `u_T` is an
-isomorphism exactly when `κ_T = 0`; transposing across `g^* ⊣ g_*` for `g : X_T ⟶ X` turns that
-into vanishing of the canonical map `g^* I ⟶ 𝒪_{X_T}`, hence of its image, which is the
-inverse-image ideal of Tag 01HQ; Tag 01JU identifies that image with the ideal sheaf of the base
-change `Y_T ⟶ X_T`; and a closed immersion with vanishing ideal sheaf is an isomorphism.
+Let `f : X ⟶ S` be a morphism of schemes and `i : Y ⟶ X` a closed subscheme.  The Weil
+restriction `f_* Y` is the functor of the schemes `T` over `S` with `Y_T = X_T`.
 
 ## Main definitions
 
-* `DCAG.Flatness.WeilRestriction.closedSubschemeBaseChange` is the base change `Y_T ⟶ X_T` of
-  `i`.
-* `DCAG.Flatness.WeilRestriction.situation` is the module-map situation of Tag 05MH attached to
-  `u : 𝒪_X ⟶ i_* 𝒪_Y`.
-* `DCAG.Flatness.weilRestrictionFunctor` is the Weil restriction functor itself, whose value at
-  `T` is the proposition that `Y_T ⟶ X_T` is an isomorphism.
+* `DCAG.Flatness.weilRestrictionFunctor`: the Weil restriction.
+* `DCAG.Flatness.WeilRestriction.situation`: the module map `𝒪_X ⟶ i_* 𝒪_Y`.
 
 ## Main results
 
-* `WeilRestriction.isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange`: `u_T` is
-  an isomorphism exactly when `Y_T ⟶ X_T` is.
-* `DCAG.Flatness.weilRestriction_representableBy_closedImmersion_of_affineTests` and
-  `DCAG.Flatness.finitePresentation_hom_of_representableBy_weilRestrictionFunctor`: the two
-  assertions of Tag 07AI.
-
-## Implementation notes
-
-The equivalence "`Y_T ⟶ X_T` is an isomorphism if and only if `u_T` is" is proved for an
-arbitrary scheme `T` over `S`, as
-`DCAG.Flatness.WeilRestriction.isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange`;
-Tag 07AI then follows from Tag 05PF applied to `u`.
+* `DCAG.Flatness.WeilRestriction.isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange`:
+  the morphism `Y_T ⟶ X_T` is an isomorphism if and only if the base change of `𝒪_X ⟶ i_* 𝒪_Y` to
+  `T` is.
+* `DCAG.Flatness.exists_closedImmersion_representableBy_weilRestrictionFunctor`: if `f` is flat,
+  pure and of finite presentation, then the Weil restriction is represented by a closed subscheme of
+  `S`.
 
 ## References
 
@@ -87,29 +59,20 @@ namespace DCAG.Flatness.WeilRestriction
 
 variable {Y X S : Scheme.{u}}
 
-/-! ### The surjection `u : 𝒪_X ⟶ 𝒪_X/I` -/
-
-/-- The base change `Y_T ⟶ X_T` of a morphism `i : Y ⟶ X` of schemes over `S` along a scheme `T`
-over `S`.  This is the morphism whose being an isomorphism the Weil restriction records. -/
-@[sga "1 I 5.5" "more general"]
+/-- The base change `Y_T ⟶ X_T` of `i : Y ⟶ X` to a scheme `T` over `S`.  See also [SGA, 1 I 5.5].
+-/
 abbrev closedSubschemeBaseChange (i : Y ⟶ X) (f : X ⟶ S) (T : Over S) :
     pullback (i ≫ f) T.hom ⟶ pullback f T.hom :=
   ((Over.pullback T.hom).map (Over.homMk i (by simp) : Over.mk (i ≫ f) ⟶ Over.mk f)).left
 
-/-- **The surjection `u : 𝒪_X ⟶ 𝒪_X/I` of the source's proof**, spelled as the structure-sheaf map
-`𝒪_X ⟶ i_* 𝒪_Y` of `i : Y ⟶ X`, as a morphism in `X.Modules`.
-
-The ascription to `AlgebraicGeometry.Scheme.Modules` is load-bearing: the kernel and cokernel of
-`u` must be formed in `X.Modules` so that `AlgebraicGeometry.Scheme.Modules.pullback` applies to
-them. The ringed-space spelling is definitionally equal but not interchangeable at the
-transparency the elaborator uses for implicit arguments. -/
+/-- The homomorphism `𝒪_X ⟶ i_* 𝒪_Y`.  Its type is given in `X.Modules`, where inverse images are
+defined. -/
 abbrev structureQuotientMap (i : Y ⟶ X) :
     (SheafOfModules.unit X.ringCatSheaf : X.Modules) ⟶
       (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Y.ringCatSheaf) :=
   SheafOfModules.unitToPushforwardObjUnit (structureSheafHom i.toLRSHom.toShHom)
 
-/-- The structure-sheaf map `u : 𝒪_X ⟶ i_* 𝒪_Y` of a closed immersion is an epimorphism; for a
-closed immersion cutting out `Y` by `I` this is the surjection `𝒪_X ⟶ 𝒪_X/I` of the source. -/
+/-- For a closed immersion `i` the homomorphism `𝒪_X ⟶ i_* 𝒪_Y` is an epimorphism. -/
 instance epi_structureQuotientMap (i : Y ⟶ X) [IsClosedImmersion i] :
     Epi (structureQuotientMap i) :=
   have hclosed : DCAG.ClosedImmersion.IsClosedImmersion i.toLRSHom.toShHom :=
@@ -117,37 +80,7 @@ instance epi_structureQuotientMap (i : Y ⟶ X) [IsClosedImmersion i] :
       (show AlgebraicGeometry.IsClosedImmersion i from inferInstance)
   hclosed.structureSheafMap_epi
 
-/-- **`u : 𝒪_X ⟶ i_* 𝒪_Y` presents its target as the cokernel of the ideal sheaf.**  For a closed
-immersion `u` is an epimorphism, and an epimorphism in an abelian category is the cokernel of its
-own kernel. -/
-def epiIsCokernelOfKernelStructureSheafHom (i : Y ⟶ X) [IsClosedImmersion i] :
-    IsColimit (CokernelCofork.ofπ
-      (structureQuotientMap i)
-      (kernel.condition (structureQuotientMap i))) :=
-  Abelian.epiIsCokernelOfKernel
-    (KernelFork.ofι (kernel.ι (structureQuotientMap i))
-      (kernel.condition (structureQuotientMap i)))
-    (kernelIsKernel _)
-
-/-- **The direct image of the structure sheaf along a closed immersion is the quotient by the
-ideal sheaf.**  The map `u : 𝒪_X ⟶ i_* 𝒪_Y` is the cokernel of its own kernel, and its kernel is
-the ideal sheaf; so `i_* 𝒪_Y` is `𝒪_X/I`. -/
-def quotientIsoPushforwardUnit (i : Y ⟶ X) [IsClosedImmersion i] :
-    cokernel (kernel.ι (structureQuotientMap i)) ≅
-      (Scheme.Modules.pushforward i).obj (SheafOfModules.unit Y.ringCatSheaf) :=
-  (cokernelIsCokernel (kernel.ι (structureQuotientMap i))).coconePointUniqueUpToIso
-    (epiIsCokernelOfKernelStructureSheafHom i)
-
-/-- The quotient map onto `𝒪_X/I` is `u` itself, read through
-`DCAG.Flatness.WeilRestriction.quotientIsoPushforwardUnit`. -/
-theorem cokernelπ_comp_quotientIsoPushforwardUnit (i : Y ⟶ X) [IsClosedImmersion i] :
-    cokernel.π (kernel.ι (structureQuotientMap i)) ≫ (quotientIsoPushforwardUnit i).hom =
-      structureQuotientMap i :=
-  IsColimit.comp_coconePointUniqueUpToIso_hom (cokernelIsCokernel _)
-    (epiIsCokernelOfKernelStructureSheafHom i) WalkingParallelPair.one
-
-/-- **The situation of Tag 05MH attached to a closed subscheme.**  The structure morphism `f`,
-with the surjection `u : 𝒪_X ⟶ i_* 𝒪_Y = 𝒪_X/I` cutting out `Y`. -/
+/-- The module map `𝒪_X ⟶ i_* 𝒪_Y` over `S`. -/
 def situation (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] :
     ModuleMapBaseChangeSituation.{u} where
   S := S
@@ -160,38 +93,31 @@ def situation (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] :
   isQuasicoherentG :=
     AlgebraicGeometry.ClosedImmersionCoherentImage.isQuasicoherent_pushforward_unit i
 
-/-- The base of the situation attached to `i` and `f` is `S`. -/
+/-- The base of `situation i f` is `S`. -/
 @[simp]
 theorem situation_S (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] : (situation i f).S = S := rfl
 
-/-- The structure morphism of the situation attached to `i` and `f` is `f`. -/
+/-- The structure morphism of `situation i f` is `f`. -/
 @[simp]
 theorem situation_f (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] : (situation i f).f = f := rfl
 
-/-! ### The equivalence of the source's proof -/
+/-- Let `u` be an epimorphism in an abelian category and `F` a functor that preserves zero morphisms
+and the cokernel of `ker u`.  Then `F u` is an isomorphism if and only if `F` maps `ker u` to zero.
+-/
+theorem isIso_map_iff_map_kernelι_eq_zero {C D : Type*} [Category C] [Category D] [Abelian C]
+    [HasZeroMorphisms D] {A B : C} (u : A ⟶ B) [Epi u] (F : C ⥤ D) (hF : F.PreservesZeroMorphisms)
+    (hu : PreservesColimit (parallelPair (kernel.ι u) 0) F) :
+    IsIso (F.map u) ↔ F.map (kernel.ι u) = 0 := by
+  refine ⟨fun _ ↦ ?_, fun h ↦ ?_⟩
+  · rw [← cancel_mono (F.map u), ← F.map_comp, kernel.condition, F.map_zero, zero_comp]
+  · have : PreservesColimit
+        (parallelPair (KernelFork.ofι (kernel.ι u) (kernel.condition u)).ι 0) F :=
+      hu
+    exact CokernelCofork.IsColimit.isIso_π _ (CokernelCofork.mapIsColimit _
+      (Abelian.epiIsCokernelOfKernel (KernelFork.ofι (kernel.ι u) (kernel.condition u))
+        (kernelIsKernel u)) F) h
 
-/-- A functor preserving the cokernel of `k` and the zero morphism inverts the image of
-`cokernel.π k` exactly when it kills `k`: the image of the projection is again a cokernel
-projection, and a cokernel projection is invertible exactly when the map is zero. -/
-theorem isIso_map_cokernelπ_iff_map_eq_zero {C D : Type*} [Category C] [Category D]
-    [HasZeroMorphisms C] [HasZeroMorphisms D] {A B : C} (k : A ⟶ B) [HasCokernel k]
-    (F : C ⥤ D) (hF : F.PreservesZeroMorphisms)
-    (hcolim : PreservesColimit (parallelPair k 0) F) [HasCokernel (F.map k)] :
-    IsIso (F.map (cokernel.π k)) ↔ F.map k = 0 := by
-  have hcomp := PreservesCokernel.π_iso_hom (G := F) (f := k)
-  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · have : IsIso (cokernel.π (F.map k)) := by
-      rw [← hcomp]
-      infer_instance
-    exact eq_zero_of_mono_cokernel (F.map k)
-  · have hcompIso : IsIso (F.map (cokernel.π k) ≫ (PreservesCokernel.iso F k).hom) := by
-      rw [hcomp]
-      exact cokernel.π_of_zero h
-    exact (isIso_comp_right_iff _ _).mp hcompIso
-
-/-- **A closed immersion with vanishing ideal sheaf is an isomorphism, and conversely.**  If the
-inclusion of the ideal sheaf is zero then `u : 𝒪_X ⟶ i_* 𝒪_Y` is a monomorphism, hence — being
-an epimorphism — invertible, so the kernel of `i` on sections is trivial and `i.ker = ⊥`. -/
+/-- The ideal sheaf of a closed immersion `i` is zero if and only if `i` is an isomorphism. -/
 theorem kernelι_structureSheafHom_eq_zero_iff_isIso (i : Y ⟶ X) [IsClosedImmersion i] :
     kernel.ι (structureQuotientMap i) = 0 ↔ IsIso i := by
   refine ⟨fun hk ↦ ?_, fun hi ↦ ?_⟩
@@ -222,51 +148,26 @@ section Bridge
 
 variable (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] (T : Over S)
 
-/-- Pulling back `u` to `X_T` inverts it exactly when it kills the inclusion of the ideal sheaf:
-`u` is the cokernel of that inclusion, and the pullback functor, being a left adjoint, preserves
-cokernels. -/
+/-- The base change of `𝒪_X ⟶ i_* 𝒪_Y` to `T` is an isomorphism if and only if the inverse image of
+the inclusion of the ideal sheaf of `Y` is zero. -/
 theorem isIsomorphismAfterBaseChange_iff_map_kernelι_eq_zero :
     (situation i f).IsIsomorphismAfterBaseChange T ↔
       (Scheme.Modules.pullback (pullback.fst f T.hom)).map
         (kernel.ι (structureQuotientMap i)) = 0 := by
-  have hpcs : PreservesColimitsOfSize.{0, 0}
-      (Scheme.Modules.pullback (pullback.fst f T.hom)) :=
+  have h : PreservesColimitsOfSize.{0, 0} (Scheme.Modules.pullback (pullback.fst f T.hom)) :=
     (Scheme.Modules.pullbackPushforwardAdjunction
       (pullback.fst f T.hom)).leftAdjoint_preservesColimits
-  -- `Functor.map_comp` and the factorization of `u` are composed as terms, with `Eq.trans`,
-  -- rather than by rewriting: the composite straddles the two spellings of the category of
-  -- modules, so neither side matches a stated goal at `implicit` transparency.
-  have hmap : (Scheme.Modules.pullback (pullback.fst f T.hom)).map (structureQuotientMap i) =
-      (Scheme.Modules.pullback (pullback.fst f T.hom)).map
-          (cokernel.π (kernel.ι (structureQuotientMap i))) ≫
-        (Scheme.Modules.pullback (pullback.fst f T.hom)).map
-          (quotientIsoPushforwardUnit i).hom :=
-    (congrArg (Scheme.Modules.pullback (pullback.fst f T.hom)).map
-        (cokernelπ_comp_quotientIsoPushforwardUnit i)).symm.trans
-      ((Scheme.Modules.pullback (pullback.fst f T.hom)).map_comp
-        (cokernel.π (kernel.ι (structureQuotientMap i))) (quotientIsoPushforwardUnit i).hom)
-  have hiso : IsIso ((Scheme.Modules.pullback (pullback.fst f T.hom)).map
-      (quotientIsoPushforwardUnit i).hom) :=
-    ((Scheme.Modules.pullback (pullback.fst f T.hom)).mapIso
-      (quotientIsoPushforwardUnit i)).isIso_hom
-  -- `key` is elaborated with no expected type on purpose, so that its instance arguments are
-  -- synthesized canonically rather than fixed by unification against a goal `rw` has rebuilt.
-  have hpz : (Scheme.Modules.pullback (pullback.fst f T.hom)).PreservesZeroMorphisms :=
-    Functor.preservesZeroMorphisms_of_additive _
-  have hpc : PreservesColimit (parallelPair (kernel.ι (structureQuotientMap i)) 0)
+  have : PreservesColimit (parallelPair (kernel.ι (structureQuotientMap i)) 0)
       (Scheme.Modules.pullback (pullback.fst f T.hom)) :=
-    hpcs.preservesColimitsOfShape.preservesColimit
-  have key := isIso_map_cokernelπ_iff_map_eq_zero (kernel.ι (structureQuotientMap i))
-    (Scheme.Modules.pullback (pullback.fst f T.hom)) hpz hpc
-  change IsIso ((Scheme.Modules.pullback (pullback.fst f T.hom)).map
-    (structureQuotientMap i)) ↔ _
-  rw [hmap, isIso_comp_right_iff]
-  exact key
+    h.preservesColimitsOfShape.preservesColimit
+  have hzero : (Scheme.Modules.pullback (pullback.fst f T.hom)).PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_additive _
+  exact isIso_map_iff_map_kernelι_eq_zero (structureQuotientMap i)
+    (Scheme.Modules.pullback (pullback.fst f T.hom)) hzero this
 
 omit [IsClosedImmersion i] in
-/-- Vanishing of the pullback of the ideal-sheaf inclusion is vanishing of the canonical map
-`g^* I ⟶ 𝒪_{X_T}` of Tag 01HQ: the two differ by the canonical identification of the pulled-back
-structure sheaf with the structure sheaf, which is an isomorphism. -/
+/-- The inverse image of the inclusion of the ideal sheaf `I` of `Y` under `g : X_T ⟶ X` is zero if
+and only if the homomorphism `g^* I ⟶ 𝒪_{X_T}` is. -/
 theorem map_kernelι_eq_zero_iff_pullbackIdealMap_eq_zero :
     (Scheme.Modules.pullback (pullback.fst f T.hom)).map
         (kernel.ι (structureQuotientMap i)) = 0 ↔
@@ -290,7 +191,7 @@ theorem map_kernelι_eq_zero_iff_pullbackIdealMap_eq_zero :
       (structureSheafHom (pullback.fst f T.hom).toLRSHom.toShHom))).1
       (hmul.trans (h.trans zero_comp.symm))⟩
 
-/-- A morphism in an abelian category vanishes exactly when the inclusion of its image does. -/
+/-- A morphism in an abelian category is zero if and only if the inclusion of its image is. -/
 theorem abelianImageι_eq_zero_iff {A : Type*} [Category A] [Abelian A] {M N : A} (m : M ⟶ N) :
     Abelian.image.ι m = 0 ↔ m = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
@@ -298,9 +199,8 @@ theorem abelianImageι_eq_zero_iff {A : Type*} [Category A] [Abelian A] {M N : A
   · refine (cancel_epi (Abelian.factorThruImage m)).1 ?_
     rw [Abelian.image.fac m, h, comp_zero]
 
-/-- **Tag 01JU in the form the equivalence needs.**  The inverse-image ideal of `I` under
-`g : X_T ⟶ X` is the ideal sheaf of the base change `Y ×_X X_T ⟶ X_T` of `i`, so one of the two
-inclusions into `𝒪_{X_T}` vanishes exactly when the other does. -/
+/-- The inverse image ideal on `X_T` of the ideal sheaf of `Y` is zero if and only if the ideal
+sheaf of `Y ×_X X_T` is. -/
 theorem pullbackIdealInclusion_eq_zero_iff_kernelι_eq_zero :
     DCAG.ClosedImmersion.pullbackIdealInclusion (pullback.fst f T.hom).toLRSHom
         (DCAG.ClosedImmersion.idealSheaf i.toLRSHom.toShHom) (kernel.ι _) = 0 ↔
@@ -312,9 +212,8 @@ theorem pullbackIdealInclusion_eq_zero_iff_kernelι_eq_zero :
     fun h ↦ (cancel_epi e.hom).1 (he.trans (h.trans comp_zero.symm))⟩
 
 omit [IsClosedImmersion i] in
-/-- The base change of `i` along `T` is an isomorphism exactly when the projection
-`Y ×_X X_T ⟶ X_T` is: the two differ by the canonical identification of `Y ×_X (X ×_S T)` with
-`Y ×_S T`. -/
+/-- The morphism `Y_T ⟶ X_T` is an isomorphism if and only if the projection `Y ×_X X_T ⟶ X_T` is.
+-/
 theorem isIso_closedSubschemeBaseChange_iff_isIso_pullbackSnd :
     IsIso (closedSubschemeBaseChange i f T) ↔ IsIso (pullback.snd i (pullback.fst f T.hom)) := by
   have hp : closedSubschemeBaseChange i f T =
@@ -325,9 +224,7 @@ theorem isIso_closedSubschemeBaseChange_iff_isIso_pullbackSnd :
         pullbackRightPullbackFstIso_inv_snd_fst, pullbackRightPullbackFstIso_inv_snd_snd]
   rw [hp, isIso_comp_left_iff]
 
-/-- **The equivalence of the source's proof.**  For a scheme `T` over `S`, the base change
-`u_T` of `u : 𝒪_X ⟶ 𝒪_X/I` is an isomorphism exactly when the base change `Y_T ⟶ X_T` of the
-closed immersion is. -/
+/-- The base change of `𝒪_X ⟶ i_* 𝒪_Y` to `T` is an isomorphism if and only if `Y_T ⟶ X_T` is. -/
 theorem isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange :
     (situation i f).IsIsomorphismAfterBaseChange T ↔ IsIso (closedSubschemeBaseChange i f T) := by
   rw [isIsomorphismAfterBaseChange_iff_map_kernelι_eq_zero i f T,
@@ -346,10 +243,7 @@ theorem isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange :
 
 end Bridge
 
-/-! ### Discharging the hypotheses of Tag 05PF -/
-
-/-- A flat morphism of schemes is flat over its target with the structure sheaf of its source as
-coefficients, which is the flatness hypothesis of Tag 05PF for `u`. -/
+/-- The structure sheaf of a scheme flat over `S` is flat over `S`. -/
 theorem isFlatOver_structureSheafUnit (f : X ⟶ S) [Flat f] :
     AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom (SheafOfModules.unit X.ringCatSheaf) :=
   fun x ↦ (AlgebraicGeometry.MorphismOfGerms.flat_stalkMap_iff_isFlatOverAt_unit f x).1
@@ -363,10 +257,8 @@ variable {Y X S : Scheme.{u}}
 
 open DCAG.Flatness.WeilRestriction
 
-/-- **The Weil restriction functor of a closed subscheme.**  For a closed subscheme `i : Y ⟶ X`
-of a scheme over `S`, this is the subfunctor of the final functor on schemes over `S` whose
-sections over `T` record that the base change `Y_T ⟶ X_T` is an isomorphism — the functor
-`F = f_* Y` of Tag 07AI, with its two values `{*}` and `∅` spelled as a proposition. -/
+/-- The Weil restriction of a closed subscheme `Y` of a scheme `X` over `S`: the functor on schemes
+over `S` with one section over `T` if `Y_T ⟶ X_T` is an isomorphism, and none otherwise. -/
 def weilRestrictionFunctor (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] :
     (Over S)ᵒᵖ ⥤ Type where
   obj T := PLift (IsIso (closedSubschemeBaseChange i f T.unop))
@@ -376,24 +268,19 @@ def weilRestrictionFunctor (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] :
   map_id T := by ext h; exact Subsingleton.elim _ _
   map_comp g h := by ext x; exact Subsingleton.elim _ _
 
-/-- The Weil restriction functor takes at most one value at each test scheme: it is a subfunctor
-of the final functor. As `AlgebraicGeometry.Scheme.Modules` is a `def`, the instance is restated
-at this ascription. -/
+/-- The Weil restriction has at most one section over each scheme. -/
 instance subsingleton_weilRestrictionFunctor_obj (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i]
     (T : (Over S)ᵒᵖ) : Subsingleton ((weilRestrictionFunctor i f).obj T) :=
   inferInstanceAs (Subsingleton (PLift (IsIso (closedSubschemeBaseChange i f T.unop))))
 
-/-- The isomorphism functor of the situation attached to a closed subscheme takes at most one
-value at each test scheme, at the ascription this file uses for its test schemes. -/
+/-- The isomorphism functor of `𝒪_X ⟶ i_* 𝒪_Y` has at most one section over each scheme. -/
 instance subsingleton_situation_isomorphismFunctor_obj (i : Y ⟶ X) (f : X ⟶ S)
     [IsClosedImmersion i] (T : (Over S)ᵒᵖ) :
     Subsingleton ((situation i f).isomorphismFunctor.obj T) :=
   inferInstanceAs
     (Subsingleton (PLift ((situation i f).IsIsomorphismAfterBaseChange T.unop)))
 
-/-- The Weil restriction functor is the isomorphism functor of `u : 𝒪_X ⟶ 𝒪_X/I`.  This is the
-source's equivalence, packaged as a natural isomorphism; the components are bijections of
-subsingletons, so naturality is automatic. -/
+/-- The Weil restriction is the isomorphism functor of `𝒪_X ⟶ i_* 𝒪_Y`. -/
 def weilRestrictionFunctorIsoIsomorphismFunctor (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i] :
     weilRestrictionFunctor i f ≅ (situation i f).isomorphismFunctor :=
   NatIso.ofComponents
@@ -406,7 +293,8 @@ def weilRestrictionFunctorIsoIsomorphismFunctor (i : Y ⟶ X) (f : X ⟶ S) [IsC
         right_inv := fun _ ↦ Subsingleton.elim _ _ })
     fun _ ↦ by ext x; exact Subsingleton.elim _ _
 
-/-- Representability transports along the natural isomorphism with the isomorphism functor. -/
+/-- A scheme representing the isomorphism functor of `𝒪_X ⟶ i_* 𝒪_Y` represents the Weil
+restriction. -/
 def representableByWeilRestrictionFunctor {i : Y ⟶ X} {f : X ⟶ S} [IsClosedImmersion i]
     {W : Over S} (e : (situation i f).isomorphismFunctor.RepresentableBy W) :
     (weilRestrictionFunctor i f).RepresentableBy W where
@@ -414,18 +302,10 @@ def representableByWeilRestrictionFunctor {i : Y ⟶ X} {f : X ⟶ S} [IsClosedI
     ((weilRestrictionFunctorIsoIsomorphismFunctor i f).app (op T)).toEquiv.symm
   homEquiv_comp _ _ := Subsingleton.elim _ _
 
-/-- **Stacks Project, Tag 07AI.** The Weil restriction `f_* Y` of a closed subscheme `Y` of `X`
-along a morphism `f : X ⟶ S` which is of finite presentation, flat and pure is represented by a
-closed immersion `Z ⟶ S`.
-
-By the equivalence
-`DCAG.Flatness.WeilRestriction.isIsomorphismAfterBaseChange_iff_isIso_closedSubschemeBaseChange`
-the functor is the isomorphism functor of the surjection `u : 𝒪_X ⟶ 𝒪_X/I` cutting out `Y`, whose
-hypotheses in Tag 05PF are exactly the ones assumed here: `𝒪_X` is of finite type and of finite
-presentation over itself, it is flat over `S` because `f` is flat, and it is pure relative to `S`
-because `X` is. -/
+/-- Let `f : X ⟶ S` be flat, pure and of finite presentation.  The Weil restriction of a closed
+subscheme of `X` is represented by a closed subscheme of `S`. -/
 @[stacks 07AI "representability by a closed immersion"]
-theorem weilRestriction_representableBy_closedImmersion_of_affineTests
+theorem exists_closedImmersion_representableBy_weilRestrictionFunctor
     (i : Y ⟶ X) (f : X ⟶ S) [IsClosedImmersion i]
     [LocallyOfFinitePresentation f] [QuasiCompact f] [QuasiSeparated f] [Flat f]
     (hpure : AlgebraicGeometry.IsSchemePureRelative f) :
@@ -443,10 +323,8 @@ theorem weilRestriction_representableBy_closedImmersion_of_affineTests
     inferInstanceAs (SheafOfModules.unit X.ringCatSheaf).IsFinitePresentation
   have hepi : Epi (situation i f).hom := epi_structureQuotientMap i
   obtain ⟨W, hW, hrep⟩ :=
-    isomorphismFunctor_representableBy_closedImmersion_of_affineTests (situation i f)
+    exists_closedImmersion_representableBy_isomorphismFunctor (situation i f)
       (isFlatOver_structureSheafUnit f) hpure
   exact ⟨W, hW, hrep.map representableByWeilRestrictionFunctor⟩
 
 end DCAG.Flatness
-
-end

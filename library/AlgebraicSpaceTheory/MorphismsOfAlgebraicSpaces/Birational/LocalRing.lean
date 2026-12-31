@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Basic
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Localization.Defs
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularSpaceStalkBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RegularOfStalkIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
 public import SchemeTheory.EtaleCohomology.Curves.GenericFibreStalk
 public import SchemeTheory.PropertiesOfSchemes.NoetherianFromSpecStalk

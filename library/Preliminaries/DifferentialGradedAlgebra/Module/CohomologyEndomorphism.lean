@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/CohomologyEndomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,50 +12,25 @@ public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.BimoduleDefs
 public import Preliminaries.DifferentialGradedAlgebra.Module.HomotopyClassOfClosedMap
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategory
 
-/-! # The canonical map from the cohomology of a differential graded algebra to its derived
-graded endomorphisms of a bimodule
+/-!
+# The map from the cohomology of `A` to the endomorphisms of a bimodule
 
-Let `(A, d)` and `(B, d)` be differential graded algebras over a commutative ring `R` and let `N`
-be a differential graded `(A, B)`-bimodule. A homogeneous element `a` of `A` of degree `k` acts on
-`N` by left multiplication, which is a degree-`k` right `B`-linear map
-`DifferentialGraded.Bimodule.leftMultiplication`. That map is closed for the Hom differential
-exactly when `a` is a cocycle, in which case it is a homomorphism `N → N[k]` of differential
-graded `B`-modules (`DifferentialGraded.Bimodule.cocycleAction`), and cohomologous cocycles act by
-homotopic homomorphisms. Passing to the quotient therefore produces the canonical map
-$$H^k(A) \longrightarrow \Hom_{D(B, d)}(N, N[k])$$
-whose bijectivity is hypothesis (2) of [Stacks, Tag 09R9].
+Let `N` be a differential graded `(A, B)`-bimodule. A cocycle `a` of `A` of degree `k` acts on `N`
+by a homomorphism `N → N[k]` of right differential graded `B`-modules, and boundaries act by
+homomorphisms homotopic to zero. This gives the canonical map $$H^k(A) \longrightarrow \Hom_{D(B,
+d)}(N, N[k]).$$
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.leftMultiplication`: left multiplication by a homogeneous element,
-  as a homogeneous right `B`-linear endomorphism of the bimodule.
-* `DifferentialGraded.Bimodule.cocycleAction`: the homomorphism `N → N[k]` of differential graded
-  `B`-modules given by the action of a degree-`k` cocycle.
+* `DifferentialGraded.Bimodule.leftMultiplication`: the action of a homogeneous element of `A` as a
+  homogeneous map
+* `DifferentialGraded.Bimodule.cocycleAction`: the homomorphism `N → N[k]` of a cocycle
 * `DifferentialGraded.Bimodule.cohomologyEndomorphismComparison`: the canonical map
-  `H^k(A) → Hom_{D(B, d)}(N, N[k])`.
-
-## Main results
-
-* `DifferentialGraded.Bimodule.homogeneousMapDifferential_leftMultiplication`: left multiplication
-  intertwines the differential of `A` with the Hom differential.
-* `DifferentialGraded.Bimodule.toHomotopyCategory_map_cocycleAction_eq`: cohomologous cocycles act
-  by the same morphism of the homotopy category.
-
-## Implementation notes
-
-The base ring, the two algebras and the modules all live in a single universe `u`, as in the
-`DifferentialGradedAlgebra` encoding of Stacks Tag 09JJ, whereas the Stacks Project allows them to
-be independent.
-
-The left action of a bimodule is a family of cochains on the underlying complex, each induced by a
-homogeneous right `B`-linear map (`DifferentialGradedModule.IsRightLinearCochain`);
-`leftMultiplication` is that induced map, and `leftMultiplication_apply` computes it on
-homogeneous elements.
 
 ## References
 
-* [Stacks Project, Tag 09R9](https://stacks.math.columbia.edu/tag/09R9); the action of a cocycle
-  on a homomorphism into a shift is [Tag 09LC](https://stacks.math.columbia.edu/tag/09LC).
+* [Stacks Project, Tag 09R9](https://stacks.math.columbia.edu/tag/09R9)
+* [Stacks Project, Tag 09LC](https://stacks.math.columbia.edu/tag/09LC)
 -/
 
 @[expose] public noncomputable section
@@ -88,40 +63,28 @@ theorem leftMultiplication_apply (k p : ℤ) (a : A.grading k) (x : N.rightModul
         (N.leftAction.1.action k a).v p (p + k) rfl x) : N.rightModule.M) :=
   ((N.leftAction.2 k a).choose_spec p x).symm
 
-/-- Homogeneous endomorphisms of the bimodule are equal if they agree on homogeneous elements. -/
-private theorem homogeneousMap_ext_of_apply {k : ℤ}
-    (f g : HomogeneousMap B N.rightModule N.rightModule k)
-    (h : ∀ (p : ℤ) (x : N.rightModule.grading p), f.1 x = g.1 x) : f = g := by
-  apply Subtype.ext
-  apply LinearMap.ext
-  intro x
-  induction x using DirectSum.Decomposition.inductionOn N.rightModule.grading with
-  | zero => simp
-  | homogeneous x => exact h _ x
-  | add x y hx hy => simp only [map_add, hx, hy]
-
 /-- Left multiplication by zero is zero. -/
 theorem leftMultiplication_zero (k : ℤ) : N.leftMultiplication k 0 = 0 := by
-  refine N.homogeneousMap_ext_of_apply _ _ fun p x => ?_
+  refine homogeneousMap_ext fun p x ↦ ?_
   simp only [leftMultiplication_apply, map_zero, Cochain.zero_v]
-  rfl
+  dsimp
 
 /-- Left multiplication is additive in the acting element. -/
 theorem leftMultiplication_sub (k : ℤ) (a b : A.grading k) :
     N.leftMultiplication k (a - b) =
       N.leftMultiplication k a - N.leftMultiplication k b := by
-  refine N.homogeneousMap_ext_of_apply _ _ fun p x => ?_
+  refine homogeneousMap_ext fun p x ↦ ?_
   change (N.leftMultiplication k (a - b)).1 x =
     (N.leftMultiplication k a).1 x - (N.leftMultiplication k b).1 x
   simp only [leftMultiplication_apply, map_sub, Cochain.sub_v]
-  rfl
+  dsimp
 
 /-- Left multiplication intertwines the differential of the algebra with the Hom differential: the
 Hom differential of left multiplication by `a` is left multiplication by `d a`. -/
 theorem homogeneousMapDifferential_leftMultiplication (k : ℤ) (a : A.grading k) :
     homogeneousMapDifferential B (N.leftMultiplication k a) =
       N.leftMultiplication (k + 1) ⟨A.d a, A.d_mem k a a.property⟩ := by
-  refine N.homogeneousMap_ext_of_apply _ _ fun p x => ?_
+  refine homogeneousMap_ext fun p x ↦ ?_
   change N.rightModule.d ((N.leftMultiplication k a).1 x) -
     gradedSign R k • (N.leftMultiplication k a).1 (N.rightModule.d x) = _
   rw [leftMultiplication_apply, leftMultiplication_apply, N.leftAction.1.map_d,
@@ -135,9 +98,7 @@ theorem homogeneousMapDifferential_leftMultiplication (k : ℤ) (a : A.grading k
   have hd (i j : ℤ) (hij : i + 1 = j) (y : N.rightModule.grading i) :
       ((show N.rightModule.grading j from
         N.rightModule.toCochainComplex.d i j y) : N.rightModule.M) = N.rightModule.d y := by
-    subst j
-    rw [DifferentialGradedModule.toCochainComplex_d]
-    rfl
+    exact DifferentialGradedModule.toCochainComplex_d_apply _ hij y
   change _ =
     ((show N.rightModule.grading (p + (k + 1)) from
       N.rightModule.toCochainComplex.d (p + k) (p + (k + 1))
@@ -149,7 +110,7 @@ theorem homogeneousMapDifferential_leftMultiplication (k : ℤ) (a : A.grading k
   rw [hd (p + k) (p + (k + 1)) (by lia), hcomponent, DifferentialGradedModule.toCochainComplex_d,
     Int.negOnePow_add, Int.negOnePow_one, mul_neg_one, Units.val_neg, neg_smul, sub_eq_add_neg,
     ← Int.cast_smul_eq_zsmul R, intCast_negOnePow, hcomponent]
-  rfl
+  dsimp
 
 /-- The action of a cocycle is closed for the Hom differential. -/
 theorem homogeneousMapDifferential_leftMultiplication_eq_zero (k : ℤ) (a : A.Cocycle k) :
@@ -196,18 +157,18 @@ bimodule. The target is formed with the image of the shifted differential graded
 canonical model of `N[k]`. -/
 def cohomologyEndomorphismComparison (k : ℤ) :
     A.Cohomology k →
-      (((toHomotopyCategory B) ⋙ (quasiIsomorphisms' B).Q).obj N.rightModule ⟶
-        ((toHomotopyCategory B) ⋙ (quasiIsomorphisms' B).Q).obj (N.rightModule.shift k)) :=
+      (((toHomotopyCategory B) ⋙ (quasiIsomorphisms B).Q).obj N.rightModule ⟶
+        ((toHomotopyCategory B) ⋙ (quasiIsomorphisms B).Q).obj (N.rightModule.shift k)) :=
   Quotient.lift
-    (fun a => ((toHomotopyCategory B) ⋙ (quasiIsomorphisms' B).Q).map (N.cocycleAction k a))
-    (fun _ _ h => congrArg ((quasiIsomorphisms' B).Q.map)
+    (fun a ↦ ((toHomotopyCategory B) ⋙ (quasiIsomorphisms B).Q).map (N.cocycleAction k a))
+    (fun _ _ h ↦ congrArg ((quasiIsomorphisms B).Q.map)
       (N.toHomotopyCategory_map_cocycleAction_eq k _ _ h))
 
 /-- On the class of a cocycle, the canonical comparison is the image in the derived category of
 the action of that cocycle. -/
 theorem cohomologyEndomorphismComparison_mk (k : ℤ) (a : A.Cocycle k) :
     N.cohomologyEndomorphismComparison k (Quotient.mk _ a) =
-      ((toHomotopyCategory B) ⋙ (quasiIsomorphisms' B).Q).map (N.cocycleAction k a) :=
+      ((toHomotopyCategory B) ⋙ (quasiIsomorphisms B).Q).map (N.cocycleAction k a) :=
   rfl
 
 end DifferentialGraded.Bimodule

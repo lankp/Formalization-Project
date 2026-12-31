@@ -1,28 +1,22 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/CompactlySupportedCohomology/LowerShriekCovariance.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Filtered.Final
-public import Mathlib.CategoryTheory.Functor.OfSequence
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Limits.Fubini
-public import Mathlib.CategoryTheory.Limits.FunctorToTypes
-public import Mathlib.CategoryTheory.Limits.Types.Filtered
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Types.Colimits
-public import Mathlib.CategoryTheory.Limits.Types.Limits
-public import Mathlib.Order.Monotone.Basic
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.ShriekTrianglesData
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCoherent.Modules
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CompactlySupportedCohomology.LowerShriekAdjunction
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.CompactificationMap
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeCategory
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageDuality
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekEtale
-public import SchemeTheory.Divisors.CoherentPullback.Basic
-public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.CohomologyOfSchemes.Duality.ExtensionZeroCoherent.DeligneSystemHom
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
 
 /-!
 # Covariance of compactly supported cohomology for open immersions and étale morphisms
@@ -30,19 +24,13 @@ public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
 In Situation [Stacks, Tag 0F42] let `f : X ⟶ Y` be a morphism of `FTS_S`.
 
 * For an open `U ⊆ X` and `g = f|_U` there is a canonical morphism `Rg_!(K|_U) ⟶ Rf_! K`,
-  functorial in `K` in `D^b_{Coh}(𝒪_X)` ([Stacks, Tag 0G56]).
-* More generally, for an étale `h : U ⟶ X` and `g = f ∘ h` there is a canonical morphism
-  `Rg_!(h^* K) ⟶ Rf_! K`, functorial in `K` ([Stacks, Tag 0G57]).
+functorial in `K` in `D^b_{Coh}(𝒪_X)` ([Stacks, Tag 0G56]).
 
-Both are defined as in the source: a morphism of pro-objects into which every `L` of
-`D^b_{Coh}(𝒪_Y)` maps is the same as a transformation of the functors `Hom(-, L)` ([Stacks, Tag
-0G2X]), and by [Stacks, Tag 0G51] the transformation is
+* For an étale `h : U ⟶ X` and `g = f ∘ h` there is a canonical morphism `Rg_!(h^* K) ⟶ Rf_! K`,
+functorial in `K` ([Stacks, Tag 0G57]).
 
-`Hom(Rf_! K, L) = Hom_X(K, f^! L) ⟶ Hom_U(h^* K, h^* f^! L) = Hom_U(h^* K, g^! L)
-  = Hom(Rg_!(h^* K), L)`,
-
-with `g^! = j^* ∘ f^!` by the construction of `f^!` for an open immersion `j`, and
-`h^* f^! = h^! f^! = g^!` by [Stacks, Tag 0FWI] and [Stacks, Tag 0ATX] for `h` étale.
+Under the adjunction of [Stacks, Tag 0G51] both correspond to
+`Hom_X(K, f^! L) ⟶ Hom_U(h^* K, h^* f^! L) = Hom_U(h^* K, g^! L)`.
 
 ## Main definitions
 
@@ -51,18 +39,19 @@ with `g^! = j^* ∘ f^!` by the construction of `f^!` for an open immersion `j`,
 
 ## References
 
+* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
+* [Stacks Project, Tag 0EBF](https://stacks.math.columbia.edu/tag/0EBF)
+* [Stacks Project, Tag 0F42](https://stacks.math.columbia.edu/tag/0F42)
+* [Stacks Project, Tag 0FWI](https://stacks.math.columbia.edu/tag/0FWI)
+* [Stacks Project, Tag 0G2X](https://stacks.math.columbia.edu/tag/0G2X)
+* [Stacks Project, Tag 0G51](https://stacks.math.columbia.edu/tag/0G51)
 * [Stacks Project, Tag 0G56](https://stacks.math.columbia.edu/tag/0G56)
 * [Stacks Project, Tag 0G57](https://stacks.math.columbia.edu/tag/0G57)
-* [Stacks Project, Tag 0G51](https://stacks.math.columbia.edu/tag/0G51)
-* [Stacks Project, Tag 0G2X](https://stacks.math.columbia.edu/tag/0G2X)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
@@ -89,28 +78,26 @@ variable {U' X' : Scheme.{u}} (h : U' ⟶ X') [Flat h]
 attribute [local instance] preservesFiniteLimits_modulesPullback_of_flat
   preservesFiniteColimits_modulesPullback
 
-/-- **Flat pullback preserves `D^b_{Coh}`**: `h^*` is exact, so it commutes with the cohomology
-sheaves; it preserves vanishing and carries coherent modules to coherent modules
-([Stacks, Tag 0EBF]). -/
+/-- Flat pullback preserves `D^b_{Coh}`. -/
 theorem mem_boundedCoherentDerived_pullback [IsLocallyNoetherian U']
     (L : DerivedCategory X'.Modules)
     (hL : boundedCoherentDerived X' L) :
     boundedCoherentDerived U' ((Scheme.Modules.pullback h).mapDerivedCategory.obj L) := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hc⟩ := hL
-  have e := fun i => ((Scheme.Modules.pullback h).mapDerivedCategoryHomologyIso i).app L
-  refine ⟨⟨⟨a, fun i hi => ?_⟩, ⟨b, fun i hi => ?_⟩⟩, fun i => ?_⟩
+  have e := fun i ↦ ((Scheme.Modules.pullback h).mapDerivedCategoryHomologyIso i).app L
+  refine ⟨⟨⟨a, fun i hi ↦ ?_⟩, ⟨b, fun i hi ↦ ?_⟩⟩, fun i ↦ ?_⟩
   · exact ((Scheme.Modules.pullback h).map_isZero (ha i hi)).of_iso (e i)
   · exact ((Scheme.Modules.pullback h).map_isZero (hb i hi)).of_iso (e i)
   · have : ((DerivedCategory.homologyFunctor X'.Modules i).obj L).IsCoherent := hc i
     exact (coherentInModules U').prop_of_iso (e i).symm (isCoherent_pullback h _)
 
-/-- **`h^* : D^b_{Coh}(𝒪_X) ⥤ D^b_{Coh}(𝒪_U)`** for a flat morphism `h : U ⟶ X` with `U` locally
+/-- `h^* : D^b_{Coh}(𝒪_X) ⥤ D^b_{Coh}(𝒪_U)` for a flat morphism `h : U ⟶ X` with `U` locally
 Noetherian: the exact pullback of modules, on derived categories. -/
 abbrev boundedCoherentPullback [IsLocallyNoetherian U'] :
     BoundedCoherentDerived X' ⥤ BoundedCoherentDerived U' :=
   (boundedCoherentDerived U').lift
     ((boundedCoherentDerived X').ι ⋙ (Scheme.Modules.pullback h).mapDerivedCategory)
-    fun L => mem_boundedCoherentDerived_pullback h L.obj L.property
+    fun L ↦ mem_boundedCoherentDerived_pullback h L.obj L.property
 
 /-- For `h` flat, `Lh^*` is `h^*` on `D^b_{Coh}`, at the standard model. -/
 def boundedCoherentPullbackPullIso [IsLocallyNoetherian U'] :

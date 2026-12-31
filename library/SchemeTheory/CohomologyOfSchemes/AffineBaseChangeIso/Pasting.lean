@@ -2,63 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChangeIso/Pasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackStalkMateComp
-public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.BaseChange
 
 /-!
-# Pasting of base-change morphisms for direct images of sheaves of modules
+# Base change morphisms for composite squares
 
-Two commutative squares of schemes sharing an edge paste to a commutative square
-```
-X'' --h'--> X' --g'--> X
-|f''        |f'        |f
-S'' --h-->  S' --g-->  S
-```
-and this file proves that the canonical base-change morphism of the outer square is the
-pasting of the base-change morphisms of the two inner ones.  This is the compatibility without
-which `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`,
-which covers only a square whose lower horizontal morphism is an open immersion, cannot be
-combined with anything.
+For two commutative squares of schemes with a common edge:
 
-## Main results
-
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeNatTrans_paste`: the base-change
-  morphism of the pasted square is the vertical composite of the two base-change morphisms,
-  whiskered with the two comparisons `Scheme.Modules.pullbackComp`.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeNatTrans_comp_square_app`: the same
-  statement evaluated at a module, which is the form every consumer uses.
-* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.pushforwardSquareIso_paste`: the same for the
-  identification of composite direct images that the base-change morphism is the mate of.
-
-## Route
-
-The base-change morphism is the mate of `pushforwardSquareIso` under the two
-pullback--pushforward adjunctions, so the statement is Mathlib's
-`CategoryTheory.mateEquiv_hcomp` -- mates turn horizontal composition of squares of right
-adjoints into vertical composition of squares of left adjoints -- once the adjunction
-`Scheme.Modules.pullbackPushforwardAdjunction (h' ≫ g')` has been traded for the composite
-adjunction, whose left and right adjoints are `Scheme.Modules.pullback g' ⋙ pullback h'` and
-`pushforward h' ⋙ pushforward g'`.  That trade is `mateEquiv_conjugateEquiv_vcomp` and
-`conjugateEquiv_mateEquiv_vcomp`, which replace a whiskering of a square by a whiskering of
-its mate with the conjugate transformation; the conjugate in question is computed by Mathlib's
-`Scheme.Modules.conjugateEquiv_pullbackComp_inv` and, in the other direction, by
-`DCAG.ModuleSkyscraper.conjugateEquiv_pullbackComp_hom` below.
-
-`pushforwardSquareIso_paste` is proved on sections: every component of
-`Scheme.Modules.pushforwardComp` is an identity and every component of
-`Scheme.Modules.pushforwardCongr` is a restriction map of the module along an equality of
-opens, so both sides are the same single restriction map -- the two restriction maps are equal
-because the category of opens of a scheme is a preorder, where `Subsingleton.elim` applies.
-
-## What is not done
-
-**No assertion of [Stacks, Tag 02KG] is proved here, and no project tag attribute is
-attached.**  This file is a compatibility of the base-change morphism and says nothing about
-when that morphism is invertible.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeNatTrans_paste`: the base change morphism of
+  the outer square is the composite of those of the two squares.
+* `DCAG.AlgebraicGeometry.AffineBaseChangeIso.baseChangeNatTrans_comp_square_app`: the same on a
+  module.
 
 ## References
 
@@ -86,14 +47,13 @@ section Paste
 variable {X'' X' X S'' S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
   {h' : X'' ⟶ X'} {f'' : X'' ⟶ S''} {h : S'' ⟶ S'}
 
-/-- The composite of two commutative squares is a commutative square. -/
+/-- Two commutative squares with a common edge give a commutative square. -/
 lemma comp_square (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f'' ≫ h) :
     (h' ≫ g') ≫ f = f'' ≫ h ≫ g := by
   rw [Category.assoc, w, ← Category.assoc, w', Category.assoc]
 
-/-- The identification of the two composite direct images around the pasted square is the
-horizontal composite of the identifications for the two squares, whiskered with the
-comparisons of composite direct images. -/
+/-- The isomorphism `pushforwardSquareIso` of the outer square is the composite of those of the two
+squares. -/
 lemma pushforwardSquareIso_paste (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f'' ≫ h) :
     TwoSquare.mk _ _ _ _
         (AffinePushforward.pushforwardSquareIso (comp_square w w')).hom =
@@ -112,8 +72,7 @@ lemma pushforwardSquareIso_paste (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f''
     ← Functor.map_comp, ← op_comp]
   exact congrArg M.presheaf.map (congrArg Quiver.Hom.op (Subsingleton.elim _ _))
 
-/-- The base-change morphism is the mate of `pushforwardSquareIso`, read in the direction that
-computes the mate of the base-change morphism. -/
+/-- The mate of the base change morphism is `pushforwardSquareIso`. -/
 lemma mateEquiv_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
     mateEquiv (Scheme.Modules.pullbackPushforwardAdjunction g')
         (Scheme.Modules.pullbackPushforwardAdjunction g)
@@ -122,9 +81,8 @@ lemma mateEquiv_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) :
   rw [AffinePushforward.baseChangeNatTrans_eq]
   exact (mateEquiv _ _).apply_symm_apply _
 
-/-- **Pasting of base-change morphisms.**  The canonical base-change morphism of the square
-obtained by pasting two commutative squares is the vertical composite of their base-change
-morphisms, whiskered with the two comparisons of composite inverse images. -/
+/-- The base change morphism of the outer square is the vertical composite of those of the two
+squares, up to the comparisons of composite inverse images. -/
 theorem baseChangeNatTrans_paste (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f'' ≫ h) :
     TwoSquare.mk _ _ _ _ (AffinePushforward.baseChangeNatTrans (comp_square w w')) =
       ((TwoSquare.mk _ _ _ _ (AffinePushforward.baseChangeNatTrans w) ≫ᵥ
@@ -149,9 +107,7 @@ theorem baseChangeNatTrans_paste (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f''
       DCAG.ModuleSkyscraper.conjugateEquiv_pullbackComp_hom]
   exact pushforwardSquareIso_paste w w'
 
-/-- The four factors of the base-change morphism of a pasted square at a module: two
-comparisons of composite inverse images, which are invertible, and the two base-change
-morphisms of the squares being pasted. -/
+/-- The base change morphism of the outer square on a module, as a composite of four morphisms. -/
 lemma baseChangeNatTrans_comp_square_app (w : g' ≫ f = f' ≫ g) (w' : h' ≫ f' = f'' ≫ h)
     (M : X.Modules) :
     (AffinePushforward.baseChangeNatTrans (comp_square w w')).app M =

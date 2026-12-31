@@ -118,13 +118,13 @@ theorem exists_isFinitePresentation_isEtale_isSurjective_chart (X : AlgebraicSpa
       IsFinitePresentation B S hS s.hom ∧ IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom := by
   obtain ⟨U, s, hU, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X hXqc
   have hUqc : IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
-    isQuasiCompactSpace_yoneda B S hS U inferInstance
+    isQuasiCompact_yoneda_of_compact B S hS U inferInstance
   have hUqs : IsQuasiSeparatedSpace (yonedaSpace B S hS U) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal U).2
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS U).2
       inferInstance
   exact ⟨U, s, ⟨isLocallyOfFinitePresentation_of_isEtale B S hS hs,
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs hUqc s.hom,
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hUqc s.hom,
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
       (yonedaSpace B S hS U).2 hUqs
       s.hom⟩, hs, hsurj⟩
 

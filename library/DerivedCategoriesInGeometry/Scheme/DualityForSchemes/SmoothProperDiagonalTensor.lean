@@ -2,41 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/SmoothProperDiagonalTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonUnconditional
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.DiagonalRigidity
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import SchemeTheory.ChowHomologyAndChernClasses.DiagonalGysin
-public import SchemeTheory.Divisors.Implications
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.RegularImmersion
+public import SchemeTheory.ChowHomologyAndChernClasses.RegularImmersion
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # `ω_{X/Y}^• ⊗ c(𝒪) ≅ 𝒪_X` for a smooth proper morphism
 
-Let `Y` be a Noetherian scheme and `f : X ⟶ Y` a smooth proper morphism, with diagonal
-`Δ : X ⟶ X ×_Y X`. Let `a` and `c` be the right adjoints of `Rf_*` and `RΔ_*` on `D_QCoh`
-([Stacks, Tag 0A9E]) and `ω_{X/Y}^• = a(𝒪_Y)`. The first three equalities of the proof of
-[Stacks, Tag 0BRT] are
-
-`𝒪_X = c(L pr₁^* ω_{X/Y}^•) = LΔ^*(L pr₁^* ω_{X/Y}^•) ⊗ᴸ c(𝒪_{X ×_Y X})
-  = ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X})`:
-the first is equation (0E2Q) of [Stacks, Tag 0E2P], the second is [Stacks, Tag 0A9U] for `Δ`,
-which is a Koszul-regular immersion ([Stacks, Tags 067U, 0FBR]), hence a perfect proper morphism
-([Stacks, Tag 068C]), and the third is `pr₁ ∘ Δ = id`.
-
-The fourth equality of that proof, `c(𝒪) = ⋀^d 𝒩_Δ[-d]`, is [Stacks, Tag 0BR0]
-(`DCAG.Duality.KoszulRegular.nonempty_normalExteriorComplex_iso_rightAdjoint_structureSheaf`).
+Let `Y` be a Noetherian scheme and `f : X ⟶ Y` a smooth proper morphism with diagonal
+`Δ : X ⟶ X ×_Y X`. Let `a` and `c` be the right adjoints of `Rf_*` and `RΔ_*` on `D_QCoh`, and
+`ω_{X/Y}^• = a(𝒪_Y)`. Then `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X`, as in the proof of
+[Stacks, Tag 0BRT].
 
 ## Main results
 
 * `DCAG.Duality.isKoszulRegularImmersion_diagonal_of_smooth`: the diagonal of a smooth morphism
   is a Koszul-regular immersion.
-* `DCAG.Duality.nonempty_tensor_twistedInverseImage_diagonal_iso`:
-  `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X`.
+* `DCAG.Duality.nonempty_tensor_twistedInverseImage_diagonal_iso`: the isomorphism.
 
 ## References
 
@@ -46,12 +33,10 @@ The fourth equality of that proof, `c(𝒪) = ⋀^d 𝒩_Δ[-d]`, is [Stacks, Ta
 * [Stacks Project, Tag 068C](https://stacks.math.columbia.edu/tag/068C)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -61,7 +46,7 @@ namespace DCAG.Duality
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- **The diagonal of a smooth morphism is a Koszul-regular immersion**: it is a regular
+/-- The diagonal of a smooth morphism is a Koszul-regular immersion: it is a regular
 immersion ([Stacks, Tag 0FBR], a section of the smooth first projection), and a regular immersion
 is Koszul-regular ([Stacks, Tag 063K]). -/
 @[sga "6 VII 1.10" "special case", sga "6 VIII 1.3" "special case"]
@@ -72,7 +57,7 @@ theorem isKoszulRegularImmersion_diagonal_of_smooth [Smooth f] :
 
 variable [IsNoetherian Y] [IsProper f] [Smooth f]
 
-/-- **`ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X`** for a smooth proper morphism `f : X ⟶ Y` to a
+/-- `ω_{X/Y}^• ⊗ᴸ c(𝒪_{X ×_Y X}) ≅ 𝒪_X` for a smooth proper morphism `f : X ⟶ Y` to a
 Noetherian scheme, `c` the twisted inverse image along the diagonal: the first three equalities of
 the proof of [Stacks, Tag 0BRT]. -/
 theorem nonempty_tensor_twistedInverseImage_diagonal_iso :

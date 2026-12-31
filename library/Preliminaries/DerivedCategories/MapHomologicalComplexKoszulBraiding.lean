@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/MapHomologicalComplexKoszulBraiding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,17 +10,13 @@ public import Mathlib.Algebra.Homology.Additive
 public import Preliminaries.DerivedCategories.KoszulSymmetric
 
 /-!
-# Comparisons of total tensor complexes commuting with the Koszul braiding
-
-Let `F : C ⥤ D` be an additive functor between symmetric monoidal preadditive categories and
-let `μ_{a,b} : F a ⊗ F b ⟶ F (a ⊗ b)` commute with the symmetries. A family of morphisms of
-cochain complexes `τ_{K,L} : F K ⊗ F L ⟶ F (K ⊗ L)` which on the summand of bidegree `(p, q)`
-is `μ` followed by `F` of the summand inclusion commutes with the Koszul braidings
-(`CochainComplex.koszulBraiding`): both sides are `(-1)^{pq}` times `μ ∘ σ` on that summand.
+# Tensor products of complexes, additive functors and the Koszul braiding
 
 ## Main results
 
-* `CategoryTheory.Functor.mapHomologicalComplex_koszulBraiding_of_ι`.
+* `CategoryTheory.Functor.mapHomologicalComplex_koszulBraiding_of_ι`: a morphism
+  `F K ⊗ F L ⟶ F (K ⊗ L)` of complexes induced by a morphism `F a ⊗ F b ⟶ F (a ⊗ b)` that is
+  compatible with the symmetries is compatible with the Koszul braidings.
 -/
 
 @[expose] public section
@@ -49,8 +45,9 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Monoidal
   [∀ (X₁ X₂ X₃ : GradedObject ℤ D), GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ D), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-/-- **A comparison of total tensor complexes built from a braided comparison is braided**, for
-the Koszul braidings. -/
+/-- Let `F : C ⥤ D` be an additive functor and `μ' : F a ⊗ F b ⟶ F (a ⊗ b)` a family of morphisms
+compatible with the symmetries. A family `τ : F K ⊗ F L ⟶ F (K ⊗ L)` of morphisms of complexes that
+is induced by `μ'` on the summands is compatible with the Koszul braidings. -/
 lemma mapHomologicalComplex_koszulBraiding_of_ι (F : C ⥤ D) [F.Additive]
     (μ' : ∀ a b : C, F.obj a ⊗ F.obj b ⟶ F.obj (a ⊗ b))
     (hμB : ∀ a b : C, μ' a b ≫ F.map (β_ a b).hom = (β_ (F.obj a) (F.obj b)).hom ≫ μ' b a)
@@ -75,7 +72,8 @@ lemma mapHomologicalComplex_koszulBraiding_of_ι (F : C ⥤ D) [F.Additive]
     HomologicalComplex.ιTensorObj _ _ p q n h' ≫ _
   rw [reassoc_of% hτ, ← F.map_comp, CochainComplex.ιTensorObj_koszulBraiding,
     CochainComplex.ιTensorObj_koszulBraiding_assoc, F.map_units_smul, Linear.comp_units_smul,
-    Linear.units_smul_comp, F.map_comp, reassoc_of% hμB, Category.assoc, hτ]
-  rfl
+    Linear.units_smul_comp, F.map_comp, reassoc_of% hμB, Category.assoc]
+  exact congrArg (fun f ↦ (p * q).negOnePow • (β_ (F.obj (K.X p)) (F.obj (L.X q))).hom ≫ f)
+    (hτ L K q p n _).symm
 
 end CategoryTheory.Functor

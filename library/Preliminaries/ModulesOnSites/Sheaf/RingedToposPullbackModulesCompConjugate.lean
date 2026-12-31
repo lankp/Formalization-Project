@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedToposPullbackModulesCompConjugate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -11,17 +11,11 @@ public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphismModules
 
 /-!
-# The conjugate of the composite of the compositor and a 2-isomorphism of pullbacks
+# Pullbacks along a composition and 2-isomorphisms
 
-Let `f : X ⟶ Y`, `g : Y ⟶ Z` and `h : X ⟶ Z` be morphisms of ringed topoi with a 2-isomorphism
-`t : g ∘ f ≅ h`.  The identification `g^* ⋙ f^* ≅ h^*` of pullbacks of sheaves of modules built
-from the compositor of Stacks 03D6 and the 2-isomorphism `t` is conjugate, across the adjunctions
-of Stacks 03D7, to the identification `h_* ≅ f_* ⋙ g_*` of direct images built from the
-compositor of direct images and `t`.
+## References
 
-## Main results
-
-* `AlgebraicGeometry.RingedToposHom.conjugateEquiv_pullbackModulesCompIso_inv_comp`.
+* [Stacks Project, Tag 03D8](https://stacks.math.columbia.edu/tag/03D8)
 -/
 
 @[expose] public section
@@ -46,10 +40,8 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
 
-/-- **The identification of pullbacks along a composite read through a 2-isomorphism is conjugate
-to that of direct images.**  Across the adjunctions of Stacks 03D7, the conjugate of
-`(pullbackModulesCompIso f g).inv ≫ t.pullbackModulesIso.hom : g^* ⋙ f^* ⟶ h^*` is
-`t.pushforwardModulesIso.inv ≫ (pushforwardModulesCompIso f g).hom : h_* ⟶ f_* ⋙ g_*`. -/
+/-- The isomorphism `f^* g^* ≅ h^*` of a 2-isomorphism `g ∘ f ≅ h` is conjugate to `h_* ≅ g_* f_*`.
+-/
 theorem conjugateEquiv_pullbackModulesCompIso_inv_comp (f : RingedToposHom X Y)
     (g : RingedToposHom Y Z) {h : RingedToposHom X Z} (t : TwoIso (g.comp f) h) :
     conjugateEquiv (pullbackAdjPushforwardModules h)

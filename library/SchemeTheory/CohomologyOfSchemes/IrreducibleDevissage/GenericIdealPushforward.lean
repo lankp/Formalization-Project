@@ -2,51 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IrreducibleDevissage/GenericIdealPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCoherentImage.Basic
-public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
-public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.GenericAnnihilator
-public import SchemeTheory.CohomologyOfSchemes.IntegralReduction.Transport
-public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.Coproduct
-public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericFreeNeighbourhood
+public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
 public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.GenericIdealCoproduct
 
 /-!
-# Pushing an ideal sum forward along a closed immersion
+# Sums of an ideal of an integral closed subscheme in a coherent module
 
-Direct image along a closed immersion `i : Z ⟶ X` of locally Noetherian schemes is an
-equivalence from coherent `𝒪_Z`-modules onto the coherent `𝒪_X`-modules annihilated by the
-ideal sheaf of `Z` ([Stacks, Tag 087T]). This file records the two consequences the dévissage
-of [Stacks, Tag 01YE] needs: that such a module *is* a direct image of a coherent module, and
-that an isomorphism over an open of `Z` becomes an isomorphism over any open of `X` whose
-preimage lies inside it.
+Let `i : Z ⟶ X` be a closed immersion of locally Noetherian schemes.
+
+## Main definitions
+
+* `DCAG.ClosedImmersion.pushforwardOpen`: the largest open of `X` with preimage in a given open of
+  `Z`.
 
 ## Main results
 
-* `DCAG.ClosedImmersion.exists_coherent_pushforward_iso` — a coherent `𝒪_X`-module
-  annihilated by the ideal sheaf of `Z` is the direct image of a coherent `𝒪_Z`-module.
-* `DCAG.ClosedImmersion.isIso_restrictFunctor_map_pushforward` — direct image carries an
-  isomorphism over `V ⊆ Z` to one over any open of `X` with preimage inside `V`.
-* `DCAG.ClosedImmersion.exists_idealCoproduct_pushforward_of_annihilator` — the dévissage of
-  [Stacks, Tag 01YE] assembled from its two inputs: the annihilator submodule of `ℱ`, and the
-  integral case applied to the module it is the direct image of.
-* `DCAG.ClosedImmersion.exists_idealCoproduct_pushforward_mono_isIso_near_genericPoint` —
-  **[Stacks, Tag 01YE]**, with both inputs discharged.
-
-## Implementation notes
-
-The direct image of a module has, over an open `U` of `X`, the sections of the module over
-`i ⁻¹ᵁ U`, and the direct image of a morphism acts on them as the morphism itself; both are
-definitional (`AlgebraicGeometry.Scheme.Modules.pushforward_map_app`). So being an isomorphism
-after restriction, which is bijectivity on the sections over every smaller open, transfers
-along the preimage.
-
-The open of `X` used downstream is the complement of the image of the complement, which is open
-because a closed immersion is a closed map; it contains the image of every point of the given
-open of `Z`, and its preimage lies inside that open.
+* `DCAG.ClosedImmersion.exists_coherent_pushforward_iso`: a coherent module annihilated by the ideal
+  of `Z` is the direct image of a coherent module.
+* `DCAG.ClosedImmersion.exists_idealCoproduct_pushforward_mono_isIso_near_genericPoint`: a coherent
+  module whose stalk at the generic point of `Z` is annihilated by the maximal ideal contains the
+  direct image of a sum of copies of an ideal of `Z`, with equality near this point.
 
 ## References
 
@@ -70,16 +49,15 @@ variable {Z X : Scheme.{u}}
 
 /-! ### Isomorphisms over an open, under direct image -/
 
-/-- Being an isomorphism after restriction to an open passes to any smaller open. -/
+/-- A homomorphism which is an isomorphism on an open is an isomorphism on every smaller open. -/
 theorem isIso_restrictFunctor_map_of_le {F G : X.Modules} (f : F ⟶ G) {U V : X.Opens}
     (h : V ≤ U) (hf : IsIso ((Scheme.Modules.restrictFunctor U.ι).map f)) :
     IsIso ((Scheme.Modules.restrictFunctor V.ι).map f) :=
   isIso_restrictFunctor_map_of_forall_app f V fun W hW =>
     isIso_app_of_isIso_restrictFunctor_map f U hf W (hW.trans h)
 
-/-- **Direct image preserves being an isomorphism over an open.** If `f` is an isomorphism after
-restriction to `V ⊆ Z`, then `i_* f` is one after restriction to any open of `X` whose preimage
-lies in `V`: on sections over an open `W` of `X`, `i_* f` is `f` on sections over `i ⁻¹ᵁ W`. -/
+/-- If `f` is an isomorphism on the open `V` of `Z`, then `i_* f` is an isomorphism on every open of
+`X` with preimage in `V`. -/
 theorem isIso_restrictFunctor_map_pushforward (i : Z ⟶ X) {F G : Z.Modules} (f : F ⟶ G)
     (VZ : Z.Opens) (hf : IsIso ((Scheme.Modules.restrictFunctor VZ.ι).map f))
     (V : X.Opens) (hV : i ⁻¹ᵁ V ≤ VZ) :
@@ -93,21 +71,19 @@ theorem isIso_restrictFunctor_map_pushforward (i : Z ⟶ X) {F G : Z.Modules} (f
 
 /-! ### An open of the ambient scheme cut out by an open of the closed subscheme -/
 
-/-- The largest open of `X` whose preimage under a closed immersion `i` lies inside a given open
-`VZ` of `Z`: the complement of the image of the complement of `VZ`, which is open because a
-closed immersion is a closed map. -/
+/-- The largest open of `X` with preimage in the open `VZ` of `Z`. -/
 def pushforwardOpen (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i] (VZ : Z.Opens) :
     X.Opens :=
   ⟨(i.base '' (VZ : Set Z)ᶜ)ᶜ,
     (i.isClosedEmbedding.isClosedMap _ VZ.isOpen.isClosed_compl).isOpen_compl⟩
 
-/-- The image of a point of `VZ` lies in `DCAG.ClosedImmersion.pushforwardOpen i VZ`. -/
+/-- The image of a point of `VZ` is in `pushforwardOpen i VZ`. -/
 theorem mem_pushforwardOpen (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i] (VZ : Z.Opens)
     {z : Z} (hz : z ∈ VZ) : i.base z ∈ pushforwardOpen i VZ := by
   rintro ⟨w, hw, he⟩
   exact hw (i.isClosedEmbedding.injective he ▸ hz)
 
-/-- The preimage of `DCAG.ClosedImmersion.pushforwardOpen i VZ` lies in `VZ`. -/
+/-- The preimage of `pushforwardOpen i VZ` is contained in `VZ`. -/
 theorem preimage_pushforwardOpen_le (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i]
     (VZ : Z.Opens) : i ⁻¹ᵁ pushforwardOpen i VZ ≤ VZ := by
   intro z hz
@@ -116,9 +92,8 @@ theorem preimage_pushforwardOpen_le (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImm
 
 /-! ### Writing an annihilated coherent module as a direct image -/
 
-/-- **[Stacks, Tag 087T], essential surjectivity.** A coherent `𝒪_X`-module annihilated by the
-ideal sheaf cutting out a closed subscheme `Z` is the direct image of a coherent
-`𝒪_Z`-module. -/
+/-- **Stacks 087T.** A coherent module annihilated by the ideal of a closed subscheme `Z` is the
+direct image of a coherent module on `Z`. -/
 theorem exists_coherent_pushforward_iso (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] [IsLocallyNoetherian X] [IsLocallyNoetherian Z]
     (N : X.Modules) [N.IsCoherent] (hN : AnnihilatedByKer i N) :
@@ -131,103 +106,45 @@ theorem exists_coherent_pushforward_iso (i : Z ⟶ X)
 
 /-! ### The dévissage of [Stacks, Tag 01YE], assembled -/
 
-/-- **The dévissage of [Stacks, Tag 01YE], assembled from its two inputs.** Suppose `ℱ` has a
-coherent submodule `𝒜` which is annihilated by the ideal sheaf cutting out `Z` and agrees with
-`ℱ` over a neighbourhood `U` of `i ξ`, and suppose the integral case of the statement is
-available on `Z`. Then there are an `r`, a coherent sheaf of ideals `ℐ ⊆ 𝒪_Z` and a
-monomorphism `i_*(ℐ^{⊕ r}) ⟶ ℱ` of coherent modules which is an isomorphism on a
-neighbourhood of `i ξ`.
-
-`𝒜` is `i_* 𝒢` for a coherent `𝒢` by [Stacks, Tag 087T], the integral case gives a
-monomorphism `ℐ^{⊕ r} ⟶ 𝒢` invertible over an open `V ∋ ξ`, and its direct image composed with
-`𝒜 ⟶ ℱ` is invertible over `U` intersected with the largest open of `X` whose preimage lies in
-`V`. -/
-theorem exists_idealCoproduct_pushforward_of_annihilator [AlgebraicGeometry.IsNoetherian X]
-    (i : Z ⟶ X) [AlgebraicGeometry.IsClosedImmersion i] [IsLocallyNoetherian Z] (ξ : Z)
-    (F : X.Modules) [F.IsCoherent]
-    (A : F.Submodule) (hAcoh : A.toSheafOfModules.IsCoherent)
-    (hAkill : AnnihilatedByKer i A.toSheafOfModules)
-    (Uξ : X.Opens) (hUξ : i.base ξ ∈ Uξ)
-    (hAiso : IsIso ((Scheme.Modules.restrictFunctor Uξ.ι).map A.ι))
-    (hB : ∀ G : Z.Modules, G.IsCoherent →
-      ∃ (r : ℕ) (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule),
-        I.toSheafOfModules.IsCoherent ∧
-        ∃ β : (∐ fun _ : Fin r => I.toSheafOfModules) ⟶ G, Mono β ∧
-          ∃ V : Z.Opens, ξ ∈ V ∧
-            IsIso ((Scheme.Modules.restrictFunctor V.ι).map β)) :
-    ∃ (r : ℕ) (I : (SheafOfModules.unit Z.ringCatSheaf).Submodule),
-      I.toSheafOfModules.IsCoherent ∧
-      ((Scheme.Modules.pushforward i).obj
-        (∐ fun _ : Fin r => I.toSheafOfModules)).IsCoherent ∧
-      ∃ φ : (Scheme.Modules.pushforward i).obj
-          (∐ fun _ : Fin r => I.toSheafOfModules) ⟶ F,
-        Mono φ ∧ ∃ U : X.Opens, i.base ξ ∈ U ∧
-          IsIso ((Scheme.Modules.restrictFunctor U.ι).map φ) := by
-  classical
-  have hXln : IsLocallyNoetherian X := IsNoetherian.toIsLocallyNoetherian
-  have hA := hAcoh
-  obtain ⟨G, hGcoh, ⟨eG⟩⟩ := exists_coherent_pushforward_iso i A.toSheafOfModules hAkill
-  obtain ⟨r, I, hIcoh, β, hβmono, VZ, hξVZ, hβiso⟩ := hB G hGcoh
-  have hIqc : I.toSheafOfModules.IsQuasicoherent := by
-    have := hIcoh
-    exact isQuasicoherent_of_isCoherent _
-  have hMI : ((Scheme.Modules.pushforward i).obj I.toSheafOfModules).IsCoherent :=
-    AlgebraicGeometry.ClosedImmersionCoherentImage.isCoherent_pushforward_submodule_unit i I hIqc
-  have hM : ((Scheme.Modules.pushforward i).obj
-      (∐ fun _ : Fin r => I.toSheafOfModules)).IsCoherent :=
-    DCAG.AlgebraicGeometry.IrreducibleDevissage.isCoherent_pushforward_coproduct_const i
-      I.toSheafOfModules hMI r
-  -- the morphism
+/-- Let `A ⊆ F` be a submodule annihilated by the ideal of `Z`, equal to `F` on a neighbourhood of
+`i ξ`, with an isomorphism `i_* G ≅ A`, and let `β : B ⟶ G` be a monomorphism which is an
+isomorphism on a neighbourhood of `ξ`. Then the composite `i_* B ⟶ F` is a monomorphism and an
+isomorphism on a neighbourhood of `i ξ`. -/
+private theorem exists_mono_isIso_near_pushforward (i : Z ⟶ X)
+    [AlgebraicGeometry.IsClosedImmersion i]
+    {ξ : Z} {F : X.Modules} (A : F.Submodule) {Uξ : X.Opens} (hUξ : i.base ξ ∈ Uξ)
+    (hAiso : IsIso ((Scheme.Modules.restrictFunctor Uξ.ι).map A.ι)) {G B : Z.Modules}
+    (eG : (Scheme.Modules.pushforward i).obj G ≅ A.toSheafOfModules) (β : B ⟶ G) (hβmono : Mono β)
+    {VZ : Z.Opens} (hξVZ : ξ ∈ VZ) (hβiso : IsIso ((Scheme.Modules.restrictFunctor VZ.ι).map β)) :
+    ∃ φ : (Scheme.Modules.pushforward i).obj B ⟶ F, Mono φ ∧ ∃ U : X.Opens, i.base ξ ∈ U ∧
+      IsIso ((Scheme.Modules.restrictFunctor U.ι).map φ) := by
   have hmβ : Mono ((Scheme.Modules.pushforward i).map β) :=
     @Functor.map_mono _ _ _ _ (Scheme.Modules.pushforward i) inferInstance _ _ β hβmono
   have hmG : Mono eG.hom := mono_of_mono_fac eG.hom_inv_id
   have hmA : Mono A.ι := inferInstance
-  refine ⟨r, I, hIcoh, hM, (Scheme.Modules.pushforward i).map β ≫ eG.hom ≫ A.ι, ?_, ?_⟩
+  refine ⟨(Scheme.Modules.pushforward i).map β ≫ eG.hom ≫ A.ι, ?_, ?_⟩
   · exact @mono_comp _ _ _ _ _ ((Scheme.Modules.pushforward i).map β) hmβ (eG.hom ≫ A.ι)
       (@mono_comp _ _ _ _ _ eG.hom hmG A.ι hmA)
   -- invertibility near `i ξ`
   refine ⟨Uξ ⊓ pushforwardOpen i VZ, ⟨hUξ, mem_pushforwardOpen i VZ hξVZ⟩, ?_⟩
-  have h1 : IsIso ((Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-      ((Scheme.Modules.pushforward i).map β)) :=
+  let R := Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι
+  have h1 : IsIso (R.map ((Scheme.Modules.pushforward i).map β)) :=
     isIso_restrictFunctor_map_pushforward i β VZ hβiso _
       ((i.preimage_mono inf_le_right).trans (preimage_pushforwardOpen_le i VZ))
-  have h2 : IsIso ((Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-      eG.hom) :=
-    inferInstanceAs (IsIso
-      ((Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).mapIso eG).hom)
-  have h3 : IsIso ((Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map A.ι) :=
-    isIso_restrictFunctor_map_of_le A.ι inf_le_left hAiso
-  have hc1 : (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-        ((Scheme.Modules.pushforward i).map β ≫ eG.hom ≫ A.ι) =
-      (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-          ((Scheme.Modules.pushforward i).map β) ≫
-        (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map (eG.hom ≫ A.ι) :=
-    Functor.map_comp _ _ _
-  have hc2 : (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-        (eG.hom ≫ A.ι) =
-      (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map eG.hom ≫
-        (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map A.ι :=
-    Functor.map_comp _ _ _
-  have heq := hc1.trans (congrArg (fun k =>
-    (Scheme.Modules.restrictFunctor (Uξ ⊓ pushforwardOpen i VZ).ι).map
-      ((Scheme.Modules.pushforward i).map β) ≫ k) hc2)
-  exact cast (congrArg (fun k => IsIso k) heq).symm
-    (IsIso.comp_isIso' h1 (IsIso.comp_isIso' h2 h3))
+  have h2 : IsIso (R.map eG.hom) := inferInstanceAs (IsIso (R.mapIso eG).hom)
+  have h3 : IsIso (R.map A.ι) := isIso_restrictFunctor_map_of_le A.ι inf_le_left hAiso
+  have h23 : IsIso (R.map (eG.hom ≫ A.ι)) :=
+    (Functor.map_comp R eG.hom A.ι).symm ▸ IsIso.comp_isIso' h2 h3
+  exact (Functor.map_comp R ((Scheme.Modules.pushforward i).map β) (eG.hom ≫ A.ι)).symm ▸
+    IsIso.comp_isIso' h1 h23
 
 /-! ### [Stacks, Tag 01YE] -/
 
 open DCAG.AlgebraicGeometry.IrreducibleDevissage in
-/-- **[Stacks, Tag 01YE].** Let `X` be a Noetherian scheme, let `i : Z ⟶ X` be an integral
-closed subscheme with generic point `ξ`, and let `ℱ` be a coherent `𝒪_X`-module whose stalk at
-`i ξ` is annihilated by the maximal ideal of the local ring there. Then there are an integer
-`r ≥ 0`, a coherent sheaf of ideals `ℐ ⊆ 𝒪_Z` and an injective map of coherent sheaves
-`i_*(ℐ^{⊕ r}) ⟶ ℱ` which is an isomorphism on a neighbourhood of `i ξ`.
-
-The subsheaf of sections of `ℱ` annihilated by the ideal sheaf of `Z` has the same stalk at
-`i ξ` as `ℱ` does, because that ideal generates the maximal ideal there, so it agrees with `ℱ`
-on a neighbourhood of `i ξ`; being killed by the ideal it is `i_* 𝒢` for a coherent `𝒢` on `Z`
-by [Stacks, Tag 087T]; and the case `Z = X`, applied to `𝒢`, supplies the sheaf of ideals and
-the monomorphism. -/
+/-- **Stacks 01YE.** Let `X` be a Noetherian scheme, `i : Z ⟶ X` a closed immersion of an integral
+scheme with generic point `ξ`, and `F` a coherent module whose stalk at `i ξ` is annihilated by the
+maximal ideal.  There are an `r`, a coherent ideal `I` of `Z`, and a monomorphism `i_*(I^{⊕ r}) ⟶ F`
+which is an isomorphism on a neighbourhood of `i ξ`. -/
 @[stacks 01YE]
 theorem exists_idealCoproduct_pushforward_mono_isIso_near_genericPoint
     [AlgebraicGeometry.IsNoetherian X] (i : Z ⟶ X)
@@ -248,11 +165,14 @@ theorem exists_idealCoproduct_pushforward_mono_isIso_near_genericPoint
   have hZn : AlgebraicGeometry.IsNoetherian Z := { toIsLocallyNoetherian := hZln }
   obtain ⟨A, hAcoh, hAkill, Uξ, hUξ, hAiso⟩ :=
     exists_coherent_annihilator_submodule_isIso_near_of_isLocallyNoetherian i ξ hξ F hF
-  exact exists_idealCoproduct_pushforward_of_annihilator i ξ F A hAcoh hAkill Uξ hUξ hAiso
-    fun G hG => by
-      have := hG
-      have := hZn
-      exact exists_idealCoproduct_mono_isIso_near_genericPoint G ξ hξ
+  obtain ⟨G, hG, ⟨eG⟩⟩ := exists_coherent_pushforward_iso i A.toSheafOfModules hAkill
+  obtain ⟨r, I, hI, β, hβ, V, hξV, hβiso⟩ :=
+    exists_idealCoproduct_mono_isIso_near_genericPoint G ξ hξ
+  have : _root_.SheafOfModules.IsCoherent (∐ fun _ : Fin r => I.toSheafOfModules : Z.Modules) :=
+    DCAG.SheafOfModules.isCoherent_sigma _ fun _ => hI
+  exact ⟨r, I, hI,
+    DCAG.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite i _,
+    exists_mono_isIso_near_pushforward i A hUξ hAiso eG β hβ hξV hβiso⟩
 
 end DCAG.ClosedImmersion
 

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/RightDerivedModuleFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -10,29 +10,27 @@ public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Preliminaries.DerivedCategories.RightDerivedDelta
 
 /-!
-# Finiteness of right derived functors valued in modules over a Noetherian ring
+# Finiteness of right derived functors with values in modules over a Noetherian ring
 
-Let `Q : 𝒜 ⥤ Mod_R` be an additive functor from an abelian category with enough injectives to
-modules over a Noetherian commutative ring `R`, and let `0 → X₁ → X₂ → X₃ → 0` be a short exact
-sequence in `𝒜`.  Finite `R`-modules are closed under submodules, quotients and extensions, so the
-long exact sequence of the right derived functors of `Q` lets finiteness of `RⁿQ` pass from two of
-the three terms to the third, in the appropriate degrees.  This file records the four resulting
-implications, and descent of finiteness along a retract.
-
-They are the two-out-of-three and finite-sum conditions of the dévissage of Stacks 08AN for the
-property "all `RⁿQ` are finite", as used in the proof of Stacks 08AR.
+Let `Q` be an additive functor from an abelian category with enough injectives to modules over a
+Noetherian ring, and let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence.
 
 ## Main results
 
-* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_X₂`,
-  `…_X₃`, `…_succ_X₁` and `…_zero_X₁`: the four implications.
-* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_of_retract`: finiteness descends
-  along a retract.
+* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_X₂`: `RⁿQ(X₂)` is finite if `RⁿQ(X₁)`
+  and `RⁿQ(X₃)` are.
+* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_X₃`: `RⁿQ(X₃)` is finite if `RⁿQ(X₂)`
+  and `Rⁿ⁺¹Q(X₁)` are.
+* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_succ_X₁`,
+  `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_zero_X₁`: `Rⁿ⁺¹Q(X₁)` is finite if
+  `RⁿQ(X₃)` and `Rⁿ⁺¹Q(X₂)` are, and `R⁰Q(X₁)` is if `R⁰Q(X₂)` is.
+* `DCAG.Cohomology.RightDerivedDelta.moduleFinite_rightDerived_of_retract`: if `X` is a retract of
+  `Y` and `RⁿQ(Y)` is finite, then so is `RⁿQ(X)`.
 
 ## References
 
-* [Stacks Project, Tag 08AR](https://stacks.math.columbia.edu/tag/08AR)
 * [Stacks Project, Tag 08AN](https://stacks.math.columbia.edu/tag/08AN)
+* [Stacks Project, Tag 08AR](https://stacks.math.columbia.edu/tag/08AR)
 -/
 
 @[expose] public section
@@ -46,9 +44,8 @@ namespace DCAG.Cohomology.RightDerivedDelta
 variable {B : Type u₁} [Category.{v₁} B] [Abelian B] [EnoughInjectives B]
   {R : Type u₂} [CommRing R] [IsNoetherianRing R] (Q : B ⥤ ModuleCat.{v₂} R) [Q.Additive]
 
-/-- **The middle term of an exact sequence of modules over a Noetherian ring whose outer terms
-are finite is finite.**  The kernel of the second map is the image of the first, a quotient of a
-finite module, hence Noetherian; so the middle term is Noetherian. -/
+/-- If the outer terms of an exact sequence of modules over a Noetherian ring are finite, then so is
+the middle term. -/
 theorem moduleFinite_X₂_of_exact {T : ShortComplex (ModuleCat.{v₂} R)} (hT : T.Exact)
     (h₁ : Module.Finite R T.X₁) (h₃ : Module.Finite R T.X₃) : Module.Finite R T.X₂ := by
   have : IsNoetherian R T.X₁ := isNoetherian_of_isNoetherianRing_of_finite R T.X₁
@@ -61,7 +58,7 @@ theorem moduleFinite_X₂_of_exact {T : ShortComplex (ModuleCat.{v₂} R)} (hT :
 variable {S : ShortComplex B} (hS : S.ShortExact)
 
 include hS in
-/-- **`RⁿQ X₂` is finite when `RⁿQ X₁` and `RⁿQ X₃` are.** -/
+/-- If `RⁿQ(X₁)` and `RⁿQ(X₃)` are finite, then so is `RⁿQ(X₂)`. -/
 theorem moduleFinite_rightDerived_X₂ (n : ℕ)
     (h₁ : Module.Finite R ((Q.rightDerived n).obj S.X₁))
     (h₃ : Module.Finite R ((Q.rightDerived n).obj S.X₃)) :
@@ -70,7 +67,7 @@ theorem moduleFinite_rightDerived_X₂ (n : ℕ)
   exact moduleFinite_X₂_of_exact ((hwin n).exact 0) h₁ h₃
 
 include hS in
-/-- **`RⁿQ X₃` is finite when `RⁿQ X₂` and `Rⁿ⁺¹Q X₁` are.** -/
+/-- If `RⁿQ(X₂)` and `Rⁿ⁺¹Q(X₁)` are finite, then so is `RⁿQ(X₃)`. -/
 theorem moduleFinite_rightDerived_X₃ (n : ℕ)
     (h₂ : Module.Finite R ((Q.rightDerived n).obj S.X₂))
     (h₁ : Module.Finite R ((Q.rightDerived (n + 1)).obj S.X₁)) :
@@ -79,7 +76,7 @@ theorem moduleFinite_rightDerived_X₃ (n : ℕ)
   exact moduleFinite_X₂_of_exact ((hwin n).exact 1) h₂ h₁
 
 include hS in
-/-- **`Rⁿ⁺¹Q X₁` is finite when `RⁿQ X₃` and `Rⁿ⁺¹Q X₂` are.** -/
+/-- If `RⁿQ(X₃)` and `Rⁿ⁺¹Q(X₂)` are finite, then so is `Rⁿ⁺¹Q(X₁)`. -/
 theorem moduleFinite_rightDerived_succ_X₁ (n : ℕ)
     (h₃ : Module.Finite R ((Q.rightDerived n).obj S.X₃))
     (h₂ : Module.Finite R ((Q.rightDerived (n + 1)).obj S.X₂)) :
@@ -88,7 +85,7 @@ theorem moduleFinite_rightDerived_succ_X₁ (n : ℕ)
   exact moduleFinite_X₂_of_exact ((hwin n).exact 2) h₃ h₂
 
 include hS in
-/-- **`R⁰Q X₁` is finite when `R⁰Q X₂` is**: it is a submodule of it. -/
+/-- If `R⁰Q(X₂)` is finite, then so is `R⁰Q(X₁)`. -/
 theorem moduleFinite_rightDerived_zero_X₁
     (h₂ : Module.Finite R ((Q.rightDerived 0).obj S.X₂)) :
     Module.Finite R ((Q.rightDerived 0).obj S.X₁) := by
@@ -99,13 +96,12 @@ theorem moduleFinite_rightDerived_zero_X₁
     ((ModuleCat.mono_iff_injective _).1 hmono)
 
 omit [EnoughInjectives B] [IsNoetherianRing R] in
-/-- **Finiteness of the right derived functors descends along a retract.**  If `X` is a retract
-of `Y` then `RⁿQ X` is a retract of `RⁿQ Y`, so it is finite as soon as `RⁿQ Y` is. -/
+/-- If `X` is a retract of `Y` and `RⁿQ(Y)` is finite, then so is `RⁿQ(X)`. -/
 theorem moduleFinite_rightDerived_of_retract [HasInjectiveResolutions B] {X Y : B} (i : X ⟶ Y)
     (r : Y ⟶ X) (hri : i ≫ r = 𝟙 X) (n : ℕ)
     (h : Module.Finite R ((Q.rightDerived n).obj Y)) :
     Module.Finite R ((Q.rightDerived n).obj X) :=
-  Module.Finite.of_surjective ((Q.rightDerived n).map r).hom (fun x =>
+  Module.Finite.of_surjective ((Q.rightDerived n).map r).hom (fun x ↦
     ⟨((Q.rightDerived n).map i).hom x, by
       rw [← ModuleCat.comp_apply, ← Functor.map_comp, hri, CategoryTheory.Functor.map_id]
       rfl⟩)

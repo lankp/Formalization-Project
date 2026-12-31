@@ -2,61 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/DataIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import SchemeTheory.Divisors.RelativeProjGluing
 
 /-!
-# Isomorphisms of relative `Proj` gluing data
+# Isomorphisms of glueing data of a relative `Proj`
 
-A relative `Proj` is glued from a `DCAG.RelativeProj.Data`: a graded ring for every affine open
-of the base, with restriction maps and a degree-zero identification. Two such data can describe
-the same relative `Proj` while being built from genuinely different graded rings — one from the
-homogeneous sections of a graded sheaf of algebras, the other from an explicit presentation of
-those sections. This file says that an isomorphism of the data is enough to identify the glued
-schemes, as schemes over the base.
-
-The comparison is entirely formal. The glued scheme is the colimit of the diagram of charts
-`U ↦ Proj (𝒜 U)`, and its structure morphism to the base is the descent of the chart structure
-morphisms. A family of graded ring isomorphisms `𝒜 U ≅ ℬ U`, compatible with restriction and with
-the degree-zero identifications, therefore induces an isomorphism of the two diagrams over the
-cover, hence of the two colimits over the base.
+A `DCAG.RelativeProj.Data` consists of a graded ring for every affine open of the base, with
+restriction maps and maps from the functions on the open.  An isomorphism of two such data induces
+an isomorphism over the base of the glued schemes.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Data.Iso` is an isomorphism between two relative-`Proj` gluing data over
-  one base: a graded ring isomorphism over every affine open, natural in the open and compatible
-  with the degree-zero identifications.
-* `DCAG.RelativeProj.Data.Iso.projIso` is the induced isomorphism of charts.
-* `DCAG.RelativeProj.Data.Iso.relativeProjIso` is the induced isomorphism of the glued schemes.
+* `DCAG.RelativeProj.Data.Iso`: an isomorphism of glueing data.
+* `DCAG.RelativeProj.Data.Iso.relativeProjIso`: the isomorphism of the glued schemes.
 
 ## Main results
 
-* `DCAG.RelativeProj.Data.Iso.projIso_hom_chartToOpen`: the chart isomorphism is a morphism
-  over the base.
-* `DCAG.RelativeProj.Data.Iso.relativeProjIso_hom_toBase`: **the isomorphism of relative
-  `Proj`s is an isomorphism over the base.** This is the point: a bare isomorphism of schemes
-  would not identify the two constructions as blowups.
-* `DCAG.RelativeProj.Data.Iso.chartι_relativeProjIso_hom`: it is compatible with the charts.
-
-## Implementation notes
-
-An isomorphism of graded rings is given here as a pair of `GradedRingHom`s with both composites
-the identity, since Mathlib has no bundled graded ring isomorphism. Only the two homomorphisms
-and the two composition laws are data; everything else is a hypothesis.
-
-`AlgebraicGeometry.Proj.map` is contravariant, so the chart isomorphism in the *forward*
-direction is `Proj.map` of the *inverse* graded homomorphism. Its hypothesis
-`ℬ₊ ≤ 𝒜₊.map f` is automatic for an isomorphism
-(`DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id`), and the two composition laws for
-`Proj.map` then make the two morphisms mutually inverse.
-
-The natural isomorphism of diagrams is stated for `DCAG.RelativeProj.Data.gluingData`'s functor
-rather than for `DCAG.RelativeProj.Data.functor`, even though those are the same functor: the
-`AlgebraicGeometry.Scheme.IsLocallyDirected` instance that provides the colimit is stated for the
-functor of a relative gluing datum, and only the first spelling lets instance search find it.
+* `DCAG.RelativeProj.Data.Iso.relativeProjIso_hom_toBase`: it is an isomorphism over the base.
 -/
 
 @[expose] public noncomputable section
@@ -67,19 +33,16 @@ universe u
 
 namespace DCAG.RelativeProj
 
-/-- If `g` is a right inverse of the graded ring homomorphism `f`, then `f (g y) = y`. -/
+/-- If `f ∘ g` is the identity map of graded rings, then `f (g y) = y`. -/
 private theorem apply_apply_of_comp_eq_id {A B σ τ : Type u} [CommRing A] [CommRing B]
-    [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
-    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] {f : 𝒜 →+*ᵍ ℬ} {g : ℬ →+*ᵍ 𝒜}
+    [SetLike σ A] [SetLike τ B]
+    {𝒜 : ℕ → σ} {ℬ : ℕ → τ} {f : 𝒜 →+*ᵍ ℬ} {g : ℬ →+*ᵍ 𝒜}
     (hfg : f.comp g = GradedRingHom.id ℬ) (y : B) : f (g y) = y := by
   simpa only [GradedRingHom.comp_apply, GradedRingHom.id_apply] using
     GradedRingHom.congr_fun hfg y
 
-/-- **The irrelevant-ideal hypothesis of `AlgebraicGeometry.Proj.map` is automatic for an
-isomorphism.** If `g` is a right inverse of the graded ring homomorphism `f`, then every
-homogeneous element of positive degree of the target is the image of one of the source, so the
-irrelevant ideal of the target is covered by the image of the irrelevant ideal of the source. -/
-public theorem irrelevant_le_map_of_comp_eq_id {A B σ τ : Type u} [CommRing A] [CommRing B]
+/-- If a graded ring map `f : 𝒜 → ℬ` has a right inverse, `ℬ₊` is generated by the image of `𝒜₊`. -/
+theorem irrelevant_le_map_of_comp_eq_id {A B σ τ : Type u} [CommRing A] [CommRing B]
     [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
     {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] (f : 𝒜 →+*ᵍ ℬ) (g : ℬ →+*ᵍ 𝒜)
     (hfg : f.comp g = GradedRingHom.id ℬ) : ℬ₊ ≤ 𝒜₊.map f := by
@@ -97,10 +60,9 @@ variable {S : Scheme.{u}} {A B σ τ : S.affineOpens → Type u}
   [∀ U, CommRing (B U)] [∀ U, SetLike (τ U) (B U)] [∀ U, AddSubgroupClass (τ U) (B U)]
   {𝒜 : ∀ U, ℕ → σ U} {ℬ : ∀ U, ℕ → τ U} [∀ U, GradedRing (𝒜 U)] [∀ U, GradedRing (ℬ U)]
 
-/-- **An isomorphism between two relative-`Proj` gluing data over the same base.** Over every
-affine open of the base it is an isomorphism of graded rings; the last two fields say that it
-commutes with the restriction maps and with the degree-zero identifications. -/
-public structure Data.Iso (d : Data 𝒜) (e : Data ℬ) where
+/-- An isomorphism of glueing data over one base: isomorphisms of the graded rings over the affine
+opens, compatible with restriction and with the maps from the functions on the opens. -/
+structure Data.Iso (d : Data 𝒜) (e : Data ℬ) where
   /-- The graded ring homomorphism over an affine open. -/
   hom (U : S.affineOpens) : 𝒜 U →+*ᵍ ℬ U
   /-- Its inverse over an affine open. -/
@@ -112,7 +74,7 @@ public structure Data.Iso (d : Data 𝒜) (e : Data ℬ) where
   /-- The isomorphism commutes with the restriction maps. -/
   hom_comp_restrict {U V : S.affineOpens} (h : U ≤ V) :
     (hom U).comp (d.restrict h) = (e.restrict h).comp (hom V)
-  /-- The isomorphism commutes with the degree-zero identifications. -/
+  /-- The isomorphism commutes with the maps from the functions on `U`. -/
   base_comp_hom (U : S.affineOpens) :
     d.base U ≫ CommRingCat.ofHom (hom U).gradedZeroRingHom = e.base U
 
@@ -120,17 +82,16 @@ namespace Data.Iso
 
 variable {d : Data 𝒜} {e : Data ℬ} (i : Data.Iso d e)
 
-/-- The irrelevant ideal over `U` on the second side is covered by the image of the first. -/
-public theorem irrelevant_le_hom (U : S.affineOpens) : (ℬ U)₊ ≤ ((𝒜 U)₊).map (i.hom U) :=
+/-- The irrelevant ideal of `ℬ U` is generated by the image of that of `𝒜 U`. -/
+theorem irrelevant_le_hom (U : S.affineOpens) : (ℬ U)₊ ≤ ((𝒜 U)₊).map (i.hom U) :=
   irrelevant_le_map_of_comp_eq_id _ _ (i.hom_comp_inv U)
 
-/-- The irrelevant ideal over `U` on the first side is covered by the image of the second. -/
-public theorem irrelevant_le_inv (U : S.affineOpens) : (𝒜 U)₊ ≤ ((ℬ U)₊).map (i.inv U) :=
+/-- The irrelevant ideal of `𝒜 U` is generated by the image of that of `ℬ U`. -/
+theorem irrelevant_le_inv (U : S.affineOpens) : (𝒜 U)₊ ≤ ((ℬ U)₊).map (i.inv U) :=
   irrelevant_le_map_of_comp_eq_id _ _ (i.inv_comp_hom U)
 
-/-- The inverse of the isomorphism also commutes with the restriction maps. This is the form the
-naturality of the chart isomorphism needs, `AlgebraicGeometry.Proj.map` being contravariant. -/
-public theorem restrict_comp_inv {U V : S.affineOpens} (h : U ≤ V) :
+/-- The inverse of an isomorphism of glueing data is compatible with restriction. -/
+private theorem restrict_comp_inv {U V : S.affineOpens} (h : U ≤ V) :
     (d.restrict h).comp (i.inv V) = (i.inv U).comp (e.restrict h) := by
   refine GradedRingHom.ext fun y ↦ ?_
   have hnat : i.hom U (d.restrict h (i.inv V y)) = e.restrict h y := by
@@ -140,21 +101,22 @@ public theorem restrict_comp_inv {U V : S.affineOpens} (h : U ≤ V) :
   rw [GradedRingHom.comp_apply, GradedRingHom.comp_apply, ← hnat,
     apply_apply_of_comp_eq_id (i.inv_comp_hom U)]
 
-/-- The degree-zero parts of the two homomorphisms are inverse ring isomorphisms. -/
-public theorem gradedZeroRingHom_comp_gradedZeroRingHom (U : S.affineOpens) :
+/-- The maps in degree zero of an isomorphism and its inverse compose to the identity. -/
+theorem gradedZeroRingHom_comp_gradedZeroRingHom (U : S.affineOpens) :
     ((i.inv U).gradedZeroRingHom).comp ((i.hom U).gradedZeroRingHom) =
       RingHom.id (𝒜 U 0) := by
   refine RingHom.ext fun x ↦ Subtype.ext ?_
   exact apply_apply_of_comp_eq_id (i.inv_comp_hom U) (x : A U)
 
-/-- The degree-zero identifications are also compatible with the inverse. -/
-public theorem base_comp_inv (U : S.affineOpens) :
+/-- The inverse of an isomorphism of glueing data is compatible with the maps from the functions on
+`U`. -/
+private theorem base_comp_inv (U : S.affineOpens) :
     e.base U ≫ CommRingCat.ofHom (i.inv U).gradedZeroRingHom = d.base U := by
   rw [← i.base_comp_hom U, Category.assoc, ← CommRingCat.ofHom_comp,
     i.gradedZeroRingHom_comp_gradedZeroRingHom U, CommRingCat.ofHom_id, Category.comp_id]
 
-/-- **The induced isomorphism of charts** over an affine open `U` of the base. -/
-public def projIso (U : S.affineOpens) : Proj (𝒜 U) ≅ Proj (ℬ U) where
+/-- The isomorphism `Proj (𝒜 U) ≅ Proj (ℬ U)` over an affine open `U`. -/
+def projIso (U : S.affineOpens) : Proj (𝒜 U) ≅ Proj (ℬ U) where
   hom := Proj.map (i.inv U) (i.irrelevant_le_inv U)
   inv := Proj.map (i.hom U) (i.irrelevant_le_hom U)
   hom_inv_id := by
@@ -166,16 +128,15 @@ public def projIso (U : S.affineOpens) : Proj (𝒜 U) ≅ Proj (ℬ U) where
       (i.irrelevant_le_hom U)).symm ?_
     exact (Proj.map_congr (i.hom_comp_inv U) _ (by simp)).trans Proj.map_id
 
-/-- **The chart isomorphism is a morphism over the base.** -/
-public theorem projIso_hom_chartToOpen (U : S.affineOpens) :
+/-- The isomorphism `Proj (𝒜 U) ≅ Proj (ℬ U)` is one over `U`. -/
+theorem projIso_hom_chartToOpen (U : S.affineOpens) :
     (i.projIso U).hom ≫ chartToOpen ℬ U (e.base U) = chartToOpen 𝒜 U (d.base U) := by
   change Proj.map (i.inv U) (i.irrelevant_le_inv U) ≫ chartToOpen ℬ U (e.base U) = _
   rw [chartToOpen, chartToOpen, Proj.map_toSpecZero_assoc, ← Spec.map_comp_assoc,
     i.base_comp_inv U]
 
-/-- **The chart isomorphism is natural in the affine open**: for `U ≤ V`, the
-chart isomorphisms commute with the restriction maps `d.map` and `e.map`. -/
-public theorem map_projIso_hom {U V : S.affineOpens} (h : U ≤ V) :
+/-- The isomorphisms `Proj (𝒜 U) ≅ Proj (ℬ U)` are compatible with the morphisms for `U ≤ V`. -/
+theorem map_projIso_hom {U V : S.affineOpens} (h : U ≤ V) :
     d.map h ≫ (i.projIso V).hom = (i.projIso U).hom ≫ e.map h := by
   change Proj.map (d.restrict h) (d.irrelevant_le h) ≫
       Proj.map (i.inv V) (i.irrelevant_le_inv V) =
@@ -187,31 +148,29 @@ public theorem map_projIso_hom {U V : S.affineOpens} (h : U ≤ V) :
     (i.irrelevant_le_inv U))
   exact Proj.map_congr (i.restrict_comp_inv h) _ _
 
-/-- **The induced isomorphism of the diagrams of charts.** -/
-public def natIso : d.gluingData.functor ≅ e.gluingData.functor :=
+/-- The isomorphism of the diagrams `U ↦ Proj (𝒜 U)` and `U ↦ Proj (ℬ U)`. -/
+def natIso : d.gluingData.functor ≅ e.gluingData.functor :=
   NatIso.ofComponents i.projIso fun {_ _} h ↦ i.map_projIso_hom (leOfHom h)
 
-/-- The component of `natIso` at an affine open `U` is the chart isomorphism `projIso U`. -/
+/-- The component of `natIso` at `U` is `projIso U`. -/
 @[simp]
-public theorem natIso_hom_app (U : S.affineOpens) : i.natIso.hom.app U = (i.projIso U).hom := rfl
+theorem natIso_hom_app (U : S.affineOpens) : i.natIso.hom.app U = (i.projIso U).hom := rfl
 
-/-- **The induced isomorphism of the glued schemes.** -/
-public def relativeProjIso : d.relativeProj ≅ e.relativeProj := HasColimit.isoOfNatIso i.natIso
+/-- The isomorphism of the glued schemes. -/
+def relativeProjIso : d.relativeProj ≅ e.relativeProj := HasColimit.isoOfNatIso i.natIso
 
-/-- The isomorphism of relative `Proj`s is compatible with the charts. -/
-public theorem chartι_relativeProjIso_hom (U : S.affineOpens) :
+/-- The isomorphism of the glued schemes is compatible with the charts. -/
+theorem chartι_relativeProjIso_hom (U : S.affineOpens) :
     d.chartι U ≫ i.relativeProjIso.hom = (i.projIso U).hom ≫ e.chartι U :=
   HasColimit.ι_isoOfNatIso_hom i.natIso U
 
-/-- Over an affine open of the base, the chart isomorphism identifies the two structure
-morphisms. -/
-public theorem projIso_hom_chartι_toBase (U : S.affineOpens) :
+/-- The isomorphisms of the charts are compatible with the morphisms to the base. -/
+theorem projIso_hom_chartι_toBase (U : S.affineOpens) :
     (i.projIso U).hom ≫ e.chartι U ≫ e.toBase = d.chartι U ≫ d.toBase := by
   rw [Data.chartι_toBase, Data.chartι_toBase, ← Category.assoc, projIso_hom_chartToOpen]
 
-/-- **The isomorphism of relative `Proj`s is an isomorphism over the base**: it commutes with the
-two structure morphisms. -/
-public theorem relativeProjIso_hom_toBase :
+/-- The isomorphism of the glued schemes is one over the base. -/
+theorem relativeProjIso_hom_toBase :
     i.relativeProjIso.hom ≫ e.toBase = d.toBase := by
   refine colimit.hom_ext fun U ↦ ?_
   exact (Category.assoc _ _ _).symm.trans
@@ -221,5 +180,3 @@ public theorem relativeProjIso_hom_toBase :
 end Data.Iso
 
 end DCAG.RelativeProj
-
-end

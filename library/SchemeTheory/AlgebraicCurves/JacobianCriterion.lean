@@ -71,8 +71,8 @@ variable {R : Type*} [CommRing R]
 
 /-- Transposing a matrix does not enlarge its ideal of `r × r` minors. -/
 private theorem minorIdeal_transpose_le {ι κ : Type*} (A : Matrix ι κ R) (r : ℕ) :
-    minorIdeal A.transpose r ≤ minorIdeal A r := by
-  rw [minorIdeal, Ideal.span_le]
+    A.transpose.minorIdeal r ≤ A.minorIdeal r := by
+  rw [Matrix.minorIdeal, Ideal.span_le]
   rintro x ⟨f, g, rfl⟩
   exact Ideal.subset_span ⟨g, f, by
     rw [show A.transpose.submatrix f g = (A.submatrix g f).transpose by ext; rfl,
@@ -80,7 +80,7 @@ private theorem minorIdeal_transpose_le {ι κ : Type*} (A : Matrix ι κ R) (r 
 
 /-- Transposing a matrix does not change its ideal of `r × r` minors. -/
 theorem minorIdeal_transpose {ι κ : Type*} (A : Matrix ι κ R) (r : ℕ) :
-    minorIdeal A.transpose r = minorIdeal A r :=
+    A.transpose.minorIdeal r = A.minorIdeal r :=
   le_antisymm (minorIdeal_transpose_le A r) (by simpa using minorIdeal_transpose_le A.transpose r)
 
 /-- The ideal of minors is compatible with a ring homomorphism: the image of `I_r(A)` under `φ`
@@ -88,9 +88,9 @@ is the ideal of `r × r` minors of the matrix of images. This is how a statement
 Jacobian matrix over `k[[x_1, …, x_n]]` is transported to the quotient `k[[x_1, …, x_n]]/I`. -/
 theorem minorIdeal_map_matrix {S : Type*} [CommRing S] (φ : R →+* S) {ι κ : Type*}
     (A : Matrix ι κ R) (r : ℕ) :
-    (minorIdeal A r).map φ = minorIdeal (A.map φ) r := by
+    (A.minorIdeal r).map φ = (A.map φ).minorIdeal r := by
   classical
-  rw [minorIdeal, minorIdeal, Ideal.map_span]
+  rw [Matrix.minorIdeal, Matrix.minorIdeal, Ideal.map_span]
   congr 1
   ext x
   simp only [Set.mem_image, Set.mem_ofPred_eq]

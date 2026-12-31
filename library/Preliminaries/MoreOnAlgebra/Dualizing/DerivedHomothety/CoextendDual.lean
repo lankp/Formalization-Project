@@ -2,61 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomothety/CoextendDual.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Algebra.Epi
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
+public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Preliminaries.MoreOnAlgebra.Homology.KFlat
 public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 public import Preliminaries.MoreOnAlgebra.HomComplex.Basic
 public import Preliminaries.MoreOnAlgebra.KInjective.ChangeOfRings
 
 /-!
-# Coextension of scalars is the Hom complex out of the target ring
+# Coextension of scalars as a Hom complex
 
-Let `f : A →+* B` be a homomorphism of commutative rings. Coextension of scalars is the functor
-`Hom_A(B, -) : Mod(A) ⥤ Mod(B)`, and applied degreewise to a complex `I` of `A`-modules it gives
-the complex `Hom_A(B, I)` whose derived incarnation is `RHom_A(B, -)` of [stacks 0A70]. The
-*internal* derived Hom of [stacks 0A63] is computed, at a K-injective second argument, by the
-ordinary Hom complex `CochainComplex.HomComplexR`. The two descriptions of `RHom_A(B, I)`
-therefore meet at a comparison of complexes of `A`-modules,
-
-`Hom^•_A(B[0], I) ≅ Hom_A(B, I)` ,
-
-which is what this file proves, as
-`Dualizing.coextendComplexIsoHomComplexSingle`. Both sides have `Hom_A(B, I^n)` in degree `n`
-and both differentials are postcomposition with the differential of `I`; the Hom complex has no
-sign to contribute because the single complex `B[0]` has zero differential.
+Let `f : A → B` be a homomorphism of commutative rings and let `I` be a complex of `A`-modules.  The
+coextension of scalars of `I`, with the terms `Hom_A(B, Iⁿ)`, is as a complex of `A`-modules the Hom
+complex from `B` in degree zero to `I`.
 
 ## Main definitions
 
-* `Dualizing.targetAsModule` — the target ring `B`, universe-lifted and viewed as an `A`-module
-  by restriction of scalars along `f`. This is the object `B[0]` above.
-* `Dualizing.coextendScalarsHomLinearEquiv` — the carrier of `Hom_A(B, M)`, viewed as an
-  `A`-module by restriction of scalars, is `A`-linearly the module of `A`-linear maps out of
-  `Dualizing.targetAsModule`.
-* `Dualizing.cochainFromSingleLinearEquiv` — the `A`-linear form of
-  `CochainComplex.HomComplex.Cochain.fromSingleEquiv`: degree-`n` cochains out of a single
-  complex in degree `0` are the maps into degree `n` of the target.
-
-## Main results
-
-* `Dualizing.coextendComplexIsoHomComplexSingle` — the comparison of complexes displayed above.
-
-## Implementation notes
-
-The `A`-module structure that restriction of scalars puts on `Hom_A(B, M)` is `a • g = x ↦
-g (x * f a)`, whereas the one on `Hom_A(B, M)` read as a module of `A`-linear maps is `a • g =
-x ↦ a • g x`; these agree because `g` is `A`-linear and `B` is commutative, which is the only
-place commutativity of `B` is used.
-
-Universes: the carrier of `(ModuleCat.coextendScalars f).obj M` is `B →ₗ[A] M` with `B` taken at
-its own universe, so the first argument of the Hom complex is the universe lift of `B`, and the
-two descriptions differ by `ULift.up`.
+* `Dualizing.targetAsModule`: the ring `B` as an `A`-module.
+* `Dualizing.coextendScalarsHomLinearEquiv`: the coextension of scalars of a module as a module of
+  linear maps.
+* `Dualizing.cochainFromSingleLinearEquiv`: cochains on a module in degree zero as linear maps.
+* `Dualizing.coextendComplexIsoHomComplexSingle`: the isomorphism of complexes.
 
 ## References
 
-* [Stacks Project, Tag 0A70](https://stacks.math.columbia.edu/tag/0A70)
 * [Stacks Project, Tag 0A63](https://stacks.math.columbia.edu/tag/0A63)
+* [Stacks Project, Tag 0A70](https://stacks.math.columbia.edu/tag/0A70)
 -/
 
 @[expose] public section
@@ -69,36 +51,30 @@ namespace Dualizing
 
 variable {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
 
-/-- The target ring `B` of `f : A →+* B`, universe-lifted and viewed as an `A`-module by
-restriction of scalars along `f`. Placed in degree zero it is the first argument of the derived
-Hom `RHom_A(B, -)` that derived coextension of scalars computes. -/
+/-- The ring `B` as an `A`-module by `f`, in a larger universe. It is an abbreviation, since the
+instances of the restriction of scalars are used. -/
 noncomputable abbrev targetAsModule : ModuleCat.{max v u} A :=
   (ModuleCat.restrictScalars.{max v u} f).obj (ModuleCat.of B (ULift.{max v u} B))
 
-/-- **Coextension of scalars is Hom out of the target ring.** The carrier of `Hom_A(B, M)`,
-viewed as an `A`-module by restriction of scalars along `f`, is `A`-linearly the module of
-`A`-linear maps from `Dualizing.targetAsModule` to `M`. -/
+/-- The coextension of scalars of `M` along `f` is, as an `A`-module, the module of `A`-linear maps
+from `B` to `M`. -/
 noncomputable def coextendScalarsHomLinearEquiv (M : ModuleCat.{max v u} A) :
     ((ModuleCat.restrictScalars.{max v u} f).obj
         ((ModuleCat.coextendScalars.{u, u, max v u} f).obj M) : Type (max v u)) ≃ₗ[A]
       ((targetAsModule.{u, v} f : Type (max v u)) →ₗ[A] (M : Type (max v u))) where
   toFun w := show (targetAsModule.{u, v} f : Type (max v u)) →ₗ[A] (M : Type (max v u)) from
-    { toFun := fun x => ModuleCat.CoextendScalars.equiv f M w x.down
-      map_add' := fun x y => (ModuleCat.CoextendScalars.equiv f M w).map_add _ _
-      map_smul' := fun a x => (ModuleCat.CoextendScalars.equiv f M w).map_smul a x.down }
+    { toFun := fun x ↦ ModuleCat.CoextendScalars.equiv f M w x.down
+      map_add' := fun x y ↦ (ModuleCat.CoextendScalars.equiv f M w).map_add _ _
+      map_smul' := fun a x ↦ (ModuleCat.CoextendScalars.equiv f M w).map_smul a x.down }
   invFun h := (ModuleCat.CoextendScalars.equiv f M).symm
-    { toFun := fun b => h (ULift.up b)
-      map_add' := fun x y => h.map_add _ _
-      map_smul' := fun a x => h.map_smul a (ULift.up x) }
-  left_inv w := by
-    apply (ModuleCat.CoextendScalars.equiv f M).injective
-    simp only [LinearEquiv.apply_symm_apply]
-    rfl
-  right_inv h := by
+    { toFun := fun b ↦ h (ULift.up b)
+      map_add' := fun x y ↦ h.map_add _ _
+      map_smul' := fun a x ↦ h.map_smul a (ULift.up x) }
+  left_inv _ := (ModuleCat.CoextendScalars.equiv f M).symm_apply_apply _
+  right_inv _ := rfl
+  map_add' w w' := by
     ext x
-    simp only [LinearEquiv.apply_symm_apply, LinearMap.coe_mk, AddHom.coe_mk]
-    rfl
-  map_add' w w' := by ext x; simp; rfl
+    exact LinearMap.congr_fun ((ModuleCat.CoextendScalars.equiv f M).map_add w w') x.down
   map_smul' a w := by
     ext x
     have h := (ModuleCat.CoextendScalars.equiv f M w).map_smul a x.down
@@ -106,25 +82,20 @@ noncomputable def coextendScalarsHomLinearEquiv (M : ModuleCat.{max v u} A) :
     rw [mul_comm]
     exact h
 
-/-- The `A`-linear form of `CochainComplex.HomComplex.Cochain.fromSingleEquiv`: degree-`n`
-cochains from a complex concentrated in degree `0` are the maps out of that module into degree
-`n` of the target. -/
+/-- The cochains of degree `n` from a module `P` in degree zero to `I` are the linear maps from `P`
+to the term of degree `n` of `I`. -/
 noncomputable def cochainFromSingleLinearEquiv (P : ModuleCat.{max v u} A)
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) (n : ℤ) :
     Cochain ((singleFunctor (ModuleCat.{max v u} A) 0).obj P) I n ≃ₗ[A]
       ((P : Type (max v u)) →ₗ[A] (I.X n : Type (max v u))) :=
-  { (Cochain.fromSingleEquiv (p := 0) (q := n) (n := n) (by omega)).trans
+  { (Cochain.fromSingleEquiv (p := 0) (q := n) (n := n) (by lia)).trans
       ModuleCat.homAddEquiv with
-    map_smul' := fun a z => by
+    map_smul' := fun a z ↦ by
       ext x
       simp [Cochain.fromSingleEquiv, Cochain.smul_v] }
 
-/-- **Degreewise coextension of scalars is the Hom complex out of the target ring.** For a
-homomorphism of commutative rings `f : A →+* B` and a complex `I` of `A`-modules, the complex
-`Hom_A(B, I)` of `B`-modules, read as a complex of `A`-modules by restriction of scalars, is the
-Hom complex `Hom^•_A(B[0], I)`. Both have `Hom_A(B, I^n)` in degree `n`, with postcomposition
-by the differential of `I` as differential; no sign appears because `B[0]` has zero
-differential. -/
+/-- The coextension of scalars of a complex `I` along `f` is, as a complex of `A`-modules, the Hom
+complex from `B` in degree zero to `I`. -/
 noncomputable def coextendComplexIsoHomComplexSingle
     (I : CochainComplex (ModuleCat.{max v u} A) ℤ) :
     ((ModuleCat.restrictScalars.{max v u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj
@@ -133,21 +104,19 @@ noncomputable def coextendComplexIsoHomComplexSingle
         ((CochainComplex.singleFunctor (ModuleCat.{max v u} A) 0).obj
           (targetAsModule.{u, v} f)) I :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => ((coextendScalarsHomLinearEquiv.{u, v} f (I.X n)).trans
+    (fun n ↦ ((coextendScalarsHomLinearEquiv.{u, v} f (I.X n)).trans
       (cochainFromSingleLinearEquiv.{u, v} (targetAsModule.{u, v} f) I n).symm).toModuleIso)
-    (fun i j _ => by
+    (fun i j _ ↦ by
       ext w
       change δ i j (Cochain.fromSingleMk
             (ModuleCat.ofHom (coextendScalarsHomLinearEquiv.{u, v} f (I.X i) w))
-            (by omega : (0 : ℤ) + i = i))
+            (by lia : (0 : ℤ) + i = i))
           = Cochain.fromSingleMk (ModuleCat.ofHom
               (coextendScalarsHomLinearEquiv.{u, v} f (I.X j)
                 (((ModuleCat.restrictScalars.{max v u} f).map
                   ((ModuleCat.coextendScalars.{u, u, max v u} f).map (I.d i j))).hom w)))
-            (by omega : (0 : ℤ) + j = j)
-      rw [Cochain.δ_fromSingleMk _ (by omega : (0 : ℤ) + i = i) j j (by omega)]
+            (by lia : (0 : ℤ) + j = j)
+      rw [Cochain.δ_fromSingleMk _ (by lia : (0 : ℤ) + i = i) j j (by lia)]
       congr 1)
 
 end Dualizing
-
-end

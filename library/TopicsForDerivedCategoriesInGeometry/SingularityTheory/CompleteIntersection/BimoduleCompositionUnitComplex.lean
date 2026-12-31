@@ -71,8 +71,8 @@ def tripleMul : R ⊗[k] (R ⊗[k] C) →ₐ[k] R ⊗[k] C :=
 multiplication of the first two factors, is the identity. -/
 lemma tripleMul_comp_tripleRight :
     (tripleMul k R C).toRingHom.comp (tripleRight k R R C).toRingHom = RingHom.id _ :=
-  congrArg AlgHom.toRingHom (show (tripleMul k R C).comp (tripleRight k R R C) = AlgHom.id k _ from
-    Algebra.TensorProduct.productMap_right _ _)
+  congrArg AlgHom.toRingHom ((congrArg (tripleMul k R C).comp
+    (tripleRight_eq_includeRight k R R C)).trans (Algebra.TensorProduct.productMap_right _ _))
 
 /-- The homomorphism `r ⊗ c ↦ r ⊗ 1 ⊗ c` from `R ⊗[k] C` to `R ⊗[k] R ⊗[k] C`, followed by the
 multiplication of the first two factors, is the identity. -/
@@ -118,6 +118,12 @@ def extendDiagonalOne :
     ((mapCochainComplex (tripleLeft k R R C).toRingHom).obj (diagonalComplex k R)).X 0 :=
   ExtendScalars.mk (tripleLeft k R R C).toRingHom 1
     (show (diagonalComplex k R).X 0 from singleMk ((diagonalModuleEquiv k R).symm 1))
+
+/-- The element `extendDiagonalOne` is `1 ⊗ 1`. -/
+lemma extendDiagonalOne_eq : extendDiagonalOne k R C =
+    ExtendScalars.mk (tripleLeft k R R C).toRingHom 1
+      (show (diagonalComplex k R).X 0 from singleMk ((diagonalModuleEquiv k R).symm 1)) :=
+  rfl
 
 /-- The isomorphism `extendDiagonalComplexIso` sends `1 ⊗ 1` to `1`. -/
 lemma extendDiagonalComplexIso_hom_f_one :

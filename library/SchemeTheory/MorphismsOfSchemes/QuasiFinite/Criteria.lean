@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -15,30 +15,10 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Criteria for quasi-finiteness at a point
+# Criteria for a morphism to be quasi-finite at a point
 
-For a morphism locally of finite type, quasi-finiteness at a point has three further
-descriptions. Topologically, the point is isolated in its scheme-theoretic fibre; equivalently
-it is closed in that fibre and nothing properly specializes to it there. Algebraically, the
-induced map of affine coordinate rings is quasi-finite at the corresponding prime, for every
-compatible choice of affine neighbourhoods.
-
-The equivalence of the two topological conditions is where the finite-type hypothesis is used:
-the fibre is then locally Noetherian and Jacobson, and in a Noetherian Jacobson local picture a
-closed point with no proper generalization inside the fibre is already open.
-
-## Main results
-
-* `AlgebraicGeometry.quasiFiniteAt_tfae` gives the four equivalent characterizations of
-  quasi-finiteness at a point.
-
-## Implementation notes
-
-The four entries of `List.TFAE` occur in the order of the source. The point `x` in the fibre
-over `f x` is represented canonically by `Scheme.Hom.asFiber x`. In the affine criterion,
-`Scheme.Hom.appLE` is the induced map of coordinate rings and `IsAffineOpen.primeIdealOf`
-identifies `x` with the corresponding prime ideal. The specialization relation is Mathlib's
-`Specializes`, written `⤳`.
+* `AlgebraicGeometry.quasiFiniteAt_tfae`: for a morphism locally of finite type, being quasi-finite
+  at a point in terms of the fibre and of affine open neighbourhoods.
 
 ## References
 
@@ -53,9 +33,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- In a locally Noetherian Jacobson scheme, a closed point admitting no proper generalization
-is open. The statement is reduced to an affine chart, where it is the corresponding fact about
-a Noetherian Jacobson ring. -/
+/-- In a locally Noetherian Jacobson scheme, a closed point to which no other point specializes is
+open. -/
 private lemma isOpen_singleton_of_isClosed_of_no_specialization
     {Y : Scheme} [JacobsonSpace Y] (y : Y)
     (h : IsClosed ({y} : Set Y) ∧
@@ -92,10 +71,13 @@ private lemma isOpen_singleton_of_isClosed_of_no_specialization
     · exact fun heq ↦ hb (by simpa using congrArg e (ι.injective heq))
     · simpa using (hba.map e.symm.continuous).map ι.continuous
 
-/-- **Stacks Project, Tag 01TH.** For a morphism locally of finite type, quasi-finiteness at a
-point is equivalent to isolation of that point in the fibre, to the corresponding closedness
-and specialization condition, and to quasi-finiteness at the corresponding prime for every
-compatible pair of affine open neighbourhoods. -/
+/-- **Stacks 01TH.** For a morphism `f` locally of finite type and a point `x`, the following are
+equivalent:
+1. `f` is quasi-finite at `x`;
+2. `x` is isolated in its fibre;
+3. `x` is closed in its fibre, and no other point of the fibre specializes to `x`;
+4. for all affine open neighbourhoods of `x` and of its image, the ring map is quasi-finite at the
+prime of `x`. -/
 @[stacks 01TH, ega "II 6.2.2" "a) <=> c)", ega "II 6.2.1"]
 public theorem quasiFiniteAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (x : X) :
@@ -111,8 +93,7 @@ public theorem quasiFiniteAt_tfae {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFin
           (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal] := by
   have hfinite : AlgebraicGeometry.finiteTypeAt f x := by
     obtain ⟨_, ⟨U : S.Opens, hU, rfl⟩, hfx, -⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open
-        (Set.mem_univ (f x)) isOpen_univ
+      S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     obtain ⟨_, ⟨V : X.Opens, hV, rfl⟩, hxV, hVU⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hfx (f ⁻¹ᵁ U).2
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxV, hVU, f.finiteType_appLE hU hV hVU⟩

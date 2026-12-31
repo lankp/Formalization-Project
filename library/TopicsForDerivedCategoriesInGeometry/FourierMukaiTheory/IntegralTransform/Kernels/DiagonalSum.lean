@@ -66,8 +66,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -187,8 +185,9 @@ instance commShift_diagSumAut_hom [NatTrans.CommShift ζ ℤ] :
 theorem diagSumAdjunction_unit_comp :
     (diagSumAdjunction hf ζ).unit ≫
       Functor.whiskerRight (diagSumBicone hf 1).snd (diagSumBicone hf (-1)).pt ≫
-        Functor.whiskerLeft _ (diagSumBicone hf (-1)).fst = ζ ≫ (Functor.rightUnitor _).inv :=
-  Adjunction.twistedSum_unit_comp _ _ _ _ _
+        Functor.whiskerLeft _ (diagSumBicone hf (-1)).fst = ζ ≫ (Functor.rightUnitor _).inv := by
+  rw [diagSumAdjunction_eq, Adjunction.twistedShiftSum_eq]
+  exact Adjunction.twistedSum_unit_comp _ _ _ _ _
 
 /-! ### The composites of the transforms -/
 

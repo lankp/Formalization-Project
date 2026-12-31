@@ -2,95 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectionFormulaUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.TensorUnitSections
 public import Preliminaries.SheavesOfModules.Duality.AffineProjectionFormula
 
 /-!
-# The projection formula at the structure sheaf
+# The projection formula for the structure sheaf
 
-The projection-formula morphism `h_*G ⊗_{𝒪_S} H ⟶ h_*(G ⊗_{𝒪_T} h^*H)` of
-`Preliminaries.SheavesOfModules.Duality.AffineProjectionFormula` is asserted to be an isomorphism
-for an affine morphism of schemes and quasi-coherent modules (Stacks Tag 0FZE).  Every proof of
-that statement by dévissage in the second argument starts from the case `H = 𝒪_S`, and this file
-proves that case — **unconditionally, for an arbitrary morphism of ringed spaces, with no
-affineness, quasi-coherence or finiteness hypothesis**.
+## Main definitions
 
-The base case is formal once two things are known: the right unitor of the tensor product sheaf,
-with its action on local sections, and the compatibility of the comparison morphism of Tag 01CD
-with that unitor.  The unitor and its section formula are
-`Preliminaries.ModulesOnSites.Sheaf.TensorUnitSections`; the compatibility is
-`DCAG.RingedSpace.comparison_rightUnitor` below; and the passage from the compatibility to
-invertibility is pure category theory, carried out for the abstract comparison morphism
-`CategoryTheory.adjunctionTensorMap`.
+* `DCAG.RingedSpace.pullbackObjUnitIso`: the isomorphism `f^* 𝒪_Y ≅ 𝒪_X`.
 
 ## Main results
 
-* `DCAG.RingedSpace.pullbackObjUnitIso_hom_pullbackUnit`: the isomorphism `f^*𝒪_Y ≅ 𝒪_X` of
-  `RingedSpaceModuleAdjunction.modulePullbackObjUnitIso` carries the pullback-unit image of a
-  local section `r` of `𝒪_Y` to `r^♯`.  This is the one geometric input of the whole file, and it
-  is exactly the defining property of Mathlib's `SheafOfModules.pullbackObjUnitToUnit`.
-* `DCAG.RingedSpace.tensorSheafUnitRightIso_naturality` and
-  `DCAG.RingedSpace.tensorSheafUnitLeftIso_naturality`: the two unitors are natural.
-* `DCAG.RingedSpace.comparison_rightUnitor`: **the right-unitor coherence of Tag 01CD**,
-  `c ≫ (𝟙 ⊗ ν) ≫ ρ = f^*ρ`, where `c` is the comparison morphism
-  `f^*(A ⊗_{𝒪_Y} 𝒪_Y) ⟶ f^*A ⊗_{𝒪_X} f^*𝒪_Y` and `ν : f^*𝒪_Y ≅ 𝒪_X`.
-* `DCAG.RingedSpace.comparison_leftUnitor`: **the left-unitor coherence of Tag 01CD**,
-  `c ≫ (ν ⊗ 𝟙) ≫ λ = f^*λ`, the same statement with the structure sheaf in the first tensor
-  factor; it is what reduces a comparison map on the target of `f` to its value at `𝒪_Y` when
-  the tensor factor to be replaced is the left one.
-* `DCAG.AlgebraicGeometry.ProjectionFormula.adjunctionTensorMap_unitObj_comp` and
-  `isIso_adjunctionTensorMap_unitObj`: the abstract reduction.  For an adjunction `L ⊣ R` with
-  binary functors `A`, `B`, a morphism of bifunctors `α`, right unitors for `A` and `B` and a
-  unit comparison `ν : L(1) ≅ 1`, the right-unitor coherence of `α` makes
-  `adjunctionTensorMap adj A B α G 1` an isomorphism — its composite with the unitors is the
-  identity, by the triangle identity of the adjunction.
-* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_unit`: **the base case
-  of Tag 0FZE**, `IsIso (projectionFormulaMap h G 𝒪_S)` for any morphism of schemes `h` and any
-  sheaf of modules `G`.
-
-## Implementation notes
-
-**Why the reduction is formal.**  Writing `ε` for the counit of `h^* ⊣ h_*`, the
-projection-formula map at `H = 𝟙` is the adjoint transpose of `α.app (h_*G, 𝟙) ≫ B(ε, 𝟙)`.
-Composing with `B(𝟙, ν) ≫ ρ^B` and using naturality of `ρ^B` in the first variable moves `ε` past
-the unitor; the coherence then replaces `α.app ≫ B(𝟙, ν) ≫ ρ^B` by `L(ρ^A)`, leaving the
-transpose of `L(ρ^A) ≫ ε`, which is `ρ^A` by the right triangle identity.  No property of the
-geometry enters.
-
-**Where the section computation happens.**  `comparison_rightUnitor` is proved by taking adjoint
-transposes, which turns it into an identity of morphisms *out of* `A ⊗_{𝒪_Y} 𝒪_Y`.  That object
-is a sheafification, so `DCAG.SheafOfModules.Tensor.sheafification_hom_ext` together with
-`PresheafOfModules.tensorObj_hom_ext` reduce the identity to pure tensors `x ⊗ r` of local
-sections, where both sides compute to `r^♯ • η(x)` — the left one through
-`DCAG.RingedSpace.comparisonTranspose_unit_tmul`, `tensorSheaf_map_unit_tmul`,
-`pullbackObjUnitIso_hom_pullbackUnit` and the unitor's section formula, the right one through the
-unitor's section formula and `DCAG.RingedSpace.pullbackUnit_smul`.  This is the only place the
-pullback of a *section* is touched, and it is touched only through the unit of the adjunction;
-nothing here needs a description of the sections of `f^*`, which `modulePullback` does not have.
-
-**`rw` and the spellings.**  Inside the section computation every step is supplied in term mode
-or inside an auxiliary statement that does not mention the unitor.  A `rw` on a goal mentioning
-both the unitor and `DCAG.RingedSpace.structureRingSheaf` fails with "the target expression is
-not type-correct under the `implicit` transparency level": unfolding `structureRingSheaf` exposes
-`CategoryTheory.Sheaf.toRingCat _ X.sheaf`, and `X.sheaf : TopCat.Sheaf CommRingCat _` is not
-reducible to a `Sheaf (Opens.grothendieckTopology _) CommRingCat` at that transparency.  The same
-reason makes `DCAG.RingedSpace.pullbackObjUnitIso` below an opaque `def` rather than an
-`abbrev`.
-
-**What the base case does not give.**  Tag 0FZE is the statement for an *affine* morphism and
-*quasi-coherent* modules, in the second argument `H` arbitrary.  What is proved here is the one
-case `H = 𝒪_S`; the dévissage from it needs `H` to be a quotient of a free module and needs
-`h_*` to preserve the relevant colimits.
+* `DCAG.RingedSpace.comparison_rightUnitor`: the morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is compatible
+  with `A ⊗ 𝒪_Y ≅ A`.
+* `DCAG.RingedSpace.comparison_leftUnitor`: the morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is compatible
+  with `𝒪_Y ⊗ A ≅ A`.
+* `DCAG.AlgebraicGeometry.ProjectionFormula.isIso_projectionFormulaMap_unit`: the morphism `h_* G ⊗
+  𝒪_S ⟶ h_*(G ⊗ h^* 𝒪_S)` of schemes is an isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
+* [Stacks Project, Tag 01E8](https://stacks.math.columbia.edu/tag/01E8)
 -/
 
 @[expose] public section
@@ -112,20 +57,13 @@ section
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **The pullback of the structure sheaf**, `f^*𝒪_Y ≅ 𝒪_X`, re-typed over
-`DCAG.RingedSpace.structureRingSheaf` and `DCAG.RingedSpace.pullbackFunctor`.  This is
-`RingedSpaceModuleAdjunction.modulePullbackObjUnitIso`; the retyping is the same one that
-`pullbackFunctor` and `pushforwardFunctor` perform, and it is a plain `def` so that `rw`'s
-motive type-check does not unfold it. -/
+/-- The isomorphism `f^* 𝒪_Y ≅ 𝒪_X`. -/
 noncomputable def pullbackObjUnitIso :
     (pullbackFunctor f).obj (_root_.SheafOfModules.unit (structureRingSheaf Y)) ≅
       _root_.SheafOfModules.unit (structureRingSheaf X) :=
   modulePullbackObjUnitIso f
 
-/-- **The pullback of the structure sheaf, on local sections**: `ν` carries the pullback-unit
-image of a local section `r` of `𝒪_Y` to its image `r^♯` under the structure morphism of `f`.
-This is the defining property of Mathlib's `SheafOfModules.pullbackObjUnitToUnit`, which is the
-morphism adjoint to `f^♯ : 𝒪_Y ⟶ f_*𝒪_X`. -/
+/-- The isomorphism `f^* 𝒪_Y ≅ 𝒪_X` sends the inverse image of a section to its image in `𝒪_X`. -/
 lemma pullbackObjUnitIso_hom_pullbackUnit (U : (Opens Y.carrier)ᵒᵖ)
     (r : (structureRingSheaf Y).obj.obj U) :
     (pullbackObjUnitIso f).hom.val.app ((opensMap f).op.obj U)
@@ -145,7 +83,7 @@ section
 
 variable (X : RingedSpace.{u, u})
 
-/-- **The right unitor of the tensor product sheaf is natural.** -/
+/-- The isomorphism `A ⊗ 𝒪_X ≅ A` is natural. -/
 lemma tensorSheafUnitRightIso_naturality
     {A A' : _root_.SheafOfModules.{u} (structureRingSheaf X)} (u : A ⟶ A') :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf))).map
@@ -170,8 +108,7 @@ section
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- A morphism out of `f^*P` equals `f^*ψ` once its adjoint transpose, followed by `f_*φ`, is
-`ψ` followed by the unit. -/
+/-- A morphism out of `f^* P` is `f^* ψ` if its adjoint is. -/
 private lemma comp_eq_pullbackMap_of_homEquiv
     {P A : _root_.SheafOfModules.{u} (structureRingSheaf Y)}
     {W : _root_.SheafOfModules.{u} (structureRingSheaf X)}
@@ -182,9 +119,7 @@ private lemma comp_eq_pullbackMap_of_homEquiv
   rw [Adjunction.homEquiv_naturality_right, h, ← Adjunction.unit_naturality,
     Adjunction.homEquiv_unit]
 
-/-- The tensor of the identity with `ν`, applied to the sheafification-unit image of a tensor
-of two pullback-unit images.  This is the step of `comparison_rightUnitor` that mentions no
-unitor, isolated so that `rw` can be used for it. -/
+/-- The morphism `f^* A ⊗ f^* 𝒪_Y ⟶ f^* A ⊗ 𝒪_X` on a tensor of sections. -/
 private lemma tensorSheafMap_nu_pullbackUnit_tmul
     (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) (U : (Opens Y.carrier)ᵒᵖ)
     (x : A.val.obj U) (r : (structureRingSheaf Y).obj.obj U) :
@@ -211,15 +146,14 @@ private lemma tensorSheafMap_nu_pullbackUnit_tmul
     ((opensMap f).op.obj U) (pullbackUnit f A U x)
     (pullbackUnit f (_root_.SheafOfModules.unit (structureRingSheaf Y)) U r)
   refine mappedTensor.trans ?_
-  exact congrArg (fun scalar =>
+  exact congrArg (fun scalar ↦
     Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
       (PresheafOfModules.tensorObj (O := X.presheaf) ((pullbackFunctor f).obj A).val
         (_root_.SheafOfModules.unit (structureRingSheaf X)).val))
       ((opensMap f).op.obj U) (pullbackUnit f A U x ⊗ₜ scalar))
     (pullbackObjUnitIso_hom_pullbackUnit f U r)
 
-/-- **The right-unitor coherence of Tag 01CD, transposed.**  An identity of morphisms out of
-`A ⊗_{𝒪_Y} 𝒪_Y`, checked on local pure tensors: both sides send `x ⊗ r` to `r^♯ • η(x)`. -/
+/-- The adjoint of the statement of `comparison_rightUnitor`. -/
 lemma comparisonTranspose_rightUnitor (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) :
     comparisonTranspose f A (_root_.SheafOfModules.unit (structureRingSheaf Y)) ≫
         (pushforwardFunctor f).map
@@ -233,30 +167,6 @@ lemma comparisonTranspose_rightUnitor (A : _root_.SheafOfModules.{u} (structureR
             (tensorSheafUnitRightIso X ((pullbackFunctor f).obj A)).hom) =
       (tensorSheafUnitRightIso Y A).hom ≫ (pullbackAdjunction f).unit.app A := by
   refine DCAG.SheafOfModules.Tensor.sheafification_hom_ext (tensorObj_hom_ext fun U x r ↦ ?_)
-  change (tensorSheafUnitRightIso X ((pullbackFunctor f).obj A)).hom.val.app
-        ((opensMap f).op.obj U)
-      (Hom.app (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          X.sheaf))).map
-          ((𝟙 ((pullbackFunctor f).obj A) ×ₘ (pullbackObjUnitIso f).hom) :
-            (((pullbackFunctor f).obj A, (pullbackFunctor f).obj
-                (_root_.SheafOfModules.unit (structureRingSheaf Y))) : _ × _) ⟶
-              ((pullbackFunctor f).obj A,
-                _root_.SheafOfModules.unit (structureRingSheaf X)))).val
-        ((opensMap f).op.obj U)
-        (Hom.app
-          (comparisonTranspose f A
-            (_root_.SheafOfModules.unit (structureRingSheaf Y))).val U
-          (Hom.app
-            ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
-                (PresheafOfModules.tensorObj (O := (Y).presheaf) (A).val
-                ((_root_.SheafOfModules.unit (structureRingSheaf Y))).val)) U
-            (x ⊗ₜ r)))) =
-    ((pullbackAdjunction f).unit.app A).val.app U
-      ((tensorSheafUnitRightIso Y A).hom.val.app U
-        (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (Y).presheaf) (A).val ((_root_.SheafOfModules.unit
-            (structureRingSheaf Y))).val)) U
-          (x ⊗ₜ r)))
   refine Eq.trans (congrArg (fun z ↦
       (tensorSheafUnitRightIso X ((pullbackFunctor f).obj A)).hom.val.app
           ((opensMap f).op.obj U)
@@ -280,9 +190,7 @@ lemma comparisonTranspose_rightUnitor (A : _root_.SheafOfModules.{u} (structureR
     (tensorSheafUnitRightIso_hom_tensorSheafUnit_tmul Y A U x r)).trans
       (pullbackUnit_smul f A U r x)).symm
 
-/-- **The right-unitor coherence of Tag 01CD**: the comparison morphism
-`f^*(A ⊗_{𝒪_Y} 𝒪_Y) ⟶ f^*A ⊗_{𝒪_X} f^*𝒪_Y`, followed by `𝟙 ⊗ ν` and the right unitor on `X`,
-is the pullback of the right unitor on `Y`. -/
+/-- The morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is compatible with `A ⊗ 𝒪_Y ≅ A`. -/
 lemma comparison_rightUnitor (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) :
     comparison f A (_root_.SheafOfModules.unit (structureRingSheaf Y)) ≫
         (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -300,9 +208,7 @@ lemma comparison_rightUnitor (A : _root_.SheafOfModules.{u} (structureRingSheaf 
 
 /-! ### The same coherence with the structure sheaf in the first tensor factor -/
 
-/-- The tensor of `ν` with the identity, applied to the sheafification-unit image of a tensor of
-two pullback-unit images.  This is the step of `comparisonTranspose_leftUnitor` that mentions no
-unitor, isolated so that `rw` can be used for it. -/
+/-- The morphism `f^* 𝒪_Y ⊗ f^* A ⟶ 𝒪_X ⊗ f^* A` on a tensor of sections. -/
 private lemma tensorSheafMap_pullbackObjUnit_tmul
     (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) (U : (Opens Y.carrier)ᵒᵖ)
     (r : (structureRingSheaf Y).obj.obj U) (x : A.val.obj U) :
@@ -331,7 +237,7 @@ private lemma tensorSheafMap_pullbackObjUnit_tmul
     (pullbackUnit f (_root_.SheafOfModules.unit (structureRingSheaf Y)) U r)
     (pullbackUnit f A U x)
   refine mappedTensor.trans ?_
-  exact congrArg (fun scalar =>
+  exact congrArg (fun scalar ↦
     Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
       (PresheafOfModules.tensorObj (O := X.presheaf)
         (_root_.SheafOfModules.unit (structureRingSheaf X)).val
@@ -339,8 +245,7 @@ private lemma tensorSheafMap_pullbackObjUnit_tmul
       ((opensMap f).op.obj U) (scalar ⊗ₜ pullbackUnit f A U x))
     (pullbackObjUnitIso_hom_pullbackUnit f U r)
 
-/-- **The left-unitor coherence of Tag 01CD, transposed.**  An identity of morphisms out of
-`𝒪_Y ⊗_{𝒪_Y} A`, checked on local pure tensors: both sides send `r ⊗ x` to `r^♯ • η(x)`. -/
+/-- The adjoint of the statement of `comparison_leftUnitor`. -/
 lemma comparisonTranspose_leftUnitor (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) :
     comparisonTranspose f (_root_.SheafOfModules.unit (structureRingSheaf Y)) A ≫
         (pushforwardFunctor f).map
@@ -355,30 +260,6 @@ lemma comparisonTranspose_leftUnitor (A : _root_.SheafOfModules.{u} (structureRi
             (tensorSheafUnitLeftIso X ((pullbackFunctor f).obj A)).hom) =
       (tensorSheafUnitLeftIso Y A).hom ≫ (pullbackAdjunction f).unit.app A := by
   refine DCAG.SheafOfModules.Tensor.sheafification_hom_ext (tensorObj_hom_ext fun U r x ↦ ?_)
-  change (tensorSheafUnitLeftIso X ((pullbackFunctor f).obj A)).hom.val.app
-        ((opensMap f).op.obj U)
-      (Hom.app (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-          X.sheaf))).map
-          (((pullbackObjUnitIso f).hom ×ₘ 𝟙 ((pullbackFunctor f).obj A)) :
-            (((pullbackFunctor f).obj (_root_.SheafOfModules.unit (structureRingSheaf Y)),
-                (pullbackFunctor f).obj A) : _ × _) ⟶
-              (_root_.SheafOfModules.unit (structureRingSheaf X),
-                (pullbackFunctor f).obj A))).val
-        ((opensMap f).op.obj U)
-        (Hom.app
-          (comparisonTranspose f
-            (_root_.SheafOfModules.unit (structureRingSheaf Y)) A).val U
-          (Hom.app
-            ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
-                (PresheafOfModules.tensorObj (O := (Y).presheaf) ((_root_.SheafOfModules.unit
-                (structureRingSheaf Y))).val (A).val)) U
-            (r ⊗ₜ x)))) =
-    ((pullbackAdjunction f).unit.app A).val.app U
-      ((tensorSheafUnitLeftIso Y A).hom.val.app U
-        (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Y.sheaf).unit.app
-            (PresheafOfModules.tensorObj (O := (Y).presheaf) ((_root_.SheafOfModules.unit
-            (structureRingSheaf Y))).val (A).val)) U
-          (r ⊗ₜ x)))
   refine Eq.trans (congrArg (fun z ↦
       (tensorSheafUnitLeftIso X ((pullbackFunctor f).obj A)).hom.val.app
           ((opensMap f).op.obj U)
@@ -402,9 +283,7 @@ lemma comparisonTranspose_leftUnitor (A : _root_.SheafOfModules.{u} (structureRi
     (tensorSheafUnitLeftIso_hom_tensorSheafUnit_tmul Y A U r x)).trans
       (pullbackUnit_smul f A U r x)).symm
 
-/-- **The left-unitor coherence of Tag 01CD**: the comparison morphism
-`f^*(𝒪_Y ⊗_{𝒪_Y} A) ⟶ f^*𝒪_Y ⊗_{𝒪_X} f^*A`, followed by `ν ⊗ 𝟙` and the left unitor on `X`,
-is the pullback of the left unitor on `Y`. -/
+/-- The morphism `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is compatible with `𝒪_Y ⊗ A ≅ A`. -/
 lemma comparison_leftUnitor (A : _root_.SheafOfModules.{u} (structureRingSheaf Y)) :
     comparison f (_root_.SheafOfModules.unit (structureRingSheaf Y)) A ≫
         (((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -439,10 +318,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {eC : C} {eD : D} (ρA : ∀ Z : C, A.obj (Z, eC) ≅ Z) (ρB : ∀ W : D, B.obj (W, eD) ≅ W)
   (ν : L.obj eC ≅ eD)
 
-/-- **The abstract projection-formula map at the unit object, composed with the right unitors
-and the unit comparison, is the right unitor of the source.**  The two hypotheses are naturality
-of the right unitor of `B` and the right-unitor coherence of `α`; everything else is the triangle
-identity of `L ⊣ R`. -/
+/-- The morphism of the projection formula at the unit object is that of the unit constraints. -/
 lemma adjunctionTensorMap_unitObj_comp
     (hρB : ∀ {W W' : D} (u : W ⟶ W'), B.map (u ×ₘ 𝟙 eD) ≫ (ρB W').hom = (ρB W).hom ≫ u)
     (hcoh : ∀ Z : C, α.app (Z, eC) ≫ B.map (𝟙 (L.obj Z) ×ₘ ν.hom) ≫ (ρB (L.obj Z)).hom =
@@ -469,8 +345,7 @@ lemma adjunctionTensorMap_unitObj_comp
         rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_unit,
           adj.right_triangle_components, Category.comp_id]
 
-/-- **The abstract projection-formula map at the unit object is an isomorphism** as soon as the
-right-unitor coherence holds. -/
+/-- The morphism of the projection formula at the unit object is an isomorphism. -/
 lemma isIso_adjunctionTensorMap_unitObj
     (hρB : ∀ {W W' : D} (u : W ⟶ W'), B.map (u ×ₘ 𝟙 eD) ≫ (ρB W').hom = (ρB W).hom ≫ u)
     (hcoh : ∀ Z : C, α.app (Z, eC) ≫ B.map (𝟙 (L.obj Z) ×ₘ ν.hom) ≫ (ρB (L.obj Z)).hom =
@@ -492,8 +367,8 @@ end Abstract
 
 open RingedSpaceModuleAdjunction DCAG.RingedSpace
 
-/-- **The comparison-morphism projection formula is an isomorphism at the structure sheaf**, for
-an arbitrary morphism of ringed spaces: `f_*G ⊗_{𝒪_Y} 𝒪_Y ⟶ f_*(G ⊗_{𝒪_X} f^*𝒪_Y)`. -/
+/-- The morphism `f_* G ⊗ 𝒪_Y ⟶ f_*(G ⊗ f^* 𝒪_Y)` is an isomorphism for every morphism of ringed
+spaces. -/
 lemma isIso_adjunctionTensorMap_comparisonNatTrans_unit {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     (G : _root_.SheafOfModules.{u} (structureRingSheaf X)) :
     IsIso (adjunctionTensorMap (pullbackAdjunction f) ((Functor.uncurry.obj
@@ -507,9 +382,7 @@ lemma isIso_adjunctionTensorMap_comparisonNatTrans_unit {X Y : RingedSpace.{u, u
     (pullbackObjUnitIso f) (fun u ↦ tensorSheafUnitRightIso_naturality X u)
     (fun Z ↦ comparison_rightUnitor f Z) G
 
-/-- **The base case of Stacks Tag 0FZE**: the projection-formula morphism
-`h_*G ⊗_{𝒪_S} 𝒪_S ⟶ h_*(G ⊗_{𝒪_T} h^*𝒪_S)` is an isomorphism, for every morphism of schemes
-`h : T ⟶ S` and every sheaf of `𝒪_T`-modules `G` — with no affineness and no quasi-coherence. -/
+/-- The morphism `h_* G ⊗ 𝒪_S ⟶ h_*(G ⊗ h^* 𝒪_S)` of schemes is an isomorphism. -/
 lemma isIso_projectionFormulaMap_unit {T S : Scheme.{u}} (h : T ⟶ S)
     (G : _root_.SheafOfModules.{u} (structureSheafRing T.toRingedSpace)) :
     IsIso (projectionFormulaMap h G

@@ -6,8 +6,12 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.ProductNaturality
 public import SchemeTheory.Varieties.Varieties.Kunneth
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
+public import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
+public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorIso
+public import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 
 /-!
 # The Künneth formula for the derived tensor product over a field, in canonical form
@@ -35,19 +39,15 @@ abstract isomorphism (`CochainComplex.Kunneth.nonempty_kunnethIso_of_field`).
 
 ## Main results
 
-* `DCAG.WeilDeRham.isKProjective_of_d_eq_zero`: a complex of projective modules with zero
-  differentials is K-projective.
 * `DCAG.WeilDeRham.bijective_kunnethSum`: **over a field the sum of the cohomology products
   in complementary degrees is bijective.**
 
 ## The argument
 
 Over a field every complex receives a quasi-isomorphism from the complex of its cohomology
-modules with zero differentials, and such a complex is K-projective and K-flat. The cohomology
-product is natural along morphisms out of K-projective K-flat objects
-(`RingTheory.TorProducts.cohomologyTensorProduct_naturality_of_isKProjective`) and is computed on
-them by tensoring cocycles
-(`TorCrossProduct.cohomologyTensorProduct_map_eq_of_isKProjective`). For two complexes with zero
+modules with zero differentials, and such a complex is K-flat. The cohomology product is natural
+(`RingTheory.TorProducts.cohomologyTensorProduct_naturality`) and is computed on K-flat complexes
+by tensoring cocycles. For two complexes with zero
 differentials every cochain is a cocycle and no cochain is a nonzero coboundary, so the sum of
 the products is the identification of the direct sum `⨁_{i + j = n} Eⁱ ⊗ Gʲ` with the degree-`n`
 term of the total tensor complex.
@@ -74,33 +74,6 @@ namespace DCAG.WeilDeRham
 section ZeroDifferential
 
 variable {R : Type u} [CommRing R]
-
-/-- **A complex of projective modules with zero differentials is K-projective.** A chain map
-`f` to an acyclic complex `L` lands in the cocycles of `L`, which are the coboundaries; lifting
-each `fⁱ` through `d : Lⁱ⁻¹ ⟶ Zⁱ(L)`, which the projectivity of the source allows, gives a
-homotopy from `f` to zero, the differentials of the source being zero. -/
-theorem isKProjective_of_d_eq_zero (E : CochainComplex (ModuleCat.{u} R) ℤ)
-    (hd : ∀ i j, E.d i j = 0) (hE : ∀ i, Projective (E.X i)) : E.IsKProjective where
-  nonempty_homotopy_zero {L} f hL := by
-    have hlift : ∀ i : ℤ, ∃ h : E.X i ⟶ L.X (i - 1), h ≫ L.d (i - 1) i = f.f i := by
-      intro i
-      have hex : (L.sc' (i - 1) i (i + 1)).Exact :=
-        (L.exactAt_iff' (i - 1) i (i + 1) (by simp) (by simp)).1 (hL i)
-      have hw : f.f i ≫ (L.sc' (i - 1) i (i + 1)).g = 0 := by
-        change f.f i ≫ L.d i (i + 1) = 0
-        rw [f.comm, hd, zero_comp]
-      have := hE i
-      exact ⟨hex.liftFromProjective (f.f i) hw, hex.liftFromProjective_comp (f.f i) hw⟩
-    choose h hh using hlift
-    refine ⟨{
-      hom := fun i j => if hij : i = j + 1 then
-        h i ≫ (L.XIsoOfEq (show i - 1 = j by omega)).hom else 0
-      zero := fun i j hij => dite_eq_right (fun h' => hij (by simp [ComplexShape.up_Rel]; omega))
-      comm := fun i => ?_ }⟩
-    rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel i (i + 1) by simp),
-      prevD_eq _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp), hd, zero_comp, zero_add,
-      HomologicalComplex.zero_f, add_zero, dite_eq_left (show i = i - 1 + 1 by omega),
-      HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, Category.comp_id, hh]
 
 /-- The tensor product of two complexes with zero differentials has zero differentials. -/
 theorem tensorObj_d_eq_zero (C D : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -319,10 +292,6 @@ theorem tensorHom_comp_three {C : Type*} [Category* C] [MonoidalCategory C]
       (a₁ ⊗ₘ a₂) ≫ (b₁ ⊗ₘ b₂) ≫ (c₁ ⊗ₘ c₂) ≫ r := by
   simp
 
-/-- Every module over a field is projective. -/
-theorem projective_of_field (M : ModuleCat.{u} R) : Projective M :=
-  ModuleCat.projective_of_free (Module.Free.chooseBasis R M)
-
 variable (E G : CochainComplex (ModuleCat.{u} R) ℤ) (hE : ∀ i j, E.d i j = 0)
   (hG : ∀ i j, G.d i j = 0)
 
@@ -388,6 +357,59 @@ theorem derivedTensorHomologyIso_hom (n : ℤ) :
   let := @HasDerivedCategory.standard.{u, u + 1}
   rfl
 
+/-- The inverse map of `derivedTensorHomologyIso`. -/
+private theorem derivedTensorHomologyIso_inv (n : ℤ) :
+    letI := @HasDerivedCategory.standard.{u, u + 1}
+    (derivedTensorHomologyIso E G n).inv =
+      (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.app
+          (HomologicalComplex.tensorObj E G) ≫
+        (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
+          ((canonicalDerivedTensorProduct R).comparison E G
+            (CochainComplex.Kunneth.kFlat_of_field E)
+            (CochainComplex.Kunneth.kFlat_of_field G)).inv :=
+  rfl
+
+/-- The cohomology of a complex, read in the derived category. -/
+private def homologyToDerived (E : CochainComplex (ModuleCat.{u} R) ℤ) (i : ℤ) :
+    letI := @HasDerivedCategory.standard.{u, u + 1}
+    E.homology i ⟶ (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj
+      (DerivedCategory.Q.obj E) :=
+  letI := @HasDerivedCategory.standard.{u, u + 1}
+  (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) i).inv.app E
+
+attribute [local instance] RingTheory.TorProducts.preservesFiniteColimits_curriedTensor_flip_obj
+
+private theorem homologyToDerived_tensorHom (i j : ℤ) :
+    letI := @HasDerivedCategory.standard.{u, u + 1}
+    (homologyToDerived E i ⊗ₘ homologyToDerived G j) ≫
+        (RingTheory.TorProducts.cohomologyTensorProduct (DerivedCategory.Q.obj E)
+          (DerivedCategory.Q.obj G) i j).map =
+      CochainComplex.tensorHomology E G i j ≫ (derivedTensorHomologyIso E G (i + j)).inv := by
+  let := @HasDerivedCategory.standard.{u, u + 1}
+  have h (E : CochainComplex (ModuleCat.{u} R) ℤ) (i : ℤ) : homologyToDerived E i ≫
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).map (𝟙 (DerivedCategory.Q.obj E)) =
+        homologyToDerived E i := by
+    rw [CategoryTheory.Functor.map_id, Category.comp_id]
+  refine Eq.trans ?_ (((RingTheory.TorProducts.cohomologyTensorProduct (DerivedCategory.Q.obj E)
+    (DerivedCategory.Q.obj G) i j).map_of_kFlat (CochainComplex.Kunneth.kFlat_of_field E)
+      (CochainComplex.Kunneth.kFlat_of_field G) (𝟙 _) (𝟙 _)).trans ?_)
+  · exact congrArg₂ (fun x y ↦ (x ⊗ₘ y) ≫ _) (h E i).symm (h G j).symm
+  · simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.comp_id]
+    exact congrArg (_ ≫ ·) (derivedTensorHomologyIso_inv E G (i + j)).symm
+
+/-- The cohomology product on the classes of cocycles of two complexes over a field is the class of
+the tensor product of the cocycles. -/
+private theorem homologyπ_tensorHom_cohomologyTensorProduct (i j : ℤ) :
+    letI := @HasDerivedCategory.standard.{u, u + 1}
+    (E.homologyπ i ⊗ₘ G.homologyπ j) ≫ (homologyToDerived E i ⊗ₘ homologyToDerived G j) ≫
+        (RingTheory.TorProducts.cohomologyTensorProduct (DerivedCategory.Q.obj E)
+          (DerivedCategory.Q.obj G) i j).map ≫ (derivedTensorHomologyIso E G (i + j)).hom =
+      CochainComplex.tensorCycles E G i j ≫
+        (HomologicalComplex.tensorObj E G).homologyπ (i + j) := by
+  let := @HasDerivedCategory.standard.{u, u + 1}
+  rw [reassoc_of% homologyToDerived_tensorHom E G i j, Iso.inv_hom_id, Category.comp_id,
+    CochainComplex.homologyπ_tensorHomology]
+
 include hE hG in
 /-- **The cohomology product of two complexes with zero differentials, on a summand**: through
 the identifications of the terms with the cohomology, it is the inclusion of the summand
@@ -401,11 +423,7 @@ theorem zeroDifferentialXIso_tensorHom_crossProductCast (i j n : ℤ) (h : i + j
           (derivedTensorHomologyIso E G n).inv := by
   let := @HasDerivedCategory.standard.{u, u + 1}
   subst h
-  have := isKProjective_of_d_eq_zero E hE (fun _ => projective_of_field _)
-  have := isKProjective_of_d_eq_zero G hG (fun _ => projective_of_field _)
-  obtain ⟨z₀, hz₀⟩ := RingTheory.TorProducts.exists_tensorCycles E G i j
-  have key := TorCrossProduct.cohomologyTensorProduct_map_eq_of_isKProjective E G
-    (CochainComplex.Kunneth.kFlat_of_field E) (CochainComplex.Kunneth.kFlat_of_field G) i j z₀ hz₀
+  have key := homologyπ_tensorHom_cohomologyTensorProduct E G i j
   have := E.isIso_iCycles i (i + 1) (by simp) (hE _ _)
   have := G.isIso_iCycles j (j + 1) (by simp) (hG _ _)
   have : IsIso ((E ⊗ G).iCycles (i + j)) :=
@@ -414,10 +432,13 @@ theorem zeroDifferentialXIso_tensorHom_crossProductCast (i j n : ℤ) (h : i + j
   have : IsIso ((E ⊗ G).homologyπ (i + j)) :=
     (HomologicalComplex.tensorObj E G).isIso_homologyπ (i + j - 1) (i + j) (by simp)
       (tensorObj_d_eq_zero E G hE hG _ _)
-  have hz : (inv (E.iCycles i) ⊗ₘ inv (G.iCycles j)) ≫ z₀ =
+  have hi : CochainComplex.tensorCycles E G i j ≫ (E ⊗ G).iCycles (i + j) =
+      (E.iCycles i ⊗ₘ G.iCycles j) ≫ HomologicalComplex.ιTensorObj E G i j (i + j) rfl :=
+    CochainComplex.tensorCycles_i E G i j
+  have hz : (inv (E.iCycles i) ⊗ₘ inv (G.iCycles j)) ≫ CochainComplex.tensorCycles E G i j =
       HomologicalComplex.ιTensorObj E G i j (i + j) rfl ≫ inv ((E ⊗ G).iCycles (i + j)) := by
     rw [← cancel_mono ((E ⊗ G).iCycles (i + j)), Category.assoc,
-      Category.assoc, IsIso.inv_hom_id, Category.comp_id, hz₀, ← Category.assoc,
+      Category.assoc, IsIso.inv_hom_id, Category.comp_id, hi, ← Category.assoc,
       tensorHom_comp_tensorHom, IsIso.inv_hom_id, IsIso.inv_hom_id,
       MonoidalCategory.id_tensorHom_id, Category.id_comp]
   rw [← cancel_mono (derivedTensorHomologyIso E G (i + j)).hom, Category.assoc, Category.assoc,
@@ -459,10 +480,8 @@ theorem bijective_kunnethSum_of_d_eq_zero (n : ℤ) :
 
 omit hE hG
 
-/-- **The cohomology product is natural along morphisms out of a complex with zero differentials
-over a field**, in the reading `crossProductCast` of the degrees. -/
-theorem crossProductCast_naturality_of_d_eq_zero (hE : ∀ i j, E.d i j = 0)
-    (hG : ∀ i j, G.d i j = 0) {K L : @DerivedCat R _ (HasDerivedCategory.standard _)}
+/-- **The cohomology product is natural**, in the reading `crossProductCast` of the degrees. -/
+theorem crossProductCast_naturality {K L : @DerivedCat R _ (HasDerivedCategory.standard _)}
     (u : letI := @HasDerivedCategory.standard.{u, u + 1};
         DerivedCategory.Q.obj E ⟶ K)
     (v : letI := @HasDerivedCategory.standard.{u, u + 1};
@@ -477,11 +496,8 @@ theorem crossProductCast_naturality_of_d_eq_zero (hE : ∀ i j, E.d i j = 0)
             ((canonicalDerivedTensorProductFunctor R).obj K).map v) := by
   let := @HasDerivedCategory.standard.{u, u + 1}
   subst h
-  have := isKProjective_of_d_eq_zero E hE (fun _ => projective_of_field _)
-  have := isKProjective_of_d_eq_zero G hG (fun _ => projective_of_field _)
   simp only [crossProductCast, eqToHom_refl, Category.comp_id]
-  exact RingTheory.TorProducts.cohomologyTensorProduct_naturality_of_isKProjective E G
-    (CochainComplex.Kunneth.kFlat_of_field E) (CochainComplex.Kunneth.kFlat_of_field G) u v i j
+  exact RingTheory.TorProducts.cohomologyTensorProduct_naturality u v i j
 
 /-- Every object of `D(R)`, `R` a field, is isomorphic to the image of a complex with zero
 differentials, in any model of `D(R)`. -/
@@ -522,7 +538,7 @@ theorem bijective_kunnethSum (K L : @DerivedCat R _ (HasDerivedCategory.standard
   refine bijective_toModule_of_comp_mapRange _ _ e _ he hw
     (bijective_kunnethSum_of_d_eq_zero E G hE hG n) fun ij x => ?_
   have := congrArg ModuleCat.Hom.hom
-    (crossProductCast_naturality_of_d_eq_zero E G hE hG eK.hom eL.hom ij.1.1 ij.1.2 n ij.2)
+    (crossProductCast_naturality E G eK.hom eL.hom ij.1.1 ij.1.2 n ij.2)
   rw [ModuleCat.hom_comp, ModuleCat.hom_comp, ModuleCat.hom_tensorHom] at this
   exact LinearMap.congr_fun this x
 

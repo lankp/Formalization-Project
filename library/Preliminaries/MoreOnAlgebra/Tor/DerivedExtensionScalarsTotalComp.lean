@@ -1,58 +1,49 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedExtensionScalarsTotalComp.lean
+StacksFrontier/Homology/Tor/DerivedExtensionScalarsCongr.lean
+StacksFrontier/Homology/Tor/DerivedExtensionScalarsComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarBaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
-@[expose] public noncomputable section
-
 /-!
 # Functoriality of derived extension of scalars in the ring
 
-Derived extension of scalars along a homomorphism of commutative rings is a pseudofunctor from
-rings to derived categories of modules: for `f : A →+* B` and `g : B →+* C` the composite
-`- ⊗ᴸ_A B ⊗ᴸ_B C` is canonically isomorphic to `- ⊗ᴸ_A C`, the identity homomorphism induces the
-identity functor, and these isomorphisms satisfy the cocycle condition and the two unit laws.
-
-The comparison isomorphisms are constructed by uniqueness of maps into a total left derived
-functor, and are isomorphisms because all three comparison maps are isomorphisms on a K-flat
-complex and extension of scalars preserves K-flatness. The cocycle condition and the right unit
-law hold because both sides are maps into the total left derived functor of one and the same
-degreewise extension of scalars, so it suffices to compare them after restricting along the
-localization functor, where they become composites of comparison maps and of the underived
-coherence isomorphisms of `ModuleCat.extendScalars`; the left unit law then follows formally.
+Derived extension of scalars along the identity is the identity functor, and `(- ⊗ᴸ_A B) ⊗ᴸ_B C` is
+`- ⊗ᴸ_A C` for `f : A →+* B` and `g : B →+* C`, naturally. Both isomorphisms come from the universal
+property of the total left derived functor: the comparisons with degreewise extension of scalars are
+isomorphisms on K-flat complexes, and extension of scalars preserves K-flatness.
 
 ## Main definitions
 
-* `CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexComp` and
-  `CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexId`: the scalar-tower
-  composition and the unit isomorphism for degreewise extension of scalars on complexes,
-  followed by localization.
-* `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp`: the composition
-  isomorphism `(- ⊗ᴸ_A B) ⋙ (- ⊗ᴸ_B C) ≅ - ⊗ᴸ_A C` of unbounded derived extension-of-scalars
-  functors.
-* `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsId`: the unit isomorphism
-  identifying derived extension of scalars along the identity with the identity functor.
+* `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp`: the isomorphism `(-
+  ⊗ᴸ_A B) ⋙ (- ⊗ᴸ_B C) ≅ - ⊗ᴸ_A C`.
+* `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsId`: the isomorphism of the
+  identity functor with derived extension of scalars along the identity.
+* `CochainComplex.DerivedExtensionScalars.extendScalarsComparison`: the comparison, its target
+  written as a composite.
+* `DCAG.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso`: the first isomorphism for
+  modules in the universe of the rings.
 
 ## Implementation notes
 
-The two derived categories are instance arguments throughout, as they are in
-`Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars`: `HasDerivedCategory` carries the
-localized
-category as data, so a statement proved at one model says nothing about another, and consumers
-work at locally small models. A composition isomorphism therefore takes three free model
-binders, one for each of the three rings involved, and the cocycle condition takes four.
+`HasDerivedCategory` carries the localized category as data, so each ring has its own model.
 
 ## References
 
-* [The Stacks Project, Tag 06Y5](https://stacks.math.columbia.edu/tag/06Y5)
+* [Stacks Project, Tag 06Y5](https://stacks.math.columbia.edu/tag/06Y5)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory
 
@@ -62,9 +53,9 @@ namespace CochainComplex.DerivedExtensionScalars
 
 variable {A B C D : Type u} [CommRing A] [CommRing B] [CommRing C] [CommRing D]
 
-/-- The scalar-tower isomorphism for degreewise extension of scalars on cochain complexes,
-followed by the localization functor to the derived category. -/
-public def extensionOfScalarsComplexComp
+/-- Degreewise extension of scalars along a composite, followed by localization, is the composite of
+the two. -/
+def extensionOfScalarsComplexComp
     [HasDerivedCategory.{wC} (ModuleCat.{max u v} C)] (f : A →+* B) (g : B →+* C) :
     extensionOfScalarsComplex.{u, u, v} (g.comp f) ≅
       (ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex
@@ -75,9 +66,9 @@ public def extensionOfScalarsComplexComp
       (ModuleCat.extendScalarsComp.{u, max u v} f g) (ComplexShape.up ℤ))
     DerivedCategory.Q
 
-/-- Degreewise extension of scalars along the identity homomorphism, followed by localization,
-is the localization functor. -/
-public def extensionOfScalarsComplexId (R : Type u) [CommRing R]
+/-- Degreewise extension of scalars along the identity, followed by localization, is localization.
+-/
+def extensionOfScalarsComplexId (R : Type u) [CommRing R]
     [HasDerivedCategory.{wA} (ModuleCat.{max u v} R)] :
     extensionOfScalarsComplexGeneral.{u, v, u} (RingHom.id R) ≅
       DerivedCategory.Q (C := ModuleCat.{max u v} R) :=
@@ -92,8 +83,8 @@ variable [HasDerivedCategory.{wA} (ModuleCat.{max u v} A)]
   [HasDerivedCategory.{wB} (ModuleCat.{max u v} B)]
   [HasDerivedCategory.{wC} (ModuleCat.{max u v} C)]
 
-/-- The comparison from the composite of two derived extension-of-scalars functors to
-degreewise extension of scalars along the composite ring homomorphism. -/
+/-- The comparison of the composite of two derived extensions of scalars with degreewise extension
+of scalars along the composite. -/
 private def compComparison (f : A →+* B) (g : B →+* C) :
     DerivedCategory.Q ⋙ ((totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
       (totalDerivedExtensionScalars.{u, u, v} g).functor) ⟶
@@ -117,8 +108,8 @@ private lemma compComparison_app (f : A →+* B) (g : B →+* C)
         (extensionOfScalarsComplexComp.{u, v, wC} f g).inv.app P :=
   rfl
 
-/-- The map from the composite of two derived extension-of-scalars functors to derived
-extension of scalars along the composite, induced by the universal property. -/
+/-- The map from the composite of two derived extensions of scalars to the one along the composite,
+by the universal property. -/
 private def compHom (f : A →+* B) (g : B →+* C) :
     (totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
       (totalDerivedExtensionScalars.{u, u, v} g).functor ⟶
@@ -128,7 +119,7 @@ private def compHom (f : A →+* B) (g : B →+* C) :
     (HomologicalComplex.quasiIso (ModuleCat.{max u v} A) (.up ℤ)) _
     (compComparison f g)
 
-/-- The defining factorization of the induced map through the comparisons. -/
+/-- The map `compHom` followed by the comparison is `compComparison`. -/
 private lemma compHom_fac (f : A →+* B) (g : B →+* C)
     (P : CochainComplex (ModuleCat.{max u v} A) ℤ) :
     (compHom.{u, v} f g).app (DerivedCategory.Q.obj P) ≫
@@ -139,8 +130,8 @@ private lemma compHom_fac (f : A →+* B) (g : B →+* C)
     (HomologicalComplex.quasiIso (ModuleCat.{max u v} A) (.up ℤ)) _
     (compComparison f g) P
 
-/-- The induced map is an isomorphism, since all three comparisons are isomorphisms on a
-K-flat complex and every object is the image of one. -/
+/-- The map `compHom` is an isomorphism: the comparisons are isomorphisms on K-flat complexes, and
+every object is the image of one. -/
 private lemma isIso_compHom_app (f : A →+* B) (g : B →+* C)
     (X : DerivedCategory (ModuleCat.{max u v} A)) :
     IsIso ((compHom.{u, v} f g).app X) := by
@@ -165,17 +156,30 @@ private lemma isIso_compHom_app (f : A →+* B) (g : B →+* C)
   exact (NatTrans.isIso_app_iff_of_iso (compHom.{u, v} f g)
     (asIso (DerivedCategory.Q.map p) ≪≫ DerivedCategory.Q.objObjPreimageIso X)).mp (hα P hP)
 
-/-- **The composition isomorphism for derived extension of scalars.** Deriving extension of
-scalars along `f : A →+* B` and then along `g : B →+* C` is deriving extension of scalars along
-`g.comp f`. -/
+/-- Derived extension of scalars along `f : A →+* B` and then along `g : B →+* C` is derived
+extension of scalars along `g.comp f`. -/
 @[no_expose]
-public def totalDerivedExtensionScalarsComp (f : A →+* B) (g : B →+* C) :
+def totalDerivedExtensionScalarsComp (f : A →+* B) (g : B →+* C) :
     (totalDerivedExtensionScalars.{u, u, v} f).functor ⋙
         (totalDerivedExtensionScalars.{u, u, v} g).functor ≅
       (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).functor :=
   @asIso _ _ _ _ (compHom.{u, v} f g)
     (@NatIso.isIso_of_isIso_app _ _ _ _ _ _ (compHom.{u, v} f g)
       fun X ↦ isIso_compHom_app.{u, v} f g X)
+
+/-- The isomorphism `totalDerivedExtensionScalarsComp` is compatible with the comparisons of the
+three functors with degreewise extension of scalars. -/
+theorem totalDerivedExtensionScalarsComp_hom_app_comp_comparison (f : A →+* B) (g : B →+* C)
+    (P : CochainComplex (ModuleCat.{max u v} A) ℤ) :
+    (totalDerivedExtensionScalarsComp.{u, v} f g).hom.app (DerivedCategory.Q.obj P) ≫
+        (totalDerivedExtensionScalars.{u, u, v} (g.comp f)).comparison.app P =
+      (totalDerivedExtensionScalars.{u, u, v} g).functor.map
+          ((totalDerivedExtensionScalars.{u, u, v} f).comparison.app P) ≫
+        (totalDerivedExtensionScalars.{u, u, v} g).comparison.app
+          (((ModuleCat.extendScalars.{u, u, max u v} f).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj P) ≫
+        (extensionOfScalarsComplexComp.{u, v, wC} f g).inv.app P :=
+  compHom_fac f g P
 
 end Comp
 
@@ -184,10 +188,9 @@ section Unit
 variable [HasDerivedCategory.{wA} (ModuleCat.{max u v} A)]
   [HasDerivedCategory.{wB} (ModuleCat.{max u v} B)]
 
-/-- **The unit isomorphism for derived extension of scalars.** Derived extension of scalars
-along the identity homomorphism of `R` is the identity functor of `D(R)`. -/
+/-- Derived extension of scalars along the identity of `R` is the identity functor of `D(R)`. -/
 @[no_expose]
-public def totalDerivedExtensionScalarsId (R : Type u) [CommRing R]
+def totalDerivedExtensionScalarsId (R : Type u) [CommRing R]
     [HasDerivedCategory.{wA} (ModuleCat.{max u v} R)] :
     𝟭 (DerivedCategory (ModuleCat.{max u v} R)) ≅
       (totalDerivedExtensionScalars.{u, u, v} (RingHom.id R)).functor := by
@@ -205,6 +208,54 @@ public def totalDerivedExtensionScalarsId (R : Type u) [CommRing R]
 
 end Unit
 
+/-- The comparison of derived extension of scalars along `ψ` with degreewise extension of scalars,
+its target written as a composite with the localization functor. -/
+def extendScalarsComparison (ψ : A →+* C)
+    [HasDerivedCategory.{wA} (ModuleCat.{u} A)] [HasDerivedCategory.{wC} (ModuleCat.{u} C)] :
+    DerivedCategory.Q ⋙ (totalDerivedExtensionScalars.{u, u, u} ψ).functor ⟶
+      (ModuleCat.extendScalars.{u, u, u} ψ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q :=
+  (totalDerivedExtensionScalars.{u, u, u} ψ).comparison
+
 end CochainComplex.DerivedExtensionScalars
 
-end
+namespace DCAG.DerivedExtensionScalarsComp
+
+open CochainComplex.DerivedExtensionScalars
+
+attribute [local instance] HasDerivedCategory.standard
+
+variable {R S T : Type u} [CommRing R] [CommRing S] [CommRing T] (f : R →+* S) (g : S →+* T)
+
+/-- Degreewise extension of scalars along `f` and then along `g`, followed by localization, is
+degreewise extension of scalars along `g ∘ f`. -/
+def extensionScalarsComplexCompIso :
+    (ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        extensionOfScalarsComplex.{u, u, u} g ≅
+      extensionOfScalarsComplex.{u, u, u} (g.comp f) :=
+  Functor.isoWhiskerRight
+    (Functor.mapHomologicalComplexCompIso (ModuleCat.extendScalarsComp f g).symm
+      (ComplexShape.up ℤ)) DerivedCategory.Q
+
+/-- The isomorphism `totalDerivedExtensionScalarsComp` for modules in the universe of the rings and
+the standard models of the derived categories. -/
+def derivedExtensionScalarsCompIso :
+    (totalDerivedExtensionScalars.{u, u, u} f).functor ⋙
+        (totalDerivedExtensionScalars.{u, u, u} g).functor ≅
+      (totalDerivedExtensionScalars.{u, u, u} (g.comp f)).functor :=
+  totalDerivedExtensionScalarsComp.{u, u} f g
+
+/-- The isomorphism `derivedExtensionScalarsCompIso` is compatible with the comparisons of the three
+functors with degreewise extension of scalars. -/
+theorem derivedExtensionScalarsCompIso_hom_app_comp_comparison
+    (P : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (derivedExtensionScalarsCompIso f g).hom.app (DerivedCategory.Q.obj P) ≫
+        (totalDerivedExtensionScalars.{u, u, u} (g.comp f)).comparison.app P =
+      (totalDerivedExtensionScalars.{u, u, u} g).functor.map
+          ((totalDerivedExtensionScalars.{u, u, u} f).comparison.app P) ≫
+        (totalDerivedExtensionScalars.{u, u, u} g).comparison.app
+          (((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
+        (extensionScalarsComplexCompIso f g).hom.app P :=
+  totalDerivedExtensionScalarsComp_hom_app_comp_comparison.{u, u} f g P
+
+end DCAG.DerivedExtensionScalarsComp

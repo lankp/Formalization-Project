@@ -5,12 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentArtinRees
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModuleCoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingGeneratorOpenSubspace
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CoherentCompletionFunctor
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.DbCoh
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Supported.Defs
 public import Preliminaries.HomologicalAlgebra.SerreClass
@@ -45,8 +53,6 @@ namespace DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
@@ -64,8 +70,7 @@ theorem cohSupported_iff_exists_idealPowSubmodule_eq_bot (hX : IsNoetherianSpace
     cohSupported X (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι)) M ↔
       ∃ n, idealPowSubmodule (definingIdeals B S hS X Z) n M.obj = ⊥ := by
   rw [range_pointsMap_ι_eq_idealZeroLocus]
-  exact (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
-    B.contains_terminal X hX M.obj
+  exact (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS X hX M.obj
     M.property _ (isQuasicoherentOnSite_definingIdeals B S hS X Z)).symm
 
 open DCAG.SheafOfModules.ImageSubsheaf in
@@ -80,7 +85,7 @@ theorem exists_idealPowSubmodule_inf_eq_bot (hX : IsNoetherianSpace X)
       monoRangeSubmodule k.hom = ⊥ := by
   set I := definingIdeals B S hS X Z
   obtain ⟨d, hd⟩ := (cohSupported_iff_exists_idealPowSubmodule_eq_bot hX Z K).1 hK
-  obtain ⟨c, hc⟩ := exists_idealPowSmul_inf_eq B S hS X.1 X.2 B.contains_terminal hX M.obj
+  obtain ⟨c, hc⟩ := exists_idealPowSmul_inf_eq B S hS X.1 X.2 hX M.obj
     M.property
     (monoRangeSubmodule k.hom)
     (SheafOfModules.IsQuasicoherentOnSite.of_iso (monoRangeSubmoduleIso k.hom)

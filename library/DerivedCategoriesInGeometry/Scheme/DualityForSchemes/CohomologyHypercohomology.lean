@@ -2,64 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/CohomologyHypercohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.CohomologyZeroLinear.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProperOverFieldDuality
-public import SchemeTheory.Varieties.EulerCharIso.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleRightDerived
-public import Preliminaries.CohomologyOfSheaves.CechToCohomology.AcyclicCovering
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
+public import SchemeTheory.CohomologyOfSchemes.CohomologyZeroLinear.Basic
 
 /-!
-# Sheaf cohomology against hypercohomology, over the base field
+# Sheaf cohomology is hypercohomology of the sheaf in degree zero
 
-Let `k` be a field, `f : X ⟶ Spec k` a scheme over `k` and `ℱ` a sheaf of `𝒪_X`-modules. There
-are two `k`-vector spaces called `Hⁿ(X, ℱ)`:
-
-* `AlgebraicGeometry.cohomologyOverField k f ℱ n`, the `n`-th classical right derived functor of
-  global sections with its scalars restricted along the structure morphism; and
-* `DCAG.Duality.derivedCohomologyOverField f (ℱ[0]) n`, the degree-`n` cohomology of
-  `RΓ(X, -) : D(𝒪_X) ⥤ D(k)` applied to `ℱ` placed in degree zero.
-
-This file identifies them as objects of `ModuleCat k`, naturally in `ℱ`.
+Let `f : X ⟶ Spec k` be a scheme over a field and `ℱ` an `𝒪_X`-module.  The derived functor
+cohomology `Hⁿ(X, ℱ)`, as a vector space over `k`, is the cohomology in degree `n` of `RΓ(X, ℱ)`,
+for `RΓ(X, -) : D(𝒪_X) ⥤ D(k)`, naturally in `ℱ`.
 
 ## Main definitions
 
-* `DCAG.Duality.rightDerivedCompRestrictScalarsIso`: an exact restriction of scalars commutes
-  with right derived functors.
-* `DCAG.Duality.rightDerivedGlobalSectionsIsoDerivedCohomology`: the comparison
-  `Rⁿ Γ(X, -) ≅ Hⁿ(RΓ(X, -)) ∘ (-)[0]` over an arbitrary base ring.
-* `DCAG.Duality.cohomologyOverFieldFunctorIsoDerivedCohomology`: the comparison over `k`, as a
-  natural isomorphism of functors `X.Modules ⥤ ModuleCat k`.
-* `DCAG.Duality.cohomologyOverFieldIsoDerivedCohomologyOverField`: its component at `ℱ`, an
-  isomorphism `Hⁿ(X, ℱ) ≅ H^n(X, ℱ[0])` in `ModuleCat k`.
+* `DCAG.Duality.rightDerivedGlobalSectionsIsoDerivedCohomology`: the comparison over an arbitrary
+  base ring.
+* `DCAG.Duality.cohomologyOverFieldFunctorIsoDerivedCohomology`: the comparison over `k`, as an
+  isomorphism of functors.
+* `DCAG.Duality.cohomologyOverFieldIsoDerivedCohomologyOverField`: its value at `ℱ`.
 
 ## Main results
 
-* `DCAG.Duality.cohomologyOverFieldIsoDerivedCohomologyOverField_naturality`: the comparison
-  intertwines `Hⁿ(X, φ)` with the map induced by `φ` on hypercohomology.
-* `DCAG.Duality.cohomologyOverFieldIsoDerivedCohomologyOverField_cohomologyOverFieldMap`: the
-  same with the left-hand map written as `AlgebraicGeometry.cohomologyOverFieldMap`.
-
-## References
-
-* [Stacks Project, Tag 0BS2](https://stacks.math.columbia.edu/tag/0BS2)
-* [Stacks Project, Tag 01E3](https://stacks.math.columbia.edu/tag/01E3)
-* [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
+* `DCAG.Duality.cohomologyOverFieldIsoDerivedCohomologyOverField_naturality`: the comparison is
+  natural in `ℱ`.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
 
@@ -69,26 +47,20 @@ namespace DCAG.Duality
 
 /-! ### Restriction of scalars out of a right derived functor -/
 
-/-- An exact restriction of scalars may be pulled out of a right derived functor: if
-`e : E ⋙ ModuleCat.restrictScalars φ ≅ H` then `Rⁿ E` followed by restriction of scalars along
-`φ` is `Rⁿ H`, naturally in the object. The additivity of `E` and of `H` are named instance
-arguments `hE` and `hH`. -/
+/-- An exact restriction of scalars commutes with right derived functors: if `E ⋙
+ModuleCat.restrictScalars φ ≅ H`, then `Rⁿ E ⋙ ModuleCat.restrictScalars φ ≅ Rⁿ H`. -/
 def rightDerivedCompRestrictScalarsIso {R S : Type u} [Ring R] [Ring S] (φ : R →+* S)
     {C : Type*} [Category* C] [Abelian C] [HasInjectiveResolutions C]
     (E : C ⥤ ModuleCat.{u} S) [hE : E.Additive] (H : C ⥤ ModuleCat.{u} R) [hH : H.Additive]
     (e : E ⋙ ModuleCat.restrictScalars φ ≅ H) (n : ℕ) :
     E.rightDerived n ⋙ ModuleCat.restrictScalars φ ≅ H.rightDerived n :=
-  letI : (ModuleCat.restrictScalars φ).PreservesHomology :=
-    DCAG.Cohomology.CechAcyclic.preservesHomology_restrictScalars φ
   DCAG.Cohomology.ModuleComparison.rightDerivedCompIso E (ModuleCat.restrictScalars φ) H e n
 
 /-! ### The comparison over an arbitrary base ring -/
 
 variable {A : Type u} [CommRing A] {X : Scheme.{u}}
 
-/-- `Rⁿ Γ(X, -) ≅ Hⁿ(RΓ(X, -)) ∘ (-)[0]` over the base ring `A`: the degree-`n` cohomology of
-unbounded derived global sections at a module placed in degree zero is the `n`-th classical right
-derived functor of `A`-linear global sections, naturally in the module. -/
+/-- `Rⁿ Γ(X, ℱ) ≅ Hⁿ(RΓ(X, ℱ))` over the base ring `A`, naturally in the module `ℱ`. -/
 def rightDerivedGlobalSectionsIsoDerivedCohomology (f : X ⟶ Spec (.of A))
     [HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} A)] (n : ℕ) :
     (globalSectionsOver f).rightDerived n ≅
@@ -102,25 +74,18 @@ def rightDerivedGlobalSectionsIsoDerivedCohomology (f : X ⟶ Spec (.of A))
 
 variable (k : Type u) [Field k] (f : X ⟶ Spec (.of k))
 
-/-- Global sections over `k` are evaluation on the whole space followed by restriction of scalars
-along `f.appLE ⊤ ⊤`, as an isomorphism with `AlgebraicGeometry.globalSectionsOver f`. -/
+/-- Global sections over `k` are the sections on `X` with scalars restricted along `f.appLE ⊤ ⊤`.
+-/
 def evaluationCompRestrictScalarsIsoGlobalSectionsOver :
     _root_.SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens)) ⋙
         restrictScalarsOverBase k f ≅
       globalSectionsOver f :=
   Functor.isoWhiskerLeft _ (eqToIso (congrArg
-    (fun m => ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ m).hom)
+    (fun m ↦ ModuleCat.restrictScalars ((Scheme.ΓSpecIso (.of k)).inv ≫ m).hom)
     (Scheme.Hom.appLE_eq_app f (U := ⊤))))
 
-/-- Sheaf cohomology over a field is hypercohomology of the module in degree zero, as a natural
-isomorphism of functors `X.Modules ⥤ ModuleCat k`:
-
-`Hⁿ(X, -) ≅ (-)[0] ⋙ RΓ(X, -) ⋙ H^n`.
-
-The left-hand side is `AlgebraicGeometry.cohomologyOverFieldFunctor`, the `n`-th classical right
-derived functor of global sections read over `k`; the right-hand side is the functor whose value
-at `ℱ` is `DCAG.Duality.derivedCohomologyOverField f (ℱ[0]) n`. -/
-@[ega "III 6.2.1" "special case"]
+/-- `Hⁿ(X, ℱ) ≅ Hⁿ(RΓ(X, ℱ))` over a field `k`, naturally in the module `ℱ`.  See also [EGA, III
+6.2.1]. -/
 def cohomologyOverFieldFunctorIsoDerivedCohomology (n : ℕ) :
     cohomologyOverFieldFunctor k f n ≅
       DerivedCategory.singleFunctor X.Modules 0 ⋙ derivedGlobalSectionsOver f ⋙
@@ -133,15 +98,13 @@ def cohomologyOverFieldFunctorIsoDerivedCohomology (n : ℕ) :
       (hH := AlgebraicGeometry.globalSectionsOver_additive f) ≪≫
     rightDerivedGlobalSectionsIsoDerivedCohomology f n
 
-/-- `Hⁿ(X, ℱ) ≅ H^n(X, ℱ[0])` in `ModuleCat k`: the `n`-th sheaf cohomology of `ℱ` over the base
-field is the degree-`n` hypercohomology of `ℱ` placed in degree zero. -/
+/-- The isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(RΓ(X, ℱ))` over a field `k`. -/
 def cohomologyOverFieldIsoDerivedCohomologyOverField (F : X.Modules) (n : ℕ) :
     cohomologyOverField k f F n ≅
       derivedCohomologyOverField f ((DerivedCategory.singleFunctor X.Modules 0).obj F) (n : ℤ) :=
   (cohomologyOverFieldFunctorIsoDerivedCohomology k f n).app F
 
-/-- The comparison is natural in the module: it intertwines `Hⁿ(X, φ)` with the map `φ` induces
-on hypercohomology. -/
+/-- The isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(RΓ(X, ℱ))` is natural in `ℱ`. -/
 theorem cohomologyOverFieldIsoDerivedCohomologyOverField_naturality (n : ℕ) {F G : X.Modules}
     (φ : F ⟶ G) :
     (cohomologyOverFieldFunctor k f n).map φ ≫
@@ -151,8 +114,8 @@ theorem cohomologyOverFieldIsoDerivedCohomologyOverField_naturality (n : ℕ) {F
           DerivedCategory.homologyFunctor (ModuleCat.{u} k) (n : ℤ)).map φ :=
   (cohomologyOverFieldFunctorIsoDerivedCohomology k f n).hom.naturality φ
 
-/-- The comparison intertwines `AlgebraicGeometry.cohomologyOverFieldMap` with the map induced
-on hypercohomology. -/
+/-- The isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(RΓ(X, ℱ))` is natural in `ℱ`, with the map on `Hⁿ(X, ℱ)` written
+as `AlgebraicGeometry.cohomologyOverFieldMap`. -/
 theorem cohomologyOverFieldIsoDerivedCohomologyOverField_cohomologyOverFieldMap (n : ℕ)
     {F G : X.Modules} (φ : F ⟶ G) :
     cohomologyOverFieldMap k f φ n ≫
@@ -164,5 +127,3 @@ theorem cohomologyOverFieldIsoDerivedCohomologyOverField_cohomologyOverFieldMap 
   exact cohomologyOverFieldIsoDerivedCohomologyOverField_naturality k f n φ
 
 end DCAG.Duality
-
-end

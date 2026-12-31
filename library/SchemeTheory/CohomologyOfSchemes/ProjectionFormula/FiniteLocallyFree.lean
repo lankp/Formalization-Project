@@ -182,7 +182,7 @@ theorem isIso_projectionFormulaMap_of_restrict_free
     (V : X.carrier → X.Opens) (hx : ∀ x, x ∈ V x)
     (e : ∀ x, openRestrictModule (V x) H ≅ SheafOfModules.free.{u} (I x)) :
     IsIso (projectionFormulaMap f.toLRSHom.toShHom G H) := by
-  refine AffineBaseChange.isIso_of_isIso_restrict
+  refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrict
     (show (show X.Modules from _) ⟶ (show X.Modules from _) from
       projectionFormulaMap f.toLRSHom.toShHom G H) V (IsOpenCover.mk ?_) fun x =>
     isIso_openRestrictHom_projectionFormulaMap_of_isIso f G H (V x)

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
@@ -16,7 +17,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Basic
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackStructureSheaf
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.TensorPerfect
 
 /-!
@@ -112,8 +113,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -143,12 +142,11 @@ theorem isQcqs_fst (hTqs : IsQuasiSeparatedSpace T)
       IsQuasiSeparated B S hS (pullback.fst f₁ f₂).hom := by
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ f₂).flip
   exact ⟨isQuasiCompact_of_isPullback B S hS sq
-    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal T.2
+    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) T.2
       hTqs hY₂qc
     f₂.hom),
     isQuasiSeparated_of_isPullback B S hS sq
       ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal
       Y₂.2 hY₂qs f₂.hom)⟩
 
 /-- **`Y₁ ×_T Y₂` is quasi-compact and quasi-separated** for `Y₁`, `Y₂` qcqs and `T`
@@ -160,7 +158,7 @@ theorem pullback_isQcqs (hTqs : IsQuasiSeparatedSpace T)
       IsQuasiSeparatedSpace (pullback f₁ f₂) := by
   obtain ⟨hqc, hqs⟩ := isQcqs_fst f₁ f₂ hTqs hY₂qc hY₂qs
   exact ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y₁.2 hY₁qc _ hqc,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal (pullback f₁ f₂).2
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS (pullback f₁ f₂).2
       hY₁qs hqs⟩
 
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`), compactness: for `Y₁`, `Y₂` qcqs, `T`
@@ -387,12 +385,11 @@ theorem isCompactGeneratorQc_boxObj_of_conservative {T Y₁ Y₂ U : AlgebraicSp
   exact isZero_of_orthogonal_box f₁ f₂ s
     hP₁.isZero hP₂.isZero (hP₂.perf hY₂qc hY₂qs) hg₁qc hg₁qs hs hsurj
     (isQuasiCompact_of_isPullback B S hS sq
-      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal
+      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS)
         T.2 hTqs hUqc (s ≫
       f₁).hom))
     (isQuasiSeparated_of_isPullback B S hS sq
-      ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-        B.contains_terminal U.2
+      ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) U.2
       hUqs (s ≫ f₁).hom)) hcons hE horth
 
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`) **when `f₁` is affine**: for `f₁ : Y₁ ⟶ T` affine and

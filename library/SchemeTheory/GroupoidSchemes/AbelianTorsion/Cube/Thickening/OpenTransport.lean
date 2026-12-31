@@ -2,11 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/Thickening/OpenTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 
 /-!
 # Transporting triviality over an open of a chart to an open of the base
@@ -32,7 +36,7 @@ universe u
 
 namespace DCAG.CubeOpenAtUnit
 
-/-- **Triviality of a pullback depends only on the source up to isomorphism over the target.**
+/-- Triviality of a pullback depends only on the source up to isomorphism over the target.
 If `e : Y ≅ Y'` satisfies `e.hom ≫ a' = a` and the pullback of `N` along `a'` is trivial, so is
 its pullback along `a`. -/
 theorem isTrivial_of_iso_over {P Y Y' : Scheme.{u}}
@@ -71,7 +75,7 @@ theorem pullbackImageIso_hom_fst {P Z T : Scheme.{u}} (c : P ⟶ Z) (φ : T ⟶ 
       pullback.fst c (φ ''ᵁ U').ι :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
-/-- **Triviality over an open of a chart gives triviality over its image.** For `c : P ⟶ Z`,
+/-- Triviality over an open of a chart gives triviality over its image. For `c : P ⟶ Z`,
 an open immersion `φ : T ⟶ Z` and an open `U'` of `T`, if the pullback of `N` to
 `(P ×_Z T) ×_T U'` is trivial, so is its pullback to `P ×_Z φ(U')`. -/
 theorem isTrivial_pullback_fst_image {P Z T : Scheme.{u}} (c : P ⟶ Z) (φ : T ⟶ Z)

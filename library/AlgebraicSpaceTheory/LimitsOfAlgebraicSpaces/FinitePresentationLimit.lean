@@ -2,50 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/FinitePresentationLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineLimitExistence
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.NoetherianApproximation
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.RelativeApproximation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import SchemeTheory.Descent.LocalProperties.Noetherian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
 
 /-!
-# Consequences of finite type over `Spec ℤ` for a space over `Spec ℤ`
+# Algebraic spaces of finite type over `Spec ℤ`
 
-Stacks 09NS writes a quasi-compact quasi-separated algebraic space `X` over a quasi-separated
-algebraic space `Y` as a directed inverse limit of algebraic spaces of finite presentation over
-`Y` with affine transition morphisms. Its route goes through Stacks 0GS3, which presents a
-morphism of quasi-compact quasi-separated algebraic spaces over `Spec ℤ` as a limit of morphisms
-whose sources and targets are quasi-separated and *of finite type over `Spec ℤ`*, and the stages
-have then to be recognised as being of finite presentation over each other, for which what is
-needed about a stage is quasi-compactness and local Noetherianity.
+An algebraic space over `Spec ℤ` whose structure morphism is of finite type is quasi-compact and
+locally Noetherian. A presheaf on the big fppf site of `Spec ℤ` is isomorphic to its view over the
+terminal scheme, and one is of finite type if and only if the other is.
 
-An algebraic space on the big fppf site of the terminal scheme whose structure morphism is of
-finite type is quasi-compact and is locally Noetherian in the étale-local sense of Stacks 03E6. A
-presheaf on that site is identified with its own view over the terminal scheme, which converts
-the finite-type condition as the conclusion of Stacks 0GS3 records it, about the view, into the
-same condition about the space.
+## Main definitions
+
+* `AlgebraicGeometry.Space.selfIsoViewOverIntegers`: a presheaf on the big fppf site of the
+  terminal scheme is isomorphic to its own view over the terminal scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.selfIso_viewOverIntegers`: a presheaf on the big fppf site of the
-  terminal scheme is its own view over the terminal scheme.
-* `AlgebraicGeometry.Space.isFiniteType_terminal_of_isFiniteType_viewOverIntegers`: the
-  finite-type condition transfers from the view to the space.
-* `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isFiniteType_terminal`: a space of finite type
-  over `Spec ℤ` is quasi-compact.
-
-## Implementation notes
-
-Quasi-compactness of the terminal presheaf is obtained from the object `Over.mk (𝟙 (B.obj hZ))`
-of the site, which represents it and whose underlying scheme is the terminal scheme, affine
-because it is isomorphic to the spectrum of `ULift ℤ`; local Noetherianity of that scheme is the
-Noetherianity of `ULift ℤ`.
+* `AlgebraicGeometry.Space.isFiniteType_terminal_of_isFiniteType_viewOverIntegers`: an algebraic
+  space over the terminal scheme whose view over the terminal scheme is of finite type over it is
+  itself of finite type over it.
+* `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isFiniteType_terminal`: an algebraic space of
+  finite type over `Spec ℤ` is quasi-compact.
 
 ## References
 
@@ -64,72 +51,72 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### The view over `Spec ℤ` of a space already over `Spec ℤ` -/
+/-! ### The view over `Spec ℤ` of a space over `Spec ℤ` -/
 
 section Terminal
 
-variable (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
+variable (B : BigFppfSite.{u})
 
-/-- **A presheaf on the big fppf site of the terminal scheme is its own view over the terminal
-scheme.** The view is relocalization along the structure morphism of the base, which over the
-terminal scheme is the identity, and relocalization along an identity is the identity functor,
-being left adjoint to restriction along `CategoryTheory.Over.mapId`. -/
-def selfIso_viewOverIntegers (F : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) :
-    F ≅ viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F :=
-  have hg : (𝟙 (B.obj hZ) : B.obj hZ ⟶ B.obj hZ) =
-      (⟨terminal.from (⊤_ Scheme.{u})⟩ : B.obj hZ ⟶ B.obj hZ) :=
+/-- A presheaf on the big fppf site of the terminal scheme is isomorphic to its own view over the
+terminal scheme. -/
+def selfIsoViewOverIntegers (F : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :
+    F ≅ viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F :=
+  have hg : (𝟙 (B.obj B.contains_terminal) : B.obj B.contains_terminal ⟶ B.obj B.contains_terminal)
+    =
+      (⟨terminal.from (⊤_ Scheme.{u})⟩ : B.obj B.contains_terminal ⟶ B.obj B.contains_terminal) :=
     B.inclusion.map_injective (terminal.hom_ext _ _)
-  let hrestrict : (𝟭 ((Over (B.obj hZ))ᵒᵖ ⥤ Type u)) ≅
-      OverShriek.relocalizeRestrict (𝟙 (B.obj hZ)) :=
-    (Functor.whiskeringLeft (Over (B.obj hZ))ᵒᵖ (Over (B.obj hZ))ᵒᵖ (Type u)).mapIso
-      (NatIso.op (Over.mapId (B.obj hZ)))
-  let hfunctor : OverShriek.relocalizePresheafFunctor (𝟙 (B.obj hZ)) ≅
-      𝟭 ((Over (B.obj hZ))ᵒᵖ ⥤ Type u) :=
-    Adjunction.leftAdjointUniq (OverShriek.relocalizeAdjunction (𝟙 (B.obj hZ)))
+  let hrestrict : (𝟭 ((Over (B.obj B.contains_terminal))ᵒᵖ ⥤ Type u)) ≅
+      OverShriek.relocalizeRestrict (𝟙 (B.obj B.contains_terminal)) :=
+    (Functor.whiskeringLeft (Over (B.obj B.contains_terminal))ᵒᵖ
+      (Over (B.obj B.contains_terminal))ᵒᵖ (Type u)).mapIso
+      (NatIso.op (Over.mapId (B.obj B.contains_terminal)))
+  let hfunctor : OverShriek.relocalizePresheafFunctor (𝟙 (B.obj B.contains_terminal)) ≅
+      𝟭 ((Over (B.obj B.contains_terminal))ᵒᵖ ⥤ Type u) :=
+    Adjunction.leftAdjointUniq (OverShriek.relocalizeAdjunction (𝟙 (B.obj B.contains_terminal)))
       (Adjunction.id.ofNatIsoRight hrestrict)
   (hfunctor.app F).symm ≪≫
-    eqToIso (congrArg (fun m => (OverShriek.relocalizePresheafFunctor m).obj F) hg)
+    eqToIso (congrArg (fun m ↦ (OverShriek.relocalizePresheafFunctor m).obj F) hg)
 
-variable {F : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
+variable {F : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
 
 /-- An algebraic space over the terminal scheme whose view over the terminal scheme is of finite
 type over it is itself of finite type over it. -/
 theorem isFiniteType_terminal_of_isFiniteType_viewOverIntegers
-    (h : IsFiniteType B (⊤_ Scheme.{u}) hZ
-      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F))) :
-    IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from F) := by
-  refine ⟨(isLocallyOfFiniteType_terminal_iff_of_iso B (⊤_ Scheme.{u}) hZ
-    (selfIso_viewOverIntegers B hZ F)).mpr h.1, ?_⟩
-  have hsq : IsPullback (selfIso_viewOverIntegers B hZ F).hom (terminal.from F)
-      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F))
-      (𝟙 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u))) :=
+    (h : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal
+      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F))) :
+    IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal (terminal.from F) := by
+  refine ⟨(isLocallyOfFiniteType_terminal_iff_of_iso B (⊤_ Scheme.{u}) B.contains_terminal
+    (selfIsoViewOverIntegers B F)).mpr h.1, ?_⟩
+  have hsq : IsPullback (selfIsoViewOverIntegers B F).hom (terminal.from F)
+      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F))
+      (𝟙 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u))) :=
     IsPullback.of_horiz_isIso ⟨terminal.hom_ext _ _⟩
-  exact isQuasiCompact_of_isPullback B (⊤_ Scheme.{u}) hZ hsq h.2
+  exact isQuasiCompact_of_isPullback B (⊤_ Scheme.{u}) B.contains_terminal hsq h.2
 
 /-- The presheaf represented by the identity of the base is isomorphic to the terminal presheaf. -/
 private def yonedaMkIdIsoTerminal :
-    yoneda.obj (Over.mk (𝟙 (B.obj hZ)) : BigFppfOver B (⊤_ Scheme.{u}) hZ) ≅
-      ⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) :=
-  ((Over.mkIdTerminal (X := B.obj hZ)).isTerminalObj yoneda _).uniqueUpToIso terminalIsTerminal
+    yoneda.obj (Over.mk (𝟙 (B.obj B.contains_terminal)) :
+      BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal) ≅
+      ⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :=
+  ((Over.mkIdTerminal (X := B.obj B.contains_terminal)).isTerminalObj yoneda _).uniqueUpToIso
+    terminalIsTerminal
 
-/-- **An algebraic space of finite type over `Spec ℤ` is quasi-compact.** Its structure morphism
-is quasi-compact and the terminal presheaf is quasi-compact, being represented by the identity of
-the base, whose underlying scheme is the terminal scheme, which is affine. -/
+/-- An algebraic space of finite type over `Spec ℤ` is quasi-compact. -/
 theorem isQuasiCompactSpace_of_isFiniteType_terminal
-    (h : IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from F)) :
-    IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ F := by
+    (h : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal (terminal.from F)) :
+    IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal F := by
   have hTaff : IsAffine (⊤_ Scheme.{u}) :=
     IsAffine.of_isIso (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).inv
-  have hTqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ
-      (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)) :=
-    isQuasiCompactSpace_of_iso B (⊤_ Scheme.{u}) hZ
-      (yonedaMkIdIsoTerminal B hZ)
-      (isQuasiCompactSpace_yoneda_of_isAffine B (⊤_ Scheme.{u}) hZ
-        (Over.mk (𝟙 (B.obj hZ))) hTaff)
-  have hpb := h.2 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u))
-    (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) hZ) hTqc (𝟙 _)
-  exact isQuasiCompactSpace_of_iso B (⊤_ Scheme.{u}) hZ
-    (asIso (pullback.snd (𝟙 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)))
+  have hTqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal
+      (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u)) :=
+    isQuasiCompactSpace_of_iso B (⊤_ Scheme.{u}) B.contains_terminal
+      (yonedaMkIdIsoTerminal B)
+      (isQuasiCompactSpace_yoneda_of_isAffine B (⊤_ Scheme.{u}) B.contains_terminal
+        (Over.mk (𝟙 (B.obj B.contains_terminal))) hTaff)
+  have hpb := h.2 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u))
+    (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) B.contains_terminal) hTqc (𝟙 _)
+  exact isQuasiCompactSpace_of_iso B (⊤_ Scheme.{u}) B.contains_terminal
+    (asIso (pullback.snd (𝟙 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u)))
       (terminal.from F))) hpb
 
 end Terminal

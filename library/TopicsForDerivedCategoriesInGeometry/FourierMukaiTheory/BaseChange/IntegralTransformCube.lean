@@ -242,7 +242,8 @@ theorem _root_.DCAG.BaseChange.FMCube.TensorPullPushData.pull_map_projMap_app_co
       (P.pullTensorRight f K).hom.app ((P.push f).obj E) ≫
         (P.tensorRight X ((P.pull f).obj K)).map ((P.adj f).counit.app E) := by
   have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj f) (P.adj f)
-    (P.pullTensorRight f K).hom (P.projMap f K)).out 1 2).1 rfl) E
+    (P.pullTensorRight f K).hom (P.projMap f K)).out 1 2).1
+      (mate_eq_mateEquiv _ _ _)) E
   exact h.symm
 
 /-- Face (A): naturality of the base change map `θ₂` for `θ₁`. -/
@@ -292,7 +293,8 @@ theorem face_E (M : P.obj C.Y₁₂T) :
       (P.theta C.sq₂).app ((P.push C.t').obj M) ≫
         (P.push C.g'₁).map ((P.adj C.t').counit.app M) := by
   have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t') (P.adj C.t₂)
-    (P.theta C.sq₂) (P.rho C.sq₂).hom).out 1 2).1 (C.mateEquiv_theta_sq₂ P)) M
+    (P.theta C.sq₂) (P.rho C.sq₂).hom).out 1 2).1
+      ((mate_eq_mateEquiv _ _ _).trans (C.mateEquiv_theta_sq₂ P))) M
   exact h.symm
 
 /-- Face (F), before `R(q₂)_*(- ⊗ L(t')^*K)` is applied: the definition of the base change map
@@ -303,7 +305,8 @@ theorem face_F (E : P.obj C.Y₁T) :
       (P.lam C.sq₁).hom.app ((P.push C.t₁).obj E) ≫
         (P.pull C.g'₂).map ((P.adj C.t₁).counit.app E) := by
   have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t₁) (P.adj C.t')
-    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1 (P.theta_eq_mateEquiv C.sq₁).symm) E
+    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1
+      ((mate_eq_mateEquiv _ _ _).trans (P.theta_eq_mateEquiv C.sq₁).symm)) E
   exact h.symm
 
 /-- The pasting of the faces (A)–(F) at an object `E`: both composites
@@ -345,7 +348,8 @@ theorem counitSquare_alpha_beta (K : P.obj C.Y₁₂) :
 known. -/
 theorem mateEquiv_alpha_eq_beta (K : P.obj C.Y₁₂) :
     mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) = C.beta P K :=
-  ((mate_eq_tfae _ _ _ _).out 1 2).2 (C.counitSquare_alpha_beta P K)
+  (mate_eq_mateEquiv _ _ _).symm.trans
+    (((mate_eq_tfae _ _ _ _).out 1 2).2 (C.counitSquare_alpha_beta P K))
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`), the other half: `α^K` is
 the left mate of `β^K`. -/

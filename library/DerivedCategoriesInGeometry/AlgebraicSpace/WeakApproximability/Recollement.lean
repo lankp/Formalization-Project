@@ -5,7 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FppfMorphismDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModuleEssentialImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SchematicLocusRelativeSizeBound
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteCoproductLargeValued
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardShift
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.HomVanishing
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.OpenPushforward
@@ -13,6 +16,9 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Sta
 public import Mathlib.CategoryTheory.Adjunction.Triple
 public import Mathlib.CategoryTheory.Triangulated.Adjunction
 public import Mathlib.CategoryTheory.Triangulated.TStructure.TExact
+public import Preliminaries.CommutativeAlgebra.Smooth.SmoothAt
+public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
+public import SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout
 public import TriangulatedCategories.StacksBridges
 public import TriangulatedCategories.VerdierLocalization.KernelAdjoint
 public import TriangulatedCategories.WeakApproximability.Recollement
@@ -405,9 +411,6 @@ namespace DCAG.WeakApproximability
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -510,7 +513,7 @@ variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 (Modules …)` of `D_{qc,T}`). -/
 instance instCommShiftPull : (pull j : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) ⥤
     DerivedCategory (Space.Modules.{u, u} B S hS U.1 U.2)).CommShift ℤ :=
-  commShift_smallEtaleDerivedModulePullback B S hS j
+  instCommShiftSmallEtaleDerivedModulePullback B S hS j
 
 /-- `Lj^*` is exact (AxiomMath's instance). -/
 instance pull_isTriangulated : (pull j : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) ⥤
@@ -582,6 +585,13 @@ def pullZ : DqcZ X W ⥤ DqcZ U (pointsMap B S hS U.1 j.hom ⁻¹' W) :=
 /-- `Lj^*` with supports is `Lj^*` restricted by `liftZ`. -/
 theorem pullZ_eq : pullZ j W =
     liftZ (pull j) (qcohDerived_pull_ιZ_obj j W) (cohomologySupportedOn_pull_ιZ_obj j W) :=
+  rfl
+
+/-- The object of `D(𝒪_U)` underlying `Lj^*E` is `Lj^*E`. -/
+@[simp]
+theorem ιZ_obj_pullZ_obj (E : DqcZ X W) :
+    (ιZ U (pointsMap B S hS U.1 j.hom ⁻¹' W)).obj ((pullZ j W).obj E) =
+      (pull j).obj ((ιZ X W).obj E) :=
   rfl
 
 instance instCommShiftPushZ (hjqc : IsQuasiCompact B S hS j.hom)
@@ -772,7 +782,7 @@ theorem locallySmall_dqcZ (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) : LocallySmall.{u} (DqcZ X T) :=
   have := isGrothendieckAbelian_modules B S hS X.1 X.2
   have : LocallySmall.{u} (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :=
-    DCAG.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
+    DerivedCategory.locallySmall_of_isGrothendieckAbelian _
   inferInstance
 
 /-! ### GL26 Lemma A.4 -/
@@ -796,7 +806,7 @@ theorem isLeftAdjoint_pushZ {U X : AlgebraicSpaces B S hS}
   have hUqc : IsQuasiCompactSpace B S hS U.1 :=
     (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc j.hom hjqc
   have hUqs : IsQuasiSeparatedSpace U :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal U.2 hXqs hjqs
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS U.2 hXqs hjqs
   let WU := pointsMap B S hS U.1 j.hom ⁻¹' W
   have hWU : IsClosed WU := hW.preimage (continuous_pointsMap B S hS j.hom)
   have hWUc : _root_.IsCompact WUᶜ :=
@@ -940,7 +950,9 @@ theorem isIso_pullPushAdj_unit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     IsIso ((pullPushAdj f).unit.app E) := by
   have e : (etaleDerivedModuleAdjunction B S hS f hf).unit.app E =
       (pullPushAdj f).unit.app E ≫
-        (push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E) := rfl
+        (push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E) := by
+    rw [pullPushAdj_eq]
+    rfl
   rw [e] at h
   have : IsIso ((push f).map ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).hom.app E)) :=
     ((push f).mapIso ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app E)).isIso_hom
@@ -953,7 +965,9 @@ theorem isIso_pullPushAdj_counit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X
     IsIso ((pullPushAdj f).counit.app F) := by
   have e : (etaleDerivedModuleAdjunction B S hS f hf).counit.app F =
       (smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F) ≫
-        (pullPushAdj f).counit.app F := rfl
+        (pullPushAdj f).counit.app F := by
+    rw [pullPushAdj_eq]
+    rfl
   rw [e] at h
   have : IsIso ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).inv.app ((push f).obj F)) :=
     ((smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app ((push f).obj F)).isIso_inv
@@ -1019,7 +1033,7 @@ theorem isQuasiCompact_edsEtaleMap
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqs : IsQuasiSeparatedSpace X) (hVqc : IsQuasiCompactSpace B S hS V) :
     IsQuasiCompact B S hS (edsEtaleHom B S hS hsq).hom :=
-  (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+  (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
     hXqs hVqc
     (edsEtaleHom B S hS hsq).hom
 
@@ -1027,16 +1041,14 @@ theorem isQuasiCompact_edsEtaleMap
 quasi-separated (Stacks 073B (2)). -/
 theorem isQuasiSeparated_edsEtaleMap
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
-    (hVqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal V) :
+    (hVqs : IsAbsolutelyQuasiSeparated B S hS V) :
     IsQuasiSeparated B S hS (edsEtaleHom B S hS hsq).hom :=
   (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS)
-    B.contains_terminal
     hsq.isAlgebraicSpace hVqs (edsEtaleHom B S hS hsq).hom
 
 variable (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
   (hXqs : IsQuasiSeparatedSpace X)
-  (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-    B.contains_terminal V)
+  (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
   (W : Set (points B S hS X.1)) (hW : IsClosed W)
 
 /-- The preimage `|f|⁻¹ W ⊆ |V|` of `W ⊆ |X|` under the étale morphism of the square. -/

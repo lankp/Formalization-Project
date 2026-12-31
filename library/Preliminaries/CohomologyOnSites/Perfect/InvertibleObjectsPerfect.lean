@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -65,7 +65,6 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.monoidalClosedSheafTensor
   SheafOfModules.preservesColimit_tensorRight_sheafTensor
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -77,7 +76,7 @@ omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrp
   [∀ W : X.C, (X.J.over W).WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- An object of `D(O)` which is `n`-pseudo-coherent for every `n` is pseudo-coherent: a single
 complex representing it is `n`-pseudo-coherent for every `n` at once
-(`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_of_iso_general`). -/
+(`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_of_iso`). -/
 theorem isPseudoCoherent_of_forall_isPseudoCoherentFrom (Y : RingedSite.{u, u, u})
     [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
     [∀ W : Y.C, HasSheafify (Y.J.over W) AddCommGrpCat.{u}]
@@ -85,7 +84,7 @@ theorem isPseudoCoherent_of_forall_isPseudoCoherentFrom (Y : RingedSite.{u, u, u
     (E : DCAG.SheafOfModules.DerivedMonoidal.DerivedModules Y.O)
     (h : ∀ n, Y.IsPseudoCoherentFrom E n) : Y.IsPseudoCoherent E := by
   obtain ⟨P, _, ⟨e⟩⟩ := h 0
-  exact ⟨P, fun n => RingedSite.isPseudoCoherentComplexFrom_of_iso_general Y E n (h n) P e, ⟨e⟩⟩
+  exact ⟨P, fun n => RingedSite.isPseudoCoherentComplexFrom_of_iso Y E n (h n) P e, ⟨e⟩⟩
 
 /-! ### The tensor data of a diagonal ringed site
 

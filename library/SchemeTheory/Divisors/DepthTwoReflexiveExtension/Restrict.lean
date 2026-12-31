@@ -6,35 +6,12 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
-public import SchemeTheory.MorphismsOfSchemes.AlgebraPullbackQcoh.UnitStalk
-public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
-public import SchemeTheory.Divisors.Reflexive.DoubleDual
-public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.AlgebraicGeometry.Properties
-public import SchemeTheory.Divisors.Reflexive.DualMap
-public import Mathlib.CategoryTheory.Adjunction.Basic
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.MoreOnAlgebra.Reflexive
 public import SchemeTheory.PropertiesOfSchemes.StalkFiniteType.Basic
-public import Mathlib.RingTheory.LocalRing.Module
-public import Preliminaries.SheavesOfModules.StalkFiniteType.RingCatStalk
-public import Preliminaries.SheavesOfModules.Flat.Stalk
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
-public import SchemeTheory.MorphismsOfSchemes.NormalizationQuotient.Defs
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.Basic
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.StalkTensor
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.TorOneAndSkyscraper
-public import Preliminaries.CohomologyOfSheaves.KFlat.FlatModuleSheavesAndStalks.FlatIffTorOne
-public import Mathlib.AlgebraicGeometry.FunctionField
 public import Preliminaries.SheavesOfModules.InternalHomLocalKernel.Basic
 public import SchemeTheory.Divisors.ReflexiveExtensionGate.Basic
 public import SchemeTheory.CohomologyOfSchemes.Modules.CoherentLocal
-public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.LinearAlgebra.Dual.Defs
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecFinish.AlgebraStalk
 
 /-!
 # Reflexivity restricts to an open subscheme, and is local on an open cover

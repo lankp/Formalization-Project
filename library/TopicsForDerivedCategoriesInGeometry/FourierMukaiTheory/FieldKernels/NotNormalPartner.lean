@@ -57,9 +57,9 @@ theorem exists_isPartnerKernel_isNormal_not_isNormal (k : Type u) [Field k] [IsA
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k))
       (_ : IsProper f₁) (_ : IsProper f₂) (E : DerivedCategory (pullback f₁ f₂).Modules)
       (hE : IsPartnerKernel f₁ f₂ E),
-      (IsVariety k f₁ ∧ DCAG.HProjective.IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (IsVariety k f₁ ∧ AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₁) ∧
-      (IsVariety k f₂ ∧ DCAG.HProjective.IsHProjective f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
+      (IsVariety k f₂ ∧ AlgebraicGeometry.IsProjectiveMorphism f₂ ∧ topologicalKrullDim Y₂ = 2 ∧
         Scheme.IsLocalCompleteIntersectionOver k f₂) ∧
       IsNormal Y₁ ∧ ¬ IsNormal Y₂ ∧ (hE.pointLocusFst : Set Y₁).Nonempty := by
   obtain ⟨_, hd₁, hc₁⟩ := isIntegral_and_isLocalCompleteIntersectionOver_first k h₂ h₃

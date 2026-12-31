@@ -7,10 +7,12 @@ import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.FieldExtension
 import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.ProperOverField
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
-import SchemeTheory.DeRhamCohomology.FormsTrace.MonogenicExample
+import SchemeTheory.DeRhamCohomology.FormsTrace.AffineSquare
+import SchemeTheory.DeRhamCohomology.FormsTrace.PowerBasis
 import SchemeTheory.Descent.SchemeProperty.Regular
 import SchemeTheory.MoreOnMorphisms.Duality.GorensteinMorphisms.Syntomic
 import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.RegularSchemes
+import SchemeTheory.MorphismsOfSchemes.Syntomic.FiberCriterion
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Converse
 import TopicsForDerivedCategoriesInGeometry.Duality.DualizingComplexOverField
 import TopicsForDerivedCategoriesInGeometry.Duality.SerreFunctorGorenstein
@@ -80,8 +82,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

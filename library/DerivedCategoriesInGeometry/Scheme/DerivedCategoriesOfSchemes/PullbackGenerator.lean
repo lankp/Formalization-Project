@@ -87,7 +87,7 @@ cannot be
 used: `HasDerivedCategory` is data, and `Lf^*` exists only at the locally small model.
 
 *Compatibility of the restricted `Lf^*` with the shift* is `DCAG.Duality`'s
-`commShift_quasiCoherentDerivedPullback`, which is a definition and not an instance; it is
+`commShiftQuasiCoherentDerivedPullback`, which is a definition and not an instance; it is
 introduced locally where the shift isomorphism of `Lf^*` is needed, exactly as
 `Scheme/DerivedCategoriesOfSchemes/Duality/TwistedInverseImage/QuasiCoherentPullback.lean` does.
 
@@ -155,7 +155,7 @@ theorem rightOrthogonal_shiftClosure_singleton_quasiCoherentDerivedPullback_iff
         ).rightOrthogonal K ↔
       ((ObjectProperty.singleton E).shiftClosure ℤ).rightOrthogonal
         ((qcqsRestrictedDerivedPushforward f).obj K) := by
-  let := DCAG.Duality.commShift_quasiCoherentDerivedPullback f
+  let := DCAG.Duality.commShiftQuasiCoherentDerivedPullback f
     (DCAG.Duality.isQuasicoherent_homology_derivedPullback' f)
     (DCAG.Duality.isQuasicoherent_homology_derivedPushforward_of_qcqs f)
   set L := DCAG.Duality.quasiCoherentDerivedPullback' f

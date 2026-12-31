@@ -2,23 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/MapHomologicalComplexTensorAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
-# Associativity of a comparison of total tensor complexes, read on summands
+# Associativity of a map between total tensor complexes
 
-Let `μ_{a,b} : F a ⊗ F b ⟶ F (a ⊗ b)` be natural and compatible with the associators, and let
-`τ_{K,L} : F K ⊗ F L ⟶ F (K ⊗ L)` be a family of morphisms of complexes which on the summand of
-bidegree `(p, q)` is `μ` followed by `F` of the summand inclusion.  Then `τ` is compatible with the
-associators of complexes.  No monoidal structure on `F` is needed.
+Let `μ : F a ⊗ F b ⟶ F (a ⊗ b)` be natural and compatible with the associators, and let
+`τ : F K ⊗ F L ⟶ F (K ⊗ L)` be the morphisms of complexes that are given by `μ` on the summands.
+Then `τ` is compatible with the associators of complexes.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapHomologicalComplex_associativity_of_ι`
+* `CategoryTheory.Functor.mapHomologicalComplex_associativity_of_ι`: the statement above.
+
+## Implementation notes
+
+`F` need not be monoidal.
 -/
 
 @[expose] public section
@@ -30,12 +33,32 @@ universe v v' u u'
 
 namespace CategoryTheory.Functor
 
-/-- **A comparison of total tensor complexes built from an associative comparison is
-associative.** Let `μ_{a,b} : F a ⊗ F b ⟶ F (a ⊗ b)` be natural and compatible with the
-associators, and let `τ_{K,L} : F K ⊗ F L ⟶ F (K ⊗ L)` be a family of morphisms of complexes
-which on the summand of bidegree `(p, q)` is `μ` followed by `F` of the summand inclusion. Then
-`τ` is compatible with the associators of complexes. No monoidal structure on `F` is needed. -/
-public lemma mapHomologicalComplex_associativity_of_ι {C : Type u} {D : Type u'}
+/-- The associativity of `μ'` followed by maps `i`, `j`, `i'` and `j'` out of tensor products that
+are themselves associative. -/
+private lemma comp_map_associativity {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
+    [MonoidalCategory C] [MonoidalCategory D] (F : C ⥤ D)
+    (μ' : ∀ a b : C, F.obj a ⊗ F.obj b ⟶ F.obj (a ⊗ b))
+    (hμL : ∀ {a a' : C} (g : a ⟶ a') (b : C),
+      F.map g ▷ F.obj b ≫ μ' a' b = μ' a b ≫ F.map (g ▷ b))
+    (hμR : ∀ (a : C) {b b' : C} (g : b ⟶ b'),
+      F.obj a ◁ F.map g ≫ μ' a b' = μ' a b ≫ F.map (a ◁ g))
+    (hμA : ∀ a b d : C, μ' a b ▷ F.obj d ≫ μ' (a ⊗ b) d ≫ F.map (α_ a b d).hom =
+      (α_ (F.obj a) (F.obj b) (F.obj d)).hom ≫ F.obj a ◁ μ' b d ≫ μ' a (b ⊗ d))
+    {a b d x y x' y' : C} (i : a ⊗ b ⟶ x) (j : x ⊗ d ⟶ y) (i' : b ⊗ d ⟶ x') (j' : a ⊗ x' ⟶ y')
+    (s : y ⟶ y') (h : i ▷ d ≫ j ≫ s = (α_ a b d).hom ≫ a ◁ i' ≫ j') :
+    (μ' a b ≫ F.map i) ▷ F.obj d ≫ μ' x d ≫ F.map j ≫ F.map s =
+      (α_ (F.obj a) (F.obj b) (F.obj d)).hom ≫
+        F.obj a ◁ (μ' b d ≫ F.map i') ≫ μ' a x' ≫ F.map j' := by
+  have hs : F.map (i ▷ d) ≫ F.map j ≫ F.map s =
+      F.map (α_ a b d).hom ≫ F.map (a ◁ i') ≫ F.map j' := by
+    simp only [← F.map_comp, h]
+  rw [MonoidalCategory.comp_whiskerRight_assoc, reassoc_of% hμL i d, hs,
+    MonoidalCategory.whiskerLeft_comp_assoc, reassoc_of% hμR a i', reassoc_of% hμA a b d]
+
+/-- Let `μ' : F a ⊗ F b ⟶ F (a ⊗ b)` be natural and compatible with the associators, and let
+`τ : F K ⊗ F L ⟶ F (K ⊗ L)` be the morphisms of complexes that are given by `μ'` on the summand of
+bidegree `(p, q)`. Then `τ` is compatible with the associators of complexes. -/
+lemma mapHomologicalComplex_associativity_of_ι {C : Type u} {D : Type u'}
     {_ : Category.{v} C} {_ : Category.{v'} D} {_ : MonoidalCategory C} {_ : MonoidalCategory D}
     {_ : Preadditive C} {_ : Preadditive D} [HasZeroObject C] [HasZeroObject D]
     [(curriedTensor C).Additive] [∀ X₁ : C, ((curriedTensor C).obj X₁).Additive]
@@ -77,7 +100,7 @@ public lemma mapHomologicalComplex_associativity_of_ι {C : Type u} {D : Type u'
       HomologicalComplex.ιTensorObj ((F.mapHomologicalComplex c).obj K)
           ((F.mapHomologicalComplex c).obj L) p q n h ≫ (τ K L).f n ≫ z =
         μ' (K.X p) (L.X q) ≫ F.map (HomologicalComplex.ιTensorObj K L p q n h) ≫ z :=
-    fun K L p q n h _ z => by rw [← Category.assoc, hτ, Category.assoc]
+    fun K L p q n h _ z ↦ by rw [← Category.assoc, hτ, Category.assoc]
   apply HomologicalComplex.hom_ext
   intro n
   apply HomologicalComplex.mapBifunctor₁₂.hom_ext
@@ -98,37 +121,8 @@ public lemma mapHomologicalComplex_associativity_of_ι {C : Type u} {D : Type u'
     HomologicalComplex.Monoidal.ι_whiskerLeft_assoc, hτ]
   simp only [curriedTensor_map_app, curriedTensor_obj_map,
     Functor.mapHomologicalComplex_map_f, Functor.mapHomologicalComplex_obj_X]
-  rw [← MonoidalCategory.comp_whiskerRight_assoc, hτ,
-    ← MonoidalCategory.whiskerLeft_comp_assoc, hτ]
-  have hassoc : (HomologicalComplex.ιTensorObj K₁ K₂ i₁ i₂ (i₁ + i₂) rfl ▷ K₃.X i₃) ≫
-      HomologicalComplex.ιTensorObj (K₁ ⊗ K₂) K₃ (i₁ + i₂) i₃ n hL ≫ (α_ K₁ K₂ K₃).hom.f n =
-      (α_ (K₁.X i₁) (K₂.X i₂) (K₃.X i₃)).hom ≫
-        (K₁.X i₁ ◁ HomologicalComplex.ιTensorObj K₂ K₃ i₂ i₃ (i₂ + i₃) rfl) ≫
-          HomologicalComplex.ιTensorObj K₁ (K₂ ⊗ K₃) i₁ (i₂ + i₃) n hR :=
-    HomologicalComplex.Monoidal.ι_associator_hom K₁ K₂ K₃ i₁ i₂ i₃ n hL hR
-  have hmapL : F.map (HomologicalComplex.ιTensorObj K₁ K₂ i₁ i₂ (i₁ + i₂) rfl ▷ K₃.X i₃) ≫
-      F.map (HomologicalComplex.ιTensorObj (K₁ ⊗ K₂) K₃ (i₁ + i₂) i₃ n hL) ≫
-        F.map ((α_ K₁ K₂ K₃).hom.f n) =
-      F.map (α_ (K₁.X i₁) (K₂.X i₂) (K₃.X i₃)).hom ≫
-        F.map (K₁.X i₁ ◁ HomologicalComplex.ιTensorObj K₂ K₃ i₂ i₃ (i₂ + i₃) rfl) ≫
-          F.map (HomologicalComplex.ιTensorObj K₁ (K₂ ⊗ K₃) i₁ (i₂ + i₃) n hR) := by
-    simp only [← Functor.map_comp]
-    exact congrArg F.map hassoc
-  have hL' : F.map (HomologicalComplex.ιTensorObj K₁ K₂ i₁ i₂ (i₁ + i₂) rfl) ▷
-        F.obj (K₃.X i₃) ≫ μ' ((K₁ ⊗ K₂).X (i₁ + i₂)) (K₃.X i₃) =
-      μ' (K₁.X i₁ ⊗ K₂.X i₂) (K₃.X i₃) ≫
-        F.map (HomologicalComplex.ιTensorObj K₁ K₂ i₁ i₂ (i₁ + i₂) rfl ▷ K₃.X i₃) :=
-    hμL _ _
-  have hR' : F.obj (K₁.X i₁) ◁
-        F.map (HomologicalComplex.ιTensorObj K₂ K₃ i₂ i₃ (i₂ + i₃) rfl) ≫
-          μ' (K₁.X i₁) ((K₂ ⊗ K₃).X (i₂ + i₃)) =
-      μ' (K₁.X i₁) (K₂.X i₂ ⊗ K₃.X i₃) ≫
-        F.map (K₁.X i₁ ◁ HomologicalComplex.ιTensorObj K₂ K₃ i₂ i₃ (i₂ + i₃) rfl) :=
-    hμR _ _
-  rw [MonoidalCategory.comp_whiskerRight_assoc, reassoc_of% hL', hmapL,
-    MonoidalCategory.whiskerLeft_comp_assoc, reassoc_of% hR',
-    reassoc_of% (hμA (K₁.X i₁) (K₂.X i₂) (K₃.X i₃))]
+  rw [← MonoidalCategory.comp_whiskerRight_assoc, hτ, ← MonoidalCategory.whiskerLeft_comp_assoc, hτ]
+  exact comp_map_associativity F μ' hμL hμR hμA _ _ _ _ _
+    (HomologicalComplex.Monoidal.ι_associator_hom K₁ K₂ K₃ i₁ i₂ i₃ n hL hR)
 
 end CategoryTheory.Functor
-
-end

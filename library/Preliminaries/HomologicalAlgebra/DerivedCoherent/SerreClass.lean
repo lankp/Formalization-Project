@@ -2,71 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedCoherent/SerreClass.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeColimit
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.Schemes.DerivedQCoh.QuasiCoherentAbelian
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
 public import SchemeTheory.CohomologyOfSchemes.CoherentSubquotients.Basic
 public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
-public import SchemeTheory.PropertiesOfSchemes.GabberResult.Abelian
-public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeSubobjectColimit
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Coherent modules form a Serre subcategory of the quasi-coherent modules
-
-Let `X` be a scheme. The quasi-coherent `𝒪_X`-modules form an abelian category `QCoh(𝒪_X)`,
-and the coherent ones a full subcategory of it. This file records that the inclusion
-`Coh(𝒪_X) ⥤ QCoh(𝒪_X)` is exact, that on a locally Noetherian scheme coherence is a Serre
-class in `QCoh(𝒪_X)` — closed under subobjects, quotients and extensions — and that on a
-Noetherian scheme the Serre class has *enough subobjects*: every epimorphism of quasi-coherent
-modules with coherent target is already hit by a coherent submodule of its source.
-
-That last property is what the comparison of derived categories needs, and it is the only
-assertion here with real content. It is proved from the filtered system of quasi-coherent
-submodules of finite type: the module is their colimit, their images in the target exhaust it,
-and a coherent target is of finite type, so a single stage already surjects.
+# Coherent modules as a Serre subcategory of the quasi-coherent modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.coherentToQuasicoherent` is the inclusion of the coherent `𝒪_X`-modules
-  into the quasi-coherent ones.
-* `AlgebraicGeometry.coherentInQuasicoherent` is coherence, read as a property of objects of
-  `QCoh(𝒪_X)`.
+* `AlgebraicGeometry.coherentToQuasicoherent`: the inclusion of the coherent into the
+  quasi-coherent modules.
 
 ## Main results
 
-* `AlgebraicGeometry.coherentInQuasicoherent_isSerreClass`: on a locally Noetherian scheme the
-  coherent modules are a Serre class in `QCoh(𝒪_X)`.
-* `AlgebraicGeometry.exists_finiteTypeQuasicoherentSubobject_epi_comp`: on a Noetherian scheme,
-  an epimorphism onto a coherent module from a quasi-coherent module stays epimorphic after
-  restriction to a suitable quasi-coherent submodule of finite type of its source.
-* `AlgebraicGeometry.exists_coherent_epi_comp`: the same statement inside `QCoh(𝒪_X)`, in the
-  form the derived-category comparison consumes.
-
-## Implementation notes
-
-Coherence exists in the library both as `SheafOfModules.IsCoherent` and, for the closure
-theory, as `DCAG.SheafOfModules.IsCoherent`; the two are identified in
-`library/Preliminaries/SheavesOfModules/CoherentAbelian/Basic.lean`, whose transported package is
-what
-is used here. All statements are phrased for `SheafOfModules.{u} X.ringCatSheaf`, the type at
-which `SheafOfModules.isQuasicoherent` and Mathlib's full-subcategory machinery are stated.
-`AlgebraicGeometry.Scheme.Modules` is a definitional copy of that type carrying its own
-`Category` instance, so results proved there — the subobject and colimit material in
-particular — are applied by explicit application rather than through instance search, which
-does not see through the copy.
+* `AlgebraicGeometry.coherentInQuasicoherent_isSerreClass`: on a locally Noetherian scheme, the
+  coherent modules form a Serre subcategory of the quasi-coherent modules.
+* `AlgebraicGeometry.exists_coherent_epi_comp`: on a Noetherian scheme, an epimorphism from a
+  quasi-coherent to a coherent module is still an epimorphism on some coherent submodule.
 
 ## References
 
 * [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
-* [Stacks Project, Tag 01PG](https://stacks.math.columbia.edu/tag/01PG)
-* [Stacks Project, Tag 01XZ](https://stacks.math.columbia.edu/tag/01XZ)
 * [Stacks Project, Tag 01Y1](https://stacks.math.columbia.edu/tag/01Y1)
 * [Stacks Project, Tag 02MP](https://stacks.math.columbia.edu/tag/02MP)
 -/
@@ -83,99 +54,84 @@ namespace AlgebraicGeometry
 
 variable (X : Scheme.{u})
 
-/-! ### Exactness of the inclusion of the quasi-coherent modules -/
-
-/-- The inclusion of the quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules preserves finite
-limits: the quasi-coherent modules are a weak Serre subcategory. -/
+/-- The inclusion of the quasi-coherent modules on a scheme into all modules preserves finite
+limits. -/
 instance preservesFiniteLimits_quasicoherentι :
     PreservesFiniteLimits (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι :=
   ObjectProperty.preservesFiniteLimits_ι_of_isWeakSerreClass _
 
-/-- The inclusion of the quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules preserves finite
-colimits: the quasi-coherent modules are a weak Serre subcategory. -/
+/-- The inclusion of the quasi-coherent modules on a scheme into all modules preserves finite
+colimits. -/
 instance preservesFiniteColimits_quasicoherentι :
     PreservesFiniteColimits (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι :=
   ObjectProperty.preservesFiniteColimits_ι_of_isWeakSerreClass _
 
-/-- The inclusion of the quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules preserves
-monomorphisms, being left exact. -/
+/-- The inclusion of the quasi-coherent modules on a scheme into all modules preserves
+monomorphisms. -/
 instance preservesMonomorphisms_quasicoherentι :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.PreservesMonomorphisms :=
   ObjectProperty.preservesMonomorphisms_ι_of_isNormalEpiCategory _
 
-/-- The inclusion of the quasi-coherent `𝒪_X`-modules into all `𝒪_X`-modules preserves
-epimorphisms, being right exact. -/
+/-- The inclusion of the quasi-coherent modules on a scheme into all modules preserves
+epimorphisms. -/
 instance preservesEpimorphisms_quasicoherentι :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.PreservesEpimorphisms :=
   ObjectProperty.preservesEpimorphisms_ι_of_isNormalMonoCategory _
 
-/-! ### The inclusion of the coherent modules into the quasi-coherent ones -/
-
-/-- Coherence, read as a property of objects of the category `QCoh(𝒪_X)` of quasi-coherent
-`𝒪_X`-modules. -/
+/-- Coherence as a property of quasi-coherent modules. Reducible, so that instances on coherent
+modules are found. -/
 abbrev coherentInQuasicoherent :
     ObjectProperty (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
-  fun M => M.obj.IsCoherent
+  fun M ↦ M.obj.IsCoherent
 
-/-- **Stacks Project, Tag 02MP.** The inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` of the coherent
-`𝒪_X`-modules into the quasi-coherent ones, available because a coherent module is
-quasi-coherent. -/
+/-- The inclusion of the coherent into the quasi-coherent modules on a scheme. -/
 def coherentToQuasicoherent :
     SheafOfModules.CoherentModules X.ringCatSheaf ⥤
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
-  ObjectProperty.ιOfLE fun M hM =>
+  ObjectProperty.ιOfLE fun M hM ↦
     have : M.IsCoherent := hM
-    isQuasicoherent_of_isCoherent M
+    SheafOfModules.isQuasicoherent_of_isCoherent M
 
-/-- The inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` preserves finite limits: it does so after composing
-with the exact inclusion of `QCoh(𝒪_X)` into all `𝒪_X`-modules, and that inclusion reflects
-limits. -/
+/-- The inclusion of the coherent into the quasi-coherent modules preserves finite limits. -/
 instance preservesFiniteLimits_coherentToQuasicoherent :
     PreservesFiniteLimits (coherentToQuasicoherent X) :=
   have : PreservesFiniteLimits (coherentToQuasicoherent X ⋙
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι) := by
     change PreservesFiniteLimits
-      (ObjectProperty.ι (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent))
+      (ObjectProperty.ι (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent))
     infer_instance
   preservesFiniteLimits_of_reflects_of_preserves (coherentToQuasicoherent X)
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι
 
-/-- The inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` preserves finite colimits: it does so after composing
-with the exact inclusion of `QCoh(𝒪_X)` into all `𝒪_X`-modules, and that inclusion reflects
-colimits. -/
+/-- The inclusion of the coherent into the quasi-coherent modules preserves finite colimits. -/
 instance preservesFiniteColimits_coherentToQuasicoherent :
     PreservesFiniteColimits (coherentToQuasicoherent X) :=
   have : PreservesFiniteColimits (coherentToQuasicoherent X ⋙
       (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι) := by
     change PreservesFiniteColimits
-      (ObjectProperty.ι (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent))
+      (ObjectProperty.ι (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent))
     infer_instance
   preservesFiniteColimits_of_reflects_of_preserves (coherentToQuasicoherent X)
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι
 
-/-- The inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` is the identity on morphisms, so it preserves the
-zero morphisms. -/
+/-- The inclusion of the coherent into the quasi-coherent modules preserves zero morphisms. -/
 instance preservesZeroMorphisms_coherentToQuasicoherent :
     (coherentToQuasicoherent X).PreservesZeroMorphisms :=
-  ⟨fun _ _ => rfl⟩
+  ⟨fun _ _ ↦ rfl⟩
 
-/-- **Stacks Project, Tag 02MP.** The inclusion `Coh(𝒪_X) ⥤ QCoh(𝒪_X)` is additive, being
-exact. -/
+/-- The inclusion of the coherent into the quasi-coherent modules is additive. -/
 instance additive_coherentToQuasicoherent : (coherentToQuasicoherent X).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-! ### Coherence is a Serre class in the quasi-coherent modules -/
-
-/-- The zero quasi-coherent module is coherent. -/
+/-- The zero module is coherent. -/
 instance containsZero_coherentInQuasicoherent :
     (coherentInQuasicoherent X).ContainsZero := by
   refine ⟨0, isZero_zero _, ?_⟩
   exact ObjectProperty.prop_of_isZero
-    (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent)
+    (fun M : _root_.SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent)
     (Functor.map_isZero (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι (isZero_zero _))
 
-/-- **Stacks Project, Tag 01Y1.** On a locally Noetherian scheme a quasi-coherent submodule of
-a coherent module is coherent. -/
+/-- On a locally Noetherian scheme, a quasi-coherent submodule of a coherent module is coherent. -/
 instance isClosedUnderSubobjects_coherentInQuasicoherent [IsLocallyNoetherian X] :
     (coherentInQuasicoherent X).IsClosedUnderSubobjects where
   prop_of_mono {M N} f _ hN :=
@@ -184,8 +140,7 @@ instance isClosedUnderSubobjects_coherentInQuasicoherent [IsLocallyNoetherian X]
     @DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono X _ N.obj M.obj hN
       M.property ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.map f) hm
 
-/-- **Stacks Project, Tag 01Y1.** On a locally Noetherian scheme a quasi-coherent quotient of a
-coherent module is coherent. -/
+/-- On a locally Noetherian scheme, a quasi-coherent quotient of a coherent module is coherent. -/
 instance isClosedUnderQuotients_coherentInQuasicoherent [IsLocallyNoetherian X] :
     (coherentInQuasicoherent X).IsClosedUnderQuotients where
   prop_of_epi {M N} f _ hM :=
@@ -194,105 +149,99 @@ instance isClosedUnderQuotients_coherentInQuasicoherent [IsLocallyNoetherian X] 
     @DCAG.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_epi X _ M.obj N.obj hM
       N.property ((SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.map f) he
 
-/-- **Stacks Project, Tag 01BY (4).** An extension of coherent quasi-coherent modules is
-coherent: the inclusion of `QCoh(𝒪_X)` is exact, so it carries the short exact sequence to one
-of `𝒪_X`-modules, where coherence is closed under extensions. -/
+/-- An extension of coherent modules is coherent. -/
 instance isClosedUnderExtensions_coherentInQuasicoherent :
     (coherentInQuasicoherent X).IsClosedUnderExtensions where
   prop_X₂_of_shortExact hS h₁ h₃ :=
     ObjectProperty.prop_X₂_of_shortExact
-      (P := fun M : _root_.SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent)
+      (P := fun M : _root_.SheafOfModules.{u} X.ringCatSheaf ↦ M.IsCoherent)
       (hS.map_of_exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι) h₁ h₃
 
-/-- **Stacks Project, Tag 02MP.** On a locally Noetherian scheme the coherent modules are a
-Serre class in the category of quasi-coherent modules. -/
+/-- On a locally Noetherian scheme, the coherent modules form a Serre subcategory of the
+quasi-coherent modules. -/
 instance coherentInQuasicoherent_isSerreClass [IsLocallyNoetherian X] :
     (coherentInQuasicoherent X).IsSerreClass where
 
-/-! ### Enough coherent subobjects -/
-
-/-- On a quasi-compact scheme, a module of finite type is not the supremum of a monotone family
-of proper subobjects indexed by a small nonempty directed order. -/
-theorem exists_eq_top_of_iSup_eq_top_of_monotone [CompactSpace X] {F : X.Modules}
-    [F.IsFiniteType] {K : Type u} [Preorder K] [Nonempty K] [IsDirectedOrder K]
-    (P : K → Subobject F) (hP : Monotone P) (hsup : ⨆ A, P A = ⊤) : ∃ A, P A = ⊤ := by
+/-- A module that is the supremum of a monotone family of subobjects indexed by a directed order is
+their colimit, by monomorphisms with the members of the family as images. -/
+private theorem exists_isColimit_of_iSup_eq_top {F : X.Modules} {K : Type u} [Preorder K]
+    [Nonempty K] [IsDirectedOrder K] (P : K → Subobject F) (hP : Monotone P) (hsup : ⨆ A, P A = ⊤) :
+    ∃ (D : K ⥤ X.Modules) (c : Cocone D) (_ : c.pt ≅ F) (_ : IsColimit c)
+      (_ : ∀ A, Mono (c.ι.app A)), ∀ A, Epi (c.ι.app A) → P A = ⊤ := by
   let Fmono : K ⥤ MonoOver F :=
-    { obj := fun A => Subobject.representative.obj (P A)
-      map := fun h => Subobject.representative.map (homOfLE (hP (leOfHom h)))
+    { obj := fun A ↦ Subobject.representative.obj (P A)
+      map := fun h ↦ Subobject.representative.map (homOfLE (hP (leOfHom h)))
       map_id _ := Subsingleton.elim _ _
       map_comp _ _ := Subsingleton.elim _ _ }
   let cOver : Cocone (Fmono ⋙ MonoOver.forget F) := Cocone.mk (Over.mk (𝟙 F))
-    { app := fun A => Over.homMk (Fmono.obj A).arrow
-      naturality := fun A B h => by
-        apply Over.OverMorphism.ext
-        dsimp [Fmono]
-        exact MonoOver.w (Fmono.map h) }
-  have : Mono cOver.pt.hom := by
-    dsimp [cOver]
-    infer_instance
-  have hrep : ∀ A, Subobject.mk (Fmono.obj A).arrow = P A := fun A =>
+    { app := fun A ↦ Over.homMk (Fmono.obj A).arrow
+      naturality := fun A B h ↦ Over.OverMorphism.ext (MonoOver.w (Fmono.map h)) }
+  have : Mono cOver.pt.hom := inferInstanceAs (Mono (𝟙 F))
+  have hrep : ∀ A, Subobject.mk (Fmono.obj A).arrow = P A := fun A ↦
     Subobject.thinSkeleton_mk_representative_eq_self _
   have hsup' : Subobject.mk cOver.pt.hom = ⨆ A : K, Subobject.mk (Fmono.obj A).arrow :=
-    calc
-      Subobject.mk cOver.pt.hom = ⊤ := (Subobject.top_eq_id F).symm
-      _ = ⨆ A : K, P A := hsup.symm
-      _ = ⨆ A : K, Subobject.mk (Fmono.obj A).arrow := iSup_congr fun A => (hrep A).symm
-  have hcol : IsColimit ((Over.forget F).mapCocone cOver) :=
-    IsGrothendieckAbelian.isColimitMapCoconeOfSubobjectMkEqISup Fmono cOver hsup'
-  let D := Fmono ⋙ MonoOver.forget F ⋙ Over.forget F
-  let cD := (Over.forget F).mapCocone cOver
-  have hcDpt : cD.pt.IsFiniteType := ‹F.IsFiniteType›
-  let eCol := IsColimit.coconePointUniqueUpToIso (colimit.isColimit D) hcol
-  have hcolFT : (colimit D).IsFiniteType := isFiniteType_of_iso_modules eCol hcDpt
+    (Subobject.top_eq_id F).symm.trans (hsup.symm.trans (iSup_congr fun A ↦ (hrep A).symm))
+  exact ⟨_, (Over.forget F).mapCocone cOver, Iso.refl F,
+    IsGrothendieckAbelian.isColimitMapCoconeOfSubobjectMkEqISup Fmono cOver hsup',
+    fun A ↦ (Fmono.obj A).property,
+    fun A hA ↦ hrep A ▸ (Subobject.epi_iff_mk_eq_top (Fmono.obj A).arrow).mp hA⟩
+
+/-- Let `F` be a module of finite type on a quasi-compact scheme. If the supremum of a monotone
+family of subobjects indexed by a nonempty directed order is `F`, then so is a member of the
+family. -/
+theorem exists_eq_top_of_iSup_eq_top_of_monotone [CompactSpace X] {F : X.Modules}
+    [F.IsFiniteType] {K : Type u} [Preorder K] [Nonempty K] [IsDirectedOrder K]
+    (P : K → Subobject F) (hP : Monotone P) (hsup : ⨆ A, P A = ⊤) : ∃ A, P A = ⊤ := by
+  obtain ⟨D, c, e, hc, hmono, hepi⟩ := exists_isColimit_of_iSup_eq_top X P hP hsup
+  have hcolFT : (colimit D).IsFiniteType := isFiniteType_of_iso_modules
+    ((colimit.isColimit D).coconePointUniqueUpToIso hc ≪≫ e) ‹F.IsFiniteType›
   obtain ⟨A, hA⟩ := @DCAG.SheafOfModules.exists_epi_to_colimit_of_isFiniteType
     _ X.ringCatSheaf _ _ _ _ K _ _ _ _ D hcolFT
-  have hfac : colimit.ι D A ≫ eCol.hom = cD.ι.app A :=
-    IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit D) hcol A
-  have : Epi (cD.ι.app A) := hfac ▸ epi_comp' hA inferInstance
-  have : Mono (cD.ι.app A) := (Fmono.obj A).property
-  exact ⟨A, hrep A ▸ (Subobject.epi_iff_mk_eq_top (cD.ι.app A)).mp inferInstance⟩
+  refine ⟨A, hepi A ?_⟩
+  rw [← IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit D) hc A]
+  exact epi_comp' hA inferInstance
 
-/-- On a quasi-compact scheme, a nonempty directed set of subobjects of a module of finite type
-with supremum `⊤` contains `⊤`. -/
+/-- Let `F` be a module of finite type on a quasi-compact scheme. A nonempty directed set of
+subobjects of `F` with supremum `F` contains `F`. -/
 theorem top_mem_of_directedOn_of_sSup_eq_top [CompactSpace X] {F : X.Modules}
     [F.IsFiniteType] {s : Set (Subobject F)} (hne : s.Nonempty) (hs : DirectedOn (· ≤ ·) s)
     (hsup : sSup s = ⊤) : ⊤ ∈ s := by
   have : Nonempty s := hne.to_subtype
-  have : IsDirectedOrder s := ⟨fun a b => by
+  have : IsDirectedOrder s := ⟨fun a b ↦ by
     obtain ⟨c, hc, hac, hbc⟩ := hs a a.2 b b.2
     exact ⟨⟨c, hc⟩, hac, hbc⟩⟩
   let e := equivSmallModel.{u} s
   let K := CategoryTheory.SmallModel.{u} s
   let toSmallObj : s → K := e.functor.obj
   let fromSmallObj : K → s := e.symm.functor.obj
-  have hunit : ∀ i : s, i.1 ≤ (fromSmallObj (toSmallObj i)).1 := fun i =>
+  have hunit : ∀ i : s, i.1 ≤ (fromSmallObj (toSmallObj i)).1 := fun i ↦
     leOfHom (e.unitIso.app i).hom
   let : Preorder K :=
     { le A B := (fromSmallObj A).1 ≤ (fromSmallObj B).1
       le_refl _ := le_rfl
       le_trans _ _ _ h₁ h₂ := le_trans h₁ h₂ }
   have : Nonempty K := ⟨toSmallObj (Classical.arbitrary s)⟩
-  have : IsDirectedOrder K := ⟨fun A B => by
+  have : IsDirectedOrder K := ⟨fun A B ↦ by
     obtain ⟨C, hAC, hBC⟩ := exists_ge_ge (fromSmallObj A) (fromSmallObj B)
     exact ⟨toSmallObj C, (Subtype.coe_le_coe.mpr hAC).trans (hunit C),
       (Subtype.coe_le_coe.mpr hBC).trans (hunit C)⟩⟩
-  have hle : sSup s ≤ ⨆ A : K, (fromSmallObj A).1 := sSup_le fun a ha =>
-    (hunit ⟨a, ha⟩).trans (le_iSup (fun A : K => (fromSmallObj A).1) (toSmallObj ⟨a, ha⟩))
+  have hle : sSup s ≤ ⨆ A : K, (fromSmallObj A).1 := sSup_le fun a ha ↦
+    (hunit ⟨a, ha⟩).trans (le_iSup (fun A : K ↦ (fromSmallObj A).1) (toSmallObj ⟨a, ha⟩))
   obtain ⟨A, hA : (fromSmallObj A).1 = ⊤⟩ := exists_eq_top_of_iSup_eq_top_of_monotone X
-    (fun A : K => (fromSmallObj A).1) (fun _ _ h => h) (top_unique (hsup ▸ hle))
+    (fun A : K ↦ (fromSmallObj A).1) (fun _ _ h ↦ h) (top_unique (hsup ▸ hle))
   exact hA ▸ (fromSmallObj A).2
 
-/-- On a quasi-compact quasi-separated scheme, the images of the quasi-coherent submodules of
-finite type of a quasi-coherent module under an epimorphism are contained in no proper
-subobject of the target. -/
+/-- Let `f : G ⟶ F` be an epimorphism of modules on a quasi-compact and quasi-separated scheme,
+with `G` quasi-coherent. A subobject of `F` that contains the images of all quasi-coherent
+submodules of finite type of `G` is `F`. -/
 theorem eq_top_of_forall_imageSubobject_le [CompactSpace X] [QuasiSeparatedSpace X]
     {G F : X.Modules} [G.IsQuasicoherent] (f : G ⟶ F) [Epi f] (M : Subobject F)
     (hM : ∀ S : FiniteTypeQuasicoherentSubobject G, imageSubobject (S.obj.arrow ≫ f) ≤ M) :
     M = ⊤ := by
   let t : ∀ S : FiniteTypeQuasicoherentSubobject G, (Subobject.underlying.obj S.obj : X.Modules) ⟶
-      (Subobject.underlying.obj M : X.Modules) := fun S =>
+      (Subobject.underlying.obj M : X.Modules) := fun S ↦
     factorThruImageSubobject (S.obj.arrow ≫ f) ≫ Subobject.ofLE _ M (hM S)
-  have ht : ∀ S, t S ≫ M.arrow = S.obj.arrow ≫ f := fun S => by
+  have ht : ∀ S, t S ≫ M.arrow = S.obj.arrow ≫ f := fun S ↦ by
     simp only [t, Category.assoc, Subobject.ofLE_arrow, imageSubobject_arrow_comp]
   have hnat : ∀ {S T : FiniteTypeQuasicoherentSubobject G} (p : S ⟶ T),
       Subobject.underlying.map p.hom ≫ t T = t S := by
@@ -302,33 +251,27 @@ theorem eq_top_of_forall_imageSubobject_le [CompactSpace X] [QuasiSeparatedSpace
   let d : Cocone (finiteTypeQuasicoherentSubobjectFunctor G) :=
     Cocone.mk (Subobject.underlying.obj M)
       { app := t
-        naturality := fun {S T} p => (hnat p).trans (Category.comp_id (t S)).symm }
-  let hc := isColimit_finiteTypeQuasicoherentSubobjectCocone G
-  have hgf : hc.desc d ≫ M.arrow = f := hc.hom_ext fun S => by
+        naturality := fun {S T} p ↦ (hnat p).trans (Category.comp_id (t S)).symm }
+  let hc := isColimitFiniteTypeQuasicoherentSubobjectCocone G
+  have hgf : hc.desc d ≫ M.arrow = f := hc.hom_ext fun S ↦ by
     rw [← Category.assoc, hc.fac d S]
     exact ht S
   have : Epi (hc.desc d ≫ M.arrow) := hgf ▸ ‹Epi f›
   have : Epi M.arrow := epi_of_epi (hc.desc d) M.arrow
   simpa using (Subobject.epi_iff_mk_eq_top M.arrow).mp this
 
-/-- **Stacks Project, Tag 02MP**, the module-level form. On a Noetherian scheme, an
-epimorphism from a quasi-coherent module onto a coherent one stays an epimorphism after
-restriction to a suitable quasi-coherent submodule of finite type of its source.
-
-The source is the filtered colimit of its quasi-coherent submodules of finite type
-([Stacks, Tag 01PG]), so the images of those submodules in the target have supremum the whole
-target. The target is coherent, hence of finite type, so one stage of that filtered system
-already surjects onto it ([Stacks, Tag 01BB]). -/
+/-- On a Noetherian scheme, an epimorphism from a quasi-coherent module `G` to a coherent module
+is still an epimorphism on some quasi-coherent submodule of finite type of `G`. -/
 @[sga "6 II 2.1.1" "a)"]
 theorem exists_finiteTypeQuasicoherentSubobject_epi_comp [IsNoetherian X]
     {G F : X.Modules} [G.IsQuasicoherent] [F.IsCoherent] (f : G ⟶ F) [Epi f] :
     ∃ S : FiniteTypeQuasicoherentSubobject G, Epi (S.obj.arrow ≫ f) := by
   classical
   have : Nonempty (FiniteTypeQuasicoherentSubobject G) := IsFiltered.nonempty
-  let img : FiniteTypeQuasicoherentSubobject G → Subobject F := fun S =>
+  let img : FiniteTypeQuasicoherentSubobject G → Subobject F := fun S ↦
     imageSubobject (S.obj.arrow ≫ f)
   have hmono : ∀ {S U : FiniteTypeQuasicoherentSubobject G}, (S ⟶ U) → img S ≤ img U :=
-    fun h => by
+    fun h ↦ by
       dsimp [img]
       rw [← Subobject.ofLE_arrow (leOfHom h.hom)]
       exact imageSubobject_comp_le _ _
@@ -340,18 +283,15 @@ theorem exists_finiteTypeQuasicoherentSubobject_epi_comp [IsNoetherian X]
       rintro _ ⟨S, rfl⟩ _ ⟨T, rfl⟩
       obtain ⟨U, hSU, hTU, -⟩ := IsFilteredOrEmpty.cocone_objs S T
       exact ⟨img U, ⟨U, rfl⟩, hmono hSU, hmono hTU⟩)
-    (eq_top_of_forall_imageSubobject_le X f _ fun S => le_sSup ⟨S, rfl⟩)
+    (eq_top_of_forall_imageSubobject_le X f _ fun S ↦ le_sSup ⟨S, rfl⟩)
   refine ⟨S, ?_⟩
   have : Epi (imageSubobject (S.obj.arrow ≫ f)).arrow :=
     (Subobject.epi_iff_mk_eq_top _).2 (by simpa [img] using hS)
   simpa using (inferInstance : Epi (factorThruImageSubobject (S.obj.arrow ≫ f) ≫
     (imageSubobject (S.obj.arrow ≫ f)).arrow))
 
-/-- **Stacks Project, Tag 02MP.** On a Noetherian scheme, an epimorphism of quasi-coherent
-`𝒪_X`-modules whose target is coherent stays an epimorphism after restriction to a suitable
-coherent submodule of its source: the coherent modules have enough subobjects in `QCoh(𝒪_X)`.
-This is the hypothesis under which the inclusion induces an equivalence of bounded above
-derived categories. -/
+/-- On a Noetherian scheme, an epimorphism of quasi-coherent modules with coherent target is still
+an epimorphism on some coherent submodule of the source. -/
 theorem exists_coherent_epi_comp [IsNoetherian X]
     ⦃M N : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory⦄ (f : M ⟶ N)
     (hf : Epi f) (hN : coherentInQuasicoherent X N) :
@@ -370,5 +310,3 @@ theorem exists_coherent_epi_comp [IsNoetherian X]
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.epi_of_epi_map hS
 
 end AlgebraicGeometry
-
-end

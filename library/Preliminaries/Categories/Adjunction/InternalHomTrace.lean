@@ -2,42 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/InternalHomTrace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.LocallyCartesianClosed.Over
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
 public import Preliminaries.CohomologyOnSites.DerivedTensor.RelativeCupProduct
-public import Preliminaries.ModulesOnSites.Sheaf.PushforwardTensorMap
 
 /-!
-# The trace map of a right adjoint of pushforward, for abstract tensor–Hom data
+# The trace map of a right adjoint of the direct image
 
-Let `F ⊣ G` be an adjunction with `G : C ⥤ D` (a direct image `Rf_*`, with `F = Lf^*`), let
-`T_C`, `T_D` be tensor bifunctors compared along `F` by `α : F(K ⊗ L) ⟶ F K ⊗ F L`, and let
-`H_C`, `H_D` be internal Hom bifunctors with `- ⊗ P ⊣ H(P, -)` for every `P`. For `L`, `M` in `C`
-there is the canonical map
-
-`G H_C(L, M) ⟶ H_D(G L, G M)`,
-
-adjoint to the relative cup product followed by `G` of the evaluation `H_C(L, M) ⊗ L ⟶ M`
-(the map of [Stacks, Tag 0B6D]); followed by `H_D(G L, ε)` for a morphism `ε : G A ⟶ K` (the
-counit of a right adjoint `a` of `G` at `K`, with `A = a K`) it is the map of [Stacks, Tag 0E57].
-
-The main result is the chain of bijections of the proof of [Stacks, Tag 0E58]: if the
-projection formula map `M ⊗ G L ⟶ G(F M ⊗ L)` is invertible and `v ↦ G v ≫ ε` is a bijection
-`Hom(F M ⊗ L, A) ≃ Hom(G(F M ⊗ L), K)`, then postcomposition with the trace map is a bijection
-`Hom(M, G H_C(L, A)) ≃ Hom(M, H_D(G L, K))`.
+Let `F ⊣ G` be an adjunction with `G : C ⥤ D`, let the tensor products of `C` and `D` be compared by
+`α : F(K ⊗ L) ⟶ F K ⊗ F L`, and let `H_C` and `H_D` be the internal Homs. There is a canonical map
+`G H_C(L, M) ⟶ H_D(G L, G M)`. With a morphism `ε : G A ⟶ K` it gives the trace map
+`G H_C(L, A) ⟶ H_D(G L, K)`. If the projection formula map `M ⊗ G L ⟶ G(F M ⊗ L)` is an isomorphism
+and `v ↦ G v ≫ ε` is a bijection from `Hom(F M ⊗ L, A)` to `Hom(G(F M ⊗ L), K)`, then the trace map
+induces a bijection on `Hom(M, -)`.
 
 ## Main definitions
 
-* `CategoryTheory.InternalHomTrace.pushforwardInternalHomMap`: `G H_C(L, M) ⟶ H_D(G L, G M)`.
-* `CategoryTheory.InternalHomTrace.pushforwardTrace`: its composite with `H_D(G L, ε)`.
+* `CategoryTheory.InternalHomTrace.pushforwardInternalHomMap`: the map `G H_C(L, M) ⟶ H_D(G L, G M)`
+* `CategoryTheory.InternalHomTrace.pushforwardTrace`: the trace map
 
 ## Main results
 
-* `CategoryTheory.InternalHomTrace.bijective_comp_pushforwardTrace`: the chain of bijections.
-* `CategoryTheory.InternalHomTrace.isIso_map_of_bijective_comp`: a morphism inducing bijections on
-  morphisms out of a full subcategory becomes invertible under a right adjoint of its inclusion.
+* `CategoryTheory.InternalHomTrace.bijective_comp_pushforwardTrace`: the bijection on `Hom(M, -)`
+* `CategoryTheory.InternalHomTrace.isIso_map_of_bijective_comp`: a morphism that induces bijections
+  on the morphisms out of a full subcategory becomes an isomorphism under a right adjoint of the
+  inclusion
 
 ## References
 
@@ -50,7 +57,7 @@ projection formula map `M ⊗ G L ⟶ G(F M ⊗ L)` is invertible and `v ↦ G v
 
 namespace CategoryTheory.InternalHomTrace
 
-open Opposite DCAG.Cohomology.RelativeCupProductOnRingedTopoi DCAG.ProjectionFormula
+open Opposite DCAG.Cohomology.RelativeCupProductOnRingedTopoi
 open scoped CategoryTheory.Prod
 
 variable {C D : Type*} [Category C] [Category D]
@@ -61,9 +68,8 @@ variable {C D : Type*} [Category C] [Category D]
   (adjC : ∀ P : C, TC.flip.obj P ⊣ HC.obj (op P))
   (adjD : ∀ P : D, TD.flip.obj P ⊣ HD.obj (op P))
 
-/-- **The map `G H_C(L, M) ⟶ H_D(G L, G M)`** of [Stacks, Tag 0B6D]: the adjunct, for
-`- ⊗ G L ⊣ H_D(G L, -)`, of the relative cup product `G H_C(L, M) ⊗ G L ⟶ G(H_C(L, M) ⊗ L)`
-followed by `G` of the evaluation `H_C(L, M) ⊗ L ⟶ M`. -/
+/-- The map `G H_C(L, M) ⟶ H_D(G L, G M)`: the transpose of the cup product
+`G H_C(L, M) ⊗ G L ⟶ G(H_C(L, M) ⊗ L)` followed by `G` of the evaluation. -/
 def pushforwardInternalHomMap (L M : C) :
     G.obj ((HC.obj (op L)).obj M) ⟶ (HD.obj (op (G.obj L))).obj (G.obj M) :=
   (adjD (G.obj L)).homEquiv _ _
@@ -71,8 +77,8 @@ def pushforwardInternalHomMap (L M : C) :
         ((HC.obj (op L)).obj M) L ≫
       G.map ((adjC L).counit.app M))
 
-/-- **The trace map `G H_C(L, A) ⟶ H_D(G L, K)`** of [Stacks, Tag 0E57] for a morphism
-`ε : G A ⟶ K`: the map of [Stacks, Tag 0B6D] followed by `H_D(G L, ε)`. -/
+/-- The trace map `G H_C(L, A) ⟶ H_D(G L, K)` of a morphism `ε : G A ⟶ K`: the map
+`G H_C(L, A) ⟶ H_D(G L, G A)` followed by `H_D(G L, ε)`. -/
 def pushforwardTrace (L : C) {A : C} {K : D} (ε : G.obj A ⟶ K) :
     G.obj ((HC.obj (op L)).obj A) ⟶ (HD.obj (op (G.obj L))).obj K :=
   pushforwardInternalHomMap adj TC TD α HC HD adjC adjD L A ≫ (HD.obj (op (G.obj L))).map ε
@@ -91,10 +97,8 @@ theorem homEquiv_symm_comp_pushforwardTrace (L : C) {A : C} {K : D} (ε : G.obj 
     Equiv.symm_apply_apply]
   simp only [Functor.flip_obj_map, Category.assoc]
 
-/-- **The relative cup product against the projection formula map.** For
-`φ : M ⟶ G N`, tensoring `φ` with `G L` and following with the relative cup product is the
-projection formula map `M ⊗ G L ⟶ G(F M ⊗ L)` followed by `G` of the adjunct of `φ` tensored
-with `L`. -/
+/-- For `φ : M ⟶ G N`, the morphism `φ ⊗ G L` followed by the cup product is the projection formula
+map `M ⊗ G L ⟶ G(F M ⊗ L)` followed by `G` of the transpose of `φ` tensored with `L`. -/
 theorem cupProduct_comp_eq_projection {M : D} {N : C} (L : C) (φ : M ⟶ G.obj N) :
     (TD.map φ).app (G.obj L) ≫
         adjunctionCupProduct adj (Functor.uncurry.obj TD) (Functor.uncurry.obj TC) α N L =
@@ -126,27 +130,26 @@ theorem cupProduct_comp_eq_projection {M : D} {N : C} (L : C) (φ : M ⟶ G.obj 
   · simp [Adjunction.homEquiv_counit]
   · simp
 
-/-- **The chain of bijections of [Stacks, Tag 0E58].** If the projection formula map
-`M ⊗ G L ⟶ G(F M ⊗ L)` is invertible and `v ↦ G v ≫ ε` is a bijection
-`Hom(F M ⊗ L, A) ⟶ Hom(G(F M ⊗ L), K)`, then postcomposition with the trace map is a bijection
-`Hom(M, G H_C(L, A)) ⟶ Hom(M, H_D(G L, K))`. -/
+/-- Suppose that `M ⊗ G L ⟶ G(F M ⊗ L)` is an isomorphism and that `v ↦ G v ≫ ε` is a bijection from
+`Hom(F M ⊗ L, A)` to `Hom(G(F M ⊗ L), K)`. Then composition with the trace map is a bijection from
+`Hom(M, G H_C(L, A))` to `Hom(M, H_D(G L, K))`. -/
 theorem bijective_comp_pushforwardTrace (L : C) {A : C} {K : D} (ε : G.obj A ⟶ K) (M : D)
     (hproj : IsIso (adjunctionTensorMapSnd adj (Functor.uncurry.obj TD)
       (Functor.uncurry.obj TC) α M L))
-    (hε : Function.Bijective fun v : (TC.obj (F.obj M)).obj L ⟶ A => G.map v ≫ ε) :
-    Function.Bijective fun φ : M ⟶ G.obj ((HC.obj (op L)).obj A) =>
+    (hε : Function.Bijective fun v : (TC.obj (F.obj M)).obj L ⟶ A ↦ G.map v ≫ ε) :
+    Function.Bijective fun φ : M ⟶ G.obj ((HC.obj (op L)).obj A) ↦
       φ ≫ pushforwardTrace adj TC TD α HC HD adjC adjD L ε := by
   let p := adjunctionTensorMapSnd adj (Functor.uncurry.obj TD) (Functor.uncurry.obj TC) α M L
   let e₁ := (adj.homEquiv M ((HC.obj (op L)).obj A)).symm
   let e₂ := ((adjC L).homEquiv (F.obj M) A).symm
   let e₃ := Equiv.ofBijective _ hε
   let e₄ : (G.obj ((TC.obj (F.obj M)).obj L) ⟶ K) ≃ ((TD.obj M).obj (G.obj L) ⟶ K) :=
-    { toFun := fun u => p ≫ u
-      invFun := fun w => inv p ≫ w
-      left_inv := fun u => by simp
-      right_inv := fun w => by simp }
+    { toFun := fun u ↦ p ≫ u
+      invFun := fun w ↦ inv p ≫ w
+      left_inv := fun u ↦ by simp
+      right_inv := fun w ↦ by simp }
   let e₅ := (adjD (G.obj L)).homEquiv M K
-  have key : (fun φ : M ⟶ G.obj ((HC.obj (op L)).obj A) =>
+  have key : (fun φ : M ⟶ G.obj ((HC.obj (op L)).obj A) ↦
       φ ≫ pushforwardTrace adj TC TD α HC HD adjC adjD L ε) =
         e₁.trans (e₂.trans (e₃.trans (e₄.trans e₅))) := by
     funext φ
@@ -161,31 +164,30 @@ theorem bijective_comp_pushforwardTrace (L : C) {A : C} {K : D} (ε : G.obj A �
   rw [key]
   exact Equiv.bijective _
 
-/-- **A morphism inducing bijections on morphisms out of a full subcategory becomes invertible
-under a right adjoint of its inclusion.** Let `R` be right adjoint to the inclusion of a full
-subcategory `P` of `D`. If `φ : A ⟶ B` induces a bijection `Hom(ι M, A) ⟶ Hom(ι M, B)` for every
-`M` in `P`, then `R φ` is an isomorphism. -/
+/-- Let `R` be a right adjoint of the inclusion `ι` of a full subcategory `P` of `D`. If `φ : A ⟶ B`
+induces a bijection from `Hom(ι M, A)` to `Hom(ι M, B)` for every `M` in `P`, then `R φ` is an
+isomorphism. -/
 theorem isIso_map_of_bijective_comp {P : ObjectProperty D} {R : D ⥤ P.FullSubcategory}
     (adjP : P.ι ⊣ R) {A B : D} (φ : A ⟶ B)
-    (h : ∀ M : P.FullSubcategory, Function.Bijective fun g : P.ι.obj M ⟶ A => g ≫ φ) :
+    (h : ∀ M : P.FullSubcategory, Function.Bijective fun g : P.ι.obj M ⟶ A ↦ g ≫ φ) :
     IsIso (R.map φ) := by
-  refine isIso_of_yoneda_map_bijective _ fun M => ?_
-  have key : (fun g : M ⟶ R.obj A => g ≫ R.map φ) =
-      (adjP.homEquiv M B) ∘ (fun g : P.ι.obj M ⟶ A => g ≫ φ) ∘ (adjP.homEquiv M A).symm := by
+  refine isIso_of_yoneda_map_bijective _ fun M ↦ ?_
+  have key : (fun g : M ⟶ R.obj A ↦ g ≫ R.map φ) =
+      (adjP.homEquiv M B) ∘ (fun g : P.ι.obj M ⟶ A ↦ g ≫ φ) ∘ (adjP.homEquiv M A).symm := by
     funext g
     simp only [Function.comp_apply, adjP.homEquiv_naturality_right, Equiv.apply_symm_apply]
   rw [key]
   exact (adjP.homEquiv M B).bijective.comp ((h M).comp (adjP.homEquiv M A).symm.bijective)
 
-/-- **Bijective postcomposition on morphisms out of a shift-stable class of objects passes to
-shifts.** -/
+/-- If composition with `φ` is bijective on the morphisms out of the objects of a class that is
+stable under shifts, then so is composition with the shifts of `φ`. -/
 theorem bijective_comp_shift [HasShift D ℤ] {P : ObjectProperty D} {A B : D} (φ : A ⟶ B)
     (hP : ∀ (n : ℤ) (M : D), P M → P (M⟦n⟧))
-    (h : ∀ M : D, P M → Function.Bijective fun g : M ⟶ A => g ≫ φ) (n : ℤ) (M : D)
-    (hM : P M) : Function.Bijective fun g : M ⟶ A⟦n⟧ => g ≫ φ⟦n⟧' := by
+    (h : ∀ M : D, P M → Function.Bijective fun g : M ⟶ A ↦ g ≫ φ) (n : ℤ) (M : D)
+    (hM : P M) : Function.Bijective fun g : M ⟶ A⟦n⟧ ↦ g ≫ φ⟦n⟧' := by
   let adj := (shiftEquiv' D (-n) n (by simp)).toAdjunction
-  have key : (fun g : M ⟶ A⟦n⟧ => g ≫ φ⟦n⟧') =
-      (adj.homEquiv M B) ∘ (fun g : M⟦-n⟧ ⟶ A => g ≫ φ) ∘ (adj.homEquiv M A).symm := by
+  have key : (fun g : M ⟶ A⟦n⟧ ↦ g ≫ φ⟦n⟧') =
+      (adj.homEquiv M B) ∘ (fun g : M⟦-n⟧ ⟶ A ↦ g ≫ φ) ∘ (adj.homEquiv M A).symm := by
     funext g
     change g ≫ φ⟦n⟧' = adj.homEquiv M B ((adj.homEquiv M A).symm g ≫ φ)
     rw [Adjunction.homEquiv_naturality_right]

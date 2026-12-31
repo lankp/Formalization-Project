@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
 public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import SchemeTheory.CohomologyOfSchemes.Coherent.NoetherianCoherent
 public import SchemeTheory.CohomologyOfSchemes.ProjTwistCoherence.Basic
@@ -126,7 +134,7 @@ theorem isFiniteType_associatedModuleSheafFunctor_obj [IsNoetherianRing S]
   let F := associatedModuleSheafFunctor 𝒮
   have : Epi (F.map p) := inferInstance
   let e := PreservesCoproduct.iso F fun j ↦ twist 𝒮 (-d j)
-  have h : DCAG.SheafOfModules.IsCoherent (∐ fun j ↦ F.obj (twist 𝒮 (-d j))) :=
+  have h : SheafOfModules.IsCoherent (∐ fun j ↦ F.obj (twist 𝒮 (-d j))) :=
     DCAG.SheafOfModules.isCoherent_sigma _ fun j ↦ by
       let T : (AlgebraicGeometry.Proj 𝒮).Modules := twistingSheaf 𝒮 (-d j)
       let _ : T.IsQuasicoherent :=

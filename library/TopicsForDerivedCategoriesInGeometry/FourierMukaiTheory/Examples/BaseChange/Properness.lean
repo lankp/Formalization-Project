@@ -3,6 +3,20 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.Coaisle
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectnessCoincide
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
@@ -87,9 +101,6 @@ example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of
   ⟨h.1, h.2.1⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Lemma 6.1, non-vacuity**: for every quasi-compact quasi-separated `X` and closed `T ⊆ |X|`
 with quasi-compact complement, a compact generator `G` of `D_{qc,T}(X)` exists (Stacks 0AEC,

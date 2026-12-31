@@ -2,34 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/OpenSubspaceSiteFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# An open subspace of a scheme of the site is an open immersion of the site
+# Open subspaces of a scheme are open subschemes
 
-Let `T` be a scheme of the big fppf site of `S` and `W` a subfunctor of its functor of points
-whose inclusion is an open immersion of algebraic spaces. Being an open immersion is
-representability by open immersions of schemes, so base-changing the inclusion along the
-identity of `yoneda.obj T` presents `W` as the functor of points of a scheme `V` of the site
-through a morphism `s : V ⟶ T` which is an open immersion of schemes. Consequently a morphism
-`T' ⟶ T` of the site factors through `s` exactly when its functor of points factors through `W`.
+Let `T` be a scheme of the big fppf site of `S` and `W` a subfunctor of `h_T` whose
+inclusion is an open immersion.  Then `W` is represented by a scheme of the site with an open
+immersion to `T`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isOpenImmersion_iso_of_isOpenImmersion_ι`: the open subspace is
-  the functor of points of a scheme of the site, over `T` and through an open immersion.
-* `AlgebraicGeometry.Space.exists_isOpenImmersion_forall_factorsThrough_iff`: factoring through
-  that open immersion in the site is factoring through the open subspace.
-
-## Implementation notes
-
-The conclusions are existentials: the scheme of the site is the one chosen by
-`CategoryTheory.Functor.relativelyRepresentable`.
+* `AlgebraicGeometry.Space.exists_isOpenImmersion_iso_of_isOpenImmersion_ι`
+* `AlgebraicGeometry.Space.exists_isOpenImmersion_forall_factorsThrough_iff`
 
 ## References
 
@@ -46,10 +35,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A subfunctor of a scheme of the site whose inclusion is an open immersion is a scheme of the
-site.** Base-changing the inclusion along the identity presents the subfunctor as the functor of
-points of a scheme `V` of the site, through a morphism `V ⟶ T` which is an open immersion of
-schemes. -/
+/-- A subfunctor `W` of `h_T` whose inclusion is an open immersion is isomorphic over `h_T` to `h_V`
+for an open immersion `V ⟶ T` of the site. -/
 theorem exists_isOpenImmersion_iso_of_isOpenImmersion_ι {T : BigFppfOver B S hS}
     (W : Subfunctor (yoneda.obj T)) (hW : IsOpenImmersion B S hS W.ι) :
     ∃ (V : BigFppfOver B S hS) (s : V ⟶ T),
@@ -62,9 +49,9 @@ theorem exists_isOpenImmersion_iso_of_isOpenImmersion_ι {T : BigFppfOver B S hS
     hW.property_snd (𝟙 (yoneda.obj T)), asIso (hW.rep.fst (𝟙 (yoneda.obj T))), ?_⟩
   simpa using hpb.w
 
-/-- **An open subspace of a scheme of the site is a locus on the schemes of the site.** A morphism
-`T' ⟶ T` of the site factors through the open immersion presenting the subfunctor exactly when its
-functor of points factors through the subfunctor. -/
+/-- If the inclusion of the subfunctor `W` of `h_T` is an open immersion, then there is an open
+immersion `V ⟶ T` of the site through which a morphism `T' ⟶ T` factors if and only if
+`h_{T'} ⟶ h_T` factors through `W`. -/
 theorem exists_isOpenImmersion_forall_factorsThrough_iff {T : BigFppfOver B S hS}
     (W : Subfunctor (yoneda.obj T)) (hW : IsOpenImmersion B S hS W.ι) :
     ∃ (V : BigFppfOver B S hS) (s : V ⟶ T),
@@ -74,7 +61,7 @@ theorem exists_isOpenImmersion_forall_factorsThrough_iff {T : BigFppfOver B S hS
           (∃ t : T' ⟶ V, t ≫ s = h) ↔
             ∃ r : yoneda.obj T' ⟶ W.toFunctor, r ≫ W.ι = yoneda.map h := by
   obtain ⟨V, s, hs, e, he⟩ := exists_isOpenImmersion_iso_of_isOpenImmersion_ι B S hS W hW
-  refine ⟨V, s, hs, fun T' h => ⟨?_, ?_⟩⟩
+  refine ⟨V, s, hs, fun T' h ↦ ⟨?_, ?_⟩⟩
   · rintro ⟨t, rfl⟩
     exact ⟨yoneda.map t ≫ e.hom, by rw [Category.assoc, he, ← Functor.map_comp]⟩
   · rintro ⟨r, hr⟩
@@ -82,5 +69,3 @@ theorem exists_isOpenImmersion_forall_factorsThrough_iff {T : BigFppfOver B S hS
     rwa [Functor.map_comp, Functor.map_preimage, ← he, Category.assoc, Iso.inv_hom_id_assoc]
 
 end AlgebraicGeometry.Space
-
-end

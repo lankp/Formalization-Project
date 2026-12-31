@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Closure/ImageValuativeDiagram.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -14,34 +14,17 @@ public import Mathlib.RingTheory.Valuation.ValuationRing
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Reaching points of a scheme-theoretic image by valuation rings
+# Points of a scheme-theoretic image and valuation rings
 
-Let `f : X ⟶ Y` be a quasi-compact morphism of schemes. Every point `z` of the scheme-theoretic
-image `f.image` is the image of the closed point of a valuation ring `A` under a morphism
-`h : Spec A ⟶ f.image` which fits into a commutative square with a morphism
-`g : Spec K ⟶ X` out of the fraction field of `A`. Consequently every point of the
-scheme-theoretic image is a specialization of a point in the set-theoretic image of `f`.
+Let `f : X ⟶ Y` be a quasi-compact morphism of schemes. For every point `z` of the scheme-theoretic
+image of `f` there are a valuation ring `A` with fraction field `K` and a commutative square of
+morphisms `Spec K ⟶ X` and `Spec A ⟶ f.image` that sends the closed point of `A` to `z`. In
+particular `z` is a specialization of a point of the image of `f`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_valuationRing_of_image_point`: the valuative diagram over a point of
-  the scheme-theoretic image.
-* `AlgebraicGeometry.exists_specializes_of_image_point`: the specialization that diagram yields.
-
-## Implementation notes
-
-The diagram is stated inside the scheme-theoretic image rather than in `Y`: the generic map
-`g` followed by the canonical factorization `f.toImage` equals the composite through `Spec A`,
-and the closed point of `A` maps to the prescribed point. Composing with `f.imageι` recovers
-the displayed diagram over `Y`.
-
-The proof reduces to the affine case by two `wlog` steps. For the target one passes to a member
-of `Y.affineCover` and uses that the ideal sheaf `Hom.ker` of the base change along an open
-immersion is the comap of `Hom.ker`; for the source one uses that `X` is quasi-compact over an
-affine target, so that finitely many members of `X.affineCover` suffice and the supports of the
-kernels of the restricted morphisms cover the support of `f.ker`. In the affine case the
-valuation ring is produced by `IsLocalRing.exists_factor_valuationRing` applied to the map from
-`R_p` to the residue field of a prime of `S` lying under `p`.
+* `AlgebraicGeometry.exists_valuationRing_of_image_point`: the commutative square.
+* `AlgebraicGeometry.exists_specializes_of_image_point`: the specialization.
 
 ## References
 
@@ -56,70 +39,78 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The affine case of the valuative diagram: given a ring map `φ : R →+* S` and primes `p` of
-`R` and `q` of `S` with `φ⁻¹ q ≤ p`, there is a valuation ring `A` with fraction field `K`
-making the square over `Spec φ` commute and sending the closed point of `A` to `p`. -/
-private theorem exists_valuationRing_diagram_of_comap_le
+/-- Let `φ : R →+* S` be a ring map and let `p` and `q` be primes of `R` and `S` with `φ⁻¹(q) ⊆ p`.
+There are a valuation ring `A` of the residue field `κ(q)` and a map `R →+* A`, compatible with `φ`,
+under which the closed point of `A` maps to `p`. -/
+private theorem exists_valuationSubring_ringHom_of_comap_le
     {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S)
-    (p : PrimeSpectrum R) (q : PrimeSpectrum S)
-    (hpq : q.asIdeal.comap φ ≤ p.asIdeal) :
-    ∃ (A : Type u) (_ : CommRing A) (_ : IsDomain A) (_ : ValuationRing A)
-      (K : Type u) (_ : Field K) (_ : Algebra A K) (_ : IsFractionRing A K)
-      (g : Spec (.of K) ⟶ Spec (.of S)) (h : Spec (.of A) ⟶ Spec (.of R)),
-      g ≫ Spec.map (CommRingCat.ofHom φ) =
-        Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ h ∧
-      h (closedPoint A) = p := by
-  let K := q.asIdeal.ResidueField
-  let _ : Field K := inferInstance
-  let _ : IsLocalRing (Localization.AtPrime p.asIdeal) :=
-    IsLocalization.AtPrime.isLocalRing (Localization.AtPrime p.asIdeal) p.asIdeal
+    (p : PrimeSpectrum R) (q : PrimeSpectrum S) (hpq : q.asIdeal.comap φ ≤ p.asIdeal) :
+    ∃ (A : ValuationSubring q.asIdeal.ResidueField) (r : R →+* A),
+      (algebraMap A q.asIdeal.ResidueField).comp r =
+        (algebraMap S q.asIdeal.ResidueField).comp φ ∧
+      PrimeSpectrum.comap r (closedPoint A) = p := by
   have hden : p.asIdeal.primeCompl ≤ Submonoid.comap φ q.asIdeal.primeCompl :=
     fun _ hs hq ↦ hs (hpq hq)
   let θ : Localization.AtPrime p.asIdeal →+* Localization.AtPrime q.asIdeal :=
     IsLocalization.map (Localization.AtPrime q.asIdeal) φ hden
-  let ψ : Localization.AtPrime p.asIdeal →+* K :=
-    (IsLocalRing.residue (Localization.AtPrime q.asIdeal)).comp θ
-  let _ : Nontrivial K := inferInstance
-  obtain ⟨V, hV, hVlocal⟩ := IsLocalRing.exists_factor_valuationRing ψ
-  let A := V
-  let _ : IsLocalRing A := V.isLocalRing
-  let _ : Algebra A K := inferInstance
-  let _ : IsFractionRing A K := inferInstance
-  let ρ : Localization.AtPrime p.asIdeal →+* A := ψ.codRestrict V.toSubring hV
-  let _ : IsLocalHom ρ := hVlocal
-  let r : R →+* A := ρ.comp (algebraMap R (Localization.AtPrime p.asIdeal))
-  let g : Spec (.of K) ⟶ Spec (.of S) :=
-    Spec.map (CommRingCat.ofHom (algebraMap S K))
-  let h : Spec (.of A) ⟶ Spec (.of R) := Spec.map (CommRingCat.ofHom r)
-  have hcomm : (algebraMap A K).comp r = (algebraMap S K).comp φ := by
-    ext x
-    change (IsLocalRing.residue (Localization.AtPrime q.asIdeal))
-        (θ (algebraMap R (Localization.AtPrime p.asIdeal) x)) = algebraMap S K (φ x)
-    have hθ : θ.comp (algebraMap R (Localization.AtPrime p.asIdeal)) =
-        (algebraMap S (Localization.AtPrime q.asIdeal)).comp φ :=
-      IsLocalization.map_comp hden
-    calc
-      _ = (IsLocalRing.residue (Localization.AtPrime q.asIdeal))
-          ((algebraMap S (Localization.AtPrime q.asIdeal)) (φ x)) :=
-            congrArg (IsLocalRing.residue (Localization.AtPrime q.asIdeal))
-              (DFunLike.congr_fun hθ x)
-      _ = algebraMap S K (φ x) :=
-        IsScalarTower.algebraMap_apply S (Localization.AtPrime q.asIdeal) K (φ x)
-  have hclosed : h (closedPoint A) = p := by
-    change PrimeSpectrum.comap r (IsLocalRing.closedPoint A) = p
-    rw [PrimeSpectrum.comap_comp]
+  obtain ⟨A, hA, hlocal⟩ := IsLocalRing.exists_factor_valuationRing
+    ((IsLocalRing.residue (Localization.AtPrime q.asIdeal)).comp θ)
+  let ρ : Localization.AtPrime p.asIdeal →+* A :=
+    ((IsLocalRing.residue (Localization.AtPrime q.asIdeal)).comp θ).codRestrict A.toSubring hA
+  have : IsLocalHom ρ := hlocal
+  refine ⟨A, ρ.comp (algebraMap R (Localization.AtPrime p.asIdeal)), RingHom.ext fun x ↦ ?_, ?_⟩
+  · exact (congrArg (IsLocalRing.residue (Localization.AtPrime q.asIdeal))
+      (DFunLike.congr_fun (IsLocalization.map_comp hden) x)).trans
+        (IsScalarTower.algebraMap_apply S (Localization.AtPrime q.asIdeal)
+          q.asIdeal.ResidueField (φ x))
+  · rw [PrimeSpectrum.comap_comp]
     change PrimeSpectrum.comap (algebraMap R (Localization.AtPrime p.asIdeal))
       (PrimeSpectrum.comap ρ (IsLocalRing.closedPoint A)) = p
     rw [IsLocalRing.comap_closedPoint ρ]
     exact PrimeSpectrum.ext
       (IsLocalization.AtPrime.under_maximalIdeal (Localization.AtPrime p.asIdeal) p.asIdeal)
-  refine ⟨A, inferInstance, inferInstance, inferInstance,
-    K, inferInstance, inferInstance, inferInstance, g, h, ?_, hclosed⟩
-  change Spec.map (CommRingCat.ofHom (algebraMap S K)) ≫
-      Spec.map (CommRingCat.ofHom φ) =
-    Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ Spec.map (CommRingCat.ofHom r)
+
+/-- Let `φ : R ⟶ S` be a ring map and `p` a point of `Spec R` in the closure of the image of
+`Spec S`. There is a valuation ring `A` with fraction field `K` and a commutative square over
+`Spec φ` from `Spec K ⟶ Spec A` that sends the closed point of `Spec A` to `p`. -/
+private theorem exists_valuationRing_diagram_of_mem_closure_range
+    {R S : CommRingCat.{u}} (φ : R ⟶ S) (p : PrimeSpectrum R)
+    (hp : p ∈ closure (Set.range (PrimeSpectrum.comap φ.hom))) :
+    ∃ (A : Type u) (_ : CommRing A) (_ : IsDomain A) (_ : ValuationRing A)
+      (K : Type u) (_ : Field K) (_ : Algebra A K) (_ : IsFractionRing A K)
+      (g : Spec (.of K) ⟶ Spec S) (h : Spec (.of A) ⟶ Spec R),
+      g ≫ Spec.map φ = Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ h ∧
+      h (closedPoint A) = p := by
+  have hker : RingHom.ker φ.hom ≤ p.asIdeal := by
+    rw [PrimeSpectrum.closure_range_comap] at hp
+    change p ∈ PrimeSpectrum.zeroLocus (RingHom.ker φ.hom) at hp
+    simpa using hp
+  obtain ⟨Q, _, hQ, hQle⟩ :=
+    p.asIdeal.exists_ideal_comap_le_prime (⊥ : Ideal S) (by simpa [RingHom.ker] using hker)
+  obtain ⟨A, r, hr, hclosed⟩ :=
+    exists_valuationSubring_ringHom_of_comap_le φ.hom p ⟨Q, hQ⟩ hQle
+  refine ⟨A, inferInstance, inferInstance, inferInstance, Q.ResidueField, inferInstance,
+    inferInstance, inferInstance, Spec.map (CommRingCat.ofHom (algebraMap S Q.ResidueField)),
+    Spec.map (CommRingCat.ofHom r), ?_, hclosed⟩
   rw [← Spec.map_comp, ← Spec.map_comp]
-  exact congrArg Spec.map (CommRingCat.hom_ext hcomm.symm)
+  exact congrArg Spec.map (CommRingCat.hom_ext hr.symm)
+
+/-- The support of the kernel of a quasi-compact morphism, pulled back to an open subscheme of the
+target. -/
+private lemma mem_support_ker_pullback_snd {X Y U : Scheme.{u}} (f : X ⟶ Y) [QuasiCompact f]
+    (j : U ⟶ Y) [IsOpenImmersion j] [IsAffine U] {x : U}
+    (hx : j x ∈ f.ker.support) : x ∈ (pullback.snd f j).ker.support := by
+  apply j.isOpenEmbedding.injective.mem_set_image.mp
+  have hs : ((pullback.snd f j).ker.support : Set U) =
+      U.zeroLocus (↑((pullback.snd f j).ker.ideal ⟨⊤, isAffineOpen_top _⟩) : Set Γ(U, ⊤)) := by
+    ext t
+    exact Scheme.IdealSheafData.mem_support_iff_of_mem (by simp)
+  rw [hs, Scheme.image_zeroLocus,
+    Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f (pullback.snd f j)
+      (pullback.fst f j) j (IsPullback.of_hasPullback f j).flip,
+    Ideal.coe_comap,
+    Set.image_preimage_eq _ (ConcreteCategory.bijective_of_isIso (j.appIso ⊤).inv).2]
+  exact ⟨((Scheme.IdealSheafData.coe_support_inter _ _).le ⟨hx, by simp⟩).1, ⟨_, rfl⟩⟩
 
 /-- Every point of the support of the ideal sheaf `f.ker` of a quasi-compact morphism `f` is
 reached by a valuation ring, in the sense that it is the image of the closed point of a morphism
@@ -141,29 +132,12 @@ public theorem exists_valuationRing_diagram_of_mem_support_ker
       ⟨fun pb hqc ↦ quasiCompact_isStableUnderBaseChange.of_isPullback pb hqc⟩
     let hqc : QuasiCompact (pullback.snd f (𝒰.f i)) :=
       MorphismProperty.pullback_snd f (𝒰.f i) inferInstance
-    have hx : x ∈ (pullback.snd f (𝒰.f i)).ker.support := by
-      apply (𝒰.f i).isOpenEmbedding.injective.mem_set_image.mp
-      have hs : ((pullback.snd f (𝒰.f i)).ker.support : Set (𝒰.X i)) =
-          (𝒰.X i).zeroLocus
-            (↑((pullback.snd f (𝒰.f i)).ker.ideal ⟨⊤, isAffineOpen_top _⟩) :
-              Set Γ(𝒰.X i, ⊤)) := by
-        ext t
-        exact Scheme.IdealSheafData.mem_support_iff_of_mem (by simp)
-      rw [hs, Scheme.image_zeroLocus,
-        Scheme.ker_ideal_of_isPullback_of_isOpenImmersion f (pullback.snd f (𝒰.f i))
-          (pullback.fst f (𝒰.f i)) (𝒰.f i) (IsPullback.of_hasPullback f (𝒰.f i)).flip,
-        Ideal.coe_comap,
-        Set.image_preimage_eq _ (ConcreteCategory.bijective_of_isIso ((𝒰.f i).appIso ⊤).inv).2]
-      exact ⟨((Scheme.IdealSheafData.coe_support_inter _ _).le ⟨hy, by simp⟩).1, ⟨_, rfl⟩⟩
+    have hx := mem_support_ker_pullback_snd f (𝒰.f i) hy
     obtain ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g', h', hcomm, hclosed⟩ :=
       this (pullback.snd f (𝒰.f i)) x hx ⟨_, rfl⟩
-    let g := g' ≫ pullback.fst f (𝒰.f i)
-    let h := h' ≫ 𝒰.f i
-    refine ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g, h, ?_, ?_⟩
-    · change g' ≫ pullback.fst f (𝒰.f i) ≫ f =
-        Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ h' ≫ 𝒰.f i
-      rw [pullback.condition, reassoc_of% hcomm]
-    · exact congrArg (𝒰.f i) hclosed
+    refine ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g' ≫ pullback.fst f (𝒰.f i), h' ≫ 𝒰.f i, ?_,
+      congrArg (𝒰.f i) hclosed⟩
+    rw [Category.assoc, pullback.condition, reassoc_of% hcomm]
   obtain ⟨R, rfl⟩ := hY
   wlog hX : ∃ S, X = Spec S generalizing X R
   · let compactX : CompactSpace X :=
@@ -174,23 +148,11 @@ public theorem exists_valuationRing_diagram_of_mem_support_ker
       (quasiCompact_iff_compactSpace (f := 𝒱.f i ≫ f)).mpr inferInstance
     obtain ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g', h', hcomm, hclosed⟩ :=
       this R (𝒱.f i ≫ f) y hy' ⟨_, rfl⟩
-    let g := g' ≫ 𝒱.f i
-    refine ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g, h', ?_, hclosed⟩
-    simpa [g, Category.assoc] using hcomm
+    exact ⟨A, hA, hAd, hAv, K, hK, hAK, hAF, g' ≫ 𝒱.f i, h', by simpa using hcomm, hclosed⟩
   obtain ⟨S, rfl⟩ := hX
   obtain ⟨φ, rfl⟩ := Spec.map_surjective f
-  let p : PrimeSpectrum R := y
-  have hclosure : y ∈ closure (Set.range (Spec.map φ)) :=
-    (Scheme.Hom.support_ker (Spec.map φ)).symm ▸ hy
-  have hclosure' : p ∈ closure (Set.range (PrimeSpectrum.comap φ.hom)) := hclosure
-  rw [PrimeSpectrum.closure_range_comap] at hclosure'
-  have hker : RingHom.ker φ.hom ≤ p.asIdeal := by
-    change p ∈ PrimeSpectrum.zeroLocus (RingHom.ker φ.hom) at hclosure'
-    simpa using hclosure'
-  obtain ⟨Q, _, hQ, hQle⟩ :=
-    p.asIdeal.exists_ideal_comap_le_prime (⊥ : Ideal S) (by simpa [RingHom.ker] using hker)
-  let q : PrimeSpectrum S := ⟨Q, hQ⟩
-  exact exists_valuationRing_diagram_of_comap_le φ.hom p q hQle
+  exact exists_valuationRing_diagram_of_mem_closure_range φ y
+    ((Scheme.Hom.support_ker (Spec.map φ)).symm ▸ hy)
 
 /-- Every point of the scheme-theoretic image of a quasi-compact morphism is reached
 by a map from a valuation ring whose generic point factors through the source. -/

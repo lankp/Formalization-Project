@@ -2,79 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingSheafProductFactor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.CategoryTheory.Retract
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.CategoryTheory.Retract
-public import Mathlib.Algebra.Category.Ring.Limits
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# A factor of a product of sheaves of rings is a direct summand of the structure sheaf
-
-Let `R` be a sheaf of commutative rings on a site `(C, J)` which is a product `R ≅ ∏ factor n`
-of a family of sheaves of commutative rings.  For each index `n` the sheaf `factor n`, read as a
-sheaf of `R`-modules through the projection `R ⟶ factor n`, is a direct summand of `R` itself:
-the inclusion sends a section `a` of `factor n` to the section of `R` whose `n`-th component is
-`a` and whose other components vanish.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.RingSheafProductFactor.ProductPresentation`: a family of projections
-  `R ⟶ factor n` whose joint evaluation on the sections over every object of the site is
-  bijective.
-* `DCAG.SheafOfModules.RingSheafProductFactor.factorModule`: the sheaf `factor n` read as a
-  sheaf of `R`-modules along the `n`-th projection.
-* `DCAG.SheafOfModules.RingSheafProductFactor.factorProjection`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.factorInclusion`: the two morphisms of sheaves of
-  `R`-modules exhibiting `factorModule` as a direct summand of the structure sheaf.
-* `DCAG.SheafOfModules.RingSheafProductFactor.retract`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.retractOfIso`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.retractOfProduct`: the resulting retracts, for a
-  product presentation, for a sheaf of rings isomorphic to `∏ factor`, and for `∏ factor` itself.
-* `DCAG.SheafOfModules.RingSheafProductFactor.ProductPresentation.ofIsLimit`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.ProductPresentation.ofIso`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.ProductPresentation.ofProduct`: the projections of
-  a limit fan, of a sheaf of rings isomorphic to `∏ factor`, and of `∏ factor` itself form a
-  product presentation.
-
-## Main results
-
-* `DCAG.SheafOfModules.RingSheafProductFactor.factorInclusion_comp_factorProjection`: the
-  inclusion followed by the projection is the identity of `factorModule`.
-* `DCAG.SheafOfModules.RingSheafProductFactor.nonempty_retract`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.nonempty_retract_of_iso`,
-  `DCAG.SheafOfModules.RingSheafProductFactor.nonempty_retract_of_product`: the same three
-  statements in `Nonempty (Retract _ _)` form, which needs no decidable equality on the index
-  type.
-
-## Implementation notes
-
-The inclusion is not a morphism of sheaves of rings — it is not unital — so it is built on
-sections, as the preimage of the family `Pi.single n a` under the bijection of
-`ProductPresentation`.  Its additivity, its `R`-linearity and its naturality are each checked by
-comparing components, which the injectivity half of the bijection reduces to identities between
-sections of the factors.
-
-The bijectivity is deduced from a limit fan by pushing the fan through `sheafToPresheaf`,
-evaluation at an object of the site and the forgetful functor to types, all three of which
-preserve products, and then testing the resulting limit cone in `Type w` against the one-point
-set: that gives injectivity and surjectivity at once, with no product of types in sight.  This is
-what keeps the index type in an arbitrary universe, independent of the universe of the sections.
+# The factors of a product of sheaves of rings
 
 ## References
 
-* `Mathlib.CategoryTheory.Retract`, for `CategoryTheory.Retract`.
-* `Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings`, for
-  `SheafOfModules.restrictScalars`.
-* `Mathlib.Algebra.Category.ModuleCat.Sheaf`, for `SheafOfModules.unit`.
+* [Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS)
 -/
 
 @[expose] public noncomputable section
@@ -89,14 +42,7 @@ namespace Tensor
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-/-- **Invertibility of a sheaf of modules over a sheaf of commutative rings**
-([Stacks, Tag 01CS]), stated over the sheaf of (not necessarily commutative) rings
-`Tensor.ringSheaf S` over which modules are actually taken.
-
-This is `DCAG.SheafOfModules.IsInvertible`, whose sheaf-condition argument is here supplied by
-`ringSheaf` rather than carried separately; a sheaf of commutative rings is all a consumer has
-when the ring sheaf arises as one factor of a product decomposition, which is the situation of
-every use. -/
+/-- The sheaf of modules `L` is invertible. -/
 abbrev IsInvertibleModule {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     (S : Sheaf J CommRingCat.{w}) (L : _root_.SheafOfModules.{w} (ringSheaf S)) : Prop :=
   DCAG.SheafOfModules.IsInvertible S.obj (ringSheaf S).property L
@@ -109,9 +55,7 @@ attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {ι : Type t}
 
-/-- A presentation of a sheaf of commutative rings `R` as the product of a family `factor`:
-a family of morphisms of sheaves of rings `π n : R ⟶ factor n` whose joint evaluation on the
-sections over any object of the site is a bijection onto the product of the sections of the
+/-- Morphisms `R ⟶ factor n` that identify the sections of `R` with the families of sections of the
 factors. -/
 structure ProductPresentation (R : Sheaf J CommRingCat.{w})
     (factor : ι → Sheaf J CommRingCat.{w}) where
@@ -129,28 +73,28 @@ variable {factor : ι → Sheaf J CommRingCat.{w}} {R : Sheaf J CommRingCat.{w}}
 
 namespace ProductPresentation
 
-/-- The naturality of the `n`-th projection, read on sections. -/
+/-- The projections commute with restriction. -/
 lemma app_map (n : ι) {U V : Cᵒᵖ} (f : U ⟶ V) (r : ↥(R.obj.obj U)) :
     (hp.π n).hom.app V (R.obj.map f r) = (factor n).obj.map f ((hp.π n).hom.app U r) := by
   simp
 
-/-- The `n`-th projection is additive on sections. -/
+/-- The projections are additive. -/
 lemma app_add (n : ι) (U : Cᵒᵖ) (x y : ↥(R.obj.obj U)) :
     (hp.π n).hom.app U (x + y) = (hp.π n).hom.app U x + (hp.π n).hom.app U y :=
   map_add _ x y
 
-/-- The `n`-th projection is multiplicative on sections. -/
+/-- The projections are multiplicative. -/
 lemma app_mul (n : ι) (U : Cᵒᵖ) (x y : ↥(R.obj.obj U)) :
     (hp.π n).hom.app U (x * y) = (hp.π n).hom.app U x * (hp.π n).hom.app U y :=
   map_mul _ x y
 
 variable [DecidableEq ι]
 
-/-- The section of `R` whose `n`-th component is `a` and whose other components vanish. -/
+/-- The section of `R` with the component `a` at `n` and zero else. -/
 def inclSection (n : ι) (U : Cᵒᵖ) (a : ↥((factor n).obj.obj U)) : ↥(R.obj.obj U) :=
   (hp.surjective U (Pi.single n a)).choose
 
-/-- The `m`-th component of `inclSection hp n U a` is `a` when `m = n` and `0` otherwise. -/
+/-- The components of `inclSection hp n U a` are `a` at `n` and zero else. -/
 lemma app_inclSection (n m : ι) (U : Cᵒᵖ) (a : ↥((factor n).obj.obj U)) :
     (hp.π m).hom.app U (hp.inclSection n U a)
       = (Pi.single n a : ∀ m, ↥((factor m).obj.obj U)) m :=
@@ -161,20 +105,19 @@ lemma app_inclSection_self (n : ι) (U : Cᵒᵖ) (a : ↥((factor n).obj.obj U)
     (hp.π n).hom.app U (hp.inclSection n U a) = a := by
   rw [hp.app_inclSection n n U a, Pi.single_eq_same]
 
-/-- The `m`-th component of `inclSection hp n U a` vanishes for `m ≠ n`. -/
+/-- The `m`-th component of `inclSection hp n U a` is zero for `m ≠ n`. -/
 lemma app_inclSection_of_ne {n m : ι} (hmn : m ≠ n) (U : Cᵒᵖ)
     (a : ↥((factor n).obj.obj U)) :
     (hp.π m).hom.app U (hp.inclSection n U a) = 0 := by
   rw [hp.app_inclSection n m U a, Pi.single_eq_of_ne hmn]
 
-/-- `inclSection hp n U` is additive. -/
+/-- `inclSection` is additive. -/
 lemma inclSection_add (n : ι) (U : Cᵒᵖ) (a b : ↥((factor n).obj.obj U)) :
     hp.inclSection n U (a + b) = hp.inclSection n U a + hp.inclSection n U b := by
   refine hp.injective fun m ↦ ?_
   simp [hp.app_inclSection, Pi.single_add]
 
-/-- `inclSection hp n U` is `R`-linear, the action on the factor being through the `n`-th
-projection. -/
+/-- `inclSection` is linear. -/
 lemma inclSection_smul (n : ι) (U : Cᵒᵖ) (r : ↥(R.obj.obj U))
     (a : ↥((factor n).obj.obj U)) :
     hp.inclSection n U ((hp.π n).hom.app U r * a) = r * hp.inclSection n U a := by
@@ -184,7 +127,7 @@ lemma inclSection_smul (n : ι) (U : Cᵒᵖ) (r : ↥(R.obj.obj U))
     simp [hp.app_inclSection]
   · simp [hp.app_inclSection, hmn]
 
-/-- `inclSection hp n` is compatible with the restriction maps of the sheaves. -/
+/-- `inclSection` commutes with restriction. -/
 lemma map_inclSection (n : ι) {U V : Cᵒᵖ} (f : U ⟶ V) (a : ↥((factor n).obj.obj U)) :
     R.obj.map f (hp.inclSection n U a) = hp.inclSection n V ((factor n).obj.map f a) := by
   refine hp.injective fun m ↦ ?_
@@ -196,15 +139,13 @@ lemma map_inclSection (n : ι) {U V : Cᵒᵖ} (f : U ⟶ V) (a : ↥((factor n)
 
 end ProductPresentation
 
-/-- The sheaf of commutative rings `factor n`, read as a sheaf of modules over `R` through the
-`n`-th projection. -/
+/-- The `n`-th factor as a sheaf of `R`-modules. -/
 def factorModule (n : ι) : _root_.SheafOfModules.{w} (Tensor.ringSheaf R) :=
   (_root_.SheafOfModules.restrictScalars
       ((sheafCompose J (forget₂ CommRingCat.{w} RingCat.{w})).map (hp.π n))).obj
     (_root_.SheafOfModules.unit (Tensor.ringSheaf (factor n)))
 
-/-- The `n`-th projection, read as a morphism of sheaves of `R`-modules from the structure sheaf
-to the `n`-th factor.  On sections it is `r ↦ π n r`. -/
+/-- The projection of `R` to the `n`-th factor, as a morphism of `R`-modules. -/
 def factorProjection (n : ι) :
     _root_.SheafOfModules.unit (Tensor.ringSheaf R) ⟶ factorModule hp n where
   val :=
@@ -220,9 +161,7 @@ section Inclusion
 
 variable [DecidableEq ι]
 
-/-- The inclusion of the `n`-th factor into the structure sheaf, as a morphism of sheaves of
-`R`-modules.  On sections it sends `a` to the section of `R` with `n`-th component `a` and all
-other components zero; it is `R`-linear but not a morphism of sheaves of rings. -/
+/-- The inclusion of the `n`-th factor in `R`, as a morphism of `R`-modules. -/
 def factorInclusion (n : ι) :
     factorModule hp n ⟶ _root_.SheafOfModules.unit (Tensor.ringSheaf R) where
   val :=
@@ -234,8 +173,7 @@ def factorInclusion (n : ι) :
         refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
         exact (hp.map_inclSection n f x).symm }
 
-/-- **The `n`-th factor is a direct summand of the structure sheaf**: the inclusion followed by
-the projection is the identity. -/
+/-- The inclusion of a factor followed by the projection is the identity. -/
 theorem factorInclusion_comp_factorProjection (n : ι) :
     factorInclusion hp n ≫ factorProjection hp n = 𝟙 (factorModule hp n) := by
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U ↦
@@ -243,7 +181,7 @@ theorem factorInclusion_comp_factorProjection (n : ι) :
   change (hp.π n).hom.app U (hp.inclSection n U a) = a
   exact hp.app_inclSection_self n U a
 
-/-- **The `n`-th factor, read as a sheaf of `R`-modules, is a retract of the structure sheaf.** -/
+/-- The `n`-th factor is a direct summand of `R`. -/
 def retract (n : ι) :
     Retract (factorModule hp n) (_root_.SheafOfModules.unit (Tensor.ringSheaf R)) where
   i := factorInclusion hp n
@@ -252,8 +190,7 @@ def retract (n : ι) :
 
 end Inclusion
 
-/-- **The `n`-th factor, read as a sheaf of `R`-modules, is a retract of the structure sheaf.**
-The statement is independent of a decidable equality on the index type. -/
+/-- The `n`-th factor is a direct summand of `R`, without decidable equality of the indices. -/
 theorem nonempty_retract (n : ι) :
     Nonempty (Retract (factorModule hp n)
       (_root_.SheafOfModules.unit (Tensor.ringSheaf R))) := by
@@ -264,21 +201,19 @@ namespace ProductPresentation
 
 variable [HasLimitsOfShape (Discrete ι) CommRingCat.{w}]
 
-/-- Products of sheaves of commutative rings, given products in `CommRingCat`, through
-presheaves (instance search no longer finds this unaided; a local instance below). -/
+/-- Sheaves of rings have products. -/
 theorem hasLimitsOfShape_sheaf_discrete : HasLimitsOfShape (Discrete ι) (Sheaf J CommRingCat.{w}) :=
   haveI : HasLimitsOfShape (Discrete ι) (Cᵒᵖ ⥤ CommRingCat.{w}) :=
     functorCategoryHasLimitsOfShape
   hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf J CommRingCat.{w})
 
+/-- Sheaves of rings have products. -/
 theorem hasProduct_factor (factor : ι → Sheaf J CommRingCat.{w}) : HasProduct factor :=
   HasLimitsOfShape.has_limit (self := hasLimitsOfShape_sheaf_discrete) _
 
 attribute [local instance high] hasProduct_factor
 
-/-- **A limit fan of sheaves of commutative rings is a product presentation.**  Taking sections
-over an object of the site preserves the product, and the resulting limit cone in types is tested
-against the one-point set, which gives injectivity and surjectivity at once. -/
+/-- A product of sheaves of rings has a product presentation. -/
 def ofIsLimit (p : ∀ n, R ⟶ factor n) (hlim : IsLimit (Fan.mk R p)) :
     ProductPresentation R factor where
   π := p
@@ -303,33 +238,13 @@ def ofIsLimit (p : ∀ n, R ⟶ factor n) (hlim : IsLimit (Fan.mk R p)) :
         π := Discrete.natTrans fun j ↦ TypeCat.ofHom fun _ : PUnit.{w + 1} ↦ a j.as }
     exact ⟨h'.lift c PUnit.unit, fun n ↦ ConcreteCategory.congr_hom (h'.fac c ⟨n⟩) PUnit.unit⟩
 
-/-- **A sheaf of commutative rings isomorphic to `∏ factor` is a product presentation of
-`factor`**, with projections the composites of the isomorphism with the product projections. -/
+/-- A sheaf of rings that is isomorphic to a product has a product presentation. -/
 def ofIso (e : R ≅ ∏ᶜ factor) : ProductPresentation R factor :=
   ofIsLimit (fun n ↦ e.hom ≫ Limits.Pi.π factor n)
     ((productIsProduct factor).ofIsoLimit (Cone.ext e.symm (by rintro ⟨n⟩; simp)))
 
 end ProductPresentation
 
-section OfIso
-
-variable [HasLimitsOfShape (Discrete ι) CommRingCat.{w}]
-
-/-- Products of sheaves of commutative rings, given products in `CommRingCat`, through
-presheaves (instance search no longer finds this unaided; a local instance below). -/
-theorem hasLimitsOfShape_sheaf_discrete' :
-    HasLimitsOfShape (Discrete ι) (Sheaf J CommRingCat.{w}) :=
-  haveI : HasLimitsOfShape (Discrete ι) (Cᵒᵖ ⥤ CommRingCat.{w}) :=
-    functorCategoryHasLimitsOfShape
-  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf J CommRingCat.{w})
-
-theorem hasProduct_factor' (factor : ι → Sheaf J CommRingCat.{w}) : HasProduct factor :=
-  HasLimitsOfShape.has_limit (self := hasLimitsOfShape_sheaf_discrete') _
-
-end OfIso
-
 end RingSheafProductFactor
 
 end DCAG.SheafOfModules
-
-end

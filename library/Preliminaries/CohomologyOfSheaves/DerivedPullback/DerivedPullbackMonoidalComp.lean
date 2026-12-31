@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/DerivedPullbackMonoidalComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparisonComp
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditionalModels
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictSheafTensorAgree
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctorComp
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackMonoidal
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackKFlatMonoidal
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctorComp
 
 /-!
 # The composition isomorphism of derived pullbacks is monoidal
 
-For morphisms of ringed spaces `f : X ⟶ Y` and `g : Y ⟶ Z`, the composition isomorphism
-`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is a monoidal natural isomorphism for the
-monoidal structures of [Stacks, Tag 079U] on the three derived pullbacks, at arbitrary models of
-the three derived categories.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The isomorphism
+`Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is compatible with the monoidal structures of the three derived
+pullbacks.
 
 ## Main results
 
-All in the namespace `DCAG.Cohomology.DerivedPullbackTensor`:
-
-* `isMonoidal_modulePullbackComp_hom` — the composition law `g^* ⋙ f^* ≅ (f ≫ g)^*` of sheaves
-  of modules is monoidal for the structures of `DCAG.PullbackSheafTensor.monoidal`.
-* `isMonoidal_derivedPullbackCompIsoCanonical_hom` — the composition isomorphism is monoidal for
-  `derivedPullbackKFlatMonoidal`.
-* `isMonoidal_derivedPullbackCompIsoCanonical_hom_canonical` — the same for
-  `derivedPullbackCanonicalMonoidal`.
+* `DCAG.Cohomology.DerivedPullbackTensor.isMonoidal_modulePullbackComp_hom`: the statement for
+  sheaves of modules.
+* `DCAG.Cohomology.DerivedPullbackTensor.isMonoidal_derivedPullbackCompIsoCanonical_hom`,
+  `DCAG.Cohomology.DerivedPullbackTensor.isMonoidal_derivedPullbackCompIsoCanonical_hom_canonical`:
+  the statement for the derived pullbacks, for the two forms of the derived tensor product.
 
 ## References
 
@@ -67,8 +58,7 @@ lemma tensorHom_eq_strict
     (DCAG.RingedSpace.whiskerLeft_eq_strict A' v)).trans
       (@tensorHom_def _ _ (DCAG.PullbackGradedAlgebra.monoidalCategory X) _ _ _ _ u v).symm)
 
-/-- The unit half of `isMonoidal_modulePullbackComp_hom`, in the spelling of
-`RingedSpaceModuleAdjunction`. -/
+/-- The compatibility of the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` with the units. -/
 private lemma modulePullbackComp_unit_aux :
     (modulePullbackObjUnitIso f).inv ≫ (modulePullback f).map (modulePullbackObjUnitIso g).inv ≫
         (DCAG.DerivedPullback.Composition.modulePullbackComp f g).hom.app
@@ -107,9 +97,7 @@ private lemma modulePullbackComp_tensor_aux (A B : SheafOfModules.{u}
 
 end Strict
 
-/-- **The composition law for pullback of sheaves of modules is monoidal**, for the monoidal
-structures `DCAG.PullbackSheafTensor.monoidal` whose oplax tensorator is the comparison of
-[Stacks, Tag 01CD]. -/
+/-- The isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*` of functors on sheaves of modules is monoidal. -/
 theorem isMonoidal_modulePullbackComp_hom :
     NatTrans.IsMonoidal
       (@id (DCAG.KFlat.modulePullback g ⋙ DCAG.KFlat.modulePullback f ≅
@@ -130,9 +118,8 @@ variable [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
 
 attribute [local instance] hasDerivedCategoryModulesX
 
-/-- **The composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is monoidal**
-for the monoidal structures `derivedPullbackKFlatMonoidal` of [Stacks, Tag 079U], at arbitrary
-models of the three derived categories. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is monoidal, for the monoidal structures
+`derivedPullbackKFlatMonoidal`. -/
 theorem isMonoidal_derivedPullbackCompIsoCanonical_hom :
     @NatTrans.IsMonoidal _ _ (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal Z.sheaf) _ _
       (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal X.sheaf) _ _
@@ -145,7 +132,7 @@ theorem isMonoidal_derivedPullbackCompIsoCanonical_hom :
       (derivedPullbackKFlatMonoidal (f ≫ g)).toLaxMonoidal := by
   have := isMonoidal_modulePullbackComp_hom f g
   have key :=
-    DerivedPushforwardComposition.derivedPullbackCompIsoCanonical_hom_app_comp_comparison_of_models
+    DerivedPushforwardComposition.derivedPullbackCompIsoCanonical_hom_app_comp_comparison
       f g
   exact CochainComplex.KFlatMonoidal.isMonoidal_derivedFunctorMonoidal_comp
     (kFlat_pullbackComplex g) (kFlat_pullbackComplex f) (kFlat_pullbackComplex (f ≫ g))
@@ -159,9 +146,8 @@ theorem isMonoidal_derivedPullbackCompIsoCanonical_hom :
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).hom
     (fun K ↦ key K.obj)
 
-/-- **The composition isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of [Stacks, Tag 0D5S] is monoidal**
-for the monoidal structures `derivedPullbackCanonicalMonoidal`, whose tensor products are the
-derived tensor products of [Stacks, Tag 06YU] on the nose. -/
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is monoidal, for the monoidal structures
+`derivedPullbackCanonicalMonoidal`. -/
 theorem isMonoidal_derivedPullbackCompIsoCanonical_hom_canonical :
     @NatTrans.IsMonoidal _ _
       (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Z.sheaf) _ _

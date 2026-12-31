@@ -61,17 +61,17 @@ universe u
 /-- The homomorphism from a Noetherian local ring `R` to its henselization `A` with respect to an
 extension `K` of the residue field, for instance the strict henselization, is regular:
 `A` is a Noetherian ring and a filtered colimit of étale `R`-algebras.  By AxiomMath's
-`isRegularRingHom_of_filteredColimit_smooth` ([Stacks, Tag 07EP]). -/
+`RingHom.isRegular_of_filteredColimit_smooth` ([Stacks, Tag 07EP]). -/
 theorem IsLocalRing.IsHenselization.isRegularRingHom {R A : Type u} [CommRing R] [IsLocalRing R]
     [IsNoetherianRing R] [CommRing A] [IsLocalRing A] [Algebra R A] (K : Type u) [Field K]
     [Algebra (ResidueField R) K] [IsHenselization R K A] :
-    IsRegularRingHom (algebraMap R A) := by
+    RingHom.IsRegular (algebraMap R A) := by
   have : IsNoetherianRing A := isNoetherianRing_of_isHenselization (A := R) K
   obtain ⟨J, _, _, pres, hpres⟩ :=
     ind_etale_of_universe_le.{u, u, u} (R := R) K (Rh := A)
   obtain ⟨ι, _, _, _, F, _⟩ := IsFiltered.exists_directed J
   let pres' := pres.reindex F
-  exact isRegularRingHom_of_filteredColimit_smooth pres'.diag pres'.cocone pres'.isColimit
+  exact RingHom.isRegular_of_filteredColimit_smooth pres'.diag pres'.cocone pres'.isColimit
     (fun i ↦ by
       have : Algebra.Etale R (pres'.diag.obj i) := hpres (F.obj i)
       infer_instance)
@@ -100,7 +100,7 @@ An excellent ring is a G-ring by definition, and it is Noetherian.  Neither the 
 nor the assumption that `S` contains $\mathbb{Q}$ is used. -/
 @[paper Lan26m "lem:regular-klt-cases" "(completion)"]
 theorem isRegularRingHom_adicCompletion (hS : IsGRing S) :
-    IsRegularRingHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
+    RingHom.IsRegular (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsLocalHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsExcellent (AdicCompletion (maximalIdeal S) S) :=
   ⟨isRegularRingHom_algebraMap_adicCompletion hS _, inferInstance,
@@ -129,7 +129,7 @@ theorem isRegularRingHom_adicCompletion_strictHenselization (hS : IsGRing S) {A 
     let f := ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
       (algebraMap (AdicCompletion (maximalIdeal S) S) A)).comp
         (algebraMap S (AdicCompletion (maximalIdeal S) S))
-    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), IsRegularRingHom f ∧ IsLocalHom f ∧
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), RingHom.IsRegular f ∧ IsLocalHom f ∧
       IsExcellent (AdicCompletion (maximalIdeal A) A) := by
   intro f
   obtain ⟨hreg, hloc, hexc⟩ := isRegularRingHom_adicCompletion hS
@@ -140,7 +140,7 @@ theorem isRegularRingHom_adicCompletion_strictHenselization (hS : IsGRing S) {A 
     (AdicCompletion (maximalIdeal S) S) Rh A K hexc.1.2.1).2
   have : IsLocalHom (algebraMap (AdicCompletion (maximalIdeal S) S) A) :=
     IsHenselization.isLocalHom (L := K)
-  refine ⟨inferInstance, isRegularRingHom_comp _ _ hreg (isRegularRingHom_comp _ _
+  refine ⟨inferInstance, RingHom.IsRegular.comp _ _ hreg (RingHom.IsRegular.comp _ _
     (IsHenselization.isRegularRingHom K) (isRegularRingHom_algebraMap_adicCompletion hA _)
       fun p _ ↦ isNoetherianRing_fiber_toAlgebra _ p)
         fun p _ ↦ isNoetherianRing_fiber_toAlgebra _ p,

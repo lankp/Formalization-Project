@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingEquivalenceAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingEquivalence
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.FiniteTraceDerivedInternalHomIso
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Trace
 public import Preliminaries.DerivedCategories.Modules.LowestCohomology

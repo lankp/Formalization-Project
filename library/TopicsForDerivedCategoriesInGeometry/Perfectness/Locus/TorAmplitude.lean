@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Preliminaries.HomologicalAlgebra.TruncGECokernel
 public import Preliminaries.MoreOnAlgebra.Perfect.BottomCokernel

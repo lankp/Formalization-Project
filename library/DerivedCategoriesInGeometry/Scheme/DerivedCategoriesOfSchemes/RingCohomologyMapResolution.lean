@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/RingCohomologyMapResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
@@ -13,15 +15,19 @@ public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsResolution
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 
 /-!
-# Derived base change computed by a K-flat resolution of the new ring
+# Derived extension of scalars and K-flat resolutions
 
-Let `g : R → R'` be a ring map and `F → R'` a K-flat resolution of `R'` over `R`. Restricting
-the derived base change `X ⊗ᴸ_R R'` back to `R` is computed by the ordinary total tensor product
-`X ⊗_R F`, naturally in the complex `X`; on cohomology `Hⁿ(X ⊗ᴸ_R R') = Hⁿ(X ⊗_R F)`.
+Let `R → R'` be a ring map and `F → R'` a K-flat resolution over `R`.  Then `X ⊗ᴸ_R R'` is, over
+`R`, the complex `X ⊗_R F`, naturally in `X`.
 
-## References
+## Main definitions
 
-* [Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6)
+* `RingTheory.TorIndependence.resolutionTensorLift`: the functor `- ⊗_R F` on `D(R)`.
+* `RingTheory.TorIndependence.resolutionTensorToDerived`: the map from it to `- ⊗ᴸ_R R'`.
+
+## Main results
+
+* `RingTheory.TorIndependence.isIso_resolutionTensorToDerived`: this map is an isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -39,18 +45,18 @@ section Resolution
 
 variable {R R' : Type u} [CommRing R] [CommRing R'] (g : R →+* R')
 
-/-- Restricting the extension of scalars of `M` along `g` back to `R` is `M ⊗_R R'`. -/
+/-- The extension of scalars of an `R`-module `M` to `R'` is, over `R`, the module `M ⊗_R R'`. -/
 def restrictExtendScalarsTensorIso :
     ModuleCat.extendScalars.{u, u, u} g ⋙ ModuleCat.restrictScalars.{u} g ≅
       DCAG.TorAmplitude.tensorModuleRight
         ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')) :=
-  NatIso.ofComponents (fun M => LinearEquiv.toModuleIso
+  NatIso.ofComponents (fun M ↦ LinearEquiv.toModuleIso
     (show (ModuleCat.restrictScalars.{u} g).obj ((ModuleCat.extendScalars.{u, u, u} g).obj M) ≃ₗ[R]
         (DCAG.TorAmplitude.tensorModuleRight
           ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))).obj M from
     { toAddEquiv := (TensorProduct.comm R ((ModuleCat.restrictScalars.{u} g).obj
           (ModuleCat.of R' R')) M).toAddEquiv
-      map_smul' := fun r x => by
+      map_smul' := fun r x ↦ by
         change TensorProduct.comm R _ M (r • x) = r • TensorProduct.comm R _ M x
         induction x using TensorProduct.inductionOn with
         | add x y hx hy =>
@@ -63,8 +69,8 @@ def restrictExtendScalarsTensorIso :
           change TensorProduct.comm R _ M ((r • s) ⊗ₜ[R] m) =
             r • TensorProduct.comm R _ M (s ⊗ₜ[R] m)
           rw [TensorProduct.comm_tmul, TensorProduct.comm_tmul, TensorProduct.tmul_smul] }))
-    fun {M N} φ => by
-    refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+    fun {M N} φ ↦ by
+    refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
     induction x using TensorProduct.inductionOn with
     | add x y hx hy =>
       exact (LinearMap.map_add _ x y).trans ((congrArg₂ (· + ·) hx hy).trans
@@ -73,7 +79,7 @@ def restrictExtendScalarsTensorIso :
 
 variable (F : CochainComplex (ModuleCat.{u} R) ℤ) (hF : F.KFlat)
 
-/-- Tensoring on the right with a K-flat complex inverts quasi-isomorphisms. -/
+/-- The tensor product with a K-flat complex maps quasi-isomorphisms to isomorphisms of `D(R)`. -/
 theorem tensorRight_inverts_of_kFlat (F : CochainComplex (ModuleCat.{u} R) ℤ) (hF : F.KFlat) :
     (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)).IsInvertedBy
       (tensorRight F ⋙ DerivedCategory.Q) := by
@@ -83,13 +89,13 @@ theorem tensorRight_inverts_of_kFlat (F : CochainComplex (ModuleCat.{u} R) ℤ) 
     DCAG.TorAmplitude.quasiIso_tensorRight_map hF f
   exact inferInstanceAs (IsIso (DerivedCategory.Q.map ((tensorRight F).map f)))
 
-/-- The descent of `- ⊗_R F` to `D(R)`, for `F` K-flat. -/
+/-- The functor `- ⊗_R F` on `D(R)`, for a K-flat complex `F`. -/
 abbrev resolutionTensorLift :
     DerivedCategory (ModuleCat.{u} R) ⥤ DerivedCategory (ModuleCat.{u} R) :=
   Localization.lift (tensorRight F ⋙ DerivedCategory.Q) (tensorRight_inverts_of_kFlat F hF)
     DerivedCategory.Q
 
-/-- The comparison `Q(X ⊗_R F) ⟶ Q(X ⊗_R R') = Q((X ⊗_R R')|_R)` induced by `F → R'`. -/
+/-- The map `X ⊗_R F ⟶ X ⊗_R R'` in `D(R)` induced by `F → R'`, natural in the complex `X`. -/
 def resolutionTensorComparison
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) :
@@ -108,8 +114,7 @@ def resolutionTensorComparison
       ((ModuleCat.extendScalars.{u, u, u} g).mapHomologicalComplex (ComplexShape.up ℤ))
       (ModuleCat.restrictScalars.{u} g).mapDerivedCategoryFactors.inv
 
-/-- The counit of restriction after derived base change, a left derived functor of restriction
-after termwise base change. -/
+/-- The map `X ⊗ᴸ_R R' ⟶ X ⊗_R R'` in `D(R)`, natural in the complex `X`. -/
 abbrev restrictDerivedExtensionComparison :
     DerivedCategory.Q ⋙
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -120,6 +125,8 @@ abbrev restrictDerivedExtensionComparison :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} g).comparison
     (ModuleCat.restrictScalars.{u} g).mapDerivedCategory
 
+/-- Derived extension of scalars to `R'`, over `R`, is the left derived functor of extension of
+scalars, over `R`. -/
 instance isLeftDerivedFunctor_restrictDerivedExtension :
     ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
         g).functor ⋙ (ModuleCat.restrictScalars.{u} g).mapDerivedCategory).IsLeftDerivedFunctor
@@ -133,7 +140,7 @@ instance isLeftDerivedFunctor_restrictDerivedExtension :
   exact CochainComplex.DerivedTensor.KFlatDerived.isLeftDerivedFunctor_extension_postcomp.{u, u, u}
     g D.functor cmp (ModuleCat.restrictScalars.{u} g).mapDerivedCategory
 
-/-- The map from the descent of `- ⊗_R F` to restriction after derived base change. -/
+/-- The map `X ⊗_R F ⟶ X ⊗ᴸ_R R'` in `D(R)`, natural in `X`. -/
 def resolutionTensorToDerived
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) :
@@ -144,6 +151,7 @@ def resolutionTensorToDerived
     (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) _
     (resolutionTensorComparison g F hF q)
 
+/-- The composite `X ⊗_R F ⟶ X ⊗ᴸ_R R' ⟶ X ⊗_R R'` is the map induced by `F → R'`. -/
 theorem resolutionTensorToDerived_fac
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
@@ -153,42 +161,48 @@ theorem resolutionTensorToDerived_fac
       (resolutionTensorComparison g F hF q).app X :=
   Functor.leftDerived_fac_app _ _ _ _ _ X
 
+/-- For a K-flat complex `X`, the map `X ⊗_R F ⟶ X ⊗ᴸ_R R'` is an isomorphism. -/
+private theorem isIso_resolutionTensorToDerived_app_Q
+    (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
+      ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) [QuasiIso q]
+    (X : CochainComplex (ModuleCat.{u} R) ℤ) (hX : CochainComplex.KFlat.{u, u} X) :
+    IsIso ((resolutionTensorToDerived g F hF q).app (DerivedCategory.Q.obj X)) := by
+  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} g
+  let cmp : DerivedCategory.Q ⋙ D.functor ⟶
+      (ModuleCat.extendScalars.{u, u, u} g).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q := D.comparison
+  have : D.functor.IsLeftDerivedFunctor cmp
+      (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) := D.isLeftDerived
+  have h1 : IsIso ((restrictDerivedExtensionComparison g).app X) := by
+    have : IsIso (cmp.app X) :=
+      CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{u, u, u}
+        g D.functor cmp X hX
+    change IsIso (𝟙 _ ≫ (ModuleCat.restrictScalars.{u} g).mapDerivedCategory.map (cmp.app X))
+    infer_instance
+  have h2 : IsIso ((resolutionTensorComparison g F hF q).app X) := by
+    have : QuasiIso ((tensorLeft X).map q) :=
+      DCAG.TorAmplitude.quasiIso_tensorLeft_map X hX q
+    have : IsIso (DerivedCategory.Q.map ((tensorLeft X).map q)) := inferInstance
+    dsimp only [resolutionTensorComparison, NatTrans.comp_app, Functor.whiskerRight_app,
+      Functor.whiskerLeft_app]
+    exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this inferInstance)
+  have h3 := resolutionTensorToDerived_fac g F hF q X
+  have : IsIso ((resolutionTensorToDerived g F hF q).app (DerivedCategory.Q.obj X) ≫
+      (restrictDerivedExtensionComparison g).app X) := by
+    rw [h3]
+    exact h2
+  exact IsIso.of_isIso_comp_right _ ((restrictDerivedExtensionComparison g).app X)
+
+/-- For a K-flat resolution `F → R'`, the map `X ⊗_R F ⟶ X ⊗ᴸ_R R'` is an isomorphism. -/
 instance isIso_resolutionTensorToDerived
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) [QuasiIso q] :
     IsIso (resolutionTensorToDerived g F hF q) := by
-  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} g
   let γ := resolutionTensorToDerived g F hF q
-  have hQ : ∀ X : CochainComplex (ModuleCat.{u} R) ℤ, CochainComplex.KFlat.{u, u} X →
-      IsIso (γ.app (DerivedCategory.Q.obj X)) := by
-    intro X hX
-    let cmp : DerivedCategory.Q ⋙ D.functor ⟶
-        (ModuleCat.extendScalars.{u, u, u} g).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-          DerivedCategory.Q := D.comparison
-    have : D.functor.IsLeftDerivedFunctor cmp
-        (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) := D.isLeftDerived
-    have h1 : IsIso ((restrictDerivedExtensionComparison g).app X) := by
-      have : IsIso (cmp.app X) :=
-        CochainComplex.DerivedExtensionScalars.isIso_comparison_app_of_kFlat.{u, u, u}
-          g D.functor cmp X hX
-      change IsIso (𝟙 _ ≫ (ModuleCat.restrictScalars.{u} g).mapDerivedCategory.map (cmp.app X))
-      infer_instance
-    have h2 : IsIso ((resolutionTensorComparison g F hF q).app X) := by
-      have : QuasiIso ((tensorLeft X).map q) :=
-        DCAG.TorAmplitude.quasiIso_tensorLeft_map X hX q
-      have : IsIso (DerivedCategory.Q.map ((tensorLeft X).map q)) := inferInstance
-      dsimp only [resolutionTensorComparison, NatTrans.comp_app, Functor.whiskerRight_app,
-        Functor.whiskerLeft_app]
-      exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' this inferInstance)
-    have h3 := resolutionTensorToDerived_fac g F hF q X
-    have : IsIso (γ.app (DerivedCategory.Q.obj X) ≫
-        (restrictDerivedExtensionComparison g).app X) := by
-      rw [h3]
-      exact h2
-    exact IsIso.of_isIso_comp_right _ ((restrictDerivedExtensionComparison g).app X)
-  refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ γ fun Y => ?_
+  suffices ∀ Y, IsIso (γ.app Y) from NatIso.isIso_of_isIso_app γ
+  intro Y
   obtain ⟨X, hX, ⟨e⟩⟩ := CochainComplex.DerivedExtensionScalars.exists_kFlat_model.{u, u, u} Y
-  have := hQ X hX
+  have := isIso_resolutionTensorToDerived_app_Q g F hF q X hX
   have h := γ.naturality e.inv
   have h' : γ.app Y = (resolutionTensorLift F hF).map e.hom ≫ γ.app (DerivedCategory.Q.obj X) ≫
       ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}

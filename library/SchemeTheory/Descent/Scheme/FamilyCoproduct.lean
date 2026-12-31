@@ -2,44 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Scheme/FamilyCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
 public import Preliminaries.Categories.Spaces.Descent.SpacesOverSpaces.Products
-public import SchemeTheory.LimitsOfSchemes.CoproductUniversal
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Scheme.DescentData
 public import SchemeTheory.LimitsOfSchemes.CoproductUniversal
-public import Preliminaries.Categories.Spaces.Descent.SpacesOverSpaces.Products
 
 /-!
-# A family of morphisms of schemes as a single morphism
-
-Let `f i : X i ⟶ S` be a family of morphisms of schemes. Descent data for this family are
-canonically equivalent to descent data for the single morphism `(∐ i, X i) ⟶ S`, so nothing
-is lost by treating a family as one morphism out of its disjoint union.
+# Descent data for a family and for its coproduct
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.FamilyCoproductEquivalence`: an equivalence between the two
-  categories of descent data, together with its action on objects, gluing isomorphisms and
-  morphisms.
-
-## Main results
-
-* `AlgebraicGeometry.DescentData.sigma_universal`: the coproduct of a small family of schemes is a
-  universal colimit.
-* `AlgebraicGeometry.DescentData.familyCoproductEquivalence`: the canonical equivalence between
-  the two categories of descent data.
-
-## Implementation notes
-
-Descent data for a single morphism are represented by the singleton family indexed by
-`Unit`. The specification identifies its object with the coproduct of the objects of the
-family; its gluing map restricts on the `(i, j)`-summand to the original gluing map, and its
-action on morphisms is the coproduct of the component maps.
+* `AlgebraicGeometry.DescentData.FamilyCoproductEquivalence`: an equivalence between the descent
+  data for a family `X i ⟶ S` and those for `∐ i, X i ⟶ S`, with its description on objects, gluing
+  isomorphisms and morphisms.
+* `AlgebraicGeometry.DescentData.familyCoproductEquivalence`: this equivalence.
 
 ## References
 
@@ -57,28 +38,22 @@ namespace AlgebraicGeometry.DescentData
 open CategoryTheory Limits
 
 variable {I : Type v} [Small.{u} I] (X : I → Scheme.{u})
-/-- **Coproducts of schemes are universal colimits.** Alias of
-`AlgebraicGeometry.isUniversalColimit_sigmaCofan`. -/
-alias sigma_universal := AlgebraicGeometry.isUniversalColimit_sigmaCofan
 
-private alias over_cofan_universal :=
-  AlgebraicGeometry.isUniversalColimit_of_isColimit_cofanOver
-
-private def over_prod_cofan_isColimit {S : Scheme.{u}} {J : Type*}
+private def isColimitOverProdCofan {S : Scheme.{u}} {J : Type*}
     [Small.{u} J] {A : I → Over S} {B : J → Over S}
     {c : Cofan A} {d : Cofan B} (hc : IsColimit c) (hd : IsColimit d) :
     IsColimit (Cofan.mk (c.pt ⨯ d.pt) (fun p : I × J ↦ prod.map (c.inj p.1) (d.inj p.2))) := by
   apply Nonempty.some
-  exact (over_cofan_universal hc).nonempty_isColimit_prod_of_isPullback
-    (over_cofan_universal hd) (fun i ↦ terminal.from (A i))
+  exact (isUniversalColimit_of_isColimit_cofanOver hc).nonempty_isColimit_prod_of_isPullback
+    (isUniversalColimit_of_isColimit_cofanOver hd) (fun i ↦ terminal.from (A i))
     (fun j ↦ terminal.from (B j)) (terminal.from c.pt) (terminal.from d.pt)
     (fun i j ↦ IsPullback.of_hasBinaryProduct' (A i) (B j))
     (IsPullback.of_hasBinaryProduct' c.pt d.pt) (Iso.refl _)
 
 variable {S : Scheme.{u}} {X : I → Scheme.{u}} (f : ∀ i, X i ⟶ S)
 
-/-- The object over `∐ X` obtained as the coproduct of a family of objects `V i` over `X i`. -/
-public abbrev totalObj (V : ∀ i, Over (X i)) : Over (∐ X) :=
+/-- The coproduct of schemes `V i` over `X i`, as a scheme over `∐ X`. -/
+abbrev totalObj (V : ∀ i, Over (X i)) : Over (∐ X) :=
   Over.mk (Limits.Sigma.map (fun i ↦ (V i).hom))
 private abbrev baseι (i : I) : Over.mk (f i) ⟶ Over.mk (Sigma.desc f) :=
   Over.homMk (Sigma.ι X i) (by simp)
@@ -103,9 +78,9 @@ private abbrev targetCofan (V : ∀ i, Over (X i)) :=
   Cofan.mk (Over.mk (Sigma.desc f) ⨯ (Over.map (Sigma.desc f)).obj (totalObj V))
     (fun p : I × I ↦ prod.map (baseι f p.1) (totalι f V p.2))
 private def sourceCofanIsColimit (V : ∀ i, Over (X i)) : IsColimit (sourceCofan f V) :=
-  over_prod_cofan_isColimit (totalCofanIsColimit f V) (baseCofanIsColimit f)
+  isColimitOverProdCofan (totalCofanIsColimit f V) (baseCofanIsColimit f)
 private def targetCofanIsColimit (V : ∀ i, Over (X i)) : IsColimit (targetCofan f V) :=
-  over_prod_cofan_isColimit (baseCofanIsColimit f) (totalCofanIsColimit f V)
+  isColimitOverProdCofan (baseCofanIsColimit f) (totalCofanIsColimit f V)
 
 private def totalGluing (D : DescentData f) :
     (Over.map (Sigma.desc f)).obj (totalObj D.obj) ⨯ Over.mk (Sigma.desc f) ≅
@@ -154,7 +129,7 @@ private def totalGluingOver (D : DescentData f) :
     · simp [Category.assoc, totalι_structure]
     · simp [Category.assoc, totalι_structure])
 
-/-- Splitting `prod.map (f ≫ g) h` into a map on the first factor followed by `prod.map g h`. -/
+/-- The product of a composite with a morphism is a composite of products. -/
 private lemma prod_map_comp_left {C : Type*} [Category C] [HasBinaryProducts C]
     {A A' A'' B B' : C} (f : A ⟶ A') (g : A' ⟶ A'') (h : B ⟶ B') :
     prod.map (f ≫ g) h = prod.map f (𝟙 B) ≫ prod.map g h := by simp
@@ -163,7 +138,7 @@ private lemma totalGluing_cocycle (D : DescentData f) :
     prod.map (totalGluing f D).hom (𝟙 _) ≫ prodMapLastTwo (totalGluing f D).hom =
       prodMapFirstThird (totalGluing f D).hom := by
   apply Cofan.IsColimit.hom_ext
-    (over_prod_cofan_isColimit (sourceCofanIsColimit f D.obj) (baseCofanIsColimit f))
+    (isColimitOverProdCofan (sourceCofanIsColimit f D.obj) (baseCofanIsColimit f))
   rintro ⟨⟨i, j⟩, k⟩
   dsimp only [cofan_mk_inj, sourceCofan, baseCofan]
   rw [← Category.assoc, prod.map_map, totalGluing_ι, Category.comp_id (baseι f k),
@@ -208,7 +183,7 @@ private def totalMap {D E : DescentData f} (α : D ⟶ E) :
       totalGluing_ι_assoc]
     simp only [Category.assoc, prod.map_map, Category.id_comp, Category.comp_id, totalHom_ι]
 
-/-- The underlying morphism of `totalMap` is the coproduct of the component morphisms. -/
+/-- The component of `totalMap` is the coproduct of the components. -/
 private lemma totalMap_hom_left {D E : DescentData f} (α : D ⟶ E) :
     ((totalMap f α).hom ()).left = Limits.Sigma.map (fun i ↦ (α.hom i).left) := rfl
 
@@ -230,12 +205,14 @@ private def totalFunctor : DescentData f ⥤ DescentData (fun _ : Unit ↦ Sigma
     intro i
     simp
 
-/-- A coproduct of morphisms carries the `j`-th summand into the `j`-th summand. -/
+/-- A coproduct of morphisms on a point of the `j`-th summand. -/
 private lemma sigmaMap_sigmaι_apply {Y : I → Scheme.{u}} (α : ∀ i, Y i ⟶ X i) (j : I)
     (z : Y j) : Limits.Sigma.map α (Sigma.ι Y j z) = Sigma.ι X j (α j z) := by
   rw [← Scheme.Hom.comp_apply, Sigma.ι_map, Scheme.Hom.comp_apply]
 
-private lemma isPullback_sigmaι_sigmaMap {Y : I → Scheme.{u}}
+/-- The base change of a coproduct of morphisms `Y i ⟶ X i` along the inclusion of `X i` is
+`Y i ⟶ X i`. -/
+lemma isPullback_sigmaι_sigmaMap {Y : I → Scheme.{u}}
     (α : ∀ i, Y i ⟶ X i) (i : I) :
     IsPullback (α i) (Sigma.ι Y i) (Sigma.ι X i) (Limits.Sigma.map α) := by
   apply IsOpenImmersion.isPullback _ _ _ _ (by simp)
@@ -318,13 +295,12 @@ private def totalFunctorFullyFaithful : (totalFunctor f).FullyFaithful where
     intro i
     exact restrictTotalHom_totalHom α.hom i
 
-/-- A scheme `Y` over `∐ X` is the coproduct of its pullbacks along the inclusions
-`Sigma.ι X i`. -/
-public lemma isIso_sigmaDesc_pullback_fst {Y : Scheme.{u}} (g : Y ⟶ ∐ X) :
+/-- A scheme over `∐ X` is the coproduct of its base changes to the `X i`. -/
+lemma isIso_sigmaDesc_pullback_fst {Y : Scheme.{u}} (g : Y ⟶ ∐ X) :
     IsIso (Sigma.desc (fun i ↦ pullback.fst g (Sigma.ι X i))) := by
   apply (Cofan.nonempty_isColimit_iff_isIso_sigmaDesc
     (Cofan.mk Y (fun i ↦ pullback.fst g (Sigma.ι X i)))).mp
-  exact sigma_universal X (Cofan.mk Y (fun i ↦ pullback.fst g (Sigma.ι X i)))
+  exact isUniversalColimit_sigmaCofan X (Cofan.mk Y (fun i ↦ pullback.fst g (Sigma.ι X i)))
     (Discrete.natTrans (fun i ↦ pullback.snd g (Sigma.ι X i.as))) g
     (by ext; simp [pullback.condition]) (.of_discrete _)
     (fun i ↦ IsPullback.of_hasPullback _ _)
@@ -362,32 +338,6 @@ private lemma totalGluingPullback_ι (D : DescentData f) (i j : I) :
   simp only [Category.assoc, Iso.hom_inv_id_assoc]
   rw [← Category.assoc (prod.map (totalι f D.obj i) (baseι f j)).left, h]
   simp only [Category.assoc]
-
-/-- The first projection of `totalSourceMap` is the inclusion of the `i`-th summand. -/
-private lemma totalSourceMap_fst (D : DescentData f) (i j : I) :
-    totalSourceMap f D i j ≫ pullback.fst _ _ =
-      pullback.fst ((D.obj i).hom ≫ f i) (f j) ≫
-        Sigma.ι (fun i ↦ (D.obj i).left) i :=
-  pullback.lift_fst _ _ _
-
-/-- The second projection of `totalSourceMap` is the inclusion of the `j`-th summand. -/
-private lemma totalSourceMap_snd (D : DescentData f) (i j : I) :
-    totalSourceMap f D i j ≫ pullback.snd _ _ =
-      pullback.snd ((D.obj i).hom ≫ f i) (f j) ≫ Sigma.ι X j :=
-  pullback.lift_snd _ _ _
-
-/-- The first projection of `totalTargetMap` is the inclusion of the `i`-th summand. -/
-private lemma totalTargetMap_fst (D : DescentData f) (i j : I) :
-    totalTargetMap f D i j ≫ pullback.fst _ _ =
-      pullback.fst (f i) ((D.obj j).hom ≫ f j) ≫ Sigma.ι X i :=
-  pullback.lift_fst _ _ _
-
-/-- The second projection of `totalTargetMap` is the inclusion of the `j`-th summand. -/
-private lemma totalTargetMap_snd (D : DescentData f) (i j : I) :
-    totalTargetMap f D i j ≫ pullback.snd _ _ =
-      pullback.snd (f i) ((D.obj j).hom ≫ f j) ≫
-        Sigma.ι (fun i ↦ (D.obj i).left) j :=
-  pullback.lift_snd _ _ _
 
 private abbrev restrictObject (E : DescentData (fun _ : Unit ↦ Sigma.desc f)) (i : I) :
     Over (X i) := (Over.pullback (Sigma.ι X i)).obj (E.obj ())
@@ -533,39 +483,20 @@ private lemma restrictedCocycle
   let a := restrictedObjectInclusion f E i
   let b := restrictedObjectInclusion f E j
   let c := restrictedObjectInclusion f E k
-  let ai := baseι f i
-  let bj := baseι f j
-  let ck := baseι f k
-  let sourceIncl := prod.map (prod.map a bj) ck
-  let targetIncl := prod.map (prod.map ai bj) c
-  let middleIncl := prod.map (prod.map ai b) ck
-  let localFirst := prod.map (restrictedGluing f E i j).hom.left
-    (𝟙 (Over.mk (f k)))
-  let globalFirst := prod.map (E.gluing () ()).hom.left
-    (𝟙 (Over.mk (Sigma.desc f)))
-  let localTail := prodMapLastTwo (A := Over.mk (f i))
-    (restrictedGluing f E j k).hom.left
-  let globalTail := prodMapLastTwo (A := Over.mk (Sigma.desc f))
-    (E.gluing () ()).hom.left
   have hc : Mono c := restrictedObjectInclusion_mono f E k
-  have htarget : Mono targetIncl := by
-    dsimp [targetIncl]
-    infer_instance
-  have hhead : localFirst ≫ middleIncl = sourceIncl ≫ globalFirst := by
-    simp only [localFirst, middleIncl, sourceIncl, globalFirst,
-      prod.map_map, Category.id_comp, Category.comp_id]
+  have htarget : Mono (prod.map (prod.map (baseι f i) (baseι f j)) c) := inferInstance
+  have hhead : prod.map (restrictedGluing f E i j).hom.left (𝟙 (Over.mk (f k))) ≫
+        prod.map (prod.map (baseι f i) b) (baseι f k) =
+      prod.map (prod.map a (baseι f j)) (baseι f k) ≫
+        prod.map (E.gluing () ()).hom.left (𝟙 (Over.mk (Sigma.desc f))) := by
+    simp only [prod.map_map, Category.id_comp, Category.comp_id]
     rw [restrictedGluing_naturality f E i j]
-  have htail : middleIncl ≫ globalTail = localTail ≫ targetIncl :=
-    prodMapLastTwo_naturality ai b ck bj c _ _ (restrictedGluing_naturality f E j k)
-  apply (cancel_mono targetIncl).mp
-  calc
-    (localFirst ≫ localTail) ≫ targetIncl =
-        sourceIncl ≫ (globalFirst ≫ globalTail) := by
-      rw [Category.assoc, ← htail, ← Category.assoc, hhead, Category.assoc]
-    _ = sourceIncl ≫ prodMapFirstThird (E.gluing () ()).hom.left := by
-      rw [E.cocycle () () ()]
-    _ = prodMapFirstThird (restrictedGluing f E i k).hom.left ≫ targetIncl :=
-      prodMapFirstThird_naturality a bj ck ai c _ _ (restrictedGluing_naturality f E i k)
+  have htail := prodMapLastTwo_naturality (baseι f i) b (baseι f k) (baseι f j) c _ _
+    (restrictedGluing_naturality f E j k)
+  rw [← cancel_mono (prod.map (prod.map (baseι f i) (baseι f j)) c), Category.assoc, ← htail,
+    ← Category.assoc, hhead, Category.assoc, E.cocycle () () ()]
+  exact prodMapFirstThird_naturality a (baseι f j) (baseι f k) (baseι f i) c _ _
+    (restrictedGluing_naturality f E i k)
 
 @[reducible] private def restrictedDescentData
     (E : DescentData (fun _ : Unit ↦ Sigma.desc f)) : DescentData f where
@@ -577,36 +508,6 @@ private lemma restrictedCocycle
 private lemma restrictedDescentData_gluing
     (E : DescentData (fun _ : Unit ↦ Sigma.desc f)) (i j : I) :
     (restrictedDescentData f E).gluing i j = restrictedGluing f E i j := rfl
-
-private def descentIsoMk {J : Type w} {Y : J → Scheme.{u}}
-    {g : ∀ i, Y i ⟶ S} {D E : DescentData g}
-    (e : ∀ i, D.obj i ≅ E.obj i)
-    (comm : ∀ i j,
-      prod.map ((Over.map (g i)).map (e i).hom) (𝟙 (Over.mk (g j))) ≫
-          (E.gluing i j).hom.left =
-        (D.gluing i j).hom.left ≫
-          prod.map (𝟙 (Over.mk (g i))) ((Over.map (g j)).map (e j).hom)) :
-    D ≅ E where
-  hom :=
-    { hom := fun i ↦ (e i).hom
-      comm := comm }
-  inv :=
-    { hom := fun i ↦ (e i).inv
-      comm := by
-        intro i j
-        apply (cancel_epi
-          (prod.map ((Over.map (g i)).map (e i).hom) (𝟙 (Over.mk (g j))))).mp
-        apply (cancel_mono
-          (prod.map (𝟙 (Over.mk (g i))) ((Over.map (g j)).map (e j).hom))).mp
-        simpa [Category.assoc, prod.map_map, Functor.map_comp] using (comm i j).symm }
-  hom_inv_id := by
-    apply DescentData.hom_ext
-    intro i
-    exact (e i).hom_inv_id
-  inv_hom_id := by
-    apply DescentData.hom_ext
-    intro i
-    exact (e i).inv_hom_id
 
 @[reassoc]
 private lemma restrictedTotalObjectIso_ι
@@ -629,7 +530,7 @@ private lemma restrictedTotalObjectIso_ι'
 private def restrictedTotalIso
     (E : DescentData (fun _ : Unit ↦ Sigma.desc f)) :
     totalDescentData f (restrictedDescentData f E) ≅ E :=
-  descentIsoMk (g := fun _ : Unit ↦ Sigma.desc f)
+  isoMk (f := fun _ : Unit ↦ Sigma.desc f)
     (D := totalDescentData f (restrictedDescentData f E)) (E := E)
     (fun _ ↦ restrictedObjectIso f E) (by
     intro i j
@@ -649,57 +550,54 @@ private def restrictedTotalIso
 private theorem totalFunctor_essSurj : (totalFunctor f).EssSurj where
   mem_essImage E := ⟨restrictedDescentData f E, ⟨restrictedTotalIso f E⟩⟩
 
-/-- The complete specification of the equivalence between descent data for a family and
-descent data for the morphism from its coproduct. -/
-public structure FamilyCoproductEquivalence where
+/-- An equivalence between the descent data for a family `X i ⟶ S` and those for the morphism
+`∐ i, X i ⟶ S`, given by coproducts of schemes, gluing isomorphisms and morphisms. -/
+structure FamilyCoproductEquivalence where
   /-- The equivalence of categories. -/
   equivalence :
     DescentData f ≌ DescentData (fun _ : Unit ↦ Sigma.desc f)
-  /-- The object over the coproduct is the coproduct of the component objects. -/
+  /-- The scheme over `∐ X` is the coproduct of the schemes over the `X i`. -/
   objIso (D : DescentData f) :
     (equivalence.functor.obj D).obj () ≅
       Over.mk (Limits.Sigma.map (fun i ↦ (D.obj i).hom))
-  /-- The canonical map from a pairwise fibre product for the family to the corresponding
-  fibre product for the coproduct morphism. -/
+  /-- The morphism from the source of a gluing isomorphism of the family. -/
   sourceMap (D : DescentData f) (i j : I) :
     pullback ((D.obj i).hom ≫ f i) (f j) ⟶
       pullback
         (((equivalence.functor.obj D).obj ()).hom ≫ Sigma.desc f)
         (Sigma.desc f)
-  /-- The first projection of `sourceMap` is the inclusion of the `i`-th summand. -/
+  /-- Its first component is the inclusion of the `i`-th summand. -/
   sourceMap_fst (D : DescentData f) (i j : I) :
     sourceMap D i j ≫ pullback.fst _ _ =
       pullback.fst _ _ ≫ Sigma.ι (fun i ↦ (D.obj i).left) i ≫ (objIso D).inv.left
-  /-- The second projection of `sourceMap` is the inclusion of the `j`-th summand. -/
+  /-- Its second component is the inclusion of the `j`-th summand. -/
   sourceMap_snd (D : DescentData f) (i j : I) :
     sourceMap D i j ≫ pullback.snd _ _ = pullback.snd _ _ ≫ Sigma.ι X j
-  /-- The canonical map on the fibre products occurring as targets of the gluing maps. -/
+  /-- The morphism from the target of a gluing isomorphism of the family. -/
   targetMap (D : DescentData f) (i j : I) :
     pullback (f i) ((D.obj j).hom ≫ f j) ⟶
       pullback
         (Sigma.desc f)
         (((equivalence.functor.obj D).obj ()).hom ≫ Sigma.desc f)
-  /-- The first projection of `targetMap` is the inclusion of the `i`-th summand. -/
+  /-- Its first component is the inclusion of the `i`-th summand. -/
   targetMap_fst (D : DescentData f) (i j : I) :
     targetMap D i j ≫ pullback.fst _ _ = pullback.fst _ _ ≫ Sigma.ι X i
-  /-- The second projection of `targetMap` is the inclusion of the `j`-th summand. -/
+  /-- Its second component is the inclusion of the `j`-th summand. -/
   targetMap_snd (D : DescentData f) (i j : I) :
     targetMap D i j ≫ pullback.snd _ _ =
       pullback.snd _ _ ≫ Sigma.ι (fun i ↦ (D.obj i).left) j ≫ (objIso D).inv.left
-  /-- On each pair of summands, the gluing isomorphism is the given family gluing
-  isomorphism. -/
+  /-- The gluing isomorphism restricts to those of the family. -/
   gluing (D : DescentData f) (i j : I) :
     sourceMap D i j ≫
         ((equivalence.functor.obj D).gluingPullbackIso () ()).hom =
       (D.gluingPullbackIso i j).hom ≫ targetMap D i j
-  /-- The functor sends a morphism to the coproduct of its component maps. -/
+  /-- The functor sends a morphism to the coproduct of its components. -/
   map {D E : DescentData f} (α : D ⟶ E) :
     (objIso D).hom.left ≫ Limits.Sigma.map (fun i ↦ (α.hom i).left) =
       ((equivalence.functor.map α).hom ()).left ≫ (objIso E).hom.left
 
-/-- Descent data relative to a family `X i ⟶ S` are canonically equivalent to descent data
-relative to the single morphism `(∐ i, X i) ⟶ S`. Under this equivalence both objects and gluing
-maps are formed by coproduct, as specified by `FamilyCoproductEquivalence`. -/
+/-- The descent data for a family `X i ⟶ S` are equivalent to those for the morphism
+`∐ i, X i ⟶ S`. -/
 @[no_expose, stacks 023X]
 noncomputable def familyCoproductEquivalence :
     FamilyCoproductEquivalence f := by
@@ -714,13 +612,13 @@ noncomputable def familyCoproductEquivalence :
       sourceMap := totalSourceMap f
       sourceMap_fst := fun D i j ↦ by
         simp only [Iso.refl_inv, Over.id_left]
-        exact totalSourceMap_fst f D i j
-      sourceMap_snd := totalSourceMap_snd f
+        exact pullback.lift_fst _ _ _
+      sourceMap_snd := fun _ _ _ ↦ pullback.lift_snd _ _ _
       targetMap := totalTargetMap f
-      targetMap_fst := totalTargetMap_fst f
+      targetMap_fst := fun _ _ _ ↦ pullback.lift_fst _ _ _
       targetMap_snd := fun D i j ↦ by
         simp only [Iso.refl_inv, Over.id_left]
-        exact totalTargetMap_snd f D i j
+        exact pullback.lift_snd _ _ _
       gluing := totalGluingPullback_ι f
       map := fun α ↦ by
         simp only [Iso.refl_hom, Over.id_left]

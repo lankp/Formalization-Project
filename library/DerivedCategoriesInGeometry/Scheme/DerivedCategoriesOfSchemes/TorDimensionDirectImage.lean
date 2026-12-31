@@ -2,33 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperSupportCoherent/TorDimensionDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkSpellingFunctorBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkCompositionAssembly
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.MoreMorphisms.PerfectMorphism.MayerVietorisTorDimension
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.TorDimensionOpenBase
-public import SchemeTheory.CohomologyOfSchemes.Morphisms.Proper.ProperClosedSubset
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
-public import SchemeTheory.MorphismsOfSchemes.Support.Functoriality
-public import SchemeTheory.CohomologyOfSchemes.ProperCoherenceWitness.ChowStalk
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectDirectImage
-import Preliminaries.Tags.StacksAttribute
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeAffineTransport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeBridge
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeOpenImmersion
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorAmplitudeOverSheaf
-public import Preliminaries.CohomologyOfSheaves.RelativeTorIndependentBaseChange
+public import Preliminaries.Categories.Adjunction.MateOfUnitSquare
+public import Preliminaries.CohomologyOfSheaves.DerivedPullbackAlongOpenImmersion
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The Tor-dimension half of Stacks 08EV
+# The Tor-dimension half of [Stacks, Tag 08EV]
 
-Let `g : Y ⟶ W` be a morphism of schemes and `B` an object of `D(𝒪_Y)` with quasi-coherent
-cohomology sheaves and finite Tor dimension over the base (`AlgebraicGeometry.HasTorAmplitudeOver`,
-equivalently over `g⁻¹𝒪_W`, by
-`AlgebraicGeometry.hasTorAmplitude_derivedScalarRestriction_iff_hasTorAmplitudeOver`). If `W` is
-affine and `Y` is quasi-compact and quasi-separated, then `Rg_*B` has finite Tor dimension on `W`.
+Let `f : X ⟶ S` be a morphism locally of finite type to a locally Noetherian scheme and `E` an
+object of `D(𝒪_X)` with quasi-coherent cohomology, supported on a closed subset proper over `S`, and
+of finite Tor dimension over `S`. Then `Rf_*E` has locally finite Tor dimension. For `S` affine and
+`X` quasi-compact and quasi-separated no condition on the support is needed.
 
 ## Main results
 
@@ -41,29 +38,15 @@ affine and `Y` is quasi-compact and quasi-separated, then `Rg_*B` has finite Tor
 * `AlgebraicGeometry.locallyHasFiniteTorDimension_derivedPushforward_of_isProperOver`: the
   Tor-dimension half for a morphism locally of finite type to a locally Noetherian scheme and an
   object whose cohomological support is proper over the base.
-* [Stacks, Tag 08EV], under exactly the source's hypotheses:
-  `DCAG.AlgebraicGeometry.ProperSupportCoherent.isPerfect_derivedPushforward_of_isProperOver_supp`
-
-## Implementation notes
-
-On a morphism of affine schemes the statement is commutative algebra. Up to
-`AlgebraicGeometry.Scheme.isoSpec` the morphism is `Spec Γ(Z) ⟶ Spec Γ(W)` and `B` is the
-sheafification of a complex `M` of `Γ(Z)`-modules ([Stacks, Tag 06Z0]); Tor amplitude of `M̃` over
-the base is Tor amplitude of `M` over `Γ(W)` ([Stacks, Tag 0DHY], in the stalkwise reading
-`AlgebraicGeometry.AffineRelativeTorAmplitude.hasTorAmplitudeOver_tildeComplex_iff`); the derived
-direct image of `M̃` is the sheafification of `M` read over `Γ(W)` ([Stacks, Tag 0A9F]); and the
-Tor amplitude of a sheafified complex is that of the complex ([Stacks, Tag 08E9]). The general
-case is the Mayer--Vietoris induction
-`AlgebraicGeometry.hasFiniteTorDimension_schemeDerivedPushforward_of_affine_induction`.
 
 ## References
 
-* [Stacks Project, Tag 08EV](https://stacks.math.columbia.edu/tag/08EV)
-* [Stacks Project, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
-* [Stacks Project, Tag 0A9F](https://stacks.math.columbia.edu/tag/0A9F)
-* [Stacks Project, Tag 08E9](https://stacks.math.columbia.edu/tag/08E9)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 08HZ](https://stacks.math.columbia.edu/tag/08HZ)
+* [Stacks, Tag 08EV](https://stacks.math.columbia.edu/tag/08EV)
+* [Stacks, Tag 0DHY](https://stacks.math.columbia.edu/tag/0DHY)
+* [Stacks, Tag 0A9F](https://stacks.math.columbia.edu/tag/0A9F)
+* [Stacks, Tag 08E9](https://stacks.math.columbia.edu/tag/08E9)
+* [Stacks, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks, Tag 08HZ](https://stacks.math.columbia.edu/tag/08HZ)
 -/
 
 @[expose] public noncomputable section
@@ -79,7 +62,7 @@ namespace AlgebraicGeometry
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **Tor amplitude over the base is inherited by the restriction to an open subscheme.** For an
+/-- Tor amplitude over the base is inherited by the restriction to an open subscheme. For an
 open immersion `j : V ⟶ X`, if `E` has Tor amplitude in `[a, b]` over `f : X ⟶ S`, its restriction
 to `V` has Tor amplitude in `[a, b]` over `j ≫ f`. -/
 theorem hasTorAmplitudeOver_restrictFunctor {V X S : Scheme.{u}} (f : X ⟶ S) (j : V ⟶ X)
@@ -90,7 +73,7 @@ theorem hasTorAmplitudeOver_restrictFunctor {V X S : Scheme.{u}} (f : X ⟶ S) (
   hasTorAmplitudeOver_of_iso ((Scheme.Modules.derivedRestrictIsoDerivedPullback j).app E).symm
     a b (hasTorAmplitudeOver_derivedPullback_of_isOpenImmersion f j E a b hE)
 
-/-- **The Tor-dimension half of [Stacks, Tag 08EV] for a morphism of affine schemes.** Let
+/-- The Tor-dimension half of [Stacks, Tag 08EV] for a morphism of affine schemes. Let
 `h : Z ⟶ W` be a morphism of affine schemes and `B` an object of `D(𝒪_Z)` with quasi-coherent
 cohomology sheaves and Tor amplitude in `[a, b]` over `W`. Then `Rh_*B` has Tor amplitude in
 `[a, b]` on `W`. -/
@@ -109,7 +92,8 @@ theorem hasTorAmplitude_schemeDerivedPushforward_of_isAffine_of_hasTorAmplitudeO
   obtain ⟨M, ⟨eM⟩⟩ := exists_tildeComplex_iso Γ(Z, ⊤) B' hAqc
   have h₁ : HasTorAmplitudeOver (Spec.map h.appTop) B' a b :=
     hasTorAmplitudeOver_of_iso
-      (Scheme.Modules.derivedPullbackObjIsoRestrictFunctor Z.isoSpec.inv B) a b
+      (((AlgebraicGeometry.Scheme.Modules.derivedRestrictIsoDerivedPullback Z.isoSpec.inv).app
+        B).symm) a b
       ((hasTorAmplitudeOver_specMap_appTop_iff h B a b).2 hB)
   have h₂ : HasTorAmplitudeCanonical Γ(W, ⊤) (DerivedCategory.Q.obj
       (((ModuleCat.restrictScalars (algebraMap Γ(W, ⊤) Γ(Z, ⊤))).mapHomologicalComplex
@@ -118,18 +102,18 @@ theorem hasTorAmplitude_schemeDerivedPushforward_of_isAffine_of_hasTorAmplitudeO
       (hasTorAmplitudeOver_of_iso eM a b h₁)
   have h₃ : HasTorAmplitude (Spec Γ(W, ⊤)).toRingedSpace
       ((schemeDerivedPushforward (Spec.map h.appTop)).obj B') a b :=
-    FlatOpcycles.hasTorAmplitude_of_iso (X := (Spec Γ(W, ⊤)).toRingedSpace)
+    HasTorAmplitude.of_iso (X := (Spec Γ(W, ⊤)).toRingedSpace)
       ((hasTorAmplitude_tilde_iff _ a b).2 h₂)
       ((schemeDerivedPushforward (Spec.map h.appTop)).mapIso eM ≪≫
         affinePushforwardTildeDerivedObjIso h.appTop M)
   refine (hasTorAmplitude_restrictFunctor_iso_iff W.isoSpec.symm _ a b).1 ?_
   have hpb := isPullback_isoSpec h hle
   rw [happ] at hpb
-  exact FlatOpcycles.hasTorAmplitude_of_iso (X := (Spec Γ(W, ⊤)).toRingedSpace) h₃
+  exact HasTorAmplitude.of_iso (X := (Spec Γ(W, ⊤)).toRingedSpace) h₃
     (schemeDerivedPushforwardRestrictOpenIso h W.isoSpec.inv (Spec.map h.appTop)
       Z.isoSpec.inv hpb B)
 
-/-- **The Tor-dimension half of [Stacks, Tag 08EV] over an affine base.** Let `g : Y ⟶ W` be a
+/-- The Tor-dimension half of [Stacks, Tag 08EV] over an affine base. Let `g : Y ⟶ W` be a
 morphism of schemes with `W` affine and `Y` quasi-compact and quasi-separated, and let `B` be an
 object of `D(𝒪_Y)` with quasi-coherent cohomology sheaves and finite Tor dimension over `W`. Then
 `Rg_*B` has finite Tor dimension on `W`. -/
@@ -140,16 +124,16 @@ theorem hasFiniteTorDimension_schemeDerivedPushforward_of_hasTorAmplitudeOver
     (hqc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor Y.Modules i).obj B).IsQuasicoherent)
     (hB : ∃ a b : ℤ, HasTorAmplitudeOver g B a b) :
     HasFiniteTorDimension W.toRingedSpace ((schemeDerivedPushforward g).obj B) :=
-  hasFiniteTorDimension_schemeDerivedPushforward_of_affine_induction g
-    (fun {Z} jZ B =>
+  hasFiniteTorDimension_schemeDerivedPushforward_of_forall_isAffine g
+    (fun {Z} jZ B ↦
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor Z.Modules i).obj B).IsQuasicoherent) ∧
         ∃ a b : ℤ, HasTorAmplitudeOver (jZ ≫ g) B a b)
-    (fun jZ _ O B hB => ⟨isQuasicoherent_homology_restrictFunctor_mapDerivedCategory O.ι hB.1,
+    (fun jZ _ O B hB ↦ ⟨isQuasicoherent_homology_restrictFunctor_mapDerivedCategory O.ι hB.1,
       by
         obtain ⟨a, b, hab⟩ := hB.2
         exact ⟨a, b, by
           simpa only [Category.assoc] using hasTorAmplitudeOver_restrictFunctor _ O.ι B a b hab⟩⟩)
-    (fun jZ _ B hB => by
+    (fun jZ _ B hB ↦ by
       obtain ⟨a, b, hab⟩ := hB.2
       exact ⟨a, b, hasTorAmplitude_schemeDerivedPushforward_of_isAffine_of_hasTorAmplitudeOver
         (jZ ≫ g) B hB.1 a b hab⟩)
@@ -157,7 +141,7 @@ theorem hasFiniteTorDimension_schemeDerivedPushforward_of_hasTorAmplitudeOver
 
 /-! ### Replacing the source by an open containing the cohomological support -/
 
-/-- **The support of a restriction to an open subscheme is the preimage of the support.** For an
+/-- The support of a restriction to an open subscheme is the preimage of the support. For an
 open immersion `j`, the support of the restriction of `M` along `j` is the preimage under `j` of
 the support of `M`. -/
 theorem supp_restrictFunctor {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j]
@@ -169,7 +153,7 @@ theorem supp_restrictFunctor {Y X : Scheme.{u}} (j : Y ⟶ X) [IsOpenImmersion j
     ((Scheme.Modules.restrictStalkNatIso j y).app M).addCommGroupIsoToAddEquiv.toEquiv)).trans
     (SheafOfModules.mem_supp_iff_nontrivial_stalk M (j.base y)).symm
 
-/-- **A module restricts to zero on an open missing its support.** If no point of the image of the
+/-- A module restricts to zero on an open missing its support. If no point of the image of the
 open immersion `j` lies in the support of `M`, then the restriction of `M` along `j` is zero. -/
 theorem isZero_restrictFunctor_of_forall_notMem_supp {Y X : Scheme.{u}} (j : Y ⟶ X)
     [IsOpenImmersion j] (M : X.Modules) (h : ∀ y : Y, j.base y ∉ SheafOfModules.supp M) :
@@ -178,7 +162,7 @@ theorem isZero_restrictFunctor_of_forall_notMem_supp {Y X : Scheme.{u}} (j : Y �
   rw [supp_restrictFunctor]
   exact Set.eq_empty_of_forall_notMem h
 
-/-- **The supports of the cohomology sheaves of a restriction.** The cohomology sheaves of the
+/-- The supports of the cohomology sheaves of a restriction. The cohomology sheaves of the
 restriction of `E` along the open immersion `j` have for supports the preimages of those of `E`.
 -/
 theorem supp_homology_restrictFunctor_mapDerivedCategory {Y X : Scheme.{u}} (j : Y ⟶ X)
@@ -190,7 +174,7 @@ theorem supp_homology_restrictFunctor_mapDerivedCategory {Y X : Scheme.{u}} (j :
     ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
       (Scheme.Modules.restrictFunctor j) i).app E)).trans (supp_restrictFunctor j _)
 
-/-- **An object restricts to zero on an open missing the supports of its cohomology sheaves.**
+/-- An object restricts to zero on an open missing the supports of its cohomology sheaves.
 If no point of the image of the open immersion `j` lies in the support of any cohomology sheaf of
 `E`, then the restriction of `E` along `j` is zero. -/
 theorem isZero_restrictFunctor_mapDerivedCategory_of_forall_notMem_supp {Y X : Scheme.{u}}
@@ -198,12 +182,12 @@ theorem isZero_restrictFunctor_mapDerivedCategory_of_forall_notMem_supp {Y X : S
     (h : ∀ (i : ℤ) (y : Y),
       j.base y ∉ SheafOfModules.supp ((DerivedCategory.homologyFunctor X.Modules i).obj E)) :
     IsZero ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E) :=
-  DCAG.SmallDerivedCategory.isZero_of_isZero_homologyFunctor_obj _ fun i =>
+  DCAG.SmallDerivedCategory.isZero_of_isZero_homologyFunctor_obj _ fun i ↦
     (isZero_restrictFunctor_of_forall_notMem_supp j _ (h i)).of_iso
       ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
         (Scheme.Modules.restrictFunctor j) i).app E)
 
-/-- **The derived direct image only sees an open neighbourhood of the cohomological support.** Let
+/-- The derived direct image only sees an open neighbourhood of the cohomological support. Let
 `f : X ⟶ S` be a morphism of schemes, `T ⊆ X` a closed subset containing the support of every
 cohomology sheaf of `E`, and `U` an open of `X` containing `T`. Then
 `Rf_*E ≅ R(f|_U)_*(E|_U)`. -/
@@ -214,16 +198,16 @@ def schemeDerivedPushforwardIsoOfSuppSubset {X S : Scheme.{u}} (f : X ⟶ S) (U 
       (schemeDerivedPushforward (U.ι ≫ f)).obj
         ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) := by
   let V : X.Opens := ⟨Tᶜ, hT.isOpen_compl⟩
-  have hUV : U ⊔ V = ⊤ := eq_top_iff.2 fun x _ => (em (x ∈ T)).imp (fun hx => hTU hx) id
+  have hUV : U ⊔ V = ⊤ := eq_top_iff.2 fun x _ ↦ (em (x ∈ T)).imp (fun hx ↦ hTU hx) id
   have hzero : ∀ O : X.Opens, O ≤ V →
       IsZero ((canonicalRightDerived
-        (restrictedPushforwardAlong (hom f) (hom O.ι))).obj E) := fun O hO =>
-    haveI : (schemeDerivedPushforward (O.ι ≫ f)).IsRightAdjoint :=
+        (restrictedPushforwardAlong (hom f) (hom O.ι))).obj E) := fun O hO ↦
+    have : (schemeDerivedPushforward (O.ι ≫ f)).IsRightAdjoint :=
       (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
         (hom (O.ι ≫ f))).isRightAdjoint
     (((schemeDerivedPushforward (O.ι ≫ f)).map_isZero
       (isZero_restrictFunctor_mapDerivedCategory_of_forall_notMem_supp O.ι E
-        fun i y hy => hO y.2 (hE i hy)))).of_iso
+        fun i y hy ↦ hO y.2 (hE i hy)))).of_iso
       ((restrictedDerivedPushforwardRestrictFunctorIso f O.ι).app E)
   let tri := canonicalPushforwardTriangle (hom f) (hom U.ι) (hom V.ι) (hom (U ⊓ V).ι)
     (range_hom_opensι_union U V hUV) (range_hom_opensι_inter U V) E
@@ -244,9 +228,9 @@ def schemeDerivedPushforwardIsoOfSuppSubset {X S : Scheme.{u}} (f : X ⟶ S) (U 
     (isoBiprodZero (hzero V le_rfl)).symm ≪≫
     (restrictedDerivedPushforwardRestrictFunctorIso f U.ι).app E
 
-/-! ### The Tor-dimension half of Stacks 08EV -/
+/-! ### The Tor-dimension half of [Stacks, Tag 08EV] -/
 
-/-- **A closed subset proper over `S` meets the preimage of an affine open in a compact set.** If
+/-- A closed subset proper over `S` meets the preimage of an affine open in a compact set. If
 `T` is a closed subset of `X` proper over `S` and `V` is an affine open of `S`, then `T ∩ f⁻¹V` is
 compact. -/
 theorem isCompact_inter_preimage_of_isProperOver {X S : Scheme.{u}} (f : X ⟶ S)
@@ -262,23 +246,39 @@ theorem isCompact_inter_preimage_of_isProperOver {X S : Scheme.{u}} (f : X ⟶ S
     Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal,
     Set.inter_comm]
 
-/-- **A compact subset of a scheme lies in a quasi-compact open.** -/
+/-- A compact subset of a scheme lies in a quasi-compact open. -/
 theorem exists_isCompact_opens_superset {X : Scheme.{u}} {K : Set X} (hK : IsCompact K) :
     ∃ U : X.Opens, IsCompact (U : Set X) ∧ K ⊆ U := by
-  classical
-  obtain ⟨t, ht⟩ := hK.elim_finite_subcover (fun V : X.affineOpens => ((V : X.Opens) : Set X))
-    (fun V => (V : X.Opens).isOpen) (by
-      intro x _
-      have : x ∈ (⊤ : X.Opens) := trivial
-      rw [← iSup_affineOpens_eq_top X] at this
-      obtain ⟨V, hV⟩ := Opens.mem_iSup.1 this
-      exact Set.mem_iUnion.2 ⟨V, hV⟩)
-  refine ⟨⨆ V ∈ t, (V : X.Opens), ?_, ?_⟩
-  · simp only [Opens.coe_iSup]
-    exact t.isCompact_biUnion fun V _ => V.2.isCompact
-  · simpa only [Opens.coe_iSup] using ht
+  obtain ⟨W, hW, hWo, hKW, -⟩ := PrespectralSpace.exists_isCompact_and_isOpen_between hK
+    isOpen_univ (Set.subset_univ K)
+  exact ⟨⟨W, hWo⟩, hW, hKW⟩
 
-/-- **The Tor-dimension half of [Stacks, Tag 08EV].** Let `S` be a locally Noetherian scheme,
+/-- Let `T ⊆ X` be closed and proper over `S` along `f`. For an affine open `V` of `S` the trace of
+`T` on `f⁻¹(V)` is quasi-compact. -/
+private theorem isCompact_preimage_opens_of_isProperOver {X S : Scheme.{u}} (f : X ⟶ S)
+    [LocallyOfFiniteType f]
+    (T : Closeds X) (hT : IsProperOver f T) (V : S.affineOpens) :
+    IsCompact ((f ⁻¹ᵁ (V : S.Opens)).ι.base ⁻¹' (T : Set X)) := by
+  have hk := (f ⁻¹ᵁ (V : S.Opens)).ι.isOpenEmbedding.isInducing.isCompact_preimage'
+    (isCompact_inter_preimage_of_isProperOver f T hT V) (by
+      rw [Scheme.Opens.range_ι]
+      exact fun x hx ↦ hx.2)
+  convert hk using 1
+  ext y
+  exact ⟨fun h ↦ ⟨h, (Scheme.Opens.range_ι (f ⁻¹ᵁ (V : S.Opens)) ▸ ⟨y, rfl⟩ :
+    (f ⁻¹ᵁ (V : S.Opens)).ι.base y ∈ ((f ⁻¹ᵁ (V : S.Opens)) : Set X))⟩, fun h ↦ h.1⟩
+
+/-- Tor amplitude over the base is inherited by the restriction to the preimage of an open of the
+base. -/
+private theorem hasTorAmplitudeOver_morphismRestrict {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
+    (E : DerivedCategory X.Modules) (a b : ℤ) (h : HasTorAmplitudeOver f E a b) :
+    HasTorAmplitudeOver (f ∣_ V)
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι).mapDerivedCategory.obj E) a b :=
+  (hasTorAmplitudeOver_comp_iff_of_isOpenImmersion (f ∣_ V) V.ι _ a b).1 (by
+    rw [morphismRestrict_ι]
+    exact hasTorAmplitudeOver_restrictFunctor f (f ⁻¹ᵁ V).ι E a b h)
+
+/-- The Tor-dimension half of [Stacks, Tag 08EV]. Let `S` be a locally Noetherian scheme,
 `f : X ⟶ S` locally of finite type and `E` an object of `D(𝒪_X)` with quasi-coherent cohomology
 sheaves, all supported on a closed subset `T` proper over `S`, and of finite Tor dimension over
 `S`. Then `Rf_*E` is of locally finite Tor dimension on `S`. -/
@@ -295,43 +295,29 @@ theorem locallyHasFiniteTorDimension_derivedPushforward_of_isProperOver
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   obtain ⟨a, b, hab⟩ := htor
   open DCAG.AlgebraicGeometry.PerfectProperDirectImage in
-  refine locallyHasFiniteTorDimension_of_forall_affineOpen_restrictFunctor S _ fun V => ?_
+  refine locallyHasFiniteTorDimension_of_forall_affineOpen_restrictFunctor S _ fun V ↦ ?_
   have : IsAffine (V : S.Opens).toScheme := V.2
   let XV : X.Opens := f ⁻¹ᵁ (V : S.Opens)
   let EV := (Scheme.Modules.restrictFunctor XV.ι).mapDerivedCategory.obj E
   let TV : Set XV.toScheme := XV.ι.base ⁻¹' (T : Set X)
   have hTVc : IsClosed TV := T.isClosed.preimage XV.ι.base.hom.continuous
-  have hTVk : IsCompact TV := by
-    have hk := XV.ι.isOpenEmbedding.isInducing.isCompact_preimage'
-      (isCompact_inter_preimage_of_isProperOver f T hT V) (by
-        rw [Scheme.Opens.range_ι]
-        exact fun x hx => hx.2)
-    convert hk using 1
-    ext y
-    exact ⟨fun h => ⟨h, (Scheme.Opens.range_ι XV ▸ ⟨y, rfl⟩ : XV.ι.base y ∈ (XV : Set X))⟩,
-      fun h => h.1⟩
-  obtain ⟨U, hUk, hTU⟩ := exists_isCompact_opens_superset hTVk
+  obtain ⟨U, hUk, hTU⟩ :=
+    exists_isCompact_opens_superset (isCompact_preimage_opens_of_isProperOver f T hT V)
   have : CompactSpace U.toScheme := isCompact_iff_compactSpace.mp hUk
   have hsuppV : ∀ i : ℤ,
       SheafOfModules.supp ((DerivedCategory.homologyFunctor XV.toScheme.Modules i).obj EV) ⊆
-        TV := fun i => by
+        TV := fun i ↦ by
     rw [supp_homology_restrictFunctor_mapDerivedCategory]
     exact Set.preimage_mono (hsupp i)
-  have htorV : HasTorAmplitudeOver (f ∣_ (V : S.Opens)) EV a b :=
-    (hasTorAmplitudeOver_comp_iff_of_isOpenImmersion (f ∣_ (V : S.Opens)) (V : S.Opens).ι EV
-      a b).1 (by
-        rw [morphismRestrict_ι]
-        exact hasTorAmplitudeOver_restrictFunctor f XV.ι E a b hab)
   obtain ⟨c, d, hcd⟩ := hasFiniteTorDimension_schemeDerivedPushforward_of_hasTorAmplitudeOver
     (U.ι ≫ f ∣_ (V : S.Opens)) ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj EV)
     (isQuasicoherent_homology_restrictFunctor_mapDerivedCategory U.ι
       (isQuasicoherent_homology_restrictFunctor_mapDerivedCategory XV.ι hqc))
-    ⟨a, b, hasTorAmplitudeOver_restrictFunctor _ U.ι EV a b htorV⟩
-  exact ⟨c, d, FlatOpcycles.hasTorAmplitude_of_iso
+    ⟨a, b, hasTorAmplitudeOver_restrictFunctor _ U.ι EV a b
+      (hasTorAmplitudeOver_morphismRestrict f V E a b hab)⟩
+  exact ⟨c, d, HasTorAmplitude.of_iso
     (X := S.toRingedSpace.restrict (V : S.Opens).isOpenEmbedding) hcd
     (schemeDerivedPushforwardRestrictOpensIso f (V : S.Opens) E ≪≫
       schemeDerivedPushforwardIsoOfSuppSubset (f ∣_ (V : S.Opens)) U TV hTVc hTU EV hsuppV)⟩
 
 end AlgebraicGeometry
-
-end

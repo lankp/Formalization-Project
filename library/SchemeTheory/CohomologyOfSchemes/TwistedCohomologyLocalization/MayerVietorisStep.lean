@@ -2,96 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedCohomologyLocalization/MayerVietorisStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Classes
-public import SchemeTheory.CohomologyOfSchemes.TwistedCohomologyLocalization.NumeratorCriterion
-public import SchemeTheory.PropertiesOfSchemes.TwistedCohomologyLocalization.DegreeZeroNumerators
-public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.LocalCondition
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
+public import SchemeTheory.CohomologyOfSchemes.MayerVietorisHgroup.RestrictCover
 public import SchemeTheory.MorphismsOfSchemes.QuasiSeparated.LocalizedRestriction
+public import SchemeTheory.PropertiesOfSchemes.TwistedCohomologyLocalization.DegreeZeroNumerators
 
 /-!
-# The Mayer--Vietoris step for the numerator statements of [Stacks, Tag 09MR]
+# Cohomology on the open where a section does not vanish
 
-Let `X` be a scheme, `ℒ` an invertible `𝒪_X`-module, `s` a global section of `ℒ`, `ℱ` an
-`𝒪_X`-module and `T = X_s` the nonvanishing open of `s`. The two numerator statements of
-`library/SchemeTheory/CohomologyOfSchemes/TwistedCohomologyLocalization/NumeratorCriterion.lean`,
+Let `X` be a quasi-separated scheme, `s` a section of an invertible module `L` and `F` a
+quasi-coherent module.  For every compact open `U` a class in `Hᵖ(U, F ⊗ Lⁿ)` that restricts to zero
+on `U ∩ X_s` is killed by a power of `s`, and for every class `y` in `Hᵖ(U ∩ X_s, F)` some `sⁿ y` is
+the restriction of a class over `U`.
 
-* `RestrictKernelTorsion`: a class of `H^p(A, ℱ ⊗ ℒ^{⊗ n})` dying on `A ⊓ T` is killed by a
-  power of `s`,
-* `RestrictPowerSurjective`: every class of `H^p(A ⊓ T, ℱ)` is `s^{-n}` times a class of
-  `H^p(A, ℱ ⊗ ℒ^{⊗ n})`,
-
-are statements about the cohomology groups themselves, so the Mayer--Vietoris long exact
-sequence over an ambient open applies to them. This file runs the resulting diagram chase: if
-both statements hold in **every** degree over `U`, over `V` and over `U ⊓ V`, they hold in every
-degree over `U ⊔ V`.
+The proof is by induction on the compact opens.  For an affine open the statement is on sections in
+degree zero, and both groups are zero in positive degrees.  For `W = U ∪ V` it follows from the
+Mayer-Vietoris sequences of `W` and of `W ∩ X_s`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.TwistedLocalizationMap.mulPow`: multiplication by `s^n`,
-  `H^p(A, ℱ) ⟶ H^p(A, ℱ ⊗ ℒ^{⊗ n})`, over an arbitrary open. Over an open inside `X_s` it is
-  the isomorphism inverted by `DCAG.Cohomology.TwistedLocalizationMap.untwistIso`.
-* `DCAG.Cohomology.TwistedLocalizationMap.actPow`: multiplication by `s^k`,
-  `H^p(A, ℱ ⊗ ℒ^{⊗ n}) ⟶ H^p(A, ℱ ⊗ ℒ^{⊗ (k + n)})`.
+* `mulPow`: the multiplication `Hᵖ(A, F) ⟶ Hᵖ(A, F ⊗ Lⁿ)` by `sⁿ`.
+* `actPow`: the multiplication `Hᵖ(A, F ⊗ Lⁿ) ⟶ Hᵖ(A, F ⊗ Lᵏ⁺ⁿ)` by `sᵏ`.
+* `RestrictNumerators`: the two properties in all degrees.
 
 ## Main results
 
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictKernelTorsion_sup` and
-  `DCAG.Cohomology.TwistedLocalizationMap.restrictPowerSurjective_sup`: **the Mayer--Vietoris
-  step** for the two numerator statements.
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictNumerators_sup`: the two steps together, in
-  the shape the induction principle of [Stacks, Tag 08DR] consumes.
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictNumerators_of_isAffineOpen`: both statements
-  over every affine open, in every degree.
-* `DCAG.Cohomology.TwistedLocalizationMap.restrictNumerators_of_isCompact`: both statements
-  over every quasi-compact open of a quasi-separated scheme.
-
-## The base case
-
-The base case of the induction splits by degree. In **positive** degree it is a vanishing
-statement ([Stacks, Tag 01XB] for the source and [Stacks, Tag 01PV] for the target). In degree
-zero neither group vanishes and the base case is [Stacks, Tag 01PW] (2) over an affine open; in
-that degree the cohomology over an open is its module of sections, and both statements are the
-section-level ones of
-`library/SchemeTheory/PropertiesOfSchemes/TwistedCohomologyLocalization/DegreeZeroNumerators.lean`.
-The
-surjectivity half is available there only over an affine open on which `ℒ` is trivial, so the
-affine case itself is reached by a second induction, over the finite covers of an affine open by
-such opens, which is
-`DCAG.AlgebraicGeometry.CompactOpenInduction.of_isAffineOpen_of_locally`.
-
-## Implementation notes
-
-Both chases raise cohomology classes of different twists to a common twist by multiplying by a
-power of `s`, and the bookkeeping of the exponents is the only delicate point. Two devices keep
-it free of transports.
-
-* The target degree of a raised class is **prescribed**: the monotonicity statements take the
-  hypothesis in the form `∃ k, N = k + n` and substitute it, after which
-  `actPow` lands in the degree `N` literally. The order `k + n` is forced: `actPow` multiplies on
-  the left, so the degree of `s^k · ξ` is `k + n` and not `n + k`.
-* Equations between the *exponents* are never crossed on a cohomology class. Instead
-  `actPow_eq_zero_iff` moves the statement `s^k · ξ = 0` into the graded module
-  `H^p_*(A, ℒ, ℱ)`, where multiplication by `s` is the module structure over the graded section
-  ring and `pow_add` and `mul_smul` apply with no degrees in sight.
-
-The second friction is that the intersection of the cut cover, `(U ⊓ T) ⊓ (V ⊓ T)`, is not the
-cut intersection `(U ⊓ V) ⊓ T` on the nose, although the two opens are equal. Restriction along
-that equality is an isomorphism by
-`DCAG.Cohomology.TwistedLocalizationMap.isIso_hrestrict_of_eq`, and
-`DCAG.Cohomology.AmbientMayerVietoris.hrestrict_comp` identifies its composites with the
-restrictions from the uncut opens; `intersectionIso` below packages this.
+* `restrictNumerators_sup`: the step from `U`, `V` and `U ∩ V` to `U ∪ V`.
+* `restrictNumerators_of_isCompact`: the statement for compact opens.
 
 ## References
 
-* [Stacks Project, Tag 09MR](https://stacks.math.columbia.edu/tag/09MR)
-* [Stacks Project, Tag 01EB](https://stacks.math.columbia.edu/tag/01EB)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
-* [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01PW, 08DR, 09MR
 -/
 
 @[expose] public noncomputable section
@@ -120,60 +67,53 @@ attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
 variable (s : L.sections) (F : X.Modules)
 
-/-! ### Multiplication by a power of `s`, over an arbitrary open -/
+/-! ### Multiplication by a power of `s` -/
 
-/-- **Multiplication by `s^n` as a morphism of sheaves of modules** `ℱ ⟶ ℱ ⊗ ℒ^{⊗ n}`. -/
+/-- The multiplication `F ⟶ F ⊗ Lⁿ` by `sⁿ`. -/
 def twistHom (n : ℕ) : F ⟶ twist X L F (n : ℤ) :=
   sectionPowerAction (sectionSiteRing X) (sectionSiteSheaf X) L F (n : ℤ)
     (sectionPowerHom (sectionSiteRing X) (sectionSiteSheaf X) L s n)
 
-/-- **Multiplication by `s^n` on the cohomology of an arbitrary open**,
-`H^p(A, ℱ) ⟶ H^p(A, ℱ ⊗ ℒ^{⊗ n})`. -/
+/-- The multiplication `Hᵖ(A, F) ⟶ Hᵖ(A, F ⊗ Lⁿ)` by `sⁿ`. -/
 def mulPow (p : ℕ) (A : X.Opens) (n : ℕ) (y : (Hgroup X.ringCatSheaf A p F : Type u)) :
     gradedPiece X L F p A (n : ℤ) :=
   (Hfunctor X.ringCatSheaf A p).map (twistHom X L s F n) y
 
-/-- **Multiplication by `s^k` on the cohomology of the `n`-th twist over an arbitrary open**,
-`H^p(A, ℱ ⊗ ℒ^{⊗ n}) ⟶ H^p(A, ℱ ⊗ ℒ^{⊗ (k + n)})`. -/
+/-- The multiplication `Hᵖ(A, F ⊗ Lⁿ) ⟶ Hᵖ(A, F ⊗ Lᵏ⁺ⁿ)` by `sᵏ`. -/
 def actPow (p : ℕ) (A : X.Opens) (k n : ℕ) (ξ : gradedPiece X L F p A (n : ℤ)) :
     gradedPiece X L F p A ((k + n : ℕ) : ℤ) :=
   act X L F p A (k : ℤ) (n : ℤ) (DCAG.Cohomology.PowerSection.powerSectionValue X L s k) ξ
 
-/-- Multiplication by `s^n` is an isomorphism on the cohomology of an open inside `X_s`. -/
+/-- For an open in `X_s` the multiplication by `sⁿ` is an isomorphism on cohomology. -/
 theorem isIso_mulPow (p : ℕ) (A : X.Opens) (hA : A ≤ nonvanishingOpen L s) (n : ℕ) :
     IsIso ((Hfunctor X.ringCatSheaf A p).map (twistHom X L s F n)) :=
   DCAG.Cohomology.Untwisting.isIso_hfunctor_map_sectionPowerAction X L s F n A hA p
 
-/-- **Every twisted class over an open inside `X_s` is `s^n` times an untwisted one.** -/
+/-- For an open in `X_s` every class with coefficients in `F ⊗ Lⁿ` is `sⁿ y` for a class `y` with
+coefficients in `F`. -/
 theorem exists_mulPow_eq (p : ℕ) (A : X.Opens) (hA : A ≤ nonvanishingOpen L s) (n : ℕ)
     (ξ : gradedPiece X L F p A (n : ℤ)) :
     ∃ y : (Hgroup X.ringCatSheaf A p F : Type u), mulPow X L s F p A n y = ξ := by
   have := isIso_mulPow X L s F p A hA n
   exact (ConcreteCategory.bijective_of_isIso ((Hfunctor X.ringCatSheaf A p).map _)).2 ξ
 
-/-! ### The exponent calculus
+/-! ### Powers of `s` -/
 
-Multiplying by `s^k` is read inside the graded module `H^p_*(A, ℒ, ℱ)`, where it is the module
-structure over the graded section ring; equations between exponents are crossed there and never
-on a cohomology class. -/
-
-/-- The homogeneous class `s^k · ξ` is the action of the `k`-th power of the degree-one
-homogeneous section on the homogeneous class of `ξ`. -/
+/-- The class `sᵏ ξ` is the product with `sᵏ` in the graded module. -/
 theorem of_actPow (p : ℕ) (A : X.Opens) (k n : ℕ) (ξ : gradedPiece X L F p A (n : ℤ)) :
     (DirectSum.of _ ((k + n : ℕ) : ℤ) (actPow X L s F p A k n ξ) :
         twistedCohomologyModule X L F p A) =
       homogeneousSection X L s ^ k • (DirectSum.of _ (n : ℤ) ξ) :=
   (smul_pow_of X L s F p A k n ξ).symm
 
-/-- A homogeneous class vanishes exactly when its component does. -/
+/-- A homogeneous element of the graded module is zero if and only if the class is zero. -/
 theorem of_eq_zero_iff (p : ℕ) (A : X.Opens) (j : ℤ) (ξ : gradedPiece X L F p A j) :
     (DirectSum.of _ j ξ : twistedCohomologyModule X L F p A) = 0 ↔ ξ = 0 := by
-  refine ⟨fun h => ?_, fun h => by rw [h, map_zero]⟩
-  have h' := congrArg (fun z : twistedCohomologyModule X L F p A => z j) h
+  refine ⟨fun h ↦ ?_, fun h ↦ by rw [h, map_zero]⟩
+  have h' := congrArg (fun z : twistedCohomologyModule X L F p A ↦ z j) h
   simpa [DirectSum.of_eq_same] using h'
 
-/-- **`s^k` kills a class exactly when the `k`-th power of the homogeneous section kills its
-homogeneous class.** -/
+/-- The class `sᵏ ξ` is zero if and only if the product with `sᵏ` in the graded module is zero. -/
 theorem actPow_eq_zero_iff (p : ℕ) (A : X.Opens) (k n : ℕ)
     (ξ : gradedPiece X L F p A (n : ℤ)) :
     actPow X L s F p A k n ξ = 0 ↔
@@ -181,34 +121,30 @@ theorem actPow_eq_zero_iff (p : ℕ) (A : X.Opens) (k n : ℕ)
         (DirectSum.of _ (n : ℤ) ξ : twistedCohomologyModule X L F p A) = 0 := by
   rw [← of_actPow, of_eq_zero_iff]
 
-/-- **Raising the power that kills a class.** -/
+/-- If `sᵏ ξ = 0` and `k ≤ K`, then `sᴷ ξ = 0`. -/
 theorem actPow_eq_zero_of_le (p : ℕ) (A : X.Opens) {k K : ℕ} (n : ℕ)
     (hk : k ≤ K) (ξ : gradedPiece X L F p A (n : ℤ))
     (h : actPow X L s F p A k n ξ = 0) : actPow X L s F p A K n ξ = 0 := by
   rw [actPow_eq_zero_iff] at h ⊢
-  obtain ⟨k', rfl⟩ : ∃ k', K = k' + k := ⟨K - k, by omega⟩
+  obtain ⟨k', rfl⟩ : ∃ k', K = k' + k := ⟨K - k, by lia⟩
   rw [pow_add, mul_smul, h, smul_zero]
 
-/-! ### Multiplication by a power of `s` against the maps of the Mayer--Vietoris sequence
+/-! ### Restriction and the connecting homomorphism -/
 
-Both `mulPow` and `actPow` are induced by a morphism of sheaves of modules, so each commutes with
-the restriction maps and with the Mayer--Vietoris connecting morphism by naturality in the
-sheaf. -/
-
-/-- Multiplying by `s^k` is additive. -/
+/-- The multiplication by `sᵏ` is compatible with differences. -/
 theorem actPow_sub (p : ℕ) (A : X.Opens) (k n : ℕ) (ξ η : gradedPiece X L F p A (n : ℤ)) :
     actPow X L s F p A k n (ξ - η) =
       actPow X L s F p A k n ξ - actPow X L s F p A k n η := by
   dsimp only [actPow, act]
   exact map_sub _ ξ η
 
-/-- Multiplying `0` by `s^k` gives `0`. -/
+/-- The multiplication by `sᵏ` maps zero to zero. -/
 theorem actPow_zero (p : ℕ) (A : X.Opens) (k n : ℕ) :
     actPow X L s F p A k n 0 = 0 := by
   dsimp only [actPow, act]
   exact map_zero _
 
-/-- **Multiplying by `s^k` commutes with restriction.** -/
+/-- The multiplication by `sᵏ` commutes with restriction. -/
 theorem hrestrict_actPow (p : ℕ) {A B : X.Opens} (h : A ≤ B) (k n : ℕ)
     (ξ : gradedPiece X L F p B (n : ℤ)) :
     Hrestrict X.ringCatSheaf h p (twist X L F ((k + n : ℕ) : ℤ))
@@ -218,16 +154,14 @@ theorem hrestrict_actPow (p : ℕ) {A B : X.Opens} (h : A ≤ B) (k n : ℕ)
     (TwistAction.actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (k : ℤ) (n : ℤ)
       (DCAG.Cohomology.PowerSection.powerSectionValue X L s k)) ξ
 
-/-- **Multiplying by `s^n` commutes with restriction.** -/
+/-- The multiplication by `sⁿ` commutes with restriction. -/
 theorem hrestrict_mulPow (p : ℕ) {A B : X.Opens} (h : A ≤ B) (n : ℕ)
     (y : (Hgroup X.ringCatSheaf B p F : Type u)) :
     Hrestrict X.ringCatSheaf h p (twist X L F (n : ℤ)) (mulPow X L s F p B n y) =
       mulPow X L s F p A n (Hrestrict X.ringCatSheaf h p F y) :=
   hrestrict_map X.ringCatSheaf h p (twistHom X L s F n) y
 
-/-- **Multiplying by `s^k` the result of multiplying by `s^n` is multiplying by `s^{k + n}`.**
-At the level of sheaves this is
-`DCAG.Cohomology.TwistedLocalizationMap.sectionPowerAction_comp_actionOf_powerSectionValue`. -/
+/-- The multiplication by `sⁿ` followed by that by `sᵏ` is the multiplication by `sᵏ⁺ⁿ`. -/
 theorem actPow_mulPow (p : ℕ) (A : X.Opens) (k n : ℕ)
     (y : (Hgroup X.ringCatSheaf A p F : Type u)) :
     actPow X L s F p A k n (mulPow X L s F p A n y) = mulPow X L s F p A (k + n) y := by
@@ -240,11 +174,12 @@ theorem actPow_mulPow (p : ℕ) (A : X.Opens) (k n : ℕ)
       (congrArg (Hfunctor X.ringCatSheaf A p).map
         (sectionPowerAction_comp_actionOf_powerSectionValue X L s F k n))
   have h' := congrArg (fun m : Hgroup X.ringCatSheaf A p F ⟶
-    Hgroup X.ringCatSheaf A p (twist X L F ((k + n : ℕ) : ℤ)) => m y) h
+    Hgroup X.ringCatSheaf A p (twist X L F ((k + n : ℕ) : ℤ)) ↦ m y) h
   dsimp only [actPow, act, mulPow]
   simpa [AddCommGrpCat.comp_apply] using h'
 
-/-- **The Mayer--Vietoris connecting morphism commutes with multiplying by `s^k`.** -/
+/-- The connecting homomorphism of the Mayer-Vietoris sequence commutes with the multiplication by
+`sᵏ`. -/
 theorem ambientDelta_actPow (W U V : X.Opens) (hU : U ≤ W) (hV : V ≤ W) (hUV : U ⊔ V = W)
     (q k n : ℕ) (θ : gradedPiece X L F q (U ⊓ V) (n : ℤ)) :
     (ambientDelta X.ringCatSheaf W U V hU hV hUV q).app (twist X L F ((k + n : ℕ) : ℤ))
@@ -255,7 +190,7 @@ theorem ambientDelta_actPow (W U V : X.Opens) (hU : U ≤ W) (hV : V ≤ W) (hUV
     (TwistAction.actionOf (sectionSiteRing X) (sectionSiteSheaf X) L F (k : ℤ) (n : ℤ)
       (DCAG.Cohomology.PowerSection.powerSectionValue X L s k)) θ
 
-/-- **Three successive multiplications by powers of `s` are one.** -/
+/-- If `sʲ (sᴹ (sᴷ ξ)) = 0`, then `sʲ⁺ᴹ⁺ᴷ ξ = 0`. -/
 theorem actPow_eq_zero_of_actPow_actPow (p : ℕ) (A : X.Opens) (j M K n : ℕ)
     (ξ : gradedPiece X L F p A (n : ℤ))
     (h : actPow X L s F p A j (M + (K + n))
@@ -266,15 +201,9 @@ theorem actPow_eq_zero_of_actPow_actPow (p : ℕ) (A : X.Opens) (j M K n : ℕ)
   rw [pow_add, pow_add, mul_smul, mul_smul]
   exact h
 
-/-! ### Raising a class to a prescribed twist -/
+/-! ### Lifts to higher twists -/
 
-/-- **A witness for the surjectivity statement can be raised to any larger twist.** If a class of
-the `n`-th twist over `A` restricts to `s^n · y` on `A ⊓ X_s`, then for every `N ≥ n` there is a
-class of the `N`-th twist restricting to `s^N · y`: multiply by `s^{N - n}`.
-
-The target twist `N` is prescribed, which is what keeps the chases free of transports: the
-hypothesis `n ≤ N` is turned into `N = k + n` and substituted, after which `actPow` lands in the
-twist `N` on the nose. -/
+/-- If `sⁿ y` is the restriction of a class over `A` and `n ≤ N`, then so is `sᴺ y`. -/
 theorem exists_restrict_eq_mulPow_of_le (p : ℕ) (A : X.Opens) {n N : ℕ} (hn : n ≤ N)
     (y : (Hgroup X.ringCatSheaf (A ⊓ nonvanishingOpen L s) p F : Type u))
     (ξ : gradedPiece X L F p A (n : ℤ))
@@ -283,12 +212,10 @@ theorem exists_restrict_eq_mulPow_of_le (p : ℕ) (A : X.Opens) {n N : ℕ} (hn 
     ∃ ζ : gradedPiece X L F p A (N : ℤ),
       Hrestrict X.ringCatSheaf (inf_le_left : A ⊓ nonvanishingOpen L s ≤ A) p
         (twist X L F (N : ℤ)) ζ = mulPow X L s F p (A ⊓ nonvanishingOpen L s) N y := by
-  obtain ⟨k, rfl⟩ : ∃ k, N = k + n := ⟨N - n, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, N = k + n := ⟨N - n, by lia⟩
   exact ⟨actPow X L s F p A k n ξ, by rw [hrestrict_actPow, hξ, actPow_mulPow]⟩
 
-/-- **Restricting a lift to a smaller cut open.** If a class of the `N`-th twist over `A`
-restricts to `s^N · c` on `A ⊓ X_s`, then over any open `B` inside `A ⊓ X_s` it restricts to
-`s^N · (c|_B)`. -/
+/-- If `ξ` restricts to `sᴺ c` on `A ∩ X_s`, then it restricts to `sᴺ c` on every smaller open. -/
 theorem hrestrict_of_restrict_eq_mulPow (p : ℕ) (N : ℕ) (A B : X.Opens) (hBA : B ≤ A)
     (hBcut : B ≤ A ⊓ nonvanishingOpen L s)
     (c : (Hgroup X.ringCatSheaf (A ⊓ nonvanishingOpen L s) p F : Type u))
@@ -301,14 +228,14 @@ theorem hrestrict_of_restrict_eq_mulPow (p : ℕ) (N : ℕ) (A B : X.Opens) (hBA
     (inf_le_left : A ⊓ nonvanishingOpen L s ≤ A) hBcut hBA p (twist X L F (N : ℤ)) ξ,
     hξ, hrestrict_mulPow]
 
-/-! ### Crossing the two spellings of the cut intersection -/
+/-! ### The intersection with `X_s` -/
 
-/-- **Cutting two opens by a third and intersecting is intersecting and then cutting.** -/
+/-- The intersection of `A ∩ C` and `B ∩ C` is `(A ∩ B) ∩ C`. -/
 theorem inf_cut_inf_cut (A B C : X.Opens) : (A ⊓ C) ⊓ (B ⊓ C) = (A ⊓ B) ⊓ C := by
   rw [inf_inf_inf_comm, inf_idem]
 
-/-- **Restriction from `(A ⊓ B) ⊓ X_s` to `(A ⊓ X_s) ⊓ (B ⊓ X_s)` is an isomorphism**: the two
-opens are equal, so this is restriction along an equality. -/
+/-- The restriction from `(A ∩ B) ∩ X_s` to `(A ∩ X_s) ∩ (B ∩ X_s)` as an isomorphism on cohomology.
+-/
 def intersectionIso (G : X.Modules) (q : ℕ) (A B : X.Opens) :
     Hgroup X.ringCatSheaf ((A ⊓ B) ⊓ nonvanishingOpen L s) q G ≅
       Hgroup X.ringCatSheaf ((A ⊓ nonvanishingOpen L s) ⊓ (B ⊓ nonvanishingOpen L s)) q G :=
@@ -316,7 +243,7 @@ def intersectionIso (G : X.Modules) (q : ℕ) (A B : X.Opens) :
     (Hrestrict X.ringCatSheaf (le_of_eq (inf_cut_inf_cut X A B (nonvanishingOpen L s))) q G)
     (isIso_hrestrict_of_eq X.ringCatSheaf _ (inf_cut_inf_cut X A B (nonvanishingOpen L s)) q G)
 
-/-- A class on `(A ⊓ B) ⊓ X_s` dying on `(A ⊓ X_s) ⊓ (B ⊓ X_s)` is zero. -/
+/-- A class over `(A ∩ B) ∩ X_s` is zero if its restriction to `(A ∩ X_s) ∩ (B ∩ X_s)` is zero. -/
 theorem eq_zero_of_restrict_inf_cut_eq_zero (G : X.Modules) (q : ℕ) (A B : X.Opens)
     (x : (Hgroup X.ringCatSheaf ((A ⊓ B) ⊓ nonvanishingOpen L s) q G : Type u))
     (hx : Hrestrict X.ringCatSheaf
@@ -325,7 +252,7 @@ theorem eq_zero_of_restrict_inf_cut_eq_zero (G : X.Modules) (q : ℕ) (A B : X.O
   rw [map_zero]
   exact hx
 
-/-- Every class on `(A ⊓ X_s) ⊓ (B ⊓ X_s)` is restricted from `(A ⊓ B) ⊓ X_s`. -/
+/-- Every class over `(A ∩ X_s) ∩ (B ∩ X_s)` is a restriction from `(A ∩ B) ∩ X_s`. -/
 theorem exists_restrict_inf_cut_eq (G : X.Modules) (q : ℕ) (A B : X.Opens)
     (x : (Hgroup X.ringCatSheaf ((A ⊓ nonvanishingOpen L s) ⊓ (B ⊓ nonvanishingOpen L s)) q G :
       Type u)) :
@@ -334,24 +261,23 @@ theorem exists_restrict_inf_cut_eq (G : X.Modules) (q : ℕ) (A B : X.Opens)
         (le_of_eq (inf_cut_inf_cut X A B (nonvanishingOpen L s))) q G x₀ = x :=
   (ConcreteCategory.bijective_of_isIso (intersectionIso X L s G q A B).hom).2 x
 
-/-! ### The Mayer--Vietoris step -/
+/-! ### The Mayer-Vietoris sequence -/
 
 section Step
 
 variable (W U V : X.Opens) (hU : U ≤ W) (hV : V ≤ W) (hUV : U ⊔ V = W)
 
 include hUV in
-/-- The cut cover: `U ⊓ X_s` and `V ⊓ X_s` cover `W ⊓ X_s`. -/
+/-- The opens `U ∩ X_s` and `V ∩ X_s` cover `W ∩ X_s`. -/
 theorem sup_cut_eq : (U ⊓ nonvanishingOpen L s) ⊔ (V ⊓ nonvanishingOpen L s) =
     W ⊓ nonvanishingOpen L s := by rw [← inf_sup_right, hUV]
 
-/-- The intersection of the cut cover sits inside `U ⊓ V`. -/
+/-- The intersection of `U ∩ X_s` and `V ∩ X_s` is contained in `U ∩ V`. -/
 theorem cutInter_le_inf :
     (U ⊓ nonvanishingOpen L s) ⊓ (V ⊓ nonvanishingOpen L s) ≤ U ⊓ V :=
   (le_of_eq (inf_cut_inf_cut X U V (nonvanishingOpen L s))).trans inf_le_left
 
-/-- **A class on `U ⊓ V` dying on the intersection of the cut cover dies on `(U ⊓ V) ⊓ X_s`.**
-This is the one place where the two spellings of the cut intersection are crossed. -/
+/-- A class over `U ∩ V` that is zero on `(U ∩ X_s) ∩ (V ∩ X_s)` is zero on `(U ∩ V) ∩ X_s`. -/
 theorem restrict_cut_eq_zero (G : X.Modules) (q : ℕ)
     (ρ : (Hgroup X.ringCatSheaf (U ⊓ V) q G : Type u))
     (hρ : Hrestrict X.ringCatSheaf (cutInter_le_inf X L s U V) q G ρ = 0) :
@@ -364,7 +290,7 @@ theorem restrict_cut_eq_zero (G : X.Modules) (q : ℕ)
     (cutInter_le_inf X L s U V) q G ρ]
   exact hρ
 
-/-- The connecting morphism of the cut cover commutes with restriction to the cut. -/
+/-- The connecting homomorphisms for `W` and for `W ∩ X_s` are compatible with restriction. -/
 private theorem ambientDelta_cut_restrict (G : X.Modules) (r : ℕ)
     (κ : (Hgroup X.ringCatSheaf (U ⊓ V) r G : Type u)) :
     (ambientDelta X.ringCatSheaf (W ⊓ nonvanishingOpen L s) (U ⊓ nonvanishingOpen L s)
@@ -381,8 +307,8 @@ private theorem ambientDelta_cut_restrict (G : X.Modules) (r : ℕ)
     (inf_le_left : W ⊓ nonvanishingOpen L s ≤ W) inf_le_left inf_le_left
     (cutInter_le_inf X L s U V) r G κ
 
-/-- **The first half of the kernel chase**: a power of `s` makes a class on `W` dying on
-`W ⊓ X_s` die on both members of the cover. -/
+/-- Let `ξ` be a class over `W` that is zero on `W ∩ X_s`.  Some `sᴷ ξ` is zero on `U` and on `V`.
+-/
 theorem exists_actPow_restrict_eq_zero (p : ℕ)
     (hkU : RestrictKernelTorsion X L s F p U) (hkV : RestrictKernelTorsion X L s F p V)
     (n : ℕ) (ξ : gradedPiece X L F p W (n : ℤ))
@@ -396,7 +322,7 @@ theorem exists_actPow_restrict_eq_zero (p : ℕ)
   have hdie : ∀ (A : X.Opens) (hA : A ≤ W),
       Hrestrict X.ringCatSheaf (inf_le_left : A ⊓ nonvanishingOpen L s ≤ A) p
         (twist X L F (n : ℤ))
-        (Hrestrict X.ringCatSheaf hA p (twist X L F (n : ℤ)) ξ) = 0 := fun A hA =>
+        (Hrestrict X.ringCatSheaf hA p (twist X L F (n : ℤ)) ξ) = 0 := fun A hA ↦
     (hrestrict_comp_apply X.ringCatSheaf hA (inf_le_left : A ⊓ nonvanishingOpen L s ≤ A)
         ((inf_le_inf_right (nonvanishingOpen L s) hA).trans
           (inf_le_left : W ⊓ nonvanishingOpen L s ≤ W)) p (twist X L F (n : ℤ)) ξ).trans
@@ -411,10 +337,8 @@ theorem exists_actPow_restrict_eq_zero (p : ℕ)
   · rw [hrestrict_actPow]
     exact actPow_eq_zero_of_le X L s F p V n (le_max_right k₁ k₂) _ hk₂
 
-/-- **The difference of two lifts, restricted to the intersection of the cut cover.** A class on
-`U` which is `s^N · a` on `U ⊓ X_s` and a class on `V` which is `s^N · b` on `V ⊓ X_s` differ, on
-the intersection of the cut cover, by `s^N` times the difference of the restrictions of `a` and
-of `b`. -/
+/-- Let `α` over `U` and `β` over `V` restrict to `sᴺ a` and `sᴺ b` on `U ∩ X_s` and `V ∩ X_s`.  On
+the intersection of these opens `α - β` is `sᴺ a - sᴺ b`. -/
 theorem hrestrict_cutInter_sub_lift (q N : ℕ)
     (a : (Hgroup X.ringCatSheaf (U ⊓ nonvanishingOpen L s) q F : Type u))
     (b : (Hgroup X.ringCatSheaf (V ⊓ nonvanishingOpen L s) q F : Type u))
@@ -444,8 +368,7 @@ theorem hrestrict_cutInter_sub_lift (q N : ℕ)
       ((U ⊓ nonvanishingOpen L s) ⊓ (V ⊓ nonvanishingOpen L s))
       ((cutInter_le_inf X L s U V).trans inf_le_right) inf_le_right b β hβ]
 
-/-- **The restriction of `s^M · θ` to the intersection of the cut cover**, when `θ` is there the
-difference of the restrictions of `s^m · a` and of `s^m · b`. -/
+/-- If `θ` is `sᵐ a - sᵐ b` on `(U ∩ X_s) ∩ (V ∩ X_s)`, then `sᴹ θ` is `sᴹ⁺ᵐ a - sᴹ⁺ᵐ b` there. -/
 theorem hrestrict_cutInter_actPow (q M m : ℕ)
     (θ : gradedPiece X L F q (U ⊓ V) (m : ℤ))
     (a : (Hgroup X.ringCatSheaf (U ⊓ nonvanishingOpen L s) q F : Type u))
@@ -468,9 +391,8 @@ theorem hrestrict_cutInter_actPow (q M m : ℕ)
   rw [hrestrict_actPow, ← hab, actPow_sub, hrestrict_mulPow, hrestrict_mulPow,
     actPow_mulPow, actPow_mulPow]
 
-/-- **The correction term of the kernel chase dies on the intersection of the cut cover.** The
-two lifts `α` and `β` reproduce there, after multiplication by `s^M`, exactly the difference of
-restrictions that `θ` is on the nonvanishing open. -/
+/-- Let `α` and `β` restrict to `sᴹ⁺ᵐ a` and `sᴹ⁺ᵐ b`, and let `θ` be `sᵐ a - sᵐ b` on
+`(U ∩ X_s) ∩ (V ∩ X_s)`.  Then `α - β - sᴹ θ` is zero there. -/
 theorem restrict_cutInter_correction_eq_zero (q M m : ℕ)
     (θ : gradedPiece X L F q (U ⊓ V) (m : ℤ))
     (a : (Hgroup X.ringCatSheaf (U ⊓ nonvanishingOpen L s) q F : Type u))
@@ -502,8 +424,8 @@ theorem restrict_cutInter_correction_eq_zero (q M m : ℕ)
   exact sub_self _
 
 include hU hV hUV in
-/-- **The connecting morphism kills the corrected class.** If `s^j` turns the correction of `θ`
-into a difference of restrictions from `U` and from `V`, then `s^j · s^M · δθ` vanishes. -/
+/-- If `sʲ (α - β) = sʲ sᴹ θ` over `U ∩ V` for classes `α` over `U` and `β` over `V`, then
+`sʲ sᴹ δθ = 0` for the connecting homomorphism `δ`. -/
 theorem actPow_ambientDelta_eq_zero (q j M m : ℕ)
     (θ : gradedPiece X L F q (U ⊓ V) (m : ℤ))
     (α : gradedPiece X L F q U ((M + m : ℕ) : ℤ))
@@ -526,9 +448,7 @@ theorem actPow_ambientDelta_eq_zero (q j M m : ℕ)
       q α β, actPow_zero]
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the kernel statement, in degree zero.** A class on `W` killed
-by a power of `s` on both members of the cover is zero, by the leading monomorphism of the
-Mayer--Vietoris sequence. -/
+/-- The first property for `W = U ∪ V` in degree zero. -/
 theorem restrictKernelTorsion_sup_zero
     (hkU : RestrictKernelTorsion X L s F 0 U) (hkV : RestrictKernelTorsion X L s F 0 V) :
     RestrictKernelTorsion X L s F 0 W := by
@@ -540,13 +460,44 @@ theorem restrictKernelTorsion_sup_zero
     (twist X L F ((K + n : ℕ) : ℤ)) W hU hV hUV (actPow X L s F 0 W K n ξ) h1 h2⟩
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the kernel statement, in positive degree.** After
-multiplication by a power of `s` the class dies on both members of the cover, so it is a
-connecting image `δ θ`. On the nonvanishing open `θ` is a difference of restrictions, by
-exactness of the cut Mayer--Vietoris sequence, and each summand is `s^{-n}` times a class coming
-from `U`, respectively from `V`. The difference of those two classes corrects `θ` up to a class
-dying on the nonvanishing open, which a power of `s` kills; and `δ` kills a difference of
-restrictions. -/
+/-- Let `δ` be zero at the restriction of `θ` to `(U ∩ X_s) ∩ (V ∩ X_s)`.  Then there are `M` and
+classes `α` over `U` and `β` over `V` such that `α - β - sᴹ θ` is zero there. -/
+theorem exists_restrict_cutInter_sub_eq_zero (q m : ℕ)
+    (hsU : RestrictPowerSurjective X L s F q U) (hsV : RestrictPowerSurjective X L s F q V)
+    (θ : gradedPiece X L F q (U ⊓ V) (m : ℤ))
+    (hδ : (ambientDelta X.ringCatSheaf (W ⊓ nonvanishingOpen L s)
+        (U ⊓ nonvanishingOpen L s) (V ⊓ nonvanishingOpen L s)
+        (inf_le_inf_right (nonvanishingOpen L s) hU)
+        (inf_le_inf_right (nonvanishingOpen L s) hV)
+        (sup_cut_eq X L s W U V hUV) q).app (twist X L F (m : ℤ))
+      (Hrestrict X.ringCatSheaf (cutInter_le_inf X L s U V) q (twist X L F (m : ℤ)) θ) = 0) :
+    ∃ (M : ℕ) (α : gradedPiece X L F q U ((M + m : ℕ) : ℤ))
+      (β : gradedPiece X L F q V ((M + m : ℕ) : ℤ)),
+      Hrestrict X.ringCatSheaf (cutInter_le_inf X L s U V) q (twist X L F ((M + m : ℕ) : ℤ))
+        (Hrestrict X.ringCatSheaf (inf_le_left : U ⊓ V ≤ U) q
+              (twist X L F ((M + m : ℕ) : ℤ)) α -
+            Hrestrict X.ringCatSheaf (inf_le_right : U ⊓ V ≤ V) q
+              (twist X L F ((M + m : ℕ) : ℤ)) β -
+          actPow X L s F q (U ⊓ V) M m θ) = 0 := by
+  obtain ⟨a, b, hab⟩ := exists_restrict_sub_eq_of_ambientDelta_eq_zero X.ringCatSheaf
+    (U ⊓ nonvanishingOpen L s) (V ⊓ nonvanishingOpen L s) (twist X L F (m : ℤ))
+    (W ⊓ nonvanishingOpen L s) (inf_le_inf_right (nonvanishingOpen L s) hU)
+    (inf_le_inf_right (nonvanishingOpen L s) hV) (sup_cut_eq X L s W U V hUV) q _ hδ
+  obtain ⟨a, rfl⟩ := exists_mulPow_eq X L s F q (U ⊓ nonvanishingOpen L s) inf_le_right m a
+  obtain ⟨b, rfl⟩ := exists_mulPow_eq X L s F q (V ⊓ nonvanishingOpen L s) inf_le_right m b
+  obtain ⟨n₁, α₀, hα₀⟩ := hsU a
+  obtain ⟨n₂, β₀, hβ₀⟩ := hsV b
+  obtain ⟨α, hα⟩ := exists_restrict_eq_mulPow_of_le X L s F q U
+    ((le_max_left n₁ n₂).trans (Nat.le_add_right _ m)) a α₀ hα₀
+  obtain ⟨β, hβ⟩ := exists_restrict_eq_mulPow_of_le X L s F q V
+    ((le_max_right n₁ n₂).trans (Nat.le_add_right _ m)) b β₀ hβ₀
+  exact ⟨max n₁ n₂, α, β, restrict_cutInter_correction_eq_zero X L s F U V q (max n₁ n₂) m θ a b
+    α β hα hβ hab⟩
+
+include hU hV hUV in
+/-- The first property for `W = U ∪ V` in positive degrees.  Some `sᴷ ξ` is `δθ` for a class `θ`
+over `U ∩ V`.  On `X_s` the class `θ` is a difference of classes over `U ∩ X_s` and `V ∩ X_s`.
+Multiples of these lift to `U` and `V`, and `δ` is zero on the difference of the lifts. -/
 theorem restrictKernelTorsion_sup_succ (q : ℕ)
     (hkU : RestrictKernelTorsion X L s F (q + 1) U)
     (hkV : RestrictKernelTorsion X L s F (q + 1) V)
@@ -570,50 +521,19 @@ theorem restrictKernelTorsion_sup_succ (q : ℕ)
         (twist X L F ((K + n : ℕ) : ℤ)) θ) = 0 := by
     rw [ambientDelta_cut_restrict X L s W U V hU hV hUV (twist X L F ((K + n : ℕ) : ℤ)) q θ,
       hθ, hrestrict_actPow, hξ, actPow_zero]
-  obtain ⟨a, b, hab⟩ := exists_restrict_sub_eq_of_ambientDelta_eq_zero X.ringCatSheaf
-    (U ⊓ nonvanishingOpen L s) (V ⊓ nonvanishingOpen L s) (twist X L F ((K + n : ℕ) : ℤ))
-    (W ⊓ nonvanishingOpen L s) (inf_le_inf_right (nonvanishingOpen L s) hU)
-    (inf_le_inf_right (nonvanishingOpen L s) hV) (sup_cut_eq X L s W U V hUV) q
-    (Hrestrict X.ringCatSheaf (cutInter_le_inf X L s U V) q
-      (twist X L F ((K + n : ℕ) : ℤ)) θ) hδ0
-  obtain ⟨a', ha'⟩ := exists_mulPow_eq X L s F q (U ⊓ nonvanishingOpen L s) inf_le_right
-    (K + n) a
-  obtain ⟨b', hb'⟩ := exists_mulPow_eq X L s F q (V ⊓ nonvanishingOpen L s) inf_le_right
-    (K + n) b
-  rw [← ha', ← hb'] at hab
-  obtain ⟨n₁, α₀, hα₀⟩ := hsU a'
-  obtain ⟨n₂, β₀, hβ₀⟩ := hsV b'
-  obtain ⟨α, hα⟩ := exists_restrict_eq_mulPow_of_le X L s F q U
-    ((le_max_left n₁ n₂).trans (Nat.le_add_right _ (K + n))) a' α₀ hα₀
-  obtain ⟨β, hβ⟩ := exists_restrict_eq_mulPow_of_le X L s F q V
-    ((le_max_right n₁ n₂).trans (Nat.le_add_right _ (K + n))) b' β₀ hβ₀
-  obtain ⟨j, hj⟩ := hkI (max n₁ n₂ + (K + n))
-    (Hrestrict X.ringCatSheaf (inf_le_left : U ⊓ V ≤ U) q
-          (twist X L F ((max n₁ n₂ + (K + n) : ℕ) : ℤ)) α -
-        Hrestrict X.ringCatSheaf (inf_le_right : U ⊓ V ≤ V) q
-          (twist X L F ((max n₁ n₂ + (K + n) : ℕ) : ℤ)) β -
-      actPow X L s F q (U ⊓ V) (max n₁ n₂) (K + n) θ)
-    (restrict_cut_eq_zero X L s U V (twist X L F ((max n₁ n₂ + (K + n) : ℕ) : ℤ)) q _
-      (restrict_cutInter_correction_eq_zero X L s F U V q (max n₁ n₂) (K + n) θ a' b'
-        α β hα hβ hab))
-  replace hj : actPow X L s F q (U ⊓ V) j (max n₁ n₂ + (K + n))
-      (Hrestrict X.ringCatSheaf (inf_le_left : U ⊓ V ≤ U) q
-            (twist X L F ((max n₁ n₂ + (K + n) : ℕ) : ℤ)) α -
-          Hrestrict X.ringCatSheaf (inf_le_right : U ⊓ V ≤ V) q
-            (twist X L F ((max n₁ n₂ + (K + n) : ℕ) : ℤ)) β -
-        actPow X L s F q (U ⊓ V) (max n₁ n₂) (K + n) θ) = 0 := hj
-  rw [actPow_sub] at hj
-  refine ⟨j + max n₁ n₂ + K, actPow_eq_zero_of_actPow_actPow X L s F (q + 1) W j
-    (max n₁ n₂) K n ξ ?_⟩
+  obtain ⟨M, α, β, hαβ⟩ :=
+    exists_restrict_cutInter_sub_eq_zero X L s F W U V hU hV hUV q (K + n) hsU hsV θ hδ0
+  obtain ⟨j, hj⟩ := hkI (M + (K + n)) _
+    (restrict_cut_eq_zero X L s U V (twist X L F ((M + (K + n) : ℕ) : ℤ)) q _ hαβ)
+  replace hj := (actPow_sub ..).symm.trans hj
+  refine ⟨j + M + K, actPow_eq_zero_of_actPow_actPow X L s F (q + 1) W j M K n ξ ?_⟩
   rw [← hθ]
-  exact actPow_ambientDelta_eq_zero X L s F W U V hU hV hUV q j (max n₁ n₂) (K + n) θ α β
+  exact actPow_ambientDelta_eq_zero X L s F W U V hU hV hUV q j M (K + n) θ α β
     (sub_eq_zero.mp hj)
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the kernel statement.** If the kernel of restriction to the
-nonvanishing open is `s`-power torsion over `U`, over `V` and over `U ⊓ V` in every degree, and
-every class over `U` and over `V` is `s^{-n}` times a twisted class in every degree, then the
-kernel statement holds over `U ⊔ V`. -/
+/-- The first property for `W = U ∪ V`, if both properties hold for `U` and `V` and the first one
+holds for `U ∩ V`. -/
 theorem restrictKernelTorsion_sup
     (hkU : ∀ q, RestrictKernelTorsion X L s F q U)
     (hkV : ∀ q, RestrictKernelTorsion X L s F q V)
@@ -628,7 +548,7 @@ theorem restrictKernelTorsion_sup
       (hkV (q + 1)) (hkI q) (hsU q) (hsV q)
 
 include hU hV in
-/-- **Two lifts of one class on `W ⊓ X_s` agree on the intersection of the cut cover.** -/
+/-- Two lifts of multiples `sᴺ y` of one class over `W ∩ X_s` agree on `(U ∩ X_s) ∩ (V ∩ X_s)`. -/
 theorem restrict_cutInter_sub_eq_zero (q N : ℕ)
     (y : (Hgroup X.ringCatSheaf (W ⊓ nonvanishingOpen L s) q F : Type u))
     (α : gradedPiece X L F q U (N : ℤ)) (β : gradedPiece X L F q V (N : ℤ))
@@ -657,7 +577,8 @@ theorem restrict_cutInter_sub_eq_zero (q N : ℕ)
         V ⊓ nonvanishingOpen L s).trans (inf_le_inf_right (nonvanishingOpen L s) hV)) q F y]
   exact sub_self _
 
-/-- **The glued class matches `s^{m + M} · y` on each member of the cut cover.** -/
+/-- Let `α` over `A` restrict to `sᴹ y` on `A ∩ X_s`, and let `ζ` over `W` restrict to `sᵐ α`.  Then
+`ζ - sᵐ⁺ᴹ y` is zero on `A ∩ X_s`. -/
 theorem restrict_cut_glued_eq (q m M : ℕ) (A : X.Opens) (hA : A ≤ W)
     (y : (Hgroup X.ringCatSheaf (W ⊓ nonvanishingOpen L s) q F : Type u))
     (α : gradedPiece X L F q A (M : ℤ))
@@ -685,11 +606,8 @@ theorem restrict_cut_glued_eq (q m M : ℕ) (A : X.Opens) (hA : A ≤ W)
   exact sub_self _
 
 include hUV in
-/-- **The first half of the surjectivity chase.** After multiplication by a power of `s`, a class
-on `W ⊓ X_s` is matched on both members of the cut cover by the restriction of a class of a twist
-on `W`.  The two lifts coming from `U` and from `V` are made to agree on `U ⊓ V` by the kernel
-statement there, and are then glued by exactness of the Mayer--Vietoris sequence at the
-biproduct. -/
+/-- For a class `y` over `W ∩ X_s` there is a class `ζ` over `W` such that `ζ - sᴰ y` is zero on
+`U ∩ X_s` and on `V ∩ X_s`. -/
 theorem exists_restrict_sub_mulPow_eq_zero (p : ℕ)
     (hsU : RestrictPowerSurjective X L s F p U)
     (hsV : RestrictPowerSurjective X L s F p V)
@@ -736,9 +654,8 @@ theorem exists_restrict_sub_mulPow_eq_zero (p : ℕ)
     restrict_cut_glued_eq X L s F W p m (max n₁ n₂) V hV y β hβ ζ hζV⟩
 
 include hU hV hUV in
-/-- **The lift of the defect, read through the connecting morphism.** The class `κ` on `U ⊓ V`
-lifting `θ` out of the nonvanishing open has connecting image on `W` restricting to `s^{n₃}`
-times the defect `z`. -/
+/-- Let `z = δθ` for a class `θ` over `(U ∩ X_s) ∩ (V ∩ X_s)`, and let `κ` over `U ∩ V` restrict to
+`sᴺ θ`.  Then `δκ` restricts to `sᴺ z` on `W ∩ X_s`. -/
 theorem hrestrict_ambientDelta_eq_actPow (r D n₃ : ℕ)
     (z : gradedPiece X L F (r + 1) (W ⊓ nonvanishingOpen L s) (D : ℤ))
     (θ : gradedPiece X L F r
@@ -778,9 +695,7 @@ theorem hrestrict_ambientDelta_eq_actPow (r D n₃ : ℕ)
     hinner]
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the surjectivity statement, in degree zero.** The defect dies
-on both members of the cut cover, so it is zero by the leading monomorphism of the cut
-Mayer--Vietoris sequence. -/
+/-- The second property for `W = U ∪ V` in degree zero. -/
 theorem restrictPowerSurjective_sup_zero
     (hsU : RestrictPowerSurjective X L s F 0 U)
     (hsV : RestrictPowerSurjective X L s F 0 V)
@@ -795,11 +710,9 @@ theorem restrictPowerSurjective_sup_zero
     (inf_le_inf_right (nonvanishingOpen L s) hV) (sup_cut_eq X L s W U V hUV) _ h1 h2)⟩
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the surjectivity statement, in positive degree.** The defect
-dies on both members of the cut cover, so it is the connecting image of a class `θ` on their
-intersection; `θ` is `s^D` times an untwisted class there, which the surjectivity statement over
-`U ⊓ V` lifts to a class `κ` on `U ⊓ V`. Subtracting the connecting image of `κ` corrects the
-glued class, after one more multiplication by a power of `s`. -/
+/-- The second property for `W = U ∪ V` in positive degrees.  There is a class `ζ` over `W` such
+that `ζ - sᴰ y` is `δθ` on `W ∩ X_s`.  A multiple of `θ` lifts to a class `κ` over `U ∩ V`, and a
+multiple of `ζ` minus `δκ` restricts to a multiple of `y`. -/
 theorem restrictPowerSurjective_sup_succ (r : ℕ)
     (hsU : RestrictPowerSurjective X L s F (r + 1) U)
     (hsV : RestrictPowerSurjective X L s F (r + 1) V)
@@ -836,7 +749,8 @@ theorem restrictPowerSurjective_sup_succ (r : ℕ)
   exact ⟨n₃ + D, _, hfinal⟩
 
 include hU hV hUV in
-/-- **The Mayer--Vietoris step for the surjectivity statement.** -/
+/-- The second property for `W = U ∪ V`, if both properties hold for `U ∩ V` and the second one
+holds for `U` and `V`. -/
 theorem restrictPowerSurjective_sup
     (hsU : ∀ q, RestrictPowerSurjective X L s F q U)
     (hsV : ∀ q, RestrictPowerSurjective X L s F q V)
@@ -852,56 +766,44 @@ theorem restrictPowerSurjective_sup
 
 end Step
 
-/-! ### The induction over the quasi-compact opens
-
-With the Mayer--Vietoris step in hand the induction principle of [Stacks, Tag 08DR] propagates
-both numerator statements from the affine opens to every quasi-compact open of a quasi-separated
-scheme. Over an affine open they hold in every **positive** degree, because there both groups
-vanish; in degree zero they are the statement of [Stacks, Tag 01PW] (2) over an affine open, read
-through the identification of degree-zero cohomology with sections. -/
+/-! ### Compact opens -/
 
 section Induction
 
-/-- **Both numerator statements of [Stacks, Tag 09MR], in every degree**: the property of an open
-which the induction principle of [Stacks, Tag 08DR] propagates. -/
+/-- The two properties of the restriction from `A` to `A ∩ X_s`, in all degrees. -/
 def RestrictNumerators (A : X.Opens) : Prop :=
   ∀ q, RestrictKernelTorsion X L s F q A ∧ RestrictPowerSurjective X L s F q A
 
-/-- **The Mayer--Vietoris step for both numerator statements**, in the shape the induction
-principle of [Stacks, Tag 08DR] consumes. -/
+/-- If the two properties hold for `U`, `V` and `U ∩ V`, then they hold for `U ∪ V`. -/
 theorem restrictNumerators_sup (U V : X.Opens)
     (hPU : RestrictNumerators X L s F U) (hPV : RestrictNumerators X L s F V)
-    (hPI : RestrictNumerators X L s F (U ⊓ V)) : RestrictNumerators X L s F (U ⊔ V) := fun q =>
+    (hPI : RestrictNumerators X L s F (U ⊓ V)) : RestrictNumerators X L s F (U ⊔ V) := fun q ↦
   ⟨restrictKernelTorsion_sup X L s F (U ⊔ V) U V le_sup_left le_sup_right rfl
-      (fun q => (hPU q).1) (fun q => (hPV q).1) (fun q => (hPI q).1)
-      (fun q => (hPU q).2) (fun q => (hPV q).2) q,
+      (fun q ↦ (hPU q).1) (fun q ↦ (hPV q).1) (fun q ↦ (hPI q).1)
+      (fun q ↦ (hPU q).2) (fun q ↦ (hPV q).2) q,
     restrictPowerSurjective_sup X L s F (U ⊔ V) U V le_sup_left le_sup_right rfl
-      (fun q => (hPU q).2) (fun q => (hPV q).2) (fun q => (hPI q).1) (fun q => (hPI q).2) q⟩
+      (fun q ↦ (hPU q).2) (fun q ↦ (hPV q).2) (fun q ↦ (hPI q).1) (fun q ↦ (hPI q).2) q⟩
 
 variable [F.IsQuasicoherent]
 
-/-- **Both numerator statements hold over an affine open in every positive degree**, because both
-cohomology groups involved vanish there. -/
+/-- The two properties hold for affine opens in positive degrees. -/
 theorem restrictNumerators_of_isAffineOpen_of_pos (A : X.Opens) (hA : IsAffineOpen A) (q : ℕ)
     (hq : 0 < q) :
     RestrictKernelTorsion X L s F q A ∧ RestrictPowerSurjective X L s F q A :=
   ⟨restrictKernelTorsion_of_isAffineOpen X L s F q A hA hq,
     restrictPowerSurjective_of_isAffineOpen X L s F q A hA hq⟩
 
-/-- **The degree-zero cohomology over an open contained in `⊥` is trivial**, because its module
-of sections is. -/
+/-- The group `H⁰` over the empty open is zero. -/
 theorem subsingleton_hgroup_zero_of_le_bot (G : X.Modules) {V : X.Opens} (hV : V ≤ ⊥) :
     Subsingleton (Hgroup X.ringCatSheaf V 0 G : Type u) := by
-  refine ⟨fun a b => ?_⟩
+  refine ⟨fun a b ↦ ?_⟩
   have h1 : toSection X G V a = 0 :=
     DCAG.AlgebraicGeometry.QcqsLocalizedRestriction.eq_zero_of_le_bot G hV _
   have h2 : toSection X G V b = 0 :=
     DCAG.AlgebraicGeometry.QcqsLocalizedRestriction.eq_zero_of_le_bot G hV _
   exact (bijective_toSection X G V).1 (h1.trans h2.symm)
 
-/-- **Both numerator statements hold over the empty open**, where every cohomology group in sight
-is trivial: in positive degree by the affine vanishing, in degree zero because the sections over
-`⊥` vanish. -/
+/-- The two properties hold for the empty open. -/
 theorem restrictNumerators_bot : RestrictNumerators X L s F ⊥ := by
   intro q
   cases q with
@@ -923,25 +825,16 @@ theorem restrictNumerators_bot : RestrictNumerators X L s F ⊥ := by
     exact restrictNumerators_of_isAffineOpen_of_pos X L s F ⊥ (isAffineOpen_bot X) (r + 1)
       (Nat.succ_pos r)
 
-/-- **Both numerator statements of [Stacks, Tag 09MR] over an affine open, in every degree.**
-
-In positive degree this is the vanishing of both groups. In degree zero the kernel statement is
-part (1) of [Stacks, Tag 01PW] over a quasi-compact open, available over every affine open; the
-surjectivity statement is [Stacks, Tag 01P7] on a chart, available over an affine open carrying a
-frame of `ℒ`. The affine opens carrying a frame of `ℒ` are a basis, so the second induction of
-[Stacks, Tag 08DR] -- `DCAG.AlgebraicGeometry.CompactOpenInduction.of_isAffineOpen_of_locally`,
-whose Mayer--Vietoris step is `restrictNumerators_sup` again -- propagates the conjunction from
-them to the affine open itself. Carrying a frame is inherited by smaller opens, which is what
-that induction needs of it. -/
+/-- The two properties hold for affine opens. -/
 theorem restrictNumerators_of_isAffineOpen (A : X.Opens) (hA : IsAffineOpen A) :
     RestrictNumerators X L s F A := by
   refine DCAG.AlgebraicGeometry.CompactOpenInduction.of_isAffineOpen_of_locally
-    (T := fun U => Nonempty (GeneratorSections X.toRingedSpace L U))
+    (T := fun U ↦ Nonempty (GeneratorSections X.toRingedSpace L U))
     (P := RestrictNumerators X L s F)
-    (fun U V hUV hV => ⟨generatorRestrict L hUV hV.some⟩)
+    (fun U V hUV hV ↦ ⟨generatorRestrict L hUV hV.some⟩)
     (restrictNumerators_bot X L s F)
-    (fun U hU hTU q => ?_)
-    (fun U V _ _ hPU hPV hPI => restrictNumerators_sup X L s F U V hPU hPV hPI)
+    (fun U hU hTU q ↦ ?_)
+    (fun U V _ _ hPU hPV hPI ↦ restrictNumerators_sup X L s F U V hPU hPV hPI)
     A hA ?_
   · cases q with
     | zero =>
@@ -955,18 +848,14 @@ theorem restrictNumerators_of_isAffineOpen (A : X.Opens) (hA : IsAffineOpen A) :
     exact ⟨f, hxf, ⟨generatorRestrict L hfW₀
       (⟨g₀, hg₀⟩ : GeneratorSections X.toRingedSpace L W₀)⟩⟩
 
-/-- **Both numerator statements of [Stacks, Tag 09MR] over a quasi-compact open** of a
-quasi-separated scheme. The induction is the one of [Stacks, Tag 08DR]: the base case is the
-affine open, and the step is the Mayer--Vietoris chase. -/
+/-- The two properties hold for the compact opens of a quasi-separated scheme. -/
 theorem restrictNumerators_of_isCompact [QuasiSeparatedSpace X]
     (S : X.Opens) (hS : IsCompact (S : Set X)) : RestrictNumerators X L s F S :=
   DCAG.AlgebraicGeometry.CompactOpenInduction.of_isCompact
     (P := RestrictNumerators X L s F)
-    (fun A hA => restrictNumerators_of_isAffineOpen X L s F A hA)
-    (fun A B _ _ hPA hPB hPI => restrictNumerators_sup X L s F A B hPA hPB hPI) S hS
+    (fun A hA ↦ restrictNumerators_of_isAffineOpen X L s F A hA)
+    (fun A B _ _ hPA hPB hPI ↦ restrictNumerators_sup X L s F A B hPA hPB hPI) S hS
 
 end Induction
 
 end DCAG.Cohomology.TwistedLocalizationMap
-
-end

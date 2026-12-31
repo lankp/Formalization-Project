@@ -8,7 +8,6 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardSupport
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.LocallyConstantShift
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ScalarOnComplex
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.ClosedImmersionPushforward
 public import SchemeTheory.Divisors.TwistedSheaf.PushforwardTwist
 public import SchemeTheory.PropertiesOfSchemes.InvertibleStalkFree
 
@@ -128,7 +127,7 @@ theorem IsAnnihilatedByFunction.smul_homology_eq_zero_of_restrict {E : DerivedCa
 $a$ on an open subset $U$ of $X$ annihilates the direct image of $\mathcal{L}|_T$, then the germ of
 $i^\sharp(a)$ at every point of $T$ is zero. -/
 theorem germ_app_eq_zero_of_smul_eq_zero (L : Z.Modules)
-    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (T : Z.Opens) {U : X.Opens}
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (T : Z.Opens) {U : X.Opens}
     (a : Γ(X, U))
     (h : ∀ (V : X.Opens) (hV : V ≤ U)
       (m : Γ((pushforward i).obj ((pushforward T.ι).obj ((restrictFunctor T.ι).obj L)), V)),
@@ -179,7 +178,7 @@ theorem derivedSupp_derivedPushforward_of_isClosedImmersion (M : DerivedCategory
 
 /-- The support of an invertible sheaf is the whole scheme. -/
 theorem supp_eq_univ_of_isInvertible (L : Z.Modules)
-    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] :
     _root_.SheafOfModules.supp L = Set.univ := by
   refine Set.eq_univ_of_forall fun z ↦ ?_
   obtain ⟨W, hW, e, he⟩ := DCAG.InvertibleStalk.exists_germ_isStalkBasis L z
@@ -189,7 +188,7 @@ theorem supp_eq_univ_of_isInvertible (L : Z.Modules)
 /-- The support of $\mathcal{L}[\varsigma]$ is the whole scheme, for an invertible sheaf
 $\mathcal{L}$. -/
 theorem derivedSupp_locallyConstantShift (L : Z.Modules)
-    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (s : LocallyConstant Z ℤ) :
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (s : LocallyConstant Z ℤ) :
     derivedSupp (locallyConstantShift L s) = Set.univ := by
   refine Set.eq_univ_of_forall fun z ↦ ?_
   obtain ⟨e⟩ := nonempty_derivedPullback_locallyConstantShift_iso L s (s z)
@@ -214,7 +213,7 @@ invertible sheaf and $\varsigma$ a locally constant function on $Z$.  A function
 $U$ of $X$ acts as zero on the restriction of $\mathbf{R}i_*\mathcal{L}[\varsigma]$ to $U$ if and
 only if it is a section of $\mathcal{I}$. -/
 theorem isAnnihilatedByFunction_iff_app_eq_zero (L : Z.Modules)
-    [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (s : LocallyConstant Z ℤ)
+    [DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L] (s : LocallyConstant Z ℤ)
     {U : X.Opens} (a : Γ(X, U)) :
     IsAnnihilatedByFunction (U.topIso.inv a) ((dpull U.ι).obj
       ((derivedPushforward i.toLRSHom.toShHom).obj (locallyConstantShift L s))) ↔

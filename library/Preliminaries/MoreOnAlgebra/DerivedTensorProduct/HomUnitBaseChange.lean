@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedHomologyLinear
 public import Preliminaries.MoreOnAlgebra.Dualizing.LocalCohomology.LocalDualityExt
 public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomModuleBaseChange
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionLocalizationComp
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedHomology
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
 # Flat base change of the morphisms out of the ring

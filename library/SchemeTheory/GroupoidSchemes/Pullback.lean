@@ -2,12 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/Pullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import SchemeTheory.GroupoidSchemes.Basic
 
 /-!
@@ -24,21 +23,6 @@ section. A morphism of groupoid schemes induces a pullback operation on such dat
 * `DCAG.Groupoids.GroupoidScheme.QuasicoherentModule` is a quasi-coherent module equipped
   with a groupoid descent morphism satisfying the cocycle and identity conditions, and
   `DCAG.Groupoids.GroupoidScheme.QuasicoherentModule.Hom` is a morphism of such.
-
-## Main results
-
-* `DCAG.Groupoids.GroupoidScheme.pullbackDescent_naturality` says that a morphism of
-  quasi-coherent modules on `H` pulls back to a morphism intertwining the pulled-back descent
-  morphisms.
-
-## Implementation notes
-
-Pullbacks of modules form a pseudofunctor rather than a strictly functorial operation.
-Consequently `reindexHom` inserts the canonical comparison isomorphisms between iterated
-pullback and pullback along a composite, and the cocycle and identity laws use these
-comparisons together with transport along the defining equations of a groupoid scheme. Thus they
-state the displayed diagrams of the source without treating canonically isomorphic pullbacks as
-definitionally equal.
 
 ## References
 

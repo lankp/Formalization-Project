@@ -2,119 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleModulePullbackUnitComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackAssoc
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleInverseImageIsoComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafOfDifferentialsComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondenceComp
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.RestrictExtensionByZero
 
 /-!
-# The unit of étale restriction of modules against the unit for sheaves of sets
+# The unit of étale restriction
 
-Let `τ : U ⟶ X` be an étale morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  Stacks 03LU gives the adjunction `τ^* ⊣ τ_*` of `𝒪`-modules and Stacks 03LW
-identifies `τ^*` with étale restriction, so
-`AlgebraicGeometry.Space.etaleModulePullbackAdjunction` is an adjunction between étale
-restriction of modules and the direct image.  Stacks 03LQ gives the corresponding adjunction
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` for sheaves of *sets* at the
-universe of the structure rings.  Both units are maps `F ⟶ τ_*(F|_U)`, the first in `Mod(𝒪_X)`
-and the second in the small étale topos of `X`, and the sheaf of sets underlying the first ought
-to be the second.
-
-That comparison is what the hypothesis `hu` of
-`AlgebraicGeometry.Space.modulePullbackCompIsoEtaleRestriction_of_unit` needs.  This file
-supplies the two steps of it that are about *adjunctions* rather than about identifying two
-spellings of one sheaf; see "What the comparison needs, and where each step is" for the other
-two steps.
-
-The module-level reading of the sequence of Stacks 03M8 does not need the comparison: that sequence
-is a complex by `AlgebraicGeometry.Space.moduleChartDirectImage_comp_sub_eq_zero` and exact by
-`AlgebraicGeometry.Space.exact_moduleChartDirectImage`, which carries the attribute for
-Tag 03M8, both unconditional and both proved in
-`MorphismsOfAlgebraicSpaces/Spaces/ModulePushforwardPresentationExactSequence.lean` by
-reflecting a limiting fork of sheaves of sets back to modules — a route on which this comparison
-does not appear.  The comparison is needed only by the alternative route to the complex law that
-`PropertiesOfAlgebraicSpaces/Spaces/ModulePushforwardPresentationArrows.lean` describes.
+Let $τ : V → W$ be an étale morphism of algebraic spaces. This file expresses the unit of étale
+restriction of modules by the unit of Tag 03LU, and the unit of étale restriction of sheaves of sets
+by the isomorphism of Tag 03LQ.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app`: the unit of étale
-  restriction of modules is the unit of the Stacks 03LU adjunction followed by the direct image
-  of the identification of Stacks 03LW.  It holds by `Eq.refl`, the first adjunction being the
-  second transported along that identification.
-* `AlgebraicGeometry.Space.homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app`: **the
-  transpose of the comparison of Stacks 03LQ is the unit of the étale restriction adjunction for
-  sheaves of sets.**  This is uniqueness of a left adjoint and nothing else, and it is the step
-  that makes the comparison a formal consequence rather than a computation.
-* `AlgebraicGeometry.Space.moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp`:
-  the unit of étale restriction of modules, on underlying sheaves of sets, split into the unit of
-  Stacks 03LU and the direct image of the identification of Stacks 03LW.
-
-## Implementation notes
-
-The route is uniqueness of left adjoints, and no unit is computed by unfolding an adjunction.
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_inverseImageIso` *is*
-`CategoryTheory.Adjunction.leftAdjointUniq` of the inverse image of the morphism of small étale
-topoi of Stacks 03G8 and of étale restriction, so
-`CategoryTheory.Adjunction.homEquiv_leftAdjointUniq_hom_app` identifies its transpose with the
-unit of the set-level adjunction with no computation at all.  Nothing here unfolds
-`DCAG.Sheaves.RingedToposModules.pullbackAdjPushforwardModules`, where unfolding reaches the
-heartbeat limit inside `whnf`.
-
-**The kernel budget is per declaration**, as the implementation notes of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ModulePullbackSpellingBridge.lean`
-record: each step forces
-the elaborator to identify two spellings of one sheaf of sets, each identification is affordable
-on its own, and a chain of them is not.  So the assembly is written as one-step declarations.
-`rw` is avoided throughout: its motives are not type-correct at `instances` transparency at these
-types.
-
-Nothing in this file raises a compiler limit or disables a linter.
-
-## What the comparison needs, and where each step is
-
-**The comparison is not proved in this file**, which supplies two of its four steps; it is
-`AlgebraicGeometry.Space.moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app` in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/EtaleModulePullbackUnitChain.lean`,
-where the four are
-joined.  Writing `V` for
-`CategoryTheory.Sheaf.moduleSheafFunctor` at the structure sheaf, the statement wanted is
-
-`V.map ((etaleModulePullbackAdjunction B S hS τ hτ).unit.app F)
-  = (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app (moduleSetSheaf B S hS W F)`
-
-and the chain that proves it has four steps, of which the first and the last are here:
-
-1. `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app` together with
-   `CategoryTheory.Functor.map_comp` and
-   `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforward_map`, which is
-   `AlgebraicGeometry.Space.moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp`
-   below;
-2. that `V` of the unit of `AlgebraicGeometry.Space.modulePullbackAdjunction` is the transpose
-   of `DCAG.Sheaves.GradedAlgebraEssentiallySmall.pullbackScalarUnit` — that is,
-   `DCAG.Sheaves.GradedAlgebraEssentiallySmall.moduleSheafFunctor_map_modulesPullbackUnit`
-   after dropping the comparison of the two readings of the direct image, which is the identity
-   on underlying sheaves of sets by
-   `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardIso_hom_app`;
-3. that `pullbackScalarUnit` followed by `V` of the identification of Stacks 03LW is the
-   comparison of Stacks 03LQ at the underlying sheaf of sets — which on *sections* is exactly
-   `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app`;
-4. `CategoryTheory.Adjunction.homEquiv_naturality_right` and
-   `AlgebraicGeometry.Space.homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app` below.
-
-Steps 2 and 3, each of which is a single identification of two spellings of one sheaf of sets,
-are proved in
-`PropertiesOfAlgebraicSpaces/Spaces/EtaleModulePullbackUnitStepTwo.lean` and
-`PropertiesOfAlgebraicSpaces/Spaces/EtaleModulePullbackUnitStepThree.lean`, each in
-declarations of its own, since a chain of such identifications exceeds the heartbeat limit.  In
-the same way, splitting either comparison of direct images of Stacks 03LU at the level of
-*morphisms* — `(modulePushforwardIso B S hS τ).hom = _ ≫ eqToHom _` by `Eq.refl`, or the same
-through `CategoryTheory.NatTrans.comp_app` — reaches the limit in `whnf`, while the
-corresponding equality of *isomorphisms* (`AlgebraicGeometry.Space.modulePushforwardIso_eq`) is
-affordable.  That is why `CategoryTheory.map_hom_app_of_eq_trans` below takes the factorization
-as a hypothesis.
+* `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app`: the unit of étale restriction of
+  modules.
+* `AlgebraicGeometry.Space.homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app`: the unit of
+  étale restriction of sheaves of sets.
 
 ## References
 
@@ -124,7 +40,6 @@ as a hypothesis.
 * [Stacks Project, Tag 03D3](https://stacks.math.columbia.edu/tag/03D3)
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03M8](https://stacks.math.columbia.edu/tag/03M8)
 -/
 
 @[expose] public section
@@ -132,7 +47,6 @@ as a hypothesis.
 open CategoryTheory Opposite
 open DCAG.Sheaves.ToposPullback DCAG.Sheaves.ToposPushforward
 open DCAG.Sheaves.RingedToposModules
-open DCAG.Sheaves.GradedAlgebraEssentiallySmall
 
 namespace AlgebraicGeometry.Space
 
@@ -141,12 +55,8 @@ universe u
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {V W : AlgebraicSpaces B S hS} (τ : V ⟶ W)
 
-/-! ### The unit of étale restriction of modules, split -/
-
-/-- The unit of `AlgebraicGeometry.Space.etaleModulePullbackAdjunction` is the unit of the
-Stacks 03LU adjunction followed by the direct image of the identification of Stacks 03LW: the
-former adjunction is the latter transported along that identification, so this holds by
-`Eq.refl`. -/
+/-- The unit of étale restriction of modules is the unit $F → τ_*τ^*F$ of Tag 03LU followed by the
+direct image of $τ^*F ≅ F|_V$. -/
 theorem etaleModulePullbackAdjunction_unit_app (hτ : IsEtale B S hS τ.hom)
     (F : Modules.{u, u} B S hS W.1 W.2) :
     (etaleModulePullbackAdjunction B S hS τ hτ).unit.app F =
@@ -154,13 +64,8 @@ theorem etaleModulePullbackAdjunction_unit_app (hτ : IsEtale B S hS τ.hom)
         (modulePushforward B S hS τ).map
           ((modulePullbackIsoEtaleModulePullback B S hS τ hτ).hom.app F) := rfl
 
-/-- **The unit of étale restriction of modules on underlying sheaves of sets, split** into the
-unit of the Stacks 03LU adjunction and the direct image of sheaves of sets of the identification
-of Stacks 03LW.
-
-This is the first of the four steps of the comparison of that unit with the unit of
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction`; see this file's "What is not
-done". -/
+/-- As a map of sheaves of sets, the unit of étale restriction of modules is the unit $F → τ_*τ^*F$
+of Tag 03LU followed by the direct image of $τ^*F ≅ F|_V$. -/
 theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp
     (hτ : IsEtale B S hS τ.hom) (F : Modules.{u, u} B S hS W.1 W.2) :
     (Sheaf.moduleSheafFunctor.{u, u, u + 1}
@@ -179,23 +84,12 @@ theorem moduleSheafFunctor_map_etaleModulePullbackAdjunction_unit_app_comp
     ((Sheaf.moduleSheafFunctor.{u, u, u + 1}
       (AlgebraicGeometry.Space.structureRingSheaf B S hS W)).map_comp _ _)
 
-/-! ### The set-level unit as a transpose -/
-
-/-- **The transpose of the comparison of Stacks 03LQ is the unit of the étale restriction
-adjunction for sheaves of sets.**  For an étale `τ : U ⟶ X` and a sheaf of sets `P` on the small
-étale site of `X` at the universe of the structure rings, the adjunct of
-`AlgebraicGeometry.Space.smallToposMorphismTypeU_inverseImageIso` at `P` under the adjunction
-`τ⁻¹ ⊣ τ_*` of the morphism of small étale topoi of Stacks 03G8 is the unit of
-`AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` at `P`.
-
-The comparison is `CategoryTheory.Adjunction.leftAdjointUniq` of the two left adjoints of `τ_*`,
-so this is `CategoryTheory.Adjunction.homEquiv_leftAdjointUniq_hom_app` and nothing else.  It is
-the step that makes the comparison of the two units a formal consequence of uniqueness of left
-adjoints rather than a computation with either unit. -/
+/-- For a sheaf of sets `P` on the small étale site of $W$, the isomorphism $τ^{-1}P ≅ P|_V$ of Tag
+03LQ is adjoint to the unit of étale restriction of sheaves of sets. -/
 theorem homEquiv_smallToposMorphismTypeU_inverseImageIso_hom_app (hτ : IsEtale B S hS τ.hom)
     (P : Sheaf (SmallEtale.topology B S hS W.1) (Type u)) :
     (smallToposMorphismTypeU B S hS τ).adj.homEquiv _ _
-        ((smallToposMorphismTypeU_inverseImageIso B S hS τ hτ).hom.app P) =
+        ((smallToposMorphismTypeUInverseImageIso B S hS τ hτ).hom.app P) =
       (smallEtaleSetRestrictionAdjunction B S hS τ hτ).unit.app P :=
   Adjunction.homEquiv_leftAdjointUniq_hom_app _ _ P
 

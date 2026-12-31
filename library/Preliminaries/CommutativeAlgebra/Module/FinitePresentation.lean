@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Module/FinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -28,7 +29,8 @@ private noncomputable def kerEquivOfExact : M1 ≃ₗ[R] LinearMap.ker g :=
   (LinearEquiv.ofInjective f hf).trans (LinearEquiv.ofEq _ _ (LinearMap.exact_iff.1 hfg).symm)
 
 include hfg hf hg in
-@[stacks 0519 "2"]
+/-- **Stacks 0519 (2).** An extension of finitely presented modules is finitely presented. -/
+@[stacks 0519 "(2)"]
 lemma Module.FinitePresentation.of_exact_fst [Module.FinitePresentation R M1]
     [Module.FinitePresentation R M3] :
     Module.FinitePresentation R M2 := by

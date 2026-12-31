@@ -2,74 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SchemeTheoreticImage/DenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.SectionUniverseLiftColimits
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.Quasicoherence
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
+public import Preliminaries.Categories.Functor.Bifunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
 public import SchemeTheory.CohomologyOfSchemes.ChowNoetherian.Dominance
 public import SchemeTheory.Divisors.EffectiveCartierComplement
 public import SchemeTheory.MorphismsOfSchemes.Closure.DenseOpenImmersion
 public import SchemeTheory.MorphismsOfSchemes.Closure.SchemeTheoreticallyDense
+public import SchemeTheory.MorphismsOfSchemes.LimitMorphismAt.Dominant
 
 /-!
-# An open subscheme is scheme-theoretically dense in its scheme-theoretic closure
+# The scheme-theoretic closure of an open subscheme
 
-Let `V` be an open subscheme of a scheme `X` whose inclusion is quasi-compact. The
-scheme-theoretic closure of `V` is the scheme-theoretic image
-`AlgebraicGeometry.Scheme.Hom.image` of `V.ι`, the closed subscheme cut out by `V.ι.ker`. This
-file proves that `V`, viewed inside that closed subscheme, is scheme-theoretically dense there,
-and that the closed subscheme is an isomorphism over `V`.
-
-Both statements are what makes a strict transform recognisable as the scheme-theoretic image of
-the part of a base change lying away from the exceptional divisor; see
-`library/SchemeTheory/Divisors/CompositionScheme.lean`.
-
-Also collected here is the comparison of two closed immersions into a common target which agree
-on a scheme-theoretically dense open of one of them: they are isomorphic, compatibly.
+Let `V` be an open subscheme of a scheme `X` with quasi-compact inclusion. Its scheme-theoretic
+closure is the scheme-theoretic image of the inclusion.
 
 ## Main definitions
 
-* `DCAG.SchemeTheoreticImage.toPreimage`: the factorization of
-  `AlgebraicGeometry.Scheme.Hom.toImage` through the inverse image of `V` in the
-  scheme-theoretic closure.
-* `DCAG.SchemeTheoreticImage.toSubscheme`: the morphism from `V` into the closed subscheme cut
-  out by any ideal sheaf equal to `V.ι.ker`.
+* `DCAG.SchemeTheoreticImage.toPreimage`: the morphism from `V` to its preimage in the closure.
+* `DCAG.SchemeTheoreticImage.toSubscheme`: the morphism from `V` to the closed subscheme of an ideal
+  sheaf equal to the kernel of the inclusion.
 
 ## Main results
 
-* `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_of_dominant` and
-  `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDominant_of_dense`: for an open subscheme
-  with quasi-compact inclusion, scheme-theoretic density and scheme-theoretic dominance of the
-  inclusion are the same condition.
-* `DCAG.SchemeTheoreticImage.isIso_imageι_restrict`: the scheme-theoretic closure of an open
-  subscheme is an isomorphism over that open.
-* `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_preimage_imageι`: **an open subscheme
-  with quasi-compact inclusion is scheme-theoretically dense in its scheme-theoretic closure**,
-  with `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_preimage_subschemeι` the form
-  stated for an ideal sheaf presented as a kernel.
-* `DCAG.SchemeTheoreticImage.exists_iso_of_isSchemeTheoreticallyDense`: two closed immersions
-  into a common target with a shared scheme-theoretically dense open are isomorphic over it.
-
-## Implementation notes
-
-Scheme-theoretic density of an open is `∀ V, IsSchemeTheoreticallyDominant ((V.ι ⁻¹ᵁ U).ι)`,
-quantified over *all* opens `V`, and is therefore stronger than dominance of `U.ι` alone. The
-two are nevertheless equivalent once `U.ι` is quasi-compact, because
-`AlgebraicGeometry.Scheme.Hom.app_injective` then upgrades dominance from affine opens to all
-opens and `AlgebraicGeometry.isSchemeTheoreticallyDense_opensRange_iff_mono` reads density off
-injectivity of the comorphism. That is the only place quasi-compactness is used.
-
-`DCAG.SchemeTheoreticImage.isIso_imageι_restrict` is proved by exhibiting
-`DCAG.SchemeTheoreticImage.toPreimage` as a section of `V.ι.imageι ∣_ V`: that restriction is a
-monomorphism because its composite with `V.ι` is one, and a monomorphism with a section is an
-isomorphism.
-
-The statements about an ideal sheaf `I` carry the hypothesis `I = V.ι.ker` and are proved by
-`subst`, rather than being stated for `V.ι.ker` directly, because the ambient scheme of the open
-`I.subschemeι ⁻¹ᵁ V` depends on `I`: rewriting `I` inside that type is a rewrite under a
-dependent type, whereas substituting the variable is free. The consumers in
-`library/SchemeTheory/Divisors/CompositionScheme.lean` supply
-`DCAG.StrictTransform.ideal_eq_ker_ι`.
+* `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_of_dominant`,
+  `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDominant_of_dense`: `V` is scheme-theoretically
+  dense if and only if its inclusion is scheme-theoretically dominant.
+* `DCAG.SchemeTheoreticImage.isIso_imageι_restrict`: the closure is isomorphic to `V` over `V`.
+* `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_preimage_imageι`: `V` is
+  scheme-theoretically dense in its closure.
+* `DCAG.SchemeTheoreticImage.exists_iso_of_isSchemeTheoreticallyDense`: two closed subschemes with a
+  common scheme-theoretically dense open are isomorphic.
 
 ## References
 
@@ -86,7 +58,7 @@ namespace DCAG.SchemeTheoreticImage
 
 variable {X Y : Scheme.{u}}
 
-/-- An open subscheme whose inclusion is quasi-compact and scheme-theoretically dominant is
+/-- An open subscheme with quasi-compact and scheme-theoretically dominant inclusion is
 scheme-theoretically dense. -/
 public theorem isSchemeTheoreticallyDense_of_dominant (U : X.Opens)
     [IsSchemeTheoreticallyDominant U.ι] [QuasiCompact U.ι] :
@@ -95,8 +67,8 @@ public theorem isSchemeTheoreticallyDense_of_dominant (U : X.Opens)
     (DCAG.Divisors.mono_c_of_forall_app_injective _ fun V ↦ U.ι.app_injective V)
   rwa [Scheme.Opens.opensRange_ι] at h
 
-/-- The inclusion of a scheme-theoretically dense open subscheme is scheme-theoretically
-dominant. -/
+/-- The inclusion of a scheme-theoretically dense open subscheme is scheme-theoretically dominant.
+-/
 public theorem isSchemeTheoreticallyDominant_of_dense (U : X.Opens)
     (hU : Scheme.Opens.IsSchemeTheoreticallyDense U) : IsSchemeTheoreticallyDominant U.ι := by
   have hm : Mono U.ι.c :=
@@ -109,8 +81,7 @@ public theorem isSchemeTheoreticallyDominant_of_dense (U : X.Opens)
       ((NatTrans.mono_iff_mono_app _).mp hm (op V.1))
   exact le_of_eq ((RingHom.injective_iff_ker_eq_bot _).mp hi)
 
-/-- The scheme-theoretic closure of an open subscheme meets it in the inverse image of that
-open. -/
+/-- The morphism from `V` to its scheme-theoretic closure has its image in the preimage of `V`. -/
 public lemma range_toImage_le (V : X.Opens) :
     Set.range (V.ι.toImage).base ⊆ (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens) := by
   rintro _ ⟨x, rfl⟩
@@ -118,28 +89,26 @@ public lemma range_toImage_le (V : X.Opens) :
   rw [V.ι.toImage_imageι]
   exact x.2
 
-/-- The factorization of `AlgebraicGeometry.Scheme.Hom.toImage` for an open immersion through the
-inverse image of that open in the scheme-theoretic closure. -/
+/-- The morphism from an open subscheme `V` to the preimage of `V` in its scheme-theoretic closure.
+-/
 public def toPreimage (V : X.Opens) : V.toScheme ⟶ (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens) :=
   IsOpenImmersion.lift (V.ι.imageι ⁻¹ᵁ V).ι V.ι.toImage (by simpa using range_toImage_le V)
 
-/-- `DCAG.SchemeTheoreticImage.toPreimage` followed by the inclusion of the inverse image of `V`
-is `AlgebraicGeometry.Scheme.Hom.toImage`. -/
+/-- The morphism `toPreimage V` followed by the inclusion is the morphism from `V` to its
+scheme-theoretic closure. -/
 @[reassoc]
 public lemma toPreimage_ι (V : X.Opens) :
     toPreimage V ≫ (V.ι.imageι ⁻¹ᵁ V).ι = V.ι.toImage :=
   IsOpenImmersion.lift_fac _ _ _
 
-/-- `DCAG.SchemeTheoreticImage.toPreimage` is a section of the restriction of
-`AlgebraicGeometry.Scheme.Hom.imageι` over `V`. -/
+/-- The morphism `toPreimage V` followed by the restriction of the closed immersion over `V` is the
+identity of `V`. -/
 public lemma toPreimage_imageι (V : X.Opens) :
     toPreimage V ≫ (V.ι.imageι ∣_ V) = 𝟙 _ := by
   rw [← cancel_mono V.ι, Category.assoc, morphismRestrict_ι, ← Category.assoc, toPreimage_ι,
     V.ι.toImage_imageι, Category.id_comp]
 
-/-- **The scheme-theoretic closure of an open subscheme is an isomorphism over that open.** The
-restriction is a monomorphism because its composite with `V.ι` is one, and
-`DCAG.SchemeTheoreticImage.toPreimage` is a section of it. -/
+/-- The scheme-theoretic closure of an open subscheme `V` is isomorphic to `V` over `V`. -/
 public theorem isIso_imageι_restrict (V : X.Opens) : IsIso (V.ι.imageι ∣_ V) := by
   have hm : Mono (V.ι.imageι ∣_ V) := by
     have : Mono ((V.ι.imageι ∣_ V) ≫ V.ι) := by rw [morphismRestrict_ι]; infer_instance
@@ -147,24 +116,22 @@ public theorem isIso_imageι_restrict (V : X.Opens) : IsIso (V.ι.imageι ∣_ V
   have : IsSplitEpi (V.ι.imageι ∣_ V) := ⟨⟨toPreimage V, toPreimage_imageι V⟩⟩
   exact isIso_of_mono_of_isSplitEpi _
 
-/-- `DCAG.SchemeTheoreticImage.toPreimage` is an isomorphism. -/
+/-- The morphism `toPreimage V` is an isomorphism. -/
 public theorem isIso_toPreimage (V : X.Opens) : IsIso (toPreimage V) := by
   have := isIso_imageι_restrict V
   have h1 : IsIso (toPreimage V ≫ (V.ι.imageι ∣_ V)) := by
     rw [toPreimage_imageι]; infer_instance
   exact IsIso.of_isIso_comp_right (toPreimage V) (V.ι.imageι ∣_ V)
 
-/-- The inclusion of the inverse image of an open subscheme `V` in its scheme-theoretic closure is
-scheme-theoretically dominant. -/
+/-- The inclusion of `V` in its scheme-theoretic closure is scheme-theoretically dominant. -/
 public theorem isSchemeTheoreticallyDominant_preimage_imageι (V : X.Opens) [QuasiCompact V.ι] :
     IsSchemeTheoreticallyDominant (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens).ι := by
-  have : IsSchemeTheoreticallyDominant V.ι.toImage := isSchemeTheoreticallyDominant_toImage V.ι
+  have : IsSchemeTheoreticallyDominant V.ι.toImage := V.ι.isSchemeTheoreticallyDominant_toImage
   refine ⟨le_bot_iff.mp ?_⟩
   rw [← V.ι.toImage.ker_eq_bot, ← toPreimage_ι V]
   exact Scheme.Hom.le_ker_comp _ _
 
-/-- The inclusion of the inverse image of an open subscheme `V` with quasi-compact inclusion in its
-scheme-theoretic closure is quasi-compact. -/
+/-- If the inclusion of `V` in `X` is quasi-compact, so is that in its scheme-theoretic closure. -/
 public theorem quasiCompact_preimage_imageι (V : X.Opens) [QuasiCompact V.ι] :
     QuasiCompact (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens).ι := by
   have := isIso_toPreimage V
@@ -172,37 +139,36 @@ public theorem quasiCompact_preimage_imageι (V : X.Opens) [QuasiCompact V.ι] :
   rw [← toPreimage_ι V, ← Category.assoc, IsIso.inv_hom_id, Category.id_comp] at hq
   exact hq
 
-/-- **An open subscheme with quasi-compact inclusion is scheme-theoretically dense in its
-scheme-theoretic closure.** -/
+/-- An open subscheme with quasi-compact inclusion is scheme-theoretically dense in its
+scheme-theoretic closure. -/
 public theorem isSchemeTheoreticallyDense_preimage_imageι (V : X.Opens) [QuasiCompact V.ι] :
     Scheme.Opens.IsSchemeTheoreticallyDense (V.ι.imageι ⁻¹ᵁ V : (V.ι.image).Opens) :=
   have := isSchemeTheoreticallyDominant_preimage_imageι V
   have := quasiCompact_preimage_imageι V
   isSchemeTheoreticallyDense_of_dominant _
 
-/-- `DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_preimage_imageι` for an ideal sheaf
-presented as the kernel of the inclusion of an open subscheme. -/
+/-- An open subscheme `V` with quasi-compact inclusion is scheme-theoretically dense in the closed
+subscheme of an ideal sheaf equal to the kernel of the inclusion. -/
 public theorem isSchemeTheoreticallyDense_preimage_subschemeι (I : X.IdealSheafData)
     (V : X.Opens) (hI : I = V.ι.ker) [QuasiCompact V.ι] :
     Scheme.Opens.IsSchemeTheoreticallyDense (I.subschemeι ⁻¹ᵁ V : (I.subscheme).Opens) := by
   subst hI
   exact isSchemeTheoreticallyDense_preimage_imageι V
 
-/-- The morphism from an open subscheme `V` into the closed subscheme cut out by any ideal sheaf
-equal to the kernel of `V.ι`. -/
+/-- The morphism from an open subscheme `V` to the closed subscheme of an ideal sheaf equal to the
+kernel of the inclusion of `V`. -/
 public def toSubscheme (I : X.IdealSheafData) (V : X.Opens) (hI : I = V.ι.ker) :
     V.toScheme ⟶ I.subscheme :=
   IsClosedImmersion.lift I.subschemeι V.ι (by rw [Scheme.IdealSheafData.ker_subschemeι, hI])
 
-/-- `DCAG.SchemeTheoreticImage.toSubscheme` followed by the closed immersion of the subscheme is
-the inclusion of `V`. -/
+/-- The morphism `toSubscheme I V hI` followed by the closed immersion is the inclusion of `V`. -/
 @[reassoc]
 public lemma toSubscheme_subschemeι (I : X.IdealSheafData) (V : X.Opens) (hI : I = V.ι.ker) :
     toSubscheme I V hI ≫ I.subschemeι = V.ι :=
   IsClosedImmersion.lift_fac _ _ _
 
-/-- For an open subscheme with quasi-compact inclusion, `DCAG.SchemeTheoreticImage.toSubscheme`
-is scheme-theoretically dominant. -/
+/-- If the inclusion of `V` is quasi-compact, the morphism `toSubscheme I V hI` is
+scheme-theoretically dominant. -/
 public theorem isSchemeTheoreticallyDominant_toSubscheme (I : X.IdealSheafData) (V : X.Opens)
     (hI : I = V.ι.ker) [QuasiCompact V.ι] :
     IsSchemeTheoreticallyDominant (toSubscheme I V hI) := by
@@ -210,19 +176,14 @@ public theorem isSchemeTheoreticallyDominant_toSubscheme (I : X.IdealSheafData) 
   have h : toSubscheme (V.ι.ker) V rfl = V.ι.toImage := by
     rw [← cancel_mono V.ι.imageι, toSubscheme_subschemeι, V.ι.toImage_imageι]
   rw [h]
-  exact isSchemeTheoreticallyDominant_toImage V.ι
+  exact V.ι.isSchemeTheoreticallyDominant_toImage
 
-/-- **Two closed immersions sharing a scheme-theoretically dense open are isomorphic over it.**
-
-The data is: a closed immersion `jj` into `BCJ'`, a closed immersion `mm : BCJ' ⟶ BCJ`, an
-identification `GG : BCJ ≅ BCK`, a closed immersion `kk : XK ⟶ BCK` whose kernel is that of an
-open `VK` of `BCK`, and a scheme-theoretically dominant `tau` from an open `VJ1` of `BCJ'` onto
-the source of `jj` which `jj` takes back to the inclusion of `VJ1`. The open `PP` of `VJ1` is
-scheme-theoretically dominant, and `aa`, `ww`, `vv` identify the inverse image of `VK` under
-`GG` with `PP`.
-
-The conclusion is the comparison isomorphism of the two closed subschemes, compatible with the
-immersions. -/
+/-- Let `XJ` be a closed subscheme of `BCJ'`, a closed subscheme of `BCJ`, and `XK` a closed
+subscheme of `BCK`. Let `GG` be an isomorphism of `BCJ` with `BCK`. Suppose that `XK` is the
+scheme-theoretic closure of an open `VK`, that an open `VJ1` of `BCJ'` lifts to a
+scheme-theoretically dominant morphism to `XJ`, and that `GG` identifies `VK` with a
+scheme-theoretically dense open `PP` of `VJ1`. Then `GG` induces an isomorphism of `XJ` with `XK`.
+-/
 public theorem exists_iso_of_isSchemeTheoreticallyDense {BCJ BCJ' BCK XJ XK : Scheme.{u}}
     (jj : XJ ⟶ BCJ') (mm : BCJ' ⟶ BCJ) (GG : BCJ ≅ BCK) (kk : XK ⟶ BCK)
     [IsClosedImmersion jj] [IsClosedImmersion mm] [IsClosedImmersion kk]

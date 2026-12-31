@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsOrthogonality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSigmaDistribution
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSingleTensorIso
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorKFlatOneSided

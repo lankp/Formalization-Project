@@ -2,17 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Locality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.Finiteness
-public import Preliminaries.MoreOnAlgebra.Absolute
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+public import Preliminaries.MoreOnAlgebra.Absolute
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Localization
-
-@[expose] public section
 
 /-!
 # Relative pseudo-coherence is local on a finite principal cover
@@ -26,32 +24,12 @@ elements is.
 
 * `PseudoCoherence.relativelyPseudoCoherent_iff_localizationAway_of_span_eq_top` (Stacks 067E).
 
-## Implementation notes
-
-The localization of the object is `PseudoCoherence.localizationAwayFunctorAux`, derived extension
-of scalars to `Localization.Away f`; the finite list of the source is a family indexed by a
-finite type, and the source's two "respectively" equivalences are one conjunction.
-
-Both directions are read off a single polynomial presentation `R[x_1, …, x_n] ↠ A`, which tag
-065H licenses. The cover of `A` is lifted to a cover of the polynomial algebra by choosing a
-preimage of each element and adjoining one further element of the kernel; the extra principal
-open has zero image in `A`, so the restricted complex vanishes there and contributes nothing.
-Over the polynomial algebra the statement is the absolute descent of tag 066D. In the other
-direction each localization is handled by tag 0679, whose base change is along the localization
-of the presentation.
-
-Tags 064Q, 064T, 064Z, 0650 and 066D belong to Chapter 15 sections 65 and 66, and are supplied
-in `library/Preliminaries/MoreOnAlgebra/Homology/PseudoCoherent.lean` and
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/{Module,ChangeOfRings,Basic,Local}.lean`; tag
-064H is in
-`library/Preliminaries/MoreOnAlgebra/Tor/DerivedExtensionScalars.lean`. Tags 065H, 065I and 0679 are
-this
-cluster's, in `Relative/Presentation.lean`, `Relative/Defs.lean` and `Relative/Localization.lean`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.9 (067E)](https://stacks.math.columbia.edu/tag/067E)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject
@@ -90,12 +68,12 @@ private lemma exists_lift_span_eq_top
 private lemma localizationExtension_additive {R : Type u} [CommRing R] (g : R) :
     (ModuleCat.extendScalars.{u, u, u}
       (algebraMap R (Localization.Away g))).Additive :=
-  extendScalars_additive.{u, u} _
+  ModuleCat.additive_extendScalars.{u, u} _
 
 private lemma localizationExtension_preservesFiniteLimits {R : Type u} [CommRing R] (g : R) :
     PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u}
       (algebraMap R (Localization.Away g))) :=
-  extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
+  ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _
     (RingHom.flat_algebraMap_iff.mpr
       (IsLocalization.flat (Localization.Away g) (Submonoid.powers g)))
 
@@ -108,6 +86,7 @@ private lemma localizationExtension_preservesFiniteColimits {R : Type u} [CommRi
       (algebraMap R (Localization.Away g))).leftAdjoint_preservesColimits
   exact PreservesColimitsOfSize.preservesFiniteColimits _
 
+/-- Localization at `f` is the derived extension of scalars to the localization. -/
 private noncomputable def localizationAwayIsoTotalDerivedExtensionScalars
     {A : Type u} [CommRing A] (f : A) :
     localizationAwayFunctorAux.{u, u} f ≅
@@ -182,6 +161,15 @@ private lemma isPseudoCoherentFrom_localizationAway_iff_restrictScalars_polynomi
       _ m).trans (isPseudoCoherentFrom_restrictScalars_comp_iff
         (AdjoinRoot.mk p) e.toRingHom K m).symm)
 
+/-- The localized presentation is surjective. -/
+private theorem awayMap_surjective {R A : Type u} [CommRing R] [CommRing A] [Algebra R A] {n : ℕ}
+    {f : MvPolynomial (Fin n) R →ₐ[R] A} (hf : Function.Surjective f) {g : MvPolynomial (Fin n) R} :
+    Function.Surjective (Localization.awayMap f.toRingHom g) := by
+  apply Localization.awayMap_surjective_iff.mpr
+  intro a
+  obtain ⟨c, hc⟩ := hf a
+  exact ⟨c, 0, by simpa using hc⟩
+
 private lemma isPseudoCoherentFrom_restrictScalars_localizationAway_of_relative
     {R : Type u} {A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Algebra.FiniteType R A]
@@ -211,11 +199,7 @@ private lemma isPseudoCoherentFrom_restrictScalars_localizationAway_of_relative
         rw [IsLocalization.map_eq,
           show f.toRingHom (MvPolynomial.C r) = algebraMap R A r from f.commutes r]
         exact (IsScalarTower.algebraMap_apply R A (Localization.Away (f g)) r).symm }
-  have hk : Function.Surjective k := by
-    apply Localization.awayMap_surjective_iff.mpr
-    intro a
-    obtain ⟨c, hc⟩ := hf a
-    exact ⟨c, 0, by simpa using hc⟩
+  have hk : Function.Surjective k := awayMap_surjective hf
   have hj_surj : Function.Surjective j :=
     (Localization.awayEquivAdjoin g).symm.surjective.comp (AdjoinRoot.mk_surjective)
   have hb : Function.Surjective b := hk.comp (hj_surj.comp e.surjective)
@@ -229,6 +213,8 @@ private lemma isPseudoCoherentFrom_restrictScalars_localizationAway_of_relative
 attribute [local instance] localizationExtension_additive
   localizationExtension_preservesFiniteLimits localizationExtension_preservesFiniteColimits
 
+/-- A square of exact functors that commutes up to isomorphism gives such a square on the derived
+categories, stated for one object. -/
 private noncomputable def mapDerivedCategorySquareIso
     {C D D' E : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     [Category D] [Abelian D] [HasDerivedCategory D]
@@ -257,7 +243,7 @@ private noncomputable def mapDerivedCategorySquareIso
     G'.mapDerivedCategory.mapIso (F'.mapDerivedCategoryFactors.app P).symm ≪≫
     G'.mapDerivedCategory.mapIso (F'.mapDerivedCategory.mapIso a)
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The localization of an `A`-module at `g ∈ R` is its localization at the image of `g` in `A`. -/
 private noncomputable def localizedTensorEquiv
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (g : R) (M : Type u) [AddCommGroup M] [Module A M] :
@@ -283,7 +269,6 @@ private noncomputable def localizedTensorEquiv
     IsLocalizedModule.restrictScalars_powers g (TensorProduct.mk A B M 1)
   exact (IsLocalizedModule.isBaseChange (Submonoid.powers g) (Localization.Away g) t).equiv
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma localizedTensorEquiv_tmul
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (g : R) (M : Type u) [AddCommGroup M] [Module A M]
@@ -310,7 +295,6 @@ private lemma localizedTensorEquiv_tmul
     IsLocalizedModule.restrictScalars_powers g (TensorProduct.mk A B M 1)
   exact IsBaseChange.equiv_tmul _ r x
 
-set_option backward.isDefEq.respectTransparency false in
 private lemma localizedTensorEquiv_one_tmul
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (g : R) (M : Type u) [AddCommGroup M] [Module A M] (x : M) :
@@ -326,7 +310,8 @@ private lemma localizedTensorEquiv_one_tmul
   change (Localization.awayMap (algebraMap R A) g) 1 * 1 = 1
   rw [map_one, one_mul]
 
-set_option backward.isDefEq.respectTransparency false in
+/-- The localization at `g` of the restriction of `M` to `R` is the restriction of the localization
+of `M` at `p g`. -/
 private noncomputable def localizationBaseChangeIsoApp
     {R : Type u} {A : Type u} [CommRing R] [CommRing A]
     (p : R →+* A) (g : R) (M : ModuleCat.{u} A) :
@@ -352,16 +337,15 @@ private noncomputable def localizationBaseChangeIsoApp
       (_root_.PseudoCoherence.extendScalarsAlgebraMapObjIso M).symm
 
 open scoped ChangeOfRings in
-set_option backward.isDefEq.respectTransparency false in
 private lemma extendScalarsAlgebraMapObjIso_inv_tmul
     {R : Type u} {S : Type u} [CommRing R] [CommRing S] [Algebra R S]
     (M : ModuleCat.{u} R) (s : S) (x : M) :
     (_root_.PseudoCoherence.extendScalarsAlgebraMapObjIso M).inv (s ⊗ₜ[R] x) =
-      s ⊗ₜ[R, algebraMap R S] x := by
-  simp [_root_.PseudoCoherence.extendScalarsAlgebraMapObjIso, TensorProduct.congr_symm]
+      s ⊗ₜ[R, algebraMap R S] x :=
+  rfl
 
 open scoped ChangeOfRings in
-set_option backward.isDefEq.respectTransparency false in
+/-- Restriction of scalars commutes with localization at `g`. -/
 private noncomputable def localizationBaseChangeIso
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] (p : R →+* A) (g : R) :
     ModuleCat.restrictScalars.{u} p ⋙
@@ -374,8 +358,7 @@ private noncomputable def localizationBaseChangeIso
       (Localization.awayMap p g).toAlgebra
     apply ModuleCat.ExtendScalars.hom_ext
     intro x
-    simp only [Functor.comp_obj, Functor.comp_map, ModuleCat.hom_comp, LinearMap.coe_comp,
-      Function.comp_apply, ModuleCat.ExtendScalars.map_tmul, ModuleCat.restrictScalars.map_apply]
+    simp only [Functor.comp_obj, Functor.comp_map, ModuleCat.hom_comp, LinearMap.coe_comp]
     have hX := localizedTensorEquiv_one_tmul (A := A) g X (show X from x)
     have hY := localizedTensorEquiv_one_tmul (A := A) g Y (φ (show X from x))
     dsimp only at hX hY
@@ -392,7 +375,8 @@ private noncomputable def localizationBaseChangeIso
         (congrArg t (extendScalarsAlgebraMapObjIso_inv_tmul
           (S := Localization.Away (p g)) X 1 (show X from x)).symm)))
 
-set_option backward.isDefEq.respectTransparency false in
+/-- Restriction of scalars commutes with localization at `g` on the derived category, stated for one
+object. -/
 private noncomputable def localizationAwayRestrictScalarsIso
     {R : Type u} {A : Type u} [CommRing R] [CommRing A]
     (p : R →+* A) (g : R) (K : DerivedCategory (ModuleCat.{u} A)) :
@@ -463,10 +447,10 @@ vanish and local detection of homology vanishing gives the same equivalence. -/
 private alias relativelyPseudoCoherentFrom_iff_localizationAway :=
     relativelyPseudoCoherentFrom_iff_localizationAway_of_common_universe
 
-/-- **Stacks 067E.** Relative `m`-pseudo-coherence and relative pseudo-coherence are local on
+/-- Stacks 067E. Relative `m`-pseudo-coherence and relative pseudo-coherence are local on
 a finite principal cover of a finite-type algebra. -/
 @[stacks 067E]
-public theorem relativelyPseudoCoherent_iff_localizationAway_of_span_eq_top
+theorem relativelyPseudoCoherent_iff_localizationAway_of_span_eq_top
     {R : Type u} {A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Algebra.FiniteType R A]
     {ι : Type*} [Finite ι] (f : ι → A) (hf : Ideal.span (Set.range f) = ⊤)

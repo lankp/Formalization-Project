@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CohenMacaulay/FlatLocalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 import Preliminaries.CommutativeAlgebra.Depth.Dimension
 import Mathlib.RingTheory.PicardGroup
 import Mathlib.Tactic.ENatToNat
@@ -43,15 +44,15 @@ Let `R → S` be a flat local homomorphism of Noetherian local rings.
 
 @[expose] public section
 
+section
+
 namespace DCAG.CohenMacaulay.FlatLocalAscent
 
 open IsLocalRing RingTheory.Sequence
 
-/-- **Depth grows under faithfully flat base change.** Let `S` be a faithfully flat `R`-algebra,
-let `f : M →ₗ[R] N` exhibit `N` as the base change of `M` to `S`, and let `J` be an ideal of `S`
-containing the image of an ideal `I` of `R`. If `I • M ≠ M` and `J • N ≠ N`, then
-`depth_I(M) ≤ depth_J(N)`: an `M`-regular sequence in `I` maps to an `N`-regular sequence in `J`
-(Stacks 00LM) of the same length. -/
+/-- Let `S` be a faithfully flat `R`-algebra, let `N` be the base change of an `R`-module `M` to
+`S`, and let `J` be an ideal of `S` containing the image of an ideal `I` of `R`. If `I • M ≠ M` and
+`J • N ≠ N`, then `depth_I(M) ≤ depth_J(N)`. -/
 private theorem depth_le_depth_of_isBaseChange {R S M N : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Module.FaithfullyFlat R S] [AddCommGroup M] [Module R M] [AddCommGroup N]
     [Module R N] [Module S N] [IsScalarTower R S N] {f : M →ₗ[R] N} (hf : IsBaseChange S f)
@@ -59,15 +60,14 @@ private theorem depth_le_depth_of_isBaseChange {R S M N : Type*} [CommRing R] [C
     (hI : I • (⊤ : Submodule R M) ≠ ⊤) (hJ : J • (⊤ : Submodule S N) ≠ ⊤) :
     Module.depth R I M ≤ Module.depth S J N := by
   rw [Module.depth, Module.depth, ite_eq_right hI, ite_eq_right hJ]
-  refine iSup₂_le fun rs hrs => le_iSup₂_of_le (rs.map (algebraMap R S)) ⟨?_, ?_⟩ (by simp)
+  refine iSup₂_le fun rs hrs ↦ le_iSup₂_of_le (rs.map (algebraMap R S)) ⟨?_, ?_⟩ (by simp)
   · rintro r hr
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hr
     exact hIJ (Ideal.mem_map_of_mem _ (hrs.1 x hx))
   · exact (isRegular_map_algebraMap_iff_of_faithfullyFlat_of_isBaseChange hf rs).mpr hrs.2
 
-/-- **Depth ascends along a flat local homomorphism.** If `R → S` is a flat local homomorphism of
-local rings, then `depth_{𝔪_R}(R) ≤ depth_{𝔪_S}(S)`. Such a homomorphism is faithfully flat, `S`
-is the base change of `R` along itself, and `𝔪_R` maps into `𝔪_S`. -/
+/-- If `R → S` is a flat local homomorphism of local rings, then
+`depth_{𝔪_R}(R) ≤ depth_{𝔪_S}(S)`. -/
 private theorem depth_le_depth_of_flat_of_isLocalHom (R S : Type*) [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [Algebra R S] [IsLocalHom (algebraMap R S)]
     [Module.Flat R S] :
@@ -80,11 +80,9 @@ private theorem depth_le_depth_of_flat_of_isLocalHom (R S : Type*) [CommRing R] 
 /-- **Stacks 00R5.** Let `R → S` be a local homomorphism of Noetherian local rings with `R`
 Cohen–Macaulay, i.e. `depth_{𝔪_R}(R) = dim(R)`. If `S` is flat over `R` and is either finite over
 `R` or of dimension at most `dim(R)`, then `S` is Cohen–Macaulay and `dim(R) = dim(S)`. -/
-@[stacks 00R5 "Cohen-Macaulayness of a Noetherian local ring `A` (Definition 00N8) is
-`Module.IsMaximalCohenMacaulay A A`, i.e. `depth_{𝔪_A}(A) = dim A`; the source's two alternatives
-are the disjunctive hypothesis `h` over the flatness common to both.",
+@[stacks 00R5,
   ega "0 17.3.5" "(ii) necessity"]
-public theorem _root_.Module.isMaximalCohenMacaulay_self_and_ringKrullDim_eq_of_flat {R S : Type*}
+theorem _root_.Module.isMaximalCohenMacaulay_self_and_ringKrullDim_eq_of_flat {R S : Type*}
     [CommRing R] [CommRing S] [IsNoetherianRing R]
     [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [Module.Flat R S] (hR : Module.IsMaximalCohenMacaulay R R)
@@ -117,9 +115,8 @@ open IsLocalRing TensorProduct
 
 namespace DCAG.CohenMacaulay.FlatFibreCriterion
 
-/-- **Depth is at most the dimension of the support** (Stacks 00LK) for a nonzero finite module
-`M` over a local ring, read in `ℕ∞` against any height `d` computing `dim Supp M`. The
-hypothesis `𝔪 • M ≠ M` of Stacks 00LK is Nakayama's lemma here, so it does not appear. -/
+/-- If `M` is a nonzero finite module over a local ring and `dim Supp M = d`, then
+`depth_𝔪(M) ≤ d`. -/
 private lemma depth_maximalIdeal_le_of_supportDim_eq (R : Type*) [CommRing R] [IsLocalRing R]
     (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M] [Nontrivial M] {d : ℕ∞}
     (hd : Module.supportDim R M = (d : WithBot ℕ∞)) :
@@ -129,13 +126,8 @@ private lemma depth_maximalIdeal_le_of_supportDim_eq (R : Type*) [CommRing R] [I
   rw [hd] at h
   exact_mod_cast h
 
-/-- **Dimension is additive along a flat local homomorphism** (Stacks 00ON): for `R → S` a flat
-local homomorphism of Noetherian local rings, `dim S = dim R + dim (S ⧸ 𝔪_R S)`. It is stated as
-an equation of heights of maximal ideals, which is what the height formula in a going-down
-extension gives; `IsLocalRing.maximalIdeal_height_eq_ringKrullDim` and
-`ringKrullDim_quotient_eq_height_map_maximalIdeal` turn the three heights into the three
-dimensions. Going down is available because `S` is flat over `R`, and `𝔪_S` lies over `𝔪_R`
-because the homomorphism is local. -/
+/-- **Stacks 00ON.** If `R → S` is a flat local homomorphism of Noetherian local rings, then
+`height 𝔪_S = height 𝔪_R + height(𝔪_S / 𝔪_R S)`. -/
 @[ega "IV 21.10.1" "partial",
   ega "IV 6.1.1" "Flat case of (6.1.1.1)",
   ega "IV 6.1.2",
@@ -150,29 +142,22 @@ private lemma height_maximalIdeal_eq_height_add_height_map_maximalIdeal (R S : T
     ⟨(maximalIdeal_comap (algebraMap R S)).symm⟩
   Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown _ _
 
-/-- Two sums in `ℕ∞` of comparable terms with finite right-hand summands are equal exactly when
-the summands agree: neither piece can compensate for the other. This is the `WithTop` analogue of
-`add_eq_add_iff_eq_and_eq`, which needs a strict monotonicity `ℕ∞` does not have. -/
+/-- Let `a ≤ a'` and `b ≤ b'` in `ℕ∞` with finite sums. Then `a + b = a' + b'` if and only if
+`a = a'` and `b = b'`. -/
 private lemma add_eq_add_iff_of_le_of_ne_top {a b A B : ℕ∞} (ha : a ≤ A) (hb : b ≤ B)
     (hA : A ≠ ⊤) (hB : B ≠ ⊤) : a + b = A + B ↔ a = A ∧ b = B := by
-  refine ⟨fun h => ?_, fun ⟨h₁, h₂⟩ => by rw [h₁, h₂]⟩
+  refine ⟨fun h ↦ ?_, fun ⟨h₁, h₂⟩ ↦ by rw [h₁, h₂]⟩
   have hbB : b = B := WithTop.add_left_cancel hA
     (le_antisymm (add_le_add le_rfl hb) (h.symm.trans_le (add_le_add ha le_rfl)))
   rw [hbB] at h
   exact ⟨WithTop.add_right_cancel hB h, hbB⟩
 
-/-- **Cohen–Macaulayness along a flat local homomorphism.** Let `R → S` be a flat local
-homomorphism of local rings with `S` Noetherian. Then `S` is Cohen–Macaulay, that is
-`depth_{𝔪_S}(S) = dim(S)`, if and only if `R` is Cohen–Macaulay and the fibre ring `S/𝔪_R S` is
-Cohen–Macaulay, the latter written as `depth_{𝔪_S}(S/𝔪_R S) = dim(S/𝔪_R S)` with the depth taken
-over `S`, which is the depth of `S/𝔪_R S` as a local ring in its own right. -/
-@[stacks 045J "Cohen-Macaulayness of a Noetherian local ring `A` (Definition 00N8) is \
-  `Module.IsMaximalCohenMacaulay A A`, i.e. `depth_{𝔪_A}(A) = dim A`; for the fibre that \
-  equation is written out, with its depth taken over `S` along `𝔪_S` as in Tag 0337, since a \
-  quotient of a local ring carries no `IsLocalRing` instance. `IsNoetherianRing R` is dropped, \
-  being a consequence of faithful flatness.",
+/-- **Stacks 045J.** Let `R → S` be a flat local homomorphism of local rings with `S` Noetherian.
+Then `S` is Cohen–Macaulay if and only if `R` and `S/𝔪_R S` are. The depth of `S/𝔪_R S` is taken
+over `S`. -/
+@[stacks 045J,
   ega "IV 6.3.5" "CM clauses of (i),(ii)", ega "IV 15.4.2" "partial", ega "IV 6.3.3" "Case M = A"]
-public theorem _root_.Module.isMaximalCohenMacaulay_self_iff_of_flat (R S : Type*) [CommRing R]
+theorem _root_.Module.isMaximalCohenMacaulay_self_iff_of_flat (R S : Type*) [CommRing R]
     [CommRing S]
     [IsLocalRing R] [IsLocalRing S] [IsNoetherianRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [Module.Flat R S] :
@@ -208,8 +193,3 @@ public theorem _root_.Module.isMaximalCohenMacaulay_self_iff_of_flat (R S : Type
         exact Ideal.height_ne_top_of_isPrime)
 
 end DCAG.CohenMacaulay.FlatFibreCriterion
-
-namespace Module
-
-end Module
-

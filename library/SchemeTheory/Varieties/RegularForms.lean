@@ -5,26 +5,15 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.Topology.KrullDimension
 public import Preliminaries.CommutativeAlgebra.Kaehler.IntegralForms
 public import Preliminaries.Tags.Attribute
-public import SchemeTheory.ConstructionsOfSchemes.FieldToResidue
 public import SchemeTheory.PropertiesOfSchemes.StalkFreeOfLocallyFree
 public import SchemeTheory.Varieties.RegularForms.Defs
-import Mathlib.AlgebraicGeometry.Fiber
-import Mathlib.LinearAlgebra.ExteriorPower.Basis
-import Mathlib.RingTheory.Etale.Kaehler
-import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
-import Preliminaries.SheavesOfModules.LocallyFree
-import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
 import SchemeTheory.ConstructionsOfSchemes.FunctionField.DominantMap
 import SchemeTheory.MorphismsOfSchemes.Smooth.DifferentialsLocallyFree
 import SchemeTheory.MorphismsOfSchemes.Smooth.DifferentialsRank
-import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 import SchemeTheory.Varieties.Defs.Dimension.Trdeg
 import SchemeTheory.Varieties.Smooth.SmoothLocus
 
@@ -146,7 +135,7 @@ theorem exists_kaehlerDifferentialStalkEquiv (z : Z) :
   have : IsScalarTower k R (Z.presheaf.stalk z) := isScalarTower_stalkMap k f z
   have : IsLocalization.AtPrime R p.asIdeal := StructureSheaf.IsLocalization.to_stalk k p
   exact ⟨.ofBijective (KaehlerDifferential.map k R _ _)
-    (omega_localization_base k _ p.asIdeal.primeCompl R),
+    (bijective_map_of_isLocalization_base k _ p.asIdeal.primeCompl R),
     fun a ↦ KaehlerDifferential.map_D k R _ _ a⟩
 
 /-- The fibre of a scheme over a field is the scheme itself, so its dimension at a point is the

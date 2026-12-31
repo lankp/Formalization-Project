@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchemePointsAffineHom
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SchemePointsUnit
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
 public import Preliminaries.Categories.PullbackData.LimitHomSystem
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.AffineRingMaps
@@ -233,7 +233,7 @@ theorem isStagesColimit_spectraSystem
         ((spectraSystem e e' hc hC map map_comp φ hφ).transition h)).hom x)
       (fun j x ↦ (representedAffineCommRingCatHom B S hS
         ((spectraSystem e e' hc hC map map_comp φ hφ).proj j)).hom x) := by
-  refine h.ofEquiv _ _ (fun j ↦ (functionsEquiv (specAlgIso e (hC j))).symm.toEquiv)
+  refine h.of_equiv _ _ (fun j ↦ (functionsEquiv (specAlgIso e (hC j))).symm.toEquiv)
     (functionsEquiv e').symm.toEquiv (fun i j h s ↦ ?_) fun i s ↦ ?_
   · obtain ⟨x, rfl⟩ := (functionsEquiv (specAlgIso e (hC i))).surjective s
     refine (congrArg (functionsEquiv (specAlgIso e (hC j))).symm

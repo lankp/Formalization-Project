@@ -2,47 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyReduced/TFAE.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.SimpleRing.Principal
 public import Mathlib.FieldTheory.IsPerfectClosure
-import Mathlib.Algebra.MvPolynomial.Nilpotent
-import Mathlib.Algebra.Lie.OfAssociative
-
 public import Preliminaries.CommutativeAlgebra.FormallySmooth.Field
-public import Preliminaries.CommutativeAlgebra.GeometricallyReduced.SeparableBaseChange
-public import Preliminaries.CommutativeAlgebra.TranscendentalSeparable
 public import Preliminaries.CommutativeAlgebra.Nilpotent.GeometricallyReduced
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.TranscendentalSeparable
+import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
 
 /-!
-# Geometric reducedness is detected by purely inseparable base change
-
-Let `k` be a field of exponential characteristic `p` and let `S` be a commutative `k`-algebra. The
-following are equivalent: reducedness of `k' ⊗[k] S` for all finite purely inseparable extensions
-`k'/k`; reducedness of `k^{1/p} ⊗[k] S`; reducedness of `k^{perf} ⊗[k] S` for a perfect closure
-`k^{perf}` of `k`; reducedness of `K ⊗[k] S` for an algebraic closure `K` of `k`; reducedness of
-`L ⊗[k] S` for every field extension `L/k`; and `Algebra.IsGeometricallyReduced k S`.
-
-Here `k^{1/p}` is Mathlib's `AdjoinPthRoots k`, the field `k` with the `k`-algebra structure given
-by `frobenius k p`; the perfect closure and the algebraic closure are any fields `kperf` and `K`
-with `IsPerfectClosure (algebraMap k kperf) p` and `IsAlgClosure k K`; the extensions `k'` and `L`
-range over the universe of `k`.
+# Criteria for geometric reducedness
 
 ## Main results
 
-* `Algebra.isGeometricallyReduced_tfae`: the six conditions above are equivalent.
-* `Algebra.isGeometricallyReduced_tfae`: the six conditions above are equivalent.
-* `DCAG.GeometricallyReduced.TestFields.isReduced_tensorProduct_fractionRing_mvPolynomial`: the
-  base change of a reduced `k`-algebra to the rational function field
-  `FractionRing (MvPolynomial σ k)` is reduced.
-* `DCAG.LocalHom.isLocalHom_of_isIntegral`: an integral algebra over a local ring which is itself
-  local is a local homomorphism.
+* `Algebra.isGeometricallyReduced_tfae`: for an algebra `S` over a field `k` the ring `k' ⊗[k] S` is
+  reduced for all field extensions `k'/k` if and only if it is so for the finite purely inseparable
+  ones, for `k^{1/p}`, for the perfect closure, or for the algebraic closure.
+* `DCAG.GeometricallyReduced.TestFields.isReduced_tensorProduct_fractionRing_mvPolynomial`: base
+  change of a reduced algebra to a field of rational functions is reduced.
+* `DCAG.LocalHom.isLocalHom_of_isIntegral`: an integral map of local rings is local.
+
+## Implementation notes
+
+The field `k^{1/p}` is Mathlib's `AdjoinPthRoots k`.
 
 ## References
 
@@ -72,7 +56,7 @@ private theorem isReduced_tensorProduct_of_isLocalization {k T : Type*} {R A : T
 
 /-- The base change of a reduced `k`-algebra `S` to the rational function field
 `FractionRing (MvPolynomial σ k)` is reduced. -/
-public theorem isReduced_tensorProduct_fractionRing_mvPolynomial (k : Type u) [Field k]
+theorem isReduced_tensorProduct_fractionRing_mvPolynomial (k : Type u) [Field k]
     (σ : Type v) (S : Type w) [CommRing S] [Algebra k S] [IsReduced S] :
     IsReduced (FractionRing (MvPolynomial σ k) ⊗[k] S) := by
   have h : IsReduced (MvPolynomial σ k ⊗[k] S) :=
@@ -83,7 +67,6 @@ public theorem isReduced_tensorProduct_fractionRing_mvPolynomial (k : Type u) [F
 
 /-- The base change of a reduced `F`-algebra along a separably generated field extension `K/F` is
 reduced. -/
-@[ega "0 23.1.7" "partial", ega "IV 4.3.5" "special case", ega "IV 4.3.6" "special case"]
 private theorem isReduced_tensorProduct_of_isSeparablyGenerated (F : Type u) (K : Type v) [Field F]
     [Field K] [Algebra F K] [Algebra.IsSeparablyGenerated F K] (T : Type w) [CommRing T]
     [Algebra F T] [IsReduced T] : IsReduced (K ⊗[F] T) := by
@@ -112,7 +95,6 @@ private theorem isReduced_tensorProduct_of_isSeparablyGenerated_of_isScalarTower
 
 /-- If `k' ⊗[k] S` is reduced for every finite purely inseparable extension `k'/k`, then
 `L ⊗[k] S` is reduced for every field extension `L/k`. -/
-@[ega "IV 4.6.16" "special case", ega "IV 7.3.16" "special case"]
 private theorem isReduced_tensorProduct_of_forall_finiteDimensional_isPurelyInseparable
     {k : Type u} [Field k] {S : Type v} [CommRing S] [Algebra k S]
     (H : ∀ (k' : Type u) [Field k'] [Algebra k k'] [FiniteDimensional k k']
@@ -140,23 +122,17 @@ private theorem isGeometricallyReduced_of_isReduced_tensorProduct_adjoinPthRoots
     exact isReduced_tensorProduct_of_isLocalization q.primeCompl
       ((isReduced_congr (Algebra.TensorProduct.comm k S (AdjoinPthRoots k)).toRingEquiv).2 h)
   let _ : Field (Localization.AtPrime q) :=
-    (minimal_prime_reduced_localization_isField S q hqmin).toField
+    (isField_localizationAtPrime_of_minimal S q hqmin).toField
   exact ((Algebra.isSeparableExtension_of_charZero_and_tfae k
     (Localization.AtPrime q)).2.out 2 3).mp hred
 
-/-- Let `k` be a field of exponential characteristic `p` and let `S` be a
-commutative `k`-algebra. The following are equivalent:
-(1) `k' ⊗[k] S` is reduced for every finite purely inseparable extension `k'/k`;
-(2) `k^{1/p} ⊗[k] S` is reduced, where `k^{1/p} = AdjoinPthRoots k`;
-(3) `k^{perf} ⊗[k] S` is reduced for a perfect closure `k^{perf}` of `k`;
-(4) `K ⊗[k] S` is reduced for an algebraic closure `K` of `k`;
-(5) `L ⊗[k] S` is reduced for every field extension `L/k`;
-(6) `Algebra.IsGeometricallyReduced k S`. -/
-@[stacks 030V "The source's five conditions in its order, with its definition of geometric
-  reducedness spelled out as item (5), plus item (6), Mathlib's `Algebra.IsGeometricallyReduced`;
-  `k^{1/p}` is `AdjoinPthRoots k`, and the perfect and algebraic closures are taken abstractly, as
-  `IsPerfectClosure` and `IsAlgClosure`."]
-public theorem _root_.Algebra.isGeometricallyReduced_tfae
+/-- Let `S` be an algebra over a field `k` of exponential characteristic `p`. The following are
+equivalent: (1) `k' ⊗[k] S` is reduced for every finite purely inseparable extension `k'/k`; (2)
+`k^{1/p} ⊗[k] S` is reduced; (3) `k^{perf} ⊗[k] S` is reduced for a perfect closure `k^{perf}` of
+`k`; (4) `K ⊗[k] S` is reduced for an algebraic closure `K` of `k`; (5) `L ⊗[k] S` is reduced for
+every field extension `L/k`; (6) `S` is geometrically reduced over `k`. -/
+@[stacks 030V]
+theorem _root_.Algebra.isGeometricallyReduced_tfae
     (k : Type u) [Field k] (p : ℕ) [ExpChar k p] (S : Type v) [CommRing S] [Algebra k S]
     (kperf : Type w) [Field kperf] [Algebra k kperf] [ExpChar kperf p] [PerfectRing kperf p]
     [IsPerfectClosure (algebraMap k kperf) p]
@@ -192,23 +168,15 @@ public theorem _root_.Algebra.isGeometricallyReduced_tfae
 
 end DCAG.GeometricallyReduced.TestFields
 
-@[expose] public section
-
 open scoped TensorProduct
-
-namespace Algebra
-
-end Algebra
 
 namespace DCAG.LocalHom
 
 /-- An integral algebra over a local ring which is itself local is a local homomorphism. -/
-public lemma isLocalHom_of_isIntegral
+lemma isLocalHom_of_isIntegral
     (R S : Type*) [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S]
     [Algebra R S] [Algebra.IsIntegral R S] : IsLocalHom (algebraMap R S) := by
   exact ((IsLocalRing.local_hom_TFAE (algebraMap R S)).out 5 1).mp <|
     IsLocalRing.eq_maximalIdeal (Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := R) _)
 
 end DCAG.LocalHom
-
-end

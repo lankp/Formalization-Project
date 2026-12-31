@@ -5,8 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import Preliminaries.MoreOnAlgebra.ComparisonMate
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensorProjection
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensor
 public import Preliminaries.MoreOnAlgebra.TensorProductOfBimodules.RestrictTensor
 
 /-!
@@ -17,7 +24,7 @@ Consider commutative squares of commutative rings with sides `q : A → B`, `h :
 `D`-modules and a complex `M` of `A'`-modules there is an isomorphism
 `K ⊗_{A'} M ≅ K ⊗_{B'} (B' ⊗_{A'} M)` of complexes of `A`-modules, natural in `K`; here `M` is
 tensored over `j` on the left and `B' ⊗_{A'} M` over `i` on the right.  It is AxiomMath's projection
-formula `CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_iso` (Stacks 06Y6) for `h`,
+formula `CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIso` (Stacks 06Y6) for `h`,
 followed by the isomorphism `D ⊗_C (C ⊗_{A'} M) ≅ D ⊗_{B'} (B' ⊗_{A'} M)`.
 
 ## Main definitions
@@ -150,7 +157,7 @@ def projectionIso (K : CochainComplex (ModuleCat.{u} D) ℤ)
         h).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) L ≅
       ((ModuleCat.restrictScalars.{u, u, u} h).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (totalComplex (curriedTensor (ModuleCat.{u} D)) K ((mapCochainComplex h).obj L)) :=
-  (KFlat.ScalarBaseChange.baseChange_tensor_iso.{u, u, u} h L K).symm
+  (KFlat.ScalarBaseChange.baseChangeTensorIso.{u, u, u} h L K).symm
 
 /-- The isomorphism `K ⊗_C L ≅ K ⊗_D (D ⊗_C L)` corresponds, under the adjunction between extension
 and restriction of scalars along `h : C → D`, to the isomorphism

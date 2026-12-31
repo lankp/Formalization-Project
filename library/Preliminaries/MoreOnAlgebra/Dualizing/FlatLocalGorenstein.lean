@@ -2,50 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/FlatLocalGorenstein.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.RingTheory.Flat.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-public import Mathlib.RingTheory.LocalRing.RingHom.Basic
-public import Mathlib.Algebra.Category.Grp.Ulift
-public import Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.DeltaFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
-public import Mathlib.CategoryTheory.Limits.Final
-public import Mathlib.CategoryTheory.Localization.CalculusOfFractions
-public import Preliminaries.DerivedCategories.DefinedAt
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Leray
-public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.HomFlat
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
-public import Preliminaries.MoreOnAlgebra.Dualizing.ResidueFieldShift
 public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
-public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
+public import Preliminaries.MoreOnAlgebra.Dualizing.OverField
+public import Preliminaries.MoreOnAlgebra.Dualizing.ResidueFieldShift
+public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension.Criteria
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.HomFlat
 
 /-!
 # Gorenstein rings under flat local homomorphisms
 
-For a flat local homomorphism `A → B` of Noetherian local rings, the target is Gorenstein
-exactly when the source and the closed fibre `B ⧸ m_A B` are Gorenstein.
+Let `A → B` be a flat local homomorphism of Noetherian local rings. Then `B` is Gorenstein if and
+only if `A` and the closed fibre `B / 𝔪_A B` are.
+
+If `A` is Gorenstein, then `RHom_B(B / 𝔪_A B, B)` is the closed fibre in one degree, by flat base
+change of `Ext_A(k, A)`. So the closed fibre and `B` are Gorenstein at the same time. If `B` is
+Gorenstein, then so is `A`, since `Ext` commutes with the faithfully flat base change.
 
 ## Main results
 
-* `Dualizing.isGorensteinLocalRing_iff_of_flat`: for a flat local homomorphism of Noetherian
-  local rings, the target is Gorenstein if and only if the source and the closed fibre are.
-* `Dualizing.isGorensteinLocalRing_of_ringEquiv`: a Noetherian local ring isomorphic to a
-  Gorenstein local ring is Gorenstein.
+* `Dualizing.isGorensteinLocalRing_iff_of_flat`: the statement above
+* `Dualizing.isGorensteinLocalRing_of_ringEquiv`: a local ring isomorphic to a Gorenstein one is
+  Gorenstein
 
 ## References
 
@@ -62,41 +43,22 @@ open scoped TensorProduct
 
 universe uA uB uW
 
-attribute [local instance] HasDerivedCategory.standard in
+attribute [local instance] HasDerivedCategory.standard
+
+/-- The restriction of scalars and `RHom_A(B, -)` are adjoint for `Ext`. -/
 private noncomputable def derivedExtAdjunctionEquiv {A : Type uA} {B : Type uB}
     [CommRing A] [CommRing B] (q : A →+* B)
     (X : DerivedCategory (ModuleCat.{max uA uB uW} B))
     (Y : DerivedCategory (ModuleCat.{max uA uB uW} A)) (i : ℤ) :
     DerivedCategory.Ext
         ((ModuleCat.restrictScalars.{max uA uB uW} q).mapDerivedCategory.obj X) Y i ≃
-      DerivedCategory.Ext X
-      ((derivedHom.{uA, max uB uW, uB} q).obj Y) i := by
-  let R := ModuleCat.restrictScalars.{max uA uB uW} q
-  let G := derivedHom.{uA, max uB uW, uB} q
-  letI : Limits.PreservesFiniteLimits R := by
-    constructor
-    intro J _ _
-    constructor
-    intro F
-    infer_instance
-  letI : Limits.PreservesFiniteColimits R := by
-    constructor
-    intro J _ _
-    constructor
-    intro F
-    infer_instance
-  letI : R.mapDerivedCategory.CommShift ℤ := inferInstance
-  let adj := Classical.choice
-    (restrictScalarsDerived_adj_derivedHom.{uA, max uB uW, uB} q)
-  letI : G.CommShift ℤ := adj.rightAdjointCommShift ℤ
-  letI : adj.CommShift ℤ := adj.commShift_of_leftAdjoint ℤ
-  exact (adj.homEquiv X (Y⟦i⟧)).trans
-    (Iso.homCongr (Iso.refl X) ((G.commShiftIso i).app Y))
+      DerivedCategory.Ext X ((derivedHom.{uA, max uB uW, uB} q).obj Y) i :=
+  letI := derivedHomCommShift.{uA, max uB uW, uB} q
+  ((Classical.choice (restrictScalarsDerived_adj_derivedHom.{uA, max uB uW, uB} q)).homEquiv X
+    (Y⟦i⟧)).trans
+      (Iso.homCongr (Iso.refl X) (((derivedHom.{uA, max uB uW, uB} q).commShiftIso i).app Y))
 
-/-! ### Transporting the residue-field criterion to a common module universe -/
-
-attribute [local instance] HasDerivedCategory.standard
-
+/-- The groups `Ext^n(M, N)` do not change under a lift to a larger universe. -/
 private noncomputable def derivedExtUliftEquiv {R : Type uA} [CommRing R]
     (M N : ModuleCat.{uA} R) (n : ℕ) :
     DerivedCategory.Ext
@@ -112,6 +74,7 @@ private noncomputable def derivedExtUliftEquiv {R : Type uA} [CommRing R]
     (Functor.mapExt_bijective_of_preservesProjectiveObjects F M N n)
   exact (Abelian.Ext.homEquiv.symm).trans (e.trans Abelian.Ext.homEquiv)
 
+/-- The groups `Ext^i(k, R)` vanish for large `i` if and only if they do so in a larger universe. -/
 private lemma residueExtVanish_iff_ulift (R : Type uA) [CommRing R]
     [IsNoetherianRing R] [IsLocalRing R] :
     (∃ b : ℤ, ∀ i : ℤ, b < i →
@@ -145,10 +108,12 @@ private lemma residueExtVanish_iff_ulift (R : Type uA) [CommRing R]
       (ModuleCat.of R R) n).subsingleton_congr
   constructor
   · rintro ⟨b, hb⟩
-    exact ⟨max b 0, fun i hi => (key i (by omega)).mp (hb i (by omega))⟩
+    exact ⟨max b 0, fun i hi ↦ (key i (by lia)).mp (hb i (by lia))⟩
   · rintro ⟨b, hb⟩
-    exact ⟨max b 0, fun i hi => (key i (by omega)).mpr (hb i (by omega))⟩
+    exact ⟨max b 0, fun i hi ↦ (key i (by lia)).mpr (hb i (by lia))⟩
 
+/-- A Noetherian local ring `R` is Gorenstein if and only if `Ext^i(k, R)` vanishes for large `i`,
+with modules in a larger universe. -/
 private theorem isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift
     (R : Type uA) [CommRing R] [IsNoetherianRing R] [IsLocalRing R] :
     IsGorensteinLocalRing R ↔
@@ -163,6 +128,8 @@ private theorem isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift
 
 universe uR uS uM
 
+/-- Let `R → S` be flat with `R` Noetherian and `M` finite. Then `S ⊗ Ext^i_R(M, N) ≅ Ext^i_S(S ⊗ M,
+S ⊗ N)`. -/
 private lemma flatExtBaseChangeLinearEquiv
     {R : Type uA} {S : Type uB} [CommRing R] [CommRing S]
     [Algebra R S] [Module.Flat R S] [IsNoetherianRing R]
@@ -200,6 +167,8 @@ private lemma flatExtBaseChangeLinearEquiv
   exact ⟨LinearEquiv.ofBijective g
     (hβ.comp (TensorProduct.comm R S (Abelian.Ext RM RN i)).bijective)⟩
 
+/-- Let `A → B` be faithfully flat with `A` Noetherian and `M` finite. Then `Ext^i_A(M, N)` vanishes
+if and only if `Ext^i_B(B ⊗ M, B ⊗ N)` does. -/
 private lemma flatExtVanish_iff_of_faithfullyFlat
     {A : Type uA} {B : Type uB} [CommRing A] [CommRing B]
     [IsNoetherianRing A] [Algebra A B]
@@ -216,6 +185,7 @@ private lemma flatExtVanish_iff_of_faithfullyFlat
   exact e.toEquiv.subsingleton_congr.symm.trans
     (Module.FaithfullyFlat.subsingleton_tensorProduct_iff_right A B)
 
+/-- An exact functor that preserves injective objects preserves finite injective dimension. -/
 private theorem finiteInjectiveDimension_map
     {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
     [HasDerivedCategory C] [HasDerivedCategory D]
@@ -229,9 +199,11 @@ private theorem finiteInjectiveDimension_map
   have : J.IsStrictlyGE a := inferInstance
   have : J.IsStrictlyLE b := inferInstance
   refine ⟨a, b, J, inferInstance, inferInstance, ?_, ?_⟩
-  · exact fun i => F.injective_obj_of_injective (hI i)
+  · exact fun i ↦ F.injective_obj_of_injective (hI i)
   · exact ⟨F.mapDerivedCategory.mapIso e ≪≫ F.mapDerivedCategoryFactors.app I⟩
 
+/-- If `R` is Gorenstein, there is a `b` such that `Ext^i(M, R)` vanishes for all `M` and all
+`i > b`. -/
 private theorem highExt_vanish_of_isGorenstein
     {R : Type uA} [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (hR : IsGorensteinLocalRing R) :
@@ -247,10 +219,11 @@ private theorem highExt_vanish_of_isGorenstein
       ((DerivedCategory.singleFunctor (ModuleCat.{max uB uA} R) 0).obj
         (F.obj (ModuleCat.of R R))) a b :=
     ⟨I, hIa, hIb, hI, ⟨((F.mapDerivedCategorySingleFunctor 0).app _).symm ≪≫ e⟩⟩
-  exact ⟨b, fun M i hi =>
+  exact ⟨b, fun M i hi ↦
     (DCAG.InjectiveDimension.hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
       _ a b).1.mp hK M i (Or.inr hi)⟩
 
+/-- If `A → B` is faithfully flat and `B` is Gorenstein, then so is `A`. -/
 private theorem isGorensteinLocalRing_of_faithfullyFlat
     {A : Type uA} {B : Type uB} [CommRing A] [CommRing B]
     [IsNoetherianRing A] [IsNoetherianRing B] [IsLocalRing A] [IsLocalRing B]
@@ -261,8 +234,8 @@ private theorem isGorensteinLocalRing_of_faithfullyFlat
   apply (isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift.{uA,
     max uA uB} A).mpr
   obtain ⟨b, hb⟩ := highExt_vanish_of_isGorenstein.{uB, max uA uB} hB
-  refine ⟨max b 0, fun i hi => ?_⟩
-  have hi0 : 0 ≤ i := by omega
+  refine ⟨max b 0, fun i hi ↦ ?_⟩
+  have hi0 : 0 ≤ i := by lia
   obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi0
   let M := Shrink.{uA} (A ⧸ maximalIdeal A)
   let SM := ModuleCat.of B (ULift.{max uA uB} (B ⊗[A] M))
@@ -271,7 +244,7 @@ private theorem isGorensteinLocalRing_of_faithfullyFlat
   let e : SN ≅ BN :=
     ((ULift.moduleEquiv : SN ≃ₗ[B] (B ⊗[A] A)).trans
       ((TensorProduct.AlgebraTensorModule.rid A B B).trans ULift.moduleEquiv.symm)).toModuleIso
-  have hBN := hb SM n (by omega)
+  have hBN := hb SM n (by lia)
   have hSN : Subsingleton (Abelian.Ext SM SN n) :=
     (Abelian.Ext.homEquiv.trans
       (Iso.homCongr (Iso.refl _)
@@ -280,6 +253,7 @@ private theorem isGorensteinLocalRing_of_faithfullyFlat
   have hA := (flatExtVanish_iff_of_faithfullyFlat (A := A) (B := B) M A n).mp hSN
   exact (Abelian.Ext.homEquiv.subsingleton_congr).mp hA
 
+/-- The isomorphism `H^i(RHom_R(S, K)) ≅ Ext^i_R(S, K)`. -/
 @[stacks 0A71 "cohomology as Ext, with the derived functor constructed: RHom(B, -) is
 AnyModel.derivedHom, the total right derived functor of coextension of scalars. Both rings in one
 universe, modules in max v u, arbitrary models of the two derived categories"]
@@ -294,22 +268,25 @@ private noncomputable def derivedHomHomologyLinearEquivExt
           ((ModuleCat.restrictScalars q).obj (ModuleCat.of S (ULift.{uB} S)))) K i :=
   (derivedCoextendScalarsHomologyLinearEquivExt q
     (derivedHom.{uA, uB} q)
-    ((coextendScalarsToDerivedCategory q).totalRightDerivedUnit
+    ((coextendScalarsToDerivedCategory.{uA, uB} q).totalRightDerivedUnit
       DerivedCategory.Qh (HomotopyCategory.quasiIso (ModuleCat.{max uB uA} R)
         (.up ℤ)))).linearEquiv K i
 
+/-- The groups `Ext^i` of two objects vanish for `i < 0`. -/
 private lemma negative_ext_subsingleton
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     (M N : C) (i : ℤ) (hi : i < 0) :
     Subsingleton (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor C 0).obj M)
       ((DerivedCategory.singleFunctor C 0).obj N) i) := by
-  let e := ((DerivedCategory.singleFunctors C).shiftIso i (-i) 0 (by omega)).app N
-  refine subsingleton_of_forall_eq 0 (fun f => ?_)
+  let e := ((DerivedCategory.singleFunctors C).shiftIso i (-i) 0 (by lia)).app N
+  refine subsingleton_of_forall_eq 0 (fun f ↦ ?_)
   apply (cancel_mono e.hom).mp
   rw [Limits.zero_comp]
-  exact DerivedCategory.TStructure.t.zero (f ≫ e.hom) 0 (-i) (by omega)
+  exact DerivedCategory.TStructure.t.zero (f ≫ e.hom) 0 (-i) (by lia)
 
+/-- If `R` is Gorenstein with residue field `k`, then `Ext^i(k, R)` is `k` in one degree and zero in
+the others. -/
 private theorem residueField_ext_one_degree
     (R : Type uA) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (hR : IsGorensteinLocalRing R) :
@@ -339,12 +316,13 @@ private theorem residueField_ext_one_degree
   let eHi : (H i).obj D ≅ (H (n + i)).obj S :=
     (H i).mapIso e ≪≫ ((H 0).shiftIso n i (n + i) rfl).app S
   have hz : Limits.IsZero ((H (n + i)).obj S) := by
-    rcases lt_or_gt_of_ne (show n + i ≠ 0 by omega) with h | h
+    rcases lt_or_gt_of_ne (show n + i ≠ 0 by lia) with h | h
     · exact S.isZero_of_isGE 0 _ h
     · exact S.isZero_of_isLE 0 _ h
   exact (((derivedHomHomologyLinearEquivExt.{uA, 0} (residue R) K i).toEquiv).subsingleton_congr).mp
       (ModuleCat.isZero_iff_subsingleton.mp (F.map_isZero (hz.of_iso eHi)))
 
+/-- The base change of the residue field is the closed fibre. -/
 private noncomputable def residueFieldBaseChangeLinearEquiv
     (R : Type uA) (S : Type uB) [CommRing R] [CommRing S]
     [IsLocalRing R] [Algebra R S] :
@@ -357,6 +335,8 @@ private noncomputable def residueFieldBaseChangeLinearEquiv
         (ResidueField R))).trans
     (Algebra.TensorProduct.quotIdealMapEquivTensorQuot S (maximalIdeal R)).symm.toLinearEquiv
 
+/-- Let `R → S` be flat and `R` Gorenstein with residue field `k`. Then `Ext^n_S(S ⊗ k, S)` is the
+closed fibre in one degree and zero in the others. -/
 private theorem residueField_ext_baseChange_one_degree
     (R : Type uA) (S : Type uB) [CommRing R] [CommRing S]
     [IsNoetherianRing R] [IsLocalRing R] [Algebra R S] [Module.Flat R S]
@@ -370,40 +350,34 @@ private theorem residueField_ext_baseChange_one_degree
       (↑n = d → Nonempty (E ≃ₗ[S]
         (S ⧸ (maximalIdeal R).map (algebraMap R S)))) ∧
       (↑n ≠ d → Subsingleton E) := by
-  classical
-  dsimp only
   let k := (ModuleCat.restrictScalars (residue R)).obj
     (ModuleCat.of (ResidueField R) (ULift.{0} (ResidueField R)))
-  have hk : Module.Finite R k := by
-    change Module.Finite R (ULift.{0} (ResidueField R))
-    infer_instance
+  have hk : Module.Finite R k := inferInstanceAs (Module.Finite R (ULift.{0} (ResidueField R)))
   let F := ModuleCat.uliftFunctor.{max uA uB, uA} R
   obtain ⟨d, ⟨ed⟩, hd⟩ := residueField_ext_one_degree R hR
   have hd0 : 0 ≤ d := by
     by_contra h
-    have hz := negative_ext_subsingleton k (ModuleCat.of R R) d (by omega)
+    have hz := negative_ext_subsingleton k (ModuleCat.of R R) d (by lia)
     have hz' : Subsingleton k := ed.symm.injective.subsingleton
     exact (zero_ne_one : (0 : ResidueField R) ≠ 1)
       (congrArg ULift.down (hz'.elim (ULift.up 0) (ULift.up 1)))
-  refine ⟨d, hd0, fun n => ?_⟩
+  refine ⟨d, hd0, fun n ↦ ?_⟩
   let eLift := (LinearEquiv.ofBijective
     (F.mapExtLinearMap R k (ModuleCat.of R R) n)
     (Functor.mapExt_bijective_of_preservesProjectiveObjects F k (ModuleCat.of R R) n)).symm
   let e := eLift.trans (Abelian.Ext.homLinearEquiv (R := R))
   obtain ⟨eBase⟩ := flatExtBaseChangeLinearEquiv (R := R) (S := S) k R n
-  constructor
-  · intro hn
-    subst hn
+  refine ⟨fun hn ↦ ?_, fun hn ↦ ?_⟩
+  · subst hn
     exact ⟨eBase.symm.trans
       ((TensorProduct.AlgebraTensorModule.congr (LinearEquiv.refl S S) (e.trans ed)).trans
         (residueFieldBaseChangeLinearEquiv R S))⟩
-  · intro hn
-    have hsmall := hd n hn
-    have hlarge := e.injective.subsingleton
-    have htensor : Subsingleton (S ⊗[R] Abelian.Ext (F.obj k) (F.obj (ModuleCat.of R R)) n) :=
-      inferInstance
-    exact eBase.toEquiv.subsingleton_congr.mp htensor
+  · have := hd n hn
+    have := e.injective.subsingleton
+    exact eBase.toEquiv.subsingleton_congr.1 (inferInstanceAs
+      (Subsingleton (S ⊗[R] Abelian.Ext (F.obj k) (F.obj (ModuleCat.of R R)) n)))
 
+/-- An `R`-linear isomorphism of `R / I`-modules is `R / I`-linear. -/
 private noncomputable def quotientModuleIsoOfRestrictScalars
     {R : Type uA} [CommRing R] (I : Ideal R)
     (M N : ModuleCat.{max uB uA} (R ⧸ I))
@@ -417,6 +391,7 @@ private noncomputable def quotientModuleIsoOfRestrictScalars
         exact e.map_smul r m }
   exact f.toModuleIso
 
+/-- The groups `Ext^n_S` from the closed fibre and from `S ⊗ k` to `S` agree. -/
 private noncomputable def closedFibreExtLinearEquiv
     (R : Type uA) (S : Type uB) [CommRing R] [CommRing S]
     [IsLocalRing R] [Algebra R S] (n : ℕ) :
@@ -450,6 +425,22 @@ private noncomputable def closedFibreExtLinearEquiv
     ((shiftFunctor _ (n : ℤ)).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso eN.symm))).trans
       Abelian.Ext.homLinearEquiv.symm
 
+/-- An object of the derived category whose cohomology is an object `M` in one degree is `M` in this
+degree. -/
+private theorem nonempty_iso_single_of_homology {C : Type*} [Category* C] [Abelian C]
+    [HasDerivedCategory C] {X : DerivedCategory C} {d : ℤ} {M : C}
+    (hX : ∀ i ≠ d, Limits.IsZero ((DerivedCategory.homologyFunctor C i).obj X))
+    (e : (DerivedCategory.homologyFunctor C d).obj X ≅ M) :
+    Nonempty (X ≅ (DerivedCategory.singleFunctor C d).obj M) := by
+  have : X.IsGE d := (DerivedCategory.isGE_iff X d).2 fun i hi ↦ hX i (by lia)
+  have : X.IsLE d := (DerivedCategory.isLE_iff X d).2 fun i hi ↦ hX i (by lia)
+  obtain ⟨W, ⟨eW⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE X d
+  let eWM : W ≅ M := ((DerivedCategory.homologyFunctor C d).mapIso eW ≪≫
+    (DerivedCategory.singleFunctorCompHomologyFunctorIso _ d).app W).symm ≪≫ e
+  exact ⟨eW ≪≫ (DerivedCategory.singleFunctor _ d).mapIso eWM⟩
+
+/-- Let `R → S` be flat, `R` Gorenstein and `F` the closed fibre. Then `RHom_S(F, S)` is `F` in one
+degree. -/
 private theorem derivedHom_closedFibre_iso_single
     (R : Type uA) (S : Type uB) [CommRing R] [CommRing S]
     [IsNoetherianRing R] [IsLocalRing R] [Algebra R S] [Module.Flat R S]
@@ -462,7 +453,6 @@ private theorem derivedHom_closedFibre_iso_single
           (ModuleCat.of S (ULift.{max uA uB} S))) ≅
         (DerivedCategory.singleFunctor (ModuleCat.{max uA uB} F) d).obj
           (ModuleCat.of F (ULift.{max uA uB} F))) := by
-  classical
   dsimp only
   let I := (maximalIdeal R).map (algebraMap R S)
   let F := S ⧸ I
@@ -470,38 +460,24 @@ private theorem derivedHom_closedFibre_iso_single
   let T := ModuleCat.restrictScalars.{max uA uB} q
   let K := (DerivedCategory.singleFunctor (ModuleCat.{max uA uB} S) 0).obj
     (ModuleCat.of S (ULift.{max uA uB} S))
-  let D := (derivedHom.{uB, max uA uB} q).obj K
-  let H := DerivedCategory.homologyFunctor (ModuleCat.{max uA uB} F)
   let U := ModuleCat.of F (ULift.{max uA uB} F)
   obtain ⟨d, hd0, hd⟩ := residueField_ext_baseChange_one_degree R S hR
   let c (i : ℤ) := derivedHomHomologyLinearEquivExt.{uB, max uA uB} q K i
-  have hzero (i : ℤ) (hi : i ≠ d) : Limits.IsZero ((H i).obj D) := by
-    apply ModuleCat.isZero_iff_subsingleton.mpr
-    change Subsingleton (T.obj ((H i).obj D))
-    by_cases hi0 : 0 ≤ i
-    · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi0
-      have hz := (hd n).2 hi
-      exact ((c n).trans (closedFibreExtLinearEquiv R S n)).injective.subsingleton
-    · have hz := negative_ext_subsingleton (T.obj U)
-        (ModuleCat.of S (ULift.{max uA uB} S)) i (by omega)
-      exact (c i).injective.subsingleton
-  have hGE : D.IsGE d := (DerivedCategory.isGE_iff D d).mpr
-    (fun i hi => hzero i (by omega))
-  have hLE : D.IsLE d := (DerivedCategory.isLE_iff D d).mpr
-    (fun i hi => hzero i (by omega))
-  have eH : Nonempty ((H d).obj D ≅ U) := by
-    obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hd0
-    obtain ⟨e⟩ := (hd n).1 rfl
-    let e' : T.obj ((H (n : ℤ)).obj D) ≃ₗ[S] T.obj U :=
-      ((c n).trans (closedFibreExtLinearEquiv R S n)).trans
-        (e.trans ULift.moduleEquiv.symm)
-    exact ⟨quotientModuleIsoOfRestrictScalars I _ _ e'⟩
-  obtain ⟨eH⟩ := eH
-  obtain ⟨W, ⟨eW⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE D d
-  let eWH : (H d).obj D ≅ W := (H d).mapIso eW ≪≫
-    (DerivedCategory.singleFunctorCompHomologyFunctorIso _ d).app W
-  exact ⟨d, ⟨eW ≪≫ (DerivedCategory.singleFunctor _ d).mapIso (eWH.symm ≪≫ eH)⟩⟩
+  refine ⟨d, ?_⟩
+  obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hd0
+  obtain ⟨e⟩ := (hd n).1 rfl
+  refine nonempty_iso_single_of_homology (fun i hi ↦ ModuleCat.isZero_iff_subsingleton.2 ?_)
+    (quotientModuleIsoOfRestrictScalars I _ U (((c n).trans (closedFibreExtLinearEquiv R S n)).trans
+      (e.trans ULift.moduleEquiv.symm)))
+  obtain hi0 | hi0 := lt_or_ge i 0
+  · have := negative_ext_subsingleton (T.obj U) (ModuleCat.of S (ULift.{max uA uB} S)) i hi0
+    exact (c i).injective.subsingleton
+  · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hi0
+    have := (hd m).2 hi
+    exact ((c m).trans (closedFibreExtLinearEquiv R S m)).injective.subsingleton
 
+/-- Let `RHom_R(R / I, R) ≅ (R / I)[-d]`. Then `Ext^i_R(M, R) ≅ Ext^{i - d}_{R / I}(M, R / I)` for
+every `R / I`-module `M`. -/
 private noncomputable def closedFibreDerivedExtEquiv
     {R : Type uA} [CommRing R] (I : Ideal R) (d : ℤ)
     (e : (derivedHom.{uA, uB} (Ideal.Quotient.mk I)).obj
@@ -528,9 +504,9 @@ private noncomputable def closedFibreDerivedExtEquiv
   let Y := (DerivedCategory.singleFunctor (ModuleCat.{max uB uA} (R ⧸ I)) 0).obj U
   let eD : (derivedHom.{uA, uB} q).obj K ≅ Y⟦-d⟧ :=
     e ≪≫ (((DerivedCategory.singleFunctors (ModuleCat.{max uB uA} (R ⧸ I))).shiftIso
-      (-d) d 0 (by omega)).app U).symm
+      (-d) d 0 (by lia)).app U).symm
   let eShift := (shiftFunctor _ i).mapIso eD ≪≫
-    ((shiftFunctorAdd' _ (-d) i (i - d) (by omega)).app Y).symm
+    ((shiftFunctorAdd' _ (-d) i (i - d) (by lia)).app Y).symm
   exact (Iso.homCongr ((T.mapDerivedCategorySingleFunctor 0).app M).symm (Iso.refl _)).trans
     ((derivedExtAdjunctionEquiv.{uA, uA, uB} q X K i).trans
       (Iso.homCongr (Iso.refl X) eShift))
@@ -545,31 +521,24 @@ private theorem isGorensteinLocalRing_iff_quotient_of_derivedHom_iso_single
         (DerivedCategory.singleFunctor (ModuleCat.{max uB uA} (R ⧸ I)) d).obj
           (ModuleCat.of (R ⧸ I) (ULift.{uB} (R ⧸ I)))) :
     IsGorensteinLocalRing R ↔ IsGorensteinLocalRing (R ⧸ I) := by
-  classical
   let F := R ⧸ I
-  let q := Ideal.Quotient.mk I
-  let T := ModuleCat.restrictScalars.{max uB uA} q
+  let T := ModuleCat.restrictScalars.{max uB uA} (Ideal.Quotient.mk I)
   constructor
   · intro hR
-    apply (isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift.{uA, uB} F).mpr
+    apply (isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift.{uA, uB} F).2
     obtain ⟨b, hb⟩ := highExt_vanish_of_isGorenstein.{uA, uB} hR
-    refine ⟨b - d, fun i hi => ?_⟩
-    let M := (ModuleCat.uliftFunctor.{uB} F).obj
-      (ModuleCat.of F (Shrink.{uA} (F ⧸ maximalIdeal F)))
-    have hz := hb (T.obj M) (i + d) (by omega)
-    have hz' := ((closedFibreDerivedExtEquiv I d e M (i + d)).subsingleton_congr).mp hz
-    change Subsingleton (DerivedCategory.Ext
-      ((DerivedCategory.singleFunctor (ModuleCat.{max uB uA} F) 0).obj M)
-      ((DerivedCategory.singleFunctor (ModuleCat.{max uB uA} F) 0).obj
-        (ModuleCat.of F (ULift.{uB} F))) i)
-    simpa only [add_sub_cancel_right] using hz'
+    refine ⟨b - d, fun i hi ↦ ?_⟩
+    have hz := (closedFibreDerivedExtEquiv I d e _ (i + d)).subsingleton_congr.1
+      (hb (T.obj ((ModuleCat.uliftFunctor.{uB} F).obj
+        (ModuleCat.of F (Shrink.{uA} (F ⧸ maximalIdeal F))))) (i + d) (by lia))
+    rw [add_sub_cancel_right] at hz
+    exact hz
   · intro hF
-    apply (isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift.{uA, uB} R).mpr
+    apply (isGorensteinLocalRing_iff_residueField_ext_vanishing_ulift.{uA, uB} R).2
     obtain ⟨b, hb⟩ := highExt_vanish_of_isGorenstein.{uA, uB} hF
-    have hI : I ≤ maximalIdeal R := le_maximalIdeal
-      (Ideal.Quotient.nontrivial_iff.mp inferInstance)
+    have hI : I ≤ maximalIdeal R := le_maximalIdeal (Ideal.Quotient.nontrivial_iff.1 inferInstance)
     let g : F →+* ResidueField R := Ideal.Quotient.lift I (residue R)
-      (fun x hx => (residue_eq_zero_iff x).mpr (hI hx))
+      (fun x hx ↦ (residue_eq_zero_iff x).2 (hI hx))
     let M : ModuleCat.{max uB uA} F := (ModuleCat.restrictScalars g).obj
       (ModuleCat.of (ResidueField R) (ULift.{uB} (ResidueField R)))
     let kR := (ModuleCat.uliftFunctor.{uB} R).obj
@@ -577,18 +546,16 @@ private theorem isGorensteinLocalRing_iff_quotient_of_derivedHom_iso_single
     let ek : kR ≅ T.obj M :=
       ((ULift.moduleEquiv : kR ≃ₗ[R] Shrink.{uA} (R ⧸ maximalIdeal R)).trans
         ((Shrink.linearEquiv R (R ⧸ maximalIdeal R)).trans ULift.moduleEquiv.symm)).toModuleIso
-    refine ⟨b + d, fun i hi => ?_⟩
-    have hz := hb M (i - d) (by omega)
-    have hz' := ((closedFibreDerivedExtEquiv I d e M i).subsingleton_congr).mpr hz
-    exact ((Iso.homCongr ((DerivedCategory.singleFunctor _ 0).mapIso ek)
-        (Iso.refl _)).subsingleton_congr).mpr hz'
+    exact ⟨b + d, fun i hi ↦ ((Iso.homCongr ((DerivedCategory.singleFunctor _ 0).mapIso ek)
+      (Iso.refl _)).trans (closedFibreDerivedExtEquiv I d e M i)).subsingleton_congr.2
+        (hb M (i - d) (by lia))⟩
 
 universe u v
 
-/-- For a flat local homomorphism of Noetherian local rings, the target is Gorenstein if and only
-if the source and the closed fibre are Gorenstein. -/
+/-- Let `A → B` be a flat local homomorphism of Noetherian local rings. Then `B` is Gorenstein if
+and only if `A` and the closed fibre are. -/
 @[stacks 0BJL]
-public theorem isGorensteinLocalRing_iff_of_flat
+theorem isGorensteinLocalRing_iff_of_flat
     (A : Type u) (B : Type v) [CommRing A] [CommRing B]
     [IsNoetherianRing A] [IsNoetherianRing B] [IsLocalRing A] [IsLocalRing B]
     [Algebra A B] [IsLocalHom (algebraMap A B)] [Module.Flat A B] :
@@ -609,16 +576,16 @@ public theorem isGorensteinLocalRing_iff_of_flat
       (IsGorensteinLocalRing B ↔
         IsGorensteinLocalRing
           (B ⧸ (maximalIdeal A).map (algebraMap A B))) by
-    refine ⟨fun hB => ?_, fun ⟨hA, hF⟩ => (hfibre hA).mpr hF⟩
+    refine ⟨fun hB ↦ ?_, fun ⟨hA, hF⟩ ↦ (hfibre hA).mpr hF⟩
     have hA := isGorensteinLocalRing_of_faithfullyFlat (A := A) hB
     exact ⟨hA, (hfibre hA).mp hB⟩
   intro hA
   obtain ⟨d, ⟨e⟩⟩ := derivedHom_closedFibre_iso_single A B hA
   exact isGorensteinLocalRing_iff_quotient_of_derivedHom_iso_single I d e
 
-/-- A Noetherian local ring isomorphic to a Gorenstein local ring, possibly in another universe,
-is Gorenstein. -/
-public theorem isGorensteinLocalRing_of_ringEquiv
+/-- A Noetherian local ring that is isomorphic to a Gorenstein local ring, possibly in another
+universe, is Gorenstein. -/
+theorem isGorensteinLocalRing_of_ringEquiv
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     [IsNoetherianRing R] [IsNoetherianRing S] [IsLocalRing R] [IsLocalRing S]
     (e : R ≃+* S) (hS : IsGorensteinLocalRing S) : IsGorensteinLocalRing R := by
@@ -629,5 +596,3 @@ public theorem isGorensteinLocalRing_of_ringEquiv
   exact ((isGorensteinLocalRing_iff_of_flat R S).mp hS).1
 
 end Dualizing
-
-end

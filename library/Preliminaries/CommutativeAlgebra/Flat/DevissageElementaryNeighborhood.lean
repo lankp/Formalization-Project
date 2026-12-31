@@ -2,45 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/DevissageElementaryNeighborhood.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissage
 public import Preliminaries.CommutativeAlgebra.IntegralClosure.Basic
-public import Preliminaries.CommutativeAlgebra.Module.FinitePresentation
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Finiteness properties of a complete dévissage
 
-The algebras occurring in a complete dévissage are finitely presented over the base, apart from
-the first upper algebra `A₀`, which is finitely presented as soon as the original algebra `S` is.
-Under that additional hypothesis, finite presentation of the original module is equivalent to
-finite presentation of the modules at every stage, over either algebra at that stage.
-
-## Main definitions
-
-There are no new definitions.
+Let `N/S/R` have a complete dévissage.
 
 ## Main results
 
-* `Module.CompleteDevissage.upperAlgebra_finitePresentation` gives finite presentation of the
-  upper algebras after the first over the base. The lower algebras are smooth over the base, so
-  Mathlib's instance `Algebra.Smooth.finitePresentation`, tagged here, gives theirs.
-* `Module.CompleteDevissage.initialUpperAlgebra_finitePresentation` and
-  `Module.CompleteDevissage.left_finitePresentation` give the remaining algebra and map
-  finiteness statements when the original algebra is finitely presented. The already recorded
-  finite-presentation properties of `S → A 0` and `B i → A (i + 1)` are also tagged here.
-* The three lemmas whose names begin with `finitePresentation_iff` give the successive
-  equivalences between finite presentation of the modules in the dévissage, that is, the four
-  numbered conditions of Stacks 05HY.
+* `Module.CompleteDevissage.upperAlgebra_finitePresentation`,
+  `Module.CompleteDevissage.initialUpperAlgebra_finitePresentation`: the algebras `A i` are of
+  finite presentation over `R`, the first one if `S` is.
+* `Module.CompleteDevissage.left_finitePresentation`: the maps `B i → A i` are of finite
+  presentation if `S` is of finite presentation over `R`.
 
-## Implementation notes
-
-Stages are numbered from zero, as in `Module.CompleteDevissage`; thus `A i.succ` denotes the
-source's `A_i` for `i ≥ 2`. The four numbered module conditions in the source are stated as three
-successive equivalences. Restriction of scalars along `B i → A i` supplies the `B i`-module
-structure used below.
+If `S` is of finite presentation over `R`, then `N` is of finite presentation if and only if the
+modules of all stages are, over `A i` or over `B i`.
 
 ## References
 
@@ -67,7 +51,7 @@ add_to_stacks 05HY "finite presentation of the lower algebras"
   Algebra.Smooth.finitePresentation
 
 /-- For a finite, finitely presented ring map `f : B →+* A`, a module over `A` is finitely presented
-over `A` iff it is finitely presented over `B` via restriction of scalars along `f`. -/
+over `A` if and only if it is finitely presented over `B` via restriction of scalars along `f`. -/
 private theorem finitePresentation_compHom_iff {B A : Type*} [CommRing B] [CommRing A]
     (f : B →+* A) (hfp : f.FinitePresentation) (hf : f.Finite) (M : Type*) [AddCommGroup M]
     [Module A M] :
@@ -76,15 +60,15 @@ private theorem finitePresentation_compHom_iff {B A : Type*} [CommRing B] [CommR
   let : Algebra B A := f.toAlgebra
   let : Module B M := Module.compHom M f
   let : IsScalarTower B A M :=
-    ⟨fun b a m => by change (f b * a) • m = f b • (a • m); rw [mul_smul]⟩
+    ⟨fun b a m ↦ by change (f b * a) • m = f b • (a • m); rw [mul_smul]⟩
   let : Algebra.FinitePresentation B A := RingHom.finitePresentation_algebraMap.mp hfp
   let : Module.Finite B A := RingHom.finite_algebraMap.mp hf
   exact (Module.FinitePresentation.restrictScalars_iff B A M).symm
 
 /-- Except for the first one, every upper algebra in a complete dévissage is finitely
 presented over the base. -/
-@[stacks 05HY "finite presentation of the upper algebras after the first"]
-public theorem upperAlgebra_finitePresentation (D : CompleteDevissage R S N r)
+@[stacks 05HY]
+theorem upperAlgebra_finitePresentation (D : CompleteDevissage R S N r)
     (i : Fin D.stepCount) :
     Algebra.FinitePresentation R (D.A i.succ) := by
   let : Algebra (D.B i.castSucc) (D.A i.succ) := (D.toRight i).toRingHom.toAlgebra
@@ -94,8 +78,8 @@ public theorem upperAlgebra_finitePresentation (D : CompleteDevissage R S N r)
 
 /-- If the original algebra is finitely presented over the base, so is the first upper
 algebra in a complete dévissage. -/
-@[stacks 05HY "finite presentation of the first upper algebra"]
-public theorem initialUpperAlgebra_finitePresentation [Algebra.FinitePresentation R S]
+@[stacks 05HY]
+theorem initialUpperAlgebra_finitePresentation [Algebra.FinitePresentation R S]
     (D : CompleteDevissage R S N r) :
     Algebra.FinitePresentation R (D.A 0) := by
   let : Algebra S (D.A 0) := D.toA₀.toRingHom.toAlgebra
@@ -105,14 +89,14 @@ public theorem initialUpperAlgebra_finitePresentation [Algebra.FinitePresentatio
 
 /-- When the original algebra is finitely presented over the base, every same-stage map
 `B i → A i` in a complete dévissage is finitely presented. -/
-@[stacks 05HY "finite presentation of the maps in the dévissage"]
-public theorem left_finitePresentation [Algebra.FinitePresentation R S]
+@[stacks 05HY]
+theorem left_finitePresentation [Algebra.FinitePresentation R S]
     (D : CompleteDevissage R S N r) (i : Fin (D.stepCount + 1)) :
     (D.toLeft i).toRingHom.FinitePresentation := by
   have hcomp : (D.toLeft i).toRingHom.comp (algebraMap R (D.B i)) =
       algebraMap R (D.A i) := by ext; simp
   have : Algebra.FinitePresentation R (D.A i) := by
-    refine Fin.cases (initialUpperAlgebra_finitePresentation D) (fun j => ?_) i
+    refine Fin.cases (initialUpperAlgebra_finitePresentation D) (fun j ↦ ?_) i
     exact upperAlgebra_finitePresentation D j
   refine RingHom.FinitePresentation.of_comp_finiteType (algebraMap R (D.B i)) ?_
     (RingHom.finiteType_algebraMap.mpr Algebra.FiniteType.of_finitePresentation)
@@ -123,7 +107,7 @@ public theorem left_finitePresentation [Algebra.FinitePresentation R S]
 original module is equivalent to finite presentation of the first stage over its upper
 algebra. -/
 @[stacks 05HY "equivalence of conditions (1) and (2)"]
-public theorem finitePresentation_iff_initial_over_upper [Algebra.FinitePresentation R S]
+theorem finitePresentation_iff_initial_over_upper [Algebra.FinitePresentation R S]
     (D : CompleteDevissage R S N r) :
     Module.FinitePresentation S N ↔ Module.FinitePresentation (D.A 0) (D.M 0) := by
   let : Module S (D.M 0) := Module.compHom (D.M 0) D.toA₀.toRingHom
@@ -145,7 +129,7 @@ private theorem finitePresentation_iff_restrictLeft [Algebra.FinitePresentation 
 presentation over the upper algebra is equivalent to finite presentation after restriction
 of scalars to the lower algebra. -/
 @[stacks 05HY "equivalence of conditions (2) and (3)"]
-public theorem finitePresentation_iff_initial_over_lower [Algebra.FinitePresentation R S]
+theorem finitePresentation_iff_initial_over_lower [Algebra.FinitePresentation R S]
     (D : CompleteDevissage R S N r) :
     letI : Module (D.B 0) (D.M 0) :=
       Module.compHom (D.M 0) (D.toLeft 0).toRingHom
@@ -156,24 +140,21 @@ public theorem finitePresentation_iff_initial_over_lower [Algebra.FinitePresenta
 first lower algebra propagates precisely to finite presentation over both algebras at every
 stage. -/
 @[stacks 05HY "equivalence of conditions (3) and (4)"]
-public theorem finitePresentation_iff_all_stages [Algebra.FinitePresentation R S]
+theorem finitePresentation_iff_all_stages [Algebra.FinitePresentation R S]
     (D : CompleteDevissage R S N r) :
-    letI : Module (D.B 0) (D.M 0) :=
-      Module.compHom (D.M 0) (D.toLeft 0).toRingHom
-    Module.FinitePresentation (D.B 0) (D.M 0) ↔
-      ∀ i : Fin (D.stepCount + 1),
-        Module.FinitePresentation (D.A i) (D.M i) ∧
-          letI : Module (D.B i) (D.M i) :=
-            Module.compHom (D.M i) (D.toLeft i).toRingHom
-          Module.FinitePresentation (D.B i) (D.M i) := by
-  have hnext : ∀ i : Fin D.stepCount,
-      (let : Module (D.B i.castSucc) (D.M i.castSucc) :=
-        Module.compHom (D.M i.castSucc) (D.toLeft i.castSucc).toRingHom
-       Module.FinitePresentation (D.B i.castSucc) (D.M i.castSucc)) →
-      Module.FinitePresentation (D.A i.succ) (D.M i.succ) := by
-    intro i hi
-    let : Module (D.B i.castSucc) (D.M i.castSucc) :=
-      Module.compHom (D.M i.castSucc) (D.toLeft i.castSucc).toRingHom
+    (letI : Module (D.B 0) (D.M 0) := Module.compHom (D.M 0) (D.toLeft 0).toRingHom
+     Module.FinitePresentation (D.B 0) (D.M 0)) ↔
+      ∀ i : Fin (D.stepCount + 1), Module.FinitePresentation (D.A i) (D.M i) ∧
+        (letI : Module (D.B i) (D.M i) := Module.compHom (D.M i) (D.toLeft i).toRingHom
+         Module.FinitePresentation (D.B i) (D.M i)) := by
+  refine ⟨fun h i ↦ ?_, fun h ↦ (h 0).2⟩
+  let : ∀ i, Module (D.B i) (D.M i) := fun i ↦ Module.compHom (D.M i) (D.toLeft i).toRingHom
+  suffices hb : Module.FinitePresentation (D.B i) (D.M i) from
+    ⟨(finitePresentation_iff_restrictLeft D i).mpr hb, hb⟩
+  induction i using Fin.induction with
+  | zero => exact h
+  | succ i ih =>
+    refine (finitePresentation_iff_restrictLeft D i.succ).mp ?_
     let : Module (D.B i.castSucc) (D.M i.succ) :=
       Module.compHom (D.M i.succ) (D.toRight i).toRingHom
     have hq : Module.FinitePresentation (D.B i.castSucc)
@@ -184,17 +165,5 @@ public theorem finitePresentation_iff_all_stages [Algebra.FinitePresentation R S
       (D.transition_finitePresentation i)
       (RingHom.Finite.of_surjective _ (D.transition_surjective i)) (D.M i.succ)).mpr
       ((LinearEquiv.finitePresentation_iff (D.cokerEquiv i)).mp hq)
-  refine ⟨fun h => ?_, fun h => (h 0).2⟩
-  have hb : ∀ i : Fin (D.stepCount + 1),
-      (let : Module (D.B i) (D.M i) :=
-        Module.compHom (D.M i) (D.toLeft i).toRingHom
-       Module.FinitePresentation (D.B i) (D.M i)) := by
-    intro i
-    induction i using Fin.induction with
-    | zero => exact h
-    | succ i ih => exact (finitePresentation_iff_restrictLeft D i.succ).mp (hnext i ih)
-  exact fun i => ⟨(finitePresentation_iff_restrictLeft D i).mpr (hb i), hb i⟩
 
 end Module.CompleteDevissage
-
-end

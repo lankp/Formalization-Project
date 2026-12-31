@@ -7,6 +7,18 @@ Changed by Pat Lank: names of modules.
 module
 
 public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
+public import Preliminaries.MoreOnAlgebra.Perfect.Lifting
+import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+import Preliminaries.MoreOnAlgebra.Perfect.FibreCriterion.FibreCohomologyVanishing
+import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
+public import Mathlib.LinearAlgebra.TensorProduct.Free
+public import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 import all Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
 
 /-!
@@ -31,13 +43,22 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.Perfect
 
-/-! ### Base change along a total derived extension of scalars -/
-
 /-- Termwise extension of scalars along a homomorphism of rings in a common universe is additive,
 which is what makes the induced functor on cochain complexes available. -/
 private instance extendScalarsAdditive {R S : Type u} [CommRing R] [CommRing S]
     {f : R →+* S} : (ModuleCat.extendScalars.{u, u, max v u} f).Additive :=
-  extendScalars_additive.{u, u, max v u} f
+  ModuleCat.additive_extendScalars.{u, u, max v u} f
+
+private theorem finite_extendScalars
+    {R : Type u} {S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
+    (P : ModuleCat.{max v u} R) (hfinite : Module.Finite R P) :
+    Module.Finite S ((ModuleCat.extendScalars.{u, u, max v u} f).obj P) := by
+  let : Module.Finite R P := hfinite
+  let : Algebra R S := f.toAlgebra
+  have heq : (inferInstance : Module R S) = Module.compHom S f :=
+    Module.ext' _ _ (by intro r s; rfl)
+  cases heq
+  exact Module.Finite.base_change R S P
 
 /-- Extension of scalars carries a free module to a free module. -/
 private theorem free_extendScalars
@@ -84,69 +105,6 @@ private theorem isPseudoCoherent_totalDerived
   · exact finite_extendScalars.{u, v} f (E.X i) (hE.finiteFree i).1
   · exact free_extendScalars.{u, v} f (E.X i) (hE.finiteFree i).2
   · exact (comparisonIso.{u, v} D E b).symm ≪≫ D.functor.mapIso e
-
-/-- A perfect object is represented by a bounded complex of finite terms that are projective
-objects of the category of modules. -/
-private theorem exists_projective_complex_of_isPerfect
-    {R : Type u} [CommRing R] {K : DerivedCategory (ModuleCat.{max v u} R)} (hK : IsPerfect K) :
-    ∃ (P : CochainComplex (ModuleCat.{max v u} R) ℤ) (a b : ℤ), P.IsStrictlyGE a ∧
-      P.IsStrictlyLE b ∧ (∀ i, Module.Finite R (P.X i)) ∧ (∀ i, Projective (P.X i)) ∧
-      Nonempty (K ≅ DerivedCategory.Q.obj P) := by
-  obtain ⟨P, a, b, ha, hb, hfinite, hprojective, e⟩ := hK
-  exact ⟨P, a, b, ha, hb, hfinite, fun i => by
-    let := hprojective i
-    infer_instance, e⟩
-
-/-- A total derived extension of scalars preserves perfectness: this is [stacks 066W] in the
-form the minimal representative needs. -/
-private theorem isPerfect_totalDerived
-    {R A : Type u} [CommRing R] [CommRing A] {f : R →+* A}
-    (D : TotalDerivedExtensionScalars.{u, v, u} f)
-    {K : DerivedCategory (ModuleCat.{max v u} R)}
-    (hK : IsPerfect K) : IsPerfect (D.functor.obj K) := by
-  obtain ⟨P, a, b, ha, hb, hfinite, hproj, ⟨e⟩⟩ :=
-    exists_projective_complex_of_isPerfect.{u, v} hK
-  let F := ModuleCat.extendScalars.{u, u, max v u} f
-  let := ha
-  let := hb
-  let := hproj
-  let P' := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
-  refine ⟨P', a, b, ?_, ?_, fun i => ?_, fun i => ?_, ⟨?_⟩⟩
-  · dsimp only [P']; infer_instance
-  · dsimp only [P']; infer_instance
-  · exact finite_extendScalars.{u, v} f (P.X i) (hfinite i)
-  · let := projective_extendScalars.{u, v} f (P.X i) (hproj i)
-    change Module.Projective A (F.obj (P.X i))
-    exact ModuleCat.projective_of_module_projective (F.obj (P.X i))
-  · exact D.functor.mapIso e ≪≫ comparisonIso.{u, v} D P b
-
-/-- Two successive total derived extensions of scalars agree with the total derived extension of
-scalars along the composite, on perfect objects. -/
-private theorem totalDerived_comp_of_isPerfect
-    {R A B : Type u} [CommRing R] [CommRing A] [CommRing B] {f : R →+* A} {g : A →+* B}
-    (Df : TotalDerivedExtensionScalars.{u, v, u} f)
-    (Dg : TotalDerivedExtensionScalars.{u, v, u} g)
-    (Dgf : TotalDerivedExtensionScalars.{u, v, u} (g.comp f))
-    {K : DerivedCategory (ModuleCat.{max v u} R)} (hK : IsPerfect K) :
-    Nonempty (Dg.functor.obj (Df.functor.obj K) ≅ Dgf.functor.obj K) := by
-  obtain ⟨P, a, b, ha, hb, hfinite, hproj, ⟨e⟩⟩ :=
-    exists_projective_complex_of_isPerfect.{u, v} hK
-  let := hb
-  let := hproj
-  let F := ModuleCat.extendScalars.{u, u, max v u} f
-  let PA := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
-  have hPA : CochainComplex.IsStrictlyLE PA b := by dsimp only [PA]; infer_instance
-  have hPAproj (i : ℤ) : Projective (PA.X i) :=
-    projective_extendScalars.{u, v} f (P.X i) (hproj i)
-  let := hPAproj
-  exact ⟨Dg.functor.mapIso (Df.functor.mapIso e ≪≫ comparisonIso.{u, v} Df P b) ≪≫
-    comparisonIso.{u, v} Dg PA b ≪≫
-    (Functor.isoWhiskerRight
-      (NatIso.mapHomologicalComplex (ModuleCat.extendScalarsComp.{u, max v u} f g)
-        (ComplexShape.up ℤ)) DerivedCategory.Q).symm.app P ≪≫
-    (comparisonIso.{u, v} Dgf P b).symm ≪≫ (Dgf.functor.mapIso e).symm⟩
-
-/-! ### Lifting a stably free representative through a quotient -/
 
 /-- Regrouping `B × C × (A × E)` as `((A × B) × C) × E`. -/
 private def prodShuffleFour {R : Type*} [CommRing R] (A B C E : Type*)
@@ -217,11 +175,11 @@ private theorem surjective_of_surjective_extendScalars {R : Type u} [CommRing R]
     (hf : Function.Surjective
       (((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).map f).hom)) :
     Function.Surjective f.hom := by
-  apply surj_aux I hI f.hom
+  apply LinearMap.surjective_of_inducedQuot_surjective I hI f.hom
   let e₁ := quotTensorEquiv.{u, v} I M
   let e₂ := quotTensorEquiv.{u, v} I N
   have hnat (z : TensorProduct R (R ⧸ I) M) :
-      inducedQuot I f.hom (e₁ z) =
+      LinearMap.inducedQuot I f.hom (e₁ z) =
         e₂ (((ModuleCat.extendScalars.{u, u, max v u} (Ideal.Quotient.mk I)).map f).hom z) := by
     dsimp [e₁, e₂, quotTensorEquiv]
     induction z using TensorProduct.inductionOn with
@@ -279,7 +237,7 @@ private theorem exists_boundedAbove_isStablyFree_lift
         let := (hEterms i).1
         let := (hEterms i).2
         obtain ⟨M, hMfin, hMstable, ⟨e⟩⟩ :=
-          exists_isStablyFree_lift.{u, max v u} I hI (E := E.X i)
+          Module.exists_isStablyFree_lift.{u, max v u} I hI (E := E.X i)
         exact ⟨M, ⟨hMfin, hMstable⟩,
           ⟨(e.symm.trans (quotTensorEquiv.{u, v} I M).symm).toModuleIso⟩⟩)
       hErep hKrep
@@ -307,7 +265,7 @@ private theorem exists_boundedAbove_isStablyFree_lift
         (Fr ⧸ I • (⊤ : Submodule R Fr))) :=
       ⟨(((quotTensorEquiv.{u, v} I (P.X i)).symm.trans ei).trans
         (eF.symm.trans (quotTensorEquiv.{u, v} I Fr))).restrictScalars R⟩
-    obtain ⟨ePF⟩ := quot_iso_lift I hI hquot
+    obtain ⟨ePF⟩ := Module.nonempty_linearEquiv_of_quotient_smul_top I hI hquot
     exact Module.Free.of_equiv ePF.symm
   · have hminus : (-1 : R) ∈ I := by
       rw [← Ideal.Quotient.eq_zero_iff_mem]
@@ -315,8 +273,6 @@ private theorem exists_boundedAbove_isStablyFree_lift
     have hzero : IsUnit (0 : R) := by simpa using hI (-1) hminus
     let : Subsingleton R := subsingleton_of_zero_eq_one (isUnit_zero_iff.mp hzero)
     exact Module.Free.of_subsingleton' R (P.X i)
-
-/-! ### Zero-differential representatives over a field -/
 
 /-- A complex whose homology is projective in every degree receives a quasi-isomorphism from the
 complex of its own homology modules, taken with zero differentials. -/
@@ -393,8 +349,6 @@ private theorem field_representative {k : Type u} [Field k]
   intro i hi'
   exact (HomologicalComplex.ExactAt.of_isZero
     (Dc.isZero_of_isStrictlyLE b i hi')).isZero_homology.of_iso (hi i).some
-
-/-! ### Minimal free representatives over a local ring -/
 
 /-- Over a local ring, every element of `1 + 𝔪` is a unit. -/
 private theorem isUnit_one_add_of_mem_maximalIdeal {R : Type u} [CommRing R] [IsLocalRing R] :

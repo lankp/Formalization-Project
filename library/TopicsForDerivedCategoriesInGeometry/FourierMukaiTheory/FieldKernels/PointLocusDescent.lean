@@ -80,7 +80,7 @@ theorem exists_iso_of_pointLocus_eq {K : Type u} [Field K] [IsAlgClosed K] {Y₁
     [PreconnectedSpace V₁] [Nonempty V₁] :
     ∃ (φ : overOpen (Z := Over.mk f₁) V₁ ≅ overOpen (Z := Over.mk f₂) V₂)
       (w : (φ.hom.left ≫ V₂.ι) ≫ f₂ = V₁.ι ≫ f₁) (L : V₁.toScheme.Modules) (m : ℤ),
-      AlgebraicGeometry.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2
+      DCAG.SheafOfModules.IsInvertible V₁.toScheme.presheaf V₁.toScheme.ringCatSheaf.2
         L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ V₁.ι)).obj E ≅
         (dpush (pullback.lift (f := V₁.ι ≫ f₁) (g := f₂) (𝟙 _) (φ.hom.left ≫ V₂.ι)
@@ -175,7 +175,7 @@ theorem exists_graph_of_baseChange [IsAlgClosed K]
       (fieldExtensionOverOpenIso K (Z := Over.mk f₁) hE.pointLocusFst).hom ≫ φ'.hom ≫ overOpenι _ =
         (fieldExtension K).map (Over.homMk g w :
           overOpen (Z := Over.mk f₁) hE.pointLocusFst ⟶ Over.mk f₂) ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _) g
@@ -221,7 +221,7 @@ theorem exists_iso_pointLocus_of_baseChange [IsAlgClosed K]
         overOpen (fieldExtensionProj K (Over.mk f₂) ⁻¹ᵁ hE.pointLocusSnd))
       (L : hE.pointLocusFst.toScheme.Modules) (m : ℤ),
       IsBaseChangeOf K φ.hom φ'.hom ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
+      DCAG.SheafOfModules.IsInvertible hE.pointLocusFst.toScheme.presheaf
         hE.pointLocusFst.toScheme.ringCatSheaf.2 L ∧
       Nonempty ((dpull (baseChangeInclusion f₁ f₂ hE.pointLocusFst.ι)).obj E ≅
         (dpush (pullback.lift (f := hE.pointLocusFst.ι ≫ f₁) (g := f₂) (𝟙 _)

@@ -2,35 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualityPullbackComparisonPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
 public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
-# The comparison map of Stacks 0E5P as a mate
+# The comparison map as a mate
 
-Let `f : X ⟶ Y` be a quasi-compact quasi-separated morphism of algebraic spaces, with the data
-of `AlgebraicGeometry.Space.PullbackComparisonData`, and let `a` be a right adjoint of
-`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. For fixed `K`, the two-variable map
-`Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` of Stacks 0E5P is, as a transformation in `L`, the mate for
-`Rf_* ⊣ a` of the inverse projection formula `Rf_*(Lf^*K ⊗^L -) ⟶ K ⊗^L Rf_*(-)`. If that inverse
-is in turn the mate, for tensor adjunctions `(Lf^*K' ⊗^L -) ⊣ (Lf^*K ⊗^L -)` and
-`(K' ⊗^L -) ⊣ (K ⊗^L -)`, of the projection formula for some `K'`, the iterated mate is a
-conjugate (`CategoryTheory.iterated_mateEquiv_conjugateEquiv`), and the comparison map is
-invertible. This is the Yoneda argument of Stacks 0E5Q, `K'` being the dual of a perfect `K`.
+For fixed `K`, the map `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)` is, as a natural transformation in `L`, the mate
+of the inverse projection formula. If this inverse is the mate of the projection formula for some
+`K'`, as for the dual `K'` of a perfect `K`, then the map is an isomorphism.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.PullbackComparisonData.projectionFormulaTwoSquare`,
-  `projectionFormulaInvTwoSquare`, `compareWithPullbackTensorTwoSquare`.
+  `projectionFormulaInvTwoSquare`, `compareWithPullbackTensorTwoSquare`: the projection formula, its
+  inverse and the comparison map as squares of functors.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTensorTwoSquare_eq_mateEquiv`.
-* `AlgebraicGeometry.Space.PullbackComparisonData.isIso_compareWithPullbackTensor_of_mateEquiv`.
+* `AlgebraicGeometry.Space.PullbackComparisonData.compareWithPullbackTensorTwoSquare_eq_mateEquiv`:
+  the comparison map is a mate.
+* `AlgebraicGeometry.Space.PullbackComparisonData.isIso_compareWithPullbackTensor_of_mateEquiv`: a
+  criterion for the comparison map to be an isomorphism.
 
 ## References
 
@@ -53,8 +51,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   [(smallEtaleRingedSite B S hS Y.1 Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (D : PullbackComparisonData B S hS f)
 
-/-- The projection-formula map `K ⊗^L Rf_*E ⟶ Rf_*(Lf^*K ⊗^L E)`, natural in `E`, as a 2-square
-`Rf_* ⋙ (K ⊗^L -) ⟶ (Lf^*K ⊗^L -) ⋙ Rf_*`. -/
+/-- The map `K ⊗ Rf_* E ⟶ Rf_*(Lf^* K ⊗ E)`, natural in `E`, as a square of functors. -/
 def projectionFormulaTwoSquare (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     TwoSquare D.pushforward (D.tensorX.obj (D.pullback.obj K)) (D.tensorY.obj K)
       D.pushforward :=
@@ -62,7 +59,7 @@ def projectionFormulaTwoSquare (K : QuasicoherentDerivedCategory.{u, u} B S hS Y
     { app := fun E => D.projectionFormulaMap E K
       naturality := fun _ _ φ => D.projectionFormulaMap_naturality_right φ K }
 
-/-- The component at `E` of `projectionFormulaTwoSquare K` is `projectionFormulaMap E K`. -/
+/-- The component at `E` of `projectionFormulaTwoSquare K` is the map of the projection formula. -/
 @[simp]
 theorem projectionFormulaTwoSquare_natTrans_app
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
@@ -74,7 +71,8 @@ variable [∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2),
     IsIso (D.projectionFormulaMap E K)]
 
-/-- The projection-formula 2-square is invertible when each projection-formula map is. -/
+/-- If the maps of the projection formula are isomorphisms, then so is their natural transformation
+in `E`. -/
 instance isIso_projectionFormulaTwoSquare_natTrans
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     IsIso (D.projectionFormulaTwoSquare K) := by
@@ -82,7 +80,7 @@ instance isIso_projectionFormulaTwoSquare_natTrans
     inferInstanceAs (IsIso (D.projectionFormulaMap E K))
   exact NatIso.isIso_of_isIso_app _
 
-/-- The inverse projection formula as a 2-square `(Lf^*K ⊗^L -) ⋙ Rf_* ⟶ Rf_* ⋙ (K ⊗^L -)`. -/
+/-- The inverse of the projection formula, natural in `E`, as a square of functors. -/
 def projectionFormulaInvTwoSquare (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     TwoSquare (D.tensorX.obj (D.pullback.obj K)) D.pushforward D.pushforward
       (D.tensorY.obj K) :=
@@ -92,7 +90,7 @@ variable {a : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
     QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2}
   (adja : D.pushforward ⊣ a)
 
-/-- The two-variable map of Stacks 0E5P as a 2-square `a ⋙ (Lf^*K ⊗^L -) ⟶ (K ⊗^L -) ⋙ a`. -/
+/-- The map `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)`, natural in `L`, as a square of functors. -/
 def compareWithPullbackTensorTwoSquare
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     TwoSquare a (D.tensorY.obj K) (D.tensorX.obj (D.pullback.obj K)) a :=
@@ -100,8 +98,8 @@ def compareWithPullbackTensorTwoSquare
     { app := fun L => D.compareWithPullbackTensor adja K L
       naturality := fun _ _ g => D.compareWithPullbackTensor_naturality_right adja K g }
 
-/-- The component at `L` of `compareWithPullbackTensorTwoSquare adja K` is
-`compareWithPullbackTensor adja K L`. -/
+/-- The component at `L` of `compareWithPullbackTensorTwoSquare adja K` is the map `Lf^* K ⊗ a(L) ⟶
+a(K ⊗ L)`. -/
 @[simp]
 theorem compareWithPullbackTensorTwoSquare_natTrans_app
     (K L : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
@@ -109,8 +107,8 @@ theorem compareWithPullbackTensorTwoSquare_natTrans_app
       D.compareWithPullbackTensor adja K L :=
   rfl
 
-/-- The two-variable map of Stacks 0E5P is the mate, for `Rf_* ⊣ a` on both sides, of the
-inverse projection formula. -/
+/-- The map `Lf^* K ⊗ a(L) ⟶ a(K ⊗ L)` is the mate of the inverse of the projection formula, for the
+adjunction `Rf_* ⊣ a`. -/
 theorem compareWithPullbackTensorTwoSquare_eq_mateEquiv
     (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) :
     D.compareWithPullbackTensorTwoSquare adja K =
@@ -119,11 +117,9 @@ theorem compareWithPullbackTensorTwoSquare_eq_mateEquiv
   simp [compareWithPullbackTensorTwoSquare, projectionFormulaInvTwoSquare,
     compareWithPullbackTensor, Adjunction.homEquiv_unit]
 
-/-- **The Yoneda argument of Stacks 0E5Q.** If tensoring with `K'` is left adjoint to tensoring
-with `K` on `D_QCoh(𝒪_Y)` and, after `Lf^*`, on `D_QCoh(𝒪_X)`, in such a way that the projection
-formula for `K'` is the mate of the inverse projection formula for `K`, then the two-variable
-map `Lf^*K ⊗^L a(L) ⟶ a(K ⊗^L L)` is invertible for every `L`: it is the conjugate of the
-projection formula for `K'`. -/
+/-- Let `K' ⊗ -` be left adjoint to `K ⊗ -`, and `Lf^* K' ⊗ -` to `Lf^* K ⊗ -`. If the projection
+formula for `K'` is the mate of the inverse projection formula for `K`, then `Lf^* K ⊗ a(L) ⟶ a(K ⊗
+L)` is an isomorphism for every `L`. -/
 theorem isIso_compareWithPullbackTensor_of_mateEquiv
     {K K' : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2}
     (adjX : D.tensorX.obj (D.pullback.obj K') ⊣ D.tensorX.obj (D.pullback.obj K))

@@ -2,47 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Module/CocycleCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.Module.DescentData
 
 /-!
-# The cocycle condition is coassociativity of the unit of the transition
+# The cocycle condition and coassociativity
 
-Let `R → A` be a ring map, let `N` be an `A`-module and let
-`e : N ⊗[R] A ≃ A ⊗[R] N` be an `A ⊗[R] A`-linear isomorphism between the two pullbacks of `N`,
-i.e. the transition isomorphism of a candidate descent datum, Stacks 023G. The cocycle condition
-`φ₁₂ ∘ φ₀₁ = φ₀₂` of `ModuleCat.DescentData` is an equation of `R`-linear maps on the triple
-tensor product. This file shows that it follows from a single equation involving only
-`σ : N → A ⊗[R] N`, `σ n = e (n ⊗ 1)`, namely
-
-`(id_A ⊗ σ) (σ n) = (id_A ⊗ (1 ⊗ ·)) (σ n)`   in `A ⊗[R] (A ⊗[R] N)`.
-
-Geometrically `σ` is the action of the groupoid `Spec A ×_{Spec R} Spec A` on the scheme or module
-being descended, and the displayed equation is associativity of that action; in the proof of
-Stacks 023N it is the identity `Σ aᵢ ⊗ a_{ij} ⊗ y_j = Σ aᵢ ⊗ 1 ⊗ xᵢ` which the source deduces from
-the cocycle condition.
-
-The point of the reduction is that the displayed equation mentions only *one* tensor power of `A`
-beyond the transition itself, so for a transition coming from geometry it can be verified against a
-single morphism out of a triple fibre product, rather than by identifying all three triple tensor
-products with their geometric counterparts.
+Let `A` be an `R`-algebra, `N` an `A`-module and `e : N ⊗[R] A ≃ A ⊗[R] N` an isomorphism of
+`A ⊗[R] A`-modules. Put `σ n = e (n ⊗ 1)`.
 
 ## Main definitions
 
-* `ModuleCat.targetSmulMap` is multiplication by a fixed element of `A ⊗[R] A` on `A ⊗[R] N`,
-  packaged as an `R`-linear map so that it can be tensored.
-* `ModuleCat.unitTransition` is `σ : n ↦ e (n ⊗ 1)`.
+* `ModuleCat.unitTransition`: the linear map `σ`.
 
 ## Main results
 
-* `ModuleCat.transition_apply_tmul`: the transition is determined by its unit,
-  `e (n ⊗ a) = (1 ⊗ a) • σ n`.
-* `ModuleCat.cocycle_of_unitTransition`: **the cocycle criterion.** If `σ` is coassociative in the
-  sense displayed above, then `e` satisfies the cocycle condition of
-  `ModuleCat.DescentData`.
+* `ModuleCat.transition_apply_tmul`: `e (n ⊗ a) = (1 ⊗ a) • σ n`.
+* `ModuleCat.cocycle_of_unitTransition`: if `(id ⊗ σ) (σ n) = (id ⊗ (1 ⊗ ·)) (σ n)` for all `n`,
+  then `e` satisfies the cocycle condition.
 
 ## References
 
@@ -63,11 +44,7 @@ namespace ModuleCat
 variable (R : Type u) (A : Type v) [CommRing R] [CommRing A] [Algebra R A]
     (N : ModuleCat.{w} A)
 
-/-- Multiplication by a fixed element of `A ⊗[R] A` on `A ⊗[R] N`, as an `R`-linear map.
-
-It is `R`-linear because the `R`-module structure of `A ⊗[R] N` is the restriction of its
-`A ⊗[R] A`-module structure, `ModuleCat.targetTensor_isScalarTower`, and `A ⊗[R] A` is
-commutative. -/
+/-- Multiplication by an element of `A ⊗[R] A` on `A ⊗[R] N`, as an `R`-linear map. -/
 def targetSmulMap (s : A ⊗[R] A) :
     (A ⊗[R] restrictModule R A N) →ₗ[R] (A ⊗[R] restrictModule R A N) where
   toFun z := s • z
@@ -76,38 +53,36 @@ def targetSmulMap (s : A ⊗[R] A) :
     rw [RingHom.id_apply, ← IsScalarTower.algebraMap_smul (A ⊗[R] A) r z,
       ← IsScalarTower.algebraMap_smul (A ⊗[R] A) r (s • z), smul_smul, smul_smul, mul_comm]
 
-/-- `ModuleCat.targetSmulMap` is multiplication by `s`. -/
+/-- `targetSmulMap` is multiplication by `s`. -/
 @[simp]
 lemma targetSmulMap_apply (s : A ⊗[R] A) (z : A ⊗[R] restrictModule R A N) :
     targetSmulMap R A N s z = s • z := rfl
 
 variable (e : (restrictModule R A N ⊗[R] A) ≃ₗ[A ⊗[R] A] (A ⊗[R] restrictModule R A N))
 
-/-- **The unit of a transition isomorphism**, `σ : n ↦ e (n ⊗ 1)`, as an `R`-linear map
-`N → A ⊗[R] N`. The invariants of the datum are the `n` with `σ n = 1 ⊗ n`. -/
+/-- The linear map `σ : N → A ⊗[R] N`, `n ↦ e (n ⊗ 1)`. -/
 def unitTransition : (restrictModule R A N) →ₗ[R] (A ⊗[R] restrictModule R A N) :=
   (e.restrictScalars R).toLinearMap ∘ₗ ((TensorProduct.mk R (restrictModule R A N) A).flip 1)
 
-/-- `ModuleCat.unitTransition` sends `n` to `e (n ⊗ 1)`. -/
+/-- The value of `unitTransition` at `n` is `e (n ⊗ 1)`. -/
 @[simp]
 lemma unitTransition_apply (n : restrictModule R A N) :
     unitTransition R A N e n = e (n ⊗ₜ[R] (1 : A)) := rfl
 
-/-- The transition applied to `(a • n) ⊗ b` is `(a ⊗ b) • σ n`. -/
+/-- The value of `e` at `(a • n) ⊗ b` is `(a ⊗ b) • σ n`. -/
 private lemma transition_apply_restrictedScalarAction_tmul (a b : A) (n : restrictModule R A N) :
     e (restrictedScalarAction R A N a n ⊗ₜ[R] b) = (a ⊗ₜ[R] b) • unitTransition R A N e n := by
   rw [unitTransition_apply, ← e.map_smul, sourceTensor_smul_tmul, mul_one]
 
-/-- A transition isomorphism is determined by its unit: `e (n ⊗ a) = (1 ⊗ a) • σ n`. -/
+/-- The value of `e` at `n ⊗ a` is `(1 ⊗ a) • σ n`. -/
 lemma transition_apply_tmul (n : restrictModule R A N) (a : A) :
     e (n ⊗ₜ[R] a) = ((1 : A) ⊗ₜ[R] a) • unitTransition R A N e n := by
   rw [← transition_apply_restrictedScalarAction_tmul]
   congr 3
   exact (LinearMap.congr_fun (restrictedScalarAction R A N).map_one n).symm
 
-/-- The left-hand side of the cocycle condition, rewritten through the unit: the composite
-`φ₁₂ ∘ φ₀₁` applied to `((1 ⊗ a₁) • y) ⊗ a₂` is `y` tensored with
-`z ↦ (a₁ ⊗ a₂) • σ z`. -/
+/-- The map `id ⊗ e` sends `((1 ⊗ a₁) • y) ⊗ a₂` to the image of `y` under
+`id ⊗ (z ↦ (a₁ ⊗ a₂) • σ z)`. -/
 lemma lTensor_assoc_smul_tmul (a₁ a₂ : A) (y : A ⊗[R] restrictModule R A N) :
     LinearMap.lTensor A (e.restrictScalars R).toLinearMap
         ((TensorProduct.assoc R A (restrictModule R A N) A)
@@ -123,7 +98,8 @@ lemma lTensor_assoc_smul_tmul (a₁ a₂ : A) (y : A ⊗[R] restrictModule R A N
     congr 1
     exact transition_apply_restrictedScalarAction_tmul R A N e a₁ a₂ n
 
-/-- The right-hand side of the cocycle condition, rewritten through the unit. -/
+/-- The image of `z` under `id ⊗ (n ↦ (a₁ ⊗ a₂) • (1 ⊗ n))` is `((1 ⊗ a₂) • z) ⊗ a₁`, up to the
+order of the factors. -/
 lemma assoc_symm_lTensor_mk (a₁ a₂ : A) (z : A ⊗[R] restrictModule R A N) :
     (TensorProduct.assoc R A A (restrictModule R A N)).symm
         (LinearMap.lTensor A (targetSmulMap R A N (a₁ ⊗ₜ[R] a₂)
@@ -139,14 +115,8 @@ lemma assoc_symm_lTensor_mk (a₁ a₂ : A) (z : A ⊗[R] restrictModule R A N) 
       (x ⊗ₜ[R] ((a₁ ⊗ₜ[R] a₂) • ((1 : A) ⊗ₜ[R] n))) = _
     rw [targetTensor_smul_tmul, mul_one, TensorProduct.assoc_symm_tmul]
 
-/-- **The cocycle criterion.** A transition isomorphism whose unit `σ` is coassociative, in the
-sense that `(id_A ⊗ σ) (σ n) = (id_A ⊗ (1 ⊗ ·)) (σ n)` for every `n`, satisfies the cocycle
-condition of `ModuleCat.DescentData`.
-
-The cocycle condition is an equation of `R`-linear maps
-`(N ⊗[R] A) ⊗[R] A → (A ⊗[R] A) ⊗[R] N`; both sides are computed on a generator
-`(n ⊗ a₁) ⊗ a₂` by `ModuleCat.lTensor_assoc_smul_tmul` and
-`ModuleCat.assoc_symm_lTensor_mk`, after which the hypothesis is exactly what is left. -/
+/-- If `(id ⊗ σ) (σ n) = (id ⊗ (1 ⊗ ·)) (σ n)` for all `n`, then `e` satisfies the cocycle condition
+of `DescentData`. -/
 theorem cocycle_of_unitTransition
     (hkey : ∀ n : restrictModule R A N,
       LinearMap.lTensor A (unitTransition R A N e) (unitTransition R A N e n)
@@ -168,7 +138,3 @@ theorem cocycle_of_unitTransition
       ← LinearMap.comp_apply, ← LinearMap.lTensor_comp, assoc_symm_lTensor_mk]
 
 end ModuleCat
-
-end
-
-end

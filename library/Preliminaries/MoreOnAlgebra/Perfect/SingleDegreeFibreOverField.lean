@@ -9,7 +9,7 @@ module
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perfect.SingleDegreeFibre
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.IndependentUniverses
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.PrincipalNeighbourhood
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!

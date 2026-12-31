@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/CountableCategoryCode.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,22 +12,9 @@ public import Mathlib.CategoryTheory.Equivalence
 /-!
 # Codes for countable categories
 
-A countable category is equivalent to one whose objects form a subset of `ℕ` and whose morphism
-sets are subsets of `ℕ`. Such a category is determined by a value of the type
-`CategoryTheory.CountableCategoryCode`, which lives in `Type`. So the countable categories form a
-set up to equivalence: this is the remark "there is a set `CountCat` of countable categories such
-that any countable category is isomorphic to an element of `CountCat`" in the proof of
-Stacks 000J.
-
-## Main definitions
-
-* `CategoryTheory.CountableCategoryCode`: a category structure on a subset of `ℕ` whose morphism
-  sets are subsets of `ℕ`.
-* `CategoryTheory.CountableCategoryCode.Obj`: the small category of a code.
-* `CategoryTheory.CountableCategoryCode.ofCountable`: the code of a countable category.
-* `CategoryTheory.CountableCategoryCode.equivOfCountable`: a countable category is equivalent to the
-  category of its code.
--/
+A countable category is equivalent to one whose objects form a subset of `ℕ` and whose morphism sets
+are subsets of `ℕ`. Such a category is a term of `CategoryTheory.CountableCategoryCode : Type`, so
+the countable categories form a set up to equivalence, as the proof of [Stacks, Tag 000J] uses. -/
 
 @[expose] public section
 
@@ -78,6 +65,7 @@ variable (J : Type v) [Category.{w} J] [CountableCategory J]
 /-- An injection of the objects of a countable category into `ℕ`. -/
 noncomputable def objEnc : J → ℕ := (Countable.exists_injective_nat J).choose
 
+/-- `objEnc` is injective. -/
 theorem objEnc_injective : Function.Injective (objEnc J) :=
   (Countable.exists_injective_nat J).choose_spec
 
@@ -91,6 +79,7 @@ noncomputable def homEnc (a b : J) : (a ⟶ b) → ℕ :=
   (Countable.exists_injective_nat (a ⟶ b)).choose
 
 variable {J} in
+/-- `homEnc` is injective. -/
 theorem homEnc_injective (a b : J) : Function.Injective (homEnc a b) :=
   (Countable.exists_injective_nat (a ⟶ b)).choose_spec
 

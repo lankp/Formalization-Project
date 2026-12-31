@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingComplexFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.Embedding.Extend
-public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
+public import Mathlib.Algebra.Homology.TotalComplex
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplex
-public import Preliminaries.DerivedCategories.TricomplexRotation
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplex
+import Preliminaries.DerivedCategories.TricomplexRotation
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -43,25 +42,6 @@ the unbounded Čech theory of Stacks 08C0 and 08C1 compares with global sections
 * `DCAG.Cech.cochainMap_cechD`: the action on cochains commutes with the Čech differential.
 * `DCAG.Cech.cochainMap_isAlternating`: it preserves the alternating condition.
 * `DCAG.Cech.restr_app`: restriction of sections commutes with a morphism of presheaves.
-
-## Implementation notes
-
-Coefficients are written out as `(Opens X)ᵒᵖ ⥤ AddCommGrpCat.{w}` rather than as
-`TopCat.Presheaf Ab.{w} X`. The two are the same type and `TopCat.Presheaf` is
-implicit-reducible, so the explicit functor category is accepted wherever the alternating
-complex of Stacks 01FH expects a presheaf; but only the functor-category spelling carries the
-`Preadditive` instance that a complex of presheaves and the degreewise extension of a functor
-to complexes require, and introducing a second, parallel instance on the same category would
-force every identification across it to be made by hand. This is the same convention as the
-non-alternating total Čech complex uses.
-
-The zero object of `AddCommGrpCat` used by the extension by zero is the one coming from the
-abelian structure, which is also the one used to build the non-alternating total Čech complex
-with which the alternating one is compared.
-
-The space and the coefficient universes are independent, and so is the index universe; Čech
-cochains for a family indexed by `I : Type v` and coefficients in `AddCommGrpCat.{w}` live in
-`AddCommGrpCat.{max v w}`.
 
 ## References
 
@@ -106,21 +86,16 @@ differential. -/
 lemma cochainMap_cechD (a : F ⟶ G) (p : ℕ) (s : Cochain U F p) :
     cochainMap U a (p + 1) (cechD U F p s) = cechD U G p (cochainMap U a p s) := by
   funext i
-  change a.app (op (inter U i)) (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-      restr F (inter_le_omit U i j) (s (i ∘ j.succAbove))) =
-    ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
-      restr G (inter_le_omit U i j) (a.app _ (s (i ∘ j.succAbove)))
-  rw [map_sum]
+  rw [cochainMap_apply, cechD_apply, cechD_apply, map_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [map_zsmul, ← restr_app a (inter_le_omit U i j)]
+  exact (map_zsmul _ _ _).trans (congrArg _ (restr_app a (inter_le_omit U i j) _).symm)
 
 /-- The action of a morphism of presheaves on Čech cochains preserves the alternating
 condition. -/
 lemma cochainMap_isAlternating (a : F ⟶ G) (p : ℕ) {s : Cochain U F p}
     (hs : IsAlternating U F s) : IsAlternating U G (cochainMap U a p s) := by
   refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-  · change a.app (op (inter U i)) (s i) = 0
-    rw [hs.1 i hi, map_zero]
+  · rw [cochainMap_apply, hs.1 i hi, map_zero]
   · change a.app (op (inter U (i ∘ Equiv.swap j k))) (s (i ∘ Equiv.swap j k)) = _
     rw [hs.2 i j k hjk, map_neg]
     congr 1

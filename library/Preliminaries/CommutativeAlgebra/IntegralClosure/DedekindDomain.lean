@@ -2,12 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/IntegralClosure/DedekindDomain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.GroupWithZero.Submonoid.CancelMulZero
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Localization.AtPrime.Extension
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CommutativeAlgebra.KrullAkizuki.DominatingDimOne
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.CommutativeAlgebra.Ideal.Over.HeightOne
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The integral closure of a one-dimensional Noetherian domain
@@ -33,9 +71,7 @@ section CoFG
 
 variable {A : Type*} [CommRing A] {M : Type*} [AddCommGroup M] [Module A M]
 
-/-- Converse of `Submodule.FG.cofg_of_codisjoint`: a co-finitely generated submodule `N` is
-codisjoint from a finitely generated submodule, namely the span of lifts of generators of
-`M ⧸ N`. -/
+/-- A co-finitely generated submodule is codisjoint from some finitely generated submodule. -/
 private lemma exists_fg_codisjoint {N : Submodule A M} (hN : N.CoFG) :
     ∃ P : Submodule A M, P.FG ∧ Codisjoint P N := by
   classical
@@ -51,9 +87,7 @@ private lemma exists_fg_codisjoint {N : Submodule A M} (hN : N.CoFG) :
   rw [h1, Submodule.ker_mkQ, Submodule.comap_top] at h2
   exact h2.symm
 
-/-- **Co-finite generation of `𝔞M` is multiplicative in `𝔞`.** This is the heart of
-Krull–Akizuki: if `P + IM = M` with `P` finitely generated and `Q + JM = M` with `Q` finitely
-generated, then `IM = IQ + IJM`, so `(P + IQ) + IJM = M` with `P + IQ` finitely generated. -/
+/-- If `I M` and `J M` are co-finitely generated in `M`, then so is `I J M`. -/
 private lemma cofg_mul_smul_top [IsNoetherianRing A] {I J : Ideal A}
     (hI : (I • (⊤ : Submodule A M)).CoFG) (hJ : (J • (⊤ : Submodule A M)).CoFG) :
     ((I * J) • (⊤ : Submodule A M)).CoFG := by
@@ -67,8 +101,8 @@ private lemma cofg_mul_smul_top [IsNoetherianRing A] {I J : Ideal A}
   rw [sup_assoc, ← key]
   exact codisjoint_iff.mp hP
 
-/-- Co-finite generation of `𝔞M` in `𝔞` passes to any product of ideals; the empty product is
-the statement that `⊤` is co-finitely generated. -/
+/-- If `I M` is co-finitely generated for each `I` in a finite family of ideals, then so is the
+product of the family times `M`. -/
 private lemma cofg_multisetProd_smul_top [IsNoetherianRing A] {T : Multiset (Ideal A)}
     (h : ∀ I ∈ T, (I • (⊤ : Submodule A M)).CoFG) :
     (T.prod • (⊤ : Submodule A M)).CoFG := by
@@ -77,12 +111,10 @@ private lemma cofg_multisetProd_smul_top [IsNoetherianRing A] {T : Multiset (Ide
   | cons I T ih =>
     rw [Multiset.prod_cons]
     exact cofg_mul_smul_top (h I (T.mem_cons_self I))
-      (ih fun J hJ => h J (Multiset.mem_cons_of_mem hJ))
+      (ih fun J hJ ↦ h J (Multiset.mem_cons_of_mem hJ))
 
-/-- **The finiteness behind Krull–Akizuki.** Over a Noetherian ring of dimension at most one, if
-`M ⧸ 𝔪M` is a finite module for every maximal ideal `𝔪`, then `M ⧸ xM` is finite for every
-nonzero `x`: the minimal primes of `(x)` are finitely many and maximal, and some power of their
-product lies in `(x)`. -/
+/-- Over a Noetherian ring of dimension at most one, if `M ⧸ 𝔪 M` is finite for every maximal ideal
+`𝔪`, then `M ⧸ x M` is finite for every nonzero `x`. -/
 private lemma cofg_span_singleton_smul_top [IsNoetherianRing A] [Ring.DimensionLEOne A]
     (h : ∀ m : Ideal A, m.IsMaximal → (m • (⊤ : Submodule A M)).CoFG) {x : A} (hx : x ≠ 0) :
     ((Ideal.span {x} : Ideal A) • (⊤ : Submodule A M)).CoFG := by
@@ -91,32 +123,29 @@ private lemma cofg_span_singleton_smul_top [IsNoetherianRing A] [Ring.DimensionL
     (IsNoetherian.noetherian _)
   obtain ⟨F, hF⟩ : ∃ F : Finset (Ideal A), ∀ p, p ∈ F ↔ p ∈ (Ideal.span {x}).minimalPrimes :=
     ⟨(Ideal.finite_minimalPrimes_of_isNoetherianRing A (Ideal.span {x})).toFinset,
-      fun _ => Set.Finite.mem_toFinset _⟩
-  have hmem : ∀ p ∈ (n + 1) • F.val, p ∈ (Ideal.span {x}).minimalPrimes := fun p hp =>
+      fun _ ↦ Set.Finite.mem_toFinset _⟩
+  have hmem : ∀ p ∈ (n + 1) • F.val, p ∈ (Ideal.span {x}).minimalPrimes := fun p hp ↦
     (hF p).mp (Finset.mem_val.mp (Multiset.mem_nsmul.mp hp).2)
-  have hmax : ∀ p ∈ (n + 1) • F.val, p.IsMaximal := fun p hp => by
-    refine Ring.DimensionLEOne.maximalOfPrime (fun h0 => hx ?_) (hmem p hp).1.1
+  have hmax : ∀ p ∈ (n + 1) • F.val, p.IsMaximal := fun p hp ↦ by
+    refine Ring.DimensionLEOne.maximalOfPrime (fun h0 ↦ hx ?_) (hmem p hp).1.1
     have hxp := (hmem p hp).1.2
     rw [h0, Ideal.span_le, Set.singleton_subset_iff] at hxp
     simpa using hxp
   have hle : ((n + 1) • F.val).prod ≤ Ideal.span {x} := by
     have h1 : F.val.prod ≤ (Ideal.span {x} : Ideal A).radical := by
       rw [← Ideal.sInf_minimalPrimes]
-      exact le_sInf fun q hq => Ideal.le_of_dvd (Multiset.dvd_prod ((hF q).mpr hq))
+      exact le_sInf fun q hq ↦ Ideal.le_of_dvd (Multiset.dvd_prod ((hF q).mpr hq))
     calc ((n + 1) • F.val).prod = F.val.prod ^ (n + 1) := Multiset.prod_nsmul _ _
       _ ≤ (Ideal.span {x} : Ideal A).radical ^ (n + 1) := Ideal.pow_right_mono h1 _
       _ ≤ (Ideal.span {x} : Ideal A).radical ^ n := Ideal.pow_le_pow_right (Nat.le_succ n)
       _ ≤ Ideal.span {x} := hn
   exact Submodule.CoFG.of_le (Submodule.smul_mono_left hle)
-    (cofg_multisetProd_smul_top fun p hp => h p (hmax p hp))
+    (cofg_multisetProd_smul_top fun p hp ↦ h p (hmax p hp))
 
 end CoFG
 
-/-- **Krull–Akizuki**, in the form used for 09IG: an integral extension `C` of a Noetherian ring
-`A` of dimension at most one, with `C` a domain, is Noetherian as soon as `𝔪C` is co-finitely
-generated as an `A`-submodule of `C` for every maximal ideal `𝔪` of `A`. A nonzero ideal `I` of
-`C` contains a nonzero `x ∈ A`, and `I ⧸ xC` is an `A`-submodule of the Noetherian `A`-module
-`C ⧸ xC`. -/
+/-- Let `C` be a domain that is integral over a Noetherian ring `A` of dimension at most one. If
+`C ⧸ 𝔪 C` is a finite `A`-module for every maximal ideal `𝔪` of `A`, then `C` is Noetherian. -/
 private lemma isNoetherianRing_of_cofg_maximal_smul_top {A : Type*} [CommRing A] [Nontrivial A]
     [IsNoetherianRing A] [Ring.DimensionLEOne A] {C : Type*} [CommRing C] [IsDomain C]
     [Algebra A C] [Algebra.IsIntegral A C]
@@ -143,9 +172,8 @@ private lemma isNoetherianRing_of_cofg_maximal_smul_top {A : Type*} [CommRing A]
   rw [Submodule.ker_mkQ, inf_of_le_right hJI, hJ]
   exact Submodule.fg_span (Set.finite_singleton _)
 
-/-- The generic fibre of `Spec C → Spec A` is finite: it is a `κ(⊥)`-subspace of the generic
-fibre of `Spec L → Spec A`, which is finite because quasi-finiteness composes along
-`A ⊆ K ⊆ L`. -/
+/-- The generic fibre of the integral closure of a domain in a finite extension of its fraction
+field is finite. -/
 private lemma finite_fiber_bot (A K L C : Type*) [CommRing A] [IsDomain A]
     [Field K] [Algebra A K] [IsFractionRing A K]
     [Field L] [Algebra K L] [FiniteDimensional K L] [Algebra A L] [IsScalarTower A K L]
@@ -161,8 +189,8 @@ private lemma finite_fiber_bot (A K L C : Type*) [CommRing A] [IsDomain A]
   exact Module.Flat.lTensor_preserves_injective_linearMap _
     (IsIntegralClosure.algebraMap_injective C A L)
 
-/-- The fibre of `Spec C → Spec A` over a maximal ideal is finite: it is `C ⧸ 𝔪C`, which 031F
-makes a finite `κ(𝔪)`-module, hence a finite `A`-module. -/
+/-- If `C ⧸ 𝔪 C` is a finite `A`-module for a maximal ideal `𝔪` of `A`, then so is the fibre of `C`
+over `𝔪` as a `κ(𝔪)`-module. -/
 private lemma finite_fiber_of_isMaximal (A C : Type*) [CommRing A] [CommRing C] [Algebra A C]
     (m : Ideal A) [m.IsMaximal] [Module.Finite A (C ⧸ m.map (algebraMap A C))] :
     Module.Finite m.ResidueField (m.Fiber C) := by
@@ -174,22 +202,12 @@ private lemma finite_fiber_of_isMaximal (A C : Type*) [CommRing A] [CommRing C] 
   have : Module.Finite A (m.Fiber C) := .of_surjective e.symm.toLinearMap e.symm.surjective
   exact Module.Finite.of_restrictScalars_finite A m.ResidueField (m.Fiber C)
 
-/-- **Variant of Krull–Akizuki.** Let `A` be a Noetherian domain of Krull dimension at most one
-with fraction field `K`, let `L/K` be a finite field extension and let `C` be the integral closure
-of `A` in `L`. Then `C` is a Dedekind domain, the map `Spec(C) → Spec(A)` is surjective, and `C`
-is quasi-finite over `A`; the latter says that every fibre `κ(𝔭) ⊗[A] C` is a finite-dimensional
-`κ(𝔭)`-vector space, whence `Spec(C) → Spec(A)` has finite fibres and induces finite residue field
-extensions. Neither `A` integrally closed nor `L/K` separable is assumed, so `C` need not be a
-finite `A`-algebra. -/
-@[stacks 09IG "Finite fibres and finiteness of the induced residue field extensions are packaged
-as `Algebra.QuasiFinite A C`, from which they follow by name; `dim A = 1` is weakened to
-`Ring.DimensionLEOne A`.",
-  ega "0 23.2.6" "residue extensions",
-  ega "0 23.2.8" "(ii), dim ≤ 1",
-  ega "0 23.2.7" "partial",
-  ega "IV 18.9.7.8" "more general",
-  ega "IV 9.5.7" "B is a Dedekind ring"]
-public theorem _root_.IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
+/-- Let `A` be a Noetherian domain of dimension at most one with fraction field `K`, let `L/K` be a
+finite field extension and let `C` be the integral closure of `A` in `L`. Then `C` is a Dedekind
+domain, `Spec C → Spec A` is surjective, and `C` is quasi-finite over `A`. See also
+[EGA, 0 23.2.7], [EGA, IV 18.9.7.8], [EGA, 0 23.2.6], [EGA, 0 23.2.8], [EGA, IV 9.5.7]. -/
+@[stacks 09IG]
+theorem _root_.IsIntegralClosure.isDedekindDomain_and_comap_surjective_and_quasiFinite
     (A K L C : Type*) [CommRing A] [IsDomain A] [IsNoetherianRing A] [Ring.DimensionLEOne A]
     [Field K] [Algebra A K] [IsFractionRing A K]
     [Field L] [Algebra K L] [FiniteDimensional K L] [Algebra A L] [IsScalarTower A K L]
@@ -203,20 +221,17 @@ public theorem _root_.IsIntegralClosure.isDedekindDomain_and_comap_surjective_an
   have hAL : Function.Injective (algebraMap A L) := by
     rw [IsScalarTower.algebraMap_eq A K L]
     exact (algebraMap K L).injective.comp (IsFractionRing.injective A K)
-  have : FaithfulSMul A C := (faithfulSMul_iff_algebraMap_injective A C).mpr fun u v huv =>
+  have : FaithfulSMul A C := (faithfulSMul_iff_algebraMap_injective A C).mpr fun u v huv ↦
     hAL (by rw [IsScalarTower.algebraMap_apply A C L, huv,
       ← IsScalarTower.algebraMap_apply A C L])
-  -- the closed fibres, from 031F
-  have hfib : ∀ (m : Ideal A) [m.IsMaximal],
-      Module.Finite (A ⧸ m) (C ⧸ m.map (algebraMap A C)) := fun m _ =>
-    (Ideal.isMaximal_and_finite_primesOver_and_module_finite_quotient A C K L m).2.2.2
-  have hfin : ∀ (m : Ideal A) [m.IsMaximal], Module.Finite A (C ⧸ m.map (algebraMap A C)) :=
-    fun m _ => Module.Finite.trans (A ⧸ m) _
-  have : IsNoetherianRing C := isNoetherianRing_of_cofg_maximal_smul_top fun m hm => by
+  have hfin (m : Ideal A) [m.IsMaximal] : Module.Finite A (C ⧸ m.map (algebraMap A C)) :=
+    have := (Ideal.isMaximal_and_finite_primesOver_and_module_finite_quotient A C K L m).2.2.2
+    .trans (A ⧸ m) _
+  have : IsNoetherianRing C := isNoetherianRing_of_cofg_maximal_smul_top fun m hm ↦ by
     have := hfin m
     rwa [Ideal.smul_top_eq_map]
   have : Ring.DimensionLEOne C := Ring.DimensionLEOne.of_isIntegral A C
-  have : IsIntegrallyClosed C := (isIntegrallyClosed_iff L).mpr fun {x} hx =>
+  have : IsIntegrallyClosed C := (isIntegrallyClosed_iff L).mpr fun {x} hx ↦
     ⟨IsIntegralClosure.mk' C x (isIntegral_trans (R := A) _ hx),
       IsIntegralClosure.algebraMap_mk' _ _ _⟩
   refine ⟨{ ‹IsNoetherianRing C›, ‹Ring.DimensionLEOne C›, ‹IsIntegrallyClosed C› with },
@@ -230,7 +245,3 @@ public theorem _root_.IsIntegralClosure.isDedekindDomain_and_comap_surjective_an
     exact finite_fiber_of_isMaximal A C P
 
 end DCAG.IntegralClosure.KrullAkizuki
-
-namespace IsIntegralClosure
-
-end IsIntegralClosure

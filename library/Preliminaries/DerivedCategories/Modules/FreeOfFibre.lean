@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapMate
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.LocalRing
 public import Preliminaries.MoreOnAlgebra.Perfect.SingleDegreeFibreOverField
 public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedExtensionScalars
 

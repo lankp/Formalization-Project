@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/BirationalIsIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Mathlib.AlgebraicGeometry.FunctionField
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
 public import Preliminaries.Tags.StacksAttribute
@@ -15,22 +17,8 @@ public import SchemeTheory.PropertiesOfSchemes.Normal
 /-!
 # Integral birational morphisms to normal schemes
 
-An integral birational morphism between integral schemes is an isomorphism when its target is
-normal. In particular, this applies to finite birational morphisms.
-
-The point is local on the target: on an affine open `U` of the normal target, the ring of
-sections of the source over the preimage of `U` is integral over `Γ(X, U)` and sits inside the
-common function field, so integral closedness of `Γ(X, U)` forces the two to agree.
-
-## Main results
-
 * `AlgebraicGeometry.isIso_of_isIntegralHom_of_isBirational_of_isNormal`: an integral birational
   morphism of integral schemes with normal target is an isomorphism.
-
-## Implementation notes
-
-The result is stated for integral morphisms, the stronger form in the source. Since finite
-morphisms are integral, it includes the finite case.
 
 ## References
 
@@ -45,8 +33,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- At the generic point of an integral scheme, the stalk is a fraction field of the sections
-over any nonempty affine open containing it. -/
+/-- The local ring of an integral scheme at the generic point is the fraction field of the ring of
+sections of every nonempty affine open. -/
 private theorem isFractionRing_stalk_of_eq_genericPoint
     (Y : Scheme.{u}) [IsIntegral Y] (U : Y.Opens) (hU : IsAffineOpen U)
     [Nonempty U] (x : Y) (hxU : x ∈ U) (hx : x = genericPoint Y) :
@@ -56,8 +44,28 @@ private theorem isFractionRing_stalk_of_eq_genericPoint
   subst x
   exact functionField_isFractionRing_of_isAffineOpen Y U hU
 
-/-- The map on sections of an integral birational morphism of integral schemes with normal
-target over a nonempty affine open is an isomorphism. -/
+/-- For an affine open `U` of the target of a birational morphism of integral schemes, the function
+field of the source is the fraction field of the ring of `U`. -/
+private theorem isFractionRing_functionField_of_isBirational {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsIntegral X] [IsIntegral Y] [IsIso (f.stalkMap (genericPoint X))]
+    (heq : f (genericPoint X) = genericPoint Y) (U : Y.affineOpens)
+    (hU : f (genericPoint X) ∈ U.1) [Nonempty (f ⁻¹ᵁ U.1)] :
+    letI : Algebra Γ(Y, U.1) X.functionField :=
+      (f.app U.1 ≫ X.germToFunctionField (f ⁻¹ᵁ U.1)).hom.toAlgebra
+    IsFractionRing Γ(Y, U.1) X.functionField := by
+  let : Algebra Γ(Y, U.1) X.functionField :=
+    (f.app U.1 ≫ X.germToFunctionField (f ⁻¹ᵁ U.1)).hom.toAlgebra
+  have : Nonempty U.1 := ⟨⟨_, hU⟩⟩
+  let : Algebra Γ(Y, U.1) (Y.presheaf.stalk (f (genericPoint X))) :=
+    (Y.presheaf.germ U.1 (f (genericPoint X)) hU).hom.toAlgebra
+  have : IsFractionRing Γ(Y, U.1) (Y.presheaf.stalk (f (genericPoint X))) :=
+    isFractionRing_stalk_of_eq_genericPoint Y U.1 U.2 _ hU heq
+  exact IsFractionRing.of_algEquiv (R := Γ(Y, U.1)) (K := Y.presheaf.stalk (f (genericPoint X)))
+    { (asIso (f.stalkMap (genericPoint X))).commRingCatIsoToRingEquiv with
+      commutes' := f.germ_stalkMap_apply U.1 (genericPoint X) hU }
+
+/-- An integral birational morphism of integral schemes with normal target is an isomorphism on
+sections over every nonempty affine open. -/
 private theorem isIso_app_of_isIntegralHom_of_isBirational_of_isNormal
     {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIntegral X] [IsIntegral Y]
     [IsIntegralHom f] [IsNormal Y] (hf : IsBirational f)
@@ -79,31 +87,19 @@ private theorem isIso_app_of_isIntegralHom_of_isBirational_of_isNormal
   · intro b
     let A := Γ(Y, U.1)
     let B := Γ(X, f ⁻¹ᵁ U.1)
-    let KY := Y.presheaf.stalk (f (genericPoint X))
     let KX := X.functionField
     let : Algebra A B := (f.app U.1).hom.toAlgebra
     let : Algebra A KX := ((f.app U.1) ≫ X.germToFunctionField (f ⁻¹ᵁ U.1)).hom.toAlgebra
-    let : Algebra A KY :=
-      (Y.presheaf.germ U.1 (f (genericPoint X)) hfxU).hom.toAlgebra
-    let : IsFractionRing A KY :=
-      isFractionRing_stalk_of_eq_genericPoint Y U.1 U.2 _ hfxU heq
-    let e : KY ≃ₐ[A] KX :=
-      { (asIso (f.stalkMap (genericPoint X))).commRingCatIsoToRingEquiv with
-        commutes' := fun a ↦ by
-          change f.stalkMap (genericPoint X)
-              (Y.presheaf.germ U.1 (f (genericPoint X)) hfxU a) =
-            X.germToFunctionField (f ⁻¹ᵁ U.1) (f.app U.1 a)
-          exact f.germ_stalkMap_apply U.1 (genericPoint X) hfxU a }
-    let : IsFractionRing A KX := IsFractionRing.of_algEquiv e
-    let : IsScalarTower A B KX := IsScalarTower.of_algebraMap_eq' rfl
+    have : IsFractionRing A KX := isFractionRing_functionField_of_isBirational f heq U hfxU
+    have : IsScalarTower A B KX := IsScalarTower.of_algebraMap_eq' rfl
     have hb : _root_.IsIntegral A b := f.isIntegral_app U.1 U.2 b
     obtain ⟨a, ha⟩ := (isIntegrallyClosed_iff KX).mp
       ((isNormal_iff_forall_affineOpen_normal Y).mp inferInstance U ‹_›)
       (x := X.germToFunctionField (f ⁻¹ᵁ U.1) b) (hb.map (IsScalarTower.toAlgHom A B KX))
     exact ⟨a, X.germToFunctionField_injective (f ⁻¹ᵁ U.1) ha⟩
 
-/-- **Stacks Project, Tag 0AB1.** An integral birational morphism of integral schemes whose
-target is normal is an isomorphism. -/
+/-- **Stacks 0AB1.** An integral birational morphism of integral schemes with normal target is an
+isomorphism. -/
 @[stacks 0AB1,
   ega "IV 8.12.10.1" "more general",
   ega "II 6.1.15",

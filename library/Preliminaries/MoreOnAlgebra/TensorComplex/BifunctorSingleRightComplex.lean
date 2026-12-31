@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/BifunctorSingleRightComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,13 +12,9 @@ public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRight
 /-!
 # `Tot(F(K, N[0]))` is `F(-, N)` applied degreewise to `K`
 
-Let `F : C₁ ⥤ C₂ ⥤ D` be a bifunctor between preadditive categories preserving zero morphisms in
-each variable, let `K` be a cochain complex in `C₁` and let `N` be an object of `C₂`. The
-degree-`i` term of `Tot(F(K, N[0]))` is `F(K^i, N)`, and the differential is `F(d_K, N)`: the
-total differential is the sum of two terms, and the one coming from the second variable vanishes
-because `N[0]` has zero differential. The sign the first term would carry is `+1` in the Koszul
-convention, so the comparison is an isomorphism of complexes onto the degreewise image of `K`
-under `F(-, N)`.
+Let `F : C₁ ⥤ C₂ ⥤ D` be a bifunctor between preadditive categories preserving zero morphisms, `K` a
+cochain complex in `C₁` and `N` an object of `C₂`.  Then `Tot(F(K, N[0]))` is the complex with terms
+`F(K^i, N)`.
 
 ## Main results
 
@@ -86,12 +83,12 @@ theorem singleRightι_d (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel i j) :
 def singleRightIsoMapBifunctor [(F.flip.obj N).Additive] :
     ((F.flip.obj N).mapHomologicalComplex (ComplexShape.up ℤ)).obj K ≅
       mapBifunctor K ((CochainComplex.singleFunctor C₂ 0).obj N) F (ComplexShape.up ℤ) :=
-  Hom.isoOfComponents (fun i => (mapBifunctorSingleRightXIso F K N i).symm) fun i j hij => by
+  Hom.isoOfComponents (fun i ↦ (mapBifunctorSingleRightXIso F K N i).symm) fun i j hij ↦ by
     rw [Iso.symm_hom, Iso.symm_hom, mapBifunctorSingleRightXIso_inv,
       mapBifunctorSingleRightXIso_inv,
       Category.assoc, singleRightι_d F K N i j hij]
     simp only [Functor.mapHomologicalComplex_obj_d, Functor.flip_obj_map, ← Category.assoc]
-    exact congrArg (fun g => g ≫ singleRightι F K N j)
+    exact congrArg (fun g ↦ g ≫ singleRightι F K N j)
       ((F.map (K.d i j)).naturality (singleObjXSelf (ComplexShape.up ℤ) 0 N).inv)
 
 /-- `Tot(F(K, N[0]))` is isomorphic to `F(-, N)` applied degreewise to `K`. -/
@@ -101,5 +98,3 @@ def mapBifunctorSingleRightIso [(F.flip.obj N).Additive] :
   (singleRightIsoMapBifunctor F K N).symm
 
 end HomologicalComplex
-
-end

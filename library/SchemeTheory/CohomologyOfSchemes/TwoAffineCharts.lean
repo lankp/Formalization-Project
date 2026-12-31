@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.CohomologyOfSheaves.CechToCohomology.AcyclicCovering
+import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
 import Preliminaries.CohomologyOfSheaves.CechToCohomology.AffineCovering
 public import SchemeTheory.CohomologyOfSchemes.DerivedSections
 import SchemeTheory.MoreOnFlatness.Topologies.WeakNormalization.TwoGeneratorCohomology

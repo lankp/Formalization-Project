@@ -5,9 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.FreeGradedModule
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedForgetRightAdjoint
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedRelativeTensorUnitor
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleShift
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedRegularModule
 
 /-!
 # Homomorphisms out of a shifted regular graded module
@@ -79,13 +78,13 @@ theorem shiftedRegularHomApp_smul (p i : ℤ) (U : Cᵒᵖ) (y : (A.piece (p + -
     (b : (A.piece i).val.obj U) (z : (A.piece (p + i + -d)).val.obj U)
     (hz : HEq z ((A.mul (p + -d) i).app U y b)) :
     shiftedRegularHomApp N x (p + i) U z = N.smul p i U (shiftedRegularHomApp N x p U y) b := by
-  rw [shiftedRegularHomApp_apply, shiftedRegularHomApp_apply, Cofree.smul_castHom_left]
+  rw [shiftedRegularHomApp_apply, shiftedRegularHomApp_apply, smul_castHom_left]
   apply eq_of_heq
   refine (heq_castHom _ _ _ _).trans (HEq.trans ?_ (heq_castHom _ _ _ _).symm)
   refine HEq.trans ?_ (N.smul_mul d (p + -d) i U _ y b).symm
   have hdeg : p + -d + i = p + i + -d := by lia
   rw [show z = castHom A.piece hdeg U ((A.mul (p + -d) i).app U y b) from
-    eq_of_heq (hz.trans (heq_castHom _ _ _ _).symm), Cofree.smul_castHom_right]
+    eq_of_heq (hz.trans (heq_castHom _ _ _ _).symm), smul_castHom_right]
   exact heq_castHom _ _ _ _
 
 /-- The homomorphism `A(-d) ⟶ N` of graded modules attached to a global section `x` of `N` of
@@ -133,7 +132,7 @@ theorem shiftedRegularHom_sectionOfShiftedRegularHom
       ((A.mul (d + -d) (k + -d)).app U
         (castHom A.piece (by lia : (0 : ℤ) = d + -d) U (A.one.eval U)) y)) ?_
     refine HEq.trans ?_ (A.one_mul (k + -d) U y)
-    exact heq_of_eq_of_heq (Cofree.smul_castHom_left (regularModule A)
+    exact heq_of_eq_of_heq (smul_castHom_left (regularModule A)
       (by lia : (0 : ℤ) = d + -d) U (A.one.eval U) y) (heq_castHom _ _ _ _)
   change castHom N.piece hdeg U (N.smul d (k + -d) U
     ((φ.app d).val.app U ((shiftedOne A d).eval U)) y) = (φ.app k).val.app U y

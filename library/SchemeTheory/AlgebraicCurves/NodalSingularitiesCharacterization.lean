@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/NodalSingularitiesCharacterization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need; docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.RingTheory.AdicCompletion.LocalRing
 public import Preliminaries.Tags.StacksAttribute
@@ -107,16 +113,11 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 public import Mathlib.RingTheory.KrullDimension.Module
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 public import Preliminaries.CommutativeAlgebra.Support.Basic
 public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-public import Preliminaries.MoreOnAlgebra.LocalRings.SquareZeroLifting
-public import Preliminaries.MoreOnAlgebra.LocalRings.ArtinianSmallExtensions
 public import Preliminaries.MoreOnAlgebra.LocalRings.LiftingCriterion
 public import Preliminaries.MoreOnAlgebra.LocalRings.CoefficientFieldsAndRegularity
 public import Mathlib.RingTheory.Henselian
@@ -192,12 +193,10 @@ public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
 public import Preliminaries.CommutativeAlgebra.Henselian.Criteria
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.EtaleSection
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.QuasiFiniteSplit
-public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ArtinianIdempotents
 public import Preliminaries.CommutativeAlgebra.Henselian.FiniteType.Basic.ProductOfLocalRings
 public import Preliminaries.CommutativeAlgebra.NoetherNormalization.Basic
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 public import Mathlib.RingTheory.KrullDimension.Regular
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
 public import Preliminaries.CommutativeAlgebra.Nagata.CompleteLocalRing
@@ -242,8 +241,7 @@ public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
 public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.OfTensorProductBijective
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.OneGeneratorStep
-public import Preliminaries.CommutativeAlgebra.DimensionFormula.GeneratorInduction
+public import Preliminaries.CommutativeAlgebra.DimensionFormula.Basic
 public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
 public import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
 public import Mathlib.RingTheory.LocalRing.Length
@@ -293,13 +291,13 @@ public import Mathlib.Algebra.CharP.Reduced
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
 public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 public import Preliminaries.CommutativeAlgebra.Separable.Basic
-public import SchemeTheory.MorphismsOfSchemes.BirationalDenseOpenIso.Basic
+public import SchemeTheory.MorphismsOfSchemes.Birational.ClosedDenseOpenIso
 public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 public import SchemeTheory.Varieties.NormalizationFieldExtension.Basic
 public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
 public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Reduction
-public import SchemeTheory.MorphismsOfSchemes.NormalizationBirational.Basic
+public import SchemeTheory.MorphismsOfSchemes.Normalization.GenericPointResidueSpectrum
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.BaseChange
 public import SchemeTheory.Varieties.FindingAffineOpens.OpenImmersionCriterion
 public import SchemeTheory.Varieties.GeometricFieldChange.QuasiFiniteCodimensionOne
@@ -321,7 +319,6 @@ public import Mathlib.RingTheory.SurjectiveOnStalks
 public import Mathlib.Algebra.Group.Pi.Units
 public import Mathlib.RingTheory.Localization.Ideal
 public import Mathlib.AlgebraicGeometry.Fiber
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Stalk
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.Topology.Irreducible
 public import Mathlib.AlgebraicGeometry.Morphisms.Integral
@@ -374,7 +371,6 @@ public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.Regular
 public import Mathlib.RingTheory.Extension.Cotangent.Basic
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Mathlib.RingTheory.MvPolynomial.Ideal
-public import Preliminaries.CommutativeAlgebra.MvPowerSeries.Noetherian
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
 public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
@@ -431,80 +427,26 @@ public import Mathlib.RingTheory.Polynomial.RationalRoot
 public import Mathlib.RingTheory.PowerSeries.Inverse
 
 /-!
-# The characterizations of a split node
+# Trivial field extensions are separable
 
-Let `k` be a field, `X` a one-dimensional scheme locally of finite type over `k` and `x ∈ X` a
-closed point. Three conditions on `x` agree: that `x` be a split node; that `x` be a node with
-exactly two points of the normalization `X^ν` above it, both with residue field `k`; and that
-the completed local ring `𝒪^∧_{X,x}` be the split-node power-series algebra `k[[x, y]]/(x y)`
-over `k`.
-
-This is Stacks Tag 0CBW. Condition (4) of the source is the placeholder "add more here" and
-carries no mathematical content, so the equivalence proved is that of conditions (1), (2) and
-(3).
+Separable field extensions, in the sense that includes transcendental ones, contain the trivial
+ones.
 
 ## Main results
 
-* `DCAG.Curves.isSeparableExtension_of_bijective_algebraMap` — a field extension with
-  bijective structure map is separable.
-
-## Implementation notes
-
-The completed local ring is Mathlib's `AdicCompletion` at the maximal ideal of the stalk, and
-the `k`-algebra structure on the stalk is the one induced by the germ at `x` of the structure
-morphism, as everywhere in the node files. The split-node algebra is the quotient of
-`MvPowerSeries (Fin 2) k` by the ideal generated by the product of the two variables.
-
-All three conditions run through the branch count. Splitness of the quadratic algebra of Tag
-0CBT is two branches, by
-`DCAG.Curves.nonempty_quadraticAlgebra_algEquiv_prod_iff_numberOfBranches_eq_two`; two
-branches is the split-node presentation of the completion over the *residue field*
-(`DCAG.Curves.nonempty_algEquiv_adicCompletion_quotient_X_mul_X_iff_numberOfBranches_eq_two`),
-and the residue field is `k` at a split node, so that presentation may be read with
-coefficients in `k` after transporting along the coefficient isomorphism; and two branches is
-two points of the fibre of the normalization
-(`AlgebraicGeometry.numberOfBranches_eq_encard_normalizationFiber`, Tag 0C1S), which is the
-count in condition (2).
-
-The two points of condition (2) are named rather than counted, and the fibre is asserted to be
-exactly the pair, which is the source's "there are exactly two points". That their residue
-fields are `k` is `DCAG.Curves.bijective_fieldToResidue_normalization_of_isNodalAlgebra`, and
-the converse passage from `κ(x₁) = k` back to `κ(x) = k` is
-`DCAG.Curves.bijective_fieldToResidue_of_bijective_fieldToResidue_normalization`; both live
-in `StacksFrontier/AlgebraicGeometry/Curves/SplitNodeNormalizationFibre.lean`, which reads them
-off the identification of the normalization fibre with the quadratic algebra of Tag 0CBT.
-
-Condition (3) returns condition (1) with no nodality assumed. The presentation of the
-completion forces `κ(x) = k`, because the residue field of a local quotient of a power-series
-ring over `k` is `k` — a power series has the same residue as its constant term, and the
-residue field of a local ring is that of its completion — and hence makes `κ(x)/k` separable;
-the presentation also exhibits the completion as a nodal one with the isotropic coefficient
-triple `(0, 1, 0)`, since `nodalBinaryQuadratic 0 1 0` is `x y`. Those two together are
-condition (3) of `DCAG.Curves.isNodalAlgebra_tfae` (Tag 0C49), whose condition (1) is that
-`𝒪_{X,x}` be a nodal `k`-algebra; nodality of `x` is then condition (2) ⟹ condition (1) of the
-six equivalent conditions of Tag 0C4D, `DCAG.Curves.isNode_tfae_of_isClosed`.
-
-## References
-
-* [Stacks Project, Tag 0CBW](https://stacks.math.columbia.edu/tag/0CBW)
-* [Stacks Project, Tag 0CBV](https://stacks.math.columbia.edu/tag/0CBV)
-* [Stacks Project, Tag 0CBU](https://stacks.math.columbia.edu/tag/0CBU)
-* [Stacks Project, Tag 0CBT](https://stacks.math.columbia.edu/tag/0CBT)
-* [Stacks Project, Tag 0C4D](https://stacks.math.columbia.edu/tag/0C4D)
-* [Stacks Project, Tag 0C49](https://stacks.math.columbia.edu/tag/0C49)
-* [Stacks Project, Tag 0C1S](https://stacks.math.columbia.edu/tag/0C1S)
+* `DCAG.Curves.isSeparableExtension_of_bijective_algebraMap`: a field extension `K/k` with
+  `k ⟶ K` bijective is separable.
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory AlgebraicGeometry IsLocalRing
 open scoped TensorProduct
 
 universe u v
 
 namespace DCAG.Curves
 
-/-- A field extension whose structure map is bijective is separable. -/
+/-- A field extension `K/k` for which `k ⟶ K` is bijective is separable. -/
 public theorem isSeparableExtension_of_bijective_algebraMap (k : Type u) (K : Type v) [Field k]
     [Field K] [Algebra k K] (h : Function.Bijective (algebraMap k K)) :
     Algebra.IsSeparableExtension k K := by

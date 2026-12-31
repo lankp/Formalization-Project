@@ -2,292 +2,243 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/NoetherianRing/CompleteNoetherian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.GradedNoetherian
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.RingTheory.AdicCompletion.Completeness
+public import Mathlib.RingTheory.DedekindDomain.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+public import Mathlib.RingTheory.LocalRing.ResidueField.Defs
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.Basic
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Completion for Noetherian rings
+# The completion of a ring along an ideal with Noetherian quotient
 
-From the Noetherianity of the associated-graded module, every ideal `K` of a ring `S` with `J`
-finitely generated and `S ⧸ J` Noetherian admits a finite family with the single-step
-approximation property (`exists_approx_generators`); completeness turns that family into a
-generating set (`fg_of_approx_generators`). Hence a ring complete with respect to a finitely
-generated ideal `J` with `S ⧸ J` Noetherian is Noetherian (`noetherian_of_isAdicComplete_fg`),
-and the `I`-adic completion of `R` with `R ⧸ I` Noetherian and `I` finitely generated is
-Noetherian and `I R^∧`-adically complete (`completion_noetherian`, Stacks 05GH).
+## Main results
+
+* `isNoetherianRing_of_isAdicComplete_of_fg`: a ring that is complete along a finitely generated
+  ideal `J` with `S ⧸ J` Noetherian is Noetherian.
+* `isNoetherianRing_of_isAdicComplete_maximalIdeal`: a complete local ring with finitely generated
+  maximal ideal is Noetherian.
+* `isNoetherianRing_and_isAdicComplete_adicCompletion`: if `R ⧸ I` is Noetherian and `I` is finitely
+  generated, then the completion `R^∧` is Noetherian, and complete along `I R^∧`.
+* `AdicCompletion.isNoetherianRing`: the completion of a Noetherian ring along an ideal is
+  Noetherian.
+
+## References
+
+* [Stacks Project, Tag 0316](https://stacks.math.columbia.edu/tag/0316)
+* [Stacks Project, Tag 032B](https://stacks.math.columbia.edu/tag/032B)
+* [Stacks Project, Tag 05GH](https://stacks.math.columbia.edu/tag/05GH)
 -/
 
 @[expose] public section
 
 open AdicCompletion
 
-/-- **Leading-form finiteness: the Noetherian core of Stacks 05GH.**
+open MvPolynomial in
+/-- The value of a form of degree `n` with coefficients in `J` at a tuple in `J` lies in
+`Jⁿ⁺¹`. -/
+private lemma eval_mem_pow_succ {S σ : Type*} [CommRing S] {J : Ideal S} {a : σ → S}
+    (ha : ∀ i, a i ∈ J) {n : ℕ} {F : MvPolynomial σ S} (hF : F.IsHomogeneous n)
+    (hJ : ∀ m, F.coeff m ∈ J) : eval a F ∈ J ^ (n + 1) := by
+  rw [eval_eq, pow_succ']
+  refine Ideal.sum_mem _ fun m hm ↦ Ideal.mul_mem_mul (hJ m) ?_
+  have hdeg : ∑ i ∈ m.support, m i = n := by
+    simpa [Finsupp.weight_apply, Finsupp.sum] using hF (mem_support_iff.1 hm)
+  rw [← hdeg, ← Finset.prod_pow_eq_pow_sum]
+  exact Ideal.prod_mem_prod fun i _ ↦ Ideal.pow_mem_pow (ha i) _
 
-Given generators `a : Fin t → S` of `J` and `S ⧸ J` Noetherian, every ideal `K ⊆ S` admits a
-finite family `f : Fin r → S` of elements of `K` with orders `d` (`f k ∈ J^(d k)`) having the
-single-step approximation property: for every `N` and every `x ∈ K ∩ J^N` there are
-coefficients `s k ∈ J^(N - d k)` with `x - ∑ k, s k * f k ∈ J^(N+1)`.
-
-The leading forms of `K` span a `P`-submodule `L` of the Noetherian `P`-module
-`grModule S J` (`P = MvPolynomial (Fin t) (S ⧸ J)`), so `L` is finitely generated; a finite
-set of homogeneous leading forms of `K` therefore spans it, and lifting these gives the
-family `f` with orders `d`.  Projecting the resulting `P`-linear relation to degree `N` and
-reading off `S`-coefficients (`component_smul_lof`) produces the witnesses `s`. -/
-lemma leadingForm_core
-    (S : Type*) [CommRing S] (J : Ideal S) (t : ℕ) (a : Fin t → S)
-    (ha : J = Ideal.span (Set.range a)) (hquot : IsNoetherianRing (S ⧸ J))
-    (K : Ideal S) :
-    ∃ (r : ℕ) (f : Fin r → S) (d : Fin r → ℕ),
-      (∀ k, f k ∈ K) ∧ (∀ k, f k ∈ J ^ (d k)) ∧
-      (∀ (N : ℕ) (x : S), x ∈ K → x ∈ J ^ N →
-        ∃ s : Fin r → S, (∀ k, s k ∈ J ^ (N - d k)) ∧ x - ∑ k, s k * f k ∈ J ^ (N + 1)) := by
+open MvPolynomial in
+/-- Let `G i` be finitely many forms of degree `d i`. A form of degree `n` in the ideal they
+generate is a combination of the `G i` with coefficients forms of degree `n - d i`, which are zero
+for `d i > n`. -/
+private lemma exists_isHomogeneous_sum_mul_eq {R σ ι : Type*} [CommRing R] [Fintype ι]
+    {G : ι → MvPolynomial σ R} {d : ι → ℕ} (hG : ∀ i, (G i).IsHomogeneous (d i)) {n : ℕ}
+    {F : MvPolynomial σ R} (hF : F.IsHomogeneous n) (hFG : F ∈ Ideal.span (Set.range G)) :
+    ∃ c : ι → MvPolynomial σ R,
+      (∀ i, (c i).IsHomogeneous (n - d i) ∧ (n < d i → c i = 0)) ∧ ∑ i, c i * G i = F := by
   classical
-  let := grModulePModule S J t a ha
-  set P := MvPolynomial (Fin t) (S ⧸ J) with hP
-  have : IsNoetherianRing P := MvPolynomial.isNoetherianRing
-  have hNoeth : IsNoetherian P (grModule S J) := grModule_noetherian S J t a ha hquot
-  -- homogeneous injection (S-linear)
-  set lf : ∀ (n : ℕ), grPiece S J n → grModule S J :=
-    fun n x => (DirectSum.lof S ℕ (fun n => grPiece S J n) n x : grModule S J) with hlf
-  -- the set of all homogeneous leading forms of K
-  set Lset : Set (grModule S J) :=
-    {y | ∃ (n : ℕ) (w : (J ^ n : Ideal S)), (w : S) ∈ K ∧ y = lf n (grMk S J n w)} with hLset
-  -- the P-submodule generated by the homogeneous leading forms
-  set L : Submodule P (grModule S J) := Submodule.span P Lset with hLdef
-  -- L is finitely generated (Noetherian module)
-  have hLfg : L.FG := IsNoetherian.noetherian L
-  -- a finite subset of the homogeneous leading forms already spans L
-  obtain ⟨T, hTsub, hTspan⟩ := (Submodule.fg_span_iff_fg_span_finset_subset Lset).mp hLfg
-  -- index T by Fin r
-  set r := T.card with hr
-  set e : Fin r ≃ {x // x ∈ T} := (T.equivFin).symm with he
-  set g : Fin r → grModule S J := fun k => (e k : grModule S J) with hg
-  -- each generator is a homogeneous leading form of K
-  have hgLset : ∀ k, g k ∈ Lset := fun k => hTsub (e k).property
-  -- choose the degree and lifted witness for each generator
-  have hchoose : ∀ k, ∃ (n : ℕ) (w : (J ^ n : Ideal S)),
-      (w : S) ∈ K ∧ g k = lf n (grMk S J n w) := hgLset
-  choose nn ww hwwK hwwval using hchoose
-  -- the family `f`, orders `d`
-  refine ⟨r, fun k => (ww k : S), nn, hwwK, fun k => (ww k).property, ?_⟩
-  -- span over Fin r equals L
-  have hgspan : Submodule.span P (Set.range g) = L := by
-    rw [hLdef, hTspan]
-    congr 1
-    rw [hg]
-    ext y
-    constructor
-    · rintro ⟨k, rfl⟩; exact (e k).property
-    · intro hy; exact ⟨e.symm ⟨y, hy⟩, by simp⟩
-  intro N x hxK hxJ
-  -- the leading form of x is in Lset hence in L = span P (range g)
-  have hxLset : lf N (grMk S J N ⟨x, hxJ⟩) ∈ Lset := ⟨N, ⟨x, hxJ⟩, hxK, rfl⟩
-  have hxL : lf N (grMk S J N ⟨x, hxJ⟩) ∈ Submodule.span P (Set.range g) := by
-    rw [hgspan, hLdef]; exact Submodule.subset_span hxLset
-  rw [Submodule.mem_span_range_iff_exists_fun P] at hxL
-  obtain ⟨pp, hpp⟩ := hxL
-  -- for each generator, read off the degree-N coefficient `s k`
-  have hcoef : ∀ k, ∃ (s : S) (hs : s ∈ (J ^ (N - nn k) : Ideal S)),
-      DirectSum.component S ℕ (fun n => grPiece S J n) N
-          (grModuleRingHom S J t a ha (pp k)
-            (DirectSum.lof S ℕ (fun n => grPiece S J n) (nn k) (grMk S J (nn k) (ww k))))
-        = grMk S J N ⟨s * (ww k), mul_pow_sub_mem S J N (nn k) s (ww k) hs (ww k).property⟩ :=
-    fun k => component_smul_lof S J t a ha N (nn k) (ww k) (pp k)
-  choose ss hss hsval using hcoef
-  refine ⟨ss, hss, ?_⟩
-  -- project the span relation to degree N
-  have hproj : grMk S J N ⟨x, hxJ⟩
-      = ∑ k, grMk S J N
-          ⟨ss k * (ww k), mul_pow_sub_mem S J N (nn k) (ss k) (ww k) (hss k) (ww k).property⟩ := by
-    have hcompx : DirectSum.component S ℕ (fun n => grPiece S J n) N
-        (lf N (grMk S J N ⟨x, hxJ⟩)) = grMk S J N ⟨x, hxJ⟩ := by
-      rw [hlf]; exact DirectSum.component.lof_self S N _
-    rw [← hcompx, ← hpp, map_sum]
-    refine Finset.sum_congr rfl (fun k _ => ?_)
-    -- p k • g k = grModuleRingHom (p k) (lof (nn k) (grMk (ww k)))
-    have hsmul : pp k • g k
-        = grModuleRingHom S J t a ha (pp k)
-            (DirectSum.lof S ℕ (fun n => grPiece S J n) (nn k) (grMk S J (nn k) (ww k))) := by
-      rw [hwwval k, hlf]
-      rfl
-    rw [hsmul, hsval k]
-  exact sub_sum_mem_of_grMk_eq_sum S J N Finset.univ ⟨x, hxJ⟩ _ hproj
+  let _ := gradedAlgebra (σ := σ) (R := R)
+  obtain ⟨c, hc⟩ := Submodule.mem_span_range_iff_exists_fun _ |>.1 hFG
+  let 𝒜 := homogeneousSubmodule σ R
+  refine ⟨fun i ↦ if d i ≤ n then (DirectSum.decompose 𝒜 (c i) (n - d i) : MvPolynomial σ R) else 0,
+    fun i ↦ ⟨?_, fun h ↦ ite_eq_right h.not_ge⟩, ?_⟩
+  · dsimp only
+    split_ifs
+    exacts [(DirectSum.decompose 𝒜 (c i) (n - d i)).2, isHomogeneous_zero _ _ _]
+  · rw [← DirectSum.decompose_of_mem_same (homogeneousSubmodule σ R) hF, ← hc,
+      DirectSum.decompose_sum, DFinsupp.finsetSum_apply, AddSubmonoidClass.coe_finsetSum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [smul_eq_mul, DirectSum.coe_decompose_mul_of_right_mem _ _ (hG i), ite_mul, zero_mul]
 
-/-- The single-step approximation property for an ideal `K`, stated with explicit witnesses:
-given generators `a : Fin t → S` of `J` and `S ⧸ J` Noetherian, there is a finite family
-`f : Fin r → S` of elements of `K` with orders `d` (`f k ∈ J^(d k)`) such that every
-`x ∈ K ∩ J^N` satisfies `x - ∑ k, s k * f k ∈ J^(N+1)` for some `s k ∈ J^(N - d k)`.
+open MvPolynomial in
+/-- A form over `S ⧸ J` lifts to a form over `S`. -/
+private lemma exists_isHomogeneous_map_eq {S σ : Type*} [CommRing S] {J : Ideal S} {n : ℕ}
+    {G : MvPolynomial σ (S ⧸ J)} (hG : G.IsHomogeneous n) :
+    ∃ F : MvPolynomial σ S,
+      F.IsHomogeneous n ∧ map (Ideal.Quotient.mk J) F = G ∧ (G = 0 → F = 0) := by
+  by_cases h0 : G = 0
+  · exact ⟨0, isHomogeneous_zero _ _ _, by simp [h0], fun _ ↦ rfl⟩
+  obtain ⟨F, rfl⟩ := map_surjective _ Ideal.Quotient.mk_surjective G
+  refine ⟨homogeneousComponent n F, homogeneousComponent_isHomogeneous _ _, ?_, fun h ↦ absurd h h0⟩
+  rw [← homogeneousComponent_of_mem hG |>.trans (ite_eq_left rfl)]
+  ext m
+  simp only [coeff_map, coeff_homogeneousComponent]
+  split_ifs <;> simp
 
-This unpacks the `⨆`/`⊔` membership of `leadingForm_fg` into the explicit coefficients. -/
-alias gradedLeading_fg := leadingForm_core
+open MvPolynomial in
+/-- Let the form `E` of degree `n` be equal to `∑ Cᵢ Fᵢ` modulo `J`, for forms `Fᵢ` of degree `dᵢ`
+and `Cᵢ` of degree `n - dᵢ`, and let `yᵢ ≡ Fᵢ(a)` modulo `J ^ (dᵢ + 1)`. Then `E(a)` is a
+combination of the `yᵢ` modulo `Jⁿ⁺¹`. -/
+private lemma eval_mem_sup_of_map_eq_sum {S σ ι : Type*} [CommRing S] [Fintype ι] {a : σ → S}
+    {J : Ideal S} (ha : ∀ i, a i ∈ J) {n : ℕ} {E : MvPolynomial σ S} (hE : E.IsHomogeneous n)
+    {F C : ι → MvPolynomial σ S} {d : ι → ℕ} (hF : ∀ i, (F i).IsHomogeneous (d i))
+    (hC : ∀ i, (C i).IsHomogeneous (n - d i)) (hC0 : ∀ i, n < d i → C i = 0)
+    (hEC : map (Ideal.Quotient.mk J) E = ∑ i, map (Ideal.Quotient.mk J) (C i * F i)) {y : ι → S}
+    (hy : ∀ i, y i - eval a (F i) ∈ J ^ (d i + 1)) {D : ℕ} (hD : ∀ i, d i ≤ D) :
+    eval a E ∈ J ^ (n - D) * Ideal.span (Set.range y) ⊔ J ^ (n + 1) := by
+  have hCn (i) : (C i * F i).IsHomogeneous n := by
+    rcases lt_or_ge n (d i) with h | h
+    · rw [hC0 i h, zero_mul]; exact isHomogeneous_zero _ _ _
+    · exact Nat.sub_add_cancel h ▸ (hC i).mul (hF i)
+  have hCJ (i) : eval a (C i) ∈ J ^ (n - d i) :=
+    Ideal.pow_right_mono (Ideal.span_le.2 (Set.range_subset_iff.2 ha)) _
+      ((Ideal.mem_span_pow_iff_exists_isHomogeneous a _).2 ⟨C i, hC i, rfl⟩)
+  have hE' : eval a (E - ∑ i, C i * F i) ∈ J ^ (n + 1) := by
+    refine eval_mem_pow_succ ha (hE.sub (.sum _ _ _ fun i _ ↦ hCn i)) fun m ↦ ?_
+    simp [← Ideal.Quotient.eq_zero_iff_mem, ← coeff_map, map_sub, map_sum, hEC, sub_self]
+  have hx : eval a E = ∑ i, eval a (C i) * y i +
+      (eval a (E - ∑ i, C i * F i) - ∑ i, eval a (C i) * (y i - eval a (F i))) := by
+    simp [mul_sub, Finset.sum_sub_distrib]
+  rw [hx]
+  refine Submodule.add_mem_sup (Ideal.sum_mem _ fun i _ ↦ Ideal.mul_mem_mul
+    (Ideal.pow_le_pow_right (Nat.sub_le_sub_left (hD i) n) (hCJ i)) (Ideal.subset_span ⟨i, rfl⟩))
+    (Ideal.sub_mem _ hE' (Ideal.sum_mem _ fun i _ ↦ ?_))
+  rcases lt_or_ge n (d i) with h | h
+  · rw [hC0 i h, _root_.map_zero, zero_mul]; exact zero_mem _
+  · have := Ideal.mul_mem_mul (hCJ i) (hy i)
+    rwa [← pow_add, ← add_assoc, Nat.sub_add_cancel h] at this
 
-/-- **Leading-form generators (the Noetherian / Hilbert-basis content).**
-If `J` is finitely generated and `S ⧸ J` is Noetherian, then for every ideal `K`
-there is a finite family `f : Fin r → S` of elements of `K` with orders `d`
-(`f k ∈ J^(d k)`) satisfying the single-step approximation property.
+open MvPolynomial in
+/-- Let `J` be finitely generated with `S ⧸ J` Noetherian, and `K` an ideal. Then there are a
+finitely generated ideal `K' ⊆ K` and `D` such that `K ∩ Jⁿ ⊆ Jⁿ⁻ᴰ K' + Jⁿ⁺¹` for all `n`: the
+leading forms of the elements of `K` generate an ideal of the polynomial ring over `S ⧸ J`. -/
+private lemma exists_fg_le_forall_inf_pow_le {S : Type*} [CommRing S] {J : Ideal S} (hJ : J.FG)
+    [IsNoetherianRing (S ⧸ J)] (K : Ideal S) :
+    ∃ K' ≤ K, K'.FG ∧ ∃ D, ∀ n, K ⊓ J ^ n ≤ J ^ (n - D) * K' ⊔ J ^ (n + 1) := by
+  obtain ⟨t, a, rfl⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hJ
+  set J := Ideal.span (Set.range a)
+  have ha (i) : a i ∈ J := Ideal.subset_span ⟨i, rfl⟩
+  let π := map (σ := Fin t) (Ideal.Quotient.mk J)
+  let H : Set (MvPolynomial (Fin t) (S ⧸ J)) := {G | ∃ n F, F.IsHomogeneous n ∧ π F = G ∧
+    ∃ y ∈ K, y - eval a F ∈ J ^ (n + 1)}
+  obtain ⟨T, hTH, hT⟩ := (Submodule.fg_span_iff_fg_span_finset_subset H).1
+    (IsNoetherian.noetherian (Ideal.span H))
+  choose d F hF hFG y hyK hy using fun G : T ↦ hTH G.2
+  refine ⟨Ideal.span (Set.range y), Ideal.span_le.2 (Set.range_subset_iff.2 hyK),
+    Submodule.fg_span (Set.finite_range y), Finset.univ.sup d, fun n x hx ↦ ?_⟩
+  obtain ⟨E, hE, rfl⟩ := (Ideal.mem_span_pow_iff_exists_isHomogeneous a x).1 hx.2
+  have hEH : π E ∈ Ideal.span (Set.range fun G : T ↦ G.1) := by
+    have h : π E ∈ Submodule.span _ (T : Set _) :=
+      hT ▸ Submodule.subset_span (show π E ∈ H from ⟨n, E, hE, rfl, _, hx.1, by simp⟩)
+    simpa [Ideal.span] using h
+  obtain ⟨c, hc, hcE⟩ := exists_isHomogeneous_sum_mul_eq
+    (fun G ↦ hFG G ▸ (hF G).map _) (hE.map _) hEH
+  choose C hC hCc hC0 using fun i ↦ exists_isHomogeneous_map_eq (hc i).1
+  refine eval_mem_sup_of_map_eq_sum ha hE hF hC (fun i h ↦ hC0 i ((hc i).2 h)) ?_ hy
+    fun i ↦ Finset.le_sup (Finset.mem_univ i)
+  exact hcE.symm.trans (Finset.sum_congr rfl fun i _ ↦ by rw [← hCc i, ← hFG i, map_mul])
 
-Reduction: extract a finite generating family `a : Fin t → S` of `J` from `hJ`
-(`Submodule.fg_iff_exists_fin_generating_family` / `Ideal.FG`), then apply
-`gradedLeading_fg`. -/
-lemma exists_leading_generators
-    (S : Type*) [CommRing S] (J : Ideal S) (hJ : J.FG) (hquot : IsNoetherianRing (S ⧸ J))
-    (K : Ideal S) :
-    ∃ (r : ℕ) (f : Fin r → S) (d : Fin r → ℕ),
-      (∀ k, f k ∈ K) ∧ (∀ k, f k ∈ J ^ (d k)) ∧
-      (∀ (N : ℕ) (x : S), x ∈ K → x ∈ J ^ N →
-        ∃ s : Fin r → S, (∀ k, s k ∈ J ^ (N - d k)) ∧ x - ∑ k, s k * f k ∈ J ^ (N + 1)) := by
-  -- Stacks 05GH / Hilbert basis on gr_J(S).  The degenerate cases r = 0, N < d_k (where
-  -- J^0 = ⊤), K = ⊥/⊤ and J = ⊥/⊤ are all covered by the statement as written.
-  -- Extract a finite generating family of J from hJ, then apply gradedLeading_fg.
-  obtain ⟨t, a, ha⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hJ
-  exact gradedLeading_fg S J t a ha.symm hquot K
+private lemma le_sup_pow_of_forall_inf_pow_le {S : Type*} [CommRing S] {J K K' : Ideal S}
+    (hK : K' ≤ K) {D : ℕ} (h : ∀ n, K ⊓ J ^ n ≤ J ^ (n - D) * K' ⊔ J ^ (n + 1)) (n : ℕ) :
+    K ≤ K' ⊔ J ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    intro x hx
+    obtain ⟨y, hy, z, hz, rfl⟩ := Submodule.mem_sup.1 (ih hx)
+    have hzK : z ∈ K := (Submodule.add_mem_iff_right K (hK hy)).1 hx
+    exact add_mem (Ideal.mem_sup_left hy)
+      (sup_le_sup (Ideal.mul_le_right (I := J ^ (n - D))) le_rfl (h n ⟨hzK, hz⟩))
 
-/-- The algebraic half of Stacks 05GH: if `J` is finitely generated and `S ⧸ J` is
-Noetherian, then every ideal `K ⊆ S` admits a finite family `f : Fin r → S` of elements of
-`K` with orders `d` (`f k ∈ J^(d k)`) satisfying the single-step approximation property.
-No completeness hypothesis is needed. -/
-alias exists_approx_generators := exists_leading_generators
+private lemma exists_sub_sum_mul_mem {S : Type*} [CommRing S] {J K : Ideal S} {P : Finset S}
+    (hK : Ideal.span P ≤ K) {D n : ℕ} {z : S} (hz : z ∈ K)
+    (h : z ∈ J ^ (n + D - D) * Ideal.span P ⊔ J ^ (n + D + 1)) :
+    ∃ g : S → S, (∀ p ∈ P, g p ∈ J ^ n) ∧ z - ∑ p ∈ P, p * g p ∈ K ⊓ J ^ (n + 1 + D) := by
+  obtain ⟨u, hu, v, hv, rfl⟩ := Submodule.mem_sup.1 h
+  rw [Nat.add_sub_cancel, mul_comm] at hu
+  have huK : u ∈ K := hK (Ideal.mul_le_left hu)
+  obtain ⟨g, hg, hgu⟩ := mem_span_smul_decomp P _ _ hu
+  refine ⟨g, hg, ?_⟩
+  rw [show ∑ p ∈ P, p * g p = u from hgu.symm, add_sub_cancel_left, add_right_comm]
+  exact ⟨(Submodule.add_mem_iff_right K huK).1 hz, hv⟩
 
-/-- Congruence modulo `J ^ n • ⊤` in the ring `S` is membership of the difference in `J ^ n`. -/
-private lemma smodEq_pow_smul_top_iff {S : Type*} [CommRing S] (J : Ideal S) (n : ℕ) {x y : S} :
-    x ≡ y [SMOD J ^ n • (⊤ : Submodule S S)] ↔ x - y ∈ J ^ n := by
-  rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
+private lemma eq_rec_sub_add_sum {S : Type*} [CommRing S] (P : Finset S) (g : ℕ → S → S → S) (x : S)
+    {rem : ℕ → S} (h0 : rem 0 = x) (h : ∀ n, rem (n + 1) = rem n - ∑ p ∈ P, p * g n (rem n) p)
+    (n : ℕ) : x = rem n + ∑ p ∈ P, p * ∑ t ∈ Finset.range n, g t (rem t) p := by
+  induction n with
+  | zero => simp [h0]
+  | succ n ih =>
+    simp only [Finset.sum_range_succ, mul_add, Finset.sum_add_distrib, h]
+    linear_combination ih
 
-/-- Analytic heart (Cauchy convergence via completeness): if a finite family
-`f : Fin r → S` of elements of `K` with orders `d` has the approximation
-property, then `K` is finitely generated (in fact generated by the `f k`). -/
-lemma fg_of_approx_generators
-    (S : Type*) [CommRing S] (J : Ideal S) (hcomp : IsAdicComplete J S)
-    (K : Ideal S) (r : ℕ) (f : Fin r → S) (d : Fin r → ℕ)
-    (hfK : ∀ k, f k ∈ K) (hfJ : ∀ k, f k ∈ J ^ (d k))
-    (happrox : ∀ (N : ℕ) (x : S), x ∈ K → x ∈ J ^ N →
-        ∃ s : Fin r → S, (∀ k, s k ∈ J ^ (N - d k)) ∧ x - ∑ k, s k * f k ∈ J ^ (N + 1)) :
-    K.FG := by
-  -- The conclusion is K = span (range f).
-  -- Iterate `happrox` (telescoping) to build J-Cauchy partial sums for each k;
-  -- IsPrecomplete (hcomp.toIsPrecomplete) gives limits c k with
-  -- x - ∑ k, c k * f k ∈ J^(M+1) for all M; IsHausdorff (hcomp.toIsHausdorff)
-  -- forces it to 0, so K = span (range f).
-  classical
-  have hKeq : K = Ideal.span (Set.range f) := by
-    apply le_antisymm
-    swap
-    · rw [Ideal.span_le]; rintro x ⟨k, rfl⟩; exact hfK k
-    intro x hxK
-    -- Build remainder sequence with proofs.
-    let F : (N : ℕ) → { y : S // y ∈ K ∧ y ∈ J ^ N } :=
-      fun N => Nat.rec (⟨x, hxK, by simp⟩ : { y : S // y ∈ K ∧ y ∈ J ^ 0 })
-        (fun N ih =>
-          let h := happrox N ih.val ih.property.left ih.property.right
-          ⟨ih.val - ∑ k, h.choose k * f k,
-            Ideal.sub_mem _ ih.property.left
-              (Ideal.sum_mem _ fun k _ => Ideal.mul_mem_left _ _ (hfK k)),
-            h.choose_spec.right⟩) N
-    let rem : ℕ → S := fun N => (F N).val
-    let scoef : ℕ → Fin r → S :=
-      fun N => (happrox N (F N).val (F N).property.left (F N).property.right).choose
-    have hrem0 : rem 0 = x := rfl
-    have hremJ : ∀ N, rem N ∈ J ^ N := fun N => (F N).property.right
-    have hrec : ∀ N, rem (N+1) = rem N - ∑ k, scoef N k * f k := fun N => rfl
-    have hscoefJ : ∀ N k, scoef N k ∈ J ^ (N - d k) := fun N k =>
-      (happrox N (F N).val (F N).property.left (F N).property.right).choose_spec.left k
-    -- partial sums
-    let σ : Fin r → ℕ → S := fun k M => ∑ N ∈ Finset.range M, scoef N k
-    -- telescoping
-    have htel : ∀ M, x - ∑ k, σ k M * f k = rem M := by
-      have key : ∀ M, ∑ k, σ k M * f k = x - rem M := by
-        intro M
-        induction M with
-        | zero => simp [hrem0, σ]
-        | succ M ih =>
-          have hstep : ∀ k, σ k (M+1) * f k = σ k M * f k + scoef M k * f k := by
-            intro k; simp only [σ]; rw [Finset.sum_range_succ, add_mul]
-          rw [Finset.sum_congr rfl (fun k _ => hstep k), Finset.sum_add_distrib, ih, hrec M]
-          ring
-      intro M; rw [key M]; ring
-    -- per-k limits via precompleteness
-    have := hcomp.toIsPrecomplete
-    have hlimk : ∀ k, ∃ c : S, ∀ M, σ k (M + d k) - c ∈ J^M := by
-      intro k
-      have hcompat : ∀ {m n : ℕ}, m ≤ n →
-          (fun M => σ k (M + d k)) m ≡
-            (fun M => σ k (M + d k)) n [SMOD J^m • (⊤:Submodule S S)] := by
-        intro m n hmn
-        rw [smodEq_pow_smul_top_iff, ← neg_sub, neg_mem_iff]
-        simp only [σ]
-        rw [← Finset.sum_Ico_eq_sub _ (Nat.add_le_add_right hmn _)]
-        refine Ideal.sum_mem _ fun N hN => ?_
-        have hNge : m + d k ≤ N := (Finset.mem_Ico.mp hN).left
-        exact Ideal.pow_le_pow_right (by omega : m ≤ N - d k) (hscoefJ N k)
-      obtain ⟨L, hL⟩ := IsPrecomplete.prec' (fun M => σ k (M + d k)) (fun {m n} h => hcompat h)
-      refine ⟨L, fun M => ?_⟩
-      exact (smodEq_pow_smul_top_iff J M).1 (hL M)
-    choose c hc using hlimk
-    -- per-k term bound
-    have hterm : ∀ P k, (σ k P - c k) * f k ∈ J^P := by
-      intro P k
-      rcases Nat.lt_or_ge P (d k) with h | h
-      · have hfk : f k ∈ J^P := Ideal.pow_le_pow_right (le_of_lt h) (hfJ k)
-        exact Ideal.mul_mem_left _ _ hfk
-      · have hlim : σ k P - c k ∈ J^(P - d k) := by
-          have := hc k (P - d k); rwa [Nat.sub_add_cancel h] at this
-        have h2 : (σ k P - c k) * f k ∈ J^(P - d k) * J^(d k) := Ideal.mul_mem_mul hlim (hfJ k)
-        rw [← pow_add, Nat.sub_add_cancel h] at h2
-        exact h2
-    -- Hausdorff: x - ∑ c k f k = 0
-    have := hcomp.toIsHausdorff
-    have hfinal : x - ∑ k, c k * f k = 0 := by
-      apply IsHausdorff.haus' (I := J)
-      intro P
-      rw [smodEq_pow_smul_top_iff, sub_zero]
-      have hsplit : x - ∑ k, c k * f k
-          = (x - ∑ k, σ k P * f k) + ∑ k, (σ k P - c k) * f k := by
-        have hh : ∀ k, (σ k P - c k) * f k = σ k P * f k - c k * f k := fun k => by ring
-        rw [Finset.sum_congr rfl (fun k _ => hh k), Finset.sum_sub_distrib]
-        ring
-      rw [hsplit, htel P]
-      exact add_mem (hremJ P) (Ideal.sum_mem _ fun k _ => hterm P k)
-    rw [sub_eq_zero.mp hfinal]
-    exact Ideal.sum_mem _ fun k _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨k, rfl⟩)
-  rw [hKeq]
-  exact Submodule.fg_span (Set.finite_range f)
+/-- Let `S` be `J`-adically complete and let `K' ⊆ K` be ideals with `K'` finitely generated. If
+`K ∩ Jⁿ ⊆ Jⁿ⁻ᴰ K' + Jⁿ⁺¹` for all `n`, then `K ⊆ K'`. -/
+private lemma le_of_forall_inf_pow_le {S : Type*} [CommRing S] {J : Ideal S} [IsAdicComplete J S]
+    {K K' : Ideal S} (hK : K' ≤ K) (hfg : K'.FG) {D : ℕ}
+    (h : ∀ n, K ⊓ J ^ n ≤ J ^ (n - D) * K' ⊔ J ^ (n + 1)) : K ≤ K' := by
+  obtain ⟨P, rfl⟩ := hfg
+  intro x hx
+  obtain ⟨y, hy, x, hxJ, rfl⟩ := Submodule.mem_sup.1 (le_sup_pow_of_forall_inf_pow_le hK h D hx)
+  refine add_mem hy ?_
+  choose! g hgJ hgK using fun (n : ℕ) (z : S) (hz : z ∈ K ⊓ J ^ (n + D)) ↦
+    exists_sub_sum_mul_mem hK hz.1 (h _ hz)
+  let rem : ℕ → S := Nat.rec x fun n z ↦ z - ∑ p ∈ P, p * g n z p
+  have hrem (n : ℕ) : rem n ∈ K ⊓ J ^ (n + D) := by
+    induction n with
+    | zero => exact ⟨(Submodule.add_mem_iff_right K (hK hy)).1 hx, by rwa [zero_add]⟩
+    | succ n ih => exact hgK n _ ih
+  choose! w hw using fun (p : S) (hp : p ∈ P) ↦ exists_sum_range_smodEq (J := J)
+    (fun t ↦ g t (rem t) p) fun t ↦ by simpa using hgJ t _ (hrem t) p hp
+  have hxw : x - ∑ p ∈ P, p * w p = 0 := by
+    refine IsHausdorff.haus (I := J) inferInstance _ fun n ↦ SModEq.zero.2 ?_
+    rw [eq_rec_sub_add_sum P g x (rem := rem) rfl (fun _ ↦ rfl) n, add_sub_assoc,
+      ← Finset.sum_sub_distrib]
+    simp only [← mul_sub, smul_eq_mul, Ideal.mul_top]
+    refine add_mem (Ideal.pow_le_pow_right (Nat.le_add_right n D) (hrem n).2)
+      (Ideal.sum_mem _ fun p hp ↦ Ideal.mul_mem_left _ _ ?_)
+    simpa using SModEq.sub_mem.1 (hw p hp n)
+  rw [sub_eq_zero.1 hxw]
+  exact Ideal.sum_mem _ fun p hp ↦ Ideal.mul_mem_right _ _ (Ideal.subset_span hp)
 
-/-- A commutative ring `S` that is complete with respect to a finitely generated ideal `J`
-and whose quotient `S / J` is Noetherian is itself Noetherian.
-
-This is the abstract kernel of Stacks 05GH.  Every ideal `K ⊆ S` is finitely generated: the
-algebraic half (`exists_approx_generators`, via the Hilbert basis theorem on the associated
-graded module) produces a finite family in `K` with the single-step approximation property,
-and the analytic half (`fg_of_approx_generators`, via completeness) shows that family
-generates `K`. -/
+/-- A ring that is complete along a finitely generated ideal `J` with `S ⧸ J` Noetherian is
+Noetherian. -/
 @[ega "0 7.2.6" "special case", ega "0 7.2.8" "sufficiency", ega "I 10.6.4" "special case"]
-lemma noetherian_of_isAdicComplete_fg
+lemma isNoetherianRing_of_isAdicComplete_of_fg
     (S : Type*) [CommRing S] (J : Ideal S)
     (hJ : J.FG) (hcomp : IsAdicComplete J S) (hquot : IsNoetherianRing (S ⧸ J)) :
     IsNoetherianRing S := by
-  -- All three hypotheses are used; the degenerate cases J = ⊤, ⊥ are handled by the
-  -- Hausdorff condition bundled into `IsAdicComplete`.
-  rw [isNoetherianRing_iff_ideal_fg]
-  intro K
-  obtain ⟨r, f, d, hfK, hfJ, happrox⟩ := exists_approx_generators S J hJ hquot K
-  exact fg_of_approx_generators S J hcomp K r f d hfK hfJ happrox
+  refine (isNoetherianRing_iff_ideal_fg S).2 fun K ↦ ?_
+  obtain ⟨K', hK, hfg, D, h⟩ := exists_fg_le_forall_inf_pow_le hJ K
+  exact le_antisymm (le_of_forall_inf_pow_le hK hfg h) hK ▸ hfg
 
--- needed: without it `ker_evalOneₐ_eq_map` fails: Tactic `rewrite` failed: Did not find an
--- occurrence of the pat…
+/-- A local ring `R` that is complete for its maximal-ideal-adic topology and whose maximal
+ideal is finitely generated is Noetherian. -/
+@[stacks 032B, ega "0 7.2.6" "special case", ega "I 10.6.4" "special case"]
+theorem isNoetherianRing_of_isAdicComplete_maximalIdeal
+    (R : Type*) [CommRing R] [IsLocalRing R]
+    (hcomplete : IsAdicComplete (IsLocalRing.maximalIdeal R) R)
+    (hfg : (IsLocalRing.maximalIdeal R).FG) :
+    IsNoetherianRing R :=
+  isNoetherianRing_of_isAdicComplete_of_fg R _ hfg hcomplete
+    (inferInstanceAs (IsNoetherianRing (IsLocalRing.ResidueField R)))
 
-/-- `R^∧ / (I R^∧) ≅ R / I`, which is Noetherian by hypothesis `h1`.
-
-Proof outline: `evalOneₐ I : R^∧ →ₐ[R] R / I` is surjective (`AdicCompletion.evalOneₐ_surjective`),
-so `RingHom.quotientKerEquivOfSurjective` gives a ring isomorphism
-`R^∧ / ker (evalOneₐ I) ≃+* R / I`.  Rewrite the kernel using
-`ker_evalOneₐ_eq_map` to identify it with `J = I.map ι`, obtaining
-`R^∧ / J ≃+* R / I`.  Conclude with `isNoetherianRing_of_ringEquiv` applied to
-the inverse equivalence together with `h1 : IsNoetherianRing (R / I)`. -/
-lemma completion_quot_noetherian
+/-- If `R ⧸ I` is Noetherian and `I` is finitely generated, then `R^∧ ⧸ I R^∧` is Noetherian. -/
+lemma isNoetherianRing_adicCompletion_quotient_map
     (R : Type*) [CommRing R] (I : Ideal R)
     (h1 : IsNoetherianRing (R ⧸ I)) (h2 : I.FG) :
     IsNoetherianRing ((AdicCompletion I R) ⧸ (I.map (algebraMap R (AdicCompletion I R)))) := by
@@ -306,23 +257,27 @@ it is complete with respect to `I R^∧ = I.map (algebraMap R (AdicCompletion I 
   ega "I 10.6.4" "special case",
   ega "I 10.8.6" "special case",
   ega "IV 8.11.4" "partial", sga "3 VIIB 5.5.2" "Noetherianity of Â", sga "3 X 4.0" "partial"]
-theorem completion_noetherian
+theorem isNoetherianRing_and_isAdicComplete_adicCompletion
     (R : Type*) [CommRing R] (I : Ideal R)
     (h1 : IsNoetherianRing (R ⧸ I)) (h2 : I.FG) :
     IsNoetherianRing (AdicCompletion I R) ∧
     IsAdicComplete (I.map (algebraMap R (AdicCompletion I R))) (AdicCompletion I R) := by
   set S := AdicCompletion I R
   set J := I.map (algebraMap R (AdicCompletion I R)) with hJdef
-  -- Conjunct (2): `IsAdicComplete J S` is Stacks 05GG (available in Mathlib).
   have hcomp : IsAdicComplete J (AdicCompletion I R) := by
     rw [hJdef, IsAdicComplete.map_algebraMap_iff]
     exact AdicCompletion.isAdicComplete h2
   refine ⟨?_, hcomp⟩
   -- Conjunct (1): Noetherianness via the abstract kernel lemma.
-  refine noetherian_of_isAdicComplete_fg S J ?_ hcomp ?_
+  refine isNoetherianRing_of_isAdicComplete_of_fg S J ?_ hcomp ?_
   · -- `J = I.map ι` is finitely generated because `I` is.
     exact Ideal.FG.map h2 _
   · -- `S / J ≅ R / I` is Noetherian.
-    exact completion_quot_noetherian R I h1 h2
+    exact isNoetherianRing_adicCompletion_quotient_map R I h1 h2
 
-end
+/-- The completion of a Noetherian ring along an ideal is Noetherian. -/
+@[stacks 0316]
+instance AdicCompletion.isNoetherianRing {R : Type*} [CommRing R] [IsNoetherianRing R]
+    (I : Ideal R) : IsNoetherianRing (AdicCompletion I R) :=
+  (isNoetherianRing_and_isAdicComplete_adicCompletion R I inferInstance
+    (Ideal.fg_of_isNoetherianRing I)).1

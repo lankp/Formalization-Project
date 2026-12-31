@@ -118,6 +118,13 @@ def extensionModuleRestrictIso :
           (extensionModule P))
       (extensionModuleEquiv P) (extensionModuleEquiv_includeLeft_smul P))
 
+/-- The isomorphism between `R`, restricted from `A ⊗[k] R` to `A`, and the `A`-module `R` is
+`extensionModuleEquiv P` on elements. -/
+@[simp]
+lemma extensionModuleRestrictIso_hom_apply (m : extensionModule P) :
+    (extensionModuleRestrictIso P).hom m = extensionModuleEquiv P m :=
+  rfl
+
 variable [Module.Projective k P.Ring] [Module.Projective k R]
 
 /-- The bar resolution of `R` over `A ⊗[k] R`, as a resolution of `R` by projective
@@ -148,8 +155,19 @@ def extendScalarsTensorLeftIso :
     (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
     (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
     (extensionTensorLeft_comp_extensionTensorRight P)
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+    (isPushout_extensionTensorLeft P)
     Algebra.TensorProduct.algebraMap_def
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The isomorphism is the case of `ModuleCat.extendScalarsTensorLeftIso` for the pushout square
+`isPushout_extensionTensorLeft`. -/
+lemma extendScalarsTensorLeftIso_eq : extendScalarsTensorLeftIso P =
+    ModuleCat.extendScalarsTensorLeftIso
+      (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
+      (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
+      (extensionTensorLeft_comp_extensionTensorRight P) (isPushout_extensionTensorLeft P)
+      Algebra.TensorProduct.algebraMap_def :=
+  rfl
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- The isomorphism `extendScalarsTensorLeftIso` sends `1 ⊗ (1 ⊗ x)` to `1 ⊗ x`. -/
@@ -165,7 +183,7 @@ lemma extendScalarsTensorLeftIso_hom_app_one_tmul (X : ModuleCat.{u} (P.Ring ⊗
     (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
     (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
     (extensionTensorLeft_comp_extensionTensorRight P)
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+    (isPushout_extensionTensorLeft P)
     Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P) rfl rfl rfl X x
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
@@ -215,7 +233,8 @@ def diagonalBaseChangeHomologyIsoBarComplex (n : ℕ) :
         (extendScalars.{u, u, u} (extensionTensorMap P))
         (diagonalBarResolution k P.Ring).complex ComplexShape.embeddingDownNat).symm
       (-(n : ℤ)) ≪≫
-    HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat (embeddingDownNat_f n)
+    HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat
+      (ComplexShape.embeddingDownNat_f n)
 
 omit [Module.Projective k R] in
 /-- For a presentation `A → R` with `A` projective over `k`, the isomorphism from the cohomology of
@@ -232,7 +251,7 @@ lemma diagonalBaseChangeHomologyIsoBarComplex_hom (n : ℕ) :
             (diagonalBarResolution k P.Ring).complex ComplexShape.embeddingDownNat).inv
           (-(n : ℤ)) ≫
         (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat
-          (embeddingDownNat_f n)).hom :=
+          (ComplexShape.embeddingDownNat_f n)).hom :=
   rfl
 
 /-- **Remark 4.3** (`rmk:bar_notation`), degree zero: multiplication induces an isomorphism
@@ -279,5 +298,16 @@ def diagonalBaseChangeHomologyIsoTor (n : ℕ) :
     (extensionBarResolutionRestrict P).mapHomologyIsoLeftDerivedObj (tensorBarComplexIso P) n ≪≫
     ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).mapIso
       (extensionModuleRestrictIso P)
+
+/-- The isomorphism with Tor is the composite of the comparison with the bar complex, the
+computation of Tor by the bar resolution of `R` and the identification of its augmentation. -/
+lemma diagonalBaseChangeHomologyIsoTor_hom (n : ℕ) : (diagonalBaseChangeHomologyIsoTor P n).hom =
+    (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).map
+        (diagonalBaseChangeHomologyIsoBarComplex P n).hom ≫
+      ((extensionBarResolutionRestrict P).mapHomologyIsoLeftDerivedObj
+        (tensorBarComplexIso P) n).hom ≫
+      ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).map
+        (extensionModuleRestrictIso P).hom :=
+  rfl
 
 end DCAG.CompleteIntersection

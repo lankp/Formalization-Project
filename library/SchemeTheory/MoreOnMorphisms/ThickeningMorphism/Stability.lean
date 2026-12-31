@@ -2,36 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningMorphism/Stability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnMorphisms.Thickenings
 
 /-!
-# Stability of thickenings under base change and composition
-
-A thickening of schemes stays a thickening after an arbitrary base change, and so do the
-first-order and finite-order variants. The pullback square itself is the canonical morphism
-from the base-changed thickening to the original one. Thickenings are also stable under
-composition.
+# Base change and composition of thickenings
 
 ## Main results
 
-* `DCAG.Thickenings.isThickening_isStableUnderBaseChange`: thickenings are stable under
-  arbitrary base change.
-* `DCAG.Thickenings.isFirstOrderThickening_isStableUnderBaseChange` and
-  `DCAG.Thickenings.isFiniteOrderThickening_isStableUnderBaseChange`: the same for the
-  first-order and finite-order conditions.
-* `DCAG.Thickenings.isThickening_comp` and
-  `DCAG.Thickenings.isThickening_isStableUnderComposition`: a composite of thickenings is a
-  thickening, as a statement and as the corresponding morphism-property instance.
-* `DCAG.Thickenings.isThickening_respectsIso`: thickenings respect isomorphisms of arrows.
+* `DCAG.Thickenings.isThickening_isStableUnderBaseChange`: thickenings are stable under base change.
+* `DCAG.Thickenings.isFirstOrderThickening_isStableUnderBaseChange`,
+  `DCAG.Thickenings.isFiniteOrderThickening_isStableUnderBaseChange`: so are those of first and of
+  finite order.
+* `DCAG.Thickenings.isThickening_isStableUnderComposition`: thickenings are stable under
+  composition.
+* `DCAG.Thickenings.isThickening_respectsIso`: thickenings respect isomorphisms.
 
 ## References
 
@@ -49,8 +39,8 @@ universe u
 
 open scoped TensorProduct
 
-/-- For a surjective `R`-algebra map `f : R → B` whose kernel has vanishing `n`th power, the
-kernel of `A → A ⊗[R] B` also has vanishing `n`th power. -/
+/-- Let `f : R → B` be a surjection whose kernel has `n`-th power zero.  Then so has the kernel of
+`A → A ⊗[R] B`. -/
 private theorem ring_baseChange_ker_pow
     {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B]
@@ -76,8 +66,7 @@ private theorem ring_baseChange_ker_pow
         Ideal.map_comap_of_surjective e.symm.toRingHom e.symm.surjective]
       convert hker <;> rfl, ← Ideal.map_pow, hn, Ideal.map_bot]
 
-/-- A ring map is *good of order `n`* if it is surjective with `n`th power of the kernel
-zero. -/
+/-- The property of a ring map to be surjective with `n`-th power of the kernel zero. -/
 private def GoodRingHom (n : ℕ) {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) : Prop := Function.Surjective f ∧ RingHom.ker f ^ n = ⊥
 
@@ -99,19 +88,18 @@ private theorem goodRingHom_stable (n : ℕ) :
   let _ : Algebra T (T ⊗[R] A) := Algebra.TensorProduct.leftAlgebra (S := T)
   refine ⟨?_, ?_⟩
   · exact RingHom.IsStableUnderBaseChange.tensorProduct
-      (P := fun {R S} [CommRing R] [CommRing S] (f : R →+* S) => Function.Surjective f)
+      (P := fun {R S} [CommRing R] [CommRing S] (f : R →+* S) ↦ Function.Surjective f)
       RingHom.surjective_isStableUnderBaseChange T hf.1
   · simpa [GoodRingHom, Algebra.TensorProduct.algebraMap_def] using
       ring_baseChange_ker_pow (Algebra.ofId R A) (by convert hf.1; rfl) n
         (by convert hf.2; rfl)
 
-/-- If an ideal sheaf has vanishing `n`th power, so does its ideal over every affine open. -/
+/-- If the `n`-th power of an ideal sheaf is zero, so is that of its ideal on each affine open. -/
 private theorem ideal_pow_eq_bot {X : Scheme.{u}} {I : X.IdealSheafData} {n : ℕ}
     (h : I ^ n = ⊥) (U : X.affineOpens) : I.ideal U ^ n = ⊥ :=
-  congrArg (fun J : X.IdealSheafData => J.ideal U) h
+  congrArg (fun J : X.IdealSheafData ↦ J.ideal U) h
 
-/-- Every point of a scheme `A` has, under an open immersion `g : A ⟶ B`, its image contained in
-the image of some affine open of `A`. -/
+/-- For an open immersion `g : A ⟶ B`, each point `g a` is in the image of an affine open of `A`. -/
 private theorem exists_affineOpen_image {A B : Scheme.{u}} (g : A ⟶ B) [IsOpenImmersion g]
     (a : A) : ∃ W : A.affineOpens, g a ∈ g ''ᵁ W.1 := by
   obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp
@@ -122,7 +110,7 @@ private theorem kerPow_pullback_affine {X Y S : Scheme.{u}} [IsAffine X] [IsAffi
     (f : X ⟶ S) (g : Y ⟶ S) [IsClosedImmersion g] (n : ℕ)
     (hg : g.ker ^ n = (⊥ : S.IdealSheafData)) :
     (pullback.fst f g).ker ^ n = (⊥ : X.IdealSheafData) := by
-  let _ : IsAffine Y := (IsClosedImmersion.isAffine_surjective_of_isAffine g).1
+  have : IsAffine Y := (IsClosedImmersion.isAffine_surjective_of_isAffine g).1
   have hker : RingHom.ker g.appTop.hom ^ n = ⊥ := by
     have hp := ideal_pow_eq_bot hg ⟨⊤, isAffineOpen_top S⟩
     rw [Scheme.Hom.ker_apply g _] at hp
@@ -157,7 +145,7 @@ private theorem kerPow_of_target_openCover {X Y : Scheme.{u}} (f : X ⟶ Y)
   have hV : (⨆ p, (V p).1) = ⊤ := by
     ext x
     simp only [TopologicalSpace.Opens.coe_iSup, Set.mem_iUnion]
-    refine ⟨fun _ => trivial, fun _ => ?_⟩
+    refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hU.ge (by trivial))
     obtain ⟨W, hW⟩ := exists_affineOpen_image (U i).ι ⟨x, hi⟩
     exact ⟨⟨i, W⟩, hW⟩
@@ -169,24 +157,24 @@ private theorem kerPow_of_target_openCover {X Y : Scheme.{u}} (f : X ⟶ Y)
   change f.ker.ideal W' ^ n = ⊥
   rwa [← Scheme.ker_morphismRestrict_ideal f (U i) V']
 
-/-- The property of being a closed immersion whose kernel ideal sheaf has vanishing `n`th
-power. Being an `n`th-order thickening is this property at `n + 1`. -/
+/-- The property of a morphism to be a closed immersion with `n`-th power of the ideal sheaf zero.
+-/
 private def ThickeningPowProperty (n : ℕ) : MorphismProperty Scheme.{u} :=
-  fun _ _ f => IsClosedImmersion f ∧ f.ker ^ n = ⊥
+  fun _ _ f ↦ IsClosedImmersion f ∧ f.ker ^ n = ⊥
 
 private theorem thickeningPowProperty_respectsIso (n : ℕ) :
     (ThickeningPowProperty n).RespectsIso := by
   apply MorphismProperty.RespectsIso.mk
   · intro X Y Z e f hf
-    let _ : IsClosedImmersion f := hf.1
+    have : IsClosedImmersion f := hf.1
     refine ⟨inferInstance, ?_⟩
     rw [Scheme.Hom.ker_comp_of_isIso]
     exact hf.2
   · intro X Y Z e f hf
-    let _ : IsClosedImmersion f := hf.1
+    have : IsClosedImmersion f := hf.1
     refine ⟨inferInstance, ?_⟩
     apply Scheme.IdealSheafData.ext_of_iSup_eq_top
-      (fun U : Y.affineOpens =>
+      (fun U : Y.affineOpens ↦
         (⟨e.hom ''ᵁ U.1, U.2.image_of_isOpenImmersion e.hom⟩ : Z.affineOpens)) ?_
     · intro U
       let W : Z.affineOpens :=
@@ -201,7 +189,7 @@ private theorem thickeningPowProperty_respectsIso (n : ℕ) :
         (ConcreteCategory.bijective_of_isIso (e.hom.appIso U).inv).2] at hmap
     · ext z
       simp only [TopologicalSpace.Opens.coe_iSup, Set.mem_iUnion]
-      refine ⟨fun _ => trivial, fun _ => ?_⟩
+      refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
       obtain ⟨U, hz⟩ := exists_affineOpen_image e.hom (e.inv z)
       exact ⟨U, (by simp : e.hom (e.inv z) = z) ▸ hz⟩
 
@@ -216,8 +204,8 @@ private theorem thickeningPowProperty_isZariskiLocalAtTarget (n : ℕ) :
       kerPow_restrict f U n hf.2⟩
   · intro X Y f ι U hU H
     have : IsClosedImmersion f :=
-      IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsClosedImmersion) U hU fun i => (H i).1
-    exact ⟨this, kerPow_of_target_openCover f n U hU fun i => (H i).2⟩
+      IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsClosedImmersion) U hU fun i ↦ (H i).1
+    exact ⟨this, kerPow_of_target_openCover f n U hU fun i ↦ (H i).2⟩
 
 open AffineTargetMorphismProperty in
 private theorem thickeningPowProperty_stable (n : ℕ) :
@@ -230,16 +218,16 @@ private theorem thickeningPowProperty_stable (n : ℕ) :
   exact ⟨IsClosedImmersion.isStableUnderBaseChange.of_isPullback
     (IsPullback.of_hasPullback f g).flip hg.1, kerPow_pullback_affine f g n hg.2⟩
 
-/-- Thickenings of schemes are stable under arbitrary base change. -/
+/-- Thickenings are stable under base change. -/
 @[stacks 09ZU "base change of thickenings"]
 instance isThickening_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (@IsThickening : MorphismProperty Scheme.{u}) := by
-  refine ⟨fun sq hg => ⟨IsClosedImmersion.isStableUnderBaseChange.of_isPullback sq hg.1, ?_⟩⟩
+  refine ⟨fun sq hg ↦ ⟨IsClosedImmersion.isStableUnderBaseChange.of_isPullback sq hg.1, ?_⟩⟩
   exact (MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (P := @AlgebraicGeometry.Surjective) sq ⟨hg.2⟩).surj
 
-/-- First-order thickenings of schemes are stable under arbitrary base change. -/
+/-- Thickenings of first order are stable under base change. -/
 @[stacks 09ZU "base change of first-order thickenings"]
 instance isFirstOrderThickening_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
@@ -247,12 +235,12 @@ instance isFirstOrderThickening_isStableUnderBaseChange :
   change MorphismProperty.IsStableUnderBaseChange (ThickeningPowProperty 2)
   exact thickeningPowProperty_stable 2
 
-/-- Finite-order thickenings of schemes are stable under arbitrary base change. -/
+/-- Thickenings of finite order are stable under base change. -/
 @[stacks 09ZU "base change of finite-order thickenings"]
 instance isFiniteOrderThickening_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
       (@IsFiniteOrderThickening : MorphismProperty Scheme.{u}) := by
-  refine ⟨fun sq ⟨hc, n, hn⟩ => ⟨IsClosedImmersion.isStableUnderBaseChange.of_isPullback sq hc, n,
+  refine ⟨fun sq ⟨hc, n, hn⟩ ↦ ⟨IsClosedImmersion.isStableUnderBaseChange.of_isPullback sq hc, n,
     ((thickeningPowProperty_stable (n + 1)).of_isPullback sq ⟨hc, hn⟩).2⟩⟩
 
 /-- A composite of thickenings is a thickening. -/
@@ -265,18 +253,16 @@ theorem isThickening_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
 theorem isThickening_of_isIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f] :
     IsThickening f := ⟨inferInstance, Scheme.Hom.surjective f⟩
 
-/-- Thickenings of schemes are stable under composition, as a morphism property. -/
+/-- Thickenings are stable under composition. -/
 instance isThickening_isStableUnderComposition :
     MorphismProperty.IsStableUnderComposition
       (@IsThickening : MorphismProperty Scheme.{u}) :=
-  ⟨fun _ _ hf hg => isThickening_comp hf hg⟩
+  ⟨fun _ _ hf hg ↦ isThickening_comp hf hg⟩
 
-/-- Thickenings of schemes respect isomorphisms of arrows. -/
+/-- Thickenings respect isomorphisms of arrows. -/
 instance isThickening_respectsIso :
     MorphismProperty.RespectsIso (@IsThickening : MorphismProperty Scheme.{u}) :=
-  .mk _ (fun e _ hf => isThickening_comp (isThickening_of_isIso e.hom) hf)
-    fun e _ hf => isThickening_comp hf (isThickening_of_isIso e.hom)
+  .mk _ (fun e _ hf ↦ isThickening_comp (isThickening_of_isIso e.hom) hf)
+    fun e _ hf ↦ isThickening_comp hf (isThickening_of_isIso e.hom)
 
 end DCAG.Thickenings
-
-end

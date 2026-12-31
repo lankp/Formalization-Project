@@ -2,63 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/QuasicoherentOverEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.CategoryTheory.Sites.SheafHom
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.Descent.FpqcQuasicoherent
+public import SchemeTheory.Descent.QuasiCoherent.Effective
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentLocal
 public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
-# Quasi-coherence across the slice site of an open
+# Quasi-coherent modules on the slice site of an open
 
-Let `X` be a scheme and `U` an open of `X`. A sheaf of modules for the localized sheaf of rings
-`𝒪_X.over U` on the slice site `Opens(X)/U` is the same thing as an `𝒪_U`-module on the open
-subscheme `U`, the identification being
-`AlgebraicGeometry.Scheme.Modules.overEquiv`. This file transports quasi-coherence across that
-identification, so that a module on `X` exhibited locally as a kernel or a coproduct *on the
-slice site* can be recognized as quasi-coherent.
+For an open `U` of a scheme `X`, `AlgebraicGeometry.Scheme.Modules.overEquiv` identifies the modules
+over `X.ringCatSheaf.over U` with those on the scheme `U`.
 
 ## Main results
 
-* `DCAG.Modules.isQuasicoherent_restrict_of_slice`: if `M.over U` is isomorphic to a sheaf of
-  modules on the slice site whose image under `overEquiv` is quasi-coherent, then the
-  restriction `M|_U` is quasi-coherent.
-* `DCAG.Modules.isQuasicoherent_overEquiv_kernel`: the image under `overEquiv` of a kernel on
-  the slice site is quasi-coherent as soon as the images of its source and target are.
-* `DCAG.Modules.isQuasicoherent_overEquiv_sigma`: the image under `overEquiv` of a finite
-  coproduct of copies of `M.over U` is quasi-coherent, for `M` quasi-coherent.
-
-## Implementation notes
-
-Quasi-coherence of a kernel is available on `Scheme.Modules` only
-(`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`), because its proof localizes the
-sections at the sections of the structure sheaf of an affine open; there is no such statement
-for `SheafOfModules (X.ringCatSheaf.over U)`, where no scheme is in sight. The route taken here
-is therefore to push the slice-site kernel *forward* along `overEquiv` into
-`(U : Scheme).Modules`, where that instance applies: the functor of an equivalence preserves
-kernels and coproducts, so the image of a kernel is a kernel and the image of a coproduct is a
-coproduct.
-
-This is the direction opposite to the one `DCAG.Modules.presentationOver` goes, and it needs
-none of the care that one does: `SheafOfModules.isQuasicoherent_pushforward_of_isLeftAdjoint`,
-whose `IsIso` side condition is not synthesizable at reducible transparency, is never used, and
-the instances required — `IsEquivalence` of the functor of an equivalence, and the limit and
-colimit preservation that follows — are read off the equivalence itself rather than off a term
-whose type mentions `Scheme.Modules`.
+* `DCAG.Modules.isQuasicoherent_restrict_of_slice`: `M|_U` is quasi-coherent if `M.over U` is.
+* `DCAG.Modules.isQuasicoherent_overEquiv_kernel`: kernels of quasi-coherent modules
+* `DCAG.Modules.isQuasicoherent_overEquiv_sigma`: finite sums of copies of `M.over U`
 
 ## References
 
 * [Stacks Project, Tag 01LB](https://stacks.math.columbia.edu/tag/01LB)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
-
-noncomputable section
 
 universe u
 
@@ -66,32 +79,23 @@ namespace DCAG.Modules
 
 variable {X : Scheme.{u}}
 
-/-- The image of `M.over U` under `AlgebraicGeometry.Scheme.Modules.overEquiv` is the
-restriction `M|_U` of `M` to the open subscheme `U`.
-
-This is `AlgebraicGeometry.Scheme.Modules.overFunctorEquiv` evaluated at `M`. -/
-public def overEquivObjOverIso (U : X.Opens) (M : X.Modules) :
+/-- The module on `U` that corresponds to `M.over U` is `M|_U`. -/
+def overEquivObjOverIso (U : X.Opens) (M : X.Modules) :
     (Scheme.Modules.overEquiv U).functor.obj (M.over U) ≅ M.restrict U.ι :=
   (Scheme.Modules.overFunctorEquiv U).app M
 
-/-- If `M.over U` is isomorphic to a sheaf of modules `K` on the slice site over `U` whose
-image under `AlgebraicGeometry.Scheme.Modules.overEquiv` is quasi-coherent, then the
-restriction `M|_U` is quasi-coherent. -/
-public theorem isQuasicoherent_restrict_of_slice (U : X.Opens) (M : X.Modules)
+/-- If `M.over U` is isomorphic to a module `K` whose corresponding module on `U` is quasi-coherent,
+then `M|_U` is quasi-coherent. -/
+theorem isQuasicoherent_restrict_of_slice (U : X.Opens) (M : X.Modules)
     {K : SheafOfModules.{u} (X.ringCatSheaf.over U)} (e : M.over U ≅ K)
     (h : ((Scheme.Modules.overEquiv U).functor.obj K).IsQuasicoherent) :
     (M.restrict U.ι).IsQuasicoherent :=
   DCAG.Descent.isQuasicoherent_of_iso
     (((Scheme.Modules.overEquiv U).functor.mapIso e).symm ≪≫ overEquivObjOverIso U M) h
 
-/-- The image under `AlgebraicGeometry.Scheme.Modules.overEquiv` of the kernel of a morphism of
-sheaves of modules on the slice site over `U` is quasi-coherent, provided the images of its
-source and target are.
-
-The functor of an equivalence preserves kernels, so the image of the kernel is the kernel of
-the image, and a kernel of a morphism of quasi-coherent modules on a scheme is
-quasi-coherent. -/
-public theorem isQuasicoherent_overEquiv_kernel (U : X.Opens)
+/-- If the modules on `U` that correspond to `A` and `B` are quasi-coherent, then so is that of the
+kernel of a morphism `A ⟶ B`. -/
+theorem isQuasicoherent_overEquiv_kernel (U : X.Opens)
     {A B : SheafOfModules.{u} (X.ringCatSheaf.over U)} (f : A ⟶ B)
     (hA : ((Scheme.Modules.overEquiv U).functor.obj A).IsQuasicoherent)
     (hB : ((Scheme.Modules.overEquiv U).functor.obj B).IsQuasicoherent) :
@@ -103,30 +107,21 @@ public theorem isQuasicoherent_overEquiv_kernel (U : X.Opens)
     (DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel
       ((Scheme.Modules.overEquiv U).functor.map f))
 
-/-- A coproduct indexed by `Fin m` of quasi-coherent modules on a scheme is quasi-coherent.
-
-This is `DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_sigma` at an index type
-in `Type 0`, which that instance, stated for an index type in `Type u`, does not cover. -/
-public theorem isQuasicoherent_sigma_fin {Y : Scheme.{u}} {m : ℕ} (N : Fin m → Y.Modules)
+/-- A finite sum of quasi-coherent modules on a scheme is quasi-coherent; the instance for sums has
+an index type in the universe of the scheme. -/
+theorem isQuasicoherent_sigma_fin {Y : Scheme.{u}} {m : ℕ} (N : Fin m → Y.Modules)
     (h : ∀ i, (N i).IsQuasicoherent) : (∐ N).IsQuasicoherent :=
   DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_colimit
-    (Discrete.functor N) fun i => h i.as
+    (Discrete.functor N) fun i ↦ h i.as
 
-/-- The image under `AlgebraicGeometry.Scheme.Modules.overEquiv` of a finite coproduct of
-copies of `M.over U` is quasi-coherent, for `M` a quasi-coherent `𝒪_X`-module.
-
-The functor of an equivalence preserves coproducts, and each factor becomes the restriction
-`M|_U`, which is quasi-coherent. -/
-public theorem isQuasicoherent_overEquiv_sigma (U : X.Opens) (M : X.Modules)
+/-- For a quasi-coherent module `M`, the module on `U` that corresponds to a finite sum of copies of
+`M.over U` is quasi-coherent. -/
+theorem isQuasicoherent_overEquiv_sigma (U : X.Opens) (M : X.Modules)
     [M.IsQuasicoherent] (m : ℕ) :
-    ((Scheme.Modules.overEquiv U).functor.obj (∐ fun _ : Fin m => M.over U)).IsQuasicoherent :=
+    ((Scheme.Modules.overEquiv U).functor.obj (∐ fun _ : Fin m ↦ M.over U)).IsQuasicoherent :=
   DCAG.Descent.isQuasicoherent_of_iso
     (PreservesCoproduct.iso (Scheme.Modules.overEquiv U).functor
-      (fun _ : Fin m => M.over U)).symm <| isQuasicoherent_sigma_fin _ fun _ =>
+      (fun _ : Fin m ↦ M.over U)).symm <| isQuasicoherent_sigma_fin _ fun _ ↦
     DCAG.Descent.isQuasicoherent_of_iso (overEquivObjOverIso U M).symm inferInstance
 
 end DCAG.Modules
-
-end
-
-end

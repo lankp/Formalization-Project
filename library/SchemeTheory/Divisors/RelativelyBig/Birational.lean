@@ -66,11 +66,12 @@ theorem IsBirational.isIso_fiberToSpecResidueField {Y W : Scheme.{u}} {h : Y ⟶
 /-- On the source of a birational morphism `h` every invertible module is `h`-big. -/
 theorem IsBirational.isRelativelyBigModule {Y W : Scheme.{u}} {h : Y ⟶ W}
     [Finite (irreducibleComponents W)] (hh : IsBirational h) (L : Y.Modules)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] : IsRelativelyBigModule h L := by
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] : IsRelativelyBigModule h
+      L := by
   refine ⟨1, one_pos, fun w hw _ ↦ ?_⟩
   intro N
   have : DCAG.Ample.IsInvertibleModule Y N :=
-    DCAG.SheafOfModules.Invertible.tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.2 L _
+    DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower Y.presheaf Y.ringCatSheaf.2 L _
   have := hh.isIso_fiberToSpecResidueField hw
   exact isBigOverField_of_isIso (k := W.residueField w) _
     ((Scheme.Modules.pullback (h.fiberι w)).obj N)

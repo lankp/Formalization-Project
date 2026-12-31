@@ -2,65 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleShriekForgetStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAbelianExtensionByZeroStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleExtensionByZeroForget
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleStalkConservative
 public import Preliminaries.HomologicalAlgebra.Spaces.Perfect.MayerVietorisSplittingMap
 public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseAcyclic
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAcyclic
 
 /-!
-# Part (1) of Stacks 08GV from the stalk degeneracies of an elementary distinguished square
+# The Mayer–Vietoris sequence from its stalks
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` and let `F` be a sheaf of `𝒪_X`-modules.  The Mayer–Vietoris short
-complex
+Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces with intersection `P
+= U ×_X V`, and write `j_!` for the extension by zero along an étale morphism `j`.
 
-`0 ⟶ j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ 0`
+## Main definitions
 
-is a complex by `AlgebraicGeometry.Space.zero_edsShriekMayerVietoris`.  This file assembles its
-short exactness — part (1) of Stacks 08GV — out of five statements about its stalks, which are
-taken here as hypotheses:
-
-* at a geometric point lying in `U`, the comparison out of the intersection and the counit of
-  the extension by zero from `U` are invertible on stalks;
-* at a geometric point not lying in `U`, the extensions by zero from `P` and from `U` have
-  vanishing stalk and the counit of the extension by zero along `j_V` is invertible on stalks.
-
-The assembly is complete: nothing beyond those five statements is used, and the two cases are
-the two splitting criteria of
-`Preliminaries.DerivedCategories.MayerVietorisSplitting`, applied to the stalk functor through
-`CategoryTheory.ShortComplex.shortExact_map_of_isIso` and
-`CategoryTheory.ShortComplex.shortExact_map_of_isZero`.  Monomorphy, epimorphy and exactness are
-then detected on the conservative family of geometric points by
-`AlgebraicGeometry.Space.mono_of_mono_geometricModuleStalk`,
-`AlgebraicGeometry.Space.epi_of_epi_geometricModuleStalk` and
-`DCAG.shortComplex_exact_of_forall_exact_map_sheafModuleFiber`.
+* `edsModuleStalk`: the stalk of a module at a geometric point of `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.shortExact_edsShriekMayerVietoris_of_stalks`: the Mayer–Vietoris
-  short complex is short exact as soon as the five stalk statements hold.
-
-## Implementation notes
-
-The hypotheses are stated for arbitrary extension-by-zero data `adjU`, `adjV`, `adjP`, as the
-rest of this development does, and the proof uses nothing about them.  The five stalk
-statements themselves are *not* proved here; they are where the geometry of the square enters,
-through Equation 08GU and the lift counts of the square.
-
-The case split on the geometric point is done once, in a single fact `key` about the image short
-complex under the stalk functor, from which the three goals (exactness, monomorphy, epimorphy)
-are read off.  The statement of `key` goes through `CategoryTheory.Functor.mapShortComplex`.
+* `shortExact_edsShriekMayerVietoris_of_stalks`: the sequence is exact if at every geometric point
+  of `U` the morphisms from `P` to `V` and from `U` to `X` are isomorphisms, and at every other one
+  the terms of `U` and `P` are zero and the morphism from `V` to `X` is an isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
-* [Stacks Project, Tag 08GU](https://stacks.math.columbia.edu/tag/08GU)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 08GV
 -/
 
 @[expose] public noncomputable section
@@ -90,17 +64,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
     (isEtale_edsInterHom B S hS hsq))
 
-/-- The stalk functor at a geometric point on sheaves of modules over the structure sheaf of the
-ambient algebraic space of an elementary distinguished square. -/
+/-- The stalk at a geometric point, as a functor on the modules on the ambient space of an
+elementary distinguished square. -/
 abbrev edsModuleStalk (x : GeometricPoint B S hS W.1) :=
-  geometricModuleStalkFunctor B S hS W.1 W.2 (etaleRingSheaf B S hS W) x
+  geometricModuleStalkFunctor B S hS W.1 W.2 (structureRingSheaf B S hS W) x
 
-/-- **Part (1) of Stacks 08GV from the stalk degeneracies.**  The Mayer–Vietoris short complex
-of an elementary distinguished square is short exact as soon as, at every geometric point of the
-ambient algebraic space, the comparison out of the intersection and the counit from the open
-subspace are invertible on stalks where the point lies in the open subspace, and the two
-extensions by zero from the intersection and from the open subspace have vanishing stalk and the
-counit along the étale morphism is invertible on stalks where it does not. -/
+/-- The Mayer–Vietoris sequence of an elementary distinguished square is exact if its morphisms and
+terms have the expected stalks at the geometric points inside and outside the open subspace. -/
 theorem shortExact_edsShriekMayerVietoris_of_stalks
     (F : Modules.{u, u} B S hS W.1 W.2)
     (hbU : ∀ x : GeometricPoint B S hS W.1,
@@ -141,16 +111,16 @@ theorem shortExact_edsShriekMayerVietoris_of_stalks
     · exact ShortComplex.shortExact_map_of_isZero _ _ _ _ _ _ (hPzero x hx) (hUzero x hx)
         (hdV x hx)
   refine { exact := ?_, mono_f := ?_, epi_g := ?_ }
-  · refine DCAG.shortComplex_exact_of_forall_exact_map_sheafModuleFiber
-      (etaleRingSheaf B S hS W)
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS W.1 W.2) ?_
+  · refine (DCAG.exact_iff_forall_exact_map_sheafModuleFiber
+      (structureRingSheaf B S hS W)
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS W.1 W.2) _).2 ?_
     rintro ⟨Φ, hΦ⟩
     obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
     exact (key x).exact
-  · exact mono_of_mono_geometricModuleStalk B S hS W.1 W.2 (etaleRingSheaf B S hS W) _
-      fun x => (key x).mono_f
-  · exact epi_of_epi_geometricModuleStalk B S hS W.1 W.2 (etaleRingSheaf B S hS W) _
-      fun x => (key x).epi_g
+  · exact mono_of_mono_geometricModuleStalk B S hS W.1 W.2 (structureRingSheaf B S hS W) _
+      fun x ↦ (key x).mono_f
+  · exact epi_of_epi_geometricModuleStalk B S hS W.1 W.2 (structureRingSheaf B S hS W) _
+      fun x ↦ (key x).epi_g
 
 end AlgebraicGeometry.Space
 

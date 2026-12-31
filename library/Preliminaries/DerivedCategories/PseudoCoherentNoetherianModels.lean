@@ -2,35 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/PseudoCoherentNoetherianModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Perfect.CompactObjectAnyModel
+public import Preliminaries.MoreOnAlgebra.Perfect.Regular
 public import Preliminaries.DerivedCategories.PseudoCoherentNakayamaModels
-public import Preliminaries.MoreOnAlgebra.Perfect.RegularAnyModel
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonHomology
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Pseudo-coherence over a Noetherian ring in any derived-category model
+# Pseudo-coherent complexes over a Noetherian ring
 
-Over a Noetherian ring `R`, an object of `D(R)` which is bounded above and all of whose
-cohomology modules are finite is pseudo-coherent, [Stacks, Tag 066E].  The library proves this
-at the standard model of the derived category
-(`DCAG.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology`); this file
-transports it to an arbitrary chosen model, in the form of
-`DCAG.PseudoCoherence.IsPseudoCoherentIn`.  The comparison equivalence to the standard
-model carries pseudo-coherence
-(`DCAG.PseudoCoherence.isPseudoCoherentIn_iff_isPseudoCoherent`) and identifies the
-cohomology functors (`DCAG.DerivedModel.modelEquivCompHomologyFunctorIso`).
+Let `R` be a Noetherian ring. The derived category `D(R)` is an arbitrary localization of the
+category of complexes.
 
 ## Main results
 
-* `DCAG.PseudoCoherence.isPseudoCoherentIn_iff_boundedAbove_finite_homology` — over a
-  Noetherian ring, in any model, pseudo-coherence is equivalent to being bounded above with finite
-  cohomology modules.
-* `DCAG.PseudoCoherence.isPseudoCoherentIn_of_boundedAbove_finite_homology` — the
-  direction used.
+* `DCAG.PseudoCoherence.isPseudoCoherentIn_iff_boundedAbove_finite_homology`: an object of `D(R)` is
+  pseudo-coherent if and only if it is bounded above with finite cohomology modules.
 
 ## References
 
@@ -48,9 +40,8 @@ namespace DCAG.PseudoCoherence
 
 open DCAG.DerivedModel
 
-/-- **[Stacks, Tag 066E] in any model of the derived category.**  Over a Noetherian ring `R`, an
-object `K` of a chosen model of `D(R)` is pseudo-coherent exactly when it is bounded above and all
-its cohomology modules are finite `R`-modules. -/
+/-- Over a Noetherian ring `R`, an object of `D(R)` is pseudo-coherent if and only if it is bounded
+above and its cohomology modules are finite. -/
 @[sga "6 I 5.0" "more general"]
 theorem isPseudoCoherentIn_iff_boundedAbove_finite_homology {R : Type u} [Ring R]
     [IsNoetherianRing R] [Small.{v} R] [h : HasDerivedCategory.{w'} (ModuleCat.{v} R)]
@@ -69,8 +60,8 @@ theorem isPseudoCoherentIn_iff_boundedAbove_finite_homology {R : Type u} [Ring R
   exact and_congr (exists_congr fun b ↦ forall₂_congr fun i _ ↦ (e i).isZero_iff)
     (forall_congr' fun i ↦ Module.Finite.equiv_iff (e i).toLinearEquiv)
 
-/-- **Over a Noetherian ring, in any model of the derived category, an object which is bounded
-above and has finite cohomology modules is pseudo-coherent**, [Stacks, Tag 066E]. -/
+/-- Over a Noetherian ring `R`, an object of `D(R)` that is bounded above and has finite cohomology
+modules is pseudo-coherent. -/
 @[sga "6 I 5.0" "more general"]
 theorem isPseudoCoherentIn_of_boundedAbove_finite_homology {R : Type u} [Ring R]
     [IsNoetherianRing R] [Small.{v} R] [HasDerivedCategory.{w'} (ModuleCat.{v} R)]

@@ -2,34 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/FinitePresentationLocalAtSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Descent.EtaleLocal.FromLocalAtSource
 public import SchemeTheory.Descent.MorphismProperty.FaithfullyFlatRing
 public import SchemeTheory.Descent.Morphisms.EtaleSourceLocality
 
 /-!
-# Local finite presentation is étale local on the source
-
-Being locally of finite presentation is local on the source for the étale topology, and hence
-étale local on the source and target: the case of Tag 04R3 for morphisms locally of finite
-presentation.
+# Local finite presentation is étale local on source and target
 
 ## Main results
 
-* `AlgebraicGeometry.LocallyOfFinitePresentation.isLocalAtSource_etalePrecoverage`: being
-  locally of finite presentation is local on the source for the étale topology.
-* `AlgebraicGeometry.LocallyOfFinitePresentation.respectsRight_etale`: postcomposition with an
-  étale morphism preserves local finite presentation.
-* `AlgebraicGeometry.LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget`: being locally of
-  finite presentation is étale local on the source and target.
+* `AlgebraicGeometry.LocallyOfFinitePresentation.isLocalAtSource_etalePrecoverage`: it is étale
+  local on the source.
+* `AlgebraicGeometry.LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget`: it is étale local
+  on source and target.
 
 ## References
 
-* [Stacks Project, Tag 02KK](https://stacks.math.columbia.edu/tag/02KK)
 * [Stacks Project, Tag 036H](https://stacks.math.columbia.edu/tag/036H)
 * [Stacks Project, Tag 04R3](https://stacks.math.columbia.edu/tag/04R3)
 -/
@@ -42,14 +34,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Being locally of finite presentation is local on the source for the étale topology. -/
+/-- Being locally of finite presentation is étale local on the source. -/
 instance LocallyOfFinitePresentation.isLocalAtSource_etalePrecoverage :
     MorphismProperty.IsLocalAtSource
       (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Scheme.etalePrecoverage :=
   letI : MorphismProperty.RespectsLeft
       (@LocallyOfFinitePresentation.{u} : MorphismProperty Scheme.{u})
       (@Etale.{u} : MorphismProperty Scheme.{u}) :=
-    { precomp := fun i hi f hf => by
+    { precomp := fun i hi f hf ↦ by
         have : Etale i := hi
         have : LocallyOfFinitePresentation f := hf
         exact inferInstance }
@@ -59,7 +51,7 @@ instance LocallyOfFinitePresentation.isLocalAtSource_etalePrecoverage :
     HasRingHomProperty.instIsZariskiLocalAtTarget
       (P := @LocallyOfFinitePresentation.{u}) (Q := RingHom.FinitePresentation)
   isLocalAtSource_etale_of_affine_descent (@LocallyOfFinitePresentation.{u})
-    fun {_X' _X _Y} _ _ _ g f hg hg' hcomp => by
+    fun {_X' _X _Y} _ _ _ g f hg hg' hcomp ↦ by
       have : Surjective g := hg
       have : Etale g := hg'
       have : LocallyOfFinitePresentation (g ≫ f) := hcomp
@@ -71,7 +63,7 @@ instance LocallyOfFinitePresentation.isLocalAtSource_etalePrecoverage :
       · exact (Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine g).mp
           ⟨inferInstance, inferInstance⟩
 
-/-- Postcomposition with an étale morphism preserves local finite presentation. -/
+/-- Being locally of finite presentation is preserved by postcomposition with étale morphisms. -/
 @[ega "IV 1.4.3" "(ii)"]
 theorem LocallyOfFinitePresentation.respectsRight_etale :
     MorphismProperty.RespectsRight
@@ -82,8 +74,7 @@ theorem LocallyOfFinitePresentation.respectsRight_etale :
     have : LocallyOfFinitePresentation f := hf
     exact inferInstance
 
-/-- Being a morphism of schemes locally of finite presentation is étale local on the source and
-target. -/
+/-- Being locally of finite presentation is étale local on source and target. -/
 @[stacks 04R3 "locally_finite_presentation"]
 theorem LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget :
     IsEtaleLocalOnSourceAndTarget
@@ -92,5 +83,3 @@ theorem LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget :
   IsEtaleLocalOnSourceAndTarget.of_isLocalAtSource _
 
 end AlgebraicGeometry
-
-end

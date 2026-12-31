@@ -2,57 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraGrading.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.GradedAlgebra.Basic
+public import Mathlib.Tactic.LinearCombination
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.Presentation
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The graded decomposition of the symmetric algebra
+# The grading of the symmetric algebra
 
-Let `R` be a commutative ring and `M` an `R`-module. `SymPow.symmetricPower n R M` is the
-`n`-th symmetric power of `M`, realized as the submodule `(LinearMap.range (SymmetricAlgebra.ι
-R M)) ^ n` of the symmetric algebra `SymmetricAlgebra R M`. These submodules make
-`SymmetricAlgebra R M` an `ℕ`-graded `R`-algebra, so that the canonical map
-
-`⨁ n, Symⁿ_R(M) → Sym_R(M)`
-
-is an isomorphism. This is the analogue for the symmetric algebra of
-`TensorAlgebra.gradedAlgebra` and `ExteriorAlgebra.gradedAlgebra`.
+Let `M` be a module over a commutative ring.
 
 ## Main definitions
 
-* `SymmetricAlgebra.GradedAlgebra.ι`: `SymmetricAlgebra.ι` viewed as a map into the degree-one
-  summand of `⨁ n, Symⁿ_R(M)`.
-* `SymmetricAlgebra.GradedAlgebra.liftι`: the `R`-algebra map `Sym_R(M) → ⨁ n, Symⁿ_R(M)`
-  extending it; this is the inverse of the canonical "recomposition" map.
-* `SymmetricAlgebra.symmetricPowerZeroEquiv`: the degree-zero identification
-  `R ≃ₗ[R] Sym⁰_R(M)`.
-
-## Main results
-
-* `SymmetricAlgebra.gradedAlgebra`: `GradedAlgebra fun n : ℕ => Symⁿ_R(M)`. This is the
-  decomposition of the symmetric algebra into its homogeneous pieces, and it is what makes
-  `directSumSymmetricPowerEquiv` available.
-* `SymmetricAlgebra.prod_ι_mem`: a product of `n` degree-one generators lies in `Symⁿ`.
-* `SymmetricAlgebra.symmetricPower_eq_span_prod_ι`: those products *span* `Symⁿ`. Together with
-  `prod_ι_mem` this is what makes a specification of a map on products of generators — the form
-  Stacks 01CG and 01CH state their comparisons in — determine the map.
-* `SymmetricAlgebra.symmetricPower_mul_symmetricPower_le`: multiplication is graded.
-
-## Implementation notes
-
-The proof follows `ExteriorAlgebra.gradedAlgebra`. The lift of `SymmetricAlgebra.ι` to
-`⨁ n, Symⁿ_R(M)` needs no side condition, because that direct sum is commutative, being an
-internal grading of the commutative ring `Sym_R(M)`; in the exterior case one has to verify that
-squares vanish.
-
-The symmetric power used is `SymPow.symmetricPower`, i.e. the degree-`n` *submodule* of
-`SymmetricAlgebra R M` rather than a separately constructed quotient of a tensor power, since
-`DirectSum.Decomposition` describes an internal grading by a family of submodules.
+* `SymmetricAlgebra.gradedAlgebra`: the symmetric algebra of `M` is graded by the symmetric powers.
+* `SymmetricAlgebra.symmetricPowerZeroEquiv`: its part of degree zero is the ring.
 
 ## References
 
@@ -72,8 +39,7 @@ variable (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M]
 instance : SetLike.GradedMonoid fun n : ℕ => SymPow.symmetricPower n R M :=
   Submodule.nat_power_gradedMonoid (LinearMap.range (SymmetricAlgebra.ι R M))
 
-/-- A version of `SymmetricAlgebra.ι` that maps directly into the graded structure. This is
-primarily an auxiliary construction used to provide `SymmetricAlgebra.gradedAlgebra`. -/
+/-- A version of `SymmetricAlgebra.ι` that maps directly into the graded structure. -/
 protected def GradedAlgebra.ι : M →ₗ[R] ⨁ n : ℕ, SymPow.symmetricPower n R M :=
   DirectSum.lof R ℕ (fun n => SymPow.symmetricPower n R M) 1 ∘ₗ
     (SymmetricAlgebra.ι R M).codRestrict _ fun m => by
@@ -87,8 +53,7 @@ theorem GradedAlgebra.ι_apply (m : M) :
           simpa only [pow_one] using LinearMap.mem_range_self _ m⟩ :=
   rfl
 
-/-- `SymmetricAlgebra.GradedAlgebra.ι` lifted to the symmetric algebra. This is primarily an
-auxiliary construction used to provide `SymmetricAlgebra.gradedAlgebra`. -/
+/-- The homomorphism from the symmetric algebra to the sum of the symmetric powers. -/
 def GradedAlgebra.liftι :
     SymmetricAlgebra R M →ₐ[R] ⨁ n : ℕ, SymPow.symmetricPower n R M :=
   SymmetricAlgebra.lift (GradedAlgebra.ι R M)
@@ -145,9 +110,7 @@ theorem prod_ι_mem {n : ℕ} (s : Fin n → M) :
     fun i _ => by simpa only [pow_one] using LinearMap.mem_range_self _ (s i)
   simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, mul_one] using h
 
-/-- The `n`-th symmetric power is spanned by the products of `n` degree-one generators. With
-`SymmetricAlgebra.prod_ι_mem` this says that such products are exactly a spanning set of
-`Symⁿ`, so an `R`-linear map out of `Symⁿ` is determined by its values on them. -/
+/-- The `n`-th symmetric power is spanned by the products of `n` degree-one generators. -/
 theorem symmetricPower_eq_span_prod_ι (n : ℕ) :
     SymPow.symmetricPower n R M =
       Submodule.span R

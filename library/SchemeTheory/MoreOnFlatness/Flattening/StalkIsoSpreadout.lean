@@ -2,77 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StalkIsoSpreadout.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
-public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.KoszulStalkComplexIso
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
+public import SchemeTheory.Divisors.AssociatedPoints.Depth
 public import SchemeTheory.Divisors.AssociatedPoints.PullbackStalk
+public import SchemeTheory.LimitsOfSchemes.MorphismDescentGlue
+public import SchemeTheory.LimitsOfSchemes.PullbackCanonical
+public import SchemeTheory.LimitsOfSchemes.PullbackSectionCalculus
+public import SchemeTheory.LimitsOfSchemes.RestrictSections
 public import SchemeTheory.MoreOnFlatness.Devissage.OneStep.FreeMap
+public import SchemeTheory.MoreOnFlatness.Flattening.MonoAfterBaseChange
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessShortExact
-public import SchemeTheory.LimitsOfSchemes.ReflectIso
+public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
+public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackScheme
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
 public import SchemeTheory.PropertiesOfSchemes.StalkSupport
-public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import Preliminaries.SheavesOfModules.FiniteType
 import SchemeTheory.PropertiesOfSchemes.StalkFreePullback
 
 /-!
-# From one stalk to a neighbourhood: the isomorphism steps of the flattening theorem
-
-The core induction step of [Stacks, Tag 0815] produces a map `α : 𝒪ʳ ⟶ ℱ` which is known to be
-an isomorphism only after pullback along the residue field at a single point. This module
-upgrades that to an isomorphism on an open neighbourhood, and transports an isomorphism on an
-open neighbourhood along any morphism whose image lies inside it.
-
-**Residue field to stalk.** Surjectivity of the stalk map is Nakayama: the cokernel of `α` has
-no support at the point (`AlgebraicGeometry.notMem_supp_cokernel_of_isIso`), which is exactly
-surjectivity on the stalk there
-(`AlgebraicGeometry.Scheme.Modules.surjective_stalkLinearMap_iff_notMem_supp_cokernel`).
-Injectivity is the determinant trick — a surjection between free modules of the same finite rank
-over a commutative ring is injective — and the two ranks agree because by [Stacks, Tag 0098] the
-stalk of a pullback is the base change of the stalk, so both are read off the residue-field
-fibre.
-
-**Stalk to neighbourhood.** The stalk functor on modules is exact, so it carries the cokernel and
-the kernel of `α` to the cokernel and kernel of the stalk map; an isomorphism on the stalk at `x`
-therefore makes both vanish at `x`. Since the support of a module of finite type is closed, the
-cokernel vanishes on the open complement of its support, which makes `α` an epimorphism there,
-and the kernel vanishes on the open complement of *its* support; pullback along an open immersion
-is exact, so on that second open both the pulled-back kernel and the pulled-back cokernel are
-zero and `α` becomes an isomorphism. This is part (4) of [Stacks, Tag 01Y3] with finite
-presentation in place of coherence, which is what Tag 0815 has available: the kernel is of finite
-type because it is the kernel of an epimorphism from a module of finite type onto a module of
-finite presentation ([Stacks, Tag 01BP] part (2)), not because the target is coherent.
+# Homomorphisms that are isomorphisms at a point
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_stalk_of_isIso_residuePullback`: **an isomorphism over the residue
-  field at `x` is an isomorphism on stalks at `x`**, for a map between modules with finite free
-  stalks there.
-* `AlgebraicGeometry.exists_isIso_pullback_open_of_stalk_isIso_on_open`: **an isomorphism on one
-  stalk is an isomorphism on a neighbourhood**, given finite presentation of the target over an
-  open containing the point.
-* `AlgebraicGeometry.isIso_pullback_map_of_range_le`: a morphism of modules which is an
-  isomorphism on an open pulls back to an isomorphism along every morphism with image in that
-  open.
-
-## Implementation notes
-
-The hypotheses on the stalks of the source and target in
-`AlgebraicGeometry.isIso_stalk_of_isIso_residuePullback` are freeness and finiteness as modules
-over the local ring, rather than local freeness of the sheaves: in the application the source is
-a finite free module and the target's stalk is known to be free only at the one point in
-question, which is where the flattening induction has arranged it.
-
-`AlgebraicGeometry.Scheme.Modules` carries copies of the categorical instances of
-`SheafOfModules`, so an `Epi` in one reading is invisible to instance search in the other;
-`AlgebraicGeometry.Scheme.Modules.epi_sheafOfModules` transports it where [Stacks, Tag 01BP] is
-applied.
+* `AlgebraicGeometry.isIso_stalk_of_isIso_residuePullback`: a homomorphism between modules with
+  finite free stalks at `x` that is an isomorphism over the residue field at `x` is an isomorphism
+  on the stalks at `x`.
+* `AlgebraicGeometry.exists_isIso_pullback_open_of_stalk_isIso_on_open`: a homomorphism from a
+  module of finite type to a module of finite presentation that is an isomorphism on the stalks at
+  `x` is an isomorphism on a neighbourhood of `x`.
+* `AlgebraicGeometry.isIso_pullback_map_of_range_le`: a homomorphism that is an isomorphism on an
+  open `W` is an isomorphism after pullback along every morphism with image in `W`.
 
 ## References
 
@@ -90,12 +56,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Transporting an isomorphism on an open -/
-
-/-- **A morphism of modules which is an isomorphism on an open pulls back to an isomorphism
-along every morphism with image in that open.** Such a morphism factors through the open
-immersion, and pullback along a composite inverts whatever pullback along the second factor
-inverts. -/
+/-- A homomorphism of modules that is an isomorphism on an open `W` is an isomorphism after pullback
+along every morphism with image in `W`. -/
 theorem isIso_pullback_map_of_range_le {X T : Scheme.{u}} {G F : X.Modules}
     (α : G ⟶ F) (W : X.Opens) (hαW : IsIso ((Scheme.Modules.pullback W.ι).map α))
     (k : T ⟶ X) (hk : Set.range k.base ⊆ (W : Set X)) :
@@ -106,11 +68,8 @@ theorem isIso_pullback_map_of_range_le {X T : Scheme.{u}} {G F : X.Modules}
       (IsOpenImmersion.lift W.ι k hr) W.ι k (IsOpenImmersion.lift_fac W.ι k hr) α).mp
     (Functor.map_isIso (Scheme.Modules.pullback (IsOpenImmersion.lift W.ι k hr)) _)
 
-/-! ### From a residue-field isomorphism to a stalk isomorphism -/
-
-/-- **Nakayama on stalks.** A morphism with target of finite type whose pullback along the
-residue field at `x` is an isomorphism is surjective on stalks at `x`: the cokernel has no
-support at `x`, which is exactly surjectivity of the stalk map there. -/
+/-- A homomorphism to a module of finite type that is an isomorphism over the residue field at `x`
+is surjective on the stalks at `x`. -/
 private theorem surjective_stalkLinearMap_of_isIso_residuePullback
     {X : Scheme.{u}} {G F : X.Modules} (α : G ⟶ F) [F.IsFiniteType] (x : X)
     (hα : IsIso ((Scheme.Modules.pullback (X.fromSpecResidueField x)).map α)) :
@@ -119,8 +78,8 @@ private theorem surjective_stalkLinearMap_of_isIso_residuePullback
   (Scheme.Modules.surjective_stalkLinearMap_iff_notMem_supp_cokernel α x).mpr
     (notMem_supp_cokernel_of_isIso α x hα)
 
-/-- A morphism with free stalks whose pullback along the residue field at `x` is an isomorphism
-has stalks of the same rank at `x`: both ranks are the rank of the residue-field fibre. -/
+/-- Modules with free stalks at `x` and a homomorphism that is an isomorphism over the residue field
+at `x` have the same rank at `x`. -/
 private theorem finrank_stalk_eq_of_isIso_residuePullback
     {X : Scheme.{u}} {G F : X.Modules} (α : G ⟶ F) (x : X)
     (hG : Module.Free (X.presheaf.stalk x) (G.presheaf.stalk x))
@@ -138,9 +97,8 @@ private theorem finrank_stalk_eq_of_isIso_residuePullback
   exact LinearEquiv.finrank_eq
     (schemeStalkLinearEquiv (asIso ((Scheme.Modules.pullback p).map α)) c)
 
-/-- **An isomorphism over the residue field at `x` is an isomorphism on stalks at `x`.**
-Surjectivity is Nakayama, and a surjection between finite free modules of equal rank over a
-commutative ring is injective. -/
+/-- A homomorphism between modules with finite free stalks at `x` that is an isomorphism over the
+residue field at `x` is an isomorphism on the stalks at `x`. -/
 theorem isIso_stalk_of_isIso_residuePullback
     {X : Scheme.{u}} {G F : X.Modules} (α : G ⟶ F) [F.IsFiniteType] (x : X)
     (hGfree : Module.Free (X.presheaf.stalk x) (G.presheaf.stalk x))
@@ -155,10 +113,8 @@ theorem isIso_stalk_of_isIso_residuePullback
     (surjective_stalkLinearMap_of_isIso_residuePullback α x hα)
     (finrank_stalk_eq_of_isIso_residuePullback α x hGfree hFfree hα).le
 
-/-! ### From a stalk isomorphism to an isomorphism on a neighbourhood -/
-
-/-- The pullback of a module of finite type to an open disjoint from its support is zero: by
-[Stacks, Tag 056J] the support of the pullback is the preimage of the support, which is empty. -/
+/-- The restriction of a module of finite type to an open that is disjoint from its support is zero.
+-/
 private theorem pullback_isZero_of_disjoint_supp_open {X : Scheme.{u}}
     (F : X.Modules) [F.IsFiniteType] (V : X.Opens)
     (hV : Disjoint (V : Set X) (SheafOfModules.supp F)) :
@@ -167,17 +123,15 @@ private theorem pullback_isZero_of_disjoint_supp_open {X : Scheme.{u}}
   rw [DCAG.Modules.supp_pullback]
   exact Set.eq_empty_iff_forall_notMem.mpr fun z hz => Set.disjoint_left.mp hV z.property hz
 
-/-- A morphism of modules whose cokernel pulls back to zero on an open `V` is an epimorphism after
-pullback to `V`. -/
+/-- A homomorphism whose cokernel is zero on an open `V` is an epimorphism on `V`. -/
 private theorem epi_pullback_map_of_isZero_pullback_cokernel {X : Scheme.{u}} {G F : X.Modules}
     (α : G ⟶ F) (V : X.Opens) (h : IsZero ((Scheme.Modules.pullback V.ι).obj (cokernel α))) :
     Epi ((Scheme.Modules.pullback V.ι).map α) :=
   Abelian.epi_of_cokernel_π_eq_zero _
     ((h.of_iso (PreservesCokernel.iso (Scheme.Modules.pullback V.ι) α).symm).eq_of_tgt _ _)
 
-/-- **Surjectivity on one stalk spreads to a neighbourhood.** A morphism onto a module of finite
-type which is surjective on the stalk at `x` is an epimorphism after pullback to the complement
-of the support of its cokernel, an open set containing `x`. -/
+/-- A homomorphism to a module of finite type that is surjective on the stalks at `x` is an
+epimorphism on a neighbourhood of `x`. -/
 private theorem exists_epi_pullback_open_of_stalk_surjective {X : Scheme.{u}}
     {G F : X.Modules} [F.IsFiniteType] (α : G ⟶ F) (x : X)
     (hx : Function.Surjective (stalkLinearMap G F α x)) :
@@ -191,9 +145,8 @@ private theorem exists_epi_pullback_open_of_stalk_surjective {X : Scheme.{u}}
     pullback_isZero_of_disjoint_supp_open _ V (Set.disjoint_left.mpr fun _ h hn => h hn)
   exact ⟨V, hx', epi_pullback_map_of_isZero_pullback_cokernel α V hV⟩
 
-/-- A point at which a morphism of modules is an isomorphism on the stalk misses the support of
-the kernel: the stalk functor on modules is left exact, so the stalk of the kernel is the kernel
-of the stalk map, which vanishes. -/
+/-- A point at which a homomorphism is an isomorphism on the stalks is not in the support of its
+kernel. -/
 private theorem notMem_supp_kernel_of_stalk_isIso {Z : Scheme.{u}} {A B : Z.Modules}
     (E : A ⟶ B) (z : Z)
     (h : IsIso ((Scheme.Modules.toPresheaf Z ⋙
@@ -207,17 +160,8 @@ private theorem notMem_supp_kernel_of_stalk_isIso {Z : Scheme.{u}} {A B : Z.Modu
     ((isZero_kernel_of_mono ((Scheme.Modules.stalkFunctor Z z).map E)).of_iso
       (PreservesKernel.iso (Scheme.Modules.stalkFunctor Z z) E))
 
-/-- The stalk of the pullback of a module along the inclusion of an open set, as a natural
-isomorphism of functors, is the stalk of the module itself. -/
-private def pullbackOpenStalkIso {X : Scheme.{u}} (V : X.Opens) (x : V) :
-    Scheme.Modules.pullback V.ι ⋙ Scheme.Modules.toPresheaf V.toScheme ⋙
-      TopCat.Presheaf.stalkFunctor Ab.{u} x ≅
-      Scheme.Modules.toPresheaf X ⋙ TopCat.Presheaf.stalkFunctor Ab.{u} x.val :=
-  Functor.isoWhiskerRight (Scheme.Modules.restrictFunctorIsoPullback V.ι).symm _ ≪≫
-    Scheme.Modules.restrictStalkNatIso V.ι x
-
-/-- A morphism of modules which is an isomorphism after pullback along an open immersion is an
-isomorphism after pullback along the inclusion of its image. -/
+/-- If the pullback of a homomorphism along an open immersion is an isomorphism, then so is its
+restriction to the image. -/
 private theorem isIso_pullback_opensRange_ι {X U : Scheme.{u}} {G F : X.Modules} (α : G ⟶ F)
     (j : U ⟶ X) [IsOpenImmersion j] (hj : IsIso ((Scheme.Modules.pullback j).map α)) :
     IsIso ((Scheme.Modules.pullback j.opensRange.ι).map α) := by
@@ -227,8 +171,8 @@ private theorem isIso_pullback_opensRange_ι {X U : Scheme.{u}} {G F : X.Modules
     (Functor.map_isIso (Scheme.Modules.pullback j.isoOpensRange.inv)
       ((Scheme.Modules.pullback j).map α))
 
-/-- An isomorphism after pullback to an open `W` of an open `V` is an isomorphism after pullback
-to the image of `W` in `X`. -/
+/-- Let `W` be an open of an open `V` of `X`.  A homomorphism that is an isomorphism on `W` is an
+isomorphism on an open of `X` that contains the points of `W`. -/
 private theorem exists_isIso_pullback_open_of_isIso_pullback_pullback {X : Scheme.{u}}
     {G F : X.Modules} (α : G ⟶ F) (V : X.Opens) (W : V.toScheme.Opens) (y : V) (hyW : y ∈ W)
     (hW : IsIso ((Scheme.Modules.pullback W.ι).map ((Scheme.Modules.pullback V.ι).map α))) :
@@ -237,7 +181,7 @@ private theorem exists_isIso_pullback_open_of_isIso_pullback_pullback {X : Schem
     ((DCAG.AlgebraicGeometry.ModuleLimits.isIso_pullback_map_comp_iff W.ι V.ι _ rfl α).mp hW)⟩
 
 /-- An epimorphism whose kernel is of finite type with support disjoint from an open `W` is an
-isomorphism after pullback to `W`. -/
+isomorphism on `W`. -/
 private theorem isIso_pullback_open_of_epi_of_disjoint_supp_kernel {X : Scheme.{u}}
     {A B : X.Modules} (E : A ⟶ B) [Epi E] [(kernel E).IsFiniteType] (W : X.Opens)
     (hW : Disjoint (W : Set X) (SheafOfModules.supp (kernel E))) :
@@ -250,13 +194,12 @@ private theorem isIso_pullback_open_of_epi_of_disjoint_supp_kernel {X : Scheme.{
     Abelian.mono_of_kernel_ι_eq_zero _
       ((hkz.of_iso (PreservesKernel.iso (Scheme.Modules.pullback W.ι) E).symm).eq_of_src _ _)
   have hcz : IsZero ((Scheme.Modules.pullback W.ι).obj (cokernel E)) :=
-    Functor.map_isZero _ (DCAG.AlgebraicGeometry.FiniteTypeSubmodule.isZero_cokernel_of_epi E)
+    Functor.map_isZero _ (CategoryTheory.Limits.isZero_cokernel_of_epi E)
   have := epi_pullback_map_of_isZero_pullback_cokernel E W hcz
   exact isIso_of_mono_of_epi _
 
-/-- **Part (4) of [Stacks, Tag 01Y3] with finite presentation in place of coherence.** A
-morphism from a module of finite type to a module of finite presentation which is an isomorphism
-on the stalk at `x` is an isomorphism after pullback to an open neighbourhood of `x`. -/
+/-- A homomorphism from a module of finite type to a module of finite presentation that is an
+isomorphism on the stalks at `x` is an isomorphism on a neighbourhood of `x`. -/
 private theorem exists_isIso_pullback_open_of_stalk_isIso {X : Scheme.{u}}
     {G F : X.Modules} [G.IsFiniteType] [F.IsFinitePresentation]
     (α : G ⟶ F) (x : X)
@@ -292,10 +235,9 @@ private theorem exists_isIso_pullback_open_of_stalk_isIso {X : Scheme.{u}}
     (isIso_pullback_open_of_epi_of_disjoint_supp_kernel E W
       (Set.disjoint_left.mpr fun _ h hn => h hn))
 
-/-- **An isomorphism on one stalk is an isomorphism on a neighbourhood**, [Stacks, Tag 01Y3]
-part (4) in the form the flattening theorem consumes it: the target need only be of finite
-presentation over some open `V` containing the point, not globally, and the conclusion is about
-pullback along the inclusion of an open rather than restriction to the slice site. -/
+/-- Let `α : G ⟶ F` be a homomorphism with `G` of finite type and `F` of finite presentation on an
+open `V`.  If `α` is an isomorphism on the stalks at a point `x` of `V`, then it is an isomorphism
+on a neighbourhood of `x`. -/
 theorem exists_isIso_pullback_open_of_stalk_isIso_on_open
     {X : Scheme.{u}} {G F : X.Modules} [G.IsFiniteType]
     (α : G ⟶ F) (V : X.Opens)
@@ -316,5 +258,3 @@ theorem exists_isIso_pullback_open_of_stalk_isIso_on_open
   exact exists_isIso_pullback_open_of_isIso_pullback_pullback α V W y hyW hW
 
 end AlgebraicGeometry
-
-end

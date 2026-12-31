@@ -2,15 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardUFD/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.UniqueFactorizationDomain.GCDMonoid
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
-public import Preliminaries.CommutativeAlgebra.Norm.Projective
 public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import Preliminaries.CommutativeAlgebra.Norm.Projective
 public import Preliminaries.MoreOnAlgebra.Projective.Invertible
 public import Preliminaries.SheavesOfModules.NonvanishingTrivialization.Basic
 import Preliminaries.Tags.EgaSgaAttribute
@@ -18,32 +17,21 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Invertible modules on the spectrum of a ring with trivial Picard group
 
-Let `R` be a commutative ring whose ring-theoretic Picard group `CommRing.Pic R` is trivial —
-for instance a unique factorization domain. This file proves that every invertible sheaf of
-`𝒪`-modules on `Spec R` is trivial, that is, isomorphic to `𝒪` itself. The module-theoretic
-input, that an invertible module over such a ring is isomorphic to the ring, is Mathlib's
-`Module.Invertible.free_iff_linearEquiv` applied to the instance `Module.Free R M` provided by
-`Subsingleton (CommRing.Pic R)`.
-
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_of_sheafOfModules`: for a sheaf
-  of modules on a scheme, finite local freeness of rank `r` stated through local generators is
-  finite local freeness stated through trivializing opens.
-* `DCAG.PicardUFD.invertible_of_isFiniteLocallyFreeOfRank_one`: a module which is finite
-  locally free of rank one is invertible.
-* `DCAG.PicardUFD.isTrivial_of_isInvertible_spec`: every invertible sheaf of modules on
-  `Spec R` is trivial when `CommRing.Pic R` is trivial, and
-  `DCAG.PicardUFD.isTrivial_of_isInvertible_spec_of_ufd` for `R` a unique factorization
+* `AlgebraicGeometry.Scheme.Modules.isFiniteLocallyFreeOfRank_of_sheafOfModules`: a sheaf of modules
+  that is finite locally free of rank `r` by local generators is so by trivializing opens.
+* `DCAG.PicardUFD.invertible_of_isFiniteLocallyFreeOfRank_one`: a module that is finite locally free
+  of rank one is invertible.
+* `DCAG.PicardUFD.isTrivial_of_isInvertible_spec`: an invertible sheaf on `Spec R` is trivial if
+  `CommRing.Pic R` is trivial.
+* `DCAG.PicardUFD.isTrivial_of_isInvertible_spec_of_ufd`: the same for a unique factorization
   domain.
 
 ## References
 
-* [Stacks Project, Tag 0BDA](https://stacks.math.columbia.edu/tag/0BDA)
 * [Stacks Project, Tag 0BCH](https://stacks.math.columbia.edu/tag/0BCH)
-* [Stacks Project, Tag 0B8I](https://stacks.math.columbia.edu/tag/0B8I)
-* [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
-* [Stacks Project, Tag 05JM](https://stacks.math.columbia.edu/tag/05JM)
+* [Stacks Project, Tag 0BDA](https://stacks.math.columbia.edu/tag/0BDA)
 -/
 
 @[expose] public noncomputable section
@@ -95,7 +83,7 @@ theorem invertible_of_isFiniteLocallyFreeOfRank_one {R M : Type u} [CommRing R] 
     [Module R M] (h : Module.IsFiniteLocallyFreeOfRank R M 1) : Module.Invertible R M := by
   obtain ⟨ι, f, hspan, hb⟩ := h
   obtain ⟨hfin, hproj⟩ := Module.finite_and_projective_of_isFiniteLocallyFree
-    (R := R) (M := M) ⟨ι, f, hspan, fun i => ⟨Module.Free.of_basis (hb i).some,
+    (R := R) (M := M) ⟨ι, f, hspan, fun i ↦ ⟨Module.Free.of_basis (hb i).some,
       Module.Finite.of_basis (hb i).some⟩⟩
   have hrank : Module.rankAtStalk M = Function.const (PrimeSpectrum R) 1 :=
     funext (Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank 1 ⟨ι, f, hspan, hb⟩)
@@ -125,7 +113,8 @@ theorem isTrivial_of_isInvertible_spec (R : Type u) [CommRing R]
     exact ⟨U, hxU, ⟨(Scheme.Modules.restrictFunctor (Scheme.Opens.ι U)).mapIso e ≪≫ φ⟩⟩
   have : Module.Invertible R (moduleSpecΓFunctor.obj L) :=
     invertible_of_isFiniteLocallyFreeOfRank_one
-      ((tilde_isFiniteLocallyFreeOfRank_iff R (moduleSpecΓFunctor.obj L) 1).mp hpt)
+      ((AlgebraicGeometry.isFiniteLocallyFreeOfRank_tilde_iff R (moduleSpecΓFunctor.obj L) 1).mp
+        hpt)
   obtain ⟨φ⟩ := (Module.Invertible.free_iff_linearEquiv (R := R)
     (M := moduleSpecΓFunctor.obj L)).mp inferInstance
   exact ⟨e.symm ≪≫ (tilde.functor (CommRingCat.of R)).mapIso φ.toModuleIso ≪≫ tildeSelf⟩
@@ -143,5 +132,3 @@ theorem isTrivial_of_isInvertible_spec_of_ufd (R : Type u) [CommRing R] [IsDomai
   isTrivial_of_isInvertible_spec R L
 
 end DCAG.PicardUFD
-
-end

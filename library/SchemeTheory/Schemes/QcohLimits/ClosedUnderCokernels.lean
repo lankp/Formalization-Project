@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QcohLimits/ClosedUnderCokernels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -10,23 +11,12 @@ public import Mathlib.CategoryTheory.ObjectProperty.Kernels
 public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 
 /-!
-# Quasi-coherence as an object property closed under cokernels
-
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel` says that a cokernel of
-a morphism of quasi-coherent modules is quasi-coherent. This file states that fact in the form
-instance search uses, as `CategoryTheory.ObjectProperty.IsClosedUnderCokernels` of the
-quasi-coherence property.
-
-It is a file of its own, next to
-`library/SchemeTheory/Schemes/QcohLimits/ClosedUnderKernels.lean`, for the same reason: the
-object-property form needs `Mathlib.CategoryTheory.ObjectProperty.Kernels`, and adding that
-import to the module proving the cokernel statement would invalidate that module's whole
-reverse-dependency cone.
+# Quasi-coherent modules are closed under cokernels
 
 ## Main results
 
-* `AlgebraicGeometry.isClosedUnderCokernels_isQuasicoherent`: the quasi-coherent modules on a
-  scheme are closed under cokernels.
+* `AlgebraicGeometry.isClosedUnderCokernels_isQuasicoherent`: the statement as an instance for the
+  property of objects.
 -/
 
 @[expose] public section
@@ -37,10 +27,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Quasi-coherence is closed under cokernels.** The object-property form of
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel`, which is the shape
-instance search can use. -/
-public instance isClosedUnderCokernels_isQuasicoherent (X : Scheme.{u}) :
+/-- The quasi-coherent modules on a scheme are closed under cokernels. -/
+instance isClosedUnderCokernels_isQuasicoherent (X : Scheme.{u}) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderCokernels where
   cokernels_le := by
     rintro _ ⟨f, c, hc, ⟨hX, hY⟩⟩
@@ -49,5 +37,3 @@ public instance isClosedUnderCokernels_isQuasicoherent (X : Scheme.{u}) :
       (@DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel X _ _ f hX hY)
 
 end AlgebraicGeometry
-
-end

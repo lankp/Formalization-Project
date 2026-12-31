@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/InvertibleQuotientBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,20 +12,16 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.SectionsInve
 /-!
 # Base change of invertible quotients on algebraic spaces
 
-Let `f : Y ⟶ X` be a morphism of algebraic spaces and `ℰ` an `𝒪_X`-module.  An invertible
-quotient `q : ℰ ⟶ ℒ` pulls back to the invertible quotient `f^*q : f^*ℰ ⟶ f^*ℒ` of `f^*ℰ`: the
-inverse image of an invertible module is invertible (Stacks 0B8P) and the inverse image is a
-left adjoint (Stacks 03LU), hence preserves epimorphisms.  This file records that operation, its
-transport along an identification `ℰ' ≅ f^*ℰ`, and its compatibility with identities and
-composites on isomorphism classes.
+Let `f : Y ⟶ X` be a morphism of algebraic spaces and `ℰ` an `𝒪_X`-module. An invertible quotient
+`q : ℰ ⟶ ℒ` pulls back to the invertible quotient `f^*q : f^*ℰ ⟶ f^*ℒ` of `f^*ℰ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.InvertibleQuotient.transport`: an invertible quotient of `ℰ` read as
-  one of `ℰ'` along `ℰ' ≅ ℰ`.
+* `AlgebraicGeometry.Space.InvertibleQuotient.transport`: the invertible quotient of `ℰ'` given by
+  one of `ℰ` and an isomorphism `ℰ' ≅ ℰ`.
 * `AlgebraicGeometry.Space.InvertibleQuotient.pullback`: the pullback of an invertible quotient.
-* `AlgebraicGeometry.Space.InvertibleQuotient.baseChange`: the pullback read along
-  `ℰ' ≅ f^*ℰ`.
+* `AlgebraicGeometry.Space.InvertibleQuotient.baseChange`: the pullback, along `ℰ' ≅ f^*ℰ`, as a
+  quotient of `ℰ'`.
 * `AlgebraicGeometry.Space.invertibleQuotientBaseChangeClass`: the same on isomorphism classes.
 
 ## References
@@ -48,14 +45,12 @@ namespace InvertibleQuotient
 
 variable {X : AlgebraicSpaces B S hS} {E E' : Modules.{u, u} B S hS X.1 X.2}
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search in the category of sheaves of modules on an algebraic space (the `Epi` field)
-/-- An invertible quotient of `ℰ`, read as an invertible quotient of `ℰ'` along `ℰ' ≅ ℰ`. -/
+/-- The invertible quotient of `ℰ'` given by one of `ℰ` and an isomorphism `ℰ' ≅ ℰ`. -/
 def transport (e : E' ≅ E) (Q : InvertibleQuotient X E) : InvertibleQuotient X E' where
   L := Q.L
   invertible := Q.invertible
   q := e.hom ≫ Q.q
-  epi := by have := Q.epi; infer_instance
+  epi := epi_comp' (IsIso.epi_of_iso e.hom) Q.epi
 
 /-- Transport along `e : ℰ' ≅ ℰ` preserves equivalence of invertible quotients. -/
 theorem IsEquivalent.transport (e : E' ≅ E) {Q R : InvertibleQuotient X E}
@@ -65,12 +60,11 @@ theorem IsEquivalent.transport (e : E' ≅ E) {Q R : InvertibleQuotient X E}
 
 variable {Y : AlgebraicSpaces B S hS}
 
-/-- **The pullback of an invertible quotient** `q : ℰ ⟶ ℒ` along `f : Y ⟶ X`:
-`f^*q : f^*ℰ ⟶ f^*ℒ`. -/
+/-- The pullback of an invertible quotient `q : ℰ ⟶ ℒ` along `f : Y ⟶ X`: `f^*q : f^*ℰ ⟶ f^*ℒ`. -/
 def pullback (f : Y ⟶ X) (Q : InvertibleQuotient X E) :
     InvertibleQuotient Y ((modulePullback B S hS f).obj E) where
   L := (modulePullback B S hS f).obj Q.L
-  invertible := modulePullbackInvertible f Q.L Q.invertible
+  invertible := isInvertibleModule_modulePullback f Q.L Q.invertible
   q := (modulePullback B S hS f).map Q.q
   epi := by
     have := Q.epi
@@ -85,8 +79,8 @@ theorem IsEquivalent.pullback (f : Y ⟶ X) {Q R : InvertibleQuotient X E}
   exact ⟨(modulePullback B S hS f).mapIso α, by
     simp only [InvertibleQuotient.pullback, Functor.mapIso_hom, ← Functor.map_comp, hα]⟩
 
-/-- **The base change of an invertible quotient** along `f : Y ⟶ X`, read along an
-identification `ℰ' ≅ f^*ℰ` of the module on `Y`. -/
+/-- The base change of an invertible quotient along `f : Y ⟶ X`, read along an identification
+`ℰ' ≅ f^*ℰ` of the module on `Y`. -/
 def baseChange (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
     (e : EY ≅ (modulePullback B S hS f).obj E) (Q : InvertibleQuotient X E) :
     InvertibleQuotient Y EY :=
@@ -102,13 +96,13 @@ end InvertibleQuotient
 
 variable {X Y Z : AlgebraicSpaces B S hS} {E : Modules.{u, u} B S hS X.1 X.2}
 
-/-- **The base change of isomorphism classes of invertible quotients** along `f : Y ⟶ X`, read
-along an identification `ℰ' ≅ f^*ℰ`. -/
+/-- The base change of isomorphism classes of invertible quotients along `f : Y ⟶ X`, for a module
+`ℰ' ≅ f^*ℰ`. -/
 def invertibleQuotientBaseChangeClass (f : Y ⟶ X) {EY : Modules.{u, u} B S hS Y.1 Y.2}
     (e : EY ≅ (modulePullback B S hS f).obj E) :
     InvertibleQuotientClass X E → InvertibleQuotientClass Y EY :=
   Quotient.map (InvertibleQuotient.baseChange f e)
-    fun _ _ h => InvertibleQuotient.IsEquivalent.baseChange f e h
+    fun _ _ h ↦ InvertibleQuotient.IsEquivalent.baseChange f e h
 
 /-- The base change of the isomorphism class of `Q` is the class of the base change of `Q`. -/
 @[simp]
@@ -119,5 +113,3 @@ theorem invertibleQuotientBaseChangeClass_mk (f : Y ⟶ X) {EY : Modules.{u, u} 
   rfl
 
 end AlgebraicGeometry.Space
-
-end

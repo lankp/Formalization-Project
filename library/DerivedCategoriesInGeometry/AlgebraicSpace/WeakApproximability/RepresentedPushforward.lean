@@ -44,10 +44,7 @@ universe u
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 attribute [local instance 100] HasDerivedCategory.standard
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 -- Not local: Stacks 08GH imports
@@ -71,7 +68,7 @@ variable (T : BigFppfOver B S hS)
 on quasi-coherent modules (Stacks 03DX). -/
 theorem isZero_representedZariskiPullback_iff
     (N : ((BigFppfOver.toScheme B S hS).obj T).Modules) (hN : N.IsQuasicoherent) :
-    IsZero ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
+    IsZero ((representedZariskiModulePullback B S hS T).obj N) ↔
       IsZero N :=
   isZero_representedZariskiModulePullback_obj_iff hN
 

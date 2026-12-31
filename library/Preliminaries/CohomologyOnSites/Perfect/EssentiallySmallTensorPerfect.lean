@@ -2,12 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/EssentiallySmallTensorPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
-public import Preliminaries.CohomologyOnSites.KFlat.Resolution
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.SiteEquivalenceDerivedTensorTransport
 public import Preliminaries.CohomologyOnSites.Perfect.SmallModelPerfect
 public import Preliminaries.CohomologyOnSites.Perfect.TensorOfPerfectObjects
@@ -198,52 +204,52 @@ local instance smallModelHasMapBifunctor (K₁ K₂ : CochainComplex (SheafOfMod
 additive. -/
 local instance smallModelRingedSiteSheafTensorAdditive :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).Additive :=
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).Additive :=
   DCAG.SheafOfModules.Tensor.sheafTensor_additive.{u, u, u, u, u} _
 
 /-- The tensor product of sheaves of modules on the ringed site of the small model is additive
 in its second variable. -/
 local instance smallModelRingedSiteSheafTensorObjAdditive (M : SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O)) :
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).obj M).Additive :=
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).obj M).Additive :=
   DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} _ M
 
 /-- Total tensor complexes on the ringed site of the small model exist. -/
 local instance smallModelRingedSiteHasMapBifunctor (K₁ K₂ : CochainComplex (SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O)) ℤ) :
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O) (ComplexShape.up ℤ) :=
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O) (ComplexShape.up ℤ) :=
   DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor _ K₁ K₂
 
 /-- The tensor product of sheaves of modules on a slice of the small model is additive. -/
 local instance smallModelOverSheafTensorAdditive
-    (V : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C) :
+    (V : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ((DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O.over V)).Additive :=
+      ((AlgebraicGeometry.RingedSite.denseRestrictSmall X).O.over V)).Additive :=
   DCAG.SheafOfModules.Tensor.sheafTensor_additive.{u, u, u, u, u} _
 
 /-- The tensor product of sheaves of modules on a slice of the small model is additive in its
 second variable. -/
 local instance smallModelOverSheafTensorObjAdditive
-    (V : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C)
+    (V : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C)
     (M : DCAG.DerivedTensor.RingedSite.Modules
-      ((DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O.over V)) :
+      ((AlgebraicGeometry.RingedSite.denseRestrictSmall X).O.over V)) :
     ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ((DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O.over V)).obj M).Additive :=
+      ((AlgebraicGeometry.RingedSite.denseRestrictSmall X).O.over V)).obj M).Additive :=
   DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} _ M
 
 /-- Total tensor complexes on a slice of the small model exist. -/
 local instance smallModelOverHasMapBifunctor
-    (V : (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).C)
+    (V : (AlgebraicGeometry.RingedSite.denseRestrictSmall X).C)
     (K₁ K₂ : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules
-      ((DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O.over V)) ℤ) :
+      ((AlgebraicGeometry.RingedSite.denseRestrictSmall X).O.over V)) ℤ) :
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ((DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O.over V))
+      ((AlgebraicGeometry.RingedSite.denseRestrictSmall X).O.over V))
       (ComplexShape.up ℤ) :=
   DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor _ K₁ K₂
 
@@ -261,7 +267,7 @@ private theorem exists_kFlat_restrict_perfect (M : DerivedCategory
         (((DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod (smallTopology X)
           (equivSmallModel.{u} X.C).symm X.O).functor.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj A) ∧
-      (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).IsPerfect
+      (AlgebraicGeometry.RingedSite.denseRestrictSmall X).IsPerfect
         (DerivedCategory.Q.obj
           (((DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexMod (smallTopology X)
             (equivSmallModel.{u} X.C).symm X.O).functor.mapHomologicalComplex
@@ -298,7 +304,7 @@ theorem isPerfect_derivedTensorProduct_of_essentiallySmall
   rw [← isPerfect_smallModelDerivedEquivalence_functor_obj_iff]
   exact IsPerfect.of_iso _ (isPerfect_canonicalDerivedTensorProduct_of_isPerfect _ _ _ hK' hL')
     ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
-        (DCAG.Cohomology.Torsors.Generators.smallModelRingedSite X).O).comparison _ _ hA' hB' ≪≫
+        (AlgebraicGeometry.RingedSite.denseRestrictSmall X).O).comparison _ _ hA' hB' ≪≫
       (DerivedCategory.Q.mapIso
         (DCAG.SheafOfModules.SiteEquivalenceDerivedTensor.reindexModTensorComplexIso
           (smallTopology X) (equivSmallModel.{u} X.C).symm X.O A B)).symm ≪≫

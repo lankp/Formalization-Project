@@ -67,9 +67,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Remark 10.10**: the equivalence case of Lemma 10.9 follows from Remark 2.6,
@@ -184,9 +181,9 @@ theorem isRelPerfOverSnd_of_isEquivalenceOn_dqc
   have hp₂ := isProperHom_snd (f₂ := f₂) hf₁
   have hW := isNoetherianSpace_of_isProperHom (pullback.snd f₁ f₂) hY₂ hp₂
   obtain ⟨hmap, hF⟩ := isEquivalenceOn_iff_exists.1 hΦ
-  obtain ⟨hperf, -⟩ := isEquivalenceOn_perf_of_isEquivalence
+  obtain ⟨hperf, -⟩ := isEquivalenceOn_iff_exists.1 (isEquivalenceOn_perf_of_isEquivalence
     ((Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K)
-      fun A ↦ hmap A.obj A.property) hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1
+      fun A ↦ hmap A.obj A.property) hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1)
   refine (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh _ hY₂ hW hp₂ K hK).1.2 ?_
   exact (RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂
     hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 K (BaseChange.dqc_of_dminusCoh hK)).2

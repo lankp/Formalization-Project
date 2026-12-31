@@ -2,24 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedModuleOfUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedChartRestriction
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleRingedSite
 
 /-!
-# The associated module of the structure sheaf of a scheme, on the small étale site
+# The module on a represented algebraic space of the structure sheaf of a scheme
 
-For an object `Z` of the big fppf site with underlying scheme `Z₀`, the associated module
-`(𝒪_{Z₀})ᵃ` read on the small étale site of the algebraic space `h_Z`
-(`AlgebraicGeometry.Space.representedModuleOf`) is the structure sheaf of `h_Z`.
+For an object `Z` of the big fppf site with underlying scheme `Z₀`, the associated module of
+`𝒪_{Z₀}`, as a module on the algebraic space `h_Z` (`AlgebraicGeometry.Space.representedModuleOf`),
+is the structure sheaf of `h_Z`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedSmallEtaleModuleUnitIso`: the comparison equivalence of
-  module categories carries the unit to the unit (definitionally).
+* `AlgebraicGeometry.Space.representedSmallEtaleModuleUnitIso`: the equivalence of the modules on
+  the small étale sites of `Z₀` and of `h_Z` carries the structure sheaf to the structure sheaf.
 * `AlgebraicGeometry.Space.representedModuleOfUnitIso`: `(𝒪_{Z₀})ᵃ ≅ 𝒪_{h_Z}`.
 
 ## References
@@ -37,18 +36,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The comparison equivalence of module categories
-`AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence` carries the structure sheaf to
-the structure sheaf (definitionally). -/
+/-- The equivalence `AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence` carries the
+structure sheaf to the structure sheaf. -/
 def representedSmallEtaleModuleUnitIso (Z : BigFppfOver B S hS) :
     (representedSmallEtaleModuleEquivalence B S hS Z).functor.obj
         (SheafOfModules.unit (representedSchemeStructureSheaf B S hS Z)) ≅
       SheafOfModules.unit (representedStructureRingSheaf B S hS Z) :=
   Iso.refl _
 
-/-- **The associated module of the structure sheaf is the structure sheaf**: the associated
-module `(𝒪_{Z₀})ᵃ`, read on the small étale site of `h_Z`, is isomorphic to the structure sheaf
-`𝒪_{h_Z}`. -/
+/-- The associated module of `𝒪_{Z₀}`, as a module on `h_Z`, is isomorphic to `𝒪_{h_Z}`. -/
 def representedModuleOfUnitIso (Z : BigFppfOver B S hS) :
     representedModuleOf B S hS Z
         (SheafOfModules.unit ((BigFppfOver.toScheme B S hS).obj Z).ringCatSheaf) ≅
@@ -62,5 +58,3 @@ def representedModuleOfUnitIso (Z : BigFppfOver B S hS) :
     representedSmallEtaleModuleUnitIso B S hS Z
 
 end AlgebraicGeometry.Space
-
-end

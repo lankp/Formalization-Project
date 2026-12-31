@@ -10,6 +10,11 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Degr
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedSheafHomOverRing
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.DerivedHom
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.GlobalSections
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
+public import Preliminaries.Categories.CommutingSquares
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedEvaluation
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
 public import Preliminaries.DerivedCategories.BoundedBelow
 public import Preliminaries.MoreOnAlgebra.Duality.DerivedTilde.AffineExtTildeIso
 public import Preliminaries.MoreOnAlgebra.Ext.FlatBaseChange
@@ -202,6 +207,7 @@ theorem affineDerivedHomIso_hom :
         (derivedGlobalSectionsDerivedSheafHomTildeIso R _ _
           (isPseudoCoherent_derivedGlobalSections_restrict E hE R j)
           (plus_derivedGlobalSections_restrict F hF R j)).hom := by
+  rw [derivedGlobalSectionsDerivedSheafHomTildeIso_hom]
   refine (Category.assoc _ _ _).symm.trans ?_ |>.symm
   refine congrArg (fun y ↦ y ≫ (derivedGlobalSectionsTildeIso R _).hom) ?_
   refine (Functor.map_comp _ _ _).symm.trans ?_
@@ -239,10 +245,11 @@ theorem isQuasicoherent_homology_restrictFunctor_derivedSheafHom (q : ℤ) :
       ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
         (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F))).IsCoherent :=
     isCoherent_of_modulesIso
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+      ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+        q).app
         _).symm
       (isCoherent_restrict_of_isOpenImmersion j _ (isCoherent_derivedSheafExt E F hE hF q))
-  isQuasicoherent_of_isCoherent _
+  SheafOfModules.isQuasicoherent_of_isCoherent _
 
 include hE hF in
 /-- For $E, F \in D^b_{\mathrm{coh}}(X)$ and an open immersion $j \colon U =
@@ -252,7 +259,7 @@ theorem isQuasicoherent_restrictFunctor_derivedSheafExt (q : ℤ) :
       (DCAG.SheafOfModules.derivedSheafExt X.sheaf E F q)).IsQuasicoherent :=
   have := isCoherent_derivedSheafExt E F hE hF q
   have : (DCAG.SheafOfModules.derivedSheafExt X.sheaf E F q).IsQuasicoherent :=
-    isQuasicoherent_of_isCoherent _
+    SheafOfModules.isQuasicoherent_of_isCoherent _
   Scheme.Modules.isQuasicoherent_restrictFunctor j _
 
 /-- **Display (2.1)** (`eq:affine_derived_hom`) for $R\mathcal{H}om(E, F)|_U$: the isomorphism
@@ -298,7 +305,8 @@ def globalSectionsDerivedSheafExtIso (q : ℤ) :
             (derivedGlobalSectionsOver (𝟙 (Spec R))).obj
               ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F))) :=
   (globalSectionsOver (𝟙 (Spec R))).mapIso
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+      ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+        q).app
         _).symm ≪≫
     (homologyDerivedGlobalSectionsQuasicoherentObjIso R q
       ⟨_, isQuasicoherent_homology_restrictFunctor_derivedSheafHom E F hE hF R j⟩).symm ≪≫
@@ -346,7 +354,8 @@ def globalSectionsDerivedSheafExtHomRestrictLinearEquiv (q : ℤ) :
         ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F)⟦q⟧) :=
   letI := Scheme.linearOver (A := R) (𝟙 (Spec R))
   ((globalSectionsOver (𝟙 (Spec R))).mapIso
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+      ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+        q).app
         _).symm ≪≫
     (homologyDerivedGlobalSectionsQuasicoherentObjIso R q
       ⟨_, isQuasicoherent_homology_restrictFunctor_derivedSheafHom E F hE hF R j⟩).symm ≪≫
@@ -367,7 +376,8 @@ theorem globalSectionsDerivedSheafExtHomRestrictLinearEquiv_apply (q : ℤ)
         (DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).map
           ((derivedGlobalSectionsOver (𝟙 (Spec R))).map (derivedSheafHomRestrictIso E F j).hom)).hom
         (((globalSectionsOver (𝟙 (Spec R))).map
-          ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+          ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+            q).app
             (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).inv).hom s)) :=
   rfl
 
@@ -384,7 +394,8 @@ theorem globalSectionsDerivedSheafExtLinearEquiv_apply (q : ℤ)
   let y := (homologyDerivedGlobalSectionsQuasicoherentObjIso R q
       ⟨_, isQuasicoherent_homology_restrictFunctor_derivedSheafHom E F hE hF R j⟩).inv.hom
     (((globalSectionsOver (𝟙 (Spec R))).map
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
+      ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
+        q).app
         (((DCAG.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F)).inv).hom σ)
   let z := ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) q).map
     ((derivedGlobalSectionsOver (𝟙 (Spec R))).map (derivedSheafHomRestrictIso E F j).hom)).hom y

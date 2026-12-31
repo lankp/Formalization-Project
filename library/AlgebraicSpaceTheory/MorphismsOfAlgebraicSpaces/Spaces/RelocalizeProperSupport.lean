@@ -2,14 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeProperSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RelocalizeSupport
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DiagonalProper
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedSubset
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperSmallerBase
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubset
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 
 /-!
 # Proper support across the relocalization of an algebraic space
@@ -52,7 +56,7 @@ instance relocalizePresheafFunctor_preservesMonomorphisms {C : Type*} [Category.
     intro W
     rw [CategoryTheory.mono_iff_injective]
     rintro ⟨⟨a, x⟩, ha⟩ ⟨⟨b, y⟩, hb⟩ h
-    obtain rfl : a = b := congrArg (fun z => z.val.fst) h
+    obtain rfl : a = b := congrArg (fun z ↦ z.val.fst) h
     have hxy : i.app (op (Over.mk a)) x = i.app (op (Over.mk a)) y :=
       eq_of_heq (Sigma.mk.inj (congrArg Subtype.val h)).2
     obtain rfl : x = y := (CategoryTheory.mono_iff_injective (i.app _)).1 inferInstance hxy
@@ -78,8 +82,8 @@ private instance : (MorphismProperty.inverseImage
 /-- **Closed immersions are preserved by the lower-shriek extension.** -/
 theorem isClosedImmersion_relocalize_map {X' : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u} {k : X' ⟶ X}
     (hk : IsClosedImmersion B T hT k) :
-    IsClosedImmersion B S hS ((OverShriek.relocalizePresheafFunctor g).map k) := by
-  exact OverShriek.presheaf_map_relocalize g (fun _ h => h) hk
+    IsClosedImmersion B S hS ((OverShriek.relocalizePresheafFunctor g).map k) :=
+  OverShriek.presheaf_map_relocalize g (fun _ h ↦ h) hk
 
 /-- The subfunctor of `Λ X` cut out by a subfunctor of `X`: the image of its extension. -/
 def relocalizeSubfunctor (Z : Subfunctor X) :
@@ -90,9 +94,7 @@ def relocalizeSubfunctor (Z : Subfunctor X) :
 def relocalizeSubfunctorIso (Z : Subfunctor X) :
     (OverShriek.relocalizePresheafFunctor g).obj Z.toFunctor ≅
       (relocalizeSubfunctor B hT hS g Z).toFunctor :=
-  @asIso _ _ _ _ (Subfunctor.toRange ((OverShriek.relocalizePresheafFunctor g).map Z.ι))
-    (@Subfunctor.instIsIsoFunctorTypeToRangeOfMono _ _ _ _ _
-      (Functor.map_mono (OverShriek.relocalizePresheafFunctor g) Z.ι))
+  (asIso (Subfunctor.toRange ((OverShriek.relocalizePresheafFunctor g).map Z.ι)) :)
 
 /-- The isomorphism `AlgebraicGeometry.Space.relocalizeSubfunctorIso` is compatible with the
 inclusions into `Λ X`. -/
@@ -117,14 +119,14 @@ theorem range_pointsMap_relocalizeSubfunctor_ι (Z : Subfunctor X) :
     Set.range (pointsMap B S hS _ (relocalizeSubfunctor B hT hS g Z).ι) =
       pointsRelocalize B T S hT hS g X '' Set.range (pointsMap B T hT _ Z.ι) := by
   have hsurj : Function.Surjective
-      (pointsMap B S hS _ (relocalizeSubfunctorIso B hT hS g Z).hom) := fun y =>
+      (pointsMap B S hS _ (relocalizeSubfunctorIso B hT hS g Z).hom) := fun y ↦
     ⟨pointsMap B S hS _ (relocalizeSubfunctorIso B hT hS g Z).inv y, by
       rw [← Function.comp_apply (f := pointsMap B S hS _ (relocalizeSubfunctorIso B hT hS g Z).hom),
         ← pointsMap_comp, Iso.inv_hom_id, pointsMap_id, id]⟩
   rw [← hsurj.range_comp, ← pointsMap_comp, relocalizeSubfunctorIso_hom_ι,
     ← (pointsRelocalize_surjective B T S hT hS g Z.toFunctor).range_comp, ← Set.range_comp]
   exact congrArg Set.range
-    (funext fun x => (pointsRelocalize_naturality B T S hT hS g Z.ι x).symm)
+    (funext fun x ↦ (pointsRelocalize_naturality B T S hT hS g Z.ι x).symm)
 
 variable (hX : IsAlgebraicSpace B T hT X) (hY : IsAlgebraicSpace B T hT Y) (f : X ⟶ Y)
 
@@ -161,8 +163,8 @@ theorem isProperOver_relocalize_iff (hf : IsLocallyOfFiniteType B T hT f)
     (isAlgebraicSpace_relocalize' B hT hS g X hX) (isAlgebraicSpace_relocalize' B hT hS g Y hY)
     _ ((isLocallyOfFiniteType_relocalize_iff B T hT S hS g f).2 hf) _
     (isClosedMap_pointsRelocalize B T S hT hS g X Z hZ)
-  exact ⟨fun h => key.1 (hall.1 (hiff.1 h) _ hR'c hR'pts),
-    fun h => hiff.2 ⟨_, hR'c, hR'pts, key.2 h⟩⟩
+  exact ⟨fun h ↦ key.1 (hall.1 (hiff.1 h) _ hR'c hR'pts),
+    fun h ↦ hiff.2 ⟨_, hR'c, hR'pts, key.2 h⟩⟩
 
 omit hX in
 /-- Properness over the target of a closed subset only depends on the subset. -/

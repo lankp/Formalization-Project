@@ -2,49 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NormalizationAtlasChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EtaleAtlasClause
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.NormalizationAtlasQuotient
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictedQuotientOpenImmersion
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SiteGluingBySize
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ZariskiMainTheoremQuasiFinite
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.RestrictionComparison
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.EquivalenceRelationGroupoid
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.GroupoidRestriction.Restrict
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Quotients.ChartRelation
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.QuasiFiniteNormalization
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.OpenImmersionEtaleDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NormalizationInConstruction
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.NormalizationContains
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
 
 /-!
-# The chart condition of the glued normalization at an arbitrary étale chart
+# The glued normalization over an arbitrary étale chart
 
-Let `f : X ⟶ Y` be a quasi-finite separated morphism of algebraic spaces and let `Q` be an
-algebraic space through which `f` factors, with a surjective étale chart `qm : N(U) ⟶ Q` from the
-chart normalization of `f` over a surjective étale chart `w : h_U ⟶ Y` of `Y`, exhibiting `N(U)`
-as `Q ×_Y U`. Then for every étale chart `w' : h_W ⟶ Y` the chart normalization `N(W)` maps to
-`Q`, cartesianly over `W` and compatibly with the canonical morphism from `X`: this is the chart
-condition of `AlgebraicGeometry.Space.NormalizationInData`.
+Let $f \colon X \to Y$ be a representable morphism of algebraic spaces and let `U` be an étale atlas
+of `Y`.  The normalization of `U` in $X \times_Y U$ is an étale atlas of a space `Q` over `Y` with
+$Q \times_Y U$ the normalization over `U`.  Over every étale chart `W` of `Y`, $Q \times_Y W$ is the
+normalization of `W` in $X \times_Y W$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.NormalizationGluing.isIntegralHom_base`: the normalization morphism
-  `Q ⟶ Y` is integral.
-* `AlgebraicGeometry.Space.NormalizationGluing.exists_chartMapToSpace`: the chart condition at an
-  étale chart `W` of `Y`, given a refinement `V = W ×_Y U` of `W` by the atlas.
-
-## Implementation notes
-
-Over a chart `w' : h_W ⟶ Y` the identification is obtained by descent along the surjective étale
-morphism `V = W ×_Y U ⟶ W`: over `V` the chart factors through `w`, so the identification there
-is the one over `U` base changed by Tag 03GV, and the comparison morphism over `W` is an open
-immersion and surjective, hence an isomorphism, because its base change to `V` is an isomorphism.
+* `AlgebraicGeometry.Space.NormalizationGluing.exists_chartMapToSpace`: the normalization over `W`
+  maps to `Q`, and the square over `W` is cartesian.
 
 ## References
 
-* [Stacks Project, Tag 03GV](https://stacks.math.columbia.edu/tag/03GV)
-* [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
-* [Stacks Project, Tag 03ZQ](https://stacks.math.columbia.edu/tag/03ZQ)
 * [Stacks Project, Tag 0ABP](https://stacks.math.columbia.edu/tag/0ABP)
 -/
 
@@ -60,23 +56,101 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f : X ⟶ Y}
   (hrep : yoneda.relativelyRepresentable f)
 
-/-! ### Integrality of the normalization morphism of a chart -/
+/-! ### Descent of cartesian squares -/
 
-/-- The normalization morphism of a chart is integral. -/
-theorem isIntegralHom_toScheme_map_chartNormProj {V XV : BigFppfOver B S hS} (pv : XV ⟶ V)
-    [QuasiCompact ((BigFppfOver.toScheme B S hS).map pv)]
-    [QuasiSeparated ((BigFppfOver.toScheme B S hS).map pv)] :
-    _root_.AlgebraicGeometry.IsIntegralHom
-      ((BigFppfOver.toScheme B S hS).map (chartNormProj B S hS pv)) := by
-  rw [toScheme_map_chartNormProj]
-  exact inferInstanceAs (_root_.AlgebraicGeometry.IsIntegralHom
-    ((BigFppfOver.toScheme B S hS).map pv).fromNormalization)
+/-- A morphism of algebraic spaces is an isomorphism if its base change along a surjective étale
+chart of the target is. -/
+private theorem isIso_of_isIso_pullback_snd {N P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hN : IsAlgebraicSpace B S hS N) (hP : IsAlgebraicSpace B S hS P) {T : BigFppfOver B S hS}
+    {c : yoneda.obj T ⟶ P}
+    (hcs : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf c)
+    (hce : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf c)
+    (β : N ⟶ P) [IsIso (Limits.pullback.snd β c)] : IsIso β := by
+  have hβ : IsOpenImmersion B S hS β :=
+    presheaf_of_surjectiveEtaleChart
+      (isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion B S hS) hN.isSheaf hP.isSheaf
+      hcs hce (MorphismProperty.presheaf_of_isIso _ _)
+  refine isIso_of_isOpenImmersion_of_surjective_pointsMap B S hS β hβ fun x ↦ ?_
+  obtain ⟨y, rfl⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS P hP T c).1 hcs x
+  refine ⟨pointsMap B S hS _ (inv (Limits.pullback.snd β c) ≫ Limits.pullback.fst β c) y, ?_⟩
+  rw [← pointsMap_comp_apply, Category.assoc, Limits.pullback.condition, IsIso.inv_hom_id_assoc]
+
+/-- A commutative square over a scheme `W` is cartesian if it is so after base change along a
+surjective étale morphism to `W`. -/
+private theorem isPullback_of_surjective_etale {N N' Q Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hN : IsAlgebraicSpace B S hS N) (hQ : IsAlgebraicSpace B S hS Q)
+    (hY : IsAlgebraicSpace B S hS Y) {V W : BigFppfOver B S hS} {b : N ⟶ Q}
+    {p : N ⟶ yoneda.obj W} {ν : Q ⟶ Y} {w : yoneda.obj W ⟶ Y} (comm : b ≫ ν = p ≫ w) {j : V ⟶ W}
+    (hjs : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map j))
+    (hje : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map j))
+    {α : N' ⟶ N} {p' : N' ⟶ yoneda.obj V} (hα : IsPullback α p' p (yoneda.map j))
+    (h : IsPullback (α ≫ b) p' ν (yoneda.map j ≫ w)) : IsPullback b p ν w := by
+  have hP := isAlgebraicSpace_pullback B S hS ν w hQ (isAlgebraicSpace_yoneda B S hS W) hY
+  have hP' := isAlgebraicSpace_pullback B S hS (Limits.pullback.snd ν w) (yoneda.map j) hP
+    (isAlgebraicSpace_yoneda B S hS V) (isAlgebraicSpace_yoneda B S hS W)
+  have sq := IsPullback.of_hasPullback (Limits.pullback.snd ν w) (yoneda.map j)
+  have sq' := sq.paste_horiz (IsPullback.of_hasPullback ν w)
+  let β : N ⟶ Limits.pullback ν w := Limits.pullback.lift b p comm
+  let γ := h.isoIsPullback _ _ sq'
+  have hγ : IsPullback α γ.hom β
+      (Limits.pullback.fst (Limits.pullback.snd ν w) (yoneda.map j)) := by
+    refine IsPullback.of_bot ?_ (Limits.pullback.hom_ext ?_ ?_) sq
+    · rwa [h.isoIsPullback_hom_snd _ _ sq', Limits.pullback.lift_snd]
+    · rw [Category.assoc, Limits.pullback.lift_fst, Category.assoc,
+        h.isoIsPullback_hom_fst _ _ sq']
+    · rw [Category.assoc, Limits.pullback.lift_snd, Category.assoc, Limits.pullback.condition,
+        h.isoIsPullback_hom_snd_assoc _ _ sq', hα.w]
+  obtain ⟨T, a, has, hae⟩ := hP'.exists_atlas
+  let c := a ≫ Limits.pullback.fst (Limits.pullback.snd ν w) (yoneda.map j)
+  have ha := (IsPullback.of_hasPullback γ.hom a).paste_horiz hγ
+  have : IsIso (Limits.pullback.snd β c) := by
+    rw [← (IsPullback.of_hasPullback β c).isoIsPullback_hom_snd _ _ ha]
+    infer_instance
+  have := MorphismProperty.relative_isStableUnderBaseChange
+    (MorphismProperty.inverseImage (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)) (F := yoneda)
+  have : IsIso β := isIso_of_isIso_pullback_snd B S hS hN hP (c := c)
+    (MorphismProperty.comp_mem _ _ _ has (MorphismProperty.IsStableUnderBaseChange.of_isPullback
+      sq.flip hjs))
+    (MorphismProperty.comp_mem _ _ _ hae (presheaf_of_isPullback B S hS sq.flip hje)) β
+  exact IsPullback.of_iso_pullback ⟨comm⟩ (asIso β) (Limits.pullback.lift_fst _ _ _)
+    (Limits.pullback.lift_snd _ _ _)
+
+/-- A surjective étale morphism of charts of `Y` induces a surjective étale morphism of the base
+changes of `X`. -/
+private theorem surjective_etale_chartMap {V W : BigFppfOver B S hS} (j : V ⟶ W)
+    {w₁ : yoneda.obj V ⟶ Y} {w₂ : yoneda.obj W ⟶ Y} (h : yoneda.map j ≫ w₂ = w₁)
+    (hs : Surjective ((BigFppfOver.toScheme B S hS).map j))
+    (he : Etale ((BigFppfOver.toScheme B S hS).map j)) :
+    (MorphismProperty.inverseImage
+        (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map (chartMap B S hS hrep j h)) ∧
+      (MorphismProperty.inverseImage
+        (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+        (BigFppfOver.toScheme B S hS)).presheaf (yoneda.map (chartMap B S hS hrep j h)) := by
+  have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
+    preservesLimitsOfShape_walkingCospan_toScheme B S hS
+  have sq := ((isPullback_chartMap B S hS hrep j h).map (BigFppfOver.toScheme B S hS)).flip
+  exact ⟨(BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
+      (MorphismProperty.IsStableUnderBaseChange.of_isPullback
+        (P := @AlgebraicGeometry.Surjective.{u}) sq hs),
+    (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
+      (MorphismProperty.IsStableUnderBaseChange.of_isPullback
+        (P := @AlgebraicGeometry.Etale.{u}) sq he)⟩
 
 /-! ### The glued normalization
 
-The results below concern an algebraic space `Q` with the two legs `tn : X ⟶ Q` and `ν : Q ⟶ Y`
-of a factorization of `f`, and a surjective étale chart `qm` from the chart normalization `N(U)`
-whose kernel pair is the relation and which exhibits `N(U)` as `Q ×_Y U`. -/
+An algebraic space `Q` with morphisms `tn : X ⟶ Q` and `ν : Q ⟶ Y`, and a surjective étale morphism
+`qm` to `Q` from the normalization over `U`, whose kernel pair is the relation, and which gives a
+cartesian square over `U`. -/
 
 variable {U R : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Y) (pr₁ pr₂ : R ⟶ U)
   (hsq : IsPullback (yoneda.map pr₁) (yoneda.map pr₂) w w)
@@ -106,59 +180,6 @@ variable {U R : BigFppfOver B S hS} (w : yoneda.obj U ⟶ Y) (pr₁ pr₂ : R �
   (hY : IsAlgebraicSpace B S hS Y) (hX : IsAlgebraicSpace B S hS X)
   (hqf : IsQuasiFinite B S hS f) (hsep : IsSeparated B S hS f)
 
-omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))]
-  [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))] in
-include hQ hchart hwsurj hwet hY in
-/-- **The normalization morphism of the glued object is integral.** -/
-theorem isIntegralHom_base : IsIntegralHom B S hS ν := by
-  have hq := isIntegralHom_toScheme_map_chartNormProj B S hS (hrep.snd w)
-  have hrelq : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (Limits.pullback.snd ν w) := by
-    refine (((MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).relative yoneda).cancel_left_of_respectsIso
-      hchart.isoPullback.hom (Limits.pullback.snd ν w)).mp ?_
-    rw [hchart.isoPullback_hom_snd]
-    exact AlgebraicGeometry.Space.relative_isIntegralHom_yoneda_map
-      (chartNormProj B S hS (hrep.snd w)) hq
-  have hUspace : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
-  have hPull : IsAlgebraicSpace B S hS (Limits.pullback ν w) :=
-    isAlgebraicSpace_pullback B S hS ν w hQ hUspace hY
-  exact (isIntegralHom_iff_etaleChart B S hS ν hQ hY).2
-    ⟨U, w, hwsurj, hwet,
-      (isIntegralHom_iff_representable B S hS (Limits.pullback.snd ν w) hPull hUspace).2
-        ⟨hrelq.1, hrelq⟩⟩
-
-omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))]
-  [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))] in
-include hQ hchart hwsurj hwet hY in
-/-- The normalization morphism of the glued object is representable with integral represented
-base changes. -/
-theorem presheaf_isIntegralHom_base :
-    (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf ν :=
-  ((isIntegralHom_iff_representable B S hS ν hQ hY).1
-    (isIntegralHom_base B S hS hrep w hQ ν qm hchart hwsurj hwet hY)).2
-
-omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))]
-  [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd (relBase B S hS w pr₁)))] in
-include hQ hchart hwsurj hwet hY in
-/-- The fibre product of the glued object with an arbitrary chart of `Y` is representable with
-integral projection. -/
-theorem presheaf_isIntegralHom_pullback_snd {W : BigFppfOver B S hS} (w' : yoneda.obj W ⟶ Y) :
-    (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (Limits.pullback.snd ν w') := by
-  have _ := MorphismProperty.relative_isStableUnderBaseChange
-    (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsIntegralHom.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)) (F := yoneda)
-  exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-    (IsPullback.of_hasPullback ν w')
-    (presheaf_isIntegralHom_base B S hS hrep w hQ ν qm hchart hwsurj hwet hY)
-
 /-! ### An arbitrary étale chart and its refinement by the atlas -/
 
 section ArbitraryChart
@@ -179,23 +200,22 @@ variable {W V : BigFppfOver B S hS} (w' : yoneda.obj W ⟶ Y)
     (yoneda.map (Limits.pullback.fst j j) ≫ yoneda.map k ≫ w)))]
 
 include hjk hw'et in
-/-- The refinement of an arbitrary chart by the atlas is an étale chart of the atlas. -/
+/-- The refinement of an arbitrary chart is étale over the atlas. -/
 theorem etale_toScheme_map_k : Etale ((BigFppfOver.toScheme B S hS).map k) :=
   hw'et.property w (yoneda.map j) k hjk
 
 include hjk hwet in
-/-- The refinement of an arbitrary chart by the atlas is étale over that chart. -/
+/-- The refinement of an arbitrary chart is étale over the chart. -/
 theorem etale_toScheme_map_j : Etale ((BigFppfOver.toScheme B S hS).map j) :=
   hwet.property w' (yoneda.map k) j hjk.flip
 
 include hjk hwsurj in
-/-- The refinement of an arbitrary chart by the atlas is surjective onto that chart. -/
+/-- The refinement of an arbitrary chart is surjective over the chart. -/
 theorem surjective_toScheme_map_j : Surjective ((BigFppfOver.toScheme B S hS).map j) :=
   hwsurj.property w' (yoneda.map k) j hjk.flip
 
 include hjk in
-/-- The two projections of the self-fibre-product of the refinement over the chart agree over
-the atlas. -/
+/-- The two projections of the fibre square of the refinement over the chart coincide over `Y`. -/
 theorem rel_refine_middle :
     yoneda.map (Limits.pullback.snd j j) ≫ yoneda.map k ≫ w =
       yoneda.map (Limits.pullback.fst j j) ≫ yoneda.map k ≫ w := by
@@ -208,8 +228,8 @@ omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd
     (yoneda.map (Limits.pullback.fst j j) ≫ yoneda.map k ≫ w)))] in
 include hjk hwet hwsurj in
-/-- The transition morphism of the refinement is a surjective étale chart of the chart
-normalization of `W`. -/
+/-- The normalization over the refinement is a surjective étale chart of the normalization over the
+chart. -/
 theorem surjective_etale_normChartMap_j :
     (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
@@ -233,8 +253,8 @@ theorem surjective_etale_normChartMap_j :
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd w))] in
 include hjk hwet in
-/-- **The chart normalization of the self-fibre-product of the refinement is the kernel pair of
-the transition morphism.** -/
+/-- The normalization over the fibre square of the refinement is the kernel pair of the map from the
+normalization over the refinement to that over the chart. -/
 theorem isPullback_normChartMap_refine_self :
     IsPullback (normChartMap B S hS hrep (Limits.pullback.fst j j) rfl)
       (normChartMap B S hS hrep (Limits.pullback.snd j j)
@@ -265,8 +285,8 @@ theorem isPullback_normChartMap_refine_self :
   exact normChartMap_congr B S hS hrep _ _ _ _ Limits.pullback.condition
 
 include hjk in
-/-- The two projections of the self-fibre-product of the refinement, followed by `k`, agree
-over `Y`. -/
+/-- The two projections of the fibre square of the refinement, followed by `k`, coincide over `Y`.
+-/
 theorem rel_refine_comm :
     yoneda.map (Limits.pullback.fst j j ≫ k) ≫ w =
       yoneda.map (Limits.pullback.snd j j ≫ k) ≫ w := by
@@ -274,30 +294,27 @@ theorem rel_refine_comm :
     Category.assoc]
   exact (rel_refine_middle B S hS w w' j k hjk).symm
 
-/-- The morphism from the self-fibre-product of the refinement into the relation `U ×_Y U`. -/
+/-- The morphism from the fibre square of the refinement to the relation $U \times_Y U$. -/
 def relRefine : Limits.pullback j j ⟶ R :=
   yoneda.preimage (hsq.lift (yoneda.map (Limits.pullback.fst j j ≫ k))
     (yoneda.map (Limits.pullback.snd j j ≫ k))
     (rel_refine_comm B S hS w w' j k hjk))
 
-/-- `relRefine` followed by the first projection of the relation is the first projection of the
-self-fibre-product followed by `k`. -/
+/-- The first projection of the relation, composed with `relRefine`. -/
 lemma relRefine_comp_pr₁ :
     relRefine B S hS w pr₁ pr₂ hsq w' j k hjk ≫ pr₁ =
       Limits.pullback.fst j j ≫ k :=
   yoneda.map_injective (by
     rw [CategoryTheory.Functor.map_comp, relRefine, yoneda.map_preimage, hsq.lift_fst])
 
-/-- `relRefine` followed by the second projection of the relation is the second projection of the
-self-fibre-product followed by `k`. -/
+/-- The second projection of the relation, composed with `relRefine`. -/
 lemma relRefine_comp_pr₂ :
     relRefine B S hS w pr₁ pr₂ hsq w' j k hjk ≫ pr₂ =
       Limits.pullback.snd j j ≫ k :=
   yoneda.map_injective (by
     rw [CategoryTheory.Functor.map_comp, relRefine, yoneda.map_preimage, hsq.lift_snd])
 
-/-- `relRefine` followed by the structure morphism `relBase` of the relation to `Y` is the first
-projection of the self-fibre-product followed by `k` and `w`. -/
+/-- The morphism from the relation to `Y`, composed with `relRefine`. -/
 lemma yoneda_map_relRefine_comp :
     yoneda.map (relRefine B S hS w pr₁ pr₂ hsq w' j k hjk) ≫ relBase B S hS w pr₁ =
       yoneda.map (Limits.pullback.fst j j) ≫ yoneda.map k ≫ w := by
@@ -307,8 +324,8 @@ lemma yoneda_map_relRefine_comp :
 omit [QuasiCompact ((BigFppfOver.toScheme B S hS).map (hrep.snd w'))]
   [QuasiSeparated ((BigFppfOver.toScheme B S hS).map (hrep.snd w'))] in
 include hjk hker in
-/-- **The transition morphism to the atlas chart normalization is invariant under the kernel
-pair of the refinement.** -/
+/-- The map from the normalization over the refinement to `Q` coincides on the kernel pair of the
+refinement. -/
 theorem invariant_normChartMap_refine :
     yoneda.map (normChartMap B S hS hrep (w₁ := yoneda.map k ≫ w)
           (Limits.pullback.fst j j) rfl) ≫
@@ -339,9 +356,8 @@ theorem invariant_normChartMap_refine :
   simp only [Functor.map_comp_assoc, hker.w]
 
 include hjk hwet hwsurj hker hQ in
-/-- **The chart normalization of an arbitrary chart maps to the glued object.** There is a
-unique morphism `d : N(W) ⟶ Q` whose composite with the transition morphism `N(V) ⟶ N(W)` is the
-transition morphism `N(V) ⟶ N(U)` followed by `qm`. -/
+/-- The map from the normalization over the refinement to `Q` factors uniquely through the
+normalization over the chart. -/
 theorem existsUnique_chartMapToSpace :
     ∃! d : yoneda.obj (chartNorm B S hS (hrep.snd w')) ⟶ Q,
       yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ d =
@@ -355,277 +371,41 @@ theorem existsUnique_chartMapToSpace :
     (invariant_normChartMap_refine B S hS hrep w pr₁ pr₂ hsq qm hker w' j k hjk)
 
 include hjk hw'et hwet hwsurj hker hQ hchart hunit hY in
-/-- **The chart condition at an arbitrary étale chart, granted a refinement by the atlas.**
-The chart normalization of `W` maps to the glued object, cartesianly over the chart, and
-compatibly with the canonical morphism from the source. -/
+/-- The normalization over an étale chart `W` of `Y` maps to `Q`, the square over `W` is cartesian,
+and the map is compatible with the morphisms from the source. -/
 theorem exists_chartMapToSpace :
     ∃ b : yoneda.obj (chartNorm B S hS (hrep.snd w')) ⟶ Q,
       IsPullback b (yoneda.map (chartNormProj B S hS (hrep.snd w'))) ν w' ∧
       yoneda.map (chartNormUnit B S hS (hrep.snd w')) ≫ b = hrep.fst w' ≫ tn := by
-  classical
-  obtain ⟨bW, hbW, -⟩ := existsUnique_chartMapToSpace B S hS hrep w pr₁ pr₂ hsq hQ qm hker
+  obtain ⟨b, hb, -⟩ := existsUnique_chartMapToSpace B S hS hrep w pr₁ pr₂ hsq hQ qm hker
     hwsurj hwet w' j k hjk
-  have hαsurj := (surjective_etale_normChartMap_j B S hS hrep w hwsurj hwet w' j k hjk).1
-  have hαet := (surjective_etale_normChartMap_j B S hS hrep w hwsurj hwet w' j k hjk).2
-  have hNWsheaf := (isAlgebraicSpace_yoneda B S hS (chartNorm B S hS (hrep.snd w'))).isSheaf
-  have hbWν : bW ≫ ν = yoneda.map (chartNormProj B S hS (hrep.snd w')) ≫ w' := by
-    refine hom_ext_of_etale_atlas B S hS hNWsheaf hY.isSheaf
-      (yoneda.map (normChartMap B S hS hrep j hjk.w)) hαsurj hαet ?_
-    calc yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ bW ≫ ν
-        = (yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ bW) ≫ ν :=
-          (Category.assoc _ _ _).symm
-      _ = (yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm) ≫ ν := by rw [hbW]
-      _ = yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm ≫ ν :=
-          Category.assoc _ _ _
-      _ = yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫
-            yoneda.map (chartNormProj B S hS (hrep.snd w)) ≫ w := by rw [hchart.w]
-      _ = yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl ≫
-            chartNormProj B S hS (hrep.snd w)) ≫ w := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w)) ≫ k) ≫ w := by
-            rw [normChartMap_comp_chartNormProj]
-      _ = yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w))) ≫
-            yoneda.map k ≫ w := by rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w))) ≫
-            yoneda.map j ≫ w' := by rw [hjk.w]
-      _ = yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w)) ≫ j) ≫ w' := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (normChartMap B S hS hrep j hjk.w ≫
-            chartNormProj B S hS (hrep.snd w')) ≫ w' := by
-            rw [normChartMap_comp_chartNormProj]
-      _ = yoneda.map (normChartMap B S hS hrep j hjk.w) ≫
-            yoneda.map (chartNormProj B S hS (hrep.snd w')) ≫ w' := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-  have hXsurj : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map (chartMap B S hS hrep j hjk.w)) := by
-    have _ : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
-      preservesLimitsOfShape_walkingCospan_toScheme B S hS
-    refine (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
-      (MorphismProperty.IsStableUnderBaseChange.of_isPullback
-        (P := @AlgebraicGeometry.Surjective.{u})
-        (((isPullback_chartMap B S hS hrep j hjk.w).map
-          (BigFppfOver.toScheme B S hS)).flip) ?_)
-    exact surjective_toScheme_map_j B S hS w hwsurj w' j k hjk
-  have hXet : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map (chartMap B S hS hrep j hjk.w)) := by
-    have _ : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
-      preservesLimitsOfShape_walkingCospan_toScheme B S hS
-    refine (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
-      (MorphismProperty.IsStableUnderBaseChange.of_isPullback
-        (P := @AlgebraicGeometry.Etale.{u})
-        (((isPullback_chartMap B S hS hrep j hjk.w).map
-          (BigFppfOver.toScheme B S hS)).flip) ?_)
-    exact etale_toScheme_map_j B S hS w hwet w' j k hjk
-  have hbWunit : yoneda.map (chartNormUnit B S hS (hrep.snd w')) ≫ bW =
-      hrep.fst w' ≫ tn := by
+  obtain ⟨hαs, hαe⟩ := surjective_etale_normChartMap_j B S hS hrep w hwsurj hwet w' j k hjk
+  have hjs := surjective_toScheme_map_j B S hS w hwsurj w' j k hjk
+  have hje := etale_toScheme_map_j B S hS w hwet w' j k hjk
+  obtain ⟨hXs, hXe⟩ := surjective_etale_chartMap B S hS hrep j hjk.w hjs hje
+  have hN := isAlgebraicSpace_yoneda B S hS (chartNorm B S hS (hrep.snd w'))
+  have hbν : b ≫ ν = yoneda.map (chartNormProj B S hS (hrep.snd w')) ≫ w' := by
+    refine hom_ext_of_etale_atlas B S hS hN.isSheaf hY.isSheaf _ hαs hαe ?_
+    rw [← Category.assoc, hb, Category.assoc, hchart.w, ← Functor.map_comp_assoc,
+      normChartMap_comp_chartNormProj, Functor.map_comp_assoc]
+    refine (congrArg (_ ≫ ·) hjk.w.symm).trans ?_
+    rw [← Functor.map_comp_assoc, ← normChartMap_comp_chartNormProj B S hS hrep j hjk.w,
+      Functor.map_comp_assoc]
+  have hbunit : yoneda.map (chartNormUnit B S hS (hrep.snd w')) ≫ b = hrep.fst w' ≫ tn := by
     refine hom_ext_of_etale_atlas B S hS
-      (isAlgebraicSpace_yoneda B S hS (hrep.pullback w')).isSheaf hQ.isSheaf
-      (yoneda.map (chartMap B S hS hrep j hjk.w)) hXsurj hXet ?_
-    calc yoneda.map (chartMap B S hS hrep j hjk.w) ≫
-          yoneda.map (chartNormUnit B S hS (hrep.snd w')) ≫ bW
-        = yoneda.map (chartMap B S hS hrep j hjk.w ≫
-            chartNormUnit B S hS (hrep.snd w')) ≫ bW := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartNormUnit B S hS (hrep.snd (yoneda.map k ≫ w)) ≫
-            normChartMap B S hS hrep j hjk.w) ≫ bW := by
-            rw [chartNormUnit_comp_normChartMap]
-      _ = yoneda.map (chartNormUnit B S hS (hrep.snd (yoneda.map k ≫ w))) ≫
-            yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ bW := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartNormUnit B S hS (hrep.snd (yoneda.map k ≫ w))) ≫
-            yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm := by rw [hbW]
-      _ = yoneda.map (chartNormUnit B S hS (hrep.snd (yoneda.map k ≫ w)) ≫
-            normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartMap B S hS hrep (w₁ := w) k rfl ≫
-            chartNormUnit B S hS (hrep.snd w)) ≫ qm := by
-            rw [chartNormUnit_comp_normChartMap]
-      _ = yoneda.map (chartMap B S hS hrep (w₁ := w) k rfl) ≫
-            yoneda.map (chartNormUnit B S hS (hrep.snd w)) ≫ qm := by
-            rw [CategoryTheory.Functor.map_comp, Category.assoc]
-      _ = yoneda.map (chartMap B S hS hrep (w₁ := w) k rfl) ≫ hrep.fst w ≫ tn := by
-            rw [hunit]
-      _ = (yoneda.map (chartMap B S hS hrep (w₁ := w) k rfl) ≫ hrep.fst w) ≫ tn :=
-          (Category.assoc _ _ _).symm
-      _ = hrep.fst (yoneda.map k ≫ w) ≫ tn := by rw [yoneda_map_chartMap_comp_fst]
-      _ = (yoneda.map (chartMap B S hS hrep j hjk.w) ≫ hrep.fst w') ≫ tn := by
-            rw [yoneda_map_chartMap_comp_fst]
-      _ = yoneda.map (chartMap B S hS hrep j hjk.w) ≫ hrep.fst w' ≫ tn :=
-          Category.assoc _ _ _
-  have _ : Etale ((BigFppfOver.toScheme B S hS).map k) :=
+      (isAlgebraicSpace_yoneda B S hS (hrep.pullback w')).isSheaf hQ.isSheaf _ hXs hXe ?_
+    rw [← Functor.map_comp_assoc, ← chartNormUnit_comp_normChartMap, Functor.map_comp_assoc, hb,
+      ← Functor.map_comp_assoc, chartNormUnit_comp_normChartMap, Functor.map_comp_assoc, hunit,
+      ← Category.assoc, yoneda_map_chartMap_comp_fst,
+      ← yoneda_map_chartMap_comp_fst B S hS hrep j hjk.w, Category.assoc]
+  have : Etale ((BigFppfOver.toScheme B S hS).map k) :=
     etale_toScheme_map_k B S hS w w' hw'et j k hjk
-  have _ : Etale ((BigFppfOver.toScheme B S hS).map j) :=
-    etale_toScheme_map_j B S hS w hwet w' j k hjk
-  have hαsq := (isPullback_normChartMap B S hS hrep j hjk.w).map yoneda
-  have hchartV : IsPullback
-      (yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm)
-      (yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w)))) ν
-      (yoneda.map k ≫ w) :=
-    ((isPullback_normChartMap B S hS hrep (w₁ := w) k rfl).map yoneda).paste_horiz hchart
-  have hPsheaf := (isAlgebraicSpace_pullback B S hS ν w' hQ
-    (isAlgebraicSpace_yoneda B S hS W) hY).isSheaf
-  have hβfst : Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν ≫
-        Limits.pullback.fst ν w' = bW := Limits.pullback.lift_fst _ _ _
-  have hβsnd : Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν ≫
-        Limits.pullback.snd ν w' = yoneda.map (chartNormProj B S hS (hrep.snd w')) :=
-    Limits.pullback.lift_snd _ _ _
-  have hX' : IsPullback
-      (yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ Limits.pullback.lift bW
-        (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-      (yoneda.map (chartNormProj B S hS (hrep.snd (yoneda.map k ≫ w))))
-      (Limits.pullback.snd ν w') (yoneda.map j) := by
-    refine IsPullback.of_right (h₁₂ := Limits.pullback.fst ν w') (v₁₃ := ν) (h₂₂ := w') ?_ ?_
-      (IsPullback.of_hasPullback ν w')
-    · have he : (yoneda.map (normChartMap B S hS hrep j hjk.w) ≫ Limits.pullback.lift bW
-          (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν) ≫
-            Limits.pullback.fst ν w' =
-          yoneda.map (normChartMap B S hS hrep (w₁ := w) k rfl) ≫ qm := by
-        rw [Category.assoc, hβfst, hbW]
-      rw [he, hjk.w]
-      exact hchartV
-    · rw [Category.assoc, hβsnd, ← CategoryTheory.Functor.map_comp,
-        normChartMap_comp_chartNormProj, CategoryTheory.Functor.map_comp]
-  have hrel := presheaf_isIntegralHom_pullback_snd B S hS hrep w hQ ν qm hchart
-    hwsurj hwet hY w'
-  have hrelsq := hrel.1.isPullback (𝟙 (yoneda.obj W))
-  have _ : IsIso (hrel.1.fst (𝟙 (yoneda.obj W))) := isIso_fst_of_isPullback_id B S hS hrelsq
-  have hcsq : IsPullback
-      (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-        hrel.1.fst (𝟙 (yoneda.obj W)))
-      (yoneda.map (Limits.pullback.snd (hrel.1.snd (𝟙 (yoneda.obj W))) j))
-      (Limits.pullback.snd ν w') (yoneda.map j) := by
-    have hp := ((IsPullback.of_hasPullback (hrel.1.snd (𝟙 (yoneda.obj W))) j).map
-      yoneda).paste_horiz hrelsq
-    rwa [Category.comp_id] at hp
-  have hδiso : IsIso (hX'.isoIsPullback _ _ hcsq).hom := inferInstance
-  have hδfst := hX'.isoIsPullback_hom_fst _ _ hcsq
-  have hδsnd := hX'.isoIsPullback_hom_snd _ _ hcsq
-  have hβc : IsPullback (yoneda.map (normChartMap B S hS hrep j hjk.w))
-      (hX'.isoIsPullback _ _ hcsq).hom
-      (Limits.pullback.lift bW (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-      (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-        hrel.1.fst (𝟙 (yoneda.obj W))) := by
-    refine IsPullback.of_bot ?_ hδfst.symm hcsq
-    rw [hδsnd, hβsnd]
-    exact hαsq
-  obtain ⟨e, he⟩ : ∃ e : yoneda.obj (chartNorm B S hS (hrep.snd (yoneda.map k ≫ w))) ≅
-      Limits.pullback (Limits.pullback.lift bW
-        (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-        (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-          hrel.1.fst (𝟙 (yoneda.obj W))),
-      e.hom ≫ Limits.pullback.snd (Limits.pullback.lift bW
-        (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-        (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-          hrel.1.fst (𝟙 (yoneda.obj W))) = (hX'.isoIsPullback _ _ hcsq).hom :=
-    ⟨hβc.isoPullback, hβc.isoPullback_hom_snd⟩
-  have hpsiso : IsIso (Limits.pullback.snd (Limits.pullback.lift bW
-        (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-        (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-          hrel.1.fst (𝟙 (yoneda.obj W)))) := by
-    have h2 : Limits.pullback.snd (Limits.pullback.lift bW
-        (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)
-        (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-          hrel.1.fst (𝟙 (yoneda.obj W))) = e.inv ≫ (hX'.isoIsPullback _ _ hcsq).hom := by
-      rw [← he, Iso.inv_hom_id_assoc]
-    rw [h2]
-    infer_instance
-  have _ : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
-    preservesLimitsOfShape_walkingCospan_toScheme B S hS
-  have hqj := ((IsPullback.of_hasPullback (hrel.1.snd (𝟙 (yoneda.obj W))) j).map
-    (BigFppfOver.toScheme B S hS)).flip
-  have hc₁s : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-        hrel.1.fst (𝟙 (yoneda.obj W))) := by
-    refine (MorphismProperty.cancel_right_of_respectsIso _ _ _).2
-      ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
-        (MorphismProperty.IsStableUnderBaseChange.of_isPullback
-          (P := @AlgebraicGeometry.Surjective.{u}) hqj ?_))
-    exact surjective_toScheme_map_j B S hS w hwsurj w' j k hjk
-  have hc₁e : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf
-      (yoneda.map (Limits.pullback.fst (hrel.1.snd (𝟙 (yoneda.obj W))) j) ≫
-        hrel.1.fst (𝟙 (yoneda.obj W))) := by
-    refine (MorphismProperty.cancel_right_of_respectsIso _ _ _).2
-      ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2
-        (MorphismProperty.IsStableUnderBaseChange.of_isPullback
-          (P := @AlgebraicGeometry.Etale.{u}) hqj inferInstance))
-  have _ : MorphismProperty.RespectsIso
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have _ : MorphismProperty.RespectsIso
-      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have _ : MorphismProperty.RespectsIso
-      (@_root_.AlgebraicGeometry.IsSeparated.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have _ : MorphismProperty.RespectsIso (@LocallyQuasiFinite.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have _ : MorphismProperty.RespectsIso
-      (@_root_.AlgebraicGeometry.IsSeparated.{u} ⊓ @LocallyQuasiFinite :
-        MorphismProperty Scheme.{u}) := MorphismProperty.RespectsIso.inf _ _
-  have _ : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).RespectsIso :=
-    MorphismProperty.RespectsIso.inverseImage _ _
-  have _ : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).RespectsIso :=
-    MorphismProperty.RespectsIso.inverseImage _ _
-  have _ : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsSeparated.{u} ⊓ @LocallyQuasiFinite :
-        MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).RespectsIso :=
-    MorphismProperty.RespectsIso.inverseImage _ _
-  have _ : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).ContainsIdentities := ⟨fun Z => by
-    change AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
-    rw [CategoryTheory.Functor.map_id]
-    infer_instance⟩
-  have _ : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).ContainsIdentities := ⟨fun Z => by
-    change AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
-    rw [CategoryTheory.Functor.map_id]
-    infer_instance⟩
-  have _ : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsSeparated.{u} ⊓ @LocallyQuasiFinite :
-        MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).ContainsIdentities := ⟨fun Z => by
-    refine ⟨?_, ?_⟩
-    · show _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
-      rw [CategoryTheory.Functor.map_id]
-      infer_instance
-    · show LocallyQuasiFinite ((BigFppfOver.toScheme B S hS).map (𝟙 Z))
-      rw [CategoryTheory.Functor.map_id]
-      infer_instance⟩
-  have hβOI : IsOpenImmersion B S hS (Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν) :=
-    presheaf_of_surjectiveEtaleChart
-      (isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion B S hS) hNWsheaf hPsheaf
-      hc₁s hc₁e (MorphismProperty.presheaf_of_isIso _ _)
-  have hβsurj : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν) :=
-    (presheaf_surjective_and_etale_of_surjectiveEtaleChart B S hS hNWsheaf
-      hPsheaf hc₁s hc₁e (MorphismProperty.presheaf_of_isIso _ _)
-      (MorphismProperty.presheaf_of_isIso _ _) (MorphismProperty.presheaf_of_isIso _ _)).1
-  have _ : IsIso (Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν) :=
-    isIso_of_presheaf_isOpenImmersion_of_presheafSurjective B S hS _ hβOI hβsurj
-  exact ⟨bW, IsPullback.of_iso_pullback ⟨hbWν⟩
-    (asIso (Limits.pullback.lift bW
-      (yoneda.map (chartNormProj B S hS (hrep.snd w'))) hbWν)) hβfst hβsnd, hbWunit⟩
+  refine ⟨b, isPullback_of_surjective_etale B S hS hN hQ hY hbν (j := j)
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2 hjs)
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2 hje)
+    ((isPullback_normChartMap B S hS hrep j hjk.w).map yoneda) ?_, hbunit⟩
+  rw [hb, hjk.w]
+  exact ((isPullback_normChartMap B S hS hrep (w₁ := w) k rfl).map yoneda).paste_horiz hchart
 
 end ArbitraryChart
 

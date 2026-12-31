@@ -2,35 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/AffinePointwiseModelChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseCriterion
-public import SchemeTheory.MoreOnFlatness.Flattening.PureSpreadoutLocalizedFibre
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePointwiseLocalization
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.ModelTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.TensorBaseChange.RingTensor
+public import Preliminaries.CommutativeAlgebra.Flat.MittagLeffler
+public import Preliminaries.CommutativeAlgebra.Flat.UniversallyExact
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Basic
+public import Preliminaries.CommutativeAlgebra.Module.Localization.UniversalInjectivity
+public import SchemeTheory.MoreOnFlatness.Flattening.LocalizedModuleComp
 
 /-!
 # The model of a square of rings under localization
 
-Let `R → A`, `R → R'`, `A → B`, `R' → B` be a square of rings and `R₁ → A₁`, `R₁ → R'₁`,
-`A₁ → B`, `R'₁ → B` a second one, with localizations `R → R₁`, `A → A₁`, `R₀ → R₀₁` compatible
-with both.  A model `(R₀, F)` of the first square localizes to a model `(R₀₁, R₀₁ ⊗_{R₀} F)` of
-the second, and the model map of the second square, read over `A ⊗_R R₀`, is the localization of
-the model map of the first.  Consequently the cohomology of the model map of the first square is
-a localization at the elements becoming units in `B` exactly when that of the second is.
+Let `R → A → B`, `R → R' → B` be a square of rings and `R₁ → A₁ → B`, `R₁ → R'₁ → B` a second one,
+with compatible localizations `R → R₁`, `A → A₁`, `R₀ → R₀₁`. A model `(R₀, F)` of the first square
+localizes to a model `(R₀₁, R₀₁ ⊗_{R₀} F)` of the second, and the model map of the second is the
+localization of that of the first.
 
 ## Main definitions
 
-* `RingTheory.TorIndependence.modelComplexLocMap`: the localization map from the model complex of
-  the first square to that of the second.
+* `RingTheory.TorIndependence.modelComplexLocMap`: the localization map of model complexes.
 
 ## Main results
 
-* `RingTheory.TorIndependence.modelKappa_modelComplexLocMap`: the model map of the second square
-  composed with `modelComplexLocMap` is the model map of the first.
-* `RingTheory.TorIndependence.isLocalizedModule_modelKappa_iff_local`: the cohomology of the model
-  map of the first square is a localization at the elements becoming units in `B` if and only if
-  that of the second is.
+* `RingTheory.TorIndependence.modelKappa_modelComplexLocMap`: it is compatible with the model maps.
+* `RingTheory.TorIndependence.isLocalizedModule_modelKappa_iff_local`: the cohomology of one model
+  map is a localization at the elements that become units in `B` if and only if that of the other
+  is.
+
+## References
+
+* [Stacks Project, Tag 0DJ8](https://stacks.math.columbia.edu/tag/0DJ8)
 -/
 
 @[expose] public noncomputable section
@@ -51,35 +59,33 @@ section TensorChange
 variable {B₀ B₁ : Type u} [CommRing B₀] [CommRing B₁] [Algebra B₀ B₁]
 
 variable (B₀ B₁) in
-/-- The unit `Z ⟶ B₁ ⊗_{B₀} Z` of base change, on complexes, read over `B₀`. -/
+/-- The unit `Z ⟶ B₁ ⊗_{B₀} Z` of base change, for complexes of `B₀`-modules. -/
 def baseChangeUnitComplex (Z : CochainComplex (ModuleCat.{u} B₀) ℤ) :
     Z ⟶ ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj (((baseChangeFunctor B₀ B₁).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj Z) where
   f n := ModuleCat.ofHom (X := Z.X n) (Y := (ModuleCat.restrictScalars (algebraMap B₀ B₁)).obj
       ((baseChangeFunctor B₀ B₁).obj (Z.X n)))
-    { toFun := fun x => ((1 : B₁) ⊗ₜ[B₀] x : B₁ ⊗[B₀] Z.X n)
-      map_add' := fun x y => TensorProduct.tmul_add _ _ _
-      map_smul' := fun b x => by
+    { toFun := fun x ↦ ((1 : B₁) ⊗ₜ[B₀] x : B₁ ⊗[B₀] Z.X n)
+      map_add' := fun x y ↦ TensorProduct.tmul_add _ _ _
+      map_smul' := fun b x ↦ by
         change ((1 : B₁) ⊗ₜ[B₀] (b • x) : B₁ ⊗[B₀] Z.X n) =
           (algebraMap B₀ B₁ b) • ((1 : B₁) ⊗ₜ[B₀] x : B₁ ⊗[B₀] Z.X n)
         rw [← TensorProduct.smul_tmul, TensorProduct.smul_tmul', Algebra.smul_def, smul_eq_mul] }
-  comm' i j _ := ModuleCat.hom_ext (LinearMap.ext fun x => rfl)
+  comm' i j _ := ModuleCat.hom_ext (LinearMap.ext fun x ↦ rfl)
 
 variable {X Y : CochainComplex (ModuleCat.{u} B₀) ℤ} {X₁ Y₁ : CochainComplex (ModuleCat.{u} B₁) ℤ}
   (eX : ((baseChangeFunctor B₀ B₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj X ≅ X₁)
   (eY : ((baseChangeFunctor B₀ B₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj Y ≅ Y₁)
 
-/-- **The comparison of tensor complexes along a change of rings**:
-`X ⊗_{B₀} Y ⟶ X₁ ⊗_{B₁} Y₁`, `x ⊗ y ↦ eX(1 ⊗ x) ⊗ eY(1 ⊗ y)`, read over `B₀`. -/
+/-- The map of complexes `X ⊗_{B₀} Y ⟶ X₁ ⊗_{B₁} Y₁`, `x ⊗ y ↦ eX(1 ⊗ x) ⊗ eY(1 ⊗ y)`, over `B₀`. -/
 def tensorChangeMap : X ⊗ Y ⟶ ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj (X₁ ⊗ Y₁) :=
   baseChangeUnitComplex B₀ B₁ (X ⊗ Y) ≫
     ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex (ComplexShape.up ℤ)).map
       ((bcComplexTensorIso B₀ B₁ X Y).hom ≫ MonoidalCategory.tensorHom eX.hom eY.hom)
 
-/-- On the summand of degree `(p, q)`, `tensorChangeMap eX eY` sends `x ⊗ y` to
-`eX(1 ⊗ x) ⊗ eY(1 ⊗ y)`. -/
+/-- In degree `(p, q)` the map `tensorChangeMap eX eY` sends `x ⊗ y` to `eX(1 ⊗ x) ⊗ eY(1 ⊗ y)`. -/
 theorem tensorChangeMap_ι_apply (p q n : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n)
     (x : X.X p) (y : Y.X q) :
@@ -88,26 +94,27 @@ theorem tensorChangeMap_ι_apply (p q n : ℤ)
       (HomologicalComplex.ιMapBifunctor X₁ Y₁ (curriedTensor (ModuleCat.{u} B₁))
         (ComplexShape.up ℤ) p q n h).hom
           ((eX.hom.f p).hom ((1 : B₁) ⊗ₜ[B₀] x) ⊗ₜ[B₁] (eY.hom.f q).hom ((1 : B₁) ⊗ₜ[B₀] y)) := by
-  have h1 := congrArg (fun φ => φ.hom ((1 : B₁) ⊗ₜ[B₀] (x ⊗ₜ[B₀] y)))
+  have h1 := congrArg (fun φ ↦ φ.hom ((1 : B₁) ⊗ₜ[B₀] (x ⊗ₜ[B₀] y)))
     (ι_bcComplexTensorIso_hom_assoc B₀ B₁ X Y p q n h
       ((MonoidalCategory.tensorHom eX.hom eY.hom).f n))
-  have h2 := congrArg (fun φ => φ.hom (((1 : B₁) ⊗ₜ[B₀] x) ⊗ₜ[B₁] ((1 : B₁) ⊗ₜ[B₀] y)))
+  have h2 := congrArg (fun φ ↦ φ.hom (((1 : B₁) ⊗ₜ[B₀] x) ⊗ₜ[B₁] ((1 : B₁) ⊗ₜ[B₀] y)))
     (HomologicalComplex.ι_mapBifunctorMap eX.hom eY.hom (curriedTensor (ModuleCat.{u} B₁))
       (ComplexShape.up ℤ) p q n h)
   exact h1.trans h2
 
-/-- **The comparison is a localization in every degree** when `B₁` is a localization of `B₀`. -/
+/-- If `B₁` is a localization of `B₀`, the map `tensorChangeMap` is a localization in every degree.
+-/
 theorem isLocalizedModule_tensorChangeMap (T : Submonoid B₀) [IsLocalization T B₁] (n : ℤ) :
     IsLocalizedModule T ((tensorChangeMap eX eY).f n).hom := by
   let W := (X ⊗ Y).X n
   let e1 : (B₁ ⊗[B₀] W) ≃ₗ[B₀] (ModuleCat.restrictScalars (algebraMap B₀ B₁)).obj
       ((baseChangeFunctor B₀ B₁).obj W) :=
-    { toFun := fun t => t
-      invFun := fun t => t
-      map_add' := fun _ _ => rfl
-      map_smul' := fun b t => (algebraMap_smul B₁ b t).symm
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
+    { toFun := fun t ↦ t
+      invFun := fun t ↦ t
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun b t ↦ (algebraMap_smul B₁ b t).symm
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl }
   have h1 : IsLocalizedModule T (e1.toLinearMap ∘ₗ TensorProduct.mk B₀ B₁ W 1) :=
     IsLocalizedModule.of_linearEquiv T _ e1
   let e2 := (asIso ((((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex
@@ -115,7 +122,7 @@ theorem isLocalizedModule_tensorChangeMap (T : Submonoid B₀) [IsLocalization T
       MonoidalCategory.tensorHom eX.hom eY.hom)).f n)).toLinearEquiv
   convert IsLocalizedModule.of_linearEquiv T (e1.toLinearMap ∘ₗ TensorProduct.mk B₀ B₁ W 1) e2
     using 1
-  exact LinearMap.ext fun x => rfl
+  exact LinearMap.ext fun x ↦ rfl
 
 end TensorChange
 
@@ -136,7 +143,7 @@ def cancelBaseChangeEquiv {X : ModuleCat.{u} C} {X₁ : ModuleCat.{u} C₁}
 
 omit [Algebra C C₁] [Algebra C E] [Algebra C₁ E] [IsScalarTower C D E]
   [IsScalarTower C C₁ E] in
-/-- Maps out of `E ⊗_D (D ⊗_C X)` agree as soon as they agree on the elements `y ⊗ (d ⊗ x)`. -/
+/-- Maps out of `E ⊗_D (D ⊗_C X)` that agree on the elements `y ⊗ (d ⊗ x)` are equal. -/
 theorem baseChangeFunctor_hom_ext₂ {X : ModuleCat.{u} C} {M : ModuleCat.{u} E}
     {φ ψ : (baseChangeFunctor D E).obj ((baseChangeFunctor C D).obj X) ⟶ M}
     (h : ∀ (y : E) (d : D) (x : X), φ.hom (y ⊗ₜ[D] (d ⊗ₜ[C] x)) = ψ.hom (y ⊗ₜ[D] (d ⊗ₜ[C] x))) :
@@ -158,12 +165,12 @@ def cancelBaseChangeComplexIso {N : CochainComplex (ModuleCat.{u} C) ℤ}
         (((baseChangeFunctor C D).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) ≅
       ((baseChangeFunctor C₁ E).mapHomologicalComplex (ComplexShape.up ℤ)).obj N₁ :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun p => (cancelBaseChangeEquiv (D := D) (E := E)
+    (fun p ↦ (cancelBaseChangeEquiv (D := D) (E := E)
       ((HomologicalComplex.eval _ _ p).mapIso e)).toModuleIso) (by
     intro p q _
     apply baseChangeFunctor_hom_ext₂
     intro y d x
-    have hc := congrArg (fun φ => φ.hom ((1 : C₁) ⊗ₜ[C] x)) (e.hom.comm p q)
+    have hc := congrArg (fun φ ↦ φ.hom ((1 : C₁) ⊗ₜ[C] x)) (e.hom.comm p q)
     change (d • y) ⊗ₜ[C₁] (N₁.d p q).hom ((e.hom.f p).hom ((1 : C₁) ⊗ₜ[C] x)) =
       (d • y) ⊗ₜ[C₁] (e.hom.f q).hom ((1 : C₁) ⊗ₜ[C] (N.d p q).hom x)
     exact congrArg _ hc)
@@ -192,8 +199,7 @@ local notation "B₀" => A ⊗[R] R₀
 variable (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
   (ε : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R₀) 0).obj (ModuleCat.of R₀ R'))
 
-/-- On the summand of degree `(p, 0)`, the model map sends `(b ⊗ x) ⊗ (b' ⊗ w)` to
-`(b' · ε(w) · b) ⊗ x`. -/
+/-- In degree `(p, 0)` the model map sends `(b ⊗ x) ⊗ (b' ⊗ w)` to `(b' · ε(w) · b) ⊗ x`. -/
 theorem modelMapE_ι_tmul (M : CochainComplex (ModuleCat.{u} A) ℤ) (p : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, 0) = p)
     (b : B₀) (x : M.X p) (b' : B₀) (w : F.X 0) :
@@ -206,15 +212,15 @@ theorem modelMapE_ι_tmul (M : CochainComplex (ModuleCat.{u} A) ℤ) (p : ℤ)
       ((modelRingMap R A R' A' R₀ b' * algebraMap R' A' (augmentation F ε w) *
         modelRingMap R A R' A' R₀ b) ⊗ₜ[A, algebraMap A A'] x :
           (ModuleCat.extendScalars (algebraMap A A')).obj (M.X p)) := by
-  refine (congrArg (fun φ => φ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))
+  refine (congrArg (fun φ ↦ φ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))
     (ι_modelMapE (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) F ε M p h)).trans ?_
   change (TensorProduct.congr (algebraRestrictLinearEquiv A A') (LinearEquiv.refl A (M.X p)))
       (modelTermAdd (R := R) (A := A) (R' := R') (A' := A') (R₀ := R₀) (M.X p)
         ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] augmentation F ε w))) = _
-  rw [modelTermAdd_tmul, TensorProduct.congr_tmul]
-  rfl
+  exact congrArg (TensorProduct.congr (algebraRestrictLinearEquiv A A')
+    (LinearEquiv.refl A (M.X p))) (modelTermAdd_tmul ..)
 
-/-- The model map vanishes on the summands of degree `(p, q)` with `q ≠ 0`. -/
+/-- The model map vanishes in the degrees `(p, q)` with `q ≠ 0`. -/
 theorem modelMapE_ι_eq_zero (M : CochainComplex (ModuleCat.{u} A) ℤ) (p q n : ℤ) (hq : q ≠ 0)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n) :
     HomologicalComplex.ιMapBifunctor
@@ -233,9 +239,33 @@ private theorem extendScalars_tmul_eq_smul {A S : Type u} [CommRing A] [CommRing
     (hy : y = (1 : S) ⊗ₜ[A,algebraMap A S] m) :
     (c ⊗ₜ[A, algebraMap A S] m : (ModuleCat.extendScalars (algebraMap A S)).obj M) = c • y := by
   subst hy
-  change _ = (c * 1) ⊗ₜ[A, algebraMap A S] m
-  rw [mul_one]
-  rfl
+  exact congrArg (· ⊗ₜ[A, algebraMap A S] m) (mul_one c).symm
+
+/-- Let `C₁` be the localization of `C` at `T`, `l : M ⟶ M₁` a localization of `C`-modules at `T`
+with `M₁` a `C₁`-module, and `g : M₁ ⟶ M₂` linear over `C₁`. For `ρ : C₁ → D`, the map `g` is a
+localization at the elements of `C₁` that become units in `D` if and only if `g ∘ l` is one at the
+elements of `C` that do. -/
+private theorem isLocalizedModule_comp_restrictScalars_iff {C C₁ D : Type u} [CommRing C]
+    [CommRing C₁] [CommRing D] [Algebra C C₁] (T : Submonoid C) [IsLocalization T C₁]
+    (ρ : C₁ →+* D) {M : ModuleCat.{u} C} {M₁ M₂ : ModuleCat.{u} C₁}
+    (l : M ⟶ (ModuleCat.restrictScalars (algebraMap C C₁)).obj M₁)
+    (hl : IsLocalizedModule T l.hom) (g : M₁ ⟶ M₂) :
+    IsLocalizedModule (IsLocalizedModule.unitsComap ρ) g.hom ↔
+      IsLocalizedModule (IsLocalizedModule.unitsComap (ρ.comp (algebraMap C C₁)))
+        (l ≫ (ModuleCat.restrictScalars (algebraMap C C₁)).map g).hom := by
+  let : Module C M₁ := Module.compHom _ (algebraMap C C₁)
+  let : Module C M₂ := Module.compHom _ (algebraMap C C₁)
+  have : IsScalarTower C C₁ M₁ := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower C C₁ M₂ := .of_algebraMap_smul fun _ _ ↦ rfl
+  have hg := IsLocalizedModule.iff_restrictScalars_unitsComap ρ T g.hom
+  have hT : T ≤ IsLocalizedModule.unitsComap (ρ.comp (algebraMap C C₁)) := fun t ht ↦
+    (IsLocalization.map_units C₁ (⟨t, ht⟩ : T)).map ρ
+  rw [ModuleCat.hom_comp]
+  refine ⟨fun h ↦ ?_, fun h ↦ hg.2 (@IsLocalizedModule.of_comp_of_le _ _ _ _ hT _ _ _ _ _ _ _ _ _
+    l.hom _ hl h)⟩
+  have : IsLocalizedModule (IsLocalizedModule.unitsComap (ρ.comp (algebraMap C C₁)))
+      ((ModuleCat.restrictScalars (algebraMap C C₁)).map g).hom := hg.1 h
+  exact IsLocalizedModule.comp_of_le T _ hT l.hom _
 
 section Change
 
@@ -256,8 +286,8 @@ local notation "B₁" => A₁ ⊗[R₁] R₀₁
 
 local notation "β" => IsLocalization.tensorLocalizationMap R R₁ A A₁ R₀ R₀₁
 
-/-- The ring map `A₁ ⊗_{R₁} R₀₁ → B` of the second square composed with the localization map
-`A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁` is the ring map `A ⊗_R R₀ → B` of the first square. -/
+/-- The ring map `A ⊗_R R₀ → B` is the localization map `A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁` followed by `A₁
+⊗_{R₁} R₀₁ → B`. -/
 theorem modelRingMap_tensorLocalizationMap
     (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
       algebraMap R' R'₁ (algebraMap R₀ R' x)) (b : B₀) :
@@ -281,27 +311,25 @@ abbrev modelLocAlgebraBase : Algebra R₀ B₁ :=
 attribute [local instance] modelLocAlgebra modelLocAlgebraBase
 
 /-- The scalar tower `R₀ → R₀₁ → A₁ ⊗_{R₁} R₀₁`. -/
-instance : IsScalarTower R₀ R₀₁ B₁ := IsScalarTower.of_algebraMap_eq fun _ => rfl
+instance : IsScalarTower R₀ R₀₁ B₁ := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
 
 /-- The scalar tower `A → A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁`. -/
-instance : IsScalarTower A B₀ B₁ := IsScalarTower.of_algebraMap_eq fun a => by
-  change _ = β (a ⊗ₜ[R] (1 : R₀))
-  rw [IsLocalization.tensorLocalizationMap_tmul, map_one]
-  rfl
+instance : IsScalarTower A B₀ B₁ := IsScalarTower.of_algebraMap_eq fun a ↦
+  ((IsLocalization.tensorLocalizationMap_tmul ..).trans
+    (congrArg (algebraMap A A₁ a ⊗ₜ[R₁] ·) (map_one (algebraMap R₀ R₀₁)))).symm
 
 /-- The scalar tower `R₀ → A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁`. -/
-instance : IsScalarTower R₀ B₀ B₁ := IsScalarTower.of_algebraMap_eq fun r => by
-  change _ = β ((1 : A) ⊗ₜ[R] r)
-  rw [IsLocalization.tensorLocalizationMap_tmul, map_one]
-  rfl
+instance : IsScalarTower R₀ B₀ B₁ := IsScalarTower.of_algebraMap_eq fun r ↦
+  ((IsLocalization.tensorLocalizationMap_tmul ..).trans
+    (congrArg (· ⊗ₜ[R₁] algebraMap R₀ R₀₁ r) (map_one (algebraMap A A₁)))).symm
 
 variable {N : CochainComplex (ModuleCat.{u} A) ℤ} {N₁ : CochainComplex (ModuleCat.{u} A₁) ℤ}
   (eN : ((baseChangeFunctor A A₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj N ≅ N₁)
   (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
 
 variable (R₀₁) in
-/-- **The localization of the model complex**:
-`(B₀ ⊗_A N) ⊗_{B₀} (B₀ ⊗_{R₀} F) ⟶ (B₁ ⊗_{A₁} N₁) ⊗_{B₁} (B₁ ⊗_{R₀₁} (R₀₁ ⊗_{R₀} F))`. -/
+/-- The localization map of model complexes `(B₀ ⊗_A N) ⊗_{B₀} (B₀ ⊗_{R₀} F) ⟶ (B₁ ⊗_{A₁} N₁) ⊗_{B₁}
+(B₁ ⊗_{R₀₁} (R₀₁ ⊗_{R₀} F))`, where `B₀ = A ⊗_R R₀` and `B₁ = A₁ ⊗_{R₁} R₀₁`. -/
 def modelComplexLocMap :
     modelComplex (R := R) A F N ⟶
       ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex
@@ -310,15 +338,14 @@ def modelComplexLocMap :
   tensorChangeMap (cancelBaseChangeComplexIso (C := A) (D := B₀) (C₁ := A₁) (E := B₁) eN)
     (cancelBaseChangeComplexIso (C := R₀) (D := B₀) (C₁ := R₀₁) (E := B₁) (Iso.refl _))
 
-/-- In every degree, `modelComplexLocMap` is a localization at `T` when `A₁ ⊗_{R₁} R₀₁` is the
-localization of `A ⊗_R R₀` at `T`. -/
+/-- If `A₁ ⊗_{R₁} R₀₁` is the localization of `A ⊗_R R₀` at `T`, then `modelComplexLocMap` is a
+localization at `T` in every degree. -/
 theorem isLocalizedModule_modelComplexLocMap (T : Submonoid B₀) [IsLocalization T B₁] (n : ℤ) :
     IsLocalizedModule T ((modelComplexLocMap (R := R) (R₁ := R₁) R₀₁ eN F).f n).hom :=
   isLocalizedModule_tensorChangeMap _ _ T n
 
-/-- `modelComplexLocMap` sends `(b ⊗ x) ⊗ (b' ⊗ w)` in the summand of degree `(p, q)` to
-`(β b ⊗ eN(1 ⊗ x)) ⊗ (β b' ⊗ (1 ⊗ w))`, where `β : A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁` is the localization
-map. -/
+/-- In degree `(p, q)` the map `modelComplexLocMap` sends `(b ⊗ x) ⊗ (b' ⊗ w)` to `(β b ⊗ eN(1 ⊗ x))
+⊗ (β b' ⊗ (1 ⊗ w))`, where `β : A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁` is the localization map. -/
 theorem modelComplexLocMap_ι_tmul (p q n : ℤ)
     (h : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n)
     (b : B₀) (x : N.X p) (b' : B₀) (w : F.X q) :
@@ -340,10 +367,16 @@ theorem modelComplexLocMap_ι_tmul (p q n : ℤ)
     (cancelBaseChangeComplexIso (C := R₀) (D := B₀) (C₁ := R₀₁) (E := B₁)
       (Iso.refl (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj F)))
     p q n h (b ⊗ₜ[A] x) (b' ⊗ₜ[R₀] w)
-  refine h1.trans ?_
-  rw [cancelBaseChangeComplexIso_hom_f_tmul, cancelBaseChangeComplexIso_hom_f_tmul,
-    ← Algebra.algebraMap_eq_smul_one, ← Algebra.algebraMap_eq_smul_one]
-  rfl
+  have h2 := congrArg₂ (fun s t : B₁ ↦ (HomologicalComplex.ιMapBifunctor
+      (((baseChangeFunctor A₁ B₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj N₁)
+      (((baseChangeFunctor R₀₁ B₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj F))
+      (curriedTensor (ModuleCat.{u} B₁)) (ComplexShape.up ℤ) p q n h).hom
+        ((s ⊗ₜ[A₁] (eN.hom.f p).hom ((1 : A₁) ⊗ₜ[A] x)) ⊗ₜ[B₁]
+          (t ⊗ₜ[R₀₁] ((1 : R₀₁) ⊗ₜ[R₀] w))))
+    (Algebra.algebraMap_eq_smul_one b).symm (Algebra.algebraMap_eq_smul_one b').symm
+  rw [cancelBaseChangeComplexIso_hom_f_tmul, cancelBaseChangeComplexIso_hom_f_tmul] at h1
+  exact h1.trans h2
 
 /-- The ring map `A ⊗_R R₀ → B` of the first square is the one of the second square composed with
 the localization map. -/
@@ -351,7 +384,7 @@ private theorem modelRingMap_eq_comp_algebraMap
     (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
       algebraMap R' R'₁ (algebraMap R₀ R' x)) :
     modelRingMap R A R' B R₀ = (modelRingMap R₁ A₁ R'₁ B R₀₁).comp (algebraMap B₀ B₁) :=
-  RingHom.ext fun b => (modelRingMap_tensorLocalizationMap hσ b).symm
+  RingHom.ext fun b ↦ (modelRingMap_tensorLocalizationMap hσ b).symm
 
 omit [Algebra R R'] [Algebra R B] [Algebra A B] [Algebra R' B] [IsScalarTower R A B]
   [IsScalarTower R R' B] [Algebra R₁ A₁] [Algebra R₁ R'₁] [Algebra R₁ B] [Algebra A₁ B]
@@ -360,17 +393,17 @@ omit [Algebra R R'] [Algebra R B] [Algebra A B] [Algebra R' B] [IsScalarTower R 
   [IsScalarTower A A₁ B] [IsScalarTower R' R'₁ B] [Algebra R₀ R'] [IsScalarTower R R₀ R']
   [Algebra R₁ R₀₁] [Algebra R₀₁ R'₁] [IsScalarTower R₁ R₀₁ R'₁] [Algebra R₀ R₀₁] [Algebra R R₀₁]
   [IsScalarTower R R₀ R₀₁] [IsScalarTower R R₁ R₀₁] in
-/-- Maps out of `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)` agree as soon as they agree on the elements
-`(b ⊗ x) ⊗ (b' ⊗ w)`. -/
+/-- Maps out of `(B₀ ⊗_A X) ⊗_{B₀} (B₀ ⊗_{R₀} W)` that agree on the elements `(b ⊗ x) ⊗ (b' ⊗ w)`
+are equal. -/
 theorem baseChangeTensor_hom_ext {X : ModuleCat.{u} A} {W : ModuleCat.{u} R₀} {M : ModuleCat.{u} B₀}
     {φ ψ : (baseChangeFunctor A B₀).obj X ⊗ (baseChangeFunctor R₀ B₀).obj W ⟶ M}
     (h : ∀ (b : B₀) (x : X) (b' : B₀) (w : W),
       φ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)) = ψ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w))) :
     φ = ψ := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun s t => ?_
+  refine ModuleCat.MonoidalCategory.tensor_ext fun s t ↦ ?_
   have key : ∀ z z' : ((baseChangeFunctor A B₀).obj X ⊗ (baseChangeFunctor R₀ B₀).obj W :
       ModuleCat.{u} B₀), z = z' →
-      φ.hom z' = ψ.hom z' → φ.hom z = ψ.hom z := fun z z' e h' => e ▸ h'
+      φ.hom z' = ψ.hom z' → φ.hom z = ψ.hom z := fun z z' e h' ↦ e ▸ h'
   induction s using TensorProduct.inductionOn with
   | add s s' hs hs' =>
     exact key _ _ (TensorProduct.add_tmul s s' t) ((map_add φ.hom _ _).trans
@@ -391,7 +424,57 @@ variable {Z : CochainComplex (ModuleCat.{u} B) ℤ}
   (α₁ : ((ModuleCat.extendScalars (algebraMap A₁ B)).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj N₁ ⟶ Z)
 
-/-- **The model map commutes with the localization of the model complex.** -/
+/-- The two model maps agree on the elements `(b ⊗ x) ⊗ (b' ⊗ w)`. -/
+private theorem modelMapE_ι_tmul_eq
+    (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
+      algebraMap R' R'₁ (algebraMap R₀ R' x))
+    (hε : ∀ w : F.X 0, augmentation _ ε₁ ((1 : R₀₁) ⊗ₜ[R₀] w) =
+      algebraMap R' R'₁ (augmentation F ε w))
+    (hα : ∀ i (m : N.X i), (α₁.f i).hom ((1 : B) ⊗ₜ[A₁, algebraMap A₁ B]
+      (eN.hom.f i).hom ((1 : A₁) ⊗ₜ[A] m)) = (α.f i).hom ((1 : B) ⊗ₜ[A, algebraMap A B] m))
+    (p q n : ℤ)
+    (hpq : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) (p, q) = n)
+    (b : B₀) (x : N.X p) (b' : B₀) (w : F.X q) :
+    (α₁.f n).hom (((modelMapE (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁
+        N₁).f n).hom ((HomologicalComplex.ιMapBifunctor _ _ (curriedTensor (ModuleCat.{u} B₁))
+          (ComplexShape.up ℤ) p q n hpq).hom
+            ((β b ⊗ₜ[A₁] (eN.hom.f p).hom ((1 : A₁) ⊗ₜ[A] x)) ⊗ₜ[B₁]
+              (β b' ⊗ₜ[R₀₁] ((1 : R₀₁) ⊗ₜ[R₀] w))))) =
+      (α.f n).hom (((modelMapE (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N).f n).hom
+        ((HomologicalComplex.ιMapBifunctor _ _ (curriedTensor (ModuleCat.{u} B₀))
+          (ComplexShape.up ℤ) p q n hpq).hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))) := by
+  by_cases hq : q = 0
+  · subst hq
+    obtain rfl : n = p := by simpa using hpq.symm
+    have e1 := modelMapE_ι_tmul (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁ N₁ n
+      hpq (β b) ((eN.hom.f n).hom ((1 : A₁) ⊗ₜ[A] x)) (β b') ((1 : R₀₁) ⊗ₜ[R₀] w)
+    have e2 := modelMapE_ι_tmul (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N n
+      hpq b x b' w
+    refine (congrArg (α₁.f n).hom e1).trans (Eq.trans ?_ (congrArg (α.f n).hom e2).symm)
+    rw [hε, modelRingMap_tensorLocalizationMap hσ, modelRingMap_tensorLocalizationMap hσ,
+      ← IsScalarTower.algebraMap_apply R' R'₁ B]
+    set c := modelRingMap R A R' B R₀ b' * algebraMap R' B (augmentation F ε w) *
+      modelRingMap R A R' B R₀ b
+    let y₁ : (ModuleCat.extendScalars (algebraMap A₁ B)).obj (N₁.X n) :=
+      (1 : B) ⊗ₜ[A₁, algebraMap A₁ B] (eN.hom.f n).hom ((1 : A₁) ⊗ₜ[A] x)
+    let y : (ModuleCat.extendScalars (algebraMap A B)).obj (N.X n) :=
+      (1 : B) ⊗ₜ[A, algebraMap A B] x
+    have t1 := extendScalars_tmul_eq_smul c _ y₁ rfl
+    have t2 := extendScalars_tmul_eq_smul c _ y rfl
+    refine (congrArg (α₁.f n).hom t1).trans (Eq.trans ?_ (congrArg (α.f n).hom t2).symm)
+    rw [map_smul, map_smul, hα]
+  · have h1 := congrArg (fun ψ ↦ ψ.hom ((β b ⊗ₜ[A₁] (eN.hom.f p).hom ((1 : A₁) ⊗ₜ[A] x)) ⊗ₜ[B₁]
+        (β b' ⊗ₜ[R₀₁] ((1 : R₀₁) ⊗ₜ[R₀] w))))
+      (modelMapE_ι_eq_zero (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁ N₁ p q n
+        hq hpq)
+    have h2 := congrArg (fun ψ ↦ ψ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))
+      (modelMapE_ι_eq_zero (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N p q n hq hpq)
+    rw [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2
+    refine (congrArg (α₁.f n).hom h1).trans (Eq.trans ?_ (congrArg (α.f n).hom h2).symm)
+    exact (map_zero (α₁.f n).hom).trans (map_zero (α.f n).hom).symm
+
+/-- The model map of the first square is `modelComplexLocMap` followed by the model map of the
+second. -/
 theorem modelKappa_modelComplexLocMap
     (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
       algebraMap R' R'₁ (algebraMap R₀ R' x))
@@ -418,46 +501,11 @@ theorem modelKappa_modelComplexLocMap
     simp only [φ, ModuleCat.hom_comp, LinearMap.comp_apply, HomologicalComplex.comp_f,
       Functor.mapHomologicalComplex_map_f]
     rw [modelComplexLocMap_ι_tmul (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F p q n hpq b x b' w]
-    change (α₁.f n).hom (((modelMapE (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁
-        N₁).f n).hom ((HomologicalComplex.ιMapBifunctor _ _ (curriedTensor (ModuleCat.{u} B₁))
-          (ComplexShape.up ℤ) p q n hpq).hom
-            ((β b ⊗ₜ[A₁] (eN.hom.f p).hom ((1 : A₁) ⊗ₜ[A] x)) ⊗ₜ[B₁]
-              (β b' ⊗ₜ[R₀₁] ((1 : R₀₁) ⊗ₜ[R₀] w))))) =
-      (α.f n).hom (((modelMapE (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N).f n).hom
-        ((HomologicalComplex.ιMapBifunctor _ _ (curriedTensor (ModuleCat.{u} B₀))
-          (ComplexShape.up ℤ) p q n hpq).hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w))))
-    by_cases hq : q = 0
-    · subst hq
-      obtain rfl : n = p := by simpa using hpq.symm
-      have e1 := modelMapE_ι_tmul (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁ N₁ n
-        hpq (β b) ((eN.hom.f n).hom ((1 : A₁) ⊗ₜ[A] x)) (β b') ((1 : R₀₁) ⊗ₜ[R₀] w)
-      have e2 := modelMapE_ι_tmul (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N n
-        hpq b x b' w
-      refine (congrArg (α₁.f n).hom e1).trans (Eq.trans ?_ (congrArg (α.f n).hom e2).symm)
-      rw [hε, modelRingMap_tensorLocalizationMap hσ, modelRingMap_tensorLocalizationMap hσ,
-        ← IsScalarTower.algebraMap_apply R' R'₁ B]
-      set c := modelRingMap R A R' B R₀ b' * algebraMap R' B (augmentation F ε w) *
-        modelRingMap R A R' B R₀ b
-      let y₁ : (ModuleCat.extendScalars (algebraMap A₁ B)).obj (N₁.X n) :=
-        (1 : B) ⊗ₜ[A₁, algebraMap A₁ B] (eN.hom.f n).hom ((1 : A₁) ⊗ₜ[A] x)
-      let y : (ModuleCat.extendScalars (algebraMap A B)).obj (N.X n) :=
-        (1 : B) ⊗ₜ[A, algebraMap A B] x
-      have t1 := extendScalars_tmul_eq_smul c _ y₁ rfl
-      have t2 := extendScalars_tmul_eq_smul c _ y rfl
-      refine (congrArg (α₁.f n).hom t1).trans (Eq.trans ?_ (congrArg (α.f n).hom t2).symm)
-      rw [map_smul, map_smul, hα]
-    · have h1 := congrArg (fun ψ => ψ.hom ((β b ⊗ₜ[A₁] (eN.hom.f p).hom ((1 : A₁) ⊗ₜ[A] x)) ⊗ₜ[B₁]
-          (β b' ⊗ₜ[R₀₁] ((1 : R₀₁) ⊗ₜ[R₀] w))))
-        (modelMapE_ι_eq_zero (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) _ ε₁ N₁ p q n
-          hq hpq)
-      have h2 := congrArg (fun ψ => ψ.hom ((b ⊗ₜ[A] x) ⊗ₜ[B₀] (b' ⊗ₜ[R₀] w)))
-        (modelMapE_ι_eq_zero (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) F ε N p q n hq hpq)
-      rw [ModuleCat.hom_comp, LinearMap.comp_apply] at h1 h2
-      refine (congrArg (α₁.f n).hom h1).trans (Eq.trans ?_ (congrArg (α.f n).hom h2).symm)
-      exact (map_zero (α₁.f n).hom).trans (map_zero (α.f n).hom).symm
-  exact congrArg (fun ψ => ψ.hom z) key
+    exact modelMapE_ι_tmul_eq (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F ε ε₁ α α₁ hσ hε hα p q n hpq
+      b x b' w
+  exact congrArg (fun ψ ↦ ψ.hom z) key
 
-/-- The identification of the cohomology of a restriction of scalars along `B₀ ⟶ B₁`. -/
+/-- Cohomology in the derived category commutes with restriction of scalars along `B₀ ⟶ B₁`. -/
 abbrev derivedHomologyRestrictScalarsIso (n : ℤ) (Y : CochainComplex (ModuleCat.{u} B₁) ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj
         (DerivedCategory.Q.obj
@@ -494,10 +542,117 @@ theorem derivedHomologyRestrictScalarsIso_naturality (n : ℤ)
   simp only [Category.assoc]
   rw [← n1, reassoc_of% n2']
 
-/-- **The model map of a square is a localization exactly when the model map of a localized
-square is.**  Let `R → R₁`, `A → A₁`, `R₀ → R₀₁` be localizations, compatible with the two squares
-through `B`.  The cohomology of the model map of the localized square is a localization at the
-elements becoming units in `B` exactly when that of the original square is. -/
+variable (Z) in
+/-- Restriction of scalars of a complex along `A₁ ⊗_{R₁} R₀₁ → B` and then along
+`A ⊗_R R₀ → A₁ ⊗_{R₁} R₀₁` is restriction of scalars along `A ⊗_R R₀ → B`. -/
+private def restrictScalarsModelIso
+    (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
+      algebraMap R' R'₁ (algebraMap R₀ R' x)) :
+    ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj Z) ≅
+      ((ModuleCat.restrictScalars (modelRingMap R A R' B R₀)).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj Z :=
+  HomologicalComplex.Hom.isoOfComponents
+    (fun i ↦ (ModuleCat.restrictScalarsComp'App (algebraMap B₀ B₁)
+      (modelRingMap R₁ A₁ R'₁ B R₀₁) (modelRingMap R A R' B R₀)
+      (modelRingMap_eq_comp_algebraMap hσ) (Z.X i)).symm)
+    (fun _ _ _ ↦ rfl)
+
+/-- The model map of the first square is the composite of `modelComplexLocMap` with the model map of
+the second. -/
+private theorem modelKappa_eq_comp
+    (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
+      algebraMap R' R'₁ (algebraMap R₀ R' x))
+    (hε : ∀ w : F.X 0, augmentation _ ε₁ ((1 : R₀₁) ⊗ₜ[R₀] w) =
+      algebraMap R' R'₁ (augmentation F ε w))
+    (hα : ∀ i (m : N.X i), (α₁.f i).hom ((1 : B) ⊗ₜ[A₁, algebraMap A₁ B]
+      (eN.hom.f i).hom ((1 : A₁) ⊗ₜ[A] m)) = (α.f i).hom ((1 : B) ⊗ₜ[A, algebraMap A B] m)) :
+    modelKappa (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) ε N Z α =
+      modelComplexLocMap (R := R) (R₁ := R₁) R₀₁ eN F ≫
+        ((ModuleCat.restrictScalars (algebraMap B₀ B₁)).mapHomologicalComplex
+          (ComplexShape.up ℤ)).map
+          (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁) ≫
+        (restrictScalarsModelIso (R := R) (A := A) (R₁ := R₁) (A₁ := A₁) Z hσ).hom := by
+  ext i z
+  exact (modelKappa_modelComplexLocMap (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F ε ε₁ α α₁ hσ hε hα
+    i z).symm
+
+/-- If `a = l ≫ k ≫ i` and `k` corresponds to `g` under isomorphisms `e₁`, `e₂`, then
+`a = (l ≫ e₁) ≫ g ≫ e₂⁻¹ ≫ i`. -/
+private theorem eq_comp_of_comm {C : Type*} [Category C] {X₀ X₁ X₂ X₃ Y₁ Y₂ : C} {a : X₀ ⟶ X₃}
+    {l : X₀ ⟶ X₁} {k : X₁ ⟶ X₂} {i : X₂ ⟶ X₃} (e₁ : X₁ ≅ Y₁) (e₂ : X₂ ≅ Y₂) {g : Y₁ ⟶ Y₂}
+    (ha : a = l ≫ k ≫ i) (hk : k ≫ e₂.hom = e₁.hom ≫ g) :
+    a = (l ≫ e₁.hom) ≫ g ≫ e₂.inv ≫ i := by
+  rw [ha, (Iso.eq_comp_inv e₂).2 hk]
+  simp only [Category.assoc]
+
+variable (R₀₁) in
+/-- If `A₁ ⊗_{R₁} R₀₁` is the localization of `A ⊗_R R₀` at `T`, then `modelComplexLocMap` induces a
+localization at `T` on cohomology in the derived category. -/
+private theorem isLocalizedModule_homology_modelComplexLocMap (T : Submonoid B₀)
+    [IsLocalization T B₁] (n : ℤ) :
+    IsLocalizedModule T ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).map
+      (DerivedCategory.Q.map (modelComplexLocMap (R := R) (R₁ := R₁) R₀₁ eN F)) ≫
+      (derivedHomologyRestrictScalarsIso (R := R) (R₁ := R₁) (A := A) (A₁ := A₁) (R₀ := R₀)
+        (R₀₁ := R₀₁) n (modelComplex (R := R₁) A₁ (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj F) N₁)).hom).hom := by
+  rw [ModuleCat.hom_comp]
+  refine (IsLocalizedModule.comp_iff_of_bijective_left _ _
+    (Iso.toLinearEquiv _).bijective).2 ?_
+  exact (isLocalizedModule_homologyFunctor_map_Q_iff T _ n).2
+    (CochainComplex.isLocalizedModule_homologyMap T _
+      (isLocalizedModule_modelComplexLocMap (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F T) n)
+
+/-- If `A₁ ⊗_{R₁} R₀₁` is the localization of `A ⊗_R R₀` at `T`, the cohomology of the model map of
+the first square is a localization at `T`, followed by the cohomology of the model map of the second
+square and by an isomorphism. -/
+private theorem exists_homology_modelKappa_eq
+    (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
+      algebraMap R' R'₁ (algebraMap R₀ R' x))
+    (hε : ∀ w : F.X 0, augmentation _ ε₁ ((1 : R₀₁) ⊗ₜ[R₀] w) =
+      algebraMap R' R'₁ (augmentation F ε w))
+    (hα : ∀ i (m : N.X i), (α₁.f i).hom ((1 : B) ⊗ₜ[A₁, algebraMap A₁ B]
+      (eN.hom.f i).hom ((1 : A₁) ⊗ₜ[A] m)) = (α.f i).hom ((1 : B) ⊗ₜ[A, algebraMap A B] m))
+    (T : Submonoid B₀) [IsLocalization T B₁] (n : ℤ) :
+    ∃ (l : (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj (DerivedCategory.Q.obj
+          (modelComplex (R := R) A F N)) ⟶
+        (ModuleCat.restrictScalars (algebraMap B₀ B₁)).obj
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₁) n).obj (DerivedCategory.Q.obj
+            (modelComplex (R := R₁) A₁ (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj F) N₁))))
+      (e : (ModuleCat.restrictScalars (algebraMap B₀ B₁)).obj
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₁) n).obj (DerivedCategory.Q.obj
+            (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
+              (ComplexShape.up ℤ)).obj Z))) ⟶
+        (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).obj (DerivedCategory.Q.obj
+          (((ModuleCat.restrictScalars (modelRingMap R A R' B R₀)).mapHomologicalComplex
+            (ComplexShape.up ℤ)).obj Z))),
+      IsLocalizedModule T l.hom ∧ Function.Bijective e.hom ∧
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n).map (DerivedCategory.Q.map
+        (modelKappa (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) ε N Z α)) =
+      l ≫ (ModuleCat.restrictScalars (algebraMap B₀ B₁)).map
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} B₁) n).map (DerivedCategory.Q.map
+          (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁))) ≫ e := by
+  let G := DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n
+  let ιZ := (restrictScalarsModelIso (R := R) (A := A) (R' := R') (R₁ := R₁) (A₁ := A₁)
+    (R'₁ := R'₁) (R₀ := R₀) (R₀₁ := R₀₁) Z hσ).hom
+  let eZ := derivedHomologyRestrictScalarsIso (R := R) (R₁ := R₁) (A := A) (A₁ := A₁) (R₀ := R₀)
+    (R₀₁ := R₀₁) n
+    (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj Z)
+  refine ⟨_, eZ.inv ≫ G.map ιZ, isLocalizedModule_homology_modelComplexLocMap R₀₁ eN F T n,
+    (ConcreteCategory.isIso_iff_bijective _).1 inferInstance, ?_⟩
+  exact eq_comp_of_comm _ eZ
+    ((congrArg G.map (modelKappa_eq_comp (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F ε ε₁ α α₁
+      hσ hε hα)).trans ((G.map_comp _ _).trans (congrArg (_ ≫ ·) (G.map_comp _ _))))
+    (derivedHomologyRestrictScalarsIso_naturality (R := R) (R₁ := R₁) (A := A) (A₁ := A₁)
+      (R₀ := R₀) (R₀₁ := R₀₁) n
+      (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁))
+
+/-- Let `R → R₁`, `A → A₁`, `R₀ → R₀₁` be localizations compatible with the two squares. The
+cohomology of the model map of the second square is a localization at the elements that become units
+in `B` if and only if that of the first is. -/
 theorem isLocalizedModule_modelKappa_iff_local (U : Submonoid R) [IsLocalization U R₁]
     (W : Submonoid A) [IsLocalization W A₁] (Zs : Submonoid R₀) [IsLocalization Zs R₀₁]
     (hσ : ∀ x : R₀, algebraMap R₀₁ R'₁ (algebraMap R₀ R₀₁ x) =
@@ -515,89 +670,13 @@ theorem isLocalizedModule_modelKappa_iff_local (U : Submonoid R) [IsLocalization
         (modelKappa (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) ε N Z α))).hom := by
   let T := IsLocalization.tensorSubmonoid (R := R) A R₀ W Zs
   have : IsLocalization T B₁ := IsLocalization.isLocalization_tensorLocalizationMap U W Zs
-  have hρ := modelRingMap_eq_comp_algebraMap (R := R) (A := A) (R' := R') (B := B) (R₁ := R₁)
-    (A₁ := A₁) (R'₁ := R'₁) (R₀ := R₀) (R₀₁ := R₀₁) hσ
-  let Φ := ModuleCat.restrictScalars (algebraMap B₀ B₁)
-  let Λ := modelComplexLocMap (R := R) (R₁ := R₁) R₀₁ eN F
-  let ιZ : (Φ.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-      (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z) ⟶
-      ((ModuleCat.restrictScalars (modelRingMap R A R' B R₀)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z :=
-    { f := fun i => (ModuleCat.restrictScalarsComp'App (algebraMap B₀ B₁)
-        (modelRingMap R₁ A₁ R'₁ B R₀₁) (modelRingMap R A R' B R₀) hρ (Z.X i)).inv
-      comm' := fun i j _ => rfl }
-  have hιZ : IsIso ιZ := by
-    have : ∀ i, IsIso (ιZ.f i) := fun i => inferInstanceAs (IsIso (Iso.inv _))
-    exact HomologicalComplex.Hom.isIso_of_components ιZ
-  have hκ : modelKappa (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) ε N Z α =
-      Λ ≫ (Φ.mapHomologicalComplex (ComplexShape.up ℤ)).map
-        (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁) ≫ ιZ := by
-    ext i z
-    exact (modelKappa_modelComplexLocMap (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F ε ε₁ α α₁ hσ hε hα
-      i z).symm
-  let H₀ := DerivedCategory.homologyFunctor (ModuleCat.{u} B₀) n
-  let H₁ := DerivedCategory.homologyFunctor (ModuleCat.{u} B₁) n
-  let eM := derivedHomologyRestrictScalarsIso (R := R) (R₁ := R₁) (A := A) (A₁ := A₁) (R₀ := R₀)
-    (R₀₁ := R₀₁) n
-    (modelComplex (R := R₁) A₁ (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj F) N₁)
-  let eZ := derivedHomologyRestrictScalarsIso (R := R) (R₁ := R₁) (A := A) (A₁ := A₁) (R₀ := R₀)
-    (R₀₁ := R₀₁) n
-    (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj Z)
-  let g := H₁.map (DerivedCategory.Q.map
-    (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁))
-  have hnat := derivedHomologyRestrictScalarsIso_naturality (R := R) (R₁ := R₁) (A := A)
-    (A₁ := A₁) (R₀ := R₀) (R₀₁ := R₀₁) n
-    (modelKappa (R := R₁) (A := A₁) (R' := R'₁) (A' := B) (R₀ := R₀₁) ε₁ N₁ Z α₁)
-  have hsplit : H₀.map (DerivedCategory.Q.map
-      (modelKappa (R := R) (A := A) (R' := R') (A' := B) (R₀ := R₀) ε N Z α)) =
-      (H₀.map (DerivedCategory.Q.map Λ) ≫ eM.hom) ≫ Φ.map g ≫ (eZ.inv ≫
-        H₀.map (DerivedCategory.Q.map ιZ)) := by
-    rw [hκ, DerivedCategory.Q.map_comp, DerivedCategory.Q.map_comp, H₀.map_comp, H₀.map_comp,
-      (Iso.eq_comp_inv eZ).2 hnat]
-    simp only [Category.assoc]
-    rfl
-  have hψ : Function.Bijective (eZ.inv ≫ H₀.map (DerivedCategory.Q.map ιZ)).hom := by
-    rw [← ConcreteCategory.isIso_iff_bijective]
-    infer_instance
-  have hlam : IsLocalizedModule T (H₀.map (DerivedCategory.Q.map Λ) ≫ eM.hom).hom := by
-    rw [ModuleCat.hom_comp]
-    refine (IsLocalizedModule.comp_iff_of_bijective_left _ _ eM.toLinearEquiv.bijective).2 ?_
-    exact (isLocalizedModule_homologyFunctor_map_Q_iff T Λ n).2
-      (CochainComplex.isLocalizedModule_homologyMap T Λ
-        (isLocalizedModule_modelComplexLocMap (R := R) (R₁ := R₁) (R₀₁ := R₀₁) eN F T) n)
-  let : Module B₀ (H₁.obj (DerivedCategory.Q.obj (modelComplex (R := R₁) A₁
-      (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj F) N₁))) :=
-    Module.compHom _ (algebraMap B₀ B₁)
-  let : Module B₀ (H₁.obj (DerivedCategory.Q.obj
-      (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z))) := Module.compHom _ (algebraMap B₀ B₁)
-  have : IsScalarTower B₀ B₁ (H₁.obj (DerivedCategory.Q.obj (modelComplex (R := R₁) A₁
-      (((baseChangeFunctor R₀ R₀₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj F) N₁))) :=
-    .of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower B₀ B₁ (H₁.obj (DerivedCategory.Q.obj
-      (((ModuleCat.restrictScalars (modelRingMap R₁ A₁ R'₁ B R₀₁)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj Z))) :=
-    .of_algebraMap_smul fun _ _ => rfl
-  have hgi := IsLocalizedModule.iff_restrictScalars_unitsComap (modelRingMap R₁ A₁ R'₁ B R₀₁) T
-    g.hom
-  have hTV : T ≤ IsLocalizedModule.unitsComap ((modelRingMap R₁ A₁ R'₁ B R₀₁).comp
-      (algebraMap B₀ B₁)) := fun t ht =>
-    (IsLocalization.map_units B₁ (⟨t, ht⟩ : T)).map (modelRingMap R₁ A₁ R'₁ B R₀₁)
-  have hU : IsLocalizedModule.unitsComap (modelRingMap R A R' B R₀) =
-      IsLocalizedModule.unitsComap ((modelRingMap R₁ A₁ R'₁ B R₀₁).comp (algebraMap B₀ B₁)) :=
-    congrArg _ hρ
-  rw [hsplit, ModuleCat.hom_comp, ModuleCat.hom_comp, hU, LinearMap.comp_assoc,
-    IsLocalizedModule.comp_iff_of_bijective_left _ _ hψ]
-  refine ⟨fun h => ?_, fun h => ?_⟩
-  · have : IsLocalizedModule (IsLocalizedModule.unitsComap ((modelRingMap R₁ A₁ R'₁ B R₀₁).comp
-        (algebraMap B₀ B₁))) (Φ.map g).hom := hgi.1 h
-    exact IsLocalizedModule.comp_of_le T _ hTV
-      (H₀.map (DerivedCategory.Q.map Λ) ≫ eM.hom).hom (Φ.map g).hom
-  · exact hgi.2 (IsLocalizedModule.of_comp_of_le hTV
-      (H₀.map (DerivedCategory.Q.map Λ) ≫ eM.hom).hom (Φ.map g).hom)
+  have hU := congrArg IsLocalizedModule.unitsComap (modelRingMap_eq_comp_algebraMap (R := R)
+    (A := A) (R' := R') (B := B) (R₁ := R₁) (A₁ := A₁) (R'₁ := R'₁) (R₀ := R₀) (R₀₁ := R₀₁) hσ)
+  obtain ⟨l, e, hl, he, h⟩ := exists_homology_modelKappa_eq (R := R) (R₁ := R₁) (R₀₁ := R₀₁)
+    eN F ε ε₁ α α₁ hσ hε hα T n
+  rw [h, hU, ← Category.assoc, ModuleCat.hom_comp,
+    IsLocalizedModule.comp_iff_of_bijective_left _ _ he]
+  exact isLocalizedModule_comp_restrictScalars_iff T _ _ hl _
 
 end Change
 

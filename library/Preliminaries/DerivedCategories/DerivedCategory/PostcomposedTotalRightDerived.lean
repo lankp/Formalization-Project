@@ -2,28 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/PostcomposedTotalRightDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
-# Postcomposing a total right derived functor with an exact functor
+# The right derived functor of a composition with an exact functor
 
-Let `A` be a Grothendieck abelian category, let `F : A ⥤ B₁` be additive and let `G : B₁ ⥤ B₂` be
-exact. Deriving `F` and then applying the functor that `G` induces on unbounded derived categories
-is the same as deriving `G ∘ F`:
-
-`R(F) ⋙ G.mapDerivedCategory ≅ R(G ∘ F)`.
+Let `A` be a Grothendieck abelian category, `F : A ⥤ B₁` an additive functor and `G : B₁ ⥤ B₂` an
+exact functor.  Then `RF ⋙ G.mapDerivedCategory ≅ R(F ⋙ G)` on `D(A)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteCohomologyPresheaf.mapDerivedCategorySourceIso`: the underived
-  comparison of the two functors on the homotopy category of `A`.
-* `DCAG.Cohomology.SiteCohomologyPresheaf.totalRightDerivedMapDerivedCategoryIso`: the
-  comparison of the two total right derived functors.
+* `DCAG.Cohomology.SiteCohomologyPresheaf.totalRightDerivedMapDerivedCategoryIso`: this isomorphism.
 
 ## References
 
@@ -45,9 +40,8 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [IsGrothendieckAbelian.
   (F : A ⥤ B₁) [F.Additive]
   (G : B₁ ⥤ B₂) [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 
-/-- The comparison, on the homotopy category of `A`, between localizing the complexes of
-`F`-images and then applying `G.mapDerivedCategory`, and localizing the complexes of
-`(F ⋙ G)`-images. -/
+/-- The two functors `K(A) ⥤ D(B₂)` given by `F` and `G`, with `G` applied to complexes or in the
+derived category, are isomorphic. -/
 def mapDerivedCategorySourceIso :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⋙ G.mapDerivedCategory ≅
       (F ⋙ G).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh :=
@@ -56,9 +50,7 @@ def mapDerivedCategorySourceIso :
     Functor.isoWhiskerRight (Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ G))
       (ComplexShape.up ℤ)) DerivedCategory.Qh
 
-/-- For `F : A ⥤ B₁` additive out of a Grothendieck abelian category and `G : B₁ ⥤ B₂` exact, the
-total right derived functor of `F` followed by the functor `G` induces on derived categories is
-canonically the total right derived functor of `F ⋙ G`. -/
+/-- For `F` additive and `G` exact, `RF ⋙ G.mapDerivedCategory ≅ R(F ⋙ G)`. -/
 def totalRightDerivedMapDerivedCategoryIso :
     (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
         DerivedCategory.Qh (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) ⋙

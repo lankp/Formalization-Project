@@ -230,7 +230,8 @@ theorem restrictPullbackCotangentSheafIso_pullbackD {W : X.Opens} {O : (U : Sche
   refine Eq.trans (congrArg
     (fun z : Γ((pullbackCotangentSheaf f a).restrict U.ι, O) ↦
       ((restrictPullbackCotangentSheafIso f a U).hom.app O).hom z) hz.symm) ?_
-  exact app_map_section (restrictPullbackCotangentSheafIso f a U).hom hUW'
+  exact DCAG.AlgebraicGeometry.QcohLimits.app_naturality
+    (restrictPullbackCotangentSheafIso f a U).hom hUW'
     (pullbackD f a W (U.ι.image_preimage_le (a ⁻¹ᵁ W)) b)
 
 end Unit

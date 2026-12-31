@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessCriterionGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -15,12 +15,9 @@ public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
 public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.IteratedSliceFiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectApproximations
 public import Preliminaries.CohomologyOnSites.TorAmplitude.PerfectnessCriterion
-public import Preliminaries.CohomologyOnSites.TorAmplitude.PerfectnessCriterionGeneral
-public import Preliminaries.CohomologyOnSites.RestrictionGeneral
 
 /-!
 # Pseudo-coherent with locally finite Tor dimension implies perfect, on the diagonal
@@ -44,7 +41,7 @@ The route is the base one (see the implementation notes of
 `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PerfectnessCriterion`): local finite Tor
 dimension gives a covering on whose members `E` has Tor amplitude in some `[a, b]`,
 pseudo-coherence restricts to the members, Stacks 08G7 on each slice
-(`DCAG.SheafOfModules.DerivedTensorProduct.torAmplitudePerfectnessCriterion_general`) makes the
+(`DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`) makes the
 restrictions perfect, and perfectness descends
 (`AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`). The section variables and the
 local instances which present the data of the slices and iterated slices at the spellings
@@ -76,10 +73,7 @@ variable {Z : RingedSite.{u, u, u}}
   [∀ (U : Z.C) (W : Over U),
     ((Z.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-! ### The sheafification data of the slices, at the spellings instance search needs -/
-
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
-  RingedSite.sliceRestrictionPreservesFiniteLimits
+attribute [local instance] RingedSite.sliceRestrictionPreservesFiniteLimits
   RingedSite.sliceRestrictionPreservesFiniteColimits
 
 /-- Sheafification on a slice of a slice, at the localized spelling. -/
@@ -173,8 +167,8 @@ pseudo-coherent and locally has finite Tor dimension is perfect.
 
 This is `isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension`, proved on the base at
 `RingedSite.{0, 0, 0}`, at `RingedSite.{u, u, u}`; the proof is the same, through
-`torAmplitudePerfectnessCriterion_general` on each slice, the restriction of pseudo-coherence
-`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_derivedRestriction_general` and the descent
+`isPerfect_of_hasTorAmplitude` on each slice, the restriction of pseudo-coherence
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_derivedRestriction` and the descent
 of perfectness `AlgebraicGeometry.RingedSite.isPerfect_of_locally_general`. -/
 theorem isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general
     (T : ∀ U : Z.C, DerivedTensorProduct.{u, u, u, d} (Z.over U))
@@ -186,8 +180,8 @@ theorem isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension_general
   refine ⟨S, hS, fun {V} f hf => ?_⟩
   obtain ⟨a, b, hab, hamp⟩ := (hasFiniteTorDimension_iff (T V) _).1 (hdata f hf)
   obtain ⟨K, hK, eK⟩ := hpc
-  exact torAmplitudePerfectnessCriterion_general (T V) _ a b hab hamp
-    (RingedSite.isPseudoCoherentFrom_derivedRestriction_general Z E (a - 1)
+  exact isPerfect_of_hasTorAmplitude (T V) _ a b hab hamp
+    (RingedSite.isPseudoCoherentFrom_derivedRestriction Z E (a - 1)
       ⟨K, hK (a - 1), eK⟩ V)
 
 end DCAG.SheafOfModules.DerivedTensorProduct

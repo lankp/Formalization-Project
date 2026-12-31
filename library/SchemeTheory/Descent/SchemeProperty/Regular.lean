@@ -2,32 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SchemeProperty/Regular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularRing
-public import SchemeTheory.Descent.LocalProperties.Regular
+public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
 public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 
 /-!
-# Regularity of schemes read on stalks and on global sections
-
-Regularity of a scheme is the conjunction of local Noetherianity with regularity of every
-stalk, a condition that can be transported along open immersions and, on an affine scheme,
-read off the ring of global sections.
+# Regular schemes
 
 ## Main results
 
-* `AlgebraicGeometry.isRegular_iff_regular_stalks`: a scheme is regular exactly when it is
-  locally Noetherian with regular local rings at every point.
-* `AlgebraicGeometry.isRegular_iff_isRegularRing_appTop`: an affine scheme is regular exactly
-  when its ring of global sections is a regular ring.
-* `AlgebraicGeometry.isRegular_spec_iff`: the spectrum of a ring is regular exactly when the
-  ring is.
-* `AlgebraicGeometry.isRegular_isLocal_zariski`: regularity is a Zariski local condition.
+* `AlgebraicGeometry.isRegular_iff_regular_stalks`: a scheme is regular if and only if it is locally
+  Noetherian and its local rings are regular.
+* `AlgebraicGeometry.isRegular_iff_isRegularRing_appTop`: an affine scheme is regular if and only if
+  its ring of global sections is.
+* `AlgebraicGeometry.isRegular_spec_iff`: the spectrum of a ring is regular if and only if the ring
+  is.
+* `AlgebraicGeometry.isRegular_isLocal_zariski`: regularity is Zariski local.
 
 ## References
 
@@ -42,25 +39,26 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A scheme is regular exactly when it is locally Noetherian with regular local rings at every
-point. -/
-public theorem isRegular_iff_regular_stalks (X : Scheme.{u}) :
+/-- A scheme is regular if and only if it is locally Noetherian and all its local rings are
+regular. -/
+theorem isRegular_iff_regular_stalks (X : Scheme.{u}) :
     IsRegular X ↔ IsLocallyNoetherian X ∧ ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x) :=
   (isRegular_tfae X).out 1 2
 
-/-- Regularity of a stalk is unchanged by passing along an open immersion. -/
-public theorem isRegularLocalRing_stalk_iff_of_isOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y)
+/-- For an open immersion `j`, the local ring at `x` is regular if and only if the local ring at
+`j x` is. -/
+theorem isRegularLocalRing_stalk_iff_of_isOpenImmersion {X Y : Scheme.{u}} (j : X ⟶ Y)
     [IsOpenImmersion j] (x : X) :
     IsRegularLocalRing (X.presheaf.stalk x) ↔ IsRegularLocalRing (Y.presheaf.stalk (j x)) :=
-  ⟨fun h => @IsRegularLocalRing.of_ringEquiv _ _ h _ _
+  ⟨fun h ↦ @IsRegularLocalRing.of_ringEquiv _ _ h _ _
       (asIso (j.stalkMap x)).commRingCatIsoToRingEquiv.symm,
-    fun h => @IsRegularLocalRing.of_ringEquiv _ _ h _ _
+    fun h ↦ @IsRegularLocalRing.of_ringEquiv _ _ h _ _
       (asIso (j.stalkMap x)).commRingCatIsoToRingEquiv⟩
 
-/-- An affine scheme is regular exactly when its ring of global sections is a regular ring. -/
-public theorem isRegular_iff_isRegularRing_appTop (X : Scheme.{u}) [IsAffine X] :
+/-- An affine scheme is regular if and only if its ring of global sections is regular. -/
+theorem isRegular_iff_isRegularRing_appTop (X : Scheme.{u}) [IsAffine X] :
     IsRegular X ↔ IsRegularRing Γ(X, ⊤) := by
-  refine ⟨fun h => ?_, fun h => fun x => ⟨⟨⊤, isAffineOpen_top X⟩, trivial, h⟩⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ fun x ↦ ⟨⟨⊤, isAffineOpen_top X⟩, trivial, h⟩⟩
   obtain ⟨hN, hstalk⟩ := (isRegular_iff_regular_stalks X).mp h
   have _ : IsNoetherianRing Γ(X, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top X⟩
@@ -76,41 +74,41 @@ public theorem isRegular_iff_isRegularRing_appTop (X : Scheme.{u}) [IsAffine X] 
     ((IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p)
       (X.presheaf.stalk x)).toRingEquiv).symm
 
-/-- Regularity of schemes is invariant under isomorphism. -/
-public instance isRegular_isClosedUnderIsomorphisms :
-    ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} => IsRegular X) :=
-  ⟨fun e hX => by
+/-- A scheme that is isomorphic to a regular scheme is regular. -/
+instance isRegular_isClosedUnderIsomorphisms :
+    ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} ↦ IsRegular X) :=
+  ⟨fun e hX ↦ by
     obtain ⟨hN, hstalk⟩ := (isRegular_iff_regular_stalks _).mp hX
     exact (isRegular_iff_regular_stalks _).mpr
-      ⟨isLocallyNoetherian_of_isOpenImmersion e.inv, fun y =>
+      ⟨isLocallyNoetherian_of_isOpenImmersion e.inv, fun y ↦
         (isRegularLocalRing_stalk_iff_of_isOpenImmersion e.inv y).mpr (hstalk (e.inv y))⟩⟩
 
-/-- Regularity of schemes is a Zariski local condition. -/
-public instance isRegular_isLocal_zariski :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => IsRegular X) Scheme.zariskiPrecoverage := by
-  refine ObjectProperty.IsLocal.mk_of_zeroHypercover fun X 𝒰 => ?_
+/-- Being regular is local for Zariski coverings of schemes. -/
+instance isRegular_isLocal_zariski :
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ IsRegular X) Scheme.zariskiPrecoverage := by
+  refine ObjectProperty.IsLocal.mk_of_zeroHypercover fun X 𝒰 ↦ ?_
   have hdata : (∀ x : X, ∃ i, x ∈ Set.range (𝒰.f i).base) ∧
       ∀ i, IsOpenImmersion (𝒰.f i) := by
     simpa [Scheme.zariskiPrecoverage] using 𝒰.mem₀
   have hN := isLocallyNoetherian_iff_openCover (X := X) 𝒰
-  refine ⟨fun hX i => ?_, fun h => ?_⟩
+  refine ⟨fun hX i ↦ ?_, fun h ↦ ?_⟩
   · obtain ⟨hNX, hstalk⟩ := (isRegular_iff_regular_stalks X).mp hX
     have _ : IsOpenImmersion (𝒰.f i) := hdata.2 i
-    exact (isRegular_iff_regular_stalks (𝒰.X i)).mpr ⟨hN.mp hNX i, fun z =>
+    exact (isRegular_iff_regular_stalks (𝒰.X i)).mpr ⟨hN.mp hNX i, fun z ↦
       (isRegularLocalRing_stalk_iff_of_isOpenImmersion (𝒰.f i) z).mpr (hstalk (𝒰.f i z))⟩
   · refine (isRegular_iff_regular_stalks X).mpr
-      ⟨hN.mpr fun i => ((isRegular_iff_regular_stalks (𝒰.X i)).mp (h i)).1, fun x => ?_⟩
+      ⟨hN.mpr fun i ↦ ((isRegular_iff_regular_stalks (𝒰.X i)).mp (h i)).1, fun x ↦ ?_⟩
     obtain ⟨i, z, hz⟩ := hdata.1 x
     have _ : IsOpenImmersion (𝒰.f i) := hdata.2 i
     rw [← hz]
     exact (isRegularLocalRing_stalk_iff_of_isOpenImmersion (𝒰.f i) z).mp
       (((isRegular_iff_regular_stalks (𝒰.X i)).mp (h i)).2 z)
 
-/-- The spectrum of a ring is a regular scheme exactly when the ring is a regular ring. -/
-public theorem isRegular_spec_iff (R : Type u) [CommRing R] :
+/-- The spectrum of a ring is regular if and only if the ring is. -/
+theorem isRegular_spec_iff (R : Type u) [CommRing R] :
     IsRegular (Spec (.of R)) ↔ IsRegularRing R := by
   refine (isRegular_iff_isRegularRing_appTop (Spec (.of R))).trans ?_
-  exact ⟨fun h => IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv,
-    fun h => IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv.symm⟩
+  exact ⟨fun h ↦ IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv,
+    fun h ↦ IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv.symm⟩
 
 end AlgebraicGeometry

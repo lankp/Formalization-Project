@@ -2,43 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ext/DerivedFiniteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
-public import Mathlib.CategoryTheory.Triangulated.Yoneda
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
 public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.Localization.IndexCategory
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Preliminaries.CommutativeAlgebra.Ext.DerivedHomFiniteness
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
 
 /-!
-# Finiteness of Ext and of derived Hom over a Noetherian ring
+# Finiteness of Ext over a Noetherian ring
 
-Let `A` be a Noetherian ring, let `K` be an object of `D(A)` which is bounded above and has
-finite cohomology modules, and let `L` be an object of `D(A)` which is bounded below and has
-finite cohomology modules. Then every `Ext^i_A(K, L)` is a finite `A`-module, and every
-cohomology module of `RHom_A(K, L)` is finite; in other words `RHom_A(K, L)` lies in
-`D⁺_Coh(A)`.
-
-The proof is the dévissage used by the source. For modules in a single degree finiteness is
-[Stacks, Tag 08YR], available as Mathlib's `ModuleCat.finite_ext`. The canonical truncation
-triangles extend that first to a bounded `L`, then — because `L` is bounded below, so that only
-finitely many degrees of `K` can contribute to a fixed `Ext` — to a bounded and finally a
-bounded-above `K`. Finiteness of the cohomology of `RHom_A(K, L)` follows because for a
-K-injective representative `I` of `L` the degree-`i` cohomology of the Hom complex
-`Hom^•(P, I)` is `Ext^i_A(K, L)`.
+Let `A` be a Noetherian ring, and `K`, `L` objects of `D(A)` with finite cohomology modules, `K`
+bounded above and `L` bounded below.
 
 ## Main results
 
-* `DCAG.DerivedHom.finite_ext_of_isLE_of_isGE`: finiteness of `Ext^i_A(K, L)`.
-* `DCAG.DerivedHom.finite_homology_derivedHom`: finiteness of the cohomology modules of
-  `RHom_A(K, L)`, for the derived Hom bifunctor of any `DerivedHomData`.
+* `DCAG.DerivedHom.finite_ext_of_isLE_of_isGE`: `Ext^i_A(K, L)` is a finite `A`-module.
+* `DCAG.DerivedHom.finite_homology_derivedHom`: the cohomology modules of `RHom_A(K, L)` are finite.
 
 ## References
 
@@ -72,7 +62,7 @@ private lemma finite_hom_middle_of_source_triangle
     (h₁ : Module.Finite R (T.obj₁ ⟶ Y)) (h₃ : Module.Finite R (T.obj₃ ⟶ Y)) :
     Module.Finite R (T.obj₂ ⟶ Y) := by
   refine module_finite_of_exact (Linear.leftComp R Y T.mor₂) (Linear.leftComp R Y T.mor₁)
-    fun x hx => ?_
+    fun x hx ↦ ?_
   obtain ⟨g, hg⟩ := Triangle.yoneda_exact₂ T hT x hx
   exact ⟨g, hg.symm⟩
 
@@ -99,10 +89,10 @@ private lemma finite_ext_from_single_shift (M : ModuleCat.{u} R) [Module.Finite 
   let S0 := (singleFunctor (ModuleCat.{u} R) 0).obj M
   let Sd := (singleFunctor (ModuleCat.{u} R) d).obj M
   let eS : Sd ≅ S0⟦-d⟧ :=
-    asIso (((singleFunctors (ModuleCat.{u} R)).shiftIso (-d) d 0 (by omega)).inv.app M)
+    asIso (((singleFunctors (ModuleCat.{u} R)).shiftIso (-d) d 0 (by lia)).inv.app M)
   let eShift : (Sd ⟶ L⟦i⟧) ≃ₗ[R] (S0⟦-d⟧ ⟶ L⟦i⟧) := Linear.homCongr R eS (Iso.refl _)
   let eDom : (S0⟦-d⟧)⟦d⟧ ≅ S0 :=
-    ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} R)) (-d) d 0 (by omega)).app S0).symm ≪≫
+    ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} R)) (-d) d 0 (by lia)).app S0).symm ≪≫
       (shiftFunctorZero (DerivedCategory (ModuleCat.{u} R)) ℤ).app S0
   let eCod : (L⟦i⟧)⟦d⟧ ≅ L⟦i + d⟧ :=
     ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} R)) i d (i + d) rfl).app L).symm
@@ -162,23 +152,18 @@ private lemma finite_ext_of_bounded_source (a : ℤ) (n : ℕ) :
         (finite_homology_truncGE K hK (a + n + 1) (a + n + 1)) hL i
     exact finite_hom_middle_of_source_triangle (T := T) hT (L⟦i⟧) h₁ h₃
 
-/-- **Finiteness of `Ext` over a Noetherian ring.** Let `R` be a Noetherian ring, let `K` be an
-object of `D(R)` which is bounded above and has finite cohomology modules, and let `L` be an
-object of `D(R)` which is bounded below and has finite cohomology modules. Then `Ext^i_R(K, L)`
-is a finite `R`-module for every `i`.
-
-Because `L` is bounded below, the part of `K` below degree `b - i` contributes nothing to
-`Ext^i`, so `K` may be replaced by a bounded truncation. -/
-public lemma finite_ext_of_isLE_of_isGE (K L : DerivedCategory (ModuleCat.{u} R)) (d b : ℤ)
+/-- Let `R` be Noetherian, and `K`, `L` objects of `D(R)` with finite cohomology modules, `K`
+bounded above and `L` bounded below. Then `Ext^i_R(K, L)` is a finite `R`-module for all `i`. -/
+lemma finite_ext_of_isLE_of_isGE (K L : DerivedCategory (ModuleCat.{u} R)) (d b : ℤ)
     (hKle : K.IsLE d) (hLge : L.IsGE b)
     (hK : ∀ k, Module.Finite R ((homologyFunctor (ModuleCat.{u} R) k).obj K))
     (hL : ∀ k, Module.Finite R ((homologyFunctor (ModuleCat.{u} R) k).obj L)) (i : ℤ) :
     Module.Finite R (DerivedCategory.Ext K L i) := by
   have : L.IsGE b := hLge
-  have hYge : (L⟦i⟧).IsGE (b - i) := TStructure.t.isGE_shift L b i (b - i) (by omega)
+  have hYge : (L⟦i⟧).IsGE (b - i) := TStructure.t.isGE_shift L b i (b - i) (by lia)
   by_cases hd : d < b - i
   · have : Subsingleton (K ⟶ L⟦i⟧) :=
-      ⟨fun f g => (TStructure.t.zero f d (b - i) hd).trans
+      ⟨fun f g ↦ (TStructure.t.zero f d (b - i) hd).trans
         (TStructure.t.zero g d (b - i) hd).symm⟩
     change Module.Finite R (K ⟶ L⟦i⟧)
     infer_instance
@@ -189,15 +174,15 @@ public lemma finite_ext_of_isLE_of_isGE (K L : DerivedCategory (ModuleCat.{u} R)
       have hA : T.obj₁.IsLE a :=
         show TStructure.t.IsLE ((TStructure.t.truncLE a).obj K) a from inferInstance
       have : Subsingleton (T.obj₁ ⟶ L⟦i⟧) :=
-        ⟨fun f g => (TStructure.t.zero f a (b - i) (by dsimp [a]; omega)).trans
-          (TStructure.t.zero g a (b - i) (by dsimp [a]; omega)).symm⟩
+        ⟨fun f g ↦ (TStructure.t.zero f a (b - i) (by dsimp [a]; lia)).trans
+          (TStructure.t.zero g a (b - i) (by dsimp [a]; lia)).symm⟩
       infer_instance
     have hCge : T.obj₃.IsGE (a + 1) :=
       show TStructure.t.IsGE ((TStructure.t.truncGE (a + 1)).obj K) (a + 1) from inferInstance
     have : K.IsLE d := hKle
     have hCle : T.obj₃.IsLE d :=
       show TStructure.t.IsLE ((TStructure.t.truncGE (a + 1)).obj K) d from inferInstance
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, d = (a + 1) + n := ⟨(d - (a + 1)).toNat, by dsimp [a]; omega⟩
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, d = (a + 1) + n := ⟨(d - (a + 1)).toNat, by dsimp [a]; lia⟩
     have hCle' : T.obj₃.IsLE ((a + 1) + n) := by simpa [hn] using hCle
     have h₃ : Module.Finite R (T.obj₃ ⟶ L⟦i⟧) :=
       finite_ext_of_bounded_source (a + 1) n T.obj₃ L hCge hCle'
@@ -236,12 +221,12 @@ private lemma finite_homology_homComplex_of_finite_hom
     Module.Finite R ((CochainComplex.HomComplexR R P I).homology n) := by
   let S := (CochainComplex.HomComplexR R P I).sc' (n - 1) n (n + 1)
   let e : LinearMap.ker S.g.hom ≃ₗ[R] Cocycle P I n :=
-    { toFun := fun z => ⟨z.val, z.property⟩
-      invFun := fun z => ⟨z.val, z.property⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl
-      map_add' := fun _ _ => rfl
-      map_smul' := fun _ _ => rfl }
+    { toFun := fun z ↦ ⟨z.val, z.property⟩
+      invFun := fun z ↦ ⟨z.val, z.property⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl }
   let f := ((DerivedCategory.Qh : _ ⥤ DerivedCategory (ModuleCat.{u} R)).mapLinearMap R).comp
     ((cocycleHomLinearMap P I n).comp e.toLinearMap)
   have hf : LinearMap.ker f = LinearMap.range S.moduleCatToCycles := by
@@ -250,8 +235,8 @@ private lemma finite_homology_homComplex_of_finite_hom
     change DerivedCategory.Qh.map (CohomologyClass.toHom (CohomologyClass.mk (e z))) = 0 ↔ _
     rw [← Functor.map_zero DerivedCategory.Qh,
       (CochainComplex.IsKInjective.Qh_map_bijective _ _).injective.eq_iff,
-      CohomologyClass.toHom_mk_eq_zero_iff, mem_coboundaries_iff (e z) (n - 1) (by omega)]
-    exact ⟨fun ⟨b, hb⟩ => ⟨b, Subtype.ext hb⟩, fun ⟨b, hb⟩ => ⟨b, congrArg Subtype.val hb⟩⟩
+      CohomologyClass.toHom_mk_eq_zero_iff, mem_coboundaries_iff (e z) (n - 1) (by lia)]
+    exact ⟨fun ⟨b, hb⟩ ↦ ⟨b, Subtype.ext hb⟩, fun ⟨b, hb⟩ ↦ ⟨b, congrArg Subtype.val hb⟩⟩
   have hker : Module.Finite R (LinearMap.ker S.g.hom ⧸ LinearMap.ker f) :=
     Module.Finite.equiv f.quotKerEquivRange.symm
   rw [hf] at hker
@@ -260,13 +245,9 @@ private lemma finite_homology_homComplex_of_finite_hom
     (((CochainComplex.HomComplexR R P I).homologyIsoSc' (n - 1) n (n + 1) (by simp) (by simp)) ≪≫
       S.moduleCatHomologyIso).symm.toLinearEquiv
 
-/-- **The algebra input to [Stacks, Tag 0D0C].** Over a Noetherian ring `R`, let `K` be bounded
-above with finite cohomology modules and let `L` be bounded below with finite cohomology
-modules. Then every cohomology module of `RHom_R(K, L)` is finite.
-
-Taking a K-injective representative `I` of `L` identifies `H^i(RHom_R(K, L))` with
-`Ext^i_R(K, L)`, which is finite by `finite_ext_of_isLE_of_isGE`. -/
-public lemma finite_homology_derivedHom (D : DerivedHomData R)
+/-- Let `R` be Noetherian, and `K`, `L` objects of `D(R)` with finite cohomology modules, `K`
+bounded above and `L` bounded below. Then the cohomology modules of `RHom_R(K, L)` are finite. -/
+lemma finite_homology_derivedHom (D : DerivedHomData R)
     (K L : DerivedCategory (ModuleCat.{u} R)) (d b : ℤ)
     (hKle : K.IsLE d) (hLge : L.IsGE b)
     (hK : ∀ k, Module.Finite R ((homologyFunctor (ModuleCat.{u} R) k).obj K))
@@ -298,5 +279,3 @@ public lemma finite_homology_derivedHom (D : DerivedHomData R)
 end DerivedHom
 
 end DCAG.DerivedHom
-
-end

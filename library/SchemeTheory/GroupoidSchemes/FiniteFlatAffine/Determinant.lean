@@ -2,35 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/Determinant.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import Mathlib.RingTheory.Finiteness.Projective
+public import Mathlib.RingTheory.Flat.Rank
 public import Preliminaries.CommutativeAlgebra.Norm.Projective
 
 /-!
-# Adjugates and norms of finite projective modules
+# Determinants of endomorphisms of finite projective modules
 
 An endomorphism `f` of a finite projective module has a scalar determinant
-`ProjectiveDeterminant.det f`, and choosing a split `s ∘ₗ i = id` of the module off a finite
-free module turns that determinant into the ordinary determinant of a matrix
-(`ProjectiveDeterminant.det_stabilize`). Two consequences of that reduction are collected here:
-the determinant is realized by an adjugate, and a ring map killing `r` sends the determinant of
-`id + r • φ` to `1`.
-
-Applied to the multiplication endomorphism of a finite projective algebra, the determinant is
-the projective norm `Algebra.projectiveNorm`, and the adjugate shows that a retraction of the
-algebra onto its base sends an element to a divisor of its norm.
+`ProjectiveDeterminant.det f`; for the multiplication by an element of a finite projective algebra
+it is the norm `Algebra.projectiveNorm`.
 
 ## Main results
 
 * `ProjectiveDeterminant.exists_comp_eq_det_smul_id`: existence of an adjugate.
-* `ProjectiveDeterminant.map_det_id_add_smul_eq_one`: the determinant of `id + r • φ` becomes
-  `1` under a ring map killing `r`.
-* `ProjectiveDeterminant.map_dvd_det_lmul`: a retraction sends an element to a divisor of its
-  norm.
+* `ProjectiveDeterminant.map_det_id_add_smul_eq_one`: the determinant of `id + r • φ` becomes `1`
+  under a ring map killing `r`.
+* `ProjectiveDeterminant.map_dvd_det_lmul`: a retraction sends an element to a divisor of its norm.
+* `ProjectiveDeterminant.finite_and_projective_of_isPushout`,
+  `ProjectiveDeterminant.map_det_lmul_of_isPushout`,
+  `ProjectiveDeterminant.rankAtStalk_of_isPushout`: a pushout of a finite projective algebra is
+  finite projective, and its norms and ranks are those of the algebra.
 
 ## References
 
@@ -59,7 +54,7 @@ theorem exists_comp_eq_det_smul_id {R : Type u} [CommRing R]
   set A := LinearMap.toMatrix' F with hA
   set adj := Matrix.toLin' A.adjugate with hadj
   have hFadj : F ∘ₗ adj = A.det • LinearMap.id := by
-    apply LinearMap.toMatrix'.injective
+    refine LinearMap.toMatrix'.injective ?_
     simpa [hA, hadj, LinearMap.toMatrix'_comp] using Matrix.mul_adjugate A
   have hqF : q ∘ₗ F = f ∘ₗ q := by
     rw [hF, LinearMap.comp_add, LinearMap.comp_id, ← LinearMap.comp_assoc, hqi,
@@ -104,7 +99,70 @@ theorem map_dvd_det_lmul {R : Type u} [CommRing R] {B : Type u} [CommRing B] [Al
     [Module.Finite R B] [Module.Projective R B] (e : B →ₐ[R] R) (b : B) :
     e b ∣ det (Algebra.lmul R B b) := by
   obtain ⟨g, hg⟩ := exists_comp_eq_det_smul_id (Algebra.lmul R B b)
-  exact ⟨e (g 1), by simpa using (congrArg (fun k : B →ₗ[R] B => e (k 1)) hg).symm⟩
+  exact ⟨e (g 1), by simpa using (congrArg (fun k : B →ₗ[R] B ↦ e (k 1)) hg).symm⟩
+
+section Pushout
+
+open scoped TensorProduct
+
+variable {A B A' B' : Type u} [CommRing A] [CommRing B] [CommRing A'] [CommRing B']
+  [Algebra A B] [Algebra A' B'] [Module.Finite A B] [Module.Projective A B]
+
+/-- In a pushout square of commutative rings, the pushout of a finite projective algebra is finite
+projective. -/
+theorem finite_and_projective_of_isPushout (a : A →+* A') (b : B →+* B')
+    (h : CategoryTheory.IsPushout (CommRingCat.ofHom (algebraMap A B)) (CommRingCat.ofHom a)
+      (CommRingCat.ofHom b) (CommRingCat.ofHom (algebraMap A' B'))) :
+    Module.Finite A' B' ∧ Module.Projective A' B' := by
+  let := a.toAlgebra
+  let := b.toAlgebra
+  let := (b.comp (algebraMap A B)).toAlgebra
+  have : IsScalarTower A B B' := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower A A' B' :=
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom h.w)
+  have : Algebra.IsPushout A B A' B' := CommRingCat.isPushout_iff_isPushout.mp h
+  have : Algebra.IsPushout A A' B B' := Algebra.IsPushout.symm inferInstance
+  exact ⟨Module.Finite.equiv (Algebra.IsPushout.equiv A A' B B').toLinearEquiv,
+    Module.Projective.of_equiv (Algebra.IsPushout.equiv A A' B B').toLinearEquiv⟩
+
+/-- In a pushout square of commutative rings, the norm of the image of an element is the image of
+its norm. -/
+theorem map_det_lmul_of_isPushout [Module.Finite A' B'] [Module.Projective A' B']
+    (a : A →+* A') (b : B →+* B')
+    (h : CategoryTheory.IsPushout (CommRingCat.ofHom (algebraMap A B)) (CommRingCat.ofHom a)
+      (CommRingCat.ofHom b) (CommRingCat.ofHom (algebraMap A' B'))) (x : B) :
+    a (det (Algebra.lmul A B x)) = det (Algebra.lmul A' B' (b x)) := by
+  let := a.toAlgebra
+  let := b.toAlgebra
+  let := (b.comp (algebraMap A B)).toAlgebra
+  have : IsScalarTower A B B' := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower A A' B' :=
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom h.w)
+  have : Algebra.IsPushout A B A' B' := CommRingCat.isPushout_iff_isPushout.mp h
+  have : Algebra.IsPushout A A' B B' := Algebra.IsPushout.symm inferInstance
+  have he : Algebra.IsPushout.equiv A A' B B' (1 ⊗ₜ[A] x) = b x := by
+    rw [Algebra.IsPushout.equiv_tmul, map_one, one_mul, RingHom.algebraMap_toAlgebra]
+  have hn := Algebra.projectiveNorm_algEquiv A' (Algebra.IsPushout.equiv A A' B B') (1 ⊗ₜ[A] x)
+  rw [he, Algebra.projectiveNorm_baseChange] at hn
+  exact hn.symm
+
+/-- In a pushout square of commutative rings, the stalk ranks of the pushout are those of the finite
+projective algebra. -/
+theorem rankAtStalk_of_isPushout (a : A →+* A') (b : B →+* B')
+    (h : CategoryTheory.IsPushout (CommRingCat.ofHom (algebraMap A B)) (CommRingCat.ofHom a)
+      (CommRingCat.ofHom b) (CommRingCat.ofHom (algebraMap A' B')))
+    (q : PrimeSpectrum A') :
+    Module.rankAtStalk B' q = Module.rankAtStalk B (q.comap a) := by
+  let := a.toAlgebra
+  let := b.toAlgebra
+  let := (b.comp (algebraMap A B)).toAlgebra
+  have : IsScalarTower A B B' := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower A A' B' :=
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom h.w)
+  have : Algebra.IsPushout A B A' B' := CommRingCat.isPushout_iff_isPushout.mp h
+  exact Algebra.rankAtStalk_eq_of_isPushout A B A' B' q
+
+end Pushout
 
 end ProjectiveDeterminant
 

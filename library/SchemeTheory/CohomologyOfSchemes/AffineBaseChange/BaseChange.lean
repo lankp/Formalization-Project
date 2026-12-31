@@ -2,57 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChange/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.BaseChange
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
 
 /-!
-# Base change along an open immersion of the target
+# Base change of direct images to an open of the target
 
-For a morphism of schemes `f : X ⟶ S` and an open `V` of `S`, the square
-```
-f ⁻¹ᵁ V --ι--> X
-|f ∣_ V        |f
-V       --ι--> S
-```
-commutes, and this file proves that its canonical base-change morphism
-`V.ι ^* f _* ⟶ (f ∣_ V) _* ((f ⁻¹ᵁ V).ι) ^*` is an isomorphism.  This is the step of Stacks
-Tag 02KG which says that the base-change assertion is local on the base.
+For a morphism of schemes `f : X ⟶ S` and an open `V` of `S`:
 
-## Main definitions
-
-* `DCAG.AlgebraicGeometry.AffineBaseChange.restrictSquare` is the commutative square above.
-* `DCAG.AlgebraicGeometry.AffineBaseChange.restrictMate` is the base-change morphism of that
-  square formed with respect to the restriction adjunctions
-  `AlgebraicGeometry.Scheme.Modules.restrictAdjunction` rather than the
-  pullback--pushforward adjunctions.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`: the
-  canonical base-change morphism of the restriction square is an isomorphism at every module.
-
-## Implementation notes
-
-The base-change morphism is the mate of `pushforwardSquareIso` under the two
-pullback--pushforward adjunctions.  The proof replaces both of those adjunctions by the
-restriction adjunctions, which have the same right adjoints, using
-`DCAG.CategoryTheory.mateEquiv_symm_congr_left` and
-`DCAG.CategoryTheory.mateEquiv_symm_congr_right`; the canonical comparison of the two left
-adjoints is `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`, so this changes the
-morphism only by whiskering with isomorphisms.
-
-With the restriction adjunctions in place the mate becomes invertible for formal reasons.  Its
-three factors are: the image under `f _* ⋙ (- ∣_ V)` of the unit of the restriction adjunction
-at `f ⁻¹ᵁ V`, the image of `pushforwardSquareIso`, and the counit of the restriction adjunction
-at `V`.  The last is invertible because `AlgebraicGeometry.Scheme.Modules.restrictAdjunction`
-has invertible counit, the middle because `pushforwardSquareIso` is an isomorphism, and the
-first because `restrictPushforwardIso` identifies `f _* ⋙ (- ∣_ V)` with
-`(- ∣_ (f ⁻¹ᵁ V)) ⋙ (f ∣_ V) _*`, on which the unit becomes invertible by the triangle
-identity and the invertibility of the counit.
+* `DCAG.AlgebraicGeometry.AffineBaseChange.isIso_baseChangeNatTrans_restrictSquare`: the base change
+  morphism for the restriction of `f` to `V` is an isomorphism on every module.
 
 ## References
 
@@ -70,12 +34,11 @@ namespace DCAG.AlgebraicGeometry.AffineBaseChange
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
 
-/-- The square expressing that `f` restricted over an open `V` of the target is the base change
-of `f` along the inclusion of `V`. -/
+/-- The inclusion of `f ⁻¹ᵁ V` followed by `f` is `f ∣_ V` followed by the inclusion of `V`. -/
 lemma restrictSquare : (f ⁻¹ᵁ V).ι ≫ f = (f ∣_ V) ≫ V.ι := (morphismRestrict_ι f V).symm
 
-/-- The base-change morphism of the restriction square of `f` over `V`, formed with respect to
-the restriction adjunctions instead of the pullback--pushforward adjunctions. -/
+/-- The base change morphism for the restriction of `f` to `V`, formed with the restriction
+adjunctions in place of the inverse images. -/
 noncomputable def restrictMate :
     TwoSquare (Scheme.Modules.pushforward f) (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι)
       (Scheme.Modules.restrictFunctor V.ι) (Scheme.Modules.pushforward (f ∣_ V)) :=
@@ -83,8 +46,8 @@ noncomputable def restrictMate :
       (Scheme.Modules.restrictAdjunction V.ι)).symm
     (AffinePushforward.pushforwardSquareIso (restrictSquare f V)).hom
 
-/-- The canonical base-change morphism of the restriction square is `restrictMate` whiskered
-with the two comparisons of restriction and inverse image. -/
+/-- The base change morphism for the restriction of `f` to `V` is `restrictMate`, composed with the
+comparisons of restrictions and inverse images. -/
 lemma baseChangeNatTrans_restrictSquare :
     AffinePushforward.baseChangeNatTrans (restrictSquare f V) =
       TwoSquare.whiskerLeft (TwoSquare.whiskerRight (restrictMate f V)
@@ -105,7 +68,7 @@ lemma baseChangeNatTrans_restrictSquare :
   rw [e2] at e1
   exact e1
 
-/-- The three factors of `restrictMate`. -/
+/-- The value of `restrictMate` on a module, as a composite of three morphisms. -/
 lemma restrictMate_app (M : X.Modules) :
     (restrictMate f V).app M =
       (Scheme.Modules.restrictFunctor V.ι).map ((Scheme.Modules.pushforward f).map
@@ -118,8 +81,8 @@ lemma restrictMate_app (M : X.Modules) :
             ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι).obj M)) := by
   simp [restrictMate, mateEquiv]
 
-/-- The unit of the restriction adjunction at `f ⁻¹ᵁ V` becomes invertible after applying
-`f _*` and restricting to `V`. -/
+/-- Applying `f_*` and restricting to `V` makes the unit of the restriction adjunction at `f ⁻¹ᵁ V`
+invertible. -/
 theorem isIso_unit_restrictPushforward (M : X.Modules) :
     IsIso ((Scheme.Modules.pushforward f ⋙ Scheme.Modules.restrictFunctor V.ι).map
       ((Scheme.Modules.restrictAdjunction (f ⁻¹ᵁ V).ι).unit.app M)) := by
@@ -149,7 +112,7 @@ theorem isIso_unit_restrictPushforward (M : X.Modules) :
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ inferInstance h2
   exact IsIso.of_isIso_comp_right _ ((AffinePushforward.restrictPushforwardIso f V).hom.app _)
 
-/-- `restrictMate` is invertible at every module. -/
+/-- The morphism `restrictMate` is invertible on every module. -/
 theorem isIso_restrictMate_app (M : X.Modules) :
     IsIso ((restrictMate f V).app M) := by
   rw [restrictMate_app]
@@ -158,7 +121,8 @@ theorem isIso_restrictMate_app (M : X.Modules) :
     isIso_unit_restrictPushforward f V M
   infer_instance
 
-/-- The three factors of the canonical base-change morphism of the restriction square. -/
+/-- The base change morphism for the restriction of `f` to `V` on a module, as a composite of three
+morphisms. -/
 lemma baseChangeNatTrans_restrictSquare_app (M : X.Modules) :
     (AffinePushforward.baseChangeNatTrans (restrictSquare f V)).app M =
       (Adjunction.leftAdjointUniq (Scheme.Modules.pullbackPushforwardAdjunction V.ι)
@@ -172,8 +136,8 @@ lemma baseChangeNatTrans_restrictSquare_app (M : X.Modules) :
     baseChangeNatTrans_restrictSquare f V]
   simp [TwoSquare.whiskerLeft, TwoSquare.whiskerRight]
 
-/-- The canonical base-change morphism of the square obtained by restricting `f` over an open
-of its target is an isomorphism. -/
+/-- The base change morphism for the restriction of `f` to an open of the target is an isomorphism
+on every module. -/
 theorem isIso_baseChangeNatTrans_restrictSquare (M : X.Modules) :
     IsIso ((AffinePushforward.baseChangeNatTrans (restrictSquare f V)).app M) := by
   rw [baseChangeNatTrans_restrictSquare_app]

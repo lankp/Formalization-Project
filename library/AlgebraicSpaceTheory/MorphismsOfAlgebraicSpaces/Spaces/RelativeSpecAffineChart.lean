@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeSpecAffineChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
@@ -37,8 +38,6 @@ the morphisms of algebras `𝒜 ⟶ x_* 𝒪_T` with the `Γ(V)`-algebra maps `R
 
 * `AlgebraicGeometry.Space.isPullback_of_forall_isPullback_app`: a commutative square of presheaves
   of types is cartesian as soon as it is cartesian at every object.
-* `AlgebraicGeometry.Space.Scheme.hom_ext_of_ΓSpecIso_inv`: a morphism into a spectrum is
-  determined by the ring map it induces on global sections.
 * `AlgebraicGeometry.Space.isPullback_affineChartSpec`: the square above is cartesian.
 
 ## References
@@ -55,22 +54,16 @@ universe u v w
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Two general facts -/
+/-! ### Cartesian squares of presheaves of types -/
 
 /-- **A square of presheaves of types is cartesian as soon as it is cartesian at every object.** -/
 theorem isPullback_of_forall_isPullback_app {C : Type w} [Category.{v} C]
     {P Q R Z : Cᵒᵖ ⥤ Type v} (fst : P ⟶ Q) (snd : P ⟶ R) (f : Q ⟶ Z) (g : R ⟶ Z)
     (h : ∀ U : Cᵒᵖ, IsPullback (fst.app U) (snd.app U) (f.app U) (g.app U)) :
     IsPullback fst snd f g := by
-  have w : fst ≫ f = snd ≫ g := NatTrans.ext (funext fun U => (h U).w)
-  exact IsPullback.of_isLimit (evaluationJointlyReflectsLimits _ fun U =>
+  have w : fst ≫ f = snd ≫ g := NatTrans.ext (funext fun U ↦ (h U).w)
+  exact IsPullback.of_isLimit (evaluationJointlyReflectsLimits _ fun U ↦
     (isLimitMapConePullbackConeEquiv ((evaluation Cᵒᵖ (Type v)).obj U) w).symm (h U).isLimit)
-
-/-- **A morphism into a spectrum is determined by the ring map it induces on global sections**,
-precomposed with the identification `R ≅ Γ(Spec R)`. -/
-theorem Scheme.hom_ext_of_ΓSpecIso_inv {T : Scheme.{u}} {R : CommRingCat.{u}} {f g : T ⟶ Spec R}
-    (h : (Scheme.ΓSpecIso R).inv ≫ f.appTop = (Scheme.ΓSpecIso R).inv ≫ g.appTop) : f = g :=
-  ext_of_isAffine ((cancel_epi _).1 h)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -272,6 +265,72 @@ theorem affineChartSpecPoint_map_chartEval {T : BigFppfOver B S hS}
   rw [RelativeSpecPoint.chartEval_map B S hS V t _ _
     (yonedaEquiv_symm_affineChartSpecPt B S hS A hA V) h, affineChartSpecPoint_chartEval]
 
+/-- The point of `X` underlying the pullback of `affineChartSpecPoint` along `t : T ⟶ Spec 𝒜(V)`
+is given by the chart along `t` followed by `Spec 𝒜(V) ⟶ V`. -/
+theorem affineChartSpecPoint_map_pt {T : BigFppfOver B S hS}
+    (t : T ⟶ affineChartSpec B S hS A hA V) :
+    ((affineChartSpecPoint B S hS A hA V hsurj).map B S hS t).pt =
+      V.obj.hom.app (op T) (t ≫ affineChartSpecHom B S hS A hA V) := by
+  rw [RelativeSpecPoint.map_pt, affineChartSpecPoint_pt]
+  exact map_affineChartSpecPt B S hS A hA V t
+
+/-- The morphism to `X` of the pullback of `affineChartSpecPoint` along `t : T ⟶ Spec 𝒜(V)` is the
+composite `T ⟶ Spec 𝒜(V) ⟶ V ⟶ X`. -/
+theorem yonedaEquiv_symm_affineChartSpecPoint_map_pt {T : BigFppfOver B S hS}
+    (t : T ⟶ affineChartSpec B S hS A hA V) :
+    yonedaEquiv.symm ((affineChartSpecPoint B S hS A hA V hsurj).map B S hS t).pt =
+      yoneda.map (t ≫ affineChartSpecHom B S hS A hA V) ≫ V.obj.hom := by
+  rw [affineChartSpecPoint_map_pt, chart_hom_app_eq, Equiv.symm_apply_apply]
+
+/-- A morphism `T ⟶ Spec 𝒜(V)` is determined by its composite with `Spec 𝒜(V) ⟶ V` and the
+pullback of `affineChartSpecPoint` along it. -/
+private theorem affineChartSpec_hom_ext {T : BigFppfOver B S hS}
+    {t t' : T ⟶ affineChartSpec B S hS A hA V}
+    (h₁ : (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t =
+      (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t')
+    (h₂ : t ≫ affineChartSpecHom B S hS A hA V = t' ≫ affineChartSpecHom B S hS A hA V) :
+    t = t' := by
+  have h := RelativeSpecPoint.chartEval_congr B S hS V h₂ h₁
+    (yonedaEquiv_symm_affineChartSpecPoint_map_pt B S hS A hA V hsurj t)
+    (yonedaEquiv_symm_affineChartSpecPoint_map_pt B S hS A hA V hsurj t')
+  rw [affineChartSpecPoint_map_chartEval, affineChartSpecPoint_map_chartEval] at h
+  exact (BigFppfOver.toScheme B S hS).map_injective
+    (ext_of_isAffine (Y := Spec (A.right.obj.obj (op V))) ((cancel_epi _).1 h))
+
+include hinj in
+/-- Every point of the relative spectrum over a morphism `v : T ⟶ V` is the pullback of
+`affineChartSpecPoint` along a morphism `T ⟶ Spec 𝒜(V)` over `V`. -/
+private theorem exists_affineChartSpecPoint_map_eq {T : BigFppfOver B S hS}
+    (p : RelativeSpecPoint B S hS A T) (v : T ⟶ V.obj.left)
+    (hv : yonedaEquiv.symm p.pt = yoneda.map v ≫ V.obj.hom) :
+    ∃ t : T ⟶ affineChartSpec B S hS A hA V, t ≫ affineChartSpecHom B S hS A hA V = v ∧
+      (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t = p := by
+  let β := p.chartEval B S hS V v hv
+  have hβ : chartAlgebraMap B S hS A V ≫ β = ((BigFppfOver.toScheme B S hS).map v).appTop := by
+    ext r
+    exact RelativeSpecPoint.chartEval_algebraMap B S hS V v p hv r
+  let t₀ : (BigFppfOver.toScheme B S hS).obj T ⟶ Spec (A.right.obj.obj (op V)) :=
+    ΓSpec.adjunction.homEquiv _ (op (A.right.obj.obj (op V))) β.op
+  have ht₀ : (Scheme.ΓSpecIso (A.right.obj.obj (op V))).inv ≫ t₀.appTop = β :=
+    ΓSpecIso_inv_ΓSpec_adjunction_homEquiv β
+  have ht₀v : t₀ ≫ specChartMap B S hS A V = (BigFppfOver.toScheme B S hS).map v := by
+    refine ext_of_isAffine ?_
+    rw [Scheme.Hom.comp_appTop, specChartMap_appTop, Category.assoc, ht₀, hβ]
+  let t : T ⟶ affineChartSpec B S hS A hA V := affineChartSpecLift B S hS A hA V v t₀ ht₀v
+  have ht : (BigFppfOver.toScheme B S hS).map t = t₀ :=
+    toScheme_map_affineChartSpecLift B S hS A hA V v t₀ ht₀v
+  have htv : t ≫ affineChartSpecHom B S hS A hA V = v := by
+    refine (BigFppfOver.toScheme B S hS).map_injective ?_
+    rw [Functor.map_comp, ht, toScheme_map_affineChartSpecHom, ht₀v]
+  have hpt := yonedaEquiv_symm_affineChartSpecPoint_map_pt B S hS A hA V hsurj t
+  refine ⟨t, htv, RelativeSpecPoint.ext_of_chartEval B S hS A V hinj ?_ v
+    (hpt.trans (by rw [htv])) hv ?_⟩
+  · refine yonedaEquiv.symm.injective ?_
+    rw [hpt, htv, hv]
+  · have h := affineChartSpecPoint_map_chartEval B S hS A hA V hsurj t hpt
+    rw [ht, ht₀] at h
+    exact (RelativeSpecPoint.chartEval_congr B S hS V htv.symm rfl _ _).trans h
+
 include hinj in
 /-- **The fibre of the relative spectrum over an affine étale chart `V` is `Spec 𝒜(V)`**: the
 square formed by `Spec 𝒜(V) ⟶ P`, `Spec 𝒜(V) ⟶ V`, the projection `π : P ⟶ X` and the chart
@@ -280,66 +339,22 @@ theorem isPullback_affineChartSpec :
     IsPullback (affineChartSpecToPoints B S hS A hA V hsurj)
       (yoneda.map (affineChartSpecHom B S hS A hA V)) (relativeSpecPointsπ B S hS A)
       V.obj.hom := by
-  refine isPullback_of_forall_isPullback_app _ _ _ _ fun U => ?_
-  obtain ⟨T⟩ := U
-  have hpt0 : ∀ t : T ⟶ affineChartSpec B S hS A hA V,
-      ((affineChartSpecPoint B S hS A hA V hsurj).map B S hS t).pt =
-        V.obj.hom.app (op T) (t ≫ affineChartSpecHom B S hS A hA V) := by
-    intro t
-    rw [RelativeSpecPoint.map_pt, affineChartSpecPoint_pt]
-    exact map_affineChartSpecPt B S hS A hA V t
-  have hpt' : ∀ t : T ⟶ affineChartSpec B S hS A hA V,
-      yonedaEquiv.symm ((affineChartSpecPoint B S hS A hA V hsurj).map B S hS t).pt =
-        yoneda.map (t ≫ affineChartSpecHom B S hS A hA V) ≫ V.obj.hom := by
-    intro t
-    rw [hpt0, chart_hom_app_eq, Equiv.symm_apply_apply]
+  refine isPullback_of_forall_isPullback_app _ _ _ _ fun ⟨T⟩ ↦ ?_
   rw [Types.isPullback_iff]
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, fun t t' ⟨h₁, h₂⟩ ↦ ?_, fun y v hy ↦ ?_⟩
   · ext t
     exact (relativeSpecPointsπ_app ..).trans
-      ((congrArg _ (relativeSpecPointsEquiv_affineChartSpecToPoints_app ..)).trans (hpt0 t))
-  · rintro t t' ⟨h₁, h₂⟩
-    have e₁ : (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t =
-        (affineChartSpecPoint B S hS A hA V hsurj).map B S hS t' := by
-      rw [← relativeSpecPointsEquiv_affineChartSpecToPoints_app,
-        ← relativeSpecPointsEquiv_affineChartSpecToPoints_app]
-      exact congrArg _ h₁
-    have e₂ : t ≫ affineChartSpecHom B S hS A hA V = t' ≫ affineChartSpecHom B S hS A hA V := h₂
-    have e₃ := RelativeSpecPoint.chartEval_congr B S hS V e₂ e₁ (hpt' t) (hpt' t')
-    rw [affineChartSpecPoint_map_chartEval, affineChartSpecPoint_map_chartEval] at e₃
-    exact (BigFppfOver.toScheme B S hS).map_injective (Scheme.hom_ext_of_ΓSpecIso_inv e₃)
-  · intro y v hy
-    set p := relativeSpecPointsEquiv B S hS A T y with hp
-    have hpv : p.pt = V.obj.hom.app (op T) v := (relativeSpecPointsπ_app ..).symm.trans hy
-    have hxv : yonedaEquiv.symm p.pt = yoneda.map v ≫ V.obj.hom := by
-      rw [hpv, chart_hom_app_eq, Equiv.symm_apply_apply]
-    let β := p.chartEval B S hS V v hxv
-    have hβ : chartAlgebraMap B S hS A V ≫ β = ((BigFppfOver.toScheme B S hS).map v).appTop := by
-      ext r
-      exact RelativeSpecPoint.chartEval_algebraMap B S hS V v p hxv r
-    let t₀ : (BigFppfOver.toScheme B S hS).obj T ⟶ Spec (A.right.obj.obj (op V)) :=
-      ΓSpec.adjunction.homEquiv _ (op (A.right.obj.obj (op V))) β.op
-    have ht₀ : (Scheme.ΓSpecIso (A.right.obj.obj (op V))).inv ≫ t₀.appTop = β :=
-      ΓSpecIso_inv_ΓSpec_adjunction_homEquiv β
-    have ht₀q : t₀ ≫ specChartMap B S hS A V = (BigFppfOver.toScheme B S hS).map v := by
-      refine ext_of_isAffine ?_
-      rw [Scheme.Hom.comp_appTop, specChartMap_appTop, Category.assoc, ht₀, hβ]
-    let t : T ⟶ affineChartSpec B S hS A hA V := affineChartSpecLift B S hS A hA V v t₀ ht₀q
-    have ht : (BigFppfOver.toScheme B S hS).map t = t₀ :=
-      toScheme_map_affineChartSpecLift B S hS A hA V v t₀ ht₀q
-    have htq : t ≫ affineChartSpecHom B S hS A hA V = v := by
-      refine (BigFppfOver.toScheme B S hS).map_injective ?_
-      rw [Functor.map_comp, ht, toScheme_map_affineChartSpecHom, ht₀q]
-    refine ⟨t, ?_, htq⟩
-    apply (relativeSpecPointsEquiv B S hS A T).injective
-    rw [relativeSpecPointsEquiv_affineChartSpecToPoints_app, ← hp]
-    refine RelativeSpecPoint.ext_of_chartEval B S hS A V hinj ?_ v
-      ((hpt' t).trans (by rw [htq])) hxv ?_
-    · rw [hpv, ← htq]
-      exact hpt0 t
-    · have := affineChartSpecPoint_map_chartEval B S hS A hA V hsurj t (hpt' t)
-      rw [ht, ht₀] at this
-      exact (RelativeSpecPoint.chartEval_congr B S hS V htq.symm rfl _ _).trans this
+      ((congrArg _ (relativeSpecPointsEquiv_affineChartSpecToPoints_app ..)).trans
+        (affineChartSpecPoint_map_pt B S hS A hA V hsurj t))
+  · refine affineChartSpec_hom_ext B S hS A hA V hsurj ?_ h₂
+    rw [← relativeSpecPointsEquiv_affineChartSpecToPoints_app,
+      ← relativeSpecPointsEquiv_affineChartSpecToPoints_app]
+    exact congrArg _ h₁
+  · obtain ⟨t, htv, ht⟩ := exists_affineChartSpecPoint_map_eq B S hS A hA V hinj hsurj
+      (relativeSpecPointsEquiv B S hS A T y) v (by
+        rw [(relativeSpecPointsπ_app ..).symm.trans hy, chart_hom_app_eq, Equiv.symm_apply_apply])
+    refine ⟨t, (relativeSpecPointsEquiv B S hS A T).injective ?_, htv⟩
+    rw [relativeSpecPointsEquiv_affineChartSpecToPoints_app, ht]
 
 end Pullback
 

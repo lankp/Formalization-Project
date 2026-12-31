@@ -2,59 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/QuasiFiniteLocalAtSource.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import SchemeTheory.Descent.EtaleLocal.Defs
 public import SchemeTheory.Descent.EtaleLocal.Fiber
 public import SchemeTheory.MorphismsOfSchemes.Descent.EtaleLocal.FiniteTypeLocalAtSource
 
 /-!
-# Local quasi-finiteness is étale local on the source and target
+# Local quasi-finiteness is étale local on source and target
 
-Being locally of finite type *and* locally quasi-finite is étale local on the source and
-target in the sense of Stacks 04QZ. This is the case of Tag 04R3 listed there as "locally
-quasi-finite"; the conjunction with local finite type is the form in which the condition is
-used, both in Mathlib, where `AlgebraicGeometry.LocallyQuasiFinite` does not include finite
-type, and in the definition of a locally quasi-finite morphism of algebraic spaces
-(`AlgebraicGeometry.Space.IsLocallyQuasiFinite`, Stacks 03XJ, part (1)).
-
-## Main definitions
-
-There are no new definitions.
+The property is that a morphism is locally of finite type and locally quasi-finite, since Mathlib's
+`AlgebraicGeometry.LocallyQuasiFinite` does not include the first condition.
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFiniteType_inf_locallyQuasiFinite_isEtaleLocalOnSourceAndTarget`:
-  **Stacks 04R3**, the case of being locally quasi-finite.
-
-## Implementation notes
-
-Stability under étale precomposition and under étale base change are formal: an étale morphism
-is both locally of finite type and locally quasi-finite, both properties are stable under
-composition, and both are stable under arbitrary base change.
-
-Only the criterion by étale neighbourhoods has content, and only in the direction from the
-neighbourhoods to the morphism. For local finite type it is Tag 04R3 in that case,
-`AlgebraicGeometry.LocallyOfFiniteType.isEtaleLocalOnSourceAndTarget`. For local
-quasi-finiteness the argument is topological, through the characterization of a locally
-quasi-finite morphism locally of finite type by discreteness of its fibres,
-`AlgebraicGeometry.locallyQuasiFinite_iff_isDiscrete_preimage_singleton`: in a commutative
-square `k ≫ b = a ≫ f` with `a` and `b` étale and `k` locally quasi-finite, the fibre of `b`
-above a point `y` of the target is discrete because `b` is étale, hence so is its preimage
-under `k`, which is the preimage under `a` of the fibre of `f` above `y`. An étale morphism is
-an open map, so the image under `a` of an open set isolating a point in that preimage isolates
-its image in the fibre of `f`. Since every point of the source has such a square, every point
-of every fibre of `f` is isolated in it.
+* `AlgebraicGeometry.locallyOfFiniteType_inf_locallyQuasiFinite_isEtaleLocalOnSourceAndTarget`: this
+  statement.
 
 ## References
 
-* [Stacks Project, Tag 04QZ](https://stacks.math.columbia.edu/tag/04QZ)
 * [Stacks Project, Tag 04R3](https://stacks.math.columbia.edu/tag/04R3)
-* [Stacks Project, Tag 03XJ](https://stacks.math.columbia.edu/tag/03XJ)
 -/
 
 @[expose] public section
@@ -65,9 +36,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- In a commutative square `k ≫ b = a ≫ f` of morphisms of schemes with `a` and `b` étale and
-`k` locally quasi-finite, a point of the source of `a` is isolated in the fibre of `f` above
-the image of its image. -/
+/-- Let `k ≫ b = a ≫ f` with `a` and `b` étale and `k` locally quasi-finite. Then `a u` is isolated
+in the fibre of `f`. -/
 private theorem isOpen_singleton_preimage_of_etale_square {X Y U V : Scheme.{u}} {f : X ⟶ Y}
     {a : U ⟶ X} {b : V ⟶ Y} {k : U ⟶ V} [Etale a] [Etale b] [LocallyQuasiFinite k]
     (hcomm : k ≫ b = a ≫ f) (y : Y) (u : U) (hu : f (a u) = y)
@@ -96,8 +66,7 @@ private theorem isOpen_singleton_preimage_of_etale_square {X Y U V : Scheme.{u}}
     exact w.2
   exact Subtype.ext (hu'w.symm.trans ((congrArg a ((hOu u' hu'D).1 hu'O)).trans hz))
 
-/-- **Stacks 04R3, the case of being locally quasi-finite.** Being a morphism of schemes
-locally of finite type and locally quasi-finite is étale local on the source and target. -/
+/-- Being locally of finite type and locally quasi-finite is étale local on source and target. -/
 @[stacks 04R3 "locally quasi-finite"]
 theorem locallyOfFiniteType_inf_locallyQuasiFinite_isEtaleLocalOnSourceAndTarget :
     IsEtaleLocalOnSourceAndTarget
@@ -134,5 +103,3 @@ theorem locallyOfFiniteType_inf_locallyQuasiFinite_isEtaleLocalOnSourceAndTarget
       (by rw [hau]; exact z.2) z hau
 
 end AlgebraicGeometry
-
-end

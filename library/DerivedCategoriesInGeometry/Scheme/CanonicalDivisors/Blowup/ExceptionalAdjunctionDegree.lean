@@ -5,9 +5,11 @@ Authors: Pat Lank
 -/
 module
 
-import Preliminaries.SheavesOfModules.PicardGroup.PullbackHom
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.GlobalSections
 public import SchemeTheory.Divisors.CanonicalSectionZeroScheme
+public import SchemeTheory.Divisors.ExceptionalProjectiveLine
 public import SchemeTheory.Divisors.ExceptionalTwistComparison
+import Preliminaries.SheavesOfModules.PicardGroup.PullbackHom
 import SchemeTheory.Divisors.PicardUFD.ProjectiveSpace
 
 /-!
@@ -50,7 +52,7 @@ private theorem picardClass_add_of_tensor_iso {X : Scheme.{u}} {A A' B B' C : X.
   have := hA
   have := hB
   exact (X.picardClass_tensorSheaf A' B' hA hB
-    (isInvertible_tensorSheaf X.presheaf X.ringCatIsSheaf A' B')).trans
+    (tensorProduct_isInvertible X.presheaf X.ringCatIsSheaf A' B')).trans
     ((X.picardClass_eq_iff _ _ _ _).2 ⟨((Tensor.sheafTensor X.sheaf).obj A').mapIso β.symm ≪≫
       ((Tensor.sheafTensor X.sheaf).mapIso α.symm).app B ≪≫ e⟩)
 

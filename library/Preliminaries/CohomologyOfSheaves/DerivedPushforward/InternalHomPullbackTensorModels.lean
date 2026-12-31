@@ -2,33 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/InternalHomPullbackTensorModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorIsoAlongAComposite
 
 /-!
-# The derived tensor products of a ringed space and Tag 079U, on representatives
+# The two derived tensor products and the total tensor product
 
-Let `(Z, 𝒪_Z)` be a ringed space.  Each of the two derived tensor products of Tag 06YU carried
-by this development comes with a canonical map `QA ⊗^L QB ⟶ Q Tot(A ⊗ B)` to the ordinary total
-tensor complex, defined for arbitrary complexes `A`, `B`.  This file proves that the comparison
-`tensorBridge` of the two derived tensor products carries one canonical map to the other, and
-that for a morphism of ringed spaces `h : X ⟶ Y` the isomorphism of Tag 079U at the derived
-tensor product of the internal hom,
-
-`Lh^*(QA ⊗^L QB) ≅ Lh^*QA ⊗^L Lh^*QB`,
-
-is read on the canonical maps as the comparison `h^* Tot(A ⊗ B) ≅ Tot(h^*A ⊗ h^*B)` of Tag 01CD,
-for arbitrary complexes `A`, `B` of `𝒪_Y`-modules.
+Let `(Z, O_Z)` be a ringed space. The isomorphism `tensorBridge` of the two forms of the derived
+tensor product is compatible with the canonical morphisms `A ⊗^L B ⟶ Tot(A ⊗ B)`. Hence so is the
+isomorphism `Lh^*(K ⊗^L L) ≅ Lh^* K ⊗^L Lh^* L` for a morphism `h` of ringed spaces.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedInternalHomPullback.tensorBridge_hom_app_of_kFlat`
-* `DCAG.Cohomology.DerivedInternalHomPullback.tensorBridge_hom_app_comp_toTensor`
-* `DCAG.Cohomology.DerivedInternalHomPullback.pullbackTensorIso_inv_app_comp_toTensor`
+* `DCAG.Cohomology.DerivedInternalHomPullback.tensorBridge_hom_app_comp_toTensor`: the statement for
+  `tensorBridge`.
+* `DCAG.Cohomology.DerivedInternalHomPullback.pullbackTensorIso_inv_app_comp_toTensor_of_kFlat`: the
+  statement for the derived pullback of K-flat complexes.
 -/
 
 @[expose] public section
@@ -53,8 +48,8 @@ variable (Z : RingedSpace.{u, u})
 
 attribute [local instance] kFlatQPair_isLocalization
 
-/-- **The comparison of the two derived tensor products at a pair of K-flat objects of the
-homotopy category is the models comparison it was descended from.** -/
+/-- At a pair of K-flat objects of the homotopy category, the isomorphism `tensorBridge` is
+`tensorBridgeModels`. -/
 theorem tensorBridge_hom_app_kFlatQPair
     (M : (CochainComplex.KFlatBifunctor.kFlatObjects
           (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).FullSubcategory ×
@@ -70,8 +65,8 @@ private lemma eq_of_comp_hom_eq {C : Type*} [Category C] {a b c d : C} (iL : a �
     (iR : c ≅ d) (x m : b ⟶ d) (h : iL.hom ≫ x = (iL.hom ≫ m ≫ iR.inv) ≫ iR.hom) : x = m := by
   simpa using h
 
-/-- **On a pair of K-flat complexes the comparison of the two derived tensor products is the
-composite of their two K-flat comparisons.** -/
+/-- At a pair of K-flat complexes, the isomorphism `tensorBridge` is the composite of the two
+isomorphisms with the total tensor product. -/
 theorem tensorBridge_hom_app_of_kFlat
     (A B : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hA : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z A)
@@ -105,8 +100,8 @@ private lemma uncurry_square {C D E : Type*} [Category C] [Category D] [Category
     (Functor.uncurry.obj F).map (f ×ₘ g) ≫ t = x ≫ s := by
   simpa only [Functor.uncurry_obj_map, Category.assoc] using h
 
-/-- The canonical map `QA ⊗^L QB ⟶ Q Tot(A ⊗ B)` of the derived tensor product of the internal
-hom, at the spelling of the category of modules of the derived pullback. -/
+/-- The canonical morphism `A ⊗^L B ⟶ Tot(A ⊗ B)`, for the derived tensor product
+`internalHomTensorProduct`. -/
 def internalHomToTensor
     (A B : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     (internalHomTensorUncurried Z).obj (DerivedCategory.Q.obj A, DerivedCategory.Q.obj B) ⟶
@@ -158,8 +153,8 @@ private lemma eq_of_square {C : Type*} [Category C] {P P' R R' S T : C}
     b ≫ t = tt := by
   rw [← cancel_epi q, reassoc_of% hb, ht, reassoc_of% hkey, htt]
 
-/-- **The comparison of the two derived tensor products carries the canonical map to the total
-tensor complex of the first to that of the second**, at an arbitrary pair of complexes. -/
+/-- For complexes `A` and `B`, the isomorphism `tensorBridge` is compatible with the canonical
+morphisms to `Tot(A ⊗ B)`. -/
 theorem tensorBridge_hom_app_comp_toTensor
     (A B : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     (tensorBridge Z).hom.app (DerivedCategory.Q.obj A, DerivedCategory.Q.obj B) ≫
@@ -214,12 +209,9 @@ theorem pullbackTensorIso_inv_app
     Iso.symm_inv, Functor.whiskerRight_app, Category.assoc]
   rfl
 
-/-- **Tag 079U at the derived tensor product of the internal hom, on K-flat representatives.**
-For K-flat complexes `H`, `E` of `𝒪_Y`-modules the inverse of the comparison
-`Lh^*(QH ⊗^L QE) ≅ Lh^*QH ⊗^L Lh^*QE`, followed by `Lh^*` of the canonical map to
-`Q Tot(H ⊗ E)` and by `Lh^*Q ⟶ Q h^*`, is the canonical map
-`Lh^*QH ⊗^L Lh^*QE ⟶ Q h^*H ⊗^L Q h^*E ⟶ Q Tot(h^*H ⊗ h^*E)` followed by the comparison of
-Tag 01CD. -/
+/-- Let `H` and `E` be K-flat complexes of `O_Y`-modules. The morphisms `Lh^* H ⊗^L Lh^* E ≅ Lh^*(H
+⊗^L E) ⟶ Lh^* Tot(H ⊗ E) ⟶ h^* Tot(H ⊗ E)` and `Lh^* H ⊗^L Lh^* E ⟶ h^* H ⊗^L h^* E ⟶ Tot(h^* H ⊗
+h^* E) ≅ h^* Tot(H ⊗ E)` are equal. -/
 theorem pullbackTensorIso_inv_app_comp_toTensor_of_kFlat
     (H E : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hH : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y H)

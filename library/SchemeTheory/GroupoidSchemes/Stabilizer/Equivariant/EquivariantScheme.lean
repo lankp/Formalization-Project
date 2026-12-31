@@ -2,15 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/Equivariant/EquivariantScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.Pullback
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.Stabilizer.Compose
-public import SchemeTheory.GroupoidSchemes.Stabilizer.OverPullbackLeft
-public import SchemeTheory.GroupoidSchemes.FieldExtensionEvaluation
 public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
 
 /-!
@@ -28,26 +25,14 @@ scheme attached to a groupoid scheme cartesian over `G`.
 * `AlgebraicGeometry.EquivariantScheme` packages a scheme over the object scheme and its
   normalized, cocyclic pullback isomorphism.
 * `AlgebraicGeometry.EquivariantScheme.Hom` is an equivariant morphism.
-* `AlgebraicGeometry.cartesianOverToEquivariant` is the equivariant scheme attached to a
-  groupoid scheme cartesian over `G`.
 
 ## Main results
 
-* `AlgebraicGeometry.EquivariantScheme.action_comp_hom`,
-  `AlgebraicGeometry.EquivariantScheme.comp_action`,
-  `AlgebraicGeometry.EquivariantScheme.action_arrow_eq` and
-  `AlgebraicGeometry.EquivariantScheme.action_point_eq` are the calculus of the action of an
-  equivariant scheme on generalized points: the action of an arrow lies over the source of
-  that arrow, it commutes with change of test object, and it is unchanged when the acting
-  arrow, respectively the point acted on, is replaced by an equal one.
-
-## Implementation notes
-
-The normalization and cocycle conditions are expressed on arbitrary generalized points.  This
-is the internal categorical form of the two base-change equations of Tag 0APE and avoids
-choosing comparison isomorphisms between iterated pullbacks.  The auxiliary category structures
-on groupoid morphisms and cartesian objects make the two categories occurring in the statement
-explicit.
+* `AlgebraicGeometry.EquivariantScheme.action_comp_hom`: the action of an arrow lies over the
+  source of that arrow.
+* `AlgebraicGeometry.equivariant_action_identity`, `AlgebraicGeometry.equivariant_action_cocycle`
+  and `AlgebraicGeometry.equivariant_action_inverse`: the action of an identity, of a composite and
+  of an inverse.
 
 ## References
 
@@ -155,14 +140,6 @@ structure Hom {S : Scheme.{u}} {G : GroupoidScheme S}
       (w : v ≫ V.obj.hom = f ≫ G.target),
     V.action v f w ≫ hom.left = W.action (v ≫ hom.left) f (by simpa using w)
 
-/-- Two equivariant morphisms are equal when their underlying maps are equal. -/
-theorem hom_ext {S : Scheme.{u}} {G : GroupoidScheme S}
-    {V W : EquivariantScheme G} (f g : Hom V W) (h : f.hom = g.hom) : f = g := by
-  cases f
-  cases g
-  cases h
-  rfl
-
 /-- The identity equivariant morphism. -/
 def Hom.id {S : Scheme.{u}} {G : GroupoidScheme S} (V : EquivariantScheme G) : Hom V V where
   hom := Over.homMk (𝟙 V.obj.left)
@@ -192,19 +169,19 @@ noncomputable instance {S : Scheme.{u}} {G : GroupoidScheme S} :
 noncomputable instance {S : Scheme.{u}} {G : GroupoidScheme S} :
     Category (EquivariantScheme G) where
   id_comp f := by
-    apply hom_ext
+    apply Hom.ext
     change (Hom.comp (Hom.id _) f).hom = f.hom
     apply Comma.hom_ext
     · exact Category.id_comp _
     · rfl
   comp_id f := by
-    apply hom_ext
+    apply Hom.ext
     change (Hom.comp f (Hom.id _)).hom = f.hom
     apply Comma.hom_ext
     · exact Category.comp_id _
     · rfl
   assoc f g h := by
-    apply hom_ext
+    apply Hom.ext
     change (Hom.comp (Hom.comp f g) h).hom = (Hom.comp f (Hom.comp g h)).hom
     apply Comma.hom_ext
     · exact Category.assoc _ _ _

@@ -2,46 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FlatAffineCohomologyPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyCollapse
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import Preliminaries.Categories.Abelian.RightDerivedPostcompose
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafSupportSections
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsAndPushforward
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.Sites.Modules.FlatMorphisms.PushforwardInjective
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
-# The pullback map on module cohomology along a flat affine morphism of algebraic spaces
+# The pullback map on cohomology along a flat affine morphism
 
-For a flat affine morphism `f : X ⟶ Y` of algebraic spaces and a quasi-coherent `𝒪_Y`-module `𝓖`,
-this file constructs the canonical `Γ(Y, 𝒪_Y)`-linear map `H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)`: `H^i(Y, −)`
-of the unit `𝓖 ⟶ f_*f^*𝓖`, followed by the inverse of the identification of `H^i(X, f^*𝓖)` with
-`H^i(Y, f_*f^*𝓖)`. Cohomology is the right derived functor of global sections on the small étale
-ringed site.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`.  Global sections on `X` and `Y` are
+modules over `Γ(X, 𝒪_X)` and `Γ(Y, 𝒪_Y)`, compared along the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.globalSectionsRingHomSite`: the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`.
-* `AlgebraicGeometry.Space.globalSectionsRestrictScalars`: restriction of scalars along it.
-* `AlgebraicGeometry.Space.globalSectionsPushforwardIsoSite`: `Γ(Y, f_*−) ≅ Γ(X, −)`, with
-  scalars restricted.
-* `AlgebraicGeometry.Space.derivedGlobalSectionsPushforwardIso`: `R^i Γ(Y, f_*−) ≅ R^i Γ(X, −)`,
-  with scalars restricted.
-* `AlgebraicGeometry.Space.cohomologyPushforwardIsoOfIsFlatOfIsAffineHom`: for a flat affine `f`
-  and a quasi-coherent `𝓕`, `H^i(X, 𝓕) ≅ H^i(Y, f_*𝓕)` as `Γ(Y, 𝒪_Y)`-modules.
-* `AlgebraicGeometry.Space.cohomologyPullbackMap`: the `Γ(Y, 𝒪_Y)`-linear map
-  `H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)`.
+* `globalSectionsRingHomSite`: the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`.
+* `globalSectionsRestrictScalars`: restriction of scalars along it.
+* `globalSectionsPushforwardIsoSite`: `Γ(Y, f_* −) ≅ Γ(X, −)`, over `Γ(Y, 𝒪_Y)`.
+* `derivedGlobalSectionsPushforwardIso`: `R^i Γ(Y, f_* −) ≅ R^i Γ(X, −)`, over `Γ(Y, 𝒪_Y)`.
+* `cohomologyPushforwardIsoOfIsFlatOfIsAffineHom`: `H^i(X, 𝓕) ≅ H^i(Y, f_*𝓕)` over `Γ(Y, 𝒪_Y)`, for
+  a flat affine `f` and a quasi-coherent `𝓕`.
+* `cohomologyPullbackMap`: the map `H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)`.
+
+## Main results
+
+* `preservesInjectiveObjects_modulePushforward_of_isFlat`: the direct image along a flat morphism
+  preserves injective modules.
 
 ## References
 
-* [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 073E](https://stacks.math.columbia.edu/tag/073E)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03LU, 0730, 0732, 0733, 073E, 073K
 -/
 
 @[expose] public section
@@ -61,9 +60,18 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-- The ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)` attached to a morphism `f : X ⟶ Y` of algebraic
-spaces, with source and target the global sections of the structure ring sheaf of the small étale
-ringed site. -/
+/-- The direct image along a flat morphism `f : X ⟶ Y` of algebraic spaces carries injective
+`𝒪_X`-modules to injective `𝒪_Y`-modules. -/
+@[stacks 0730 "for a flat morphism of algebraic spaces, on the small étale ringed topoi"]
+theorem preservesInjectiveObjects_modulePushforward_of_isFlat (f : X ⟶ Y)
+    (hf : IsFlat B S hS f.hom) :
+    (modulePushforward B S hS f).PreservesInjectiveObjects := by
+  rw [← pushforwardModules_eq_modulePushforward B S hS f]
+  exact ⟨fun {Z} hZ ↦ @RingedToposHom.pushforwardModules_injective _ _ _ _ _
+    (smallEtaleRingedToposHom B S hS f)
+    ((isFlat_iff_smallEtaleRingedToposHom_isFlat B S hS f).1 hf) Z hZ⟩
+
+/-- The ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)` of a morphism `f : X ⟶ Y` of algebraic spaces. -/
 def globalSectionsRingHomSite (f : X ⟶ Y) :
     RingCat.sectionsSubring
         (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj →+*
@@ -86,8 +94,7 @@ instance preservesHomology_globalSectionsRestrictScalars (f : X ⟶ Y) :
   preservesKernels _ := inferInstance
   preservesCokernels _ := inferInstance
 
-/-- Global sections on `Y` of the direct image along `f : X ⟶ Y` are global sections on `X`, with
-scalars restricted along the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`. -/
+/-- `Γ(Y, f_* −) ≅ Γ(X, −)` over `Γ(Y, 𝒪_Y)`, for a morphism `f : X ⟶ Y` of algebraic spaces. -/
 def globalSectionsPushforwardIsoSite (f : X ⟶ Y) :
     modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
           (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ≅
@@ -97,8 +104,8 @@ def globalSectionsPushforwardIsoSite (f : X ⟶ Y) :
   Functor.isoWhiskerRight (modulePushforwardIso B S hS f).symm _ ≪≫
     globalSectionsPushforwardIso (smallEtaleRingedToposModulesHom B S hS f)
 
-/-- For a morphism `f : X ⟶ Y` of algebraic spaces, `R^i Γ(Y, f_*−) ≅ R^i Γ(X, −)`, with the
-scalars of the right-hand side restricted along the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`. -/
+/-- `R^i Γ(Y, f_* −) ≅ R^i Γ(X, −)` over `Γ(Y, 𝒪_Y)`, for a morphism `f : X ⟶ Y` of algebraic
+spaces. -/
 def derivedGlobalSectionsPushforwardIso (f : X ⟶ Y) (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     ((modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
@@ -114,12 +121,10 @@ def derivedGlobalSectionsPushforwardIso (f : X ⟶ Y) (i : ℕ) :
       (globalSectionsRestrictScalars B S hS f) _ _ i
 
 /-- For a flat affine `f : X ⟶ Y` and a quasi-coherent `𝒪_X`-module `𝓕`, `H^i(X, 𝓕) ≅ H^i(Y, f_*𝓕)`
-in every degree, as `Γ(Y, 𝒪_Y)`-modules, the scalars of the left-hand side being restricted along
-the ring map `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)`. -/
-@[stacks 0733 "part (1), for a flat affine morphism of algebraic spaces on the small étale
-  ringed sites, as a chosen isomorphism and with nothing carried"]
+as `Γ(Y, 𝒪_Y)`-modules. -/
+@[stacks 0733 "part (1), for a flat affine morphism of algebraic spaces"]
 def cohomologyPushforwardIsoOfIsFlatOfIsAffineHom (f : X ⟶ Y) (haff : IsAffineHom B S hS f.hom)
-    (hflat : IsFlat B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (_hflat : IsFlat B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (i : ℕ) :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
     have := enoughInjectives_modules B S hS Y.1 Y.2
@@ -132,11 +137,10 @@ def cohomologyPushforwardIsoOfIsFlatOfIsAffineHom (f : X ⟶ Y) (haff : IsAffine
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
   have := enoughInjectives_modules B S hS Y.1 Y.2
   ((derivedGlobalSectionsPushforwardIso B S hS f i).app F).symm ≪≫
-    cohomologyCollapseIsoOfIsFlatOfIsAffineHom B S hS f haff hflat F hF i
+    cohomologyCollapseIsoOfIsAffineHom B S hS f haff F hF i
 
-/-- For a flat affine `f : X ⟶ Y` and a quasi-coherent `𝒪_Y`-module `𝓖`, the `Γ(Y, 𝒪_Y)`-linear
-map `H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)`: `H^i(Y, −)` of the unit `𝓖 ⟶ f_*f^*𝓖`, followed by the inverse of
-the identification of `H^i(X, f^*𝓖)` with `H^i(Y, f_*f^*𝓖)`. -/
+/-- For a flat affine `f : X ⟶ Y` and a quasi-coherent `𝒪_Y`-module `𝓖`, the `Γ(Y, 𝒪_Y)`-linear map
+`H^i(Y, 𝓖) ⟶ H^i(X, f^*𝓖)`: the unit `𝓖 ⟶ f_*f^*𝓖` followed by `H^i(Y, f_*f^*𝓖) ≅ H^i(X, f^*𝓖)`. -/
 def cohomologyPullbackMap (f : X ⟶ Y) (haff : IsAffineHom B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (hG : G.IsQuasicoherentOnSite) (i : ℕ) :
@@ -157,7 +161,7 @@ def cohomologyPullbackMap (f : X ⟶ Y) (haff : IsAffineHom B S hS f.hom)
       ((modulePullback B S hS f).obj G)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG) i).inv
 
-/-- `AlgebraicGeometry.Space.cohomologyPullbackMap` unfolded. -/
+/-- The value of `cohomologyPullbackMap`. -/
 theorem cohomologyPullbackMap_eq (f : X ⟶ Y) (haff : IsAffineHom B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
     (hG : G.IsQuasicoherentOnSite) (i : ℕ) :

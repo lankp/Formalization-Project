@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/IdealSheafSections/DualBasisOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,45 +11,39 @@ public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
 /-!
 # Rank-one dual bases from a single generating section
 
-Let `𝒪` be a presheaf of commutative rings on a site whose underlying presheaf of rings is a
-sheaf, let `L` be a sheaf of `𝒪`-modules and let `e` be a section of `L` over an object `U`.
-If, over every object `V` of the slice site `C/U`, the map `c ↦ c • e|_V` from the sections of
-`𝒪` to the sections of `L` is bijective, then `e` is a basis of the free rank-one module
-`L|_U`: the dual coordinate is the inverse of that map, and it is automatically compatible
-with the restriction maps.
-
-This file packages that as `DCAG.SheafOfModules.DualBasisOne.ofSmulBijective`, which turns
-the bijectivity hypothesis — a statement about one module of sections at a time — into the
-`DCAG.SheafOfModules.DualBasisOne` data, whose dual coordinate is a morphism of presheaves of
-modules on the whole slice site.
-
 ## Main definitions
 
-* `DCAG.SheafOfModules.resAlong` and `DCAG.SheafOfModules.resRingAlong`: the restriction
-  maps of `L` and of `𝒪` along a morphism of the site, with their result types pinned down.
-* `DCAG.SheafOfModules.smulSectionMap`: multiplication `c ↦ c • x` by a section `x` of `L`,
-  as a linear map out of the sections of `𝒪`.
-* `DCAG.SheafOfModules.coordOfSmulBijective`: its inverse, when it is bijective.
-* `DCAG.SheafOfModules.dualCoordOfSmulBijective`: the resulting section of the dual `L^∨`.
-* `DCAG.SheafOfModules.DualBasisOne.ofSmulBijective`: the rank-one dual basis.
+* `DCAG.SheafOfModules.resAlong`: the restriction of a section of `L` along a morphism `φ : B ⟶ A`
+  of the site, with its result type pinned to `L.val.obj (op B)`.
+* `DCAG.SheafOfModules.resRingAlong`: the restriction of a section of the structure sheaf along a
+  morphism `φ : B ⟶ A` of the site, with its result type pinned down.
+* `DCAG.SheafOfModules.smulSectionMap`: multiplication by a section `x` of `L` over `A`, as a linear
+  map from the sections of the structure sheaf over `A` to the sections of `L` over `A`.
+* `DCAG.SheafOfModules.coordOfSmulBijective`: the coordinate of a section with respect to a section
+  `x` of `L` by which multiplication is bijective: the inverse of
+  `DCAG.SheafOfModules.smulSectionMap`.
+* `DCAG.SheafOfModules.dualCoordOfSmulBijective`: the dual coordinate of a generating section, as a
+  section of the dual `L^∨` over `U`.
+* `DCAG.SheafOfModules.DualBasisOne.ofSmulBijective`: a section by which multiplication is bijective
+  over the whole slice site is a rank-one basis.
 
-## Implementation notes
+## Main results
 
-The restriction maps are named because their Mathlib spellings land in restriction-of-scalars
-copies of the target: `L.val.map φ` has codomain
-`(ModuleCat.restrictScalars _).obj (L.val.obj _)`, which has the same carrier as
-`L.val.obj _` but is not syntactically equal to it, so a goal stated with the raw spelling is
-rejected as not type-correct at `implicit` transparency as soon as a rewrite exposes it.
-`resAlong` and `resRingAlong` fix the target spelling once, exactly as
-`DCAG.SheafOfModules.resSection` and `resRing` do for the slice site. For the same reason the
-naturality of the dual coordinate is proved as the standalone lemma
-`coordOfSmulBijective_naturality`, whose section argument carries the pinned type, rather than
-inside the construction of the morphism, where the argument introduced by `Hom.mk` carries the
-slice-site spelling.
-
-Only the *bijectivity* of multiplication by `e` is assumed, and the construction uses both
-halves: surjectivity produces the coordinate and injectivity makes it unique, which is what
-forces the coordinate to commute with restriction.
+* `DCAG.SheafOfModules.resAlong_smul`: restriction is semilinear: it carries `c • x` to the
+  restriction of `c` acting on the restriction of `x`.
+* `DCAG.SheafOfModules.resAlong_comp`: Restricting twice is restricting along the composite.
+* `DCAG.SheafOfModules.resSection_eq_resAlong`: `resSection` is restriction along the structure
+  morphism of the slice object.
+* `DCAG.SheafOfModules.resAlong_resSection`: Restricting a section of `L` from `U` to a slice object
+  `V` and then along a morphism `V ⟶ W` of the slice site is restricting it to `W`.
+* `DCAG.SheafOfModules.coordOfSmulBijective_smul`: the defining property of the coordinate: it is
+  the factor expressing a section as a multiple of `x`.
+* `DCAG.SheafOfModules.coordOfSmulBijective_naturality`: the coordinate commutes with the
+  restriction maps.
+* `DCAG.SheafOfModules.dualApp_dualCoordOfSmulBijective`: the components of
+  `dualCoordOfSmulBijective` are the coordinate maps it is built from.
+* `DCAG.SheafOfModules.DualBasisOne.ofSmulBijective_e`: the basis section of
+  `DualBasisOne.ofSmulBijective` is the section it was built from.
 
 ## References
 
@@ -70,13 +64,13 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪)}
   {L : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
 
-/-- The restriction of a section of `L` along a morphism `φ : B ⟶ A` of the site, with its
-result type pinned to `L.val.obj (op B)`. -/
+/-- The restriction of a section of `L` along a morphism `φ : B ⟶ A` of the site, with its result
+type pinned to `L.val.obj (op B)`. -/
 def resAlong {A B : C} (φ : B ⟶ A) (x : L.val.obj (op A)) : L.val.obj (op B) :=
   (L.val.map φ.op).hom x
 
-/-- The restriction of a section of the structure sheaf along a morphism `φ : B ⟶ A` of the
-site, with its result type pinned down. -/
+/-- The restriction of a section of the structure sheaf along a morphism `φ : B ⟶ A` of the site,
+with its result type pinned down. -/
 def resRingAlong {A B : C} (φ : B ⟶ A)
     (c : (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op A)) :
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op B) :=
@@ -99,15 +93,14 @@ lemma resAlong_comp {A B D : C} (φ : B ⟶ A) (ψ : A ⟶ D) (x : L.val.obj (op
 lemma resSection_eq_resAlong {U : C} (V : (Over U)ᵒᵖ) (x : L.val.obj (op U)) :
     resSection (L := L) V x = resAlong V.unop.hom x := rfl
 
-/-- Restricting a section of `L` from `U` to a slice object `V` and then along a morphism
-`V ⟶ W` of the slice site is restricting it to `W`. -/
+/-- Restricting a section of `L` from `U` to a slice object `V` and then along a morphism `V ⟶ W` of
+the slice site is restricting it to `W`. -/
 lemma resAlong_resSection {U : C} {V W : (Over U)ᵒᵖ} (f : V ⟶ W) (x : L.val.obj (op U)) :
     resAlong (L := L) f.unop.left (resSection V x) = resSection W x := by
   rw [resSection_eq_resAlong, resSection_eq_resAlong, resAlong_comp, Over.w f.unop]
 
 /-- Multiplication by a section `x` of `L` over `A`, as a linear map from the sections of the
-structure sheaf over `A` to the sections of `L` over `A`. It is bijective exactly when `x` is a
-basis of a free rank-one module of sections. -/
+structure sheaf over `A` to the sections of `L` over `A`. -/
 def smulSectionMap {A : C} (x : L.val.obj (op A)) :
     (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op A) →ₗ[
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op A)] L.val.obj (op
@@ -128,17 +121,14 @@ def coordOfSmulBijective {A : C} (x : L.val.obj (op A))
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪).obj.obj (op A) :=
   (LinearEquiv.ofBijective _ h).symm
 
-/-- The defining property of the coordinate: it is the factor expressing a section as a
-multiple of `x`. -/
+/-- The defining property of the coordinate: it is the factor expressing a section as a multiple of
+`x`. -/
 lemma coordOfSmulBijective_smul {A : C} (x : L.val.obj (op A))
     (h : Function.Bijective (smulSectionMap x)) (y : L.val.obj (op A)) :
     coordOfSmulBijective x h y • x = y :=
   (LinearEquiv.ofBijective (smulSectionMap x) h).apply_symm_apply y
 
-/-- **The coordinate commutes with the restriction maps.** Restricting a section and taking its
-coordinate with respect to the restricted generator gives the restriction of its coordinate,
-because both are the unique factor expressing the restricted section as a multiple of the
-restricted generator. -/
+/-- The coordinate commutes with the restriction maps. -/
 lemma coordOfSmulBijective_naturality {U : C} {V W : (Over U)ᵒᵖ} (f : V ⟶ W)
     (e : L.val.obj (op U))
     (hV : Function.Bijective (smulSectionMap (resSection (L := L) V e)))
@@ -151,21 +141,18 @@ lemma coordOfSmulBijective_naturality {U : C} {V W : (Over U)ᵒᵖ} (f : V ⟶ 
   rw [smulSectionMap_apply, smulSectionMap_apply, coordOfSmulBijective_smul,
     ← resAlong_resSection f e, ← resAlong_smul, coordOfSmulBijective_smul]
 
-/-- **The dual coordinate of a generating section**, as a section of the dual `L^∨` over `U`:
-the family of coordinate maps of `DCAG.SheafOfModules.coordOfSmulBijective`, which
-`coordOfSmulBijective_naturality` assembles into a morphism of presheaves of modules on the
-slice site `C/U`. -/
+/-- The dual coordinate of a generating section, as a section of the dual `L^∨` over `U`. -/
 def dualCoordOfSmulBijective (U : C) (e : L.val.obj (op U))
     (h : ∀ V : (Over U)ᵒᵖ, Function.Bijective (smulSectionMap (resSection (L := L) V e))) :
     (dualSheaf 𝒪 h𝒪 L).val.obj (op U) := by
-  refine PresheafOfModules.Hom.mk (fun V => ?_) ?_
+  refine PresheafOfModules.Hom.mk (fun V ↦ ?_) ?_
   · change L.val.obj (op V.unop.left) ⟶
       (SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val.obj
         (op V.unop.left)
     exact ModuleCat.ofHom (coordOfSmulBijective _ (h V)).toLinearMap
   · intro V W f
     exact ModuleCat.hom_ext
-      (LinearMap.ext fun g => coordOfSmulBijective_naturality f e (h V) (h W) g)
+      (LinearMap.ext fun g ↦ coordOfSmulBijective_naturality f e (h V) (h W) g)
 
 /-- The components of `dualCoordOfSmulBijective` are the coordinate maps it is built from. -/
 @[simp]
@@ -177,11 +164,7 @@ lemma dualApp_dualCoordOfSmulBijective {U : C} (e : L.val.obj (op U))
 
 namespace DualBasisOne
 
-/-- **A section by which multiplication is bijective over the whole slice site is a rank-one
-basis.** This is the form of local freeness of rank one that
-`DCAG.SheafOfModules.isInvertible_of_dualBasisOne` consumes, produced from the bijectivity of
-multiplication by a single section — a statement about one module of sections at a time, with
-no morphism of presheaves to construct by hand. -/
+/-- A section by which multiplication is bijective over the whole slice site is a rank-one basis. -/
 def ofSmulBijective (U : C) (e : L.val.obj (op U))
     (h : ∀ V : (Over U)ᵒᵖ, Function.Bijective (smulSectionMap (resSection (L := L) V e))) :
     DualBasisOne 𝒪 h𝒪 L U where

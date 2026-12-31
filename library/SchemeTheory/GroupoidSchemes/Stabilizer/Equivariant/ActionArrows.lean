@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/Equivariant/ActionArrows.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -92,7 +92,7 @@ theorem equivariantActionArrowSource_comp {S : Scheme.{u}} {G : GroupoidScheme S
           (f ≫ equivariantActionArrowTarget V) ≫ V.obj.hom =
               f ≫ (equivariantActionArrowTarget V ≫ V.obj.hom) := Category.assoc _ _ _
           _ = f ≫ (equivariantActionArrowBase V ≫ G.target) :=
-              congrArg (fun k => f ≫ k) pullback.condition
+              congrArg (fun k ↦ f ≫ k) pullback.condition
           _ = (f ≫ equivariantActionArrowBase V) ≫ G.target :=
               (Category.assoc _ _ _).symm) := by
   unfold equivariantActionArrowSource equivariantActionArrowTarget equivariantActionArrowBase
@@ -172,16 +172,6 @@ theorem equivariantActionArrowComposition_target {S : Scheme.{u}} {G : GroupoidS
   dsimp [equivariantActionArrowComposition]
   rw [pullback.lift_fst]
 
-/-- The target of a composite, after precomposition with a generalized point. -/
-theorem equivariantActionArrowComposition_target_comp {S : Scheme.{u}}
-    {G : GroupoidScheme S} (V : EquivariantScheme G) {T : Over S}
-    (p : T ⟶ pullback (equivariantActionArrowSource V)
-      (equivariantActionArrowTarget V)) :
-    (p ≫ equivariantActionArrowComposition V) ≫ equivariantActionArrowTarget V =
-      (p ≫ pullback.fst (equivariantActionArrowSource V)
-        (equivariantActionArrowTarget V)) ≫ equivariantActionArrowTarget V := by
-  simp only [Category.assoc, equivariantActionArrowComposition_target]
-
 /-- The arrow of `G` underlying a composite is the composite of the two underlying arrows. -/
 theorem equivariantActionArrowComposition_base {S : Scheme.{u}} {G : GroupoidScheme S}
     (V : EquivariantScheme G) :
@@ -195,45 +185,25 @@ theorem equivariantActionArrowComposition_base {S : Scheme.{u}} {G : GroupoidSch
   dsimp [equivariantActionArrowComposition]
   rw [pullback.lift_snd]
 
-/-- The arrow of `G` underlying a composite, after precomposition with a generalized point. -/
-theorem equivariantActionArrowComposition_base_comp {S : Scheme.{u}}
-    {G : GroupoidScheme S} (V : EquivariantScheme G) {T : Over S}
-    (p : T ⟶ pullback (equivariantActionArrowSource V)
-      (equivariantActionArrowTarget V)) :
-    (p ≫ equivariantActionArrowComposition V) ≫ equivariantActionArrowBase V =
-      G.compose
-        (p ≫ pullback.fst (equivariantActionArrowSource V)
-          (equivariantActionArrowTarget V) ≫ equivariantActionArrowBase V)
-        (p ≫ pullback.snd (equivariantActionArrowSource V)
-          (equivariantActionArrowTarget V) ≫ equivariantActionArrowBase V)
-        (equivariantCompositionCondition V
-          (p ≫ pullback.fst (equivariantActionArrowSource V)
-            (equivariantActionArrowTarget V))
-          (p ≫ pullback.snd (equivariantActionArrowSource V)
-            (equivariantActionArrowTarget V)) (by
-              calc
-                (p ≫ pullback.fst (equivariantActionArrowSource V)
-                    (equivariantActionArrowTarget V)) ≫ equivariantActionArrowSource V =
-                    p ≫ (pullback.fst (equivariantActionArrowSource V)
-                      (equivariantActionArrowTarget V) ≫ equivariantActionArrowSource V) :=
-                        Category.assoc _ _ _
-                _ = p ≫ (pullback.snd (equivariantActionArrowSource V)
-                      (equivariantActionArrowTarget V) ≫ equivariantActionArrowTarget V) :=
-                        congrArg (fun z => p ≫ z) pullback.condition
-                _ = (p ≫ pullback.snd (equivariantActionArrowSource V)
-                      (equivariantActionArrowTarget V)) ≫ equivariantActionArrowTarget V :=
-                        (Category.assoc _ _ _).symm)) := by
-  let a := pullback.fst (equivariantActionArrowSource V)
-    (equivariantActionArrowTarget V)
-  let b := pullback.snd (equivariantActionArrowSource V)
-    (equivariantActionArrowTarget V)
-  have w := equivariantCompositionCondition V (p ≫ a) (p ≫ b) (by
-    rw [Category.assoc, Category.assoc]
-    exact congrArg (p ≫ ·) pullback.condition)
-  rw [Category.assoc, equivariantActionArrowComposition_base]
-  exact (groupoidCompose_precomp _ p _ _
-    (equivariantCompositionCondition V a b pullback.condition)
-    (by simpa only [Category.assoc] using w)).symm
+/-- The target of a composite of generalized arrows is the target of the first. -/
+theorem lift_equivariantActionArrowComposition_target {S : Scheme.{u}} {G : GroupoidScheme S}
+    (V : EquivariantScheme G) {T : Over S} (f g : T ⟶ equivariantActionArrows V)
+    (w : f ≫ equivariantActionArrowSource V = g ≫ equivariantActionArrowTarget V) :
+    (pullback.lift f g w ≫ equivariantActionArrowComposition V) ≫ equivariantActionArrowTarget V =
+      f ≫ equivariantActionArrowTarget V := by
+  rw [Category.assoc, equivariantActionArrowComposition_target, pullback.lift_fst_assoc]
+
+/-- The arrow of `G` under a composite of generalized arrows is the composite of the arrows
+under them. -/
+theorem lift_equivariantActionArrowComposition_base {S : Scheme.{u}} {G : GroupoidScheme S}
+    (V : EquivariantScheme G) {T : Over S} (f g : T ⟶ equivariantActionArrows V)
+    (w : f ≫ equivariantActionArrowSource V = g ≫ equivariantActionArrowTarget V) :
+    (pullback.lift f g w ≫ equivariantActionArrowComposition V) ≫ equivariantActionArrowBase V =
+      G.compose (f ≫ equivariantActionArrowBase V) (g ≫ equivariantActionArrowBase V)
+        (equivariantCompositionCondition V f g w) := by
+  rw [Category.assoc, equivariantActionArrowComposition_base, groupoidCompose_pre]
+  exact groupoidCompose_arrow_eq _ _ _ _ _ _ (pullback.lift_fst_assoc ..)
+    (pullback.lift_snd_assoc ..)
 
 /-- The source of a composite is the action of the composite arrow of `G` on the common target. -/
 private theorem equivariantActionArrowComposition_source {S : Scheme.{u}} {G : GroupoidScheme S}

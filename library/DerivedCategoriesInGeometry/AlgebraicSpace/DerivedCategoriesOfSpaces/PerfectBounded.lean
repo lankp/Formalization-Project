@@ -2,24 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/PerfectBounded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePerfectSections
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.ResolutionPropertyDescentSituation
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AffineEtaleCharts
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
 
 /-!
-# A perfect object on a quasi-compact algebraic space is bounded
-
-Let `X` be a quasi-compact algebraic space over a scheme `S` and `E` a perfect object of
-`D(𝒪_X)` (Stacks 08G5).  Then the cohomology sheaves `Hⁱ(E)` vanish for all but finitely many
-`i`.
+# Perfect complexes on quasi-compact algebraic spaces are bounded
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isZero_homology_of_isPerfect`: the statement above.
+* `AlgebraicGeometry.Space.exists_isZero_homology_of_isPerfect`: the cohomology of a perfect complex
+  on a quasi-compact algebraic space vanishes in all but finitely many degrees.
 
 ## References
 
@@ -31,9 +56,6 @@ Let `X` be a quasi-compact algebraic space over a scheme `S` and `E` a perfect o
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -49,8 +71,8 @@ attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A perfect object on a quasi-compact algebraic space is bounded**: its cohomology sheaves
-vanish outside a finite interval of degrees. -/
+/-- The cohomology sheaves of a perfect complex on a quasi-compact algebraic space vanish outside a
+finite interval of degrees. -/
 theorem exists_isZero_homology_of_isPerfect (X : AlgebraicSpaces B S hS)
     (hX : IsQuasiCompactSpace B S hS X.1) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) :

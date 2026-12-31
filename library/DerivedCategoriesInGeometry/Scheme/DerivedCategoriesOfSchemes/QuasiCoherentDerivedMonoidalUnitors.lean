@@ -2,41 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentDerivedMonoidalUnitors.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
 import all DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
-public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidal
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
 
 /-!
-# Unitors of the derived tensor product on quasi-coherent objects
+# The monoidal category `D_QCoh(𝒪_X)`
 
-Declarations built on
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal`.
+For a scheme `X`, the subcategory `D_QCoh(𝒪_X)` of `D(𝒪_X)` contains `𝒪_X` and is closed under the
+derived tensor product, so it is a monoidal category.  Its tensor product is the bifunctor
+`DCAG.Duality.quasiCoherentDerivedTensor`, up to a natural isomorphism.
+
+## Main definitions
+
+* `DCAG.Duality.monoidalCategory_quasiCoherentDerivedCategory`: the monoidal structure on
+  `D_QCoh(𝒪_X)`.
+* `DCAG.Duality.quasiCoherentDerivedTensorIsoCurriedTensor`: the isomorphism of the derived tensor
+  product with the tensor product of this structure.
+* `DCAG.Duality.quasiCoherentDerivedTensorRightUnitor`: the isomorphism `K ⊗ᴸ 𝒪_X ≅ K`.
 
 ## Main results
 
-* `curriedTensor_canonicalDerivedMonoidal_eq`
-* `tensorUnit_canonicalDerivedMonoidal_eq`
-* `isMonoidal_derivedQuasicoherent`
-* `monoidalCategory_quasiCoherentDerivedCategory`
-* `tensorUnit_quasiCoherentDerivedCategory`
-* `derivedTensorIsoCurriedTensor`
-* `quasiCoherentDerivedTensor_obj_map_hom`
-* `quasiCoherentDerivedTensor_map_app_hom`
-* `whiskerLeft_hom_quasiCoherentDerivedCategory`
-* `whiskerRight_hom_quasiCoherentDerivedCategory`
-* `quasiCoherentDerivedTensorIsoCurriedTensor`
-* `quasiCoherentDerivedTensorRightUnitor`
+* `DCAG.Duality.isMonoidal_derivedQuasicoherent`: `D_QCoh(𝒪_X)` contains the unit and is closed
+  under tensor products.
+* `DCAG.Duality.tensorUnit_quasiCoherentDerivedCategory`: the unit is `𝒪_X` in degree zero.
+
+## References
+
+* [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -49,22 +49,22 @@ namespace DCAG.Duality
 
 variable (X : Scheme.{u})
 
-/-- The tensor product of `canonicalDerivedMonoidal` at the locally small model is `⊗ᴸ_{𝒪_X}`. -/
+/-- The tensor product of the monoidal structure `canonicalDerivedMonoidal` on `D(𝒪_X)` is `⊗ᴸ`. -/
 theorem curriedTensor_canonicalDerivedMonoidal_eq :
     @curriedTensor (DerivedCategory X.Modules) _ (Scheme.Modules.canonicalDerivedMonoidal X) =
-      derivedTensor X := by
-  rw [Scheme.Modules.curriedTensor_canonicalDerivedMonoidal]
-  rfl
+      derivedTensor X :=
+  (Scheme.Modules.curriedTensor_canonicalDerivedMonoidal X).trans rfl
 
-/-- The unit of `canonicalDerivedMonoidal` is `𝒪_X` in degree zero. -/
+/-- The unit of the monoidal structure `canonicalDerivedMonoidal` on `D(𝒪_X)` is `𝒪_X` in degree
+zero. -/
 theorem tensorUnit_canonicalDerivedMonoidal_eq :
     @tensorUnit (DerivedCategory X.Modules) _
         (Scheme.Modules.canonicalDerivedMonoidal X).toMonoidalCategoryStruct =
       (DerivedPushforward.derivedStructureSheaf X).obj :=
   Scheme.Modules.tensorUnit_canonicalDerivedMonoidal X
 
-/-- `D_QCoh(𝒪_X)` contains the unit and is closed under `⊗ᴸ_{𝒪_X}`, the latter by
-[Stacks, Tag 08DX] part (1). -/
+/-- `D_QCoh(𝒪_X)` contains the unit of `D(𝒪_X)` and is closed under `⊗ᴸ` ([Stacks, Tag 08DX], part
+(1)). -/
 instance isMonoidal_derivedQuasicoherent :
     @ObjectProperty.IsMonoidal (DerivedCategory X.Modules) _
       (Scheme.Modules.canonicalDerivedMonoidal X)
@@ -74,16 +74,14 @@ instance isMonoidal_derivedQuasicoherent :
   { prop_unit := by
       rw [tensorUnit_canonicalDerivedMonoidal_eq]
       exact (DerivedPushforward.derivedStructureSheaf X).property
-    prop_tensor := fun K L hK hL => by
-      have h : K ⊗ L = ((derivedTensor X).obj K).obj L := by
-        rw [← curriedTensor_canonicalDerivedMonoidal_eq]
-        rfl
+    prop_tensor := fun K L hK hL ↦ by
+      have h : K ⊗ L = ((derivedTensor X).obj K).obj L :=
+        congrArg (fun F ↦ (F.obj K).obj L) (curriedTensor_canonicalDerivedMonoidal_eq X)
       rw [h]
       exact isQuasicoherent_homology_derivedTensor X ⟨K, hK⟩ ⟨L, hL⟩ }
 
-/-- **`D_QCoh(𝒪_X)` is a monoidal category** under the derived tensor product, as a full monoidal
-subcategory of `D(𝒪_X)` with the structure
-`AlgebraicGeometry.Scheme.Modules.canonicalDerivedMonoidal`. -/
+/-- **`D_QCoh(𝒪_X)` is a monoidal category** under the derived tensor product, as a full subcategory
+of `D(𝒪_X)`. -/
 instance monoidalCategory_quasiCoherentDerivedCategory :
     MonoidalCategory (quasiCoherentDerivedCategory X) :=
   @ObjectProperty.fullMonoidalSubcategory _ _ (Scheme.Modules.canonicalDerivedMonoidal X) _ _
@@ -93,7 +91,8 @@ theorem tensorUnit_quasiCoherentDerivedCategory :
     𝟙_ (quasiCoherentDerivedCategory X) = DerivedPushforward.derivedStructureSheaf X :=
   ObjectProperty.FullSubcategory.ext (tensorUnit_canonicalDerivedMonoidal_eq X)
 
-/-- The ambient derived tensor product, as the tensor product of `canonicalDerivedMonoidal`. -/
+/-- The derived tensor product on `D(𝒪_X)` is isomorphic to the tensor product of the monoidal
+structure `canonicalDerivedMonoidal`. -/
 def derivedTensorIsoCurriedTensor :
     derivedTensor X ≅
       @curriedTensor (DerivedCategory X.Modules) _ (Scheme.Modules.canonicalDerivedMonoidal X) :=
@@ -115,31 +114,30 @@ theorem whiskerRight_hom_quasiCoherentDerivedCategory {K K' : quasiCoherentDeriv
         (Scheme.Modules.canonicalDerivedMonoidal X)).map g.hom).app L.obj :=
   rfl
 
-/-- **The derived tensor product `DCAG.Duality.quasiCoherentDerivedTensor` is the tensor
-product of the monoidal structure of `D_QCoh(𝒪_X)`.** -/
+/-- **The derived tensor product on `D_QCoh(𝒪_X)` is isomorphic to the tensor product of its
+monoidal structure.** -/
 def quasiCoherentDerivedTensorIsoCurriedTensor :
     quasiCoherentDerivedTensor X ≅ curriedTensor (quasiCoherentDerivedCategory X) :=
-  NatIso.ofComponents (fun K => NatIso.ofComponents
-      (fun L => ObjectProperty.isoMk _ (((derivedTensorIsoCurriedTensor X).app K.obj).app L.obj))
-      (fun {L L'} g => by
+  NatIso.ofComponents (fun K ↦ NatIso.ofComponents
+      (fun L ↦ ObjectProperty.isoMk _ (((derivedTensorIsoCurriedTensor X).app K.obj).app L.obj))
+      (fun {L L'} g ↦ by
         apply ObjectProperty.hom_ext
         rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
           quasiCoherentDerivedTensor_obj_map_hom, whiskerLeft_hom_quasiCoherentDerivedCategory]
         exact ((derivedTensorIsoCurriedTensor X).hom.app K.obj).naturality g.hom))
-    (fun {K K'} g => by
+    (fun {K K'} g ↦ by
       ext L
       rw [NatTrans.comp_app, NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom,
         ObjectProperty.FullSubcategory.comp_hom, quasiCoherentDerivedTensor_map_app_hom,
         whiskerRight_hom_quasiCoherentDerivedCategory]
-      exact congrArg (fun t => t.app L.obj)
+      exact congrArg (fun t ↦ t.app L.obj)
         ((derivedTensorIsoCurriedTensor X).hom.naturality g.hom))
 
-/-- **The right unitor** `K ⊗ᴸ 𝒪_X ≅ K` on `D_QCoh(𝒪_X)`, natural in `K`, in the shape of the
-bifunctor `DCAG.Duality.quasiCoherentDerivedTensor`. -/
+/-- **The right unitor `K ⊗ᴸ 𝒪_X ≅ K` on `D_QCoh(𝒪_X)`**, natural in `K`. -/
 def quasiCoherentDerivedTensorRightUnitor :
     (quasiCoherentDerivedTensor X).flip.obj (DerivedPushforward.derivedStructureSheaf X) ≅ 𝟭 _ :=
   ((flipFunctor _ _ _).mapIso (quasiCoherentDerivedTensorIsoCurriedTensor X)).app _ ≪≫
-    eqToIso (congrArg (fun U => (curriedTensor (quasiCoherentDerivedCategory X)).flip.obj U)
+    eqToIso (congrArg (fun U ↦ (curriedTensor (quasiCoherentDerivedCategory X)).flip.obj U)
       (tensorUnit_quasiCoherentDerivedCategory X).symm) ≪≫
     rightUnitorNatIso (quasiCoherentDerivedCategory X)
 

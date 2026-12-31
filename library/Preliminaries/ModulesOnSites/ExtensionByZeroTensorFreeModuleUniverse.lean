@@ -2,70 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/ExtensionByZeroTensorFreeModuleUniverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Presheaf.SliceCoproductTensor
 public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessFreeModuleUniverse
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
-public import Mathlib.Algebra.Colimit.TensorProduct
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithfulLimits
-public import Mathlib.CategoryTheory.Linear.Yoneda
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.Order.CompletePartialOrder
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
-public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Presheaf.SliceCoproductTensor
 public import Preliminaries.ModulesOnSites.RingedSite
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Extension by zero and the tensor product at a free module universe
+# Extension by zero and the tensor product, for independent universes
 
-Let `(C, O)` be a ringed site whose objects lie in `Type u`, whose morphisms lie in `v` and
-whose structure sheaf has sections in `w`, and let `U` be an object of `C`. This file carries
-Stacks 0E8I to a **free module universe `a`**: extension by zero `j_{U!}` from the localized
-site `C/U` commutes with tensoring by a sheaf of `O`-modules `F`,
+Let `(C, O)` be a ringed site and `U` an object. Then `j_{U!}(G ⊗ F|_U) ≅ j_{U!}(G) ⊗ F` for a sheaf
+of modules `G` on the slice over `U` and a sheaf of modules `F`. The modules lie in a universe that
+contains the morphisms of `C`.
 
-`j_{U!}G ⊗_O F ≅ j_{U!}(G ⊗_{O|_U} F|_U)`,
+## Main definitions
 
-naturally in the sheaf of `O|_U`-modules `G`.
-
-## Main results
-
-* `DCAG.Sites.ExtensionByZero.FreeModuleUniverse.restrictionTensorIso`: **Stacks 0E8I** with
-  the module universe a free parameter, as an isomorphism of functors in the module on the
-  slice site.
-
-## Universes
-
-The module universe is a bare variable `a`, subject only to `UnivLE.{v, a}`. That is the
-difference from
-`library/Preliminaries/ModulesOnSites/ExtensionByZeroTensorEssentiallySmall.lean`, which
-states the same comparison at `RingedSite.{c, u, u}` for an essentially `u`-small site — every
-universe there but the one of the objects is collapsed to `u`.
-
-Two things had to be true for the module universe to be free, and both now are.
-
-* The left adjoint `j_{U!}` of restriction has to exist at a free module universe. It does, with
-  no smallness assumption on `C`, because the coproduct formula of Stacks 03EJ is indexed by the
-  hom-set `V ⟶ U : Type v`; this is
-  `SheafOfModules.sheafOverRestriction_of_univLE`.
-* The presheaf-level comparison — extension from `C/U` commutes with the objectwise tensor
-  product — has to exist at a free module universe. Until
-  `library/Preliminaries/ModulesOnSites/Presheaf/SliceCoproductTensor.lean` it did not: the
-  only comparison available was
-  `DCAG.Sites.OverModules.FormulaExtension.extensionTensorIso`, built on the `DirectSum`
-  model of `j_{U!}`, whose sections over `V` are a `DFinsupp` over that hom-set and so lie in
-  `max v m` rather than in a free universe. `DCAG.Sites.OverModules.extensionTensorIso` is the
-  same comparison for the coproduct model, which carries the free parameter.
-
-The two models of `j_{U!}` are identified, as always, by the uniqueness of left adjoints:
-`DCAG.Sites.ExtensionByZero.FreeModuleUniverse.presheafPullbackIsoExtension`.
-
-The earlier statement is not replaced. Its consumers are untouched, and they go on using it;
-this one exists for a consumer that needs the module universe to stay a bare variable.
+* `DCAG.Sites.ExtensionByZero.FreeModuleUniverse.restrictionTensorIso`: this isomorphism.
 
 ## References
 
@@ -98,18 +52,14 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective AddCommGrpCat.{a}]
   [HasWeakSheafify J AddCommGrpCat.{a}]
 
-/-- Sheafification of presheaves of modules over the ring presheaf underlying `O`, at the free
-module universe.  Naming it pins the source presheaf of rings to the spelling
-`(ringSheaf O).obj`, which is what lets the two sides of
-`tensorSheafificationIso` elaborate. -/
+/-- The sheafification of presheaves of modules over the presheaf of rings of `O`. -/
 noncomputable abbrev sheafifyModules (O : Sheaf J CommRingCat.{w}) :
     PresheafOfModules.{a} (ringSheaf O).obj ⥤
       SheafOfModules.{a} (ringSheaf O) :=
   PresheafOfModules.sheafification.{a} (R := ringSheaf O)
     (𝟙 (ringSheaf O).obj)
 
-/-- Tensoring on the left by `F` and tensoring on the right by `F` agree, as endofunctors of
-sheaves of modules, at the free module universe. -/
+/-- The functors `F ⊗ -` and `- ⊗ F` are isomorphic. -/
 noncomputable def tensorLeftIsoSheafTensorRight (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{a} (ringSheaf O)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, a, a} O).obj F ≅
@@ -122,8 +72,7 @@ noncomputable def tensorLeftIsoSheafTensorRight (O : Sheaf J CommRingCat.{w})
           ((tensorCommIso J O F.val).hom.naturality morphism.val))).trans
         ((sheafification O).map_comp _ _))
 
-/-- Tensoring on the right with `F` commutes with sheafification, at the free module
-universe. -/
+/-- The functor `- ⊗ F` commutes with sheafification. -/
 noncomputable def tensorSheafificationIso (O : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{a} (ringSheaf O)) :
     sheafifyModules J O ⋙ (DCAG.SheafOfModules.Tensor.sheafTensor O).flip.obj F ≅
@@ -146,8 +95,8 @@ variable (X : RingedSite.{u, v, w}) (U : X.C) [UnivLE.{v, a}]
   [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{a}]
   [HasWeakSheafify (X.J.over U) AddCommGrpCat.{a}]
 
-/-- Mathlib's presheaf-level extension by zero at the free module universe, written with the
-morphism of presheaves of rings spelled as the identity of `R.over U`. -/
+/-- Extension by zero of presheaves of modules from the slice over `U`, the left adjoint of
+restriction. -/
 noncomputable abbrev presheafExtendByZero :
     PresheafOfModules.{a} ((ringSheaf X.O).over U).obj ⥤
       PresheafOfModules.{a} (ringSheaf X.O).obj :=
@@ -157,22 +106,14 @@ noncomputable abbrev presheafExtendByZero :
     (𝟙 ((ringSheaf X.O).over U) :
       (ringSheaf X.O).over U ⟶ (ringSheaf X.O).over U).hom
 
-/-- Tensoring on the right with a sheaf of modules on the localized site, with its source and
-target spelled at the ring sheaf `(ringSheaf X.O).over U` and at the module
-universe `a`.  Both are needed in the result type: the slice site has its objects in
-`max u v`, so left to itself unification solves the two module universes of
-`DCAG.SheafOfModules.Tensor.sheafTensor` — which are free and independent — as `max u v`
-rather than as `a`, and the comparison below is then not type-correct. -/
+/-- The functor `- ⊗ G` on sheaves of modules on the slice site over `U`. -/
 noncomputable abbrev sliceSheafTensorRight
     (G : SheafOfModules.{a} ((ringSheaf X.O).over U)) :
     SheafOfModules.{a} ((ringSheaf X.O).over U) ⥤
       SheafOfModules.{a} ((ringSheaf X.O).over U) :=
   (DCAG.SheafOfModules.Tensor.sheafTensor (X.O.over U)).flip.obj G
 
-/-- Extension by zero of sheaves of modules from the site localized at `U`, at the free module
-universe.  Naming it pins the ring sheaf to the spelling
-`(ringSheaf X.O).over U`, so that the two sides of `restrictionTensorIso`
-elaborate. -/
+/-- Extension by zero of sheaves of modules from the slice site over `U`. -/
 @[sga "4 XVII 5.1.1" "partial"]
 noncomputable abbrev extendByZero :
     SheafOfModules.{a} ((ringSheaf X.O).over U) ⥤
@@ -182,18 +123,8 @@ noncomputable abbrev extendByZero :
   SheafOfModules.pullback.{a} (F := Over.forget U)
     (𝟙 ((ringSheaf X.O).over U))
 
-/-- **Stacks 0E8I at a free module universe.** For a sheaf of modules `F` on `X`, the extension
-by zero of `G ⊗ F|_U` is the extension by zero of `G`, tensored with `F`, naturally in `G`.
-
-The attribute records the shape at which this holds: the objects of `C` in `Type u`, its
-morphisms in `v`, the structure sheaf in `w` and the modules in a free `a` with `UnivLE.{v, a}`,
-and no smallness assumption on `C`. The tag is carried in full by
-`DCAG.SheafOfModules.ExtensionByZero.extensionByZeroTensorIso`, where objects, morphisms,
-ring and modules lie in a single universe; that registration stands and this one does not
-replace it, nor does it replace
-`DCAG.Sites.ExtensionByZero.OfEssentiallySmall.restrictionTensorIso`. -/
-@[stacks 0E8I "objects in Type u, morphisms in v, ring sections in w, modules in a free a \
-with UnivLE v a, and no smallness assumption on the site"]
+/-- The isomorphism `j_{U!}(G) ⊗ F ≅ j_{U!}(G ⊗ F|_U)`, natural in `G`. -/
+@[stacks 0E8I "for independent universes"]
 noncomputable def restrictionTensorIso
     (F : SheafOfModules.{a} (ringSheaf X.O)) :
     extendByZero.{a} X U ⋙ (DCAG.SheafOfModules.Tensor.sheafTensor X.O).flip.obj F ≅

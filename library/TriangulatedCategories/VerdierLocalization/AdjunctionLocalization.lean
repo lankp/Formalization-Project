@@ -8,8 +8,9 @@ module
 public import Mathlib.CategoryTheory.Adjunction.Restrict
 public import Mathlib.CategoryTheory.Localization.Adjunction
 public import Mathlib.CategoryTheory.ObjectProperty.EpiMono
+public import Mathlib.Tactic.Ring
 public import Preliminaries.DerivedCategories.Quotient
-public import SchemeTheory.AdequateModules.Adequate.AdequateModules.DerivedQuotient
+public import SchemeTheory.AdequateModules.TriangulatedKernel
 public import TriangulatedCategories.Generation.LocalizingSubcategory
 
 /-!

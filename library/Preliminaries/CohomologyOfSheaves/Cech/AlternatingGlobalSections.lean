@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Ulift
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingAugmentation
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
-public import Preliminaries.CohomologyOfSheaves.RecoveryA.GlobalSectionsToCech
+import Preliminaries.CohomologyOfSheaves.RecoveryA.GlobalSectionsToCech
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -38,29 +38,6 @@ total complex gives the canonical map
 * `DCAG.Cech.globalSectionsToAlternatingCech_app_f` characterizes the components of the map:
   in every cohomological degree it is the degree-zero restriction followed by the inclusion of
   the degree-zero Čech summand, so all of its positive Čech components vanish.
-
-## Implementation notes
-
-No covering hypothesis and no finiteness hypothesis is needed for this map; the family of
-opens is arbitrary, and a client supplies a covering equation only where it uses one.
-
-The degree-zero restriction is the augmentation of the alternating Čech complex taken at the
-whole space, so it is `DCAG.Cech.alternatingCechAugmentation` at `⊤` rather than a second
-construction. Its two compatibilities — with the Čech differential and with a morphism of
-coefficient presheaves — are proved here in the integer-indexed complex, where the comparison
-isomorphism with the nonnegatively graded one is named once, as
-`alternatingCechExtendXIsoZero` and `alternatingCechExtendXIsoOne`, so that it is a single
-fixed term wherever it occurs.
-
-The identification of the degree-zero row of the alternating Čech bicomplex of a complex `K`
-with the family of alternating Čech complexes of the terms of `K` is discharged once, at the
-point of use, by the compatibilities `DCAG.Cech.ιTotalZero_comm` and
-`DCAG.Cech.ιTotalZero_naturality`, which are stated for abstract data over an arbitrary
-preadditive category and are shared with the non-alternating map of Stacks 07M9.
-
-Čech cochains for a family indexed by `I : Type v` and coefficients in `AddCommGrpCat.{w}`
-live in `AddCommGrpCat.{max v w}`, so a global section is lifted into that universe; the
-space, the index and the coefficient universes are otherwise independent.
 
 ## References
 

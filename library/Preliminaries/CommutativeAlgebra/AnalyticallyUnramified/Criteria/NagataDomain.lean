@@ -2,79 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AnalyticallyUnramified/Criteria/NagataDomain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
-import Preliminaries.CommutativeAlgebra.Nagata.QuasiFinite
-import Preliminaries.CommutativeAlgebra.Serre.Defs
-
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteAlgebra
 public import Preliminaries.CommutativeAlgebra.AnalyticallyUnramified.Criteria.CuttingByNonzerodivisor
-
-@[expose] public section
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.TFAE
+public import Preliminaries.CommutativeAlgebra.KrullDimension.IntegralExtension
+public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
+public import Preliminaries.CommutativeAlgebra.Nagata.QuasiFinite
+public import Preliminaries.CommutativeAlgebra.Serre.Defs
 
 /-!
-# A Nagata local domain is analytically unramified
-
-Let `(R, 𝔪)` be a local domain which is a Nagata ring. Then `R` is analytically unramified: its
-completion `R^ = lim_n R ⧸ 𝔪ⁿ` is reduced. A Nagata ring is Noetherian by definition
-(Tag 032R(2)), so the source's Noetherian hypothesis is absorbed rather than restated.
-
-The proof is the source's induction on `dim R`. In dimension zero the maximal ideal is `⊥`, the
-completion is then `R` itself (`IsAdicComplete.bot`), and `R`, being a domain, is reduced. For the
-inductive step one first replaces `R` by the integral closure `S` of `R` in `Frac R`: it is a
-/-- Reducedness passes to a subring: an injective ring map into a reduced ring. -/
-private theorem isReduced_of_injective {A B : Type*} [CommRing A] [CommRing B] [IsReduced B]
-    (f : A →+* B) (hf : Function.Injective f) : IsReduced A :=
-  ⟨fun a ha => hf (by rw [map_zero]; exact IsReduced.eq_zero _ (ha.map f))⟩
-
-finite `R`-module because `R` is N-2, it is again Nagata (Tag 032T), it is normal, and
-`dim S = dim R` (Tag 00OK). Completion of `R` base changes to `S`: the ring `S ⊗[R] R^` is the
-product of the completions of the local rings `S_𝔮` at the primes `𝔮` of `S` lying over `𝔪`
-(Tag 07N9), and `R^` injects into that product because `R → S` is injective and `R^` is flat over
-`R`. So it suffices that each `S_𝔮` — a normal Nagata local domain of dimension at most `dim R` —
-be analytically unramified.
-
-For a normal `R` and a nonzero `x ∈ 𝔪`, Tag 031T says that `R ⧸ xR` has no embedded primes and
-that every associated prime `𝔭` of `R ⧸ xR` has height one. Height one makes `𝔭` minimal over `xR`
-(a strictly smaller prime would be `⊥`, which does not contain `x`) and makes `R_𝔭` a
-one-dimensional normal Noetherian local domain, hence a regular local ring (Tag 00PD). Moreover
-`R ⧸ 𝔭` is a Nagata local domain (Tag 032T) of dimension smaller than `dim R`, hence analytically
-unramified by the inductive hypothesis. Tag 0330 then concludes.
+# Nagata local domains are analytically unramified
 
 ## Main results
 
-* `IsAnalyticallyUnramified.of_isNagataRing`: the proof of
-  `IsAnalyticallyUnramified.of_isNagataRing`.
+* `IsAnalyticallyUnramified.of_isNagataRing`: a local domain that is a Nagata ring is analytically
+  unramified.
 
 ## Implementation notes
 
-The induction runs on a natural number `d` bounding `ringKrullDim R`, which exists because a
-Noetherian local ring has finite Krull dimension (`instFiniteRingKrullDimOfIsLocalRing`). Its step
-is split in two: `normalCase` treats a normal Nagata local domain of dimension at most `d + 1`
-given the statement in dimension at most `d`, and `isAnalyticallyUnramified_of_forall_primesOver`
-descends reducedness along `R → S` for an arbitrary finite extension `S` with `R → S` injective.
-
-A Nagata ring is N-2 on its prime quotients, so N-2 for a Nagata *domain* `R` itself is only
-available through the prime `⊥`: `isJapaneseRing_of_isNagataRing` transports
-`IsJapaneseRing (R ⧸ ⊥)` along the isomorphism `R ⧸ ⊥ ≅ R`, by `isJapaneseRing_of_quasiFinite`.
-
-The localization lemma `isNagata_of_isLocalization` (Tag 032U) is stated against `IsNagataRing`
-of Definition 032R(2), so it applies with no bridging.
+The proof is by induction on the dimension. The case of a normal domain uses the criterion for a
+nonzerodivisor, and the integral closure is finite.
 
 ## References
 
 * [Stacks Project, Tag 0331](https://stacks.math.columbia.edu/tag/0331)
-* [Stacks Project, Tag 0330](https://stacks.math.columbia.edu/tag/0330)
-* [Stacks Project, Tag 031T](https://stacks.math.columbia.edu/tag/031T)
-* [Stacks Project, Tag 032R](https://stacks.math.columbia.edu/tag/032R)
-* [Stacks Project, Tag 032T](https://stacks.math.columbia.edu/tag/032T)
-* [Stacks Project, Tag 032U](https://stacks.math.columbia.edu/tag/032U)
-* [Stacks Project, Tag 00OK](https://stacks.math.columbia.edu/tag/00OK)
-* [Stacks Project, Tag 00PD](https://stacks.math.columbia.edu/tag/00PD)
-* [Stacks Project, Tag 07N9](https://stacks.math.columbia.edu/tag/07N9)
 -/
+
+@[expose] public section
 
 namespace DCAG.AnalyticallyUnramified.NagataDomain
 
@@ -95,50 +53,24 @@ private theorem isReduced_adicCompletion_of_maximalIdeal_eq_bot (A : Type*) [Com
   have hbij : Function.Bijective (algebraMap A (AdicCompletion (⊥ : Ideal A) A)) := by
     rw [hcoe]
     exact (AdicCompletion.ofLinearEquiv (⊥ : Ideal A) A).bijective
-  refine ⟨fun y hy => ?_⟩
+  refine ⟨fun y hy ↦ ?_⟩
   obtain ⟨a, rfl⟩ := hbij.surjective y
   obtain ⟨n, hn⟩ := hy
   rw [← map_pow] at hn
   have han : a ^ n = 0 := hbij.injective (by rw [hn, map_zero])
   rw [IsReduced.eq_zero a ⟨n, han⟩, map_zero]
 
-/-- **A Nagata domain is N-2.** `IsNagataRing R` gives N-2 for the quotients `R ⧸ 𝔭`; at `𝔭 = ⊥`
-that is N-2 for `R` itself, transported along the isomorphism `R ⧸ ⊥ ≅ R`. -/
-private theorem isJapaneseRing_of_isNagataRing (R : Type u) [CommRing R] [IsDomain R]
-    (hR : IsNagataRing R) : IsJapaneseRing R := by
-  have : IsNoetherianRing R := hR.1
-  have : (⊥ : Ideal R).IsPrime := Ideal.isPrime_bot
-  have hJ : IsJapaneseRing (R ⧸ (⊥ : Ideal R)) := hR.2 ⊥
-  have : IsDomain (R ⧸ (⊥ : Ideal R)) := Ideal.Quotient.isDomain _
-  have hinj : Function.Injective (Ideal.Quotient.mk (⊥ : Ideal R)) := by
-    intro a b hab
-    simpa [sub_eq_zero] using Ideal.Quotient.eq.mp hab
-  let e : R ≃+* (R ⧸ (⊥ : Ideal R)) := RingEquiv.ofBijective _ ⟨hinj, Ideal.Quotient.mk_surjective⟩
-  let _ : Algebra (R ⧸ (⊥ : Ideal R)) R := (e.symm : (R ⧸ (⊥ : Ideal R)) →+* R).toAlgebra
-  have hmap : ∀ y : R ⧸ (⊥ : Ideal R), algebraMap (R ⧸ (⊥ : Ideal R)) R y = e.symm y := fun y =>
-    congrFun (congrArg _ (RingHom.algebraMap_toAlgebra _)) y
-  have : Module.Finite (R ⧸ (⊥ : Ideal R)) R := by
-    refine Module.Finite.of_surjective (Algebra.linearMap (R ⧸ (⊥ : Ideal R)) R) ?_
-    intro r
-    exact ⟨e r, by simp [Algebra.linearMap_apply, hmap]⟩
-  have : FaithfulSMul (R ⧸ (⊥ : Ideal R)) R :=
-    (faithfulSMul_iff_algebraMap_injective (R ⧸ (⊥ : Ideal R)) R).mpr fun a b hab =>
-      e.symm.injective (by rwa [← hmap, ← hmap])
-  have := Module.Finite.finiteType (R := R ⧸ (⊥ : Ideal R)) R
-  exact isJapaneseRing_of_quasiFinite hJ
-
 /-- An associated prime of `A ⧸ I` contains `I`. -/
 theorem le_of_mem_associatedPrimes {A : Type*} [CommRing A] {I : Ideal A} {p : Ideal A}
     (hp : p ∈ associatedPrimes A (A ⧸ I)) : I ≤ p := by
   refine le_trans ?_ (IsAssociatedPrime.annihilator_le hp)
   rw [Submodule.le_annihilator_iff, eq_bot_iff]
-  refine (Submodule.smul_le (R := A) (A := A) (M := A ⧸ I)).mpr fun a ha m _ => ?_
+  refine (Submodule.smul_le (R := A) (A := A) (M := A ⧸ I)).mpr fun a ha m _ ↦ ?_
   obtain ⟨w, rfl⟩ := Ideal.Quotient.mk_surjective m
   rw [Submodule.mem_bot, Algebra.smul_def, Ideal.Quotient.algebraMap_eq, ← map_mul]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (I.mul_mem_right w ha)
 
-/-- In a domain, a prime of height one containing a nonzero element `x` is minimal over `xA`: a
-strictly smaller prime would have height zero, hence be `⊥`, which does not contain `x`. -/
+/-- In a domain, a prime of height one containing a nonzero element `x` is minimal over `xA`. -/
 theorem mem_minimalPrimes_of_height_eq_one {A : Type*} [CommRing A] [IsDomain A] {x : A}
     (hx : x ≠ 0) {p : Ideal A} [p.IsPrime] (hxp : x ∈ p) (hp : p.height = 1) :
     p ∈ (Ideal.span {x}).minimalPrimes := by
@@ -147,9 +79,9 @@ theorem mem_minimalPrimes_of_height_eq_one {A : Type*} [CommRing A] [IsDomain A]
   by_contra hnle
   have : q.IsPrime := hq
   have : (⊥ : Ideal A).IsPrime := Ideal.isPrime_bot
-  have hlt : q < p := lt_of_le_of_ne hqp fun h => hnle (le_of_eq h.symm)
+  have hlt : q < p := lt_of_le_of_ne hqp fun h ↦ hnle (le_of_eq h.symm)
   have hbq : (⊥ : Ideal A) < q := by
-    refine lt_of_le_of_ne bot_le fun h => hx ?_
+    refine lt_of_le_of_ne bot_le fun h ↦ hx ?_
     have hxq' : x ∈ q := hxq (Ideal.mem_span_singleton_self x)
     rw [← h] at hxq'
     simpa using hxq'
@@ -161,11 +93,47 @@ theorem mem_minimalPrimes_of_height_eq_one {A : Type*} [CommRing A] [IsDomain A]
   have h3 : (1 : ℕ∞) + 1 ≤ q.height + 1 := by gcongr
   exact absurd (le_trans h3 h2) (by decide)
 
-/-- **The normal case.** A normal Nagata local domain of dimension at most `d + 1` is analytically
-unramified, given the statement for Nagata local domains of dimension at most `d`. This is the
-source's application of Tag 0330 to a nonzero `x ∈ 𝔪`, with Tag 031T supplying the associated
-primes of `A ⧸ xA`, Tag 00PD their regularity and Tag 032T the Nagata property of `A ⧸ 𝔭`. -/
-private theorem normalCase (d : ℕ)
+private theorem isRegularLocalRing_localization_of_height_eq_one (A : Type u)
+    [CommRing A] [IsDomain A] [IsIntegrallyClosed A] [hN : IsNoetherianRing A]
+    (p : Ideal A) [p.IsPrime] (hh : p.height = 1) :
+    IsRegularLocalRing (Localization.AtPrime p) := by
+  have : IsIntegrallyClosed (Localization.AtPrime p) :=
+    isIntegrallyClosed_of_isLocalization _ p.primeCompl p.primeCompl_le_nonZeroDivisors
+  have hdim : ringKrullDim (Localization.AtPrime p) = 1 := by
+    simp [IsLocalization.AtPrime.ringKrullDim_eq_height p, hh]
+  have h5 :
+    IsNoetherianRing (Localization.AtPrime p) ∧
+      IsLocalRing (Localization.AtPrime p) ∧
+      IsDomain (Localization.AtPrime p) ∧
+      IsIntegrallyClosed (Localization.AtPrime p) ∧
+      ringKrullDim (Localization.AtPrime p) = 1 :=
+    ⟨inferInstance, inferInstance, inferInstance, inferInstance, hdim⟩
+  have h3 :
+    IsRegularLocalRing (Localization.AtPrime p) ∧ ringKrullDim (Localization.AtPrime p) = 1 :=
+    ((isDiscreteValuationRing_tfae (Localization.AtPrime p)).out 5 3).mp h5
+  exact h3.1
+
+private theorem ringKrullDim_quotient_le_of_mem_associatedPrimes (d : ℕ) (A : Type u)
+    [CommRing A]
+    (hd : ringKrullDim A ≤ ((d : ℕ) : WithBot ℕ∞) + (1 : ℕ)) (x : A) (hx : x ∈ nonZeroDivisors A)
+    (p : Ideal A) (hp : p ∈ associatedPrimes A (A ⧸ Ideal.span {x})) :
+    ringKrullDim (A ⧸ p) ≤ ((d : ℕ) : WithBot ℕ∞) := by
+  have h1 : ringKrullDim (A ⧸ p) ≤ ringKrullDim (A ⧸ Ideal.span {x}) :=
+    ringKrullDim_le_of_surjective (Ideal.Quotient.factor (le_of_mem_associatedPrimes hp))
+      (Ideal.Quotient.factor_surjective _)
+  have h2 : ringKrullDim (A ⧸ Ideal.span {x}) + 1 ≤ ringKrullDim A :=
+    ringKrullDim_quotient_succ_le_of_nonZeroDivisor hx
+  refine ENat.WithBot.add_le_add_natCast_right_iff (c := 1) |>.mp ?_
+  calc
+    ringKrullDim (A ⧸ p) + ((1 : ℕ) : WithBot ℕ∞) ≤
+        ringKrullDim (A ⧸ Ideal.span {x}) + ((1 : ℕ) : WithBot ℕ∞) :=
+      by gcongr
+    _ ≤ ringKrullDim A := by simpa using h2
+    _ ≤ ((d : ℕ) : WithBot ℕ∞) + ((1 : ℕ) : WithBot ℕ∞) := by simpa using hd
+
+/-- If Nagata local domains of dimension at most `d` are analytically unramified, then so are the
+normal ones of dimension at most `d + 1`. -/
+private theorem isAnalyticallyUnramified_of_isIntegrallyClosed (d : ℕ)
     (IH :
       ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsDomain B],
         IsNagataRing B → ringKrullDim B ≤ ((d : ℕ) : WithBot ℕ∞) → IsAnalyticallyUnramified B)
@@ -190,42 +158,14 @@ private theorem normalCase (d : ℕ)
   · intro p _ _ hp
     have hh : p.height = 1 := (h031T p hp).2
     constructor
-    · have : IsIntegrallyClosed (Localization.AtPrime p) :=
-        isIntegrallyClosed_of_isLocalization _ p.primeCompl p.primeCompl_le_nonZeroDivisors
-      have hdim : ringKrullDim (Localization.AtPrime p) = 1 := by
-        rw [IsLocalization.AtPrime.ringKrullDim_eq_height p, hh]
-        rfl
-      have h5 :
-        IsNoetherianRing (Localization.AtPrime p) ∧
-          IsLocalRing (Localization.AtPrime p) ∧
-          IsDomain (Localization.AtPrime p) ∧
-          IsIntegrallyClosed (Localization.AtPrime p) ∧
-          ringKrullDim (Localization.AtPrime p) = 1 :=
-        ⟨inferInstance, inferInstance, inferInstance, inferInstance, hdim⟩
-      have h3 :
-        IsRegularLocalRing (Localization.AtPrime p) ∧ ringKrullDim (Localization.AtPrime p) = 1 :=
-        ((isDiscreteValuationRing_tfae (Localization.AtPrime p)).out 5 3).mp h5
-      exact h3.1
+    · exact isRegularLocalRing_localization_of_height_eq_one A p hh
     · have : IsDomain (A ⧸ p) := Ideal.Quotient.isDomain p
-      have hdq : ringKrullDim (A ⧸ p) ≤ ((d : ℕ) : WithBot ℕ∞) := by
-        have h1 : ringKrullDim (A ⧸ p) ≤ ringKrullDim (A ⧸ Ideal.span {x}) :=
-          ringKrullDim_le_of_surjective (Ideal.Quotient.factor (le_of_mem_associatedPrimes hp))
-            (Ideal.Quotient.factor_surjective _)
-        have h2 : ringKrullDim (A ⧸ Ideal.span {x}) + 1 ≤ ringKrullDim A :=
-          ringKrullDim_quotient_succ_le_of_nonZeroDivisor hx
-        refine ENat.WithBot.add_le_add_natCast_right_iff (c := 1) |>.mp ?_
-        calc
-          ringKrullDim (A ⧸ p) + ((1 : ℕ) : WithBot ℕ∞) ≤
-              ringKrullDim (A ⧸ Ideal.span {x}) + ((1 : ℕ) : WithBot ℕ∞) :=
-            by gcongr
-          _ ≤ ringKrullDim A := by simpa using h2
-          _ ≤ ((d : ℕ) : WithBot ℕ∞) + ((1 : ℕ) : WithBot ℕ∞) := by simpa using hd
+      have hdq : ringKrullDim (A ⧸ p) ≤ ((d : ℕ) : WithBot ℕ∞) :=
+        ringKrullDim_quotient_le_of_mem_associatedPrimes d A hd x hx p hp
       exact IH (A ⧸ p) (isNagataRing_of_quasiFinite hA) hdq
 
-/-- **Descent along a finite extension.** If `S` is a finite `R`-algebra with `R → S` injective and
-the completion of every local ring of `S` at a prime over `𝔪` is reduced, then `R` is analytically
-unramified: `R^` injects into `S ⊗[R] R^` by flatness of `R^`, and that ring is the product of
-those completions by Tag 07N9. -/
+/-- Let `S` be a finite injective `R`-algebra. If the completions of the local rings of `S` at the
+primes over `𝔪` are reduced, then `R` is analytically unramified. -/
 private theorem isAnalyticallyUnramified_of_forall_primesOver (R S : Type u) [CommRing R]
     [IsLocalRing R] [IsNoetherianRing R] [CommRing S] [Algebra R S] [Module.Finite R S]
     [FaithfulSMul R S]
@@ -235,10 +175,10 @@ private theorem isAnalyticallyUnramified_of_forall_primesOver (R S : Type u) [Co
           (AdicCompletion (maximalIdeal (Localization.AtPrime q.1)) (Localization.AtPrime q.1))) :
     IsAnalyticallyUnramified R := by
   have : IsLocalization.AtPrime R (maximalIdeal R) :=
-    IsLocalization.of_le_isUnit fun _ hx => notMem_maximalIdeal.mp hx
+    IsLocalization.of_le_isUnit fun _ hx ↦ notMem_maximalIdeal.mp hx
   obtain ⟨e⟩ :=
     AdicCompletion.nonempty_algEquiv_pi_primesOver (S := S) (maximalIdeal R) R
-      (fun q => Localization.AtPrime q.1)
+      (fun q ↦ Localization.AtPrime q.1)
   have : IsReduced (S ⊗[R] AdicCompletion (maximalIdeal R) R) :=
     isReduced_of_injective e.toAlgHom (by simpa using e.injective)
   have : Module.Flat R (AdicCompletion (maximalIdeal R) R) := AdicCompletion.flat_of_isNoetherian _
@@ -258,7 +198,8 @@ private theorem isAnalyticallyUnramified_of_forall_primesOver (R S : Type u) [Co
 
 /-- The induction on the dimension: a Nagata local domain of dimension at most `d` is analytically
 unramified. -/
-private theorem main (d : ℕ) (R : Type u) [CommRing R] [IsLocalRing R] [IsDomain R]
+private theorem isAnalyticallyUnramified_of_isNagataRing (d : ℕ) (R : Type u) [CommRing R]
+    [IsLocalRing R] [IsDomain R]
     (hR : IsNagataRing R) (hd : ringKrullDim R ≤ ((d : ℕ) : WithBot ℕ∞)) :
     IsAnalyticallyUnramified R := by
   induction d generalizing R with
@@ -270,41 +211,25 @@ private theorem main (d : ℕ) (R : Type u) [CommRing R] [IsLocalRing R] [IsDoma
       isReduced_adicCompletion_of_maximalIdeal_eq_bot R
         (Ring.KrullDimLE.eq_maximalIdeal_of_isPrime (⊥ : Ideal R)).symm
   | succ n ih =>
-    have hN : IsNoetherianRing R := hR.1
-    have hfin : Module.Finite R ↥(integralClosure R (FractionRing R)) :=
-      (isJapaneseRing_of_isNagataRing R hR).finite (FractionRing R)
-    have := Module.Finite.finiteType (R := R) ↥(integralClosure R (FractionRing R))
-    have hSnag : IsNagataRing ↥(integralClosure R (FractionRing R)) :=
-      isNagataRing_of_quasiFinite hR
-    have : IsIntegrallyClosed ↥(integralClosure R (FractionRing R)) :=
+    have : IsNoetherianRing R := hR.1
+    let S := integralClosure R (FractionRing R)
+    have : Module.Finite R S := hR.isJapaneseRing.finite (FractionRing R)
+    have := Module.Finite.finiteType (R := R) S
+    have : IsIntegrallyClosed S :=
       integralClosure.isIntegrallyClosedOfFiniteExtension (FractionRing R)
-    have hdimS :
-      ringKrullDim ↥(integralClosure R (FractionRing R)) ≤
-        ((n : ℕ) : WithBot ℕ∞) + ((1 : ℕ) : WithBot ℕ∞) := by
-      rw [← Algebra.IsIntegral.ringKrullDim_eq R ↥(integralClosure R (FractionRing R))]
-      simpa using hd
-    refine
-      isAnalyticallyUnramified_of_forall_primesOver R ↥(integralClosure R (FractionRing R))
-        fun q => ?_
+    refine isAnalyticallyUnramified_of_forall_primesOver R S fun q ↦ ?_
     have : IsIntegrallyClosed (Localization.AtPrime q.1) :=
       isIntegrallyClosed_of_isLocalization _ q.1.primeCompl q.1.primeCompl_le_nonZeroDivisors
-    have hq : IsNagataRing (Localization.AtPrime q.1) :=
-      isNagata_of_isLocalization _ q.1.primeCompl _ hSnag
-    have hdimq :
-      ringKrullDim (Localization.AtPrime q.1) ≤
-        ((n : ℕ) : WithBot ℕ∞) + ((1 : ℕ) : WithBot ℕ∞) := by
-      rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.1]
-      exact le_trans Ideal.height_le_ringKrullDim_of_isPrime hdimS
-    exact normalCase n (fun C _ _ _ hC hdC => ih C hC hdC) (Localization.AtPrime q.1) hq hdimq
+    refine isAnalyticallyUnramified_of_isIntegrallyClosed n (fun C _ _ _ hC hdC ↦ ih C hC hdC)
+      (Localization.AtPrime q.1)
+      (isNagataRing_of_isLocalization _ q.1.primeCompl _ (isNagataRing_of_quasiFinite hR)) ?_
+    rw [IsLocalization.AtPrime.ringKrullDim_eq_height q.1]
+    exact Ideal.height_le_ringKrullDim_of_isPrime.trans <|
+      (Algebra.IsIntegral.ringKrullDim_eq R S).symm.trans_le (by simpa using hd)
 
-/-- **Stacks Tag 0331.** A local ring `(R, 𝔪)` which is a domain and a Nagata ring is
-analytically unramified: its completion `R^ = lim_n R ⧸ 𝔪ⁿ` is reduced.
-
-The source also assumes `R` Noetherian; that is the first conjunct of `IsNagataRing R`. -/
-@[stacks 0331 "Nagata is `IsNagataRing` of Definition 032R(2), whose first conjunct is \
-  `IsNoetherianRing R`, so the source's Noetherian hypothesis is absorbed rather than restated; \
-  analytically unramified is the predicate of Tag 032X, reducedness of the `𝔪`-adic completion."]
-public theorem _root_.IsAnalyticallyUnramified.of_isNagataRing {R : Type*} [CommRing R]
+/-- A local domain that is a Nagata ring is analytically unramified. -/
+@[stacks 0331]
+theorem _root_.IsAnalyticallyUnramified.of_isNagataRing {R : Type*} [CommRing R]
     [IsLocalRing R]
     [IsDomain R] (hR : IsNagataRing R) : IsAnalyticallyUnramified R := by
   have : IsNoetherianRing R := hR.1
@@ -314,8 +239,6 @@ public theorem _root_.IsAnalyticallyUnramified.of_isNagataRing {R : Type*} [Comm
     lift ringKrullDim R to ℕ∞ using h2 with y hy
     lift y to ℕ using (by simpa using h1) with n
     exact ⟨n, by simp⟩
-  exact main d R hR hd
+  exact isAnalyticallyUnramified_of_isNagataRing d R hR hd
 
 end DCAG.AnalyticallyUnramified.NagataDomain
-
-end

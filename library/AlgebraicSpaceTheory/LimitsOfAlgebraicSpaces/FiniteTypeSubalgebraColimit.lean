@@ -2,30 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/FiniteTypeSubalgebraColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AffineSectionsOfColimit
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafColimits
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FiniteAlgebraSurjectiveSystem
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.QuasicoherentAlgebraFinitePresentationColimit
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeSubalgebras
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SubalgebraJoinFiniteType
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SymmetricSectionsAlgebraAffine
+public import SchemeTheory.TopologiesOnSchemes.FinitePresentationOnSite
 
 /-!
 # A quasi-coherent algebra as the colimit of its finite type quasi-coherent subalgebras
 
-Let `𝒜` be a quasi-coherent algebra on an algebraic space `Y`, and let `φ` present the underlying
-module of `𝒜` as a filtered colimit of modules `F_k` of finite presentation. Then `𝒜` is the
-colimit of its finite type quasi-coherent subalgebras, among which are the images of the
-morphisms of algebras `Sym(F_k) ⟶ 𝒜` extending the legs `F_k ⟶ 𝒜`. If `𝒜` is moreover integral,
-it is the directed colimit of its finite quasi-coherent subalgebras.
+Let `𝒜` be a quasi-coherent algebra on an algebraic space whose underlying module is a filtered
+colimit of modules of finite presentation. Then `𝒜` is the colimit of its finite type quasi-coherent
+subalgebras. If `𝒜` is integral, it is the directed colimit of its finite quasi-coherent
+subalgebras.
 
 ## Main results
 
-* `Space.nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation`: `𝒜` is the colimit of
-  the cocone of its finite type quasi-coherent subalgebras, given such a presentation.
-* `Space.isFiltered_and_nonempty_isColimit_finiteSubalgebraCocone_of_presentation`: for integral
-  `𝒜`, the finite quasi-coherent subalgebras form a filtered category whose cocone is a colimit,
-  given such a presentation.
+* `AlgebraicGeometry.Space.nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation`: a
+  quasi-coherent algebra sheaf whose underlying module is a filtered colimit of modules of finite
+  presentation is the colimit of the cocone of its finite type quasi-coherent subalgebras.
 
 ## References
 
@@ -44,8 +45,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A quasi-coherent algebra sheaf whose underlying module is a filtered colimit of modules of
-finite presentation is the colimit of the cocone of its finite type quasi-coherent
-subalgebras. -/
+finite presentation is the colimit of the cocone of its finite type quasi-coherent subalgebras. -/
 theorem nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation
     (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
     (hA : A.IsQuasicoherent) {K : Type u} [SmallCategory K] [IsFiltered K]
@@ -55,8 +55,8 @@ theorem nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation
     Nonempty (IsColimit (finiteTypeSubalgebraCocone B S hS Y.1 Y.2 A)) := by
   have := isFiltered_finiteTypeSubalgebra Y A hA
   refine AlgebraSheaf.nonempty_isColimit_of_affineChartSections_of_injective _
-    (fun U _ C => AlgebraSheaf.injective_subobject_arrow_app C.obj (.op U)) fun U hU x => ?_
-  have hD : ∀ k, (D.obj k).IsQuasicoherentOnSite := fun k =>
+    (fun U _ C ↦ AlgebraSheaf.injective_subobject_arrow_app C.obj (.op U)) fun U hU x ↦ ?_
+  have hD : ∀ k, (D.obj k).IsQuasicoherentOnSite := fun k ↦
     have := hfp k
     DCAG.SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentation (D.obj k)
   obtain ⟨k, y, hy⟩ := exists_eq_of_isColimit_of_isQuasicoherentOnSite φ hc hD hA hU x
@@ -75,13 +75,12 @@ theorem nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation
     (factorThruImageSubobject ψ).right.hom.app (op U)
       (SymSections.genApp (D.obj k) (op U) y), ?_⟩
   have h := ConcreteCategory.congr_hom
-    (congrArg (fun g => g.right.hom.app (op U)) (imageSubobject_arrow_comp ψ))
+    (congrArg (fun g ↦ g.right.hom.app (op U)) (imageSubobject_arrow_comp ψ))
     (SymSections.genApp (D.obj k) (op U) y)
   exact h.trans ((SymSections.gen_lift_apply (φ.app k) (op U) y).trans hy)
 
 /-- An integral quasi-coherent algebra sheaf whose underlying module is a filtered colimit of
-modules of finite presentation is the directed colimit of its finite quasi-coherent subalgebras:
-these form a filtered category, and their cocone is a colimit. -/
+modules of finite presentation is the filtered colimit of its finite quasi-coherent subalgebras. -/
 theorem isFiltered_and_nonempty_isColimit_finiteSubalgebraCocone_of_presentation
     (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
     (hA : A.IsQuasicoherent) (hint : A.IsIntegral) {K : Type u} [SmallCategory K]
@@ -90,9 +89,9 @@ theorem isFiltered_and_nonempty_isColimit_finiteSubalgebraCocone_of_presentation
     (hfp : ∀ k, (D.obj k).IsFinitePresentation) (hc : IsColimit (Cocone.mk _ φ)) :
     IsFiltered (FiniteSubalgebra B S hS Y.1 Y.2 A) ∧
       Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.1 Y.2 A)) :=
-  ⟨isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra' B S hS Y.1 Y.2 A hint
+  ⟨isFiltered_finiteSubalgebra_of_isFiltered_finiteTypeSubalgebra B S hS Y.1 Y.2 A hint
       (isFiltered_finiteTypeSubalgebra Y A hA),
-    isColimit_finiteSubalgebraCocone_of_isColimit_finiteTypeSubalgebraCocone' B S hS Y.1 Y.2 A
+    nonempty_isColimit_finiteSubalgebraCocone_of_finiteTypeSubalgebraCocone B S hS Y.1 Y.2 A
       hint (nonempty_isColimit_finiteTypeSubalgebraCocone_of_presentation B S hS Y A hA φ hfp hc)⟩
 
 end AlgebraicGeometry.Space

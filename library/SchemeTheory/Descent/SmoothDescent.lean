@@ -2,60 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SmoothDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Descent
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
 public import SchemeTheory.Descent.SmoothAlgebra
 
 /-!
 # Descent of smoothness along a surjective flat morphism
 
-Let `X ⟶ Y ⟶ S` be morphisms of schemes with `X ⟶ Y` surjective, flat and locally of finite
-presentation. If the composition `X ⟶ S` is smooth, then so is `Y ⟶ S`. In particular smoothness
-descends along a surjective smooth morphism.
-
-## Main definitions
-
-No new definitions are introduced.
+Let $X \to Y \to S$ be morphisms of schemes with $X \to Y$ surjective, flat and locally of finite
+presentation. If $X \to S$ is smooth, then so is $Y \to S$.
 
 ## Main results
 
-* `DCAG.Smooth.smooth_of_comp_of_fppf` descends smoothness along a surjective flat morphism
-  which is locally of finite presentation.
-* `DCAG.Smooth.smooth_of_comp_surjective_smooth` descends smoothness along a surjective smooth
-  morphism.
-
-## Implementation notes
-
-The source's commutative triangle is expressed by taking its morphism from `X` to `S` to be the
-composite `f ≫ q`; this is equivalent to the formulation with a separately given `p : X ⟶ S`
-and an equality `p = f ≫ q`.
-
-Smoothness is `AlgebraicGeometry.Smooth`, whose defining condition is a property of the maps
-`Γ(S, V) ⟶ Γ(Y, U)` for affine opens `U ⊆ Y` and `V ⊆ S` with `q(U) ⊆ V`. The statement is
-therefore proved by restricting the whole situation to such a pair, which is the content of
-`Scheme.Hom.resLE`: the restriction of `f` over `U` stays surjective, flat and locally of finite
-presentation, and the restriction of `f ≫ q` is the composite of the two restrictions by
-`Scheme.Hom.resLE_comp_resLE`.
-
-With `Y` and `S` affine the morphism `f` is replaced by an affine one. Since `f` is flat and
-locally of finite presentation it is open, so its image already comes from a quasi-compact open
-`W ⊆ X` (`IsOpenMap.exists_opens_image_eq_of_prespectralSpace`), and `W` is dominated by an
-affine scheme through a smooth morphism because smoothness is Zariski-local at the source and
-contains the identities (`Scheme.exists_hom_isAffine_of_isZariskiLocalAtSource`). The resulting
-`g : T ⟶ Y` with `T` affine is surjective, flat and locally of finite presentation, and `g ≫ q`
-is smooth as soon as `f ≫ q` is, because the morphism `T ⟶ X` is smooth. For affine schemes
-the surjectivity and flatness of `g` are the faithful flatness of `Γ(Y) ⟶ Γ(T)`
-(`Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine`), so the affine case is exactly the
-algebra statement `DCAG.RingTheory.SmoothDescent.ringHom_smooth_of_faithfullyFlat`.
+* `DCAG.Smooth.smooth_of_comp_of_fppf`: this statement.
+* `DCAG.Smooth.smooth_of_comp_surjective_smooth`: the case of a surjective smooth morphism.
 
 ## References
 
 * [Stacks Project, Tag 02KM](https://stacks.math.columbia.edu/tag/02KM)
 * [Stacks Project, Tag 05B5](https://stacks.math.columbia.edu/tag/05B5)
+* [Stacks Project, Tag 02K5](https://stacks.math.columbia.edu/tag/02K5)
 -/
 
 @[expose] public section
@@ -68,9 +36,8 @@ namespace DCAG.Smooth
 
 variable {X Y S : Scheme.{u}}
 
-/-- A surjective flat morphism locally of finite presentation onto an affine scheme is dominated
-by an affine scheme through a smooth morphism: the image of a quasi-compact open `W ⊆ X` is
-already all of `Y`, and `W` is covered by finitely many affine opens. -/
+/-- For a surjective flat morphism `f : X ⟶ Y` locally of finite presentation with `Y` affine, there
+is a smooth morphism `h : T ⟶ X` with `T` affine and `h ≫ f` surjective. -/
 private theorem exists_affine_smooth_cover (f : X ⟶ Y) [IsAffine Y] [Surjective f] [Flat f]
     [LocallyOfFinitePresentation f] :
     ∃ (T : Scheme.{u}) (h : T ⟶ X), IsAffine T ∧ Smooth h ∧ Surjective (h ≫ f) := by
@@ -96,8 +63,7 @@ private theorem exists_affine_smooth_cover (f : X ⟶ Y) [IsAffine Y] [Surjectiv
   simpa only [Category.assoc] using
     (show Surjective (hT ≫ (Scheme.Opens.ι W ≫ f)) from inferInstance)
 
-/-- The affine case of the descent: with `Y` and `S` affine, the statement is the algebra
-statement for the global sections of an affine cover of `X`. -/
+/-- The case of `smooth_of_comp_of_fppf` where `Y` and `S` are affine. -/
 private theorem smooth_of_comp_of_fppf_affine (f : X ⟶ Y) (q : Y ⟶ S) [IsAffine Y] [IsAffine S]
     [Surjective f] [Flat f] [LocallyOfFinitePresentation f] [Smooth (f ≫ q)] : Smooth q := by
   obtain ⟨T, h, hT, hh, hs⟩ := exists_affine_smooth_cover f
@@ -115,9 +81,8 @@ private theorem smooth_of_comp_of_fppf_affine (f : X ⟶ Y) (q : Y ⟶ S) [IsAff
   simpa only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp] using
     HasRingHomProperty.appTop (P := @Smooth) ((h ≫ f) ≫ q) hsm
 
-/-- **Stacks Project, Tag 05B5 (smooth case).** Smoothness descends along a surjective flat
-morphism which is locally of finite presentation: if `f : X ⟶ Y` is surjective, flat and locally
-of finite presentation and `f ≫ q` is smooth, then `q : Y ⟶ S` is smooth. -/
+/-- Let `f : X ⟶ Y` be surjective, flat and locally of finite presentation. If `f ≫ q` is smooth,
+then so is `q`. -/
 @[stacks 05B5 "smooth_permanence"]
 theorem smooth_of_comp_of_fppf (f : X ⟶ Y) (q : Y ⟶ S) [Surjective f] [Flat f]
     [LocallyOfFinitePresentation f] [Smooth (f ≫ q)] : Smooth q := by
@@ -138,18 +103,12 @@ theorem smooth_of_comp_of_fppf (f : X ⟶ Y) (q : Y ⟶ S) [Surjective f] [Flat 
   have hq'app := hq'.smooth_appLE (isAffineOpen_top _) (isAffineOpen_top _) (by simp)
   dsimp only [q'] at hq'app
   rw [Scheme.Hom.resLE_appLE q e ⊤ ⊤ (by simp)] at hq'app
-  exact (q.appLE_congr e (by simp) (by simp) (fun φ => φ.hom.Smooth)).mpr hq'app
+  exact (q.appLE_congr e (by simp) (by simp) (fun φ ↦ φ.hom.Smooth)).mpr hq'app
 
-/-- **Stacks Project, Tag 02KM (smooth case).** If `f` is surjective and smooth and `f ≫ q` is
-smooth, then `q` is smooth.
-
-This is also Stacks 02K5: there the target of `f ≫ q` is additionally assumed locally of finite
-presentation, which that source's own footnote observes is implied by the other hypotheses. -/
+/-- Let `f : X ⟶ Y` be surjective and smooth. If `f ≫ q` is smooth, then so is `q`. -/
 @[stacks 02KM "smooth_case", stacks 02K5]
 theorem smooth_of_comp_surjective_smooth (f : X ⟶ Y) (q : Y ⟶ S) [Surjective f] [Smooth f]
     [Smooth (f ≫ q)] : Smooth q :=
   smooth_of_comp_of_fppf f q
 
 end DCAG.Smooth
-
-end

@@ -2,63 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SeparatedEtaleDiagonalChartFunctoriality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalChartDecomposition
-import SchemeTheory.EtaleMorphismsOfSchemes.OpenCovariance.Postcompose
-import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.DescentFullyFaithful
-import SchemeTheory.EtaleCohomology.Etale.SupportSections
-import SchemeTheory.EtaleMorphismsOfSchemes.UnramifiedTopological.Sections
-import SchemeTheory.EtaleCohomology.ClosedImmersionsPushforward.LiftingMorphisms
-import SchemeTheory.TopologiesOnSchemes.Etale.Limits
-import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
-import Mathlib.AlgebraicGeometry.Pullbacks
-import Mathlib.AlgebraicGeometry.PullbackCarrier
-import Mathlib.Topology.LocallyClosed
-import SchemeTheory.TopologiesOnSchemes.Etale.SmallEtaleBaseChange
-import Mathlib.AlgebraicGeometry.Morphisms.Finite
-import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-import Mathlib.AlgebraicGeometry.Morphisms.Proper
-import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-import Mathlib.Algebra.Category.Grp.Colimits
-import Mathlib.CategoryTheory.Sites.Point.Skyscraper
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SurjectiveFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
+import SchemeTheory.EtaleMorphismsOfSchemes.OpenImmersionPostcompose
 import SchemeTheory.TopologiesOnSchemes.Etale.BaseChangeCommutation
-import Preliminaries.SitesAndSheaves.Localization.RelocalizeRepresentable
-import Mathlib.CategoryTheory.Adjunction.CompositionIso
 
 /-!
-# The clopen decomposition of a chart by the diagonal is functorial
+# The decomposition of a chart by the diagonal is functorial
 
-Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces over a scheme `S` contained in
-a big fppf site `B`, with relative diagonal `Δ : X ⟶ X ×_Y X`.  For an étale chart `V` of
-`X ×_Y X` the morphism `Δ` cuts `V` into two clopen pieces: the base-changed piece
-`V ×_{X ×_Y X} X` and its complement. This file shows that the decomposition is compatible with a
-morphism of charts `k : W ⟶ V`:
-
-* the base-changed piece `V ×_{X ×_Y X} X` is functorial in `V`, and
-* the image of `W ×_{X ×_Y X} X` in `W` is the preimage of the image of `V ×_{X ×_Y X} X`, so
-  the complementary piece of `W` maps to the complementary piece of `V` over `k`.
+Let `f : X ⟶ Y` be a separated étale morphism of algebraic spaces over `S`, with relative diagonal
+`Δ : X ⟶ X ×_Y X`.  An étale chart `V` of `X ×_Y X` is the disjoint union of the chart
+`V ×_{X ×_Y X} X`, which is open and closed in `V`, and its complement.  This decomposition is
+functorial in `V`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.diagonalChartMap`: the functorial action of `V ↦ V ×_{X ×_Y X} X` on
-  a morphism of charts.
-* `AlgebraicGeometry.Space.diagonalChartComplementMap`: the induced morphism of complementary
-  pieces.
+* `AlgebraicGeometry.Space.diagonalChartMap`: the morphism of the charts `V ×_{X ×_Y X} X`.
+* `AlgebraicGeometry.Space.diagonalChartComplementMap`: the morphism of the complements.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.range_toScheme_map_snd_of_factor` and
-  `AlgebraicGeometry.Space.range_chartSchemeMap_diagonalChartHom_comap`: the image of the
-  cartesian projection at `W` is the preimage along `k` of the image at `V`.
-* `AlgebraicGeometry.Space.diagonalChartMap_comp_diagonalChartHom` and
+* `AlgebraicGeometry.Space.range_toScheme_map_snd_of_factor`: the image of the projection is
+  compatible with base change along a morphism of charts.
+* `AlgebraicGeometry.Space.diagonalChartMap_comp_diagonalChartHom`,
   `AlgebraicGeometry.Space.diagonalChartComplementMap_comp_diagonalChartComplementHom`: both
-  induced morphisms commute with the inclusions into the ambient charts.
+  morphisms commute with the inclusions into the charts.
 
 ## References
 
@@ -79,8 +54,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Inclusions of opens and the inclusion into the ambient chart -/
 
-/-- The morphism of open subcharts induced by an inclusion of opens is a morphism over the
-ambient chart. -/
+/-- The morphism of open subcharts of an inclusion of opens is a morphism over the chart. -/
 theorem openChartHomOfLE_comp_openChartInclusion (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (U : SmallEtale B S hS F) {O O' : (chartScheme U).Opens} (h : O ≤ O') :
     openChartHomOfLE B S hS F U h ≫ openChartInclusion B S hS F U O' =
@@ -92,8 +66,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-! ### Functoriality of the base-changed piece -/
 
-/-- The functorial action on a morphism of charts of the base-changed chart
-`V ↦ V ×_{X ×_Y X} X`. -/
+/-- The morphism `W ×_{X ×_Y X} X ⟶ V ×_{X ×_Y X} X` of a morphism of charts `W ⟶ V`. -/
 noncomputable abbrev diagonalChartMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
@@ -103,7 +76,7 @@ noncomputable abbrev diagonalChartMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     ((smallBaseChange B S hS (selfFibreDiagonal B S hS f)
       (relativelyRepresentable_selfFibreDiagonal B S hS f hsep)).map k)
 
-/-- The base-changed piece is functorial over the ambient chart. -/
+/-- `diagonalChartMap` commutes with the inclusions into the charts. -/
 theorem diagonalChartMap_comp_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
@@ -115,9 +88,8 @@ theorem diagonalChartMap_comp_diagonalChartHom (f : X ⟶ Y) (het : IsEtale B S 
 
 /-! ### The image comparison -/
 
-/-- If an étale chart `g` of `X ×_Y X` is the composite of a morphism `v` of the big fppf site
-with a chart `V`, then the image of the cartesian projection of the base change of `Δ` along `g`
-is the preimage along `v` of the image of the cartesian projection at `V`. -/
+/-- Let the étale chart `g` of `X ×_Y X` be the composite of `v` with a chart `V`.  The image of the
+projection to the base change of `Δ` along `g` is the preimage along `v` of the image at `V`. -/
 theorem range_toScheme_map_snd_of_factor (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     (V : SmallEtale B S hS (selfFibreSquare B S hS f).1)
@@ -141,8 +113,7 @@ theorem range_toScheme_map_snd_of_factor (f : X ⟶ Y) (het : IsEtale B S hS f.h
       Set.range (pullback.fst (T.map v) (T.map (hrep.snd V.obj.hom))) := by
     rw [← PreservesPullback.iso_hom_fst T v (hrep.snd V.obj.hom)]
     exact AlgebraicGeometry.SmallEtale.scheme_range_comp_iso _ _
-  rw [h1, h2, AlgebraicGeometry.IsOpenImmersion.range_pullbackFst]
-  rfl
+  exact h1.trans (h2.trans (AlgebraicGeometry.IsOpenImmersion.range_pullbackFst _ _))
 
 /-- The image of the diagonal at `W` is the preimage along `k` of the image at `V`. -/
 private theorem diagonalChartRange_eq_comap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
@@ -161,12 +132,10 @@ theorem diagonalChartComplementOpens_le_comap (f : X ⟶ Y) (het : IsEtale B S h
     (hsep : IsSeparated B S hS f.hom)
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
     diagonalChartComplementOpens B S hS f het hsep W ≤
-      chartSchemeMap k ⁻¹ᵁ diagonalChartComplementOpens B S hS f het hsep V := by
-  exact fun x hx hmem ↦ hx ((diagonalChartRange_eq_comap B S hS f het hsep k).ge hmem)
+      chartSchemeMap k ⁻¹ᵁ diagonalChartComplementOpens B S hS f het hsep V :=
+  fun _ hx hmem ↦ hx ((diagonalChartRange_eq_comap B S hS f het hsep k).ge hmem)
 
-/-- The morphism of complementary pieces induced by a morphism of charts: restrict the morphism
-to the complement at `V` and its preimage, then include the complement at `W` into that
-preimage. -/
+/-- The morphism of the complements of the diagonal of a morphism of charts `W ⟶ V`. -/
 noncomputable def diagonalChartComplementMap (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
@@ -177,7 +146,7 @@ noncomputable def diagonalChartComplementMap (f : X ⟶ Y) (het : IsEtale B S hS
     openChartRestrict B S hS (selfFibreSquare B S hS f).1 k
       (diagonalChartComplementOpens B S hS f het hsep V)
 
-/-- The complementary piece is functorial over the ambient chart. -/
+/-- `diagonalChartComplementMap` commutes with the inclusions into the charts. -/
 theorem diagonalChartComplementMap_comp_diagonalChartComplementHom (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
     {W V : SmallEtale B S hS (selfFibreSquare B S hS f).1} (k : W ⟶ V) :
@@ -195,5 +164,3 @@ theorem diagonalChartComplementMap_comp_diagonalChartComplementHom (f : X ⟶ Y)
             (diagonalChartComplementOpens_le_comap B S hS f het hsep k)))))
 
 end AlgebraicGeometry.Space
-
-end

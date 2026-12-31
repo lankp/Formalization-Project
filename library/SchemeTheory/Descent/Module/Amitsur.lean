@@ -2,60 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Module/Amitsur.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SimplicialMethods.ConstantCofaceMapComplex
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Homology.Augment
-public import Mathlib.Algebra.Homology.QuasiIso
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.AlgebraicTopology.CechNerve
-public import Preliminaries.SimplicialMethods.SimplicialObject.Homotopy.Cosimplicial
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SimplicialMethods.ConstantCofaceMapComplex
+public import Preliminaries.SimplicialMethods.SimplicialObject.CechConerve
 
 /-!
-# Exactness of the Amitsur complex for a split algebra
+# The Amitsur complex
 
-For a commutative algebra `A` over `R` and an `R`-module `M`, we form the augmented
-Amitsur cochain complex by applying `- ⊗[R] M` to the augmented Čech conerve of
-`R → A` and then taking the alternating coface-map complex.
+For an `R`-algebra `A` and an `R`-module `M`, the Amitsur complex is
+`M → A ⊗[R] M → A ⊗[R] A ⊗[R] M → ⋯`.
 
 ## Main definitions
 
-* `AlgebraicTopology.amitsurExtendedCochainComplex`: the extended Amitsur cochain complex.
-* `AlgebraicTopology.extendedAlternatingCofaceMapComplex`: the alternating coface-map complex
-  of an augmented cosimplicial object, extended on the left.
-
-## Implementation notes
-
-The rings and coefficient module have independent universes. We lift `R` and `A`
-to a common universe to form the Čech conerve over the lifted `R`, tensor with `M`,
-and restrict scalars back to `R`. The initial term is `ULift M`, identified with
-the tensor of the lifted `R` and `M` by the canonical lift equivalence and left
-unitor. Thus, up to these canonical identifications, the complex is indexed in
-nonnegative degrees as
-`M → A ⊗[R] M → A ⊗[R] A ⊗[R] M → ⋯`; this shifts the source's nonzero
-terms by one. Exactness is expressed by `HomologicalComplex.Acyclic`.
-
-The retraction supplied by the section induces a map from the Čech conerve to the constant
-cosimplicial object on the base; it and its compatibilities with the augmentation are the
-general facts in `CategoryTheory.Arrow.cechSectionMap` and its neighbours, so the argument here
-only has to transport them along the coefficient functor and compare homology.  The exactness in
-positive degrees of the Moore complex of that constant cosimplicial object — its differentials
-being `0, 1, 0, 1, …` — is
-`AlgebraicTopology.constantAlternatingCofaceMapComplex_exactAt` of
-`library/Preliminaries/SimplicialMethods/ConstantCofaceMapComplex.lean`, where it is proved for an
-arbitrary abelian category; it used to be four private lemmas here.
+* `AlgebraicTopology.extendedAlternatingCofaceMapComplex`: the alternating coface map complex of an
+  augmented cosimplicial object, with the augmentation.
+* `AlgebraicTopology.amitsurExtendedCochainComplex`: the Amitsur complex.
 
 ## References
 
-* [Stacks, Tag 023L](https://stacks.math.columbia.edu/tag/023L)
+* [Stacks Project, Tag 023L](https://stacks.math.columbia.edu/tag/023L)
 -/
 
 @[expose] public section
@@ -92,8 +70,8 @@ private lemma augmentation_condition {C : Type u} [Category.{v} C] [Preadditive 
       (Preadditive.comp_add _ _ _ _ _ _).trans (congrArg (_ + ·) (Preadditive.comp_neg _ _))
     _ = 0 := by rw [h₀, h₁, add_neg_cancel]
 
-/-- The alternating coface-map complex of an augmented cosimplicial object, extended on
-the left along a morphism to its augmentation object. -/
+/-- The alternating coface map complex of an augmented cosimplicial object `X`, extended on the left
+by a morphism `e` to the augmentation. -/
 def extendedAlternatingCofaceMapComplex {C : Type u} [Category.{v} C] [Preadditive C]
     (X : CosimplicialObject.Augmented C) (Y : C) (e : Y ⟶ X.left) :
     CochainComplex C ℕ :=
@@ -108,7 +86,7 @@ def extendedAlternatingCofaceMapComplex {C : Type u} [Category.{v} C] [Preadditi
 variable (R : Type u) (A : Type v) (M : Type w) [CommRing R] [CommRing A] [Algebra R A]
   [AddCommGroup M] [Module R M]
 
-/-- Tensor an algebra with a coefficient module, allowing independent universes. -/
+/-- The functor `S ↦ S ⊗[R] M` from commutative `R`-algebras to `R`-modules. -/
 def tensorModuleFunctor : CommAlgCat.{v} R ⥤ ModuleCat.{max v w} R where
   obj S := ModuleCat.of R (TensorProduct R S M)
   map f := ModuleCat.ofHom (LinearMap.rTensor M f.hom.toLinearMap)
@@ -123,13 +101,12 @@ def tensorModuleFunctor : CommAlgCat.{v} R ⥤ ModuleCat.{max v w} R where
     ext s m
     rfl
 
-/-- The algebra map, with both rings lifted to a common universe. -/
+/-- The algebra map `R → A`, with both rings lifted to one universe. -/
 def algebraMapArrow : Arrow (CommAlgCat.{max u v} (ULift.{v} R)) := by
   letI : Algebra (ULift.{v} R) (ULift.{u} A) := ULift.algebra' R (ULift.{u} A)
   exact Arrow.mk (CommAlgCat.ofHom (Algebra.ofId (ULift.{v} R) (ULift.{u} A)))
 
-/-- The augmented cosimplicial `R`-module obtained from the Čech conerve of `R → A` by
-tensoring with the coefficient module. -/
+/-- The augmented cosimplicial `R`-module given by the Čech conerve of `R → A` tensored with `M`. -/
 noncomputable def amitsurAugmentation :
     CosimplicialObject.Augmented (ModuleCat.{max u v w} R) :=
   (CosimplicialObject.Augmented.whiskeringObj _ _
@@ -137,8 +114,7 @@ noncomputable def amitsurAugmentation :
       ModuleCat.restrictScalars (algebraMap R (ULift.{v} R)))).obj
     (algebraMapArrow R A).augmentedCechConerve
 
-/-- The extended Amitsur cochain complex
-`M → A ⊗[R] M → A ⊗[R] A ⊗[R] M → ⋯`, up to canonical universe lifts. -/
+/-- The Amitsur complex `M → A ⊗[R] M → A ⊗[R] A ⊗[R] M → ⋯`, up to universe lifts. -/
 noncomputable def amitsurExtendedCochainComplex :
     CochainComplex (ModuleCat.{max u v w} R) ℕ :=
   extendedAlternatingCofaceMapComplex (amitsurAugmentation R A M)

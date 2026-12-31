@@ -2,56 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Discriminant/DualizingModuleChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.WeaklyEtale
 public import Mathlib.LinearAlgebra.Span.TensorProduct
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.RingTheory.RingHom.Flat
-public import SchemeTheory.DiscriminantsAndDifferents.NoetherDifferent.Pairing
+public import Mathlib.RingTheory.Coalgebra.CoassocSimps
+public import Mathlib.RingTheory.PiTensorProduct
+public import SchemeTheory.DiscriminantsAndDifferents.DualizingModule
+public import SchemeTheory.DiscriminantsAndDifferents.OpenImmersionOfAway
 
 /-!
-# Changing the finite algebra in a relative dualizing module
+# Changing the intermediate algebra of a relative dualizing module
 
-Let `A → B` be a quasi-finite map of Noetherian rings and let `A → B' → B` be a finite-open
-factorization, so that the relative dualizing module is `ω = Hom_A(B', A) ⊗_{B'} B`. This file
-shows that enlarging `B'` inside `B` does not change `ω`: if `B' → D` is a map to a finite
-`A`-algebra `D` that embeds in `B` and is compatible with the maps to `B`, then
-`Hom_A(D, A) ⊗_D B` and `ω` are canonically isomorphic as `B`-modules.
-
-The mechanism is a pushout. Flatness of `B` over `B'` and the fact that `B' → B` is a ring
-epimorphism force `B ⊗_{B'} D ≅ B`, and the dual of `D` over `A` is computed from the dual of
-`B'` by the adjunction between restriction of scalars and the `B'`-linear dual.
+Let `A → F → B` be a finite-open factorization and `D` a finite `F`-algebra in `B`. The algebra `D`
+gives the same relative dualizing module `Hom_A(F, A) ⊗_F B ≅ Hom_A(D, A) ⊗_D B`.
 
 ## Main definitions
 
-* `DCAG.Discriminant.dualRestrictLinear` restricts an `A`-linear functional along an algebra
-  map, as a linear map over the smaller algebra.
-* `DCAG.Discriminant.dualHomModule` is the module structure of an algebra on the linear maps
-  out of it.
-* `DCAG.Discriminant.dualAdjunction` identifies the `A`-linear dual of `C` with the `F`-linear
-  maps from `C` to the `A`-linear dual of `F`.
-* `DCAG.Discriminant.dualizingModule_commonChange` compares the two scalar extensions across
-  a pushout square.
-* `DCAG.Discriminant.finiteAlgebraChangeToF` and
-  `DCAG.Discriminant.finiteSubalgebraChangeToF` are the resulting comparisons with the
-  relative dualizing module.
+* `DCAG.Discriminant.dualAdjunction`: for a tower `A → F → C`, the `A`-linear dual of `C` is the
+  module of `F`-linear maps from `C` to the `A`-linear dual of `F`.
+* `DCAG.Discriminant.dualizingModule_commonChange`: base change of the dual along a pushout square:
+  for a tower `A → F → C` with `C` finitely presented over `F`, `B` flat over `F`, and
+  `B ⊗_F C ≅ B`, the dual of `C` and the dual of `F` induce the same `B`-module after scalar
+  extension.
+* `DCAG.Discriminant.finiteAlgebraChangeToF`: computing the relative dualizing module of `F` through
+  a larger finite algebra `D` that embeds in the target gives the same `B`-module.
+* `DCAG.Discriminant.finiteSubalgebraChangeToF`: the comparison of `finiteAlgebraChangeToF` for a
+  finite subalgebra of the target.
 
 ## Main results
 
-* `DCAG.Discriminant.finiteOpenFactorization_flat`: the target of a finite-open factorization
-  is flat over the intermediate algebra.
-* `DCAG.Discriminant.isPushout_of_flat_epi_of_injective`: a flat epimorphism makes every
-  intermediate algebra embedded in the target into a pushout square.
-
-## Implementation notes
-
-The `B'`-module structure on `Hom_A(B', A)` is `DCAG.Discriminant.algebraDualModule`, which is
-not a global instance; every statement that needs it supplies it with `letI`, as the
-construction of `DCAG.Discriminant.dualizingModule` does.
+* `DCAG.Discriminant.finiteOpenFactorization_flat`: the target of a finite-open factorization is
+  flat over the intermediate algebra: the induced morphism of spectra is an open immersion.
+* `DCAG.Discriminant.isPushout_of_flat_epi_of_injective`: if `B` is flat over `F` and `F → B` is a
+  ring epimorphism, then any intermediate algebra `C` with `C → B` injective makes `B ⊗_F C ≅ B`,
+  that is, the square `F → B`, `F → C`, `C → B` is a pushout.
 
 ## References
 
@@ -66,8 +54,8 @@ namespace DCAG.Discriminant
 
 open scoped TensorProduct
 
-/-- The module structure of a commutative algebra `C` on the `F`-linear maps out of `C`,
-given by precomposition with multiplication. -/
+/-- The module structure of a commutative algebra `C` on the `F`-linear maps out of `C`, given by
+precomposition with multiplication. -/
 @[instance_reducible]
 def dualHomModule
     {F C M : Type*} [CommRing F] [CommRing C] [AddCommGroup M]
@@ -93,9 +81,8 @@ theorem dualHomModule_smul_apply
     letI : Module C (C →ₗ[F] M) := dualHomModule
     (c • f) x = f (c * x) := rfl
 
-/-- For a tower `A → F → C`, the `A`-linear dual of `C` is the module of `F`-linear maps from
-`C` to the `A`-linear dual of `F`. This is the adjunction between restriction of scalars along
-`F → C` and the `F`-linear dual. -/
+/-- For a tower `A → F → C`, the `A`-linear dual of `C` is the module of `F`-linear maps from `C` to
+the `A`-linear dual of `F`. -/
 noncomputable def dualAdjunction
     {A F C : Type*} [CommRing A] [CommRing F] [CommRing C]
     [Algebra A F] [Algebra A C] [Algebra F C] [IsScalarTower A F C] :
@@ -106,9 +93,9 @@ noncomputable def dualAdjunction
   let : Module C (Module.Dual A C) := algebraDualModule A C
   let : Module F (Module.Dual A F) := algebraDualModule A F
   let : Module C (C →ₗ[F] Module.Dual A F) := dualHomModule
-  let adj : Module.Dual A C → C →ₗ[F] Module.Dual A F := fun φ =>
-    { toFun := fun c =>
-        { toFun := fun a => φ (c * algebraMap F C a)
+  let adj : Module.Dual A C → C →ₗ[F] Module.Dual A F := fun φ ↦
+    { toFun := fun c ↦
+        { toFun := fun a ↦ φ (c * algebraMap F C a)
           map_add' := by intro a b; simp [map_add, mul_add]
           map_smul' := by
             intro a x
@@ -117,7 +104,7 @@ noncomputable def dualAdjunction
               algebraMap A A a * φ (c * algebraMap F C x)
             rw [map_mul (algebraMap F C)]
             have hmap : algebraMap F C (algebraMap A F a) = algebraMap A C a :=
-              congrArg (fun f : A →+* C => f a) (IsScalarTower.algebraMap_eq A F C).symm
+              congrArg (fun f : A →+* C ↦ f a) (IsScalarTower.algebraMap_eq A F C).symm
             rw [hmap]
             calc
               φ (c * (algebraMap A C a * algebraMap F C x)) =
@@ -137,16 +124,16 @@ noncomputable def dualAdjunction
           φ (c * algebraMap F C (b * x))
         simp only [map_mul]
         congr 1; ring }
-  let unadj : (C →ₗ[F] Module.Dual A F) → Module.Dual A C := fun ψ =>
-    { toFun := fun c => ψ c 1
-      map_add' := by intro c d; exact congrArg (fun f : Module.Dual A F => f 1) (ψ.map_add c d)
+  let unadj : (C →ₗ[F] Module.Dual A F) → Module.Dual A C := fun ψ ↦
+    { toFun := fun c ↦ ψ c 1
+      map_add' := by intro c d; exact congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_add c d)
       map_smul' := by
         intro a c
         simp only [Algebra.smul_def]
-        have hs := congrArg (fun f : Module.Dual A F => f 1) (ψ.map_smul (algebraMap A F a) c)
+        have hs := congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_smul (algebraMap A F a) c)
         have hA := (ψ c).map_smul a (1 : F)
         have hcomp : algebraMap F C (algebraMap A F a) = algebraMap A C a :=
-          congrArg (fun f : A →+* C => f a) (IsScalarTower.algebraMap_eq A F C).symm
+          congrArg (fun f : A →+* C ↦ f a) (IsScalarTower.algebraMap_eq A F C).symm
         rw [Algebra.smul_def, hcomp, algebraDualModule_smul_apply] at hs
         change ψ (algebraMap A C a * c) 1 = algebraMap A A a * ψ c 1
         have hA' : ψ c (algebraMap A F a * 1) = algebraMap A A a * ψ c 1 := by
@@ -177,8 +164,8 @@ noncomputable def dualAdjunction
   · intro φ ψ h
     apply LinearMap.ext
     intro c
-    have h' := congrArg (fun f : C →ₗ[F] Module.Dual A F => f c) h
-    have hz := congrArg (fun f : Module.Dual A F => f 1) h'
+    have h' := congrArg (fun f : C →ₗ[F] Module.Dual A F ↦ f c) h
+    have hz := congrArg (fun f : Module.Dual A F ↦ f 1) h'
     simpa [L, adj] using hz
   · intro ψ
     refine ⟨unadj ψ, ?_⟩
@@ -187,13 +174,13 @@ noncomputable def dualAdjunction
     intro c
     apply LinearMap.ext
     intro a
-    have hs := congrArg (fun f : Module.Dual A F => f 1) (ψ.map_smul a c)
+    have hs := congrArg (fun f : Module.Dual A F ↦ f 1) (ψ.map_smul a c)
     calc
       ψ (c * algebraMap F C a) 1 = ψ (algebraMap F C a * c) 1 := by rw [mul_comm c]
       _ = ψ c a := by simpa [Algebra.smul_def, algebraDualModule_smul_apply] using hs
 
-/-- The target of a finite-open factorization is flat over the intermediate algebra: the
-induced morphism of spectra is an open immersion, hence flat. -/
+/-- The target of a finite-open factorization is flat over the intermediate algebra: the induced
+morphism of spectra is an open immersion. -/
 theorem finiteOpenFactorization_flat
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B) : Module.Flat F.middle B := by
@@ -209,9 +196,9 @@ theorem finiteOpenFactorization_flat
   have hf : RingHom.Flat f := (RingHom.Flat.ulift_iff (f := f)).mp hFlatRing
   exact (RingHom.flat_algebraMap_iff (R := F.middle) (S := B)).mp hf
 
-/-- If `B` is flat over `F` and `F → B` is a ring epimorphism, then any intermediate algebra
-`C` with `C → B` injective makes `B ⊗_F C ≅ B`, that is, the square `F → B`, `F → C`, `C → B`
-is a pushout. -/
+/-- If `B` is flat over `F` and `F → B` is a ring epimorphism, then any intermediate algebra `C`
+with `C → B` injective makes `B ⊗_F C ≅ B`, that is, the square `F → B`, `F → C`, `C → B` is a
+pushout. -/
 theorem isPushout_of_flat_epi_of_injective
     {F B C : Type*} [CommRing F] [CommRing B] [CommRing C]
     [Algebra F B] [Algebra F C] [Algebra C B] [IsScalarTower F C B]
@@ -222,7 +209,7 @@ theorem isPushout_of_flat_epi_of_injective
   let P : Submodule F B := i.toLinearMap.range
   let eP : C ≃ₗ[F] P :=
     LinearEquiv.ofBijective i.toLinearMap.rangeRestrict
-      ⟨fun x y h => hinj (Subtype.ext_iff.mp h), fun x => by
+      ⟨fun x y h ↦ hinj (Subtype.ext_iff.mp h), fun x ↦ by
         obtain ⟨c, hc⟩ := x.property
         exact ⟨c, Subtype.ext hc⟩⟩
   let eAdd := TensorProduct.congr (LinearEquiv.refl F B) eP
@@ -246,11 +233,11 @@ theorem isPushout_of_flat_epi_of_injective
     simp [e, eTensor, eSpan, eAdd, P, i,
       Submodule.tensorEquivSpan_apply_tmul]
     rfl
-  exact Algebra.IsPushout.mk (IsBaseChange.of_equiv e (fun c => he c))
+  exact Algebra.IsPushout.mk (IsBaseChange.of_equiv e (fun c ↦ he c))
 
 /-- Base change of the dual along a pushout square: for a tower `A → F → C` with `C` finitely
-presented over `F`, `B` flat over `F`, and `B ⊗_F C ≅ B`, the dual of `C` and the dual of `F`
-induce the same `B`-module after scalar extension. -/
+presented over `F`, `B` flat over `F`, and `B ⊗_F C ≅ B`, the dual of `C` and the dual of `F` induce
+the same `B`-module after scalar extension. -/
 noncomputable def dualizingModule_commonChange
     {A F C B : Type*} [CommRing A] [CommRing F] [CommRing C] [CommRing B]
     [Algebra A F] [Algebra A C] [Algebra A B] [Algebra F C] [Algebra F B] [Algebra C B]
@@ -278,7 +265,7 @@ noncomputable def dualizingModule_commonChange
         simp only [Algebra.smul_def]
         ring
       _ = (f • ψ (c * z)) x :=
-        congrArg (fun φ : Module.Dual A F => φ x) (ψ.map_smul f (c * z))
+        congrArg (fun φ : Module.Dual A F ↦ φ x) (ψ.map_smul f (c * z))
       _ = ψ (c * z) (f * x) := by simp [algebraDualModule_smul_apply]⟩
   let : Module B (Module.Dual A C ⊗[C] B) :=
     (TensorProduct.comm C (Module.Dual A C) B).toAddEquiv.module B
@@ -313,14 +300,14 @@ noncomputable def dualizingModule_commonChange
     LinearEquiv.arrowCongr ePush.toLinearEquiv (LinearEquiv.refl B (B ⊗[F] Module.Dual A F))
   let eEval : (B →ₗ[B] (B ⊗[F] Module.Dual A F)) ≃ₗ[B]
       (B ⊗[F] Module.Dual A F) :=
-    { toFun := fun f => f 1
-      invFun := fun m =>
-        { toFun := fun b => b • m
-          map_add' := fun _ _ => add_smul _ _ _
-          map_smul' := fun _ _ => mul_smul _ _ _ }
+    { toFun := fun f ↦ f 1
+      invFun := fun m ↦
+        { toFun := fun b ↦ b • m
+          map_add' := fun _ _ ↦ add_smul _ _ _
+          map_smul' := fun _ _ ↦ mul_smul _ _ _ }
       left_inv := by
         intro f
-        refine LinearMap.ext fun b => ?_
+        refine LinearMap.ext fun b ↦ ?_
         simpa using (f.map_smul b (1 : B)).symm
       right_inv := by intro m; simp
       map_add' := by intro f g; rfl
@@ -335,8 +322,8 @@ noncomputable def dualizingModule_commonChange
       simp)
   exact eSwap₁.trans (eAdj.trans (eCancel.trans (eBase.trans (eArrow.trans (eEval.trans eSwap₂)))))
 
-/-- Computing the relative dualizing module of `F` through a larger finite algebra `D` that
-embeds in the target gives the same `B`-module. -/
+/-- Computing the relative dualizing module of `F` through a larger finite algebra `D` that embeds
+in the target gives the same `B`-module. -/
 noncomputable def finiteAlgebraChangeToF
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     [IsNoetherianRing A]
@@ -354,7 +341,7 @@ noncomputable def finiteAlgebraChangeToF
       exact (r.commutes a).symm)
     letI : IsScalarTower F.middle D B := IsScalarTower.of_algebraMap_eq (by
       intro a
-      have hh := congrArg (fun f : F.middle →ₐ[A] B => f a) hcomp
+      have hh := congrArg (fun f : F.middle →ₐ[A] B ↦ f a) hcomp
       change algebraMap F.middle B a = algebraMap D B (r a)
       exact hh.symm)
     letI : Module D (Module.Dual A D) := algebraDualModule A D
@@ -368,7 +355,7 @@ noncomputable def finiteAlgebraChangeToF
     exact (r.commutes a).symm)
   let : IsScalarTower F.middle D B := IsScalarTower.of_algebraMap_eq (by
     intro a
-    have hh := congrArg (fun f : F.middle →ₐ[A] B => f a) hcomp
+    have hh := congrArg (fun f : F.middle →ₐ[A] B ↦ f a) hcomp
     change algebraMap F.middle B a = algebraMap D B (r a)
     exact hh.symm)
   let : Module.Flat F.middle B := finiteOpenFactorization_flat F
@@ -413,7 +400,7 @@ noncomputable def finiteSubalgebraChangeToF
     letI : IsScalarTower F.middle C B := IsScalarTower.of_algebraMap_eq (by
       intro a
       rw [RingHom.algebraMap_toAlgebra, RingHom.algebraMap_toAlgebra]
-      have hh := congrArg (fun f : F.middle →ₐ[A] B => f a) hcomp
+      have hh := congrArg (fun f : F.middle →ₐ[A] B ↦ f a) hcomp
       simpa using hh.symm)
     Module.Dual A C ⊗[C] B ≃ₗ[B] dualizingModule F :=
   finiteAlgebraChangeToF F hfin r hcomp Subtype.val_injective

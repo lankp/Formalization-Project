@@ -61,8 +61,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -75,7 +73,7 @@ theorem isInvertible_upperShriek_structureQcObj_iff_of_isAffine {U V : BigFppfOv
     [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
     [Flat ((BigFppfOver.toScheme B S hS).map g)]
-    (hUN : IsNoetherian B S hS B.contains_terminal (representedSpace U).1)
+    (hUN : IsNoetherian B S hS (representedSpace U).1)
     (hc : ∀ y, IsLocallyNoetherian (((BigFppfOver.toScheme B S hS).map g).fiber y))
     (c : Compactification (representedSpaceMap B S hS g)) :
     @IsInvertible _ _ (Mates.monoidalD (representedSpace V))
@@ -110,7 +108,7 @@ Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian 
 Then $f$ is Gorenstein if, and only if, $f^!\mathcal{O}_X$ is invertible. -/
 @[paper GL26b "lem:Gorenstein_morphism_iff_invertible"]
 theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj {Y X : AlgebraicSpaces B S hS}
-    {f : Y ⟶ X} (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hf : IsProper B S hS f.hom)
+    {f : Y ⟶ X} (hXN : IsNoetherian B S hS X.1) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (c : Compactification f) :
     Space.IsGorenstein B S hS f.hom ↔ @IsInvertible _ _ (Mates.monoidalD Y)
       ((upperShriek c hXN.1 hXN.2.1).obj (structureQcObj X)).obj := by

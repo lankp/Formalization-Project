@@ -2,46 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Defs/Dimension/ResidueField.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.ResidueField
 public import Mathlib.FieldTheory.FinTrdeg
-public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
 public import Mathlib.RingTheory.HopkinsLevitzki
 public import Mathlib.RingTheory.Ideal.Height
+public import SchemeTheory.Varieties.Defs.Dimension.NoetherianFibre
 
 /-!
 # Residue fields of a scheme over a field
 
-Let `f : X ⟶ Spec k` be a scheme over a field. Each residue field `κ(x)` is a `k`-algebra
-through the composite of global sections with evaluation at `x`, and when `f` is locally of
-finite type that extension is finitely generated, hence of finite transcendence degree. A
-morphism which is surjective on stalks induces an isomorphism of residue fields, so it does not
-change the transcendence degree.
+Let `f : X ⟶ Spec k` be a scheme over a field. The residue field `κ(x)` at a point `x` is a
+`k`-algebra by the composite of `k ⟶ Γ(X, ⊤)` with the evaluation at `x`. If `f` is locally of
+finite type, then `κ(x)` is a finitely generated extension of `k`.
 
 ## Main results
 
-* `AlgebraicGeometry.spec_residueField_essFiniteType`: the residue field of `Spec k` at a point
-  is a finitely generated extension of `k`.
 * `AlgebraicGeometry.residueField_isScalarTower`: the `k`-algebra structure on `κ(x)` factors
-  through the residue field of the base at `f x`.
-* `AlgebraicGeometry.residueField_essFiniteType` and
-  `AlgebraicGeometry.residueField_finTrdeg`: for `f` locally of finite type, `κ(x)` is a
-  finitely generated extension of `k`, and so has finite transcendence degree.
+  through the residue field of `Spec k` at `f x`.
+* `AlgebraicGeometry.residueField_essFiniteType`, `AlgebraicGeometry.residueField_finTrdeg`: if `f`
+  is locally of finite type, then `κ(x)` is a finitely generated extension of `k` and has finite
+  transcendence degree.
 * `AlgebraicGeometry.trdeg_residueField_of_surjectiveOnStalks`: a morphism surjective on stalks
   preserves the transcendence degree of residue fields.
-* `AlgebraicGeometry.IsAffineOpen.ringKrullDim_stalk_eq_height`: on an affine open the Krull
-  dimension of a stalk is the height of the corresponding prime.
-
-## Implementation notes
-
-The `k`-algebra structure on a residue field is not an instance; every statement therefore
-introduces it in its own `letI` binding, which is the canonical composite from `k` through
-global sections and evaluation at the point. Transcendence degree is Mathlib's cardinal-valued
-`Algebra.trdeg`.
+* `AlgebraicGeometry.IsAffineOpen.ringKrullDim_stalk_eq_height`: on an affine open the dimension of
+  a local ring is the height of the corresponding prime.
 
 ## References
 
@@ -64,25 +54,13 @@ theorem spec_residueField_essFiniteType (k : Type u) [Field k]
     Algebra.EssFiniteType k ((Spec (.of k)).residueField (f x)) := by
   let : Algebra k ((Spec (.of k)).residueField (f x)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation (f x)).hom.toAlgebra
-  let q := (f x).asIdeal
-  let e := Scheme.Spec.residueFieldIso (.of k) (f x)
-  let : q.IsPrime := (f x).isPrime
-  let : q.IsMaximal := by
-    simpa [q.eq_bot_of_prime] using (Ideal.bot_isMaximal : (⊥ : Ideal k).IsMaximal)
-  have hq' : (algebraMap k q.ResidueField).EssFiniteType :=
-    (RingHom.FiniteType.of_surjective _ q.algebraMap_residueField_surjective).essFiniteType
-  have h := RingHom.EssFiniteType.respectsIso.1
-    (algebraMap k q.ResidueField) e.symm.commRingCatIsoToRingEquiv hq'
-  rw [← RingHom.essFiniteType_algebraMap]
-  convert h
-  change ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation (f x)).hom =
-    e.inv.hom.comp (algebraMap k q.ResidueField)
-  simpa [e, q, Scheme.Γevaluation, Scheme.evaluation, RingHom.comp_assoc] using
-    (congrArg CommRingCat.Hom.hom
-      (Scheme.Spec.algebraMap_residueFieldIso_inv (.of k) (f x))).symm
+  have hf : Function.Surjective (algebraMap k ((Spec (.of k)).residueField (f x))) :=
+    (asIso ((Scheme.ΓSpecIso (.of k)).inv ≫
+      (Spec (.of k)).Γevaluation (f x))).commRingCatIsoToRingEquiv.surjective
+  exact RingHom.essFiniteType_algebraMap.mp (RingHom.FiniteType.of_surjective _ hf).essFiniteType
 
-/-- Evaluating sections at `g y` and then mapping residue fields is evaluating the pulled-back
-sections at `y`. -/
+/-- The value of a global section at `g y`, mapped to the residue field at `y`, is the value at `y`
+of the pullback of the section. -/
 private theorem comp_Γevaluation_comp_residueFieldMap {X Y : Scheme.{u}} (g : Y ⟶ X) (y : Y)
     {R : CommRingCat.{u}} (φ : R ⟶ Γ(X, ⊤)) :
     φ ≫ X.Γevaluation (g y) ≫ g.residueFieldMap y = φ ≫ g.appTop ≫ Y.Γevaluation y := by
@@ -142,8 +120,8 @@ theorem residueField_finTrdeg (k : Type u) [Field k]
   let : Algebra.EssFiniteType k (X.residueField x) := residueField_essFiniteType k f x
   infer_instance
 
-/-- A morphism which is surjective on stalks induces an isomorphism of residue fields, so the
-transcendence degrees of the residue fields at a point and at its image agree. -/
+/-- If a morphism of schemes over a field is surjective on stalks, then the residue fields at a
+point and at its image have the same transcendence degree. -/
 theorem trdeg_residueField_of_surjectiveOnStalks
     (k : Type u) [Field k] {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k))
     (i : Y ⟶ X) [SurjectiveOnStalks i] (y : Y) :
@@ -161,21 +139,17 @@ theorem trdeg_residueField_of_surjectiveOnStalks
     change Function.Surjective (i.stalkMap y ≫ Y.residue y).hom at h
     rw [← Scheme.residue_residueFieldMap i y] at h
     exact Function.Surjective.of_comp (g := (X.residue (i y)).hom) h
-  let e : X.residueField (i y) ≃ₐ[k] Y.residueField y :=
-    { RingEquiv.ofBijective (i.residueFieldMap y).hom
-        ⟨(i.residueFieldMap y).hom.injective, hs⟩ with
-      commutes' := fun a ↦ by
-        have := congrArg CommRingCat.Hom.hom (comp_Γevaluation_comp_residueFieldMap i y
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop))
-        change (i.residueFieldMap y).hom
-          (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (i y)).hom a) =
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ (i ≫ f).appTop ≫ Y.Γevaluation y).hom a
-        rw [Scheme.Hom.comp_appTop]
-        exact congr($this a) }
-  exact e.trdeg_eq
+  have hcomm (a : k) : i.residueFieldMap y (algebraMap k (X.residueField (i y)) a) =
+      algebraMap k (Y.residueField y) a := by
+    have h := comp_Γevaluation_comp_residueFieldMap i y
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)
+    simp only [Category.assoc, ← Scheme.Hom.comp_appTop_assoc] at h
+    exact congr($h a)
+  exact (AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective (i.residueFieldMap y).hom
+    ⟨(i.residueFieldMap y).hom.injective, hs⟩) hcomm).trdeg_eq
 
-/-- On an affine open neighbourhood of `x`, the Krull dimension of the stalk at `x` is the
-height of the prime of the section ring corresponding to `x`. -/
+/-- The dimension of the local ring at a point `x` of an affine open `U` is the height of the prime
+of `Γ(X, U)` corresponding to `x`. -/
 theorem IsAffineOpen.ringKrullDim_stalk_eq_height
     {X : Scheme} {U : X.Opens} (hU : IsAffineOpen U) (x : X) (hx : x ∈ U) :
     ringKrullDim (X.presheaf.stalk x) = (hU.primeIdealOf ⟨x, hx⟩).asIdeal.height :=

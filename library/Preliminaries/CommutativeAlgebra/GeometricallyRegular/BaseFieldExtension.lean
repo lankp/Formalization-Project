@@ -2,42 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyRegular/BaseFieldExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Mathlib.FieldTheory.PurelyInseparable.Tower
+public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Colimit
+public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Smooth
+public import Preliminaries.Tags.EgaSgaAttribute
 import Mathlib.Data.Finset.Functor
+import Mathlib.FieldTheory.PurelyInseparable.Tower
 import Mathlib.RingTheory.RingHom.Etale
 
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Smooth
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Colimit
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-universe u v w
-
 /-!
-# Geometric regularity is insensitive to a separable algebraic base field
-
-Let `k'/k` be a separable algebraic field extension and let `A` be a `k'`-algebra, viewed as a
-`k`-algebra by restriction of scalars. Then `A` is geometrically regular over `k` if and only if
-it is geometrically regular over `k'`.
+# Geometric regularity and separable extensions of the base field
 
 ## Main results
 
-* `DCAG.GeometricallyRegular.SeparableBase.isRegularRing_tensorProduct`: if `A` is
-  geometrically regular over `k`, then `R ⊗[k] A` is a regular ring for every essentially finite
-  type `k`-algebra `R` which is a field, in any universe.
-* `DCAG.GeometricallyRegular.SeparableBase.isGeometricallyRegular_tensorProduct`: geometric
-  regularity is preserved by base change to a finitely generated extension field.
-* `Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable`: for a separable algebraic
-  extension `k'/k` and a `k'`-algebra `A`, geometric regularity of `A` over `k` is equivalent to
-  geometric regularity of `A` over `k'`.
-* `DCAG.FormalFibres.exists_tensorProduct_ringEquiv` and
-  `DCAG.FormalFibres.exists_fiber_ringEquiv`: tensor products and fibres at a prime are carried
-  along compatible ring isomorphisms.
+* `Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable`: let `k'/k` be a separable algebraic
+  field extension. A `k'`-algebra is geometrically regular over `k` if and only if it is so over
+  `k'`.
+* `DCAG.GeometricallyRegular.SeparableBase.isRegularRing_tensorProduct`: if `A` is geometrically
+  regular over `k`, then `K ⊗[k] A` is regular for every finitely generated field extension `K/k` in
+  every universe.
+* `DCAG.GeometricallyRegular.SeparableBase.isGeometricallyRegular_tensorProduct`: `K ⊗[k] A` is then
+  geometrically regular over `K`.
+* `DCAG.FormalFibres.exists_tensorProduct_ringEquiv`, `DCAG.FormalFibres.exists_fiber_ringEquiv`:
+  tensor products and fibres along compatible ring isomorphisms.
 
 ## References
 
@@ -49,13 +39,16 @@ it is geometrically regular over `k'`.
 * [StacksProject 00U2](https://stacks.math.columbia.edu/tag/00U2)
 -/
 
+@[expose] public section
+
+universe u v w
+
 namespace DCAG.GeometricallyRegular.SeparableBase
 
 open scoped TensorProduct
 
 /-- The tensor product over `k` of a separable algebraic extension `k'/k` and a purely inseparable
 extension `L/k` is a field. -/
-@[ega "IV 6.7.4.1" "special case", ega "IV 6.7.6" "special case", sga "1 XIII 2.0.2" "special case"]
 private theorem isField_tensorProduct (k : Type u) (k' : Type v) (L : Type w) [Field k] [Field k']
     [Field L] [Algebra k k'] [Algebra k L] [Algebra.IsSeparable k k']
     [IsPurelyInseparable k L] : IsField (k' ⊗[k] L) := by
@@ -179,7 +172,6 @@ private theorem isGeometricallyRegular_tower_top (k : Type u) (k' : Type v) (A :
 
 /-- If `k'/k` is separable algebraic and `A` is a `k'`-algebra which is geometrically regular over
 `k'`, then `A` is geometrically regular over `k`. -/
-@[ega "IV 6.7.6" "special case"]
 private theorem isGeometricallyRegular_of_tower_top (k : Type u) (k' : Type v) (A : Type w)
     [Field k] [Field k'] [CommRing A] [Algebra k k'] [Algebra k A] [Algebra k' A]
     [IsScalarTower k k' A] [Algebra.IsSeparable k k']
@@ -196,15 +188,8 @@ private theorem isGeometricallyRegular_of_tower_top (k : Type u) (k' : Type v) (
 /-- Let `k'/k` be a separable algebraic field extension and let `A` be a `k'`-algebra, viewed as a
 `k`-algebra by restriction of scalars. Then `A` is geometrically regular over `k` if and only if
 it is geometrically regular over `k'`. -/
-@[stacks 07QH "The source's separable algebraic extension `k'/k` is `Algebra.IsSeparable k k'`, \
-  which already contains algebraicity (`Algebra.IsSeparable.isAlgebraic`); no finiteness is \
-  assumed, the reduction to the finite case being internal to the proof (Lemma 07QG). `A` being \
-  an algebra over `k'` and over `k` at once is `IsScalarTower k k' A`, which pins the \
-  `k`-structure to be the restriction of the `k'`-structure. Geometric regularity is \
-  `Algebra.IsGeometricallyRegular` (Definition 0382), which already implies the Noetherianness \
-  Definition 0382 assumes. Named after Mathlib's `Algebra.isSeparable_tower_top_of_isSeparable`, \
-  `tower_top` naming the right-hand side. See the module docstring."]
-public theorem _root_.Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable (k : Type u)
+@[stacks 07QH]
+theorem _root_.Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparable (k : Type u)
     (k' : Type v) (A : Type w) [Field k] [Field k'] [CommRing A]
     [Algebra k k'] [Algebra k A] [Algebra k' A] [IsScalarTower k k' A] [Algebra.IsSeparable k k'] :
     Algebra.IsGeometricallyRegular k A ↔ Algebra.IsGeometricallyRegular k' A :=
@@ -213,31 +198,17 @@ public theorem _root_.Algebra.isGeometricallyRegular_iff_tower_top_of_isSeparabl
 
 end DCAG.GeometricallyRegular.SeparableBase
 
-@[expose] public section
-
-namespace Algebra
-
-end Algebra
-
-end
-
-/-! ### Transport of tensor products and of fibres along ring isomorphisms
-
-A tensor product and a fibre at a prime are carried along by compatible isomorphisms of the rings
-involved.
--/
+/-! ### Tensor products and fibres along ring isomorphisms -/
 
 section
 
 open scoped TensorProduct
 
-@[expose] public section
-
 namespace DCAG.FormalFibres
 
 /-- An isomorphism of base rings together with compatible isomorphisms of two algebras over
 them induces an isomorphism of the tensor products, sending `a ⊗ₜ k` to `f a ⊗ₜ g k`. -/
-public lemma exists_tensorProduct_ringEquiv
+lemma exists_tensorProduct_ringEquiv
     {R A K S B L : Type*}
     [CommRing R] [CommRing A] [CommRing K] [CommRing S] [CommRing B] [CommRing L]
     [Algebra R A] [Algebra R K] [Algebra S B] [Algebra S L]
@@ -266,7 +237,7 @@ public lemma exists_tensorProduct_ringEquiv
 /-- An isomorphism of rings compatible with isomorphic algebras over them induces an isomorphism
 of the fibres over corresponding primes, compatible with the induced isomorphism of residue
 fields. -/
-public lemma exists_fiber_ringEquiv
+lemma exists_fiber_ringEquiv
     {R A S B : Type*} [CommRing R] [CommRing A] [CommRing S] [CommRing B]
     [Algebra R A] [Algebra S B] (e : R ≃+* S) (f : A ≃+* B)
     (hf : ∀ r, f (algebraMap R A r) = algebraMap S B (e r))
@@ -286,7 +257,5 @@ public lemma exists_fiber_ringEquiv
   rw [hE, map_one]
 
 end DCAG.FormalFibres
-
-end
 
 end

@@ -11,6 +11,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Divi
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ProjectiveBundle.ProjectiveLineBundle
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentBaseChange
 public import SchemeTheory.Divisors.MorphismDivisorClass
+public import SchemeTheory.Varieties.Curves.LargeDegreeVanishing
 import Preliminaries.Categories.Monoidal.AdjunctionUnit
 
 /-!

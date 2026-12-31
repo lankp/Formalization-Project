@@ -2,23 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Descent
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Finiteness.Descent
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.RingTheory.Finiteness.Descent
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
-public import Preliminaries.CommutativeAlgebra.LocalProperties.StandardCover
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -29,39 +20,12 @@ the derived category `D(R)` can be checked after a flat base change which is loc
 after localizing at finitely many elements `f 1, …, f r` generating the unit ideal, or after a
 single faithfully flat ring map `R → R'`.
 
-Everything below lives in the namespace `DCAG.PseudoCoherence`.
-
-## Main definitions
-
-* `localizationAwayFunctorAux`: derived extension of scalars from `R` to its localization `R_f`
-  away from an element `f`.
-
 ## Main results
 
 * `isPseudoCoherentFrom_and_isPseudoCoherent_of_localization`: pseudo-coherence descends from
   a finite principal open cover, Stacks 066D.
 * `isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange`: pseudo-coherence
   descends along a faithfully flat ring map, Stacks 068R.
-
-## Implementation notes
-
-The finite list of elements of the source is represented by a family indexed by a finite type.
-Localization of an object of `D(R)` is the functor induced by the exact extension-of-scalars
-functor along `R → Localization.Away f`; the localization of the cohomology of `K` is computed
-by `localizationAwayHomologyIso`, which is what lets the descent statements of Stacks 00EO
-apply degreewise.
-
-For a general ring map `f : R →+* S` the source and the target ring may live in different
-universes, so the flatness results of `Preliminaries.MoreOnAlgebra.ExtendScalars.Flat`, which pin
-both
-rings to a single universe, are reproved here in the universe-polymorphic form the faithfully
-flat descent argument needs. Scalar extension is applied termwise; for commutative rings this
-is the source's tensor product of the complex with the target ring.
-
-Both descent arguments run by induction on the number of degrees in which the cohomology of `K`
-may fail to vanish, splitting off a finite free module in the top degree at each step and
-replacing `K` by the cone; the two-out-of-three property of pseudo-coherence along a
-distinguished triangle (Stacks 064R) then propagates the conclusion back.
 
 ## References
 
@@ -72,13 +36,9 @@ distinguished triangle (Stacks 064R) then propagates the conclusion back.
 @[expose] public section
 
 -- The change-of-rings functors below elaborate deep instance problems.
-set_option maxRecDepth 4096
-
 open CategoryTheory CategoryTheory.Limits
 open scoped ChangeOfRings
 
--- We use the standard construction of the derived category of an abelian category, which
--- supplies the triangulated structure and the cohomology functors `Hⁱ`.
 attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.PseudoCoherence
@@ -92,41 +52,32 @@ modules and target ring. -/
 instance extendScalars_preservesZeroMorphisms
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] (f : R →+* S) :
     (ModuleCat.extendScalars.{u, v, w} f).PreservesZeroMorphisms :=
-  ⟨fun X Y => by
+  ⟨fun X Y ↦ by
     ext m
     change (1 : S) ⊗ₜ[R,f] ((0 : X →ₗ[R] Y) m) = 0
     simp⟩
 
-/-- Extension of scalars along a flat ring map preserves kernels, in arbitrary universes. -/
-theorem preservesKernel_extendScalars_of_flat
-    {R : Type u} {S : Type v} [CommRing R] [CommRing S]
-    (f : R →+* S) (hf : f.Flat)
-    {X Y : ModuleCat.{w} R} (g : X ⟶ Y) :
-    Limits.PreservesLimit (Limits.parallelPair g 0)
-      (ModuleCat.extendScalars.{u, v, w} f) := by
-  let _ := f.toAlgebra
-  have : Module.Flat R S := hf
-  let F := ModuleCat.extendScalars.{u, v, w} f
+/-- Extension of scalars along a flat map preserves the kernel of a map. -/
+private theorem preservesLimit_extendScalars_of_flat {R : Type u} {S : Type v} [CommRing R]
+    [CommRing S] {f : R →+* S} {X Y : ModuleCat.{w} R} {g : X ⟶ Y}
+    (hcomp0 : (Limits.Fork.ι (ModuleCat.kernelCone g)) ≫ g = 0)
+    (hinjF : Function.Injective ⇑(ModuleCat.Hom.hom ((ModuleCat.extendScalars.{u, v, w} f).map
+      (Limits.Fork.ι (ModuleCat.kernelCone g)))))
+    (wF : (ModuleCat.extendScalars.{u, v, w} f).map (Limits.Fork.ι (ModuleCat.kernelCone g)) ≫
+      (ModuleCat.extendScalars.{u, v, w} f).map g = (ModuleCat.extendScalars.{u, v, w} f).map
+      (Limits.Fork.ι (ModuleCat.kernelCone g)) ≫ 0)
+    (hker : (ModuleCat.Hom.hom ((ModuleCat.extendScalars.{u, v, w} f).map g)).ker =
+      (ModuleCat.Hom.hom ((ModuleCat.extendScalars.{u, v, w} f).map (Limits.Fork.ι
+      (ModuleCat.kernelCone g)))).range) :
+    PreservesLimit (parallelPair g 0) (ModuleCat.extendScalars f) := by
+  let F : ModuleCat R ⥤ ModuleCat S := ModuleCat.extendScalars.{u, v, w} f
   let ι : (ModuleCat.kernelCone g).pt ⟶ X := Limits.Fork.ι (ModuleCat.kernelCone g)
-  have hcomp0 : ι ≫ g = 0 := Limits.KernelFork.condition (ModuleCat.kernelCone g)
-  have hex : Function.Exact ⇑(ModuleCat.Hom.hom ι) ⇑(ModuleCat.Hom.hom g) :=
-    LinearMap.exact_subtype_ker_map (ModuleCat.Hom.hom g)
-  have hinjF : Function.Injective ⇑(ModuleCat.Hom.hom (F.map ι)) :=
-    Module.Flat.lTensor_preserves_injective_linearMap (ModuleCat.Hom.hom ι) Subtype.coe_injective
-  have hexF : Function.Exact ⇑(ModuleCat.Hom.hom (F.map ι)) ⇑(ModuleCat.Hom.hom (F.map g)) :=
-    Module.Flat.lTensor_exact S hex
-  have wF : F.map ι ≫ F.map g = F.map ι ≫ 0 := by
-    rw [Limits.comp_zero, ← F.map_comp, hcomp0, F.map_zero]
-  have hker : (ModuleCat.Hom.hom (F.map g)).ker =
-      (ModuleCat.Hom.hom (F.map ι)).range := hexF.linearMap_ker_eq
-  have hmem : ∀ c, (ModuleCat.Hom.hom (F.map ι)) c ∈
-      (ModuleCat.Hom.hom (F.map g)).ker := by
-    intro c
+  have hmem c : (ModuleCat.Hom.hom (F.map ι)) c ∈ (ModuleCat.Hom.hom (F.map g)).ker := by
     rw [hker]
     exact LinearMap.mem_range_self _ c
   let φ := LinearMap.codRestrict (ModuleCat.Hom.hom (F.map g)).ker
     (ModuleCat.Hom.hom (F.map ι)) hmem
-  have hφinj : Function.Injective φ := fun a b hab => hinjF (congrArg Subtype.val hab)
+  have hφinj : Function.Injective φ := fun a b hab ↦ hinjF (congrArg Subtype.val hab)
   have hφsurj : Function.Surjective φ := by
     rintro ⟨y, hy⟩
     rw [hker] at hy
@@ -150,6 +101,30 @@ theorem preservesKernel_extendScalars_of_flat
   exact Limits.preservesLimit_of_preserves_limit_cone (ModuleCat.kernelIsLimit g)
     (Limits.IsLimit.ofIsoLimit key2 ((Limits.Cone.functoriality _ F).mapIso hforkiso.symm))
 
+/-- Extension of scalars along a flat ring map preserves kernels, in arbitrary universes. -/
+theorem preservesKernel_extendScalars_of_flat
+    {R : Type u} {S : Type v} [CommRing R] [CommRing S]
+    (f : R →+* S) (hf : f.Flat)
+    {X Y : ModuleCat.{w} R} (g : X ⟶ Y) :
+    Limits.PreservesLimit (Limits.parallelPair g 0)
+      (ModuleCat.extendScalars.{u, v, w} f) := by
+  let _ := f.toAlgebra
+  have : Module.Flat R S := hf
+  let F := ModuleCat.extendScalars.{u, v, w} f
+  let ι : (ModuleCat.kernelCone g).pt ⟶ X := Limits.Fork.ι (ModuleCat.kernelCone g)
+  have hcomp0 : ι ≫ g = 0 := Limits.KernelFork.condition (ModuleCat.kernelCone g)
+  have hex : Function.Exact ⇑(ModuleCat.Hom.hom ι) ⇑(ModuleCat.Hom.hom g) :=
+    LinearMap.exact_subtype_ker_map (ModuleCat.Hom.hom g)
+  have hinjF : Function.Injective ⇑(ModuleCat.Hom.hom (F.map ι)) :=
+    Module.Flat.lTensor_preserves_injective_linearMap (ModuleCat.Hom.hom ι) Subtype.coe_injective
+  have hexF : Function.Exact ⇑(ModuleCat.Hom.hom (F.map ι)) ⇑(ModuleCat.Hom.hom (F.map g)) :=
+    Module.Flat.lTensor_exact S hex
+  have wF : F.map ι ≫ F.map g = F.map ι ≫ 0 := by
+    rw [Limits.comp_zero, ← F.map_comp, hcomp0, F.map_zero]
+  have hker : (ModuleCat.Hom.hom (F.map g)).ker =
+      (ModuleCat.Hom.hom (F.map ι)).range := hexF.linearMap_ker_eq
+  exact preservesLimit_extendScalars_of_flat hcomp0 hinjF wF hker
+
 /-- Extension of scalars along a flat ring map preserves finite limits, in arbitrary
 universes. -/
 theorem preservesFiniteLimits_extendScalars_of_flat
@@ -159,7 +134,7 @@ theorem preservesFiniteLimits_extendScalars_of_flat
   have : ∀ {X Y : ModuleCat.{w} R}, (g : X ⟶ Y) →
       Limits.PreservesLimit (Limits.parallelPair g 0)
         (ModuleCat.extendScalars.{u, v, w} f) :=
-    fun {_ _} g => preservesKernel_extendScalars_of_flat f hf g
+    fun {_ _} g ↦ preservesKernel_extendScalars_of_flat f hf g
   exact Functor.preservesFiniteLimits_of_preservesKernels
     (ModuleCat.extendScalars.{u, v, w} f)
 
@@ -207,12 +182,12 @@ theorem preservesFiniteColimits_extendScalars
   have : ∀ {X Y : ModuleCat.{w} R}, (g : X ⟶ Y) →
       Limits.PreservesColimit (Limits.parallelPair g 0)
         (ModuleCat.extendScalars.{u, v, w} f) :=
-    fun {_ _} g => preservesCokernel_extendScalars f g
+    fun {_ _} g ↦ preservesCokernel_extendScalars f g
   exact Functor.preservesFiniteColimits_of_preservesCokernels
     (ModuleCat.extendScalars.{u, v, w} f)
 
 /-- Flat scalar extension commutes with the cohomology of a cochain complex. -/
-noncomputable def homology_extendScalarsIso
+noncomputable def homologyExtendScalarsIso
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : f.Flat)
     (K : CochainComplex (ModuleCat.{w} R) ℤ) (i : ℤ) :
@@ -228,7 +203,7 @@ noncomputable def homology_extendScalarsIso
 
 /-- Flat scalar extension commutes with the derived-category cohomology of a cochain
 complex. -/
-noncomputable def derivedHomology_extendScalarsIso
+noncomputable def derivedHomologyExtendScalarsIso
     {R : Type u} {S : Type v} [CommRing R] [CommRing S]
     (f : R →+* S) (hf : f.Flat)
     (K : CochainComplex (ModuleCat.{w} R) ℤ) (i : ℤ) :
@@ -240,7 +215,7 @@ noncomputable def derivedHomology_extendScalarsIso
         ((DerivedCategory.homologyFunctor (ModuleCat.{w} R) i).obj
           (DerivedCategory.Q.obj K)) :=
   (DerivedCategory.homologyFunctorFactors (ModuleCat.{max v w} S) i).app _ ≪≫
-    homology_extendScalarsIso f hf K i ≪≫
+    homologyExtendScalarsIso f hf K i ≪≫
     (ModuleCat.extendScalars.{u, v, w} f).mapIso
       ((DerivedCategory.homologyFunctorFactors (ModuleCat.{w} R) i).symm.app K)
 
@@ -269,7 +244,7 @@ theorem isZero_derivedHomology_of_isZero_baseChange
       ((DerivedCategory.homologyFunctor (ModuleCat.{w} R) i).obj
         (DerivedCategory.Q.obj K)) :=
   isZero_of_isZero_extendScalars f hf _
-    (h.of_iso (derivedHomology_extendScalarsIso f hf.flat K i).symm)
+    (h.of_iso (derivedHomologyExtendScalarsIso f hf.flat K i).symm)
 
 /-- A faithfully flat scalar extension reflects finiteness of a module. -/
 theorem finite_of_finite_extendScalars
@@ -295,7 +270,7 @@ private theorem isPseudoCoherentFrom_of_baseChange_vanishing
               (ComplexShape.up ℤ)).obj K)))) :
     IsPseudoCoherentFrom (DerivedCategory.Q.obj K) m :=
   isPseudoCoherentFrom_of_homology_isZero (DerivedCategory.Q.obj K) m
-    (fun i hi => isZero_derivedHomology_of_isZero_baseChange f hf K i (hvanish i hi))
+    (fun i hi ↦ isZero_derivedHomology_of_isZero_baseChange f hf K i (hvanish i hi))
 
 /-- The top cohomology module of `K` is finite as soon as the base change is
 `m`-pseudo-coherent with cohomology vanishing above `n`. -/
@@ -325,7 +300,7 @@ private theorem finite_topHomology_of_baseChange
             (ComplexShape.up ℤ)).obj K))) :=
     _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom _ n (hK.mono hmn) hvanish
   exact Module.Finite.equiv
-    (derivedHomology_extendScalarsIso f hf.flat K n).toLinearEquiv
+    (derivedHomologyExtendScalarsIso f hf.flat K n).toLinearEquiv
 
 /-- Descent of `m`-pseudo-coherence in every degree gives descent of pseudo-coherence. -/
 private theorem pseudoCoherent_of_pseudoCoherentFrom_descent
@@ -342,22 +317,7 @@ private theorem pseudoCoherent_of_pseudoCoherentFrom_descent
         (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K))) :
     IsPseudoCoherent (DerivedCategory.Q.obj K) :=
-  (pseudoCoherent_iff_all _).mpr fun m => h m ((pseudoCoherent_iff_all _).mp hK m)
-
-/-- A finite free module placed in a single degree is a bounded complex of finite free
-modules. -/
-private theorem boundedFiniteFree_single
-    {R : Type u} [Ring R] (P : ModuleCat.{w} R)
-    [Module.Finite R P] [Module.Free R P] (n : ℤ) :
-    IsBoundedFiniteFree ((HomologicalComplex.single _ (ComplexShape.up ℤ) n).obj P) := by
-  refine ⟨⟨n, inferInstance⟩, ⟨n, inferInstance⟩, fun i => ?_⟩
-  by_cases hi : i = n
-  · subst i
-    let e := (HomologicalComplex.singleObjXSelf (.up ℤ) n P).symm.toLinearEquiv
-    exact ⟨Module.Finite.equiv e, Module.Free.of_equiv e⟩
-  · have := ModuleCat.isZero_iff_subsingleton.mp
-      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) n P i hi)
-    exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton _ _⟩
+  (pseudoCoherent_iff_all _).mpr fun m ↦ h m ((pseudoCoherent_iff_all _).mp hK m)
 
 /-- Scalar extension takes a bounded complex of finite free modules to one. -/
 private theorem boundedFiniteFree_extendScalars
@@ -367,37 +327,12 @@ private theorem boundedFiniteFree_extendScalars
       (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)).obj E) := by
   let _ := f.toAlgebra
   obtain ⟨⟨a, _⟩, ⟨b, _⟩, hfin⟩ := hE
-  refine ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩, fun i => ?_⟩
+  refine ⟨⟨a, inferInstance⟩, ⟨b, inferInstance⟩, fun i ↦ ?_⟩
   have := (hfin i).1
   have := (hfin i).2
   change Module.Finite S (TensorProduct R S (E.X i)) ∧
     Module.Free S (TensorProduct R S (E.X i))
   exact ⟨inferInstance, inferInstance⟩
-
-/-- A projective object surjecting onto `Hⁿ(K)` supplies a chain map from the complex
-concentrated in degree `n` which is epi on `Hⁿ`. -/
-theorem exists_single_map_epi_homology
-    {C : Type*} [Category C] [Abelian C]
-    (K : CochainComplex C ℤ) (n : ℤ) (P : C) [Projective P]
-    (π : P ⟶ K.homology n) [Epi π] :
-    ∃ α : (HomologicalComplex.single C (.up ℤ) n).obj P ⟶ K,
-      Epi (HomologicalComplex.homologyMap α n) := by
-  let l := Projective.factorThru π (K.homologyπ n)
-  let α := HomologicalComplex.mkHomFromSingle (l ≫ K.iCycles n)
-    (fun j hj => by simp)
-  refine ⟨α, ?_⟩
-  have hl : l ≫ K.homologyπ n = π := Projective.factorThru_comp _ _
-  have hc :
-      (HomologicalComplex.singleObjCyclesSelfIso (.up ℤ) n P).inv ≫
-        HomologicalComplex.cyclesMap α n = l := by
-    apply (cancel_mono (K.iCycles n)).mp
-    simp [α, Category.assoc]
-  have he :
-      (HomologicalComplex.singleObjHomologySelfIso (.up ℤ) n P).inv ≫
-        HomologicalComplex.homologyMap α n = π := by
-    rw [← HomologicalComplex.singleObjCyclesSelfIso_inv_homologyπ,
-      Category.assoc, HomologicalComplex.homologyπ_naturality, ← Category.assoc, hc, hl]
-  exact epi_of_epi_fac he
 
 /-- A chain map which is epi on `Hⁿ` stays epi on derived-category cohomology. -/
 theorem epi_derivedHomology_map
@@ -427,7 +362,7 @@ theorem isZero_derivedHomology_baseChange
       (DerivedCategory.Q.obj
         (((ModuleCat.extendScalars.{u, v, w} f).mapHomologicalComplex (.up ℤ)).obj K))) :=
   ((ModuleCat.extendScalars.{u, v, w} f).map_isZero h).of_iso
-    (derivedHomology_extendScalarsIso f hf K i)
+    (derivedHomologyExtendScalarsIso f hf K i)
 
 /-- Splitting off the top cohomology: the cone of an approximation from a single degree `n`
 has vanishing cohomology in all degrees `≥ n`. -/
@@ -444,7 +379,7 @@ theorem isZero_homology_mappingCone_of_single
   let T := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle α)
   have hT := DerivedCategory.mappingCone_triangle_distinguished α
   have hE : Limits.IsZero ((DerivedCategory.homologyFunctor C (i + 1)).obj T.obj₁) :=
-    (HomologicalComplex.isZero_single_obj_homology (.up ℤ) n P (i + 1) (by omega)).of_iso
+    (HomologicalComplex.isZero_single_obj_homology (.up ℤ) n P (i + 1) (by lia)).of_iso
       ((DerivedCategory.homologyFunctorFactors C (i + 1)).app _)
   apply (DerivedCategory.HomologySequence.exact₃ T hT i (i + 1)).isZero_X₂
   · by_cases hin : i = n
@@ -453,6 +388,60 @@ theorem isZero_homology_mappingCone_of_single
         (epi_derivedHomology_map α n)
     · exact (hK i (lt_of_le_of_ne hi (Ne.symm hin))).eq_of_src _ _
   · exact hE.eq_of_tgt _ _
+
+/-- One step of the descent: a complex whose base change is pseudo-coherent, with homology vanishing
+in one degree more. -/
+private theorem exists_cone_step_of_isPseudoCoherentFrom {R : Type u} {S : Type v} [CommRing R]
+    [CommRing S] [Small.{w, u} R] {f : R →+* S} (hf : f.FaithfullyFlat)
+    {K : CochainComplex (ModuleCat.{w} R) ℤ} {m n : ℤ}
+    (hK : IsPseudoCoherentFrom (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, v, w}
+      f).mapHomologicalComplex (.up ℤ)).obj K)) m)
+    (hvanish : ∀ i : ℤ, n < i → Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v
+      w} S) i).obj (DerivedCategory.Q.obj (((ModuleCat.extendScalars.{u, v, w}
+      f).mapHomologicalComplex (.up ℤ)).obj K))))
+    [Module.Finite.{u, w} R (↑(HomologicalComplex.homology K n) : Type w)] :
+    ∃ (L : CochainComplex (ModuleCat.{w, u} R) ℤ),
+      IsPseudoCoherentFrom
+      (Functor.obj DerivedCategory.Q
+      (Functor.obj ((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)) L)) m
+      ∧ (∀ (i : ℤ), n ≤ i →
+      IsZero
+      (Functor.obj (C := DerivedCategory (ModuleCat S))
+      (DerivedCategory.homologyFunctor (ModuleCat S) i)
+      (Functor.obj DerivedCategory.Q
+      (Functor.obj ((ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ)) L))))
+      ∧ (IsPseudoCoherentFrom (Functor.obj DerivedCategory.Q L) m →
+      IsPseudoCoherentFrom (Functor.obj DerivedCategory.Q K) m) := by
+  obtain ⟨P, _, _, π, _⟩ := exists_finite_free_epi (K.homology n)
+  obtain ⟨α, _⟩ := exists_hom_from_single_of_projective K n P π
+  let E := (HomologicalComplex.single (ModuleCat.{w} R) (.up ℤ) n).obj P
+  have hE : IsBoundedFiniteFree E := isBoundedFiniteFree_single P n
+  let L := CochainComplex.mappingCone α
+  let T := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle α)
+  have hT := DerivedCategory.mappingCone_triangle_distinguished α
+  let F := ModuleCat.extendScalars.{u, v, w} f
+  let : Limits.PreservesFiniteLimits F :=
+    preservesFiniteLimits_extendScalars_of_flat f hf.flat
+  let : Limits.PreservesFiniteColimits F := preservesFiniteColimits_extendScalars f
+  have : Limits.PreservesColimitsOfShape (Discrete Limits.WalkingPair) F :=
+    Limits.PreservesFiniteColimits.preservesFiniteColimits _
+  have := Limits.preservesBinaryBiproducts_of_preservesBinaryCoproducts F
+  have : F.Additive := Functor.additive_of_preservesBinaryBiproducts F
+  let D := F.mapDerivedCategory
+  have hDE : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj E)) (m + 1) :=
+    (isPseudoCoherentFrom_of_boundedFiniteFree _ (boundedFiniteFree_extendScalars f E hE)
+      (Iso.refl _) (m + 1)).of_iso (F.mapDerivedCategoryFactors.app E).symm
+  have hDK : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj K)) m :=
+    hK.of_iso (F.mapDerivedCategoryFactors.app K).symm
+  have hDL : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj L)) m :=
+    _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_one m (D.mapTriangle.obj T)
+      (D.map_distinguished T hT) hDE hDK
+  exact ⟨L, hDL.of_iso (F.mapDerivedCategoryFactors.app L),
+    fun i hi ↦ isZero_derivedHomology_baseChange f hf.flat _ i
+      (isZero_homology_mappingCone_of_single K n P α
+        (fun j hj ↦ isZero_derivedHomology_of_isZero_baseChange f hf K j (hvanish j hj)) i hi),
+    _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT
+      (isPseudoCoherentFrom_of_boundedFiniteFree E hE (Iso.refl _) m)⟩
 
 /-- The inductive step of faithfully flat descent: replacing `K` by the cone of a finite free
 approximation in the top degree `n` shortens the range in which the cohomology of the base
@@ -483,36 +472,7 @@ private theorem exists_cone_descent_step
       (DerivedCategory.Q.obj K)) ≅ K.homology n :=
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{w} R) n).app K
   have : Module.Finite R (K.homology n) := Module.Finite.equiv e.toLinearEquiv
-  obtain ⟨P, _, _, π, _⟩ := exists_finite_free_epi (K.homology n)
-  obtain ⟨α, _⟩ := exists_single_map_epi_homology K n P π
-  let E := (HomologicalComplex.single (ModuleCat.{w} R) (.up ℤ) n).obj P
-  have hE : IsBoundedFiniteFree E := boundedFiniteFree_single P n
-  let L := CochainComplex.mappingCone α
-  let T := DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle α)
-  have hT := DerivedCategory.mappingCone_triangle_distinguished α
-  let F := ModuleCat.extendScalars.{u, v, w} f
-  let : Limits.PreservesFiniteLimits F :=
-    preservesFiniteLimits_extendScalars_of_flat f hf.flat
-  let : Limits.PreservesFiniteColimits F := preservesFiniteColimits_extendScalars f
-  have : Limits.PreservesColimitsOfShape (Discrete Limits.WalkingPair) F :=
-    Limits.PreservesFiniteColimits.preservesFiniteColimits _
-  have := Limits.preservesBinaryBiproducts_of_preservesBinaryCoproducts F
-  have : F.Additive := Functor.additive_of_preservesBinaryBiproducts F
-  let D := F.mapDerivedCategory
-  have hDE : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj E)) (m + 1) :=
-    (isPseudoCoherentFrom_of_boundedFiniteFree _ (boundedFiniteFree_extendScalars f E hE)
-      (Iso.refl _) (m + 1)).ofIso (F.mapDerivedCategoryFactors.app E).symm
-  have hDK : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj K)) m :=
-    hK.ofIso (F.mapDerivedCategoryFactors.app K).symm
-  have hDL : IsPseudoCoherentFrom (D.obj (DerivedCategory.Q.obj L)) m :=
-    _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_one m (D.mapTriangle.obj T)
-      (D.map_distinguished T hT) hDE hDK
-  exact ⟨L, hDL.ofIso (F.mapDerivedCategoryFactors.app L),
-    fun i hi => isZero_derivedHomology_baseChange f hf.flat _ i
-      (isZero_homology_mappingCone_of_single K n P α
-        (fun j hj => isZero_derivedHomology_of_isZero_baseChange f hf K j (hvanish j hj)) i hi),
-    _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_two m T hT
-      (isPseudoCoherentFrom_of_boundedFiniteFree E hE (Iso.refl _) m)⟩
+  exact exists_cone_step_of_isPseudoCoherentFrom hf hK hvanish
 
 /-- Faithfully flat descent of `m`-pseudo-coherence, given a bound on the range in which the
 cohomology of the base change may fail to vanish. -/
@@ -531,14 +491,14 @@ private theorem isPseudoCoherentFrom_of_baseChange_of_bound
   induction d generalizing K with
   | zero =>
     exact isPseudoCoherentFrom_of_baseChange_vanishing f hf K m
-      (fun i hi => hvanish i (by simpa using hi))
+      (fun i hi ↦ hvanish i (by simpa using hi))
   | succ d ih =>
     obtain ⟨L, hL, hvanishL, hKL⟩ := exists_cone_descent_step f hf K m (m + d)
-      (by omega) hK (fun i hi => hvanish i (by omega))
+      (by lia) hK (fun i hi ↦ hvanish i (by lia))
     exact hKL (ih L hL hvanishL)
 
-/-- Faithfully flat descent of `m`-pseudo-coherence. -/
-@[sga "6 III 1.1.3" "special case", sga "6 III 1.10" "b)"]
+/-- Faithfully flat descent of `m`-pseudo-coherence. See also [SGA, 6 III 1.1.3]. -/
+@[sga "6 III 1.10" "b)"]
 private theorem isPseudoCoherentFrom_of_faithfullyFlat_baseChange
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Small.{w} R]
     (f : R →+* S) (hf : f.FaithfullyFlat)
@@ -549,9 +509,9 @@ private theorem isPseudoCoherentFrom_of_faithfullyFlat_baseChange
     IsPseudoCoherentFrom (DerivedCategory.Q.obj K) m := by
   obtain ⟨b, hb⟩ := isPseudoCoherentFrom_boundedAbove hK
   exact isPseudoCoherentFrom_of_baseChange_of_bound f hf m (b - m + 1).toNat K hK
-    fun i hi => hb i (by omega)
+    fun i hi ↦ hb i (by lia)
 
-/-- **Stacks 068R.** Both `m`-pseudo-coherence and pseudo-coherence descend along a faithfully
+/-- Stacks 068R. Both `m`-pseudo-coherence and pseudo-coherence descend along a faithfully
 flat extension of commutative rings. -/
 @[stacks 068R]
 theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange
@@ -572,32 +532,10 @@ theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_faithfullyFlat_baseChange
     pseudoCoherent_of_pseudoCoherentFrom_descent f K
       (isPseudoCoherentFrom_of_faithfullyFlat_baseChange f hf K)⟩
 
-/-! ### Descent along a finite principal open cover, Stacks 066D
-
-Localization away from an element is flat, so it induces an exact functor on module categories
-and hence a functor on derived categories which commutes with cohomology. Finiteness and
-vanishing of a module can be tested on a standard cover (Stacks 00EO), which turns the
-degreewise bookkeeping into the same cone induction as above. -/
+/-! ### Descent along a finite principal open cover, Stacks 066D -/
 
 attribute [local instance] localizationAwayCommShift
 
 attribute [local instance] localizationAway_isTriangulated
-
-/-- **Stacks 066D.** Both `m`-pseudo-coherence and pseudo-coherence descend from a finite
-principal open cover. -/
-@[stacks 066D]
-theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_localization
-    {R : Type u} [CommRing R] {ι : Type*} [Finite ι]
-    (f : ι → R) (hf : Ideal.span (Set.range f) = ⊤)
-    (K : DerivedCategory (ModuleCat.{max v u} R)) (m : ℤ) :
-    ((∀ i, IsPseudoCoherentFrom ((localizationAwayFunctorAux.{u, v} (f i)).obj K) m) →
-      IsPseudoCoherentFrom K m) ∧
-    ((∀ i, IsPseudoCoherent ((localizationAwayFunctorAux.{u, v} (f i)).obj K)) →
-      IsPseudoCoherent K) := by
-  refine ⟨isPseudoCoherentFrom_of_localization f hf K m, fun h ↦ ?_⟩
-  exact (pseudoCoherent_iff_all K).2
-    (fun n ↦ isPseudoCoherentFrom_of_localization f hf K n
-      (fun i ↦ (pseudoCoherent_iff_all
-        ((localizationAwayFunctorAux.{u, v} (f i)).obj K)).1 (h i) n))
 
 end DCAG.PseudoCoherence

@@ -2,28 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/ZariskiBaseChangeModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPoint.Algebra
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeProjPoint.ZariskiBaseChange
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardNaturalSections
+public import Preliminaries.SheavesOfModules.SymmetricPullback.Commutes
+public import Preliminaries.SheavesOnSpaces.SymmetricPullback.Transpose
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Basic
 
 /-!
-# The Zariski reading of a direct image along a morphism of test objects, on modules
+# The Zariski restriction of a direct image between represented algebraic spaces
 
-Let `τ : T' ⟶ T` be a morphism of the big fppf category over `S` and `φ` the morphism of
-represented algebraic spaces it induces.  For a sheaf of modules `M` on the small étale site of
-`yoneda.obj T'`, the sections over a Zariski open `O` of `T` of the direct image `φ_* M` are the
-sections of `M` over the chart of `τ⁻¹(O)`
-(`AlgebraicGeometry.Space.directImageSelfOpensSection`).  This file shows that this
-identification is additive, linear over the scheme morphism of `τ`, and compatible with
-restriction to smaller opens.
+Let `τ : T' ⟶ T` be a morphism of the big fppf category over `S`, `φ` the morphism of represented
+algebraic spaces it induces, and `M` a module on the small étale site of `h_{T'}`. The sections of
+`φ_* M` over a Zariski open `O` of `T` are the sections of `M` over `τ⁻¹(O)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.directImageSelfOpensModuleSection`: the identification, read from
-  the Zariski reading of `φ_* M` to the direct image along `τ` of the Zariski reading of `M`.
+* `AlgebraicGeometry.Space.directImageSelfOpensModuleSection`: this identification, from the Zariski
+  restriction of `φ_* M` to the direct image along `τ` of the Zariski restriction of `M`.
 
 ## Main results
 
@@ -51,8 +52,8 @@ variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
 noncomputable abbrev testRing (T' : BigFppfOver B S hS) :=
   structureRingSheaf B S hS (yonedaSpace B S hS T')
 
-/-- The identification of sections, for the underlying sheaf of a sheaf of modules, from the
-Zariski reading of the direct image to the direct image of the Zariski reading. -/
+/-- For a sheaf of modules `M`, the identification of the sections of the Zariski restriction of
+`φ_* M` with those of the direct image along `τ` of the Zariski restriction of `M`. -/
 noncomputable def directImageSelfOpensModuleSection
     (O : (chartScheme (idEtaleChart B S hS T)).Opens)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T')))
@@ -112,12 +113,12 @@ theorem directImageSelfOpensSection_restrict (O O' : (chartScheme (idEtaleChart 
     (op ((selfOpensFunctor B S hS T').obj (preimageOpens τ O')))
   refine DCAG.Sites.SheafSection.natural_family_ext (testToposHom τ).toToposHom.adj
     (op ((selfOpensFunctor B S hS T).obj O))
-    (fun F x => directImageSelfOpensSection τ O' F
+    (fun F x ↦ directImageSelfOpensSection τ O' F
         (((testToposHom τ).toToposHom.pushforward.obj F).obj.map
           ((selfOpensFunctor B S hS T).map (homOfLE h)).op x))
-    (fun F x => F.obj.map ((selfOpensFunctor B S hS T').map
+    (fun F x ↦ F.obj.map ((selfOpensFunctor B S hS T').map
         (homOfLE (Scheme.Hom.preimage_mono _ h))).op (directImageSelfOpensSection τ O F x))
-    (fun g x => ?_) (fun g x => ?_) F x
+    (fun g x ↦ ?_) (fun g x ↦ ?_) F x
   · dsimp only
     rw [← NatTrans.naturality_apply ((testToposHom τ).toToposHom.pushforward.map g).hom]
     exact directImageSelfOpensSection_map τ O' g _
@@ -125,8 +126,8 @@ theorem directImageSelfOpensSection_restrict (O O' : (chartScheme (idEtaleChart 
     rw [directImageSelfOpensSection_map]
     exact (NatTrans.naturality_apply g.hom _ _).symm
 
-/-- The restriction maps of the Zariski reading of a direct image are those of the underlying
-direct image of sheaves of sets. -/
+/-- The restriction maps of the Zariski restriction of a direct image are those of the direct image
+of sheaves of sets. -/
 theorem zariskiReading_pushforwardModules_map_apply
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T')))
     {O O' : (chartScheme (idEtaleChart B S hS T)).Opensᵒᵖ} (i : O ⟶ O')
@@ -139,7 +140,7 @@ theorem zariskiReading_pushforwardModules_map_apply
           ((selfOpensFunctor B S hS T).map i.unop).op x :=
   rfl
 
-/-- The restriction maps of the direct image along `τ` of the Zariski reading. -/
+/-- The restriction maps of the direct image along `τ` of the Zariski restriction. -/
 theorem pushforward_zariskiReading_map_apply
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T')))
     {O O' : (chartScheme (idEtaleChart B S hS T)).Opensᵒᵖ} (i : O ⟶ O')
@@ -169,7 +170,7 @@ theorem directImageSelfOpensModuleSection_naturality
   refine (directImageSelfOpensSection_restrict τ O.unop O'.unop (leOfHom i.unop)
     ((Sheaf.moduleSheafFunctor (testRing T')).obj M) x).trans ?_
   refine Eq.trans ?_ (pushforward_zariskiReading_map_apply τ M i _).symm
-  refine (congrArg (fun k => ((Sheaf.moduleSheafFunctor (testRing T')).obj M).obj.map k
+  refine (congrArg (fun k ↦ ((Sheaf.moduleSheafFunctor (testRing T')).obj M).obj.map k
       (directImageSelfOpensSection τ O.unop ((Sheaf.moduleSheafFunctor (testRing T')).obj M) x))
     (congrArg Quiver.Hom.op (congrArg (selfOpensFunctor B S hS T').map
       (Subsingleton.elim _
@@ -186,14 +187,19 @@ def zariskiDirectImagePresheafHom
         ((SheafOfModules.pushforward (selfOpensStructureMap B S hS T')).obj M)).val.presheaf where
   app O := AddCommGrpCat.ofHom (AddMonoidHom.mk' (directImageSelfOpensModuleSection τ O.unop M)
     (directImageSelfOpensModuleSection_add τ O.unop M))
-  naturality _ _ i := AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
-    directImageSelfOpensModuleSection_naturality τ M i x)
+  naturality O O' i := by
+    refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x ↦ ?_)
+    change directImageSelfOpensModuleSection τ O'.unop M
+        (((SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).obj
+          ((testToposHom τ).pushforwardModules.obj M)).val.map i x) =
+      ((Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map τ)).obj
+        ((SheafOfModules.pushforward (selfOpensStructureMap B S hS T')).obj M)).val.map i
+        (directImageSelfOpensModuleSection τ O.unop M x)
+    exact directImageSelfOpensModuleSection_naturality τ M i x
 
-/-- **The Zariski reading of a direct image along a morphism of test objects, on modules.**
-For a sheaf of modules `M` on the small étale site of `yoneda.obj T'`, the Zariski reading on
-`T` of `φ_* M` maps to the direct image along `τ` of the Zariski reading of `M` on `T'`: on
-sections over an open `O` it is the identification of the sections of `φ_* M` over `O` with
-those of `M` over `τ⁻¹(O)`. -/
+/-- For a module `M` on the small étale site of `h_{T'}`, the morphism from the Zariski restriction
+of `φ_* M` to the direct image along `τ` of the Zariski restriction of `M`. On sections over an open
+`O` it is the identification of the sections of `φ_* M` over `O` with those of `M` over `τ⁻¹(O)`. -/
 def zariskiDirectImageModuleHom
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T'))) :
     (SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).obj
@@ -201,14 +207,13 @@ def zariskiDirectImageModuleHom
       (Scheme.Modules.pushforward ((BigFppfOver.toScheme B S hS).map τ)).obj
         ((SheafOfModules.pushforward (selfOpensStructureMap B S hS T')).obj M) :=
   ⟨PresheafOfModules.homMk (zariskiDirectImagePresheafHom τ M)
-    (fun O r x => directImageSelfOpensModuleSection_smul τ O.unop M r x)⟩
+    (fun O r x ↦ directImageSelfOpensModuleSection_smul τ O.unop M r x)⟩
 
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf (ringedSpaceHom) in
 open DCAG.Sheaves.GradedAlgebraEssentiallySmall in
-/-- **The Zariski reading of a direct image along a morphism of test objects.** For a sheaf of
-graded algebras `E` on the small étale site of `yoneda.obj T'`, the Zariski reading on `T` of
-`φ_* E` maps to the direct image along `τ` of the Zariski reading of `E` on `T'`, as sheaves of
-graded algebras. -/
+/-- For a sheaf of graded algebras `E` on the small étale site of `h_{T'}`, the morphism of sheaves
+of graded algebras from the Zariski restriction of `φ_* E` to the direct image along `τ` of the
+Zariski restriction of `E`. -/
 def zariskiDirectImageHom
     (E : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS (yonedaSpace B S hS T'))) :
     SheafOfModules.GradedAlgebra.UnitalHom
@@ -241,19 +246,19 @@ theorem directImageSelfOpensSection_bijective (O : (chartScheme (idEtaleChart B 
   exact h2.comp h1
 
 /-- A morphism of sheaves of modules which is bijective on sections is an isomorphism. -/
-theorem _root_.SheafOfModules.isIso_of_bijective_val_app' {C : Type*} [Category C]
+theorem _root_.SheafOfModules.isIso_of_bijective_val_app {C : Type*} [Category C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {M N : SheafOfModules.{u} R}
     (g : M ⟶ N) (hg : ∀ U : Cᵒᵖ, Function.Bijective (g.val.app U).hom) : IsIso g := by
   have hiso : IsIso ((SheafOfModules.forget R ⋙ PresheafOfModules.toPresheaf R.obj).map g) := by
     rw [NatTrans.isIso_iff_isIso_app]
-    exact fun U => (ConcreteCategory.isIso_iff_bijective _).mpr (hg U)
+    exact fun U ↦ (ConcreteCategory.isIso_iff_bijective _).mpr (hg U)
   exact isIso_of_reflects_iso g (SheafOfModules.forget R ⋙ PresheafOfModules.toPresheaf R.obj)
 
-/-- **The identification of sections is an isomorphism of sheaves of modules.** -/
+/-- The identification of sections is an isomorphism of sheaves of modules. -/
 instance isIso_zariskiDirectImageModuleHom
     (M : SheafOfModules.{u} (structureRingSheaf B S hS (yonedaSpace B S hS T'))) :
     IsIso (zariskiDirectImageModuleHom τ M) :=
-  SheafOfModules.isIso_of_bijective_val_app' _ fun O =>
+  SheafOfModules.isIso_of_bijective_val_app _ fun O ↦
     directImageSelfOpensSection_bijective τ O.unop ((Sheaf.moduleSheafFunctor (testRing T')).obj M)
 
 end Modules

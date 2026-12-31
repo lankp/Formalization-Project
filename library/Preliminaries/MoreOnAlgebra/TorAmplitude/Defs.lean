@@ -2,14 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
+public import Mathlib.LinearAlgebra.TensorProduct.Map
+public import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -30,22 +32,12 @@ degree outside `[a, b]`. It has *finite Tor dimension* when some finite interval
 * `DCAG.TorAmplitude.ModuleHasFiniteTorDimension`: finite Tor dimension of a module,
   Stacks 0652 (4).
 
-## Implementation notes
-
-Mathlib does not currently package the derived tensor product on `D(R)`. The definitions
-therefore take a bifunctor `derivedTensor` together with a `comparison` to termwise ordinary
-tensor product and the universal property `isLeftDerived` saying that each functor `- ⊗ᴸ M[0]`
-is the total left derived functor of `- ⊗ M`. Together these pin `derivedTensor` down as *the*
-derived tensor product rather than allowing an arbitrary operation.
-
-Ordinary tensoring is defined directly by `tensorModuleRight`, so that the ring and the module
-live in independent universes; in equal universes it is definitionally the monoidal tensor
-functor. Vanishing of a cohomology module is expressed categorically by `IsZero`.
-
 ## References
 
 * [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
@@ -53,37 +45,27 @@ namespace DCAG.TorAmplitude
 
 universe u v
 
-@[expose] public section
-
-/-- A cochain complex `K` is *bounded above* if there is an `N` with `K^n = 0` for all `n > N`.
-
-This lives here, rather than beside its first consumer, because it is shared: the Tor-amplitude
-layer, the flat-representative results and the derived-comparison layer all need it, and two
-modules declaring `DCAG.TorAmplitude.BoundedAbove` separately would make them
-non-simultaneously-importable even though the definitions agree. -/
-public def BoundedAbove {R : Type u} [CommRing R]
+/-- A cochain complex `K` is *bounded above* if there is an `N` with `K^n = 0` for all `n > N`. -/
+def BoundedAbove {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{v} R) ℤ) : Prop :=
   ∃ N : ℤ, ∀ n : ℤ, N < n → IsZero (K.X n)
 
 /-- Ordinary tensoring on the right by `M`, with independent ring and module universes. -/
-public def tensorModuleRight {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
+def tensorModuleRight {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
     ModuleCat.{v} R ⥤ ModuleCat.{v} R where
   obj N := ModuleCat.of R (TensorProduct R N M)
   map f := ModuleCat.ofHom (f.hom.rTensor M)
   map_id N := ModuleCat.hom_ext (LinearMap.rTensor_id M N)
   map_comp f g := ModuleCat.hom_ext (LinearMap.rTensor_comp M g.hom f.hom)
 
-public instance {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
+instance {R : Type u} [CommRing R] (M : ModuleCat.{v} R) :
     (tensorModuleRight M).Additive where
   map_add {_ _ f g} := ModuleCat.hom_ext (LinearMap.rTensor_add M f.hom g.hom)
 
 /-- An object `K` of `D(R)` has Tor amplitude in `[a, b]` if, for every `R`-module `M`, the
-cohomology of `K ⊗ᴸ[R] M[0]` vanishes in every degree outside `[a, b]`.
-
-The `comparison` and `_isLeftDerived` arguments certify that `derivedTensor` is the total left
-derived functor of ordinary tensor product in the first variable. -/
+cohomology of `K ⊗ᴸ[R] M[0]` vanishes in every degree outside `[a, b]`. -/
 @[stacks 0652 "(1)", sga "4½ Rapport 4.5" "tor-dimension ≤ r", sga "6 I 5.2" "Tor-amp(F) ⊂ [m,n]"]
-public def HasTorAmplitude {R : Type u} [CommRing R]
+def HasTorAmplitude {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)]
     (derivedTensor :
       DerivedCategory (ModuleCat.{v} R) ⥤
@@ -106,11 +88,9 @@ public def HasTorAmplitude {R : Type u} [CommRing R]
         ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M)))
 
 /-- An object of `D(R)` has finite Tor dimension if it has Tor amplitude in some finite
-integer interval. -/
-@[stacks 0652 "(2)",
-  sga "4½ Rapport 4.5" "finite tor dimension",
-  sga "5 I 1.10" "affine case (torf)", sga "6 I 5.2" "finite flat amplitude"]
-public def HasFiniteTorDimension {R : Type u} [CommRing R]
+integer interval. See also [SGA, 5 I 1.10]. See also [SGA, 4½ Rapport 4.5], [SGA, 6 I 5.2]. -/
+@[stacks 0652 "(2)"]
+def HasFiniteTorDimension {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)]
     (derivedTensor :
       DerivedCategory (ModuleCat.{v} R) ⥤
@@ -130,9 +110,9 @@ public def HasFiniteTorDimension {R : Type u} [CommRing R]
   ∃ a b : ℤ, HasTorAmplitude derivedTensor comparison isLeftDerived K a b
 
 /-- An `R`-module `M` has Tor dimension at most `d` if `M[0]` has Tor amplitude in
-`[-d, 0]`. -/
-@[stacks 0652 "(3)", sga "4 XVII 4.1.9" "module over a ring", sga "4½ Rapport 4.5" "module case"]
-public def HasTorDimensionLE {R : Type u} [CommRing R]
+`[-d, 0]`. See also [SGA, 4½ Rapport 4.5]. See also [SGA, 4 XVII 4.1.9]. -/
+@[stacks 0652 "(3)"]
+def HasTorDimensionLE {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)]
     (derivedTensor :
       DerivedCategory (ModuleCat.{v} R) ⥤
@@ -155,7 +135,7 @@ public def HasTorDimensionLE {R : Type u} [CommRing R]
 /-- An `R`-module `M` has finite Tor dimension if `M[0]` has finite Tor dimension as an
 object of `D(R)`. -/
 @[stacks 0652 "(4)"]
-public def ModuleHasFiniteTorDimension {R : Type u} [CommRing R]
+def ModuleHasFiniteTorDimension {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)]
     (derivedTensor :
       DerivedCategory (ModuleCat.{v} R) ⥤
@@ -175,23 +155,13 @@ public def ModuleHasFiniteTorDimension {R : Type u} [CommRing R]
   HasFiniteTorDimension derivedTensor comparison isLeftDerived
     ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M)
 
-/-! ### The certificate as a single datum
-
-The four predicates above take the bifunctor, the comparison and the universal property as three
-separate arguments, which is convenient where they are quantified one statement at a time but
-unwieldy where two rings are involved and each carries its own. `CertifiedDerivedTensoring`
-bundles exactly those three fields and nothing else — in particular it does *not* carry the
-K-flat comparison or the exactness of
-`CochainComplex.DerivedTensor.DerivedTensorProductGeneral`, which are a strictly richer datum
-and would make any statement assuming them a weaker statement than Stacks 0652's.
-
-The ring universe and the module universe stay independent, as they are throughout this file. -/
+/-! ### The certificate as a single datum -/
 
 /-- A derived tensor product certified as the total left derived functor of ordinary tensoring
 with each module placed in degree zero: the bifunctor, the comparison with termwise tensoring,
 and the `IsLeftDerivedFunctor` certificate. This is exactly the datum Stacks 0652 reads Tor
 amplitude off. -/
-public structure CertifiedDerivedTensoring (R : Type u) [CommRing R]
+structure CertifiedDerivedTensoring (R : Type u) [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)] where
   /-- The derived tensor bifunctor. -/
   tensor : DerivedCategory (ModuleCat.{v} R) ⥤
@@ -210,11 +180,9 @@ public structure CertifiedDerivedTensoring (R : Type u) [CommRing R]
 
 /-- Tor amplitude in `[a, b]` read off a bundled certificate. This is `HasTorAmplitude` at the
 certificate's three fields, so it is the same proposition and not a second notion. -/
-public def CertifiedDerivedTensoring.HasTorAmplitudeIn {R : Type u} [CommRing R]
+def CertifiedDerivedTensoring.HasTorAmplitudeIn {R : Type u} [CommRing R]
     [HasDerivedCategory (ModuleCat.{v} R)] (D : CertifiedDerivedTensoring.{u, v} R)
     (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ) : Prop :=
   HasTorAmplitude D.tensor D.comparison D.isLeftDerived K a b
-
-end
 
 end DCAG.TorAmplitude

@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedRightAdjointDuality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.SimplicialSpaces.Sites.FlatIsomorphism
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedQuasicoherentDerivedSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.QcqsCompactGeneration
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
@@ -19,18 +25,22 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Qcqs
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The right adjoint of `Rf_*` for a morphism of representable algebraic spaces
+# The right adjoint of the derived direct image for schemes and algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of quasi-compact and quasi-separated representable algebraic spaces
-over `S`, represented by a morphism of schemes `f_0 : X_0 ⟶ Y_0`.  The right adjoint
-`a : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_X)` of `Rf_*` of Stacks 0E55 and the right adjoint
-`a_0 : D_QCoh(𝒪_{Y_0}) ⥤ D_QCoh(𝒪_{X_0})` of `Rf_{0,*}` of Stacks 0A9E correspond under the
-equivalences of Stacks 071Q (Stacks 0E6E): the two derived direct images correspond by
-Stacks 08GH, and right adjoints are unique.
+Let `f` be a morphism of quasi-compact quasi-separated schemes. The derived direct images on
+`D_QCoh` of the schemes and on `D_QCoh` of the algebraic spaces they represent agree, and so do
+their right adjoints.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.representedRightAdjointIso`: Stacks 0E6E.
+* `AlgebraicGeometry.Space.representedRightAdjointIso`: the comparison of the right adjoints.
+
+## References
+
+* [Stacks Project, Tag 0E6E](https://stacks.math.columbia.edu/tag/0E6E)
+* [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
+* [Stacks Project, Tag 08GH](https://stacks.math.columbia.edu/tag/08GH)
+* [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
 -- This file uses the locally small derived-category models below, which are not
@@ -44,35 +54,33 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (hZ : B.Contains (⊤_ Scheme.{u})) {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
+  {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
   (hXqc : IsQuasiCompactSpace B S hS (yoneda.obj T'))
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T'))
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T'))
   (hYqc : IsQuasiCompactSpace B S hS (yoneda.obj T))
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T))
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS (yoneda.obj T))
 
-include hZ hXqc hYqs in
-/-- The represented morphism of quasi-compact and quasi-separated algebraic spaces is
-quasi-compact. -/
+include hXqc hYqs in
+/-- A morphism of schemes from a quasi-compact to a quasi-separated one is quasi-compact as a
+morphism of algebraic spaces. -/
 theorem representedSpaceMap_isQuasiCompact :
     IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (representedSpace T).2 hYqs hXqc
+  isQuasiCompact_of_isQuasiCompactSpace B S hS (representedSpace T).2 hYqs hXqc
     (representedSpaceMap B S hS g).hom
 
-include hZ hXqs in
-/-- The represented morphism of algebraic spaces with quasi-separated source is quasi-separated. -/
+include hXqs in
+/-- A morphism of schemes with quasi-separated source is quasi-separated as a morphism of algebraic
+spaces. -/
 theorem representedSpaceMap_isQuasiSeparated :
     IsQuasiSeparated B S hS (representedSpaceMap B S hS g).hom :=
-  isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
+  isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS
     (representedSpace T').2 hXqs (representedSpaceMap B S hS g).hom
 
-/-- **Stacks 08GH, the second square, for the functor `Rf_{0,*}` of Stacks 0A9E**, for a
-quasi-compact and quasi-separated morphism of schemes with quasi-compact target. -/
+/-- The derived direct image on `D_QCoh` of a quasi-compact quasi-separated morphism of schemes with
+quasi-compact target agrees with that of the morphism of algebraic spaces. -/
 def representedQcqsRestrictedDerivedPushforwardIso [CompactSpace (B.inclusion.obj T.left)]
     [QuasiCompact (B.inclusion.map g.left)] [QuasiSeparated (B.inclusion.map g.left)]
     (hfqc : IsQuasiCompact B S hS (representedSpaceMap B S hS g).hom)
@@ -87,46 +95,42 @@ def representedQcqsRestrictedDerivedPushforwardIso [CompactSpace (B.inclusion.ob
       ‹_› ‹_› (inferInstanceAs (CompactSpace (B.inclusion.obj T.left))))
     (ObjectProperty.liftCompιIso _ _ _)
 
-/-- **Stacks 0E6E.** Let `f : X ⟶ Y` be the morphism of quasi-compact and quasi-separated
-representable algebraic spaces over `S` represented by a morphism `g : T' ⟶ T` of the big fppf
-site, with underlying morphism of schemes `f_0 = g_0 : X_0 ⟶ Y_0`.  Let `a` be the right adjoint
-of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` of Stacks 0E55 and `a_0` the right adjoint of
-`Rf_{0,*} : D_QCoh(𝒪_{X_0}) ⥤ D_QCoh(𝒪_{Y_0})` of Stacks 0A9E.  Then `a_0` and `a` correspond
-under the equivalences `D_QCoh(𝒪_{X_0}) ≌ D_QCoh(𝒪_X)`, `D_QCoh(𝒪_{Y_0}) ≌ D_QCoh(𝒪_Y)` of
-Stacks 071Q. -/
+/-- Let `g` be a morphism of quasi-compact quasi-separated schemes of the site. The right adjoint of
+the derived direct image on `D_QCoh` of the schemes agrees with that on `D_QCoh` of the algebraic
+spaces they represent. -/
 @[stacks 0E6E]
 def representedRightAdjointIso :
     haveI : CompactSpace (B.inclusion.obj T'.left) :=
       compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hXqc
     haveI : QuasiSeparatedSpace (B.inclusion.obj T'.left) :=
-      (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T').1 hXqs
+      (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T').1 hXqs
     haveI : CompactSpace (B.inclusion.obj T.left) :=
       compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hYqc
     haveI : QuasiSeparatedSpace (B.inclusion.obj T.left) :=
-      (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T).1 hYqs
+      (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T).1 hYqs
     haveI :=
       DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs
         (B.inclusion.map g.left)
-    haveI := isLeftAdjoint_quasicoherentDerivedPushforward hZ (representedSpaceMap B S hS g)
+    haveI := isLeftAdjoint_quasicoherentDerivedPushforward (representedSpaceMap B S hS g)
       hXqc hXqs hYqs
     (DCAG.Duality.DerivedPushforward.qcqsRestrictedDerivedPushforward
         (B.inclusion.map g.left)).rightAdjoint ⋙
         (representedDualityQuasicoherentDerivedEquivalence B S hS T').functor ≅
       (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor ⋙
         (quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g)
-          (representedSpaceMap_isQuasiCompact hZ g hXqc hYqs)
-          (representedSpaceMap_isQuasiSeparated hZ g hXqs)).rightAdjoint :=
+          (representedSpaceMap_isQuasiCompact g hXqc hYqs)
+          (representedSpaceMap_isQuasiSeparated g hXqs)).rightAdjoint :=
   haveI : CompactSpace (B.inclusion.obj T'.left) :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hXqc
   haveI : QuasiSeparatedSpace (B.inclusion.obj T'.left) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T').1 hXqs
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T').1 hXqs
   haveI : CompactSpace (B.inclusion.obj T.left) :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hYqc
   haveI : QuasiSeparatedSpace (B.inclusion.obj T.left) :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ T).1 hYqs
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T).1 hYqs
   haveI := DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs
     (B.inclusion.map g.left)
-  haveI := isLeftAdjoint_quasicoherentDerivedPushforward hZ (representedSpaceMap B S hS g)
+  haveI := isLeftAdjoint_quasicoherentDerivedPushforward (representedSpaceMap B S hS g)
     hXqc hXqs hYqs
   (CatCommSq.hInv (representedDualityQuasicoherentDerivedEquivalence B S hS T).symm _ _
     (representedDualityQuasicoherentDerivedEquivalence B S hS T').symm
@@ -136,7 +140,7 @@ def representedRightAdjointIso :
       ((Adjunction.ofIsLeftAdjoint _).comp
         (representedDualityQuasicoherentDerivedEquivalence B S hS T).toAdjunction)
       (representedQcqsRestrictedDerivedPushforwardIso g
-        (representedSpaceMap_isQuasiCompact hZ g hXqc hYqs)
-        (representedSpaceMap_isQuasiSeparated hZ g hXqs))).symm⟩).iso.symm
+        (representedSpaceMap_isQuasiCompact g hXqc hYqs)
+        (representedSpaceMap_isQuasiSeparated g hXqs))).symm⟩).iso.symm
 
 end AlgebraicGeometry.Space

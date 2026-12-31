@@ -7,7 +7,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapLocal
 public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
-public import Preliminaries.MoreOnAlgebra.Tor.Products
+public import Preliminaries.MoreOnAlgebra.Tor.CohomologyProduct
 
 /-!
 # Products with a free generator of the cohomology

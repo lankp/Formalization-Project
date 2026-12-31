@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.Topology.Sheaves.Abelian
 public import Preliminaries.ModulesOnSites.Sheaf.GradedSliceRestriction
 public import Preliminaries.ModulesOnSites.ShiftedRegularSumHom
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension

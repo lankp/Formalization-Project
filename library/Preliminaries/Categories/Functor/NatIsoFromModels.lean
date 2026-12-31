@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/NatIsoFromModels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,32 +12,9 @@ public import Mathlib.CategoryTheory.NatIso
 /-!
 # Extending a comparison on a family of models to a natural isomorphism
 
-Let `F G : C ⥤ D` be functors and let `p : A → C` index a family of *model* objects which
-meets every isomorphism class of `C`.  A family of isomorphisms `F (p a) ≅ G (p a)` that is
-natural for all morphisms between models extends to a natural isomorphism `F ≅ G`: one
-transports the comparison at a chosen model along a chosen isomorphism `p (r x) ≅ x`, and
-naturality on models forces the result to be natural on all of `C`.
-
-The choice `r : C → A` of a model for each object is *not* required to be functorial, which
-is the point of the construction: a comparison assembled from arbitrarily chosen resolutions
-or presentations is still natural, because naturality is tested only on the models.
-
-The same construction works for a family of morphisms in place of a family of isomorphisms,
-giving a natural transformation rather than a natural isomorphism.
-
-## Main definitions
-
-* `CategoryTheory.NatIso.ofModels`: the natural isomorphism `F ≅ G` extending a comparison
-  given on a family of models.
-* `CategoryTheory.NatTrans.ofModels`: the natural transformation `F ⟶ G` extending a family of
-  morphisms given on a family of models.
-
-## Main results
-
-* `CategoryTheory.NatIso.ofModels_hom_app_models` and
-  `CategoryTheory.NatTrans.ofModels_app_models`: on a model object the extension restores the
-  given family, so no information is lost in extending it.
--/
+Let `F G : C ⥤ D` be functors and `p : A → C` a family of objects that meets every isomorphism class
+of `C`. A family of isomorphisms `F (p a) ≅ G (p a)`, natural for all morphisms between the `p a`,
+extends to an isomorphism `F ≅ G`. -/
 
 @[expose] public section
 
@@ -45,14 +23,13 @@ namespace CategoryTheory.NatIso
 variable {C D : Type*} [Category* C] [Category* D] (F G : C ⥤ D)
 
 /-- A comparison `c` between `F` and `G` on a family of models `p : A → C`, natural for all
-morphisms between models, extends to a natural isomorphism `F ≅ G`, given a choice `r` of a
-model for every object and isomorphisms `e x : p (r x) ≅ x` realising it.  The choice `r`
-need not be functorial. -/
+morphisms between models, extends to a natural isomorphism `F ≅ G`, given a choice `r` of a model
+for every object and isomorphisms `e x : p (r x) ≅ x`. The choice `r` need not be functorial. -/
 def ofModels {A : Type*} (p : A → C)
     (c : ∀ a, F.obj (p a) ≅ G.obj (p a))
     (hc : ∀ a b (f : p a ⟶ p b), F.map f ≫ (c b).hom = (c a).hom ≫ G.map f)
     (r : C → A) (e : ∀ x, p (r x) ≅ x) : F ≅ G :=
-  NatIso.ofComponents (fun x => (F.mapIso (e x)).symm ≪≫ c (r x) ≪≫ G.mapIso (e x))
+  NatIso.ofComponents (fun x ↦ (F.mapIso (e x)).symm ≪≫ c (r x) ≪≫ G.mapIso (e x))
     (by
       intro x y f
       have h := hc (r x) (r y) ((e x).hom ≫ f ≫ (e y).inv)
@@ -61,7 +38,7 @@ def ofModels {A : Type*} (p : A → C)
       apply (cancel_epi (F.map (e x).hom)).1
       simp only [Category.assoc, ← F.map_comp_assoc, Iso.hom_inv_id, F.map_id,
         Category.id_comp]
-      have h' := congrArg (fun z => z ≫ G.map (e y).hom) h
+      have h' := congrArg (fun z ↦ z ≫ G.map (e y).hom) h
       simp only [Functor.map_comp, Category.assoc]
       simpa only [Category.assoc, ← G.map_comp, Iso.inv_hom_id, G.map_id,
         Category.comp_id] using h')

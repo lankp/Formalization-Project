@@ -2,27 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/AffineDualizingPair.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingHomothety
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingUniqueness
 import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Triangle
 
 /-!
 # The evaluation morphism of two dualizing complexes on an affine scheme
 
-Let `R` be a Noetherian ring, `X = Spec R`, and let `ω`, `ω'` be dualizing complexes for `R`. The
-evaluation morphism
+Let `R` be a Noetherian ring, `X = Spec R` and `ω`, `ω'` dualizing complexes for `R`. The evaluation
+morphism
 
-`e_{ω̃, ω̃'} : R𝓗om_{𝒪_X}(ω̃, ω̃') ⊗^L_{𝒪_X} ω̃ ⟶ ω̃'`
+`R𝓗om_{𝒪_X}(ω̃, ω̃') ⊗^L_{𝒪_X} ω̃ ⟶ ω̃'`
 
-is an isomorphism, and `ω̃' ≅ ω̃ ⊗^L_{𝒪_X} L` for an invertible object `L` of `D(𝒪_X)`. On the
-way, the derived tensor product of the complexes of sheaves associated to `M, K ∈ D(R)` is
-identified with the complex associated to `M ⊗^L_R K`, at the standard model
-`CategoryTheory.HasDerivedCategory.standard` of the derived category.
+is an isomorphism, and `ω̃' ≅ ω̃ ⊗^L_{𝒪_X} L` for an invertible object `L` of `D(𝒪_X)`. For this the
+derived tensor product of the complexes associated to `M, K ∈ D(R)` is identified with the complex
+associated to `M ⊗^L_R K`.
 
 ## Main definitions
 
@@ -41,16 +40,16 @@ identified with the complex associated to `M ⊗^L_R K`, at the standard model
 
 ## References
 
-* [Stacks Project, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 08DI](https://stacks.math.columbia.edu/tag/08DI)
-* [Stacks Project, Tag 08DV](https://stacks.math.columbia.edu/tag/08DV)
-* [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
-* [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
-* [Stacks Project, Tag 0A7B](https://stacks.math.columbia.edu/tag/0A7B)
-* [Stacks Project, Tag 0A7F](https://stacks.math.columbia.edu/tag/0A7F)
-* [Stacks Project, Tag 0ATP](https://stacks.math.columbia.edu/tag/0ATP)
-* [Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
+* [Stacks, Tag 01I8](https://stacks.math.columbia.edu/tag/01I8)
+* [Stacks, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks, Tag 08DI](https://stacks.math.columbia.edu/tag/08DI)
+* [Stacks, Tag 08DV](https://stacks.math.columbia.edu/tag/08DV)
+* [Stacks, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
+* [Stacks, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
+* [Stacks, Tag 0A7B](https://stacks.math.columbia.edu/tag/0A7B)
+* [Stacks, Tag 0A7F](https://stacks.math.columbia.edu/tag/0A7F)
+* [Stacks, Tag 0ATP](https://stacks.math.columbia.edu/tag/0ATP)
+* [Stacks, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN)
 -/
 
 @[expose] public noncomputable section
@@ -195,9 +194,8 @@ def derivedTildeUnitIsoStandard :
 
 /-! ### Invertibility of the difference of two dualizing complexes -/
 
-/-- Let `R` be a Noetherian ring and let `ω` and `ω'` be dualizing complexes for `R`. Then there
-is an invertible object `L` of `D(𝒪_X)` on `X = Spec R` with `ω̃ ⊗^L_{𝒪_X} L ≅ ω̃'`, at the
-standard model. -/
+/-- Let `R` be a Noetherian ring and `ω`, `ω'` dualizing complexes for `R`. Then there is an
+invertible object `L` of `D(𝒪_X)` on `X = Spec R` with `ω̃ ⊗^L_{𝒪_X} L ≅ ω̃'`. -/
 theorem exists_isInvertible_tensor_iso_derivedTildeStandard [IsNoetherianRing R]
     {ω ω' : DerivedCat (R : Type u)}
     (hω : Dualizing.IsDualizingComplex ω) (hω' : Dualizing.IsDualizingComplex ω') :
@@ -237,5 +235,3 @@ theorem isIso_derivedSheafHomCounit_derivedTilde_pair [IsNoetherianRing R]
   exact isIso_derivedSheafHomCounit_derivedTilde R hω _ hL e
 
 end DCAG.Duality
-
-end

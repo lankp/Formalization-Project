@@ -2,28 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DimensionFunctionAtLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DimensionFunction
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UbiquityDualizingComplexes.FlatBaseChange
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.RingHom.Flat
+import Mathlib.Algebra.Category.ModuleCat.Descent
 
 /-!
-# The dimension function read at an arbitrary presentation of the local ring
+# The dimension function at any localization
 
-`Dualizing.dualizingDimension K p` is defined through the particular ring
-`Localization.AtPrime p.asIdeal`. For an arbitrary ring `R` presenting that localization,
-`n = δ_K(p)` exactly when the extension of `K` to `R`, shifted by `-n`, is a normalized
-dualizing complex over `R`.
+`Dualizing.dualizingDimension K p` is defined with `Localization.AtPrime p.asIdeal`.  Any other
+localization of `A` at `p` gives the same value.
 
 ## Main results
 
-* `Dualizing.isNormalizedDualizingComplex_extendScalars_iff_eq_dualizingDimension`: the
-  characterisation of `δ_K(p)` at an arbitrary presentation `R` of the localization at `p`.
+* `Dualizing.isNormalizedDualizingComplex_extendScalars_iff_eq_dualizingDimension`: for a
+  localization `R` of `A` at `p`, the shift `(R ⊗_A K)⟦-n⟧` is normalized if and only if
+  `n = δ_K(p)`.
 
 ## References
 
@@ -45,15 +44,41 @@ namespace Dualizing
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A]
 
-/-- Extension of scalars along a flat algebra preserves finite limits. -/
-private theorem preservesFiniteLimits_extendScalars_of_flat (S T : Type u) [CommRing S]
-    [CommRing T] [Algebra S T] [Module.Flat S T] :
-    PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap S T)) :=
-  extendScalars_preservesFiniteLimits_of_flat' _ (RingHom.flat_algebraMap_iff.mpr inferInstance)
+omit [IsNoetherianRing A] in
+/-- The case of a flat algebra `S → T` which is given by an isomorphism: extension of scalars from
+`A` to `T` is that from `A` to `S`, up to it, so it keeps normalized shifts. -/
+private theorem isNormalizedDualizingComplex_extendScalars_of_algEquiv
+    {S T : Type u} [CommRing S] [CommRing T] [Algebra A S] [Algebra A T] [IsNoetherianRing S]
+    [IsNoetherianRing T] [IsLocalRing S] [IsLocalRing T] (e : S ≃ₐ[A] T)
+    [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap A S))]
+    [PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap A T))]
+    (K : DerivedCategory (ModuleCat.{u} A)) (m : ℤ)
+    (h : IsNormalizedDualizingComplex.{u, u}
+      (((ModuleCat.extendScalars.{u, u, u} (algebraMap A S)).mapDerivedCategory.obj K)⟦m⟧)) :
+    IsNormalizedDualizingComplex.{u, u}
+      (((ModuleCat.extendScalars.{u, u, u} (algebraMap A T)).mapDerivedCategory.obj K)⟦m⟧) := by
+  let : Algebra S T := (e : S →+* T).toAlgebra
+  let : IsLocalization (Submonoid.powers (1 : S)) T :=
+    IsLocalization.away_of_isUnit_of_bijective T isUnit_one e.bijective
+  let : Module.Flat S T := IsLocalization.flat T (Submonoid.powers (1 : S))
+  have : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap S T)) :=
+    ModuleCat.preservesFiniteLimits_extendScalars_of_flat (RingHom.flat_algebraMap_iff.mpr ‹_›)
+  let : IsLocalHom (algebraMap S T) := IsLocalHom.of_surjective _ e.surjective
+  have hmax : (IsLocalRing.maximalIdeal S).map (algebraMap S T) = IsLocalRing.maximalIdeal T :=
+    IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
+  have hcomp : (algebraMap S T).comp (algebraMap A S) = algebraMap A T :=
+    RingHom.ext fun x ↦ e.commutes x
+  refine (isNormalizedDualizingComplex_congr.{u, u} ?_).mp
+    (isNormalizedDualizingComplex_extendScalars_of_flat.{u, u, u} hmax _ h)
+  exact ((ModuleCat.extendScalars.{u, u, u}
+      (algebraMap S T)).mapDerivedCategory.commShiftIso m).app _ ≪≫
+    (shiftFunctor (DerivedCategory (ModuleCat.{u} T)) m).mapIso
+      ((extendScalarsCompMapDerivedCategoryIso (algebraMap A S) (algebraMap S T)
+        (algebraMap A T) hcomp).app K)
 
-/-- Let `K` be a dualizing complex over a Noetherian ring `A`, let `p` be a prime and let `R` be
-any ring presenting the localization of `A` at `p`. A shift of the extension of `K` to `R` is a
-normalized dualizing complex exactly when the shift is `δ_K(p)`. -/
+/-- Let `K` be a dualizing complex over a Noetherian ring `A` and `R` a localization of `A` at a
+prime `p`.  A shift `(R ⊗_A K)⟦-n⟧` is a normalized dualizing complex if and only if `n = δ_K(p)`.
+-/
 theorem isNormalizedDualizingComplex_extendScalars_iff_eq_dualizingDimension
     (K : DerivedCategory (ModuleCat.{u} A)) (hK : IsDualizingComplex K)
     (p : PrimeSpectrum A) (R : Type u) [CommRing R] [Algebra A R]
@@ -69,43 +94,16 @@ theorem isNormalizedDualizingComplex_extendScalars_iff_eq_dualizingDimension
   let : IsNoetherianRing R :=
     IsLocalization.isNoetherianRing p.asIdeal.primeCompl R inferInstance
   let : IsLocalRing R := IsLocalization.AtPrime.isLocalRing R p.asIdeal
-  set Ap := Localization.AtPrime p.asIdeal with hAp
+  let Ap := Localization.AtPrime p.asIdeal
   have : Module.Flat A Ap := IsLocalization.flat Ap p.asIdeal.primeCompl
-  have := preservesFiniteLimits_extendScalars_of_flat A Ap
-  let e : Ap ≃ₐ[A] R := IsLocalization.algEquiv p.asIdeal.primeCompl Ap R
-  let : Algebra Ap R := (e : Ap →+* R).toAlgebra
-  have hmapeq : algebraMap Ap R = (e : Ap →+* R) := rfl
-  let : IsLocalization (Submonoid.powers (1 : Ap)) R :=
-    IsLocalization.away_of_isUnit_of_bijective R isUnit_one e.bijective
-  let : Module.Flat Ap R := IsLocalization.flat R (Submonoid.powers (1 : Ap))
-  have := preservesFiniteLimits_extendScalars_of_flat Ap R
-  let : IsLocalHom (algebraMap Ap R) :=
-    IsLocalHom.of_surjective _ (hmapeq ▸ e.surjective)
-  have hmax : (IsLocalRing.maximalIdeal Ap).map (algebraMap Ap R) =
-      IsLocalRing.maximalIdeal R := by
-    rw [hmapeq]
-    exact IsLocalRing.map_ringEquiv_maximalIdeal e.toRingEquiv
-  have hcomp : (algebraMap Ap R).comp (algebraMap A Ap) = algebraMap A R :=
-    RingHom.ext fun x => e.commutes x
-  set m := dualizingDimension.{u, u} K p with hm
-  have key : IsNormalizedDualizingComplex.{u, u}
-      (((ModuleCat.extendScalars.{u, u, u} (algebraMap A R)).mapDerivedCategory.obj K)⟦-m⟧) := by
-    have hAp' : IsNormalizedDualizingComplex.{u, u}
-        (((ModuleCat.extendScalars.{u, u, u}
-          (algebraMap A Ap)).mapDerivedCategory.obj K)⟦-m⟧) :=
-      (isNormalizedDualizingComplex_congr.{u, u}
-        ((shiftFunctor (DerivedCategory (ModuleCat.{u} Ap)) (-m)).mapIso
-          ((derivedExtensionScalarsIsoExtendScalars (algebraMap A Ap)).app K))).mp
-        (dualizingDimension_spec.{u, u} K hK p)
-    have hflat := isNormalizedDualizingComplex_extendScalars_of_flat.{u, u, u} hmax _ hAp'
-    refine (isNormalizedDualizingComplex_congr.{u, u} ?_).mp hflat
-    exact ((ModuleCat.extendScalars.{u, u, u}
-        (algebraMap Ap R)).mapDerivedCategory.commShiftIso (-m)).app _ ≪≫
-      (shiftFunctor (DerivedCategory (ModuleCat.{u} R)) (-m)).mapIso
-        ((extendScalarsCompMapDerivedCategoryIso (algebraMap A Ap) (algebraMap Ap R)
-          (algebraMap A R) hcomp).app K)
-  exact isNormalizedDualizingComplex_shift_iff_eq.{u, u} _ m key n
+  have : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u} (algebraMap A Ap)) :=
+    ModuleCat.preservesFiniteLimits_extendScalars_of_flat (RingHom.flat_algebraMap_iff.mpr ‹_›)
+  refine isNormalizedDualizingComplex_shift_iff_eq.{u, u} _ (dualizingDimension.{u, u} K p) ?_ n
+  refine isNormalizedDualizingComplex_extendScalars_of_algEquiv
+    (IsLocalization.algEquiv p.asIdeal.primeCompl Ap R) K _ ?_
+  exact (isNormalizedDualizingComplex_congr.{u, u}
+    ((shiftFunctor (DerivedCategory (ModuleCat.{u} Ap)) _).mapIso
+      ((derivedExtensionScalarsIsoExtendScalars (algebraMap A Ap)).app K))).mp
+    (dualizingDimension_spec.{u, u} K hK p)
 
 end Dualizing
-
-end

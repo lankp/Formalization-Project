@@ -1,284 +1,380 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/CohomologicalDescent/UnboundedEquivalence.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/CohomologicalDescent/BoundedBelowEquivalence.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/CohomologicalDescent/UnboundedEquivalence.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/CohomologicalDescent/UnboundedEquivalenceRelativeSituation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; the statements on the equivalence
+of three files; shorter proofs; docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-public import Mathlib.CategoryTheory.Adjunction.Restrict
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
-public import Preliminaries.CohomologyOnSites.CohomologicalDescent.BoundedBelowEquivalence
-public import Preliminaries.CohomologyOnSites.DerivedLimit.PushforwardBoundedCohomologicalDimension
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.CohomologicalDescent.BoundedBelowDescent
+public import Preliminaries.CohomologyOnSites.CohomologicalDescent.UnitAndCounitIsomorphisms
+public import Preliminaries.CohomologyOnSites.DerivedLimit.BoundedCohomologicalDimensionPushforward
+public import Preliminaries.CohomologyOnSites.DerivedLimit.OlssonLaszloSituation
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Derived pullback as an equivalence of unbounded derived categories
+# The derived pullback as an equivalence of unbounded derived categories
 
-Let `f : (Sh(C), 𝒪) ⟶ (Sh(C'), 𝒪')` be a flat morphism of ringed topoi induced by a morphism of
-sites, let `𝒜 ⊂ Mod(𝒪)` and
-`𝒜' ⊂ Mod(𝒪')` be weak Serre subcategories, and assume
+Let `f : (C, O) ⟶ (C', O')` be a flat morphism of ringed sites, and let `A ⊆ Mod(O)` and
+`A' ⊆ Mod(O')` be weak Serre subcategories such that `f^*` induces an equivalence `A' ⟶ A` and
+`M ⟶ Rf_* f^* M` is an isomorphism for every `M` in `A'`. Suppose that the cohomology of the modules
+in `A` over the objects of two classes, one on `C` and one on `C'`, is bounded. Then `Lf^*` is an
+equivalence of the category `D_{A'}(O')` of the complexes with cohomology in `A'` with `D_A(O)`, and
+`Rf_*` is its inverse.
 
-1. `f^*` induces an equivalence `𝒜' ⟶ 𝒜`,
-2. `ℱ' ⟶ Rf_*f^*ℱ'` is an isomorphism for every `ℱ'` of `𝒜'`,
-3. `C, 𝒪, 𝒜` and `C', 𝒪', 𝒜'` both satisfy the standing Olsson--Laszlo hypothesis of Tag 0D6R.
-
-Then
-
-  `Lf^* : D_{𝒜'}(𝒪') ⟶ D_𝒜(𝒪)`
-
-is an equivalence of categories, with quasi-inverse `Rf_* : D_𝒜(𝒪) ⟶ D_{𝒜'}(𝒪')`.
-
-This is Stacks 0D7V for morphisms presented by sites. Stacks 0D7V itself, for an arbitrary
-morphism of ringed topoi, is in `UnboundedEquivalenceOfToposHom`, and carries the tag.
-
-## The argument
-
-This is Tag 0D7U with the boundedness below dropped, and the two extra Olsson--Laszlo hypotheses
-are what pays for dropping it.
-
-Derived pullback restricts for the same reason as in the bounded below case: it is degreewise
-pullback, which is exact, so `H^q(Lf^*K)` is `f^*H^q(K)`, and `f^*` carries `𝒜'` into `𝒜`. No
-boundedness enters.
-
-Derived pushforward restricts by Tag 0D6U, part (a), applied with `N = 0`. Its two inputs are
-read off from the bounded below case: `Rᵖf_*ℱ` lies in `𝒜'` for `ℱ` of `𝒜` because `Rf_*ℱ` lies
-in `D⁺_{𝒜'}(𝒪')`, and `Rᵖf_*ℱ` vanishes for `p > 0` because `Rf_*ℱ` is the object `ℱ'` of `𝒜'`
-with `f^*ℱ' ≅ ℱ`, placed in degree zero — so it lives in degrees `≤ 0`.
-
-The counit is invertible on all of `D_𝒜(𝒪)` degreewise. Fix `j` and truncate at `-n` with
-`n` large enough that `-n ≤ j`. The truncation `K ⟶ τ_{≥ -n}K` is an isomorphism on `H^j`; the
-counit at `τ_{≥ -n}K` is invertible because that object is bounded below with cohomology in `𝒜`;
-and `Rf_*` of the truncation is an isomorphism on `H^j` by Tag 0D6U, part (b). Since
-`H^j ∘ Lf^*` is `f^* ∘ H^j`, the left-hand vertical of the naturality square for the counit is
-also an isomorphism on `H^j`, and the square identifies `H^j` of the counit at `K` with an
-isomorphism. The unit then follows: `Lf^*` of the unit at `K` is invertible by the triangle
-identity together with the counit at `Lf^*K`, and `f^*` reflects isomorphisms between objects of
-`𝒜'` because it induces an equivalence `𝒜' ⟶ 𝒜`.
+The proof has three steps.  On `D⁺_A(O)` the functor `Rf_*` has values in `D⁺_{A'}(O')`, and the
+counit is an isomorphism (Tag 0D7S).  The bounds on the cohomology give
+`H^j(Rf_* K) = H^j(Rf_* τ_{≥ -n} K)` for `j ≥ -n`, so both hold on `D_A(O)`.  The unit is an
+isomorphism on `D_{A'}(O')` by a triangle identity, for `f^*` reflects isomorphisms of `A'`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.CohomologicalDescent.derivedPullbackNatIso`: the derived pullback of a
-  morphism along which degreewise pullback is exact *is* the functor induced by degreewise
-  pullback, naturally in the argument.
-* `DCAG.Cohomology.CohomologicalDescent.derivedPullbackCompHomologyFunctorIso`:
-  consequently `H^q(Lf^*-)` is `f^*H^q(-)`, naturally.
-
-## Implementation notes
-
-**The Olsson--Laszlo hypotheses are carried as loose data**, as they are for Tag 0D6U: a class of
-objects of each site, an integer bound and a cofinal system of coverings of each member of the
-class, rather than two `DCAG.Cohomology.OlssonLaszloSituation` arguments, because such a
-situation bundles its own site and sheaf of rings, which here must be those of `X` and of `Y`.
-
-**Flatness is the hypothesis of the source; the morphism-of-sites condition `hmos` is not.**
-As in Tag 0D7U, the final statements open with `letI`, because the *type* of `Lf^*` mentions the
-instance saying that degreewise pullback has a left derived functor, so nothing about `Lf^*` can
-be written down before that instance is in scope. The section `Exact` takes exactness of degreewise
-pullback as instances and the propagated counit hypothesis of Tag 0D7S as an argument; the
-section `Descent` produces the instances from flatness and discharges that hypothesis.
-
-**Only the counit half of the bounded below propagation is needed.** Tag 0D7S carries the
-invertibility of the counit from `𝒜` to `D⁺_𝒜(𝒪)`, which is what the truncation argument consumes;
-the invertibility of the unit on `D_{𝒜'}(𝒪')` then comes from the triangle identity, so the
-corresponding statement for the unit — Tag 0D7T — is not used.
-
-**`Rᵖf_*ℱ` is read as `Hᵖ(Rf_*(ℱ[0]))`**, the convention of Tag 0D6U, so that every statement is
-about one and the same functor — the unbounded `Rf_*` of Tag 07A6 — and no comparison between the
-bounded below and the unbounded derived functor is needed.
-
-**The naturality of `H^q(Lf^*-) ≅ f^*H^q(-)` is what the unbounded case needs beyond the bounded
-below one.** Tag 0D7U uses only the pointwise comparison
-`derivedPullbackHomologyObjIso`; here the comparison is applied to a *morphism*, namely `Rf_*` of
-a truncation map, so it is rebuilt as a natural isomorphism by the uniqueness of left derived
-functors.
+* `DCAG.Cohomology.CohomologicalDescent.derivedPullbackEquivalenceUnboundedOfTruncation`: the
+  equivalence for a morphism of ringed topoi whose `Rf_*` commutes with truncation as above.
+* `DCAG.Cohomology.CohomologicalDescent.derivedPullbackEquivalenceUnboundedRelative`: the
+  equivalence for a morphism of ringed sites.
 
 ## References
 
-* [Stacks Project, Tag 0D7V](https://stacks.math.columbia.edu/tag/0D7V)
-* [Stacks Project, Tag 0D7U](https://stacks.math.columbia.edu/tag/0D7U)
-* [Stacks Project, Tag 0D7S](https://stacks.math.columbia.edu/tag/0D7S)
-* [Stacks Project, Tag 0D6R](https://stacks.math.columbia.edu/tag/0D6R)
-* [Stacks Project, Tag 0D6U](https://stacks.math.columbia.edu/tag/0D6U)
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
-* [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
+* [Stacks Project, Tag 0D7W](https://stacks.math.columbia.edu/tag/0D7W)
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open DCAG.Cohomology.DerivedPullbackPushforwardAdjunction
+open DCAG.SheafOfModules.Tensor (ringSheaf)
+open DerivedCategoryB (derivedCategoryB derivedCategoryBPlus)
 
 namespace DCAG.Cohomology.CohomologicalDescent
 
-universe w
+universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/- `isIso_homologyMap_truncGEπ_app` stood here: the same statement, with the same proof, as
-`DerivedCategory.isIso_homologyMap_truncGEπ_app` in
-`library/Preliminaries/DerivedCategories/DerivedCategory/TruncGELTSingle.lean:98`, which this module
-imports. Uses here and in `UnboundedEquivalenceRelativeSituation` name that one. -/
-
-variable {X Y : RingedTopos.{w, w, w}}
-  [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [HasSheafify X.J AddCommGrpCat.{w}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasSheafify Y.J AddCommGrpCat.{w}]
-  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))]
-  (f : RingedToposSiteHom X Y)
-  (A : ObjectProperty (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
-  (A' : ObjectProperty (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
-  [A.IsWeakSerreClass] [A'.IsWeakSerreClass]
+/-- If a natural transformation is an isomorphism at `L`, and a functor `H` sends the images of
+`g : K ⟶ L` to isomorphisms, then `H` sends the natural transformation at `K` to an isomorphism. -/
+private lemma isIso_map_app_of_isIso {C D E : Type*} [Category* C] [Category* D] [Category* E]
+    {F G : C ⥤ D} (η : F ⟶ G) (H : D ⥤ E) {K L : C} (g : K ⟶ L) [IsIso (H.map (F.map g))]
+    [IsIso (η.app L)] [IsIso (H.map (G.map g))] : IsIso (H.map (η.app K)) := by
+  have h : H.map (F.map g) ≫ H.map (η.app L) = H.map (η.app K) ≫ H.map (G.map g) := by
+    rw [← H.map_comp, ← H.map_comp, η.naturality]
+  have : IsIso (H.map (η.app K) ≫ H.map (G.map g)) := h ▸ inferInstance
+  exact IsIso.of_isIso_comp_right _ (H.map (G.map g))
 
 section Exact
 
-variable [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pullbackTopos]
-  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-        (ComplexShape.up ℤ))]
-  (hmos : f.u.IsMorphismOfSites Y.J X.J)
+variable {X Y : RingedTopos.{u, u, u}} [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
+  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] (f : RingedToposSiteHom X Y)
+  (A : ObjectProperty (SheafOfModules.{u} (ringSheaf X.O)))
+  (A' : ObjectProperty (SheafOfModules.{u} (ringSheaf Y.O)))
 
-/-! ### Derived pullback is degreewise pullback, naturally -/
+/-! ### Modules -/
 
-/-- **For a morphism along which degreewise pullback is exact, the derived pullback is the
-functor induced on derived categories by degreewise pullback, naturally in the argument.** Both
-are left derived functors of degreewise pullback followed by localization — the first by
-construction, the second because an exact functor inverts the quasi-isomorphisms — so they agree
-by the uniqueness of left derived functors. -/
-def derivedPullbackNatIso : derivedPullback f ≅ f.pullbackTopos.mapDerivedCategory :=
-  haveI : f.pullbackTopos.mapDerivedCategory.IsLeftDerivedFunctor
-      f.pullbackTopos.mapDerivedCategoryFactorsh.hom
-      (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-          (ComplexShape.up ℤ)) :=
-    Functor.isLeftDerivedFunctor_of_inverts
-      (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-          (ComplexShape.up ℤ)) _
-      f.pullbackTopos.mapDerivedCategoryFactorsh
-  Functor.leftDerivedNatIso (derivedPullback f) f.pullbackTopos.mapDerivedCategory
-    (derivedPullbackComparison f) f.pullbackTopos.mapDerivedCategoryFactorsh.hom
-    (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-        (ComplexShape.up ℤ))
-    (Iso.refl _)
-
-/-- **`H^q(Lf^*-)` is `f^*H^q(-)`, naturally in the argument.** The derived pullback is the
-functor induced by the exact functor `f^*`, and such a functor commutes with the cohomology
-functors of the derived category. -/
-def derivedPullbackCompHomologyFunctorIso (q : ℤ) :
-    derivedPullback f ⋙ DerivedCategory.homologyFunctor (SheafOfModules.{w}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) q ≅
-      DerivedCategory.homologyFunctor (SheafOfModules.{w}
-          (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) q ⋙ f.pullbackTopos :=
-  Functor.isoWhiskerRight (derivedPullbackNatIso f)
-      (DerivedCategory.homologyFunctor (SheafOfModules.{w}
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) q) ≪≫
-    DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso f.pullbackTopos q
-
-/-! ### The two derived functors restrict -/
+section
 
 variable (hA : ∀ M, A' M → A (f.pullbackTopos.obj M))
+  (hEquiv : (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)).IsEquivalence)
 
-include hA in
-omit [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A'.IsWeakSerreClass] [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- `Lf^*` carries `D_{𝒜'}(𝒪')` into `D_𝒜(𝒪)`: its cohomology objects are `f^*` of those of the
-source, and `f^*` carries `𝒜'` into `𝒜`. -/
-theorem derivedCategoryB_derivedPullback_obj_of_exact
-    (K : DerivedCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)))
-    (hK : DerivedCategoryB.derivedCategoryB A' K) :
-    DerivedCategoryB.derivedCategoryB A ((derivedPullback f).obj K) :=
-  fun q ↦ A.prop_of_iso (derivedPullbackHomologyObjIso f K q).symm (hA _ (hK q))
-
-variable (hEquiv : (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)).IsEquivalence)
-  (hUnit : ∀ M, A' M → IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
-    ((DerivedCategory.singleFunctor (SheafOfModules.{w}
-        (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) 0).obj M)))
-
-include hA hEquiv hUnit in
-omit [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A.IsWeakSerreClass] [A'.IsWeakSerreClass] in
-/-- **For `ℱ` in `𝒜` the pushforward `Rf_*ℱ` lives in degrees `≤ 0`.** Write `ℱ = f^*ℱ'` using
-hypothesis (1); the unit `ℱ' ⟶ Rf_*Lf^*ℱ'` is invertible by hypothesis (2) and `Lf^*ℱ'` is `ℱ`,
-so `Rf_*ℱ` is `ℱ'` placed in degree zero. This is the vanishing of `Rᵖf_*` above `0`. -/
-theorem isLE_derivedPushforward_singleFunctor_obj_of_exact
-    (M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (hM : A M) :
-    ((derivedPushforward f).obj
-      ((DerivedCategory.singleFunctor (SheafOfModules.{w}
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj M)).IsLE 0 := by
-  have := hEquiv
-  obtain ⟨N, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
-    (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)) ⟨M, hM⟩
-  have e₀ : f.pullbackTopos.obj N.obj ≅ M := A.ι.mapIso e
-  have hN := hUnit N.obj N.property
-  have eL := derivedPullbackSingleFunctorObjIso f N.obj ≪≫
-    (DerivedCategory.singleFunctor (SheafOfModules.{w}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) 0).mapIso e₀
-  have eR : (DerivedCategory.singleFunctor (SheafOfModules.{w}
-      (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) 0).obj N.obj ≅
-      (derivedPushforward f).obj
-        ((DerivedCategory.singleFunctor (SheafOfModules.{w}
-            (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj M) :=
-    (@asIso _ _ _ _ _ hN).trans ((derivedPushforward f).mapIso eL)
-  exact DerivedCategory.TStructure.t.isLE_of_iso eR 0
-
-variable (B : Set X.C)
-  (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
-  (degreeBound : ∀ V : X.C, B V → ℤ)
-  (coverings : ∀ V : X.C, B V → DCAG.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
-      ∀ F : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O), A F →
-        IsZero (DCAG.Cohomology.moduleCohomology (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
-            (𝒰.X i) p F))
-  (B' : Set Y.C)
-  (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
-  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
-  (coverings' : ∀ V : Y.C, B' V → DCAG.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
-      ∀ F : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O), A' F →
-        IsZero (DCAG.Cohomology.moduleCohomology (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)
-            (𝒰.X i) p F))
-
-/-! ### The unit and the counit are invertible -/
-
-include hA hEquiv in
-omit [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
-  [EnoughInjectives (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))]
-  [A.IsWeakSerreClass]
-  [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pullbackTopos]
-  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
-    (HomotopyCategory.quasiIso (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-      (ComplexShape.up ℤ))] in
-/-- **`f^*` reflects isomorphisms between objects of `𝒜'`**, because it induces an equivalence
-`𝒜' ⟶ 𝒜` and the inclusion of a full subcategory reflects isomorphisms. -/
-theorem isIso_of_isIso_pullbackTopos_map
-    {M N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)} (g : M ⟶ N) (hM : A' M)
-    (hN : A' N)
-    [IsIso (f.pullbackTopos.map g)] : IsIso g := by
+include hEquiv in
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+/-- If `f^*` induces an equivalence `A' ⟶ A`, then it reflects isomorphisms of objects of `A'`. -/
+theorem isIso_of_isIso_pullbackTopos_map {M N : SheafOfModules.{u} (ringSheaf Y.O)} (g : M ⟶ N)
+    (hM : A' M) (hN : A' N) [IsIso (f.pullbackTopos.map g)] : IsIso g := by
   have := hEquiv
   let F := A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)
   let g' : (⟨M, hM⟩ : A'.FullSubcategory) ⟶ ⟨N, hN⟩ := ObjectProperty.homMk g
-  have : IsIso (F.map g') := by
-    refine (ObjectProperty.isIso_hom_iff (F.map g')).1 ?_
-    change IsIso (f.pullbackTopos.map g)
-    exact inferInstance
-  have : IsIso g' := isIso_of_reflects_iso g' F
-  change IsIso g'.hom
-  exact inferInstance
+  have : IsIso (F.map g') := (ObjectProperty.isIso_hom_iff (F.map g')).1
+    (inferInstanceAs (IsIso (f.pullbackTopos.map g)))
+  exact (ObjectProperty.isIso_hom_iff g').2 (isIso_of_reflects_iso g' F)
+
+end
+
+variable [PreservesFiniteLimits f.pullbackTopos] [PreservesFiniteColimits f.pullbackTopos]
+  [(pullbackOnHomotopy f).HasLeftDerivedFunctor
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf Y.O)) (ComplexShape.up ℤ))]
+  (hA : ∀ M, A' M → A (f.pullbackTopos.obj M))
+
+section
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
+
+include hA in
+/-- The functor `Lf^*` sends `D_{A'}(O')` to `D_A(O)`. -/
+theorem derivedCategoryB_derivedPullback_obj_of_exact [A.IsWeakSerreClass]
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) (hK : derivedCategoryB A' K) :
+    derivedCategoryB A ((derivedPullback f).obj K) :=
+  fun q ↦ A.prop_of_iso ((derivedPullbackCompHomologyFunctorIso f q).app K).symm (hA _ (hK q))
+
+end
+
+variable (hEquiv : (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)).IsEquivalence)
+  (hUnit : ∀ M, A' M → IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
+    ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj M)))
+
+include hEquiv hUnit
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- Every module in `A` is `Lf^* N` for a module `N` in `A'`, and the unit is an isomorphism at
+`N`. -/
+private theorem exists_isIso_unit_app_and_nonempty_iso_of_mem
+    (M : SheafOfModules.{u} (ringSheaf X.O)) (hM : A M) :
+    ∃ N : SheafOfModules.{u} (ringSheaf Y.O), A' N ∧
+      IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app
+        ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N)) ∧
+      Nonempty ((derivedPullback f).obj
+          ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N) ≅
+        (DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).obj M) := by
+  have := hEquiv
+  obtain ⟨N, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage
+    (A.lift (A'.ι ⋙ f.pullbackTopos) (fun N ↦ hA N.obj N.property)) ⟨M, hM⟩
+  exact ⟨N.obj, N.property, hUnit N.obj N.property, ⟨derivedPullbackSingleFunctorObjIso f N.obj ≪≫
+    (DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).mapIso
+      (A.ι.mapIso e)⟩⟩
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- For a module `M` in `A` the object `Rf_* M` is a module in `A'`. -/
+private theorem exists_iso_derivedPushforward_singleFunctor_obj
+    (M : SheafOfModules.{u} (ringSheaf X.O)) (hM : A M) :
+    ∃ N : SheafOfModules.{u} (ringSheaf Y.O), A' N ∧ Nonempty
+      ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj N ≅
+        (derivedPushforward f).obj
+          ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).obj M)) := by
+  obtain ⟨N, hN, h, ⟨e⟩⟩ :=
+    exists_isIso_unit_app_and_nonempty_iso_of_mem f A A' hA hEquiv hUnit M hM
+  exact ⟨N, hN, ⟨@asIso _ _ _ _ _ h ≪≫ (derivedPushforward f).mapIso e⟩⟩
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- For a module `M` in `A` the cohomology of `Rf_* M` is zero in positive degrees. -/
+theorem isLE_derivedPushforward_singleFunctor_obj_of_exact
+    (M : SheafOfModules.{u} (ringSheaf X.O)) (hM : A M) :
+    ((derivedPushforward f).obj
+      ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).obj M)).IsLE 0 :=
+  let ⟨_, _, ⟨e⟩⟩ :=
+    exists_iso_derivedPushforward_singleFunctor_obj f A A' hA hEquiv hUnit M hM
+  DerivedCategory.TStructure.t.isLE_of_iso e 0
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- For a module `M` in `A` the counit `Lf^* Rf_* M ⟶ M` is an isomorphism. -/
+theorem isIso_derivedCounit_app_singleFunctor_obj_of_exact
+    (M : SheafOfModules.{u} (ringSheaf X.O)) (hM : A M) :
+    IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).counit.app
+      ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf X.O)) 0).obj M)) :=
+  let ⟨_, _, hN, ⟨e⟩⟩ :=
+    exists_isIso_unit_app_and_nonempty_iso_of_mem f A A' hA hEquiv hUnit M hM
+  (NatTrans.isIso_app_iff_of_iso (derivedPullbackPushforwardAdjunctionOfExact f).counit e).1
+    (Adjunction.isIso_counit_app_obj_of_isIso_unit_app
+      (derivedPullbackPushforwardAdjunctionOfExact f) _ hN)
+
+/-! ### Complexes that are bounded below -/
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- The functor `Rf_*` sends `D⁺_A(O)` to `D⁺_{A'}(O')`. -/
+theorem derivedCategoryBPlus_derivedPushforward_obj_of_exact [A'.IsWeakSerreClass]
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) (hK : derivedCategoryBPlus A K) :
+    derivedCategoryBPlus A' ((derivedPushforward f).obj K) := by
+  have hA' := WeakSerre.isWeakSerre_of_isWeakSerreClass A'
+  have := isTriangulated_derivedPullback f
+  obtain ⟨_, _⟩ := exists_isTriangulated_adjunction f
+  have := (derivedPullbackPushforwardAdjunctionOfExact f).isTriangulated_rightAdjoint
+  obtain ⟨a, ha⟩ := (DerivedCategoryB.isBoundedBelow_iff_exists_isGE K).1 hK.1
+  refine DerivedCategoryB.derivedCategoryBPlus_map_obj_of_isGE (derivedPushforward f) A' hA'
+    (fun L m h ↦ isGE_derivedPushforward_obj f L m h) K a ha fun q ↦ ?_
+  obtain ⟨N, hN, ⟨e⟩⟩ :=
+    exists_iso_derivedPushforward_singleFunctor_obj f A A' hA hEquiv hUnit _ (hK.2 q)
+  exact (DerivedCategoryB.derivedCategoryBPlus_isClosedUnderIsomorphisms A' hA').of_iso e
+    (DerivedCategoryB.derivedCategoryBPlus_singleFunctor_obj A' hA' N hN)
+
+/-! ### Unbounded complexes -/
+
+variable [A.IsWeakSerreClass] [A'.IsWeakSerreClass]
+  (hTrunc : ∀ K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)), derivedCategoryB A K →
+    ∀ (n : ℕ) (j : ℤ), -(n : ℤ) ≤ j →
+      IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (ringSheaf Y.O)) j).map
+        ((derivedPushforward f).map
+          ((DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K))))
+
+include hTrunc
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- If `H^j(Rf_* K) = H^j(Rf_* τ_{≥ -n} K)` for `K` in `D_A(O)` and `j ≥ -n`, then `Rf_*` sends
+`D_A(O)` to `D_{A'}(O')`. -/
+theorem derivedCategoryB_derivedPushforward_obj_of_truncation
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) (hK : derivedCategoryB A K) :
+    derivedCategoryB A' ((derivedPushforward f).obj K) := by
+  intro j
+  have := hTrunc K hK (-j).toNat j (by lia)
+  exact A'.prop_of_iso (asIso ((DerivedCategory.homologyFunctor
+    (SheafOfModules.{u} (ringSheaf Y.O)) j).map ((derivedPushforward f).map
+      ((DerivedCategory.TStructure.t.truncGEπ (-((-j).toNat : ℤ))).app K)))).symm
+    ((derivedCategoryBPlus_derivedPushforward_obj_of_exact f A A' hA hEquiv hUnit _
+      (OlssonLaszlo.truncGETower_obj_mem_plus A K hK (-j).toNat)).2 j)
+
+omit hEquiv hUnit [A'.IsWeakSerreClass]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- If `H^j(Rf_* K) = H^j(Rf_* τ_{≥ -n} K)` for `K` in `D_A(O)` and `j ≥ -n`, and the counit is an
+isomorphism on `D⁺_A(O)`, then it is one on `D_A(O)`. -/
+theorem isIso_derivedCounit_app_of_derivedCategoryB_of_truncation
+    (hCounitPlus : derivedCategoryBPlus A ≤
+      (derivedPullbackPushforwardAdjunctionOfExact f).counitIsIso)
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) (hK : derivedCategoryB A K) :
+    IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).counit.app K) := by
+  refine (DerivedCategory.isIso_iff _ _).2 fun j ↦ ?_
+  let n := (-j).toNat
+  let π := (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K
+  have hπ : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (ringSheaf X.O)) j).map
+      ((𝟭 _).map π)) := DerivedCategory.isIso_homologyMap_truncGEπ_app (-(n : ℤ)) j (by lia) K
+  have hε : IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).counit.app
+      ((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj K)) :=
+    hCounitPlus _ (OlssonLaszlo.truncGETower_obj_mem_plus A K hK n)
+  have hR := hTrunc K hK n j (by lia)
+  have hLR : IsIso ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (ringSheaf X.O)) j).map
+      ((derivedPushforward f ⋙ derivedPullback f).map π)) :=
+    (NatIso.isIso_map_iff (derivedPullbackCompHomologyFunctorIso f j)
+      ((derivedPushforward f).map π)).2 (inferInstanceAs (IsIso (f.pullbackTopos.map _)))
+  exact isIso_map_app_of_isIso _ _ π
+
+variable (hCounitPlus : derivedCategoryBPlus A ≤
+  (derivedPullbackPushforwardAdjunctionOfExact f).counitIsIso)
+
+include hCounitPlus
+
+omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
+/-- If `H^j(Rf_* K) = H^j(Rf_* τ_{≥ -n} K)` for `K` in `D_A(O)` and `j ≥ -n`, and the counit is an
+isomorphism on `D⁺_A(O)`, then the unit is one on `D_{A'}(O')`. -/
+theorem isIso_derivedUnit_app_of_derivedCategoryB_of_truncation
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf Y.O))) (hK : derivedCategoryB A' K) :
+    IsIso ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K) := by
+  have hFK := derivedCategoryB_derivedPullback_obj_of_exact f A A' hA K hK
+  have hε := isIso_derivedCounit_app_of_derivedCategoryB_of_truncation f A hTrunc hCounitPlus _ hFK
+  have : IsIso ((derivedPullback f).map
+      ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K)) := by
+    have : IsIso ((derivedPullback f).map
+        ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K) ≫
+          (derivedPullbackPushforwardAdjunctionOfExact f).counit.app
+            ((derivedPullback f).obj K)) := by
+      rw [(derivedPullbackPushforwardAdjunctionOfExact f).left_triangle_components K]
+      exact IsIso.id _
+    exact IsIso.of_isIso_comp_right _
+      ((derivedPullbackPushforwardAdjunctionOfExact f).counit.app ((derivedPullback f).obj K))
+  refine (DerivedCategory.isIso_iff _ _).2 fun j ↦ ?_
+  have : IsIso (f.pullbackTopos.map
+      ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (ringSheaf Y.O)) j).map
+        ((derivedPullbackPushforwardAdjunctionOfExact f).unit.app K))) :=
+    (NatIso.isIso_map_iff (derivedPullbackCompHomologyFunctorIso f j) _).1
+      (inferInstanceAs (IsIso ((DerivedCategory.homologyFunctor _ j).map _)))
+  exact isIso_of_isIso_pullbackTopos_map f A A' hA hEquiv _ (hK j)
+    (derivedCategoryB_derivedPushforward_obj_of_truncation f A A' hA hEquiv hUnit hTrunc _ hFK j)
+
+/-- If `H^j(Rf_* K) = H^j(Rf_* τ_{≥ -n} K)` for `K` in `D_A(O)` and `j ≥ -n`, and the counit is an
+isomorphism on `D⁺_A(O)`, then `Lf^*` is an equivalence of `D_{A'}(O')` with `D_A(O)`, with inverse
+`Rf_*`. -/
+def derivedPullbackEquivalenceUnboundedOfTruncation :
+    (derivedCategoryB A').FullSubcategory ≌ (derivedCategoryB A).FullSubcategory :=
+  let adj := derivedPullbackPushforwardAdjunctionOfExact f
+  let hL := adj.fullyFaithfulιCompLeftAdjointOfLE
+    (isIso_derivedUnit_app_of_derivedCategoryB_of_truncation f A A' hA hEquiv hUnit hTrunc
+      hCounitPlus)
+  let hR := adj.fullyFaithfulιCompRightAdjointOfLE
+    (isIso_derivedCounit_app_of_derivedCategoryB_of_truncation f A hTrunc hCounitPlus)
+  let restricted : (derivedCategoryB A).lift ((derivedCategoryB A').ι ⋙ derivedPullback f)
+        (fun K ↦ derivedCategoryB_derivedPullback_obj_of_exact f A A' hA K.obj K.property) ⊣
+      (derivedCategoryB A').lift ((derivedCategoryB A).ι ⋙ derivedPushforward f)
+        (fun K ↦ derivedCategoryB_derivedPushforward_obj_of_truncation f A A' hA hEquiv hUnit
+          hTrunc K.obj K.property) :=
+    adj.restrictFullyFaithful (derivedCategoryB A').fullyFaithfulι
+      (derivedCategoryB A).fullyFaithfulι (Iso.refl _) (Iso.refl _)
+  haveI := hL.full
+  haveI := hL.faithful
+  haveI := hR.full
+  haveI := hR.faithful
+  restricted.toEquivalence
 
 end Exact
+
+/-! ### Flat morphisms of ringed sites -/
+
+section Relative
+
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
+
+variable {X Y : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasSheafify Y.J AddCommGrpCat.{u}]
+  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [EnoughInjectives (SheafOfModules.{u} (ringSheaf X.O))] (f : RingedSite.Hom X Y)
+  (hf : SheafOfModules.IsFlatMapULift.{u, u, u}
+    (DCAG.PullbackFactorization.auxHomH f.toRingedToposSiteHom).fSharp)
+  (A : ObjectProperty (SheafOfModules.{u} (ringSheaf X.O)))
+  (A' : ObjectProperty (SheafOfModules.{u} (ringSheaf Y.O)))
+  [A.IsWeakSerreClass] [A'.IsWeakSerreClass]
+  (hA : ∀ M, A' M → A (f.toRingedToposSiteHom.pullbackTopos.obj M))
+  (hEquiv : (A.lift (A'.ι ⋙ f.toRingedToposSiteHom.pullbackTopos)
+    (fun N ↦ hA N.obj N.property)).IsEquivalence)
+  (B : Set X.C)
+  (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
+  (degreeBound : ∀ V : X.C, B V → ℤ)
+  (coverings : ∀ V : X.C, B V → DCAG.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+      ∀ F : SheafOfModules.{u} (ringSheaf X.O), A F →
+        IsZero (DCAG.Cohomology.moduleCohomology (ringSheaf X.O) (𝒰.X i) p F))
+  (B' : Set Y.C)
+  (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
+  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
+  (coverings' : ∀ V : Y.C, B' V → DCAG.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{u} V),
+    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+      ∀ F : SheafOfModules.{u} (ringSheaf X.O), A F →
+        IsZero (DCAG.Cohomology.moduleCohomology (ringSheaf X.O) (f.u.obj (𝒰.X i)) p F))
+
+/-- **Tag 0D7W.** Let `f : (C, O) ⟶ (C', O')` be a flat morphism of ringed sites, and let `A` and
+`A'` be weak Serre subcategories of `Mod(O)` and `Mod(O')` such that `f^*` induces an equivalence
+`A' ⟶ A` and `M ⟶ Rf_* f^* M` is an isomorphism for every `M` in `A'`. Let the objects of `C` have
+coverings by objects of `B`, and those of `C'` coverings by objects of `B'`. Suppose that every
+object of `B` has a cofinal system of coverings over whose members the cohomology of the modules in
+`A` is zero above a common degree, and that the same holds for every object of `B'` and the images
+in `C` of the members of the coverings. Then `Lf^*` is an equivalence of `D_{A'}(O')` with `D_A(O)`.
+-/
+@[stacks 0D7W]
+def derivedPullbackEquivalenceUnboundedRelative
+    (hUnit :
+      letI := f.toRingedToposSiteHom.pullbackTopos_preservesFiniteLimits
+        f.isMorphismOfSites_toRingedToposSiteHom hf
+      letI := f.toRingedToposSiteHom.pullbackTopos_preservesFiniteColimits
+      letI := pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact f.toRingedToposSiteHom
+      ∀ M, A' M → IsIso
+        ((derivedPullbackPushforwardAdjunctionOfExact f.toRingedToposSiteHom).unit.app
+          ((DerivedCategory.singleFunctor (SheafOfModules.{u} (ringSheaf Y.O)) 0).obj M))) :
+    (derivedCategoryB A').FullSubcategory ≌ (derivedCategoryB A).FullSubcategory :=
+  letI := f.toRingedToposSiteHom.pullbackTopos_preservesFiniteLimits
+    f.isMorphismOfSites_toRingedToposSiteHom hf
+  letI := f.toRingedToposSiteHom.pullbackTopos_preservesFiniteColimits
+  letI := pullbackOnHomotopy_hasLeftDerivedFunctor_of_exact f.toRingedToposSiteHom
+  derivedPullbackEquivalenceUnboundedOfTruncation f.toRingedToposSiteHom A A' hA hEquiv hUnit
+    (fun K hK n j hj ↦
+      OlssonLaszlo.isIso_homology_derivedPushforward_truncGEπ_of_relativeSituation_of_flat
+        f A B basisCover degreeBound coverings vanishing B' basisCover' degreeBound' coverings'
+        vanishing' 0
+        (fun p hp F hF ↦
+          have := isLE_derivedPushforward_singleFunctor_obj_of_exact f.toRingedToposSiteHom A A'
+            hA hEquiv hUnit F hF
+          DerivedCategory.isZero_of_isLE _ 0 (p : ℤ) hp)
+        K hK n j (by lia))
+    (fun K hK ↦ isIso_derivedCounit_app_of_isIso_homology f.toRingedToposSiteHom
+      f.isMorphismOfSites_toRingedToposSiteHom hf K
+      ((DerivedCategoryB.isBoundedBelow_iff_exists_isGE K).1 hK.1) fun q ↦
+        isIso_derivedCounit_app_singleFunctor_obj_of_exact f.toRingedToposSiteHom A A' hA hEquiv
+          hUnit _ (hK.2 q))
+
+end Relative
 
 end DCAG.Cohomology.CohomologicalDescent
 

@@ -2,22 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/ExteriorPower/Wedge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-public import Mathlib.LinearAlgebra.ExteriorPower.Basic
-public import Preliminaries.CommutativeAlgebra.ExteriorPower.Koszul
+public import Mathlib.Algebra.DirectSum.Internal
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 
 /-!
 # The bigraded wedge product of exterior powers
 
-The exterior powers `⋀[R]^p M` are the graded pieces of `ExteriorAlgebra R M`, so the
-multiplication of the exterior algebra restricts to an `R`-bilinear map
-`⋀[R]^p M × ⋀[R]^q M → ⋀[R]^(p + q) M`.  This file builds that map,
-`exteriorPower.wedgeMul`, and proves the identities that make the exterior powers a graded
-`R`-algebra: graded commutativity and associativity.
+The exterior powers `⋀[R]^p M` are the graded pieces of `ExteriorAlgebra R M`, so the multiplication
+of the exterior algebra restricts to an `R`-bilinear map `⋀[R]^p M × ⋀[R]^q M → ⋀[R]^(p + q) M`.
+This file builds that map, `exteriorPower.wedgeMul`, and proves the identities that make the
+exterior powers a graded `R`-algebra: graded commutativity and associativity.
 
 ## Main definitions
 
@@ -50,5 +49,3 @@ theorem wedgeMul_apply_coe (p q : ℕ) (x : ⋀[R]^p M) (y : ⋀[R]^q M) :
       (x : ExteriorAlgebra R M) * (y : ExteriorAlgebra R M) := rfl
 
 end exteriorPower
-
-end

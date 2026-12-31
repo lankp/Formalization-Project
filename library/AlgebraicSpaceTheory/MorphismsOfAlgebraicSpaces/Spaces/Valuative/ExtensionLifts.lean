@@ -2,10 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Valuative/ExtensionLifts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
+public import SchemeTheory.PropertiesOfSchemes.FreeSections
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.ModulesOnSites.Sheaf.RingedPoint
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyInjective.Basic
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedDiagonal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.ChartValuativeExtension
 
 /-!
@@ -23,7 +51,7 @@ extension of `K`. This file provides the steps of such an argument.
   `q`.
 * If `t` is a flat morphism of algebraic spaces, then any `Spec R ⟶ T'` whose closed point lies
   in the image of `|T| ⟶ |T'|` lifts through `t` after a dominating extension of `q`
-  (Stacks 089F).
+  [Stacks Project, Tag 089F].
 
 ## Main definitions
 
@@ -74,18 +102,15 @@ noncomputable def DominatingExtension.trans {q : ValuativeSquare f} (e : q.Domin
       rw [← RingHom.comp_assoc, e'.fraction_comm, RingHom.comp_assoc,
         e.fraction_comm, RingHom.comp_assoc]
     base_comm := by
-      rw [e'.base_comm, e.base_comm, ← Category.assoc, ← Spec.map_comp]
-      rfl
+      rw [e'.base_comm, e.base_comm, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     genericOver := e'.genericOver ≫ e.genericOver
     genericOver_left := by
       change B.inclusion.map e'.genericOver.left ≫ B.inclusion.map e.genericOver.left = _
-      rw [e'.genericOver_left, e.genericOver_left, ← Spec.map_comp]
-      rfl
+      rw [e'.genericOver_left, e.genericOver_left, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     specialOver := e'.specialOver ≫ e.specialOver
     specialOver_left := by
       change B.inclusion.map e'.specialOver.left ≫ B.inclusion.map e.specialOver.left = _
-      rw [e'.specialOver_left, e.specialOver_left, ← Spec.map_comp]
-      rfl
+      rw [e'.specialOver_left, e.specialOver_left, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     generic_comm := by rw [e'.generic_comm, e.generic_comm]; simp
     special_comm := by rw [e'.special_comm, e.special_comm]; simp }
 
@@ -157,14 +182,10 @@ noncomputable def closedPoint (q : ValuativeSquare f) :
     points B S hS (yoneda.obj (siteObject B S hS q.ring_mem q.base)) :=
   q.closedFieldPoint.class B S hS _
 
-/-- **The flat step (Stacks 089F).** Let `q` be a valuative square, with valuation ring `R`, let
-`t : T ⟶ T'` be a flat morphism of algebraic spaces and let `spec : Spec R ⟶ T'` send the
+/-- **The flat step** [Stacks Project, Tag 089F]. Let `q` be a valuative square with valuation ring
+`R`, let `t : T ⟶ T'` be a flat morphism of algebraic spaces and let `spec : Spec R ⟶ T'` send the
 closed point into the image of `|T| ⟶ |T'|`. Then `spec` lifts through `t` after a dominating
-extension of `q`.
-
-This is `AlgebraicGeometry.Space.exists_valuationRing_extension_lift_of_isFlat`; the enlarged
-valuation ring and its fraction field are made into a dominating extension as in
-`AlgebraicGeometry.Space.exists_dominatingExtension_lift_of_isFlat_of_isSurjective`. -/
+extension of `q`. -/
 theorem exists_dominatingExtension_lift_of_isFlat (q : ValuativeSquare f)
     (hT : IsAlgebraicSpace B S hS T) (hT' : IsAlgebraicSpace B S hS T') (t : T ⟶ T')
     (ht : IsFlat B S hS t) (spec : yoneda.obj (siteObject B S hS q.ring_mem q.base) ⟶ T')
@@ -182,7 +203,7 @@ theorem exists_dominatingExtension_lift_of_isFlat (q : ValuativeSquare f)
   let kmap : q.K →+* L := IsFractionRing.lift (A := q.R) (K := q.K)
     (g := (algebraMap A L).comp i) ((IsFractionRing.injective A L).comp hi.1)
   have hkmap : (algebraMap A L).comp i = kmap.comp (algebraMap q.R q.K) :=
-    RingHom.ext fun x => (IsFractionRing.lift_algebraMap (K := q.K)
+    RingHom.ext fun x ↦ (IsFractionRing.lift_algebraMap (K := q.K)
       (g := (algebraMap A L).comp i) ((IsFractionRing.injective A L).comp hi.1) x).symm
   let e := dominatingExtensionOfRingHom q hA (spec_fractionRing_mem B hA) i kmap hi.2 hkmap
   have hj' : G.map j = eV.hom ≫ Spec.map (CommRingCat.ofHom i) :=

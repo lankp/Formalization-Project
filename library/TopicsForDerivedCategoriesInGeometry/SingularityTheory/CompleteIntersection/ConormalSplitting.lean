@@ -95,8 +95,6 @@ actions of `R`. -/
 theorem restrictScalars_map_conormalConnectingHom :
     (ModuleCat.restrictScalars.{u, u, u} i.toRingHom).mapDerivedCategory.map
       (conormalConnectingHom P) = 0 := by
-  have : (conormalBimodule P).IsLE 0 :=
-    inferInstanceAs (((singleFunctor _ 0).obj _).IsLE 0)
   have : ((conormalBimodule P)⟦(2 : ℤ)⟧).IsLE (-2) :=
     TStructure.t.isLE_shift _ 0 2 (-2) (by lia)
   exact restrictScalars_map_eq_zero_of_isLE i hi (by lia : (-2 : ℤ) < 0) _
@@ -124,8 +122,6 @@ theorem exists_section_conormalTruncationTriangle :
         (conormalTruncationTriangle P).mor₂ = 𝟙 _ := by
   let D := (ModuleCat.restrictScalars.{u, u, u} i.toRingHom).mapDerivedCategory
   let T := conormalTruncationTriangle P
-  have : (conormalBimodule P).IsLE 0 :=
-    inferInstanceAs (((singleFunctor _ 0).obj _).IsLE 0)
   have : ((conormalBimodule P)⟦(1 : ℤ)⟧).IsLE (-1) :=
     TStructure.t.isLE_shift _ 0 1 (-1) (by lia)
   have : ((conormalBimodule P)⟦(1 : ℤ)⟧⟦(1 : ℤ)⟧).IsLE (-2) :=

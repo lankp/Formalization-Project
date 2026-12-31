@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StalkMaps.Defs
 public import SchemeTheory.Schemes.Modules.StalkSpecialization.Defs
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPullback.Basic

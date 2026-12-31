@@ -299,7 +299,7 @@ module `N`.  Then `N` has negative degree. -/
 theorem invertibleCurveDegree_canonicalForms_neg (hd : topologicalKrullDim Z.left = d)
     [IsProper Z.hom] {C : Scheme.{u}} (g : C ⟶ Z.left) [IsClosedImmersion g]
     [IsCurve k (g ≫ Z.hom)] (N : C.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property N]
+    [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property N]
     (e : (Scheme.Modules.pullback g).obj
       (Scheme.genericSubsheaf (Scheme.canonicalForms k Z.hom d)) ≅ N) {x : C}
     (hx : g x ∈ i.left.opensRange) :
@@ -318,7 +318,7 @@ theorem invertibleCurveDegree_neg_of_derivedPullbackModules_iso
     (hd : topologicalKrullDim Z.left = d) [IsProper Z.hom] {ω : Z.left.Modules}
     (e : ω ≅ Scheme.genericSubsheaf (Scheme.canonicalForms k Z.hom d)) {C : Scheme.{u}}
     (g : C ⟶ Z.left) [IsClosedImmersion g] [IsCurve k (g ≫ Z.hom)] (L : C.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property L]
+    [DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property L]
     (eL : (Scheme.Modules.derivedPullbackModules g).obj
         ((DerivedCategory.singleFunctor Z.left.Modules 0).obj ω) ≅
       (DerivedCategory.singleFunctor C.Modules 0).obj L) {x : C} (hx : g x ∈ i.left.opensRange) :

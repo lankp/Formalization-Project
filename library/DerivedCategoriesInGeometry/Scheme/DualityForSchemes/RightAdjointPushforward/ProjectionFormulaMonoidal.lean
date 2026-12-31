@@ -2,56 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/ProjectionFormulaMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackMonoidal
-public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackTensorIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaLocallySmall
-public import Mathlib.CategoryTheory.Adjunction.Mates
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonStructureSheaf
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonExactPairing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
 public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapTransport
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonBaseChange
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackBraided
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackMonoidalModels
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
 
 /-!
-# The projection formula for the monoidal structure of `Lf^*` on `D_QCoh`
+# The projection formula map and the monoidal structure of `Lf^*`
 
-For `f : X ⟶ Y` quasi-compact and quasi-separated, the projection-formula map
-`K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)` of `DCAG.Duality.projectionFormulaMap`, built from the tensor
-comparison `DCAG.Duality.quasiCoherentDerivedPullbackTensorIso` of the monoidal structure of
-`Lf^*` on `D_QCoh`, is reduced to [Stacks, Tag 08EU] at the standard model
-(`DCAG.Cohomology.ProjectionFormulaQCoh.isIso_projectionFormulaMap_of_isDQCoh`) in three steps:
+For a morphism `f : X ⟶ Y` of schemes, the monoidal structure of `Lf^*` on `D_QCoh` gives a
+projection formula map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)`.  By the symmetry of the tensor product it
+corresponds to the map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` of `D(𝒪_Y)`, and this map to the one on the
+derived categories of the model `HasDerivedCategory.standard`.
 
-* restriction from `D_QCoh` to `D(𝒪)` together with the braidings, which turns the map into the
-  projection-formula map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` of the ambient adjunction built from the
-  oplax tensorator of `Lf^*` (`isIso_projectionFormulaMap_iff`, using that `Lf^*` is braided,
-  `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal_δ_braiding`);
-* transport from the standard to the locally small model through the comparisons of `Lf^*`,
-  `Rf_*` and `⊗ᴸ` of the two models (`isIso_of_isIso_standard`, needs the tensorator to be the
-  transported comparison of [Stacks, Tag 079U]);
-* [Stacks, Tag 08EU] at the standard model.
+## Main definitions
 
-The one input taken as an explicit hypothesis is `hB3`, the identification of the oplax tensorator
-at the locally small model with the transported comparison of [Stacks, Tag 079U]
-(`DCAG.Duality.derivedPullbackCanonicalMonoidal_δ_model`).
+* `DCAG.Duality.ProjectionFormulaMonoidal.tensorComparison`: the map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L`
+  on `D(𝒪_Y)`.
+* `DCAG.Duality.ProjectionFormulaMonoidal.swapIso`: the symmetry of the tensor product.
+* `DCAG.Duality.ProjectionFormulaMonoidal.tensorModelIso`: the tensor products on the two models
+  agree.
 
 ## Main results
 
-* `DCAG.Duality.ProjectionFormulaMonoidal.isIso_projectionFormulaMap_of_comparison`
-* `DCAG.Duality.ProjectionFormulaMonoidal.isIso_projectionMap_of_comparison`
+* `DCAG.Duality.ProjectionFormulaMonoidal.isIso_projectionFormulaMap_iff`: the projection formula
+  map on `D_QCoh` is invertible if and only if that on `D(𝒪_Y)` is.
+* `DCAG.Duality.derivedPullbackCanonicalMonoidal_δ_model`: the map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L`
+  is compatible with the equivalences of the two models.
+* `DCAG.Duality.ProjectionFormulaMonoidal.isIso_adjunctionTensorMap_of_standard`: the projection
+  formula map on the locally small models is invertible if that on the standard models is.
+
+## References
+
+* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -62,12 +61,14 @@ open scoped CategoryTheory.Prod
 
 universe u
 
-namespace DCAG.Duality.ProjectionFormulaMonoidal
+namespace DCAG.Duality
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- The oplax tensorator of `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)`, at the locally small model, as a
-transformation `Lf^*(- ⊗ᴸ -) ⟶ Lf^*(-) ⊗ᴸ Lf^*(-)` of functors on `D(𝒪_Y) × D(𝒪_Y)`. -/
+namespace ProjectionFormulaMonoidal
+
+/-- The map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L` on `D(𝒪_Y)`, as a natural transformation of functors on
+pairs. -/
 def tensorComparison :
     @tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) ⋙ derivedPullback f ⟶
       (derivedPullback f).prod (derivedPullback f) ⋙
@@ -78,8 +79,8 @@ def tensorComparison :
     DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal f.toLRSHom.toShHom
   (Functor.Monoidal.μNatIso (derivedPullback f)).inv
 
-/-- The braiding of `D(𝒪_Z)`, as an isomorphism `ι P ⊗ᴸ ι Q ≅ ι (Q ⊗ᴸ P)` of functors on
-`D_QCoh(𝒪_Z) × D_QCoh(𝒪_Z)`. -/
+/-- The symmetry `P ⊗ᴸ Q ≅ Q ⊗ᴸ P` in `D(𝒪_Z)` for objects of `D_QCoh(𝒪_Z)`, as an isomorphism of
+functors on pairs. -/
 def swapIso (Z : Scheme.{u}) :
     (ObjectProperty.ι _).prod (ObjectProperty.ι _) ⋙
         @tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal Z) ≅
@@ -87,7 +88,7 @@ def swapIso (Z : Scheme.{u}) :
   letI := Scheme.Modules.canonicalDerivedMonoidal Z
   letI : SymmetricCategory (DerivedCategory Z.Modules) :=
     DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric Z.sheaf
-  NatIso.ofComponents (fun PQ => β_ PQ.1.obj PQ.2.obj) (by
+  NatIso.ofComponents (fun PQ ↦ β_ PQ.1.obj PQ.2.obj) (by
     rintro ⟨P, Q⟩ ⟨P', Q'⟩ ⟨p, q⟩
     have e : (quasiCoherentDerivedTensorSwap Z ⋙ ObjectProperty.ι _).map (p, q) =
         ((derivedTensor Z).map q.hom).app P.obj ≫ ((derivedTensor Z).obj Q'.obj).map p.hom := by
@@ -98,12 +99,50 @@ def swapIso (Z : Scheme.{u}) :
       rfl
     rw [e]
     change (p.hom ⊗ₘ q.hom) ≫ (β_ P'.obj Q'.obj).hom = (β_ P.obj Q.obj).hom ≫ _
-    refine (BraidedCategory.braiding_naturality p.hom q.hom).trans ?_
-    rw [MonoidalCategory.tensorHom_def]
-    rfl)
+    exact (BraidedCategory.braiding_naturality p.hom q.hom).trans
+      (congrArg ((β_ P.obj Q.obj).hom ≫ ·) (MonoidalCategory.tensorHom_def q.hom p.hom)))
 
-/-- The comparison `quasiCoherentDerivedPullbackTensorIso` on `D_QCoh` is `tensorComparison`, read
-through the braidings. -/
+/-- The components of `quasiCoherentDerivedPullbackTensorIso` are those of the monoidal structure of
+`Lf^*` on `D(𝒪_Y)`. -/
+private lemma quasiCoherentDerivedPullbackTensorIso_hom_app_hom
+    (P Q : quasiCoherentDerivedCategory Y) :
+    (quasiCoherentDerivedPullbackCompιIso f
+          (isQuasicoherent_homology_derivedPullback' f)).symm.hom.app
+          ((quasiCoherentDerivedTensorSwap Y).obj (P, Q)) ≫
+        (ObjectProperty.ι _).map ((quasiCoherentDerivedPullbackTensorIso f).hom.app (P, Q)) =
+      letI := Scheme.Modules.canonicalDerivedMonoidal X
+      letI := Scheme.Modules.canonicalDerivedMonoidal Y
+      letI : (derivedPullback f).Monoidal :=
+        DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal f.toLRSHom.toShHom
+      Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj := by
+  let := Scheme.Modules.canonicalDerivedMonoidal X
+  let := Scheme.Modules.canonicalDerivedMonoidal Y
+  let : (derivedPullback f).Monoidal :=
+    DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal f.toLRSHom.toShHom
+  rw [quasiCoherentDerivedPullbackTensorIso_hom_app]
+  have ha : (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P).hom =
+      (derivedPullback f).map (𝟙 _) ≫ Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj :=
+    rfl
+  have hb1 : (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P).hom = 𝟙 _ := rfl
+  have hb2 : (((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
+      ((quasiCoherentDerivedPullback' f).obj Q)).app
+        ((quasiCoherentDerivedPullback' f).obj P)).hom =
+        𝟙 _ := rfl
+  change 𝟙 _ ≫ ((derivedPullback f).map
+      (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P).hom ≫
+    (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P).hom ≫
+    (((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
+      ((quasiCoherentDerivedPullback' f).obj Q)).app
+        ((quasiCoherentDerivedPullback' f).obj P)).hom) = _
+  rw [ha, hb1, hb2]
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp]
+  change (derivedPullback f).map (𝟙 (Q.obj ⊗ P.obj)) ≫
+    Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj ≫
+      𝟙 ((derivedPullback f).obj Q.obj ⊗ (derivedPullback f).obj P.obj) = _
+  simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+
+/-- The components of `quasiCoherentDerivedPullbackTensorIso` are those of `tensorComparison`, up to
+the symmetries of the tensor products. -/
 private lemma tensorIso_hom_comm
     (P Q : quasiCoherentDerivedCategory Y) :
     (quasiCoherentDerivedPullbackCompιIso f
@@ -134,37 +173,14 @@ private lemma tensorIso_hom_comm
     (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal_δ_braiding
       f.toLRSHom.toShHom P.obj Q.obj).symm
   refine Eq.trans (?_ : _ = Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj) ?_
-  · rw [quasiCoherentDerivedPullbackTensorIso_hom_app]
-    have ha : (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P).hom =
-        (derivedPullback f).map (𝟙 _) ≫ Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj :=
-      rfl
-    have hb1 : (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P).hom = 𝟙 _ := rfl
-    have hb2 : (((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
-        ((quasiCoherentDerivedPullback' f).obj Q)).app
-          ((quasiCoherentDerivedPullback' f).obj P)).hom =
-          𝟙 _ := rfl
-    change 𝟙 _ ≫ ((derivedPullback f).map
-        (((quasiCoherentDerivedTensorIsoCurriedTensor Y).hom.app Q).app P).hom ≫
-      (Functor.OplaxMonoidal.δ (quasiCoherentDerivedPullback' f) Q P).hom ≫
-      (((quasiCoherentDerivedTensorIsoCurriedTensor X).inv.app
-        ((quasiCoherentDerivedPullback' f).obj Q)).app
-          ((quasiCoherentDerivedPullback' f).obj P)).hom) = _
-    rw [ha, hb1, hb2]
-    simp only [CategoryTheory.Functor.map_id, Category.id_comp]
-    change (derivedPullback f).map (𝟙 (Q.obj ⊗ P.obj)) ≫
-      Functor.OplaxMonoidal.δ (derivedPullback f) Q.obj P.obj ≫
-        𝟙 ((derivedPullback f).obj Q.obj ⊗ (derivedPullback f).obj P.obj) = _
-    simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
+  · exact quasiCoherentDerivedPullbackTensorIso_hom_app_hom f P Q
   · change _ = (derivedPullback f).map (β_ P.obj Q.obj).inv ≫
       Functor.OplaxMonoidal.δ (derivedPullback f) P.obj Q.obj ≫ (𝟙 _ ⊗ₘ 𝟙 _) ≫ (β_ _ _).hom
     rw [MonoidalCategory.id_tensorHom_id, Category.id_comp, hb, ← Functor.map_comp_assoc,
       Iso.inv_hom_id, CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- **The projection-formula map on `D_QCoh` is the projection-formula map of `D(𝒪)`**, read
-through the braidings: the map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)` built from
-`quasiCoherentDerivedPullbackTensorIso` is invertible exactly when the map
-`Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` of the ambient adjunction `Lf^* ⊣ Rf_*`, built from the oplax
-tensorator of `Lf^*`, is. -/
+/-- **The projection formula map `K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)` on `D_QCoh` is invertible if and
+only if the map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` on `D(𝒪_Y)` is.** -/
 theorem isIso_projectionFormulaMap_iff
     (hpush : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
       ((DerivedCategory.homologyFunctor Y.Modules i).obj
@@ -183,10 +199,10 @@ theorem isIso_projectionFormulaMap_iff
     (DerivedPushforward.quasiCoherentDerivedPushforwardCompιIso f hpush).symm
     (swapIso Y) (swapIso X) (quasiCoherentDerivedPullbackTensorIso f).hom (tensorComparison f)
     (counit_comm_quasiCoherentDerivedAdjunction f _ hpush) (tensorIso_hom_comm f) E K)
-  exact ⟨fun h => @Functor.map_isIso _ _ _ _ _ _ _ _ h,
-    fun h => @isIso_of_reflects_iso _ _ _ _ _ _ _ (ObjectProperty.ι _) h _⟩
+  exact ⟨fun h ↦ @Functor.map_isIso _ _ _ _ _ _ _ _ h,
+    fun h ↦ @isIso_of_reflects_iso _ _ _ _ _ _ _ (ObjectProperty.ι _) h _⟩
 
-/-! ### The standard model -/
+/-! ### The standard models -/
 
 section Standard
 
@@ -195,27 +211,29 @@ attribute [local instance] DCAG.Cohomology.ProjectionFormulaPerfect.hasSheafifyO
   DCAG.Cohomology.ProjectionFormulaPerfect.wEqualsLocallyBijectiveOpens
 attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
 
-/-- The derived tensor product of `D(𝒪_Z)` at the standard model. -/
+/-- The derived tensor product on the standard model of `D(𝒪_Z)`. -/
 abbrev standardTensorBifunctor (Z : Scheme.{u}) :=
   DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Z.sheaf
 
-/-- The derived tensor product of `D(𝒪_Z)` at the standard model, uncurried. -/
+/-- The derived tensor product on the standard model of `D(𝒪_Z)`, as a functor on pairs. -/
 abbrev standardTensor (Z : Scheme.{u}) := Functor.uncurry.obj (standardTensorBifunctor Z)
 
-/-- `Lf^*` at the standard model. -/
+/-- The functor `Lf^*` on the standard models. -/
 abbrev standardPullback :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom
 
-/-- The adjunction `Lf^* ⊣ Rf_*` at the standard model. -/
+/-- The adjunction `Lf^* ⊣ Rf_*` on the standard models. -/
 abbrev standardAdjunction :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction f.toLRSHom.toShHom
 
-/-- The comparison of [Stacks, Tag 079U] at the standard model. -/
+/-- The map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L` of [Stacks, Tag 079U] on the standard models. -/
 abbrev standardComparison :=
   DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison f.toLRSHom.toShHom
 
-/-- [Stacks, Tag 08EU] at the standard model, as the canonical map of `standardAdjunction`. -/
-theorem isIso_standard [QuasiCompact f] [QuasiSeparated f]
+/-- **The projection formula on the standard models**: the map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` is
+invertible for `f` quasi-compact and quasi-separated and `E`, `K` with quasi-coherent cohomology.
+See also [Stacks, Tag 08EU]. -/
+theorem isIso_adjunctionTensorMap_standardAdjunction [QuasiCompact f] [QuasiSeparated f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)))
     (hE : DCAG.DerivedQCoh.IsDQCoh (R := structureSheafRing X.toRingedSpace) E)
@@ -226,17 +244,16 @@ theorem isIso_standard [QuasiCompact f] [QuasiSeparated f]
 
 end Standard
 
-/-- The comparison `G_Z` of the standard and the locally small model of `D(𝒪_Z)`. -/
+/-- The equivalence from the standard to the locally small model of `D(𝒪_Z)`. -/
 abbrev modelFunctor (Z : Scheme.{u}) := (DCAG.DerivedModel.schemeModulesComparison Z).functor
 
-/-- The derived tensor products at the two models agree through `G_Z`, as an isomorphism of
-functors on pairs. -/
+/-- The derived tensor products on the two models agree, as functors on pairs. -/
 def tensorModelIso (Z : Scheme.{u}) :
     (modelFunctor Z).prod (modelFunctor Z) ⋙
         @tensor _ _ (Scheme.Modules.canonicalDerivedMonoidal Z) ≅
       standardTensor Z ⋙ modelFunctor Z :=
   NatIso.ofComponents
-    (fun PQ => ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
+    (fun PQ ↦ ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
       Z.sheaf).app PQ.1).app PQ.2) (by
     rintro ⟨P, Q⟩ ⟨P', Q'⟩ ⟨p, q⟩
     let := Scheme.Modules.canonicalDerivedMonoidal Z
@@ -245,22 +262,22 @@ def tensorModelIso (Z : Scheme.{u}) :
         (X := (P, Q)) (Y := (P', Q')) (p, q)
     have hL : (modelFunctor Z).map p ⊗ₘ (modelFunctor Z).map q =
         ((@DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor _ _ _ Z.sheaf _ _
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
+          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u}
             (DCAG.DerivedTensor.RingedSite.Modules Z.sheaf)) _ _ _).map
               ((modelFunctor Z).map p)).app ((modelFunctor Z).obj Q) ≫
           ((@DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor _ _ _ Z.sheaf _ _
-          (DCAG.Injectives.hasDerivedCategory_of_isGrothendieckAbelian.{u}
+          (DCAG.Injectives.hasDerivedCategoryOfIsGrothendieckAbelian.{u}
             (DCAG.DerivedTensor.RingedSite.Modules Z.sheaf)) _ _ _).obj
-              ((modelFunctor Z).obj P')).map ((modelFunctor Z).map q) := by
-      rw [MonoidalCategory.tensorHom_def]
-      rfl
+              ((modelFunctor Z).obj P')).map ((modelFunctor Z).map q) :=
+      MonoidalCategory.tensorHom_def _ _
     change ((modelFunctor Z).map p ⊗ₘ (modelFunctor Z).map q) ≫ _ =
       _ ≫ (modelFunctor Z).map (_ ≫ _)
     refine (congrArg (· ≫ _) hL).trans (h.trans ?_)
     exact congrArg (_ ≫ ·) ((modelFunctor Z).map_comp _ _).symm)
 
-/-- Cancelling the comparison isomorphisms around a tensorator. -/
-lemma comp_eq_of_eq_conj {C D : Type*} [Category C] [Category D] [MonoidalCategory D]
+/-- If `δ` is `p ≫ g` composed with isomorphisms, then `p ≫ g` is `δ` composed with their
+inverses. -/
+private lemma comp_eq_of_eq_conj {C D : Type*} [Category C] [Category D] [MonoidalCategory D]
     (L : C ⥤ D) {A B : C} (i : A ≅ B) {M N P₁ P₂ Q₁ Q₂ : D} (p : L.obj B ⟶ M) (g : M ⟶ N)
     (t : P₁ ⊗ Q₁ ≅ N) (u : P₁ ≅ P₂) (v : Q₁ ≅ Q₂) (δ : L.obj A ⟶ P₂ ⊗ Q₂)
     (hδ : δ = L.map i.hom ≫ p ≫ g ≫ t.inv ≫ u.hom ▷ Q₁ ≫ P₂ ◁ v.hom) :
@@ -270,33 +287,40 @@ lemma comp_eq_of_eq_conj {C D : Type*} [Category C] [Category D] [MonoidalCatego
   rw [← tensorHom_def_assoc]
   simp
 
-/-- **The projection-formula map of `D(𝒪)` at the locally small model, from the standard one**:
-if the oplax tensorator of `Lf^*` at the locally small model is, on objects coming from the
-standard model, the comparison of [Stacks, Tag 079U] transported through the comparisons of the
-two models (`hB3`), then the projection-formula map at the locally small model is invertible at
-such objects whenever the one at the standard model is. -/
-theorem isIso_of_isIso_standard
-    (hB3 : ∀ K L : @DerivedCategory Y.Modules _ _ (HasDerivedCategory.standard _),
-      @Functor.OplaxMonoidal.δ _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) _ _
-          (Scheme.Modules.canonicalDerivedMonoidal X) (derivedPullback f)
-          (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal
-            f.toLRSHom.toShHom).toOplaxMonoidal
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj K)
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj L) =
-        (derivedPullback f).map
-            (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              Y.sheaf).hom.app K).app L) ≫
-          (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).inv.app _ ≫
-          (DCAG.DerivedModel.schemeModulesComparison X).functor.map
-            ((DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison
-              f.toLRSHom.toShHom).app (K, L)) ≫
-          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              X.sheaf).inv.app _).app _) ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso
-              f.toLRSHom.toShHom).hom.app K)).app _ ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj _).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).hom.app L))
+end ProjectionFormulaMonoidal
+
+/-- **The map `Lf^*(K ⊗ᴸ L) ⟶ Lf^*K ⊗ᴸ Lf^*L` on the locally small models is that of the standard
+models**, up to the isomorphisms that compare `Lf^*` and `⊗ᴸ` on the two models.  See also
+[Stacks, Tag 079U]. -/
+theorem derivedPullbackCanonicalMonoidal_δ_model
+    (K L : @DerivedCategory Y.Modules _ _ (HasDerivedCategory.standard _)) :
+    @Functor.OplaxMonoidal.δ _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) _ _
+        (Scheme.Modules.canonicalDerivedMonoidal X) (derivedPullback f)
+        (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal
+          f.toLRSHom.toShHom).toOplaxMonoidal
+        ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj K)
+        ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj L) =
+      (derivedPullback f).map
+          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso Y.sheaf).hom.app
+            K).app L) ≫
+        (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).inv.app _ ≫
+        (DCAG.DerivedModel.schemeModulesComparison X).functor.map
+          ((DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison
+            f.toLRSHom.toShHom).app (K, L)) ≫
+        (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso X.sheaf).inv.app
+            _).app _) ≫
+        ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).map
+          ((DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).hom.app K)).app _ ≫
+        ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj _).map
+          ((DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).hom.app L) :=
+  DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal_δ_model
+    f.toLRSHom.toShHom K L
+
+namespace ProjectionFormulaMonoidal
+
+/-- The projection formula map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` on the locally small models is
+invertible if that on the standard models is. -/
+theorem isIso_adjunctionTensorMap_of_standard
     (E : @DerivedCategory X.Modules _ _ (HasDerivedCategory.standard X.Modules))
     (K : @DerivedCategory Y.Modules _ _ (HasDerivedCategory.standard Y.Modules))
     (h : IsIso (adjunctionTensorMap (standardAdjunction f) (standardTensor Y) (standardTensor X)
@@ -310,7 +334,7 @@ theorem isIso_of_isIso_standard
     (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).symm
     (DCAG.DerivedModel.derivedPushforwardModelIso f.toLRSHom.toShHom).symm
     (tensorModelIso Y) (tensorModelIso X) (standardComparison f) (tensorComparison f)
-    (fun Y₀ => (DCAG.DerivedModel.map_derivedPushforwardModelIso_comp_counit
+    (fun Y₀ ↦ (DCAG.DerivedModel.map_derivedPushforwardModelIso_comp_counit
       f.toLRSHom.toShHom Y₀).symm) ?_ E K).1 (Functor.map_isIso _ _)
   intro P Q
   let := Scheme.Modules.canonicalDerivedMonoidal X
@@ -327,84 +351,11 @@ theorem isIso_of_isIso_standard
   let v : (modelFunctor X).obj ((standardPullback f).obj Q) ≅
       (derivedPullback f).obj ((modelFunctor Y).obj Q) :=
     (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).app Q
-  exact comp_eq_of_eq_conj (derivedPullback f) i p g t u v _ (hB3 P Q)
+  exact comp_eq_of_eq_conj (derivedPullback f) i p g t u v _
+    (derivedPullbackCanonicalMonoidal_δ_model f P Q)
 
-/-- **[Stacks, Tag 08EU] for the monoidal structure of `Lf^*` on `D_QCoh`**, given the comparison
-`hB3` of the oplax tensorator of `Lf^*` at the locally small model with [Stacks, Tag 079U] at
-the standard model: for `f` quasi-compact and quasi-separated, the projection-formula map
-`K ⊗ᴸ Rf_*E ⟶ Rf_*(Lf^*K ⊗ᴸ E)` built from
-`quasiCoherentDerivedPullbackTensorIso` is invertible. -/
-theorem isIso_projectionFormulaMap_of_comparison [QuasiCompact f] [QuasiSeparated f]
-    (hpush : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
-      ((DerivedCategory.homologyFunctor Y.Modules i).obj
-        ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
-    (hB3 : ∀ K L : @DerivedCategory Y.Modules _ _ (HasDerivedCategory.standard _),
-      @Functor.OplaxMonoidal.δ _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) _ _
-          (Scheme.Modules.canonicalDerivedMonoidal X) (derivedPullback f)
-          (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal
-            f.toLRSHom.toShHom).toOplaxMonoidal
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj K)
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj L) =
-        (derivedPullback f).map
-            (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              Y.sheaf).hom.app K).app L) ≫
-          (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).inv.app _ ≫
-          (DCAG.DerivedModel.schemeModulesComparison X).functor.map
-            ((DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison
-              f.toLRSHom.toShHom).app (K, L)) ≫
-          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              X.sheaf).inv.app _).app _) ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso
-              f.toLRSHom.toShHom).hom.app K)).app _ ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj _).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).hom.app L))
-    (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCategory Y) :
-    IsIso (projectionFormulaMap f hpush
-      (quasiCoherentDerivedPullbackTensorIso f).hom E K) := by
-  rw [isIso_projectionFormulaMap_iff f hpush E K]
-  exact isIso_of_isIso_standard f hB3 E.obj K.obj (isIso_standard f E.obj K.obj
-    (fun i => (SheafOfModules.isQuasicoherent (structureSheafRing X.toRingedSpace)).prop_of_iso
-      ((homologyFunctorModelIso (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) i).app
-        E.obj) (E.property i))
-    (fun i => (SheafOfModules.isQuasicoherent (structureSheafRing Y.toRingedSpace)).prop_of_iso
-      ((homologyFunctorModelIso (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).app
-        K.obj) (K.property i)))
+end ProjectionFormulaMonoidal
 
-/-- **The projection maps of `Lf^* ⊣ Rf_*` on `D_QCoh` are invertible**, for `f` quasi-compact and
-quasi-separated, given `hB3` as in `isIso_projectionFormulaMap_of_comparison`. -/
-theorem isIso_projectionMap_of_comparison [QuasiCompact f] [QuasiSeparated f]
-    (hpush : ∀ (K : quasiCoherentDerivedCategory X) (i : ℤ),
-      ((DerivedCategory.homologyFunctor Y.Modules i).obj
-        ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
-    (hB3 : ∀ K L : @DerivedCategory Y.Modules _ _ (HasDerivedCategory.standard _),
-      @Functor.OplaxMonoidal.δ _ _ (Scheme.Modules.canonicalDerivedMonoidal Y) _ _
-          (Scheme.Modules.canonicalDerivedMonoidal X) (derivedPullback f)
-          (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal
-            f.toLRSHom.toShHom).toOplaxMonoidal
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj K)
-          ((DCAG.DerivedModel.schemeModulesComparison Y).functor.obj L) =
-        (derivedPullback f).map
-            (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              Y.sheaf).hom.app K).app L) ≫
-          (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).inv.app _ ≫
-          (DCAG.DerivedModel.schemeModulesComparison X).functor.map
-            ((DCAG.Cohomology.DerivedProjectionFormula.pullbackTensorComparison
-              f.toLRSHom.toShHom).app (K, L)) ≫
-          (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso
-              X.sheaf).inv.app _).app _) ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso
-              f.toLRSHom.toShHom).hom.app K)).app _ ≫
-          ((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj _).map
-            ((DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom).hom.app L))
-    (K : quasiCoherentDerivedCategory Y) (M : quasiCoherentDerivedCategory X) :
-    IsIso ((quasiCoherentDerivedAdjunction f (isQuasicoherent_homology_derivedPullback' f)
-      hpush).projectionMap K M) :=
-  haveI := isIso_projectionFormulaMap_of_comparison f hpush hB3
-  isIso_projectionMap_of_isIso_projectionFormulaMap f hpush _
-    (quasiCoherentDerivedPullbackTensorIso_hom_app f) K M
-
-end DCAG.Duality.ProjectionFormulaMonoidal
+end DCAG.Duality
 
 end

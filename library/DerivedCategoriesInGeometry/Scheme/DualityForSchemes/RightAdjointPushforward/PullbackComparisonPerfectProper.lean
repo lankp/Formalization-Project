@@ -87,7 +87,7 @@ theorem isIso_twistedInverseImageCompareWithPullback_of_perfect_of_isProper
   let := adj.commShift_of_leftAdjoint ℤ
   have : (twistedInverseImage f hpush).IsTriangulated := adj.isTriangulated_rightAdjoint
   have hsum : ∀ J : Type u, PreservesColimitsOfShape (Discrete J) (twistedInverseImage f hpush) :=
-    preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward_of_hpush f hpush adj
+    preservesColimitsOfShape_rightAdjoint_quasiCoherentDerivedPushforward f hpush adj
   let e := (twistedInverseImageTensorRightIso f hpush ρ).symm
   let := Functor.CommShift.ofIso e ℤ
   have := Functor.CommShift.ofIso_compatibility e ℤ

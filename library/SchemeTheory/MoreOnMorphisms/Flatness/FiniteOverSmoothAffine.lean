@@ -2,56 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/FiniteOverSmoothAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.MoreOnFlatness.FiniteOverSmoothFactorization
-public import SchemeTheory.MoreOnMorphisms.GenericFibre.ShrinkingConsequences
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.EtaleLocalStructure
 
 /-!
-# The affine form of the finite-over-smooth local structure theorem
+# Morphisms of finite type are étale locally finite over smooth affine schemes
 
-Let `f : X ⟶ S` be locally of finite type and let `x` be a point of `X`. Stacks 057K produces
-elementary étale neighbourhoods `U` of `(X, x)` and `V` of `(S, f x)`, a scheme `Y` smooth of
-relative dimension `n` over `V` with geometrically integral fibres, and a finite morphism
-`π : U ⟶ Y` over `V` whose fibre through the distinguished point is a single point and whose
-image point has purely transcendental residue field over that of `V`. This module refines the
-construction so that all three of `U`, `V` and `Y` are affine. That is Stacks 057L.
+Let `f : X ⟶ S` be locally of finite type and let `x` be a point of `X`. The elementary étale
+neighbourhoods of `x` and `f x` over which `f` is a finite morphism followed by a smooth morphism
+with geometrically integral fibres (Tag 057K) can be chosen affine, together with the smooth scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_over_smooth_affine` is Stacks 057L.
-
-## Implementation notes
-
-The refinement is a triple shrinking. Starting from the output of
-`AlgebraicGeometry.exists_finite_over_smooth`, one picks an affine open `A ⊆ V₀` around the
-distinguished point, then an affine open `B` of `h₀⁻¹(A)` around the distinguished point of `Y₀`,
-and finally an affine open `C ⊆ A` around the distinguished point which is contained in the
-image of `B` — the image is open because `B ⟶ A` is smooth, hence flat and locally of finite
-presentation, hence open. The new data are `V := C`, `Y := B ×_A C` realised as the open
-`hB⁻¹(C) ⊆ B`, and `U := π₀⁻¹(Y) ⊆ U₀`.
-
-Affineness of `Y` and of `U` is not inherited from an affine open basis but from the fact that
-the preimage of an affine open under an affine morphism is affine: `hB` is a morphism of affine
-schemes and `π₀` is finite.
-
-The purely transcendental clause is the only part that does not restrict formally. Both residue
-fields change along open immersions, which induce isomorphisms on residue fields, so the new
-extension is isomorphic to the old one; this is
-`AlgebraicGeometry.purelyTranscendental_residueField_of_isOpenImmersion`, which transports pure
-transcendence by `DCAG.Flatness.purelyTranscendental_of_ringEquiv`.
-
-Geometric integrality of the new smooth morphism is obtained from that of `hP : h₀⁻¹(A) ⟶ A` by
-restricting to `C` and then observing that `Y ⟶ C` factors as an open immersion into
-`hP⁻¹(C) ⟶ C` followed by that restriction, and is surjective; an open subscheme of an
-integral scheme which surjects onto the base is again geometrically integral over it: this is
-`AlgebraicGeometry.geometricallyIntegral_resLE_ι_comp`.
+* `AlgebraicGeometry.exists_finite_over_smooth_affine` (Tag 057L)
 
 ## References
 
-* [Stacks Project, Tag 057L](https://stacks.math.columbia.edu/tag/057L)
+* [Stacks Project, Lemma 37.47.3 (Tag 057L)](https://stacks.math.columbia.edu/tag/057L)
 -/
 
 @[expose] public noncomputable section
@@ -62,132 +32,88 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An open subscheme of a geometrically integral scheme over a base, which still surjects onto
-that base, is itself geometrically integral over it: every base change of the open immersion is
-an open immersion into an integral scheme, and nonemptiness is supplied by surjectivity. -/
-lemma geometricallyIntegral_comp_of_isOpenImmersion {U X S : Scheme.{u}} (i : U ⟶ X)
-    (g : X ⟶ S) [IsOpenImmersion i] [GeometricallyIntegral g] (hsurj : Surjective (i ≫ g)) :
+/-- An open subscheme `U` of a geometrically integral `X` over `S` which surjects onto `S` is
+geometrically integral over `S`. -/
+private lemma geometricallyIntegral_comp_of_isOpenImmersion {U X S : Scheme.{u}} (i : U ⟶ X)
+    (g : X ⟶ S) [IsOpenImmersion i] [GeometricallyIntegral g] [Surjective (i ≫ g)] :
     GeometricallyIntegral (i ≫ g) := by
   rw [GeometricallyIntegral.eq_geometrically]
   intro K _ y Z fst snd hpb
   let j : pullback (i ≫ g) y ⟶ pullback g y :=
     pullback.map _ _ _ _ i (𝟙 _) (𝟙 _) (by simp) (by simp)
-  have : IsOpenImmersion j := by infer_instance
-  have : MorphismProperty.IsStableUnderBaseChange @Surjective := inferInstance
   have : Surjective (pullback.snd (i ≫ g) y) :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (IsPullback.of_hasPullback (i ≫ g) y) hsurj
-  have : Nonempty ((pullback (i ≫ g) y).carrier) := by
-    obtain ⟨z, _⟩ := (pullback.snd (i ≫ g) y).surjective (IsLocalRing.closedPoint _)
-    exact ⟨z⟩
+    MorphismProperty.of_isPullback (IsPullback.of_hasPullback (i ≫ g) y) ‹_›
+  have : Nonempty ↥(pullback (i ≫ g) y) := (pullback.snd (i ≫ g) y).surjective.nonempty
   have : IsIntegral (pullback g y) :=
     GeometricallyIntegral.geometrically_isIntegral _ _ _ (IsPullback.of_hasPullback _ _)
   exact (isIntegral_of_isOpenImmersion j).of_isIso hpb.isoPullback.inv
 
-private lemma resLE_apply_eq {X Y : Scheme.{u}} (f : X ⟶ Y) {U : Y.Opens} {V : X.Opens}
-    (e : V ≤ f ⁻¹ᵁ U) {x : V.toScheme} {y : U.toScheme} (h : f (V.ι x) = U.ι y) :
-    f.resLE U V e x = y := by
-  apply U.ι.isOpenEmbedding.injective
-  change (f.resLE U V e ≫ U.ι) x = U.ι y
-  rw [Scheme.Hom.resLE_comp_ι]
-  exact h
+/-- Let `h : Y ⟶ V` be an open morphism and `y` a point of `Y`. There are affine opens `F` of `Y`
+containing `y` and `C` of `V` such that `h` maps `F` onto `C`. -/
+private lemma exists_isAffineOpen_image_eq {Y V : Scheme.{u}} (h : Y ⟶ V) (hh : IsOpenMap h)
+    (y : Y) : ∃ (F : Y.Opens) (C : V.Opens), IsAffineOpen F ∧ IsAffineOpen C ∧ y ∈ F ∧
+      F ≤ h ⁻¹ᵁ C ∧ (C : Set V) ⊆ h '' F := by
+  obtain ⟨A, hA, hyA, -⟩ :=
+    exists_isAffineOpen_mem_and_subset (U := (⊤ : V.Opens)) (x := h y) trivial
+  obtain ⟨B, hB, hyB, hBA⟩ := exists_isAffineOpen_mem_and_subset (U := h ⁻¹ᵁ A) (x := y) hyA
+  obtain ⟨r, hr, hyr⟩ := hA.exists_basicOpen_le (V := ⟨h '' B, hh _ B.isOpen⟩)
+    ⟨h y, Set.mem_image_of_mem h hyB⟩ hyA
+  have hF : Y.basicOpen (h.appLE A B hBA r) = B ⊓ h ⁻¹ᵁ V.basicOpen r := Scheme.basicOpen_appLE ..
+  refine ⟨B ⊓ h ⁻¹ᵁ V.basicOpen r, V.basicOpen r, hF ▸ hB.basicOpen _, hA.basicOpen r,
+    ⟨hyB, hyr⟩, inf_le_right, fun c hc ↦ ?_⟩
+  obtain ⟨b, hb, rfl⟩ := hr hc
+  exact ⟨b, ⟨hb, hc⟩, rfl⟩
 
-private lemma resLE_of_isStableUnderBaseChange {P : MorphismProperty Scheme.{u}}
-    [P.IsStableUnderBaseChange] {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens) (hf : P f) :
-    P (f.resLE U (f ⁻¹ᵁ U) le_rfl) := by
-  rw [Scheme.Hom.resLE_eq_morphismRestrict]
-  exact P.of_isPullback (isPullback_morphismRestrict f U).flip hf
+/-- An open neighbourhood of the distinguished point of an étale neighbourhood, as an étale
+neighbourhood. -/
+private def EtaleNeighborhood.restrict {S : Scheme.{u}} {s : S} (U : EtaleNeighborhood S s)
+    (O : U.scheme.Opens) (h : U.point ∈ O) : EtaleNeighborhood S s where
+  scheme := O
+  point := ⟨U.point, h⟩
+  toBase := O.ι ≫ U.toBase
+  map_point := U.map_point
 
-private lemma surjective_resLE_of_subset_range {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
-    (hU : (U : Set Y) ⊆ Set.range f) : Surjective (f.resLE U (f ⁻¹ᵁ U) le_rfl) := by
-  refine ⟨fun c ↦ ?_⟩
-  obtain ⟨b, hb⟩ := hU c.property
-  let q : (f ⁻¹ᵁ U).toScheme := ⟨b, by change f b ∈ U; rw [hb]; exact c.property⟩
-  exact ⟨q, resLE_apply_eq f le_rfl hb⟩
+private lemma EtaleNeighborhood.isElementary_restrict {S : Scheme.{u}} {s : S}
+    {U : EtaleNeighborhood S s} (hU : U.IsElementary) (O : U.scheme.Opens) (h : U.point ∈ O) :
+    (U.restrict O h).IsElementary :=
+  (U.restrict O h).isElementary_iff.2 <|
+    let p : O.toScheme := ⟨U.point, h⟩
+    isIso_residueFieldMap_comp O.ι U.toBase p inferInstance (U.isElementary_iff.1 hU)
 
-private lemma finitePresentation_resLE {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.Opens)
-    (hf : FinitePresentation f) : FinitePresentation (f.resLE U (f ⁻¹ᵁ U) le_rfl) := by
-  have : MorphismProperty.IsStableUnderBaseChange @LocallyOfFinitePresentation :=
-    locallyOfFinitePresentation_isStableUnderBaseChange
-  have : MorphismProperty.IsStableUnderBaseChange @QuasiCompact :=
-    quasiCompact_isStableUnderBaseChange
-  have : MorphismProperty.IsStableUnderBaseChange @QuasiSeparated :=
-    quasiSeparated_isStableUnderBaseChange
-  exact ⟨resLE_of_isStableUnderBaseChange (P := @LocallyOfFinitePresentation) f U hf.1,
-    resLE_of_isStableUnderBaseChange (P := @QuasiCompact) f U hf.2.1,
-    resLE_of_isStableUnderBaseChange (P := @QuasiSeparated) f U hf.2.2⟩
+/-- Let `h` be geometrically integral, and let `F` be an open of its source with image the open `C`.
+Then the morphism `F ⟶ C` is geometrically integral. -/
+private theorem geometricallyIntegral_resLE {Y V : Scheme.{u}} (h : Y ⟶ V) [GeometricallyIntegral h]
+    {F : Y.Opens} {C : V.Opens} (hFC : F ≤ h ⁻¹ᵁ C) (hCF : (C : Set V) ⊆ h '' F) :
+    GeometricallyIntegral (h.resLE C F hFC) := by
+  have : GeometricallyIntegral (h ∣_ C) :=
+    MorphismProperty.of_isPullback (isPullback_morphismRestrict h C).flip ‹_›
+  have hcomp : Y.homOfLE hFC ≫ h ∣_ C = h.resLE C F hFC := by
+    rw [← Scheme.Hom.resLE_eq_morphismRestrict, Scheme.Hom.map_resLE]
+  have : Surjective (Y.homOfLE hFC ≫ h ∣_ C) := hcomp ▸ ⟨fun c ↦ by
+    obtain ⟨y, hy, hyc⟩ := hCF c.2
+    exact ⟨⟨y, hy⟩, C.ι.injective (congr($(h.resLE_comp_ι hFC) ⟨y, hy⟩).trans hyc)⟩⟩
+  exact hcomp ▸ geometricallyIntegral_comp_of_isOpenImmersion _ _
 
-/-- If `g : X ⟶ S` is geometrically integral, `B` is an open of `X` and `C` an open of `S`, and the
-restriction of `B ⟶ S` over `C` is surjective, then that restriction is geometrically integral. -/
-theorem geometricallyIntegral_resLE_ι_comp {X S : Scheme.{u}} (g : X ⟶ S) [GeometricallyIntegral g]
-    (B : X.Opens) (C : S.Opens)
-    (hsurj : Surjective ((B.ι ≫ g).resLE C ((B.ι ≫ g) ⁻¹ᵁ C) le_rfl)) :
-    GeometricallyIntegral ((B.ι ≫ g).resLE C ((B.ι ≫ g) ⁻¹ᵁ C) le_rfl) := by
-  let T : B.toScheme.Opens := (B.ι ≫ g) ⁻¹ᵁ C
-  let Sopen : X.Opens := g ⁻¹ᵁ C
-  let gC : Sopen.toScheme ⟶ C.toScheme := g.resLE C Sopen le_rfl
-  let jP : T.toScheme ⟶ X := T.ι ≫ B.ι
-  let G : X.Opens := jP.opensRange
-  let eP : T.toScheme ≅ G.toScheme := IsOpenImmersion.isoOfRangeEq jP G.ι (by simp [G])
-  have hGS : G ≤ Sopen := by
-    rintro _ ⟨t, rfl⟩
-    exact t.property
-  let iT : T.toScheme ⟶ Sopen.toScheme := eP.hom ≫ X.homOfLE hGS
-  have hePfac : eP.hom ≫ G.ι = jP := IsOpenImmersion.isoOfRangeEq_hom_fac jP G.ι (by simp [G])
-  have hGι : X.homOfLE hGS ≫ Sopen.ι = G.ι := Scheme.homOfLE_ι X hGS
-  have hTfac : iT ≫ gC = (B.ι ≫ g).resLE C T le_rfl := by
-    apply (cancel_mono C.ι).1
-    calc
-      iT ≫ gC ≫ C.ι = eP.hom ≫ X.homOfLE hGS ≫ Sopen.ι ≫ g := by
-        simp [iT, gC, Category.assoc]
-      _ = eP.hom ≫ G.ι ≫ g := by
-        simpa only [Category.assoc] using congrArg (fun q => eP.hom ≫ q ≫ g) hGι
-      _ = jP ≫ g := by
-        simpa only [Category.assoc] using congrArg (fun q => q ≫ g) hePfac
-      _ = T.ι ≫ B.ι ≫ g := by simp [jP, Category.assoc]
-      _ = (B.ι ≫ g).resLE C T le_rfl ≫ C.ι :=
-        (Scheme.Hom.resLE_comp_ι (B.ι ≫ g) (by simp [T])).symm
-  have : GeometricallyIntegral gC :=
-    resLE_of_isStableUnderBaseChange (P := @GeometricallyIntegral) g C ‹_›
-  simpa only [hTfac] using
-    geometricallyIntegral_comp_of_isOpenImmersion iT gC (by rw [hTfac]; exact hsurj)
+/-- A purely transcendental extension of residue fields stays one when source and target are
+replaced by open subschemes. -/
+private theorem purelyTranscendental_residueField_resLE {Y V : Scheme.{u}} (h : Y ⟶ V)
+    {F : Y.Opens} {C : V.Opens} (hFC : F ≤ h ⁻¹ᵁ C) (y' : F.toScheme) (c : C.toScheme) {y : Y}
+    {v : V} (hy : F.ι y' = y) (hc : C.ι c = v) (hh : h y = v)
+    (hpt : letI : Algebra (V.residueField v) (Y.residueField y) :=
+        ((V.residueFieldCongr hh).inv ≫ h.residueFieldMap y).hom.toAlgebra
+      PurelyTranscendental (V.residueField v) (Y.residueField y)) :
+    ∃ heq : h.resLE C F hFC y' = c,
+      letI : Algebra (C.toScheme.residueField c) (F.toScheme.residueField y') :=
+        ((C.toScheme.residueFieldCongr heq).inv ≫
+          (h.resLE C F hFC).residueFieldMap y').hom.toAlgebra
+      PurelyTranscendental (C.toScheme.residueField c) (F.toScheme.residueField y') :=
+  have heq : h.resLE C F hFC y' = c := C.ι.injective <|
+    congr($(h.resLE_comp_ι hFC) y').trans ((congrArg h hy).trans (hh.trans hc.symm))
+  ⟨heq, purelyTranscendental_residueField_of_square h _ F.ι C.ι (h.resLE_comp_ι hFC).symm y' y c v
+    hy hc hh heq hpt⟩
 
-/-- Restricting a morphism along open immersions of its source and target preserves pure
-transcendence of the residue field extension at a point. -/
-theorem purelyTranscendental_residueField_of_isOpenImmersion {Y₀ V₀ T C : Scheme.{u}}
-    {h₀ : Y₀ ⟶ V₀} {h : T ⟶ C} {j : T ⟶ Y₀} {ι : C ⟶ V₀} [IsOpenImmersion j]
-    [IsOpenImmersion ι] (hfac : h ≫ ι = j ≫ h₀) {y : Y₀} {v : V₀} (hy : h₀ y = v) {t : T}
-    {c : C} (hc : h t = c) (hj : j t = y)
-    (H : letI : Algebra (V₀.residueField v) (Y₀.residueField y) :=
-        ((V₀.residueFieldCongr hy).inv ≫ h₀.residueFieldMap y).hom.toAlgebra
-      PurelyTranscendental (V₀.residueField v) (Y₀.residueField y)) :
-    letI : Algebra (C.residueField c) (T.residueField t) :=
-      ((C.residueFieldCongr hc).inv ≫ h.residueFieldMap t).hom.toAlgebra
-    PurelyTranscendental (C.residueField c) (T.residueField t) := by
-  subst hc hj hy
-  have hpt : ι (h t) = h₀ (j t) := congrArg (fun q => q t) hfac
-  have hsq : ι.residueFieldMap (h t) ≫ h.residueFieldMap t =
-      (V₀.residueFieldCongr hpt).hom ≫ h₀.residueFieldMap (j t) ≫ j.residueFieldMap t := by
-    have := Scheme.Hom.residueFieldMap_congr hfac t
-    simp only [Scheme.residueFieldMap_comp] at this
-    exact this
-  let e : C.residueField (h t) ≅ V₀.residueField (h₀ (j t)) :=
-    (asIso (ι.residueFieldMap (h t))).symm ≪≫ V₀.residueFieldCongr hpt
-  let E : Y₀.residueField (j t) ≅ T.residueField t := asIso (j.residueFieldMap t)
-  let : Algebra (V₀.residueField (h₀ (j t))) (Y₀.residueField (j t)) :=
-    ((V₀.residueFieldCongr rfl).inv ≫ h₀.residueFieldMap (j t)).hom.toAlgebra
-  let : Algebra (C.residueField (h t)) (T.residueField t) :=
-    ((C.residueFieldCongr rfl).inv ≫ h.residueFieldMap t).hom.toAlgebra
-  have key : (C.residueFieldCongr rfl).inv ≫ h.residueFieldMap t =
-      e.hom ≫ ((V₀.residueFieldCongr rfl).inv ≫ h₀.residueFieldMap (j t)) ≫ E.hom := by
-    simp only [e, E, Scheme.residueFieldCongr_refl, Iso.refl_inv, Category.id_comp,
-      Iso.trans_hom, Iso.symm_hom, asIso_inv, asIso_hom, Category.assoc, ← hsq,
-      IsIso.inv_hom_id_assoc]
-  exact DCAG.Flatness.purelyTranscendental_of_ringEquiv e.commRingCatIsoToRingEquiv
-    E.commRingCatIsoToRingEquiv (fun a => congrArg (fun φ => φ.hom a) key) H
-
-/-- **Stacks Project, Tag 057L.** The finite-over-smooth local structure of a locally
-finite-type morphism can be obtained with all three new schemes affine. -/
+/-- The finite-over-smooth local structure of a locally finite-type morphism can be obtained with
+all three new schemes affine. -/
 @[stacks 057L]
 theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
     (x : X) :
@@ -205,151 +131,32 @@ theorem exists_finite_over_smooth_affine {X S : Scheme.{u}} (f : X ⟶ S) [Local
             (Y.residueField (π U.point))) ∧
         (LocallyOfFinitePresentation f → FinitePresentation π) ∧
         IsAffine V.scheme ∧ IsAffine Y ∧ IsAffine U.scheme := by
-  obtain ⟨n, hn, U₀, V₀, Y₀, h₀, π₀, hU₀, hV₀, hcomm₀, hsmooth₀,
-      hfib₀, hfinite₀, huniq₀, hpt₀, hfp₀⟩ := exists_finite_over_smooth f x
-  obtain ⟨heq₀, htrans₀⟩ := hpt₀
-  let y₀ : Y₀ := π₀ U₀.point
-  have hhy₀ : h₀ y₀ = V₀.point := heq₀
-  obtain ⟨_, ⟨O, hO, rfl⟩, hsO, _⟩ :=
-    V₀.scheme.isBasis_affineOpens.exists_subset_of_mem_open
-      (Set.mem_univ V₀.point) isOpen_univ
-  let A : V₀.scheme.affineOpens := ⟨O, hO⟩
-  let a₀ : A.1.toScheme := ⟨V₀.point, hsO⟩
-  let P : Y₀.Opens := h₀ ⁻¹ᵁ A.1
-  have hyP : y₀ ∈ P := by
-    change h₀ y₀ ∈ A.1
-    simpa [hhy₀, a₀] using hsO
-  let p₀ : P.toScheme := ⟨y₀, hyP⟩
-  let hP : P.toScheme ⟶ A.1.toScheme := h₀.resLE A.1 P le_rfl
-  have hPpoint : hP p₀ = a₀ := resLE_apply_eq h₀ le_rfl hhy₀
-  obtain ⟨_, ⟨B₀, hB₀, rfl⟩, hpB, _⟩ :=
-    P.toScheme.isBasis_affineOpens.exists_subset_of_mem_open
-      (Set.mem_univ p₀) isOpen_univ
-  let B : P.toScheme.affineOpens := ⟨B₀, hB₀⟩
-  let b₀ : B.1.toScheme := ⟨p₀, hpB⟩
-  let hB : B.1.toScheme ⟶ A.1.toScheme := B.1.ι ≫ hP
-  have hBpoint : hB b₀ = a₀ := hPpoint
-  have : MorphismProperty.IsStableUnderBaseChange (@SmoothOfRelativeDimension n) :=
-    smoothOfRelativeDimension_isStableUnderBaseChange n
-  have hsmP : SmoothOfRelativeDimension n hP :=
-    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) h₀ A.1 hsmooth₀
-  have hsmB : SmoothOfRelativeDimension n hB := by
-    have : SmoothOfRelativeDimension 0 B.1.ι := inferInstance
-    simpa [hB] using (inferInstance : SmoothOfRelativeDimension (0 + n) (B.1.ι ≫ hP))
-  have hWopen : IsOpen (hB '' (Set.univ : Set B.1.toScheme)) := by
-    have : Smooth hB := SmoothOfRelativeDimension.smooth n hB
-    exact hB.isOpenMap _ isOpen_univ
-  let W : A.1.toScheme.Opens := ⟨hB '' (Set.univ : Set B.1.toScheme), hWopen⟩
-  have haW : a₀ ∈ W := ⟨b₀, Set.mem_univ _, hBpoint⟩
-  obtain ⟨_, ⟨C₀, hC₀, rfl⟩, haC, hCW⟩ :=
-    A.1.toScheme.isBasis_affineOpens.exists_subset_of_mem_open haW hWopen
-  let C : A.1.toScheme.affineOpens := ⟨C₀, hC₀⟩
-  let c₀ : C.1.toScheme := ⟨a₀, haC⟩
-  let V : EtaleNeighborhood S (f x) :=
-    { scheme := C.1.toScheme
-      point := c₀
-      toBase := C.1.ι ≫ A.1.ι ≫ V₀.toBase
-      map_point := V₀.map_point }
-  have hV : V.IsElementary := by
-    rw [EtaleNeighborhood.isElementary_iff] at hV₀ ⊢
-    change IsIso ((C.1.ι ≫ A.1.ι ≫ V₀.toBase).residueFieldMap c₀)
-    rw [Scheme.residueFieldMap_comp, Scheme.residueFieldMap_comp]
-    exact IsIso.comp_isIso' (IsIso.comp_isIso' hV₀ inferInstance) inferInstance
-  let T : B.1.toScheme.Opens := hB ⁻¹ᵁ C.1
-  have hTaff : IsAffine T.toScheme := by
-    have : IsAffine B.1.toScheme := B.2
-    have : IsAffine A.1.toScheme := A.2
-    have : IsAffineHom hB := isAffineHom_of_isAffine hB
-    exact IsAffineHom.isAffine_preimage C.1 C.2
-  let q₀ : T.toScheme := ⟨b₀, by change hB b₀ ∈ C.1; simpa [hBpoint] using haC⟩
-  let hT : T.toScheme ⟶ C.1.toScheme := hB.resLE C.1 T le_rfl
-  have hTpoint : hT q₀ = c₀ := resLE_apply_eq hB le_rfl hBpoint
-  let jY : T.toScheme ⟶ Y₀ := T.ι ≫ B.1.ι ≫ P.ι
-  let F : Y₀.Opens := jY.opensRange
-  let eY : T.toScheme ≅ F.toScheme := IsOpenImmersion.isoOfRangeEq jY F.ι (by simp [F])
-  have heYfac : eY.inv ≫ jY = F.ι := IsOpenImmersion.isoOfRangeEq_inv_fac jY F.ι (by simp [F])
-  have hYfac : eY.hom ≫ F.ι = jY := IsOpenImmersion.isoOfRangeEq_hom_fac jY F.ι (by simp [F])
-  let Y : Scheme.{u} := T.toScheme
-  have hYaff : IsAffine Y := hTaff
-  let h : Y ⟶ C.1.toScheme := hT
-  let UO : U₀.scheme.Opens := π₀ ⁻¹ᵁ F
-  have hyF : y₀ ∈ F := ⟨q₀, rfl⟩
-  have huO : U₀.point ∈ UO := hyF
-  let u₀ : UO.toScheme := ⟨U₀.point, huO⟩
-  let U : EtaleNeighborhood X x :=
-    { scheme := UO.toScheme
-      point := u₀
-      toBase := UO.ι ≫ U₀.toBase
-      map_point := U₀.map_point }
-  let πF : U.scheme ⟶ F.toScheme := π₀.resLE F UO le_rfl
-  have hπfac : πF ≫ F.ι = UO.ι ≫ π₀ := Scheme.Hom.resLE_comp_ι π₀ (by simp [UO])
-  let π : U.scheme ⟶ Y := πF ≫ eY.inv
-  have hUaff : IsAffine U.scheme := by
-    have : IsAffineHom π₀ := hfinite₀.toIsAffineHom
-    exact IsAffineHom.isAffine_preimage F (isAffineOpen_opensRange jY)
-  have hU : U.IsElementary := by
-    change IsIso ((X.residueFieldCongr U.map_point).inv ≫ U.toBase.residueFieldMap U.point)
-    rw [Scheme.residueFieldMap_comp]
-    change IsIso (((X.residueFieldCongr U₀.map_point).inv ≫
-      U₀.toBase.residueFieldMap U₀.point) ≫ UO.ι.residueFieldMap u₀)
-    exact IsIso.comp_isIso' hU₀ (inferInstance : IsIso (UO.ι.residueFieldMap u₀))
-  have hfinite : IsFinite π := by
-    have : IsFinite πF := resLE_of_isStableUnderBaseChange (P := @IsFinite) π₀ F hfinite₀
-    change IsFinite (πF ≫ eY.inv)
-    infer_instance
-  have hhfac : hT ≫ C.1.ι ≫ A.1.ι = jY ≫ h₀ := by
-    have ht₁ : hT ≫ C.1.ι = T.ι ≫ hB := Scheme.Hom.resLE_comp_ι hB (by simp [T])
-    have hp₁ : hP ≫ A.1.ι = P.ι ≫ h₀ := Scheme.Hom.resLE_comp_ι h₀ (by simp [P])
-    rw [← Category.assoc, ht₁]
-    simp only [hB, jY, Category.assoc, hp₁]
-  have hcomm : U.toBase ≫ f = π ≫ h ≫ V.toBase := by
-    change UO.ι ≫ U₀.toBase ≫ f =
-      πF ≫ eY.inv ≫ hT ≫ C.1.ι ≫ A.1.ι ≫ V₀.toBase
-    rw [hcomm₀, reassoc_of% hhfac, reassoc_of% heYfac, reassoc_of% hπfac]
-  have hdim : SmoothOfRelativeDimension n h :=
-    resLE_of_isStableUnderBaseChange (P := @SmoothOfRelativeDimension n) hB C.1 hsmB
-  have hGI₀ : GeometricallyIntegral h₀ :=
+  obtain ⟨n, hn, U₀, V₀, Y₀, h₀, π₀, hU₀, hV₀, hcomm₀, _, hfib₀, _, huniq₀, ⟨heq₀, htrans₀⟩,
+    hfp₀⟩ := exists_finite_over_smooth f x
+  have : Smooth h₀ := SmoothOfRelativeDimension.smooth n h₀
+  obtain ⟨F, C, hF, hC, hyF, hFC, hCF⟩ :=
+    exists_isAffineOpen_image_eq h₀ h₀.isOpenMap (π₀ U₀.point)
+  let U := U₀.restrict (π₀ ⁻¹ᵁ F) hyF
+  let V := V₀.restrict C (heq₀ ▸ hFC hyF)
+  let π : (π₀ ⁻¹ᵁ F).toScheme ⟶ F := π₀ ∣_ F
+  let h : F.toScheme ⟶ C := h₀.resLE C F hFC
+  let p : (π₀ ⁻¹ᵁ F).toScheme := ⟨U₀.point, hyF⟩
+  have hπ (z) : F.ι (π z) = π₀ z.1 := morphismRestrict_base_coe π₀ F z
+  have : GeometricallyIntegral h₀ :=
     (GeometricallyIntegral.iff_geometricallyIntegral_fiber h₀).2 hfib₀
-  have hGIP : GeometricallyIntegral hP :=
-    resLE_of_isStableUnderBaseChange (P := @GeometricallyIntegral) h₀ A.1 hGI₀
-  have hsurjT : Surjective hT := surjective_resLE_of_subset_range hB C.1 fun c hc ↦ by
-    obtain ⟨b, _, hb⟩ := hCW hc
-    exact ⟨b, hb⟩
-  have hGIh : GeometricallyIntegral hT := geometricallyIntegral_resLE_ι_comp hP B.1 C.1 hsurjT
-  have hfib : ∀ s' : V.scheme, GeometricallyIntegral (h.fiberToSpecResidueField s') :=
-    (GeometricallyIntegral.iff_geometricallyIntegral_fiber h).1 hGIh
-  have huniq : ∀ z : U.scheme, π z = π U.point ↔ z = U.point := by
-    refine fun z ↦ ⟨fun hz ↦ Subtype.ext ((huniq₀ z.1).mp ?_), fun hz ↦ by rw [hz]⟩
-    have hz' : πF z = πF U.point := by
-      have hz'' := congrArg eY.hom hz
-      dsimp [π] at hz''
-      simpa using hz''
-    have hbase := congrArg F.ι hz'
-    change (πF ≫ F.ι) z = (πF ≫ F.ι) U.point at hbase
-    rwa [hπfac] at hbase
-  have hπpoint : π U.point = q₀ := by
-    apply eY.hom.injective
-    change (eY.inv ≫ eY.hom) (πF U.point) = eY.hom q₀
-    rw [CategoryTheory.Iso.inv_hom_id]
-    apply F.ι.isOpenEmbedding.injective
-    change (πF ≫ F.ι) U.point = (eY.hom ≫ F.ι) q₀
-    rw [hπfac, hYfac]
-    rfl
-  have heq : h (π U.point) = V.point := by
-    rw [hπpoint]
-    exact hTpoint
-  have htrans : ∃ heq : h (π U.point) = V.point,
-      let : Algebra (V.scheme.residueField V.point) (Y.residueField (π U.point)) :=
-        ((V.scheme.residueFieldCongr heq).inv ≫ h.residueFieldMap (π U.point)).hom.toAlgebra
-      PurelyTranscendental (V.scheme.residueField V.point) (Y.residueField (π U.point)) :=
-    ⟨heq, purelyTranscendental_residueField_of_isOpenImmersion hhfac heq₀ heq
-      (by rw [hπpoint]; rfl) htrans₀⟩
-  have hfp : LocallyOfFinitePresentation f → FinitePresentation π := fun hf ↦ by
-    obtain ⟨_, _, _⟩ : FinitePresentation πF := finitePresentation_resLE π₀ F (hfp₀ hf)
-    exact ⟨inferInstance, inferInstance, inferInstance⟩
-  exact ⟨n, hn, U, V, Y, h, π, hU, hV, hcomm, hdim, hfib, hfinite, huniq,
-    htrans, hfp, C.2, hYaff, hUaff⟩
+  refine ⟨n, hn, U, V, F, h, π, EtaleNeighborhood.isElementary_restrict hU₀ _ _,
+    EtaleNeighborhood.isElementary_restrict hV₀ _ _, ?_,
+    smoothOfRelativeDimension_resLE n hFC,
+    (GeometricallyIntegral.iff_geometricallyIntegral_fiber h).1
+      (geometricallyIntegral_resLE h₀ hFC hCF), inferInstanceAs (IsFinite (π₀ ∣_ F)),
+    fun z ↦ ?_, purelyTranscendental_residueField_resLE h₀ hFC (π p) ⟨V₀.point, heq₀ ▸ hFC hyF⟩
+      (hπ p) rfl heq₀ htrans₀, fun hf ↦ ?_, hC, hF, hF.preimage π₀⟩
+  · change ((π₀ ⁻¹ᵁ F).ι ≫ U₀.toBase) ≫ f = π₀ ∣_ F ≫ h ≫ C.ι ≫ V₀.toBase
+    rw [h₀.resLE_comp_ι_assoc hFC, morphismRestrict_ι_assoc, Category.assoc, hcomm₀]
+  · refine Iff.trans ?_ ((huniq₀ z.1).trans (Subtype.ext_iff (a2 := p)).symm)
+    rw [← hπ z, ← hπ p]
+    exact Subtype.ext_iff
+  · have := (hfp₀ hf).locallyOfFinitePresentation
+    exact (⟨inferInstance, inferInstance, inferInstance⟩ : FinitePresentation (π₀ ∣_ F))
 
 end AlgebraicGeometry
-
-end

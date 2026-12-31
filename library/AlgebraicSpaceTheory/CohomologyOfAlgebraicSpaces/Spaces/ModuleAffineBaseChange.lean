@@ -2,58 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleAffineBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModuleFlatBaseChangeQuasicoherent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Separated
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Morphisms.IsomorphismLocusOnBase
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ImageOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FibreDimension
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescSeparated
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocusOnCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteSeparatedRepresentable
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UnramifiedMonoCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleChartCorrespondence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceDeterminedByPoints
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.Pushouts.FormalGlueingModulesFlatBaseChange
+public import Preliminaries.ModulesOnSites.Presheaf.WellPowered
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import SchemeTheory.MoreOnMorphisms.QuasiFiniteEtaleLocalisation
+public import SchemeTheory.MorphismsOfSchemes.Pullback.AffineOpens
+public import SchemeTheory.PropertiesOfSchemes.IntegralApproximation.Basic
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# Affine base change for the direct image of a quasi-coherent module
-
-Let
-
-```
-X' --g'--> X
-|f'         |f
-v           v
-Y' --g-->  Y
-```
-
-be a cartesian square of algebraic spaces over a scheme `S` of a big fppf site `B`, with `f`
-affine.  For every quasi-coherent `𝒪_X`-module `F` the base change map
-`g^*f_*F ⟶ f'_*(g')^*F` of `AlgebraicGeometry.Space.moduleBaseChangeMap` is an isomorphism.
-This is the base change clause of Stacks 07U8, the algebraic-space form of affine base change
-(Stacks 02KG, part (2), for schemes).  No hypothesis is placed on `g`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.exists_affine_chart_isIso_chartLift`: for an affine `f` and an affine
-  étale scheme chart `V` of `Y`, the algebraic space `V ×_Y X` is itself an affine étale scheme
-  chart of `X`.
-* `AlgebraicGeometry.Space.isIso_moduleBaseChangeMap_app_of_isAffineHom`: the statement above.
-
-## Proof
-
-Invertibility is checked on the sections over the source charts `U'` of the affine chart
-diagrams `U' ⟶ V` over `g` (`AlgebraicGeometry.Space.isIso_of_bijective_affineChartDiagram`),
-exactly as for flat base change in
-`CohomologyOfAlgebraicSpaces/Spaces/ModuleFlatBaseChangeQuasicoherent.lean`.  The difference
-is that `f` being affine, `V ×_Y X` is represented by an affine scheme `W`, which is an étale
-scheme chart of `X`; so the sections of `f_*F` over `V` *are* the sections of `F` over `W`,
-with no equalizer to preserve.  Base changing `W` along `U' ⟶ V` gives an affine chart of `X'`
-over which the sections of `(g')^*F` are `𝒪(U') ⊗_{𝒪(V)} F(W)`, and the sections of `f'_*(g')^*F`
-over `U'` inject into them.  This identifies `(g^*f_*F)(U') = 𝒪(U') ⊗_{𝒪(V)} (f_*F)(V)` with
-`(f'_*(g')^*F)(U')` without any flatness.
+# Base change of the direct image along an affine morphism
 
 ## References
 
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
 -/
 
 @[expose] public noncomputable section
@@ -64,11 +49,8 @@ universe u
 
 namespace LinearMap
 
-/-- **Base change of a module identified with a second module through a bijection.**  Let
-`i : N → P` be a bijective `A`-linear map, `i' : M' → P'` an injective `A'`-linear map and
-`θP : A' ⊗_A P → P'` a bijective `A'`-linear map.  Then an `A`-linear map `μ : N → M'` with
-`i' ∘ μ = θP ∘ (1 ⊗ i)` has a bijective `A'`-linear extension `A' ⊗_A N → M'`.  No flatness of
-`A'` over `A` is needed. -/
+/-- Let `i : N ⟶ P` and `θ : A' ⊗ P ⟶ P'` be bijective and `i' : M' ⟶ P'` injective. If a linear map
+`μ : N ⟶ M'` satisfies `i' (μ n) = θ (1 ⊗ i n)`, then `A' ⊗ N ⟶ M'` is bijective. -/
 theorem bijective_liftBaseChange_of_bijective_of_injective {A A' : Type*} [CommRing A]
     [CommRing A'] [Algebra A A'] {N P : Type*} [AddCommGroup N] [Module A N] [AddCommGroup P]
     [Module A P] {M' P' : Type*} [AddCommGroup M'] [Module A' M'] [Module A M']
@@ -86,7 +68,7 @@ theorem bijective_liftBaseChange_of_bijective_of_injective {A A' : Type*} [CommR
     | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add]
   have hiA : Function.Bijective (i.baseChange A') :=
     ((LinearEquiv.ofBijective i hi).baseChange A A' N P).bijective
-  refine ⟨fun x y hxy => hiA.1 (hθP.1 (by rw [← hcomp, ← hcomp, hxy])), fun m => ?_⟩
+  refine ⟨fun x y hxy ↦ hiA.1 (hθP.1 (by rw [← hcomp, ← hcomp, hxy])), fun m ↦ ?_⟩
   obtain ⟨z, hz⟩ := hθP.2 (i' m)
   obtain ⟨w, rfl⟩ := hiA.2 z
   exact ⟨w, hi' ((hcomp w).trans hz)⟩
@@ -101,10 +83,8 @@ section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- **For an affine morphism `f : X ⟶ Y` and an affine étale scheme chart `V` of `Y`, the
-algebraic space `V ×_Y X` is an affine étale scheme chart of `X`.**  There is an étale scheme
-chart `W` of `X` with affine underlying scheme and a morphism `W ⟶ V` over `f` whose cartesian
-form `W ⟶ V ×_Y X` is an isomorphism. -/
+/-- Let `f : X ⟶ Y` be affine and `V` an affine chart of `Y`. Then `V ×_Y X` is an affine chart of
+`X`. -/
 theorem exists_affine_chart_isIso_chartLift (hf : IsAffineHom B S hS f.hom)
     (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
     ∃ (W : SmallEtale B S hS X.1)
@@ -136,14 +116,14 @@ theorem exists_affine_chart_isIso_chartLift (hf : IsAffineHom B S hS f.hom)
   have : IsIso (F.map c₀) := inferInstanceAs (IsIso p₀)
   exact isIso_of_reflects_iso c₀ F
 
-/-- **If the cartesian lift of a chart diagram is an isomorphism, it is surjective.** -/
+/-- If `W ⟶ V ×_Y X` is an isomorphism, then it is surjective. -/
 private theorem isSurjective_chartLift_of_isIso (e : ChartDiagram B S hS X.1 Y.1 f.hom)
     [IsIso (chartLift B S hS f e)] :
     IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map (chartLift B S hS f e)).hom :=
   isSurjective_of_isIso B S hS ((SpacesEtale.toSpaces B S hS X ⋙ ObjectProperty.ι _).map
     (chartLift B S hS f e))
 
-/-- **The sections of `f_*F` over `V` are those of `F` over a chart `U` with `U ≅ V ×_Y X`.** -/
+/-- If `U ≅ V ×_Y X`, then the sections of `f_* F` over `V` are those of `F` over `U`. -/
 theorem bijective_modulePushforwardCounitApp_of_isIso_chartLift
     (F : Modules.{u, u} B S hS X.1 X.2) (e : ChartDiagram B S hS X.1 Y.1 f.hom)
     [IsIso (chartLift B S hS f e)] :
@@ -157,7 +137,7 @@ theorem bijective_modulePushforwardCounitApp_of_isIso_chartLift
       ((SpacesEtale.toSpaces B S hS X).map ((comparisonFunctor B S hS X).map (𝟙 e.U))).hom := by
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
     exact isSurjective_of_isIso B S hS (𝟙 _)
-  exact ⟨injective_modulePushforwardCounitApp f F e hsurj, fun p =>
+  exact ⟨injective_modulePushforwardCounitApp f F e hsurj, fun p ↦
     exists_modulePushforwardCounitApp_eq f F e hsurj (𝟙 e.U) (𝟙 e.U) hpb (𝟙 e.U) hk p rfl⟩
 
 end Chart
@@ -167,7 +147,8 @@ section Main
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X}
 
-/-- **Affine base change on the sections over an affine chart diagram.** -/
+/-- For an affine `f` and a quasi-coherent `F`, the morphism `g^* f_* F ⟶ f'_* (g')^* F` is
+bijective over affine charts. -/
 theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullback g' f' f g)
     (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
@@ -182,7 +163,7 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
   let M := (modulePushforward B S hS f').obj F'
   have hN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f
-      (isQuasiCompact_of_isAffineHom' B S hS f.hom X.2 Y.2 hf)
+      (isQuasiCompact_of_isAffineHom B S hS f.hom X.2 Y.2 hf)
       (isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.2 Y.2 hf))
       F hF
   let iAA' := chartDiagramAlgebra B S hS g d
@@ -193,7 +174,7 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
   let mM : Module (chartRing B S hS Y.1 Y.2 d.V) (M.val.obj (op d.U)) :=
     Module.compHom _ (algebraMap (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U))
   have : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
-      (M.val.obj (op d.U)) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+      (M.val.obj (op d.U)) := IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
   obtain ⟨θP, hθP, hθPt⟩ := exists_bijective_liftBaseChange_unitSection sq F hF d hU hV b hb hWa
   let iL : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] F.val.obj (op W) :=
     ⟨⟨modulePushforwardCounitApp B S hS f F e, modulePushforwardCounitApp_add B S hS f F e⟩,
@@ -204,9 +185,9 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
   let β : ((modulePullback B S hS g).obj N).val.obj (op d.U) ⟶ M.val.obj (op d.U) :=
     ((moduleBaseChangeMap f g f' g' sq.w).app F).val.app (op d.U)
   let μ : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] M.val.obj (op d.U) :=
-    { toFun := fun n => β.hom (modulePullbackChartSection B S hS g N d n)
-      map_add' := fun x y => by rw [modulePullbackChartSection_add, map_add]
-      map_smul' := fun r x => by
+    { toFun := fun n ↦ β.hom (modulePullbackChartSection B S hS g N d n)
+      map_add' := fun x y ↦ by rw [modulePullbackChartSection_add, map_add]
+      map_smul' := fun r x ↦ by
         rw [modulePullbackChartSection_smul, map_smul]
         rfl }
   have hi' : Function.Injective iL' := injective_modulePushforwardCounitApp f' F' e'
@@ -214,30 +195,35 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
       (isSurjective_chartLift_of_isIso f e))
   exact LinearMap.bijective_of_comp_liftBaseChange (A' := chartRing B S hS Y'.1 Y'.2 d.U)
     (modulePullbackChartBaseChange B S hS g N d) β.hom μ
-    (fun n => congrArg β.hom ((modulePullbackChartBaseChange_tmul B S hS g N d 1 n).trans
+    (fun n ↦ congrArg β.hom ((modulePullbackChartBaseChange_tmul B S hS g N d 1 n).trans
       (one_smul _ _)))
     (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g N hN d hU hV)
     (LinearMap.bijective_liftBaseChange_of_bijective_of_injective
       (A' := chartRing B S hS Y'.1 Y'.2 d.U) iL
-      (bijective_modulePushforwardCounitApp_of_isIso_chartLift f F e) iL' hi' θP hθP μ fun n =>
+      (bijective_modulePushforwardCounitApp_of_isIso_chartLift f F e) iL' hi' θP hθP μ fun n ↦
         (modulePushforwardCounitApp_moduleBaseChangeMap_chartSection sq F d b hb n).trans
           ((one_smul _ _).symm.trans (hθPt 1 (iL n)).symm))
 
-/-- **Affine base change for the direct image of a quasi-coherent module** (the base change
-clause of Stacks 07U8; Stacks 02KG for schemes).  For a cartesian square of algebraic spaces
-whose right morphism `f` is affine, the base change map `g^*f_*F ⟶ f'_*(g')^*F` is an
-isomorphism at every quasi-coherent `𝒪_X`-module `F`.  The bottom morphism `g` is
-arbitrary. -/
-@[stacks 07U8 "base change: g^*f_*F = f'_*(g')^*F for f affine and F quasi-coherent"]
+/-- For a cartesian square with `f : X ⟶ Y` affine and a quasi-coherent `F` on `X`, the morphism
+`g^* f_* F ⟶ f'_* (g')^* F` is an isomorphism. -/
+@[stacks 07U8 "base change"]
 theorem isIso_moduleBaseChangeMap_app_of_isAffineHom (sq : IsPullback g' f' f g)
     (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((moduleBaseChangeMap f g f' g' sq.w).app F) :=
-  isIso_of_bijective_affineChartDiagram B S hS g _ fun d hU hV =>
+  isIso_of_bijective_affineChartDiagram B S hS g _ fun d hU hV ↦
     bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom sq hf F hF d hU hV
+
+/-- For a cartesian square with `f` affine and a quasi-coherent `F`, the modules `f'_* (g')^* F` and
+`g^* f_* F` are isomorphic. -/
+theorem nonempty_iso_modulePushforward_modulePullback_of_isAffineHom (sq : IsPullback g' f' f g)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hF : F.IsQuasicoherentOnSite) :
+    Nonempty ((modulePushforward B S hS f').obj ((modulePullback B S hS g').obj F) ≅
+      (modulePullback B S hS g).obj ((modulePushforward B S hS f).obj F)) :=
+  have := isIso_moduleBaseChangeMap_app_of_isAffineHom sq hf F hF
+  ⟨(asIso ((moduleBaseChangeMap f g f' g' sq.w).app F)).symm⟩
 
 end Main
 
 end AlgebraicGeometry.Space
-
-end

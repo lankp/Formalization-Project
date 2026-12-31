@@ -2,77 +2,65 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Quot/SmallEtaleDerivedTensorPairingSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.SmallEtaleDerivedPullbackCoherence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.RelativeHom
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import Preliminaries.Categories.Functor.ConjugateHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackTransportAgreement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineChartwiseBaseChangeTensorRight
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.ToposPullbackData
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleKFlat
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackCompAgreement
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineChartwiseBaseChangeTensorRight
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleKFlat
 public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackRightUnitor
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.MoreOnMorphisms.Pushout.Affine
+public import SchemeTheory.MoreOnMorphisms.Pushout.SchemePushout
 
 /-!
-# The tensor pairing on algebraic spaces through the map of Stacks 08JF
+# The derived pullback and the unit of the derived tensor product
 
-Let `h : X' ⟶ X` be a morphism of algebraic spaces and `Π, G ∈ D(𝒪_X)`. In the proof of
-Stacks 08JY a section `α : Lh^*𝒪_X ⟶ Lh^*R𝓗om(Π, G)` is turned into a morphism
-`Lh^*Π ⟶ Lh^*G` by the tensor pairing `CategoryTheory.Functor.tensorPairing`:
-
-`Lh^*Π ⟶ Lh^*(𝒪_X ⊗^L Π) ≅ Lh^*𝒪_X ⊗^L Lh^*Π ⟶ Lh^*R𝓗om(Π, G) ⊗^L Lh^*Π`
-`≅ Lh^*(R𝓗om(Π, G) ⊗^L Π) ⟶ Lh^*G`.
-
-This file identifies that pairing with the composite through the map of Stacks 08JF,
-`φ : Lh^*R𝓗om(Π, G) ⟶ R𝓗om(Lh^*Π, Lh^*G)`: the pairing of `α` is the morphism
-`Lh^*Π ≅ 𝒪_{X'} ⊗^L Lh^*Π ⟶ Lh^*G` adjoint, under Stacks 08J8 on `X'`, to
-`𝒪_{X'} ≅ Lh^*𝒪_X ⟶ Lh^*R𝓗om(Π, G) ⟶ R𝓗om(Lh^*Π, Lh^*G)`. The input is the unit coherence of
-the isomorphism of Stacks 07A4: `Lh^*` of the identification `Π ≅ 𝒪_X ⊗^L Π`, followed by
-Stacks 07A4 and `Lh^*𝒪_X ≅ 𝒪_{X'}`, is the identification `Lh^*Π ≅ 𝒪_{X'} ⊗^L Lh^*Π`.
-
-The identification `K ≅ 𝒪_X ⊗^L K` used here is the inverse of the unit law `K ⊗^L 𝒪_X ≅ K`
-followed by the commutativity constraint of `⊗^L` (Tag 0FPT). Its unit coherence comes from the
-two coherences of Stacks 07A4 already available on ringed topoi: with the right unit laws
-(`DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso_hom_app_unit`) and with the
-commutativity constraints
-(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`).
+For a morphism `h : X' ⟶ X` of algebraic spaces the isomorphism `Lh^*(K ⊗ L) ≅ Lh^* K ⊗ Lh^* L` is
+compatible with the isomorphisms `K ⊗ 𝒪_X ≅ K` and `K ≅ 𝒪_X ⊗ K`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedTensorStructureIso`: `K ≅ 𝒪_X ⊗^L K`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedTensorStructureIso`: the isomorphism `K ≅ 𝒪_X ⊗ K`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_hom_app_structureDerived`: the
-  right unit coherence of Stacks 07A4 on algebraic spaces.
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_structureIso`: the unit coherence
-  of Stacks 07A4 for `K ≅ 𝒪_X ⊗^L K`.
-
-## Implementation notes
-
-Every categorical step is a generic lemma whose objects are variables
-(`CategoryTheory.Functor.tensorPairing_eq_comp_homEquiv_symm`,
-`CategoryTheory.Functor.map_unitBraiding_comp_tensorComparison`), instantiated by application, so
-that no rewriting happens across the two spellings of the modules on an algebraic space.
+  compatibility with `K ⊗ 𝒪_X ≅ K`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_structureIso`: the compatibility with
+  `K ≅ 𝒪_X ⊗ K`.
 
 ## References
 
 * [Stacks Project, Tag 08JY](https://stacks.math.columbia.edu/tag/08JY)
-* [Stacks Project, Tag 08JF](https://stacks.math.columbia.edu/tag/08JF)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
@@ -85,10 +73,9 @@ namespace CategoryTheory.Functor
 
 variable {C D : Type*} [Category C] [Category D]
 
-/-- **The unit coherence of a tensor comparison, for the unit law composed with the braiding.**
-Let `μ : F(A ⊗ B) ≅ F A ⊗ F B` be compatible with the right unit laws `ρ` through
-`u : F O_C ≅ O_D`, and with the braidings `β`. Then `F` of `K ≅ K ⊗ O_C ≅ O_C ⊗ K`, followed by
-`μ` and `u ⊗ 1`, is `F K ≅ F K ⊗ O_D ≅ O_D ⊗ F K`. -/
+/-- Let `μ : F(A ⊗ B) ≅ F A ⊗ F B` be compatible with the braidings and, through `u : F O_C ≅ O_D`,
+with the right units. Then `μ` and `u` are compatible with the isomorphisms `K ≅ O_C ⊗ K` and `F K ≅
+O_D ⊗ F K`. -/
 theorem map_unitBraiding_comp_tensorComparison (TC : C ⥤ C ⥤ C) (TD : D ⥤ D ⥤ D) {F : C ⥤ D}
     (μ : Functor.uncurry.obj TC ⋙ F ≅ F.prod F ⋙ Functor.uncurry.obj TD) {OC : C} {OD : D}
     (u : F.obj OC ≅ OD) (ρC : TC.flip.obj OC ≅ 𝟭 C) (ρD : TD.flip.obj OD ≅ 𝟭 D)
@@ -118,8 +105,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -129,16 +114,16 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
-/-- **The structure sheaf on the left of `⊗^L`**, `K ≅ 𝒪_X ⊗^L K` on an algebraic space: the
-inverse of the unit law `K ⊗^L 𝒪_X ≅ K` followed by the commutativity constraint of Tag 0FPT. -/
+/-- The isomorphism `K ≅ 𝒪_X ⊗ K` on an algebraic space, the inverse of `K ⊗ 𝒪_X ≅ K` followed by
+the braiding. -/
 def smallEtaleDerivedTensorStructureIso (X : AlgebraicSpaces B S hS) (K : toposDerived B S hS X) :
     K ≅ ((smallEtaleDerivedTensor B S hS X).obj (structureDerived X)).obj K :=
   ((smallEtaleDerivedTensorProduct B S hS X).unitNatIso.app K).symm ≪≫
     (smallEtaleDerivedTensorProduct B S hS X).braiding K (structureDerived X)
 
-/-- **Stacks 07A4 on algebraic spaces is compatible with the right unit laws**: for
-`h : X' ⟶ X` and `E ∈ D(𝒪_X)`, `Lh^*(E ⊗^L 𝒪_X) ≅ Lh^*E ⊗^L Lh^*𝒪_X`, followed by
-`Lh^*𝒪_X ≅ 𝒪_{X'}` and the unit law of `Lh^*E`, is `Lh^*` of the unit law of `E`. -/
+/-- Let `h : X' ⟶ X` be a morphism of algebraic spaces. The isomorphism `Lh^*(E ⊗ 𝒪_X) ≅ Lh^* E ⊗
+Lh^* 𝒪_X`, followed by `Lh^* 𝒪_X ≅ 𝒪_{X'}` and `Lh^* E ⊗ 𝒪_{X'} ≅ Lh^* E`, is `Lh^*` of `E ⊗ 𝒪_X ≅
+E`. -/
 theorem smallEtaleDerivedPullbackTensorIso_hom_app_structureDerived (h : X' ⟶ X)
     (E : toposDerived B S hS X) :
     (smallEtaleDerivedPullbackTensorIso h).hom.app (E, structureDerived X) ≫
@@ -153,9 +138,9 @@ theorem smallEtaleDerivedPullbackTensorIso_hom_app_structureDerived (h : X' ⟶ 
     (smallEtaleRingedToposHom B S hS h) (smallEtaleDerivedTensorProduct B S hS X')
     (smallEtaleDerivedTensorProduct B S hS X) E
 
-/-- **The unit coherence of Stacks 07A4 on algebraic spaces**: for `h : X' ⟶ X` and
-`K ∈ D(𝒪_X)`, `Lh^*` of `K ≅ 𝒪_X ⊗^L K`, followed by `Lh^*(𝒪_X ⊗^L K) ≅ Lh^*𝒪_X ⊗^L Lh^*K`
-and `Lh^*𝒪_X ≅ 𝒪_{X'}`, is `Lh^*K ≅ 𝒪_{X'} ⊗^L Lh^*K`. -/
+/-- Let `h : X' ⟶ X` be a morphism of algebraic spaces. The pullback `Lh^*` of `K ≅ 𝒪_X ⊗ K`,
+followed by `Lh^*(𝒪_X ⊗ K) ≅ Lh^* 𝒪_X ⊗ Lh^* K` and `Lh^* 𝒪_X ≅ 𝒪_{X'}`, is `Lh^* K ≅ 𝒪_{X'} ⊗ Lh^*
+K`. -/
 theorem smallEtaleDerivedPullbackTensorIso_structureIso (h : X' ⟶ X) (K : toposDerived B S hS X) :
     (smallEtaleDerivedModulePullback B S hS h).map (smallEtaleDerivedTensorStructureIso X K).hom ≫
         (smallEtaleDerivedPullbackTensorIso h).hom.app (structureDerived X, K) ≫

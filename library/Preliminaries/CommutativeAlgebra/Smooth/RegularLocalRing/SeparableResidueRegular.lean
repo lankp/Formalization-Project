@@ -2,27 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/RegularLocalRing/SeparableResidueRegular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.RegularLocalRing.Polynomial
-import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
-import Mathlib.FieldTheory.SeparablyGenerated
-import Mathlib.RingTheory.Smooth.Local
-import Mathlib.Tactic.Monotonicity.Lemmas
-
-import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
-import Preliminaries.CommutativeAlgebra.Smooth.CotangentAtMaximalIdeal
-public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
 public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import Preliminaries.CommutativeAlgebra.Smooth.LocusBaseChange
+public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
+public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+import Mathlib.Tactic.Monotonicity.Lemmas
+public import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
 public import Preliminaries.CommutativeAlgebra.Separable.Defs
-import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Smoothness at a point with separable residue field
@@ -45,14 +37,11 @@ public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDime
 
 @[expose] public section
 
-@[expose] public section
-
 open Module TensorProduct KaehlerDifferential IsLocalRing
 
-/-- **Dimension count for a right-exact sequence.** If `M →ₗ N →ₗ P` is exact with `N →ₗ P`
-surjective, then `dim N ≤ dim M + dim P`. The left-hand map is only asked to be `R`-linear for a
-ring `R` mapping onto the field `κ` of scalars: such a map between `κ`-modules is automatically
-`κ`-linear, by `LinearMap.extendScalarsOfSurjective`. -/
+/-- If `M →ₗ N →ₗ P` is exact with `N →ₗ P` surjective, then `dim N ≤ dim M + dim P`. The left-hand
+map is only asked to be `R`-linear for a ring `R` mapping onto the field `κ` of scalars: such a map
+between `κ`-modules is automatically `κ`-linear, by `LinearMap.extendScalarsOfSurjective`. -/
 private theorem finrank_le_add_of_exact {R κ M N P : Type*} [CommRing R] [Field κ] [Algebra R κ]
     [AddCommGroup M] [Module R M] [Module κ M] [IsScalarTower R κ M] [Module.Finite κ M]
     [AddCommGroup N] [Module R N] [Module κ N] [IsScalarTower R κ N] [Module.Finite κ N]
@@ -66,12 +55,10 @@ private theorem finrank_le_add_of_exact {R κ M N P : Type*} [CommRing R] [Field
   have h2 : finrank κ (N ⧸ LinearMap.ker g) = finrank κ P :=
     LinearEquiv.finrank_eq (g.quotKerEquivOfSurjective hg)
   have h3 := Submodule.finrank_quotient_add_finrank (R := κ) (LinearMap.ker g)
-  omega
+  lia
 
-/-- The fibre at a prime of the module of differentials may be computed on the localization:
-if `R` is a localization of the `k`-algebra `S` and `κ` is an `R`-algebra which is a field, then
-`κ ⊗_S Ω_{S/k}` and `κ ⊗_R Ω_{R/k}` have the same dimension over `κ`. This is Stacks 00RT (2),
-`omega_localization_total`, read after base change to `κ`. -/
+/-- Let `R` be a localization of the `k`-algebra `S` and let `κ` be a field over `R`. Then
+`κ ⊗_S Ω_{S/k}` and `κ ⊗_R Ω_{R/k}` have the same dimension. -/
 private theorem finrank_tensor_kaehlerDifferential_eq_of_isLocalization
     (k S R κ : Type*) [Field k] [CommRing S] [CommRing R] [Field κ]
     [Algebra k S] [Algebra k R] [Algebra S R] [IsScalarTower k S R]
@@ -79,15 +66,14 @@ private theorem finrank_tensor_kaehlerDifferential_eq_of_isLocalization
     [Algebra S κ] [Algebra R κ] [IsScalarTower S R κ] :
     finrank κ (κ ⊗[S] Ω[S⁄k]) = finrank κ (κ ⊗[R] Ω[R⁄k]) := by
   have hbc : IsBaseChange R (KaehlerDifferential.map k k S R) :=
-    (isLocalizedModule_iff_isBaseChange M R _).mp (omega_localization_total k S M R)
+    (isLocalizedModule_iff_isBaseChange M R _).mp inferInstance
   exact (LinearEquiv.finrank_eq
     ((AlgebraTensorModule.congr (LinearEquiv.refl κ κ) hbc.equiv.symm).trans
       (AlgebraTensorModule.cancelBaseChange S R κ κ Ω[S⁄k]))).symm
 
-/-- **The conormal estimate.** For a Noetherian local `k`-algebra `R` with residue field `κ`, the
-fibre `κ ⊗_R Ω_{R/k}` has dimension at most `dim_κ 𝔪/𝔪² + dim_κ Ω_{κ/k}`. This is exactness of
-the conormal sequence of Stacks 00RU; the source's equality would in addition need injectivity on
-`𝔪/𝔪²`, which is Stacks 00TU. -/
+/-- For a Noetherian local `k`-algebra `R` with residue field `κ`, the fibre `κ ⊗_R Ω_{R/k}` has
+dimension at most `dim_κ 𝔪/𝔪² + dim_κ Ω_{κ/k}`. This is exactness of the conormal sequence of Stacks
+00RU; the source's equality would in addition need injectivity on `𝔪/𝔪²`, which is Stacks 00TU. -/
 private theorem finrank_tensor_kaehlerDifferential_le_cotangentSpace_add
     (k R : Type*) [Field k] [CommRing R] [IsLocalRing R] [IsNoetherianRing R] [Algebra k R]
     [Module.Finite R Ω[R⁄k]] :
@@ -128,7 +114,7 @@ localize. -/
 private theorem KaehlerDifferential.span_range_map_D_adjoin_eq_top
     {k K : Type*} [Field k] [Field K] [Algebra k K] (s : Set K) :
     Submodule.span (IntermediateField.adjoin k s)
-      (Set.range fun x : s => KaehlerDifferential.map k k (Algebra.adjoin k s)
+      (Set.range fun x : s ↦ KaehlerDifferential.map k k (Algebra.adjoin k s)
         (IntermediateField.adjoin k s)
           (KaehlerDifferential.D k (Algebra.adjoin k s) ⟨(x : K), Algebra.subset_adjoin x.2⟩)) =
       ⊤ := by
@@ -144,10 +130,7 @@ private theorem KaehlerDifferential.span_range_map_D_adjoin_eq_top
   exact _root_.span_eq_top_of_isLocalizedModule L (nonZeroDivisors A) _
     (span_image_D_of_adjoin_eq_top Algebra.adjoin_adjoin_coe_preimage)
 
-/-- Differentials do not grow along a separable algebraic extension: if `K/L` is separable
-algebraic then `dim_K Ω_{K/k} ≤ dim_L Ω_{L/k}`. Indeed `K` is formally unramified over `L`, so
-`Ω_{K/L} = 0` and the exact sequence `K ⊗_L Ω_{L/k} → Ω_{K/k} → Ω_{K/L} → 0` of Stacks 00RU makes
-`Ω_{K/k}` a quotient of `K ⊗_L Ω_{L/k}`. -/
+/-- For a separable algebraic extension `K/L` one has `dim_K Ω_{K/k} ≤ dim_L Ω_{L/k}`. -/
 private theorem finrank_kaehlerDifferential_le_of_isSeparable (k L K : Type*) [Field k] [Field L]
     [Field K] [Algebra k L] [Algebra k K] [Algebra L K] [IsScalarTower k L K]
     [Algebra.IsSeparable L K] [Module.Finite L Ω[L⁄k]] :
@@ -184,25 +167,8 @@ private theorem finrank_kaehlerDifferential_le_trdeg_of_isTranscendenceBasis
       Cardinal.toENat_eq_top.mpr (Cardinal.infinite_iff.mp hinf.to_subtype)]
     exact le_top
 
-/-- Separable generation, Definition 030O (1), only depends on the extension up to isomorphism:
-a separating transcendence basis transports along an isomorphism `K ≃ₐ[k] K'`. -/
-private theorem Algebra.IsSeparablyGenerated.of_algEquiv {k K K' : Type*} [Field k] [Field K]
-    [Field K'] [Algebra k K] [Algebra k K'] [Algebra.IsSeparablyGenerated k K] (e : K ≃ₐ[k] K') :
-    Algebra.IsSeparablyGenerated k K' := by
-  obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
-  have hmap : (IntermediateField.adjoin k s).map (e : K →ₐ[k] K')
-      = IntermediateField.adjoin k (e '' s) := IntermediateField.adjoin_map k s _
-  refine ⟨e '' s, (e.isTranscendenceBasis hs).to_subtype_range'
-    (by rw [Set.range_comp, Subtype.range_coe]), ?_⟩
-  exact Algebra.IsSeparable.of_equiv_equiv
-    ((IntermediateField.intermediateFieldMap e (IntermediateField.adjoin k s)).trans
-      (IntermediateField.equivOfEq hmap)).toRingEquiv e.toRingEquiv (by ext x; rfl)
-
-/-- For a finitely generated separable field extension `K/k` — separability in the sense of
-Definition 030O (2) — the module of differentials has dimension at most the transcendence degree.
-The extension is one of its own finitely generated subextensions, so separable generation of `⊤`
-transports to `K`. -/
+/-- For a finitely generated separable extension `K/k` the dimension of `Ω_{K/k}` is at most the
+transcendence degree. -/
 private theorem finrank_kaehlerDifferential_le_trdeg (k K : Type*) [Field k] [Field K]
     [Algebra k K] [Algebra.EssFiniteType k K] [Algebra.IsSeparableExtension k K] :
     (finrank K Ω[K⁄k] : ℕ∞) ≤ Cardinal.toENat (Algebra.trdeg k K) := by
@@ -210,15 +176,14 @@ private theorem finrank_kaehlerDifferential_le_trdeg (k K : Type*) [Field k] [Fi
     (Algebra.EssFiniteType.iff_of_algEquiv
       (IntermediateField.topEquiv (F := k) (E := K))).mpr inferInstance
   have : Algebra.IsSeparablyGenerated k K :=
-    .of_algEquiv (IntermediateField.topEquiv (F := k) (E := K))
+    AlgEquiv.isSeparablyGenerated (IntermediateField.topEquiv (F := k) (E := K))
   obtain ⟨s, hs, hsep⟩ :=
     Algebra.IsSeparablyGenerated.isSeparable (k := k) (K := K)
   exact finrank_kaehlerDifferential_le_trdeg_of_isTranscendenceBasis hs hsep
 
-/-- **The fibre estimate that carries Stacks 00TV.** For a prime `𝔮` of a finite type `k`-algebra
-`S` whose residue field is separable over `k` and whose local ring is regular,
-`dim_κ (κ ⊗_S Ω_{S/k}) ≤ height 𝔮 + trdeg_k κ(𝔮)`. By Lemma 00P1 the right-hand side is the local
-dimension `dim_𝔮 S`, so this is the second condition of Lemma 00TT. -/
+/-- For a prime `𝔮` of a finite type `k`-algebra `S` whose residue field is separable over `k` and
+whose local ring is regular, `dim_κ (κ ⊗_S Ω_{S/k}) ≤ height 𝔮 + trdeg_k κ(𝔮)`. By Lemma 00P1 the
+right-hand side is the local dimension `dim_𝔮 S`, so this is the second condition of Lemma 00TT. -/
 private theorem finrank_tensor_kaehlerDifferential_le_height_add_trdeg
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (I : Ideal S)
     [I.IsPrime] [Algebra.IsSeparableExtension k I.ResidueField]
@@ -248,22 +213,12 @@ private theorem finrank_tensor_kaehlerDifferential_le_height_add_trdeg
 
 namespace DCAG.Smooth.SeparableResidueRegular
 
-/-- **Smoothness at a prime with separable residue field is regularity** (Stacks 00TV). Let `k` be
-a field, let `S` be a finite type `k`-algebra, let `𝔮 ⊆ S` be a prime whose residue field `κ(𝔮)`
-is separable over `k`, and let `Sq` be a model of `S_𝔮`. Then `S` is smooth at `𝔮` over `k` if and
-only if `S_𝔮` is a regular local ring. -/
-@[stacks 00TV "`κ(𝔮)` is `Ideal.ResidueField q`, and its separability over `k` is
-`Algebra.IsSeparableExtension`, Definition 030O (2); that does not presuppose algebraicity, so it
-is not `Algebra.IsSeparable`. `S_𝔮` is an arbitrary model `Sq`, pinned by
-`IsLocalization.AtPrime Sq q`; regularity is `IsRegularLocalRing` (Definition 00KU) and smoothness
-at `𝔮` is `Algebra.IsSmoothAt`. The two-item enumeration is an `Iff`. Finite generation of
-`κ(𝔮)/k` is not assumed, being a consequence of `Algebra.FiniteType k S`.",
-  ega "IV 17.15.1" "last assertion",
-  ega "0 22.6.7" "separable residue field",
-  sga "1 II 5.4" "affine local, κ(q)/k sep",
-  sga "1 II 5.10" "affine case",
-  sga "1 II 5.3" "regular ⇒ smooth", sga "1 II 5.9" "(i) <=> smooth in (ii)", ega "IV 17.15.9" "a)"]
-public theorem _root_.Algebra.isSmoothAt_iff_isRegularLocalRing
+/-- Let `S` be of finite type over a field `k` and let `𝔮` be a prime with `κ(𝔮)` separable over
+`k`. Then `S` is smooth over `k` at `𝔮` if and only if `S_𝔮` is regular. See also [SGA, 1 II 5.10],
+[EGA, 0 22.6.7], [SGA, 1 II 5.3], [SGA, 1 II 5.9], [EGA, IV 17.15.9], [EGA, IV 17.15.1],
+[SGA, 1 II 5.4]. -/
+@[stacks 00TV]
+theorem _root_.Algebra.isSmoothAt_iff_isRegularLocalRing
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S]
     (q : Ideal S) [q.IsPrime] [Algebra.IsSeparableExtension k q.ResidueField]
     (Sq : Type*) [CommRing Sq] [Algebra S Sq] [IsLocalization.AtPrime Sq q] :
@@ -278,9 +233,3 @@ public theorem _root_.Algebra.isSmoothAt_iff_isRegularLocalRing
         (Localization.AtPrime x.asIdeal)).toRingEquiv)
 
 end DCAG.Smooth.SeparableResidueRegular
-
-end
-
-@[expose] public section
-
-end

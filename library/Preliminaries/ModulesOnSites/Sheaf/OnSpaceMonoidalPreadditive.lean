@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/OnSpaceMonoidalPreadditive.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -10,60 +10,11 @@ public import Preliminaries.ModulesOnSites.Sheaf.OnSpaceMonoidal
 public import Preliminaries.SheavesOfModules.TensorExactness
 
 /-!
-# The tensor product of modules on a ringed space is biadditive
-
-`DCAG.SheafOfModules.OnSpace.monoidal` is the monoidal structure of [Stacks, Tag 01CA] on the
-sheaves of modules over a ringed space: the tensor product is the sheafified tensor product and
-the unit is the structure sheaf. This file proves that it is biadditive on morphisms, which is
-`CategoryTheory.MonoidalPreadditive` for that structure, together with the one-variable
-statements it rests on.
-
-Biadditivity is what makes tensoring by a fixed module an additive functor, and so what lets an
-additive statement — a kernel, a span, a surjectivity — be carried across a bijection of
-hom-groups assembled from unitors, associators and whiskerings, in particular across the
-hom-group form of the duality of a finite locally free module. Before this file the statements
-available about the induced map `φ ⊗ ψ` were that it is the identity on a pair of identities,
-zero on the pair `(0, 0)`, and compatible with composition; additivity in *one* variable, and so
-already `φ ⊗ 0 = 0`, was not among them.
-
-## Main results
-
-* `DCAG.SheafOfModules.OnSpace.tensorSheafMap_add_left` and `_add_right`: the canonical
-  induced morphism of sheafified tensor products is additive in each variable, with
-  `tensorSheafMap_zero_right` the value at a zero map in the right variable (the left-hand
-  companion `AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left` is available already).
-* `DCAG.SheafOfModules.OnSpace.tensorHom_eq_tensorSheafMap`: the monoidal product of two
-  morphisms is the canonical induced morphism of the tensor product bifunctor
-  `DCAG.SheafOfModules.Tensor.sheafTensor`.
-* `DCAG.SheafOfModules.OnSpace.monoidalPreadditive`: **the tensor product of modules on a
-  ringed space is biadditive.**
-
-## Implementation notes
-
-The induced morphism of sheafified tensor products is the map of the uncurried bifunctor
-`DCAG.SheafOfModules.Tensor.sheafTensor`, which by
-`DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map` is the sheafification of the
-presheaf-level induced map `PresheafOfModules.tensorHom`. So each statement below is the
-corresponding presheaf-level one — `PresheafOfModules.tensorHom_add_left`,
-`tensorHom_add_right`, `tensorHom_zero_right`, each of which computes on local pure tensors —
-carried through sheafification, which is additive because it is a left adjoint between
-preadditive categories (`PresheafOfModules.sheafification_additive`). That is the same route as
-the left-hand companion `AlgebraicGeometry.SheafOfModules.tensorSheafMap_zero_left`.
-
-The four fields of `CategoryTheory.MonoidalPreadditive` are statements about the two
-whiskerings. Each is turned into a statement about `φ ⊗ₘ ψ` by
-`CategoryTheory.MonoidalCategory.id_tensorHom` and `tensorHom_id`, and then into one about the
-bifunctor by `tensorHom_eq_tensorSheafMap`, which is
-`DCAG.SheafOfModules.OnSpace.monoidal_tensorHom` with its two `eqToHom`s — both of them on a
-`rfl`, since `monoidal_tensorObj` holds by `rfl` — discharged. Going through the bifunctor
-rather than computing the whiskerings directly is what avoids the `ULift` spellings that the
-transport defining `monoidal` leaves on the implicit arguments of
-`DCAG.SheafOfModules.OnSpace.tensor_hom_ext`.
+# The tensor product of modules on a ringed space is additive
 
 ## References
 
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
 -/
 
 @[expose] public noncomputable section
@@ -86,8 +37,7 @@ attribute [local implicit_reducible] DCAG.SheafOfModules.Tensor.sheafTensor
 
 variable (X : RingedSpace.{u, u})
 
-/-- **The induced morphism of tensor products of modules on a ringed space is additive in its
-right variable.** On a local pure tensor it is `m ⊗ n ↦ φ(m) ⊗ ψ(n) + φ(m) ⊗ ψ'(n)`. -/
+/-- `φ ⊗ (ψ + ψ') = φ ⊗ ψ + φ ⊗ ψ'`. -/
 theorem tensorSheafMap_add_right {A B C D : SheafOfModules.{u} (structureSheafRing X)}
     (φ : A ⟶ C) (ψ ψ' : B ⟶ D) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -109,8 +59,7 @@ theorem tensorSheafMap_add_right {A B C D : SheafOfModules.{u} (structureSheafRi
   rw [show (ψ + ψ').val = ψ.val + ψ'.val from rfl, PresheafOfModules.tensorHom_add_right]
   apply CategoryTheory.Functor.map_add
 
-/-- **The induced morphism of tensor products of modules on a ringed space is additive in its
-left variable.** On a local pure tensor it is `m ⊗ n ↦ φ(m) ⊗ ψ(n) + φ'(m) ⊗ ψ(n)`. -/
+/-- `(φ + φ') ⊗ ψ = φ ⊗ ψ + φ' ⊗ ψ`. -/
 theorem tensorSheafMap_add_left {A B C D : SheafOfModules.{u} (structureSheafRing X)}
     (φ φ' : A ⟶ C) (ψ : B ⟶ D) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -132,7 +81,7 @@ theorem tensorSheafMap_add_left {A B C D : SheafOfModules.{u} (structureSheafRin
   rw [show (φ + φ').val = φ.val + φ'.val from rfl, PresheafOfModules.tensorHom_add_left]
   apply CategoryTheory.Functor.map_add
 
-/-- **The induced morphism of tensor products vanishes when the right factor does.** -/
+/-- `φ ⊗ 0 = 0`. -/
 theorem tensorSheafMap_zero_right {A B C D : SheafOfModules.{u} (structureSheafRing X)}
     (φ : A ⟶ C) :
     ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -145,10 +94,7 @@ theorem tensorSheafMap_zero_right {A B C D : SheafOfModules.{u} (structureSheafR
 
 attribute [local instance] monoidal
 
-/-- The monoidal product of two morphisms for `DCAG.SheafOfModules.OnSpace.monoidal` is the
-canonical induced morphism of tensor product sheaves. This is
-`DCAG.SheafOfModules.OnSpace.monoidal_tensorHom` with the two identifications of the objects
-discharged, which is the form the biadditivity proof consumes. -/
+/-- The tensor product of morphisms of the monoidal structure is that of sheaves of modules. -/
 theorem tensorHom_eq_tensorSheafMap {A B C D : SheafOfModules.{u} (structureSheafRing X)}
     (φ : A ⟶ C) (ψ : B ⟶ D) :
     (φ ⊗ₘ ψ) = ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -158,11 +104,7 @@ theorem tensorHom_eq_tensorSheafMap {A B C D : SheafOfModules.{u} (structureShea
   change (𝟙 _ ≫ (φ ⊗ₘ ψ) ≫ 𝟙 _) = _ at h
   rwa [Category.id_comp, Category.comp_id] at h
 
-/-- **The tensor product of modules on a ringed space is biadditive**: both whiskerings are
-additive, so tensoring by a fixed module is an additive functor. This is the distributive law
-that lets an additive statement be transported across a bijection of hom-groups built from the
-unitors, the associators and the two whiskerings — in particular across the hom-group form of
-the duality of a finite locally free module. -/
+/-- The tensor product is additive in each variable. -/
 theorem monoidalPreadditive :
     MonoidalPreadditive (SheafOfModules.{u} (structureSheafRing X)) where
   whiskerLeft_zero {A B C} := by
@@ -182,5 +124,3 @@ theorem monoidalPreadditive :
     rfl
 
 end DCAG.SheafOfModules.OnSpace
-
-end

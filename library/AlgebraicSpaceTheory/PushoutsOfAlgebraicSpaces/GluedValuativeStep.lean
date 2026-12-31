@@ -2,48 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/GluedValuativeStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Valuative.ClosedPointGeneric
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.FlatCoverNearClosure
-public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.SeparatedPushoutAlongChart
 
 /-!
-# The valuative step of the proof of Stacks 0F4B
+# Extending points of a glued space over valuation rings
 
-Let `U ⟶ Y` be separated, `(U₂ ⊆ U, f : U₁ ⟶ U)` an elementary distinguished square, and let
-`W₁ = U ⊔_{U₁} N` and `W₂ = U ⊔_{U₂} N₂` be the two separated spaces of the repaired proof of
-Stacks 0F4B, glued from open subspaces `N ⊆ X₁` and `N₂ ⊆ X₂` of compactifications of `U₁` and
-`U₂`. The eighth paragraph of the source's proof shows: every morphism `γ : Spec K ⟶ U` from the
-fraction field of a valuation ring `A`, compatible with `Spec A ⟶ Y`, extends after an extension
-of valuation rings to `Spec A ⟶ W₁` or to `Spec A ⟶ W₂`.
-
-* If `γ` lies over `Z = U ∖ U₂`, it lifts to `f⁻¹ Z ⊆ U₁`, and the extension to `X₁` has closed
-  point in the closure of `f⁻¹ Z`, which lies in `N`.
-* Otherwise `γ` lies in `U₂`, and extends to `g₂ : Spec A ⟶ X₂`. If the closed point lands in
-  `N₂` or in `V₂` we are done (in the second case through `ψ₂ : V₂ ⟶ U`). Else it lies in the
-  closure of `ψ₂⁻¹ Z`, and a flat `E ⟶ X₂` through the strict transform of `X₁₂` (Stacks 0F48)
-  lifts `g₂` after an extension (Stacks 089F) to `E`, whose image in `X₁` lies in `N`; its
-  generic point lies over `V₂`, so comes from `V₁`, hence from `N ∩ V₁ = U₁`.
+Let `U` be an algebraic space over `Y` and `(U₂ ⊆ U, f : U₁ ⟶ U)` an elementary distinguished
+square. Let `U₁` be open in `X₁` and `U₂` open in `X₂`, and glue `U` with an open subspace of `X₁`
+along `U₁` into `W₁`, and with an open subspace of `X₂` along `U₂` into `W₂`.  A morphism from the
+fraction field of a valuation ring to `U` over `Y` extends, after an extension of valuation rings,
+to `W₁` or to `W₂`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_closedSet`: the first
-  case.
-* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_isFlat`: the flat case.
-* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_openSubspace`: the second
-  case.
-* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_isElementaryDistinguishedSquare`: the
-  valuative step.
-
-## Implementation notes
-
-The valuative data are a valuative square `q` for an arbitrary morphism, of which only the
-valuation ring, its fraction field and the structure morphism are used, together with
-`γ : Spec K ⟶ U` and `σ : Spec A ⟶ Y`. This lets the statement be applied to the valuative
-squares of the final glued space, whose generic points factor through `U`.
+* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_closedSet`: a point over `U ∖
+  U₂` extends to `W₁`
+* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_isFlat`,
+  `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_openSubspace`: a point of
+  `U₂` extends to `W₁` or to `W₂`
+* `AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_isElementaryDistinguishedSquare`: every
+  point extends to `W₁` or to `W₂`
 
 ## References
 
@@ -66,7 +50,7 @@ attribute [local instance] pointTopology
 
 variable {Y U X₁ V₁ U₁ W₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : U ⟶ Y}
 
-/-- **The points of the generic point of a valuative square form a subsingleton.** -/
+/-- The spectrum of the fraction field in a valuative square has at most one point. -/
 theorem subsingleton_points_generic (q : ValuativeSquare p) :
     Subsingleton (points B S hS (yoneda.obj (siteObject B S hS q.field_mem
       (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)))) := by
@@ -86,14 +70,55 @@ private theorem exists_comp_ι_eq_openSubspaceOfPoints {X : (BigFppfOver B S hS)
     (isOpenSubspace_openSubspaceOfPoints B S hS hX Nset hNo) φ).2
     (by rwa [range_pointsMap_ι_openSubspaceOfPoints])
 
-/-- **The first case of the valuative step: the generic point over `Z`.** Let `π₁ : X₁ ⟶ Y`
-satisfy the existence part of the valuative criterion, `ι₁ : V₁ ⟶ X₁` and `ψ₁ : V₁ ⟶ U` with
-`ψ₁ ≫ p = ι₁ ≫ π₁`, and `j : U₁ ⟶ V₁` such that `f = j ≫ ψ₁` is an isomorphism over the reduced
-closed subspace on a closed set `Z ⊆ |U|`. Let `N` be the open subspace of `X₁` on an open set
-containing the closure of `f⁻¹ Z`, with `j_N : U₁ ⟶ N` over `j ≫ ι₁`, and let `h_N : N ⟶ W₁`,
-`a : U ⟶ W₁` and `g : W₁ ⟶ Y` satisfy `j_N ≫ h_N = f ≫ a` and `h_N ≫ g = N ⟶ X₁ ⟶ Y`. Then a
-morphism `γ : Spec K ⟶ U` over `Z`, compatible with `σ : Spec A ⟶ Y`, extends after a dominating
-extension to `Spec A ⟶ W₁` over `σ`. -/
+/-- Let `N ⊆ X` be an open subspace and `U' ⟶ N ⟶ W` morphisms, with `N ⟶ W ⟶ Y` equal to `N ⟶ X ⟶
+Y`.  A morphism `φ : T ⟶ X` into `N` whose restriction to `T'` comes from `c : T' ⟶ U'` gives a
+morphism `T ⟶ W` over `Y` which restricts to `T' ⟶ U' ⟶ W`. -/
+private theorem exists_comp_eq_of_range_subset_openSubspaceOfPoints
+    {X W U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    {Nset : Set (points B S hS X)} (hNo : IsOpen Nset)
+    {hN' : (openSubspaceOfPoints B S hS X Nset).toFunctor ⟶ W} {g : W ⟶ Y} {π : X ⟶ Y}
+    (hg : hN' ≫ g = (openSubspaceOfPoints B S hS X Nset).ι ≫ π)
+    (jN : U' ⟶ (openSubspaceOfPoints B S hS X Nset).toFunctor) {T T' : BigFppfOver B S hS}
+    (φ : yoneda.obj T ⟶ X) (hφ : Set.range (pointsMap B S hS _ φ) ⊆ Nset)
+    (κ : yoneda.obj T' ⟶ yoneda.obj T) (c : yoneda.obj T' ⟶ U')
+    (hc : κ ≫ φ = c ≫ jN ≫ (openSubspaceOfPoints B S hS X Nset).ι) :
+    ∃ h : yoneda.obj T ⟶ W, κ ≫ h = c ≫ jN ≫ hN' ∧ h ≫ g = φ ≫ π := by
+  obtain ⟨φN, hφN⟩ := exists_comp_ι_eq_openSubspaceOfPoints hX hNo φ hφ
+  have hgen : κ ≫ φN = c ≫ jN :=
+    (cancel_mono (openSubspaceOfPoints B S hS X Nset).ι).1
+      (by rw [Category.assoc, hφN, hc, Category.assoc])
+  exact ⟨φN ≫ hN', by rw [reassoc_of% hgen], by rw [Category.assoc, hg, reassoc_of% hφN]⟩
+
+/-- If `f : U₁ ⟶ U` is an isomorphism over the reduced closed subspace on `Z ⊆ |U|`, then a morphism
+from the spectrum of the fraction field in a valuative square to `U` over `Z` factors through `f`.
+-/
+private theorem exists_comp_eq_of_range_subset_closedSet (hU : IsAlgebraicSpace B S hS U)
+    {f : U₁ ⟶ U} {Zs : Set (points B S hS U)} (hZs : IsClosed Zs)
+    (hiso : IsIso ((reducedClosedSubspace B S hS U hU Zs hZs).fromPreimage f))
+    {X₀ Y₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f₀ : X₀ ⟶ Y₀} (q : ValuativeSquare f₀)
+    (γ : yoneda.obj (siteObject B S hS q.field_mem
+      (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ U)
+    (hγ : Set.range (pointsMap B S hS _ γ) ⊆ Zs) :
+    ∃ γ₁ : yoneda.obj (siteObject B S hS q.field_mem
+      (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ U₁, γ₁ ≫ f = γ := by
+  have hred : HasEtaleLocalProperty B S hS (yoneda.obj (siteObject B S hS q.field_mem
+      (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)))
+      (fun Y : Scheme.{u} ↦ IsReduced Y) := by
+    refine hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) ?_
+    change IsReduced (Spec (.of q.K))
+    infer_instance
+  obtain ⟨γ', hγ'⟩ := (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS U hU
+    Zs hZs (isAlgebraicSpace_yoneda B S hS _) hred γ).2 hγ
+  refine ⟨γ' ≫ inv ((reducedClosedSubspace B S hS U hU Zs hZs).fromPreimage f) ≫
+    ((reducedClosedSubspace B S hS U hU Zs hZs).preimage f).ι, ?_⟩
+  rw [Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι, IsIso.inv_hom_id_assoc, hγ']
+
+/-- Let `π₁ : X₁ ⟶ Y` satisfy the existence part of the valuative criterion, `ι₁ : V₁ ⟶ X₁` and
+`ψ₁ : V₁ ⟶ U` be morphisms over `Y`, and `j : U₁ ⟶ V₁` be such that `f = j ≫ ψ₁` is an isomorphism
+over the reduced closed subspace on `Z ⊆ |U|`.  Let `N ⊆ X₁` be an open subspace containing the
+closure of `f⁻¹ Z`, and `U₁ ⟶ N ⟶ W₁` equal to `U₁ ⟶ U ⟶ W₁`, over `Y`.  Then a morphism
+`γ : Spec K ⟶ U` over `Z` which is compatible with `σ : Spec A ⟶ Y` extends, after a dominating
+extension, to `Spec A ⟶ W₁` over `σ`. -/
 theorem exists_lift_of_range_subset_closedSet (hU : IsAlgebraicSpace B S hS U)
     {π₁ : X₁ ⟶ Y} (hπ₁ : ValuativeCriterion.Existence π₁) {ι₁ : V₁ ⟶ X₁} {ψ₁ : V₁ ⟶ U}
     (h₁ : ψ₁ ≫ p = ι₁ ≫ π₁) {j : U₁ ⟶ V₁} (Zs : Set (points B S hS U)) (hZs : IsClosed Zs)
@@ -114,31 +139,15 @@ theorem exists_lift_of_range_subset_closedSet (hU : IsAlgebraicSpace B S hS U)
       (h : yoneda.obj (siteObject B S hS e.square.ring_mem e.square.base) ⟶ W₁),
       yoneda.map e.square.fracHom ≫ h = yoneda.map e.genericOver ≫ γ ≫ a ∧
         h ≫ g = yoneda.map e.specialOver ≫ σ := by
-  set Zc := reducedClosedSubspace B S hS U hU Zs hZs with hZc
-  have hred : HasEtaleLocalProperty B S hS (yoneda.obj (siteObject B S hS q.field_mem
-      (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)))
-      (fun Y : Scheme.{u} => IsReduced Y) := by
-    refine hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) ?_
-    change IsReduced (Spec (.of q.K))
-    infer_instance
-  obtain ⟨γ', hγ'⟩ := (exists_lift_reducedClosedSubspace_iff_pointsMap_range_subset B S hS U hU
-    Zs hZs (isAlgebraicSpace_yoneda B S hS _) hred γ).2 hγ
-  -- the lift of the generic point to `U₁`
-  set γ₁ := γ' ≫ inv (Zc.fromPreimage (j ≫ ψ₁)) ≫ (Zc.preimage (j ≫ ψ₁)).ι with hγ₁
-  have hγ₁f : γ₁ ≫ j ≫ ψ₁ = γ := by
-    rw [hγ₁, Category.assoc, Category.assoc, ← Subfunctor.fromPreimage_ι, IsIso.inv_hom_id_assoc,
-      hγ']
+  obtain ⟨γ₁, hγ₁f⟩ := exists_comp_eq_of_range_subset_closedSet hU hZs hiso q γ hγ
   have hγ₁Z : Set.range (pointsMap B S hS _ γ₁) ⊆ pointsMap B S hS U₁ (j ≫ ψ₁) ⁻¹' Zs := by
     rintro _ ⟨x, rfl⟩
     rw [Set.mem_preimage, ← pointsMap_comp_apply, hγ₁f]
     exact hγ ⟨x, rfl⟩
-  -- the extension to `X₁`
   obtain ⟨e, φ, hφgen, hφsp⟩ := exists_dominatingExtension_lift_of_existence q π₁ hπ₁
     (γ₁ ≫ j ≫ ι₁) σ (by
-      have : (γ₁ ≫ j ≫ ι₁) ≫ π₁ = (γ₁ ≫ j ≫ ψ₁) ≫ p := by simp only [Category.assoc, h₁]
-      rw [this, hγ₁f]
-      exact hγσ)
-  -- it lands in `N`
+      rw [← hγσ, ← hγ₁f]
+      simp only [Category.assoc, h₁])
   have hφN : Set.range (pointsMap B S hS _ φ) ⊆ Nset := by
     refine (e.square.range_subset_closure_range_fracHom_comp φ).trans
       ((closure_mono ?_).trans hN)
@@ -147,22 +156,18 @@ theorem exists_lift_of_range_subset_closedSet (hU : IsAlgebraicSpace B S hS U)
     refine ⟨pointsMap B S hS _ γ₁ (pointsMap B S hS _ (yoneda.map e.genericOver) x),
       hγ₁Z ⟨_, rfl⟩, ?_⟩
     simp only [← pointsMap_comp_apply, Category.assoc]
-  obtain ⟨φN, hφN'⟩ := exists_comp_ι_eq_openSubspaceOfPoints hX₁ hNo φ hφN
-  refine ⟨e, φN ≫ hN', ?_, ?_⟩
-  · have hgen : yoneda.map e.square.fracHom ≫ φN = yoneda.map e.genericOver ≫ γ₁ ≫ jN := by
-      refine (cancel_mono (openSubspaceOfPoints B S hS X₁ Nset).ι).1 ?_
-      simp only [Category.assoc]
-      rw [hφN', hφgen, hjN]
-    rw [reassoc_of% hgen, hsq, ← reassoc_of% hγ₁f]
-    simp only [Category.assoc]
-  · rw [Category.assoc, hg, reassoc_of% hφN', hφsp]
+  obtain ⟨h, hh₁, hh₂⟩ := exists_comp_eq_of_range_subset_openSubspaceOfPoints hX₁ hNo hg jN φ hφN
+    (yoneda.map e.square.fracHom) (yoneda.map e.genericOver ≫ γ₁)
+    (by rw [hφgen, hjN, Category.assoc])
+  refine ⟨e, h, ?_, hh₂.trans hφsp⟩
+  rw [hh₁, hsq, ← hγ₁f]
+  simp only [Category.assoc]
 
-/-- **The flat case of the valuative step.** Let `t : E ⟶ X₂` be flat and `r : E ⟶ X₁` with
-`r ≫ π₁ = t ≫ π₂`, landing in an open set `N ⊆ |X₁|` with `N ∩ V₁ ⊆ U₁`, such that every scheme
-point of `E` over `V₂` comes, through `r`, from a point of `V₁` with the same image in `U`. Let
-`φ : Spec A ⟶ X₂` send the closed point into the image of `t`, with generic point
-`γ' ≫ e₂ ≫ ι₂` for some `γ' : Spec K ⟶ U₂`. Then after a dominating extension there is a morphism
-`Spec A ⟶ W₁` extending `γ' ≫ U₂ ⟶ U ⟶ W₁` over `φ ≫ π₂`. -/
+/-- Let `t : E ⟶ X₂` be flat and `r : E ⟶ X₁` a morphism over `Y` into an open subspace `N ⊆ X₁`
+with `N ∩ V₁ ⊆ U₁`, such that every scheme-valued point of `E` over `V₂` comes through `r` from a
+point of `V₁` with the same image in `U`.  Let `φ : Spec A ⟶ X₂` send the closed point into the
+image of `t` and the generic point to `U₂` by `γ'`.  Then `γ'` extends, after a dominating
+extension, to `Spec A ⟶ W₁` over `φ ≫ π₂`. -/
 theorem exists_lift_of_isFlat {U₂ X₂ V₂ E : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {X₀ Y₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f' : X₀ ⟶ Y₀} (q : ValuativeSquare f')
     (hX₁ : IsAlgebraicSpace B S hS X₁) (hX₂ : IsAlgebraicSpace B S hS X₂)
@@ -192,18 +197,12 @@ theorem exists_lift_of_isFlat {U₂ X₂ V₂ E : (BigFppfOver B S hS)ᵒᵖ ⥤
         h ≫ g = yoneda.map e.specialOver ≫ φ ≫ π₂ := by
   have : Mono ι₁ := mono_of_presheaf_isOpenImmersion hι₁
   obtain ⟨e, ψ', hψ'⟩ := q.exists_dominatingExtension_lift_of_isFlat hE hX₂ t ht φ himage
-  -- the image in `X₁` lies in `N`
-  obtain ⟨κN, hκN⟩ := exists_comp_ι_eq_openSubspaceOfPoints hX₁ hNo (ψ' ≫ r) (by
-      rw [pointsMap_comp, Set.range_comp]
-      exact (Set.image_subset_range _ _).trans hrN)
-  -- the generic point comes from `V₁`
   have hst : (yoneda.map e.square.fracHom ≫ ψ') ≫ t =
       (yoneda.map e.genericOver ≫ γ' ≫ e₂) ≫ ι₂ := by
     rw [Category.assoc, hψ', ← Category.assoc, ← e.yonedaMap_genericOver_comp_fracHom,
       Category.assoc, hφgen]
     simp only [Category.assoc]
   obtain ⟨v₁, hv₁ι, hv₁ψ⟩ := hfac _ _ _ hst
-  -- and from `U₁`, since `N ∩ V₁ ⊆ U₁`
   obtain ⟨u, hu⟩ := exists_comp_eq_of_isOpenImmersion_of_range_pointsMap_subset hU₁
     (isAlgebraicSpace_yoneda B S hS _) hV₁ hj v₁ (by
       rintro _ ⟨τ, rfl⟩
@@ -213,27 +212,43 @@ theorem exists_lift_of_isFlat {U₂ X₂ V₂ E : (BigFppfOver B S hS)ᵒᵖ ⥤
       obtain ⟨w, hw⟩ := hN₂ ⟨h1, _, rfl⟩
       refine ⟨w, pointsMap_injective_of_mono B S hS ι₁ ?_⟩
       rw [← hw, pointsMap_comp_apply])
-  refine ⟨e, κN ≫ hN', ?_, ?_⟩
-  · have hgen : yoneda.map e.square.fracHom ≫ κN = u ≫ jN := by
-      refine (cancel_mono (openSubspaceOfPoints B S hS X₁ Nset).ι).1 ?_
-      rw [Category.assoc, hκN, Category.assoc, hjN, ← Category.assoc u, hu, hv₁ι,
-        Category.assoc]
-    rw [reassoc_of% hgen, hsq, ← he₂]
-    have : u ≫ (j ≫ ψ₁) ≫ a = v₁ ≫ ψ₁ ≫ a := by
-      rw [← hu]
-      simp only [Category.assoc]
-    rw [this, reassoc_of% hv₁ψ]
-    simp only [Category.assoc]
-  · rw [Category.assoc, hg, reassoc_of% hκN, hr, reassoc_of% hψ']
+  obtain ⟨h, hh₁, hh₂⟩ := exists_comp_eq_of_range_subset_openSubspaceOfPoints hX₁ hNo hg jN (ψ' ≫ r)
+    (by rw [pointsMap_comp, Set.range_comp]; exact (Set.image_subset_range _ _).trans hrN)
+    (yoneda.map e.square.fracHom) u (by rw [hjN, reassoc_of% hu, hv₁ι, Category.assoc])
+  refine ⟨e, h, ?_, by rw [hh₂, Category.assoc, hr, reassoc_of% hψ']⟩
+  rw [hh₁, hsq, Category.assoc, reassoc_of% hu, reassoc_of% hv₁ψ, ← he₂]
+  simp only [Category.assoc]
 
-/-- **The second case of the valuative step: the generic point in `U₂`.** In the situation of
-`AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_isFlat`, let moreover `π₂ : X₂ ⟶ Y`
-satisfy the existence part of the valuative criterion, `ψ₂ ≫ p = ι₂ ≫ π₂`, `e₂ : U₂ ⟶ V₂` over the
-inclusion `U₂ ⊆ U`, every point of `V₂` off `U₂` lying over `Z`, and the closure of `ψ₂⁻¹ Z` in
-`X₂` contained in the image of `t`. Let `N₂` be the open subspace of `X₂` off the closure of
-`V₂ ∖ U₂`, glued to `U` along `U₂` into `W₂`. Then a morphism `γ : Spec K ⟶ U` into `U₂`,
-compatible with `σ : Spec A ⟶ Y`, extends after a dominating extension to `Spec A ⟶ W₁` or to
-`Spec A ⟶ W₂` over `σ`. -/
+/-- A morphism `φ : Spec A ⟶ X₂` which sends the closed point into the open `V₂` and the generic
+point to `U₂` gives a morphism `Spec A ⟶ V₂ ⟶ U ⟶ W` over `Y`. -/
+private theorem exists_comp_eq_of_closedPoint_mem_range
+    {U₂ X₂ V₂ W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX₂ : IsAlgebraicSpace B S hS X₂) (hV₂ : IsAlgebraicSpace B S hS V₂) {π₂ : X₂ ⟶ Y}
+    {ι₂ : V₂ ⟶ X₂} (hι₂ : IsOpenImmersion B S hS ι₂) {ψ₂ : V₂ ⟶ U} (h₂ : ψ₂ ≫ p = ι₂ ≫ π₂)
+    {e₂ : U₂ ⟶ V₂} {a : U ⟶ W} {g : W ⟶ Y} (ha : a ≫ g = p)
+    {X₀ Y₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {f₀ : X₀ ⟶ Y₀} (q : ValuativeSquare f₀)
+    (φ : yoneda.obj (siteObject B S hS q.ring_mem q.base) ⟶ X₂)
+    (hφ : pointsMap B S hS _ φ q.closedPoint ∈ Set.range (pointsMap B S hS V₂ ι₂))
+    (c : yoneda.obj (siteObject B S hS q.field_mem
+      (Spec.map (CommRingCat.ofHom (algebraMap q.R q.K)) ≫ q.base)) ⟶ U₂)
+    (hc : yoneda.map q.fracHom ≫ φ = c ≫ e₂ ≫ ι₂) :
+    ∃ h : yoneda.obj (siteObject B S hS q.ring_mem q.base) ⟶ W,
+      yoneda.map q.fracHom ≫ h = c ≫ e₂ ≫ ψ₂ ≫ a ∧ h ≫ g = φ ≫ π₂ := by
+  have : Mono ι₂ := mono_of_presheaf_isOpenImmersion hι₂
+  have hVo : IsOpen (Set.range (pointsMap B S hS V₂ ι₂)) :=
+    (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hι₂).isOpen_range
+  obtain ⟨φV, hφV⟩ := exists_comp_eq_of_isOpenImmersion_of_range_pointsMap_subset hV₂
+    (isAlgebraicSpace_yoneda B S hS _) hX₂ hι₂ φ (q.range_subset_of_closedPoint_mem φ hVo hφ)
+  have hgen : yoneda.map q.fracHom ≫ φV = c ≫ e₂ :=
+    (cancel_mono ι₂).1 (by rw [Category.assoc, hφV, hc, Category.assoc])
+  exact ⟨φV ≫ ψ₂ ≫ a, by rw [reassoc_of% hgen],
+    by rw [Category.assoc, Category.assoc, ha, h₂, reassoc_of% hφV]⟩
+
+/-- Let `N₂` be the open subspace of `X₂` off the closure of `V₂ ∖ U₂`, and `W₂` the space glued
+from `U` and `N₂` along `U₂`.  Let every point of `V₂` off `U₂` lie over `Z`, and let the flat `t :
+E ⟶ X₂` of `exists_lift_of_isFlat` cover the closure of `ψ₂⁻¹ Z`.  Then a morphism `γ : Spec K ⟶ U`
+into `U₂` which is compatible with `σ : Spec A ⟶ Y` extends, after a dominating extension, to `Spec
+A ⟶ W₁` or to `Spec A ⟶ W₂` over `σ`. -/
 theorem exists_lift_of_range_subset_openSubspace {U₂ : Subfunctor U}
     {X₂ V₂ E W₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsAlgebraicSpace B S hS U) (hU₂ : IsOpenSubspace B S hS U₂)
@@ -282,68 +297,41 @@ theorem exists_lift_of_range_subset_openSubspace {U₂ : Subfunctor U}
       (∃ h : yoneda.obj (siteObject B S hS e.square.ring_mem e.square.base) ⟶ W₂,
         yoneda.map e.square.fracHom ≫ h = yoneda.map e.genericOver ≫ γ ≫ a₂ ∧
           h ≫ g₂ = yoneda.map e.specialOver ≫ σ) := by
-  have : Mono ι₂ := mono_of_presheaf_isOpenImmersion hι₂
   obtain ⟨γ₂, hγ₂⟩ := (factorsThrough_openSubspace_iff_points B S hS hU
     (isAlgebraicSpace_yoneda B S hS _) U₂ hU₂ γ).2 hγ
-  -- the extension to `X₂`
   obtain ⟨e, φ, hφgen, hφsp⟩ := exists_dominatingExtension_lift_of_existence q π₂ hπ₂
     (γ₂ ≫ e₂ ≫ ι₂) σ (by
-      have : (γ₂ ≫ e₂ ≫ ι₂) ≫ π₂ = (γ₂ ≫ e₂ ≫ ψ₂) ≫ p := by simp only [Category.assoc, h₂]
-      rw [this, he₂, hγ₂]
-      exact hγσ)
+      rw [← hγσ, ← hγ₂, ← he₂]
+      simp only [Category.assoc, h₂])
   by_cases hN : pointsMap B S hS _ φ e.square.closedPoint ∈
       (closure (pointsMap B S hS V₂ ι₂ '' (Set.range (pointsMap B S hS _ e₂))ᶜ))ᶜ
-  · -- the closed point lies in `N₂`
-    obtain ⟨φN, hφN⟩ := exists_comp_ι_eq_openSubspaceOfPoints hX₂ isClosed_closure.isOpen_compl φ
+  · obtain ⟨h, hh₁, hh₂⟩ := exists_comp_eq_of_range_subset_openSubspaceOfPoints hX₂
+      isClosed_closure.isOpen_compl hg₂ jN₂ φ
       (e.square.range_subset_of_closedPoint_mem φ isClosed_closure.isOpen_compl hN)
-    refine ⟨e, Or.inr ⟨φN ≫ hN₂', ?_, ?_⟩⟩
-    · have hgen : yoneda.map e.square.fracHom ≫ φN = yoneda.map e.genericOver ≫ γ₂ ≫ jN₂ := by
-        refine (cancel_mono (openSubspaceOfPoints B S hS X₂
-          (closure (pointsMap B S hS V₂ ι₂ '' (Set.range (pointsMap B S hS _ e₂))ᶜ))ᶜ).ι).1 ?_
-        rw [Category.assoc, hφN, hφgen, Category.assoc, Category.assoc, hjN₂]
-      rw [reassoc_of% hgen, hsq₂, he₂, ← hγ₂]
-      simp only [Category.assoc]
-    · rw [Category.assoc, hg₂, reassoc_of% hφN, hφsp]
+      (yoneda.map e.square.fracHom) (yoneda.map e.genericOver ≫ γ₂)
+      (by rw [hφgen, hjN₂, Category.assoc])
+    exact ⟨e, Or.inr ⟨h, by rw [hh₁, hsq₂, he₂, ← hγ₂]; simp only [Category.assoc],
+      hh₂.trans hφsp⟩⟩
   by_cases hV : pointsMap B S hS _ φ e.square.closedPoint ∈ Set.range (pointsMap B S hS V₂ ι₂)
-  · -- the closed point lies in `V₂`
-    have hVo : IsOpen (Set.range (pointsMap B S hS V₂ ι₂)) := by
-      rw [← Set.image_univ]
-      exact isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hι₂ _ isOpen_univ
-    obtain ⟨φV, hφV⟩ := exists_comp_eq_of_isOpenImmersion_of_range_pointsMap_subset hV₂
-      (isAlgebraicSpace_yoneda B S hS _) hX₂ hι₂ φ
-      (e.square.range_subset_of_closedPoint_mem φ hVo hV)
-    refine ⟨e, Or.inr ⟨φV ≫ ψ₂ ≫ a₂, ?_, ?_⟩⟩
-    · have hgen : yoneda.map e.square.fracHom ≫ φV = yoneda.map e.genericOver ≫ γ₂ ≫ e₂ := by
-        refine (cancel_mono ι₂).1 ?_
-        rw [Category.assoc, hφV, hφgen]
-        simp only [Category.assoc]
-      rw [reassoc_of% hgen, ← hγ₂, ← he₂]
-      simp only [Category.assoc]
-    · rw [Category.assoc, Category.assoc, ha₂, h₂, reassoc_of% hφV, hφsp]
-  · -- otherwise it lies in the closure of `ψ₂⁻¹ Z`, hence in the image of `t`
-    have hcl' : pointsMap B S hS _ φ e.square.closedPoint ∈ Set.range (pointsMap B S hS E t) := by
-      refine hcl (closure_mono (Set.image_mono hV₂Z) ?_)
-      simpa using hN
-    obtain ⟨e', h, hgen, hsp⟩ := exists_lift_of_isFlat e.square hX₁ hX₂ hV₁ hU₁ hE hι₁ hj he₂
-      Nset hNo hN₂ hjN hsq₁ hg₁ ht hr hrN hfac φ (yoneda.map e.genericOver ≫ γ₂)
-      (by rw [hφgen]; simp only [Category.assoc]) hcl'
-    refine ⟨e.trans e', Or.inl ⟨h, ?_, ?_⟩⟩
-    · change yoneda.map e'.square.fracHom ≫ h =
-        yoneda.map (e'.genericOver ≫ e.genericOver) ≫ γ ≫ a₁
-      rw [hgen, Functor.map_comp, ← hγ₂]
-      simp only [Category.assoc]
-    · change h ≫ g₁ = yoneda.map (e'.specialOver ≫ e.specialOver) ≫ σ
-      rw [hsp, Functor.map_comp, Category.assoc, hφsp]
+  · obtain ⟨h, hh₁, hh₂⟩ := exists_comp_eq_of_closedPoint_mem_range hX₂ hV₂ hι₂ h₂ ha₂ e.square φ hV
+      (yoneda.map e.genericOver ≫ γ₂) (by rw [hφgen, Category.assoc])
+    exact ⟨e, Or.inr ⟨h, by rw [hh₁, reassoc_of% he₂, ← hγ₂]; simp only [Category.assoc],
+      hh₂.trans hφsp⟩⟩
+  obtain ⟨e', h, hgen, hsp⟩ := exists_lift_of_isFlat e.square hX₁ hX₂ hV₁ hU₁ hE hι₁ hj he₂
+    Nset hNo hN₂ hjN hsq₁ hg₁ ht hr hrN hfac φ (yoneda.map e.genericOver ≫ γ₂)
+    (by rw [hφgen, Category.assoc])
+    (hcl (closure_mono (Set.image_mono hV₂Z) (Set.not_notMem.1 hN)))
+  refine ⟨e.trans e', Or.inl ⟨h, hgen.trans ?_, hsp.trans ?_⟩⟩
+  · change _ = yoneda.map (e'.genericOver ≫ e.genericOver) ≫ γ ≫ a₁
+    simp only [Functor.map_comp, ← hγ₂, Category.assoc]
+  · change _ = yoneda.map (e'.specialOver ≫ e.specialOver) ≫ σ
+    rw [Functor.map_comp, Category.assoc, hφsp]
 
-/-- **The valuative step of the proof of Stacks 0F4B** (its eighth paragraph, with the chart `N`
-of the repair in place of `X₁ ∖ (Z̄₁₂ ∪ T̄)`). Let `(U₂ ⊆ U, f = j ≫ ψ₁ : U₁ ⟶ U)` be an
-elementary distinguished square, with `Z = U ∖ U₂`; let `W₁ = U ⊔_{U₁} N` and
-`W₂ = U ⊔_{U₂} N₂` be glued from open subspaces `N ⊆ X₁` and `N₂ ⊆ X₂` as in
-`AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_closedSet` and
-`AlgebraicGeometry.Space.ValuativeSquare.exists_lift_of_range_subset_openSubspace`, and let
-`t : E ⟶ X₂` be the flat cover of the closure of `ψ₂⁻¹ Z`. Then every `γ : Spec K ⟶ U`
-compatible with `σ : Spec A ⟶ Y` extends, after a dominating extension of valuation rings, to
-`Spec A ⟶ W₁` or to `Spec A ⟶ W₂`, over `σ`. -/
+/-- Let `(U₂ ⊆ U, f = j ≫ ψ₁ : U₁ ⟶ U)` be an elementary distinguished square, let `W₁` and `W₂` be
+glued from `U` and open subspaces `N ⊆ X₁` and `N₂ ⊆ X₂` along `U₁` and `U₂`, and let the flat `t :
+E ⟶ X₂` cover the closure of `ψ₂⁻¹ (U ∖ U₂)`.  Then every `γ : Spec K ⟶ U` which is compatible with
+`σ : Spec A ⟶ Y` extends, after a dominating extension, to `Spec A ⟶ W₁` or to `Spec A ⟶ W₂` over
+`σ`. -/
 theorem exists_lift_of_isElementaryDistinguishedSquare {U₂ : Subfunctor U}
     {X₂ V₂ E W₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU : IsAlgebraicSpace B S hS U) (hU₂ : IsOpenSubspace B S hS U₂)
@@ -412,5 +400,3 @@ theorem exists_lift_of_isElementaryDistinguishedSquare {U₂ : Subfunctor U}
 end ValuativeSquare
 
 end AlgebraicGeometry.Space
-
-end

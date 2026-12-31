@@ -2,16 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechAcyclicity/InjectiveSheavesRestrictOnto.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
-public import Preliminaries.SheavesOnSpaces.OpenImmersion.Restriction
+public import Mathlib.Topology.Sheaves.Sheaf
 public import Preliminaries.Tags.StacksAttribute
+import Mathlib.Logic.Equiv.PartialEquiv
 
 /-!
 # Injective sheaves have surjective restriction maps
@@ -35,14 +35,6 @@ injective sheaves of abelian groups.
   along an inclusion of open subsets is surjective.
 * `injective_abelian_restriction_surjective`: the corresponding assertion for an injective
   object of `TopCat.Sheaf AddCommGrpCat X`.
-
-## Implementation notes
-
-A ringed space is represented by its sheaf of rings `R` on a topological space. The restriction map
-is the map of the underlying presheaf of abelian groups associated to the inclusion of opens. The
-extension by zero of the restriction of a sheaf `I` is realized as the subsheaf of sections of `I`
-locally zero outside the open subset. The space, the rings and the modules live in independent
-universes.
 
 ## References
 
@@ -74,7 +66,7 @@ private lemma restrictₛₗ_eq_zero_of_factors (M : PresheafOfModules.{w} R.obj
     {s : M.obj V} (hs : M.restrictₛₗ f s = 0) :
     M.restrictₛₗ h s = 0 :=
   (restrictₛₗ_comp_eq M f g h s).symm.trans
-    ((congrArg (fun x => M.restrictₛₗ g x) hs).trans (map_zero _))
+    ((congrArg (fun x ↦ M.restrictₛₗ g x) hs).trans (map_zero _))
 
 /-- Restricting twice along inclusions of opens is restricting along the composite. -/
 private lemma restrict_comp (M : PresheafOfModules.{w} R.obj)
@@ -82,6 +74,19 @@ private lemma restrict_comp (M : PresheafOfModules.{w} R.obj)
     M.restrictₛₗ (homOfLE hAB).op (M.restrictₛₗ (homOfLE hBC).op s) =
       M.restrictₛₗ (homOfLE (hAB.trans hBC)).op s :=
   restrictₛₗ_comp_eq M _ _ _ s
+
+/-- The restriction of a section locally zero outside `U` is locally zero outside `U`. -/
+private lemma locally_zero_restrict (M : PresheafOfModules.{w} R.obj) {U : Opens X}
+    {V W : (Opens X)ᵒᵖ} (f : V ⟶ W) {s : M.obj V}
+    (hs : ∀ x ∈ V.unop, x ∉ U → ∃ (Z : Opens X) (hZ : Z ≤ V.unop),
+      x ∈ Z ∧ M.restrictₛₗ (homOfLE hZ).op s = 0) :
+    ∀ x ∈ W.unop, x ∉ U → ∃ (Z : Opens X) (hZ : Z ≤ W.unop),
+      x ∈ Z ∧ M.restrictₛₗ (homOfLE hZ).op (M.restrictₛₗ f s) = 0 := by
+  intro x hx hxU
+  obtain ⟨Z, hZ, hxZ, hsZ⟩ := hs x (leOfHom f.unop hx) hxU
+  refine ⟨Z ⊓ W.unop, inf_le_right, ⟨hxZ, hx⟩,
+    (restrictₛₗ_comp_eq M f _ (f ≫ (homOfLE inf_le_right).op) s).trans ?_⟩
+  exact restrictₛₗ_eq_zero_of_factors M (homOfLE hZ).op (homOfLE inf_le_left).op _ hsZ
 
 /-- Sections locally zero outside an open subset form a subsheaf of modules. -/
 public def supportedSubmodule (M : SheafOfModules.{w} R) (U : Opens X) : M.Submodule where
@@ -104,18 +109,7 @@ public def supportedSubmodule (M : SheafOfModules.{w} R) (U : Opens X) : M.Submo
         refine ⟨W, hW, hxW, ?_⟩
         change M.val.restrictₛₗ (homOfLE hW).op (r • s) = 0
         rw [map_smulₛₗ, hsW, smul_zero] }
-  map {V W} f := by
-    intro s hs x hx hxU
-    obtain ⟨Z, hZ, hxZ, hsZ⟩ := hs x (leOfHom f.unop hx) hxU
-    refine ⟨Z ⊓ W.unop, inf_le_right, ⟨hxZ, hx⟩, ?_⟩
-    change M.val.restrictₛₗ
-      (homOfLE (show Z ⊓ W.unop ≤ W.unop from inf_le_right)).op
-      (M.val.restrictₛₗ f s) = 0
-    refine (restrictₛₗ_comp_eq M.val f _
-      ((homOfLE hZ).op ≫
-        (homOfLE (show Z ⊓ W.unop ≤ Z from inf_le_left)).op) s).trans ?_
-    exact restrictₛₗ_eq_zero_of_factors M.val (homOfLE hZ).op
-      (homOfLE (show Z ⊓ W.unop ≤ Z from inf_le_left)).op _ hsZ
+  map f _ hs := by exact locally_zero_restrict M.val f hs
   isSheaf {V} s hs := by
     intro x hx hxU
     obtain ⟨W, f, hf, hxW⟩ := hs x hx
@@ -136,15 +130,15 @@ public lemma mem_supportedSubmodule_iff (M : SheafOfModules.{w} R) (U : Opens X)
 private lemma mem_supportedSubmodule_of_le (M : SheafOfModules.{w} R)
     {U V : Opens X} (h : V ≤ U) (s : M.val.obj (op V)) :
     s ∈ (supportedSubmodule M U).obj (op V) :=
-  (mem_supportedSubmodule_iff M U s).2 fun _ hx hxU => (hxU (h hx)).elim
+  (mem_supportedSubmodule_iff M U s).2 fun _ hx hxU ↦ (hxU (h hx)).elim
 
 /-- Two sections of a type-valued sheaf on opens that agree locally everywhere are equal. -/
 private theorem eq_of_locally_eq {F : (Opens X)ᵒᵖ ⥤ Type w}
     (hF : Presieve.IsSheaf (Opens.grothendieckTopology X) F) {V : Opens X} (s t : F.obj (op V))
     (h : ∀ x ∈ V, ∃ (W : Opens X) (hWV : W ≤ V),
       x ∈ W ∧ F.map (homOfLE hWV).op s = F.map (homOfLE hWV).op t) : s = t := by
-  choose W hW hxW heq using fun x : V => h x.1 x.2
-  apply (hF.isSheafFor (.ofArrows W fun x => homOfLE (hW x)) ?_).isSeparatedFor.ext
+  choose W hW hxW heq using fun x : V ↦ h x.1 x.2
+  apply (hF.isSheafFor (.ofArrows W fun x ↦ homOfLE (hW x)) ?_).isSeparatedFor.ext
   · rintro _ _ ⟨x⟩
     exact heq x
   · intro x hx
@@ -157,7 +151,7 @@ public lemma eq_zero_of_locally_zero (M : SheafOfModules.{w} R)
       x ∈ W ∧ M.val.restrictₛₗ (homOfLE hWV).op s = 0) : s = 0 :=
   eq_of_locally_eq (F := M.val.presheaf ⋙ forget AddCommGrpCat)
     ((isSheaf_iff_isSheaf_of_type _ _).mp
-      (GrothendieckTopology.HasSheafCompose.isSheaf _ M.isSheaf)) s 0 fun x hx => by
+      (GrothendieckTopology.HasSheafCompose.isSheaf _ M.isSheaf)) s 0 fun x hx ↦ by
     obtain ⟨W, hWV, hxW, h⟩ := hs x hx
     exact ⟨W, hWV, hxW, h.trans (map_zero (M.val.restrictₛₗ (homOfLE hWV).op)).symm⟩
 
@@ -216,7 +210,7 @@ public theorem injective_restriction_surjective
       (I.val.restrictₛₗ (prod.fst : U' ⨯ U ⟶ U').op y) =
         I.val.restrictₛₗ (prod.snd : U' ⨯ U' ⟶ U').op y
     exact restrictₛₗ_comp_eq I.val (prod.fst : U' ⨯ U ⟶ U').op _ _ y
-  have hy := congrArg (fun f => f.val.app (op U') y₀) (Injective.comp_factorThru N.ι j)
+  have hy := congrArg (fun f ↦ f.val.app (op U') y₀) (Injective.comp_factorThru N.ι j)
   change k.val.app (op U') (j.val.app (op U') y₀) = y at hy
   refine ⟨k.val.app (op U) t, ?_⟩
   change I.val.map (homOfLE h).op (k.val.app (op U) t) = y
@@ -233,7 +227,7 @@ private lemma abMap_comp_eq (M : TopCat.Presheaf AddCommGrpCat.{v} X)
     {V W Z : (Opens X)ᵒᵖ} (f : V ⟶ W) (g : W ⟶ Z) (h : V ⟶ Z) (s : M.obj V) :
     M.map g (M.map f s) = M.map h s :=
   (Functor.map_comp_apply M f g s).symm.trans
-    (congrArg (fun k => M.map k s) (Subsingleton.elim _ _))
+    (congrArg (fun k ↦ M.map k s) (Subsingleton.elim _ _))
 
 /-- Restricting twice along inclusions of opens is restricting along the composite. -/
 private lemma restrict_comp (M : TopCat.Sheaf AddCommGrpCat.{v} X)
@@ -288,7 +282,7 @@ public def supportedPresheaf (M : TopCat.Sheaf AddCommGrpCat.{v} X) (U : Opens X
     TopCat.Presheaf AddCommGrpCat.{v} X where
   obj V := AddCommGrpCat.of (supportedSubgroup M U V.unop)
   map f := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨M.obj.map f s.val, supportedSubgroup_map M U f s.property⟩
+    { toFun := fun s ↦ ⟨M.obj.map f s.val, supportedSubgroup_map M U f s.property⟩
       map_zero' := by ext; exact map_zero _
       map_add' := by intros; ext; exact map_add _ _ _ }
   map_id V := by ext; simp
@@ -324,7 +318,7 @@ private lemma eq_zero_of_locally_zero (M : TopCat.Sheaf AddCommGrpCat.{v} X)
       x ∈ W ∧ M.obj.map (homOfLE hWV).op s = 0) : s = 0 :=
   eq_of_locally_eq (F := M.obj ⋙ forget AddCommGrpCat)
     ((isSheaf_iff_isSheaf_of_type _ _).mp
-      (GrothendieckTopology.HasSheafCompose.isSheaf _ M.property)) s 0 fun x hx => by
+      (GrothendieckTopology.HasSheafCompose.isSheaf _ M.property)) s 0 fun x hx ↦ by
     obtain ⟨W, hWV, hxW, h⟩ := hs x hx
     exact ⟨W, hWV, hxW, h.trans (map_zero (M.obj.map (homOfLE hWV).op).hom).symm⟩
 
@@ -385,7 +379,7 @@ public theorem injective_abelian_restriction_surjective
   let t : (Abelian.directImageRestriction I U').obj.obj (op U) :=
     I.obj.map (prod.fst : U' ⨯ U ⟶ U').op y
   let y₀ : (Abelian.supportedSheaf I U').obj.obj (op U') :=
-    ⟨y, fun _ hx hxU => (hxU hx).elim⟩
+    ⟨y, fun _ hx hxU ↦ (hxU hx).elim⟩
   have ht : (Abelian.directImageRestriction I U').obj.map (homOfLE h).op t =
       j.hom.app (op U') y₀ := by
     change I.obj.map (prod.map (𝟙 U') (homOfLE h)).op
@@ -393,7 +387,7 @@ public theorem injective_abelian_restriction_surjective
         I.obj.map (prod.snd : U' ⨯ U' ⟶ U').op y
     rw [← Functor.map_comp_apply]
     congr 2
-  have hy := congrArg (fun f => f.hom.app (op U') y₀)
+  have hy := congrArg (fun f ↦ f.hom.app (op U') y₀)
     (Injective.comp_factorThru (Abelian.supportedSheafι I U') j)
   change k.hom.app (op U') (j.hom.app (op U') y₀) = y at hy
   refine ⟨k.hom.app (op U) t, ?_⟩

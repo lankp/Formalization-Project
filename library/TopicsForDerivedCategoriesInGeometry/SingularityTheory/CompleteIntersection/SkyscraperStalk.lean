@@ -70,6 +70,8 @@ theorem sectionsToChart_derivedSheafExt_skyscraperObj_bijective (R : CommRingCat
     have h : IsIso (M.presheaf.map (homOfLE hpre.le).op) := by
       rw [show homOfLE hpre.le = eqToHom hpre from Subsingleton.elim _ _]
       infer_instance
+    refine (funext (sectionsToChart_apply j ((Scheme.Modules.pushforward i).obj M)) :
+      ⇑(sectionsToChart j ((Scheme.Modules.pushforward i).obj M)) = _) ▸ ?_
     exact (ConcreteCategory.isIso_iff_bijective (M.presheaf.map (homOfLE hpre.le).op)).1 h
   have h1 : Function.Bijective (e.hom.val.app (op ⊤)) :=
     (ConcreteCategory.isIso_iff_bijective _).1

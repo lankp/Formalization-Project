@@ -8,6 +8,7 @@ module
 
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorTransportEquivalence
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalarEquivalence
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 
 /-!

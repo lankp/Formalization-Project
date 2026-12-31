@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/StructureSheafModulesMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,17 +10,14 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.Defs
 public import Preliminaries.ModulesOnSites.Sheaf.MonoidalSheafTensor
 
 /-!
-# The monoidal structure on modules over a sheaf of rings on a space, named
-
-For a sheaf of commutative rings `Rc` on a topological space `X`, the monoidal, symmetric,
-bilinear and closed structures on `Mod(O_X)` whose tensor product is `⊗_{O_X}`, stated at the
-spelling `StructureSheafModules Rc` and named, so that a file in which instance search does not
-reach them can register them with `attribute [local instance]`.
+# The monoidal structure on modules on a ringed space
 
 ## Main definitions
 
 * `DCAG.SheafOfModules.monoidalSpace'`, `DCAG.SheafOfModules.symmetricSpace'`,
-  `DCAG.SheafOfModules.monoidalPreadditiveSpace'`, `DCAG.SheafOfModules.monoidalClosedSpace'`.
+  `DCAG.SheafOfModules.monoidalPreadditiveSpace'`, `DCAG.SheafOfModules.monoidalClosedSpace'`: the
+  symmetric monoidal, additive and closed structures on the modules over the structure sheaf of a
+  ringed space.
 -/
 
 @[expose] public noncomputable section

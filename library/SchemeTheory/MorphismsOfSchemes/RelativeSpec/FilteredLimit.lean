@@ -2,73 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeSpec/FilteredLimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
 public import Mathlib.CategoryTheory.Filtered.Connected
 public import Mathlib.CategoryTheory.Limits.Constructions.Over.Connected
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.UniversalProperty
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecEssSurj.Basic
-public import SchemeTheory.MorphismsOfSchemes.Affine.Over
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.UniversalProperty
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The relative spectrum of a directed colimit of quasi-coherent algebras
+# The relative spectrum of a directed colimit of algebras
 
-Let `S` be a scheme and let `A` be a quasi-coherent sheaf of commutative `𝒪_S`-algebras
-presented as the colimit of a directed system `F` of quasi-coherent algebra sheaves. The
-relative spectrum turns that presentation into a limit: the schemes `Spec_S (F i)`, affine over
-`S`, form an inverse system whose limit is `Spec_S A`. Written for an affine morphism
-`f : X ⟶ S` whose pushed-forward structure sheaf `f_* 𝒪_X` is the colimit, this says that `X` is
-the limit of an inverse system of schemes affine over `S` with affine transition morphisms whose
-terms realize the `F i`.
+Let `f : X ⟶ S` be an affine morphism such that `f_* 𝒪_X` is the colimit of a directed system `F` of
+quasi-coherent algebras. Then `X` is the limit of the relative spectra of the `F i`.
 
 ## Main definitions
 
-* `DCAG.RelativeSpec.affineDiagram` is the inverse system of schemes affine over `S`
-  anti-equivalent to a system of quasi-coherent algebra sheaves,
-  `DCAG.RelativeSpec.affineDiagramScheme` is the underlying system of schemes and
-  `DCAG.RelativeSpec.affineDiagramToBase` its family of structure morphisms to `S`.
-* `DCAG.RelativeSpec.affineDiagramIso` identifies the pushed-forward structure sheaves of that
-  system with the given algebra sheaves.
+* `DCAG.RelativeSpec.affineDiagram`: the inverse system of the relative spectra of a system of
+  quasi-coherent algebras.
+* `DCAG.RelativeSpec.affineDiagramIso`: the algebras of its terms are the given ones.
 
 ## Main results
 
-* `DCAG.RelativeSpec.exists_isLimit_of_isColimit_pushforwardAlgebra`: if a directed system `F`
-  of quasi-coherent algebra sheaves on `S` has colimit `f_* 𝒪_X` for an affine morphism
-  `f : X ⟶ S`, then `X` is the limit of an inverse system of schemes affine over `S`, with
-  affine transition morphisms, whose terms have the `F i` as pushed-forward structure sheaves.
-* `DCAG.RelativeSpec.bijective_map_pushforwardAlgebraFunctor` is the universal property behind
-  this, in the form of bijectivity of the action of `X ↦ X.hom _* 𝒪_X` on morphisms of schemes
-  over `S` whose target is affine over `S`.
-* `DCAG.RelativeSpec.exists_isLimit_leftOp_of_isColimit` is the categorical criterion the
-  argument rests on: a functor `P : Cᵒᵖ ⥤ A` whose action on morphisms into the objects of a
-  diagram, and into a chosen object `L`, is bijective carries a colimit presentation of
-  `P.obj (op L)` to a limit cone with vertex `L`.
-
-## Implementation notes
-
-The argument takes place in the category of schemes over `S`, where the universal property
-`DCAG.AffineAlgebraEquivalence.overHomEquivAlgebraHom` of the relative spectrum is available
-with an arbitrary, not necessarily affine, object over `S` as source: a cone over the inverse
-system with vertex `p : T ⟶ S` is a compatible family of algebra maps `F i ⟶ p_* 𝒪_T`, hence a
-single map out of the colimit, hence a single morphism over `S` into `X`. Only afterwards is the
-limit transported to the category of schemes, using that `CategoryTheory.Over.forget` preserves
-connected limits and that the opposite of a nonempty directed preorder is connected.
-
-The inverse system itself is not constructed by hand: it is the image of the given system under
-the inverse of the anti-equivalence
-`DCAG.AffineAlgebraEquivalence.affineQuasicoherentEquivalence` of [Stacks, Tag 01SA], so both
-its functoriality and the identification `DCAG.RelativeSpec.affineDiagramIso` of its
-pushed-forward structure sheaves come from the counit of that equivalence.
-
-The categorical criterion is stated and proved for an abstract functor. That keeps every rewrite
-inside a goal which is type-correct at `implicit` transparency: the geometric composites mention
-both `pushforwardAlgebra (K.leftOp.obj i).hom` and `(K ⋙ pushforwardAlgebraFunctor S).obj i`,
-which are definitionally but not syntactically equal, and `rw` fails its motive check on such a
-goal.
+* `DCAG.RelativeSpec.exists_isLimit_leftOp_of_isColimit`: a contravariant functor that is bijective
+  on the morphisms into the objects concerned takes a colimit to a limit.
+* `DCAG.RelativeSpec.bijective_map_pushforwardAlgebraFunctor`: the functor `X ↦ f_* 𝒪_X` is
+  bijective on morphisms to a scheme affine over `S`.
+* `DCAG.RelativeSpec.exists_isLimit_of_isColimit_pushforwardAlgebra`: `X` is the limit of schemes
+  affine over `S` with algebras `F i`.
 
 ## References
 
@@ -92,77 +56,73 @@ section Abstract
 variable {C : Type u₁} [Category.{v₁} C] {A : Type u₂} [Category.{v₂} A]
   {J : Type u₃} [Category.{v₃} J]
 
-/-- **A contravariant functor which is representably bijective on a diagram carries a colimit to
-a limit.** Let `P : Cᵒᵖ ⥤ A`, let `K : J ⥤ Cᵒᵖ` be a diagram, let `L : C`, and suppose that
-`h ↦ P.map h.op` is bijective on morphisms of `C` into each `(K.obj j).unop` and into `L`.
-If `P.obj (op L)` is the colimit of `K ⋙ P`, then `L` is the limit of the opposite diagram
-`K.leftOp`.
+variable (P : Cᵒᵖ ⥤ A) (K : J ⥤ Cᵒᵖ) (L : C) {G : J ⥤ A} (e : K ⋙ P ≅ G)
+  (t : G ⟶ (Functor.const J).obj (P.obj (op L)))
 
-Morphisms into `(K.obj j).unop` are thus a compatible family of maps out of the objects of
-`K ⋙ P`, a cone over `K.leftOp` with vertex `Q` is a cocone over `K ⋙ P` with vertex
-`P.obj (op Q)`, and the universal map out of the colimit is the unique factorization.
+/-- If `P` is bijective on the morphisms from `L` to the objects of `K`, a cocone over `K ⋙ P` with
+vertex `P.obj (op L)` comes from a cone over `K.leftOp` with vertex `L`. -/
+private theorem exists_cone_leftOp
+    (hK : ∀ j : J, Function.Bijective fun h : L ⟶ (K.obj j).unop ↦ P.map h.op) :
+    ∃ π : (Functor.const Jᵒᵖ).obj L ⟶ K.leftOp,
+      ∀ j : J, P.map (π.app (op j)).op = e.hom.app j ≫ t.app j := by
+  choose leg hleg using fun j ↦ (hK j).2 (e.hom.app j ≫ t.app j)
+  beta_reduce at hleg
+  refine ⟨{ app := fun i ↦ leg i.unop
+            naturality := fun i j g ↦ (Category.id_comp _).trans ((hK j.unop).1 ?_) }, hleg⟩
+  have hmap : P.map (K.leftOp.map g).op = (K ⋙ P).map g.unop := rfl
+  have ht : G.map g.unop ≫ t.app i.unop = t.app j.unop :=
+    (t.naturality g.unop).trans (Category.comp_id _)
+  change P.map (leg j.unop).op = P.map (leg i.unop ≫ K.leftOp.map g).op
+  rw [op_comp, P.map_comp, hmap, hleg, hleg, ← Category.assoc, e.hom.naturality g.unop,
+    Category.assoc, ht]
 
-The legs of the cone are **not** merely some limiting family: the third conclusion says that each
-one is sent by `P` to the corresponding leg of the given colimit, read through `e`.  That is what
-makes the cone usable for transporting a statement about the colimit's legs — a limit cone known
-only up to the automorphisms of `L` would not do. -/
-theorem exists_isLimit_leftOp_of_isColimit (P : Cᵒᵖ ⥤ A) (K : J ⥤ Cᵒᵖ) (L : C) {G : J ⥤ A}
-    (e : K ⋙ P ≅ G) (t : G ⟶ (Functor.const J).obj (P.obj (op L)))
+/-- A cone over `K.leftOp` with vertex `L` gives a cocone over `G` with vertex `P.obj (op L)`. -/
+private def coconeOfConeLeftOp (s : Cone K.leftOp) : Cocone G where
+  pt := P.obj (op s.pt)
+  ι := e.inv ≫
+    { app := fun j ↦ P.map (s.π.app (op j)).op
+      naturality := fun a b k ↦ by
+        have hs : s.π.app (op a) = s.π.app (op b) ≫ K.leftOp.map k.op :=
+          (Category.id_comp _).symm.trans (s.π.naturality k.op)
+        have hmap : P.map (K.leftOp.map k.op).op = (K ⋙ P).map k := rfl
+        rw [hs, op_comp, P.map_comp, hmap]
+        exact (Category.comp_id _).symm }
+
+/-- **A contravariant functor takes a colimit to a limit.** Let `P : Cᵒᵖ ⥤ A` be bijective on the
+morphisms into the objects of a diagram `K` and into `L`. If `P.obj (op L)` is the colimit of
+`K ⋙ P`, then `L` is the limit of `K.leftOp`, and `P` sends the projections to the inclusions of the
+colimit. -/
+theorem exists_isLimit_leftOp_of_isColimit
     (ht : IsColimit (Cocone.mk (P.obj (op L)) t))
     (hK : ∀ (Q : C) (j : J), Function.Bijective fun h : Q ⟶ (K.obj j).unop ↦ P.map h.op)
     (hL : ∀ Q : C, Function.Bijective fun h : Q ⟶ L ↦ P.map h.op) :
     ∃ π : (Functor.const Jᵒᵖ).obj L ⟶ K.leftOp, Nonempty (IsLimit (Cone.mk L π)) ∧
       ∀ j : J, P.map (π.app (op j)).op = e.hom.app j ≫ t.app j := by
-  have htn : ∀ {a b : J} (k : a ⟶ b), G.map k ≫ t.app b = t.app a :=
-    fun k ↦ (t.naturality k).trans (Category.comp_id _)
-  choose leg hleg using fun j ↦ (hK L j).2 (e.hom.app j ≫ t.app j)
-  beta_reduce at hleg
-  have hnat : ∀ {i j : Jᵒᵖ} (g : i ⟶ j), leg i.unop ≫ K.leftOp.map g = leg j.unop := by
-    intro i j g
-    refine (hK L j.unop).1 ?_
-    have hmg : P.map (K.leftOp.map g).op = (K ⋙ P).map g.unop := rfl
-    change P.map (leg i.unop ≫ K.leftOp.map g).op = P.map (leg j.unop).op
-    rw [op_comp, P.map_comp, hmg, hleg, hleg, ← Category.assoc, e.hom.naturality g.unop,
-      Category.assoc, htn g.unop]
-  refine ⟨{ app := fun i ↦ leg i.unop
-            naturality := fun _ _ g ↦ (Category.id_comp _).trans (hnat g).symm }, ⟨?_⟩, hleg⟩
-  refine IsLimit.ofExistsUnique fun s ↦ ?_
-  have hν : ∀ {a b : J} (k : a ⟶ b),
-      G.map k ≫ (e.inv.app b ≫ P.map (s.π.app (op b)).op) =
-        e.inv.app a ≫ P.map (s.π.app (op a)).op := by
-    intro a b k
-    have hs : s.π.app (op a) = s.π.app (op b) ≫ K.leftOp.map k.op :=
-      (Category.id_comp _).symm.trans (s.π.naturality k.op)
-    have hmk : P.map (K.leftOp.map k.op).op = (K ⋙ P).map k := rfl
-    rw [hs, op_comp, P.map_comp, hmk, ← Category.assoc, e.inv.naturality k, Category.assoc]
-  let ν : G ⟶ (Functor.const J).obj (P.obj (op s.pt)) :=
-    { app := fun j ↦ e.inv.app j ≫ P.map (s.π.app (op j)).op
-      naturality := fun _ _ k ↦ (hν k).trans (Category.comp_id _).symm }
-  obtain ⟨m, hm⟩ := (hL s.pt).2 (ht.desc (Cocone.mk (P.obj (op s.pt)) ν))
+  obtain ⟨π, hπ⟩ := exists_cone_leftOp P K L e t (hK L)
+  refine ⟨π, ⟨IsLimit.ofExistsUnique fun s ↦ ?_⟩, hπ⟩
+  obtain ⟨m, hm⟩ := (hL s.pt).2 (ht.desc (coconeOfConeLeftOp P K e s))
   beta_reduce at hm
-  refine ⟨m, fun i ↦ ?_, fun y hy ↦ ?_⟩
-  · refine (hK s.pt i.unop).1 ?_
-    change P.map (m ≫ leg i.unop).op = P.map (s.π.app i).op
-    rw [op_comp, P.map_comp, hleg, hm, Category.assoc, ht.fac _ i.unop,
-      Iso.hom_inv_id_app_assoc]
-  · refine (hL s.pt).1 ?_
-    change P.map y.op = P.map m.op
+  refine ⟨m, fun i ↦ (hK s.pt i.unop).1 ?_, fun y hy ↦ (hL s.pt).1 ?_⟩
+  · change P.map (m ≫ π.app i).op = P.map (s.π.app i).op
+    rw [op_comp, P.map_comp, hm]
+    exact (congrArg (· ≫ _) (hπ i.unop)).trans ((Category.assoc _ _ _).trans
+      ((congrArg (e.hom.app i.unop ≫ ·) (ht.fac _ i.unop)).trans
+        (Iso.hom_inv_id_app_assoc e i.unop _)))
+  · change P.map y.op = P.map m.op
     rw [hm]
-    refine ht.uniq (Cocone.mk (P.obj (op s.pt)) ν) (P.map y.op) fun j ↦ ?_
+    refine ht.uniq (coconeOfConeLeftOp P K e s) (P.map y.op) fun j ↦ ?_
     change t.app j ≫ P.map y.op = e.inv.app j ≫ P.map (s.π.app (op j)).op
-    have h1 : P.map (leg j).op ≫ P.map y.op = P.map (s.π.app (op j)).op := by
-      rw [← P.map_comp, ← op_comp, hy (op j)]
-    rw [hleg, Category.assoc] at h1
-    rw [← h1, Iso.inv_hom_id_app_assoc]
+    rw [← hy (op j), op_comp, P.map_comp]
+    exact ((congrArg (fun k ↦ e.inv.app j ≫ k ≫ P.map y.op) (hπ j)).trans
+      ((congrArg (e.inv.app j ≫ ·) (Category.assoc _ _ _)).trans
+        (Iso.inv_hom_id_app_assoc e j _))).symm
 
 end Abstract
 
 /-! ### The universal property as a bijection -/
 
-/-- **The universal property of the relative spectrum, as a bijection of the functor
-`X ↦ X.hom _* 𝒪_X`.** For `Z` affine over `S` and `Q` an arbitrary scheme over `S`, the action
-of `DCAG.AffineAlgebraEquivalence.pushforwardAlgebraFunctor` on morphisms `Q ⟶ Z` is a
-bijection onto the morphisms of algebra sheaves `Z.hom _* 𝒪_Z ⟶ Q.hom _* 𝒪_Q`. -/
+/-- For `Z` affine over `S` and any scheme `Q` over `S`, the functor `X ↦ f_* 𝒪_X` is bijective on
+the morphisms `Q ⟶ Z` over `S`. -/
 @[ega "IV 21.12.1" "more general", sga "3 III 0.1.7" "partial"]
 theorem bijective_map_pushforwardAlgebraFunctor {S : Scheme.{u}} (Q Z : Over S)
     [IsAffineHom Z.hom] :
@@ -178,42 +138,35 @@ section Diagram
 variable {S : Scheme.{u}} {J : Type u} [Category.{u} J] (F : J ⥤ AlgebraSheaf S)
   (hF : ∀ j, (F.obj j).IsQuasicoherent)
 
-/-- The system of schemes affine over `S` attached to a system `F` of quasi-coherent algebra
-sheaves on `S`, namely its image under the inverse of the anti-equivalence of
-[Stacks, Tag 01SA]. It is contravariant in the index, so it is presented as a functor into the
-opposite of the category of schemes over `S`. -/
+/-- The inverse system of relative spectra of a system `F` of quasi-coherent algebras, as a functor
+to the opposite of the category of schemes over `S`. -/
 @[sga "3 VIB 10.0" "partial"]
 def affineDiagram : J ⥤ (Over S)ᵒᵖ :=
   ObjectProperty.lift _ F hF ⋙ (affineQuasicoherentEquivalence S).inverse ⋙
     (IsAffineHomOver S).ι.op
 
-/-- Every term of `DCAG.RelativeSpec.affineDiagram` is affine over the base. -/
+/-- The terms of `affineDiagram F hF` are affine over `S`. -/
 instance isAffineHom_affineDiagram (j : J) :
     IsAffineHom ((affineDiagram F hF).obj j).unop.hom :=
   (((ObjectProperty.lift _ F hF ⋙
     (affineQuasicoherentEquivalence S).inverse).obj j).unop).property
 
-/-- Every term of `DCAG.RelativeSpec.affineDiagram`, read as a scheme over `S` indexed by the
-opposite category, is affine over the base. -/
+/-- The terms of the inverse system `(affineDiagram F hF).leftOp` are affine over `S`. -/
 theorem isAffineHom_affineDiagram_leftOp (i : Jᵒᵖ) :
     IsAffineHom ((affineDiagram F hF).leftOp.obj i).hom :=
   isAffineHom_affineDiagram F hF i.unop
 
-/-- The pushed-forward structure sheaves of the terms of
-`DCAG.RelativeSpec.affineDiagram` are the given algebra sheaves, naturally in the index. This
-is the counit of the anti-equivalence of [Stacks, Tag 01SA]. -/
+/-- The algebras of the terms of `affineDiagram F hF` are the algebras `F j`. -/
 def affineDiagramIso : affineDiagram F hF ⋙ pushforwardAlgebraFunctor S ≅ F :=
   Functor.isoWhiskerLeft (ObjectProperty.lift _ F hF)
     (Functor.isoWhiskerRight (affineQuasicoherentEquivalence S).counitIso
       (IsQuasicoherentAlgebra S).ι)
 
-/-- The inverse system of schemes underlying `DCAG.RelativeSpec.affineDiagram`, obtained by
-forgetting the structure morphisms to the base. -/
+/-- The inverse system of schemes underlying `affineDiagram F hF`. -/
 @[ega "IV 8.2.2" "partial"]
 def affineDiagramScheme : Jᵒᵖ ⥤ Scheme.{u} := (affineDiagram F hF).leftOp ⋙ Over.forget S
 
-/-- The structure morphisms to the base of the terms of
-`DCAG.RelativeSpec.affineDiagramScheme`, as a morphism to the constant system. -/
+/-- The morphisms from the terms of `affineDiagramScheme F hF` to `S`. -/
 def affineDiagramToBase : affineDiagramScheme F hF ⟶ (Functor.const Jᵒᵖ).obj S where
   app i := ((affineDiagram F hF).leftOp.obj i).hom
   naturality _ _ _ := (Over.w _).trans (Category.comp_id _).symm
@@ -222,12 +175,9 @@ end Diagram
 
 /-! ### Relative spectra of a directed colimit of quasi-coherent algebras -/
 
-/-- **The relative spectrum carries a directed colimit of quasi-coherent algebra sheaves to a
-limit of schemes over the base.** Given a directed system `F` of quasi-coherent algebra sheaves
-on `S` whose colimit is `f_* 𝒪_X` for an affine morphism `f : X ⟶ S`, the relative spectra of
-the `F i` form an inverse system `D` of schemes affine over `S`, with affine transition
-morphisms, whose limit is `X` compatibly with `f`, and whose terms have the `F i` as
-pushed-forward structure sheaves. -/
+/-- Let `f : X ⟶ S` be an affine morphism such that `f_* 𝒪_X` is the colimit of a directed system
+`F` of quasi-coherent algebras. Then `X` is the limit of an inverse system of schemes affine over
+`S` with affine transition morphisms and with algebras `F i`. -/
 @[sga "3 VIB 10.0" "For an affine f", sga "3 VIB 3.8"]
 theorem exists_isLimit_of_isColimit_pushforwardAlgebra {X S : Scheme.{u}} (f : X ⟶ S)
     [IsAffineHom f] {I : Type u} [Preorder I] [Nonempty I] [IsDirected I (· ≤ ·)]
@@ -267,5 +217,3 @@ theorem exists_isLimit_of_isColimit_pushforwardAlgebra {X S : Scheme.{u}} (f : X
     ((affineDiagram F hF).leftOp.obj j).hom hsep h1
 
 end DCAG.RelativeSpec
-
-end

@@ -2,24 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorComparisonChainIdentityVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorComparisonChainIdentityPieces
-public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
+public import Preliminaries.MoreOnAlgebra.Tor.InDegree
 
 /-!
-# Pure tensors killed by a map into a complex concentrated in degree zero
+# Pure tensors killed by a map to a module in degree zero
 
-Let `K` and `L` be complexes of `S`-modules and `q : L ⟶ M[0]` a chain map into a module placed in
-degree zero.  The map `K ⊗ L ⟶ K ⊗ M[0]` induced by `q` on the tensor product complex kills every
-pure tensor `k ⊗ z` of bidegree `(a, b)` with `b ≠ 0`, since `M[0]` vanishes in degree `b`.  This
-is one of the pieces of the chain-level identity behind [Stacks, Tag 0E2A].
+Let `K` and `L` be complexes of `S`-modules and `q : L ⟶ M[0]` a morphism to a module in degree
+zero. The induced map `K ⊗ L ⟶ K ⊗ M[0]` kills the tensors `k ⊗ z` with `z` of degree `b ≠ 0`.
 
 ## Main results
 
-* `Dualizing.mapBifunctorMap_f_ι_tmul_eq_zero_of_single` — the vanishing.
+* `Dualizing.mapBifunctorMap_f_ι_tmul_eq_zero_of_single`: the statement above.
 
 ## References
 
@@ -34,13 +32,8 @@ open scoped ChangeOfRings
 
 namespace Dualizing
 
-universe uR uA uRp v
-
-attribute [local instance] Algebra.TensorProduct.rightAlgebra
-attribute [local instance] extendScalarsAdditiveOfRingHom
-
-/-- On the summand of bidegree `(a, b)` with `b ≠ 0`, a map into a complex concentrated in degree
-zero kills every pure tensor. -/
+/-- Let `q : L ⟶ M[0]` be a morphism to a module in degree zero. The map `K ⊗ L ⟶ K ⊗ M[0]` kills
+`k ⊗ z` if the degree of `z` is not zero. -/
 theorem mapBifunctorMap_f_ι_tmul_eq_zero_of_single.{u₁, w₁} {S : Type u₁} [CommRing S]
     (K : CochainComplex (ModuleCat.{max u₁ w₁} S) ℤ)
     {L : CochainComplex (ModuleCat.{max u₁ w₁} S) ℤ} {M : ModuleCat.{max u₁ w₁} S}
@@ -62,5 +55,3 @@ theorem mapBifunctorMap_f_ι_tmul_eq_zero_of_single.{u₁, w₁} {S : Type u₁}
     a b n hab).hom.map_zero
 
 end Dualizing
-
-end

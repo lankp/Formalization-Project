@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/PullbackFullyFaithful/Equivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,24 +10,14 @@ public import SchemeTheory.Descent.PullbackFullyFaithful.Factorization
 public import SchemeTheory.Descent.PullbackFullyFaithful.PullbackFunctorIso
 
 /-!
-# Pullback of descent data along a morphism admitting a reverse morphism
-
-Let `f : X' ⟶ X` be a morphism of schemes over `S`. If there is also a morphism `X ⟶ X'`
-over `S`, then pullback gives an equivalence between the categories of descent data relative
-to `X / S` and to `X' / S`.
+# Pullback of descent data along a morphism with a morphism back
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.selfPullbackFunctorIso`: pullback along a
-  selfmap of `X` over `S` is isomorphic to the identity functor on descent data.
-* `AlgebraicGeometry.pullbackFunctor_isEquivalence_of_exists_reverse`: pullback of descent
-  data is an equivalence when a morphism in the reverse direction exists over the base.
-
-## Implementation notes
-
-Being a morphism over `S` is expressed by commutation with the two structure maps. The
-conclusion uses `CategoryTheory.Functor.IsEquivalence`, so the specified pullback functor
-itself, rather than an unrelated choice of equivalence, is shown to be an equivalence.
+* `AlgebraicGeometry.DescentData.selfPullbackFunctorIso`: pullback along a morphism `X ⟶ X` over `S`
+  is isomorphic to the identity functor on descent data.
+* `AlgebraicGeometry.pullbackFunctor_isEquivalence_of_exists_reverse`: pullback along `X' ⟶ X` over
+  `S` is an equivalence on descent data if there is a morphism `X ⟶ X'` over `S`.
 
 ## References
 

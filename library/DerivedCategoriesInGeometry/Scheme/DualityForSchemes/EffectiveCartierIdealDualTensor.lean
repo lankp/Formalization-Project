@@ -2,111 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/EffectiveCartierIdealDualTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Truncations
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.EffectiveCartierDerivedSheafHomIso
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
 public import Preliminaries.CohomologyOnSites.Perfect.DualTensorSheafHom
+public import Preliminaries.CohomologyOnSites.Perfect.DualityPairing
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjects
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatFinitelyPresentedSummands
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleDualEvaluation
-
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocallyFiniteFreeSummandSource
+public import Preliminaries.DerivedCategories.HomotopyColimitCoprojections
 
 /-!
-# Invertible modules are perfect, and the tensor-dual formula at `i_* 𝒪_D`
+# The structure sheaf of an effective Cartier divisor is perfect
 
-Let `(C, O)` be a ringed site. An invertible sheaf of `O`-modules placed in a single degree is a
-perfect object of `D(O)`: it is only *locally* a direct summand of a finite free module, never
-globally, so the complex it generates is only locally strictly perfect, which is exactly what
-perfectness asks for. More generally the third term of a short exact sequence whose first two
-terms are invertible is a perfect object when placed in degree zero, the cone of the first map
-being a two-term complex which is strictly perfect on a covering.
+On a ringed site, a module that is the cokernel of an injective map of invertible modules is a
+perfect object of the derived category.  So `i_* 𝒪_D` is perfect for an effective Cartier divisor
+`i : D ⟶ X`, and `R𝓗om(i_* 𝒪_D, K) ≅ K ⊗^L (i_* 𝒩)[-1]` for the normal sheaf `𝒩`.
 
-The consequence drawn here is the clause `M ⊗^L_O E^∨ ≅ R ℰom_O(E, M)` of
-[Stacks, Tag 08DQ](https://stacks.math.columbia.edu/tag/08DQ) — the same assertion as clause (3)
-of [Stacks, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ), which
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` proves for every perfect `E` — read
-first at `E = ℐ_D`, the ideal sheaf of an effective Cartier divisor `D ⊆ X` on a scheme, and
-then at `E = i_* 𝒪_D`, whose class in `D(𝒪_X)` is that of the two-term complex `(ℐ_D ⟶ 𝒪_X)`.
-The second reading is the whole content of the source's proof of
-[Stacks, Tag 0AA4](https://stacks.math.columbia.edu/tag/0AA4) on `X`: it gives
+## Main definitions
 
-`R ℰom_{𝒪_X}(i_* 𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`
-
-for every `K`, the derived dual of `i_* 𝒪_D` being `(i_* 𝒩)[-1]` by
-`DCAG.Divisors.idealDerivedSheafHomIso`.
+* `AlgebraicGeometry.RingedSite.summandSieve`: the arrows over whose source a module is a direct
+  summand of a finite free one.
+* `DCAG.Divisors.divisorQuotientDualTensorIso`: the isomorphism `R𝓗om(i_* 𝒪_D, K) ≅ K ⊗^L (i_*
+  𝒩)[-1]`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.isStrictlyPerfect_single`: a module which is a direct summand of
-  a finite free module, placed in a single degree, is a strictly perfect complex.
-* `AlgebraicGeometry.RingedSite.isPerfectComplex_mappingCone_single` and
-  `AlgebraicGeometry.RingedSite.isPerfect_singleFunctor_of_shortExact_isInvertible`: the cone of
-  a morphism of single complexes on locally finite free summands is a perfect complex, so the
-  third term of a short exact sequence of invertible modules is a perfect object of `D(O)`.
-* `DCAG.Divisors.isPerfect_singleFunctor_idealShortComplex_X₃`: **`(i_* 𝒪_D)[0]` is a perfect
-  object of `D(𝒪_X)`** for `D ⊆ X` an effective Cartier divisor.
-* `DCAG.Divisors.divisorQuotientDualTensorIso`:
-  `R ℰom_{𝒪_X}(i_* 𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`, for every `K` in `D(𝒪_X)`.
-
-## Implementation notes
-
-The covering on which the single complex is strictly perfect is the canonical family
-`DCAG.SheafOfModules.invertibleSummandObj` of objects carrying a finite free splitting of the
-invertible module, which covers the final object by
-`DCAG.SheafOfModules.coversTop_invertibleSummandObj`; the sieve of arrows factoring through a
-member is covering for *every* object, which is what Mathlib's
-`CategoryTheory.GrothendieckTopology.CoversTop` says, and strict perfectness of a restriction
-passes down an arrow by
-`AlgebraicGeometry.RingedSite.InvertibleDerived.isStrictlyPerfect_restrictComplex`. The passage
-from the complex to the module in the single degree is
-`AlgebraicGeometry.RingedSite.restrictSingleIso`.
-
-For the two-term complex the same covering argument is run on the *intersection* of the two
-sieves `AlgebraicGeometry.RingedSite.summandSieve` trivializing the two terms — a Grothendieck
-topology is closed under intersections — and the cone is formed before restricting: restriction
-to a slice is additive, so it commutes with the cone by
-`HomologicalComplex.homotopyCofiber.mapHomologicalComplexObjIso`, and the restricted cone is
-strictly perfect by [Stacks, Tag 08FM] (`mappingCone_isStrictlyPerfect`). That the cone
-represents the third term is Mathlib's `CochainComplex.mappingCone.descShortComplex`, a
-quasi-isomorphism exactly because the sequence is short exact, so no comparison of
-distinguished triangles is needed either.
-
-`DCAG.Divisors.idealShortComplex` is a plain definition, so instance search does not reach
-through its projections; the invertibility of its first two terms is therefore supplied as
-`local instance`s at the spellings `(idealShortComplex D).X₁` and `(idealShortComplex D).X₂`.
-
-The universes are the diagonal `RingedSite.{u, u, u}`, which is the pin of
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` and of
-`AlgebraicGeometry.RingedSite.InvertibleDerived`; the perfectness cluster built on local
-*models* — `AlgebraicGeometry.RingedSite.isPerfect_of_locally`,
-`AlgebraicGeometry.RingedSite.isPerfectComplex_of_isPerfect_representation` and
-`AlgebraicGeometry.RingedSite.isPerfect_obj₃_of_distinguished` — is pinned at module universe
-`0` instead and is therefore unavailable here, which is why the covering argument is run
-directly rather than through the closure of perfectness under distinguished triangles.
-
-No `@[stacks]` attribute is carried below. The isomorphisms of
-`DCAG.Divisors.idealDualTensorIso` and `DCAG.Divisors.divisorQuotientDualTensorIso` are
-instantiations of `derivedDualTensorSheafHomIso`, which already carries the attribute for the
-general perfect source, and the perfectness statements are the single-degree invertible case of
-the general statement of [Stacks, Tag 0FPY] that
-`AlgebraicGeometry.RingedSite.InvertibleDerived.isPerfect_of_hasInvertibleModuleDecomposition`
-carries. In particular `divisorQuotientDualTensorIso` is **not** the isomorphism assertion of
-[Stacks, Tag 0AA4], which is about `R ℰom(𝒪_D, K)` on `D` and not about `R ℰom_{𝒪_X}(i_* 𝒪_D, K)`
-on `X`; it is the step of that tag's proof which the two sides are compared through.
+* `AlgebraicGeometry.RingedSite.isPerfect_singleFunctor_of_shortExact_isInvertible`: the cokernel
+  of an injective map of invertible modules is perfect.
+* `DCAG.Divisors.isPerfect_singleFunctor_idealShortComplex_X₃`: `i_* 𝒪_D` is perfect.
 
 ## References
 
 * [Stacks Project, Tag 08DQ](https://stacks.math.columbia.edu/tag/08DQ)
-* [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 * [Stacks Project, Tag 08FM](https://stacks.math.columbia.edu/tag/08FM)
-* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Tag 0B8N](https://stacks.math.columbia.edu/tag/0B8N)
-* [Stacks Project, Tag 0C6K](https://stacks.math.columbia.edu/tag/0C6K)
-* [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
 * [Stacks Project, Tag 0AA4](https://stacks.math.columbia.edu/tag/0AA4)
+* [Stacks Project, Tag 0B8N](https://stacks.math.columbia.edu/tag/0B8N)
 -/
 
 @[expose] public noncomputable section
@@ -125,13 +59,13 @@ section Single
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{u})
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- A module placed in a single degree is a strictly perfect complex as soon as the module is a
-direct summand of a finite free module. -/
+/-- A direct summand of a finite free module, placed in one degree, is a strictly perfect complex.
+-/
 theorem isStrictlyPerfect_single (k : ℤ) {M : SheafOfModules.{u} R}
     (hM : IsDirectSummandOfFiniteFree R M) :
     IsStrictlyPerfect R ((HomologicalComplex.single (SheafOfModules.{u} R)
       (ComplexShape.up ℤ) k).obj M) where
-  bounded := (Set.finite_singleton k).subset (fun i hi => by
+  bounded := (Set.finite_singleton k).subset (fun i hi ↦ by
     by_contra hik
     exact hi (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) k M i hik))
   termDirectSummand i := by
@@ -139,10 +73,7 @@ theorem isStrictlyPerfect_single (k : ℤ) {M : SheafOfModules.{u} R}
     · subst hik
       exact IsDirectSummandOfFiniteFree.of_iso R
         (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i M) hM
-    · refine DCAG.SheafOfModules.isDirectSummandOfFiniteFree_of_retract_free R _
-        PEmpty.{u + 1} 0 0 ?_
-      rw [zero_comp]
-      exact (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) k M i hik).eq_of_src _ _
+    · exact .of_isZero (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) k M i hik)
 
 end Single
 
@@ -154,19 +85,16 @@ variable (X : RingedSite.{u, u, u})
   [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{u}]
   [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The sieve of arrows over whose source a sheaf of modules restricts to a direct summand of a
-finite free module. It is a sieve because that property passes along an arrow of the site, by
-`AlgebraicGeometry.RingedSite.InvertibleDerived.isDirectSummandOfFiniteFree_over`. -/
+/-- The sieve of the arrows over whose source `M` restricts to a direct summand of a finite free
+module. -/
 def summandSieve (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (U : X.C) : Sieve U where
   arrows W _ := IsDirectSummandOfFiniteFree ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)
     (M.over W)
   downward_closed hf g := InvertibleDerived.isDirectSummandOfFiniteFree_over g hf
 
-/-- **An invertible sheaf of modules is, on a covering of every object, a direct summand of a
-finite free module.** This is [Stacks, Tag 0B8N] in the form of a covering sieve: the objects
-carrying a finite free splitting cover the final object, so the sieve of arrows factoring
-through one of them is covering above every object, and it is contained in the sieve above. -/
+/-- An invertible module is locally a direct summand of a finite free module ([Stacks, Tag 0B8N]).
+-/
 theorem summandSieve_mem_of_isInvertible
     (M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     [DCAG.SheafOfModules.IsInvertible X.O.obj
@@ -177,30 +105,17 @@ theorem summandSieve_mem_of_isInvertible
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property M U)
   rintro W f ⟨j, ⟨g⟩⟩
   exact InvertibleDerived.isDirectSummandOfFiniteFree_over g
-    (DCAG.SheafOfModules.isDirectSummandOfFiniteFree_of_retract_free _ _ _
-      (DCAG.SheafOfModules.invertibleSummandRetract j).i
-      (DCAG.SheafOfModules.invertibleSummandRetract j).r
-      (DCAG.SheafOfModules.invertibleSummandRetract j).retract)
+    (.of_retract (DCAG.SheafOfModules.invertibleSummandRetract j) (.free _))
 
-/-- Sheaves of modules on a site have binary biproducts: they form an abelian category, hence
-have binary products, and a preadditive category with binary products has binary biproducts.
-This is what makes the mapping cone of a morphism of complexes of `O`-modules exist. -/
+/-- Sheaves of modules have binary biproducts. -/
 local instance hasBinaryBiproducts_sheafOfModules
     {C' : Type u} [Category.{u} C'] {J' : GrothendieckTopology C'} (R : Sheaf J' RingCat.{u})
     [HasSheafify J' AddCommGrpCat.{u}] [J'.WEqualsLocallyBijective AddCommGrpCat.{u}] :
     HasBinaryBiproducts (SheafOfModules.{u} R) :=
-  ⟨fun P Q => HasBinaryBiproduct.of_hasBinaryProduct P Q⟩
+  ⟨fun P Q ↦ HasBinaryBiproduct.of_hasBinaryProduct P Q⟩
 
-/-- **The cone of a morphism of two single-degree complexes which are locally direct summands
-of finite free modules is a perfect complex.**
-
-Above an object of the site over which both modules are direct summands of finite free modules
-the two single complexes are strictly perfect (`isStrictlyPerfect_single`), hence so is the cone
-of the restricted morphism by [Stacks, Tag 08FM] (`mappingCone_isStrictlyPerfect`); restriction
-to a slice commutes with the cone, by
-`HomologicalComplex.homotopyCofiber.mapHomologicalComplexObjIso`, so the restriction of the cone
-is strictly perfect there. Those objects form a covering sieve above every object, being the
-intersection of the two covering sieves `summandSieve`. -/
+/-- The cone of a map of two modules that are locally direct summands of finite free modules is a
+perfect complex ([Stacks, Tag 08FM]). -/
 theorem isPerfectComplex_mappingCone_single (k : ℤ)
     {A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)} (f : A ⟶ B)
     (hA : ∀ U : X.C, summandSieve X A U ∈ X.J U)
@@ -208,7 +123,7 @@ theorem isPerfectComplex_mappingCone_single (k : ℤ)
     X.IsPerfectComplex (CochainComplex.mappingCone
       ((HomologicalComplex.single (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
         (ComplexShape.up ℤ) k).map f)) := by
-  refine InvertibleDerived.isPerfectComplex_of_strictlyPerfectSieve _ fun U => ?_
+  refine InvertibleDerived.isPerfectComplex_of_strictlyPerfectSieve _ fun U ↦ ?_
   refine X.J.superset_covering ?_ (X.J.intersection_covering (hA U) (hB U))
   intro W g hg
   have hA' : IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over W)
@@ -230,15 +145,8 @@ theorem isPerfectComplex_mappingCone_single (k : ℤ)
 
 variable [HasDerivedCategory.{d} (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))]
 
-/-- **The third term of a short exact sequence whose first two terms are invertible sheaves of
-modules is a perfect object of `D(O)` when placed in degree zero.**
-
-The two-term complex formed by the first map represents that third term: the cone of the
-morphism of single complexes maps to the single complex on the third term by
-`CochainComplex.mappingCone.descShortComplex`, which is a quasi-isomorphism because the sequence
-is short exact. The cone is a perfect complex by
-`AlgebraicGeometry.RingedSite.isPerfectComplex_mappingCone_single`, the two covering sieves being
-supplied by `AlgebraicGeometry.RingedSite.summandSieve_mem_of_isInvertible`. -/
+/-- The third term of a short exact sequence of modules whose first two terms are invertible is a
+perfect object of the derived category. -/
 theorem isPerfect_singleFunctor_of_shortExact_isInvertible
     (S : ShortComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
     (hS : S.ShortExact)
@@ -253,15 +161,15 @@ theorem isPerfect_singleFunctor_of_shortExact_isInvertible
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (ComplexShape.up ℤ) 0)
   have := CochainComplex.mappingCone.quasiIso_descShortComplex (S := _) hS'
-  have hiso : IsIso (DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex
-      (S.map (HomologicalComplex.single (SheafOfModules.{u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-        (ComplexShape.up ℤ) 0)))) := by
+  let g := DerivedCategory.Q.map (CochainComplex.mappingCone.descShortComplex
+    (S.map (HomologicalComplex.single (SheafOfModules.{u}
+      (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ) 0)))
+  have : IsIso g := by
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
     infer_instance
+  let e := asIso g
   exact ⟨_, isPerfectComplex_mappingCone_single X 0 S.f
-      (summandSieve_mem_of_isInvertible X S.X₁) (summandSieve_mem_of_isInvertible X S.X₂),
-    ⟨@asIso _ _ _ _ _ hiso⟩⟩
+    (summandSieve_mem_of_isInvertible X S.X₁) (summandSieve_mem_of_isInvertible X S.X₂), ⟨e⟩⟩
 
 end Perfect
 
@@ -271,31 +179,22 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}} (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]
 
-/-- The ideal sheaf of an effective Cartier divisor is invertible, at the spelling in which the
-first term of the ideal short complex presents it. `DCAG.Divisors.idealShortComplex` is a
-plain definition, so instance search does not reach through its first projection. -/
+/-- The ideal sheaf of an effective Cartier divisor is invertible. -/
 local instance isInvertible_idealShortComplex_X₁ :
     DCAG.SheafOfModules.IsInvertible (DCAG.SheafOfModules.ringedSite X.sheaf).O.obj
       (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O).property
       (idealShortComplex D).X₁ :=
   isTensorInvertible_negativeTwist D
 
-/-- The structure sheaf of `X`, as a module over itself, is invertible; at the spelling in which
-the second term of the ideal short complex presents it. -/
+/-- The structure sheaf, the second term of the ideal sequence, is invertible. -/
 local instance isInvertible_idealShortComplex_X₂ :
     DCAG.SheafOfModules.IsInvertible (DCAG.SheafOfModules.ringedSite X.sheaf).O.obj
       (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O).property
       (idealShortComplex D).X₂ :=
   DCAG.SheafOfModules.isInvertible_unit _ _
 
-/-- **`(i_* 𝒪_D)[0]` is a perfect object of `D(𝒪_X)`**, for `D ⊆ X` an effective Cartier
-divisor.
-
-Its class in `D(𝒪_X)` is that of the two-term complex `(ℐ_D ⟶ 𝒪_X)` of the ideal sequence
-`0 ⟶ ℐ_D ⟶ 𝒪_X ⟶ i_* 𝒪_D ⟶ 0` ([Stacks, Tag 0C6K]), whose two terms are invertible, so this is
-`AlgebraicGeometry.RingedSite.isPerfect_singleFunctor_of_shortExact_isInvertible` at that
-sequence. It is the perfectness the proof of [Stacks, Tag 0AA4] invokes in order to apply the
-tensor-dual clause of [Stacks, Tag 08DQ] to the source `i_* 𝒪_D`. -/
+/-- For an effective Cartier divisor `i : D ⟶ X`, the module `i_* 𝒪_D` is a perfect object of
+`D(𝒪_X)`. -/
 theorem isPerfect_singleFunctor_idealShortComplex_X₃ :
     (DCAG.SheafOfModules.ringedSite X.sheaf).IsPerfect
       ((DerivedCategory.singleFunctor X.Modules 0).obj (idealShortComplex D).X₃) :=
@@ -303,19 +202,8 @@ theorem isPerfect_singleFunctor_idealShortComplex_X₃ :
     (DCAG.SheafOfModules.ringedSite X.sheaf) (idealShortComplex D)
     (idealShortComplex_shortExact D)
 
-/-- **[Stacks, Tag 0AA4], the whole content of the source's proof of it on `X`:**
-
-`R ℰom_{𝒪_X}(i_* 𝒪_D, K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]`,
-
-for every `K` in `D(𝒪_X)`, with `𝒩 = i^* 𝒪_X(D)` the normal sheaf of the effective Cartier
-divisor `D ⊆ X`.
-
-`i_* 𝒪_D` placed in degree zero is perfect
-(`DCAG.Divisors.isPerfect_singleFunctor_idealShortComplex_X₃`), so the clause
-`M ⊗^L E^∨ ≅ R ℰom(E, M)` of [Stacks, Tag 08DQ] — that is, clause (3) of [Stacks, Tag 08JJ],
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` — applies at `E = i_* 𝒪_D`, and its
-derived dual `R ℰom_{𝒪_X}(i_* 𝒪_D, 𝒪_X)` is `(i_* 𝒩)[-1]` by
-`DCAG.Divisors.idealDerivedSheafHomIso`. -/
+/-- `R𝓗om(i_* 𝒪_D, K) ≅ K ⊗^L (i_* 𝒩)[-1]` for all `K` in `D(𝒪_X)`, where `𝒩` is the normal sheaf
+of the effective Cartier divisor `D`.  See [Stacks, Tags 0AA4, 08DQ]. -/
 def divisorQuotientDualTensorIso (K : DerivedCategory X.Modules) :
     ((AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor
           (DCAG.SheafOfModules.ringedSite X.sheaf)).obj
@@ -333,5 +221,3 @@ def divisorQuotientDualTensorIso (K : DerivedCategory X.Modules) :
     G.mapIso (idealDerivedSheafHomIso D)
 
 end DCAG.Divisors
-
-end

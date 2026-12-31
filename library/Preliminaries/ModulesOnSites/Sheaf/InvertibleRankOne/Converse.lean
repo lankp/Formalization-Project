@@ -2,111 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleRankOne/Converse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
-public import Preliminaries.ModulesOnSites.Sheaf.Invertible
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# An invertible module on a space with local stalks is locally free of rank one
+# Invertible sheaves of modules on a locally ringed space are locally trivial
 
-Let `(X, 𝒪_X)` be a ringed space all of whose stalks `𝒪_{X, x}` are local rings and let `L` be an
-invertible sheaf of `𝒪_X`-modules. This file proves that `L` is finite locally free of rank one,
-which is the converse clause of [Stacks, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M).
-
-## The argument
-
-Invertibility produces a sheaf of modules `N` and a trivialization `ψ : L ⊗_{𝒪_X} N ≅ 𝒪_X`
-(Tag 0B8K, `DCAG.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit`). At a point `x` the
-induced pairing of stalks `L_x ⊗_{𝒪_{X, x}} N_x ≃ 𝒪_{X, x}` is
-`DCAG.SheafOfModules.stalkPairing`, built from the stalk of a tensor product (Tag 01CB). Two
-purely algebraic facts about that pairing carry the whole proof.
-
-First, writing `ψ⁻¹ 1` as a finite sum of pure tensors and using that `𝒪_{X, x}` is local, one
-summand pairs to a *unit*, so after rescaling there are `m₀ ∈ L_x` and `n₀ ∈ N_x` with
-`ψ_x (m₀ ⊗ n₀) = 1` (`exists_tmul_eq_one_of_isLocalRing`). This is where the local-ring
-hypothesis is used, and it is used nowhere else: without it the unit ideal can be a sum of
-non-units and no single pure tensor need trivialize the pairing. Second, once such a pair exists,
-`a ↦ a • m₀` is a *bijection* `𝒪_{X, x} → L_x` (`bijective_smul_of_tmul_eq_one`): contraction
-against `n₀` is a left inverse, and over an invertible module a one-sided inverse is two-sided
-(`Module.Invertible.rightInverse_of_leftInverse`).
-
-Spreading out, `m₀` and `n₀` are germs of sections `s` of `L` and `b` of `N` over some
-neighbourhood `U` of `x` with `ψ (s ⊗ b) = 1` in `𝒪_X(U)` (`exists_tensorPairing_eq_one_nhds`).
-That identity restricts, so the bijectivity above holds at *every* point of `U`, not just at `x`.
-Injectivity of `c ↦ c • s` on the sections over each `V ≤ U` then follows because a section of a
-sheaf whose germs all vanish vanishes, and surjectivity up to shrinking follows because every
-germ of `L` at a point of `V` is a multiple of the germ of `s`. These are exactly the two
-hypotheses of `DCAG.SheafOfModules.nonempty_over_iso_free_of_inj_of_surj`, so `L` is free of
-rank one on `U`.
-
-Note what this route does **not** need: the finite presentation of `L` that the source's proof
-takes from Tag 0B8K, and hence neither Tag 0B8J nor the clause of Tag 0B8K asserting that an
-invertible module is locally a direct summand of a finite free module. Trivializing `L` on `U`
-replaces spreading out a free stalk, because the stalk hypothesis is available at every point of
-`U` at once rather than at a single point.
+Let `X` be a ringed space whose stalks are local rings and `L` an invertible sheaf of modules on
+`X`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_tmul_eq_one_of_isLocalRing` and
-  `DCAG.SheafOfModules.bijective_smul_of_tmul_eq_one`: the two algebraic facts above, for a
-  module over a commutative ring.
-* `DCAG.SheafOfModules.exists_tensorPairing_eq_one_nhds`: sections of `L` and of `N` pairing
-  to the unit section on a neighbourhood of a given point.
-* `DCAG.SheafOfModules.bijective_smul_grpGerm_of_tensorPairing_eq_one`: at every point of that
-  neighbourhood, multiplication by the germ of `s` is a bijection from the stalk of the structure
-  sheaf onto the stalk of `L`.
-* `DCAG.SheafOfModules.nonempty_over_iso_unit_of_tensorPairing_eq_one`: the restriction of `L`
-  to that neighbourhood is isomorphic to the structure sheaf.
-* `DCAG.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible`: an invertible sheaf of
-  modules on a ringed space with local stalks is locally trivial.
-* `DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_isInvertible`: **the
-  converse clause of Tag 0B8M.** Such a sheaf of modules is finite locally free of rank one.
-* `DCAG.SheafOfModules.Invertible` also carries
-  `isFiniteLocallyFreeOfRank_one_of_isInvertible_algebraicGeometry`: the same conclusion from the
-  other spelling of invertibility in this library, obtained through
-  `DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`.
-
-## Implementation notes
-
-Two module structures on the stalk of a sheaf of modules occur in the library: the one of
-[Stacks, Tag 01CB](https://stacks.math.columbia.edu/tag/01CB)
-(`DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`), over the `CommRingCat`-valued stalk
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X x = 𝒪_{X, x}`, and Mathlib's, over the
-`RingCat`-valued stalk of `𝒪_X ⋙ forget₂ CommRingCat RingCat`. Everything here is phrased with
-the first, which is the one `stalkPairing` is stated for; the second never appears, because the
-hypotheses of `nonempty_over_iso_free_of_inj_of_surj` quantify over *sections* of the structure
-sheaf and mention no stalk of it. The germ map of Tag 01CB and the one of
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/StalkFreeCover.lean` are
-definitionally equal,
-which is what lets `DCAG.SheafOfModules.TensorStalkRingedSpace.grpGerm` and
-  `DCAG.SheafOfModules.germ` appear in the same
-computation.
-
-Everything is stated for `RingedSpace.{u, u}` and `SheafOfModules.{u}`, matching
-Tag 01CB: the site `Opens X` forces the carrier, ring and module
-universes to agree.
-
-The trivializing free module is indexed by `PUnit`, so the rank-one conclusion comes from
-`DCAG.SheafOfModules.Invertible.freeUniqueIso` rather than from an equivalence with `Fin 1`,
-and `Invertible.IsLocallyTrivial` is the intermediate predicate rather than a
-`LocalGeneratorsData` built by hand.
-
-**No Stacks attribute is attached anywhere in this file.** Tag 0B8M has three clauses: a finite
-locally free module of rank one is invertible, the converse holds when the stalks are local
-rings, and the converse fails in general. Only the second is proved here, and the equivalence
-that the second clause is usually stated as needs the first for its other direction, so an
-attribute keyed on the tag would report all three as formalized.
-
-The space universe is specialized to the universe of the sections, `RingedSpace.{u, u}`, which is
-the generality at which Tag 01CB is stated in this library and hence the limit of what
-`stalkPairing` supports. The statement of Tag 0B8M leaves the space universe free. For a
-scheme the two universes coincide, so the restriction is invisible to the intended consumers.
+* `DCAG.SheafOfModules.Invertible.isLocallyTrivial_of_isInvertible`: `L` is locally isomorphic to
+  the structure sheaf.
+* `DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_isInvertible`: `L` is finite
+  locally free of rank one.
 
 ## References
 
@@ -132,12 +78,7 @@ section LocalAlgebra
 variable {A : Type u} [CommRing A] {M P : Type u} [AddCommGroup M] [Module A M]
   [AddCommGroup P] [Module A P]
 
-/-- **A pairing over a local ring is trivialized by a single pure tensor.** If
-`Θ : M ⊗[A] P ≃ₗ[A] A` and `A` is local, then `Θ (m ⊗ n) = 1` for some `m : M` and `n : P`.
-
-Write `Θ⁻¹ 1` as a finite sum of pure tensors; their images under `Θ` sum to `1`, so they cannot
-all lie in the maximal ideal, and rescaling the second factor of a summand pairing to a unit
-produces a summand pairing to `1`. -/
+/-- A pairing over a local ring is trivialized by a single pure tensor. -/
 theorem exists_tmul_eq_one_of_isLocalRing [IsLocalRing A] (Θ : M ⊗[A] P ≃ₗ[A] A) :
     ∃ (m : M) (n : P), Θ (m ⊗ₜ n) = 1 := by
   classical
@@ -157,12 +98,7 @@ theorem exists_tmul_eq_one_of_isLocalRing [IsLocalRing A] (Θ : M ⊗[A] P ≃�
   rw [TensorProduct.tmul_smul, map_smul, ← hv, smul_eq_mul]
   exact v.inv_mul
 
-/-- **A pure tensor pairing to `1` trivializes an invertible module.** If `M` is an invertible
-`A`-module, `Θ : M ⊗[A] P ≃ₗ[A] A` and `Θ (m₀ ⊗ n₀) = 1`, then `a ↦ a • m₀` is a bijection
-`A → M`.
-
-Contraction against `n₀` is a left inverse of `a ↦ a • m₀`, and a left inverse of a linear map
-into an invertible module is automatically a right inverse. -/
+/-- A pure tensor pairing to `1` trivializes an invertible module. -/
 theorem bijective_smul_of_tmul_eq_one [Module.Invertible A M] (Θ : M ⊗[A] P ≃ₗ[A] A)
     (m₀ : M) (n₀ : P) (h : Θ (m₀ ⊗ₜ n₀) = 1) :
     Function.Bijective (fun a : A => a • m₀) := by
@@ -184,7 +120,7 @@ section Trivialization
 
 variable {X : RingedSpace.{u, u}} {L N : SheafOfModules.{u} (structureSheafRing X)}
 
-/-- The germ of Tag 01CB of a restricted section is the germ of the original section. -/
+/-- The germ of the restriction of a section is the germ of the section. -/
 private theorem grpGerm_res (M : SheafOfModules.{u} (structureSheafRing X)) {U V : Opens X.carrier}
     (f : V ⟶ U) {x : X.carrier} (hx : x ∈ V) (m : ToType (M.val.obj (op U))) :
     grpGerm X M.val x V hx (res M f m) = grpGerm X M.val x U (f.le hx) m :=
@@ -198,14 +134,8 @@ theorem module_invertible_grpGerm
     Module.Invertible (ringStalk X x) (grpStalk X L.val x) :=
   .left (stalkPairing ψ x)
 
-/-- **Sections trivializing the pairing near a point.** If the stalk of `𝒪_X` at `x` is a local
-ring, a trivialization `ψ : L ⊗ N ≅ 𝒪_X` admits sections `s` of `L` and `b` of `N` on a
-neighbourhood of `x` whose pairing is the unit section.
-
-The suffix distinguishes this from `DCAG.SheafOfModules.exists_tensorPairing_eq_one` of
-[Stacks, Tag 01CY], which starts from a given global section `s` of `L` and produces the matching
-`b` over the whole nonvanishing open of `s`; here the open is produced along with both
-sections. -/
+/-- Let `ψ : L ⊗ N ≅ 𝒪_X` be an isomorphism and let the stalk at `x` be a local ring. Then there are
+sections of `L` and `N` on a neighbourhood of `x` whose pairing is `1`. -/
 theorem exists_tensorPairing_eq_one_nhds
     (ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X))
@@ -231,9 +161,8 @@ theorem exists_tensorPairing_eq_one_nhds
   rw [Subsingleton.elim j₂ j₁] at hW
   exact hW
 
-/-- **At every point of the trivializing neighbourhood, multiplication by the germ of `s` is a
-bijection onto the stalk of `L`.** The pairing identity `ψ (s ⊗ b) = 1` is read on germs at the
-point, where `bijective_smul_of_tmul_eq_one` applies. -/
+/-- At every point of the trivializing neighbourhood, multiplication by the germ of `s` is a
+bijection onto the stalk of `L`. -/
 theorem bijective_smul_grpGerm_of_tensorPairing_eq_one
     {ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X)}
@@ -255,10 +184,45 @@ theorem grpGerm_smul_res
       = grpGerm X L.val y V hyV (d • res L f s) := by
   rw [stalkModule_germ_smul X L.val y V hyV d (res L f s), grpGerm_res L f hyV s]
 
-/-- **The trivializing section trivializes `L` on the whole neighbourhood.** Injectivity of
-`c ↦ c • s` on the sections over each `V ≤ U` holds because a section of the structure sheaf
-whose germs all vanish vanishes; local surjectivity holds because every germ of `L` at a point
-of `V` is a multiple of the germ of `s`. -/
+/-- If the germ of `s` is a basis of every stalk of `L` over `U`, then multiplication by the
+restriction of `s` is injective. -/
+private theorem injective_smul_res {U V : Opens X.carrier} (f : V ⟶ U)
+    (s : ToType (L.val.obj (op U)))
+    (h : ∀ (y : X.carrier) (hyU : y ∈ U), Function.Bijective
+      (fun a : ringStalk X y => a • grpGerm X L.val y U hyU s)) :
+    Function.Injective (fun c : ToType ((structureSheafRing X).obj.obj (op V)) =>
+      c • res L f s) := by
+  intro c c' hc
+  refine TopCat.Presheaf.section_ext X.sheaf V c c' fun y hyV => (h y (f.le hyV)).injective ?_
+  exact (grpGerm_smul_res f s y hyV c).trans ((congrArg (grpGerm X L.val y V hyV) hc).trans
+    (grpGerm_smul_res f s y hyV c').symm)
+
+/-- If the germ of `s` is a basis of every stalk of `L` over `U`, then every section of `L` over
+`V ≤ U` is locally a multiple of `s`. -/
+private theorem exists_res_eq_smul_res {U V : Opens X.carrier} (f : V ⟶ U)
+    (s : ToType (L.val.obj (op U)))
+    (h : ∀ (y : X.carrier) (hyU : y ∈ U), Function.Bijective
+      (fun a : ringStalk X y => a • grpGerm X L.val y U hyU s))
+    (t : ToType (L.val.obj (op V))) (y : X.carrier) (hyV : y ∈ V) :
+    ∃ (W : Opens X.carrier) (k : W ⟶ V), y ∈ W ∧
+      ∃ c : ToType ((structureSheafRing X).obj.obj (op W)), res L k t = c • res L (k ≫ f) s := by
+  obtain ⟨a, ha⟩ := (h y (f.le hyV)).surjective (grpGerm X L.val y V hyV t)
+  obtain ⟨W₁, hyW₁, c₁, rfl⟩ := X.presheaf.exists_germ_eq a
+  have hyW : y ∈ V ⊓ W₁ := ⟨hyV, hyW₁⟩
+  let g : V ⊓ W₁ ⟶ V := homOfLE inf_le_left
+  let c : ToType ((structureSheafRing X).obj.obj (op (V ⊓ W₁))) :=
+    resR _ (homOfLE inf_le_right : V ⊓ W₁ ⟶ W₁) c₁
+  have hge : grpGerm X L.val y (V ⊓ W₁) hyW (res L g t) =
+      grpGerm X L.val y (V ⊓ W₁) hyW (c • res L (g ≫ f) s) := by
+    refine (grpGerm_res L g hyW t).trans (ha.symm.trans (Eq.trans ?_
+      (grpGerm_smul_res (g ≫ f) s y hyW c)))
+    exact congrArg (· • grpGerm X L.val y U (f.le hyV) s)
+      (TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE inf_le_right) y hyW c₁).symm
+  obtain ⟨W₂, k, hyW₂, hres⟩ := exists_res_eq (M := L) y hyW _ _ hge
+  refine ⟨W₂, k ≫ g, hyW₂, resR _ k c, ?_⟩
+  rw [← res_res, hres, res_smul, res_res, Category.assoc]
+
+/-- The trivializing section trivializes `L` on the whole neighbourhood. -/
 theorem nonempty_over_iso_unit_of_tensorPairing_eq_one
     {ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X)}
@@ -266,74 +230,17 @@ theorem nonempty_over_iso_unit_of_tensorPairing_eq_one
     (hsb : tensorPairing ψ U s b = unitSection X U)
     [∀ y : X.carrier, IsLocalRing (ringStalk X y)] :
     Nonempty (L.over U ≅ SheafOfModules.unit ((structureSheafRing X).over U)) := by
-  classical
-  have key : ∀ (y : X.carrier) (hyU : y ∈ U), Function.Bijective
-      (fun a : ringStalk X y => a • grpGerm X L.val y U hyU s) :=
-    fun y hyU => bijective_smul_grpGerm_of_tensorPairing_eq_one hsb y hyU
-  have hsingle : ∀ {V : Opens X.carrier} (f : V ⟶ U)
-      (c : PUnit.{u + 1} → ToType ((structureSheafRing X).obj.obj (op V))),
-      ∑ i : PUnit.{u + 1}, c i • res L f s = c PUnit.unit • res L f s := by
-    intro V f c
-    simp
-  have hinj : ∀ ⦃V : Opens X.carrier⦄ (f : V ⟶ U), Function.Injective
-      (fun c : PUnit.{u + 1} → ToType ((structureSheafRing X).obj.obj (op V)) =>
-        ∑ i : PUnit.{u + 1}, c i • res L f s) := by
-    intro V f c c' hcc
-    have hcc' : c PUnit.unit • res L f s = c' PUnit.unit • res L f s := by
-      rw [← hsingle f c, ← hsingle f c']
-      exact hcc
-    have hsec : ∀ d d' : ToType (X.presheaf.obj (op V)),
-        (∀ (y : X.carrier) (hy : y ∈ V), ringGerm X y V hy d = ringGerm X y V hy d') → d = d' :=
-      fun d d' hd => TopCat.Presheaf.section_ext X.sheaf V d d' fun y hy => hd y hy
-    have hpt : c PUnit.unit = c' PUnit.unit := by
-      refine hsec _ _ fun y hyV => (key y (f.le hyV)).injective ?_
-      show ringGerm X y V hyV (c PUnit.unit) • grpGerm X L.val y U (f.le hyV) s
-        = ringGerm X y V hyV (c' PUnit.unit) • grpGerm X L.val y U (f.le hyV) s
-      rw [grpGerm_smul_res f s y hyV, grpGerm_smul_res f s y hyV]
-      exact congrArg (grpGerm X L.val y V hyV) hcc'
-    funext i
-    obtain rfl : i = PUnit.unit := rfl
-    exact hpt
-  have hsurj : ∀ ⦃V : Opens X.carrier⦄ (f : V ⟶ U)
-      (t : ToType (L.val.obj (op V))) (y : X.carrier), y ∈ V →
-      ∃ (W : Opens X.carrier) (h : W ⟶ V), y ∈ W ∧
-        ∃ c : PUnit.{u + 1} → ToType ((structureSheafRing X).obj.obj (op W)),
-          res L h t = ∑ i : PUnit.{u + 1}, c i • res L (h ≫ f) s := by
-    intro V f t y hyV
-    obtain ⟨a, ha⟩ := (key y (f.le hyV)).surjective (grpGerm X L.val y V hyV t)
-    have ha' : a • grpGerm X L.val y U (f.le hyV) s = grpGerm X L.val y V hyV t := ha
-    obtain ⟨W₁, hyW₁, c₁, hc₁⟩ := X.presheaf.exists_germ_eq a
-    have hyW : y ∈ V ⊓ W₁ := ⟨hyV, hyW₁⟩
-    set g : V ⊓ W₁ ⟶ V := homOfLE inf_le_left with hg
-    set k : V ⊓ W₁ ⟶ W₁ := homOfLE inf_le_right with hk
-    set c : ToType ((structureSheafRing X).obj.obj (op (V ⊓ W₁))) := resR _ k c₁ with hcdef
-    have hcg : ringGerm X y (V ⊓ W₁) hyW c = a := by
-      rw [hcdef, hc₁.symm]
-      exact TopCat.Presheaf.germ_res_apply X.presheaf k y hyW c₁
-    have hge : grpGerm X L.val y (V ⊓ W₁) hyW (res L g t)
-        = grpGerm X L.val y (V ⊓ W₁) hyW (c • res L (g ≫ f) s) := by
-      rw [← grpGerm_smul_res (g ≫ f) s y hyW c, hcg, ha']
-      exact grpGerm_res L g hyW t
-    obtain ⟨W₂, h₂, hyW₂, hres⟩ :=
-      exists_res_eq (M := L) y hyW (res L g t) (c • res L (g ≫ f) s) hge
-    refine ⟨W₂, h₂ ≫ g, hyW₂, fun _ => resR _ h₂ c, ?_⟩
-    have hassoc : (h₂ ≫ g) ≫ f = h₂ ≫ g ≫ f := Subsingleton.elim _ _
-    have hgoal : res L h₂ (c • res L (g ≫ f) s)
-        = resR (structureSheafRing X) h₂ c • res L ((h₂ ≫ g) ≫ f) s := by
-      rw [res_smul, res_res, hassoc]
-    rw [hsingle ((h₂ ≫ g) ≫ f) (fun _ => resR (structureSheafRing X) h₂ c), ← hgoal, ← hres]
-    exact (res_res L g h₂ t).symm
+  have key (y : X.carrier) (hyU : y ∈ U) := bijective_smul_grpGerm_of_tensorPairing_eq_one hsb y hyU
   obtain ⟨e⟩ := nonempty_over_iso_free_of_inj_of_surj (ι := PUnit.{u + 1}) L (fun _ => s)
-    (by intro V f; simpa using hinj f)
-    (by
-      intro V f t y hyV
-      obtain ⟨W, h, hyW, c, hc⟩ := hsurj f t y hyV
-      exact ⟨W, h, hyW, c, by simpa using hc⟩)
+    (fun V f c c' h => funext fun _ => injective_smul_res f s key (by simpa using h))
+    (fun V f t y hyV => by
+      obtain ⟨W, k, hyW, c, hc⟩ := exists_res_eq_smul_res f s key t y hyV
+      exact ⟨W, k, hyW, fun _ => c, by simpa using hc⟩)
   exact ⟨e ≪≫ Invertible.freeUniqueIso PUnit.{u + 1}⟩
 
 end Trivialization
 
-/-! ### The converse clause of Tag 0B8M -/
+/-! ### Locally free sheaves of rank one are invertible -/
 
 section Main
 
@@ -362,22 +269,8 @@ theorem isLocallyTrivial_of_isInvertible
   intro x _
   exact Opens.mem_iSup.mpr ⟨x, (key x).choose_spec.1⟩
 
-/-- **The converse clause of Stacks Tag 0B8M.** On a ringed space all of whose stalks
-`𝒪_{X, x}` are local rings, an invertible sheaf of `𝒪_X`-modules is finite locally free of rank
-one.
-
-Both this and `Invertible.isLocallyTrivial_of_isInvertible` live in the `Invertible` namespace,
-where the predicates they conclude live: `Invertible.IsLocallyTrivial` and
-`Invertible.IsFiniteLocallyFreeOfRank`. The same conclusion for the *other* rank predicate of
-[Stacks, Tag 01CS], `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank`, is
-`DCAG.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible` of
-`Preliminaries.SheavesOfModules.InvertibleTrivialization.Sheaf`, which deduces it from this one.
-Local triviality has only this one proof: that file imports it from here.
-
-No Stacks attribute is attached: Tag 0B8M has three clauses — the unconditional implication, this
-converse, and the counterexample showing the local-ring hypothesis cannot be dropped — and only
-this one is proved in the library, so an attribute here would report the whole tag as
-formalized. -/
+/-- On a ringed space whose stalks are local rings, an invertible sheaf of modules is finite locally
+free of rank one. -/
 theorem isFiniteLocallyFreeOfRank_one_of_isInvertible
     [IsInvertible X.presheaf (structureSheafRing X).property L] :
     Invertible.IsFiniteLocallyFreeOfRank (R := structureSheafRing X) L 1 :=

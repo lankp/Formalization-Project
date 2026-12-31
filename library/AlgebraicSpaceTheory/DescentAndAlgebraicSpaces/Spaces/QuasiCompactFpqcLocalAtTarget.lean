@@ -2,57 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactFpqcLocalAtTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparationMorphismProperties
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Coverings
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
+import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcTargetLocalityTransfer
 
 /-!
-# Quasi-compactness of morphisms of algebraic spaces is fpqc local on the base
-
-Quasi-compactness of a morphism of algebraic spaces over a scheme `S` (Stacks 03HE) is
-local on the base for the fpqc topology of Stacks 03YH. Working with
-`AlgebraicGeometry.Space.quasiCompactProperty`, the packaging of it as a
-`CategoryTheory.MorphismProperty` on the category of algebraic spaces over `S`, this file
-records that it is stable under base change and proves the locality.
+# Quasi-compact morphisms are fpqc local on the base
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompactSpace_of_finite_jointly_surjective`: a finite family
-  of quasi-compact algebraic spaces whose images cover the points of an algebraic space makes
-  that space quasi-compact. This is the finite-index form of part (1) of Stacks 040W.
-* `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace_pullback_affine`:
-  quasi-compactness of a morphism may be checked on the fibre products with the represented
-  presheaves of the affine objects of the site.
-* `AlgebraicGeometry.Space.quasiCompactMorphismProperty_pullback_snd_iff`: the packaged
-  property at the chosen fibre product of algebraic spaces is quasi-compactness of the second
-  projection of the fibre product of presheaves.
-* `AlgebraicGeometry.Space.isQuasiCompactSpace_yoneda_of_isAffine`: a represented presheaf
-  whose scheme is affine is a quasi-compact algebraic space.
-* `AlgebraicGeometry.Space.quasiCompact_isLocalAtTarget_fpqc`: Stacks 041L, at
-  `AlgebraicGeometry.Space.quasiCompactProperty`, with
-  `AlgebraicGeometry.Space.isQuasiCompact_isLocalAtTarget_fppf` its fppf form.
-
-## Implementation notes
-
-The topology on points is the one of Stacks 03BX, installed as a local instance where needed.
-
-## References
-
-* [Stacks Project, Tag 03E4](https://stacks.math.columbia.edu/tag/03E4)
-* [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
-* [Stacks Project, Tag 03HF](https://stacks.math.columbia.edu/tag/03HF)
-* [Stacks Project, Tag 03MQ](https://stacks.math.columbia.edu/tag/03MQ)
-* [Stacks Project, Tag 040W](https://stacks.math.columbia.edu/tag/040W)
-* [Stacks Project, Tag 041L](https://stacks.math.columbia.edu/tag/041L)
+* `AlgebraicGeometry.Space.isQuasiCompactSpace_of_finite_jointly_surjective`: an algebraic space
+  covered by finitely many quasi-compact ones is quasi-compact.
+* `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace_pullback_affine`: a morphism is
+  quasi-compact if its base changes to the affine schemes over the target are quasi-compact.
+* `AlgebraicGeometry.Space.quasiCompact_isLocalAtTarget_fpqc`: being quasi-compact is fpqc local on
+  the base.
 -/
 
 @[expose] public section
@@ -65,14 +35,12 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Quasi-compactness from a finite cover on points -/
-
 section Points
 
 attribute [local instance] pointTopology
 
-/-- A finite family of quasi-compact algebraic spaces over `S` whose images cover the points of
-an algebraic space `G` makes `G` quasi-compact. -/
+/-- An algebraic space over `S` whose points are covered by the images of finitely many
+quasi-compact algebraic spaces is quasi-compact. -/
 theorem isQuasiCompactSpace_of_finite_jointly_surjective {I : Type w} [Finite I]
     {Fi : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hFi : ∀ i, IsAlgebraicSpace B S hS (Fi i)) (hG : IsAlgebraicSpace B S hS G)
@@ -85,8 +53,7 @@ theorem isQuasiCompactSpace_of_finite_jointly_surjective {I : Type w} [Finite I]
   rw [← hf]
   exact isCompact_iUnion fun i ↦ isCompact_range (continuous_pointsMap B S hS (f i))
 
-/-- A represented presheaf on the big fppf site over `S` whose scheme is affine is a
-quasi-compact algebraic space. -/
+/-- An affine scheme is a quasi-compact algebraic space. -/
 theorem isQuasiCompactSpace_yoneda_of_isAffine (T : BigFppfOver B S hS)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) :
     IsQuasiCompactSpace B S hS (yoneda.obj T) := by
@@ -96,76 +63,41 @@ theorem isQuasiCompactSpace_yoneda_of_isAffine (T : BigFppfOver B S hS)
 
 end Points
 
-/-! ### Invariance under isomorphisms of the source -/
-
-/-- Precomposing a quasi-compact morphism of algebraic spaces over `S` with an isomorphism
-leaves it quasi-compact. -/
+/-- The composite of an isomorphism and a quasi-compact morphism is quasi-compact. -/
 theorem isQuasiCompact_isIso_comp {F F' G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ F')
     [IsIso e] {f : F' ⟶ G} (hf : IsQuasiCompact B S hS f) :
     IsQuasiCompact B S hS (e ≫ f) :=
   isQuasiCompact_of_isPullback B S hS
     (IsPullback.of_horiz_isIso (fst := e) (snd := e ≫ f) (f := f) (g := 𝟙 G) ⟨by simp⟩) hf
 
-/-- The converse of `AlgebraicGeometry.Space.isQuasiCompact_isIso_comp`: an isomorphism may be
-cancelled from the source of a quasi-compact morphism. -/
+/-- If the composite of an isomorphism `e` and `f` is quasi-compact, then so is `f`. -/
 theorem isQuasiCompact_of_isIso_comp {F F' G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ F')
     [IsIso e] {f : F' ⟶ G} (hf : IsQuasiCompact B S hS (e ≫ f)) :
     IsQuasiCompact B S hS f := by
   simpa using isQuasiCompact_isIso_comp B S hS (inv e) hf
 
-/-! ### Quasi-compactness as a morphism property -/
-
-/-- Quasi-compactness, as a morphism property of algebraic spaces over `S`, is stable under base
-change (Stacks 03HF). -/
-instance quasiCompactMorphismProperty_isStableUnderBaseChange :
-    (quasiCompactProperty B S hS).IsStableUnderBaseChange where
-  of_isPullback {X Y Y' Z f g f' g'} sq hg := by
-    change IsQuasiCompact B S hS g'.hom
-    have he : (sq.isoIsPullback _ _
-        (AlgebraicSpaces.isPullback_fiberProduct B S hS g f)).hom.hom ≫
-          pullback.snd g.hom f.hom = g'.hom :=
-      congrArg (fun k : Y' ⟶ X ↦ k.hom)
-        (sq.isoIsPullback_hom_snd _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS g f))
-    let e := sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS g f)
-    have _ : IsIso e.hom.hom := (ObjectProperty.ι _).map_isIso e.hom
-    rw [← he]
-    exact isQuasiCompact_isIso_comp B S hS e.hom.hom
-      (isQuasiCompact_of_isPullback B S hS (IsPullback.of_hasPullback g.hom f.hom) hg)
-
-/-- The second projection of the chosen fibre product in the category of algebraic spaces over
-`S` carries the packaged property exactly when the second projection of the fibre product of
-presheaves is quasi-compact. -/
+/-- The second projection of the fibre product of algebraic spaces over `S` is quasi-compact if and
+only if that of the fibre product of presheaves is. -/
 theorem quasiCompactMorphismProperty_pullback_snd_iff {X Y Z : AlgebraicSpaces B S hS}
     (f : X ⟶ Z) (g : Y ⟶ Z) :
     quasiCompactProperty B S hS (pullback.snd f g) ↔
       IsQuasiCompact B S hS (pullback.snd f.hom g.hom) := by
-  have he : ((IsPullback.of_hasPullback f g).isoIsPullback _ _
-      (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)).hom.hom ≫
-        pullback.snd f.hom g.hom = (pullback.snd f g).hom :=
-    congrArg (fun k : pullback f g ⟶ Y ↦ k.hom)
-      ((IsPullback.of_hasPullback f g).isoIsPullback_hom_snd _ _
-        (AlgebraicSpaces.isPullback_fiberProduct B S hS f g))
-  let e := (IsPullback.of_hasPullback f g).isoIsPullback _ _
+  have : (quasiCompactProperty B S hS).IsStableUnderBaseChange :=
+    isQuasiCompact_isStableUnderBaseChange B S hS
+  have : (quasiCompactProperty B S hS).RespectsIso :=
+    MorphismProperty.IsStableUnderBaseChange.respectsIso
+  exact (quasiCompactProperty B S hS).pullback_snd_iff_of_isPullback
     (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  have _ : IsIso e.hom.hom := (ObjectProperty.ι _).map_isIso e.hom
-  refine ⟨fun h ↦ isQuasiCompact_of_isIso_comp B S hS e.hom.hom (he ▸ h), fun h ↦ ?_⟩
-  change IsQuasiCompact B S hS (pullback.snd f g).hom
-  rw [← he]
-  exact isQuasiCompact_isIso_comp B S hS e.hom.hom h
 
-/-- Quasi-compactness of the second projection of a fibre product of presheaves, from
-quasi-compactness of the first projection of the symmetric fibre product. -/
+/-- The projection `F ×[H] G ⟶ G` is quasi-compact if the projection `G ×[H] F ⟶ G` is. -/
 theorem isQuasiCompact_pullback_snd_of_fst {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H)
     (g : G ⟶ H) (h : IsQuasiCompact B S hS (pullback.fst g f)) :
     IsQuasiCompact B S hS (pullback.snd f g) := by
   rw [← pullbackSymmetry_hom_comp_fst]
   exact isQuasiCompact_isIso_comp B S hS _ h
 
-/-! ### Reduction to affine test objects -/
-
-/-- Quasi-compactness of a morphism of algebraic spaces over `S` may be tested on the
-represented presheaves of the affine objects of the site: if every such fibre product is a
-quasi-compact algebraic space, then the morphism is quasi-compact. -/
+/-- A morphism `f : F ⟶ G` of algebraic spaces over `S` is quasi-compact if its base changes to the
+affine schemes over `G` are quasi-compact algebraic spaces. -/
 theorem isQuasiCompact_of_isQuasiCompactSpace_pullback_affine
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
     (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G)
@@ -187,13 +119,10 @@ theorem isQuasiCompact_of_isQuasiCompactSpace_pullback_affine
   rw [isJointlySurjective_const_iff]
   exact surjective_pointsMap_of_isPullback B S hS
     (IsPullback.of_hasPullback a (pullback.fst k f))
-    ((surjective_iff_surjective_pointsMap B S hS Z hZ U a).mp hasurj)
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS Z hZ U a).mp hasurj)
 
-/-! ### Joint surjectivity transported from the underlying schemes -/
-
-/-- A family of morphisms of the big fppf site over `S` which is jointly surjective on the
-points of the underlying schemes is jointly surjective on the points of the represented
-presheaves. -/
+/-- A jointly surjective family of morphisms of schemes is jointly surjective on the points of the
+associated algebraic spaces. -/
 theorem exists_pointsMap_yonedaMap_eq_of_jointly_surjective {I : Type w}
     {T : BigFppfOver B S hS} {U : I → BigFppfOver B S hS} (g : ∀ i, U i ⟶ T)
     (hg : ∀ x : (BigFppfOver.toScheme B S hS).obj T,
@@ -204,96 +133,63 @@ theorem exists_pointsMap_yonedaMap_eq_of_jointly_surjective {I : Type w}
   obtain ⟨i, y, hy⟩ := hg (pointsToScheme B S hS T x)
   exact ⟨i, (pointsEquivScheme B S hS (U i)).symm y,
     injective_pointsToScheme B S hS T (by
-      rw [pointsToScheme_pointsMap]
+      rw [pointsToScheme_pointsMap_yoneda]
       exact congrArg ((BigFppfOver.toScheme B S hS).map (g i))
         ((pointsEquivScheme B S hS (U i)).apply_symm_apply y) |>.trans hy)⟩
 
-/-! ### Stacks 041L -/
+/-- Let `f : F ⟶ G` and `h : H ⟶ G` be morphisms, and let `u : U ⟶ H` be a morphism from an affine
+scheme such that `u ≫ h` factors through `g : G' ⟶ G`. If the base change of `f` along `g` is
+quasi-compact, then `U ×[H] (H ×[G] F)` is a quasi-compact algebraic space. -/
+private theorem isQuasiCompactSpace_pullback_of_comp_eq {F G G' H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (f : F ⟶ G) {g : G' ⟶ G} {h : H ⟶ G} {U : BigFppfOver B S hS} {u : yoneda.obj U ⟶ H}
+    {a : yoneda.obj U ⟶ G'} (ha : a ≫ g = u ≫ h) (hf : IsQuasiCompact B S hS (pullback.snd f g))
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U)) :
+    IsQuasiCompactSpace B S hS (pullback u (pullback.fst h f)) :=
+  isQuasiCompactSpace_of_iso B S hS
+    (pullbackSymmetry a (pullback.snd f g) ≪≫ pullbackLeftPullbackSndIso f g a ≪≫
+      pullbackSymmetry f (a ≫ g) ≪≫ pullback.congrHom ha rfl ≪≫
+      (pullbackRightPullbackFstIso h f u).symm)
+    (hf (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
+      (isQuasiCompactSpace_yoneda_of_isAffine B S hS U hU) a)
 
-/-- Quasi-compactness of morphisms of algebraic spaces over `S` is local on
-the base for the fpqc topology. -/
-@[stacks 041L, sga "4 IV 8.5.5" "more general"]
+/-- **Stacks 041L.** Being quasi-compact is local on the base for the fpqc topology on the
+algebraic spaces over `S`. See also [SGA, 4 IV 8.5.5]. -/
+@[stacks 041L]
 instance quasiCompact_isLocalAtTarget_fpqc :
     (quasiCompactProperty B S hS).IsLocalAtTarget
       (Topology.precoverage.{u, v} .fpqc B S hS) := by
-  classical
-  refine MorphismProperty.IsLocalAtTarget.mk_of_iff
-    (P := quasiCompactProperty B S hS)
-    (K := Topology.precoverage.{u, v} .fpqc B S hS) fun X Y f R hR ↦
-      ⟨fun hf U g _ _ ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback
-        (IsPullback.of_hasPullback f g) hf, fun hlocal ↦ ?_⟩
-  obtain ⟨I, Yi, gi, rfl, hcover⟩ := hR
-  have hlocal' (i : I) : IsQuasiCompact B S hS (pullback.snd f.hom (gi i).hom) :=
-    (quasiCompactMorphismProperty_pullback_snd_iff B S hS f (gi i)).mp
-      (hlocal (gi i) (.mk i))
+  have : (quasiCompactProperty B S hS).IsStableUnderBaseChange :=
+    isQuasiCompact_isStableUnderBaseChange B S hS
+  refine MorphismProperty.IsLocalAtTarget.mk_of_iff (P := quasiCompactProperty B S hS) ?_
+  rintro X Y f _ ⟨I, Yi, gi, rfl, hcover⟩
+  refine ⟨fun hf _ g _ _ ↦ (quasiCompactProperty B S hS).pullback_snd f g hf, fun hlocal ↦ ?_⟩
   refine isQuasiCompact_of_isQuasiCompactSpace_pullback_affine B S hS X.property Y.property
     f.hom fun T hT h ↦ ?_
-  obtain ⟨U, hfinite, hU, hfactor⟩ := hcover.2.2.2 ⟨T, hT⟩ h
-  have _ : Finite U.I₀ := hfinite
-  let inc := BigAffineFppf.inclusion B S hS
-  let uj (j : U.I₀) : yoneda.obj (inc.obj (U.X j)) ⟶ yoneda.obj T :=
-    yoneda.map (inc.map (U.f j))
-  have hTalg : IsAlgebraicSpace B S hS (yoneda.obj T) := isAlgebraicSpace_yoneda B S hS T
-  have hQ : IsAlgebraicSpace B S hS (pullback h f.hom) :=
-    isAlgebraicSpace_pullback B S hS h f.hom hTalg X.property Y.property
-  have hQj (j : U.I₀) :
-      IsQuasiCompactSpace B S hS (pullback (uj j) (pullback.fst h f.hom)) := by
-    obtain ⟨i, a, ha⟩ := hfactor j
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj (inc.obj (U.X j))) :=
-      (U.X j).property
-    refine isQuasiCompactSpace_of_iso B S hS
-      (pullback.congrHom ha rfl ≪≫ (pullbackRightPullbackFstIso h f.hom (uj j)).symm)
-      (isQuasiCompactSpace_of_iso B S hS
-        (pullbackSymmetry a (pullback.snd f.hom (gi i).hom) ≪≫
-          pullbackLeftPullbackSndIso f.hom (gi i).hom a ≪≫
-          pullbackSymmetry f.hom (a ≫ (gi i).hom)) ?_)
-    exact hlocal' i (yoneda.obj (inc.obj (U.X j)))
-      (isAlgebraicSpace_yoneda B S hS _)
-      ((isQuasiCompactSpace_iff_compactSpace_points B S hS _
-        (isAlgebraicSpace_yoneda B S hS _)).mpr
-        (compactSpace_points_yoneda B S hS (inc.obj (U.X j)))) a
-  have hschemes : ∀ x : (BigFppfOver.toScheme B S hS).obj T,
-      ∃ j, ∃ y, (BigFppfOver.toScheme B S hS).map (inc.map (U.f j)) y = x := by
-    have hmap : Presieve.map (BigAffineFppf.toScheme B S hS) U.presieve₀ =
-        Presieve.ofArrows (fun j ↦ (BigAffineFppf.toScheme B S hS).obj (U.X j))
-          fun j ↦ (BigAffineFppf.toScheme B S hS).map (U.f j) := by
-      simp [PreZeroHypercover.presieve₀]
-    change Presieve.map (BigAffineFppf.toScheme B S hS) U.presieve₀ ∈
-        Scheme.qcPrecoverage _ ∧
-      Presieve.map (BigAffineFppf.toScheme B S hS) U.presieve₀ ∈
-        Scheme.precoverage @Flat _ at hU
-    rw [hmap] at hU
-    have hflat := hU.2
-    change Presieve.ofArrows
-        (fun j ↦ (BigAffineFppf.toScheme B S hS).obj (U.X j))
-        (fun j ↦ (BigAffineFppf.toScheme B S hS).map (U.f j)) ∈
-      Scheme.jointlySurjectivePrecoverage
-        ((BigAffineFppf.toScheme B S hS).obj ⟨T, hT⟩) ∧ _ at hflat
-    exact (Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff Scheme.forget).mp
-      hflat.1
+  obtain ⟨U, _, hU, hfactor⟩ := hcover.2.2.2 ⟨T, hT⟩ h
+  let uj (j : U.I₀) := (BigAffineFppf.inclusion B S hS).map (U.f j)
+  have hTalg := isAlgebraicSpace_yoneda B S hS T
+  have hQ := isAlgebraicSpace_pullback B S hS h f.hom hTalg X.property Y.property
+  have hschemes (x : (BigFppfOver.toScheme B S hS).obj T) :
+      ∃ j y, (BigFppfOver.toScheme B S hS).map (uj j) y = x := by
+    rw [PreZeroHypercover.presieve₀, Presieve.map_ofArrows] at hU
+    exact ((Scheme.ofArrows_mem_precoverage_iff _).1 hU.2).1 x
   refine isQuasiCompactSpace_of_finite_jointly_surjective B S hS
-    (fun j ↦ isAlgebraicSpace_pullback B S hS (uj j) (pullback.fst h f.hom)
+    (fun j ↦ isAlgebraicSpace_pullback B S hS (yoneda.map (uj j)) (pullback.fst h f.hom)
       (isAlgebraicSpace_yoneda B S hS _) hQ hTalg)
-    hQ (fun j ↦ pullback.snd (uj j) (pullback.fst h f.hom)) ?_ hQj
-  rw [isJointlySurjective_iff]
-  intro z
-  obtain ⟨j, y, hy⟩ := exists_pointsMap_yonedaMap_eq_of_jointly_surjective B S hS
-    (fun j ↦ inc.map (U.f j)) hschemes
-    (pointsMap B S hS (pullback h f.hom) (pullback.fst h f.hom) z)
-  obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS
-    (IsPullback.of_hasPullback (uj j) (pullback.fst h f.hom)) y z hy
-  exact ⟨j, w, hw⟩
+    hQ (fun j ↦ pullback.snd (yoneda.map (uj j)) (pullback.fst h f.hom)) ?_ fun j ↦ ?_
+  · refine (isJointlySurjective_iff B S hS _ _).2 fun z ↦ ?_
+    obtain ⟨j, y, hy⟩ := exists_pointsMap_yonedaMap_eq_of_jointly_surjective B S hS uj hschemes
+      (pointsMap B S hS (pullback h f.hom) (pullback.fst h f.hom) z)
+    obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS
+      (IsPullback.of_hasPullback (yoneda.map (uj j)) (pullback.fst h f.hom)) y z hy
+    exact ⟨j, w, hw⟩
+  · obtain ⟨i, a, ha⟩ := hfactor j
+    exact isQuasiCompactSpace_pullback_of_comp_eq B S hS f.hom ha
+      ((quasiCompactMorphismProperty_pullback_snd_iff B S hS f (gi i)).1 (hlocal (gi i) (.mk i)))
+      (U.X j).property
 
-/-- Quasi-compactness of morphisms of algebraic spaces over `S` is local on the base for the
-fpqc topology: `AlgebraicGeometry.Space.quasiCompact_isLocalAtTarget_fpqc` under a second name. -/
-instance isQuasiCompact_isLocalAtTarget_fpqc :
-    (quasiCompactProperty B S hS).IsLocalAtTarget
-      (Topology.precoverage.{u, v} .fpqc B S hS) :=
-  quasiCompact_isLocalAtTarget_fpqc B S hS
-
-/-- Quasi-compactness of a morphism of algebraic spaces over `S` is local at the target for the
-fppf topology. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- Being quasi-compact is local on the base for the fppf topology on the algebraic spaces over
+`S`. See also [SGA, 4 IV 8.5.5]. -/
 instance isQuasiCompact_isLocalAtTarget_fppf :
     (quasiCompactProperty B S hS).IsLocalAtTarget
       (Topology.precoverage.{u, v} .fppf B S hS) :=

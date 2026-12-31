@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedSigmaDistribution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,67 +12,30 @@ public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorShiftCa
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ZeroDifferentialCoproduct
 
 /-!
-# Distributing the derived tensor product over `ℤ`-indexed direct sums on a ringed site
+# The derived tensor product and direct sums indexed by the integers
 
-Let `(C, O)` be a ringed site.  The implication `(2) ⟹ (1)` of [Stacks, Tag 0FPY] tensors
-`M = ⨁_n ℋ^n[-n]` against `N = ⨁_m (ℋ^m)^{-1}[m]` in `D(O)` and has to move `⊗^𝐋` past the two
-direct sums, cancel the shifts in the diagonal terms and recognise the sum of the factors as the
-monoidal unit.  This file provides those four moves, for a ringed site and at the index type `ℤ`.
-
-The index type is the point.  The preservation results of
-`Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorCoproducts` are stated for an
-index type in the site's own universe `u`, while the index of Tag 0FPY is `ℤ`, which is not in
-`u`; a universe shrink along `Discrete.equivalence Equiv.ulift`
-(`CategoryTheory.Limits.preservesColimitsOfShape_discrete_shrink`) is therefore interposed in
-every statement below.
-
-## Main results
-
-* `DCAG.SheafOfModules.DerivedMonoidal.preservesColimitsOfShape_derivedTensorRight`: the
-  right-hand tensor functor preserves direct sums indexed by the site's universe, which the
-  commutativity constraint of Tag 0FPT reduces to the left-hand statement.
-* `DCAG.SheafOfModules.DerivedMonoidal.preservesCoproductsInt_derivedTensorLeft` and
-  `preservesCoproductsInt_derivedTensorRight`: the same at `ℤ`.
-* `DCAG.SheafOfModules.DerivedMonoidal.preservesColimitsOfShape_singleFunctor`: placing a
-  module in a fixed degree preserves `ℤ`-indexed direct sums.
-* `DCAG.SheafOfModules.DerivedMonoidal.isZero_tensorObj_of_isZero_left` and
-  `isZero_tensorObj_of_isZero_right`: a zero object of `D(O)` tensored with anything is a zero
-  object.
+Let `(C, O)` be a ringed site. The derived tensor product on `D(O)` commutes with direct sums over
+`ℤ`, and opposite shifts of the two factors cancel.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedMonoidal.sigmaDerivedTensorLeftIso` and
-  `sigmaDerivedTensorRightIso`: `K ⊗^𝐋 ⨁_n A n ≅ ⨁_n (K ⊗^𝐋 A n)` and the same in the first
-  variable.
-* `DCAG.SheafOfModules.DerivedMonoidal.sigmaSingleIso`: `(⨁_n G n)[0] ≅ ⨁_n (G n)[0]`.
-* `DCAG.SheafOfModules.DerivedMonoidal.derivedUnitIsoSingle`: the unit of `D(O)` is the
-  structure sheaf in degree zero.
-* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorShiftCancelIso` and
-  `derivedTensorSingleShiftCancelIso`: `M⟦-n⟧ ⊗^𝐋 N⟦n⟧ ≅ M ⊗^𝐋 N`, and its reading on two
-  modules placed in the degrees `n` and `-n`.
+* `DCAG.SheafOfModules.DerivedMonoidal.sigmaDerivedTensorLeftIso`,
+  `DCAG.SheafOfModules.DerivedMonoidal.sigmaDerivedTensorRightIso`: the isomorphisms for a direct
+  sum in one factor.
+* `DCAG.SheafOfModules.DerivedMonoidal.sigmaSingleIso`: a direct sum of modules in degree zero.
+* `DCAG.SheafOfModules.DerivedMonoidal.derivedTensorSingleShiftCancelIso`: the isomorphism
+  `A[n] ⊗^𝐋 B[-n] ≅ A[0] ⊗^𝐋 B[0]`.
 
-## Implementation notes
+## Main results
 
-Every statement here is the ringed-site form of a statement that the library already had at a
-ringed space only, in `DCAG.Cohomology.MonoidalDerived`; the ringed-space declarations are
-reduced to these, since `DCAG.Cohomology.MonoidalDerived.derivedCategoryMonoidalCategory X` is
-`derivedMonoidal X.sheaf` at the site of opens of `X`, so nothing is transported in either
-direction.  The generalisation is what the ringed-site implication `(2) ⟹ (1)` of Tag 0FPY
-consumes: a general site has no points, so the ringed-space statements are not applicable to it
-and were not usable as they stood.
-
-`HasCoproducts.{u} (DerivedModules R)` is introduced by `letI` in every statement that mentions a
-direct sum, from `DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory`: it is not an
-instance, because the derived category is only locally small after Tag 0A5L.
+* `DCAG.SheafOfModules.DerivedMonoidal.isZero_derivedTensorSingle_shift`: the vanishing of
+  `A[a] ⊗^𝐋 B[b]` from that of `A[0] ⊗^𝐋 B[0]`.
 
 ## References
 
-* [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY) — the implication
-  `(2) ⟹ (1)` on a ringed site, whose assembly consumes all of this.
-* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT) — the symmetric monoidal
-  structure of `D(O)`.
-* [Stacks Project, Tag 0A5L](https://stacks.math.columbia.edu/tag/0A5L) — direct sums in the
-  derived category.
+* [Stacks Project, Tag 0FPY](https://stacks.math.columbia.edu/tag/0FPY)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
+* [Stacks Project, Tag 0A5L](https://stacks.math.columbia.edu/tag/0A5L)
 -/
 
 @[expose] public noncomputable section
@@ -96,9 +60,7 @@ variable [HasDerivedCategory.{d} (Mod R)]
 
 /-! ### Preservation of direct sums by the two tensor functors -/
 
-/-- **`- ⊗^𝐋 K` preserves direct sums indexed by the site's universe.**  The commutativity
-constraint of Tag 0FPT identifies it with `K ⊗^𝐋 -`, which is
-`preservesColimitsOfShape_derivedTensorLeft`. -/
+/-- The functor `- ⊗^𝐋 K` preserves direct sums indexed by a type in the universe of the site. -/
 theorem preservesColimitsOfShape_derivedTensorRight (K : DerivedModules R) (ι : Type u) :
     letI := derivedMonoidal R
     letI := derivedSymmetric R
@@ -108,9 +70,7 @@ theorem preservesColimitsOfShape_derivedTensorRight (K : DerivedModules R) (ι :
   let := preservesColimitsOfShape_derivedTensorLeft R K ι
   exact preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight K)
 
-/-- **`K ⊗^𝐋 -` preserves `ℤ`-indexed direct sums.**  This is
-`preservesColimitsOfShape_derivedTensorLeft` at `ULift.{u} ℤ`, shrunk to `ℤ`: the index type of
-the generic statement must lie in the site's universe, and `ℤ` does not. -/
+/-- The functor `K ⊗^𝐋 -` preserves direct sums over `ℤ`. -/
 theorem preservesCoproductsInt_derivedTensorLeft (K : DerivedModules R) :
     letI := derivedMonoidal R
     PreservesColimitsOfShape (Discrete ℤ) (MonoidalCategory.tensorLeft K) := by
@@ -118,8 +78,7 @@ theorem preservesCoproductsInt_derivedTensorLeft (K : DerivedModules R) :
   let := preservesColimitsOfShape_derivedTensorLeft R K (ULift.{u} ℤ)
   exact preservesColimitsOfShape_discrete_shrink.{u} _ _
 
-/-- **`- ⊗^𝐋 K` preserves `ℤ`-indexed direct sums**, the variable in which the assembly of
-`(2) ⟹ (1)` of Tag 0FPY distributes over `⨁_n ℋ^n[-n]`. -/
+/-- The functor `- ⊗^𝐋 K` preserves direct sums over `ℤ`. -/
 theorem preservesCoproductsInt_derivedTensorRight (K : DerivedModules R) :
     letI := derivedMonoidal R
     letI := derivedSymmetric R
@@ -131,46 +90,38 @@ theorem preservesCoproductsInt_derivedTensorRight (K : DerivedModules R) :
 
 /-! ### The distribution isomorphisms -/
 
-/-- **Distributing `⊗^𝐋` over a direct sum in the second variable**:
-`K ⊗^𝐋 ⨁_n A n ≅ ⨁_n (K ⊗^𝐋 A n)` in `D(O)`. -/
+/-- The isomorphism `K ⊗^𝐋 ⨁_n A_n ≅ ⨁_n (K ⊗^𝐋 A_n)` in `D(O)`. -/
 def sigmaDerivedTensorLeftIso (K : DerivedModules R) (A : ℤ → DerivedModules R) :
     letI := derivedMonoidal R
     letI : HasCoproducts.{u} (DerivedModules R) :=
       DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
     MonoidalCategory.tensorObj K (∐ A) ≅
-      ∐ fun n : ℤ => MonoidalCategory.tensorObj K (A n) :=
+      ∐ fun n : ℤ ↦ MonoidalCategory.tensorObj K (A n) :=
   letI := derivedMonoidal R
   letI : HasCoproducts.{u} (DerivedModules R) :=
     DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
   letI := preservesCoproductsInt_derivedTensorLeft.{u, d} R K
   preservesColimitIso (MonoidalCategory.tensorLeft K) (Discrete.functor A) ≪≫
-    HasColimit.isoOfNatIso (Discrete.natIso fun _ => Iso.refl _)
+    HasColimit.isoOfNatIso (Discrete.natIso fun _ ↦ Iso.refl _)
 
-/-- **Distributing `⊗^𝐋` over a direct sum in the first variable**:
-`(⨁_n A n) ⊗^𝐋 K ≅ ⨁_n (A n ⊗^𝐋 K)` in `D(O)`. -/
+/-- The isomorphism `(⨁_n A_n) ⊗^𝐋 K ≅ ⨁_n (A_n ⊗^𝐋 K)` in `D(O)`. -/
 def sigmaDerivedTensorRightIso (K : DerivedModules R) (A : ℤ → DerivedModules R) :
     letI := derivedMonoidal R
     letI : HasCoproducts.{u} (DerivedModules R) :=
       DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
     MonoidalCategory.tensorObj (∐ A) K ≅
-      ∐ fun n : ℤ => MonoidalCategory.tensorObj (A n) K :=
+      ∐ fun n : ℤ ↦ MonoidalCategory.tensorObj (A n) K :=
   letI := derivedMonoidal R
   letI := derivedSymmetric R
   letI : HasCoproducts.{u} (DerivedModules R) :=
     DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
   letI := preservesCoproductsInt_derivedTensorRight.{u, d} R K
   preservesColimitIso (MonoidalCategory.tensorRight K) (Discrete.functor A) ≪≫
-    HasColimit.isoOfNatIso (Discrete.natIso fun _ => Iso.refl _)
+    HasColimit.isoOfNatIso (Discrete.natIso fun _ ↦ Iso.refl _)
 
 /-! ### Zero objects and the tensor product -/
 
-/-- **A zero object of `D(O)` tensored on the right with anything is a zero object.**
-
-`MonoidalPreadditive (DerivedModules R)` is not available for the derived tensor product of Tag
-0FPT, so this cannot be read off `MonoidalCategory.whiskerRight_zero`.  What is available is
-that `- ⊗^𝐋 B` preserves direct sums indexed by any type of the site's universe
-(`preservesColimitsOfShape_derivedTensorRight`); an empty index gives preservation of the initial
-object, and in a category with a zero object an initial object is a zero object. -/
+/-- The derived tensor product of a zero object with any object is zero. -/
 theorem isZero_tensorObj_of_isZero_left (B : DerivedModules R) {Z : DerivedModules R}
     (hZ : IsZero Z) :
     letI := derivedMonoidal R
@@ -185,10 +136,7 @@ theorem isZero_tensorObj_of_isZero_left (B : DerivedModules R) {Z : DerivedModul
 
 /-! ### Modules in a single degree and direct sums -/
 
-/-- **Placing a module in a fixed degree preserves `ℤ`-indexed direct sums.**  The single functor
-on complexes preserves all colimits and `Q` preserves direct sums indexed by the site's universe
-(Tag 0A5L at the locally small model), so the composite preserves those indexed by
-`ULift.{u} ℤ`, hence by `ℤ`. -/
+/-- The functor that puts a module in a fixed degree of `D(O)` preserves direct sums over `ℤ`. -/
 theorem preservesColimitsOfShape_singleFunctor (a : ℤ) :
     PreservesColimitsOfShape (Discrete ℤ) (DerivedCategory.singleFunctor (Mod R) a) := by
   have h₁ : PreservesColimitsOfShape (Discrete (ULift.{u} ℤ))
@@ -207,23 +155,19 @@ theorem preservesColimitsOfShape_singleFunctor (a : ℤ) :
       (DerivedCategory.singleFunctorIsoCompQ (Mod R) a)).2 h₃
   exact preservesColimitsOfShape_discrete_shrink.{u} _ _
 
-/-- **The direct sum of a family of modules, placed in degree zero**: `(⨁_n G n)[0] ≅ ⨁_n (G n)[0]`
-in `D(O)`, for a `ℤ`-indexed family of `O`-modules.  This is
-`preservesColimitsOfShape_singleFunctor`, read as an isomorphism. -/
+/-- The isomorphism `(⨁_n G_n)[0] ≅ ⨁_n G_n[0]` in `D(O)` for modules `G_n`. -/
 def sigmaSingleIso (G : ℤ → Mod R) [HasCoproduct G] :
     letI : HasCoproducts.{u} (DerivedModules R) :=
       DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
     (DerivedCategory.singleFunctor (Mod R) 0).obj (∐ G) ≅
-      ∐ fun n : ℤ => (DerivedCategory.singleFunctor (Mod R) 0).obj (G n) :=
+      ∐ fun n : ℤ ↦ (DerivedCategory.singleFunctor (Mod R) 0).obj (G n) :=
   letI : HasCoproducts.{u} (DerivedModules R) :=
     DCAG.SmallDerivedCategory.hasCoproducts_derivedCategory _
   letI := preservesColimitsOfShape_singleFunctor.{u, d} R 0
   preservesColimitIso (DerivedCategory.singleFunctor (Mod R) 0) (Discrete.functor G) ≪≫
-    HasColimit.isoOfNatIso (Discrete.natIso fun _ => Iso.refl _)
+    HasColimit.isoOfNatIso (Discrete.natIso fun _ ↦ Iso.refl _)
 
-/-- **The unit of `D(O)` is the structure sheaf in degree zero.**  This is the `unitIso` field of
-`symmetricMonoidalDerived`, read through the identification of `DerivedCategory.singleFunctor`
-with the single functor on complexes followed by `Q`. -/
+/-- The unit of `D(O)` is the structure sheaf in degree zero. -/
 def derivedUnitIsoSingle :
     letI := derivedMonoidal R
     𝟙_ (DerivedModules R) ≅
@@ -236,27 +180,18 @@ def derivedUnitIsoSingle :
 
 /-! ### Cancelling the shifts -/
 
-/-- **Opposite shifts cancel in the derived tensor product**: `M⟦-n⟧ ⊗^𝐋 N⟦n⟧ ≅ M ⊗^𝐋 N` in
-`D(O)`.
-
-This is `CategoryTheory.MonoidalCategory.shiftNegTensorShiftIso` at the monoidal structure of Tag
-0FPT, whose two hypotheses are `commShift_derivedTensorLeft` and `commShift_derivedTensorRight`.
-No coherence between the two commutations is used. -/
+/-- The isomorphism `M[-n] ⊗^𝐋 N[n] ≅ M ⊗^𝐋 N` in `D(O)`. -/
 def derivedTensorShiftCancelIso (M N : DerivedModules R) (n : ℤ) :
     letI := derivedMonoidal R
     MonoidalCategory.tensorObj ((shiftFunctor (DerivedModules R) (-n)).obj M)
         ((shiftFunctor (DerivedModules R) n).obj N) ≅
       MonoidalCategory.tensorObj M N :=
   letI := derivedMonoidal R
-  letI := fun K : DerivedModules R => commShift_derivedTensorLeft.{u, d} R K
-  letI := fun K : DerivedModules R => commShift_derivedTensorRight.{u, d} R K
+  letI := fun K : DerivedModules R ↦ commShiftDerivedTensorLeft.{u, d} R K
+  letI := fun K : DerivedModules R ↦ commShiftDerivedTensorRight.{u, d} R K
   MonoidalCategory.shiftNegTensorShiftIso M N n
 
-/-- **The cancellation of the shifts in the diagonal term of `(2) ⟹ (1)` of Tag 0FPY**:
-`A[n] ⊗^𝐋 B[-n] ≅ A[0] ⊗^𝐋 B[0]` in `D(O)`, for two `O`-modules `A` and `B`.
-
-This is `derivedTensorShiftCancelIso` composed with the identification `A[n] = (A[0])⟦-n⟧` of
-`DerivedCategory.singleFunctors`, which is `SingleFunctors.shiftIso` at `(-n) + n = 0`. -/
+/-- The isomorphism `A[n] ⊗^𝐋 B[-n] ≅ A[0] ⊗^𝐋 B[0]` in `D(O)` for modules `A` and `B`. -/
 def derivedTensorSingleShiftCancelIso (A B : Mod R) (n : ℤ) :
     letI := derivedMonoidal R
     MonoidalCategory.tensorObj ((DerivedCategory.singleFunctor (Mod R) n).obj A)
@@ -265,8 +200,8 @@ def derivedTensorSingleShiftCancelIso (A B : Mod R) (n : ℤ) :
         ((DerivedCategory.singleFunctor (Mod R) 0).obj B) :=
   letI := derivedMonoidal R
   MonoidalCategory.tensorIso
-      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-n) n 0 (by omega)).app A).symm
-      (((DerivedCategory.singleFunctors (Mod R)).shiftIso n (-n) 0 (by omega)).app B).symm ≪≫
+      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-n) n 0 (by lia)).app A).symm
+      (((DerivedCategory.singleFunctors (Mod R)).shiftIso n (-n) 0 (by lia)).app B).symm ≪≫
     derivedTensorShiftCancelIso.{u, d} R _ _ n
 
 /-- A shift of a zero object of `D(O)` is a zero object: the shift is an additive functor, so it
@@ -277,15 +212,8 @@ theorem isZero_shift {Z : DerivedModules R} (hZ : IsZero Z) (k : ℤ) :
     ((shiftFunctor (DerivedModules R) k).mapIso hZ.isoZero ≪≫
       (shiftFunctor (DerivedModules R) k).mapZeroObject)
 
-/-- **The vanishing of a derived tensor product of two modules in degree zero propagates to every
-pair of degrees**: if `A[0] ⊗^𝐋 B[0]` is a zero object of `D(O)` then so is `A[a] ⊗^𝐋 B[b]`, for
-all integers `a` and `b`.
-
-Both single functors are shifts of the degree-zero one (`DerivedCategory.singleFunctors`), both
-tensor functors commute with the shift (`commShift_derivedTensorLeft` and
-`commShift_derivedTensorRight`), and a shift of a zero object is a zero object.  The off-diagonal
-terms of the assembly of `(2) ⟹ (1)` of Tag 0FPY are killed in the degrees `a = n`, `b = -m`,
-while the vanishing available is in degree zero. -/
+/-- If `A[0] ⊗^𝐋 B[0]` is zero in `D(O)`, then so is `A[a] ⊗^𝐋 B[b]` for all integers `a` and
+`b`. -/
 theorem isZero_derivedTensorSingle_shift (A B : Mod R) (a b : ℤ)
     (hz : letI := derivedMonoidal R
       IsZero (MonoidalCategory.tensorObj
@@ -296,12 +224,12 @@ theorem isZero_derivedTensorSingle_shift (A B : Mod R) (a b : ℤ)
       ((DerivedCategory.singleFunctor (Mod R) a).obj A)
       ((DerivedCategory.singleFunctor (Mod R) b).obj B)) := by
   let := derivedMonoidal R
-  let := fun K : DerivedModules R => commShift_derivedTensorLeft.{u, d} R K
-  let := fun K : DerivedModules R => commShift_derivedTensorRight.{u, d} R K
+  let := fun K : DerivedModules R ↦ commShiftDerivedTensorLeft.{u, d} R K
+  let := fun K : DerivedModules R ↦ commShiftDerivedTensorRight.{u, d} R K
   refine IsZero.of_iso (isZero_shift.{u, d} R (isZero_shift.{u, d} R hz (-b)) (-a)) ?_
   refine MonoidalCategory.tensorIso
-      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-a) a 0 (by omega)).app A).symm
-      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-b) b 0 (by omega)).app B).symm ≪≫
+      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-a) a 0 (by lia)).app A).symm
+      (((DerivedCategory.singleFunctors (Mod R)).shiftIso (-b) b 0 (by lia)).app B).symm ≪≫
     ?_
   refine ((MonoidalCategory.tensorRight
       ((shiftFunctor (DerivedModules R) (-b)).obj

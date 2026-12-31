@@ -58,7 +58,7 @@ import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
 import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.ShriekComposition
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FiniteTwistedInverseImage
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
@@ -74,7 +74,7 @@ import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAnd
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
@@ -85,7 +85,7 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
 import SchemeTheory.Varieties.NumericalIntersection
 import Preliminaries.DerivedCategories.Quotient
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
@@ -141,8 +141,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -5008,7 +5006,7 @@ theorem lem_unit_generic_dualizing_components {S Z : Scheme.{u}}
     (K : quasiCoherentDerivedCategory S) (hK : IsDualizingComplex K.obj)
     (Z₀ : Z.Opens) (z : Z) (hZ₀ : (Z₀ : Set Z) = connectedComponent z) :
     ∃ (L : Z₀.toScheme.Modules) (m : ℤ),
-      SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
       Nonempty ((Scheme.Modules.restrictFunctor Z₀.ι).mapDerivedCategory.obj
         ((schemeShriek (ftsHomToBase g) j).obj K).obj ≅
           ((DerivedCategory.singleFunctor Z₀.toScheme.Modules 0).obj L)⟦m⟧) := by
@@ -5561,7 +5559,7 @@ theorem lem_vanishing_same_section_open (h : Y ⟶ W) [IsProper h] (hh : IsBirat
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj) (W₁ : W.Opens)
     [IsNoetherian W₁.toScheme] [IsNoetherian (h ⁻¹ᵁ W₁).toScheme] :
     ∃ hω₁ : IsDualizingComplex ((pullbackQCoh W₁.ι).obj ω).obj, ∀ y : (h ⁻¹ᵁ W₁).toScheme,
-      canonicalDivisor (h ∣_ W₁) (hh.restrict W₁) hω₁ (s.pullback W₁.ι) y =
+      canonicalDivisor (h ∣_ W₁) (hh.morphismRestrict W₁) hω₁ (s.pullback W₁.ι) y =
         canonicalDivisor h hh hω s y.1 := by
   sorry
 
@@ -6784,7 +6782,7 @@ It holds for all Noetherian local rings: it is not needed that the two rings are
 contain $\mathbb{Q}$. -/
 theorem lem_regular_klt_base_change {S S' : Type u} [CommRing S] [CommRing S'] [IsLocalRing S]
     [IsLocalRing S'] [IsNoetherianRing S] [IsNoetherianRing S'] {f : S →+* S'} [IsLocalHom f]
-    (hf : IsRegularRingHom f) {ω : DerivedCategory (ModuleCat.{u} S)}
+    (hf : RingHom.IsRegular f) {ω : DerivedCategory (ModuleCat.{u} S)}
     (hω : Dualizing.IsDualizingComplex ω) :
     Dualizing.IsDualizingComplex
       ((derivedExtensionScalarsGeneral.{u, u, u} f).functor.obj ω) := by
@@ -6797,7 +6795,7 @@ homomorphism to an excellent Noetherian local ring].  [...]  Then $S^\prime$ is 
 
 The rings only have to be Noetherian, and the homomorphism need not be local. -/
 theorem lem_regular_klt_pair_normal {S S' : CommRingCat.{u}} [IsNoetherianRing S]
-    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : IsRegularRingHom φ.hom) :
+    [IsNoetherianRing S'] [IsNormal (Spec S)] (φ : S ⟶ S') (hφ : RingHom.IsRegular φ.hom) :
     IsNormal (Spec S') := by
   sorry
 
@@ -6813,7 +6811,7 @@ regular local homomorphisms to excellent Noetherian local rings".
 An excellent ring is a G-ring by definition, and it is Noetherian.  Neither a dualizing complex nor
 $\mathbb{Q} \subseteq S$ is needed. -/
 theorem lem_regular_klt_cases_completion (hS : IsGRing S) :
-    IsRegularRingHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
+    RingHom.IsRegular (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsLocalHom (algebraMap S (AdicCompletion (maximalIdeal S) S)) ∧
       IsExcellent (AdicCompletion (maximalIdeal S) S) := by
   sorry
@@ -6836,7 +6834,7 @@ theorem lem_regular_klt_cases_strict_henselization (hS : IsGRing S) {A : Type u}
     let f := ((algebraMap A (AdicCompletion (maximalIdeal A) A)).comp
       (algebraMap (AdicCompletion (maximalIdeal S) S) A)).comp
         (algebraMap S (AdicCompletion (maximalIdeal S) S))
-    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), IsRegularRingHom f ∧ IsLocalHom f ∧
+    ∃ _ : IsLocalRing (AdicCompletion (maximalIdeal A) A), RingHom.IsRegular f ∧ IsLocalHom f ∧
       IsExcellent (AdicCompletion (maximalIdeal A) A) := by
   sorry
 
@@ -6968,7 +6966,7 @@ In the source, `X` is the spectrum of a local ring and $\rho$ is projective; it 
 `X` is affine.  This is `DCAG.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple` of AxiomMath.
 -/
 theorem rem_klt_models_divisors_relative_ampleness [IsAffine X] (h : V ⟶ X) (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     DCAG.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L := by
   sorry
 
@@ -6980,7 +6978,7 @@ Source statement: "Whether $D$ is $\rho$-ample does not depend on the integer $r
 theorem rem_klt_models_divisors_independence [IsNormal V] [IsLocallyNoetherian V]
     {D : AlgebraicCycle V ℚ} {E : AlgebraicCycle V ℤ}
     {r : ℕ} (hr : 0 < r) (hE : E.toRat = r • D) (hl : E.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
     IsRatAmple D ↔ Scheme.Modules.IsAmple V (divisorSheaf E) := by
   sorry
 
@@ -6996,7 +6994,7 @@ For an invertible module on the fibre this is
 theorem rem_klt_models_divisors_intersection_numbers (h : V ⟶ X) [IsProper h] {w : X}
     {C : Scheme.{u}} (i : C ⟶ h.fiber w) [IsClosedImmersion i] (hC : topologicalKrullDim C ≤ 1)
     (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     invertibleCurveDegree (X.residueField w) (i ≫ h.fiberToSpecResidueField w) hC
         ((Scheme.Modules.pullback (i ≫ h.fiberι w)).obj L) =
       intersectionNumber (X.residueField w) (h.fiberToSpecResidueField w) i 1 hC
@@ -7530,8 +7528,6 @@ universe u v
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 

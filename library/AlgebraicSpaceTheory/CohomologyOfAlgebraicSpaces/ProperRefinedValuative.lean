@@ -2,33 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/ProperRefinedValuative.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.RefinedValuativeCriterion
 
 /-!
-# Properness from the refined valuative criterion
-
-A quasi-compact, quasi-separated morphism of algebraic spaces which is locally of finite type and
-satisfies the refined valuative criterion relative to a quasi-compact morphism with dense image is
-proper: the criterion gives universal closedness and separatedness, and the two hypotheses give
-finite type.
+# Properness by the refined valuative criterion
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion`: a morphism of algebraic
-  spaces over `S` which is quasi-compact, quasi-separated and locally of finite type, and which
-  satisfies the refined valuative criterion relative to a quasi-compact morphism with dense image,
-  is proper.
+* `AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion`: valuative squares whose generic
+  point lies in a dense part of the source are enough to test properness.
 
 ## References
 
-* [Stacks Project, Tag 03ZM](https://stacks.math.columbia.edu/tag/03ZM)
 * [Stacks Project, Tag 089G](https://stacks.math.columbia.edu/tag/089G)
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public section
@@ -39,11 +29,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Properness from the refined valuative criterion.** Let `f : X ⟶ Y` be a quasi-compact,
-quasi-separated morphism of algebraic spaces over `S` which is locally of finite type, and let
-`h : U ⟶ X` be quasi-compact with dense image on points. If every valuative square for `f` whose
-generic point factors through `h` admits at most one lift, and admits one after a dominating
-extension of the valuation ring, then `f` is proper. -/
+/-- Let `f : X ⟶ Y` be quasi-compact, quasi-separated and locally of finite type, and `h : U ⟶ X`
+quasi-compact with dense image on points. If every valuative square for `f` whose generic point
+comes from `U` has a lift after an extension, and at most one lift, then `f` is proper. -/
 theorem isProper_of_refinedValuativeCriterion
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {U X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

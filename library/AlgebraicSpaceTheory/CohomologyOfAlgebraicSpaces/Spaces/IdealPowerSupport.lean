@@ -2,100 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/IdealPowerSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionInverseImage
+public import Preliminaries.DividedPowerAlgebra.Ring.Basic
+public import SchemeTheory.CohomologyOfSchemes.HigherDirectImage.Basic
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStructureSheaf
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.IdealZeroLocus
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartIdealSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import Preliminaries.DividedPowerAlgebra.Crystalline.BigSite.TrivialDividedPowers
-public import Preliminaries.ModulesOnSites.IdealSubsheafLocal
-public import SchemeTheory.Descent.LocalProperties.Noetherian
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Powers of an ideal sheaf annihilating a coherent module on a Noetherian algebraic space
+# Ideal powers that annihilate a coherent module
 
-Let `X` be a Noetherian algebraic space over a scheme `S`, let `F` be a coherent `𝒪_X`-module
-and let `ℐ ⊆ 𝒪_X` be a quasi-coherent sheaf of ideals, cutting out the closed subspace
-`Z ⊆ X`. Some power of `ℐ` annihilates `F` exactly when the support of `F` is contained in `Z`,
-set theoretically.
-
-The closed subspace is referred to through its point set `|V(ℐ)| =
-AlgebraicGeometry.Space.idealZeroLocus`, the set of points at which `ℐ` is not the whole
-structure sheaf.
+Let `F` be a coherent module on a Noetherian algebraic space `X` and `ℐ` a quasi-coherent sheaf of
+ideals.  Then `ℐⁿ F = 0` for some `n` if and only if the support of `F` lies in the zero locus of
+`ℐ`.  On a Noetherian affine chart each of the finitely many generators of the ideal has a power
+that annihilates the finite module of sections; one affine chart covers `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus`:
-  **the support characterization.**
-* `AlgebraicGeometry.Space.idealSmul_idealPow_top_eq_bot_iff`: `ℐⁿ F` vanishes exactly when
-  `ℐ(W)ⁿ` annihilates the sections of `F` over every étale chart `W`.
-* `AlgebraicGeometry.Space.isZero_etaleModulePullback_chartToSpace_iff`: the restriction of an
-  `𝒪_X`-module to an étale chart vanishes exactly when the module has no sections over any
-  étale chart lying over it.
-* `AlgebraicGeometry.Space.supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton` and
-  `AlgebraicGeometry.Space.subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus`:
-  the support of `F` lies in `|V(ℐ)|` exactly when `F` has no sections over a chart on which
-  `ℐ` is the whole structure sheaf.
-* `AlgebraicGeometry.Space.exists_pow_sectionIdeal_smul_top_eq_bot`: over a Noetherian affine
-  chart some power of the ideal of sections of `ℐ` annihilates the sections of `F`.
-* `AlgebraicGeometry.Space.sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine` and
-  `AlgebraicGeometry.Space.sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart`: that
-  annihilation transfers along a morphism of affine charts, hence from one surjective affine
-  chart to every chart.
-* `AlgebraicGeometry.Space.exists_surjective_isNoetherianAffineChart`: a Noetherian algebraic
-  space has a surjective étale chart which is affine with Noetherian ring of sections.
-
-## Implementation notes
-
-A sheaf of ideals is a submodule with local membership of the structure sheaf read as a module
-over itself, and `ℐⁿ F` is `DCAG.Sites.idealSmul (DCAG.Sites.idealPow ℐ n) ⊤`, the smallest
-submodule with local membership containing every product of a section of `ℐⁿ` with a section of
-`F`. Its vanishing is therefore tested chart by chart, and that is what
-`AlgebraicGeometry.Space.idealSmul_idealPow_top_eq_bot_iff` provides; the sections of `ℐⁿ` over a
-chart are only *locally* `n`-fold products, which is why the separatedness of `F` enters there.
-
-The support condition is turned into the vanishing of `F` over the charts on which `ℐ` is the
-whole structure sheaf. Both directions of that reduction rest on the same fact, that restriction
-of a module to the algebraic space represented by a chart kills it exactly when the module has no
-sections over any chart lying over it: the support of the restriction is the inverse image of the
-support, by Stacks 04KB, and a module with empty support is zero.
-
-The remaining content is local. Over a Noetherian affine chart `U` the sections of `F` form a
-finite module, and for a section `f` of `ℐ` over `U` the chart cut out by the nonvanishing locus
-of `f` carries the unit ideal, hence no sections of `F`; since the ring of that chart is the
-localization away from `f`, a power of `f` annihilates the sections over `U`. So `ℐ(U)` lies in
-the radical of the annihilator, and `ℐ(U)ⁿ` annihilates it for some `n` because the ring is
-Noetherian. Quasi-coherence then carries that single annihilation to every chart: over a morphism
-of affine charts the sections base change, so `ℐ` is generated there by restrictions and every
-section of `F` is a combination of restrictions, and an arbitrary chart is covered by affine
-charts mapping to `U` because `U` is surjective.
-
-The module universe is the universe of the schemes, as it is in
-`AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentSubquotientNoetherian`: that is
-where finiteness of
-the sections of a coherent module over an affine chart and Descent, Proposition 03DX(2) are
-available. The statements which need neither are universe polymorphic in it.
+* `idealSmul_idealPow_top_eq_bot_iff`: `ℐⁿ F = 0` can be tested on the charts.
+* `isLocalization_away_chartRing_basicOpen`: the functions on the open `D(f)` of an affine chart.
+* `isZero_etaleModulePullback_chartToSpace_iff`: when the restriction of a module to a chart is
+  zero.
+* `supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton`: a bound for the support.
+* `exists_surjective_isNoetherianAffineChart`: a Noetherian affine chart that covers.
+* `exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus`: the criterion.
 
 ## References
 
-* [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
-* [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
-* [Stacks Project, Tag 03E8](https://stacks.math.columbia.edu/tag/03E8)
-* [Stacks Project, Tag 04ZK](https://stacks.math.columbia.edu/tag/04ZK)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03H6, 04JS, 07UK
 -/
 
 @[expose] public section
@@ -116,32 +62,25 @@ section Chart
 
 variable (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- The sections of the largest submodule of an `𝒪_F`-module are all of its sections. -/
+/-- The largest submodule of an `𝒪_F`-module contains all sections. -/
 theorem top_submodule_obj (M : Modules.{u, m} B S hS F hF) (W : (SmallEtale B S hS F)ᵒᵖ) :
-    (⊤ : M.Submodule).obj W = ⊤ := by
-  rw [show (⊤ : M.Submodule).obj W = (⊤ : M.Submodule).toSubmodule.obj W from rfl,
-    DCAG.SheafOfModules.toSubmodule_top]
-  rfl
+    (⊤ : M.Submodule).obj W = ⊤ :=
+  congrArg (fun N ↦ N.obj W) (DCAG.SheafOfModules.toSubmodule_top (M := M))
 
 /-- Every section of an `𝒪_F`-module is a section of its largest submodule. -/
 theorem mem_top_submodule_obj (M : Modules.{u, m} B S hS F hF)
     {W : (SmallEtale B S hS F)ᵒᵖ} (z : M.val.obj W) : z ∈ (⊤ : M.Submodule).obj W :=
   (top_submodule_obj B S hS F hF M W).ge Submodule.mem_top
 
-/-- An ideal annihilates the largest submodule exactly when it kills every element. -/
+/-- `J • M = 0` if and only if every element of the ideal `J` annihilates `M`. -/
 private theorem ideal_smul_top_eq_bot_iff {R M : Type*} [CommRing R] [AddCommGroup M]
     [Module R M] (J : Ideal R) :
     J • (⊤ : Submodule R M) = ⊥ ↔ ∀ r ∈ J, ∀ z : M, r • z = 0 := by
   rw [← Submodule.le_annihilator_iff]
-  exact ⟨fun h r hr z => Submodule.mem_annihilator.1 (h hr) z trivial,
-    fun h r hr => Submodule.mem_annihilator.2 fun z _ => h r hr z⟩
+  exact ⟨fun h r hr z ↦ Submodule.mem_annihilator.1 (h hr) z trivial,
+    fun h r hr ↦ Submodule.mem_annihilator.2 fun z _ ↦ h r hr z⟩
 
-/-- **`Iⁿ F` vanishes exactly when `I(W)ⁿ` annihilates the sections of `F` over every étale
-chart `W`.**
-
-The sections of `Iⁿ` over a chart are only locally `n`-fold products of sections of `I`, so the
-direction from the chartwise condition uses that a section of `F` killed along a covering family
-is itself killed. -/
+/-- `Iⁿ M = 0` if and only if `I(W)ⁿ · M(W) = 0` for every étale chart `W`. -/
 theorem idealSmul_idealPow_top_eq_bot_iff
     (I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
@@ -154,7 +93,7 @@ theorem idealSmul_idealPow_top_eq_bot_iff
   rw [← le_bot_iff]
   constructor
   · intro h W
-    refine (ideal_smul_top_eq_bot_iff _).2 fun a ha z => ?_
+    refine (ideal_smul_top_eq_bot_iff _).2 fun a ha z ↦ ?_
     have hmem : a • z ∈ (DCAG.Sites.idealSmul (M := M)
         (DCAG.Sites.idealPow (O := (smallEtaleRingedSite B S hS F hF).O) I n) ⊤).obj
         (op W) :=
@@ -181,8 +120,7 @@ theorem idealSmul_idealPow_top_eq_bot_iff
     rw [hmul, map_zero]
     exact (ideal_smul_top_eq_bot_iff _).1 (h Y) _ (hres f hf) _
 
-/-- A module annihilated chartwise by a power of a sheaf of ideals has no nonzero sections over a
-chart on which that sheaf of ideals is the whole structure sheaf. -/
+/-- If `I(W)ⁿ · M(W) = 0` and `I(W)` is the unit ideal, then `M(W) = 0`. -/
 theorem subsingleton_sections_of_chartIdeal_eq_top
     (I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
@@ -192,21 +130,16 @@ theorem subsingleton_sections_of_chartIdeal_eq_top
     (hW : I.obj (op W) = ⊤) :
     Subsingleton (M.val.obj (op W)) := by
   rw [show chartSectionIdeal B S hS F hF I W = ⊤ from hW, Ideal.top_pow] at hn
-  exact subsingleton_of_forall_eq 0 fun z => by
+  exact subsingleton_of_forall_eq 0 fun z ↦ by
     simpa using (ideal_smul_top_eq_bot_iff _).1 hn 1 trivial z
-
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
 /-! ### Restriction of the ideal of sections of a sheaf of ideals -/
 
-/-- **Where the sections of a sheaf of ideals base change along a morphism of étale charts, the
-ideal of sections over the smaller chart is generated by the restrictions of the sections over
-the larger one.**
-
-Surjectivity of the base change comparison writes a section over the smaller chart as a
-combination of restricted sections, which is membership in the image ideal. -/
+/-- If the base change comparison of `I` along `g : W ⟶ U` is surjective, then `I(U)` generates
+`I(W)`. -/
 theorem chartIdeal_le_map_chartRestrict
     (I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
@@ -237,8 +170,7 @@ theorem chartIdeal_le_map_chartRestrict
   rw [ht] at h
   exact h
 
-/-- Restriction along a morphism of étale charts carries the ideal of sections of a sheaf of
-ideals into the ideal of sections over the smaller chart. -/
+/-- Restriction along `W ⟶ U` carries `I(U)` into `I(W)`. -/
 theorem chartIdeal_map_mem
     (I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
@@ -247,9 +179,7 @@ theorem chartIdeal_map_mem
     chartRestrict (hF := hF) g a ∈ chartSectionIdeal B S hS F hF I W :=
   I.map_mem g.op ha
 
-/-- Restriction along a morphism of étale charts carries the `n`-th power of the ideal of
-sections of a sheaf of ideals into the `n`-th power of the ideal of sections over the smaller
-chart. -/
+/-- Restriction along `W ⟶ U` carries `I(U)ⁿ` into `I(W)ⁿ`. -/
 theorem map_chartIdeal_pow_le
     (I : (SheafOfModules.unit
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).Submodule)
@@ -257,20 +187,13 @@ theorem map_chartIdeal_pow_le
     Ideal.map (chartRestrict (hF := hF) g) (chartSectionIdeal B S hS F hF I U ^ n) ≤
       chartSectionIdeal B S hS F hF I W ^ n := by
   rw [Ideal.map_pow]
-  exact Ideal.pow_right_mono (Ideal.map_le_iff_le_comap.2 fun _ ha =>
+  exact Ideal.pow_right_mono (Ideal.map_le_iff_le_comap.2 fun _ ha ↦
     Ideal.mem_comap.2 (chartIdeal_map_mem B S hS F hF I g ha)) n
 
 /-! ### Transfer of the annihilation along a morphism of affine charts -/
 
-/-- **An annihilation of a module by a power of a sheaf of ideals transfers along a morphism of
-affine étale charts.**  Let `M` be an `𝒪_F`-module and `ℐ ⊆ 𝒪_F` a sheaf of ideals, both
-cartesian on affine charts, and let `g : W ⟶ U` be a morphism of étale charts with affine
-underlying schemes.  If `ℐ(U)ⁿ · M(U) = 0` then `ℐ(W)ⁿ · M(W) = 0`.
-
-The ideal `ℐ(W)` is generated by the restrictions of `ℐ(U)`, so `ℐ(W)ⁿ` is contained in the ideal
-generated by the restrictions of `ℐ(U)ⁿ`; and the restriction of a section of `ℐ(U)ⁿ` kills every
-section of `M` over `W`, because such a section is a combination of restricted sections and
-restriction is semilinear. -/
+/-- Let `M` and `ℐ` be cartesian on affine charts and `W ⟶ U` a morphism of affine charts.  If
+`ℐ(U)ⁿ · M(U) = 0`, then `ℐ(W)ⁿ · M(W) = 0`. -/
 theorem sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine
     (M : Modules.{u, u} B S hS F hF) (hMcart : IsCartesianOnAffineCharts M)
     (I : (SheafOfModules.unit
@@ -292,15 +215,14 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine
     obtain ⟨t, rfl⟩ := (hMcart U W hU hW g).2 z
     induction t using TensorProduct.inductionOn with
     | tmul b m =>
-      have hcm : (c • m : M.val.obj (op U)) = 0 := by
-        exact (ideal_smul_top_eq_bot_iff _).1 hn c hc m
+      have hcm : (c • m : M.val.obj (op U)) = 0 :=
+        (ideal_smul_top_eq_bot_iff _).1 hn c hc m
       have hrs : chartRestrictLinear M g (c • m)
           = chartRestrict (hF := hF) g c • chartRestrictLinear M g m :=
         map_smul (chartRestrictLinear M g) c m
-      rw [chartBaseChange_tmul M g b m, smul_smul, mul_comm, ← smul_smul, ← hrs, hcm, map_zero,
+      rw [sectionsBaseChange_tmul M g b m, smul_smul, mul_comm, ← smul_smul, ← hrs, hcm, map_zero,
         smul_zero]
     | add x y hx hy => rw [map_add, smul_add, hx, hy, add_zero]
-  -- the `n`-th power of the ideal over `W` consists of restrictions of sections of `ℐ(U)ⁿ`
   have hKn : chartSectionIdeal B S hS F hF I W ^ n ≤
       Ideal.map (chartRestrict (hF := hF) g) (chartSectionIdeal B S hS F hF I U ^ n) := by
     rw [Ideal.map_pow]
@@ -311,17 +233,13 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine
     rw [Ideal.map_le_iff_le_comap]
     intro c hc
     rw [Ideal.mem_comap, Submodule.mem_annihilator]
-    exact fun z _ => key c hc z
+    exact fun z _ ↦ key c hc z
   exact Submodule.le_annihilator_iff.1 (hKn.trans hann)
 
 /-! ### Covering a chart by affine charts over a surjective chart -/
 
-/-- **A chart of an algebraic space carrying a surjective étale chart `U` is covered by charts
-with affine underlying scheme which map to `U`.**
-
-The fibre product `W ×_F U` maps onto `W`, because `U` maps onto `F`, so it alone covers `W`; any
-chart over it is covered by the affine opens of its underlying scheme, and those map to `U`
-through `W ×_F U`. -/
+/-- Let `U` be a surjective étale chart.  Every chart has a covering sieve whose members factor
+through affine charts that map to `U`. -/
 theorem exists_covering_through_affine_over (U : SmallEtale B S hS F)
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf U.1.hom)
@@ -337,12 +255,12 @@ theorem exists_covering_through_affine_over (U : SmallEtale B S hS F)
     hUsurj.property W.1.hom (yoneda.map (W.property.rep.snd U.1.hom))
       (W.property.rep.fst' U.1.hom) (W.property.rep.isPullback' U.1.hom).flip
   let Sv : Sieve W :=
-    { arrows := fun Y h => ∃ (A : SmallEtale B S hS F) (l : Y ⟶ A) (m : A ⟶ W) (_ : A ⟶ U),
+    { arrows := fun Y h ↦ ∃ (A : SmallEtale B S hS F) (l : Y ⟶ A) (m : A ⟶ W) (_ : A ⟶ U),
         IsAffine (chartScheme A) ∧ h = l ≫ m
       downward_closed := by
         rintro Y Z h ⟨A, l, m, e, hA, rfl⟩ q
         exact ⟨A, q ≫ l, m, e, hA, by simp⟩ }
-  refine ⟨Sv, ?_, fun Y h hh => hh⟩
+  refine ⟨Sv, ?_, fun Y h hh ↦ hh⟩
   refine (SmallEtale.topology B S hS F).transitive
     (sieve_generate_singleton_chart_mem_topology B S hS F c hcs) Sv ?_
   rintro Z f ⟨Y', g₁, g₂, hg₂, rfl⟩
@@ -356,15 +274,8 @@ theorem exists_covering_through_affine_over (U : SmallEtale B S hS F)
 
 /-! ### Globalisation -/
 
-/-- **The globalisation step of Stacks 07UK.**  Let `M` be a quasi-coherent `𝒪_F`-module and
-`ℐ ⊆ 𝒪_F` a quasi-coherent sheaf of ideals on an algebraic space `F`, and let `U` be an étale
-chart with affine underlying scheme whose structure morphism is surjective.  If
-`ℐ(U)ⁿ · M(U) = 0` then `ℐ(W)ⁿ · M(W) = 0` for every étale chart `W`.
-
-Every chart is covered by affine charts mapping to `U`, on each of which the annihilation holds
-by `AlgebraicGeometry.Space.sectionIdeal_pow_smul_top_eq_bot_of_hom_of_isAffine`; restriction
-carries a section of `ℐ(W)ⁿ` into the `n`-th power of the ideal over the covering chart and is
-semilinear, so the restricted product vanishes, and `M` is separated. -/
+/-- Let `M` and `ℐ` be quasi-coherent and `U` a surjective affine étale chart.  If `ℐ(U)ⁿ · M(U) =
+0`, then `ℐ(W)ⁿ · M(W) = 0` for every chart `W`. -/
 theorem sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart
     (M : Modules.{u, u} B S hS F hF) (hMqc : M.IsQuasicoherentOnSite)
     (I : (SheafOfModules.unit
@@ -384,7 +295,7 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart
     I.toSheafOfModules hIqc
   intro W
   obtain ⟨Sv, hSv, hfac⟩ := exists_covering_through_affine_over B S hS F U hUsurj W
-  refine (ideal_smul_top_eq_bot_iff _).2 fun r hr z => ?_
+  refine (ideal_smul_top_eq_bot_iff _).2 fun r hr z ↦ ?_
   -- the product vanishes on every chart over `W` which is affine and maps to `U`
   have hzero : ∀ {A : SmallEtale B S hS F} (m : A ⟶ W), IsAffine (chartScheme A) →
       (A ⟶ U) → chartRestrictLinear M m (r • z) = 0 := by
@@ -400,7 +311,6 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart
     rw [hlin]
     exact (ideal_smul_top_eq_bot_iff _).1 hAbot _
       (map_chartIdeal_pow_le B S hS F hF I m n (Ideal.mem_map_of_mem _ hr)) _
-  -- hence on every member of the covering
   have hsieve : ∀ {Y : SmallEtale B S hS F} (f : Y ⟶ W), Sv f →
       chartRestrictLinear M f (r • z) = 0 := by
     intro Y f hf
@@ -411,12 +321,8 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart
   rw [show M.val.presheaf.map f.op (r • z) = 0 from hsieve f hf]
   exact (map_zero _).symm
 
-/-- **The globalisation step of Stacks 07UK**, with surjectivity of the affine chart spelled out
-on points.
-
-This is the same statement as
-`AlgebraicGeometry.Space.sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart`,
-the two forms of surjectivity being identified by Stacks 03H5. -/
+/-- `sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart` for a chart that is
+surjective on points. -/
 theorem sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart
     (M : Modules.{u, u} B S hS F hF) (hMqc : M.IsQuasicoherentOnSite)
     (I : (SheafOfModules.unit
@@ -432,17 +338,13 @@ theorem sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart
       chartSectionIdeal B S hS F hF I W ^ n •
         (⊤ : Submodule (chartRing B S hS F hF W) (M.val.obj (op W))) = ⊥ :=
   sectionIdeal_pow_smul_top_eq_bot_of_presheafSurjective_affine_chart B S hS F hF M hMqc I hIqc
-    U hU ((surjective_iff_surjective_pointsMap B S hS F hF
+    U hU ((presheafSurjective_iff_isSurjective_yoneda B S hS F hF
       ((SmallEtale.toOver B S hS F).obj U) U.1.hom).2 hUsurj) n hn
-
-
-
 
 /-! ### A finite module with vanishing localization -/
 
-/-- A finite module whose localization away from an element of the base ring vanishes is
-annihilated by a power of that element. -/
-@[sga "6 IX 1.1" "(f), special case"]
+/-- A finite module whose localization at an element is zero is annihilated by a power of the
+element. -/
 private theorem exists_pow_mem_annihilator_of_subsingleton_tensor {A : Type*} [CommRing A]
     {N : Type*} [AddCommGroup N] [Module A N] (hN : Module.Finite A N) (f : A)
     (A' : Type*) [CommRing A'] [Algebra A A'] (hA' : IsLocalization.Away f A')
@@ -462,7 +364,7 @@ private theorem exists_pow_mem_annihilator_of_subsingleton_tensor {A : Type*} [C
     obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.2
     exact ⟨k, by rw [hk]; exact hs⟩
   obtain ⟨r, x, hx⟩ := Module.Finite.exists_fin (R := A) (M := N)
-  choose k hk using fun i : Fin r => hzero (x i)
+  choose k hk using fun i : Fin r ↦ hzero (x i)
   refine ⟨Finset.univ.sup k, ?_⟩
   rw [← Submodule.annihilator_top, ← hx, Submodule.mem_annihilator_span]
   rintro ⟨_, i, rfl⟩
@@ -472,11 +374,8 @@ private theorem exists_pow_mem_annihilator_of_subsingleton_tensor {A : Type*} [C
 
 variable {B S hS F hF}
 
-/-- **The regular functions on the nonvanishing locus of a regular function `f` on an affine
-étale chart are the localization away from `f` of the regular functions on the chart.**
-
-The nonvanishing locus is a Zariski open of the chart, hence again an étale chart, and the
-statement is the corresponding one for the scheme underlying the chart. -/
+/-- The ring of functions on the open `D(f)` of an affine étale chart is the localization at `f` of
+the ring of the chart. -/
 theorem isLocalization_away_chartRing_basicOpen {U : SmallEtale B S hS F}
     (hU : IsAffine (chartScheme U)) (f : chartRing B S hS F hF U) :
     letI := chartAlgebra (hF := hF)
@@ -490,9 +389,8 @@ theorem isLocalization_away_chartRing_basicOpen {U : SmallEtale B S hS F}
     toScheme_map_toOver_map_openChartInclusion B S hS F U ((chartScheme U).basicOpen f)
   have hring : chartRestrict (hF := hF)
         (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)) =
-      ((chartScheme U).basicOpen f).ι.appTop.hom := by
-    rw [chartRestrict_eq_appTop, hmap]
-    rfl
+      ((chartScheme U).basicOpen f).ι.appTop.hom :=
+    (chartRestrict_eq_appTop _).trans (congrArg (fun φ ↦ φ.appTop.hom) hmap)
   have halg : chartAlgebra (hF := hF)
         (openChartInclusion B S hS F U ((chartScheme U).basicOpen f)) =
       AlgebraicGeometry.ΓRestrictAlgebra ((chartScheme U).basicOpen f) :=
@@ -505,13 +403,8 @@ theorem isLocalization_away_chartRing_basicOpen {U : SmallEtale B S hS F}
 
 /-! ### A power of a function annihilating the sections over a chart -/
 
-/-- **A regular function on a Noetherian affine étale chart which kills the sections of a
-coherent module over its own nonvanishing locus has a power annihilating the sections over the
-chart.**
-
-A coherent module is cartesian on affine charts, so its sections over the nonvanishing locus
-are the localization away from the function of its sections over the chart, and the latter form
-a finite module. -/
+/-- Let `f` be a function on a Noetherian affine chart `U` such that the coherent module `M` has no
+nonzero section over `D(f)`.  Then a power of `f` annihilates `M(U)`. -/
 theorem exists_pow_smul_eq_zero_of_subsingleton_sections_basicOpen
     (M : Modules.{u, u} B S hS F hF) (hM : IsCoherent B S hS F hF M)
     {U : SmallEtale B S hS F} (hU : IsNoetherianAffineChart B S hS F U)
@@ -526,24 +419,22 @@ theorem exists_pow_smul_eq_zero_of_subsingleton_sections_basicOpen
   let _ := chartAlgebra (hF := hF)
     (openChartInclusion B S hS F U ((chartScheme U).basicOpen f))
   have hfin : Module.Finite (chartRing B S hS F hF U) (M.val.obj (op U)) :=
-    moduleFinite_sections_of_isNoetherianAffineChart B S hS F hF M hM hU
+    moduleFinite_sections_of_isCoherent B S hS F hF M hM hU.1
   have hbij := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS F hF M
     hM.toIsQuasicoherentOnSite U (openChart B S hS F U ((chartScheme U).basicOpen f))
     hUaff hVaff (openChartInclusion B S hS F U ((chartScheme U).basicOpen f))
   obtain ⟨k, hk⟩ := exists_pow_mem_annihilator_of_subsingleton_tensor hfin f
     (chartRing B S hS F hF (openChart B S hS F U ((chartScheme U).basicOpen f)))
     (isLocalization_away_chartRing_basicOpen hUaff f)
-    ⟨fun a b => hbij.1 (hsub.allEq _ _)⟩
-  exact ⟨k, fun x => Module.mem_annihilator.1 hk x⟩
+    ⟨fun a b ↦ hbij.1 (hsub.allEq _ _)⟩
+  exact ⟨k, fun x ↦ Module.mem_annihilator.1 hk x⟩
 
 /-! ### A power of the ideal annihilating the sections over a chart -/
 
 variable (B S hS F hF)
 
-/-- **Stacks 07UK, the local step.**  Let `M` be a coherent `𝒪_F`-module on an algebraic space
-and let `I ⊆ 𝒪_F` be a sheaf of ideals which is the unit ideal only over charts carrying no
-sections of `M`.  Over a Noetherian affine étale chart `U` some power of the ideal `I(U)`
-annihilates the sections `M(U)`. -/
+/-- Let `M` be coherent and `I` a sheaf of ideals such that `M(V) = 0` whenever `I(V)` is the unit
+ideal.  Then `I(U)ⁿ · M(U) = 0` for some `n`, for every Noetherian affine chart `U`. -/
 theorem exists_pow_sectionIdeal_smul_top_eq_bot
     (M : Modules.{u, u} B S hS F hF) (hM : IsCoherent B S hS F hF M)
     (I : (_root_.SheafOfModules.unit
@@ -581,13 +472,11 @@ theorem exists_pow_sectionIdeal_smul_top_eq_bot
   refine ⟨n, ?_⟩
   rwa [← Submodule.annihilator_top, Submodule.le_annihilator_iff] at hn
 
-
-
 end Chart
 
 /-! ### Vanishing of a module read on its sections -/
 
-/-- An `𝒪_X`-module all of whose groups of sections are subsingletons is zero. -/
+/-- An `𝒪_X`-module without nonzero sections is zero. -/
 theorem isZero_of_subsingleton_val_obj (X : AlgebraicSpaces B S hS)
     (F : Modules.{u, m} B S hS X.1 X.2)
     (h : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, Subsingleton (F.val.obj U)) :
@@ -598,19 +487,16 @@ theorem isZero_of_subsingleton_val_obj (X : AlgebraicSpaces B S hS)
 
 /-! ### Restriction to an étale chart -/
 
-/-- An étale chart of the algebraic space represented by `V`, read as an étale chart of `X`,
-comes with a morphism of charts to `V`: its structure morphism to `V` is the morphism of the big
-fppf site given by the Yoneda lemma. -/
+/-- A chart of the chart `V` of `X`, as a chart of `X`, maps to `V`. -/
 private def chartHomOver (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
     (A : SmallEtale B S hS (chartSpace B S hS X V).1) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj A ⟶ V :=
   ObjectProperty.homMk (CostructuredArrow.homMk (yonedaEquiv A.obj.hom)
-    (congrArg (fun α => α ≫ V.obj.hom)
+    (congrArg (fun α ↦ α ≫ V.obj.hom)
       (yonedaEquiv.injective rfl : yoneda.map (yonedaEquiv A.obj.hom) = A.obj.hom)))
 
-/-- An étale chart of `X` over `V`, read as an étale chart of the algebraic space represented
-by `V`. -/
+/-- A chart of `X` over `V`, as a chart of `V`. -/
 private def chartOfHom (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
     {W : SmallEtale B S hS X.1} (g : W ⟶ V) :
     SmallEtale B S hS (chartSpace B S hS X V).1 :=
@@ -618,20 +504,17 @@ private def chartOfHom (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
     SmallEtale.presheaf_etale_yoneda_map B S hS g.hom.left W.property V.property
       (CostructuredArrow.w g.hom)⟩
 
-/-- Reading an étale chart of `X` over `V` as a chart of the space represented by `V` and
-pushing it back down recovers the chart. -/
+/-- A chart of `X` over `V`, as a chart of `V`, gives back the chart of `X`. -/
 private theorem smallEtalePostcomp_chartOfHom (X : AlgebraicSpaces B S hS)
     (V : SmallEtale B S hS X.1) {W : SmallEtale B S hS X.1} (g : W ⟶ V) :
     (smallEtalePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj (chartOfHom B S hS X V g) = W :=
   ObjectProperty.FullSubcategory.ext
-    (congrArg (fun α : yoneda.obj W.obj.left ⟶ X.1 =>
+    (congrArg (fun α : yoneda.obj W.obj.left ⟶ X.1 ↦
       (CostructuredArrow.mk α : CostructuredArrow yoneda X.1)) (CostructuredArrow.w g.hom))
 
-/-- **The restriction of an `𝒪_X`-module to an étale chart `V` vanishes exactly when the module
-has no sections over any étale chart of `X` lying over `V`.** The étale charts of the algebraic
-space represented by `V` are the étale charts of `X` over `V`, and restriction along an étale
-morphism is restriction of sections. -/
+/-- The restriction of an `𝒪_X`-module to an étale chart `V` is zero if and only if the module has
+no nonzero section over any chart above `V`. -/
 theorem isZero_etaleModulePullback_chartToSpace_iff (X : AlgebraicSpaces B S hS)
     (V : SmallEtale B S hS X.1) (F : Modules.{u, m} B S hS X.1 X.2) :
     IsZero ((etaleModulePullback B S hS (chartToSpace B S hS X V)
@@ -641,19 +524,17 @@ theorem isZero_etaleModulePullback_chartToSpace_iff (X : AlgebraicSpaces B S hS)
   · intro hz W g
     have h2 := subsingleton_sections_of_isZero B S hS (chartSpace B S hS X V) hz
       (op (chartOfHom B S hS X V g))
-    exact (congrArg (fun Z : SmallEtale B S hS X.1 => Subsingleton (F.val.obj (op Z)))
+    exact (congrArg (fun Z : SmallEtale B S hS X.1 ↦ Subsingleton (F.val.obj (op Z)))
       (smallEtalePostcomp_chartOfHom B S hS X V g)).mp h2
   · intro h
-    refine isZero_of_subsingleton_val_obj B S hS (chartSpace B S hS X V) _ fun A => ?_
+    refine isZero_of_subsingleton_val_obj B S hS (chartSpace B S hS X V) _ fun A ↦ ?_
     exact h ((smallEtalePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj A.unop) (chartHomOver B S hS X V A.unop)
 
 /-! ### The support and the zero locus of a sheaf of ideals -/
 
-/-- **A module with no sections over any chart lying over a chart on which the sheaf of ideals is
-the whole structure sheaf has its support inside the zero locus of the ideal.** A point of the
-unit locus lies in the image of such a chart, over which the module vanishes, so the support of
-the module misses that image. -/
+/-- If a module has no nonzero section over any chart above one on which `I` is the unit ideal, then
+its support lies in the zero locus of `I`. -/
 theorem supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton
     (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -678,10 +559,8 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton
     exact hx
   exact Set.eq_empty_iff_forall_notMem.mp hempty y hy2
 
-/-- **A module whose support lies in the zero locus of a sheaf of ideals has no sections over a
-chart on which the sheaf of ideals is the whole structure sheaf.** The image of such a chart lies
-in the unit locus, which misses the support, so the restriction of the module to the chart has
-empty support and therefore vanishes. -/
+/-- A module with support in the zero locus of `I` has no nonzero section over a chart on which `I`
+is the unit ideal. -/
 theorem subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
     (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
@@ -692,7 +571,7 @@ theorem subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
   refine (isZero_etaleModulePullback_chartToSpace_iff B S hS X V F).mp ?_ V (𝟙 V)
   refine (supportOfSheaf_eq_empty_iff_isZero B S hS (chartSpace B S hS X V) _).mp ?_
   rw [supportOfSheaf_chartToSpace]
-  refine Set.eq_empty_of_forall_notMem fun y hy => ?_
+  refine Set.eq_empty_of_forall_notMem fun y hy ↦ ?_
   have hy2 : pointsMap B S hS (chartSpace B S hS X V).1
       (chartToSpace B S hS X V).hom y ∈
       supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := hy
@@ -700,13 +579,11 @@ theorem subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
 
 /-! ### A surjective Noetherian affine chart -/
 
-/-- **A quasi-compact, locally Noetherian algebraic space has a surjective Noetherian affine
-chart.** There is an étale chart of `X` whose underlying scheme is affine with Noetherian ring of
-global sections and which is surjective, both as a relatively representable morphism and on
-points. No quasi-separatedness is needed. -/
+/-- A quasi-compact and locally Noetherian algebraic space has a surjective Noetherian affine étale
+chart. -/
 theorem exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :
+    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     ∃ U : SmallEtale B S hS X.1,
       IsNoetherianAffineChart B S hS X.1 U ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -720,19 +597,16 @@ theorem exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace
       (BigFppfOver.toScheme B S hS)).presheaf f :=
     presheaf_etale_of_isEtale B S hS hEt
   refine ⟨⟨CostructuredArrow.mk f, hEt'⟩, ⟨hAff, ?_⟩, hSurj,
-    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ f).1 hSurj⟩
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U₀ f).1 hSurj⟩
   have hLN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U₀) :=
     (exists_atlas_iff_forall_etale B S hS X.1
-      (fun V : Scheme.{u} => IsLocallyNoetherian V) X.2).1 hLN U₀ f hEt'
+      (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) X.2).1 hLN U₀ f hEt'
   exact isNoetherianRing_Γ_of_isLocallyNoetherian
     ((BigFppfOver.toScheme B S hS).obj U₀) hAff hLN
 
-/-- **A Noetherian algebraic space has a surjective Noetherian affine chart.** There is an étale
-chart of `X` whose underlying scheme is affine with Noetherian ring of global sections and which
-is surjective, both as a relatively representable morphism and on points. -/
-theorem exists_surjective_isNoetherianAffineChart
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1) :
+/-- A Noetherian algebraic space has a surjective Noetherian affine étale chart. -/
+theorem exists_surjective_isNoetherianAffineChart (X : AlgebraicSpaces B S hS)
+    (hN : IsNoetherian B S hS X.1) :
     ∃ U : SmallEtale B S hS X.1,
       IsNoetherianAffineChart B S hS X.1 U ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -741,12 +615,9 @@ theorem exists_surjective_isNoetherianAffineChart
             (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) :=
   exists_surjective_isNoetherianAffineChart_of_isQuasiCompactSpace B S hS X hN.1 hN.2.2
 
-/-! ### The forward implication -/
+/-! ### The support of a module annihilated by an ideal power -/
 
-/-- **The easy half of Stacks 07UK.** If a power of a sheaf of ideals annihilates a module, the
-support of the module lies in the zero locus of the ideal.  No finiteness hypothesis is needed:
-over a chart on which the sheaf of ideals is the whole structure sheaf, and over every chart
-below it, the module has no sections at all. -/
+/-- If `Iⁿ M = 0`, then the support of `M` lies in the zero locus of `I`. -/
 theorem supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
     (X : AlgebraicSpaces B S hS) (M : Modules.{u, m} B S hS X.1 X.2)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) {n : ℕ}
@@ -755,19 +626,19 @@ theorem supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
       idealZeroLocus B S hS X I := by
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X M I
-    fun V hV W g => ?_
+    fun V hV W g ↦ ?_
   exact subsingleton_sections_of_chartIdeal_eq_top B S hS X.1 X.2 I M
     ((idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 I M n).1 hn W)
     (SheafOfModules.Submodule.unit_obj_eq_top_of_map I g.op hV)
 
-/-! ### Stacks 07UK -/
+/-! ### The criterion -/
 
-/-- **The substantial half of Stacks 07UK, chart by chart, on a quasi-compact locally Noetherian
-algebraic space.** If a coherent module `F` has no sections over the charts on which the
-quasi-coherent sheaf of ideals `ℐ` is the unit ideal, then `ℐⁿ F = 0` for some `n`. -/
+/-- Let `F` be coherent on a quasi-compact and locally Noetherian algebraic space and `ℐ`
+quasi-coherent.  If `F` has no nonzero section over the charts on which `ℐ` is the unit ideal, then
+`ℐⁿ F = 0` for some `n`. -/
 theorem exists_idealPowSmul_eq_bot_of_forall_subsingleton (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
@@ -781,13 +652,12 @@ theorem exists_idealPowSmul_eq_bot_of_forall_subsingleton (X : AlgebraicSpaces B
     (sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart B S hS X.1 X.2 M
       hM.toIsQuasicoherentOnSite I hI U hU.1 hUsurj n hn)⟩
 
-/-- **Stacks 07UK, on a quasi-compact locally Noetherian algebraic space.** The statement of
-`AlgebraicGeometry.Space.exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus`
-without quasi-separatedness: `ℐⁿ F = 0` for some `n` if and only if the support of the coherent
-module `F` lies in the zero locus of the quasi-coherent sheaf of ideals `ℐ`. -/
+/-- Let `F` be coherent on a quasi-compact and locally Noetherian algebraic space and `ℐ`
+quasi-coherent.  Then `ℐⁿ F = 0` for some `n` if and only if the support of `F` lies in the zero
+locus of `ℐ`. -/
 theorem exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus_of_isQuasiCompactSpace
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+    (hLN : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) :
@@ -795,29 +665,19 @@ theorem exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus_of_i
         (DCAG.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥) ↔
       supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
         idealZeroLocus B S hS X I :=
-  ⟨fun ⟨_, hn⟩ => supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
+  ⟨fun ⟨_, hn⟩ ↦ supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot
       B S hS X M I hn,
-    fun hsupp => exists_idealPowSmul_eq_bot_of_forall_subsingleton B S hS X hqc hLN M hM I hI
-      fun V hV => subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
+    fun hsupp ↦ exists_idealPowSmul_eq_bot_of_forall_subsingleton B S hS X hqc hLN M hM I hI
+      fun V hV ↦ subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus
         B S hS X M I hsupp V hV⟩
 
-/-- **Stacks 07UK.** Let `X` be a Noetherian algebraic space over a scheme `S`, let `F` be a
-coherent `𝒪_X`-module and let `ℐ ⊆ 𝒪_X` be a quasi-coherent sheaf of ideals, cutting out the
-closed subspace `Z ⊆ X`.  Then `ℐⁿ F = 0` for some `n ≥ 0` if and only if the support of `F` is
-contained in `Z`, set theoretically.
-
-The closed subspace enters only through its point set `|V(ℐ)|`, which is what the set-theoretic
-containment refers to.  For the forward implication no finiteness is needed: over a chart on
-which `ℐ` is the whole structure sheaf, and over every chart below it, `F` has no sections at
-all, so the support misses the image of that chart.  The converse is the substantial half: on a
-surjective affine chart with Noetherian ring of sections, which a Noetherian algebraic space has,
-the sections of `F` form a finite module annihilated by a power of each section of `ℐ`, hence by
-a power of `ℐ(U)` because the ring is Noetherian; and quasi-coherence carries that single
-annihilation to every chart. -/
+/-- Let `F` be a coherent module and `ℐ` a quasi-coherent sheaf of ideals on a Noetherian algebraic
+space.  Then `ℐⁿ F = 0` for some `n` if and only if the support of `F` lies in the zero locus of
+`ℐ`. -/
 @[stacks 07UK, ega "I 9.3.4" "more general"]
 theorem exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS)
+    (hN : IsNoetherian B S hS X.1)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : I.toSheafOfModules.IsQuasicoherentOnSite) :

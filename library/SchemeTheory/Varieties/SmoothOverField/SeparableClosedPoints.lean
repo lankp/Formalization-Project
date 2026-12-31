@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/SmoothOverField/SeparableClosedPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
@@ -15,31 +16,17 @@ public import Mathlib.FieldTheory.Separable
 public import Mathlib.RingTheory.FiniteType
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.Varieties.Defs.Dimension.ResidueField
 
 /-!
 # Finite separable closed points of affine space
 
-Every nonempty open subset of affine space over a field contains a closed point whose residue
-field is a finite separable extension of the ground field.
+Every nonempty open subset of an affine space over a field contains a closed point whose residue
+field is a finite separable extension of the field.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_closedPoint_finite_separable_residueField`: a nonempty open subset
-  of affine space over a field contains a closed point with finite separable residue field.
-
-## Implementation notes
-
-Affine `d`-space over `k` is `AlgebraicGeometry.AffineSpace (ULift (Fin d)) (Spec (.of k))`,
-whose coordinate ring is `MvPolynomial (ULift (Fin d)) k`. The algebra structure on the
-residue field at a point is the canonical one induced by the structure morphism of affine
-space followed by evaluation at that point.
-
-The point is produced from a `k`-point of the separable closure of `k`: the separable closure
-is infinite, so a nonzero polynomial has a nonvanishing point there, which gives a morphism
-from the spectrum of the separable closure into the prescribed basic open. Its image is a
-point whose residue field embeds into the separable closure, hence is separable, and the
-embedding also makes the residue field algebraic over `k`, which forces the point to be
-closed.
+* `AlgebraicGeometry.exists_closedPoint_finite_separable_residueField`: the statement above.
 
 ## References
 
@@ -54,8 +41,121 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 055T.** A nonempty open subset of affine space over a field contains
-a closed point whose residue field is a finite separable extension of the field. -/
+/-- Let `f : X ⟶ Y` be a morphism of schemes over a field `k`. The homomorphism from the residue
+field of `Y` at `f x` to that of `X` at `x` is one of `k`-algebras. -/
+theorem isScalarTower_residueField_comp {k : Type u} [Field k] {X Y : Scheme.{u}}
+    (f : X ⟶ Y) (g : Y ⟶ Spec (.of k)) (x : X) :
+    letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation (f x)).hom.toAlgebra
+    letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ (f ≫ g).appTop ≫ X.Γevaluation x).hom.toAlgebra
+    letI := (f.residueFieldMap x).hom.toAlgebra
+    IsScalarTower k (Y.residueField (f x)) (X.residueField x) := by
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation (f x)).hom.toAlgebra
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ (f ≫ g).appTop ≫ X.Γevaluation x).hom.toAlgebra
+  let := (f.residueFieldMap x).hom.toAlgebra
+  apply IsScalarTower.of_algebraMap_eq'
+  have h : (Scheme.ΓSpecIso (.of k)).inv ≫ (f ≫ g).appTop ≫ X.Γevaluation x =
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation (f x)) ≫
+        f.residueFieldMap x := by
+    simp only [Scheme.Hom.comp_appTop, Category.assoc, Scheme.Γevaluation_naturality]
+  exact congrArg CommRingCat.Hom.hom h
+
+/-- Let `f : X ⟶ Y` be a morphism of schemes over a field `k`. If the residue field of `X` at `x` is
+separable over `k`, then so is that of `Y` at `f x`. -/
+theorem isSeparable_residueField_apply {k : Type u} [Field k] {X Y : Scheme.{u}}
+    (f : X ⟶ Y) (g : Y ⟶ Spec (.of k)) (x : X)
+    (h : letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ (f ≫ g).appTop ≫ X.Γevaluation x).hom.toAlgebra
+      Algebra.IsSeparable k (X.residueField x)) :
+    letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation (f x)).hom.toAlgebra
+    Algebra.IsSeparable k (Y.residueField (f x)) := by
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appTop ≫ Y.Γevaluation (f x)).hom.toAlgebra
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ (f ≫ g).appTop ≫ X.Γevaluation x).hom.toAlgebra
+  let := (f.residueFieldMap x).hom.toAlgebra
+  have := isScalarTower_residueField_comp f g x
+  exact Algebra.isSeparable_tower_bot_of_isSeparable k (Y.residueField (f x)) (X.residueField x)
+
+/-- A point of a scheme locally of finite type over a field `k` is closed with finite residue field
+over `k` if its residue field is separable over `k`. -/
+theorem mem_closedPoints_and_finite_residueField_of_isSeparable {k : Type u} [Field k]
+    {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : X)
+    (h : letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
+      Algebra.IsSeparable k (X.residueField x)) :
+    x ∈ closedPoints X ∧
+      letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
+      Module.Finite k (X.residueField x) := by
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation (f x)).hom.toAlgebra
+  let := (f.residueFieldMap x).hom.toAlgebra
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation x).hom.toAlgebra
+  have := residueField_isScalarTower k f x
+  have := residueField_essFiniteType k f x
+  have : Algebra.FormallyUnramified k (X.residueField x) :=
+    (Algebra.FormallyUnramified.iff_isSeparable _ _).2 h
+  exact ⟨isClosed_of_isAlgebraic_residueField f x (Algebra.IsAlgebraic.tower_top (K := k) _)
+    isClosed_singleton, Algebra.FormallyUnramified.finite_of_free _ _⟩
+
+/-- Let `L / k` be a separable field extension. The residue field of `Spec L` at its point is
+separable over `k`. -/
+private lemma isSeparable_residueField_spec (k L : Type u) [Field k] [Field L] [Algebra k L]
+    [Algebra.IsSeparable k L] (z : Spec (.of L)) :
+    letI := ((Scheme.ΓSpecIso (.of k)).inv ≫
+      (Spec.map (CommRingCat.ofHom (algebraMap k L))).appTop ≫
+        (Spec (.of L)).Γevaluation z).hom.toAlgebra
+    Algebra.IsSeparable k ((Spec (.of L)).residueField z) := by
+  let := ((Scheme.ΓSpecIso (.of k)).inv ≫
+    (Spec.map (CommRingCat.ofHom (algebraMap k L))).appTop ≫
+      (Spec (.of L)).Γevaluation z).hom.toAlgebra
+  let e : L ≃+* (Spec (.of L)).residueField z :=
+    (Scheme.Spec.residueFieldIsoOfField z).symm.commRingCatIsoToRingEquiv
+  have h : CommRingCat.ofHom (algebraMap k L) ≫ (Scheme.Spec.residueFieldIsoOfField z).inv =
+      (Scheme.ΓSpecIso (.of k)).inv ≫ (Spec.map (CommRingCat.ofHom (algebraMap k L))).appTop ≫
+        (Spec (.of L)).Γevaluation z := by
+    rw [Scheme.Spec.residueFieldIsoOfField_inv, Scheme.ΓSpecIso_inv_naturality_assoc]
+  let e' : L ≃ₐ[k] (Spec (.of L)).residueField z :=
+    AlgEquiv.ofRingEquiv (f := e) fun a ↦ congrArg (fun φ ↦ φ.hom a) h
+  exact Algebra.IsSeparable.of_algHom k L e'.symm.toAlgHom
+
+/-- A separable closure of a field is infinite. -/
+private lemma infinite_separableClosure (k : Type u) [Field k] : Infinite (SeparableClosure k) := by
+  cases finite_or_infinite k
+  · have : IsAlgClosed (SeparableClosure k) :=
+      (inferInstance : IsAlgClosure k (SeparableClosure k)).isAlgClosed
+    infer_instance
+  · exact Infinite.of_injective _ (algebraMap k (SeparableClosure k)).injective
+
+/-- A nonzero polynomial over a field does not vanish at some point with separable coordinates. -/
+private lemma exists_aeval_separableClosure_ne_zero {k σ : Type u} [Field k]
+    {p : MvPolynomial σ k} (hp : p ≠ 0) :
+    ∃ a : σ → SeparableClosure k, MvPolynomial.aeval a p ≠ 0 := by
+  have := infinite_separableClosure k
+  by_contra h
+  push Not at h
+  refine hp (MvPolynomial.map_injective _ (algebraMap k (SeparableClosure k)).injective ?_)
+  exact MvPolynomial.funext fun a ↦ by
+    simpa [MvPolynomial.eval_map, MvPolynomial.aeval_def] using h a
+
+/-- A nonempty open subset of an affine space over `k` contains the image of a `k`-morphism from the
+spectrum of a separable closure of `k`. -/
+private lemma exists_specSeparableClosure_mem {k σ : Type u} [Field k]
+    (W : (AffineSpace σ (Spec (.of k))).Opens) (hW : W.1.Nonempty) :
+    ∃ h : Spec (.of (SeparableClosure k)) ⟶ AffineSpace σ (Spec (.of k)),
+      h ≫ (AffineSpace σ (Spec (.of k)) ↘ Spec (.of k)) =
+        Spec.map (CommRingCat.ofHom (algebraMap k (SeparableClosure k))) ∧ ∀ z, h z ∈ W := by
+  let e := AffineSpace.SpecIso σ (.of k)
+  obtain ⟨x, hx⟩ := hW
+  have hx' : (e.hom ≫ e.inv) x ∈ W := by rwa [e.hom_inv_id]
+  obtain ⟨_, ⟨p, rfl⟩, hp, hpW⟩ := PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp
+    (e.inv ⁻¹ᵁ W).isOpen (e.hom x) hx'
+  have hp0 : p ≠ 0 := by
+    rintro rfl
+    exact hp (Ideal.zero_mem _)
+  obtain ⟨a, ha⟩ := exists_aeval_separableClosure_ne_zero hp0
+  let ψ := MvPolynomial.aeval (R := k) a
+  refine ⟨Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ e.inv, ?_, fun z ↦ hpW ?_⟩
+  · rw [Category.assoc, AffineSpace.SpecIso_inv_over, ← Spec.map_comp]
+    exact congrArg (Spec.map ∘ CommRingCat.ofHom) ψ.comp_algebraMap
+  · exact fun hz ↦ z.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hz (isUnit_iff_ne_zero.mpr ha))
+
+/-- A nonempty open subset of an affine space over a field contains a closed point whose residue
+field is a finite separable extension of the field. -/
 @[stacks 055T]
 theorem exists_closedPoint_finite_separable_residueField
     {k : Type u} [Field k] {d : ℕ}
@@ -68,140 +168,12 @@ theorem exists_closedPoint_finite_separable_residueField
         letI := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation w).hom.toAlgebra
         Module.Finite k (X.residueField w) ∧
           Algebra.IsSeparable k (X.residueField w) := by
-  classical
-  let X := AffineSpace (ULift.{u} (Fin d)) (Spec (.of k))
-  let f : X ⟶ Spec (.of k) := X ↘ Spec (.of k)
-  let R := MvPolynomial (ULift.{u} (Fin d)) k
-  let e : X ≅ Spec (.of R) := AffineSpace.SpecIso (ULift.{u} (Fin d)) (.of k)
-  obtain ⟨x₀, hx₀⟩ := hWnonempty
-  let homeo := Scheme.homeoOfIso e
-  have hO : IsOpen (homeo '' W) := homeo.isOpenMap _ hWopen
-  let y₀ : PrimeSpectrum R := homeo x₀
-  obtain ⟨_, ⟨p, rfl⟩, hp, hsub⟩ :=
-    PrimeSpectrum.isTopologicalBasis_basic_opens.isOpen_iff.mp hO y₀ ⟨x₀, hx₀, rfl⟩
-  have hp0 : p ≠ 0 := by rintro rfl; simp at hp
-  let L := SeparableClosure k
-  have hLinfinite : Infinite L := by
-    by_cases hk : Infinite k
-    · exact Infinite.of_injective (algebraMap k L) (algebraMap k L).injective
-    · have : Finite k := Finite.of_not_infinite hk
-      have : IsAlgClosed L := (inferInstance : IsAlgClosure k L).isAlgClosed
-      infer_instance
-  let pL : MvPolynomial (ULift (Fin d)) L := MvPolynomial.map (algebraMap k L) p
-  have hpL : pL ≠ 0 := by
-    simpa [pL] using (MvPolynomial.map_injective (algebraMap k L) (algebraMap k L).injective).ne hp0
-  obtain ⟨a, ha⟩ : ∃ a : ULift (Fin d) → L, MvPolynomial.eval a pL ≠ 0 := by
-    by_contra! h; exact hpL (MvPolynomial.funext (fun x => by simpa using h x))
-  let ψ : R →ₐ[k] L := MvPolynomial.aeval a
-  let q : PrimeSpectrum R := PrimeSpectrum.comap ψ.toRingHom ⊥
-  have hq : q ∈ PrimeSpectrum.basicOpen p := by
-    rw [PrimeSpectrum.mem_basicOpen]
-    change p ∉ Ideal.comap ψ.toRingHom (⊥ : Ideal L)
-    rw [Ideal.mem_comap, Ideal.mem_bot]
-    change MvPolynomial.eval₂ (algebraMap k L) a p ≠ 0
-    rwa [MvPolynomial.eval₂_eq_eval_map]
-  have hw₀W : homeo.symm q ∈ W := by
-    obtain ⟨x, hx, hxeq⟩ := hsub hq
-    simpa [← hxeq] using hx
-  let h : Spec (.of L) ⟶ X := Spec.map (CommRingCat.ofHom ψ.toRingHom) ≫ e.inv
-  let z : Spec (.of L) :=
-    OrderDual.ofDual (AlgebraicGeometry.primeSpectrumOrderIsoSpec L (⊥ : PrimeSpectrum L))
-  have hqpoint : Spec.map (CommRingCat.ofHom ψ.toRingHom) z = (q : Spec (.of R)) := by
-    rw [AlgebraicGeometry.Spec.map_apply]; rfl
-  have hpoint : h z = homeo.symm q := by
-    change e.inv (Spec.map (CommRingCat.ofHom ψ.toRingHom) z) = homeo.symm q
-    rw [hqpoint]; simp [homeo, Scheme.homeoOfIso_symm]
-  let w : X := (Scheme.SpecToEquivOfField L X h).1
-  have hpair : h z = w := by
-    dsimp [w, Scheme.SpecToEquivOfField]; congr 1; exact Subsingleton.elim _ _
-  have hwW : w ∈ W := (hpair.symm.trans hpoint).symm ▸ hw₀W
-  have hOver : h ≫ f = Spec.map (CommRingCat.ofHom (algebraMap k L)) := by
-    dsimp [h, f]
-    rw [Category.assoc, AffineSpace.SpecIso_inv_over, ← Spec.map_comp]
-    congr 1
-    rw [MvPolynomial.C_eq_algebraMap]; ext x
-    rw [CommRingCat.hom_comp]; exact_mod_cast ψ.commutes x
-  let : Algebra k (X.residueField w) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation w).hom.toAlgebra
-  let σ : X.residueField w ⟶ CommRingCat.of L := (Scheme.SpecToEquivOfField L X h).2
-  let σA : X.residueField w →ₐ[k] L :=
-    { toRingHom := σ.hom
-      commutes' := by
-        intro c
-        have hEvalW : X.Γevaluation w ≫ σ = h.appTop ≫ (Scheme.ΓSpecIso (.of L)).hom := by
-          dsimp [w, σ, Scheme.SpecToEquivOfField]
-          have : IsLocalHom (Scheme.stalkClosedPointTo h).hom :=
-            Scheme.isLocalHom_stalkClosedPointTo h
-          change (X.presheaf.germ ⊤ _ trivial ≫ X.residue _) ≫
-              Scheme.descResidueField (Scheme.stalkClosedPointTo h) = _
-          rw [Category.assoc, Scheme.residue_descResidueField,
-            Scheme.germ_stalkClosedPointTo h ⊤ trivial]
-          change h.appTop ≫ (Scheme.ΓSpecIso (.of L)).hom = _
-          rfl
-        let s : Γ(Spec (.of k), ⊤) := (Scheme.ΓSpecIso (.of k)).inv.hom c
-        change (X.Γevaluation w ≫ σ) (f.appTop s) = algebraMap k L c
-        rw [congrArg (fun φ : Γ(X, ⊤) ⟶ CommRingCat.of L => φ (f.appTop s)) hEvalW]
-        change (Scheme.ΓSpecIso (.of L)).hom (h.appTop (f.appTop s)) = _
-        have happ : h.appTop (f.appTop s) =
-            (Spec.map (CommRingCat.ofHom (algebraMap k L))).appTop s := by
-          have htop := congrArg Scheme.Hom.appTop hOver
-          simp only [Scheme.Hom.comp_app] at htop
-          exact congrArg (fun φ => φ s) htop
-        rw [happ]
-        change ((Spec.map (CommRingCat.ofHom (algebraMap k L))).appTop ≫
-          (Scheme.ΓSpecIso (.of L)).hom) s = _
-        rw [Scheme.ΓSpecIso_naturality]; simp [s] }
-  let B := (Spec (.of k)).residueField (f w)
-  let φ : k →+* B :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ (Spec (.of k)).Γevaluation (f w)).hom
-  let : Algebra B (X.residueField w) := (f.residueFieldMap w).hom.toAlgebra
-  have hcomp : (algebraMap B (X.residueField w)).comp φ = algebraMap k (X.residueField w) := by
-    ext c
-    change f.residueFieldMap w
-        ((Spec (.of k)).Γevaluation (f w) ((Scheme.ΓSpecIso (.of k)).inv c)) =
-      X.Γevaluation w (f.appTop ((Scheme.ΓSpecIso (.of k)).inv c))
-    exact Scheme.Γevaluation_naturality_apply f w ((Scheme.ΓSpecIso (.of k)).inv c)
-  have hφsurj : Function.Surjective φ := by
-    let x := f w
-    have : x.asIdeal.IsMaximal :=
-      (PrimeSpectrum.isClosed_singleton_iff_isMaximal x).mp isClosed_singleton
-    change Function.Surjective
-      (CommRingCat.Hom.hom ((Scheme.ΓSpecIso (.of k)).inv ≫
-        (Spec (.of k)).presheaf.germ ⊤ x trivial ≫ (Spec (.of k)).residue x))
-    rw [← Scheme.Spec.algebraMap_residueFieldIso_inv]
-    change Function.Surjective
-      ((Scheme.Spec.residueFieldIso (.of k) x).inv.hom ∘ algebraMap k x.asIdeal.ResidueField)
-    exact (ConcreteCategory.bijective_of_isIso _).surjective.comp
-      (Ideal.algebraMap_residueField_surjective x.asIdeal)
-  have hAlgB : Algebra.IsAlgebraic B (X.residueField w) := ⟨fun x =>
-    ((Algebra.IsAlgebraic.of_injective σA σA.injective).isAlgebraic x).ringHom_of_comp_eq φ
-      (RingHom.id (X.residueField w)) (RingHom.injective φ) hcomp⟩
-  have hclosed : IsClosed ({w} : Set X) :=
-    isClosed_of_isAlgebraic_residueField f w hAlgB isClosed_singleton
-  have hf : f = e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap k R)) := by
-    calc
-      f = e.hom ≫ (e.inv ≫ f) := by simp
-      _ = _ := by rw [AffineSpace.SpecIso_inv_over]; rfl
-  have : LocallyOfFiniteType (Spec.map (CommRingCat.ofHom (algebraMap k R))) :=
-    (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
-      (RingHom.finiteType_algebraMap.mpr inferInstance)
-  have : LocallyOfFiniteType f := by rw [hf]; infer_instance
-  have hfin : Module.Finite k (X.residueField w) := by
-    have hclosedFiber : IsClosed ({f.asFiber w} : Set (f.fiber (f w))) := by
-      let H := f.fiberHomeo (f w)
-      convert hclosed.preimage (continuous_subtype_val.comp H.continuous) using 1
-      ext z
-      change z = f.asFiber w ↔ (H z).1 = w
-      conv_rhs => rhs; rw [← Scheme.Hom.fiberι_asFiber f w]
-      change z = f.asFiber w ↔ (H z).1 = (H (f.asFiber w)).1
-      simpa only [Subtype.ext_iff] using
-        (H.injective.eq_iff (a := z) (b := f.asFiber w)).symm
-    have hfinite := (isClosed_asFiber_iff_finite_residueField f w).mp hclosedFiber
-    let : Algebra k B := φ.toAlgebra
-    have : IsScalarTower k B (X.residueField w) := IsScalarTower.of_algebraMap_eq fun x =>
-      (RingHom.congr_fun hcomp x).symm
-    have : Module.Finite k B := Module.Finite.of_surjective (Algebra.linearMap k B) hφsurj
-    exact Module.Finite.trans B (X.residueField w)
-  exact ⟨w, hwW, hclosed, hfin, Algebra.IsSeparable.of_algHom k L σA⟩
+  obtain ⟨h, hh, hhW⟩ := exists_specSeparableClosure_mem ⟨W, hWopen⟩ hWnonempty
+  let z : Spec (.of (SeparableClosure k)) := Classical.arbitrary _
+  have hsep := isSeparable_residueField_spec k (SeparableClosure k) z
+  rw [← hh] at hsep
+  have hsep := isSeparable_residueField_apply h _ z hsep
+  obtain ⟨hclosed, hfin⟩ := mem_closedPoints_and_finite_residueField_of_isSeparable _ _ hsep
+  exact ⟨h z, hhW z, hclosed, hfin, hsep⟩
 
 end AlgebraicGeometry

@@ -2,11 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/InvariantOpenRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.Stabilizer.ConstructingInvariantOpens
+public import SchemeTheory.GroupoidSchemes.InvariantSubscheme.Basic
 public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
 public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
@@ -23,9 +23,8 @@ restriction are finite locally free. The arrow scheme of the restriction is affi
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_restrictionArrows_snd`: for an invariant open immersion the second
-  projection out of the arrow scheme of the restriction is an isomorphism, so that arrow
-  scheme is the source preimage.
+* `AlgebraicGeometry.GroupoidScheme.isPullback_restrictionArrowsToArrows_of_isInvariantSet`: the
+  arrow scheme of the restriction is the fibre product of the source map with `g`.
 * `AlgebraicGeometry.restrictionSource_isFiniteLocallyFree`: the source map of the canonical
   arrow scheme of the restriction is finite locally free.
 * `AlgebraicGeometry.restriction_source_isFiniteLocallyFree` and
@@ -55,27 +54,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Two categorical facts about pullbacks along a monomorphism -/
-
-/-- A square one of whose vertical legs is an identity is Cartesian as soon as its horizontal
-legs are a factorization of the bottom map through the monomorphism on the right. -/
-private theorem isPullback_id_of_fac {C : Type*} [Category C] {A B R : C} {f : A ⟶ R}
-    {h : B ⟶ R} [Mono f] (k : B ⟶ A) (hk : k ≫ f = h) : IsPullback k (𝟙 B) f h := by
-  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (by simpa using hk)
-    (fun s => s.snd) (fun s => ?_) (fun s => by simp) (fun s m _ h₂ => by simpa using h₂))
-  exact (cancel_mono f).1 (by rw [Category.assoc, hk, ← s.condition])
-
-/-- If the second leg of a cospan factors through the first and the first is a monomorphism,
-then the second projection out of the pullback is an isomorphism. -/
-private theorem isIso_pullback_snd_of_fac {C : Type*} [Category C] {A B R : C} {f : A ⟶ R}
-    {h : B ⟶ R} [Mono f] [HasPullback f h] (k : B ⟶ A) (hk : k ≫ f = h) :
-    IsIso (pullback.snd f h) := by
-  have hsq := isPullback_id_of_fac k hk
-  have key : hsq.isoPullback.inv = pullback.snd f h := by
-    simpa using hsq.isoPullback_inv_snd
-  rw [← key]
-  infer_instance
-
 /-! ### The arrow scheme of a restriction to an invariant open -/
 
 variable {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects)
@@ -83,119 +61,81 @@ variable {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.obj
 /-- If `V` is an invariant open of the objects and the image of `g` is `V`, then every arrow
 whose source lies in the image of `g` has its target in the image of `g`. -/
 theorem forall_mem_range_of_isInvariantOpen {V : G.objects.left.Opens}
-    (hV : IsInvariantOpen G V) (hg : Set.range g.left.base = (V : Set G.objects.left))
-    (r : G.arrows.left) (hr : G.source.left.base r ∈ Set.range g.left.base) :
-    G.target.left.base r ∈ Set.range g.left.base := by
+    (hV : IsInvariantOpen G V) (hg : Set.range g.left = (V : Set G.objects.left))
+    (r : G.arrows.left) (hr : G.source.left r ∈ Set.range g.left.base) :
+    G.target.left r ∈ Set.range g.left := by
   rw [hg] at hr ⊢
   exact hV r hr
 
-/-- An open immersion of schemes over `S` is a monomorphism in the category of schemes over
-`S`. -/
-private theorem mono_of_isOpenImmersion_left [IsOpenImmersion g.left] : Mono g :=
-  (Over.forget S).mono_of_mono_map (inferInstanceAs (Mono g.left))
+/-- If `g` is an open immersion with invariant image, the target of an arrow whose source lifts
+along `g` lifts along `g`. -/
+theorem GroupoidScheme.exists_lift_target_of_isInvariantSet [IsOpenImmersion g.left]
+    (hg : IsInvariantSet G (Set.range g.left)) {T : Over S} (x : T ⟶ G.arrows) (y : T ⟶ U')
+    (hxy : x ≫ G.source = y ≫ g) : ∃ z : T ⟶ U', z ≫ g = x ≫ G.target := by
+  have hrange : Set.range (x ≫ G.target).left ⊆ Set.range g.left := by
+    rintro _ ⟨τ, rfl⟩
+    rw [Over.comp_left, Scheme.Hom.comp_apply]
+    refine hg _ ⟨y.left τ, ?_⟩
+    simpa [Over.comp_left, Scheme.Hom.comp_apply] using
+      congrArg (fun k : T ⟶ G.objects ↦ k.left τ) hxy.symm
+  refine ⟨Over.homMk (IsOpenImmersion.lift g.left (x ≫ G.target).left hrange) ?_,
+    Over.OverMorphism.ext (by simp)⟩
+  rw [← Over.w g, IsOpenImmersion.lift_fac_assoc]
+  exact Over.w (x ≫ G.target)
 
-/-- For an open immersion `g` with invariant image, the source preimage maps into the image of
-`g` under the target map. -/
-private theorem range_comp_target_subset [IsOpenImmersion g.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
-    Set.range ((pullback.fst G.source g).left ≫ G.target.left) ⊆ Set.range g.left := by
-  rintro y ⟨x, rfl⟩
-  have hcond : (pullback.fst G.source g).left ≫ G.source.left =
-      (pullback.snd G.source g).left ≫ g.left := by
-    simpa using congrArg Over.Hom.left (pullback.condition (f := G.source) (g := g))
-  refine hinv ((pullback.fst G.source g).left.base x) ?_
-  refine ⟨(pullback.snd G.source g).left.base x, ?_⟩
-  simpa [Scheme.Hom.comp_apply] using
-    (congrArg (fun k : _ ⟶ G.objects.left => k.base x) hcond).symm
-
-/-- For an open immersion `g` with invariant image, the source preimage is a cone over the
-cospan defining the target preimage, compatibly with the projections to the arrow scheme. -/
-private theorem exists_fac_pullback_snd [IsOpenImmersion g.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
-    ∃ k : pullback G.source g ⟶ pullback g G.target,
-      k ≫ pullback.snd g G.target = pullback.fst G.source g := by
-  have hrange := range_comp_target_subset G g hinv
-  have hfac : IsOpenImmersion.lift g.left
-      ((pullback.fst G.source g).left ≫ G.target.left) hrange ≫ g.left =
-        (pullback.fst G.source g).left ≫ G.target.left :=
-    IsOpenImmersion.lift_fac _ _ _
-  refine ⟨pullback.lift (Over.homMk (IsOpenImmersion.lift g.left
-    ((pullback.fst G.source g).left ≫ G.target.left) hrange) ?_)
-      (pullback.fst G.source g) ?_, pullback.lift_snd _ _ _⟩
-  · calc _ = IsOpenImmersion.lift g.left ((pullback.fst G.source g).left ≫ G.target.left)
-            hrange ≫ g.left ≫ G.objects.hom := by rw [Over.w g]
-      _ = ((pullback.fst G.source g).left ≫ G.target.left) ≫ G.objects.hom := by
-            rw [← Category.assoc, hfac]
-      _ = (pullback G.source g).hom := by
-            rw [Category.assoc, Over.w G.target, Over.w (pullback.fst G.source g)]
-  · exact Over.OverMorphism.ext (by simp)
-
-/-- **The arrow scheme of a restriction to an invariant open is the source preimage.** For an
-open immersion `g` with invariant image the second projection out of
-`AlgebraicGeometry.restrictionArrows` is an isomorphism onto `pullback G.source g`. -/
-theorem isIso_restrictionArrows_snd [IsOpenImmersion g.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
-    IsIso (pullback.snd (pullback.snd g G.target) (pullback.fst G.source g)) := by
-  have _ : Mono g := mono_of_isOpenImmersion_left G g
-  have _ : Mono (pullback.snd g G.target) := inferInstance
-  obtain ⟨k, hk⟩ := exists_fac_pullback_snd G g hinv
-  exact isIso_pullback_snd_of_fac k hk
+/-- For an open immersion `g` with invariant image, the arrow scheme of the restriction along `g` is
+the fibre product of the source map with `g`. -/
+theorem GroupoidScheme.isPullback_restrictionArrowsToArrows_of_isInvariantSet
+    [IsOpenImmersion g.left] (hg : IsInvariantSet G (Set.range g.left)) :
+    IsPullback (restrictionArrowsToArrows G g) (restrictionSource G g) G.source g := by
+  have : Mono g := Over.mono_of_mono_left g
+  have h (s : PullbackCone G.source g) :=
+    GroupoidScheme.exists_lift_target_of_isInvariantSet G g hg s.fst s.snd s.condition
+  refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk
+    (GroupoidScheme.restriction_condition G g).symm
+    (fun s ↦ GroupoidScheme.restrictionLift G g s.fst s.snd (h s).choose s.condition.symm
+      (h s).choose_spec)
+    (fun s ↦ GroupoidScheme.restrictionLift_arrows ..)
+    (fun s ↦ GroupoidScheme.restrictionLift_source ..) fun s m hm₁ hm₂ ↦ ?_)
+  refine GroupoidScheme.restriction_hom_ext G g m _ ?_ ((cancel_mono g).1 ?_) ?_
+  · rw [hm₂, GroupoidScheme.restrictionLift_source]
+  · rw [Category.assoc, ← GroupoidScheme.restriction_condition', reassoc_of% hm₁,
+      GroupoidScheme.restrictionLift_target, (h s).choose_spec]
+  · rw [hm₁, GroupoidScheme.restrictionLift_arrows]
 
 /-! ### Finite local freeness and affineness of the restriction -/
 
-/-- The left component of an isomorphism of schemes over `S` is an isomorphism. -/
-private theorem isIso_left_of_isIso {X Y : Over S} (f : X ⟶ Y) [IsIso f] : IsIso f.left :=
-  inferInstanceAs (IsIso ((Over.forget S).map f))
-
-/-- The projection of the source preimage to the scheme being restricted to is finite locally
-free. -/
-private theorem pullback_snd_isFiniteLocallyFree [IsFiniteLocallyFree G.source.left] :
-    IsFiniteLocallyFree (pullback.snd G.source g).left := by
-  have hsq := (IsPullback.of_hasPullback G.source g).map (Over.forget S)
-  simp only [Over.forget_map] at hsq
-  exact MorphismProperty.of_isPullback (P := @IsFiniteLocallyFree) hsq inferInstance
-
-/-- The source map of the canonical arrow scheme of the restriction along an invariant open
-immersion is finite locally free. -/
+/-- The source map of the arrow scheme of the restriction along an invariant open immersion is
+finite locally free. -/
 theorem restrictionSource_isFiniteLocallyFree [IsOpenImmersion g.left]
     [IsFiniteLocallyFree G.source.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
-    IsFiniteLocallyFree (restrictionSource G g).left := by
-  have _ := isIso_restrictionArrows_snd G g hinv
-  have _ := isIso_left_of_isIso (pullback.snd (pullback.snd g G.target) (pullback.fst G.source g))
-  change IsFiniteLocallyFree (pullback.snd (pullback.snd g G.target)
-    (pullback.fst G.source g) ≫ pullback.snd G.source g).left
-  rw [Over.comp_left, MorphismProperty.cancel_left_of_respectsIso
-    (P := @IsFiniteLocallyFree) _ _]
-  exact pullback_snd_isFiniteLocallyFree G g
+    (hinv : ∀ r : G.arrows.left, G.source.left r ∈ Set.range g.left →
+      G.target.left r ∈ Set.range g.left) :
+    IsFiniteLocallyFree (restrictionSource G g).left :=
+  MorphismProperty.of_isPullback (P := @IsFiniteLocallyFree)
+    ((GroupoidScheme.isPullback_restrictionArrowsToArrows_of_isInvariantSet G g hinv).map
+      (Over.forget S)) ‹_›
 
 /-- The source map of any groupoid scheme realizing the restriction along an invariant open
 immersion is finite locally free. -/
 theorem restriction_source_isFiniteLocallyFree (R : GroupoidScheme.Restriction G g)
     [IsOpenImmersion g.left] [IsFiniteLocallyFree G.source.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
+    (hinv : ∀ r : G.arrows.left, G.source.left r ∈ Set.range g.left →
+      G.target.left r ∈ Set.range g.left.base) :
     IsFiniteLocallyFree R.groupoid.source.left := by
-  have _ := isIso_left_of_isIso (eqToHom R.arrows_eq)
-  have _ := isIso_left_of_isIso (eqToHom R.objects_eq.symm)
-  rw [R.source_eq]
-  dsimp only [Over.comp_left, Over.Hom.left]
-  rw [MorphismProperty.cancel_left_of_respectsIso (P := @IsFiniteLocallyFree) _ _,
-    MorphismProperty.cancel_right_of_respectsIso (P := @IsFiniteLocallyFree) _ _]
+  rw [R.source_eq, Over.comp_left, Over.comp_left,
+    MorphismProperty.cancel_left_of_respectsIso (P := @IsFiniteLocallyFree),
+    MorphismProperty.cancel_right_of_respectsIso (P := @IsFiniteLocallyFree)]
   exact restrictionSource_isFiniteLocallyFree G g hinv
 
 /-- The target map of any groupoid scheme realizing the restriction along an invariant open
 immersion is finite locally free. -/
 theorem restriction_target_isFiniteLocallyFree (R : GroupoidScheme.Restriction G g)
     [IsOpenImmersion g.left] [IsFiniteLocallyFree G.source.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
+    (hinv : ∀ r : G.arrows.left, G.source.left r ∈ Set.range g.left →
+      G.target.left r ∈ Set.range g.left.base) :
     IsFiniteLocallyFree R.groupoid.target.left := by
-  have _ : IsIso R.groupoid.inverse.left := groupoidInverse_left_isIso R.groupoid
+  have : IsIso R.groupoid.inverse.left := groupoidInverse_left_isIso R.groupoid
   rw [← R.groupoid.source_inverse]
   change IsFiniteLocallyFree (R.groupoid.inverse.left ≫ R.groupoid.source.left)
   rw [MorphismProperty.cancel_left_of_respectsIso (P := @IsFiniteLocallyFree) _ _]
@@ -205,12 +145,12 @@ theorem restriction_target_isFiniteLocallyFree (R : GroupoidScheme.Restriction G
 affine. -/
 theorem restriction_isAffine_arrows (R : GroupoidScheme.Restriction G g)
     [IsOpenImmersion g.left] [IsFiniteLocallyFree G.source.left] [IsAffine U'.left]
-    (hinv : ∀ r : G.arrows.left, G.source.left.base r ∈ Set.range g.left.base →
-      G.target.left.base r ∈ Set.range g.left.base) :
+    (hinv : ∀ r : G.arrows.left, G.source.left r ∈ Set.range g.left →
+      G.target.left r ∈ Set.range g.left.base) :
     IsAffine R.groupoid.arrows.left := by
   have hobj : R.groupoid.objects.left = U'.left := congrArg Over.left R.objects_eq
-  have _ : IsAffine R.groupoid.objects.left := by rw [hobj]; infer_instance
-  have _ : IsAffineHom R.groupoid.source.left :=
+  have : IsAffine R.groupoid.objects.left := by rw [hobj]; infer_instance
+  have : IsAffineHom R.groupoid.source.left :=
     (restriction_source_isFiniteLocallyFree G g R hinv).toIsAffineHom
   exact isAffine_of_isAffineHom R.groupoid.source.left
 

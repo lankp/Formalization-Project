@@ -2,95 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/DevissageProjectiveStages.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.HasGoingUp
-public import Mathlib.RingTheory.Localization.BaseChange
 public import Preliminaries.CommutativeAlgebra.Localization.UniquePrimeOver
 public import SchemeTheory.MoreOnFlatness.Flat.DevissageDecomposition
-public import SchemeTheory.MoreOnMorphisms.ReducedFibreFromSmoothLocus
-public import SchemeTheory.Varieties.Smooth.GeometricallyReducedFibres
 
 /-!
-# Stagewise flatness along a complete dévissage
+# Flatness along a complete dévissage
 
-Stacks 05I4 draws three conclusions about a finite module `N` over a finitely presented algebra
-`S` of a local ring `R` which is flat over `R` at a prime `q` over the closed point and carries a
-complete dévissage there. `SchemeTheory.MoreOnFlatness.Flat.DevissageDecomposition` proves all three
-from two hypotheses: projectivity over `R` of the smooth lower algebras `Bᵢ`, and injectivity of
-the maps `αᵢ`. The second of those is Stacks 05I3 at stage `i`, whose own input is flatness over
-`R` of `(Mᵢ)_{𝔮ᵢ}` at every stage.
-
-This file supplies that stagewise flatness. The source obtains it by a recursion down the
-dévissage, which is what `Module.CompleteDevissage.flat_localizedModule_stage` carries out, and
-with it the three conclusions of Stacks 05I4 rest on nothing outside the library: the
-projectivity of the lower algebras is `Module.CompleteDevissage.projective_lowerAlgebra`, which
-is unconditional, so the three conclusions are proved here outright. Together with smoothness and
-geometric irreducibility of the fibres of the lower algebras they make up Stacks 05I4, which is
-`Module.CompleteDevissageAt.finitePresentation_free_linearEquiv_directSum_of_flat`.
+Let $S$ be an algebra of finite type over a local ring $R$ and let $N$ be a finite $S$-module with a
+complete dévissage at a prime $\mathfrak q$ of $S$ over the closed point. If $N_{\mathfrak q}$ is
+flat over $R$, then so are the modules of the dévissage at its primes, and $N$ is free over $R$ and,
+if $S$ is of finite presentation, of finite presentation over $S$.
 
 ## Main results
 
-* `Module.flat_localizedModule_congr`: localizing linearly equivalent modules at the same
-  submonoid gives the same flatness over a common base.
-* `Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over`: Stacks 00EA for modules.
-* `Module.flat_localizedModule_coker_of_flat_localizedModule_of_projective_finsupp`: the flatness
-  half of Stacks 05I3 (1) ⟹ (3), which is the half that drives the recursion.
-* `Module.CompleteDevissage.flat_localizedModule_stage` and
-  `Module.NonemptyCompleteDevissageAt.flat_localizedModule_stage`: the recursion.
-* `Module.NonemptyCompleteDevissageAt.injective_alpha_of_flat`: the injectivity hypothesis of
-  Stacks 05I4, discharged from flatness at `q`.
-* `Module.CompleteDevissageAt.nonempty_linearEquiv_directSum_of_flat`,
-  `Module.CompleteDevissageAt.finitePresentation_of_flat` and
-  `Module.CompleteDevissageAt.free_of_flat`: the three conclusions of Stacks 05I4, one at a time.
-
-## Implementation notes
-
-### The recursion needs no shifted dévissage
-
-The source phrases the recursion as an induction on the number of stages: it observes that
-`(Aᵢ, Bᵢ, Mᵢ, αᵢ, 𝔮ᵢ)_{i = 2, …, n}` is a complete dévissage of `Coker α₁ / B₁ / R` at `𝔮₁` and
-applies the induction hypothesis to it. That shifted dévissage is not constructed here, and does
-not need to be: the only consequence of it the argument uses is flatness over `R` of
-`(Mᵢ₊₁)_{𝔮ᵢ₊₁}`, and that follows from flatness of `(Coker αᵢ)_{𝔮ᵢ}` by the identifications the
-dévissage already records. So the recursion is a plain `Fin.induction` on the stage index, with
-no transport of indices and no truncation construction — the same simplification that made
-`Module.CompleteDevissage.tail` unnecessary for the tail recursion of
-`Preliminaries.CommutativeAlgebra.Flat.DevissageTail`.
-
-### The three localizations at a stage
-
-Each step compares three localizations of a stage module:
-
-* over `Bᵢ` at `𝔮ᵢ`, which is the form Stacks 05I3 consumes;
-* over `Aᵢ` at the unique prime `𝔮'ᵢ` above `𝔮ᵢ`, which is the form the cokernel identification
-  produces, since the dévissage presents `Mᵢ` as an `Aᵢ`-module;
-* over `Bᵢ₋₁` at `𝔮ᵢ₋₁`, along the surjection `Bᵢ₋₁ → Aᵢ`.
-
-`Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over` identifies the first two and
-also the last two, so one lemma covers both: it asks only that the ring map satisfy going up and
-that the upper prime be the only one over its contraction. For `Bᵢ → Aᵢ` going up holds because
-the map is finite, hence integral, and uniqueness is the dévissage field `upperPrime_unique`; for
-the surjections `S → A₀` and `Bᵢ → Aᵢ₊₁` going up holds for the same reason and uniqueness is
-injectivity of contraction along a surjection.
-
-Its proof is Stacks 00EA, `localization_eq_of_unique_prime_over`, whose conclusion is an equality
-of *ring* localizations. The passage to modules is through `isLocalizedModule_iff_isBaseChange`:
-both submonoids localize the module to a base change along the same ring, so the two module
-localizations are canonically isomorphic. The going-up disjunct of Stacks 00EA is phrased there as
-an explicit proposition rather than by `Algebra.HasGoingUp`, so it is produced from
-`Ideal.exists_ideal_ge_liesOver_of_le`.
+* `Module.flat_localizedModule_congr`: flatness of a localization along a linear equivalence
+* `Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over`,
+  `Module.flat_localizedModule_compHom_iff`: flatness at a prime and at the only prime over it
+* `Module.CompleteDevissage.flat_localizedModule_stage`,
+  `Module.NonemptyCompleteDevissageAt.flat_localizedModule_stage`: flatness of the modules of the
+  dévissage
+* `Module.NonemptyCompleteDevissageAt.injective_alpha_of_flat`: the maps $α_i$ are injective
+* `Module.CompleteDevissageAt.finitePresentation_of_flat`,
+  `Module.CompleteDevissageAt.free_of_flat`: finite presentation over $S$ and freeness over $R$
 
 ## References
 
 * [Stacks Project, Tag 05I4](https://stacks.math.columbia.edu/tag/05I4)
 * [Stacks Project, Tag 05I3](https://stacks.math.columbia.edu/tag/05I3)
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
 * [Stacks Project, Tag 00EA](https://stacks.math.columbia.edu/tag/00EA)
-* [Stacks Project, Tag 0579](https://stacks.math.columbia.edu/tag/0579)
-* [Stacks Project, Tag 055B](https://stacks.math.columbia.edu/tag/055B)
 -/
 
 @[expose] public section
@@ -101,9 +45,9 @@ universe u v w
 
 namespace Module
 
-/-- Localizing two linearly equivalent modules at the same submonoid gives the same flatness
-condition over a common base. -/
-public theorem flat_localizedModule_congr {R A X Y : Type*} [CommRing R] [CommRing A]
+/-- For linearly equivalent modules, the localizations at a submonoid are flat over a base ring at
+the same time. -/
+theorem flat_localizedModule_congr {R A X Y : Type*} [CommRing R] [CommRing A]
     [Algebra R A] [AddCommGroup X] [Module R X] [Module A X] [IsScalarTower R A X]
     [AddCommGroup Y] [Module R Y] [Module A Y] [IsScalarTower R A Y]
     (S : Submonoid A) (e : X ≃ₗ[A] Y) :
@@ -111,10 +55,9 @@ public theorem flat_localizedModule_congr {R A X Y : Type*} [CommRing R] [CommRi
   Module.Flat.equiv_iff ((IsLocalizedModule.linearEquiv S (LocalizedModule.mkLinearMap S X)
     ((LocalizedModule.mkLinearMap S Y).comp e.toLinearMap)).restrictScalars R)
 
-/-- **Stacks 00EA for modules.** Let `A → B` satisfy going up and let `q` be a prime of `B` which
-is the only prime of `B` lying over its contraction `p` to `A`. For a `B`-module `X` the
-localizations `X_p` and `X_q` agree, so they have the same flatness over a common base. -/
-public theorem flat_localizedModule_atPrime_under_iff_of_unique_prime_over
+/-- Let `A → B` satisfy going up and let `q` be the only prime of `B` over a prime `p` of `A`. For a
+`B`-module `X`, the localizations `X_p` and `X_q` are flat over a base ring at the same time. -/
+theorem flat_localizedModule_atPrime_under_iff_of_unique_prime_over
     {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [Algebra A B] [IsScalarTower R A B] [Algebra.HasGoingUp A B]
     (X : Type*) [AddCommGroup X] [Module R X] [Module A X] [Module B X]
@@ -127,7 +70,7 @@ public theorem flat_localizedModule_atPrime_under_iff_of_unique_prime_over
   have : q.LiesOver (q.under A) := ⟨rfl⟩
   have hloc : IsLocalization q.primeCompl
       (Localization (Algebra.algebraMapSubmonoid B (q.under A).primeCompl)) := by
-    refine localization_eq_of_unique_prime_over (q.under A) q
+    refine isLocalization_primeCompl_of_forall_eq (q.under A) q
       (fun q' hq' hq'o => huniq q' hq' (hq'o.over).symm) (Or.inl ?_)
     intro p₁ p₂ q₁ hp₁ hp₂ hq₁ hle hover
     have := hp₂
@@ -147,41 +90,30 @@ public theorem flat_localizedModule_atPrime_under_iff_of_unique_prime_over
     (Module.Flat.equiv_iff ((IsLocalizedModule.linearEquiv q.primeCompl
       (LocalizedModule.mkLinearMap _ X) f).restrictScalars R)).symm
 
-/-- **Stacks Project, Tag 05I3, the flatness half of the implication (1) ⟹ (3)**, for a map out
-of a finite free module presented as `Fin r →₀ S`.
-
-If `N_q` is flat over `R` then so is the localization at `q` of the cokernel of `alpha`. This is
-the half of the induction step that carries the recursion of Stacks 05I4 from one dévissage stage
-to the next, the other half being injectivity of `alpha`
-(`Module.injective_of_flat_localizedModule_of_projective_finsupp`). -/
-public theorem flat_localizedModule_coker_of_flat_localizedModule_of_projective_finsupp
-    (R : Type u) (S : Type u) [CommRing R] [CommRing S] [IsLocalRing R] [Algebra R S]
-    [Module.Flat R S] [Module.Projective R S]
-    [(Algebra.closedFiberIdeal R S).IsPrime]
-    (q : Ideal S) [q.IsPrime]
-    (hq : q.comap (algebraMap R S) = IsLocalRing.maximalIdeal R)
-    (N : Type w) [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
-    [Module.Finite S N]
-    (r : ℕ) (alpha : (Fin r →₀ S) →ₗ[S] N)
-    (halpha : Function.Bijective
-      (alpha.baseChange (Algebra.closedFiberIdeal R S).ResidueField))
-    (hflat : Module.Flat R (LocalizedModule q.primeCompl N)) :
-    Module.Flat R (LocalizedModule q.primeCompl (N ⧸ LinearMap.range alpha)) := by
-  classical
-  set e : (Fin r →₀ S) ≃ₗ[S] (Fin r → S) := Finsupp.linearEquivFunOnFinite S S (Fin r)
-  have hbase : Function.Bijective
-      ((alpha ∘ₗ e.symm.toLinearMap).rTensor (Algebra.closedFiberIdeal R S).ResidueField) := by
-    rw [← LinearMap.lTensor_bij_iff_rTensor_bij, ← LinearMap.baseChange_eq_lTensor,
-      LinearMap.baseChange_comp]
-    refine halpha.comp ?_
-    rw [LinearMap.baseChange_eq_lTensor, LinearMap.lTensor_bij_iff_rTensor_bij,
-      ← LinearEquiv.coe_rTensor _ e.symm]
-    exact (e.symm.rTensor _).bijective
-  have hrange : LinearMap.range (alpha ∘ₗ e.symm.toLinearMap) = LinearMap.range alpha :=
-    LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr e.symm.surjective)
-  have h := (flat_localizedModule_tfae_of_projective' R S q hq N r
-    (alpha ∘ₗ e.symm.toLinearMap) hbase).out 1 3
-  exact hrange ▸ (h.mp hflat).2
+/-- Let `φ : A → B` be a finite homomorphism of `R`-algebras and let `q` be the only prime of `B`
+over a prime `p` of `A`. For a `B`-module `X`, the localizations `X_p` and `X_q` are flat over `R`
+at the same time. -/
+theorem flat_localizedModule_compHom_iff {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] (φ : A →ₐ[R] B) (hφ : φ.toRingHom.Finite)
+    (X : Type*) [AddCommGroup X] [Module B X] {p : Ideal A} [p.IsPrime] {q : Ideal B} [q.IsPrime]
+    (hpq : q.comap φ.toRingHom = p)
+    (huniq : ∀ q' : Ideal B, q'.IsPrime → q'.comap φ.toRingHom = p → q' = q) :
+    letI : Module A X := Module.compHom X φ.toRingHom
+    letI : Module R X := Module.compHom X (algebraMap R B)
+    letI : IsScalarTower R A X := Module.isScalarTower_compHom R A B X φ
+    letI : IsScalarTower R B X := .of_algebraMap_smul fun _ _ ↦ rfl
+    Module.Flat R (LocalizedModule p.primeCompl X) ↔
+      Module.Flat R (LocalizedModule q.primeCompl X) := by
+  let : Module A X := Module.compHom X φ.toRingHom
+  let : Module R X := Module.compHom X (algebraMap R B)
+  have : IsScalarTower R A X := Module.isScalarTower_compHom R A B X φ
+  have : IsScalarTower R B X := .of_algebraMap_smul fun _ _ ↦ rfl
+  let : Algebra A B := φ.toRingHom.toAlgebra
+  have : IsScalarTower R A B := .of_algebraMap_eq fun x ↦ (φ.commutes x).symm
+  have : IsScalarTower A B X := ⟨fun a b x ↦ mul_smul (φ a) b x⟩
+  have : Module.Finite A B := RingHom.finite_algebraMap.mp hφ
+  have : Algebra.IsIntegral A B := Algebra.IsIntegral.of_finite _ _
+  exact flat_localizedModule_atPrime_under_iff_of_unique_prime_over X p q hpq huniq
 
 namespace CompleteDevissage
 
@@ -189,8 +121,35 @@ variable {R : Type u} {S : Type v} {N : Type w} [CommRing R] [CommRing S] [Algeb
   [Algebra.FiniteType R S] [AddCommGroup N] [Module S N] [Module.Finite S N]
   {r : Ideal R} [r.IsPrime]
 
-/-- **The downward recursion of Stacks 05I4**: stagewise flatness from flatness at `q`. -/
-public theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalarTower R S N]
+/-- Let `P` be a prime of `A 0` over a prime `q` of `S` that is the only prime over a prime `p` of
+`B 0`. If `N_q` is flat over `R`, then `M 0` is flat over `R` at `p`. -/
+private theorem flat_localizedModule_stage_zero [Module R N] [IsScalarTower R S N]
+    (D : CompleteDevissage R S N r) (q : Ideal S) [q.IsPrime] {p : Ideal (D.B 0)} [p.IsPrime]
+    {P : Ideal (D.A 0)} [P.IsPrime] (hP_under : P.comap (D.toLeft 0).toRingHom = p)
+    (hP_uniq : ∀ P' : Ideal (D.A 0), P'.IsPrime → P'.comap (D.toLeft 0).toRingHom = p → P' = P)
+    (h_initial : P.comap D.toA₀.toRingHom = q)
+    (hflat : Module.Flat R (LocalizedModule q.primeCompl N)) :
+    letI : Module (D.B 0) (D.M 0) := Module.compHom (D.M 0) (D.toLeft 0).toRingHom
+    letI : Module R (D.M 0) := Module.compHom (D.M 0) (algebraMap R (D.A 0))
+    letI : IsScalarTower R (D.B 0) (D.M 0) :=
+      Module.isScalarTower_compHom R (D.B 0) (D.A 0) (D.M 0) (D.toLeft 0)
+    Module.Flat R (LocalizedModule p.primeCompl (D.M 0)) := by
+  let : Module S (D.M 0) := Module.compHom (D.M 0) D.toA₀.toRingHom
+  let : Module R (D.M 0) := Module.compHom (D.M 0) (algebraMap R (D.A 0))
+  have : IsScalarTower R S (D.M 0) := Module.isScalarTower_compHom R S (D.A 0) (D.M 0) D.toA₀
+  have : IsScalarTower R (D.A 0) (D.M 0) := .of_algebraMap_smul fun _ _ ↦ rfl
+  refine (flat_localizedModule_compHom_iff (D.toLeft 0) (D.left_finite 0) (D.M 0) hP_under
+    hP_uniq).mpr ((flat_localizedModule_compHom_iff D.toA₀
+      (RingHom.Finite.of_surjective _ D.initial_surjective) (D.M 0) h_initial fun P' _ h ↦ ?_).mp
+    ((flat_localizedModule_congr q.primeCompl D.initialEquiv).mp hflat))
+  exact Ideal.comap_injective_of_surjective _ D.initial_surjective (h.trans h_initial.symm)
+
+/-- Let `R` be local and let a complete dévissage of `N` over the maximal ideal be given, with
+algebras `B i` projective over `R`. Let primes `p i` of `B i` over the maximal ideal and primes
+`P i` of `A i` be given such that `P i` is the only prime over `p i`, `P 0` lies over a prime `q` of
+`S` and `P (i + 1)` lies over `p i`. If `N_q` is flat over `R`, then `M i` is flat over `R` at
+`p i`. -/
+theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     (D : CompleteDevissage R S N r) (hr : r = IsLocalRing.maximalIdeal R)
     (hproj : ∀ i, Module.Projective R (D.B i))
     (q : Ideal S) [q.IsPrime]
@@ -211,80 +170,34 @@ public theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalar
       Module.isScalarTower_compHom R (D.B i) (D.A i) (D.M i) (D.toLeft i)
     Module.Flat R (LocalizedModule (p i).primeCompl (D.M i)) := by
   subst hr
-  let : ∀ j, Module (D.B j) (D.M j) := fun j =>
-    Module.compHom (D.M j) (D.toLeft j).toRingHom
-  let : ∀ j, Module R (D.M j) := fun j =>
-    Module.compHom (D.M j) (algebraMap R (D.A j))
-  let : ∀ j, IsScalarTower R (D.B j) (D.M j) := fun j =>
-    Module.isScalarTower_compHom R (D.B j) (D.A j) (D.M j) (D.toLeft j)
-  let : ∀ j, IsScalarTower R (D.A j) (D.M j) := fun j =>
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let : ∀ j, Algebra (D.B j) (D.A j) := fun j => (D.toLeft j).toRingHom.toAlgebra
-  let : ∀ j, IsScalarTower R (D.B j) (D.A j) := fun j =>
-    IsScalarTower.of_algebraMap_eq fun x => ((D.toLeft j).commutes x).symm
-  let : ∀ j, IsScalarTower (D.B j) (D.A j) (D.M j) := fun j =>
-    ⟨fun b a m => by change (D.toLeft j b * a) • m = D.toLeft j b • (a • m); rw [mul_smul]⟩
-  let : ∀ j, Module.Finite (D.B j) (D.A j) := fun j =>
-    RingHom.finite_algebraMap.mp (D.left_finite j)
-  let : ∀ j, Algebra.IsIntegral (D.B j) (D.A j) := fun j => Algebra.IsIntegral.of_finite _ _
-  let : ∀ j, Module.Finite (D.B j) (D.M j) := fun j => Module.Finite.trans (D.A j) (D.M j)
-  let : ∀ j, Module.Projective R (D.B j) := hproj
-  let : ∀ j, (p j).IsPrime := hp
-  let : ∀ j, (P j).IsPrime := hP
-  let : ∀ j, (Algebra.closedFiberIdeal R (D.B j)).IsPrime := D.map_isPrime
-  have hUL : ∀ j, Module.Flat R (LocalizedModule (p j).primeCompl (D.M j)) ↔
-      Module.Flat R (LocalizedModule (P j).primeCompl (D.M j)) := fun j =>
-    Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over
-      (R := R) (A := D.B j) (B := D.A j) (D.M j) (p j) (P j) (hP_under j)
-      (hP_uniq j)
+  have := hp
+  have := hP
   induction i using Fin.induction with
-  | zero =>
-    let : Module S (D.M 0) := Module.compHom (D.M 0) D.toA₀.toRingHom
-    let : IsScalarTower R S (D.M 0) :=
-      Module.isScalarTower_compHom R S (D.A 0) (D.M 0) D.toA₀
-    let : Algebra S (D.A 0) := D.toA₀.toRingHom.toAlgebra
-    let : IsScalarTower R S (D.A 0) :=
-      IsScalarTower.of_algebraMap_eq fun x => (D.toA₀.commutes x).symm
-    let : IsScalarTower S (D.A 0) (D.M 0) :=
-      ⟨fun b a m => by change (D.toA₀ b * a) • m = D.toA₀ b • (a • m); rw [mul_smul]⟩
-    let : Module.Finite S (D.A 0) := RingHom.finite_algebraMap.mp
-      (RingHom.Finite.of_surjective D.toA₀.toRingHom D.initial_surjective)
-    let : Algebra.IsIntegral S (D.A 0) := Algebra.IsIntegral.of_finite _ _
-    have h1 : Module.Flat R (LocalizedModule q.primeCompl (D.M 0)) :=
-      (Module.flat_localizedModule_congr q.primeCompl D.initialEquiv).mp hflat
-    refine (hUL 0).mpr
-      (Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over
-        (R := R) (A := S) (B := D.A 0) (D.M 0) q (P 0) h_initial
-        (fun P' hP' hcomp =>
-          Ideal.comap_injective_of_surjective _ D.initial_surjective
-            (hcomp.trans h_initial.symm)) |>.mp h1)
+  | zero => exact D.flat_localizedModule_stage_zero q (hP_under 0) (hP_uniq 0) h_initial hflat
   | succ j ih =>
-    have hcoker : Module.Flat R (LocalizedModule (p j.castSucc).primeCompl
-        (D.M j.castSucc ⧸ LinearMap.range (D.alpha j.castSucc))) :=
-      Module.flat_localizedModule_coker_of_flat_localizedModule_of_projective_finsupp
-        R (D.B j.castSucc) (p j.castSucc) (hp_under j.castSucc) (D.M j.castSucc)
-        (D.multiplicity j.castSucc) (D.alpha j.castSucc) (D.fiber_bijective j.castSucc) ih
+    let : Module (D.B j.castSucc) (D.M j.castSucc) :=
+      Module.compHom (D.M j.castSucc) (D.toLeft j.castSucc).toRingHom
+    let : Module R (D.M j.castSucc) := Module.compHom _ (algebraMap R (D.A j.castSucc))
+    have : IsScalarTower R (D.B j.castSucc) (D.M j.castSucc) :=
+      Module.isScalarTower_compHom R _ (D.A j.castSucc) _ (D.toLeft j.castSucc)
+    have := D.finite_lowerAlgebra_stageModule j.castSucc
+    have := hproj j.castSucc
+    have : (Algebra.closedFiberIdeal R (D.B j.castSucc)).IsPrime := D.map_isPrime j.castSucc
+    have hcoker := flat_localizedModule_coker_of_flat_localizedModule_of_projective_finsupp
+      R (D.B j.castSucc) (p j.castSucc) (hp_under j.castSucc) (D.M j.castSucc)
+      (D.multiplicity j.castSucc) (D.alpha j.castSucc) (D.fiber_bijective j.castSucc) ih
     let : Module (D.B j.castSucc) (D.M j.succ) :=
       Module.compHom (D.M j.succ) (D.toRight j).toRingHom
-    let : IsScalarTower R (D.B j.castSucc) (D.M j.succ) :=
+    let : Module R (D.M j.succ) := Module.compHom (D.M j.succ) (algebraMap R (D.A j.succ))
+    have : IsScalarTower R (D.B j.castSucc) (D.M j.succ) :=
       Module.isScalarTower_compHom R (D.B j.castSucc) (D.A j.succ) (D.M j.succ) (D.toRight j)
-    let : Algebra (D.B j.castSucc) (D.A j.succ) := (D.toRight j).toRingHom.toAlgebra
-    let : IsScalarTower R (D.B j.castSucc) (D.A j.succ) :=
-      IsScalarTower.of_algebraMap_eq fun x => ((D.toRight j).commutes x).symm
-    let : IsScalarTower (D.B j.castSucc) (D.A j.succ) (D.M j.succ) :=
-      ⟨fun b a m => by change (D.toRight j b * a) • m = D.toRight j b • (a • m); rw [mul_smul]⟩
-    let : Module.Finite (D.B j.castSucc) (D.A j.succ) := RingHom.finite_algebraMap.mp
-      (RingHom.Finite.of_surjective (D.toRight j).toRingHom (D.transition_surjective j))
-    let : Algebra.IsIntegral (D.B j.castSucc) (D.A j.succ) := Algebra.IsIntegral.of_finite _ _
-    have h1 : Module.Flat R (LocalizedModule (p j.castSucc).primeCompl (D.M j.succ)) :=
-      (Module.flat_localizedModule_congr (p j.castSucc).primeCompl (D.cokerEquiv j)).mp hcoker
-    refine (hUL j.succ).mpr
-      (Module.flat_localizedModule_atPrime_under_iff_of_unique_prime_over
-        (R := R) (A := D.B j.castSucc) (B := D.A j.succ) (D.M j.succ) (p j.castSucc) (P j.succ)
-        (h_transition j)
-        (fun P' hP' hcomp =>
-          Ideal.comap_injective_of_surjective _ (D.transition_surjective j)
-            (hcomp.trans (h_transition j).symm)) |>.mp h1)
+    refine (flat_localizedModule_compHom_iff (D.toLeft j.succ) (D.left_finite j.succ) (D.M j.succ)
+      (hP_under j.succ) (hP_uniq j.succ)).mpr ((flat_localizedModule_compHom_iff (D.toRight j)
+        (RingHom.Finite.of_surjective _ (D.transition_surjective j)) (D.M j.succ) (h_transition j)
+        fun P' _ h ↦ ?_).mp
+      ((flat_localizedModule_congr (p j.castSucc).primeCompl (D.cokerEquiv j)).mp hcoker))
+    exact Ideal.comap_injective_of_surjective _ (D.transition_surjective j)
+      (h.trans (h_transition j).symm)
 
 end CompleteDevissage
 
@@ -294,15 +207,10 @@ variable {R : Type u} {S : Type v} {N : Type w} [CommRing R] [CommRing S] [Algeb
   [Algebra.FiniteType R S] [AddCommGroup N] [Module S N] [Module.Finite S N]
   {q : Ideal S} [q.IsPrime]
 
-/-- **The downward recursion of Stacks 05I4** for a nonempty complete dévissage at a prime `q`
-over the closed point of a local base: flatness over `R` of `N_𝔮` propagates to flatness over `R`
-of `(Mᵢ)_{𝔮ᵢ}` at every stage.
-
-The primes and the identifications are the ones the dévissage records: the stage primes are
-`lowerPrime`, the unique primes above them are `upperPrime`, and `initial_under` and
-`transition_under` say that they are compatible with the surjections `S → A₀` and
-`Bᵢ → Aᵢ₊₁`. -/
-public theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalarTower R S N]
+/-- Let `R` be local and let a nonempty complete dévissage of `N` at a prime `q` over the maximal
+ideal be given, with algebras `B i` projective over `R`. If `N_q` is flat over `R`, then the modules
+`M i` are flat over `R` at the primes of the dévissage. -/
+theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     (E : NonemptyCompleteDevissageAt R S N q)
     (hq : q.under R = IsLocalRing.maximalIdeal R)
     (hproj : ∀ i, Module.Projective R (E.toCompleteDevissage.B i))
@@ -323,13 +231,10 @@ public theorem flat_localizedModule_stage [IsLocalRing R] [Module R N] [IsScalar
     E.upperPrime E.upperPrime_isPrime E.upperPrime_under E.upperPrime_unique
     E.initial_under E.transition_under hflat i
 
-/-- **The injectivity hypothesis of Stacks 05I4, discharged from flatness at `q`.** Every map
-`alpha i` of a nonempty complete dévissage at `q` is injective as soon as `N_𝔮` is flat over `R`
-and the lower algebras are projective over `R`.
-
-This is `Module.NonemptyCompleteDevissageAt.injective_alpha` with its stagewise flatness
-hypothesis supplied by `Module.NonemptyCompleteDevissageAt.flat_localizedModule_stage`. -/
-public theorem injective_alpha_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
+/-- Let `R` be local and let a nonempty complete dévissage of `N` at a prime `q` over the maximal
+ideal be given, with algebras `B i` projective over `R`. If `N_q` is flat over `R`, then the maps
+`alpha i` are injective. -/
+theorem injective_alpha_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     (E : NonemptyCompleteDevissageAt R S N q)
     (hq : q.under R = IsLocalRing.maximalIdeal R)
     (hproj : ∀ i, Module.Projective R (E.toCompleteDevissage.B i))
@@ -348,19 +253,15 @@ variable {R : Type u} {S : Type v} {N : Type w} [CommRing R] [CommRing S] [Algeb
   [Algebra.FiniteType R S] [AddCommGroup N] [Module S N] [Module.Finite S N]
   {q : Ideal S} [q.IsPrime]
 
-/-- Every lower algebra of a complete dévissage at a prime is projective over the base.
-
-This is `Module.CompleteDevissage.projective_lowerAlgebra` transported to a dévissage *at* a
-prime. The empty dévissage has no stages. -/
-public theorem projective_lowerAlgebra
+/-- The algebras `B i` of a complete dévissage at a prime are projective over the base. -/
+theorem projective_lowerAlgebra
     (D : CompleteDevissageAt R S N q) (i : Fin D.length) :
     Module.Projective R (D.lowerAlgebra i) := by
   cases D with
   | empty hN => exact Fin.elim0 i
   | nonempty E => exact CompleteDevissage.projective_lowerAlgebra E.toCompleteDevissage i
 
-/-- The injectivity hypothesis of the three conclusions of Stacks 05I4, discharged from flatness
-at `q` alone. -/
+/-- If `N_q` is flat over the local ring `R`, then the maps `alpha i` are injective. -/
 private theorem injective_alpha_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     (D : CompleteDevissageAt R S N q) (hq : q.under R = IsLocalRing.maximalIdeal R)
     (hflat : Module.Flat R (LocalizedModule q.primeCompl N))
@@ -371,28 +272,19 @@ private theorem injective_alpha_of_flat [IsLocalRing R] [Module R N] [IsScalarTo
     Function.Injective (E.toCompleteDevissage.alpha i) :=
   E.injective_alpha_of_flat hq (projective_lowerAlgebra (.nonempty E)) hflat i
 
-/-- Finite presentation of the module in Stacks 05I4. In the situation of Stacks 05I4 the module
-`N` is of finite presentation over `S`. The whole of Stacks 05I4 is
-`Module.CompleteDevissageAt.finitePresentation_free_linearEquiv_directSum_of_flat`.
-
-Its one external input, constructibility of the geometrically reduced fibre locus over a
-Noetherian base, is now the theorem
-`Algebra.isConstructible_geometricallyReducedFibreLocus'`. -/
-public theorem finitePresentation_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
+/-- Let `R` be local, let `S` be of finite presentation over `R` and let `N` have a complete
+dévissage at a prime `q` over the maximal ideal. If `N_q` is flat over `R`, then `N` is of finite
+presentation over `S`. -/
+theorem finitePresentation_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     [Algebra.FinitePresentation R S]
     (D : CompleteDevissageAt R S N q) (hq : q.under R = IsLocalRing.maximalIdeal R)
     (hflat : Module.Flat R (LocalizedModule q.primeCompl N)) :
     Module.FinitePresentation S N :=
   D.finitePresentation (injective_alpha_of_flat D hq hflat)
 
-/-- Freeness over the base in Stacks 05I4. In the situation of Stacks 05I4 the module `N` is free
-as an `R`-module. The whole of Stacks 05I4 is
-`Module.CompleteDevissageAt.finitePresentation_free_linearEquiv_directSum_of_flat`.
-
-Its one external input, constructibility of the geometrically reduced fibre locus over a
-Noetherian base, is now the theorem
-`Algebra.isConstructible_geometricallyReducedFibreLocus'`. -/
-public theorem free_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
+/-- Let `R` be local and let `N` have a complete dévissage at a prime `q` over the maximal ideal. If
+`N_q` is flat over `R`, then `N` is free over `R`. -/
+theorem free_of_flat [IsLocalRing R] [Module R N] [IsScalarTower R S N]
     (D : CompleteDevissageAt R S N q) (hq : q.under R = IsLocalRing.maximalIdeal R)
     (hflat : Module.Flat R (LocalizedModule q.primeCompl N)) :
     Module.Free R N :=

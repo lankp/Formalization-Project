@@ -73,7 +73,8 @@ theorem exists_isPartnerKernel_not_hasPseudoRationalSingularities (k : Type u) [
     [IsAlgClosed k] (h₂ : (2 : k) ≠ 0) (h₃ : (3 : k) ≠ 0) :
     ∃ (Y₁ Y₂ : Scheme.{u}) (f₁ : Y₁ ⟶ Spec (.of k)) (f₂ : Y₂ ⟶ Spec (.of k)) (_ : IsProper f₁)
       (_ : IsProper f₂) (_ : IsVariety k f₁) (E : DerivedCategory (pullback f₁ f₂).Modules)
-      (hE : IsPartnerKernel f₁ f₂ E), IsHProjective f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
+      (hE : IsPartnerKernel f₁ f₂ E),
+      AlgebraicGeometry.IsProjectiveMorphism f₁ ∧ topologicalKrullDim Y₁ = 2 ∧
       IsNormal Y₁ ∧ Scheme.IsLocalCompleteIntersectionOver k f₁ ∧ IsCohenMacaulay Y₁ ∧
       (hE.pointLocusFst : Set Y₁).Nonempty ∧ ¬ IsNormal Y₂ ∧
       ¬ Scheme.HasPseudoRationalSingularities k f₁ 2 := by

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackModuleRestrictionSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
@@ -14,21 +14,7 @@ public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleRestriction
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackModuleRestrictScalarsNatIso
 
 /-!
-# Transport of sheaves of modules across a square of restriction functors
-
-Let `u_X : C_X ⥤ C_X'` and `u_Y : C_Y ⥤ C_Y'` be continuous functors of sites, with restriction
-functors `ρ_X`, `ρ_Y` on sheaves of sets, and let `Φ`, `Φ'` be finite-product-preserving
-functors of sheaves of sets from `C_X` to `C_Y` and from `C_X'` to `C_Y'`, with
-`θ : Φ' ⋙ ρ_Y ≅ ρ_X ⋙ Φ`. Given structure maps `σ' : R' ⟶ Φ'_* O'` and
-`σ : u_Y^* R' ⟶ Φ_* (u_X^* O')` compatible through `θ`, the transport of modules along `Φ'`
-followed by restriction along `u_Y` is restriction along `u_X` followed by transport along `Φ`.
-
-## Main definitions
-
-* `DCAG.Sheaves.ToposPullback.restrictionModulesIso`: restriction of modules is the transport
-  along the restriction functor of sheaves of sets.
-* `DCAG.Sheaves.ToposPullback.pullbackModuleRestrictionSquareIso`: the comparison of the two
-  composites around the square.
+# Transport of sheaves of modules across a square of functors
 -/
 
 @[expose] public section
@@ -49,8 +35,8 @@ variable {C : Type uY} [Category.{vY} C] {D : Type uX} [Category.{vX} D]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] [K.HasSheafCompose (forget AddCommGrpCat.{w})]
   (G : C ⥤ D) [G.IsContinuous J K] (O : Sheaf K RingCat.{w})
 
-/-- Restriction of modules along a continuous functor is the transport along the restriction
-functor of sheaves of sets, read through `restrictionRingIso`. -/
+/-- The restriction of modules along a functor of sites is the transport along the restriction of
+sheaves. -/
 noncomputable def restrictionModulesIso :
     restrictionModules J K G O ≅
       pullbackModuleFunctor J (G.sheafPushforwardContinuous (Type w) J K) O ⋙
@@ -63,8 +49,7 @@ noncomputable def restrictionModulesIso :
 
 omit [J.HasSheafCompose (forget RingCat.{w})] [K.HasSheafCompose (forget RingCat.{w})]
   [J.HasSheafCompose (forget AddCommGrpCat.{w})] [K.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- Restriction of scalars before restriction of modules is restriction of scalars along the
-restricted ring map after it: both only reindex sections. -/
+/-- Restriction of scalars commutes with restriction of modules. -/
 theorem restrictScalars_comp_restrictionModules {O₁ : Sheaf K RingCat.{w}} (a : O₁ ⟶ O) :
     SheafOfModules.restrictScalars a ⋙ restrictionModules J K G O₁ =
       restrictionModules J K G O ⋙
@@ -89,8 +74,7 @@ variable {CX : Type uX} [Category.{vX} CX] {CY : Type uY} [Category.{vY} CY]
   (Φ' : Sheaf JX' (Type w) ⥤ Sheaf JY' (Type w)) [PreservesFiniteProducts Φ']
   (O' : Sheaf JX' RingCat.{w}) {R' : Sheaf JY' RingCat.{w}}
 
-/-- The structure map of the left composite around the square: `σ'` restricted along `u_Y`,
-read on the transport along `Φ' ⋙ ρ_Y`. -/
+/-- The morphism of ring sheaves of the left way around the square. -/
 noncomputable def squareRingMapLeft (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
     (uY.sheafPushforwardContinuous RingCat.{w} JY JY').obj R' ⟶
       pullbackRingSheaf JY (Φ' ⋙ uY.sheafPushforwardContinuous (Type w) JY JY') O' :=
@@ -98,8 +82,7 @@ noncomputable def squareRingMapLeft (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') 
     (restrictionRingIso JY JY' uY (pullbackRingSheaf JY' Φ' O')).inv) ≫
     (pullbackRingSheafCompIso JY JY' (uY.sheafPushforwardContinuous (Type w) JY JY') Φ' O').hom
 
-/-- The structure map of the right composite around the square: `σ`, read on the transport
-along `ρ_X ⋙ Φ`. -/
+/-- The morphism of ring sheaves of the right way around the square. -/
 noncomputable def squareRingMapRight
     (σ : (uY.sheafPushforwardContinuous RingCat.{w} JY JY').obj R' ⟶
       pullbackRingSheaf JY Φ ((uX.sheafPushforwardContinuous RingCat.{w} JX JX').obj O')) :
@@ -111,8 +94,7 @@ noncomputable def squareRingMapRight
 omit [JX.HasSheafCompose (forget RingCat.{w})] [JX.HasSheafCompose (forget AddCommGrpCat.{w})]
   [JY.HasSheafCompose (forget AddCommGrpCat.{w})] [JX'.HasSheafCompose (forget AddCommGrpCat.{w})]
   [JY'.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- The structure map of the left composite is, on underlying sheaves of sets, the restriction
-of `σ'`. -/
+/-- `squareRingMapLeft` is the restriction of `σ'` on the sheaves of sets. -/
 theorem ringSheafMap_squareRingMapLeft (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
     (sheafCompose JY (forget RingCat.{w})).map (squareRingMapLeft JY JX' JY' uY Φ' O' σ') =
       (uY.sheafPushforwardContinuous (Type w) JY JY').map
@@ -122,7 +104,7 @@ theorem ringSheafMap_squareRingMapLeft (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O
 omit [JX.HasSheafCompose (forget AddCommGrpCat.{w})]
   [JY.HasSheafCompose (forget AddCommGrpCat.{w})] [JX'.HasSheafCompose (forget AddCommGrpCat.{w})]
   [JY'.HasSheafCompose (forget AddCommGrpCat.{w})] [JY'.HasSheafCompose (forget RingCat.{w})] in
-/-- The structure map of the right composite is, on underlying sheaves of sets, `σ`. -/
+/-- `squareRingMapRight` is `σ` on the sheaves of sets. -/
 theorem ringSheafMap_squareRingMapRight
     (σ : (uY.sheafPushforwardContinuous RingCat.{w} JY JY').obj R' ⟶
       pullbackRingSheaf JY Φ ((uX.sheafPushforwardContinuous RingCat.{w} JX JX').obj O')) :
@@ -134,8 +116,7 @@ theorem ringSheafMap_squareRingMapRight
     (Φ.map_id ((uX.sheafPushforwardContinuous (Type w) JX JX').obj (Sheaf.ringSheaf O')))).trans
       (Category.comp_id _))).trans (Category.comp_id _)
 
-/-- The left composite around the square, transport along `Φ'` followed by restriction along
-`u_Y`, is the transport along `Φ' ⋙ ρ_Y`. -/
+/-- The left way around the square, as one transport. -/
 noncomputable def squareLeftIso (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
     (pullbackModuleFunctor JY' Φ' O' ⋙ SheafOfModules.restrictScalars σ') ⋙
         restrictionModules JY JY' uY R' ≅
@@ -188,8 +169,7 @@ noncomputable def squareLeftIso (σ' : R' ⟶ pullbackRingSheaf JY' Φ' O') :
           (restrictionRingIso JY JY' uY (pullbackRingSheaf JY' Φ' O')).inv)) ≪≫
     eqToIso e₃
 
-/-- The right composite around the square, restriction along `u_X` followed by transport along
-`Φ`, is the transport along `ρ_X ⋙ Φ`. -/
+/-- The right way around the square, as one transport. -/
 noncomputable def squareRightIso
     (σ : (uY.sheafPushforwardContinuous RingCat.{w} JY JY').obj R' ⟶
       pullbackRingSheaf JY Φ ((uX.sheafPushforwardContinuous RingCat.{w} JX JX').obj O')) :
@@ -245,10 +225,8 @@ noncomputable def squareRightIso
         (σ ≫ pullbackRingSheafMap JY Φ (restrictionRingIso JX JX' uX O').inv)) ≪≫
     eqToIso e₃
 
-/-- **Transport of modules across a square of restriction functors.** If
-`θ : Φ' ⋙ ρ_Y ≅ ρ_X ⋙ Φ` carries the structure map `σ'` restricted along `u_Y` to `σ`, then
-transport along `Φ'` followed by restriction along `u_Y` is restriction along `u_X` followed by
-transport along `Φ`. -/
+/-- The two ways around a square of functors that commutes on sheaves of sets, compatibly with the
+ring sheaves, agree on modules. -/
 noncomputable def pullbackModuleRestrictionSquareIso
     (θ : Φ' ⋙ uY.sheafPushforwardContinuous (Type w) JY JY' ≅
       uX.sheafPushforwardContinuous (Type w) JX JX' ⋙ Φ)
@@ -272,5 +250,3 @@ noncomputable def pullbackModuleRestrictionSquareIso
 end Square
 
 end DCAG.Sheaves.ToposPullback
-
-end

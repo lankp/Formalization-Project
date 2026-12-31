@@ -14,6 +14,7 @@ public import TriangulatedCategories.WeakApproximability.LiftableClosure
 public import TriangulatedCategories.WeakApproximability.PreferredClassTransport
 public import TriangulatedCategories.WeakApproximability.Recollement
 public import TriangulatedCategories.WeakApproximability.ZeroDetectingGenerator
+import TriangulatedCategories.WeakApproximability.Characterizations
 
 /-!
 # Gluing compactly generated `t`-structures along a recollement (GL26 Lemma A.1)
@@ -187,7 +188,7 @@ theorem glued_tStructure_of_recollement [HasCoproducts.{w} D] (GU : DU)
     coprod_shiftTail_eq_gluedLe_of_recollement R GU hGUc G' hG'c hG'g
         tU htU m hjG'
   refine ⟨hGc, hGg, hiGc, hiGg, fun tZ htZ ↦ ⟨heq tZ htZ, fun tD htD ↦ ?_⟩⟩
-  exact ⟨_, tD, hGc, hGg, htD.trans (heq tZ htZ).symm,
+  exact inPreferredClass_iff.2 ⟨_, tD, hGc, hGg, htD.trans (heq tZ htZ).symm,
     DCAG.PreferredEquivalence.tStructureEquivalent_refl tD⟩
 
 end LemmaA1

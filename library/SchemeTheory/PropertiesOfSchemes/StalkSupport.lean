@@ -2,52 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/StalkSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Mathlib.CategoryTheory.Sites.PseudofunctorSheafOver
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Mathlib.Order.WithBotTop
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.SheavesOfModules.Colimits
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.Dimension.Codimension
+public import Preliminaries.Topology.Dimension.DimensionFunction
+public import Preliminaries.Topology.Irreducible.GenericPoints
+public import Preliminaries.Topology.Sober.Generization
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.Invertible
+public import SchemeTheory.ConstructionsOfSchemes.MeromorphicGenericPointDecomposition.Quasicoherent
+public import SchemeTheory.Descent.QuasiCoherent.Effective
+public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
+public import SchemeTheory.Divisors.GenericPointSheaf.Sections
 public import SchemeTheory.Divisors.Meromorphic.SectionTransport
-public import Mathlib.CategoryTheory.Abelian.Exact
+public import SchemeTheory.Divisors.MeromorphicSectionsConstant
+public import SchemeTheory.Divisors.NoEmbeddedPoints
+public import SchemeTheory.Divisors.ZeroSchemeData
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 
 /-!
-# Surjectivity on one stalk and the support of a cokernel
+# Stalks and the support of a cokernel
 
-For a morphism `f : A ⟶ B` of modules on a scheme and a point `x`, the stalk map of `f` at `x`
-is surjective exactly when the cokernel of `f` has vanishing stalk at `x`, that is, when `x`
-misses the support of that cokernel. This is the pointwise half of the stalkwise criterion for
-an epimorphism, and it is the form in which the support of a cokernel is computed: taking stalks
-preserves colimits, so the stalk of the cokernel is the cokernel of the stalk map.
-
-The file also records the finiteness and closedness facts that go with it — a quotient of a
-module of finite type is of finite type, so the support of a cokernel of a map into a module of
-finite type is closed — and the two elementary compatibilities of the stalk map, with
-composition and with isomorphisms.
+Let `f : A ⟶ B` be a morphism of modules on a scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.notMem_supp_iff_isZero_stalk`: a point misses the support of
-  a module exactly when the module has vanishing stalk there.
-* `AlgebraicGeometry.Scheme.Modules.surjective_stalkLinearMap_iff_notMem_supp_cokernel`: the
-  stalk map of `f` at `x` is surjective exactly when `x` misses the support of `cokernel f`.
-* `AlgebraicGeometry.Scheme.Modules.supp_cokernel_subset_supp`: **the support of a cokernel is
-  contained in the support of the target**, with no hypothesis on either module.
+* `AlgebraicGeometry.Scheme.Modules.surjective_stalkLinearMap_iff_notMem_supp_cokernel`: `f` is
+  surjective on the stalk at `x` if and only if `x` is not in the support of the cokernel.
+* `AlgebraicGeometry.Scheme.Modules.supp_cokernel_subset_supp`: the support of the cokernel is
+  contained in that of `B`.
 * `AlgebraicGeometry.Scheme.Modules.isFiniteType_cokernel` and
-  `AlgebraicGeometry.Scheme.Modules.isClosed_supp_cokernel`: finiteness and closedness for the
-  cokernel.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Modules` is a definition over `SheafOfModules` whose categorical
-instances are copies, so a hypothesis `Epi f` in one reading is invisible to instance search in
-the other; `AlgebraicGeometry.Scheme.Modules.epi_sheafOfModules` transports it by hand from the
-cancellation property. For the same reason the structure sheaf of a scheme is spelled both
-`TopCat.Sheaf RingCat X` and `CategoryTheory.Sheaf (Opens.grothendieckTopology X) RingCat`,
-which are not identified at the `implicit` transparency level; statements that cross that
-boundary are therefore composed in term mode rather than rewritten.
+  `AlgebraicGeometry.Scheme.Modules.isClosed_supp_cokernel`: if `B` is of finite type, then so is
+  the cokernel, and its support is closed.
+* `AlgebraicGeometry.Scheme.Modules.notMem_supp_iff_isZero_stalk`: a point is not in the support of
+  a module if and only if the stalk is zero.
 
 ## References
 
@@ -65,64 +77,54 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-- An epimorphism of modules on a scheme, read in the category of sheaves of modules over the
-structure sheaf. The category instance on `AlgebraicGeometry.Scheme.Modules` is a copy of the
-one on `SheafOfModules`, so the two readings are not interchangeable by instance search. -/
+/-- An epimorphism in `X.Modules` is an epimorphism of sheaves of modules over the structure sheaf.
+-/
 theorem epi_sheafOfModules {M N : X.Modules} (f : M ⟶ N) [Epi f] :
     @Epi (SheafOfModules.{u} X.ringCatSheaf) (inferInstance) M N f :=
-  ⟨fun g h hcomp => (‹Epi f›).left_cancellation g h hcomp⟩
+  ⟨fun g h hcomp ↦ (‹Epi f›).left_cancellation g h hcomp⟩
 
-/-- A quotient of a module of finite type is of finite type, so the cokernel of a morphism into
-a module of finite type is of finite type. -/
+/-- The cokernel of a morphism to a module of finite type is of finite type. -/
 theorem isFiniteType_cokernel {A B : X.Modules} (f : A ⟶ B) (hB : B.IsFiniteType) :
     (cokernel f).IsFiniteType := by
   have := epi_sheafOfModules (cokernel.π f)
   exact DCAG.SheafOfModules.SliceFinite.isFiniteType_of_epi.{u, u, u} (cokernel.π f) hB
 
-/-- The support of the cokernel of a morphism into a module of finite type is closed. -/
+/-- The support of the cokernel of a morphism to a module of finite type is closed. -/
 theorem isClosed_supp_cokernel {A B : X.Modules} (f : A ⟶ B) (hB : B.IsFiniteType) :
     IsClosed (SheafOfModules.supp (cokernel f)) :=
   @SheafOfModules.isClosed_supp _ X.ringCatSheaf (cokernel f) (isFiniteType_cokernel f hB)
 
-/-- The stalk functor on modules over a scheme: the stalk at `x`, as a module over the local
-ring. The type is deliberately not ascribed with `AlgebraicGeometry.Scheme.Modules` as its
-domain: that ascription replaces the category instance by its copy, after which instance search
-no longer finds the functor's exactness properties. -/
+/-- The stalk at `x`, as a functor to modules over the local ring. It is reducible, so that its
+exactness properties are found. -/
 abbrev stalkFunctor (X : Scheme.{u}) (x : X) :=
   AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x
 
-/-- A point misses the support of a module exactly when the stalk there is a zero module. -/
+/-- A point is not in the support of a module if and only if the stalk at the point is zero. -/
 theorem notMem_supp_iff_isZero_stalk (F : X.Modules) (x : X) :
     x ∉ SheafOfModules.supp F ↔ IsZero ((stalkFunctor X x).obj F) := by
   rw [ModuleCat.isZero_iff_subsingleton]
-  refine ⟨fun h => ⟨fun a b => ?_⟩, fun h ⟨a, ha⟩ => ha (h.elim a 0)⟩
+  refine ⟨fun h ↦ ⟨fun a b ↦ ?_⟩, fun h ⟨a, ha⟩ ↦ ha (h.elim a 0)⟩
   exact sub_eq_zero.mp (not_not.mp (not_exists.mp h (a - b)))
 
-/-- **The pointwise stalkwise criterion for surjectivity.** The stalk map of `f` at `x` is
-surjective exactly when `x` misses the support of the cokernel of `f`: taking stalks preserves
-colimits, so the stalk of `cokernel f` is the cokernel of the stalk map of `f`. -/
+/-- The morphism `f` is surjective on the stalk at `x` if and only if `x` is not in the support of
+the cokernel of `f`. -/
 theorem surjective_stalkLinearMap_iff_notMem_supp_cokernel {A B : X.Modules} (f : A ⟶ B)
     (x : X) :
     Function.Surjective (stalkLinearMap A B f x) ↔ x ∉ SheafOfModules.supp (cokernel f) := by
   refine Iff.trans (Iff.symm (ModuleCat.epi_iff_surjective ((stalkFunctor X x).map f)))
     (Iff.trans ?_ (notMem_supp_iff_isZero_stalk (cokernel f) x).symm)
-  exact ⟨fun _ => IsZero.of_iso (isZero_cokernel_of_epi ((stalkFunctor X x).map f))
+  exact ⟨fun _ ↦ IsZero.of_iso (isZero_cokernel_of_epi ((stalkFunctor X x).map f))
       (PreservesCokernel.iso (stalkFunctor X x) f),
-    fun h => Abelian.epi_of_cokernel_π_eq_zero _
+    fun h ↦ Abelian.epi_of_cokernel_π_eq_zero _
       ((IsZero.of_iso h (PreservesCokernel.iso (stalkFunctor X x) f).symm).eq_of_tgt _ _)⟩
 
-/-- **The support of a cokernel is contained in the support of the target.** At a point outside
-the support of `B` the stalk of `B` vanishes, so the stalk map of `f` is surjective there for
-want of anything to hit, and the pointwise stalkwise criterion puts the point outside the
-support of the cokernel. -/
+/-- The support of the cokernel of a morphism is contained in that of the target. -/
 theorem supp_cokernel_subset_supp {A B : X.Modules} (f : A ⟶ B) :
     SheafOfModules.supp (cokernel f) ⊆ SheafOfModules.supp B := by
   intro x hx
   by_contra hB
-  refine (surjective_stalkLinearMap_iff_notMem_supp_cokernel f x).1 (fun w => ⟨0, ?_⟩) hx
+  refine (surjective_stalkLinearMap_iff_notMem_supp_cokernel f x).1 (fun w ↦ ⟨0, ?_⟩) hx
   exact (ModuleCat.isZero_iff_subsingleton.mp
     ((notMem_supp_iff_isZero_stalk B x).1 hB)).elim _ _
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

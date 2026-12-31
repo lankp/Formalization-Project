@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/AlternatingLimitComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AlternatingComparisonReduction
-public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
-
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CandidateKInjectiveQuasiIso
+public import Preliminaries.CohomologyOnSites.DerivedLimit.KInjectiveTowerQuasiIso
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
+public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
 
 /-!
-# The alternating Čech comparison, by passage to the limit over the truncations
+# The alternating Čech complex as a limit over truncations
 
-Let `(X, O_X)` be a ringed space, let `U : I → Opens X` be a *finite* open covering of `X` and
-let `F^•` be an arbitrary complex of `O_X`-modules. Suppose that the cohomology sheaves of
-`F^•` have no higher cohomology on the members of a basis `B` of the topology of `X` -- this is
-condition (1) together with condition (3)(c) of Tag 08C2. Let `F^• ⟶ lim_n I_n` be a candidate
-K-injective resolution of `F^•` in the sense of Tag 071A, and suppose that the total
-alternating Čech complex of each of its stage maps `τ_{≥ -n} F^• ⟶ I_n` is a
-quasi-isomorphism. Then the comparison map
-
-`Tot(Č_alt^•(U, F^•)) ⟶ RΓ(X, F^•)`
-
-of Tag 08C1 is an isomorphism.
+Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of `O_X`-modules
+whose cohomology sheaves have no higher cohomology on the members of a basis. Let `I_n` be a tower
+of bounded below complexes of injectives with quasi-isomorphisms `τ_{≥ -n} F ⟶ I_n` as in
+[Stacks, Tag 071A]. If these induce quasi-isomorphisms of total alternating Čech complexes, then
+`Tot(Č_alt(U, F)) ⟶ RΓ(X, F)` is an isomorphism.
 
 ## Main results
 
-* `DCAG.Cech.isIso_alternatingCechToDerivedComparison_of_stages`: the comparison map of
-  Tag 08C1 is invertible at `F^•`.
+* `DCAG.Cech.isIso_alternatingCechToDerivedComparison_of_stages`: this statement.
 
 ## References
 
@@ -53,8 +47,7 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Taking sections of sheaves of modules over an open subset of a topological space is an
-additive functor. -/
+/-- The sections of sheaves of modules over an open subset are an additive functor. -/
 theorem evaluation_additive {Y : TopCat.{u}}
     (S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}) (W : Opens Y) :
     (SheafOfModules.evaluation S (op W)).Additive := by
@@ -77,7 +70,7 @@ private lemma isEssentiallyConstantPro_of_eventually_isIso
   apply (cancel_epi (c.π.app (op (max N j.unop)))).mp
   simp only [← Category.assoc, c.w, IsIso.hom_inv_id, Category.id_comp]
 
-private def isLimit_of_eventually_isIso {A : Type*} [Category A] {D : ℕᵒᵖ ⥤ A}
+private def isLimitOfEventuallyIsIso {A : Type*} [Category A] {D : ℕᵒᵖ ⥤ A}
     (c : Cone D) (N : ℕ) (h : ∀ n : ℕ, N ≤ n → IsIso (c.π.app (op n))) : IsLimit c := by
   have := h N le_rfl
   refine { lift := fun s ↦ s.π.app (op N) ≫ inv (c.π.app (op N)), fac := ?_, uniq := ?_ }
@@ -103,7 +96,7 @@ private lemma isIso_of_eventually_isIso_comp_cone {A : Type*} [Category A] {D : 
   let d : Cone D :=
     { pt := Y
       π := { app := fun i ↦ f ≫ c.π.app i, naturality := by intro i j g; simp } }
-  let hd : IsLimit d := isLimit_of_eventually_isIso d N h
+  let hd : IsLimit d := isLimitOfEventuallyIsIso d N h
   have he : (hd.conePointUniqueUpToIso hc).hom = f :=
     hc.hom_ext fun j ↦ hd.conePointUniqueUpToIso_hom_comp hc j
   rw [← he]
@@ -180,8 +173,7 @@ private lemma towerDifferential_comp (D : ℕᵒᵖ ⥤ CochainComplex Ab.{u} �
     (towerDifferential D a b).app i ≫ (towerDifferential D b c).app i = 0 :=
   (D.obj i).d_comp_d a b c
 
-/-- The canonical comparison from a degree of the limit of a tower of complexes to the limit of
-that degree. -/
+/-- The comparison from a term of the limit of a tower of complexes to the limit of the terms. -/
 private def evalLimitComparison (D : ℕᵒᵖ ⥤ CochainComplex Ab.{u} ℤ) (a : ℤ) :
     (limit D).X a ⟶ limit (D ⋙ HomologicalComplex.eval Ab.{u} (up ℤ) a) :=
   limit.lift (D ⋙ HomologicalComplex.eval Ab.{u} (up ℤ) a)
@@ -199,7 +191,7 @@ private instance isIso_evalLimitComparison (D : ℕᵒᵖ ⥤ CochainComplex Ab.
       (D ⋙ HomologicalComplex.eval Ab.{u} (up ℤ) a)).nonempty_isLimit_iff_isIso_lift.mp
     ⟨isLimitOfPreserves (HomologicalComplex.eval Ab.{u} (up ℤ) a) (limit.isLimit D)⟩
 
-/-- The canonical comparison of `evalLimitComparison`, as an isomorphism. -/
+/-- The term of the limit of a tower of complexes is the limit of the terms. -/
 private def evalLimitIso (D : ℕᵒᵖ ⥤ CochainComplex Ab.{u} ℤ) (a : ℤ) :
     (limit D).X a ≅ limit (D ⋙ HomologicalComplex.eval Ab.{u} (up ℤ) a) :=
   asIso (evalLimitComparison D a)
@@ -255,8 +247,8 @@ private lemma homologyFunctor_map_limitShortComplexIso_comp (D : ℕᵒᵖ ⥤ C
             (towerDifferential_comp D a b c) i) =
       (ShortComplex.homologyFunctor Ab.{u}).map
         ((HomologicalComplex.shortComplexFunctor' Ab.{u} (up ℤ) a b c).map (limit.π D i)) := by
-  rw [← Functor.map_comp, limitShortComplexIso_hom_comp_π]
-  rfl
+  rw [← Functor.map_comp]
+  exact congrArg _ (limitShortComplexIso_hom_comp_π D a b c i)
 
 private lemma isIso_of_eventually_isIso_homologyLimit
     (D : ℕᵒᵖ ⥤ CochainComplex Ab.{u} ℤ) (a b c d : ℤ)
@@ -307,10 +299,8 @@ private lemma isIso_of_eventually_isIso_homology_tower_aux
     IsIso w := by
   rw [DerivedCategory.isIso_iff]
   intro q
-  have hprev' : (up ℤ).prev (q - 1) = q - 2 := by simp [CochainComplex.prev]; omega
+  have hprev' : (up ℤ).prev (q - 1) = q - 2 := by simp [CochainComplex.prev]; lia
   have hnext' : (up ℤ).next (q - 1) = q := by simp [CochainComplex.next]
-  have hprevq : (up ℤ).prev q = q - 1 := by simp [CochainComplex.prev]
-  have hnextq : (up ℤ).next q = q + 1 := by simp [CochainComplex.next]
   obtain ⟨N₁, hN₁⟩ := hev (q - 1)
   have hprev : EssentiallyConstantPro.IsEssentiallyConstantPro
       (homologyInvSystem (towerDifferential D (q - 2) (q - 1)) (towerDifferential D (q - 1) q)
@@ -318,9 +308,9 @@ private lemma isIso_of_eventually_isIso_homology_tower_aux
     isEssentiallyConstantPro_shortComplexHomology_of_derived_cone D W w (q - 2) (q - 1) q
       hprev' hnext' N₁ hN₁
   obtain ⟨N, hN⟩ := hev q
-  set β := DerivedCategory.homologyFunctorFactors Ab.{u} q ≪≫
-    HomologicalComplex.homologyFunctorIso' Ab.{u} (up ℤ) (q - 1) q (q + 1) hprevq hnextq
-    with hβ
+  let β := DerivedCategory.homologyFunctorFactors Ab.{u} q ≪≫
+    HomologicalComplex.homologyFunctorIso' Ab.{u} (up ℤ) (q - 1) q (q + 1)
+      (by simp [CochainComplex.prev]) (by simp [CochainComplex.next])
   have hq : IsIso ((DerivedCategory.homologyFunctor Ab.{u} q).map w ≫ β.hom.app (limit D)) := by
     refine isIso_of_eventually_isIso_homologyLimit D (q - 2) (q - 1) q (q + 1)
       (hML (q - 2)) (hML (q - 1)) hprev _ N fun n hn ↦ ?_
@@ -409,12 +399,12 @@ private lemma isZero_alternatingCechComplexFunctorInt_X {I : Type u} [Finite I]
   by_cases hp0 : p < 0
   · refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
     change (i : ℤ) = p at hi
-    omega
-  · have hcast : embeddingUpNat.f p.toNat = p := Int.toNat_of_nonneg (by omega)
+    lia
+  · have hcast : embeddingUpNat.f p.toNat = p := Int.toNat_of_nonneg (by lia)
     refine IsZero.of_iso ?_
       ((alternatingCechComplex U P).extendXIso embeddingUpNat hcast)
     rw [alternatingCechComplex_X]
-    exact isZero_alternatingSubgroup_of_card_lt U P p.toNat (by omega)
+    exact isZero_alternatingSubgroup_of_card_lt U P p.toNat (by lia)
 
 private lemma isIso_alternatingCechTotal_map_f {I : Type u} [Finite I] (U : I → Opens X)
     {K L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ} (f : K ⟶ L)
@@ -427,7 +417,7 @@ private lemma isIso_alternatingCechTotal_map_f {I : Type u} [Finite I] (U : I �
   by_cases hp : p < 0 ∨ (Nat.card I : ℤ) ≤ p
   · exact (isZero_alternatingCechComplexFunctorInt_X X U (K.X q) p hp).isIso
       (isZero_alternatingCechComplexFunctorInt_X X U (L.X q) p hp) _
-  · have := hf q (by omega)
+  · have := hf q (by lia)
     have h₂ : IsIso (HomologicalComplex.extendMap
         ((alternatingCechComplexFunctor U).map (f.f q)) embeddingUpNat) :=
       Functor.map_isIso (embeddingUpNat.extendFunctor AddCommGrpCat.{u})
@@ -439,14 +429,14 @@ private lemma isIso_πTruncGE_f_of_lt {A : Type*} [Category A] [Abelian A]
     IsIso ((K.πTruncGE a).f q) := by
   have he : (embeddingUpIntGE a).f (q - a).natAbs = q := by
     change a + ((q - a).natAbs : ℤ) = q
-    rw [Int.natAbs_of_nonneg (by omega)]
-    omega
+    rw [Int.natAbs_of_nonneg (by lia)]
+    lia
   change IsIso (((embeddingUpIntGE a).liftExtend (K.restrictionToTruncGE' (embeddingUpIntGE a))
     (K.restrictionToTruncGE'_hasLift (embeddingUpIntGE a))).f q)
   rw [(embeddingUpIntGE a).isIso_liftExtend_f_iff _ _ he]
   refine K.isIso_restrictionToTruncGE' _ _ fun h ↦ ?_
   rw [boundaryGE_embeddingUpIntGE_iff, Int.natAbs_eq_zero] at h
-  omega
+  lia
 
 variable (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
@@ -467,9 +457,9 @@ private lemma quasiIsoAt_alternatingCechTotal_πTruncGE {I : Type u} [Finite I] 
   set f := (alternatingCechTotalComplexFunctor U).map
     ((underlyingPresheafComplexFunctor X R).map (F.πTruncGE a))
   have h₁ : IsIso (f.f (n - 1)) :=
-    isIso_alternatingCechTotal_πTruncGE_f X R U F a (n - 1) (by omega)
+    isIso_alternatingCechTotal_πTruncGE_f X R U F a (n - 1) (by lia)
   have h₃ : IsIso (f.f (n + 1)) :=
-    isIso_alternatingCechTotal_πTruncGE_f X R U F a (n + 1) (by omega)
+    isIso_alternatingCechTotal_πTruncGE_f X R U F a (n + 1) (by lia)
   rw [quasiIsoAt_iff_isIso_homologyMap]
   change IsIso (ShortComplex.homologyMap
     ((HomologicalComplex.shortComplexFunctor _ (up ℤ) n).map f))
@@ -477,7 +467,7 @@ private lemma quasiIsoAt_alternatingCechTotal_πTruncGE {I : Type u} [Finite I] 
   · change Epi (f.f ((up ℤ).prev n))
     rw [CochainComplex.prev]
     exact IsIso.epi_of_iso _
-  · exact isIso_alternatingCechTotal_πTruncGE_f X R U F a n (by omega)
+  · exact isIso_alternatingCechTotal_πTruncGE_f X R U F a n (by lia)
   · change Mono (f.f ((up ℤ).next n))
     rw [CochainComplex.next]
     exact IsIso.mono_of_iso _
@@ -491,10 +481,10 @@ private lemma eventually_quasiIsoAt_alternatingCechTotal_πTruncGE
   refine ⟨((Nat.card I : ℤ) - q + 1).toNat, fun n hn ↦ ?_⟩
   apply quasiIsoAt_alternatingCechTotal_πTruncGE
   have h : (((Nat.card I : ℤ) - q + 1).toNat : ℤ) ≤ n := Int.ofNat_le.mpr hn
-  omega
+  lia
 
-/-- The alternating Čech functor into the derived category inverts `f` as soon as the total
-alternating Čech complex of `f` is a quasi-isomorphism. -/
+/-- If `f` induces a quasi-isomorphism of total alternating Čech complexes, then it induces an
+isomorphism in the derived category. -/
 private lemma isIso_alternatingCechDerived_map_of_quasiIso {I : Type u} (U : I → Opens X)
     {K L : CochainComplex (SheafOfModules.{u} R) ℤ} (f : K ⟶ L)
     (hf : QuasiIso ((alternatingCechTotalComplexFunctor U).map
@@ -588,8 +578,8 @@ private lemma inv_globalSectionsToUnboundedDerived_naturality
     ← (globalSectionsToUnboundedDerived X R).naturality g, Category.assoc,
     IsIso.hom_inv_id, Category.comp_id]
 
-/-- The canonical comparison from the global sections of the limit of a tower of complexes of
-sheaves of modules to the limit of the global sections. -/
+/-- The comparison from the global sections of the limit of a tower of complexes of modules to the
+limit of the global sections. -/
 private def towerSectionsComparison (E : ℕᵒᵖ ⥤ CochainComplex (SheafOfModules.{u} R) ℤ) :
     (underlyingPresheafComplexFunctor X R ⋙
         globalSectionsUliftComplexFunctor.{u, u, u} X).obj (limit E) ⟶
@@ -664,10 +654,7 @@ private lemma quasiIso_candidateCanonicalMap
     (h_homology : ∀ W ∈ B, ∀ (q : ℤ) (p : ℕ), 0 < p →
       IsZero (((SheafOfModules.evaluation R (op W)).rightDerived p).obj (F.homology q))) :
     QuasiIso C.canonicalMap := by
-  refine DCAG.KInjective.quasiIso_canonicalMap R F C B 0 (fun V ↦ ?_)
-    (fun W hW p hp q _ ↦ h_homology W hW q p (by omega))
-  obtain ⟨Us, hUs, hV⟩ := Opens.isBasis_iff_cover.mp hB V
-  exact ⟨Us, hUs, by rw [hV, Opens.coe_sSup]⟩
+  exact C.quasiIso_canonicalMap hB 0 fun W hW p hp q _ ↦ h_homology W hW q p hp
 
 private instance isKInjective_candidateStage
     (F : CochainComplex (SheafOfModules.{u} R) ℤ)
@@ -681,12 +668,11 @@ private instance isKInjective_candidateLimit
     (F : CochainComplex (SheafOfModules.{u} R) ℤ)
     (C : DCAG.KInjective.CandidateKInjectiveResolution R F) :
     (limit (Functor.ofOpSequence C.g)).IsKInjective :=
-  C.kInjective_limit
+  C.isKInjective_limit
 
 /-! ### The inverse limit argument -/
 
-/-- The projection from the limit of the tower of the candidate K-injective resolution onto
-its `n`-th stage. -/
+/-- The projection from the limit of the tower `I_n` to its `n`-th term. -/
 private def candidateLimitπ (F : CochainComplex (SheafOfModules.{u} R) ℤ)
     (C : DCAG.KInjective.CandidateKInjectiveResolution R F) (n : ℕ) :
     limit (Functor.ofOpSequence C.g) ⟶ C.I n :=
@@ -747,13 +733,11 @@ private lemma eventually_isIso_homology_candidateStage
   simp only [Functor.map_comp]
   infer_instance
 
-/-- **The alternating Čech comparison of Tag 08C1 is invertible under the hypotheses of
-Tag 08C2.** Let `(X, O_X)` be a ringed space, let `U` be a finite open covering of `X`, and let
-`F^•` be a complex of `O_X`-modules whose cohomology sheaves are acyclic in positive degrees on
-a basis `B` of the topology of `X`. If `C` is a candidate K-injective resolution of `F^•` as in
-Tag 071A for which the total alternating Čech complex of every stage map
-`τ_{≥ -n} F^• ⟶ C.I n` is a quasi-isomorphism, then the comparison map
-`Tot(Č_alt^•(U, F^•)) ⟶ RΓ(X, F^•)` of Tag 08C1 is an isomorphism. -/
+/-- Let `(X, O_X)` be a ringed space, `U` a finite open cover of `X` and `F` a complex of
+`O_X`-modules whose cohomology sheaves have no higher cohomology on the members of a basis `B`. Let
+`C` be a tower as in [Stacks, Tag 071A] whose maps `τ_{≥ -n} F ⟶ C.I n` induce quasi-isomorphisms of
+total alternating Čech complexes. Then the comparison `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)` is an
+isomorphism. -/
 theorem isIso_alternatingCechToDerivedComparison_of_stages
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U)
     (F : CochainComplex (SheafOfModules.{u} R) ℤ)

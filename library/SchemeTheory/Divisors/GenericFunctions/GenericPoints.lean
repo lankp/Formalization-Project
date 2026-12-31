@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.Divisors.InvertiblePullbackFlat.Stalks
 public import SchemeTheory.PropertiesOfSchemes.Normal

@@ -2,54 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/PrincipalOpens/Sections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# Sections on a principal open of a quasi-compact quasi-separated open
+# Sections over a principal open
 
-Let `X` be a scheme, let `U` be a quasi-compact and quasi-separated open of `X`, and let
-`f` be a section of the structure sheaf over `U`. Restricting sections to the principal
-open `X.basicOpen f` realizes the sections of a quasi-coherent module over that principal
-open as the localization at `f` of the sections over `U`.
+Let `U` be a quasi-compact and quasi-separated open of a scheme and `f ∈ Γ(X, U)`.  The sections of
+a quasi-coherent module over `X.basicOpen f` are the localization at `f` of those over `U`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.restrictionLinearMap`: restriction of module sections
-  along an inclusion of opens, regarded as a linear map over the ring of functions on the
-  larger open by restriction of scalars.
+* `AlgebraicGeometry.Scheme.Modules.restrictionLinearMap`: restriction of sections as a linear map
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs`: restriction of the
-  sections of a quasi-coherent module to a principal open of a quasi-compact
-  quasi-separated open is localization at the defining function.
-
-Mathlib's `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs` is the same statement for
-the structure sheaf, and is tagged here as the other half of the covering set.
-
-## Implementation notes
-
-The mathematical content is
-`AlgebraicGeometry.Scheme.Modules.isLocalizedModule_basicOpen_of_isCompact`: the same
-assertion for the restriction map
-`AlgebraicGeometry.Scheme.Modules.restrictBasicOpenₗ`, which takes the module structure on
-the sections over the principal open as a parameter together with a scalar tower making it
-compatible with the native one. All this file adds is the shape asked for in the source:
-the module structure obtained by restricting scalars along the restriction map of the
-structure sheaf, supplied as a `let` in the statement so that no instance is left in the
-environment, and `IsLocalizedModule.Away`, which expresses canonically that restriction
-induces an isomorphism after localizing without choosing a model of the localized module.
-The scalar tower for that particular module structure holds by `rfl`.
+* `AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs`; Mathlib has the structure
+  sheaf, `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs`.
 
 ## References
 
@@ -66,8 +54,7 @@ namespace AlgebraicGeometry
 
 namespace Scheme.Modules
 
-/-- Restriction of sections of a sheaf of modules, as a linear map after restricting
-scalars along the corresponding restriction map of functions. -/
+/-- Restriction of the sections of a module from `V` to `U`, as a `Γ(X, V)`-linear map. -/
 noncomputable def restrictionLinearMap {X : Scheme.{u}} (M : X.Modules) {U V : X.Opens}
     (i : U ⟶ V) :
     letI : Module Γ(X, V) Γ(M, U) := Module.compHom Γ(M, U) (X.presheaf.map i.op).hom
@@ -80,8 +67,8 @@ noncomputable def restrictionLinearMap {X : Scheme.{u}} (M : X.Modules) {U V : X
 
 end Scheme.Modules
 
-/-- On a quasi-compact, quasi-separated open, restriction of sections of a quasi-coherent
-module to a principal open is localization at the defining function. -/
+/-- Over a quasi-compact and quasi-separated open, restriction of the sections of a quasi-coherent
+module to the principal open of `f` is localization at `f`. -/
 @[stacks 01P7 "quasi-coherent modules", ega "III 1.4.5" "H⁰, L = 𝒪_X, qcqs"]
 theorem isLocalizedModule_restriction_basicOpen_of_qcqs {X : Scheme.{u}} (M : X.Modules)
     [M.IsQuasicoherent] {U : X.Opens} (hU : IsCompact U.1) (hU' : IsQuasiSeparated U.1)
@@ -95,7 +82,7 @@ theorem isLocalizedModule_restriction_basicOpen_of_qcqs {X : Scheme.{u}} (M : X.
     Module.compHom Γ(M, X.basicOpen f)
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
   have : IsScalarTower Γ(X, U) Γ(X, X.basicOpen f) Γ(M, X.basicOpen f) :=
-    IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
+    IsScalarTower.of_algebraMap_smul (fun _ _ ↦ rfl)
   change IsLocalizedModule (Submonoid.powers f) (Scheme.Modules.restrictBasicOpenₗ M f)
   exact Scheme.Modules.isLocalizedModule_basicOpen_of_isCompact M hU hU' f
 

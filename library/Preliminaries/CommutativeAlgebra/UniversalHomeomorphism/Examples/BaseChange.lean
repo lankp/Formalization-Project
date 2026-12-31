@@ -2,35 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/UniversalHomeomorphism/Examples/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.UniversalHomeomorphism.Examples.PowerConditions
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.SimpleRing.Principal
 
 /-!
-# Universal homeomorphisms: base change
-
-Base change of surjective ring maps, the power condition on residue field extensions, and the
-criteria for an integral ring map to be a closed embedding, resp. a homeomorphism, on spectra
-universally, from `StacksFrontier.RingTheory.UniversalHomeomorphism.Examples`.
+# Surjectivity on spectra and base change
 
 ## Main results
 
-* `Algebra.IsPushout.surjective_and_ker_eq_map_of_surjective`: the base change of a surjective
-  ring map is surjective, with kernel the image ideal of the original kernel.
-* `Ideal.ResidueField.exists_pow_mem_range_map`: the power condition passes to the residue
-  field extensions induced by a ring map having it.
-* `Algebra.IsPushout.injective_comap_and_residueFieldMap_isPurelyInseparable`: injectivity on
-  spectra together with pure inseparability of the residue field extensions is stable under
-  base change.
-* `PrimeSpectrum.isClosedEmbedding_comap_of_isIntegral`,
-  `PrimeSpectrum.isClosedEmbedding_comap_and_baseChange_of_injective_comap_of_isPurelyInseparable`,
-  `PrimeSpectrum.isHomeomorph_comap_and_baseChange_of_bijective_comap_of_isPurelyInseparable`:
-  an integral ring map injective, resp. bijective, on spectra is a closed embedding, resp. a
-  homeomorphism, on spectra, universally so when the residue field extensions are purely
-  inseparable.
+* `Ideal.exists_div_algebraMap_residueField_eq`: an element of the residue field of a prime is a
+  quotient of images of elements of the ring.
+
+The file also proves that a pushout of a ring map that is surjective on spectra is surjective on
+spectra.
 
 ## References
 
@@ -47,7 +37,7 @@ universe u v u' v' w
 
 /-- Every element of the residue field `κ(q)` of a prime `q` of `S` is a ratio of two elements of
 the image of `S`, the denominator coming from an element outside `q`. -/
-public theorem Ideal.exists_div_algebraMap_residueField_eq {S : Type*} [CommRing S]
+theorem Ideal.exists_div_algebraMap_residueField_eq {S : Type*} [CommRing S]
     (q : Ideal S) [q.IsPrime] (x : q.ResidueField) :
     ∃ y z : S, z ∉ q ∧ algebraMap S q.ResidueField y / algebraMap S q.ResidueField z = x := by
   obtain ⟨u, rfl⟩ := IsLocalRing.residue_surjective (R := Localization.AtPrime q) x
@@ -100,7 +90,7 @@ private theorem surjective_comap_of_isPushout {R S R' S' : Type*}
   let _ : Algebra p.ResidueField p'.asIdeal.ResidueField :=
     (Ideal.ResidueField.map p p'.asIdeal (algebraMap R R') rfl).toAlgebra
   have : IsScalarTower R p.ResidueField p'.asIdeal.ResidueField :=
-    .of_algebraMap_eq fun x => by
+    .of_algebraMap_eq fun x ↦ by
       rw [RingHom.algebraMap_toAlgebra, Ideal.ResidueField.map_algebraMap,
         ← IsScalarTower.algebraMap_apply]
   have hp : Nontrivial (p.ResidueField ⊗[R] S) :=

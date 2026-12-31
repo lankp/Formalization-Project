@@ -2,38 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/SubcomplexEnlargementTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.BoundedSubcomplexes
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.DerivedBaseChangeHomology
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.UnionOfSubcomplexes
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.SubcomplexEnlargement.CompatibleEnlargements
 
-@[expose] public noncomputable section
-
 /-!
-# Stacks 0GYI read at a larger pair of subcomplexes
+# Kernels and images in all larger subcomplexes
 
-For a ring homomorphism `A →+* B`, Stacks 0GYI enlarges a compatible pair of subcomplexes
-`M₁ ⊆ M`, `N₁ ⊆ N` to a pair `M₂ ⊆ M`, `N₂ ⊆ N` of controlled size on which the two defects of
-the comparison map for derived base change disappear: on every cohomology module the kernel of
-the comparison at `M₁` dies in `M₂`, and the image of `N₁` in `N₂` is covered by the comparison
-at `M₂`. This file restates that conclusion at an arbitrary pair of subcomplexes whose sections
-contain those of `M₂` and `N₂` degreewise, and on elements rather than through `kernel.ι` and
-`imageSubobject`.
+The kernels and cokernels on cohomology that disappear in the enlarged subcomplexes `M₂` and `N₂` of
+[Stacks Project, Tag 0GYI](https://stacks.math.columbia.edu/tag/0GYI) disappear in all larger
+compatible subcomplexes.
 
 ## Main results
 
-* `DCAG.SubcomplexEnlargement.exists_enlargements_stagewise_elementwise`: the enlargement of
-  Stacks 0GYI, with its kernel and image conclusions asserted at every larger compatible pair of
-  subcomplexes and in elementwise form.
+* `DCAG.SubcomplexEnlargement.exists_enlargements_stagewise_elementwise`: the statement on elements.
 
 ## References
 
 * [Stacks Project, Tag 0GYI](https://stacks.math.columbia.edu/tag/0GYI)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Cardinal
 
@@ -43,27 +34,16 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **The enlargement of Stacks 0GYI, with its conclusions read at any larger pair of
-subcomplexes and on elements.**
+/-- Let `A → B` be a homomorphism of commutative rings. There is a cardinal `κ` with the following
+property. Let `b : B ⊗_A M ⟶ N` be a morphism of complexes such that `B ⊗ᴸ_A M ⟶ N` is an
+isomorphism, and let `b` restrict to `B ⊗_A M₁ ⟶ N₁` for subcomplexes `M₁ ⊆ M` and `N₁ ⊆ N`. Then
+there are subcomplexes `M₂ ⊆ M` and `N₂ ⊆ N` of size at most the maximum of `κ` and the size of
+`M₁` and `N₁` such that for all subcomplexes `M'` and `N'` that contain `M₁`, `M₂` and `N₁`, `N₂`,
+and to which `b` restricts:
 
-For a ring homomorphism `f : A →+* B` there is a cardinal `κ` with the following property. Let
-`b : E.obj M ⟶ N` be a morphism from the base change of a complex of `A`-modules whose image in
-the derived category is a comparison isomorphism, and let `m₁ : M₁ ⟶ M`, `n₁ : N₁ ⟶ N` be a
-compatible pair of subcomplexes. Then there is an enlargement `m₂ : M₂ ⟶ M`, `n₂ : N₂ ⟶ N` whose
-terms have at most `max κ #(M₁ ⊕ N₁)` elements altogether such that, for *every* pair of
-subcomplexes `m' : M' ⟶ M`, `n' : N' ⟶ N` whose sections contain those of `M₂` and `N₂` in each
-degree and which receives `M₁` and `N₁` compatibly, the comparison defects at `M₁` and `N₁` are
-resolved in `M'` and `N'`: a cohomology class of `T.obj M₁` killed by the comparison at `M₁` is
-killed by `M₁ ⟶ M'`, and every cohomology class of `N₁` becomes, in `N'`, the image of a class of
-`T.obj M'` under the comparison at `M'`.
-
-The conclusions are stated at an arbitrary larger pair because that is what the enlargement of
-Stacks 0GYZ has at hand: the next stage of its iteration is a subcomplex of a complex of
-presheaf sections, known only to contain the sections of `M₂` and `N₂` rather than to be them.
-They are stated on elements rather than through `kernel.ι` and `imageSubobject` because an
-elementwise statement is what transports along an isomorphism of the modules involved, which is
-what identifying a stage of an increasing chain with its image requires. -/
-public theorem exists_enlargements_stagewise_elementwise
+* a class of `H^i(B ⊗ᴸ_A M₁)` that is zero in `H^i(N₁)` is zero in `H^i(B ⊗ᴸ_A M')`;
+* the image in `H^i(N')` of a class of `H^i(N₁)` comes from `H^i(B ⊗ᴸ_A M')`. -/
+theorem exists_enlargements_stagewise_elementwise
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] (f : A →+* B) :
     ∃ κ : Cardinal.{max u v},
       letI : (ModuleCat.extendScalars.{u, v, max v (max u w)} f).IsLeftAdjoint :=
@@ -132,7 +112,7 @@ public theorem exists_enlargements_stagewise_elementwise
   have hsq : E.map χ ≫ b' = b₂ ≫ ψ := by
     rw [← cancel_mono n', Category.assoc, Category.assoc, hψ, ← hb', ← Category.assoc,
       ← Functor.map_comp, hχ, (hbfac : E.map m₂ ≫ b = b₂ ≫ n₂)]
-  refine ⟨fun i x hx => ?_, fun i y => ?_⟩
+  refine ⟨fun i x hx ↦ ?_, fun i y ↦ ?_⟩
   · rw [← hpχ]
     simp only [Functor.map_comp, ModuleCat.comp_apply]
     rw [forall_of_kernel_comp_eq_zero _ _ (hker i) x hx, map_zero]

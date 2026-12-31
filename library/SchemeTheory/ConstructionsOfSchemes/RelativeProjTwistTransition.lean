@@ -1,72 +1,46 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Modules/ModuleGlueing/RelativeProjTwistTransition.lean
+StacksFrontier/Topology/Sheaves/Modules/ModuleGlueing/RelativeProjTwistTransition.lean,
+with parts of the files RelativeProjTwist.lean and RelativeProjDirected.lean beside it
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import SchemeTheory.ConstructionsOfSchemes.Descent
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Descent
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Twist.Functorial
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjDirected
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.BaseChangeGluing
 
 /-!
-# Transition data for the twisting sheaves of a relative projective spectrum
+# The twisting sheaves of a relative `Proj`
 
-Let `s` be a relative `Proj` situation. Its relative projective spectrum is glued from the
-absolute projective spectra `Proj 𝒜(W)` of the graded section rings over the affine opens `W` of
-the base, and each chart carries the absolute twisting sheaf `𝒪(n)`. Glueing those into
-`𝒪_{Proj(s)}(n)` needs comparison data for the chart twists, and this file constructs it.
-
-For an inclusion `W ≤ W'` of affine opens of the base the comparison morphism of charts
-`r : Proj 𝒜(W) ⟶ Proj 𝒜(W')` carries the canonical twist comparison
-`θ : r^* 𝒪_{Proj 𝒜(W')}(n) ⟶ 𝒪_{Proj 𝒜(W)}(n)`, which is an isomorphism. Pushing its adjoint
-transpose forward along the chart over `W'` and composing with the identification of iterated
-pushforwards gives a morphism of sheaves of modules on the relative `Proj` from the pushforward
-of the chart twist over `W'` to the pushforward of the chart twist over `W`. On sections over an
-open lying inside the chart over `W` it is bijective, so it inverts to the required linear
-equivalence, and it is functorial in the inclusion because the twist comparison is. That is
-exactly a directed transition datum, and hence — by descent along the locally directed cover by
-charts — a pairwise one and the sheaf `𝒪_{Proj(s)}(n)` itself.
+Let `s` be a quasi-coherent graded algebra `𝒜` on a scheme. Its relative `Proj` is glued from the
+charts `Proj 𝒜(W)`, for the affine opens `W` of the base. For `W ≤ W'` the morphism
+`r : Proj 𝒜(W) ⟶ Proj 𝒜(W')` of charts carries an isomorphism `r^* 𝒪(n) ≅ 𝒪(n)`. These isomorphisms
+are locally directed glueing data for the sheaves `𝒪(n)` on the charts, and `𝒪_{Proj(s)}(n)` is the
+glued sheaf.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.twistPushforwardMap`: the comparison of the pushed-forward chart
-  twists attached to an inclusion of affine opens of the base.
-* `DCAG.RelativeProj.Situation.twistTransEquiv`: that comparison inverted on sections over an
-  open lying in the smaller chart.
-* `DCAG.RelativeProj.Situation.directedTwistTransition`: **directed transition data for the
-  chart twists of an arbitrary relative projective spectrum.**
-* `DCAG.RelativeProj.Situation.twistTransition`: the pairwise transition datum it descends to.
-* `DCAG.RelativeProj.Situation.twistSheaf`: `𝒪_{Proj(s)}(n)`, with no carried hypothesis.
+* `DCAG.RelativeProj.Situation.twistChart`: the sheaf `𝒪(n)` on a chart.
+* `DCAG.RelativeProj.Situation.twistPushforwardMap`: the comparison of the direct images of the
+  sheaves `𝒪(n)` on two charts.
+* `DCAG.RelativeProj.Situation.twistDirectedGlueData`: the glueing data.
+* `DCAG.RelativeProj.Situation.twistSheaf`: the sheaf `𝒪_{Proj(s)}(n)`.
+* `DCAG.RelativeProj.Situation.twistSheafChartIso`: its restriction to a chart is `𝒪(n)`.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.bijective_twistPushforwardMap_app`: the comparison is bijective
-  on sections over an open of the relative `Proj` lying in the chart over the smaller affine
-  open.
-* `DCAG.RelativeProj.Situation.twistPushforwardMap_comp_apply` and
-  `DCAG.RelativeProj.Situation.twistPushforwardMap_naturality`: the comparisons are functorial
-  in the inclusion and commute with restriction.
-* `DCAG.RelativeProj.Situation.twistSheafChartIso`: `𝒪_{Proj(s)}(n)` restricts on the chart
-  over `W` to the absolute twisting sheaf `𝒪(n)` of `Proj 𝒜(W)`.
-
-## Implementation notes
-
-The comparison is assembled from `DCAG.ProjTwistComparison.pushforwardTwistMap`, the adjoint
-transpose of `θ`, rather than from `θ` itself: an equation between `θ` for a composite of graded
-ring homomorphisms and the composite of the two `θ`s cannot be stated without transporting along
-`AlgebraicGeometry.Proj.map_comp`, whereas on sections the comparison of a composite *is* the
-composite of the comparisons. The only transport that survives is a restriction along the
-equality of opens `chart W ⁻¹ᵁ V = r ⁻¹ᵁ (chart W' ⁻¹ᵁ V)`, supplied by
-`AlgebraicGeometry.Scheme.Modules.pushforwardCongr`, and it is an isomorphism on sections.
-
-Functoriality is proved pointwise in the module fibres. The two points of `Proj 𝒜(W'')` at which
-the two sides read a section — the one below a point of `Proj 𝒜(W)` for the restriction map of
-`W ≤ W''`, and the one reached in two steps — agree only propositionally, so
-`DCAG.ProjTwistComparison.fibreMap_comp_of_eq` takes the factorization of the graded
-restriction map as a hypothesis and substitutes it away, after which the two points agree
-definitionally and the membership proofs are identified by proof irrelevance.
+* `DCAG.RelativeProj.Situation.locallyDirected_relativeProjChart`: the intersection of the charts
+  over `W` and `W'` is covered by the charts over the affine opens contained in `W ⊓ W'`.
+* `DCAG.RelativeProj.Situation.bijective_twistPushforwardMap_app`: the comparison is bijective on
+  the sections over an open of the smaller chart.
+* `DCAG.RelativeProj.Situation.twistPushforwardMap_chartSectionsIso`: the values of a section of
+  `𝒪_{Proj(s)}(n)` on two charts correspond.
 
 ## References
 
@@ -96,9 +70,8 @@ variable {A B C : Type u} {σ τ ρ : Type u}
   [SetLike ρ C] [AddSubgroupClass ρ C]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} {𝒞 : ℕ → ρ} [GradedRing 𝒜] [GradedRing ℬ] [GradedRing 𝒞]
 
-/-- **The fibre comparison of a graded ring homomorphism that factors is the composite of the
-fibre comparisons of its factors**, read on a dependent family of module fibres indexed by the
-points of `Proj 𝒜` lying below the points of `Proj 𝒞`. -/
+/-- The map on the fibres of the twists at a point given by a composite of homomorphisms of graded
+rings is the composite of the maps given by the factors. -/
 theorem fibreMap_comp_of_eq (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ) (ψ : ℬ →+*ᵍ 𝒞)
     (hψ : 𝒞₊ ≤ ℬ₊.map ψ) (χ : 𝒜 →+*ᵍ 𝒞) (hχ : 𝒞₊ ≤ 𝒜₊.map χ) (hc : χ = ψ.comp φ)
     (x : ProjectiveSpectrum 𝒞) {P : ProjectiveSpectrum 𝒜 → Prop}
@@ -114,33 +87,63 @@ end DCAG.ProjTwistComparison
 
 namespace DCAG.RelativeProj.Situation
 
-variable (s : Situation.{u}) (n : ℤ)
+variable (s : Situation.{u})
 
-/-- Restriction of sections along an equality of opens is bijective. -/
-private theorem bijective_presheaf_map_eqToHom {Y : Scheme.{u}} (M : Y.Modules)
+/-- The charts of a relative `Proj` are ordered by inclusion of the affine opens of the base. -/
+theorem opensRange_relativeProjChart_mono {W W' : s.base.affineOpens} (h : W ≤ W') :
+    (relativeProjChart s W).opensRange ≤ (relativeProjChart s W').opensRange := by
+  rw [opensRange_relativeProjChart, opensRange_relativeProjChart]
+  exact fun x hx ↦ h hx
+
+/-- The intersection of the charts over two affine opens `W` and `W'` of the base is covered by the
+charts over the affine opens contained in `W ⊓ W'`. -/
+theorem locallyDirected_relativeProjChart (W W' : s.base.affineOpens) :
+    (relativeProjChart s W).opensRange ⊓ (relativeProjChart s W').opensRange
+      ≤ ⨆ m : {m : s.base.affineOpens // m ≤ W ∧ m ≤ W'},
+          (relativeProjChart s m.1).opensRange := by
+  rw [opensRange_relativeProjChart, opensRange_relativeProjChart]
+  intro x hx
+  obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVle⟩ :=
+    s.base.isBasis_affineOpens.exists_subset_of_mem_open
+      (show relativeProjToBase s x ∈ ((W.1 ⊓ W'.1 : s.base.Opens) : Set s.base) from ⟨hx.1, hx.2⟩)
+      (W.1 ⊓ W'.1).isOpen
+  refine TopologicalSpace.Opens.mem_iSup.mpr
+    ⟨⟨⟨V, hVaff⟩, fun y hy ↦ (hVle hy).1, fun y hy ↦ (hVle hy).2⟩, ?_⟩
+  rw [opensRange_relativeProjChart]
+  exact hxV
+
+variable (n : ℤ)
+
+/-- The twisting sheaf `𝒪(n)` on the chart `Proj 𝒜(W)` of a relative `Proj`. It is an abbreviation
+so that the instances for twisting sheaves apply. -/
+abbrev twistChart (W : s.base.affineOpens) :
+    (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).Modules :=
+  ProjectiveSpectrum.Proj.twistingSheaf (s.sectionRingGrading W.1) n
+
+/-- Restriction along an equality of opens is bijective. -/
+theorem bijective_presheaf_map_eqToHom {Y : Scheme.{u}} (M : Y.Modules)
     {P Q : Y.Opens} (e : P = Q) :
     Function.Bijective (M.presheaf.map (eqToHom e).op) := by
   subst e
   simpa using Function.bijective_id
 
-/-- The part of the chart over `W` lying over an open `V` of the relative projective spectrum is
-the preimage, under the comparison morphism of charts, of the part of the chart over `W'` lying
-over `V`. -/
+/-- The inverse image of an open `V` in the chart over `W` is the inverse image under the morphism
+of charts of its inverse image in the chart over `W'`. -/
 theorem preimage_relativeProjChart_eq {W W' : s.base.affineOpens} (h : W ≤ W')
     (V : (relativeProj s).Opens) :
     relativeProjChart s W ⁻¹ᵁ V =
       projInclusionMap s W.1 W'.1 h W.2 W'.2 ⁻¹ᵁ (relativeProjChart s W' ⁻¹ᵁ V) :=
-  congrArg (fun f => f ⁻¹ᵁ V) (relativeProjChart_transition s h).symm
+  congrArg (fun f ↦ f ⁻¹ᵁ V) (relativeProjChart_transition s h).symm
 
-/-- The comparison morphism of charts commutes with the two charts on points. -/
+/-- The morphism of charts is compatible with the charts, on points. -/
 private theorem relativeProjChart_projInclusionMap_apply {W W' : s.base.affineOpens} (h : W ≤ W')
     (z : AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) :
     relativeProjChart s W' (projInclusionMap s W.1 W'.1 h W.2 W'.2 z)
       = relativeProjChart s W z := by
   rw [← Scheme.Hom.comp_apply, relativeProjChart_transition s h]
 
-/-- The comparison morphism of charts carries a point of the chart over `W` lying over an open
-`V` of the relative projective spectrum to a point of the chart over `W'` lying over `V`. -/
+/-- The morphism of charts maps a point over `V` of the chart over `W` to a point over `V` of the
+chart over `W'`. -/
 theorem comapFun_gradedSectionRestriction_mem {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (x : relativeProjChart s W ⁻¹ᵁ V) :
     ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
@@ -150,9 +153,8 @@ theorem comapFun_gradedSectionRestriction_mem {W W' : s.base.affineOpens} (h : W
   rw [relativeProjChart_projInclusionMap_apply]
   exact x.2
 
-/-- **The comparison of the pushed-forward chart twists attached to an inclusion `W ≤ W'` of
-affine opens of the base**: the adjoint transpose of the canonical twist comparison across the
-comparison morphism of charts, pushed forward along the chart over `W'`. -/
+/-- For `W ≤ W'`, the comparison of the direct images in the relative `Proj` of the sheaf `𝒪(n)` on
+the chart over `W'` and on the chart over `W`. -/
 def twistPushforwardMap {W W' : s.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pushforward (relativeProjChart s W')).obj (twistChart s n W') ⟶
       (Scheme.Modules.pushforward (relativeProjChart s W)).obj (twistChart s n W) :=
@@ -163,9 +165,8 @@ def twistPushforwardMap {W W' : s.base.affineOpens} (h : W ≤ W') :
         (projInclusionMap s W.1 W'.1 h W.2 W'.2) (relativeProjChart s W')).hom.app _ ≫
     (Scheme.Modules.pushforwardCongr (relativeProjChart_transition s h)).hom.app _
 
-/-- On sections over an open `V` of the relative projective spectrum, the comparison is the twist
-comparison on sections over the part of the chart over `W'` lying over `V`, followed by the
-restriction along the identification of opens of the chart over `W`. -/
+/-- On the sections over `V`, the comparison is the map of twists of the homomorphism
+`𝒜(W') ⟶ 𝒜(W)`. -/
 theorem twistPushforwardMap_apply {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens}
     (y : ToType (openSections (relativeProjChart s W') (twistChart s n W') V)) :
@@ -175,14 +176,12 @@ theorem twistPushforwardMap_apply {W W' : s.base.affineOpens} (h : W ≤ W')
           (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n
           (relativeProjChart s W' ⁻¹ᵁ V) y) := rfl
 
-/-- **The comparison is bijective on sections over an open of the relative projective spectrum
-lying in the chart over `W`**, because over such an open the twist comparison attached to the
-inclusion is bijective on sections. -/
+/-- The comparison is bijective on the sections over an open contained in the chart over `W`. -/
 theorem bijective_twistPushforwardMap_app {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (hV : V ≤ (relativeProjChart s W).opensRange) :
     Function.Bijective ((twistPushforwardMap s n h).val.app (op V)).hom := by
   have hfun : ⇑((twistPushforwardMap s n h).val.app (op V)).hom =
-      (fun z => (twistChart s n W).presheaf.map
+      (fun z ↦ (twistChart s n W).presheaf.map
           (eqToHom (preimage_relativeProjChart_eq s h V)).op z) ∘
         sectionsMap (gradedSectionRestriction s W.1 W'.1 h)
           (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) n
@@ -190,20 +189,19 @@ theorem bijective_twistPushforwardMap_app {W W' : s.base.affineOpens} (h : W ≤
     funext (twistPushforwardMap_apply s n h)
   rw [hfun]
   refine Function.Bijective.comp (bijective_presheaf_map_eqToHom _ _) ?_
-  refine bijective_sectionsMap_gradedSectionRestriction s h W.2 W'.2 n _ fun x => ?_
+  refine bijective_sectionsMap_gradedSectionRestriction s h W.2 W'.2 n _ fun x ↦ ?_
   obtain ⟨z, hz⟩ := hV x.2
   refine ⟨z, (relativeProjChart s W').isOpenEmbedding.injective ?_⟩
   exact (relativeProjChart_projInclusionMap_apply s h z).trans hz
 
-/-- **The comparisons are functorial in the inclusion**: the comparison attached to `W ≤ W''` is
-the comparison attached to `W' ≤ W''` followed by the one attached to `W ≤ W'`. -/
+/-- The comparison for `W ≤ W''` is the composite of those for `W' ≤ W''` and `W ≤ W'`. -/
 theorem twistPushforwardMap_comp_apply {W W' W'' : s.base.affineOpens} (h : W ≤ W')
     (h' : W' ≤ W'') {V : (relativeProj s).Opens}
     (y : ToType (openSections (relativeProjChart s W'') (twistChart s n W'') V)) :
     ((twistPushforwardMap s n (h.trans h')).val.app (op V)).hom y
       = ((twistPushforwardMap s n h).val.app (op V)).hom
           (((twistPushforwardMap s n h').val.app (op V)).hom y) := by
-  refine Subtype.ext (funext fun x => ?_)
+  refine Subtype.ext (funext fun x ↦ ?_)
   exact fibreMap_comp_of_eq (gradedSectionRestriction s W'.1 W''.1 h')
     (irrelevant_le_map_gradedSectionRestriction s W'.1 W''.1 h' W'.2 W''.2)
     (gradedSectionRestriction s W.1 W'.1 h)
@@ -214,7 +212,7 @@ theorem twistPushforwardMap_comp_apply {W W' W'' : s.base.affineOpens} (h : W �
     (comapFun_gradedSectionRestriction_mem s (h.trans h') x)
     (comapFun_gradedSectionRestriction_mem s h' ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
 
-/-- **The comparisons commute with the restriction maps** of the pushed-forward chart twists. -/
+/-- The comparison commutes with restriction. -/
 theorem twistPushforwardMap_naturality {W W' : s.base.affineOpens} (h : W ≤ W')
     {V U : (relativeProj s).Opens} (hUV : U ≤ V)
     (y : ToType (openSections (relativeProjChart s W') (twistChart s n W') V)) :
@@ -226,9 +224,8 @@ theorem twistPushforwardMap_naturality {W W' : s.base.affineOpens} (h : W ≤ W'
           (((twistPushforwardMap s n h).val.app (op V)).hom y) :=
   PresheafOfModules.naturality_apply (twistPushforwardMap s n h).val (homOfLE hUV).op y
 
-/-- The comparison of the sections of the chart twists over `W` and over `W'` on an open `V` of
-the relative projective spectrum lying in the chart over `W`, linear over the functions on `V`:
-the inverse of `DCAG.RelativeProj.Situation.twistPushforwardMap` there. -/
+/-- For an open `V` of the chart over `W ≤ W'`, the linear isomorphism of the sections over `V` of
+`𝒪(n)` on the chart over `W` with those on the chart over `W'`, inverse to the comparison. -/
 def twistTransEquiv {W W' : s.base.affineOpens} (h : W ≤ W') {V : (relativeProj s).Opens}
     (hV : V ≤ (relativeProjChart s W).opensRange) :
     openSections (relativeProjChart s W) (twistChart s n W) V
@@ -237,25 +234,26 @@ def twistTransEquiv {W W' : s.base.affineOpens} (h : W ≤ W') {V : (relativePro
   (LinearEquiv.ofBijective ((twistPushforwardMap s n h).val.app (op V)).hom
     (bijective_twistPushforwardMap_app s n h hV)).symm
 
-/-- The comparison undoes the linear equivalence it was inverted from. -/
+/-- The comparison is a left inverse of `twistTransEquiv`. -/
 theorem twistPushforwardMap_twistTransEquiv {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (hV : V ≤ (relativeProjChart s W).opensRange)
     (t : ToType (openSections (relativeProjChart s W) (twistChart s n W) V)) :
     ((twistPushforwardMap s n h).val.app (op V)).hom (twistTransEquiv s n h hV t) = t :=
   (LinearEquiv.ofBijective _ (bijective_twistPushforwardMap_app s n h hV)).apply_symm_apply t
 
-/-- **Directed transition data for the chart twists of a relative projective spectrum.** For each
-inclusion `W ≤ W'` of affine opens of the base it is the canonical twist comparison across the
-comparison morphism of charts, inverted on sections over the opens lying in the chart over
-`W`. -/
-def directedTwistTransition : DirectedTwistTransition s n where
-  trans := fun {_ _} h {_} hV => twistTransEquiv s n h hV
+/-- The locally directed glueing data of the sheaves `𝒪(n)` on the charts. -/
+def twistDirectedGlueData :
+    ModulesDirectedGlueData (relativeProj s) (relativeProjChart s) where
+  mod := twistChart s n
+  opensRange_mono := opensRange_relativeProjChart_mono s
+  locallyDirected := locallyDirected_relativeProjChart s
+  trans := fun {_ _} h {_} hV ↦ twistTransEquiv s n h hV
   trans_map := by
     intro W W' h V U hV hUV t
     refine (bijective_twistPushforwardMap_app s n h (hUV.trans hV)).1 ?_
     refine (twistPushforwardMap_twistTransEquiv s n h (hUV.trans hV) _).trans
       ((twistPushforwardMap_naturality s n h hUV _).trans (congrArg
-        (fun z => ((Scheme.Modules.pushforward (relativeProjChart s W)).obj
+        (fun z ↦ ((Scheme.Modules.pushforward (relativeProjChart s W)).obj
           (twistChart s n W)).val.map (homOfLE hUV).op z)
         (twistPushforwardMap_twistTransEquiv s n h hV t))).symm
   trans_trans := by
@@ -267,39 +265,26 @@ def directedTwistTransition : DirectedTwistTransition s n where
         (hV.trans (opensRange_relativeProjChart_mono s h)),
       twistPushforwardMap_twistTransEquiv s n h hV]
 
-/-- **Transition data for the chart twists of a relative projective spectrum**, obtained from the
-directed datum by descent along the locally directed cover by charts. -/
-def twistTransition : TwistTransition s n :=
-  (directedTwistTransition s n).toTwistTransition
+/-- The twisting sheaf `𝒪_{Proj(s)}(n)` of a relative `Proj`, glued from the sheaves `𝒪(n)` on the
+charts. -/
+def twistSheaf : (relativeProj s).Modules := (twistDirectedGlueData s n).glued
 
-/-- **The `n`-th twisting sheaf `𝒪_{Proj(s)}(n)` of a relative projective spectrum**, glued from
-the absolute twisting sheaves of its charts. -/
-def twistSheaf : (relativeProj s).Modules := Situation.twist (twistTransition s n)
-
-/-- `𝒪_{Proj(s)}(n)` restricts on the chart over `W` to the absolute twisting sheaf `𝒪(n)` of
-`Proj 𝒜(W)`. -/
+/-- The restriction of `𝒪_{Proj(s)}(n)` to the chart over `W` is the sheaf `𝒪(n)` on `Proj 𝒜(W)`. -/
 def twistSheafChartIso (W : s.base.affineOpens) :
     (twistSheaf s n).restrict (relativeProjChart s W) ≅ twistChart s n W :=
-  Situation.twistChartIso (twistTransition s n) W
+  (twistDirectedGlueData s n).chartIso W
 
-/-- **Reading a section of `𝒪_{Proj(s)}(n)` on the chart over a smaller affine open of the base
-is the comparison of the pushed-forward chart twists.** For `W ≤ W'` and an open `V` lying in the
-chart over `W`, the sections of `𝒪_{Proj(s)}(n)` over `V` read on the chart over `W'` and then
-transported along `DCAG.RelativeProj.Situation.twistPushforwardMap` are the same sections read
-on the chart over `W` directly.
-
-This is the glued transition datum evaluated at an inclusion of charts, which
-`DCAG.RelativeProj.Situation.DirectedTwistTransition.toTwistTransition_trans_eq_trans_symm`
-identifies with the directed datum it was descended from. -/
-theorem twistPushforwardMap_twistSectionsIso {W W' : s.base.affineOpens} (h : W ≤ W')
+/-- For `W ≤ W'` and an open `V` of the chart over `W`, the comparison sends the value of a section
+of `𝒪_{Proj(s)}(n)` over `V` on the chart over `W'` to its value on the chart over `W`. -/
+theorem twistPushforwardMap_chartSectionsIso {W W' : s.base.affineOpens} (h : W ≤ W')
     {V : (relativeProj s).Opens} (hV : V ≤ (relativeProjChart s W).opensRange)
     (x : ToType ((twistSheaf s n).val.obj (op V))) :
     ((twistPushforwardMap s n h).val.app (op V)).hom
-        ((twistSectionsIso (twistTransition s n) W'
+        (((twistDirectedGlueData s n).chartSectionsIso W'
           (hV.trans (opensRange_relativeProjChart_mono s h))).hom x)
-      = (twistSectionsIso (twistTransition s n) W hV).hom x :=
-  (((directedTwistTransition s n).toTwistTransition_trans_eq_trans_symm h hV _).symm).trans
-    ((twistGlueData (twistTransition s n)).trans_chartSectionsIso W' W
+      = ((twistDirectedGlueData s n).chartSectionsIso W hV).hom x :=
+  (((twistDirectedGlueData s n).pairTrans_eq_trans_symm h hV _).symm).trans
+    ((twistDirectedGlueData s n).toModulesGlueData.trans_chartSectionsIso W' W
       (hV.trans (opensRange_relativeProjChart_mono s h)) hV x)
 
 end DCAG.RelativeProj.Situation

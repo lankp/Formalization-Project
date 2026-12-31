@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/Resolution/Defs/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -46,31 +47,18 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Left resolutions by objects of a given class
 
-Let `Z` be an object of a category `C` with a zero object, and let `P` be a class of objects of
-`C`. A *left resolution of `Z` by objects of `P`* is an exact complex
-
-`… → F₂ → F₁ → F₀ → Z → 0`
-
-in which every `Fᵢ` lies in `P`. As for `CategoryTheory.ProjectiveResolution`, such a
-resolution is encoded as an `ℕ`-indexed chain complex `F` whose terms lie in `P`, together with a
-morphism `π : F ⟶ Z[0]` to the complex concentrated in degree `0`; that `π` is a quasi-isomorphism
-says exactly that the augmented complex `… → F₁ → F₀ → Z → 0` is exact.
-
-For `C` the category of `R`-modules this is the notion of a left resolution of an `R`-module `M`
-by objects of `P`: with `P = ⊤` a resolution `F_• → M`, with `P` the class of free `R`-modules a
-resolution by free modules, and with `P` the class of finite free `R`-modules a resolution by
-finite free modules. With `P` the class of projective objects it restates
-`CategoryTheory.ProjectiveResolution`.
+Let `Z` be an object of a category with a zero object and `P` a class of objects. A *left
+resolution* of `Z` by objects of `P` is a chain complex `F` with terms in `P` and a
+quasi-isomorphism `F ⟶ Z[0]`: the complex `⋯ → F₁ → F₀ → Z → 0` is exact.
 
 ## Main definitions
 
-* `CategoryTheory.ObjectProperty.LeftResolution P Z`: left resolutions of the object `Z` by
-  objects of the class `P`.
-* `CategoryTheory.ObjectProperty.LeftResolution.toProjectiveResolution`: a left resolution whose
-  terms are projective, read as a `CategoryTheory.ProjectiveResolution`.
-* `ModuleResolution R M`: resolutions `F_• → M` of an `R`-module `M`.
-* `FreeModuleResolution R M`: resolutions of `M` by free `R`-modules.
-* `FiniteFreeModuleResolution R M`: resolutions of `M` by finite free `R`-modules.
+* `CategoryTheory.ObjectProperty.LeftResolution P Z`: left resolutions of `Z` by objects of `P`.
+* `CategoryTheory.ObjectProperty.LeftResolution.toProjectiveResolution`: a left resolution with
+  projective terms as a `CategoryTheory.ProjectiveResolution`.
+* `ModuleResolution R M`: resolutions of an `R`-module `M`.
+* `FreeModuleResolution R M`: resolutions of `M` by free modules.
+* `FiniteFreeModuleResolution R M`: resolutions of `M` by finite free modules.
 
 ## References
 
@@ -78,6 +66,8 @@ finite free modules. With `P` the class of projective objects it restates
 -/
 
 @[expose] public section
+
+section
 
 universe v u
 
@@ -91,7 +81,7 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasZeroMorphisms C]
 class `P`, along with a quasi-isomorphism to the complex consisting of just `Z` supported in
 degree `0`; equivalently, an exact complex `… → F₁ → F₀ → Z → 0` with all `Fᵢ` in `P`. -/
 @[stacks 00LQ]
-public structure LeftResolution (P : ObjectProperty C) (Z : C) where
+structure LeftResolution (P : ObjectProperty C) (Z : C) where
   /-- the chain complex involved in the resolution -/
   complex : ChainComplex C ℕ
   /-- the terms of the chain complex must belong to the class `P` -/
@@ -107,7 +97,7 @@ public structure LeftResolution (P : ObjectProperty C) (Z : C) where
 attribute [instance] LeftResolution.hasHomology LeftResolution.quasiIso
 
 /-- A left resolution of `Z` whose terms are projective, read as a projective resolution of `Z`. -/
-public def LeftResolution.toProjectiveResolution {P : ObjectProperty C} {Z : C}
+def LeftResolution.toProjectiveResolution {P : ObjectProperty C} {Z : C}
     (F : P.LeftResolution Z) (hP : ∀ n, Projective (F.complex.X n)) : ProjectiveResolution Z where
   complex := F.complex
   projective := hP
@@ -116,8 +106,6 @@ public def LeftResolution.toProjectiveResolution {P : ObjectProperty C} {Z : C}
 end CategoryTheory.ObjectProperty
 
 end
-
-@[expose] public section
 
 open CategoryTheory
 
@@ -154,5 +142,3 @@ structure FiniteFreeModuleResolution (R : Type u) [Ring R] (M : Type v)
     [AddCommGroup M] [Module R M] extends FreeModuleResolution R M where
   /-- Every term `F_i` is moreover finitely generated. -/
   finite : ∀ n, Module.Finite R (toFreeModuleResolution.complex.X n)
-
-end

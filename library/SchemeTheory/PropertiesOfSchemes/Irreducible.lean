@@ -2,31 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/Irreducible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.Data.List.TFAE
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Characterizations of irreducible schemes
-
-An irreducible scheme can be recognized either from a suitably intersecting affine open cover or
-by checking all of its nonempty affine opens.
+# Irreducible schemes
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.irreducibleSpace_tfae` gives two affine-open criteria equivalent to
-  irreducibility of a scheme.
-
-## Implementation notes
-
-An affine open covering is expressed as a family of open subsets satisfying `IsOpenCover`, with
-affineness recorded separately. Irreducibility of an open subset means irreducibility of its
-subtype topology.
+* `AlgebraicGeometry.Scheme.irreducibleSpace_tfae`: characterizations of irreducible schemes by
+  affine opens ([Stacks, Tag 01OM]).
 
 ## References
 
@@ -42,7 +31,7 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- A scheme all of whose nonempty affine opens are irreducible is preirreducible. -/
+/-- A scheme whose nonempty affine opens are irreducible is preirreducible. -/
 theorem preirreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u})
     (hU : ∀ U : X.Opens, IsAffineOpen U → Nonempty U → IrreducibleSpace U) :
     PreirreducibleSpace X := by
@@ -68,14 +57,14 @@ theorem preirreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u})
     nonempty_preirreducible_inter W'.isOpen Z'.isOpen ⟨⟨x, hxT⟩, hx⟩ ⟨⟨y, hyT⟩, hy⟩
   exact hdis ⟨q.1, hsub hqW, hsub' hqZ⟩
 
-/-- A nonempty scheme all of whose nonempty affine opens are irreducible is irreducible. -/
+/-- A nonempty scheme whose nonempty affine opens are irreducible is irreducible. -/
 theorem irreducibleSpace_of_forall_isAffineOpen (X : Scheme.{u}) [Nonempty X]
     (hU : ∀ U : X.Opens, IsAffineOpen U → Nonempty U → IrreducibleSpace U) :
     IrreducibleSpace X :=
   { toPreirreducibleSpace := preirreducibleSpace_of_forall_isAffineOpen X hU
     toNonempty := ‹_› }
 
-/-- A scheme is irreducible if and only if it is nonempty and every nonempty affine open is
+/-- A scheme is irreducible if and only if it is nonempty and its nonempty affine opens are
 irreducible. -/
 theorem irreducibleSpace_iff_forall_isAffineOpen (X : Scheme.{u}) :
     IrreducibleSpace X ↔
@@ -85,8 +74,8 @@ theorem irreducibleSpace_iff_forall_isAffineOpen (X : Scheme.{u}) :
   have : Nonempty {x // x ∈ (U : Set X)} := hne
   exact U.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
 
-/-- A scheme is irreducible if and only if it has a nonempty affine open cover by irreducible
-opens whose members meet pairwise. -/
+/-- A scheme is irreducible if and only if it has a nonempty cover by irreducible affine opens any
+two of which meet. -/
 theorem irreducibleSpace_iff_exists_isAffineOpen_cover (X : Scheme.{u}) :
     IrreducibleSpace X ↔
       ∃ (ι : Type u) (U : ι → X.Opens), Nonempty ι ∧ IsOpenCover U ∧
@@ -113,10 +102,9 @@ theorem irreducibleSpace_iff_exists_isAffineOpen_cover (X : Scheme.{u}) :
           (fun i ↦ (hirr i).toPreirreducibleSpace)
         toNonempty := ⟨(hirr i).toNonempty.some.val⟩ }
 
-/-- **Stacks Project, Tag 01OM.** A scheme is irreducible if and only if it
-has a nonempty affine open cover by irreducible opens whose members meet
-pairwise, if and only if it is nonempty and every nonempty affine open is
-irreducible. -/
+/-- For a scheme `X` the following are equivalent: `X` is irreducible; `X` has a nonempty cover by
+irreducible affine opens any two of which meet; `X` is nonempty and its nonempty affine opens are
+irreducible ([Stacks, Tag 01OM]). -/
 @[stacks 01OM]
 theorem irreducibleSpace_tfae (X : Scheme.{u}) :
     List.TFAE [
@@ -134,5 +122,3 @@ theorem irreducibleSpace_tfae (X : Scheme.{u}) :
   tfae_finish
 
 end AlgebraicGeometry.Scheme
-
-end

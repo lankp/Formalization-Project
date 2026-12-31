@@ -2,74 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomDuality/HomShift/DerivedShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.HomShift.CochainShift
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.Homothety
+public import Preliminaries.MoreOnAlgebra.Dualizing.DualizingDerivedHom
 
 /-!
-# Derived Hom commutes with the shift in its target
+# Derived Hom and the shift of the target
 
-Let `A` be a commutative ring and let `D(A)` be the derived category of `A`-modules. For a fixed
-object `Ω` of `D(A)`, derived Hom into `Ω` is the contravariant functor `K ↦ RHom_A(K, Ω)` of
-`Dualizing.dualizingDerivedHomFunctor`. This file proves that shifting the target commutes with
-derived Hom, naturally in the source:
-
-`RHom_A(K, Ω⟦i⟧) ≅ RHom_A(K, Ω)⟦i⟧`     naturally in `K`.
-
-The construction descends the cochain-level identification
-`DCAG.DerivedHom.HomShift.homComplexIntoShiftIso` through the K-injective Hom model
-`DCAG.DerivedHom.derivedHomModelIso`. The descent is a localization lift and needs
-exactly one piece of coherence that the model carries: the model is natural in the source
-complex, because it is built from the bifunctor isomorphism
-`DCAG.DerivedHom.derivedHomULiftIso` and from
-`DCAG.DerivedHom.DerivedHomData.homIso`, whose naturality in both chain maps is the
-structure field `DCAG.DerivedHom.DerivedHomData.homIso_naturality`. That naturality,
-recorded here as `DCAG.DerivedHom.HomShift.derivedHomModelIso_naturality`, turns the
-model into a `CategoryTheory.Localization.Lifting` datum for the localization functor
-`Q ⋙ (restriction of scalars)`, whose opposite is again a localization functor; the cochain
-identification then lifts to an isomorphism of functors on `D(A)ᵒᵖ` by
-`CategoryTheory.Localization.liftNatIso`. No naturality of the Hom-complex shift in the
-*target* complex is needed, and none is available, which is why the descent is arranged in the
-source variable.
-
-The K-injective model exists for every object, so the hypothesis of
-`Dualizing.dualizingDerivedHomShiftIsoOfModel` can be discharged for an arbitrary `Ω`.
+Let `A` be a commutative ring and `Ω` an object of `D(A)`. Then `RHom_A(K, Ω⟦i⟧) = RHom_A(K, Ω)⟦i⟧`,
+naturally in `K`.
 
 ## Main definitions
 
-* `DCAG.DerivedHom.HomShift.derivedHomShiftIsoOfModel` — the localization lift, for a
-  target presented by a K-injective cochain complex of `ULift A`-modules.
-* `Dualizing.dualizingDerivedHomShiftIso` — the shift identification for an arbitrary target,
-  as an isomorphism of contravariant functors on `D(A)`.
+* `DCAG.DerivedHom.HomShift.derivedHomShiftIsoOfModel`: the isomorphism for a K-injective complex.
+* `Dualizing.dualizingDerivedHomShiftIso`: the isomorphism for every `Ω`.
 
 ## Main results
 
-* `DCAG.DerivedHom.HomShift.derivedHomModelIso_naturality` — the K-injective Hom model
-  is natural in the source complex.
+* `DCAG.DerivedHom.HomShift.derivedHomModelIso_naturality`: for K-injective `J` the isomorphism of
+  `RHom_A(L, J)` with the Hom complex is natural in `L`.
 
 ## Implementation notes
 
-The derived category of `A`-modules is taken at the standard model, as in
-`library/Preliminaries/MoreOnAlgebra/Dualizing/DualizingDerivedHom.lean` and
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/DerivedHomDuality/Duality.lean`: the
-model is baked
-into the type
-of `Dualizing.dualizingDerivedHomFunctor`, so it is forced here rather than chosen. No
-statement in this file mentions coproducts, and the standard model is a legitimate derived
-category of `ModuleCat A`, so nothing is weakened by the pin.
-
-The scalar transport of derived categories commutes with the shift because it is the derived
-functor of an exact functor, but instance resolution cannot see that through the tactic-mode
-definition of `DCAG.DerivedHom.uliftDerivedEquivalence`; the identification is supplied
-by hand as `DCAG.DerivedHom.HomShift.scalarEquivalenceCommShift`, in the same way as the
-additivity instances next to that definition.
-
-Only the shift in the target is proved here. The companion identification
-`RHom_A(K⟦-i⟧, Ω) ≅ RHom_A(K, Ω)⟦i⟧`, which shifts the source, is a different statement and
-does not follow formally from this one.
+The derived category is the standard one, as in `Dualizing.dualizingDerivedHomFunctor`. Complexes
+are taken over `ULift A`, for which the derived Hom of `derivedHomAdjunctionOverRing` is
+constructed.
 
 ## References
 
@@ -81,45 +43,34 @@ does not follow formally from this one.
 @[expose] public noncomputable section
 
 open CategoryTheory CochainComplex CochainComplex.HomComplex
-open CochainComplex.KFlatHomotopyTensor (C)
 
 namespace DCAG.DerivedHom.HomShift
 
-universe u v
+universe u v w
 
-attribute [local instance 5000] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
 
-section Model
-
-universe u1 w1
-
-/-- Every object of the derived category of modules is represented by a K-injective cochain
-complex. -/
-theorem exists_isKInjective_model {R : Type u1} [CommRing R]
-    [HasDerivedCategory.{w1} (ModuleCat.{u1} R)] (X : DerivedCategory (ModuleCat.{u1} R)) :
-    ∃ I : CochainComplex (ModuleCat.{u1} R) ℤ,
+/-- Every object of the derived category of modules is represented by a K-injective complex. -/
+theorem exists_isKInjective_model {R : Type u} [CommRing R]
+    [HasDerivedCategory.{w} (ModuleCat.{u} R)] (X : DerivedCategory (ModuleCat.{u} R)) :
+    ∃ I : CochainComplex (ModuleCat.{u} R) ℤ,
       I.IsKInjective ∧ Nonempty (DerivedCategory.Q.obj I ≅ X) := by
   obtain ⟨I, f, hf, hI⟩ :=
     CochainComplex.exists_quasiIso_isKInjective (DerivedCategory.Q.objPreimage X)
   exact ⟨I, hI, ⟨(asIso (DerivedCategory.Q.map f)).symm ≪≫
     DerivedCategory.Q.objObjPreimageIso X⟩⟩
 
-end Model
-
 variable (A : Type u) [CommRing A]
 
-/-- The localization of cochain complexes of `ULift A`-modules, followed by restriction of
-scalars: the composite through which the K-injective Hom model of
-`DCAG.DerivedHom.derivedHomModelIso` is stated. -/
+/-- The functor from complexes of `ULift A`-modules to `D(A)`. It is an abbreviation, since its
+value on a K-injective complex is the target of `derivedHomModelIso`. -/
 abbrev scalarLocalization :
-    C (ULift.{v} A) ⥤ DerivedCategory (ModuleCat.{max u v} A) :=
+    Model.Complex (ULift.{v} A) ⥤ DerivedCategory (ModuleCat.{max u v} A) :=
   DerivedCategory.Q ⋙ (derivedScalarEquivalence.{u, v} A).functor
 
-/-- **The K-injective Hom model is natural in the source complex.** The model is the bifunctor
-isomorphism `DCAG.DerivedHom.derivedHomULiftIso` followed by the scalar transport of the
-K-injective comparison, and both are natural: the first by being an isomorphism of bifunctors,
-the second by `DCAG.DerivedHom.DerivedHomData.homIso_naturality`. -/
-theorem derivedHomModelIso_naturality (L L' J : C (ULift.{v} A))
+/-- Let `J` be K-injective. The isomorphism of `RHom_A(L, J)` with the Hom complex is natural in
+`L`. -/
+theorem derivedHomModelIso_naturality (L L' J : Model.Complex (ULift.{v} A))
     [J.IsKInjective] (f : L' ⟶ L) :
     (derivedHomAdjunctionOverRing.{u, v, max u v + 1} A).hom.map
         (((derivedScalarEquivalence.{u, v} A).functor.map (DerivedCategory.Q.map f)).op,
@@ -127,8 +78,7 @@ theorem derivedHomModelIso_naturality (L L' J : C (ULift.{v} A))
       (derivedHomModelIso.{u, v} A L' J).hom =
     (derivedHomModelIso.{u, v} A L J).hom ≫
       (derivedScalarEquivalence.{u, v} A).functor.map
-        (DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} A) L' L J f)) :=
-          by
+        (DerivedCategory.Q.map (DCAG.HomComplex.TensorHomMap.precomp (ULift.{v} A) L' L J f)) := by
   have h1 := (derivedHomULiftIso.{u, v} A).hom.naturality
     (X := (Opposite.op (DerivedCategory.Q.obj L), DerivedCategory.Q.obj J))
     (Y := (Opposite.op (DerivedCategory.Q.obj L'), DerivedCategory.Q.obj J))
@@ -142,8 +92,9 @@ theorem derivedHomModelIso_naturality (L L' J : C (ULift.{v} A))
   rw [reassoc_of% h1, ← CategoryTheory.Functor.map_comp, h2,
     CategoryTheory.Functor.map_comp, Category.assoc]
 
-/-- The K-injective Hom model, as an isomorphism of functors of the source complex. -/
-def derivedHomModelComparison (J : C (ULift.{v} A)) [J.IsKInjective] :
+/-- Let `J` be K-injective. The isomorphism of `RHom_A(L, J)` with the Hom complex, as one of
+functors of `L`. -/
+def derivedHomModelComparison (J : Model.Complex (ULift.{v} A)) [J.IsKInjective] :
     (scalarLocalization.{u, v} A).op ⋙
         Dualizing.dualizingDerivedHomFunctor.{u, v} A ((scalarLocalization.{u, v} A).obj J) ≅
       homComplexInto (ULift.{v} A) J ⋙ scalarLocalization.{u, v} A :=
@@ -153,14 +104,14 @@ def derivedHomModelComparison (J : C (ULift.{v} A)) [J.IsKInjective] :
     simp only [DCAG.HomComplex.TensorHomMap.postcomp_id, Category.comp_id]
     exact derivedHomModelIso_naturality A F.unop F'.unop J f.unop)
 
-/-- The scalar transport of the derived category commutes with the shift. -/
+/-- The equivalence of `D(ULift A)` with `D(A)` commutes with the shift. -/
 @[instance_reducible]
 def scalarEquivalenceCommShift : (derivedScalarEquivalence.{u, v} A).functor.CommShift ℤ :=
   inferInstanceAs
     ((uliftModuleEquivalence.{u, max u v, v} A).functor.mapDerivedCategory.CommShift ℤ)
 
-/-- Localization of complexes of `ULift A`-modules followed by restriction of scalars is a
-localization of the category of cochain complexes at the quasi-isomorphisms. -/
+/-- The functor from complexes of `ULift A`-modules to `D(A)` is a localization at the
+quasi-isomorphisms. -/
 theorem scalarLocalization_isLocalization : (scalarLocalization.{u, v} A).IsLocalization
     (HomologicalComplex.quasiIso (ModuleCat.{max u v} (ULift.{v} A)) (ComplexShape.up ℤ)) :=
   Functor.IsLocalization.of_equivalence_target DerivedCategory.Q _ _
@@ -168,11 +119,8 @@ theorem scalarLocalization_isLocalization : (scalarLocalization.{u, v} A).IsLoca
 
 attribute [local instance] scalarEquivalenceCommShift scalarLocalization_isLocalization
 
-/-- **Shifting a K-injective model shifts derived Hom into it**, as an isomorphism of functors
-of the source object. The isomorphism is the localization lift of the cochain-level
-identification `Hom^•(-, J)⟦a⟧ ≅ Hom^•(-, J⟦a⟧)`, transported through the K-injective Hom
-model of `DCAG.DerivedHom.derivedHomModelIso`. -/
-def derivedHomShiftIsoOfModel (J : C (ULift.{v} A)) [J.IsKInjective] (a : ℤ) :
+/-- Let `J` be K-injective. Then `RHom_A(K, J⟦a⟧) = RHom_A(K, J)⟦a⟧`, naturally in `K`. -/
+def derivedHomShiftIsoOfModel (J : Model.Complex (ULift.{v} A)) [J.IsKInjective] (a : ℤ) :
     Dualizing.dualizingDerivedHomFunctor.{u, v} A ((scalarLocalization.{u, v} A).obj (J⟦a⟧)) ≅
       Dualizing.dualizingDerivedHomFunctor.{u, v} A ((scalarLocalization.{u, v} A).obj J) ⋙
         CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) a := by
@@ -207,14 +155,14 @@ open DCAG.DerivedHom DCAG.DerivedHom.HomShift
 
 universe u v
 
-attribute [local instance 5000] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] DCAG.DerivedHom.HomShift.scalarEquivalenceCommShift
 
 variable (A : Type u) [CommRing A]
 
-/-- **Derived Hom commutes with the shift in its target**, for an object presented as the
-scalar transport of a K-injective cochain complex. -/
-def dualizingDerivedHomShiftIsoOfModel (J : C (ULift.{v} A)) [J.IsKInjective]
+/-- Let the K-injective complex `J` represent `Ω`. Then `RHom_A(K, Ω⟦i⟧) = RHom_A(K, Ω)⟦i⟧`,
+naturally in `K`. -/
+def dualizingDerivedHomShiftIsoOfModel (J : Model.Complex (ULift.{v} A)) [J.IsKInjective]
     (i : ℤ) {Ω : DerivedCategory (ModuleCat.{max u v} A)}
     (rho : Ω ≅ (scalarLocalization.{u, v} A).obj J) :
     dualizingDerivedHomFunctor.{u, v} A
@@ -229,9 +177,7 @@ def dualizingDerivedHomShiftIsoOfModel (J : C (ULift.{v} A)) [J.IsKInjective]
     Functor.isoWhiskerRight (Phi.mapIso rho).symm
       (CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i)
 
-/-- **Derived Hom commutes with the shift in its target, naturally in its source:**
-`RHom_A(K, Ω⟦i⟧) ≅ RHom_A(K, Ω)⟦i⟧`, as an isomorphism of contravariant functors of `K` on the
-whole derived category. -/
+/-- The isomorphism `RHom_A(K, Ω⟦i⟧) = RHom_A(K, Ω)⟦i⟧`, natural in `K`. -/
 def dualizingDerivedHomShiftIso (Ω : DerivedCategory (ModuleCat.{max u v} A)) (i : ℤ) :
     dualizingDerivedHomFunctor.{u, v} A
         ((CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat.{max u v} A)) i).obj Ω) ≅
@@ -245,5 +191,3 @@ def dualizingDerivedHomShiftIso (Ω : DerivedCategory (ModuleCat.{max u v} A)) (
       (derivedScalarEquivalence.{u, v} A).functor.mapIso h.choose_spec.2.some.symm)
 
 end Dualizing
-
-end

@@ -2,86 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PullbackSections/Qcqs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Descent
 public import SchemeTheory.Schemes.AffineOpenSectionsBaseChange.Basic
-public import SchemeTheory.Schemes.PullbackSections.Affine
 
 /-!
-# Degree-zero flat base change for the sections of a quasi-coherent module
+# Flat base change for global sections
 
-Let
-
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g---> S
-```
-
-be a cartesian square of schemes with `S` and `S'` affine, `g` flat and `f` quasi-compact and
-quasi-separated, and let `F` be a quasi-coherent `O_X`-module. This file proves that
-
-  `Gamma(S', O_{S'}) (x)_{Gamma(S, O_S)} Gamma(X, F) = Gamma(X', (g')^* F)`,
-
-which is [Stacks, Tag 02KH] part (2) in degree `i = 0`, for a module rather than for the
-structure sheaf. Mathlib proves the structure-sheaf case over all of `X` — it is
-`AlgebraicGeometry.isIso_pushoutSection_of_isQuasiSeparated_of_flat_right`, and that result is
-used here for the base ring — but its `pushoutSection` family covers only `O_X`.
+Let `X' = X ×_S S'` with `S` and `S'` affine, `S' ⟶ S` flat and `X` quasi-compact and
+quasi-separated, and let `F` be a quasi-coherent module on `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.pullbackUnitSections`: the unit of `g'^* ⊣ g'_*`
-  read on sections, which is the canonical base-change comparison.
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.baseAlgebra` and `baseModule`: the scalar
-  structures over `Gamma(S, O_S)` that the statements are about. They are restrictions of
-  scalars along the structure morphism, so they are not instances.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.pullbackUnitSections`: the pull-back of sections `Γ(F,
+  U) → Γ(p^* F, p⁻¹ U)`.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.baseAlgebra`,
+  `DCAG.AlgebraicGeometry.SectionsBaseChange.baseModule`: the structures over the global functions
+  of the base.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.SectionsBaseChange.exists_linearEquiv_sections_baseChange`:
-  **the theorem.** The canonical map
-  `Gamma(S', O_{S'}) (x)_{Gamma(S, O_S)} Gamma(X, F) ⟶ Gamma(X', (g')^* F)` is an isomorphism.
-
-## Implementation notes
-
-The proof is the Cech argument of the Stacks proof, run as the local-to-global induction of
-`library/SchemeTheory/CohomologyOfSchemes/PullbackSections/Descent.lean`:
-
-* over a pair of affine opens the comparison is
-  `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso` of
-  `library/SchemeTheory/Schemes/PullbackSections/Affine.lean`, normalised on `1 (x) a` by
-  `affinePullbackSectionsBaseChangeIso_one_tmul`, transported to the base ring pair by
-  `Algebra.IsPushout.cancelBaseChange` along the affine case of Mathlib's `pushoutSection`;
-* over a quasi-compact open it is injective, by a finite affine cover and flatness;
-* over a quasi-separated quasi-compact open it is bijective, by induction on a finite affine
-  cover with the Mayer-Vietoris step.
-
-Both sheaves are read on the opens of `X`: the target is the sections of `(g')^* F` over the
-preimage, which is a sheaf on `X` because `g'^{-1}` preserves suprema and infima. The scalar
-structures are restrictions of scalars and are therefore passed explicitly rather than
-synthesised; `DCAG.FlatSectionsDescent.isScalarTower_of_smul_eq` and
-`map_smul_of_smul_eq` do the comparisons once, at abstract types, and are applied, because the
-corresponding defeq is ruinous at a concrete sheaf-section type.
-
-`DCAG.AlgebraicGeometry.SectionsBaseChange.pullbackSection_eq_pullbackUnitSections` duplicates
-`DCAG.Conormal.pullbackSection_self` of
-`library/SchemeTheory/Divisors/ConormalAlgebra/GradedPullback.lean`, which is stated in the
-`val.app` spelling in a namespace that is local to that file; the two are the same fact.
+* `DCAG.AlgebraicGeometry.SectionsBaseChange.exists_linearEquiv_sections_baseChange`: `Γ(S', 𝒪) ⊗
+  Γ(X, F) ≅ Γ(X', p^* F)`.
 
 ## References
 
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
-* [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
-* [Stacks Project, Tag 0CDX](https://stacks.math.columbia.edu/tag/0CDX)
 -/
 
 @[expose] public noncomputable section
@@ -96,7 +48,7 @@ namespace DCAG.AlgebraicGeometry.SectionsBaseChange
 
 variable {S T X Y : Scheme.{u}}
 
-/-- Every open is contained in the preimage of the whole base. -/
+/-- An open is contained in the preimage of the whole base. -/
 theorem le_preimage_top (f : X ⟶ S) (U : X.Opens) : U ≤ f ⁻¹ᵁ (⊤ : S.Opens) := by simp
 
 /-! ### Scalar structures over the base -/
@@ -106,14 +58,14 @@ theorem le_preimage_top (f : X ⟶ S) (U : X.Opens) : U ≤ f ⁻¹ᵁ (⊤ : S.
 def baseAlgebra (q : T ⟶ S) : Algebra Γ(S, ⊤) Γ(T, ⊤) :=
   (q.appLE ⊤ ⊤ (le_preimage_top q ⊤)).hom.toAlgebra
 
-/-- The `Γ(W, ⊤)`-module structure on the sections of an `𝒪_Z`-module over an open of `Z`,
-given a morphism `h : Z ⟶ W`. -/
+/-- The `Γ(W, ⊤)`-module structure on the sections of an `𝒪_Z`-module over an open of `Z`, given a
+morphism `h : Z ⟶ W`. -/
 @[instance_reducible]
 def baseModule {Z W : Scheme.{u}} (h : Z ⟶ W) (M : Z.Modules) (U : Z.Opens) :
     Module Γ(W, ⊤) Γ(M, U) :=
   Module.compHom _ (h.appLE ⊤ U (le_preimage_top h U)).hom
 
-/-- **The two ways round a cartesian square agree on sections.** -/
+/-- The two ways round a cartesian square agree on sections. -/
 theorem sectionsSquare_comm {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : Y ⟶ T}
     (H : IsPullback p k iX q) (V : Y.Opens) (a : Γ(S, ⊤)) :
     ((p ≫ iX).appLE ⊤ V (le_preimage_top (p ≫ iX) V)).hom a =
@@ -132,7 +84,8 @@ theorem appLE_comp_base (iX : X ⟶ S) (p : Y ⟶ X) (U : X.Opens) (a : Γ(S, �
       (p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) _ := Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _
   exact (congrArg (fun m : Γ(S, ⊤) ⟶ Γ(Y, p ⁻¹ᵁ U) => m.hom a) e1).symm
 
-/-- The base scalar structures on the sections of a module on the pullback form a tower. -/
+/-- The structures over the global functions of `S` and of `T` on the sections of a module on the
+fibre product form a tower. -/
 theorem baseTower {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : Y ⟶ T}
     (H : IsPullback p k iX q) (G : Y.Modules) (V : Y.Opens) :
     letI := baseAlgebra q
@@ -147,33 +100,31 @@ theorem baseTower {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : Y ⟶ T}
 
 /-! ### Sections of a pullback -/
 
-/-- The unit of `p^* ⊣ p_*` read on sections over `U`, as an additive map into the sections of
-`p^* F` over `p ⁻¹ᵁ U`. -/
+/-- The pull-back of sections `Γ(F, U) → Γ(p^* F, p⁻¹ U)`. -/
 noncomputable def pullbackUnitSections (p : Y ⟶ X) (F : X.Modules) (U : X.Opens) :
     Γ(F, U) →+ Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
   (((Scheme.Modules.pullbackPushforwardAdjunction p).unit.app F).app U).hom
 
-/-- Restricting the unit on sections gives the pullback of a section. -/
+/-- The restriction of the pull-back of a section to an open `V` of `p⁻¹ U`. -/
 theorem map_pullbackUnitSections (p : Y ⟶ X) (F : X.Modules) (U : X.Opens) (V : Y.Opens)
     (h : V ≤ p ⁻¹ᵁ U) (a : Γ(F, U)) :
     ((Scheme.Modules.pullback p).obj F).presheaf.map (homOfLE h).op (pullbackUnitSections p F U a) =
       (Scheme.Modules.pullbackSection p F U V h a :
         Γ((Scheme.Modules.pullback p).obj F, V)) := rfl
 
-/-- **The pullback of a section**, as an additive map, with the target open named explicitly.
-Its underlying function is `AlgebraicGeometry.Scheme.Modules.pullbackSection`. -/
+/-- The pull-back of sections `Γ(F, U) → Γ(p^* F, V)` for `V ⊆ p⁻¹ U`. -/
 def pullbackSectionsHom (p : Y ⟶ X) (F : X.Modules) (U : X.Opens) (V : Y.Opens)
     (h : V ≤ p ⁻¹ᵁ U) : Γ(F, U) →+ Γ((Scheme.Modules.pullback p).obj F, V) :=
   (((Scheme.Modules.pullback p).obj F).presheaf.map (homOfLE h).op).hom.comp
     (pullbackUnitSections p F U)
 
-/-- The unit on sections is semilinear along `p.app U`. -/
+/-- The pull-back of sections is semilinear. -/
 theorem pullbackUnitSections_smul (p : Y ⟶ X) (F : X.Modules) (U : X.Opens) (r : Γ(X, U))
     (a : Γ(F, U)) :
     pullbackUnitSections p F U (r • a) = (p.app U).hom r • pullbackUnitSections p F U a :=
   Scheme.Modules.Hom.app_smul ((Scheme.Modules.pullbackPushforwardAdjunction p).unit.app F) r a
 
-/-- The unit on sections is natural in the open. -/
+/-- The pull-back of sections is compatible with restriction. -/
 theorem pullbackUnitSections_naturality (p : Y ⟶ X) (F : X.Modules) {U V : X.Opens} (h : V ≤ U)
     (a : Γ(F, U)) :
     pullbackUnitSections p F V (F.presheaf.map (homOfLE h).op a) =
@@ -223,8 +174,8 @@ theorem sheaf_glue_pair {Z : TopCat.{u}} (sh : TopCat.Sheaf Ab.{u} Z) (U₁ U₂
     (fun b => match b with | true => x₂ | false => x₁) hcpt
   exact ⟨y, hy false, hy true⟩
 
-/-- **The sections square over an open of `X` is a pushout of rings**, whenever Mathlib's
-`AlgebraicGeometry.pushoutSection` is an isomorphism there. -/
+/-- If the homomorphism `Γ(T, ⊤) ⊗ Γ(X, U) → Γ(Y, V)` is an isomorphism, the square of rings of
+sections is a pushout. -/
 theorem algebraIsPushout_sections {q : T ⟶ S} {iX : X ⟶ S}
     {p : Y ⟶ X} {k : Y ⟶ T} (H : IsPullback p k iX q) (U : X.Opens) (UY : Y.Opens)
     (hUST : (⊤ : T.Opens) ≤ q ⁻¹ᵁ (⊤ : S.Opens)) (hUSX : U ≤ iX ⁻¹ᵁ (⊤ : S.Opens))
@@ -249,7 +200,7 @@ theorem algebraIsPushout_sections {q : T ⟶ S} {iX : X ⟶ S}
   rw [← CommRingCat.isPushout_iff_isPushout, key _ h1, key _ h2, key _ h3, key _ h4]
   exact ((isIso_pushoutSection_iff H hUST hUSX hUY).mp hiso).flip
 
-/-- Over the whole preimage, the pullback of a section is the unit read on sections. -/
+/-- For `V = p⁻¹ U`, `pullbackSection` is `pullbackUnitSections`. -/
 theorem pullbackSection_eq_pullbackUnitSections (p : Y ⟶ X) (F : X.Modules) (U : X.Opens)
     (a : Γ(F, U)) :
     (Scheme.Modules.pullbackSection p F U (p ⁻¹ᵁ U) le_rfl a :
@@ -259,12 +210,12 @@ theorem pullbackSection_eq_pullbackUnitSections (p : Y ⟶ X) (F : X.Modules) (U
     CategoryTheory.Functor.map_id]
   rfl
 
-/-- Over the whole space the pullback of a section is the unit read on sections. -/
+/-- On global sections, `pullbackSectionsHom` is `pullbackUnitSections`. -/
 theorem pullbackSectionsHom_top (p : Y ⟶ X) (F : X.Modules) (a : Γ(F, ⊤)) :
     pullbackSectionsHom p F ⊤ ⊤ (le_preimage_top p ⊤) a = pullbackUnitSections p F ⊤ a :=
   pullbackSection_eq_pullbackUnitSections p F ⊤ a
 
-/-- A quasi-compact open of a scheme is covered by finitely many affine opens inside it. -/
+/-- A quasi-compact open is a finite union of affine opens. -/
 private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact (X := X) U) :
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → X.Opens),
       (∀ i, IsAffineOpen (V i)) ∧ (∀ i, V i ≤ U) ∧ U ≤ ⨆ i, V i := by
@@ -274,32 +225,172 @@ private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact (X := X
   rw [e]
   exact le_iSup_of_le i.1 (le_iSup_of_le i.2 le_rfl)
 
-/-- **Stacks Project, Tag 02KH, part (2), in degree zero.** Let
+/-! ### Restriction maps over the base rings -/
 
-```
-X' --g'--> X
-|          |
-f'         f
-v          v
-S' --g---> S
-```
+/-- The restriction of sections of `F`, as a homomorphism of `Γ(S, ⊤)`-modules. -/
+def baseResHom (iX : X ⟶ S) (F : X.Modules) {U V : X.Opens} (h : V ≤ U) :
+    letI := baseModule iX F U
+    letI := baseModule iX F V
+    Γ(F, U) →ₗ[Γ(S, ⊤)] Γ(F, V) :=
+  letI := baseModule iX F U
+  letI := baseModule iX F V
+  { toFun := (F.presheaf.map (homOfLE h).op).hom
+    map_add' := (F.presheaf.map (homOfLE h).op).hom.map_add
+    map_smul' := fun a x =>
+      map_smul_of_smul_eq _ (fun _ _ => rfl) _ (fun _ _ => rfl)
+        (X.presheaf.map (homOfLE h).op).hom
+        (fun a => (congrArg (fun m : Γ(S, ⊤) ⟶ Γ(X, V) => m.hom a)
+          (Scheme.Hom.appLE_map iX (le_preimage_top iX U) (homOfLE h).op)).symm)
+        _ (fun r y => Scheme.Modules.map_smul F (homOfLE h) r y) a x }
 
-be a cartesian square of schemes with `S` and `S'` affine, `g` flat and `f` quasi-compact and
-quasi-separated, and let `F` be a quasi-coherent `𝒪_X`-module. Then the canonical map
+/-! ### The degreewise comparison -/
 
-  `Γ(S', 𝒪_{S'}) ⊗_{Γ(S, 𝒪_S)} Γ(X, F) ⟶ Γ(X', (g')^* F)`
+/-- The pullback of sections of `F` over `U`, as a homomorphism of `Γ(S, ⊤)`-modules. -/
+def sectionsBaseChangeHom (iX : X ⟶ S) (p : Y ⟶ X) (F : X.Modules) (U : X.Opens) :
+    letI := baseModule iX F U
+    letI := baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    Γ(F, U) →ₗ[Γ(S, ⊤)] Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
+  letI := baseModule iX F U
+  letI := baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  { toFun := pullbackUnitSections p F U
+    map_add' := (pullbackUnitSections p F U).map_add
+    map_smul' := fun a x =>
+      map_smul_of_smul_eq _ (fun _ _ => rfl) _ (fun _ _ => rfl)
+        (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom (appLE_comp_base iX p U)
+        (pullbackUnitSections p F U)
+        (fun r y => by
+          rw [Scheme.Hom.appLE_eq_app]
+          exact pullbackUnitSections_smul p F U r y) a x }
 
-sending `b ⊗ a` to `b • (g')^* a` is an isomorphism.
+variable {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : Y ⟶ T}
 
-The comparison is pinned down by its values on pure tensors, through
-`DCAG.AlgebraicGeometry.SectionsBaseChange.pullbackUnitSections`, which is natural in `F` by
-`pullbackUnitSections_naturality_module`; so the isomorphism is the canonical base-change map
-and not an unconstrained one.
+/-- The homomorphism `Γ(T, ⊤) ⊗_{Γ(S, ⊤)} Γ(F, U) ⟶ Γ(p^* F, p⁻¹U)` which maps `b ⊗ a` to `b` times
+the pullback of `a`. -/
+def sectionsBaseChangeMap (H : IsPullback p k iX q) (F : X.Modules) (U : X.Opens) :
+    letI := baseAlgebra q
+    letI := baseModule iX F U
+    letI := baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    Γ(T, ⊤) ⊗[Γ(S, ⊤)] Γ(F, U) →ₗ[Γ(T, ⊤)]
+      Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
+  letI := baseAlgebra q
+  letI := baseModule iX F U
+  letI := baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  letI := baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  letI := baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  (sectionsBaseChangeHom iX p F U).liftBaseChange Γ(T, ⊤)
 
-Part (2) of [Stacks, Tag 02KH] in every degree is
-`DCAG.AlgebraicGeometry.FlatBaseChangeDerived.cohomologyBaseChangeIso`. -/
+/-- For affine opens `U` and `p⁻¹U`, the sections of `p^* F` over `p⁻¹U` are the base change of
+those of `F` over `U`. -/
+private theorem exists_isBaseChange_pullbackUnitSections (p : Y ⟶ X) (F : X.Modules)
+    [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) (hV : IsAffineOpen (p ⁻¹ᵁ U))
+    [alg : Algebra Γ(X, U) Γ(Y, p ⁻¹ᵁ U)] (h : alg = (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom.toAlgebra)
+    [Module Γ(X, U) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)]
+    [IsScalarTower Γ(X, U) Γ(Y, p ⁻¹ᵁ U) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)] :
+    ∃ ρ : Γ(F, U) →ₗ[Γ(X, U)] Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U),
+      (∀ a, pullbackUnitSections p F U a = ρ a) ∧ IsBaseChange Γ(Y, p ⁻¹ᵁ U) ρ := by
+  let ρ : Γ(F, U) →ₗ[Γ(X, U)] Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
+    { toFun := pullbackUnitSections p F U
+      map_add' := (pullbackUnitSections p F U).map_add
+      map_smul' := fun r a => by
+        rw [pullbackUnitSections_smul, ← Scheme.Hom.appLE_eq_app, RingHom.id_apply,
+          ← algebraMap_smul Γ(Y, p ⁻¹ᵁ U) r, h]
+        rfl }
+  exact ⟨ρ, fun _ => rfl, AlgebraicGeometry.ModuleCat.isBaseChange_of_extendScalarsIso
+    (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom h
+    (affinePullbackSectionsBaseChangeIso p F hU hV le_rfl) ρ fun m => by
+      rw [affinePullbackSectionsBaseChangeIso_one_tmul]
+      exact pullbackSection_eq_pullbackUnitSections p F U m⟩
+
+/-- **Stacks 02KG.** Let `S` and `T` be affine, `F` quasi-coherent and `U` an affine open of `X`.
+Then `Γ(T, ⊤) ⊗_{Γ(S, ⊤)} Γ(F, U) ⟶ Γ(p^* F, p⁻¹U)` is bijective. -/
+theorem bijective_sectionsBaseChangeMap_of_isAffineOpen (H : IsPullback p k iX q)
+    [IsAffine S] [IsAffine T] (F : X.Modules) [F.IsQuasicoherent]
+    {U : X.Opens} (hU : IsAffineOpen U) :
+    letI := baseAlgebra q
+    letI := baseModule iX F U
+    letI := baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    Function.Bijective (sectionsBaseChangeMap H F U) := by
+  have := MorphismProperty.of_isPullback (P := @IsAffineHom) H.flip inferInstance
+  let algAB := baseAlgebra q
+  let modAF := baseModule iX F U
+  let G := (Scheme.Modules.pullback p).obj F
+  let modAG := baseModule (p ≫ iX) G (p ⁻¹ᵁ U)
+  let modBG := baseModule k G (p ⁻¹ᵁ U)
+  let towerG := baseTower H G (p ⁻¹ᵁ U)
+  let algAX := (iX.appLE ⊤ U (le_preimage_top iX U)).hom.toAlgebra
+  let algAY := ((p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top (p ≫ iX) _)).hom.toAlgebra
+  let algBY := (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom.toAlgebra
+  let algXY := (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom.toAlgebra
+  have towerAXY := IsScalarTower.of_algebraMap_eq (appLE_comp_base iX p U)
+  have towerATY : IsScalarTower Γ(S, ⊤) Γ(T, ⊤) Γ(Y, p ⁻¹ᵁ U) :=
+    IsScalarTower.of_algebraMap_eq (sectionsSquare_comm H (p ⁻¹ᵁ U))
+  have towerAXF : IsScalarTower Γ(S, ⊤) Γ(X, U) Γ(F, U) := ⟨fun _ _ _ => mul_smul _ _ _⟩
+  have hpo : Algebra.IsPushout Γ(S, ⊤) Γ(T, ⊤) Γ(X, U) Γ(Y, p ⁻¹ᵁ U) :=
+    algebraIsPushout_sections H U _ _ _ (by simp) (isIso_pushoutSection_of_isAffineOpen H
+      (le_preimage_top q ⊤) (le_preimage_top iX U) (by simp) (isAffineOpen_top S)
+        (isAffineOpen_top T) hU) le_rfl (le_preimage_top k _)
+      (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
+  let modXG : Module Γ(X, U) Γ(G, p ⁻¹ᵁ U) := .compHom _ (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom
+  have towerXYG : IsScalarTower Γ(X, U) Γ(Y, p ⁻¹ᵁ U) Γ(G, p ⁻¹ᵁ U) := ⟨fun _ _ _ => mul_smul _ _ _⟩
+  have towerBYG : IsScalarTower Γ(T, ⊤) Γ(Y, p ⁻¹ᵁ U) Γ(G, p ⁻¹ᵁ U) := ⟨fun _ _ _ => mul_smul _ _ _⟩
+  obtain ⟨ρ, hρ, hbc⟩ := exists_isBaseChange_pullbackUnitSections p F hU (hU.preimage p) rfl
+  exact bijective_liftBaseChange_of_isPushout hbc (sectionsBaseChangeHom iX p F U) hρ
+
+/-- The restrictions of sections compose. -/
+theorem presheaf_map_map (F : X.Modules) {U V W : X.Opens} (h₁ : V ≤ U) (h₂ : W ≤ V)
+    (x : Γ(F, U)) : (F.presheaf.map (homOfLE h₂).op).hom ((F.presheaf.map (homOfLE h₁).op).hom x) =
+      (F.presheaf.map (homOfLE (h₂.trans h₁)).op).hom x := by
+  exact (ConcreteCategory.congr_hom (F.presheaf.map_comp (homOfLE h₁).op (homOfLE h₂).op) x).symm
+
+/-- A section whose restrictions to the members of a covering are zero is zero. -/
+theorem eq_zero_of_cover (F : X.Modules) {U : X.Opens} {ι : Type u} (V : ι → X.Opens)
+    (hV : ∀ i, V i ≤ U) (hU : U ≤ ⨆ i, V i) (x : Γ(F, U))
+    (hx : ∀ i, (F.presheaf.map (homOfLE (hV i)).op).hom x = 0) : x = 0 :=
+  TopCat.Sheaf.eq_of_locally_eq' (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _) V U
+    (fun i => homOfLE (hV i)) hU x 0 fun i => (hx i).trans (map_zero _).symm
+
+/-- The homomorphisms from the sections of `F` over the opens of `X` to those of `p^* F` over their
+preimages, with the restrictions. -/
+def sectionsComparison (H : IsPullback p k iX q) (F : X.Modules) :
+    letI := baseAlgebra q
+    letI := fun U : X.Opens => baseModule iX F U
+    letI := fun U : X.Opens => baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := fun U : X.Opens => baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    letI := fun U : X.Opens => baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+    Comparison Γ(S, ⊤) Γ(T, ⊤) X.Opens (fun U => Γ(F, U))
+      (fun U => Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)) :=
+  letI := baseAlgebra q
+  letI := fun U : X.Opens => baseModule iX F U
+  letI := fun U : X.Opens => baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  letI := fun U : X.Opens => baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  letI := fun U : X.Opens => baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
+  { resM := fun {_ _} h => baseResHom iX F h
+    resN := fun {_ _} h =>
+      baseResHom k ((Scheme.Modules.pullback p).obj F) (Scheme.Hom.preimage_mono p h)
+    cmp := fun U => sectionsBaseChangeHom iX p F U
+    resM_resM := presheaf_map_map F
+    resN_resN := fun h₁ h₂ => presheaf_map_map ((Scheme.Modules.pullback p).obj F)
+      (Scheme.Hom.preimage_mono p h₁) (Scheme.Hom.preimage_mono p h₂)
+    cmp_res := pullbackUnitSections_naturality p F
+    sepM := fun _ cov hcov hU x hx => eq_zero_of_cover F (fun V : {V : X.Opens // V ∈ cov} => V.1)
+      (fun V => hcov V.1 V.2) (by rwa [← sSup_eq_iSup']) x fun V => hx V.1 V.2
+    sepN := fun _ cov hcov hU y hy => eq_zero_of_cover ((Scheme.Modules.pullback p).obj F)
+      (fun V : {V : X.Opens // V ∈ cov} => p ⁻¹ᵁ V.1)
+      (fun V => Scheme.Hom.preimage_mono p (hcov V.1 V.2))
+      (by
+        rw [← Scheme.Hom.preimage_iSup, ← sSup_eq_iSup']
+        exact Scheme.Hom.preimage_mono p hU) y fun V => hy V.1 V.2
+    glueM := sheaf_glue_pair (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _) }
+
+/-- **Stacks 02KH.** Let `Y = X ×_S T` with `S` and `T` affine, `T ⟶ S` flat and `X` quasi-compact
+and quasi-separated, and let `F` be a quasi-coherent module on `X`.  The homomorphism `Γ(T, ⊤) ⊗
+Γ(F, ⊤) → Γ(p^* F, ⊤)` is an isomorphism. -/
 theorem exists_linearEquiv_sections_baseChange
-    {q : T ⟶ S} {iX : X ⟶ S} {p : Y ⟶ X} {k : Y ⟶ T} (H : IsPullback p k iX q)
+    (H : IsPullback p k iX q)
     [IsAffine S] [IsAffine T] [Flat q] [CompactSpace X] [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent] :
     letI := baseAlgebra q
@@ -308,207 +399,31 @@ theorem exists_linearEquiv_sections_baseChange
     letI := baseModule k ((Scheme.Modules.pullback p).obj F) ⊤
     letI := baseTower H ((Scheme.Modules.pullback p).obj F) ⊤
     ∃ e : Γ(T, ⊤) ⊗[Γ(S, ⊤)] Γ(F, ⊤) ≃ₗ[Γ(T, ⊤)]
-        Γ((Scheme.Modules.pullback p).obj F, ⊤),
-      ∀ (b : Γ(T, ⊤)) (a : Γ(F, ⊤)),
-        e (b ⊗ₜ[Γ(S, ⊤)] a) = b • pullbackSectionsHom p F ⊤ ⊤ (le_preimage_top p ⊤) a := by
-  classical
-  have hpaff : IsAffineHom p := MorphismProperty.of_isPullback H.flip inferInstance
-  -- the base ring map
-  let algAB : Algebra Γ(S, ⊤) Γ(T, ⊤) := baseAlgebra q
-  have flatAB : Module.Flat Γ(S, ⊤) Γ(T, ⊤) :=
+        Γ((Scheme.Modules.pullback p).obj F, ⊤), ∀ (b : Γ(T, ⊤)) (a : Γ(F, ⊤)),
+      e (b ⊗ₜ[Γ(S, ⊤)] a) = b • pullbackSectionsHom p F ⊤ ⊤ (le_preimage_top p ⊤) a := by
+  let algAB := baseAlgebra q
+  have : Module.Flat Γ(S, ⊤) Γ(T, ⊤) :=
     Flat.flat_appLE q (isAffineOpen_top S) (isAffineOpen_top T) (le_preimage_top q ⊤)
-  -- scalar structures over the base
-  let modAF : ∀ U : X.Opens, Module Γ(S, ⊤) Γ(F, U) := fun U => baseModule iX F U
-  have hmodAF : ∀ (U : X.Opens) (a : Γ(S, ⊤)) (x : Γ(F, U)),
-      a • x = (iX.appLE ⊤ U (le_preimage_top iX U)).hom a • x := fun _ _ _ => rfl
-  let modAG : ∀ U : X.Opens,
-      Module Γ(S, ⊤) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) := fun U =>
-    baseModule (p ≫ iX) ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
-  have hmodAG : ∀ (U : X.Opens) (a : Γ(S, ⊤))
-      (y : Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)),
-      a • y = ((p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top (p ≫ iX) _)).hom a • y :=
-    fun _ _ _ => rfl
-  let modBG : ∀ U : X.Opens,
-      Module Γ(T, ⊤) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) := fun U =>
-    baseModule k ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
-  have hmodBG : ∀ (U : X.Opens) (b : Γ(T, ⊤))
-      (y : Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)),
-      b • y = (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom b • y := fun _ _ _ => rfl
-  have hcomm : ∀ (U : X.Opens) (a : Γ(S, ⊤)),
-      ((p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top (p ≫ iX) _)).hom a =
-      (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom
-        ((q.appLE ⊤ ⊤ (le_preimage_top q ⊤)).hom a) :=
-    fun U => sectionsSquare_comm H (p ⁻¹ᵁ U)
-  have towerG : ∀ U : X.Opens,
-      IsScalarTower Γ(S, ⊤) Γ(T, ⊤) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) := fun U =>
-    baseTower H ((Scheme.Modules.pullback p).obj F) (p ⁻¹ᵁ U)
-  -- the comparison map, open by open
-  have hpapp : ∀ U : X.Opens, ∀ a : Γ(S, ⊤),
-      ((p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top (p ≫ iX) _)).hom a =
-        (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom ((iX.appLE ⊤ U (le_preimage_top iX U)).hom a) :=
-    fun U => appLE_comp_base iX p U
-  have hunitsmul : ∀ (U : X.Opens) (r : Γ(X, U)) (a : Γ(F, U)),
-      pullbackUnitSections p F U (r • a) =
-        (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom r • pullbackUnitSections p F U a := by
-    intro U r a
-    rw [Scheme.Hom.appLE_preimage_self]
-    exact pullbackUnitSections_smul p F U r a
-  let cmp : ∀ U : X.Opens,
-      Γ(F, U) →ₗ[Γ(S, ⊤)] Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) := fun U =>
-    { toFun := pullbackUnitSections p F U
-      map_add' := (pullbackUnitSections p F U).map_add
-      map_smul' := fun a x =>
-        map_smul_of_smul_eq _ (hmodAF U) _ (hmodAG U)
-          (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom (hpapp U)
-          (pullbackUnitSections p F U) (hunitsmul U) a x }
-  -- restriction maps
-  have hresX : ∀ {U V : X.Opens} (h : V ≤ U) (a : Γ(S, ⊤)),
-      (iX.appLE ⊤ V (le_preimage_top iX V)).hom a =
-        (X.presheaf.map (homOfLE h).op).hom ((iX.appLE ⊤ U (le_preimage_top iX U)).hom a) := by
-    intro U V h a
-    exact (congrArg (fun m : Γ(S, ⊤) ⟶ Γ(X, V) => m.hom a)
-      (Scheme.Hom.appLE_map iX (le_preimage_top iX U) (homOfLE h).op)).symm
-  have hresY : ∀ {U V : X.Opens} (h : V ≤ U) (b : Γ(T, ⊤)),
-      (k.appLE ⊤ (p ⁻¹ᵁ V) (le_preimage_top k _)).hom b =
-        (Y.presheaf.map (homOfLE (Scheme.Hom.preimage_mono p h)).op).hom
-          ((k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom b) := by
-    intro U V h b
-    exact (congrArg (fun m : Γ(T, ⊤) ⟶ Γ(Y, p ⁻¹ᵁ V) => m.hom b)
-      (Scheme.Hom.appLE_map k (le_preimage_top k _)
-        (homOfLE (Scheme.Hom.preimage_mono p h)).op)).symm
-  let resM : ∀ {U V : X.Opens}, V ≤ U → (Γ(F, U) →ₗ[Γ(S, ⊤)] Γ(F, V)) := fun {U V} h =>
-    { toFun := (F.presheaf.map (homOfLE h).op).hom
-      map_add' := (F.presheaf.map (homOfLE h).op).hom.map_add
-      map_smul' := fun a x =>
-        map_smul_of_smul_eq _ (hmodAF U) _ (hmodAF V)
-          (X.presheaf.map (homOfLE h).op).hom (hresX h) _
-          (fun r y => Scheme.Modules.map_smul F (homOfLE h) r y) a x }
-  let resN : ∀ {U V : X.Opens}, V ≤ U →
-      (Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) →ₗ[Γ(T, ⊤)]
-        Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ V)) := fun {U V} h =>
-    { toFun := (((Scheme.Modules.pullback p).obj F).presheaf.map
-        (homOfLE (Scheme.Hom.preimage_mono p h)).op).hom
-      map_add' := (((Scheme.Modules.pullback p).obj F).presheaf.map
-        (homOfLE (Scheme.Hom.preimage_mono p h)).op).hom.map_add
-      map_smul' := fun b y =>
-        map_smul_of_smul_eq _ (hmodBG U) _ (hmodBG V)
-          (Y.presheaf.map (homOfLE (Scheme.Hom.preimage_mono p h)).op).hom (hresY h) _
-          (fun r z => Scheme.Modules.map_smul ((Scheme.Modules.pullback p).obj F)
-            (homOfLE (Scheme.Hom.preimage_mono p h)) r z) b y }
-  -- the comparison datum
-  let c : Comparison Γ(S, ⊤) Γ(T, ⊤) X.Opens (fun U => Γ(F, U))
-      (fun U => Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U)) :=
-    { resM := fun {_ _} h => resM h
-      resN := fun {_ _} h => resN h
-      cmp := cmp
-      resM_resM := by
-        intro U V W h₁ h₂ x
-        change (F.presheaf.map (homOfLE h₂).op).hom ((F.presheaf.map (homOfLE h₁).op).hom x) =
-          (F.presheaf.map (homOfLE (h₂.trans h₁)).op).hom x
-        rw [← ConcreteCategory.comp_apply, ← F.presheaf.map_comp]
-        rfl
-      resN_resN := by
-        intro U V W h₁ h₂ y
-        change (((Scheme.Modules.pullback p).obj F).presheaf.map
-            (homOfLE (Scheme.Hom.preimage_mono p h₂)).op).hom
-          ((((Scheme.Modules.pullback p).obj F).presheaf.map
-            (homOfLE (Scheme.Hom.preimage_mono p h₁)).op).hom y) = _
-        rw [← ConcreteCategory.comp_apply, ← ((Scheme.Modules.pullback p).obj F).presheaf.map_comp]
-        rfl
-      cmp_res := by
-        intro U V h x
-        exact pullbackUnitSections_naturality p F h x
-      sepM := by
-        intro U cov hcov hU x hx
-        refine TopCat.Sheaf.eq_of_locally_eq' (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _)
-          (fun V : {V : X.Opens // V ∈ cov} => (V : X.Opens)) U
-          (fun V => homOfLE (hcov V.1 V.2)) (by rw [← sSup_eq_iSup']; exact hU) x 0 (fun V => ?_)
-        rw [map_zero]
-        exact hx V.1 V.2
-      sepN := by
-        intro U cov hcov hU y hy
-        refine TopCat.Sheaf.eq_of_locally_eq'
-          (⟨((Scheme.Modules.pullback p).obj F).presheaf,
-            ((Scheme.Modules.pullback p).obj F).isSheaf⟩ : TopCat.Sheaf Ab.{u} _)
-          (fun V : {V : X.Opens // V ∈ cov} => p ⁻¹ᵁ (V : X.Opens)) (p ⁻¹ᵁ U)
-          (fun V => homOfLE (Scheme.Hom.preimage_mono p (hcov V.1 V.2))) ?_ y 0 (fun V => ?_)
-        · rw [← Scheme.Hom.preimage_iSup]
-          exact Scheme.Hom.preimage_mono p (by rw [← sSup_eq_iSup']; exact hU)
-        · rw [map_zero]
-          exact hy V.1 V.2
-      glueM := by
-        intro U₁ U₂ x₁ x₂ hx
-        exact sheaf_glue_pair (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab.{u} _) U₁ U₂ x₁ x₂ hx }
-  -- the affine case
-  have hUST : (⊤ : T.Opens) ≤ q ⁻¹ᵁ (⊤ : S.Opens) := le_preimage_top q ⊤
-  have haff : ∀ U : X.Opens, IsAffineOpen U → Function.Bijective (c.baseChangeMap U) := by
-    intro U hU
-    have hV : IsAffineOpen (p ⁻¹ᵁ U) := hU.preimage p
-    let algAX : Algebra Γ(S, ⊤) Γ(X, U) :=
-      (iX.appLE ⊤ U (le_preimage_top iX U)).hom.toAlgebra
-    let algAY : Algebra Γ(S, ⊤) Γ(Y, p ⁻¹ᵁ U) :=
-      ((p ≫ iX).appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top (p ≫ iX) _)).hom.toAlgebra
-    let algBY : Algebra Γ(T, ⊤) Γ(Y, p ⁻¹ᵁ U) :=
-      (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom.toAlgebra
-    let algXY : Algebra Γ(X, U) Γ(Y, p ⁻¹ᵁ U) :=
-      (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom.toAlgebra
-    have towerAXY : IsScalarTower Γ(S, ⊤) Γ(X, U) Γ(Y, p ⁻¹ᵁ U) :=
-      isScalarTower_of_smul_eq (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom (fun _ _ => rfl) _
-        (fun _ _ => rfl) (hpapp U)
-    have towerATY : IsScalarTower Γ(S, ⊤) Γ(T, ⊤) Γ(Y, p ⁻¹ᵁ U) :=
-      isScalarTower_of_smul_eq (k.appLE ⊤ (p ⁻¹ᵁ U) (le_preimage_top k _)).hom (fun _ _ => rfl) _
-        (fun _ _ => rfl) (hcomm U)
-    have towerAXF : IsScalarTower Γ(S, ⊤) Γ(X, U) Γ(F, U) :=
-      isScalarTower_of_smul_eq (RingHom.id _) (fun _ _ => rfl) _ (hmodAF U) (fun _ => rfl)
-    have hpo : Algebra.IsPushout Γ(S, ⊤) Γ(T, ⊤) Γ(X, U) Γ(Y, p ⁻¹ᵁ U) :=
-      algebraIsPushout_sections H U (p ⁻¹ᵁ U) hUST (le_preimage_top iX U) (by simp)
-        (isIso_pushoutSection_of_isAffineOpen H hUST (le_preimage_top iX U) (by simp)
-          (isAffineOpen_top S) (isAffineOpen_top T) hU)
-        le_rfl (le_preimage_top k _) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
-    let modXG : Module Γ(X, U) Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
-      Module.compHom _ (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom
-    have towerXYG : IsScalarTower Γ(X, U) Γ(Y, p ⁻¹ᵁ U)
-        Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
-      isScalarTower_of_smul_eq (RingHom.id _) (fun _ _ => rfl)
-        (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom (fun _ _ => rfl) (fun _ => rfl)
-    let rhoU : Γ(F, U) →ₗ[Γ(X, U)] Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
-      { toFun := pullbackUnitSections p F U
-        map_add' := (pullbackUnitSections p F U).map_add
-        map_smul' := fun r x => hunitsmul U r x }
-    have hbc : IsBaseChange Γ(Y, p ⁻¹ᵁ U) rhoU :=
-      AlgebraicGeometry.ModuleCat.isBaseChange_of_extendScalarsIso
-        (p.appLE U (p ⁻¹ᵁ U) le_rfl).hom rfl
-        (affinePullbackSectionsBaseChangeIso p F hU hV le_rfl) rhoU (fun m => by
-          rw [affinePullbackSectionsBaseChangeIso_one_tmul]
-          exact pullbackSection_eq_pullbackUnitSections p F U m)
-    let can := Algebra.IsPushout.cancelBaseChange Γ(S, ⊤) Γ(T, ⊤) Γ(X, U) Γ(Y, p ⁻¹ᵁ U) Γ(F, U)
-    let g : Γ(T, ⊤) ⊗[Γ(S, ⊤)] Γ(F, U) ≃+
-        Γ((Scheme.Modules.pullback p).obj F, p ⁻¹ᵁ U) :=
-      (can.symm.toAddEquiv).trans hbc.equiv.toAddEquiv
-    change Function.Bijective ((c.cmp U).liftBaseChange Γ(T, ⊤))
-    refine bijective_liftBaseChange_of_tmul (c.cmp U) g.toAddMonoidHom g.bijective ?_
-    intro b m
-    change hbc.equiv (can.symm (b ⊗ₜ[Γ(S, ⊤)] m)) = _
-    rw [Algebra.IsPushout.cancelBaseChange_symm_tmul, hbc.equiv_tmul]
-    rfl
-  -- injectivity on quasi-compact opens
-  have hcpt : ∀ U : X.Opens, IsCompact (X := X) U → Function.Injective (c.baseChangeMap U) := by
-    intro U hcU
-    obtain ⟨ι, _, V, hV, hVU, hUV⟩ := exists_finite_affine_cover hcU
-    exact c.injective_baseChangeMap_of_iSup U V hVU hUV fun i => (haff _ (hV i)).injective
-  -- the global case
+  let modAF := fun U : X.Opens => baseModule iX F U
+  let G := (Scheme.Modules.pullback p).obj F
+  let modAG := fun U : X.Opens => baseModule (p ≫ iX) G (p ⁻¹ᵁ U)
+  let modBG := fun U : X.Opens => baseModule k G (p ⁻¹ᵁ U)
+  let towerG := fun U : X.Opens => baseTower H G (p ⁻¹ᵁ U)
+  let c := sectionsComparison H F
+  have haff {U : X.Opens} (hU : IsAffineOpen U) : Function.Bijective (c.baseChangeMap U) :=
+    bijective_sectionsBaseChangeMap_of_isAffineOpen H F hU
+  have hcpt (U : X.Opens) (hc : IsCompact (X := X) U) : Function.Injective (c.baseChangeMap U) := by
+    obtain ⟨ι, _, V, hV, hVU, hUV⟩ := exists_finite_affine_cover hc
+    exact c.injective_baseChangeMap_of_iSup U V hVU hUV fun i => (haff (hV i)).injective
   have htop : Function.Bijective (c.baseChangeMap ⊤) := by
-    obtain ⟨ι, _, V, hV, hVU, hUV⟩ := exists_finite_affine_cover
-      (show IsCompact (X := X) (⊤ : X.Opens) by simpa using isCompact_univ)
-    refine c.bijective_baseChangeMap_of_iSup ⊤ V hVU hUV (fun i => haff _ (hV i)) (fun i j => ?_)
-    refine hcpt _ ?_
-    simpa using (isQuasiSeparated_univ : IsQuasiSeparated (Set.univ : Set X)) (V i : Set X)
-      (V j : Set X) (Set.subset_univ _) (V i).isOpen (hV i).isCompact (Set.subset_univ _)
-      (V j).isOpen (hV j).isCompact
+    obtain ⟨ι, _, V, hV, hVU, hUV⟩ := exists_finite_affine_cover (U := (⊤ : X.Opens)) isCompact_univ
+    refine c.bijective_baseChangeMap_of_iSup ⊤ V hVU hUV (fun i => haff (hV i)) fun i j => ?_
+    exact hcpt _ (QuasiSeparatedSpace.inter_isCompact _ _ (V i).isOpen (hV i).isCompact
+      (V j).isOpen (hV j).isCompact)
   refine ⟨LinearEquiv.ofBijective (c.baseChangeMap ⊤) htop, fun b a => ?_⟩
   change (c.cmp ⊤).liftBaseChange Γ(T, ⊤) (b ⊗ₜ[Γ(S, ⊤)] a) = _
-  rw [LinearMap.liftBaseChange_tmul, pullbackSectionsHom_top]
-  rfl
+  rw [pullbackSectionsHom_top]
+  exact LinearMap.liftBaseChange_tmul _ _ _ _
 
 end DCAG.AlgebraicGeometry.SectionsBaseChange
 

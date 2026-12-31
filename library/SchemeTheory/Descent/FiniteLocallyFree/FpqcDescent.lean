@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/FpqcDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FlatDescent
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 public import SchemeTheory.Descent.FpqcLocalAtTarget
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Flatness and local finite presentation are fpqc local on the base
 
-Two further morphism properties are shown to be local on the target for the fpqc precoverage,
-by feeding the criterion `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` with the missing
-descent input in each case.
-
 ## Main results
 
-* `RingHom.Flat.codescendsAlong_faithfullyFlat`: flatness of a ring homomorphism codescends
-  along faithfully flat ring homomorphisms.
-* `AlgebraicGeometry.flat_descendsAlong_surjective_inf_flat_inf_quasiCompact`: flat morphisms
-  satisfy fpqc descent.
+* `RingHom.Flat.codescendsAlong_faithfullyFlat`: flatness of ring maps descends along faithfully
+  flat ring maps.
+* `AlgebraicGeometry.flat_descendsAlong_surjective_inf_flat_inf_quasiCompact`: flatness of morphisms
+  of schemes descends along surjective flat quasi-compact morphisms.
 * `DCAG.Descent.flat_isLocalAtTarget_fpqc`: flatness is fpqc local on the base.
-* `DCAG.Descent.locallyOfFinitePresentation_isLocalAtTarget_fpqc`: being locally of finite
-  presentation is fpqc local on the base.
-
-## Implementation notes
-
-Mathlib packages faithfully flat descent of finiteness, finite type, finite presentation,
-smoothness and étaleness of ring homomorphisms as `RingHom.CodescendsAlong … FaithfullyFlat`,
-but not flatness itself; `Module.Flat.of_flat_tensorProduct` is the mathematical content and is
-packaged here. The scheme-level descent then comes from
-`AlgebraicGeometry.HasRingHomProperty.descendsAlong_flat`, exactly as in
-`Mathlib/AlgebraicGeometry/Morphisms/LocalFlatDescent.lean` for the properties Mathlib does
-cover.
-
-For local finite presentation every input is already available, Mathlib's own descent instance
-included; only the application of the criterion was missing.
-
-Both applications of the criterion supply `DCAG.Descent.IsStableUnderFlatBaseChange` by name
-rather than leaving it to instance synthesis. Each property is stable under *arbitrary* base
-change in Mathlib, hence a fortiori under the flat base change the criterion asks for, and
-`DCAG.Descent.isStableUnderFlatBaseChange_of_isStableUnderBaseChange` is the step across;
-its own docstring records why synthesis cannot take it for a property whose morphism arguments
-are implicit, as `@Flat` and `@LocallyOfFinitePresentation` are.
+* `DCAG.Descent.locallyOfFinitePresentation_isLocalAtTarget_fpqc`: local finite presentation is fpqc
+  local on the base.
 
 ## References
 
@@ -60,9 +33,8 @@ open CategoryTheory MorphismProperty AlgebraicGeometry TensorProduct
 
 universe u
 
-/-- Flatness of a ring homomorphism codescends along faithfully flat ring homomorphisms: if
-`R → S` is faithfully flat and `S → S ⊗[R] T` is flat, then `R → T` is flat. -/
-@[sga "3 XIX 2.1" "special case"]
+/-- If `R → S` is faithfully flat and `S → S ⊗[R] T` is flat, then `R → T` is flat. See also
+[SGA, 3 XIX 2.1]. -/
 lemma RingHom.Flat.codescendsAlong_faithfullyFlat :
     RingHom.CodescendsAlong RingHom.Flat RingHom.FaithfullyFlat := by
   refine RingHom.CodescendsAlong.mk _ RingHom.Flat.respectsIso ?_
@@ -73,8 +45,8 @@ lemma RingHom.Flat.codescendsAlong_faithfullyFlat :
 
 namespace AlgebraicGeometry
 
-/-- Flat morphisms of schemes satisfy fpqc descent: if the base change of `g` along a
-surjective flat quasi-compact morphism is flat, then so is `g`. -/
+/-- If the base change of `g` along a surjective flat quasi-compact morphism is flat, then so is
+`g`. -/
 instance flat_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.DescendsAlong (@Flat : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) :=
@@ -85,21 +57,18 @@ end AlgebraicGeometry
 
 namespace DCAG.Descent
 
-/-- Flatness is Zariski local on the target. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- Flatness is Zariski local on the target. See also [SGA, 4 IV 8.5.5]. -/
 lemma flat_isZariskiLocalAtTarget :
     IsZariskiLocalAtTarget (@Flat : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.Flat)
 
-/-- Being locally of finite presentation is Zariski local on the target. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- Local finite presentation is Zariski local on the target. See also [SGA, 4 IV 8.5.5]. -/
 lemma locallyOfFinitePresentation_isZariskiLocalAtTarget :
     IsZariskiLocalAtTarget (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.FinitePresentation)
 
-/-- **Stacks Project, Tag 02L2.** Flatness of a morphism of schemes is fpqc local on the
-base. -/
-@[stacks 02L2, sga "4 IV 8.5.5" "partial"]
+/-- Flatness of morphisms of schemes is fpqc local on the base. See also [SGA, 4 IV 8.5.5]. -/
+@[stacks 02L2]
 instance flat_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@Flat : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage :=
@@ -108,9 +77,9 @@ instance flat_isLocalAtTarget_fpqc :
     (@Flat : MorphismProperty Scheme.{u})
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- **Stacks Project, Tag 02KY.** Being locally of finite presentation is fpqc local on the
-base. -/
-@[stacks 02KY, ega "IV 2.7.1" "(iv)", sga "4 IV 8.5.5" "fpqc target locality"]
+/-- Local finite presentation of morphisms of schemes is fpqc local on the base. See also
+[SGA, 4 IV 8.5.5]. -/
+@[stacks 02KY, ega "IV 2.7.1" "(iv)"]
 instance locallyOfFinitePresentation_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget
       (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) Scheme.fpqcPrecoverage :=
@@ -120,5 +89,3 @@ instance locallyOfFinitePresentation_isLocalAtTarget_fpqc :
   isLocalAtTarget_fpqcPrecoverage _
 
 end DCAG.Descent
-
-end

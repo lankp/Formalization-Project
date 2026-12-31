@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorComparisonBraiding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,71 +11,33 @@ public import Preliminaries.Categories.BifunctorComparisonConstraints
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatPairDescent
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComplexBraiding
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorIsoAlongAComposite
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedTensorReseatConstraints
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalMonoidalStructure
 
 /-!
-# The derived pullback–tensor comparison is braided
+# The isomorphism of derived pullback and tensor product is compatible with the symmetries
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces.  The comparison of
-[Stacks, Tag 079U],
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is compatible with the symmetries of the derived tensor products
+on `Y` and on `X`. For K-flat complexes this follows from the same statement for
+`f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)`.
 
-`Lf^*(K ⊗^L_{𝒪_Y} L) ≅ Lf^*K ⊗^L_{𝒪_X} Lf^*L`,
+## Main definitions
 
-carries the commutativity constraint of the symmetric monoidal derived category of
-[Stacks, Tag 0FPT] on `D(𝒪_Y)` to the one on `D(𝒪_X)`: `Lf^*` is a *braided* functor for the
-derived tensor product of [Stacks, Tag 06YU], and not merely a functor with a comparison.
-
-This is the fusion of the two halves that were available separately.  On a pair of K-flat
-complexes `K, L` the comparison is computed by the ordinary total tensor complex
-(`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_comp_derivedToTensor`),
-the commutativity constraint of Tag 0FPT is computed there by the Koszul symmetry of complexes
-(`DCAG.SheafOfModules.DerivedMonoidal.canonicalComparison_braiding`), and the comparison of
-total tensor complexes of [Stacks, Tag 01CD] is braided for that symmetry
-(`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_braiding`).  The diagram
-chase joining them is `CategoryTheory.bifunctor_comparison_braiding_of_models`, and the passage
-from K-flat representatives to all of `D(𝒪_Y) × D(𝒪_Y)` is
-`DCAG.Cohomology.DerivedPullbackTensor.natTrans_ext_of_kFlat`.
+* `DCAG.Cohomology.DerivedPullbackTensor.complexBraidingPair`: the symmetry of total tensor products
+  of complexes.
+* `DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorModel`: the morphism
+  `Lf^*(Q(Tot(K ⊗ L))) ⟶ Q(Tot(f^* K ⊗ f^* L))`.
 
 ## Main results
 
 * `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_braiding_app_of_kFlat`: the
-  compatibility at a pair of K-flat complexes.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_braiding`: **the
-  compatibility for arbitrary `M, N ∈ D(𝒪_Y)`**, with no finiteness, flatness or
-  quasi-coherence hypothesis.
-
-## Implementation notes
-
-*Where the content is.*  Not here.  Each of the three inputs above is proved, the chase that
-joins them is carried out for an arbitrary functor and arbitrary bifunctors in
-`Preliminaries.Categories.BifunctorComparisonConstraints`, and this file supplies the
-instantiation: the two comparisons of Tag 06YU read at the pinned spelling of Tag 0FPT
-(`canonicalComparisonHom`), the naturality of the commutativity constraint, and the
-complex-level identity carried into the derived category along
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackNatTrans`.
-
-*The inverse direction of the comparison of total complexes.*
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_braiding` is stated for the
-tensorator `pullbackTensorComplexMu`, which points `f^*K ⊗ f^*L ⟶ f^*(K ⊗ L)`; the model
-identification of Tag 079U has the *other* direction, since
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexNatIso` is the comparison
-`f^*Tot(K ⊗ L) ⟶ Tot(f^*K ⊗ f^*L)`.  `pullbackTensorComplexMuHom` names that direction at the
-monoidal spelling of the total tensor complex, with a `rfl` lemma identifying it with the
-component of the bifunctor isomorphism, and `pullbackTensorComplexIso_braiding_hom` is the
-identity read on it.  No total complex is taken apart.
-
-*Seating.*  The instances are those of
-`Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComplexAssociator`,
-re-attributed rather than re-declared: a second copy of any of them would be a second instance
-term, and the statements of the files this one builds on mention the first.
+  statement for K-flat complexes.
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_braiding`: the statement.
 
 ## References
 
 * [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
 @[expose] public noncomputable section
@@ -95,25 +58,11 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
   monoidalPreadditiveModules monoidalClosedModules hasTensorModules monoidalComplexes
   modulePullback_preservesAntidiagonalCoproducts liftMonoidal CochainComplex.symmetricCategory
 
--- `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` join the list because the canonical tensor
--- product's ring sheaf is `DCAG.SheafOfModules.Tensor.ringSheaf Z.sheaf`, whose argument has
--- type `TopCat.Sheaf CommRingCat Z.carrier` while `ringSheaf` asks for a
--- `CategoryTheory.Sheaf (Opens.grothendieckTopology Z.carrier) CommRingCat`.  The two are the
--- same type, but only once `TopCat.Sheaf` is unfolded, so without the attribute every statement
--- here is ill-typed at `implicit` transparency and `rw` reports that it did not find a pattern
--- the goal visibly contains.
---
--- `structureSheafRing` is deliberately *not* in the list.  It is globally
--- `@[instance_reducible]`, a status that already unfolds at `implicit` transparency, so naming
--- it here adds nothing; and `[implicit_reducible]` is the strictly higher status, so naming it
--- here would move it off `instances` transparency and hide it from typeclass *search* -- the
--- one thing its own declaration site asks for, the instances on `SheafOfModules R` being found
--- only while `R` reduces to a closed term.
 attribute [local implicit_reducible]
   DCAG.KFlat.modulePullback CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
   TopCat.Sheaf TopCat.Presheaf.IsSheaf DCAG.SheafOfModules.Tensor.ringSheaf
 
-/-! ### The comparison of Tag 06YU at the pinned spelling of Tag 0FPT -/
+/-! ### The derived tensor product and its symmetry on one ringed space -/
 
 section Comparison
 
@@ -121,11 +70,7 @@ variable (Z : RingedSpace.{u, u})
   [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The canonical map to the ordinary total tensor complex is, on K-flat complexes, the
-comparison of Tag 06YU at the spelling Tag 0FPT's coherence clauses are written at.**  Both are
-the `comparison` field of Tag 06YU; the left-hand side reaches it through the `toTensor` field
-and the right-hand side through
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalComparison`. -/
+/-- For K-flat complexes, the morphism `K ⊗^L L ⟶ Tot(K ⊗ L)` is `canonicalComparisonHom`. -/
 theorem derivedToTensorNatTrans_app_eq_canonicalComparisonHom
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K)
@@ -134,7 +79,7 @@ theorem derivedToTensorNatTrans_app_eq_canonicalComparisonHom
   (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct
     Z.sheaf).toTensor_eq_comparison K L hK hL
 
-/-- The comparison of Tag 06YU is an isomorphism on K-flat complexes, at the pinned spelling. -/
+/-- For K-flat complexes, the morphism `canonicalComparisonHom` is an isomorphism. -/
 theorem isIso_canonicalComparisonHom
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Z K)
@@ -142,10 +87,7 @@ theorem isIso_canonicalComparisonHom
     IsIso (canonicalComparisonHom Z.sheaf K L hK hL) :=
   Iso.isIso_hom (canonicalComparison Z.sheaf K L hK hL)
 
-/-- **The commutativity constraint of Tag 0FPT is natural in both derived modules**, at the
-pinned spelling `DCAG.SheafOfModules.DerivedMonoidal.canonicalBraidingHom` and with the
-bifunctor written uncurried, which is the shape the comparison of Tag 079U is a
-transformation of. -/
+/-- The symmetry of the derived tensor product is natural in both objects. -/
 theorem canonicalBraidingHom_naturality
     {G G' H H' : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z)}
     (u : G ⟶ H) (v : G' ⟶ H') :
@@ -161,16 +103,14 @@ theorem canonicalBraidingHom_naturality
 
 end Comparison
 
-/-! ### The comparison of total tensor complexes, in the direction Tag 079U presents -/
+/-! ### The isomorphism with total tensor products and the symmetry -/
 
 section Complexes
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **The comparison of total tensor complexes `f^*Tot(K ⊗ L) ⟶ Tot(f^*K ⊗ f^*L)`**, read at
-the monoidal spelling of the total tensor product.  This is the inverse of
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexMu`, ascribed once at the
-spelling the Koszul symmetry is written at. -/
+/-- The morphism `f^*(K ⊗ L) ⟶ f^* K ⊗ f^* L` for complexes, in the monoidal category of
+complexes. -/
 def pullbackTensorComplexMuHom
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (pullbackComplex f).obj (K ⊗ L) ⟶
@@ -190,14 +130,7 @@ theorem mu_comp_pullbackTensorComplexMuHom
     pullbackTensorComplexMu f K L ≫ pullbackTensorComplexMuHom f K L = 𝟙 _ :=
   (pullbackTensorComplexIsoOfIsIso f K L).inv_hom_id
 
-/-- **The Koszul symmetry of total tensor complexes**, with its source and target written
-through `DCAG.Cohomology.DerivedPullbackTensor.totalComplexPair` rather than through `⊗`.
-
-The two spellings of the total tensor complex are the same object, but the identification is a
-conversion the `HomologicalComplex` instance arguments make expensive, and `getColimitCocone` is
-not exposed, so it cannot be finished by unfolding.  Everything below is written at the
-`totalComplexPair` spelling, which is the one the model identification of Tag 079U uses, and
-this definition pays for the identification **once**. -/
+/-- The symmetry `Tot(K ⊗ L) ⟶ Tot(L ⊗ K)` of total tensor products of complexes. -/
 def complexBraidingPair (Z : RingedSpace.{u, u})
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Z) ℤ) :
     (totalComplexPair
@@ -206,11 +139,7 @@ def complexBraidingPair (Z : RingedSpace.{u, u})
           (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (L, K) :=
   (β_ K L).hom
 
-/-- **The comparison `f^*Tot(K ⊗ L) ⟶ Tot(f^*K ⊗ f^*L)` of Tag 01CD is braided for the Koszul
-symmetry.**  This is
-`DCAG.Cohomology.DerivedPullbackTensor.pullbackTensorComplexIso_braiding`, which is stated for
-the tensorator, read on the inverse comparison: both the symmetry and the tensorator are
-isomorphisms, so the identity transposes. -/
+/-- The morphism `f^*(K ⊗ L) ⟶ f^* K ⊗ f^* L` for complexes is compatible with the symmetries. -/
 theorem pullbackTensorComplexIso_braiding_hom
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     pullbackTensorComplexMuHom f K L ≫
@@ -223,10 +152,7 @@ theorem pullbackTensorComplexIso_braiding_hom
       mu_comp_pullbackTensorComplexMuHom, Category.comp_id]
   rw [hβ, ← Category.assoc, pullbackTensorComplexMuHom_comp_mu, Category.id_comp]
 
-/-- **The comparison of Tag 01CD is braided**, with every term written at the
-`totalComplexPair` spelling of the total tensor complex.  This is
-`pullbackTensorComplexIso_braiding_hom`; the identification of the two spellings is paid for
-here, once, and nothing below mentions `⊗`. -/
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)` is compatible with the symmetries. -/
 theorem pullbackTensorComplexIso_braiding_pair
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     (pullbackTensorComplexNatIso f).hom.app (K, L) ≫
@@ -237,7 +163,7 @@ theorem pullbackTensorComplexIso_braiding_pair
 
 end Complexes
 
-/-! ### The compatibility on K-flat representatives -/
+/-! ### The compatibility on K-flat complexes -/
 
 section KFlat
 
@@ -263,11 +189,8 @@ def pullbackTensorModel
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L)) ≫
     DerivedCategory.Q.map ((pullbackTensorComplexNatIso f).hom.app (K, L))
 
-/-- **The model identification of Tag 079U, with both comparisons of Tag 06YU at the pinned
-spelling of Tag 0FPT.**  This is
-`DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso_hom_app_comp_derivedToTensor`
-with the two canonical maps to the ordinary total tensor complex rewritten as the comparison of
-Tag 06YU, which is the form the diagram chase consumes. -/
+/-- For K-flat complexes `K` and `L`, the isomorphism `Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L`
+corresponds to the isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^* K ⊗ f^* L)`. -/
 theorem derivedPullbackTensorIso_hom_app_comp_canonicalComparisonHom
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -287,9 +210,7 @@ theorem derivedPullbackTensorIso_hom_app_comp_canonicalComparisonHom
     ← derivedToTensorNatTrans_app_eq_canonicalComparisonHom Y K L hK hL]
   exact derivedPullbackTensorIso_hom_app_comp_derivedToTensor f K L hK hL
 
-/-- **The model of `Lf^*(QK ⊗^L QL)` carries the Koszul symmetry of complexes to the Koszul
-symmetry of complexes.**  The derived pullback of a complex is natural, and the comparison of
-total tensor complexes is braided (`pullbackTensorComplexIso_braiding_pair`). -/
+/-- The morphism `Lf^*(Q(Tot(K ⊗ L))) ⟶ Q(Tot(f^* K ⊗ f^* L))` is compatible with the symmetries. -/
 theorem pullbackTensorModel_braiding_pair
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     pullbackTensorModel f K L ≫
@@ -310,9 +231,8 @@ theorem pullbackTensorModel_braiding_pair
   dsimp only [pullbackTensorModel]
   rw [Category.assoc, hQ, reassoc_of% hnat]
 
-/-- `pullbackTensorModel_braiding_pair` with the two symmetries read as the commutativity
-constraint of complexes at the pinned spelling of Tag 0FPT, which is the shape the diagram chase
-consumes. -/
+/-- The morphism `pullbackTensorModel` is compatible with the symmetries, written as
+`canonicalBraidingHom` for complexes. -/
 theorem pullbackTensorModel_braiding
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     pullbackTensorModel f K L ≫ complexBraidingHom X.sheaf ((pullbackComplex f).obj K)
@@ -321,12 +241,27 @@ theorem pullbackTensorModel_braiding
           (complexBraidingHom Y.sheaf K L) ≫ pullbackTensorModel f L K :=
   pullbackTensorModel_braiding_pair f K L
 
-/-- **The comparison of Tag 079U carries the commutativity constraint of Tag 0FPT on `D(𝒪_Y)`
-to the one on `D(𝒪_X)`, at a pair of K-flat complexes.**  The chase is
-`CategoryTheory.bifunctor_comparison_braiding_of_models`; the models are the comparison of
-Tag 06YU on both sides, their compatibility with the constraints is the braiding clause of
-Tag 0FPT, and the identity linking the two models of the tensor product is
-`pullbackTensorModel_braiding`. -/
+omit [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
+  [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] in
+/-- For K-flat complexes `K` and `L`, the morphism `Lf^* K ⊗^L Lf^* L ⟶ f^* K ⊗ f^* L` is an
+isomorphism. -/
+private theorem isIso_map_comp_canonicalComparisonHom
+    (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
+    (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
+    (hL : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y L) :
+    IsIso ((Functor.uncurry.obj
+        (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf)).map
+      ((derivedPullbackNatTrans f).app K ×ₘ (derivedPullbackNatTrans f).app L) ≫
+    canonicalComparisonHom X.sheaf ((pullbackComplex f).obj K)
+      ((pullbackComplex f).obj L) (kFlat_modulePullback f K hK) (kFlat_modulePullback f L hL)) := by
+  have hpair : IsIso ((derivedPullbackNatTrans f).app K ×ₘ (derivedPullbackNatTrans f).app L) := by
+    rw [isIso_prod_iff]
+    exact ⟨isIso_derivedPullbackNatTrans_app f K hK, isIso_derivedPullbackNatTrans_app f L hL⟩
+  exact IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hpair)
+    (isIso_canonicalComparisonHom X _ _ _ _)
+
+/-- For K-flat complexes `K` and `L` of `O_Y`-modules, the isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is compatible with the symmetries. -/
 theorem derivedPullbackTensorIso_braiding_app_of_kFlat
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ)
     (hK : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y K)
@@ -345,16 +280,6 @@ theorem derivedPullbackTensorIso_braiding_app_of_kFlat
             (DerivedCategory.Q.obj L)) := by
   have hKx := kFlat_modulePullback f K hK
   have hLx := kFlat_modulePullback f L hL
-  have hpair : IsIso ((derivedPullbackNatTrans f).app L ×ₘ (derivedPullbackNatTrans f).app K) := by
-    rw [isIso_prod_iff]
-    exact ⟨isIso_derivedPullbackNatTrans_app f L hL, isIso_derivedPullbackNatTrans_app f K hK⟩
-  have hiso : IsIso ((Functor.uncurry.obj
-        (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf)).map
-      ((derivedPullbackNatTrans f).app L ×ₘ (derivedPullbackNatTrans f).app K) ≫
-    canonicalComparisonHom X.sheaf ((pullbackComplex f).obj L)
-      ((pullbackComplex f).obj K) hLx hKx) :=
-    IsIso.comp_isIso' (@Functor.map_isIso _ _ _ _ _ _ _ _ hpair)
-      (isIso_canonicalComparisonHom X _ _ hLx hKx)
   exact bifunctor_comparison_braiding_of_models
     (Functor.uncurry.obj (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf))
     (Functor.uncurry.obj (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf))
@@ -367,7 +292,7 @@ theorem derivedPullbackTensorIso_braiding_app_of_kFlat
         (DerivedCategory.Q.obj K))
       ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj
         (DerivedCategory.Q.obj L)))
-    (@IsIso.mono_of_iso _ _ _ _ _ hiso)
+    (@IsIso.mono_of_iso _ _ _ _ _ (isIso_map_comp_canonicalComparisonHom f L K hL hK))
     (canonicalComparison_braiding Y.sheaf K L hK hL)
     (canonicalComparison_braiding X.sheaf ((pullbackComplex f).obj K)
       ((pullbackComplex f).obj L) hKx hLx)
@@ -379,7 +304,7 @@ theorem derivedPullbackTensorIso_braiding_app_of_kFlat
 
 end KFlat
 
-/-! ### The compatibility for arbitrary derived modules -/
+/-! ### The compatibility on the derived category -/
 
 section Descent
 
@@ -389,12 +314,8 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology Y.carrier) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology Y.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The commutativity constraint of Tag 0FPT as a natural transformation** of the uncurried
-derived tensor bifunctor into its composite with the swap of the two factors.  Its components
-are `DCAG.SheafOfModules.DerivedMonoidal.canonicalBraidingHom` and its naturality is
-`canonicalBraidingHom_naturality`; packaging it this way is what lets the two sides of the
-commutativity compatibility be assembled by whiskering, so that their naturality costs
-nothing. -/
+/-- The symmetry of the derived tensor product, as a natural transformation of functors on
+`D(O_Z) × D(O_Z)`. -/
 def canonicalBraidingNatTrans (Z : RingedSpace.{u, u})
     [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
     [(Opens.grothendieckTopology Z.carrier).WEqualsLocallyBijective AddCommGrpCat.{u}] :
@@ -406,9 +327,8 @@ def canonicalBraidingNatTrans (Z : RingedSpace.{u, u})
   app MN := canonicalBraidingHom Z.sheaf MN.1 MN.2
   naturality _ _ g := canonicalBraidingHom_naturality Z g.1 g.2
 
-/-- The left-hand side of the commutativity compatibility, as a transformation
-`(M, N) ↦ Lf^*(M ⊗^L N) ⟶ Lf^*N ⊗^L Lf^*M` on `D(𝒪_Y) × D(𝒪_Y)`: the derived pullback of the
-commutativity constraint, then the comparison of Tag 079U at the swapped pair. -/
+/-- The natural transformation `Lf^*(M ⊗^L N) ⟶ Lf^* N ⊗^L Lf^* M` given by the symmetry, followed
+by the comparison for `(N, M)`. -/
 def braidingThenComparison :
     pullbackOfTensor f ⟶ CategoryTheory.Prod.swap _ _ ⋙ tensorOfPullbacks f :=
   Functor.whiskerRight (canonicalBraidingNatTrans Y)
@@ -444,24 +364,17 @@ theorem comparisonThenBraiding_app
           ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj N) :=
   rfl
 
-/-- **The derived pullback–tensor comparison of Tag 079U is braided**, as an identity of
-natural transformations on `D(𝒪_Y) × D(𝒪_Y)`.
-
-Both sides are transformations `Lf^*(M ⊗^L_{𝒪_Y} N) ⟶ Lf^*N ⊗^L_{𝒪_X} Lf^*M`, and `D(𝒪_Y)` is
-the localization of the K-flat objects of the homotopy category at the quasi-isomorphisms
-(Stacks 06YS), so they agree as soon as they agree at a pair of K-flat representatives. -/
+/-- As natural transformations on `D(O_Y) × D(O_Y)`, the symmetry followed by the isomorphism
+`Lf^*(K ⊗^L L) ≅ Lf^* K ⊗^L Lf^* L` is the isomorphism followed by the symmetry. -/
 theorem braidingThenComparison_eq :
     braidingThenComparison f = comparisonThenBraiding f :=
-  natTrans_ext_of_kFlat Y _ _ fun K L hK hL =>
+  natTrans_ext_of_kFlat Y _ _ fun K L hK hL ↦
     (braidingThenComparison_app f _ _).trans
       ((derivedPullbackTensorIso_braiding_app_of_kFlat f K L hK hL).trans
         (comparisonThenBraiding_app f _ _).symm)
 
-/-- **The derived pullback–tensor comparison of Tag 079U carries the commutativity constraint of
-the symmetric monoidal derived category of Tag 0FPT on `D(𝒪_Y)` to the one on `D(𝒪_X)`**, for
-arbitrary `M, N ∈ D(𝒪_Y)` and with no finiteness, flatness or quasi-coherence hypothesis.
-
-Equivalently: `Lf^*` is a braided functor for the derived tensor product of Tag 06YU. -/
+/-- For `M` and `N` in `D(O_Y)`, the isomorphism `Lf^*(M ⊗^L N) ≅ Lf^* M ⊗^L Lf^* N` is compatible
+with the symmetries of the derived tensor products. -/
 theorem derivedPullbackTensorIso_braiding
     (M N : DerivedCategory (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y)) :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map
@@ -472,7 +385,7 @@ theorem derivedPullbackTensorIso_braiding
           ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj M)
           ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj N) :=
   (braidingThenComparison_app f M N).symm.trans
-    ((congrArg (fun τ => τ.app (M, N)) (braidingThenComparison_eq f)).trans
+    ((congrArg (fun τ ↦ τ.app (M, N)) (braidingThenComparison_eq f)).trans
       (comparisonThenBraiding_app f M N))
 
 end Descent

@@ -2,46 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/AssociatedPrime/Colimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.EpiMono
-import Mathlib.Algebra.Homology.CommSq
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
-public import Mathlib.CategoryTheory.ConnectedComponents
-import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 public import Preliminaries.Categories.Filtered.SpanCocones
+import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 
 /-!
-# Colimits over a preordered set: kernels, and the failure of exactness
-
-Let `R` be a ring and let `I = {a, b, c}` be the partially ordered set with `a < b` and `a < c`
-and no other strict inequalities. A system of `R`-modules over `I` is a triple `M_a, M_b, M_c`
-of `R`-modules together with two `R`-module maps `μ_ab : M_a → M_b` and `μ_ac : M_a → M_c`, that
-is, a span in the category of `R`-modules, and its colimit is the pushout
-
-`M = colim_{i ∈ I} M_i = Coker(μ_ab ⊕ -μ_ac : M_a → M_b ⊕ M_c)`
-
-with canonical maps `inl : M_b → M`, `inr : M_c → M` and `μ_ab ≫ inl = μ_ac ≫ inr : M_a → M`.
-The kernels of the canonical maps out of the system can be read off from this description: the
-kernel of `M_a → M` is `Ker(μ_ab) + Ker(μ_ac)` and the kernel of `M_b → M` is the image of
-`Ker(μ_ac)` under `μ_ab`. So a class `μ_i(x_i)` can vanish in the colimit without `x_i` dying in
-the system, and Lemma 00D7 fails over a preordered set that is not directed.
-
-Exactness fails over `I` as well. The system `(0, B, C, 0, 0)` maps to `(A, B, C, μ_ab, μ_ac)` by
-the morphism of systems `(0 → A, 𝟙 B, 𝟙 C)`, which is injective on each object, and its colimit
-is the coproduct `L = B ⊔ C`; the induced map of colimits `ψ : L → M` kills `l (μ_ab x) - r (μ_ac
-x)`, which is a nonzero element of the coproduct as soon as the span is nonzero. So the conclusion
-of Lemma 00DB fails for systems over `I`.
-
-Directedness is what is missing, and it is enough to have it componentwise: if every span in an
-index category `J` is completed by a commutative square and every pair of parallel morphisms in
-`J` is coequalized — the assumptions of Lemma 002X, which make `J` *pseudofiltered* — then `J` is
-the disjoint union of its connected components, each filtered, so the colimit over `J` is the
-coproduct of the colimits over the components. The first is exact by AB5, the second by AB4, and
-AB4 follows from AB5, so colimits over `J` are exact.
+# Exactness of colimits over pseudofiltered categories
 
 ## Main results
 
@@ -126,8 +97,8 @@ private noncomputable def sigmaColimitIso :
           (Sigma.ι (fun i ↦ colimit (Sigma.incl i ⋙ X)) i) })
   hom_inv_id := by
     ext i x
-    simp only [Sigma.ι_comp_desc_assoc, colimit.ι_pre_assoc, colimit.ι_desc, Category.comp_id]
-    rfl
+    rw [Sigma.ι_comp_desc_assoc, colimit.ι_pre_assoc, colimit.ι_desc]
+    exact congrArg _ (Category.comp_id _).symm
   inv_hom_id := by
     ext ⟨i, x⟩
     simp only [colimit.ι_desc_assoc, Category.comp_id]
@@ -178,16 +149,10 @@ end Sigma
 
 end Pseudofiltered
 
-/-- Let `J` be an index category satisfying the assumptions of Stacks 002X: every span
-`y ← x → z` is completed by some commutative square, and every pair of parallel morphisms
-`a b : x ⟶ y` is coequalized by some `c : y ⟶ z`. Then taking colimits of diagrams over `J` in an
-abelian category with exact filtered colimits is exact. -/
-@[stacks 04B0 "Stated as `HasExactColimitsOfShape J C`, i.e. `colim : (J ⥤ C) ⥤ C` preserves
-finite limits, which for a left adjoint is exactness and is the form of `Stacks 00DB` the source
-asks for. The assumptions of `Stacks 002X` are spelled out because Mathlib has no predicate for
-a pseudofiltered category. Stated for an arbitrary abelian category with colimits of size `w`
-whose filtered colimits are exact, instead of the source's abelian groups, since the source's
-proof uses only that; AB4 is derived from AB5 rather than assumed."]
+/-- Let `J` be a category in which every span `y ← x → z` is completed by a commutative square and
+every pair of parallel morphisms is coequalized by a morphism. Then colimits over `J` are exact in
+every abelian category with exact filtered colimits. -/
+@[stacks 04B0]
 theorem CategoryTheory.hasExactColimitsOfShape_of_isPseudofiltered {C : Type u}
     [Category.{v} C] [Abelian C] [Limits.HasColimitsOfSize.{w, w} C] [AB5OfSize.{w, w} C]
     {J : Type w} [Category.{w} J]
@@ -199,5 +164,3 @@ theorem CategoryTheory.hasExactColimitsOfShape_of_isPseudofiltered {C : Type u}
     isFiltered_component hspan hpar
   have : HasExactColimitsOfShape (Decomposed J) C := hasExactColimitsOfShape_sigma
   exact HasExactColimitsOfShape.of_domain_equivalence C decomposedEquiv
-
-end

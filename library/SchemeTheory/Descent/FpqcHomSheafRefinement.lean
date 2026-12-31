@@ -2,44 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcHomSheafRefinement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.FpqcHomSheafAssembly
-public import SchemeTheory.Descent.FpqcHomSheaf
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Descent.MorphismProperty.StandardFpqcRefinement
 
 /-!
-# Descent of morphisms of quasi-coherent modules along fpqc coverings
+# Fpqc descent of morphisms of quasi-coherent modules
 
-This file proves `AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms`, the full-faithfulness half
-of Stacks 023T in the form Stacks 03DT consumes it: for every fpqc covering family of a scheme
-`S` and all quasi-coherent modules `M` and `N` on `S`, pulling morphisms `M ⟶ N` back to the
-family is a bijection onto the morphisms of the associated descent data.  Equivalently
-(`AlgebraicGeometry.fpqcDescentOfQuasicoherentHoms_iff_isSheaf_presheafHom`) it is the single
-assertion that the presheaf of morphisms `T ⟶ S ↦ (T^* M ⟶ T^* N)` is an fpqc sheaf on the
-schemes over `S`.
+Let $M$ and $N$ be quasi-coherent modules on a scheme $S$. For every fpqc covering of $S$, morphisms
+$M \to N$ correspond to morphisms of the associated descent data. Equivalently,
+$T \mapsto \operatorname{Hom}(M_T, N_T)$ is an fpqc sheaf on the schemes over $S$.
 
 ## Main results
 
-* `AlgebraicGeometry.isSeparatedFor_presheafHom_fpqc`: the presheaf of morphisms of
-  quasi-coherent modules is separated for every fpqc covering family of every object of the
-  schemes over `S`.
-* `AlgebraicGeometry.exists_isSeparatedFor_factorsThruAlong_fpqc`: a separated refinement of a
-  presieve refined by an fpqc covering family, over an arbitrary object mapping in.
-* `AlgebraicGeometry.isSheafFor_presheafHom_standardAffine_over`: the sheaf condition for the
-  standard affine covering attached to a faithfully flat map into a finite product of rings,
-  over an arbitrary object `Over.mk a` of the schemes over `S`.
-* `AlgebraicGeometry.isSheafFor_presheafHom_fpqc`: the sheaf condition for the presheaf of
-  morphisms, for an arbitrary fpqc covering family of `S`.
-* `AlgebraicGeometry.fpqcDescentOfQuasicoherentHoms`:
-  **`AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms` holds.**
-* `AlgebraicGeometry.isSheaf_presheafHom'`,
-  `AlgebraicGeometry.nonempty_fullyFaithful_canonicalDescentFunctor'` and the five
-  `AlgebraicGeometry.quasiCoherentPresheaf_isSheaf_*'` theorems: the consequences in
-  `SchemeTheory.Descent.PullbackSectionsSheaf.Basic`, with their hypothesis
-  `AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms` discharged.
+* `AlgebraicGeometry.isSeparatedFor_presheafHom_fpqc`: the presheaf is separated for fpqc coverings.
+* `AlgebraicGeometry.isSheafFor_presheafHom_fpqc`: the sheaf condition for an fpqc covering.
+* `AlgebraicGeometry.isSheaf_presheafHom`: the presheaf of morphisms is an fpqc sheaf.
+* `AlgebraicGeometry.quasiCoherentPresheaf_isSheaf_fpqc`: $T \mapsto \Gamma(T, M_T)$ is an fpqc
+  sheaf.
 
 ## References
 
@@ -59,16 +43,19 @@ namespace AlgebraicGeometry
 
 variable {S : Scheme.{u}}
 
-/-- The presieve on an object `Y` of the schemes over `S` attached to a family of morphisms
-`u i : U i ⟶ Y.left`.  This is `AlgebraicGeometry.overPresieve` over an arbitrary object. -/
+/-- The presieve on the terminal object of the schemes over `X` defined by a family of morphisms
+`u i : U i ⟶ X`. -/
+abbrev overPresieve {X : Scheme.{u}} {ι : Type*} {U : ι → Scheme.{u}} (u : ∀ i, U i ⟶ X) :
+    Presieve (Over.mk (𝟙 X)) :=
+  Presieve.ofArrows (fun i ↦ Over.mk (u i))
+    (fun i ↦ (Over.homMk (u i) : Over.mk (u i) ⟶ Over.mk (𝟙 X)))
+
+/-- The presieve on a scheme `Y` over `S` defined by a family of morphisms `u i : U i ⟶ Y.left`. -/
 abbrev overPresieveOn (Y : Over S) {ι : Type*} {U : ι → Scheme.{u}} (u : ∀ i, U i ⟶ Y.left) :
     Presieve Y :=
   Presieve.ofArrows (fun i ↦ Over.mk (u i ≫ Y.hom)) (fun i ↦ (Over.homMk (u i) : _ ⟶ Y))
 
-/-- **The affine opens are a Zariski covering.**  The family of morphisms
-`Spec Γ(V, ⊤) ⟶ X` indexed by the affine opens `V` of `X`, each the inverse of
-`AlgebraicGeometry.Scheme.isoSpec` followed by the inclusion, is a jointly surjective family of
-open immersions. -/
+/-- The affine opens of `X`, as morphisms `Spec Γ(V, ⊤) ⟶ X`, form a Zariski covering. -/
 lemma ofArrows_affineOpens_mem_zariskiPrecoverage (X : Scheme.{u}) :
     Presieve.ofArrows (fun V : X.affineOpens ↦ Spec Γ(V.1.toScheme, ⊤))
       (fun V ↦ V.1.toScheme.isoSpec.inv ≫ V.1.ι) ∈ Scheme.zariskiPrecoverage.{u} X := by
@@ -81,15 +68,14 @@ lemma ofArrows_affineOpens_mem_zariskiPrecoverage (X : Scheme.{u}) :
   refine ⟨V, V.1.toScheme.isoSpec.hom.base y, ?_⟩
   simpa [Scheme.Hom.comp_apply] using hy
 
-/-- The open immersion of the `k`-th factor of a finite product of affine schemes, as the
-morphism of spectra induced by the evaluation map of the product ring. -/
+/-- The open immersion of the spectrum of the `k`-th factor into the spectrum of a finite product of
+rings. -/
 noncomputable abbrev specPiEval {n : ℕ} (B : Fin n → CommRingCat.{u}) (k : Fin n) :
     Spec (B k) ⟶ Spec (CommRingCat.of (∀ j : Fin n, (B j : Type u))) :=
   Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun j : Fin n ↦ (B j : Type u)) k))
 
-/-- **The spectrum of a finite product of rings is covered by the spectra of the factors.**  The
-evaluation maps of a finite product of commutative rings induce a jointly surjective family of
-open immersions of spectra. -/
+/-- The spectra of the factors form a Zariski covering of the spectrum of a finite product of
+rings. -/
 lemma ofArrows_specPiEval_mem_zariskiPrecoverage {n : ℕ} (B : Fin n → CommRingCat.{u}) :
     Presieve.ofArrows (fun k ↦ Spec (B k)) (specPiEval B) ∈
       Scheme.zariskiPrecoverage.{u} (Spec (CommRingCat.of (∀ k : Fin n, (B k : Type u)))) := by
@@ -99,17 +85,16 @@ lemma ofArrows_specPiEval_mem_zariskiPrecoverage {n : ℕ} (B : Fin n → CommRi
     (R := fun k : Fin n ↦ (B k : Type u)) p
   exact ⟨k, q, by rw [specPiEval, Spec.map_base]; exact hq⟩
 
-/-- The map from the global sections of a scheme to the product of the global sections of a
-finite family of affine schemes over it. -/
+/-- The map from the global functions of `W` to the product of the global functions of a finite
+family of affine schemes over `W`. -/
 @[sga "3 VIB 11.9.1"]
 noncomputable abbrev piAppTopHom {W : Scheme.{u}} {n : ℕ} {A : Fin n → CommRingCat.{u}}
     (g : ∀ k, Spec (A k) ⟶ W) :
     Γ(W, ⊤) ⟶ CommRingCat.of (∀ k : Fin n, (Γ(Spec (A k), ⊤) : Type u)) :=
   CommRingCat.ofHom (RingHom.pi fun k ↦ (g k).appTop.hom)
 
-/-- **The members of a standard affine covering, read through the product.**  Composing the
-`k`-th evaluation of the product of global sections with the map it is a factor of, and then
-with the inverse of `AlgebraicGeometry.Scheme.isoSpec` of the target, recovers `g k`. -/
+/-- For `W` affine, the morphism `g k` factors through the spectrum of the product of the global
+functions. -/
 @[reassoc]
 lemma specPiEval_comp_specMap_piAppTopHom {n : ℕ} {W : Scheme.{u}} [IsAffine W]
     {A : Fin n → CommRingCat.{u}} (g : ∀ k, Spec (A k) ⟶ W) (k : Fin n) :
@@ -123,10 +108,9 @@ lemma specPiEval_comp_specMap_piAppTopHom {n : ℕ} {W : Scheme.{u}} [IsAffine W
     rfl
   rw [h, Scheme.isoSpec_inv_naturality]
 
-/-- **Separatedness for a standard affine covering, over an arbitrary object.**  For a morphism
-`φ` from `R₀` to a finite product of rings, a morphism `a : Spec R₀ ⟶ S` and quasi-coherent
-modules `M` and `N` on `S`, the presheaf of morphisms is separated for the family obtained by
-subdividing `Spec.map φ` along the factors of the product. -/
+/-- Let `φ` be a faithfully flat map from `R₀` to a finite product of rings, `a : Spec R₀ ⟶ S` a
+morphism, and `M` and `N` quasi-coherent modules on `S`. The presheaf of morphisms is separated for
+the family of the spectra of the factors over `a`. -/
 theorem isSeparatedFor_presheafHom_standardAffine_over {R₀ : CommRingCat.{u}} {n : ℕ}
     {B : Fin n → CommRingCat.{u}} (φ : R₀ ⟶ CommRingCat.of (∀ k : Fin n, (B k : Type u)))
     (hφ : φ.hom.FaithfullyFlat) (a : Spec R₀ ⟶ S) (M N : S.Modules)
@@ -146,10 +130,8 @@ theorem isSeparatedFor_presheafHom_standardAffine_over {R₀ : CommRingCat.{u}} 
     rw [Over.comp_left, Over.comp_left]
     simp
 
-/-- **The separatedness half of Stacks 023T for an arbitrary fpqc covering family.**  For
-quasi-coherent modules `M` and `N` on `S`, every object `T` of the schemes over `S` and every
-fpqc covering family of `T.left`, the presheaf of morphisms is separated for the family read as
-a family of morphisms to `T`. -/
+/-- For quasi-coherent modules `M` and `N` on `S` and a scheme `T` over `S`, the presheaf of
+morphisms is separated for every fpqc covering family of `T`. -/
 theorem isSeparatedFor_presheafHom_fpqc (M N : S.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] (T : Over S) {ι : Type*} {U : ι → Scheme.{u}}
     (u : ∀ i, U i ⟶ T.left)
@@ -178,7 +160,7 @@ theorem isSeparatedFor_presheafHom_fpqc (M N : S.Modules)
     rw [← hcomm k]
 
 open Limits in
-/-- **The separated refinement the bind criterion asks for, by fpqc base change.**  Let `R` be a
+/-- The separated refinement the bind criterion asks for, by fpqc base change.  Let `R` be a
 presieve on `T` refined by an fpqc covering family of `T.left`.  Then over every object `Q` of
 the schemes over `S` mapping to `T` there is a presieve for which the presheaf of morphisms is
 separated and which factors through `R` along the map. -/
@@ -209,9 +191,8 @@ theorem exists_isSeparatedFor_factorsThruAlong_fpqc (M N : S.Modules)
   simp only [Over.comp_left, Over.homMk_left, Category.assoc, h2]
   exact pullback.condition
 
-/-- **A standard affine covering is an fpqc covering.**  For `φ` faithfully flat into a finite
-product of rings, the family obtained by subdividing `Spec.map φ` along the factors of the
-product is an fpqc covering family of `Spec R₀`. -/
+/-- For a faithfully flat map from `R₀` to a finite product of rings, the spectra of the factors
+form an fpqc covering of `Spec R₀`. -/
 lemma ofArrows_standardAffine_mem_fpqcPrecoverage {R₀ : CommRingCat.{u}} {n : ℕ}
     (B : Fin n → CommRingCat.{u}) (φ : R₀ ⟶ CommRingCat.of (∀ k : Fin n, (B k : Type u)))
     (hφ : φ.hom.FaithfullyFlat) :
@@ -228,19 +209,37 @@ lemma ofArrows_standardAffine_mem_fpqcPrecoverage {R₀ : CommRingCat.{u}} {n : 
     (fun _ ↦ Scheme.zariskiPrecoverage_le_fpqcPrecoverage _
       (ofArrows_specPiEval_mem_zariskiPrecoverage B))
 
-/-- **The sheaf condition for a standard affine covering, over an arbitrary object.**  For `φ`
-faithfully flat into a finite product of rings, `a : Spec R₀ ⟶ S` and quasi-coherent `M` and
-`N`, the presheaf of morphisms satisfies the sheaf condition for the subdivision of `Spec.map φ`
-along the factors of the product, over the object `Over.mk a` of the schemes over `S`. -/
-theorem isSheafFor_presheafHom_standardAffine_over {R₀ : CommRingCat.{u}} {n : ℕ}
+/-- For ring maps `φ : R₀ → ∏ k, B k` and `a : T ⟶ S` with `T = Spec R₀`, the presieve on `T` over
+`S` of the composites `Spec (B k) ⟶ Spec (∏ k, B k) ⟶ T`. -/
+private abbrev standardAffinePresieve {R₀ : CommRingCat.{u}} {n : ℕ}
+    (B : Fin n → CommRingCat.{u}) (φ : R₀ ⟶ CommRingCat.of (∀ k : Fin n, (B k : Type u)))
+    (a : Spec R₀ ⟶ S) : Presieve (Over.mk a) :=
+  Presieve.bindArrows
+    (fun _ : PUnit.{1} ↦ (Over.homMk (Spec.map φ) :
+        Over.mk (Spec.map φ ≫ (Over.mk a).hom) ⟶ Over.mk a))
+    (fun _ ↦ overPresieveOn (Over.mk (Spec.map φ ≫ (Over.mk a).hom)) (specPiEval B))
+
+/-- The composites `Spec (B k) ⟶ T` belong to `standardAffinePresieve`. -/
+private theorem factorsThru_standardAffinePresieve {R₀ : CommRingCat.{u}} {n : ℕ}
+    (B : Fin n → CommRingCat.{u}) (φ : R₀ ⟶ CommRingCat.of (∀ k : Fin n, (B k : Type u)))
+    (a : Spec R₀ ⟶ S) :
+    (overPresieveOn (Over.mk a)
+      (fun p : Σ _ : PUnit.{1}, Fin n ↦ specPiEval B p.2 ≫ Spec.map φ)).FactorsThru
+      (standardAffinePresieve B φ a) := by
+  rintro _ _ ⟨p⟩
+  refine ⟨_, Over.homMk (𝟙 _) (by simp), _,
+    Presieve.bindArrows_comp PUnit.unit (Presieve.ofArrows.mk p.2), ?_⟩
+  exact Over.OverMorphism.ext (Category.id_comp _)
+
+/-- Let `φ` be a faithfully flat map from `R₀` to a finite product of rings, `a : Spec R₀ ⟶ S` a
+morphism, and `M` and `N` quasi-coherent modules on `S`. The presheaf of morphisms satisfies the
+sheaf condition for the family of the spectra of the factors over `a`. -/
+private theorem isSheafFor_presheafHom_standardAffine_over {R₀ : CommRingCat.{u}} {n : ℕ}
     (B : Fin n → CommRingCat.{u}) (φ : R₀ ⟶ CommRingCat.of (∀ k : Fin n, (B k : Type u)))
     (hφ : φ.hom.FaithfullyFlat) (a : Spec R₀ ⟶ S) (M N : S.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] :
     Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom M N)
-      (Presieve.bindArrows
-        (fun _ : PUnit.{1} ↦ (Over.homMk (Spec.map φ) :
-            Over.mk (Spec.map φ ≫ (Over.mk a).hom) ⟶ Over.mk a))
-        (fun _ ↦ overPresieveOn (Over.mk (Spec.map φ ≫ (Over.mk a).hom)) (specPiEval B))) := by
+      (standardAffinePresieve B φ a) := by
   refine Presieve.isSheafFor_of_bindArrows _ _ _
     (isSheafFor_presheafHom_specMap_over φ hφ a M N)
     (fun _ ↦ isSheafFor_presheafHom_zariski_over M N
@@ -255,112 +254,113 @@ theorem isSheafFor_presheafHom_standardAffine_over {R₀ : CommRingCat.{u}} {n :
       (Presieve.factorsThru_of_le _ _ le_rfl) c
   · exact fun Q h hh ↦ ⟨⊤, Presieve.isSeparatedFor_top _, fun Z g _ ↦ ⟨Q, g, h, hh, rfl⟩⟩
 
-open Limits in
-/-- **The fpqc sheaf condition for the presheaf of morphisms of quasi-coherent modules.**  For
-every fpqc covering family `f i : X i ⟶ S` and all quasi-coherent modules `M` and `N` on `S`,
-the presheaf of morphisms satisfies the sheaf condition for the family read on the terminal
-object of the schemes over `S`. -/
+/-- For an fpqc covering family `f i : X i ⟶ S` and quasi-coherent modules `M` and `N` on `S`, the
+presheaf of morphisms satisfies the sheaf condition for the family. -/
 theorem isSheafFor_presheafHom_fpqc (M N : S.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] {ι : Type*} {X : ι → Scheme.{u}}
     (f : ∀ i, X i ⟶ S) (hf : Presieve.ofArrows X f ∈ Scheme.fpqcPrecoverage.{u} S) :
     Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom M N) (overPresieve f) := by
-  classical
   choose n A g aa t hflat hcov hopen hcomm hff using
     fun V : S.affineOpens ↦ exists_standardFpqcCovering_over_affineOpen
       (⟨ι, X, f⟩ : PreZeroHypercover S) hf V
+  let v (V : S.affineOpens) : Spec Γ(V.1.toScheme, ⊤) ⟶ S := V.1.toScheme.isoSpec.inv ≫ V.1.ι
+  have hv : Presieve.ofArrows _ v ∈ Scheme.zariskiPrecoverage.{u} S :=
+    ofArrows_affineOpens_mem_zariskiPrecoverage S
+  let B (V : S.affineOpens) (j : Fin (n V)) : CommRingCat.{u} := Γ(Spec (A V j), ⊤)
+  have hB (V : S.affineOpens) := ofArrows_standardAffine_mem_fpqcPrecoverage (B V)
+    (piAppTopHom (g V)) (hff V)
   refine (Presieve.isSheafFor_iff_generate (overPresieve f)).mpr
     (Presieve.isSheafFor_of_bindArrows
-      (fun V : S.affineOpens ↦ (Over.homMk (V.1.toScheme.isoSpec.inv ≫ V.1.ι) :
-        Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom) ⟶ Over.mk (𝟙 S)))
-      (fun V ↦ Presieve.bindArrows
-        (fun _ : PUnit.{1} ↦ (Over.homMk (Spec.map (piAppTopHom (g V))) :
-          Over.mk (Spec.map (piAppTopHom (g V)) ≫
-            (Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)).hom) ⟶
-            Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)))
-        (fun _ ↦ overPresieveOn
-          (Over.mk (Spec.map (piAppTopHom (g V)) ≫
-            (Over.mk ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom)).hom))
-          (specPiEval (fun j ↦ Γ(Spec (A V j), ⊤)))))
-      _ ?_ ?_ ?_ ?_ ?_)
-  · exact isSheafFor_presheafHom_zariski_over M N (Over.mk (𝟙 S))
-      (fun V : S.affineOpens ↦ V.1.toScheme.isoSpec.inv ≫ V.1.ι)
-      (ofArrows_affineOpens_mem_zariskiPrecoverage S)
-  · exact fun V ↦ isSheafFor_presheafHom_standardAffine_over (fun j ↦ Γ(Spec (A V j), ⊤))
-      (piAppTopHom (g V)) (hff V)
-      ((V.1.toScheme.isoSpec.inv ≫ V.1.ι) ≫ (Over.mk (𝟙 S)).hom) M N
+      (fun V ↦ (Over.homMk (v V) : Over.mk (v V ≫ (Over.mk (𝟙 S)).hom) ⟶ Over.mk (𝟙 S)))
+      (fun V ↦ standardAffinePresieve (B V) (piAppTopHom (g V)) (v V ≫ (Over.mk (𝟙 S)).hom)) _
+      (isSheafFor_presheafHom_zariski_over M N (Over.mk (𝟙 S)) v hv)
+      (fun V ↦ isSheafFor_presheafHom_standardAffine_over (B V) _ (hff V) _ M N) ?_
+      (fun V Q c ↦ exists_isSeparatedFor_factorsThruAlong_fpqc M N _ _ (hB V)
+        (factorsThru_standardAffinePresieve (B V) _ _) c)
+      fun Q h _ ↦ exists_isSeparatedFor_factorsThruAlong_fpqc M N _ _
+        (Precoverage.comp_mem_coverings _ (Scheme.zariskiPrecoverage_le_fpqcPrecoverage _ hv) _ hB)
+        ?_ h)
   · rintro Z q ⟨V, -, ⟨-, -, ⟨k⟩, rfl⟩, rfl⟩
-    refine ⟨Over.mk (f (aa V k)), ?_, Over.homMk (f (aa V k)),
-      Presieve.ofArrows.mk (aa V k), ?_⟩
-    · refine Over.homMk ((Spec (A V k)).isoSpec.inv ≫ t V k) ?_
-      simp only [Over.mk_hom, Category.assoc, Category.comp_id,
-        specPiEval_comp_specMap_piAppTopHom_assoc]
-      rw [← hcomm V k]
-    · apply Over.OverMorphism.ext
-      simp only [Over.comp_left, Over.homMk_left, Category.assoc,
-        specPiEval_comp_specMap_piAppTopHom_assoc]
-      rw [← hcomm V k]
-  · intro V Q c
-    refine exists_isSeparatedFor_factorsThruAlong_fpqc M N _
-      (fun p : Σ _ : PUnit.{1}, Fin (n V) ↦
-        specPiEval (fun j ↦ Γ(Spec (A V j), ⊤)) p.2 ≫ Spec.map (piAppTopHom (g V)))
-      (ofArrows_standardAffine_mem_fpqcPrecoverage (fun j ↦ Γ(Spec (A V j), ⊤))
-        (piAppTopHom (g V)) (hff V)) ?_ c
-    rintro _ _ ⟨p⟩
-    refine ⟨_, ?_, _, Presieve.bindArrows_comp PUnit.unit (Presieve.ofArrows.mk p.2), ?_⟩
-    · exact Over.homMk (𝟙 _) (by simp)
-    · apply Over.OverMorphism.ext
-      simp only [Over.comp_left, Over.homMk_left, Category.id_comp]
-  · intro Q h hh
-    refine exists_isSeparatedFor_factorsThruAlong_fpqc M N _
-      (fun q : Σ V : S.affineOpens, Σ _ : PUnit.{1}, Fin (n V) ↦
-        (specPiEval (fun j ↦ Γ(Spec (A q.1 j), ⊤)) q.2.2 ≫
-          Spec.map (piAppTopHom (g q.1))) ≫ (q.1.1.toScheme.isoSpec.inv ≫ q.1.1.ι)) ?_ ?_ h
-    · exact Precoverage.comp_mem_coverings _
-        (Scheme.zariskiPrecoverage_le_fpqcPrecoverage _
-          (ofArrows_affineOpens_mem_zariskiPrecoverage S)) _
-        (fun V ↦ ofArrows_standardAffine_mem_fpqcPrecoverage (fun j ↦ Γ(Spec (A V j), ⊤))
-          (piAppTopHom (g V)) (hff V))
-    · rintro _ _ ⟨q⟩
-      refine ⟨_, ?_, _, Presieve.bindArrows_comp q.1
-        (Presieve.bindArrows_comp PUnit.unit (Presieve.ofArrows.mk q.2.2)), ?_⟩
-      · exact Over.homMk (𝟙 _) (by simp)
-      · apply Over.OverMorphism.ext
-        simp only [Over.comp_left, Over.homMk_left, Category.id_comp]
+    refine ⟨Over.mk (f (aa V k)), Over.homMk ((Spec (A V k)).isoSpec.inv ≫ t V k) ?_,
+      Over.homMk (f (aa V k)), Presieve.ofArrows.mk (aa V k), Over.OverMorphism.ext ?_⟩
+    all_goals simp only [Over.mk_hom, Over.comp_left, Over.homMk_left, Category.assoc,
+      Category.comp_id, B, v, specPiEval_comp_specMap_piAppTopHom_assoc]
+    all_goals rw [← hcomm V k]
+  · rintro _ _ ⟨q⟩
+    exact ⟨_, Over.homMk (𝟙 _) (by simp), _, Presieve.bindArrows_comp q.1
+      (Presieve.bindArrows_comp PUnit.unit (Presieve.ofArrows.mk q.2.2)),
+      Over.OverMorphism.ext ((Category.id_comp _).trans (Category.assoc _ _ _).symm)⟩
 
-/-- **Descent of morphisms of quasi-coherent modules along fpqc covering families, with no
-hypothesis.**  For every fpqc covering family `f i : X i ⟶ S` and all quasi-coherent modules `M`
-and `N` on `S`, pulling morphisms `M ⟶ N` back along the family is a bijection onto the
-morphisms of the associated descent data: `AlgebraicGeometry.FpqcDescentOfQuasicoherentHoms`,
-the full-faithfulness half of Stacks 023T. -/
-theorem fpqcDescentOfQuasicoherentHoms : FpqcDescentOfQuasicoherentHoms.{u} := by
-  intro S I X f hfpqc M N
-  have hb : Function.Bijective
-      ((modulePullbackPseudofunctor.toDescentData f).map : (M.obj ⟶ N.obj) → _) :=
-    (Pseudofunctor.bijective_toDescentData_map_iff
-      (F := modulePullbackPseudofunctor) f M.obj N.obj).mpr
-      (isSheafFor_presheafHom_fpqc M.obj N.obj f hfpqc)
-  have hcomp : Function.Bijective
-      ((modulePullbackPseudofunctor.toDescentData f).map ∘
-        ((SheafOfModules.isQuasicoherent S.ringCatSheaf).ι.map : (M ⟶ N) → _)) :=
-    hb.comp ((ObjectProperty.fullyFaithfulι
-      (SheafOfModules.isQuasicoherent S.ringCatSheaf)).map_bijective M N)
-  rwa [← ι_comp_toDescentData_map f M N] at hcomp
+/-- The sheaf condition of `isSheaf_presheafHom` for the coverings of `S` itself. -/
+private theorem isSheafFor_presheafHom_base (R : Presieve S)
+    (hR : R ∈ Scheme.fpqcPrecoverage.{u} S)
+    (M N : S.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
+    Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom M N)
+      ((Sieve.overEquiv (Over.mk (𝟙 S))).symm (Sieve.generate R)).arrows := by
+  obtain ⟨I, X, f, rfl⟩ := R.exists_eq_ofArrows
+  have h := isSheafFor_presheafHom_fpqc M N f hR
+  rw [Presieve.isSheafFor_iff_generate] at h
+  convert h using 2
+  exact (OrderIso.symm_apply_eq _).mpr (Sieve.overEquiv_ofArrows
+    (fun i ↦ Over.mk (f i)) (fun i ↦ (Over.homMk (f i) : Over.mk (f i) ⟶ Over.mk (𝟙 S)))).symm
 
-/-- **The presheaf of morphisms of quasi-coherent modules is an fpqc sheaf, with no
-hypothesis.**  `AlgebraicGeometry.isSheaf_presheafHom` with its hypothesis discharged. -/
-theorem isSheaf_presheafHom' (M N : S.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
+/-- The sheaf condition of `isSheaf_presheafHom` for a covering of a scheme `T` over `S`. -/
+private theorem isSheafFor_presheafHom (T : Over S) (R : Presieve T.left)
+    (hR : R ∈ Scheme.fpqcPrecoverage.{u} T.left)
+    (M N : S.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
+    Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom M N)
+      ((Sieve.overEquiv T).symm (Sieve.generate R)).arrows := by
+  obtain ⟨T, a, rfl⟩ := T.mk_surjective
+  have h := isSheafFor_presheafHom_base R hR
+    ((Scheme.Modules.pullback a).obj M) ((Scheme.Modules.pullback a).obj N)
+  change Presieve.IsSheafFor
+    (modulePullbackPseudofunctor.presheafHom
+      ((modulePullbackPseudofunctor.map a.op.toLoc).toFunctor.obj M)
+      ((modulePullbackPseudofunctor.map a.op.toLoc).toFunctor.obj N))
+    ((Sieve.overEquiv (Over.mk (𝟙 T))).symm (Sieve.generate R)).arrows at h
+  rw [← Presieve.isSheafFor_iff_of_iso
+    (modulePullbackPseudofunctor.overMapCompPresheafHomIso M N a),
+    Presieve.isSheafFor_over_map_op_comp_iff (X' := Over.mk a)
+      (e := Over.isoMk (Iso.refl _))] at h
+  convert h using 2
+  refine le_antisymm ?_ ?_
+  · intro Y f hf
+    exact ⟨Over.mk f.left, Over.homMk f.left,
+      Over.homMk (𝟙 _) (by simpa using Over.w f), hf, by cat_disch⟩
+  · rintro X b ⟨Y, c, d, h, fac⟩
+    replace fac := (Over.forget _).congr_map fac
+    simp at fac
+    change (Sieve.generate R).arrows b.left
+    simpa [fac] using (Sieve.generate R).downward_closed h d.left
+
+/-- For quasi-coherent modules `M` and `N` on `S`, the presheaf
+$T \mapsto \operatorname{Hom}(M_T, N_T)$ is an fpqc sheaf. -/
+theorem isSheaf_presheafHom (M N : S.Modules) [M.IsQuasicoherent] [N.IsQuasicoherent] :
     Presheaf.IsSheaf (Scheme.fpqcTopology.{u}.over S)
-      (modulePullbackPseudofunctor.presheafHom M N) :=
-  isSheaf_presheafHom fpqcDescentOfQuasicoherentHoms M N
+      (modulePullbackPseudofunctor.presheafHom M N) := by
+  rw [isSheaf_iff_isSheaf_of_type,
+    show Scheme.fpqcTopology.{u} = Scheme.fpqcPrecoverage.{u}.toGrothendieck from rfl,
+    over_toGrothendieck_eq_toGrothendieck_comap_forget,
+    ← Precoverage.toGrothendieck_toPretopology_eq_toGrothendieck,
+    Presieve.isSheaf_pretopology]
+  intro T R hR
+  simp only [Precoverage.toPretopology_toPrecoverage, Precoverage.mem_comap_iff,
+    Over.forget_obj] at hR
+  rw [Presieve.isSheafFor_iff_generate]
+  have h := isSheafFor_presheafHom T _ hR M N
+  convert h using 2
+  apply (Sieve.overEquiv T).injective
+  simp [Sieve.overEquiv_generate, ← Sieve.arrows_generate_map_eq_functorPushforward]
 
-/-- The pullback-sections presheaf of Stacks 03DS of a quasi-coherent module satisfies the sheaf
-condition for every fpqc covering. -/
+/-- For a quasi-coherent module `F` on `S`, the presheaf $T \mapsto \Gamma(T, F_T)$ is an fpqc
+sheaf. -/
 @[stacks 03DT "fpqc covering"]
-theorem quasiCoherentPresheaf_isSheaf_fpqc' (S : Scheme.{u}) (F : S.Modules)
+theorem quasiCoherentPresheaf_isSheaf_fpqc (S : Scheme.{u}) (F : S.Modules)
     [F.IsQuasicoherent] :
     Presheaf.IsSheaf (Scheme.fpqcTopology.over S) (quasiCoherentPresheafFunctor S F) :=
-  quasiCoherentPresheaf_isSheaf_fpqc fpqcDescentOfQuasicoherentHoms S F
+  Presheaf.isSheaf_of_isSheaf_comp (Scheme.fpqcTopology.over S)
+    (quasiCoherentPresheafFunctor S F) (CategoryTheory.forget AddCommGrpCat)
+    ((Presheaf.isSheaf_of_iso_iff (quasiCoherentPresheafIsoPresheafHom F)).mpr
+      (isSheaf_presheafHom (Scheme.unitModule S) F))
 
 end AlgebraicGeometry
-
-end

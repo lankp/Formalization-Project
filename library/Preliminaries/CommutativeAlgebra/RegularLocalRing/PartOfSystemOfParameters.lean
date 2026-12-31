@@ -188,7 +188,7 @@ theorem isRegularLocalRing_and_notMem_maximalIdeal_sq_of_surjective {S T : Type*
     IsRegularLocalRing S ∧ a ∉ maximalIdeal S ^ 2 := by
   let e : (S ⧸ Ideal.span {a}) ≃+* T :=
     (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hf)
-  have h5 := isRegularLocalRing_of_nonZeroDivisor S a ha' (.of_ringEquiv e.symm)
+  have h5 := isRegularLocalRing_of_quotient_span_singleton S a ha' (.of_ringEquiv e.symm)
   refine ⟨h5, fun h2 ↦ ?_⟩
   have h6 := Module.ringKrullDim_quotient_add_one_of_mem_nonZeroDivisors ha'
     (maximalIdeal_height_eq_ringKrullDim (R := S)) ha

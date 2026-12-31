@@ -76,7 +76,7 @@ variable {R}
 /-- The derived tensor product commutes with shifts in the second variable. -/
 scoped instance instCommShiftTensorLeft (K : DerivedCategory (ModuleCat.{u} R)) :
     (tensorLeft K).CommShift ℤ :=
-  derivedMonoidal_tensorLeft_commShift (ModuleCat.{u} R) (exists_kFlat_quasiIso R) K
+  derivedMonoidalTensorLeftCommShift (ModuleCat.{u} R) (exists_kFlat_quasiIso R) K
 
 /-- The derived tensor product is triangulated in the second variable. -/
 scoped instance instIsTriangulatedTensorLeft (K : DerivedCategory (ModuleCat.{u} R)) :
@@ -122,7 +122,7 @@ def restrictScalarsTensorIso {A : Type u} [CommRing A] [HasDerivedCategory.{w} (
         (Q.obj (W ⊗ (CochainComplex.extendScalarsLarge.{u, u, u} φ).obj P)) ≅
       Q.obj (((ModuleCat.restrictScalars φ).mapHomologicalComplex _).obj W) ⊗ Q.obj P :=
   (ModuleCat.restrictScalars φ).mapDerivedCategoryFactors.app _ ≪≫
-    Q.mapIso (CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_iso.{u, u, u} φ P W) ≪≫
+    Q.mapIso (CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIso.{u, u, u} φ P W) ≪≫
       (tensorObjIsoOfKFlat _ P hP).symm
 
 /-- **Tensor products with modules over an algebra** (Stacks 06Y6): let `φ : R → A` be a ring map,

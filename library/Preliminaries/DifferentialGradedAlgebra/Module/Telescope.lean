@@ -2,420 +2,257 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/Telescope.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; a direct proof for sequences of
+admissible monomorphisms; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.DirectSum.GradedSubmodule
 public import Preliminaries.DifferentialGradedAlgebra.Module.PropertyP
-public import Preliminaries.DifferentialGradedAlgebra.Telescope
+public import Preliminaries.DifferentialGradedAlgebra.Module.Subquotient
 
-/-! # The telescope of a property-(P) filtration, in the bundled encoding
+/-!
+# The telescope of a filtered differential graded module
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R` and let `P` be a right
-differential graded `A`-module carrying a property-(P) filtration `F_•`. The *telescope* of the
-filtration is the differential graded `A`-module `⨁_{i ≥ 0} F_iP` together with the two
-homomorphisms
+For a sequence `X₀ → X₁ → ⋯` of differential graded modules, the telescope map is the endomorphism
+`1 - shift` of `⨁ᵢ Xᵢ`. If all `Xᵢ → Xᵢ₊₁` are admissible monomorphisms, it is an admissible
+monomorphism, and if the `Xᵢ` form an exhaustive filtration of `P`, its cokernel is `P`.
 
-`α : ⨁ F_iP ⟶ ⨁ F_iP`,  `α|_{F_iP} = incl_i - (F_iP ↪ F_{i+1}P)`,
-`β : ⨁ F_iP ⟶ P`,  `β|_{F_iP} = (F_iP ↪ P)`,
+## Main definitions
 
-and `0 → ⨁ F_iP → ⨁ F_iP → P → 0` is an admissible short exact sequence (Stacks Tag 09KL). This
-file transports that statement from the unbundled encoding `DCAG.DifferentialGraded.DGAlgebra` /
-`DCAG.DifferentialGraded.DGModule` to the bundled encoding, in which a property-(P) filtration
-is `DifferentialGradedModule.PropertyPFiltration`.
+* `DifferentialGradedModule.telescopeMap`: the telescope map
+* `DifferentialGradedModule.toTelescopeCokernel`: the homomorphism from `Xᵢ` to its cokernel
 
 ## Main results
 
-* `DifferentialGradedModule.exists_telescope_of_propertyPFiltration`: the telescoping admissible
-  short exact sequence attached to a property-(P) filtration of a bundled differential graded
-  module, with its direct sum pinned by the universal property and its two maps pinned by their
-  values on each stage.
+* `DifferentialGradedModule.isAdmissibleMono_telescopeMap`: the telescope map of a sequence of
+  admissible monomorphisms is an admissible monomorphism
+* `DifferentialGradedModule.isAdmissibleShortExact_telescopeMap`: the sequence
+  `0 → ⨁ᵢ Xᵢ → ⨁ᵢ Xᵢ → P → 0` of an exhaustive filtration
 
 ## References
 
 * [Stacks Project, Tag 09KL](https://stacks.math.columbia.edu/tag/09KL)
-* [Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK), property (P)
-* [Stacks Project, Tag 09JT](https://stacks.math.columbia.edu/tag/09JT), admissible short exact
-  sequences
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory DCAG.DifferentialGraded
+open CategoryTheory
 open scoped DirectSum
 
-universe u
+universe u v w
 
 namespace DifferentialGradedModule
 
-variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
+variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, v} R}
+  {X : ℕ → DifferentialGradedModule.{u, v, w} A}
+  (incl : ∀ i, X i ⟶ X (i + 1))
 
-/-! ### From the bundled encoding to the unbundled one -/
+/-- The endomorphism of `⨁ᵢ Xᵢ` that sends `x` in `Xᵢ` to `x - incl x` in `Xᵢ ⊕ Xᵢ₊₁`. -/
+def telescopeMap : directSumObj X ⟶ directSumObj X :=
+  directSumDesc fun i ↦ directSumInj X i - incl i ≫ directSumInj X (i + 1)
 
-/-- A homomorphism of *graded* bundled differential graded modules, read in the unbundled
-encoding. -/
-private def unbundledGradedHom {M N : DifferentialGradedModule.{u, u, u} A} (f : GradedHom M N) :
-    DGModule.GradedHom (Unbundled.module M) (Unbundled.module N) where
-  toFun := { __ := f.toFun.toAddHom, map_smul' := fun a x => f.map_smul x a.unop }
-  map_grading := f.map_grading
+/-- The value of the telescope map on an element of a summand. -/
+theorem telescopeMap_toFun_of (i : ℕ) (x : (X i).M) :
+    (telescopeMap incl).toFun ((directSumInj X i).toFun x) =
+      (directSumInj X i).toFun x - (directSumInj X (i + 1)).toFun ((incl i).toFun x) := by
+  exact (directSumDesc_toFun_of _ i x).trans
+    (LinearMap.congr_fun (Hom.hom_sub_toFun (directSumInj X i) (incl i ≫ directSumInj X (i + 1))) x)
 
-/-- A homomorphism of bundled differential graded modules, read in the unbundled encoding. -/
-private def unbundledHom {M N : DifferentialGradedModule.{u, u, u} A} (f : M ⟶ N) :
-    DGModule.Hom (Unbundled.module M) (Unbundled.module N) where
-  __ := unbundledGradedHom f.toGradedHom
-  commute_d x := LinearMap.congr_fun f.map_d x
+/-- The telescope map of a sequence of admissible monomorphisms is an admissible monomorphism. -/
+theorem isAdmissibleMono_telescopeMap (h : ∀ i, IsAdmissibleMono (incl i)) :
+    IsAdmissibleMono (telescopeMap incl) := by
+  choose r hr using h
+  let ρ : ∀ i, GradedHom (X i) (directSumObj X) := fun i ↦ Nat.rec
+    { toFun := 0
+      map_smul := fun _ _ ↦ (smul_zero _).symm
+      map_grading := fun _ _ _ ↦ zero_mem _ }
+    (fun i ρ ↦
+      { toFun := (ρ.toFun - (directSumInj X i).toFun) ∘ₗ (r i).toFun
+        map_smul := fun x a ↦ by
+          simp only [LinearMap.comp_apply, LinearMap.sub_apply, (r i).map_smul, ρ.map_smul,
+            (directSumInj X i).map_smul, smul_sub]
+        map_grading := fun n x hx ↦
+          sub_mem (ρ.map_grading n _ ((r i).map_grading n x hx))
+            ((directSumInj X i).map_grading n _ ((r i).map_grading n x hx)) }) i
+  have hρ (i : ℕ) (x : (X i).M) :
+      (ρ (i + 1)).toFun ((incl i).toFun x) = (ρ i).toFun x - (directSumInj X i).toFun x :=
+    congrArg (fun y ↦ (ρ i).toFun y - (directSumInj X i).toFun y) (hr i x)
+  refine ⟨GradedHom.directSumDesc ρ, fun z ↦ ?_⟩
+  induction z using directSumObj_induction with
+  | zero => simp only [map_zero]
+  | of i y =>
+    rw [telescopeMap_toFun_of, map_sub]
+    refine (congrArg₂ (· - ·) (GradedHom.directSumDesc_toFun_of ρ i y)
+      (GradedHom.directSumDesc_toFun_of ρ (i + 1) _)).trans ?_
+    rw [hρ, sub_sub_cancel]
+  | add y z hy hz => simp only [map_add, hy, hz]
 
-/-- The range of a homomorphism of bundled differential graded modules, as an unbundled
-differential graded submodule of its target. -/
-private def unbundledRange {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P) :
-    DGModule.DGSubmodule (Unbundled.module P) where
-  toSubmodule := LinearMap.range (unbundledHom f).toFun
-  d_stable := by rintro _ ⟨x, rfl⟩; exact ⟨Q.d x, LinearMap.congr_fun f.map_d x⟩
+/-- Modulo the image of the telescope map, an element of `Xᵢ` is equal to an element of `Xⱼ` for all
+`j ≥ i`. -/
+private theorem exists_sub_mem_range_telescopeMap_of_le {i j : ℕ} (hij : i ≤ j) (x : (X i).M) :
+    ∃ y : (X j).M,
+    (directSumInj X i).toFun x - (directSumInj X j).toFun y ∈
+      LinearMap.range (telescopeMap incl).toFun := by
+  induction j, hij using Nat.le_induction with
+  | base => exact ⟨x, by rw [sub_self]; exact zero_mem _⟩
+  | succ j _ ih =>
+    obtain ⟨y, hy⟩ := ih
+    refine ⟨(incl j).toFun y, ?_⟩
+    rw [← sub_add_sub_cancel _ ((directSumInj X j).toFun y)]
+    exact add_mem hy ⟨_, telescopeMap_toFun_of incl j y⟩
 
-/-- A graded component of an element of the range of a grading-preserving homomorphism is again
-in that range. -/
-private theorem decompose_mem_range {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P)
-    (n : ℤ) (x : P.M) (hx : x ∈ LinearMap.range f.toFun) :
-    (DirectSum.decompose P.grading x n : P.M) ∈ LinearMap.range f.toFun := by
-  obtain ⟨y, rfl⟩ := hx
-  exact ⟨DirectSum.decompose Q.grading y n,
-    (DirectSum.coe_decompose_apply_map Q.grading P.grading f.toFun
-      (fun i z hz => f.map_grading i z hz) y n).symm⟩
+/-- Modulo the image of the telescope map, every element of `⨁ᵢ Xᵢ` is equal to an element of a
+summand. -/
+theorem exists_sub_mem_range_telescopeMap (z : (directSumObj X).M) : ∃ (i : ℕ) (x : (X i).M),
+    z - (directSumInj X i).toFun x ∈ LinearMap.range (telescopeMap incl).toFun := by
+  induction z using directSumObj_induction with
+  | zero => exact ⟨0, 0, by rw [map_zero, sub_zero]; exact zero_mem _⟩
+  | of i x => exact ⟨i, x, by rw [sub_self]; exact zero_mem _⟩
+  | add y z hy hz =>
+    obtain ⟨i, x, hx⟩ := hy
+    obtain ⟨j, x', hx'⟩ := hz
+    obtain ⟨y₁, h₁⟩ := exists_sub_mem_range_telescopeMap_of_le incl (le_max_left i j) x
+    obtain ⟨y₂, h₂⟩ := exists_sub_mem_range_telescopeMap_of_le incl (le_max_right i j) x'
+    refine ⟨max i j, y₁ + y₂, ?_⟩
+    convert add_mem (add_mem hx h₁) (add_mem hx' h₂) using 1
+    rw [map_add]
+    abel
 
-/-- The range of a homomorphism is a graded submodule, so it is a lawful unbundled differential
-graded submodule. -/
-private theorem unbundledRange_isLawful {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P) :
-    (unbundledRange f).IsLawful := by
-  have hdec := Submodule.inducedGrading.decomposition P.grading
-    ((LinearMap.range (unbundledHom f).toFun).restrictScalars R)
-    (fun n m hm => decompose_mem_range f n m hm)
-  exact DirectSum.Decomposition.isInternal
-    (ℳ := Submodule.inducedGrading P.grading
-      ((LinearMap.range (unbundledHom f).toFun).restrictScalars R))
+/-- The component in `X₀` of a value of the telescope map. -/
+private theorem telescopeMap_toFun_apply_zero (z : ⨁ i, (X i).M) :
+    DirectSum.component R ℕ (fun i ↦ (X i).M) 0 ((telescopeMap incl).toFun z) = z 0 := by
+  induction z using directSumObj_induction with
+  | zero => exact (congrArg _ (map_zero _)).trans (map_zero _)
+  | of i x =>
+    rw [telescopeMap_toFun_of, map_sub]
+    exact sub_eq_self.mpr (DirectSum.of_eq_of_ne (β := fun i ↦ (X i).M) _ _ ((incl i).toFun x)
+      (Nat.succ_ne_zero i).symm)
+  | add y z hy hz =>
+    exact (congrArg _ (map_add _ y z)).trans ((map_add _ _ _).trans (congrArg₂ _ hy hz))
 
-/-- An injective homomorphism of differential graded modules is a linear equivalence onto its
-range. -/
-private def rangeEquiv {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P)
-    (hf : Function.Injective f.toFun) : Q.M ≃ₗ[A.Aᵐᵒᵖ] (unbundledRange f).toSubmodule :=
-  LinearEquiv.ofInjective (unbundledHom f).toFun hf
+/-- The component in `Xᵢ₊₁` of a value of the telescope map. -/
+private theorem telescopeMap_toFun_apply_succ (z : ⨁ i, (X i).M) (i : ℕ) :
+    DirectSum.component R ℕ (fun i ↦ (X i).M) (i + 1) ((telescopeMap incl).toFun z) =
+      z (i + 1) - (incl i).toFun (z i) := by
+  induction z using directSumObj_induction with
+  | zero =>
+    rw [map_zero, map_zero]
+    exact (by rw [map_zero, sub_zero] : (0 : (X (i + 1)).M) = 0 - (incl i).toFun 0)
+  | of j x =>
+    rw [telescopeMap_toFun_of, map_sub]
+    refine congrArg (_ - ·) ?_
+    change DirectSum.of (fun i ↦ (X i).M) (j + 1) ((incl j).toFun x) (i + 1) =
+      (incl i).toFun (DirectSum.of (fun i ↦ (X i).M) j x i)
+    by_cases h : i = j
+    · subst h
+      rw [DirectSum.of_eq_same, DirectSum.of_eq_same]
+    · rw [DirectSum.of_eq_of_ne _ _ _ (by lia), DirectSum.of_eq_of_ne _ _ _ h, map_zero]
+  | add y z hy hz =>
+    rw [map_add, map_add, hy, hz]
+    exact (sub_add_sub_comm _ _ _ _).trans (congrArg (_ - ·) (map_add _ _ _).symm)
 
-/-- The embedding of an injective homomorphism undoes the inverse of `rangeEquiv`. -/
-private theorem map_rangeEquiv_symm {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P)
-    (hf : Function.Injective f.toFun) (x : (unbundledRange f).toSubmodule) :
-    f.toFun ((rangeEquiv f hf).symm x) = (x : P.M) :=
-  congrArg Subtype.val ((rangeEquiv f hf).apply_symm_apply x)
+variable {incl}
 
-/-- An injective homomorphism of differential graded modules reflects homogeneity: a homogeneous
-element of its range comes from a homogeneous element. -/
-private theorem rangeEquiv_symm_mem_grading {Q P : DifferentialGradedModule.{u, u, u} A}
-    (f : Q ⟶ P) (hf : Function.Injective f.toFun) (n : ℤ)
-    (x : (unbundledRange f).toSubmodule) (hx : (x : P.M) ∈ P.grading n) :
-    (rangeEquiv f hf).symm x ∈ Q.grading n := by
-  have he := map_rangeEquiv_symm f hf x
-  have h := DirectSum.coe_decompose_apply_map Q.grading P.grading f.toFun
-    (fun i z hz => f.map_grading i z hz) ((rangeEquiv f hf).symm x) n
-  rw [he, DirectSum.decompose_of_mem_same P.grading hx] at h
-  have hy : (DirectSum.decompose Q.grading ((rangeEquiv f hf).symm x) n : Q.M) =
-      (rangeEquiv f hf).symm x := hf (h.symm.trans he.symm)
-  exact hy ▸ (DirectSum.decompose Q.grading ((rangeEquiv f hf).symm x) n).property
-
-/-- An injective homomorphism of differential graded modules is an isomorphism onto its range, in
-the unbundled encoding. -/
-private def rangeIso {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P)
-    (hf : Function.Injective f.toFun) :
-    DGModule.Iso (Unbundled.module Q) (unbundledRange f).toDGModule where
-  toFun := (rangeEquiv f hf).toLinearMap
-  map_grading := f.map_grading
-  commute_d x := Subtype.ext (LinearMap.congr_fun f.map_d x)
-  invFun := (rangeEquiv f hf).symm.toLinearMap
-  left_inv := (rangeEquiv f hf).symm_apply_apply
-  right_inv := (rangeEquiv f hf).apply_symm_apply
-
-/-- The inverse of `DifferentialGradedModule.rangeIso`, as a homomorphism of unbundled
-differential graded modules. -/
-private def rangeIsoInv {Q P : DifferentialGradedModule.{u, u, u} A} (f : Q ⟶ P)
-    (hf : Function.Injective f.toFun) :
-    DGModule.Hom (unbundledRange f).toDGModule (Unbundled.module Q) where
-  toFun := (rangeEquiv f hf).symm.toLinearMap
-  map_grading := rangeEquiv_symm_mem_grading f hf
-  commute_d x := by
-    refine hf ?_
-    exact (map_rangeEquiv_symm f hf _).trans ((congrArg P.d (map_rangeEquiv_symm f hf x).symm).trans
-      (LinearMap.congr_fun f.map_d _).symm)
-
-/-- A bijective homomorphism of unbundled differential graded modules is an isomorphism. -/
-private def isoOfBijectiveUnbundled {M N : DGModule.{u, u, u} (Unbundled.algebra A)}
-    (f : DGModule.Hom M N) (hf : Function.Bijective f.toFun) : DGModule.Iso M N := by
-  letI := M.moduleA
-  letI := N.moduleA
-  exact
-    { __ := f
-      invFun := (LinearEquiv.ofBijective f.toFun hf).symm.toLinearMap
-      left_inv := (LinearEquiv.ofBijective f.toFun hf).symm_apply_apply
-      right_inv := (LinearEquiv.ofBijective f.toFun hf).apply_symm_apply }
-
-/-- A homomorphism into a bundled direct sum of shifts of the algebra, read in the unbundled
-encoding. -/
-private def unbundledShiftSumHom {ι : Type u} [DecidableEq ι] (k : ι → ℤ)
-    {M : DifferentialGradedModule.{u, u, u} A} (f : M ⟶ directSumShifts A k) :
-    DGModule.Hom (Unbundled.module M)
-      (DGModule.directSum (fun i => DGModule.shiftFree (Unbundled.algebra A) (k i))) where
-  toFun := (unbundledHom f).toFun
-  map_grading := f.map_grading
-  commute_d := (unbundledHom f).commute_d
-
-/-- A property-(P) filtration of a bundled differential graded module, read in the unbundled
-encoding: each stage is replaced by the range of its embedding into the filtered module. -/
-private def unbundledFiltration {P : DifferentialGradedModule.{u, u, u} A}
-    (F : PropertyPFiltration P) :
-    DGModule.PropertyPFiltration.{u, u, u, u, u, u} (Unbundled.module P) := by
-  letI := F.bottomDecidableEq
-  letI := F.quotientDecidableEq
-  let e : ∀ i, DGModule.Iso (Unbundled.module (F.F i)) (unbundledRange (F.ι i)).toDGModule :=
-    fun i => rangeIso (F.ι i) (F.injective i)
-  let e' : ∀ i, DGModule.Hom (unbundledRange (F.ι i)).toDGModule (Unbundled.module (F.F i)) :=
-    fun i => rangeIsoInv (F.ι i) (F.injective i)
-  let inc : ∀ i, DGModule.Hom (unbundledRange (F.ι i)).toDGModule
-      (unbundledRange (F.ι (i + 1))).toDGModule :=
-    fun i => (e (i + 1)).toHom.comp ((unbundledHom (F.incl i)).comp (e' i))
-  refine
-    { F := fun i => unbundledRange (F.ι i)
-      F_lawful := fun i => unbundledRange_isLawful (F.ι i)
-      mono := ?_
-      exhaustive := ?_
-      inclHom := inc
-      inclHom_apply := ?_
-      admissible := ?_
-      bottomShiftIndex := F.bottomIndex
-      bottomShiftIndexDec := F.bottomDecidableEq
-      bottomShiftAmount := F.bottomShift
-      bottomIso := isoOfBijectiveUnbundled
-        ((unbundledShiftSumHom F.bottomShift F.bottomMap).comp (e' 0))
-        (F.bottom_bijective.comp (rangeEquiv (F.ι 0) (F.injective 0)).symm.bijective)
-      shiftIndex := F.quotientIndex
-      shiftIndexDec := F.quotientDecidableEq
-      shiftAmount := F.quotientShift
-      quotient := fun i => DGModule.directSum
-        (fun j => DGModule.shiftFree (Unbundled.algebra A) (F.quotientShift i j))
-      quotientIso := fun _ =>
-        isoOfBijectiveUnbundled (DGModule.Hom.id _) Function.bijective_id
-      isQuotient := ?_ }
-  · rintro i _ ⟨x, rfl⟩
-    exact ⟨(F.incl i).toFun x, F.incl_comp i x⟩
-  · exact F.exhaustive
-  · intro i x
-    change (F.ι (i + 1)).toFun ((F.incl i).toFun ((e i).invFun x)) = _
-    rw [F.incl_comp]
-    exact congrArg Subtype.val ((e i).right_inv x)
-  · intro i
-    obtain ⟨r, hr⟩ := F.admissible i
-    let r' := (e i).toGradedHom.comp ((unbundledGradedHom r).comp (e' (i + 1)).toGradedHom)
-    have h : ∀ x, r'.toFun ((inc i).toFun x) = x := by
-      intro x
-      change (e i).toFun (r.toFun ((e (i + 1)).invFun
-        ((e (i + 1)).toFun ((F.incl i).toFun ((e i).invFun x))))) = x
-      rw [(e (i + 1)).left_inv, hr, (e i).right_inv]
-    exact ⟨Function.LeftInverse.injective h, r', h⟩
-  · intro i
-    let _ := ((unbundledRange (F.ι (i + 1))).toDGModule).moduleA
-    refine ⟨(unbundledShiftSumHom (F.quotientShift i) (F.quotientMap i)).comp (e' (i + 1)),
-      (F.quotient_surjective i).comp
-        (rangeEquiv (F.ι (i + 1)) (F.injective (i + 1))).symm.surjective, ?_⟩
-    refine Submodule.ext fun x => ?_
-    change (F.quotientMap i).toFun ((e (i + 1)).invFun x) = 0 ↔
-      ∃ y, (e (i + 1)).toFun ((F.incl i).toFun ((e i).invFun y)) = x
-    constructor
-    · intro hx
-      obtain ⟨y, hy⟩ : (e (i + 1)).invFun x ∈ LinearMap.range (F.incl i).toFun := by
-        rwa [← F.quotient_ker i]
-      refine ⟨(e i).toFun y, ?_⟩
-      rw [(e i).left_inv, hy, (e (i + 1)).right_inv]
-    · rintro ⟨y, rfl⟩
-      rw [(e (i + 1)).left_inv]
-      have hm : (F.incl i).toFun ((e i).invFun y) ∈ LinearMap.range (F.incl i).toFun := ⟨_, rfl⟩
-      rwa [← F.quotient_ker i] at hm
-
-/-! ### The telescope -/
-
-/-- A bundled differential graded module is the bundling of the unbundled module underlying
-it. -/
-private def rebundleIso (M : DifferentialGradedModule.{u, u, u} A) :
-    Unbundled.bundle (Unbundled.module_isLawful M) ≅ M where
-  hom :=
-    { toFun := LinearMap.id
-      map_smul := by intros; rfl
-      map_grading := by intros; assumption
-      map_d := rfl }
-  inv :=
-    { toFun := LinearMap.id
-      map_smul := by intros; rfl
-      map_grading := by intros; assumption
-      map_d := rfl }
-  hom_inv_id := Hom.ext rfl
-  inv_hom_id := Hom.ext rfl
-
-/-- **The telescope of a property-(P) filtration.** Let `P` be a right differential graded
-`A`-module with a property-(P) filtration `F_•`. Then there are a differential graded `A`-module
-`S` with homomorphisms `ι_i : F_iP ⟶ S` exhibiting it as the direct sum `⨁_{i ≥ 0} F_iP`, and
-homomorphisms `α : S ⟶ S`, `β : S ⟶ P` with
-
-`β ∘ ι_i = (F_iP ↪ P)`  and  `α ∘ ι_i = ι_i - ι_{i+1} ∘ (F_iP ↪ F_{i+1}P)`,
-
-such that `0 → S → S → P → 0` is an admissible short exact sequence. The direct sum is recorded
-by the universal property of a coproduct. -/
-theorem exists_telescope_of_propertyPFiltration {P : DifferentialGradedModule.{u, u, u} A}
-    (F : PropertyPFiltration P) :
-    ∃ (S : DifferentialGradedModule.{u, u, u} A) (ι : ∀ i : ℕ, F.F i ⟶ S) (α : S ⟶ S) (β : S ⟶ P),
-      (∀ (T : DifferentialGradedModule.{u, u, u} A) (g : ∀ i : ℕ, F.F i ⟶ T),
-          ∃! h : S ⟶ T, ∀ i : ℕ, ι i ≫ h = g i) ∧
-        (∀ (i : ℕ) (x : (F.F i).M), β.toFun ((ι i).toFun x) = (F.ι i).toFun x) ∧
-        (∀ (i : ℕ) (x : (F.F i).M), α.toFun ((ι i).toFun x) =
-          (ι i).toFun x - (ι (i + 1)).toFun ((F.incl i).toFun x)) ∧
-        IsAdmissibleShortExact α β := by
+/-- For a sequence of injective homomorphisms, the image of the telescope map meets every summand in
+zero. -/
+theorem eq_zero_of_mem_range_telescopeMap (h : ∀ i, Function.Injective (incl i).toFun) {i : ℕ}
+    {x : (X i).M}
+    (hx : (directSumInj X i).toFun x ∈ LinearMap.range (telescopeMap incl).toFun) : x = 0 := by
   classical
-  let UF := unbundledFiltration F
-  have hP := Unbundled.module_isLawful P
-  obtain ⟨hS, a, b, ha, hb, hab⟩ := DGModule.admissible_ses_of_propertyP hP UF
-  let S := Unbundled.bundle hS
-  let a' : S ⟶ S := Unbundled.bundleHom hS hS a
-  let b' : S ⟶ P := Unbundled.bundleHom hS hP b ≫ (rebundleIso P).hom
-  let K : ℕ → Type u := fun i => (UF.F i).toDGModule.carrier
-  let _ : ∀ i, Module R (K i) := fun i => (UF.F i).toDGModule.moduleR
-  let _ : ∀ i, Module A.Aᵐᵒᵖ (K i) := fun i => (UF.F i).toDGModule.moduleA
-  let _ : Module A.Aᵐᵒᵖ S.M := S.rmodule
-  let e : ∀ i, (F.F i).M ≃ₗ[A.Aᵐᵒᵖ] K i := fun i => rangeEquiv (F.ι i) (F.injective i)
-  have hdir : ∀ (i : ℕ) (y : K i),
-      DGModule.directSumD (fun k => (UF.F k).toDGModule) (DirectSum.of K i y) =
-        DirectSum.of K i ((UF.F i).toDGModule.d y) := by
-    intro i y
-    rw [← DirectSum.lof_eq_of R, ← DirectSum.lof_eq_of R]
-    exact DirectSum.toModule_lof R i y
-  let jN : ∀ i, DGModule.Hom (Unbundled.module (F.F i)) (DGModule.telescopeObj UF) := fun i =>
-    { toFun := (DirectSum.lof A.Aᵐᵒᵖ ℕ K i).comp (e i).toLinearMap
-      map_grading := by
-        intro n x hx k
-        change (DirectSum.of K i (e i x)) k ∈ (UF.F k).grading n
-        by_cases h : i = k
-        · subst k
-          rw [DirectSum.of_eq_same]
-          exact (F.ι i).map_grading n x hx
-        · rw [DirectSum.of_eq_of_ne _ _ _ (Ne.symm h)]
-          exact ((UF.F k).grading n).zero_mem
-      commute_d := by
-        intro x
-        change DirectSum.of K i (e i ((F.F i).d x)) =
-          DGModule.directSumD (fun k => (UF.F k).toDGModule) (DirectSum.of K i (e i x))
-        rw [hdir]
-        exact congrArg (DirectSum.of K i) (Subtype.ext (LinearMap.congr_fun (F.ι i).map_d x)) }
-  let j : ∀ i, F.F i ⟶ S := fun i =>
-    (rebundleIso (F.F i)).inv ≫ Unbundled.bundleHom (Unbundled.module_isLawful (F.F i)) hS (jN i)
-  have hbeta : ∀ (i : ℕ) (y : ↥(UF.F i).toSubmodule),
-      DGModule.telescopeBetaFun UF
-          (DirectSum.lof A.Aᵐᵒᵖ ℕ (fun k => ↥(UF.F k).toSubmodule) i y) = (y : P.M) :=
-    fun i y => DirectSum.toModule_lof A.Aᵐᵒᵖ (M := fun k => ↥(UF.F k).toSubmodule)
-      (N := (Unbundled.module P).carrier) (φ := fun k => (UF.F k).toSubmodule.subtype) i y
-  have halpha : ∀ (i : ℕ) (y : K i),
-      DGModule.telescopeAlphaFun UF (DirectSum.lof A.Aᵐᵒᵖ ℕ K i y) =
-        DirectSum.lof A.Aᵐᵒᵖ ℕ K i y -
-          DirectSum.lof A.Aᵐᵒᵖ ℕ K (i + 1) ((UF.inclHom i).toFun y) :=
-    fun i y => DirectSum.toModule_lof A.Aᵐᵒᵖ (M := K) (N := ⨁ k, K k)
-      (φ := fun k => DirectSum.lof A.Aᵐᵒᵖ ℕ K k -
-        (DirectSum.lof A.Aᵐᵒᵖ ℕ K (k + 1)).comp (UF.inclHom k).toFun) i y
-  refine ⟨S, j, a', b', ?_, ?_, ?_, ?_⟩
-  · intro T g
-    let q : ∀ i, K i →ₗ[R] T.M := fun i =>
-      { toFun := fun x => (g i).toFun ((e i).symm x)
-        map_add' := by intros; simp
-        map_smul' := by
-          intro r x
-          change (g i).toFun ((e i).symm ((algebraMap R A.Aᵐᵒᵖ r) • x)) = _
-          rw [(e i).symm.map_smul, IsScalarTower.algebraMap_smul A.Aᵐᵒᵖ r]
-          exact (g i).toFun.map_smul r _ }
-    have hq : ∀ (i : ℕ) (x : K i),
-        DirectSum.toModule R ℕ T.M q (DirectSum.of K i x) = (g i).toFun ((e i).symm x) := by
-      intro i x
-      rw [← DirectSum.lof_eq_of R]
-      exact DirectSum.toModule_lof R (φ := q) i x
-    have hofsmul : ∀ (i : ℕ) (c : A.A) (y : K i),
-        (MulOpposite.op c : A.Aᵐᵒᵖ) • DirectSum.of K i y =
-          DirectSum.of K i ((MulOpposite.op c : A.Aᵐᵒᵖ) • y) := by
-      intro i c y
-      rw [← DirectSum.lof_eq_of A.Aᵐᵒᵖ, ← DirectSum.lof_eq_of A.Aᵐᵒᵖ, map_smul]
-    have hsmul : ∀ (c : A.A) (x : ⨁ i, K i),
-        DirectSum.toModule R ℕ T.M q ((MulOpposite.op c : A.Aᵐᵒᵖ) • x) =
-          (MulOpposite.op c : A.Aᵐᵒᵖ) • DirectSum.toModule R ℕ T.M q x := by
-      intro c x
-      induction x using DirectSum.induction_on with
-      | zero => rw [smul_zero, map_zero, smul_zero]
-      | of i y =>
-        rw [hofsmul, hq, hq]
-        exact (congrArg (g i).toFun ((e i).symm.map_smul (MulOpposite.op c) y)).trans
-          ((g i).map_smul ((e i).symm y) c)
-      | add y z hy hz => rw [smul_add, map_add, map_add, hy, hz, smul_add]
-    have hgr : ∀ (n : ℤ) (x : ⨁ i, K i), (∀ i, x i ∈ (UF.F i).grading n) →
-        DirectSum.toModule R ℕ T.M q x ∈ T.grading n := by
-      intro n x hx
-      rw [← DirectSum.sum_support_of x, map_sum]
-      refine Submodule.sum_mem _ fun i _ => ?_
-      rw [hq]
-      exact (g i).map_grading n _
-        (rangeEquiv_symm_mem_grading (F.ι i) (F.injective i) n (x i) (hx i))
-    have hdd : ∀ x : ⨁ i, K i,
-        DirectSum.toModule R ℕ T.M q
-            (DGModule.directSumD (fun k => (UF.F k).toDGModule) x) =
-          T.d (DirectSum.toModule R ℕ T.M q x) := by
-      intro x
-      induction x using DirectSum.induction_on with
-      | zero => rw [map_zero, map_zero, map_zero]
-      | of i y =>
-        rw [hdir, hq, hq]
-        have hi : (e i).symm ((UF.F i).toDGModule.d y) = (F.F i).d ((e i).symm y) :=
-          (rangeIsoInv (F.ι i) (F.injective i)).commute_d y
-        exact (congrArg (g i).toFun hi).trans (LinearMap.congr_fun (g i).map_d _)
-      | add y z hy hz => rw [map_add, map_add, map_add, hy, hz, map_add]
-    let h : S ⟶ T :=
-      { toFun := DirectSum.toModule R ℕ T.M q
-        map_smul := fun x c => hsmul c x
-        map_grading := hgr
-        map_d := LinearMap.ext hdd }
-    have hh : ∀ i, j i ≫ h = g i := by
-      intro i
-      refine Hom.ext (LinearMap.ext fun x => ?_)
-      change DirectSum.toModule R ℕ T.M q (DirectSum.of K i (e i x)) = _
-      rw [hq]
-      exact congrArg (g i).toFun ((e i).symm_apply_apply x)
-    refine ⟨h, hh, fun h' hh' => ?_⟩
-    refine Hom.ext (LinearMap.ext fun x => ?_)
-    induction x using DirectSum.induction_on with
-    | zero => exact h'.toFun.map_zero.trans h.toFun.map_zero.symm
-    | of i y =>
-      obtain ⟨z, rfl⟩ := (e i).surjective y
-      exact congrArg (fun f : F.F i ⟶ T => f.toFun z) ((hh' i).trans (hh i).symm)
-    | add y z hy hz =>
-      exact (h'.toFun.map_add y z).trans
-        ((congrArg₂ (· + ·) hy hz).trans (h.toFun.map_add y z).symm)
-  · intro i x
-    exact (LinearMap.congr_fun hb ((j i).toFun x)).trans (hbeta i (e i x))
-  · intro i x
-    refine (LinearMap.congr_fun ha ((j i).toFun x)).trans ((halpha i (e i x)).trans ?_)
-    refine congrArg₂ (· - ·) rfl (congrArg (DirectSum.lof A.Aᵐᵒᵖ ℕ K (i + 1)) ?_)
-    change (e (i + 1)) ((F.incl i).toFun ((e i).symm (e i x))) = _
-    rw [(e i).symm_apply_apply]
-    rfl
-  · refine
-      { injective := hab.injective
-        surjective := hab.surjective
-        exact := Submodule.ext fun x => SetLike.ext_iff.mp hab.exact x
-        admissibleMono := ?_
-        admissibleEpi := ?_ }
-    · obtain ⟨r, hr⟩ := hab.admissibleMono.2
-      exact ⟨Unbundled.bundleGradedHom hS hS r, hr⟩
-    · obtain ⟨s, hs⟩ := hab.admissibleEpi.2
-      exact ⟨{ toFun := (Unbundled.bundleGradedHom hP hS s).toFun
-               map_smul := (Unbundled.bundleGradedHom hP hS s).map_smul
-               map_grading := (Unbundled.bundleGradedHom hP hS s).map_grading }, hs⟩
+  obtain ⟨(z : ⨁ i, (X i).M), hz⟩ := hx
+  have hz0 : z 0 = DirectSum.of (fun i ↦ (X i).M) i x 0 :=
+    (telescopeMap_toFun_apply_zero incl z).symm.trans (congrArg _ hz)
+  have hzs (j : ℕ) : z (j + 1) - (incl j).toFun (z j) =
+      DirectSum.of (fun i ↦ (X i).M) i x (j + 1) :=
+    (telescopeMap_toFun_apply_succ incl z j).symm.trans (congrArg _ hz)
+  have hlt (j : ℕ) (hj : j < i) : z j = 0 := by
+    induction j with
+    | zero => rw [hz0, DirectSum.of_eq_of_ne _ _ _ hj.ne]
+    | succ j ih =>
+      have := hzs j
+      rwa [ih (by lia), map_zero, sub_zero, DirectSum.of_eq_of_ne _ _ _ hj.ne] at this
+  have hi : z i = x := by
+    cases i with
+    | zero => rw [hz0, DirectSum.of_eq_same]
+    | succ i =>
+      have := hzs i
+      rwa [hlt i (by lia), map_zero, sub_zero, DirectSum.of_eq_same] at this
+  have hge (j : ℕ) (hj : i ≤ j) (h0 : z j = 0) : x = 0 := by
+    induction j, hj using Nat.le_induction with
+    | base => rw [← hi, h0]
+    | succ j hj ih =>
+      have := hzs j
+      rw [h0, zero_sub, DirectSum.of_eq_of_ne _ _ _ (by lia), neg_eq_zero] at this
+      exact ih (h j (this.trans (map_zero _).symm))
+  obtain ⟨j, hj⟩ := (Set.finite_mem_finset z.support).bddAbove
+  refine hge (max i (j + 1)) (le_max_left _ _) (by_contra fun hne ↦ ?_)
+  have := hj ((DFinsupp.mem_support_iff (f := z)).mpr hne)
+  lia
+
+variable (incl) in
+/-- The homomorphism from `Xᵢ` to the cokernel of the telescope map. -/
+def toTelescopeCokernel (i : ℕ) : X i ⟶ (telescopeMap incl).cokernelObj :=
+  directSumInj X i ≫ (telescopeMap incl).cokernelπ
+
+/-- If all `Xᵢ → Xᵢ₊₁` are injective, then the `Xᵢ` are submodules of the cokernel of the telescope
+map. -/
+theorem toTelescopeCokernel_injective (h : ∀ i, Function.Injective (incl i).toFun) (i : ℕ) :
+    Function.Injective (toTelescopeCokernel incl i).toFun :=
+  (injective_iff_map_eq_zero _).mpr fun _ hx ↦
+    eq_zero_of_mem_range_telescopeMap h
+      ((Submodule.Quotient.mk_eq_zero (telescopeMap incl).range).mp hx)
+
+variable (incl) in
+/-- The homomorphisms from the `Xᵢ` to the cokernel of the telescope map are compatible. -/
+theorem toTelescopeCokernel_toFun_incl (i : ℕ) (x : (X i).M) :
+    (toTelescopeCokernel incl (i + 1)).toFun ((incl i).toFun x) =
+      (toTelescopeCokernel incl i).toFun x :=
+  ((Submodule.Quotient.eq (telescopeMap incl).range).mpr ⟨_, telescopeMap_toFun_of incl i x⟩).symm
+
+variable (incl) in
+/-- Every element of the cokernel of the telescope map comes from some `Xᵢ`. -/
+theorem exists_toTelescopeCokernel_eq (x : (telescopeMap incl).cokernelObj.M) :
+    ∃ (i : ℕ) (y : (X i).M), (toTelescopeCokernel incl i).toFun y = x := by
+  obtain ⟨z, rfl⟩ := Submodule.Quotient.mk_surjective (telescopeMap incl).range x
+  obtain ⟨i, y, hy⟩ := exists_sub_mem_range_telescopeMap incl z
+  exact ⟨i, y, ((Submodule.Quotient.eq (telescopeMap incl).range).mpr hy).symm⟩
+
+/-- If the `Xᵢ` form an exhaustive filtration of `P`, then `0 → ⨁ᵢ Xᵢ → ⨁ᵢ Xᵢ → P → 0` is an
+admissible short exact sequence. -/
+theorem isAdmissibleShortExact_telescopeMap {P : DifferentialGradedModule.{u, v, w} A}
+    {ι : ∀ i, X i ⟶ P} (hι : ∀ i, Function.Injective (ι i).toFun)
+    (hincl : ∀ i x, (ι (i + 1)).toFun ((incl i).toFun x) = (ι i).toFun x)
+    (h : ∀ i, IsAdmissibleMono (incl i)) (hexh : ∀ x : P.M, ∃ i y, (ι i).toFun y = x) :
+    IsAdmissibleShortExact (telescopeMap incl) (directSumDesc ι) := by
+  have hβ (i : ℕ) (x : (X i).M) : (directSumDesc ι).toFun ((directSumInj X i).toFun x) =
+      (ι i).toFun x :=
+    directSumDesc_toFun_of ι i x
+  have hαβ : LinearMap.range (telescopeMap incl).toFun ≤ LinearMap.ker (directSumDesc ι).toFun := by
+    rintro _ ⟨z, rfl⟩
+    rw [LinearMap.mem_ker]
+    induction z using directSumObj_induction with
+    | zero => simp only [map_zero]
+    | of i x => rw [telescopeMap_toFun_of, map_sub, hβ, hβ, hincl, sub_self]
+    | add y z hy hz => rw [map_add, map_add, hy, hz, add_zero]
+  refine isAdmissibleShortExact_of_ker_eq_range _ _ (isAdmissibleMono_telescopeMap incl h)
+    (fun x ↦ ?_) (le_antisymm (fun z hz ↦ ?_) hαβ)
+  · obtain ⟨i, y, rfl⟩ := hexh x
+    exact ⟨_, hβ i y⟩
+  · obtain ⟨i, x, hx⟩ := exists_sub_mem_range_telescopeMap incl z
+    have h0 : x = 0 := hι i (by
+      have := hαβ hx
+      rw [LinearMap.mem_ker, map_sub, hβ, LinearMap.mem_ker.mp hz, zero_sub, neg_eq_zero] at this
+      rw [this, map_zero])
+    rwa [h0, map_zero, sub_zero] at hx
+
+/-- For a filtration `F` of `P` as in property (P), `0 → ⨁ᵢ Fᵢ → ⨁ᵢ Fᵢ → P → 0` is an admissible
+short exact sequence. -/
+@[stacks 09KL]
+theorem PropertyPFiltration.isAdmissibleShortExact_telescopeMap
+    {P : DifferentialGradedModule.{u, v, w} A}
+    (F : PropertyPFiltration P) : IsAdmissibleShortExact (telescopeMap F.incl)
+      (directSumDesc F.ι) :=
+  DifferentialGradedModule.isAdmissibleShortExact_telescopeMap F.injective F.incl_comp F.admissible
+    F.exhaustive
 
 end DifferentialGradedModule
-
-end

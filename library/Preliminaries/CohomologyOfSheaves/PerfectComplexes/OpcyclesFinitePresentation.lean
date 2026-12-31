@@ -2,29 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/OpcyclesFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.CohomologyFiniteness
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionFinite
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+public import Mathlib.Algebra.Homology.DerivedCategory.Fractions
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.FiniteFreeRepresentation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.LocalApproximation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationCokernel
 public import Preliminaries.SheavesOfModules.Sheaves.RecoveryExtend.FiniteLocallyFreeRetract
+public import SchemeTheory.Divisors.AssociatedPoints
+public import SchemeTheory.Divisors.AssociatedPoints.StructureSheafStalk
 
 /-!
 # The opcycles of a strictly perfect complex are of finite presentation
 
-Let `(X, O_X)` be a ringed space and let `P` be a strictly perfect complex of `O_X`-modules.
-Then every term of `P` is a sheaf of modules of finite presentation, and so is each of the
-opcycles `Coker(P^{a-1} ⟶ P^a)`.
-
 ## Main results
 
-* `DCAG.Cohomology.OpcyclesFinitePresentation`
-  `.isFinitePresentation_of_isDirectSummandOfFiniteFree`: a direct summand of a finite free
-  `O_X`-module is of finite presentation.
-* `DCAG.Cohomology.OpcyclesFinitePresentation.isFinitePresentation_opcycles`: the degree-`a`
-  opcycles of a strictly perfect complex is of finite presentation.
+* `DCAG.Cohomology.OpcyclesFinitePresentation.isFinitePresentation_of_isDirectSummandOfFiniteFree`:
+  a direct summand of a finite free module is of finite presentation.
+* `DCAG.Cohomology.OpcyclesFinitePresentation.isFinitePresentation_opcycles`: the opcycles
+  `Coker(P^{a-1} ⟶ P^a)` of a strictly perfect complex are of finite presentation.
 
 ## References
 
@@ -47,7 +52,8 @@ variable {X : RingedSpace.{u, u}}
 /-- A direct summand of a finite free `O_X`-module is of finite presentation. -/
 theorem isFinitePresentation_of_isDirectSummandOfFiniteFree {M : OXMod.{u, u} X}
     (hM : IsDirectSummandOfFiniteFree M) : M.IsFinitePresentation := by
-  obtain ⟨n, ⟨ρ⟩⟩ := AlgebraicGeometry.RingedSpace.exists_retract_free hM
+  obtain ⟨n, ⟨σ⟩⟩ := (isDirectSummandOfFiniteFree_iff_retract M).1 hM
+  let ρ := σ.trans (finiteFreeIsoFree X n).retract
   exact DCAG.SheafOfModules.SliceFinite.isFinitePresentation_of_presentation (M := M)
     (DCAG.SheafOfModules.presentationOfRetractFree.{u} (I := ULift.{u} (Fin n))
       ρ.i ρ.r ρ.retract)
@@ -57,8 +63,8 @@ theorem isFinitePresentation_X {P : CochainComplex (OXMod.{u, u} X) ℤ}
     (hP : IsStrictlyPerfect P) (i : ℤ) : (P.X i).IsFinitePresentation :=
   isFinitePresentation_of_isDirectSummandOfFiniteFree (hP.directSummand i)
 
-/-- The degree-`a` opcycles `Coker(P^{a-1} ⟶ P^a)` of a strictly perfect complex `P` is of
-finite presentation. -/
+/-- The opcycles `Coker(P^{a-1} ⟶ P^a)` of a strictly perfect complex `P` are of finite
+presentation. -/
 theorem isFinitePresentation_opcycles {P : CochainComplex (OXMod.{u, u} X) ℤ}
     (hP : IsStrictlyPerfect P) (a : ℤ) :
     (HomologicalComplex.opcycles P a).IsFinitePresentation := by

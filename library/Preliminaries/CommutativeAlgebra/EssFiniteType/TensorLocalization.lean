@@ -2,71 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/EssFiniteType/TensorLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.EssentialFiniteness
-public import Mathlib.RingTheory.Localization.BaseChange
+public import Preliminaries.CommutativeAlgebra.Smooth.Field
 public import Preliminaries.CommutativeAlgebra.Smooth.FieldExtensionCompleteIntersectionColimit
 
 /-!
-# A field extension essentially of finite type is a localization of a global complete intersection
+# Finitely generated field extensions and complete intersections
 
-Let `F ⊆ B` be a field extension which is essentially of finite type, i.e. finitely generated as a
-field extension. Then there is an `F`-subalgebra `C ⊆ B` which is a global complete intersection
-over `F` and of which `B` is a localization; and this presentation of `B` as a localization is
-preserved by base change along any `F`-algebra `R`, so that `R ⊗[F] B` is a localization of
-`R ⊗[F] C`.
+Let `B/F` be a finitely generated field extension.
 
 ## Main results
 
-* `DCAG.EssFiniteType.exists_isGlobalCompleteIntersectionOver_isLocalization`: the subalgebra
-  `C`, with `B` the localization of `C` at the multiplicative set of elements of `C` that are
-  invertible in `B`.
-* `DCAG.EssFiniteType.isLocalization_tensorProduct`: base change of a localization,
-  `R ⊗[F] B` is the localization of `R ⊗[F] C` at the image of the multiplicative set.
+* `DCAG.EssFiniteType.exists_isGlobalCompleteIntersectionOver_isLocalization`: `B` is a localization
+  of a subalgebra `C` that is a global complete intersection over `F`.
+* `DCAG.EssFiniteType.isLocalization_tensorProduct`: a localization stays one after a base change.
 * `DCAG.EssFiniteType.exists_isGlobalCompleteIntersectionOver_isLocalization_tensorProduct`:
-  the two combined.
+  `R ⊗[F] B` is a localization of `R ⊗[F] C` for every `F`-algebra `R`.
 
 ## Implementation notes
 
-"Finitely generated as a field extension" is `Algebra.EssFiniteType F B`, which by
-`IntermediateField.fg_top_iff` says `B = F(x_1, …, x_n)` for finitely many `x_i ∈ B`.
-
-The subalgebra `C` is produced by applying
-`Subalgebra.exists_finset_subset_isGlobalCompleteIntersectionOver` to the finite set
-`Algebra.EssFiniteType.finset F B` of essential generators: that gives a global complete
-intersection `C` containing those generators, hence containing the finite-type subalgebra
-`Algebra.EssFiniteType.subalgebra F B` of which `B` is already a localization. Enlarging the
-subalgebra keeps `B` a localization, which is the private lemma
-`DCAG.EssFiniteType.isLocalization_comap_isUnit_of_le`: the surjectivity half of the universal
-property is inherited from the smaller subalgebra, and the two other halves hold for any
-subalgebra of `B`, the inverted set being by construction a set of units of `B` and the inclusion
-of a subalgebra being injective.
-
-The multiplicative set is `(IsUnit.submonoid B).comap (algebraMap C B)`, the elements of `C` which
-become invertible in `B`; this is Mathlib's choice in `Algebra.EssFiniteType.submonoid` and the
-only possible one, since the localization of `C` at anything larger is the zero ring and at
-anything smaller may be too small.
-
-For the base change the `(R ⊗[F] C)`-algebra structure on `R ⊗[F] B` is not an instance — it is
-`Algebra.TensorProduct.map (AlgHom.id F R) (IsScalarTower.toAlgHom F C B)` — so
-`isLocalization_tensorProduct` takes the structure as an instance argument together with the
-hypothesis `H` pinning its structure map to that algebra homomorphism, in the style of
-`Algebra.IsPushout.tensorProduct_tensorProduct`; a caller who builds the structure by
-`AlgHom.toAlgebra` discharges `H` by `rfl`. The combined statement existentially quantifies over
-the structure instead, as is enough for a property of the ring `R ⊗[F] B` such as being Gorenstein.
-
-The mechanism of the base change is that `Algebra.isLocalization_iff_isPushout` turns the assertion
-into the pushout square `C → B`, `R ⊗[F] C → R ⊗[F] B`, which is the right-hand square of
-```
-  F  →  C  →  B
-  ↓     ↓     ↓
-  R  → R⊗C → R⊗B
-```
-whose left-hand square and whose outer rectangle are both the defining pushout squares of a tensor
-product; so `Algebra.IsPushout.comp_iff` applies.
+The `R ⊗[F] C`-algebra structure on `R ⊗[F] B` is `DCAG.EssFiniteType.baseChangeAlgebra`, which is
+not an instance.
 
 ## References
 
@@ -80,31 +39,20 @@ open scoped TensorProduct
 
 namespace DCAG.EssFiniteType
 
-/-- **Enlarging a subalgebra keeps the ambient ring a localization of it.** If `S` is the
-localization of a subalgebra `A₀` at the elements of `A₀` invertible in `S`, and `A₀ ≤ A` is a
-larger subalgebra, then `S` is the localization of `A` at the elements of `A` invertible in `S`.
-
-Only the solvability of `z · a = a'` with `a, a' ∈ A` and `a` invertible in `S` has to be
-transported, and it is inherited from `A₀`; that the inverted elements become units is true by
-construction, and injectivity of `A → S` makes the third condition vacuous. -/
+/-- Let `A₀ ≤ A` be subalgebras of `S`. If `S` is the localization of `A₀` at the elements that are
+units in `S`, then the same holds for `A`. -/
 private theorem isLocalization_comap_isUnit_of_le {F S : Type*} [CommRing F] [CommRing S]
     [Algebra F S] {A₀ A : Subalgebra F S} (hle : A₀ ≤ A)
     (h : IsLocalization ((IsUnit.submonoid S).comap (algebraMap A₀ S)) S) :
     IsLocalization ((IsUnit.submonoid S).comap (algebraMap A S)) S := by
   rw [isLocalization_iff] at h ⊢
-  refine ⟨fun y => y.2, fun z => ?_, fun {x y} hxy => ⟨1, by rw [Subtype.ext hxy]⟩⟩
+  refine ⟨fun y ↦ y.2, fun z ↦ ?_, fun {x y} hxy ↦ ⟨1, by rw [Subtype.ext hxy]⟩⟩
   obtain ⟨⟨x, y⟩, e⟩ := h.2.1 z
   exact ⟨⟨⟨x.1, hle x.2⟩, ⟨⟨y.1.1, hle y.1.2⟩, y.2⟩⟩, e⟩
 
-/-- **A field extension essentially of finite type is a localization of a global complete
-intersection subalgebra.** Let `B/F` be an extension of fields which is finitely generated as a
-field extension. Then there is an `F`-subalgebra `C ⊆ B` which is a global complete intersection
-over `F` and such that `B` is the localization of `C` at the multiplicative set of elements of `C`
-that are invertible in `B`.
-
-The subalgebra is obtained from Tag 07BV applied to a finite set of essential generators of `B`
-over `F`: it is a global complete intersection containing a finite-type subalgebra of which `B` is
-already a localization. -/
+/-- Let `B/F` be a finitely generated field extension. Then there is a subalgebra `C ⊆ B` that is a
+global complete intersection over `F` such that `B` is the localization of `C` at the elements that
+are units in `B`. -/
 theorem exists_isGlobalCompleteIntersectionOver_isLocalization (F B : Type*) [Field F] [Field B]
     [Algebra F B] [Algebra.EssFiniteType F B] :
     ∃ C : Subalgebra F B, IsGlobalCompleteIntersectionOver F C ∧
@@ -127,25 +75,20 @@ instance: it would compete with the two tensor factors for the `Algebra (R ⊗[F
 noncomputable abbrev baseChangeAlgebra : Algebra (R ⊗[F] C) (R ⊗[F] B) :=
   (Algebra.TensorProduct.map (AlgHom.id F R) (IsScalarTower.toAlgHom F C B)).toAlgebra
 
-/-- **A localization stays a localization after base change.** Let `B` be the localization of an
-`F`-algebra `C` at a multiplicative set `M ⊆ C`, and let `R` be any `F`-algebra. Then `R ⊗[F] B`
-is the localization of `R ⊗[F] C` at the image of `M`, for the `(R ⊗[F] C)`-algebra structure on
-`R ⊗[F] B` induced by `C → B`.
-
-The structure is an instance argument pinned by `H`; `baseChangeAlgebra` is the intended value,
-for which `H` is `rfl`. -/
+/-- Let `B` be the localization of an `F`-algebra `C` at `M`, and `R` an `F`-algebra. Then
+`R ⊗[F] B` is the localization of `R ⊗[F] C` at the image of `M`. -/
 theorem isLocalization_tensorProduct (M : Submonoid C) [IsLocalization M B]
     [Algebra (R ⊗[F] C) (R ⊗[F] B)]
     (H : algebraMap (R ⊗[F] C) (R ⊗[F] B) =
       (Algebra.TensorProduct.map (AlgHom.id F R) (IsScalarTower.toAlgHom F C B)).toRingHom) :
     IsLocalization (Algebra.algebraMapSubmonoid (R ⊗[F] C) M) (R ⊗[F] B) := by
   let : Algebra C (R ⊗[F] B) := ((algebraMap B (R ⊗[F] B)).comp (algebraMap C B)).toAlgebra
-  have : IsScalarTower C B (R ⊗[F] B) := .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower C (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun c => by
+  have : IsScalarTower C B (R ⊗[F] B) := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower C (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun c ↦ by
     rw [H]; simp [RingHom.algebraMap_toAlgebra]
-  have : IsScalarTower F (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun a => by
+  have : IsScalarTower F (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun a ↦ by
     rw [H]; simp [Algebra.TensorProduct.algebraMap_apply]
-  have : IsScalarTower R (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun r => by
+  have : IsScalarTower R (R ⊗[F] C) (R ⊗[F] B) := .of_algebraMap_eq fun r ↦ by
     rw [H]; simp [Algebra.TensorProduct.algebraMap_apply]
   rw [Algebra.isLocalization_iff_isPushout M B]
   exact ((Algebra.IsPushout.comp_iff F C R (S' := R ⊗[F] C) (T' := R ⊗[F] B)).mp
@@ -157,14 +100,9 @@ section Combined
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **Clause (A) of Tag 0BJN, the localization input.** Let `B/F` be an extension of fields which
-is finitely generated as a field extension and let `R` be any `F`-algebra. Then there is an
-`F`-subalgebra `C ⊆ B` which is a global complete intersection over `F`, and a multiplicative set
-`M ⊆ C`, such that `B` is the localization of `C` at `M` and `R ⊗[F] B` is the localization of
-`R ⊗[F] C` at the image of `M`.
-
-The `(R ⊗[F] C)`-algebra structure on `R ⊗[F] B` is existentially quantified; it is the one
-induced by `C → B`, see `DCAG.EssFiniteType.baseChangeAlgebra`. -/
+/-- Let `B/F` be a finitely generated field extension and `R` an `F`-algebra. Then there are a
+subalgebra `C ⊆ B` that is a global complete intersection over `F` and a submonoid `M ⊆ C` such that
+`B` is the localization of `C` at `M` and `R ⊗[F] B` is that of `R ⊗[F] C` at the image of `M`. -/
 theorem exists_isGlobalCompleteIntersectionOver_isLocalization_tensorProduct (F B : Type*)
     [Field F] [Field B] [Algebra F B] [Algebra.EssFiniteType F B] (R : Type*) [CommRing R]
     [Algebra F R] :
@@ -179,6 +117,3 @@ theorem exists_isGlobalCompleteIntersectionOver_isLocalization_tensorProduct (F 
 end Combined
 
 end DCAG.EssFiniteType
-
-end
-

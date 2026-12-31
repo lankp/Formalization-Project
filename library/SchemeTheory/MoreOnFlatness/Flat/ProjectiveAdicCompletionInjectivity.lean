@@ -2,58 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/ProjectiveAdicCompletionInjectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.FiniteFreeTensor
+public import Preliminaries.CommutativeAlgebra.Depth.FlatFibreAssociatedPrime
 public import Preliminaries.CommutativeAlgebra.Flat.TensorProductFiniteness
 public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.FlatTensorProduct
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
-public import Preliminaries.CommutativeAlgebra.Ideal.RelativeAssassin
 public import Preliminaries.CommutativeAlgebra.Noetherian.ArtinRees
+public import Preliminaries.CommutativeAlgebra.UniversallyExact
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
-# Universal injectivity of the map into an adic completion
+# Universally injective maps to an adic completion
 
-Let `R → S` be a map of Noetherian rings, let `I ⊆ R` be an ideal and let `N` be a finite
-`S`-module. This file proves Stacks 05DL: if for every finite `R`-module `Q` and every associated
-prime `q` of `N ⊗[R] Q` the ideal `IS + q` is proper, then `N → N^∧` is universally injective as
-a map of `R`-modules.
-
-The argument is the source's. By a colimit argument it suffices to test injectivity of
-`N ⊗ Q → N^∧ ⊗ Q` on finite `R`-modules `Q`; the comparison map
-`N^∧ ⊗ Q → (N ⊗ Q)^∧` then reduces that to injectivity of `N' → (N')^∧` for the single module
-`N' = N ⊗[R] Q`, which is again finite over `S`. For such an `N'` the kernel of `N' → (N')^∧` is
-`⋂_n IⁿN' = ⋂_n (IS)ⁿN'`, and `N'` embeds into the product of its localizations at its associated
-primes (Stacks 0311), so it suffices to kill that intersection at each associated prime `q`. The
-hypothesis gives a maximal ideal above `IS + q`, and Stacks 00IQ supplies an element outside it
-which annihilates `⋂_n (IS)ⁿN'` after localization; being outside a prime above `q` it is outside
-`q`, which is exactly what is needed.
-
-Stacks 05DM is the flat case, in which the hypothesis need only be checked on the associated
-primes of the *fibres* `N ⊗[R] κ(𝔭)`: by Stacks 05C2 and Stacks 05GB the associated primes of
-`N ⊗[R] Q`, for `Q` any finite `R`-module, are already associated primes of a fibre.
+Let $R → S$ be a map of Noetherian rings, let $I$ be an ideal of $R$ and let $N$ be a finite
+$S$-module. The map from $N$ to its $I$-adic completion is universally injective over $R$ if
+$IS + \mathfrak q$ is proper for all associated primes $\mathfrak q$ of the modules $N ⊗_R Q$. If
+$N$ is flat over $R$, the associated primes of the fibres $N ⊗_R κ(\mathfrak p)$ suffice.
 
 ## Main results
 
-* `AdicCompletion.universallyInjective_of_associatedPrimes`: Stacks 05DL.
-* `AdicCompletion.universallyInjective_of_flat_of_fibre_associatedPrimes`: Stacks 05DM.
-
-## Implementation notes
-
-The extended ideal `IS` of the source is `I.map (algebraMap R S)` and `IS + q` is the supremum of
-ideals. Associatedness in the hypothesis is `IsAssociatedPrimeStacks`, the source's definition;
-the proof converts it to Mathlib's `associatedPrimes` where the library API is stated that way.
-The tensor product is written `N ⊗[R] Q`, with `N` on the left, so that it carries its standard
-`S`-module structure.
-
-The reduction to finite `Q` is `injective_rTensor_of_finite_test` and is carried out by hand
-rather than by citing Stacks 058K: that lemma is stated for a ring and modules in a single
-universe, whereas the statement here lets the module universe be independent of the universe of
-`R`.
+* `AdicCompletion.universallyInjective_of_associatedPrimes`: the criterion with the modules
+  $N ⊗_R Q$
+* `AdicCompletion.universallyInjective_of_flat_of_fibre_associatedPrimes`: the criterion with the
+  fibres
 
 ## References
 
@@ -69,72 +47,63 @@ universe u v w
 
 namespace AdicCompletion
 
-/-- The source's `IsAssociatedPrimeStacks` agrees with Mathlib's `associatedPrimes`. -/
-private theorem isAssociatedPrimeStacks_iff_mem_associatedPrimes {S M : Type*} [CommRing S]
-    [IsNoetherianRing S] [AddCommGroup M] [Module S M] {q : Ideal S} :
-    IsAssociatedPrimeStacks S M q ↔ q ∈ associatedPrimes S M := by
-  rw [AssociatedPrimes.mem_iff, isAssociatedPrime_iff]
-  refine and_congr_right fun _ => exists_congr fun m => ?_
-  rw [eq_comm, Submodule.colon_span]
+/-- For a module `M` over an `R`-algebra `S`, the kernel of the map to the `I`-adic completion is
+contained in the intersection of the submodules `(IS)ⁿ M`. -/
+private theorem mem_krullIntersection_of_mem_ker_of {R : Type u} [CommRing R] {I : Ideal R}
+    {S : Type v} [CommRing S] [Algebra R S] {M : Type w} [AddCommGroup M] [Module R M]
+    [Module S M] [IsScalarTower R S M] {x : M}
+    (hx : x ∈ LinearMap.ker (AdicCompletion.of I M)) :
+    x ∈ krullIntersection M (I.map (algebraMap R S)) := by
+  rw [krullIntersection, Submodule.mem_iInf]
+  intro n
+  have hv := congrArg (fun z : AdicCompletion I M ↦ z.val n) (LinearMap.mem_ker.mp hx)
+  simp only [AdicCompletion.of_apply] at hv
+  have hn : x ∈ I ^ n • (⊤ : Submodule R M) := (Submodule.Quotient.mk_eq_zero _).mp hv
+  have hrestrict : I ^ n • (⊤ : Submodule R M) =
+      (I.map (algebraMap R S) ^ n • (⊤ : Submodule S M)).restrictScalars R := by
+    simpa [← Ideal.map_pow] using
+      (Ideal.smul_restrictScalars (I := I ^ n) (N := (⊤ : Submodule S M))).symm
+  rwa [hrestrict] at hn
 
-/-- The special case of Stacks 05DL in which the test module is trivial: for a finite module `M`
-over a Noetherian `R`-algebra `S`, if `IS + q` is proper for every associated prime `q` of `M`,
-then `M → M^∧` is injective. -/
+/-- Let `M` be a finite module over a Noetherian ring and let `p` be a prime with `J + p` proper.
+The intersection of the submodules `Jⁿ M` vanishes in the localization at `p`. -/
+private theorem mkLinearMap_eq_zero_of_mem_krullIntersection {S : Type v} [CommRing S]
+    [IsNoetherianRing S] {M : Type w} [AddCommGroup M] [Module S M] [Module.Finite S M]
+    {J p : Ideal S}
+    [hp : p.IsPrime] (h : J ⊔ p ≠ ⊤) {x : M} (hx : x ∈ krullIntersection M J) :
+    LocalizedModule.mkLinearMap p.primeCompl M x = 0 := by
+  obtain ⟨q, hqmax, hpq⟩ := Ideal.exists_le_maximal (J ⊔ p) h
+  have : q.IsPrime := hqmax.isPrime
+  obtain ⟨f, hfq, hloc⟩ :=
+    exists_notMem_localized_krullIntersection_eq_bot (M := M) J q (le_sup_left.trans hpq)
+  have hmem : LocalizedModule.mkLinearMap (Submonoid.powers f) M x ∈
+      (krullIntersection M J).localized (Submonoid.powers f) :=
+    (Submodule.mem_localized' ..).mpr ⟨x, hx, 1, by simp⟩
+  rw [hloc, Submodule.mem_bot] at hmem
+  obtain ⟨r, hrpow, hr⟩ := LocalizedModule.mem_ker_mkLinearMap_iff.mp (LinearMap.mem_ker.mpr hmem)
+  refine LinearMap.mem_ker.mp
+    (LocalizedModule.mem_ker_mkLinearMap_iff.mpr ⟨r, fun hrp ↦ ?_, hr⟩)
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff r f).mp hrpow
+  exact hfq (le_sup_right.trans hpq (hp.mem_of_pow_mem n (hn ▸ hrp)))
+
+/-- Let `M` be a finite module over a Noetherian `R`-algebra `S`. If `IS + q` is proper for every
+associated prime `q` of `M`, then the map to the `I`-adic completion is injective. -/
 private theorem injective_of_associatedPrimes {R : Type u} [CommRing R] (I : Ideal R)
     {S : Type v} [CommRing S] [Algebra R S] {M : Type w} [AddCommGroup M] [Module R M]
     [Module S M] [IsScalarTower R S M] [IsNoetherianRing S] [Module.Finite S M]
-    (h : ∀ q : Ideal S, IsAssociatedPrimeStacks S M q → I.map (algebraMap R S) ⊔ q ≠ ⊤) :
+    (h : ∀ q : Ideal S, IsStrictlyAssociatedPrime S M q → I.map (algebraMap R S) ⊔ q ≠ ⊤) :
     Function.Injective (AdicCompletion.of I M) := by
-  classical
-  set J : Ideal S := I.map (algebraMap R S) with hJ
-  intro x y hxy
-  have hker : x - y ∈ LinearMap.ker (AdicCompletion.of I M) := by
-    rw [LinearMap.mem_ker, map_sub, hxy, sub_self]
-  -- The kernel of `M → M^∧` is `⋂_n IⁿM`, which as a set is `⋂_n (IS)ⁿM`.
-  have hxJ : x - y ∈ krullIntersection M J := by
-    rw [krullIntersection, Submodule.mem_iInf]
-    intro n
-    have hv := congrArg (fun z : AdicCompletion I M => z.val n) (LinearMap.mem_ker.mp hker)
-    simp only [AdicCompletion.of_apply] at hv
-    have hn : x - y ∈ I ^ n • (⊤ : Submodule R M) := (Submodule.Quotient.mk_eq_zero _).mp hv
-    have hrestrict : I ^ n • (⊤ : Submodule R M) =
-        (J ^ n • (⊤ : Submodule S M)).restrictScalars R := by
-      simpa [hJ, ← Ideal.map_pow] using
-        (Ideal.smul_restrictScalars (I := I ^ n) (N := (⊤ : Submodule S M))).symm
-    rwa [hrestrict] at hn
-  -- It dies in every localization at an associated prime.
-  have hlocal : ∀ p : associatedPrimes S M,
-      LocalizedModule.mkLinearMap p.1.primeCompl M (x - y) = 0 := by
-    intro p
-    have hp : IsAssociatedPrimeStacks S M p.1 :=
-      isAssociatedPrimeStacks_iff_mem_associatedPrimes.mpr p.2
-    obtain ⟨q, hqmax, hpq⟩ := Ideal.exists_le_maximal (J ⊔ p.1) (h p.1 hp)
-    have : q.IsPrime := hqmax.isPrime
-    obtain ⟨f, hfq, hloc⟩ :=
-      exists_notMem_localized_krullIntersection_eq_bot (M := M) J q (le_sup_left.trans hpq)
-    have hmem : LocalizedModule.mkLinearMap (Submonoid.powers f) M (x - y) ∈
-        (krullIntersection M J).localized (Submonoid.powers f) := by
-      change LocalizedModule.mkLinearMap (Submonoid.powers f) M (x - y) ∈
-        Submodule.localized' (Localization (Submonoid.powers f)) (Submonoid.powers f)
-          (LocalizedModule.mkLinearMap (Submonoid.powers f) M) (krullIntersection M J)
-      rw [Submodule.mem_localized']
-      exact ⟨x - y, hxJ, 1, by simp⟩
-    have hmem' : LocalizedModule.mkLinearMap (Submonoid.powers f) M (x - y) ∈
-        (⊥ : Submodule (Localization (Submonoid.powers f))
-          (LocalizedModule (Submonoid.powers f) M)) := by
-      simpa [hloc] using hmem
-    obtain ⟨r, hrpow, hr⟩ := LocalizedModule.mem_ker_mkLinearMap_iff.mp
-      (LinearMap.mem_ker.mpr ((Submodule.mem_bot _).mp hmem'))
-    refine (LinearMap.mem_ker (f := LocalizedModule.mkLinearMap p.1.primeCompl M)).mp
-      (LocalizedModule.mem_ker_mkLinearMap_iff.mpr ⟨r, fun hrp => ?_, hr⟩)
-    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff r f).mp hrpow
-    exact hfq (le_sup_right.trans hpq (hp.1.mem_of_pow_mem n (hn ▸ hrp)))
-  have hass : assMap S M (x - y) = 0 := by
-    ext p
-    simpa [assMap] using hlocal p
-  exact sub_eq_zero.mp (zero_at_ass_zero S M (by simpa using hass))
+  refine (injective_iff_map_eq_zero _).mpr fun x hx ↦ toPiLocalizedModuleAssociatedPrimes_injective
+    S M ?_
+  suffices toPiLocalizedModuleAssociatedPrimes S M x = 0 by simpa using this
+  ext p
+  have hp := (DCAG.Depth.isAssociatedPrimeStacks_iff_mem_associatedPrimes _).mpr p.2
+  have : p.1.IsPrime := hp.1
+  simpa [toPiLocalizedModuleAssociatedPrimes] using mkLinearMap_eq_zero_of_mem_krullIntersection
+    (h p.1 hp)
+    (mem_krullIntersection_of_mem_ker_of hx)
 
-/-- Enlarging a submodule of the right-hand tensor factor keeps an element in the range. -/
+/-- If an element of `N ⊗ Q` comes from `N ⊗ K₁` and `K₁ ≤ K₂`, then it comes from `N ⊗ K₂`. -/
 private theorem range_lTensor_subtype_mono {R : Type u} [CommRing R] {N Q : Type*}
     [AddCommGroup N] [Module R N] [AddCommGroup Q] [Module R Q] {K₁ K₂ : Submodule R Q}
     (hK : K₁ ≤ K₂) {x : N ⊗[R] Q} (hx : x ∈ LinearMap.range (K₁.subtype.lTensor N)) :
@@ -142,8 +111,8 @@ private theorem range_lTensor_subtype_mono {R : Type u} [CommRing R] {N Q : Type
   rw [← Submodule.subtype_comp_inclusion _ _ hK, LinearMap.lTensor_comp] at hx
   exact LinearMap.range_comp_le_range _ _ hx
 
-/-- An element of `N ⊗ K` already comes from `N ⊗ K'` for a finitely generated `K' ≤ K`: only the
-finitely many elements of `K` appearing in a representation as a sum of tensors are needed. -/
+/-- An element of `N ⊗ Q` that comes from `N ⊗ K` comes from `N ⊗ K'` for a finitely generated
+submodule `K'` of `K`. -/
 private theorem exists_fg_le_of_mem_range_lTensor {R : Type u} [CommRing R] {N Q : Type*}
     [AddCommGroup N] [Module R N] [AddCommGroup Q] [Module R Q] (K : Submodule R Q)
     {x : N ⊗[R] Q} (hx : x ∈ LinearMap.range (K.subtype.lTensor N)) :
@@ -180,9 +149,8 @@ private theorem lTensor_rTensor_comm {R : Type u} [CommRing R] {M N P Q : Type*}
   rw [← LinearMap.comp_apply, ← LinearMap.comp_apply, LinearMap.rTensor_comp_lTensor,
     LinearMap.lTensor_comp_rTensor]
 
-/-- The `lTensor` form of `Submodule.FG.exists_rTensor_fg_inclusion_eq`: two elements of `N ⊗ Q₀`,
-for `Q₀` finitely generated, with the same image in `N ⊗ Q` already agree in `N ⊗ Q₁` for some
-finitely generated `Q₁` above `Q₀`. -/
+/-- Let `Q₀` be a finitely generated submodule of `Q`. Two elements of `N ⊗ Q₀` with the same image
+in `N ⊗ Q` have the same image in `N ⊗ Q₁` for some finitely generated `Q₁` containing `Q₀`. -/
 private theorem exists_fg_lTensor_inclusion_eq {R : Type u} [CommRing R] {N Q : Type*}
     [AddCommGroup N] [Module R N] [AddCommGroup Q] [Module R Q] {Q₀ : Submodule R Q}
     (h₀ : Q₀.FG) {x y : N ⊗[R] Q₀} (hxy : Q₀.subtype.lTensor N x = Q₀.subtype.lTensor N y) :
@@ -194,9 +162,8 @@ private theorem exists_fg_lTensor_inclusion_eq {R : Type u} [CommRing R] {N Q : 
   refine ⟨Q₁, hfg, hle, (TensorProduct.comm R N Q₁).injective ?_⟩
   rw [comm_lTensor, comm_lTensor, heq]
 
-/-- Injectivity of `f ⊗ id_Q` for all *finite* `Q` already gives it for all `Q`: both an element
-of the kernel and the vanishing of its image are witnessed on a finitely generated submodule
-of `Q`. -/
+/-- If `f ⊗ id_Q` is injective for all finite modules `Q`, then it is injective for all modules `Q`.
+-/
 private theorem injective_rTensor_of_finite_test {R : Type u} [CommRing R] {M N : Type*}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (f : M →ₗ[R] N)
     (hfinite : ∀ (Q : Type w) [AddCommGroup Q] [Module R Q] [Module.Finite R Q],
@@ -219,20 +186,15 @@ private theorem injective_rTensor_of_finite_test {R : Type u} [CommRing R] {M N 
   rw [← hz₀, ← Submodule.subtype_comp_inclusion _ _ hle, LinearMap.lTensor_comp,
     LinearMap.comp_apply, h₁, _root_.map_zero]
 
-/-- **Stacks Project, Tag 05DL.** Let `R → S` be a map of Noetherian rings, let `I ⊆ R` be an
-ideal and let `N` be a finite `S`-module. If for every finite `R`-module `Q` and every associated
-prime `q` of `N ⊗[R] Q` the ideal `IS + q` is proper, then the canonical map from `N` to its
-`I`-adic completion is universally injective as a map of `R`-modules. -/
-@[stacks 05DL "`IS` is `I.map (algebraMap R S)` and `IS + 𝔮` is a supremum of ideals; associatedness
-is `IsAssociatedPrimeStacks`, the source's definition; the tensor product is written `N ⊗[R] Q`,
-with `N` on the left, so that it carries its standard `S`-module structure. The source's
-hypothesis that `R` be Noetherian is dropped: the argument runs entirely over `S`, using Tag 00IQ
-and Tag 0311 there, so this is strictly more general than the source's statement."]
+/-- Let `S` be a Noetherian `R`-algebra, let `I` be an ideal of `R` and let `N` be a finite
+`S`-module. If `IS + q` is proper for every finite `R`-module `Q` and every associated prime `q` of
+`N ⊗[R] Q`, then the map from `N` to its `I`-adic completion is universally injective over `R`. -/
+@[stacks 05DL]
 theorem universallyInjective_of_associatedPrimes {R : Type u} [CommRing R] (I : Ideal R)
     {S : Type v} [CommRing S] [Algebra R S] {N : Type w} [AddCommGroup N] [Module R N]
     [Module S N] [IsScalarTower R S N] [IsNoetherianRing S] [Module.Finite S N]
     (h : ∀ (Q : Type w) [AddCommGroup Q] [Module R Q] [Module.Finite R Q] (q : Ideal S),
-      IsAssociatedPrimeStacks S (N ⊗[R] Q) q → I.map (algebraMap R S) ⊔ q ≠ ⊤) :
+      IsStrictlyAssociatedPrime S (N ⊗[R] Q) q → I.map (algebraMap R S) ⊔ q ≠ ⊤) :
     UniversallyInjective (AdicCompletion.of I N) := by
   classical
   have hfinite : ∀ (Q : Type w) [AddCommGroup Q] [Module R Q] [Module.Finite R Q],
@@ -250,9 +212,8 @@ theorem universallyInjective_of_associatedPrimes {R : Type u} [CommRing R] (I : 
     exact fun x y hxy => (hcomp ▸ hOf) (congrArg (adicCompletionTensorMap I N Q) hxy)
   exact fun Q _ _ => injective_rTensor_of_finite_test (AdicCompletion.of I N) hfinite Q
 
-/-- For `N` flat over `R`, the hypothesis of Stacks 05DL on all finite test modules follows from
-its special case on the fibres `N ⊗[R] κ(𝔭)`: every associated prime of `N ⊗[R] Q` is an
-associated prime of such a fibre, by Stacks 05C2 and Stacks 05GB. -/
+/-- Let `N` be flat over `R`. If `IS + q` is proper for the associated primes `q` of the fibres
+`N ⊗[R] κ(p)`, then it is proper for the associated primes of the modules `N ⊗[R] Q`. -/
 private theorem proper_of_fibre_associatedPrimes {R S N : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup N] [Module S N] [Module R N] [IsScalarTower R S N]
     [IsNoetherianRing R] [IsNoetherianRing S] [Module.Flat R N] (I : Ideal R)
@@ -260,10 +221,10 @@ private theorem proper_of_fibre_associatedPrimes {R S N : Type*} [CommRing R] [C
         (N ⊗[R] (PrimeSpectrum.comap (algebraMap R S) q).asIdeal.ResidueField) →
       I.map (algebraMap R S) ⊔ q.asIdeal ≠ ⊤) :
     ∀ (Q : Type*) [AddCommGroup Q] [Module R Q] (q : Ideal S),
-      IsAssociatedPrimeStacks S (N ⊗[R] Q) q → I.map (algebraMap R S) ⊔ q ≠ ⊤ := by
+      IsStrictlyAssociatedPrime S (N ⊗[R] Q) q → I.map (algebraMap R S) ⊔ q ≠ ⊤ := by
   intro Q _ _ q hq
   have hqa : q ∈ associatedPrimes S (N ⊗[R] Q) :=
-    isAssociatedPrimeStacks_iff_mem_associatedPrimes.mp hq
+    (DCAG.Depth.isAssociatedPrimeStacks_iff_mem_associatedPrimes _).mp hq
   let qs : PrimeSpectrum S := ⟨q, (AssociatedPrimes.mem_iff.mp hqa).1⟩
   have hq' : qs ∈ (⋃ p ∈ {p : PrimeSpectrum R | p.asIdeal ∈ associatedPrimes R Q},
       PrimeSpectrum.comap (algebraMap S (S ⊗[R] p.asIdeal.ResidueField)) ''
@@ -286,15 +247,11 @@ private theorem proper_of_fibre_associatedPrimes {R S N : Type*} [CommRing R] [C
     exact ⟨Qp, hQp, hqs⟩
   simpa [qs] using h qs hfibre
 
-/-- **Stacks Project, Tag 05DM.** Let `R → S` be a map of Noetherian rings, let `I ⊆ R` be an
-ideal and let `N` be a finite `S`-module which is flat over `R`. If for every prime `𝔮` of `S`
-which is an associated prime of the fibre `N ⊗[R] κ(𝔭)`, where `𝔭 = R ∩ 𝔮`, the ideal `IS + 𝔮` is
-proper, then the canonical map from `N` to its `I`-adic completion is universally injective as a
-map of `R`-modules. -/
-@[stacks 05DM "`IS` is `I.map (algebraMap R S)` and `IS + 𝔮` is a supremum of ideals; the
-contraction `𝔭 = R ∩ 𝔮` is `PrimeSpectrum.comap (algebraMap R S) 𝔮`, and `κ(𝔭)` is its
-`ResidueField`; the tensor product is written `N ⊗[R] κ(𝔭)`, with `N` on the left, so that it
-carries its standard `S`-module structure."]
+/-- Let `R → S` be a map of Noetherian rings, let `I` be an ideal of `R` and let `N` be a finite
+`S`-module that is flat over `R`. If `IS + q` is proper for every prime `q` of `S` that is an
+associated prime of the fibre `N ⊗[R] κ(p)` over `p = R ∩ q`, then the map from `N` to its `I`-adic
+completion is universally injective over `R`. -/
+@[stacks 05DM]
 theorem universallyInjective_of_flat_of_fibre_associatedPrimes {R : Type u} {S : Type v}
     [CommRing R] [CommRing S] [Algebra R S] (I : Ideal R) (N : Type w) [AddCommGroup N]
     [Module S N] [Module R N] [IsScalarTower R S N] [IsNoetherianRing R] [IsNoetherianRing S]

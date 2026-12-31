@@ -7,7 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.DerivedTensorResidueFieldSkyscraper
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalkPseudoCoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CoherentModuleStalk
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
 public import Preliminaries.SheavesOfModules.StalkSkyscraperAdjunction
 public import SchemeTheory.PropertiesOfSchemes.StalkRingComparison

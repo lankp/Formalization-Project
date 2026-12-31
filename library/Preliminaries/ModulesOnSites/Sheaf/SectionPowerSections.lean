@@ -2,71 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SectionPowerSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingOpen.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.SectionPowerMorphism
 public import Preliminaries.ModulesOnSites.Sheaf.TwistActionMorphism
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPowerIntegerCoherence
 public import Preliminaries.SheavesOfModules.InverseSection.TensorPowerSection
 
 /-!
-# Multiplication by a power of a section, read on sections
-
-Let `O` be a sheaf of commutative rings on a site, `L` an invertible `O`-module in the sense of
-[Stacks, Tag 01CS] and `F` an arbitrary `O`-module. Multiplication by a morphism
-`t : O ⟶ L^{⊗ n}` is the morphism `DCAG.SheafOfModules.sectionPowerAction`, defined as the
-inverse of the right unit constraint followed by left whiskering. This file computes it **on
-sections**: over every object it sends `x` to `x ⊗ t(1)`.
-
-Three consequences follow, and all three are steps of the comparison map of
-[Stacks, Tag 09MR].
-
-* Multiplication by `t` depends only on the value of `t` on the unit section over the terminal
-  object, the counterpart for `sectionPowerAction` of
-  `DCAG.SheafOfModules.twistActionHom_congr`.
-* Multiplying by `t` and then multiplying the resulting twist by `s : O ⟶ L^{⊗ m}` is
-  multiplying by the product morphism `DCAG.SheafOfModules.tensorPowerMulHom` -- **with no
-  reindexing comparison**, because the degrees match on the nose.
-* The successor rule cutting out the powers of a global section is, on the unit section, the
-  product of homogeneous sections of [Stacks, Tag 01CV].
-
-## Main results
-
-* `DCAG.SheafOfModules.SectionPower.tensorSectionHom_app`: multiplication by a morphism out of
-  the structure sheaf sends `x` to `x ⊗ t(1)`.
-* `DCAG.SheafOfModules.SectionPower.sectionPowerAction_app`: the same for
-  `DCAG.SheafOfModules.sectionPowerAction`.
-* `DCAG.SheafOfModules.SectionPower.sectionPowerAction_congr`: multiplication by a power
-  depends only on the value of the representing morphism over the terminal object.
-* `DCAG.SheafOfModules.SectionPower.sectionPowerAction_comp_actionHom`: **multiplying by `t`
-  and then by `s` is multiplying by the product.**
-* `DCAG.SheafOfModules.SectionPower.sectionPowerAction_comp_actionOf`: the same with the
-  second factor given by a global section rather than by a morphism.
-* `DCAG.SheafOfModules.SectionPower.sectionPowerSucc_app_one`: **the successor rule, read on
-  the unit section**, as the product of homogeneous sections.
-
-## Implementation notes
-
-`DCAG.SheafOfModules.sectionPowerAction` and the middle factor of
-`DCAG.SheafOfModules.sectionPowerSucc` are the *same* construction with different targets --
-`DCAG.InverseSection.tensorSectionHom` -- so the section formula is proved once, for that, and
-specialized twice. Its proof is the inverse of `tensorLeftFunctorObjUnitIso_hom_app` together
-with `DCAG.SheafOfModules.tensorSections_tensorMapAt`; the identification of
-`(tensorLeftFunctor O hO F).map σ` with the tensor bifunctor applied to `(𝟙 F, σ)` is `rfl`.
-
-`DCAG.SheafOfModules.SectionPower.sheafUnitHomEquiv_symm_app_one` is the sheaf-level
-counterpart over an arbitrary site of the presheaf-level
-`DCAG.SheafOfModules.unitHomEquiv_symm_app_one` of
-`library/Preliminaries/ModulesOnSites/Sheaf/InvertibleLocalSummand.lean`, which is why it
-carries a different name: neither subsumes the other.
+# Multiplication by powers of a section on sections
 
 ## References
 
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 09MR](https://stacks.math.columbia.edu/tag/09MR)
 -/
 
 @[expose] public noncomputable section
@@ -91,16 +43,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
-/-- **The morphism out of the structure sheaf determined by a global section takes the unit
-section to that section.** This is the sheaf-level counterpart, over an arbitrary site, of the
-presheaf-level `DCAG.SheafOfModules.unitHomEquiv_symm_app_one`. -/
+/-- The morphism `O ⟶ M` of a global section `s` takes `1` to `s`. -/
 theorem sheafUnitHomEquiv_symm_app_one (M : SheafOfModules.{w} (structureSheaf O hO))
     (s : M.sections) (U : Cᵒᵖ) :
     (M.unitHomEquiv.symm s).val.app U (1 : O.obj U) = s.eval U := by
   conv_rhs => rw [← M.unitHomEquiv.apply_symm_apply s]
   exact (SheafOfModules.unitHomEquiv_apply_coe M _ U).symm
 
-/-- **Multiplication by a morphism `σ : O ⟶ N` sends a section `x` to `x ⊗ σ(1)`.** -/
+/-- Multiplication by `σ : O ⟶ N` sends `x` to `x ⊗ σ(1)`. -/
 theorem tensorSectionHom_app (F N : SheafOfModules.{w} (structureSheaf O hO))
     (σ : SheafOfModules.unit (structureSheaf O hO) ⟶ N) (U : Cᵒᵖ) (x : F.val.obj U) :
     (DCAG.InverseSection.tensorSectionHom O hO F N σ).val.app U x =
@@ -119,19 +69,19 @@ theorem tensorSectionHom_app (F N : SheafOfModules.{w} (structureSheaf O hO))
           (1 : O.obj U)) = x :=
       (tensorLeftFunctorObjUnitIso_hom_app O hO F U x 1).trans (one_smul _ x)
     refine (congrArg
-      (fun y => (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).inv.val.app U y)
+      (fun y ↦ (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).inv.val.app U y)
       hh).symm.trans ?_
     change (((DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).hom ≫
       (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).inv).val.app U
       (tensorSectionsAt O hO U F (SheafOfModules.unit (structureSheaf O hO)) x
         (1 : O.obj U))) = _
-    exact congrArg (fun morphism => morphism.val.app U
+    exact congrArg (fun morphism ↦ morphism.val.app U
       (tensorSectionsAt O hO U F (SheafOfModules.unit (structureSheaf O hO)) x
         (1 : O.obj U))) (DCAG.SheafOfModules.tensorLeftFunctorObjUnitIso O hO F).hom_inv_id
 
 variable (L : SheafOfModules.{w} (structureSheaf O hO))
 
-/-- **Multiplication by the power of a section represented by `t` sends `x` to `x ⊗ t(1)`.** -/
+/-- Multiplication by a power `t` of a section sends `x` to `x ⊗ t(1)`. -/
 theorem sectionPowerAction_app
     [((Tensor.sheafTensor.{_, _, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
@@ -148,10 +98,7 @@ section Terminal
 
 variable [HasTerminal C]
 
-/-- **Multiplication by a power of a section depends only on the value of the representing
-morphism on the unit section over the terminal object.** The value over any other object is the
-restriction of that one, so this is the counterpart for `sectionPowerAction` of
-`DCAG.SheafOfModules.twistActionHom_congr`. -/
+/-- Multiplication by a power of a section depends only on its global value. -/
 theorem sectionPowerAction_congr
     [((Tensor.sheafTensor.{_, _, w, w, w}
       ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
@@ -175,10 +122,7 @@ variable [DCAG.SheafOfModules.IsInvertible O hO L]
     ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).flip.obj
       L).IsEquivalence]
 
-/-- **Multiplying by `t : O ⟶ L^{⊗ j}` and then multiplying the resulting twist by
-`s : O ⟶ L^{⊗ n}` is multiplying by the product morphism.** No reindexing comparison appears:
-both sides land in the twist by `L^{⊗ (n + j)}`, and on a section `x` both give
-`x ⊗ (s(1) · t(1))`. -/
+/-- Multiplication by `t` and then by `s` is multiplication by their product. -/
 theorem sectionPowerAction_comp_actionHom
     (F : SheafOfModules.{w} (structureSheaf O hO)) (n j : ℤ)
     (s : SheafOfModules.unit (structureSheaf O hO) ⟶ TensorPower.tensorPower O hO L n)
@@ -195,10 +139,7 @@ theorem sectionPowerAction_comp_actionHom
 
 variable [HasTerminal C]
 
-/-- **Multiplying by `t` and then by a global section `σ` of `L^{⊗ n}` is multiplying by the
-product morphism of `σ` with `t`.** This is `sectionPowerAction_comp_actionHom` with the second
-factor given by a section, which is the form the graded module action of [Stacks, Tag 01CV]
-takes. -/
+/-- Multiplication by `t` and then by a global section `σ` is multiplication by their product. -/
 theorem sectionPowerAction_comp_actionOf
     (F : SheafOfModules.{w} (structureSheaf O hO)) (n j : ℤ)
     (σ : (TensorPower.tensorPower O hO L n).val.obj (op (⊤_ C)))
@@ -210,12 +151,7 @@ theorem sectionPowerAction_comp_actionOf
   sectionPowerAction_comp_actionHom O hO L F n j _ t
 
 omit [HasTerminal C] in
-/-- **The successor rule for the powers of a global section, read on the unit section.** The
-morphism `sⁿ⁺¹` obtained from `t` by adjoining one copy of `s` takes the unit section to the
-product, in the sense of [Stacks, Tag 01CV], of the value of `t` with the degree-one homogeneous
-section attached to `s`. The product of a section of `L^{⊗ n}` with one of `L^{⊗ 1}` is
-multiplication by the first power, which is the successor comparison of the defining iteration
-(`DCAG.SheafOfModules.TensorPower.coherentMulIso_one_right`). -/
+/-- The power `s^{n+1}` is `s^n ⊗ s` on `1`. -/
 theorem sectionPowerSucc_app_one (s : L.sections) (n : ℤ)
     (t : SheafOfModules.unit (structureSheaf O hO) ⟶ TensorPower.tensorPower O hO L n)
     (U : Cᵒᵖ) :
@@ -245,5 +181,3 @@ theorem sectionPowerSucc_app_one (s : L.sections) (n : ℤ)
   rfl
 
 end DCAG.SheafOfModules.SectionPower
-
-end

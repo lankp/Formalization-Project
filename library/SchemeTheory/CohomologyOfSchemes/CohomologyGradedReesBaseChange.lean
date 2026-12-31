@@ -2,77 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FormalFunctions/CohomologyGradedReesBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.Proper
-public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealizationModuleDirectSum
 public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealizationFiniteType
-public import SchemeTheory.Divisors.ReesAlgebraSheafFiniteType
-public import SchemeTheory.Divisors.ReesAlgebraTotalModule
-public import SchemeTheory.MorphismsOfSchemes.QcohLimits.RestrictScalars
-public import SchemeTheory.MorphismsOfSchemes.RelativeSpecQcohEquivalence.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.GradedAlgebraSheafQuasicoherent
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeDominating.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedRealizationModuleDirectSum
 public import SchemeTheory.CohomologyOfSchemes.CohomologyGradedReesFinite
 public import SchemeTheory.CohomologyOfSchemes.GradedProperCohomology.ProperCohomologyFiniteness
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Divisors.ReesAlgebraSheafFiniteType
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecQcohEquivalence.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeDominating.Basic
 
 /-!
-# The two index sets of the graded cohomology, and Tag 0897 part (1) for the Rees algebra
+# The graded cohomology and the relative spectrum of the Rees algebra
 
-For a graded module `M` over `⨁ₙ ℐⁿ` on a scheme `X` over `Spec A`, the `ℕ`-indexed sum
-`⨁_{n : ℕ} Hᵖ(X, Mₙ)` and the `ℤ`-indexed sum
-`DCAG.AlgebraicGeometry.GradedProperCohomology.gradedCohomologySum M p = ⨁_{n : ℤ} Hᵖ(X, Mₙ)`
-agree when the negative pieces of `M` vanish. Through this comparison, finiteness of
-`⨁_{n : ℕ} Hᵖ(X, Mₙ)` over `B = ⨁_{n : ℕ} Iⁿ` ([Stacks, Tag 02O8]'s hypothesis) follows from
-[Stacks, Tag 0897] part (1), given a proper `f' : X' ⟶ Spec B`, a coherent `𝒪_{X'}`-module `F'`
-and a `B`-linear comparison of `⨁ₙ Hᵖ(X, Mₙ)` with `Hᵖ(X', F')`.
-
-The file also constructs the relative spectrum `X' = Spec_X(⨁ₙ ℐⁿ)` and the quasi-coherent
-`𝒪_{X'}`-module `F'` with `π_* F' ≅ ⨁ₙ Mₙ`.
+Let `X` be proper over `Spec A` with `A` Noetherian, `I` an ideal, `ℐ = I 𝒪_X`, and `M` a
+quasi-coherent graded module of finite type over `⨁ₙ ℐⁿ` without negative pieces.  Let `X'` be the
+relative spectrum of `⨁ₙ ℐⁿ` over `X`, and `F'` the module on `X'` with direct image `⨁ₙ Mₙ`.  If
+`⨁ₙ Hᵖ(X, Mₙ)` is isomorphic to `Hᵖ(X', F')` over the Rees algebra `B` of `I`, then it is finite
+over `B`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.FormalFunctions.natToIntSum`: the comparison
-  `⨁_{n : ℕ} Hᵖ(X, Mₙ) ⟶ ⨁_{n : ℤ} Hᵖ(X, Mₙ)`, an additive map.
-* `DCAG.Cohomology.FormalFunctions.intToNatSum`: its retraction, restriction of a `ℤ`-indexed
-  family along `ℕ ↪ ℤ` (`DFinsupp.comapDomain`).
-* `DCAG.Cohomology.FormalFunctions.natIntSumEquiv`: the two sums agree when the negative
-  pieces of `M` are zero objects.
-* `DCAG.Cohomology.FormalFunctions.moduleOfAddEquiv`: a module structure transported along an
-  additive equivalence.
-* `DCAG.Cohomology.FormalFunctions.isQuasicoherent_reesAlgebraSheaf`: `⨁ₙ ℐⁿ` is
-  quasi-coherent as a sheaf of commutative `𝒪_X`-algebras.
-* `DCAG.Cohomology.FormalFunctions.reesRelativeSpec`: `X' = Spec_X(⨁ₙ ℐⁿ)`, with its affine
-  structure morphism and the identification `π_* 𝒪_{X'} ≅ ⨁ₙ ℐⁿ` (`reesRelativeSpecIso`).
-* `DCAG.Cohomology.FormalFunctions.reesBaseChangeModule`: `F'`, the quasi-coherent
-  `𝒪_{X'}`-module with `π_* F' ≅ ⨁ₙ Mₙ` (`reesBaseChangeModuleIso`).
-* `DCAG.Cohomology.FormalFunctions.reesSpecToBase`: the structure morphism
-  `Spec(B) ⟶ Spec(A)` of the Rees algebra.
+* `natIntSumEquiv`: the sums over natural numbers and over integers agree.
+* `reesRelativeSpec`, `reesBaseChangeModule`: the scheme `X'` and the module `F'`.
+* `gradedCohomologySumModuleRees`: the action of `B` on the cohomology.
 
 ## Main results
 
-* `DCAG.Cohomology.FormalFunctions.isCohomologyReesFiniteOfGradedModule_of_baseChange`:
-  [Stacks, Tag 02O8]'s hypothesis at one graded module, from a proper `f' : X' ⟶ Spec B`, a
-  coherent `F'` on `X'` and a `B`-linear comparison of `⨁ₙ Hᵖ(X, Mₙ)` with `Hᵖ(X', F')`.
-* `DCAG.Cohomology.FormalFunctions.isCohomologyReesFiniteOfGradedModule_of_closedImmersion`:
-  the same, with the proper morphism `f'` replaced by a closed immersion
-  `j : X' ⟶ Spec(B) ×_{Spec A} X`.
-* `DCAG.Cohomology.FormalFunctions.isProper_comp_pullbackFst_of_isClosedImmersion`: a closed
-  subscheme of a base change along a proper morphism is proper over the new base.
-* `DCAG.Cohomology.FormalFunctions.isQuasicoherent_ungradedSheaf` and
-  `DCAG.Cohomology.FormalFunctions.isFiniteType_ungradedSheaf`: the total module `⨁ₙ Mₙ` is
-  quasi-coherent, and of finite type, over `⨁ₙ ℐⁿ`.
-* `DCAG.Cohomology.FormalFunctions.isLocallyNoetherian_of_isProper` and
-  `DCAG.Cohomology.FormalFunctions.isLocallyNoetherian_reesRelativeSpec`: `X` and `X'` are
-  locally Noetherian when `X` is proper over a Noetherian ring.
+* `isCohomologyReesFiniteOfGradedModule_of_closedImmersion`: the statement on finiteness, for a
+  closed subscheme of `Spec B ×_{Spec A} X`.
 
 ## References
 
-* [Stacks Project, Tag 0897](https://stacks.math.columbia.edu/tag/0897)
-* [Stacks Project, Tag 02O8](https://stacks.math.columbia.edu/tag/02O8)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01SB, 0897
 -/
 
 @[expose] public noncomputable section
@@ -91,33 +56,33 @@ section Transport
 
 variable {R : Type*} [Semiring R] {M N : Type*} [AddCommMonoid M] [AddCommMonoid N] [Module R M]
 
-/-- Scalars act on `N` through an additive equivalence `e : M ≃+ N`, by `e ∘ (r • ·) ∘ e.symm`. -/
+/-- The action of `R` on `N`, given by one on `M` and an additive isomorphism `M ≃ N`. -/
 @[instance_reducible]
 def smulOfAddEquiv (e : M ≃+ N) : SMul R N where
   smul r n := e (r • e.symm n)
 
-/-- The `R`-module structure on `N` obtained from one on `M` by transport along an additive
-equivalence `e : M ≃+ N`. -/
+/-- The structure of an `R`-module on `N`, given by one on `M` and an additive isomorphism `M ≃ N`.
+-/
 @[instance_reducible]
 def moduleOfAddEquiv (e : M ≃+ N) : Module R N :=
   letI := smulOfAddEquiv (R := R) e
-  { one_smul := fun n =>
+  { one_smul := fun n ↦
       show e ((1 : R) • e.symm n) = n by rw [one_smul, e.apply_symm_apply]
-    mul_smul := fun r s n =>
+    mul_smul := fun r s n ↦
       show e ((r * s) • e.symm n) = e (r • e.symm (e (s • e.symm n))) by
         rw [e.symm_apply_apply, mul_smul]
-    smul_zero := fun r =>
+    smul_zero := fun r ↦
       show e (r • e.symm 0) = 0 by rw [map_zero, smul_zero, map_zero]
-    smul_add := fun r n n' =>
+    smul_add := fun r n n' ↦
       show e (r • e.symm (n + n')) = e (r • e.symm n) + e (r • e.symm n') by
         rw [map_add, smul_add, map_add]
-    add_smul := fun r s n =>
+    add_smul := fun r s n ↦
       show e ((r + s) • e.symm n) = e (r • e.symm n) + e (s • e.symm n) by
         rw [add_smul, map_add]
-    zero_smul := fun n =>
+    zero_smul := fun n ↦
       show e ((0 : R) • e.symm n) = 0 by rw [zero_smul, map_zero] }
 
-/-- Under `moduleOfAddEquiv`, the inverse of `e` is `R`-linear. -/
+/-- The additive isomorphism is linear for this structure. -/
 theorem moduleOfAddEquiv_symm_smul (e : M ≃+ N) (r : R) (n : N) :
     letI := moduleOfAddEquiv (R := R) e
     e.symm (r • n) = r • e.symm n :=
@@ -125,14 +90,14 @@ theorem moduleOfAddEquiv_symm_smul (e : M ≃+ N) (r : R) (n : N) :
 
 end Transport
 
-/-! ### The two index sets of the graded cohomology -/
+/-! ### Sums over natural numbers and over integers -/
 
 variable {A : Type u} [CommRing A] (I : Ideal A) (X : Over (Spec (.of A)))
   (M : SheafOfModules.GradedModule.{u, u, u} (baseReesAlgebra I X)) (p : ℕ)
 
 /-- The inclusion of the naturals in the integers is injective. -/
 theorem natCast_injective_int : Function.Injective (Nat.cast : ℕ → ℤ) :=
-  fun _ _ h => Int.natCast_inj.mp h
+  fun _ _ h ↦ Int.natCast_inj.mp h
 
 /-- Every element of a zero object of `ModuleCat R` vanishes. -/
 theorem eq_zero_of_isZero {R : Type u} [Ring R] {N : ModuleCat.{u} R} (h : IsZero N) (x : N) :
@@ -148,7 +113,7 @@ abbrev intCohomologyPiece (n : ℤ) : Type u := ↥(cohomologyOf X.left p (piece
 in integer degree `n`. -/
 def natToIntSum :
     (⨁ n : ℕ, gradedCohomologyPiece I X M p n) →+ gradedCohomologySum M p :=
-  DirectSum.toAddMonoid fun n : ℕ =>
+  DirectSum.toAddMonoid fun n : ℕ ↦
     DirectSum.of (intCohomologyPiece I X M p) (n : ℤ)
 
 /-- The comparison on a homogeneous element. -/
@@ -165,7 +130,7 @@ def intToNatSum :
     DFinsupp.comapDomain (β := intCohomologyPiece I X M p)
       (Nat.cast : ℕ → ℤ) natCast_injective_int z
   map_zero' :=
-    DFinsupp.ext fun n =>
+    DFinsupp.ext fun n ↦
       (DFinsupp.comapDomain_apply (β := intCohomologyPiece I X M p)
         (Nat.cast : ℕ → ℤ) natCast_injective_int 0 n).trans (DFinsupp.zero_apply _)
   map_add' x y :=
@@ -184,7 +149,7 @@ theorem intToNatSum_natToIntSum (y : ⨁ n : ℕ, gradedCohomologyPiece I X M p 
   induction y using DirectSum.induction_on with
   | zero => rw [map_zero, map_zero]
   | of n x =>
-      refine DFinsupp.ext fun m => ?_
+      refine DFinsupp.ext fun m ↦ ?_
       rw [intToNatSum_apply, natToIntSum_of]
       rcases eq_or_ne n m with rfl | hnm <;> simp [DirectSum.of_apply, DirectSum.of_eq_same, *]
   | add y y' hy hy' => rw [map_add, map_add, hy, hy']
@@ -232,7 +197,7 @@ theorem isQuasicoherent_coprod_of_small {Y : Scheme.{u}} {ι : Type*} [Small.{u}
   have (j : Shrink.{u} ι) : (N ((equivShrink ι).symm j)).IsQuasicoherent := h _
   (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso SheafOfModules.sigmaShrinkIso
     (DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_sigma
-      fun j : Shrink.{u} ι => N ((equivShrink ι).symm j))
+      fun j : Shrink.{u} ι ↦ N ((equivShrink ι).symm j))
 
 /-- The Rees algebra sheaf `⨁ₙ ℐⁿ` (`DCAG.Blowup.reesAlgebraSheaf`) is quasi-coherent as a
 sheaf of algebras. -/
@@ -241,12 +206,11 @@ instance isQuasicoherent_reesAlgebraSheaf {Y : Scheme.{u}} (J : Y.IdealSheafData
   isQuasicoherent_gradedAlgebraSheaf Y (reesGradedAlgebra J) _
     (reesPiece_negative_isZero J)
     (isQuasicoherent_coprod_of_small
-      (fun n : ℕ => (reesGradedAlgebra J).piece (n : ℤ))
-      fun n => reesPiece_isQuasicoherent J (n : ℤ))
+      (fun n : ℕ ↦ (reesGradedAlgebra J).piece (n : ℤ))
+      fun n ↦ reesPiece_isQuasicoherent J (n : ℤ))
 
 /-- `X' = Spec_X(⨁_{n ≥ 0} ℐⁿ)`, the relative spectrum of the Rees algebra of `ℐ = I · 𝒪_X`,
 as a scheme over `X`. -/
-@[sga "2 XII 4.2" "partial"]
 def reesRelativeSpec : Over X.left :=
   relativeSpecOver (DCAG.Blowup.reesAlgebraSheaf (baseIdealSheaf A I X.hom))
 
@@ -280,8 +244,8 @@ theorem isQuasicoherent_ungradedSheaf
     (hqc : ∀ n : ℤ, (pieceModule M n).IsQuasicoherent)
     (hneg : ∀ n : ℤ, n < 0 → IsZero (M.piece n : X.left.Modules)) :
     (SheafOfModules.GradedModule.ungradedSheaf M).IsQuasicoherent := by
-  have hcop : (∐ fun n : ℕ => M.piece (n : ℤ)).IsQuasicoherent :=
-    isQuasicoherent_coprod_of_small (fun n : ℕ => M.piece (n : ℤ)) fun n => hqc _
+  have hcop : (∐ fun n : ℕ ↦ M.piece (n : ℤ)).IsQuasicoherent :=
+    isQuasicoherent_coprod_of_small (fun n : ℕ ↦ M.piece (n : ℤ)) fun n ↦ hqc _
   have hres : ((SheafOfModules.restrictScalars
       (baseReesAlgebra I X).ungradedStructureMap).obj
         (SheafOfModules.GradedModule.ungradedSheaf M)).IsQuasicoherent :=
@@ -340,7 +304,7 @@ def reesBaseChangeModuleIso (hqc : ∀ n : ℤ, (pieceModule M n).IsQuasicoheren
 
 end RelativeSpec
 
-/-! ### The honest base change `Spec(B) ×_{Spec A} X`, and properness over `Spec B` -/
+/-! ### The base change to `Spec B` -/
 
 section BaseChange
 
@@ -350,7 +314,6 @@ abbrev reesSpecToBase : Spec (.of ↥(reesAlgebra I)) ⟶ Spec (.of A) :=
 
 /-- If `q : Y ⟶ S` is proper and `j : Z ⟶ T ×_S Y` is a closed immersion, then the composite
 `Z ⟶ T ×_S Y ⟶ T` is proper. -/
-@[ega "III 4.3.4" "more general"]
 theorem isProper_comp_pullbackFst_of_isClosedImmersion {S T Y Z : Scheme.{u}} (g : T ⟶ S)
     {q : Y ⟶ S} (hq : AlgebraicGeometry.IsProper q) (j : Z ⟶ pullback g q)
     (hj : AlgebraicGeometry.IsClosedImmersion j) :
@@ -361,7 +324,7 @@ theorem isProper_comp_pullbackFst_of_isClosedImmersion {S T Y Z : Scheme.{u}} (g
 
 end BaseChange
 
-/-! ### Tag 0897 part (1) for the Rees algebra, from the base change -/
+/-! ### Finiteness -/
 
 attribute [local instance] cohomologyGradedModule
 
@@ -381,22 +344,17 @@ def gradedCohomologySumModule
 
 /-- The action of the Rees algebra `reesAlgebra I` on `⨁_{n : ℤ} Hᵖ(X, Mₙ)`, obtained from the
 graded action by restriction along `DirectSum.decomposeRingEquiv`. -/
-@[instance_reducible, ega "III 3.3.2" "more general"]
+@[instance_reducible]
 def gradedCohomologySumModuleRees
     (hneg : ∀ n : ℤ, n < 0 → IsZero (M.piece n : X.left.Modules)) :
     Module ↥(reesAlgebra I) (gradedCohomologySum M p) :=
   letI := gradedCohomologySumModule I X M p hneg
   Module.compHom _ (DirectSum.decomposeRingEquiv (reesGrading I)).toRingHom
 
-/-- Let `A` be Noetherian, `I ⊆ A` an ideal, `f : X ⟶ Spec A` proper, and `M` a quasi-coherent
-graded `𝓑 = ⨁ₙ ℐⁿ`-module of finite type whose negative pieces are zero objects. Given a proper
-`f' : X' ⟶ Spec B`, a coherent `𝒪_{X'}`-module `F'` and a `B`-linear isomorphism of
-`⨁_{n : ℤ} Hᵖ(X, Mₙ)` with `Hᵖ(X', F')`, the sum `⨁_{n : ℕ} Hᵖ(X, Mₙ)` is a finite module over
-`B = ⨁_{n : ℕ} Iⁿ`. -/
+/-- Let `A` be Noetherian, `X` a scheme over `Spec A` and `M` without negative pieces. If `⨁ₙ Hᵖ(X,
+Mₙ)` is isomorphic over `B` to the cohomology of a coherent module on a scheme proper over `Spec B`,
+then it is finite over `B`. -/
 theorem isCohomologyReesFiniteOfGradedModule_of_baseChange [IsNoetherianRing A]
-    (hX : AlgebraicGeometry.IsProper X.hom)
-    (hqc : ∀ n : ℤ, (pieceModule M n).IsQuasicoherent)
-    (hft : M.IsFiniteType)
     (hneg : ∀ n : ℤ, n < 0 → IsZero (M.piece n : X.left.Modules))
     {X' : Scheme.{u}} (f' : X' ⟶ Spec (.of ↥(reesAlgebra I))) [IsProper f']
     (F' : X'.Modules) [F'.IsCoherent]
@@ -406,27 +364,24 @@ theorem isCohomologyReesFiniteOfGradedModule_of_baseChange [IsNoetherianRing A]
         ↥((ModuleCat.restrictScalars (specAlgebraRingHom ↥(reesAlgebra I) f')).obj
           (cohomologyOf X' p F'))) :
     IsCohomologyReesFiniteOfGradedModule I X M p := by
-  let := hX
   let := gradedCohomologySumModule I X M p hneg
   let := gradedCohomologySumModuleRees I X M p hneg
+  have : IsNoetherianRing (reesAlgebra I) := Algebra.FiniteType.isNoetherianRing A (reesAlgebra I)
   have hfinB : Module.Finite ↥(reesAlgebra I) (gradedCohomologySum M p) :=
-    moduleFinite_gradedCohomologySum A (reesGrading I) X.hom M hqc hft p f' F' cmp
+    moduleFinite_gradedCohomologySum M p f' F' cmp
   change Module.Finite (⨁ n, ↥(reesGrading I n))
     (⨁ n, gradedCohomologyPiece I X M p n)
   exact Module.Finite.of_surjective
     (σ := (DirectSum.decomposeRingEquiv (reesGrading I)).toRingHom)
     { toFun := (natIntSumEquiv I X M p hneg).symm
       map_add' := map_add _
-      map_smul' := fun r z => moduleOfAddEquiv_symm_smul (natIntSumEquiv I X M p hneg) _ z }
+      map_smul' := fun r z ↦ moduleOfAddEquiv_symm_smul (natIntSumEquiv I X M p hneg) _ z }
     (natIntSumEquiv I X M p hneg).symm.surjective
 
-/-- `DCAG.Cohomology.FormalFunctions.isCohomologyReesFiniteOfGradedModule_of_baseChange`
-with the proper morphism `f' : X' ⟶ Spec B` replaced by a closed immersion
-`j : X' ⟶ Spec(B) ×_{Spec A} X`, with `f' = j ≫ pr₁`. -/
+/-- The same statement for `X` proper over `Spec A` and a coherent module on a closed subscheme of
+`Spec B ×_{Spec A} X`. -/
 theorem isCohomologyReesFiniteOfGradedModule_of_closedImmersion [IsNoetherianRing A]
     (hX : AlgebraicGeometry.IsProper X.hom)
-    (hqc : ∀ n : ℤ, (pieceModule M n).IsQuasicoherent)
-    (hft : M.IsFiniteType)
     (hneg : ∀ n : ℤ, n < 0 → IsZero (M.piece n : X.left.Modules))
     {X' : Scheme.{u}} (j : X' ⟶ pullback (reesSpecToBase I) X.hom)
     (hj : AlgebraicGeometry.IsClosedImmersion j)
@@ -439,9 +394,7 @@ theorem isCohomologyReesFiniteOfGradedModule_of_closedImmersion [IsNoetherianRin
           (cohomologyOf X' p F'))) :
     IsCohomologyReesFiniteOfGradedModule I X M p :=
   let := isProper_comp_pullbackFst_of_isClosedImmersion (reesSpecToBase I) hX j hj
-  isCohomologyReesFiniteOfGradedModule_of_baseChange I X M p hX hqc hft hneg
+  isCohomologyReesFiniteOfGradedModule_of_baseChange I X M p hneg
     (j ≫ pullback.fst (reesSpecToBase I) X.hom) F' cmp
 
 end DCAG.Cohomology.FormalFunctions
-
-end

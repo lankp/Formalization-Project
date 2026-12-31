@@ -1,69 +1,32 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/DescendingProperties/Scheme.lean
+StacksFrontier/AlgebraicGeometry/Spaces/DescendingProperties/SchemeSiteSmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, documentation and imports revised to its conventions.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendOpens
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.OpenSubspaceCoveringLimit
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactEtaleLocalTarget
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SubspacePreimage
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.OpenSubspaceCoveringLimit
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.SchematicLocusPreimage
 
 /-!
-# Descending the property of being a scheme along a limit of algebraic spaces
+# Descending the property of being a scheme, under the site convention
 
-Let `X = limit D` be the limit of a cofiltered inverse system of quasi-compact algebraic
-spaces over `S` with affine transition morphisms. This file reduces "some stage is a scheme"
-to a statement about points: if every point of `X` lies in the inverse image of the schematic
-locus of some stage, then some stage is a scheme outright.
+Let `X` be the limit of a cofiltered system of quasi-compact algebraic spaces over `S` with affine
+transition morphisms that is small for the site and satisfies
+`AlgebraicGeometry.Space.SiteContainsBaseChangeLimits`. If every point of `X` lies in the inverse
+image of the schematic locus of some stage, then some stage is a scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isRepresentable_obj_of_forall_mem_schematicLocus`: the
-  reduction above.
-
-## Implementation notes
-
-The schematic locus of Stacks 03JH is the largest open subspace which is a scheme, so a stage
-is a scheme exactly when its schematic locus is the whole of it. Two facts turn the pointwise
-hypothesis into that conclusion. First, the schematic loci of the stages grow along the
-transition morphisms: the preimage of the schematic locus of a stage along an affine morphism
-lies in the schematic locus of the source, which is
-`AlgebraicGeometry.Space.preimage_schematicLocus_le`, and the transition morphisms of the
-system are affine. Second, a monotone family of open subspaces whose inverse images see every
-point of the limit is already everything at one stage, which is
-`AlgebraicGeometry.Space.exists_eq_top_of_covering_limit`. Applying the second to the family
-of schematic loci, whose monotonicity is the first, gives a stage whose schematic locus is
-`⊤`; its inclusion is then an isomorphism and the stage is representable.
-
-Quasi-separatedness of the stages is not needed, neither result above using it. The two size
-hypotheses are those of Stacks 07SF, inherited unchanged from
-`AlgebraicGeometry.Space.exists_eq_top_of_covering_limit`: they are what makes the limit an
-algebraic space at all in this presheaf model.
-
-These are the two halves of Stacks 07SR that are independent of Stacks 07SQ. The source's proof
-of that tag covers a scheme-like limit by affine opens, descends them to quasi-compact open
-subspaces of the stages by Stacks 0827, and appeals to Stacks 07SQ to make each of them affine,
-hence a scheme, at a later stage; the schematic loci of the stages then see every point of the
-limit and the first result above applies. The second result above is the descent step, and it
-delivers the restricted system together with the affineness of its limit, which is exactly the
-hypothesis Stacks 07SQ consumes. Its index category is the slice `Over i`, which is cofiltered
-by `CategoryTheory.IsCofiltered.over`, with the size bounds supplied by
-`AlgebraicGeometry.mk_over_lt` and `AlgebraicGeometry.Space.cardinal_mk_hom_over_lt`.
-
-## References
-
-* [Stacks Project, Tag 03JH](https://stacks.math.columbia.edu/tag/03JH)
-* [Stacks Project, Tag 07SF](https://stacks.math.columbia.edu/tag/07SF)
-* [Stacks Project, Tag 084R](https://stacks.math.columbia.edu/tag/084R)
+* `Space.exists_isRepresentable_obj_of_forall_mem_schematicLocus_of_siteContainsBaseChangeLimits`:
+  let `D` be a cofiltered inverse system of quasi-compact algebraic spaces over `S` with affine
+  transition morphisms, which satisfies the site convention and whose limit is an algebraic space.
+  If every point of `limit D` lies in the inverse image of the schematic locus of some stage, then
+  some stage is a scheme.
 -/
 
 @[expose] public section
@@ -78,13 +41,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type u} [Category.{u} I] [IsCofiltered I]
   (D : I ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- **A stage of a limit is a scheme as soon as the stages' schematic loci see every point of
-the limit.** For a cofiltered inverse system of quasi-compact algebraic spaces over `S` with
-affine transition morphisms, if every point of `limit D` lies in the inverse image of the
-schematic locus of some stage, then some stage is representable by a scheme. -/
-theorem exists_isRepresentable_obj_of_forall_mem_schematicLocus
-    (hSize : #I < B.cutoff.ord.cof)
-    (hHomSize : ∀ i j : I, #(i ⟶ j) < B.cutoff.ord.cof)
+/-- An algebraic space which equals its schematic locus is a scheme. -/
+private theorem isRepresentable_of_schematicLocus_eq_top
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
+    (hi : schematicLocus B S hS F = ⊤) : F.IsRepresentable := by
+  have _ : (schematicLocus B S hS F).toFunctor.IsRepresentable :=
+    (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS hF).2
+  have _ : IsIso (schematicLocus B S hS F).ι := (Subfunctor.eq_top_iff_isIso _).mp hi
+  exact isRepresentable_of_natIso (schematicLocus B S hS F).toFunctor
+    (asIso (schematicLocus B S hS F).ι)
+
+/-- Let `D` be a cofiltered inverse system of quasi-compact algebraic spaces over `S` with affine
+transition morphisms, which satisfies the site convention and whose limit is an algebraic space. If
+every point of `limit D` lies in the inverse image of the schematic locus of some stage, then some
+stage is a scheme. -/
+theorem exists_isRepresentable_obj_of_forall_mem_schematicLocus_of_siteContainsBaseChangeLimits
+    (hconv : SiteContainsBaseChangeLimits B S hS D)
+    (hlim : IsAlgebraicSpace B S hS (limit D))
     (hD : ∀ i, IsAlgebraicSpace B S hS (D.obj i))
     (hAffine : ∀ {i j : I} (f : i ⟶ j), IsAffineHom B S hS (D.map f))
     (hCompact : ∀ i, IsQuasiCompactSpace B S hS (D.obj i))
@@ -93,18 +66,14 @@ theorem exists_isRepresentable_obj_of_forall_mem_schematicLocus
         Set.range (pointsMap B S hS (schematicLocus B S hS (D.obj i)).toFunctor
           (schematicLocus B S hS (D.obj i)).ι)) :
     ∃ i, (D.obj i).IsRepresentable := by
-  obtain ⟨i, hi⟩ := exists_eq_top_of_covering_limit B S hS D hSize hHomSize hD hAffine hCompact
-    (fun i => schematicLocus B S hS (D.obj i))
-    (fun i =>
+  obtain ⟨i, hi⟩ := exists_eq_top_of_covering_limit_of_siteContainsBaseChangeLimits B S hS D
+    hconv hlim hD hAffine hCompact
+    (fun i ↦ schematicLocus B S hS (D.obj i))
+    (fun i ↦
       (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS (hD i)).1)
-    (fun {i j} f => preimage_schematicLocus_le B S hS (D.map f) (hD j) (hD i) (hAffine f))
+    (fun {i j} f ↦ preimage_schematicLocus_le B S hS (D.map f) (hD j) (hD i) (hAffine f))
     hpoint
-  have _ : (schematicLocus B S hS (D.obj i)).toFunctor.IsRepresentable :=
-    (isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace B S hS (hD i)).2
-  have _ : IsIso (schematicLocus B S hS (D.obj i)).ι :=
-    (Subfunctor.eq_top_iff_isIso _).mp hi
-  exact ⟨i, isRepresentable_of_natIso (schematicLocus B S hS (D.obj i)).toFunctor
-    (asIso (schematicLocus B S hS (D.obj i)).ι)⟩
+  exact ⟨i, isRepresentable_of_schematicLocus_eq_top B S hS (hD i) hi⟩
 
 end AlgebraicGeometry.Space
 

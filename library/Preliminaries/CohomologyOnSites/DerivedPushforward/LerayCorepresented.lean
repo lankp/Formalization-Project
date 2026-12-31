@@ -5,22 +5,25 @@ Authors: Pat Lank
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.LerayForUnboundedGlobalSectionsOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.LerayForUnboundedSections
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.MorphismsToDirectImageOfKInjective
+import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexFromSingle
+import Preliminaries.Injectives.Ext.SpectralSequenceIntoFunctoriality
+import Preliminaries.MoreOnAlgebra.HomComplex.RHom
 
 /-!
 # Direct images and functors corepresented by the structure sheaf
 
 Let `f : X ⟶ Y` be a morphism of ringed topoi, and let `G` be an additive functor from the
 `𝒪_Y`-modules to an abelian category which is corepresented by `𝒪_Y`, for instance the global
-sections as modules over a ring. AxiomMath proves for the functor of global sections that the
-complexes `f_*I`, with `I` K-injective, compute the right derived functor. This file states it for
-`G`; hence `RG ∘ Rf_* ≅ R(G ∘ f_*)`.
+sections as modules over a ring. For a K-injective complex `I` on `X`, the complex `f_* I` computes
+`RG`. Hence `RG ∘ Rf_* ≅ R(G ∘ f_*)`.
 
 ## Main results
 
 * `AlgebraicGeometry.RingedToposHom.quasiIso_map_of_corepresented`: the functor `G` maps a
-  K-injective resolution of `f_*I` to a quasi-isomorphism.
-* `AlgebraicGeometry.RingedToposHom.computesSecond_of_corepresented`: the complexes `f_*I` compute
+  K-injective resolution of `f_* I` to a quasi-isomorphism.
+* `AlgebraicGeometry.RingedToposHom.computesSecond_of_corepresented`: the complexes `f_* I` compute
   `RG`.
 
 ## References
@@ -40,16 +43,6 @@ universe v v' u u' w w'
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-/-- A quasi-isomorphism of complexes is an isomorphism in the derived category. -/
-private theorem isIso_qh_map_of_quasiIso {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] {K L : CochainComplex C ℤ} (t : K ⟶ L) (ht : QuasiIso t) :
-    IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map t)) := by
-  rw [DerivedCategory.isIso_Qh_map_iff, HomotopyCategory.quotient_map_mem_quasiIso_iff,
-    HomologicalComplex.mem_quasiIso_iff]
-  exact ht
 
 variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -72,7 +65,7 @@ omit [IsGrothendieckAbelian.{w'}
     (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))] in
 include e in
 /-- Let `G` be a functor on the `𝒪_Y`-modules that is corepresented by `𝒪_Y`. If `I` is a
-K-injective complex on `X` and `s : f_*I ⟶ J` is a K-injective resolution, then `G(s)` is a
+K-injective complex on `X` and `s : f_* I ⟶ J` is a K-injective resolution, then `G(s)` is a
 quasi-isomorphism. -/
 theorem quasiIso_map_of_corepresented
     (I : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
@@ -95,20 +88,30 @@ theorem quasiIso_map_of_corepresented
       (CochainComplex.HomComplex.isIso_homologyMap_coyonedaComplexMap _ s n)
 
 include e in
-/-- Let `G` be a functor on the `𝒪_Y`-modules that is corepresented by `𝒪_Y`. The complexes `f_*I`,
+/-- Let `G` be a functor on the `𝒪_Y`-modules that is corepresented by `𝒪_Y`. The complexes `f_* I`,
 with `I` a K-injective complex on `X`, compute the right derived functor of `G`. -/
 theorem computesSecond_of_corepresented [HasDerivedCategory C] :
     ComputesSecond (pushforwardModules f) G := by
   intro I hI
   obtain ⟨J, s, hJ, hs⟩ := DCAG.Cohomology.Localization.enoughKInjectives
     (((pushforwardModules f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-  refine isIso_of_comp_sq ((totalDerivedUnit G).naturality
-    ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s))
-    (isIso_qh_map_of_quasiIso _ (quasiIso_map_of_corepresented f G T e I hI s hJ hs)) ?_ ?_
-  · have := hJ
-    exact DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective _ _ _ J
-  · have := isIso_qh_map_of_quasiIso s hs
-    exact ((DCAG.DerivedFunctor.totalRightDerived G).mapIso (asIso (DerivedCategory.Qh.map
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)))).isIso_hom
+  let q := HomotopyCategory.quotient
+    (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ)
+  have : IsIso ((G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).map (q.map s)) :=
+    have := quasiIso_map_of_corepresented f G T e I hI s hJ hs
+    isIso_Qh_map_quotient_map_of_quasiIso _
+  have : IsIso ((totalDerivedUnit G).app (q.obj J)) :=
+    DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective _ _ _ J
+  have : IsIso ((DerivedCategory.Qh ⋙ DCAG.DerivedFunctor.totalRightDerived G).map (q.map s)) :=
+    inferInstanceAs (IsIso ((DCAG.DerivedFunctor.totalRightDerived G).map
+      (DerivedCategory.Qh.map (q.map s))))
+  have : IsIso ((totalDerivedUnit G).app
+      (((pushforwardModules f).mapHomotopyCategory (ComplexShape.up ℤ)).obj
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) ≫
+      (DerivedCategory.Qh ⋙ DCAG.DerivedFunctor.totalRightDerived G).map (q.map s)) := by
+    have h := (totalDerivedUnit G).naturality (q.map s)
+    exact h ▸ inferInstance
+  exact IsIso.of_isIso_comp_right _
+    ((DerivedCategory.Qh ⋙ DCAG.DerivedFunctor.totalRightDerived G).map (q.map s))
 
 end AlgebraicGeometry.RingedToposHom

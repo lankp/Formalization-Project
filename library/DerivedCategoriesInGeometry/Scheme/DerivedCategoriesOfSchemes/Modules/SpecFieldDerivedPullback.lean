@@ -2,58 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/SpecFieldDerivedPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.PullbackPushforwardAdjunction
 public import SchemeTheory.PropertiesOfSchemes.SpecFieldModules
 
-open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
-
 /-!
-# Derived pullback along a morphism of spectra of fields
+# The derived pullback along a morphism of spectra of fields
 
-Pullback of sheaves of modules along `Spec l ⟶ Spec k`, for a homomorphism of fields, is exact
-(`AlgebraicGeometry.SpecField.preservesFiniteLimits_pullback`).  Hence its derived pullback is
-degreewise pullback, it commutes with the homology functors of the derived categories, and the
-dimension of the global sections of the homology is unchanged.
+The pullback of modules along `Spec S ⟶ Spec R` for fields `R` and `S` is exact, so the derived
+pullback is the pullback of complexes, and it preserves the dimension of the cohomology.
 
 ## Main definitions
 
-* `AlgebraicGeometry.derivedHomologyMapIso` identifies the image under an exact functor of the
-  homology of an object of the derived category with the homology of its image.
-* `AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso` identifies the derived pullback of
-  Tag 079W with degreewise pullback, for a morphism along which pullback is exact.
+* `AlgebraicGeometry.derivedHomologyMapIso`: an exact functor commutes with the cohomology of the
+  derived category.
+* `AlgebraicGeometry.SpecField.derivedPullbackMapDerivedIso`: the derived pullback is the pullback
+  of complexes if the pullback is exact.
 
 ## Main results
 
-* `AlgebraicGeometry.SpecField.finrank_derivedPullback`: for a homomorphism of fields the
-  dimension over `l` of the `i`-th homology of the derived pullback equals the dimension over
-  `k` of the `i`-th homology.  This is the fibrewise input to the base-change statement of Tag
-  0BDI.
-
-## Implementation notes
-
-The identification of the derived pullback with degreewise pullback is uniqueness of left
-derived functors: an exact functor inverts quasi-isomorphisms, so `F.mapDerivedCategory` with
-`Functor.mapDerivedCategoryFactorsh` is itself a left derived functor of degreewise pullback,
-and `CategoryTheory.Functor.leftDerivedUnique` compares it with the chosen one.
-
-`derivedHomologyMapIso` is proved by choosing a complex representing the object, where the
-comparison is `CategoryTheory.ShortComplex.mapHomologyIso` of the short complex in degree `i`,
-and transporting along the two factorizations of the homology functors through `Q`.
+* `AlgebraicGeometry.SpecField.finrank_derivedPullback`: the derived pullback preserves the
+  dimension of the cohomology.
 
 ## References
 
 * [Stacks Project, Tag 0BDI](https://stacks.math.columbia.edu/tag/0BDI)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
 -/
 
 @[expose] public noncomputable section
 
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 open CategoryTheory CategoryTheory.Limits
 open RingedSpaceModuleAdjunction
 
@@ -63,10 +53,9 @@ universe w₁ w₂ u
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- **An exact functor commutes with the homology of the derived category.**  The image under an
-exact additive functor of the `i`-th homology of an object of the derived category is the `i`-th
-homology of its image. -/
-public def derivedHomologyMapIso
+/-- An exact functor `F` commutes with the cohomology of the derived category:
+`F(H^i(E)) ≅ H^i(F(E))`. -/
+def derivedHomologyMapIso
     {C : Type*} [Category C] [Abelian C] [HasDerivedCategory C]
     {D : Type*} [Category D] [Abelian D] [HasDerivedCategory D]
     (F : C ⥤ D) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
@@ -86,12 +75,8 @@ public def derivedHomologyMapIso
 
 namespace SpecField
 
-/-- **For an exact pullback the derived pullback is degreewise pullback.**  Both are left derived
-functors of degreewise pullback followed by localization, so they are canonically isomorphic.
-
-The two models of the derived categories are binders rather than the file's pinned
-`HasDerivedCategory.standard`: nothing in the argument looks at the model. -/
-public def derivedPullbackMapDerivedIso {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
+/-- If the pullback along `f` is exact, then the derived pullback is the pullback of complexes. -/
+def derivedPullbackMapDerivedIso {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
     [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
     [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
     [PreservesFiniteLimits (modulePullback f)] [PreservesFiniteColimits (modulePullback f)]
@@ -113,21 +98,19 @@ section
 variable {R S : CommRingCat.{u}} (hR : IsField R) (hS : IsField S) (φ : R ⟶ S)
 
 include hR hS in
-/-- Degreewise pullback along a morphism of spectra of fields is left exact, in the
-ringed-space spelling that the derived machinery of Tag 079W consumes. -/
-public theorem preservesFiniteLimits_modulePullback_SpecMap :
+/-- The pullback along a morphism of spectra of fields is left exact. -/
+theorem preservesFiniteLimits_modulePullback_SpecMap :
     PreservesFiniteLimits (modulePullback (Spec.map φ).toLRSHom.toShHom) :=
   preservesFiniteLimits_pullback hR hS φ
 
-/-- Degreewise pullback along a morphism of spectra of fields is right exact. -/
-public theorem preservesFiniteColimits_modulePullback_SpecMap :
+/-- The pullback along a morphism of affine schemes is right exact. -/
+theorem preservesFiniteColimits_modulePullback_SpecMap :
     PreservesFiniteColimits (modulePullback (Spec.map φ).toLRSHom.toShHom) :=
   preservesFiniteColimits_pullback φ
 
 include hR hS in
-/-- **The derived pullback along a morphism of spectra of fields exists.**  Degreewise pullback
-is exact, so the class of all complexes is a resolving datum for it. -/
-public theorem hasLeftDerivedFunctor_pullbackOnHomotopy_SpecMap :
+/-- The derived pullback along a morphism of spectra of fields exists. -/
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_SpecMap :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy (Spec.map
       φ).toLRSHom.toShHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso
@@ -138,11 +121,9 @@ public theorem hasLeftDerivedFunctor_pullbackOnHomotopy_SpecMap :
     (Spec.map φ).toLRSHom.toShHom
 
 include hR hS in
-/-- **The dimension of the homology of a derived fibre is unchanged under extension of the
-field.**  For a homomorphism of fields `R ⟶ S`, the `i`-th homology of the derived pullback has
-the same dimension over `S` as the `i`-th homology has over `R`.  This is the fibrewise input
-to the base-change formula of Tag 0BDI. -/
-public theorem finrank_derivedPullback
+/-- For a homomorphism `R ⟶ S` of fields the cohomology of the derived pullback of `E` has the same
+dimension over `S` as the cohomology of `E` over `R` [Stacks, Tag 0BDI]. -/
+theorem finrank_derivedPullback
     [(DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy (Spec.map
       φ).toLRSHom.toShHom).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso

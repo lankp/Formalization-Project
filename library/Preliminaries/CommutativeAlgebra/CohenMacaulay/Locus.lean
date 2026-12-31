@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CohenMacaulay/Locus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
 import Mathlib.RingTheory.RegularLocalRing.Polynomial
 import Mathlib.RingTheory.Henselian
 import Mathlib.RingTheory.KrullDimension.Polynomial
@@ -13,7 +14,7 @@ import Mathlib.RingTheory.SimpleRing.Principal
 import Mathlib.Tactic.ENatToNat
 
 public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.LocalDimension
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Defs
+public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.Dimension
 public import Preliminaries.CommutativeAlgebra.Flat.MiracleFlatness
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.FlatLocalHom
@@ -39,17 +40,6 @@ open IsLocalRing TopologicalSpace Algebra
 
 /-! ### The relative dimension over a field -/
 
-/-- Over a field the fibre of `Spec S → Spec k` through a prime `𝔮` is all of `Spec S`, so the
-relative dimension `dim_𝔮(S/k)` of Definition 00QD is the local dimension of `Spec S` at `𝔮`. -/
-private lemma relativeDimensionAt_eq_topologicalKrullDimAt (k : Type*) {S : Type*} [Field k]
-    [CommRing S] [Algebra k S] (𝔮 : Ideal S) [𝔮.IsPrime] :
-    Algebra.relativeDimensionAt k 𝔮 = topologicalKrullDimAt (PrimeSpectrum S) ⟨𝔮, ‹_›⟩ := by
-  have hset : PrimeSpectrum.comap (algebraMap k S) ⁻¹'
-      {PrimeSpectrum.comap (algebraMap k S) (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)} = Set.univ :=
-    Set.eq_univ_iff_forall.mpr fun y ↦ Subsingleton.elim _ _
-  rw [Algebra.relativeDimensionAt]
-  exact topologicalKrullDimAt_eq_of_homeomorph
-    ((Homeomorph.setCongr hset).trans (Homeomorph.Set.univ (PrimeSpectrum S))) _
 
 /-- For a finite type algebra `S` over a field `k` the relative dimension of Definition 00QD at a
 prime `𝔮` is `dim_𝔮(S/k) = height 𝔮 + trdeg_k κ(𝔮)`: it is a local dimension by
@@ -58,7 +48,7 @@ private lemma relativeDimensionAt_eq_height_add_toENat_trdeg_residueField (k : T
     [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] (𝔮 : Ideal S) [𝔮.IsPrime] :
     Algebra.relativeDimensionAt k 𝔮 =
       ((𝔮.height + Cardinal.toENat (Algebra.trdeg k 𝔮.ResidueField) : ℕ∞) : WithBot ℕ∞) := by
-  rw [relativeDimensionAt_eq_topologicalKrullDimAt k 𝔮,
+  rw [Algebra.relativeDimensionAt_eq_topologicalKrullDimAt_of_field k 𝔮,
     PrimeSpectrum.topologicalKrullDimAt_eq_height_add_trdeg_residueField k
       (⟨𝔮, ‹_›⟩ : PrimeSpectrum S)]
 
@@ -84,9 +74,7 @@ private lemma height_eq_of_isMaximal_mvPolynomial (k : Type*) [Field k] {σ : Ty
       ringKrullDim_eq_zero_of_field k, zero_add]
   exact_mod_cast h
 
-/-- For a prime `𝔭` of `k[y_1, …, y_d]` we have `height 𝔭 + trdeg_k κ(𝔭) = d`: the left-hand side
-is the local dimension of `Spec k[y_1, …, y_d]` at `𝔭` by 00P1, and by 00OT that is the least
-height of a maximal ideal containing `𝔭`, each of which is `d`. -/
+/-- For a prime `𝔭` of `k[y_1, …, y_d]`, `height 𝔭 + trdeg_k κ(𝔭) = d`. -/
 private lemma height_add_toENat_trdeg_residueField_mvPolynomial (k : Type*) [Field k]
     {σ : Type*} [Finite σ] (𝔭 : Ideal (MvPolynomial σ k)) [𝔭.IsPrime] :
     𝔭.height + Cardinal.toENat (Algebra.trdeg k 𝔭.ResidueField) = (Nat.card σ : ℕ∞) := by
@@ -102,11 +90,8 @@ private lemma height_add_toENat_trdeg_residueField_mvPolynomial (k : Type*) [Fie
     (⟨𝔭, ‹_›⟩ : PrimeSpectrum (MvPolynomial σ k)), hiInf] at h
   exact_mod_cast h
 
-/-- **The source's transcendence degree computation.** For a `k`-algebra map
-`k[y_1, …, y_d] → S` of finite type algebras over a field `k` which is quasi-finite at a prime
-`𝔮` of `S` lying over `𝔭`, the relative dimension `dim_𝔮(S/k)` equals `d` exactly when
-`height 𝔮 = height 𝔭`: both `dim_𝔮(S/k)` and `d` are a height plus a transcendence degree over
-`k`, and the two transcendence degrees agree because `κ(𝔮)/κ(𝔭)` is finite. -/
+/-- Let `k[y_1, …, y_d] → S` be a map of finite type `k`-algebras that is quasi-finite at a prime
+`𝔮` of `S` over `𝔭`. Then `dim_𝔮(S/k) = d` if and only if `height 𝔮 = height 𝔭`. -/
 private lemma relativeDimensionAt_eq_iff_height_eq_height (k : Type*) [Field k] {S : Type*}
     [CommRing S] [Algebra k S] [Algebra.FiniteType k S] {σ : Type*} [Finite σ]
     [Algebra (MvPolynomial σ k) S] [IsScalarTower k (MvPolynomial σ k) S]
@@ -150,9 +135,8 @@ include S 𝔮 in
 private lemma map_le_maximalIdeal : 𝔭.map (algebraMap R Sq) ≤ maximalIdeal Sq :=
   Ideal.map_le_iff_le_comap.mpr (under_maximalIdeal_eq 𝔭 𝔮 Sq).ge
 
-/-- **The fibre of `Spec S_𝔮 → Spec R_𝔭` is the single point `𝔮`.** If `𝔮` is the only prime of
-`S` below `𝔮` lying over `𝔭` — which is what quasi-finiteness at `𝔮` gives — then a prime of
-`S_𝔮` containing `𝔭 S_𝔮` is the maximal ideal. -/
+/-- If `𝔮` is the only prime of `S` contained in `𝔮` and lying over `𝔭`, then a prime of `S_𝔮`
+containing `𝔭 S_𝔮` is the maximal ideal. -/
 private lemma eq_maximalIdeal_of_map_le
     (hqf : ∀ 𝔮' : Ideal S, 𝔮'.IsPrime → 𝔮' ≤ 𝔮 → 𝔮'.under R = 𝔭 → 𝔮' = 𝔮)
     (J : Ideal Sq) [J.IsPrime] (hJ : 𝔭.map (algebraMap R Sq) ≤ J) : J = maximalIdeal Sq := by
@@ -187,11 +171,9 @@ private lemma ringKrullDim_quotient_map_eq_zero
   exact (maximalIdeal.isMaximal Sq).map_of_surjective_of_ker_le Ideal.Quotient.mk_surjective
     (Ideal.mk_ker.trans_le hIle)
 
-/-- **The commutative algebra of Stacks 00RE.** For a local homomorphism `R_𝔭 → S_𝔮` of
-localizations at primes `𝔭` and `𝔮` with `R_𝔭` regular, in which `𝔮` is the only prime below `𝔮`
-lying over `𝔭`, flatness of `S_𝔮` over `R` is Cohen–Macaulayness of `S_𝔮` together with
-`height 𝔮 = height 𝔭`. Forwards this is 00R5, backwards miracle flatness 00R4 applied to the
-zero-dimensional fibre ring. -/
+/-- Let `R_𝔭 → S_𝔮` be a local homomorphism with `R_𝔭` regular, such that `𝔮` is the only prime
+contained in `𝔮` and lying over `𝔭`. Then `S_𝔮` is flat over `R` if and only if `S_𝔮` is
+Cohen–Macaulay and `height 𝔮 = height 𝔭`. -/
 private lemma flat_iff_isMaximalCohenMacaulay_and_height_eq [IsNoetherianRing S] [𝔭.IsPrime]
     {Rp : Type*} [CommRing Rp] [Algebra R Rp] [IsLocalization.AtPrime Rp 𝔭]
     [IsRegularLocalRing Rp] [Algebra Rp Sq] [IsScalarTower R Rp Sq]
@@ -223,18 +205,10 @@ private lemma flat_iff_isMaximalCohenMacaulay_and_height_eq [IsNoetherianRing S]
 
 end Fibre
 
-/-- **Stacks 00RE.** Let `S` be a finite type algebra over a field `k`, let
-`φ : k[y_1, …, y_d] → S` be a map of `k`-algebras from a polynomial ring in `d = Nat.card σ`
-variables, and let `𝔮` be a prime of `S` at which `φ` is quasi-finite, with localization
-`S_𝔮 = Sq`. Then `S_𝔮` is flat over `k[y_1, …, y_d]` if and only if `S_𝔮` is Cohen–Macaulay and
-`dim_𝔮(S/k) = d`. Taking `Sq = Localization.AtPrime 𝔮` and `Set.ext`, this is the source's
-equality of the flat locus and the Cohen–Macaulay locus of relative dimension `d` inside
-`Spec(S)`. -/
-@[stacks 00RE "Cohen-Macaulayness of the Noetherian local ring `S_𝔮` (Definition 00N8) is
-`Module.IsMaximalCohenMacaulay Sq Sq`; `k[y_1, …, y_d]` is `MvPolynomial σ k` with
-`d = Nat.card σ`; the localization is an abstract `IsLocalization.AtPrime`; and the equality of
-subsets of `Spec S` is stated pointwise at `𝔮`, with the source's global quasi-finiteness of `φ`
-weakened to quasi-finiteness at `𝔮` (Definition 00PL)."]
+/-- **Stacks 00RE.** Let `S` be a finite type algebra over a field `k`, and let `k[y_1, …, y_d] → S`
+be a map of `k`-algebras that is quasi-finite at a prime `𝔮` of `S`. Then `S_𝔮` is flat over
+`k[y_1, …, y_d]` if and only if `S_𝔮` is Cohen–Macaulay and `dim_𝔮(S/k) = d`. -/
+@[stacks 00RE]
 public theorem _root_.Module.Flat.atPrime_iff_isMaximalCohenMacaulay_and_relativeDimensionAt_eq
     {k S : Type*} [Field k] [CommRing S] [Algebra k S] [Algebra.FiniteType k S] {σ : Type*}
     [Finite σ] [Algebra (MvPolynomial σ k) S] [IsScalarTower k (MvPolynomial σ k) S]
@@ -268,4 +242,3 @@ public theorem _root_.Module.Flat.atPrime_iff_isMaximalCohenMacaulay_and_relativ
     relativeDimensionAt_eq_iff_height_eq_height k 𝔭 𝔮]
 
 end DCAG.CohenMacaulay.FlatLocus
-

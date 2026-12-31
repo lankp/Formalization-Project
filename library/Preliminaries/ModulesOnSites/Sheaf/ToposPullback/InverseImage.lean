@@ -2,87 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullback/InverseImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
 public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Inverse images of sheaves of modules
 
-Let `f : Sh(C) → Sh(D)` be a morphism of topoi and let `O` be a sheaf of rings on `D`. The
-inverse image `f⁻¹` is left exact, so it preserves finite products; transporting the ring and
-module operations across the product comparison isomorphisms equips `f⁻¹O` with a sheaf of rings
-structure and every `f⁻¹G` with a module structure over it, functorially in `G`.
+Let `Φ` be a functor between categories of sheaves of sets that preserves finite products, such as
+the inverse image of a morphism of topoi.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.prodObjEquiv`, `prodObjMk`: for a functor `P` to types preserving
-  finite products, the identification of `P (A ⨯ B)` with `P A × P B`, and the element of
-  `P (A ⨯ B)` determined by a pair of elements of `P A` and `P B`. These are the element
-  calculus on which everything else rests.
-* `CategoryTheory.Sheaf.sectionsFunctor`: sections of a sheaf of types over a fixed object, as a
-  finite-product-preserving functor.
-* `CategoryTheory.Sheaf.binaryOpHom`, `unaryOpHom`, `constHom`: morphisms of sheaves of types
-  given by natural pointwise operations on sections.
-* `CategoryTheory.Sheaf.ringAddHom`, `ringMulHom`, `ringNegHom`, `ringZeroHom`, `ringOneHom`,
-  `moduleAddHom`, `moduleNegHom`, `moduleZeroHom`, `moduleSMulHom`: the algebraic operations of a
-  sheaf of rings and of a sheaf of modules, read off on underlying sheaves of sets.
-* `CategoryTheory.Sheaf.ringObjRing`, `moduleObjAddCommGroup`, `moduleObjModule`: the ring,
-  additive group and module structures transported along a finite-product-preserving functor to
-  types.
-* `DCAG.Sheaves.ToposPullback.pullbackRingSheaf`, `pullbackModuleObj`,
-  `pullbackModuleFunctor`: the inverse-image sheaf of rings, the inverse image of a sheaf of
-  modules, and the induced functor.
-* `DCAG.Sheaves.ToposPullback.PullbackModuleData`: the inverse-image ring, the functor on
-  modules, and their identifications with inverse images of underlying sheaves, compatible with
-  all operations.
-
-## Main results
-
-* `DCAG.Sheaves.ToposPullback.pullbackModule`: inverse image along a morphism of topoi equips
-  the inverse image of every sheaf of `O`-modules with a module structure over the inverse-image
-  sheaf of rings, functorially in the module.
-* `CategoryTheory.Presheaf.isSheaf_ringCat_of_isSheaf_forget`: a presheaf of rings whose
-  underlying presheaf of types is a sheaf is a sheaf.
-
-## Implementation notes
-
-The source describes the scalar multiplication map and then observes functoriality. Both are
-packaged as a functor to Mathlib's category `SheafOfModules`; `PullbackModuleData.action` exposes
-the resulting map of underlying sheaves of sets. The fields `ringAdd_map`, `ringMul_map`,
-`ringNeg_map`, `ringZero_map` and `ringOne_map` specify the inverse-image ring operations, the
-fields `moduleAdd_map`, `moduleNeg_map` and `moduleZero_map` the inverse-image abelian group
-structure, and `action_map` identifies scalar multiplication with the inverse image of the
-original scalar multiplication. All these equations use the canonical product or terminal
-comparison, so the identifications preserve the transported algebraic structures, not just their
-underlying sets. The natural isomorphism `moduleIso` also specifies the inverse image of every
-module morphism.
-
-Mathlib has no notion of a module object over a ring object in a category with finite products,
-no transport of `RingObj` along a product-preserving functor, and `SheafOfModules.pullback` only
-for a continuous functor of sites between small sites whose rings live in the same universe. None
-of that applies to an abstract morphism of topoi, so the construction here is carried out with a
-bare-hands element calculus for finite-product-preserving functors to types: `prodObjMk` and its
-computation rules reduce every operation and every axiom to a statement about sections, which is
-then transported by applying the functor to a single identity between morphisms of sheaves.
-
-`CategoryTheory.Presheaf.isSheaf_ringCat_of_isSheaf_forget` is proved from separatedness rather
-than from Mathlib's `Presheaf.isSheaf_iff_isSheaf_forget`, which would require
-`ReflectsLimitsOfSize (forget RingCat.{w})` and hence a size condition relating the universe of
-the rings to the universes of the site. No such condition is assumed here, so no universe is
-narrowed.
-
-`CategoryTheory.Sheaf.sectionsFunctor` is deliberately a `def` rather than an `abbrev`: all the
-computation rules are stated in terms of it and would not match syntactically if it unfolded.
-
-The ring and module sections lie in the universe of their respective topos of sets; the section,
-object and morphism universes of the two sites remain independent. This places the scalar
-multiplication and both its factors in the domain of the same inverse-image functor, as in the
-source's proof. No extension of a given morphism of topoi to a different universe is asserted.
+* `DCAG.Sheaves.ToposPullback.pullbackRingSheaf`: the sheaf of rings structure on the image under
+  `Φ` of a sheaf of rings.
+* `DCAG.Sheaves.ToposPullback.pullbackModuleFunctor`: the functor from sheaves of modules over `O`
+  to those over its image.
+* `DCAG.Sheaves.ToposPullback.pullbackModule`: the image of a sheaf of modules with the maps that
+  characterize its operations.
 
 ## References
 
@@ -105,9 +47,7 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (O : Sheaf K RingCat.{ww'})
 
-/-- The inverse-image presheaf of rings: its sections over `X` are the sections over `X` of the
-inverse image of the underlying sheaf of sets of `O`, with the ring structure transported along
-the (left exact, hence finite-product-preserving) inverse-image functor. -/
+/-- The presheaf of rings of sections of the image under `Φ` of a sheaf of rings. -/
 @[sga "3 I 2.2" "special case"]
 noncomputable def pullbackRingPresheaf : Cᵒᵖ ⥤ RingCat.{ww} where
   obj X :=
@@ -128,8 +68,7 @@ noncomputable def pullbackRingPresheaf : Cᵒᵖ ⥤ RingCat.{ww} where
     exact (Φ.obj (ringSheaf O)).obj.map_comp_apply g h x
 
 /-- The inverse image of a sheaf of rings along a finite-product-preserving functor between
-categories of sheaves of sets. Its underlying sheaf of sets is the inverse image of the
-underlying sheaf of sets of `O`. -/
+categories of sheaves of sets. -/
 noncomputable def pullbackRingSheaf : Sheaf J RingCat.{ww} :=
   ⟨pullbackRingPresheaf J Φ O,
     Presheaf.isSheaf_ringCat_of_isSheaf_forget _ (Φ.obj (ringSheaf O)).property⟩
@@ -265,8 +204,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (O : Sheaf K RingCat.{ww'})
 
-/-- A binary operation `f` and its transport `g` along `Φ` are related by the product comparison
-as soon as `g` agrees with `f` on pairs of sections. -/
+/-- The image under `Φ` of a binary operation `f` is the comparison of products composed with `g`,
+if `g` agrees with `f` on pairs of sections. -/
 private theorem map_eq_prodComparison_comp {J : GrothendieckTopology C}
     {K : GrothendieckTopology D} (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww))
     [PreservesFiniteProducts Φ] {A B E : Sheaf K (Type ww')} (f : A ⨯ B ⟶ E)
@@ -284,8 +223,8 @@ private theorem map_eq_prodComparison_comp {J : GrothendieckTopology C}
   rw [CategoryTheory.Functor.map_prodComparison_apply, h,
     CategoryTheory.Functor.prodObjMk_map_fst_map_snd]
 
-/-- A nullary operation `f` and its transport `g` along `Φ` are related by the terminal
-comparison as soon as `g` takes the value `f` at the unique section. -/
+/-- The image under `Φ` of a constant `f` is the comparison of terminal objects composed with `g`,
+if `g` has the value `f`. -/
 private theorem map_eq_terminalComparison_comp {J : GrothendieckTopology C}
     {K : GrothendieckTopology D} (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww))
     [PreservesFiniteProducts Φ] {E : Sheaf K (Type ww')} (f : ⊤_ _ ⟶ E)
@@ -489,9 +428,8 @@ lemma moduleAdd_map_aux :
       (prodMap_id_comp J
         (moduleAddHom (pullbackRingSheaf J Φ O) (pullbackModuleObj J Φ O G))).symm)
 
-/-- The image under `Φ` of the scalar multiplication of `G` is the product comparison of `Φ`
-followed by the scalar multiplication of `pullbackModuleObj J Φ O G`, with identity morphisms
-inserted on either side. -/
+/-- The image under `Φ` of the scalar multiplication of `G` is the comparison of products composed
+with the scalar multiplication of `pullbackModuleObj J Φ O G`. -/
 lemma moduleSMul_map_aux :
     Φ.map (moduleSMulHom O G) =
       Limits.prodComparison Φ (ringSheaf O) (moduleSheaf O G) ≫
@@ -513,11 +451,8 @@ open CategoryTheory Limits Sheaf Functor Opposite
 
 universe ww ww' vv uu vv' uu'
 
-/-- The data asserting that inverse image along a morphism of topoi carries modules over `O`
-to modules over the inverse-image ring. The natural isomorphisms identify the underlying ring
-and module sheaves with their ordinary inverse images, and the operation equations identify
-their algebraic structures with the transported original structures. The displayed `action`
-is the scalar multiplication of the resulting sheaf of modules. -/
+/-- The data asserting that inverse image along a morphism of topoi carries modules over `O` to
+modules over the inverse-image ring. -/
 structure PullbackModuleData
     {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)

@@ -1,32 +1,37 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/RelativelyPerfectBaseChangeTor.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectInduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseChangeTorAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseOpen
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentPerfectInduction
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectOpenLocality
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 
 /-!
 # Base change of relative perfectness
 
-Let `f : X ⟶ S` be flat and locally of finite presentation, `g : S' ⟶ S` any morphism of
-schemes, `X' = X ×_S S'` with projections `g' : X' ⟶ X` and `f' : X' ⟶ S'`. If `K` in `D(𝒪_X)`
-is `S`-perfect then `L(g')^*K` is `S'`-perfect (Stacks 0DI5).
+Let `f : X ⟶ S` be flat and locally of finite presentation, `g : S' ⟶ S` any morphism of schemes,
+`X' = X ×_S S'` with projections `g' : X' ⟶ X` and `f' : X' ⟶ S'`. If `K` in `D(𝒪_X)` is
+`S`-perfect then `L(g')^*K` is `S'`-perfect [Stacks, Tag 0DI5].
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_derivedPullback_pullbackFst`: Stacks 0DI5.
-* `AlgebraicGeometry.RelativeDescentSituation.isPerfectRelativeTo_transition`: the transition
-  maps of a relative descent situation preserve relative perfectness.
+* `AlgebraicGeometry.Scheme.Hom.isPerfectRelativeTo_derivedPullback_pullbackFst`:
+  [Stacks, Tag 0DI5].
+* `AlgebraicGeometry.RelativeDescentSituation.isPerfectRelativeTo_transition`: the transition maps
+  of a relative descent situation preserve relative perfectness.
 
 ## References
 
-* [Stacks Project, Lemma 36.35.6 (Tag 0DI5)](https://stacks.math.columbia.edu/tag/0DI5)
+* [Stacks Project, Tag 0DHW](https://stacks.math.columbia.edu/tag/0DHW)
+* [Stacks Project, Tag 0DI5](https://stacks.math.columbia.edu/tag/0DI5)
 -/
 
 @[expose] public noncomputable section
@@ -53,16 +58,16 @@ abbrev pullbackAffineChart : pullback (f.resLE W V hVW) (g.resLE W W' hW'W) ⟶ 
     (resLE_comp_ι f hVW) (resLE_comp_ι g hW'W)
 
 include hW hV hW' in
-/-- **Base change of relative perfectness on an affine chart.** If the restriction of `K` to an
-affine open `V ⊆ f⁻¹W` over an affine open `W` is `W`-perfect, then the restriction of `L(g')^*K`
-to the chart `V ×_W W' ⊆ X ×_S S'` is `S'`-perfect. -/
+/-- Base change of relative perfectness on an affine chart. If the restriction of `K` to an affine
+open `V ⊆ f⁻¹W` over an affine open `W` is `W`-perfect, then the restriction of `L(g')^*K` to the
+chart `V ×_W W' ⊆ X ×_S S'` is `S'`-perfect. -/
 theorem isPerfectRelativeTo_pullbackAffineChart
     (K : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
     (hK : (f.resLE W V hVW).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((derivedPullback V.ι.toLRSHom.toShHom).obj K)) :
     (pullbackAffineChart f g hVW hW'W ≫ pullback.snd f g).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((derivedPullback (pullbackAffineChart f g hVW hW'W).toLRSHom.toShHom).obj
         ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj K)) := by
   have : IsAffine W.toScheme := hW
@@ -86,7 +91,7 @@ theorem mem_range_pullbackAffineChart (x : ↥(pullback f g)) (hx₁ : pullback.
   exact ⟨by simpa using hx₁, by simpa using hx₂⟩
 
 omit [Flat f] [LocallyOfFinitePresentation f] in
-/-- **Every point of `X ×_S S'` lies on an affine chart `V ×_W W'`.** -/
+/-- Every point of `X ×_S S'` lies on an affine chart `V ×_W W'`. -/
 theorem exists_mem_range_pullbackAffineChart (x : ↥(pullback f g)) :
     ∃ (W : S.Opens) (_ : IsAffineOpen W) (V : X.Opens) (_ : IsAffineOpen V)
       (hVW : V ≤ f ⁻¹ᵁ W) (W' : S'.Opens) (_ : IsAffineOpen W') (hW'W : W' ≤ g ⁻¹ᵁ W),
@@ -109,21 +114,22 @@ end AlgebraicGeometry.Scheme.Hom
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- **Stacks 0DI5.** Let `f : X ⟶ S` be flat and locally of finite presentation and `g : S' ⟶ S`
+/-- [Stacks, Tag 0DI5]. Let `f : X ⟶ S` be flat and locally of finite presentation and `g : S' ⟶ S`
 any morphism. The derived pullback along `X ×_S S' ⟶ X` of an `S`-perfect object of `D(𝒪_X)` is
-`S'`-perfect. Both clauses of relative perfectness are local on `X ×_S S'`, which is covered by
-the affine charts `V ×_W W'`, where the statement is Stacks 0DHW. -/
+`S'`-perfect. Both clauses of relative perfectness are local on `X ×_S S'`, which is covered by the
+affine charts `V ×_W W'`, where the statement is [Stacks, Tag 0DHW]. -/
 theorem isPerfectRelativeTo_derivedPullback_pullbackFst {X S S' : Scheme.{u}} (f : X ⟶ S)
     (g : S' ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     (K : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
-    (hK : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) K) :
+    (hK : f.IsPerfectRelativeTo
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _) K) :
     (pullback.snd f g).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u} _)
       ((derivedPullback (pullback.fst f g).toLRSHom.toShHom).obj K) := by
   choose W hW V hV hVW W' hW' hW'W hx using exists_mem_range_pullbackAffineChart f g
   refine isPerfectRelativeTo_of_openImmersion_cover (pullback.snd f g)
-    (fun x => pullback (f.resLE (W x) (V x) (hVW x)) (g.resLE (W x) (W' x) (hW'W x)))
-    (fun x => pullbackAffineChart f g (hVW x) (hW'W x)) (fun x => ⟨x, hx x⟩) _ (fun x => ?_)
+    (fun x ↦ pullback (f.resLE (W x) (V x) (hVW x)) (g.resLE (W x) (W' x) (hW'W x)))
+    (fun x ↦ pullbackAffineChart f g (hVW x) (hW'W x)) (fun x ↦ ⟨x, hx x⟩) _ (fun x ↦ ?_)
   refine isPerfectRelativeTo_pullbackAffineChart f g (hW x) (hV x) (hVW x) (hW' x) (hW'W x) K ?_
   have : IsAffine (V x).toScheme := hV x
   exact (isPerfectRelativeTo_baseOpen_iff (f.resLE (W x) (V x) (hVW x)) (W x).ι
@@ -175,9 +181,9 @@ def structureMapAtArrowIso {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
       ((congrArg Scheme.forgetToRingedSpace.map (D.schemeAtIsoPullback_hom_structureMapAt h)).trans
         (Category.comp_id _).symm))
 
-/-- **The transition maps of a relative descent situation preserve relative perfectness.** For
-`i ≤ j` and an object `E` of `D(𝒪_{Xᵢ})` perfect relative to `Sᵢ`, the derived pullback of `E`
-along `Xⱼ ⟶ Xᵢ` is perfect relative to `Sⱼ`. -/
+/-- The transition maps of a relative descent situation preserve relative perfectness. For `i ≤ j`
+and an object `E` of `D(𝒪_{Xᵢ})` perfect relative to `Sᵢ`, the derived pullback of `E` along
+`Xⱼ ⟶ Xᵢ` is perfect relative to `Sⱼ`. -/
 theorem isPerfectRelativeTo_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     (E : DerivedCategory (OXMod.{u, u} (D.schemeAt i).toRingedSpace))
     (hE : letI : Flat D.X₀.hom := D.flat
@@ -206,5 +212,3 @@ theorem isPerfectRelativeTo_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
     _ (D.schemeAtIsoPullback_hom_transition h)).app E).symm
 
 end AlgebraicGeometry.RelativeDescentSituation
-
-end

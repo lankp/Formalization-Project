@@ -2,70 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatSurjectiveDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import Mathlib.Geometry.RingedSpace.LocallyRingedSpace
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
-public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
-public import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionUnconditional
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
 public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
-public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.FieldExtension
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.OpenImmersionRestriction
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorComparison
+import Preliminaries.CohomologyOfSheaves.SupportedComplexes.InverseImageStalks
+import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
 import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
+import Preliminaries.SheavesOnSpaces.RingedSpace.FlatModulePullback
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Tor amplitude descends along a surjective flat morphism
+# Descent of Tor amplitude along flat surjective morphisms
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a surjective flat morphism of locally ringed spaces and let
-`E` be an object of `D(𝒪_Y)`.  Then `E` has Tor amplitude in `[a, b]` if and only if `Lf^*E`
-does.
+Let `f : X ⟶ Y` be a flat and surjective morphism of locally ringed spaces. The pullback `f^*`
+reflects zero modules, and an object of `D(O_Y)` has Tor amplitude in `[a, b]` if and only if its
+derived pullback has.
 
 ## Main results
 
-* `DCAG.Cohomology.TorAmplitude.FlatDescent.hasTorAmplitude_derivedPullback_iff`: for a
-  surjective flat morphism `f` of locally ringed spaces, `E` has Tor amplitude in `[a, b]` if and
-  only if `Lf^*E` does.
-
-## Implementation notes
-
-The forward implication is Tag 09U8. For the converse, `f^*` is exact (Tag 02N4), so `Lf^*` is
-`Functor.mapDerivedCategory` of `f^*` and commutes with the cohomology functors; `Lf^*` is
-monoidal (Tag 079U); and `f^*` reflects zero objects, because on stalks it is base change along
-the germ maps `𝒪_{Y, f(x)} ⟶ 𝒪_{X, x}` (Tag 0098), which are flat local homomorphisms of local
-rings and hence faithfully flat (Tag 00HR).
-
-Tor amplitude is `DCAG.Cohomology.TorAmplitude.HasTorAmplitude`, the predicate of Tag 08CG
-read at the canonical derived tensor product of Tag 06YU on the site of opens, and the derived
-pullback is `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback`.
+* `DCAG.Cohomology.TorAmplitude.FlatDescent.isZero_of_isZero_stalkBaseChange` and
+  `DCAG.Cohomology.TorAmplitude.FlatDescent.isZero_of_isZero_modulePullback`: base change of stalks
+  and pullback reflect zero modules.
+* `DCAG.Cohomology.TorAmplitude.FlatDescent.hasTorAmplitude_derivedPullback_iff`: descent of Tor
+  amplitude.
 
 ## References
 
-* [Stacks Project, Tag 09UD](https://stacks.math.columbia.edu/tag/09UD)
-* [Stacks Project, Tag 09U8](https://stacks.math.columbia.edu/tag/09U8)
-* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
-* [Stacks Project, Tag 02N4](https://stacks.math.columbia.edu/tag/02N4)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
-* [Stacks Project, Tag 00HR](https://stacks.math.columbia.edu/tag/00HR)
+* [The Stacks Project, Tag 09UD](https://stacks.math.columbia.edu/tag/09UD)
 -/
 
-@[expose] public noncomputable section
+public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open StrictlyPerfect RingedSpaceModuleAdjunction
+open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 namespace DCAG.Cohomology.TorAmplitude.FlatDescent
 
 universe u v
 
-/-! ### Faithful flatness of the germ maps -/
-
-/-- **Faithful flatness transfers across a square of ring isomorphisms.**  If
-`eA ∘ φ = ψ ∘ eB` with `eB : B ≃+* B'` and `eA : A ≃+* A'` ring isomorphisms and
-`ψ : B' →+* A'` faithfully flat, then `φ : B →+* A` is faithfully flat. -/
+/-- A ring map which is isomorphic to a faithfully flat one is faithfully flat. -/
 private theorem faithfullyFlat_of_ringEquiv_square {B B' A A' : Type v} [CommRing B]
     [CommRing B'] [CommRing A] [CommRing A'] {φ : B →+* A} {ψ : B' →+* A'} (eB : B ≃+* B')
     (eA : A ≃+* A') (hsq : eA.toRingHom.comp φ = ψ.comp eB.toRingHom)
@@ -80,11 +68,9 @@ private theorem faithfullyFlat_of_ringEquiv_square {B B' A A' : Type v} [CommRin
       (RingHom.FaithfullyFlat.of_bijective eB.bijective) hψ)
     (RingHom.FaithfullyFlat.of_bijective eA.symm.bijective)
 
-/-- **Base change along a flat germ map between local rings reflects zero objects.**  Let
-`f : X ⟶ Y` be a morphism of ringed spaces which is flat at `x`, with `𝒪_{Y, f(x)}` and
-`𝒪_{X, x}` local and the stalk map a local homomorphism. Then a module `M` over `𝒪_{Y, f(x)}`
-whose base change `DCAG.RingedSpace.stalkBaseChange f x` along the germ map is zero is
-itself zero. -/
+/-- Let `f : X ⟶ Y` be a morphism of ringed spaces which is flat at `x` and whose stalk map at `x`
+is a local homomorphism of local rings. A module over the stalk of `O_Y` at `f x` is zero if its
+base change to the stalk of `O_X` at `x` is zero. -/
 theorem isZero_of_isZero_stalkBaseChange {X Y : AlgebraicGeometry.RingedSpace.{u, u}}
     (f : X ⟶ Y) (x : X.carrier) (hflat : AlgebraicGeometry.IsFlatAt f x)
     (hloc : IsLocalHom (f.hom.stalkMap x).hom)
@@ -95,39 +81,18 @@ theorem isZero_of_isZero_stalkBaseChange {X Y : AlgebraicGeometry.RingedSpace.{u
     (hM : IsZero ((DCAG.RingedSpace.stalkBaseChange f x).obj M)) : IsZero M := by
   let := DCAG.RingedSpace.structureStalkCommRing Y (f.hom.base x)
   let := DCAG.RingedSpace.structureStalkCommRing X x
-  let := hloc
-  let := hY
-  let := hX
-  have hff : (DCAG.RingedSpace.stalkRingMap f x).hom.FaithfullyFlat := by
-    refine faithfullyFlat_of_ringEquiv_square (ψ := (f.hom.stalkMap x).hom)
+  have hff : (DCAG.RingedSpace.stalkRingMap f x).hom.FaithfullyFlat :=
+    faithfullyFlat_of_ringEquiv_square (ψ := (f.hom.stalkMap x).hom)
       (DCAG.RingedSpace.ringStalkCommIso Y (f.hom.base x)).ringCatIsoToRingEquiv
-      (DCAG.RingedSpace.ringStalkCommIso X x).ringCatIsoToRingEquiv ?_
+      (DCAG.RingedSpace.ringStalkCommIso X x).ringCatIsoToRingEquiv
+      (RingHom.ext fun r ↦ congrArg (fun g ↦ (ConcreteCategory.hom g) r)
+        (DCAG.RingedSpace.stalkRingMap_comp_ringStalkCommIso f x))
       (faithfullyFlat_of_flat_of_isLocalHom _ hflat)
-    exact RingHom.ext fun r => congrArg (fun g => (ConcreteCategory.hom g) r)
-      (DCAG.RingedSpace.stalkRingMap_comp_ringStalkCommIso f x)
-  exact (DCAG.ProjectiveCohomology.isZero_extendScalars_iff
-    (DCAG.RingedSpace.stalkRingMap f x).hom hff M).mp hM
+  algebraize [(DCAG.RingedSpace.stalkRingMap f x).hom]
+  exact (DCAG.TorAmplitude.FaithfullyFlat.isZero_extendScalars_iff M).1 hM
 
-/-! ### Degreewise pullback reflects zero objects -/
-
-/-- If base change along the germ map at `x` reflects zero objects and `f^*G` is zero, then the
-stalk of `G` at `f(x)` is zero. -/
-private theorem isZero_stalk_of_isZero_modulePullback {X Y : AlgebraicGeometry.RingedSpace.{u, u}}
-    (f : X ⟶ Y) (x : X.carrier)
-    (hff : ∀ M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-        (structureSheafRing Y).obj (f.hom.base x)),
-      IsZero ((DCAG.RingedSpace.stalkBaseChange f x).obj M) → IsZero M)
-    (G : _root_.SheafOfModules.{u} (structureSheafRing Y))
-    (hG : IsZero ((modulePullback f).obj G)) :
-    IsZero ((AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y)
-      (f.hom.base x)).obj G) :=
-  hff _ (IsZero.of_iso (Functor.map_isZero
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing X) x) hG)
-    ((DCAG.RingedSpace.stalkModulePullbackFunctorIso f x).app G).symm)
-
-/-- **A surjective morphism whose germ base changes reflect zero objects has a pullback that
-reflects zero objects.**  If `f` is surjective and base change along each of its germ maps
-reflects zero objects, then a sheaf of `𝒪_Y`-modules `G` with `f^*G` zero is zero. -/
+/-- Let `f : X ⟶ Y` be a surjective morphism of ringed spaces such that base change along each of
+its stalk maps reflects zero modules. An `O_Y`-module is zero if its pullback is zero. -/
 theorem isZero_of_isZero_modulePullback {X Y : AlgebraicGeometry.RingedSpace.{u, u}}
     (f : X ⟶ Y) (hsurj : Function.Surjective f.hom.base)
     (hff : ∀ (x : X.carrier) (M : ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
@@ -135,111 +100,49 @@ theorem isZero_of_isZero_modulePullback {X Y : AlgebraicGeometry.RingedSpace.{u,
       IsZero ((DCAG.RingedSpace.stalkBaseChange f x).obj M) → IsZero M)
     (G : _root_.SheafOfModules.{u} (structureSheafRing Y))
     (hG : IsZero ((modulePullback f).obj G)) : IsZero G := by
-  rw [AlgebraicGeometry.SheafOfModules.isZero_iff_forall_isZero_stalkFunctor_obj]
-  intro y
+  refine (AlgebraicGeometry.SheafOfModules.isZero_iff_forall_isZero_stalkFunctor_obj _ G).2
+    fun y ↦ ?_
   obtain ⟨x, rfl⟩ := hsurj y
-  exact isZero_stalk_of_isZero_modulePullback f x (hff x) G hG
-
-/-! ### The derived pullback along a flat morphism -/
-
-section Flat
-
-variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
+  exact hff x _ ((Functor.map_isZero (AlgebraicGeometry.SheafOfModules.stalkFunctor
+    (structureSheafRing X) x) hG).of_iso
+      ((DCAG.RingedSpace.stalkModulePullbackFunctorIso f x).app G).symm)
 
 attribute [local instance] HasDerivedCategory.standard
 
-section
-
-variable [PreservesFiniteLimits (modulePullback f)]
-  [PreservesFiniteColimits (modulePullback f)]
-
-/-- **Along a flat morphism the derived pullback is the degreewise pullback.**  For an exact
-`f^*`, the functor `Functor.mapDerivedCategory` of `f^*` is isomorphic to `Lf^*`. -/
-private def mapDerivedCategoryIsoDerivedPullback :
-    (modulePullback f).mapDerivedCategory ≅
-      DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f :=
-  @Functor.leftDerivedUnique _ _ _ _ _ _
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
-    (modulePullback f).mapDerivedCategory _ _
-    (modulePullback f).mapDerivedCategoryFactorsh.hom
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison f)
-    (HomotopyCategory.quasiIso (_root_.SheafOfModules.{u} (structureSheafRing Y))
-      (ComplexShape.up ℤ))
-    inferInstance
-    (Functor.isLeftDerivedFunctor_of_inverts _ _ (modulePullback f).mapDerivedCategoryFactorsh)
-    inferInstance
-
-/-- **Along a flat morphism the derived pullback commutes with the cohomology functors**:
-`H^i(Lf^*K) ≅ f^*H^i(K)`. -/
-private def derivedPullbackHomologyIso (i : ℤ)
-    (K : DerivedCategory (OXMod.{u, u} Y)) :
-    (modulePullback f).obj ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) i).obj K) ≅
-      (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).obj
-        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj K) :=
-  ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
-      (modulePullback f) i).app K).symm ≪≫
-    (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).mapIso
-      ((mapDerivedCategoryIsoDerivedPullback f).app K)
-
-/-- **Along a flat morphism the derived pullback of a module placed in degree `0` is its
-pullback placed in degree `0`.** -/
-private def derivedPullbackSingleIso (F : OXMod.{u, u} Y) :
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj
-        ((DerivedCategory.singleFunctor (OXMod.{u, u} Y) 0).obj F) ≅
-      (DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj ((modulePullback f).obj F) :=
-  ((mapDerivedCategoryIsoDerivedPullback f).app
-      ((DerivedCategory.singleFunctor (OXMod.{u, u} Y) 0).obj F)).symm ≪≫
-    ((modulePullback f).mapDerivedCategorySingleFunctor 0).app F
-
-end
-
-/-- For a flat morphism `f`, an `𝒪_Y`-module `F` and a degree `i`, the pullback of
-`H^i(E ⊗^L_{𝒪_Y} F[0])` is `H^i(Lf^*E ⊗^L_{𝒪_X} (f^*F)[0])`. -/
-private def pullbackHomologyTensorIso (hflat : AlgebraicGeometry.IsFlat f)
+/-- Let `f` be flat. The pullback of `H^i(E ⊗^L F[0])` is `H^i(Lf^*E ⊗^L (f^*F)[0])`. -/
+private noncomputable def pullbackHomologyTensorIso {X Y : AlgebraicGeometry.RingedSpace.{u, u}}
+    (f : X ⟶ Y) (hflat : AlgebraicGeometry.IsFlat f)
     (E : DerivedCategory (OXMod.{u, u} Y)) (F : OXMod.{u, u} Y) (i : ℤ) :
     (modulePullback f).obj ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) i).obj
         (((derTensor Y).tensor.obj E).obj
           ((DerivedCategory.singleFunctor (OXMod.{u, u} Y) 0).obj F))) ≅
       (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).obj
-        (((derTensor X).tensor.obj
-            ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj E)).obj
-          ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj
-            ((modulePullback f).obj F))) := by
-  letI : PreservesFiniteLimits (modulePullback f) :=
-    preservesFiniteLimits_modulePullback_of_isFlat f hflat
-  letI : PreservesFiniteColimits (modulePullback f) :=
-    preservesFiniteColimits_modulePullback f
-  refine derivedPullbackHomologyIso f i _ ≪≫
-    (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).mapIso ?_
-  exact (DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackTensorIso f).app
-      (E, (DerivedCategory.singleFunctor (OXMod.{u, u} Y) 0).obj F) ≪≫
-    ((derTensor X).tensor.obj
-        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).obj E)).mapIso
-      (derivedPullbackSingleIso f F)
+        (((derTensor X).tensor.obj ((derivedPullback f).obj E)).obj
+          ((DerivedCategory.singleFunctor (OXMod.{u, u} X) 0).obj ((modulePullback f).obj F))) :=
+  have := preservesFiniteLimits_modulePullback_of_isFlat f hflat
+  have := preservesFiniteColimits_modulePullback f
+  let e := DerivedOpenImmersion.derivedPullbackIsoMapDerivedCategory f
+  let F' := (DerivedCategory.singleFunctor (OXMod.{u, u} Y) 0).obj F
+  (((modulePullback f).mapDerivedCategoryHomologyIso i).app _).symm ≪≫
+    (DerivedCategory.homologyFunctor (OXMod.{u, u} X) i).mapIso (e.symm.app _ ≪≫
+      (DerivedPullbackTensor.derivedPullbackTensorIso f).app (E, F') ≪≫
+      ((derTensor X).tensor.obj ((derivedPullback f).obj E)).mapIso
+        (e.app F' ≪≫ ((modulePullback f).mapDerivedCategorySingleFunctor 0).app F))
 
-end Flat
-
-/-! ### Tag 09UD -/
-
-attribute [local instance] HasDerivedCategory.standard
-
-/-- Let `f : X ⟶ Y` be a surjective flat morphism of locally ringed spaces, let `E` be an
-object of `D(𝒪_Y)` and let `a, b` be integers.  Then `E` has Tor amplitude in `[a, b]` if and
-only if `Lf^*E` has Tor amplitude in `[a, b]`. -/
+/-- Let `f : X ⟶ Y` be a flat and surjective morphism of locally ringed spaces. An object `E` of
+`D(O_Y)` has Tor amplitude in `[a, b]` if and only if `Lf^*E` has. -/
 @[stacks 09UD]
 theorem hasTorAmplitude_derivedPullback_iff {X Y : LocallyRingedSpace.{u}} (f : X ⟶ Y)
     (hsurj : Function.Surjective f.base) (hflat : AlgebraicGeometry.IsFlat f.toShHom)
     (E : DerivedCategory (OXMod.{u, u} Y.toRingedSpace)) (a b : ℤ) :
     HasTorAmplitude Y.toRingedSpace E a b ↔
-      HasTorAmplitude X.toRingedSpace
-        ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toShHom).obj E)
-        a b := by
-  refine ⟨Pullback.hasTorAmplitude_derivedPullback f.toShHom E a b, fun hE F i hi => ?_⟩
-  refine isZero_of_isZero_modulePullback f.toShHom hsurj
-    (fun x => isZero_of_isZero_stalkBaseChange f.toShHom x (hflat x)
-      (LocallyRingedSpace.isLocalHomStalkMap f x) (Y.isLocalRing _) (X.isLocalRing x)) _ ?_
-  exact IsZero.of_iso (hE ((modulePullback f.toShHom).obj F) i hi)
-    (pullbackHomologyTensorIso f.toShHom hflat E F i)
+      HasTorAmplitude X.toRingedSpace ((derivedPullback f.toShHom).obj E) a b := by
+  refine ⟨Pullback.hasTorAmplitude_derivedPullback f.toShHom E a b, fun hE F i hi ↦ ?_⟩
+  exact isZero_of_isZero_modulePullback f.toShHom hsurj
+    (fun x ↦ isZero_of_isZero_stalkBaseChange f.toShHom x (hflat x)
+      (LocallyRingedSpace.isLocalHomStalkMap f x) (Y.isLocalRing _) (X.isLocalRing x)) _
+    ((hE ((modulePullback f.toShHom).obj F) i hi).of_iso
+      (pullbackHomologyTensorIso f.toShHom hflat E F i))
 
 end DCAG.Cohomology.TorAmplitude.FlatDescent
 

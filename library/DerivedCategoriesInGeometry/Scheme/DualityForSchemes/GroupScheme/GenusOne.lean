@@ -5,6 +5,23 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceFiniteFamilies
+public import SchemeTheory.Divisors.ClosedSubschemeProjQuotient.Saturation
+public import SchemeTheory.Divisors.InvertiblePullbackFlat.FiberChart
+public import SchemeTheory.Divisors.RelativeProjGradedIdeal.ClosedSubscheme
+public import SchemeTheory.Divisors.TensorComparison
+public import SchemeTheory.FundamentalGroupsOfSchemes.Descent.EtaleLocal.Normal
+public import SchemeTheory.LimitsOfSchemes.InvertibleUnconditional
+public import SchemeTheory.LimitsOfSchemes.RestrictPullbackCoherence
+public import SchemeTheory.MoreOnMorphisms.Morphisms.Projective.ProjectiveOverAmpleBase
+public import SchemeTheory.MorphismsOfSchemes.HProjective.AmpleBase
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmpleTwist.CanonicalSymSurjective
+public import SchemeTheory.MorphismsOfSchemes.Smooth.EtaleAffineSpace
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Differentials
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
+public import SchemeTheory.PropertiesOfSchemes.LocallySplitShortExact
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusCurve.SmoothCurveDifferentials
 public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
 public import SchemeTheory.AlgebraicCurves.LinearSeries
@@ -65,7 +82,7 @@ theorem nonempty_relativeDifferentials_iso_unit_of_isAbelianVariety
   have := smooth_of_isAbelianVariety k A
   have := smoothOfRelativeDimension_one_of_isCurve k A.hom
   have := Scheme.Hom.isFiniteLocallyFreeOfRank_one_relativeDifferentials A.hom
-  have hΩ : SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2
+  have hΩ : DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatSheaf.2
       (Scheme.Hom.relativeDifferentials A.hom) :=
     DCAG.RingedSpace.isInvertible_of_isFiniteLocallyFreeOfRank_one A.left.toRingedSpace _
   let e := GroupSchemeDifferentials.identity A.hom

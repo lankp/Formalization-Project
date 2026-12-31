@@ -159,7 +159,7 @@ theorem exists_chart_and_forall_fibre_chart (f : Y ⟶ X)
   have sqP : IsPullback (pullback.fst f b').hom (pullback.snd f b').hom f.hom b :=
     (IsPullback.of_hasPullback f b').map (ObjectProperty.ι _)
   obtain ⟨U, p, hps, hp⟩ := P.2.exists_atlas
-  have hps' := (surjective_iff_surjective_pointsMap B S hS P.1 P.2 U p).1 hps
+  have hps' := (presheafSurjective_iff_isSurjective_yoneda B S hS P.1 P.2 U p).1 hps
   let h : U ⟶ V := yoneda.preimage (p ≫ (pullback.snd f b').hom)
   have hh : yoneda.map h = p ≫ (pullback.snd f b').hom := yoneda.map_preimage _
   refine ⟨U, p ≫ (pullback.fst f b').hom, h, ?_, ?_, ?_, fun v ↦ ?_⟩

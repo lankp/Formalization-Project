@@ -2,103 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/EvenVariableDividedPowers/EvenPolynomial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.BigOperators.Group.List.Basic
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Combinatorics.Enumerative.Bell
-public import Mathlib.Data.Finsupp.Multiset
-public import Mathlib.Data.Fintype.Vector
-public import Mathlib.LinearAlgebra.Finsupp.VectorSpace
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.DividedPowers.Basic
-public import Preliminaries.DividedPowerAlgebra.AugmentationIdeal
-public import Preliminaries.DividedPowerAlgebra.Extend.Existence
-public import Mathlib.Algebra.CharP.Algebra
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
-public import Mathlib.RingTheory.AdicCompletion.Functoriality
-public import Mathlib.RingTheory.DividedPowers.SubDPIdeal
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Ideal.NatInt
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
-public import Preliminaries.DividedPowerAlgebra.Criteria
-public import Preliminaries.DividedPowerAlgebra.Ring.Basic
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.Algebra.Ring.TransferInstance
-public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
-public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Preserves.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
-public import Mathlib.RingTheory.DividedPowers.DPMorphism
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.SetTheory.Cardinal.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.WideEqualizers
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.Elements
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.CategoryTheory.Limits.ConeCategory
 public import Preliminaries.DividedPowerAlgebra.Polynomial.Basic
-public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariable
 public import Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Basic
 import all Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Basic
 
 /-!
-# Divided powers after adjoining an even variable: the even polynomial algebra
+# The even part of the algebra with an even variable as a divided power polynomial algebra
 
-Let `A` be a strictly graded-commutative graded `R`-algebra with a divided power structure `γ`
-on its positive even part, and let `d > 0` be even. This file compares the one-variable
-algebra over the even part `A₊` of `A` with the one-variable divided power polynomial algebra
-`DividedPowerAlgebra A₊ (Unit →₀ A₊)`, by comparing the two monomial bases, equips it with the
-canonical divided powers of Tag 07H5, and identifies it with the even part of `A⟨T⟩`, matching
-the positive even parts. It also describes membership in the even and positive even parts of
-`A⟨T⟩` coefficientwise. The declarations here are auxiliaries for
-`Preliminaries.DividedPowerAlgebra.TateResolution.EvenVariableDividedPowers.Structure`.
+Let $A$ be strictly graded-commutative with divided powers on its positive even part, and $A_+$
+its even part. The even part of $A\langle T \rangle$, for $T$ of even degree $d > 0$, is
+$A_+\langle T \rangle$, which is the divided power polynomial algebra over $A_+$ in one variable.
+The positive even part corresponds to the ideal with the canonical divided powers.
+
+## Main definitions
+
+* `DividedPowers.TateResolution.evenPolynomialDPARingEquiv`: $B\langle T \rangle$ is the divided
+  power polynomial algebra over $B$.
+
+## Main results
+
+* `DividedPowers.TateResolution.evenPolynomialDPAEquiv_monomial`: the isomorphism on $b T^{(n)}$.
+* `DividedPowers.TateResolution.dividedPowerPolynomialIdeal_mem_iff_augmentation_mem`: an element
+  is in the ideal of an ideal $I$ if and only if its constant term is in $I$.
 
 ## References
 
+* [Stacks Project, Tag 07H5](https://stacks.math.columbia.edu/tag/07H5)
 * [Stacks Project, Tag 09PI](https://stacks.math.columbia.edu/tag/09PI)
 -/
 
@@ -118,6 +52,7 @@ variable {𝒜 : ℕ → Submodule R A} [GradedAlgebra 𝒜] [IsStrictlyGradedCo
 
 open EvenVariableAlgebra
 
+/-- The elements of $B\langle T \rangle$ are the finitely supported families of coefficients. -/
 def coefficientLinearEquiv (B : Type*) [CommRing B] :
     EvenVariableAlgebra B ≃ₗ[B] (ℕ →₀ B) where
   toFun := EvenVariableAlgebra.coeff
@@ -127,55 +62,37 @@ def coefficientLinearEquiv (B : Type*) [CommRing B] :
   map_add' := EvenVariableAlgebra.coeff_add
   map_smul' := EvenVariableAlgebra.coeff_smul
 
-noncomputable def singletonExponentEquiv : ℕ ≃ (Unit →₀ ℕ) where
-  toFun n := Finsupp.single () n
-  invFun f := f ()
-  left_inv _ := by simp
-  right_inv f := by
-    apply Finsupp.ext
-    intro i
-    cases i
-    simp [Finsupp.single]
-
+/-- The basis of the $T^{(n)}$ of $B\langle T \rangle$. -/
 noncomputable def evenPolynomialBasis (B : Type*) [CommRing B] :
     Module.Basis ℕ B (EvenVariableAlgebra B) :=
   (Finsupp.basisSingleOne : Module.Basis ℕ B (ℕ →₀ B)).map
     (coefficientLinearEquiv B).symm
 
+/-- The basis of the $x^{[n]}$ of the divided power polynomial algebra in one variable $x$. -/
 noncomputable def dividedPowerPolynomialBasis (B : Type*) [CommRing B] :
     Module.Basis ℕ B (DividedPowerAlgebra B (Unit →₀ B)) :=
-  (_root_.DividedPowers.dividedPowerPolynomialMonomialBasis B
-    Unit).reindex singletonExponentEquiv.symm
+  (_root_.DividedPowers.dividedPowerPolynomialMonomialBasis B Unit).reindex (Finsupp.uniqueEquiv ())
 
+/-- The linear isomorphism between $B\langle T \rangle$ and the divided power polynomial algebra
+with $T^{(n)} \mapsto x^{[n]}$. -/
 noncomputable def evenPolynomialDPAEquiv (B : Type*) [CommRing B] :
     EvenVariableAlgebra B ≃ₗ[B] DividedPowerAlgebra B (Unit →₀ B) :=
   (evenPolynomialBasis B).equiv (dividedPowerPolynomialBasis B) (Equiv.refl ℕ)
 
+/-- The $n$-th element of the basis is $T^{(n)}$. -/
 theorem evenPolynomialBasis_apply (B : Type*) [CommRing B] (n : ℕ) :
-    evenPolynomialBasis B n = EvenVariableAlgebra.monomial n (1 : B) := by
-  rfl
+    evenPolynomialBasis B n = EvenVariableAlgebra.monomial n (1 : B) := rfl
 
+/-- The $n$-th element of the basis is $x^{[n]}$. -/
 theorem dividedPowerPolynomialBasis_apply (B : Type*) [CommRing B] (n : ℕ) :
     dividedPowerPolynomialBasis B n =
       DividedPowerAlgebra.dp B n (Finsupp.single () (1 : B)) := by
-  rw [dividedPowerPolynomialBasis, Module.Basis.reindex_apply]
-  rw [_root_.DividedPowers.dividedPowerPolynomialMonomialBasis_apply,
+  rw [dividedPowerPolynomialBasis, Module.Basis.reindex_apply,
+    _root_.DividedPowers.dividedPowerPolynomialMonomialBasis_apply,
     _root_.DividedPowers.dividedPowerPolynomialMonomial]
-  cases n with
-  | zero =>
-      change (Finsupp.single () 0).prod
-        (fun i k ↦ DividedPowerAlgebra.dp B k (Finsupp.single i (1 : B))) = _
-      rw [Finsupp.prod]
-      simp [DividedPowerAlgebra.dp_zero]
-  | succ n =>
-      change (Finsupp.single () (n + 1)).prod
-        (fun i k ↦ DividedPowerAlgebra.dp B k (Finsupp.single i (1 : B))) = _
-      have hsupport : (Finsupp.single () (n + 1) : Unit →₀ ℕ).support = {()} :=
-        Finsupp.support_single () (by omega)
-      rw [Finsupp.prod]
-      rw [hsupport]
-      simp
+  exact Finsupp.prod_single_index DividedPowerAlgebra.dp_zero
 
+/-- The isomorphism sends $T^{(n)}$ to $x^{[n]}$. -/
 theorem evenPolynomialDPAEquiv_basis (B : Type*) [CommRing B] (n : ℕ) :
     evenPolynomialDPAEquiv B (EvenVariableAlgebra.monomial n (1 : B)) =
       DividedPowerAlgebra.dp B n (Finsupp.single () (1 : B)) := by
@@ -183,6 +100,7 @@ theorem evenPolynomialDPAEquiv_basis (B : Type*) [CommRing B] (n : ℕ) :
   rw [Module.Basis.equiv_apply]
   exact dividedPowerPolynomialBasis_apply B n
 
+/-- The isomorphism sends $a T^{(n)}$ to $a x^{[n]}$. -/
 theorem evenPolynomialDPAEquiv_monomial (B : Type*) [CommRing B]
     (n : ℕ) (a : B) :
     evenPolynomialDPAEquiv B (EvenVariableAlgebra.monomial n a) =
@@ -194,67 +112,37 @@ theorem evenPolynomialDPAEquiv_monomial (B : Type*) [CommRing B]
   rw [hmono, map_smul, evenPolynomialDPAEquiv_basis]
   simp [Algebra.smul_def]
 
-theorem dividedPowerPolynomialAugmentation_dp_single
-    (B : Type*) [CommRing B] (n : ℕ) :
-    dividedPowerPolynomialAugmentation B Unit
-      (DividedPowerAlgebra.dp B n (Finsupp.single () (1 : B))) =
-      if n = 0 then 1 else 0 := by
-  have h : dividedPowerPolynomialAugmentation B Unit
-      = DividedPowerAlgebra.augmentation B (Unit →₀ B) := rfl
-  rw [h, DividedPowerAlgebra.augmentation_dp]
-
-theorem dividedPowerPolynomialAugmentation_evenPolynomialDPAEquiv
+/-- The augmentation is the constant coefficient. -/
+theorem augmentation_evenPolynomialDPAEquiv
     (B : Type*) [CommRing B] (x : EvenVariableAlgebra B) :
-    dividedPowerPolynomialAugmentation B Unit
+    DividedPowerAlgebra.augmentation B (Unit →₀ B)
       (evenPolynomialDPAEquiv B x) = x.coeff 0 := by
   induction x using EvenVariableAlgebra.induction_on with
   | zero => simp
   | add n a x ih =>
       rw [map_add, map_add, ih,
         evenPolynomialDPAEquiv_monomial,
-        map_mul, dividedPowerPolynomialAugmentation_dp_single]
+        map_mul, DividedPowerAlgebra.augmentation_dp]
       simp [EvenVariableAlgebra.coeff_add, Finsupp.single_apply]
 
+/-- An element is in $I B\langle x \rangle + B\langle x \rangle_+$ if and only if its augmentation
+is in $I$. -/
 theorem dividedPowerPolynomialIdeal_mem_iff_augmentation_mem
     (B : Type*) [CommRing B] (I : Ideal B)
     (y : DividedPowerAlgebra B (Unit →₀ B)) :
     y ∈ dividedPowerPolynomialIdeal I Unit ↔
-      dividedPowerPolynomialAugmentation B Unit y ∈ I := by
-  let ε := dividedPowerPolynomialAugmentation B Unit
-  let f := algebraMap B (DividedPowerAlgebra B (Unit →₀ B))
-  have hmap : Ideal.map f I ≤ Ideal.comap ε I := by
-    rw [Ideal.map_le_iff_le_comap]
-    intro b hb
-    change ε (f b) ∈ I
-    change dividedPowerPolynomialAugmentation B Unit
-      (algebraMap B (DividedPowerAlgebra B (Unit →₀ B)) b) ∈ I
-    simpa [dividedPowerPolynomialAugmentation] using hb
-  have hker : RingHom.ker ε ≤ Ideal.comap ε I := by
-    intro z hz
-    change ε z ∈ I
-    simp [RingHom.mem_ker.mp hz]
-  have hle : dividedPowerPolynomialIdeal I Unit ≤ Ideal.comap ε I := by
-    rw [dividedPowerPolynomialIdeal]
-    exact sup_le hmap hker
-  have hrev : Ideal.comap ε I ≤ dividedPowerPolynomialIdeal I Unit := by
-    intro z hz
-    rw [dividedPowerPolynomialIdeal]
-    have hcoeff : ε z ∈ I := hz
-    have hconst : f (ε z) ∈ Ideal.map f I := Ideal.mem_map_of_mem f hcoeff
-    have hdiff : z - f (ε z) ∈ RingHom.ker ε := by
-      apply RingHom.mem_ker.mpr
-      simp [ε, f, map_sub]
-    have hsum : f (ε z) + (z - f (ε z)) = z := by ring
-    rw [← hsum]
-    exact add_mem (Submodule.mem_sup_left hconst) (Submodule.mem_sup_right hdiff)
-  constructor
-  · intro hz
-    exact hle hz
-  · intro hz
-    exact hrev hz
+      DividedPowerAlgebra.augmentation B (Unit →₀ B) y ∈ I := by
+  let ε : DividedPowerAlgebra B (Unit →₀ B) →+* B :=
+    (DividedPowerAlgebra.augmentation B (Unit →₀ B)).toRingHom
+  have hε : ε.comp (algebraMap B _) = RingHom.id B :=
+    RingHom.ext (DividedPowerAlgebra.augmentation B (Unit →₀ B)).commutes
+  have hsurj : Function.Surjective ε := fun b ↦ ⟨algebraMap B _ b, RingHom.congr_fun hε b⟩
+  have h := Ideal.comap_map_of_surjective ε hsurj (I.map (algebraMap B _))
+  rw [Ideal.map_map, hε, Ideal.map_id] at h
+  exact (SetLike.ext_iff.mp h y).symm
 
-/-- Two-variable induction over `EvenVariableAlgebra`: a binary predicate that is additive in each
-variable and holds on pairs of monomials holds everywhere. -/
+/-- Induction in two elements of $B\langle T \rangle$: a relation that is additive in each of them
+and holds for monomials holds. -/
 theorem evenVariable_induction_two {B : Type*} [Ring B]
     {P : EvenVariableAlgebra B → EvenVariableAlgebra B → Prop}
     (zero_left : ∀ y, P 0 y) (zero_right : ∀ x, P x 0)
@@ -271,6 +159,7 @@ theorem evenVariable_induction_two {B : Type*} [Ring B]
       | zero => exact zero_right _
       | add m b y hy => exact add_right _ _ _ (monomial n a m b) hy
 
+/-- The isomorphism is multiplicative on monomials. -/
 theorem evenPolynomialDPAEquiv_map_monomial_mul (B : Type*) [CommRing B]
     (n m : ℕ) (a b : B) :
     evenPolynomialDPAEquiv B
@@ -299,6 +188,7 @@ theorem evenPolynomialDPAEquiv_map_monomial_mul (B : Type*) [CommRing B]
     _ = algebraMap B D a * DividedPowerAlgebra.dp B n t *
           (algebraMap B D b * DividedPowerAlgebra.dp B m t) := by ring
 
+/-- The isomorphism is multiplicative. -/
 theorem evenPolynomialDPAEquiv_map_mul (B : Type*) [CommRing B]
     (x y : EvenVariableAlgebra B) :
     evenPolynomialDPAEquiv B (x * y) = evenPolynomialDPAEquiv B x *
@@ -310,6 +200,8 @@ theorem evenPolynomialDPAEquiv_map_mul (B : Type*) [CommRing B]
   | add_right x y y' hy hy' => simp [mul_add, hy, hy']
   | monomial n a m b => exact evenPolynomialDPAEquiv_map_monomial_mul B n m a b
 
+/-- The ring isomorphism between $B\langle T \rangle$ and the divided power polynomial algebra in
+one variable. -/
 noncomputable def evenPolynomialDPARingEquiv (B : Type*) [CommRing B] :
     EvenVariableAlgebra B ≃+* DividedPowerAlgebra B (Unit →₀ B) where
   toFun := evenPolynomialDPAEquiv B
@@ -319,6 +211,7 @@ noncomputable def evenPolynomialDPARingEquiv (B : Type*) [CommRing B] :
   map_mul' := evenPolynomialDPAEquiv_map_mul B
   map_add' := map_add (evenPolynomialDPAEquiv B)
 
+/-- For a commutative ring $B$ the algebra $B\langle T \rangle$ is commutative. -/
 theorem evenPolynomial_mul_comm (B : Type*) [CommRing B]
     (x y : EvenVariableAlgebra B) : x * y = y * x := by
   induction x, y using evenVariable_induction_two with
@@ -331,6 +224,7 @@ theorem evenPolynomial_mul_comm (B : Type*) [CommRing B]
         EvenVariableAlgebra.monomial_mul_monomial, Nat.add_comm m n, Nat.choose_symm_add]
       simp [mul_comm]
 
+/-- For a commutative ring $B$ the ring $B\langle T \rangle$ is commutative. -/
 noncomputable instance evenPolynomialCommRing (B : Type*) [CommRing B] :
     CommRing (EvenVariableAlgebra B) :=
   { (inferInstance : Ring (EvenVariableAlgebra B)) with
@@ -367,7 +261,7 @@ private theorem evenPart_coeff_mem
         have hid : i * d = 2 * (i * q) := by rw [hq]; ring
         have hdegree : 2 * k - i * d = 2 * (k - i * q) := by
           rw [hid]
-          omega
+          lia
         exact Submodule.mem_iSup_of_mem (k - i * q) (by rw [← hdegree]; exact hcoeff')
       · have hzero : x.coeff i = 0 := by
           have : x.coeff i ∈ (⊥ : Submodule R A) := by simpa [hle] using hcoeff
@@ -460,15 +354,9 @@ private noncomputable def evenPolynomialToExtension :
     ext i
     simp [evenPolynomialToExtensionFun]
   map_add' := evenPolynomialToExtensionFun_add
-  map_one' := by
-    rw [show (1 : EvenVariableAlgebra (evenSubalgebra 𝒜)) =
-      EvenVariableAlgebra.monomial 0 1 from rfl,
-      evenPolynomialToExtension_monomial]
-    rfl
+  map_one' := evenPolynomialToExtension_monomial 0 1
   map_mul' := evenPolynomialToExtension_map_mul
 
-/-- If `a T⁽ⁿ⁾` lies in `N` whenever `a` lies in a single summand `M k`, then it does for `a` in
-the supremum of the `M k`. -/
 private theorem monomial_mem_of_mem_iSup (n : ℕ) (M : ℕ → Submodule R A)
     (N : Submodule R (EvenVariableAlgebra A))
     (h : ∀ k, ∀ a ∈ M k, EvenVariableAlgebra.monomial n a ∈ N) {a : A} (ha : a ∈ ⨆ k, M k) :
@@ -520,10 +408,10 @@ private theorem evenPolynomial_monomial_mem_positiveEvenPart
     have hdegree : 2 * k + n * d = 2 * (k + n * q) := by
       rw [hq]
       ring
-    have hpositive : 0 < n * q := Nat.mul_pos (by omega) (by omega)
-    obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k + n * q ≠ 0)
+    have hpositive : 0 < n * q := Nat.mul_pos (by lia) (by lia)
+    obtain ⟨r, hr⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : k + n * q ≠ 0)
     apply Submodule.mem_iSup_of_mem r
-    have heq : 2 * k + n * d = 2 * (r + 1) := by omega
+    have heq : 2 * k + n * d = 2 * (r + 1) := by lia
     rw [← heq]
     exact EvenVariableAlgebra.monomial_mem_grade 𝒜 d n (2 * k) hk
 
@@ -629,13 +517,13 @@ private theorem evenDPAToExtension_coeff_zero_augmentation (d : ℕ)
     ((((evenDPAToExtensionEquiv (𝒜 := 𝒜) d) y :
       evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
       EvenVariableAlgebra A).coeff 0) =
-        ((dividedPowerPolynomialAugmentation (evenSubalgebra 𝒜)
-          Unit y : evenSubalgebra 𝒜) : A) := by
+        ((DividedPowerAlgebra.augmentation (evenSubalgebra 𝒜)
+          (Unit →₀ evenSubalgebra 𝒜) y : evenSubalgebra 𝒜) : A) := by
   let p : EvenVariableAlgebra (evenSubalgebra 𝒜) :=
     (evenPolynomialDPARingEquiv (evenSubalgebra 𝒜)).symm y
   have hp : evenPolynomialDPAEquiv (evenSubalgebra 𝒜) p = y := by
     simp [p, evenPolynomialDPARingEquiv]
-  have haug := dividedPowerPolynomialAugmentation_evenPolynomialDPAEquiv
+  have haug := augmentation_evenPolynomialDPAEquiv
     (evenSubalgebra 𝒜) p
   rw [hp] at haug
   change (((evenPolynomialToEvenSubalgebra d p :
@@ -649,8 +537,8 @@ private theorem evenDPAToExtension_ideal_mem_iff (d : ℕ)
     (y : DividedPowerAlgebra (evenSubalgebra 𝒜) (Unit →₀ evenSubalgebra 𝒜)) :
     evenDPAToExtensionEquiv (𝒜 := 𝒜) d y ∈
         positiveEvenIdeal (EvenVariableAlgebra.grade 𝒜 d) ↔
-      dividedPowerPolynomialAugmentation (evenSubalgebra 𝒜)
-        Unit y ∈ positiveEvenIdeal 𝒜 := by
+      DividedPowerAlgebra.augmentation (evenSubalgebra 𝒜)
+        (Unit →₀ evenSubalgebra 𝒜) y ∈ positiveEvenIdeal 𝒜 := by
   have heven (i : ℕ) :
       ((evenDPAToExtensionEquiv (𝒜 := 𝒜) d y :
         evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
@@ -661,8 +549,8 @@ private theorem evenDPAToExtension_ideal_mem_iff (d : ℕ)
       evenSubalgebra (EvenVariableAlgebra.grade 𝒜 d)) :
       EvenVariableAlgebra A) ∈
         positiveEvenPart (EvenVariableAlgebra.grade 𝒜 d) ↔
-    ((dividedPowerPolynomialAugmentation (evenSubalgebra 𝒜)
-      Unit y : evenSubalgebra 𝒜) : A) ∈ positiveEvenPart 𝒜
+    ((DividedPowerAlgebra.augmentation (evenSubalgebra 𝒜)
+      (Unit →₀ evenSubalgebra 𝒜) y : evenSubalgebra 𝒜) : A) ∈ positiveEvenPart 𝒜
   rw [evenPart_positiveEvenPart_iff_constant d hd _ heven,
     evenDPAToExtension_coeff_zero_augmentation]
 

@@ -2,25 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianVariety/CubeRelation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.OverField.AbelianVariety
-public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
 public import Preliminaries.MoreOnAlgebra.PicardUFD.Affine
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.PicardGroup.Pullback
 
 /-!
 # The cube relation for an invertible module on an abelian variety
 
 Let `A` be an abelian variety over a field `k` and let `L` be an invertible `𝒪_A`-module. Write
 `m_I : A × A × A ⟶ A` for the sum of the coordinates indexed by a nonempty `I ⊆ {1, 2, 3}`.
-Assuming the theorem of the cube for `A × A × A`,
+The cube relation for `L` is
 
 `m₁₂₃^*L ⊗ m₁^*L ⊗ m₂^*L ⊗ m₃^*L ≅ m₁₂^*L ⊗ m₁₃^*L ⊗ m₂₃^*L`
 
-as invertible modules on `A × A × A`.
+as invertible modules on `A × A × A`. The module that expresses it is trivial on the three faces.
 
 ## Main definitions
 
@@ -31,13 +33,6 @@ as invertible modules on `A × A × A`.
   `e × A × A`, `A × e × A` and `A × A × e`.
 * `DCAG.Groupoids.pullbackOver`: pullback of a module along a morphism of schemes over `k`.
 * `DCAG.Groupoids.cubeModule`: the invertible module whose triviality is the cube relation.
-
-## Implementation notes
-
-The argument runs in the Picard group of `A × A × A`: two invertible modules are isomorphic
-exactly when their Picard classes agree (`DCAG.SheafOfModules.picardClass_eq_iff`), and the
-restriction of a coordinate sum to a face is computed in the group `A × A ⟶ A` of morphisms into
-the group object (`CategoryTheory.MonObj.comp_mul`).
 
 ## References
 
@@ -239,7 +234,7 @@ theorem pullbackPicardClass_cubeModule
 
 /-! ### The three faces -/
 
-/-- The pullback-class version of `picardClass_eq_neg_pullbackOver`. -/
+/-- The pullback class of a tensor inverse `N` of `m^*L` is the negative of that of `L`. -/
 private theorem pullbackPicardClass_eq_neg_pullbackOver
     (A : Over (Spec (.of k))) (L : SheafOfModules.{u} (structureSheafRing A.left.toRingedSpace))
     (hL : DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf L)
@@ -290,14 +285,14 @@ theorem pullbackPicardClass_cubeModule_alternating
         -pullbackPicardClass (φ ≫ (cubeProj₁ A * cubeProj₃ A)).left L hL +
         -pullbackPicardClass (φ ≫ (cubeProj₂ A * cubeProj₃ A)).left L hL := by
   have n₁₂ : pullbackPicardClass φ.left N₁₂ h₁₂ =
-      -pullbackPicardClass (φ ≫ (cubeProj₁ A * cubeProj₂ A)).left L hL := by
-    exact pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₁₂ h₁₂ t₁₂ φ
+      -pullbackPicardClass (φ ≫ (cubeProj₁ A * cubeProj₂ A)).left L hL :=
+    pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₁₂ h₁₂ t₁₂ φ
   have n₁₃ : pullbackPicardClass φ.left N₁₃ h₁₃ =
-      -pullbackPicardClass (φ ≫ (cubeProj₁ A * cubeProj₃ A)).left L hL := by
-    exact pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₁₃ h₁₃ t₁₃ φ
+      -pullbackPicardClass (φ ≫ (cubeProj₁ A * cubeProj₃ A)).left L hL :=
+    pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₁₃ h₁₃ t₁₃ φ
   have n₂₃ : pullbackPicardClass φ.left N₂₃ h₂₃ =
-      -pullbackPicardClass (φ ≫ (cubeProj₂ A * cubeProj₃ A)).left L hL := by
-    exact pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₂₃ h₂₃ t₂₃ φ
+      -pullbackPicardClass (φ ≫ (cubeProj₂ A * cubeProj₃ A)).left L hL :=
+    pullbackPicardClass_eq_neg_pullbackOver A L hL _ N₂₃ h₂₃ t₂₃ φ
   rw [pullbackPicardClass_cubeModule A L hL N₁₂ N₁₃ N₂₃ h₁₂ h₁₃ h₂₃ φ, n₁₂, n₁₃, n₂₃]
   abel
 

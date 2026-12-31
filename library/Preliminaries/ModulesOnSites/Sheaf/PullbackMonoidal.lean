@@ -2,153 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorCanonical
+public import Preliminaries.SheavesOnSpaces.PullbackTensor.StalkFormula
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Pullback
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.PushforwardZeroMonoidal
 public import Mathlib.CategoryTheory.Limits.Final.Type
-public import Mathlib.CategoryTheory.Localization.Monoidal.Functor
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackAlgebraIso
 
 /-!
 # The pullback of presheaves of modules is a monoidal functor
 
-Let `F : C ⥤ D` be a functor, let `S : Cᵒᵖ ⥤ CommRingCat` and `R : Dᵒᵖ ⥤ CommRingCat` be
-presheaves of commutative rings and let `φ : S ⟶ F.op ⋙ R` be a morphism of presheaves of rings
-(read through `forget₂ CommRingCat RingCat`, which is the shape `PresheafOfModules.pushforward`
-and `PresheafOfModules.pullback` consume). The categories of presheaves of modules over `S` and
-over `R` are monoidal, by the objectwise tensor product (Mathlib's
-`PresheafOfModules.monoidalCategory`), and this file shows:
-
-* the pushforward `f_* : PresheafOfModules R ⥤ PresheafOfModules S` is **lax monoidal**, and
-* the pullback `f^* : PresheafOfModules S ⥤ PresheafOfModules R` is **oplax monoidal**, with
-  oplax tensorator the canonical comparison `f^*(M ⊗ N) ⟶ f^*M ⊗ f^*N`, and
-* for a morphism of ringed spaces that oplax structure is **strong**: both structure maps are
-  isomorphisms, so `f^*` is a monoidal functor.
-
-This is the coherence that Stacks Tag 01CD by itself does not supply.
-`Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison` and
-`...PullbackTensorCanonical` prove that the canonical comparison
-`DCAG.RingedSpace.comparison` is an isomorphism and that it is the only candidate, which is
-01CD; but an isomorphism of bifunctors says nothing about its compatibility with the associator
-and the unitors, and that compatibility is exactly what a `SheafOfModules.GradedAlgebra`
-structure on `f^*A` needs in order to have an *associative* multiplication conjugated from
-`A.mul`. Here that compatibility is proved — at the level of presheaves of modules.
+Let `φ : S ⟶ F.op ⋙ R` be a morphism of presheaves of commutative rings, for a functor `F`.
 
 ## Main definitions
 
-* `PresheafOfModules.pushforwardEpsilon` and `PresheafOfModules.pushforwardMu`: the unit and the
-  tensorator of the pushforward, given objectwise by the lax monoidal structure of
-  `ModuleCat.restrictScalars`.
-* `PresheafOfModules.pushforwardLaxMonoidal`: the lax monoidal structure on
-  `PresheafOfModules.pushforward φ`.
-* `PresheafOfModules.pullbackOplaxMonoidal`: the oplax monoidal structure on
-  `PresheafOfModules.pullback φ`, obtained from the previous one by
-  `CategoryTheory.Adjunction.leftAdjointOplaxMonoidal`.
-* `PresheafOfModules.pullbackAdjUnit`: a local section of a presheaf of modules, carried into
-  the pullback by the unit of the adjunction `f^* ⊣ f_*`.
-* `PresheafOfModules.pushforwardSections`: the map from the sections of a presheaf of modules to
-  the sections of its pushforward.
-* `DCAG.PullbackMonoidal.structurePresheafHom`: the structure morphism of a morphism of ringed
-  spaces, at the type the presheaf-level pullback expects.
-* `DCAG.PullbackMonoidal.presheafPullbackMonoidal`: **the presheaf-level pullback along a
-  morphism of ringed spaces is a monoidal functor.**
-
-## Main results
-
-* `PresheafOfModules.pushforwardLaxMonoidal` proves all five lax monoidal laws for the
-  pushforward: naturality of the tensorator in each variable, **associativity**, and left and
-  right **unitality**. Each one reduces objectwise to the corresponding law for
-  `ModuleCat.restrictScalars`, because the monoidal structure on presheaves of modules is
-  objectwise and the pushforward is objectwise restriction of scalars along `φ` composed with
-  evaluation at `F.op.obj X`.
-* `PresheafOfModules.pullbackOplaxMonoidal` therefore proves all five *oplax* laws for the
-  pullback: naturality of `δ` in each variable, **oplax associativity** — the compatibility of
-  the comparison with the associator — and oplax left and right unitality.
-* `PresheafOfModules.delta_pullbackAdjUnit_tmul`: **the oplax tensorator is the canonical
-  comparison**, read on sections: it carries the unit image of a pure tensor to the pure tensor
-  of the two unit images. This is the clause that makes the structure canonical rather than
-  merely existent.
-* `PresheafOfModules.pullback_tensor_hom_ext`: two morphisms out of the pullback of an
-  objectwise tensor product which agree on the unit images of pure tensors are equal.
-* `PresheafOfModules.bijective_pushforwardSections`: the sections of a pushforward are the
-  sections, when `F` is final. This is the presheaf-level counterpart of Mathlib's
-  `SheafOfModules.bijective_pushforwardSections`, and it is what makes the oplax unit
-  invertible.
-* `PresheafOfModules.isIso_eta`: **the oplax unit `f^*𝒪 ⟶ 𝒪` is an isomorphism** when `F` is
-  final. The proof is Mathlib's proof of `SheafOfModules.instIsIsoPullbackObjUnitToUnit`,
-  transposed to presheaves: both objects corepresent the sections functor.
-* `DCAG.PullbackMonoidal.delta_eq_pullbackTensorIso`: for a morphism of ringed spaces the
-  oplax tensorator **is** `DCAG.PullbackTensor.pullbackTensorIso`, the presheaf-level
-  comparison of Tag 01CD, and `DCAG.PullbackMonoidal.isIso_delta` concludes that it is an
-  isomorphism.
-* `DCAG.PullbackMonoidal.presheafPullbackMonoidal_delta` and
-  `..._eta` record that the structure maps of the monoidal structure are the oplax ones, i.e.
-  that the monoidal functor produced here is the one whose tensorator is the canonical
-  comparison, not some other one.
-
-## Implementation notes
-
-**The sheaf-level statement.** The monoidal functor produced here is the **presheaf-level**
-pullback. The sheaf-level statement — that `RingedSpaceModuleAdjunction.modulePullback f` is
-monoidal for the monoidal structure of `Preliminaries.ModulesOnSites.Sheaf.Monoidal` —
-does **not** follow by restriction, because the tensor product of sheaves of modules is the
-*sheafification* of the objectwise one. It follows from what is proved here by exactly one
-application of Mathlib's `CategoryTheory.Localization.Monoidal.functorMonoidalOfComp`, whose three
-inputs are:
-
-* `L := DCAG.SheafOfModules.sheafifyFunctor`, a monoidal localization functor at
-  `DCAG.SheafOfModules.localIso` (the monoidal structure on sheaves of modules *is* the
-  localized one, so `L.Monoidal` is Mathlib's instance on
-  `CategoryTheory.Localization.Monoidal.toMonoidalCategory`);
-* `G :=` the presheaf-level pullback followed by sheafification, monoidal as a composite of the
-  monoidal functor built here with the monoidal localization functor on the target site;
-* `Lifting L W G F` for `F :=` the sheaf-level pullback, supplied by Mathlib's
-  `SheafOfModules.sheafificationCompPullback`, whose type is literally `L ⋙ F ≅ G`.
-
-Transporting the result from `DCAG.SheafOfModules.monoidalCategory` (whose tensor product is
-the sheafified objectwise one) to `DCAG.SheafOfModules.Strict.monoidalCategory` (whose tensor
-product is `DCAG.SheafOfModules.TensorSheafification.tensorSheaf` on the nose) is a further step,
-through `CategoryTheory.Monoidal.induced`.
-
-**No new tensor product and no new monoidal structure are introduced.** The monoidal structures
-used are Mathlib's `PresheafOfModules.monoidalCategory` on both sides; the only new data are the
-(op)lax structure maps of the two functors, and those are pinned to the canonical comparison.
-
-**Why the structure maps are given objectwise rather than by an adjunction.** The lax structure
-on the pushforward could be assembled as `pushforward₀OfCommRingCat` (monoidal, in Mathlib)
-followed by restriction of scalars; but `PresheafOfModules.pushforward φ` is
-`pushforward₀ F R ⋙ restrictScalars φ` with the intermediate category spelled
-`PresheafOfModules (F.op ⋙ R ⋙ forget₂ _ _)`, whose monoidal structure instance search does not
-find — the instance is declared for `PresheafOfModules (? ⋙ forget₂ _ _)` and the unifier will
-not reassociate the composite. Giving the structure maps objectwise avoids the intermediate
-category entirely, and each law is then one `ext1` away from the `ModuleCat` law.
-
-**`pushforwardRingHom` and `structurePresheafHom` are retypings, not new content.** The first
-spells the target ring of `φ.app X` as `(R ⋙ forget₂ _ _).obj (F.op.obj X)` so that the
-`CommRing` instance of a presheaf of commutative rings is found; the second spells the target of
-the structure morphism of a morphism of ringed spaces as `(f⁻¹).op ⋙ 𝒪_X ⋙ forget₂ _ _` rather
-than through `Functor.sheafPushforwardContinuous`, so that `F` and `R` are determined before
-instance search runs.
-
-**`rw` is unusable across the `tensorObj`/`⊗` boundary.** The two spellings of the objectwise
-tensor product of presheaves of modules are definitionally equal but not syntactically so, and a
-`rw` in a goal mixing them fails with the target reported as not type-correct at `implicit`
-transparency. Every step across that boundary here is an `exact`, an `Eq.trans` or a `congrArg`.
-
-**Universes.** The single module universe `u`, equal to the universe of the two presheaves of
-commutative rings, is forced: Mathlib's monoidal structure on presheaves of modules is declared
-only for `PresheafOfModules.{u}` over a ring presheaf of the shape
-`R ⋙ forget₂ CommRingCat RingCat` with `R : Cᵒᵖ ⥤ CommRingCat.{u}`. The site universes are
-independent of `u` and of each other in the general section; the ringed-space section collapses
-them to `u`, which is forced by `RingedSpaceModuleAdjunction.modulePullback`.
-
-**No `@[stacks]` attribute.** Tag 01CD is closed and sits on
-`DCAG.RingedSpace.comparisonIso`; nothing here restates it. What is here is the coherence of
-that comparison, which Stacks does not state as a numbered result.
+* `PresheafOfModules.pushforwardLaxMonoidal`: the pushforward is a lax monoidal functor.
+* `PresheafOfModules.pullbackOplaxMonoidal`: the pullback is an oplax monoidal functor.
+* `DCAG.PullbackMonoidal.presheafPullbackMonoidal`: the pullback along a morphism of ringed spaces
+  is a monoidal functor.
 
 ## References
 
@@ -170,9 +45,7 @@ variable {C : Type*} [Category* C] {D : Type*} [Category* D] {F : C ⥤ D}
   (φ : S ⋙ forget₂ CommRingCat.{u} RingCat.{u} ⟶
     F.op ⋙ R ⋙ forget₂ CommRingCat.{u} RingCat.{u})
 
-/-- The component of `φ` at `X`, retyped so that its target ring is spelled
-`(R ⋙ forget₂ _ _).obj (F.op.obj X)`, which is the spelling at which the `CommRing`
-instance of a presheaf of commutative rings is found. -/
+/-- The morphism of commutative rings `φ_X`. -/
 noncomputable abbrev pushforwardRingHom (X : Cᵒᵖ) :
     (S ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj X ⟶
       (R ⋙ forget₂ CommRingCat.{u} RingCat.{u}).obj (F.op.obj X) :=
@@ -258,7 +131,7 @@ def pushforwardSections {M : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.
   val _ := s.val _
   property _ := s.property _
 
-/-- **The sections of a pushforward are the sections**, when the functor of sites is final. -/
+/-- The sections of a pushforward are the sections, when the functor of sites is final. -/
 lemma bijective_pushforwardSections [F.Final]
     (M : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.{u} RingCat.{u})) :
     Function.Bijective (pushforwardSections φ (M := M)) :=
@@ -296,8 +169,7 @@ noncomputable def pullbackOplaxMonoidal [(pushforward.{u} φ).IsRightAdjoint] :
 variable [(pushforward.{u} φ).IsRightAdjoint]
 
 /-- A local section of a presheaf of modules, carried into the pullback by the unit of the
-adjunction `f^* ⊣ f_*`. The ascribed type is the one in which the module of sections of the
-pullback is spelled, which is what makes a pure tensor of two such sections elaborate. -/
+adjunction `f^* ⊣ f_*`. -/
 noncomputable def pullbackAdjUnit
     (M : PresheafOfModules.{u} (S ⋙ forget₂ CommRingCat.{u} RingCat.{u})) (W : Cᵒᵖ)
     (z : M.obj W) : ((pullback.{u} φ).obj M).obj (F.op.obj W) :=
@@ -314,11 +186,9 @@ lemma homEquiv_symm_app_pullbackAdjUnit
   have h : g = (pullbackPushforwardAdjunction.{u} φ).unit.app M ≫
       (pushforward.{u} φ).map (((pullbackPushforwardAdjunction.{u} φ).homEquiv M N).symm g) := by
     simp [Adjunction.homEquiv_counit]
-  exact (hom_congr_apply' h W z).symm
+  exact (hom_congr_apply h W z).symm
 
-/-- **The oplax tensorator of the pullback of presheaves of modules is the canonical
-comparison.** On the image of a pure tensor under the unit of the adjunction `f^* ⊣ f_*` it is
-the pure tensor of the two unit images. -/
+/-- The oplax tensorator of the pullback of presheaves of modules is the canonical comparison. -/
 theorem delta_pullbackAdjUnit_tmul
     (M₁ M₂ : PresheafOfModules.{u} (S ⋙ forget₂ CommRingCat.{u} RingCat.{u})) (W : Cᵒᵖ)
     (m₁ : M₁.obj W) (m₂ : M₂.obj W) :
@@ -347,8 +217,8 @@ lemma homEquiv_app_pullbackAdjUnit
   rw [Equiv.symm_apply_apply] at this
   exact this.symm
 
-/-- Two morphisms out of the pullback of an objectwise tensor product agree as soon as they
-agree on the unit images of pure tensors of sections. -/
+/-- Two morphisms out of the pullback of a tensor product are equal if they agree on the images of
+`s ⊗ t` for all sections. -/
 lemma pullback_tensor_hom_ext
     {M₁ M₂ : PresheafOfModules.{u} (S ⋙ forget₂ CommRingCat.{u} RingCat.{u})}
     {P : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat.{u} RingCat.{u})}
@@ -364,8 +234,8 @@ lemma pullback_tensor_hom_ext
   exact (homEquiv_app_pullbackAdjUnit φ θ₁ W _).trans
     ((h W m₁ m₂).trans (homEquiv_app_pullbackAdjUnit φ θ₂ W _).symm)
 
-/-- **The oplax unit of the pullback is an isomorphism**: the pullback of the structure
-presheaf, read as a module over itself, is the structure presheaf of the source. -/
+/-- The oplax unit of the pullback is an isomorphism: the pullback of the structure presheaf, read
+as a module over itself, is the structure presheaf of the source. -/
 instance isIso_eta [F.Final] :
     IsIso (Functor.OplaxMonoidal.η (self := pullbackOplaxMonoidal φ) (pullback.{u} φ)) := by
   rw [isIso_iff_coyoneda_map_bijective]
@@ -391,30 +261,23 @@ open scoped TensorProduct
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The structure morphism `f^♯ : 𝒪_Y ⟶ f_* 𝒪_X` of a morphism of ringed spaces, read as a
-morphism of presheaves of not necessarily commutative rings, at the type the presheaf-level
-pullback and pushforward expect: the source is `𝒪_Y ⋙ forget₂ _ _` and the target is
-`(f⁻¹).op ⋙ 𝒪_X ⋙ forget₂ _ _`. This is `(DCAG.RingedSpace.structureSheafHom f).hom`, whose
-own type spells the target through `Functor.sheafPushforwardContinuous`; the two are
-definitionally equal, but the shape above is the one in which the presheaf of commutative rings
-`𝒪_X` and the functor `f⁻¹` are visible to unification, and without it the instance
-`(PresheafOfModules.pushforward _).IsRightAdjoint` is sought while they are still
-metavariables. -/
+/-- The structure morphism `𝒪_Y ⟶ f_* 𝒪_X` of a morphism of ringed spaces, as a morphism of
+presheaves of rings. -/
 noncomputable def structurePresheafHom :
     Y.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u} ⟶
       (opensMap f).op ⋙ X.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u} :=
   (structureSheafHom f).hom
 
-/-- The pushforward of presheaves of modules along a morphism of ringed spaces is a right
-adjoint, as a one-step instantiation of Mathlib's instance. -/
+/-- The pushforward of presheaves of modules along a morphism of ringed spaces has a left adjoint.
+-/
 instance isRightAdjoint_presheafPushforward :
     (PresheafOfModules.pushforward.{u} (structurePresheafHom f)).IsRightAdjoint :=
   PresheafOfModules.instIsRightAdjointPushforward _
 
 variable (M N : PresheafOfModules.{u} (Y.presheaf ⋙ forget₂ CommRingCat.{u} RingCat.{u}))
 
-/-- **The oplax tensorator of the presheaf-level pullback is the canonical comparison of
-Tag 01CD.** -/
+/-- The oplax structure of the pullback of presheaves of modules is the isomorphism
+`pullbackTensorIso`. -/
 theorem delta_eq_pullbackTensorIso :
     Functor.OplaxMonoidal.δ
         (self := PresheafOfModules.pullbackOplaxMonoidal (structurePresheafHom f))
@@ -431,8 +294,8 @@ instance isIso_delta : IsIso (Functor.OplaxMonoidal.δ
   rw [delta_eq_pullbackTensorIso]
   exact inferInstanceAs (IsIso ((pullbackTensorIso f.hom.c).app (M, N)).hom)
 
-/-- **The pullback of presheaves of modules along a morphism of ringed spaces is a monoidal
-functor**, with tensorator the canonical comparison of Tag 01CD. -/
+/-- The pullback of presheaves of modules along a morphism of ringed spaces is a monoidal functor.
+-/
 @[instance_reducible]
 noncomputable def presheafPullbackMonoidal :
     (PresheafOfModules.pullback.{u} (structurePresheafHom f)).Monoidal :=

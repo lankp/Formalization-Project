@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
 public import AlgebraicSpaceTheory.AlgebraicSpaces.AffineSpaceSiteObject
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RelativeSchemeCharts
@@ -65,9 +67,6 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry (yonedaSpace)
 open AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace DCAG.RelativelyPerfect
 
 open DCAG.AlgebraicSpace
@@ -78,7 +77,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] sheafTensor_additive_inverseImageRingedSite_over
   sheafTensor_obj_additive_inverseImageRingedSite_over
   hasMapBifunctor_sheafTensor_inverseImageRingedSite_over
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
@@ -100,7 +98,7 @@ on the Zariski site which corresponds to the restriction of `E` is pseudo-cohere
 theorem isPseudoCoherent_chartObject {E : D B S hS Y}
     (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent E) (hq : Dqc Y E)
     (V : SmallEtale B S hS Y.1) :
-    RingedSpace.IsPseudoCoherent (X := (representedSchemeRepresentedZariskiRingedToposHom B S hS
+    RingedSpace.IsPseudoCoherent (X := (representedScheme B S hS
       ((SmallEtale.toOver B S hS Y.1).obj V)).toRingedSpace) (chartObject V E) := by
   refine (isPseudoCoherent_representedZariskiDerivedPullback_iff _ _).1 ?_
   exact isPseudoCoherent_of_iso (chartObjectIso V E hq).symm
@@ -156,7 +154,7 @@ theorem isRelativelyPerfect_pull_chartToSpace_iff {f : Y ⟶ X} {E : D B S hS Y}
         ((pull (chartToSpace B S hS Y d.U)).obj E) ↔
       RingedSpace.LocallyHasFiniteTorDimension _
         (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily.{u + 1, u}
-          (RingedSpace.inverseImage (representedSchemeRepresentedZariskiRingedToposHom B S hS
+          (RingedSpace.inverseImage (representedScheme B S hS
             ((SmallEtale.toOver B S hS X.1).obj d.V)).toRingedSpace
               ((BigFppfOver.toScheme B S hS).map d.g).base))
         (((BigFppfOver.toScheme B S hS).map d.g).derivedScalarRestriction.obj
@@ -228,9 +226,9 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect
       (isQcqsScheme_of_isAffine hU).quasiSeparatedSpace
     have hloc := etaleLocallyRelativelyPerfect_iff.1 <|
       (isRelativelyPerfect_iff_etaleLocally f hXqc hXqs
-      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2
+      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS X.2
         hXqs hYqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
         f.hom) hq).1 h
     refine hexists.2 ⟨d, hqs, isPseudoCoherent_chartObject hE hq d.U,
       (isRelativelyPerfect_pull_chartToSpace_iff hq d).1 ?_⟩
@@ -316,7 +314,7 @@ theorem isPerfectRelativeToCanonical_affineSpaceProj_structureDerived (n : ℕ)
         (BigFppfOver.locallyOfFinitePresentation_toScheme_map_affineSpaceProj n T))
       (structureDerived _) :=
   have hA := BigFppfOver.isAffine_affineSpace B S hS n T hT
-  have hqs := isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal
+  have hqs := isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS
   isPerfectRelativeToCanonical_structureDerived _
     (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT).compactSpace)
     (hqs T hT)

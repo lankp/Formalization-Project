@@ -2,13 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/Koszul.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.CategoryTheory.Functor.OfSequence
 public import Preliminaries.CommutativeAlgebra.ExteriorAlgebra.Prod
+public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -27,8 +29,8 @@ complexes on the coordinatewise powers of `f` form an inverse system.
 
 ## References
 
-* [Stacks Project, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
-* [Stacks Project, Tag 0623](https://stacks.math.columbia.edu/tag/0623)
+* [Stacks, Tag 08CY](https://stacks.math.columbia.edu/tag/08CY)
+* [Stacks, Tag 0623](https://stacks.math.columbia.edu/tag/0623)
 -/
 
 @[expose] public section
@@ -92,41 +94,39 @@ noncomputable def diagram {r : ℕ} {f : Fin r → A}
 
 end KoszulIdealComplexSystem
 
+/-- The exterior powers of coordinatewise multiplication by `f` commute with the differentials of
+the Koszul complexes of `f^{e+1}` and `f^{e+2}`. -/
+private lemma d_exteriorPower_map_coordinatewiseMul {r : ℕ} (f : Fin r → A) (e j : ℕ)
+    (x : ⋀[A]^(j + 2) (Fin r → A)) :
+    Koszul.d (Koszul.seqDual (fun i ↦ f i ^ (e + 1))) (j + 1)
+        (exteriorPower.map (j + 2) (coordinatewiseMul f) x) =
+      exteriorPower.map (j + 1) (coordinatewiseMul f)
+        (Koszul.d (Koszul.seqDual (fun i ↦ f i ^ (e + 2))) (j + 1) x) := by
+  have hdual : (Koszul.seqDual (fun i ↦ f i ^ (e + 1))).comp (coordinatewiseMul f) =
+      Koszul.seqDual (fun i ↦ f i ^ (e + 2)) := by
+    ext x
+    simp [Koszul.seqDual_apply, coordinatewiseMul, pow_succ', mul_assoc, mul_comm, mul_left_comm]
+  apply Subtype.ext
+  rw [Koszul.d_apply_coe, exteriorPower.coe_map, exteriorPower.coe_map, Koszul.d_apply_coe,
+    ← map_contractLeft_pow (coordinatewiseMul f) (Koszul.seqDual (fun i ↦ f i ^ (e + 1)))
+      (j + 2) x x.2, hdual]
+
 /-- The canonical inverse system `I^•(f) ← I^•(f²) ← I^•(f³) ← ⋯`. -/
 @[stacks 08CY]
 noncomputable def koszulIdealComplexSystem {r : ℕ} (f : Fin r → A) :
-    KoszulIdealComplexSystem f := by
-  have hdual : ∀ e : ℕ,
-      (Koszul.seqDual (fun i ↦ f i ^ (e + 1))).comp (coordinatewiseMul f) =
-        Koszul.seqDual (fun i ↦ f i ^ (e + 2)) := fun e => by
-    ext x
-    simp [Koszul.seqDual_apply, coordinatewiseMul, pow_succ', mul_assoc,
-      mul_comm, mul_left_comm]
-  let tr : ∀ e : ℕ,
-      koszulIdealComplexPower f (e + 1) ⟶ koszulIdealComplexPower f e := fun e =>
-    { f := fun n => ModuleCat.ofHom (exteriorPower.map (n + 1) (coordinatewiseMul f))
+    KoszulIdealComplexSystem f where
+  transition e :=
+    { f := fun n ↦ ModuleCat.ofHom (exteriorPower.map (n + 1) (coordinatewiseMul f))
       comm' := by
         rintro i j (rfl : j + 1 = i)
-        dsimp [koszulIdealComplexPower, koszulIdealComplex, Koszul.seqComplex,
-          Koszul.complex]
+        dsimp [koszulIdealComplexPower, koszulIdealComplex, Koszul.seqComplex, Koszul.complex]
         rw [ChainComplex.of_d, ChainComplex.of_d]
-        refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+        refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
         change (⋀[A]^(j + 2) (Fin r → A)) at x
-        dsimp [ModuleCat.hom_comp, ModuleCat.hom_ofHom]
-        change
-          (-Koszul.d (Koszul.seqDual (fun i ↦ f i ^ (e + 1))) (j + 1))
-              (exteriorPower.map (j + 1 + 1) (coordinatewiseMul f) x) =
-            (exteriorPower.map (j + 1) (coordinatewiseMul f))
-              ((-Koszul.d (Koszul.seqDual (fun i ↦ f i ^ (e + 2))) (j + 1)) x)
+        change (-Koszul.d _ (j + 1)) (exteriorPower.map (j + 1 + 1) (coordinatewiseMul f) x) =
+          (exteriorPower.map (j + 1) (coordinatewiseMul f)) ((-Koszul.d _ (j + 1)) x)
         simp only [LinearMap.neg_apply, map_neg, neg_inj]
-        apply Subtype.ext
-        rw [Koszul.d_apply_coe, exteriorPower.coe_map, exteriorPower.coe_map, Koszul.d_apply_coe,
-          ← map_contractLeft_pow (coordinatewiseMul f)
-            (Koszul.seqDual (fun i ↦ f i ^ (e + 1))) (j + 2) x]
-        · rw [hdual e]
-        · exact x.2 }
-  exact
-    { transition := tr
-      transition_f _ _ := rfl }
+        exact d_exteriorPower_map_coordinatewiseMul f e j x }
+  transition_f _ _ := rfl
 
 end Koszul

@@ -2,60 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/Admissible.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
+import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.Proper
-public import SchemeTheory.Divisors.ReesSheafData
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
 
 /-!
 # Admissible blowups
 
-Let `X` be a scheme and `U ⊆ X` an open subscheme. A morphism `X' ⟶ X` is a *`U`-admissible
-blowup* when there is a closed immersion `Z ⟶ X` of finite presentation whose image is disjoint
-from `U`, such that `X'` is isomorphic to the blowup of `X` in `Z` compatibly with the morphisms
-to `X`.
-
-The centre `Z` is recorded here as the quasi-coherent sheaf of ideals cutting it out, Mathlib's
-`AlgebraicGeometry.Scheme.IdealSheafData`: a closed immersion into `X` is the same thing as such
-an ideal sheaf, with `Z` recovered as `AlgebraicGeometry.Scheme.IdealSheafData.subscheme` and
-`Z ⟶ X` as `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι`, so the quantifier over closed
-immersions `Z ⟶ X` becomes a quantifier over ideal sheaves. The blowup of `X` in `Z` is then
-`DCAG.Blowup.blowUp I`, with structure morphism `DCAG.Blowup.blowUpToBase I`.
-
-"Disjoint from `U`" is disjointness of `U` from the support of `I`, which is exactly the image of
-`Z ⟶ X` by `AlgebraicGeometry.Scheme.IdealSheafData.range_subschemeι`.
+Let `U` be an open of a scheme `X`. A `U`-admissible blowup is the blowup of `X` in a closed
+subscheme of finite presentation that does not meet `U`. It is separated, and proper.
 
 ## Main definitions
 
-* `DCAG.Blowup.IsAdmissibleBlowup` is the predicate of being a `U`-admissible blowup.
+* `DCAG.Blowup.IsAdmissibleBlowup`
 
 ## Main results
 
-* `DCAG.Blowup.isAdmissibleBlowup_blowUpToBase` recognizes the blowup in a finitely presented
-  centre disjoint from `U` as `U`-admissible.
-* `DCAG.Blowup.IsAdmissibleBlowup.isSeparated`: a `U`-admissible blowup is separated.
-* `DCAG.Blowup.IsAdmissibleBlowup.isProper_of_fg`: a `U`-admissible blowup is proper once its
-  centre is of finite type.
-
-## Implementation notes
-
-The predicate is an `abbrev` with its existential witness exposed, rather than a structure or an
-opaque `def`: Stacks tags 080L, 080Y, 080B, 080I and 0815 all quantify over admissible blowups
-and have to produce or consume the centre directly. This follows
-`AlgebraicGeometry.FinitePresentation`, the conjunctive predicate of tag 01TP that appears inside
-it, which is an `abbrev` for the same reason.
-
-Projectivity is *not* part of the definition. Stacks notes after the definition that a
-`U`-admissible blowup is projective, via tag 02NS and the finite-type criterion of tag 01TV; that
-is a consequence of the definition, not part of it. Tag 02NS part (1) is
-`AlgebraicGeometry.isProjective_blowUpToBase`. What is recorded here is the properness statement
-of `library/SchemeTheory/Divisors/Proper.lean`, which takes finite type of the centre as a
-hypothesis rather than deriving it from finite presentation of `I.subschemeι` — the route from
-tag 01TV is not formalized here.
+* `DCAG.Blowup.isAdmissibleBlowup_blowUpToBase`
+* `DCAG.Blowup.IsAdmissibleBlowup.isSeparated`
+* `DCAG.Blowup.IsAdmissibleBlowup.isProper_of_fg`
 
 ## References
 
@@ -74,10 +43,8 @@ namespace DCAG.Blowup
 
 variable {X X' : Scheme.{u}}
 
-/-- A morphism `f : X' ⟶ X` is a **`U`-admissible blowup** if there is a quasi-coherent sheaf of
-ideals `I` on `X` whose closed subscheme is of finite presentation over `X` and supported away
-from `U`, together with an isomorphism of `X'` with the blowup of `X` in `I` carrying the blowup
-morphism to `f`. -/
+/-- A morphism `f : X' ⟶ X` is a `U`-admissible blowup if it is isomorphic to the blowup of `X` in
+an ideal sheaf whose closed subscheme is of finite presentation and does not meet `U`. -/
 @[stacks 080K]
 abbrev IsAdmissibleBlowup (U : X.Opens) (f : X' ⟶ X) : Prop :=
   ∃ I : X.IdealSheafData,
@@ -87,8 +54,8 @@ abbrev IsAdmissibleBlowup (U : X.Opens) (f : X' ⟶ X) : Prop :=
 
 variable {U : X.Opens} {f : X' ⟶ X}
 
-/-- The blowup of `X` in a finitely presented centre disjoint from `U` is a `U`-admissible
-blowup. -/
+/-- The blowup in a closed subscheme of finite presentation that does not meet `U` is
+`U`-admissible. -/
 theorem isAdmissibleBlowup_blowUpToBase {I : X.IdealSheafData}
     (hfp : FinitePresentation I.subschemeι)
     (hdisj : Disjoint (U : Set X) (I.support : Set X)) :
@@ -97,19 +64,26 @@ theorem isAdmissibleBlowup_blowUpToBase {I : X.IdealSheafData}
 
 namespace IsAdmissibleBlowup
 
-/-- A `U`-admissible blowup is separated, with no hypothesis on the centre. -/
+/-- A `U`-admissible blowup is separated. -/
 theorem isSeparated (h : IsAdmissibleBlowup U f) : IsSeparated f := by
   obtain ⟨I, -, -, e, he⟩ := h
   rw [← he]
   infer_instance
 
-/-- A `U`-admissible blowup is proper as soon as the centre exhibiting it is of finite type. -/
+/-- The blowup in an ideal sheaf of finite type is proper. -/
 theorem isProper_of_fg {I : X.IdealSheafData} (e : X' ≅ blowUp I)
     (he : e.hom ≫ blowUpToBase I = f) (hfg : ∀ V : X.affineOpens, (I.ideal V).FG) :
     IsProper f := by
   have : IsProper (blowUpToBase I) := isProper_blowUpToBase I hfg
   rw [← he]
   infer_instance
+
+/-- The composite of an isomorphism and a `U`-admissible blowup is a `U`-admissible blowup. -/
+theorem comp_iso {X X' X'' : AlgebraicGeometry.Scheme.{u}} {U : X.Opens}
+    {f : X' ⟶ X} (h : IsAdmissibleBlowup U f) (e : X'' ≅ X') :
+    IsAdmissibleBlowup U (e.hom ≫ f) := by
+  obtain ⟨I, hfp, hdisj, e', he⟩ := h
+  exact ⟨I, hfp, hdisj, e ≪≫ e', by rw [Iso.trans_hom, Category.assoc, he]⟩
 
 end IsAdmissibleBlowup
 

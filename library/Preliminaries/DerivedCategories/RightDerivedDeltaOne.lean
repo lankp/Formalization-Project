@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/RightDerivedDeltaOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -12,52 +13,28 @@ public import Preliminaries.DerivedCategories.DerivedFunctorLongExact
 public import Preliminaries.DerivedCategories.RightDerivedCoEdge
 
 /-!
-# The degree-one connecting morphism of a right derived functor
+# Exactness of the sequence of low degrees
 
-Let `Q : B ⥤ D` be an additive functor between abelian categories, with `B` having enough
-injectives, and let `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0` be a short exact sequence in `B`.  There is then a
-canonical morphism
-
-  `Q X₃ ⟶ R¹Q X₁`,
-
-the degree-one connecting morphism of the long exact sequence of the right derived functors of
-`Q`.  Mathlib has the long exact sequence of right derived functors in the *functor* variable
-(for a short exact sequence of functors which is exact on injectives, see
-`library/Preliminaries/DerivedCategories/DerivedFunctorLongExact.lean`), but not in the *object*
-variable,
-which is what is needed here.
-
-## Construction
-
-No horseshoe lemma is involved.  Let `J` be the chosen injective resolution of `X₁` and write
-`C = coker (X₁ ⟶ J⁰)`.  Since `X₁ ⟶ X₂` is a monomorphism and `J⁰` is injective, the
-augmentation extends to a morphism `r : X₂ ⟶ J⁰`; composing with `J⁰ ⟶ C` kills `X₁`, hence
-descends along `X₂ ⟶ X₃` to a morphism `X₃ ⟶ C`.  Applying `Q` and following with the class map
-`Q C ⟶ H¹(Q J) = R¹Q X₁` gives the connecting morphism.  The construction visibly depends on the
-choice of `r`, but the class map kills the image of `Q J⁰`, and two choices of `r` differ by a
-morphism factoring through `J⁰`, so the result does not.
+Let `P : A ⥤ B` and `Q : B ⥤ D` be additive left exact functors of abelian categories with enough
+injectives, such that `P` preserves injective objects. The sequence
+`R¹Q(P(X)) ⟶ R¹(P ⋙ Q)(X) ⟶ Q(R¹P(X))` is exact. Its first morphism is
+`DCAG.Cohomology.RightDerivedEdge.edge` and its second one is
+`DCAG.Cohomology.RightDerivedCoEdge.secondEdge`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.RightDerivedDeltaOne.coaugClass`: for a morphism `a : Z ⟶ K⁰` killed by the
-  first differential of a cochain complex `K`, the class map `Q (coker a) ⟶ H¹(Q K)`.
-* `DCAG.Cohomology.RightDerivedDeltaOne.deltaOne`: the connecting morphism
-  `Q X₃ ⟶ R¹Q X₁`.
+* `DCAG.Cohomology.RightDerivedDeltaOne.coaugClass`: the morphism `Q(coker a) ⟶ H¹(Q(K))` for a
+  morphism `a : Z ⟶ K⁰` with `a ≫ d = 0`.
+* `DCAG.Cohomology.RightDerivedDeltaOne.deltaOne`: the connecting morphism `Q(X₃) ⟶ R¹Q(X₁)` of a
+  short exact sequence.
 
 ## Main results
 
-* `DCAG.Cohomology.RightDerivedDeltaOne.exact_coaugClass`: when `Q` is left exact and
-  `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, the class map `Q (coker a) ⟶ H¹(Q K)` has as its image exactly the
-  kernel of the comparison `H¹(Q K) ⟶ Q (H¹ K)`.
-* `DCAG.Cohomology.RightDerivedDeltaOne.deltaOne_comp_edge_app_one`: the connecting morphism of
-  `0 ⟶ P X ⟶ (P I)⁰ ⟶ coker ⟶ 0`, followed by the degree-one edge morphism of the composite
-  `Q ∘ P`, is the class map of that same cokernel.
-* `DCAG.Cohomology.RightDerivedDeltaOne.exact_edge_secondEdge`: **the five-term exact sequence
-  of a composite of right derived functors is exact in the middle**, i.e.
-  `R¹Q (P X) ⟶ R¹(Q ∘ P) X ⟶ Q (R¹P X)` is exact.  This is the last of the three exactness
-  statements of [Stacks, Tag 01F2] in low degrees.  Only `deltaOne_comp_edge_app_one` and
-  `exact_coaugClass` enter its proof: the class map factors through the edge morphism, so their
-  images agree without any surjectivity statement.
+* `DCAG.Cohomology.RightDerivedDeltaOne.exact_coaugClass`: if `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, then
+  `Q(coker a) ⟶ H¹(Q(K)) ⟶ Q(H¹(K))` is exact.
+* `DCAG.Cohomology.RightDerivedDeltaOne.deltaOne_comp_edge_app_one`: the composite of the connecting
+  morphism and the edge morphism is `coaugClass`.
+* `DCAG.Cohomology.RightDerivedDeltaOne.exact_edge_secondEdge`: the exactness of the sequence above.
 
 ## References
 
@@ -76,10 +53,8 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A]
   {B : Type u₂} [Category.{v₂} B] [Abelian B]
   {D : Type u₃} [Category.{v₃} D] [Abelian D]
 
-/-- **Exactness transfers along a factorisation of the first map.**  If `U ⟶ V ⟶ W` is exact and
-the morphism `U ⟶ V` factors through `f : W' ⟶ V`, which is itself killed by `g : V ⟶ W`, then
-`W' ⟶ V ⟶ W` is exact: the image of `f` contains the image of `U ⟶ V`, hence the kernel of `g`,
-and is contained in it because `f ≫ g = 0`. -/
+/-- Let `U ⟶ V ⟶ W` be exact, and let `U ⟶ V` factor through `W' ⟶ V` such that `W' ⟶ V ⟶ W` is
+zero. Then `W' ⟶ V ⟶ W` is exact. -/
 theorem exact_of_factor_of_exact {U V W W' : D} {f : W' ⟶ V} {g : V ⟶ W} (hfg : f ≫ g = 0)
     {ε : U ⟶ V} (δ : U ⟶ W') (hδ : δ ≫ f = ε) (hεg : ε ≫ g = 0)
     (h : (ShortComplex.mk ε g hεg).Exact) :
@@ -95,52 +70,48 @@ section Coaug
 variable (Q : B ⥤ D) [Q.Additive] {Z : B} {K : CochainComplex B ℕ} (a : Z ⟶ K.X 0)
   (ha : a ≫ K.d 0 1 = 0)
 
-/-- The morphism `coker a ⟶ K¹` induced by the first differential of `K`, for `a : Z ⟶ K⁰` a
-morphism killed by that differential. -/
+/-- The morphism `coker a ⟶ K¹` given by the differential, for `a : Z ⟶ K⁰` with `a ≫ d = 0`. -/
 def coaugToOne : cokernel a ⟶ K.X 1 :=
   cokernel.desc a (K.d 0 1) ha
 
-/-- The projection onto `coker a` followed by `coaugToOne a ha` is the differential `K⁰ ⟶ K¹`. -/
+/-- The composite of `K⁰ ⟶ coker a` and `coaugToOne` is the differential. -/
 @[reassoc (attr := simp)]
 theorem π_comp_coaugToOne : cokernel.π a ≫ coaugToOne a ha = K.d 0 1 :=
   cokernel.π_desc _ _ _
 
-/-- The morphism `coker a ⟶ K¹` is killed by the second differential of `K`. -/
+/-- The composite of `coaugToOne` and the differential `K¹ ⟶ K²` is zero. -/
 @[reassoc]
 theorem coaugToOne_comp_d : coaugToOne a ha ≫ K.d 1 2 = 0 := by
   rw [← cancel_epi (cokernel.π a), comp_zero, π_comp_coaugToOne_assoc, K.d_comp_d]
 
-/-- `coker a`, viewed as a cycle of `K` in degree one. -/
+/-- The morphism `coker a ⟶ Z¹(K)` given by the differential. -/
 def cyclesOfCoaug : cokernel a ⟶ K.cycles 1 :=
   K.liftCycles (coaugToOne a ha) 2 (by simp) (coaugToOne_comp_d a ha)
 
-/-- The morphism `coker a ⟶ Z¹ K` followed by the inclusion of cycles is `coaugToOne a ha`. -/
+/-- The composite of `cyclesOfCoaug` and `Z¹(K) ⟶ K¹` is `coaugToOne`. -/
 @[reassoc (attr := simp)]
 theorem cyclesOfCoaug_i : cyclesOfCoaug a ha ≫ K.iCycles 1 = coaugToOne a ha :=
   K.liftCycles_i _ _ _ _
 
-/-- The projection onto `coker a` followed by `cyclesOfCoaug a ha` is the map `K⁰ ⟶ Z¹ K`
-induced by the first differential. -/
+/-- The composite of `K⁰ ⟶ coker a` and `cyclesOfCoaug` is the morphism `K⁰ ⟶ Z¹(K)`. -/
 @[reassoc]
 theorem π_comp_cyclesOfCoaug : cokernel.π a ≫ cyclesOfCoaug a ha = K.toCycles 0 1 := by
   rw [← cancel_mono (K.iCycles 1), assoc, cyclesOfCoaug_i, π_comp_coaugToOne,
     HomologicalComplex.toCycles_i]
 
-/-- The cycles of `K` coming from `coker a` vanish in `H¹ K`. -/
+/-- The composite of `cyclesOfCoaug` and `Z¹(K) ⟶ H¹(K)` is zero. -/
 @[reassoc]
 theorem cyclesOfCoaug_comp_homologyπ : cyclesOfCoaug a ha ≫ K.homologyπ 1 = 0 := by
   rw [← cancel_epi (cokernel.π a), comp_zero, π_comp_cyclesOfCoaug_assoc,
     HomologicalComplex.toCycles_comp_homologyπ]
 
-/-- **The class map `Q (coker a) ⟶ H¹(Q K)`**: `Q` applied to `coker a ⟶ Z¹ K`, read through the
-comparison of cycles, followed by the projection onto homology.  No exactness hypothesis on `a` or
-on `Q` is needed to define it. -/
+/-- The morphism `Q(coker a) ⟶ H¹(Q(K))` given by the differential. -/
 def coaugClass : Q.obj (cokernel a) ⟶
     ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).homology 1 :=
   Q.map (cyclesOfCoaug a ha) ≫ RightDerivedCoEdge.mapCycles Q K 1 ≫
     HomologicalComplex.homologyπ _ 1
 
-/-- The defining formula for the class map. -/
+/-- The definition of `coaugClass` as a composite. -/
 theorem coaugClass_eq : coaugClass Q a ha = Q.map (cyclesOfCoaug a ha) ≫
     RightDerivedCoEdge.mapCycles Q K 1 ≫ HomologicalComplex.homologyπ _ 1 :=
   rfl
@@ -149,8 +120,7 @@ section LeftExact
 
 variable [PreservesFiniteLimits Q]
 
-/-- The class map is killed by the comparison `H¹(Q K) ⟶ Q (H¹ K)`, because `coker a ⟶ Z¹ K` is
-killed by the projection onto `H¹ K`. -/
+/-- The composite of `coaugClass` and `H¹(Q(K)) ⟶ Q(H¹(K))` is zero. -/
 @[reassoc]
 theorem coaugClass_comp_homologyToMapHomology :
     coaugClass Q a ha ≫ RightDerivedCoEdge.homologyToMapHomology Q K 1 = 0 := by
@@ -168,8 +138,7 @@ variable (Q : B ⥤ D) [Q.Additive] {Z : B} {K : CochainComplex B ℕ} (a : Z �
   (ha : a ≫ K.d 0 1 = 0) [Mono a] (hex : (ShortComplex.mk a (K.d 0 1) ha).Exact)
 
 include hex in
-/-- **`coker a ⟶ K¹` is a monomorphism** when `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact: the quotient of `K⁰`
-by the kernel of the first differential injects into `K¹`. -/
+/-- If `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, then `coker a ⟶ K¹` is a monomorphism. -/
 theorem mono_coaugToOne : Mono (coaugToOne a ha) := by
   rw [Preadditive.mono_iff_cancel_zero]
   intro T t ht
@@ -185,7 +154,7 @@ theorem mono_coaugToOne : Mono (coaugToOne a ha) := by
   rw [assoc, cokernel.condition, comp_zero]
 
 include hex in
-/-- `coker a ⟶ Z¹ K` is a monomorphism. -/
+/-- If `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, then `coker a ⟶ Z¹(K)` is a monomorphism. -/
 theorem mono_cyclesOfCoaug : Mono (cyclesOfCoaug a ha) := by
   have : Mono (cyclesOfCoaug a ha ≫ K.iCycles 1) := by
     rw [cyclesOfCoaug_i]
@@ -193,8 +162,7 @@ theorem mono_cyclesOfCoaug : Mono (cyclesOfCoaug a ha) := by
   exact mono_of_mono _ (K.iCycles 1)
 
 include hex in
-/-- **`0 ⟶ coker a ⟶ Z¹ K ⟶ H¹ K ⟶ 0` is short exact.**  The cokernel of `a` is the group of
-boundaries of `K` in degree one, and the homology is the cycles modulo the boundaries. -/
+/-- If `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, then so is `0 ⟶ coker a ⟶ Z¹(K) ⟶ H¹(K) ⟶ 0`. -/
 theorem shortExact_cyclesOfCoaug :
     (ShortComplex.mk (cyclesOfCoaug a ha) (K.homologyπ 1)
       (cyclesOfCoaug_comp_homologyπ a ha)).ShortExact where
@@ -212,10 +180,8 @@ theorem shortExact_cyclesOfCoaug :
 variable [PreservesFiniteLimits Q]
 
 include hex in
-/-- **The image of the class map is exactly the kernel of the comparison
-`H¹(Q K) ⟶ Q (H¹ K)`** when `Q` is left exact and `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact.  A class of
-`H¹(Q K)` killed by the comparison is, after a refinement, a cycle whose image in `Q (Z¹ K)` lies
-in `Q (coker a)`, because `Q` preserves the kernel of `Z¹ K ⟶ H¹ K`. -/
+/-- If `Q` is left exact and `0 ⟶ Z ⟶ K⁰ ⟶ K¹` is exact, then so is
+`Q(coker a) ⟶ H¹(Q(K)) ⟶ Q(H¹(K))`. -/
 theorem exact_coaugClass :
     (ShortComplex.mk (coaugClass Q a ha)
       (RightDerivedCoEdge.homologyToMapHomology Q K 1)
@@ -254,34 +220,31 @@ section DeltaOne
 
 variable (Q : B ⥤ D) [Q.Additive] {S : ShortComplex B} (hS : S.ShortExact)
 
-/-- The extension of the augmentation of an injective resolution of `S.X₁` over the monomorphism
-`S.f`, which exists because the degree-zero term of the resolution is injective. -/
+/-- An extension `X₂ ⟶ J⁰` of the augmentation of an injective resolution `J` of `X₁`. -/
 def liftToResolution (J : InjectiveResolution S.X₁) : S.X₂ ⟶ J.cocomplex.X 0 :=
   haveI := hS.mono_f
   Injective.factorThru (RightDerivedCoEdge.augOf J) S.f
 
-/-- The morphism `liftToResolution hS J` extends the augmentation `S.X₁ ⟶ J⁰` along `S.f`. -/
+/-- The morphism `liftToResolution` extends the augmentation. -/
 @[reassoc]
 theorem f_comp_liftToResolution (J : InjectiveResolution S.X₁) :
     S.f ≫ liftToResolution hS J = RightDerivedCoEdge.augOf J :=
   have := hS.mono_f
   Injective.comp_factorThru _ _
 
-/-- The composite `S.X₁ ⟶ S.X₂ ⟶ J⁰ ⟶ coker (S.X₁ ⟶ J⁰)` is zero. -/
+/-- The composite `X₁ ⟶ X₂ ⟶ J⁰ ⟶ coker(X₁ ⟶ J⁰)` is zero. -/
 theorem f_comp_liftToResolution_comp_π (J : InjectiveResolution S.X₁) :
     S.f ≫ liftToResolution hS J ≫ cokernel.π (RightDerivedCoEdge.augOf J) = 0 := by
   rw [f_comp_liftToResolution_assoc, cokernel.condition]
 
-/-- The morphism `S.X₃ ⟶ coker (S.X₁ ⟶ J⁰)` obtained from `liftToResolution` by descending along
-`S.g`, which is possible because the composite kills `S.X₁`. -/
+/-- The morphism `X₃ ⟶ coker(X₁ ⟶ J⁰)` given by `liftToResolution`. -/
 def connecting (J : InjectiveResolution S.X₁) :
     S.X₃ ⟶ cokernel (RightDerivedCoEdge.augOf J) :=
   haveI := hS.epi_g
   hS.exact.desc (liftToResolution hS J ≫ cokernel.π (RightDerivedCoEdge.augOf J))
     (f_comp_liftToResolution_comp_π hS J)
 
-/-- The morphism `S.g` followed by `connecting hS J` is `liftToResolution hS J` followed by the
-projection onto `coker (S.X₁ ⟶ J⁰)`. -/
+/-- The morphism `connecting` is induced by `liftToResolution`. -/
 @[reassoc]
 theorem g_comp_connecting (J : InjectiveResolution S.X₁) :
     S.g ≫ connecting hS J =
@@ -291,10 +254,7 @@ theorem g_comp_connecting (J : InjectiveResolution S.X₁) :
 
 variable [HasInjectiveResolutions B]
 
-/-- **The degree-one connecting morphism `Q X₃ ⟶ R¹Q X₁`** of a short exact sequence
-`0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0`, for an additive functor `Q`.  It is `Q` applied to the comparison
-`X₃ ⟶ coker (X₁ ⟶ J⁰)` with the chosen injective resolution `J` of `X₁`, followed by the class
-map into `H¹(Q J) = R¹Q X₁`. -/
+/-- The connecting morphism `Q(X₃) ⟶ R¹Q(X₁)` of a short exact sequence `0 ⟶ X₁ ⟶ X₂ ⟶ X₃ ⟶ 0`. -/
 def deltaOne : Q.obj S.X₃ ⟶ (Q.rightDerived 1).obj S.X₁ :=
   Q.map (connecting hS (injectiveResolution S.X₁)) ≫
     coaugClass Q (RightDerivedCoEdge.augOf (injectiveResolution S.X₁))
@@ -312,11 +272,9 @@ variable (Q : B ⥤ D) [Q.Additive]
   (hγ : γ ≫ coaugToOne a' ha' ≫ ψ.f 1 = coaugToOne a ha + e ≫ K.d 0 1)
 
 include hγ in
-/-- **The class map is transported by a twisted square.**  If `γ : coker a ⟶ coker a'` and a
-chain map `ψ : K' ⟶ K` satisfy `γ ≫ (coker a' ⟶ K'¹) ≫ ψ¹ = (coker a ⟶ K¹)` up to a boundary of
-`K`, then `γ` transports the class map of `a'` to the class map of `a`.  The boundary term is
-invisible in homology, which is why the connecting morphism of this file does not need to be
-compatible with the comparison of resolutions on the nose. -/
+/-- Let `γ : coker a ⟶ coker a'` and `ψ : K' ⟶ K` be morphisms such that the composite of `γ`,
+`coaugToOne a'` and `ψ¹` is `coaugToOne a` up to a boundary. Then the composite of `Q(γ)`,
+`coaugClass a'` and `H¹(Q(ψ))` is `coaugClass a`. -/
 theorem map_comp_coaugClass_comp_homologyMap :
     Q.map γ ≫ coaugClass Q a' ha' ≫ HomologicalComplex.homologyMap
         ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).map ψ) 1 =
@@ -345,8 +303,7 @@ section MapAug
 
 variable (P : A ⥤ B) [P.Additive] {X : A} (I : InjectiveResolution X)
 
-/-- The short complex `0 ⟶ P X ⟶ (P I)⁰ ⟶ coker ⟶ 0` obtained by applying `P` to an injective
-resolution `I` of `X` and taking the cokernel of the augmentation. -/
+/-- The sequence `0 ⟶ P(X) ⟶ P(I⁰) ⟶ coker ⟶ 0` for an injective resolution `I` of `X`. -/
 def shortComplexMapAug : ShortComplex B :=
   ShortComplex.mk (RightDerivedCoEdge.mapAug P I)
     (cokernel.π (RightDerivedCoEdge.mapAug P I)) (cokernel.condition _)
@@ -355,9 +312,7 @@ section
 
 variable [PreservesFiniteLimits P]
 
-/-- **`0 ⟶ P X ⟶ (P I)⁰ ⟶ coker ⟶ 0` is short exact** when `P` is left exact.  Its middle term is
-injective when `P` preserves injective objects, which is what makes it the sequence computing the
-first right derived functor of `P X`. -/
+/-- The sequence `0 ⟶ P(X) ⟶ P(I⁰) ⟶ coker ⟶ 0` is exact if `P` is left exact. -/
 theorem shortExact_mapAug : (shortComplexMapAug P I).ShortExact where
   exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)
   mono_f := RightDerivedCoEdge.mono_mapAug P I
@@ -373,10 +328,7 @@ variable [HasInjectiveResolutions A] [HasInjectiveResolutions B]
   (P : A ⥤ B) [P.Additive] [PreservesFiniteLimits P] [P.PreservesInjectiveObjects]
   (Q : B ⥤ D) [Q.Additive]
 
-/-- `DCAG.Cohomology.RightDerivedEdge.isoRightDerivedObjComp` with its target spelled as the
-homology of a complex rather than as a value of the homology functor.  The two spellings are
-definitionally equal, but only this one can be composed with the class map by the rewriting
-tactics. -/
+/-- The isomorphism `isoRightDerivedObjComp` with the cohomology written as `homology n`. -/
 def isoRightDerivedObjComp' {X : A} (I : InjectiveResolution X) (n : ℕ) :
     ((P ⋙ Q).rightDerived n).obj X ≅
       ((Q.mapHomologicalComplex (ComplexShape.up ℕ)).obj
@@ -384,8 +336,8 @@ def isoRightDerivedObjComp' {X : A} (I : InjectiveResolution X) (n : ℕ) :
   RightDerivedEdge.isoRightDerivedObjComp P Q I n
 
 omit [PreservesFiniteLimits P] in
-/-- `DCAG.Cohomology.RightDerivedEdge.edge_app_eq` in the homology-of-a-complex spelling, with
-the augmentation hypothesis written with `DCAG.Cohomology.RightDerivedCoEdge.augOf`. -/
+/-- The edge morphism in terms of a morphism of resolutions, with the cohomology written as
+`homology n`. -/
 theorem edge_app_eq' (n : ℕ) {X : A} (I : InjectiveResolution X)
     (J : InjectiveResolution (P.obj X))
     (φ : J.cocomplex ⟶ (P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex)
@@ -402,19 +354,13 @@ variable {X : A} (I : InjectiveResolution X)
   (hφ : RightDerivedCoEdge.augOf (injectiveResolution (P.obj X)) ≫ φ.f 0 =
     RightDerivedCoEdge.mapAug P I)
 
-/-- `DCAG.Cohomology.RightDerivedDeltaOne.connecting` for the sequence
-`0 ⟶ P X ⟶ (P I)⁰ ⟶ coker ⟶ 0`, with its source and target spelled as cokernels rather than as
-projections of a short complex.  The retyping is what lets the rewriting tactics match it against
-the class map. -/
+/-- The morphism `connecting` of the sequence `0 ⟶ P(X) ⟶ P(I⁰) ⟶ coker ⟶ 0`. -/
 def connectingMapAug : cokernel (RightDerivedCoEdge.mapAug P I) ⟶
     cokernel (RightDerivedCoEdge.augOf (injectiveResolution (P.obj X))) :=
   connecting (shortExact_mapAug P I) (injectiveResolution (P.obj X))
 
 omit [HasInjectiveResolutions A] [P.PreservesInjectiveObjects] in
-/-- `DCAG.Cohomology.RightDerivedDeltaOne.g_comp_connecting` for
-`DCAG.Cohomology.RightDerivedDeltaOne.shortExact_mapAug`, with the structure projections
-evaluated and the partial retraction named as in
-`DCAG.Cohomology.RightDerivedCoEdge.retractionZero`. -/
+/-- The morphism `connectingMapAug` is induced by `retractionZero`. -/
 @[reassoc]
 theorem π_comp_connecting_mapAug :
     cokernel.π (RightDerivedCoEdge.mapAug P I) ≫
@@ -425,27 +371,15 @@ theorem π_comp_connecting_mapAug :
 
 omit [HasInjectiveResolutions A] [P.PreservesInjectiveObjects] in
 include hφ in
-/-- The partial retraction followed by the comparison differs from the identity of `(P I)⁰` by a
-morphism killed by the augmentation. -/
-theorem mapAug_comp_retraction_sub :
-    RightDerivedCoEdge.mapAug P I ≫
-        (RightDerivedCoEdge.retractionZero P I (injectiveResolution (P.obj X)) ≫ φ.f 0 -
-          𝟙 _) = 0 := by
-  rw [Preadditive.comp_sub, comp_id, ← assoc, RightDerivedCoEdge.mapAug_comp_retractionZero, hφ,
-    sub_self]
-
-/-- The failure of the partial retraction `(P I)⁰ ⟶ J⁰` of the comparison `φ : J ⟶ P I` to be a
-section, descended to the cokernel of the augmentation.  It is the boundary term by which the
-connecting morphism and the class map differ before passing to homology. -/
+/-- The morphism `coker(P(X) ⟶ P(I⁰)) ⟶ P(I⁰)` given by the difference `retractionZero ≫ φ⁰ - 𝟙`. -/
 def comparisonDefect : cokernel (RightDerivedCoEdge.mapAug P I) ⟶
     ((P.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).X 0 :=
   cokernel.desc (RightDerivedCoEdge.mapAug P I)
     (RightDerivedCoEdge.retractionZero P I (injectiveResolution (P.obj X)) ≫ φ.f 0 - 𝟙 _)
-    (mapAug_comp_retraction_sub P I φ hφ)
+    (RightDerivedCoEdge.mapAug_comp_retractionZero_comp_comparison_sub P I _ φ hφ)
 
 omit [HasInjectiveResolutions A] [P.PreservesInjectiveObjects] in
-/-- The projection onto `coker (P X ⟶ (P I)⁰)` followed by `comparisonDefect P I φ hφ` is the
-partial retraction `(P I)⁰ ⟶ J⁰` followed by `φ⁰`, minus the identity. -/
+/-- The morphism `comparisonDefect` is induced by `retractionZero ≫ φ⁰ - 𝟙`. -/
 @[reassoc]
 theorem π_comp_comparisonDefect :
     cokernel.π (RightDerivedCoEdge.mapAug P I) ≫ comparisonDefect P I φ hφ =
@@ -453,9 +387,8 @@ theorem π_comp_comparisonDefect :
   cokernel.π_desc _ _ _
 
 omit [HasInjectiveResolutions A] [P.PreservesInjectiveObjects] in
-/-- **The twisted square behind the connecting morphism.**  Following the comparison
-`coker (P X ⟶ (P I)⁰) ⟶ coker (P X ⟶ J⁰)` by the inclusion of the latter into `J¹` and then by
-`φ¹` gives the inclusion of the former into `(P I)¹`, up to a boundary of `P I`. -/
+/-- The composite of `connectingMapAug`, `coaugToOne` and `φ¹` is `coaugToOne` up to the boundary
+given by `comparisonDefect`. -/
 theorem connecting_comp_coaugToOne_comp_φ :
     connectingMapAug P I ≫
         coaugToOne (RightDerivedCoEdge.augOf (injectiveResolution (P.obj X)))
@@ -470,10 +403,8 @@ theorem connecting_comp_coaugToOne_comp_φ :
   abel
 
 include hφ in
-/-- **The connecting morphism of `0 ⟶ P X ⟶ (P I)⁰ ⟶ coker ⟶ 0`, followed by the degree-one edge
-morphism of the composite `Q ∘ P`, is the class map of that cokernel.**  This is what pins the
-abstract connecting morphism of this file to the already-constructed edge morphism, and it is the
-whole reason the connecting morphism is of any use here. -/
+/-- The composite of the connecting morphism of `0 ⟶ P(X) ⟶ P(I⁰) ⟶ coker ⟶ 0` and the edge morphism
+`R¹Q(P(X)) ⟶ R¹(P ⋙ Q)(X)` is `coaugClass`. -/
 theorem deltaOne_comp_edge_app_one :
     deltaOne Q (shortExact_mapAug P I) ≫ (RightDerivedEdge.edge P Q 1).app X =
       coaugClass Q (RightDerivedCoEdge.mapAug P I) (RightDerivedCoEdge.mapAug_comp_d P I) ≫
@@ -502,8 +433,7 @@ variable [HasInjectiveResolutions A] [HasInjectiveResolutions B]
   (Q : B ⥤ D) [Q.Additive] [PreservesFiniteLimits Q] (X : A)
 
 omit [HasInjectiveResolutions B] [PreservesFiniteLimits P] [P.PreservesInjectiveObjects] in
-/-- `DCAG.Cohomology.RightDerivedCoEdge.isoRightDerivedObjComp_inv_comp_secondEdgeApp` solved
-for the co-edge morphism, in the homology-of-a-complex spelling. -/
+/-- The morphism `R¹(P ⋙ Q)(X) ⟶ Q(R¹P(X))` in terms of an injective resolution of `X`. -/
 theorem secondEdge_app_eq_hom_comp {X : A} (I : InjectiveResolution X) :
     (RightDerivedCoEdge.secondEdge P Q 1).app X =
       (isoRightDerivedObjComp' P Q I 1).hom ≫
@@ -513,17 +443,8 @@ theorem secondEdge_app_eq_hom_comp {X : A} (I : InjectiveResolution X) :
   have h := RightDerivedCoEdge.isoRightDerivedObjComp_inv_comp_secondEdgeApp P Q 1 I
   exact ((isoRightDerivedObjComp' P Q I 1).inv_comp_eq).1 h
 
-/-- **The five-term low-degree sequence of a composite of right derived functors is exact in the
-middle**: for additive `P` and `Q` with `P` left exact and preserving injective objects and `Q`
-left exact, the sequence
-
-  `R¹Q (P X) ⟶ R¹(Q ∘ P) X ⟶ Q (R¹P X)`
-
-made of the edge morphism and the co-edge morphism is exact.  The proof reads both maps on the
-chosen injective resolution `I` of `X`: the kernel of the co-edge morphism is the image of the
-class map of `coker (P X ⟶ (P I)⁰)` (`exact_coaugClass`), and that class map factors through the
-edge morphism via the degree-one connecting morphism
-(`deltaOne_comp_edge_app_one`). -/
+/-- Let `P` and `Q` be left exact and let `P` preserve injective objects. Then
+`R¹Q(P(X)) ⟶ R¹(P ⋙ Q)(X) ⟶ Q(R¹P(X))` is exact. -/
 theorem exact_edge_secondEdge :
     (ShortComplex.mk ((RightDerivedEdge.edge P Q 1).app X)
       ((RightDerivedCoEdge.secondEdge P Q 1).app X)

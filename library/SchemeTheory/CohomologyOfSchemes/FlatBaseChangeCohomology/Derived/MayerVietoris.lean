@@ -2,45 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/Derived/MayerVietoris.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMapFunctoriality
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.Basic
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.VerticalPasting
-public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
-public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMapFunctoriality
 
 /-!
-# The derived base change map and a Mayer–Vietoris cover of the source
+# The derived base change morphism and covers of the source
 
-Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a commutative square of schemes with `g` and `g'` flat. This file proves two statements about
-the base change map `β : g^* Rf_* ⟶ Rf'_* (g')^*` of [Stacks, Tag 02N7].
+Let `f ∘ g' = g ∘ f'` be a commutative square of schemes with `g` and `g'` flat, and let the source
+`X` of `f` be the union of opens `U` and `V`.  If the derived base change morphism is an isomorphism
+for the restrictions of `f` to `U`, `V` and `U ∩ V`, and for the inclusions of these opens, then it
+is an isomorphism.
 
-* **Vertical pasting.** For a flat `j : U ⟶ X` and a square `h ≫ j = j' ≫ g'` over it, at a
-  bounded below complex `K` of injective `𝒪_U`-modules at which the base change map of the
-  square of `j` is invertible, the base change map of the composite square `U ⟶ X ⟶ S` is
-  invertible at `K` exactly when `β` is invertible at `j_* K`.
-* **Mayer–Vietoris.** For a cover `X = U ∪ V` by two opens and a bounded below complex `I` of
-  injective `𝒪_X`-modules, `β` is invertible at `I` as soon as, for `W` each of `U`, `V` and
-  `U ∩ V`, the base change maps of the square of the inclusion `W ⟶ X` and of the composite
-  square `W ⟶ X ⟶ S` are invertible at `I|_W`.
+## Main definitions
+
+* `pullbackQhIso`, `pullbackResolutionIso`: the inverse image of a resolution along a flat morphism.
+* `restrictPushIso`: the restriction to an open, followed by the direct image.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_schemeBaseChange_comp_iff`
-* `DCAG.AlgebraicGeometry.FlatBaseChangeDerived.isIso_schemeBaseChange_of_cover`
+* `isIso_schemeBaseChange_comp_iff`: the morphism for a composite.
+* `isIso_schemeBaseChange_of_cover_source`: the statement on covers.
 
 ## References
 
-* [Stacks Project, Tag 02N7](https://stacks.math.columbia.edu/tag/02N7)
-* [Stacks Project, Tag 01EB](https://stacks.math.columbia.edu/tag/01EB)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 02KH, 02N7
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +50,6 @@ namespace DCAG.AlgebraicGeometry.FlatBaseChangeDerived
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance] DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
-
 attribute [local instance] abelianModules enoughInjectivesModules
 
 /-- Pushforward along a flat morphism of schemes preserves injective modules. -/
@@ -77,8 +71,8 @@ variable {U U' X X' S S' : Scheme.{u}} {j : U ⟶ X} {j' : U' ⟶ X'} {h : U' �
   (wj : h ≫ j = j' ≫ g') (wf : g' ≫ f = f' ≫ g)
 
 include wj wf in
-/-- The underived base change map of the outer rectangle is the base change map of the lower
-square at `j_* M` followed by `f'_*` of the base change map of the upper square at `M`. -/
+/-- The base change morphism for modules of two squares, one above the other, is the composite of
+those of the two squares. -/
 theorem schemeModuleBaseChange_vertical_app (M : _root_.SheafOfModules.{u}
     (structureSheafRing U.toRingedSpace)) :
     (schemeModuleBaseChange (j ≫ f) (j' ≫ f') g h
@@ -93,7 +87,7 @@ theorem schemeModuleBaseChange_vertical_app (M : _root_.SheafOfModules.{u}
 variable [Flat g] [Flat g'] [Flat h] [Flat j] [Flat j']
 
 include wj wf in
-/-- **Vertical pasting for the derived base change map, at a complex of injectives.** If the
+/-- Vertical pasting for the derived base change map, at a complex of injectives. If the
 base change map of the square of `j` is invertible at a bounded below complex `K` of injective
 `𝒪_U`-modules, then the base change map of the composite square is invertible at `K` exactly
 when the base change map of the square of `f` is invertible at `j_* K`. -/
@@ -117,7 +111,7 @@ theorem isIso_schemeBaseChange_comp_iff
           ((modulePushforward j.toLRSHom.toShHom).obj M) ≫
         (modulePushforward f'.toLRSHom.toShHom).map
           ((schemeModuleBaseChange j j' g' h wj).app M)) :=
-    fun M => heq_of_eq (schemeModuleBaseChange_vertical_app wj wf M)
+    fun M ↦ heq_of_eq (schemeModuleBaseChange_vertical_app wj wf M)
   exact DCAG.Cohomology.BaseChange.isIso_derived_comp_app_iff'
     (modulePushforward j.toLRSHom.toShHom) (modulePushforward j'.toLRSHom.toShHom)
     (modulePullback h.toLRSHom.toShHom) (modulePushforward f.toLRSHom.toShHom)
@@ -154,7 +148,7 @@ def pullbackQhIso (K : HomotopyCategory.Plus
   (DCAG.Cohomology.FlatBaseChange.flatPullbackComparison j.toLRSHom.toShHom
     (isFlat_toShHom j)).app K
 
-/-- **The pullback of a resolution is a resolution.** If `K` is a bounded below complex with
+/-- The pullback of a resolution is a resolution. If `K` is a bounded below complex with
 `Qh K ≅ F` in `D⁺(𝒪_X)`, then `Qh (j^* K) ≅ j^* F` in `D⁺(𝒪_Y)`, for `j` flat. -/
 def pullbackResolutionIso (F : _root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (K : HomotopyCategory.Plus (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
@@ -189,10 +183,10 @@ def restrictPushIso (W : X.Opens) :
     (modulePushforward W.ι.toLRSHom.toShHom)
 
 include w in
-/-- **The restriction step.** Let `I` be a bounded below complex of injective `𝒪_X`-modules with
-`I ≅ F` in `D⁺(𝒪_X)`. If the base change maps of the square of the inclusion of an open `W` and of
-the composite square `W ⟶ X ⟶ S` are invertible at `F|_W`, then `β` is invertible at the
-restriction of `I` to `W`, pushed forward back to `X`. -/
+/-- Let `I` be a bounded below complex of injective modules, isomorphic to `F` in `D⁺(𝒪_X)`, and `W`
+an open of `X`.  If the base change morphisms for the inclusion of `W` and for its composite with
+`f` are isomorphisms at `F|_W`, then that for `f` is an isomorphism at the direct image of `I|_W`.
+-/
 theorem isIso_schemeBaseChange_restrictPush (W : X.Opens)
     (F : _root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace))
     (I : CochainComplex.Plus (_root_.SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
@@ -212,7 +206,7 @@ theorem isIso_schemeBaseChange_restrictPush (W : X.Opens)
           W).mapCochainComplexPlus.obj I))) := by
   let K := (HomotopyCategory.Plus.quotient _).obj I
   let K' := (modulePullback W.ι.toLRSHom.toShHom).mapHomotopyCategoryPlus.obj K
-  have hK' : ∀ n : ℤ, Injective (K'.obj.as.X n) := fun n =>
+  have hK' : ∀ n : ℤ, Injective (K'.obj.as.X n) := fun n ↦
     have := DCAG.Cohomology.RelativeMayerVietoris.modulePullback_preservesInjectiveObjects
       W.ι.toLRSHom.toShHom
     Functor.PreservesInjectiveObjects.injective_obj (hI n)
@@ -225,7 +219,7 @@ theorem isIso_schemeBaseChange_restrictPush (W : X.Opens)
       (DCAG.Cohomology.RestrictionCover.isIso_app_of_iso _ e' hC))
 
 include w in
-/-- **Mayer–Vietoris for the derived base change map.** Let `X = U ∪ V` be a cover by two opens and
+/-- Mayer–Vietoris for the derived base change map. Let `X = U ∪ V` be a cover by two opens and
 let `F` be an `𝒪_X`-module. If, for `W` each of `U`, `V` and `U ∩ V`, the base change maps of the
 square of the inclusion of `W` and of the composite square `W ⟶ X ⟶ S` are invertible at `F|_W`,
 then the base change map `β` of the square is invertible at `F`. -/
@@ -251,7 +245,7 @@ theorem isIso_schemeBaseChange_of_cover (U V : X.Opens) (hUV : U ⊔ V = ⊤)
   let e : DerivedCategory.Plus.Qh.obj ((HomotopyCategory.Plus.quotient _).obj I) ≅
       (DerivedCategory.Plus.singleFunctor _ 0).obj F :=
     (DCAG.DerivedIndexing.singleIsoResPlusQh.app F).symm
-  have key := fun W (hW : W ∈ ({U, V, U ⊓ V} : Set X.Opens)) =>
+  have key := fun W (hW : W ∈ ({U, V, U ⊓ V} : Set X.Opens)) ↦
     isIso_schemeBaseChange_restrictPush w W F I hI e (hT W hW) (hC W hW)
   exact DCAG.Cohomology.RestrictionCover.isIso_app_of_iso _ e.symm
     (DCAG.Cohomology.RestrictionCover.isIso_app_of_restrictionCover _
@@ -261,5 +255,3 @@ theorem isIso_schemeBaseChange_of_cover (U V : X.Opens) (hUV : U ⊔ V = ⊤)
 end Cover
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeDerived
-
-end

@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.ZerothHomologyModule
-public import Preliminaries.DividedPowerAlgebra.TateResolution.DegreeZeroStage
+public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedBasis
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaDerivationDifferential
 public import Preliminaries.Tags.Attribute
 
@@ -64,7 +64,7 @@ is the component of degree zero of the coefficient of `dx_j` in the universal Γ
 `b`; `variableCoeffs_monomial_mul` identifies it with the coefficient in the standard basis
 (AxiomMath's `…GradedDividedPowerPolynomial.monomial`).  The degree-zero component is Mathlib's
 `GradedAlgebra.proj`, and the identification of the piece of degree zero with `P` is AxiomMath's
-`DividedPowers.TateResolution.mem_grade_zero_iff_exists_coefficient`.
+`…GradedDividedPowerPolynomial.mem_grade_zero_iff_exists_coefficient`.
 
 A complex of `S`-modules, as a DG module over `P⟨X⟩` through the augmentation `P⟨X⟩ → S`, is a
 DG module `V` over `P⟨X⟩` on which the elements of positive degree act by zero (hypothesis `hV`).
@@ -102,7 +102,7 @@ noncomputable def coefficientProj : A →ₐ[R] P :=
       { GradedRing.projZeroRingHom 𝒜 with
         commutes' := fun r ↦ decompose_of_mem_same 𝒜 (SetLike.algebraMap_mem_graded 𝒜 r) }
       ι.range fun a ↦
-        (mem_grade_zero_iff_exists_coefficient G _).1 (SetLike.coe_mem (decompose 𝒜 a 0)))
+        (G.mem_grade_zero_iff_exists_coefficient _).1 (SetLike.coe_mem (decompose 𝒜 a 0)))
 
 /-- The projection onto the coefficients of `a` is the coefficient whose image is the component
 of degree zero of `a`. -/

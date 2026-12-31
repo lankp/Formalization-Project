@@ -2,67 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineBaseChange/Units.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.BaseChange
 
 /-!
-# The base-change morphism on sections, and the unit that determines it
+# The base change morphism on global sections
 
-For a commutative square of schemes
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-the base-change morphism `g^* f_* ⟶ f'_* (g')^*` of
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` is the mate of
-`DCAG.AlgebraicGeometry.AffinePushforward.pushforwardSquareIso`, so it is *characterised* by
-one equation: its direct image along `g`, precomposed with the unit of the
-pullback--pushforward adjunction along `g`, is the direct image along `f` of the unit along
-`g'`.  This file records that equation, reads it on sections over the whole space, and computes
-the affine input needed to evaluate the resulting map: the unit of the pullback--pushforward
-adjunction along `Spec.map φ` is `m ↦ 1 ⊗ m` on global sections.
+For a commutative square `g' ≫ f = f' ≫ g` of schemes:
 
-## Main results
-
-* `DCAG.AlgebraicGeometry.AffineBaseChange.unit_comp_pushforward_baseChangeNatTrans` is the
-  characterising equation.
-* `DCAG.AlgebraicGeometry.AffineBaseChange.pushforwardSquareIso_hom_app_app_top`: on sections
-  over the whole space the identification of the two composite direct images around the square
-  is the identity.
-* `DCAG.AlgebraicGeometry.AffineBaseChange.app_top_unit_comp_baseChangeNatTrans`: on sections
-  over the whole space, the base-change morphism carries the canonical map
-  `Γ(X, 𝓕) ⟶ Γ(S', g^* f_* 𝓕)` to the canonical map `Γ(X, 𝓕) ⟶ Γ(X', (g')^* 𝓕)`.
-* `DCAG.AlgebraicGeometry.AffineBaseChange.tildePullbackIso_unit`: on global sections, and
-  under the identification `DCAG.AlgebraicGeometry.SectionsColimit.tildePullbackIso` of the
-  inverse image of `M^~` along `Spec.map φ` with `(T ⊗_R M)^~`, the unit of the
-  pullback--pushforward adjunction along `Spec.map φ` is `m ↦ 1 ⊗ m`.
-
-## Implementation notes
-
-The characterising equation is Mathlib's `CategoryTheory.unit_mateEquiv_symm` read through
-`DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans_eq`; the components of the mate
-live over the *inverse image* `(g')^* 𝓕`, which is where `pushforwardSquareIso` is evaluated.
-
-`pushforwardSquareIso_hom_app_app_top` is not an instance of
-`AlgebraicGeometry.Scheme.Modules.pushforwardComp_hom_app_app` alone: the middle factor of
-`pushforwardSquareIso` is `pushforwardCongr`, whose components are the restriction maps of the
-module along an equality of opens.  Over the whole space the two opens are
-`(g')^{-1} f^{-1} ⊤` and `(f' ≫ g)^{-1} ⊤`, which are definitionally `⊤`, so the restriction
-map is the identity by functoriality.
-
-`tildePullbackIso_unit` is the uniqueness of left adjoints: both
-`tilde.functor R ⋙ pullback (Spec.map φ)` and `ModuleCat.extendScalars φ ⋙ tilde.functor T`
-are left adjoint to `DCAG.AlgebraicGeometry.SectionsColimit.pullbackSections φ`, and
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app` identifies the comparison with the
-two units.  The unit of the second adjunction is `m ↦ 1 ⊗ m` followed by
-`AlgebraicGeometry.tilde.toTildeΓNatIso`, and that identification holds by `rfl`: the
-comparison of the two `R`-module structures on `Γ(N, ⊤)` supplied by
-`DCAG.AlgebraicGeometry.SectionsColimit.pullbackSectionsIso` is the identity map.
+* `DCAG.AlgebraicGeometry.AffineBaseChange.unit_comp_pushforward_baseChangeNatTrans`: the equation
+  between the base change morphism and the units along `g` and `g'`.
+* `DCAG.AlgebraicGeometry.AffineBaseChange.app_top_unit_comp_baseChangeNatTrans`: the same on global
+  sections.
 
 ## References
 
@@ -78,16 +33,10 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.AffineBaseChange
 
-/-! ### The characterising equation -/
-
-section Mate
-
 variable {X' X S' S : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S}
 
-/-- The defining property of the base-change morphism as a mate: the unit of the
-pullback--pushforward adjunction along `g`, followed by the direct image along `g` of the
-base-change morphism, is the direct image along `f` of the unit along `g'`, followed by the
-canonical identification of the two composite direct images around the square. -/
+/-- The unit along `g`, followed by the direct image of the base change morphism, is the direct
+image along `f` of the unit along `g'`, followed by `pushforwardSquareIso`. -/
 theorem unit_comp_pushforward_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Modules) :
     (Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
           ((Scheme.Modules.pushforward f).obj F) ≫
@@ -101,8 +50,7 @@ theorem unit_comp_pushforward_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : 
     (Scheme.Modules.pullbackPushforwardAdjunction g)
     (TwoSquare.mk _ _ _ _ (AffinePushforward.pushforwardSquareIso w).hom) F).symm
 
-/-- On sections over the whole space, the canonical identification of the two composite direct
-images around a commutative square is the identity. -/
+/-- The isomorphism `pushforwardSquareIso` is the identity on global sections. -/
 @[simp]
 theorem pushforwardSquareIso_hom_app_app_top (w : g' ≫ f = f' ≫ g) (F : X'.Modules) :
     ((AffinePushforward.pushforwardSquareIso w).hom.app F).app ⊤ = 𝟙 _ := by
@@ -114,10 +62,8 @@ theorem pushforwardSquareIso_hom_app_app_top (w : g' ≫ f = f' ≫ g) (F : X'.M
     Category.comp_id, Category.id_comp]
   exact F.presheaf.map_id _
 
-/-- On sections over the whole space the base-change morphism carries the canonical map
-`Γ(X, 𝓕) ⟶ Γ(S', g^* f_* 𝓕)` to the canonical map `Γ(X, 𝓕) ⟶ Γ(X', (g')^* 𝓕)`.  Since
-`Γ(S, f_* 𝓕) = Γ(X, 𝓕)` and `Γ(S', f'_* (g')^* 𝓕) = Γ(X', (g')^* 𝓕)`, this determines the
-base-change morphism on global sections. -/
+/-- On global sections, the base change morphism sends the canonical map `Γ(X, F) ⟶ Γ(S', g^* f_*
+F)` to the canonical map `Γ(X, F) ⟶ Γ(X', g'^* F)`. -/
 theorem app_top_unit_comp_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Modules) :
     ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
             ((Scheme.Modules.pushforward f).obj F) ≫
@@ -128,35 +74,6 @@ theorem app_top_unit_comp_baseChangeNatTrans (w : g' ≫ f = f' ≫ g) (F : X.Mo
   simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.pushforward_map_app,
     TopologicalSpace.Opens.map_top, pushforwardSquareIso_hom_app_app_top]
   exact Category.comp_id _
-
-end Mate
-
-/-! ### The affine input -/
-
-variable {R T : CommRingCat.{u}} (φ : R ⟶ T)
-
-open SectionsColimit in
-/-- On global sections, and under the identification of the inverse image of `M^~` along
-`Spec.map φ` with `(T ⊗_R M)^~`, the unit of the pullback--pushforward adjunction along
-`Spec.map φ` is `m ↦ 1 ⊗ m`. -/
-theorem tildePullbackIso_unit (M : ModuleCat.{u} R) (m : M) :
-    (moduleSpecΓFunctor.map ((tildePullbackIso φ).hom.app M)).hom
-        ((moduleSpecΓFunctor.map
-            ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).unit.app
-              ((tilde.functor R).obj M))).hom
-          ((tilde.toTildeΓNatIso.hom.app M).hom m)) =
-      (tilde.toTildeΓNatIso.hom.app ((ModuleCat.extendScalars φ.hom).obj M)).hom
-        ((1 : T) ⊗ₜ[R,φ.hom] m) := by
-  have key := Adjunction.unit_leftAdjointUniq_hom_app
-    (tildePullbackAdjunction φ) (extendScalarsTildeAdjunction φ) M
-  have hl : (tildePullbackAdjunction φ).unit.app M =
-      tilde.toTildeΓNatIso.hom.app M ≫ moduleSpecΓFunctor.map
-        ((Scheme.Modules.pullbackPushforwardAdjunction (Spec.map φ)).unit.app
-          ((tilde.functor R).obj M)) := by
-    rw [tildePullbackAdjunction, Adjunction.comp_unit_app]
-    rfl
-  rw [hl] at key
-  exact congr(ModuleCat.Hom.hom $(key) m)
 
 end DCAG.AlgebraicGeometry.AffineBaseChange
 

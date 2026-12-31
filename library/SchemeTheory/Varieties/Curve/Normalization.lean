@@ -2,22 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/Normalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.RingTheory.HopkinsLevitzki
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Relative
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Scheme
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Normalization of a scheme locally of finite type over a field
+# Irreducible components of a scheme locally of finite type over a field
 
-A scheme locally of finite type over a field is locally Noetherian, and therefore every
-quasi-compact open of it has only finitely many irreducible components. That finiteness is
-exactly the hypothesis needed to form the normalization, so the normalization of a locally
-algebraic scheme is defined without further assumptions.
+Every quasi-compact open subset of a scheme locally of finite type over a field has finitely many
+irreducible components. This is the condition under which the scheme has a normalization.
 
 ## Main definitions
 
@@ -27,20 +27,8 @@ algebraic scheme is defined without further assumptions.
 
 ## Main results
 
-* `AlgebraicGeometry.finite_irreducibleComponents_of_locallyOfFiniteType` proves the finiteness
-  condition needed to form the normalization.
-* `AlgebraicGeometry.Scheme.Hom.instIsIntegralHomFromNormalization` gives integrality of the
-  normalization morphism. The locally Noetherian dimension-one case, Tag 0C45 in full, is
-  `AlgebraicGeometry.normalization_of_isLocallyNoetherian_dimension_one`.
-
-## Implementation notes
-
-A locally algebraic scheme over `k` is represented by a structure morphism to `Spec k` that is
-locally of finite type. Its local Noetherianity is the existing theorem
-`AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian`. The finiteness result supplies the
-hypothesis of `AlgebraicGeometry.Scheme.normalizationScheme` and
-`AlgebraicGeometry.Scheme.normalization`; the abbreviations specialize those canonical
-constructions without asking users to choose that proof.
+* `AlgebraicGeometry.finite_irreducibleComponents_of_locallyOfFiniteType`: the finiteness of the set
+  of irreducible components.
 
 ## References
 
@@ -56,9 +44,8 @@ universe u
 namespace AlgebraicGeometry
 
 /-- Every quasi-compact open of a scheme locally of finite type over a field has finitely many
-irreducible components. -/
-@[ega "IV 4.4.1" "partial"]
-public theorem finite_irreducibleComponents_of_locallyOfFiniteType
+irreducible components. See also [EGA, IV 4.4.1]. -/
+theorem finite_irreducibleComponents_of_locallyOfFiniteType
     (k : Type u) [Field k] {X : Scheme.{u}} (p : X ⟶ Spec (.of k))
     [LocallyOfFiniteType p] :
     ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite := by

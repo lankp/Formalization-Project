@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/BaseChange/Points.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,31 +13,14 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Points of a fibre product of schemes
 
-The points of a fibre product `X ×_S Y` are classified by triples `(x, y, s)` of points of `X`,
-`Y` and `S` lying over one another together with a prime ideal of `κ(x) ⊗_{κ(s)} κ(y)`, and the
-residue field of the resulting point of the fibre product is the residue field at that prime.
-
-The classification itself is Mathlib's `AlgebraicGeometry.Scheme.Pullback.carrierEquiv`, so only
-the residue-field half needs proving here.
+A point of `X ×_S Y` is a triple `(x, y, s)` of points over one another with a prime of `κ(x)
+⊗_{κ(s)} κ(y)`; this is Mathlib's `AlgebraicGeometry.Scheme.Pullback.carrierEquiv`. The residue
+field of the point is the residue field of the prime.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Pullback.isIso_residueFieldMap_specTensorTo_comp_residueFieldIso`:
-  for a classified prime `p`, the canonical residue-field map induced by
-  `Triplet.SpecTensorTo`, composed with `AlgebraicGeometry.Scheme.Spec.residueFieldIso`, is an
-  isomorphism.
-
-## Implementation notes
-
-`AlgebraicGeometry.Scheme.Pullback.Triplet` packages `(x, y, s)` together with the two equalities
-over `S`. Its `tensor` is the pushout of the corresponding residue fields, hence the tensor
-product `κ(x) ⊗_{κ(s)} κ(y)`, and a point of its spectrum is a prime ideal; so `carrierEquiv` is
-precisely the asserted bijection and is recorded rather than restated.
-
-The residue-field comparison is proved from the splitting criterion
-`isIso_of_specMap_comp_eq_fromSpecResidueField`: a map of fields out of `κ(x)` whose `Spec` fits
-into the canonical triangle over the scheme is both a monomorphism and a split epimorphism, hence
-an isomorphism. The input triangle is `Triplet.Spec_ofPointTensor_SpecTensorTo`.
+* `AlgebraicGeometry.Scheme.Pullback.isIso_residueFieldMap_specTensorTo_comp_residueFieldIso`: the
+  statement on residue fields.
 
 ## References
 
@@ -57,8 +41,8 @@ add_to_stacks 01JT "points" AlgebraicGeometry.Scheme.Pullback.carrierEquiv
 add_to_sga "3 V 7.3" "partial" AlgebraicGeometry.Scheme.Pullback.carrierEquiv
 add_to_ega "I 3.4.9" "partial" AlgebraicGeometry.Scheme.Pullback.carrierEquiv
 
-/-- A map of fields into a residue field whose `Spec` factors the canonical map from that residue
-field is an isomorphism: it is injective, and the factorization splits it. -/
+/-- A map `f` from a field to `κ(x)` is an isomorphism if `Spec κ(x) ⟶ X` factors through `Spec
+f`. -/
 private lemma isIso_of_specMap_comp_eq_fromSpecResidueField
     {X : Scheme.{u}} (x : X) {K : Type u} [Field K]
     (f : CommRingCat.of K ⟶ X.residueField x) (a : Spec (.of K) ⟶ X)
@@ -76,12 +60,10 @@ private lemma isIso_of_specMap_comp_eq_fromSpecResidueField
 
 variable {X Y S : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
 
-/-- **Stacks Project, Tag 01JT (residue fields).** For a point of the fibre
-product represented by a prime `p` of `κ(x) ⊗[κ(s)] κ(y)`, the canonical map
-from the residue field of the corresponding point to the residue field at `p`
-is an isomorphism. -/
+/-- For a point of the fibre product given by a prime `p` of `κ(x) ⊗[κ(s)] κ(y)`, the map from the
+residue field of the point to the residue field of `p` is an isomorphism. -/
 @[stacks 01JT "residue fields"]
-public theorem isIso_residueFieldMap_specTensorTo_comp_residueFieldIso
+theorem isIso_residueFieldMap_specTensorTo_comp_residueFieldIso
     (T : Scheme.Pullback.Triplet f g) (p : Spec T.tensor) :
     IsIso (T.SpecTensorTo.residueFieldMap p ≫
       (Scheme.Spec.residueFieldIso T.tensor p).hom) := by

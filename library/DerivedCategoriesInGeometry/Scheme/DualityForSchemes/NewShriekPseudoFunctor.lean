@@ -7,28 +7,13 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GlueingDualizingComplexes
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.HomSystem
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
-public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StandardModelMonoidalClosed
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDualizingSlice
-public import Preliminaries.Categories.Monoidal.ProjectionFormulaComparisonMap
-public import Preliminaries.Categories.Monoidal.InternalHomTransfer
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeIsoModel
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeOpenComplexModel
-public import Preliminaries.CohomologyOnSites.InternalHom.SheafHomSiteEquivalenceNaturality
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.SelfExtOnACollectionOfOpens
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageDuality
-public import Preliminaries.CohomologyOfSheaves.RelativeTorIndependentBaseChange
-public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedSheafHomTransposeIsIso
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackMap
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeProper
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Basic
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonBaseChange
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionUnconditional
+public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsComp
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsRingIso
 
 /-!
 # `f_new^!` is a pseudofunctor
@@ -93,7 +78,8 @@ theorem isPseudoCoherent_of_minusCoh [IsNoetherian X] (E : Std X) (hE : minusCoh
 pullback preserves pseudo-coherence ([Stacks, Tag 09U7]) and `D_QCoh`. -/
 theorem minusCoh_pull [IsNoetherian X] [IsNoetherian Y] (g : X ⟶ Y) (E : Std Y)
     (hE : minusCoh Y E) : minusCoh X ((pull g).obj E) := by
-  have hP := AlgebraicGeometry.Scheme.Hom.isPseudoCoherent_derivedPullback g _
+  have hP := RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback
+    g.toLRSHom.toShHom _
     (isPseudoCoherent_of_minusCoh E hE)
   have hQ := DCAG.Cohomology.ProjectionFormulaQCohCoproducts.isDQCoh_derivedPullback_obj g E
     ((TwistedInverseImageDuality.qcoh_iff_isDQCoh E).1

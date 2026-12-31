@@ -2,42 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/ProjectiveQuotientAdicCompletion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.Finsupp
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.ShortExact
 public import SchemeTheory.MoreOnFlatness.Flat.ProjectiveCompletedDirectSum
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The completion of a flat module with projective reduction
 
-Let `R` be a Noetherian ring which is `I`-adically complete and let `M` be a flat `R`-module whose
-reduction `M/IM` is projective over `R/I`. This file proves Stacks 05DK: the `I`-adic completion
-`M^∧` is a flat Mittag-Leffler `R`-module.
+Let $R$ be a Noetherian ring complete with respect to an ideal $I$ and let $M$ be a flat $R$-module
+such that $M/IM$ is projective over $R/I$. The $I$-adic completion of $M$ is a flat Mittag-Leffler
+module.
 
-The argument is the source's. Choose a surjection `F → M` with `F` free. Flatness of `M` and
-projectivity of `M/IM` make the completed sequence `0 → K^∧ → F^∧ → M^∧ → 0` split exact
-(Stacks 05D3), so `M^∧` is a direct summand of `F^∧`. Both flatness and the Mittag-Leffler
-property pass to direct summands, so the lemma reduces to the case of a free module, which is
-Stacks 05DJ.
+## Main definitions
+
+* `AdicCompletion.freeCover`: the canonical surjection from the free module on the elements of $M$
 
 ## Main results
 
-* `AdicCompletion.isMittagLeffler_of_projective_quotient_smul_top`: the completion is
-  Mittag-Leffler.
-
-## Implementation notes
-
-The free module surjecting onto `M` is `M →₀ R`, the free module on the elements of `M`, with
-`AdicCompletion.freeCover` the map sending the basis vector at `m` to `m`. This is the shape in
-which Stacks 05DJ supplies the Mittag-Leffler property; its flatness half is stated for
-`DirectSum`, and the two are identified by `finsuppLEquivDirectSum`.
-
-The quotient `M/IM` is `M ⧸ I • (⊤ : Submodule R M)` with its canonical `R ⧸ I`-module structure,
-and the two conclusions of the source's "flat Mittag-Leffler" are stated separately.
+* `AdicCompletion.isMittagLeffler_of_projective_quotient_smul_top`: the $I$-adic completion of $M$
+  is Mittag-Leffler
 
 ## References
 
@@ -52,7 +39,7 @@ namespace AdicCompletion
 
 variable {R : Type u} [CommRing R]
 
-/-- A split injection stays injective after tensoring with any module. -/
+/-- A split injection is injective after the tensor product with any module. -/
 private theorem injective_rTensor_of_comp_eq_id {M : Type v} {F : Type w} [AddCommGroup M]
     [Module R M] [AddCommGroup F] [Module R F] {i : M →ₗ[R] F} {p : F →ₗ[R] M}
     (hpi : p ∘ₗ i = LinearMap.id) (N : Type uN) [AddCommGroup N] [Module R N] :
@@ -60,8 +47,7 @@ private theorem injective_rTensor_of_comp_eq_id {M : Type v} {F : Type w} [AddCo
   LinearMap.injective_of_comp_eq_id _ (p.rTensor N) <| by
     rw [← LinearMap.rTensor_comp, hpi, LinearMap.rTensor_id]
 
-/-- Precomposition with a map that stays injective after tensoring does not change kernels of
-tensored maps. -/
+/-- If `i ⊗ id_N` is injective, then `(i ∘ f) ⊗ id_N` and `f ⊗ id_N` have the same kernel. -/
 private theorem ker_rTensor_comp_left_eq {M : Type v} {F : Type w} {P : Type uP} [AddCommGroup M]
     [Module R M] [AddCommGroup F] [Module R F] [AddCommGroup P] [Module R P] (i : M →ₗ[R] F)
     (f : P →ₗ[R] M) (N : Type uN) [AddCommGroup N] [Module R N]
@@ -70,7 +56,7 @@ private theorem ker_rTensor_comp_left_eq {M : Type v} {F : Type w} {P : Type uP}
   rw [LinearMap.rTensor_comp]
   exact LinearMap.ker_comp_of_ker_eq_bot _ (LinearMap.ker_eq_bot.mpr hi)
 
-/-- The Mittag-Leffler property passes to a direct summand. -/
+/-- A direct summand of a Mittag-Leffler module is Mittag-Leffler. -/
 private theorem isMittagLeffler_of_comp_eq_id {M : Type v} {F : Type w} [AddCommGroup M]
     [Module R M] [AddCommGroup F] [Module R F] {i : M →ₗ[R] F} {p : F →ₗ[R] M}
     (hpi : p ∘ₗ i = LinearMap.id) (hF : IsMittagLeffler.{u, uP, w, uQ, uN} R F) :
@@ -79,23 +65,22 @@ private theorem isMittagLeffler_of_comp_eq_id {M : Type v} {F : Type w} [AddComm
   obtain ⟨Q, hQa, hQm, hQfp, g, hg⟩ :=
     (isMittagLeffler_def_iff.{u, uP, w, uQ, uN} R F).1 hF P (i ∘ₗ f)
   refine ⟨Q, hQa, hQm, hQfp, g, fun N _ _ => ?_⟩
-  change LinearMap.ker (f.rTensor N) = LinearMap.ker (g.rTensor N)
   exact (ker_rTensor_comp_left_eq i f N (injective_rTensor_of_comp_eq_id hpi N)).symm.trans (hg N)
 
 variable (M : Type v) [AddCommGroup M] [Module R M]
 
-/-- The canonical surjection onto `M` from the free `R`-module on the elements of `M`, sending the
-basis vector at `m` to `m`. -/
+/-- The surjection from the free `R`-module on the elements of `M` to `M` that maps the basis vector
+at `m` to `m`. -/
 noncomputable def freeCover : (M →₀ R) →ₗ[R] M := Finsupp.linearCombination R id
 
-/-- The free cover of `M` is surjective: `m` is the image of the basis vector at `m`. -/
+/-- The map from the free module on the elements of `M` to `M` is surjective. -/
 theorem freeCover_surjective : Function.Surjective (freeCover (R := R) M) :=
   fun x => ⟨Finsupp.single x 1, by simp [freeCover]⟩
 
 variable (I : Ideal R)
 
-/-- The completion of `M` is a direct summand of the completion of the free module on the elements
-of `M`: this is Stacks 05D3 applied to `0 → ker → (M →₀ R) → M → 0`. -/
+/-- If `M` is flat and `M/IM` is projective over `R/I`, then the completion of `M` is a direct
+summand of the completion of the free module on the elements of `M`. -/
 private theorem exists_adicCompletion_retract [Module.Flat R M]
     (hM : Module.Projective (R ⧸ I) (M ⧸ I • (⊤ : Submodule R M))) :
     ∃ (i : AdicCompletion I M →ₗ[R] AdicCompletion I (M →₀ R))
@@ -107,11 +92,9 @@ private theorem exists_adicCompletion_retract [Module.Flat R M]
   exact ⟨s.restrictScalars R, (AdicCompletion.map I (freeCover (R := R) M)).restrictScalars R,
     LinearMap.ext fun x => LinearMap.congr_fun hs x⟩
 
-/-- **Stacks Project, Tag 05DK.** If `R` is Noetherian and `I`-adically complete, `M` is flat and
-`M/IM` is projective over `R/I`, then the `I`-adic completion of `M` is a Mittag-Leffler
-`R`-module. -/
-@[stacks 05DK "the Mittag-Leffler property; `M/IM` is `M ⧸ I • ⊤`, and Mittag-Leffler is
-`IsMittagLeffler`, condition (1) of 059E, as in 059N and 05DJ."]
+/-- Let `R` be Noetherian and complete with respect to `I`. If `M` is flat and `M/IM` is projective
+over `R/I`, then the `I`-adic completion of `M` is a Mittag-Leffler module. -/
+@[stacks 05DK "the Mittag-Leffler property"]
 theorem isMittagLeffler_of_projective_quotient_smul_top [IsNoetherianRing R] [IsAdicComplete I R]
     [Module.Flat R M] (hM : Module.Projective (R ⧸ I) (M ⧸ I • (⊤ : Submodule R M))) :
     IsMittagLeffler.{u, uP, v, max u uP, uN} R (AdicCompletion I M) := by

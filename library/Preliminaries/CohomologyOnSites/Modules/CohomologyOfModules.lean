@@ -2,84 +2,86 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Modules/CohomologyOfModules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Preliminaries.ModulesOnSites.Colimits
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.Ring.Limits
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Abelian.RightDerived
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.PresheafOfModules
-public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
-public import Mathlib.CategoryTheory.Limits.FilteredColimitCommutesFiniteLimit
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Mathlib.CategoryTheory.Sites.GlobalSections
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.ModulesOnSites.GrothendieckAbelian
+public import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
 public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
 public import Preliminaries.SitesAndSheaves.GlobalSections
-public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Cohomology of modules on a ringed site, and higher direct images
+# Cohomology of sheaves of modules on a site
 
-Let `(C, J)` be a site and `O` a sheaf of rings on it. `GlobalSectionRing O` is the ring
-`Γ(C, O)` of compatible families of sections of `O`, and `globalSectionsFunctor O` sends a
-sheaf of `O`-modules to its `Γ(C, O)`-module of compatible global sections. The named
-equivalences `globalSectionsEquivTerminalHom` and `globalSectionRingEquivTerminalHom`
-identify these with the source's definition of global sections as maps out of the terminal
-presheaf, which is what makes the construction correct on a site with no final object.
+Let `O` be a sheaf of rings on a site `C`. The global sections of a sheaf of `O`-modules `M` are the
+compatible families of sections of `M`; they form a module over the ring `Γ(C, O)`. This needs no
+final object of `C`. The cohomology `H^n(C, M)` is the `n`-th right derived functor of the global
+sections.
 
-`globalModuleCohomology O n` is the `n`-th right derived functor of this module-valued
-functor, and `globalModuleCohomologyIso` identifies it canonically with the cohomology of the
-global sections of any injective resolution — the displayed equation of the source — while
-`globalModuleCohomologyIso_hom_naturality` records that the identification is compatible with
-maps of modules and of resolutions. `cohomologyFunctor` is the same construction written out
-on a small site, and `exists_universal_cohomologyDeltaFunctor` is the assertion that these
-functors, together with their action on morphisms, form a universal cohomological
-`δ`-functor: the higher right derived functors vanish on injective objects, so Stacks 010T
-applies.
-
-For higher direct images along a morphism of ringed topoi there is nothing new to construct:
-they are the right derived functors of the module pushforward
-`DCAG.Sheaves.RingedToposModules.pushforwardModules`, and Mathlib's
-`CategoryTheory.InjectiveResolution.isoRightDerivedObj` already computes the right derived
-functors of an arbitrary additive functor from an arbitrary injective resolution. Tag 071I is
-therefore registered against those declarations rather than restated.
+The objects and morphisms of `C`, the rings and the modules have independent universes. For the
+cohomology the universe of the modules contains the others, so that sheaves of `O`-modules have
+enough injective objects.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteModules.globalSectionsFunctor`: global sections of a sheaf of
-  `O`-modules, as a module over `Γ(C, O)`.
-* `DCAG.Cohomology.SiteModules.globalModuleCohomology`: its right derived functors, the
-  cohomology of `O`-modules on the whole site.
-* `DCAG.Cohomology.SiteModules.cohomologyFunctor`: the same on a small site, with the module
-  universe equal to the site's.
+* `DCAG.Cohomology.SiteModules.globalSectionsFunctor`: the global sections, as a module over
+  `Γ(C, O)`.
+* `DCAG.Cohomology.SiteModules.globalModuleCohomology`: the cohomology of sheaves of `O`-modules.
+* `DCAG.Cohomology.SiteModules.cohomologyFunctor`: the cohomology on a small site, with modules in
+  its universe.
 
 ## Main results
 
-* `DCAG.Cohomology.SiteModules.moduleSheavesEnoughInjectives`: sheaves of `O`-modules on an
-  arbitrary site have enough injectives once the module universe contains the site and the
-  structure rings. This is what makes the derived functors above exist; it is not an
-  assumption imposed on the user.
-
-## Implementation notes
-
-The site's objects, its morphisms, the structure sheaf of rings and the modules all live in
-independent universes. For the derived functors the module universe is enlarged to
-`max u v r w`: sheafification of abelian presheaves and the free modules on the lifted
-representables are available there, which is what supplies the Grothendieck abelian structure
-and hence enough injectives.
-
-The source states the computation by an injective resolution as an equality of modules; a
-formalisation can only give a canonical isomorphism, since the right derived functor is built
-from a *chosen* resolution while the statement compares it with an *arbitrary* one. Its
-naturality is the content that the equality is used for.
+* `DCAG.Cohomology.SiteModules.moduleSheavesEnoughInjectives`: sheaves of `O`-modules have enough
+  injective objects.
 
 ## References
 
@@ -102,14 +104,14 @@ section GlobalSections
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J RingCat.{w}) (M : SheafOfModules.{w'} R)
 
-/-- The pointwise additive group structure on the compatible global sections of a sheaf of
-modules. -/
+/-- The global sections of a sheaf of modules form an abelian group. -/
 instance sectionsAddCommGroup : AddCommGroup M.sections :=
   let S : AddSubgroup (∀ X, M.val.obj X) := AddGrpCat.sectionsAddSubgroup
     (M.val.presheaf ⋙ forget₂ AddCommGrpCat AddGrpCat)
   S.toAddCommGroup
 
-/-- Global sections of an `R`-module are a module over the ring of global sections of `R`. -/
+/-- The global sections of a sheaf of `R`-modules form a module over the ring of global sections of
+`R`. -/
 instance sectionsModule : Module (RingCat.sectionsSubring R.obj) M.sections where
   smul r s := M.val.sectionsMk (fun X ↦ r.1 X • s.eval X) (by
     intro X Y f
@@ -122,22 +124,22 @@ instance sectionsModule : Module (RingCat.sectionsSubring R.obj) M.sections wher
   add_smul r t s := Subtype.ext <| funext fun X ↦ add_smul (r.1 X) (t.1 X) (s.eval X)
   zero_smul s := Subtype.ext <| funext fun X ↦ zero_smul (R.obj.obj X) (s.eval X)
 
-/-- The zero global section evaluates to zero on every object. -/
+/-- The value of the zero section at an object. -/
 @[simp]
 lemma sections_zero_eval (X : Cᵒᵖ) : (0 : M.sections).eval X = 0 := rfl
 
-/-- Addition of global sections is computed objectwise. -/
+/-- The value of a sum of global sections at an object. -/
 @[simp]
 lemma sections_add_eval (s t : M.sections) (X : Cᵒᵖ) :
     (s + t).eval X = s.eval X + t.eval X := rfl
 
-/-- Scalar multiplication by a global section of the ring sheaf is computed objectwise. -/
+/-- The value of a multiple of a global section at an object. -/
 @[simp]
 lemma sections_smul_eval (r : RingCat.sectionsSubring R.obj) (s : M.sections) (X : Cᵒᵖ) :
     (r • s).eval X = r.1 X • s.eval X := rfl
 
-/-- Global sections of sheaves of modules, valued in modules over the global sections of the
-sheaf of rings. -/
+/-- The functor of global sections from sheaves of `R`-modules to modules over the ring of global
+sections of `R`. -/
 def globalSectionsFunctor : SheafOfModules.{w'} R ⥤
     ModuleCat.{max u w'} (RingCat.sectionsSubring R.obj) where
   obj M := ModuleCat.of _ M.sections
@@ -152,14 +154,13 @@ def globalSectionsFunctor : SheafOfModules.{w'} R ⥤
     ext s X
     rfl
 
-/-- The global sections functor on sheaves of modules is additive. -/
+/-- The functor of global sections is additive. -/
 instance globalSectionsFunctor_additive : (globalSectionsFunctor.{u, v, w, w'} R).Additive where
   map_add {X Y} f g := by
     ext s
     rfl
 
-/-- The map on global sections induced by a morphism of sheaves of modules is computed by
-applying the morphism objectwise. -/
+/-- The value at an object of the image of a global section under a morphism. -/
 @[simp]
 lemma globalSectionsFunctor_map_eval {M N : SheafOfModules.{w'} R} (f : M ⟶ N)
     (s : M.sections) (X : Cᵒᵖ) :
@@ -167,8 +168,8 @@ lemma globalSectionsFunctor_map_eval {M N : SheafOfModules.{w'} R} (f : M ⟶ N)
 
 end GlobalSections
 
-/-- **Stacks Project, Tag 071H.** The cohomology of sheaves of modules on a small site, with
-scalars in the ring of global sections of the structure sheaf. -/
+/-- The cohomology of sheaves of modules on a small site, as a module over the ring of global
+sections of the sheaf of rings. -/
 @[stacks 071H "cohomology of modules on the whole site", ega "0 12.1.2" "more general"]
 abbrev cohomologyFunctor {C : Type u} [SmallCategory C] {J : GrothendieckTopology C}
     (R : Sheaf J RingCat.{u}) (i : ℕ) :
@@ -178,13 +179,13 @@ abbrev cohomologyFunctor {C : Type u} [SmallCategory C] {J : GrothendieckTopolog
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 variable (O : Sheaf J RingCat.{r})
 
-/-- The ring `Γ(C, O)` of compatible families of sections of the structure sheaf. -/
+/-- The ring `Γ(C, O)` of compatible families of sections of `O`. -/
 abbrev GlobalSectionRing := RingCat.sectionsSubring O.obj
 
-/-- Global sections of an `O`-module, as compatible families on the whole site. -/
+/-- The global sections of a sheaf of `O`-modules, as compatible families. -/
 abbrev GlobalSections (M : SheafOfModules.{w} O) := M.sections
 
-/-- Evaluation of a global scalar at an object of the site. -/
+/-- The value of a global section of `O` at an object, as a homomorphism of rings. -/
 def globalSectionEval (X : Cᵒᵖ) : GlobalSectionRing O →+* O.obj.obj X where
   toFun a := a.val X
   map_one' := rfl
@@ -192,212 +193,44 @@ def globalSectionEval (X : Cᵒᵖ) : GlobalSectionRing O →+* O.obj.obj X wher
   map_zero' := rfl
   map_add' _ _ := rfl
 
-/-- The global scalar action is the sectionwise `O`-action. -/
+/-- The ring `Γ(C, O)` acts on global sections by its values at each object. -/
 @[simp] theorem globalSections_smul_apply (M : SheafOfModules.{w} O)
     (a : GlobalSectionRing O) (s : GlobalSections O M) (X : Cᵒᵖ) :
     (a • s).eval X = globalSectionEval O X a • s.eval X := rfl
 
-namespace InjectiveSetup
-
-/-- The additive map between free modules induced by a ring map and a map of bases. -/
-private def freeMapAddHom {A B : Type*} [Ring A] [Ring B] (φ : A →+* B)
-    {I K : Type*} (g : I → K) : (I →₀ A) →+ (K →₀ B) :=
-  (Finsupp.mapDomain.addMonoidHom g).comp (Finsupp.mapRange.addMonoidHom (φ : A →+ B))
-
-@[simp]
-private lemma freeMapAddHom_single {A B : Type*} [Ring A] [Ring B] (φ : A →+* B)
-    {I K : Type*} (g : I → K) (i : I) (a : A) :
-    freeMapAddHom φ g (Finsupp.single i a) = Finsupp.single (g i) (φ a) := by
-  simp [freeMapAddHom, Finsupp.mapDomain_single]
-
-private lemma freeMapAddHom_smul {A B : Type*} [Ring A] [Ring B] (φ : A →+* B)
-    {I K : Type*} (g : I → K) (a : A) (x : I →₀ A) :
-    freeMapAddHom φ g (a • x) = φ a • freeMapAddHom φ g x := by
-  have h : Finsupp.mapRange.addMonoidHom (φ : A →+ B) (a • x) =
-      φ a • Finsupp.mapRange.addMonoidHom (φ : A →+ B) x := by
-    ext i; simp
-  simp only [freeMapAddHom, AddMonoidHom.coe_comp, Function.comp_apply, h,
-    Finsupp.mapDomain.addMonoidHom_apply, Finsupp.mapDomain_smul]
-
-variable {C : Type u} [Category.{v} C] (R : Cᵒᵖ ⥤ RingCat.{r})
-
-/-- The index set of the free module on a lifted representable. -/
-private abbrev Basis (X : C) (Y : Cᵒᵖ) := ULift.{t} (Y.unop ⟶ X)
-
-/-- The underlying abelian presheaf of the free module on a lifted representable. -/
-private def generatorPresheaf (X : C) : Cᵒᵖ ⥤ AddCommGrpCat.{max u v r w} where
-  obj Y := AddCommGrpCat.of (Basis.{max u v r w} X Y →₀ R.obj Y)
-  map {Y _} f := AddCommGrpCat.ofHom (freeMapAddHom (R.map f).hom
-    (fun g : Basis.{max u v r w} X Y ↦ ULift.up (f.unop ≫ g.down)))
-  map_id _ := by ext : 1; exact Finsupp.addHom_ext fun _ _ ↦ by simp
-  map_comp _ _ := by ext : 1; exact Finsupp.addHom_ext fun _ _ ↦ by simp
-
-private instance generatorModule (X : C) (Y : Cᵒᵖ) :
-    Module (R.obj Y) ((generatorPresheaf.{u, v, r, w} R X).obj Y) :=
-  inferInstanceAs (Module (R.obj Y) (Basis.{max u v r w} X Y →₀ R.obj Y))
-
-/-- Free modules on the lifted representables, used to supply a small separating family. -/
-private def generator (X : C) : PresheafOfModules.{max u v r w} R :=
-  PresheafOfModules.ofPresheaf (generatorPresheaf.{u, v, r, w} R X)
-    (fun {_ _} f a m ↦ freeMapAddHom_smul (R.map f).hom _ a m)
-
-/-- The map out of the free module on the representable at `X` determined by a section of `M`
-over `X`. -/
-private def generatorDesc {X : C} (M : PresheafOfModules.{max u v r w} R) (m : M.obj (op X)) :
-    generator.{u, v, r, w} R X ⟶ M :=
-  PresheafOfModules.homMk
-    { app Y := AddCommGrpCat.ofHom
-        (Finsupp.lift (M.obj Y) (R.obj Y) (Basis.{max u v r w} X Y)
-          (fun g ↦ M.restrictₛₗ g.down.op m)).toAddMonoidHom
-      naturality := by
-        intro Y Z f
-        apply AddCommGrpCat.hom_ext
-        apply Finsupp.addHom_ext
-        intro i a
-        change Finsupp.lift (M.obj Z) (R.obj Z) (Basis.{max u v r w} X Z)
-              (fun g ↦ M.restrictₛₗ g.down.op m)
-            (freeMapAddHom (R.map f).hom
-              (fun g : Basis.{max u v r w} X Y ↦ ULift.up (f.unop ≫ g.down))
-              (Finsupp.single i a)) =
-          M.map f (Finsupp.lift (M.obj Y) (R.obj Y) (Basis.{max u v r w} X Y)
-            (fun g ↦ M.restrictₛₗ g.down.op m) (Finsupp.single i a))
-        simp only [freeMapAddHom_single, Finsupp.lift_apply, Finsupp.sum_single_index,
-          zero_smul, map_smul]
-        rw [PresheafOfModules.restrictₛₗ_apply, PresheafOfModules.restrictₛₗ_apply,
-          CategoryTheory.op_comp, Quiver.Hom.op_unop, PresheafOfModules.map_comp_apply]
-        rfl }
-    (fun Y a x ↦ map_smul (Finsupp.lift (M.obj Y) (R.obj Y) (Basis.{max u v r w} X Y)
-      (fun g ↦ M.restrictₛₗ g.down.op m)) a x)
-
-private lemma generatorDesc_app_apply {X : C} (M : PresheafOfModules.{max u v r w} R)
-    (m : M.obj (op X)) (Y : Cᵒᵖ) (x : Basis.{max u v r w} X Y →₀ R.obj Y) :
-    (generatorDesc.{u, v, r, w} R M m).app Y x =
-      Finsupp.lift (M.obj Y) (R.obj Y) (Basis.{max u v r w} X Y)
-        (fun g ↦ M.restrictₛₗ g.down.op m) x := rfl
-
-private lemma generatorDesc_app_single_one {X : C} (M : PresheafOfModules.{max u v r w} R)
-    (m : M.obj (op X)) :
-    (generatorDesc.{u, v, r, w} R M m).app (op X)
-      (Finsupp.single (ULift.up (𝟙 X)) 1) = m := by
-  rw [generatorDesc_app_apply, Finsupp.lift_apply, Finsupp.sum_single_index (by simp), one_smul,
-    PresheafOfModules.restrictₛₗ_apply]
-  simp
-
-private lemma generatorDesc_comp_app_single {X : C} {M N : PresheafOfModules.{max u v r w} R}
-    (m : M.obj (op X)) (φ : M ⟶ N) :
-    (generatorDesc.{u, v, r, w} R M m ≫ φ).app (op X)
-        (Finsupp.single (ULift.up (𝟙 X)) 1) = φ.app (op X) m :=
-  congrArg (φ.app (op X)) (generatorDesc_app_single_one R M m)
-
-/-- The family of free modules on the lifted representables. -/
-private def generators : ObjectProperty (PresheafOfModules.{max u v r w} R) :=
-  .ofObj (generator.{u, v, r, w} R)
-
-private theorem generators_isSeparating :
-    (generators.{u, v, r, w} R).IsSeparating := by
-  intro M N f g h
-  apply PresheafOfModules.hom_ext
-  intro X
-  ext m
-  exact (generatorDesc_comp_app_single R m f).symm.trans
-    ((congrArg (fun k ↦ k.app X (Finsupp.single (ULift.up (𝟙 X.unop)) (1 : R.obj X)))
-      (h _ ⟨X.unop⟩ (generatorDesc.{u, v, r, w} R M m))).trans
-        (generatorDesc_comp_app_single R m g))
-
-private instance : HasSeparator (PresheafOfModules.{max u v r w} R) :=
-  ⟨_, (generators_isSeparating.{u, v, r, w} R).isSeparator_coproduct⟩
-
-private instance : IsGrothendieckAbelian.{max u v r w}
-    (PresheafOfModules.{max u v r w} R) where
-  hasFilteredColimitsOfSize := ⟨fun _ ↦ ⟨fun _ ↦ inferInstance⟩⟩
-  ab5OfSize := ⟨fun D _ _ ↦ ⟨⟨fun K _ _ ↦ ⟨fun {F} ↦
-    have : PreservesLimit F (colim (J := D) ⋙ PresheafOfModules.toPresheaf R) :=
-      preservesLimit_of_natIso _ (preservesColimitNatIso (PresheafOfModules.toPresheaf R)).symm
-    preservesLimit_of_reflects_of_preserves _ (PresheafOfModules.toPresheaf R)⟩⟩⟩⟩
-
-end InjectiveSetup
-
-open InjectiveSetup
-
-/-- Abelian sheaves admit sheafification in any universe containing the site. -/
-theorem site_hasSheafify_addCommGrp : HasSheafify J AddCommGrpCat.{max u v w} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max u v w, v, u} J
-
-/-- Sheafification in the ambient universe inverts exactly the locally bijective maps. -/
-theorem site_wEqualsLocallyBijective_addCommGrp :
-    J.WEqualsLocallyBijective AddCommGrpCat.{max u v w} := by
-  have : ((equivSmallModel.{max u v w} C).inverse.inducedTopology J).WEqualsLocallyBijective
-      AddCommGrpCat.{max u v w} :=
-    @smallSiteWEqualsLocallyBijective.{max u v w} (SmallModel.{max u v w} C)
-      (smallCategorySmallModel.{max u v w, v, u} C) _
-  exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{_, _, _, _, max u v w}
-    (A := AddCommGrpCat.{max u v w}) J
-
-private theorem smallModelSheafify :
-    HasSheafify ((equivSmallModel.{max u v w} C).inverse.inducedTopology J)
-      AddCommGrpCat.{max u v w} :=
-  @smallSiteHasSheafify.{max u v w} (SmallModel.{max u v w} C)
-    (smallCategorySmallModel.{max u v w, v, u} C) _
-
-attribute [local instance] site_hasSheafify_addCommGrp in
-/-- **Abelian sheaves on any site form a Grothendieck abelian category** in any universe
-containing the site.
-
-This is the abelian-sheaf counterpart of `moduleSheavesGrothendieck`, and like
-`site_hasSheafify_addCommGrp` it is obtained by transporting the small-site statement along the
-equivalence with the small model of the site. -/
+/-- Sheaves of abelian groups in a universe that contains the site form a Grothendieck abelian
+category. -/
 @[sga "4 II 6.7" "special case"]
 theorem site_isGrothendieckAbelian_addCommGrp :
     IsGrothendieckAbelian.{max u v w} (Sheaf J AddCommGrpCat.{max u v w}) :=
-  have : HasSheafify ((equivSmallModel.{max u v w} C).inverse.inducedTopology J)
-      AddCommGrpCat.{max u v w} := smallModelSheafify
   Sheaf.isGrothendieckAbelian_of_essentiallySmall.{max u v w} J AddCommGrpCat.{max u v w}
 
-attribute [local instance] site_hasSheafify_addCommGrp site_isGrothendieckAbelian_addCommGrp in
-/-- **Abelian sheaves on any site have enough injectives** in any universe containing the site:
-they form a Grothendieck abelian category. -/
+attribute [local instance] site_isGrothendieckAbelian_addCommGrp in
+/-- Sheaves of abelian groups in a universe that contains the site have enough injective objects. -/
 @[ega "0 12.2.1" "partial",
+  sga "4 I 7.13" "special case",
   sga "4 II 6.9" "Remark 6.9, special case",
-  sga "4 V 0.2.1" "abelian sheaves on sites"]
+  sga "4 V 0.2.1" "abelian sheaves on sites",
+  sga "4½ Arcata 1.6.3",
+  sga "4½ Etat_0 6.2" "special case"]
 theorem site_enoughInjectives_addCommGrp :
     EnoughInjectives (Sheaf J AddCommGrpCat.{max u v w}) :=
   IsGrothendieckAbelian.enoughInjectives
 
-attribute [local instance] site_hasSheafify_addCommGrp site_isGrothendieckAbelian_addCommGrp in
-/-- **`Ext`-groups of abelian sheaves on any site exist** in the universe of the morphisms of the
-sheaf category, in any universe containing the site. -/
+attribute [local instance] site_isGrothendieckAbelian_addCommGrp in
+/-- Sheaves of abelian groups in a universe that contains the site have `Ext` groups in this
+universe. -/
 theorem site_hasExt_addCommGrp : HasExt.{max u v w} (Sheaf J AddCommGrpCat.{max u v w}) :=
   inferInstance
 
-/-- The category of sheaves of modules in an ambient universe is abelian. -/
-instance moduleSheavesAbelian : Abelian (SheafOfModules.{max u v r w} O) := by
-  have := site_hasSheafify_addCommGrp.{u, v, max r w} (J := J)
-  have := site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w} (J := J)
-  infer_instance
-
-/-- Sheaves of modules in an ambient universe form a Grothendieck abelian category. -/
-instance moduleSheavesGrothendieck : IsGrothendieckAbelian.{max u v r w}
-    (SheafOfModules.{max u v r w} O) := by
-  have := site_hasSheafify_addCommGrp.{u, v, max r w} (J := J)
-  have := site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w} (J := J)
-  exact {
-    hasFilteredColimitsOfSize := ⟨fun _ ↦ ⟨fun _ ↦ inferInstance⟩⟩
-    ab5OfSize := ⟨fun K _ _ ↦
-      (PresheafOfModules.sheafificationAdjunction (𝟙 O.obj)).hasExactColimitsOfShape K⟩
-    hasSeparator :=
-      .of_adjunction (PresheafOfModules.sheafificationAdjunction (𝟙 O.obj)) }
-
-/-- Sheaves of modules in the ambient universe have enough injectives. This is a consequence
-of the generator and sheafification constructions, not an extra hypothesis. -/
+/-- Sheaves of `O`-modules in a universe that contains the site and the rings have enough injective
+objects. -/
 @[ega "0 12.2.1" "partial", sga "4 II 6.9" "more general", sga "4 V 0.2.1" "special case"]
-instance moduleSheavesEnoughInjectives :
-    EnoughInjectives (SheafOfModules.{max u v r w} O) := by
-  have := moduleSheavesGrothendieck.{u, v, r, w} O
-  exact IsGrothendieckAbelian.enoughInjectives
+theorem moduleSheavesEnoughInjectives : EnoughInjectives (SheafOfModules.{max u v r w} O) :=
+  inferInstance
 
-/-- **Stacks Project, Tag 071H.** Cohomology of `O`-modules on the whole site, valued in
-`Γ(C, O)`-modules. The independent module universe is enlarged to contain the site and the
-structure rings. -/
+/-- The cohomology `H^n(C, M)` of sheaves of `O`-modules, as a module over `Γ(C, O)`. The universe
+of the modules contains the site and the rings. -/
 @[stacks 071H]
 def globalModuleCohomology (n : ℕ) :
     SheafOfModules.{max u v r w} O ⥤ ModuleCat.{max u v r w} (GlobalSectionRing O) :=
@@ -408,8 +241,6 @@ add_to_stacks 071H "The canonical computation from a chosen injective resolution
 
 add_to_stacks 071H "Naturality of the canonical computation, including change of resolution."
   CategoryTheory.InjectiveResolution.isoRightDerivedObj_hom_naturality
-
-/-! ### Higher direct images of modules, Tag 071I -/
 
 add_to_stacks 071I "the higher direct image functors" CategoryTheory.Functor.rightDerived
 add_to_sga "1 XI 4.8" "more general" CategoryTheory.Functor.rightDerived

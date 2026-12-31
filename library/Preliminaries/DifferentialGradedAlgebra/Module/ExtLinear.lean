@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/ExtLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,48 +14,18 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategory
 public import Preliminaries.DifferentialGradedAlgebra.Module.Triangulated
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # Morphisms of differential graded modules as modules over the base ring
+/-!
+# The linear structure on differential graded modules
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R`. The homomorphisms
-between two right differential graded `A`-modules are closed under multiplication by a scalar
-of `R`, so the category of differential graded modules is `R`-linear. That structure descends
-first to the homotopy category `K(A, d)`, because a scalar multiple of a homotopy is again a
-homotopy, and then to the derived category `D(A, d)`, the localization at the
-quasi-isomorphisms, because the quasi-isomorphisms admit a left calculus of fractions.
-
-The last of these is the `R`-module structure on
-`Ext^n_{D(A, d)}(M, N) = Hom_{D(A, d)}(M, N[n])` used in Tag 0CS5, together with its
-characterizing compatibilities: it is bilinear for composition, and the localization functor
-is `R`-linear, so the scalar action on a morphism represented by a homomorphism of differential
-graded modules is the one induced by that homomorphism.
+For a differential graded algebra `(A, d)` over a commutative ring `R` the category of right
+differential graded `A`-modules, its homotopy category `K(A, d)` and its derived category `D(A, d)`
+are `R`-linear, and so are the functors between them.
 
 ## Main definitions
 
-* `DifferentialGradedModule.instLinear`: `Mod_{(A, d)}` is `R`-linear.
-* `DifferentialGradedModule.instLinearHomotopyCategory`: `K(A, d)` is `R`-linear.
-* `DifferentialGradedModule.instLinearDerivedCategory`: `D(A, d)` is `R`-linear.
-
-## Main results
-
-* `DifferentialGradedModule.Hom.smul_toFun`: the scalar multiple of a homomorphism acts on
-  elements by the scalar multiple of its underlying map.
-
-## Implementation notes
-
-*Why the scalar action on a homotopy needs no new argument.* A homotopy is a map of right
-`A`-modules, that is, a map linear over `A.Aᵐᵒᵖ`, and not an `R`-linear one a priori. It is
-nonetheless `R`-linear in the relevant sense because the two actions commute
-(`SMulCommClass R A.Aᵐᵒᵖ`, available since the right action of a differential graded algebra on
-a module is required to be compatible with the base ring), so `r • h` is again a map of right
-`A`-modules and the homotopy equation is multiplied through by `r`.
-
-*Where the preadditive structure on the derived category comes from.* Mathlib derives one from
-a left calculus of fractions, and warns that only one of the two constructions it offers may be
-an instance. The quasi-isomorphisms of `K(A, d)` have such a calculus because they are the
-multiplicative system attached to the acyclic objects
-(`DifferentialGradedModule.quasiIsomorphisms_hasLeftCalculusOfFractions'`), so that construction
-is the one in force, and it is the only preadditive structure on `D(A, d)` in this
-development.
+* `DifferentialGradedModule.instLinear`: the category of differential graded modules is `R`-linear
+* `DifferentialGradedModule.instLinearHomotopyCategory`: `K(A, d)` is `R`-linear
+* `DifferentialGradedModule.instLinearDerivedCategory`: `D(A, d)` is `R`-linear
 
 ## References
 
@@ -71,8 +42,6 @@ universe u
 namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
-
-/-! ### Differential graded modules -/
 
 /-- The scalar multiple of a homomorphism of differential graded modules by an element of the
 base ring: its underlying map is the scalar multiple of the underlying map. -/
@@ -91,7 +60,7 @@ def Hom.smul (r : R) {M N : DifferentialGradedModule A} (f : Hom M N) : Hom M N 
 
 /-- The base ring acts on the homomorphisms between two differential graded `A`-modules. -/
 instance instSMulHom (M N : DifferentialGradedModule A) : SMul R (Hom M N) :=
-  ⟨fun r f => Hom.smul r f⟩
+  ⟨fun r f ↦ Hom.smul r f⟩
 
 /-- The underlying map of a scalar multiple of a homomorphism of differential graded modules is
 the scalar multiple of its underlying map. -/
@@ -113,13 +82,11 @@ instance instModuleHom (M N : DifferentialGradedModule A) : Module R (Hom M N) w
 instance instLinear : Linear R (DifferentialGradedModule A) where
   homModule := instModuleHom
   smul_comp M N P r f g := by
-    refine Hom.ext (LinearMap.ext fun x => ?_)
+    refine Hom.ext (LinearMap.ext fun x ↦ ?_)
     exact g.toFun.map_smul r (f.toFun x)
   comp_smul M N P f r g := by
-    refine Hom.ext (LinearMap.ext fun x => ?_)
+    refine Hom.ext (LinearMap.ext fun x ↦ ?_)
     rfl
-
-/-! ### The homotopy category -/
 
 /-- The scalar multiple of a homotopy, a homotopy between the scalar multiples of the
 homomorphisms it connects. -/
@@ -145,17 +112,15 @@ noncomputable instance instLinearHomotopyCategory : Linear R (HomotopyCategory A
 instance instLinearToHomotopyCategory : (toHomotopyCategory A).Linear R :=
   Quotient.linear_functor R (homotopyRel A) homotopyRel_smul
 
-/-! ### The derived category -/
-
 /-- The derived category of right differential graded `A`-modules is `R`-linear. -/
 noncomputable instance instLinearDerivedCategory :
-    Linear R ((quasiIsomorphisms' A).Localization) :=
-  Localization.linear R (quasiIsomorphisms' A).Q (quasiIsomorphisms' A)
+    Linear R ((quasiIsomorphisms A).Localization) :=
+  Localization.linear R (quasiIsomorphisms A).Q (quasiIsomorphisms A)
 
 /-- The localization functor to the derived category is `R`-linear. -/
 instance instLinearDerivedCategoryQ :
-    ((quasiIsomorphisms' A).Q (C := HomotopyCategory A)).Linear R :=
-  Localization.functor_linear R (quasiIsomorphisms' A).Q (quasiIsomorphisms' A)
+    ((quasiIsomorphisms A).Q (C := HomotopyCategory A)).Linear R :=
+  Localization.functor_linear R (quasiIsomorphisms A).Q (quasiIsomorphisms A)
 
 end DifferentialGradedModule
 

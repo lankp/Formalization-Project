@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/PullbackInternalHomLeftAdjoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,26 +12,21 @@ public import Preliminaries.Categories.Monoidal.InternalHomTransferProjection
 /-!
 # The pullback map of internal Homs along a functor with a left adjoint
 
-Let `F : C ⥤ D` carry tensor products to tensor products, `μ : F(A ⊗ B) ≅ F A ⊗ F B`, and let
-`F` have a left adjoint `E` (extension by zero, when `F` is pullback along an étale morphism).
-The **projection map** `E(Z ⊗ F M) ⟶ E Z ⊗ M` is the transpose of
-`Z ⊗ F M ⟶ F E Z ⊗ F M ≅ F(E Z ⊗ M)`. If it is invertible for every `Z`, then the pullback map
-`F H_C(M, K) ⟶ H_D(F M, F K)` of [Stacks, Tag 08JF] is invertible for every `K`: this is
-`CategoryTheory.InternalHomTransfer.isIso_of_tensorHomBijective_of_isIso_projection`.
+Let `F : C ⥤ D` be a functor with isomorphisms `μ : F(A ⊗ B) ≅ F A ⊗ F B` and a left adjoint `E`.
+The projection map `E(Z ⊗ F M) ⟶ E Z ⊗ M` is the transpose of `Z ⊗ F M ⟶ F E Z ⊗ F M ≅ F(E Z ⊗ M)`.
+If it is an isomorphism for every `Z`, then the pullback map `F H_C(M, K) ⟶ H_D(F M, F K)` is an
+isomorphism for every `K`.
 
 ## Main definitions
 
-* `CategoryTheory.PullbackInternalHom.leftAdjointProjectionMap`: the projection map.
+* `CategoryTheory.PullbackInternalHom.leftAdjointProjectionMap`: the projection map
 
 ## Main results
 
-* `CategoryTheory.PullbackInternalHom.isIso_pullbackHomMap_of_isIso_leftAdjointProjectionMap`.
-* `CategoryTheory.PullbackInternalHom.isIso_leftAdjointProjectionMap_of_iso`: invertibility of
-  the projection map depends only on the isomorphism classes of `Z` and `M`.
-* `CategoryTheory.PullbackInternalHom.isIso_leftAdjointProjectionMap_of_unit_comp`: an
-  isomorphism with the defining transpose shows the projection map invertible.
-* `CategoryTheory.PullbackInternalHom.isIso_leftAdjointProjectionMap_ofNatIsoRight_iff`:
-  replacing the right adjoint by an isomorphic functor.
+* `CategoryTheory.PullbackInternalHom.isIso_pullbackHomMap_of_isIso_leftAdjointProjectionMap`: the
+  pullback map is an isomorphism if the projection maps are
+* `CategoryTheory.PullbackInternalHom.isIso_leftAdjointProjectionMap_of_unit_comp`: the projection
+  map is an isomorphism if some isomorphism has its transpose
 
 ## References
 
@@ -51,8 +46,8 @@ variable {C D : Type*} [Category C] [Category D] {F : C ⥤ D} {E : D ⥤ C} (ad
   (adjC : ∀ P : C, TC.flip.obj P ⊣ HC.obj (op P))
   (adjD : ∀ P : D, TD.flip.obj P ⊣ HD.obj (op P))
 
-/-- **The projection map** `E(Z ⊗ F M) ⟶ E Z ⊗ M` of a left adjoint `E` of `F`: the transpose
-of the unit tensored with `F M`, followed by `μ⁻¹ : F E Z ⊗ F M ⟶ F(E Z ⊗ M)`. -/
+/-- The projection map `E(Z ⊗ F M) ⟶ E Z ⊗ M` of a left adjoint `E` of `F`: the transpose of the
+composite `Z ⊗ F M ⟶ F E Z ⊗ F M ≅ F(E Z ⊗ M)`. -/
 def leftAdjointProjectionMap (Z : D) (M : C) :
     E.obj ((TD.obj Z).obj (F.obj M)) ⟶ (TC.obj (E.obj Z)).obj M :=
   (adjE.homEquiv _ _).symm
@@ -98,8 +93,8 @@ theorem leftAdjointProjectionMap_naturality_right (Z : D) {M M' : C} (l : M ⟶ 
     (TD.map (adjE.unit.app Z)).naturality (F.map l)
   rw [reassoc_of% hn, hμ, Category.assoc]
 
-/-- **Invertibility of the projection map only depends on the isomorphism classes** of `Z` and
-`M`. -/
+/-- If the projection map of `Z` and `M` is an isomorphism, then so is that of isomorphic objects
+`Z'` and `M'`. -/
 theorem isIso_leftAdjointProjectionMap_of_iso {Z Z' : D} {M M' : C} (g : Z ≅ Z') (l : M ≅ M')
     [IsIso (leftAdjointProjectionMap adjE TC TD μ Z' M')] :
     IsIso (leftAdjointProjectionMap adjE TC TD μ Z M) := by
@@ -113,16 +108,15 @@ theorem isIso_leftAdjointProjectionMap_of_iso {Z Z' : D} {M M' : C} (g : Z ≅ Z
   rw [leftAdjointProjectionMap_naturality_right] at h2
   exact (isIso_comp_right_iff _ _).mp h2
 
-/-- **The pullback map of internal Homs is invertible when the projection maps are.** If
-`E(Z ⊗ F M) ⟶ E Z ⊗ M` is invertible for every `Z`, then `F H_C(M, K) ⟶ H_D(F M, F K)` is
-invertible for every `K`. -/
+/-- If the projection map `E(Z ⊗ F M) ⟶ E Z ⊗ M` is an isomorphism for every `Z`, then the pullback
+map `F H_C(M, K) ⟶ H_D(F M, F K)` is an isomorphism for every `K`. -/
 theorem isIso_pullbackHomMap_of_isIso_leftAdjointProjectionMap (M K : C)
     (hp : ∀ Z, IsIso (leftAdjointProjectionMap adjE TC TD μ Z M)) :
     IsIso (pullbackHomMap TC TD μ HC HD adjC adjD M K) := by
   refine InternalHomTransfer.isIso_of_tensorHomBijective_of_isIso_projection TC TD adjE
-    (fun A B => μ.app (A, B)) ?_ hp ((adjC M).counit.app K)
-    (fun Z => ((adjC M).homEquiv Z K).symm.bijective) ((adjD (F.obj M)).counit.app (F.obj K))
-    (fun Z => ((adjD (F.obj M)).homEquiv Z _).symm.bijective) _ ?_
+    (fun A B ↦ μ.app (A, B)) ?_ hp ((adjC M).counit.app K)
+    (fun Z ↦ ((adjC M).homEquiv Z K).symm.bijective) ((adjD (F.obj M)).counit.app (F.obj K))
+    (fun Z ↦ ((adjD (F.obj M)).homEquiv Z _).symm.bijective) _ ?_
   · intro A A' f B
     have h := μ.hom.naturality (X := (A, B)) (Y := (A', B)) (f, 𝟙 B)
     simpa using h
@@ -130,8 +124,8 @@ theorem isIso_pullbackHomMap_of_isIso_leftAdjointProjectionMap (M K : C)
       (g := pullbackHomMap TC TD μ HC HD adjC adjD M K)).symm.trans
       (((adjD (F.obj M)).homEquiv _ _).symm_apply_apply _)
 
-/-- **A criterion for the projection map to be invertible**: it is so as soon as some
-isomorphism `E(Z ⊗ F M) ≅ E Z ⊗ M` has the transpose that defines the projection map. -/
+/-- If an isomorphism `E(Z ⊗ F M) ≅ E Z ⊗ M` has the transpose `Z ⊗ F M ⟶ F E Z ⊗ F M ≅ F(E Z ⊗ M)`,
+then the projection map is an isomorphism. -/
 theorem isIso_leftAdjointProjectionMap_of_unit_comp {Z : D} {M : C}
     (φ : E.obj ((TD.obj Z).obj (F.obj M)) ≅ (TC.obj (E.obj Z)).obj M)
     (h : adjE.unit.app _ ≫ F.map φ.hom =
@@ -199,15 +193,6 @@ theorem unit_comp_map_leftAdjointProjectionMap (Z : D) (M : C) :
   rw [← h, leftAdjointProjectionMap, Equiv.apply_symm_apply]
 
 
-
-/-- Composing two morphisms of pairs under a bifunctor. -/
-theorem bifunctor_map_comp_map {A B C' : Type*} [Category A] [Category B] [Category C']
-    (T : A ⥤ B ⥤ C') {X X' X'' : A} {Y Y' Y'' : B} (a : X ⟶ X') (a' : X' ⟶ X'')
-    (b : Y ⟶ Y') (b' : Y' ⟶ Y'') :
-    (T.map a).app Y ≫ (T.obj X').map b ≫ (T.map a').app Y' ≫ (T.obj X'').map b' =
-      (T.map (a ≫ a')).app Y ≫ (T.obj X'').map (b ≫ b') := by
-  rw [(T.map a').naturality_assoc b, T.map_comp, NatTrans.comp_app, (T.obj X'').map_comp,
-    Category.assoc]
 
 
 /-- Naturality of a transformation `L(A ⊗ B) ⟶ L₁A ⊗' L₂B` in the first variable. -/

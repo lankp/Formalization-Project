@@ -2,58 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/ShortExact.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Free
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
-public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The rank of a finite locally free sheaf is additive in a short exact sequence
-
-A finite locally free sheaf of rank `r` on a scheme has, at every point, a stalk which is free
-of rank `r` over the local ring. Since the stalk functor is exact, a short exact sequence of
-finite locally free sheaves of constant ranks `r₁, r₂, r₃` gives a short exact sequence of free
-modules at every point of the scheme, and rank additivity for free modules gives
-`r₂ = r₁ + r₃`.
+# The rank is additive in short exact sequences
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.nonempty_stalkLinearEquiv_fin`: the stalk of a finite
-  locally free sheaf of rank `r` is isomorphic to the free module of rank `r` over the local
-  ring.
-* `AlgebraicGeometry.SheafOfModules.free_stalk_of_isFiniteLocallyFreeOfRank` and
-  `AlgebraicGeometry.SheafOfModules.rank_stalk_of_isFiniteLocallyFreeOfRank`: freeness and the
-  value of the rank of that stalk.
-* `AlgebraicGeometry.SheafOfModules.rank_add_of_shortExact`: additivity of the constant rank
-  along a short exact sequence, on a nonempty scheme.
-
-## Implementation notes
-
-The ranks are natural numbers given as separate arguments, as
-`AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank` takes them; the conclusion is
-their additivity as natural numbers, obtained from the additivity of `Module.rank` as
-cardinals. One point of the scheme suffices, which is why the statement needs the scheme to be
-nonempty and takes the point as an argument rather than quantifying over it.
-
-The stalk is spelled `DCAG.SheafOfModules.FlatShortExact.abStalk`, with its canonical module
-structure `DCAG.SheafOfModules.FlatShortExact.stalkModule` over the local ring, because that
-is the spelling in which stalkwise short exactness is available
-(`DCAG.SheafOfModules.FlatShortExact.stalkShortExact`). It is definitionally the stalk of the
-underlying presheaf of abelian groups, which is the spelling of the trivialisation results of
-`DCAG.StalkFreeBridge`, so the two are interchanged by `change`.
-
-## References
-
-* [Stacks Project, Tag 01C6](https://stacks.math.columbia.edu/tag/01C6)
-* [Stacks Project, Tag 01C9](https://stacks.math.columbia.edu/tag/01C9)
-* [Stacks Project, Tag 01AG](https://stacks.math.columbia.edu/tag/01AG)
+* `AlgebraicGeometry.SheafOfModules.nonempty_stalkLinearEquiv_fin`: the stalk of a finite locally
+  free module of rank `r` is free on `r` elements.
+* `AlgebraicGeometry.SheafOfModules.free_stalk_of_isFiniteLocallyFreeOfRank`: the stalk of a finite
+  locally free module is free.
+* `AlgebraicGeometry.SheafOfModules.rank_stalk_of_isFiniteLocallyFreeOfRank`: the stalk of a finite
+  locally free module of rank `r` has rank `r`.
+* `AlgebraicGeometry.SheafOfModules.rank_add_of_shortExact`: Let `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` be an exact
+  sequence of finite locally free modules of ranks `r₁`, `r₂`, `r₃` on a nonempty scheme. Then `r₂ =
+  r₁ + r₃`.
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +37,8 @@ universe u
 
 variable {X : Scheme.{u}}
 
-/-- The stalk of a finite locally free sheaf of rank `r` is isomorphic to the free module
-`Fin r →₀ 𝒪_{X,x}` of rank `r` over the local ring. -/
-public theorem nonempty_stalkLinearEquiv_fin (F : X.Modules) (r : ℕ)
+/-- The stalk of a finite locally free module of rank `r` is free on `r` elements. -/
+theorem nonempty_stalkLinearEquiv_fin (F : X.Modules) (r : ℕ)
     [hF : IsFiniteLocallyFreeOfRank.{u, u, u} F r] (x : X) :
     letI := stalkModule (X := X.toRingedSpace) F x
     Nonempty (abStalk (X := X.toRingedSpace) F x ≃ₗ[X.presheaf.stalk x]
@@ -81,17 +50,16 @@ public theorem nonempty_stalkLinearEquiv_fin (F : X.Modules) (r : ℕ)
   obtain ⟨e⟩ := DCAG.StalkFreeBridge.nonempty_stalkLinearEquiv_of_isLocallyFreeData F q i hi
   exact ⟨e.trans (Finsupp.domLCongr (hr i).some)⟩
 
-/-- The stalk of a finite locally free sheaf is free over the local ring. -/
-public theorem free_stalk_of_isFiniteLocallyFreeOfRank (F : X.Modules) (r : ℕ)
+/-- The stalk of a finite locally free module is free. -/
+theorem free_stalk_of_isFiniteLocallyFreeOfRank (F : X.Modules) (r : ℕ)
     [IsFiniteLocallyFreeOfRank.{u, u, u} F r] (x : X) :
     letI := stalkModule (X := X.toRingedSpace) F x
     Module.Free (X.presheaf.stalk x) (abStalk (X := X.toRingedSpace) F x) := by
   let := stalkModule (X := X.toRingedSpace) F x
   exact Module.Free.of_equiv (nonempty_stalkLinearEquiv_fin F r x).some.symm
 
-/-- The rank over the local ring of the stalk of a finite locally free sheaf of rank `r`
-is `r`. -/
-public theorem rank_stalk_of_isFiniteLocallyFreeOfRank (F : X.Modules) (r : ℕ)
+/-- The stalk of a finite locally free module of rank `r` has rank `r`. -/
+theorem rank_stalk_of_isFiniteLocallyFreeOfRank (F : X.Modules) (r : ℕ)
     [IsFiniteLocallyFreeOfRank.{u, u, u} F r] (x : X) :
     letI := stalkModule (X := X.toRingedSpace) F x
     Module.rank (X.presheaf.stalk x) (abStalk (X := X.toRingedSpace) F x) = r := by
@@ -99,11 +67,9 @@ public theorem rank_stalk_of_isFiniteLocallyFreeOfRank (F : X.Modules) (r : ℕ)
   rw [(nonempty_stalkLinearEquiv_fin F r x).some.rank_eq]
   simp
 
-/-- **Additivity of the constant rank along a short exact sequence.** If
-`0 ⟶ ℱ₁ ⟶ ℱ₂ ⟶ ℱ₃ ⟶ 0` is a short exact sequence of finite locally free sheaves of constant
-ranks `r₁`, `r₂`, `r₃` on a scheme with a point `x`, then `r₂ = r₁ + r₃`. -/
-@[sga "6 I 6.0" "(ii), special case"]
-public theorem rank_add_of_shortExact (S : ShortComplex X.Modules) (hS : S.ShortExact)
+/-- Let `0 ⟶ F₁ ⟶ F₂ ⟶ F₃ ⟶ 0` be an exact sequence of finite locally free modules of ranks `r₁`,
+`r₂`, `r₃` on a nonempty scheme.  Then `r₂ = r₁ + r₃`. -/
+theorem rank_add_of_shortExact (S : ShortComplex X.Modules) (hS : S.ShortExact)
     (r₁ r₂ r₃ : ℕ)
     [IsFiniteLocallyFreeOfRank.{u, u, u} S.X₁ r₁]
     [IsFiniteLocallyFreeOfRank.{u, u, u} S.X₂ r₂]

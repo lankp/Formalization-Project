@@ -119,9 +119,11 @@ lemma hypersurfaceTensorTriangle_mor₃ :
       ((Φ.commShiftIso (1 : ℤ)).hom.app (diagonal k R))⟦(1 : ℤ)⟧' ≫
         (e.hom⟦(1 : ℤ)⟧')⟦(1 : ℤ)⟧' :=
     Functor.map_comp _ _ _
+  rw [diagonalExtOperator_eq, diagonalOperator_eq]
   refine Eq.trans ?_ (
     (hypersurfaceTensorTriangle_mor₃_diagram e.inv (Φ.map x) _ _ _ _ _ _ _ _ nat hs).trans
     (congrArg (fun w ↦ e.inv ≫ w ≫ _) hx.symm))
-  exact congrArg (fun w ↦ (e.inv ≫ _ ≫ w) ≫ _) hg
+  exact (congrArg (· ≫ _) (Triangle.conj_mor₃ _ _ _)).trans
+    (congrArg (fun w ↦ (e.inv ≫ _ ≫ w) ≫ _) hg)
 
 end DCAG.CompleteIntersection

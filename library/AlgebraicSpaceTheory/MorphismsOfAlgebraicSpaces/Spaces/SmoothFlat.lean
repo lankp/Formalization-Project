@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmoothFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -11,29 +11,9 @@ public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Smooth
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A smooth morphism of algebraic spaces is flat (Stacks 04TA)
+# Smooth morphisms of algebraic spaces are flat
 
-Both smoothness (Stacks 03ZC part (1)) and flatness (Stacks 03ML part (1)) of a morphism of
-algebraic spaces over `S` are, by Stacks 03MJ, the condition that the scheme morphism underlying
-every commuting square of étale scheme charts has the corresponding property of morphisms of
-schemes. Since a smooth morphism of schemes is flat, the implication is chartwise, and it needs
-no algebraic-space hypothesis on either side: the two conditions are stated for an arbitrary
-morphism of set-valued presheaves on the big fppf site.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isFlat_of_isSmooth`: **Stacks 04TA**.
-
-## Implementation notes
-
-`AlgebraicGeometry.Smooth` and `AlgebraicGeometry.Flat` are classes on morphisms of schemes, so
-the chartwise hypothesis can be put into the instance cache and the conclusion obtained by
-instance search, which is what supplies the scheme-level implication.
-
-Stacks 04TA lies in Chapter 67, Morphisms of Algebraic Spaces. It is a *theorem* and coins no
-notion — both `AlgebraicGeometry.Space.IsSmooth` and `AlgebraicGeometry.Space.IsFlat` are
-already defined. It is wanted by the uniqueness half of Stacks 04XL, where the atlas of an
-algebraic stack is smooth and must be recognised as flat and locally of finite presentation.
+A smooth morphism of algebraic spaces is flat.
 
 ## References
 
@@ -48,8 +28,7 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/-- **Stacks 04TA.** A smooth morphism of algebraic spaces over `S` is flat: on each commuting
-square of étale scheme charts the underlying scheme morphism is smooth, hence flat. -/
+/-- A smooth morphism of algebraic spaces is flat. -/
 @[stacks 04TA]
 theorem isFlat_of_isSmooth
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

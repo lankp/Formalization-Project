@@ -2,24 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FundamentalGroup/TameCovers/AffineNormalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.Normalization.RelativeSmoothBaseChange
 
 /-!
-# Relative normalization of an affine morphism
+# Relative normalization of a morphism of affine schemes
 
-For ring maps `ψ : A ⟶ C` and `χ : C ⟶ B` with `ψ` integral and `χ` injective with image the
-integral closure of `A` in `B`, the relative normalization of `Spec B ⟶ Spec A` is `Spec C`: the
-morphism `normalizationDesc` to `Spec C` is an isomorphism. A version up to isomorphisms of the
-source and the intermediate scheme is also given.
+Let `ψ : A ⟶ C` be an integral ring map and `χ : C ⟶ B` an injective one whose image is the integral
+closure of `A` in `B`. Then the relative normalization of `Spec B ⟶ Spec A` is `Spec C`.
 
 ## Main results
 
-* `AlgebraicGeometry.TameCovers.isIso_normalizationDesc_specMap`.
-* `AlgebraicGeometry.TameCovers.isIso_normalizationDesc_of_iso_specMap`.
+* `AlgebraicGeometry.TameCovers.isIso_normalizationDesc_specMap`: the canonical morphism to `Spec C`
+  is an isomorphism.
+* `AlgebraicGeometry.TameCovers.isIso_normalizationDesc_of_iso_specMap`: the same for schemes
+  isomorphic to these.
+
+## References
+
+* [Stacks Project, Tag 035H](https://stacks.math.columbia.edu/tag/035H)
 -/
 
 @[expose] public noncomputable section
@@ -30,85 +35,86 @@ universe u
 
 namespace AlgebraicGeometry.TameCovers
 
-/-- **The relative normalization of `Spec B ⟶ Spec A` is `Spec` of the integral closure.** If
-`ψ : A ⟶ C` is integral and `χ : C ⟶ B` is injective with every element of `B` integral over `A`
-in its image, then the canonical morphism from the relative normalization of `Spec B ⟶ Spec A` to
-`Spec C` is an isomorphism. -/
+/-- A morphism of affine schemes that is an isomorphism on global sections is an isomorphism. -/
+private lemma isIso_of_isIso_appTop {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : X ⟶ Y)
+    [IsIso f.appTop] : IsIso f := by
+  have : f = X.isoSpec.hom ≫ (Spec.map f.appTop ≫ Y.isoSpec.inv) := by
+    rw [Scheme.isoSpec_inv_naturality f, Iso.hom_inv_id_assoc]
+  rw [this]
+  infer_instance
+
+/-- If a morphism is an isomorphism from the global sections to the sections over `U = ⊤`, it is an
+isomorphism on global sections. -/
+private lemma isIso_appTop_of_isIso_appLE {X Y : Scheme.{u}} (f : X ⟶ Y) {U : X.Opens}
+    (hU : U = ⊤) (h : U ≤ f ⁻¹ᵁ ⊤) [IsIso (f.appLE ⊤ U h)] : IsIso f.appTop := by
+  subst hU
+  rwa [Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
+
+/-- Let `p : Spec B ⟶ Spec A` be the morphism of `ψ ≫ χ`. On global sections, the morphism from its
+relative normalization to `Spec C` followed by the inclusion into the sections of `Spec B` is
+`χ`. -/
+private lemma normalizationDesc_appLE_apply {A C B : CommRingCat.{u}} (ψ : A ⟶ C) (χ : C ⟶ B)
+    [IsIntegralHom (Spec.map ψ)] (c : Γ(Spec C, ⊤)) :
+    letI : Algebra Γ(Spec A, ⊤) Γ(Spec B, Spec.map (ψ ≫ χ) ⁻¹ᵁ ⊤) :=
+      ((Spec.map (ψ ≫ χ)).app ⊤).hom.toAlgebra
+    (((Spec.map (ψ ≫ χ)).normalizationObjIso (isAffineOpen_top (Spec A))).hom
+      (((Spec.map (ψ ≫ χ)).normalizationDesc (Spec.map χ) (Spec.map ψ) (Spec.map_comp ψ χ)).appLE
+        ⊤ ((Spec.map (ψ ≫ χ)).fromNormalization ⁻¹ᵁ ⊤) (by simp) c)).val =
+      (Scheme.ΓSpecIso B).inv (χ ((Scheme.ΓSpecIso C).hom c)) := by
+  let _ : Algebra Γ(Spec A, ⊤) Γ(Spec B, Spec.map (ψ ≫ χ) ⁻¹ᵁ ⊤) :=
+    ((Spec.map (ψ ≫ χ)).app ⊤).hom.toAlgebra
+  have hval := ((Spec.map (ψ ≫ χ)).normalizationDesc (Spec.map χ) (Spec.map ψ)
+    (Spec.map_comp ψ χ)).appLE ⊤ ((Spec.map (ψ ≫ χ)).fromNormalization ⁻¹ᵁ ⊤) (by simp) ≫=
+      (Spec.map (ψ ≫ χ)).normalizationObjIso_hom_val (isAffineOpen_top (Spec A))
+  replace hval := hval.trans (Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _)
+  simp only [Scheme.Hom.toNormalization_normalizationDesc] at hval
+  have hχ : (Spec.map χ).appLE ⊤ (Spec.map (ψ ≫ χ) ⁻¹ᵁ ⊤) (by simp) =
+      (Scheme.ΓSpecIso C).hom ≫ χ ≫ (Scheme.ΓSpecIso B).inv := by
+    rw [Scheme.ΓSpecIso_inv_naturality, Iso.hom_inv_id_assoc]
+    exact Scheme.Hom.appLE_eq_app _
+  exact congrArg (fun g ↦ g.hom c) (hval.trans hχ)
+
+/-- If `ψ : A ⟶ C` is integral and `χ : C ⟶ B` is injective, and every element of `B` that is
+integral over `A` lies in the image of `χ`, the canonical morphism from the relative normalization
+of `Spec B ⟶ Spec A` to `Spec C` is an isomorphism. -/
 theorem isIso_normalizationDesc_specMap {A C B : CommRingCat.{u}} (ψ : A ⟶ C) (χ : C ⟶ B)
     [IsIntegralHom (Spec.map ψ)] (hχ : Function.Injective χ)
     (hcl : ∀ b : B, (ψ ≫ χ).hom.IsIntegralElem b → ∃ c, χ c = b) :
     IsIso ((Spec.map (ψ ≫ χ)).normalizationDesc (Spec.map χ) (Spec.map ψ)
       (Spec.map_comp ψ χ)) := by
-  set p := Spec.map (ψ ≫ χ)
-  set n := p.normalizationDesc (Spec.map χ) (Spec.map ψ) (Spec.map_comp ψ χ) with hn
+  let p := Spec.map (ψ ≫ χ)
+  let _ : Algebra Γ(Spec A, ⊤) Γ(Spec B, p ⁻¹ᵁ ⊤) := (p.app ⊤).hom.toAlgebra
   have : IsAffine p.normalization := isAffine_of_isAffineHom p.fromNormalization
-  suffices h : IsIso n.appTop by
-    have hnat := Scheme.isoSpec_inv_naturality n
-    have : n = p.normalization.isoSpec.hom ≫ (Spec.map n.appTop ≫ (Spec C).isoSpec.inv) := by
-      rw [hnat, Iso.hom_inv_id_assoc]
-    rw [this]; infer_instance
-  let U : (Spec A).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  let : Algebra Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1) := (p.app U.1).hom.toAlgebra
-  let O := p.normalizationObjIso U.2
-  have hW : p.fromNormalization ⁻¹ᵁ U.1 = ⊤ := Scheme.Hom.preimage_top _
-  have hWle : p.fromNormalization ⁻¹ᵁ U.1 ≤ n ⁻¹ᵁ ⊤ := by simp
-  let ρ₀ := n.appLE ⊤ (p.fromNormalization ⁻¹ᵁ U.1) hWle
-  let ρ := ρ₀ ≫ O.hom
-  suffices h : IsIso ρ by
-    have hρ₀ : IsIso ρ₀ := by
-      rw [show ρ₀ = ρ ≫ O.inv by simp only [ρ, Category.assoc, Iso.hom_inv_id, Category.comp_id]]
-      infer_instance
-    have hle' : n ⁻¹ᵁ ⊤ ≤ p.fromNormalization ⁻¹ᵁ U.1 := by rw [hW]; exact le_top
-    have hiso : IsIso (homOfLE hWle).op :=
-      ⟨(homOfLE hle').op, Subsingleton.elim _ _, Subsingleton.elim _ _⟩
-    have : IsIso (p.normalization.presheaf.map (homOfLE hWle).op) :=
-      Functor.map_isIso p.normalization.presheaf (homOfLE hWle).op
-    have hcomp : ρ₀ = n.appTop ≫ p.normalization.presheaf.map (homOfLE hWle).op := rfl
-    rw [hcomp] at hρ₀
-    exact @IsIso.of_isIso_comp_right _ _ _ _ _ n.appTop _ this hρ₀
-  have hval : ρ ≫
-      CommRingCat.ofHom (integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)).val.toRingHom =
-      (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.1) (by simp) := by
-    simp only [ρ, ρ₀, Category.assoc]
-    rw [p.normalizationObjIso_hom_val U.2, Scheme.Hom.appLE_comp_appLE]
-    simp only [hn, Scheme.Hom.toNormalization_normalizationDesc]
-  have hχle : (Spec.map χ).appLE ⊤ (p ⁻¹ᵁ U.1) (by simp) =
-      (Scheme.ΓSpecIso C).hom ≫ χ ≫ (Scheme.ΓSpecIso B).inv := by
-    change (Spec.map χ).appLE ⊤ ((Spec.map χ) ⁻¹ᵁ ⊤) le_rfl = _
-    rw [Scheme.Hom.appLE_eq_app]
-    change (Spec.map χ).appTop = _
-    rw [Scheme.ΓSpecIso_inv_naturality, Iso.hom_inv_id_assoc]
-  have hρ : ∀ c, ((ρ c : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = (Scheme.ΓSpecIso B).inv (χ ((Scheme.ΓSpecIso C).hom c)) := by
-    intro c
-    have := congrArg (fun g => g.hom c) (hval.trans hχle)
-    simp only [CommRingCat.hom_comp, RingHom.comp_apply, CommRingCat.hom_ofHom] at this
-    exact this
-  rw [ConcreteCategory.isIso_iff_bijective]
-  refine ⟨fun c c' hcc => ?_, fun z => ?_⟩
-  · have h1 := congrArg Subtype.val hcc
-    change ((ρ c : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = ρ c' at h1
+  let ρ := (p.normalizationDesc (Spec.map χ) (Spec.map ψ) (Spec.map_comp ψ χ)).appLE ⊤
+    (p.fromNormalization ⁻¹ᵁ ⊤) (by simp)
+  let O := p.normalizationObjIso (isAffineOpen_top (Spec A))
+  have hρ (c) : (O.hom (ρ c)).val = _ := normalizationDesc_appLE_apply ψ χ c
+  suffices h : Function.Bijective (ρ ≫ O.hom) by
+    have := (ConcreteCategory.isIso_iff_bijective (ρ ≫ O.hom)).mpr h
+    have : IsIso ρ := IsIso.of_isIso_comp_right ρ O.hom
+    have := isIso_appTop_of_isIso_appLE
+      (p.normalizationDesc (Spec.map χ) (Spec.map ψ) (Spec.map_comp ψ χ))
+      (Scheme.Hom.preimage_top p.fromNormalization) _
+    exact isIso_of_isIso_appTop _
+  refine ⟨fun c c' hcc ↦ ?_, fun z ↦ ?_⟩
+  · have h1 : (O.hom (ρ c)).val = (O.hom (ρ c')).val := congrArg Subtype.val hcc
     rw [hρ, hρ] at h1
     exact (Scheme.ΓSpecIso C).commRingCatIsoToRingEquiv.injective
       (hχ ((Scheme.ΓSpecIso B).commRingCatIsoToRingEquiv.symm.injective h1))
-  · let : Algebra A B := (ψ ≫ χ).hom.toAlgebra
-    have hint : _root_.IsIntegral A ((Scheme.ΓSpecIso B).hom (z : Γ(Spec B, p ⁻¹ᵁ U.1))) :=
-      @IsIntegral.map_of_comp_eq Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1) A B _ _ _ _
-        (p.app U.1).hom.toAlgebra (ψ ≫ χ).hom.toAlgebra (Scheme.ΓSpecIso A).hom.hom
-        (Scheme.ΓSpecIso B).hom.hom
-        (congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso_naturality (ψ ≫ χ))).symm _ z.2
+  · let _ : Algebra A B := (ψ ≫ χ).hom.toAlgebra
+    let _ : Algebra Γ(Spec A, ⊤) Γ(Spec B, ⊤) := p.appTop.hom.toAlgebra
+    have hint : _root_.IsIntegral A ((Scheme.ΓSpecIso B).hom z.val) :=
+      .map_of_comp_eq (Scheme.ΓSpecIso A).hom.hom (Scheme.ΓSpecIso B).hom.hom
+        (congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso_naturality (ψ ≫ χ))).symm z.2
     obtain ⟨c, hc⟩ := hcl _ hint
-    refine ⟨(Scheme.ΓSpecIso C).inv c, Subtype.ext ?_⟩
-    change ((ρ _ : integralClosure Γ(Spec A, U.1) Γ(Spec B, p ⁻¹ᵁ U.1)) :
-      Γ(Spec B, p ⁻¹ᵁ U.1)) = z
-    rw [hρ, Iso.inv_hom_id_apply, hc]
+    refine ⟨(Scheme.ΓSpecIso C).inv c, Subtype.ext ((hρ _).trans ?_)⟩
+    rw [Iso.inv_hom_id_apply, hc]
     exact (Scheme.ΓSpecIso B).hom_inv_id_apply _
 
-/-- **Up to isomorphism.** Let `p = h ≫ q : W ⟶ T ⟶ Spec A` with `q` integral, and suppose that,
-along isomorphisms `W ≅ Spec B` and `T ≅ Spec C`, the morphisms `h` and `q` are `Spec χ` and
-`Spec ψ` for ring maps as in `isIso_normalizationDesc_specMap`. Then the canonical morphism from
-the relative normalization of `p` to `T` is an isomorphism. -/
+/-- Let `p = h ≫ q : W ⟶ T ⟶ Spec A` with `q` integral. If, along isomorphisms `W ≅ Spec B` and
+`T ≅ Spec C`, the morphisms `h` and `q` are those of ring maps `χ` and `ψ` as in
+`isIso_normalizationDesc_specMap`, the canonical morphism from the relative normalization of `p` to
+`T` is an isomorphism. -/
 theorem isIso_normalizationDesc_of_iso_specMap {W T : Scheme.{u}} {A C B : CommRingCat.{u}}
     (ψ : A ⟶ C) (χ : C ⟶ B) [IsIntegralHom (Spec.map ψ)] (hχ : Function.Injective χ)
     (hcl : ∀ b : B, (ψ ≫ χ).hom.IsIntegralElem b → ∃ c, χ c = b)

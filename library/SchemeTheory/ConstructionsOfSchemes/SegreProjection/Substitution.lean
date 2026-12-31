@@ -2,82 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SegreProjection/Substitution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegreCharts
 public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.PolyChart
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistChain.MY
+public import SchemeTheory.ConstructionsOfSchemes.SegreEmbedding.SegreCharts
 
 /-!
-# The Segre projections, I: the substitution homomorphisms and their domains
+# The substitution homomorphisms of the Segre projections and their domains
 
-`DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegre_of_projSegreIso` reduces Stacks Tag
-01WD to a single isomorphism
-
-`Proj (Segre product) ≅ ℙᵐ × ℙⁿ`,
-
-and the direction of that isomorphism which is not yet begun is the one *out* of `Proj` of the
-Segre product: the two Segre projections to the two factors.  Neither projection comes from a
-graded ring homomorphism defined on the whole of the Segre product, because there is none: a
-degree-preserving ring map from the polynomial ring on `X` into the Segre product must send `x_i`
-to an element of `x`-degree one *and* `y`-degree one, so it must choose a `y`-variable.  This
-file makes that choice, one `y`-variable at a time, and shows that the resulting partially
-defined morphisms cover `Proj` of the Segre product and are pairwise compatible at the level of
-the ring.
+For a variable `y_j` of the second group, `x_i ↦ x_i y_j` is a homomorphism of graded rings from the
+polynomial ring on `X` to the Segre product, and similarly for the first group. The domains of the
+induced morphisms cover `Proj` of the Segre product, and the morphisms are compatible at the level
+of rings.
 
 ## Main definitions
 
 * `DCAG.RingTheory.SegreProjection.substLeft R X Y j`: the `R`-algebra homomorphism from the
   polynomial ring on `X` to the Segre product sending `x_i` to the generator `x_i * y_j`.
-* `DCAG.RingTheory.SegreProjection.substRight R X Y i`: the mirror image, from the polynomial
-  ring on `Y`, sending `y_j` to `x_i * y_j`.
+* `DCAG.RingTheory.SegreProjection.substRight R X Y i`: the `R`-algebra homomorphism from the
+  polynomial ring on `Y` that sends `y_j` to `x_i * y_j`.
 * `DCAG.RingTheory.SegreProjection.substLeftGraded`,
-  `DCAG.RingTheory.SegreProjection.substRightGraded`: the same maps as graded ring
-  homomorphisms, from the total-degree grading to the grading of the Segre product.  These are
-  what `DCAG.AlgebraicGeometry.ProjTwistChain.mapHom` consumes.
+  `DCAG.RingTheory.SegreProjection.substRightGraded`: the same maps as graded ring homomorphisms,
+  from the total-degree grading to the grading of the Segre product.
 
 ## Main results
 
-* `DCAG.RingTheory.SegreProjection.val_substLeft`: **the scaling formula.**  On a homogeneous
-  polynomial of degree `d`, the substitution is multiplication by `y_j ^ d` after renaming the
-  variables into the left summand.  Every other result here is a consequence.
-
-* `DCAG.RingTheory.SegreProjection.substLeft_mul_comm`: **the compatibility identity.**  For
-  `p` and `q` homogeneous *of the same degree*,
-
-  `substLeft j p * substLeft k q = substLeft k p * substLeft j q`,
-
-  which by the scaling formula is the commutativity of `y_j ^ d * y_k ^ d`.  This is the
-  algebraic content of the statement that the partially defined projections agree on overlaps:
-  the comparison of the two induced maps on the chart at `x_i * y_j` and the chart at
-  `x_{i'} * y_k` is, after clearing denominators, exactly this identity.
-
-## Implementation notes
-
-The scaling formula is Euler's identity, in the form already proved as
-`DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous`: substituting `c * g v` for
-the variables of a polynomial homogeneous of degree `d` multiplies the value by `c ^ d`.  Here
-`c` is `y_j` and `g` is the inclusion of the variables into the left summand.
-
-Membership in the grading is *not* proved from the scaling formula, which would require knowing
-how renaming interacts with the two weight functions; it is deduced instead from
-`DCAG.RingTheory.SegreProduct.aeval_gen_mem_gradePiece`, by factoring the substitution through
-the polynomial ring on `X × Y`: renaming `x_i` to `z_{i j}` preserves total-degree homogeneity
-(`MvPolynomial.IsHomogeneous.rename_isHomogeneous`), and the Segre presentation is already known
-to be graded.
-
-As in the rest of this directory both gradings are definitions rather than instances, so the
-statements that need them take them as ordinary instance binders.
-
-## What is not done
-
-No morphism of schemes is constructed here.  What this file provides is the two inputs a gluing
-argument needs — a cover of `Proj` of the Segre product by the domains of definition, and the
-ring-level identity that makes the partial maps agree — and nothing is proved about the glued
-map, its target, or whether it is an isomorphism.  In particular the hypothesis of
-`DCAG.AlgebraicGeometry.SegreClosedImmersion.absoluteSegre_of_projSegreIso` is still open.
+* `DCAG.RingTheory.SegreProjection.val_substLeft`: On a polynomial homogeneous of degree `d`,
+  substituting `x_i
+* `DCAG.RingTheory.SegreProjection.substLeft_mul_comm`: The substitutions at `y_j` and at `y_k`
+  commute across two polynomials homogeneous of the same degree.
 
 ## References
 
@@ -97,46 +53,43 @@ variable (R : Type u) [CommRing R] (X Y : Type v)
 
 /-! ### The substitutions -/
 
-/-- **Substitution of `x_i * y_j` for `x_i`.**  For a fixed variable `y_j` of the second group,
-the `R`-algebra homomorphism from the polynomial ring on the first group of variables into the
-Segre product sending each `x_i` to the generator `x_i * y_j`. -/
-public noncomputable def substLeft (j : Y) : MvPolynomial X R →ₐ[R] segre R X Y :=
-  MvPolynomial.aeval fun i : X => (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y)
+/-- For a variable `y_j` of the second group, the `R`-algebra homomorphism from the polynomial ring
+on the first group into the Segre product that sends each `x_i` to `x_i * y_j`. -/
+noncomputable def substLeft (j : Y) : MvPolynomial X R →ₐ[R] segre R X Y :=
+  MvPolynomial.aeval fun i : X ↦ (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y)
 
-/-- **Substitution of `x_i * y_j` for `y_j`**, the mirror image of
-`DCAG.RingTheory.SegreProjection.substLeft`. -/
-public noncomputable def substRight (i : X) : MvPolynomial Y R →ₐ[R] segre R X Y :=
-  MvPolynomial.aeval fun j : Y => (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y)
+/-- Substitution of `x_i * y_j` for `y_j`. -/
+noncomputable def substRight (i : X) : MvPolynomial Y R →ₐ[R] segre R X Y :=
+  MvPolynomial.aeval fun j : Y ↦ (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y)
 
 /-- `substLeft j` sends the variable `x_i` to the generator `x_i * y_j`. -/
-@[simp] public theorem substLeft_X (j : Y) (i : X) :
+@[simp] theorem substLeft_X (j : Y) (i : X) :
     substLeft R X Y j (MvPolynomial.X i) =
       (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y) :=
   MvPolynomial.aeval_X _ _
 
 /-- `substRight i` sends the variable `y_j` to the generator `x_i * y_j`. -/
-@[simp] public theorem substRight_X (i : X) (j : Y) :
+@[simp] theorem substRight_X (i : X) (j : Y) :
     substRight R X Y i (MvPolynomial.X j) =
       (⟨gen R X Y (i, j), gen_mem_segre R X Y (i, j)⟩ : segre R X Y) :=
   MvPolynomial.aeval_X _ _
 
 /-! ### The scaling formula -/
 
-/-- The inclusion of the polynomial ring on `X` into the polynomial ring on `X ⊕ Y`, written as an
-evaluation so that Euler's scaling identity applies to it directly. -/
-public noncomputable def inclLeft : MvPolynomial X R →+* MvPolynomial (X ⊕ Y) R :=
-  MvPolynomial.eval₂Hom MvPolynomial.C fun i : X => MvPolynomial.X (Sum.inl i)
+/-- The inclusion of the polynomial ring on `X` into the polynomial ring on `X ⊕ Y`. -/
+noncomputable def inclLeft : MvPolynomial X R →+* MvPolynomial (X ⊕ Y) R :=
+  MvPolynomial.eval₂Hom MvPolynomial.C fun i : X ↦ MvPolynomial.X (Sum.inl i)
 
-/-- The mirror image of `DCAG.RingTheory.SegreProjection.inclLeft`. -/
-public noncomputable def inclRight : MvPolynomial Y R →+* MvPolynomial (X ⊕ Y) R :=
-  MvPolynomial.eval₂Hom MvPolynomial.C fun j : Y => MvPolynomial.X (Sum.inr j)
+/-- The inclusion of the polynomial ring on `Y` into the polynomial ring on `X ⊕ Y`. -/
+noncomputable def inclRight : MvPolynomial Y R →+* MvPolynomial (X ⊕ Y) R :=
+  MvPolynomial.eval₂Hom MvPolynomial.C fun j : Y ↦ MvPolynomial.X (Sum.inr j)
 
 /-- In the polynomial ring on `X ⊕ Y`, `substLeft j p` is `p` evaluated at
 `x_i ↦ y_j * x_i`. -/
-public theorem val_substLeft_apply (j : Y) (p : MvPolynomial X R) :
+theorem val_substLeft_apply (j : Y) (p : MvPolynomial X R) :
     ((substLeft R X Y j p : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.eval₂ MvPolynomial.C
-        (fun i : X => MvPolynomial.X (Sum.inr j) * MvPolynomial.X (Sum.inl i)) p := by
+        (fun i : X ↦ MvPolynomial.X (Sum.inr j) * MvPolynomial.X (Sum.inl i)) p := by
   rw [← Subalgebra.val_apply, substLeft, MvPolynomial.comp_aeval_apply, MvPolynomial.aeval_def,
     MvPolynomial.algebraMap_eq]
   congr 1
@@ -145,45 +98,34 @@ public theorem val_substLeft_apply (j : Y) (p : MvPolynomial X R) :
 
 /-- In the polynomial ring on `X ⊕ Y`, `substRight i q` is `q` evaluated at
 `y_j ↦ x_i * y_j`. -/
-public theorem val_substRight_apply (i : X) (q : MvPolynomial Y R) :
+theorem val_substRight_apply (i : X) (q : MvPolynomial Y R) :
     ((substRight R X Y i q : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.eval₂ MvPolynomial.C
-        (fun j : Y => MvPolynomial.X (Sum.inl i) * MvPolynomial.X (Sum.inr j)) q := by
+        (fun j : Y ↦ MvPolynomial.X (Sum.inl i) * MvPolynomial.X (Sum.inr j)) q := by
   rw [← Subalgebra.val_apply, substRight, MvPolynomial.comp_aeval_apply, MvPolynomial.aeval_def,
     MvPolynomial.algebraMap_eq]
   congr 1
 
-/-- **The scaling formula.**  On a polynomial homogeneous of degree `d`, substituting `x_i * y_j`
-for `x_i` is the same as renaming the variables into the left summand and multiplying by
-`y_j ^ d`.  This is Euler's identity. -/
-public theorem val_substLeft {d : ℕ} (j : Y) {p : MvPolynomial X R} (hp : p.IsHomogeneous d) :
+/-- On a polynomial homogeneous of degree `d`, substituting `x_i * y_j` for `x_i` is the inclusion
+into the polynomial ring on `X ⊕ Y` followed by multiplication by `y_j ^ d`. -/
+theorem val_substLeft {d : ℕ} (j : Y) {p : MvPolynomial X R} (hp : p.IsHomogeneous d) :
     ((substLeft R X Y j p : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.X (Sum.inr j) ^ d * inclLeft R X Y p := by
-  rw [val_substLeft_apply,
-    DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous _ _ _ hp]
-  rfl
+  exact (val_substLeft_apply ..).trans
+    (DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous _ _ _ hp)
 
-/-- The mirror image of `DCAG.RingTheory.SegreProjection.val_substLeft`. -/
-public theorem val_substRight {d : ℕ} (i : X) {q : MvPolynomial Y R} (hq : q.IsHomogeneous d) :
+/-- The analogue of `DCAG.RingTheory.SegreProjection.val_substLeft` for the other factor. -/
+theorem val_substRight {d : ℕ} (i : X) {q : MvPolynomial Y R} (hq : q.IsHomogeneous d) :
     ((substRight R X Y i q : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
       MvPolynomial.X (Sum.inl i) ^ d * inclRight R X Y q := by
-  rw [val_substRight_apply,
-    DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous _ _ _ hq]
-  rfl
+  exact (val_substRight_apply ..).trans
+    (DCAG.AlgebraicGeometry.PolyChart.eval₂_mul_left_of_isHomogeneous _ _ _ hq)
 
 /-! ### The compatibility identity -/
 
-/-- **The compatibility identity.**  Two substitutions, at `y_j` and at `y_k`, commute across a
-pair of polynomials homogeneous of the *same* degree.  By the scaling formula both sides are
-`y_j ^ d * y_k ^ d` times the product of the two renamed polynomials.
-
-This is the algebraic content of the agreement of the two partially defined Segre projections on
-the overlap of their domains: on the chart at `x_i * y_j` the projection carries
-`a / (x_i * x_{i'}) ^ N` to `substLeft j a / substLeft j ((x_i * x_{i'}) ^ N)`, and on the chart
-at `x_{i'} * y_k` to `substLeft k a / substLeft k ((x_i * x_{i'}) ^ N)`; the two fractions have
-equal cross products precisely by this identity, applied to `a` and `(x_i * x_{i'}) ^ N`, which
-are both homogeneous of degree `2 * N`. -/
-public theorem substLeft_mul_comm {d : ℕ} (j k : Y) {p q : MvPolynomial X R}
+/-- The substitutions at `y_j` and at `y_k` commute across two polynomials homogeneous of the same
+degree. -/
+theorem substLeft_mul_comm {d : ℕ} (j k : Y) {p q : MvPolynomial X R}
     (hp : p.IsHomogeneous d) (hq : q.IsHomogeneous d) :
     substLeft R X Y j p * substLeft R X Y k q =
       substLeft R X Y k p * substLeft R X Y j q := by
@@ -192,8 +134,8 @@ public theorem substLeft_mul_comm {d : ℕ} (j k : Y) {p q : MvPolynomial X R}
     val_substLeft R X Y k hp, val_substLeft R X Y j hq]
   ring
 
-/-- The mirror image of `DCAG.RingTheory.SegreProjection.substLeft_mul_comm`. -/
-public theorem substRight_mul_comm {d : ℕ} (i i' : X) {p q : MvPolynomial Y R}
+/-- The analogue of `DCAG.RingTheory.SegreProjection.substLeft_mul_comm` for the other factor. -/
+theorem substRight_mul_comm {d : ℕ} (i i' : X) {p q : MvPolynomial Y R}
     (hp : p.IsHomogeneous d) (hq : q.IsHomogeneous d) :
     substRight R X Y i p * substRight R X Y i' q =
       substRight R X Y i' p * substRight R X Y i q := by
@@ -206,23 +148,23 @@ public theorem substRight_mul_comm {d : ℕ} (i i' : X) {p q : MvPolynomial Y R}
 
 /-- `substLeft j` factors through the polynomial ring on `X × Y`: it renames `x_i` to `z_{i j}`
 and then applies the Segre presentation `z_{i j} ↦ x_i * y_j`. -/
-public theorem substLeft_eq_presentation_rename (j : Y) (p : MvPolynomial X R) :
+theorem substLeft_eq_presentation_rename (j : Y) (p : MvPolynomial X R) :
     ((substLeft R X Y j p : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
-      MvPolynomial.aeval (gen R X Y) (MvPolynomial.rename (fun i : X => (i, j)) p) := by
-  rw [← Subalgebra.val_apply, substLeft, MvPolynomial.comp_aeval_apply, MvPolynomial.aeval_rename]
-  rfl
+      MvPolynomial.aeval (gen R X Y) (MvPolynomial.rename (fun i : X ↦ (i, j)) p) := by
+  rw [← Subalgebra.val_apply, substLeft, MvPolynomial.comp_aeval_apply]
+  exact (MvPolynomial.aeval_rename (fun i : X ↦ (i, j)) (gen R X Y) p).symm
 
 /-- `substRight i` factors through the polynomial ring on `X × Y`: it renames `y_j` to `z_{i j}`
 and then applies the Segre presentation `z_{i j} ↦ x_i * y_j`. -/
-public theorem substRight_eq_presentation_rename (i : X) (q : MvPolynomial Y R) :
+theorem substRight_eq_presentation_rename (i : X) (q : MvPolynomial Y R) :
     ((substRight R X Y i q : segre R X Y) : MvPolynomial (X ⊕ Y) R) =
-      MvPolynomial.aeval (gen R X Y) (MvPolynomial.rename (fun j : Y => (i, j)) q) := by
-  rw [← Subalgebra.val_apply, substRight, MvPolynomial.comp_aeval_apply, MvPolynomial.aeval_rename]
-  rfl
+      MvPolynomial.aeval (gen R X Y) (MvPolynomial.rename (fun j : Y ↦ (i, j)) q) := by
+  rw [← Subalgebra.val_apply, substRight, MvPolynomial.comp_aeval_apply]
+  exact (MvPolynomial.aeval_rename (fun j : Y ↦ (i, j)) (gen R X Y) q).symm
 
 /-- `substLeft j` sends a polynomial homogeneous of degree `d` into the degree-`d` piece of the
 grading of the Segre product. -/
-public theorem substLeft_mem_grading {d : ℕ} (j : Y) {p : MvPolynomial X R}
+theorem substLeft_mem_grading {d : ℕ} (j : Y) {p : MvPolynomial X R}
     (hp : p ∈ MvPolynomial.homogeneousSubmodule X R d) :
     substLeft R X Y j p ∈ grading R X Y d := by
   rw [mem_grading, substLeft_eq_presentation_rename]
@@ -233,7 +175,7 @@ public theorem substLeft_mem_grading {d : ℕ} (j : Y) {p : MvPolynomial X R}
 
 /-- `substRight i` sends a polynomial homogeneous of degree `d` into the degree-`d` piece of the
 grading of the Segre product. -/
-public theorem substRight_mem_grading {d : ℕ} (i : X) {q : MvPolynomial Y R}
+theorem substRight_mem_grading {d : ℕ} (i : X) {q : MvPolynomial Y R}
     (hq : q ∈ MvPolynomial.homogeneousSubmodule Y R d) :
     substRight R X Y i q ∈ grading R X Y d := by
   rw [mem_grading, substRight_eq_presentation_rename]
@@ -242,28 +184,25 @@ public theorem substRight_mem_grading {d : ℕ} (i : X) {q : MvPolynomial Y R}
       (MvPolynomial.IsHomogeneous.rename_isHomogeneous
         ((MvPolynomial.mem_homogeneousSubmodule _ _).mp hq)))
 
-/-- **The substitution as a graded ring homomorphism**, from the total-degree grading of the
-polynomial ring on `X` to the grading of the Segre product.  This is the form consumed by
-`DCAG.AlgebraicGeometry.ProjShared.mapDomain` and
-`DCAG.AlgebraicGeometry.ProjTwistChain.mapHom`. -/
-public noncomputable def substLeftGraded (j : Y) :
+/-- The substitution of `x_i * y_j` for `x_i`, as a homomorphism of graded rings. -/
+noncomputable def substLeftGraded (j : Y) :
     MvPolynomial.homogeneousSubmodule X R →+*ᵍ grading R X Y where
   toRingHom := (substLeft R X Y j).toRingHom
   map_mem {_ _} hx := substLeft_mem_grading R X Y _ hx
 
-/-- The mirror image of `DCAG.RingTheory.SegreProjection.substLeftGraded`. -/
-public noncomputable def substRightGraded (i : X) :
+/-- The substitution of `x_i * y_j` for `y_j`, as a homomorphism of graded rings. -/
+noncomputable def substRightGraded (i : X) :
     MvPolynomial.homogeneousSubmodule Y R →+*ᵍ grading R X Y where
   toRingHom := (substRight R X Y i).toRingHom
   map_mem {_ _} hx := substRight_mem_grading R X Y _ hx
 
 /-- The underlying map of `substLeftGraded j` is `substLeft j`. -/
-@[simp] public theorem substLeftGraded_apply (j : Y) (p : MvPolynomial X R) :
+@[simp] theorem substLeftGraded_apply (j : Y) (p : MvPolynomial X R) :
     substLeftGraded R X Y j p = substLeft R X Y j p :=
   rfl
 
 /-- The underlying map of `substRightGraded i` is `substRight i`. -/
-@[simp] public theorem substRightGraded_apply (i : X) (q : MvPolynomial Y R) :
+@[simp] theorem substRightGraded_apply (i : X) (q : MvPolynomial Y R) :
     substRightGraded R X Y i q = substRight R X Y i q :=
   rfl
 
@@ -273,8 +212,7 @@ end DCAG.RingTheory.SegreProjection
 
 namespace DCAG.AlgebraicGeometry.SegreProjection
 
-open DCAG.RingTheory.SegreProjection DCAG.AlgebraicGeometry.ProjShared
-open DCAG.AlgebraicGeometry.ProjTwistChain
+open DCAG.RingTheory.SegreProjection
 
 universe u v
 
@@ -282,18 +220,14 @@ variable (R : Type u) [CommRing R] (X Y : Type v) [GradedAlgebra (grading R X Y)
 
 omit [GradedAlgebra (grading R X Y)] in
 /-- `substLeftGraded j` sends the variable `x_i` to the generator `x_i * y_j`. -/
-public theorem substLeftGraded_X (j : Y) (i : X) :
+theorem substLeftGraded_X (j : Y) (i : X) :
     substLeftGraded R X Y j (MvPolynomial.X i) = SegreCharts.genSub R X Y (i, j) := by
-  rw [substLeftGraded_apply, substLeft_X]
-  rfl
+  exact (substLeftGraded_apply ..).trans (substLeft_X ..)
 
 omit [GradedAlgebra (grading R X Y)] in
 /-- `substRightGraded i` sends the variable `y_j` to the generator `x_i * y_j`. -/
-public theorem substRightGraded_X (i : X) (j : Y) :
+theorem substRightGraded_X (i : X) (j : Y) :
     substRightGraded R X Y i (MvPolynomial.X j) = SegreCharts.genSub R X Y (i, j) := by
-  rw [substRightGraded_apply, substRight_X]
-  rfl
+  exact (substRightGraded_apply ..).trans (substRight_X ..)
 
 end DCAG.AlgebraicGeometry.SegreProjection
-
-end

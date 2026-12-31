@@ -2,49 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/LinearFunctorFlatComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Preliminaries.CommutativeAlgebra.Flat.LazardDevissage
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# An `A`-linear endofunctor of `A`-modules is tensoring, on flat modules
+# Linear functors on flat modules
 
-Let `A` be a commutative ring and let `Φ : ModuleCat.{u} A ⥤ ModuleCat.{u} A` be an additive
-`A`-linear functor which preserves filtered colimits.  There is a canonical map
-
-`Φ(A) ⊗_A M ⟶ Φ(M)`,
-
-natural in `M`, sending `x ⊗ m` to `Φ(a ↦ a • m)(x)`.  It is an isomorphism whenever `M` is
-**flat** over `A`.
-
-This is the abstract content of the proof of **Stacks 073K, part (2)**: for a cartesian square
-of algebraic spaces over affine bases `Y = Spec A` and `Y' = Spec B` with `g` flat, the
-comparison map `H^i(X, ℱ) ⊗_A B ⟶ H^i(X', ℱ')` that part (2) asserts to be invertible is the
-component at `B` of such a map, and `B` is flat over `A`.  No weakening of the hypotheses of
-073K is involved: the only property of `B` that enters is its flatness, which is the source's
-hypothesis on `g`.
+Let `Φ : ModuleCat A ⥤ ModuleCat A` be an `A`-linear functor that preserves filtered colimits. The
+natural map `Φ(A) ⊗_A M ⟶ Φ(M)`, `x ⊗ m ↦ Φ(a ↦ a • m)(x)`, is an isomorphism for flat `M`.
 
 ## Main definitions
 
-* `DCAG.FlatDevissage.spanHom`: the morphism `A ⟶ M` of `A`-modules determined by an element
-  of `M`, that is `a ↦ a • m`.
-
-## Implementation notes
-
-`A`-linearity of `Φ` — `CategoryTheory.Functor.Linear A Φ` — is what makes the formula
-`x ⊗ m ↦ Φ(spanHom m)(x)` additive and homogeneous in `m`: `spanHom (a • m) = a • spanHom m`, and
-an `A`-linear functor turns that scalar out of `Φ.map`.  Additivity alone does not suffice, and
-the formula is not well defined on the tensor product without it.
-
-Preservation of filtered colimits is required of `Φ` only; the other functor in the dévissage is
-`tensorLeft (Φ.obj A)`, which preserves *all* colimits because `ModuleCat.{u} A` is monoidal
-closed (`CategoryTheory.MonoidalClosed`), and is additive because the monoidal structure is
-preadditive.
+* `DCAG.FlatDevissage.spanHom`: the map `A ⟶ M`, `a ↦ a • m`, for `m ∈ M`.
 
 ## References
 
@@ -96,5 +69,3 @@ theorem spanHom_unit (a : A) : spanHom (M := unitModule A) a = a • 𝟙 (unitM
   simp [spanHom, smul_eq_mul, mul_comm]
 
 end DCAG.FlatDevissage
-
-end

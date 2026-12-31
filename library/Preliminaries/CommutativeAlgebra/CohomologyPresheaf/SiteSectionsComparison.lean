@@ -2,54 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Cotangent/CohomologyPresheaf/SiteSectionsComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.AcyclicityAndBoundedBelow
+public import Preliminaries.CohomologyOfSheaves.SectionsExact.Basic
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Preliminaries.CohomologyOfSheaves.ModuleComparison.InjectiveModulesAcyclic
 
 /-!
-# Cohomology over an object of a site is right-derived sections
-
-For an abelian sheaf on a small site, Mathlib's cohomology over an object of the site is an
-`Ext`-group out of the free abelian sheaf on that object's Yoneda presheaf. This file identifies
-it with the right-derived functor of sections over the object.
+# Cohomology over an object of a site and derived sections
 
 ## Main results
 
-* `DCAG.Cohomology.SiteSections.nonempty_extFunctorObj_iso_rightDerived_sheafSections`: the
-  `Ext`-functors out of the free abelian sheaf on `yoneda.obj U` are the right-derived functors
-  of sections over `U`.
-* `DCAG.Cohomology.SiteSections.cohomologyIsoRightDerivedSections`:
-  `Sheaf.H' F p U ≅ (((sheafSections J Ab).obj (op U)).rightDerived p).obj F`.
+* `DCAG.Cohomology.SiteSections.nonempty_extFunctorObj_iso_rightDerived_sheafSections`: the functors
+  `Ext` from the free abelian sheaf on `yoneda.obj U` are the right derived functors of the sections
+  over `U`.
+* `DCAG.Cohomology.SiteSections.cohomologyIsoRightDerivedSections`: an isomorphism of
+  `Sheaf.H' F p U` with the derived functor of the sections over `U`.
 
 ## Implementation notes
 
-Sections over an object of the site are corepresented by the sheafification of the free abelian
-presheaf on `yoneda.obj U` — the object `DCAG.Cohomology.ModuleComparison.freeSectionsSheaf`,
-with the corepresentation `ModuleSheafCohomology.evaluationRepresentation` — and that
-sheafification is exactly the object Mathlib's `Sheaf.cohomologyPresheafFunctor` takes `Ext` out
-of. So the comparison is an instance of
-`ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived`: for an additive, left exact
-functor to abelian groups corepresented by an object `Z`, the right-derived functors agree with
-the `Ext`-functors out of `Z`.
-
-Only existence is asserted upstream, so `cohomologyIsoRightDerivedSections` is a choice and no
-compatibility in degree zero with the canonical map to the right-derived functor is claimed.
-
-This generalizes `DCAG.Cohomology.SpectralLimit.cohomologyIsoRightDerivedSections`, which is
-the same comparison for the site of opens of a topological space; the proof there uses nothing
-about opens, only the corepresentation,
-which `ModuleSheafCohomology.evaluationRepresentation` already supplies for an arbitrary small
-site. The left exactness and additivity of sections over an object, and the corepresenting free
-sheaf itself, are `DCAG.Cohomology.ModuleComparison.siteSections_preservesFiniteLimits`,
-`.siteSections_additive` and `.freeSectionsSheaf`; nothing about them is restated here.
-
-The `Ext` universe is forced to be the morphism universe of the site. The corepresentation
-identifies sections over `U` with `preadditiveCoyoneda.obj (op (freeSectionsSheaf J U))`, whose
-values live in the category's own morphism universe, so the comparison with right-derived
-functors is only available for `Ext` in that universe.
+The isomorphism is a choice; no compatibility in degree `0` is claimed. The groups `Ext` lie in the
+universe of the morphisms of the site.
 -/
 
 @[expose] public noncomputable section
@@ -62,10 +44,8 @@ namespace DCAG.Cohomology.SiteSections
 
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
 
-/-- **The `Ext`-functors out of the free abelian sheaf on `yoneda.obj U` are the right-derived
-functors of sections over `U`.** Sections over `U` are corepresented by
-`DCAG.Cohomology.ModuleComparison.freeSectionsSheaf J U`, so this is an instance of
-`ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived`. -/
+/-- The functors `Ext` from the free abelian sheaf on `yoneda.obj U` are the right derived functors
+of the sections over `U`. -/
 theorem nonempty_extFunctorObj_iso_rightDerived_sheafSections [HasSheafify J Ab.{u}]
     [HasExt.{u} (Sheaf J Ab.{u})] [HasInjectiveResolutions (Sheaf J Ab.{u})]
     (U : C) (p : ℕ) :
@@ -75,12 +55,8 @@ theorem nonempty_extFunctorObj_iso_rightDerived_sheafSections [HasSheafify J Ab.
     ((sheafSections J Ab.{u}).obj (op U)) _
     (ModuleSheafCohomology.evaluationRepresentation J U) p
 
-/-- **Cohomology over an object of the site is right-derived sections.** For an abelian sheaf `F`
-on a small site, Mathlib's `Sheaf.H' F p U` — the `p`-th `Ext`-group from the free abelian sheaf
-on `yoneda.obj U` to `F` — is identified with the `p`-th right-derived functor of sections over
-`U`, evaluated at `F`.
-
-This is a choice: see `nonempty_extFunctorObj_iso_rightDerived_sheafSections`. -/
+/-- An isomorphism of the cohomology `Sheaf.H' F p U` of an abelian sheaf over `U` with the value at
+`F` of the right derived functor of the sections over `U`. -/
 def cohomologyIsoRightDerivedSections [HasSheafify J Ab.{u}]
     [HasExt.{u} (Sheaf J Ab.{u})] [HasInjectiveResolutions (Sheaf J Ab.{u})]
     (F : Sheaf J Ab.{u}) (p : ℕ) (U : C) :
@@ -88,5 +64,3 @@ def cohomologyIsoRightDerivedSections [HasSheafify J Ab.{u}]
   (nonempty_extFunctorObj_iso_rightDerived_sheafSections J U p).some.app F
 
 end DCAG.Cohomology.SiteSections
-
-end

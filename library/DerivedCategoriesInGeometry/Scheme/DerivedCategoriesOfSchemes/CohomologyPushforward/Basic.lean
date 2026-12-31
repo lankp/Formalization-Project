@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MonoHomologyProjection
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPushforward.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.StalkMaps.Defs
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge
@@ -196,8 +204,10 @@ theorem isIso_homologyFunctor_map_derivedPushforward_map_truncGEπ [IsAffineHom 
   have : P.IsClosedUnderIsomorphisms := inferInstanceAs
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderIsomorphisms
   exact DerivedCategory.isIso_homologyFunctor_map_map_truncGEπ_app P (derivedPushforward g)
-    (fun E hE j ↦ (AnyModel.isZero_homologyFunctor_derivedPushforward_iff_of_isAffineHom g
-      (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)) hE j).2) L hL m
+    (fun E hE n hn ↦ (DerivedCategory.isLE_iff _ n).2 fun j hj ↦
+      (AnyModel.isZero_homologyFunctor_derivedPushforward_iff_of_isAffineHom g
+        (E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)) hE j).2 (E.isZero_of_isLE n j hj))
+    L hL m
 
 /-- The map $H^m(\mathbf{R}g_*L) \to g_*H^m(L)$ is an isomorphism for `g` affine and `L` with
 quasi-coherent cohomology. -/
@@ -208,7 +218,7 @@ theorem isIso_cohomologyPushforwardMap_app_of_isAffineHom [IsAffineHom g]
   let π := (DerivedCategory.TStructure.t.truncGEπ m).app L
   have h1 := isIso_homologyFunctor_map_derivedPushforward_map_truncGEπ g L hL m
   have h2 : IsIso ((homologyFunctor X.Modules m).map π) :=
-    DerivedCategory.isIso_homologyFunctor_map_truncGEπ m m le_rfl L
+    DerivedCategory.isIso_homologyMap_truncGEπ_app m m le_rfl L
   have h3 : ((DerivedCategory.TStructure.t.truncGE m).obj L).IsGE m := inferInstance
   have h4 := isIso_cohomologyPushforwardMap_app_of_isGE g
     ((DerivedCategory.TStructure.t.truncGE m).obj L) m

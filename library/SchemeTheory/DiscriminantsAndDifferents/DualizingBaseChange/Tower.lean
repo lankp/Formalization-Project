@@ -2,40 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Discriminant/DualizingBaseChange/Tower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.DiscriminantsAndDifferents.DualizingModulesQuasi.BaseChange
 
 /-!
-# Base change of a relative dualizing module along a tower
+# Base change of the relative dualizing module along two ring maps
 
-Let `A → A₁ → A₂` be a tower of rings and `A → B` a quasi-finite map with a chosen finite-open
-factorization. Extending scalars first to `A₁` and then to `A₂` produces the relative dualizing
-module of `A₂ ⊗[A₁] (A₁ ⊗[A] B)`, while extending scalars directly to `A₂` produces that of
-`A₂ ⊗[A] B`. The two are identified by the cancellation isomorphism of iterated tensor
-products, and under that identification the two base change maps out of the original dualizing
-module agree.
+Let `A → A₁ → A₂` be ring maps and `A → B` a quasi-finite algebra. The base change maps of the
+relative dualizing module along `A → A₁` and `A₁ → A₂` compose to the one along `A → A₂`.
 
 ## Main definitions
 
-* `DCAG.Discriminant.dualizingModule.baseChangeTowerEquiv` is the identification of the
-  iterated scalar extension of a relative dualizing module with the direct one, packaged
-  together with its formula on pure tensors.
+* `DCAG.Discriminant.dualizingModule.baseChangeTowerEquiv`: the canonical additive identification of
+  the relative dualizing module of an iterated scalar extension with that of the direct one.
 
 ## Main results
 
-* `DCAG.Discriminant.dualizingModule.baseChange_comp`: the composite of the two base change
-  maps of a tower is the direct base change map.
-
-## Implementation notes
-
-The identification is built as a tensor product of two semilinear equivalences over the
-cancellation isomorphism of intermediate algebras: one on the dual factor and one on the
-coefficient ring. Scalar compatibility of the second is checked by induction on tensors, since
-the cancellation isomorphism is only an algebra map after unfolding.
+* `DCAG.Discriminant.dualizingModule.baseChange_comp`: successive base change maps agree with direct
+  base change after the canonical identification of the iterated tensor product with the direct one.
 
 ## References
 
@@ -54,10 +42,8 @@ namespace dualizingModule
 
 attribute [local instance] algebraDualModule
 
-/-- The canonical additive identification of the relative dualizing module of an iterated
-scalar extension with that of the direct one. It is characterized by its effect on pure
-tensors, and the underlying identification of intermediate algebras is the cancellation
-isomorphism `A₂ ⊗[A₁] (A₁ ⊗[A] B') ≃ₐ[A₂] A₂ ⊗[A] B'`. -/
+/-- The canonical additive identification of the relative dualizing module of an iterated scalar
+extension with that of the direct one. -/
 noncomputable def baseChangeTowerEquiv
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
     (F : FiniteOpenFactorization.{u, v, w} A B)
@@ -129,8 +115,8 @@ noncomputable def baseChangeTowerEquiv
       Fiter.middle
       ≃ₛₗ[cM'.toRingHom]
       Module.Dual A₂ Fdirect.middle := {
-    toFun := fun f => f.comp cM'.symm.toLinearMap
-    invFun := fun f => f.comp cM'.toLinearMap
+    toFun := fun f ↦ f.comp cM'.symm.toLinearMap
+    invFun := fun f ↦ f.comp cM'.toLinearMap
     left_inv := by intro f; ext x; simp
     right_inv := by intro f; ext x; simp
     map_add' := by intro f g; ext x; rfl
@@ -191,8 +177,8 @@ noncomputable def baseChangeTowerEquiv
       (f ⊗ₜ[Fiter.middle] b) = _
   exact TensorProduct.congr_tmul eDual eCoeff f b
 
-/-- Successive base change maps agree with direct base change after the
-canonical identification of the iterated tensor product with the direct one. -/
+/-- Successive base change maps agree with direct base change after the canonical identification of
+the iterated tensor product with the direct one. -/
 @[stacks 0BVC "composition of base changes"]
 theorem baseChange_comp
     {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Algebra A B]
@@ -206,116 +192,16 @@ theorem baseChange_comp
           (FiniteOpenFactorization.baseChange F A₁) A₂
           (dualizingModule.baseChange F A₁ ω)) =
       dualizingModule.baseChange F A₂ ω := by
-  -- The compatibility follows on pure tensors from the defining formula for
-  -- base change and the tensor cancellation equivalence.
-  let : Module F.middle (Module.Dual A F.middle) := algebraDualModule A F.middle
-  dsimp [dualizingModule] at ω
-  let F₁ := FiniteOpenFactorization.baseChange F A₁
-  let Fiter := FiniteOpenFactorization.baseChange F₁ A₂
-  let Fdirect := FiniteOpenFactorization.baseChange F A₂
-  let : CommRing F₁.middle := F₁.commRingMiddle
-  let : Algebra A₁ F₁.middle := F₁.algebraMiddle
-  let : Algebra F₁.middle (A₁ ⊗[A] B) := F₁.algebraTarget
-  let : IsScalarTower A₁ F₁.middle (A₁ ⊗[A] B) := F₁.scalarTower
-  let : CommRing Fiter.middle := Fiter.commRingMiddle
-  let : Algebra A₂ Fiter.middle := Fiter.algebraMiddle
-  let : Algebra Fiter.middle (A₂ ⊗[A₁] (A₁ ⊗[A] B)) := Fiter.algebraTarget
-  let : IsScalarTower A₂ Fiter.middle (A₂ ⊗[A₁] (A₁ ⊗[A] B)) := Fiter.scalarTower
-  let : CommRing Fdirect.middle := Fdirect.commRingMiddle
-  let : Algebra A₂ Fdirect.middle := Fdirect.algebraMiddle
-  let : Algebra Fdirect.middle (A₂ ⊗[A] B) := Fdirect.algebraTarget
-  let : IsScalarTower A₂ Fdirect.middle (A₂ ⊗[A] B) := Fdirect.scalarTower
-  let : Module F₁.middle (Module.Dual A₁ F₁.middle) :=
-    algebraDualModule A₁ F₁.middle
-  let : Module Fiter.middle (Module.Dual A₂ Fiter.middle) :=
-    algebraDualModule A₂ Fiter.middle
-  let : Module Fdirect.middle (Module.Dual A₂ Fdirect.middle) :=
-    algebraDualModule A₂ Fdirect.middle
-  let : Algebra B (A₁ ⊗[A] B) := Algebra.TensorProduct.rightAlgebra
-  let : Module B (dualizingModule F₁) :=
-    Module.compHom _ (algebraMap B (A₁ ⊗[A] B))
-  let : Algebra (A₁ ⊗[A] B) (A₂ ⊗[A₁] (A₁ ⊗[A] B)) :=
-    Algebra.TensorProduct.rightAlgebra
-  let : Module (A₁ ⊗[A] B) (dualizingModule Fiter) :=
-    Module.compHom _ (algebraMap (A₁ ⊗[A] B) (A₂ ⊗[A₁] (A₁ ⊗[A] B)))
-  let : Algebra B (A₂ ⊗[A] B) := Algebra.TensorProduct.rightAlgebra
-  let : Module B (dualizingModule Fdirect) :=
-    Module.compHom _ (algebraMap B (A₂ ⊗[A] B))
-  induction ω using TensorProduct.inductionOn with
+  induction ω using dualizingModule.induction_on F with
+  | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
   | tmul f b =>
-    change (baseChangeTowerEquiv F A₁ A₂).1
-        (dualizingModule.baseChange
-          (FiniteOpenFactorization.baseChange F A₁) A₂
-          (dualizingModule.baseChange F A₁
-            (dualizingModule.tmul F f b))) =
-      dualizingModule.baseChange F A₂
-        (dualizingModule.tmul F f b)
-    rw [dualizingModule.baseChange_tmul (F := F) (A₁ := A₁) f b,
-      dualizingModule.baseChange_tmul (F := F) (A₁ := A₂) f b,
-      dualizingModule.baseChange_tmul (F := F₁) (A₁ := A₂)
-        (f.baseChange A₁) (1 ⊗ₜ[A] b)]
-    let cM' : Fiter.middle ≃ₐ[A₂] Fdirect.middle :=
-      Algebra.TensorProduct.cancelBaseChange A A₁ A₂ A₂ F.middle
-    let cB := Algebra.TensorProduct.cancelBaseChange A A₁ A₂ A₂ B
-    have hcM :
-        (Algebra.TensorProduct.cancelBaseChange A A₁ A₂ A₂ F.middle).toLinearMap =
-          TensorProduct.AlgebraTensorModule.cancelBaseChange A A₁ A₂ A₂ F.middle := by
-      rfl
-    have hdual :
-        ((f.baseChange A₁).baseChange A₂).comp cM'.symm.toLinearMap =
-          f.baseChange A₂ := by
-      apply LinearMap.ext
-      intro z
+    refine ((baseChangeTowerEquiv F A₁ A₂).2 ((f.baseChange A₁).baseChange A₂)
+      (1 ⊗ₜ[A₁] (1 ⊗ₜ[A] b))).trans (congrArg₂ (tmul (F.baseChange A₂)) ?_ ?_)
+    · refine LinearMap.ext fun z ↦ ?_
       rw [Module.Dual.baseChange_baseChange]
-      have hcancel (z : Fdirect.middle) :
-          TensorProduct.AlgebraTensorModule.cancelBaseChange A A₁ A₂ A₂ F.middle
-              (cM'.symm z) = z :=
-        (LinearMap.congr_fun hcM (cM'.symm z)).symm.trans (cM'.apply_symm_apply z)
-      change (f.baseChange A₂)
-          ((TensorProduct.AlgebraTensorModule.cancelBaseChange A A₁ A₂ A₂ F.middle)
-            (cM'.symm z)) = (f.baseChange A₂) z
-      rw [hcancel]
-    calc
-      (baseChangeTowerEquiv F A₁ A₂).1
-          (dualizingModule.tmul Fiter
-            ((f.baseChange A₁).baseChange A₂) (1 ⊗ₜ[A₁] (1 ⊗ₜ[A] b))) =
-        dualizingModule.tmul Fdirect
-          (((f.baseChange A₁).baseChange A₂).comp cM'.symm.toLinearMap)
-          (cB (1 ⊗ₜ[A₁] (1 ⊗ₜ[A] b))) :=
-        (baseChangeTowerEquiv F A₁ A₂).2
-          ((f.baseChange A₁).baseChange A₂) (1 ⊗ₜ[A₁] (1 ⊗ₜ[A] b))
-      _ = dualizingModule.tmul Fdirect (f.baseChange A₂) (1 ⊗ₜ[A] b) := by
-        rw [hdual]
-        simp [cB, Algebra.TensorProduct.cancelBaseChange_tmul]
-  | add x y hx hy =>
-    change dualizingModule F at x
-    change dualizingModule F at y
-    calc
-      (baseChangeTowerEquiv F A₁ A₂).1
-          (dualizingModule.baseChange F₁ A₂
-            (dualizingModule.baseChange F A₁ (x + y))) =
-        (baseChangeTowerEquiv F A₁ A₂).1
-          (dualizingModule.baseChange F₁ A₂
-            (dualizingModule.baseChange F A₁ x +
-              dualizingModule.baseChange F A₁ y)) := by
-          rw [(dualizingModule.baseChange F A₁).map_add x y]
-      _ = (baseChangeTowerEquiv F A₁ A₂).1
-          (dualizingModule.baseChange F₁ A₂
-            (dualizingModule.baseChange F A₁ x) +
-              dualizingModule.baseChange F₁ A₂
-                (dualizingModule.baseChange F A₁ y)) := by
-          rw [(dualizingModule.baseChange F₁ A₂).map_add]
-      _ = (baseChangeTowerEquiv F A₁ A₂).1
-          (dualizingModule.baseChange F₁ A₂
-            (dualizingModule.baseChange F A₁ x)) +
-            (baseChangeTowerEquiv F A₁ A₂).1
-              (dualizingModule.baseChange F₁ A₂
-                (dualizingModule.baseChange F A₁ y)) :=
-          (baseChangeTowerEquiv F A₁ A₂).1.map_add _ _
-      _ = dualizingModule.baseChange F A₂ x +
-            dualizingModule.baseChange F A₂ y := by rw [hx, hy]
-      _ = dualizingModule.baseChange F A₂ (x + y) :=
-          ((dualizingModule.baseChange F A₂).map_add x y).symm
+      exact congrArg (f.baseChange A₂) ((Algebra.TensorProduct.cancelBaseChange
+        A A₁ A₂ A₂ F.middle).apply_symm_apply z)
+    · simp [Algebra.TensorProduct.cancelBaseChange_tmul]
 
 end dualizingModule
 

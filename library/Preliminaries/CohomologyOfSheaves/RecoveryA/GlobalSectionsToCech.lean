@@ -2,65 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/RecoveryA/GlobalSectionsToCech.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Category.Grp.LargeColimits
+public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.CategoryTheory.Limits.Lattice
-public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Cech
+public import Mathlib.Topology.Category.TopCat.Basic
 public import Mathlib.Topology.Category.TopCat.Opens
+public import Mathlib.Topology.Sets.Opens
 public import Preliminaries.CohomologyOfSheaves.Cech.TotalComplexRefinement
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplex
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Global sections and the total Čech complex
 
-Let `X` be a topological space and let `U : ι → Opens X` be a family of open subsets. Applying
-the Čech construction of the family degreewise to a complex of abelian presheaves on `X` and
-totalizing gives the total Čech complex, and a global section of a presheaf restricts to a
-Čech cochain of degree zero. This file builds the resulting map from the complex of global
-sections to the total Čech complex, and shows that it is compatible with the restriction map
-attached to a refinement of the family.
+Let `X` be a topological space and `U : ι → Opens X` a family of opens. A global section of an
+abelian presheaf restricts to a Čech cochain of degree zero, and this is a cocycle. This file proves
+the lemmas for the resulting map from the complex of global sections to the total Čech complex.
 
 ## Main definitions
 
-* `DCAG.Cech.globalSectionsCechRestriction` and
-  `DCAG.Cech.globalSectionsCechRestrictionInt`: restriction of a global section into Čech
-  degree `n`, for the nonnegatively graded and for the integer-indexed Čech complex.
+* `DCAG.Cech.globalSectionsCechRestriction`: the restriction of a global section to the Čech
+  cochains.
 
 ## Main results
 
-* `DCAG.Cech.ιTotalZero_comm`, `DCAG.Cech.ιTotalZero_naturality` and
-  `DCAG.Cech.ιTotalZero_comp`: the three compatibilities of a degreewise map into the
-  degree-zero row of a double complex with the total differential, with a totalized map, and
-  with naturality, over an arbitrary preadditive category.
-
-## Implementation notes
-
-The Čech construction itself is not redefined here: `cechComplexFunctorInt`,
-`cechBicomplexFunctor`, `cechTotalComplexFunctor` and `CechRefinementTransformation` are taken
-from `Preliminaries.CohomologyOfSheaves.Cech.TotalComplexRefinement`, where they are
-available for an arbitrary category with finite products; the present file instantiates them at
-`TopologicalSpace.Opens X`. Consequently a complex of abelian presheaves is written out as a
-complex in `(Opens X)ᵒᵖ ⥤ AddCommGrpCat`, which is also what `TopCat.Presheaf Ab X` denotes:
-spelling it through `TopCat.Presheaf` would introduce a second, parallel `Preadditive`
-instance on the same category and every identification across it would then have to be made
-by hand.
-
-The space and the coefficient universes are independent, and the index type of the family
-lies in the coefficient universe, as the Čech product API requires.
-
-Two kinds of identification recur. Degree `0` and degree `1` of the integer-indexed Čech
-complex are degree `0` and degree `1` of the nonnegatively graded one; these are named
-`cechExtendXIsoZero` and `cechExtendXIsoOne` so that the comparison isomorphism is one fixed
-term wherever it occurs, rather than a fresh instance of `HomologicalComplex.extendXIso`
-carrying its own proof. And degree-zero row of the Čech bicomplex of a complex `K` is the
-family of Čech complexes of the terms of `K`; this identification is discharged once, at the
-point of use, by stating the three facts that `globalSectionsToCech` needs — compatibility
-with differentials, naturality, and compatibility with a totalized map — for abstract data in
-`ιTotalZero_comm`, `ιTotalZero_naturality` and `ιTotalZero_comp`.
+* `DCAG.Cech.ιTotalZero_comm`, `DCAG.Cech.ιTotalZero_naturality`: a map to the row of degree zero of
+  a double complex is compatible with the total differential and with maps of double complexes.
 
 ## References
 
@@ -90,14 +65,13 @@ instance cechComplexFunctor_preservesZeroMorphisms :
     ext j
     simp⟩
 
-/-- Restrict a global section to each intersection in Čech degree `n`. -/
+/-- The restriction of a global section to the intersections of `n + 1` members of the family. -/
 noncomputable def globalSectionsCechRestriction
     (P : (TopologicalSpace.Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v}) (n : ℕ) :
     P.obj (op ⊤) ⟶ ((CategoryTheory.cechComplexFunctor U).obj P).X n :=
   Pi.lift (fun _ ↦ P.map (homOfLE le_top).op)
 
-/-- Restricting a global section to each piece commutes with restriction along a morphism of
-formal coproducts. -/
+/-- The restriction of a global section is compatible with morphisms of formal coproducts. -/
 private lemma pi_lift_restrict_comp_evalOp_map
     (P : (TopologicalSpace.Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v})
     {A B : FormalCoproduct.{v} (TopologicalSpace.Opens X)} (f : A ⟶ B) :
@@ -110,8 +84,7 @@ private lemma pi_lift_restrict_comp_evalOp_map
   simp only [Category.assoc, Pi.lift_comp_π, Pi.lift_comp_π_assoc, ← P.map_comp]
   congr 1
 
-/-- A global section restricted into Čech degree zero is a cocycle: its Čech differential
-vanishes. -/
+/-- The restriction of a global section to the Čech cochains of degree zero is a cocycle. -/
 @[reassoc]
 lemma globalSectionsCechRestriction_d (P : (TopologicalSpace.Opens X)ᵒᵖ ⥤ AddCommGrpCat.{v}) :
     globalSectionsCechRestriction X U P 0 ≫ ((CategoryTheory.cechComplexFunctor U).obj P).d 0 1 =
@@ -128,9 +101,8 @@ lemma globalSectionsCechRestriction_d (P : (TopologicalSpace.Opens X)ᵒᵖ ⥤ 
   exact (pi_lift_restrict_comp_evalOp_map X P _).trans
     (pi_lift_restrict_comp_evalOp_map X P _).symm
 
-/-- The compatibility with differentials of a map into Čech degree zero of a double complex,
-stated for abstract data so that the identification of the two descriptions of the degree-zero
-row happens once, where the lemma is applied. -/
+/-- A map `r` of a complex `L` to the row of degree zero of a double complex `M` with `r ≫ d = 0`
+commutes with the differential of the total complex. -/
 lemma ιTotalZero_comm {A : Type u} [Category.{v} A] [Preadditive A]
     (M : HomologicalComplex₂ A (up ℤ) (up ℤ)) [M.HasTotal (up ℤ)]
     (L : CochainComplex A ℤ) (r : ∀ n : ℤ, L.X n ⟶ (M.X 0).X n)
@@ -143,8 +115,8 @@ lemma ιTotalZero_comm {A : Type u} [Category.{v} A] [Preadditive A]
   have hr' : r n ≫ (M.d 0 (0 + 1)).f n = 0 := by rw [zero_add]; exact hr n
   rw [hr', zero_comp, zero_add, hd]
 
-/-- Naturality of a map into Čech degree zero of a double complex, stated for abstract
-data. -/
+/-- A commutative square of maps to the rows of degree zero of two double complexes gives a
+commutative square of maps to the total complexes. -/
 lemma ιTotalZero_naturality {A : Type u} [Category.{v} A] [Preadditive A]
     (M N : HomologicalComplex₂ A (up ℤ) (up ℤ)) [M.HasTotal (up ℤ)] [N.HasTotal (up ℤ)]
     (φ : M ⟶ N) (L L' : CochainComplex A ℤ) (ψ : L ⟶ L')

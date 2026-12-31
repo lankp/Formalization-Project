@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/ReducedClosedSubscheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -13,37 +14,20 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
 
 /-!
-# The reduced closed subscheme supported on a closed subset
+# The reduced closed subscheme of a closed subset
 
-Every closed subset `Z` of a scheme `X` carries exactly one reduced closed subscheme structure,
-namely the one cut out by the vanishing ideal sheaf of `Z`. Dually, a morphism from a *reduced*
-scheme factors through a closed subscheme of `X` precisely when its set-theoretic image is
-contained in the underlying closed subset, and in particular every morphism from a reduced
-scheme factors uniquely through the reduction of its target.
+A closed subset `Z` of a scheme `X` carries a unique structure of a reduced closed subscheme, given
+by the vanishing ideal of `Z`. A morphism from a reduced scheme factors through a closed subscheme
+if and only if its image lies in the underlying set.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme`: an ideal
-  sheaf whose support is `Z` and whose closed subscheme is reduced is the vanishing ideal sheaf
-  of `Z`. Together with the existence statements recorded for tag `01J3` this says that the
-  reduced induced structure on a closed subset is unique.
-* `AlgebraicGeometry.Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support`: a
-  morphism from a reduced scheme factors through a closed subscheme exactly when its image lies
-  in the support of that subscheme.
-* `AlgebraicGeometry.Scheme.existsUnique_lift_nilradical_subschemeι`: every morphism from a
-  reduced scheme factors uniquely through the reduction of its target.
-
-## Implementation notes
-
-Closed subschemes are represented by their ideal sheaves, so uniqueness of the reduced closed
-subscheme structure on `Z` is stated as an equality of ideal sheaves rather than an equivalence
-of closed immersions. The existence half of tag `01J3` — the construction of the vanishing ideal
-sheaf, the identification of its support, and the reducedness of the resulting subscheme — is
-already available, and is registered against the tag rather than restated.
-
-The reduction of `X` is the closed subscheme cut out by `X.nilradical`, which is the vanishing
-ideal sheaf of the whole space. Its inclusion is a closed immersion, hence a monomorphism, which
-is what turns the factorization of tag `0356` into a unique factorization.
+* `AlgebraicGeometry.Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme`: uniqueness, in
+  terms of ideals.
+* `AlgebraicGeometry.Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support`: the
+  factorization.
+* `AlgebraicGeometry.Scheme.existsUnique_lift_nilradical_subschemeι`: a morphism from a reduced
+  scheme factors uniquely through the reduction.
 
 ## References
 
@@ -126,6 +110,6 @@ theorem Scheme.existsUnique_lift_nilradical_subschemeι {X Y : Scheme.{u}} [IsRe
     ∃! g : Y ⟶ X.nilradical.subscheme, g ≫ X.nilradical.subschemeι = f := by
   obtain ⟨g, hg⟩ := (Scheme.IdealSheafData.exists_lift_subschemeι_iff_range_subset_support
     X.nilradical f).2 (by simp)
-  exact ⟨g, hg, fun g' hg' => (cancel_mono X.nilradical.subschemeι).mp (hg'.trans hg.symm)⟩
+  exact ⟨g, hg, fun g' hg' ↦ (cancel_mono X.nilradical.subschemeι).mp (hg'.trans hg.symm)⟩
 
 end AlgebraicGeometry

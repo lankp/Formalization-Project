@@ -2,55 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffineCohomologyComparison/Natural.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyComparison.Basic
 public import SchemeTheory.LimitsOfSchemes.CohomologyLinear
 
 /-!
-# [Stacks, Tag 089W] is natural in the module
+# Naturality of the cohomology along an affine morphism
 
-`DCAG.Cohomology.AffineComparison.cohomologyIsoPushforward` compares `H^n(X, F)` with
-`H^n(S, f_* F)` over `Γ(S, ⊤)` for an affine morphism `f : X ⟶ S` and a quasi-coherent `F`. It is
-built at a *fixed* `F`, because its second factor
-`DCAG.Cohomology.AffineComparison.rightDerivedCollapseIso` inverts a component of the unit of
-`R f_*` and that component is invertible only at an `f_*`-acyclic object. This file proves its
-naturality for a morphism between two acyclic objects.
+Let `f : X ⟶ S` be affine.  The isomorphism `H^n(X, F) ≅ H^n(S, f_* F)` for quasi-coherent `F` is
+natural in `F`, and commutes with the action of a base ring.
 
 ## Main definitions
 
-* `DCAG.Cohomology.AffineComparison.singleRightDerivedUnit`: the natural transformation
-  `F(-)[0] ⟶ RF((-)[0])` whose component at an `F`-acyclic object is invertible.
+* `singleRightDerivedUnit`: the natural transformation `F(−)[0] ⟶ RF((−)[0])`.
 
 ## Main results
 
-* `DCAG.Cohomology.AffineComparison.singleRightDerivedUnit_app`: its component at an acyclic
-  object is `rightDerivedFunctorPlusObjSingleIso`'s inverse.
-* `DCAG.Cohomology.AffineComparison.rightDerivedFunctorPlusObjSingleIso_naturality`,
-  `DCAG.Cohomology.AffineComparison.rightDerivedPlusCollapseIso_naturality` and
-  `DCAG.Cohomology.AffineComparison.rightDerivedCollapseIso_naturality`: the collapse
-  `R^n(G ∘ F) ≅ R^n G (F -)` of [Stacks, Tag 015M] is natural between `F`-acyclic objects, in
-  both indexings.
-* `DCAG.Cohomology.AffineComparison.restrictScalarsRightDerivedIso_naturality` and
-  `DCAG.Cohomology.AffineComparison.cohomologyIsoPushforward_naturality`: **[Stacks, Tag 089W]
-  is natural in the module.**
-* `DCAG.Cohomology.AffineComparison.rightDerived_map_baseSmul_hom`: for a scheme over
-  `Spec R`, the `R`-action on `H^n(X, F)` is `H^n(X, -)` of multiplication by the scalar.
-* `DCAG.Cohomology.AffineComparison.cohomologyIsoPushforward_baseSmul`: **the comparison of
-  [Stacks, Tag 089W] commutes with multiplication by a scalar of the base ring.**
+* `rightDerivedCollapseIso_naturality`: `R^n(G ∘ F)(X) ≅ R^n G (F X)` is natural in `F`-acyclic `X`.
+* `cohomologyIsoPushforward_naturality`: the isomorphism above is natural.
+* `cohomologyIsoPushforward_baseSmul`: it commutes with the multiplication by a scalar.
 
 ## References
 
-* [Stacks Project, Tag 089W](https://stacks.math.columbia.edu/tag/089W)
-* [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 015M, 089W
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open DCAG.Cohomology.AffineBase
+open AlgebraicGeometry (moduleGlobalSections)
 open scoped AlgebraicGeometry ModuleCat.Algebra
 
 namespace DCAG.Cohomology.AffineComparison
@@ -69,7 +56,7 @@ variable {A B C : Type*} [Category* A] [Category* B] [Category* C]
   (F : A ⥤ B) (G : B ⥤ C) [F.Additive] [G.Additive]
 
 /-- The unit `F(-)[0] ⟶ RF((-)[0])`, as a natural transformation. -/
-public def singleRightDerivedUnit :
+def singleRightDerivedUnit :
     F ⋙ DerivedCategory.Plus.singleFunctor B 0 ⟶
       DerivedCategory.Plus.singleFunctor A 0 ⋙ F.rightDerivedFunctorPlus :=
   (Functor.mapSingleFunctorCompQhIso F).inv ≫
@@ -79,33 +66,16 @@ public def singleRightDerivedUnit :
       F.rightDerivedFunctorPlus
 
 omit [EnoughInjectives B] in
-/-- Its component at an `F`-acyclic object is the inverse of
+/-- The component of `singleRightDerivedUnit` at an `F`-acyclic object is the inverse of
 `rightDerivedFunctorPlusObjSingleIso`. -/
-public theorem singleRightDerivedUnit_app (X : A) (hX : F.rightAcyclic X) :
+theorem singleRightDerivedUnit_app (X : A) (hX : F.rightAcyclic X) :
     (singleRightDerivedUnit F).app X = (rightDerivedFunctorPlusObjSingleIso F X hX).inv := by
-  have : IsIso (F.rightDerivedFunctorPlusUnith.app
-      ((HomotopyCategory.Plus.singleFunctor A 0).obj X)) := by
-    have hX' : IsIso (((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)).app
-        ((HomotopyCategory.Plus.singleFunctor A 0).obj X)) := hX
-    have hd := (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerived
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A))
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A))
-      (HomotopyCategory.Plus.quasiIso A) F.rightDerivedFunctorPlus
-      F.rightDerivedFunctorPlusUnith).1 inferInstance
-    rw [← Functor.rightDerived_fac_app _
-      ((F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh).totalRightDerivedUnit
-        DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A))
-      (HomotopyCategory.Plus.quasiIso A) F.rightDerivedFunctorPlus
-      F.rightDerivedFunctorPlusUnith]
-    infer_instance
+  have := isIso_rightDerivedFunctorPlusUnith_app_of_rightAcyclic F X hX
   simp [singleRightDerivedUnit, rightDerivedFunctorPlusObjSingleIso, asIso]
 
 omit [EnoughInjectives B] in
-/-- **Naturality of `rightDerivedFunctorPlusObjSingleIso`** between two `F`-acyclic objects. -/
-public theorem rightDerivedFunctorPlusObjSingleIso_naturality {X Y : A} (φ : X ⟶ Y)
+/-- `rightDerivedFunctorPlusObjSingleIso` is natural for morphisms of `F`-acyclic objects. -/
+theorem rightDerivedFunctorPlusObjSingleIso_naturality {X Y : A} (φ : X ⟶ Y)
     (hX : F.rightAcyclic X) (hY : F.rightAcyclic Y) :
     F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.singleFunctor A 0).map φ) ≫
         (rightDerivedFunctorPlusObjSingleIso F Y hY).hom =
@@ -117,17 +87,10 @@ public theorem rightDerivedFunctorPlusObjSingleIso_naturality {X Y : A} (φ : X 
       (rightDerivedFunctorPlusObjSingleIso F Y hY).inv =
     (rightDerivedFunctorPlusObjSingleIso F X hX).inv ≫
       F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.singleFunctor A 0).map φ) := h
-  have h2 : (DerivedCategory.Plus.singleFunctor B 0).map (F.map φ) =
-      ((rightDerivedFunctorPlusObjSingleIso F X hX).inv ≫
-        F.rightDerivedFunctorPlus.map ((DerivedCategory.Plus.singleFunctor A 0).map φ)) ≫
-          (rightDerivedFunctorPlusObjSingleIso F Y hY).hom :=
-    (Iso.comp_inv_eq _).1 h'
-  rw [h2]
-  simp
+  rw [← Iso.inv_comp_eq, ← Category.assoc, ← h', Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-/-- **Naturality of the collapse `R^n(G ∘ F) ≅ R^n G (F -)`**, in the `ℤ`-indexed form, between
-two `F`-acyclic objects. -/
-public theorem rightDerivedPlusCollapseIso_naturality
+/-- `rightDerivedPlusCollapseIso` is natural for morphisms of `F`-acyclic objects. -/
+theorem rightDerivedPlusCollapseIso_naturality
     (hFG : ∀ I : A, Injective I → G.rightAcyclic (F.obj I))
     {X Y : A} (φ : X ⟶ Y) (hX : F.rightAcyclic X) (hY : F.rightAcyclic Y) (n : ℤ) :
     ((F ⋙ G).rightDerivedPlus n).map φ ≫ (rightDerivedPlusCollapseIso F G hFG Y hY n).hom =
@@ -138,15 +101,14 @@ public theorem rightDerivedPlusCollapseIso_naturality
   rw [← Functor.map_comp, ← Functor.map_comp]
   refine congrArg (DerivedCategory.Plus.homologyFunctor C n).map ?_
   rw [Iso.app_hom, Iso.app_hom, ← Category.assoc,
-    (DerivedPushforwardSections.compIso F G hFG).hom.naturality
+    (CategoryTheory.Functor.rightDerivedFunctorPlusCompIsoOfRightAcyclic F G hFG).hom.naturality
       ((DerivedCategory.Plus.singleFunctor A 0).map φ)]
   dsimp only [Functor.comp_map]
-  rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp]
-  rw [rightDerivedFunctorPlusObjSingleIso_naturality F φ hX hY]
+  rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
+    rightDerivedFunctorPlusObjSingleIso_naturality F φ hX hY]
 
-/-- **Naturality of the collapse `R^n(G ∘ F) ≅ R^n G (F -)`** for Mathlib's `ℕ`-indexed right
-derived functors, between two `F`-acyclic objects. -/
-public theorem rightDerivedCollapseIso_naturality
+/-- `rightDerivedCollapseIso` is natural for morphisms of `F`-acyclic objects. -/
+theorem rightDerivedCollapseIso_naturality
     (hFG : ∀ I : A, Injective I → G.rightAcyclic (F.obj I))
     {X Y : A} (φ : X ⟶ Y) (hX : F.rightAcyclic X) (hY : F.rightAcyclic Y) (n : ℕ) :
     ((F ⋙ G).rightDerived n).map φ ≫ (rightDerivedCollapseIso F G hFG Y hY n).hom =
@@ -163,9 +125,8 @@ section Comparison
 
 variable {X S : AlgebraicGeometry.Scheme.{u}} (f : X ⟶ S)
 
-/-- **Naturality of `restrictScalarsRightDerivedIso`**: it is a component of a natural
-isomorphism. -/
-public theorem restrictScalarsRightDerivedIso_naturality {F F' : X.Modules} (φ : F ⟶ F')
+/-- `restrictScalarsRightDerivedIso` is natural in the module. -/
+theorem restrictScalarsRightDerivedIso_naturality {F F' : X.Modules} (φ : F ⟶ F')
     (n : ℕ) :
     (ModuleCat.restrictScalars f.appTop.hom).map
           (((moduleGlobalSections X).rightDerived n).map φ) ≫
@@ -179,8 +140,8 @@ public theorem restrictScalarsRightDerivedIso_naturality {F F' : X.Modules} (φ 
     (AlgebraicGeometry.Scheme.Modules.pushforward f ⋙ moduleGlobalSections S)
     (sectionsRestrictionIsoTop f) n).hom.naturality φ
 
-/-- **[Stacks, Tag 089W] is natural in the module.** -/
-public theorem cohomologyIsoPushforward_naturality [AlgebraicGeometry.IsAffineHom f]
+/-- `cohomologyIsoPushforward` is natural in the module. -/
+theorem cohomologyIsoPushforward_naturality [AlgebraicGeometry.IsAffineHom f]
     {F F' : X.Modules} [F.IsQuasicoherent] [F'.IsQuasicoherent] (φ : F ⟶ F') (n : ℕ) :
     (ModuleCat.restrictScalars f.appTop.hom).map
           (((moduleGlobalSections X).rightDerived n).map φ) ≫
@@ -202,9 +163,9 @@ section Scalars
 
 variable {R : Type u} [CommRing R] (Y : Over (AlgebraicGeometry.Spec (.of R)))
 
-/-- **The `R`-action on `H^n(X, F)` for a scheme over `Spec R` is `H^n(X, -)` of multiplication
-by the scalar**, the scalar acting through the structure morphism on global sections. -/
-public theorem rightDerived_map_baseSmul_hom (F : Y.left.Modules) (n : ℕ) (r : R)
+/-- For a scheme over `Spec R`, `r ∈ R` acts on `H^n(X, F)` as `H^n(X, −)` of the multiplication by
+`r`. -/
+theorem rightDerived_map_baseSmul_hom (F : Y.left.Modules) (n : ℕ) (r : R)
     (z : ((((moduleGlobalSections Y.left).rightDerived n).obj F) : Type u)) :
     letI := AlgebraicGeometry.modulesLinear R Y
     (((moduleGlobalSections Y.left).rightDerived n).map (r • 𝟙 F)).hom z =
@@ -217,20 +178,15 @@ public theorem rightDerived_map_baseSmul_hom (F : Y.left.Modules) (n : ℕ) (r :
     have hres : ∀ s : Γ(Y.left, ⊤),
         (Y.left.ringCatSheaf.obj.map
           (TopologicalSpace.Opens.leTop (⊤ : Y.left.Opens)).op).hom s = s := by
-      intro s
-      have h1 : (TopologicalSpace.Opens.leTop (⊤ : Y.left.Opens)).op =
-          𝟙 (op (⊤ : Y.left.Opens)) := rfl
-      rw [h1, CategoryTheory.Functor.map_id]
-      rfl
+      exact fun s ↦ congr(($(Y.left.ringCatSheaf.obj.map_id (op ⊤))).hom s)
     change AlgebraicGeometry.baseRingToSections R Y (op ⊤) r = _
     exact hres _
   rw [Functor.map_smul, CategoryTheory.Functor.map_id, ← halg]
   rfl
 
-/-- **[Stacks, Tag 089W] commutes with multiplication by a scalar.** For a scheme `Y` over
-`Spec R` and an affine `f : Y ⟶ S`, the comparison carries the `R`-action on `H^n(Y, F)` to
-`H^n(S, f_*(r • 𝟙))`. -/
-public theorem cohomologyIsoPushforward_baseSmul {S : AlgebraicGeometry.Scheme.{u}}
+/-- For a scheme `Y` over `Spec R` and an affine `f : Y ⟶ S`, `cohomologyIsoPushforward` takes the
+action of `r ∈ R` on `H^n(Y, F)` to `H^n(S, f_*(r • 𝟙))`. -/
+theorem cohomologyIsoPushforward_baseSmul {S : AlgebraicGeometry.Scheme.{u}}
     (f : Y.left ⟶ S) [AlgebraicGeometry.IsAffineHom f]
     (F : Y.left.Modules) [F.IsQuasicoherent] (n : ℕ) (r : R)
     (z : ((((moduleGlobalSections Y.left).rightDerived n).obj F) : Type u)) :
@@ -245,11 +201,9 @@ public theorem cohomologyIsoPushforward_baseSmul {S : AlgebraicGeometry.Scheme.{
   exact congrArg (fun φ : (ModuleCat.restrictScalars f.appTop.hom).obj
       (((moduleGlobalSections Y.left).rightDerived n).obj F) ⟶
       ((moduleGlobalSections S).rightDerived n).obj
-        ((AlgebraicGeometry.Scheme.Modules.pushforward f).obj F) => φ.hom z)
+        ((AlgebraicGeometry.Scheme.Modules.pushforward f).obj F) ↦ φ.hom z)
     (cohomologyIsoPushforward_naturality f (r • 𝟙 F) n)
 
 end Scalars
 
 end DCAG.Cohomology.AffineComparison
-
-end

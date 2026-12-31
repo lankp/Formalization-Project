@@ -2,73 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/PowerSeries/IntegrallyClosed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 public import Mathlib.RingTheory.IntegralClosure.IsIntegral.AlmostIntegral
 public import Mathlib.RingTheory.PowerSeries.Inverse
-public import Mathlib.Tactic.Linarith
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Normality of the power series ring over a Noetherian normal domain
-
-Let `R` be a Noetherian normal domain, that is, a Noetherian domain which is integrally closed in
-its fraction field `K`. This file proves that the formal power series ring `R⟦X⟧` is again
-integrally closed in its fraction field; together with `PowerSeries.instIsNoetherianRing` and
-`PowerSeries.instIsDomain` this says that `R⟦X⟧` is a Noetherian normal domain.
-
-The argument is the source's, phrased through almost integrality. An element of the fraction field
-of `R⟦X⟧` which is integral over `R⟦X⟧` is almost integral, so it is a fraction `s / h` with
-`h ^ n ∣ s ^ (n + 1)` in `R⟦X⟧` for every `n`, and it lies in `R⟦X⟧` as soon as `h ∣ s`. That is
-the only thing to prove, and over any domain it is the whole of integral closedness.
-
-Comparing orders, `ord h ≤ ord s`, so over `K` the series `h` divides `s`, because `K⟦X⟧` is a
-discrete valuation ring: there is `V ∈ K⟦X⟧` with `h V = s`, and dividing the relation
-`h ^ n ∣ s ^ (n + 1)` by `h ^ n` shows that `h V ^ n` is a power series over `R` for every `n`. It
-remains to see that the coefficients of `V` themselves lie in `R`.
-
-That is where normality of `R` enters, in the form of the source's reduction to the leading
-coefficient: after cancelling `X ^ ord h` the denominator `h` has nonzero constant coefficient `b`,
-and the constant coefficient `a` of `V` then satisfies `b a ^ n ∈ R` for all `n`, so `a` is almost
-integral over `R`, hence integral over `R` because `R` is Noetherian, hence in `R` because `R` is
-normal. Subtracting `a` and dividing by `X` leaves the hypothesis on `V` intact, so induction peels
-off one coefficient at a time: after `N` steps `V` is a power series over `R` plus `X ^ N` times
-another series, which pins the coefficients of `V` below `N`.
+# Power series rings over a normal domain
 
 ## Main results
 
-* `PowerSeries.instIsIntegrallyClosed`: Stacks 0BI0.
+* `PowerSeries.instIsIntegrallyClosed`: if `R` is a Noetherian normal domain, then `R⟦X⟧` is
+  integrally closed. Mathlib has that it is a Noetherian domain.
 
 ## Implementation notes
 
-Almost integrality is Mathlib's `IsAlmostIntegral`; the source's Lemma 00GX is Mathlib's
-`IsIntegral.isAlmostIntegral` and `IsAlmostIntegral.isIntegral`, and both directions are used, the
-first over `R⟦X⟧` and the second over `R`. Over `R⟦X⟧` it is used only in the direction that holds
-over any domain, so the normality half of the tag never needs the ascending chain condition on
-`R⟦X⟧` and nothing here depends on the source's Lemma 0306; the Noetherian half of the tag is
-`PowerSeries.instIsNoetherianRing`.
-
-Through Mathlib's `PowerSeries.algebraPowerSeries`, `IsAlmostIntegral R⟦X⟧ V` for `V ∈ K⟦X⟧`
-unfolds to the existence of a non-zero-divisor `h ∈ R⟦X⟧` with `map (algebraMap R K) h * V ^ n` in
-the range of `PowerSeries.map (algebraMap R K)` for every `n`. The helpers state this hypothesis
-explicitly, for a fixed `h`, because the peeling induction needs a fixed denominator with nonzero
-constant coefficient. The two facts the argument needs are stability under subtracting an element
-of the subring and cancellation of a common power of `X`.
-
-The source's conclusion also includes Noetherianity and the domain property of `R⟦X⟧`, already
-given by Mathlib's `PowerSeries.instIsNoetherianRing` and `PowerSeries.instIsDomain`. The
-hypotheses `IsNoetherianRing R` and `IsIntegrallyClosed R` are used only to turn an almost integral
-coefficient of the fraction field into an element of `R`; the argument also works for a completely
-normal domain without the ascending chain condition.
-
-The source works inside the field of Laurent series `K((X)) = K⟦X⟧[1/X]`, using that it is a field
-to write `w = aₙ X ^ n + …` with `n ∈ ℤ`, and reads the sign condition `n ≥ 0` off the
-almost-integrality relation. Here that step is the inequality `ord h ≤ ord s` of
-`order_le_order_of_forall_pow_dvd_pow_succ` together with `dvd_iff_order_le`, the same computation
-with the same content, which keeps the whole proof inside power series rings.
+An integral element `s / h` of the field of fractions is almost integral, so that
+`h ^ n ∣ s ^ (n + 1)` for all `n`. The quotient `V` in `K⟦X⟧` has coefficients in `R`, by induction:
+its constant coefficient is almost integral over `R`.
 
 ## References
 
@@ -90,7 +45,7 @@ part of Lemma 00GX saying that almost integral elements form a ring. -/
 private lemma mul_sub_pow_mem {A : Subring S} {b V : S} (H : ∀ n, b * V ^ n ∈ A) {q : S}
     (hq : q ∈ A) (n : ℕ) : b * (V - q) ^ n ∈ A := by
   rw [sub_eq_add_neg, add_pow, Finset.mul_sum]
-  refine sum_mem fun k _ => ?_
+  refine sum_mem fun k _ ↦ ?_
   rw [show b * (V ^ k * (-q) ^ (n - k) * n.choose k)
       = b * V ^ k * ((-q) ^ (n - k) * n.choose k) from by ring]
   exact mul_mem (H k) (mul_mem (pow_mem (neg_mem hq) _) (natCast_mem _ _))
@@ -138,14 +93,13 @@ section Normal
 variable {R K : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] [IsIntegrallyClosed R]
 variable [Field K] [Algebra R K] [IsFractionRing R K]
 
-/-- The source's reduction to the leading coefficient: if the denominator `h` has nonzero constant
-coefficient `b`, then the constant coefficient `a` of `W` satisfies `b * a ^ n ∈ R` for every `n`,
-so it is almost integral over `R`, hence integral, hence in `R`. -/
+/-- If `h` has a nonzero constant coefficient and `h * W ^ n ∈ R⟦X⟧` for all `n`, then the constant
+coefficient of `W` lies in `R`. -/
 private lemma constantCoeff_mem_range_of_forall_mul_pow_mem {h : R⟦X⟧} (hb : constantCoeff h ≠ 0)
     {W : K⟦X⟧} (H : ∀ n, map (algebraMap R K) h * W ^ n ∈ (map (algebraMap R K)).range) :
     constantCoeff W ∈ (algebraMap R K).range := by
   have hai : IsAlmostIntegral R (constantCoeff W) := by
-    refine ⟨constantCoeff h, mem_nonZeroDivisors_of_ne_zero hb, fun n => ?_⟩
+    refine ⟨constantCoeff h, mem_nonZeroDivisors_of_ne_zero hb, fun n ↦ ?_⟩
     obtain ⟨p, hp⟩ := H n
     exact ⟨constantCoeff p, by
       simpa [Algebra.smul_def, constantCoeff_map] using congrArg constantCoeff hp⟩
@@ -166,7 +120,7 @@ private lemma exists_eq_map_add_X_pow_mul {h : R⟦X⟧} (hb : constantCoeff h �
     obtain ⟨W', hW'⟩ : X ∣ W - map (algebraMap R K) (C a) := by
       rw [X_dvd_iff]; simp [ha]
     have hWeq : W = map (algebraMap R K) (C a) + X * W' := by rw [← hW']; ring
-    refine ⟨p + C a * X ^ N, W', ?_, fun n => ?_⟩
+    refine ⟨p + C a * X ^ N, W', ?_, fun n ↦ ?_⟩
     · rw [hV, hWeq]
       simp only [map_add, map_mul, map_pow, PowerSeries.map_C, PowerSeries.map_X]
       ring
@@ -184,7 +138,7 @@ private lemma mem_map_range_of_forall_mul_pow_mem {h : R⟦X⟧} (hh : h ≠ 0) 
   obtain ⟨m, h₀, rfl, hb⟩ : ∃ (m : ℕ) (h₀ : R⟦X⟧), h = X ^ m * h₀ ∧ constantCoeff h₀ ≠ 0 :=
     ⟨h.order.toNat, h.divXPowOrder, X_pow_order_mul_divXPowOrder.symm,
       by rw [constantCoeff_divXPowOrder]; exact coeff_order hh⟩
-  have H' : ∀ n, map (algebraMap R K) h₀ * V ^ n ∈ (map (algebraMap R K)).range := fun n =>
+  have H' : ∀ n, map (algebraMap R K) h₀ * V ^ n ∈ (map (algebraMap R K)).range := fun n ↦
     mul_pow_mem_map_range_of_X_pow_mul_mem (algebraMap R K) (k := 0) (by simpa using H n)
   rw [mem_map_range_iff]
   intro i
@@ -209,15 +163,13 @@ section OrderDomain
 
 variable {R : Type*} [CommRing R] [IsDomain R]
 
-/-- The order comparison replacing the source's appeal to the field of Laurent series: if
-`h ^ n ∣ s ^ (n + 1)` for every `n` then `ord h ≤ ord s`, since `n * ord h ≤ (n + 1) * ord s` for
-every `n` and `ord s` is finite. -/
+/-- If `h ^ n ∣ s ^ (n + 1)` for every `n`, then `ord h ≤ ord s`. -/
 private lemma order_le_order_of_forall_pow_dvd_pow_succ {h s : R⟦X⟧} (hs : s ≠ 0)
     (H : ∀ n : ℕ, h ^ n ∣ s ^ (n + 1)) : h.order ≤ s.order := by
   have hh : h ≠ 0 := by
     rintro rfl
     exact hs ((pow_eq_zero_iff two_ne_zero).mp (zero_dvd_iff.mp (by simpa using H 1)))
-  have fin : ∀ p : R⟦X⟧, p ≠ 0 → ∃ m : ℕ, p.order = m := fun p hp =>
+  have fin : ∀ p : R⟦X⟧, p ≠ 0 → ∃ m : ℕ, p.order = m := fun p hp ↦
     ⟨p.order.toNat, (ENat.natCast_toNat (order_eq_top.not.mpr hp)).symm⟩
   obtain ⟨m, hm⟩ := fin h hh
   obtain ⟨m', hm'⟩ := fin s hs
@@ -238,13 +190,13 @@ variable {K : Type*} [Field K]
 /-- Over a field, `K⟦X⟧` is a discrete valuation ring with valuation the order, so a nonzero power
 series divides another exactly when its order is no larger. -/
 private lemma dvd_iff_order_le {h s : K⟦X⟧} (hh : h ≠ 0) : h ∣ s ↔ h.order ≤ s.order := by
-  refine ⟨order_le_order_of_dvd, fun hle => ?_⟩
+  refine ⟨order_le_order_of_dvd, fun hle ↦ ?_⟩
   rcases eq_or_ne s 0 with rfl | hs
   · exact dvd_zero h
   obtain ⟨u, hu⟩ := isUnit_divided_by_X_pow_order hh
   have hX : h ∣ X ^ h.order.toNat :=
     ⟨↑u⁻¹, (Units.eq_mul_inv_iff_mul_eq u).mpr (by rw [hu]; exact X_pow_order_mul_divXPowOrder)⟩
-  exact hX.trans (X_pow_dvd_iff.mpr fun i hi => coeff_of_lt_order_toNat i
+  exact hX.trans (X_pow_dvd_iff.mpr fun i hi ↦ coeff_of_lt_order_toNat i
     (hi.trans_le (ENat.toNat_le_toNat hle (order_eq_top.not.mpr hs))))
 
 end Field
@@ -276,9 +228,9 @@ private lemma isIntegrallyClosed_of_forall_pow_dvd_pow_succ [IsDomain A]
   have hφh : algebraMap A (FractionRing A) h ≠ 0 := (map_ne_zero_iff _ hinj).2 hh
   choose num hnum using hpow
   have key : ∀ n, algebraMap A (FractionRing A) (num n)
-      = algebraMap A (FractionRing A) h * w ^ n := fun n => by rw [hnum n, Algebra.smul_def]
+      = algebraMap A (FractionRing A) h * w ^ n := fun n ↦ by rw [hnum n, Algebra.smul_def]
   obtain ⟨v, hv⟩ : h ∣ num 1 := by
-    refine H h (num 1) hh fun n => ⟨num (n + 1), hinj ?_⟩
+    refine H h (num 1) hh fun n ↦ ⟨num (n + 1), hinj ?_⟩
     rw [map_mul, map_pow, map_pow, key 1, key (n + 1), pow_one]
     ring
   exact ⟨v, mul_left_cancel₀ hφh (by rw [← map_mul, ← hv, key 1, pow_one])⟩
@@ -302,8 +254,8 @@ private lemma dvd_of_forall_pow_dvd_pow_succ {h s : R⟦X⟧} (hh : h ≠ 0)
     (map_ne_zero_iff _ hinj).2
   obtain ⟨V, hV⟩ : map (algebraMap R (FractionRing R)) h ∣ map (algebraMap R (FractionRing R)) s :=
     (dvd_iff_order_le (hne hh)).mpr <| order_le_order_of_forall_pow_dvd_pow_succ (hne hs)
-      fun n => by simpa only [← map_pow] using map_dvd (map (algebraMap R (FractionRing R))) (H n)
-  obtain ⟨v, hv⟩ := mem_map_range_of_forall_mul_pow_mem hh (V := V) fun n => by
+      fun n ↦ by simpa only [← map_pow] using map_dvd (map (algebraMap R (FractionRing R))) (H n)
+  obtain ⟨v, hv⟩ := mem_map_range_of_forall_mul_pow_mem hh (V := V) fun n ↦ by
     cases n with
     | zero => simp
     | succ n => exact mul_pow_succ_mem_range_of_pow_dvd_pow_succ _ (hne hh) hV (H n)
@@ -315,8 +267,8 @@ end
 it is integrally closed in its fraction field. Together with `PowerSeries.instIsNoetherianRing`
 and `PowerSeries.instIsDomain` this says that `R⟦X⟧` is a Noetherian normal domain. -/
 @[stacks 0BI0, ega "IV 21.13.9" "(iv)"]
-public instance instIsIntegrallyClosed {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
+instance instIsIntegrallyClosed {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R]
     [IsIntegrallyClosed R] : IsIntegrallyClosed R⟦X⟧ :=
-  isIntegrallyClosed_of_forall_pow_dvd_pow_succ fun _ _ hh H => dvd_of_forall_pow_dvd_pow_succ hh H
+  isIntegrallyClosed_of_forall_pow_dvd_pow_succ fun _ _ hh H ↦ dvd_of_forall_pow_dvd_pow_succ hh H
 
 end PowerSeries

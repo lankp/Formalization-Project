@@ -6,11 +6,15 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.MoreOnAlgebra.Devissage.CompactGeneratedNatTransLocallySmall
+public import Preliminaries.MoreOnAlgebra.Devissage.IsoLocusOfNatTrans
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 public import TriangulatedCategories.EquivalenceOn
 public import TriangulatedCategories.Generation.CompactAdjunction
 public import TriangulatedCategories.Generation.CompactObjects
 public import TriangulatedCategories.StacksBridges
+import TriangulatedCategories.Basic
+import TriangulatedCategories.WeakApproximability.Characterizations
+import TriangulatedCategories.WeakApproximability.CompactThick
 
 /-!
 # GL26 Lemma 10.9, categorical core: testing full faithfulness on compacts and on a generator
@@ -90,7 +94,8 @@ morphisms between objects of `P`. -/
 theorem fullyFaithfulOn_iff {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D} :
     FullyFaithfulOn P Q F ↔ (∀ X, P X → Q (F.obj X)) ∧
       ∀ X Y, P X → P Y → Function.Bijective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y)) :=
-  ⟨fun hF ↦ ⟨hF.choose, fun _ _ hX hY ↦ FullyFaithfulOn.map_bijective hF hX hY⟩,
+  ⟨fun hF ↦ ⟨(fullyFaithfulOn_iff_exists.1 hF).choose, fun _ _ hX hY ↦
+      FullyFaithfulOn.map_bijective hF hX hY⟩,
     fun ⟨h, hb⟩ ↦ fullyFaithfulOn_of_bijective h hb⟩
 
 /-- On properties satisfied by every object, "fully faithful on `P → Q`" is "fully faithful". -/
@@ -171,7 +176,7 @@ theorem _root_.DCAG.CategoricalPreliminaries.IsEquivalenceOn.isEquivalence_comp
     [R₁.Full] [R₁.Faithful] [R₂.Full] [R₂.Faithful]
     {F : C ⥤ D} (hF : IsEquivalenceOn R₁.essImage R₂.essImage F) :
     (R₁ ⋙ F ⋙ L₂).IsEquivalence := by
-  obtain ⟨h, _⟩ := hF
+  obtain ⟨h, _⟩ := isEquivalenceOn_iff_exists.1 hF
   have h₂ : (R₂.toEssImage ⋙ R₂.essImage.ι ⋙ L₂).IsEquivalence :=
     Functor.isEquivalence_of_iso (asIso adj.counit).symm
   have h₃ : (R₂.essImage.ι ⋙ L₂).IsEquivalence :=
@@ -194,7 +199,7 @@ morphisms from compact objects is zero. -/
 theorem isZero_of_forall_compact {G : C} (hGc : IsCompactAb.{w} G)
     (hG : IsZeroDetecting G) {Y : C}
     (hY : ∀ A : C, IsCompactAb.{w} A → ∀ a : A ⟶ Y, a = 0) : IsZero Y :=
-  hG fun n g ↦ hY _ (isCompactAb_shift _ n hGc) g
+  isZeroDetecting_iff.1 hG fun n g ↦ hY _ (isCompactAb_shift _ n hGc) g
 
 /-- **A morphism is invertible if it induces bijections on morphisms out of compact objects**,
 in a pretriangulated category with a compact generator (Stacks 09SJ):
@@ -205,7 +210,8 @@ theorem isIso_of_bijective_postcomp {G : C} (hGc : IsCompactAb.{w} G)
       Function.Bijective (fun a : A ⟶ X ↦ a ≫ f)) : IsIso f :=
   DCAG.CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
     (P := compactObjectProperty.{w} C)
-    (fun _ hY ↦ isZero_of_forall_compact hGc hG fun _ hA a ↦ hY a hA) f hf
+    (fun _ hY ↦ isZero_of_forall_compact hGc hG fun _ hA a ↦
+      hY a (compactObjectProperty_iff.2 hA)) f fun A hA ↦ hf A (compactObjectProperty_iff.1 hA)
 
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] in
 /-- GL26's generation by `G`, in the form of the hypothesis of AxiomMath's dévissage. -/
@@ -247,7 +253,8 @@ theorem isIso_unit_app_of_fullyFaithfulOn {G : C} (hGc : IsCompactAb.{w} G)
     funext a
     simp [Adjunction.homEquiv_unit]
   exact (congrArg Function.Bijective key).mpr
-    ((adj.homEquiv A (F.obj P)).bijective.comp (FullyFaithfulOn.map_bijective hF hA hP))
+    ((adj.homEquiv A (F.obj P)).bijective.comp (FullyFaithfulOn.map_bijective hF
+      (compactObjectProperty_iff.2 hA) (compactObjectProperty_iff.2 hP)))
 
 omit [Preadditive C] [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive D] [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -344,25 +351,30 @@ theorem isEquivalence_iff_isEquivalenceOn_compactObjectProperty
     DCAG.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated adj
   have : R.Additive := adj.right_adjoint_additive
   have hFc : ∀ A, compactObjectProperty.{w} C A → compactObjectProperty.{w} D (F.obj A) :=
-    fun _ hA ↦ isCompactAb_leftAdjoint_obj adj hA
+    fun _ hA ↦ compactObjectProperty_iff.2
+      (isCompactAb_leftAdjoint_obj adj (compactObjectProperty_iff.1 hA))
   constructor
   · intro _
     refine isEquivalenceOn_of_fullyFaithfulOn (fullyFaithfulOn_of_full_faithful hFc)
       fun Y hY ↦ ⟨R.obj Y, ?_, ⟨(asIso (adj.counit.app Y)).symm⟩⟩
     have : (adj.toEquivalence).functor.Additive := ‹F.Additive›
-    exact (isCompactAb_functor_obj_iff adj.toEquivalence (R.obj Y)).1
-      (isCompactAb_of_iso (asIso (adj.counit.app Y)).symm hY)
+    exact compactObjectProperty_iff.2 <|
+      (isCompactAb_functor_obj_iff adj.toEquivalence (R.obj Y)).1
+        (isCompactAb_of_iso (asIso (adj.counit.app Y)).symm (compactObjectProperty_iff.1 hY))
   · rw [DCAG.CategoricalPreliminaries.isEquivalenceOn_iff_exists_restrictFunctor]
     rintro ⟨hF, _⟩
     obtain ⟨hR, -⟩ :=
       DCAG.CategoricalPreliminaries.Adjunction.exists_restrictFunctor_iso_of_adjunction adj
         hF
-      (fun _ hY ↦ isZero_of_forall_compact hG₁c hG₁ fun _ hA a ↦ hY a hA)
+      (fun _ hY ↦ isZero_of_forall_compact hG₁c hG₁ fun _ hA a ↦
+        hY a (compactObjectProperty_iff.2 hA))
       (CategoryTheory.Adjunction.ofIsLeftAdjoint _)
     have := isIso_unit_of_generator adj hG₁c hG₁
-      (DCAG.CategoricalPreliminaries.Adjunction.isIso_unit_app_of_restrict adj hF hR hG₁c)
+      (DCAG.CategoricalPreliminaries.Adjunction.isIso_unit_app_of_restrict adj hF hR
+        (compactObjectProperty_iff.2 hG₁c))
     have := isIso_counit_of_generator adj hG₂c hG₂
-      (DCAG.CategoricalPreliminaries.Adjunction.isIso_counit_app_of_restrict adj hF hR hG₂c)
+      (DCAG.CategoricalPreliminaries.Adjunction.isIso_counit_app_of_restrict adj hF hR
+        (compactObjectProperty_iff.2 hG₂c))
     exact adj.toEquivalence.isEquivalence_functor
 
 /-! ### Lemma 10.9, categorical form -/
@@ -387,7 +399,8 @@ theorem fullyFaithful_tfae
     List.TFAE [F.Full ∧ F.Faithful, FullyFaithfulOn Q Q' F,
       FullyFaithfulOn (compactObjectProperty.{w} C) (compactObjectProperty.{w} D) F] := by
   tfae_have 1 → 2 := fun ⟨_, _⟩ ↦ fullyFaithfulOn_of_full_faithful hFQ
-  tfae_have 2 → 3 := fun h ↦ FullyFaithfulOn.mono h hQ hFc
+  tfae_have 2 → 3 := fun h ↦ FullyFaithfulOn.mono h hQ fun A hA ↦
+    compactObjectProperty_iff.2 (hFc A (compactObjectProperty_iff.1 hA))
   tfae_have 3 → 1 := fun h ↦ by
     have hη : ∀ P : C, IsCompactAb.{w} P → IsIso (adj.unit.app P) := fun _ hP ↦
       isIso_unit_app_of_fullyFaithfulOn adj hG₁c hG₁ h hP
@@ -430,7 +443,8 @@ theorem isEquivalence_tfae
     have hε : ∀ Y, Q' Y → IsIso (adj.counit.app Y) := fun Y hY ↦ by
       obtain ⟨X, -, ⟨e⟩⟩ := IsEquivalenceOn.exists_iso h hY
       exact adj.isIso_counit_app_of_iso e
-    have := isIso_counit_of_generator adj hG₂c hG₂ (hε G₂ (hQ' _ hG₂c))
+    have := isIso_counit_of_generator adj hG₂c hG₂ (hε G₂
+      (hQ' _ (compactObjectProperty_iff.2 hG₂c)))
     have : IsIso adj.unit := adj.unit_isIso_of_L_fully_faithful
     exact adj.toEquivalence.isEquivalence_functor
   tfae_finish

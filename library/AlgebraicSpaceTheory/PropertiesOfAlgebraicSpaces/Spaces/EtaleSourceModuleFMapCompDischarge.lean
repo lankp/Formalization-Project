@@ -2,91 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleSourceModuleFMapCompDischarge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSourceModulePullbackCompCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleFMapCompChartFormula
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardCompIsoSheafTransfer
 
 /-!
-# The chart formula for composition with the counit along an étale morphism
+# The sections of the pullback of a quasi-coherent module over affine charts
 
-Let `pU : X' ⟶ X` be an **étale** morphism of algebraic spaces over a scheme `S` of a big fppf
-site `B` and let `f : X ⟶ Y` be arbitrary.
-`AlgebraicGeometry.Space.ModuleFMapEtaleSourceCompCorrespondence`
-(`PropertiesOfAlgebraicSpaces/Spaces/EtaleSourceModulePullbackCompCorrespondence.lean`) asks
-for a bijection between linear maps of sections along `f` out of `p_{U*}N` and linear maps of
-sections along `p_U ≫ f` out of `N`, whose value at a chart diagram `e` is the counit of the
-direct image along `p_U` at the identity-vertical diagram of `e.U`, applied to the value of the
-given map at the source-postcomposed diagram of `e`.
-
-This file discharges it.  The bijection is composition with the counit, in the form
-`AlgebraicGeometry.Space.ModuleFMap.compOfIso` of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ModuleFMapCompChartFormula.lean`,
-taken at the comparison
-of direct images of Stacks 03LU in the transported form of
-`AlgebraicGeometry.Space.pushforwardModulesCompAt`; and the chart formula is the chart formula
-of that file, which holds on the chart diagrams over `p_U ≫ f` that factor through an étale
-chart of `X`.  Every chart diagram over `p_U ≫ f` does factor, `p_U` being étale: the chart of
-`X'` postcomposed with `p_U` is an étale chart of `X`, and the factorization is the identity
-followed by the vertical morphism of the diagram.  That is the whole of why étaleness of `p_U`
-is needed, and it is the reason the formula holds at *every* chart diagram here while the
-set-level formula `AlgebraicGeometry.Space.FMap.comp_app` holds only at the factoring ones.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `M` an `𝒪_Y`-module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.moduleFMapCompCounit`: composition with the counit of the direct image
-  along `p_U`, relative to a comparison of the direct images.
+* `AlgebraicGeometry.Space.moduleFMapCompCounit`: for `pU : X' ⟶ X`, the composition with the counit
+  of the direct image along `pU`, from morphisms from `M` to `pU_* N` along `f` to morphisms from
+  `M` to `N` along `pU ≫ f`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.bijective_moduleFMapCompCounit`: it is a bijection.
-* `AlgebraicGeometry.Space.moduleFMapCompCounit_app`: **its chart formula, at every chart diagram
-  over `p_U ≫ f`.**
-* `AlgebraicGeometry.Space.moduleFMapEtaleSourceCompCorrespondence`: so
-  `AlgebraicGeometry.Space.ModuleFMapEtaleSourceCompCorrespondence` holds.
-* `AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite`:
-  **the canonical base-change comparison at a quasi-coherent module over a diagram of affine
-  étale charts is bijective**, with no hypothesis beyond quasi-coherence of the module and
-  affineness of the two charts.  This is the chart bijectivity of Stacks 083K, and through
-  `AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_compCorrespondence` it is
-  what the correspondence above is carried for.
-
-## Implementation notes
-
-The comparison of direct images is a parameter throughout, and is instantiated to
-`AlgebraicGeometry.Space.pushforwardModulesCompAt` transported along
-`AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward` only inside the *theorem*
-`AlgebraicGeometry.Space.moduleFMapEtaleSourceCompCorrespondence`.  Naming that transported
-comparison as a definition of its own does not pass the kernel: Lean lifts the three equalities
-of functors out of the definition's value into auxiliary theorems, after which an argument's
-inferred type is no longer syntactically the parameter type and the structural shortcut is
-replaced by a full definitional check which reaches the comparison equivalence of Stacks 03G1
-and does not terminate.  Theorems are not subject to that lift, so the instantiation is free
-there.
-
-The composite chart diagram of the factorization is
-`AlgebraicGeometry.Space.ChartDiagram.comp` of the identity-vertical diagram and the
-source-postcomposed diagram, whose vertical morphism is `𝟙 ≫ e.g` and not `e.g`; the two
-diagrams are equal by `AlgebraicGeometry.Space.ChartDiagram.ext`, and the components are
-transported along that equality by `AlgebraicGeometry.Space.FMap.app_heq`, the components of a
-linear map of sections being the components of the `f`-map underlying it.
-
-The two directions of the module chart correspondence are used through
-`AlgebraicGeometry.Space.moduleFMapHom_injective` and
-`AlgebraicGeometry.Space.moduleFMapHom_modulePushforwardHomFMap` rather than through the
-coercion of `AlgebraicGeometry.Space.modulePushforwardHomEquiv`, so that no `Equiv` coercion has
-to be unfolded inside a larger term.
-
-Nothing here raises a compiler limit or disables a linter.
+* `AlgebraicGeometry.Space.isIso_modulePullbackEtaleSourceComparison`: for `pU` étale, the
+  comparison `(pU ≫ f)^* M ⟶ (f^* M)|_{X'}` is an isomorphism.
+* `AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite`: for
+  `M` quasi-coherent and an affine étale chart `U` of `X` above an affine étale chart `V` of `Y`,
+  the map `𝒪_X(U) ⊗ M(V) ⟶ (f^* M)(U)` is bijective.
 
 ## References
 
-* [Stacks Project, Tag 083K](https://stacks.math.columbia.edu/tag/083K)
+* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 * [Stacks Project, Tag 03G4](https://stacks.math.columbia.edu/tag/03G4)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
+* [Stacks Project, Tag 083K](https://stacks.math.columbia.edu/tag/083K)
 -/
 
 @[expose] public section
@@ -100,10 +50,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The two directions of the module chart correspondence, as plain functions -/
-
-/-- The morphism of modules of a linear map of sections determines it: the two directions of the
-module chart correspondence of Stacks 03G4 are mutually inverse. -/
+/-- A morphism of modules along `f` is determined by the morphism `G ⟶ f_* F` that it defines. -/
 theorem moduleFMapHom_injective (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
     (G : Modules.{u, u} B S hS Y.1 Y.2) :
     Function.Injective (moduleFMapHom B S hS f F G) :=
@@ -117,19 +64,17 @@ variable {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X) (f : X ⟶ Y)
     (ι : modulePushforward B S hS pU ⋙ modulePushforward B S hS f ≅
       modulePushforward B S hS (pU ≫ f))
 
-/-- **Composition with the counit of the direct image along `p_U`**: a linear map of sections
-along `f` out of `p_{U*}N` becomes a linear map of sections along `p_U ≫ f` out of `N`, by
-`AlgebraicGeometry.Space.ModuleFMap.compOfIso` at the counit of the chartwise universal property
-of the direct image along `p_U`. -/
+/-- The composition of a morphism from `M` to `pU_* N` along `f` with the counit of the direct image
+along `pU`, a morphism from `M` to `N` along `pU ≫ f`. -/
 noncomputable def moduleFMapCompCounit
     (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M) :
     ModuleFMap B S hS (pU ≫ f) N M :=
   ModuleFMap.compOfIso B S hS pU f N ((modulePushforward B S hS pU).obj N) M ξ
     (modulePushforwardCounit B S hS pU N) ι
 
-/-- Composition with the counit is, on morphisms of modules, composition with the comparison of
-the direct images: the morphism of modules of the counit is the identity. -/
-theorem moduleFMapCompHom_modulePushforwardCounit
+/-- On the morphisms to direct images, composition with the counit is composition with the
+isomorphism of `pU_*` followed by `f_*` with `(pU ≫ f)_*`. -/
+private theorem moduleFMapCompHom_modulePushforwardCounit
     (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M) :
     moduleFMapCompHom B S hS pU f N ((modulePushforward B S hS pU).obj N) M ξ
         (modulePushforwardCounit B S hS pU N) ι =
@@ -137,8 +82,8 @@ theorem moduleFMapCompHom_modulePushforwardCounit
   rw [moduleFMapCompHom_eq, moduleFMapHom_modulePushforwardCounit,
     CategoryTheory.Functor.map_id, Category.id_comp]
 
-/-- The morphism of modules of the composite with the counit is the morphism of modules of the
-given linear map of sections followed by the comparison of the direct images. -/
+/-- The morphism `M ⟶ (pU ≫ f)_* N` of the composite with the counit is that of the given morphism
+followed by the isomorphism of direct images. -/
 theorem moduleFMapHom_moduleFMapCompCounit
     (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M) :
     moduleFMapHom B S hS (pU ≫ f) N M (moduleFMapCompCounit B S hS pU f N M ι ξ) =
@@ -148,9 +93,8 @@ theorem moduleFMapHom_moduleFMapCompCounit
         (modulePushforwardCounit B S hS pU N) ι)).trans
     (moduleFMapCompHom_modulePushforwardCounit B S hS pU f N M ι ξ)
 
-/-- **Composition with the counit is a bijection.**  Its effect on morphisms of modules is
-composition with an isomorphism, and a linear map of sections is determined by its morphism of
-modules. -/
+/-- Composition with the counit of the direct image along `pU` is a bijection from morphisms along
+`f` to morphisms along `pU ≫ f`. -/
 theorem bijective_moduleFMapCompCounit :
     Function.Bijective (moduleFMapCompCounit B S hS pU f N M ι) := by
   have hhom := moduleFMapHom_moduleFMapCompCounit B S hS pU f N M ι
@@ -168,28 +112,22 @@ theorem bijective_moduleFMapCompCounit :
         ((modulePushforward B S hS pU).obj N) M _)) ?_
     rw [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
 
-/-! ### The chart formula -/
-
 variable (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom)
 
-/-- Every chart diagram over `p_U ≫ f` factors through the étale chart of `X` obtained by
-postcomposing its own chart of `X'` with `p_U`, by the identity followed by its own vertical
-morphism: the composite of the identity-vertical diagram of `e.U` and the source-postcomposed
-diagram of `e` is `e` itself. -/
-theorem chartDiagram_comp_etaleUnit_postcompSource :
+/-- For `pU` étale, a chart diagram `e` over `pU ≫ f` is the composite of the diagram of the
+identity of `e.U` and the diagram `ChartDiagram.postcompSource` over `f`. -/
+private theorem chartDiagram_comp_etaleUnit_postcompSource :
     ChartDiagram.comp B S hS pU f (ChartDiagram.etaleUnit B S hS pU hU e.U).g
         (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e).g
         (ChartDiagram.etaleUnit B S hS pU hU e.U).comm
         (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e).comm = e :=
   ChartDiagram.ext B S hS _ _ rfl rfl (heq_of_eq (Category.id_comp e.g))
 
-/-- **The chart formula for composition with the counit.**  At every chart diagram over
-`p_U ≫ f`, the composite is the counit of the direct image along `p_U` at the identity-vertical
-diagram of `e.U`, applied to the value of the given linear map of sections at the
-source-postcomposed diagram of `e`. -/
+/-- The value of the composite with the counit at a chart diagram `e` over `pU ≫ f` is the counit
+applied to the value of the given morphism at the diagram `ChartDiagram.postcompSource`. -/
 theorem moduleFMapCompCounit_app
     (hι : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map (ι.hom.app N) =
-      (smallToposMorphismTypeU_comp B S hS pU f).hom.app
+      (smallToposMorphismTypeUComp B S hS pU f).hom.app
         ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).obj N))
     (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M)
     (s : M.val.obj (op e.V)) :
@@ -206,56 +144,43 @@ theorem moduleFMapCompCounit_app
     (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e).comm
     N ((modulePushforward B S hS pU).obj N) M ξ (modulePushforwardCounit B S hS pU N) ι hι s
 
-/-- **The correspondence asked for by
-`AlgebraicGeometry.Space.ModuleFMapEtaleSourceCompCorrespondence`, at one pair of modules and
-relative to a comparison of the direct images.**  The conclusion does not mention the
-comparison, so instantiating it costs nothing. -/
-theorem exists_bijective_moduleFMapCompCounit
-    (hι : (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map (ι.hom.app N) =
-      (smallToposMorphismTypeU_comp B S hS pU f).hom.app
-        ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).obj N)) :
-    ∃ Ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M →
-        ModuleFMap B S hS (pU ≫ f) N M,
-      Function.Bijective Ξ ∧
-        ∀ (ξ : ModuleFMap B S hS f ((modulePushforward B S hS pU).obj N) M)
-          (e : ChartDiagram B S hS X'.1 Y.1 (pU ≫ f).hom) (s : M.val.obj (op e.V)),
-          (Ξ ξ).app e s =
-            (modulePushforwardCounit B S hS pU N).app
-              (ChartDiagram.etaleUnit B S hS pU hU e.U)
-              (ξ.app (ChartDiagram.postcompSource B S hS pU f hU (pU ≫ f) rfl e) s) :=
-  ⟨moduleFMapCompCounit B S hS pU f N M ι,
-    bijective_moduleFMapCompCounit B S hS pU f N M ι,
-    fun ξ e s ↦ moduleFMapCompCounit_app B S hS pU f hU N M ι e hι ξ s⟩
+/-- For `pU` étale, composition with the comparison `(pU ≫ f)^* M ⟶ (f^* M)|_{X'}` is a bijection on
+morphisms to every module. -/
+theorem bijective_comp_modulePullbackEtaleSourceComparison :
+    Function.Bijective
+      (fun u : (etaleModulePullback B S hS pU hU).obj ((modulePullback B S hS f).obj M) ⟶ N ↦
+        modulePullbackEtaleSourceComparison B S hS pU f hU (pU ≫ f) rfl M ≫ u) := by
+  let ι := modulePushforwardCompIso B S hS pU f
+  have key := modulePullbackFMapEquiv_comp_modulePullbackEtaleSourceComparison
+    B S hS pU f hU M N (moduleFMapCompCounit B S hS pU f N M ι)
+      fun ξ e s ↦ moduleFMapCompCounit_app B S hS pU f hU N M ι e
+        (moduleSheafFunctor_map_modulePushforwardCompIso_hom_app B S hS pU f N) ξ s
+  refine ((modulePullbackFMapEquiv B S hS (pU ≫ f) N M).comp_bijective _).1 ?_
+  rw [show _ ∘ _ = _ from funext key]
+  exact (bijective_moduleFMapCompCounit B S hS pU f N M ι).comp
+    (bijective_moduleFMapOfEtaleSourceHom B S hS pU f hU M N)
+
+/-- For `pU` étale and `k = pU ≫ f`, the comparison `k^* M ⟶ (f^* M)|_{X'}` is an isomorphism. -/
+theorem isIso_modulePullbackEtaleSourceComparison (k : X' ⟶ Y) (hk : pU ≫ f = k) :
+    IsIso (modulePullbackEtaleSourceComparison B S hS pU f hU k hk M) := by
+  subst hk
+  exact isIso_of_coyoneda_map_bijective _ fun N ↦
+    bijective_comp_modulePullbackEtaleSourceComparison B S hS pU f hU N M
+
+/-- For `pU` étale and `k = pU ≫ f`, the comparison `k^* M ⟶ (f^* M)|_{X'}` is bijective on the
+sections over every chart. -/
+theorem bijective_modulePullbackEtaleSourceComparison_val_app (k : X' ⟶ Y) (hk : pU ≫ f = k)
+    (W : SmallEtale B S hS X'.1) :
+    Function.Bijective
+      ((modulePullbackEtaleSourceComparison B S hS pU f hU k hk M).val.app (op W)) :=
+  have := isIso_modulePullbackEtaleSourceComparison B S hS pU f hU M k hk
+  SheafOfModules.bijective_iso_hom_val_app
+    (asIso (modulePullbackEtaleSourceComparison B S hS pU f hU k hk M)) (op W)
 
 end Source
 
-/-- **The chart formula for composition with the counit of a direct image along an étale
-morphism holds.**  The bijection is composition with the counit at the comparison
-`p_{U*} ∘ f_* ≅ (p_U ≫ f)_*` of Stacks 03LU, whose underlying map of sheaves of sets is the
-geometric comparison of Stacks 03G2, part (3), by
-`AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforwardCompIso_hom_app`; and its chart
-formula is the chart formula of `AlgebraicGeometry.Space.ModuleFMap.compOfIso`, which applies at
-every chart diagram over `p_U ≫ f` because `p_U` is étale and every such diagram therefore
-factors through an étale chart of `X`. -/
-theorem moduleFMapEtaleSourceCompCorrespondence {X' : AlgebraicSpaces B S hS} (pU : X' ⟶ X)
-    (f : X ⟶ Y) (hU : IsEtale B S hS pU.hom) :
-    ModuleFMapEtaleSourceCompCorrespondence B S hS pU f hU :=
-  ⟨fun N M ↦ exists_bijective_moduleFMapCompCounit B S hS pU f hU N M
-    (modulePushforwardCompIso B S hS pU f)
-    (moduleSheafFunctor_map_modulePushforwardCompIso_hom_app B S hS pU f N)⟩
-
-/-- **The canonical base-change comparison at a quasi-coherent module over a diagram of affine
-étale charts is bijective.**  For a morphism `f : X ⟶ Y` of algebraic spaces, a quasi-coherent
-`𝒪_Y`-module `M` and a diagram `d` of affine étale scheme charts over `f`, the sections of
-`f^*M` over `d.U` are the base change of the sections of `M` over `d.V` along the pullback of
-regular functions, by the canonical comparison
-`AlgebraicGeometry.Space.modulePullbackChartBaseChange`.
-
-This is the chart bijectivity of Stacks 083K.  No presentation of `M` is assumed and no
-hypothesis beyond quasi-coherence of the module and affineness of the two charts is carried: the
-chart formula for composition with the counit along the étale structure morphism of `d.U`, which
-`AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_compCorrespondence` consumes,
-is `AlgebraicGeometry.Space.moduleFMapEtaleSourceCompCorrespondence`. -/
+/-- Let `M` be a quasi-coherent `𝒪_Y`-module and `d` a diagram of affine étale charts over
+`f : X ⟶ Y`. The comparison `𝒪_X(d.U) ⊗ M(d.V) ⟶ (f^* M)(d.U)` is bijective. -/
 theorem bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite (f : X ⟶ Y)
     (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
     (d : ChartDiagram B S hS X.1 Y.1 f.hom)
@@ -263,10 +188,11 @@ theorem bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite (f : X 
     (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS f d
     Function.Bijective (modulePullbackChartBaseChange B S hS f M d) :=
-  bijective_modulePullbackChartBaseChange_of_compCorrespondence B S hS f M hM d haU haV
-    (moduleFMapEtaleSourceCompCorrespondence B S hS (chartToSpace B S hS X d.U) f
-      (isEtale_chartToSpace B S hS X d.U))
+  bijective_modulePullbackChartBaseChange_of_bijective_etaleSource B S hS f M hM d haU haV
+    (bijective_modulePullbackEtaleSourceComparison_val_app B S hS
+      (chartToSpace B S hS X d.U) f (isEtale_chartToSpace B S hS X d.U) M
+      (chartSpaceMapOver B S hS d.g ≫ chartToSpace B S hS Y d.V)
+      (chartSpaceMapOver_comp_chartToSpace B S hS f d.g d.comm.symm).symm
+      (chartSpaceIdChartDiagram B S hS f d).U)
 
 end AlgebraicGeometry.Space
-
-end

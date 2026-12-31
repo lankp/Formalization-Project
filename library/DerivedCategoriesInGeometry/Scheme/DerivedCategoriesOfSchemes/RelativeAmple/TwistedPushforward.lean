@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeAmple.AcyclicPushforward
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.CohomologyOfSchemes.AmpleNonvanishing.DerivedTwistHypercohomology
@@ -107,7 +109,7 @@ theorem isQuasicoherent_homology_twistedPushforward [QuasiCompact q] [QuasiSepar
     (hD : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj D).IsCoherent) (i : ℤ) :
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       (twistedPushforward q L l D)).IsQuasicoherent := by
-  refine isQuasicoherent_derivedPushforward_affineLocal q ⟨_, fun j ↦ ?_⟩ i
+  refine isQuasicoherent_derivedPushforward q ⟨_, fun j ↦ ?_⟩ i
   obtain ⟨e⟩ := nonempty_homology_derivedTensor_singleFunctor_iso D (tensorPowModule X L l) j
   have := hD j
   have := DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.isQuasicoherent_tensorPowTwist
@@ -176,7 +178,7 @@ theorem exists_isZero_homology_twistedPushforward_iff :
   have key (j : ℤ) := by
     have := hcoh j
     have : ((DerivedCategory.homologyFunctor X.Modules j).obj D).IsQuasicoherent :=
-      isQuasicoherent_of_isCoherent _
+      SheafOfModules.isQuasicoherent_of_isCoherent _
     have : SheafOfModules.IsFiniteType.{u, u, u}
         ((DerivedCategory.homologyFunctor X.Modules j).obj D) :=
       SheafOfModules.IsCoherent.isFiniteType

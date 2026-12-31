@@ -2,36 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/TotalComplexMono.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.TotalComplexLocalSections
-public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
-public import Preliminaries.ModulesOnSites.Colimits
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 
 /-!
-# The total tensor complex preserves degreewise monomorphisms against flat terms
+# The total tensor product with a complex of flat modules preserves monomorphisms
 
-Let `j : 𝒦 ⟶ ℳ` be a map of cochain complexes of `O`-modules which is a monomorphism in every
-degree, and let `𝒩` be a complex all of whose terms are flat. Then `Tot(j ⊗ 𝒩)` is a
-monomorphism in every degree.
+Let `j : K ⟶ A` be a morphism of complexes of `O`-modules that is a monomorphism in every degree,
+and let `B` be a complex of flat modules. Then `Tot(j ⊗ B)` is a monomorphism in every degree.
 
 ## Main results
 
-* `DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f`: the statement above, over the site
-  of opens of a space.
-* `DCAG.Cohomology.LeftDualPerfect.mono_whiskerRight_of_isFlat_general` and
-  `DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general`: the same two over an
-  arbitrary small site.
-
-## Implementation notes
-
-The total tensor complex is spelled `HomologicalComplex.mapBifunctorMap`. The other spelling,
-`AlgebraicGeometry.RingedSite.tensorTotal`, totalises the presheaf-level tensor products and
-sheafifies afterwards; the two are identified by
-`AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex`.
+* `DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f`: the statement on a space.
+* `DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general`: the statement on a small site.
 
 ## References
 
@@ -99,15 +86,14 @@ private theorem mono_mapBifunctorMap_f_aux {C : Type u} [SmallCategory.{u} C]
   refine MorphismProperty.colimitsOfShape_le (W := MorphismProperty.monomorphisms (Mod R))
     (J := Discrete {ij : ℤ × ℤ // ij.1 + ij.2 = n}) _
     (MorphismProperty.colimitsOfShape.mk' _ _ _ _ hc₁ hc₂
-      (Discrete.natTrans fun ij => ((curriedTensor (Mod R)).map (j.f ij.as.1.1)).app
-        (B.X ij.as.1.2)) (fun ij => mono_whiskerRight_of_isFlat_aux _ _ (hB _)) _ fun ij => ?_)
+      (Discrete.natTrans fun ij ↦ ((curriedTensor (Mod R)).map (j.f ij.as.1.1)).app
+        (B.X ij.as.1.2)) (fun ij ↦ mono_whiskerRight_of_isFlat_aux _ _ (hB _)) _ fun ij ↦ ?_)
   have e := HomologicalComplex.ι_mapBifunctorMap j (𝟙 B) (curriedTensor (Mod R))
     (ComplexShape.up ℤ) ij.as.1.1 ij.as.1.2 n (by simpa using ij.as.2)
   rwa [HomologicalComplex.id_f, CategoryTheory.Functor.map_id, Category.id_comp] at e
 
-/-- **The total tensor complex preserves monomorphisms against flat terms.** If `j : K ⟶ A` is
-injective in every degree and every term of `B` is flat, then `Tot(j ⊗ B)` is injective in every
-degree. -/
+/-- If `j : K ⟶ A` is a monomorphism in every degree and the terms of `B` are flat, then
+`Tot(j ⊗ B)` is a monomorphism in every degree. -/
 theorem mono_mapBifunctorMap_f {K A B : CochainComplex (Mod R) ℤ} (j : K ⟶ A)
     [∀ p, Mono (j.f p)]
     (hB : ∀ q, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) (B.X q)) (n : ℤ) :
@@ -117,7 +103,7 @@ theorem mono_mapBifunctorMap_f {K A B : CochainComplex (Mod R) ℤ} (j : K ⟶ A
 
 section AnySite
 
-/-! ### The same two statements over an arbitrary small site -/
+/-! ### Small sites -/
 
 variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   {R : Sheaf J CommRingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
@@ -143,9 +129,8 @@ local instance isStableUnderCoproductsOfShape_monomorphisms_general (K : Type) :
     HasExactColimitsOfShape.preservesFiniteLimits
   infer_instance
 
-/-- **The total tensor complex preserves monomorphisms against flat terms**, over an arbitrary
-small site. If `j : K ⟶ A` is injective in every degree and every term of `B` is flat, then
-`Tot(j ⊗ B)` is injective in every degree. -/
+/-- On a small site, if `j : K ⟶ A` is a monomorphism in every degree and the terms of `B` are flat,
+then `Tot(j ⊗ B)` is a monomorphism in every degree. -/
 theorem mono_mapBifunctorMap_f_general {K A B : CochainComplex (Mod R) ℤ} (j : K ⟶ A)
     [∀ p, Mono (j.f p)]
     (hB : ∀ q, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) (B.X q)) (n : ℤ) :

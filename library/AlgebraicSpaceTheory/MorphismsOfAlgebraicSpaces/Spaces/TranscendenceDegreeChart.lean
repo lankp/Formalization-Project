@@ -2,30 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TranscendenceDegreeChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeDimensionChart
 
 /-!
-# Reading the transcendence degree at a point off a single étale chart
+# The transcendence degree on one étale chart
 
-The transcendence degree of a point of a morphism of algebraic spaces over its image, the third
-of the three invariants of Stacks 04NM, is defined by the germ property of Tag 04NK holding in
-every pointed pair of étale charts at the point. This file reads it off one chart, as the
-residue field transcendence degree of the chart morphism at the chart point.
+The transcendence degree of a point over its image is that of the residue field extension on one
+étale chart.
 
 ## Main results
 
-* `AlgebraicGeometry.MorphismOfGerms.hasResidueFieldTranscendenceDegree_ofSchemeHom` and
-  `AlgebraicGeometry.MorphismOfGerms.hasResidueFieldTranscendenceDegree_ofSchemeHom_iff`: the
-  germ morphism induced by a morphism of schemes `f` at `x` has residue-field transcendence
-  degree the transcendence degree of the residue field extension of `f` at `x`.
-* `AlgebraicGeometry.Space.hasTranscendenceDegreeAt_iff_of_chart` and
-  `AlgebraicGeometry.Space.hasTranscendenceDegreeAt_pointsMap_iff`: the transcendence degree at
-  a point of a morphism of algebraic spaces is the residue field transcendence degree of the
-  chart morphism of any pointed étale chart at the point.
+* `AlgebraicGeometry.MorphismOfGerms.hasResidueFieldTranscendenceDegree_ofSchemeHom_iff`: the
+  transcendence degree of the germ of a morphism of schemes.
+* `AlgebraicGeometry.Space.hasTranscendenceDegreeAt_iff_of_chart`,
+  `AlgebraicGeometry.Space.hasTranscendenceDegreeAt_pointsMap_iff`: the transcendence degree on one
+  chart.
 
 ## References
 
@@ -42,8 +38,8 @@ universe u
 
 namespace AlgebraicGeometry.MorphismOfGerms
 
-/-- Restricting the source of a morphism of schemes along an open immersion does not change the
-transcendence degree of the residue field extension at a point. -/
+/-- Restriction of the source to an open subscheme does not change the transcendence degree of the
+residue field extension at a point. -/
 private theorem trdeg_residueField_comp_isOpenImmersion {X Y Z : Scheme.{u}} (j : Z ⟶ X)
     [IsOpenImmersion j] (f : X ⟶ Y) (z : Z) :
     letI : Algebra (Y.residueField (f (j z))) (X.residueField (j z)) :=
@@ -67,10 +63,8 @@ private theorem trdeg_residueField_comp_isOpenImmersion {X Y Z : Scheme.{u}} (j 
           ((f.residueFieldMap (j z)).hom k) }
   exact e.trdeg_eq
 
-/-- **Stacks 04NK for the germ of a morphism of schemes.** The germ morphism induced by `f` at
-`x` has residue-field transcendence degree the transcendence degree of the residue field of `X`
-at `x` over the residue field of `Y` at `f x`. -/
-public theorem hasResidueFieldTranscendenceDegree_ofSchemeHom {X Y : Scheme.{u}} (f : X ⟶ Y)
+/-- The transcendence degree of the germ of `f` at `x` is that of `κ(x)` over `κ(f x)`. -/
+theorem hasResidueFieldTranscendenceDegree_ofSchemeHom {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) :
     letI := (f.residueFieldMap x).hom.toAlgebra
     HasResidueFieldTranscendenceDegree
@@ -83,10 +77,9 @@ public theorem hasResidueFieldTranscendenceDegree_ofSchemeHom {X Y : Scheme.{u}}
   exact congrArg Cardinal.toENat
     (trdeg_residueField_comp_isOpenImmersion X.topIso.hom f (⟨x, by simp⟩ : (⊤ : X.Opens)))
 
-/-- **Stacks 04NK read off a morphism of schemes.** The germ morphism induced by `f` at `x` has
-residue-field transcendence degree `r` exactly when the residue field extension of `f` at `x`
-has transcendence degree `r`. -/
-public theorem hasResidueFieldTranscendenceDegree_ofSchemeHom_iff {X Y : Scheme.{u}} (f : X ⟶ Y)
+/-- The germ of `f` at `x` has transcendence degree `r` if and only if `κ(x)` has transcendence
+degree `r` over `κ(f x)`. -/
+theorem hasResidueFieldTranscendenceDegree_ofSchemeHom_iff {X Y : Scheme.{u}} (f : X ⟶ Y)
     (x : X) (r : ℕ∞) :
     letI := (f.residueFieldMap x).hom.toAlgebra
     HasResidueFieldTranscendenceDegree r (ofSchemeHom f x) ↔
@@ -106,10 +99,8 @@ open CategoryTheory
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The chart equation for Tag 04NM, transcendence degree at a point.** The transcendence
-degree of a point of a morphism of algebraic spaces over its image is `r` exactly when the
-residue field extension of the chart morphism of one pointed étale chart has transcendence
-degree `r` at the chart point. -/
+/-- **Stacks 04NM**, on one chart. The transcendence degree of `x` over its image is `r` if and only
+if this holds for the residue fields at the point of a chart at `x`. -/
 theorem hasTranscendenceDegreeAt_iff_of_chart (r : ℕ∞) (f : F ⟶ G) (x : points B S hS F)
     (c : EtaleChartAtPoint B S hS f x) :
     HasTranscendenceDegreeAt B S hS f x r ↔
@@ -126,10 +117,9 @@ theorem hasTranscendenceDegreeAt_iff_of_chart (r : ℕ∞) (f : F ⟶ G) (x : po
     (MorphismOfGerms.residueFieldTranscendenceDegree_isEtaleLocalOnSourceAndTarget r)
     f x c d).mp (key.mpr hc)⟩
 
-/-- **The chart equation for Tag 04NM at a point of the chart.** For a commuting square of étale
-charts and a point `u` of the source chart, the transcendence degree of the point of the space
-below `u` over its image is `r` exactly when the residue field extension of the chart morphism
-at `u` has transcendence degree `r`. -/
+/-- **Stacks 04NM**, at a point of a chart. The transcendence degree of the image of `u ∈ U` over
+its image in `Y` is `r` if and only if this holds for the residue fields at `u` on the chart `U ⟶
+V`. -/
 theorem hasTranscendenceDegreeAt_pointsMap_iff (r : ℕ∞) (f : F ⟶ G)
     (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ F) (b : yoneda.obj V ⟶ G) (h : U ⟶ V)
     (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})

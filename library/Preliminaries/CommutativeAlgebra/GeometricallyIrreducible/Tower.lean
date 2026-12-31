@@ -2,55 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyIrreducible/Tower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.RingTheory.Flat.TorsionFree
 public import Preliminaries.CommutativeAlgebra.GeometricallyIrreducible.Defs
-import Preliminaries.CommutativeAlgebra.GeometricallyIrreducible.Criteria
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Polynomial.IsIntegral
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
-import Mathlib.RingTheory.TotallySplit
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.ReduceModChar
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.GeometricallyIrreducible.SeparableClosure.SeparablyClosedBase
+import Mathlib.RingTheory.Etale.Field
 
 /-!
-# Geometric irreducibility of towers and of field extensions
-
-Let `k` be a field. A `k`-algebra is geometrically irreducible when the spectrum of its base change
-along every field extension of `k` is an irreducible topological space [stacks, 037L]. This file
-proves:
-
-* in a tower `k → K → S` in which `k` and `K` are fields, if `K/k` is geometrically irreducible and
-  `S` is geometrically irreducible over `K`, then `S` is geometrically irreducible over `k`;
-* a field extension `K/k` in which `k` is algebraically closed is geometrically irreducible;
-* a field extension `K/k` is geometrically irreducible if and only if every element of `K`
-  separably algebraic over `k` lies in `k`.
+# Geometric irreducibility in towers and of field extensions
 
 ## Main results
 
-* `Algebra.IsGeometricallyIrreducible.trans`: geometric irreducibility is transitive in a tower
-  `k → K → S` over fields `k` and `K`.
-* `Algebra.IsGeometricallyIrreducible.of_algebraicClosure_eq_bot`: a field extension `K/k` with
-  `algebraicClosure k K = ⊥` is geometrically irreducible over `k`.
-* `separableClosure.eq_bot_iff_geometricallyIrreducible`: the separable closure of `k` in `K` is
-  trivial if and only if `K/k` is geometrically irreducible.
-* `DCAG.Irreducibility.TrivialSepClosure.isGeometricallyIrreducible_of_injective`: a subalgebra
-  of a geometrically irreducible `k`-algebra is geometrically irreducible.
-
-## Implementation notes
-
-`Algebra.IsGeometricallyIrreducible` abbreviates the morphism property
-`AlgebraicGeometry.GeometricallyIrreducible` for a structure morphism of affine schemes, so the
-rings involved lie in one universe. The tower is spelled with `IsScalarTower k K S`, so that the
-conclusion is about `algebraMap k S` itself. "`k` is algebraically closed in `K`" is spelled
-`algebraicClosure k K = ⊥`, and "every element of `K` separably algebraic over `k` lies in `k`" is
-spelled `separableClosure k K = ⊥`.
+* `Algebra.IsGeometricallyIrreducible.trans`: let `K/k` be a field extension. If `K` is
+  geometrically irreducible over `k` and `S` over `K`, then `S` is geometrically irreducible over
+  `k`.
+* `Algebra.IsGeometricallyIrreducible.of_algebraicClosure_eq_bot`: if `k` is algebraically closed in
+  `K`, then `K` is geometrically irreducible over `k`.
+* `separableClosure.eq_bot_iff_geometricallyIrreducible`: `k` is separably closed in `K` if and only
+  if `K` is geometrically irreducible over `k`.
+* `DCAG.Irreducibility.TrivialSepClosure.isGeometricallyIrreducible_of_injective`: a subalgebra of a
+  geometrically irreducible `k`-algebra is geometrically irreducible.
 
 ## References
 
@@ -80,7 +56,7 @@ private theorem specMap_algebraMap_eq_comp (R A B : Type u) [CommRing R] [CommRi
 /-- Let `K/k` be a geometrically irreducible field extension and let `S` be a geometrically
 irreducible `K`-algebra. Then `S` is geometrically irreducible over `k`. -/
 @[stacks 0G30]
-public theorem _root_.Algebra.IsGeometricallyIrreducible.trans (k K S : Type u) [Field k] [Field K]
+theorem _root_.Algebra.IsGeometricallyIrreducible.trans (k K S : Type u) [Field k] [Field K]
     [CommRing S] [Algebra k K] [Algebra K S] [Algebra k S] [IsScalarTower k K S]
     [Algebra.IsGeometricallyIrreducible k K] [Algebra.IsGeometricallyIrreducible K S] :
     Algebra.IsGeometricallyIrreducible k S := by
@@ -89,89 +65,7 @@ public theorem _root_.Algebra.IsGeometricallyIrreducible.trans (k K S : Type u) 
 
 end DCAG.Irreducibility.TowerTransitivity
 
-@[expose] public section
-
-end
-
-/-! ### Extensions in which the base is algebraically closed -/
-
-namespace DCAG.Irreducibility.TrivialAlgClosure
-
-open Polynomial TensorProduct
-
-section Polynomials
-
-variable {k K : Type*} [Field k] [Field K] [Algebra k K]
-
-/-- If `k` is algebraically closed in `K`, then a monic divisor in `K[X]` of a monic polynomial
-coming from `k[X]` already comes from a monic polynomial in `k[X]`. -/
-private theorem exists_monic_map_eq_of_monic_of_dvd_map (h : algebraicClosure k K = ⊥) {p : k[X]}
-    (hp : p.Monic) {q : K[X]} (hq : q.Monic) (hdvd : q ∣ p.map (algebraMap k K)) :
-    ∃ q₀ : k[X], q₀.Monic ∧ q₀.map (algebraMap k K) = q := by
-  have hlifts : q ∈ lifts (algebraMap k K) := (lifts_iff_coeff_lifts q).mpr fun n =>
-    IntermediateField.mem_bot.mp (h ▸ mem_algebraicClosure_iff.mpr
-      (Polynomial.isIntegral_coeff_of_dvd p q hp hq hdvd n).isAlgebraic)
-  obtain ⟨q₀, hmap, -, hmonic⟩ := lifts_and_degree_eq_and_monic hlifts hq
-  exact ⟨q₀, hmonic, hmap⟩
-
-/-- If `k` is algebraically closed in `K`, then a monic irreducible polynomial over `k` stays
-irreducible over `K`. -/
-private theorem irreducible_map_of_algebraicClosure_eq_bot (h : algebraicClosure k K = ⊥)
-    {p : k[X]} (hp : p.Monic) (hirr : Irreducible p) :
-    Irreducible (p.map (algebraMap k K)) := by
-  have hinj := Polynomial.map_injective (algebraMap k K) (algebraMap k K).injective
-  rw [Polynomial.irreducible_of_monic (hp.map _)
-    fun h1 => hirr.ne_one (hinj (by rw [h1, Polynomial.map_one]))]
-  intro a b ha hb hab
-  obtain ⟨A, hA, hAa⟩ := exists_monic_map_eq_of_monic_of_dvd_map h hp ha (Dvd.intro _ hab)
-  obtain ⟨B, hB, hBb⟩ := exists_monic_map_eq_of_monic_of_dvd_map h hp hb (Dvd.intro_left _ hab)
-  have hABp : A * B = p := hinj (by rw [Polynomial.map_mul, hAa, hBb, hab])
-  exact ((Polynomial.irreducible_of_monic hp hirr.ne_one).mp hirr A B hA hB hABp).imp
-    (fun h1 => by rw [← hAa, h1, Polynomial.map_one])
-    (fun h1 => by rw [← hBb, h1, Polynomial.map_one])
-
-end Polynomials
-
-/-- Let the `k`-algebra `k'` be generated by an element `α` whose minimal polynomial stays
-irreducible over the extension `K/k`. Then `K ⊗[k] k'` is a domain. -/
-private theorem isDomain_tensorProduct_of_irreducible_map {k K k' : Type*} [Field k] [Field K]
-    [Algebra k K] [Field k'] [Algebra k k'] {α : k'} (hα : Algebra.adjoin k {α} = ⊤)
-    (hirr : Irreducible ((minpoly k α).map (algebraMap k K))) : IsDomain (K ⊗[k] k') := by
-  have : Fact (Irreducible ((minpoly k α).map (algebraMap k K))) := ⟨hirr⟩
-  have haeval : aeval ((1 : K) ⊗ₜ[k] α) ((minpoly k α).map (algebraMap k K)) = 0 := by
-    rw [aeval_map_algebraMap K, ← Algebra.TensorProduct.includeRight_apply, aeval_algHom_apply,
-      minpoly.aeval, map_zero]
-  set ψ := AdjoinRoot.liftAlgHom ((minpoly k α).map (algebraMap k K))
-    (Algebra.ofId K (K ⊗[k] k')) (1 ⊗ₜ[k] α) (by simpa [aeval_def] using haeval) with hψ
-  have hgen : Algebra.adjoin K {(1 : K) ⊗ₜ[k] α} = ⊤ := by
-    simpa using Algebra.TensorProduct.adjoin_one_tmul_image_eq_top (A := K) {α} hα
-  have hsurj : Function.Surjective ψ := (AlgHom.range_eq_top ψ).mp <| top_le_iff.mp <| hgen ▸
-    Algebra.adjoin_le (Set.singleton_subset_iff.mpr ⟨AdjoinRoot.root _, by simp [hψ]⟩)
-  have e : AdjoinRoot ((minpoly k α).map (algebraMap k K)) ≃ₐ[K] K ⊗[k] k' :=
-    AlgEquiv.ofBijective ψ ⟨ψ.toRingHom.injective, hsurj⟩
-  exact e.symm.toRingEquiv.injective.isDomain
-
-/-- Let `K/k` be a field extension. If `k` is algebraically closed in `K`, that is, if the relative
-algebraic closure `algebraicClosure k K` is trivial, then `K` is geometrically irreducible over
-`k`. -/
-@[stacks 037P]
-public theorem _root_.Algebra.IsGeometricallyIrreducible.of_algebraicClosure_eq_bot (k K : Type u)
-    [Field k] [Field K] [Algebra k K] (h : algebraicClosure k K = ⊥) :
-    Algebra.IsGeometricallyIrreducible k K := by
-  refine ((AlgebraicGeometry.geometricallyIrreducible_tfae k K (SeparableClosure k)
-    (AlgebraicClosure k)).out 2 5).mp ?_
-  intro k' _ _ _ _
-  obtain ⟨α, hα⟩ := Field.exists_primitive_element k k'
-  have hint : IsIntegral k α := IsIntegral.of_finite k α
-  have : IsDomain (K ⊗[k] k') := isDomain_tensorProduct_of_irreducible_map
-    (by rw [← IntermediateField.adjoin_simple_toSubalgebra_of_isAlgebraic hint.isAlgebraic, hα,
-      IntermediateField.top_toSubalgebra])
-    (irreducible_map_of_algebraicClosure_eq_bot h (minpoly.monic hint) (minpoly.irreducible hint))
-  infer_instance
-
-end DCAG.Irreducibility.TrivialAlgClosure
-
-/-! ### Extensions with trivial separable closure of the base -/
+/-! ### Field extensions -/
 
 namespace DCAG.Irreducibility.TrivialSepClosure
 
@@ -232,66 +126,42 @@ private theorem finrank_eq_one_of_irreducibleSpace (k L : Type u) [Field k] [Fie
   simpa using (AlgEquiv.ofBijective (Algebra.ofId (AlgebraicClosure k)
     (AlgebraicClosure k ⊗[k] L)) hb).toLinearEquiv.finrank_eq.symm
 
-/-- A purely inseparable field extension `L/k` is geometrically irreducible. -/
-@[sga "3 IX 5.4" "partial"]
-private theorem isGeometricallyIrreducible_of_isPurelyInseparable (k L : Type u) [Field k]
-    [Field L] [Algebra k L] [IsPurelyInseparable k L] :
-    Algebra.IsGeometricallyIrreducible k L := by
+/-- If `k` is separably closed in `K`, then `K` is geometrically irreducible over `k`. -/
+theorem _root_.Algebra.IsGeometricallyIrreducible.of_separableClosure_eq_bot (k K : Type u)
+    [Field k] [Field K] [Algebra k K] (h : separableClosure k K = ⊥) :
+    Algebra.IsGeometricallyIrreducible k K := by
   rw [Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct]
   intro F _ _
   exact irreducibleSpace_primeSpectrum_tensorProduct_comm _ _
-    ((Homeomorph.irreducibleSpace_iff
-      ((PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable k L F).homeomorph _)).mpr
-      inferInstance)
+    (irreducibleSpace_tensor_of_separableClosure_eq_bot k F K h)
 
-/-- If the separable closure of `k` in `K` is trivial, then every algebraic subextension of `K/k`
-is purely inseparable over `k`. -/
-private theorem isPurelyInseparable_of_separableClosure_eq_bot {k K : Type u} [Field k] [Field K]
-    [Algebra k K] (h : separableClosure k K = ⊥) (L : IntermediateField k K)
-    [Algebra.IsAlgebraic k L] : IsPurelyInseparable k ↥L := by
-  rw [isPurelyInseparable_iff]
-  intro x
-  refine ⟨Algebra.IsIntegral.isIntegral x, fun hx => ?_⟩
-  have hmem : (x : K) ∈ (⊥ : IntermediateField k K) := by
-    rw [← h]
-    exact mem_separableClosure_iff.mpr (by rwa [IsSeparable, ← IntermediateField.minpoly_eq])
-  obtain ⟨y, hy⟩ := IntermediateField.mem_bot.mp hmem
-  exact ⟨y, Subtype.ext hy⟩
+/-- If `k` is algebraically closed in `K`, then `K` is geometrically irreducible over `k`. -/
+@[stacks 037P]
+theorem _root_.Algebra.IsGeometricallyIrreducible.of_algebraicClosure_eq_bot (k K : Type u)
+    [Field k] [Field K] [Algebra k K] (h : algebraicClosure k K = ⊥) :
+    Algebra.IsGeometricallyIrreducible k K :=
+  .of_separableClosure_eq_bot k K (eq_bot_iff.2 fun _ hx ↦
+    h ▸ mem_algebraicClosure_iff.2 (mem_separableClosure_iff.1 hx).isIntegral.isAlgebraic)
 
-/-- Let `K/k` be an extension of fields. The separable closure of `k` in `K` is trivial — every
-element of `K` separably algebraic over `k` lies in `k` — if and only if `K` is geometrically
-irreducible over `k`. -/
+/-- Let `K/k` be an extension of fields. Then `k` is separably closed in `K` if and only if `K`
+is geometrically irreducible over `k`. -/
 @[stacks 0G33]
-public theorem _root_.separableClosure.eq_bot_iff_geometricallyIrreducible (k K : Type u) [Field k]
+theorem _root_.separableClosure.eq_bot_iff_geometricallyIrreducible (k K : Type u) [Field k]
     [Field K] [Algebra k K] :
     separableClosure k K = ⊥ ↔ GeometricallyIrreducible (Spec.map (ofHom (algebraMap k K))) := by
-  constructor
-  · intro h
-    have := isPurelyInseparable_of_separableClosure_eq_bot h (algebraicClosure k K)
-    have h1 : Algebra.IsGeometricallyIrreducible k ↥(algebraicClosure k K) :=
-      isGeometricallyIrreducible_of_isPurelyInseparable k _
-    have h2 : Algebra.IsGeometricallyIrreducible ↥(algebraicClosure k K) K :=
-      Algebra.IsGeometricallyIrreducible.of_algebraicClosure_eq_bot _ K
-        (algebraicClosure.algebraicClosure_eq_bot k K)
-    exact Algebra.IsGeometricallyIrreducible.trans k ↥(algebraicClosure k K) K
-  · intro h
-    rw [eq_bot_iff, IsConcreteLE.le_iff]
-    intro α hα
-    have hsep : IsSeparable k α := mem_separableClosure_iff.mp hα
-    have : FiniteDimensional k ↥k⟮α⟯ :=
-      IntermediateField.adjoin.finiteDimensional hsep.isIntegral
-    have : Algebra.IsSeparable k ↥k⟮α⟯ :=
-      (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable k K).mpr hsep
-    have : Algebra.IsGeometricallyIrreducible k ↥k⟮α⟯ :=
-      isGeometricallyIrreducible_of_injective (B := K) k⟮α⟯.val Subtype.val_injective
-    rw [← IntermediateField.adjoin_simple_eq_bot_iff]
-    refine IntermediateField.finrank_eq_one_iff.mp
-      (finrank_eq_one_of_irreducibleSpace k _ ?_)
-    exact (Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct
-      k ↥k⟮α⟯).mp ‹_› (AlgebraicClosure k)
+  refine ⟨Algebra.IsGeometricallyIrreducible.of_separableClosure_eq_bot k K,
+    fun h ↦ eq_bot_iff.2 fun α hα ↦ ?_⟩
+  have hsep : IsSeparable k α := mem_separableClosure_iff.mp hα
+  have : FiniteDimensional k ↥k⟮α⟯ :=
+    IntermediateField.adjoin.finiteDimensional hsep.isIntegral
+  have : Algebra.IsSeparable k ↥k⟮α⟯ :=
+    (IntermediateField.isSeparable_adjoin_simple_iff_isSeparable k K).mpr hsep
+  have : Algebra.IsGeometricallyIrreducible k ↥k⟮α⟯ :=
+    isGeometricallyIrreducible_of_injective (B := K) k⟮α⟯.val Subtype.val_injective
+  rw [← IntermediateField.adjoin_simple_eq_bot_iff]
+  refine IntermediateField.finrank_eq_one_iff.mp
+    (finrank_eq_one_of_irreducibleSpace k _ ?_)
+  exact (Algebra.isGeometricallyIrreducible_iff_irreducibleSpace_primeSpectrum_tensorProduct
+    k ↥k⟮α⟯).mp ‹_› (AlgebraicClosure k)
 
 end DCAG.Irreducibility.TrivialSepClosure
-
-open AlgebraicGeometry CommRingCat
-
-end

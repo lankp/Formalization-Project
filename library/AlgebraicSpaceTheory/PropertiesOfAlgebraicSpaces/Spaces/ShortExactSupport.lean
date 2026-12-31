@@ -2,36 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ShortExactSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceCokernels
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
 
 /-!
-# The support of the middle term of a short exact sequence of modules on an algebraic space
-
-Let `X` be an algebraic space over a scheme `S` and let `0 → F₁ → F₂ → F₃ → 0` be a short exact
-sequence of `𝒪_X`-modules.  The support of `F₂`, in the sense of Stacks 04KA, is contained in
-the union of the supports of `F₁` and `F₃`.
+# The support of the middle term of a short exact sequence
 
 ## Main results
 
-* `AlgebraicGeometry.Space.supportOfSheaf_middle_subset_union`: the support of the middle term
-  of a short exact sequence of `𝒪_X`-modules is contained in the union of the supports of the
-  outer two.
+* `AlgebraicGeometry.Space.supportOfSheaf_middle_subset_union`: for a short exact sequence $0 \to
+  E_1 \to E_2 \to E_3 \to 0$ of modules on an algebraic space, the support of $E_2$ is contained in
+  the union of the supports of $E_1$ and $E_3$.
 
 ## References
 
+* [Stacks Project, Tag 04K1](https://stacks.math.columbia.edu/tag/04K1)
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 * [Stacks Project, Tag 04KB](https://stacks.math.columbia.edu/tag/04KB)
-* [Stacks Project, Tag 04K1](https://stacks.math.columbia.edu/tag/04K1)
 * [Stacks Project, Tag 08AN](https://stacks.math.columbia.edu/tag/08AN)
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -41,20 +52,20 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- In the category of types, if `left : A ⟶ D` is a kernel of the pair `right, zero : D ⟶ E` and
-`A` and `E` are subsingletons, then `D` is a subsingleton. -/
+/-- If $A$ is the equalizer of two maps from $D$ to $E$, and $A$ and $E$ have at most one element,
+so has $D$. -/
 private theorem subsingleton_of_isLimit_fork {A D E : Type w} (left : A ⟶ D)
     (right zero : D ⟶ E) (comm : left ≫ right = left ≫ zero)
     (hlimit : IsLimit (Fork.ofι left comm)) (hA : Subsingleton A) (hE : Subsingleton E) :
     Subsingleton D := by
   have hfac := hlimit.fac (Fork.ofι (𝟙 D) (by ext; exact hE.elim _ _) : Fork right zero) .zero
-  exact ⟨fun a b => (congrArg (· a) hfac).symm.trans
+  exact ⟨fun a b ↦ (congrArg (· a) hfac).symm.trans
     ((congrArg left (hA.elim _ _)).trans (congrArg (· b) hfac))⟩
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The support of the middle term of a short exact sequence of `𝒪_X`-modules is contained in
-the union of the supports of the outer two.** -/
+/-- The support of the middle term of a short exact sequence of modules on an algebraic space is
+contained in the union of the supports of the outer terms. -/
 theorem supportOfSheaf_middle_subset_union (X : AlgebraicSpaces B S hS)
     (E : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) (hE : E.ShortExact) :
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj E.X₂) ⊆
@@ -66,9 +77,9 @@ theorem supportOfSheaf_middle_subset_union (X : AlgebraicSpaces B S hS)
   simp only [Set.mem_union, not_or] at hnot
   obtain ⟨p, hp, hnon⟩ := hx
   have h1 : Subsingleton (stalkSet p (E.X₁.val.presheaf ⋙ forget AddCommGrpCat.{u})) :=
-    not_not.1 fun hs => hnot.1 ⟨p, hp, hs⟩
+    not_not.1 fun hs ↦ hnot.1 ⟨p, hp, hs⟩
   have h3 : Subsingleton (stalkSet p (E.X₃.val.presheaf ⋙ forget AddCommGrpCat.{u})) :=
-    not_not.1 fun hs => hnot.2 ⟨p, hp, hs⟩
+    not_not.1 fun hs ↦ hnot.2 ⟨p, hp, hs⟩
   refine hnon ?_
   have _ := preservesFiniteLimits_moduleStalkSetFunctor.{u, u} B S hS X p
   set T := moduleStalkSetFunctor.{u, u} B S hS X p
@@ -79,5 +90,3 @@ theorem supportOfSheaf_middle_subset_union (X : AlgebraicSpaces B S hS)
   exact subsingleton_of_isLimit_fork _ _ _ _ hfork h1 h3
 
 end AlgebraicGeometry.Space
-
-end

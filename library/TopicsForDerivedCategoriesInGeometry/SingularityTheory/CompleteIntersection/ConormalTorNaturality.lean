@@ -73,7 +73,8 @@ variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Ext
 lemma kerShortComplex_f_whiskerRight_of_eq_zero :
     (kerShortComplex P).f ▷ ModuleCat.of P.Ring R = 0 :=
   (cancel_mono (λ_ (ModuleCat.of P.Ring R)).hom).1
-    ((kerTensorToRing_eq_zero P).trans Limits.zero_comp.symm)
+    ((kerTensorToRing_eq P).symm.trans
+      ((kerTensorToRing_eq_zero P).trans Limits.zero_comp.symm))
 
 /-- The connecting homomorphism $\operatorname{Tor}^A_1(R, R) \to I \otimes_A R$ is an
 isomorphism, because `I ⊗[A] R → R` is zero. -/
@@ -193,12 +194,14 @@ private lemma homologyMap_tensorBarComplexIso_inv_conormalHomologyClass (i : P.k
   let e := ((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso
     (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))
   have h : e.inv (conormalHomologyClass P i) = HomologicalComplex.moduleCatHomologyClass _ 2 1 0
-      (by simp) (by simp) (conormalCycleKerRestrict P i) :=
-    (congrArg e.inv.hom
-      (HomologicalComplex.mapExactHomologyIso_restrictScalars_moduleCatHomologyClass
-        (algebraMap P.Ring (R ⊗[k] R)) (diagonalBaseChangeBarComplex P) 2 1 0 (by simp) (by simp)
-          (conormalCycleKerRestrict P i) (conormalCycleKer P i).2).symm).trans
-            (ConcreteCategory.congr_hom e.hom_inv_id _)
+      (by simp) (by simp) (conormalCycleKerRestrict P i) := by
+    have hi := (coe_conormalCycleKer P i).trans (coe_conormalCycleKerRestrict P i).symm
+    have hc := HomologicalComplex.mapExactHomologyIso_restrictScalars_moduleCatHomologyClass
+      (algebraMap P.Ring (R ⊗[k] R)) (diagonalBaseChangeBarComplex P) 2 1 0 (by simp) (by simp)
+        (conormalCycleKerRestrict P i) (hi ▸ (conormalCycleKer P i).2)
+    exact (congrArg e.inv.hom ((conormalHomologyClass_eq P i).trans
+      ((congrArg _ (Subtype.ext hi)).trans hc.symm))).trans
+        (ConcreteCategory.congr_hom e.hom_inv_id _)
   exact (congrArg (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1).hom
     (h.trans (homologyMap_tensorBarComplexIso_class P i).symm)).trans
       (ConcreteCategory.congr_hom
@@ -217,8 +220,7 @@ private lemma isoLeftDerivedObj_inv_extensionBarResolutionRestrict
   have h := ConcreteCategory.congr_hom (ProjectiveResolution.isoLeftDerivedObj_inv_naturality
     (extensionModuleRestrictIso P).hom (extensionBarResolutionRestrict P)
       (extensionBarResolutionOver P) (𝟙 _) ((Category.id_comp _).trans
-        ((HomologicalComplex.comp_f _ _ 0).trans (congrArg (_ ≫ ·)
-          (ChainComplex.single₀_map_f_zero _)))) T 1) y
+        (extensionBarAugmentation_f_zero P)) T 1) y
   exact h.trans (congrArg ((extensionBarResolutionOver P).isoLeftDerivedObj T 1).inv.hom
     (congrArg (fun ψ ↦ ψ.hom y) ((T.mapHomologicalComplex _ ⋙
       HomologicalComplex.homologyFunctor _ _ 1).map_id (extensionBarResolutionRestrict P).complex)))
@@ -241,6 +243,9 @@ lemma diagonalBaseChangeHomologyIsoTor_hom_class (i : P.ker) :
     (tensorLeft (ModuleCat.of P.Ring R)) 1).inv
   let e := ((diagonalBaseChangeBarComplex P).sc 1).mapHomologyIso
     (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))
+  have h' := (diagonalBaseChangeHomologyIsoTor_hom P 1).trans
+    (congrArg (_ ≫ · ≫ _) (ProjectiveResolution.mapHomologyIsoLeftDerivedObj_hom _ _ _))
+  refine (ConcreteCategory.congr_hom h' _).trans ?_
   exact (congrArg (fun w ↦ f (g (HomologicalComplex.homologyMap (tensorBarComplexIso P).inv 1
     (e.inv w)))) h).trans ((congrArg (fun w ↦ f (g w))
       (homologyMap_tensorBarComplexIso_inv_conormalHomologyClass P i)).trans
@@ -249,10 +254,15 @@ lemma diagonalBaseChangeHomologyIsoTor_hom_class (i : P.ker) :
 /-- For a presentation `A → R` with `A` and `R` projective over `k`, the augmentation of the bar
 resolution of `R` over `A` sends the element `extensionBarZero P` of degree zero to `1`. -/
 lemma extensionBarResolutionOver_π_f_zero_extensionBarZero :
-    (extensionBarResolutionOver P).π.f 0 (extensionBarZero P) = (1 : R) :=
-  (congrArg (extensionModuleEquiv P)
-    (extensionBarResolutionRestrict_π_f_zero_extensionBarZero P)).trans
-      ((extensionModuleEquiv P).apply_symm_apply 1)
+    (extensionBarResolutionOver P).π.f 0 (extensionBarZero P) = (1 : R) := by
+  let x : (extensionBarResolutionRestrict P).complex.X 0 := extensionBarZero P
+  have h₁ : (extensionBarAugmentation P).f 0 x =
+      (extensionModuleRestrictIso P).hom ((extensionBarResolutionRestrict P).π.f 0 x) :=
+    ConcreteCategory.congr_hom (extensionBarAugmentation_f_zero P) x
+  have h₂ : (extensionBarResolutionRestrict P).π.f 0 x = extensionModuleRestrictOne P :=
+    extensionBarResolutionRestrict_π_f_zero_extensionBarZero P
+  rw [h₂] at h₁
+  exact h₁.trans (extensionModuleRestrictIso_hom_extensionModuleRestrictOne P)
 
 /-- The composite
 $H^{-1}(\mathcal T_{R/A}) \cong \operatorname{Tor}^A_1(R, R) \cong I \otimes_A R \cong I / I^2$ is
@@ -270,6 +280,7 @@ theorem kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor
     refine (ConcreteCategory.congr_hom
       (diagonalBaseChangeHomologyNegOneIso P).hom_inv_id x).symm.trans
         ((congrArg (diagonalBaseChangeHomologyNegOneIso P).inv.hom hi.symm).trans ?_)
+    refine (ConcreteCategory.congr_hom (diagonalBaseChangeHomologyNegOneIso_inv P) _).trans ?_
     exact congrArg (diagonalBaseChangeHomologyIsoBarComplex P 1).inv.hom
       (cotangentToHomology_mk P i)
   let Q := extensionBarResolutionOver P
@@ -319,11 +330,14 @@ lemma kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor_class (i : P.ker)
   have h₁ : (diagonalBaseChangeBarComplex P).homologyπ 1 z =
       cotangentToHomology P (Algebra.Extension.Cotangent.mk i) :=
     ((diagonalBaseChangeBarComplex P).moduleCatHomologyClass_eq_homologyπ 2 1 0 (by simp) (by simp)
-      (conormalCycleKer P i) z hz).symm.trans (cotangentToHomology_mk P i).symm
+      (conormalCycleKer P i) z (hz.trans (coe_conormalCycleKer P i).symm)).symm.trans
+        ((conormalHomologyClass_eq P i).symm.trans (cotangentToHomology_mk P i).symm)
   refine (kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor P _).trans ?_
   refine (congrArg (diagonalBaseChangeHomologyNegOneIso P).hom.hom ((ConcreteCategory.congr_hom
     (homologyExtendIso_inv_comp_map_diagonalBaseChangeIsoExtend P 1) _).trans
       (congrArg (diagonalBaseChangeHomologyIsoBarComplex P 1).inv.hom h₁))).trans ?_
+  refine (congrArg (diagonalBaseChangeHomologyNegOneIso P).hom.hom (ConcreteCategory.congr_hom
+    (diagonalBaseChangeHomologyNegOneIso_inv P) _).symm).trans ?_
   exact ConcreteCategory.congr_hom (diagonalBaseChangeHomologyNegOneIso P).inv_hom_id _
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
@@ -333,7 +347,10 @@ lemma homologyπ_eq_smul_conormalHomologyClass (w : R ⊗[k] R) (i : P.ker)
     (hz : (diagonalBaseChangeBarComplex P).iCycles 1 z = w • conormalCycle P i) :
     (diagonalBaseChangeBarComplex P).homologyπ 1 z = w • conormalHomologyClass P i :=
   ((diagonalBaseChangeBarComplex P).moduleCatHomologyClass_eq_homologyπ 2 1 0 (by simp) (by simp)
-    (w • conormalCycleKer P i) z hz).symm.trans (map_smul _ w (conormalCycleKer P i))
+    (w • conormalCycleKer P i) z
+      (hz.trans (congrArg (w • ·) (coe_conormalCycleKer P i).symm))).symm.trans
+        ((map_smul _ w (conormalCycleKer P i)).trans
+          (congrArg (w • ·) (conormalHomologyClass_eq P i).symm))
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- **Remark 4.3** (`rmk:bar_notation`), the two actions in degree minus one: for `i` in `I` and `a`
@@ -357,7 +374,8 @@ theorem homologyπ_eq_of_iCycles_eq (a : P.Ring) (i : P.ker)
         (diagonalBaseChangeBarComplex P).homologyπ 1 z₃ := by
   have h : (diagonalBaseChangeBarComplex P).homologyπ 1 z₂ = conormalHomologyClass P (a • i) :=
     ((diagonalBaseChangeBarComplex P).moduleCatHomologyClass_eq_homologyπ 2 1 0 (by simp) (by simp)
-      (conormalCycleKer P (a • i)) z₂ h₂).symm
+      (conormalCycleKer P (a • i)) z₂ (h₂.trans (coe_conormalCycleKer P (a • i)).symm)).symm.trans
+        (conormalHomologyClass_eq P (a • i)).symm
   exact ⟨(homologyπ_eq_smul_conormalHomologyClass P _ i z₁ h₁).trans
       ((conormalHomologyClass_smul_left P a i).symm.trans h.symm),
     h.trans ((conormalHomologyClass_smul_right P a i).trans
@@ -573,8 +591,8 @@ theorem homologyIsoTor_diagonalBaseChangeSquareMap
   refine Eq.trans ?_ ((congrArg (kerTensorCotangentIso P').hom.hom
     (torOneKerTensorIso_torOneSquareMap g _)).trans
       (kerTensorCotangentIso_kerTensorSquareMap g _)).symm
-  exact congrArg (Algebra.Extension.Cotangent.map g)
-    (kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor P x).symm
+  exact (conormalSquareMap_apply g _).trans (congrArg (Algebra.Extension.Cotangent.map g)
+    (kerTensorCotangentIso_torOneKerTensorIso_homologyIsoTor P x).symm)
 
 /-! ### The bar complexes on pure tensors -/
 

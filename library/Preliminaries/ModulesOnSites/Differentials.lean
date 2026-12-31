@@ -2,25 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/Differentials.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.Algebra.Category.Grp.AB
-public import Mathlib.CategoryTheory.Yoneda
-public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.Sites.LeftExact
-public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
-public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Mathlib.CategoryTheory.Limits.Shapes.Countable
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Representability of derivations of sheaves of rings
@@ -54,7 +47,7 @@ universe v v₁ u u₁ w₀
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- A presheaf of modules, with its sections replaced by their `ULift` to a larger universe. -/
+/-- The presheaf of modules with the sections `ULift (P(X))`, in a larger universe. -/
 noncomputable def liftPresheaf
     {C : Type u₁} [Category.{v₁} C] {R : Cᵒᵖ ⥤ CommRingCat.{u}}
     (P : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat)) :
@@ -63,16 +56,13 @@ noncomputable def liftPresheaf
   map {X Y} f := (ModuleCat.uliftFunctor.{max u u₁ v₁ v, u} (R.obj X)).map (P.map f)
   map_id X := by
     ext x
-    change ULift.up (P.map (𝟙 X) x.down) = _
-    rw [P.map_id]
-    rfl
+    exact congrArg ULift.up (P.presheaf.map_id_apply X x.down)
   map_comp f g := by
     ext x
-    change ULift.up (P.map (f ≫ g) x.down) = _
-    rw [P.map_comp]
-    rfl
+    exact congrArg ULift.up (P.map_comp_apply f g x.down)
 
-/-- The universal relative derivation of presheaf differentials, lifted to a larger universe. -/
+/-- The universal derivation of the presheaf of relative differentials, with values lifted to a
+larger universe. -/
 noncomputable def liftedDiffDerivation
     {C : Type u₁} [Category.{v₁} C] {S R : Cᵒᵖ ⥤ CommRingCat.{u}}
     (φ : S ⟶ R) :
@@ -87,11 +77,10 @@ noncomputable def liftedDiffDerivation
       (by intro a; exact congrArg ULift.up ((d.app X).d_map a))
   · intro X Y f x
     change ULift.up (d.d (R.map f x)) = ULift.up (P.map f (d.d x))
-    rw [d.d_map]
-    rfl
+    exact congrArg _ (d.d_map ..)
 
-/-- Two linear maps out of lifted Kähler differentials agree as soon as they agree on the
-differentials of all sections. -/
+/-- Two linear maps from the lifted module of Kähler differentials are equal if they agree on the
+differentials. -/
 theorem liftedDiffHom_ext
     {A B : CommRingCat.{u}} (φ : A ⟶ B) {M : Type w₀}
     [AddCommGroup M] [Module B M]
@@ -119,76 +108,71 @@ theorem liftedDiffHom_ext
     (LinearMap.ker_eq_top.mp hk)
   simpa [α', β'] using (sub_eq_zero.mp h0)
 
-/-- The lifted presheaf differentials are universal among lifted presheaves of modules. -/
-noncomputable def liftedDiffUniversal
-    {C : Type u₁} [Category.{v₁} C] {S R : Cᵒᵖ ⥤ CommRingCat.{u}}
-    (φ : S ⟶ R) :
+section Universal
+
+variable {C : Type u₁} [Category.{v₁} C] {S R : Cᵒᵖ ⥤ CommRingCat.{u}} (φ : S ⟶ R)
+  {M : PresheafOfModules.{max u u₁ v₁ v} (R ⋙ forget₂ CommRingCat RingCat)}
+
+/-- The linear map from the lifted module of Kähler differentials over `X` that corresponds to a
+derivation. -/
+noncomputable def liftedDiffDescApp
+    (d' : PresheafOfModulesOfCommRing.Derivation' M φ) (X : Cᵒᵖ) :
+    (liftPresheaf.{v, v₁, u, u₁}
+      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ)).obj X ⟶
+        M.obj X :=
+  let := (φ.app X).hom.toAlgebra
+  let : Module (R.obj X) (M.obj X) := (M.obj X).isModule
+  let : Module (S.obj X) (M.obj X) := Module.compHom (M.obj X) (φ.app X).hom
+  let : IsScalarTower (S.obj X) (R.obj X) (M.obj X) :=
+    IsScalarTower.of_compHom (S.obj X) (R.obj X) (M.obj X)
+  ModuleCat.ofHom (((_root_.KaehlerDifferential.linearMapEquivDerivation
+    (S.obj X) (R.obj X)).symm (d'.app X)).comp
+      (ULift.moduleEquiv.{u, u, max u u₁ v₁ v} (R := R.obj X)
+        (M := (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
+          φ).obj X)).toLinearMap)
+
+/-- The linear map of a derivation sends the differential of `b` to the value at `b`. -/
+lemma liftedDiffDescApp_d (d' : PresheafOfModulesOfCommRing.Derivation' M φ) (X : Cᵒᵖ)
+    (b : R.obj X) :
+    (liftedDiffDescApp.{v, v₁, u, u₁} φ d' X).hom
+      ((liftedDiffDerivation.{v₁, u, u₁, v} φ).d b) = d'.d b := by
+  let := (φ.app X).hom.toAlgebra
+  let : Module (R.obj X) (M.obj X) := (M.obj X).isModule
+  let : Module (S.obj X) (M.obj X) := Module.compHom (M.obj X) (φ.app X).hom
+  let : IsScalarTower (S.obj X) (R.obj X) (M.obj X) :=
+    IsScalarTower.of_compHom (S.obj X) (R.obj X) (M.obj X)
+  exact congrArg (fun D : (M.obj X).Derivation (φ.app X) => D.d b)
+    ((_root_.KaehlerDifferential.linearMapEquivDerivation
+      (S.obj X) (R.obj X) (M := M.obj X)).apply_symm_apply (d'.app X))
+
+/-- The lifted derivation is universal among derivations into presheaves of modules in the larger
+universe. -/
+noncomputable def liftedDiffUniversal :
     PresheafOfModulesOfCommRing.Derivation.Universal.{max u u₁ v₁ v, u, v₁, v₁, u₁, u₁}
       (liftedDiffDerivation.{v₁, u, u₁, v} φ) := by
-  let P := PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ
-  let Q : PresheafOfModules.{max u u₁ v₁ v} (R ⋙ forget₂ CommRingCat RingCat) :=
-    liftPresheaf.{v, v₁, u, u₁} P
   let d := liftedDiffDerivation.{v₁, u, u₁, v} φ
   refine PresheafOfModulesOfCommRing.Derivation'.Universal.mk.{max u u₁ v₁ v, u, v₁, u₁}
-    (fun {M} d' => ?_) (fun {M} d' => ?_) ?_
-  · refine { app := fun X => ?_, naturality := ?_ }
-    · letI := (φ.app X).hom.toAlgebra
-      letI : Module (R.obj X) (M.obj X) := (M.obj X).isModule
-      letI : Module (S.obj X) (M.obj X) := Module.compHom (M.obj X) (φ.app X).hom
-      letI : IsScalarTower (S.obj X) (R.obj X) (M.obj X) :=
-        IsScalarTower.of_compHom (S.obj X) (R.obj X) (M.obj X)
-      letI : Module (R.obj X) (P.obj X) := (P.obj X).isModule
-      letI : Module (R.obj X) (Q.obj X) := (Q.obj X).isModule
-      exact ModuleCat.ofHom (((_root_.KaehlerDifferential.linearMapEquivDerivation
-        (S.obj X) (R.obj X)).symm (d'.app X)).comp
-          (ULift.moduleEquiv.{u, u, max u u₁ v₁ v}
-            (R := R.obj X) (M := P.obj X)).toLinearMap)
-    · intro X Y f
-      apply ModuleCat.hom_ext
-      apply liftedDiffHom_ext (φ := φ.app X)
-      intro b
-      let := (φ.app X).hom.toAlgebra
-      let : Module (R.obj X) (M.obj X) := (M.obj X).isModule
-      let : Module (S.obj X) (M.obj X) := Module.compHom (M.obj X) (φ.app X).hom
-      let : IsScalarTower (S.obj X) (R.obj X) (M.obj X) :=
-        IsScalarTower.of_compHom (S.obj X) (R.obj X) (M.obj X)
-      let := (φ.app Y).hom.toAlgebra
-      let : Module (R.obj Y) (M.obj Y) := (M.obj Y).isModule
-      let : Module (S.obj Y) (M.obj Y) := Module.compHom (M.obj Y) (φ.app Y).hom
-      let : IsScalarTower (S.obj Y) (R.obj Y) (M.obj Y) :=
-        IsScalarTower.of_compHom (S.obj Y) (R.obj Y) (M.obj Y)
-      let eX := _root_.KaehlerDifferential.linearMapEquivDerivation
-        (S.obj X) (R.obj X) (M := M.obj X)
-      let eY := _root_.KaehlerDifferential.linearMapEquivDerivation
-        (S.obj Y) (R.obj Y) (M := M.obj Y)
-      let ηX := ((eX.symm (d'.app X)).comp
-        (ULift.moduleEquiv.{u, u, max u u₁ v₁ v} (R := R.obj X)
-          (M := P.obj X)).toLinearMap)
-      let ηY := ((eY.symm (d'.app Y)).comp
-        (ULift.moduleEquiv.{u, u, max u u₁ v₁ v} (R := R.obj Y)
-          (M := P.obj Y)).toLinearMap)
-      have hy : ηY (d.d (R.map f b)) = d'.d (R.map f b) :=
-        congrArg (fun D : (M.obj Y).Derivation (φ.app Y) => D.d (R.map f b))
-          (eY.apply_symm_apply (d'.app Y))
-      have hx : ηX (d.d b) = d'.d b :=
-        congrArg (fun D : (M.obj X).Derivation (φ.app X) => D.d b) (eX.apply_symm_apply (d'.app X))
-      change ηY (Q.map f (d.d b)) = M.map f (ηX (d.d b))
-      rw [← d.d_map, hy, d'.d_map, ← hx]
+    (fun {M} d' => { app := liftedDiffDescApp.{v, v₁, u, u₁} φ d', naturality := ?_ })
+    (fun {M} d' => ?_) ?_
+  · intro X Y f
+    apply ModuleCat.hom_ext
+    apply liftedDiffHom_ext (φ := φ.app X)
+    intro b
+    change (liftedDiffDescApp.{v, v₁, u, u₁} φ d' Y).hom
+      ((liftPresheaf.{v, v₁, u, u₁} _).map f (d.d b)) =
+        M.map f ((liftedDiffDescApp.{v, v₁, u, u₁} φ d' X).hom (d.d b))
+    rw [← d.d_map, liftedDiffDescApp_d.{v, v₁, u, u₁}, d'.d_map,
+      liftedDiffDescApp_d.{v, v₁, u, u₁}]
   · ext X b
-    let := (φ.app X).hom.toAlgebra
-    let : Module (R.obj X) (M.obj X) := (M.obj X).isModule
-    let : Module (S.obj X) (M.obj X) := Module.compHom (M.obj X) (φ.app X).hom
-    let : IsScalarTower (S.obj X) (R.obj X) (M.obj X) :=
-      IsScalarTower.of_compHom (S.obj X) (R.obj X) (M.obj X)
-    let e := _root_.KaehlerDifferential.linearMapEquivDerivation
-      (S.obj X) (R.obj X) (M := M.obj X)
-    exact congrArg (fun D : (M.obj X).Derivation (φ.app X) => D.d b) (e.apply_symm_apply (d'.app X))
+    exact liftedDiffDescApp_d.{v, v₁, u, u₁} φ d' X b
   · intro M α β h
     apply PresheafOfModules.Hom.ext
     funext X
     apply ModuleCat.hom_ext
     apply liftedDiffHom_ext (φ := φ.app X)
     exact PresheafOfModulesOfCommRing.Derivation.congr_d h
+
+end Universal
 
 /-- The zero relative derivation. -/
 def zeroDerivation {C : Type u₁} [Category.{v₁} C]
@@ -216,8 +200,8 @@ def addDerivation {C : Type u₁} [Category.{v₁} C]
     module
   d_map := by
     intros
-    simp only [AddMonoidHom.add_apply, D.d_map, E.d_map, map_add]
-    rfl
+    simp only [AddMonoidHom.add_apply, D.d_map, E.d_map]
+    exact (_root_.map_add (M.map _).hom _ _).symm
   d_app := by
     intro X a
     simp only [AddMonoidHom.add_apply]
@@ -236,8 +220,8 @@ def negDerivation {C : Type u₁} [Category.{v₁} C]
     module
   d_map := by
     intros
-    simp only [AddMonoidHom.neg_apply, D.d_map, map_neg]
-    rfl
+    simp only [AddMonoidHom.neg_apply, D.d_map]
+    exact (_root_.map_neg (M.map _).hom _).symm
   d_app := by
     intro X a
     simp only [AddMonoidHom.neg_apply]
@@ -303,12 +287,6 @@ noncomputable abbrev derivationsFunctor {C : Type u₁} [Category.{v₁} C]
 
 universe w
 
-/-- Sheafification of abelian presheaves exists on an essentially small site. -/
-theorem siteHasSheafify {C : Type u₁} [Category.{v₁} C]
-    {J : GrothendieckTopology C} [EssentiallySmall.{w} C] :
-    HasSheafify J AddCommGrpCat.{w} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall J
-
 /-- On an essentially small site, sheafification inverts exactly the locally bijective maps. -/
 theorem siteWEqualsLocallyBijective {C : Type u₁} [Category.{v₁} C]
     {J : GrothendieckTopology C} [EssentiallySmall.{w} C] :
@@ -339,6 +317,34 @@ noncomputable def universalDerivationCorepresentableBy
     ext X x
     rfl
 
+/-- A universal derivation into a presheaf of modules, followed by the unit of sheafification, is
+universal among the derivations into sheaves of modules. -/
+private lemma existsUnique_postcomp_sheafification {C : Type u₁} [Category.{v₁} C]
+    {J : GrothendieckTopology C}
+    [HasSheafify J AddCommGrpCat.{v}] [J.WEqualsLocallyBijective AddCommGrpCat.{v}]
+    {O₁ O₂ : Sheaf J CommRingCat.{u}} {φ : O₁ ⟶ O₂}
+    {Q : PresheafOfModules.{v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj}
+    {d : PresheafOfModulesOfCommRing.Derivation' Q φ.hom} (hd : d.Universal)
+    (F : _root_.SheafOfModules.{v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂))
+    (D : PresheafOfModulesOfCommRing.Derivation' F.val φ.hom) :
+    ∃! f : (PresheafOfModules.sheafification
+        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).obj Q ⟶ F,
+      (d.postcomp ((PresheafOfModules.sheafificationAdjunction
+        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).unit.app Q)).postcomp f.val = D := by
+  let e := PresheafOfModules.sheafificationHomEquiv (F := F) (P := Q)
+    (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)
+  have hmap (f) : (d.postcomp ((PresheafOfModules.sheafificationAdjunction
+      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).unit.app Q)).postcomp f.val =
+        d.postcomp (e f) := by
+    ext X x
+    rfl
+  refine ⟨e.symm (hd.desc D), ?_, fun f hf => e.injective ?_⟩
+  · dsimp only
+    rw [hmap]
+    exact (congrArg d.postcomp (e.apply_symm_apply _)).trans (hd.fac D)
+  · refine Eq.trans ?_ (e.apply_symm_apply _).symm
+    exact hd.postcomp_injective _ _ (((hmap f).symm.trans hf).trans (hd.fac D).symm)
+
 /-- For a homomorphism of sheaves of commutative rings, the functor
 sending a sheaf of modules to the type of relative derivations is represented by a sheaf
 of modules. -/
@@ -349,53 +355,12 @@ instance derivationsFunctor_isCorepresentable {C : Type u₁} [Category.{v₁} C
     (O₁ O₂ : Sheaf J CommRingCat.{u}) (φ : O₁ ⟶ O₂) :
     (derivationsFunctor.{v} O₁ O₂ φ).IsCorepresentable := by
   let : EssentiallySmall.{max u u₁ v₁ v} C := inferInstance
-  let : HasSheafify J AddCommGrpCat.{max u u₁ v₁ v} := siteHasSheafify (J := J)
+  let : HasSheafify J AddCommGrpCat.{max u u₁ v₁ v} :=
+    GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall J
   let : J.WEqualsLocallyBijective AddCommGrpCat.{max u u₁ v₁ v} :=
     siteWEqualsLocallyBijective (J := J)
-  let Q : PresheafOfModules.{max u u₁ v₁ v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj :=
-    liftPresheaf.{v, v₁, u, u₁}
-      (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials' φ.hom)
-  let S : _root_.SheafOfModules.{max u u₁ v₁ v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂) :=
-    (PresheafOfModules.sheafification.{max u u₁ v₁ v}
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf O₂)
-      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).obj Q
-  let η :=
-    (PresheafOfModules.sheafificationAdjunction
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf O₂)
-      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).unit.app Q
-  let d : PresheafOfModulesOfCommRing.Derivation' Q φ.hom :=
-    liftedDiffDerivation.{v₁, u, u₁, v} φ.hom
-  let dS : PresheafOfModulesOfCommRing.Derivation' ((_root_.SheafOfModules.forget
-      (DCAG.SheafOfModules.Tensor.ringSheaf O₂)).obj S) φ.hom :=
-    d.postcomp η
-  have hUniversal :
-      ∀ (F : _root_.SheafOfModules.{max u u₁ v₁ v} (DCAG.SheafOfModules.Tensor.ringSheaf O₂))
-        (D : PresheafOfModulesOfCommRing.Derivation' F.val φ.hom),
-          ∃! f : S ⟶ F, dS.postcomp f.val = D := by
-    intro F D
-    let eQ := liftedDiffUniversal.{max u u₁ v₁ v, v₁, u, u₁} φ.hom
-    let g := eQ.desc D
-    let f := (PresheafOfModules.sheafificationHomEquiv
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf O₂)
-      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).symm g
-    have hmap : η ≫ f.val = g := by
-      change PresheafOfModules.sheafificationHomEquiv
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf O₂)
-        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj) f = g
-      exact Equiv.apply_symm_apply _ g
-    refine ⟨f, ?_, ?_⟩
-    · change dS.postcomp f.val = D
-      exact (show dS.postcomp f.val = d.postcomp (η ≫ f.val) by ext X x; rfl).trans
-        ((congrArg (fun k : Q ⟶ F.val => d.postcomp k) hmap).trans (eQ.fac D))
-    · intro f' hf'
-      have hf : d.postcomp (η ≫ f'.val) = D :=
-        (show d.postcomp (η ≫ f'.val) = dS.postcomp f'.val by ext X x; rfl).trans hf'
-      apply (PresheafOfModules.sheafificationHomEquiv
-        (R := DCAG.SheafOfModules.Tensor.ringSheaf O₂)
-        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf O₂).obj)).injective
-      change η ≫ f'.val = η ≫ f.val
-      exact (hmap.trans
-        (eQ.postcomp_injective g (η ≫ f'.val) (by rw [eQ.fac D]; exact hf.symm))).symm
-  exact (universalDerivationCorepresentableBy O₁ O₂ φ dS hUniversal).isCorepresentable
+  exact (universalDerivationCorepresentableBy O₁ O₂ φ _
+    (existsUnique_postcomp_sheafification
+      (liftedDiffUniversal.{v, v₁, u, u₁} φ.hom))).isCorepresentable
 
 end AlgebraicGeometry.SheafOfModules

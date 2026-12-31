@@ -2,37 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NoetherianApproximation/FibreProductOpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.Basic
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
-public import Mathlib.AlgebraicGeometry.Restrict
 public import Preliminaries.MoreOnAlgebra.FibreProduct.Localization
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Open immersions from cartesian squares of rings
 
 Consider a cartesian square of commutative rings with `B'` in the upper left, `B` in the upper
-right, `R'` in the lower left and `R` in the lower right.  An open subset of `Spec R'` which is
-covered by finitely many standard opens `D(f_i)` such that `f_i` comes from an element `g_i` of
-`B` and such that `B_{g_i} → R_{g_i}` is an isomorphism maps by an open immersion to `Spec B'`.
+right, `R'` in the lower left and `R` in the lower right. An open subset of `Spec R'` which is
+covered by finitely many standard opens `D(f_i)` such that `f_i` comes from an element `g_i` of `B`
+and such that `B_{g_i} → R_{g_i}` is an isomorphism maps by an open immersion to `Spec B'`.
 
 ## Main results
 
 * `AlgebraicGeometry.isOpenImmersion_iSup_basicOpen_comp_SpecMap_of_isPullback` gives the open
   immersion induced on the specified finite union of standard opens.
-
-## Implementation notes
-
-The cartesian diagram is expressed by `CategoryTheory.IsPullback` in `CommRingCat`.  The
-isomorphism `B_{g_i} ≅ R_{s(g_i)}` is expressed intrinsically by bijectivity of the canonical
-localization map induced by `s`; this retains its compatibility with the maps from `B`.  The
-induced morphism is the composite of the inclusion of the open subscheme with the spectrum
-morphism associated to the lower horizontal ring map.
 
 ## References
 
@@ -77,8 +67,8 @@ private lemma exists_eq_and_eq_of_isPullback_commRingCat
   · exact (ConcreteCategory.congr_hom hqR (MvPolynomial.X 0)).trans
       (MvPolynomial.eval₂Hom_X' r (fun _ ↦ f) 0)
 
-/-- In a cartesian square of commutative rings, if the localization of the right side at the
-image of `q` is an isomorphism, then `Spec` of the bottom map restricted to `D(q)` is an open
+/-- In a cartesian square of commutative rings, if the localization of the right side at the image
+of `q` is an isomorphism, then `Spec` of the bottom map restricted to `D(q)` is an open
 immersion. -/
 private lemma isOpenImmersion_SpecMap_restrict_basicOpen_of_isPullback
     {B R B' R' : Type u} [CommRing B] [CommRing R] [CommRing B'] [CommRing R']
@@ -103,9 +93,9 @@ private lemma isOpenImmersion_SpecMap_restrict_basicOpen_of_isPullback
   exact (MorphismProperty.arrow_mk_iso_iff @IsOpenImmersion
     (SpecMapRestrictBasicOpenIso (CommRingCat.ofHom r) q)).mpr (IsOpenImmersion.of_isIso _)
 
-/-- In a cartesian square of rings, a finite union of standard opens which descend from the
-other side of the square and on which that side becomes an isomorphism maps by an open
-immersion to the spectrum of the remaining corner. -/
+/-- In a cartesian square of rings, a finite union of standard opens which descend from the other
+side of the square and on which that side becomes an isomorphism maps by an open immersion to the
+spectrum of the remaining corner. -/
 @[stacks 01Z9]
 lemma isOpenImmersion_iSup_basicOpen_comp_SpecMap_of_isPullback
     {B R B' R' : Type u} [CommRing B] [CommRing R] [CommRing B'] [CommRing R']

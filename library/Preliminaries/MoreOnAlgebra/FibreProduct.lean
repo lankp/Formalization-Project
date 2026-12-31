@@ -2,16 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FibreProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.Algebra.Polynomial.Lifts
-public import Mathlib.RingTheory.FiniteType
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
+public import Mathlib.Algebra.Polynomial.Monic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
 public import Mathlib.RingTheory.LocalRing.Pullback
 public import Preliminaries.Tags.StacksAttribute
 
@@ -20,8 +19,7 @@ public import Preliminaries.Tags.StacksAttribute
 
 Let `f : A → B` and `g : C → B` be maps of `R`-algebras.  Their fibre product `A ×_B C` is the
 subalgebra of `A × C` cut out by `f a = g c`; it is Mathlib's `AlgHom.pullback`, and for plain
-ring maps `RingHom.pullback`.  This file collects the ring-theoretic properties of such a fibre
-product that do not involve modules over it.
+ring maps `RingHom.pullback`.
 
 ## Main definitions
 
@@ -34,18 +32,6 @@ product that do not involve modules over it.
 
 * `RingFibreProduct.pullback_snd_isIntegral_of_surjective` is Stacks Tag 0E1S: the projection
   `B ×_A A' → A'` is integral as soon as `B → A` is integral and `A' → A` is surjective.
-
-## Implementation notes
-
-Finite type of `A ×_B C` is deduced from the Artin-Tate lemma (`fg_of_fg_of_fg`, Stacks Tag
-00IS) applied to the tower `R → A ×_B C → A × C`, so the work is in showing that `A × C` is a
-finite module over the fibre product.  The source of Tag 00IT also assumes that `B` is of finite
-type over `R`; that follows from the hypotheses on `C` and `g`, so it is omitted.
-
-The situation of Tag 08KH is phrased with an explicitly named kernel because the sections on
-Milnor patching quantify over that ideal; the cartesian square itself is Mathlib's concrete
-pullback cone in `CommRingCat`, which is why the categorical statements are restricted to a
-single universe.
 
 ## References
 
@@ -68,12 +54,12 @@ universe u uA uA' uB
 
 variable {A : Type uA} {A' : Type uA'} {B : Type uB} [CommRing A] [CommRing A'] [CommRing B]
 
-@[expose] public section
+section
 
 /-- The setup for a ring fibre product `B ×_A A'` in which `A' → A` is surjective and
 has the specified ideal `I` as its kernel. -/
 @[stacks 08KH]
-public structure Situation (toBase : B →+* A) (surjection : A' →+* A)
+structure Situation (toBase : B →+* A) (surjection : A' →+* A)
     (I : Ideal A') : Prop where
   surjective_surjection : Function.Surjective surjection
   ker_surjection : RingHom.ker surjection = I
@@ -84,7 +70,7 @@ variable {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
 
 /-- The canonical cone whose point is `B ×_A A'` and whose legs are the two projections. -/
 @[stacks 08KH]
-public abbrev pullbackCone {toBase : B →+* A} {surjection : A' →+* A} {I : Ideal A'}
+abbrev pullbackCone {toBase : B →+* A} {surjection : A' →+* A} {I : Ideal A'}
     (_s : Situation toBase surjection I) :
     PullbackCone (CommRingCat.ofHom toBase) (CommRingCat.ofHom surjection) :=
   CommRingCat.pullbackCone (CommRingCat.ofHom toBase) (CommRingCat.ofHom surjection)
@@ -114,30 +100,17 @@ universe u
 
 variable {A A' B : Type u} [CommRing A] [CommRing A'] [CommRing B]
 
-/-- The second projection `B ×_A A' → A'` is integral when `B → A` is integral and
-`A' → A` is surjective. -/
-@[stacks 0E1S]
-public theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surjection : A' →+* A)
-    (hSurjective : Function.Surjective surjection) (hIntegral : toBase.IsIntegral) :
+/-- The projection of the fibre product to the second ring is integral. -/
+private theorem isIntegral_snd_of_isIntegral {toBase : B →+* A} (surjection : A' →+* A)
+    (hIntegral : toBase.IsIntegral)
+    (hfst : Function.Surjective (CommRingCat.pullbackCone (CommRingCat.ofHom toBase)
+      (CommRingCat.ofHom surjection)).fst.hom) (hB : Nontrivial B) :
     (CommRingCat.pullbackCone (CommRingCat.ofHom toBase)
       (CommRingCat.ofHom surjection)).snd.hom.IsIntegral := by
-  let cone := CommRingCat.pullbackCone (CommRingCat.ofHom toBase)
-    (CommRingCat.ofHom surjection)
+  let cone : PullbackCone (CommRingCat.ofHom toBase) (CommRingCat.ofHom surjection) :=
+    CommRingCat.pullbackCone (CommRingCat.ofHom toBase) (CommRingCat.ofHom surjection)
   let fst : cone.pt →+* B := cone.fst.hom
   let snd : cone.pt →+* A' := cone.snd.hom
-  have hfst : Function.Surjective fst :=
-    RingHom.surjective_pullbackFst_of_surjective toBase surjection hSurjective
-  change snd.IsIntegral
-  rcases subsingleton_or_nontrivial B with hB | hB
-  · have hzero : (0 : A) = 1 := by
-      rw [← map_zero toBase, ← map_one toBase, Subsingleton.elim (0 : B) 1]
-    have : Subsingleton A := subsingleton_of_zero_eq_one hzero
-    intro a'
-    let y : cone.pt := ⟨(0, a'), Subsingleton.elim _ _⟩
-    refine ⟨X - C y, monic_X_sub_C y, ?_⟩
-    rw [eval₂_sub, eval₂_X, eval₂_C]
-    change a' - a' = 0
-    exact sub_self a'
   have : Nontrivial cone.pt := hfst.nontrivial
   intro x
   obtain ⟨p, hp, hpx⟩ := hIntegral (surjection x)
@@ -160,6 +133,32 @@ public theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surje
   · rw [eval₂_sub, eval₂_C]
     change e - e = 0
     exact sub_self e
+
+/-- The second projection `B ×_A A' → A'` is integral when `B → A` is integral and
+`A' → A` is surjective. -/
+@[stacks 0E1S]
+theorem pullback_snd_isIntegral_of_surjective (toBase : B →+* A) (surjection : A' →+* A)
+    (hSurjective : Function.Surjective surjection) (hIntegral : toBase.IsIntegral) :
+    (CommRingCat.pullbackCone (CommRingCat.ofHom toBase)
+      (CommRingCat.ofHom surjection)).snd.hom.IsIntegral := by
+  let cone := CommRingCat.pullbackCone (CommRingCat.ofHom toBase)
+    (CommRingCat.ofHom surjection)
+  let fst : cone.pt →+* B := cone.fst.hom
+  let snd : cone.pt →+* A' := cone.snd.hom
+  have hfst : Function.Surjective fst :=
+    RingHom.surjective_pullbackFst_of_surjective toBase surjection hSurjective
+  change snd.IsIntegral
+  rcases subsingleton_or_nontrivial B with hB | hB
+  · have hzero : (0 : A) = 1 := by
+      rw [← map_zero toBase, ← map_one toBase, Subsingleton.elim (0 : B) 1]
+    have : Subsingleton A := subsingleton_of_zero_eq_one hzero
+    intro a'
+    let y : cone.pt := ⟨(0, a'), Subsingleton.elim _ _⟩
+    refine ⟨X - C y, monic_X_sub_C y, ?_⟩
+    rw [eval₂_sub, eval₂_X, eval₂_C]
+    change a' - a' = 0
+    exact sub_self a'
+  exact isIntegral_snd_of_isIntegral surjection hIntegral hfst hB
 
 end RingFibreProduct
 end

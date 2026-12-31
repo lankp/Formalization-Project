@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/CharacterDualEval.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,62 +15,21 @@ public import Preliminaries.DifferentialGradedAlgebra.Module.CharacterDual
 public import Preliminaries.DifferentialGradedAlgebra.Module.CharacterDualRight
 public import Preliminaries.Tags.StacksAttribute
 
-/-! # The evaluation map of a right differential graded module into its double dual
+/-!
+# The evaluation map to the double dual
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R` and let `M` be a
-*right* differential graded `A`-module. Taking the graded `ℚ/ℤ`-dual twice returns a right
-module: `M^∨ = DifferentialGradedModule.dual M` is a *left* module
-(`library/Preliminaries/DifferentialGradedAlgebra/Module/CharacterDualRight.lean`) and
-`(M^∨)^∨ = DifferentialGraded.LeftModule.dual (dual M)` is a right module again
-(`library/Preliminaries/DifferentialGradedAlgebra/Module/CharacterDual.lean`). This file constructs
-the
-canonical evaluation homomorphism `M ⟶ (M^∨)^∨`, `x ↦ (λ ↦ λ x)`, and shows that it is
-injective, which is the statement of Stacks 0FQD that makes `ℚ/ℤ` an injective cogenerator
-usable in the differential graded setting.
-
-The file also supplies, for the dual of a *right* module, the degree-piece identification that
-`CharacterDual.lean` already has for the dual of a left module: the degree-`n` part of `M^∨` is
-the character module of `M^{-n}`. That identification is about the grading only, so its
-statements and proofs are the mirror images of the ones in `CharacterDual.lean`; in particular
-the sign of the dual differential, which is the one genuine difference between the two duals,
-plays no part in it.
+Let `(A, d)` be a differential graded algebra and `M` a right differential graded `A`-module. The
+dual `M^∨` is a left module and `(M^∨)^∨` is a right module again. The evaluation `M ⟶ (M^∨)^∨`,
+`x ↦ (λ ↦ λ x)`, is an injective homomorphism of differential graded modules.
 
 ## Main definitions
 
-* `DifferentialGradedModule.CharacterDual.dualChar`: a point of `M^∨`, read as a character of
-  `M`; the elementwise reader through which every statement about `M^∨` is proved.
-* `DifferentialGradedModule.CharacterDual.evalChar`: the character of `M^∨` given by evaluation
-  at a point of `M`.
-* `DifferentialGradedModule.dualEval`: **the evaluation map `M → (M^∨)^∨`** (Stacks 0FQD).
+* `DifferentialGradedModule.CharacterDual.evalChar`: the character `λ ↦ λ x` of `M^∨`
+* `DifferentialGradedModule.dualEval`: the evaluation map
 
 ## Main results
 
-* `DifferentialGradedModule.CharacterDual.evalChar_mem_dualPiece`: evaluation at a homogeneous
-  element of degree `n` is a homogeneous character of `M^∨` of degree `n`.
-* `DifferentialGradedModule.CharacterDual.dualChar_d_eq`: evaluation intertwines the
-  differential of `M` with the differential of `(M^∨)^∨`. This is the only step where the signs
-  of the two dual differentials are visible, and they cancel.
-* `DifferentialGradedModule.dualEval_injective`: the evaluation map is injective.
-
-## Implementation notes
-
-*Why the reader functions.* The carrier `(dual M).M` is equal to the subtype
-`↥(CharacterDual.dualSub M)` only by default-transparency unfolding, and both instance search
-and the `change` tactic run below that. Facts about `M^∨` are therefore stated through the
-reader `dualChar` and discharged by `exact` or plain application, never by `change`; this is the
-same discipline as in `CharacterDual.lean`.
-
-*The sign in `dualChar_d_eq`.* For `λ ∈ (M^∨)^m` and `x ∈ M^n` the parity operator of `M^∨`
-contributes `(-1)^m` and the differential of `M^∨` contributes `-(-1)^n` (the leading minus is
-what distinguishes the dual of a right module), so evaluation picks up `-(-1)^{m+n}`. Since
-`d x ∈ M^{n+1}` and `λ` is supported on `M^{-m}`, the only case in which `λ (d x)` can be
-nonzero is `-m = n + 1`, and there `-(-1)^{m+n} = 1`; otherwise both sides vanish. Hence the
-case split on `-m = n + 1` in the proof.
-
-*Injectivity.* A nonzero `x` has a nonzero homogeneous component `x_{-m}`, and `ℚ/ℤ` separates
-the points of `M^{-m}`; extending the separating character by zero with `extendChar M m` gives
-a homogeneous character of degree `m` whose value at `x` is nonzero. This is exactly why Part 1
-is needed before Part 2.
+* `DifferentialGradedModule.dualEval_injective`: the evaluation map is injective
 
 ## References
 
@@ -89,8 +49,6 @@ variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra R}
 
 attribute [local instance] charModule charIsScalarTower
 
-/-! ### The degree-`n` part of the dual of a right module -/
-
 /-- Extension of a character of `M^{-n}` to a character of `M`, by zero on the other graded
 pieces. -/
 def extendChar (M : DifferentialGradedModule A) (n : ℤ)
@@ -98,8 +56,8 @@ def extendChar (M : DifferentialGradedModule A) (n : ℤ)
   μ.comp ((DFinsupp.evalAddMonoidHom (-n)).comp
     (DirectSum.decomposeAddEquiv M.grading).toAddMonoidHom)
 
-/-- The extension by zero of a character of `M^{-n}`, evaluated at a point: it reads off the
-degree-`(-n)` component. -/
+/-- The extension by zero of a character of `M^{-n}` is its value at the component of degree `-n`.
+-/
 @[simp] theorem extendChar_apply (M : DifferentialGradedModule A) (n : ℤ)
     (μ : CharacterModule (M.grading (-n))) (x : M.M) :
     extendChar M n μ x = μ ((DirectSum.decompose M.grading x) (-n)) := rfl
@@ -111,8 +69,6 @@ theorem extendChar_mem (M : DifferentialGradedModule A) (n : ℤ)
   rw [extendChar_apply, show ((DirectSum.decompose M.grading y) (-n)) = 0 from
     Subtype.ext (DirectSum.decompose_of_mem_ne M.grading hy hm), map_zero]
 
-/-! ### Reading the dual of a right module elementwise -/
-
 /-- A point of the graded dual `M^∨`, read as a character of `M`. -/
 def dualChar {M : DifferentialGradedModule A} (x : (dual M).M) : CharacterModule M.M :=
   (show ↥(dualSub M) from x).1
@@ -120,7 +76,7 @@ def dualChar {M : DifferentialGradedModule A} (x : (dual M).M) : CharacterModule
 /-- A point of the dual is determined by the character underlying it. -/
 theorem dualChar_injective {M : DifferentialGradedModule A} :
     Function.Injective (dualChar (M := M)) :=
-  fun _ _ h => Subtype.ext (p := fun l => l ∈ dualCarrier M) h
+  fun _ _ h ↦ Subtype.ext (p := fun l ↦ l ∈ dualCarrier M) h
 
 /-- The character underlying the zero point of the dual is the zero character. -/
 @[simp] theorem dualChar_zero {M : DifferentialGradedModule A} :
@@ -159,13 +115,10 @@ def dualOf {M : DifferentialGradedModule A} (l : CharacterModule M.M)
 theorem add_char_apply (M : DifferentialGradedModule A) (l l' : CharacterModule M.M)
     (y : M.M) : (l + l') y = l y + l' y := rfl
 
-/-! ### Evaluation as a character of the dual -/
-
-/-- Evaluation at a point of `M`, as a character of `M^∨`: the map `λ ↦ λ x`. This is the
-character that the double-dual evaluation map assigns to `x`. -/
+/-- The character `λ ↦ λ x` of `M^∨`. -/
 def evalChar {M : DifferentialGradedModule A} (x : M.M) :
     CharacterModule ((dual M).M) :=
-  AddMonoidHom.mk' (fun l => dualChar l x) (fun _ _ => rfl)
+  AddMonoidHom.mk' (fun l ↦ dualChar l x) (fun _ _ ↦ rfl)
 
 /-- Evaluation at a point of `M`, applied to a point of `M^∨`. -/
 @[simp] theorem evalChar_apply {M : DifferentialGradedModule A} (x : M.M)
@@ -187,61 +140,53 @@ theorem evalChar_add {M : DifferentialGradedModule A} (x y : M.M) :
 theorem evalChar_smul {M : DifferentialGradedModule A} (r : R) (x : M.M) :
     evalChar (r • x) = r • evalChar (M := M) x := rfl
 
-/-- Evaluation turns the right `A`-action on `M` into the right `A`-action on the characters of
-`M^∨`: this is the compatibility `(λ · a)(x) = λ (x · a)` read backwards. -/
+/-- Evaluation is right `A`-linear. -/
 theorem evalChar_charSMul (M : DifferentialGradedModule A) (a : A.A) (x : M.M) :
     evalChar (MulOpposite.op a • x)
       = DifferentialGraded.LeftModule.charSMul (dual M) (MulOpposite.op a) (evalChar x) := by
   ext l
   rfl
 
-/-- Evaluation at a homogeneous element of degree `n` is a homogeneous character of `M^∨` of
-degree `n`: a character of `M^∨` of degree `m ≠ -n` is supported on `(M^∨)^{-m}`, whose members
-are supported on `M^m`, and `-n ≠ m` means they kill `M^n`. -/
+/-- Evaluation at an element of degree `n` is a character of degree `n`. -/
 theorem evalChar_mem_dualPiece (M : DifferentialGradedModule A) {n : ℤ} {x : M.M}
     (hx : x ∈ M.grading n) :
     evalChar x ∈ DifferentialGraded.LeftModule.dualPiece (dual M) n := by
   intro m hm y hy
-  exact (mem_dual_grading.mp hy) n (fun h => hm (by omega)) x hx
+  exact (mem_dual_grading.mp hy) n (fun h ↦ hm (by lia)) x hx
 
 /-- Evaluation at an arbitrary point of `M` lands in the carrier of the double dual: decompose
 the point into homogeneous components and apply the homogeneous case to each. -/
 theorem evalChar_mem_dualCarrier (M : DifferentialGradedModule A) (x : M.M) :
     evalChar x ∈ DifferentialGraded.LeftModule.dualCarrier (dual M) := by
   refine induction_homogeneous (M := M)
-    (p := fun y => evalChar y ∈ DifferentialGraded.LeftModule.dualCarrier (dual M)) x
-    (fun n y hy => Submodule.mem_iSup_of_mem n (evalChar_mem_dualPiece M hy)) ?_ ?_
+    (p := fun y ↦ evalChar y ∈ DifferentialGraded.LeftModule.dualCarrier (dual M)) x
+    (fun n y hy ↦ Submodule.mem_iSup_of_mem n (evalChar_mem_dualPiece M hy)) ?_ ?_
   · rw [evalChar_zero]
     exact Submodule.zero_mem _
   · intro y z hy hz
     rw [evalChar_add]
     exact Submodule.add_mem _ hy hz
 
-/-- The sign identity behind the compatibility of evaluation with the differentials: when the
-degree at which `λ (d x)` can be nonzero is actually hit, the two Koszul signs multiply to
-`-1`, which cancels the leading minus of the dual differential of a right module. -/
+/-- If `-m = n + 1`, then `(-1)^m (-1)^n = -1`. -/
 theorem negOnePow_mul_of_neg_eq_succ {m n : ℤ} (h : -m = n + 1) :
     (m.negOnePow : ℤ) * (n.negOnePow : ℤ) = -1 := by
-  have hm : m = -(n + 1) := by omega
+  have hm : m = -(n + 1) := by lia
   subst hm
   rw [Int.negOnePow_neg, Int.negOnePow_succ, Units.val_neg, neg_mul, negOnePow_mul_self]
 
-/-- **Evaluation intertwines the differentials.** For a point `l` of `M^∨` and a point `x` of
-`M`, evaluating `l` on `d x` is the same as evaluating the signed differential of `l` on `x`.
-For `l` of degree `m` and `x` of degree `n` the parity operator of `M^∨` contributes `(-1)^m`
-and the differential of `M^∨` contributes `-(-1)^n`; since `d x ∈ M^{n+1}` and `l` is supported
-on `M^{-m}`, either `-m = n + 1`, where `-(-1)^{m+n} = 1`, or both sides vanish. -/
+/-- For `l ∈ M^∨` and `x ∈ M`, the value of `l` at `d x` is the value at `x` of the signed
+differential of `l`. -/
 theorem dualChar_d_eq (M : DifferentialGradedModule A) (l : (dual M).M) (x : M.M) :
     dualChar l (M.d x)
       = dualChar (DifferentialGraded.LeftModule.signedDifferential (dual M) l) x := by
   refine DifferentialGraded.LeftModule.induction_homogeneous (M := dual M)
-    (p := fun z => ∀ y : M.M, dualChar z (M.d y)
+    (p := fun z ↦ ∀ y : M.M, dualChar z (M.d y)
       = dualChar (DifferentialGraded.LeftModule.signedDifferential (dual M) z) y)
     l ?_ ?_ ?_ x
   · intro m z hz y
-    refine induction_homogeneous (M := M) (p := fun w => dualChar z (M.d w)
+    refine induction_homogeneous (M := M) (p := fun w ↦ dualChar z (M.d w)
       = dualChar (DifferentialGraded.LeftModule.signedDifferential (dual M) z) w) y
-      (fun n w hw => ?_) (by simp) (fun w w' hw hw' => by simp only [map_add, hw, hw'])
+      (fun n w hw ↦ ?_) (by simp) (fun w w' hw hw' ↦ by simp only [map_add, hw, hw'])
     have key : dualChar (DifferentialGraded.LeftModule.signedDifferential (dual M) z) w
         = -((m.negOnePow * n.negOnePow : ℤ) • dualChar z (M.d w)) := by
       rw [DifferentialGraded.LeftModule.signedDifferential_apply_mem (dual M) hz,
@@ -249,15 +194,14 @@ theorem dualChar_d_eq (M : DifferentialGradedModule A) (l : (dual M).M) (x : M.M
         signedDifferential_apply_mem M hw, map_neg, map_zsmul, smul_neg, smul_smul]
     by_cases hc : -m = n + 1
     · simp [key, negOnePow_mul_of_neg_eq_succ hc]
-    · simp [key, (mem_dual_grading.mp hz) (n + 1) (fun h => hc h.symm) _ (M.d_mem n w hw)]
+    · simp [key, (mem_dual_grading.mp hz) (n + 1) (fun h ↦ hc h.symm) _ (M.d_mem n w hw)]
   · intro y
-    rw [map_zero (DifferentialGraded.LeftModule.signedDifferential (dual M)), dualChar_zero]
-    rfl
+    rw [map_zero (DifferentialGraded.LeftModule.signedDifferential (dual M))]
+    exact DFunLike.congr_fun dualChar_zero _
   · intro z z' hz hz' y
     rw [dualChar_add, map_add, dualChar_add, add_char_apply, add_char_apply, hz y, hz' y]
 
-/-- Evaluation commutes with the differentials, at the level of characters: this is
-`dualChar_d_eq` packaged as an identity between characters of `M^∨`. -/
+/-- Evaluation commutes with the differentials. -/
 theorem evalChar_d (M : DifferentialGradedModule A) (x : M.M) :
     evalChar (M.d x)
       = DifferentialGraded.LeftModule.dualD0 (dual M) (evalChar x) := by
@@ -283,9 +227,7 @@ def dualEvalFun (M : DifferentialGradedModule A) :
 @[simp] theorem dualChar_dualEvalFun (M : DifferentialGradedModule A) (x : M.M) :
     DifferentialGraded.LeftModule.dualChar (dualEvalFun M x) = evalChar x := rfl
 
-/-- **The evaluation map `M → (M^∨)^∨`** (Stacks 0FQD). A point `x` of `M` is sent to the
-character `λ ↦ λ x` of the graded dual `M^∨`; this is a homomorphism of right differential
-graded `A`-modules, the degree, the action and the differential all being respected. -/
+/-- The evaluation homomorphism `M ⟶ (M^∨)^∨`, `x ↦ (λ ↦ λ x)`. -/
 def dualEval (M : DifferentialGradedModule A) :
     M ⟶ DifferentialGraded.LeftModule.dual (dual M) where
   toFun := dualEvalFun M
@@ -294,12 +236,10 @@ def dualEval (M : DifferentialGradedModule A) :
       (DifferentialGraded.LeftModule.dualChar_op_smul a (dualEvalFun M x)).symm)
   map_grading _ _ hx :=
     DifferentialGraded.LeftModule.mem_dual_grading.mpr (evalChar_mem_dualPiece M hx)
-  map_d := LinearMap.ext (fun x => DifferentialGraded.LeftModule.dualChar_injective
+  map_d := LinearMap.ext (fun x ↦ DifferentialGraded.LeftModule.dualChar_injective
     ((evalChar_d M x).trans (DifferentialGraded.LeftModule.dualChar_d (dualEvalFun M x)).symm))
 
-/-- Evaluation at a nonzero point of `M` is a nonzero character of `M^∨`: a nonzero point has a
-nonzero homogeneous component `x_{-m}`, the group `ℚ/ℤ` separates the points of `M^{-m}`, and
-the extension by zero of a separating character is a point of `M^∨` not killing `x`. -/
+/-- Evaluation at a nonzero element of `M` is a nonzero character of `M^∨`. -/
 theorem evalChar_ne_zero (M : DifferentialGradedModule A) {x : M.M} (hx : x ≠ 0) :
     evalChar x ≠ 0 := by
   classical
@@ -307,7 +247,7 @@ theorem evalChar_ne_zero (M : DifferentialGradedModule A) {x : M.M} (hx : x ≠ 
     by_contra hcon
     refine hx ?_
     rw [← DirectSum.sum_support_decompose M.grading x]
-    refine Finset.sum_eq_zero (fun i hi => ?_)
+    refine Finset.sum_eq_zero (fun i hi ↦ ?_)
     exact absurd ⟨i, DFinsupp.mem_support_iff.mp hi⟩ hcon
   obtain ⟨m, rfl⟩ : ∃ m : ℤ, -m = n := ⟨-n, neg_neg n⟩
   obtain ⟨μ, hμ⟩ := CharacterModule.exists_character_apply_ne_zero_of_ne_zero hn
@@ -316,8 +256,7 @@ theorem evalChar_ne_zero (M : DifferentialGradedModule A) {x : M.M} (hx : x ≠ 
     Submodule.mem_iSup_of_mem m (extendChar_mem M m μ)
   exact hμ ((extendChar_apply M m μ x).symm.trans (DFunLike.congr_fun h0 (dualOf _ hl)))
 
-/-- The evaluation map into the double dual is injective, because the characters supported in a
-single degree separate the points of `M`. -/
+/-- The evaluation map `M ⟶ (M^∨)^∨` is injective. -/
 theorem dualEval_injective (M : DifferentialGradedModule A) :
     Function.Injective (dualEval M).toFun := by
   intro x y h

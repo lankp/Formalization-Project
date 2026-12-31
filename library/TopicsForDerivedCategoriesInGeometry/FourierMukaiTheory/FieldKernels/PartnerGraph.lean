@@ -292,7 +292,7 @@ with $k(Y_1)$. -/
 theorem bijective_tensorStalkProduct_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Function.Bijective ((pullback.fst f₁ f₂).tensorStalkProduct (graphMap w (genericPoint U)) E
@@ -330,7 +330,7 @@ the source and the target and identify them with the printed tensor products. -/
 theorem existsUnique_addEquiv_stalk_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -368,7 +368,7 @@ its stalk $\theta_{v_0}$ at $v_0$ have cohomology only in degree $-m$". -/
 theorem isZero_homology_stalk_tensor_dualizingSheaf
     (h₁ : AlgebraicGeometry.IsCohenMacaulay Y₁) (hd₁ : Equidimensional Y₁)
     (h₂ : AlgebraicGeometry.IsCohenMacaulay Y₂) (hd₂ : Equidimensional Y₂)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) {n : ℤ}
     (hn : n ≠ -s (genericPoint U)) :
@@ -401,7 +401,7 @@ $D(\mathcal{O}_{Y_1 \times_k Y_2,v_0})$."
 The isomorphism `e` is that of Proposition 3.15 (2). -/
 @[paper Lan26n "lem:partner" "(3), the stalk of the kernel"]
 theorem nonempty_derivedStalk_genericPoint_iso
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     Nonempty ((derivedStalkFunctor (graphMap w (genericPoint U))).obj E ≅

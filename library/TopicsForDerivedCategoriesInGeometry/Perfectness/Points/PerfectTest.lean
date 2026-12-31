@@ -40,9 +40,7 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

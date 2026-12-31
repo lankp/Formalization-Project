@@ -2,71 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteEtaleSchematicLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Unramified.Examples.OverField
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.OpenImmersionEtaleDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactComposition
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleFieldAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantAffineNeighborhood
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The schematic locus of an algebraic space with a finite étale cover
 
-If an algebraic space `F` over a scheme `S` admits a finite, étale, surjective morphism from an
-object of the big fppf site whose underlying scheme is quasi-separated, then every point of `F`
-of codimension zero lies in an open subspace of `F` which is a scheme, and the schematic locus
-of Tag 03JH is therefore dense.
+Let `U ⟶ F` be a finite étale surjective morphism from a quasi-separated scheme to an algebraic
+space. Then every point of codimension zero of `F` lies in an open subspace that is a scheme (Stacks
+0BAS).
 
-The open subspace is built as the source prescribes. The relation `R = U ×_F U` has finite
-étale projections, so the fibre of `|U| → |F|` above a codimension-zero point is a finite set of
-generic points of irreducible components of `U`; quasi-separatedness puts that fibre inside an
-affine open, which may be enlarged to an `R`-invariant affine open `W`. The subspace of `F` cut
-out by `W` is then open by Tag 07TW, its relation is the restriction of `R` to `W` and is affine
-with finite locally free projections, and so the subspace is represented by the spectrum of the
-ring of invariant functions, by Tag 03BM.
+A codimension-zero point has a finite fibre in `U`, which lies in an affine open that is invariant
+under `U ×_F U`. The quotient of this affine open is an affine open subspace of `F` (Stacks 03BM).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation`:
-  an algebraic space with an affine surjective étale atlas whose relation is affine with finite
-  locally free projections is represented by a scheme.
-* `AlgebraicGeometry.Space.isOpenSubspace_and_isRepresentable_invariantSubspace`: the subspace
-  cut out by an invariant affine open of a finite étale chart is an open subspace and is
-  representable.
-* `AlgebraicGeometry.Space.exists_isRepresentable_isOpenSubspace_mem_range`: a codimension-zero
-  point of an algebraic space with a finite étale cover by a quasi-separated scheme lies in a
-  representable open subspace.
-* `AlgebraicGeometry.Space.codimensionZero_mem_schematicLocus` and
-  `AlgebraicGeometry.Space.denseRange_schematicLocus`: the two assertions of Tag 0BAS.
-
-## Implementation notes
-
-The source of Tag 0BAS deduces the quotient `W/R_W` from Tags 03BC, 03BM and 02WU. Here the
-quotient is not formed: the subspace of `F` cut out by `W` is already available as
-`AlgebraicGeometry.Space.invariantSubspace`, with the base change of the chart along it
-identified with the functor of points of `W` by
-`AlgebraicGeometry.Space.exists_isPullback_yoneda_presentation`, which is the content of
-Tag 02WU for this subspace. What remains is to recognise that subspace as a scheme, and that is
-Tag 03BM in the shape
-`AlgebraicGeometry.Space.exists_quotient_of_isFiniteLocallyFree_relation`.
-
-That the relation of the subspace is finite over `W` is where the invariance of `W` is used, and
-it is used only through the cartesian square above: the atlas of the subspace is the base change
-of the finite morphism `q` along the inclusion of the subspace, so it is finite, and hence so is
-its own kernel pair.
-
-Openness of the subspace is Tag 07TW, whose three statements are proved in the library in
-`library/AlgebraicSpaceTheory/MorphismsOfAlgebraicSpaces/Descent/ImmersionEtaleDescent.lean`. Only
-the open-immersion
-case is used here, and for it the effective descent of open immersions,
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion`, suffices.
+* `AlgebraicGeometry.Space.codimensionZero_mem_schematicLocus`
 
 ## References
 
@@ -89,12 +55,9 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : BigFppfOver B S hS}
 
-/-- An algebraic space over `S` with a surjective étale atlas whose source is affine and whose
-relation is affine with finite locally free projections is represented by a scheme.
-
-This is Tag 03BM read through the atlas: the spectrum of the ring of invariant functions of the
-relation receives a surjective finite locally free morphism from the atlas with the same kernel
-pair, so it represents the space. -/
+/-- Let `U ⟶ F` be a surjective étale morphism from an affine scheme to an algebraic space such that
+`U ×_F U` is affine and finite locally free over `U` by both projections. Then `F` is a scheme
+(Stacks 03BM). -/
 theorem isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation
     (hF : IsAlgebraicSpace B S hS F) {R : BigFppfOver B S hS} (q : yoneda.obj U ⟶ F)
     (t s : R ⟶ U) (hR : IsPullback (yoneda.map t) (yoneda.map s) q q)
@@ -108,11 +71,11 @@ theorem isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation
     (hflft : DCAG.Morphisms.IsFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map t)) :
     F.IsRepresentable := by
   classical
-  have _ : IsAffine ((Over.post B.inclusion).obj U).left := hUaff
-  have _ : IsAffine ((Over.post B.inclusion).obj R).left := hRaff
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map s).left := hflfs
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map t).left := hflft
-  have _ : IsEquivalenceRelation ((Over.post B.inclusion).map t)
+  have : IsAffine ((Over.post B.inclusion).obj U).left := hUaff
+  have : IsAffine ((Over.post B.inclusion).obj R).left := hRaff
+  have : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map s).left := hflfs
+  have : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map t).left := hflft
+  have : IsEquivalenceRelation ((Over.post B.inclusion).map t)
       ((Over.post B.inclusion).map s) := isEquivalenceRelation_of_isPullback B S hS q t s hR
   obtain ⟨A, _, g, π, hsize, hflf, hsurjπ, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S
@@ -125,8 +88,8 @@ theorem isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation
       (DCAG.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation π.left) hsurjπ hpb
   exact Functor.IsRepresentable.mk' e.symm
 
-/-- If a morphism to an algebraic space is representably finite and étale, then each projection
-of a pullback square of it with itself is finite locally free. -/
+/-- Let `q : U ⟶ F` be a finite étale morphism from a scheme. Then a projection `U ×_F U ⟶ U` is
+finite locally free. -/
 private theorem isFiniteLocallyFree_map_of_isPullback
     {q : yoneda.obj U ⟶ F} {R : BigFppfOver B S hS} {t s : R ⟶ U}
     (hqfinite : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -142,16 +105,9 @@ private theorem isFiniteLocallyFree_map_of_isPullback
   exact (DCAG.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation
     _).mpr ⟨inferInstance, inferInstance, inferInstance⟩
 
-/-- The subspace of an algebraic space cut out by an affine open of a finite étale chart which
-is invariant under the relation of that chart is an open subspace and is represented by a
-scheme.
-
-Openness is Tag 07TW for open immersions, whose descent hypothesis is discharged by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion`.
-Representability is Tag 03BM: the base change of the chart along the inclusion of the subspace
-is the functor of points of the affine open, so it is an affine surjective étale atlas of the
-subspace, and it is finite, so its kernel pair is affine with finite locally free
-projections. -/
+/-- Let `q : U ⟶ F` be a finite étale surjective morphism from a scheme to an algebraic space, and
+let `W` be an affine open of `U` that is invariant under `U ×_F U`. Then the image of `W` in `F` is
+an open subspace (Stacks 07TW) and a scheme (Stacks 03BM). -/
 theorem isOpenSubspace_and_isRepresentable_invariantSubspace
     (hF : IsAlgebraicSpace B S hS F) (q : yoneda.obj U ⟶ F)
     (hqsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -166,8 +122,7 @@ theorem isOpenSubspace_and_isRepresentable_invariantSubspace
     IsOpenSubspace B S hS (invariantSubspace B S hS q (Subobject.mk W.ι)) ∧
       (invariantSubspace B S hS q (Subobject.mk W.ι)).toFunctor.IsRepresentable := by
   classical
-  have hZopen : _root_.AlgebraicGeometry.IsOpenImmersion (Subobject.mk W.ι).arrow :=
-    _root_.AlgebraicGeometry.isOpenImmersion_subobjectMk_opens_arrow W
+  have hZopen := _root_.AlgebraicGeometry.isOpenImmersion_subobjectMk_opens_arrow W
   have hZimm : _root_.AlgebraicGeometry.IsImmersion (Subobject.mk W.ι).arrow := inferInstance
   obtain ⟨hGalg, hGι⟩ := isAlgebraicSpace_and_presheaf_invariantSubspace B S hS hqsurj hqetale
     (isEffectiveDescentAlongSurjectiveEtale_isOpenImmersion B S hS)
@@ -176,35 +131,149 @@ theorem isOpenSubspace_and_isRepresentable_invariantSubspace
   obtain ⟨V, i, e, hei⟩ := exists_presentation B S hS (Subobject.mk W.ι) hZimm
   obtain ⟨k, hksq⟩ :=
     exists_isPullback_yoneda_presentation B S hS hqsurj (Subobject.mk W.ι) hWinv i e hei
-  have hksurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) k :=
-    (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hksq.flip hqsurj
-  have hketale : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) k :=
-    (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hksq.flip hqetale
-  have hkfinite : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) k :=
-    (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hksq.flip hqfinite
+  have hk {P : MorphismProperty (BigFppfOver B S hS)} (hP : P.presheaf q) : P.presheaf k :=
+    (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hksq.flip hP
+  have hksurj := hk hqsurj
   have hA : IsPullback (yoneda.map (hksurj.rep.fst' k)) (yoneda.map (hksurj.rep.snd k)) k k :=
     hksurj.rep.isPullback' k
-  have hflfs := isFiniteLocallyFree_map_of_isPullback B S hS hkfinite hketale hA
-  have hflft := isFiniteLocallyFree_map_of_isPullback B S hS hkfinite hketale hA.flip
   have hWaff' : IsAffine (W : Scheme.{u}) := hWaff
   have hZaff : IsAffine ((Subobject.mk W.ι : Scheme.{u})) :=
     IsAffine.of_isIso (Subobject.underlyingIso W.ι).hom
   have hVaff : IsAffine ((BigFppfOver.toScheme B S hS).obj V) := IsAffine.of_isIso e.hom
   have hAaff : IsAffine ((BigFppfOver.toScheme B S hS).obj (hksurj.rep.pullback k)) :=
     isAffine_of_isFinite ((BigFppfOver.toScheme B S hS).map (hksurj.rep.snd k))
-      (hkfinite.property k _ _ hA) hVaff
+      ((hk hqfinite).property k _ _ hA) hVaff
   exact isRepresentable_of_isAffine_atlas_of_isFiniteLocallyFree_relation B S hS hGalg k
-    (hksurj.rep.fst' k) (hksurj.rep.snd k) hA hksurj hketale hVaff hAaff hflfs hflft
+    (hksurj.rep.fst' k) (hksurj.rep.snd k) hA hksurj (hk hqetale) hVaff hAaff
+    (isFiniteLocallyFree_map_of_isPullback B S hS (hk hqfinite) (hk hqetale) hA)
+    (isFiniteLocallyFree_map_of_isPullback B S hS (hk hqfinite) (hk hqetale) hA.flip)
 
-/-- A point of codimension zero of an algebraic space over `S` admitting a finite, étale,
-surjective morphism from an object of the site with quasi-separated underlying scheme lies in an
-open subspace which is a scheme.
+/-- The projections `U ×_F U ⟶ U` of a finite morphism `q : U ⟶ F` are quasi-compact. -/
+private theorem isQuasiCompact_fst_and_snd (q : yoneda.obj U ⟶ F)
+    (hq : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) q) :
+    IsQuasiCompact B S hS (pullback.fst q q) ∧ IsQuasiCompact B S hS (pullback.snd q q) := by
+  have hle : MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS) ≤ MorphismProperty.inverseImage
+      (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS) := by
+    intro A A' f hf
+    have : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map f) := hf
+    change QuasiCompact ((BigFppfOver.toScheme B S hS).map f)
+    infer_instance
+  have hsq := IsPullback.of_hasPullback q q
+  exact ⟨isQuasiCompact_of_presheaf_quasiCompact B S hS (MorphismProperty.relative_monotone hle _
+      ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hsq.flip hq)),
+    isQuasiCompact_of_presheaf_quasiCompact B S hS (MorphismProperty.relative_monotone hle _
+      ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback hsq hq))⟩
 
-This is the geometric content of Tag 0BAS. -/
+/-- An open `W` of `U` is invariant under `U ×_F U` if its preimages under the two projections have
+the same points. -/
+private theorem isInvariantSubscheme_mk_opens_ι {q : yoneda.obj U ⟶ F}
+    (hq : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q)
+    (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
+    (hW : ∀ r : (BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hq),
+      ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hq)).base r ∈ W ↔
+        ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hq)).base r ∈ W) :
+    IsInvariantSubscheme B S hS hq (Subobject.mk W.ι) := by
+  have hopens : (BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hq) ⁻¹ᵁ W =
+      (BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hq) ⁻¹ᵁ W := by
+    ext r
+    exact (hW r).symm
+  change (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
+      (atlasRelationTarget B S hS hq))).obj (Subobject.mk W.ι) =
+    (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
+      (atlasRelationSource B S hS hq))).obj (Subobject.mk W.ι)
+  rw [subobjectPullback_mk_opens_ι, subobjectPullback_mk_opens_ι, hopens]
+
+/-- Two points of `U` that correspond under `U ×_F U` have the same image in `F`. -/
+private theorem pointsMap_target_eq {q : yoneda.obj U ⟶ F}
+    (hq : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q)
+    (a : points B S hS (yoneda.obj U))
+    (r : (BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hq))
+    (hr : ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hq)).base r =
+      pointsToScheme B S hS U a) :
+    ∃ b : points B S hS (yoneda.obj U), pointsMap B S hS (yoneda.obj U) q b =
+        pointsMap B S hS (yoneda.obj U) q a ∧ pointsToScheme B S hS U b =
+      ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hq)).base r := by
+  obtain ⟨c, hc⟩ := surjective_pointsToScheme B S hS (atlasRelation B S hS hq) r
+  have hR : IsPullback (yoneda.map (atlasRelationTarget B S hS hq))
+      (yoneda.map (atlasRelationSource B S hS hq)) q q := hq.rep.isPullback' q
+  have hs : pointsMap B S hS (yoneda.obj (atlasRelation B S hS hq))
+      (yoneda.map (atlasRelationSource B S hS hq)) c = a :=
+    injective_pointsToScheme B S hS U (by rwa [pointsToScheme_pointsMap_yoneda, hc])
+  exact ⟨pointsMap B S hS _ (yoneda.map (atlasRelationTarget B S hS hq)) c,
+    by rw [pointsMap_eq_of_isPullback_relation B S hS q _ _ hR c, hs],
+    by rw [pointsToScheme_pointsMap_yoneda, hc]⟩
+
+/-- Let `q : U ⟶ F` be a finite étale surjective morphism from a quasi-separated scheme to an
+algebraic space, and let `a` be a point of `U` over a point of codimension zero of `F`. Then `a`
+lies in an affine open of `U` that is invariant under `U ×_F U`. -/
+private theorem exists_isAffineOpen_isInvariantSubscheme_mem (hF : IsAlgebraicSpace B S hS F)
+    {q : yoneda.obj U ⟶ F} (hUqs : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U))
+    (hqfinite : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS))) q)
+    (hqetale : IsEtale B S hS q)
+    (hqsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q)
+    (a : points B S hS (yoneda.obj U))
+    (ha : localRingDimension B S hS (pointsMap B S hS (yoneda.obj U) q a) = 0) :
+    ∃ W : ((BigFppfOver.toScheme B S hS).obj U).Opens, IsAffineOpen W ∧
+      pointsToScheme B S hS U a ∈ W ∧ IsInvariantSubscheme B S hS hqsurj (Subobject.mk W.ι) := by
+  have hqetale' := presheaf_etale_of_isEtale B S hS hqetale
+  have hR : IsPullback (yoneda.map (atlasRelationTarget B S hS hqsurj))
+      (yoneda.map (atlasRelationSource B S hS hqsurj)) q q := hqsurj.rep.isPullback' q
+  have : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map
+      (atlasRelationSource B S hS hqsurj)).left :=
+    isFiniteLocallyFree_map_of_isPullback B S hS hqfinite hqetale' hR
+  have : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map
+      (atlasRelationTarget B S hS hqsurj)).left :=
+    isFiniteLocallyFree_map_of_isPullback B S hS hqfinite hqetale' hR.flip
+  have : IsEquivalenceRelation ((Over.post B.inclusion).map (atlasRelationTarget B S hS hqsurj))
+      ((Over.post B.inclusion).map (atlasRelationSource B S hS hqsurj)) :=
+    isEquivalenceRelation_of_isPullback B S hS q _ _ hR
+  obtain ⟨hfst, hsnd⟩ := isQuasiCompact_fst_and_snd B S hS q hqfinite
+  obtain ⟨W₀, hW₀, hmem⟩ :=
+    exists_isAffineOpen_fiber_subset B S hS hF U q hqetale hfst hsnd hUqs ha
+  obtain ⟨W, hW, haW, hinv⟩ := exists_isAffineOpen_invariant_of_isFiniteLocallyFree
+    ((Over.post B.inclusion).map (atlasRelationTarget B S hS hqsurj))
+    ((Over.post B.inclusion).map (atlasRelationSource B S hS hqsurj))
+    (pointsToScheme B S hS U a) W₀ hW₀ fun r hr ↦ by
+      obtain ⟨b, hb, hbr⟩ := pointsMap_target_eq B S hS hqsurj a r hr
+      exact hbr ▸ hmem b hb
+  exact ⟨W, hW, haW, isInvariantSubscheme_mk_opens_ι B S hS hqsurj W hinv⟩
+
+/-- Let `W` be an open of `U` that is invariant under `U ×_F U`. Then the points of `W` map to
+points of its image in `F`. -/
+private theorem pointsMap_mem_range_invariantSubspace {q : yoneda.obj U ⟶ F}
+    (hq : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q)
+    (W : ((BigFppfOver.toScheme B S hS).obj U).Opens)
+    (hW : IsInvariantSubscheme B S hS hq (Subobject.mk W.ι))
+    (a : points B S hS (yoneda.obj U)) (ha : pointsToScheme B S hS U a ∈ W) :
+    pointsMap B S hS (yoneda.obj U) q a ∈ Set.range
+      (pointsMap B S hS _ (invariantSubspace B S hS q (Subobject.mk W.ι)).ι) := by
+  have := _root_.AlgebraicGeometry.isOpenImmersion_subobjectMk_opens_arrow W
+  obtain ⟨V, i, e, hei⟩ := exists_presentation B S hS (Subobject.mk W.ι) inferInstance
+  obtain ⟨k, hksq⟩ := exists_isPullback_yoneda_presentation B S hS hq _ hW i e hei
+  have hfac : ((Subobject.underlyingIso W.ι).inv ≫ e.inv) ≫
+      (BigFppfOver.toScheme B S hS).map i = W.ι := by
+    rw [← hei, Category.assoc, e.inv_hom_id_assoc, Subobject.underlyingIso_arrow]
+  obtain ⟨b, hb⟩ := surjective_pointsToScheme B S hS V
+    (((Subobject.underlyingIso W.ι).inv ≫ e.inv) ⟨pointsToScheme B S hS U a, ha⟩)
+  have hba : pointsMap B S hS (yoneda.obj V) (yoneda.map i) b = a := by
+    refine injective_pointsToScheme B S hS U ?_
+    rw [pointsToScheme_pointsMap_yoneda, hb]
+    exact congrArg (fun f : (W : Scheme.{u}) ⟶ _ ↦ f ⟨pointsToScheme B S hS U a, ha⟩) hfac
+  refine ⟨pointsMap B S hS (yoneda.obj V) k b, ?_⟩
+  rw [← pointsMap_comp_apply, hksq.w, pointsMap_comp_apply, hba]
+
+/-- Let `U ⟶ F` be a finite étale surjective morphism from a quasi-separated scheme to an algebraic
+space. Then every point of codimension zero of `F` lies in an open subspace that is a scheme. -/
 theorem exists_isRepresentable_isOpenSubspace_mem_range
     (hF : IsAlgebraicSpace B S hS F) (q : yoneda.obj U ⟶ F)
     (hUqs : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj U))
@@ -213,130 +282,21 @@ theorem exists_isRepresentable_isOpenSubspace_mem_range
     (hx : localRingDimension B S hS x = 0) :
     ∃ G : Subfunctor F, IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable ∧
       x ∈ Set.range (pointsMap B S hS G.toFunctor G.ι) := by
-  classical
-  have hqsurj' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q :=
-    (surjective_iff_surjective_pointsMap B S hS F hF U q).2 hqsurj
-  have hqetale' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) q :=
-    presheaf_etale_of_isEtale B S hS hqetale
-  have hqfinite' : (MorphismProperty.presheaf (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) q :=
-    ((isFinite_iff_representable B S hS q
-      (_root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U) hF).mp hqfinite).2
-  have hR : IsPullback (yoneda.map (atlasRelationTarget B S hS hqsurj'))
-      (yoneda.map (atlasRelationSource B S hS hqsurj')) q q := hqsurj'.rep.isPullback' q
-  have hsE' : Etale ((Over.post B.inclusion).map
-      (atlasRelationSource B S hS hqsurj')).left :=
-    hqetale'.property q _ _ hR
-  have htE' : Etale ((Over.post B.inclusion).map
-      (atlasRelationTarget B S hS hqsurj')).left :=
-    hqetale'.property q _ _ hR.flip
-  have hflfs : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map
-      (atlasRelationSource B S hS hqsurj')).left :=
-    isFiniteLocallyFree_map_of_isPullback B S hS hqfinite' hqetale' hR
-  have hflft : DCAG.Morphisms.IsFiniteLocallyFree ((Over.post B.inclusion).map
-      (atlasRelationTarget B S hS hqsurj')).left :=
-    isFiniteLocallyFree_map_of_isPullback B S hS hqfinite' hqetale' hR.flip
-  have hequiv : IsEquivalenceRelation
-      ((Over.post B.inclusion).map (atlasRelationTarget B S hS hqsurj'))
-      ((Over.post B.inclusion).map (atlasRelationSource B S hS hqsurj')) :=
-    isEquivalenceRelation_of_isPullback B S hS q _ _ hR
-  have hle : MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS) ≤ MorphismProperty.inverseImage
-      (@QuasiCompact.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS) := by
-    intro A A' f hf
-    have _ : _root_.AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map f) := hf
-    change QuasiCompact ((BigFppfOver.toScheme B S hS).map f)
-    infer_instance
-  have hqcfst : IsQuasiCompact B S hS (pullback.fst q q) :=
-    isQuasiCompact_of_presheaf_quasiCompact B S hS
-      (MorphismProperty.relative_monotone hle (pullback.fst q q)
-        ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-          (IsPullback.of_hasPullback q q).flip hqfinite'))
-  have hqcsnd : IsQuasiCompact B S hS (pullback.snd q q) :=
-    isQuasiCompact_of_presheaf_quasiCompact B S hS
-      (MorphismProperty.relative_monotone hle (pullback.snd q q)
-        ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-          (IsPullback.of_hasPullback q q) hqfinite'))
-  obtain ⟨a₀, ha₀⟩ := hqsurj x
-  obtain ⟨W₀, hW₀aff, hW₀mem⟩ :=
-    exists_isAffineOpen_fiber_subset B S hS hF U q hqetale hqcfst hqcsnd hUqs hx
-  have horbit : ∀ r : (BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hqsurj'),
-      ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hqsurj')).base r =
-          pointsToScheme B S hS U a₀ →
-        ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hqsurj')).base r ∈ W₀ := by
-    intro r hr
-    obtain ⟨b, hb⟩ := surjective_pointsToScheme B S hS (atlasRelation B S hS hqsurj') r
-    have hbs : pointsMap B S hS (yoneda.obj (atlasRelation B S hS hqsurj'))
-        (yoneda.map (atlasRelationSource B S hS hqsurj')) b = a₀ := by
-      refine injective_pointsToScheme B S hS U ?_
-      rwa [pointsToScheme_pointsMap, hb]
-    have hbt : pointsMap B S hS (yoneda.obj U) q
-        (pointsMap B S hS (yoneda.obj (atlasRelation B S hS hqsurj'))
-          (yoneda.map (atlasRelationTarget B S hS hqsurj')) b) = x := by
-      rw [pointsMap_eq_of_isPullback_relation B S hS q _ _ hR b, hbs, ha₀]
-    have hmem := hW₀mem _ hbt
-    rwa [pointsToScheme_pointsMap, hb] at hmem
-  obtain ⟨W, hWaff, hWmem, hWinvset⟩ :
-      ∃ W : ((BigFppfOver.toScheme B S hS).obj U).Opens, IsAffineOpen W ∧
-        pointsToScheme B S hS U a₀ ∈ W ∧
-        ∀ r : (BigFppfOver.toScheme B S hS).obj (atlasRelation B S hS hqsurj'),
-          (((BigFppfOver.toScheme B S hS).map
-              (atlasRelationSource B S hS hqsurj')).base r ∈ W ↔
-            ((BigFppfOver.toScheme B S hS).map
-              (atlasRelationTarget B S hS hqsurj')).base r ∈ W) :=
-    exists_isAffineOpen_invariant_of_isFiniteLocallyFree
-      ((Over.post B.inclusion).map (atlasRelationTarget B S hS hqsurj'))
-      ((Over.post B.inclusion).map (atlasRelationSource B S hS hqsurj'))
-      (pointsToScheme B S hS U a₀) W₀ hW₀aff horbit
-  have hWinv : IsInvariantSubscheme B S hS hqsurj' (Subobject.mk W.ι) := by
-    have hopens : (BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hqsurj') ⁻¹ᵁ W =
-        (BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hqsurj') ⁻¹ᵁ W := by
-      ext r
-      exact (hWinvset r).symm
-    change (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
-        (atlasRelationTarget B S hS hqsurj'))).obj (Subobject.mk W.ι) =
-      (Subobject.pullback ((BigFppfOver.toScheme B S hS).map
-        (atlasRelationSource B S hS hqsurj'))).obj (Subobject.mk W.ι)
-    rw [subobjectPullback_mk_opens_ι, subobjectPullback_mk_opens_ι, hopens]
-  obtain ⟨hGopen, hGrep⟩ := isOpenSubspace_and_isRepresentable_invariantSubspace B S hS hF q
-    hqsurj' hqetale' hqfinite' W hWaff hWinv
-  refine ⟨invariantSubspace B S hS q (Subobject.mk W.ι), hGopen, hGrep, ?_⟩
-  have hZimm : _root_.AlgebraicGeometry.IsImmersion (Subobject.mk W.ι).arrow := by
-    have := _root_.AlgebraicGeometry.isOpenImmersion_subobjectMk_opens_arrow W
-    infer_instance
-  obtain ⟨V, i, e, hei⟩ := exists_presentation B S hS (Subobject.mk W.ι) hZimm
-  obtain ⟨k, hksq⟩ :=
-    exists_isPullback_yoneda_presentation B S hS hqsurj' (Subobject.mk W.ι) hWinv i e hei
-  have harrow : (Subobject.underlyingIso W.ι).symm.hom ≫ (Subobject.mk W.ι).arrow = W.ι :=
-    Subobject.underlyingIso_arrow _
-  have hfac : ((Subobject.underlyingIso W.ι).symm.hom ≫ e.inv) ≫
-      (BigFppfOver.toScheme B S hS).map i = W.ι := by
-    rw [← hei, Category.assoc, e.inv_hom_id_assoc, harrow]
-  obtain ⟨a', ha'⟩ : ∃ a' : points B S hS (yoneda.obj V),
-      pointsMap B S hS (yoneda.obj V) (yoneda.map i) a' = a₀ := by
-    obtain ⟨a', ha'⟩ := surjective_pointsToScheme B S hS V
-      (((Subobject.underlyingIso W.ι).symm.hom ≫ e.inv)
-        ⟨pointsToScheme B S hS U a₀, hWmem⟩)
-    refine ⟨a', injective_pointsToScheme B S hS U ?_⟩
-    rw [pointsToScheme_pointsMap, ha']
-    change (((Subobject.underlyingIso W.ι).symm.hom ≫ e.inv) ≫
-        (BigFppfOver.toScheme B S hS).map i)
-      ⟨pointsToScheme B S hS U a₀, hWmem⟩ = pointsToScheme B S hS U a₀
-    rw [hfac]
-    rfl
-  refine ⟨pointsMap B S hS (yoneda.obj V) k a', ?_⟩
-  rw [← pointsMap_comp_apply, hksq.w, pointsMap_comp_apply, ha', ha₀]
+  have hqsurj' := (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U q).2 hqsurj
+  have hqfinite' := ((isFinite_iff_representable B S hS q
+    (_root_.AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U) hF).mp hqfinite).2
+  obtain ⟨a, rfl⟩ := hqsurj x
+  obtain ⟨W, hW, ha, hinv⟩ := exists_isAffineOpen_isInvariantSubscheme_mem B S hS hF hUqs
+    hqfinite' hqetale hqsurj' a hx
+  obtain ⟨hopen, hrep⟩ := isOpenSubspace_and_isRepresentable_invariantSubspace B S hS hF q hqsurj'
+    (presheaf_etale_of_isEtale B S hS hqetale) hqfinite' W hW hinv
+  exact ⟨_, hopen, hrep, pointsMap_mem_range_invariantSubspace B S hS hqsurj' W hinv a ha⟩
 
 variable (F)
 
-/-- **Stacks 0BAS, codimension-zero points.** If an algebraic space over `S` admits a finite,
-étale, surjective morphism from an object of the site whose underlying scheme is
-quasi-separated, then every point of codimension zero lies in the schematic locus of
-Tag 03JH. -/
+/-- Let the algebraic space `F` have a finite étale surjective morphism from a quasi-separated
+scheme. Then every point of codimension zero of `F` lies in the schematic locus of `F` (Stacks
+0BAS). -/
 @[stacks 0BAS "codimension-zero points"]
 theorem codimensionZero_mem_schematicLocus (hF : IsAlgebraicSpace B S hS F)
     (hcover : ∃ (U : BigFppfOver B S hS) (q : yoneda.obj U ⟶ F),
@@ -351,5 +311,3 @@ theorem codimensionZero_mem_schematicLocus (hF : IsAlgebraicSpace B S hS F)
   exact range_pointsMap_ι_le_schematicLocus B S hS G hGopen hGrep hxG
 
 end AlgebraicGeometry.Space
-
-end

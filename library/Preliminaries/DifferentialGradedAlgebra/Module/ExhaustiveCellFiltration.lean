@@ -2,83 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/ExhaustiveCellFiltration.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; rewritten; the filtration and its
+use in one file
 -/
 module
 
-public import Preliminaries.DifferentialGradedAlgebra.Module.GradedCellFiltration
-public import Preliminaries.DifferentialGradedAlgebra.Module.HasShift
-public import Preliminaries.DifferentialGradedAlgebra.Module.HomotopyExtension
+public import Mathlib.Algebra.Ring.NegOnePow
+public import Preliminaries.DifferentialGradedAlgebra.Module.AdmissibleCriterion
+public import Preliminaries.DifferentialGradedAlgebra.Module.GradedSubmodule
+public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalAcyclic
 
 /-!
-# Differential graded modules with an unbounded triangular cell decomposition
+# Differential graded modules with a triangular cell decomposition
 
-Let `(A, d)` be a differential graded algebra and let `M` be a right differential graded
-`A`-module whose underlying *graded* right `A`-module is a direct sum `⨁_{m ∈ ℕ} L_m` of
-differential graded `A`-modules `L_m`, in such a way that the differential of `M` is *lower
-triangular* for that decomposition. If each `L_m` is orthogonal on the left to the acyclic
-modules, then so is `M`.
-
-This is `DifferentialGradedModule.GradedCellData` with the finiteness hypothesis removed: there
-no longer has to be an index beyond which every coordinate vanishes. Nothing is lost, because a
-coordinate family is an element of a direct sum and therefore has finite support: the stages
-`F_k = {x : the coordinates of x in degrees ≥ k vanish}` still exhaust `M`, only not by a single
-one of them. The conclusion is therefore the same, drawn from
-`DifferentialGradedModule.leftOrthogonal_acyclic_of_admissibleFiltration` — the telescope
-argument of Tag 09KL in its homotopy-theoretic form — instead of from orthogonality of one
-stage.
-
-Removing the bound is what a divided-power variable forces. A cell decomposition of a
-differential graded algebra such as `R⟨x, z, u⟩` over a Koszul subalgebra has one cell for each
-divided-power monomial `u⁽ᵐ⁾`, and the differential `d u⁽ᵐ⁾ = (z - f^{N-t} x) u⁽ᵐ⁻¹⁾` takes the
-`m`-th cell strictly into the `(m-1)`-st, so the cells form an infinite strictly descending
-chain and no finite decomposition into cells with diagonal differential exists.
+Let `M` be a differential graded `A`-module whose graded module is a direct sum `⨁ₘ Lₘ`, `m ∈ ℕ`, of
+differential graded modules without maps to acyclic modules in `K(A, d)`. If the differential of `M`
+maps `Lₘ` into `L₀ ⊕ ⋯ ⊕ Lₘ`, with the differential of `Lₘ` as its component in `Lₘ`, then `M` has
+no maps to acyclic modules in `K(A, d)` either: the elements whose coordinates of index at least `k`
+vanish form a differential graded submodule `Fₖ`, with `Fₖ₊₁ / Fₖ = Lₖ`.
 
 ## Main definitions
 
-* `DifferentialGradedModule.ExhaustiveCellData`: the data of such a cell decomposition — the
-  pieces `L_m`, their orthogonality, the coordinate isomorphism, its compatibility with the
-  action and the grading, and the two triangularity properties of the differential.
-* `DifferentialGradedModule.ExhaustiveCellData.stage`: the differential graded submodule `F_k`.
-* `DifferentialGradedModule.ExhaustiveCellData.layerHom`: the `k`-th coordinate, as a
-  homomorphism `F_{k+1} ⟶ L_k`.
-* `DifferentialGradedModule.exhaustiveCellDataOfCellCoords`: the same data from coordinates
-  valued in direct sums of shifts of the algebra.
+* `DifferentialGradedModule.ExhaustiveCellData`: such a decomposition.
+* `DifferentialGradedModule.ExhaustiveCellData.stage`: the submodule `Fₖ`.
 
 ## Main results
 
-* `DifferentialGradedModule.exists_forall_apply_eq_zero`: an element of a direct sum indexed by
-  `ℕ` has a bound beyond which its coordinates vanish. This is what replaces the bound of
-  `DifferentialGradedModule.GradedCellData`.
-* `DifferentialGradedModule.ExhaustiveCellData.isAdmissibleShortExact_stageIncl_layerHom`: each
-  step of the filtration is an admissible short exact sequence `F_k ⟶ F_{k+1} ⟶ L_k`.
-* `DifferentialGradedModule.ExhaustiveCellData.exists_mem_carrier`: the filtration exhausts `M`.
-* `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellData`: a module with such a
-  cell decomposition is orthogonal on the left to the acyclic modules.
-* `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellCoords`: the same conclusion
-  from coordinates valued in direct sums of shifts of the algebra, which is the form in which a
-  module with a graded basis presents them.
-
-## Implementation notes
-
-The stages, their inclusions, the coordinate truncations and the graded pieces are built exactly
-as for `DifferentialGradedModule.GradedCellData`; only the final assembly differs. They are
-rebuilt here rather than shared, because the bound is a field of that structure and no module
-with infinitely many nonzero coordinates satisfies it, so its stage machinery cannot be
-instantiated at the data below.
-
-As everywhere in this chapter's differential graded interface, the base ring, the algebra and
-the modules all live in a single universe `u`.
+* `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellData`.
+* `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellCoords`: the case that the `Lₘ`
+  are direct sums of shifts of `A`.
 
 ## References
 
-* [Stacks Project, Tag 09JT](https://stacks.math.columbia.edu/tag/09JT), admissible short exact
-  sequences.
-* [Stacks Project, Tag 09KK](https://stacks.math.columbia.edu/tag/09KK), property (P), the
-  filtration whose shape this reproduces.
-* [Stacks Project, Tag 09KL](https://stacks.math.columbia.edu/tag/09KL), the telescope.
-* [Stacks Project, Tag 09KM](https://stacks.math.columbia.edu/tag/09KM), orthogonality of the
-  modules with property (P) to the acyclic ones.
+* [Stacks Project, Tag 09KM](https://stacks.math.columbia.edu/tag/09KM)
 -/
 
 @[expose] public noncomputable section
@@ -92,114 +48,181 @@ namespace DifferentialGradedModule
 
 variable {R : Type u} [CommRing R] {A : DifferentialGradedAlgebra.{u, u} R}
 
-/-- **An element of a direct sum indexed by `ℕ` has a bound beyond which its coordinates
-vanish.** This is the finiteness that replaces the bound of
-`DifferentialGradedModule.GradedCellData`: it is a property of every element rather than of the
-decomposition, so it is available for free. -/
-theorem exists_forall_apply_eq_zero {β : ℕ → Type u} [∀ m, AddCommGroup (β m)]
-    (y : ⨁ (m : ℕ), β m) : ∃ k : ℕ, ∀ m : ℕ, k ≤ m → y m = 0 := by
-  classical
-  induction y using DirectSum.induction_on with
-  | zero => exact ⟨0, fun m _ => DirectSum.zero_apply m⟩
-  | of j b => exact ⟨j + 1, fun m hm => DirectSum.of_eq_of_ne _ _ _ (by omega)⟩
-  | add y z hy hz =>
-      obtain ⟨k, hk⟩ := hy
-      obtain ⟨l, hl⟩ := hz
-      refine ⟨max k l, fun m hm => ?_⟩
-      rw [DirectSum.add_apply, hk m ((le_max_left k l).trans hm),
-        hl m ((le_max_right k l).trans hm), add_zero]
+/-- A decomposition of the graded module of `M` into a direct sum of differential graded modules
+that are orthogonal on the left to the acyclic modules, for which the differential of `M` maps the
+`m`-th summand into the sum of the summands of index at most `m`, with the differential of the
+`m`-th summand as its component there. -/
+structure ExhaustiveCellData (M : DifferentialGradedModule.{u, u, u} A) where
+  /-- The summands. -/
+  layer : ℕ → DifferentialGradedModule.{u, u, u} A
+  /-- The summands are orthogonal on the left to the acyclic modules. -/
+  layer_leftOrthogonal : ∀ m : ℕ,
+    (acyclic A).leftOrthogonal ((toHomotopyCategory A).obj (layer m))
+  /-- The coordinates of an element. -/
+  coords : M.M ≃ₗ[R] (⨁ (m : ℕ), (layer m).M)
+  /-- The coordinates respect the action of `A`. -/
+  coords_smul : ∀ (a : A.A) (x : M.M) (m : ℕ),
+    (coords (MulOpposite.op a • x)) m = MulOpposite.op a • (coords x) m
+  /-- An element is homogeneous of degree `n` if and only if its coordinates are. -/
+  mem_grading_iff : ∀ (n : ℤ) (x : M.M),
+    x ∈ M.grading n ↔ ∀ m : ℕ, (coords x) m ∈ (layer m).grading n
+  /-- If the coordinates of `x` of index at least `k` vanish, then so do those of `d x`. -/
+  d_coords_eq_zero : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k ≤ m → (coords x) m = 0) →
+    ∀ m : ℕ, k ≤ m → (coords (M.d x)) m = 0
+  /-- If the coordinates of `x` of index greater than `k` vanish, then the `k`-th coordinate of
+  `d x` is the differential of the `k`-th coordinate of `x`. -/
+  d_coords : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k + 1 ≤ m → (coords x) m = 0) →
+    (coords (M.d x)) k = (layer k).d ((coords x) k)
 
 namespace ExhaustiveCellData
 
 variable {M : DifferentialGradedModule.{u, u, u} A} (D : ExhaustiveCellData M)
 
-/-- **The filtration exhausts `M`**: the coordinates of any one element vanish from some index
-on, so that element lies in the corresponding stage. -/
-theorem exists_mem_carrier (x : M.M) : ∃ k : ℕ, x ∈ D.carrier (k + 1) := by
-  obtain ⟨k, hk⟩ := exists_forall_apply_eq_zero (D.coords x)
-  exact ⟨k, fun m hm => hk m (by omega)⟩
+/-- The `m`-th coordinate, as a linear map. -/
+def coord (m : ℕ) : M.M →ₗ[R] (D.layer m).M :=
+  (DirectSum.component R ℕ (fun m ↦ (D.layer m).M) m).comp (D.coords : M.M →ₗ[R] _)
+
+/-- The `m`-th coordinate of `x` is the `m`-th component of `D.coords x`. -/
+@[simp] theorem coord_apply (m : ℕ) (x : M.M) : D.coord m x = (D.coords x) m := rfl
+
+/-- Elements with the same coordinates are equal. -/
+theorem coord_ext {x y : M.M} (h : ∀ m : ℕ, D.coord m x = D.coord m y) : x = y :=
+  D.coords.injective (DirectSum.ext h)
+
+/-- The submodule `Fₖ` of the elements whose coordinates of index at least `k` vanish. -/
+def stage (k : ℕ) : GradedSub M where
+  carrier :=
+    { carrier := {x : M.M | ∀ m : ℕ, k ≤ m → D.coord m x = 0}
+      add_mem' := fun hx hy m hm ↦ by rw [map_add, hx m hm, hy m hm, add_zero]
+      zero_mem' := fun m _ ↦ map_zero (D.coord m)
+      smul_mem' := fun c x hx m hm ↦ by
+        rw [coord_apply, ← MulOpposite.op_unop c, D.coords_smul, ← coord_apply, hx m hm,
+          smul_zero] }
+  decompose_mem n x hx m hm := by
+    have h := DirectSum.coe_decompose_apply_map (R := R) M.grading (D.layer m).grading (D.coord m)
+      (fun p y hy ↦ (D.mem_grading_iff p y).1 hy m) x n
+    rw [hx m hm, DirectSum.decompose_zero] at h
+    exact h.symm
+  d_mem x hx := D.d_coords_eq_zero k x hx
+
+/-- The submodules `Fₖ` increase with `k`. -/
+theorem stage_le_succ (k : ℕ) : (D.stage k).carrier ≤ (D.stage (k + 1)).carrier :=
+  fun _ hx m hm ↦ hx m (by lia)
+
+/-- Every element lies in some `Fₖ`. -/
+theorem exists_mem_stage (x : M.M) : ∃ k : ℕ, x ∈ (D.stage k).carrier := by
+  classical
+  obtain ⟨k, hk⟩ := (D.coords x).support.bddAbove
+  refine ⟨k + 1, fun m hm ↦ by_contra fun h ↦ ?_⟩
+  have := hk (DFinsupp.mem_support_iff.mpr h)
+  lia
+
+/-- The endomorphism of `M` that replaces the coordinates of index at least `k` by zero. -/
+def trunc (k : ℕ) : M.M →ₗ[R] M.M :=
+  D.coords.symm.toLinearMap ∘ₗ
+    (DirectSum.lmap fun m ↦ if m < k then LinearMap.id else 0) ∘ₗ D.coords.toLinearMap
+
+/-- The coordinates of the truncation of `x`. -/
+theorem coord_trunc (k m : ℕ) (x : M.M) :
+    D.coord m (D.trunc k x) = if m < k then D.coord m x else 0 := by
+  have h : D.coord m (D.trunc k x) = (if m < k then LinearMap.id else 0 : _ →ₗ[R] _)
+    (D.coord m x) :=
+    congrArg (fun y : ⨁ m, (D.layer m).M ↦ y m) (D.coords.apply_symm_apply _)
+  rw [h]
+  split_ifs <;> rfl
+
+/-- The inclusion `Fₖ ⟶ Fₖ₊₁` is an admissible monomorphism. -/
+theorem isAdmissibleMono_incl_stage (k : ℕ) :
+    IsAdmissibleMono (GradedSub.incl (D.stage_le_succ k)) := by
+  refine GradedSub.isAdmissibleMono_incl _ (D.trunc k) (fun x a ↦ D.coord_ext fun m ↦ ?_)
+    (fun n x hx ↦ (D.mem_grading_iff n _).2 fun m ↦ ?_) (fun x _ m hm ↦ ?_)
+    fun x hx ↦ D.coord_ext fun m ↦ ?_
+  · rw [coord_trunc, coord_apply, coord_apply, D.coords_smul, D.coords_smul, ← coord_apply D m
+      (D.trunc k x),
+      coord_trunc]
+    split_ifs
+    · rfl
+    · rw [smul_zero]
+  · rw [← coord_apply, coord_trunc]
+    split_ifs
+    · exact (D.mem_grading_iff n x).1 hx m
+    · exact zero_mem _
+  · rw [coord_trunc, ite_eq_right (by lia)]
+  · rw [coord_trunc]
+    split_ifs with h
+    · rfl
+    · exact (hx m (by lia)).symm
+
+/-- The `k`-th coordinate, as a homomorphism `Fₖ₊₁ ⟶ Lₖ`. -/
+def layerHom (k : ℕ) : (D.stage (k + 1)).obj ⟶ D.layer k where
+  toFun := D.coord k ∘ₗ (D.stage (k + 1)).ι.toFun
+  map_smul x a := D.coords_smul a ((D.stage (k + 1)).ι.toFun x) k
+  map_grading n _ hx := (D.mem_grading_iff n _).1 hx k
+  map_d := LinearMap.ext fun x ↦ D.d_coords k _ x.2
+
+/-- The sequence `Fₖ ⟶ Fₖ₊₁ ⟶ Lₖ` is an admissible short exact sequence. -/
+theorem isAdmissibleShortExact_layerHom (k : ℕ) :
+    IsAdmissibleShortExact (GradedSub.incl (D.stage_le_succ k)) (D.layerHom k) := by
+  classical
+  refine isAdmissibleShortExact_of_ker_eq_range _ _ (D.isAdmissibleMono_incl_stage k) (fun y ↦ ?_)
+    (le_antisymm (fun x hx ↦ ?_) ?_)
+  · have h (m : ℕ) : D.coord m (D.coords.symm (DirectSum.of (fun m ↦ (D.layer m).M) k y)) =
+        DirectSum.of (fun m ↦ (D.layer m).M) k y m :=
+      congrArg (fun y : ⨁ m, (D.layer m).M ↦ y m) (D.coords.apply_symm_apply _)
+    exact ⟨⟨_, fun m hm ↦ (h m).trans (DirectSum.of_eq_of_ne _ _ _ (by lia))⟩,
+      (h k).trans (DirectSum.of_eq_same _ _)⟩
+  · refine ⟨⟨(D.stage (k + 1)).ι.toFun x, fun m hm ↦ ?_⟩, rfl⟩
+    rcases hm.eq_or_lt with rfl | h
+    · exact hx
+    · exact x.2 m h
+  · rintro _ ⟨y, rfl⟩
+    exact y.2 k le_rfl
 
 end ExhaustiveCellData
 
-/-- **A differential graded module with an unbounded triangular cell decomposition is orthogonal
-on the left to the acyclic modules.** The stages of the filtration cut out by the vanishing of
-the coordinates in high degrees are differential graded submodules, their inclusions are
-admissible monomorphisms with the coordinate truncations as graded retractions, and the
-successive quotients are the graded pieces; the filtration exhausts `M` because a coordinate
-family has finite support, so the telescope argument of
-`DifferentialGradedModule.leftOrthogonal_acyclic_of_admissibleFiltration` applies. -/
+/-- A differential graded module with a triangular cell decomposition is orthogonal on the left to
+the acyclic modules. -/
 theorem leftOrthogonal_acyclic_of_exhaustiveCellData {M : DifferentialGradedModule.{u, u, u} A}
-    (D : ExhaustiveCellData M) :
-    (acyclic' A).leftOrthogonal ((toHomotopyCategory A).obj M) := by
-  refine leftOrthogonal_acyclic_of_admissibleFiltration
-    (fun i => (D.stage (i + 1)).obj) (fun i => D.layer (i + 1))
-    (fun i => (D.stage (i + 1)).ι) (fun i => D.stageIncl (i + 1))
-    (fun i => D.layerHom (i + 1))
-    (fun i => GradedSub.ι_injective (D.stage (i + 1)))
-    (fun i x => D.val_stageIncl (i + 1) x)
-    (fun i => D.isAdmissibleMono_stageIncl (i + 1))
-    (fun i => D.layerHom_surjective (i + 1))
-    (fun i => D.layerHom_ker (i + 1))
-    (fun x => ?_)
-    (leftOrthogonal_acyclic_of_iso A D.stageOneIso.symm (D.layer_leftOrthogonal 0))
-    (fun i => D.layer_leftOrthogonal (i + 1))
-  obtain ⟨k, hk⟩ := D.exists_mem_carrier x
-  exact ⟨k, D.ofMem (k + 1) x hk, rfl⟩
+    (D : ExhaustiveCellData M) : (acyclic A).leftOrthogonal ((toHomotopyCategory A).obj M) := by
+  refine leftOrthogonal_acyclic_of_admissibleFiltration (ι := fun k ↦ (D.stage k).ι)
+    (fun k ↦ (D.stage k).ι_injective) (fun _ _ ↦ rfl) D.isAdmissibleShortExact_layerHom
+    (fun x ↦ (D.exists_mem_stage x).imp fun k hk ↦ ⟨⟨x, hk⟩, rfl⟩) ?_ D.layer_leftOrthogonal
+  have h : 𝟙 (D.stage 0).obj = 0 := Hom.ext (LinearMap.ext fun x ↦ (D.stage 0).ι_injective
+    (D.coord_ext fun m ↦ (x.2 m m.zero_le).trans (map_zero (D.coord m)).symm))
+  intro Y f _
+  rw [← Category.id_comp f, ← (toHomotopyCategory A).map_id, h, Functor.map_zero, Limits.zero_comp]
 
-/-! ### Cells given by direct sums of shifts of the algebra -/
+/-! ### Direct sums of shifts of the algebra -/
 
-/-- **An unbounded triangular cell decomposition with coordinates in direct sums of shifts of the
-algebra.** This is `DifferentialGradedModule.gradedCellDataOfCellCoords` with the finiteness
-hypothesis removed: the `m`-th coordinate is a direct sum of copies of the algebra, one for each
-cell of index `m`, shifted by `sh m i`, and the hypotheses mention only the grading and the
-differential of the algebra itself. -/
-def exhaustiveCellDataOfCellCoords {M : DifferentialGradedModule.{u, u, u} A} {I : ℕ → Type u}
-    [∀ m, DecidableEq (I m)] (sh : ∀ m, I m → ℤ)
-    (coords : M.M ≃ₗ[R] ⨁ (m : ℕ), (⨁ (_ : I m), A.A))
-    (coords_smul : ∀ (a : A.A) (x : M.M) (m : ℕ),
-      (coords (MulOpposite.op a • x)) m = MulOpposite.op a • (coords x) m)
-    (mem_grading_iff : ∀ (n : ℤ) (x : M.M),
-      x ∈ M.grading n ↔ ∀ (m : ℕ) (i : I m), ((coords x) m) i ∈ A.grading (n + sh m i))
-    (d_coords_eq_zero : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k ≤ m → (coords x) m = 0) →
-      ∀ m : ℕ, k ≤ m → (coords (M.d x)) m = 0)
-    (d_coords : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k + 1 ≤ m → (coords x) m = 0) →
-      ∀ i : I k, ((coords (M.d x)) k) i =
-        ((-1 : ℤ) ^ (sh k i).natAbs) • A.d (((coords x) k) i)) :
-    ExhaustiveCellData M where
-  layer m := directSumShifts A (sh m)
-  layer_leftOrthogonal m := leftOrthogonal_acyclic_directSumShifts A (sh m)
-  coords := coords
-  coords_smul := coords_smul
-  mem_grading_iff n x := (mem_grading_iff n x).trans
-    (forall_congr' fun m => (mem_directSumShifts_grading (sh m) n ((coords x) m)).symm)
-  d_coords_eq_zero := d_coords_eq_zero
-  d_coords k x hx :=
-    DirectSum.ext fun i => ((d_coords k x hx) i).trans
-      (directSumShifts_d_apply (sh k) ((coords x) k) i).symm
+section CellCoords
 
-/-- **A differential graded module with an unbounded triangular cell decomposition whose graded
-pieces are direct sums of shifts of the algebra is orthogonal on the left to the acyclic
-modules.** This is `DifferentialGradedModule.leftOrthogonal_acyclic_of_exhaustiveCellData` with
-the graded pieces taken in the form a graded basis provides them, and it is the unbounded
-companion of `DifferentialGradedModule.leftOrthogonal_acyclic_of_cellCoords`. -/
-theorem leftOrthogonal_acyclic_of_exhaustiveCellCoords
-    {M : DifferentialGradedModule.{u, u, u} A} {I : ℕ → Type u} (sh : ∀ m, I m → ℤ)
-    (coords : M.M ≃ₗ[R] ⨁ (m : ℕ), (⨁ (_ : I m), A.A))
-    (coords_smul : ∀ (a : A.A) (x : M.M) (m : ℕ),
-      (coords (MulOpposite.op a • x)) m = MulOpposite.op a • (coords x) m)
-    (mem_grading_iff : ∀ (n : ℤ) (x : M.M),
-      x ∈ M.grading n ↔ ∀ (m : ℕ) (i : I m), ((coords x) m) i ∈ A.grading (n + sh m i))
-    (d_coords_eq_zero : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k ≤ m → (coords x) m = 0) →
-      ∀ m : ℕ, k ≤ m → (coords (M.d x)) m = 0)
-    (d_coords : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k + 1 ≤ m → (coords x) m = 0) →
-      ∀ i : I k, ((coords (M.d x)) k) i =
-        ((-1 : ℤ) ^ (sh k i).natAbs) • A.d (((coords x) k) i)) :
-    (acyclic' A).leftOrthogonal ((toHomotopyCategory A).obj M) := by
-  classical
-  exact leftOrthogonal_acyclic_of_exhaustiveCellData
-    (exhaustiveCellDataOfCellCoords sh coords coords_smul mem_grading_iff
-      d_coords_eq_zero d_coords)
+variable {M : DifferentialGradedModule.{u, u, u} A} {I : ℕ → Type u} (sh : ∀ m, I m → ℤ)
+  (coords : M.M ≃ₗ[R] ⨁ (m : ℕ), (⨁ (_ : I m), A.A))
+  (coords_smul : ∀ (a : A.A) (x : M.M) (m : ℕ),
+    (coords (MulOpposite.op a • x)) m = MulOpposite.op a • (coords x) m)
+  (mem_grading_iff : ∀ (n : ℤ) (x : M.M),
+    x ∈ M.grading n ↔ ∀ (m : ℕ) (i : I m), ((coords x) m) i ∈ A.grading (n + sh m i))
+  (d_coords_eq_zero : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k ≤ m → (coords x) m = 0) →
+    ∀ m : ℕ, k ≤ m → (coords (M.d x)) m = 0)
+  (d_coords : ∀ (k : ℕ) (x : M.M), (∀ m : ℕ, k + 1 ≤ m → (coords x) m = 0) →
+    ∀ i : I k, ((coords (M.d x)) k) i = ((-1 : ℤ) ^ (sh k i).natAbs) • A.d (((coords x) k) i))
+
+include coords_smul mem_grading_iff d_coords_eq_zero d_coords in
+/-- A differential graded module with a triangular cell decomposition whose summands are direct sums
+of shifts of `A` is orthogonal on the left to the acyclic modules. -/
+theorem leftOrthogonal_acyclic_of_exhaustiveCellCoords :
+    (acyclic A).leftOrthogonal ((toHomotopyCategory A).obj M) :=
+  leftOrthogonal_acyclic_of_exhaustiveCellData
+    { layer := fun m ↦ directSumShifts A (sh m)
+      layer_leftOrthogonal := fun m ↦ leftOrthogonal_acyclic_directSumShifts A (sh m)
+      coords := coords
+      coords_smul := coords_smul
+      mem_grading_iff := mem_grading_iff
+      d_coords_eq_zero := d_coords_eq_zero
+      d_coords := fun k x hx ↦ DirectSum.ext fun i ↦ (d_coords k x hx i).trans (by
+        rw [← Int.coe_negOnePow]
+        rfl) }
+
+end CellCoords
 
 end DifferentialGradedModule
-
-end

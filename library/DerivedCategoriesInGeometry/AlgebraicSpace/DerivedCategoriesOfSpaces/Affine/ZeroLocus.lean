@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
 
@@ -54,7 +65,7 @@ theorem isoSpec_hom_schemePointsHomeomorph_ptsMap (p : Pts (space U')) :
       (ptsMap (schemeSpaceMap g) p)) = PrimeSpectrum.comap
         (representedAffineCommRingCatHom B S hS g).hom
           (((toScheme B S hS).obj U').isoSpec.hom (schemePointsHomeomorph B S hS U' p)) :=
-  (congrArg _ (pointsToScheme_pointsMap B S hS g p)).trans (congrArg
+  (congrArg _ (pointsToScheme_pointsMap_yoneda B S hS g p)).trans (congrArg
     (fun k ↦ k (schemePointsHomeomorph B S hS U' p))
     (Scheme.isoSpec_hom_naturality ((toScheme B S hS).map g))).symm
 

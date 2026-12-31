@@ -2,57 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorCovariantKFlatLiftInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensorHom
+public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
 public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
 public import Preliminaries.MoreOnAlgebra.TensorCovariantKFlatLift
 
 /-!
-# The descended comparison of [stacks 0E1W], inverted, at the keystone's pair
+# The descended inverse of [stacks 0E1W] at a K-flat pair
 
-This file values the inverse component of the change-of-rings comparison of [stacks 0E1W],
-descended to `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso` at the scalar lift of the
-ring map, at the pair `(Q L, F (Q K ⊗ᴸ_R Q L))` for K-flat complexes `K` and `L`. This factor
-occurs in
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_scalarEquivalence`,
-the value of the [stacks 0A63] transpose
-
-`ψ_{Y, M} : (RHom_A(F Y, M))|_R ⊗ᴸ_R Y ⟶ M|_R`
-
-of the inverse component, which is the remaining unknown of
-`Dualizing.tensorBaseChangeMor_eq_of_kFlat_tensorTranspose`.
-
-The transport `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_of_iso` carries
-the representative comparison to that pair, along the presentations which
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app_tensorKFlat` uses for the
-forward component: the scalar lift `DCAG.DerivedHom.BaseChange.scalarLiftQObjIso` of `L`,
-K-flat by `DCAG.DerivedHom.BaseChange.kFlat_scalarLift`, and the transport
-`DCAG.DerivedHom.BaseChange.tensorKFlatKInjectiveLift` of the K-flat description of
-`F (Q K ⊗ᴸ_R Q L)`. Composed with
-`DCAG.DerivedHom.BaseChangeIso.derivedHomChangeOfRingsModelIso_inv_eq_changeOfRingsMap`, the
-component becomes the two presentations, the two representation isomorphisms
-`DCAG.DerivedHom.BaseChange.homModelIso`, two localization comparisons, and the canonical
-chain-level map `DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap` of [stacks 0E1W],
-uninverted, inside one fixed-universe transpose.
-
-Both inputs are stated for two rings of one universe; they apply because `ULift R` and `ULift A`
-both live in `max uR uA uM` together with their modules.
-
-No tag is registered and no caveat is lifted. Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open: this values one
-factor of the identification `hmu`, and says nothing about the comparison identity `h`, whose
-frontier is `Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+The pair is `(Q L, F (Q K ⊗ᴸ_R Q L))` for K-flat complexes `K` and `L`.
 
 ## Main results
 
 * `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat` — the inverse
-  component of the descended comparison at the keystone's slot, as the representative comparison
+  component of the descended comparison at a K-flat pair, as the representative comparison
   conjugated by the two K-flat presentations.
 * `DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap` —
-  **the same with the representative comparison at its floor**, mentioning only the chain-level
+  the same, mentioning only the chain-level
   map of [stacks 0E1W].
 
 ## References
@@ -77,15 +47,7 @@ namespace DCAG.DerivedHom.BaseChange
 
 attribute [local instance] Dualizing.extendScalarsAdditiveOfRingHom
 
-/-- **The inverse component of the descended comparison of [stacks 0E1W] at the keystone's
-slot.**
-
-The inverse component of the descended comparison
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso` at the scalar lift `f'` of the ring map,
-at the contravariant object `E (Q L)` and the covariant object `S (F (Q K ⊗ᴸ_R Q L))`, is the
-representative comparison at the scalar lift `K₀` of `L` and a K-injective resolution `J` of the
-scalar lift of `A ⊗_R (K ⊗_R L)`, conjugated by the presentations `eX` and `eY` which
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_hom_app_tensorKFlat` uses. -/
+/-- The inverse component of the descended comparison of [stacks 0E1W] at a K-flat pair. -/
 theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
@@ -148,18 +110,9 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat
   exact modelRestrictScalarsNatIso_inv_app_of_iso f' T.B T.alphaB K₀ J I q
     (kFlat_scalarLift.{uR, max uR uA uM} R L hL) eX eY
 
-/-- **The inverse component of the descended comparison at the keystone's slot, at its floor.**
-
-`DCAG.DerivedHom.BaseChange.modelRestrictScalarsNatIso_inv_app_tensorKFlat` with the
-representative comparison replaced by its value
-`DCAG.DerivedHom.BaseChangeIso.derivedHomChangeOfRingsModelIso_inv_eq_changeOfRingsMap`.
-
-Every factor of the right-hand side is one of: the two K-flat presentations `eX` and `eY`, a
-representation isomorphism `DCAG.DerivedHom.BaseChange.homModelIso`, a component of
-`CategoryTheory.Functor.mapDerivedCategoryFactors`, the K-flat tensor comparison or the
-K-injective representation of the fixed-universe derived internal Hom, or the canonical
-chain-level map `DCAG.DerivedHom.BaseChange.homComplexChangeOfRingsMap` of [stacks 0E1W],
-uninverted and inside a single fixed-universe transpose. -/
+/-- The inverse component of the descended comparison at a K-flat pair, by the chain-level map of
+[stacks 0E1W].
+-/
 theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
@@ -210,7 +163,8 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap
         f').obj J ⟶ I) [QuasiIso q]
       (n : X₃ ⟶ J) [QuasiIso n],
     letI : IsIso (T.alphaB.app K₀) :=
-      isIso_extendScalarsCounit_app_of_kFlat f' T.B T.alphaB K₀
+      CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat f' T.B T.alphaB
+        K₀
         (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
     letI := quasiIso_homComplexChangeOfRingsMap_of_kFlat f' K₀ J I q T.B T.alphaB
       (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
@@ -245,7 +199,7 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap
   intro F comparison hF K L hK hL E S f' T M X₃ K₀ J I hJ hI q hq n hn eX eY Z P
   let := T.isLeftDerivedB
   let : IsIso (T.alphaB.app K₀) :=
-    isIso_extendScalarsCounit_app_of_kFlat f' T.B T.alphaB K₀
+    CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat f' T.B T.alphaB K₀
       (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
   let := quasiIso_homComplexChangeOfRingsMap_of_kFlat f' K₀ J I q T.B T.alphaB
     (kFlat_scalarLift.{uR, max uR uA uM} R L hL)
@@ -255,5 +209,3 @@ theorem modelRestrictScalarsNatIso_inv_app_tensorKFlat_changeOfRingsMap
     f' T.B T.alphaB K₀ J I q (kFlat_scalarLift.{uR, max uR uA uM} R L hL)]
 
 end DCAG.DerivedHom.BaseChange
-
-end

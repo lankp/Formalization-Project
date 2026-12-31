@@ -1,11 +1,18 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/Regular.lean
+StacksFrontier/Homology/Perfect/MinimalComplexFreeCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Coherent.Basic
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
 public import Mathlib.Algebra.Category.ModuleCat.Localization
 public import Mathlib.Algebra.Category.ModuleCat.ProjectiveDimension
 public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
@@ -24,36 +31,21 @@ public import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension.Fini
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
 public import Preliminaries.MoreOnAlgebra.Perfect.Basic
 public import Preliminaries.MoreOnAlgebra.Perfect.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Perfect complexes over a regular ring
+# Perfect objects over a regular ring
 
-Let `R` be a regular commutative ring. Over such a ring, perfectness is no longer a genuinely
-homological condition: an `R`-module is perfect exactly when it is finite, and an object of the
-derived category `D(R)` is perfect exactly when it is bounded and all of its cohomology modules
-are finite. The module statement is proved by producing a uniform bound on projective dimension:
-the locus of primes at which a finite module has projective dimension at most `n` is open, these
-loci exhaust the prime spectrum because each local ring of `R` is regular and hence of finite
-global dimension, and the spectrum is quasi-compact. The derived statement then follows from the
-module statement together with [stacks 066U], which upgrades perfect cohomology to perfectness for
-a bounded object.
+Over a regular ring a module is perfect if and only if it is finite, and an object of the derived
+category is perfect if and only if it is bounded with finite cohomology modules.
 
 ## Main results
 
-* `DCAG.Perfect.isPerfectModule_iff_finite_and_isPerfect_iff_bounded_finiteCohomology`:
-  over a regular ring, perfect modules are exactly the finite modules, and perfect objects of the
-  derived category are exactly the bounded objects with finite cohomology modules ([stacks 066Z]).
-
-## Implementation notes
-
-A complex is represented by its object in the derived category. Membership in the bounded derived
-category is expressed by the existence of lower and upper bounds for the canonical t-structure.
-Modules and complexes live in the common universe `max u v` containing the ring, so that the
-finite free resolutions used in the proof are available in the same module category; the auxiliary
-lemmas are therefore stated for a module category `ModuleCat.{v} R` over a ring `R : Type u`
-carrying `Small.{v} R`, which is what the descent to `ModuleCat.{u} R` used for global dimension
-requires.
+* `DCAG.Perfect.module_finite_homology_of_isPerfect`: over a Noetherian ring, a perfect object has
+  finite cohomology modules.
+* `DCAG.Perfect.isPerfectModule_iff_finite_and_isPerfect_iff_bounded_finiteCohomology`: both
+  statements.
 
 ## References
 
@@ -66,18 +58,16 @@ open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] HasDerivedCategory.standard
 
-universe u v
+universe u v w
 
 namespace DCAG.Perfect
 
-/-- The locus of primes `p` of `R` at which the localization of `M` has projective dimension at
-most `n`. -/
+/-- The primes at which the localization of `M` has projective dimension at most `n`. -/
 private def projectiveDimensionLELocus {R : Type u} [CommRing R] [Small.{v} R]
     (M : ModuleCat.{v} R) (n : ℕ) : Set (PrimeSpectrum R) :=
   {p | HasProjectiveDimensionLE (M.localizedModule p.asIdeal.primeCompl) n}
 
-/-- For a finite module, the locus where the projective dimension is at most `0` is the free
-locus: over a local ring a finite projective module is free, and conversely. -/
+/-- A finite module is free exactly at the primes where its projective dimension is at most `0`. -/
 private lemma projectiveDimensionLELocus_zero {R : Type u} [CommRing R] [Small.{v} R]
     (M : ModuleCat.{v} R) [Module.Finite R M] :
     projectiveDimensionLELocus M 0 = Module.freeLocus R M := by
@@ -111,10 +101,8 @@ private lemma projectiveDimensionLELocus_zero {R : Type u} [CommRing R] [Small.{
       Module.Projective.of_equiv' (Shrink.linearEquiv.{v} _ _).symm
     exact ModuleCat.projective_of_categoryTheory_projective _
 
-/-- Over a Noetherian ring, the locus where a finite module has projective dimension at most `n`
-is open: the case `n = 0` is openness of the free locus, and the inductive step transfers the
-question to the kernel of a finite presentation, using that localization is exact and preserves
-projectives. -/
+/-- The primes at which a finite module over a Noetherian ring has projective dimension at most `n`
+form an open set. -/
 private lemma isOpen_projectiveDimensionLELocus {R : Type u} [CommRing R] [Small.{v} R]
     [IsNoetherianRing R] (M : ModuleCat.{v} R) [Module.Finite R M] (n : ℕ) :
     IsOpen (projectiveDimensionLELocus M n) := by
@@ -142,8 +130,7 @@ private lemma isOpen_projectiveDimensionLELocus {R : Type u} [CommRing R] [Small
       exact hSp.hasProjectiveDimensionLT_X₃_iff n hp
     exact heq ▸ ih _
 
-/-- A finite module over a regular local ring has finite projective dimension, because such a ring
-has finite global dimension. -/
+/-- A finite module over a regular local ring has finite projective dimension. -/
 @[sga "6 IX 1.5" "partial"]
 private lemma projectiveDimension_ne_top_of_isRegularLocalRing {R : Type u} [CommRing R]
     [IsRegularLocalRing R] [Small.{v} R] (M : ModuleCat.{v} R) [Module.Finite R M] :
@@ -154,12 +141,10 @@ private lemma projectiveDimension_ne_top_of_isRegularLocalRing {R : Type u} [Com
   have hglob : (⨆ L : ModuleCat.{u} R, projectiveDimension L) ≠ ⊤ :=
     ((isRegularLocalRing_tfae (R := R)).out 3 2).mp ‹IsRegularLocalRing R›
   have hN : projectiveDimension N ≠ ⊤ :=
-    ne_top_of_le_ne_top hglob (le_iSup (fun L : ModuleCat.{u} R => projectiveDimension L) N)
+    ne_top_of_le_ne_top hglob (le_iSup (fun L : ModuleCat.{u} R ↦ projectiveDimension L) N)
   rwa [ModuleCat.projectiveDimension_eq_of_linearEquiv (Shrink.linearEquiv.{u} R M)] at hN
 
-/-- A finite module over a regular ring has projective dimension at most some natural number:
-the loci of bounded projective dimension are open and cover the spectrum, which is quasi-compact,
-so finitely many of them suffice and one may take the maximum of the corresponding bounds. -/
+/-- A finite module over a regular ring has finite projective dimension. -/
 private lemma exists_hasProjectiveDimensionLE {R : Type u} [CommRing R] [IsRegularRing R]
     [Small.{v} R] (M : ModuleCat.{v} R) [Module.Finite R M] :
     ∃ n : ℕ, HasProjectiveDimensionLE M n := by
@@ -185,11 +170,9 @@ private lemma exists_hasProjectiveDimensionLE {R : Type u} [CommRing R] [IsRegul
     simpa only [Set.mem_iUnion, exists_prop] using ht (Set.mem_univ p)
   have hle : i ≤ t.sup id := Finset.le_sup (f := id) hit
   have : HasProjectiveDimensionLT (M.localizedModule p.asIdeal.primeCompl) (i + 1) := hpi
-  exact hasProjectiveDimensionLT_of_ge _ (i + 1) (t.sup id + 1) (by omega)
+  exact hasProjectiveDimensionLT_of_ge _ (i + 1) (t.sup id + 1) (by lia)
 
-/-- A finite module over a regular ring is perfect: it has finite projective dimension, hence a
-finite resolution by finite projective modules, which is the characterization [stacks 066Q] of
-perfectness. -/
+/-- A finite module over a regular ring is perfect. -/
 private lemma isPerfectModule_of_finite {R : Type u} [CommRing R] [IsRegularRing R]
     [Small.{v} R] (M : Type v) [AddCommGroup M] [Module R M]
     [Module.Finite R M] : IsPerfectModule (R := R) M := by
@@ -209,46 +192,19 @@ private lemma isPerfectModule_of_finite {R : Type u} [CommRing R] [IsRegularRing
     exact ⟨hfin, ModuleCat.projective_of_module_projective _⟩
   exact (isPerfectModule_iff_exists_finite_projective_resolution M).2 ⟨d, G, hG, hF⟩
 
-/-- Over a Noetherian ring, a cochain complex with a finite module in degree `i` has finite
-homology in degree `i`: the cycles are a submodule of a Noetherian module and the homology is a
-quotient of the cycles. -/
-private lemma finite_homology_of_finite_X {R : Type u} [CommRing R] [IsNoetherianRing R]
-    (P : CochainComplex (ModuleCat.{v} R) ℤ) (i : ℤ)
-    [Module.Finite R (P.X i)] : Module.Finite R (P.homology i) := by
-  have : Module.Finite R (P.cycles i) :=
-    Module.Finite.of_injective (P.iCycles i).hom
-      ((ModuleCat.mono_iff_injective _).mp (inferInstance : Mono (P.iCycles i)))
-  exact Module.Finite.of_surjective (P.homologyπ i).hom
-    ((ModuleCat.epi_iff_surjective _).mp (inferInstance : Epi (P.homologyπ i)))
+/-- Over a Noetherian ring, a perfect object has finite cohomology modules. -/
+theorem module_finite_homology_of_isPerfect {R : Type u} [Ring R] [IsNoetherianRing R]
+    [HasDerivedCategory.{w} (ModuleCat.{v} R)] (K : DerivedCategory (ModuleCat.{v} R))
+    (hK : IsPerfect K) (i : ℤ) :
+    Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) := by
+  obtain ⟨P, a, b, -, -, hP, -, ⟨e⟩⟩ := hK
+  have := hP i
+  have := PseudoCoherence.finite_homology_of_finite_X P i
+  exact .equiv (((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i).app P).symm ≪≫
+    (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).mapIso e.symm).toLinearEquiv
 
-/-- Over a Noetherian ring, a perfect object of the derived category is bounded and has finite
-cohomology modules: transport the bounds and the finiteness of homology along the isomorphism with
-a bounded complex of finite projective modules. -/
-private lemma bounded_and_finite_homology_of_isPerfect {R : Type u} [CommRing R]
-    [IsNoetherianRing R] (K : DerivedCategory (ModuleCat.{v} R)) (hK : IsPerfect K) :
-    (∃ a : ℤ, K.IsGE a) ∧ (∃ b : ℤ, K.IsLE b) ∧
-      ∀ i : ℤ, Module.Finite R
-        ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) := by
-  obtain ⟨P, a, b, hPge, hPle, hPfin, _, ⟨e⟩⟩ := hK
-  have : P.IsStrictlyGE a := hPge
-  have : P.IsStrictlyLE b := hPle
-  refine ⟨⟨a, ?_⟩, ⟨b, ?_⟩, fun i ↦ ?_⟩
-  · exact DerivedCategory.TStructure.t.isGE_of_iso e.symm a
-  · exact DerivedCategory.TStructure.t.isLE_of_iso e.symm b
-  · have : Module.Finite R (P.X i) := hPfin i
-    have : Module.Finite R
-        ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
-          (ComplexShape.up ℤ) i).obj P) := finite_homology_of_finite_X P i
-    have : Module.Finite R
-        ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj
-          (DerivedCategory.Q.obj P)) :=
-      Module.Finite.equiv
-        ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i).app P).symm.toLinearEquiv
-    exact Module.Finite.equiv
-      ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).mapIso e.symm).toLinearEquiv
-
-/-- **Stacks 066Z.** Over a regular ring, perfect modules are precisely finite modules, and
-perfect derived objects are precisely the bounded objects with finite cohomology modules. -/
+/-- Over a regular ring, the perfect modules are the finite modules, and the perfect objects are the
+bounded objects with finite cohomology modules. -/
 @[stacks 066Z]
 theorem isPerfectModule_iff_finite_and_isPerfect_iff_bounded_finiteCohomology
     {R : Type u} [CommRing R] [IsRegularRing R] :
@@ -267,11 +223,14 @@ theorem isPerfectModule_iff_finite_and_isPerfect_iff_bounded_finiteCohomology
     have : Module.Finite R
         ((DerivedCategory.singleFunctor (ModuleCat.{max u v} R) 0 ⋙
           DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).obj (ModuleCat.of R M)) :=
-      (bounded_and_finite_homology_of_isPerfect _ h).2.2 0
+      module_finite_homology_of_isPerfect _ h 0
     exact Module.Finite.equiv
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso
         (ModuleCat.{max u v} R) 0).app (ModuleCat.of R M)).toLinearEquiv
-  exact ⟨hmod, fun K ↦ ⟨bounded_and_finite_homology_of_isPerfect K, fun h ↦
+  refine ⟨hmod, fun K ↦ ⟨fun h ↦ ⟨?_, ?_, module_finite_homology_of_isPerfect K h⟩, fun h ↦
     isPerfect_of_bounded_of_cohomology_isPerfect K ⟨h.1, h.2.1⟩ fun i ↦ (hmod _).2 (h.2.2 i)⟩⟩
+  all_goals obtain ⟨P, a, b, _, _, -, -, ⟨e⟩⟩ := h
+  · exact ⟨a, DerivedCategory.TStructure.t.isGE_of_iso e.symm a⟩
+  · exact ⟨b, DerivedCategory.TStructure.t.isLE_of_iso e.symm b⟩
 
 end DCAG.Perfect

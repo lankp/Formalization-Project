@@ -2,103 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TensorSectionProduct/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.SectionTensorFormula.Scheme
-public import SchemeTheory.PropertiesOfSchemes.SectionProduct.Stalk
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
+public import SchemeTheory.PropertiesOfSchemes.SectionTensorFormula.GermSpan
 public import SchemeTheory.PropertiesOfSchemes.TensorSectionNonvanishing.Basic
-import Preliminaries.Tags.EgaSgaAttribute
-public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
 
 /-!
-# `X_{m ⊗ n} = X_m ∩ X_n` for `DCAG.SectionTensorFormula.tensorSection`
+# The nonvanishing locus of a product of sections of two modules
 
-`library/SchemeTheory/PropertiesOfSchemes/TensorSectionNonvanishing/Basic.lean` proves the [Stacks,
-Tag
-01CY] remark `X_{e ⊗ f} = X_e ∩ X_f` for two invertible `𝒪_X`-modules, with the product of two
-global sections spelled as the composite `DCAG.TensorSectionNonvanishing.unitMul`. Its "What is
-not done" names the one thing a consumer wants and it did not have:
-
-> **The product is not related to `DCAG.SectionTensorFormula.tensorSection`.** That is the one
-> thing a consumer might expect and it is genuinely absent […] Consequently the module-valued form
-> of [Stacks, Tag 01PW] […] whose conclusion is stated with `tensorSection`, **cannot yet be
-> composed with the results below**.
-
-This file proves the product formula **for `tensorSection` itself**, over an arbitrary open and
-with no bridge to `unitMul`, so that the conclusion of the module-valued Tag 01PW can be used to
-compute a nonvanishing locus. The route named as missing there — a formula for the monoidality
-isomorphism of sheafification on sections, and the right unitor of the sheafified product — is
-**not** taken and is not needed; see the implementation notes.
+Let `F` and `G` be modules on a scheme `X`.
 
 ## Main results
 
-* `DCAG.TensorSectionProduct.surjective_pstalkHom_toTensorSection`: the comparison
-  `DCAG.SectionTensorFormula.toTensorSection` is **surjective on stalks**. It is the
-  sheafification unit followed by an isomorphism, and
-  `DCAG.SectionProduct.pstalkHom_toSheafify_bijective` says the unit is a stalkwise bijection.
-* `DCAG.TensorSectionProduct.exists_smul_germ_tensorSection`: **local generation.** If `eF` and
-  `eG` generate `F` and `G` over `W` sectionwise, the germ of `tensorSection F G eF eG` generates
-  the stalk of `F ⊗ G` at every point of `W`.
-* `DCAG.TensorSectionProduct.germ_tensorSection_notMem_maximalSmul_iff`: **the product formula,
-  over an arbitrary open.** For `F` and `G` invertible and `m : Γ(F, U)`, `n : Γ(G, U)`, the
-  product `tensorSection F G m n` fails to vanish at a point of `U` exactly where both factors do.
-* `DCAG.TensorSectionProduct.nonvanishingLocus_tensorSection`: the global case,
-  `X_{m ⊗ n} = X_m ∩ X_n`, as an equality of subsets of `X`.
-* `DCAG.TensorSectionProduct.mem_nonvanishingLocus_iff_of_resTop_eq`: **the consumer form.** If a
-  *global* section `τ` of `F ⊗ G` restricts on `U` to `tensorSection F G m n`, then on `U` the
-  nonvanishing locus of `τ` is where `m` and `n` both fail to vanish. This is the shape in which
-  the conclusion of [Stacks, Tag 01PW] — an equation `τ|_{X_σ} = m ⊗ σ|_{X_σ}` — is consumed.
+* `DCAG.TensorSectionProduct.exists_smul_germ_tensorSection`: the product of generating sections of
+  `F` and `G` generates the stalks of `F ⊗ G`.
+* `DCAG.TensorSectionProduct.germ_tensorSection_notMem_maximalSmul_iff`: for `F` and `G` invertible,
+  a product of sections over an open vanishes at a point if and only if one of the factors does.
+* `DCAG.TensorSectionProduct.nonvanishingLocus_tensorSection`: `X_{m ⊗ n} = X_m ∩ X_n`.
 
 ## Implementation notes
 
-**Why no monoidality formula is needed.** The missing statements named in
-`TensorSectionNonvanishing/Basic.lean` are *equations* between `tensorSection` and a whiskering of
-the unit. Nothing below compares the two: the only thing used about
-`DCAG.SectionTensorFormula.toTensorSection` is that it is surjective on stalks, which follows
-from its definition as `DCAG.SheafOfModules.TensorSheafification.toSheafify` composed with
-`DCAG.SectionTensorFormula.tensorSheafIsoTensorObj` and from
-`DCAG.SectionProduct.pstalkHom_toSheafify_bijective`. Surjectivity plus
-`TensorProduct.induction_on` is enough, because every element of the sectionwise tensor product is
-a finite sum of elementary tensors and each elementary tensor is, over a trivializing open, a
-scalar multiple of the product of the two basis sections
-(`DCAG.SectionProduct.eq_triv_smul_res_basis`, and the bilinearity lemmas
-`DCAG.SectionTensorFormula.tensorSection_smul_left` / `_smul_right`).
-
-**Two spellings of the underlying presheaf, and why several statements are restated.**
-`AlgebraicGeometry.Scheme.Modules.presheaf` is a `def`, so `M.presheaf` and `M.val.presheaf` are
-definitionally equal but not reducibly so; `DCAG.Ample.nonvanishingLocus` and
-`DCAG.ModuleStalk.maximalSmul` are keyed on the former while `DCAG.SectionProduct.pgerm` and
-`pstalkHom` are keyed on the latter, and instance search for the stalk module structure crosses
-neither. `DCAG.TensorSectionProduct.pgerm_eq_germ`, `pstalkHom_germ` and `exists_pstalkHom_eq`
-are the three bridges, each `rfl` or a term-mode application; this is the `def`-vs-`abbrev`
-mismatch in
-its stalk incarnation. For the same reason the presheaf-level `F.val ⊗ G.val` is never written in
-a type ascription — its monoidal structure is keyed on
-  `(DCAG.SheafOfModules.TensorSheafification.structureSheaf _ _).obj` and is
-not found at the `X.ringCatSheaf.obj` spelling.
-
-## What is not done, and no tag is attached
-
-**No `@[stacks]` attribute is attached.** The displayed equality is a *remark* of [Stacks, Tag
-01CY], carries no label of its own in the tagged statement, and neither of that tag's two assertions
-(the openness of `X_s` and the trivialization of the module on it) is proved here. Tag 01CU is the
-construction of the integer tensor powers and is formalized elsewhere.
-
-**Nothing here is proved about `DCAG.TensorSectionNonvanishing.unitMul`.** The two product
-formulas are now both available and are still not identified with each other; that identification
-remains exactly as open as that file records, and is not needed by anything below.
-
-**Only the invertible case is treated.** The `⊆` half holds for arbitrary modules — that is
-`DCAG.TensorSectionNonvanishing.nonvanishingLocus_unitMul_subset_left` in the other spelling —
-but nothing here states it without invertibility, since both the generation step and the unit
-criterion use a trivialization.
-
-**This does not close part (1) of [Stacks, Tag 0892].** It removes one of that label's named
-obstructions; see the report accompanying this file for the two that remain (the nonvanishing locus
-of a section over an open subscheme obtained from a global section of the restriction, and
-quasi-separatedness of the source of a relatively ample module).
+`M.presheaf` and `M.val.presheaf` are equal by definition, but not reducibly; some lemmas are
+therefore stated for the first and follow from those for the second.
 
 ## References
 
@@ -134,33 +63,17 @@ variable {X : Scheme.{u}}
 
 /-- Restriction along a composite of inclusions of opens. -/
 theorem map_map {M : X.Modules} {A B C : X.Opens} (i : A ⟶ B) (j : B ⟶ C) (u : Γ(M, C)) :
-    M.presheaf.map i.op (M.presheaf.map j.op u) = M.presheaf.map (i ≫ j).op u := by
-  rw [op_comp, Functor.map_comp]
-  rfl
+    M.presheaf.map i.op (M.presheaf.map j.op u) = M.presheaf.map (i ≫ j).op u :=
+  congr(($((M.presheaf.map_comp j.op i.op).symm)).hom u)
 
 section Surjective
 
 variable (F G : X.Modules)
 
-/-- `DCAG.SectionTensorFormula.toTensorSection` at a scheme. -/
+/-- The morphism `DCAG.SectionTensorFormula.toTensorSection` for a scheme. It is an abbreviation, so
+that `rw` sees this morphism. -/
 abbrev toTensorSectionX :=
   DCAG.SectionTensorFormula.toTensorSection X.presheaf (ringCatIsSheaf X) F G
-
-/-- **The section-level product is surjective on stalks.** The comparison
-`DCAG.SectionTensorFormula.toTensorSection` is the sheafification unit followed by an
-isomorphism, and the unit is a stalkwise bijection
-(`DCAG.SectionProduct.pstalkHom_toSheafify_bijective`). -/
-theorem surjective_pstalkHom_toTensorSection (x : X) :
-    Function.Surjective (pstalkHom (toTensorSectionX F G) x) := by
-  have : IsIso (C := PresheafOfModulesOfCommRing X.presheaf)
-      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val :=
-    ((SheafOfModules.forget _).mapIso
-      (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G)).isIso_hom
-  intro z
-  obtain ⟨v, hv⟩ := ((pstalkHom_bijective_of_isIso
-    (sheafifyIsoTensorObj X.presheaf (ringCatIsSheaf X) F G).hom.val x).2.comp
-      (pstalkHom_toSheafify_bijective (F.val ⊗ G.val) x).2) z
-  exact ⟨v, (pstalkHom_comp _ _ x v).trans hv⟩
 
 end Surjective
 
@@ -168,31 +81,50 @@ section Generation
 
 variable {F G : X.Modules}
 
-/-- `DCAG.SectionProduct.pstalkHom_pgerm` for the comparison, in the
-`AlgebraicGeometry.Scheme.Modules.presheaf` spelling that `DCAG.Ample.nonvanishingLocus` and
-`DCAG.ModuleStalk.maximalSmul` are written over. -/
+/-- The map on stalks of a morphism to `M.val` sends the germ of `t` to the germ of its image, for
+`M.presheaf`. -/
 theorem pstalkHom_germ {P : PresheafOfModulesOfCommRing.{u} X.presheaf} {M : X.Modules}
     (φ : P ⟶ M.val) (U : X.Opens) (x : X) (hx : x ∈ U) (t : P.obj (op U)) :
     pstalkHom φ x (pgerm P U x hx t) =
       (M.presheaf.germ U x hx).hom (φ.app (op U) t) :=
   pstalkHom_pgerm φ x U hx t
 
-/-- Surjectivity on stalks, in the `AlgebraicGeometry.Scheme.Modules.presheaf` spelling. -/
+/-- The morphism `F.val ⊗ G.val ⟶ (F ⊗ G).val` is surjective on stalks, for `(F ⊗ G).presheaf`. -/
 theorem exists_pstalkHom_eq (x : X)
     (w : TopCat.Presheaf.stalk (C := Ab.{u}) (F ⊗ G : X.Modules).presheaf x) :
     ∃ v, pstalkHom (toTensorSectionX F G) x v = w :=
-  surjective_pstalkHom_toTensorSection F G x w
+  DCAG.SectionTensorFormula.surjective_pstalkHom_toTensorSection F G x w
 
-/-- **Local generation of the product of two sections.** Suppose `eF : Γ(F, W)` and `eG : Γ(G, W)`
-locally generate, in the sense that every section of `F` (resp. of `G`) over an open inside `W` is
-a multiple of the restriction of `eF` (resp. of `eG`). Then the germ at any point of `W` of
-`DCAG.SectionTensorFormula.tensorSection F G eF eG` generates the stalk of `F ⊗ G` there.
+/-- If `eF` and `eG` generate `F` and `G` over the opens inside `W`, then the germ at a point of `W`
+of a product of sections over `U` is a multiple of that of the product of `eF` and `eG`. -/
+private theorem exists_germ_tensorSection_eq_smul {W : X.Opens} (eF : Γ(F, W)) (eG : Γ(G, W))
+    (hF : ∀ (U : X.Opens) (i : U ⟶ W) (u : Γ(F, U)),
+      ∃ r : Γ(X, U), u = r • F.presheaf.map i.op eF)
+    (hG : ∀ (U : X.Opens) (i : U ⟶ W) (u : Γ(G, U)),
+      ∃ r : Γ(X, U), u = r • G.presheaf.map i.op eG)
+    {x : X} (hx : x ∈ W) {U : X.Opens} (hxU : x ∈ U) (m : Γ(F, U)) (n : Γ(G, U)) :
+    ∃ r : X.presheaf.stalk x, ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom
+        (DCAG.SectionTensorFormula.tensorSection F G m n) =
+      r • ((F ⊗ G : X.Modules).presheaf.germ W x hx).hom
+        (DCAG.SectionTensorFormula.tensorSection F G eF eG) := by
+  have hxU' : x ∈ W ⊓ U := ⟨hx, hxU⟩
+  obtain ⟨r, hr⟩ := hF (W ⊓ U) (homOfLE inf_le_left)
+    (F.presheaf.map (homOfLE (inf_le_right : W ⊓ U ≤ U)).op m)
+  obtain ⟨r', hr'⟩ := hG (W ⊓ U) (homOfLE inf_le_left)
+    (G.presheaf.map (homOfLE (inf_le_right : W ⊓ U ≤ U)).op n)
+  refine ⟨(X.presheaf.germ (W ⊓ U) x hxU').hom (r * r'), ?_⟩
+  rw [← TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (F ⊗ G : X.Modules).presheaf
+      (homOfLE (inf_le_right : W ⊓ U ≤ U)) x hxU',
+    DCAG.SectionTensorFormula.map_tensorSection F G (homOfLE (inf_le_right : W ⊓ U ≤ U)) m n,
+    hr, hr', DCAG.SectionTensorFormula.tensorSection_smul_left,
+    DCAG.SectionTensorFormula.tensorSection_smul_right, smul_smul,
+    ← DCAG.SectionTensorFormula.map_tensorSection F G (homOfLE (inf_le_left : W ⊓ U ≤ W)) eF eG,
+    DCAG.ModuleStalk.germ_smul,
+    TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (F ⊗ G : X.Modules).presheaf
+      (homOfLE (inf_le_left : W ⊓ U ≤ W)) x hxU']
 
-The sheafification-unit stalk bijection
-(`DCAG.SectionProduct.pstalkHom_toSheafify_bijective`) reduces the stalk of `F ⊗ G` to germs of
-elements of the *sectionwise* tensor product, each of which is a finite sum of elementary tensors,
-and the hypotheses then rewrite every elementary tensor as a multiple of `eF ⊗ eG`. No formula for
-the monoidality isomorphism of sheafification is needed. -/
+/-- If `eF` and `eG` generate `F` and `G` over the opens inside `W`, then the germ of their product
+generates the stalk of `F ⊗ G` at every point of `W`. -/
 theorem exists_smul_germ_tensorSection {W : X.Opens} (eF : Γ(F, W)) (eG : Γ(G, W))
     (hF : ∀ (U : X.Opens) (i : U ⟶ W) (u : Γ(F, U)),
       ∃ r : Γ(X, U), u = r • F.presheaf.map i.op eF)
@@ -219,29 +151,7 @@ theorem exists_smul_germ_tensorSection {W : X.Opens} (eF : Γ(F, W)) (eG : Γ(G,
       exact (congrArg ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom
           (map_add (ConcreteCategory.hom ((toTensorSectionX F G).app (op U))) a b)).trans
         (map_add ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom _ _)
-    | tmul m n =>
-      have hxU' : x ∈ W ⊓ U := ⟨hx, hxU⟩
-      obtain ⟨r, hr⟩ := hF (W ⊓ U) (homOfLE inf_le_left)
-        (F.presheaf.map (homOfLE (inf_le_right : W ⊓ U ≤ U)).op m)
-      obtain ⟨r', hr'⟩ := hG (W ⊓ U) (homOfLE inf_le_left)
-        (G.presheaf.map (homOfLE (inf_le_right : W ⊓ U ≤ U)).op n)
-      have hgoal : ((F ⊗ G : X.Modules).presheaf.germ U x hxU).hom
-            (DCAG.SectionTensorFormula.tensorSection F G m n) =
-          (X.presheaf.germ (W ⊓ U) x hxU').hom (r * r') •
-            ((F ⊗ G : X.Modules).presheaf.germ W x hx).hom
-              (DCAG.SectionTensorFormula.tensorSection F G eF eG) := by
-        rw [← TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (F ⊗ G : X.Modules).presheaf
-            (homOfLE (inf_le_right : W ⊓ U ≤ U)) x hxU',
-          DCAG.SectionTensorFormula.map_tensorSection F G
-            (homOfLE (inf_le_right : W ⊓ U ≤ U)) m n,
-          hr, hr', DCAG.SectionTensorFormula.tensorSection_smul_left,
-          DCAG.SectionTensorFormula.tensorSection_smul_right, smul_smul,
-          ← DCAG.SectionTensorFormula.map_tensorSection F G
-            (homOfLE (inf_le_left : W ⊓ U ≤ W)) eF eG,
-          DCAG.ModuleStalk.germ_smul,
-          TopCat.Presheaf.germ_res_apply (C := Ab.{u}) (F ⊗ G : X.Modules).presheaf
-            (homOfLE (inf_le_left : W ⊓ U ≤ W)) x hxU']
-      exact ⟨_, hgoal⟩
+    | tmul m n => exact exists_germ_tensorSection_eq_smul eF eG hF hG hx hxU m n
   obtain ⟨v, hv⟩ := exists_pstalkHom_eq (F := F) (G := G) x w
   obtain ⟨U, hxU, ξ, rfl⟩ := exists_pgerm_eq _ v
   obtain ⟨r, hr⟩ := main U hxU ξ
@@ -253,9 +163,8 @@ section Product
 
 variable {F G : X.Modules}
 
-/-- **A trivialization supplies the local-generation hypothesis** of
-`DCAG.TensorSectionProduct.exists_smul_germ_tensorSection`: over any open inside the trivializing
-open, every section is a multiple of the restricted basis section. -/
+/-- Over an open inside a trivializing open, every section is a multiple of the restriction of the
+basis section. -/
 theorem exists_smul_res_basis {M : X.Modules} {V W : X.Opens}
     (t : DCAG.SheafDescent.Trivialization X.presheaf M.val V) (h : W ⟶ V)
     (U : X.Opens) (i : U ⟶ W) (u : Γ(M, U)) :
@@ -265,14 +174,14 @@ theorem exists_smul_res_basis {M : X.Modules} {V W : X.Opens}
   rw [map_map]
   exact eq_triv_smul_res_basis t (i ≫ h) u
 
-/-- `a • z` avoids `𝔪_x · M_x` exactly when `a` is a unit, provided `z` does. -/
+/-- If `z` does not lie in `𝔪_x · M_x`, then `a • z` does not if and only if `a` is a unit. -/
 theorem smul_notMem_maximalSmul_iff {M : X.Modules} {x : X} (a : X.presheaf.stalk x)
     {z : TopCat.Presheaf.stalk (C := Ab.{u}) M.presheaf x} (hz : z ∉ maximalSmul M x) :
     a • z ∉ maximalSmul M x ↔ IsUnit a := by
   rw [smul_mem_maximalSmul_iff a z]
   tauto
 
-/-- The germ of the restricted basis section of a trivialization is nonvanishing. -/
+/-- The basis section of a trivialization vanishes at no point. -/
 private theorem germ_res_basis_notMem_maximalSmul {M : X.Modules} {V W : X.Opens}
     (t : DCAG.SheafDescent.Trivialization X.presheaf M.val V) (i : W ⟶ V) {x : X}
     (hxW : x ∈ W) :
@@ -281,7 +190,8 @@ private theorem germ_res_basis_notMem_maximalSmul {M : X.Modules} {V W : X.Opens
   rw [TopCat.Presheaf.germ_res_apply (C := Ab.{u}) M.presheaf i x hxW]
   exact DCAG.NonvanishingOpen.notMem_maximalSmul_germ_basis t (leOfHom i hxW)
 
-/-- **The product formula for nonvanishing, on a common trivializing open.** -/
+/-- Over an open that trivializes `F` and `G`, a product of sections does not vanish at a point if
+and only if neither factor does. -/
 theorem germ_tensorSection_notMem_maximalSmul_iff_of_triv [IsInvertibleModule X F]
     [IsInvertibleModule X G] {V₁ V₂ W : X.Opens}
     (tF : DCAG.SheafDescent.Trivialization X.presheaf F.val V₁)
@@ -300,7 +210,7 @@ theorem germ_tensorSection_notMem_maximalSmul_iff_of_triv [IsInvertibleModule X 
         (G.presheaf.map i₂.op (DCAG.NonvanishingOpen.basis tG))) ∉
       maximalSmul (F ⊗ G : X.Modules) x :=
     notMem_maximalSmul_of_generates (F ⊗ G : X.Modules) x
-      (fun w => exists_smul_germ_tensorSection _ _ (exists_smul_res_basis tF i₁)
+      (fun w ↦ exists_smul_germ_tensorSection _ _ (exists_smul_res_basis tF i₁)
         (exists_smul_res_basis tG i₂) hxW w)
   rw [eq_triv_smul_res_basis tF i₁ m, eq_triv_smul_res_basis tG i₂ n,
     DCAG.SectionTensorFormula.tensorSection_smul_left,
@@ -311,10 +221,8 @@ theorem germ_tensorSection_notMem_maximalSmul_iff_of_triv [IsInvertibleModule X 
     smul_notMem_maximalSmul_iff _ (germ_res_basis_notMem_maximalSmul tG i₂ hxW), map_mul]
   exact (Commute.all _ _).isUnit_mul_iff
 
-/-- **The Stacks Tag 01CY remark `X_{m ⊗ n} = X_m ∩ X_n`, at the section-level product and over an
-arbitrary open.** For `F` and `G` invertible and `m`, `n` sections of them over `U`, the product
-`DCAG.SectionTensorFormula.tensorSection F G m n` fails to vanish at a point of `U` exactly where
-both factors do. -/
+/-- For `F` and `G` invertible, a product of sections over an open does not vanish at a point if and
+only if neither factor does. -/
 theorem germ_tensorSection_notMem_maximalSmul_iff [IsInvertibleModule X F]
     [IsInvertibleModule X G] {U : X.Opens} (m : Γ(F, U)) (n : Γ(G, U)) {x : X} (hx : x ∈ U) :
     ((F ⊗ G : X.Modules).presheaf.germ U x hx).hom
@@ -338,8 +246,8 @@ theorem germ_tensorSection_notMem_maximalSmul_iff [IsInvertibleModule X F]
     TopCat.Presheaf.germ_res_apply (C := Ab.{u}) G.presheaf
       (homOfLE (inf_le_left : U ⊓ (V₁ ⊓ V₂) ≤ U)) x hxW] at key
 
-/-- **`X_{m ⊗ n} = X_m ∩ X_n` for global sections**, at
-`DCAG.SectionTensorFormula.tensorSection`. -/
+/-- For `F` and `G` invertible, the nonvanishing locus of a product of global sections is the
+intersection of those of the factors. -/
 @[ega "II 4.6.13.1" "(ii)"]
 theorem nonvanishingLocus_tensorSection [IsInvertibleModule X F] [IsInvertibleModule X G]
     (m : Γ(F, ⊤)) (n : Γ(G, ⊤)) :
@@ -349,10 +257,8 @@ theorem nonvanishingLocus_tensorSection [IsInvertibleModule X F] [IsInvertibleMo
   ext x
   exact germ_tensorSection_notMem_maximalSmul_iff m n (TopologicalSpace.Opens.mem_top x)
 
-/-- **The consumer form.** If a global section `τ` of `F ⊗ G` restricts on `U` to the product of
-`m : Γ(F, U)` and `n : Γ(G, U)`, then on `U` the nonvanishing locus of `τ` is cut out by the
-nonvanishing of `m` and of `n`. This is the shape in which the output of [Stacks, Tag 01PW] — whose
-conclusion is an equation `τ|_{X_σ} = m ⊗ σ|_{X_σ}` — is consumed. -/
+/-- If a global section `τ` of `F ⊗ G` restricts on `U` to the product of `m` and `n`, then `τ` does
+not vanish at a point of `U` if and only if neither `m` nor `n` does. -/
 theorem mem_nonvanishingLocus_iff_of_resTop_eq [IsInvertibleModule X F]
     [IsInvertibleModule X G] {U : X.Opens} (τ : Γ((F ⊗ G : X.Modules), ⊤))
     (m : Γ(F, U)) (n : Γ(G, U))
@@ -370,5 +276,3 @@ theorem mem_nonvanishingLocus_iff_of_resTop_eq [IsInvertibleModule X F]
 end Product
 
 end DCAG.TensorSectionProduct
-
-end

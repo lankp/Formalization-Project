@@ -2,76 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RelativeDualizing/VanishingAndSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
-public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.CoherentCohomology
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkHomology
-public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
-public import SchemeTheory.PropertiesOfSchemes.Dimension
-public import Preliminaries.Topology.Dimension.DimensionFunctionDifference
-public import SchemeTheory.PropertiesOfSchemes.AlgebraicGeometry.Properties.Noetherian
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CanonicalModuleDepth
-public import Mathlib.Algebra.Category.ModuleCat.Colimits
-public import Mathlib.Algebra.Category.ModuleCat.Products
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.SheavesOfModules.SupportSection
-public import Preliminaries.SheavesOfModules.Colimits
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizingModule
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CanonicalModuleDepth
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedHomologyRange
-public import Preliminaries.Topology.Dimension.ClosedSubsetDimension
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.StandardModuleCatModel
+public import Preliminaries.SetTheory.HeightCoheight
+public import Preliminaries.Topology.Dimension.ClosedSubsetDimension
+public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.FiltrationData
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.LocalCohomology.BaseChangeGeneralSupport.ComparisonMap
+public import SchemeTheory.MorphismsOfSchemes.DevissageNoetherian.Support
+public import SchemeTheory.PropertiesOfSchemes.Dimension
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteTypeGeneration
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.GraphKernelRestriction
 
 /-!
-# Vanishing, support and Serre's condition for a dualizing module over a local base
+# Degrees and supports of the cohomology of a dualizing complex
 
-Let `(A, 𝔪, κ)` be a Noetherian local ring with normalized dualizing complex `ω_A^•`, let
-`S = Spec(A)` with `ω_S^•` the corresponding complex, let `f : X ⟶ S` be proper, let
-`ω_X^• = f^! ω_S^•` and let `ω_X = H^{-dim(X)}(ω_X^•)`. This is the situation of
-[Stacks, Tag 0AWI]; `DCAG.Duality.relativeDualizingComplex` and
-`DCAG.Duality.relativeDualizingModule` are the two objects. The content of
-[Stacks, Tag 0AWN] is then
-
-1. `H^i(ω_X^•) ≠ 0` implies `i ∈ {-dim(X), …, 0}`,
-2. the dimension of the support of `H^i(ω_X^•)` is at most `-i`,
-3. `Supp(ω_X)` is the union of the irreducible components of `X` of dimension `dim(X)`,
-4. `ω_X` has property `(S₂)`.
+Let `K` be a complex on a Noetherian scheme `X` of dimension `n` whose stalk at `x`, shifted by the
+dimension of the closure of `x`, is a normalized dualizing complex.  Then `K` has cohomology only
+in the degrees from `-n` to `0`, the support of `H^i(K)` has dimension at most `-i`, and
+`H^{-n}(K)` has property `(S₂)`.
 
 ## Main definitions
 
-* `DCAG.Duality.HasNormalizedStalks`: the local description of `ω_X^•` in the situation of
-  [Stacks, Tag 0AWI]: `ω_X^•` is a dualizing complex, the dimension of `X` is `n`, and at every
-  point `x` the derived stalk of `ω_X^•`, shifted by the dimension `e = dim(closure {x})` of the
-  closure of `x`, is a normalized dualizing complex over `𝒪_{X,x}` ([Stacks, Tag 0AWL],
-  [Stacks, Tag 0AWM]), with `e + dim(𝒪_{X,x}) ≤ n`.
+* `DCAG.Duality.HasNormalizedStalks`: the condition on `K`.
 
 ## Main results
 
-* `DCAG.Duality.mem_Icc_of_mem_supp_homology` and
-  `DCAG.Duality.exists_bounds_of_nontrivial_stalk_homology`: the pointwise form of the two
-  bounds, from the ring-level bounds of [Stacks, Tag 0A7U].
-* `DCAG.Duality.mem_Icc_of_not_isZero_homology`: part (1).
-* `DCAG.Duality.topologicalKrullDim_supp_homology_le`: part (2).
-* `DCAG.Duality.sheafHasPropertySk_two_homology_neg`: part (4), Serre's condition `(S₂)`
-  (`AlgebraicGeometry.SheafHasPropertySk`, [Stacks, Tag 0341]) for `H^{-n}(ω_X^•)`, which is
-  `ω_X` by `DCAG.Duality.relativeDualizingModule_eq_homology`.
+* `DCAG.Duality.mem_Icc_of_not_isZero_homology`: the degrees, [Stacks, Tag 0AWN (1)].
+* `DCAG.Duality.topologicalKrullDim_supp_homology_le`: the supports, [Stacks, Tag 0AWN (2)].
+* `DCAG.Duality.sheafHasPropertySk_two_homology_neg`: property `(S₂)`, [Stacks, Tag 0AWN (4)].
 
 ## References
 
 * [Stacks Project, Tag 0AWN](https://stacks.math.columbia.edu/tag/0AWN)
-* [Stacks Project, Tag 0AWI](https://stacks.math.columbia.edu/tag/0AWI)
-* [Stacks Project, Tag 0AWK](https://stacks.math.columbia.edu/tag/0AWK)
-* [Stacks Project, Tag 0AWE](https://stacks.math.columbia.edu/tag/0AWE)
-* [Stacks Project, Tag 0AWF](https://stacks.math.columbia.edu/tag/0AWF)
-* [Stacks Project, Tag 0AWL](https://stacks.math.columbia.edu/tag/0AWL)
-* [Stacks Project, Tag 0AWM](https://stacks.math.columbia.edu/tag/0AWM)
-* [Stacks Project, Tag 0A7U](https://stacks.math.columbia.edu/tag/0A7U)
-* [Stacks Project, Tag 0A7V](https://stacks.math.columbia.edu/tag/0A7V)
-* [Stacks Project, Tag 0341](https://stacks.math.columbia.edu/tag/0341)
-* [Stacks Project, Tag 0AU3](https://stacks.math.columbia.edu/tag/0AU3)
 -/
 
 @[expose] public noncomputable section
@@ -92,19 +67,14 @@ abbrev moduleStalkAtPoint {X : Scheme.{u}} (F : X.Modules) (x : X) :=
       (R := structureSheafRing X.toRingedSpace)
       F).presheaf x
 
-/-- The degree-`i` cohomology of a complex of `A`-modules in the standard model
-`DCAG.ringDerivedCategory`. -/
+/-- The cohomology in degree `i` of an object of the standard derived category of `A`. -/
 abbrev standardHomology {A : Type u} [CommRing A] (L : ringDerivedCategory A) (i : ℤ) :
     ModuleCat.{u} A :=
   (@DerivedCategory.homologyFunctor (ModuleCat.{u} A) _ _ (HasDerivedCategory.standard _) i).obj L
 
-/-- **The local description of `ω_X^•` in the situation of [Stacks, Tag 0AWI].** The complex `K`
-is a dualizing complex on the Noetherian scheme `X`, the dimension of `X` is `n`, and at every
-point `x` the derived stalk of `K` is, after a shift by the dimension `e` of the closure of `x`,
-a normalized dualizing complex over `𝒪_{X,x}`; moreover `e + dim(𝒪_{X,x}) ≤ n`.
-
-The shift is recorded through its effect on cohomology: `H^i(K)_x ≃ H^{i + e}(L)` for every `i`,
-where `L` is the normalized complex. -/
+/-- The complex `K` is a dualizing complex on the Noetherian scheme `X` of dimension `n`.  At every
+point `x`, its stalk shifted by `e = dim(closure {x})` is a normalized dualizing complex over
+`𝒪_{X,x}`, and `e + dim 𝒪_{X,x} ≤ n`.  The shift is given by its effect on the cohomology. -/
 structure HasNormalizedStalks {X : Scheme.{u}} [IsNoetherian X]
     [HasDerivedCategory.{w} X.Modules] (K : DerivedCategory X.Modules) (n : ℕ) : Prop where
   /-- `n` is the dimension of `X`. -/
@@ -125,9 +95,8 @@ structure HasNormalizedStalks {X : Scheme.{u}} [IsNoetherian X]
 variable {X : Scheme.{u}} [IsNoetherian X] [HasDerivedCategory.{w} X.Modules]
   {K : DerivedCategory X.Modules} {n : ℕ}
 
-/-- **The two bounds at a point.** If the stalk of `H^i(K)` at `x` is nonzero, then the dimension
-`e` of the closure of `x` and the dimension `h` of `𝒪_{X,x}` satisfy `e + h ≤ n` and
-`-h ≤ i + e ≤ 0`. -/
+/-- If the stalk of `H^i(K)` at `x` is nonzero, then `e = dim(closure {x})` and `h = dim 𝒪_{X,x}`
+satisfy `e + h ≤ n` and `-h ≤ i + e ≤ 0`. -/
 theorem exists_bounds_of_nontrivial_stalk_homology (hloc : HasNormalizedStalks K n) (i : ℤ)
     (x : X)
     (hx : Nontrivial (moduleStalkAtPoint ((DerivedCategory.homologyFunctor X.Modules i).obj K) x)) :
@@ -140,8 +109,8 @@ theorem exists_bounds_of_nontrivial_stalk_homology (hloc : HasNormalizedStalks K
   have hbd := _root_.Dualizing.mem_Icc_of_nontrivial_homology L hL h hh (i + (e : ℤ)) hnt
   exact ⟨e, h, he, hh, hle, hbd.1, hbd.2⟩
 
-/-- A point in the support of `H^i(K)` forces `i ∈ {-n, …, 0}` and bounds the dimension of the
-closure of that point by `-i`. -/
+/-- If `x` lies in the support of `H^i(K)`, then `-n ≤ i ≤ 0`, and the closure of `x` has dimension
+at most `-i`. -/
 theorem mem_Icc_of_mem_supp_homology (hloc : HasNormalizedStalks K n) (i : ℤ) {x : X}
     (hx : x ∈ _root_.SheafOfModules.supp
       ((DerivedCategory.homologyFunctor X.Modules i).obj K)) :
@@ -150,22 +119,21 @@ theorem mem_Icc_of_mem_supp_homology (hloc : HasNormalizedStalks K n) (i : ℤ) 
   have hnt := (_root_.SheafOfModules.mem_supp_iff_nontrivial_stalk _ x).mp hx
   obtain ⟨e, h, he, hh, hle, hlow, hhigh⟩ :=
     exists_bounds_of_nontrivial_stalk_homology hloc i x hnt
-  refine ⟨⟨by omega, by omega⟩, ?_⟩
+  refine ⟨⟨by lia, by lia⟩, ?_⟩
   rw [he]
-  exact_mod_cast (show e ≤ Int.toNat (-i) by omega)
+  exact_mod_cast (show e ≤ Int.toNat (-i) by lia)
 
-/-- **Stacks Project, Tag 0AWN, part (1).** In the situation of [Stacks, Tag 0AWI] the complex
-`ω_X^•` has cohomology only in degrees `-dim(X)` through `0`. -/
+/-- **Stacks Project, Tag 0AWN, part (1).** The complex `K` has cohomology only in the degrees from
+`-n` to `0`. -/
 theorem mem_Icc_of_not_isZero_homology (hloc : HasNormalizedStalks K n) (i : ℤ)
     (hi : ¬ IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj K)) :
     i ∈ Set.Icc (-(n : ℤ)) 0 := by
   by_contra hcon
   refine hi (DCAG.AlgebraicGeometry.DevissageNoetherian.isZero_of_supp_eq_empty _ ?_)
-  refine Set.eq_empty_iff_forall_notMem.mpr fun x hx => ?_
+  refine Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦ ?_
   exact hcon (mem_Icc_of_mem_supp_homology hloc i hx).1
 
-/-- **Stacks Project, Tag 0AWN, part (2).** In the situation of [Stacks, Tag 0AWI] the support of
-`H^i(ω_X^•)` has dimension at most `-i`. -/
+/-- **Stacks Project, Tag 0AWN, part (2).** The support of `H^i(K)` has dimension at most `-i`. -/
 theorem topologicalKrullDim_supp_homology_le (hloc : HasNormalizedStalks K n) (i : ℤ) :
     topologicalKrullDim (_root_.SheafOfModules.supp
         ((DerivedCategory.homologyFunctor X.Modules i).obj K)) ≤
@@ -173,10 +141,10 @@ theorem topologicalKrullDim_supp_homology_le (hloc : HasNormalizedStalks K n) (i
   topologicalKrullDim_le_of_forall_closure
     (DCAG.AlgebraicGeometry.DevissageNoetherian.isClosed_supp_of_isCoherent _
       (isCoherent_homology_of_isDualizingComplex hloc.isDualizingComplex i))
-    fun _ hx => (mem_Icc_of_mem_supp_homology hloc i hx).2
+    fun _ hx ↦ (mem_Icc_of_mem_supp_homology hloc i hx).2
 
-/-- The support of `H^{-n}(K)` is the set of points at which the dimension of the closure and the
-dimension of the local ring add up to `n`. -/
+/-- The support of `H^{-n}(K)` is the set of points `x` with `dim(closure {x}) + dim 𝒪_{X,x} = n`.
+-/
 theorem supp_homology_neg_eq_setOf (hloc : HasNormalizedStalks K n) :
     _root_.SheafOfModules.supp
         ((DerivedCategory.homologyFunctor X.Modules (-(n : ℤ))).obj K) =
@@ -190,20 +158,19 @@ theorem supp_homology_neg_eq_setOf (hloc : HasNormalizedStalks K n) :
   · intro hnt
     obtain ⟨e, h, he, hh, hle, hlow, -⟩ :=
       exists_bounds_of_nontrivial_stalk_homology hloc _ x hnt
-    rw [he, hh, ← Nat.cast_add, show e + h = n by omega]
+    rw [he, hh, ← Nat.cast_add, show e + h = n by lia]
   · intro hsum
     obtain ⟨L, e, h, hL, he, hh, -, hiso⟩ := hloc.exists_normalized x
     obtain ⟨φ⟩ := hiso (-(n : ℤ))
     rw [he, hh] at hsum
     have hsum' : e + h = n := by exact_mod_cast hsum
-    have hdeg : -(n : ℤ) + (e : ℤ) = -(h : ℤ) := by omega
+    have hdeg : -(n : ℤ) + (e : ℤ) = -(h : ℤ) := by lia
     refine φ.toEquiv.nontrivial_congr.mpr ?_
     rw [hdeg]
     exact _root_.Dualizing.nontrivial_homology_neg_ringKrullDim L hL h hh
 
-/-- The support of `H^{-n}(K)` is the union of the irreducible components of dimension `n`, once
-the locus where the dimension of the closure and the dimension of the local ring add up to `n` is
-known to be that union. -/
+/-- The support of `H^{-n}(K)` is the union of the irreducible components of dimension `n`, if
+these consist of the points `x` with `dim(closure {x}) + dim 𝒪_{X,x} = n`. -/
 theorem supp_homology_neg_eq_topDimensionalComponents (hloc : HasNormalizedStalks K n)
     (hcomp : ∀ x : X, topologicalKrullDim (closure ({x} : Set X)) +
           ringKrullDim (X.presheaf.stalk x) = (n : WithBot ℕ∞) ↔
@@ -212,17 +179,17 @@ theorem supp_homology_neg_eq_topDimensionalComponents (hloc : HasNormalizedStalk
         ((DerivedCategory.homologyFunctor X.Modules (-(n : ℤ))).obj K) =
       ⋃₀ {C ∈ irreducibleComponents X | topologicalKrullDim C = (n : WithBot ℕ∞)} := by
   rw [supp_homology_neg_eq_setOf hloc]
-  exact Set.ext fun x => hcomp x
+  exact Set.ext fun x ↦ hcomp x
 
-/-- **Serre's condition `(S₂)` for `H^{-n}(K)`.** If `K` has normalized stalks on `X` of
-dimension `n`, then `H^{-n}(K)` satisfies Serre's condition `(S₂)`. -/
+/-- If `K` has normalized stalks and `X` has dimension `n`, then `H^{-n}(K)` has property `(S₂)`
+([Stacks, Tag 0AWN (4)]). -/
 theorem sheafHasPropertySk_two_homology_neg (hloc : HasNormalizedStalks K n) :
     SheafHasPropertySk X ((DerivedCategory.homologyFunctor X.Modules (-(n : ℤ))).obj K) 2 := by
   intro x
   obtain ⟨L, e, h, hL, he, hh, hle, hiso⟩ := hloc.exists_normalized x
   obtain ⟨φ⟩ := hiso (-(n : ℤ))
   rcases eq_or_lt_of_le hle with heq | hlt
-  · have hdeg : -(n : ℤ) + (e : ℤ) = -(h : ℤ) := by omega
+  · have hdeg : -(n : ℤ) + (e : ℤ) = -(h : ℤ) := by lia
     rw [hdeg] at φ
     have hdepth := _root_.Dualizing.min_two_le_depth_canonicalModule h L hL hh
     rw [← Module.depth_eq_depth_of_linearEquiv _ φ] at hdepth
@@ -235,7 +202,7 @@ theorem sheafHasPropertySk_two_homology_neg (hloc : HasNormalizedStalks K n) :
     · refine (min_le_left _ _).trans ?_
       rw [min_eq_right hcase] at hdepth
       exact WithBot.coe_le_coe.mpr hdepth
-  · have hdeg : -(n : ℤ) + (e : ℤ) < -(h : ℤ) := by omega
+  · have hdeg : -(n : ℤ) + (e : ℤ) < -(h : ℤ) := by lia
     have hzero := _root_.Dualizing.isZero_homology_of_lt_neg_ringKrullDim L hL h hh
       (-(n : ℤ) + (e : ℤ)) hdeg
     have hsubL := ModuleCat.isZero_iff_subsingleton.mp hzero
@@ -244,5 +211,3 @@ theorem sheafHasPropertySk_two_homology_neg (hloc : HasNormalizedStalks K n) :
     exact (min_le_right _ _).trans bot_le
 
 end DCAG.Duality
-
-end

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Characterizations
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHom
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Monoidal
@@ -59,8 +61,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -76,6 +76,13 @@ def qcReflexMap {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSub
     (adj : (Dqc X).ι ⊣ Q) (E A : (Dqc X).FullSubcategory) :
     E ⟶ (qcHom adj ((qcHom adj E).obj A)).obj A :=
   qcReflexMapOfAdj (tensorQcRightQcHomAdj adj E) A (tensorQcRightQcHomAdj adj _)
+
+/-- `qcReflexMap` is `qcReflexMapOfAdj` for the internal Homs of the coherator. -/
+theorem qcReflexMap_eq {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
+    (adj : (Dqc X).ι ⊣ Q) (E A : (Dqc X).FullSubcategory) :
+    qcReflexMap adj E A =
+      qcReflexMapOfAdj (tensorQcRightQcHomAdj adj E) A (tensorQcRightQcHomAdj adj _) :=
+  rfl
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -296,7 +303,8 @@ theorem isIso_qcReflexMapOfAdj_of_perf {E : (Dqc X).FullSubcategory} (hE : Perf 
     rw [← braidQc_hom_app]
     apply ObjectProperty.hom_ext
     rw [ObjectProperty.FullSubcategory.comp_hom, whiskerRight_monoidalDqc_hom]
-    exact hr
+    exact hr.trans (congrArg (· ≫ evalMap E.obj (structureQcObj X).obj)
+      (braidQc_hom_app_hom E (dualQc E hE)).symm)
   exact isIso_biduality_of_isIso (bijective_whiskerRight_comp_counit_tensorQcRight adj₁ _)
     (bijective_whiskerRight_comp_evalMap E hE)
     (bijective_whiskerRight_comp_counit_tensorQcRight adj₂ _)
@@ -337,7 +345,7 @@ theorem projIsoQc_hom_app (hfqc : IsQuasiCompact B S hS f.hom)
   apply ObjectProperty.hom_ext
   refine Eq.trans ?_ (congrArg₂ (· ≫ ·) h₁.symm (congrArg₂ (· ≫ ·)
     (projectionMapRight_hom f hfqc hfqs E K).symm (congrArg (push f).map h₂.symm)))
-  rfl
+  exact projIsoQc_hom_app_hom f hfqc hfqs E K
 
 /-- **The adjunct of the isomorphism of [GL26, Lemma 5.9]**, for any internal Homs
 `RE = 𝐑𝓗om(E, -)` and `RF = 𝐑𝓗om(Rf_*E, -)`: the isomorphism `Rf_*𝐑𝓗om(E, f^×P) ≅ 𝐑𝓗om(Rf_*E, P)`
@@ -365,8 +373,9 @@ theorem pushQcQcHomUpperTimesIsoOfAdj_evaluation (hf : IsQcqsHom f)
   let _ := pullQcBraided f
   have h := conjugateEquiv_counit ((pullQcPushQcAdj f hf.qc hf.qs).comp
       (adjE.comp (Duality.upperTimesAdj f hf))) adjF (projIsoQc f hf.qc hf.qs E).hom P
+  rw [pushQcQcHomUpperTimesIsoOfAdj_hom]
   refine Eq.trans h ?_
-  rw [projIsoQc_hom_app, pushPairing, Category.assoc]
+  rw [projIsoQc_hom_app, pushPairing_eq, Category.assoc]
   refine congrArg _ ?_
   simp only [Adjunction.comp_counit_app]
   rfl

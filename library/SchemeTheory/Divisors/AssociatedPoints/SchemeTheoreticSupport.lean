@@ -2,92 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/SchemeTheoreticSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Subscheme
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
-public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
-public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import SchemeTheory.CohomologyOfSchemes.CoherentKernel.Basic
-public import SchemeTheory.Divisors.CoherentPullback.Basic
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
-public import SchemeTheory.Descent.Finiteness.PushforwardFinite
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Basic
-public import SchemeTheory.Divisors.AssociatedPoints.Embedded
-public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import SchemeTheory.Divisors.MorphismWeaklyAssociated.Pushforward
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
 public import SchemeTheory.PropertiesOfSchemes.PrincipalOpens.Sections
-public import Preliminaries.SheavesOfModules.Support
+public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
+public import SchemeTheory.Divisors.MorphismWeaklyAssociated.Pushforward
+public import SchemeTheory.Divisors.CoherentPullback.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Embedded
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Descent.Finiteness.PushforwardFinite
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.ClosedPushforward.Basic
+public import Preliminaries.ModulesOnSites.Tensor
 public import Preliminaries.CommutativeAlgebra.Ideal.Annihilator.FlatBaseChange
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Embedded
-public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
-public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FinitePresentation
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomStalk
-public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.RingTheory.Ideal.Maps
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
-public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-public import Mathlib.Geometry.RingedSpace.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.CategoryTheory.Sites.Spaces
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 import SchemeTheory.MoreOnFlatness.RelativelyPure.BaseChange
 
 /-!
-# The scheme-theoretic support of a coherent module with no embedded associated points
-
-The annihilator ideal sheaf of a coherent module `F` on a locally Noetherian scheme `X` cuts
-out the scheme-theoretic support of `F`.  If `F` has no embedded associated points, then that
-closed subscheme has no embedded points, and `F` descends along it to a coherent module with
-full support which again has no embedded associated points.
+# Embedded primes and ring isomorphisms
 
 ## Main results
 
-* `AlgebraicGeometry.isAssociatedPrime_map_of_ringEquiv` and
-  `AlgebraicGeometry.hasNoEmbeddedAssociatedPrimes_of_ringEquiv`: associated primes of a
-  Noetherian ring over itself, and the absence of embedded ones, transport along a ring
-  isomorphism.
-
-## Implementation notes
-
-The ideal sheaf itself and the identification of its support with the support of the module are
-`AlgebraicGeometry.annihilatorIdeal'` and
-`AlgebraicGeometry.supp_eq_annihilatorIdeal_support`, which this file imports rather than
-reproves; coherence of the annihilator as a subsheaf of the structure sheaf is
-`DCAG.SheafOfModules.isCoherent_annihilatorSheaf`.
-
-The descent is *constructed*, not merely shown to exist: it is the pullback `i^*F` along the
-closed immersion `i`, which is coherent by [Stacks, Tag 0EBF] because the subscheme is locally
-Noetherian, and whose pushforward is identified with `F` by the essential-image half of
-[Stacks, Tag 08KS] (`DCAG.ClosedImmersion.isIso_unit_app_of_smul_eq_zero`), the hypothesis of
-which is exactly that the annihilator kills the sections of `F`.  No separate quasi-coherent
-descent statement is needed.
-
-The absence of embedded points on the subscheme is the affine-local statement
-[Stacks, Tag 02M8] about `R ⧸ Ann_R(M)`, transported to `Γ(Z, i⁻¹U)` along the ring isomorphism
-`Scheme.IdealSheafData.subschemeObjIso`.  The transport of associated primes along a ring
-isomorphism is `AlgebraicGeometry.isAssociatedPrime_map_of_ringEquiv`, stated for Mathlib's
-`IsAssociatedPrime` so that the colon ideals involved never have to be rewritten between their
-`Ideal` and `Submodule` spellings; it routes through `Ideal.map_comap_of_equiv`, so that the
-underlying ring map appears at a single spelling and no lemma has to be key-matched against a
-goal mixing `e` with `(e : R →+* S)`.
+* `AlgebraicGeometry.isAssociatedPrime_map_of_ringEquiv`: a ring isomorphism maps associated primes
+  to associated primes.
+* `AlgebraicGeometry.hasNoEmbeddedAssociatedPrimes_of_ringEquiv`: it preserves the absence of
+  embedded ones.
 
 ## References
 
@@ -123,7 +101,7 @@ theorem isAssociatedPrime_map_of_ringEquiv {R S : Type*} [CommRing R] [CommRing 
     ⟨Ideal.comap_isPrime (H := hprime) (e.symm : S →+* R) p, e a, ?_⟩
   ext s
   rw [Ideal.mem_comap, Submodule.mem_colon_singleton, Submodule.mem_bot, smul_eq_mul]
-  refine (hmemR _).trans ⟨fun h => ?_, fun h => e.injective ?_⟩
+  refine (hmemR _).trans ⟨fun h ↦ ?_, fun h ↦ e.injective ?_⟩
   · simpa only [map_mul, map_zero, RingEquiv.coe_toRingHom, e.apply_symm_apply] using
       congrArg e h
   · simpa only [map_mul, map_zero, RingEquiv.coe_toRingHom, e.apply_symm_apply] using h

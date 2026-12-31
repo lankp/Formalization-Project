@@ -2,91 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Coherent/HomColimit/Surjectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.IdealPowerBridge
 
 /-!
-# Surjectivity of the canonical map `colim_n Hom(Iⁿ, F) ⟶ Γ(U, F)`
+# Extending sections from the complement of `V(I)` to powers of `I`
 
-Let `X` be a quasi-compact scheme, let `I` be a quasi-coherent sheaf of ideals of finite type, let
-`Z` be the closed subscheme it defines and let `U = X \ Z`. Let `F` be a quasi-coherent
-`𝒪_X`-module which has **no `I`-power torsion**, that is, for which the subsheaf `F_N` of sections
-annihilated by `Iᴺ` is zero for every `N`. This file proves that the canonical map
-
-`colim_n Hom_{𝒪_X}(Iⁿ, F) ⟶ Γ(U, F)`
-
-of `library/SchemeTheory/PropertiesOfSchemes/Coherent/HomColimit/Injectivity.lean` is
-**surjective**, hence,
-with the injectivity proved there, bijective.
-
-This is the second assertion of Tag 01PQ in the case `F_N = 0`, where `F/F_N = F`: it is the case
-of that assertion which [Stacks, Tag 01YB] invokes, after replacing `F` by `F' = Iᵐ F` for a large
-`m` supplied by Artin-Rees.
+Let `X` be a quasi-compact scheme, `I` an ideal sheaf of finite type with complement `U = X \ V(I)`,
+and `F` a quasi-coherent module without `I`-power torsion.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.IsValue`: for `s : Γ(U, F)`, a section `a` of
-  `𝒪_X` over `V` and a section `y` of `F` over `W`, the predicate that `y` agrees with `a • s`
-  on every open contained in `W`, in `V` and in `U`. Such a `y` is *the value of* `a • s`.
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.NoIdealTorsion`: the hypothesis `F_N = 0` for all
-  `N`, spelled affine-locally as "a section annihilated by `I(V)ᴺ` is zero".
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.valueIdeal`: the ideal of sections of `𝒪_X` over
-  `V` admitting a value.
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.homOfSections`: a morphism of `𝒪_X`-modules built
-  from a natural family of linear maps on sections.
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.valueHom`: the morphism `Iᴺ ⟶ F` assembled from
-  the values, the preimage of `s` under the canonical map.
+* `DCAG.AlgebraicGeometry.IdealPowerColimit.IsValue`: for a section `s` of `F` over `U` and a
+  function `a`, a section `y` that agrees with `a • s` where both are defined
+* `DCAG.AlgebraicGeometry.IdealPowerColimit.NoIdealTorsion`: no nonzero section over an affine open
+  is annihilated by a power of `I`
+* `DCAG.AlgebraicGeometry.IdealPowerColimit.homOfSections`: a morphism of modules from linear maps
+  of sections
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.exists_hom_idealPow_app_oneSection_eq`: the same
-  statement in existence form, which is the shape the global-sections clause of
-  [Stacks, Tag 01YB] consumes.
-* `DCAG.AlgebraicGeometry.IdealPowerColimit.IsValue.unique`,
-  `DCAG.AlgebraicGeometry.IdealPowerColimit.exists_isValue_pow` and
-  `DCAG.AlgebraicGeometry.IdealPowerColimit.exists_isValue_of_iSup`: the three steps of the
-  argument, uniqueness, the affine case and gluing.
-
-## Implementation notes
-
-**Why values, and why no quotient appears.** The proof of Tag 01PM in the source builds the
-inverse map out of a vector `xᵢ/fᵢⁿ` in `⨁ᵢ M_{fᵢ}`, introduces
-`Kₙ = {x ∈ M | f₁ⁿx = … = fₜⁿx = 0}`, and defines a monomial map
-`I^(t(n-1)+1) → M/Kₙ` on a free module on multi-indices. Under the hypothesis `F_N = 0` all of
-this collapses: `Kₙ ⊆ M_{t(n-1)+1} = 0`, so no quotient is needed, and more importantly the
-section `y` of `F` over `V` representing `a • s` is **unique**, because a section of `F` over `V`
-restricting to zero on `V ∩ U` is annihilated by a power of `I(V)` and hence is zero
-(`eq_zero_of_res_compl_eq_zero`). Uniqueness makes linearity in `a`, naturality in `V` and
-gluing over a covering automatic, so the construction is organised around the predicate `IsValue`
-rather than around an explicit formula: the monomials, the free module on multi-indices and the
-relations `fⱼⁿxᵢ = fᵢⁿxⱼ` all disappear.
-
-**Where the exponent comes from.** `valueIdeal s V` is an ideal, so it suffices to show that
-`I(V)` lies in its radical: for `f ∈ I(V)` the section `s` restricted to `D(f)` is `y₀/fᵏ` for
-some `y₀ : Γ(V, F)` (the affine case of the Qcqs lemma for modules), and a further power of `f`
-corrects `y₀` so that it agrees with `f^(k+m) • s` on all of `V ∩ U` and not merely on `D(f)`.
-That correction is the only place where `V ∩ U` must be quasi-compact, which it is: it is the
-finite union of the `D(fᵢ)` for a set of generators `fᵢ` of `I(V)`
-(`inf_compl_eq_iSup_basicOpen`). `Ideal.exists_pow_le_of_le_radical_of_fg` then gives a single
-exponent on each affine open, and a finite affine cover of `X` gives a single exponent globally,
-the descent to smaller affine opens being `pow_le_valueIdeal_of_le`.
-
-**Quasi-separatedness is not needed.** Tag 01PQ assumes `X` quasi-separated for its second
-assertion, because the source glues morphisms `φⱼ` defined on the members `Wⱼ` of a finite affine
-cover and must compare them on a finite affine cover of each `Wⱼ ∩ Wⱼ'`. Here the local sections
-being glued are unique, so there is nothing to compare and only quasi-compactness of `X` is used.
+* `DCAG.AlgebraicGeometry.IdealPowerColimit.exists_hom_idealPow_app_oneSection_eq`: every section of
+  `F` over `U` is the image of `1` under a morphism `I ^ n ⟶ F`; the second assertion of [Stacks,
+  Tag 01PQ] for such `F`.
 
 ## References
 
 * [Stacks Project, Tag 01PQ](https://stacks.math.columbia.edu/tag/01PQ)
-* [Stacks Project, Tag 01PM](https://stacks.math.columbia.edu/tag/01PM) (the affine case)
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB) (the consumer)
+* [Stacks Project, Tag 01PM](https://stacks.math.columbia.edu/tag/01PM)
+* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TopologicalSpace
 open DCAG.AlgebraicGeometry.IdealPower
@@ -99,11 +50,8 @@ namespace DCAG.AlgebraicGeometry.IdealPowerColimit
 
 variable {X : Scheme.{u}} {I : X.IdealSheafData} {F : X.Modules}
 
-/-! ### Values of `a • s` -/
-
-/-- For a section `s` of `F` over `U = X \ V(I)`, a section `a` of `𝒪_X` over `V` and a section
-`y` of `F` over `W`, the predicate that `y` restricts to `a • s` on every open contained in
-`W`, in `V` and in `U`. -/
+/-- Let `s` be a section of `F` over `X \ V(I)` and `a` a function on `V`. A section `y` over `W` is
+a value of `a • s` if it restricts to `a • s` on every open in `W`, `V` and `X \ V(I)`. -/
 def IsValue (s : Γ(F, (I.support.compl : X.Opens))) {V : X.Opens} (a : Γ(X, V)) {W : X.Opens}
     (y : Γ(F, W)) : Prop :=
   ∀ (W' : X.Opens) (h1 : W' ≤ W) (h2 : W' ≤ (I.support.compl : X.Opens)) (h3 : W' ≤ V),
@@ -112,27 +60,26 @@ def IsValue (s : Γ(F, (I.support.compl : X.Opens))) {V : X.Opens} (a : Γ(X, V)
 
 variable {s : Γ(F, (I.support.compl : X.Opens))}
 
-/-- The unit section of `Iⁿ` over the complement of the support has value `1`. -/
+/-- The section `oneSection I n` is `1`. -/
 theorem val_oneSection (I : X.IdealSheafData) (n : ℕ) :
     ((oneSection I n).1 : Γ(X, (I.support.compl : X.Opens)))
       = (1 : Γ(X, (I.support.compl : X.Opens))) := rfl
 
-/-- A value over `W` is a value over any smaller open. -/
+/-- The restriction of a value is a value. -/
 theorem IsValue.res {V : X.Opens} {a : Γ(X, V)} {W : X.Opens} {y : Γ(F, W)}
     (h : IsValue s a y) {W₀ : X.Opens} (hW₀ : W₀ ≤ W) :
     IsValue s a (F.presheaf.map (homOfLE hW₀).op y) := by
   intro W' h1 h2 h3
   rw [res_res F hW₀ h1, h W' (h1.trans hW₀) h2 h3]
 
-/-- The scalar of a value may be restricted to a smaller open. -/
+/-- A value of `a • s` is a value for the restriction of `a`. -/
 theorem IsValue.restrictScalar {V V₀ : X.Opens} {a : Γ(X, V)} {W : X.Opens} {y : Γ(F, W)}
     (h : IsValue s a y) (hV : V₀ ≤ V) :
     IsValue s (X.presheaf.map (homOfLE hV).op a) y := by
   intro W' h1 h2 h3
   rw [h W' h1 h2 (h3.trans hV), presheaf_map_map h3 hV (h3.trans hV) a]
 
-/-- Conversely, a value for the restriction of `a` to the domain of the section is a value
-for `a` itself. -/
+/-- A section over `W` that is a value for the restriction of `a` to `W` is a value for `a`. -/
 theorem IsValue.ofRestrictScalar {V W : X.Opens} {a : Γ(X, V)} (hWV : W ≤ V) {y : Γ(F, W)}
     (h : IsValue s (X.presheaf.map (homOfLE hWV).op a) y) : IsValue s a y := by
   intro W' h1 h2 h3
@@ -144,28 +91,26 @@ theorem isValue_zero (s : Γ(F, (I.support.compl : X.Opens))) (V W : X.Opens) :
   intro W' h1 h2 h3
   rw [map_zero, map_zero, zero_smul]
 
-/-- Values add. -/
+/-- The sum of values is a value for the sum. -/
 theorem IsValue.add {V W : X.Opens} {a₁ a₂ : Γ(X, V)} {y₁ y₂ : Γ(F, W)}
     (h₁ : IsValue s a₁ y₁) (h₂ : IsValue s a₂ y₂) : IsValue s (a₁ + a₂) (y₁ + y₂) := by
   intro W' h1 h2 h3
   rw [map_add, h₁ W' h1 h2 h3, h₂ W' h1 h2 h3, map_add, add_smul]
 
-/-- Values scale. -/
+/-- A multiple of a value is a value for the multiple. -/
 theorem IsValue.smul {V : X.Opens} {a : Γ(X, V)} {y : Γ(F, V)} (h : IsValue s a y)
     (r : Γ(X, V)) : IsValue s (r * a) (r • y) := by
   intro W' h1 h2 h3
   rw [F.map_smul (homOfLE h1), h W' h1 h2 h3, smul_smul, map_mul]
 
-/-! ### Torsion-freeness and uniqueness of values -/
-
-/-- `F` has no `Iⁿ`-torsion: on every affine open, a section annihilated by `I(V)ⁿ` is zero.
-This is the hypothesis `F_N = 0` for all `N` of [Stacks, Tag 01YB]. -/
+/-- A module has no `I`-power torsion if no nonzero section over an affine open is annihilated by a
+power of `I`. -/
 def NoIdealTorsion (I : X.IdealSheafData) (F : X.Modules) : Prop :=
   ∀ (N : ℕ) (V : X.affineOpens) (y : Γ(F, V.1)),
     (∀ a ∈ (I.ideal V ^ N : Ideal Γ(X, V.1)), a • y = 0) → y = 0
 
-/-- A section of `F` vanishing on every open contained both in its domain and in `X \ V(I)`
-vanishes, provided `F` has no `I`-power torsion. -/
+/-- Let `F` have no `I`-power torsion. A section that is zero on every open in `X \ V(I)` is
+zero. -/
 theorem eq_zero_of_res_compl_eq_zero [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (hTF : NoIdealTorsion I F)
     {V : X.Opens} (y : Γ(F, V))
@@ -190,7 +135,7 @@ theorem eq_zero_of_res_compl_eq_zero [F.IsQuasicoherent]
       exact ⟨k, (Submodule.mem_annihilator_span_singleton _ _).mpr hk⟩) (hFT V')
   exact hTF N V' y' fun a ha ↦ (Submodule.mem_annihilator_span_singleton _ _).mp (hN ha)
 
-/-- **Values are unique.** Two sections of `F` over `W ≤ V` that are both values of `a • s` are
+/-- Let `F` have no `I`-power torsion. Two values of `a • s` over the same open `W ≤ V` are
 equal. -/
 theorem IsValue.unique [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) {V W : X.Opens} {a : Γ(X, V)} (hWV : W ≤ V) {y₁ y₂ : Γ(F, W)}
@@ -198,7 +143,7 @@ theorem IsValue.unique [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.idea
   refine sub_eq_zero.mp (eq_zero_of_res_compl_eq_zero hFT hTF (y₁ - y₂) fun W' hW' hW'U ↦ ?_)
   rw [map_sub, h₁ W' hW' hW'U (hW'.trans hWV), h₂ W' hW' hW'U (hW'.trans hWV), sub_self]
 
-/-- Restricting `a • s`, with `a` and `s` already restricted to `P`, to a smaller open `W`. -/
+/-- The restriction from `P` to `W` of the product of the restrictions of `a` and `s` to `P`. -/
 private theorem map_smul_map_map {V U P W : X.Opens} (hWP : W ≤ P) (hPV : P ≤ V) (hPU : P ≤ U)
     (hWV : W ≤ V) (hWU : W ≤ U) (a : Γ(X, V)) (s : Γ(F, U)) :
     F.presheaf.map (homOfLE hWP).op
@@ -206,7 +151,7 @@ private theorem map_smul_map_map {V U P W : X.Opens} (hWP : W ≤ P) (hPV : P �
       = X.presheaf.map (homOfLE hWV).op a • F.presheaf.map (homOfLE hWU).op s := by
   rw [F.map_smul, presheaf_map_map hWP hPV hWV, res_res F hPU hWP s]
 
-/-- A value may be recognised by its restriction to `V ⊓ (X \ V(I))`. -/
+/-- A section over `V` is a value of `a • s` if it restricts to `a • s` on `V ⊓ (X \ V(I))`. -/
 theorem isValue_of_res_inf {V : X.Opens} {a : Γ(X, V)} {y : Γ(F, V)}
     (h : F.presheaf.map
           (homOfLE (inf_le_left : V ⊓ (I.support.compl : X.Opens) ≤ V)).op y
@@ -220,10 +165,8 @@ theorem isValue_of_res_inf {V : X.Opens} {a : Γ(X, V)} {y : Γ(F, V)}
   rw [← res_res F inf_le_left hWP y, h]
   exact map_smul_map_map hWP inf_le_left inf_le_right h3 h2 a s
 
-/-! ### The complement of `V(I)` inside an affine open -/
-
-/-- Inside an affine open `V`, the complement of the support of `I` is the union of the basic
-opens attached to a finite set of generators of `I(V)`. -/
+/-- In an affine open `V`, the complement of `V(I)` is the union of the basic opens of generators of
+`I(V)`. -/
 theorem inf_compl_eq_iSup_basicOpen (I : X.IdealSheafData) (V : X.affineOpens)
     (G : Finset Γ(X, V.1)) (hG : Ideal.span (G : Set Γ(X, V.1)) = I.ideal V) :
     (V.1 ⊓ (I.support.compl : X.Opens) : X.Opens)
@@ -238,8 +181,8 @@ theorem inf_compl_eq_iSup_basicOpen (I : X.IdealSheafData) (V : X.affineOpens)
   obtain ⟨f, hfG, hxf⟩ := hz
   exact Opens.mem_iSup.mpr ⟨⟨f, hfG⟩, hxf⟩
 
-/-- Inside an affine open `V` on which `I` is of finite type, the complement of the support of
-`I` is quasi-compact, being a finite union of basic opens. -/
+/-- In an affine open on which `I` is finitely generated, the complement of `V(I)` is
+quasi-compact. -/
 theorem isCompact_inf_compl (I : X.IdealSheafData) (V : X.affineOpens)
     (hFG : (I.ideal V).FG) :
     IsCompact ((V.1 ⊓ (I.support.compl : X.Opens) : X.Opens) : Set X) := by
@@ -247,15 +190,8 @@ theorem isCompact_inf_compl (I : X.IdealSheafData) (V : X.affineOpens)
   rw [inf_compl_eq_iSup_basicOpen I V G hG, Opens.coe_iSup]
   exact isCompact_iUnion fun f ↦ (V.2.basicOpen (f : Γ(X, V.1))).isCompact
 
-/-! ### The affine case: a power of each element of `I(V)` has a value -/
-
-/-- **The affine case of surjectivity.** On an affine open `V` with `I(V)` finitely generated,
-every `f ∈ I(V)` has a power `f ^ n` admitting a value: a section of `F` over `V` restricting
-to `f ^ n • s` on `V ∩ (X \ V(I))`.
-
-The section is produced on the basic open `D(f)`, where `F` is the localization of `Γ(F, V)`,
-and then corrected by a further power of `f` so that it agrees with `f ^ n • s` on the whole of
-`V ∩ (X \ V(I))` and not merely on `D(f)`. -/
+/-- Let `V` be an affine open on which `I` is finitely generated. For every `f ∈ I(V)` some
+`f ^ n • s` has a value over `V`. -/
 theorem exists_isValue_pow [F.IsQuasicoherent] (s : Γ(F, (I.support.compl : X.Opens)))
     (V : X.affineOpens) (hFG : (I.ideal V).FG) {f : Γ(X, V.1)} (hf : f ∈ I.ideal V) :
     ∃ (n : ℕ) (y : Γ(F, V.1)), IsValue s (f ^ n) y := by
@@ -284,12 +220,8 @@ theorem exists_isValue_pow [F.IsQuasicoherent] (s : Γ(F, (I.support.compl : X.O
   rw [hdef, smul_sub, sub_eq_zero] at hm
   rw [F.map_smul (homOfLE hPV), map_pow, ← hfP, hm, smul_smul, ← pow_add, map_pow, ← hfP]
 
-/-! ### The ideal of scalars admitting a value -/
-
-/-- The sections of `𝒪_X` over `V` that admit a value for `s`.  This is an ideal because values
-add and scale, and it is the set over which a morphism `Iᴺ ⟶ F` recovering `s` can be
-defined. -/
-noncomputable def valueIdeal (s : Γ(F, (I.support.compl : X.Opens))) (V : X.Opens) :
+/-- The ideal of functions `a` on `V` such that `a • s` has a value over `V`. -/
+def valueIdeal (s : Γ(F, (I.support.compl : X.Opens))) (V : X.Opens) :
     Ideal Γ(X, V) where
   carrier := {a | ∃ y : Γ(F, V), IsValue s a y}
   add_mem' := fun ⟨y₁, h₁⟩ ⟨y₂, h₂⟩ ↦ ⟨y₁ + y₂, h₁.add h₂⟩
@@ -298,9 +230,8 @@ noncomputable def valueIdeal (s : Γ(F, (I.support.compl : X.Opens))) (V : X.Ope
     obtain ⟨y, hy⟩ := h
     exact ⟨r • y, by rw [smul_eq_mul]; exact hy.smul r⟩
 
-/-- **A power of `I(V)` admits values on an affine open.** Every element of `I(V)` has a power
-admitting a value, so `I(V)` lies in the radical of the ideal of scalars admitting a value;
-finite generation then produces a single exponent. -/
+/-- For an affine open `V` on which `I` is finitely generated, a power of `I(V)` lies in
+`valueIdeal s V`. -/
 theorem exists_pow_le_valueIdeal [F.IsQuasicoherent] (s : Γ(F, (I.support.compl : X.Opens)))
     (V : X.affineOpens) (hFG : (I.ideal V).FG) :
     ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 :=
@@ -309,8 +240,8 @@ theorem exists_pow_le_valueIdeal [F.IsQuasicoherent] (s : Γ(F, (I.support.compl
       obtain ⟨n, y, hy⟩ := exists_isValue_pow s V hFG hf
       exact ⟨n, y, hy⟩) hFG
 
-/-- Values descend to smaller affine opens: `I(V)ᴺ` is generated by the restrictions of
-`I(W)ᴺ`, each of which has a value over `W`, and restriction of a value is a value. -/
+/-- If `I(W) ^ N` lies in `valueIdeal s W`, then `I(V) ^ N` lies in `valueIdeal s V` for every
+affine open `V ≤ W`. -/
 theorem pow_le_valueIdeal_of_le (s : Γ(F, (I.support.compl : X.Opens))) {V W : X.affineOpens}
     (hVW : V.1 ≤ W.1) {N : ℕ} (h : (I.ideal W ^ N : Ideal Γ(X, W.1)) ≤ valueIdeal s W.1) :
     (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 := by
@@ -320,7 +251,8 @@ theorem pow_le_valueIdeal_of_le (s : Γ(F, (I.support.compl : X.Opens))) {V W : 
   obtain ⟨y, hy⟩ := h hb
   exact ⟨F.presheaf.map (homOfLE hVW).op y, (hy.res hVW).restrictScalar hVW⟩
 
-/-- **A single exponent works on a finite affine cover.** -/
+/-- On a quasi-compact scheme there are `N` and an affine open cover such that `I(W) ^ N` lies in
+`valueIdeal s W` for every member `W`. -/
 theorem exists_forall_pow_le_valueIdeal [CompactSpace X] [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (s : Γ(F, (I.support.compl : X.Opens))) :
@@ -332,18 +264,12 @@ theorem exists_forall_pow_le_valueIdeal [CompactSpace X] [F.IsQuasicoherent]
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       (⟨isCompact_univ, isOpen_univ⟩ :
         IsCompact (Set.univ : Set X) ∧ IsOpen (Set.univ : Set X))
-  have key : ∀ V : X.affineOpens,
-      ∃ N : ℕ, (I.ideal V ^ N : Ideal Γ(X, V.1)) ≤ valueIdeal s V.1 :=
-    fun V ↦ exists_pow_le_valueIdeal s V (hFT V)
-  choose Nf hNf using key
+  choose Nf hNf using fun V : X.affineOpens ↦ exists_pow_le_valueIdeal s V (hFT V)
   refine ⟨hcfin.toFinset.sup Nf, c, hcov, fun W hW ↦ ?_⟩
   exact le_trans (Ideal.pow_le_pow_right (Finset.le_sup (hcfin.mem_toFinset.mpr hW))) (hNf W)
 
-/-! ### Gluing values -/
-
-/-- **Values glue.** If `a` has a value on every member of an open covering of `V`, it has a
-value on `V`: the local values agree on overlaps by uniqueness, so they glue, and the glued
-section is a value because the defining identity is local. -/
+/-- Let `F` have no `I`-power torsion. If `a • s` has values over the members of an open cover of
+`V`, then it has one over `V`. -/
 theorem exists_isValue_of_iSup [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) {V : X.Opens}
     (a : Γ(X, V)) {ι : Type u} (W : ι → X.Opens) (hWV : ∀ i, W i ≤ V) (hcov : V ≤ ⨆ i, W i)
@@ -357,7 +283,7 @@ theorem exists_isValue_of_iSup [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens,
       F.presheaf.map (homOfLE (inf_le_right : W i ⊓ W j ≤ W j)).op (y j)
     exact IsValue.unique hFT hTF (le_trans (inf_le_left : W i ⊓ W j ≤ W i) (hWV i))
       ((hy i).res inf_le_left) ((hy j).res inf_le_right)
-  obtain ⟨g, hg, -⟩ := TopCat.Sheaf.existsUnique_gluing' (F := abSheaf F) W V
+  obtain ⟨g, hg, -⟩ := TopCat.Sheaf.existsUnique_gluing' (F := ⟨F.presheaf, F.isSheaf⟩) W V
     (fun i ↦ homOfLE (hWV i)) hcov y hcompat
   refine ⟨g, fun W' h1 h2 h3 ↦ sub_eq_zero.mp (eq_zero_of_locally_zero _ fun x hx ↦ ?_)⟩
   obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (hcov (h1 hx))
@@ -372,10 +298,8 @@ theorem exists_isValue_of_iSup [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens,
   rw [map_sub, sub_eq_zero, eg, ea]
   exact hy i (W' ⊓ W i) inf_le_right (le_trans inf_le_left h2) (le_trans inf_le_left h3)
 
-/-- **Every section of `Iᴺ` has a value**, once the exponent `N` works on a finite affine cover:
-the affine opens contained in a member of the cover form a basis, on each of them the
-restriction of the section lies in a power of the ideal admitting values, and the local values
-glue. -/
+/-- Let `F` have no `I`-power torsion and `I(W) ^ N ≤ valueIdeal s W` for the members of an affine
+open cover. Then `t • s` has a value for every section `t` of `I ^ N`. -/
 theorem exists_isValue_of_mem_idealPow [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (hTF : NoIdealTorsion I F)
     (s : Γ(F, (I.support.compl : X.Opens))) {N : ℕ} {c : Set X.affineOpens}
@@ -408,12 +332,8 @@ theorem exists_isValue_of_mem_idealPow [F.IsQuasicoherent]
     (hmem W hWc) hmemi
   exact ⟨y, hy.ofRestrictScalar hiV⟩
 
-/-! ### The morphism `Iᴺ ⟶ F` and surjectivity -/
-
-/-- A morphism of `𝒪_X`-modules built from a natural family of linear maps on sections.  The
-`PresheafOfModules.homMk` of Mathlib asks instead for a morphism of the underlying abelian
-presheaves, which is not the shape produced here. -/
-noncomputable def homOfSections (M N : X.Modules)
+/-- The morphism of modules given by linear maps of sections that commute with restriction. -/
+def homOfSections (M N : X.Modules)
     (f : ∀ V : X.Opens, Γ(M, V) →ₗ[Γ(X, V)] Γ(N, V))
     (hnat : ∀ (V W : X.Opens) (h : W ≤ V) (x : Γ(M, V)),
       N.presheaf.map (homOfLE h).op (f V x) = f W (M.presheaf.map (homOfLE h).op x)) :
@@ -423,7 +343,7 @@ noncomputable def homOfSections (M N : X.Modules)
         ext x
         exact (hnat V.unop W.unop g.unop.le x).symm }⟩
 
-/-- On sections over `V`, `homOfSections M N f hnat` is the linear map `f V`. -/
+/-- The morphism `homOfSections M N f hnat` is `f V` on the sections over `V`. -/
 @[simp] theorem homOfSections_app (M N : X.Modules)
     (f : ∀ V : X.Opens, Γ(M, V) →ₗ[Γ(X, V)] Γ(N, V))
     (hnat : ∀ (V W : X.Opens) (h : W ≤ V) (x : Γ(M, V)),
@@ -431,10 +351,8 @@ noncomputable def homOfSections (M N : X.Modules)
     (V : X.Opens) (x : Γ(M, V)) :
     (homOfSections M N f hnat).app V x = f V x := rfl
 
-/-- **The morphism recovering `s`.** Given an exponent `N` for which every section of `Iᴺ` has a
-value, the values assemble into a morphism `Iᴺ ⟶ F`; linearity and naturality are forced by the
-uniqueness of values. -/
-noncomputable def valueHom [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
+/-- The morphism `I ^ N ⟶ F` that maps `t` to the value of `t • s`, if these exist. -/
+def valueHom [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
     (hex : ∀ (V : X.Opens) (t : Γ(idealPow I N, V)),
       ∃ y : Γ(F, V), IsValue s (t.1 : Γ(X, V)) y) :
@@ -451,8 +369,7 @@ noncomputable def valueHom [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.
       (((hex V t).choose_spec.res h).restrictScalar h)
       ((hex W ((idealPow I N).presheaf.map (homOfLE h).op t)).choose_spec))
 
-/-- The image under `valueHom` of a section `t` of `Iᴺ` over `V` is a value of `s` at `t`: it is
-the value chosen in the definition. -/
+/-- The image of `t` under `valueHom` is a value of `t • s`. -/
 theorem isValue_valueHom_app [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (I.ideal V).FG)
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
     (hex : ∀ (V : X.Opens) (t : Γ(idealPow I N, V)),
@@ -461,7 +378,7 @@ theorem isValue_valueHom_app [F.IsQuasicoherent] (hFT : ∀ V : X.affineOpens, (
     IsValue s (t.1 : Γ(X, V)) ((valueHom hFT hTF s N hex).app V t) :=
   (hex V t).choose_spec
 
-/-- The morphism `valueHom` sends the unit section of `Iᴺ` over `X \ V(I)` back to `s`. -/
+/-- The morphism `valueHom` maps `1` to `s`. -/
 theorem valueHom_app_oneSection [F.IsQuasicoherent]
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (hTF : NoIdealTorsion I F)
     (s : Γ(F, (I.support.compl : X.Opens))) (N : ℕ)
@@ -473,11 +390,8 @@ theorem valueHom_app_oneSection [F.IsQuasicoherent]
   rw [res_self, res_self, val_oneSection, map_one, one_smul] at h
   exact h
 
-/-- **Surjectivity in existence form.** For `X` quasi-compact, `I` of finite type and `F`
-quasi-coherent with no `I`-power torsion, every section of `F` over `X \ V(I)` is `φ(1)` for
-some `φ : Iⁿ ⟶ F`.
-
-This is the shape that the global-sections clause of [Stacks, Tag 01YB] consumes. -/
+/-- Let `X` be quasi-compact, `I` of finite type and `F` a quasi-coherent module without `I`-power
+torsion. Every section of `F` over `X \ V(I)` is the image of `1` under a morphism `I ^ n ⟶ F`. -/
 theorem exists_hom_idealPow_app_oneSection_eq [CompactSpace X] (I : X.IdealSheafData)
     (hFT : ∀ V : X.affineOpens, (I.ideal V).FG) (F : X.Modules) [F.IsQuasicoherent]
     (hTF : NoIdealTorsion I F) (s : Γ(F, (I.support.compl : X.Opens))) :
@@ -488,5 +402,3 @@ theorem exists_hom_idealPow_app_oneSection_eq [CompactSpace X] (I : X.IdealSheaf
     valueHom_app_oneSection hFT hTF s N _⟩
 
 end DCAG.AlgebraicGeometry.IdealPowerColimit
-
-end

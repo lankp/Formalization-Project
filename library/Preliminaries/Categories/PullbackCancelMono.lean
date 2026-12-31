@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/PullbackCancelMono.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,11 +12,6 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Cancelling a monomorphism in a cartesian square
-
-A cartesian square whose two cospan legs are composites with one monomorphism stays cartesian
-after that monomorphism is cancelled: the square over the factorisations has the same cones,
-because a cone over the composites is a cone over the factorisations once the monomorphism is
-cancelled from the commuting condition.
 -/
 
 @[expose] public section
@@ -25,8 +20,8 @@ open CategoryTheory CategoryTheory.Limits
 
 namespace CategoryTheory
 
-/-- A cartesian square both of whose cospan legs factor through one monomorphism is cartesian
-over the factorisations. -/
+/-- If a square is cartesian over `x ≫ m` and `y ≫ m` for a monomorphism `m`, it is cartesian over
+`x` and `y`. -/
 public theorem isPullback_of_comp_mono {C : Type*} [Category C] {P A A' Z W : C}
     {f : P ⟶ A} {g : P ⟶ A'} {x : A ⟶ W} {y : A' ⟶ W} (m : W ⟶ Z) [Mono m]
     (hsq : IsPullback f g (x ≫ m) (y ≫ m)) : IsPullback f g x y :=

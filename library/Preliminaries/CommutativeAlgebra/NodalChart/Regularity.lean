@@ -2,67 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/NodalChart/Regularity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.NodalChart.Basic
-public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CommutativeAlgebra.Blowup.Defs
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
+public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
+public import Preliminaries.CommutativeAlgebra.NodalChart.Basic
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import Preliminaries.MoreOnAlgebra.Derivation.Regularity
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Smooth
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.SmoothCurve
+public import SchemeTheory.PropertiesOfSchemes.RegularStalk
+public import SchemeTheory.PropertiesOfSchemes.Serre
 import all Preliminaries.MoreOnAlgebra.Derivation.Regularity
-public import SchemeTheory.PropertiesOfSchemes.Regular
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import SchemeTheory.PicardSchemesOfCurves.SmoothCurveLocalDimension
-public import Mathlib.Algebra.MvPolynomial.PDeriv
-public import Mathlib.AlgebraicGeometry.StructureSheaf
-public import Mathlib.NumberTheory.Padics.PadicIntegers
-public import Mathlib.RingTheory.Nakayama
-public import Mathlib.RingTheory.RegularLocalRing.Polynomial
 
 /-!
-# Regularity of the standard nodal model `R[x, y]/(xy - πⁿ)`
+# Regularity of `R[x, y]/(xy - πⁿ)`
 
-Over a discrete valuation ring `R` with uniformizer `π` the standard nodal model
-`R[x, y]/(xy - πⁿ)` is regular exactly when `n ≤ 1`. The threshold is the origin, the closed
-point cut out by `(π, x, y)`: the nodal equation `xy - πⁿ` lies in the square of that maximal
-ideal precisely when `n ≥ 2`, and away from the origin one of the two partial derivatives of the
-equation is invertible.
+Let `R` be a discrete valuation ring with uniformizer `π`. The ring `R[x, y]/(xy - πⁿ)` is regular
+if and only if `n ≤ 1`: the equation lies in the square of the ideal `(π, x, y)` if and only if
+`n ≥ 2`.
 
-The two halves are proved from one criterion for a hypersurface quotient `A ⧸ (f)` of a regular
-ring, applied at each prime: the quotient of a regular local ring by a nonzerodivisor `f` is
-regular when `f ∉ 𝔪²` and is *never* regular when `f ∈ 𝔪²`. The second direction is the
-embedding-dimension count in the form that avoids computing either side: cutting by an element of
-`𝔪²` cannot lower the minimal number of generators of the maximal ideal (Nakayama), while it does
-lower the Krull dimension by one.
+## Main definitions
+
+* `DCAG.nodalOriginIdeal`: the ideal `(π, x, y)`.
 
 ## Main results
 
-* `DCAG.spanFinrank_maximalIdeal_le_of_ker_le_sq` — a surjection of local rings whose kernel
-  lies in `𝔪²` does not decrease the minimal number of generators of the maximal ideal.
-* `DCAG.not_isRegularLocalRing_quotient_span_singleton_of_mem_sq` — a regular local ring cut by
-  a nonzerodivisor inside `𝔪²` is not regular.
-* `DCAG.nodalOriginIdeal` and `DCAG.isMaximal_nodalOriginIdeal` — the origin `(π, x, y)`.
-
-## Implementation notes
-
-The regularity criterion is applied prime by prime. For a prime `p` of `R[x, y]` containing
-`xy - πⁿ` there are three cases. If `x ∉ p` or `y ∉ p` then `∂/∂y` resp. `∂/∂x` sends the
-equation outside `p`, and a derivation taking a value outside `p` certifies `f ∉ 𝔪ₚ²`; this is
-where the exponent plays no role. If both `x ∈ p` and `y ∈ p` then `π ∈ p` as well, so `p`
-contains — hence, the origin ideal being maximal, equals — `(π, x, y)`. There the computation is
-the only place the uniformizer is used: `π ∉ 𝔪²` because evaluation of both coordinates at zero
-carries `(π, x, y)` into `(π)` and is the exact preimage of `(π)`, so a relation `s·π ∈ (π, x, y)²`
-with `s ∉ (π, x, y)` would give `π ∈ (π²)` in `R`.
-
-For `n ≥ 2` the equation lies in the square of the origin ideal, which is what the negative
-direction consumes; the scheme-level statement is obtained at the point of `Spec` given by the
-image of the origin, whose stalk is the localization by
-`AlgebraicGeometry.StructureSheaf.stalkIso`.
-
-The localization plumbing — that `Localization.AtPrime q` of `A ⧸ (f)` is the quotient of
-`Localization.AtPrime p` by `(f)`, for `p` the contraction of `q` — is shared by both directions
-and isolated in a private lemma.
+* `DCAG.isMaximal_nodalOriginIdeal`: it is maximal.
+* `DCAG.spanFinrank_maximalIdeal_le_of_ker_le_sq`: a surjection of local rings with kernel in `𝔪²`
+  does not lower the number of generators of the maximal ideal.
+* `DCAG.not_isRegularLocalRing_quotient_span_singleton_of_mem_sq`: the quotient of a regular local
+  ring by a nonzerodivisor in `𝔪²` is not regular.
 
 ## References
 
@@ -88,10 +63,9 @@ private theorem nakayama_maximalIdeal_le {A : Type u} [CommRing A] [IsLocalRing 
   refine h.trans (sup_le_sup_left (le_of_eq ?_) N)
   rw [Ideal.smul_eq_mul, pow_two]
 
-/-- **Cutting by an element of `𝔪²` does not lower the embedding dimension.** If the kernel of a
-surjection of local rings is contained in the square of the maximal ideal, then the minimal
-number of generators of the maximal ideal does not drop. -/
-public theorem spanFinrank_maximalIdeal_le_of_ker_le_sq
+/-- Let `φ : A → B` be a surjection of local rings with kernel in `𝔪_A²`. Then `𝔪_A` is generated by
+as many elements as `𝔪_B`. -/
+theorem spanFinrank_maximalIdeal_le_of_ker_le_sq
     {A B : Type u} [CommRing A] [CommRing B] [IsLocalRing A] [IsNoetherianRing A]
     [IsLocalRing B] (φ : A →+* B) (hφ : Function.Surjective φ)
     (hker : RingHom.ker φ ≤ maximalIdeal A ^ 2) :
@@ -113,8 +87,8 @@ public theorem spanFinrank_maximalIdeal_le_of_ker_le_sq
     exact htspan
   have hmA : Ideal.comap φ (maximalIdeal B) = maximalIdeal A := maximalIdeal_comap φ
   have hcomap : N ⊔ RingHom.ker φ = maximalIdeal A := by
-    rw [← hmA, ← hmapN, Ideal.comap_map_of_surjective φ hφ]
-    rfl
+    rw [← hmA, ← hmapN]
+    exact (Ideal.comap_map_of_surjective φ hφ N).symm
   have hNle : N ≤ maximalIdeal A := le_sup_left.trans hcomap.le
   have hsup : maximalIdeal A ≤ N ⊔ maximalIdeal A ^ 2 :=
     hcomap.ge.trans (sup_le le_sup_left (hker.trans le_sup_right))
@@ -127,9 +101,8 @@ public theorem spanFinrank_maximalIdeal_le_of_ker_le_sq
     _ ≤ t.card := hscard
     _ = (maximalIdeal B).spanFinrank := htcard
 
-/-- **A regular local ring cut by a nonzerodivisor inside `𝔪²` is not regular.** The quotient has
-Krull dimension one less, while its maximal ideal needs at least as many generators. -/
-public theorem not_isRegularLocalRing_quotient_span_singleton_of_mem_sq
+/-- A regular local ring cut by a nonzerodivisor inside `𝔪²` is not regular. -/
+theorem not_isRegularLocalRing_quotient_span_singleton_of_mem_sq
     {A : Type u} [CommRing A] [IsRegularLocalRing A] {x : A}
     (hnzd : x ∈ nonZeroDivisors A) (hx2 : x ∈ maximalIdeal A ^ 2) :
     ¬ IsRegularLocalRing (A ⧸ Ideal.span {x}) := by
@@ -156,12 +129,12 @@ public theorem not_isRegularLocalRing_quotient_span_singleton_of_mem_sq
     rw [hA, hB, hdim]
   have hnat : (maximalIdeal (A ⧸ Ideal.span {x})).spanFinrank + 1
       = (maximalIdeal A).spanFinrank := by exact_mod_cast hcast
-  omega
+  lia
 
 /-! ### The hypersurface criterion -/
 
 /-- `Spec` of a regular ring is a regular scheme. -/
-public theorem isRegular_spec_of_isRegularRing (A : Type u) [CommRing A] [IsRegularRing A] :
+theorem isRegular_spec_of_isRegularRing (A : Type u) [CommRing A] [IsRegularRing A] :
     IsRegular (Spec (CommRingCat.of A)) := fun _ ↦
   ⟨⟨⊤, isAffineOpen_top _⟩, trivial,
     IsRegularRing.of_ringEquiv
@@ -172,16 +145,19 @@ public theorem isRegular_spec_of_isRegularRing (A : Type u) [CommRing A] [IsRegu
 variable {R : Type u} [CommRing R]
 
 /-- Evaluation of both coordinates of `R[x, y]` at zero. -/
-public def nodalEvalZero (R : Type u) [CommRing R] : MvPolynomial (Fin 2) R →+* R :=
+def nodalEvalZero (R : Type u) [CommRing R] : MvPolynomial (Fin 2) R →+* R :=
   MvPolynomial.eval (fun _ ↦ 0)
 
-@[simp] public theorem nodalEvalZero_C (r : R) : nodalEvalZero R (C r) = r := by
+/-- Evaluation at the origin fixes the constants. -/
+@[simp] theorem nodalEvalZero_C (r : R) : nodalEvalZero R (C r) = r := by
   simp [nodalEvalZero]
 
-@[simp] public theorem nodalEvalZero_X (i : Fin 2) : nodalEvalZero R (X i) = 0 := by
+/-- Evaluation at the origin sends the variables to `0`. -/
+@[simp] theorem nodalEvalZero_X (i : Fin 2) : nodalEvalZero R (X i) = 0 := by
   simp [nodalEvalZero]
 
-public theorem surjective_nodalEvalZero : Function.Surjective (nodalEvalZero R) :=
+/-- Evaluation at the origin is surjective. -/
+theorem surjective_nodalEvalZero : Function.Surjective (nodalEvalZero R) :=
   fun r ↦ ⟨C r, by simp⟩
 
 private theorem sub_C_nodalEvalZero_mem (g : MvPolynomial (Fin 2) R) :
@@ -205,14 +181,16 @@ private theorem sub_C_nodalEvalZero_mem (g : MvPolynomial (Fin 2) R) :
       · exact Or.inr rfl
 
 /-- The ideal `(π, x, y)` of the origin of the standard nodal model. -/
-public def nodalOriginIdeal (R : Type u) [CommRing R] (π : R) :
+def nodalOriginIdeal (R : Type u) [CommRing R] (π : R) :
     Ideal (MvPolynomial (Fin 2) R) :=
   Ideal.span ({C π, X 0, X 1} : Set (MvPolynomial (Fin 2) R))
 
-public theorem C_mem_nodalOriginIdeal (π : R) : C π ∈ nodalOriginIdeal R π :=
+/-- The origin ideal contains `π`. -/
+theorem C_mem_nodalOriginIdeal (π : R) : C π ∈ nodalOriginIdeal R π :=
   Ideal.subset_span (Or.inl rfl)
 
-public theorem X_mem_nodalOriginIdeal (π : R) (i : Fin 2) : X i ∈ nodalOriginIdeal R π := by
+/-- The origin ideal contains the variables. -/
+theorem X_mem_nodalOriginIdeal (π : R) (i : Fin 2) : X i ∈ nodalOriginIdeal R π := by
   refine Ideal.subset_span ?_
   fin_cases i
   · exact Or.inr (Or.inl rfl)
@@ -225,7 +203,7 @@ private theorem X_mul_X_mem_sq_nodalOriginIdeal (π : R) :
   exact Ideal.mul_mem_mul (X_mem_nodalOriginIdeal π 0) (X_mem_nodalOriginIdeal π 1)
 
 /-- The origin ideal is the preimage of `(π)` under evaluation of the coordinates at zero. -/
-public theorem nodalOriginIdeal_eq_comap (π : R) :
+theorem nodalOriginIdeal_eq_comap (π : R) :
     nodalOriginIdeal R π = Ideal.comap (nodalEvalZero R) (Ideal.span {π}) := by
   refine le_antisymm (Ideal.span_le.2 ?_) fun g hg ↦ ?_
   · rintro z (rfl | rfl | rfl)
@@ -245,7 +223,7 @@ public theorem nodalOriginIdeal_eq_comap (π : R) :
     simpa using add_mem hC hrest
 
 /-- The origin ideal is maximal as soon as `(π)` is maximal in `R`. -/
-public theorem isMaximal_nodalOriginIdeal {π : R} (hπ : (Ideal.span {π}).IsMaximal) :
+theorem isMaximal_nodalOriginIdeal {π : R} (hπ : (Ideal.span {π}).IsMaximal) :
     (nodalOriginIdeal R π).IsMaximal := by
   rw [nodalOriginIdeal_eq_comap]
   have _ := hπ
@@ -254,7 +232,7 @@ public theorem isMaximal_nodalOriginIdeal {π : R} (hπ : (Ideal.span {π}).IsMa
 /-! ### The nodal equation at a prime -/
 
 /-- For exponent at least two the nodal equation lies in the square of the origin ideal. -/
-public theorem nodalEquation_mem_sq_nodalOriginIdeal (π : R) {n : ℕ} (hn : 2 ≤ n) :
+theorem nodalEquation_mem_sq_nodalOriginIdeal (π : R) {n : ℕ} (hn : 2 ≤ n) :
     nodalEquation R (π ^ n) ∈ nodalOriginIdeal R π ^ 2 := by
   rw [nodalEquation_def]
   refine sub_mem ?_ ?_
@@ -262,13 +240,6 @@ public theorem nodalEquation_mem_sq_nodalOriginIdeal (π : R) {n : ℕ} (hn : 2 
   · rw [map_pow]
     exact Ideal.pow_le_pow_right hn (Ideal.pow_mem_pow (C_mem_nodalOriginIdeal π) n)
 
-/-! ### Non-vacuity
-
-The hypothesis set — a discrete valuation ring with an irreducible element — is inhabited by the
-`2`-adic integers, and the two statements above are instantiated there. They have opposite
-truth values at `n = 1` and `n = 2` over the *same* ring, so neither is vacuous and the exponent
-threshold is a property of the models, not an artifact of the hypotheses. -/
+/-! ### Example: the `2`-adic integers -/
 
 end DCAG
-
-end

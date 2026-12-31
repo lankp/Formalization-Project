@@ -2,78 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackTensorAlongAComposite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Composition
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionUnconditional
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# The pullback-tensor comparison along a composite
+# Pullback of tensor products of sheaves of modules along a composite
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-There are two canonical isomorphisms attached to the pair.  One is the comparison of Stacks
-01CD, `h^*(A ⊗_{𝒪_Z} B) ≅ h^*A ⊗ h^*B`, which exists for each of `f`, `g` and `f ≫ g`.  The
-other is the composition law for pullback, `g^* ⋙ f^* ≅ (f ≫ g)^*`.  This file proves that the
-two are compatible: reading the comparison for `f ≫ g` is the same as reading the comparison
-for `g`, then the comparison for `f`, and then the composition law in each tensor factor.
-
-This is the coherence the derived statements need.  Stacks 079U is built by descending the
-comparison of Stacks 01CD along total tensor complexes and the K-flat localization, and Stacks
-0D5S is built from the composition law; the compatibility of the two *derived* isomorphisms is
-proved by reducing to K-flat representatives, where it becomes the compatibility of the total
-complexes, which in turn is this statement degree by degree.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The comparison
+`h^*(A ⊗ B) ⟶ h^* A ⊗ h^* B` for sheaves of modules is compatible with the isomorphism
+`g^* ⋙ f^* ≅ (f ≫ g)^*`.
 
 ## Main results
 
-* `DCAG.PullbackTensorComposition.comparison_comp`: **the comparison of Stacks 01CD is
-  compatible with the composition law for pullback.**
-* `DCAG.PullbackTensorComposition.modulePullbackComp_hom_app_pullbackUnit`: the composition law
-  for pullback, read on the pullback-unit image of a local section: it carries the pullback-unit
-  image along `f` of the pullback-unit image along `g` to the pullback-unit image along `f ≫ g`.
-* `DCAG.PullbackTensorComposition.modulePullbackComp_unit`: the same statement before passing to
-  sections, as a compatibility of the units of the three adjunctions.
-
-## Implementation notes
-
-*Which composition law.*  The tree carries two pullback-composition isomorphisms:
-`RingedSpaceModuleAdjunction.modulePullbackComp`, which is Mathlib's for sheaves of
-modules on a site, and `DCAG.DerivedPullback.Composition.modulePullbackComp`, which is built by
-`CategoryTheory.Adjunction.leftAdjointCompIso` from
-`RingedSpaceModuleAdjunction.modulePushforwardComp` and is the one Stacks 0D5S is stated
-about.  Everything here is about the second: it is the one that appears in
-`DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical`.
-
-*Why the unit is the handle.*  The composition law is produced by uniqueness of left adjoints, so
-there is no formula for its underlying maps on sections; the only description available is the
-mate correspondence, `CategoryTheory.unit_conjugateEquiv_symm`.  Read at a local section that
-correspondence *is* the statement about pullback-unit images, because the components of
-`modulePushforwardComp` are identity morphisms and pushforward does not change the underlying
-maps on sections, only the opens indexing them.  Both of those are `rfl`, which is why
-`modulePullbackComp_hom_app_pullbackUnit` follows from `modulePullbackComp_unit` by `congrArg`
-alone.
-
-*The extensionality principle is duplicated, not shared.*
-`DCAG.PullbackTensorCoherence.pullback_tensor_hom_ext` is the same statement at the monoidal
-spelling of Tag 01CA, under a monoidal structure that file registers only as a local instance.
-Rather than de-privatise or globalise anything, the principle is restated here at the
-`DCAG.RingedSpace.tensorSheaf` spelling that `DCAG.RingedSpace.comparison` is written at, as
-a `private` lemma with the same two-line proof.
-
-*Computing on sections without rewriting.*  The section equations are applied to their opens
-and sections explicitly, transported through each subsequent map by `congrArg`, and composed
-by transitivity. This avoids rewriting across the definitionally equal presentations of opens
-under a composite and under successive inverse images. The last tensor comparison uses
-`congrArg₂` on the two fully applied pullback-unit equations.
+* `DCAG.PullbackTensorComposition.modulePullbackComp_hom_app_pullbackUnit`: the isomorphism
+  `f^* g^* M ≅ (f ≫ g)^* M` on the pullback of a local section of `M`.
+* `DCAG.PullbackTensorComposition.comparison_comp`: the compatibility.
 
 ## References
 
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public noncomputable section
@@ -96,13 +55,8 @@ attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- Two morphisms out of the pullback of a tensor product of sheaves of modules which agree on
-the pullback-unit images of the local pure tensors are equal.
-
-This is `DCAG.PullbackTensorCoherence.pullback_tensor_hom_ext` restated at the
-`DCAG.RingedSpace.tensorSheaf` spelling, which is the one
-`DCAG.RingedSpace.comparison_pullbackUnit_unit_tmul` is written at; that declaration is stated
-at the monoidal spelling of Tag 01CA, whose monoidal structure is only a local instance there. -/
+/-- Two morphisms from the pullback of a tensor product of sheaves of modules are equal if they
+agree on the pullbacks of the local pure tensors. -/
 private lemma pullback_tensorSheaf_hom_ext {W : RingedSpace.{u, u}} (h : W ⟶ Z)
     {A B : SheafOfModules.{u} (structureRingSheaf Z)}
     {N : SheafOfModules.{u} (structureRingSheaf W)}
@@ -129,15 +83,8 @@ private lemma pullback_tensorSheaf_hom_ext {W : RingedSpace.{u, u}} (h : W ⟶ Z
   exact (homEquiv_val_app h _ _ θ₁ U _).trans
     ((hyp U a b).trans (homEquiv_val_app h _ _ θ₂ U _).symm)
 
-/-- **The composition law for pullback, on the units of the three adjunctions.**  The unit of
-`(f ≫ g)^* ⊣ (f ≫ g)_*`, followed by the pushforward composition isomorphism, is the unit of
-`g^* ⊣ g_*` followed by the pushforward along `g` of the unit of `f^* ⊣ f_*`, followed by the
-composition law for pullback.
-
-`DCAG.DerivedPullback.Composition.modulePullbackComp` is
-`CategoryTheory.Adjunction.leftAdjointCompIso` applied to the pushforward composition
-isomorphism, so this is `CategoryTheory.unit_conjugateEquiv_symm` for the mate correspondence
-that definition is made by. -/
+/-- The unit of `(f ≫ g)^* ⊣ (f ≫ g)_*` corresponds to the unit of the composite of the adjunctions
+`g^* ⊣ g_*` and `f^* ⊣ f_*`, under the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*`. -/
 theorem modulePullbackComp_unit (M : SheafOfModules.{u} (structureSheafRing Z)) :
     (modulePullbackPushforwardAdjunction (f ≫ g)).unit.app M ≫
         (RingedSpaceModuleAdjunction.modulePushforwardComp f g).inv.app
@@ -154,13 +101,8 @@ theorem modulePullbackComp_unit (M : SheafOfModules.{u} (structureSheafRing Z)) 
     Adjunction.leftAdjointCompNatTrans]
   exact h
 
-/-- **The composition law for pullback, on a pullback-unit image.**  It carries the pullback-unit
-image along `f` of the pullback-unit image along `g` of a local section of `M` to the
-pullback-unit image along `f ≫ g` of that section.
-
-This is `modulePullbackComp_unit` read at a local section: the components of the pushforward
-composition isomorphism are identity morphisms and pushforward acts on sections by the identity,
-reindexing only the opens, so both passages are `rfl`. -/
+/-- The isomorphism `f^* g^* M ≅ (f ≫ g)^* M` carries the pullback along `f` of the pullback along
+`g` of a local section of `M` to its pullback along `f ≫ g`. -/
 theorem modulePullbackComp_hom_app_pullbackUnit
     (M : SheafOfModules.{u} (structureRingSheaf Z)) (U : (Opens Z.carrier)ᵒᵖ)
     (x : M.val.obj U) :
@@ -173,16 +115,33 @@ theorem modulePullbackComp_hom_app_pullbackUnit
       ((modulePullback (f ≫ g)).obj M) => k.val.app U x)
     (modulePullbackComp_unit f g M)).symm
 
-/-- **The comparison of Stacks 01CD is compatible with the composition law for pullback.**  For
-sheaves of `𝒪_Z`-modules `A` and `B`, the composition law
-`f^*g^*(A ⊗ B) ⟶ (f ≫ g)^*(A ⊗ B)` followed by the comparison for `f ≫ g` is the pullback along
-`f` of the comparison for `g`, followed by the comparison for `f`, followed by the composition
-law in each tensor factor.
+/-- The section of `f^* g^*(A ⊗ B)` given by a section `x` of `A ⊗ B` is carried by `f^*` of the
+comparison for `g` to the section given by the image of `x`. -/
+private lemma map_comparison_modulePullbackComp_inv_pullbackUnit
+    (A B : SheafOfModules.{u} (structureRingSheaf Z)) (U : (Opens Z.carrier)ᵒᵖ)
+    (x : ((Functor.uncurry.obj
+      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (A, B)).val.obj U) :
+    ((pullbackFunctor f).map (comparison g A B)).val.app
+        ((opensMap f).op.obj ((opensMap g).op.obj U))
+        (((DCAG.DerivedPullback.Composition.modulePullbackComp f g).app
+          ((Functor.uncurry.obj
+          (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj (A, B))).inv.val.app
+            ((opensMap f).op.obj ((opensMap g).op.obj U)) (pullbackUnit (f ≫ g) _ U x)) =
+      pullbackUnit f _ ((opensMap g).op.obj U)
+        ((comparison g A B).val.app ((opensMap g).op.obj U) (pullbackUnit g _ U x)) :=
+  (congrArg (((pullbackFunctor f).map (comparison g A B)).val.app
+      ((opensMap f).op.obj ((opensMap g).op.obj U)))
+    ((congrArg (((DCAG.DerivedPullback.Composition.modulePullbackComp f g).app
+      ((Functor.uncurry.obj
+        (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj
+          (A, B))).inv.val.app ((opensMap f).op.obj ((opensMap g).op.obj U)))
+      (modulePullbackComp_hom_app_pullbackUnit f g _ U x).symm).trans
+      (SheafOfModules.iso_inv_hom_app_apply _ _ _))).trans
+    (pullbackUnit_naturality f (comparison g A B) _ _)
 
-Both sides are morphisms out of a pullback of a tensor product, so they are determined by their
-values on the pullback-unit images of the local pure tensors; there the comparison is
-`DCAG.RingedSpace.comparison_pullbackUnit_unit_tmul` and the composition law is
-`modulePullbackComp_hom_app_pullbackUnit`. -/
+/-- Let `c_h : h^*(A ⊗ B) ⟶ h^* A ⊗ h^* B` be the comparison for sheaves of `O_Z`-modules `A` and
+`B`. The isomorphism `f^* g^* ≅ (f ≫ g)^*` followed by `c_{f ≫ g}` is `f^*(c_g) ≫ c_f` followed by
+the isomorphism in each factor. -/
 theorem comparison_comp (A B : SheafOfModules.{u} (structureRingSheaf Z)) :
     (DCAG.DerivedPullback.Composition.modulePullbackComp f g).hom.app
           (((Functor.uncurry.obj
@@ -202,21 +161,11 @@ theorem comparison_comp (A B : SheafOfModules.{u} (structureRingSheaf Z)) :
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf))).obj
         (A, B))).eq_inv_comp.mp ?_
   refine pullback_tensorSheaf_hom_ext (f ≫ g) fun U a b ↦ ?_
-  have mappedUnit := fun x ↦
-    (congrArg (((pullbackFunctor f).map (comparison g A B)).val.app
-        ((opensMap f).op.obj ((opensMap g).op.obj U)))
-      ((congrArg (((DCAG.DerivedPullback.Composition.modulePullbackComp f g).app
-        ((Functor.uncurry.obj
-          (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)).obj
-            (A, B))).inv.val.app ((opensMap f).op.obj ((opensMap g).op.obj U)))
-        (modulePullbackComp_hom_app_pullbackUnit f g _ U x).symm).trans
-        (DCAG.SheafOfModules.inv_val_app_hom_val_app _ _ _))).trans
-      (pullbackUnit_naturality f (comparison g A B) _ _)
   have comparedUnit :=
     (congrArg ((comparison f ((pullbackFunctor g).obj A) ((pullbackFunctor g).obj B)).val.app
         ((opensMap f).op.obj ((opensMap g).op.obj U)))
-      (mappedUnit _)).trans
-      ((congrArg (fun value => (comparison f ((pullbackFunctor g).obj A)
+      (map_comparison_modulePullbackComp_inv_pullbackUnit f g A B U _)).trans
+      ((congrArg (fun value ↦ (comparison f ((pullbackFunctor g).obj A)
           ((pullbackFunctor g).obj B)).val.app ((opensMap f).op.obj ((opensMap g).op.obj U))
           (pullbackUnit f _ ((opensMap g).op.obj U) value))
         (comparison_pullbackUnit_unit_tmul g A B U a b)).trans
@@ -228,7 +177,7 @@ theorem comparison_comp (A B : SheafOfModules.{u} (structureRingSheaf Z)) :
               (DCAG.DerivedPullback.Composition.modulePullbackComp f g).hom.app B)).val.app
           ((opensMap f).op.obj ((opensMap g).op.obj U))) comparedUnit).trans
       ((tensorSheaf_map_unit_tmul X _ _ _ _ _).trans
-        (congrArg₂ (fun leftValue rightValue =>
+        (congrArg₂ (fun leftValue rightValue ↦
             ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.sheaf).unit.app
                 (PresheafOfModules.tensorObj (O := X.sheaf.obj)
                   ((modulePullback (f ≫ g)).obj A).val

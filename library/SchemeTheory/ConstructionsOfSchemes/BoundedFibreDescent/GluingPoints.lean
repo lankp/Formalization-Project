@@ -2,41 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BoundedFibreDescent/GluingPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
+public import Mathlib.AlgebraicGeometry.Limits
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.Scheme.DescentData
 
 /-!
-# The gluing isomorphism of a descent datum on literal fibre products
+# The gluing isomorphism of a descent datum on fibre products
 
-The gluing isomorphism of a descent datum is an isomorphism over a product taken in the category
-of schemes over the base. Transported to the literal fibre products `V_i ×_S X_j` and
-`X_i ×_S V_j`, it carries the first projection to the structure map of the `i`-th component and
-is carried by the structure map of the `j`-th component to the second projection. On points this
-says that the gluing isomorphism moves a point of `V_i` to a point of `V_j` lying over any
-prescribed point of `X_j` in the same fibre of the family.
+The gluing isomorphism of a descent datum is an isomorphism `V_i ×_S X_j ≅ X_i ×_S V_j`. Its
+composites with the projections are the structure map of `V_i` after the first projection, and the
+second projection.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.gluingPullbackIso_hom_fst'` and
-  `AlgebraicGeometry.DescentData.gluingPullbackIso_hom_snd` compute the two projections of the
-  transported gluing isomorphism.  The primed name on the first marks the weaker hypotheses:
-  it is stated for a family indexed by an arbitrary type, whereas the unprimed
-  `gluingPullbackIso_hom_fst` is the single-morphism form.
-
-## Implementation notes
-
-The two projection formulas are obtained from `gluing_hom_fst` and
-`gluing_hom_snd_structureMap` by applying the forgetful functor to schemes and inserting the
-projection formulas for `CategoryTheory.Over.prodLeftIsoPullback`. Both are stated with the
-structure map on the side on which it is not absorbed, so neither needs an inverse.
-
-The point-level statement is deduced from the second projection formula together with the
-existence of a point of a fibre product above any pair of points with the same image; no
-separatedness or finiteness hypothesis is used.
+* `gluingPullbackIso_hom_fst'`: the gluing isomorphism followed by the first projection of `X_i ×_S
+  V_j` is the first projection of `V_i ×_S X_j` followed by the structure map of the `i`-th
+  component.
+* `gluingPullbackIso_hom_snd`: the transported gluing isomorphism followed by the second projection
+  of `X_i ×_S V_j` and the structure map of the `j`-th component is the second projection of `V_i
+  ×_S X_j`.
 -/
 
 @[expose] public section
@@ -57,8 +46,8 @@ private lemma gluingPullbackIso_hom_comp (D : DescentData f) (i j : ι) {W : Sch
           (Over.prodLeftIsoPullback (Over.mk (f i)) ((Over.map (f j)).obj (D.obj j))).hom ≫ g := by
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Over.forget_map, Category.assoc]
 
-/-- The transported gluing isomorphism carries the first projection of `X_i ×_S V_j` to the
-first projection of `V_i ×_S X_j` followed by the structure map of the `i`-th component. -/
+/-- The gluing isomorphism followed by the first projection of `X_i ×_S V_j` is the first projection
+of `V_i ×_S X_j` followed by the structure map of the `i`-th component. -/
 @[reassoc]
 lemma gluingPullbackIso_hom_fst' (D : DescentData f) (i j : ι) :
     (D.gluingPullbackIso i j).hom ≫ pullback.fst (f i) ((D.obj j).hom ≫ f j) =
@@ -66,8 +55,8 @@ lemma gluingPullbackIso_hom_fst' (D : DescentData f) (i j : ι) :
   have h := congrArg (·.left) (D.gluing_hom_fst i j)
   simp only [Over.comp_left] at h
   rw [gluingPullbackIso_hom_comp]
-  erw [Over.prodLeftIsoPullback_hom_fst, h]
-  simp
+  refine congrArg _ (congrArg _ (Over.prodLeftIsoPullback_hom_fst _ _)) |>.trans ?_
+  exact congrArg _ h |>.trans (by simp)
 
 /-- The transported gluing isomorphism followed by the second projection of `X_i ×_S V_j` and the
 structure map of the `j`-th component is the second projection of `V_i ×_S X_j`. -/
@@ -79,8 +68,8 @@ lemma gluingPullbackIso_hom_snd (D : DescentData f) (i j : ι) :
   have h := congrArg (·.left) (D.gluing_hom_snd_structureMap i j)
   simp only [Over.comp_left] at h
   rw [gluingPullbackIso_hom_comp]
-  erw [Over.prodLeftIsoPullback_hom_snd_assoc, h]
-  simp
+  refine congrArg _ (congrArg _ (Over.prodLeftIsoPullback_hom_snd_assoc _ _ _)) |>.trans ?_
+  exact congrArg _ h |>.trans (by simp)
 
 end AlgebraicGeometry.DescentData
 

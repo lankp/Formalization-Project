@@ -3,16 +3,18 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
-import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Curves.GenusZeroPositiveDegree.ProjectiveLineCharacterization
-import SchemeTheory.AlgebraicCurves.Stacks.WeierstrassFamilyFibres
-import SchemeTheory.AlgebraicCurves.Stacks.WeierstrassFamilyProper
-import SchemeTheory.AlgebraicCurves.Stacks.WeierstrassFamilySmooth
+import SchemeTheory.AlgebraicCurves.ComplementaryCurve.BaseChangeDegree
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Basic
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Genus
+import SchemeTheory.AlgebraicCurves.PlaneCubic.Smooth
+import SchemeTheory.AlgebraicCurves.PlaneCurveSmooth
 import SchemeTheory.Varieties.Curve.SmoothRelativeDimension
 import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
 import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
 
 /-!
 # Non-vacuity of `Elliptic.IsGenusOneCurve` (GL26 Reminder 11.2, `rem:elliptic_fibration`)
@@ -22,8 +24,10 @@ over `ℚ` (the Weierstrass curve with
 `a₁ = a₂ = a₃ = a₆ = 0`, `a₄ = -1`, discriminant `64`) is a proper, geometrically integral,
 `1`-dimensional `ℚ`-scheme of genus one.
 
-The proof uses AxiomMath's results on the Weierstrass family (`Weierstrass.isProper_projectionOf`,
-`Weierstrass.smoothOfRelativeDimension_projectionOf`, `Weierstrass.genus_projectionOf`,
+The proof uses AxiomMath's results on the Weierstrass family
+(`WeierstrassCurve.isProper_planeCubicToSpec`,
+`WeierstrassCurve.smoothOfRelativeDimension_planeCubicToSpec`,
+`WeierstrassCurve.genus_planeCubicToSpec`,
 Stacks 072S), `isGeometricallyNormal_of_smooth` (Stacks 056T) and
 `isIso_globalSections_tfae_geometricallyConnected_irreducible_integral` (Stacks 0FD3).
 
@@ -46,7 +50,7 @@ Stacks 072S), `isGeometricallyNormal_of_smooth` (Stacks 056T) and
 
 noncomputable section
 
-open CategoryTheory AlgebraicGeometry AlgebraicGeometry.ModuliEllipticCurves
+open CategoryTheory AlgebraicGeometry
 
 namespace DCAG.Examples
 
@@ -64,25 +68,26 @@ the projection of the plane cubic `y² = x³ - x` to `Spec ℚ` is geometrically
 has dimension one, and its genus is one (module docstring). -/
 theorem isGenusOneCurve_curveXCubedMinusX :
     DCAG.Examples.Elliptic.IsGenusOneCurve
-      (Weierstrass.projectionOf curveXCubedMinusX) := by
-  let π := Weierstrass.projectionOf curveXCubedMinusX
+      (WeierstrassCurve.planeCubicToSpec curveXCubedMinusX) := by
+  let π := WeierstrassCurve.planeCubicToSpec curveXCubedMinusX
   have : SmoothOfRelativeDimension 1 π :=
-    Weierstrass.smoothOfRelativeDimension_projectionOf curveXCubedMinusX isUnit_Δ_curveXCubedMinusX
+    WeierstrassCurve.smoothOfRelativeDimension_planeCubicToSpec curveXCubedMinusX
+      isUnit_Δ_curveXCubedMinusX
   have : Smooth π := SmoothOfRelativeDimension.smooth 1 π
   have hnorm := isGeometricallyNormal_of_smooth π
-  have hfin : letI : Algebra ℚ Γ(Weierstrass.projOf curveXCubedMinusX, ⊤) :=
+  have hfin : letI : Algebra ℚ Γ(WeierstrassCurve.planeCubic curveXCubedMinusX, ⊤) :=
       ((Scheme.ΓSpecIso (.of ℚ)).inv ≫ π.appTop).hom.toAlgebra
-      Module.finrank ℚ Γ(Weierstrass.projOf curveXCubedMinusX, ⊤) = 1 :=
+      Module.finrank ℚ Γ(WeierstrassCurve.planeCubic curveXCubedMinusX, ⊤) = 1 :=
     (finrank_structureSheafCohomology_zero_eq_finrank_globalSections ℚ π).symm.trans
-      (Weierstrass.finrank_structureSheafCohomology_projectionOf_zero curveXCubedMinusX)
+      (WeierstrassCurve.finrank_structureSheafCohomology_planeCubicToSpec_zero curveXCubedMinusX)
   have hiso := isIso_globalSections_of_finrank_eq_one π hfin
   have hint : GeometricallyIntegral π :=
     ((isIso_globalSections_tfae_geometricallyConnected_irreducible_integral ℚ π hnorm).out 1 4).1
       hiso
-  have : IsIntegral (Weierstrass.projOf curveXCubedMinusX) :=
+  have : IsIntegral (WeierstrassCurve.planeCubic curveXCubedMinusX) :=
     GeometricallyIntegral.isIntegral_of_subsingleton π
   exact ⟨hint, by exact_mod_cast topologicalKrullDim_eq_of_smoothOfRelativeDimension π 1,
-    Weierstrass.genus_projectionOf curveXCubedMinusX⟩
+    WeierstrassCurve.genus_planeCubicToSpec curveXCubedMinusX⟩
 
 /-- **Non-vacuity of `Elliptic.IsGenusOneCurve`** (GL26 Reminder 11.2, `rem:elliptic_fibration`):
 there is a proper
@@ -91,7 +96,7 @@ geometrically integral `1`-dimensional scheme of genus one over a field, the pla
 theorem isGenusOneCurve_nonVacuity :
     ∃ (k : Type) (_ : Field k) (Z : Scheme.{0}) (π : Z ⟶ Spec (.of k)),
       IsProper π ∧ DCAG.Examples.Elliptic.IsGenusOneCurve π :=
-  ⟨ℚ, inferInstance, _, Weierstrass.projectionOf curveXCubedMinusX, inferInstance,
+  ⟨ℚ, inferInstance, _, WeierstrassCurve.planeCubicToSpec curveXCubedMinusX, inferInstance,
     isGenusOneCurve_curveXCubedMinusX⟩
 
 end DCAG.Examples

@@ -46,7 +46,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -88,8 +87,8 @@ perfect.  Then `Lr^*f^×y = 0` if and only if `Lr^*Lf^*y = 0`, for `y ∈ D_qc(Y
 theorem isZero_pullQc_upperTimes_iff_isZero_pullQc_pullQc {U V W Q Y : AlgebraicSpaces B S hS}
     {r : U ⟶ W} {i : W ⟶ Q} {i' : U ⟶ V} {s : V ⟶ Q} {p : Q ⟶ Y} (sql : IsPullback r i' i s)
     (hi : IsClosedImmersion B S hS i.hom) (hs : IsOpenImmersion B S hS s.hom)
-    (hi' : Space.IsPerfect B S hS i'.hom) (hVN : IsNoetherian B S hS B.contains_terminal V.1)
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hpp : IsProper B S hS p.hom)
+    (hi' : Space.IsPerfect B S hS i'.hom) (hVN : IsNoetherian B S hS V.1)
+    (hYN : IsNoetherian B S hS Y.1) (hpp : IsProper B S hS p.hom)
     (hpf : IsFlat B S hS p.hom) (hpfp : IsFinitePresentation B S hS p.hom) (hp : IsQcqsHom p)
     (hip : IsQcqsHom (i ≫ p))
     (hω : ∀ F : D B S hS Q, AlgebraicSpace.Dqc Q F → IsZero (tensorObj F
@@ -123,7 +122,7 @@ theorem isZero_pullQc_upperTimes_iff_isZero_pullQc_pullQc {U V W Q Y : Algebraic
       (quasicoherentDerivedModulePullbackCompIso r i).app _ ≪≫
         eqToIso (congrArg (fun k ↦ (pullQc k).obj ((pullQc p).obj y)) sql.w)
   have hk' := isZero_pull_iff_isZero_tensorObj_push i' s hi'c hs
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal Q.2 hQN.2.1 hVN.1 s.hom) hi'q
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS Q.2 hQN.2.1 hVN.1 s.hom) hi'q
       hk
   rw [e₁.isZero_iff,
     ← isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion i' hi'c hi' hi'q hVN,
@@ -145,7 +144,7 @@ theorem isZero_of_isZero_tensorObj_upperTimes_of_projectiveBundle
     (sqθ : IsPullback θ' (representedSpaceMap B S hS (projectiveSpaceSiteHom n T)) q θ)
     (hθ : IsEtale B S hS θ.hom) (hθs : IsSurjective B S hS θ.hom)
     (hZqs : IsQuasiSeparatedSpace Z) (hTqs : IsQuasiSeparatedSpace (representedSpace T))
-    (hYN : IsNoetherian B S hS B.contains_terminal Y.1) (hp : IsQcqsHom p)
+    (hYN : IsNoetherian B S hS Y.1) (hp : IsQcqsHom p)
     (hqp : IsProper B S hS q.hom) (hqs : IsSmooth B S hS q.hom) {F : D B S hS Q}
     (hF : AlgebraicSpace.Dqc Q F) (h : IsZero (tensorObj F
       ((upperTimes p hp).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj)) : IsZero F := by
@@ -153,17 +152,17 @@ theorem isZero_of_isZero_tensorObj_upperTimes_of_projectiveBundle
   have sqQ := IsPullback.of_hasPullback p (pullback.fst v θ)
   have hét : IsEtale B S hS (pullback.fst v θ).hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sqY.flip hθ
-  have hYN₁ : IsNoetherian B S hS B.contains_terminal (pullback v θ).1 :=
-    ⟨isQuasiCompactSpace_of_isPullback B.contains_terminal sqY hYN.1 hZqs
+  have hYN₁ : IsNoetherian B S hS (pullback v θ).1 :=
+    ⟨isQuasiCompactSpace_of_isPullback sqY hYN.1 hZqs
         (isQuasiCompactSpace_yoneda_obj B S hS inferInstance),
-      isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sqY hYN.2.1 hTqs,
+      isAbsolutelyQuasiSeparated_of_isPullback sqY hYN.2.1 hTqs,
       isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback v θ).2 Y.2 _
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
           (isLocallyOfFinitePresentation_of_isEtale B S hS hét)) hYN.2.2⟩
   have hpp : IsProper B S hS p.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
   have hps : IsSmooth B S hS p.hom :=
-    (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sqb hqs
+    (isSmooth_isStableUnderBaseChange B S hS).of_isPullback sqb hqs
   have hp₁ := isQcqsHom_of_isPullback sqQ hp hYN₁.1 hYN₁.2.1
   have hbig := sqQ.paste_horiz sqb
   rw [sqY.w] at hbig
@@ -201,8 +200,8 @@ theorem isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle
     (sqt : IsPullback u i j w) (sqb : IsPullback w p q v)
     (hjq : IsQcqsHom (j ≫ q)) (hj : IsClosedImmersion B S hS j.hom)
     (hqp : IsProper B S hS q.hom) (hqs : IsSmooth B S hS q.hom)
-    (hZN : IsNoetherian B S hS B.contains_terminal Z.1) (hYN :
-      IsNoetherian B S hS B.contains_terminal Y.1)
+    (hZN : IsNoetherian B S hS Z.1) (hYN :
+      IsNoetherian B S hS Y.1)
     (hvf : IsFlat B S hS v.hom) (hr : IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ i ≫ p)) {n : ℕ} {T : BigFppfOver B S hS}
     [CompactSpace ((BigFppfOver.toScheme B S hS).obj T)]
@@ -216,7 +215,7 @@ theorem isZero_pullQc_pullQc_upperTimes_iff_of_projectiveBundle
   have hpp : IsProper B S hS p.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqb hqp
   have hps : IsSmooth B S hS p.hom :=
-    (isSmooth_isStableUnderBaseChange_of_isLocalAtSource B S hS inferInstance).of_isPullback sqb hqs
+    (isSmooth_isStableUnderBaseChange B S hS).of_isPullback sqb hqs
   have hQN := BaseChange.isNoetherianSpace_of_isProperHom p hYN hpp
   have hp := isQcqsHom_of_qcqs p hQN.1 hQN.2.1 hYN.2.1
   have hi : IsClosedImmersion B S hS i.hom :=

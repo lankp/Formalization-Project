@@ -2,57 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/Curves/GenericFibreStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import SchemeTheory.EtaleCohomology.BaseChangeContinuous
-public import Preliminaries.CohomologyOnSites.LocallyQuasiCompact.ZariskiSite
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.AlgebraicGeometry.Properties
-public import SchemeTheory.TopologiesOnSchemes.Etale.Sites
-public import Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup
-public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
-public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
-public import SchemeTheory.EtaleCohomology.Sheafification.SmallEtaleAbelian
-public import Mathlib.Algebra.Category.Grp.Adjunctions
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
-public import Mathlib.Algebra.Category.Ring.Adjunctions
-public import Mathlib.Algebra.Polynomial.Laurent
-public import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 public import Mathlib.AlgebraicGeometry.Group.Affine
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Over
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 public import Mathlib.RingTheory.HopfAlgebra.MonoidAlgebra
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.TopologiesOnSchemes.FpqcQuasicoherentSheaf
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.SheavesOnSpaces.OneDimensionalLocal.Basic
+public import SchemeTheory.EtaleCohomology.BaseChangeContinuous
+public import SchemeTheory.EtaleCohomology.Sheafification.SmallEtaleAbelian
+public import SchemeTheory.LimitsOfSchemes.LocalSchemesFpqcCover.Basic
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.TopologiesOnSchemes.FpqcQuasicoherentSheaf
 
 /-!
-# The local rings of the generic fibre
-
-Let `X` be an irreducible scheme with generic point inclusion `j : Spec K ⟶ X`, and let
-`g : U ⟶ X` be a morphism of schemes. The projection `U ×_X Spec K ⟶ U` is injective on points
-and induces an isomorphism on every stalk; in particular the generic fibre of an étale `X`-scheme
-carries the local ring of that scheme at the generic point of each of its irreducible components.
-
-## Main results
-
-* `AlgebraicGeometry.isIso_stalkMap_of_flat_of_isPreimmersion`: a flat preimmersion induces an
-  isomorphism on every stalk.
-
-## References
-
-* [Stacks Project, Tag 03RM](https://stacks.math.columbia.edu/tag/03RM)
-* [Stacks Project, Tag 01J7](https://stacks.math.columbia.edu/tag/01J7)
+# The local rings of a flat preimmersion
 -/
 
 @[expose] public section
@@ -64,7 +43,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A flat preimmersion induces an isomorphism on every stalk. -/
+/-- A flat preimmersion induces isomorphisms of local rings. -/
 theorem isIso_stalkMap_of_flat_of_isPreimmersion {X Y : Scheme.{u}} (w : X ⟶ Y) [Flat w]
     [IsPreimmersion w] (x : X) : IsIso (w.stalkMap x) := by
   have hinj : Function.Injective (w.stalkMap x).hom := by
@@ -76,5 +55,3 @@ theorem isIso_stalkMap_of_flat_of_isPreimmersion {X Y : Scheme.{u}} (w : X ⟶ Y
   exact (ConcreteCategory.isIso_iff_bijective _).2 ⟨hinj, w.stalkMap_surjective x⟩
 
 end AlgebraicGeometry
-
-end

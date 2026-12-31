@@ -5,12 +5,14 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleCharts
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Invariance
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Locus
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinMorphisms.OverAField
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
 public import SchemeTheory.Varieties.Defs.Fibre
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreScheme
 
@@ -26,7 +28,7 @@ representative `x : Spec k ⟶ X` whose fibre `Y ×_X Spec k` is a scheme `W` ov
 
 ## Implementation notes
 
-The proof uses AxiomMath's `isGorensteinAt_pullback_locus` (Stacks 0E19), `isGorensteinAt_iso_iff`,
+The proof uses AxiomMath's `isGorenstein_of_isPullback` (Stacks 0E19),
 `isGorensteinAt_yoneda_iff`, `schemePointRepresentative_point` and
 `isGorenstein_iff_isGorenstein_of_field` (Stacks 0C04).
 
@@ -61,23 +63,14 @@ theorem isGorenstein_of_fibre (hX : IsNoetherianSpace X)
     (e : yoneda.obj W ≅ (pullback f x.hom).1)
     (he : e.hom ≫ (pullback.snd f x.hom).hom = yoneda.map π) :
     AlgebraicGeometry.IsGorenstein ((BigFppfOver.toScheme B S hS).obj W) := by
-  have hflat : IsFlat B S hS f.hom := (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y ↦ (hG y).1
   have hlfp : IsLocallyOfFinitePresentation B S hS f.hom :=
     (isFinitePresentation_of_isFiniteType B S hS Y.2 X.2 f.hom hX.2.2 hf.2.1
       (isQuasiSeparated_of_isSeparated B S hS hf.1)).1
-  -- the base change `Y ×_X Spec k ⟶ Spec k` is Gorenstein at every point (Stacks 0E19)
-  have hbc : ∀ p, IsGorensteinAt B S hS (pullback.snd f.hom x.hom.hom) p := fun p ↦ by
-    have h := Set.ext_iff.1 (isGorensteinAt_pullback_locus B S hS f x.hom hflat hlfp) p
-    rw [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_ofPred_eq] at h
-    exact h.2 (hG _)
-  -- transport to `π : W ⟶ Spec k` along `e`
-  let sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f x.hom)
-  let e' : yoneda.obj W ≅ pullback f.hom x.hom.hom := e ≪≫ sq.isoPullback
-  have hcomm : e'.hom ≫ pullback.snd f.hom x.hom.hom = yoneda.map π ≫ (Iso.refl _).hom := by
-    rw [Iso.trans_hom, Category.assoc, IsPullback.isoPullback_hom_snd, he, Iso.refl_hom,
-      Category.comp_id]
-  have hπ : ∀ p, IsGorensteinAt B S hS (yoneda.map π) p := fun p ↦
-    (isGorensteinAt_iso_iff B S hS e' (Iso.refl _) (yoneda.map π) _ hcomm p).2 (hbc _)
+  -- the base change `W ⟶ Spec k` is Gorenstein (Stacks 0E19)
+  have sq : IsPullback (e.hom ≫ (pullback.fst f x.hom).hom) (yoneda.map π) f.hom x.hom.hom :=
+    (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f x.hom)).of_iso e.symm
+      (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp [← he]) (by simp) (by simp)
+  have hπ := isGorenstein_of_isPullback B S hS f x.hom sq hlfp hG
   -- to the morphism of schemes, and to the scheme
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map π) := by
     have := isProper_of_fibre hf x π e he

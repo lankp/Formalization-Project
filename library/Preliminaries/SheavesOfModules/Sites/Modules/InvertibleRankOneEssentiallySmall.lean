@@ -2,74 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/InvertibleRankOneEssentiallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.Equivalence
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Defs
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.RingTheory.PicardGroup
 public import Preliminaries.ModulesOnSites.InvertibleRankOne
 public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteSheafTensor
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Rank one modules on an essentially small ringed site are invertible
+# Locally free modules of rank one on an essentially small site
 
-Let `(C, J, O)` be a ringed site whose underlying category is essentially small in the universe
-`w` of the sections of the structure sheaf. A sheaf of `O`-modules with sections in `w` which is
-locally free of rank one is invertible, with no relation imposed between `w` and the universes
-of the objects and the morphisms of `C`.
+## Main results
 
-## Main definitions and results
-
-* `AlgebraicGeometry.RingedSite.smallFunctor` and
-  `AlgebraicGeometry.RingedSite.smallTopology`: the small model of the underlying site of an
-  essentially small ringed site, as a dense subsite of it.
-* `AlgebraicGeometry.RingedSite.isEquivalence_sheafPushforward_smallFunctor`: restriction of
-  sheaves of abelian groups to that small model is an equivalence, with no size hypothesis.
 * `AlgebraicGeometry.RingedSite.isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall`:
-  a module of rank one on an essentially small ringed site is invertible.
-
-## Implementation notes
-
-`AlgebraicGeometry.RingedSite.isInvertible_of_isFiniteLocallyFreeOfRank_one` proves the same
-implication by exhibiting the dual `Hom_O(L, O)` of Tag 03EM, whose sections over `U` are indexed
-by the objects of the slice `C/U`; that forces the sections of the module to lie in
-`max u v w` for a site `C : Type u` with `Category.{v} C`. The small étale site of an algebraic
-space is `RingedSite.{u + 1, u, u}`, so that form does not apply to it, and the present statement
-is what its consumers need.
-
-The route is to transport the question to a small model of the site, where the two universes of
-the site are both `w` and the existing statement applies, and then to carry invertibility back.
-Both transports are restriction of sections along the functor `v` of
-`CategoryTheory.equivSmallModel`, which exhibits the small model as a dense subsite: the
-comparison of the categories of modules is
-`DCAG.DenseSubsiteModules.moduleRestrictionEquivalence` and the compatibility with the tensor
-product is `DCAG.DenseSubsiteModules.moduleRestriction_sheafTensorRight`, both stated with the
-four universes of the two sites and the module universe independent. The Comparison Lemma for
-sheaves of abelian groups, which the first of these needs, comes for free because `v` is the
-functor of an equivalence of categories: `CategoryTheory.Equivalence.sheafCongr` is an
-equivalence of the sheaf categories with no size hypothesis, and its functor **is** the
-restriction functor.
-
-Three points of friction. The covering families of Tag 0409 are indexed in the maximum of the
-object and the morphism universes of the site, so a covering family on `C` does not index one on
-the small model; `exists_small_cover` replaces it by the family of *all* arrows into the object
-over which the module is trivial, which is indexed in `w` because the small model is small and
-still covers. Local freeness of rank one is stated by a colimit cofan on `Fin 1`, which is the
-same thing as a single isomorphism — `isIso_cofanInj_of_isColimit` and
-`isColimitCofanOfIsIso` — and an isomorphism travels along the restriction functor without any
-preservation hypothesis, whereas a colimit would need one. Finally the restriction functor is
-fully faithful for a dense subsite with no further hypothesis, so the tensor inverse is built
-downstairs and its defining isomorphism is pulled back along full faithfulness rather than
-constructed upstairs.
+  a locally free module of rank one on an essentially small ringed site is invertible.
 
 ## References
 
 * [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
-* [Stacks Project, Tag 0B8K](https://stacks.math.columbia.edu/tag/0B8K)
-* [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409)
-* [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU), the Comparison Lemma
-* [Stacks Project, Tag 03DG](https://stacks.math.columbia.edu/tag/03DG), method (2)
 -/
 
 @[expose] public section
@@ -86,25 +40,23 @@ section Cofan
 
 variable {D : Type*} [Category* D]
 
-/-- A one element family presenting `M` as a coproduct of copies of `A` consists of a single
-isomorphism `A ≅ M`. -/
+/-- If `M` is the direct sum of a family with one member `A`, then `A ⟶ M` is an isomorphism. -/
 private lemma isIso_cofanInj_of_isColimit {A M : D} (ι : Fin 1 → (A ⟶ M))
     (h : IsColimit (Cofan.mk M ι)) : IsIso (ι 0) := by
-  have hf : ι 0 ≫ h.desc (Cofan.mk A (fun _ : Fin 1 => 𝟙 A)) = 𝟙 A :=
-    h.fac (Cofan.mk A (fun _ : Fin 1 => 𝟙 A)) ⟨0⟩
-  refine ⟨h.desc (Cofan.mk A (fun _ : Fin 1 => 𝟙 A)), hf, ?_⟩
-  refine h.hom_ext (fun j => ?_)
+  have hf : ι 0 ≫ h.desc (Cofan.mk A (fun _ : Fin 1 ↦ 𝟙 A)) = 𝟙 A :=
+    h.fac (Cofan.mk A (fun _ : Fin 1 ↦ 𝟙 A)) ⟨0⟩
+  refine ⟨h.desc (Cofan.mk A (fun _ : Fin 1 ↦ 𝟙 A)), hf, ?_⟩
+  refine h.hom_ext (fun j ↦ ?_)
   obtain ⟨j⟩ := j
   fin_cases j
   change ι 0 ≫ _ ≫ ι 0 = ι 0 ≫ 𝟙 M
   rw [← Category.assoc, hf, Category.id_comp, Category.comp_id]
 
-/-- An isomorphism `A ≅ M`, read as a one element family, presents `M` as a coproduct of one
-copy of `A`. -/
+/-- An isomorphism `A ≅ M` makes `M` the direct sum of the family with one member `A`. -/
 private noncomputable def isColimitCofanOfIsIso {A M : D} (f : A ⟶ M) [IsIso f] :
-    IsColimit (Cofan.mk M (fun _ : Fin 1 => f)) :=
-  Cofan.IsColimit.mk _ (fun s => inv f ≫ s.inj 0) (fun s j => by fin_cases j; simp)
-    (fun s m hm => by
+    IsColimit (Cofan.mk M (fun _ : Fin 1 ↦ f)) :=
+  Cofan.IsColimit.mk _ (fun s ↦ inv f ≫ s.inj 0) (fun s j ↦ by fin_cases j; simp)
+    (fun s m hm ↦ by
       have hf : f ≫ m = s.inj 0 := hm 0
       rw [← hf, ← Category.assoc]
       simp)
@@ -117,8 +69,7 @@ section OverMap
 
 variable {D : Type u₁} [Category.{v₁} D] {K : GrothendieckTopology D}
 
-/-- The restriction of a trivialized sheaf of modules to an object lying over the object where
-it is trivialized is again trivial. -/
+/-- The restriction of a trivial module to a smaller object is trivial. -/
 private noncomputable def isoUnitOverMap (R : Sheaf K RingCat.{w}) (M : SheafOfModules.{w} R)
     {A B : D} (h : B ⟶ A) (e : M.over A ≅ SheafOfModules.unit (R.over A)) :
     M.over B ≅ SheafOfModules.unit (R.over B) :=
@@ -133,11 +84,8 @@ section Cover
 
 variable {C₀ : Type w} [SmallCategory C₀] {C : Type u₁} [Category.{v₁} C]
 
-/-- A covering family of the image of an object `U` of a small site equivalent to `(C, J)`,
-whose members satisfy a property after transport to the small site, produces a covering family
-of `U` whose members satisfy that property and which is indexed in the universe of the small
-site. The family produced is the family of *all* arrows into `U` whose source satisfies the
-property. -/
+/-- A covering of the image of `U` in a site has a refinement that comes from a covering of `U` in
+the small model. -/
 private theorem exists_small_cover (J₀ : GrothendieckTopology C₀) (J : GrothendieckTopology C)
     (ee : C₀ ≌ C) [ee.functor.IsCocontinuous J₀ J] {P : C₀ → Prop} (U : C₀) {I : Type t}
     (W : I → C) (g : ∀ i, W i ⟶ ee.functor.obj U)
@@ -145,7 +93,7 @@ private theorem exists_small_cover (J₀ : GrothendieckTopology C₀) (J : Groth
     (hP : ∀ i, P (ee.inverse.obj (W i))) :
     ∃ (I' : Type w) (V : I' → C₀) (f : ∀ i, V i ⟶ U),
       Sieve.ofArrows V f ∈ J₀ U ∧ ∀ i, P (V i) := by
-  refine ⟨Σ Z : C₀, {h : Z ⟶ U // P Z}, fun x => x.1, fun x => x.2.1, ?_, fun x => x.2.2⟩
+  refine ⟨Σ Z : C₀, {h : Z ⟶ U // P Z}, fun x ↦ x.1, fun x ↦ x.2.1, ?_, fun x ↦ x.2.2⟩
   apply J₀.superset_covering _ (ee.functor.cover_lift J₀ J hcov)
   intro Z h hh
   replace hh : (Sieve.ofArrows W g).arrows (ee.functor.map h) := hh
@@ -171,23 +119,21 @@ section SmallModel
 
 variable (X : RingedSite.{u₁, v₁, w}) [EssentiallySmall.{w} X.C]
 
-/-- The functor from a small model of the underlying site of `X` into that site. -/
+/-- The functor from a small model of the site of `X` to this site. -/
 noncomputable abbrev smallFunctor : SmallModel.{w} X.C ⥤ X.C :=
   (equivSmallModel.{w} X.C).inverse
 
-/-- The topology on a small model of the underlying site of `X` induced by `X.J`. -/
+/-- The topology of the small model. -/
 noncomputable abbrev smallTopology : GrothendieckTopology (SmallModel.{w} X.C) :=
   (smallFunctor X).inducedTopology X.J
 
-/-- The ringed site on a small model of the underlying site of `X`, with the direct image of
-the structure sheaf of `X`. All three of its universes are the universe `w` of the sections of
-the structure sheaf. -/
+/-- The small model as a ringed site. -/
 private noncomputable abbrev smallSite : RingedSite.{w, w, w} where
   C := SmallModel.{w} X.C
   J := smallTopology X
   O := ((smallFunctor X).sheafPushforwardContinuous CommRingCat.{w} (smallTopology X) X.J).obj X.O
 
-/-- Localizing the comparison with the small model at an object again gives a dense subsite. -/
+/-- The localization of the small model at an object is a dense subsite. -/
 private instance overPost_isDenseSubsite (B : SmallModel.{w} X.C) :
     (Over.post (X := B) (smallFunctor X)).IsDenseSubsite ((smallTopology X).over B)
       (X.J.over ((smallFunctor X).obj B)) where
@@ -197,15 +143,14 @@ private instance overPost_isDenseSubsite (B : SmallModel.{w} X.C) :
       Sieve.overEquiv_functorPushforward_post]
     exact (smallFunctor X).functorPushforward_mem_iff (smallTopology X) X.J
 
-/-- Restriction of sheaves of modules from `X` to the small model. -/
+/-- The restriction of modules to the small model. -/
 private noncomputable abbrev restrictModules :
     SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
       SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf (smallSite X).O) :=
   DCAG.DenseSubsiteModules.moduleRestriction (smallTopology X) X.J (smallFunctor X)
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
 
-/-- Restriction of sheaves of modules from the slice of `X` at `v B` to the slice of the small
-model at `B`. -/
+/-- The restriction of modules to the localization of the small model. -/
 private noncomputable abbrev restrictModulesOver (B : SmallModel.{w} X.C) :
     SheafOfModules.{w}
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over ((smallFunctor X).obj B)) ⥤
@@ -214,8 +159,7 @@ private noncomputable abbrev restrictModulesOver (B : SmallModel.{w} X.C) :
     (X.J.over ((smallFunctor X).obj B)) (Over.post (X := B) (smallFunctor X))
     ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over ((smallFunctor X).obj B))
 
-/-- A trivialization of `L` over `v B` restricts to a trivialization of the restriction of `L`
-over `B`. -/
+/-- The restriction of a trivial module to the small model is trivial. -/
 private noncomputable def isoUnitRestrictOver
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (B : SmallModel.{w} X.C)
@@ -226,33 +170,31 @@ private noncomputable def isoUnitRestrictOver
       SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (smallSite X).O).over B) :=
   (restrictModulesOver X B).mapIso e
 
-/-- Restriction of sheaves of abelian groups to the small model is an equivalence: it is the
-functor of `CategoryTheory.Equivalence.sheafCongr`, which needs no size hypothesis. -/
+/-- The restriction of abelian sheaves to the small model is an equivalence. -/
 theorem isEquivalence_sheafPushforward_smallFunctor :
     ((smallFunctor X).sheafPushforwardContinuous AddCommGrpCat.{w}
       (smallTopology X) X.J).IsEquivalence :=
   ((equivSmallModel.{w} X.C).sheafCongr X.J (smallTopology X)
     AddCommGrpCat.{w}).isEquivalence_functor
 
-/-- Restriction of sheaves of modules to the small model is essentially surjective, so every
-sheaf of modules on the small model comes from one on `X`. -/
+/-- The restriction of modules to the small model is essentially surjective. -/
 private theorem essSurj_restrictModules : (restrictModules X).EssSurj :=
   have := isEquivalence_sheafPushforward_smallFunctor X
   inferInstanceAs (DCAG.DenseSubsiteModules.moduleRestriction (smallTopology X) X.J
     (smallFunctor X) (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).EssSurj
 
-/-- Restriction of sheaves of modules to a dense subsite is full. -/
+/-- The restriction of modules to the small model is full. -/
 private theorem full_restrictModules : (restrictModules X).Full :=
   inferInstanceAs (DCAG.DenseSubsiteModules.moduleRestriction (smallTopology X) X.J
     (smallFunctor X) (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).Full
 
-/-- Restriction of sheaves of modules to a dense subsite is faithful. -/
+/-- The restriction of modules to the small model is faithful. -/
 private theorem faithful_restrictModules : (restrictModules X).Faithful :=
   inferInstanceAs (DCAG.DenseSubsiteModules.moduleRestriction (smallTopology X) X.J
     (smallFunctor X) (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).Faithful
 
-/-- Local freeness of rank one is carried to the small model: a trivializing covering family
-of `v U` produces one of `U`, indexed in the universe of the small model. -/
+/-- The restriction of a locally free module of rank one to the small model is locally free of rank
+one. -/
 private theorem isFiniteLocallyFreeOfRank_restrictModules
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (hL : IsFiniteLocallyFreeOfRank X L 1) :
@@ -262,11 +204,11 @@ private theorem isFiniteLocallyFreeOfRank_restrictModules
   intro U
   obtain ⟨I, V, f, hcov, hfree⟩ := hL ((smallFunctor X).obj U)
   refine exists_small_cover (smallTopology X) X.J ((equivSmallModel.{w} X.C).symm)
-    (P := fun B => ∃ ι : ∀ _ : Fin 1,
+    (P := fun B ↦ ∃ ι : ∀ _ : Fin 1,
         SheafOfModules.unit ((DCAG.SheafOfModules.Tensor.ringSheaf (smallSite X).O).over B) ⟶
           ((restrictModules X).obj L).over B,
       Nonempty (IsColimit (Cofan.mk (((restrictModules X).obj L).over B) ι)))
-    U V f hcov (fun i => ?_)
+    U V f hcov (fun i ↦ ?_)
   obtain ⟨ι, ⟨hι⟩⟩ := hfree i
   have := isIso_cofanInj_of_isColimit ι hι
   let B : SmallModel.{w} X.C := (equivSmallModel.{w} X.C).functor.obj (V i)
@@ -275,7 +217,7 @@ private theorem isFiniteLocallyFreeOfRank_restrictModules
         ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over ((smallFunctor X).obj B)) :=
     isoUnitOverMap (DCAG.SheafOfModules.Tensor.ringSheaf X.O) L
       ((equivSmallModel.{w} X.C).unitIso.app (V i)).inv (asIso (ι 0)).symm
-  exact ⟨fun _ => (isoUnitRestrictOver X L B e).inv, ⟨isColimitCofanOfIsIso _⟩⟩
+  exact ⟨fun _ ↦ (isoUnitRestrictOver X L B e).inv, ⟨isColimitCofanOfIsIso _⟩⟩
 
 end SmallModel
 
@@ -286,8 +228,8 @@ section Tensor
 variable (X : RingedSite.{u₁, v₁, w}) [EssentiallySmall.{w} X.C]
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- Restriction to the small model carries the tensor product to the tensor product. -/
-private noncomputable def restrictModules_tensorLeftFunctor_obj
+/-- The restriction of modules to the small model commutes with tensor products. -/
+private noncomputable def restrictModulesTensorLeftFunctorObj
     (L N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
     (restrictModules X).obj
         ((((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
@@ -303,17 +245,15 @@ private noncomputable def restrictModules_tensorLeftFunctor_obj
     X.hasSheafCompose_forget₂_ringCat
   letI : (smallTopology X).HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
     (smallSite X).hasSheafCompose_forget₂_ringCat
-  (DCAG.DenseSubsiteModules.moduleRestriction_sheafTensorRight (smallTopology X) X.J
+  (DCAG.DenseSubsiteModules.moduleRestrictionSheafTensorRight (smallTopology X) X.J
     (smallFunctor X) X.O N).app L
 
 end Tensor
 
 /-! ### The theorem -/
 
-/-- **Stacks Project, Tag 0B8M**, clause 1, on an essentially small ringed site. A sheaf of
-modules which is locally free of rank one is invertible, with the universe of the sections of
-the structure sheaf independent of the universes of the site. -/
-@[stacks 0B8M "locally free of rank one implies invertible, on an essentially small site"]
+/-- A locally free module of rank one on an essentially small ringed site is invertible. -/
+@[stacks 0B8M "locally free of rank one is invertible"]
 theorem isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall
     (X : AlgebraicGeometry.RingedSite.{u₁, v₁, w}) [EssentiallySmall.{w} X.C]
     [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -336,7 +276,7 @@ theorem isInvertible_of_isFiniteLocallyFreeOfRank_one_of_essentiallySmall
   refine (DCAG.SheafOfModules.isInvertible_iff_exists_tensor_iso_unit
     (O := X.O.obj) (hO := (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property) L).mpr
     ⟨(restrictModules X).objPreimage N₀, ⟨(restrictModules X).preimageIso ?_⟩⟩
-  exact restrictModules_tensorLeftFunctor_obj X L ((restrictModules X).objPreimage N₀) ≪≫
+  exact restrictModulesTensorLeftFunctorObj X L ((restrictModules X).objPreimage N₀) ≪≫
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{_, _, w, w, w}
       ⟨(smallSite X).O.obj, Presheaf.isSheaf_of_isSheaf_comp _ ((smallSite X).O.obj)
         (forget₂ CommRingCat RingCat)

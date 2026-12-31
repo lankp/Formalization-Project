@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianVariety.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Geometrically.Integral
-public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Mathlib.Topology.KrullDimension
-public import SchemeTheory.Varieties.Defs.Basic
+public import Mathlib.AlgebraicGeometry.Scheme
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
@@ -22,16 +20,6 @@ proper, geometrically integral variety over `k`.
 
 * `DCAG.Groupoids.abelianVarietyDimension` is the dimension of an abelian variety, as a
   natural number.
-
-## Implementation notes
-
-A group scheme over `k` is a group object `A` in schemes over `Spec k`. Both conditions are
-stated for its structure morphism `A.hom`, as `AlgebraicGeometry.IsProperVariety` and
-`AlgebraicGeometry.GeometricallyIntegral`, and the class extends both.
-
-Scheme dimension is valued in `WithBot ℕ∞`; `abelianVarietyDimension` reads it as a natural
-number by `unbotD 0` followed by `ENat.toNat`. For an abelian variety the scheme is nonempty and
-its dimension finite, so this loses nothing.
 
 ## References
 

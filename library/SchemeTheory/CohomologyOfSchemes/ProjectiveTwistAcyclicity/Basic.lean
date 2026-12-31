@@ -2,60 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveTwistAcyclicity/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Cohomology
-public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjTwistFunctor.Projective
-public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Basic
-public import SchemeTheory.ConstructionsOfSchemes.TwistFlatness.Polynomial
-public import SchemeTheory.ConstructionsOfSchemes.HighTwistDevissage.FiniteSum
-public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
-public import Preliminaries.HomologicalAlgebra.Homology.ShortComplex.ShortExact
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
-public import SchemeTheory.CohomologyOfSchemes.CoherentSerreVanishing
-public import SchemeTheory.ConstructionsOfSchemes.ProjModelStructureMap.TwistTransport
-public import SchemeTheory.Varieties.ProjectiveSpaceBaseChange.Twist
-public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartGamma
-public import SchemeTheory.CohomologyOfSchemes.Vanishing
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.CoherentSerreVanishing
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessCoproduct.RingBase
+public import SchemeTheory.CohomologyOfSchemes.DerivedPushforward.Basic
+public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Cohomology
+public import SchemeTheory.CohomologyOfSchemes.LerayAffineBase.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistCoherence.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistQuotient.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Devissage
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Locality
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.RingBase
+public import SchemeTheory.CohomologyOfSchemes.UniformVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.Vanishing
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.HighTwistDevissage.FiniteSum
+public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.Basic
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.MapBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.ChartGamma
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
+public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
 
 /-!
-# Serre vanishing for the twists of `𝒪_{ℙⁿ_W}` over an affine base
+# Cohomology of the nonnegative twists on projective space over an affine scheme
 
-For `W` an affine scheme, `n : ℕ`, `d ≥ 0` and `p > 0`,
-
-`H ᵖ(ℙⁿ_W, 𝒪(d)) = 0`,
-
-and the same with `𝒪(d)` written as the `d`-th tensor power of the hyperplane sheaf `𝒪(1)`. No
-Noetherian hypothesis on `W` is needed.
+Let `W` be an affine scheme.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.isZero_Hgroup_twistOver_of_isAffine`:
-  `H ᵖ(ℙⁿ_W, 𝒪(d)) = 0` for `W` affine, `d ≥ 0` and `p > 0`.
-* `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.isZero_Hgroup_tensorPowModule`: the same
-  with the twist spelled as a tensor power of `𝒪(1)`.
-* `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.twistAcyclicity_projectiveSpace`: the
-  conclusion of
-  `DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase` at the pair
-  `(ℙⁿ_W, 𝒪(1))`.
-
-## Implementation notes
-
-Over `Spec (CommRingCat.of S)`, `twistOver n (Spec (CommRingCat.of S)) d` is
-`projectiveTwistingSheaf n d` by definition.
+* `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.isZero_Hgroup_twistOver_of_isAffine`: `Hᵖ(ℙⁿ_W,
+  𝒪(d)) = 0` for `d ≥ 0` and `p > 0`.
+* `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.isZero_Hgroup_tensorPowModule`: the same for the
+  tensor powers of `𝒪(1)`.
 
 ## References
 
-* [Stacks Project, Tag 01N2](https://stacks.math.columbia.edu/tag/01N2)
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
-* [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
 -/
 
 @[expose] public noncomputable section
@@ -77,8 +66,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-! ### The base-change model over a ring -/
 
-/-- **`H ᵖ(ℙⁿ_R, 𝒪(d)) = 0` for `d ≥ 0` and `p > 0`**, on the base-change model
-`AlgebraicGeometry.projectiveSpaceOverRing`, over an arbitrary commutative ring. -/
+/-- For a commutative ring `R`, `Hᵖ(ℙⁿ_R, 𝒪(d)) = 0` for `d ≥ 0` and `p > 0`. -/
 @[sga "6 III 2.2.2" "special case"]
 theorem isZero_Hgroup_twistOver_specOf (S : Type u) [CommRing S] (n : ℕ) (d : ℤ) (hd : 0 ≤ d)
     (p : ℕ) (hp : 0 < p) :
@@ -95,12 +83,12 @@ theorem isZero_Hgroup_twistOver_specOf (S : Type u) [CommRing S] (n : ℕ) (d : 
 
 /-! ### An arbitrary affine base -/
 
-/-- The morphism of projective spaces induced by an isomorphism of bases is an isomorphism. -/
+/-- The morphism of projective spaces of an isomorphism of the bases is an isomorphism. -/
 instance isIso_projectiveSpaceOverMap (n : ℕ) {A B : Scheme.{u}} (g : A ⟶ B) [IsIso g] :
     IsIso (projectiveSpaceOverMap n g) :=
   (isPullback_projectiveSpaceOverMap n g).isIso_fst_of_isIso
 
-/-- **`H ᵖ(ℙⁿ_W, 𝒪(d)) = 0` for `W` affine, `d ≥ 0` and `p > 0`.** -/
+/-- For an affine scheme `W`, `Hᵖ(ℙⁿ_W, 𝒪(d)) = 0` for `d ≥ 0` and `p > 0`. -/
 theorem isZero_Hgroup_twistOver_of_isAffine (n : ℕ) (W : Scheme.{u}) [IsAffine W] (d : ℤ)
     (hd : 0 ≤ d) (p : ℕ) (hp : 0 < p) :
     IsZero (Hgroup (projectiveSpaceOver n W).ringCatSheaf ⊤ p (twistOver n W d)) := by
@@ -114,7 +102,7 @@ theorem isZero_Hgroup_twistOver_of_isAffine (n : ℕ) (W : Scheme.{u}) [IsAffine
 
 /-! ### The tensor-power spelling -/
 
-/-- **`H ᵖ(ℙⁿ_W, 𝒪(1) ^⊗ m) = 0` for `W` affine, `m : ℕ` and `p > 0`.** -/
+/-- For an affine scheme `W`, `Hᵖ(ℙⁿ_W, 𝒪(1)^{⊗ m}) = 0` for `m : ℕ` and `p > 0`. -/
 theorem isZero_Hgroup_tensorPowModule (n : ℕ) (W : Scheme.{u}) [IsAffine W] (m : ℕ) (p : ℕ)
     (hp : 0 < p) :
     IsZero (Hgroup (projectiveSpaceOver n W).ringCatSheaf ⊤ p
@@ -124,9 +112,8 @@ theorem isZero_Hgroup_tensorPowModule (n : ℕ) (W : Scheme.{u}) [IsAffine W] (m
     ((Hfunctor (projectiveSpaceOver n W).ringCatSheaf ⊤ p).mapIso
       (tensorPowModuleProjectiveTwistIso n W (m : ℤ)))
 
-/-- **The twist-acyclicity hypothesis of
-`DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase` at the pair
-`(ℙⁿ_W, 𝒪(1))`**, for `W` affine, with bound `0`. -/
+/-- For an affine scheme `W` there is an `m₀` such that `Hᵖ(ℙⁿ_W, 𝒪(1)^{⊗ m}) = 0` for `m ≥ m₀` and
+`p > 0`. -/
 @[sga "6 III 2.2.2" "special case"]
 theorem twistAcyclicity_projectiveSpace (n : ℕ) (W : Scheme.{u}) [IsAffine W] :
     ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∀ p : ℕ, 0 < p →

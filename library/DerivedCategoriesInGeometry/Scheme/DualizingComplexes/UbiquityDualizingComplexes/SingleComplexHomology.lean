@@ -2,59 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UbiquityDualizingComplexes/SingleComplexHomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Descent
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension.Noetherian
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexChangeOfRings
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelRestrictScalars
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.BaseChangeMap
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ProjectionFormula
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.HomComplexAdjunction
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.ModelCriterion
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChange.Invertibility
-public import Preliminaries.MoreOnAlgebra.Perfect.Duality.DerivedDual
-public import Preliminaries.MoreOnAlgebra.Perfect.Duality.Biduality
-public import Preliminaries.MoreOnAlgebra.Perfect.Duality.TensorHom
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
-public import Preliminaries.DerivedCategories.KoszulSymmetric
-public import Preliminaries.MoreOnAlgebra.HomComplex.ProjectiveRHom
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.LeftDual
-public import Preliminaries.MoreOnAlgebra.Perfect.Basic
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeIsomorphism
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.BaseChangeMap
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.HomComplexChangeOfRings
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ModelRestrictScalars
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
+public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension.Noetherian
+public import Preliminaries.MoreOnAlgebra.Perfect.Duality.DerivedDual
+public import Preliminaries.MoreOnAlgebra.Perfect.Duality.TensorHom
 
 /-!
-# Maps out of a single complex concentrated in degree zero
+# Morphisms and the cohomology of the derived internal Hom
 
-A morphism in the derived category out of the complex concentrated in degree `n` on a
-projective object is determined by, and may be prescribed through, the induced map on
-cohomology in degree `n`. Taking the object to be the ring itself, this identifies
-`Hom(R, X)` in the derived category with `H⁰(X)`, and hence turns the vanishing of a
-hom-group into the vanishing of the degree-zero cohomology of the derived internal Hom.
+Let `R` be a commutative ring. For `X` in `D(R)`, `Hom(R, X) ≃ H⁰(X)`. So `Hom(X, Y) = 0` if and
+only if `H⁰(RHom(X, Y)) = 0`.
 
 ## Main results
 
-* `Dualizing.hom_subsingleton_iff_derivedInternalHom_homology_isZero`: a hom-group in the
-  derived category of modules is a subsingleton exactly when the degree-zero cohomology of the
-  derived internal Hom vanishes.
-
-## Implementation notes
-
-The identification `Hom(R, X) ≃ H⁰(X)` comes from the projectivity of `R` as a module over
-itself, through `DCAG.Perfect.single_derived_homology_bijective`. Passing from the derived
-Hom over `R` to the derived internal Hom over `R` requires moving the scalars to `ULift R`, which
-is what `DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence` does; that equivalence
-is fully faithful, so the hom-groups on the two sides correspond.
+* `Dualizing.subsingleton_hom_iff_isZero_homology_derivedInternalHom`
 
 ## References
 
@@ -73,13 +43,16 @@ namespace Dualizing
 
 noncomputable section
 
-
-private abbrev baseUnitComplex (R : Type u) [CommRing R] :=
+/-- The ring `R` in degree zero, as a complex. -/
+private abbrev baseUnitComplex (R : Type u) [CommRing R] :
+    CochainComplex (ModuleCat.{u} R) ℤ :=
   (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)
 
-private abbrev baseUnitObject (R : Type u) [CommRing R] :=
+/-- The ring `R` in degree zero, as an object of `D(R)`. -/
+private abbrev baseUnitObject (R : Type u) [CommRing R] : DerivedCategory (ModuleCat.{u} R) :=
   DerivedCategory.Q.obj (baseUnitComplex R)
 
+/-- The class of `1` in `H⁰(R)`. -/
 private def baseUnitHomologyClass (R : Type u) [CommRing R] :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).obj (baseUnitObject R) :=
   (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) 0).inv.app
@@ -87,6 +60,7 @@ private def baseUnitHomologyClass (R : Type u) [CommRing R] :
     (HomologicalComplex.homologyFunctorSingleIso (ModuleCat.{u} R)
       (ComplexShape.up ℤ) 0).inv.app (ModuleCat.of R R) (1 : R)
 
+/-- The map `Hom(R, X) → H⁰(X)` that evaluates at the class of `1`. -/
 private def baseUnitToHomology (R : Type u) [CommRing R]
     (X : DerivedCategory (ModuleCat.{u} R)) :
     (baseUnitObject R ⟶ X) →+
@@ -96,6 +70,7 @@ private def baseUnitToHomology (R : Type u) [CommRing R]
   map_zero' := by simp [baseUnitHomologyClass]
   map_add' f g := by simp [baseUnitHomologyClass]
 
+/-- The map `Hom(R, X) → H⁰(X)` is bijective. -/
 private theorem baseUnitToHomology_bijective (R : Type u) [CommRing R]
     (X : DerivedCategory (ModuleCat.{u} R)) :
     Function.Bijective (baseUnitToHomology R X) := by
@@ -105,7 +80,8 @@ private theorem baseUnitToHomology_bijective (R : Type u) [CommRing R]
     (ModuleCat.homLinearEquiv (M := P) (N := M) (S := R)).bijective).comp
     (DCAG.Perfect.single_derived_homology_bijective P X 0)
 
-private theorem hom_subsingleton_iff_derivedHom_homology_isZero
+/-- `Hom(X, Y) = 0` if and only if `H⁰(RHom(X, Y)) = 0`, for modules in the universe of `R`. -/
+private theorem subsingleton_hom_iff_isZero_homology_derivedHom
     {R : Type u} [CommRing R] (X Y : DerivedCategory (ModuleCat.{u} R)) :
     Subsingleton (X ⟶ Y) ↔
       Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).obj
@@ -119,9 +95,8 @@ private theorem hom_subsingleton_iff_derivedHom_homology_isZero
   exact ((D.homZeroEquiv X Y).toEquiv.symm.trans e).subsingleton_congr.trans
     ModuleCat.isZero_iff_subsingleton.symm
 
-/-- Morphisms `X ⟶ Y` in the derived category of `R`-modules form a subsingleton exactly when the
-degree-zero cohomology of the derived internal Hom of `X` and `Y` is zero. -/
-public theorem hom_subsingleton_iff_derivedInternalHom_homology_isZero
+/-- For `X` and `Y` in `D(R)`, `Hom(X, Y) = 0` if and only if `H⁰(RHom(X, Y)) = 0`. -/
+public theorem subsingleton_hom_iff_isZero_homology_derivedInternalHom
     {R : Type u} [CommRing R] (X Y : DerivedCategory (ModuleCat.{max u v} R)) :
     Subsingleton (X ⟶ Y) ↔
       Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).obj
@@ -139,15 +114,15 @@ public theorem hom_subsingleton_iff_derivedInternalHom_homology_isZero
     (Opposite.op X, Y)
   let HR₀ := (DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) 0).obj HR
   have hbridge : HR = e.inverse.mapDerivedCategory.obj H := rfl
-  have hLift := hom_subsingleton_iff_derivedHom_homology_isZero
+  have hLift := subsingleton_hom_iff_isZero_homology_derivedHom
     (R := ULift.{max u v} R) (E.functor.obj X) (E.functor.obj Y)
   have hzeroEquiv : Limits.IsZero HR₀ ↔ Limits.IsZero H₀ :=
-    ⟨fun h => by
+    ⟨fun h ↦ by
       simpa [H₀, HR, hbridge] using ((e.functor.map_isZero h).of_iso
         ((DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso e.functor 0).app HR)).of_iso
         ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} (ULift.{max u v} R)) 0).mapIso
           (E.counitIso.app H).symm),
-    fun h => by
+    fun h ↦ by
       simpa [H₀, HR₀, HR, hbridge] using (e.inverse.map_isZero h).of_iso
         ((DCAG.PseudoCoherence.mapDerivedCategoryHomologyIso e.inverse 0).app H)⟩
   exact (Equiv.ofBijective E.functor.map

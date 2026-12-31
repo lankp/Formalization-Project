@@ -2,31 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/HomRestrictScalarsTranspose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.TransportHomEquivValue
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransportReconciliation
+public import Preliminaries.MoreOnAlgebra.TensorMateFormula
+public import Preliminaries.MoreOnAlgebra.KFlatKInjectiveJoin
+public import Preliminaries.Categories.Adjunction.UniqueCompApp
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction.Transport
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsComponent
 
 /-!
-# The uncurried inverse component of [stacks 0E1W], with the scalar conjugation cancelled
+# The transposed inverse of [stacks 0E1W]
 
-`DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_inv_app` displays the inverse
-component of the change-of-rings isomorphism of [stacks 0E1W] as four factors, the last three of
-which are images of the scalar equivalence of the `ULift` world. By
-`DCAG.DerivedHom.ScalarTransportedInternalHom.hom_eq` the bundle of [stacks 0A63] at the same
-module universe is conjugated along the same equivalence, so taking the [stacks 0A63] transpose
-of the component cancels that conjugation. This file computes the transpose over `R` of the
-inverse component as one fixed-universe transpose together with two counits of the scalar
-equivalence, and values those two counits through presentations of their arguments as localized
-complexes.
+The transpose, under the adjunction of [stacks 0A63], of a component of the inverse of the
+isomorphism of [stacks 0E1W] is computed over the lifted rings.
 
 ## Main results
 
-* `DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq` — **the
-  cancellation**: given any presentation of the inverse component as a morphism `w` followed by
+* `DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq` — the
+  cancellation: given any presentation of the inverse component as a morphism `w` followed by
   the scalar equivalence applied to a morphism `x` of the `ULift` world, its [stacks 0A63]
   transpose over `R` is the fixed-universe transpose of `x` alone, precomposed with the
   fixed-universe tensor of `w` read through one counit, and postcomposed with the other counit.
@@ -34,28 +31,10 @@ complexes.
   the last three of the four factors of
   `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_inv_app` are all images of the
   scalar equivalence, so they merge into one.
-* `DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app` — **the
-  uncurried inverse component, valued**: the two together.  Two counits of the scalar
+* `DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app` — the
+  uncurried inverse component, valued: the two together.  Two counits of the scalar
   equivalence, the scalar equivalence of the scalar-restriction comparison, and one
   fixed-universe transpose.
-
-## Implementation notes
-
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq` and
-`…_of_counit_values` take the presentation of the component and the values of the two counits as
-hypotheses rather than substituting them. The counit values are large composites that `rw` cannot
-put into the conclusion: the implicit instance arguments of
-`CategoryTheory.Functor.mapDerivedCategoryFactors` there agree only at default transparency.
-
-`DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence` and
-`DCAG.DerivedHom.derivedScalarEquivalence` are the same equivalence read in the two
-directions, but only their functors agree definitionally. The conclusion of
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app` spells the two
-counits with `derivedScalarEquivalence` and the functors with `scalarEquivalence`;
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_scalarEquivalence`
-is the same value with the counits rewritten through the identification of the unit and counit
-isomorphisms of the two equivalences in
-`Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransportReconciliation`.
 
 ## References
 
@@ -73,7 +52,7 @@ universe uR uA uM
 
 namespace DCAG.DerivedHom.BaseChange
 
-/-- **The uncurried inverse component of [stacks 0E1W].**
+/-- The uncurried inverse component of [stacks 0E1W].
 
 Suppose the inverse component of the change-of-rings isomorphism at `(K, M)` is presented as a
 morphism `w` into the scalar equivalence of an object `Z` of the `ULift` world, followed by that
@@ -81,7 +60,7 @@ equivalence applied to a morphism `x` of it.  Then the [stacks 0A63] transpose o
 over `R` is the *fixed-universe* transpose of `x`, precomposed with the fixed-universe tensor of
 `w` read through the counit of the one adjunction of the scalar equivalence and postcomposed with
 the counit of the other. -/
-public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq
+theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
@@ -153,15 +132,16 @@ public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app_of_eq
             ((ModuleCat.restrictScalars.{max uR uA uM} f).mapDerivedCategory.obj M) := by
   intro F comparison hF K M Z w x h
   rw [h]
-  exact derivedHomAdjunctionOverRing_homEquiv_comp_functor_map.{uR, max uR uA uM,
-    max uR uA uM + 1} R _ K.unop _ Z w x
+  exact DCAG.DerivedHom.DerivedHomAdjunction.transportHomEquiv_comp_functor_map
+    (derivedHomAdjunctionULift.{uR, max uR uA uM, max uR uA uM + 1} (R := R)).toDerivedHomAdjunction
+    (derivedScalarEquivalence.{uR, max uR uA uM, max uR uA uM + 1} R) _ K.unop _ Z w x
 
-/-- **The inverse component of [stacks 0E1W] as one morphism followed by the scalar
-equivalence.** The inverse component is the component of the scalar-restriction comparison `δ`
+/-- The inverse component of [stacks 0E1W] as one morphism followed by the scalar
+equivalence. The inverse component is the component of the scalar-restriction comparison `δ`
 followed by the image under the scalar equivalence of the `ULift` world of a single morphism, the
 composite of the last three of the four factors of
 `DCAG.DerivedHom.BaseChange.derivedHomRestrictScalarsNatIso_inv_app`. -/
-public theorem derivedHomRestrictScalarsNatIso_inv_app_comp
+theorem derivedHomRestrictScalarsNatIso_inv_app_comp
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
@@ -224,12 +204,10 @@ public theorem derivedHomRestrictScalarsNatIso_inv_app_comp
   rw [derivedHomRestrictScalarsNatIso_inv_app.{uR, uA, uM} f F comparison K M,
     ← Functor.map_comp, ← Functor.map_comp]
 
-/-- **The uncurried inverse component of [stacks 0E1W], valued.** The [stacks 0A63] transpose
-over `R` of the inverse component is the composite of two counits of the scalar equivalence, the
-scalar equivalence of the scalar-restriction comparison `δ`, and one fixed-universe transpose, of
-the comparison of the two derived extensions of scalars followed by the inverse representative
-model comparison and the transported restriction comparison. -/
-public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app
+/-- The transpose, by [stacks 0A63], of the inverse component of [stacks 0E1W] is the composite of
+two counits of the scalar equivalence, the image of the comparison `δ` and one transpose over the
+lifted rings. -/
+theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app
     {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A) :
     letI : (ModuleCat.extendScalars.{uR, uA, max uR uA uM} f).IsLeftAdjoint :=
       (ModuleCat.extendRestrictScalarsAdj.{max uR uM, uR, uA} f).isLeftAdjoint
@@ -325,4 +303,3 @@ public theorem homEquiv_derivedHomRestrictScalarsNatIso_inv_app
     (derivedHomRestrictScalarsNatIso_inv_app_comp.{uR, uA, uM} f F comparison K M)
 
 end DCAG.DerivedHom.BaseChange
-end

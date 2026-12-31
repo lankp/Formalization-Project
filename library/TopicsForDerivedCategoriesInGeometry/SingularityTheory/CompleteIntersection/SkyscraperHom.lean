@@ -138,6 +138,7 @@ side of (3.1) to $E_2^{0,n}$. -/
 theorem isIso_localToGlobalEdge_skyscraperObj (n : ℤ) :
     IsIso (localToGlobalEdge (skyscraperObj X x) (skyscraperObj X x) n) := by
   have hS := derivedCategoryBBounded_isCoherent_skyscraperObj x hx
+  rw [localToGlobalEdge_eq]
   exact isIso_homologyRightDerivedGlobalSectionsEdge_app X _ _ _ _
     (isQuasicoherent_homology_of_derivedCategoryB_isCoherent
       (isCoherent_homology_derivedSheafHom_of_bounded _ _ hS hS))

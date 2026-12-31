@@ -2,101 +2,88 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalCohomology/ArtinianOverLocalRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.FGModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.Descent
+public import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.Algebra.Homology.HomotopyCategory.Plus
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.CategoryTheory.Triangulated.Adjunction
+public import Mathlib.Algebra.Module.LocalizedModule.Exact
+public import Mathlib.Algebra.Polynomial.Module.TensorProduct
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Linear.LinearFunctor
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Mathlib.RingTheory.Flat.Equalizer
 public import Mathlib.RingTheory.Regular.Category
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.RingTheory.KrullDimension.Module
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Criteria
-public import Preliminaries.CommutativeAlgebra.Serre.Reduced
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.GoodElement
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.DimensionDrop
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Module.RegularSequenceExtension
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
+public import Mathlib.RingTheory.TensorProduct.IsBaseChangeRightExact
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Preliminaries.CommutativeAlgebra.Cech.Substrate
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.PowerTorsionFiltration
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.Endomorphisms
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.ChainConditions
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+public import Preliminaries.CommutativeAlgebra.Support.Finite
+public import Preliminaries.DerivedCategories.AdjointsForExactFunctors
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
+public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
+public import Preliminaries.MoreOnAlgebra.ExtendMap
+public import Preliminaries.MoreOnAlgebra.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Ideal.RelationsOfSequence
+public import Preliminaries.MoreOnAlgebra.Localization.Glueing.FormalGlueingFlatIsomorphism
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.DirectSum
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Indecomposable
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import SchemeTheory.LocalCohomology.BaseChange.Coreflection
+public import SchemeTheory.LocalCohomology.LowDegree
 public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.LongExactSequence.Triangulated
-public import Preliminaries.CommutativeAlgebra.Support.Finite
-public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Mathlib.Algebra.Module.LocalizedModule.Exact
-public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
-public import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
-public import Mathlib.RingTheory.Finiteness.Finsupp
-public import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
-public import Mathlib.RingTheory.Localization.Finiteness
-public import Mathlib.RingTheory.Localization.Module
-public import Preliminaries.MoreOnAlgebra.IPowerTorsion
-public import Preliminaries.DerivedCategories.AdjointsForExactFunctors
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Basic
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
-# Local cohomology over a Noetherian local ring is Artinian
-
-Let `A` be a Noetherian local ring with maximal ideal `𝔪`, and let `M` be a finite `A`-module.
-Every local cohomology module `Hⁱ_𝔪(M)` satisfies the descending chain condition.
-
-The proof is an induction on the dimension of the support of `M`. Killing the `𝔪`-primary
-component of `M` changes no local cohomology in positive degrees, so one may assume `𝔪` is not
-associated to `M` and choose an `M`-regular element `x` of `𝔪`; the support of `M/xM` then has
-strictly smaller dimension. From the long exact sequence, the kernel of multiplication by `x` on
-`Hⁱ_𝔪(M)` is a quotient of `Hⁱ⁻¹_𝔪(M/xM)`, which is Artinian by induction, so it has finite
-socle; since `Hⁱ_𝔪(M)` is `𝔪`-power torsion, the finiteness criterion of Tag 08Z8 makes it
-Artinian. Degree zero is separate: there `H⁰_𝔪(M)` embeds in `M` as a finite torsion
-submodule, hence has finite length.
-
-## Implementation notes
-
-The descending chain condition is `IsArtinian`. Local cohomology is the homology of the derived
-local-cohomology functor of Tag 0A6Q, with the module universe independent of the ring
-universe.
-
-The maps of the long exact sequence come from
-`Scheme/DualizingComplexes/LocalCohomology/LongExactSequence/Triangulated.lean`:
-`DCAG.LocalCohomology.localCohomologyModuleMap`, the two `ObjectProperty` instances for the
-derived objects with `I`-power-torsion cohomology, and the middle exactness
-`DCAG.LocalCohomology.exact_localCohomologyModuleMap`. That file is imported
-rather than duplicated.
-
-## References
-
-* [Stacks Project, Tag 0DX0](https://stacks.math.columbia.edu/tag/0DX0)
+# The right adjoint of a linear functor
 -/
 
-@[expose] public noncomputable section
+public section
 
-open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated
-open scoped ZeroObject Pointwise
+namespace CategoryTheory.Adjunction
 
-attribute [local instance] HasDerivedCategory.standard
-
-universe u v w
-
-namespace DCAG.LocalCohomology
-
-/-- The right adjoint of an `R`-linear functor between `R`-linear categories is `R`-linear. -/
-public theorem rightAdjoint_linear
+/-- The right adjoint of a linear functor is linear. -/
+theorem right_adjoint_linear
     {R : Type*} [CommRing R] {C D : Type*} [Category C] [Category D]
-    [Preadditive C] [Preadditive D] [CategoryTheory.Linear R C] [CategoryTheory.Linear R D]
+    [Preadditive C] [Preadditive D] [Linear R C] [Linear R D]
     {F : C ⥤ D} {G : D ⥤ C} [Functor.Linear R F] (adj : F ⊣ G) :
     Functor.Linear R G := by
   constructor
@@ -113,6 +100,4 @@ public theorem rightAdjoint_linear
         (adj.counit.naturality f).symm)
   simp only [Functor.map_smul, Linear.smul_comp]
 
-end DCAG.LocalCohomology
-
-end
+end CategoryTheory.Adjunction

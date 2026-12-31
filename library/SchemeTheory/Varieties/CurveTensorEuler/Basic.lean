@@ -2,25 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CurveTensorEuler/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
 public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Mathlib.AlgebraicGeometry.ResidueField
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOfModules.LocallyFree
 public import SchemeTheory.Varieties.Curve.Defs
 public import SchemeTheory.Varieties.Curve.Degree
 public import SchemeTheory.Varieties.EulerChar.EulerCharacteristic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
-public import Preliminaries.SheavesOfModules.LocallyFree
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The fibre rank of a sheaf of modules at a point
 
-The fibre of a sheaf of modules at a point of a scheme is the tensor product of its stalk with
-the residue field, over the local ring. Its dimension over the residue field is the *fibre
-rank*. At the generic point of an integral scheme this is the generic rank.
+The fibre of a sheaf of modules at a point of a scheme is the tensor product of its stalk with the
+residue field over the local ring. The fibre rank is its dimension over the residue field.
 
 ## Main definitions
 
@@ -81,16 +83,10 @@ no extra hypothesis. What it still owes is the theory, not the vocabulary:
   defining the Euler characteristic — a `finsum`, which is zero on an infinite support — is
   not pinned down. Those finiteness statements are absent: no declaration in this repository
   mentions `AlgebraicGeometry.cohomologyOverField` in its statement.
-* the dévissage induction for coherent modules on a Noetherian scheme, Tags 01YF and 01YG,
-  which is present in `library/SchemeTheory/CohomologyOfSchemes/DevissageNoetherian/Basic.lean` but
-  conditional on two hypotheses, `HasSupportSplitting` and `HasIrreducibleDevissage`, that
-  nothing in this repository discharges.
 
 ## References
 
-* [Stacks Project, Tag 0AYV](https://stacks.math.columbia.edu/tag/0AYV)
 * [Stacks Project, Tag 05P2](https://stacks.math.columbia.edu/tag/05P2)
-* [Stacks Project, Tag 0AYR](https://stacks.math.columbia.edu/tag/0AYR)
 -/
 
 @[expose] public noncomputable section
@@ -102,10 +98,11 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- The dimension over the residue field at `x` of the fibre at `x` of a sheaf of modules:
-the residue field tensored with the stalk, over the local ring at `x`. -/
+/-- The fibre rank of a sheaf of modules `F` at a point `x`: the dimension over `κ(x)` of the tensor
+product of the stalk `F_x` with `κ(x)` over the local ring at `x`. It is `0` if this dimension is
+infinite. -/
 @[sga "1 I 7.5" "more general"]
-public noncomputable def fiberRank {X : Scheme.{u}} (F : X.Modules) (x : X) : ℕ :=
+def fiberRank {X : Scheme.{u}} (F : X.Modules) (x : X) : ℕ :=
   letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val x

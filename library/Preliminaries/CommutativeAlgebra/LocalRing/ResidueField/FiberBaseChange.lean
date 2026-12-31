@@ -2,42 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/LocalRing/ResidueField/FiberBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.IsTensorProduct
 public import Mathlib.RingTheory.LocalRing.ResidueField.Fiber
-public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
-public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
-# The fibre of a base change is the base change of the fibre
+# Fibres and base change
 
-Let `R → S` be a ring map, let `R → R'` be any ring map and let `S'` be the base change
-`R' ⊗_R S`, presented as a pushout square `Algebra.IsPushout R R' S S'`. Let `p ⊆ R` and
-`p' ⊆ R'` be primes with `κ(p) → κ(p')` an extension of residue fields over `R`. This file
-compares the two fibres: `κ(p') ⊗_{R'} S'` is the base change of `κ(p) ⊗_R S` along
-`κ(p) → κ(p')`.
+Let `S' = R' ⊗_R S`, and let `p ⊆ R` and `p' ⊆ R'` be primes with an extension `κ(p) → κ(p')` over
+`R`.
 
 ## Main results
 
-* `Ideal.Fiber.baseChangeAlgEquiv`: the comparison
-  `κ(p') ⊗_{κ(p)} (κ(p) ⊗_R S) ≃ κ(p') ⊗_{R'} S'`.
-* `Ideal.Fiber.isPushout_baseChange`: the square of fibres is a pushout square.
+* `Ideal.Fiber.baseChangeAlgEquiv`: the isomorphism `κ(p') ⊗_{κ(p)} (κ(p) ⊗_R S) ≃ κ(p') ⊗_{R'} S'`.
+* `Ideal.Fiber.isPushout_baseChange`: the square of fibres is a pushout.
 
 ## Implementation notes
 
-The base change is the abstract one, `Algebra.IsPushout R R' S S'`; the model `R' ⊗_R S` is a
-witness by `TensorProduct.isPushout`. The residue field extension is a hypothesis,
-`[Algebra p.ResidueField p'.ResidueField]` with `[IsScalarTower R p.ResidueField p'.ResidueField]`,
-and `p'.LiesOver p` is not assumed.
-
-The algebra structure `Algebra.TensorProduct.rightAlgebra` of the fibre over its second factor is
-a local instance here, as in Mathlib's files about fibres. The algebra structure
-`Ideal.Fiber.baseChangeAlgebra` and the scalar tower `Ideal.Fiber.isScalarTower_baseChange` depend
-on the chosen pushout square and are not global instances; they must be introduced with `let` and
-`have` before `Ideal.Fiber.isPushout_baseChange` is used.
+`Ideal.Fiber.baseChangeAlgebra` and `Ideal.Fiber.isScalarTower_baseChange` depend on the pushout
+square and are not global instances.
 
 ## References
 
@@ -67,9 +52,8 @@ variable [Algebra p.ResidueField p'.ResidueField]
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **The fibre commutes with base change.** For `S' = R' ⊗_R S` and primes `p' ⊆ R'` over
-`p ⊆ R`, the fibre `κ(p') ⊗_{R'} S'` of `S'/R'` over `p'` is the base change along
-`κ(p) → κ(p')` of the fibre `κ(p) ⊗_R S` of `S/R` over `p`. -/
+/-- For `S' = R' ⊗_R S` and primes `p' ⊆ R'` over `p ⊆ R`, the fibre `κ(p') ⊗_{R'} S'` of `S'/R'`
+over `p'` is the base change along `κ(p) → κ(p')` of the fibre `κ(p) ⊗_R S` of `S/R` over `p`. -/
 noncomputable def baseChangeAlgEquiv :
     p'.ResidueField ⊗[p.ResidueField] (p.Fiber S) ≃ₐ[p'.ResidueField] p'.Fiber S' :=
   haveI : Algebra.IsPushout R S R' S' := Algebra.IsPushout.symm inferInstance
@@ -132,9 +116,8 @@ theorem algebraMap_baseChange_includeRight (s : S) :
       = (Algebra.TensorProduct.includeRight : S' →ₐ[R'] p'.Fiber S') (algebraMap S S' s) :=
   RingHom.congr_fun (algebraMap_baseChange_comp_includeRight R R' S S' p p') s
 
-/-- **The square of fibres is a pushout square.** For `S' = R' ⊗_R S` and primes `p' ⊆ R'` over
-`p ⊆ R`, the fibre of `S'/R'` over `p'` is the base change of the fibre of `S/R` over `p` along
-the residue field extension `κ(p) → κ(p')`. -/
+/-- For `S' = R' ⊗_R S` and primes `p' ⊆ R'` over `p ⊆ R`, the fibre of `S'/R'` over `p'` is the
+base change of the fibre of `S/R` over `p` along the residue field extension `κ(p) → κ(p')`. -/
 theorem isPushout_baseChange :
     Algebra.IsPushout p.ResidueField p'.ResidueField (p.Fiber S) (p'.Fiber S') :=
   Algebra.IsPushout.of_equiv (baseChangeAlgEquiv R R' S S' p p') rfl
@@ -142,5 +125,3 @@ theorem isPushout_baseChange :
 end
 
 end Ideal.Fiber
-
-end

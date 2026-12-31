@@ -2,39 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/Normal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Unramified.LocalStructure
 public import Preliminaries.CommutativeAlgebra.GeometricallyNormal.TFAE
 
-import Preliminaries.Tags.StacksAttribute
-
 /-!
-# A smooth algebra over a normal ring is normal
-
-Proof of `Algebra.isNormalRing_of_smooth` (Stacks 033C): if `R → S` is a smooth ring map and `R`
-is a normal ring, then `S` is a normal ring.
-
-Normality is local on `S`, and locally on `S` a smooth algebra is standard étale over a polynomial
-ring: every prime `q` of `S` has an `f ∉ q` with `S_f` standard étale over `R[x₁, …, xₙ]`
-(`Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial`). The polynomial ring is normal
-(Lemma 00H1, `isNormalRing_mvPolynomial`), an étale algebra over a normal ring is normal
-(`IsNormalRing.of_etale`), and `S_q` is a localization of `S_f`.
+# Smooth algebras over a normal ring
 
 ## Main results
 
-* `IsNormalRing.of_forall_exists_away`: normality of `S` is detected on basic opens around each
-  prime.
+* `IsNormalRing.of_forall_exists_away`: a ring is normal if every prime has a normal basic open
+  neighbourhood.
 * `Algebra.isNormalRing_of_smooth`: a smooth algebra over a normal ring is normal.
-
-## Implementation notes
-
-The ring map is an `Algebra R S` instance and its smoothness is `Algebra.Smooth R S`, as for the
-reduced analogue `Algebra.isReduced_of_smooth` (Stacks 033B). Normality is the library's
-`IsNormalRing` (Definition 00GV): every localization at a prime is an integrally closed domain, so
-a normal ring need not be a domain.
 
 ## References
 
@@ -61,8 +42,8 @@ theorem IsNormalRing.of_forall_exists_away {S : Type*} [CommRing S]
   exact (hT.isLocalization (q.primeCompl.map (algebraMap S (Localization.Away f)))
     (Localization.AtPrime q)).of_isLocalRing
 
-/-- **Stacks 033C.** A smooth algebra over a normal ring is a normal ring. -/
-@[stacks 033C, sga "1 II 3.1" "normal, O_y ⇒ O_x"]
+/-- A smooth algebra over a normal ring is a normal ring. See also [SGA, 1 II 3.1]. -/
+@[stacks 033C]
 theorem Algebra.isNormalRing_of_smooth (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.Smooth R S] (hR : IsNormalRing R) : IsNormalRing S := by
   refine IsNormalRing.of_forall_exists_away fun q _ ↦ ?_

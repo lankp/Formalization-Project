@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Cohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Abelian.Basic
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.ProductCoproduct
-public import Preliminaries.DifferentialGradedAlgebra.Abelian.AbelianComplete
 
 /-! # The cohomology of a differential graded algebra
 
@@ -28,17 +26,6 @@ the differentials of the homogeneous elements of degree `k - 1`.
 
 * `DifferentialGradedAlgebra.Cohomology.mk_eq_mk_iff`: two cocycles have the same class exactly
   when their difference is a coboundary.
-
-## Implementation notes
-
-The cocycles and the coboundaries are taken inside the homogeneous pieces `A.grading k`, so that
-`H^k(A)` is a quotient of a subtype of `A.grading k` and no cohomology of the underlying cochain
-complex is involved. This is the form in which the cohomology is used as the source of the
-canonical map to the derived graded endomorphisms of a differential graded bimodule
-([Stacks, Tag 09R9]).
-
-As everywhere in this chapter's differential graded interface, the base ring and the algebra live
-in a single universe `u`, following the `DifferentialGradedAlgebra` encoding of Stacks Tag 09JJ.
 
 ## References
 
@@ -62,7 +49,7 @@ difference is the differential of a homogeneous element of degree `k - 1`. -/
 def cohomologySetoid (A : DifferentialGradedAlgebra R) (k : ℤ) : Setoid (A.Cocycle k) where
   r a b := ∃ c : A.grading (k - 1), (a.1 : A.A) - b.1 = A.d c
   iseqv :=
-    { refl := fun a => ⟨0, by simp⟩
+    { refl := fun a ↦ ⟨0, by simp⟩
       symm := by
         rintro a b ⟨c, hc⟩
         exact ⟨-c, by simpa only [Submodule.coe_neg, map_neg, neg_sub] using congrArg Neg.neg hc⟩

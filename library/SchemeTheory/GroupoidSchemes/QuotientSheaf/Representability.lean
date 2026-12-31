@@ -2,12 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/QuotientSheaf/Representability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Preliminaries.Categories.FibredOneMorphism
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
 public import Preliminaries.SitesAndSheaves.Stackification.UniversalProperty
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheaf
 
 /-!
@@ -57,7 +59,7 @@ theorem sourceMap_comp_yonedaMap (F : C ⥤ Over S) {R U M : Over S} (j : PreRel
       targetMap F j ≫ F.op.whiskerLeft (yoneda.map f) := by
   ext X r
   change r ≫ j.source ≫ f = r ≫ j.target ≫ f
-  exact congrArg (fun k => r ≫ k) hf.symm
+  exact congrArg (fun k ↦ r ≫ k) hf.symm
 
 /-- The descent to the quotient presheaf of the map of functors of points of a morphism
 `f : U ⟶ M` equalizing the source and the target of a pre-relation. -/
@@ -81,47 +83,29 @@ theorem quotientPresheafToPoints_isLocallyInjective (J : GrothendieckTopology C)
     (hR : Presheaf.IsLocallySurjective J
       (F.op.whiskerLeft (yoneda.map (pullback.lift j.target j.source hf)))) :
     Presheaf.IsLocallyInjective J (quotientPresheafToPoints F j f hf) := by
-  let π := toQuotientPresheaf F j
-  let θ := quotientPresheafToPoints F j f hf
-  let ρ := F.op.whiskerLeft (yoneda.map (pullback.lift j.target j.source hf))
   refine ⟨fun {X} a b hab ↦ ?_⟩
-  have hπ : Function.Surjective (π.app X) :=
-    (epi_iff_surjective _).mp ((NatTrans.epi_iff_epi_app π).mp inferInstance X)
-  obtain ⟨x, hx⟩ := hπ a
-  obtain ⟨y, hy⟩ := hπ b
-  have hθ (z) : θ.app X (π.app X z) = (F.op.whiskerLeft (yoneda.map f)).app X z := by
-    simpa [π, θ] using congrArg (fun η => η.app X z)
-      (toQuotientPresheaf_comp_quotientPresheafToPoints F j f hf)
-  have hxy : (F.op.whiskerLeft (yoneda.map f)).app X x =
-      (F.op.whiskerLeft (yoneda.map f)).app X y := by
-    rw [← hθ x, ← hθ y, hx, hy]
-    exact hab
-  have hxy' : x ≫ f = y ≫ f := by simpa using hxy
-  apply J.superset_covering ?_
-    (Presheaf.imageSieve_mem J ρ (pullback.lift x y hxy'))
+  obtain ⟨x, rfl⟩ := quotientProjection_surjective F j X a
+  obtain ⟨y, rfl⟩ := quotientProjection_surjective F j X b
+  have hθ (z : F.obj X.unop ⟶ U) :
+      (quotientPresheafToPoints F j f hf).app X ((toQuotientPresheaf F j).app X z) = z ≫ f :=
+    congrArg (fun η ↦ η.app X z) (toQuotientPresheaf_comp_quotientPresheafToPoints F j f hf)
+  have hxy : x ≫ f = y ≫ f := (hθ x).symm.trans (hab.trans (hθ y))
+  refine J.superset_covering ?_ (Presheaf.imageSieve_mem J
+    (F.op.whiskerLeft (yoneda.map (pullback.lift j.target j.source hf)))
+    (pullback.lift x y hxy : F.obj X.unop ⟶ _))
   rintro Y g ⟨r, hr⟩
-  have hr' : r ≫ pullback.lift j.target j.source hf =
-      F.map g ≫ pullback.lift x y hxy' := by simpa [ρ, points] using hr
+  have hr' : r ≫ pullback.lift j.target j.source hf = F.map g ≫ pullback.lift x y hxy := hr
   have htarget : r ≫ j.target = F.map g ≫ x := by
-    simpa [Category.assoc, pullback.lift_fst] using
-      congrArg (fun k => k ≫ pullback.fst f f) hr'
+    simpa only [Category.assoc, pullback.lift_fst] using congrArg (· ≫ pullback.fst f f) hr'
   have hsource : r ≫ j.source = F.map g ≫ y := by
-    simpa [Category.assoc, pullback.lift_snd] using
-      congrArg (fun k => k ≫ pullback.snd f f) hr'
-  have hrel : π.app (op Y) ((targetMap F j).app (op Y) r) =
-      π.app (op Y) ((sourceMap F j).app (op Y) r) := by
-    simpa [π] using (congrArg (fun η => η.app (op Y) r)
-      (coequalizer.condition (sourceMap F j) (targetMap F j))).symm
-  change (quotientPresheaf F j).map g.op a = (quotientPresheaf F j).map g.op b
-  rw [← hx, ← hy, ← NatTrans.naturality_apply π g.op x, ← NatTrans.naturality_apply π g.op y]
-  calc
-    π.app (op Y) ((points F U).map g.op x) =
-        π.app (op Y) ((targetMap F j).app (op Y) r) := by
-      congr 1
-      simpa [targetMap, points] using htarget.symm
-    _ = π.app (op Y) ((sourceMap F j).app (op Y) r) := hrel
-    _ = π.app (op Y) ((points F U).map g.op y) :=
-      congrArg (fun z => π.app (op Y) z) (by simpa [sourceMap, points] using hsource)
+    simpa only [Category.assoc, pullback.lift_snd] using congrArg (· ≫ pullback.snd f f) hr'
+  have hrel : (toQuotientPresheaf F j).app (op Y) (r ≫ j.source) =
+      (toQuotientPresheaf F j).app (op Y) (r ≫ j.target) :=
+    congrArg (fun η ↦ η.app (op Y) r) (coequalizer.condition (sourceMap F j) (targetMap F j))
+  rw [htarget, hsource] at hrel
+  change (quotientPresheaf F j).map g.op _ = (quotientPresheaf F j).map g.op _
+  rw [← NatTrans.naturality_apply, ← NatTrans.naturality_apply]
+  exact hrel.symm
 
 variable (J : GrothendieckTopology C) [HasSheafify J (Type u)]
 
@@ -156,39 +140,35 @@ theorem isIso_quotientSheafToPoints (F : C ⥤ Over S) {R U M : Over S} (j : Pre
     (hR : Presheaf.IsLocallySurjective J
       (F.op.whiskerLeft (yoneda.map (pullback.lift j.target j.source hf)))) :
     IsIso (quotientSheafToPoints J F j f hf hM) := by
-  let π := toQuotientPresheaf F j
   let θ := quotientPresheafToPoints F j f hf
-  let ff := F.op.whiskerLeft (yoneda.map f)
-  let A : Sheaf J (Type u) := ⟨points F M, hM⟩
-  let Q := quotientSheaf J F j
-  let η := toSheafify J (quotientPresheaf F j)
-  let q : Q ⟶ A := quotientSheafToPoints J F j f hf hM
-  let _ : Presheaf.IsLocallySurjective J ff := hU
-  have hπθ : π ≫ θ = ff := toQuotientPresheaf_comp_quotientPresheafToPoints F j f hf
-  let _ : Presheaf.IsLocallySurjective J θ :=
+  let q := quotientSheafToPoints J F j f hf hM
+  have hπθ := toQuotientPresheaf_comp_quotientPresheafToPoints F j f hf
+  have hηq : toSheafify J (quotientPresheaf F j) ≫ q.hom = θ := toSheafify_sheafifyLift ..
+  have : Presheaf.IsLocallySurjective J θ :=
     Presheaf.isLocallySurjective_of_isLocallySurjective_fac J hπθ
-  let _ : Presheaf.IsLocallyInjective J θ :=
-    quotientPresheafToPoints_isLocallyInjective J F j f hf hR
-  have hq : toQuotientSheaf J F j ≫ q.hom = ff :=
-    toQuotientSheaf_comp_quotientSheafToPoints J F j f hf hM
-  have hηq : η ≫ q.hom = θ := by
-    apply (cancel_epi π).1
-    exact hq.trans hπθ.symm
-  obtain ⟨g, hg, -⟩ := Presheaf.existsUnique_hom_of_isLocallyBijective J θ η Q.property
-  have hqgFac : toQuotientSheaf J F j ≫ (q ≫ (⟨g⟩ : A ⟶ Q)).hom = toQuotientSheaf J F j := by
-    change toQuotientSheaf J F j ≫ q.hom ≫ g = π ≫ η
-    rw [← Category.assoc, hq, ← hg, ← Category.assoc]
-    exact congrArg (· ≫ g) hπθ.symm
-  have hqg : q.hom ≫ g = 𝟙 Q.obj := by
-    have hd := quotientSheafDesc_unique J F j Q (toQuotientSheaf J F j)
-      (sourceMap_toQuotientSheaf J F j)
-    exact congrArg (fun t : Q ⟶ Q => t.hom)
-      ((hd _ hqgFac).trans (hd (𝟙 Q) (Category.comp_id _)).symm)
-  obtain ⟨k, -, hkunique⟩ := Presheaf.existsUnique_hom_of_isLocallyBijective J θ θ hM
-  have hkg : g ≫ q.hom = 𝟙 A.obj :=
-    (hkunique (g ≫ q.hom) (by change θ ≫ g ≫ q.hom = θ; rw [← Category.assoc, hg, hηq])).trans
-      (hkunique (𝟙 A.obj) (Category.comp_id θ)).symm
-  exact (Iso.mk q (⟨g⟩ : A ⟶ Q) (Sheaf.hom_ext hqg) (Sheaf.hom_ext hkg)).isIso_hom
+  have := quotientPresheafToPoints_isLocallyInjective J F j f hf hR
+  obtain ⟨g, hg, -⟩ := Presheaf.existsUnique_hom_of_isLocallyBijective J θ
+    (toSheafify J (quotientPresheaf F j)) (quotientSheaf J F j).property
+  obtain ⟨k, -, hk⟩ := Presheaf.existsUnique_hom_of_isLocallyBijective J θ θ hM
+  refine ⟨⟨g⟩, Sheaf.hom_ext (sheafify_hom_ext J _ _ (quotientSheaf J F j).property ?_),
+    Sheaf.hom_ext ((hk _ ?_).trans (hk (𝟙 _) (Category.comp_id θ)).symm)⟩
+  · change toSheafify J _ ≫ q.hom ≫ g = toSheafify J _ ≫ 𝟙 _
+    rw [reassoc_of% hηq, hg, Category.comp_id]
+  · change θ ≫ g ≫ q.hom = θ
+    rw [reassoc_of% hg, hηq]
+
+/-- Under the hypotheses of `isIso_quotientSheafToPoints`, the quotient sheaf `U/R` is isomorphic to
+the functor of points of `M`, compatibly with the maps from `U`. -/
+theorem quotientSheaf_isRepresentedBy_of_locallySurjective (F : C ⥤ Over S) {R U M : Over S}
+    (j : PreRelation R U) (f : U ⟶ M) (hf : j.target ≫ f = j.source ≫ f)
+    (hM : Presheaf.IsSheaf J (points F M))
+    (hU : Presheaf.IsLocallySurjective J (F.op.whiskerLeft (yoneda.map f)))
+    (hR : Presheaf.IsLocallySurjective J
+      (F.op.whiskerLeft (yoneda.map (pullback.lift j.target j.source hf)))) :
+    ∃ q : quotientSheaf J F j ⟶ (⟨points F M, hM⟩ : Sheaf J (Type u)),
+      IsIso q ∧ toQuotientSheaf J F j ≫ q.hom = F.op.whiskerLeft (yoneda.map f) :=
+  ⟨quotientSheafToPoints J F j f hf hM, isIso_quotientSheafToPoints J F j f hf hM hU hR,
+    toQuotientSheaf_comp_quotientSheafToPoints J F j f hf hM⟩
 
 end DCAG.Groupoids
 

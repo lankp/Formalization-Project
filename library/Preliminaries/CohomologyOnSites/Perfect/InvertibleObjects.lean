@@ -2,33 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
-public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactor
-public import Preliminaries.ModulesOnSites.Sheaf.TrivialRingSheafModules
-public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandNoSliceSheafify
-public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictColimits
-public import Preliminaries.DerivedCategories.InternalHomComplex
-public import Preliminaries.Categories.Monoidal.Rigid
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LeftDualLocalDualBasis
-public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 public import Mathlib.Algebra.Homology.Monoidal
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 public import Mathlib.CategoryTheory.GradedObject.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
-public import Preliminaries.ModulesOnSites.Sheaf.CoproductSheafification
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal
-public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatFinitelyPresentedSummands
+public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
+public import Preliminaries.Categories.Monoidal.Rigid
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLiftingOverASlice
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalNullHomotopy
+public import Preliminaries.CohomologyOnSites.DerivedTensor.OnARingedSite
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedCategory
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
+public import Preliminaries.CohomologyOnSites.Slice.RestrictionOfComplexes
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Functoriality
+public import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.ModulesOnSites.OverFunctorFree
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.CoproductSheafification
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandNoSliceSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleSummandSheafify
+public import Preliminaries.ModulesOnSites.Sheaf.MonoidalStrictColimits
+public import Preliminaries.ModulesOnSites.Sheaf.RingSheafProductFactor
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionMonoidal
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
+public import Preliminaries.ModulesOnSites.Sheaf.TrivialRingSheafModules
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.ZeroDifferentialCoproduct
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.LeftDualLocalDualBasis
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 import Preliminaries.Tags.StacksAttribute
 
 /-!

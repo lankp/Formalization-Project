@@ -10,6 +10,7 @@ public import Preliminaries.MoreOnAlgebra.ExtendScalars.DerivedHomology
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
 public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.BaseChange
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedFibre
 public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
@@ -34,19 +35,6 @@ universe u
 namespace CochainComplex.DerivedExtensionScalars
 
 variable {R S : Type u} [CommRing R] [CommRing S]
-
-/-- Derived extension of scalars along a flat ring map preserves boundedness below. -/
-theorem isGE_totalDerivedExtensionScalars_obj_of_flat (f : R →+* S) (hf : f.Flat)
-    (K : DerivedCategory (ModuleCat.{u} R)) (a : ℤ) (hK : K.IsGE a) :
-    ((totalDerivedExtensionScalars.{u, u, u} f).functor.obj K).IsGE a := by
-  let := f.toAlgebra
-  refine (DerivedCategory.isGE_iff _ a).2 fun i hi => ?_
-  refine IsZero.of_iso ?_ (derivedExtensionScalarsHomologyIso.{u, u, u} f hf K i)
-  have : Subsingleton ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K) :=
-    ModuleCat.subsingleton_of_isZero ((DerivedCategory.isGE_iff K a).1 hK i hi)
-  change IsZero (ModuleCat.of S (TensorProduct R S
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) i).obj K)))
-  exact ModuleCat.isZero_of_subsingleton _
 
 /-- Derived extension of scalars along a faithfully flat ring map reflects boundedness below. -/
 theorem isGE_of_isGE_totalDerivedExtensionScalars_obj (f : R →+* S) (hf : f.FaithfullyFlat)

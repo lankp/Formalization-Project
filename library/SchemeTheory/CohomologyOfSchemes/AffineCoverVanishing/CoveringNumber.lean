@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/AffineCoverVanishing/CoveringNumber.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,25 +13,11 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # The affine covering number of an open subscheme
 
-The affine covering number `t(U)` of an open subscheme `U` of a scheme `X` is the least number
-of affine opens needed to cover `U`.
-
-## Main definitions
-
-* `AlgebraicGeometry.minimalAffineCoverCardinality`: the affine covering number.
-
-## Main results
-
-* `AlgebraicGeometry.exists_fin_affine_cover_of_isCompact`: a quasi-compact open has a finite
-  affine open cover.
-* `AlgebraicGeometry.exists_affine_cover_card_eq`: the infimum defining the affine covering
-  number of a quasi-compact open is attained.
-
-## Implementation notes
-
-Finite covers are indexed by `Fin n`, and the covering number is the infimum of the set of such
-`n`. If `U` has no finite affine open cover the infimum convention gives zero, so results about
-the covering number assume `U` quasi-compact.
+* `AlgebraicGeometry.minimalAffineCoverCardinality`: the least number of affine opens that cover an
+  open subscheme.
+* `AlgebraicGeometry.exists_fin_affine_cover_of_isCompact`,
+  `AlgebraicGeometry.exists_affine_cover_card_eq`: a quasi-compact open subscheme has a finite
+  affine open covering, and one whose number of members is the affine covering number.
 
 ## References
 
@@ -70,13 +57,35 @@ theorem exists_fin_affine_cover_of_isCompact {X : Scheme.{u}} (U : X.Opens)
     refine iSup_le fun V ↦ iSup_le fun hV ↦ ?_
     exact le_iSup_of_le (e ⟨V, hV⟩) (by simp)
 
-/-- The infimum defining the affine covering number of a quasi-compact open subscheme is
-attained: there is an affine open cover indexed by `Fin (t U)`. -/
+/-- A quasi-compact open subscheme has an affine open covering whose number of members is the affine
+covering number. -/
 theorem exists_affine_cover_card_eq {X : Scheme.{u}} (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
     ∃ V : Fin (minimalAffineCoverCardinality U) → X.Opens,
       (∀ i, IsAffineOpen (V i)) ∧ iSup V = U :=
   Nat.sInf_mem (exists_fin_affine_cover_of_isCompact U hU)
+
+/-- A quasi-compact open subscheme with affine covering number zero is empty. -/
+theorem eq_bot_of_minimalAffineCoverCardinality_eq_zero {X : Scheme.{u}} (U : X.Opens)
+    (hU : IsCompact (U : Set X)) (h : minimalAffineCoverCardinality U = 0) : U = ⊥ := by
+  have hcover := exists_affine_cover_card_eq U hU
+  rw [h] at hcover
+  obtain ⟨V, -, hV⟩ := hcover
+  simpa using hV.symm
+
+/-- A nonempty finite intersection of quasi-compact opens contained in a quasi-separated open is
+quasi-compact. -/
+theorem isCompact_finset_inf {X : Scheme.{u}} {ι : Type*} {Z : X.Opens}
+    (hZ : IsQuasiSeparated (Z : Set X)) (V : ι → X.Opens) (hVZ : ∀ i, V i ≤ Z)
+    (hVc : ∀ i, IsCompact ((V i : X.Opens) : Set X)) {J : Finset ι} (hJ : J.Nonempty) :
+    IsCompact ((J.inf V : X.Opens) : Set X) := by
+  classical
+  induction hJ using Finset.Nonempty.cons_induction with
+  | singleton a => simpa using hVc a
+  | cons a s ha hs ih =>
+    obtain ⟨b, hb⟩ := hs
+    rw [Finset.inf_cons]
+    exact hZ _ _ (hVZ a) (V a).2 (hVc a) ((Finset.inf_le hb).trans (hVZ b)) (s.inf V).2 ih
 
 end AlgebraicGeometry
 

@@ -2,53 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjTwists/Statement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedDegreeColimits
+public import Preliminaries.ModulesOnSites.RelativeProjTwists.RingedSite
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistSectionRing
 public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Basic
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwists.DegreeSection
-public import Preliminaries.ModulesOnSites.RelativeProjTwists.RingedSite
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 
 /-!
-# The twists on a relative projective spectrum: the statement, and its chart formulas
+# The twists on a relative projective spectrum and their chart formulas
 
 Let `S` be a scheme and `A` a commutative, nonnegatively graded, quasi-coherent graded
-`𝒪_S`-algebra — Situation 01NN, in the sheaf-level form
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra`. Tag 01NR asserts that the
-graded twists on the projective spectra of the affine section rings of `A` glue to a
-quasi-coherent sheaf of graded algebras on the relative Proj of `A`, that the homogeneous
-section maps glue with them, and that the resulting structure is unique up to a unique
-compatible isomorphism.
-
-`TwistData` is the complete structure Tag 01NR describes; `ChartData` and `IsGradedChartIso` are
-its affine-chart half, and `IsUniqueTwistData` and `DeterminesChartIso` are its two uniqueness
-assertions. The chart formulas for the product and for the unit, in every integer degree and on
-every open of every chart, hold for an arbitrary `TwistData`.
+`𝒪_S`-algebra. `TwistData` is the structure of [Stacks, Tag 01NR]: the twists on the relative
+`Proj`, glued from those of the charts, with their products and with the sections of homogeneous
+elements. `ChartData` and `IsGradedChartIso` are its part on the affine charts; `IsUniqueTwistData`
+and `DeterminesChartIso` are its two uniqueness assertions.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.absoluteTwistProduct` and
-  `absoluteTwistUnit`: the canonical product and unit of local sections of the twists on an
-  absolute Proj.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.SchemeGradedAlgebra`: a sheaf of graded algebras
-  on a scheme, read as one on the scheme's ringed site.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData` and `ChartData.mapSection`: the
-  degreewise identifications of the glued twists with the absolute twists on an affine chart,
-  and the resulting comparison on sections.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.IsGradedChartIso`: the condition that those
-  identifications respect the product and the unit.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData`: the full structure of Tag 01NR.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.absoluteTwistProduct` and `absoluteTwistUnit`: the
+  canonical product and unit of local sections of the twists on an absolute Proj.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.SchemeGradedAlgebra`: A sheaf of graded algebras on a
+  scheme.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData` and `ChartData.mapSection`: the degreewise
+  identifications of the glued twists with the absolute twists on an affine chart, and the resulting
+  comparison on sections.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.IsGradedChartIso`: The chart identifications are
+  isomorphisms of graded algebras: they send the product and the unit of the absolute twists to
+  those of the glued algebra, on every open of every chart and in every degree.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData`: The twists on a relative Proj: the glued
+  quasi-coherent graded algebra, its identifications with the absolute twists on every affine chart,
+  and the homogeneous-section map together with its chart description.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData.chartIso_mul`: the chart
-  identifications carry the canonical product of absolute twist sections to the product of the
-  glued algebra, in all integer degrees.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData.chartIso_one`: the same for the unit
-  in degree zero.
+* `DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData.chartIso_one`: The chart identifications of a
+  `TwistData` preserve the unit in degree zero.
 
 ## References
 
@@ -65,7 +58,6 @@ every open of every chart, hold for an arbitrary `TwistData`.
 open CategoryTheory TopologicalSpace Opposite
 open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
-open DCAG.AlgebraicGeometry.ProjTwistSections
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.AlgebraicGeometry.RelativeProj
 open scoped TensorProduct
@@ -82,7 +74,7 @@ variable {R : Type u} {σ : Type w} [CommRing R] [SetLike σ R] [AddSubgroupClas
 /-- The canonical product of two local sections of the absolute Proj twists: tensor the two
 sections, push into the sheafified tensor product, then apply the multiplication map
 `𝒪(i) ⊗ 𝒪(j) ⟶ 𝒪(i + j)`. -/
-public abbrev absoluteTwistProduct (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
+abbrev absoluteTwistProduct (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 i).val.obj (op V)) (b : (twistingSheaf 𝒜 j).val.obj (op V)) :
     (twistingSheaf 𝒜 (i + j)).val.obj (op V) :=
   (DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap 𝒜 i j).val.app
@@ -91,9 +83,9 @@ public abbrev absoluteTwistProduct (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜
       (twistingSheaf 𝒜 i) (twistingSheaf 𝒜 j) (op V)
       (a ⊗ₜ[(AlgebraicGeometry.Proj 𝒜).presheaf.obj (op V)] b))
 
-/-- The unit section of the degree-zero absolute Proj twist on an open: the restriction of the
-global section attached to the homogeneous element `1` of degree `0`. -/
-public abbrev absoluteTwistUnit (V : (AlgebraicGeometry.Proj 𝒜).Opens) :
+/-- The unit section of the twist `𝒪(0)` on an open: the restriction of the global section of `1`.
+-/
+abbrev absoluteTwistUnit (V : (AlgebraicGeometry.Proj 𝒜).Opens) :
     (twistingSheaf 𝒜 0).val.obj (op V) :=
   (twistingSheaf 𝒜 0).val.map (homOfLE le_top).op
     (degreeSection 𝒜 0 ⟨1, SetLike.one_mem_graded 𝒜⟩)
@@ -107,13 +99,13 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
-/-- A sheaf of graded algebras on a scheme, read as one on the scheme's ringed site. -/
-public abbrev SchemeGradedAlgebra (X : Scheme.{u}) : Type (u + 1) :=
+/-- A sheaf of graded algebras on a scheme. -/
+abbrev SchemeGradedAlgebra (X : Scheme.{u}) : Type (u + 1) :=
   SheafOfModules.GradedAlgebra.{u, u}
     (DCAG.CategoryTheory.RingedSite.ofScheme X).ringSheaf
 
 /-- The graded-algebra identifications on the projective-spectrum charts of a relative Proj. -/
-public structure ChartData (algebra : SchemeGradedAlgebra (relativeProj A).scheme) where
+structure ChartData (algebra : SchemeGradedAlgebra (relativeProj A).scheme) where
   /-- A projective-spectrum chart is an open immersion. -/
   chart_isOpenImmersion (U : S.Opens) (hU : IsAffineOpen U) :
     IsOpenImmersion ((relativeProj A).chart U hU)
@@ -132,7 +124,7 @@ variable {A}
 
 /-- The section comparison induced by a chart identification, with sections of the restriction
 identified with sections on the image open. -/
-public def ChartData.mapSection {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
+def ChartData.mapSection {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
     (D : ChartData A algebra) (U : S.Opens) (hU : IsAffineOpen U) (n : ℤ)
     (V : (AlgebraicGeometry.Proj (A.grading U)).Opens)
     (a : (twistingSheaf (A.grading U) n).val.obj (op V)) :
@@ -143,10 +135,10 @@ public def ChartData.mapSection {algebra : SchemeGradedAlgebra (relativeProj A).
     ((relativeProj A).chart U hU) (algebra.piece n) V).hom
       ((D.chartIso U hU n).inv.val.app (op V) a)
 
-/-- The chart identifications are identifications of graded algebras when they carry the
-canonical product and unit of the absolute twists to those of the glued algebra, on every open
-of every chart and in every integer degree. -/
-public def IsGradedChartIso {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
+/-- The chart identifications are isomorphisms of graded algebras: they send the product and the
+unit of the absolute twists to those of the glued algebra, on every open of every chart and in every
+degree. -/
+def IsGradedChartIso {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
     (D : ChartData A algebra) : Prop :=
   (∀ (U : S.Opens) (hU : IsAffineOpen U) (i j : ℤ)
       (V : (AlgebraicGeometry.Proj (A.grading U)).Opens)
@@ -168,7 +160,7 @@ variable (A)
 /-- The twists on a relative Proj: the glued quasi-coherent graded algebra, its identifications
 with the absolute twists on every affine chart, and the homogeneous-section map together with
 its chart description. -/
-public structure TwistData where
+structure TwistData where
   /-- The integer-graded sheaf of algebras on the relative Proj. -/
   algebra : SchemeGradedAlgebra (relativeProj A).scheme
   /-- Every homogeneous twist is quasi-coherent. -/
@@ -227,7 +219,7 @@ public theorem chartIso_mul (U : S.Opens) (hU : IsAffineOpen U) (i j : ℤ)
 
 /-- The chart identifications of a `TwistData` preserve the unit in degree zero. -/
 @[stacks 01NR "the unit on affine charts"]
-public theorem chartIso_one (U : S.Opens) (hU : IsAffineOpen U)
+theorem chartIso_one (U : S.Opens) (hU : IsAffineOpen U)
     (V : (AlgebraicGeometry.Proj (A.grading U)).Opens) :
     letI := D.chartData.chart_isOpenImmersion U hU
     D.chartData.mapSection U hU 0 V (absoluteTwistUnit (A.grading U) V) =
@@ -239,5 +231,3 @@ end TwistData
 end Relative
 
 end DCAG.AlgebraicGeometry.RelativeProjTwists
-
-end

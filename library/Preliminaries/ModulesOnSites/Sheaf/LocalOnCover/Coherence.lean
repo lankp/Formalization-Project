@@ -2,84 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LocalOnCover/Coherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; names of modules. It was
+changed by Pat Lank in 2026.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.CoversTop.Over
+public import Preliminaries.ModulesOnSites.Sheaf.Relocalization
 public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
+import Preliminaries.ModulesOnSites.Topologies.CoherentKernelOnSite
 
 /-!
-# Coherence of a sheaf of modules is local on a covering family
-
-Stacks 03DN asserts that each of the local conditions of Stacks 03DL may be tested on the
-members of any family covering the final object.  This file proves the clause for coherence:
-a sheaf of modules on a ringed site is coherent exactly when its restrictions to the members
-of some covering family are coherent on the localized ringed sites.
-
-Coherence is two conditions, and both have to travel.  Finite type of the underlying presheaf
-of modules travels by restricting a finite generating family along an arrow of the slice, and
-descends because a covering family of covering families covers; this is
-`isFiniteType_over` and `isFiniteType_of_over` below.  The sheaf of relations among a
-finite family of sections is a presheaf on an iterated slice site, and the whole difficulty is
-that the same relations can be read on three sites — over the base object, over a member of
-the covering family, and over the iterated slice — which are identified by
-`Over.iteratedSliceEquiv`.  Since that identification is an equivalence of sites which is a
-dense subsite in both directions, finite type of a presheaf of modules is carried across it by
-`isFiniteType_pushforward_of_equiv`, and the three readings of the relations presheaf are
-compared by the three objectwise-identity isomorphisms
-`relationsIteratedSliceIso`, `relationsIteratedSliceSymmIso` and `relationsRestrictIso`.
+# Coherence is local on a covering
 
 ## Main results
 
-* `DCAG.SheafOfModules.isCoherentOnSite_over`: coherence passes to the slice site over every
-  object.  This is the site-level heredity of coherence, the analogue for
-  `SheafOfModules.IsCoherentOnSite` of `DCAG.SheafOfModules.IsCoherentOn.mono`.
-* `DCAG.SheafOfModules.isCoherentOnSite_of_coversTop`: coherence of the restrictions to the
-  members of a family covering the final object implies coherence.
-* `DCAG.SheafOfModules.isCoherentOnSite_iff_exists_cover_isCoherentOnSite`: coherence is
-  equivalent to coherence of the restrictions to the members of some covering family of the
-  final object.  This is Stacks 03DN for coherence.
-* `DCAG.SheafOfModules.isFiniteType_of_presheafIso`: the sectionwise finite type condition on
-  a presheaf of modules is invariant under isomorphism.
-* `DCAG.SheafOfModules.isFiniteType_over` and
-  `DCAG.SheafOfModules.isFiniteType_of_over`: the sectionwise finite type condition is local
-  on the site, in the same two halves.  These are the finite-type half of the two coherence
-  statements, stated separately because every other local condition of Stacks 03DL that implies
-  finite type needs them on their own.
-* `DCAG.SheafOfModules.relations_isFiniteType_of_coversTop`: the relations half descends along
-  a covering family of the slice site over an object.  This is the step of
-  `isCoherentOnSite_of_coversTop` that moves the relations condition from the members of a
-  covering family to the object they cover, stated on its own because the relations condition
-  also has to be descended when the covering family comes from somewhere else than Stacks 03DN.
-
-## Implementation notes
-
-Coherence is `SheafOfModules.IsCoherentOnSite`, which is Stacks 03DL(8), and the localized
-ringed site is `AlgebraicGeometry.RingedSite.over`, which is Stacks 04IX; no notion is
-introduced here.
-
-The two halves of the locality statement, `isCoherentOnSite_over` and
-`isCoherentOnSite_of_coversTop`, are proved for an arbitrary sheaf of rings on an arbitrary
-site, since `SheafOfModules.IsCoherentOnSite` is; only the Stacks 03DN equivalence itself is
-phrased with a bundled ringed site, which is the special case `R := X.ringSheaf`, the two
-spellings of the localized structure sheaf being definitionally equal.
-
-`PresheafOfModules.Generates` is the sectionwise form of generation by finitely many sections,
-so moving generators between sites is a computation with restriction maps rather than with
-free sheaves, and needs no sheafification hypotheses anywhere in this file.  That is why the
-module universe `m` is free of the ring universe `w` throughout.
-
-The three relations isomorphisms are `PresheafOfModules.isoMk` on identity components: the
-sections of the relations presheaf at an object of any of the three sites are literally the
-same kernel, because `Over.iteratedSliceEquiv` and `Over.forget` agree on underlying objects
-of the base category.  `relationsRestrictIso` is the one exception: there the two families of
-sections are restrictions of one another rather than equal, so its components are
-`LinearEquiv.ofEq` on the two kernels, equal by `Over.w`.
+* `DCAG.SheafOfModules.isCoherentOnSite_iff_exists_cover_isCoherentOnSite`: a sheaf of modules is
+  coherent if and only if its restrictions to the members of a family of objects that covers the
+  site are.
 
 ## References
 
@@ -98,6 +39,7 @@ namespace DCAG.SheafOfModules
 
 universe u v w m u₁ v₁ u₂ v₂
 
+/-- The sections over `V ⟶ U` of the restriction of `M` to `U` are the sections of `M` over `V`. -/
 private noncomputable def overObjIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M : SheafOfModules.{m} R}
@@ -106,6 +48,8 @@ private noncomputable def overObjIso
   change (ModuleCat.restrictScalars (RingHom.id _)).obj _ ≅ _
   exact ModuleCat.restrictScalarsId'App (RingHom.id _) rfl _
 
+/-- A generating family of sections over `A` restricts to one over each object of a slice site with
+a morphism to `A`. -/
 private theorem generates_on_slice
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M : SheafOfModules.{m} R}
@@ -138,6 +82,8 @@ private theorem generates_on_slice
       (M.val.map g.op (s i))) = M.val.restrictₛₗ k.left.op t
   simpa only [hc] using ha
 
+/-- The relations of sections of the restriction of `M` to `U`, over an object `V` of the slice, are
+the relations of these sections of `M`. -/
 private noncomputable def relationsIteratedSliceIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M : SheafOfModules.{m} R}
@@ -149,6 +95,8 @@ private noncomputable def relationsIteratedSliceIso
       PresheafOfModules.relations M.val
         (fun i => (overObjIso (R := R) (M := M) U V).hom.hom (s i)) :=
   PresheafOfModules.isoMk (fun Z => Iso.refl _)
+/-- The relations of sections of `M` over `V` are the relations of these sections of the restriction
+of `M` to `U`. -/
 private noncomputable def relationsIteratedSliceSymmIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} {M : SheafOfModules.{m} R}
@@ -161,6 +109,8 @@ private noncomputable def relationsIteratedSliceSymmIso
         (fun i => (overObjIso U V).inv.hom (s i)) :=
   PresheafOfModules.isoMk (fun Z => Iso.refl _)
 
+/-- The restriction to `V` of the relations of sections of `M` over `U` is the presheaf of relations
+of the restricted sections. -/
 private noncomputable def relationsRestrictIso
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{w}} (M : SheafOfModules.{m} R)
@@ -188,6 +138,7 @@ private noncomputable def relationsRestrictIso
   ext a
   rfl
 
+/-- An equivalence of sites carries a covering family of objects to a covering family. -/
 private theorem coversTop_map_of_denseEquiv
     {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
     {D : Type u₂} [Category.{v₂} D] {K : GrothendieckTopology D}
@@ -210,6 +161,34 @@ private theorem coversTop_map_of_denseEquiv
   change (∃ i, Nonempty (T ⟶ e.functor.obj (Xc i))) at hf ⊢
   exact hf
 
+/-- The inverse of an equivalence of sites carries a generating family of sections to one. -/
+private theorem generates_pushforward_of_equiv
+    {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
+    {D : Type u₂} [Category.{v₂} D] {K : GrothendieckTopology D}
+    (e : C ≌ D) [e.functor.IsDenseSubsite J K]
+    {S : Cᵒᵖ ⥤ RingCat.{w}} {M : PresheafOfModules.{m} S} {A : C} {n : ℕ}
+    {s : Fin n → M.obj (op A)} (hs : PresheafOfModules.Generates J M s) :
+    PresheafOfModules.Generates K ((PresheafOfModules.pushforward₀ (F := e.inverse) S).obj M)
+      (U := e.functor.obj A) (fun j => M.map (e.unitInv.app A).op (s j)) := by
+  intro Z f t
+  let f' : e.inverse.obj Z ⟶ A := e.inverse.map f ≫ e.unitInv.app A
+  obtain ⟨T, hT, hTgen⟩ := hs (e.inverse.obj Z) f' t
+  refine ⟨(T.functorPushforward e.functor).pullback (e.counitIso.inv.app Z),
+    K.pullback_stable (e.counitIso.inv.app Z)
+      ((e.functor.functorPushforward_mem_iff J K).2 hT), fun Y g hg => ?_⟩
+  rw [Sieve.pullback_apply, Sieve.mem_functorPushforward_functor] at hg
+  have htri : e.inverse.map (g ≫ e.counitIso.inv.app Z) ≫ e.unitInv.app (e.inverse.obj Z) =
+      e.inverse.map g := by
+    rw [Functor.map_comp, Category.assoc, Equivalence.inverse_counitInv_comp]
+    exact Category.comp_id _
+  obtain ⟨a, ha⟩ := hTgen (e.inverse.obj Y) (e.inverse.map g) (htri ▸ hg)
+  refine ⟨a, Eq.trans (Finset.sum_congr rfl fun j _ => ?_) ha⟩
+  refine congrArg (fun z => a j • z) ((M.map_comp_apply _ _ (s j)).symm.trans
+    (M.congr_map_apply ?_ (s j)))
+  exact congrArg Quiver.Hom.op (show e.inverse.map (g ≫ f) ≫ e.unitInv.app A = e.inverse.map g ≫ f'
+    by rw [Functor.map_comp, Category.assoc])
+
+/-- The direct image along an equivalence of sites preserves sheaves of modules of finite type. -/
 private theorem isFiniteType_pushforward_of_equiv
     {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
     {D : Type u₂} [Category.{v₂} D] {K : GrothendieckTopology D}
@@ -218,114 +197,17 @@ private theorem isFiniteType_pushforward_of_equiv
     (hM : PresheafOfModules.IsFiniteType J M) :
     PresheafOfModules.IsFiniteType K
       ((PresheafOfModules.pushforward₀ (F := e.inverse) S).obj M) := by
-  classical
   obtain ⟨I, A, hA, hgen⟩ := hM.exists_generators
-  let B : I → D := fun i => e.functor.obj (A i)
-  let T : Set D := Set.range B
-  refine ⟨⟨T, fun t => t.1, ?_, ?_⟩⟩
-  · intro Z
-    apply K.superset_covering ?_ (coversTop_map_of_denseEquiv e A hA Z)
-    intro Y f hf
+  refine ⟨⟨Set.range fun i => e.functor.obj (A i), Subtype.val, fun Z => ?_, ?_⟩⟩
+  · refine K.superset_covering (fun Y f hf => ?_) (coversTop_map_of_denseEquiv e A hA Z)
     rw [Sieve.mem_ofObjects_iff] at hf ⊢
     obtain ⟨i, ⟨g⟩⟩ := hf
-    exact ⟨⟨B i, ⟨i, rfl⟩⟩, ⟨g⟩⟩
-  · intro t
-    rcases t with ⟨d, ⟨i, hi⟩⟩
-    subst d
+    exact ⟨⟨_, ⟨i, rfl⟩⟩, ⟨g⟩⟩
+  · rintro ⟨_, ⟨i, rfl⟩⟩
     obtain ⟨n, s, hs⟩ := hgen i
-    refine ⟨n, fun j => M.map (e.unitInv.app (A i)).op (s j), ?_⟩
-    intro Z f t
-    let Z' := e.inverse.obj Z
-    let f' : Z' ⟶ A i := e.inverse.map f ≫ e.unitInv.app (A i)
-    obtain ⟨T, hT, hTgen⟩ := hs Z' f' t
-    let T' : Sieve Z := (T.functorPushforward e.functor).pullback (e.counitIso.inv.app Z)
-    refine ⟨T', ?_, ?_⟩
-    · exact K.pullback_stable (e.counitIso.inv.app Z)
-        ((e.functor.functorPushforward_mem_iff J K).2 hT)
-    · intro Y g hg
-      rw [Sieve.pullback_apply] at hg
-      rw [Sieve.mem_functorPushforward_functor] at hg
-      have htri :
-          (e.inverse.map (g ≫ e.counitIso.inv.app Z) ≫
-              e.unitInv.app Z') = e.inverse.map g := by
-        rw [Functor.map_comp, Category.assoc,
-          Equivalence.inverse_counitInv_comp]
-        simp
-      have hg' : T (e.inverse.map g) := htri ▸ hg
-      obtain ⟨a, ha⟩ := hTgen (e.inverse.obj Y) (e.inverse.map g) hg'
-      refine ⟨a, ?_⟩
-      have hArrow : e.inverse.map (g ≫ f) ≫ e.unitInv.app (A i) =
-          e.inverse.map g ≫ f' := by
-        dsimp [f']
-        rw [Functor.map_comp]
-        simp [Category.assoc]
-      have hArrowOp : (e.unitInv.app (A i)).op ≫
-          (e.inverse.map (g ≫ f)).op = (e.inverse.map g ≫ f').op := by
-        simpa only [op_comp] using congrArg Quiver.Hom.op hArrow
-      have hc (j : Fin n) :
-          M.map (e.inverse.map (g ≫ f)).op
-              (M.map (e.unitInv.app (A i)).op (s j)) =
-            M.restrictₛₗ (e.inverse.map g ≫ f').op (s j) := by
-        rw [← M.map_comp_apply]
-        rw [hArrowOp]
-        rfl
-      change (∑ j, a j • M.map (e.inverse.map (g ≫ f)).op
-        (M.map (e.unitInv.app (A i)).op (s j))) =
-        M.map (e.inverse.map g).op t
-      simp_rw [hc]
-      convert ha using 1
-      rfl
+    exact ⟨n, _, generates_pushforward_of_equiv e hs⟩
 
-/-- Generating families of sections transport along an isomorphism of presheaves of modules:
-the image of a generating family generates, because the isomorphism is linear and natural, so
-it carries a local linear combination to a local linear combination. -/
-theorem generates_of_presheafIso
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Cᵒᵖ ⥤ RingCat.{w}}
-    {M N : PresheafOfModules.{m} R} (e : M ≅ N)
-    {U : C} {n : ℕ} (s : Fin n → M.obj (op U))
-    (hs : PresheafOfModules.Generates J M s) :
-    PresheafOfModules.Generates J N
-      (fun i => e.hom.app (op U) (s i)) := by
-  intro V f t
-  let t' := e.inv.app (op V) t
-  obtain ⟨S, hS, hSgen⟩ := hs V f t'
-  refine ⟨S, hS, ?_⟩
-  intro W g hg
-  obtain ⟨a, ha⟩ := hSgen W g hg
-  refine ⟨a, ?_⟩
-  have ha' := congrArg (fun x => e.hom.app (op W) x) ha
-  simp only [map_sum, map_smul] at ha'
-  have hL (i : Fin n) :
-      e.hom.app (op W) (M.restrictₛₗ (g ≫ f).op (s i)) =
-        N.restrictₛₗ (g ≫ f).op (e.hom.app (op U) (s i)) := by
-    exact PresheafOfModules.naturality_apply e.hom (g ≫ f).op (s i)
-  have hR : e.hom.app (op W) (M.restrictₛₗ g.op t') =
-      N.restrictₛₗ g.op t := by
-    have h := PresheafOfModules.naturality_apply e.hom g.op t'
-    have ht : e.hom.app (op V) t' = t := by
-      have hIso : e.inv.app (op V) ≫ e.hom.app (op V) = 𝟙 _ := by
-        have h := congrArg (fun q => q.app (op V)) (Iso.inv_hom_id e)
-        simpa only [PresheafOfModules.comp_app, PresheafOfModules.id_app] using h
-      have hval := congrArg (fun q => q t) hIso
-      simpa using hval
-    rw [ht] at h
-    exact h
-  simp_rw [hL, hR] at ha'
-  exact ha'
-
-/-- Being of finite type is invariant under isomorphism of presheaves of modules. -/
-theorem isFiniteType_of_presheafIso
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    {R : Cᵒᵖ ⥤ RingCat.{w}}
-    {M N : PresheafOfModules.{m} R} (e : M ≅ N)
-    (hM : PresheafOfModules.IsFiniteType J M) :
-    PresheafOfModules.IsFiniteType J N := by
-  obtain ⟨I, U, hU, hgen⟩ := hM.exists_generators
-  refine ⟨I, U, hU, ?_⟩
-  intro i
-  obtain ⟨n, s, hs⟩ := hgen i
-  exact ⟨n, fun j => e.hom.app (op (U i)) (s j), generates_of_presheafIso e s hs⟩
+/-- Sections that generate the restriction of `M` to the slice over `U` generate `M`. -/
 private theorem generates_of_pushforward_forget
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} {M : PresheafOfModules.{m} R}
@@ -359,6 +241,8 @@ private theorem generates_transport_obj
   cases h
   exact hs
 
+/-- A presheaf of modules is of finite type if its restrictions to the objects of a covering family
+are. -/
 private theorem isFiniteType_of_restrictions
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
     {R : Cᵒᵖ ⥤ RingCat.{w}} {M : PresheafOfModules.{m} R}
@@ -389,10 +273,13 @@ private theorem isFiniteType_of_restrictions
     exact ⟨n, fun i => hj ▸ s' i,
       generates_transport_obj (M := M) hj s' hs'⟩
 
+/-- The objects of the slice over `U` with a morphism to a member of the family `Xc`. -/
 private def inducedCoverInSlice {C : Type u} [Category.{v} C] {U : C}
     {I : Type w} (Xc : I → C) :
     (Σ i, Σ V : Over U, V.left ⟶ Xc i) → Over U := fun j => j.2.1
 
+/-- If the family `Xc` covers the site, then the family `inducedCoverInSlice Xc` covers the slice.
+-/
 private theorem inducedCoverInSlice_coversTop
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     {I : Type w} (Xc : I → C) (hX : J.CoversTop Xc) (U : C) :
@@ -406,10 +293,8 @@ private theorem inducedCoverInSlice_coversTop
   refine ⟨⟨i, ⟨Over.mk (f ≫ Z.hom), g⟩⟩, ?_⟩
   exact ⟨𝟙 _⟩
 
-/-- **Sectionwise finite type restricts to every slice.**  If the underlying presheaf of modules
-of a sheaf of modules is of finite type, then so is the one of its restriction to the slice site
-over any object: a finite generating family over an object `A` of a covering family restricts,
-along any arrow of the slice landing in `A`, to a finite generating family there. -/
+/-- If the presheaf of modules of a sheaf of modules is of finite type, then so is that of its
+restriction to a slice. -/
 theorem isFiniteType_over
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R)
@@ -424,14 +309,8 @@ theorem isFiniteType_over
   exact ⟨n, fun i => M.val.map j.2.2.op (s i),
     generates_on_slice s hs (j.2.1) j.2.2⟩
 
-/-- **Sectionwise finite type is local on a covering family.**  A sheaf of modules whose
-restriction to each member of a family covering the final object has a presheaf of modules of
-finite type has one itself: a covering family of covering families covers, and the generators
-on the members of the inner families, read on the base, generate there.
-
-The index type of the covering family is arbitrary; the covering family of the base produced by
-the proof is indexed by a *set* of objects of the site, which is what
-`PresheafOfModules.IsFiniteType` asks for. -/
+/-- The presheaf of modules of a sheaf of modules is of finite type if those of its restrictions to
+the members of a family of objects that covers the site are. -/
 theorem isFiniteType_of_over
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R)
@@ -441,19 +320,9 @@ theorem isFiniteType_of_over
     PresheafOfModules.IsFiniteType J M.val := by
   exact isFiniteType_of_restrictions U hU hM
 
-/-- **The relations among a family of sections are of finite type as soon as they are so on a
-covering family.**  Let `s` be a finite family of sections of a sheaf of modules over an object
-`A`, and let `V` be a family of objects of the slice site over `A` covering its terminal object.
-If, for each member, the relations among the family restricted to that member are of finite type
-on the slice site over the member's underlying object, then the relations among `s` are of
-finite type on the slice site over `A`.
-
-The relations among `s`, read on the slice over a member `V i`, are the relations among the
-restricted family read on the slice over `(V i).left`: the two sites are identified by
-`Over.iteratedSliceEquiv`, which carries finite type by `isFiniteType_pushforward_of_equiv`, and
-the two readings of the relations presheaf are compared by `relationsIteratedSliceSymmIso` and
-`relationsRestrictIso`.  Finite type then descends along the covering family by
-`isFiniteType_of_restrictions`. -/
+/-- Let `s` be a finite family of sections of a sheaf of modules over `A`. The relations between the
+sections `s` are of finite type if they are on each member of a family of objects that covers the
+slice over `A`. -/
 theorem relations_isFiniteType_of_coversTop
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R) {A : C} {n : ℕ} (s : Fin n → M.val.obj (op A))
@@ -469,29 +338,14 @@ theorem relations_isFiniteType_of_coversTop
     change (V i).iteratedSliceEquiv.inverse.IsDenseSubsite
       (J.over (V i).left) ((J.over A).over (V i))
     infer_instance
-  have hiter := isFiniteType_of_presheafIso
+  have hiter := presheaf_isFiniteType_of_iso
     (relationsIteratedSliceSymmIso (R := R) (M := M) A (V i)
       (fun j => M.val.restrictₛₗ (V i).hom.op (s j)))
     (isFiniteType_pushforward_of_equiv (K := (J.over A).over (V i))
       (Over.iteratedSliceEquiv (V i)).symm (hrel i))
-  exact isFiniteType_of_presheafIso (relationsRestrictIso M s (V i)).symm hiter
+  exact presheaf_isFiniteType_of_iso (relationsRestrictIso M s (V i)).symm hiter
 
-/-- **Coherence restricts to every slice.** If a sheaf of modules on a site is coherent, then
-its restriction to the slice site over any object is coherent there.
-
-This is the site-level analogue of `DCAG.SheafOfModules.IsCoherentOn.mono`, the heredity of
-coherence on an open of a ringed space.  Where the ringed space predicate has to quantify over
-the opens below a given one — because `DCAG.SheafOfModules.IsCoherent` is defined only over a
-site of opens, so coherence of a restriction to a slice is not even statable —
-`SheafOfModules.IsCoherentOnSite` is defined over an arbitrary site, so restriction to the slice
-is itself the analogue of passing to a smaller open, and heredity is this theorem rather than a
-definitional unfolding of a second predicate.
-
-Finite type of the underlying presheaf restricts by `isFiniteType_over`.  For the relations
-condition, a finite family of sections over an object `V` of the slice at `A` is a family of
-sections over `V.left` on the base, whose relations presheaf lives on the slice at `V.left`;
-`Over.iteratedSliceEquiv` identifies that site with the iterated slice, and the two readings of
-the relations presheaf are compared by `relationsIteratedSliceSymmIso`. -/
+/-- The restriction of a coherent sheaf of modules to a slice is coherent. -/
 theorem isCoherentOnSite_over
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R) (hM : SheafOfModules.IsCoherentOnSite M) (A : C) :
@@ -507,15 +361,11 @@ theorem isCoherentOnSite_over
     infer_instance
   have hpush := isFiniteType_pushforward_of_equiv
     (J := J.over V.left) (K := (J.over A).over V) e hbase
-  exact isFiniteType_of_presheafIso
+  exact presheaf_isFiniteType_of_iso
     (relationsIteratedSliceSymmIso (R := R) (M := M) A V s') hpush
 
-/-- **Coherence glues.** A sheaf of modules whose restrictions to the members of a family
-covering the final object are coherent on the corresponding slice sites is coherent.
-
-This is the site-level analogue of `DCAG.SheafOfModules.isCoherent_of_coversTop`.  Together
-with `isCoherentOnSite_over` it says that coherence is local on the site, with restriction to a
-slice playing the role that restriction to a smaller open plays over a ringed space. -/
+/-- A sheaf of modules is coherent if its restrictions to the members of a family of objects that
+covers the site are. -/
 theorem isCoherentOnSite_of_coversTop
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R) {I : Type (max u v)} (U : I → C) (hU : J.CoversTop U)
@@ -535,7 +385,7 @@ theorem isCoherentOnSite_of_coversTop
     change W.iteratedSliceEquiv.functor.IsDenseSubsite
       ((J.over (U i)).over W) (J.over W.left)
     infer_instance
-  exact isFiniteType_of_presheafIso
+  exact presheaf_isFiniteType_of_iso
     (relationsIteratedSliceIso (M := M) (U i) W t)
     (isFiniteType_pushforward_of_equiv (K := J.over V.left)
       (Over.iteratedSliceEquiv W) hrel)
@@ -543,9 +393,8 @@ theorem isCoherentOnSite_of_coversTop
 variable (X : AlgebraicGeometry.RingedSite.{u, v, w})
   (F : SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
 
-/-- **Stacks 03DN, coherence.** A sheaf of modules on a ringed site is coherent if and only if
-its restriction to each member of some covering family of the final object is coherent on the
-corresponding localized ringed site. -/
+/-- A sheaf of modules is coherent if and only if its restrictions to the members of a family of
+objects that covers the site are. -/
 @[stacks 03DN "coherent"]
 theorem isCoherentOnSite_iff_exists_cover_isCoherentOnSite :
     SheafOfModules.IsCoherentOnSite F ↔

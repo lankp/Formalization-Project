@@ -2,46 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/MinimalSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Properties
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.WeaklyAssociated
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
 public import SchemeTheory.Divisors.AssociatedPoints.Embedded
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
 public import SchemeTheory.MorphismsOfSchemes.Support.AffineOpen
 
 /-!
-# Minimal points of the support are associated
-
-A point of the support of a quasi-coherent module which is minimal there under specialization
-is weakly associated to the module, and — on a locally Noetherian scheme — associated to it. In
-particular the generic points of the irreducible components of a scheme are (weakly) associated
-to its structure sheaf.
+# Minimal points of the support
 
 ## Main results
 
-* `AlgebraicGeometry.mem_supp_structureSheaf`: every point of a scheme lies in the support of
-  its structure sheaf.
-* `AlgebraicGeometry.mem_weaklyAssociatedPoints_of_mem_supp_of_specializes` and
-  `AlgebraicGeometry.mem_associatedPoints_of_mem_supp_of_specialization`: the minimal-support
-  assertions, for weakly associated and for associated points.
-* `AlgebraicGeometry.mem_weaklyAssociatedPointsOfScheme_of_isGenericPoint_irreducibleComponent`
-  and `AlgebraicGeometry.mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent`:
-  their consequences for the generic points of the irreducible components of a scheme.
-
-## Implementation notes
-
-Support is the stalkwise support `SheafOfModules.supp`. Minimality is read through an affine open:
-the prime corresponding to `x` is minimal in `Module.support Γ(X, U) Γ(F, U)`, and the
-module-theoretic statement that a minimal point of the support is (weakly) associated then
-applies. The specialization relation is Mathlib's `Specializes`.
+* `AlgebraicGeometry.mem_supp_structureSheaf`: the support of the structure sheaf is the scheme.
+* `AlgebraicGeometry.mem_associatedPoints_of_mem_supp_of_specialization`: on a locally Noetherian
+  scheme a minimal point of the support of a quasi-coherent module is associated.
+* `AlgebraicGeometry.mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent`: the same
+  for the generic points of the irreducible components of a scheme.
 
 ## References
 
@@ -57,8 +39,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every point of a scheme lies in the support of its structure sheaf: the germ of `1` is
-nonzero because the local ring is nontrivial. -/
+/-- Every point of a scheme lies in the support of its structure sheaf. -/
 theorem mem_supp_structureSheaf (X : Scheme.{u}) (x : X) :
     x ∈ SheafOfModules.supp (SheafOfModules.unit X.ringCatSheaf) := by
   rw [SheafOfModules.mem_supp_iff_nontrivial_stalk]
@@ -90,13 +71,10 @@ private theorem exists_affineOpen_minimal_mem_support_sections {X : Scheme.{u}} 
     exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := x) (by trivial)
   let U : X.affineOpens := ⟨W, hW⟩
   refine ⟨U, hxU, (Scheme.Modules.mem_support_sections_iff_mem_supp F U x hxU).2 hx,
-    fun q hq hqp => ?_⟩
+    fun q hq hqp ↦ ?_⟩
   let z : U.1 := U.2.isoSpec.inv q
   have hyU : (z : X) ∈ U.1 := z.2
-  have hpy : U.2.primeIdealOf z = q := by
-    change (U.2.isoSpec.inv ≫ U.2.isoSpec.hom) q = q
-    rw [U.2.isoSpec.inv_hom_id]
-    rfl
+  have hpy : U.2.primeIdealOf z = q := Scheme.inv_hom_apply U.2.isoSpec q
   have hy' : (z : X) ∈ SheafOfModules.supp F :=
     (AlgebraicGeometry.Scheme.Modules.mem_support_sections_iff_mem_supp F U z hyU).1
       (hpy ▸ hq)
@@ -108,9 +86,8 @@ private theorem exists_affineOpen_minimal_mem_support_sections {X : Scheme.{u}} 
   have hzx : z = ⟨x, hxU⟩ := Subtype.ext (hmin _ hy' hspec)
   rw [show q = U.2.primeIdealOf ⟨x, hxU⟩ by simpa [hpy] using congrArg U.2.primeIdealOf hzx]
 
-/-- **Stacks Project, Tag 05AH.** A point of the support of a quasi-coherent module on a locally
-Noetherian scheme which is not a specialization of another point of the support is associated to
-the module. -/
+/-- A point of the support of a quasi-coherent module on a locally Noetherian scheme which is not a
+specialization of another point of the support is associated to the module. -/
 @[stacks 05AH "minimal point of the support"]
 theorem mem_associatedPoints_of_mem_supp_of_specialization (X : Scheme.{u})
     [IsLocallyNoetherian X] (F : X.Modules) [F.IsQuasicoherent] (x : X)
@@ -120,7 +97,7 @@ theorem mem_associatedPoints_of_mem_supp_of_specialization (X : Scheme.{u})
   rw [DCAG.Divisors.mem_associatedPoints_iff]
   obtain ⟨⟨W, hW⟩, hxW, hminp⟩ := exists_affineOpen_minimal_mem_support_sections F x hx hmin
   have hnoeth : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian ⟨W, hW⟩
-  have hstack : IsAssociatedPrimeStacks Γ(X, W) Γ(F, W)
+  have hstack : IsStrictlyAssociatedPrime Γ(X, W) Γ(F, W)
       (hW.primeIdealOf ⟨x, hxW⟩).asIdeal := by
     change (hW.primeIdealOf ⟨x, hxW⟩).asIdeal.IsPrime ∧ ∃ m : Γ(F, W),
       (⊥ : Submodule Γ(X, W) Γ(F, W)).colon (Submodule.span Γ(X, W) {m}) =
@@ -131,8 +108,8 @@ theorem mem_associatedPoints_of_mem_supp_of_specialization (X : Scheme.{u})
     exact ⟨hprime, m, by simpa using hm.symm⟩
   exact isAssociatedPoint_of_isAssociatedPrime_sections F W hW hxW hstack
 
-/-- **Stacks Project, Tag 05AH.** Every generic point of an irreducible component of a locally
-Noetherian scheme is an associated point of the scheme. -/
+/-- Every generic point of an irreducible component of a locally Noetherian scheme is an associated
+point of the scheme. -/
 @[stacks 05AH "generic points of irreducible components"]
 theorem mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent (X : Scheme.{u})
     [IsLocallyNoetherian X] {Z : Set X} (hZ : Z ∈ irreducibleComponents X) {x : X}
@@ -141,6 +118,6 @@ theorem mem_schemeAssociatedPoints_of_isGenericPoint_irreducibleComponent (X : S
   rw [DCAG.Divisors.mem_schemeAssociatedPoints_iff]
   exact mem_associatedPoints_of_mem_supp_of_specialization X
     (SheafOfModules.unit X.ringCatSheaf) x (mem_supp_structureSheaf X x)
-    fun y _ hyx => Topology.eq_of_specializes_isGenericPoint hZ hx hyx
+    fun y _ hyx ↦ Topology.eq_of_specializes_isGenericPoint hZ hx hyx
 
 end AlgebraicGeometry

@@ -2,57 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModuleStalkPointDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
+public import Mathlib.Topology.Sheaves.Skyscraper
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkGerm
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 
 /-!
-# Maps out of the stalk of a sheaf of modules at a point of a site
-
-Let `F` be a sheaf of modules over a sheaf of rings `O` on a site `(C, J)` and let `p` be a
-point of that site.  A compatible family of additive maps out of the sections of `F` over the
-neighbourhoods of `p` determines a single additive map out of the stalk
-`DCAG.moduleStalkLarge p O F`, and that map is determined by what it does to germs.  This
-file constructs that descent, shows that it is semilinear along a ring map out of the fibre of
-`O` when every member of the family is, and gives the variant in which the family is defined on
-a presheaf of modules mapping locally bijectively to `F`.
+# Maps from the stalk of a sheaf of modules
 
 ## Main definitions
 
-* `DCAG.moduleStalkLargeDescOfCompatibleFamily` is the additive map out of the stalk
-  determined by a family of additive maps out of the sections which is compatible with
-  restriction.
-* `DCAG.moduleStalkLargeDescOfLocallyBijective` is the same descent for a family given on the
-  sections of a presheaf of modules mapping locally bijectively to `F`.
+* `DCAG.liftedPresheafFiberDesc`: the homomorphism from the stalk of a presheaf given by compatible
+  homomorphisms on its sections.
+* `DCAG.moduleStalkLargeDescOfCompatibleFamily`: the homomorphism from the stalk of `F` given by
+  compatible homomorphisms on its sections.
+* `DCAG.liftedPresheafFiberEquiv`: the stalk of a presheaf of modules is that of its sheafification.
+* `DCAG.moduleStalkLargeDescOfLocallyBijective`: the homomorphism from the stalk of `F` given by
+  compatible homomorphisms on the sections of a presheaf whose sheafification is `F`.
 
 ## Main results
 
-* `DCAG.moduleStalkLargeDescOfCompatibleFamily_germ`: the descended map sends the germ of a
-  section to the value of the given family on that section.
-* `DCAG.moduleStalkLargeDescOfCompatibleFamily_smul`: if each member of the family is
-  semilinear along a fixed ring map out of the fibre of `O`, then so is the descended map.
-* `DCAG.moduleStalkLargeGerm_exists_of_locallyBijective`: every element of the stalk is the
-  germ of a section of a presheaf of modules mapping locally surjectively to `F`.
-* `DCAG.moduleStalkLargeDescOfLocallyBijective_germ`,
-  `DCAG.moduleStalkLargeDescOfLocallyBijective_smul` and
-  `DCAG.moduleStalkLarge_addHom_ext_of_locallyBijective`: the same three statements for the
-  descent along a locally bijective morphism.
-
-## Implementation notes
-
-`DCAG.moduleStalkLarge` is a colimit over a small final model of the neighbourhoods of `p`,
-and `DCAG.moduleStalkLargeFinalIso` compares it with the colimit over all neighbourhoods,
-which is `CategoryTheory.GrothendieckTopology.Point.presheafFiber` of the lifted sections.  The
-descent is therefore Mathlib's `CategoryTheory.GrothendieckTopology.Point.presheafFiberDesc`
-precomposed with that comparison, and the germ formula is
-`CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_presheafFiberDesc`.  The target is
-an additive group in the universe `max w m` in which the stalk is formed.
-
-For a presheaf of modules `M₀` mapping locally bijectively to `F`, the fibre functor of a point
-inverts the morphism (`CategoryTheory.GrothendieckTopology.Point.toPresheafFiber_map_bijective`),
-and the descent is the one on `M₀` read through that bijection.
+* `DCAG.toPresheafFiber_liftedPresheafFiberDesc`: the value of `liftedPresheafFiberDesc` on a germ.
+* `DCAG.moduleStalkLargeDescOfCompatibleFamily_germ`: the value of
+  `moduleStalkLargeDescOfCompatibleFamily` on a germ.
+* `DCAG.moduleStalkLargeDescOfCompatibleFamily_smul`: the homomorphism
+  `moduleStalkLargeDescOfCompatibleFamily` is semilinear if the given ones are.
+* `DCAG.moduleStalkLargeGerm_exists_of_locallyBijective`: every element of the stalk of `F` is the
+  germ of a section of a presheaf with a locally surjective morphism to `F`.
+* `DCAG.liftedPresheafFiberEquiv_toPresheafFiber`: the value of `liftedPresheafFiberEquiv` on a
+  germ.
+* `DCAG.moduleStalkLargeDescOfLocallyBijective_germ`: the value of
+  `moduleStalkLargeDescOfLocallyBijective` on a germ.
+* `DCAG.moduleStalkLargeDescOfLocallyBijective_smul`: the homomorphism
+  `moduleStalkLargeDescOfLocallyBijective` is semilinear if the given ones are.
 -/
 
 @[expose] public section
@@ -64,44 +53,6 @@ universe u m v w t
 attribute [local instance] FinallySmall.preservesColimitsOfShape_of_isFiltered
 
 namespace DCAG
-
-section Ulift
-
-variable {C : Type t} [Category.{v} C] (J : GrothendieckTopology C)
-  {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{m}} (ψ : P ⟶ Q)
-
-/-- Raising the sections of presheaves of abelian groups to a larger universe does not change
-whether a morphism between them is locally surjective. -/
-instance isLocallySurjective_whiskerRight_uliftFunctor
-    [Presheaf.IsLocallySurjective J ψ] :
-    Presheaf.IsLocallySurjective J
-      (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}) where
-  imageSieve_mem {U} s := by
-    have h : Presheaf.imageSieve
-          (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}) s =
-        Presheaf.imageSieve ψ s.down := by
-      ext V i
-      exact ⟨fun ⟨t, ht⟩ => ⟨t.down, congrArg ULift.down ht⟩,
-        fun ⟨t, ht⟩ => ⟨ULift.up t, congrArg ULift.up ht⟩⟩
-    rw [h]
-    exact Presheaf.imageSieve_mem J ψ s.down
-
-/-- Raising the sections of presheaves of abelian groups to a larger universe does not change
-whether a morphism between them is locally injective. -/
-instance isLocallyInjective_whiskerRight_uliftFunctor
-    [Presheaf.IsLocallyInjective J ψ] :
-    Presheaf.IsLocallyInjective J
-      (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}) where
-  equalizerSieve_mem {U} a b h := by
-    have he : Presheaf.equalizerSieve
-          (F := P ⋙ AddCommGrpCat.uliftFunctor.{w}) a b =
-        Presheaf.equalizerSieve (F := P) a.down b.down := by
-      ext V i
-      exact ⟨fun hh => congrArg ULift.down hh, fun hh => congrArg ULift.up hh⟩
-    rw [he]
-    exact Presheaf.equalizerSieve_mem J ψ a.down b.down (congrArg ULift.down h)
-
-end Ulift
 
 variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
   {J : GrothendieckTopology C}
@@ -118,33 +69,29 @@ variable {Q : Cᵒᵖ ⥤ AddCommGrpCat.{m}} {A : Type (max w m)} [AddCommGroup 
   (hφ : ∀ ⦃U V : C⦄ (f : U ⟶ V) (x : p.fiber.obj U) (s : Q.obj (op V)),
     φ U x (Q.map f.op s) = φ V (p.fiber.map f x) s)
 
-/-- A family of additive maps out of the sections of a presheaf of abelian groups, read as a
-family of morphisms out of its sections raised to the universe `max w m`. -/
+/-- The homomorphisms `φ` on the sections with raised universe. -/
 noncomputable def liftedDescApp (U : C) (x : p.fiber.obj U) :
     (Q ⋙ AddCommGrpCat.uliftFunctor.{w}).obj (op U) ⟶ AddCommGrpCat.of A :=
   AddCommGrpCat.ofHom ((φ U x).comp (AddEquiv.ulift (α := Q.obj (op U))).toAddMonoidHom)
 
 omit [LocallySmall.{w} C] [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 include hφ in
-/-- A family of additive maps out of the sections of a presheaf of abelian groups which is
-compatible with restriction gives a cocone on the lifted sections over the neighbourhoods
-of `p`. -/
+/-- The homomorphisms `liftedDescApp` are compatible with restriction. -/
 theorem liftedDescApp_w ⦃U V : C⦄ (f : U ⟶ V) (x : p.fiber.obj U) :
     (Q ⋙ AddCommGrpCat.uliftFunctor.{w}).map f.op ≫ liftedDescApp p φ U x =
       liftedDescApp p φ V (p.fiber.map f x) := by
   ext s
   exact hφ f x s.down
 
-/-- The morphism out of the fibre of the lifted sections of a presheaf of abelian groups
-determined by a compatible family of additive maps out of its sections. -/
+/-- The homomorphism from the stalk of a presheaf given by compatible homomorphisms on its sections.
+-/
 noncomputable def liftedPresheafFiberDesc :
     (p.presheafFiber (A := AddCommGrpCat.{max w m})).obj
         (Q ⋙ AddCommGrpCat.uliftFunctor.{w}) ⟶ AddCommGrpCat.of A :=
   p.presheafFiberDesc (liftedDescApp p φ) (liftedDescApp_w p φ hφ)
 
 omit [LocallySmall.{w} C] [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- The descent along the fibre of the lifted sections sends the image of a section to the
-value of the given family on it. -/
+/-- The value of `liftedPresheafFiberDesc` on a germ. -/
 theorem toPresheafFiber_liftedPresheafFiberDesc (U : C) (x : p.fiber.obj U)
     (s : Q.obj (op U)) :
     liftedPresheafFiberDesc p φ hφ
@@ -156,8 +103,7 @@ theorem toPresheafFiber_liftedPresheafFiberDesc (U : C) (x : p.fiber.obj U)
 
 end LiftedDesc
 
-/-- A map out of the stalk which is given on the germs `γ` of sections of a presheaf of modules
-`M` by a compatible family `φ`, semilinear along `θ`, is semilinear along `θ`. -/
+/-- A homomorphism from the stalk is semilinear if it is so on germs. -/
 private theorem stalk_smul_of_germ {R' : Type*} [Ring R'] {A : Type*} [AddCommGroup A]
     [Module R' A] {M : PresheafOfModules.{m} (commRingSheafToRingSheaf O).obj}
     (γ : ∀ U : C, p.fiber.obj U → M.obj (op U) → moduleStalkLarge.{m} p O F)
@@ -197,15 +143,12 @@ variable {A : Type (max w m)} [AddCommGroup A]
   (hφ : ∀ ⦃U V : C⦄ (f : U ⟶ V) (x : p.fiber.obj U) (s : F.val.obj (op V)),
     φ U x (F.val.map f.op s) = φ V (p.fiber.map f x) s)
 
-/-- The additive map out of the stalk of `F` at `p` determined by a family of additive maps
-`F(U) →+ A`, one for each neighbourhood `(U, x)` of `p`, which is compatible with
-restriction. -/
+/-- The homomorphism from the stalk of `F` given by compatible homomorphisms on its sections. -/
 noncomputable def moduleStalkLargeDescOfCompatibleFamily : moduleStalkLarge.{m} p O F →+ A :=
   (liftedPresheafFiberDesc (Q := F.val.presheaf) p φ hφ).hom.comp
     (moduleStalkLargeFinalIso.{m} p O F).hom.hom
 
-/-- The descended map sends the germ of a section over a neighbourhood to the value of the
-given family on that section. -/
+/-- The value of `moduleStalkLargeDescOfCompatibleFamily` on a germ. -/
 theorem moduleStalkLargeDescOfCompatibleFamily_germ (U : C) (x : p.fiber.obj U)
     (s : F.val.obj (op U)) :
     moduleStalkLargeDescOfCompatibleFamily p O F φ hφ (moduleStalkLargeGerm p O F U x s) =
@@ -222,9 +165,8 @@ theorem moduleStalkLargeDescOfCompatibleFamily_germ (U : C) (x : p.fiber.obj U)
   rw [h]
   exact toPresheafFiber_liftedPresheafFiberDesc (Q := F.val.presheaf) p φ hφ U x s
 
-/-- If each member of the family is
-semilinear along a ring map `θ` out of the fibre of `O` at `p`, then the descended map out of
-the stalk is semilinear along `θ`. -/
+/-- The homomorphism `moduleStalkLargeDescOfCompatibleFamily` is semilinear if the given ones are.
+-/
 theorem moduleStalkLargeDescOfCompatibleFamily_smul {R' : Type*} [Ring R'] [Module R' A]
     (θ : ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) →+* R')
     (hsmul : ∀ (U : C) (x : p.fiber.obj U)
@@ -235,7 +177,7 @@ theorem moduleStalkLargeDescOfCompatibleFamily_smul {R' : Type*} [Ring R'] [Modu
     moduleStalkLargeDescOfCompatibleFamily p O F φ hφ (r • z) =
       θ r • moduleStalkLargeDescOfCompatibleFamily p O F φ hφ z := by
   exact stalk_smul_of_germ p O F (M := F.val)
-    (fun U x s => moduleStalkLargeGerm p O F U x s) _ φ θ
+    (fun U x s ↦ moduleStalkLargeGerm p O F U x s) _ φ θ
     (moduleStalkLargeGerm_jointly_surjective p O F) (moduleStalkLargeGerm_w p O F)
     (moduleStalkLargeGerm_smul p O F) (moduleStalkLargeDescOfCompatibleFamily_germ p O F φ hφ)
     hsmul r z
@@ -251,8 +193,8 @@ variable {M₀ : PresheafOfModules.{m} (commRingSheafToRingSheaf O).obj}
   [Presheaf.IsLocallySurjective J ψ] [Presheaf.IsLocallyInjective J ψ]
 
 omit [Presheaf.IsLocallyInjective J ψ] in
-/-- Every element of the stalk of `F` at `p` is the germ of a section of a presheaf of modules
-mapping locally surjectively to `F`. -/
+/-- Every element of the stalk of `F` is the germ of a section of a presheaf with a locally
+surjective morphism to `F`. -/
 theorem moduleStalkLargeGerm_exists_of_locallyBijective (z : moduleStalkLarge.{m} p O F) :
     ∃ (U : C) (x : p.fiber.obj U) (s : M₀.obj (op U)),
       moduleStalkLargeGerm p O F U x (ψ.app (op U) s) = z := by
@@ -262,15 +204,14 @@ theorem moduleStalkLargeGerm_exists_of_locallyBijective (z : moduleStalkLarge.{m
   refine ⟨V, y, s, ?_⟩
   rw [hs]
   exact (moduleStalkLargeGerm_w p O F f y t).trans
-    (congrArg (fun z => moduleStalkLargeGerm p O F U z t) hy)
+    (congrArg (fun z ↦ moduleStalkLargeGerm p O F U z t) hy)
 
 variable {A : Type (max w m)} [AddCommGroup A]
   (φ : ∀ (U : C) (_x : p.fiber.obj U), M₀.obj (op U) →+ A)
   (hφ : ∀ ⦃U V : C⦄ (f : U ⟶ V) (x : p.fiber.obj U) (s : M₀.obj (op V)),
     φ U x (M₀.map f.op s) = φ V (p.fiber.map f x) s)
 
-/-- The bijection between the fibre at `p` of the lifted sections of a presheaf of modules and
-the fibre of the lifted sections of its sheafification, as an additive equivalence. -/
+/-- The stalk of a presheaf of modules is that of its sheafification. -/
 noncomputable def liftedPresheafFiberEquiv :
     ((p.presheafFiber (A := AddCommGrpCat.{max w m})).obj
         (M₀.presheaf ⋙ AddCommGrpCat.uliftFunctor.{w}) : Type (max w m)) ≃+
@@ -282,8 +223,7 @@ noncomputable def liftedPresheafFiberEquiv :
       (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w})).hom
     (p.toPresheafFiber_map_bijective _)
 
-/-- The comparison of the two fibres sends the image of a section of `M₀` to the image of its
-image in `F`. -/
+/-- The value of `liftedPresheafFiberEquiv` on a germ. -/
 theorem liftedPresheafFiberEquiv_toPresheafFiber (U : C) (x : p.fiber.obj U)
     (s : M₀.obj (op U)) :
     liftedPresheafFiberEquiv p O F ψ
@@ -296,16 +236,14 @@ theorem liftedPresheafFiberEquiv_toPresheafFiber (U : C) (x : p.fiber.obj U)
     (p.toPresheafFiber_naturality (Functor.whiskerRight ψ AddCommGrpCat.uliftFunctor.{w}) U x)
     (ULift.up s)
 
-/-- The additive map out of the stalk of `F` at `p` determined by a family of additive maps out
-of the sections of a presheaf of modules `M₀` mapping locally bijectively to `F`, one for each
-neighbourhood of `p`, which is compatible with restriction. -/
+/-- The homomorphism from the stalk of `F` given by compatible homomorphisms on the sections of a
+presheaf whose sheafification is `F`. -/
 noncomputable def moduleStalkLargeDescOfLocallyBijective : moduleStalkLarge.{m} p O F →+ A :=
   ((liftedPresheafFiberDesc (Q := M₀.presheaf) p φ hφ).hom.comp
     (liftedPresheafFiberEquiv p O F ψ).symm.toAddMonoidHom).comp
       (moduleStalkLargeFinalIso.{m} p O F).hom.hom
 
-/-- The descended map sends the germ of the image of a section of `M₀` to the value of the
-given family on that section. -/
+/-- The value of `moduleStalkLargeDescOfLocallyBijective` on a germ. -/
 theorem moduleStalkLargeDescOfLocallyBijective_germ (U : C) (x : p.fiber.obj U)
     (s : M₀.obj (op U)) :
     moduleStalkLargeDescOfLocallyBijective p O F ψ φ hφ
@@ -326,8 +264,8 @@ theorem moduleStalkLargeDescOfLocallyBijective_germ (U : C) (x : p.fiber.obj U)
   rw [hfinal, ← hnat, (liftedPresheafFiberEquiv p O F ψ).symm_apply_apply]
   exact toPresheafFiber_liftedPresheafFiberDesc (Q := M₀.presheaf) p φ hφ U x s
 
-/-- If `ψ` is linear and each member of the family is semilinear along a ring map `θ` out of the
-fibre of `O` at `p`, then the descended map out of the stalk is semilinear along `θ`. -/
+/-- The homomorphism `moduleStalkLargeDescOfLocallyBijective` is semilinear if the given ones are.
+-/
 theorem moduleStalkLargeDescOfLocallyBijective_smul {R' : Type*} [Ring R'] [Module R' A]
     (θ : ((p.presheafFiber (A := CommRingCat.{w})).obj O.obj) →+* R')
     (hψ : ∀ (X : Cᵒᵖ) (r : (commRingSheafToRingSheaf O).obj.obj X) (s : M₀.obj X),
@@ -339,9 +277,9 @@ theorem moduleStalkLargeDescOfLocallyBijective_smul {R' : Type*} [Ring R'] [Modu
     (z : moduleStalkLarge.{m} p O F) :
     moduleStalkLargeDescOfLocallyBijective p O F ψ φ hφ (r • z) =
       θ r • moduleStalkLargeDescOfLocallyBijective p O F ψ φ hφ z := by
-  refine stalk_smul_of_germ p O F (fun U x s => moduleStalkLargeGerm p O F U x (ψ.app (op U) s)) _
-    φ θ (moduleStalkLargeGerm_exists_of_locallyBijective p O F ψ) (fun {U V} f x s => ?_)
-    (fun U x r s => ?_) (moduleStalkLargeDescOfLocallyBijective_germ p O F ψ φ hφ) hsmul r z
+  refine stalk_smul_of_germ p O F (fun U x s ↦ moduleStalkLargeGerm p O F U x (ψ.app (op U) s)) _
+    φ θ (moduleStalkLargeGerm_exists_of_locallyBijective p O F ψ) (fun {U V} f x s ↦ ?_)
+    (fun U x r s ↦ ?_) (moduleStalkLargeDescOfLocallyBijective_germ p O F ψ φ hφ) hsmul r z
   · exact (congrArg (moduleStalkLargeGerm p O F U x)
       (ConcreteCategory.congr_hom (ψ.naturality f.op) s)).trans
       (moduleStalkLargeGerm_w p O F f x _)

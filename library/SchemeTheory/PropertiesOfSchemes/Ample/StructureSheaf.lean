@@ -2,67 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Ample/StructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The nonvanishing locus of a section of the structure sheaf
 
-The nonvanishing locus `X_s` of Tag 01CY is defined for a global section of an arbitrary
-invertible sheaf of modules, as the set of points where the germ of the section escapes
-`𝔪_x L_x`. For the structure sheaf itself, viewed as a module over itself, that set is the
-locus where the germ of the section is a *unit*, which is exactly Mathlib's
-`AlgebraicGeometry.RingedSpace.basicOpen`. This file proves that identification, together with
-the transport of nonvanishing loci along an isomorphism of module sheaves, and draws the first
-consequence for ampleness: on an affine scheme the structure sheaf is an ample invertible
-sheaf.
+The nonvanishing locus of a global section of the structure sheaf is the basic open of that section.
+So the structure sheaf of an affine scheme is ample.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.unitSections`: the unit section `1 ∈ Γ(X, O_X)`, as a global section of
-  the structure sheaf viewed as a module over itself.
+* `DCAG.SheafOfModules.unitSections`: the section `1` of the structure sheaf.
 
 ## Main results
 
-* `DCAG.SheafOfModules.mem_nonvanishingLocus_unit_iff`: a point lies in the nonvanishing locus
-  of a section of the structure sheaf exactly when the germ of the section there is a unit.
-* `DCAG.SheafOfModules.nonvanishingLocus_unit_eq_basicOpen`: consequently that locus is
-  `RingedSpace.basicOpen` of the section.
-* `DCAG.SheafOfModules.nonvanishingLocus_sectionsMap`: an isomorphism of sheaves of modules
-  carries a global section to one with the same nonvanishing locus.
-* `DCAG.SheafOfModules.nonvanishingLocus_unitSections`: the unit section vanishes nowhere.
-* `AlgebraicGeometry.Scheme.Modules.isAmple_unit`: the structure sheaf of an affine scheme is
-  ample.
-* `AlgebraicGeometry.Scheme.Modules.exists_isAmple_of_isAffine`: an affine scheme carries an
-  ample invertible sheaf.
-
-## Implementation notes
-
-The membership criterion is proved against the local-algebra description of the stalk rather
-than against the pairing criterion `DCAG.SheafOfModules.mem_nonvanishingLocus_iff`: for the
-structure sheaf the stalk is free of rank one on the germ of the unit section
-(`DCAG.SheafOfModules.unitStalkLinearEquiv`), so membership in `𝔪_x (O_X)_x` reduces along
-that equivalence to membership in `𝔪_x`, with no trivialization to choose. The two directions
-are `DCAG.SheafOfModules.map_mem_smul_top`, which says a linear map carries `I • ⊤` into
-`I • ⊤`, and `DCAG.SheafOfModules.ideal_smul_top_le`, which says `I • ⊤ ≤ I` for the module
-`R` itself.
-
-`nonvanishingLocus` takes no invertibility hypothesis, and `nonvanishingOpen` is
-`nonvanishingLocus` paired with its openness proof, so the results about loci are stated for
-`nonvanishingLocus` and transfer to `nonvanishingOpen` without having to produce an
-invertibility instance. The one place an instance is needed is the ampleness statement, whose
-definition in `library/SchemeTheory/PropertiesOfSchemes/Ample/Defs.lean` quantifies over invertible
-sheaves; `AlgebraicGeometry.Scheme.Modules.isInvertible_unit` supplies it from
-`DCAG.SheafOfModules.isInvertible_unit`.
-
-Ampleness of `O_X` on an affine scheme uses exponent `n = 1`, and the first tensor power is
-identified with `O_X` by `DCAG.SheafOfModules.Invertible.tensorPowerOneIso`; it is the
-transport lemma `nonvanishingLocus_sectionsMap` that lets the unit section be pushed across
-that identification without losing its nonvanishing locus.
+* `DCAG.SheafOfModules.nonvanishingLocus_unit_eq_basicOpen`: the first statement above.
+* `DCAG.SheafOfModules.nonvanishingLocus_sectionsMap`: nonvanishing loci are invariant under
+  isomorphisms of modules.
+* `AlgebraicGeometry.Scheme.Modules.isAmple_unit`: the second statement above.
 
 ## References
 
@@ -84,7 +46,7 @@ section LocalAlgebra
 
 variable {R : Type u} [CommRing R]
 
-/-- A linear map carries `I • ⊤` into `I • ⊤`. -/
+/-- A linear map takes `I • ⊤` into `I • ⊤`. -/
 theorem map_mem_smul_top {P Q : Type u} [AddCommGroup P] [Module R P]
     [AddCommGroup Q] [Module R Q] (I : Ideal R) (f : P →ₗ[R] Q) {p : P}
     (hp : p ∈ I • (⊤ : Submodule R P)) : f p ∈ I • (⊤ : Submodule R Q) := by
@@ -96,16 +58,16 @@ theorem map_mem_smul_top {P Q : Type u} [AddCommGroup P] [Module R P]
     rw [map_add]
     exact Submodule.add_mem _ hy hz
 
-/-- A linear equivalence identifies the submodules `I • ⊤` on either side. -/
+/-- A linear equivalence identifies the submodules `I • ⊤`. -/
 theorem mem_smul_top_iff_of_linearEquiv {P Q : Type u} [AddCommGroup P] [Module R P]
     [AddCommGroup Q] [Module R Q] (I : Ideal R) (f : P ≃ₗ[R] Q) (p : P) :
     f p ∈ I • (⊤ : Submodule R Q) ↔ p ∈ I • (⊤ : Submodule R P) := by
-  refine ⟨fun h => ?_, fun h => map_mem_smul_top I f.toLinearMap h⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ map_mem_smul_top I f.toLinearMap h⟩
   simpa using map_mem_smul_top I f.symm.toLinearMap h
 
-/-- For the module `R` itself, `I • ⊤` is contained in `I`. -/
+/-- In the module `R`, the submodule `I • ⊤` is contained in `I`. -/
 theorem ideal_smul_top_le (I : Ideal R) : I • (⊤ : Submodule R R) ≤ I :=
-  Submodule.smul_le.2 fun _ ha r _ => Ideal.mul_mem_right r _ ha
+  Submodule.smul_le.2 fun _ ha r _ ↦ Ideal.mul_mem_right r _ ha
 
 end LocalAlgebra
 
@@ -113,12 +75,11 @@ section Unit
 
 variable (X : RingedSpace.{u, u})
 
-/-- The unit section `1 ∈ Γ(X, O_X)`, as a global section of the structure sheaf viewed as a
-module over itself. -/
+/-- The section `1` of the structure sheaf of a ringed space, as a module over itself. -/
 @[ega "0 4.1.1"]
 noncomputable def unitSections : (SheafOfModules.unit (structureSheafRing X)).sections :=
-  PresheafOfModules.sectionsMk (fun W => unitSection X W.unop)
-    (fun {_ _} f => map_one ((structureSheafRing X).obj.map f).hom)
+  PresheafOfModules.sectionsMk (fun W ↦ unitSection X W.unop)
+    (fun {_ _} f ↦ map_one ((structureSheafRing X).obj.map f).hom)
 
 /-- The unit section evaluates on each open `W` to the unit section `1 ∈ Γ(W, O_X)`. -/
 @[simp]
@@ -127,10 +88,8 @@ theorem unitSections_eval (W : (Opens X.carrier)ᵒᵖ) :
 
 variable [∀ x : X.carrier, IsLocalRing (ringStalk X x)]
 
-/-- A point lies in the nonvanishing locus of a global section of the structure sheaf, viewed as
-a module over itself, exactly when the germ of that section is a unit. The stalk is free of rank
-one on the germ of the unit section, so `𝔪_x (O_X)_x` corresponds to `𝔪_x` under that
-identification. -/
+/-- A point is in the nonvanishing locus of a global section of the structure sheaf if and only if
+the germ of the section is a unit. -/
 theorem mem_nonvanishingLocus_unit_iff
     (s : (SheafOfModules.unit (structureSheafRing X)).sections) (x : X.carrier) :
     x ∈ nonvanishingLocus (SheafOfModules.unit (structureSheafRing X)) s ↔
@@ -138,7 +97,7 @@ theorem mem_nonvanishingLocus_unit_iff
   rw [← IsLocalRing.notMem_maximalIdeal]
   change (grpGerm X (SheafOfModules.unit (structureSheafRing X)).val x ⊤ (Opens.mem_top x)
       (s.eval (op ⊤)) ∉ _) ↔ _
-  refine not_congr ⟨fun h => ?_, fun h => ?_⟩
+  refine not_congr ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have h2 := map_mem_smul_top (IsLocalRing.maximalIdeal (ringStalk X x))
       (unitStalkLinearEquiv X x).symm.toLinearMap h
     simp only [LinearEquiv.coe_coe, unitStalkLinearEquiv_symm_grpGerm] at h2
@@ -146,9 +105,8 @@ theorem mem_nonvanishingLocus_unit_iff
   · rw [← ringGerm_smul_unitGerm X x ⊤ (Opens.mem_top x)]
     exact Submodule.smul_mem_smul h Submodule.mem_top
 
-/-- The nonvanishing locus of a global section of the structure sheaf is the basic open of that
-section. -/
-@[ega "0 5.5.2" "special case"]
+/-- The nonvanishing locus of a global section of the structure sheaf is its basic open ([EGA, 0
+5.5.2]). -/
 theorem nonvanishingLocus_unit_eq_basicOpen
     (s : (SheafOfModules.unit (structureSheafRing X)).sections) :
     nonvanishingLocus (SheafOfModules.unit (structureSheafRing X)) s
@@ -157,7 +115,7 @@ theorem nonvanishingLocus_unit_eq_basicOpen
   exact Iff.trans (mem_nonvanishingLocus_unit_iff X s x)
     (X.mem_basicOpen (U := ⊤) (s.eval (op ⊤)) x (Opens.mem_top x)).symm
 
-/-- The unit section of the structure sheaf vanishes nowhere. -/
+/-- The section `1` of the structure sheaf vanishes nowhere. -/
 theorem nonvanishingLocus_unitSections :
     nonvanishingLocus (SheafOfModules.unit (structureSheafRing X)) (unitSections X)
       = Set.univ := by
@@ -166,8 +124,7 @@ theorem nonvanishingLocus_unitSections :
   rw [mem_nonvanishingLocus_unit_iff]
   exact (map_one (ringGerm X x ⊤ (Opens.mem_top x))) ▸ isUnit_one
 
-/-- An isomorphism of sheaves of modules preserves nonvanishing loci: the image of a global
-section under the isomorphism has the same nonvanishing locus as the section itself. -/
+/-- An isomorphism of modules preserves the nonvanishing locus of a global section. -/
 theorem nonvanishingLocus_sectionsMap {L M : SheafOfModules.{u} (structureSheafRing X)}
     (e : L ≅ M) (s : L.sections) :
     nonvanishingLocus M (SheafOfModules.sectionsMap e.hom s) = nonvanishingLocus L s := by
@@ -190,19 +147,18 @@ open DCAG.SheafOfModules DCAG.SheafOfModules.Invertible
 
 variable (Y : Scheme.{u})
 
-/-- The structure sheaf of a scheme, viewed as a module over itself, is invertible. -/
+/-- The structure sheaf of a scheme is invertible. -/
 instance isInvertible_unit :
-    AlgebraicGeometry.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
+    DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
       (structureSheafRing Y.toRingedSpace).property
       (SheafOfModules.unit (structureSheafRing Y.toRingedSpace)) :=
   DCAG.SheafOfModules.isInvertible_unit _ _
 
-/-- The structure sheaf of an affine scheme is ample: the unit section already has nonvanishing
-locus all of `X`, which is affine. -/
+/-- The structure sheaf of an affine scheme is ample. -/
 theorem isAmple_unit [IsAffine Y] :
     IsAmple Y (SheafOfModules.unit (structureSheafRing Y.toRingedSpace)) := by
-  refine ⟨inferInstance, fun x => ⟨1, le_refl 1, ?_⟩⟩
-  have e := tensorPowerOneIso Y.toRingedSpace.presheaf
+  refine ⟨inferInstance, fun x ↦ ⟨1, le_refl 1, ?_⟩⟩
+  have e := DCAG.SheafOfModules.TensorPower.tensorPowerOneIso Y.toRingedSpace.presheaf
     (structureSheafRing Y.toRingedSpace).property
     (SheafOfModules.unit (structureSheafRing Y.toRingedSpace))
   have h := (nonvanishingLocus_sectionsMap Y.toRingedSpace e.symm
@@ -212,13 +168,11 @@ theorem isAmple_unit [IsAffine Y] :
   convert isAffineOpen_top Y using 1
   exact TopologicalSpace.Opens.ext h
 
-/-- An affine scheme carries an ample invertible sheaf, namely its structure sheaf. -/
+/-- An affine scheme has an ample invertible module. -/
 theorem exists_isAmple_of_isAffine [IsAffine Y] :
-    ∃ (L : Y.Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
+    ∃ (L : Y.Modules) (hL : DCAG.SheafOfModules.IsInvertible
         Y.toRingedSpace.presheaf (structureSheafRing Y.toRingedSpace).property L),
       @IsAmple Y L hL :=
   ⟨SheafOfModules.unit (structureSheafRing Y.toRingedSpace), inferInstance, isAmple_unit Y⟩
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

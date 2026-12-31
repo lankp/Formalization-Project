@@ -2,30 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/GorensteinFibresLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.Complexes.TensorInvertible
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedHomTriangle
+public import Preliminaries.MoreOnAlgebra.Homology.ExtIso
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
 import all DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.CohenMacaulayRings
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
-public import Mathlib.RingTheory.LocalRing.RingHom.Basic
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Defs
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
 import all Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.Invertible
 
 /-!
-# Gorenstein fibres through localizations
+# Gorenstein local rings of the fibres
 
-For a flat homomorphism of finite type `R → A` of Noetherian rings, the relative dualizing complex
-`ω^•_{A/R} = φ^!(R)` is studied after localization at a prime `q` of `A`.
+Let `f : R → A` be a flat homomorphism of finite type of Noetherian rings, `q` a prime of `A` over
+`P ⊆ R`, and `Q` the prime of the fibre `κ(P) ⊗_R A` that corresponds to `q`.  If the localization
+of the relative dualizing complex `f^!(R)` at `q` is invertible, then the local ring of the fibre at
+`Q` is Gorenstein.  This is the pointwise form of one direction of [Stacks, Tag 0E4C].
 
 ## Main results
 
-* `isGorensteinLocalRing_fiber_of_isInvertible_localization`: if the localization of `ω^•_{A/R}`
-  at `q` is invertible, then the local ring of the fibre at the corresponding prime is Gorenstein.
+* `Dualizing.isGorensteinLocalRing_fiber_of_isInvertible_localization`: the statement.
+
+## References
+
+* [Stacks Project, Tag 0E4C](https://stacks.math.columbia.edu/tag/0E4C)
+* [Stacks Project, Tag 0DW9](https://stacks.math.columbia.edu/tag/0DW9)
 -/
 
 @[expose] public noncomputable section
@@ -41,8 +49,8 @@ universe u
 
 namespace Dualizing
 
-/-- Base changing `K` to the local ring of the fibre at `Q` through the localization `B` of `A`
-at `q` or through the fibre agree. -/
+/-- The base change of `K` to the local ring of the fibre at `Q` through the fibre is the base
+change through the localization `B` of `A` at `q`. -/
 private theorem exists_ringHom_derivedFibreIso_localization
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (q : Ideal A) [q.IsPrime] (B : Type u) [CommRing B] [Algebra A B]
@@ -68,18 +76,43 @@ private theorem exists_ringHom_derivedFibreIso_localization
   exact (derivedFibreIso ι (algebraMap _ _) _ rfl (Iso.refl _)).symm ≪≫
     derivedFibreIso (algebraMap A B) _ _ (IsLocalization.lift_comp hunit) (Iso.refl _)
 
-/-- **Gorensteinness of a fibre at a point from invertibility of `ω^•_{A/R}` there.** Let
-`φ : R → A` be a flat homomorphism of finite type of Noetherian rings, let `q` be a prime of `A`
-over `P ⊆ R` and let `Q` be the corresponding prime of the fibre `A ⊗_R κ(P)`. If the
-localization of `ω^•_{A/R} = φ^!(R)` at `q`, taken in any localization `B` of `A` at `q`, is an
-invertible object of `D(B)`, then the local ring of the fibre at `Q` is Gorenstein.
+/-- If the localization at a prime `Q` of a dualizing complex of `F` is invertible, then `F_Q` is
+Gorenstein.  See also [Stacks, Tag 0DW9], part (1). -/
+private theorem isGorensteinLocalRing_localization_of_isInvertible {F : Type u} [CommRing F]
+    [IsNoetherianRing F] (D : DerivedCategory (ModuleCat.{u} F)) (hD : IsDualizingComplex D)
+    (Q : Ideal F) [Q.IsPrime]
+    (hInv : letI := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+        (Localization.AtPrime Q)).choose
+      MonoidalCategory.IsInvertible ((totalDerivedExtensionScalars.{u, u, u}
+        (algebraMap F (Localization.AtPrime Q))).functor.obj D)) :
+    IsGorensteinLocalRing (Localization.AtPrime Q) := by
+  let L := Localization.AtPrime Q
+  let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory L).choose
+  let Dloc := (DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap F L)).obj D
+  have hDloc : MonoidalCategory.IsInvertible Dloc :=
+    isInvertible_of_iso
+      ((totalDerivedExtensionScalars.{u, u, u} (algebraMap F L)).functor.mapIso
+        ((uliftDerivedSelfIso F).app D).symm) hInv
+  have hLift :
+      let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+        (ULift.{u} L)).choose
+      MonoidalCategory.IsInvertible
+        ((DCAG.TorAmplitude.scalarLift.{u, u} (R := L)).mapDerivedCategory.obj Dloc) := by
+    let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
+      (ULift.{u} L)).choose
+    exact isInvertible_of_iso ((scalarLiftDerivedIso.{u, u} L).app Dloc)
+      (DerivedCategory.Invertible.isInvertible_derivedExtensionScalars
+        (ULift.ringEquiv.symm : L ≃+* ULift.{u} L).toRingHom Dloc hDloc)
+  exact (isGorensteinLocalRing_iff_isInvertible_localization D hD Q).2
+    ((isInvertible_iff_scalarLift.{u, u} L Dloc).mpr hLift)
 
-The localization of `ω^•_{A/R}` at `q`, base changed to the local ring `L` of the fibre at `Q`, is
-the localization at `Q` of the relative dualizing complex of the fibre, which is a dualizing
-complex [Stacks, Tag 0BZW] (2)(b); invertibility passes along base change, and the local criterion
-[Stacks, Tag 0DW9] (1)(b) applies. -/
+/-- **The local ring of a fibre is Gorenstein where the relative dualizing complex is invertible**:
+let `f : R → A` be a flat homomorphism of finite type of Noetherian rings, `q` a prime of `A` over
+`P ⊆ R`, `Q` the prime of the fibre `κ(P) ⊗_R A` that corresponds to `q`, and `B` a localization of
+`A` at `q`.  If `f^!(R) ⊗_A^L B` is invertible, then the local ring of the fibre at `Q` is
+Gorenstein. -/
 theorem isGorensteinLocalRing_fiber_of_isInvertible_localization
-    {R A : Type u} [CommRing R] [CommRing A] [IsNoetherianRing R] [IsNoetherianRing A]
+    {R A : Type u} [CommRing R] [CommRing A] [IsNoetherianRing R]
     [Algebra R A] [Module.Flat R A] (p : PolynomialPresentation (algebraMap R A))
     (q : Ideal A) [q.IsPrime] (B : Type u) [CommRing B] [Algebra A B]
     [IsLocalization.AtPrime B q] (P : Ideal R) [P.IsPrime] (Q : Ideal (P.Fiber A)) [Q.IsPrime]
@@ -111,23 +144,7 @@ theorem isGorensteinLocalRing_fiber_of_isInvertible_localization
       ((totalDerivedExtensionScalars.{u, u, u} (algebraMap F L)).functor.obj D) :=
     isInvertible_of_iso e.symm
       (DerivedCategory.Invertible.isInvertible_derivedExtensionScalars φ _ hInv)
-  let Dloc := (DCAG.PseudoCoherence.derivedExtensionScalars (algebraMap F L)).obj D
-  have hDloc : MonoidalCategory.IsInvertible Dloc :=
-    isInvertible_of_iso
-      ((totalDerivedExtensionScalars.{u, u, u} (algebraMap F L)).functor.mapIso
-        ((uliftDerivedSelfIso F).app D).symm) hInvL
-  have hLift :
-      let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-        (ULift.{u} L)).choose
-      MonoidalCategory.IsInvertible
-        ((DCAG.TorAmplitude.scalarLift.{u, u} (R := L)).mapDerivedCategory.obj Dloc) := by
-    let := (DerivedCategory.Invertible.derivedCategory_symmetricMonoidalCategory
-      (ULift.{u} L)).choose
-    exact isInvertible_of_iso ((scalarLiftDerivedIso.{u, u} L).app Dloc)
-      (DerivedCategory.Invertible.isInvertible_derivedExtensionScalars
-        (ULift.ringEquiv.symm : L ≃+* ULift.{u} L).toRingHom Dloc hDloc)
-  exact (isGorensteinLocalRing_iff_isInvertible_localization D hD Q).2
-    ((isInvertible_iff_scalarLift.{u, u} L Dloc).mpr hLift)
+  exact isGorensteinLocalRing_localization_of_isInvertible D hD Q hInvL
 
 end Dualizing
 

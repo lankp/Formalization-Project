@@ -2,61 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/CoproductImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.ProperComplementExtension
 
 /-!
-# Immersions out of a binary coproduct of schemes
+# Immersions from a coproduct of two schemes
 
-A morphism out of a disjoint union `X ⨿ Y` of schemes is an immersion of the same kind as its
-two restrictions as soon as their images are *disjoint*: the open-immersion case is Mathlib's
-`AlgebraicGeometry.isOpenImmersion_sigmaDesc` read through
-`AlgebraicGeometry.coprodIsoSigma`, and the closed-immersion case is proved here, there being
-no indexed-coproduct version of it to transport.
-
-Disjointness of the images is necessary — a morphism out of a coproduct is injective on points
-only if the two images are disjoint — but for *immersions* it is not sufficient, which is why
-no immersion version appears below. The inclusion of `𝔸¹ ∖ {0}` and the inclusion of the origin
-are immersions with disjoint images, yet the induced bijection `(𝔸¹ ∖ {0}) ⨿ {0} ⟶ 𝔸¹` is not
-an embedding: the origin is open in the source and not in the target. What the two statements
-below use beyond disjointness is that each of the two images is open, respectively that each is
-closed and the two are therefore separated by their complements.
-
-## Main definitions
-
-There are no new definitions.
+Let `a : X ⟶ T` and `b : Y ⟶ T` be morphisms of schemes with disjoint images. If both are open
+immersions, or both closed immersions, so is `X ⨿ Y ⟶ T`.
 
 ## Main results
 
-* `AlgebraicGeometry.isClosedImmersion_coprodDesc`: a morphism out of a binary coproduct whose
-  two restrictions are closed immersions with disjoint images is a closed immersion.
-* `AlgebraicGeometry.isOpenImmersion_coprodDesc`: the same for open immersions.
-* `AlgebraicGeometry.quasiCompact_coprodDesc`: a morphism out of a binary coproduct whose two
-  restrictions are quasi-compact is quasi-compact; disjointness is not needed here.
+* `AlgebraicGeometry.isClosedImmersion_coprodDesc`: the case of closed immersions.
+* `AlgebraicGeometry.isOpenImmersion_coprodDesc`: the case of open immersions.
+* `AlgebraicGeometry.quasiCompact_coprodDesc`: the morphism from the coproduct is quasi-compact if
+  both morphisms are.
 
-## What is and is not proved
+## Implementation notes
 
-The closed-immersion statement is proved through
-`AlgebraicGeometry.IsClosedImmersion.iff_isFinite_and_mono`: the morphism is finite because a
-binary coproduct of finite morphisms is finite, and it is a monomorphism because it is
-surjective on stalks — being so on each member of the coproduct open cover — and injective on
-points, which is where disjointness of the images enters.
-
-No Stacks attribute is carried: none of these statements is a labelled result of the source.
-They are the shape in which a finite disjoint union of subschemes of one scheme is recognised,
-used for instance when a disjoint union of schemes projective over a base is embedded into a
-single projective space over that base.
-
-The analogous statement for *immersions* with disjoint images is **false**, by the example
-above, and is not proved here in any form.
-
-## References
-
-* [Stacks Project, Tag 01QO](https://stacks.math.columbia.edu/tag/01QO)
--/
+There is no such statement for immersions: the origin and its complement in the affine line are
+immersed with disjoint images, and the morphism from their coproduct is not an immersion. -/
 
 @[expose] public section
 
@@ -68,16 +36,8 @@ namespace AlgebraicGeometry
 
 variable {T X Y : Scheme.{u}} (a : X ⟶ T) (b : Y ⟶ T)
 
-/-- **A morphism out of a binary coproduct of schemes whose two restrictions are closed
-immersions with disjoint images is a closed immersion.** It is finite because a binary
-coproduct of finite morphisms is finite, and a monomorphism because it is surjective on stalks
-and injective on points; `AlgebraicGeometry.IsClosedImmersion.iff_isFinite_and_mono` assembles
-the two.
-
-Surjectivity on stalks is checked on the two members of the coproduct open cover, where the
-morphism restricts to `a` and to `b`. Injectivity on points is where disjointness of the images
-is used: two points of the same summand have equal images only if they are equal, and two
-points of different summands have distinct images. -/
+/-- If `a : X ⟶ T` and `b : Y ⟶ T` are closed immersions with disjoint images, `X ⨿ Y ⟶ T` is a
+closed immersion. -/
 theorem isClosedImmersion_coprodDesc [IsClosedImmersion a] [IsClosedImmersion b]
     (hd : Disjoint (Set.range a.base) (Set.range b.base)) :
     IsClosedImmersion (coprod.desc a b) := by
@@ -109,11 +69,8 @@ theorem isClosedImmersion_coprodDesc [IsClosedImmersion a] [IsClosedImmersion b]
   exact (IsClosedImmersion.iff_isFinite_and_mono (coprod.desc a b)).2
     ⟨inferInstance, hsos.mono_of_injective hinj⟩
 
-/-- **A morphism out of a binary coproduct of schemes whose two restrictions are open
-immersions with disjoint images is an open immersion.** This is Mathlib's
-`AlgebraicGeometry.isOpenImmersion_sigmaDesc` for the two-element family of
-`AlgebraicGeometry.coprodIsoSigma`, transported along that isomorphism by
-`AlgebraicGeometry.coprodIsoSigma_inv_comp_coprodDesc`. -/
+/-- If `a : X ⟶ T` and `b : Y ⟶ T` are open immersions with disjoint images, `X ⨿ Y ⟶ T` is an open
+immersion. -/
 theorem isOpenImmersion_coprodDesc [IsOpenImmersion a] [IsOpenImmersion b]
     (hd : Disjoint (Set.range a.base) (Set.range b.base)) :
     IsOpenImmersion (coprod.desc a b) := by
@@ -131,9 +88,7 @@ theorem isOpenImmersion_coprodDesc [IsOpenImmersion a] [IsOpenImmersion b]
   · exact hd.symm
   · exact absurd rfl hij
 
-/-- **A morphism out of a binary coproduct of schemes whose two restrictions are quasi-compact
-is quasi-compact.** The preimage of a quasi-compact open of the target is the union of the
-images in the coproduct of the two preimages, hence compact. No disjointness is needed. -/
+/-- If `a : X ⟶ T` and `b : Y ⟶ T` are quasi-compact, so is `X ⨿ Y ⟶ T`. -/
 theorem quasiCompact_coprodDesc [QuasiCompact a] [QuasiCompact b] :
     QuasiCompact (coprod.desc a b) := by
   have hl : ∀ x : X, (coprod.desc a b).base ((coprod.inl : X ⟶ X ⨿ Y).base x) = a.base x :=

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+import Mathlib.CategoryTheory.Localization.FiniteProducts
 import Preliminaries.DerivedCategories.ShrinkHomsTriangulated
 public import TriangulatedCategories.WeakApproximability.CompactlyGeneratedTStructure
 public import TriangulatedCategories.WeakApproximability.HomVanishing

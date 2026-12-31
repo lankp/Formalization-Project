@@ -2,14 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LeftDualLocalTorAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Perfect.LeftDualBoundedAboveOnASite
-public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
-public import Preliminaries.CohomologyOnSites.TorAmplitude.DirectSummands
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Triangles
 public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreservation
+public import Preliminaries.CohomologyOnSites.Perfect.LeftDualBoundedAboveOnASite
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
 public import Preliminaries.DerivedCategories.StupidTruncation
 
 /-!
@@ -24,7 +25,7 @@ This is the source's third truncation, the one that reads *"Thus we find that we
 is a direct summand in `D(O)` of a bounded complex of flat modules. In particular, we find `M`
 has finite tor amplitude."* Being bounded above, `M` is represented by a complex `M^•` of flat
 modules with `M^i = 0` for `i > b` (Stacks 05T7 applied to the flat covers of Stacks 03EW, which
-is `DCAG.Cohomology.DerivedPullbackOnRingedTopoi.exists_flatRepresentative_of_isLE`); the
+is `DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE`); the
 sections `fᵢ` occurring in `η(1) = ∑ᵢ fᵢ ⊗ gᵢ` sit in finitely many degrees, all `≥ c` for `c`
 small enough, so they all lift through the **brutal truncation** `σ^{≥c}M^•`, and `M|_W` is a
 retract of that truncation by
@@ -104,7 +105,6 @@ attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.monoidalClosedSheafTensor
   SheafOfModules.preservesColimit_tensorRight_sheafTensor
   CochainComplex.symmetricCategory
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 variable (X : RingedSite.{u, u, u})
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -162,7 +162,7 @@ theorem exists_presieve_hasTorAmplitude_of_exactPairing (V : X.C)
   let := derivedMonoidal X.O
   let := pair
   obtain ⟨Mc, hMflat, hMLE, ⟨eM⟩⟩ :=
-    DCAG.Cohomology.DerivedPullbackOnRingedTopoi.exists_flatRepresentative_of_isLE X M b hb
+    DCAG.SheafOfModules.DerivedTensorProduct.exists_flat_isStrictlyLE M b
   have hMk : DCAG.SheafOfModules.DerivedMonoidal.KFlat X.O Mc :=
     DCAG.SheafOfModules.kFlat_of_boundedAbove_of_flat X.O Mc ⟨b, hMLE⟩ hMflat
   obtain ⟨Nc, pN, hNk, hNflat, hpN, -⟩ :=

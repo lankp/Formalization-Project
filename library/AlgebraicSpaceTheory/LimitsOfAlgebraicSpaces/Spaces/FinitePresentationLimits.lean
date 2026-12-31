@@ -2,57 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationLimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, and without the
+declarations that this library does not need.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Flatness.Flattening.LimitPreserving
 public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Limit preservation for representable presheaves of finite presentation
 
-A presheaf on the big fppf site of `S` is *limit preserving* when it turns a cofiltered
-inverse limit of affine schemes into a filtered colimit of sets. For a presheaf represented
-by an object `A` of the slice over a site object `Z`, this is the assertion that every
-`Z`-morphism from the limit factors, essentially uniquely, through a member of the inverse
-system; it holds as soon as the underlying scheme morphism of `A` is locally of finite
-presentation.
+A presheaf on the big fppf site of `S` is limit preserving if it turns a cofiltered limit of affine
+schemes into a colimit of sets.
 
 ## Main results
 
-* `AlgebraicGeometry.limitPreserving_yoneda_of_locallyOfFinitePresentation`: a representable
-  presheaf on the slice of the big fppf site over `Z`, represented by an object whose
-  underlying scheme morphism to `Z` is locally of finite presentation, is limit preserving
-  for index categories in the universe of the schemes.
+* `AlgebraicGeometry.limitPreserving_yoneda_of_locallyOfFinitePresentation`: the presheaf
+  represented by an object locally of finite presentation over `Z` is limit preserving.
 
 ## Implementation notes
 
-This is the representable case of Stacks 04AK, which characterizes locally-of-finite-presentation
-morphisms of algebraic spaces by relative limit preservation. The biconditional of Stacks 04AK
-itself is not proved in this file; it is proved as
-`AlgebraicGeometry.Space.isLocallyOfFinitePresentation_iff_relativelyLimitPreserving`, at index
-universes equal to the universe of the schemes, which is the restriction discussed below.
-
-The content of the result is Mathlib's `AlgebraicGeometry.Scheme.preservesColimit_yoneda`,
-transported along the fully faithful comparison functor from the slice of the big fppf site
-over `Z` to the slice of all schemes over the underlying scheme of `Z`. The comparison is the
-composite of `CategoryTheory.Over.iteratedSliceEquiv` with `CategoryTheory.Over.post` of the
-site's inclusion into schemes, which is fully faithful because that inclusion is. The limit
-hypothesis of `AlgebraicGeometry.LimitPreserving` is a limit of underlying schemes, so it is
-first reflected into the slice over the underlying scheme of `Z`; the shape of the diagram is
-cofiltered, hence nonempty, which is all that reflection along `CategoryTheory.Over.forget`
-needs.
-
-The index universes are those of the schemes. Mathlib's inverse-limit API for schemes with
-affine transition maps is stated for an index category `I : Type u` with `Category.{u} I`
-where `u` is the universe of the schemes, while
-`AlgebraicGeometry.LimitPreserving.{u, v, w, w'}` quantifies over `I : Type (max w w')` with
-`Category.{w'} I`. The two agree exactly when `w = w' = u`, which is the form proved here, and
-this is why Stacks 04AK is formalized at that index size rather than at free index universes: its
-relative-limit-preservation side read at the larger index universes `max u w` and `max u w'`
-does not follow from this result.
+The result is `AlgebraicGeometry.Scheme.preservesColimit_yoneda`, transported along the fully
+faithful functor from the slice of the site over `Z` to the schemes over `Z`.  The index categories
+are in the universe of the schemes, as in Mathlib.
 
 ## References
 

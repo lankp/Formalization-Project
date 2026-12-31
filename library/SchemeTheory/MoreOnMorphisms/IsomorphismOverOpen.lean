@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
-import Preliminaries.MoreOnAlgebra.Tor.Presentation
+public import Preliminaries.MoreOnAlgebra.Tor.Flat
 
 /-!
 # Morphisms which are isomorphisms over an open subset

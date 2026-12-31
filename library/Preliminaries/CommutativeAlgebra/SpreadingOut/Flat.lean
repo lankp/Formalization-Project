@@ -2,36 +2,80 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/SpreadingOut/Flat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
+
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
 
 public import Preliminaries.CommutativeAlgebra.Flat.ColimitTrivialRelation
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.TorVanishing
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.Criterion
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionVariant.BaseChangeSquare
 
-@[expose] public section
-
 /-!
-# Flatness spreads out along a directed system of essentially finite type
+# Flatness at a finite stage
 
-Let `R → S` be a homomorphism of rings, `M` an `S`-module, and let `(A i → B i, N i)` be a
-directed system spreading `(R → S, M)` out over `ℤ` in the sense of 00QX. If `M` is flat over
-`R`, then `N j` is flat over `A j` for some index `j` — and for some `j` above any prescribed
-one.
-
-The system is given by the data and the six conditions in the conclusion of
-`RingHom.EssentiallyOfFinitePresentation.exists_isColimit_essFiniteType_module`, together with
-locality of the transition maps `A i → A j`.
+Let `(A_λ → B_λ, N_λ)` be a directed system as in Stacks 00QX with colimit `(R → S, M)`.
 
 ## Main results
 
-* `Module.Flat.exists_ge_flat_of_isColimit`: if `M` is flat over `R`, then for every index `i`
-  there is `j ≥ i` such that `N j` is flat over `A j`.
-* `CommRingCat.exists_isLocalization_tensorProduct_of_pushout`: the cartesian condition of 00QX,
-  stated for the pushout in `CommRingCat`, reread for the tensor product.
+* `Module.Flat.exists_ge_flat_of_isColimit_of_rTensor_subtype_injective`: the local criterion of
+  flatness for an ideal of `R` passes to a finite stage.
+* `Module.Flat.exists_ge_flat_of_isColimit`: if `M` is flat over `R`, then for every `λ` there is
+  `μ ≥ λ` such that `N_μ` is flat over `A_μ`.
+* `CommRingCat.exists_isLocalization_tensorProduct_of_pushout`: a localization of the pushout in
+  `CommRingCat` at a prime is one of the tensor product.
+
+## References
+
+* [Stacks Project, Tag 00R6](https://stacks.math.columbia.edu/tag/00R6)
 -/
+
+@[expose] public section
 
 universe u
 
@@ -42,7 +86,7 @@ open scoped TensorProduct
 `CommRingCat`, for the algebra structure given by `pushout.desc`, then `Sj` is a localization of
 `Si ⊗[Ri] Rj` at some submonoid, for the algebra structure given by
 `Algebra.TensorProduct.productMap`. -/
-public theorem CommRingCat.exists_isLocalization_tensorProduct_of_pushout
+theorem CommRingCat.exists_isLocalization_tensorProduct_of_pushout
     {Ri Si Rj Sj : Type u} [CommRing Ri] [CommRing Si] [CommRing Rj] [CommRing Sj]
     [Algebra Ri Si] [Algebra Ri Rj] [Algebra Si Sj] [Algebra Rj Sj] [Algebra Ri Sj]
     [IsScalarTower Ri Si Sj] [IsScalarTower Ri Rj Sj] [Algebra (Si ⊗[Ri] Rj) Sj]
@@ -92,21 +136,242 @@ public theorem CommRingCat.exists_isLocalization_tensorProduct_of_pushout
 
 namespace Module.Flat
 
+/-- Let `M` be a finite module over a noetherian `R`-algebra `S` and `a : Fin n → R`. The families
+`v` with `∑ aₖ vₖ = 0` are generated over `S` by finitely many. -/
+private theorem exists_generating_relations {R M : Type*} (S : Type*) [CommRing R] [CommRing S]
+    [Algebra R S] [IsNoetherianRing S] [AddCommGroup M] [Module R M] [Module S M]
+    [IsScalarTower R S M] [Module.Finite S M] {n : ℕ} (a : Fin n → R) :
+    ∃ (p : ℕ) (w : Fin p → Fin n → M), (∀ q, ∑ k, a k • w q k = 0) ∧
+      ∀ v : Fin n → M, ∑ k, a k • v k = 0 → ∃ b : Fin p → S, ∀ k, v k = ∑ q, b q • w q k := by
+  let Ψ : (Fin n → M) →ₗ[S] M := ∑ k, algebraMap R S (a k) • LinearMap.proj k
+  have hΨ (v : Fin n → M) : Ψ v = ∑ k, a k • v k := by simp [Ψ]
+  obtain ⟨p, w, hw⟩ := Submodule.fg_iff_exists_fin_generating_family.1
+    (IsNoetherian.noetherian (LinearMap.ker Ψ))
+  refine ⟨p, w, fun q ↦ (hΨ _).symm.trans
+    (hw ▸ Submodule.subset_span ⟨q, rfl⟩ : w q ∈ LinearMap.ker Ψ), fun v hv ↦ ?_⟩
+  have hv : v ∈ Submodule.span S (Set.range w) := hw ▸ (hΨ v).trans hv
+  obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hv
+  exact ⟨b, fun k ↦ by simp [← hb]⟩
+
+section System
+
+variable {R M : Type u} [CommRing R] [AddCommGroup M] [Module R M]
+  {Λ : Type u} [Preorder Λ] {A : Λ ⥤ CommRingCat.{u}} {N : Λ ⥤ AddCommGrpCat.{u}}
+  {ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R)} (I : Ideal R)
+
+private theorem map_mem_comap {i j : Λ} (h : i ⟶ j) {x : A.obj i}
+    (hx : x ∈ I.comap (ρ.app i).hom) : A.map h x ∈ I.comap (ρ.app j).hom := by
+  have : (ρ.app j (A.map h x) : R) = ρ.app i x := by simp
+  exact Ideal.mem_comap.2 ((congrArg (· ∈ I) this).mpr hx)
+
+/-- Suppose that a relation `∑ₖ pₖ xₖ = 0` with `pₖ ∈ I` and `xₖ ∈ M` implies `∑ₖ pₖ ⊗ xₖ = 0`.
+Then finitely many relations at a stage `i` satisfy this at every stage from some `j ≥ i` on. -/
+private theorem exists_ge_forall_sum_tmul_eq_zero [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
+    (mod : ∀ i, Module (A.obj i) (N.obj i))
+    (hsmul : ∀ ⦃i j : Λ⦄ (h : i ⟶ j) (b : A.obj i) (m : N.obj i),
+      N.map h (b • m) = A.map h b • N.map h m)
+    {ν : N ⟶ (Functor.const Λ).obj (AddCommGrpCat.of M)}
+    (hR : IsColimit (Cocone.mk (CommRingCat.of R) ρ))
+    (hM : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν))
+    (hν : ∀ (i : Λ) (b : A.obj i) (m : N.obj i),
+      (ν.app i (b • m) : M) = HSMul.hSMul (α := R) (β := M) (ρ.app i b) (ν.app i m))
+    (hTor : ∀ {n : ℕ} (p : Fin n → ↥I) (u : Fin n → M),
+      (∑ k, HSMul.hSMul (α := R) (β := M) (p k : R) (u k) = 0) →
+      ∑ k, (p k) ⊗ₜ[R] (u k) = (0 : ↥I ⊗[R] M))
+    {i : Λ} {n p : ℕ} (a : Fin n → ↥(I.comap (ρ.app i).hom)) (w : Fin p → Fin n → N.obj i)
+    (hw : ∀ q, ∑ k, HSMul.hSMul (α := ↑(A.obj i)) (β := ↑(N.obj i)) (a k : A.obj i) (w q k) = 0) :
+    ∃ j₀, i ≤ j₀ ∧ ∀ (j : Λ) (_ : j₀ ≤ j) (h : i ⟶ j) (q : Fin p),
+      ∑ k, (⟨A.map h (a k), map_mem_comap I h (a k).2⟩ : ↥(I.comap (ρ.app j).hom))
+        ⊗ₜ[↑(A.obj j)] (N.map h (w q k)) = 0 := by
+  have hcore (q : Fin p) := Ideal.exists_hom_tmul_eq_zero_of_isColimit mod hsmul hR hM hν I
+    (fun k ↦ (a k : A.obj i)) (w q) (fun k ↦ ⟨(ρ.app i (a k : A.obj i) : R), (a k).2⟩)
+    (fun _ ↦ rfl) (fun k ↦ ν.app i (w q k)) (fun _ ↦ rfl) <| hTor _ _ <| by
+      have h0 : ∑ k, (ν.app i ((a k : A.obj i) • w q k) : M) = 0 := by
+        rw [← map_sum (ν.app i).hom, hw q]
+        exact map_zero (ν.app i).hom
+      simpa only [hν] using h0
+  choose j hj hmem hz using hcore
+  obtain ⟨j₀, hj₀⟩ := Finite.exists_le
+    (fun s : Option (Fin p) ↦ s.elim i j)
+  exact ⟨j₀, hj₀ none, fun l hl h q ↦ Ideal.tmul_eq_zero_of_mapOfSystem mod hsmul I (hj q)
+    (homOfLE ((hj₀ (some q)).trans hl)) h (fun k ↦ (a k : A.obj i)) (w q) (hmem q) _ (hz q)⟩
+
+end System
+
+/-- Let `S'` be a localization of `S ⊗_R R'` and `M'` the base change of `M` to `S'`, let `I` and
+`J ⊇ I R'` be ideals of `R` and `R'` with `M/IM` and `M'/JM'` flat over `R/I` and `R'/J`. Suppose
+that `I` is generated by `a₁, …, aₙ` and that generators `w` of the relations `∑ aₖ vₖ = 0` in `M`
+satisfy `∑ aₖ ⊗ wₖ = 0` in `J ⊗ M'`. Then `M'` is flat over `R'`. -/
+private theorem of_sum_tmul_eq_zero {R R' S S' M M' : Type*} [CommRing R] [CommRing R']
+    [CommRing S] [CommRing S'] [IsLocalRing R'] [IsNoetherianRing R'] [IsLocalRing S']
+    [IsNoetherianRing S'] [Algebra R S] [Algebra R R'] [Algebra S S'] [Algebra R' S']
+    [Algebra R S'] [IsScalarTower R S S'] [IsScalarTower R R' S'] [IsLocalHom (algebraMap R' S')]
+    [Algebra (S ⊗[R] R') S']
+    (hmap : ∀ x, algebraMap (S ⊗[R] R') S' x = Algebra.TensorProduct.productMap
+      (IsScalarTower.toAlgHom R S S') (IsScalarTower.toAlgHom R R' S') x)
+    (T : Submonoid (S ⊗[R] R')) [IsLocalization T S'] [AddCommGroup M] [Module R M] [Module S M]
+    [IsScalarTower R S M] [Module.Finite S M] [AddCommGroup M'] [Module R M'] [Module S M']
+    [Module R' M'] [Module S' M'] [IsScalarTower R S M'] [IsScalarTower R R' M']
+    [IsScalarTower S S' M'] [IsScalarTower R' S' M'] {I : Ideal R} {J : Ideal R'}
+    (hJ : ∀ a ∈ I, algebraMap R R' a ∈ J) (hJtop : J ≠ ⊤) (f : M →ₗ[S] M') (hf : IsBaseChange S' f)
+    (hflat : Module.Flat (R ⧸ I) (M ⧸ (I • (⊤ : Submodule R M))))
+    (hflatJ : Module.Flat (R' ⧸ J) (M' ⧸ (J • (⊤ : Submodule R' M')))) {n p : ℕ} (a : Fin n → I)
+    (ha : Ideal.span (Set.range fun k ↦ (a k : R)) = I) (w : Fin p → Fin n → M)
+    (hw : ∀ v : Fin n → M, ∑ k, (a k : R) • v k = 0 →
+      ∃ b : Fin p → S, ∀ k, v k = ∑ q, b q • w q k)
+    (hz : ∀ q, ∑ k, (⟨algebraMap R R' (a k), hJ _ (a k).2⟩ : J) ⊗ₜ[R'] f (w q k) = 0) :
+    Module.Flat R' M' := by
+  have : IsScalarTower S (S ⊗[R] R') S' := .of_algebraMap_eq fun b ↦ by simp [hmap]
+  have key (L : I ⊗[R] M →ₗ[R] J ⊗[R'] M')
+      (hL : ∀ k m, L (a k ⊗ₜ m) = (⟨algebraMap R R' (a k), hJ _ (a k).2⟩ : J) ⊗ₜ f m) :
+      LinearMap.ker (I.subtype.rTensor M) ≤ LinearMap.ker L :=
+    Module.sum_tmul_eq_zero_of_mem_ker_rTensor' (S' := S') a ha f _ L.toAddMonoidHom hL w hw hz
+  exact of_flat_quotient_of_tor_one_map_eq_zero_of_mem (RingHom.ext fun x ↦ by simp [hmap]) T I J hJ
+    hJtop f hf hflat hflatJ (key _ fun _ _ ↦ rfl)
+
+/-- Let `(A i → B i, N i)` be a directed system as in Stacks 00QX with colimit `(R → S, M)`, let
+`I ≠ R` be an ideal of `R` and `I_k` its inverse image in `A k`. Suppose that every relation
+`∑ₖ pₖ xₖ = 0` with `pₖ ∈ I` and `xₖ ∈ M` implies `∑ₖ pₖ ⊗ xₖ = 0` in `I ⊗_R M`, and that
+`N k / I_k N k` is flat over `A k / I_k` for cofinally many `k`. Then for every `i` there is `j ≥ i`
+such that `N j` is flat over `A j`. -/
+theorem exists_ge_flat_of_isColimit_of_rTensor_subtype_injective
+    {R S M : Type u} [CommRing R] [CommRing S] [Algebra R S]
+    [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
+    {Λ : Type u} [Preorder Λ] [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
+    {A B : Λ ⥤ CommRingCat.{u}} {φ : A ⟶ B} {N : Λ ⥤ AddCommGrpCat.{u}}
+    (mod : ∀ i, Module (B.obj i) (N.obj i))
+    (hsmul : ∀ ⦃i j : Λ⦄ (h : i ⟶ j) (b : B.obj i) (m : N.obj i),
+      N.map h (b • m) = B.map h b • N.map h m)
+    {ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R)}
+    {σ : B ⟶ (Functor.const Λ).obj (CommRingCat.of S)}
+    {ν : N ⟶ (Functor.const Λ).obj (AddCommGrpCat.of M)}
+    (hR : IsColimit (Cocone.mk (CommRingCat.of R) ρ))
+    (hM : IsColimit (Cocone.mk (AddCommGrpCat.of M) ν))
+    (hφ : ∀ i, φ.app i ≫ σ.app i = ρ.app i ≫ CommRingCat.ofHom (algebraMap R S))
+    (hν : ∀ (i : Λ) (b : B.obj i) (m : N.obj i),
+      (ν.app i (b • m) : M) = HSMul.hSMul (α := S) (β := M) (σ.app i b) (ν.app i m))
+    (hAlocal : ∀ i, IsLocalRing (A.obj i)) (hBlocal : ∀ i, IsLocalRing (B.obj i))
+    (hφlocal : ∀ i, IsLocalHom (φ.app i).hom)
+    (hAft : ∀ i, Algebra.EssFiniteType ℤ (A.obj i))
+    (hφft : ∀ i, (φ.app i).hom.EssFiniteType)
+    (hNfin : ∀ i, Module.Finite (B.obj i) (N.obj i))
+    (hBloc : ∀ ⦃i j : Λ⦄ (h : i ⟶ j),
+      letI := (pushout.desc (B.map h) (φ.app j) (φ.naturality h).symm).hom.toAlgebra
+      ∃ (q : Ideal ↑(pushout (φ.app i) (A.map h))) (_ : q.IsPrime),
+        IsLocalization q.primeCompl ↑(B.obj j))
+    (hNbc : ∀ ⦃i j : Λ⦄ (h : i ⟶ j),
+      letI : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map h).hom.toAlgebra
+      letI : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map h).hom
+      letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
+        .of_algebraMap_smul fun _ _ ↦ rfl
+      IsBaseChange ↑(B.obj j)
+        (⟨(N.map h).hom.toAddHom, hsmul h⟩ : ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j)))
+    (I : Ideal R) (hI : I ≠ ⊤)
+    (hTor : ∀ {n : ℕ} (p : Fin n → ↥I) (u : Fin n → M),
+      (∑ k, HSMul.hSMul (α := R) (β := M) (p k : R) (u k) = 0) →
+      ∑ k, (p k) ⊗ₜ[R] (u k) = (0 : ↥I ⊗[R] M))
+    (hQflat : ∀ k : Λ, ∃ m, k ≤ m ∧
+      (letI : Module ↑(A.obj m) ↑(N.obj m) := Module.compHom _ (φ.app m).hom
+       Module.Flat (↑(A.obj m) ⧸ I.comap (ρ.app m).hom)
+         (↑(N.obj m) ⧸ ((I.comap (ρ.app m).hom) • (⊤ : Submodule ↑(A.obj m) ↑(N.obj m))))))
+    (i₀ : Λ) :
+    ∃ j, i₀ ≤ j ∧
+      (letI : Module ↑(A.obj j) ↑(N.obj j) := Module.compHom _ (φ.app j).hom
+       Module.Flat ↑(A.obj j) ↑(N.obj j)) := by
+  obtain ⟨i, hi₀i, hQi⟩ := hQflat i₀
+  have hnat ⦃k l : Λ⦄ (h : k ⟶ l) (x : A.obj k) :
+      (φ.app l (A.map h x) : B.obj l) = B.map h (φ.app k x) := by simp
+  let modA (k : Λ) : Module (A.obj k) (N.obj k) := Module.compHom _ (φ.app k).hom
+  have hνA (k : Λ) (x : A.obj k) (m : N.obj k) :
+      (ν.app k (x • m) : M) = HSMul.hSMul (α := R) (β := M) (ρ.app k x) (ν.app k m) := by
+    have h : (σ.app k (φ.app k x) : S) = algebraMap R S (ρ.app k x) := by
+      simpa using ConcreteCategory.congr_hom (hφ k) x
+    exact (hν k (φ.app k x) m).trans <|
+      (congrArg (fun s : S ↦ HSMul.hSMul (β := M) s (ν.app k m)) h).trans (algebraMap_smul S _ _)
+  have hA (k : Λ) : IsNoetherianRing (A.obj k) := Algebra.EssFiniteType.isNoetherianRing ℤ _
+  let algAB (k : Λ) : Algebra (A.obj k) (B.obj k) := (φ.app k).hom.toAlgebra
+  have towAB (k : Λ) : IsScalarTower (A.obj k) (B.obj k) (N.obj k) :=
+    .of_algebraMap_smul fun _ _ ↦ rfl
+  have hB (k : Λ) : IsNoetherianRing (B.obj k) :=
+    have : Algebra.EssFiniteType (A.obj k) (B.obj k) := hφft k
+    Algebra.EssFiniteType.isNoetherianRing (A.obj k) _
+  have := hNfin i
+  obtain ⟨n, g, hg⟩ := Submodule.fg_iff_exists_fin_generating_family.1
+    (Ideal.fg_of_isNoetherianRing (I.comap (ρ.app i).hom))
+  let a (k : Fin n) : ↥(I.comap (ρ.app i).hom) := ⟨g k, hg ▸ Submodule.subset_span ⟨k, rfl⟩⟩
+  obtain ⟨p, w, hw, hwspan⟩ := exists_generating_relations (M := N.obj i) (B.obj i) g
+  obtain ⟨j₀, hij₀, hz⟩ := exists_ge_forall_sum_tmul_eq_zero I modA
+    (fun k l h x m ↦ (hsmul h (φ.app k x) m).trans (congrArg (· • N.map h m) (hnat h x)).symm)
+    hR hM hνA hTor a w hw
+  obtain ⟨j, hj₀j, hQj⟩ := hQflat j₀
+  let h : i ⟶ j := homOfLE (hij₀.trans hj₀j)
+  let : Algebra (A.obj i) (A.obj j) := (A.map h).hom.toAlgebra
+  let : Algebra (B.obj i) (B.obj j) := (B.map h).hom.toAlgebra
+  let : Algebra (A.obj i) (B.obj j) := ((B.map h).hom.comp (φ.app i).hom).toAlgebra
+  have : IsScalarTower (A.obj i) (B.obj i) (B.obj j) := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower (A.obj i) (A.obj j) (B.obj j) :=
+    .of_algebraMap_eq fun x ↦ (hnat h x).symm
+  let : Module (B.obj i) (N.obj j) := Module.compHom _ (B.map h).hom
+  let : Module (A.obj i) (N.obj j) := Module.compHom _ ((B.map h).hom.comp (φ.app i).hom)
+  have : IsScalarTower (A.obj i) (B.obj i) (N.obj j) := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower (A.obj i) (A.obj j) (N.obj j) :=
+    .of_algebraMap_smul fun x m ↦ congrArg (fun y : B.obj j ↦ y • m) (hnat h x)
+  have : IsScalarTower (B.obj i) (B.obj j) (N.obj j) := .of_algebraMap_smul fun _ _ ↦ rfl
+  let : Algebra (B.obj i ⊗[A.obj i] A.obj j) (B.obj j) := (Algebra.TensorProduct.productMap
+    (IsScalarTower.toAlgHom (A.obj i) (B.obj i) (B.obj j))
+    (IsScalarTower.toAlgHom (A.obj i) (A.obj j) (B.obj j))).toRingHom.toAlgebra
+  obtain ⟨T, _⟩ := CommRingCat.exists_isLocalization_tensorProduct_of_pushout
+    (Ri := A.obj i) (Si := B.obj i) (Rj := A.obj j) (Sj := B.obj j)
+    (fun _ ↦ rfl) (φ.naturality h).symm (hBloc h)
+  have := hAlocal j
+  have := hBlocal j
+  have := hφlocal j
+  exact ⟨j, hi₀i.trans (leOfHom h), of_sum_tmul_eq_zero (fun _ ↦ rfl) T
+    (fun x hx ↦ map_mem_comap I h hx) (Ideal.comap_ne_top _ hI) ⟨(N.map h).hom.toAddHom, hsmul h⟩
+    (hNbc h) hQi hQj a hg w hwspan (hz j hj₀j h)⟩
+
+/-- The legs of a filtered colimit of local rings along local homomorphisms are local, and the
+colimit is a local ring. -/
+private theorem isLocalRing_of_isColimit {R : Type u} [CommRing R] {Λ : Type u} [Preorder Λ]
+    [Nonempty Λ] [IsDirected Λ (· ≤ ·)] {A : Λ ⥤ CommRingCat.{u}}
+    {ρ : A ⟶ (Functor.const Λ).obj (CommRingCat.of R)}
+    (hR : IsColimit (Cocone.mk (CommRingCat.of R) ρ)) (hA : ∀ i, IsLocalRing (A.obj i))
+    (hmap : ∀ ⦃i j : Λ⦄ (h : i ⟶ j), IsLocalHom (A.map h).hom) :
+    IsLocalRing R ∧ ∀ i, IsLocalHom (ρ.app i).hom := by
+  have hρ ⦃i j : Λ⦄ (h : i ⟶ j) (x : A.obj i) : (ρ.app j (A.map h x) : R) = ρ.app i x := by simp
+  have key {i j : Λ} (x : A.obj i) (y : A.obj j) (h : (ρ.app i x : R) = ρ.app j y) :
+      ∃ (k : Λ) (f : i ⟶ k) (g : j ⟶ k), A.map f x = A.map g y :=
+    (IsColimit.eq_iff A hR).1 h
+  have hloc (i : Λ) : IsLocalHom (ρ.app i).hom := by
+    refine ⟨fun x hx ↦ ?_⟩
+    obtain ⟨y, hy⟩ := hx.exists_right_inv
+    obtain ⟨j, y, rfl⟩ := Concrete.isColimit_exists_rep A hR y
+    obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i j
+    obtain ⟨l, f, g, h⟩ := key (A.map (homOfLE hik) x * A.map (homOfLE hjk) y) (1 : A.obj k) <| by
+      refine (map_mul (ρ.app k).hom _ _).trans (Eq.trans ?_ (map_one (ρ.app k).hom).symm)
+      exact (congrArg₂ (fun a b : R ↦ a * b) (hρ _ x) (hρ _ y)).trans hy
+    have hu : IsUnit (A.map (homOfLE hik ≫ f) x) := by
+      refine .of_mul_eq_one (A.map (homOfLE hjk ≫ f) y) ?_
+      simpa using h
+    exact (hmap (homOfLE hik ≫ f)).map_nonunit x hu
+  obtain ⟨i₀⟩ := ‹Nonempty Λ›
+  have : Nontrivial R := by
+    refine ⟨0, 1, fun h ↦ ?_⟩
+    have := (hloc i₀).map_nonunit 0 (by simpa [map_zero] using (h ▸ isUnit_one : IsUnit (0 : R)))
+    exact not_isUnit_zero this
+  refine ⟨.of_isUnit_or_isUnit_one_sub_self fun r ↦ ?_, hloc⟩
+  obtain ⟨i, x, rfl⟩ := Concrete.isColimit_exists_rep A hR r
+  refine (IsLocalRing.isUnit_or_isUnit_one_sub_self x).imp (·.map (ρ.app i).hom) fun h ↦ ?_
+  simpa using h.map (ρ.app i).hom
+
 /-- Let `(A i → B i, N i)` be a directed system as in 00QX, with colimits `R → S` and `M`: each
 `A i` is essentially of finite type over `ℤ`, each `A i → B i` is a local homomorphism of local
 rings essentially of finite type, each transition map `A i → A j` is local, each `N i` is a finite
 `B i`-module, each `B j` is a localization of `B i ⊗_{A i} A j` at a prime ideal, and each `N j` is
 the base change of `N i` along `B i → B j`. If `M` is flat over `R`, then for every index `i` there
 is `j ≥ i` such that `N j` is flat over `A j`. -/
-@[stacks 00R6 "The system \"as in Lemma 00QX\" is spelled out as the data and the six
-conditions concluded by `RingHom.EssentiallyOfFinitePresentation.exists_isColimit_\
-essFiniteType_module`, together with locality of the transition maps `A i → A j`, which is
-the source's \"system of local homomorphisms of local rings\" read as a system in the
-category of local rings and is what 00MO needs to know `(𝔪 i) A j` is proper. The
-hypotheses of 00QX are not assumed, being either unused or consequences of the system. The
-conclusion is the cofinal form (`∀ i, ∃ j ≥ i`), which is what the source's proof produces
-and what the dependents use. See the module docstring."]
-public theorem exists_ge_flat_of_isColimit
+@[stacks 00R6]
+theorem exists_ge_flat_of_isColimit
     {R S M : Type u} [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M] [Module.Flat R M]
     {Λ : Type u} [Preorder Λ] [Nonempty Λ] [IsDirected Λ (· ≤ ·)]
@@ -137,163 +402,26 @@ public theorem exists_ge_flat_of_isColimit
       letI : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map h).hom.toAlgebra
       letI : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map h).hom
       letI : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
-        .of_algebraMap_smul fun _ _ => rfl
+        .of_algebraMap_smul fun _ _ ↦ rfl
       IsBaseChange ↑(B.obj j)
         (⟨(N.map h).hom.toAddHom, hsmul h⟩ : ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j)))
     (i : Λ) :
     ∃ j, i ≤ j ∧
       (letI : Module ↑(A.obj j) ↑(N.obj j) := Module.compHom _ (φ.app j).hom
        Module.Flat ↑(A.obj j) ↑(N.obj j)) := by
-  have hnat : ∀ ⦃k l : Λ⦄ (h : k ⟶ l) (x : ↑(A.obj k)),
-      (φ.app l (A.map h x) : ↑(B.obj l)) = B.map h (φ.app k x) := by
-    intro k l h x
-    simp
-  let modA : ∀ k : Λ, Module ↑(A.obj k) ↑(N.obj k) :=
-    fun k ↦ Module.compHom _ (φ.app k).hom
-  have hsmulA : ∀ ⦃k l : Λ⦄ (h : k ⟶ l) (x : ↑(A.obj k)) (m : ↑(N.obj k)),
-      N.map h (x • m) = A.map h x • N.map h m := by
-    intro k l h x m
-    change N.map h ((φ.app k x) • m) = (φ.app l (A.map h x)) • N.map h m
-    rw [hsmul h ((φ.app k) x) m, hnat h x]
-  have hνA : ∀ (k : Λ) (x : ↑(A.obj k)) (m : ↑(N.obj k)),
-      (ν.app k (x • m) : M) = HSMul.hSMul (α := R) (β := M) (ρ.app k x) (ν.app k m) := by
-    intro k x m
-    change (ν.app k ((φ.app k x) • m) : M) = _
-    rw [hν k ((φ.app k) x) m]
-    have h2 : (σ.app k (φ.app k x) : S) = algebraMap R S (ρ.app k x) := by
-      simpa using ConcreteCategory.congr_hom (hφ k) x
-    rw [h2, algebraMap_smul]
-  have hAnoeth : ∀ k : Λ, IsNoetherianRing ↑(A.obj k) := fun k ↦
-    Algebra.EssFiniteType.isNoetherianRing ℤ ↑(A.obj k)
-  have hBnoeth : ∀ k : Λ, IsNoetherianRing ↑(B.obj k) := by
-    intro k
-    let : Algebra ↑(A.obj k) ↑(B.obj k) := (φ.app k).hom.toAlgebra
-    have : Algebra.EssFiniteType ↑(A.obj k) ↑(B.obj k) := hφft k
-    have := hAnoeth k
-    exact Algebra.EssFiniteType.isNoetherianRing ↑(A.obj k) ↑(B.obj k)
-  have := hAlocal i
-  have := hAnoeth i
-  have := hBnoeth i
-  set 𝔪 : Ideal ↑(A.obj i) := IsLocalRing.maximalIdeal ↑(A.obj i) with h𝔪
-  obtain ⟨n, g, hg⟩ := Submodule.fg_iff_exists_fin_generating_family.mp
-    (Ideal.fg_of_isNoetherianRing 𝔪)
-  have hgmem : ∀ k, g k ∈ 𝔪 := fun k ↦ hg ▸ Submodule.subset_span ⟨k, rfl⟩
-  set a : Fin n → ↥𝔪 := fun k ↦ ⟨g k, hgmem k⟩ with ha
-  have hspan : Ideal.span (Set.range fun k ↦ (a k : ↑(A.obj i))) = 𝔪 := hg
-  have := hNfin i
-  set Ψ : (Fin n → ↑(N.obj i)) →ₗ[↑(B.obj i)] ↑(N.obj i) :=
-    ∑ k, (LinearMap.lsmul ↑(B.obj i) ↑(N.obj i) ((φ.app i) (a k))).comp
-      (LinearMap.proj k) with hΨ
-  have hΨapply : ∀ v : Fin n → ↑(N.obj i),
-      Ψ v = ∑ k, HSMul.hSMul (α := ↑(A.obj i)) (β := ↑(N.obj i)) (a k : ↑(A.obj i)) (v k) := by
-    intro v
-    rw [hΨ]
-    simp only [LinearMap.sum_apply, LinearMap.coe_comp, Function.comp_apply,
-      LinearMap.proj_apply, LinearMap.lsmul_apply]
-    rfl
-  obtain ⟨p, w, hw⟩ := Submodule.fg_iff_exists_fin_generating_family.mp
-    (IsNoetherian.noetherian (LinearMap.ker Ψ))
-  have hwK : ∀ q, ∑ k, HSMul.hSMul (α := ↑(A.obj i)) (β := ↑(N.obj i))
-      (a k : ↑(A.obj i)) (w q k) = 0 := fun q ↦ by
-    rw [← hΨapply]
-    exact (hw ▸ Submodule.subset_span ⟨q, rfl⟩ : w q ∈ LinearMap.ker Ψ)
-  have hwspan : ∀ v : Fin n → ↑(N.obj i),
-      (∑ k, HSMul.hSMul (α := ↑(A.obj i)) (β := ↑(N.obj i)) (a k : ↑(A.obj i)) (v k) = 0) →
-      ∃ b : Fin p → ↑(B.obj i), ∀ k, v k = ∑ q, b q • w q k := by
-    intro v hv
-    have hvK : v ∈ LinearMap.ker Ψ := by rwa [LinearMap.mem_ker, hΨapply]
-    rw [← hw] at hvK
-    obtain ⟨b, hb⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 hvK
-    exact ⟨b, fun k ↦ by simpa using (congrFun hb k).symm⟩
-  have hcore : ∀ q : Fin p, ∃ (jq : Λ) (hq : i ⟶ jq),
-      Module.IsTrivialRelation (fun k ↦ A.map hq (a k : ↑(A.obj i)))
-        (fun k ↦ N.map hq (w q k)) :=
-    fun q ↦ Module.exists_hom_isTrivialRelation_of_isColimit modA hsmulA hR hM hνA
-      (fun k ↦ (a k : ↑(A.obj i))) (w q) (hwK q)
-  choose jq hjq htrivq using hcore
-  obtain ⟨j, hjbound⟩ := Preorder.exists_forall_le_of_fintype
-    (fun s : Option (Fin p) ↦ s.elim i jq)
-  have hij : i ≤ j := hjbound none
-  have hjqj : ∀ q, jq q ≤ j := fun q ↦ hjbound (some q)
-  set hh : i ⟶ j := homOfLE hij with hhh
-  have htrivj : ∀ q, Module.IsTrivialRelation (fun k ↦ A.map hh (a k : ↑(A.obj i)))
-      (fun k ↦ N.map hh (w q k)) := fun q ↦
-    Module.IsTrivialRelation.mapOfSystem' modA hsmulA (hjq q) (homOfLE (hjqj q)) hh (htrivq q)
-  let algAiBi : Algebra ↑(A.obj i) ↑(B.obj i) := (φ.app i).hom.toAlgebra
-  let algAiAj : Algebra ↑(A.obj i) ↑(A.obj j) := (A.map hh).hom.toAlgebra
-  let algBiBj : Algebra ↑(B.obj i) ↑(B.obj j) := (B.map hh).hom.toAlgebra
-  let algAjBj : Algebra ↑(A.obj j) ↑(B.obj j) := (φ.app j).hom.toAlgebra
-  let algAiBj : Algebra ↑(A.obj i) ↑(B.obj j) :=
-    ((B.map hh).hom.comp (φ.app i).hom).toAlgebra
-  have towerBi : IsScalarTower ↑(A.obj i) ↑(B.obj i) ↑(B.obj j) :=
-    .of_algebraMap_eq fun _ ↦ rfl
-  have towerAj : IsScalarTower ↑(A.obj i) ↑(A.obj j) ↑(B.obj j) :=
-    .of_algebraMap_eq fun x ↦ (hnat hh x).symm
-  let modBiNj : Module ↑(B.obj i) ↑(N.obj j) := Module.compHom _ (B.map hh).hom
-  let modAjNj : Module ↑(A.obj j) ↑(N.obj j) := Module.compHom _ (φ.app j).hom
-  let modAiNj : Module ↑(A.obj i) ↑(N.obj j) :=
-    Module.compHom _ ((B.map hh).hom.comp (φ.app i).hom)
-  have : IsScalarTower ↑(A.obj i) ↑(B.obj i) ↑(N.obj j) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower ↑(A.obj i) ↑(A.obj j) ↑(N.obj j) :=
-    .of_algebraMap_smul fun x m ↦ congrArg (fun y : ↑(B.obj j) ↦ y • m) (hnat hh x)
-  have : IsScalarTower ↑(B.obj i) ↑(B.obj j) ↑(N.obj j) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower ↑(A.obj j) ↑(B.obj j) ↑(N.obj j) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower ↑(A.obj i) ↑(B.obj i) ↑(N.obj i) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  let algTensor : Algebra (↑(B.obj i) ⊗[↑(A.obj i)] ↑(A.obj j)) ↑(B.obj j) :=
-    (Algebra.TensorProduct.productMap
-      (IsScalarTower.toAlgHom ↑(A.obj i) ↑(B.obj i) ↑(B.obj j))
-      (IsScalarTower.toAlgHom ↑(A.obj i) ↑(A.obj j) ↑(B.obj j))).toRingHom.toAlgebra
-  have hprod : ∀ (b : ↑(B.obj i)) (x : ↑(A.obj j)),
-      algebraMap (↑(B.obj i) ⊗[↑(A.obj i)] ↑(A.obj j)) ↑(B.obj j) (b ⊗ₜ[↑(A.obj i)] x)
-        = algebraMap ↑(B.obj i) ↑(B.obj j) b * algebraMap ↑(A.obj j) ↑(B.obj j) x :=
-    fun b x ↦ Algebra.TensorProduct.productMap_apply_tmul _ _ b x
-  have : IsScalarTower ↑(B.obj i) (↑(B.obj i) ⊗[↑(A.obj i)] ↑(A.obj j)) ↑(B.obj j) :=
-    .of_algebraMap_eq fun b ↦ by simpa using (hprod b 1).symm
-  have hR'eq : (algebraMap (↑(B.obj i) ⊗[↑(A.obj i)] ↑(A.obj j)) ↑(B.obj j)).comp
-      (Algebra.TensorProduct.includeRight :
-        ↑(A.obj j) →ₐ[↑(A.obj i)] ↑(B.obj i) ⊗[↑(A.obj i)] ↑(A.obj j)).toRingHom
-      = algebraMap ↑(A.obj j) ↑(B.obj j) :=
-    RingHom.ext fun x ↦ by simpa using hprod 1 x
-  obtain ⟨T, hT⟩ := CommRingCat.exists_isLocalization_tensorProduct_of_pushout
-    (Ri := ↑(A.obj i)) (Si := ↑(B.obj i)) (Rj := ↑(A.obj j)) (Sj := ↑(B.obj j))
-    (fun _ ↦ rfl) (φ.naturality hh).symm (hBloc hh)
-  have := hT
-  have := hAlocal j
-  have := hBlocal j
-  have := hAnoeth j
-  have := hBnoeth j
-  have := hAmaplocal hh
-  have := hφlocal j
-  have := IsLocalRing.maximalIdeal.isMaximal ↑(A.obj i)
-  set f : ↑(N.obj i) →ₗ[↑(B.obj i)] ↑(N.obj j) := ⟨(N.map hh).hom.toAddHom, hsmul hh⟩ with hf
-  have hflat : Module.Flat (↑(A.obj i) ⧸ 𝔪)
-      (↑(N.obj i) ⧸ (𝔪 • (⊤ : Submodule ↑(A.obj i) ↑(N.obj i)))) := by
-    let : Field (↑(A.obj i) ⧸ 𝔪) := Ideal.Quotient.field 𝔪
-    infer_instance
-  set α : Fin n → ↥(𝔪.map (algebraMap ↑(A.obj i) ↑(A.obj j))) :=
-    fun k ↦ ⟨algebraMap ↑(A.obj i) ↑(A.obj j) (a k), Ideal.mem_map_of_mem _ (a k).2⟩ with hα
-  set L := TensorProduct.lift
-      (((TensorProduct.mk ↑(A.obj j) ↥(𝔪.map (algebraMap ↑(A.obj i) ↑(A.obj j)))
-        ↑(N.obj j)).restrictScalars₁₂ ↑(A.obj i) ↑(A.obj i)).compl₁₂
-        ((Algebra.linearMap ↑(A.obj i) ↑(A.obj j)).restrict (p := 𝔪)
-          (q := (𝔪.map (algebraMap ↑(A.obj i) ↑(A.obj j))).restrictScalars ↑(A.obj i))
-          fun _ hx ↦ Ideal.mem_map_of_mem _ hx)
-        (f.restrictScalars ↑(A.obj i))) with hL
-  have hΦ : ∀ (k : Fin n) (m : ↑(N.obj i)),
-      L.toAddMonoidHom ((a k) ⊗ₜ[↑(A.obj i)] m) = (α k) ⊗ₜ[↑(A.obj j)] (f m) := by
-    intro k m
-    rw [hL]
-    rfl
-  have htor : LinearMap.ker (𝔪.subtype.rTensor ↑(N.obj i)) ≤ LinearMap.ker L := by
-    intro t ht
-    rw [LinearMap.mem_ker]
-    exact Module.sum_tmul_eq_zero_of_mem_ker_rTensor (S' := ↑(B.obj j)) a hspan f α
-      L.toAddMonoidHom hΦ w hwspan htrivj t ht
-  exact ⟨j, hij, Module.Flat.of_flat_quotient_of_tor_one_map_eq_zero hR'eq T 𝔪
-    (IsLocalRing.maximalIdeal.isMaximal ↑(A.obj i)).ne_top f (hNbc hh) hflat htor⟩
+  obtain ⟨_, hρ⟩ := isLocalRing_of_isColimit hR hAlocal hAmaplocal
+  refine exists_ge_flat_of_isColimit_of_rTensor_subtype_injective mod hsmul hR hM hφ hν hAlocal
+    hBlocal hφlocal hAft hφft hNfin hBloc hNbc (IsLocalRing.maximalIdeal R)
+    (IsLocalRing.maximalIdeal.isMaximal R).ne_top (fun p u h ↦ ?_) (fun k ↦ ⟨k, le_rfl, ?_⟩) i
+  · refine rTensor_preserves_injective_linearMap (M := M) (IsLocalRing.maximalIdeal R).subtype
+      Subtype.val_injective ((TensorProduct.lid R M).injective ?_)
+    simpa using h
+  · have := hAlocal k
+    have := hρ k
+    have : ((IsLocalRing.maximalIdeal R).comap (ρ.app k).hom).IsMaximal := by
+      rw [IsLocalRing.maximalIdeal_comap]
+      infer_instance
+    let := Ideal.Quotient.field ((IsLocalRing.maximalIdeal R).comap (ρ.app k).hom)
+    exact inferInstance
 
 end Module.Flat

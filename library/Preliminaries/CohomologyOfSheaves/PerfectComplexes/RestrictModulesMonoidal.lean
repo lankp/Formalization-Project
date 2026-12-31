@@ -2,26 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/PerfectComplexes/RestrictModulesMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.RestrictionCoverShortExact
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.ClosedSupportPerfect
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackMonoidalSheaf
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Restriction of modules to an open subspace is a monoidal functor
-
-Let `(X, O_X)` be a ringed space and `U` an open subset. Then the restriction functor
-`DCAG.Cohomology.ClosedSupportPerfect.restrictModulesRing X U : Mod(O_X) ⥤ Mod(O_{X|_U})` is a
-monoidal functor for the tensor product of sheaves of modules on each side.
+# Restriction of modules to an open is monoidal
 
 ## Main definitions
 
-* `DCAG.Cohomology.LeftDualPerfect.restrictModulesRing_monoidal`: the monoidal structure on
-  `DCAG.Cohomology.ClosedSupportPerfect.restrictModulesRing X U`, for
-  `DCAG.PullbackMonoidalSheaf.monoidalCategory` on each side.
+* `DCAG.Cohomology.LeftDualPerfect.restrictModulesRingMonoidal`: the restriction of sheaves of
+  modules on a ringed space to an open is monoidal, for
+  `DCAG.PullbackMonoidalSheaf.monoidalCategory` on both sides.
 
 ## References
 
@@ -42,10 +45,10 @@ universe u
 
 namespace DCAG.Cohomology.LeftDualPerfect
 
-/-- The restriction of sheaves of modules from a ringed space `X` to an open subspace `U` is a
-monoidal functor, for `DCAG.PullbackMonoidalSheaf.monoidalCategory` on each side. -/
-@[instance_reducible, sga "4 IV 13.4" "special case"]
-def restrictModulesRing_monoidal (X : RingedSpace.{u, u}) (U : Opens X) :
+/-- The restriction of sheaves of modules from a ringed space `X` to an open `U` is monoidal for
+`DCAG.PullbackMonoidalSheaf.monoidalCategory` on both sides. See also [SGA 4, Expose IV, 13.4]. -/
+@[instance_reducible]
+def restrictModulesRingMonoidal (X : RingedSpace.{u, u}) (U : Opens X) :
     letI : MonoidalCategory (SheafOfModules.{u} (structureSheafRing X)) :=
       DCAG.PullbackMonoidalSheaf.monoidalCategory X
     letI : MonoidalCategory

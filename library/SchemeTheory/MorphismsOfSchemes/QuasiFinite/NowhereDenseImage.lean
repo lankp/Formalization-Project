@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/NowhereDenseImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,40 +12,14 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.NowhereDense
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteFactorization
 
 /-!
-# Images of nowhere dense subsets under quasi-finite morphisms
+# Images of nowhere dense sets under quasi-finite morphisms
 
-A quasi-finite morphism of schemes carries closed nowhere dense subsets of its source to nowhere
-dense subsets of its target. This extends the finite case, Tag 03HX, to which the argument
-reduces.
-
-## Main results
-
-* `AlgebraicGeometry.isNowhereDense_image_of_quasiFinite`: the image of a closed nowhere dense
-  subset under a quasi-finite morphism of schemes is nowhere dense.
-
-## Implementation notes
-
-Quasi-finiteness is represented, as in
-`library/SchemeTheory/MorphismsOfSchemes/QuasiFinite/Defs.lean`, by the typeclasses
-`AlgebraicGeometry.LocallyOfFiniteType`, `AlgebraicGeometry.LocallyQuasiFinite` and
-`AlgebraicGeometry.QuasiCompact`; nowhere denseness is Mathlib's `IsNowhereDense`.
-
-Nowhere denseness is local on an open cover of the target, by `nowhere_dense_local`, so the
-target may be taken affine. Over an affine target the preimage is quasi-compact, hence a finite
-union of affine opens, and nowhere denseness of a finite union is `IsNowhereDense.iUnion`; this
-reduces the statement to a quasi-finite morphism between affine schemes. There Tag 03GU,
-`AlgebraicGeometry.exists_isOpenImmersion_isFinite_factorization`, factors the morphism as an
-open immersion `j` followed by a finite morphism `π`, and the image of the subset is contained in
-the image under `π` of the closure of its image under `j`. That closure is closed and nowhere
-dense, an open immersion being inducing, so the finite case Tag 03HX applies to it. Closedness of
-the subset is needed only for the passage to affine opens of the source, where it feeds
-`isClosedNowhereDense_preimage_of_isOpenMap`.
+* `AlgebraicGeometry.isNowhereDense_image_of_quasiFinite`: the image of a closed nowhere dense set
+  under a quasi-finite morphism is nowhere dense.
 
 ## References
 
 * [Stacks Project, Tag 03J2](https://stacks.math.columbia.edu/tag/03J2)
-* [Stacks Project, Tag 03HX](https://stacks.math.columbia.edu/tag/03HX)
-* [Stacks Project, Tag 03GU](https://stacks.math.columbia.edu/tag/03GU)
 -/
 
 @[expose] public section
@@ -56,8 +30,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The image of a nowhere dense subset under a quasi-finite morphism of affine schemes is
-nowhere dense. -/
+/-- The image of a nowhere dense set under a quasi-finite morphism of affine schemes is nowhere
+dense. -/
 private theorem isNowhereDense_image_of_quasiFinite_of_isAffine
     {Y X : Scheme.{u}} (f : Y ⟶ X) [IsAffine Y] [IsAffine X]
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] (T : Set Y) (hT : IsNowhereDense T) :
@@ -69,8 +43,8 @@ private theorem isNowhereDense_image_of_quasiFinite_of_isAffine
   rw [← hfactor, Scheme.Hom.comp_apply]
   exact ⟨j y, subset_closure (Set.mem_image_of_mem j hy), rfl⟩
 
-/-- The image of a closed nowhere dense subset under a quasi-finite morphism of schemes meets an
-affine open of the target in a nowhere dense subset of that open. -/
+/-- The intersection with an affine open of the target of the image of a closed nowhere dense set
+under a quasi-finite morphism is nowhere dense in this open. -/
 private theorem isNowhereDense_image_of_quasiFinite_affineOpen
     {Y X : Scheme.{u}} (f : Y ⟶ X) [LocallyOfFiniteType f] [LocallyQuasiFinite f]
     [QuasiCompact f] (U : X.affineOpens) (T : Set Y)
@@ -81,12 +55,8 @@ private theorem isNowhereDense_image_of_quasiFinite_affineOpen
     isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp
       ⟨f.isCompact_preimage U.2.isCompact, (f ⁻¹ᵁ (U : X.Opens)).2⟩
   let I := {V : Y.affineOpens // V ∈ s}
-  have hle (V : I) : V.1.1 ≤ f ⁻¹ᵁ (U : X.Opens) := by
-    change (V.1.1 : Set Y) ⊆ f ⁻¹' (U : Set X)
-    intro y hy
-    change y ∈ ((f ⁻¹ᵁ (U : X.Opens)) : Set Y)
-    rw [hW]
-    exact Set.mem_iUnion.2 ⟨V.1, Set.mem_iUnion.2 ⟨V.2, hy⟩⟩
+  have hle (V : I) : V.1.1 ≤ f ⁻¹ᵁ (U : X.Opens) := fun y hy =>
+    hW.ge (Set.mem_iUnion₂.2 ⟨V.1, V.2, hy⟩)
   let A : I → Set (↥(U.1 : Set X)) := fun V =>
     (f.resLE U V.1.1 (hle V)).base '' ((Subtype.val : (V.1.1 : Set Y) → Y) ⁻¹' T)
   have hcover : ((Subtype.val : U.1 → X) ⁻¹' (f.base '' T)) = ⋃ V : I, A V := by
@@ -111,14 +81,14 @@ private theorem isNowhereDense_image_of_quasiFinite_affineOpen
       V.1.1.ι.isOpenEmbedding.continuous V.1.1.ι.isOpenEmbedding.isOpenMap T
       hT_closed hT).2
 
-/-- **Stacks Project, Tag 03J2.** The image of a closed nowhere dense subset under a quasi-finite
-morphism of schemes is nowhere dense. -/
+/-- **Stacks 03J2.** The image of a closed nowhere dense set under a quasi-finite morphism of
+schemes is nowhere dense. -/
 @[stacks 03J2]
 theorem isNowhereDense_image_of_quasiFinite {Y X : Scheme.{u}} (f : Y ⟶ X)
     [LocallyOfFiniteType f] [LocallyQuasiFinite f] [QuasiCompact f] (T : Set Y)
     (hT_closed : IsClosed T) (hT_nowhereDense : IsNowhereDense T) :
     IsNowhereDense (f.base '' T) :=
-  nowhere_dense_local (fun U : X.affineOpens => (U.1 : Set X)) (fun U => U.1.2)
+  isNowhereDense_of_forall_preimage_val (fun U : X.affineOpens => (U.1 : Set X)) (fun U => U.1.2)
     (by
       ext x
       simpa using (TopologicalSpace.Opens.mem_iSup.mp (show x ∈ (⨆ U : X.affineOpens,

@@ -2,112 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/Flat/DirectSumToPi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.Algebra.Module.ULift
-public import Mathlib.CategoryTheory.CofilteredSystem
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.CategoryTheory.Monoidal.Preadditive
-public import Mathlib.CategoryTheory.Monoidal.Tor
-public import Mathlib.LinearAlgebra.TensorProduct.Pi
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.Logic.Small.Basic
-public import Mathlib.RingTheory.AdicCompletion.Algebra
-public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-public import Mathlib.RingTheory.AdicCompletion.Completeness
-public import Mathlib.RingTheory.AdicCompletion.Functoriality
-public import Mathlib.RingTheory.Filtration
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.Jacobson.Ring
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Flat.CategoryTheory
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.TotallySplit
-public import Preliminaries.MoreOnAlgebra.Tor.Presentation
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.KerEval
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
-public import Preliminaries.CommutativeAlgebra.Coherent.Flat
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.Tor1Vanishing
-public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.NilpotentIdeal
-public import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.Algebra.Homology.HomologySequence
-public import Mathlib.Algebra.Homology.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.Linear
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
-public import Mathlib.Tactic.IntervalCases
-public import Mathlib.Algebra.Category.ModuleCat.Biproducts
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.TorShift
-public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Horseshoe
 public import Preliminaries.CommutativeAlgebra.Tor.Balancing.Naturality
-public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
-public import Mathlib.CategoryTheory.Abelian.LeftDerived
-public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
+public import Preliminaries.CommutativeAlgebra.Localization.Ideal
 public import Preliminaries.CommutativeAlgebra.Ideal.SmulTop
-public import Preliminaries.Categories.MittagLefflerSections
-public import Preliminaries.CommutativeAlgebra.UniversallyExact
+public import Preliminaries.CommutativeAlgebra.Flat.TorCriterion.NilpotentIdeal
 public import Preliminaries.CommutativeAlgebra.Flat.FibreCriterionNilpotent
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.KerEval
+public import Preliminaries.Categories.MittagLefflerSections
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.Etale.Weakly
+public import Mathlib.LinearAlgebra.Matrix.Nonsingular
+public import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
+public import Preliminaries.MoreOnAlgebra.Tor.Flat
+public import Preliminaries.CommutativeAlgebra.Coherent.Flat
+public import Preliminaries.CommutativeAlgebra.Flat.UniversallyInjective
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The map `(⊕_{α ∈ A} R)^∧ → ∏_{α ∈ A} R`
 
-For `R` Noetherian and `I`-adically complete, this file proves that the canonical map
-`AdicCompletion.directSumToPi : (⊕_{α ∈ A} R)^∧ → ∏_{α ∈ A} R` out of the completion of a direct
-sum of copies of `R` into the product is universally injective.
+Let `R` be Noetherian and `I`-adically complete.  The canonical map
+`AdicCompletion.directSumToPi : (⊕_{α ∈ A} R)^∧ → ∏_{α ∈ A} R` is universally injective.
 
 ## Main definitions
 
@@ -127,7 +58,7 @@ section DirectSumToPi
 open scoped DirectSum TensorProduct
 
 /-- The `I`-adic completion `(⊕_{α ∈ A} R)^∧` of a direct sum of copies of `R`. -/
-abbrev completedDirectSum (R : Type u) [CommRing R] (I : Ideal R) (A : Type v) :=
+abbrev AdicCompletion.completedDirectSum (R : Type u) [CommRing R] (I : Ideal R) (A : Type v) :=
   AdicCompletion I (⨁ _ : A, R)
 
 /-- The canonical map from the `I`-adic completion of a direct sum `⊕_{α ∈ A} R` of copies of an
@@ -137,18 +68,18 @@ the inverse of the canonical isomorphism `R ≃ₗ[R] R^∧`. -/
 noncomputable def AdicCompletion.directSumToPi (R : Type u) [CommRing R]
     (I : Ideal R) (A : Type v) [IsAdicComplete I R] :
     AdicCompletion I (⨁ _ : A, R) →ₗ[R] (A → R) :=
-  LinearMap.pi fun a =>
+  LinearMap.pi fun a ↦
     (AdicCompletion.ofLinearEquiv I R).symm.toLinearMap.comp
-      ((AdicCompletion.map I (DirectSum.component R A (fun _ : A => R) a)).restrictScalars R)
+      ((AdicCompletion.map I (DirectSum.component R A (fun _ : A ↦ R) a)).restrictScalars R)
 
 /-- Modulo `Iⁿ`, the `a`-th coordinate of `AdicCompletion.directSumToPi R I A x` is the image of
 the `n`-th level of `x` under the `a`-th component map. -/
-theorem coordinate_eval {R : Type u} [CommRing R] (I : Ideal R) (A : Type v)
-    [IsAdicComplete I R] (x : completedDirectSum R I A) (a : A) (n : ℕ) :
+theorem AdicCompletion.coordinate_eval {R : Type u} [CommRing R] (I : Ideal R) (A : Type v)
+    [IsAdicComplete I R] (x : AdicCompletion.completedDirectSum R I A) (a : A) (n : ℕ) :
     Submodule.mkQ (I ^ n • (⊤ : Submodule R R))
         (AdicCompletion.directSumToPi R I A x a) =
-      (DirectSum.component R A (fun _ : A => R) a).reduceModIdeal (I ^ n) (x.val n) := by
-  let c := DirectSum.component R A (fun _ : A => R) a
+      (DirectSum.component R A (fun _ : A ↦ R) a).reduceModIdeal (I ^ n) (x.val n) := by
+  let c := DirectSum.component R A (fun _ : A ↦ R) a
   rw [← AdicCompletion.eval_of I R n (AdicCompletion.directSumToPi R I A x a)]
   change AdicCompletion.eval I R n
       (AdicCompletion.of I R ((AdicCompletion.ofLinearEquiv I R).symm
@@ -166,7 +97,7 @@ private lemma mem_pow_smul_top_iff {R : Type u} [CommRing R] (I : Ideal R) (n : 
 private lemma apply_mem_of_mem_smul_top {R : Type u} [CommRing R] (J : Ideal R)
     {M : Type*} [AddCommGroup M] [Module R M] (f : M →ₗ[R] R) {x : M}
     (hx : x ∈ J • (⊤ : Submodule R M)) : f x ∈ J := by
-  refine Submodule.smul_induction_on hx (fun r hr z _ => ?_) fun _ _ hx hy => ?_
+  refine Submodule.smul_induction_on hx (fun r hr z _ ↦ ?_) fun _ _ hx hy ↦ ?_
   · rw [map_smul]
     exact J.mul_mem_right _ hr
   · rw [map_add]
@@ -175,11 +106,11 @@ private lemma apply_mem_of_mem_smul_top {R : Type u} [CommRing R] (J : Ideal R)
 /-- The `a`-th component of the class of `t` modulo `Iⁿ` vanishes iff `t a ∈ Iⁿ`. -/
 private lemma reduceModIdeal_component_mk_eq_zero_iff {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) (n : ℕ) (t : ⨁ _ : A, R) (a : A) :
-    (DirectSum.component R A (fun _ : A => R) a).reduceModIdeal (I ^ n)
+    (DirectSum.component R A (fun _ : A ↦ R) a).reduceModIdeal (I ^ n)
         (Submodule.Quotient.mk (p := I ^ n • (⊤ : Submodule R (⨁ _ : A, R))) t) = 0 ↔
       t a ∈ I ^ n := by
-  rw [LinearMap.reduceModIdeal_apply, Submodule.Quotient.mk_eq_zero, mem_pow_smul_top_iff]
-  rfl
+  rw [LinearMap.reduceModIdeal_apply, Submodule.Quotient.mk_eq_zero]
+  exact mem_pow_smul_top_iff ..
 
 private lemma directSum_mem_pow_smul_top {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) (x : ⨁ _ : A, R) (n : ℕ)
@@ -189,7 +120,7 @@ private lemma directSum_mem_pow_smul_top {R : Type u} [CommRing R] (I : Ideal R)
   apply Submodule.sum_mem
   intro a ha
   rw [← DirectSum.lof_eq_of R]
-  have hterm : x a • DirectSum.lof R A (fun _ : A => R) a (1 : R) ∈
+  have hterm : x a • DirectSum.lof R A (fun _ : A ↦ R) a (1 : R) ∈
       I ^ n • (⊤ : Submodule R (⨁ _ : A, R)) :=
     Submodule.smul_mem_smul (hx a) Submodule.mem_top
   convert hterm using 1
@@ -198,35 +129,35 @@ private lemma directSum_mem_pow_smul_top {R : Type u} [CommRing R] (I : Ideal R)
 
 /-- If the `a`-th component of the `n`-th level of `x` vanishes, then the `a`-th coordinate of
 `AdicCompletion.directSumToPi R I A x` lies in `Iⁿ`. -/
-theorem coordinate_mem_pow_of_level_zero {R : Type u} [CommRing R]
+theorem AdicCompletion.coordinate_mem_pow_of_level_zero {R : Type u} [CommRing R]
     (I : Ideal R) (A : Type v) [IsAdicComplete I R]
-    (x : completedDirectSum R I A) (n : ℕ) {a : A}
-    (hx : (DirectSum.component R A (fun _ : A => R) a).reduceModIdeal (I ^ n)
+    (x : AdicCompletion.completedDirectSum R I A) (n : ℕ) {a : A}
+    (hx : (DirectSum.component R A (fun _ : A ↦ R) a).reduceModIdeal (I ^ n)
       (x.val n) = 0) : AdicCompletion.directSumToPi R I A x a ∈ I ^ n := by
-  have hq := coordinate_eval I A x a n
+  have hq := AdicCompletion.coordinate_eval I A x a n
   rw [hx] at hq
   exact (mem_pow_smul_top_iff I n _).mp ((Submodule.Quotient.mk_eq_zero _).mp hq)
 
 /-- For every `n`, only finitely many coordinates of `AdicCompletion.directSumToPi R I A x` lie
 outside `Iⁿ`. -/
-theorem coordinate_support_finite {R : Type u} [CommRing R]
+theorem AdicCompletion.coordinate_support_finite {R : Type u} [CommRing R]
     (I : Ideal R) (A : Type v) [IsAdicComplete I R]
-    (x : completedDirectSum R I A) (n : ℕ) :
+    (x : AdicCompletion.completedDirectSum R I A) (n : ℕ) :
     {a : A | AdicCompletion.directSumToPi R I A x a ∉ I ^ n}.Finite := by
   classical
   obtain ⟨t, ht⟩ := Submodule.Quotient.mk_surjective
     (I ^ n • (⊤ : Submodule R (⨁ _ : A, R))) (x.val n)
-  refine t.support.finite_toSet.subset fun a ha => ?_
+  refine t.support.finite_toSet.subset fun a ha ↦ ?_
   by_contra hnot
-  refine ha (coordinate_mem_pow_of_level_zero I A x n ?_)
+  refine ha (AdicCompletion.coordinate_mem_pow_of_level_zero I A x n ?_)
   rw [← ht, reduceModIdeal_component_mk_eq_zero_iff]
   simp [show t a = 0 by simpa using hnot]
 
 private theorem AdicCompletion.directSumToPi_injective {R : Type u} [CommRing R]
     (I : Ideal R) (A : Type v) [IsAdicComplete I R]
-    (x : completedDirectSum R I A)
+    (x : AdicCompletion.completedDirectSum R I A)
     (hx : AdicCompletion.directSumToPi R I A x = 0) : x = 0 := by
-  refine AdicCompletion.ext fun n => ?_
+  refine AdicCompletion.ext fun n ↦ ?_
   change x.val n = 0
   obtain ⟨t, ht⟩ := Submodule.Quotient.mk_surjective
     (I ^ n • (⊤ : Submodule R (⨁ _ : A, R))) (x.val n)
@@ -234,7 +165,7 @@ private theorem AdicCompletion.directSumToPi_injective {R : Type u} [CommRing R]
   apply (Submodule.Quotient.mk_eq_zero _).2
   apply directSum_mem_pow_smul_top I A t n
   intro a
-  have hq := coordinate_eval I A x a n
+  have hq := AdicCompletion.coordinate_eval I A x a n
   rw [congrFun hx a, ← ht] at hq
   exact (reduceModIdeal_component_mk_eq_zero_iff I A n t a).mp (by simpa using hq.symm)
 
@@ -259,21 +190,23 @@ private theorem product_module_flat {R : Type u} [CommRing R] [IsNoetherianRing 
       map_smul' := by intro r x; rfl }
   let eA : A' ≃ A := (equivShrink A).symm
   let e : (A' → R') ≃ₗ[R'] (A → R) :=
-    (LinearEquiv.piCongrRight fun _ => eR).trans
+    (LinearEquiv.piCongrRight fun _ ↦ eR).trans
       (LinearEquiv.funCongrLeft R' R eA.symm)
   have hflat' : Module.Flat R' (A → R) := Module.Flat.of_linearEquiv e.symm
   exact (Module.Flat.ulift_left_iff (R := R) (M := A → R)).mp hflat'
 
+/-- The finite sum of the entries of `z` that lie outside `I ^ n`, for a family `z` with only
+finitely many entries outside each power of `I`. -/
 private noncomputable def decayTruncation {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) (z : A → R)
     (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite) (n : ℕ) : ⨁ _ : A, R := by
   classical
-  exact ∑ a ∈ (hdecay n).toFinset, z a • DirectSum.lof R A (fun _ : A => R) a 1
+  exact ∑ a ∈ (hdecay n).toFinset, z a • DirectSum.lof R A (fun _ : A ↦ R) a 1
 
 private theorem decayTruncation_component {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) [DecidableEq A] (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite)
     (n : ℕ) (a : A) :
-    DirectSum.component R A (fun _ : A => R) a (decayTruncation I A z hdecay n) =
+    DirectSum.component R A (fun _ : A ↦ R) a (decayTruncation I A z hdecay n) =
       if a ∈ (hdecay n).toFinset then z a else 0 := by
   classical
   by_cases ha : a ∈ (hdecay n).toFinset <;> simp [decayTruncation, DirectSum.component.of, ha]
@@ -302,12 +235,14 @@ private theorem decayTruncation_cauchy {R : Type u} [CommRing R] (I : Ideal R)
     simp
   rw [hsub, hm', hn']
   by_cases ha : a ∈ (hdecay n).toFinset
-  · have ham : a ∈ (hdecay m).toFinset := (hdecay m).mem_toFinset.mpr fun hm =>
+  · have ham : a ∈ (hdecay m).toFinset := (hdecay m).mem_toFinset.mpr fun hm ↦
       (hdecay n).mem_toFinset.mp ha (Ideal.pow_le_pow_right hnm hm)
     simp [ha, ham]
-  · have haz : z a ∈ I ^ n := not_not.mp fun hnot => ha ((hdecay n).mem_toFinset.mpr hnot)
+  · have haz : z a ∈ I ^ n := not_not.mp fun hnot ↦ ha ((hdecay n).mem_toFinset.mpr hnot)
     by_cases ham : a ∈ (hdecay m).toFinset <;> simp [ha, ham, haz]
 
+/-- The `R`-linear map from `R` to the direct sum modulo `I ^ n` that takes `1` to the class of the
+truncation of `z`. -/
 private noncomputable def decayQuotientMap {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite)
     (n : ℕ) : R →ₗ[R] (⨁ _ : A, R) ⧸ (I ^ n • (⊤ : Submodule R (⨁ _ : A, R))) where
@@ -325,7 +260,7 @@ private theorem decayQuotientMap_compatible {R : Type u} [CommRing R] (I : Ideal
     {n m : ℕ} (hnm : n ≤ m) :
     Submodule.factorPow I (⨁ _ : A, R) hnm ∘ₗ decayQuotientMap I A z hdecay m =
       decayQuotientMap I A z hdecay n := by
-  refine LinearMap.ext fun r => ?_
+  refine LinearMap.ext fun r ↦ ?_
   change Submodule.factorPow I (⨁ _ : A, R) hnm
       (Submodule.Quotient.mk (r • decayTruncation I A z hdecay m)) =
     Submodule.Quotient.mk (r • decayTruncation I A z hdecay n)
@@ -338,26 +273,29 @@ private theorem decayQuotientMap_compatible {R : Type u} [CommRing R] (I : Ideal
     (I ^ n • (⊤ : Submodule R (⨁ _ : A, R))).mkQ
       (r • decayTruncation I A z hdecay n)
   rw [Submodule.factor_mk, map_smul, map_smul]
-  exact congrArg (fun x : (⨁ _ : A, R) ⧸ (I ^ n • ⊤) => r • x)
+  exact congrArg (fun x : (⨁ _ : A, R) ⧸ (I ^ n • ⊤) ↦ r • x)
     (decayTruncation_cauchy I A z hdecay hnm)
 
+/-- The element of the completed direct sum whose classes modulo the powers of `I` are those of the
+truncations of `z`. -/
 private noncomputable def decayAssemble {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) [IsAdicComplete I R]
-    (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite) : completedDirectSum R I A :=
+    (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite) :
+      AdicCompletion.completedDirectSum R I A :=
   AdicCompletion.lift I (decayQuotientMap I A z hdecay)
-    (fun hnm => decayQuotientMap_compatible I A z hdecay hnm) 1
+    (fun hnm ↦ decayQuotientMap_compatible I A z hdecay hnm) 1
 
 private theorem decayAssemble_apply {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) [IsAdicComplete I R]
     (z : A → R) (hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite) (a : A) :
     AdicCompletion.directSumToPi R I A (decayAssemble I A z hdecay) a = z a := by
   classical
-  refine (AdicCompletion.ofLinearEquiv I R).injective (AdicCompletion.ext fun n => ?_)
+  refine (AdicCompletion.ofLinearEquiv I R).injective (AdicCompletion.ext fun n ↦ ?_)
   change Submodule.mkQ (I ^ n • (⊤ : Submodule R R))
       (AdicCompletion.directSumToPi R I A (decayAssemble I A z hdecay) a) =
     Submodule.mkQ (I ^ n • (⊤ : Submodule R R)) (z a)
-  rw [coordinate_eval, decayAssemble, AdicCompletion.eval_lift_apply]
-  let c := DirectSum.component R A (fun _ : A => R) a
+  rw [AdicCompletion.coordinate_eval, decayAssemble, AdicCompletion.eval_lift_apply]
+  let c := DirectSum.component R A (fun _ : A ↦ R) a
   change (LinearMap.reduceModIdeal (I ^ n) c)
       (Submodule.Quotient.mk (1 • decayTruncation I A z hdecay n)) =
     Submodule.Quotient.mk (z a)
@@ -384,8 +322,8 @@ private theorem exists_adic_order {R : Type u} [CommRing R] (I : Ideal R)
     exact hx (by simpa using hxinf)
   let d := Nat.find hbad
   have hdnot : x ∉ I ^ d := Nat.find_spec hbad
-  have hdpos : 0 < d := Nat.pos_of_ne_zero fun hd0 => hdnot (by simp [hd0])
-  have hprev : x ∈ I ^ (d - 1) := not_not.mp (Nat.find_min hbad (show d - 1 < d by omega))
+  have hdpos : 0 < d := Nat.pos_of_ne_zero fun hd0 ↦ hdnot (by simp [hd0])
+  have hprev : x ∈ I ^ (d - 1) := not_not.mp (Nat.find_min hbad (show d - 1 < d by lia))
   refine ⟨d - 1, hprev, ?_⟩
   simpa [Nat.sub_add_cancel hdpos] using hdnot
 
@@ -413,7 +351,7 @@ private theorem exists_adic_preimage {R : Type u} [CommRing R] (I J : Ideal R)
       y ∈ I ^ n • (⊤ : Submodule R M) := by
   classical
   by_cases hx0 : x = 0
-  · exact ⟨0, by simp [hx0], fun _ _ => Submodule.zero_mem _⟩
+  · exact ⟨0, by simp [hx0], fun _ _ ↦ Submodule.zero_mem _⟩
   obtain ⟨d, hxd, hxdone⟩ := exists_adic_order I hx0
   by_cases hcd : c ≤ d
   · have hInf : x ∈ (I ^ d • (⊤ : Submodule R R)) ⊓ (J : Submodule R R) :=
@@ -423,19 +361,46 @@ private theorem exists_adic_preimage {R : Type u} [CommRing R] (I J : Ideal R)
       rw [hfrange]
       exact Submodule.smul_mono (le_refl _) inf_le_right hInf
     obtain ⟨y, hy, hypow⟩ := exists_preimage_smul_top I f hsmul
-    refine ⟨y, hy, fun n hxn => ?_⟩
+    refine ⟨y, hy, fun n hxn ↦ ?_⟩
     by_cases hnd : n + c ≤ d
-    · exact Submodule.smul_mono_left (Ideal.pow_le_pow_right (show n ≤ d - c by omega)) hypow
-    · exact (hxdone (Ideal.pow_le_pow_right (show d + 1 ≤ n + c by omega) hxn)).elim
+    · exact Submodule.smul_mono_left (Ideal.pow_le_pow_right (show n ≤ d - c by lia)) hypow
+    · exact (hxdone (Ideal.pow_le_pow_right (show d + 1 ≤ n + c by lia) hxn)).elim
   · obtain ⟨y, hy⟩ := LinearMap.mem_range.mp (show x ∈ LinearMap.range f by rwa [hfrange])
-    exact ⟨y, hy, fun n hxn =>
-      (hxdone (Ideal.pow_le_pow_right (show d + 1 ≤ n + c by omega) hxn)).elim⟩
+    exact ⟨y, hy, fun n hxn ↦
+      (hxdone (Ideal.pow_le_pow_right (show d + 1 ≤ n + c by lia) hxn)).elim⟩
+
+/-- If the coordinates of `x` are combinations of generators of `J` with coefficients that tend to
+zero, then `x` lies in `J` times the completed direct sum. -/
+private theorem mem_smul_top_of_coordinates {R : Type u} [CommRing R] {I : Ideal R} {A : Type v}
+    [IsAdicComplete I R] {J : Ideal R} {x : AdicCompletion.completedDirectSum R I A} {k : ℕ}
+    {g : Fin k → R} (hg : Submodule.span R (Set.range g) = J) {w : A → (Fin k →₀ R)}
+    (hw : ∀ (a : A), (Finsupp.linearCombination R g) (w a) = (AdicCompletion.directSumToPi R I A
+      x) a) (hcoeff : ∀ i n, {a : A | w a i ∉ I ^ n}.Finite) :
+    x ∈ J • (⊤ : Submodule R (AdicCompletion.completedDirectSum R I A)) := by
+  let φ : (Fin k →₀ R) →ₗ[R] R := Finsupp.linearCombination R g
+  let z : A → R := AdicCompletion.directSumToPi R I A x
+  let u : Fin k → AdicCompletion.completedDirectSum R I A := fun i ↦
+    decayAssemble I A (fun a ↦ w a i) (fun n ↦ hcoeff i n)
+  let y : AdicCompletion.completedDirectSum R I A := ∑ i, g i • u i
+  have hycoord : AdicCompletion.directSumToPi R I A y = z := by
+    funext a
+    simp only [y, map_sum, LinearMap.map_smul, Finset.sum_apply, Pi.smul_apply]
+    simpa [u, decayAssemble_apply, φ,
+      DCAG.RingTheory.UniversalExactTFAE.linearCombination_apply_fin, smul_eq_mul, mul_comm]
+      using hw a
+  have hdiff : AdicCompletion.directSumToPi R I A (x - y) = 0 := by
+    simp [map_sub, z, hycoord]
+  rw [sub_eq_zero.mp (AdicCompletion.directSumToPi_injective I A (x - y) hdiff)]
+  change (∑ i, g i • u i) ∈ J • (⊤ : Submodule R (AdicCompletion.completedDirectSum R I A))
+  refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem_smul ?_ Submodule.mem_top
+  rw [← hg]
+  exact Submodule.subset_span ⟨i, rfl⟩
 
 private theorem completion_mem_fg_ideal {R : Type u} [CommRing R] (I : Ideal R)
     (A : Type v) [IsNoetherianRing R] [IsAdicComplete I R]
-    (J : Ideal R) (hJ : J.FG) (x : completedDirectSum R I A)
+    (J : Ideal R) (hJ : J.FG) (x : AdicCompletion.completedDirectSum R I A)
     (hx : ∀ a, AdicCompletion.directSumToPi R I A x a ∈ J) :
-    x ∈ J • (⊤ : Submodule R (completedDirectSum R I A)) := by
+    x ∈ J • (⊤ : Submodule R (AdicCompletion.completedDirectSum R I A)) := by
   classical
   obtain ⟨k, g, hg⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hJ
   let φ : (Fin k →₀ R) →ₗ[R] R := Finsupp.linearCombination R g
@@ -444,8 +409,8 @@ private theorem completion_mem_fg_ideal {R : Type u} [CommRing R] (I : Ideal R)
     rw [Finsupp.range_linearCombination, hg]
   obtain ⟨c, hc⟩ := I.exists_pow_inf_eq_pow_smul (J : Submodule R R)
   let z : A → R := AdicCompletion.directSumToPi R I A x
-  have hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite := coordinate_support_finite I A x
-  let w : A → (Fin k →₀ R) := fun a =>
+  have hdecay : ∀ n, {a : A | z a ∉ I ^ n}.Finite := AdicCompletion.coordinate_support_finite I A x
+  let w : A → (Fin k →₀ R) := fun a ↦
     Classical.choose (exists_adic_preimage I J φ hφ c hc (hx a))
   have hw (a : A) : φ (w a) = z a :=
     (Classical.choose_spec (exists_adic_preimage I J φ hφ c hc (hx a))).1
@@ -460,22 +425,7 @@ private theorem completion_mem_fg_ideal {R : Type u} [CommRing R] (I : Ideal R)
     change z a ∉ I ^ (n + c)
     intro hza
     exact ha (apply_mem_of_mem_smul_top (I ^ n) (Finsupp.lapply i) (hwdecay a n hza))
-  let u : Fin k → completedDirectSum R I A := fun i =>
-    decayAssemble I A (fun a => w a i) (fun n => hcoeff i n)
-  let y : completedDirectSum R I A := ∑ i, g i • u i
-  have hycoord : AdicCompletion.directSumToPi R I A y = z := by
-    funext a
-    simp only [y, map_sum, LinearMap.map_smul, Finset.sum_apply, Pi.smul_apply]
-    simpa [u, decayAssemble_apply, φ,
-      DCAG.RingTheory.UniversalExactTFAE.linearCombination_apply_fin, smul_eq_mul, mul_comm]
-      using hw a
-  have hdiff : AdicCompletion.directSumToPi R I A (x - y) = 0 := by
-    simp [map_sub, z, hycoord]
-  rw [sub_eq_zero.mp (AdicCompletion.directSumToPi_injective I A (x - y) hdiff)]
-  change (∑ i, g i • u i) ∈ J • (⊤ : Submodule R (completedDirectSum R I A))
-  refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem_smul ?_ Submodule.mem_top
-  rw [← hg]
-  exact Submodule.subset_span ⟨i, rfl⟩
+  exact mem_smul_top_of_coordinates hg hw hcoeff
 
 /-- Let `R` be a Noetherian ring that is `I`-adically complete. Then the canonical map
 `(⊕_{α ∈ A} R)^∧ → ∏_{α ∈ A} R` from the `I`-adic completion of a direct sum of copies of `R`
@@ -488,19 +438,17 @@ theorem AdicCompletion.universallyInjective_directSumToPi
   classical
   let f := AdicCompletion.directSumToPi R I A
   have hfg : ∀ ⦃J : Ideal R⦄, J.FG →
-      Function.Injective ((J • ⊤ : Submodule R (completedDirectSum R I A)).mapQ
+      Function.Injective ((J • ⊤ : Submodule R (AdicCompletion.completedDirectSum R I A)).mapQ
         (J • ⊤ : Submodule R (A → R)) f (Submodule.smul_top_le_comap_smul_top J f)) := by
     intro J hJ
     rw [DCAG.UniversalInjectivity.FGIdealTest.injective_mapQ_iff]
     intro x hx
     have hx' : f x ∈ J • (⊤ : Submodule R (A → R)) := by
       simpa [Submodule.mem_comap] using hx
-    exact completion_mem_fg_ideal I A J hJ x fun a =>
+    exact completion_mem_fg_ideal I A J hJ x fun a ↦
       apply_mem_of_mem_smul_top J (LinearMap.proj a) hx'
   have : Module.Flat R (A → R) := product_module_flat (R := R) A
   exact (Module.Flat.rTensor_injective_iff_injective_mapQ_smul_top
-    (R := R) (M := completedDirectSum R I A) (M' := A → R) f).mpr hfg
+    (R := R) (M := AdicCompletion.completedDirectSum R I A) (M' := A → R) f).mpr hfg
 
 end DirectSumToPi
-
-end

@@ -2,40 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EffectiveCartierDivisorSection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.CanonicalSectionRegular
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModuleEssentialImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportClosedFiniteType
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.BaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedImmersionModuleUnit
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkInvertible
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocalRingDimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardIdIso
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StalkIndependenceOfGeometricPoint
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMap
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposLowerShriekUnit
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceCokernels
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import SchemeTheory.PicardSchemesOfCurves.Group
 
 /-!
-# The invertible sheaf of an effective Cartier divisor has a nonzero section
-
-Let `D ⊆ X` be an effective Cartier divisor on a nonempty algebraic space.  Multiplication by the
-canonical section `1_D` of `𝒪_X(D)` is a nonzero morphism `𝒪_X ⟶ 𝒪_X(D)`.
-
-## The argument
-
-Multiplication by `1_D` is a monomorphism (Stacks 0847, part (1),
-`AlgebraicGeometry.Space.canonicalSection_isRegular`).  A zero monomorphism out of `𝒪_X` forces
-`𝒪_X ≅ 0`, so every geometric stalk of `𝒪_X` vanishes.  But the stalk of `𝒪_X` at a geometric
-point is a local ring, which is not zero, and a nonempty algebraic space has a geometric point
-(`AlgebraicGeometry.Space.exists_geometricRepresentative`).
+# The structure sheaf of a nonempty algebraic space is not zero
 
 ## Main results
 
 * `AlgebraicGeometry.Space.not_isZero_unit_of_nonempty_points`: the structure sheaf of a nonempty
-  algebraic space is not zero.
-
-## References
-
-* [Stacks Project, Tag 0841](https://stacks.math.columbia.edu/tag/0841)
-* [Stacks Project, Tag 0847](https://stacks.math.columbia.edu/tag/0847)
-* [Stacks Project, Tag 0D1R](https://stacks.math.columbia.edu/tag/0D1R)
+  algebraic space is not zero, since its stalks at geometric points are local rings.
 -/
 
 @[expose] public noncomputable section
@@ -49,9 +52,7 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **The structure sheaf of a nonempty algebraic space is not zero.**  The stalk of `𝒪_X` at a
-geometric point is a local ring, which is nontrivial, whereas the stalks of a zero module are
-zero. -/
+/-- The structure sheaf of a nonempty algebraic space is not zero. -/
 theorem not_isZero_unit_of_nonempty_points (X : AlgebraicSpaces B S hS)
     (hne : Nonempty (points B S hS X.1)) :
     ¬ IsZero (SheafOfModules.unit (structureRingSheaf B S hS X)) := by

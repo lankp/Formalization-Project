@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,18 +13,20 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 /-!
 # The adjunction `Lf^* ⊣ Rf_*` on `D_QCoh` of algebraic spaces
 
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces. Both `Lf^*`
-(Stacks 08F4) and `Rf_*` (Stacks 08FA) preserve the quasi-coherent derived categories, so the
-derived adjunction `Lf^* ⊣ Rf_*` restricts to `D_QCoh`. If the inclusions `D_QCoh → D` have right
-adjoints `DQ_X`, `DQ_Y`, then `Rf_* ∘ DQ_X = DQ_Y ∘ Rf_*` (Stacks 0CR5).
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  The adjunction
+`Lf^* ⊣ Rf_*` restricts to `D_QCoh`.  If the inclusions `D_QCoh ⥤ D` have right adjoints `DQ_X` and
+`DQ_Y`, then `Rf_* ∘ DQ_X ≅ DQ_Y ∘ Rf_*`.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.quasicoherentDerivedModuleAdjunction`: `Lf^* ⊣ Rf_*` on `D_QCoh`
+* `AlgebraicGeometry.Space.quasicoherentDerivedPushforwardCompCoheratorIso`
 
 ## Main results
 
-* `AlgebraicGeometry.Space.quasicoherentDerivedModuleAdjunction`: `Lf^* ⊣ Rf_*` on `D_QCoh`.
-* `AlgebraicGeometry.Space.quasicoherentDerivedPushforwardCompCoheratorIso`: Stacks 0CR5.
-* `AlgebraicGeometry.Space.ι_map_quasicoherentDerivedModuleAdjunction_unit_app` and the
-  `counit_app`, `homEquiv` analogues: the unit, counit and adjunction bijection on `D_QCoh` are
-  those of the derived adjunction.
+* `AlgebraicGeometry.Space.ι_map_quasicoherentDerivedModuleAdjunction_unit_app`
+* `AlgebraicGeometry.Space.ι_map_quasicoherentDerivedModuleAdjunction_counit_app`
+* `AlgebraicGeometry.Space.ι_map_quasicoherentDerivedModuleAdjunction_homEquiv`
 
 ## References
 
@@ -44,8 +47,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- **The derived adjunction `Lf^* ⊣ Rf_*` restricted to the quasi-coherent derived categories**,
-for a quasi-compact and quasi-separated morphism `f : X ⟶ Y` of algebraic spaces. -/
+/-- The adjunction `Lf^* ⊣ Rf_*` between `D_QCoh(𝒪_Y)` and `D_QCoh(𝒪_X)`, for a quasi-compact and
+quasi-separated morphism `f : X ⟶ Y` of algebraic spaces. -/
 def quasicoherentDerivedModuleAdjunction (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) :
     quasicoherentDerivedModulePullback f ⊣ quasicoherentDerivedPushforward B S hS f hfqc hfqs :=
@@ -101,10 +104,9 @@ theorem ι_map_quasicoherentDerivedModuleAdjunction_homEquiv (f : X ⟶ Y)
     K)).trans ?_
   exact (Adjunction.homEquiv_unit _ K.obj E.obj g.hom).symm
 
-/-- **Stacks 0CR5.** Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic
-spaces. If the inclusions `D_QCoh(𝒪_X) → D(𝒪_X)` and `D_QCoh(𝒪_Y) → D(𝒪_Y)` have right adjoints
-`DQ_X` and `DQ_Y`, then `Rf_* ∘ DQ_X ≅ DQ_Y ∘ Rf_*`: both are right adjoint to
-`Lf^* : D_QCoh(𝒪_Y) ⥤ D(𝒪_X)`. -/
+/-- Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces.  If the
+inclusions `D_QCoh(𝒪_X) ⥤ D(𝒪_X)` and `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)` have right adjoints `DQ_X` and `DQ_Y`,
+then `Rf_* ∘ DQ_X ≅ DQ_Y ∘ Rf_*`. -/
 @[stacks 0CR5]
 def quasicoherentDerivedPushforwardCompCoheratorIso (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -120,5 +122,3 @@ def quasicoherentDerivedPushforwardCompCoheratorIso (f : X ⟶ Y)
     (adjY.comp (smallEtaleDerivedModuleAdjunction B S hS f))
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,52 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityAffineChartGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Descent.RelativeGluingOverBasis
-public import SchemeTheory.Descent.FamilyEffectivityOverAffineOpens
 public import SchemeTheory.Descent.FamilyEffectivityRestrictionTransport
 
 /-!
-# Gluing the charts of a descent datum over the affine opens of the base
+# Gluing charts over the affine opens of the base
 
-Let `𝒰 = {X i ⟶ S}` be a covering family of a scheme `S` for the fpqc topology and let `D` be a
-descent datum relative to `𝒰` whose restriction to every affine open `U` of `S` is effective.
-The restricted datum then carries a chart: a scheme over `U` exhibiting every component of the
-restricted datum as its base change.
-
-Choosing one such chart for every affine open of `S`, the chosen schemes over the affine opens
-form a gluing datum in the sense of
-[Stacks, Tag 01LH](https://stacks.math.columbia.edu/tag/01LH): the comparison morphism attached
-to an inclusion `V ≤ U` of affine opens exhibits the scheme over `V` as the part of the scheme
-over `U` lying over `V`, and these comparison morphisms compose *strictly*. Hence the chosen
-schemes glue to a single scheme over `S`.
+Let `D` be a descent datum for an fpqc covering family with target `S` whose restrictions to the
+affine opens of `S` are effective.  The schemes of charts of these restrictions, with the morphisms
+between them for inclusions of affine opens, glue to a scheme over `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.restrictBaseObjMap`: the canonical map from a component of the
-  datum restricted to `V` to the corresponding component of the datum restricted to `U`, for
-  `V ≤ U` opens of the base.
-* `AlgebraicGeometry.DescentData.affineChart`: the chart of the datum restricted to an affine
-  open of the base, chosen once and for all.
-* `AlgebraicGeometry.DescentData.res`: the comparison morphism of the chosen charts over two
-  nested affine opens of the base.
-* `AlgebraicGeometry.DescentData.basisGluingData`: the resulting gluing datum over the affine
-  opens of the base.
+* `AlgebraicGeometry.DescentData.affineChart`: a chart of the restriction to an affine open.
+* `AlgebraicGeometry.DescentData.res`: the morphism between the schemes over nested affine opens.
+* `AlgebraicGeometry.DescentData.basisGluingData`: the gluing datum.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.restrictBaseObjMap_trans`: the canonical maps between the
-  components of the restricted data compose strictly.
-* `AlgebraicGeometry.DescentData.proj_comp_res`: the comparison morphism of the chosen charts,
-  read on the projections of the charts, is the canonical map between the components.
-* `AlgebraicGeometry.DescentData.res_trans`: the comparison morphisms of the chosen charts
-  compose strictly.
-* `AlgebraicGeometry.DescentData.exists_glued_chart`: the schemes charting the restricted data
-  over the affine opens of the base glue to a scheme over `S` whose part over each affine open is
-  the corresponding chosen scheme.
+* `AlgebraicGeometry.DescentData.res_trans`: the morphisms compose.
+* `AlgebraicGeometry.DescentData.exists_glued_chart`: the glued scheme.
 
 ## References
 
@@ -70,8 +48,7 @@ namespace DescentData
 
 variable {S : Scheme.{u}}
 
-/-- The canonical map from a component of the datum restricted to `V` to the corresponding
-component of the datum restricted to `U`, for `V ≤ U` opens of the base. -/
+/-- The morphism between the components of the restrictions of a descent datum to opens `V ≤ U`. -/
 def restrictBaseObjMap (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f) {V U : S.Opens}
     (h : V ≤ U) (i : 𝒰.I₀) :
     pullback (D.obj i).hom (((𝒰.f i) ⁻¹ᵁ V).ι) ⟶
@@ -80,8 +57,7 @@ def restrictBaseObjMap (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f)
     (Category.comp_id _ |>.trans (Category.id_comp _).symm)
     (by rw [Category.comp_id, Scheme.homOfLE_ι])
 
-/-- The map `restrictBaseObjMap` commutes with the first projections to the component of the
-datum. -/
+/-- The first projection of `restrictBaseObjMap`. -/
 @[reassoc (attr := simp)]
 lemma restrictBaseObjMap_fst (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f)
     {V U : S.Opens} (h : V ≤ U) (i : 𝒰.I₀) :
@@ -89,8 +65,7 @@ lemma restrictBaseObjMap_fst (𝒰 : PreZeroHypercover.{u} S) (D : DescentData �
       pullback.fst (D.obj i).hom (((𝒰.f i) ⁻¹ᵁ V).ι) := by
   rw [restrictBaseObjMap, pullback.lift_fst, Category.comp_id]
 
-/-- The map `restrictBaseObjMap` is compatible, along the second projections, with the inclusion
-of the preimage of `V` into the preimage of `U`. -/
+/-- The second projection of `restrictBaseObjMap`. -/
 @[reassoc (attr := simp)]
 lemma restrictBaseObjMap_snd (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f)
     {V U : S.Opens} (h : V ≤ U) (i : 𝒰.I₀) :
@@ -99,7 +74,7 @@ lemma restrictBaseObjMap_snd (𝒰 : PreZeroHypercover.{u} S) (D : DescentData �
         (𝒰.X i).homOfLE ((𝒰.f i).preimage_mono h) :=
   pullback.lift_snd _ _ _
 
-/-- The canonical maps between the components of the restricted data compose strictly. -/
+/-- The morphisms `restrictBaseObjMap` compose. -/
 lemma restrictBaseObjMap_trans (𝒰 : PreZeroHypercover.{u} S) (D : DescentData 𝒰.f)
     {W V U : S.Opens} (hWV : W ≤ V) (hVU : V ≤ U) (i : 𝒰.I₀) :
     restrictBaseObjMap 𝒰 D (hWV.trans hVU) i =
@@ -119,13 +94,13 @@ variable {𝒰 : PreZeroHypercover.{u} S}
   (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
     (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
 
-/-- A chart of the datum restricted to an affine open of the base, chosen once and for all. -/
+/-- A chart of the restriction of a descent datum to an affine open of the base. -/
 def affineChart (U : S.affineOpens) : (pulledBackDatum (ofRestrictBase 𝒰 U.1) D).Chart :=
   (nonempty_chart_of_isFamilyEffective _ (hD U)).some
 
 include h𝒰 in
-/-- The comparison morphism of the chosen charts over two nested affine opens of the base
-exists. -/
+/-- For affine opens `V ≤ U`, the scheme of the chart over `V` is the part over `V` of that over
+`U`, compatibly with the projections. -/
 lemma exists_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
     ∃ r : (affineChart D hD V).base.left ⟶ (affineChart D hD U).base.left,
       IsPullback r (affineChart D hD V).base.hom (affineChart D hD U).base.hom
@@ -139,57 +114,39 @@ lemma exists_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
   exact ⟨r, hr, fun i ↦ hrproj i (restrictBaseObjMap 𝒰 D h i)
     (restrictBaseObjMap_fst 𝒰 D h i) (restrictBaseObjMap_snd 𝒰 D h i)⟩
 
-/-- The comparison morphism of the chosen charts over two nested affine opens of the base. -/
+/-- The morphism between the schemes of the charts over affine opens `V ≤ U`. -/
 def res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
     (affineChart D hD V).base.left ⟶ (affineChart D hD U).base.left :=
   (exists_res h𝒰 D hD h).choose
 
-/-- The square formed by `res`, the structure morphisms of the two charts and the inclusion
-`V ⟶ U` of the base is a pullback. -/
+/-- The morphism `res` exhibits the scheme over `V` as the part over `V` of the scheme over `U`. -/
 lemma isPullback_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
     IsPullback (res h𝒰 D hD h) (affineChart D hD V).base.hom
       (affineChart D hD U).base.hom (S.homOfLE h) :=
   (exists_res h𝒰 D hD h).choose_spec.1
 
-/-- The comparison morphism `res` is compatible with the projections of the charts and with
-`restrictBaseObjMap`. -/
+/-- The morphism `res` is compatible with the projections of the charts. -/
 @[reassoc]
 lemma proj_comp_res {V U : S.affineOpens} (h : V.1 ≤ U.1) (i : 𝒰.I₀) :
     (affineChart D hD V).proj i ≫ res h𝒰 D hD h =
       restrictBaseObjMap 𝒰 D h i ≫ (affineChart D hD U).proj i :=
   (exists_res h𝒰 D hD h).choose_spec.2 i
 
-/-- The comparison morphisms of the chosen charts compose strictly. -/
+/-- The morphisms `res` compose. -/
 lemma res_trans {W V U : S.affineOpens} (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ U.1) :
     res h𝒰 D hD (hWV.trans hVU) = res h𝒰 D hD hWV ≫ res h𝒰 D hD hVU := by
-  have hc₁ : res h𝒰 D hD (hWV.trans hVU) ≫ (affineChart D hD U).base.hom =
-      (affineChart D hD W).base.hom ≫ S.homOfLE (hWV.trans hVU) :=
-    (isPullback_res h𝒰 D hD (hWV.trans hVU)).w
-  have hc₂ : (res h𝒰 D hD hWV ≫ res h𝒰 D hD hVU) ≫ (affineChart D hD U).base.hom =
-      (affineChart D hD W).base.hom ≫ S.homOfLE (hWV.trans hVU) := by
-    rw [Category.assoc, (isPullback_res h𝒰 D hD hVU).w, ← Category.assoc,
+  refine Chart.hom_ext_of_comp_eq_of_fpqc
+    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 W.1 h𝒰) (affineChart D hD W)
+    (S.homOfLE (hWV.trans hVU)) (affineChart D hD U).base.hom
+    (isPullback_res h𝒰 D hD (hWV.trans hVU)).w ?_ fun i ↦ ?_
+  · rw [Category.assoc, (isPullback_res h𝒰 D hD hVU).w, ← Category.assoc,
       (isPullback_res h𝒰 D hD hWV).w, Category.assoc, Scheme.homOfLE_homOfLE]
-  have key : (Over.homMk (pullback.lift (res h𝒰 D hD (hWV.trans hVU))
-          (affineChart D hD W).base.hom hc₁) (pullback.lift_snd _ _ _) :
-        (affineChart D hD W).base ⟶
-          (Over.pullback (S.homOfLE (hWV.trans hVU))).obj (affineChart D hD U).base) =
-      Over.homMk (pullback.lift (res h𝒰 D hD hWV ≫ res h𝒰 D hD hVU)
-        (affineChart D hD W).base.hom hc₂) (pullback.lift_snd _ _ _) := by
-    refine Chart.hom_ext_of_proj_comp_eq_of_fpqc
-      (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 W.1 h𝒰)
-      (affineChart D hD W) fun i ↦ ?_
-    simp only [Over.homMk_left]
-    refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, pullback.lift_fst, Category.assoc, pullback.lift_fst]
-      exact (proj_comp_res h𝒰 D hD (hWV.trans hVU) i).trans <|
-        (eq_whisker (restrictBaseObjMap_trans 𝒰 D hWV hVU i) _).trans <|
-          (Category.assoc _ _ _).trans <| (whisker_eq _ (proj_comp_res h𝒰 D hD hVU i).symm).trans
-            (proj_comp_res_assoc h𝒰 D hD hWV i _).symm
-    · rw [Category.assoc, pullback.lift_snd, Category.assoc, pullback.lift_snd]
-  simpa only [Over.homMk_left, pullback.lift_fst] using congrArg (fun x ↦ Over.Hom.left x ≫
-    pullback.fst (affineChart D hD U).base.hom (S.homOfLE (hWV.trans hVU))) key
+  · exact (proj_comp_res h𝒰 D hD (hWV.trans hVU) i).trans <|
+      (eq_whisker (restrictBaseObjMap_trans 𝒰 D hWV hVU i) _).trans <|
+        (Category.assoc _ _ _).trans <| (whisker_eq _ (proj_comp_res h𝒰 D hD hVU i).symm).trans
+          (proj_comp_res_assoc h𝒰 D hD hWV i _).symm
 
-/-- The gluing datum over the affine opens of the base formed by the chosen charts. -/
+/-- The gluing datum over the affine opens of the base formed by the schemes of the charts. -/
 def basisGluingData : Scheme.BasisGluingData S S.affineOpens where
   obj U := (affineChart D hD U).base.left
   proj U := (affineChart D hD U).base.hom
@@ -197,9 +154,8 @@ def basisGluingData : Scheme.BasisGluingData S S.affineOpens where
   isPullback_res h := isPullback_res h𝒰 D hD h
   res_trans hWV hVU := res_trans h𝒰 D hD hWV hVU
 
-/-- The schemes charting the restricted data over the affine opens of the base glue: the glued
-scheme over the base receives a morphism from each of them, identifying it with the part lying
-over the corresponding affine open, compatibly with the comparison morphisms. -/
+/-- The schemes of the charts over the affine opens of the base glue to a scheme over the base,
+of which they are the parts over the affine opens. -/
 lemma exists_glued_chart :
     ∃ (X : Scheme.{u}) (p : X ⟶ S)
       (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X),

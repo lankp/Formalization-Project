@@ -90,8 +90,7 @@ open DCAG.Examples.Elliptic
 /-- **Reminder 11.2**, by `DCAG.Examples.Elliptic.isEllipticFibration_iff`. -/
 theorem rem_elliptic_fibration {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
     IsEllipticFibration f ↔
-      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
-        B.contains_terminal Y.1 ∧
+      Space.IsNoetherian B S hS X.1 ∧ Space.IsNoetherian B S hS Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)

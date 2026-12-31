@@ -2,60 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/LiftAcrossClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Cover.Open
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.RingTheory.TensorProduct.Quotient
 public import Preliminaries.CommutativeAlgebra.Etale.Lifting
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Lifting an étale morphism across a closed immersion
+# Lifting étale morphisms across a closed immersion
 
-Let `i : Z ⟶ X` be a closed immersion of affine schemes and let `p : Z' ⟶ Z` be an étale
-morphism with affine source. Then `p` is the base change along `i` of an étale morphism
-`f : X' ⟶ X` with affine source. This is Stacks tag 057R, the geometric form of the
-ring-theoretic lifting statement Stacks 04D1.
-
-Dropping the affineness hypotheses costs a Zariski localization: for a closed immersion
-`i : Z ⟶ X` of arbitrary schemes and an arbitrary étale `p : V ⟶ Z`, the scheme `V` has a
-Zariski open cover each of whose members is, over `Z`, the base change along `i` of an étale
-scheme over `X`.
+Let $i : Z → X$ be a closed immersion. If $X$ is affine, then an étale morphism $Z' → Z$ with $Z'$
+affine is the base change of an étale morphism $X' → X$ with $X'$ affine. In general, an étale
+scheme over $Z$ has an open cover by base changes of étale schemes over $X$.
 
 ## Main results
 
-* `DCAG.Etale.exists_etale_lift_of_isClosedImmersion` produces the affine étale scheme over
-  the ambient scheme together with an isomorphism identifying its base change with the given
-  étale scheme over the closed subscheme.
-* `DCAG.Etale.exists_etale_openCover_isomorphic_pullback_of_isClosedImmersion` is the
-  Zariski-local statement for arbitrary schemes.
-
-## Implementation notes
-
-The proof is a transcription of the affine algebra. Writing `R = Γ(X, ⊤)`, `S = Γ(Z, ⊤)` and
-`T = Γ(Z', ⊤)`, the closed immersion makes `R → S` surjective with some kernel `I` and the
-étale morphism makes `S → T` an étale ring map, so Stacks 04D1
-(`etale_lift_along_surjection`) supplies an étale `R`-algebra `C` and a surjection `C → T`
-with kernel `I C`. Mathlib's `Algebra.TensorProduct.quotIdealMapEquivQuotTensor` identifies
-`C ⧸ I C` with `(R ⧸ I) ⊗[R] C`, hence `T` with `S ⊗[R] C`, and
-`AlgebraicGeometry.pullbackSpecIso` turns that ring isomorphism into the required isomorphism
-of schemes. The three `isoSpec` isomorphisms transport the conclusion from the spectra of the
-global sections back to the given schemes.
-
-The assertion that the given scheme is the base change is expressed by an isomorphism to
-Mathlib's chosen pullback whose composite with the first projection is the original structure
-morphism. This is precisely an isomorphism of schemes over the closed subscheme.
-
-The Zariski covering in the general statement is a `AlgebraicGeometry.Scheme.OpenCover` whose
-index type lives in `max u v`: the covering is built from affine covers indexed in the scheme
-universe `u`, and those indices are lifted so that the index universe is free. For each member
-of the cover an isomorphism with the relevant fibre product is produced, and its compatibility
-equation says that the isomorphism is one of schemes over the closed subscheme.
+* `DCAG.Etale.exists_etale_lift_of_isClosedImmersion`: the affine case
+* `DCAG.Etale.exists_etale_openCover_isomorphic_pullback_of_isClosedImmersion`: the general case
 
 ## References
 
@@ -73,8 +39,8 @@ universe u v
 
 namespace DCAG.Etale
 
-/-- If `R → S` is surjective with kernel `I` and `ψ : C → T` is a surjective `R`-algebra map with
-kernel `I C`, then `S ⊗[R] C ≃+* T`, compatibly with the structure map `S → T`. -/
+/-- Let `R → S` be surjective with kernel `I` and let `ψ : C → T` be a surjective homomorphism of
+`R`-algebras with kernel `I C`. Then `S ⊗[R] C` is isomorphic to `T` over `S`. -/
 theorem exists_ringEquiv_tensorProduct_of_ker_eq_map {R S C T : Type*} [CommRing R]
     [CommRing S] [CommRing C] [CommRing T] [Algebra R S] [Algebra R C] [Algebra R T]
     [Algebra S T] [IsScalarTower R S T] (hRS : Function.Surjective (algebraMap R S))
@@ -82,44 +48,20 @@ theorem exists_ringEquiv_tensorProduct_of_ker_eq_map {R S C T : Type*} [CommRing
     (hker : RingHom.ker (ψ : C →+* T) = (RingHom.ker (algebraMap R S)).map (algebraMap R C)) :
     ∃ e : S ⊗[R] C ≃+* T,
       e.toRingHom.comp Algebra.TensorProduct.includeLeftRingHom = algebraMap S T := by
-  classical
-  let I : Ideal R := RingHom.ker (algebraMap R S)
-  let eRS : (R ⧸ I) ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv (f := RingHom.quotientKerEquivOfSurjective hRS) fun _ => rfl
-  let eTen := Algebra.TensorProduct.congr eRS.symm (AlgEquiv.refl (R := R) (A₁ := C))
-  let eQuot := Algebra.TensorProduct.quotIdealMapEquivQuotTensor C I
-  have hker' : RingHom.ker ψ.toRingHom = I.map (algebraMap R C) := by simpa using hker
-  let ePsi : C ⧸ I.map (algebraMap R C) ≃+* T :=
-    (Ideal.quotEquivOfEq hker'.symm).trans (RingHom.quotientKerEquivOfSurjective hψ)
-  have hePsi_mk (c : C) : ePsi (Ideal.Quotient.mk (I.map (algebraMap R C)) c) = ψ c := by
-    change (RingHom.quotientKerEquivOfSurjective hψ)
-        ((Ideal.quotEquivOfEq hker'.symm) (Ideal.Quotient.mk (I.map (algebraMap R C)) c)) = ψ c
-    rw [Ideal.quotEquivOfEq_mk hker'.symm, RingHom.quotientKerEquivOfSurjective_apply_mk]
-    rfl
-  refine ⟨eTen.toRingEquiv.trans (eQuot.toRingEquiv.symm.trans ePsi), ?_⟩
-  ext s
-  obtain ⟨r, rfl⟩ := hRS s
-  have ht : eTen.toRingEquiv
-      ((Algebra.TensorProduct.includeLeft : S →ₐ[R] S ⊗[R] C) (algebraMap R S r)) =
-      Ideal.Quotient.mk I r ⊗ₜ[R] (1 : C) := by
-    simp [eTen]
-  have hquot : eQuot.toRingEquiv.symm (Ideal.Quotient.mk I r ⊗ₜ[R] (1 : C)) =
-      Ideal.Quotient.mk (I.map (algebraMap R C)) (algebraMap R C r) := by
-    apply eQuot.toRingEquiv.injective
-    rw [RingEquiv.apply_symm_apply]
-    change (Ideal.Quotient.mk I r ⊗ₜ[R] (1 : C)) =
-      eQuot (Ideal.Quotient.mk (I.map (algebraMap R C)) (algebraMap R C r))
-    rw [Algebra.TensorProduct.quotIdealMapEquivQuotTensor_mk]
-    simpa only [Ideal.Quotient.algebraMap_eq] using
-      (Algebra.TensorProduct.tmul_one_eq_one_tmul (R := R) (A := R ⧸ I) (B := C) r)
-  change (eTen.toRingEquiv.trans (eQuot.toRingEquiv.symm.trans ePsi))
-      ((Algebra.TensorProduct.includeLeft : S →ₐ[R] S ⊗[R] C) (algebraMap R S r)) =
-    algebraMap S T (algebraMap R S r)
-  rw [RingEquiv.trans_apply, ht, RingEquiv.trans_apply, hquot, hePsi_mk, AlgHom.commutes]
-  exact IsScalarTower.algebraMap_apply R S T r
+  let g : S ⊗[R] C →ₐ[R] T := Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom R S T) ψ
+  have hg (c : C) : g (1 ⊗ₜ c) = ψ c := by simp [g]
+  have hinj : Function.Injective g := (injective_iff_map_eq_zero g).mpr fun x hx ↦ by
+    obtain ⟨c, rfl⟩ := Algebra.TensorProduct.includeRight_surjective C hRS x
+    have hc : c ∈ (RingHom.ker (algebraMap R S)).map (algebraMap R C) := hker ▸ (hg c).symm.trans hx
+    refine Ideal.map_le_iff_le_comap (K := RingHom.ker
+      (Algebra.TensorProduct.includeRight : C →ₐ[R] S ⊗[R] C)).mpr (fun r hr ↦ ?_) hc
+    rw [Ideal.mem_comap, RingHom.mem_ker, AlgHom.commutes, IsScalarTower.algebraMap_apply R S,
+      (RingHom.mem_ker.mp hr), map_zero]
+  exact ⟨RingEquiv.ofBijective g ⟨hinj, fun t ↦ (hψ t).elim fun c hc ↦ ⟨1 ⊗ₜ c, (hg c).trans hc⟩⟩,
+    RingHom.ext (Algebra.TensorProduct.productMap_left_apply (IsScalarTower.toAlgHom R S T) ψ)⟩
 
-/-- A ring isomorphism `S ⊗[R] C ≃+* T` over `S` identifies `Spec T` with the fibre product
-`Spec S ×_{Spec R} Spec C`, over `Spec S`. -/
+/-- If `S ⊗[R] C` is isomorphic to `T` over `S`, then `Spec T` is isomorphic to
+`Spec S ×_{Spec R} Spec C` over `Spec S`. -/
 theorem exists_iso_pullback_spec_of_ringEquiv {R S C T : Type u} [CommRing R] [CommRing S]
     [CommRing C] [CommRing T] [Algebra R S] [Algebra R C] [Algebra S T]
     (e : S ⊗[R] C ≃+* T)
@@ -137,9 +79,28 @@ theorem exists_iso_pullback_spec_of_ringEquiv {R S C T : Type u} [CommRing R] [C
   congr 1
   exact CommRingCat.hom_ext he
 
-/-- Let `Z → X` be a closed immersion of affine schemes and let `Z' → Z` be an
-étale morphism with affine source. Then it is the pullback of an étale morphism
-`X' → X` with affine source. -/
+open AlgebraicGeometry in
+/-- Let `R → S` be surjective and let `S → T` be étale. Then `Spec T → Spec S` is the base change of
+an étale morphism `Y → Spec R` with `Y` affine. -/
+private theorem exists_etale_lift_spec {R S T : CommRingCat.{u}} (φ : R ⟶ S) (ψ₀ : S ⟶ T)
+    (hφ : Function.Surjective φ.hom) (hψ₀ : ψ₀.hom.Etale) :
+    ∃ (Y : Scheme.{u}) (q : Y ⟶ Spec R), IsAffine Y ∧ Etale q ∧
+      ∃ e : Spec T ≅ pullback (Spec.map φ) q,
+        e.hom ≫ pullback.fst (Spec.map φ) q = Spec.map ψ₀ := by
+  let : Algebra R S := φ.hom.toAlgebra
+  let : Algebra S T := ψ₀.hom.toAlgebra
+  let : Algebra R T := (ψ₀.hom.comp φ.hom).toAlgebra
+  have : Algebra.Etale S T := hψ₀
+  have : IsScalarTower R S T := .of_algebraMap_eq' rfl
+  obtain ⟨C, hC, hRC, hCE, ψ, hψ, hker⟩ := exists_etale_surjective_ker_eq_map R S T hφ
+  obtain ⟨e, he⟩ := exists_ringEquiv_tensorProduct_of_ker_eq_map hφ ψ hψ hker
+  exact ⟨Spec (.of C), Spec.map (CommRingCat.ofHom (algebraMap R C)), inferInstance,
+    (HasRingHomProperty.Spec_iff (P := @Etale)).mpr
+      ((RingHom.etale_algebraMap (R := R) (S := C)).2 hCE),
+    exists_iso_pullback_spec_of_ringEquiv e he⟩
+
+/-- Let `Z → X` be a closed immersion of affine schemes and let `Z' → Z` be étale with `Z'` affine.
+Then `Z' → Z` is the base change of an étale morphism `X' → X` with `X'` affine. -/
 @[stacks 057R]
 theorem exists_etale_lift_of_isClosedImmersion
     {Z X Z' : AlgebraicGeometry.Scheme.{u}} (i : Z ⟶ X) (p : Z' ⟶ Z)
@@ -149,62 +110,28 @@ theorem exists_etale_lift_of_isClosedImmersion
     ∃ (X' : AlgebraicGeometry.Scheme.{u}) (f : X' ⟶ X),
       AlgebraicGeometry.IsAffine X' ∧ AlgebraicGeometry.Etale f ∧
         ∃ e : Z' ≅ pullback i f, e.hom ≫ pullback.fst i f = p := by
-  classical
-  let R := Γ(X, ⊤)
-  let S := Γ(Z, ⊤)
-  let T := Γ(Z', ⊤)
-  let φ : R →+* S := i.appTop.hom
-  let ψ₀ : S →+* T := p.appTop.hom
-  have hφ : Function.Surjective φ :=
+  obtain ⟨Y, q, hY, hq, e, he⟩ := exists_etale_lift_spec i.appTop p.appTop
     (AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine i).2
-  have hψ₀ : ψ₀.Etale :=
-    (AlgebraicGeometry.HasRingHomProperty.iff_of_isAffine
-      (P := @AlgebraicGeometry.Etale)).mp ‹AlgebraicGeometry.Etale p›
-  let : Algebra R S := φ.toAlgebra
-  let : Algebra S T := ψ₀.toAlgebra
-  have : Algebra.Etale S T := hψ₀
-  let : Algebra R T := (ψ₀.comp φ).toAlgebra
-  have : IsScalarTower R S T := IsScalarTower.of_algebraMap_eq' rfl
-  obtain ⟨C, hC, hRC, hCE, ψ, hψ, hker⟩ := etale_lift_along_surjection R S T hφ
-  let : CommRing C := hC
-  let : Algebra R C := hRC
-  obtain ⟨eRing, hleft⟩ := exists_ringEquiv_tensorProduct_of_ker_eq_map hφ ψ hψ hker
-  let fC : AlgebraicGeometry.Scheme := AlgebraicGeometry.Spec (.of C)
-  let f : fC ⟶ X :=
-    AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R C)) ≫ X.isoSpec.inv
-  let i₀ : AlgebraicGeometry.Spec (.of S) ⟶ AlgebraicGeometry.Spec (.of R) :=
-    AlgebraicGeometry.Spec.map (CommRingCat.ofHom φ)
-  let q₀ : fC ⟶ AlgebraicGeometry.Spec (.of R) :=
-    AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R C))
-  let p₀ : AlgebraicGeometry.Spec (.of T) ⟶ AlgebraicGeometry.Spec (.of S) :=
-    AlgebraicGeometry.Spec.map (CommRingCat.ofHom ψ₀)
-  obtain ⟨eCoord, hcoord⟩ : ∃ e : AlgebraicGeometry.Spec (.of T) ≅ pullback i₀ q₀,
-      e.hom ≫ pullback.fst i₀ q₀ = p₀ :=
-    exists_iso_pullback_spec_of_ringEquiv eRing hleft
-  let zIso := Z.isoSpec
-  let xIso := X.isoSpec
-  let z'Iso := Z'.isoSpec
-  let m := pullback.map i f i₀ q₀ zIso.hom (𝟙 _) xIso.hom
-    (AlgebraicGeometry.Scheme.isoSpec_hom_naturality i).symm (by simp [f, q₀, xIso])
-  have : IsIso m := pullback.map_isIso i f i₀ q₀ zIso.hom (𝟙 _) xIso.hom _ _
-  have hm : inv m ≫ pullback.fst i f = pullback.fst i₀ q₀ ≫ zIso.inv := by
+    ((AlgebraicGeometry.HasRingHomProperty.iff_of_isAffine
+      (P := @AlgebraicGeometry.Etale)).mp ‹AlgebraicGeometry.Etale p›)
+  let i₀ := AlgebraicGeometry.Spec.map i.appTop
+  let f : Y ⟶ X := q ≫ X.isoSpec.inv
+  let m := pullback.map i f i₀ q Z.isoSpec.hom (𝟙 _) X.isoSpec.hom
+    (AlgebraicGeometry.Scheme.isoSpec_hom_naturality i).symm (by simp [f])
+  have : IsIso m := pullback.map_isIso i f i₀ q Z.isoSpec.hom (𝟙 _) X.isoSpec.hom _ _
+  have hm : inv m ≫ pullback.fst i f = pullback.fst i₀ q ≫ Z.isoSpec.inv := by
     rw [IsIso.inv_comp_eq, ← Category.assoc]
     dsimp only [m, pullback.map]
     rw [pullback.lift_fst, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  have hpCoord : z'Iso.hom ≫ p₀ = p ≫ zIso.hom :=
-    AlgebraicGeometry.Scheme.isoSpec_hom_naturality p
-  refine ⟨fC, f, inferInstance, ?_, z'Iso ≪≫ eCoord ≪≫ (asIso m).symm, ?_⟩
-  · have : AlgebraicGeometry.Etale q₀ :=
-      (AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @AlgebraicGeometry.Etale)).mpr
-        ((RingHom.etale_algebraMap (R := ↑R) (S := C)).2 hCE)
-    infer_instance
-  · simp only [Iso.trans_hom, Iso.symm_hom, asIso_inv, Category.assoc, hm,
-      reassoc_of% hcoord, reassoc_of% hpCoord, Iso.hom_inv_id, Category.comp_id]
+  refine ⟨Y, f, hY, inferInstance, Z'.isoSpec ≪≫ e ≪≫ (asIso m).symm, ?_⟩
+  have he' : e.hom ≫ pullback.fst i₀ q = AlgebraicGeometry.Spec.map p.appTop := he
+  simp only [Iso.trans_hom, Iso.symm_hom, asIso_inv, Category.assoc, hm, reassoc_of% he']
+  rw [AlgebraicGeometry.Scheme.isoSpec_hom_naturality_assoc, Iso.hom_inv_id, Category.comp_id]
 
 open AlgebraicGeometry in
-/-- Let `i : Z ⟶ X` be a closed immersion and `o : U ⟶ X` an open immersion with affine source.
-An étale `q : W ⟶ U ×_X Z` with affine source is, over `Z`, the base change along `i` of an
-étale scheme over `X`. -/
+/-- Let `i : Z ⟶ X` be a closed immersion, let `o : U ⟶ X` be an open immersion with `U` affine and
+let `W` be affine and étale over `U ×_X Z`. Then `W` is over `Z` the base change of an étale scheme
+over `X`. -/
 theorem exists_etale_iso_pullback_of_isOpenImmersion {X Z U W : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (o : U ⟶ X) [IsOpenImmersion o] [IsAffine U] [IsAffine W]
     (q : W ⟶ pullback o i) [Etale q] :
@@ -218,9 +145,31 @@ theorem exists_etale_iso_pullback_of_isOpenImmersion {X Z U W : Scheme.{u}} (i :
     ← Category.assoc, he₀]
 
 open AlgebraicGeometry in
-/-- **Stacks Project, Tag 04FW.** If `i : Z ⟶ X` is a closed immersion and `p : V ⟶ Z` is
-étale, then `V` has a Zariski open cover whose members are, over `Z`, base changes along `i`
-of étale schemes over `X`. -/
+/-- Let `i : Z ⟶ X` be a closed immersion and let `V` be étale over `Z`. Every point of `V` has an
+open neighbourhood that is over `Z` the base change of an étale scheme over `X`. -/
+private theorem exists_opens_etale_iso_pullback {X Z V : Scheme.{u}} (i : Z ⟶ X)
+    [IsClosedImmersion i] (p : V ⟶ Z) [Etale p] (v : V) :
+    ∃ O : V.Opens, v ∈ O ∧ ∃ (Y : Scheme.{u}) (g : Y ⟶ X), Etale g ∧
+      ∃ e : O.toScheme ≅ pullback g i, e.hom ≫ pullback.snd g i = O.ι ≫ p := by
+  obtain ⟨(U : X.Opens), hU, hvU, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
+    X.isBasis_affineOpens
+    (show (p ≫ i) v ∈ (⊤ : X.Opens) from trivial)
+  obtain ⟨(O : V.Opens), hO, hvO, hOU⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp
+    V.isBasis_affineOpens
+    (show v ∈ (p ≫ i) ⁻¹ᵁ U from hvU)
+  have : IsAffine U := hU
+  have : IsAffine O := hO
+  let q : O.toScheme ⟶ pullback U.ι i :=
+    pullback.lift ((p ≫ i).resLE U O hOU) (O.ι ≫ p) (by simp)
+  have hq : q ≫ pullback.snd U.ι i = O.ι ≫ p := pullback.lift_snd _ _ _
+  have : Etale (q ≫ pullback.snd U.ι i) := hq ▸ inferInstance
+  have : Etale q := .of_comp q (pullback.snd U.ι i)
+  obtain ⟨Y, g, hg, e, he⟩ := exists_etale_iso_pullback_of_isOpenImmersion i U.ι q
+  exact ⟨O, hvO, Y, g, hg, e, he.trans hq⟩
+
+open AlgebraicGeometry in
+/-- Let `i : Z ⟶ X` be a closed immersion and let `V` be étale over `Z`. Then `V` has an open cover
+whose members are over `Z` base changes of étale schemes over `X`. -/
 @[stacks 04FW]
 theorem exists_etale_openCover_isomorphic_pullback_of_isClosedImmersion
     {X Z V : AlgebraicGeometry.Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
@@ -230,58 +179,15 @@ theorem exists_etale_openCover_isomorphic_pullback_of_isClosedImmersion
       (∀ j, Etale (f j)) ∧
         ∀ j, ∃ e : W.X j ≅ pullback (f j) i,
           e.hom ≫ pullback.snd (f j) i = W.f j ≫ p := by
-  classical
-  let 𝒳 := X.affineOpenCover
-  let C : V.OpenCover := {
-    toPreZeroHypercover := {
-      I₀ := 𝒳.I₀
-      X := fun j => pullback (p ≫ i) (𝒳.openCover.f j)
-      f := fun j => pullback.fst (p ≫ i) (𝒳.openCover.f j)
-    }
-    mem₀ :=
-      Precoverage.mem_coverings_of_isPullback 𝒳.openCover.f 𝒳.openCover.mem₀
-        (p ≫ i) (fun j => pullback.fst (p ≫ i) (𝒳.openCover.f j))
-        (fun j => pullback.snd (p ≫ i) (𝒳.openCover.f j))
-        (fun j => IsPullback.of_hasPullback (p ≫ i) (𝒳.openCover.f j))
-  }
-  let W₀ := C.affineRefinement.openCover
-  let W : Scheme.OpenCover.{max u v, u} V := {
-    toPreZeroHypercover := {
-      I₀ := ULift.{v} W₀.I₀
-      X := fun j => W₀.X j.down
-      f := fun j => W₀.f j.down
-    }
-    mem₀ := by
-      rw [Scheme.presieve₀_mem_precoverage_iff]
-      refine ⟨fun x => ?_, fun j => W₀.map_prop j.down⟩
-      obtain ⟨i, y, hy⟩ := W₀.exists_eq x
-      exact ⟨ULift.up i, y, hy⟩
-  }
-  let q (j : W.I₀) := (C.fromAffineRefinement).s₀ j.down
-  let x (j : W.I₀) : AlgebraicGeometry.Scheme.{u} := 𝒳.openCover.X (q j)
-  let xToX (j : W.I₀) : x j ⟶ X := 𝒳.openCover.f (q j)
-  let zToZ (j : W.I₀) : pullback (xToX j) i ⟶ Z := pullback.snd (xToX j) i
-  let nestedIso (j : W.I₀) : C.X (q j) ≅ pullback (zToZ j) p :=
-    pullbackSymmetry (p ≫ i) (xToX j) ≪≫ (pullbackLeftPullbackSndIso (xToX j) i p).symm
-  let pLocal (j : W.I₀) : W.X j ⟶ pullback (xToX j) i :=
-    (C.fromAffineRefinement).h₀ j.down ≫ (nestedIso j).hom ≫ pullback.fst (zToZ j) p
-  have hNested (j : W.I₀) :
-      (nestedIso j).hom ≫ pullback.fst (zToZ j) p ≫ zToZ j =
-        pullback.fst (p ≫ i) (xToX j) ≫ p := by
-    simp [nestedIso, zToZ]
-  have hpLocal (j : W.I₀) : pLocal j ≫ zToZ j = W.f j ≫ p := by
-    dsimp [pLocal]
-    simp only [Category.assoc, hNested]
-    rw [← Category.assoc, (C.fromAffineRefinement).w₀ j.down]
-  have hExist (j : W.I₀) : ∃ (Y : Scheme.{u}) (g : Y ⟶ X), Etale g ∧
-      ∃ e : W.X j ≅ pullback g i, e.hom ≫ pullback.snd g i = W.f j ≫ p := by
-    have : IsAffine (W.X j) := Scheme.isAffine_affineOpenCover V C.affineRefinement j.down
-    have : IsAffine (x j) := Scheme.isAffine_affineOpenCover X 𝒳 (q j)
-    have : IsOpenImmersion (xToX j) := 𝒳.map_prop (q j)
-    obtain ⟨Y, g, hg, e, he⟩ := exists_etale_iso_pullback_of_isOpenImmersion i (xToX j) (pLocal j)
-    exact ⟨Y, g, hg, e, he.trans (hpLocal j)⟩
-  choose U f hf e he using hExist
-  exact ⟨W, U, f, hf, fun j => ⟨e j, he j⟩⟩
+  choose O hO Y g hg e he using exists_opens_etale_iso_pullback i p
+  let W : Scheme.OpenCover.{max u v, u} V :=
+    { I₀ := ULift.{v} V
+      X := fun j ↦ (O j.down).toScheme
+      f := fun j ↦ (O j.down).ι
+      mem₀ := by
+        rw [Scheme.presieve₀_mem_precoverage_iff]
+        exact ⟨fun x ↦ ⟨⟨x⟩, ⟨x, hO x⟩, rfl⟩, fun j ↦ inferInstance⟩ }
+  exact ⟨W, fun j ↦ Y j.down, fun j ↦ g j.down, fun j ↦ hg j.down, fun j ↦ ⟨e j.down, he j.down⟩⟩
 
 end DCAG.Etale
 

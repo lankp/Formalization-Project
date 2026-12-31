@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleAbelian
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.ShiftedRegularHom

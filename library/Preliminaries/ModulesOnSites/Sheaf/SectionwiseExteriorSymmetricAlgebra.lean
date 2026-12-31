@@ -2,53 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SectionwiseExteriorSymmetricAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.IntGradedExtension
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
-public import Preliminaries.ModulesOnSites.Presheaf.Tensor
-public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
+public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
 public import Preliminaries.CommutativeAlgebra.TensorAlgebra.SemilinearMap
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
+public import Preliminaries.ModulesOnSites.Presheaf.Tensor
+public import Preliminaries.ModulesOnSites.Sheaf.IntGradedExtension
+public import Preliminaries.ModulesOnSites.Sheaf.UngradedAlgebras
 
 /-!
-# The sectionwise exterior algebra of a presheaf of modules
+# The exterior algebra of a presheaf of modules, graded by the integers
 
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SectionwiseTensorAlgebra` builds the sectionwise
-tensor algebra `U ↦ T_{O(U)}(F(U))` of a presheaf of modules as a `DCAG.GradedAlgebra`. This
-file does the same for the exterior algebra `U ↦ ⋀_{O(U)}(F(U))`, with its homogeneous pieces,
-its multiplication, its unit and its degree-one generator. The symmetric algebra
-`U ↦ Sym_{O(U)}(F(U))` is `PresheafOfModules.symPowIntGradedAlgebra` of
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise`.
+Let `F` be a presheaf of modules over a presheaf of commutative rings.
 
 ## Main definitions
 
-* `ExteriorAlgebra.intPiece`: the exterior powers indexed by `ℤ`, namely `⋀[R]^n M` in degree
-  `n ≥ 0` and the zero submodule in negative degrees.
-* `ExteriorAlgebra.intPowMapₛₗ`: base change restricted to a `ℤ`-indexed exterior power.
-* `PresheafOfModules.exteriorAlgebraPiece`: the presheaves of sectionwise exterior powers.
-* `PresheafOfModules.exteriorAlgebraGradedAlgebra`: **the sectionwise exterior algebra as a
-  graded algebra of presheaves of modules**, with degree-one generator `exteriorAlgebraGen`.
-
-## Main results
-
-* `PresheafOfModules.exteriorAlgebraPiece_eq_zero_of_neg`: the sectionwise exterior algebra has
-  no nonzero sections in a negative degree.
-* `PresheafOfModules.exteriorAlgebraGen_squareZero`: the degree-one exterior generator squares
-  to zero.
-
-## Implementation notes
-
-The pieces are submodules of one ring, so the graded multiplication is the ring multiplication
-of `⋀_{O(U)}(F(U))` in every degree and each law of `DCAG.GradedAlgebra` is the corresponding
-ring law transported along an equality of degrees, as in
-`StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SectionwiseTensorAlgebra`. The exterior pieces
-`⋀[R]^n M` are Mathlib's `exteriorPower`, an abbreviation for `LinearMap.range (ι R) ^ n`, so
-they multiply by `pow_add`. The ring universe `w` and the module universe are not independent;
-everything is stated at `max w a`.
+* `ExteriorAlgebra.intPiece`: the exterior powers of a module indexed by `ℤ`, zero in negative
+  degrees.
+* `PresheafOfModules.exteriorAlgebraGradedAlgebra`: the graded algebra of the exterior powers of the
+  sections of `F`.
 
 ## References
 
@@ -70,8 +47,7 @@ section IntPiece
 
 variable (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R M]
 
-/-- **The exterior powers of a module, indexed by `ℤ`.** In degree `n ≥ 0` this is Mathlib's
-`⋀[R]^n M`; in a negative degree it is the zero submodule. -/
+/-- The exterior powers of a module indexed by `ℤ`, zero in negative degrees. -/
 noncomputable def intPiece : ℤ → Submodule R (ExteriorAlgebra R M) :=
   DCAG.IntGraded.extend fun n => ⋀[R]^n M
 
@@ -101,17 +77,17 @@ theorem one_mem_intPiece_zero : (1 : ExteriorAlgebra R M) ∈ intPiece R M 0 :=
 theorem ι_mem_intPiece_one (m : M) : ExteriorAlgebra.ι R m ∈ intPiece R M 1 :=
   (intPiece_one R M).symm ▸ LinearMap.mem_range_self _ m
 
-/-- **The exterior powers multiply as the grading says, in every pair of degrees.** -/
+/-- The exterior powers multiply as the grading says, in every pair of degrees. -/
 theorem mul_mem_intPiece (i j : ℤ) {x y : ExteriorAlgebra R M} (hx : x ∈ intPiece R M i)
     (hy : y ∈ intPiece R M j) : x * y ∈ intPiece R M (i + j) := by
   cases i with
   | negSucc k =>
-      rw [eq_zero_of_mem_intPiece_of_neg R M (by omega) hx, zero_mul]
+      rw [eq_zero_of_mem_intPiece_of_neg R M (by lia) hx, zero_mul]
       exact Submodule.zero_mem _
   | ofNat p =>
       cases j with
       | negSucc k =>
-          rw [eq_zero_of_mem_intPiece_of_neg R M (by omega) hy, mul_zero]
+          rw [eq_zero_of_mem_intPiece_of_neg R M (by lia) hy, mul_zero]
           exact Submodule.zero_mem _
       | ofNat q =>
           replace hx : x ∈
@@ -132,7 +108,7 @@ theorem mapₛₗ_mem_intPiece {R' : Type*} [CommRing R'] {M' : Type*} [AddCommG
   cases n with
   | ofNat k => exact mapₛₗ_mem_exteriorPower φ u k hx
   | negSucc k =>
-      rw [eq_zero_of_mem_intPiece_of_neg R' M' (by omega) hx, map_zero]
+      rw [eq_zero_of_mem_intPiece_of_neg R' M' (by lia) hx, map_zero]
       exact Submodule.zero_mem _
 
 end IntPiece
@@ -183,7 +159,7 @@ noncomputable def exteriorAlgebraPieceAb (n : ℤ)
       (fun r => congrArg (fun φ : (O ⋙ forget₂ _ RingCat).obj X ⟶
         (O ⋙ forget₂ _ RingCat).obj X => (ConcreteCategory.hom φ) r)
         ((O ⋙ forget₂ _ RingCat).map_id X))
-      (fun m => F.map_id_apply_ungraded X m) x
+      (fun m => F.map_id_apply X m) x
   map_comp {X _ Z} f g := by
     refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x => Subtype.ext ?_)
     exact ExteriorAlgebra.mapₛₗ_eq_comp (F.restrictₛₗ f) (F.restrictₛₗ g) (F.restrictₛₗ (f ≫ g))
@@ -201,7 +177,7 @@ noncomputable instance exteriorAlgebraPieceAbModule (n : ℤ)
     (Module ((O ⋙ forget₂ _ RingCat).obj X)
       (↥(ExteriorAlgebra.intPiece ((O ⋙ forget₂ _ RingCat).obj X) (F.obj X) n)))
 
-/-- **The presheaf of sectionwise degree-`n` exterior powers.** -/
+/-- The presheaf of `n`-th exterior powers of the sections of `F`, for an integer `n`. -/
 noncomputable def exteriorAlgebraPiece (n : ℤ)
     (F : PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat)) :
     PresheafOfModules.{max w a} (O ⋙ forget₂ _ RingCat) :=
@@ -282,8 +258,8 @@ noncomputable def exteriorAlgebraOne : (exteriorAlgebraPiece 0 F).sections :=
 theorem exteriorAlgebraPieceVal_one (X : Cᵒᵖ) :
     exteriorAlgebraPieceVal 0 F X ((exteriorAlgebraOne F).eval X) = 1 := rfl
 
-/-- **The sectionwise exterior algebra of a presheaf of modules, as a graded algebra of
-presheaves of modules.** -/
+/-- The sectionwise exterior algebra of a presheaf of modules, as a graded algebra of presheaves of
+modules. -/
 noncomputable def exteriorAlgebraGradedAlgebra :
     DCAG.GradedAlgebra (fun n : ℤ => exteriorAlgebraPiece n F) where
   mul := exteriorAlgebraMul F
@@ -305,7 +281,7 @@ noncomputable def exteriorAlgebraGradedAlgebra :
 theorem exteriorAlgebraGradedAlgebra_mul (i j : ℤ) :
     (exteriorAlgebraGradedAlgebra F).mul i j = exteriorAlgebraMul F i j := rfl
 
-/-- **The degree-one generator of the sectionwise exterior algebra.** -/
+/-- The degree-one generator of the sectionwise exterior algebra. -/
 noncomputable def exteriorAlgebraGen : F ⟶ exteriorAlgebraPiece 1 F where
   app X := ModuleCat.ofHom
     { toFun := fun m => ⟨ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) m,
@@ -323,7 +299,7 @@ theorem exteriorAlgebraPieceVal_gen (X : Cᵒᵖ) (m : F.obj X) :
     exteriorAlgebraPieceVal 1 F X (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m) =
       ExteriorAlgebra.ι ((O ⋙ forget₂ _ RingCat).obj X) m := rfl
 
-/-- **The degree-one generator of the sectionwise exterior algebra squares to zero.** -/
+/-- The degree-one generator of the sectionwise exterior algebra squares to zero. -/
 theorem exteriorAlgebraGen_squareZero (X : Cᵒᵖ) (m : F.obj X) :
     (exteriorAlgebraMul F 1 1).app X
         (PresheafOfModules.Hom.app (exteriorAlgebraGen F) X m)

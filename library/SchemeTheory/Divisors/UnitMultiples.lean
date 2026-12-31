@@ -2,27 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/RelativeRegularImmersion/UnitMultiples.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.QuotientByPrefix
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
 public import Mathlib.RingTheory.Regular.RegularSequence
 
 /-!
-# Regularity and generation only depend on a sequence up to unit multiples
-
-Replacing every member of a finite family or a list of elements of a commutative ring by a unit
-multiple changes neither the ideal it generates nor, for a list, its regularity on a module.
+# Sequences up to units
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.span_range_eq_of_unit_mul`: the ideal generated is unchanged.
-* `DCAG.AlgebraicGeometry.isWeaklyRegular_of_forall₂_unit_mul`: weak regularity is unchanged.
-* `DCAG.AlgebraicGeometry.isRegular_of_forall₂_unit_mul`: regularity is unchanged.
+* `DCAG.AlgebraicGeometry.span_range_eq_of_unit_mul`: unit multiples of the members of a family
+  generate the same ideal.
+* `DCAG.AlgebraicGeometry.isWeaklyRegular_of_forall₂_unit_mul`,
+  `DCAG.AlgebraicGeometry.isRegular_of_forall₂_unit_mul`: they form a weakly regular or a regular
+  sequence if the members do.
 -/
 
 @[expose] public section
@@ -35,8 +30,8 @@ namespace DCAG.AlgebraicGeometry
 
 variable {R : Type*} [CommRing R]
 
-/-- **Replacing every member of a finite family by a unit multiple does not change the ideal it
-generates.** -/
+/-- Replacing every member of a finite family by a unit multiple does not change the ideal it
+generates. -/
 theorem span_range_eq_of_unit_mul {r : ℕ} (a b : Fin r → R) (u : Fin r → Rˣ)
     (hab : ∀ i, b i = (u i : R) * a i) :
     Ideal.span (Set.range a) = Ideal.span (Set.range b) := by
@@ -44,7 +39,7 @@ theorem span_range_eq_of_unit_mul {r : ℕ} (a b : Fin r → R) (u : Fin r → R
 
 /-- Replacing every member of a list by a unit multiple does not change the ideal it generates. -/
 theorem ofList_eq_of_forall₂_unit_mul {ss rs : List R}
-    (h : List.Forall₂ (fun s r => ∃ u : Rˣ, s = (u : R) * r) ss rs) :
+    (h : List.Forall₂ (fun s r ↦ ∃ u : Rˣ, s = (u : R) * r) ss rs) :
     Ideal.ofList ss = Ideal.ofList rs := by
   induction h with
   | nil => rfl
@@ -52,9 +47,9 @@ theorem ofList_eq_of_forall₂_unit_mul {ss rs : List R}
     obtain ⟨u, rfl⟩ := hu
     rw [Ideal.ofList_cons, Ideal.ofList_cons, ih, Ideal.span_singleton_mul_left_unit u.isUnit]
 
-/-- **Weak regularity only depends on a sequence up to unit multiples.** -/
+/-- Weak regularity only depends on a sequence up to unit multiples. -/
 theorem isWeaklyRegular_of_forall₂_unit_mul {ss rs : List R}
-    (h : List.Forall₂ (fun s r => ∃ u : Rˣ, s = (u : R) * r) ss rs) :
+    (h : List.Forall₂ (fun s r ↦ ∃ u : Rˣ, s = (u : R) * r) ss rs) :
     ∀ {V : Type*} [AddCommGroup V] [Module R V],
       IsWeaklyRegular V rs → IsWeaklyRegular V ss := by
   induction h with
@@ -69,9 +64,9 @@ theorem isWeaklyRegular_of_forall₂_unit_mul {ss rs : List R}
     exact ⟨(u.isUnit.isSMulRegular V).mul hr.1,
       ih (((Submodule.quotEquivOfEq _ _ heq).isWeaklyRegular_congr rs').mpr hr.2)⟩
 
-/-- **Regularity only depends on a sequence up to unit multiples.** -/
+/-- Regularity only depends on a sequence up to unit multiples. -/
 theorem isRegular_of_forall₂_unit_mul {V : Type*} [AddCommGroup V] [Module R V]
-    {ss rs : List R} (h : List.Forall₂ (fun s r => ∃ u : Rˣ, s = (u : R) * r) ss rs)
+    {ss rs : List R} (h : List.Forall₂ (fun s r ↦ ∃ u : Rˣ, s = (u : R) * r) ss rs)
     (hreg : IsRegular V rs) : IsRegular V ss :=
   ⟨isWeaklyRegular_of_forall₂_unit_mul h hreg.toIsWeaklyRegular, by
     rw [ofList_eq_of_forall₂_unit_mul h]
@@ -81,10 +76,10 @@ theorem isRegular_of_forall₂_unit_mul {V : Type*} [AddCommGroup V] [Module R V
 lists. -/
 theorem forall₂_unit_mul_ofFn {r : ℕ} (a b : Fin r → R) (u : Fin r → Rˣ)
     (hab : ∀ i, b i = (u i : R) * a i) :
-    List.Forall₂ (fun s t => ∃ v : Rˣ, s = (v : R) * t) (List.ofFn b) (List.ofFn a) := by
+    List.Forall₂ (fun s t ↦ ∃ v : Rˣ, s = (v : R) * t) (List.ofFn b) (List.ofFn a) := by
   rw [List.ofFn_eq_map, List.ofFn_eq_map, List.forall₂_map_left_iff,
     List.forall₂_map_right_iff]
-  exact List.forall₂_same.mpr fun i _ => ⟨u i, hab i⟩
+  exact List.forall₂_same.mpr fun i _ ↦ ⟨u i, hab i⟩
 
 end DCAG.AlgebraicGeometry
 

@@ -2,77 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FieldFibreEmbedding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibre
-public import Mathlib.CategoryTheory.MorphismProperty.Limits
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 
 /-!
-# The field fibre maps bijectively onto the set-theoretic fibre
+# The points of the fiber over a monomorphic field-valued point
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` and let `y ∈ |Y|` be
-represented by a field-valued point `p` whose presenting morphism `Spec(k) ⟶ Y` is a
-monomorphism. Stacks 0AC8 asserts that, when that morphism is in addition quasi-compact,
-`|X_k| → |X|` is a **homeomorphism** onto `f^{-1}({y}) ⊂ |X|` with the induced topology.
-
-That statement has three parts: the map is injective, its image is the set-theoretic fibre,
-and it is topologically inducing. This file proves the first, and combines it with the second
-— `AlgebraicGeometry.Space.range_pointsMap_fst_fieldFibre`, proved for arbitrary presheaves —
-into the bijection `|X_k| ≃ f^{-1}({y})`. The third part is **not** proved; see the
-implementation notes.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `Spec k ⟶ Y` a monomorphism that represents a
+point `y`.  The map `|X_k| → |X|` on the points of the fiber is injective, and it is a homeomorphism
+onto the fiber of `|f|` if it is inducing.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.injective_pointsMap_fst_fieldFibre` is Stacks 0AC8, injectivity.
-* `AlgebraicGeometry.Space.isEmbedding_pointsMap_fst_fieldFibre_of_isInducing` records what the
-  remaining part of Stacks 0AC8 would add: with injectivity in hand the homeomorphism onto the
-  fibre is exactly the inducing property.
-
-## Implementation notes
-
-Injectivity needs only the monomorphism hypothesis, and uses none of the algebraic-space
-axioms: the field fibre is `X ×_Y Spec(k)` and a pullback of a monomorphism is a monomorphism
-(`CategoryTheory.Limits.pullback.fst_of_mono`), so the projection `X_k ⟶ X` is a monomorphism
-of presheaves, and a monomorphism is injective on the points of Tag 03BU by Tag 06RV
-(`AlgebraicGeometry.Space.pointsMap_injective_of_mono`).
-
-The quasi-compactness hypothesis of the source is therefore **absent** from everything proved
-here. It is what the unproved third part needs: without it the conclusion is false, as the
-disjoint union of the spectra of all the prime fields mapping to `Spec(ℤ)` shows — that is a
-monomorphism, injective with image the set of closed points, which carries the cofinite and not
-the discrete topology.
-
-The source proves the third part by choosing an affine étale chart `V ⟶ Y` with a point `v`
-above `y`, shrinking `V` so that `v` is the only point of `V` above `y` — which is where
-quasi-compactness of `Spec(k) ⟶ Y` enters, through the finiteness of that set of points
-(Tag 03JV) — and then comparing `|X_v| → |X_V| → |X|` with the scheme fibre `U_v ⊂ U_V` of an
-étale atlas `U ⟶ X` (Tag 01K1). Both Tag 03JU and Tag 03JV ARE now proved in this
-repository -- 03JV at
-`Spaces/QuasiCompactPointsFiniteFibres.lean:161,241,277` and 03JU at
-`Spaces/RelationFibreTransfer.lean:371,404` -- so the shrinking step is available. The third
-part of Tag 0AC8 is likewise no longer open: it is proved at
-`Spaces/FieldFibreInducing.lean:402,451`, using 03JV. The structure of the
-remaining argument would follow
-`AlgebraicGeometry.Space.isInducing_pointsMap_of_isImmersion`, which performs the same transfer
-along an étale atlas for an immersion.
+* `AlgebraicGeometry.Space.injective_pointsMap_fst_fieldFibre`: the injectivity (Stacks 0AC8).
+* `AlgebraicGeometry.Space.isEmbedding_pointsMap_fst_fieldFibre_of_isInducing`: the map is an
+  embedding if it is inducing.
 
 ## References
 
-* [Stacks Project, Tag 01K1](https://stacks.math.columbia.edu/tag/01K1)
-* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
-* [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
-* [Stacks Project, Tag 03JV](https://stacks.math.columbia.edu/tag/03JV)
 * [Stacks Project, Tag 06RV](https://stacks.math.columbia.edu/tag/06RV)
 * [Stacks Project, Tag 0AC8](https://stacks.math.columbia.edu/tag/0AC8)
-* [Stacks Project, Tag 0ACK](https://stacks.math.columbia.edu/tag/0ACK)
 -/
 
 @[expose] public section
@@ -88,14 +47,8 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-! ### Injectivity -/
-
-/-- **Stacks 0AC8, injectivity.** If the morphism `Spec(k) ⟶ Y` presented by a field-valued
-point `p` of `Y` is a monomorphism, then the comparison map `|X_k| → |X|` from the points of
-the field fibre is injective.
-
-The projection `X_k = X ×_Y Spec(k) ⟶ X` is a pullback of that monomorphism, hence itself a
-monomorphism, and a monomorphism is injective on points by Tag 06RV. -/
+/-- **Stacks 0AC8**, injectivity.  If the field-valued point `p : Spec k ⟶ Y` is a monomorphism,
+then `|X_k| → |X|` is injective. -/
 @[stacks 0AC8 "injectivity on points"]
 theorem injective_pointsMap_fst_fieldFibre (f : X ⟶ Y) (p : FieldValuedPoint B S hS Y)
     (hp : Mono (fieldMorphism B S hS Y p)) :
@@ -104,11 +57,8 @@ theorem injective_pointsMap_fst_fieldFibre (f : X ⟶ Y) (p : FieldValuedPoint B
   have := hp
   pointsMap_injective_of_mono B S hS _
 
-/-! ### What the remaining part of the tag would add -/
-
-/-- With injectivity available, the outstanding part of Stacks 0AC8 — that `|X_k| → |X|` is a
-homeomorphism onto `f^{-1}({y})` with the induced topology — is exactly the statement that the
-comparison map is topologically inducing. -/
+/-- If the field-valued point `p : Spec k ⟶ Y` is a monomorphism and `|X_k| → |X|` is inducing, then
+`|X_k| → |X|` is an embedding. -/
 theorem isEmbedding_pointsMap_fst_fieldFibre_of_isInducing (f : X ⟶ Y)
     (p : FieldValuedPoint B S hS Y) (hp : Mono (fieldMorphism B S hS Y p))
     (hind : Topology.IsInducing (pointsMap B S hS (fieldFibre B S hS f p)

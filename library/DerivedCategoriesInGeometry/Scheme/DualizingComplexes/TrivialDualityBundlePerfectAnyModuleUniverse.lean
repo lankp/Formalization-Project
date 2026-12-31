@@ -2,76 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/TrivialDualityBundlePerfectAnyModuleUniverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.TrivialDualityBundlePerfect
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
 public import Preliminaries.MoreOnAlgebra.Devissage.DerivedHomCoproductsLargeUniverse
+public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality.BaseChange
 public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.RingEquivIso
-public import Preliminaries.MoreOnAlgebra.Perfect.LargeUniverse
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 
 /-!
-# Stacks 0BZE in the derived change-of-rings shape, at an arbitrary module universe
+# Derived Hom out of a perfect algebra for modules in a larger universe
 
-`Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect` proves Stacks 0BZE in the
-derived change-of-rings shape of Stacks 06Y6 for modules in the universe of the rings themselves,
-which is the generality of the differential graded chapter (Tag 09JJ). This file carries it to a
-module universe `max v u` independent of the ring universe `u`, by renaming the rings along
-`ULift.ringEquiv`: for `R : Type u` the ring `ULift.{max v u} R` lives in the universe of its own
-modules, and `ModuleCat.{max v u} R ≌ ModuleCat.{max v u} (ULift.{max v u} R)` is restriction of
-scalars along that isomorphism.
+Let `f : R ⟶ A` be a homomorphism of commutative rings such that `A` is a perfect `R`-module, and
+let the complex `L` represent `RHom_R(A, R)` in `D(A)`. Then `RHom_R(A, -)` is `K ↦ K ⊗ L`, for
+modules in any universe that contains the rings.
 
-Three functors have to be carried across that equivalence: derived coextension of scalars, derived
-extension of scalars, and the derived change-of-rings tensor product.
-`DCAG.DerivedRingEquivIso.derivedHomRingEquivIso` and
-`DCAG.DerivedRingEquivIso.derivedExtensionRingEquivIso` do the first two, and
-`StacksFrontier/RingTheory/Dualizing/UpperShriek/DerivedTensorRingEquivIso.lean` reduces the third
-to one functor over a single ring, its hypothesis `hG`. That hypothesis is proved here.
+## Main definitions
+
+* `CochainComplex.DerivedTensor.canonicalDerivedTensorUniverseIso`: the functor `K ↦ K ⊗ L` does not
+  depend on its universe parameter.
+* `DCAG.DerivedRingEquivIso.derivedTensorRingEquivIsoG`,
+  `DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIsoOfFactorIso`: derived tensor products
+  commute with ring isomorphisms.
 
 ## Main results
 
-* `DCAG.DerivedRingEquivIso.derivedTensorRingEquivIsoG` — derived tensor product over a
-  ring, carried along a ring isomorphism of that ring. This is the hypothesis `hG` of
-  `DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIso`.
-* `DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIsoOfFactorIso` — the derived
-  change-of-rings tensor product of a bundle, carried along ring isomorphisms of the source and
-  the target whenever the two tensor factors correspond.
-* `Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect_anyModuleUniverse` —
-  **Stacks 0BZE in the shape of Tag 06Y6, at an arbitrary module universe.**
-* `CochainComplex.DerivedTensor.canonicalDerivedTensorUniverseIso` — the canonical bundle read
-  with either of the two universe annotations that give the module universe `max v u` has the same
-  derived tensor functor.
-
-## Implementation notes
-
-*How `hG` is proved.* What is asked for is an isomorphism `E ⋙ (- ⊗ᴸ_{C'} N') ≅ (- ⊗ᴸ_C N) ⋙ E`
-for the scalar equivalence `E` attached to `e : C' ≃+* C`. Its ordinary-level shadow — a
-comparison of `CochainComplex.tensorRightLarge` over `C` with the one over `C'` across the
-equivalence of module categories — is not needed, because a change-of-rings bundle already carries
-it. Take the canonical bundle `S` of Stacks 06Y6 for the ring homomorphism `e.symm : C → C'` with
-tensor factor `N'`. Its field `directTensorUnderlying` says that `S.directTensor`, followed by
-restriction of scalars back along `e.symm`, is ordinary tensoring with `N` over `C`; restriction
-along a ring isomorphism is an equivalence, so `S.directTensor` *is* tensoring with `N` over `C`
-followed by the equivalence. Hence `S.F` and `(- ⊗ᴸ_C N) ⋙ E` are total left derived functors of
-one ordinary functor — postcomposition with `E` preserves the universal property because `E`, being
-an equivalence, is a right adjoint — and uniqueness of left derived functors identifies them.
-On the other side `S.F ≅ S.B ⋙ S.G` is the field `changeOfRings`, `S.B ≅ E` because both are left
-adjoint to derived restriction of scalars along `e.symm`, and `S.G ≅ (- ⊗ᴸ_{C'} N')` by uniqueness
-again. Nothing about signed differentials or totalization enters.
-
-*The perfectness hypothesis.* Stacks 0BZE assumes `A` perfect as an `R`-module, tested in
-`D(ModuleCat.{u} R)`. The renamed statement needs `ULift.{max v u} A` perfect over
-`ULift.{max v u} R`, tested in `D(ModuleCat.{max v u} (ULift.{max v u} R))`. That is two steps:
-`DCAG.Perfect.isPerfectModule_ulift` raises the module universe, and
-`DCAG.Perfect.isPerfect_restrictScalars_ringEquiv` renames the scalars.
-
-*The tensor factor.* The statement is at an arbitrary complex `L` of `A`-modules whose class in
-`D(A)` is `RHom_R(A, R)`, with `R` read as the free module of rank one on the lifted carrier —
-the tensor unit of `ModuleCat.liftedModuleMonoidalStruct`. The complex used on the renamed side
-is the image of `L` under the scalar equivalence, so the two tensor factors correspond by the unit
-of that equivalence and no choice of representative is made.
+* `Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect_anyModuleUniverse`: the
+  isomorphism of `RHom_R(A, -)` with `K ↦ K ⊗ L`.
 
 ## References
 
@@ -91,13 +54,8 @@ universe u v
 
 namespace CochainComplex.DerivedTensor
 
-/-- **The two universe annotations of the canonical derived change-of-rings tensor product agree.**
-For `R A : Type u` and a complex `N` of `A`-modules in the universe `max v u`, the canonical bundle
-of Stacks 06Y6 can be read with its own universe parameter either `v` or `max v u`; the module
-universe is `max v u` either way, but the two readings are two applications of
-`CochainComplex.DerivedTensor.canonicalDerivedTensorChangeOfRings` and so two choices of bundle.
-Their derived tensor functors agree, because the ordinary functors they are left derived from are
-the same and a total left derived functor is unique. -/
+/-- The functors `K ↦ K ⊗ N` given by two universe parameters with the same universe of modules are
+isomorphic. -/
 def canonicalDerivedTensorUniverseIso
     {R A : Type u} [CommRing R] [CommRing A] (f : R →+* A)
     (N : CochainComplex (ModuleCat.{max v u} A) ℤ) :
@@ -124,17 +82,51 @@ section Tensor
 
 variable {C : Type u} [CommRing C] {C' : Type (max v u)} [CommRing C']
 
-/-- **Derived tensor product over a ring, carried along a ring isomorphism of that ring.** Let
-`eC : C' ≃+* C` be an isomorphism, let `N` be a complex of `C`-modules and `N'` a complex of
-`C'`-modules restricting to `N`, and let `G` and `G'` be total left derived functors of ordinary
-tensoring with `N` over `C` and with `N'` over `C'`. Then `G` and `G'` agree across the
-equivalence of derived categories induced by `eC`.
+/-- Derived extension of scalars along a ring isomorphism is the equivalence of derived categories
+given by the isomorphism. -/
+def derivedExtensionRingEquivFunctorIso (eC : C' ≃+* C)
+    {N' : CochainComplex (ModuleCat.{max v u} C') ℤ}
+    (S : DerivedTensorChangeOfRings.{u, max v u, 0} eC.symm.toRingHom N') :
+    S.B ≅ (CategoryTheory.Equivalence.mapDerivedCategory
+      (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)).functor :=
+  letI α : DerivedCategory.Q ⋙ S.B ⟶
+      (ModuleCat.extendScalars.{u, max v u, max v u} eC.symm.toRingHom).mapHomologicalComplex
+        (ComplexShape.up ℤ) ⋙ DerivedCategory.Q := S.alphaB
+  have : S.B.IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max v u} C) (ComplexShape.up ℤ)) :=
+    S.isLeftDerivedB
+  (CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction.{u, max v u, 0}
+    eC.symm.toRingHom S.B α).leftAdjointUniq
+      (CategoryTheory.Equivalence.mapDerivedCategory
+        (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)).toAdjunction
 
-This is the hypothesis `hG` of
-`DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIso`, proved. The route is through the
-canonical change-of-rings bundle of Stacks 06Y6 along `eC.symm`, whose field
-`directTensorUnderlying` supplies the comparison of ordinary tensor products that the two sides
-need; this module's documentation says how. -/
+/-- The tensor product with a complex commutes with the equivalence of categories given by a ring
+isomorphism. -/
+def directTensorRingEquivIso (eC : C' ≃+* C) {N : CochainComplex (ModuleCat.{max v u} C) ℤ}
+    {N' : CochainComplex (ModuleCat.{max v u} C') ℤ}
+    (eN : (CochainComplex.restrictScalarsLarge.{0, u, max v u} eC.symm.toRingHom).obj N' ≅ N)
+    (S : DerivedTensorChangeOfRings.{u, max v u, 0} eC.symm.toRingHom N') :
+    S.directTensor ⋙ DerivedCategory.Q ≅
+      (CochainComplex.tensorRightLarge.{u, max v u} N ⋙ DerivedCategory.Q) ⋙
+        (CategoryTheory.Equivalence.mapDerivedCategory
+          (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)).functor :=
+  letI : MonoidalCategoryStruct (ModuleCat.{max v u} C) :=
+    ModuleCat.liftedModuleMonoidalStruct.{u, max v u}
+  letI : MonoidalCategory (ModuleCat.{max v u} C) := ModuleCat.liftedModuleMonoidal.{u, max v u}
+  letI E := ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC
+  letI ec := E.mapHomologicalComplex (ComplexShape.up ℤ)
+  letI tR := (curriedTensor (ModuleCat.{max v u} C)).map₂CochainComplex.flip
+  letI e : S.directTensor ≅ CochainComplex.tensorRightLarge.{u, max v u} N ⋙ ec.functor :=
+    (Functor.rightUnitor S.directTensor).symm ≪≫
+      Functor.isoWhiskerLeft S.directTensor ec.counitIso.symm ≪≫
+      (Functor.associator S.directTensor ec.inverse ec.functor).symm ≪≫
+      Functor.isoWhiskerRight (S.directTensorUnderlying ≪≫ tR.mapIso eN) ec.functor
+  Functor.isoWhiskerRight e DerivedCategory.Q ≪≫ Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (CochainComplex.tensorRightLarge.{u, max v u} N)
+      E.functor.mapDerivedCategoryFactors.symm ≪≫ (Functor.associator _ _ _).symm
+
+/-- The derived tensor product with a complex commutes with the equivalence of derived categories
+given by a ring isomorphism. -/
 def derivedTensorRingEquivIsoG (eC : C' ≃+* C)
     (N : CochainComplex (ModuleCat.{max v u} C) ℤ)
     (N' : CochainComplex (ModuleCat.{max v u} C') ℤ)
@@ -149,61 +141,23 @@ def derivedTensorRingEquivIsoG (eC : C' ≃+* C)
       CochainComplex.tensorRightLarge.{max v u, max v u} N' ⋙ DerivedCategory.Q)
     [G'.IsLeftDerivedFunctor alphaG'
       (HomologicalComplex.quasiIso (ModuleCat.{max v u} C') (ComplexShape.up ℤ))] :
-    letI EC := mapDerivedCategoryEquivalenceOfEquivalence
+    letI EC := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
     EC.functor ⋙ G' ≅ G ⋙ EC.functor := by
-  letI : MonoidalCategoryStruct (ModuleCat.{max v u} C) :=
-    ModuleCat.liftedModuleMonoidalStruct.{u, max v u}
-  letI : MonoidalCategory (ModuleCat.{max v u} C) :=
-    ModuleCat.liftedModuleMonoidal.{u, max v u}
-  let E := ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC
-  let EC := mapDerivedCategoryEquivalenceOfEquivalence E
-  let ec := E.mapHomologicalComplex (ComplexShape.up ℤ)
+  let EC := Equivalence.mapDerivedCategory
+    (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
   let S := canonicalDerivedTensorChangeOfRings.{u, max v u, 0} eC.symm.toRingHom N'
-  let W_C := HomologicalComplex.quasiIso (ModuleCat.{max v u} C) (ComplexShape.up ℤ)
-  let W_C' := HomologicalComplex.quasiIso (ModuleCat.{max v u} C') (ComplexShape.up ℤ)
-  -- The bundle's derived extension of scalars is the scalar equivalence: both are left adjoint
-  -- to derived restriction of scalars along `eC.symm`.
-  haveI : S.B.IsLeftDerivedFunctor
-      (show DerivedCategory.Q ⋙ S.B ⟶
-        (ModuleCat.extendScalars.{u, max v u, max v u}
-          eC.symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-          DerivedCategory.Q from S.alphaB) W_C :=
-    S.isLeftDerivedB
-  let eB : S.B ≅ EC.functor :=
-    (CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction.{u, max v u, 0}
-      eC.symm.toRingHom S.B
-      (show DerivedCategory.Q ⋙ S.B ⟶
-        (ModuleCat.extendScalars.{u, max v u, max v u}
-          eC.symm.toRingHom).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-          DerivedCategory.Q from S.alphaB)).leftAdjointUniq EC.toAdjunction
-  -- The bundle's derived tensor product over `C'` is `G'`.
-  let eG' : S.G ≅ G' := Functor.leftDerivedNatIso S.G G' S.alphaG alphaG' W_C' (Iso.refl _)
-  -- The bundle's ordinary direct tensor functor, read through the equivalence, is ordinary
-  -- tensoring with `N` over `C`.
-  let tR := (curriedTensor (ModuleCat.{max v u} C)).map₂CochainComplex.flip
-  let eDir : S.directTensor ≅ CochainComplex.tensorRightLarge.{u, max v u} N ⋙ ec.functor :=
-    (Functor.rightUnitor S.directTensor).symm ≪≫
-      Functor.isoWhiskerLeft S.directTensor ec.counitIso.symm ≪≫
-      (Functor.associator S.directTensor ec.inverse ec.functor).symm ≪≫
-      Functor.isoWhiskerRight (S.directTensorUnderlying ≪≫ tR.mapIso eN) ec.functor
-  -- Postcomposition with the equivalence preserves the left derived universal property.
-  haveI : EC.functor.IsRightAdjoint := EC.symm.toAdjunction.isRightAdjoint
+  let eG' : S.G ≅ G' := Functor.leftDerivedNatIso S.G G' S.alphaG alphaG'
+    (HomologicalComplex.quasiIso (ModuleCat.{max v u} C') (ComplexShape.up ℤ)) (Iso.refl _)
+  have : EC.functor.IsRightAdjoint := EC.symm.toAdjunction.isRightAdjoint
   let beta : DerivedCategory.Q ⋙ (G ⋙ EC.functor) ⟶
       (CochainComplex.tensorRightLarge.{u, max v u} N ⋙ DerivedCategory.Q) ⋙ EC.functor :=
-    (Functor.associator DerivedCategory.Q G EC.functor).inv ≫
-      Functor.whiskerRight alphaG EC.functor
-  let eTarget : S.directTensor ⋙ DerivedCategory.Q ≅
-      (CochainComplex.tensorRightLarge.{u, max v u} N ⋙ DerivedCategory.Q) ⋙ EC.functor :=
-    Functor.isoWhiskerRight eDir DerivedCategory.Q ≪≫
-      Functor.associator _ _ _ ≪≫
-      Functor.isoWhiskerLeft (CochainComplex.tensorRightLarge.{u, max v u} N)
-        E.functor.mapDerivedCategoryFactors.symm ≪≫
-      (Functor.associator _ _ _).symm
-  let eF : S.F ≅ G ⋙ EC.functor :=
-    Functor.leftDerivedNatIso S.F (G ⋙ EC.functor) S.alphaF beta W_C eTarget
-  exact Functor.isoWhiskerRight eB.symm G' ≪≫ Functor.isoWhiskerLeft S.B eG'.symm ≪≫
-    S.changeOfRings.symm ≪≫ eF
+    (Functor.associator DerivedCategory.Q G EC.functor).inv ≫ Functor.whiskerRight alphaG EC.functor
+  let eF : S.F ≅ G ⋙ EC.functor := Functor.leftDerivedNatIso S.F (G ⋙ EC.functor) S.alphaF beta
+    (HomologicalComplex.quasiIso (ModuleCat.{max v u} C) (ComplexShape.up ℤ))
+    (directTensorRingEquivIso.{u, v} eC eN S)
+  exact Functor.isoWhiskerRight (derivedExtensionRingEquivFunctorIso.{u, v} eC S).symm G' ≪≫
+    Functor.isoWhiskerLeft S.B eG'.symm ≪≫ S.changeOfRings.symm ≪≫ eF
 
 end Tensor
 
@@ -212,15 +166,33 @@ section Bundle
 variable {B C : Type u} [CommRing B] [CommRing C]
   {B' C' : Type (max v u)} [CommRing B'] [CommRing C']
 
-/-- **The derived change-of-rings tensor product of a bundle, carried along ring isomorphisms of
-the source and the target.** The two tensor factors are required to correspond: `N'` restricts to
-`N` along `eC.symm`.
+/-- Derived extension of scalars commutes with the equivalences of derived categories given by
+isomorphisms of the source and the target. -/
+def derivedExtensionBundleRingEquivIso (eB : B' ≃+* B) (eC : C' ≃+* C) (f : B →+* C)
+    {N : CochainComplex (ModuleCat.{max v u} C) ℤ} {N' : CochainComplex (ModuleCat.{max v u} C') ℤ}
+    (T : DerivedTensorChangeOfRings.{u, u, max v u} f N)
+    (T' : DerivedTensorChangeOfRings.{max v u, max v u, max v u}
+      (eC.symm.toRingHom.comp (f.comp eB.toRingHom)) N') :
+    (CategoryTheory.Equivalence.mapDerivedCategory
+        (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)).functor ⋙
+          T'.B ≅
+      T.B ⋙ (CategoryTheory.Equivalence.mapDerivedCategory
+        (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)).functor :=
+  letI α : DerivedCategory.Q ⋙ T.B ⟶
+      (ModuleCat.extendScalars.{u, u, max v u} f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q := T.alphaB
+  letI α' : DerivedCategory.Q ⋙ T'.B ⟶ (ModuleCat.extendScalars.{max v u, max v u, max v u}
+      (eC.symm.toRingHom.comp (f.comp eB.toRingHom))).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q := T'.alphaB
+  have : T.B.IsLeftDerivedFunctor α
+      (HomologicalComplex.quasiIso (ModuleCat.{max v u} B) (ComplexShape.up ℤ)) := T.isLeftDerivedB
+  have : T'.B.IsLeftDerivedFunctor α'
+      (HomologicalComplex.quasiIso (ModuleCat.{max v u} B') (ComplexShape.up ℤ)) :=
+    T'.isLeftDerivedB
+  derivedExtensionRingEquivIso.{u, max v u} eB eC f T.B α T'.B α'
 
-This is `DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIso` with its hypothesis `hG`
-supplied by `DCAG.DerivedRingEquivIso.derivedTensorRingEquivIsoG`, and with the renamed
-bundle taken at the universe annotation that
-`Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect` produces, namely the one
-whose module universe and ring universe are spelled by the same parameter. -/
+/-- The functor `K ↦ K ⊗ N` for a ring homomorphism commutes with the equivalences of derived
+categories given by isomorphisms of its source and its target. -/
 def derivedTensorBundleRingEquivIsoOfFactorIso (eB : B' ≃+* B) (eC : C' ≃+* C) (f : B →+* C)
     (N : CochainComplex (ModuleCat.{max v u} C) ℤ)
     (N' : CochainComplex (ModuleCat.{max v u} C') ℤ)
@@ -228,41 +200,20 @@ def derivedTensorBundleRingEquivIsoOfFactorIso (eB : B' ≃+* B) (eC : C' ≃+* 
     (T : DerivedTensorChangeOfRings.{u, u, max v u} f N)
     (T' : DerivedTensorChangeOfRings.{max v u, max v u, max v u}
       (eC.symm.toRingHom.comp (f.comp eB.toRingHom)) N') :
-    letI EB := mapDerivedCategoryEquivalenceOfEquivalence
+    letI EB := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-    letI EC := mapDerivedCategoryEquivalenceOfEquivalence
+    letI EC := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
     EB.functor ⋙ T'.F ≅ T.F ⋙ EC.functor := by
-  let f' := eC.symm.toRingHom.comp (f.comp eB.toRingHom)
-  let EB := mapDerivedCategoryEquivalenceOfEquivalence
+  let EB := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-  let EC := mapDerivedCategoryEquivalenceOfEquivalence
+  let EC := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
-  haveI : T.B.IsLeftDerivedFunctor
-      (show DerivedCategory.Q ⋙ T.B ⟶
-        (ModuleCat.extendScalars.{u, u, max v u} f).mapHomologicalComplex
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Q from T.alphaB)
-      (HomologicalComplex.quasiIso (ModuleCat.{max v u} B) (ComplexShape.up ℤ)) :=
-    T.isLeftDerivedB
-  haveI : T'.B.IsLeftDerivedFunctor
-      (show DerivedCategory.Q ⋙ T'.B ⟶
-        (ModuleCat.extendScalars.{max v u, max v u, max v u} f').mapHomologicalComplex
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Q from T'.alphaB)
-      (HomologicalComplex.quasiIso (ModuleCat.{max v u} B') (ComplexShape.up ℤ)) :=
-    T'.isLeftDerivedB
-  let hB : EB.functor ⋙ T'.B ≅ T.B ⋙ EC.functor :=
-    derivedExtensionRingEquivIso.{u, max v u} eB eC f T.B
-      (show DerivedCategory.Q ⋙ T.B ⟶
-        (ModuleCat.extendScalars.{u, u, max v u} f).mapHomologicalComplex
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Q from T.alphaB) T'.B
-      (show DerivedCategory.Q ⋙ T'.B ⟶
-        (ModuleCat.extendScalars.{max v u, max v u, max v u} f').mapHomologicalComplex
-          (ComplexShape.up ℤ) ⋙ DerivedCategory.Q from T'.alphaB)
   let hG : EC.functor ⋙ T'.G ≅ T.G ⋙ EC.functor :=
     derivedTensorRingEquivIsoG.{u, max v u} eC N N' eN T.G T.alphaG T'.G T'.alphaG
   exact Functor.isoWhiskerLeft EB.functor T'.changeOfRings ≪≫
     (Functor.associator EB.functor T'.B T'.G).symm ≪≫
-    Functor.isoWhiskerRight hB T'.G ≪≫
+    Functor.isoWhiskerRight (derivedExtensionBundleRingEquivIso.{u, v} eB eC f T T') T'.G ≪≫
     Functor.associator T.B EC.functor T'.G ≪≫
     Functor.isoWhiskerLeft T.B hG ≪≫
     (Functor.associator T.B T.G EC.functor).symm ≪≫
@@ -276,10 +227,7 @@ namespace Dualizing
 
 variable {R A : Type u} [CommRing R] [CommRing A]
 
-/-- Perfectness of `A` as an `R`-module, read for the lifted rings: `ULift.{max v u} A` is a
-perfect `ULift.{max v u} R`-module. The module universe is raised by
-`DCAG.Perfect.isPerfectModule_ulift` and the scalars are renamed by
-`DCAG.Perfect.isPerfect_restrictScalars_ringEquiv`. -/
+/-- If `A` is a perfect `R`-module, then `ULift A` is a perfect `ULift R`-module. -/
 theorem isPerfectModule_ulift_ringEquiv (f : R →+* A)
     (hperf : letI := f.toAlgebra
       DCAG.Perfect.IsPerfectModule.{u, u, u + 1} (R := R) A) :
@@ -300,7 +248,7 @@ theorem isPerfectModule_ulift_ringEquiv (f : R →+* A)
         (ModuleCat.of R (ULift.{max v u} A)))
       (DCAG.Perfect.isPerfectModule_ulift.{u, max v u, u + 1, max v u + 1, u} A hperf))
 
-/-- Cancelling an equivalence from the right of an isomorphism of functors. -/
+/-- Functors are isomorphic if their composites with an equivalence are. -/
 private def cancelPostcompEquivalence {𝒞 𝒟 ℰ : Type*} [Category* 𝒞] [Category* 𝒟] [Category* ℰ]
     {X Y : 𝒞 ⥤ 𝒟} (E : 𝒟 ≌ ℰ) (e : X ⋙ E.functor ≅ Y ⋙ E.functor) : X ≅ Y :=
   (Functor.rightUnitor X).symm ≪≫ Functor.isoWhiskerLeft X E.unitIso ≪≫
@@ -309,24 +257,38 @@ private def cancelPostcompEquivalence {𝒞 𝒟 ℰ : Type*} [Category* 𝒞] [
     Functor.associator Y E.functor E.inverse ≪≫
     Functor.isoWhiskerLeft Y E.unitIso.symm ≪≫ Functor.rightUnitor Y
 
-/-- **Stacks 0BZE in the derived change-of-rings shape of Tag 06Y6, at an arbitrary module
-universe.** Let `f : R → A` make `A` a perfect `R`-module and let `L` be a complex of `A`-modules,
-in a universe `max v u` above the ring universe `u`, whose class in `D(A)` is the value
-`RHom_R(A, R)` of derived coextension of scalars at the free module of rank one on the lifted
-carrier. Then `RHom_R(A, -) : D(R) ⥤ D(A)` is the canonical derived change-of-rings tensor product
-of Stacks 06Y6 with `L`.
+/-- If `L` represents `RHom_R(A, R)`, then `L` as a complex of `ULift A`-modules represents `RHom`
+from `ULift A` to `ULift R` over `ULift R`. -/
+private theorem nonempty_iso_derivedHom_ulift (f : R →+* A)
+    (L : CochainComplex (ModuleCat.{max v u} A) ℤ)
+    (hL : Nonempty (DerivedCategory.Q.obj L ≅
+      (Dualizing.derivedHom.{u, v} f).obj
+        ((DerivedCategory.singleFunctor (ModuleCat.{max v u} R) 0).obj
+          (ModuleCat.of R (ULift.{max v u} R)))))
+    (eA : ULift.{max v u} A ≃+* A) :
+    letI eR : ULift.{max v u} R ≃+* R := ULift.ringEquiv
+    Nonempty (DerivedCategory.Q.obj
+        (((ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u}
+          eA).mapHomologicalComplex (ComplexShape.up ℤ)).functor.obj L) ≅
+      (Dualizing.derivedHom.{max v u, max v u}
+        (eA.symm.toRingHom.comp (f.comp eR.toRingHom))).obj
+          ((DerivedCategory.singleFunctor (ModuleCat.{max v u} (ULift.{max v u} R)) 0).obj
+            (ModuleCat.of (ULift.{max v u} R) (ULift.{max v u} R)))) := by
+  let eR : ULift.{max v u} R ≃+* R := ULift.ringEquiv
+  let eH := DCAG.DerivedRingEquivIso.derivedHomRingEquivIso.{u, max v u} eR eA f
+  let s := ((ModuleCat.restrictScalars.{max v u} eR.toRingHom).mapDerivedCategorySingleFunctor
+    0).app (ModuleCat.of R (ULift.{max v u} R))
+  exact hL.map fun e ↦ ((ModuleCat.restrictScalars.{max v u}
+      eA.toRingHom).mapDerivedCategoryFactors.app L).symm ≪≫
+    (CategoryTheory.Equivalence.mapDerivedCategory
+      (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u}
+        eA)).functor.mapIso e ≪≫ (eH.app _).symm ≪≫
+    (Dualizing.derivedHom.{max v u, max v u}
+      (eA.symm.toRingHom.comp (f.comp eR.toRingHom))).mapIso s
 
-This is `Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect` — which holds at
-module universe equal to the ring universe, the generality of the differential graded chapter —
-renamed along `ULift.ringEquiv`, where the module universe `max v u` *is* the ring universe. All
-three functors involved are carried across that renaming: derived coextension of scalars by
-`DCAG.DerivedRingEquivIso.derivedHomRingEquivIso`, and derived extension of scalars together
-with the derived change-of-rings tensor product by
-`DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIsoOfFactorIso`. The perfectness
-hypothesis is the one Stacks 0BZE itself assumes, read for the lifted rings by
-`Dualizing.isPerfectModule_ulift_ringEquiv`. -/
-@[stacks 0BZE "in the derived change-of-rings shape of Tag 06Y6, at an arbitrary module universe \
-above the ring universe, with no carried hypothesis"]
+/-- Let `f : R ⟶ A` make `A` a perfect `R`-module and let `L` represent `RHom_R(A, R)` in `D(A)`.
+Then `RHom_R(A, -)` is `K ↦ K ⊗ L`, for modules in any universe that contains the rings. -/
+@[stacks 0BZE "for modules in any universe"]
 theorem nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect_anyModuleUniverse (f : R →+* A)
     (hperf : letI := f.toAlgebra
       DCAG.Perfect.IsPerfectModule.{u, u, u + 1} (R := R) A)
@@ -341,32 +303,16 @@ theorem nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect_anyModuleUnive
   let eA : ULift.{max v u} A ≃+* A := ULift.ringEquiv
   let f' : ULift.{max v u} R →+* ULift.{max v u} A :=
     eA.symm.toRingHom.comp (f.comp eR.toRingHom)
-  let ER := mapDerivedCategoryEquivalenceOfEquivalence
+  let ER := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eR)
   let eqA := ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eA
-  let EA := mapDerivedCategoryEquivalenceOfEquivalence eqA
+  let EA := Equivalence.mapDerivedCategory eqA
   let ecA := eqA.mapHomologicalComplex (ComplexShape.up ℤ)
   let L' := ecA.functor.obj L
-  let U := (DerivedCategory.singleFunctor (ModuleCat.{max v u} R) 0).obj
-    (ModuleCat.of R (ULift.{max v u} R))
-  -- Derived coextension of scalars, carried across the renaming.
   let eH := DCAG.DerivedRingEquivIso.derivedHomRingEquivIso.{u, max v u} eR eA f
-  -- The class of the renamed tensor factor is `RHom_{R'}(A', R')`.
-  have hL' : Nonempty (DerivedCategory.Q.obj L' ≅
-      (Dualizing.derivedHom.{max v u, max v u} f').obj
-        ((DerivedCategory.singleFunctor (ModuleCat.{max v u} (ULift.{max v u} R)) 0).obj
-          (ModuleCat.of (ULift.{max v u} R) (ULift.{max v u} R)))) :=
-    hL.map fun hl => ((ModuleCat.restrictScalars.{max v u}
-          eA.toRingHom).mapDerivedCategoryFactors.app L).symm ≪≫
-      EA.functor.mapIso hl ≪≫ (eH.app U).symm ≪≫
-      (Dualizing.derivedHom.{max v u, max v u} f').mapIso
-        (((ModuleCat.restrictScalars.{max v u}
-          eR.toRingHom).mapDerivedCategorySingleFunctor 0).app
-            (ModuleCat.of R (ULift.{max v u} R)))
-  -- Stacks 0BZE for the lifted rings, where the module universe is the ring universe.
   obtain ⟨e'⟩ := Dualizing.nonempty_derivedHom_iso_canonicalDerivedTensor_of_perfect.{max v u}
-    f' (isPerfectModule_ulift_ringEquiv.{u, v} f hperf) L' hL'
-  -- Derived extension of scalars and the derived tensor product, carried across the renaming.
+    f' (isPerfectModule_ulift_ringEquiv.{u, v} f hperf) L'
+      (nonempty_iso_derivedHom_ulift.{u, v} f L hL eA)
   exact ⟨cancelPostcompEquivalence EA (eH.symm ≪≫ Functor.isoWhiskerLeft ER.functor e' ≪≫
     DCAG.DerivedRingEquivIso.derivedTensorBundleRingEquivIsoOfFactorIso.{u, max v u}
       eR eA f L L' (ecA.unitIso.app L).symm

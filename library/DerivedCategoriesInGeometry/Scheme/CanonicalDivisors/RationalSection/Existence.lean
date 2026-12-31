@@ -8,20 +8,16 @@ module
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.RationalSection.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.CohenMacaulayLocus
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ConcentratedDualizingModule
-public import Preliminaries.CommutativeAlgebra.Depth.SemilinearEquivCohenMacaulay
 public import Preliminaries.MoreOnAlgebra.Reflexive
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
 public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
-public import Preliminaries.Tags.Attribute
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.Coherent.Depth
-public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.CohomologyOfSchemes.Coherent.LocalHom
 public import SchemeTheory.Divisors.ModuleOrder.Defs
+public import SchemeTheory.Divisors.Reflexive.DoubleDual
 public import SchemeTheory.Divisors.Reflexive.ExtensionChain.StalkCriterion
 public import SchemeTheory.Divisors.WeilDivisor.Defs
-public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import SchemeTheory.Varieties.FiberRank.GenericPoint
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexRegularPoint
 import SchemeTheory.Divisors.GenericFunctions.CodimensionOne

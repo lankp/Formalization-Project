@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QcohLimits/ClosedUnderKernels.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -10,21 +11,12 @@ public import Mathlib.CategoryTheory.ObjectProperty.Kernels
 public import SchemeTheory.Schemes.QcohLimits.Basic
 
 /-!
-# Quasi-coherence as an object property closed under kernels
-
-`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel` says that a kernel of a morphism of
-quasi-coherent modules is quasi-coherent. This file states that fact in the form instance search
-uses, as `CategoryTheory.ObjectProperty.IsClosedUnderKernels` of the quasi-coherence property.
-
-It is a file of its own rather than a declaration in
-`library/SchemeTheory/Schemes/QcohLimits/Basic.lean` because the object-property form needs
-`Mathlib.CategoryTheory.ObjectProperty.Kernels`, and adding that import to `Basic.lean` would
-invalidate the reverse-dependency cone of a module much of the library imports.
+# Quasi-coherent modules are closed under kernels
 
 ## Main results
 
-* `AlgebraicGeometry.isClosedUnderKernels_isQuasicoherent`: the quasi-coherent modules on a
-  scheme are closed under kernels.
+* `AlgebraicGeometry.isClosedUnderKernels_isQuasicoherent`: the statement as an instance for the
+  property of objects.
 -/
 
 @[expose] public section
@@ -35,10 +27,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Quasi-coherence is closed under kernels.** The object-property form of
-`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`, which is the shape instance
-search can use. -/
-public instance isClosedUnderKernels_isQuasicoherent (X : Scheme.{u}) :
+/-- The quasi-coherent modules on a scheme are closed under kernels. -/
+instance isClosedUnderKernels_isQuasicoherent (X : Scheme.{u}) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderKernels where
   kernels_le := by
     rintro _ ⟨f, k, hk, ⟨hX, hY⟩⟩
@@ -47,5 +37,3 @@ public instance isClosedUnderKernels_isQuasicoherent (X : Scheme.{u}) :
       (@DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel X _ _ f hX hY)
 
 end AlgebraicGeometry
-
-end

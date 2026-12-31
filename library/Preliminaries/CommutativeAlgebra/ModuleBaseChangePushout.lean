@@ -2,38 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/ModuleBaseChangePushout.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.IsTensorProduct
+public import Preliminaries.CommutativeAlgebra.PushoutTensor
 
 /-!
-# Base change of a module across a pushout of rings
-
-Let
-
-```
-R  ⟶ S
-↓     ↓
-R' ⟶ S'
-```
-
-be a pushout square of commutative rings, `M` an `S`-module and `N` an `S'`-module, and let
-`ℓ : M ⟶ N` be an `S`-linear map exhibiting `N` as the base change `S' ⊗_S M` of `M`.  Then `ℓ`
-also exhibits `N` as the base change `R' ⊗_R M` of `M` along the left-hand side of the square.
+# Base change of a module along a pushout of rings
 
 ## Main results
 
-* `Algebra.IsPushout.bijective_liftBaseChange` and
-  `Algebra.IsPushout.bijective_liftBaseChange_of_eq`: the comparison map `R' ⊗_R M ⟶ N` is
-  bijective.
-
-## Implementation notes
-
-The comparison map agrees with the composite identification
-`R' ⊗_R M ≃ M ⊗_R R' ≃ M ⊗_S S' ≃ S' ⊗_S M ≃ N`, whose middle step is
-`IsBaseChange.tensorEquiv` for the pushout and whose outer steps are `TensorProduct.comm`.
+* `Algebra.IsPushout.bijective_liftBaseChange`: let `S' = R' ⊗_R S` and let `N` be the base change
+  to `S'` of an `S`-module `M`. Then `R' ⊗_R M → N` is bijective.
 -/
 
 @[expose] public section
@@ -88,5 +70,3 @@ theorem bijective_liftBaseChange_of_eq (g : M →ₗ[R] N) (ℓ : M →ₗ[S] N)
   exact bijective_liftBaseChange ℓ hℓ
 
 end Algebra.IsPushout
-
-end

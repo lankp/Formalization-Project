@@ -2,48 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProj/ModuleSheaf/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
 
 /-!
-# The comparison of associated module sheaves across a morphism of homogeneous spectra
+# The map of associated sheaves of a semilinear map of graded modules
 
-Let `φ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings whose irrelevant ideals
-satisfy `ℬ₊ ≤ 𝒜₊.map φ`, so that `r = AlgebraicGeometry.Proj.map φ : Proj ℬ ⟶ Proj 𝒜` is
-defined. Let `𝒨` be a graded `𝒜`-module, `𝒩` a graded `ℬ`-module, and let `f : M → N` be a
-`φ`-semilinear map carrying `𝒨 i` into `𝒩 i`. This file constructs the canonical comparison
-
-`r^* M̃ ⟶ Ñ`
-
-of the associated module sheaves of Tag 01M6, as the adjoint of an explicit morphism
-`M̃ ⟶ r_* Ñ`: a section of `M̃` over an open `U` is a family of fractions indexed by the points of
-`U` that is locally `m / s` with `m` and `s` homogeneous of equal degree, and `f` together with
-`φ` localizes each such fraction at the prime below a point of `r^{-1}U`.
+Let `φ : 𝒜 → ℬ` be a graded ring map with `ℬ₊ ≤ 𝒜₊.map φ`, `r : Proj ℬ ⟶ Proj 𝒜` the induced
+morphism and `f : M → N` a `φ`-semilinear map of graded modules.  Then `f` induces `M~ ⟶ r_*N~`,
+which sends `m / s` to `f m / φ s`.
 
 ## Main definitions
 
-* `DCAG.ProjModuleComparison.fibreMap`: the comparison of module fibres at a homogeneous prime
-  of `ℬ` and its preimage, sending `m / s` to `f m / φ s`.
-* `DCAG.ProjModuleComparison.sectionFun` and
-  `DCAG.ProjModuleComparison.sectionsMap`: the comparison on sections, as a map of fraction
-  families and then as a map of the section modules.
-* `DCAG.ProjModuleComparison.pushforwardModuleMap`: the adjoint transpose `M̃ ⟶ r_* Ñ`.
-
-## Main results
-
-* `DCAG.ProjModuleComparison.notMemComapFun_iff`: an element of `A` avoids the homogeneous
-  prime below a point exactly when its image avoids the homogeneous prime at that point.
-* `DCAG.ProjModuleComparison.locallyModuleFraction_sectionFun`: the comparison carries a family
-  of local homogeneous fractions of `𝒨` to one of `𝒩`.
-* `DCAG.ProjModuleComparison.fibreMap_smul` and
-  `DCAG.ProjModuleComparison.fibreMap_val_smul`: the fibre comparison is semilinear over the
-  structure-sheaf map of `AlgebraicGeometry.Proj.map`.
+* `DCAG.ProjModuleComparison.fibreMap`: the map of localizations at a point.
+* `DCAG.ProjModuleComparison.sectionsMap`: the map of sections.
+* `DCAG.ProjModuleComparison.pushforwardModuleMap`: the morphism `M~ ⟶ r_*N~`.
 
 ## References
 
@@ -63,8 +81,8 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace DCAG.ProjModuleComparison
 
-/-- Degrees of a graded ring act on degrees of a graded module over it by addition. -/
-local instance : VAdd ℕ ℤ where
+/-- The natural numbers act on `ℤ` by translation. -/
+local instance instVAddNatIntModule : VAdd ℕ ℤ where
   vadd n z := (n : ℤ) + z
 
 variable {A B : Type u} {M N : Type u} {σ τ μ ν : Type u}
@@ -73,25 +91,24 @@ variable {A B : Type u} {M N : Type u} {σ τ μ ν : Type u}
   [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
   [SetLike μ M] [AddSubgroupClass μ M] [SetLike ν N] [AddSubgroupClass ν N]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
-  {𝒨 : ℤ → μ} {𝒩 : ℤ → ν} [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩]
-  [SetLike.GradedSMul 𝒜 𝒨] [SetLike.GradedSMul ℬ 𝒩]
+  {ℳ : ℤ → μ} {𝒩 : ℤ → ν} [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒩]
+  [SetLike.GradedSMul 𝒜 ℳ] [SetLike.GradedSMul ℬ 𝒩]
   (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ)
-  (f : M →ₛₗ[φ.toRingHom] N) (hf : ∀ (i : ℤ) {m : M}, m ∈ 𝒨 i → f m ∈ 𝒩 i)
+  (f : M →ₛₗ[φ.toRingHom] N) (hf : ∀ (i : ℤ) {m : M}, m ∈ ℳ i → f m ∈ 𝒩 i)
 
-/-- An element of `A` avoids the homogeneous prime below `y`
-exactly when its image avoids the homogeneous prime at `y`. -/
+/-- An element `s` of `A` does not vanish at the image of `y` if and only if `φ s` does not vanish
+at `y`. -/
 theorem notMemComapFun_iff (y : ProjectiveSpectrum ℬ) (s : A) :
     s ∉ (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal ↔
       φ s ∉ y.asHomogeneousIdeal :=
   Iff.rfl
 
-/-- The homogeneous prime below `y` is the preimage of the homogeneous prime at `y`. -/
+/-- The prime ideal of the image of `y` is the inverse image of that of `y`. -/
 theorem comapFun_toIdeal (y : ProjectiveSpectrum ℬ) :
     (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal =
       y.asHomogeneousIdeal.toIdeal.comap φ.toRingHom := rfl
 
-/-- The multiplicative map on denominators: an element of `A` avoiding the homogeneous prime
-below `y` goes to its image in `B`, which avoids the homogeneous prime at `y`. -/
+/-- The map `φ` on the denominators at the image of `y`. -/
 def denomMap (y : ProjectiveSpectrum ℬ) :
     (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl →*
       y.asHomogeneousIdeal.toIdeal.primeCompl where
@@ -99,13 +116,13 @@ def denomMap (y : ProjectiveSpectrum ℬ) :
   map_one' := Subtype.ext (map_one φ)
   map_mul' _ _ := Subtype.ext (map_mul φ _ _)
 
-/-- The underlying element of a transported denominator is the image of the denominator. -/
+/-- The map `denomMap φ hφ y` is `φ`. -/
 @[simp] theorem coe_denomMap (y : ProjectiveSpectrum ℬ)
     (s : (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl) :
     (denomMap φ hφ y s : B) = φ s := rfl
 
-/-- The comparison of module fibres: the fraction `m / s` in the localization of `M` at the
-homogeneous prime below `y` goes to the fraction `f m / φ s` in the localization of `N` at `y`. -/
+/-- The map `m / s ↦ f m / φ s` from the localization of `M` at the image of `y` to that of `N` at
+`y`. -/
 def fibreMap (y : ProjectiveSpectrum ℬ)
     (z : ModuleFiber (M := M) 𝒜 (ProjectiveSpectrum.comapFun φ hφ y)) :
     ModuleFiber (M := N) ℬ y :=
@@ -115,14 +132,14 @@ def fibreMap (y : ProjectiveSpectrum ℬ)
     simpa only [Submonoid.smul_def, coe_denomMap, map_smulₛₗ,
       GradedRingHom.coe_toRingHom] using congrArg f hu)
 
-/-- The fibre comparison on a fraction: apply `f` to the numerator and `φ` to the denominator. -/
+/-- The map `fibreMap φ hφ f y` sends `m / s` to `f m / φ s`. -/
 @[simp] theorem fibreMap_mk (y : ProjectiveSpectrum ℬ) (m : M)
     (s : (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl) :
     fibreMap φ hφ f y (LocalizedModule.mk m s) =
       LocalizedModule.mk (f m) (denomMap φ hφ y s) :=
   LocalizedModule.liftOn_mk _ m s
 
-/-- The fibre comparison is additive. -/
+/-- The map `fibreMap φ hφ f y` is additive. -/
 theorem fibreMap_add (y : ProjectiveSpectrum ℬ)
     (z z' : ModuleFiber (M := M) 𝒜 (ProjectiveSpectrum.comapFun φ hφ y)) :
     fibreMap φ hφ f y (z + z') = fibreMap φ hφ f y z + fibreMap φ hφ f y z' := by
@@ -134,7 +151,7 @@ theorem fibreMap_add (y : ProjectiveSpectrum ℬ)
     simp only [Submonoid.smul_def, coe_denomMap, map_add, map_smulₛₗ,
       GradedRingHom.coe_toRingHom]
 
-/-- The fibre comparison is semilinear over the comparison of local rings. -/
+/-- The map `fibreMap φ hφ f y` is semilinear over the map of local rings. -/
 theorem fibreMap_smul (y : ProjectiveSpectrum ℬ)
     (u : Localization
       (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl)
@@ -155,9 +172,8 @@ theorem fibreMap_smul (y : ProjectiveSpectrum ℬ)
       · simp only [Submonoid.coe_mul, coe_denomMap, map_mul,
           GradedRingHom.coe_toRingHom]
 
-/-- The fibre comparison is semilinear over the comparison of structure-sheaf sections: the
-scalar `c` acting over `U` acts, after comparison, as its image under the structure-sheaf map of
-`AlgebraicGeometry.Proj.map`. -/
+/-- The map `fibreMap φ hφ f y` is semilinear over the map of structure sheaves, for the action of
+sections `c` of `𝒪` over `U`. -/
 theorem fibreMap_val_smul (U : Opens (ProjectiveSpectrum.top 𝒜))
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U))
     (y : U.comap (ProjectiveSpectrum.comap φ hφ))
@@ -173,25 +189,23 @@ theorem fibreMap_val_smul (U : Opens (ProjectiveSpectrum.top 𝒜))
   exact congrArg (· • fibreMap φ hφ f y.1 z) (HomogeneousLocalization.val_localRingHom
     (c.1 (⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ : U))).symm
 
-/-- The comparison on sections, as a map of dependent functions into the module fibres: a
-fraction family on an open of `Proj 𝒜` is carried to one on any open of `Proj ℬ` mapping into
-it. -/
+/-- The map induced by `f` on families of elements of the localizations, from an open of `Proj 𝒜` to
+an open of `Proj ℬ` that maps into it. -/
 def sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜)) (V : Opens (ProjectiveSpectrum.top ℬ))
     (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
     (a : ∀ x : U, ModuleFiber (M := M) 𝒜 x.1) (y : V) : ModuleFiber (M := N) ℬ y.1 :=
   fibreMap φ hφ f y.1 (a ⟨ProjectiveSpectrum.comapFun φ hφ y.1, hUV y.2⟩)
 
-omit [SetLike.GradedSMul 𝒜 𝒨] [SetLike.GradedSMul ℬ 𝒩] [AddSubgroupClass μ M] [AddSubgroupClass ν N]
-  [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
+omit [SetLike.GradedSMul 𝒜 ℳ] [SetLike.GradedSMul ℬ 𝒩] [AddSubgroupClass μ M] [AddSubgroupClass ν N]
+  [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒩] in
 include hf in
-/-- The comparison carries a family of local homogeneous fractions of `𝒨` to one of `𝒩`: a
-representative `m / s` with `m ∈ 𝒨 k` and `s ∈ 𝒜 k` goes to `f m / φ s` with `f m ∈ 𝒩 k` and
-`φ s ∈ ℬ k`. -/
+/-- The map `sectionFun` preserves the families that are locally fractions of elements of equal
+degree. -/
 theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜))
     (V : Opens (ProjectiveSpectrum.top ℬ))
     (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
     (a : ∀ x : U, ModuleFiber (M := M) 𝒜 x.1)
-    (ha : (locallyModuleFraction 𝒜 𝒨).pred a) :
+    (ha : (locallyModuleFraction 𝒜 ℳ).pred a) :
     (locallyModuleFraction ℬ 𝒩).pred (sectionFun φ hφ f U V hUV a) := by
   rintro ⟨p, hpV⟩
   obtain ⟨W, hmemW, iWU, k, m, s, hm, hs, hns, hfrac⟩ :=
@@ -203,31 +217,31 @@ theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜
       (fibreMap_mk φ hφ f y.1 m ⟨s, hns ⟨_, y.2.1⟩⟩)⟩
 
 include hf in
-/-- The comparison on the sections of the associated module sheaves over an open and its
-preimage. -/
+/-- The map from the sections of `M~` over `U` to those of `N~` over the inverse image of `U`. -/
 def sectionsMap (U : Opens (ProjectiveSpectrum.top 𝒜)) :
-    moduleSections 𝒜 𝒨 U →
+    moduleSections 𝒜 ℳ U →
       moduleSections ℬ 𝒩 (U.comap (ProjectiveSpectrum.comap φ hφ)) :=
   fun a ↦ ⟨sectionFun φ hφ f U _ Set.Subset.rfl a.1,
     locallyModuleFraction_sectionFun φ hφ f hf U _ Set.Subset.rfl a.1 a.2⟩
 
-omit [DirectSum.Decomposition 𝒨] [DirectSum.Decomposition 𝒩] in
-/-- The value of the comparison of sections at a point. -/
+omit [DirectSum.Decomposition ℳ] [DirectSum.Decomposition 𝒩] in
+/-- The value of `sectionsMap φ hφ f hf U a` at `y` is the image of the value of `a` at the image of
+`y`. -/
 @[simp] theorem sectionsMap_apply (U : Opens (ProjectiveSpectrum.top 𝒜))
-    (a : moduleSections 𝒜 𝒨 U) (y : U.comap (ProjectiveSpectrum.comap φ hφ)) :
+    (a : moduleSections 𝒜 ℳ U) (y : U.comap (ProjectiveSpectrum.comap φ hφ)) :
     (sectionsMap φ hφ f hf U a).1 y = fibreMap φ hφ f y.1 (a.1 ⟨_, y.2⟩) := rfl
 
 include hf in
-/-- The comparison morphism `M̃ ⟶ r_* Ñ`, where `r = AlgebraicGeometry.Proj.map φ`. -/
+/-- The morphism `M~ ⟶ r_*N~`, for `r = AlgebraicGeometry.Proj.map φ`. -/
 def pushforwardModuleMap :
-    associatedModuleSheaf 𝒜 𝒨 ⟶
+    associatedModuleSheaf 𝒜 ℳ ⟶
       (AlgebraicGeometry.Scheme.Modules.pushforward
         (AlgebraicGeometry.Proj.map φ hφ)).obj (associatedModuleSheaf ℬ 𝒩) := by
   letI : ∀ U, Module
       (((ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj U)
-      ((modulePresheaf 𝒜 𝒨).obj U) :=
-    fun U ↦ modulePresheafModule 𝒜 𝒨 U
+      ((modulePresheaf 𝒜 ℳ).obj U) :=
+    fun U ↦ modulePresheafModule 𝒜 ℳ U
   letI : ∀ U, Module
       (((ProjectiveSpectrum.Proj.structureSheaf ℬ).obj ⋙
         forget₂ CommRingCat.{u} RingCat.{u}).obj U)
@@ -247,5 +261,3 @@ def pushforwardModuleMap :
           naturality := fun _ ↦ rfl } }
 
 end DCAG.ProjModuleComparison
-
-end

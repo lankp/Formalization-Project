@@ -2,73 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Differentials/Stalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
+public import SchemeTheory.MorphismsOfSchemes.Differentials.Functoriality
 public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
 
 /-!
-# The stalk criterion for the canonical map of relative differentials
+# The map of relative differentials on stalks
 
-For a commutative square of schemes
-
-```
-X <--r-- W
-|        |
-p        s
-v        v
-S <--g-- Y
-```
-
-the canonical map `r^* Ω_{X/S} ⟶ Ω_{W/Y}` of Stacks Project, Tag 01UV is an isomorphism as soon
-as it is one at every point. At a point `x` of `W` the three stalks involved are the Kähler
-differentials of the local rings and a tensor product of them, so being an isomorphism at `x` is
-the existence of a linear equivalence
-
-```
-𝒪_{W,x} ⊗_{𝒪_{X,r x}} Ω[𝒪_{X,r x}⁄𝒪_{S,p(r x)}] ≃ Ω[𝒪_{W,x}⁄𝒪_{Y,s x}]
-```
-
-carrying `1 ⊗ d a` to `d` of the image of `a`. That is what this file's criterion asks for, so a
-consumer only has to produce such an equivalence out of commutative algebra.
+For a commutative square of schemes with edges `r : W ⟶ X`, `p : X ⟶ S`, `s : W ⟶ Y` and `g : Y ⟶
+S`, the map `r^* Ω_{X/S} ⟶ Ω_{W/Y}` is on the stalk at `x` the map `𝒪_{W,x} ⊗ Ω[𝒪_{X,r x}⁄𝒪_{S,p r
+x}] ⟶ Ω[𝒪_{W,x}⁄𝒪_{Y,s x}]`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.isIso_relativeDifferentialsMap_of_stalk`: the criterion above.
-
-## Implementation notes
-
-Isomorphy of a morphism of sheaves of modules is stalkwise, by
-`AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap`. The three stalks at `x` are
-identified by `DCAG.RelativeDifferentialStalkMap.relativeDifferentialsStalkKaehlerEquiv` for the
-two sheaves of differentials and by
-`RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv` for the pullback, and the
-stalk of the canonical map is identified with the given equivalence by comparing the two on the
-universal differentials of germs — which is exactly the defining compatibility
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap_app_d`.
-
-The comparison is propagated from those generators by two inductions rather than by an equality
-of linear maps, exactly as in
-`AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap_mono_of_formallySmooth`:
-`Submodule.span_induction` against `KaehlerDifferential.span_range_derivation`, with the scalar
-quantified inside the induction hypothesis so that the scalar-multiplication step is
-`TensorProduct.smul_tmul`, and then `TensorProduct.induction_on`.
-
-The stalk of the pullback is named through a presheaf of modules whose ring presheaf is *written
-out* as `𝒪_W ⋙ forget₂ CommRingCat RingCat`: the module structure on a stalk is found by instance
-search only when the ring presheaf is visible in that shape, and the structure sheaf of a scheme
-presents it through `AlgebraicGeometry.Scheme.ringCatSheaf`, which search does not unfold.
+* `AlgebraicGeometry.Scheme.Hom.isIso_relativeDifferentialsMap_of_stalk`: if this map is an
+  isomorphism for every `x`, then `r^* Ω_{X/S} ⟶ Ω_{W/Y}` is one.
 
 ## References
 
 * [Stacks Project, Tag 01UV](https://stacks.math.columbia.edu/tag/01UV)
-* [Stacks Project, Tag 08TE](https://stacks.math.columbia.edu/tag/08TE)
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
 -/
 
 @[expose] public section
@@ -81,16 +57,99 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Hom
 
-/-- **The canonical map of relative differentials of a commutative square of schemes is an
-isomorphism as soon as it is one on local rings.** The hypothesis at a point `x` of the upper-left
-corner is a linear equivalence
-`𝒪_{W,x} ⊗_{𝒪_{X,r x}} Ω[𝒪_{X,r x}⁄𝒪_{S,p(r x)}] ≃ Ω[𝒪_{W,x}⁄𝒪_{Y,s x}]` carrying the universal
-differential `1 ⊗ d a` to the universal differential of the image of `a`; no compatibility with
-the canonical map itself has to be checked, because that compatibility is forced on the
-generators `d a`.
+/-- Let `eA : M ≃ Ω[A⁄R]`, `eC : N ≃ Ω[C⁄B]` and `e : P ≃ C ⊗[A] M` be linear, and let `φ : P ⟶ N`
+be `C`-linear with `φ (1 ⊗ d a) = d a` under these identifications. If `1 ⊗ d a ↦ d a` defines an
+isomorphism `C ⊗[A] Ω[A⁄R] ≃ Ω[C⁄B]`, then `φ` is bijective. -/
+private theorem bijective_of_tmul_D {R A B C : Type u} [CommRing R] [CommRing A] [CommRing B]
+    [CommRing C] [Algebra R A] [Algebra A C] [Algebra B C] {M N P : Type u} [AddCommGroup M]
+    [AddCommGroup N] [AddCommGroup P] [Module A M] [Module C N] [Module C P]
+    (eA : M ≃ₗ[A] Ω[A⁄R]) (eC : N ≃ₗ[C] Ω[C⁄B]) (e : P ≃ₗ[C] C ⊗[A] M) (φ : P →ₗ[C] N)
+    (E : C ⊗[A] Ω[A⁄R] ≃ₗ[C] Ω[C⁄B])
+    (hE : ∀ a : A, E ((1 : C) ⊗ₜ[A] KaehlerDifferential.D R A a) =
+      KaehlerDifferential.D B C (algebraMap A C a))
+    (h : ∀ a : A, eC (φ (e.symm (1 ⊗ₜ[A] eA.symm (KaehlerDifferential.D R A a)))) =
+      KaehlerDifferential.D B C (algebraMap A C a)) : Function.Bijective φ := by
+  have key : (eC.toLinearMap ∘ₗ φ ∘ₗ e.symm.toLinearMap ∘ₗ
+      (eA.symm.toLinearMap.baseChange C)) = E.toLinearMap := by
+    refine TensorProduct.AlgebraTensorModule.curry_injective (LinearMap.ext_ring ?_)
+    exact LinearMap.ext_on (KaehlerDifferential.span_range_derivation R A)
+      (Set.forall_mem_range.2 fun a ↦ (h a).trans (hE a).symm)
+  have h2 : ⇑φ = eC.symm ∘ E ∘ (eA.baseChange A C _ _) ∘ e := by
+    funext z
+    refine (LinearEquiv.eq_symm_apply eC).2 ?_
+    refine Eq.trans ?_ (LinearMap.congr_fun key _)
+    have h3 : (eA.symm.toLinearMap.baseChange C) ((eA.baseChange A C _ _) (e z)) = e z :=
+      (eA.baseChange A C _ _).symm_apply_apply (e z)
+    simp [h3]
+  rw [h2]
+  exact eC.symm.bijective.comp (E.bijective.comp ((eA.baseChange A C _ _).bijective.comp
+    e.bijective))
 
-This is the stalk form of Stacks Project, Tag 01UV, obtained from Tag 08TE for the stalks of the
-sheaves of differentials and Tag 0098 for the stalk of the pullback. -/
+/-- The isomorphism of the stalk of `Ω_{X/S}` at `y` with `Ω[𝒪_{X,y}⁄𝒪_{S,p y}]` takes the germ of
+`d v` to `d` of the germ of `v`. -/
+private theorem relativeDifferentialsStalkKaehlerEquiv_symm_D_germ {X S : Scheme.{u}}
+    (p : X ⟶ S) (y : X) [DecidableEq (OrderDual (OpenNhds y))] (U : X.Opens) (hyU : y ∈ U)
+    (v : Γ(X, U)) :
+    letI := algebraStalkMap p y
+    (relativeDifferentialsStalkKaehlerEquiv p y).symm (KaehlerDifferential.D
+        (ToType (S.presheaf.stalk (p.base y))) _ (X.sheaf.presheaf.germ U y hyU v)) =
+      TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (relativeDifferentials p).val.presheaf U y hyU
+        ((universalRelativeDerivation p).d v) :=
+  (LinearEquiv.symm_apply_eq _).2
+    (relativeDifferentialsStalkKaehlerEquiv_germ_d p y (OrderDual.toDual ⟨U, hyU⟩) v).symm
+
+/-- On the stalk at `x`, the map `r^* Ω_{X/S} ⟶ Ω_{W/Y}` takes the pullback of the germ of `d v` to
+the germ of `d (r^♯ v)`. -/
+private theorem stalkLinearMapOfHom_relativeDifferentialsMap_germ {W X Y S : Scheme.{u}}
+    (r : W ⟶ X) (p : X ⟶ S) (s : W ⟶ Y) (g : Y ⟶ S) (hcomm : r ≫ p = s ≫ g) (x : W)
+    (U : X.Opens) (hxU : r x ∈ U) (v : Γ(X, U)) :
+    DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom W.sheaf.presheaf x
+        (relativeDifferentialsMap r p s g hcomm).val
+        (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
+          ((Scheme.Modules.pullback r).obj (relativeDifferentials p)).val.presheaf
+          (r ⁻¹ᵁ U) x hxU (((Scheme.Modules.pullbackPushforwardAdjunction r).unit.app
+            (relativeDifferentials p)).val.app (op U) ((universalRelativeDerivation p).d v))) =
+      TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (relativeDifferentials s).val.presheaf
+        (r ⁻¹ᵁ U) x hxU ((universalRelativeDerivation s).d ((r.app U).hom v)) := by
+  have h := relativeDifferentialsMap_app_d (f := r) (p := p) (p' := s) g hcomm U v
+  rw [Adjunction.homEquiv_unit] at h
+  exact (TopCat.Presheaf.stalkFunctor_map_germ_apply (r ⁻¹ᵁ U) x hxU
+    ((PresheafOfModules.toPresheaf W.ringCatSheaf.obj).map
+      (relativeDifferentialsMap r p s g hcomm).val) _).trans
+    (congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u})
+      (relativeDifferentials s).val.presheaf (r ⁻¹ᵁ U) x hxU) h)
+
+/-- The stalk of `r^* Ω_{X/S}` at `x` is `𝒪_{W,x} ⊗ (Ω_{X/S})_{r x}`, and `r^* Ω_{X/S} ⟶ Ω_{W/Y}`
+takes `1 ⊗ d v` to `d (r^♯ v)`. -/
+private theorem exists_stalkLinearEquiv_relativeDifferentialsMap {W X Y S : Scheme.{u}}
+    (r : W ⟶ X) (p : X ⟶ S) (s : W ⟶ Y) (g : Y ⟶ S) (hcomm : r ≫ p = s ≫ g) (x : W) :
+    let P : _root_.PresheafOfModules (W.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+      ((Scheme.Modules.pullback r).obj (relativeDifferentials p)).val
+    let Q : _root_.PresheafOfModules (X.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+      (relativeDifferentials p).val
+    letI : Algebra (ToType (X.sheaf.presheaf.stalk (r.base x)))
+      (ToType (W.sheaf.presheaf.stalk x)) := (r.stalkMap x).hom.toAlgebra
+    ∃ e : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P.presheaf x)
+        ≃ₗ[ToType (W.sheaf.presheaf.stalk x)] ToType (W.sheaf.presheaf.stalk x)
+          ⊗[ToType (X.sheaf.presheaf.stalk (r.base x))]
+            ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) Q.presheaf (r.base x)),
+      ∀ (U : X.Opens) (hxU : r.base x ∈ U) (v : Γ(X, U)),
+        DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom W.sheaf.presheaf x
+          (relativeDifferentialsMap r p s g hcomm).val (e.symm (1 ⊗ₜ
+            TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) Q.presheaf U (r.base x) hxU
+              ((universalRelativeDerivation p).d v))) =
+          TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) (relativeDifferentials s).val.presheaf
+            (r ⁻¹ᵁ U) x hxU ((universalRelativeDerivation s).d ((r.app U).hom v)) := by
+  intro P Q
+  obtain ⟨e, he⟩ := RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv
+    r.toLRSHom.toShHom (relativeDifferentials p) x
+  exact ⟨e, fun U hxU v ↦ (congrArg _ ((LinearEquiv.symm_apply_eq _).2
+    (he U hxU ((universalRelativeDerivation p).d v)).symm)).trans
+      (stalkLinearMapOfHom_relativeDifferentialsMap_germ r p s g hcomm x U hxU v)⟩
+
+/-- Let `r ≫ p = s ≫ g` be a commutative square of schemes. If for every point `x` of `W` the map `1
+⊗ d a ↦ d (r^♯ a)` defines an isomorphism `𝒪_{W,x} ⊗ Ω[𝒪_{X,r x}⁄𝒪_{S,p r x}] ≃ Ω[𝒪_{W,x}⁄𝒪_{Y,s
+x}]`, then `r^* Ω_{X/S} ⟶ Ω_{W/Y}` is an isomorphism. -/
 theorem isIso_relativeDifferentialsMap_of_stalk {W X Y S : Scheme.{u}}
     (r : W ⟶ X) (p : X ⟶ S) (s : W ⟶ Y) (g : Y ⟶ S) (hcomm : r ≫ p = s ≫ g)
     (H : ∀ x : W,
@@ -106,117 +165,30 @@ theorem isIso_relativeDifferentialsMap_of_stalk {W X Y S : Scheme.{u}}
           KaehlerDifferential.D B C (algebraMap A C a)) :
     IsIso (relativeDifferentialsMap r p s g hcomm) := by
   classical
-  set c := relativeDifferentialsMap r p s g hcomm with hc
-  refine (AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap c).2 fun x => ?_
-  let ΩXS : X.Modules := relativeDifferentials p
-  let ΩWY : W.Modules := relativeDifferentials s
-  -- the underlying presheaf of modules of the pullback, named so its stalk is a module
-  let P' : _root_.PresheafOfModules (W.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
-    ((Scheme.Modules.pullback r).obj ΩXS).val
-  -- the four local rings at `x` and its images
-  let R : Type u := ToType (S.presheaf.stalk (p.base (r.base x)))
-  let A : Type u := ToType (X.sheaf.presheaf.stalk (r.base x))
-  let B : Type u := ToType (Y.presheaf.stalk (s.base x))
-  let C : Type u := ToType (W.sheaf.presheaf.stalk x)
-  let : Algebra R A := algebraStalkMap p (r.base x)
-  let : Algebra A C := (r.stalkMap x).hom.toAlgebra
-  let : Algebra B C := algebraStalkMap s x
-  -- the three stalks and their identifications
-  let M : Type u :=
-    ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) ΩXS.val.presheaf (r.base x))
-  let P : Type u := ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P'.presheaf x)
-  let N : Type u := ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) ΩWY.val.presheaf x)
-  let eA : M ≃ₗ[A] Ω[A⁄R] := relativeDifferentialsStalkKaehlerEquiv p (r.base x)
-  let eC : N ≃ₗ[C] Ω[C⁄B] := relativeDifferentialsStalkKaehlerEquiv s x
-  obtain ⟨ePull, hPullGerm⟩ :=
-    RingedSpaceModuleAdjunction.exists_modulePullbackStalkLinearEquiv r.toLRSHom.toShHom ΩXS x
-  let ePull' : P ≃ₗ[C] C ⊗[A] M := ePull
-  let stalkC : P →ₗ[C] N :=
-    DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom W.sheaf.presheaf x c.val
-  let eT : C ⊗[A] M ≃ₗ[A] C ⊗[A] Ω[A⁄R] := TensorProduct.congr (LinearEquiv.refl A C) eA
-  obtain ⟨E₀, hE₀⟩ := H x
-  -- re-ascribe the given equivalence at the local names, so that its scalars are the fvars
-  -- `A`, `B`, `C` rather than the stalks written out
-  let E : C ⊗[A] Ω[A⁄R] ≃ₗ[C] Ω[C⁄B] := E₀
-  have hE : ∀ a : A, E ((1 : C) ⊗ₜ[A] KaehlerDifferential.D R A a) =
-      KaehlerDifferential.D B C (algebraMap A C a) := hE₀
-  have hb (L : Type u) [AddCommGroup L] [Module A L] (b : C) (z : L) :
-      b ⊗ₜ[A] z = b • ((1 : C) ⊗ₜ[A] z) := by
-    rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  -- the stalk of `c` agrees with the given equivalence on the universal differential of a germ
-  have hgen : ∀ (b : C) (a : A),
-      E (eT (b ⊗ₜ[A] eA.symm (KaehlerDifferential.D R A a)))
-        = eC (stalkC (ePull'.symm (b ⊗ₜ[A] eA.symm (KaehlerDifferential.D R A a)))) := by
-    intro b a
-    obtain ⟨U, hxU, v, rfl⟩ := TopCat.Presheaf.exists_germ_eq X.sheaf.presheaf a
-    set dX := (universalRelativeDerivation p).d v with hdX
-    set mX := TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩXS.val.presheaf U (r.base x) hxU dX
-      with hmX
-    set dW := (universalRelativeDerivation s).d ((r.app U).hom v) with hdW
-    set mW := TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩWY.val.presheaf (r ⁻¹ᵁ U) x hxU dW
-      with hmW
-    have heA : eA mX = KaehlerDifferential.D R A (X.sheaf.presheaf.germ U (r.base x) hxU v) :=
-      relativeDifferentialsStalkKaehlerEquiv_germ_d p (r.base x) (OrderDual.toDual ⟨U, hxU⟩) v
-    have heC : eC mW = KaehlerDifferential.D B C
-        (W.sheaf.presheaf.germ (r ⁻¹ᵁ U) x hxU ((r.app U).hom v)) :=
-      relativeDifferentialsStalkKaehlerEquiv_germ_d s x
-        (OrderDual.toDual ⟨r ⁻¹ᵁ U, hxU⟩) ((r.app U).hom v)
-    -- the germ of the adjunction unit is the pure tensor `1 ⊗ germ`
-    have hunit : ePull'.symm ((1 : C) ⊗ₜ[A] mX) =
-        TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) P'.presheaf (r ⁻¹ᵁ U) x hxU
-          (((Scheme.Modules.pullbackPushforwardAdjunction r).unit.app ΩXS).val.app (op U) dX) :=
-      ePull'.symm_apply_eq.2 (hPullGerm U hxU dX).symm
-    have hd : ((Scheme.Modules.pushforward r).map c).val.app (op U)
-        (((Scheme.Modules.pullbackPushforwardAdjunction r).unit.app ΩXS).val.app (op U) dX)
-          = dW := by
-      have h := relativeDifferentialsMap_app_d (f := r) (p := p) (p' := s) g hcomm U v
-      rwa [Adjunction.homEquiv_unit] at h
-    have hstalkC : stalkC (ePull'.symm ((1 : C) ⊗ₜ[A] mX)) = mW := by
-      rw [hunit]
-      refine Eq.trans (TopCat.Presheaf.stalkFunctor_map_germ_apply (r ⁻¹ᵁ U) x hxU
-        ((PresheafOfModules.toPresheaf W.ringCatSheaf.obj).map c.val) _) ?_
-      exact congrArg (TopCat.Presheaf.germ (C := AddCommGrpCat.{u}) ΩWY.val.presheaf
-        (r ⁻¹ᵁ U) x hxU) hd
-    have hgerm : (algebraMap A C) (X.sheaf.presheaf.germ U (r.base x) hxU v) =
-        W.sheaf.presheaf.germ (r ⁻¹ᵁ U) x hxU ((r.app U).hom v) :=
-      DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (r.germ_stalkMap U x hxU)) v
-    rw [← heA, LinearEquiv.symm_apply_apply, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
-      heA, hb, map_smul, hE, hgerm, hb, map_smul, map_smul, map_smul, hstalkC, heC]
-  -- propagate to all of `Ω[A⁄R]`, then to the whole tensor product
-  have hspan : ∀ (ω : Ω[A⁄R]) (b : C),
-      E (eT (b ⊗ₜ[A] eA.symm ω)) = eC (stalkC (ePull'.symm (b ⊗ₜ[A] eA.symm ω))) := by
-    intro ω
-    have hω : ω ∈ Submodule.span A (Set.range (KaehlerDifferential.D R A)) := by
-      rw [KaehlerDifferential.span_range_derivation]
-      exact Submodule.mem_top
-    induction hω using Submodule.span_induction with
-    | mem y hy =>
-      obtain ⟨a, rfl⟩ := hy
-      exact fun b => hgen b a
-    | zero => intro b; simp
-    | add y z _ _ ihy ihz =>
-      intro b
-      simp only [map_add, TensorProduct.tmul_add, ihy b, ihz b]
-    | smul a y _ ihy =>
-      intro b
-      rw [map_smul, ← TensorProduct.smul_tmul]
-      exact ihy (a • b)
-  have hBridge : ∀ w : C ⊗[A] M, E (eT w) = eC (stalkC (ePull'.symm w)) := by
-    intro w
-    induction w using TensorProduct.inductionOn with
-    | tmul b m =>
-      have h := hspan (eA m) b
-      rwa [LinearEquiv.symm_apply_apply] at h
-    | add w₁ w₂ h₁ h₂ => simp only [map_add, h₁, h₂]
-  -- the stalk of `c` is bijective because it is the given equivalence up to three others
-  change Function.Bijective stalkC
-  have hEq : ⇑eC ∘ ⇑stalkC = ⇑E ∘ ⇑eT ∘ ⇑ePull' := funext fun z => by
-    have h := hBridge (ePull' z)
-    rw [LinearEquiv.symm_apply_apply] at h
-    exact h.symm
-  rw [← eC.bijective.of_comp_iff' stalkC, hEq]
-  exact E.bijective.comp (eT.bijective.comp ePull'.bijective)
+  refine (AlgebraicGeometry.SheafOfModules.isIso_iff_bijective_stalkMap _).2 fun x ↦ ?_
+  let : Algebra (ToType (S.presheaf.stalk (p.base (r.base x))))
+    (ToType (X.sheaf.presheaf.stalk (r.base x))) := algebraStalkMap p (r.base x)
+  let : Algebra (ToType (X.sheaf.presheaf.stalk (r.base x)))
+    (ToType (W.sheaf.presheaf.stalk x)) := (r.stalkMap x).hom.toAlgebra
+  let : Algebra (ToType (Y.presheaf.stalk (s.base x)))
+    (ToType (W.sheaf.presheaf.stalk x)) := algebraStalkMap s x
+  obtain ⟨e, he⟩ := exists_stalkLinearEquiv_relativeDifferentialsMap r p s g hcomm x
+  obtain ⟨E, hE⟩ := H x
+  let P : _root_.PresheafOfModules (W.sheaf.presheaf ⋙ forget₂ CommRingCat RingCat) :=
+    ((Scheme.Modules.pullback r).obj (relativeDifferentials p)).val
+  let e' : ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u}) P.presheaf x)
+      ≃ₗ[ToType (W.sheaf.presheaf.stalk x)] ToType (W.sheaf.presheaf.stalk x)
+        ⊗[ToType (X.sheaf.presheaf.stalk (r.base x))] ToType (TopCat.Presheaf.stalk
+          (C := AddCommGrpCat.{u}) (relativeDifferentials p).val.presheaf (r.base x)) := e
+  refine bijective_of_tmul_D (relativeDifferentialsStalkKaehlerEquiv p (r.base x))
+    (relativeDifferentialsStalkKaehlerEquiv s x) e'
+    (DCAG.Sheafify.ModuleStalkTensor.stalkLinearMapOfHom W.sheaf.presheaf x
+      (relativeDifferentialsMap r p s g hcomm).val) E hE fun a ↦ ?_
+  obtain ⟨U, hxU, v, rfl⟩ := TopCat.Presheaf.exists_germ_eq X.sheaf.presheaf a
+  rw [relativeDifferentialsStalkKaehlerEquiv_symm_D_germ p (r.base x) U hxU v]
+  exact (congrArg _ (he U hxU v)).trans <| (relativeDifferentialsStalkKaehlerEquiv_germ_d s x
+    (OrderDual.toDual ⟨r ⁻¹ᵁ U, hxU⟩) ((r.app U).hom v)).trans
+      (congrArg _ (DFunLike.congr_fun (congrArg CommRingCat.Hom.hom (r.germ_stalkMap U x hxU))
+        v).symm)
 
 end AlgebraicGeometry.Scheme.Hom
-
-end

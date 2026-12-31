@@ -1,107 +1,54 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Curves/GenusZeroPositiveDegree/ProjectiveLineCharacterization.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.Degrees.ZeroCycleDegree
-public import SchemeTheory.ChowHomologyAndChernClasses.Setup.JacobsonDimension
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.RingTheory.SimpleRing.Field
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
-public import SchemeTheory.Varieties.AmpleCurve.Basic
-public import SchemeTheory.Varieties.ComponentIntersectionDimensionOne.Basic
-public import SchemeTheory.MorphismsOfSchemes.HProjectiveProper.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveCohomology.Basic
-public import SchemeTheory.Varieties.ProjectiveSpaceSections.Preimage
-public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
-public import SchemeTheory.Varieties.Curve.Defs
-public import SchemeTheory.Varieties.CurveLocalRing.EffectiveCartier
-public import SchemeTheory.Divisors.CanonicalSectionNonvanishing
-public import SchemeTheory.Divisors.ZeroSchemeCanonicalSection
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
-public import SchemeTheory.Schemes.Limits.ReducedInducedSubscheme
-public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
-public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Reduced
-public import SchemeTheory.Varieties.Curve.NonpositiveDegreeSection
-public import SchemeTheory.Varieties.Curve.SectionDegree
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Defs
-public import SchemeTheory.CohomologyOfSchemes.CohomologyZeroLinear.Basic
-public import SchemeTheory.Divisors.ZeroSchemeExactSequence
-public import SchemeTheory.AlgebraicAndFormalGeometry.AdicArtinRees
-public import SchemeTheory.PropertiesOfSchemes.NonvanishingPullback.GlobalSections
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.Ratio
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.OverField
-public import SchemeTheory.Varieties.Cohomology.ZeroDimensionalSupport.Vanishing
-public import SchemeTheory.AlgebraicCurves.GenusCurve.CohomologyComparison
-public import SchemeTheory.Varieties.CurveEulerBridge.Basic
-public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.ShortExact
-public import SchemeTheory.Varieties.TwistedSheaf.EmptySupport
-public import SchemeTheory.Varieties.EulerChar.ProperVanishing
-public import Preliminaries.CohomologyOfSheaves.CechToCohomology.AffineCovering
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Homotopy
 public import SchemeTheory.AlgebraicCurves.GenusCurve.RiemannRoch
-public import SchemeTheory.Varieties.EulerCharAdditivity.TwoOutOfThree
-public import SchemeTheory.Varieties.EulerCharTruncation.Basic
-public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-public import Mathlib.RingTheory.Adjoin.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.Tactic.LinearCombination
-public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
 public import SchemeTheory.AlgebraicCurves.GenusZeroPositiveDegree.PlaneConic
-public import SchemeTheory.Varieties.EulerCharIso.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjNoetherian.Basic
-public import Preliminaries.Topology.Dimension.NowhereDense
-public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Comparison
-public import SchemeTheory.CohomologyOfSchemes.SerreComputation
-public import SchemeTheory.AlgebraicCurves.PlaneCurveGenus
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
-public import SchemeTheory.Varieties.EulerCharIso.SchemeIso
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
-public import SchemeTheory.Divisors.KoszulRegularSmoothCover
-public import SchemeTheory.Divisors.ProjChartKernel.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Smooth
-public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
-public import SchemeTheory.CohomologyOfSchemes.CoefficientScalars
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.CohomologyOfSchemes.CohomologyZeroLinear.Basic
 public import SchemeTheory.CohomologyOfSchemes.GlobalFunctions
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceChartRatio.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceSections.GradedNaturality
-public import SchemeTheory.PropertiesOfSchemes.PullbackInvertible.Basic
-public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
-public import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal
-public import SchemeTheory.Varieties.Smooth.RegularStalk
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import Preliminaries.CommutativeAlgebra.IntegrallyClosed.Stability
-public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceProper
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveFromSections.FreePresentation
+public import SchemeTheory.Divisors.FlatBaseChange
+public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
+public import SchemeTheory.Divisors.KoszulRegularSmoothCover
+public import SchemeTheory.LimitsOfSchemes.ProjectiveSpace
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.AffineOpenHom
+public import SchemeTheory.MorphismsOfSchemes.DiagonalConormal.AffineDiagonal
+public import SchemeTheory.MorphismsOfSchemes.NormalizationBaseChange.Normal
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.PropertiesOfSchemes.CardinalGeneration.Basic
+public import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
+public import SchemeTheory.PropertiesOfSchemes.NonvanishingPullback.GlobalSections
+public import SchemeTheory.Varieties.Cohomology.ZeroDimensionalSupport.Vanishing
+public import SchemeTheory.Varieties.Geometrically.ProperGlobalSections
+public import SchemeTheory.Varieties.PicardBaseChange.MulIsomorphism
 public import SchemeTheory.Varieties.Smooth.GeometricallyReducedFibres
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.LinearAlgebra.Dimension.Free
-public import Mathlib.RingTheory.Jacobson.Ring
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.AffineOpenHom
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import SchemeTheory.Varieties.ProperGeomConnected.Basic
-public import SchemeTheory.Varieties.Curve.Degree
-public import SchemeTheory.Varieties.Defs.Dimension.Zero
+public import SchemeTheory.Varieties.Smooth.GeometricallyRegularNormal
 public import SchemeTheory.Varieties.Smooth.Regular
+public import SchemeTheory.Varieties.Smooth.RegularStalk
 
 /-!
-# The characterization of the projective line
+# Smooth geometrically irreducible schemes over a field
 
-[Stacks, Tag 0C6U] lists eight equivalent conditions on a proper curve `X` over a field `k`, the
-first being `X ≅ 𝐏¹_k`. This file proves the implications among the conditions that reduce each
-of them to "`H⁰(X, 𝒪_X) = k`, genus `0`, and an invertible module of degree `1`", together with
-the step from that condition to `X ≅ 𝐏¹_k`.
+A smooth geometrically irreducible scheme over a field is geometrically integral and Gorenstein.
+This is a step of the characterization of the projective line in [Stacks, Tag 0C6U].
 
 ## Main results
 
@@ -110,9 +57,10 @@ the step from that condition to `X ≅ 𝐏¹_k`.
 
 ## References
 
+* [Stacks Project, Tag 056S](https://stacks.math.columbia.edu/tag/056S)
+* [Stacks Project, Tag 056T](https://stacks.math.columbia.edu/tag/056T)
 * [Stacks Project, Tag 0C6U](https://stacks.math.columbia.edu/tag/0C6U)
-* [Stacks Project, Tag 0C6P](https://stacks.math.columbia.edu/tag/0C6P)
-* [Stacks Project, Tag 04L2](https://stacks.math.columbia.edu/tag/04L2)
+* [Stacks Project, Tag 0DWG](https://stacks.math.columbia.edu/tag/0DWG)
 -/
 
 @[expose] public noncomputable section
@@ -128,17 +76,17 @@ namespace AlgebraicGeometry
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- **A smooth geometrically irreducible scheme over a field is geometrically integral and
-Gorenstein.** Smoothness gives geometric reducedness ([Stacks, Tag 056T]) and regularity
-([Stacks, Tag 056S]), and a regular scheme is Gorenstein ([Stacks, Tag 0DWG]). -/
+/-- A smooth geometrically irreducible scheme over a field is geometrically integral and Gorenstein.
+Smoothness gives geometric reducedness [Stacks, Tag 056T] and regularity [Stacks, Tag 056S], and a
+regular scheme is Gorenstein [Stacks, Tag 0DWG]. -/
 theorem geometricallyIntegral_and_isGorenstein_of_smooth [Smooth f] [GeometricallyIrreducible f] :
     GeometricallyIntegral f ∧ IsGorenstein X := by
   have : GeometricallyReduced f := geometricallyReduced_of_smooth f
   exact ⟨GeometricallyIntegral.of_geometricallyReduced_of_geometricallyIrreducible f,
     isGorenstein_of_isRegular X (isRegular_of_smooth_over_field f)⟩
 
-/-- **`H⁰(X, 𝒪_X) = k` when the global functions are one-dimensional over `k`.** The structure
-map `k → Γ(X, 𝒪_X)` is an injective `k`-linear map between one-dimensional spaces. -/
+/-- `H⁰(X, 𝒪_X) = k` when the global functions are one-dimensional over `k`. The structure map
+`k → Γ(X, 𝒪_X)` is an injective `k`-linear map between one-dimensional spaces. -/
 theorem isIso_globalSections_of_finrank_eq_one
     (h : letI : Algebra k Γ(X, ⊤) := ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop).hom.toAlgebra
       Module.finrank k Γ(X, ⊤) = 1) :
@@ -156,5 +104,3 @@ theorem isIso_globalSections_of_finrank_eq_one
   exact (ConcreteCategory.isIso_iff_bijective _).mpr ⟨hinj, hsurj⟩
 
 end AlgebraicGeometry
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/LocalModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -10,37 +10,13 @@ public import Preliminaries.CommutativeAlgebra.Localization.PiOfSubmonoids
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Local
 
 /-!
-# The affine computation for a module at the generic points
-
-Let `A` be a commutative ring all of whose zerodivisors lie in a minimal prime, with only
-finitely many minimal primes. Tag 02LX, in the form
-`isLocalization_pi_of_bijOn_minimalPrimes`, says that the product of the localizations of `A` at
-its minimal primes is the total ring of fractions `Q(A)`. This file records the module-valued
-form of that statement: for any `A`-module `M`, the product of the localizations of `M` at those
-same primes is a localization of `M` at the nonzerodivisors, that is, `Q(A) ⊗_A M = ∏_i M_{𝔮_i}`.
-
-This is the local input for part (2) of [Stacks, Tag 0EMF]: on an affine open `U = Spec A` of a
-scheme whose weakly associated points are generic points of irreducible components, the minimal
-primes of `A` are the generic points lying in `U`, the localizations of `A` at them are the local
-rings there, and the displayed identity is the affine case of
-`K_X(F)|_U = ∏_{η ∈ U} j_{η, *} F_η`.
+# Localization of a module at the minimal primes
 
 ## Main results
 
-* `isLocalizedModule_pi_of_bijOn_minimalPrimes`: the module-valued form of Tag 02LX.
-
-## Implementation notes
-
-The statement mirrors `isLocalization_pi_of_bijOn_minimalPrimes` argument for argument: an
-arbitrary finite indexing `q` of the minimal primes without repetition, an arbitrary choice `B i`
-of localization of `A` at each of them, and here additionally an arbitrary choice `N i` of
-localization of `M` at each of them. The reduction to the ring statement is
-`isLocalizedModule_pi_of_isLocalization_pi`, whose hypothesis is exactly the ring statement.
-
-The `B i` appear in the statement even though the conclusion does not mention them, because each
-`N i` has to be a module over *some* localization of `A` at `q i` for the base-change argument to
-run; in the geometric application that module is the stalk `𝒪_{X, η}` and the scalar tower is the
-one supplied by `TopCat.Presheaf.algebra_section_stalk`.
+* `isLocalizedModule_pi_of_bijOn_minimalPrimes`: let `A` be a commutative ring with finitely many
+  minimal primes, whose zerodivisors lie in minimal primes. The product of the localizations of an
+  `A`-module at the minimal primes is its localization at the nonzerodivisors.
 
 ## References
 
@@ -58,11 +34,10 @@ variable {A : Type u} [CommRing A] {ι : Type v}
   {N : ι → Type*} [∀ i, AddCommGroup (N i)] [∀ i, Module A (N i)]
   [∀ i, Module (B i) (N i)] [∀ i, IsScalarTower A (B i) (N i)]
 
-/-- **Stacks 02LX for a module.** Let `A` be a commutative ring whose zerodivisors all lie in
-minimal primes, let `q : ι → Ideal A` be a finite enumeration without repetition of all the
-minimal primes of `A`, and let `M` be an `A`-module. Then any family of localizations of `M` at
-those primes has product a localization of `M` at the nonzerodivisors of `A`; equivalently
-`Q(A) ⊗_A M = ∏_i M_{q i}`. -/
+/-- Let `A` be a commutative ring whose zerodivisors lie in minimal primes, let `q` enumerate its
+minimal primes without repetition, finite in number, and let `M` be an `A`-module. Then the product
+of localizations of `M` at the `q i` is the localization of `M` at the nonzerodivisors of `A`
+([Stacks, Tag 02LX]). -/
 theorem isLocalizedModule_pi_of_bijOn_minimalPrimes
     (hzd : ∀ x : A, x ∉ nonZeroDivisors A → ∃ p ∈ minimalPrimes A, x ∈ p)
     [Finite ι] (q : ι → Ideal A) [∀ i, (q i).IsPrime]

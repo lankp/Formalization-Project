@@ -2,88 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartOfOpenMorphismLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.IdealComplementChartOpen
 
 /-!
-# Functoriality of the chart of an open off the support
+# Charts over an open of the scheme of a chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let
-`ℐ ⊆ 𝒪_X` be a sheaf of ideals which is cartesian on affine charts, let `U = X ∖ V(ℐ)` be the
-open complement `AlgebraicGeometry.Space.idealComplement` and let `A` be an étale scheme chart of
-`X`.  `AlgebraicGeometry.Space.exists_pc_eq_openChart` says that a Zariski open `V` of the
-chart's scheme lying off the support of the chartwise sheaf of ideals cuts out an étale chart of
-`U` whose postcomposition with `j : U ⟶ X` is `AlgebraicGeometry.Space.openChart … A V` on the
-nose.  It is an *existence* statement about one open, and says nothing about an inclusion
-`V' ≤ V` of two of them.
-
-This file supplies the functoriality.  Postcomposition along `j` is **full** as soon as `j` is a
-monomorphism, so every morphism of étale charts of `X` between two charts that come from `U` is
-the postcomposition of a morphism of charts of `U`; choosing a chart of `U` for each open off the
-support then gives a family of charts of `U` indexed by those opens, and the inclusion of two
-such opens lifts to a morphism of the corresponding charts of `U`.
+Let `ℐ` be a sheaf of ideals on an algebraic space `X` and `U = X ∖ V(ℐ)`.  An open of the scheme of
+a chart of `X` that misses the support of the ideal gives a chart of `U`, functorially.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.pcMap`: postcomposition with `j : U ⟶ X` on a morphism of étale
-  charts of `U`, the morphism-level counterpart of `AlgebraicGeometry.Space.pc`.
-* `AlgebraicGeometry.Space.idealComplementChart`: **the étale chart of `U` cut out by a Zariski
-  open of a chart's scheme lying off the support**, chosen out of
-  `AlgebraicGeometry.Space.exists_pc_eq_openChart`.
+* `pcMap`: a morphism of charts of `U`, as a morphism of charts of `X`.
+* `idealComplementChart`: the chart of `U` of such an open.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_smallEtalePostcomp_map_eq` and
-  `AlgebraicGeometry.Space.full_smallEtalePostcomp`: **postcomposition along a monomorphic étale
-  morphism of algebraic spaces is full**.  This is the lift, and it is pure cancellation.
-* `AlgebraicGeometry.Space.mono_idealComplementι_hom`: the inclusion of `U = X ∖ V(ℐ)` is a
-  monomorphism of presheaves, being the inclusion of a subfunctor.
-* `AlgebraicGeometry.Space.exists_pcMap_eq` and
-  `AlgebraicGeometry.Space.exists_pcMap_eq_of_pc_eq`: **a morphism of étale charts of `X` between
-  two charts that come from `U` comes from a morphism of charts of `U`** — in the second form
-  transported along two equalities identifying the postcompositions with charts spelled however
-  the consumer spells them.
-* `AlgebraicGeometry.Space.pc_idealComplementChart`: the chosen chart of `U` postcomposes to the
-  étale chart which the open cuts out.
-
-## Implementation notes
-
-**The lift is cancellation of a monomorphism, nothing more.**  An object of the small étale site
-of `X` is a `CategoryTheory.CostructuredArrow` together with a proposition, and a morphism of two
-of them is a morphism of the underlying objects of the big fppf site of `S` together with a
-commuting triangle; postcomposition along `j` changes only the structure morphism, by composing
-it with `j`.  So a morphism of the postcompositions already carries the data of a candidate
-morphism upstairs, and the only thing to check is its triangle over `U`, which becomes the
-triangle over `X` after composing with `j` — that is `CategoryTheory.cancel_mono`.
-
-**The relabelling of the target charts is a parameter, not a rewrite.**  The chart of `X` which
-an open cuts out has two spellings — `AlgebraicGeometry.Space.openChart` and
-`AlgebraicGeometry.Space.openChartOfComparison` — which are equal but not definitionally so, and
-module-level statements use the second.  `AlgebraicGeometry.Space.exists_pcMap_eq_of_pc_eq` and
-`AlgebraicGeometry.Space.exists_pcMap_idealComplementChartHom_eq` therefore take the two charts and
-the morphism between them as parameters with equations: a consumer at either spelling supplies
-its own equalities and never has to rewrite inside a `CategoryTheory.eqToHom`, where each
-occurrence would be a fresh definitional check of the comparison equivalences.
-
-**The family is indexed by the open together with its containment in the complement of the
-support**, that containment being what `AlgebraicGeometry.Space.exists_pc_eq_openChart` needs.
-For an inclusion `V' ≤ V` of opens contained in the complement the containment of `V'` is
-deduced, so that both ends of the lifted morphism are members of the same family and no chart has
-to be chosen twice.
-
-No hypothesis beyond the one `AlgebraicGeometry.Space.exists_pc_eq_openChart` carries is used,
-and no declaration here carries a `stacks` tag: this is an input to the reduction of Stacks 07UM
-to an étale chart, not an assertion of any tag.
+* `exists_smallEtalePostcomp_map_eq`: composition with an étale monomorphism is full on charts.
+* `exists_pcMap_eq`: every morphism between charts of `U`, as charts of `X`, is one of charts of
+  `U`.
 
 ## References
 
-* [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
-* [Stacks Project, Tag 07UM](https://stacks.math.columbia.edu/tag/07UM)
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03LQ, 07UM
 -/
 
 @[expose] public noncomputable section
@@ -102,11 +47,8 @@ section Postcomp
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **A morphism of the postcompositions of two étale charts of `X` along a monomorphic étale
-morphism `f : X ⟶ Y` is the postcomposition of a morphism of those charts.**
-
-The morphism of the underlying objects of the big fppf site of `S` is the one the given morphism
-already carries; its triangle over `X` is the triangle over `Y` with `f` cancelled. -/
+/-- A morphism of the postcompositions of two étale charts of `X` along a monomorphic étale morphism
+`f : X ⟶ Y` is the postcomposition of a morphism of those charts. -/
 theorem exists_smallEtalePostcomp_map_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
     (hmono : Mono f.hom) {P Q : SmallEtale B S hS X.1}
     (a : (smallEtalePostcomp B S hS f hf).obj P ⟶ (smallEtalePostcomp B S hS f hf).obj Q) :
@@ -124,34 +66,29 @@ variable (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
 
 /-! ### Lifting a morphism of charts along the inclusion of the open complement -/
 
-/-- The inclusion `j : U ⟶ X` of `U = X ∖ V(ℐ)` is a monomorphism of presheaves, being the
-inclusion of a subfunctor. -/
+/-- The inclusion `j : U ⟶ X` of `U = X ∖ V(ℐ)` is a monomorphism of presheaves, being the inclusion
+of a subfunctor. -/
 theorem mono_idealComplementι_hom : Mono (idealComplementι B S hS X I).hom :=
   inferInstanceAs (Mono (idealComplementSubfunctor B S hS X I).ι)
 
 /-- Postcomposition with `j : U ⟶ X` on a morphism of étale charts of `U = X ∖ V(ℐ)`, the
-morphism-level counterpart of `AlgebraicGeometry.Space.pc`. -/
+morphism-level counterpart of `pc`. -/
 abbrev pcMap {P Q : SmallEtale B S hS (idealComplement B S hS X I).1} (l : P ⟶ Q) :
     pc B S hS X I P ⟶ pc B S hS X I Q :=
   (smallEtalePostcomp B S hS (idealComplementι B S hS X I)
     (isEtale_idealComplementι B S hS X I)).map l
 
-/-- **A morphism of étale charts of `X` between two charts that come from `U = X ∖ V(ℐ)` comes
-from a morphism of charts of `U`**: `AlgebraicGeometry.Space.full_smallEtalePostcomp` at the
-inclusion of the open complement, which is a monomorphism. -/
+/-- A morphism of étale charts of `X` between two charts that come from `U = X ∖ V(ℐ)` comes from a
+morphism of charts of `U`: `full_smallEtalePostcomp` at the inclusion of the open complement, which
+is a monomorphism. -/
 theorem exists_pcMap_eq {P Q : SmallEtale B S hS (idealComplement B S hS X I).1}
     (a : pc B S hS X I P ⟶ pc B S hS X I Q) :
     ∃ l : P ⟶ Q, pcMap B S hS X I l = a :=
   exists_smallEtalePostcomp_map_eq B S hS (idealComplementι B S hS X I)
     (isEtale_idealComplementι B S hS X I) (mono_idealComplementι_hom B S hS X I) a
 
-/-- **The lift of a morphism of étale charts of `X` whose two ends are identified with
-postcompositions of charts of `U = X ∖ V(ℐ)`.**
-
-The two charts of `X` and the morphism between them are parameters with equations, so that a
-consumer spelling those charts in any way — in particular at
-`AlgebraicGeometry.Space.openChartOfComparison`, where the module-level statements live — can use
-this without rewriting inside the `CategoryTheory.eqToHom`s. -/
+/-- The lift of a morphism of étale charts of `X` whose two ends are identified with
+postcompositions of charts of `U = X ∖ V(ℐ)`. -/
 theorem exists_pcMap_eq_of_pc_eq {P' P : SmallEtale B S hS (idealComplement B S hS X I).1}
     {Q' Q : SmallEtale B S hS X.1} (hP' : pc B S hS X I P' = Q')
     (hP : pc B S hS X I P = Q) (k : Q' ⟶ Q) :
@@ -162,28 +99,22 @@ theorem exists_pcMap_eq_of_pc_eq {P' P : SmallEtale B S hS (idealComplement B S 
 
 variable (hI : IsCartesianOnAffineCharts I.toSheafOfModules)
 
-/-- **The étale chart of `U = X ∖ V(ℐ)` cut out by a Zariski open of a chart's scheme lying off
-the support of the chartwise sheaf of ideals**, chosen out of
-`AlgebraicGeometry.Space.exists_pc_eq_openChart`. -/
+/-- The étale chart of `U = X ∖ V(ℐ)` cut out by a Zariski open of a chart's scheme lying off the
+support of the chartwise sheaf of ideals, chosen out of `exists_pc_eq_openChart`. -/
 def idealComplementChart (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
     SmallEtale B S hS (idealComplement B S hS X I).1 :=
   (exists_pc_eq_openChart B S hS X I hI A hV).choose
 
-/-- The chosen chart of `U = X ∖ V(ℐ)` postcomposes with `j : U ⟶ X` to the étale chart of `X`
-which the open cuts out. -/
+/-- The chosen chart of `U = X ∖ V(ℐ)` postcomposes with `j : U ⟶ X` to the étale chart of `X` which
+the open cuts out. -/
 theorem pc_idealComplementChart (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens)) :
     pc B S hS X I (idealComplementChart B S hS X I hI A V hV) = openChart B S hS X.1 A V :=
   (exists_pc_eq_openChart B S hS X I hI A hV).choose_spec
 
-/-- **The lift to the charts of `U = X ∖ V(ℐ)` of a morphism between two relabellings of the
-charts of `X` cut out by an inclusion of Zariski opens off the support.**
-
-Taking `Q' = openChart … A V'`, `Q = openChart … A V` and `k` the inclusion gives
-`AlgebraicGeometry.Space.idealComplementChartHom`; taking the relabelling to
-`AlgebraicGeometry.Space.openChartOfComparison` and `k` the induced morphism of charts there
-gives the datum a transport of modules to the chart's scheme needs. -/
+/-- The lift to the charts of `U = X ∖ V(ℐ)` of a morphism between two relabellings of the charts of
+`X` cut out by an inclusion of Zariski opens off the support. -/
 theorem exists_pcMap_idealComplementChartHom_eq (A : SmallEtale B S hS X.1)
     {V' V : (chartScheme A).Opens} (h : V' ≤ V)
     (hV : V ≤ ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens))

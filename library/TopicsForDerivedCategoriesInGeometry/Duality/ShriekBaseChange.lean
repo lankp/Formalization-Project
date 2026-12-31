@@ -71,8 +71,8 @@ theorem isPullback_compactificationBaseChangeJ :
     (by rw [pullback.lift_snd, c.fac]; exact sq.flip) (pullback.lift_fst _ _ _)
     (IsPullback.of_hasPullback c.p v).flip
 
-variable (hXN : IsNoetherian B S hS B.contains_terminal X.1)
-    (hX'N : IsNoetherian B S hS B.contains_terminal X'.1)
+variable (hXN : IsNoetherian B S hS X.1)
+    (hX'N : IsNoetherian B S hS X'.1)
   (hvf : IsFlat B S hS v.hom)
 
 include hXN hX'N in

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/Triangle/Values.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -24,23 +24,21 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Values of a right derived functor
 
-## Main definitions
-
-* `DerivedFunctorValues.indDiagram`: the ind-object `(X ⟶ X') ↦ F(X')` that defines `RF(X)`.
-* `DerivedFunctorValues.idIndex`: its index `𝟙 X`.
+Let `F : C ⥤ H` be a functor and `W` a class of morphisms of `C`. The right derived functor `RF` is
+defined at `X` if the ind-object `(s : X ⟶ X') ↦ F(X')` over the morphisms `s` of `W` is essentially
+constant. This file constructs the morphism `RF(f)` between two values.
 
 ## Main results
 
-* `DerivedFunctorValues.exists_iso_of_isRightDerivedValueAt`: two values of `RF` at an object are
-  isomorphic.
-* `DerivedFunctorValues.exists_map_of_isRightDerivedValueAt`: a morphism `X ⟶ Y` induces a morphism
-  `RF(X) ⟶ RF(Y)`.
+* `DerivedFunctorValues.exists_map_of_isRightDerivedValueAt`: a morphism `f : X ⟶ Y` induces a
+  morphism from a value of `RF` at `X` to a value at `Y`.
+* `DerivedFunctorValues.exists_compatible_retraction_square`: sections of the coprojections that are
+  compatible with the induced morphism.
 
 ## References
 
 * [Stacks Project, Tag 05S9](https://stacks.math.columbia.edu/tag/05S9)
 * [Stacks Project, Tag 05SA](https://stacks.math.columbia.edu/tag/05SA)
-* [Stacks Project, Tag 05SC](https://stacks.math.columbia.edu/tag/05SC)
 -/
 
 section
@@ -60,12 +58,13 @@ section Values
 variable {C : Type u₁} [Category.{v₁} C] {H : Type u₂} [Category.{v₂} H]
   (F : C ⥤ H) (W : MorphismProperty C)
 
-/-- The ind-object `X/W ⟶ H`, `(s : X ⟶ X') ↦ F(X')` of Tag 05S9. -/
+/-- The ind-object `(s : X ⟶ X') ↦ F(X')` over the morphisms `s` of `W`. It is an abbreviation so
+that it agrees with the diagram in `CategoryTheory.Functor.IsRightDerivedValueAt`. -/
 public abbrev indDiagram (X : C) : W.Under ⊤ X ⥤ H :=
   MorphismProperty.Under.forget W ⊤ X ⋙ Under.forget X ⋙ F
 
-/-- The identity index `𝟙 X` of the category `X/W`. It is initial there, and it is the index at
-which the retractions of the source's proof of Tag 05SC are taken. -/
+/-- The index `𝟙 X` of the category `X/W`. It is an abbreviation so that its underlying morphism is
+visible. -/
 abbrev idIndex (W : MorphismProperty C) [W.ContainsIdentities] (X : C) : W.Under ⊤ X :=
   MorphismProperty.Under.mk ⊤ (𝟙 X) (W.id_mem X)
 
@@ -75,7 +74,7 @@ lemma nonempty_isColimit_of_isRightDerivedValueAt {X : C}
     Nonempty (IsColimit c) := by
   obtain ⟨s₀, r, hr, hcof⟩ := hc
   refine ⟨EssentiallyConstantInd.IsEssentiallyConstantWith.isColimit
-    (M := indDiagram F W X) (t := c) (i := s₀) (r := r) ⟨hr, fun j => ?_⟩⟩
+    (M := indDiagram F W X) (t := c) (i := s₀) (r := r) ⟨hr, fun j ↦ ?_⟩⟩
   obtain ⟨t, u, v, huv⟩ := hcof j
   exact ⟨t, v, u, huv⟩
 
@@ -85,21 +84,19 @@ lemma exists_iso_of_isRightDerivedValueAt {X : C} {c d : Cocone (indDiagram F W 
     ∃ e : c.pt ≅ d.pt, ∀ s, c.ι.app s ≫ e.hom = d.ι.app s := by
   obtain ⟨hc'⟩ := nonempty_isColimit_of_isRightDerivedValueAt F W hc
   obtain ⟨hd'⟩ := nonempty_isColimit_of_isRightDerivedValueAt F W hd
-  exact ⟨hc'.coconePointUniqueUpToIso hd', fun s => hc'.comp_coconePointUniqueUpToIso_hom hd' s⟩
+  exact ⟨hc'.coconePointUniqueUpToIso hd', fun s ↦ hc'.comp_coconePointUniqueUpToIso_hom hd' s⟩
 
 variable [W.HasLeftCalculusOfFractions]
 
-/-- The Ore condition MS2, read on the index categories: a morphism `f : X ⟶ Y` and an index
-`s` of `X/W` are completed by an index `t` of `Y/W` and a morphism `f' : X' ⟶ Y'` with
-`f ≫ t = s ≫ f'`. -/
+/-- For a morphism `f : X ⟶ Y` and an index `s` of `X/W` there are an index `t` of `Y/W` and a
+morphism `f'` with `f ≫ t = s ≫ f'`. -/
 lemma exists_leftSquare_under {X Y : C} (f : X ⟶ Y) (s : W.Under ⊤ X) :
     ∃ (t : W.Under ⊤ Y) (f' : s.right ⟶ t.right), f ≫ t.hom = s.hom ≫ f' := by
   obtain ⟨Y', t, ht, f', hf'⟩ := exists_leftSquare f s.hom s.prop
   exact ⟨MorphismProperty.Under.mk ⊤ t ht, f', hf'⟩
 
-/-- The composite `F(X') ⟶ F(Y') ⟶ d.pt` attached to a square `f ≫ t = s ≫ f'` over a fixed
-index `s` of `X/W` does not depend on the square. This is the well-definedness step in the
-construction of the induced morphism of Tag 05SA. -/
+/-- For an index `s` of `X/W`, the composite `F(X') ⟶ F(Y') ⟶ d.pt` attached to a square
+`f ≫ t = s ≫ f'` does not depend on the square. -/
 public lemma map_comp_ι_app_eq {X Y : C} (f : X ⟶ Y) {d : Cocone (indDiagram F W Y)}
     (s : W.Under ⊤ X) (t₁ t₂ : W.Under ⊤ Y) (f₁ : s.right ⟶ t₁.right) (f₂ : s.right ⟶ t₂.right)
     (h₁ : f ≫ t₁.hom = s.hom ≫ f₁) (h₂ : f ≫ t₂.hom = s.hom ≫ f₂) :
@@ -129,30 +126,19 @@ public lemma map_comp_ι_app_eq {X Y : C} (f : X ⟶ Y) {d : Cocone (indDiagram 
     _ = F.map f₂ ≫ F.map b.right ≫ d.ι.app t₃ := Category.assoc _ _ _
     _ = F.map f₂ ≫ d.ι.app t₂ := by rw [hw₂]
 
-/-- Reassociation, used to finish the construction of the induced morphism below: substituting
-`b = A ≫ r ≫ p` into `(b ≫ q) ≫ D` gives `A ≫ r ≫ (p ≫ q) ≫ D`. It is stated for abstract
-morphisms of `H` because the composites in question involve the coprojections of a cocone on the
-ind-object, whose source is `F(X')` only after unfolding the diagram, so that `Category.assoc`
-cannot be used as a rewrite rule on them. -/
+/-- Substitution of `b = A ≫ r ≫ p` in `(b ≫ q) ≫ D`. -/
 private lemma comp_reassoc {P Q R S T U : H} {A : P ⟶ Q} {r : Q ⟶ R} {p : R ⟶ S} {b : P ⟶ S}
     (h : b = A ≫ r ≫ p) (q : S ⟶ T) (D : T ⟶ U) :
     A ≫ r ≫ (p ≫ q) ≫ D = (b ≫ q) ≫ D := by
   rw [h]; simp only [Category.assoc]
 
-/-- A retraction is carried along a splitting: if `α ≫ p = 𝟙`, `φ ≫ ψ = 𝟙` and `p ≫ φ = q`, then
-`α ≫ q ≫ ψ = 𝟙`. Like `comp_reassoc` it is stated for abstract morphisms of `H`, because the
-morphisms it is applied to are coprojections of a cocone on the ind-object, whose source and target
-are `F(X')` and the value only after unfolding the diagram. -/
+/-- If `α ≫ p = 𝟙`, `φ ≫ ψ = 𝟙` and `p ≫ φ = q`, then `α ≫ q ≫ ψ = 𝟙`. -/
 lemma comp_comp_eq_id {P Q R : H} {α : P ⟶ Q} {p : Q ⟶ P} {φ : P ⟶ R} {ψ : R ⟶ P}
     {q : Q ⟶ R} (hα : α ≫ p = 𝟙 P) (hφψ : φ ≫ ψ = 𝟙 P) (hq : p ≫ φ = q) :
     α ≫ q ≫ ψ = 𝟙 P := by
   rw [← hq, Category.assoc, hφψ, Category.comp_id, hα]
 
-/-- **A morphism out of a value is determined by one splitting of one coprojection.** If `p` is
-split by `β`, if `p ≫ v` factors as `m ≫ k`, if `b ≫ g = β ≫ m` and if `g ≫ k = 𝟙`, then `b = v`.
-This is the computation by which the morphisms `b` and `a` of a distinguished triangle of values are
-identified with the morphisms of Tag 05SA: `v` is the morphism of Tag 05SA and `g` is the section
-provided by the chosen index. Like `comp_reassoc` it is stated for abstract morphisms of `H`. -/
+/-- Let `β ≫ p = 𝟙`, `p ≫ v = m ≫ k`, `b ≫ g = β ≫ m` and `g ≫ k = 𝟙`. Then `b = v`. -/
 lemma eq_of_split_comp_eq {P Q R S : H} {β : P ⟶ Q} {p : Q ⟶ P} {v : P ⟶ R} {m : Q ⟶ S}
     {k : S ⟶ R} {b : P ⟶ R} {g : R ⟶ S} (hβ : β ≫ p = 𝟙 P) (h₁ : p ≫ v = m ≫ k)
     (h₂ : b ≫ g = β ≫ m) (h₃ : g ≫ k = 𝟙 R) : b = v :=
@@ -162,18 +148,15 @@ lemma eq_of_split_comp_eq {P Q R S : H} {β : P ⟶ Q} {p : Q ⟶ P} {v : P ⟶ 
     _ = (β ≫ p) ≫ v := by rw [Category.assoc, ← h₁, Category.assoc]
     _ = v := by rw [hβ, Category.id_comp]
 
-/-- Transporting a morphism to a value along an isomorphism of values: from `x ≫ w = y ≫ z`,
-`κ ≫ eh = z` and `eh ≫ ei = 𝟙` it follows that `x ≫ w ≫ ei = y ≫ κ`. Like `comp_reassoc` it is
-stated for abstract morphisms of `H`. -/
+/-- If `x ≫ w = y ≫ z`, `κ ≫ eh = z` and `eh ≫ ei = 𝟙`, then `x ≫ w ≫ ei = y ≫ κ`. -/
 lemma comp_comp_inv_eq {P Q R S V : H} {x : P ⟶ Q} {w : Q ⟶ R} {y : P ⟶ S} {z : S ⟶ R}
     {κ : S ⟶ V} {eh : V ⟶ R} {ei : R ⟶ V} (h₁ : x ≫ w = y ≫ z) (h₂ : κ ≫ eh = z)
     (h₃ : eh ≫ ei = 𝟙 V) : x ≫ w ≫ ei = y ≫ κ := by
   rw [← Category.assoc, h₁, ← h₂, Category.assoc, Category.assoc, h₃, Category.comp_id]
 
-/-- **Tag 05SA(1)**, existence. If `RF` is defined at `X` with value `c`, then a morphism
-`f : X ⟶ Y` induces a morphism `c.pt ⟶ d.pt` to the vertex of any cocone `d` on the ind-object
-at `Y`, compatible with the coprojections along every square `f ≫ t = s ≫ f'` with `s` an index
-of `X/W` and `t` an index of `Y/W`. -/
+/-- Let `c` be a value of `RF` at `X` and `d` a cocone on the ind-object at `Y`. A morphism
+`f : X ⟶ Y` induces a morphism `c.pt ⟶ d.pt` that is compatible with the coprojections along every
+square `f ≫ t = s ≫ f'`. See [Stacks, Tag 05SA, (1)]. -/
 public lemma exists_map_of_isRightDerivedValueAt {X Y : C} (f : X ⟶ Y)
     {c : Cocone (indDiagram F W X)} (hc : F.IsRightDerivedValueAt W X c)
     (d : Cocone (indDiagram F W Y)) :
@@ -195,24 +178,13 @@ public lemma exists_map_of_isRightDerivedValueAt {X Y : C} (f : X ⟶ Y)
     simp [← MorphismProperty.Under.w a]
   have e₁ := key s₀ α (MorphismProperty.Under.mk ⊤ t₀ ht₀) f₀ hsq₀
   have e₂ := key s β t f' hsq
-  erw [e₁, e₂, F.map_comp, F.map_comp]
-  exact comp_reassoc hk _ _
+  have h₁ := e₁.trans congr($(F.map_comp α.right fk) ≫ _)
+  have h₂ := e₂.trans congr($(F.map_comp β.right fk) ≫ _)
+  exact congr(c.ι.app s ≫ r ≫ $h₁).trans ((comp_reassoc hk _ _).trans h₂.symm)
 
-/-- **The choice of compatible retractions** in the source's proof of Tag 05SC. Let `RF` be
-defined at `X` with value `c` and at `Y` with value `d`, and let `u : c.pt ⟶ d.pt` be the induced
-morphism of Tag 05SA attached to `f : X ⟶ Y`. Then there are indices `s : X ⟶ X'`, `t : Y ⟶ Y'`,
-a morphism `f' : X' ⟶ Y'` filling the square `f ≫ t = s ≫ f'`, and sections
-`α : c.pt ⟶ F(X')`, `β : d.pt ⟶ F(Y')` of the coprojections at `s` and `t`, such that the square
-`α ≫ F(f') = u ≫ β` commutes.
-
-*Argument (the source's).* Take for `s` the index and for `α` the section given by essential
-constancy at `X`, and complete `f` and `s` to a square `f ≫ t₁ = s ≫ f₁` by the Ore condition
-MS2. The square `α ≫ F(f₁) = u ≫ β₁` need not commute for any candidate `β₁`; what does hold, by
-the defining property of `u` at the square `(s, t₁, f₁)` and `α ≫ c_s = 𝟙`, is
-`α ≫ F(f₁) ≫ d_{t₁} = u`. Essential constancy at `Y` provides a transition `w : t₁ ⟶ t'` and an
-index morphism `v` from the base index with `F(w) = d_{t₁} ≫ r ≫ F(v)`; taking
-`β := r ≫ F(v)` and `f' := f₁ ≫ w` turns that identity into the commuting square, while `β` is a
-section because `F(v) ≫ d_{t'} = d_{base}`. -/
+/-- Let `c` and `d` be values of `RF` at `X` and `Y` and let `u : c.pt ⟶ d.pt` be the morphism
+induced by `f : X ⟶ Y`. Then there are a square `f ≫ t = s ≫ f'` and sections `α` and `β` of the
+coprojections at `s` and `t` with `α ≫ F(f') = u ≫ β`. -/
 lemma exists_compatible_retraction_square {X Y : C} (f : X ⟶ Y)
     {c : Cocone (indDiagram F W X)} (hc : F.IsRightDerivedValueAt W X c)
     {d : Cocone (indDiagram F W Y)} (hd : F.IsRightDerivedValueAt W Y d)
@@ -229,7 +201,7 @@ lemma exists_compatible_retraction_square {X Y : C} (f : X ⟶ Y)
   obtain ⟨t', w, v, hwv⟩ := hcof ty
   have hstep : α ≫ F.map f₁ ≫ d.ι.app ty = u :=
     calc α ≫ F.map f₁ ≫ d.ι.app ty = α ≫ c.ι.app s₀ ≫ u :=
-        congrArg (fun z => α ≫ z) (hu s₀ ty f₁ hsq₁).symm
+        congrArg (fun z ↦ α ≫ z) (hu s₀ ty f₁ hsq₁).symm
       _ = (α ≫ c.ι.app s₀) ≫ u := (Category.assoc _ _ _).symm
       _ = 𝟙 c.pt ≫ u := by rw [hα]
       _ = u := Category.id_comp u
@@ -248,10 +220,23 @@ lemma exists_compatible_retraction_square {X Y : C} (f : X ⟶ Y)
         = (F.map f₁ ≫ d.ι.app ty) ≫ r ≫ F.map v.right := (Category.assoc _ _ _).symm
     calc α ≫ F.map (f₁ ≫ w.right) = α ≫ F.map f₁ ≫ F.map w.right := by rw [F.map_comp]
       _ = α ≫ F.map f₁ ≫ d.ι.app ty ≫ r ≫ F.map v.right :=
-          congrArg (fun z => α ≫ F.map f₁ ≫ z) hwv
-      _ = α ≫ (F.map f₁ ≫ d.ι.app ty) ≫ r ≫ F.map v.right := congrArg (fun z => α ≫ z) e₁
+          congrArg (fun z ↦ α ≫ F.map f₁ ≫ z) hwv
+      _ = α ≫ (F.map f₁ ≫ d.ι.app ty) ≫ r ≫ F.map v.right := congrArg (fun z ↦ α ≫ z) e₁
       _ = (α ≫ F.map f₁ ≫ d.ι.app ty) ≫ r ≫ F.map v.right := (Category.assoc _ _ _).symm
       _ = u ≫ r ≫ F.map v.right := by rw [hstep]
+
+/-- Let `c` and `d` be values of `RF` at `X` and `Y`, let `f ≫ t = s ≫ f'` be a square, and let `α`
+and `β` be sections of the coprojections at `s` and `t`. A morphism `u : c.pt ⟶ d.pt` with
+`u ≫ β = α ≫ F(f')` is the morphism induced by `f`. -/
+lemma ι_app_comp_eq_of_section {X Y : C} (f : X ⟶ Y) {c : Cocone (indDiagram F W X)}
+    (hc : F.IsRightDerivedValueAt W X c) {d : Cocone (indDiagram F W Y)} {s : W.Under ⊤ X}
+    {t : W.Under ⊤ Y} {f' : s.right ⟶ t.right} (hsq : f ≫ t.hom = s.hom ≫ f')
+    {α : c.pt ⟶ F.obj s.right} {β : d.pt ⟶ F.obj t.right} (hα : α ≫ c.ι.app s = 𝟙 c.pt)
+    (hβ : β ≫ d.ι.app t = 𝟙 d.pt) {u : c.pt ⟶ d.pt} (hu : u ≫ β = α ≫ F.map f')
+    (s' : W.Under ⊤ X) (t' : W.Under ⊤ Y) (g : s'.right ⟶ t'.right)
+    (hg : f ≫ t'.hom = s'.hom ≫ g) : c.ι.app s' ≫ u = F.map g ≫ d.ι.app t' := by
+  obtain ⟨v, hv⟩ := exists_map_of_isRightDerivedValueAt F W f hc d
+  exact congr(c.ι.app s' ≫ $(eq_of_split_comp_eq hα (hv s t f' hsq) hu hβ)).trans (hv s' t' g hg)
 
 end Values
 

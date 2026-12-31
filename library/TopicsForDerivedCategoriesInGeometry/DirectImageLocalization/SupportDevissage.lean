@@ -5,6 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Defs
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.ClosedSupport
@@ -43,8 +50,6 @@ namespace DCAG.AlgebraicSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Z V : AlgebraicSpaces B S hS}
 
@@ -62,7 +67,7 @@ private theorem prop_single_of_isCoherent_of_forall_annihilated (hV : IsNoetheri
       Set.range (ptsMap i)) : P ((DerivedCategory.singleFunctor _ 0).obj M) := by
   let I : IdealSheaves B S hS V.1 V.2 := SheafOfModules.kerIdeal (structureSharp B S hS i)
   obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
-    B.contains_terminal V hV M hM I (isQuasicoherentOnSite_kerIdeal_structureSharp B S hS i hi)).2
+    V hV M hM I (isQuasicoherentOnSite_kerIdeal_structureSharp B S hS i hi)).2
       (hs.trans (range_pointsMap_subset_idealZeroLocus_kerIdeal B S hS i hi))
   let e : idealPowModule I 0 M ≅ M :=
     ⟨(idealPowSubmodule I 0 M).ι, idealPowZeroSection I M, ι_idealPowZeroSection I M,

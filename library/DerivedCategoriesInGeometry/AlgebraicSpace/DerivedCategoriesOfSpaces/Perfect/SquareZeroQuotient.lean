@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineDerivedAssociated
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Perfect.SheafHomZeroDifferential
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Quot.RelativelyPerfectHomWindow
@@ -83,8 +84,6 @@ namespace AlgebraicGeometry.Space.SheafHomBaseChangeCounterexample
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Extension of scalars along a ring map `ψ` with `ψ x = 0` kills multiplication by `x`.  This
@@ -249,7 +248,7 @@ theorem isPseudoCoherent_quotientDerived (hx : x * x = 0)
     · have : Subsingleton (res.cochainComplex.X i) := ModuleCat.isZero_iff_subsingleton.mp
         (CochainComplex.isZero_of_isStrictlyLE _ 0 _ (by lia))
       exact ⟨inferInstance, inferInstance⟩
-  exact ((DCAG.PseudoCoherence.pseudoCoherent_iff_all _).1 hPC m).ofIso
+  exact ((DCAG.PseudoCoherence.pseudoCoherent_iff_all _).1 hPC m).of_iso
     (asIso ((representedAffineDerivedAdjunction B S hS U).unit.app _))
 
 variable (x) in
@@ -511,8 +510,8 @@ def pullbackQuotientDerivedIso :
       exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso _
         (A.mapIso (res.cochainComplexXIso (-k) k) ≪≫
           representedAffineAssociatedObjUnitIso B S hS U).symm
-        (DCAG.SheafOfModules.DerivedTensorProduct.isFlat_unit
-          (Y := smallEtaleRingedSite B S hS _ (isAlgebraicSpace_yoneda B S hS U)))
+        (DCAG.SheafOfModules.isFlat_unit
+          (smallEtaleRingedSite B S hS _ (isAlgebraicSpace_yoneda B S hS U)).O)
     · exact isFlat_of_isZero B S hS
         (A.map_isZero (CochainComplex.isZero_of_isStrictlyLE _ 0 i (by lia)))
   exact (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀)).mapIso

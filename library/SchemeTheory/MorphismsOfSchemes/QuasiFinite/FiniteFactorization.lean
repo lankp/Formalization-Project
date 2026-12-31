@@ -2,10 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/FiniteFactorization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Lie.OfAssociative
 public import Mathlib.AlgebraicGeometry.AffineScheme
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.Morphisms.OpenImmersion
@@ -15,59 +50,22 @@ public import Preliminaries.CommutativeAlgebra.ZariskisMainTheorem
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Factoring a quasi-finite morphism of affine schemes through a finite one
+# Quasi-finite morphisms of affine schemes
 
-A quasi-finite morphism between affine schemes is an open immersion followed by a finite
-morphism of affine schemes. This is the geometric form of Zariski's Main Theorem in commutative
-algebra: the finite intermediate algebra is the one produced by Tag 00QB, whose spectrum receives
-the source as an open subscheme.
-
-The passage from the algebra to the geometry is a criterion for a morphism of affine schemes to
-be an open immersion. The conditions supplied by Tag 00QB are that the induced map of spectra be
-an open topological embedding and that the localizations at the basic opens inside its image be
-isomorphisms; together they say exactly that the morphism is an isomorphism onto an open
-subscheme, which is checked here one basic open at a time.
+A quasi-finite morphism of affine schemes is an open immersion into an affine scheme followed by a
+finite morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective`: a morphism of
-  affine schemes is an open immersion as soon as it is injective on points and every point of
-  the source has a basic open neighbourhood, cut out by a function on the target, over which the
-  morphism becomes an isomorphism.
-* `AlgebraicGeometry.isOpenImmersion_SpecMap_of_isOpenEmbedding_comap` is the same criterion in
-  the form in which Tag 00QB verifies it.
-* `AlgebraicGeometry.exists_isOpenImmersion_isFinite_factorization` is Tag 03GU: a quasi-finite
-  morphism of affine schemes factors as an open immersion followed by a finite morphism with
-  affine source.
-
-## Implementation notes
-
-Quasi-finiteness of a morphism is represented by the typeclasses
-`AlgebraicGeometry.LocallyOfFiniteType`, `AlgebraicGeometry.LocallyQuasiFinite` and
-`AlgebraicGeometry.QuasiCompact`; the last is not assumed, since it is automatic for an affine
-source.
-
-The open-immersion criterion is proved from
-`AlgebraicGeometry.IsOpenImmersion.of_forall_source_exists`:
-the chosen local piece of the source is the basic open `D(φ a)`, which is the spectrum of a
-localization away from an element and hence an open subscheme, and its composite to the target
-is the spectrum of the away map `A_a ⟶ B_{φ a}`, which the hypothesis makes an isomorphism. No
-stalk computation is needed, and the only comparison of ring maps used is
-`IsLocalization.map_comp`.
-
-`AlgebraicGeometry.isOpenImmersion_specMap_of_isOpen_range_comap` instead uses the Zariski
-locality of `AlgebraicGeometry.IsOpenImmersion` on the target, in the form
-`AlgebraicGeometry.IsZariskiLocalAtTarget.of_range_subset_iSup`: the range is covered by the
-basic opens it contains, and over each of those the restriction of `Spec φ` is the spectrum of
-an away map (`AlgebraicGeometry.SpecMapRestrictBasicOpenIso`), hence an isomorphism. Only basic
-opens *inside* the range are used, so neither a cover of the whole target nor injectivity on
-points is needed.
+* `AlgebraicGeometry.isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective`,
+  `AlgebraicGeometry.isOpenImmersion_SpecMap_of_isOpenEmbedding_comap`: criteria for a morphism of
+  affine schemes to be an open immersion.
+* `AlgebraicGeometry.exists_isOpenImmersion_isFinite_factorization`: the factorization.
 
 ## References
 
 * [Stacks Project, Tag 03GU](https://stacks.math.columbia.edu/tag/03GU)
 * [Stacks Project, Tag 00QB](https://stacks.math.columbia.edu/tag/00QB)
-* [Stacks Project, Tag 01TJ](https://stacks.math.columbia.edu/tag/01TJ)
 -/
 
 @[expose] public section
@@ -78,13 +76,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of affine schemes `Spec B ⟶ Spec A` is an open immersion provided it is injective
-on points and every point `q` of `Spec B` admits `a : A` with `φ a ∉ q` such that the induced map
-of localizations `A_a ⟶ B_{φ a}` is bijective.
-
-This is the criterion through which parts (1) and (2) of
-[Stacks Project, Tag 00QB](https://stacks.math.columbia.edu/tag/00QB) produce the open immersion
-of [Stacks Project, Tag 03GU](https://stacks.math.columbia.edu/tag/03GU). -/
+/-- A morphism `Spec B ⟶ Spec A` is an open immersion if it is injective on points and every point
+`q` of `Spec B` has an `a : A` with `φ a ∉ q` such that `A_a ⟶ B_{φ a}` is bijective. -/
 public theorem isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective
     {A B : CommRingCat.{u}} (φ : A ⟶ B)
     (hinj : Function.Injective (PrimeSpectrum.comap φ.hom))
@@ -113,12 +106,8 @@ public theorem isOpenImmersion_SpecMap_of_forall_exists_awayMap_bijective
     rw [← Spec.map_comp, hcat, Spec.map_comp]
     infer_instance
 
-/-- A morphism of affine schemes `Spec B ⟶ Spec A` is an open immersion provided the induced map
-of spectra is an open topological embedding and, for every `a : A` whose basic open lies inside
-the image, the induced map of localizations `A_a ⟶ B_{φ a}` is bijective.
-
-These are the two conclusions of parts (1) and (2) of
-[Stacks Project, Tag 00QB](https://stacks.math.columbia.edu/tag/00QB). -/
+/-- A morphism `Spec B ⟶ Spec A` is an open immersion if it is an open embedding of topological
+spaces and `A_a ⟶ B_{φ a}` is bijective for every `a : A` whose basic open lies in the image. -/
 public theorem isOpenImmersion_SpecMap_of_isOpenEmbedding_comap
     {A B : CommRingCat.{u}} (φ : A ⟶ B)
     (hemb : IsOpenEmbedding (PrimeSpectrum.comap φ.hom))
@@ -132,10 +121,9 @@ public theorem isOpenImmersion_SpecMap_of_isOpenEmbedding_comap
       (Set.mem_range_self (f := PrimeSpectrum.comap φ.hom) q) hemb.isOpen_range
   exact ⟨a, hmem, h a hsub⟩
 
-/-- **Stacks Project, Tag 03GU.** A quasi-finite morphism `f : Y ⟶ X` of affine schemes factors
-as `j ≫ π` with `Z` affine, `j : Y ⟶ Z` an open immersion and `π : Z ⟶ X` finite.
-
-Quasi-compactness of `f` is not assumed: it is automatic for an affine source. -/
+/-- **Stacks 03GU.** A quasi-finite morphism `f : Y ⟶ X` of affine schemes is `j ≫ π` with an affine
+scheme `Z`, an open immersion `j : Y ⟶ Z` and a finite morphism `π : Z ⟶ X`. Quasi-compactness of
+`f` holds because `Y` is affine. -/
 @[stacks 03GU,
   ega "IV 18.12.13" "affine case",
   ega "IV 8.12.6" "affine case",

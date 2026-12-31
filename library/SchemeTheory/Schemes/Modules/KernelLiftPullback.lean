@@ -44,10 +44,9 @@ include hE hL
 /-- The kernel of an invertible quotient of a module of rank two is invertible. -/
 theorem isInvertible_kernel :
     SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property (kernel v) :=
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    ((DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one X _).mpr
+  (DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one X _).mpr
       (DCAG.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred
-        v inferInstance hL 1 hE))
+        v inferInstance hL 1 hE)
 
 /-- The determinant is the tensor product of the kernel and the quotient. -/
 theorem nonempty_kernel_tensor_iso_exteriorPower_two :
@@ -56,8 +55,7 @@ theorem nonempty_kernel_tensor_iso_exteriorPower_two :
     { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel v) }
     (DCAG.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred
       v inferInstance hL 1 hE)
-    ((DCAG.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one X L).mp
-      ((DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr hL))
+    ((DCAG.InvertibleRankOneScheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one X L).mp hL)
 
 /-- The inclusion of the kernel of an invertible quotient stays injective after pullback. -/
 theorem mono_pullback_map_kernel_ι {T : Scheme.{u}} (f : T ⟶ X) :

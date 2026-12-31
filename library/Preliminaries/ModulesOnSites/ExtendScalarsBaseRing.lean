@@ -2,43 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/ExtendScalarsBaseRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.CommutativeAlgebra.ChangeOfRings.ExtendScalarsRingIso
 
 /-!
-# Extension of scalars: the base ring, and flatness
-
-Let `f : R →+* S` be a homomorphism of commutative rings. Extension of scalars along `f` sends
-the base ring `R` to `S ⊗_R R`, which is `S`, and sends an injective `R`-linear map to an
-injective `S`-linear map as soon as `S` is flat over `R`.
+# Extension of scalars of the base ring, and flatness
 
 ## Main definitions
 
-* `RingHom.extendScalarsRingIso`: the isomorphism `S ⊗_R R ≅ S`, the value of extension of
-  scalars on the base ring.
+* `RingHom.extendScalarsRingIso`: the isomorphism `S ⊗_R R ≅ S`.
 
 ## Main results
 
-* `ModuleCat.ExtendScalars.hom_ext_one_tmul`: two `S`-linear maps out of `S ⊗_R M` agree as
-  soon as they agree on the elements `1 ⊗ m`.
-* `ModuleCat.ExtendScalars.objSelfIso_hom_tmul` and
-  `ModuleCat.ExtendScalars.objSelfIso_inv_apply`: the isomorphism is `s ⊗ r ↦ s · f r`, with
-  inverse `s ↦ s ⊗ 1`.
-* `ModuleCat.ExtendScalars.injective_map_of_flat`: **extension of scalars along a flat ring map
-  preserves injectivity.**
-
-## Implementation notes
-
-The `Module R S` instance carried by `(ModuleCat.extendScalars f).obj M` is
-`Module.compHom S f`, not `Algebra.toModule` for `f.toAlgebra`. The two are definitionally equal
-but not syntactically so: a rewrite across that boundary fails to match, and the motive it would
-need is not type-correct at the transparency `rw` uses.
+* `ModuleCat.ExtendScalars.hom_ext_one_tmul`: an `S`-linear map from `S ⊗_R M` is determined by its
+  values at `1 ⊗ m`.
+* `ModuleCat.ExtendScalars.injective_map_of_flat`: extension of scalars along a flat ring map
+  preserves injectivity.
 
 ## References
 
@@ -56,23 +41,21 @@ namespace ModuleCat.ExtendScalars
 
 variable {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
 
-/-- Two `S`-linear maps out of `S ⊗_R M` agree as soon as they agree on the elements `1 ⊗ m`.
-This is `ModuleCat.ExtendScalars.hom_ext` with the hypothesis written in the `⊗ₜ[R,f]` spelling
-of the tensor product. -/
+/-- Two `S`-linear maps from `S ⊗_R M` are equal if they agree on the elements `1 ⊗ m`. -/
 lemma hom_ext_one_tmul {M : ModuleCat.{u} R} {N : ModuleCat.{u} S}
     {α β : (ModuleCat.extendScalars f).obj M ⟶ N}
     (h : ∀ m : M, α ((1 : S) ⊗ₜ[R,f] m) = β ((1 : S) ⊗ₜ[R,f] m)) : α = β :=
   ModuleCat.ExtendScalars.hom_ext h
 
-/-- The isomorphism `objSelfIso f : S ⊗_R R ≅ S` sends `s ⊗ r` to `s * f r`. -/
+/-- The isomorphism `S ⊗_R R ≅ S` sends `s ⊗ r` to `s * f r`. -/
 @[simp] lemma objSelfIso_hom_tmul (s : S) (r : R) :
     (RingHom.extendScalarsRingIso f).hom (s ⊗ₜ[R,f] r) = s * f r := by
   let _ := f.toAlgebra
   change (TensorProduct.AlgebraTensorModule.rid R S S) (s ⊗ₜ[R] r) = _
-  rw [TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def, mul_comm]
-  rfl
+  rw [TensorProduct.AlgebraTensorModule.rid_tmul, Algebra.smul_def]
+  exact (mul_comm ..)
 
-/-- **Extension of scalars along a flat ring map preserves injectivity.** -/
+/-- Extension of scalars along a flat ring map preserves injectivity. -/
 lemma injective_map_of_flat (hf : f.Flat) {M N : ModuleCat.{u} R} (u : M ⟶ N)
     (hu : Function.Injective u.hom) :
     Function.Injective ((ModuleCat.extendScalars f).map u) := by

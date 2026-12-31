@@ -1,42 +1,44 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/ClosureCompactification.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperComparison
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.Composition
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.OpenBaseChange
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
 public import SchemeTheory.MoreOnFlatness.SchemeTheoreticImage.ImmersionClosure
 
 /-!
 # The compactification by closure in a proper scheme
 
-Let `g : U ⟶ V` be a morphism of `AlgebraicGeometry.FTS S` which factors as a closed immersion
-`ι : U ⟶ A` into an open `a : A ⟶ P` of a scheme `P` proper over `V`. The scheme-theoretic
-closure `Ū` of `U` in `P` is a compactification of `U` over `V`, and the inverse image of `A` in
-`Ū` is `U`. Hence, writing `c : Ū ⟶ P` for the closed immersion and `a_π` for the twisted inverse
-image of `π : P ⟶ V`,
+Let `g : U ⟶ V` be a morphism of `AlgebraicGeometry.FTS S` that factors as a closed immersion
+`ι : U ⟶ A` into an open `a : A ⟶ P` of a scheme `P` proper over `V`. The scheme-theoretic closure
+`Ū` of `U` in `P` is a compactification of `U` over `V`, and the inverse image of `A` in `Ū` is
+`U`.
 
-  `g^!(E) = (a_{c ≫ π} E)|_U ≅ (a_c (a_π E))|_U ≅ a_ι((a_π E)|_A)`,
-
-the last step wherever the map of [Stacks, Tag 0A9L] for the square `U ⟶ Ū` over `A ⟶ P` is
-invertible at `a_π E`. This is how [Stacks, Tag 0BV2] computes `f^!` on an affine chart, with
-`P = ℙⁿ_V`, `A = 𝔸ⁿ_V`.
+For the closed immersion `c : Ū ⟶ P` and the twisted inverse image `a_π` of `π : P ⟶ V`,
+`g^!(E) = (a_{c ≫ π} E)|_U ≅ (a_c (a_π E))|_U ≅ a_ι((a_π E)|_A)`, if the map of [Stacks, Tag 0A9L]
+for the square `U ⟶ Ū` over `A ⟶ P` is invertible at `a_π E`. With `P = ℙⁿ_V` and `A = 𝔸ⁿ_V` this
+computes `f^!` on an affine chart ([Stacks, Tag 0BV2]).
 
 ## Main definitions
 
-* `AlgebraicGeometry.CompactificationOf.ofClosedInOpen` — the compactification `U ⟶ Ū ⟶ V`.
-* `DCAG.Duality.upperShriekOfClosedInOpenObjIsoOfIsIso` — `g^!(E) ≅ a_ι(La^*(a_π E))`.
+* `AlgebraicGeometry.CompactificationOf.ofClosedInOpen`: the compactification `U ⟶ Ū ⟶ V`.
+* `DCAG.Duality.upperShriekOfClosedInOpenObjIsoOfIsIso`: `g^!(E) ≅ a_ι(La^*(a_π E))`.
+
+## References
+
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -52,10 +54,8 @@ variable {S : Scheme.{u}} [CompactSpace S] [QuasiSeparatedSpace S] {U V : FTS S}
 /-- The immersion `U ⟶ P`. -/
 abbrev closedInOpenImmersion : U.left ⟶ P := ι ≫ a
 
-
-/-- **The compactification of `g : U ⟶ V` by closure in `P`**: the scheme-theoretic closure `Ū`
-of the immersion `U ⟶ A ⟶ P`, with the open immersion `U ⟶ Ū` and the proper morphism
-`Ū ⟶ P ⟶ V`. -/
+/-- The compactification of `g : U ⟶ V` by closure in `P`: the scheme-theoretic closure `Ū` of the
+immersion `U ⟶ A ⟶ P`, with the open immersion `U ⟶ Ū` and the proper morphism `Ū ⟶ P ⟶ V`. -/
 def ofClosedInOpen (ι : U.left ⟶ A) [IsClosedImmersion ι] (hg : ι ≫ a ≫ π = g.left) :
     CompactificationOf (Over.mk g.left) :=
   ⟨StructuredArrow.mk (Y := Over.mk ((closedInOpenImmersion a ι).imageι ≫ π))
@@ -96,8 +96,7 @@ theorem preimage_imageι_closedInOpen :
     (by rw [Category.assoc, IsOpenImmersion.isoOfRangeEq_hom_fac])
 
 omit [QuasiSeparatedSpace S] [CompactSpace P] in
-/-- **`U` is the inverse image of `A` in the closure**: the square `U ⟶ Ū` over `A ⟶ P` is
-cartesian. -/
+/-- `U` is the inverse image of `A` in the closure: the square `U ⟶ Ū` over `A ⟶ P` is cartesian. -/
 theorem isPullback_closedInOpen :
     IsPullback (closedInOpenImmersion a ι).toImage ι (closedInOpenImmersion a ι).imageι a :=
   isPullback_of_preimage_opensRange_eq _ _ _ _ (Scheme.Hom.toImage_imageι _)
@@ -133,8 +132,8 @@ abbrev closedInOpenRestrictionMap :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _) (isPullback_closedInOpen a ι)
 
-/-- **`g^!(E) ≅ a_ι((a_π E)|_A)` at the compactification by closure in `P`**, wherever the map
-of [Stacks, Tag 0A9L] for the square `U ⟶ Ū` over `A ⟶ P` is invertible at `a_π(E)`. -/
+/-- `g^!(E) ≅ a_ι((a_π E)|_A)` at the compactification by closure in `P`, wherever the map of
+[Stacks, Tag 0A9L] for the square `U ⟶ Ū` over `A ⟶ P` is invertible at `a_π(E)`. -/
 def upperShriekOfClosedInOpenObjIsoOfIsIso (E : quasiCoherentDerivedCategory V.left)
     [IsIso ((closedInOpenRestrictionMap a ι).app ((twistedInverseImage π
       (isQuasicoherent_homology_derivedPushforward_of_qcqs π)).obj E))] :

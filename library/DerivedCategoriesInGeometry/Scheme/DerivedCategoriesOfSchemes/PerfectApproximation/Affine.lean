@@ -2,149 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/Affine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.RingTheory.Spectrum.Prime.Module
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FiniteTypeExtension
-public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.EssentialImage
-public import SchemeTheory.Schemes.Modules.TildeExactness
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
-public import Preliminaries.CohomologyOfSheaves.ImmersionIndependence
-public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.Comparison
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PerfectApproximation.KoszulLiftSheaf
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherentTriangle
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
-public import Preliminaries.CohomologyOfSheaves.TriangleLemmas
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.CanonicalTruncation
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.FiniteType
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Triangle
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
+public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Rlim
+public import SchemeTheory.CohomologyOfSchemes.Duality.DerivedPushforward.QuasicoherentWeakSerre
 
 /-!
-# Approximation by perfect complexes on an affine scheme
+# Approximation by perfect complexes on the spectrum of a ring
 
-Let `R` be a commutative ring, let `f₁, …, f_r ∈ R` and let `T = V(f₁, …, f_r)`, so that
-`Spec R ∖ T` is the union of the `r` basic opens `D(f_i)`. Approximation holds for a triple
-`(T, E, m)` as soon as `E` is `m`-pseudo-coherent and the cohomology of `E` is supported on `T` in
-all degrees `≥ m - r + 1`, and approximation by perfect complexes holds on `Spec R`. This file
-contains the induction and the one-step construction of the proof of [Stacks, Tag 08EQ]; the
-statement of the tag for an arbitrary closed subset whose complement is a union of `r` affine
-opens is `AlgebraicGeometry.PerfectApproximation.approximationHolds_of_affineCover`, in
-`StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/AffineCover.lean`.
+Let `R` be a commutative ring, `f₁, …, f_r ∈ R` and `T = V(f₁, …, f_r)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.PerfectApproximation.ApproximationClass`: the objects `F` of `D(𝒪_X)` with
-  quasi-coherent cohomology which are `m`-pseudo-coherent and whose cohomology is supported on
-  `T` in all degrees `≥ b`. For `b = m - r + 1` these are exactly the objects to which Tag 08EQ
-  applies, and the induction of its proof runs on this class.
+* `AlgebraicGeometry.PerfectApproximation.ApproximationClass`: the objects of `D(𝒪_X)` with
+  quasi-coherent cohomology that are `m`-pseudo-coherent and have cohomology supported on `T` in the
+  degrees `≥ b`.
 
 ## Main results
 
-* `AlgebraicGeometry.PerfectApproximation.approximationHolds_of_zeroLocus`: approximation holds
-  for `(V(f₁, …, f_r), E, m)` whenever `E` has quasi-coherent cohomology, is `m`-pseudo-coherent,
-  and has its cohomology supported on `V(f₁, …, f_r)` in all degrees `≥ m - r + 1`.
-* `AlgebraicGeometry.PerfectApproximation.approximationByPerfectComplexes_spec` and
-  `AlgebraicGeometry.PerfectApproximation.hasApproximationByPerfectComplexes_spec`: approximation
-  by perfect complexes holds on `Spec R`, in the two encodings of Tag 08EN.
-* `AlgebraicGeometry.PerfectApproximation.approximationClass_obj₃_of_distinguished`: the class
-  above passes to the cone of a map from an admissible object. This is Tag 08CD for
-  pseudo-coherence, the Serre property of quasi-coherence, and the cohomology sequence of stalks
-  for the support condition.
-* `AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep_approximationClass`:
-  approximation holds for every object of that class with cohomology bounded above, granted the
-  one-step construction.
-* `AlgebraicGeometry.PerfectApproximation.isAdmissible_shift`: a shift of a perfect object
-  supported on `T` is again one.
-* `DCAG.AffineTilde.exists_pow_smul_eq_zero_of_isZero_stalk_tilde` and
-  `DCAG.AffineTilde.isZero_stalk_tilde_of_exists_pow_smul_eq_zero`: a module whose associated
-  sheaf has vanishing stalks on `D(g)` is exactly a `g`-power torsion module. This is the
-  dictionary the sheaf-level Koszul lift was missing.
-* `DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology`: the
-  Koszul power lift of Tag 08E3 with the *geometric* hypothesis of the source — vanishing of the
-  cohomology sheaves of `F` on `⋃ᵢ D(f_i)` in the degrees `-r + 1, …, 0` — in place of the
-  algebraic torsion condition.
-* `DCAG.AffineTilde.exists_isAdmissible_epi_homology_zero`,
-  `DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_lift` and
-  `DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_approximationClass`: the one-step
-  construction of the source's proof, first in cohomological degree zero and then in an
-  arbitrary degree, from any family of Koszul lifts.
-
-## Implementation notes
-
-**The zero-locus form.** The source's proof writes `T = V(f₁, …, f_r)` with `r` the number of
-affine opens covering `X ∖ T`. That presentation is available when the affine opens are the
-basic opens `D(f_i)`, and this file treats that case: the Koszul complex on `r` elements occupies
-the cohomological degrees `-r, …, 0`, and the support hypothesis `i ≥ m - r + 1` is exactly what
-its torsion condition consumes. For a general cover of `X ∖ T` by `r` affine opens the two counts
-differ, and the support hypothesis is matched instead against the cohomological dimension of
-`X ∖ T`, which is at most `r - 1` by [Stacks, Tag 01XI]; that argument is in
-`StacksFrontier/AlgebraicGeometry/Perfect/PerfectApproximation/AffineCover.lean`.
-
-The second assertion of the tag needs only the zero-locus form: the complement of a closed
-subset of `Spec R` with retrocompact complement is a finite union of basic opens, and the integer
-of Tag 08EN is existentially quantified, so the cardinality of any finite presentation of `T`
-will do. The case of an arbitrary affine scheme is
-`AlgebraicGeometry.PerfectApproximation.approximationByPerfectComplexes_of_isAffine` in
-`Scheme/DerivedCategoriesOfSchemes/PerfectApproximation/AffineScheme.lean`, which transports
-these statements along `X ≅ Spec Γ(X, 𝒪_X)`.
-
-**Boundedness of the cohomology is derived, not assumed.** The source's proof begins "let `t` be
-the largest integer such that `H^t(E) ≠ 0`", so it presupposes that the cohomology of `E`
-vanishes in all large degrees. That is implied by the hypotheses: on a quasi-compact space an
-`m`-pseudo-coherent object has cohomology bounded above, by
-`AlgebraicGeometry.RingedSpace.exists_isZero_homology_of_isPseudoCoherentFrom`, and `Spec R` is
-quasi-compact. No boundedness hypothesis is therefore carried by the statements of Tag 08EQ
-below.
-
-**The one-step construction.** The source produces the approximating object in degree `t` from a
-finite generating family of the sheaf `H^t(E)`, which is of finite type by Tag 08DN. The
-construction is carried out here in degree zero —
-`DCAG.AffineTilde.exists_isAdmissible_epi_homology_zero` — where `H⁰(F)` is the sheaf
-associated to a finite `R`-module by Tag 01PB, a generating family of that module gives
-morphisms out of `R[0]` through `DerivedCategory.homologyFromSingleAddEquiv` (the structure sheaf
-is not a projective object of `D(𝒪_X)`, but `R` is a projective `R`-module, and derived
-sheafification is fully faithful), and each of those morphisms factors through a sheafified
-Koszul complex. The general degree is reduced to degree zero by replacing `F` with `F[t]`: the
-shift carries `H^n` to `H^{n + t}`, so the support condition in the degrees `-r + 1, …, 0`
-becomes the source's condition in the degrees `t - r + 1, …, t`, which `t ≥ m` makes available.
-
-**The model.** The Tag 08EQ cluster lives at `CategoryTheory.HasDerivedCategory.standard`, and
-the locally small instances of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean` are
-global and reach this file through `AlgebraicGeometry.derivedTilde`. The standard model is
-therefore selected at raised priority, as in
-`Scheme/DerivedCategoriesOfSchemes/PseudoCoherent/AffineDerivedPresentation.lean`; the plain
-`attribute [local instance]` of
-`Scheme/DerivedCategoriesOfSchemes/PerfectApproximation/Defs.lean` is not enough in a file
-with `AlgebraicGeometry.derivedTilde` in its import closure. Statements about `(Spec R).Modules`
-that must meet the ones of
-`Scheme/DerivedCategoriesOfSchemes/PerfectApproximation/KoszulLiftSheaf.lean` pin the model
-with a `let` in the statement instead, the device of
-`DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift`.
-
-Essential surjectivity of derived sheafification is available at the standard model:
-`DCAG.AffineTilde.exists_iso_mapDerivedCategory_tilde_of_isQuasicoherent_standard` reads it off
-`DCAG.DerivedQCoh.exists_iso_derivedTildeEquiv_obj_of_isDQCoh`, which is stated at that model,
-so the presentation hypothesis of the Koszul lift costs nothing beyond quasi-coherence of the
-cohomology and no comparison of the two models is needed. The object of `D(R)` produced there
-lives at the standard model of `D(R)`, so it is carried across to the free model of the statement
-by a complex representing it.
+* `AlgebraicGeometry.PerfectApproximation.hasPerfectApproximation_of_zeroLocus`: approximation holds
+  for `(T, E, m)` if `E` has quasi-coherent cohomology, is `m`-pseudo-coherent and has cohomology
+  supported on `T` in the degrees `≥ m - r + 1`.
+* `AlgebraicGeometry.PerfectApproximation.hasApproximationByPerfectComplexes_spec`: approximation by
+  perfect complexes holds on `Spec R`.
+* `DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology`: if `F` in
+  `D(𝒪_{Spec R})` has quasi-coherent cohomology, supported on `T` in the degrees `-r + 1, …, 0`,
+  then every morphism `𝒪_{Spec R} ⟶ F` factors through the Koszul complex of
+  `f₁^{e+1}, …, f_r^{e+1}` for some `e`.
 
 ## References
 
-* [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
-* [Stacks Project, Tag 08EM](https://stacks.math.columbia.edu/tag/08EM)
-* [Stacks Project, Tag 08EN](https://stacks.math.columbia.edu/tag/08EN)
-* [Stacks Project, Tag 08E3](https://stacks.math.columbia.edu/tag/08E3)
-* [Stacks Project, Tag 08DD](https://stacks.math.columbia.edu/tag/08DD)
-* [Stacks Project, Tag 01XI](https://stacks.math.columbia.edu/tag/01XI)
-* [Stacks Project, Tag 08CD](https://stacks.math.columbia.edu/tag/08CD)
-* [Stacks Project, Tag 08DN](https://stacks.math.columbia.edu/tag/08DN)
-* [Stacks Project, Tag 08E5](https://stacks.math.columbia.edu/tag/08E5)
-* [Stacks Project, Tag 01PB](https://stacks.math.columbia.edu/tag/01PB)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
+* [Stacks, Tag 08E3](https://stacks.math.columbia.edu/tag/08E3)
+* [Stacks, Tag 08CD](https://stacks.math.columbia.edu/tag/08CD)
+* [Stacks, Tag 08DN](https://stacks.math.columbia.edu/tag/08DN)
+* [Stacks, Tag 08E5](https://stacks.math.columbia.edu/tag/08E5)
+* [Stacks, Tag 01PB](https://stacks.math.columbia.edu/tag/01PB)
 -/
 
 @[expose] public noncomputable section
@@ -153,22 +68,19 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Topolog
 
 namespace AlgebraicGeometry
 
-universe u
+universe w u
 
-attribute [local instance 10000] HasDerivedCategory.standard
-
-/-- **Cohomological support passes to the third vertex, degree by degree.** If the first vertex
-of a distinguished triangle has all its cohomology supported on `T` and the second has its
-cohomology supported on `T` in all degrees `≥ b`, then so does the third.
-
-The stalk functor at a point outside `T` is exact, so it carries the exact sequence
-`H^i(E₂) ⟶ H^i(E₃) ⟶ H^{i+1}(E₁)` of cohomology sheaves to an exact sequence of modules whose
-outer terms vanish. -/
+/-- If the cohomology of the first object of a distinguished triangle is supported on `T`, and that
+of the second is in the degrees `≥ b`, then that of the third is in the degrees `≥ b`. -/
 theorem isZero_stalk_homology_obj₃_of_distinguished {X : TopCat.{u}}
-    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) (T : Set X) (b : ℤ)
+    (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
+    [HasDerivedCategory.{w} (_root_.SheafOfModules.{u} O)] (T : Set X) (b : ℤ)
     (S : Triangle (DerivedCategory (_root_.SheafOfModules.{u} O)))
     (hS : S ∈ distTriang (DerivedCategory (_root_.SheafOfModules.{u} O)))
-    (h₁ : CohomologySupportedOn O T S.obj₁)
+    (h₁ : ∀ (i : ℤ) (x : X), x ∉ T →
+      IsZero (TopCat.Presheaf.stalk (X := X)
+        (((DerivedCategory.homologyFunctor (_root_.SheafOfModules.{u} O) i).obj
+          S.obj₁).val.presheaf) x))
     (h₂ : ∀ i : ℤ, b ≤ i → ∀ x : X, x ∉ T →
       IsZero (TopCat.Presheaf.stalk (X := X)
         (((DerivedCategory.homologyFunctor (_root_.SheafOfModules.{u} O) i).obj
@@ -193,8 +105,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (X : Scheme.{u})
 
-/-- **A perfect object has quasi-coherent cohomology.** Perfectness implies pseudo-coherence,
-and the cohomology sheaves of a pseudo-coherent object are quasi-coherent by Tag 08E5. -/
+/-- The cohomology sheaves of a perfect object are quasi-coherent. -/
 theorem isQuasicoherent_homology_of_isPerfect (P : DerivedCategory.{u + 1} X.Modules)
     (hP : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) P) (i : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules i).obj P).IsQuasicoherent :=
@@ -202,16 +113,7 @@ theorem isQuasicoherent_homology_of_isPerfect (P : DerivedCategory.{u + 1} X.Mod
     (((DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSpace
       (X := X.toRingedSpace) P).1 hP).isPseudoCoherent) i
 
-/-- The cohomology of a shift: `H^a(E⟦n⟧) ≅ H^{n+a}(E)`, naturally in `E`. This is the shift
-sequence of `CategoryTheory.DerivedCategory.homologyFunctor`, read through
-`CategoryTheory.DerivedCategory.shift_homologyFunctor`. -/
-def homologyShiftIso (C : Type*) [Category C] [Abelian C] [HasDerivedCategory C]
-    (n a a' : ℤ) (h : n + a = a') :
-    shiftFunctor (DerivedCategory C) n ⋙ DerivedCategory.homologyFunctor C a ≅
-      DerivedCategory.homologyFunctor C a' :=
-  (DerivedCategory.homologyFunctor C 0).shiftIso n a a' h
-
-/-- The stalks of `H^i(P⟦n⟧)` vanish where those of `H^{n+i}(P)` do. -/
+/-- If the stalk of `H^{n+i}(P)` at `x` is zero, then so is that of `Hⁱ(P[n])`. -/
 private theorem isZero_stalk_homology_shift {P : DerivedCategory.{u + 1} X.Modules} (n i : ℤ)
     {x : X} (h : IsZero (TopCat.Presheaf.stalk (X := X)
       (((DerivedCategory.homologyFunctor X.Modules (n + i)).obj P).val.presheaf) x)) :
@@ -219,27 +121,24 @@ private theorem isZero_stalk_homology_shift {P : DerivedCategory.{u + 1} X.Modul
       (((DerivedCategory.homologyFunctor X.Modules i).obj (P⟦n⟧)).val.presheaf) x) :=
   h.of_iso ((Scheme.Modules.toPresheaf X ⋙
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).mapIso
-      ((homologyShiftIso X.Modules n i (n + i) rfl).app P))
+      ((DCAG.HomologyShift.homologyShiftIso X.Modules n i (n + i) rfl).app P))
 
-/-- The cohomology sheaves of `P⟦n⟧` are quasi-coherent if those of `P` are. -/
+/-- If the cohomology sheaves of `P` are quasi-coherent, then so are those of `P[n]`. -/
 private theorem isQuasicoherent_homology_shift {P : DerivedCategory.{u + 1} X.Modules}
     (h : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj P).IsQuasicoherent) (n i : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules i).obj (P⟦n⟧)).IsQuasicoherent :=
   (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-    ((homologyShiftIso X.Modules n i (n + i) rfl).app P).symm (h (n + i))
+    ((DCAG.HomologyShift.homologyShiftIso X.Modules n i (n + i) rfl).app P).symm (h (n + i))
 
-/-- **A shift of an admissible approximating object is admissible.** Perfectness is stable under
-shifting, and the cohomology of `P⟦n⟧` in degree `i` is that of `P` in degree `n + i`, so the
-support condition is preserved. -/
+/-- A shift of a perfect object with cohomology supported on `T` is perfect with cohomology
+supported on `T`. -/
 theorem isAdmissible_shift (T : Set X) {P : DerivedCategory.{u + 1} X.Modules}
     (hP : IsAdmissible X T P) (n : ℤ) : IsAdmissible X T (P⟦n⟧) :=
-  ⟨DCAG.Cohomology.PerfectComplexTriangles.isPerfect_shift hP.1 n, fun i x hx =>
+  ⟨DCAG.Cohomology.PerfectComplexTriangles.isPerfect_shift hP.1 n, fun i x hx ↦
     isZero_stalk_homology_shift X n i (hP.2 (n + i) x hx)⟩
 
-/-- **The objects to which Tag 08EQ applies.** An object of the derived category of
-`𝒪_X`-modules with quasi-coherent cohomology which is `m`-pseudo-coherent and whose cohomology
-is supported on `T` in all degrees `≥ b`. Tag 08EQ is the case `b = m - r + 1`, where the
-complement of `T` is covered by `r` affine opens. -/
+/-- The objects of `D(𝒪_X)` with quasi-coherent cohomology that are `m`-pseudo-coherent and whose
+cohomology is supported on `T` in the degrees `≥ b`. -/
 def ApproximationClass (T : Set X) (m b : ℤ) (F : DerivedCategory.{u + 1} X.Modules) : Prop :=
   (∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj F).IsQuasicoherent) ∧
     RingedSpace.IsPseudoCoherentFrom (X := X.toRingedSpace) F m ∧
@@ -247,14 +146,8 @@ def ApproximationClass (T : Set X) (m b : ℤ) (F : DerivedCategory.{u + 1} X.Mo
         IsZero (TopCat.Presheaf.stalk (X := X)
           (((DerivedCategory.homologyFunctor X.Modules i).obj F).val.presheaf) x)
 
-/-- **The class of Tag 08EQ passes to the cone of a map from an admissible object.** This is the
-hypothesis `hcone` of
-`AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep`, for the class on which
-the induction of Tag 08EQ runs.
-
-Quasi-coherence of the cohomology is a Serre condition, so it propagates along the cohomology
-sequence; pseudo-coherence propagates by Tag 08CD, an admissible object being pseudo-coherent in
-every degree; and the support condition propagates by exactness of the stalk functor. -/
+/-- Let `P ⟶ F ⟶ C ⟶ P[1]` be a distinguished triangle such that `P` is perfect with cohomology
+supported on `T`. If `F` is in the class `ApproximationClass X T m b`, then so is `C`. -/
 theorem approximationClass_obj₃_of_distinguished (T : Set X) (m b : ℤ)
     (S : Triangle (DerivedCategory.{u + 1} X.Modules))
     (hS : S ∈ distTriang (DerivedCategory.{u + 1} X.Modules))
@@ -273,19 +166,11 @@ theorem approximationClass_obj₃_of_distinguished (T : Set X) (m b : ℤ)
     exact (((DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSpace
       (X := X.toRingedSpace) S.obj₁).1 h₁.1).isPseudoCoherent).isPseudoCoherentFrom (m + 1)
 
-/-- **Tag 08EQ, reduced to its one-step construction, for the class on which its induction
-runs.** Granted that every object `F` of
-`AlgebraicGeometry.PerfectApproximation.ApproximationClass` whose cohomology vanishes above some
-`t ≥ m` receives a degree-`t` surjection from an admissible object with the same vanishing,
-approximation holds for `(T, F, m)` for every object of the class whose cohomology vanishes above
-some degree.
-
-This is `AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep` with its
-hypothesis `hcone` discharged by
-`AlgebraicGeometry.PerfectApproximation.approximationClass_obj₃_of_distinguished`. On `Spec R`
-the remaining hypothesis `hstep` is
-`DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_approximationClass`. -/
-theorem approximationHolds_of_oneStep_approximationClass (T : Set X) (m b : ℤ)
+/-- Suppose that for every `F` in `ApproximationClass X T m b` with `Hⁱ(F) = 0` for all `i > t`,
+where `t ≥ m`, there are a perfect object `P` supported on `T` with `Hⁱ(P) = 0` for all `i > t` and
+a morphism `P ⟶ F` that is an epimorphism on `Hᵗ`. Then approximation holds for `(T, E, m)` for
+every `E` of the class with cohomology bounded above. -/
+theorem hasPerfectApproximation_of_oneStep_approximationClass (T : Set X) (m b : ℤ)
     (hstep : ∀ F : DerivedCategory.{u + 1} X.Modules, ApproximationClass X T m b F →
       ∀ t : ℤ, m ≤ t →
       (∀ i : ℤ, t < i → IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj F)) →
@@ -294,9 +179,9 @@ theorem approximationHolds_of_oneStep_approximationClass (T : Set X) (m b : ℤ)
         ∃ α : P ⟶ F, Epi ((DerivedCategory.homologyFunctor X.Modules t).map α))
     (E : DerivedCategory.{u + 1} X.Modules) (hE : ApproximationClass X T m b E) (t : ℤ)
     (hvan : ∀ i : ℤ, t < i → IsZero ((DerivedCategory.homologyFunctor X.Modules i).obj E)) :
-    ApproximationHolds X T E m :=
-  approximationHolds_of_oneStep X T m (ApproximationClass X T m b)
-    (fun S hS hA hQ => approximationClass_obj₃_of_distinguished X T m b S hS hA hQ)
+    HasPerfectApproximation X T E m :=
+  hasPerfectApproximation_of_oneStep X T m (ApproximationClass X T m b)
+    (fun S hS hA hQ ↦ approximationClass_obj₃_of_distinguished X T m b S hS hA hQ)
     hstep E hE t hvan
 
 end AlgebraicGeometry.PerfectApproximation
@@ -309,24 +194,23 @@ universe w u
 
 variable {R : CommRingCat.{u}} {r : ℕ}
 
-/-! ### The torsion dictionary -/
+/-! ### Stalks and power torsion -/
 
-/-- A prime at which the stalk of `M̃` vanishes lies outside the support of `M`. -/
+/-- If the stalk of `M̃` at a prime is zero, then the prime is not in the support of `M`. -/
 theorem notMem_support_of_isZero_stalk_tilde (M : ModuleCat.{u} R) (x : PrimeSpectrum R)
     (h : IsZero ((tilde M).presheaf.stalk x)) : x ∉ Module.support R M := by
   have hs : Subsingleton ((tilde M).presheaf.stalk x) := AddCommGrpCat.subsingleton_of_isZero h
   exact Module.notMem_support_iff'.2
     ((IsLocalizedModule.subsingleton_iff x.asIdeal.primeCompl (tilde.toStalk M x).hom).1 hs)
 
-/-- **`M̃` vanishes on `D(g)` exactly when `M` is `g`-power torsion.** This direction: if the
-stalks of `M̃` vanish at every prime not containing `g`, then every element of `M` is
-annihilated by a power of `g`. -/
+/-- If the stalks of `M̃` vanish on `D(g)`, then every element of `M` is annihilated by a power of
+`g`. -/
 theorem exists_pow_smul_eq_zero_of_isZero_stalk_tilde (M : ModuleCat.{u} R) (g : R)
     (h : ∀ x : PrimeSpectrum R, g ∉ x.asIdeal → IsZero ((tilde M).presheaf.stalk x))
     (m : M) : ∃ k : ℕ, g ^ k • m = 0 := by
   have hdisj : Disjoint (↑(PrimeSpectrum.basicOpen g) : Set (PrimeSpectrum R))
       (Module.support R M) :=
-    Set.disjoint_left.2 fun p hp =>
+    Set.disjoint_left.2 fun p hp ↦
       notMem_support_of_isZero_stalk_tilde M p (h p ((PrimeSpectrum.mem_basicOpen g p).1 hp))
   obtain ⟨a, ha, hm⟩ := LocalizedModule.subsingleton_iff.1
     (LocalizedModule.subsingleton_iff_disjoint.2 hdisj) m
@@ -335,33 +219,7 @@ theorem exists_pow_smul_eq_zero_of_isZero_stalk_tilde (M : ModuleCat.{u} R) (g :
 
 /-! ### Cohomology of a derived sheafification -/
 
-/-- **An exact functor commutes with the cohomology of the derived category, naturally.** For
-`F : C₁ ⥤ C₂` exact, the two functors `Hⁿ ∘ D(F)` and `F ∘ Hⁿ` on `D(C₁)` are isomorphic.
-
-The complex-level statement is `CategoryTheory.ShortComplex.mapHomologyIso`; it descends along
-the localisation `CategoryTheory.DerivedCategory.Q`. -/
-private def mapDerivedCategoryCompHomologyFunctorIso {C₁ : Type*} {C₂ : Type*} [Category C₁]
-    [Category C₂] [Abelian C₁] [Abelian C₂] [HasDerivedCategory C₁] [HasDerivedCategory C₂]
-    (G : C₁ ⥤ C₂) [G.Additive] [PreservesFiniteLimits G] [PreservesFiniteColimits G] (n : ℤ) :
-    G.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor C₂ n ≅
-      DerivedCategory.homologyFunctor C₁ n ⋙ G :=
-  let e : G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        HomologicalComplex.homologyFunctor C₂ (ComplexShape.up ℤ) n ≅
-      HomologicalComplex.homologyFunctor C₁ (ComplexShape.up ℤ) n ⋙ G :=
-    NatIso.ofComponents (fun K ↦ (K.sc n).mapHomologyIso G) (fun φ ↦
-      ShortComplex.mapHomologyIso_hom_naturality
-        ((HomologicalComplex.shortComplexFunctor C₁ (ComplexShape.up ℤ) n).map φ) G)
-  Localization.liftNatIso DerivedCategory.Q
-    (HomologicalComplex.quasiIso C₁ (ComplexShape.up ℤ))
-    (DerivedCategory.Q ⋙ (G.mapDerivedCategory ⋙ DerivedCategory.homologyFunctor C₂ n))
-    (DerivedCategory.Q ⋙ (DerivedCategory.homologyFunctor C₁ n ⋙ G)) _ _
-    (Functor.isoWhiskerRight G.mapDerivedCategoryFactors (DerivedCategory.homologyFunctor C₂ n) ≪≫
-      Functor.isoWhiskerLeft (G.mapHomologicalComplex (ComplexShape.up ℤ))
-        (DerivedCategory.homologyFunctorFactors C₂ n) ≪≫ e ≪≫
-      Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors C₁ n).symm G)
-
-/-- **The cohomology of a derived sheafification is the sheafification of the cohomology.**
-Sheafification is exact, so it commutes with the cohomology of a representing complex. -/
+/-- For `E` in `D(R)` the sheaf `Hⁿ(Ẽ)` is the sheaf of the module `Hⁿ(E)`. -/
 theorem nonempty_homology_mapDerivedCategory_tilde_iso
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -380,15 +238,9 @@ theorem nonempty_homology_mapDerivedCategory_tilde_iso
       (((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).app K).symm ≪≫
         (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).mapIso e)⟩
 
-/-- **From geometric support to algebraic torsion.** If `F` is the derived sheafification of an
-object `E` of `D(R)` and the cohomology sheaves of `F` vanish on `⋃ᵢ D(f_i)` in the degrees
-`-r + 1, …, 0`, then the cohomology modules of `E` in those degrees are `f_i`-power torsion for
-every `i`.
-
-This is the hypothesis of
-`DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift` read off the support condition of
-[Stacks, Tag 08E3], through
-`DCAG.AffineTilde.exists_pow_smul_eq_zero_of_isZero_stalk_tilde`. -/
+/-- Let `F` in `D(𝒪_{Spec R})` be the object of `E` in `D(R)`. If the cohomology of `F` is supported
+on `V(f₁, …, f_r)` in the degrees `-r + 1, …, 0`, then in these degrees every element of `Hⁿ(E)` is
+annihilated by a power of `f_i`, for all `i`. -/
 theorem forall_exists_pow_smul_eq_zero_of_isZero_stalk_homology
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -404,19 +256,19 @@ theorem forall_exists_pow_smul_eq_zero_of_isZero_stalk_homology
           ∃ k : ℕ, f i ^ k • y = 0 := by
   intro _inst f E F hEF hvan i n hn hn' y
   obtain ⟨e⟩ := nonempty_homology_mapDerivedCategory_tilde_iso E n
-  refine exists_pow_smul_eq_zero_of_isZero_stalk_tilde _ (f i) (fun x hx => ?_) y
-  refine (hvan n hn hn' x fun hmem => hx (hmem ⟨i, rfl⟩)).of_iso ?_
+  refine exists_pow_smul_eq_zero_of_isZero_stalk_tilde _ (f i) (fun x hx ↦ ?_) y
+  refine (hvan n hn hn' x fun hmem ↦ hx (hmem ⟨i, rfl⟩)).of_iso ?_
   exact ((Scheme.Modules.toPresheaf (Spec R) ⋙
     TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).mapIso
       ((DerivedCategory.homologyFunctor (Spec R).Modules n).mapIso hEF.symm ≪≫ e)).symm
 
-/-- **An object of `D(𝒪_{Spec R})` with quasi-coherent cohomology is the complex of associated
-sheaves of a complex of `R`-modules**, at the standard model of the derived category of
+/-- An object of `D(𝒪_{Spec R})` with quasi-coherent cohomology is the complex of associated
+sheaves of a complex of `R`-modules, at the standard model of the derived category of
 `𝒪_{Spec R}`-modules.
 
 This is `DCAG.DerivedQCoh.exists_iso_derivedTildeEquiv_obj_of_isDQCoh`, which is [Stacks,
 Tag 06Z0], with its object of `D(R)` replaced by a complex representing it; degreewise
-sheafification is the `~` edge of Stacks 06Z0 followed by the inclusion of the quasi-coherent
+sheafification is the `~` edge of [Stacks, Tag 06Z0] followed by the inclusion of the quasi-coherent
 modules, so the two readings of the sheafified complex agree. -/
 private theorem exists_iso_Q_obj_mapHomologicalComplex_tilde_of_isQuasicoherent :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -436,12 +288,12 @@ private theorem exists_iso_Q_obj_mapHomologicalComplex_tilde_of_isQuasicoherent 
   exact ⟨DerivedCategory.Q.objPreimage M,
     ⟨((tilde.functor R).mapDerivedCategoryFactors.app _).symm ≪≫
       (tilde.functor R).mapDerivedCategory.mapIso (DerivedCategory.Q.objObjPreimageIso M) ≪≫
-      ((Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _ : (tildeEquiv (R := R)).functor ⋙
+      ((Dualizing.mapDerivedCategoryCompNatIso _ _ _ (Iso.refl _ : (tildeEquiv (R := R)).functor ⋙
         ObjectProperty.ι (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf) ≅
           tilde.functor R)).app M).symm ≪≫ e⟩⟩
 
-/-- **Every object of `D(𝒪_{Spec R})` with quasi-coherent cohomology is a derived
-sheafification**, at the standard model of the derived category of `𝒪_{Spec R}`-modules.
+/-- Every object of `D(𝒪_{Spec R})` with quasi-coherent cohomology is a derived
+sheafification, at the standard model of the derived category of `𝒪_{Spec R}`-modules.
 
 This is essential surjectivity of derived sheafification, [Stacks, Tag 06Z0]: the complex of
 associated sheaves of a complex `P` of `R`-modules is the derived sheafification of the class of
@@ -459,7 +311,7 @@ theorem exists_iso_mapDerivedCategory_tilde_of_isQuasicoherent_standard
 
 /-! ### Finitely many generators, sheafified -/
 
-/-- **A finite generating family of a module sheafifies to a jointly epimorphic family.** If
+/-- A finite generating family of a module sheafifies to a jointly epimorphic family. If
 `g₁, …, g_k` generate the `R`-module `M`, then two morphisms out of `M̃` which agree after
 composition with the sheafification of `c ↦ c · g_j` for every `j` are equal.
 
@@ -480,29 +332,21 @@ theorem eq_of_comp_map_tilde_toSpanSingleton (M : ModuleCat.{u} R) {k : ℕ} (g 
     (ModuleCat.epi_iff_surjective _).2
       ((span_range_eq_top_iff_surjective_fintypeLinearCombination R g).1 hg)
   have hsum : ModuleCat.ofHom (Fintype.linearCombination R g) =
-      ∑ j : Fin k, ModuleCat.ofHom (LinearMap.proj (R := R) (φ := fun _ : Fin k => R) j) ≫
+      ∑ j : Fin k, ModuleCat.ofHom (LinearMap.proj (R := R) (φ := fun _ : Fin k ↦ R) j) ≫
         ModuleCat.ofHom (LinearMap.toSpanSingleton R M (g j)) := by
     ext a
     simp [Fintype.linearCombination_apply]
   rw [← cancel_epi ((tilde.functor R).map (ModuleCat.ofHom (Fintype.linearCombination R g))),
     hsum, (tilde.functor R).map_sum, Preadditive.sum_comp, Preadditive.sum_comp]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [(tilde.functor R).map_comp, Category.assoc, Category.assoc, hh j]
 
-/-! ### The Koszul power lift with the hypothesis of the source -/
+/-! ### Factorization through Koszul complexes -/
 
-/-- **The Koszul power lift on an affine scheme, with the geometric hypothesis of
-[Stacks, Tag 08E3].** Let `f₁, …, f_r ∈ R` and let `F` be an object of `D(𝒪_{Spec R})` with
-quasi-coherent cohomology whose cohomology sheaves vanish on `⋃ᵢ D(f_i)` in the degrees
-`-r + 1, …, 0`. Then every morphism `𝒪_{Spec R}[0] ⟶ F` factors through the sheafified Koszul
-complex on the `(e+1)`-st powers of the sequence, for some `e`, and that complex is a perfect
-object with cohomology supported on `V(f₁, …, f_r)`.
-
-This is `DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift` with its presentation
-hypothesis supplied by
-`DCAG.AffineTilde.exists_iso_mapDerivedCategory_tilde_of_isQuasicoherent_standard` and its
-torsion hypothesis by
-`DCAG.AffineTilde.forall_exists_pow_smul_eq_zero_of_isZero_stalk_homology`. -/
+/-- Let `F` be an object of `D(𝒪_{Spec R})` with quasi-coherent cohomology, supported on
+`V(f₁, …, f_r)` in the degrees `-r + 1, …, 0`. Then every morphism `𝒪_{Spec R} ⟶ F` factors, for
+some `e`, through the Koszul complex of `f₁^{e+1}, …, f_r^{e+1}`, which is perfect with cohomology
+supported on `V(f₁, …, f_r)`. -/
 theorem exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (f : Fin r → R) :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -524,19 +368,56 @@ theorem exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology
 
 /-! ### The one-step construction in cohomological degree zero -/
 
-/-- **The one-step construction of [Stacks, Tag 08EQ], in cohomological degree zero.** Let
-`f₁, …, f_r ∈ R` and let `G` be an object of `D(𝒪_{Spec R})` with quasi-coherent cohomology whose
-cohomology sheaf in degree zero is of finite type, and such that every morphism `𝒪[0] ⟶ G`
-factors through a sheafified Koszul complex on powers of the `f_i`. Then there is a perfect
-object supported on `V(f₁, …, f_r)`, with vanishing cohomology in positive degrees, mapping to
-`G` by an epimorphism on `H⁰`.
+/-- Let `G` be an object of `D(𝒪_{Spec R})` with quasi-coherent cohomology. Then there are an
+`R`-module `M`, an isomorphism `ν : M̃ ≅ H⁰(G)` and a morphism `θ` from the sheaf of `R` to `H⁰` of
+`𝒪_{Spec R}` in degree zero such that for every `m ∈ M` there is a morphism `s : 𝒪_{Spec R} ⟶ G`
+with `θ ≫ H⁰(s) = (c ↦ c · m)~ ≫ ν`. -/
+private theorem exists_iso_homology_zero_of_isQuasicoherent
+    [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
+    let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
+    ∀ G : DerivedCategory (Spec R).Modules,
+      (∀ n : ℤ, ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj G).IsQuasicoherent) →
+      ∃ (M : ModuleCat.{u} R)
+        (ν : (tilde.functor R).obj M ≅ (DerivedCategory.homologyFunctor (Spec R).Modules 0).obj G)
+        (θ : (tilde.functor R).obj (ModuleCat.of R R) ⟶
+          (DerivedCategory.homologyFunctor (Spec R).Modules 0).obj
+            (DerivedCategory.Q.obj (structureSheafSingleComplex R))),
+        ∀ m : M, ∃ s : DerivedCategory.Q.obj (structureSheafSingleComplex R) ⟶ G,
+          (tilde.functor R).map (ModuleCat.ofHom (LinearMap.toSpanSingleton R M m)) ≫ ν.hom =
+            θ ≫ (DerivedCategory.homologyFunctor (Spec R).Modules 0).map s := by
+  intro _inst G hqc
+  obtain ⟨E, ⟨hEG⟩⟩ := exists_iso_mapDerivedCategory_tilde_of_isQuasicoherent_standard G hqc
+  have : PreservesFiniteLimits (tilde.functor R) := AlgebraicGeometry.tilde.preservesFiniteLimits R
+  have : PreservesFiniteColimits (tilde.functor R) := preservesFiniteColimits_tildeFunctor R
+  let T := (tilde.functor R).mapDerivedCategory (C₁ := ModuleCat.{u} R) (C₂ := (Spec R).Modules)
+  let H := DerivedCategory.homologyFunctor (Spec R).Modules 0
+  let S := (DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)
+  obtain ⟨Φ⟩ : Nonempty (T ⋙ H ≅
+      DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0 ⋙ tilde.functor R) :=
+    ⟨(tilde.functor R).mapDerivedCategoryHomologyIso 0⟩
+  obtain ⟨ι⟩ : Nonempty (DerivedCategory.Q.obj (structureSheafSingleComplex R) ≅ T.obj S) :=
+    ⟨(DerivedCategory.Q.mapIso (tildeSingleSelfIso R)).symm ≪≫
+      ((tilde.functor R).mapDerivedCategoryFactors.app
+        (((CochainComplex.singleFunctors (ModuleCat.{u} R)).functor 0).obj
+          (ModuleCat.of R R))).symm⟩
+  refine ⟨_, (Φ.app E).symm ≪≫ H.mapIso hEG, (tilde.functor R).map
+    ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).inv.app
+      (ModuleCat.of R R)) ≫ Φ.inv.app S ≫ H.map ι.inv, fun m ↦ ?_⟩
+  obtain ⟨σ, hσ⟩ := (DerivedCategory.homologyFromSingleAddEquiv (ModuleCat.of R R) E 0).surjective
+    (ModuleCat.ofHom (LinearMap.toSpanSingleton R _ m))
+  refine ⟨ι.hom ≫ T.map σ ≫ hEG.hom, ?_⟩
+  have hnat := Φ.inv.naturality_assoc σ (H.map hEG.hom)
+  rw [← hσ]
+  refine (congrArg (· ≫ _) ((tilde.functor R).map_comp _ _)).trans ?_
+  simp only [Category.assoc, Iso.trans_hom, Iso.symm_hom, Iso.app_inv, Functor.mapIso_hom]
+  refine congrArg (_ ≫ ·) (hnat.trans (congrArg (_ ≫ ·) ?_))
+  exact (H.map_comp _ _).symm.trans
+    ((H.map_comp _ _).symm.trans (congrArg H.map (ι.inv_hom_id_assoc _))).symm
 
-`H⁰(G)` is the sheaf associated to a finite `R`-module, by [Stacks, Tag 01PB]; a finite
-generating family of that module gives, through
-`DerivedCategory.homologyFromSingleAddEquiv`, finitely many morphisms `𝒪_{Spec R}[0] ⟶ G` which
-are jointly epimorphic on `H⁰`; each factors through a sheafified Koszul complex, and
-`AlgebraicGeometry.PerfectApproximation.exists_isAdmissible_epi_homology_of_fin` replaces the
-finite family by a single morphism. -/
+/-- Let `G` be an object of `D(𝒪_{Spec R})` with quasi-coherent cohomology and `H⁰(G)` of finite
+type, such that every morphism `𝒪_{Spec R} ⟶ G` factors through the Koszul complex of powers of
+`f₁, …, f_r`. Then there are a perfect object `P` with cohomology supported on `V(f₁, …, f_r)` and
+zero in positive degrees, and a morphism `P ⟶ G` that is an epimorphism on `H⁰`. -/
 theorem exists_isAdmissible_epi_homology_zero
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (f : Fin r → R) :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -555,108 +436,30 @@ theorem exists_isAdmissible_epi_homology_zero
             IsZero ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj P)) ∧
           ∃ α : P ⟶ G, Epi ((DerivedCategory.homologyFunctor (Spec R).Modules 0).map α) := by
   intro _inst G hqc hlift hft
-  classical
-  obtain ⟨E, ⟨hEG⟩⟩ := exists_iso_mapDerivedCategory_tilde_of_isQuasicoherent_standard G hqc
-  have : PreservesFiniteLimits (tilde.functor R) := AlgebraicGeometry.tilde.preservesFiniteLimits R
-  have : PreservesFiniteColimits (tilde.functor R) := preservesFiniteColimits_tildeFunctor R
-  set M₀ := (DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).obj E with hM₀
-  obtain ⟨Φ⟩ : Nonempty ((tilde.functor R).mapDerivedCategory ⋙
-      DerivedCategory.homologyFunctor (Spec R).Modules 0 ≅
-    DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0 ⋙ tilde.functor R) :=
-    ⟨mapDerivedCategoryCompHomologyFunctorIso (tilde.functor R) 0⟩
-  obtain ⟨ν, hνh⟩ : ∃ ν : (tilde.functor R).obj M₀ ≅
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).obj G,
-      ν.hom = Φ.inv.app E ≫
-        (DerivedCategory.homologyFunctor (Spec R).Modules 0).map hEG.hom :=
-    ⟨(Φ.app E).symm ≪≫
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).mapIso hEG, rfl⟩
+  obtain ⟨M, ν, θ, hθ⟩ := exists_iso_homology_zero_of_isQuasicoherent G hqc
   have := hft
-  have hfin : Module.Finite R M₀ := (tilde_isFiniteType_iff M₀).1
+  have hfin : Module.Finite R M := (tilde_isFiniteType_iff M).1
     (DCAG.SheafOfModules.isFiniteType_of_iso.{u} ν.symm)
-  obtain ⟨k, g, hg⟩ := Module.Finite.exists_fin (R := (R : Type u)) (M := (M₀ : Type u))
-  obtain ⟨σ, hσ⟩ : ∃ σ : Fin k → ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-      (ModuleCat.of R R) ⟶ E), ∀ j : Fin k,
-      (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).inv.app
-          (ModuleCat.of R R) ≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).map (σ j) =
-      ModuleCat.ofHom (LinearMap.toSpanSingleton R M₀ (g j)) :=
-    ⟨fun j => (DerivedCategory.homologyFromSingleAddEquiv (ModuleCat.of R R) E 0).symm _,
-      fun j => (DerivedCategory.homologyFromSingleAddEquiv
-        (ModuleCat.of R R) E 0).apply_symm_apply _⟩
-  obtain ⟨ι⟩ : Nonempty (DerivedCategory.Q.obj (structureSheafSingleComplex R) ≅
-      (tilde.functor R).mapDerivedCategory.obj
-        ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R))) :=
-    ⟨(DerivedCategory.Q.mapIso (tildeSingleSelfIso R)).symm ≪≫
-      ((tilde.functor R).mapDerivedCategoryFactors.app
-        (((CochainComplex.singleFunctors (ModuleCat.{u} R)).functor 0).obj
-          (ModuleCat.of R R))).symm⟩
-  have hlift : ∀ j : Fin k, ∃ e : ℕ,
-      ∃ t : DerivedCategory.Q.obj (koszulPowerTildeComplex f e) ⟶ G,
-      PerfectApproximation.IsAdmissible (Spec R) (PrimeSpectrum.zeroLocus (Set.range f))
-          (DerivedCategory.Q.obj (koszulPowerTildeComplex f e)) ∧
-        ι.hom ≫ (tilde.functor R).mapDerivedCategory.map (σ j) ≫ hEG.hom =
-          DerivedCategory.Q.map (koszulPowerUnitTilde f e) ≫ t := fun j => hlift _
-  choose ee tt hadm hfact using hlift
+  obtain ⟨k, g, hg⟩ := Module.Finite.exists_fin (R := (R : Type u)) (M := (M : Type u))
+  choose s hs using fun j ↦ hθ (g j)
+  choose e t hadm hfact using fun j ↦ hlift (s j)
   refine PerfectApproximation.exists_isAdmissible_epi_homology_of_fin (Spec R)
     (PrimeSpectrum.zeroLocus (Set.range f)) 0 G k
-    (fun j => DerivedCategory.Q.obj (koszulPowerTildeComplex f (ee j))) hadm
-    (fun j i hi => isZero_homology_Q_obj_tildeComplex_extend_seqComplex
-      (fun i => f i ^ (ee j + 1)) i hi) tt ?_
-  intro Y h₁ h₂ hh
+    (fun j ↦ DerivedCategory.Q.obj (koszulPowerTildeComplex f (e j))) hadm
+    (fun j i hi ↦ isZero_homology_Q_obj_tildeComplex_extend_seqComplex
+      (fun i ↦ f i ^ (e j + 1)) i hi) t fun Y h₁ h₂ hh ↦ ?_
   rw [← cancel_epi ν.hom]
-  refine eq_of_comp_map_tilde_toSpanSingleton M₀ g hg _ _ fun j => ?_
-  have hnat : ∀ {Z : (Spec R).Modules}
-      (h : (DerivedCategory.homologyFunctor (Spec R).Modules 0).obj
-        ((tilde.functor R).mapDerivedCategory.obj E) ⟶ Z),
-      (tilde.functor R).map ((DerivedCategory.homologyFunctor (ModuleCat.{u} R) 0).map (σ j)) ≫
-          Φ.inv.app E ≫ h =
-        Φ.inv.app ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-          (ModuleCat.of R R)) ≫
-        (DerivedCategory.homologyFunctor (Spec R).Modules 0).map
-          ((tilde.functor R).mapDerivedCategory.map (σ j)) ≫ h := by
-    intro Z h
-    rw [← Category.assoc, ← Category.assoc]
-    congr 1
-    exact Φ.inv.naturality (σ j)
-  have hstar : (DerivedCategory.homologyFunctor (Spec R).Modules 0).map
-        ((tilde.functor R).mapDerivedCategory.map (σ j)) ≫
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).map hEG.hom =
-    (DerivedCategory.homologyFunctor (Spec R).Modules 0).map ι.inv ≫
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).map
-        (DerivedCategory.Q.map (koszulPowerUnitTilde f (ee j))) ≫
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).map (tt j) := by
-    simp only [← Functor.map_comp]
-    congr 1
-    rw [← hfact j, Iso.inv_hom_id_assoc]
-  have key : (tilde.functor R).map
-        (ModuleCat.ofHom (LinearMap.toSpanSingleton R M₀ (g j))) ≫ ν.hom =
-      ((tilde.functor R).map
-          ((DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).inv.app
-            (ModuleCat.of R R)) ≫
-        Φ.inv.app ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-          (ModuleCat.of R R)) ≫
-        (DerivedCategory.homologyFunctor (Spec R).Modules 0).map ι.inv ≫
-        (DerivedCategory.homologyFunctor (Spec R).Modules 0).map
-          (DerivedCategory.Q.map (koszulPowerUnitTilde f (ee j)))) ≫
-      (DerivedCategory.homologyFunctor (Spec R).Modules 0).map (tt j) := by
-    rw [← hσ j, (tilde.functor R).map_comp, hνh, Category.assoc, hnat, hstar]
-    simp only [Category.assoc]
-  rw [← Category.assoc, ← Category.assoc, key]
-  simp only [Category.assoc]
-  rw [hh j]
+  refine eq_of_comp_map_tilde_toSpanSingleton M g hg _ _ fun j ↦ ?_
+  rw [reassoc_of% hs j, reassoc_of% hs j, hfact j, Functor.map_comp, Category.assoc,
+    Category.assoc, hh j]
 
 /-! ### The one-step construction in an arbitrary degree -/
 
-/-- **The one-step construction of [Stacks, Tag 08EQ], from the Koszul lift.** Let
-`f₁, …, f_r ∈ R`, let `F` be an object of `D(𝒪_{Spec R})` with quasi-coherent cohomology which is
-`m`-pseudo-coherent, let `t ≥ m` be a degree above which the cohomology of `F` vanishes, and
-suppose every morphism `𝒪[0] ⟶ F[t]` factors through a sheafified Koszul complex on powers of
-the `f_i`. Then there is a perfect object supported on `V(f₁, …, f_r)`, with the same vanishing,
-mapping to `F` by an epimorphism on `H^t`.
-
-The cohomology sheaf `H^t(F)` is of finite type by [Stacks, Tag 08DN], so
-`DCAG.AffineTilde.exists_isAdmissible_epi_homology_zero` applies to `F[t]`; shifting the
-resulting morphism back by `-t` turns the epimorphism on `H⁰` into one on `H^t`. -/
+/-- Let `F` be an object of the class `ApproximationClass (Spec R) V(f₁, …, f_r) m b` with
+`Hⁱ(F) = 0` for all `i > t`, where `t ≥ m`, such that every morphism `𝒪_{Spec R} ⟶ F[t]` factors
+through the Koszul complex of powers of `f₁, …, f_r`. Then there are a perfect object `P` with
+cohomology supported on `V(f₁, …, f_r)` and zero above the degree `t`, and a morphism `P ⟶ F` that
+is an epimorphism on `Hᵗ`. -/
 theorem exists_isAdmissible_epi_homology_of_lift
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (f : Fin r → R) (m b : ℤ) :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -679,49 +482,35 @@ theorem exists_isAdmissible_epi_homology_of_lift
           ∃ α : P ⟶ F, Epi ((DerivedCategory.homologyFunctor (Spec R).Modules t).map α) := by
   intro _inst F hF t hmt hvanF hlift
   obtain ⟨hqc, hpc, -⟩ := hF
-  have hqcG := AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_shift
-    (Spec R) hqc t
   let _instOX : HasDerivedCategory.{u + 1}
     (StrictlyPerfect.OXMod.{u, u} (Spec R).toRingedSpace) := _inst
   have hftF : _root_.SheafOfModules.IsFiniteType.{u, u, u}
       ((DerivedCategory.homologyFunctor (Spec R).Modules t).obj F) :=
     RingedSpace.isFiniteType_homology_of_isPseudoCoherentFrom
       (X := (Spec R).toRingedSpace) F t (hpc.mono hmt) hvanF
-  have hft0 : _root_.SheafOfModules.IsFiniteType.{u, u, u}
-      ((DerivedCategory.homologyFunctor (Spec R).Modules 0).obj (F⟦t⟧)) := by
-    have := hftF
-    exact DCAG.SheafOfModules.isFiniteType_of_iso.{u}
-      ((AlgebraicGeometry.PerfectApproximation.homologyShiftIso
-        (Spec R).Modules t 0 t (by ring)).app F).symm
-  obtain ⟨P₀, hadm₀, hvan₀, α₀, hepi₀⟩ :=
-    exists_isAdmissible_epi_homology_zero f (F⟦t⟧) hqcG hlift hft0
-  have hΘ := AlgebraicGeometry.PerfectApproximation.homologyShiftIso
-    (Spec R).Modules (-t) t 0 (by ring)
-  refine ⟨P₀⟦(-t : ℤ)⟧,
-    AlgebraicGeometry.PerfectApproximation.isAdmissible_shift (Spec R) _ hadm₀ (-t),
-    fun i hi => (hvan₀ (-t + i) (by omega)).of_iso
-      ((AlgebraicGeometry.PerfectApproximation.homologyShiftIso (Spec R).Modules
-        (-t) i (-t + i) rfl).app P₀),
-    α₀⟦(-t : ℤ)⟧' ≫ (shiftFunctorCompIsoId (DerivedCategory (Spec R).Modules) t (-t)
+  have hft : _root_.SheafOfModules.IsFiniteType.{u, u, u}
+      ((DerivedCategory.homologyFunctor (Spec R).Modules 0).obj (F⟦t⟧)) :=
+    DCAG.SheafOfModules.isFiniteType_of_iso.{u}
+      ((DCAG.HomologyShift.homologyShiftIso (Spec R).Modules t 0 t (by ring)).app F).symm
+  obtain ⟨P, hP, hvan, α, hα⟩ := exists_isAdmissible_epi_homology_zero f (F⟦t⟧)
+    (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_shift (Spec R) hqc t) hlift hft
+  have e := DCAG.HomologyShift.homologyShiftIso (Spec R).Modules (-t) t 0 (by ring)
+  refine ⟨P⟦(-t : ℤ)⟧,
+    AlgebraicGeometry.PerfectApproximation.isAdmissible_shift (Spec R) _ hP (-t),
+    fun i hi ↦ (hvan (-t + i) (by lia)).of_iso
+      ((DCAG.HomologyShift.homologyShiftIso (Spec R).Modules (-t) i (-t + i) rfl).app P),
+    α⟦(-t : ℤ)⟧' ≫ (shiftFunctorCompIsoId (DerivedCategory (Spec R).Modules) t (-t)
       (add_neg_cancel t)).hom.app F, ?_⟩
-  have hshift : (DerivedCategory.homologyFunctor (Spec R).Modules t).map (α₀⟦(-t : ℤ)⟧') =
-      ((hΘ.app P₀).hom ≫
-        (DerivedCategory.homologyFunctor (Spec R).Modules 0).map α₀) ≫
-      (hΘ.app (F⟦t⟧)).symm.hom := (Iso.eq_comp_inv _).2 (hΘ.hom.naturality α₀)
-  rw [Functor.map_comp, hshift]
+  have h : (DerivedCategory.homologyFunctor (Spec R).Modules t).map (α⟦(-t : ℤ)⟧') =
+      ((e.app P).hom ≫ (DerivedCategory.homologyFunctor (Spec R).Modules 0).map α) ≫
+        (e.app (F⟦t⟧)).symm.hom := (Iso.eq_comp_inv _).2 (e.hom.naturality α)
+  rw [Functor.map_comp, h]
   infer_instance
 
-/-- **The one-step construction of [Stacks, Tag 08EQ].** Let `f₁, …, f_r ∈ R`, let `F` be an
-object of the class of [Stacks, Tag 08EQ] for `T = V(f₁, …, f_r)` and the degree `m`, and let
-`t ≥ m` be a degree above which the cohomology of `F` vanishes. Then there is a perfect object
-supported on `T`, with the same vanishing, mapping to `F` by an epimorphism on `H^t`.
-
-This is the hypothesis `hstep` of
-`AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep_approximationClass`. The
-cohomology of `F[t]` in the degrees `-r + 1, …, 0` is that of `F` in the degrees
-`t - r + 1, …, t`, and therefore supported on `T`, so
-`DCAG.AffineTilde.exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology` supplies
-the lift of `DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_lift`. -/
+/-- Let `F` be an object of the class `ApproximationClass (Spec R) V(f₁, …, f_r) m (m - r + 1)` with
+`Hⁱ(F) = 0` for all `i > t`, where `t ≥ m`. Then there are a perfect object `P` with cohomology
+supported on `V(f₁, …, f_r)` and zero above the degree `t`, and a morphism `P ⟶ F` that is an
+epimorphism on `Hᵗ`. -/
 theorem exists_isAdmissible_epi_homology_of_approximationClass
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] (f : Fin r → R) (m : ℤ) :
     let _inst : HasDerivedCategory (Spec R).Modules := HasDerivedCategory.standard _
@@ -738,14 +527,14 @@ theorem exists_isAdmissible_epi_homology_of_approximationClass
             IsZero ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj P)) ∧
           ∃ α : P ⟶ F, Epi ((DerivedCategory.homologyFunctor (Spec R).Modules t).map α) := by
   intro _inst F hF t hmt hvanF
-  refine exists_isAdmissible_epi_homology_of_lift f m _ F hF t hmt hvanF fun s => ?_
+  refine exists_isAdmissible_epi_homology_of_lift f m _ F hF t hmt hvanF fun s ↦ ?_
   obtain ⟨hqc, -, hsupp⟩ := hF
   have hvanG : ∀ n : ℤ, -(r : ℤ) + 1 ≤ n → n ≤ 0 → ∀ x : PrimeSpectrum R,
       x ∉ PrimeSpectrum.zeroLocus (Set.range f) →
       IsZero (TopCat.Presheaf.stalk
         (((DerivedCategory.homologyFunctor (Spec R).Modules n).obj (F⟦t⟧)).val.presheaf) x) :=
-    fun n hn hn' x hx => AlgebraicGeometry.PerfectApproximation.isZero_stalk_homology_shift
-      (Spec R) t n (hsupp (t + n) (by omega) x hx)
+    fun n hn hn' x hx ↦ AlgebraicGeometry.PerfectApproximation.isZero_stalk_homology_shift
+      (Spec R) t n (hsupp (t + n) (by lia) x hx)
   exact exists_isAdmissible_koszulPowerTilde_lift_of_isZero_stalk_homology f (F⟦t⟧)
     (AlgebraicGeometry.PerfectApproximation.isQuasicoherent_homology_shift (Spec R) hqc t)
     hvanG s
@@ -758,19 +547,10 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **Approximation for a closed subset cut out by `r` equations.** Let `R` be a commutative
-ring, let `f₁, …, f_r ∈ R` and let `T = V(f₁, …, f_r)`, so that `Spec R ∖ T` is the union of the
-`r` basic
-opens `D(f_i)`. Approximation holds for every triple `(T, E, m)` with `E` of quasi-coherent
-cohomology such that `E` is `m`-pseudo-coherent and the cohomology of `E` is supported on `T` in
-all degrees `≥ m - r + 1`.
-
-The cohomology of `E` is bounded above because `Spec R` is quasi-compact and `E` is
-`m`-pseudo-coherent, so the induction of
-`AlgebraicGeometry.PerfectApproximation.approximationHolds_of_oneStep_approximationClass` applies,
-with its one-step hypothesis discharged by
-`DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_approximationClass`. -/
-theorem approximationHolds_of_zeroLocus (R : CommRingCat.{u}) {r : ℕ} (f : Fin r → R)
+/-- Let `f₁, …, f_r ∈ R` and `T = V(f₁, …, f_r)`. Approximation holds for `(T, E, m)` if `E` in
+`D(𝒪_{Spec R})` has quasi-coherent cohomology, is `m`-pseudo-coherent and has cohomology supported
+on `T` in the degrees `≥ m - r + 1`. -/
+theorem hasPerfectApproximation_of_zeroLocus (R : CommRingCat.{u}) {r : ℕ} (f : Fin r → R)
     (E : DerivedCategory.{u + 1} (Spec R).Modules) (m : ℤ)
     (hqc : ∀ i : ℤ,
       ((DerivedCategory.homologyFunctor (Spec R).Modules i).obj E).IsQuasicoherent)
@@ -779,7 +559,7 @@ theorem approximationHolds_of_zeroLocus (R : CommRingCat.{u}) {r : ℕ} (f : Fin
       x ∉ PrimeSpectrum.zeroLocus (Set.range f) →
       IsZero (TopCat.Presheaf.stalk (X := Spec R)
         (((DerivedCategory.homologyFunctor (Spec R).Modules i).obj E).val.presheaf) x)) :
-    ApproximationHolds (Spec R) (PrimeSpectrum.zeroLocus (Set.range f)) E m := by
+    HasPerfectApproximation (Spec R) (PrimeSpectrum.zeroLocus (Set.range f)) E m := by
   let _instOX : HasDerivedCategory.{u + 1}
     (StrictlyPerfect.OXMod.{u, u} (Spec R).toRingedSpace) := inferInstance
   let _instM : HasDerivedCategory.{u + 1} (ModuleCat.{u} R) := HasDerivedCategory.standard _
@@ -787,29 +567,22 @@ theorem approximationHolds_of_zeroLocus (R : CommRingCat.{u}) {r : ℕ} (f : Fin
     inferInstanceAs (CompactSpace (Spec R))
   obtain ⟨b, hb⟩ := RingedSpace.exists_isZero_homology_of_isPseudoCoherentFrom
     (X := (Spec R).toRingedSpace) E m hpc
-  exact approximationHolds_of_oneStep_approximationClass (Spec R)
+  exact hasPerfectApproximation_of_oneStep_approximationClass (Spec R)
     (PrimeSpectrum.zeroLocus (Set.range f)) m (m - (r : ℤ) + 1)
-    (fun F hF t hmt hvan =>
+    (fun F hF t hmt hvan ↦
       DCAG.AffineTilde.exists_isAdmissible_epi_homology_of_approximationClass
         f m F hF t hmt hvan)
-    E ⟨hqc, hpc, hsupp⟩ (b - 1) (fun i hi => hb i (by omega))
+    E ⟨hqc, hpc, hsupp⟩ (b - 1) (fun i hi ↦ hb i (by lia))
 
-/-- **Approximation by perfect complexes holds on `Spec R`.** This is the second assertion of
-[Stacks, Tag 08EQ] for `X = Spec R`.
-
-A closed subset of `Spec R` with retrocompact complement is the zero locus of a finite subset of
-`R`, by [Stacks, Tag 00E8]; taking for the integer of [Stacks, Tag 08EN] the cardinality of that
-subset, the hypotheses of
-`AlgebraicGeometry.PerfectApproximation.approximationHolds_of_zeroLocus` follow from those of
-[Stacks, Tag 08EN] because `m`-pseudo-coherence is monotone in `m`. -/
-theorem approximationByPerfectComplexes_spec (R : CommRingCat.{u}) :
-    ApproximationByPerfectComplexes (Spec R) := by
+/-- Approximation by perfect complexes holds on `Spec R`. -/
+theorem hasApproximationByPerfectComplexes_spec (R : CommRingCat.{u}) :
+    HasApproximationByPerfectComplexes (Spec R) := by
   classical
   intro T hT hTc
   obtain ⟨s, hs⟩ := PrimeSpectrum.isCompact_isOpen_iff.1 ⟨hTc.isCompact, hT.isOpen_compl⟩
-  set f : Fin s.card → R := fun i => (s.equivFin.symm i : R) with hf
+  set f : Fin s.card → R := fun i ↦ (s.equivFin.symm i : R) with hf
   have hrange : Set.range f = (↑s : Set R) := by
-    refine Set.eq_of_subset_of_subset ?_ fun x hx => ?_
+    refine Set.eq_of_subset_of_subset ?_ fun x hx ↦ ?_
     · rintro _ ⟨i, rfl⟩
       simp [hf]
     · exact ⟨s.equivFin ⟨x, hx⟩, by simp [hf]⟩
@@ -817,11 +590,9 @@ theorem approximationByPerfectComplexes_spec (R : CommRingCat.{u}) :
     rw [hrange]
     ext x
     exact (not_iff_not.1 (Set.ext_iff.1 hs x)).symm
-  refine ⟨(s.card : ℤ), fun E m hqc hpc hsupp => ?_⟩
+  refine ⟨(s.card : ℤ), fun E m hqc hpc hsupp ↦ ?_⟩
   rw [hTz]
-  exact approximationHolds_of_zeroLocus R f E m hqc (hpc.mono (by omega))
-    fun i hi x hx => hsupp i x (by omega) (hTz ▸ hx)
+  exact hasPerfectApproximation_of_zeroLocus R f E m hqc (hpc.mono (by lia))
+    fun i hi x hx ↦ hsupp i x (by lia) (hTz ▸ hx)
 
 end AlgebraicGeometry.PerfectApproximation
-
-end

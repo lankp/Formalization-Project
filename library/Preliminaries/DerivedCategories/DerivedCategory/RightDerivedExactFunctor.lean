@@ -2,22 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedExactFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 
-/-! # Higher right derived functors of an exact functor vanish
-
-An additive functor `F : A ⥤ B` between abelian categories that preserves finite limits and
-finite colimits has `R ⁿ F = 0` for every `n > 0`.
+/-!
+# The higher right derived functors of an exact functor vanish
 
 ## Main results
 
-* `CategoryTheory.Functor.isZero_rightDerived_of_exact`: `R ⁿ F (X) = 0` for `n > 0` when `F`
-  is exact.
+* `CategoryTheory.Functor.isZero_rightDerived_of_exact`: `Rⁿ F (X) = 0` for `n > 0` and `F` exact.
 -/
 
 @[expose] public noncomputable section
@@ -32,9 +30,7 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   [Abelian A] [Abelian B] [HasInjectiveResolutions A]
   (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- **An exact functor has vanishing higher right derived functors.** For an additive functor
-`F : A ⥤ B` of abelian categories preserving finite limits and finite colimits,
-`R ⁿ F (X) = 0` for every object `X` and every `n > 0`. -/
+/-- For an exact functor `F` of abelian categories, `Rⁿ F (X) = 0` for all `n > 0`. -/
 theorem isZero_rightDerived_of_exact (X : A) (n : ℕ) (hn : 0 < n) :
     IsZero ((F.rightDerived n).obj X) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'

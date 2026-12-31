@@ -2,23 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/UnitEndomorphisms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
-public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.LocallyFree
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Order.Int.ConditionallyCompleteOrder
 public import Preliminaries.Categories.Preadditive.RetractsOfFiniteFree
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Endomorphisms of the structure sheaf on a site with a terminal object
-
-Let `O` be a sheaf of commutative rings on a site with a terminal object `T`. An endomorphism of
-`O` as a module over itself is determined by the image of `1` over `T`, so evaluation at `1`
-identifies `End(O)` with the ring `O(T)` of global sections. The free module `O^{⊕n}` is the
-biproduct of `n` copies of `O`, so a direct summand of a finite free module is a retract of a
-finite biproduct of copies of `O`.
+# Finite biproducts of sheaves of modules
 -/
 
 @[expose] public noncomputable section
@@ -36,5 +38,3 @@ instance (R : Sheaf J RingCat.{u}) : HasFiniteBiproducts (_root_.SheafOfModules.
   HasFiniteBiproducts.of_hasFiniteProducts
 
 end DCAG.SheafOfModules
-
-end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Cech/AlternatingAugmentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -32,20 +32,6 @@ the sections over `U` to degree zero of the alternating Čech complex is the *au
   `DCAG.Cech.alternatingCechAugmentation_d`: the augmentation is annihilated by the Čech
   differential, on cochains and as a morphism of complexes.
 
-## Implementation notes
-
-A degree-zero cochain is indexed by `Fin 1 → I`, so the alternating condition is vacuous: any
-two indices of a one-element tuple agree, which both halves of `CechCochains.IsAlternating`
-exploit. Only containment of every member of the family in `U` is needed; no covering
-hypothesis occurs, and the member equal to `U` that makes the augmented complex contractible
-is required only by the contractibility statement.
-
-The augmenting object is taken in the universe of the cochain groups, which may be larger
-than the universe of the values of `F`, hence the `ULift`.
-
-The cochain-level operations are those of Tag 01FJ and the alternating complex is that of
-Tag 01FH.
-
 ## References
 
 * [Stacks Project, Tag 0G6T](https://stacks.math.columbia.edu/tag/0G6T)
@@ -72,8 +58,7 @@ def cechDegreeZeroRestriction (X : TopCat.{u})
         map_add' := fun _ _ ↦ rfl })
 
 /-- The restriction of a section of `F` over `U` to the members of the family is an
-alternating cochain: a degree-zero index tuple has a single entry, so no two of its indices
-can differ. -/
+alternating cochain. -/
 lemma cechDegreeZeroRestriction_isAlternating (X : TopCat.{u})
     (F : TopCat.Presheaf Ab.{w} X) {I : Type v} {U : Opens X}
     (V : I → Opens X) (hV : ∀ j, V j ≤ U)
@@ -82,8 +67,7 @@ lemma cechDegreeZeroRestriction_isAlternating (X : TopCat.{u})
   ⟨fun _ hσ ↦ (hσ fun a b _ ↦ Subsingleton.elim (α := Fin 1) a b).elim,
     fun _ a b hab ↦ (hab (Subsingleton.elim (α := Fin 1) a b)).elim⟩
 
-/-- The Čech differential kills the restriction of a section over `U`: the two faces of a
-degree-one index tuple both restrict that section along the same inclusion. -/
+/-- The Čech differential kills the restriction of a section over `U`. -/
 lemma cechDegreeZeroRestriction_d (X : TopCat.{u})
     (F : TopCat.Presheaf Ab.{w} X) {I : Type v} {U : Opens X}
     (V : I → Opens X) (hV : ∀ j, V j ≤ U)
@@ -116,7 +100,7 @@ noncomputable def alternatingCechAugmentation (X : TopCat.{u})
       (cechDegreeZeroRestriction_isAlternating X F V hV)
 
 /-- The augmentation composed with the first differential of the alternating Čech complex is
-zero, so it is a map of complexes into the complex augmented in degree zero. -/
+zero. -/
 @[reassoc]
 lemma alternatingCechAugmentation_d (X : TopCat.{u})
     (F : TopCat.Presheaf Ab.{w} X) {I : Type v} {U : Opens X}

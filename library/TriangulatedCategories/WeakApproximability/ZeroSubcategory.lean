@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import TriangulatedCategories.WeakApproximability.Closure
 public import TriangulatedCategories.WeakApproximability.CompactThick
 
 /-!
@@ -122,19 +123,25 @@ def ZeroSubcategory.tStructure : TStructure (ZeroSubcategory C) where
   exists_triangle_zero_one X :=
     ⟨X, X, trivial, trivial, 𝟙 X, 0, 0, ZeroSubcategory.mem_distTriang _⟩
 
+/-- Every object of `ZeroSubcategory C` is in the aisles of its `t`-structure. -/
+@[simp]
+theorem ZeroSubcategory.tStructure_le (n : ℤ) : (ZeroSubcategory.tStructure C).le n = ⊤ := rfl
+
 /-- **Non-vacuity of Definition 2.1**: `(G, ZeroSubcategory.tStructure C, 1)` satisfies the
 conditions of weak approximation data on `ZeroSubcategory C`, for every object `G`. -/
 theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
     IsWeakApproximationData.{w} G (ZeroSubcategory.tStructure C) 1 where
   A_pos := one_pos
   G_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero _)
-  G_isZeroDetecting := fun {E} _ ↦ ZeroSubcategory.isZero E
+  G_isZeroDetecting := isZeroDetecting_iff.mpr fun {E} _ ↦ ZeroSubcategory.isZero E
   G_mem_le := trivial
   hom_vanishing := fun _ _ ↦ (ZeroSubcategory.isZero _).eq_of_src _ _
   exists_triangle F _ :=
     ⟨G, F, 0, 𝟙 F, 0, ZeroSubcategory.mem_distTriang _,
-      ObjectProperty.le_retractClosure _ _
-        (Coprod.of_mem _ (shiftInterval_self _ (by lia) (by lia))), trivial⟩
+      by
+        rw [envelope_eq_retractClosure]
+        exact ObjectProperty.le_retractClosure _ _
+          (Coprod.of_mem _ (shiftInterval_self _ (by lia) (by lia))), trivial⟩
 
 /-- Weak approximation data on `ZeroSubcategory C` (generator `0`, `A = 1`), for every coproduct
 universe `w`. -/
@@ -147,7 +154,7 @@ def ZeroSubcategory.weakApproximationData :
 
 /-- `ZeroSubcategory C` is weakly approximable for every coproduct universe `w`. -/
 theorem ZeroSubcategory.isWeaklyApproximable : IsWeaklyApproximable.{w} (ZeroSubcategory C) :=
-  ⟨ZeroSubcategory.weakApproximationData C⟩
+  (isWeaklyApproximable_iff _).mpr ⟨ZeroSubcategory.weakApproximationData C⟩
 
 /-- The morphism types of `ZeroSubcategory C` are subsingletons, hence `w`-small for every `w`. -/
 instance : LocallySmall.{w} (ZeroSubcategory C) where

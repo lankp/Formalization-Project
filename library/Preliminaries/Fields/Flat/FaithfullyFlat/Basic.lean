@@ -2,18 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/RingTheory/Flat/FaithfullyFlat/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; the docstrings.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.RingTheory.TensorProduct.Basic
 
-/-! Stacks 0H7K: existence of a common field extension. Given two field extensions
-`E/K` and `F/K`, the quotient of `E ⊗[K] F` by a maximal ideal is a field over which
-both `E` and `F` embed compatibly with the structure maps from `K`. The Lean
-statement is more general (it asks only for `[Nontrivial (E ⊗[K] F)]`), which is
-automatic in the field case via `Module.FaithfullyFlat.lTensor_nontrivial`. -/
+/-!
+# Common extensions of two fields
+
+## Main results
+
+* `exists_common_extension`: two extensions of a field embed into a third.
+
+## References
+
+* [Stacks Project, Tag 0H7K](https://stacks.math.columbia.edu/tag/0H7K)
+-/
 
 @[expose] public section
 
@@ -23,10 +29,8 @@ open scoped TensorProduct
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **Stacks Lemma 0H7K**: Given two field extensions E/K and F/K, there exists a common field
-extension M/K with K-algebra maps E → M and F → M. (The Lean statement is more general but will
-apply where `[Field K] [Field E] [Field F]` by virtue of Mathlib instance
-`Module.FaithfullyFlat.lTensor_nontrivial`.) -/
+/-- Two algebras `E` and `F` over `K` with `E ⊗[K] F ≠ 0`, for instance two field extensions of a
+field `K`, have maps of `K`-algebras to a common field `M`. -/
 @[stacks 0H7K]
 theorem exists_common_extension (K : Type u) (E : Type v) (F : Type w) [CommSemiring K]
     [CommRing E] [CommSemiring F] [Algebra K E] [Algebra K F] [Nontrivial (E ⊗[K] F)] :
@@ -34,5 +38,3 @@ theorem exists_common_extension (K : Type u) (E : Type v) (F : Type w) [CommSemi
     IsScalarTower K E M ∧ IsScalarTower K F M := by
   let ⟨m, _⟩ := Ideal.exists_maximal (E ⊗[K] F)
   refine ⟨E ⊗[K] F ⧸ m, Ideal.Quotient.field m, ?_, ?_, ?_, ?_, ?_⟩ <;> infer_instance
-
-end

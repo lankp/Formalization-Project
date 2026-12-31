@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/RegularModuleCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,66 +12,39 @@ public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.DifferentialGradedAlgebra.Cohomology
 public import Preliminaries.DifferentialGradedAlgebra.Module.HasShift
 public import Preliminaries.DifferentialGradedAlgebra.Module.HomotopyClassOfClosedMap
-public import Preliminaries.DifferentialGradedAlgebra.Module.RegularModuleHom
+public import Preliminaries.DifferentialGradedAlgebra.Module.LeftOrthogonalAcyclic
 public import Preliminaries.DifferentialGradedAlgebra.Module.DerivedCategory
 public import Preliminaries.DifferentialGradedAlgebra.Module.Triangulated
 
-/-! # The cohomology of a differential graded algebra computes its derived endomorphisms
+/-!
+# The cohomology of `A` and the endomorphisms of `A` in the derived category
 
-Let `(A, d)` be a differential graded algebra over a commutative ring `R`, regarded as a right
-differential graded module over itself. A degree-`k` homogeneous right `A`-linear endomorphism of
-the regular module is left multiplication by its value at the unit, so such an endomorphism is
-closed for the Hom differential exactly when that value is a cocycle, and is a boundary exactly
-when it is a coboundary. By Tag 09LC this makes the degree-`k` cohomology of `A` the set of
-homotopy classes of homomorphisms `A ⟶ A[k]`; and since every shift of the regular module is
-orthogonal on the left to the acyclic modules (Tag 09K1), localizing at the quasi-isomorphisms
-changes nothing. The upshot is the canonical bijection
-$$H^k(A) \longrightarrow \Hom_{D(A, d)}(A, A[k]).$$
+Left multiplication by a cocycle of `A` of degree `k` is a homomorphism `A ⟶ A[k]` of right
+differential graded modules. This gives a bijection $$H^k(A) \longrightarrow \Hom_{D(A, d)}(A,
+A[k]).$$
 
 ## Main definitions
 
-* `DifferentialGradedModule.regularHomogeneousMul`: left multiplication by a homogeneous
-  element, as a homogeneous endomorphism of the regular module.
-* `DifferentialGradedModule.cohomologyToHomotopyCategory` and
-  `DifferentialGradedModule.cohomologyToDerivedCategory`: the canonical maps from `H^k(A)` to the
-  morphisms `A ⟶ A[k]` of the homotopy and of the derived category.
+* `DifferentialGradedModule.regularHomogeneousMul`: left multiplication by a homogeneous element
+* `DifferentialGradedModule.cohomologyToHomotopyCategory`,
+  `DifferentialGradedModule.cohomologyToDerivedCategory`: the maps to the homotopy category and to
+  the derived category
 
 ## Main results
 
-* `DifferentialGradedModule.cohomologyToHomotopyCategory_bijective` and
-  `DifferentialGradedModule.cohomologyToDerivedCategory_bijective`, packaged as the equivalence
-  `DifferentialGradedModule.cohomologyEquivDerivedHom`.
-
-## Implementation notes
-
-*What the bijection is used for.* This is the identification `H^k(A) ≃ Hom_{D(A, d)}(A, A[k])`
-through which hypothesis (2) of [Stacks, Tag 09R9] is read for the regular bimodule, and which
-enters the graded endomorphism comparison of that lemma; it is stated here for the algebra alone,
-with no bimodule in sight.
-
-*Indices.* The Hom differential raises the degree, so the boundary condition in degree `k` is
-about homogeneous maps of degree `k - 1`, whose differential has degree `k - 1 + 1`. Rather than
-transporting along `k - 1 + 1 = k`, every statement below is proved pointwise on elements of the
-algebra, where no index appears.
-
-As everywhere in this chapter's differential graded interface, the base ring, the algebra and the
-modules all live in a single universe `u`, following Stacks Tag 09JJ.
+* `DifferentialGradedModule.cohomologyToDerivedCategory_bijective`: the map to the derived category
+  is bijective
 
 ## References
 
-* [Stacks Project, Tag 09LC](https://stacks.math.columbia.edu/tag/09LC) for the dictionary
-  between closed homogeneous maps and homomorphisms into a shift,
-  [Tag 09K1](https://stacks.math.columbia.edu/tag/09K1) for the left orthogonality, and
-  [Tag 09R9](https://stacks.math.columbia.edu/tag/09R9) for the use made of the result.
+* [Stacks Project, Tag 09LC](https://stacks.math.columbia.edu/tag/09LC)
+* [Stacks Project, Tag 09K1](https://stacks.math.columbia.edu/tag/09K1)
+* [Stacks Project, Tag 09R9](https://stacks.math.columbia.edu/tag/09R9)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory DifferentialGraded
-
-/- This file is stated against the admissible-sequence pretriangulated structure of Tag 09KH,
-which is not an instance; it is activated here explicitly. -/
-attribute [local instance 10000] DifferentialGradedModule.instPretriangulatedHomotopyCategory'
 
 universe u
 
@@ -82,9 +56,9 @@ variable {R : Type u} [CommRing R] (A : DifferentialGradedAlgebra R)
 `A`-linear endomorphism of the regular module. -/
 def regularHomogeneousMul (k : ℤ) (a : A.grading k) :
     HomogeneousMap A (regularModule A) (regularModule A) k := by
-  refine ⟨{ toFun := fun b => (a : A.A) * b
-            map_add' := fun b c => mul_add _ b c
-            map_smul' := fun r b => mul_smul_comm r (a : A.A) b }, ⟨?_, ?_⟩⟩
+  refine ⟨{ toFun := fun b ↦ (a : A.A) * b
+            map_add' := fun b c ↦ mul_add _ b c
+            map_smul' := fun r b ↦ mul_smul_comm r (a : A.A) b }, ⟨?_, ?_⟩⟩
   · intro i b hb
     change (a : A.A) * b ∈ A.grading (i + k)
     simpa only [add_comm k i] using SetLike.mul_mem_graded a.property hb
@@ -114,7 +88,7 @@ unit. -/
 theorem regularHomogeneousMul_regularValueAtOne (k : ℤ)
     (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
     regularHomogeneousMul A k (regularValueAtOne A k f) = f := by
-  refine Subtype.ext (LinearMap.ext fun b => ?_)
+  refine Subtype.ext (LinearMap.ext fun b ↦ ?_)
   have h := f.2.2 b (1 : A.A)
   simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, one_mul] at h
   change (f.1 (1 : A.A)) * b = f.1 b
@@ -125,7 +99,7 @@ unit, is the differential of its value at the unit. -/
 theorem homogeneousMapDifferential_val_apply_one (k : ℤ)
     (f : HomogeneousMap A (regularModule A) (regularModule A) k) :
     (homogeneousMapDifferential A f).1 1 = A.d (f.1 1) := by
-  have hd : (regularModule A).d (1 : A.A) = 0 := algebraDifferential_one A
+  have hd : (regularModule A).d (1 : A.A) = 0 := A.d_one
   simp only [homogeneousMapDifferential_val, LinearMap.sub_apply, LinearMap.comp_apply,
     LinearMap.smul_apply, hd, map_zero, smul_zero, sub_zero]
 
@@ -145,7 +119,7 @@ theorem homogeneousMapDifferential_regularHomogeneousMul (k : ℤ) (a : A.gradin
 /-- The action of a cocycle is closed for the Hom differential. -/
 theorem homogeneousMapDifferential_regularHomogeneousMul_eq_zero (k : ℤ) (a : A.Cocycle k) :
     homogeneousMapDifferential A (regularHomogeneousMul A k a.1) = 0 := by
-  refine Subtype.ext (LinearMap.ext fun b => ?_)
+  refine Subtype.ext (LinearMap.ext fun b ↦ ?_)
   refine (homogeneousMapDifferential_regularHomogeneousMul A k a.1 b).trans ?_
   change A.d (a.1 : A.A) * b = (0 : A.A)
   rw [a.2, zero_mul]
@@ -166,7 +140,7 @@ theorem regularCocycleHom_toFun (k : ℤ) (a : A.Cocycle k) :
     (regularHomogeneousMul A k a.1)).mp
       (homogeneousMapDifferential_regularHomogeneousMul_eq_zero A k a)).choose_spec
 
-/-- Two cocycles act by the same morphism of the homotopy category exactly when they are
+/-- Two cocycles give the same morphism of the homotopy category if and only if they are
 cohomologous. -/
 theorem toHomotopyCategory_map_regularCocycleHom_eq_iff (k : ℤ) (a b : A.Cocycle k) :
     (toHomotopyCategory A).map (regularCocycleHom A k a) =
@@ -186,7 +160,7 @@ theorem toHomotopyCategory_map_regularCocycleHom_eq_iff (k : ℤ) (a b : A.Cocyc
       rw [mul_one, mul_one]
     exact h3.symm.trans h.symm
   · rintro ⟨c, hc⟩
-    refine ⟨regularHomogeneousMul A (k - 1) c, LinearMap.ext fun x => ?_⟩
+    refine ⟨regularHomogeneousMul A (k - 1) c, LinearMap.ext fun x ↦ ?_⟩
     refine (homogeneousMapDifferential_regularHomogeneousMul A (k - 1) c x).trans ?_
     change A.d (c : A.A) * x = (a.1 : A.A) * x - (b.1 : A.A) * x
     rw [← sub_mul, ← hc]
@@ -196,8 +170,8 @@ category from the regular module to its `k`-th shift. -/
 def cohomologyToHomotopyCategory (k : ℤ) :
     A.Cohomology k → ((toHomotopyCategory A).obj (regularModule A) ⟶
       (toHomotopyCategory A).obj ((regularModule A).shift k)) :=
-  Quotient.lift (fun a => (toHomotopyCategory A).map (regularCocycleHom A k a))
-    (fun a b h => (toHomotopyCategory_map_regularCocycleHom_eq_iff A k a b).mpr h)
+  Quotient.lift (fun a ↦ (toHomotopyCategory A).map (regularCocycleHom A k a))
+    (fun a b h ↦ (toHomotopyCategory_map_regularCocycleHom_eq_iff A k a b).mpr h)
 
 /-- On the class of a cocycle, the canonical map is the homotopy class of the action of that
 cocycle. -/
@@ -206,12 +180,12 @@ theorem cohomologyToHomotopyCategory_mk (k : ℤ) (a : A.Cocycle k) :
       (toHomotopyCategory A).map (regularCocycleHom A k a) :=
   rfl
 
-/-- **The cohomology of `A` is the homotopy classes of maps from `A` to its shifts.** -/
+/-- The map `H^k(A) → Hom_{K(A, d)}(A, A[k])` is bijective. -/
 theorem cohomologyToHomotopyCategory_bijective (k : ℤ) :
     Function.Bijective (cohomologyToHomotopyCategory A k) := by
-  refine ⟨fun x y => Quotient.inductionOn₂ x y fun a b h =>
+  refine ⟨fun x y ↦ Quotient.inductionOn₂ x y fun a b h ↦
     (DifferentialGradedAlgebra.Cohomology.mk_eq_mk_iff A k a b).mpr
-      ((toHomotopyCategory_map_regularCocycleHom_eq_iff A k a b).mp h), fun ψ => ?_⟩
+      ((toHomotopyCategory_map_regularCocycleHom_eq_iff A k a b).mp h), fun ψ ↦ ?_⟩
   obtain ⟨F, hF⟩ := exists_hom_shift_toHomotopyCategory_map_eq A ψ
   have hcocycle : A.d (regularValueAtOne A k (homogeneousMapOfHomShift A F) : A.A) = 0 := by
     rw [regularValueAtOne_val, ← homogeneousMapDifferential_val_apply_one,
@@ -223,36 +197,36 @@ theorem cohomologyToHomotopyCategory_bijective (k : ℤ) :
   rw [regularCocycleHom_toFun, regularHomogeneousMul_regularValueAtOne,
     homogeneousMapOfHomShift_val]
 
-/-- The regular module is orthogonal on the left to the acyclic differential graded modules. This
-is Tag 09K1, with the shift of the source taken to be trivial. -/
+/-- The module `A` is left orthogonal to the acyclic modules. -/
 theorem leftOrthogonal_acyclic_toHomotopyCategory_regularModule :
-    (acyclic' A).leftOrthogonal ((toHomotopyCategory A).obj (regularModule A)) :=
+    (acyclic A).leftOrthogonal ((toHomotopyCategory A).obj (regularModule A)) :=
   ObjectProperty.prop_of_iso _
-    ((toHomotopyCategory A).mapIso ((shiftZeroIso A).app (regularModule A)))
-    (leftOrthogonal_acyclic_toHomotopyCategory_shift_regularModule A 0)
+    ((toHomotopyCategory A).mapIso ((shiftFunctorZero (DifferentialGradedModule A) ℤ).app
+      (regularModule A)))
+    (leftOrthogonal_acyclic_shift_regularModule A 0)
 
 /-- Localizing at the quasi-isomorphisms does not change the morphisms out of the regular
 module. -/
 theorem quasiIsomorphismsQ_map_bijective_regularModule (Y : HomotopyCategory A) :
-    Function.Bijective ((quasiIsomorphisms' A).Q.map :
+    Function.Bijective ((quasiIsomorphisms A).Q.map :
       ((toHomotopyCategory A).obj (regularModule A) ⟶ Y) →
-        ((quasiIsomorphisms' A).Q.obj ((toHomotopyCategory A).obj (regularModule A)) ⟶
-          (quasiIsomorphisms' A).Q.obj Y)) := by
-  have hloc : (quasiIsomorphisms' A).Q.IsLocalization ((acyclic' A).trW) := by
-    rw [acyclic_trW_eq_quasiIsomorphisms']
+        ((quasiIsomorphisms A).Q.obj ((toHomotopyCategory A).obj (regularModule A)) ⟶
+          (quasiIsomorphisms A).Q.obj Y)) := by
+  have hloc : (quasiIsomorphisms A).Q.IsLocalization ((acyclic A).trW) := by
+    rw [acyclic_trW_eq_quasiIsomorphisms]
     infer_instance
   exact ObjectProperty.leftOrthogonal.map_bijective_of_isTriangulated
-    (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (quasiIsomorphisms' A).Q Y
+    (leftOrthogonal_acyclic_toHomotopyCategory_regularModule A) (quasiIsomorphisms A).Q Y
 
 /-- The canonical map from the degree-`k` cohomology of `A` to the morphisms of the derived
 category from the regular module to its `k`-th shift. -/
 def cohomologyToDerivedCategory (k : ℤ) :
     A.Cohomology k →
-      (((toHomotopyCategory A) ⋙ (quasiIsomorphisms' A).Q).obj (regularModule A) ⟶
-        ((toHomotopyCategory A) ⋙ (quasiIsomorphisms' A).Q).obj ((regularModule A).shift k)) :=
-  fun x => (quasiIsomorphisms' A).Q.map (cohomologyToHomotopyCategory A k x)
+      (((toHomotopyCategory A) ⋙ (quasiIsomorphisms A).Q).obj (regularModule A) ⟶
+        ((toHomotopyCategory A) ⋙ (quasiIsomorphisms A).Q).obj ((regularModule A).shift k)) :=
+  fun x ↦ (quasiIsomorphisms A).Q.map (cohomologyToHomotopyCategory A k x)
 
-/-- **The cohomology of `A` computes the derived endomorphisms of the regular module.** -/
+/-- The map `H^k(A) → Hom_{D(A, d)}(A, A[k])` is bijective. -/
 theorem cohomologyToDerivedCategory_bijective (k : ℤ) :
     Function.Bijective (cohomologyToDerivedCategory A k) :=
   (quasiIsomorphismsQ_map_bijective_regularModule A _).comp
@@ -261,8 +235,8 @@ theorem cohomologyToDerivedCategory_bijective (k : ℤ) :
 /-- The canonical bijection `H^k(A) ≃ Hom_{D(A, d)}(A, A[k])`. -/
 def cohomologyEquivDerivedHom (k : ℤ) :
     A.Cohomology k ≃
-      (((toHomotopyCategory A) ⋙ (quasiIsomorphisms' A).Q).obj (regularModule A) ⟶
-        ((toHomotopyCategory A) ⋙ (quasiIsomorphisms' A).Q).obj ((regularModule A).shift k)) :=
+      (((toHomotopyCategory A) ⋙ (quasiIsomorphisms A).Q).obj (regularModule A) ⟶
+        ((toHomotopyCategory A) ⋙ (quasiIsomorphisms A).Q).obj ((regularModule A).shift k)) :=
   Equiv.ofBijective _ (cohomologyToDerivedCategory_bijective A k)
 
 /-- The bijection `H^k(A) ≃ Hom_{D(A, d)}(A, A[k])` is the canonical map. -/

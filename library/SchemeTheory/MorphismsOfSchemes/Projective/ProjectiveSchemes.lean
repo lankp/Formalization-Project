@@ -6,28 +6,8 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.CategoryTheory.Comma.Over.Pullback
-public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.Basic
-public import SchemeTheory.MorphismsOfSchemes.QuasiAffineSource.Basic
-public import SchemeTheory.MorphismsOfSchemes.FiniteMorphismProjective.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.AffineChartSections
-public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Basic
-public import SchemeTheory.ConstructionsOfSchemes.SymAlgebraQcohPieces.Basic
-public import SchemeTheory.MorphismsOfSchemes.Projective.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
-public import SchemeTheory.MorphismsOfSchemes.QuasiProjective.HProjective
-public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
-public import SchemeTheory.Schemes.QuasiCoherent.PushforwardAffine
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Quasicoherent
-public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
 public import SchemeTheory.MoreOnMorphisms.Morphisms.Projective.ProjectiveOverAmpleBase
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.PolynomialSurjection
 
 /-!
 # The category of projective schemes over a base with an ample invertible sheaf
@@ -146,7 +126,7 @@ ample in the sense of [Stacks, Tag 01PS]. This is the hypothesis on the base thr
 [Stacks, Section 0B44]. -/
 def HasAmpleInvertibleSheaf (S : Scheme.{u}) : Prop :=
   ∃ (L : S.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible S.toRingedSpace.presheaf
+    (hL : DCAG.SheafOfModules.IsInvertible S.toRingedSpace.presheaf
       (structureSheafRing
         S.toRingedSpace).property L),
     @AlgebraicGeometry.Scheme.Modules.IsAmple S L hL

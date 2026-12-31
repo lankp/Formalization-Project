@@ -2,50 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/BaseChangeHigher/BasePasting/DerivedTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.BaseChangeMatePasting
+public import Preliminaries.ModulesOnSites.Sites.Cocontinuous.LowerShriekExactness
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BaseChangeCondition
 public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.AbstractPasting
+public import SchemeTheory.EtaleCohomology.Descent.LimitPresentation
+public import SchemeTheory.EtaleCohomology.Descent.PropertyB
+public import SchemeTheory.MoreOnMorphisms.EtaleLocalizationQuasiFinite.PurelyInseparableDecomposition
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.TopologiesOnSchemes.Etale.SmallEtaleBaseChange
+public import SchemeTheory.TopologiesOnSchemes.Vtopology.CoveringExistence
 
 /-!
-# Transporting the derived comparison along isomorphisms of exact functors
+# The base change map and isomorphisms of functors
 
-The comparison descended from a square read through isomorphisms of its two exact horizontal
-functors is the comparison of the transported square, conjugated by the right derived functors of
-those isomorphisms (`DCAG.Cohomology.BaseChange.derived_transport`).  The file also contains the
-abstract shapes `pentagonChase` and `transportAux` of the chases used for the étale composite
-extension, and the comparison of `mate` with Mathlib's `mateEquiv`.
--/
+## Main results
+
+* `DCAG.Cohomology.BaseChange.derived_transport`: the base change map of a square of functors on
+  derived categories respects isomorphisms of its exact horizontal functors.
+* `DCAG.Cohomology.BaseChange.mateEquiv_whisker`: mates commute with natural transformations of the
+  vertical functors. -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry AlgebraicGeometry.Scheme
-
-universe u
 
 namespace DCAG.Cohomology.BaseChange
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
-section Reassoc2
+section Diagram
 
 variable {𝒞 : Type*} [Category* 𝒞]
 
-/-- Cancelling two isomorphisms across a commuting square. -/
-public theorem isoCancel {X₀ X₁ Y₀ Y₁ : 𝒞} (i : X₀ ≅ X₁) (j : Y₀ ≅ Y₁) (x : X₁ ⟶ Y₁)
-    (m : X₀ ⟶ Y₀) (h : i.hom ≫ x = m ≫ j.hom) : x ≫ j.inv = i.inv ≫ m := by
+/-- In a commutative square with two parallel isomorphisms, the inverses form a commutative square.
+-/
+private theorem comp_inv_eq_inv_comp_of_comm {X₀ X₁ Y₀ Y₁ : 𝒞} (i : X₀ ≅ X₁)
+    (j : Y₀ ≅ Y₁) (x : X₁ ⟶ Y₁) (m : X₀ ⟶ Y₀) (h : i.hom ≫ x = m ≫ j.hom) :
+    x ≫ j.inv = i.inv ≫ m := by
   rwa [Iso.eq_inv_comp, ← Category.assoc, Iso.comp_inv_eq]
 
-/-- A functor applied to a threefold composite. -/
-public theorem mapComp₃ {𝒟 : Type*} [Category* 𝒟] (Φ : 𝒞 ⥤ 𝒟) {X₀ X₁ X₂ X₃ : 𝒞}
-    (a : X₀ ⟶ X₁) (b : X₁ ⟶ X₂) (c : X₂ ⟶ X₃) :
-    Φ.map a ≫ Φ.map b ≫ Φ.map c = Φ.map (a ≫ b ≫ c) := by simp
-
-/-- The shape of the transport chase, in an arbitrary category. -/
-public theorem transportAux {X₀ X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ Y₄ Z₁ Z₂ Z₃ : 𝒞}
+/-- A composition of morphisms that six commutative diagrams rewrite. -/
+private theorem comp_eq_comp_of_six_squares {X₀ X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ Y₄ Z₁ Z₂ Z₃ : 𝒞}
     {u : X₀ ⟶ X₁} {a : X₁ ⟶ X₂} {b : X₂ ⟶ X₃} {c : X₃ ⟶ X₄}
     {a' : X₀ ⟶ Y₁} {u₁ : Y₁ ⟶ X₂}
     {i₁ : Y₁ ⟶ Y₂} {p₁ : Y₂ ⟶ Y₃} {q₁ : Y₃ ⟶ Y₄} {r₁ : Y₄ ⟶ X₃}
@@ -60,16 +65,15 @@ public theorem transportAux {X₀ X₁ X₂ X₃ X₄ Y₁ Y₂ Y₃ Y₄ Z₁ Z
     u ≫ a ≫ b ≫ c = i ≫ p ≫ q ≫ r := by
   rw [reassoc_of% h₁, reassoc_of% h₂, h₄, reassoc_of% h₃, reassoc_of% h₅, reassoc_of% h₆]
 
-end Reassoc2
+end Diagram
 
 section TransportUnits
 
 variable {A B : Type*} [Category* A] [Category* B] [Abelian A] [Abelian B]
   [EnoughInjectives A] {G G₁ : A ⥤ B} [G.Additive] [G₁.Additive]
 
-/-- The component of the derived transformation induced by an isomorphism of additive
-functors, read through the two derived-functor units. -/
-public theorem unit_comp_rightDerivedFunctorPlusNatIso_hom (α : G ≅ G₁)
+/-- The isomorphism `RG ≅ RG₁` of an isomorphism `G ≅ G₁`, after the unit `G(K) ⟶ RG(K)`. -/
+theorem unit_comp_rightDerivedFunctorPlusNatIso_hom (α : G ≅ G₁)
     (M : HomotopyCategory.Plus A) :
     G.rightDerivedFunctorPlusUnith.app M ≫
         (Functor.rightDerivedFunctorPlusNatIso α).hom.app
@@ -83,8 +87,8 @@ public theorem unit_comp_rightDerivedFunctorPlusNatIso_hom (α : G ≅ G₁)
     (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryPlusNatIso α)
       DerivedCategory.Plus.Qh).hom M
 
-/-- The inverse form of `unit_comp_rightDerivedFunctorPlusNatIso_hom`. -/
-public theorem unit_comp_rightDerivedFunctorPlusNatIso_inv (α : G ≅ G₁)
+/-- The inverse of the isomorphism `RG ≅ RG₁`, after the unit `G₁(K) ⟶ RG₁(K)`. -/
+theorem unit_comp_rightDerivedFunctorPlusNatIso_inv (α : G ≅ G₁)
     (M : HomotopyCategory.Plus A) :
     G₁.rightDerivedFunctorPlusUnith.app M ≫
         (Functor.rightDerivedFunctorPlusNatIso α).inv.app
@@ -101,16 +105,15 @@ public theorem unit_comp_rightDerivedFunctorPlusNatIso_inv (α : G ≅ G₁)
 variable [PreservesFiniteLimits G] [PreservesFiniteColimits G]
   [PreservesFiniteLimits G₁] [PreservesFiniteColimits G₁]
 
-/-- For exact functors, the derived transformation induced by an isomorphism is the
-degreewise one, read through the two comparisons with the degreewise action. -/
-public theorem rightDerivedFunctorPlusNatIso_hom_app_exactUnitIso_inv (α : G ≅ G₁)
+/-- For exact functors, the isomorphism `RG ≅ RG₁` is `G ≅ G₁` in each degree. -/
+theorem rightDerivedFunctorPlusNatIso_hom_app_exactUnitIso_inv (α : G ≅ G₁)
     (M : HomotopyCategory.Plus A) :
     (Functor.rightDerivedFunctorPlusNatIso α).hom.app
           (DerivedCategory.Plus.Qh.obj M) ≫ (exactUnitIso G₁).inv.app M =
       (exactUnitIso G).inv.app M ≫
         DerivedCategory.Plus.Qh.map
           ((Functor.mapHomotopyCategoryPlusNatIso α).hom.app M) :=
-  isoCancel ((exactUnitIso G).app M) ((exactUnitIso G₁).app M) _ _
+  comp_inv_eq_inv_comp_of_comm ((exactUnitIso G).app M) ((exactUnitIso G₁).app M) _ _
     (unit_comp_rightDerivedFunctorPlusNatIso_hom α M)
 
 end TransportUnits
@@ -124,9 +127,9 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   [F.Additive] [F'.Additive] [G.Additive] [G₁.Additive] [G'.Additive] [G₁'.Additive]
 
 omit [EnoughInjectives A] [EnoughInjectives B] [EnoughInjectives C] in
-/-- **The degreewise comparison transported along isomorphisms of the two horizontal
-functors.** -/
-public theorem mapPlus_transport (α : G ≅ G₁) (β : G' ≅ G₁') (τ₁ : F ⋙ G₁ ⟶ G₁' ⋙ F')
+/-- The transformation of a square on homotopy categories and isomorphisms of its horizontal
+functors. -/
+theorem mapPlus_transport (α : G ≅ G₁) (β : G' ≅ G₁') (τ₁ : F ⋙ G₁ ⟶ G₁' ⋙ F')
     (K : HomotopyCategory.Plus A) :
     (Functor.mapHomotopyCategoryPlusNatIso α).hom.app
           (F.mapHomotopyCategoryPlus.obj K) ≫
@@ -141,9 +144,24 @@ public theorem mapPlus_transport (α : G ≅ G₁) (β : G' ≅ G₁') (τ₁ : 
 variable [PreservesFiniteLimits G] [PreservesFiniteColimits G]
   [PreservesFiniteLimits G₁] [PreservesFiniteColimits G₁]
 
-/-- **Transport of the derived comparison along isomorphisms of its two horizontal
-functors, at a bounded below complex.** -/
-public theorem derived_transport_app (α : G ≅ G₁) (β : G' ≅ G₁')
+omit [PreservesFiniteLimits G] [PreservesFiniteColimits G] [PreservesFiniteLimits G₁]
+  [PreservesFiniteColimits G₁] [EnoughInjectives B] in
+/-- The image under `RF'` of the compatibility of units with an isomorphism of functors. -/
+theorem map_unit_comp_rightDerivedFunctorPlusNatIso_inv (β : G' ≅ G₁')
+    (K : HomotopyCategory.Plus A) :
+    F'.rightDerivedFunctorPlus.map (G₁'.rightDerivedFunctorPlusUnith.app K) ≫
+      F'.rightDerivedFunctorPlus.map
+        ((Functor.rightDerivedFunctorPlusNatIso β).inv.app
+          (DerivedCategory.Plus.Qh.obj K)) =
+      F'.rightDerivedFunctorPlus.map
+          (DerivedCategory.Plus.Qh.map
+            ((Functor.mapHomotopyCategoryPlusNatIso β).inv.app K)) ≫
+        F'.rightDerivedFunctorPlus.map (G'.rightDerivedFunctorPlusUnith.app K) := by
+  rw [← Functor.map_comp, ← Functor.map_comp,
+    unit_comp_rightDerivedFunctorPlusNatIso_inv]
+
+/-- The base change map of a square and isomorphisms of its horizontal functors, at a complex. -/
+theorem derived_transport_app (α : G ≅ G₁) (β : G' ≅ G₁')
     (τ₁ : F ⋙ G₁ ⟶ G₁' ⋙ F') (K : HomotopyCategory.Plus A) :
     (compUnit F G).app K ≫
         (derived F F' G G'
@@ -157,16 +175,6 @@ public theorem derived_transport_app (α : G ≅ G₁) (β : G' ≅ G₁')
             F'.rightDerivedFunctorPlus.map
               ((Functor.rightDerivedFunctorPlusNatIso β).inv.app
                 (DerivedCategory.Plus.Qh.obj K)) := by
-  have h₄ : F'.rightDerivedFunctorPlus.map (G₁'.rightDerivedFunctorPlusUnith.app K) ≫
-      F'.rightDerivedFunctorPlus.map
-        ((Functor.rightDerivedFunctorPlusNatIso β).inv.app
-          (DerivedCategory.Plus.Qh.obj K)) =
-      F'.rightDerivedFunctorPlus.map
-          (DerivedCategory.Plus.Qh.map
-            ((Functor.mapHomotopyCategoryPlusNatIso β).inv.app K)) ≫
-        F'.rightDerivedFunctorPlus.map (G'.rightDerivedFunctorPlusUnith.app K) := by
-    rw [← Functor.map_comp, ← Functor.map_comp,
-      unit_comp_rightDerivedFunctorPlusNatIso_inv]
   have h₆ : DerivedCategory.Plus.Qh.map
         ((Functor.mapHomotopyCategoryPlusNatIso α).hom.app
           (F.mapHomotopyCategoryPlus.obj K)) ≫
@@ -177,28 +185,25 @@ public theorem derived_transport_app (α : G ≅ G₁) (β : G' ≅ G₁')
       DerivedCategory.Plus.Qh.map
         ((mapPlus (Functor.whiskerLeft F α.hom ≫ τ₁ ≫
           Functor.whiskerRight β.inv F')).app K) :=
-    (mapComp₃ DerivedCategory.Plus.Qh _ _ _).trans
+    (by simp only [Functor.map_comp] : _ = DerivedCategory.Plus.Qh.map (_ ≫ _ ≫ _)).trans
       (congrArg (fun t ↦ DerivedCategory.Plus.Qh.map t)
         (mapPlus_transport F F' α β τ₁ K))
   rw [compUnit_app, derived_fac_app, onHomotopy_app]
-  refine Eq.symm (transportAux
+  refine Eq.symm (comp_eq_comp_of_six_squares
       ((Functor.rightDerivedFunctorPlusNatIso α).hom.naturality
         (F.rightDerivedFunctorPlusUnith.app K))
       ((derived_fac_app F F' G₁ G₁' τ₁ (exactUnitIso G₁) K).trans
         (onHomotopy_app F F' G₁ G₁' τ₁ (exactUnitIso G₁) K))
       (rightDerivedFunctorPlusNatIso_hom_app_exactUnitIso_inv α
         (F.mapHomotopyCategoryPlus.obj K))
-      h₄
+      (map_unit_comp_rightDerivedFunctorPlusNatIso_inv F' β K)
       (F'.rightDerivedFunctorPlusUnith.naturality
         ((Functor.mapHomotopyCategoryPlusNatIso β).inv.app K)).symm
       h₆)
 
-/-- **Transport of the derived comparison along isomorphisms of its two exact horizontal
-functors.**  The comparison descended from a comparison read through isomorphisms `α` and
-`β` of the two horizontal functors is the comparison of the transported square, conjugated
-by the right derived functors of `α` and `β`.  Both sides have the same composite with the
-derived-functor unit of `RF`, which determines them. -/
-public theorem derived_transport (α : G ≅ G₁) (β : G' ≅ G₁')
+/-- The base change map of a square on derived categories respects isomorphisms of the horizontal
+functors. -/
+theorem derived_transport (α : G ≅ G₁) (β : G' ≅ G₁')
     (τ₁ : F ⋙ G₁ ⟶ G₁' ⋙ F') :
     derived F F' G G'
         (Functor.whiskerLeft F α.hom ≫ τ₁ ≫ Functor.whiskerRight β.inv F')
@@ -218,18 +223,8 @@ section MateForm
 
 variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* D]
 
-/-- **The mate of a commutative square of adjunctions is Mathlib's mate**, read in the
-inverse direction of the mates correspondence. -/
-public theorem mate_eq_mateEquiv_symm {G : B ⥤ D} {P : D ⥤ B} (adj : G ⊣ P)
-    {G' : A ⥤ C} {P' : C ⥤ A} (adj' : G' ⊣ P') (F : A ⥤ B) (F' : C ⥤ D)
-    (ε : P' ⋙ F ≅ F' ⋙ P) :
-    mate adj adj' F F' ε =
-      (mateEquiv adj' adj).symm (TwoSquare.mk P' F' F P ε.hom) := by
-  ext X
-  simp [mate, mateEquiv]
-
-/-- Taking mates commutes with whiskering the two vertical functors of a 2-square. -/
-public lemma mateEquiv_whisker {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D} {R₂ : D ⥤ C}
+/-- Mates commute with natural transformations of the vertical functors. -/
+lemma mateEquiv_whisker {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D} {R₂ : D ⥤ C}
     (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) {G G' : A ⥤ C} {H H' : B ⥤ D}
     (α : TwoSquare G L₁ L₂ H) (φ : G' ⟶ G) (ψ : H ⟶ H') :
     mateEquiv adj₁ adj₂ ((α.whiskerTop φ).whiskerBottom ψ) =
@@ -241,5 +236,3 @@ public lemma mateEquiv_whisker {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C ⥤ D
 end MateForm
 
 end DCAG.Cohomology.BaseChange
-
-end

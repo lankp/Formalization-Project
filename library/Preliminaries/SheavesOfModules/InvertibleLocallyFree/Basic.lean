@@ -6,7 +6,6 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Invertible
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.ModulesOnSites.Sheaf.Invertible
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
@@ -174,70 +173,12 @@ section Trivial
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-- Sheafification is inverse to the inclusion of sheaves of modules into presheaves of modules:
-the counit of the sheafification adjunction is an isomorphism, sheaves of modules forming a
-reflective subcategory. -/
-noncomputable def sheafifyForgetIso :
-    (SheafOfModules.forget (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO) ⋙
-        PresheafOfModules.restrictScalars (𝟙
-          (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj)) ⋙
-      PresheafOfModules.sheafification (𝟙 (DCAG.SheafOfModules.TensorSheafification.structureSheaf
-        O hO).obj) ≅ 𝟭 _ :=
-  asIso (PresheafOfModules.sheafificationAdjunction
-    (𝟙 (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj)).counit
-
-/-- Tensoring on the left by the structure sheaf is the identity functor: the underlying presheaf
-of the structure sheaf is the monoidal unit, so the presheaf-level tensor functor is the left
-unitor, and the sheafification `DCAG.SheafOfModules.Tensor.sheafification` inside
-`DCAG.SheafOfModules.Tensor.sheafTensor` undoes the inclusion of sheaves into presheaves, by the
-counit of its adjunction `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`. Restriction of
-scalars along the identity, which occurs in the right adjoint of that adjunction, is the identity
-functor, so the two steps compose with no comparison map. -/
-noncomputable def tensorLeftFunctorUnitIso :
-    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-      ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj
-      (SheafOfModules.unit
-      (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≅ 𝟭 _ := by
-  refine Iso.trans ?_ (asIso (DCAG.SheafOfModules.Tensor.sheafificationAdjunction
-    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).counit)
-  exact Functor.isoWhiskerLeft (SheafOfModules.forget
-    (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    (Functor.isoWhiskerRight
-      (leftUnitorNatIso (PresheafOfModules.{w}
-        (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).obj))
-      (DCAG.SheafOfModules.Tensor.sheafification
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩))
-
-/-- A sheaf of modules isomorphic to the structure sheaf is invertible: its tensor functor is
-isomorphic to that of the structure sheaf, hence to the identity functor. -/
-theorem isInvertible_of_iso_unit
-    {L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)}
-    (e : L ≅ SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
-    IsInvertible O hO L :=
-  (isInvertible_iff_tensorLeftFunctor_isEquivalence O hO L).mpr
-    (Functor.isEquivalence_of_iso
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
-        ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).mapIso
-          (X := L) (Y := SheafOfModules.unit
-            (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) e).trans
-        (tensorLeftFunctorUnitIso O hO)).symm)
-
 end Trivial
 
 section Rank
 
 variable [∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{w}]
   [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{w}]
-
-/-- The two copies of fixed-rank finite local freeness carried by the repository agree: the
-library class and the draft class of the same name have the same body. -/
-theorem isFiniteLocallyFreeOfRank_iff_invertible_isFiniteLocallyFreeOfRank
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) (r :
-      ℕ) :
-    IsFiniteLocallyFreeOfRank L r ↔
-      DCAG.SheafOfModules.Invertible.IsFiniteLocallyFreeOfRank L r :=
-  ⟨fun h ↦ ⟨h.exists_isFiniteLocallyFreeOfRankData⟩,
-    fun h ↦ ⟨h.exists_isFiniteLocallyFreeOfRankData⟩⟩
 
 /-- A sheaf of modules of fixed finite rank is finite locally free, for the library class. This is
 `AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree`, restated with
@@ -257,21 +198,6 @@ theorem finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
       ℕ)
     [IsFiniteLocallyFreeOfRank L r] : DCAG.FiniteLocallyFree.IsFiniteLocallyFree L :=
   ⟨(isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank O hO L r).exists_isFiniteLocallyFreeData⟩
-
-/-- A sheaf of modules that is finite locally free of rank one is trivial on each member of a
-covering of the terminal object: a local basis of one element is a trivialization, once the free
-sheaf on a one-element type is identified with the structure sheaf. -/
-theorem exists_coversTop_nonempty_iso_unit_of_isFiniteLocallyFreeOfRank_one
-    (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [h : IsFiniteLocallyFreeOfRank L 1] :
-    ∃ (I : Type u) (X : I → C) (_ : J.CoversTop X),
-      ∀ i, Nonempty (L.over (X i) ≅
-        SheafOfModules.unit ((DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO).over
-          (X i))) :=
-  have : DCAG.SheafOfModules.Invertible.IsFiniteLocallyFreeOfRank L 1 :=
-    (isFiniteLocallyFreeOfRank_iff_invertible_isFiniteLocallyFreeOfRank O hO L 1).mp h
-  (DCAG.SheafOfModules.Invertible.isLocallyTrivial_of_isFiniteLocallyFreeOfRank_one
-    L).exists_trivializing_cover
 
 end Rank
 

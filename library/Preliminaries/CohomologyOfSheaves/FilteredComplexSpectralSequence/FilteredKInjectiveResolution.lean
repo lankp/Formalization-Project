@@ -2,63 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/FilteredComplexSpectralSequence/FilteredKInjectiveResolution.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Refinements
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.PageInfinity
-public import Preliminaries.HomologicalAlgebra.Abelian.Subobject
-public import Preliminaries.HomologicalAlgebra.Filtration.GradedPieces
-public import Preliminaries.HomologicalAlgebra.Boundedness
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.InducedFiltration
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.PageComplex
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.StablePage
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Basic.Convergence
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.Canonical
-public import Preliminaries.HomologicalAlgebra.FilteredComplex.PageInfinity
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Algebra.Order.Star.Int
+public import Mathlib.CategoryTheory.Abelian.CommSq
+public import Mathlib.CategoryTheory.Abelian.DiagramLemmas.KernelCokernelComp
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.BicartesianSq
+public import Mathlib.CategoryTheory.Limits.Types.Pushouts
+public import Mathlib.Tactic.ENatToNat
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
 public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
-public import Preliminaries.Categories.Subobject.CokernelComparisons
 public import Preliminaries.DerivedCategories.FilteredDerivedCategory.InjectiveResolutions
+public import Preliminaries.DerivedCategories.Resolution.InjectiveResolution
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.PageInfinity
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 public import Preliminaries.Injectives.FilteredComplex.KInjectiveResolution
 public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
-import Preliminaries.Tags.StacksAttribute
+public import Std.Tactic.BVDecide.Normalize.Prop
 
 /-!
 # The spectral sequence of a filtered complex of sheaves
 
-Let `(X, O_X)` be a ringed space and let `F^•` be a filtered complex of `O_X`-modules. Applying
-global sections to a filtered K-injective resolution of `F^•` produces a filtered complex of
-`Γ(X, O_X)`-modules, whose filtered-complex spectral sequence is the spectral sequence of `F^•`:
-a cohomological spectral sequence `(E_r, d_r)_{r ≥ 1}` of bigraded `Γ(X, O_X)`-modules with `d_r`
-of bidegree `(r, -r + 1)` and
-```
-E_1^{p, q} = H^{p + q}(X, gr^pF^•).
-```
-If for every `n` the hypercohomology `H^n(X, F^pF^•)` vanishes for `p ≫ 0` and agrees with
-`H^n(X, F^•)` for `p ≪ 0`, the spectral sequence is bounded and converges to `H^*(X, F^•)`.
+Let `(X, O_X)` be a ringed space and `K` a filtered complex of `O_X`-modules. The global sections of
+a filtered K-injective resolution of `K` are a filtered complex of `Γ(X, O_X)`-modules. Its spectral
+sequence has differentials `d_r` of bidegree `(r, -r + 1)` and first page
+
+`E_1^{p, q} = H^{p + q}(X, gr^p K)`.
+
+If for every `n` the map `H^n(X, F^p K) ⟶ H^n(X, K)` is an isomorphism for `p ≪ 0` and its source is
+zero for `p ≫ 0`, then the spectral sequence is bounded and converges to `H^*(X, K)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.FilteredComplex.hypercohomology` and
-  `DCAG.Cohomology.FilteredComplex.hypercohomologyMap`: unbounded derived global-sections
-  cohomology of a complex of module sheaves, and its functoriality.
+* `DCAG.Cohomology.FilteredComplex.hypercohomology`,
+  `DCAG.Cohomology.FilteredComplex.hypercohomologyMap`: the cohomology of the derived global
+  sections of a complex of modules.
 * `DCAG.Cohomology.FilteredComplex.globalSectionsToHypercohomology`: the comparison from the
-  cohomology of the complex of global sections to hypercohomology, as a natural transformation.
-* `DCAG.Cohomology.FilteredComplex.globalSectionsFilteredComplex`: global sections, applied
-  degreewise to a filtered complex of module sheaves.
+  cohomology of the complex of global sections to hypercohomology.
+* `DCAG.Cohomology.FilteredComplex.globalSectionsFilteredComplex`: the global sections of a filtered
+  complex of modules.
+* `DCAG.Cohomology.FilteredComplex.FilteredKInjectiveResolution`: a filtered K-injective resolution.
 
 ## Main results
 
-* `DCAG.Cohomology.FilteredComplex.isIso_globalSectionsToHypercohomology_app`: that comparison
-  is invertible at a K-injective complex.
-* `DCAG.Cohomology.FilteredComplex.spectralSequence_of_filteredKInjectiveResolution`: the first
-  page and the conditional bounded convergence, for a supplied filtered K-injective resolution.
-* `DCAG.Cohomology.FilteredComplex.exists_spectralSequence_of_filteredComplex`: such a
-  resolution, a derived global-sections functor and the resulting spectral sequence exist for
-  every filtered complex of module sheaves.
+* `DCAG.Cohomology.FilteredComplex.isIso_globalSectionsToHypercohomology_app`: the comparison is an
+  isomorphism at a K-injective complex.
+* `DCAG.Cohomology.FilteredComplex.exists_filteredKInjectiveResolution`: every filtered complex has
+  a filtered K-injective resolution.
+* `DCAG.Cohomology.FilteredComplex.spectralSequence_of_filteredKInjectiveResolution`: the first page
+  and the convergence for a given resolution.
+* `DCAG.Cohomology.FilteredComplex.exists_spectralSequence_of_filteredComplex`: the spectral
+  sequence of a filtered complex.
 
 ## References
 
@@ -80,8 +81,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (X : RingedSpace.{u, u})
 
-/-- The `n`-th hypercohomology module of a complex of module sheaves on a ringed space, computed
-by an unbounded derived global-sections functor `RΓ`. -/
+/-- The hypercohomology `H^n(X, K)` of a complex of modules, for a derived functor `RΓ` of global
+sections. It is reducible since it only abbreviates a composite. -/
 abbrev hypercohomology
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -91,7 +92,8 @@ abbrev hypercohomology
     (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) n).obj
       (RΓ.obj (DerivedCategory.Q.obj K))
 
-/-- The map on hypercohomology induced by a map of complexes. -/
+/-- The map on hypercohomology induced by a map of complexes. It is reducible since it only
+abbreviates a composite. -/
 abbrev hypercohomologyMap
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -101,16 +103,16 @@ abbrev hypercohomologyMap
     (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) n).map
       (RΓ.map (DerivedCategory.Q.map f))
 
-/-- Global sections of module sheaves on a ringed space, applied degreewise to complexes. -/
+/-- The global sections of a complex of modules, in each degree. It is reducible since it only
+abbreviates a functor. -/
 abbrev globalSectionsComplexFunctor :
     CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ ⥤
       CochainComplex (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) ℤ :=
   (SheafOfModules.evaluation (structureSheafRing X) (op ⊤)).mapHomologicalComplex
     (ComplexShape.up ℤ)
 
-/-- The comparison from the cohomology of the complex of global sections to hypercohomology, built
-from the unit `α` of the derived global-sections functor and the natural isomorphisms identifying
-homology on complexes, on the homotopy category and on the derived category. -/
+/-- The comparison from the cohomology of the complex of global sections to hypercohomology that the
+unit `α` of the derived functor induces. -/
 def globalSectionsToHypercohomology
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -144,7 +146,7 @@ def globalSectionsToHypercohomology
         (DerivedCategory.quotientCompQhIso (SheafOfModules.{u} (structureSheafRing X))).hom RΓ)
       (DerivedCategory.homologyFunctor (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) n)
 
-/-- The unit of a right-derived global-sections functor is invertible at a K-injective complex. -/
+/-- The unit of a derived functor of global sections is an isomorphism at a K-injective complex. -/
 lemma isIso_unit_app_of_isKInjective
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -163,7 +165,7 @@ lemma isIso_unit_app_of_isKInjective
         (SheafOfModules.{u} (structureSheafRing X))).app L, inferInstance, inferInstance⟩)).2
     DerivedCategory.Qh RΓ α I hI
 
-/-- At a K-injective complex the comparison with hypercohomology is invertible. -/
+/-- The comparison with hypercohomology is an isomorphism at a K-injective complex. -/
 instance isIso_globalSectionsToHypercohomology_app
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -177,7 +179,7 @@ instance isIso_globalSectionsToHypercohomology_app
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app]
   infer_instance
 
-/-- At a K-injective complex, hypercohomology is the cohomology of the complex of global
+/-- The hypercohomology of a K-injective complex is the cohomology of its complex of global
 sections. -/
 def hypercohomologyIsoGlobalSectionsHomology
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
@@ -189,8 +191,7 @@ def hypercohomologyIsoGlobalSectionsHomology
     hypercohomology X RΓ I n ≅ ((globalSectionsComplexFunctor X).obj I).homology n :=
   (asIso ((globalSectionsToHypercohomology X RΓ α n).app I)).symm
 
-/-- The identification of hypercohomology with the cohomology of the complex of global sections
-is compatible with maps of K-injective complexes. -/
+/-- The isomorphism `hypercohomologyIsoGlobalSectionsHomology` is natural. -/
 lemma hypercohomologyIsoGlobalSectionsHomology_naturality
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -210,7 +211,7 @@ lemma hypercohomologyIsoGlobalSectionsHomology_naturality
     ⟨(globalSectionsToHypercohomology X RΓ α n).naturality f⟩
   exact h.vert_inv.w
 
-/-- Hypercohomology of a composite of maps of complexes is the composite of the maps. -/
+/-- The map on hypercohomology is compatible with composition. -/
 private lemma hypercohomologyMap_comp
     (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
       DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
@@ -220,23 +221,22 @@ private lemma hypercohomologyMap_comp
       hypercohomologyMap X RΓ f n ≫ hypercohomologyMap X RΓ g n := by
   simp only [hypercohomologyMap, Functor.map_comp]
 
-/-- The filtered complex obtained by applying global sections degreewise to a filtered complex
-of module sheaves. -/
+/-- The global sections of a filtered complex of modules, a filtered complex. -/
 def globalSectionsFilteredComplex
     (J : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) :
     CochainComplex.Filtered (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) :=
   J.mapOfMono (globalSectionsComplexFunctor X) (fun _ ↦ inferInstance)
 
-/-- The underlying complex of `globalSectionsFilteredComplex X J` is the complex of global sections
-of that of `J`. -/
+/-- The complex underlying the global sections of `J` consists of the global sections of the complex
+underlying `J`. -/
 @[simp]
 lemma globalSectionsFilteredComplex_X
     (J : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) :
     (globalSectionsFilteredComplex X J).X = (globalSectionsComplexFunctor X).obj J.X :=
   rfl
 
-/-- The inclusion of the `p`-th filtration step of `globalSectionsFilteredComplex X J` is global
-sections of that of `J`. -/
+/-- The inclusion of a filtration step of the global sections of `J` consists of the global sections
+of the inclusion for `J`. -/
 @[simp]
 lemma globalSectionsFilteredComplex_filtration_ι_app
     (J : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) (p : ℤᵒᵖ) :
@@ -244,9 +244,9 @@ lemma globalSectionsFilteredComplex_filtration_ι_app
       (globalSectionsComplexFunctor X).map (J.filtration.ι.app p) :=
   rfl
 
-/-- A filtered K-injective resolution of a filtered complex `K`: a filtered quasi-isomorphism
-`K ⟶ obj` whose target has K-injective ambient complex, K-injective filtration steps and
-K-injective graded pieces, the filtration steps being termwise injective. -/
+/-- A filtered K-injective resolution of a filtered complex `K`: a filtered quasi-isomorphism from
+`K` to a filtered complex that is K-injective, with K-injective graded pieces and with K-injective
+and termwise injective filtration steps. -/
 structure FilteredKInjectiveResolution
     (K : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) where
   /-- The filtered complex resolving `K`. -/
@@ -281,8 +281,8 @@ variable
     (R : FilteredKInjectiveResolution X K)
 
 include α in
-/-- The hypercohomology of a filtration step of `K` is the cohomology of the complex of global
-sections of the corresponding filtration step of the resolution. -/
+/-- The hypercohomology of a filtration step of `K` is the cohomology of the global sections of the
+filtration step of the resolution. -/
 def cmpStep (p n : ℤ) :
     hypercohomology X RΓ (K.filtration.obj (op p)) n ≅
       ((globalSectionsFilteredComplex X R.obj).filtration.obj (op p)).homology n := by
@@ -294,8 +294,7 @@ def cmpStep (p n : ℤ) :
     hypercohomologyIsoGlobalSectionsHomology X RΓ α (R.obj.filtration.obj (op p)) n
 
 include α in
-/-- The hypercohomology of `K` is the cohomology of the complex of global sections of the
-resolution. -/
+/-- The hypercohomology of `K` is the cohomology of the global sections of the resolution. -/
 def cmpTotal (n : ℤ) :
     hypercohomology X RΓ K.X n ≅ (globalSectionsFilteredComplex X R.obj).X.homology n := by
   letI := R.isKInjective
@@ -305,8 +304,8 @@ def cmpTotal (n : ℤ) :
       (RΓ.mapIso (asIso (DerivedCategory.Q.map R.map.hom))) ≪≫
     hypercohomologyIsoGlobalSectionsHomology X RΓ α R.obj.X n
 
-/-- The comparisons of hypercohomology with the cohomology of global sections are compatible with
-the inclusion of a filtration step. -/
+/-- The isomorphisms `cmpStep` and `cmpTotal` are compatible with the inclusion of a filtration
+step. -/
 lemma cmp_square (p n : ℤ) :
     (R.cmpStep RΓ α p n).hom ≫
         HomologicalComplex.homologyMap
@@ -336,8 +335,8 @@ lemma cmp_square (p n : ℤ) :
   simp only [Category.assoc]
 
 include α in
-/-- Eventual vanishing of the hypercohomology of the filtration steps transports to the complex
-of global sections. -/
+/-- If the hypercohomology of the filtration steps of `K` is zero for `p ≥ p₀`, then so is the
+cohomology of the filtration steps of the global sections of the resolution. -/
 lemma eventually_isZero_homology {n p₀ : ℤ}
     (h : ∀ p : ℤ, p₀ ≤ p → IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n)) (p : ℤ)
     (hp : p₀ ≤ p) :
@@ -345,8 +344,8 @@ lemma eventually_isZero_homology {n p₀ : ℤ}
   IsZero.of_iso (h p hp) (R.cmpStep RΓ α p n).symm
 
 include α in
-/-- Eventual invertibility of the maps on hypercohomology transports to the complex of global
-sections. -/
+/-- If the hypercohomology of the filtration steps of `K` maps isomorphically to that of `K` for
+`p ≤ p₁`, then the same holds for the cohomology of the global sections of the resolution. -/
 lemma eventually_isIso_homologyMap {n p₁ : ℤ}
     (h : ∀ p : ℤ, p ≤ p₁ → IsIso (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n))
     (p : ℤ) (hp : p ≤ p₁) :
@@ -363,12 +362,12 @@ lemma eventually_isIso_homologyMap {n p₁ : ℤ}
   infer_instance
 
 include α in
-/-- The first page of the spectral sequence of the complex of global sections of the resolution is
-the hypercohomology of the graded pieces of `K`. -/
+/-- The first page of the spectral sequence of the global sections of the resolution is the
+hypercohomology of the graded pieces of `K`. -/
 lemma nonempty_firstPageIso (p q : ℤ) :
     Nonempty
       (((CochainComplex.Filtered.spectralSequenceFunctor.obj
-          (globalSectionsFilteredComplex X R.obj)).page 1 (by omega)).X (p, q) ≅
+          (globalSectionsFilteredComplex X R.obj)).page 1 (by lia)).X (p, q) ≅
         hypercohomology X RΓ ((FilteredObject.gr p).obj K) (p + q)) := by
   obtain ⟨_, _, _, hgr⟩ := FilteredComplexSpectralSequence.exists_iso_gradedPiece_zeroPage
     (globalSectionsFilteredComplex X R.obj)
@@ -398,8 +397,8 @@ lemma nonempty_firstPageIso (p q : ℤ) :
       (RΓ.mapIso (asIso (DerivedCategory.Q.map ((FilteredObject.gr p).map R.map))))).symm⟩
 
 include α in
-/-- Eventual vanishing and eventual invertibility of the hypercohomology of the filtration steps,
-transported to the complex of global sections of the resolution. -/
+/-- The two boundedness conditions on the hypercohomology of the filtration steps of `K` pass to the
+cohomology of the global sections of the resolution. -/
 lemma eventually_homology_bounds
     (hzero : ∀ n : ℤ, ∃ p₀ : ℤ, ∀ p : ℤ, p₀ ≤ p →
       IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n))
@@ -412,11 +411,62 @@ lemma eventually_homology_bounds
   ⟨fun n ↦ ⟨(hzero n).choose, R.eventually_isZero_homology RΓ α (hzero n).choose_spec⟩,
     fun n ↦ ⟨(hiso n).choose, R.eventually_isIso_homologyMap RΓ α (hiso n).choose_spec⟩⟩
 
+omit [RΓ.IsRightDerivedFunctor α
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))] in
+/-- The images of the hypercohomology of the filtration steps in the hypercohomology of `K`
+decrease. -/
+private lemma antitone_imageSubobject_hypercohomologyMap (n : ℤ) :
+    Antitone fun p : ℤ ↦ (imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n) :
+      Subobject (hypercohomology X RΓ K.X n)) := by
+  intro p p' hpp'
+  have hcomp : K.filtration.diagram.map (homOfLE hpp').op ≫ K.filtration.ι.app (op p) =
+      K.filtration.ι.app (op p') := K.filtration.diagram_map_comp_ι_app _
+  apply imageSubobject_le (hypercohomologyMap X RΓ (K.filtration.ι.app (op p')) n)
+    (hypercohomologyMap X RΓ (K.filtration.diagram.map (homOfLE hpp').op) n ≫
+      factorThruImageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n))
+  rw [Category.assoc, imageSubobject_arrow_comp, ← hypercohomologyMap_comp, hcomp]
+
+omit [RΓ.IsRightDerivedFunctor α
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))] in
+/-- Under the two boundedness conditions the filtration of the hypercohomology of `K` is finite. -/
+private lemma exists_imageSubobject_eq_top_and_eq_bot {n p₀ p₁ : ℤ}
+    (hiso : ∀ p : ℤ, p ≤ p₀ → IsIso (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n))
+    (hzero : ∀ p : ℤ, p₁ ≤ p → IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n)) :
+    ∃ a b : ℤ, a ≤ b ∧
+      (imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op a)) n) :
+        Subobject (hypercohomology X RΓ K.X n)) = ⊤ ∧
+      (imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op b)) n) :
+        Subobject (hypercohomology X RΓ K.X n)) = ⊥ := by
+  have := hiso p₀ le_rfl
+  refine ⟨p₀, max p₀ p₁, le_max_left _ _, Subobject.imageSubobject_eq_top_of_epi _, ?_⟩
+  rw [(hzero _ (le_max_right p₀ p₁)).eq_of_src
+    (hypercohomologyMap X RΓ (K.filtration.ι.app (op (max p₀ p₁))) n) 0, imageSubobject_zero]
+
+/-- The filtration of the cohomology of the global sections of the resolution is the filtration of
+the hypercohomology of `K`. -/
+private lemma mapIso_inducedFiltrationStep (n s : ℤ) :
+    Subobject.mapIsoToOrderIso (R.cmpTotal RΓ α n).symm
+        ((globalSectionsFilteredComplex X R.obj).inducedFiltrationStep n s) =
+      imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) n) := by
+  have h₀ : (Subobject.map (R.cmpTotal RΓ α n).hom).obj
+      (imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) n)) =
+        (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep n s := by
+    rw [Subobject.map_imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) n)
+      (R.cmpTotal RΓ α n)]
+    exact (congrArg (fun f ↦ imageSubobject f) (R.cmp_square RΓ α s n).symm).trans
+      (imageSubobject_iso_comp (R.cmpStep RΓ α s n).hom _)
+  have h : (Subobject.map (R.cmpTotal RΓ α n).inv).obj
+      ((globalSectionsFilteredComplex X R.obj).inducedFiltrationStep n s) =
+        imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) n) := by
+    rw [← h₀]
+    simp_rw [← Subobject.map_comp, Iso.hom_inv_id, Subobject.map_id]
+  exact h
+
 include α in
-/-- If the hypercohomology of the filtration steps of `K` eventually vanishes on the right and
-eventually maps isomorphically to the hypercohomology of `K` on the left, then the spectral
-sequence of the complex of global sections of the resolution is bounded, the induced filtration on
-hypercohomology is finite, and the infinity page is its associated graded. -/
+/-- If for every `n` the hypercohomology `H^n(X, F^p K)` is zero for `p ≫ 0` and maps isomorphically
+to `H^n(X, K)` for `p ≪ 0`, then the spectral sequence of the global sections of the resolution is
+bounded, the induced filtration of the hypercohomology of `K` is finite, and the infinity page is
+its associated graded. -/
 lemma converges
     (hzero : ∀ n : ℤ, ∃ p₀ : ℤ, ∀ p : ℤ, p₀ ≤ p →
       IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n))
@@ -424,7 +474,7 @@ lemma converges
       IsIso (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n)) :
     (∀ n : ℤ, {p : ℤ | ¬ IsZero
       (((CochainComplex.Filtered.spectralSequenceFunctor.obj
-        (globalSectionsFilteredComplex X R.obj)).page 1 (by omega)).X (p, n - p))}.Finite) ∧
+        (globalSectionsFilteredComplex X R.obj)).page 1 (by lia)).X (p, n - p))}.Finite) ∧
       ∃ (F : ∀ n : ℤ, ℤ → Subobject (hypercohomology X RΓ K.X n))
         (hF : ∀ n : ℤ, Antitone (F n)),
         (∀ n p : ℤ, F n p = imageSubobject
@@ -436,75 +486,39 @@ lemma converges
           ((CochainComplex.Filtered.spectralSequenceFunctor.obj
               (globalSectionsFilteredComplex X R.obj)).pageInfinity (p, q) ≅
             cokernel (Subobject.ofLE (F (p + q) (p + 1)) (F (p + q) p)
-              (hF (p + q) (by omega)))) := by
+              (hF (p + q) (by lia)))) := by
   classical
   obtain ⟨hzeroP, hisoP⟩ := R.eventually_homology_bounds RΓ α hzero hiso
-  have hFHyp : ∀ n : ℤ, Antitone (fun p : ℤ ↦ (imageSubobject
-      (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n) :
-        Subobject (hypercohomology X RΓ K.X n))) := by
-    intro n p p' hpp'
-    have hcomp : K.filtration.diagram.map (homOfLE hpp').op ≫ K.filtration.ι.app (op p) =
-        K.filtration.ι.app (op p') := K.filtration.diagram_map_comp_ι_app _
-    apply imageSubobject_le (hypercohomologyMap X RΓ (K.filtration.ι.app (op p')) n)
-      (hypercohomologyMap X RΓ (K.filtration.diagram.map (homOfLE hpp').op) n ≫
-        factorThruImageSubobject
-          (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n))
-    rw [Category.assoc, imageSubobject_arrow_comp,
-      ← hypercohomologyMap_comp, hcomp]
-  refine ⟨CochainComplex.Filtered.finite_not_isZero_page_one _ hzeroP hisoP,
-    (fun n p ↦ (imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n) :
-      Subobject (hypercohomology X RΓ K.X n))),
-    hFHyp, fun _ _ ↦ rfl, ?_,
+  refine ⟨CochainComplex.Filtered.finite_not_isZero_page_one _ hzeroP hisoP, _,
+    antitone_imageSubobject_hypercohomologyMap RΓ, fun _ _ ↦ rfl,
+    fun n ↦ exists_imageSubobject_eq_top_and_eq_bot RΓ (hiso n).choose_spec (hzero n).choose_spec,
     fun p q ↦ CochainComplex.Filtered.hasPageInfinityAt_of_eventually _ hzeroP hisoP (p, q), ?_⟩
-  · intro n
-    obtain ⟨p₀, hp₀⟩ := hiso n
-    obtain ⟨p₁, hp₁⟩ := hzero n
-    refine ⟨p₀, max p₀ p₁, le_max_left _ _, ?_, ?_⟩
-    · have h := hp₀ p₀ le_rfl
-      change imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op p₀)) n) = ⊤
-      exact Subobject.imageSubobject_eq_top_of_epi _
-    · have hz := hp₁ (max p₀ p₁) (le_max_right _ _)
-      change imageSubobject (hypercohomologyMap X RΓ
-        (K.filtration.ι.app (op (max p₀ p₁))) n) = ⊥
-      rw [show hypercohomologyMap X RΓ (K.filtration.ι.app (op (max p₀ p₁))) n = 0 from
-        hz.eq_of_src _ _, imageSubobject_zero]
-  · intro p q
-    obtain ⟨eGr⟩ := CochainComplex.Filtered.nonempty_pageInfinityIso_inducedFiltrationStep
-      (globalSectionsFilteredComplex X R.obj) hzeroP hisoP p q
-    have hleFH :
-        (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) (p + 1) ≤
-          (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) p :=
-      (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep_antitone (p + q) (by omega)
-    have hImage (s : ℤ) :
-        (Subobject.map (R.cmpTotal RΓ α (p + q)).hom).obj (imageSubobject
-            (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) (p + q))) =
-          (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) s := by
-      rw [Subobject.map_imageSubobject
-        (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) (p + q))
-        (R.cmpTotal RΓ α (p + q))]
-      calc
-        _ = imageSubobject ((R.cmpStep RΓ α s (p + q)).hom ≫
-            HomologicalComplex.homologyMap
-              ((globalSectionsFilteredComplex X R.obj).filtration.ι.app (op s)) (p + q)) := by
-              congr 1
-              exact (R.cmp_square RΓ α s (p + q)).symm
-        _ = _ := imageSubobject_iso_comp (R.cmpStep RΓ α s (p + q)).hom _
-    have hImage' (s : ℤ) :
-        (Subobject.mapIsoToOrderIso (R.cmpTotal RΓ α (p + q)).symm)
-            ((globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) s) =
-          imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) (p + q)) := by
-      have h : (Subobject.map (R.cmpTotal RΓ α (p + q)).inv).obj
-          ((globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) s) =
-          imageSubobject (hypercohomologyMap X RΓ (K.filtration.ι.app (op s)) (p + q)) := by
-        rw [← hImage s]
-        simp_rw [← Subobject.map_comp, Iso.hom_inv_id, Subobject.map_id]
-      exact h
-    exact ⟨eGr ≪≫ Subobject.cokernelMapIso (R.cmpTotal RΓ α (p + q)).symm _ _ hleFH ≪≫
-      Subobject.cokernelOfLEIsoOfEq
-        ((Subobject.mapIsoToOrderIso (R.cmpTotal RΓ α (p + q)).symm).map_rel_iff'.2 hleFH)
-        (hFHyp (p + q) (show p ≤ p + 1 by omega)) (hImage' (p + 1)) (hImage' p)⟩
+  intro p q
+  obtain ⟨eGr⟩ := CochainComplex.Filtered.nonempty_pageInfinityIso_inducedFiltrationStep
+    (globalSectionsFilteredComplex X R.obj) hzeroP hisoP p q
+  have hle : (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) (p + 1) ≤
+      (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep (p + q) p :=
+    (globalSectionsFilteredComplex X R.obj).inducedFiltrationStep_antitone (p + q) (by lia)
+  exact ⟨eGr ≪≫ Subobject.cokernelMapIso (R.cmpTotal RΓ α (p + q)).symm _ _ hle ≪≫
+    Subobject.cokernelOfLEIsoOfEq
+      ((Subobject.mapIsoToOrderIso (R.cmpTotal RΓ α (p + q)).symm).map_rel_iff'.2 hle)
+      (antitone_imageSubobject_hypercohomologyMap RΓ (p + q) (show p ≤ p + 1 by lia))
+      (R.mapIso_inducedFiltrationStep RΓ α (p + q) (p + 1))
+      (R.mapIso_inducedFiltrationStep RΓ α (p + q) p)⟩
 
 end FilteredKInjectiveResolution
+
+/-- A filtered complex of modules on a ringed space has a filtered K-injective resolution whose
+underlying complex and graded pieces are termwise injective ([Stacks, Tag 0BKI]). -/
+theorem exists_filteredKInjectiveResolution
+    (K : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) :
+    ∃ R : FilteredKInjectiveResolution X K, (∀ n : ℤ, Injective (R.obj.X.X n)) ∧
+      ∀ p n : ℤ, Injective (((FilteredObject.gr p).obj R.obj).X n) := by
+  have : IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing X)) := inferInstance
+  obtain ⟨J, j, hI, hIStep, _, hISubquot, hKI, hKIStep, _, hKISubquot, hj, hjStep, _, hjSubquot⟩ :=
+    DCAG.Injectives.exists_filtered_quasiIso_isKInjective K
+  exact ⟨⟨J, j, hj, hjStep, fun p ↦ hjSubquot p (p + 1) (by lia), hIStep, hKI, hKIStep,
+    fun p ↦ hKISubquot p (p + 1) (by lia)⟩, hI, fun p n ↦ hISubquot p (p + 1) (by lia) n⟩
 
 section Statement
 
@@ -516,10 +530,10 @@ variable
     (α : homotopySections (structureSheafRing X) (⊤ : Opens X.carrier) ⟶ DerivedCategory.Qh ⋙ RΓ)
     (K J : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X)))
 
-/-- The spectral sequence of a filtered complex of module sheaves, computed by a supplied filtered
-K-injective resolution: its pages are presented by the cycle and boundary subobjects of the
-filtered complex of global sections, its first page is the hypercohomology of the graded pieces,
-and under the boundedness hypotheses it converges to the hypercohomology of the complex. -/
+/-- The spectral sequence of a filtered complex `K` for a given filtered K-injective resolution `J`.
+Its pages are given by the cycles and boundaries of the filtered complex of global sections, its
+first page is the hypercohomology of the graded pieces, and it converges to the hypercohomology of
+`K` under the two boundedness conditions. -/
 @[stacks 0BKK "computation by a supplied filtered K-injective resolution"]
 theorem spectralSequence_of_filteredKInjectiveResolution
     (hRΓ : RΓ.IsRightDerivedFunctor α
@@ -560,15 +574,15 @@ theorem spectralSequence_of_filteredKInjectiveResolution
                 δ ≫ cokernel.π (Subobject.ofLE _ _
                     (inf_le_right : D r (p + r) (n + 1) ⊓ Z r (p + r) (n + 1) ≤
                       Z r (p + r) (n + 1))) ≫
-                  (e r (p + r) (q - r + 1) (n + 1) hr (by omega)).inv) ∧
+                  (e r (p + r) (q - r + 1) (n + 1) hr (by lia)).inv) ∧
         (∀ p q : ℤ, Nonempty
-          ((E.page 1 (by omega)).X (p, q) ≅
+          ((E.page 1 (by lia)).X (p, q) ≅
             hypercohomology X RΓ ((FilteredObject.gr p).obj K) (p + q))) ∧
         ((∀ n : ℤ, ∃ p₀ : ℤ, ∀ p : ℤ, p₀ ≤ p →
             IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n)) →
           (∀ n : ℤ, ∃ p₁ : ℤ, ∀ p : ℤ, p ≤ p₁ →
             IsIso (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n)) →
-          (∀ n : ℤ, {p : ℤ | ¬ IsZero ((E.page 1 (by omega)).X (p, n - p))}.Finite) ∧
+          (∀ n : ℤ, {p : ℤ | ¬ IsZero ((E.page 1 (by lia)).X (p, n - p))}.Finite) ∧
             ∃ (F : ∀ n : ℤ, ℤ → Subobject (hypercohomology X RΓ K.X n))
               (hF : ∀ n : ℤ, Antitone (F n)),
               (∀ n p : ℤ, F n p = imageSubobject
@@ -578,7 +592,7 @@ theorem spectralSequence_of_filteredKInjectiveResolution
               ∀ p q : ℤ, Nonempty
                 (E.pageInfinity (p, q) ≅
                   cokernel (Subobject.ofLE (F (p + q) (p + 1)) (F (p + q) p)
-                    (hF (p + q) (by omega))))) := by
+                    (hF (p + q) (by lia))))) := by
   have := hRΓ
   let R : FilteredKInjectiveResolution X K :=
     { obj := J, map := j, quasiIso := hj, quasiIso_step := hjStep, quasiIso_gr := hjGraded
@@ -591,10 +605,10 @@ theorem spectralSequence_of_filteredKInjectiveResolution
     CochainComplex.Filtered.exists_pageIso_d (globalSectionsFilteredComplex X J),
     R.nonempty_firstPageIso RΓ α, R.converges RΓ α⟩
 
-/-- A filtered complex of modules on a ringed space has a cohomological spectral sequence whose
-first page is the hypercohomology of its graded pieces. If the hypercohomology of the filtration
-steps eventually vanishes on the right and maps isomorphically to that of the whole complex on the
-left, the spectral sequence is bounded and converges to the hypercohomology of the complex. -/
+/-- A filtered complex of modules on a ringed space has a spectral sequence whose first page is the
+hypercohomology of its graded pieces. If for every `n` the hypercohomology `H^n(X, F^p K)` is zero
+for `p ≫ 0` and maps isomorphically to `H^n(X, K)` for `p ≪ 0`, the spectral sequence is bounded and
+converges to the hypercohomology of `K`. -/
 @[stacks 0BKK]
 theorem exists_spectralSequence_of_filteredComplex :
     ∃ (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
@@ -638,15 +652,15 @@ theorem exists_spectralSequence_of_filteredComplex :
                 δ ≫ cokernel.π (Subobject.ofLE _ _
                     (inf_le_right : D r (p + r) (n + 1) ⊓ Z r (p + r) (n + 1) ≤
                       Z r (p + r) (n + 1))) ≫
-                  (e r (p + r) (q - r + 1) (n + 1) hr (by omega)).inv) ∧
+                  (e r (p + r) (q - r + 1) (n + 1) hr (by lia)).inv) ∧
         (∀ p q : ℤ, Nonempty
-          ((E.page 1 (by omega)).X (p, q) ≅
+          ((E.page 1 (by lia)).X (p, q) ≅
             hypercohomology X RΓ ((FilteredObject.gr p).obj K) (p + q))) ∧
         ((∀ n : ℤ, ∃ p₀ : ℤ, ∀ p : ℤ, p₀ ≤ p →
             IsZero (hypercohomology X RΓ (K.filtration.obj (op p)) n)) →
           (∀ n : ℤ, ∃ p₁ : ℤ, ∀ p : ℤ, p ≤ p₁ →
             IsIso (hypercohomologyMap X RΓ (K.filtration.ι.app (op p)) n)) →
-          (∀ n : ℤ, {p : ℤ | ¬ IsZero ((E.page 1 (by omega)).X (p, n - p))}.Finite) ∧
+          (∀ n : ℤ, {p : ℤ | ¬ IsZero ((E.page 1 (by lia)).X (p, n - p))}.Finite) ∧
             ∃ (F : ∀ n : ℤ, ℤ → Subobject (hypercohomology X RΓ K.X n))
               (hF : ∀ n : ℤ, Antitone (F n)),
               (∀ n p : ℤ, F n p = imageSubobject
@@ -656,35 +670,21 @@ theorem exists_spectralSequence_of_filteredComplex :
               ∀ p q : ℤ, Nonempty
                 (E.pageInfinity (p, q) ≅
                   cokernel (Subobject.ofLE (F (p + q) (p + 1)) (F (p + q) p)
-                    (hF (p + q) (by omega))))) := by
-  have : IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing X)) := inferInstance
-  have H := DCAG.Injectives.exists_filtered_quasiIso_isKInjective K
-  obtain ⟨J, j, h⟩ := H
-  have hI := h.1
-  have hIStep := h.2.1
-  have hISubquot := h.2.2.2.1
-  have hKI := h.2.2.2.2.1
-  have hKIStep := h.2.2.2.2.2.1
-  have hKISubquot := h.2.2.2.2.2.2.2.1
-  have hj := h.2.2.2.2.2.2.2.2.1
-  have hjStep := h.2.2.2.2.2.2.2.2.2.1
-  have hjSubquot := h.2.2.2.2.2.2.2.2.2.2.2
-  have hIGraded (p n : ℤ) : Injective (((FilteredObject.gr p).obj J).X n) :=
-    hISubquot p (p + 1) (by omega) n
-  have hKIGraded (p : ℤ) : ((FilteredObject.gr p).obj J).IsKInjective :=
-    hKISubquot p (p + 1) (by omega)
-  have hjGraded (p : ℤ) : QuasiIso ((FilteredObject.gr p).map j) :=
-    hjSubquot p (p + 1) (by omega)
+                    (hF (p + q) (by lia))))) := by
+  let R := (exists_filteredKInjectiveResolution X K).choose
+  have h := (exists_filteredKInjectiveResolution X K).choose_spec
   have hRΓ : (derivedSections (structureSheafRing X) (⊤ : Opens X.carrier)).IsRightDerivedFunctor
       ((homotopySections (structureSheafRing X) (⊤ : Opens X.carrier)).totalRightDerivedUnit
         DerivedCategory.Qh
         (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)))
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :=
     inferInstance
-  exact ⟨_, _, hRΓ, J, j, hj, hjStep, hjGraded, hI, hIStep, hIGraded,
-    CochainComplex.Filtered.spectralSequenceFunctor.obj (globalSectionsFilteredComplex X J),
-    spectralSequence_of_filteredKInjectiveResolution X _ _ K J hRΓ j hj hjStep hjGraded
-      hIStep hKI hKIStep hKIGraded⟩
+  exact ⟨_, _, hRΓ, R.obj, R.map, R.quasiIso, R.quasiIso_step, R.quasiIso_gr, h.1, R.injective_step,
+    h.2,
+    CochainComplex.Filtered.spectralSequenceFunctor.obj (globalSectionsFilteredComplex X R.obj),
+    spectralSequence_of_filteredKInjectiveResolution X _ _ K R.obj hRΓ R.map R.quasiIso
+      R.quasiIso_step R.quasiIso_gr R.injective_step R.isKInjective R.isKInjective_step
+      R.isKInjective_gr⟩
 
 end Statement
 

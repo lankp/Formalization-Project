@@ -1,28 +1,41 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/SingleDegreeRankOpenUniversal.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BottomRankStratum
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BottomRankStratum
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedFibreEulerCharacteristic
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildePerfect
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildePerfect
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Perfect.SingleDegreeFibre
-import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.AffineAvatar
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.AffineAvatar
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Pushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentStandardModel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SingleDegreeRankOpen
-import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Triangles
-public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.ClosedSubsetPullbackRightExact
-public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
-import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
-import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedFinite
-import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeDescent.FlatFinitePresentation
-import SchemeTheory.PropertiesOfSchemes.Scheme.QuasiCoherent.LocallyFreeSite
-public import SchemeTheory.Schemes.Modules.TildeExactness
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
+public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Localization.LowerShriekCoproductSheaf
+public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeDescent.FlatFinitePresentation
+public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+import Preliminaries.DerivedCategories.DerivedCategory.InverseLimitHelpers
+import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+import SchemeTheory.Descent.FlatBaseChange
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
+import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.QuasiCoherentExtension
 
 /-!
 # The universal property of the single-degree rank open along an arbitrary morphism
@@ -36,26 +49,22 @@ of rank `r` placed in degree `i`, and a point `x` lies in it exactly when the de
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.factorsThrough_singleDegreeRankOpen_iff_derivedPullback`:
-  the universal property.
+* `AlgebraicGeometry.Scheme.Modules.factorsThrough_singleDegreeRankOpen_iff_derivedPullback`: the
+  universal property.
 * `AlgebraicGeometry.Scheme.Modules.mem_singleDegreeRankOpen_iff`: the pointwise description.
-* `AlgebraicGeometry.Scheme.Modules.exists_iso_singleFunctor_derivedPullback_of_fac`: the forward
-  direction, for every object of the derived category.
-* `AlgebraicGeometry.Scheme.Modules.finrank_derivedFibreHomology_eq`: the derived fibre of `M̃`
-  at a point of `Spec A` is the derived fibre `M ⊗ᴸ_A κ(p)` of `M ∈ D(A)`.
+* `AlgebraicGeometry.Scheme.Modules.exists_iso_singleFunctor_derivedPullback_of_fac`: if `f`
+  factors through the open, `Lf^*E` is a finite locally free module of rank `r` in degree `i`, for
+  every object `E`.
+* `AlgebraicGeometry.Scheme.Modules.finrank_derivedFibreHomology_eq`: the derived fibre of `M̃` at
+  a point of `Spec A` is the derived fibre `M ⊗ᴸ_A κ(p)` of `M ∈ D(A)`.
 * `AlgebraicGeometry.Scheme.Modules.derivedPullbackIsoMapDerivedCategoryRestrict`: along an open
   immersion the derived pullback is restriction.
-* `DCAG.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleFunctorIso`: the derived
-  pullback of a flat module placed in degree `q` is its ordinary pullback placed in degree `q`.
+* `DCAG.Cohomology.FlatSingleDerivedPullback.derivedPullbackSingleFunctorIso`: the derived pullback
+  of a flat module placed in degree `q` is its ordinary pullback placed in degree `q`.
 
 ## References
 
-* [The Stacks Project, Lemma 36.31.3 (0BDK)](https://stacks.math.columbia.edu/tag/0BDK)
-* [The Stacks Project, Lemma 36.31.1 (0BDI)](https://stacks.math.columbia.edu/tag/0BDI)
-* [The Stacks Project, Lemma 15.77.7 (0BCD)](https://stacks.math.columbia.edu/tag/0BCD)
-* [The Stacks Project, Lemma 36.3.5 (06Z0)](https://stacks.math.columbia.edu/tag/06Z0)
-* [The Stacks Project, Lemma 36.10.7 (08EB)](https://stacks.math.columbia.edu/tag/08EB)
-* [The Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
+* [Stacks Project, Tag 0BDK](https://stacks.math.columbia.edu/tag/0BDK)
 -/
 
 @[expose] public noncomputable section
@@ -146,7 +155,7 @@ theorem exists_iso_singleFunctor_derivedPullback_of_fac {Y : Scheme.{u}} (f : Y 
     AlgebraicGeometry.SheafOfModules.isFlat_of_isFiniteLocallyFree N
       (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree N r)
   exact ⟨(Scheme.Modules.pullback g).obj N, isFiniteLocallyFreeOfRank_pullback g N r,
-    ⟨eqToIso (congrArg (fun k => (derivedPullback.{u, u + 1, u + 1} k).obj E)
+    ⟨eqToIso (congrArg (fun k ↦ (derivedPullback.{u, u + 1, u + 1} k).obj E)
         (BottomRankStratum.comp_toLRSHom_toShHom g U.ι)) ≪≫
       ((DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
         g.toLRSHom.toShHom U.ι.toLRSHom.toShHom).app E).symm ≪≫
@@ -246,15 +255,15 @@ theorem finrank_homology_specDerivedPullback_tilde {A K : CommRingCat.{u}} (ρ :
     (M : DerivedCategory (ModuleCat.{u} A)) (j : ℤ) :
     Module.finrank K ((moduleSpecΓFunctor (R := K)).obj
         ((DerivedCategory.homologyFunctor (Spec K).Modules j).obj
-          ((StandardModel.specDerivedPullback ρ).obj
+          ((specDerivedPullback ρ).obj
             ((tilde.functor A).mapDerivedCategory.obj M)))) =
       Module.finrank K ((DerivedCategory.homologyFunctor (ModuleCat.{u} K) j).obj
         ((totalDerivedExtensionScalars.{u, u, u} ρ.hom).functor.obj M)) := by
   let N := (totalDerivedExtensionScalars.{u, u, u} ρ.hom).functor.obj M
-  let e₁ : (StandardModel.specDerivedPullback ρ).obj
+  let e₁ : (specDerivedPullback ρ).obj
         ((tilde.functor A).mapDerivedCategory.obj M) ≅
       (tilde.functor K).mapDerivedCategory.obj N :=
-    (StandardModel.affinePullbackComparison A K ρ).app M
+    (affinePullbackComparison A K ρ).app M
   let e₂ := (derivedHomologyMapIso (tilde.functor K) N j).symm
   let e₃ := ((tilde.toTildeΓNatIso (R := K)).app
     ((DerivedCategory.homologyFunctor (ModuleCat.{u} K) j).obj N)).symm
@@ -316,6 +325,52 @@ theorem exists_isPerfect_iso_mapDerivedCategory_tilde (A : CommRingCat.{u})
       eM.symm hG
   exact ⟨M, (isPerfect_tilde_iff M).1 hT, ⟨eM⟩⟩
 
+/-- The dimensions of the derived fibre of `E` at the image of a point `p` under `φ : Spec A ⟶ X`
+are those of the derived fibre at `p` of any `M ∈ D(A)` with `M̃ ≅ Lφ^*E`. -/
+theorem finrank_derivedFibreHomology_eq_of_iso {A : CommRingCat.{u}} (φ : Spec A ⟶ X)
+    {M : DerivedCategory (ModuleCat.{u} A)}
+    (eM : (tilde.functor A).mapDerivedCategory.obj M ≅
+      (derivedPullback φ.toLRSHom.toShHom).obj E) (p : PrimeSpectrum A) (j : ℤ) :
+    Module.finrank p.asIdeal.ResidueField
+        (DCAG.Perfect.derivedFibreHomology.{u, u} p.asIdeal M j) =
+      Module.finrank (X.residueField (φ.base p))
+        ((moduleSpecΓFunctor (R := X.residueField (φ.base p))).obj
+          ((DerivedCategory.homologyFunctor (Spec (X.residueField (φ.base p))).Modules j).obj
+            ((derivedPullback (X.fromSpecResidueField (φ.base p)).toLRSHom.toShHom).obj E))) := by
+  rw [finrank_derivedFibreHomology_eq M p j]
+  exact (((moduleSpecΓFunctor (R := (Spec A).residueField p)).mapIso
+    ((DerivedCategory.homologyFunctor (Spec ((Spec A).residueField p)).Modules j).mapIso
+      ((derivedPullback ((Spec A).fromSpecResidueField p).toLRSHom.toShHom).mapIso
+        eM))).toLinearEquiv.finrank_eq).trans (DerivedFibreBetti.finrank_residueFibre_eq φ E p j)
+
+/-- The module `A^n` over a commutative ring `A` has a finite locally free associated sheaf of
+rank `n`. -/
+private theorem isFiniteLocallyFreeOfRank_tilde_ulift (A : Type u) [CommRing A] (n : ℕ) :
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
+      ((tilde.functor (CommRingCat.of A)).obj (ModuleCat.of A (ULift.{u} (Fin n → A)))) n :=
+  (DCAG.Modules.tilde_isFiniteLocallyFreeOfRank_iff_module A (ULift.{u} (Fin n → A)) n).2
+    (Module.isFiniteLocallyFreeOfRank_of_basis
+      ((Pi.basisFun A (Fin n)).map ULift.moduleEquiv.symm))
+
+/-- Let `ψ = Spec b ≫ φ` be an open immersion, for `b : A ⟶ B` and `φ : Spec A ⟶ X`. If
+`Lφ^*E ≅ M̃` and `M ⊗ᴸ_A B ≅ F[-i]`, then `E` restricted along `ψ` is `F̃[-i]`. -/
+private def restrictIsoSingleOfTilde {A B : CommRingCat.{u}} (b : A ⟶ B) (φ : Spec A ⟶ X)
+    [IsOpenImmersion (Spec.map b ≫ φ)] {M : DerivedCategory (ModuleCat.{u} A)}
+    (eM : (tilde.functor A).mapDerivedCategory.obj M ≅ (derivedPullback φ.toLRSHom.toShHom).obj E)
+    {F : ModuleCat.{u} B} (e : (totalDerivedExtensionScalars.{u, u, u} b.hom).functor.obj M ≅
+      (DerivedCategory.singleFunctor (ModuleCat.{u} B) i).obj F) :
+    (restrictFunctor (Spec.map b ≫ φ)).mapDerivedCategory.obj E ≅
+      (DerivedCategory.singleFunctor (Spec B).Modules i).obj ((tilde.functor B).obj F) :=
+  ((derivedPullbackIsoMapDerivedCategoryRestrict (Spec.map b ≫ φ)).app E).symm ≪≫
+    eqToIso (congrArg (fun k ↦ (derivedPullback.{u, u + 1, u + 1} k).obj E)
+      (BottomRankStratum.comp_toLRSHom_toShHom (Spec.map b) φ)) ≪≫
+    ((DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
+      (Spec.map b).toLRSHom.toShHom φ.toLRSHom.toShHom).app E).symm ≪≫
+    (specDerivedPullback b).mapIso eM.symm ≪≫
+    (affinePullbackComparison A B b).app M ≪≫
+    (tilde.functor B).mapDerivedCategory.mapIso e ≪≫
+    ((tilde.functor B).mapDerivedCategorySingleFunctor i).app F
+
 /-- Let `E` be perfect and let `x ∈ X` be a point at which the derived fibre `E ⊗ᴸ κ(x)` has
 cohomology of dimension `r` in degree `i` and `0` in every other degree. Then
 `x ∈ singleDegreeRankOpen E i r`. -/
@@ -337,51 +392,21 @@ theorem mem_singleDegreeRankOpen_of_finrank
     RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback φ.toLRSHom.toShHom E hE
   obtain ⟨M, hM, ⟨eM⟩⟩ := exists_isPerfect_iso_mapDerivedCategory_tilde A G hG
   have hfib (j : ℤ) : Module.finrank p.asIdeal.ResidueField
-      (DCAG.Perfect.derivedFibreHomology.{u, u} p.asIdeal M j) =
-        if j = i then r else 0 := by
-    rw [finrank_derivedFibreHomology_eq M p j, ← hx j]
-    exact (((moduleSpecΓFunctor (R := (Spec A).residueField p)).mapIso
-      ((DerivedCategory.homologyFunctor (Spec ((Spec A).residueField p)).Modules j).mapIso
-        ((derivedPullback ((Spec A).fromSpecResidueField p).toLRSHom.toShHom).mapIso
-          eM))).toLinearEquiv.finrank_eq).trans
-      ((DerivedFibreBetti.finrank_residueFibre_eq φ E p j).trans
-        (finrank_derivedFibre_congr hp E j))
+      (DCAG.Perfect.derivedFibreHomology.{u, u} p.asIdeal M j) = if j = i then r else 0 :=
+    (finrank_derivedFibreHomology_eq_of_iso E φ eM p j).trans
+      ((finrank_derivedFibre_congr hp E j).trans (hx j))
   obtain ⟨g, hg, ⟨e⟩⟩ :=
     DCAG.Perfect.exists_away_iso_singleFunctor_free_of_fibre_concentrated.{u, u}
-      p.asIdeal M hM i (fun j hj => by rw [hfib j, ite_eq_right hj])
-  set n := Module.finrank p.asIdeal.ResidueField
-    (DCAG.Perfect.derivedFibreHomology.{u, u} p.asIdeal M i) with hn_def
-  have hn : n = r := by rw [hn_def, hfib i, ite_eq_left rfl]
+      p.asIdeal M hM i (fun j hj ↦ by rw [hfib j, ite_eq_right hj])
+  rw [hfib i, ite_eq_left rfl] at e
   let Ag := Localization.Away g
-  let B : CommRingCat.{u} := CommRingCat.of Ag
-  let b : A ⟶ B := CommRingCat.ofHom (algebraMap A Ag)
-  let F : ModuleCat.{u} B := ModuleCat.of Ag (ULift.{u} (Fin n → Ag))
-  let ψ : Spec B ⟶ X := Spec.map b ≫ φ
-  have hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((tilde.functor B).obj F) r := by
-    rw [← hn]
-    exact (DCAG.Modules.tilde_isFiniteLocallyFreeOfRank_iff_module Ag
-      (ULift.{u} (Fin n → Ag)) n).2
-      (Module.IsFiniteLocallyFreeOfRank.of_basis
-        ((Pi.basisFun Ag (Fin n)).map ULift.moduleEquiv.symm))
-  let eψ : (restrictFunctor ψ).mapDerivedCategory.obj E ≅
-      (DerivedCategory.singleFunctor (Spec B).Modules i).obj ((tilde.functor B).obj F) :=
-    ((derivedPullbackIsoMapDerivedCategoryRestrict ψ).app E).symm ≪≫
-      eqToIso (congrArg (fun k => (derivedPullback.{u, u + 1, u + 1} k).obj E)
-        (BottomRankStratum.comp_toLRSHom_toShHom (Spec.map b) φ)) ≪≫
-      ((DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
-        (Spec.map b).toLRSHom.toShHom φ.toLRSHom.toShHom).app E).symm ≪≫
-      (StandardModel.specDerivedPullback b).mapIso eM.symm ≪≫
-      (StandardModel.affinePullbackComparison A B b).app M ≪≫
-      (tilde.functor B).mapDerivedCategory.mapIso e ≪≫
-      ((tilde.functor B).mapDerivedCategorySingleFunctor i).app F
+  let b : A ⟶ CommRingCat.of Ag := CommRingCat.ofHom (algebraMap A Ag)
+  let ψ : Spec (CommRingCat.of Ag) ⟶ X := Spec.map b ≫ φ
   obtain ⟨h, hh⟩ := (factorsThrough_singleDegreeRankOpen_iff E i r ψ).2
-    ⟨(tilde.functor B).obj F, hF, ⟨eψ⟩⟩
+    ⟨_, isFiniteLocallyFreeOfRank_tilde_ulift Ag r, ⟨restrictIsoSingleOfTilde E i b φ eM e⟩⟩
   obtain ⟨q, hq⟩ : p ∈ Set.range (PrimeSpectrum.comap (algebraMap A Ag)) := by
     rwa [PrimeSpectrum.localization_away_comap_range Ag g]
-  have hψq : ψ.base q = x := by
-    rw [← hp, ← hq]
-    rfl
+  have hψq : ψ.base q = x := (congrArg φ.base hq).trans hp
   have hmem : (h ≫ (singleDegreeRankOpen E i r).ι).base q ∈
       Set.range (singleDegreeRankOpen E i r).ι.base := ⟨h.base q, rfl⟩
   rwa [Scheme.Opens.range_ι, hh, hψq] at hmem
@@ -396,7 +421,7 @@ theorem mem_singleDegreeRankOpen_iff
           ((DerivedCategory.homologyFunctor (Spec (X.residueField x)).Modules j).obj
             ((derivedPullback (X.fromSpecResidueField x).toLRSHom.toShHom).obj E))) =
       if j = i then r else 0 := by
-  refine ⟨fun hx j => ?_, mem_singleDegreeRankOpen_of_finrank E i r hE x⟩
+  refine ⟨fun hx j ↦ ?_, mem_singleDegreeRankOpen_of_finrank E i r hE x⟩
   obtain ⟨M, hM, ⟨e⟩⟩ := exists_iso_singleFunctor_derivedPullback_of_fac E i r
     (singleDegreeRankOpen E i r).ι (𝟙 _) (Category.id_comp _)
   exact finrank_derivedFibre_of_derivedPullback_iso E i r (singleDegreeRankOpen E i r).ι hM e
@@ -417,7 +442,7 @@ theorem factorsThrough_singleDegreeRankOpen_iff_derivedPullback
         AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M r ∧
           Nonempty ((derivedPullback f.toLRSHom.toShHom).obj E ≅
             (DerivedCategory.singleFunctor Y.Modules i).obj M) := by
-  refine ⟨fun ⟨g, hg⟩ => exists_iso_singleFunctor_derivedPullback_of_fac E i r f g hg, ?_⟩
+  refine ⟨fun ⟨g, hg⟩ ↦ exists_iso_singleFunctor_derivedPullback_of_fac E i r f g hg, ?_⟩
   rintro ⟨M, hM, ⟨e⟩⟩
   have hrange : Set.range f.base ⊆ Set.range (singleDegreeRankOpen E i r).ι.base := by
     rintro _ ⟨y, rfl⟩
@@ -427,5 +452,3 @@ theorem factorsThrough_singleDegreeRankOpen_iff_derivedPullback
   exact ⟨IsOpenImmersion.lift _ f hrange, IsOpenImmersion.lift_fac _ _ _⟩
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

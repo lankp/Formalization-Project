@@ -2,61 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/AlternatingCechModuleFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.DirectSum.Module
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+public import Mathlib.RingTheory.Flat.EquationalCriterion
+public import Mathlib.RingTheory.Regular.RegularSequence
+public import Preliminaries.SheavesOfModules.Exactness
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChange.BaseChange
 public import SchemeTheory.Divisors.PushforwardRegularity.OpenStalkExactness
-public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleComplex
 public import SchemeTheory.MorphismsOfSchemes.Flat.QuasicoherentCriteria
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.PropertiesOfSchemes.AlternatingCechModuleComplex
 
 /-!
-# Termwise flatness of the alternating Čech complex
+# Flatness of the terms of the alternating Čech complex
 
-Let `f : X ⟶ Spec A` be a separated morphism, let `F` be a quasi-coherent `𝒪_X`-module which
-is flat over the base, and let `U : I → X.Opens` be a finite family of affine opens. This file
-proves that every term of the alternating Čech complex of `F` with respect to `U` is a flat
-`A`-module.
+Let `f : X ⟶ Spec A` be a separated morphism, `F` a quasi-coherent `𝒪_X`-module flat over `A`, and
+`U` a finite family of affine opens of `X`. The terms of the alternating Čech complex of `F` are
+flat `A`-modules, since the alternating cochains are the ordered cochains, a finite product of
+modules of sections.
+
+## Main definitions
+
+* `DCAG.Cech.ordLinearEquiv`: the `A`-linear equivalence of alternating and ordered cochains.
 
 ## Main results
 
 * `DCAG.Cech.sections_flat`: the sections of `F` over an affine open are a flat `A`-module.
-* `DCAG.Cech.inter_isAffineOpen`: a finite intersection of affine opens of a scheme separated
-  over an affine base is affine.
-* `DCAG.Cech.alternatingCechModuleComplex_flat`: every term of the alternating Čech complex
-  is flat over `A`.
-
-## Implementation notes
-
-**The alternating cochains are flat because they are the *ordered* cochains.** The alternating
-submodule is not visibly a direct summand of all cochains — antisymmetrisation would need
-division by `p!` — so flatness is not read off the product. Instead Stacks 01FJ identifies the
-alternating cochains with the cochains indexed by strictly increasing tuples, a *finite
-product* of modules of sections, and finite products of flat modules are flat. Only the
-*inverse* of that identification is needed here, and the inverse is the restriction of indices
-`CechCochains.pi`, whose `A`-linearity is `rfl`; `LinearEquiv.ofBijective` then upgrades it to a
-linear equivalence using only the additive bijectivity of Stacks 01FJ. Proving that
-`CechCochains.c` itself is `A`-linear is therefore not needed. The strict order on `I` is chosen
-in the proof — `linearOrderOfSTO WellOrderingRel` — since the statement does not mention it.
-
-**Flatness of the sections.** `AlgebraicGeometry.IsFlatOver` is a condition on stalks, and the
-passage to sections over an affine open is `AlgebraicGeometry.isFlatOver_tfae`, items (1) and
-(2). That gives flatness over `Γ(Spec A, ⊤)` rather than over `A`, and the two are identified
-by `AlgebraicGeometry.toSpecΓ`, an isomorphism; `DCAG.RingTheory.Flat.flat_of_ringEquiv`
-transports flatness along it. The `RingEquiv` must be introduced by a `let` with an ascribed
-type, because `toSpecΓ` presents its codomain in a different — `rfl`-equal — spelling from the
-`Γ(Spec A, ⊤)` that `isFlatOver_tfae` produces, and the unpinned spelling is not the one the
-`Module` instance is registered at.
-
-**Affineness of the intersections.** `AlgebraicGeometry.IsAffineOpen.iInf` asks for the
-diagonal of the morphism to the terminal scheme to be affine, i.e. for `X` to be separated
-absolutely, whereas the hypothesis here is that `f` is separated. Since `Spec A` is affine it
-is separated over the terminal scheme, and separatedness is stable under composition, so
-factoring `terminal.from X` through `f` supplies the instance.
+* `DCAG.Cech.inter_isAffineOpen`: a finite intersection of affine opens of `X` is affine.
+* `DCAG.Cech.alternatingCechModuleComplex_flat`: the terms of the alternating Čech complex are flat.
 
 ## References
 
@@ -75,7 +50,7 @@ noncomputable section
 
 namespace DCAG.Cech
 
-/-! ### Two ingredients of independent interest -/
+/-! ### Sections over affine opens -/
 
 /-- A finite product of flat modules is flat. -/
 theorem flat_pi_of_finite {R : Type*} [CommRing R] {ι : Type*} [Finite ι] (M : ι → Type*)
@@ -89,8 +64,8 @@ variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
 
 variable {I : Type u} (U : I → X.Opens) (F : X.Modules)
 
-/-- **The sections of a flat quasi-coherent module over an affine open are flat over the
-base.** -/
+/-- The sections over an affine open of a quasi-coherent module flat over `A` are a flat
+`A`-module. -/
 theorem sections_flat [F.IsQuasicoherent] (hflat : IsFlatOver f.toLRSHom.toShHom F)
     (W : X.Opens) (hW : IsAffineOpen W) :
     letI := sectionsModule f F W
@@ -103,14 +78,13 @@ theorem sections_flat [F.IsQuasicoherent] (hflat : IsFlatOver f.toLRSHom.toShHom
     h2 W hW ⊤ (isAffineOpen_top _) (by simp)
   let e : A ≃+* Γ(Spec (CommRingCat.of A), ⊤) :=
     (asIso (toSpecΓ (CommRingCat.of A))).commRingCatIsoToRingEquiv
-  refine DCAG.RingTheory.Flat.flat_of_ringEquiv e.symm fun b x => ?_
+  refine DCAG.RingTheory.Flat.flat_of_ringEquiv e.symm fun b x ↦ ?_
   have key : (toSpecΓ (CommRingCat.of A)).hom (e.symm b) = b := e.apply_symm_apply b
   change (f.appLE ⊤ W (by simp)).hom b • x =
     (f.appLE ⊤ W (by simp)).hom ((toSpecΓ (CommRingCat.of A)).hom (e.symm b)) • x
   rw [key]
 
-/-- **A finite intersection of affine opens of a scheme separated over an affine base is
-affine.** -/
+/-- A finite intersection of affine opens of a scheme separated over an affine base is affine. -/
 @[ega "IV 21.12.8" "more general"]
 theorem inter_isAffineOpen [IsSeparated f] (hU : ∀ i, IsAffineOpen (U i)) {p : ℕ}
     (i : Fin (p + 1) → I) : IsAffineOpen (CechCochains.inter U i) := by
@@ -118,7 +92,7 @@ theorem inter_isAffineOpen [IsSeparated f] (hU : ∀ i, IsAffineOpen (U i)) {p :
     rw [show terminal.from X = f ≫ terminal.from (Spec (CommRingCat.of A)) from
       terminal.hom_ext _ _]
     infer_instance
-  exact IsAffineOpen.iInf fun k => hU (i k)
+  exact IsAffineOpen.iInf fun k ↦ hU (i k)
 
 /-! ### The ordered cochains as an `A`-module -/
 
@@ -126,32 +100,33 @@ section Ordered
 
 variable [LinearOrder I]
 
-/-- Degree-`p` ordered Čech cochains form an `A`-module, tuplewise. -/
+/-- The ordered Čech cochains of degree `p` form an `A`-module. -/
 @[instance_reducible]
 def ordCochainModule (p : ℕ) : Module A (CechCochains.OrdCochain U F.presheaf p) :=
   letI : ∀ i : CechCochains.OrdIndex (I := I) p, Module A Γ(F, CechCochains.inter U i.1) :=
-    fun _ => sectionsModule f F _
+    fun _ ↦ sectionsModule f F _
   inferInstanceAs
     (Module A (∀ i : CechCochains.OrdIndex (I := I) p, Γ(F, CechCochains.inter U i.1)))
 
-/-- Restriction of a cochain to the strictly increasing tuples, as an `A`-linear map out of
-the alternating cochains. -/
+/-- The restriction of an alternating cochain to the strictly increasing tuples, as an `A`-linear
+map. -/
 def piLinear (p : ℕ) :
     letI := cochainModule f U F p
     letI := ordCochainModule f U F p
     alternatingSubmodule f U F p →ₗ[A] CechCochains.OrdCochain U F.presheaf p :=
   letI := cochainModule f U F p
   letI := ordCochainModule f U F p
-  { toFun := fun s => CechCochains.pi U F.presheaf p s.1
-    map_add' := fun _ _ => rfl
-    map_smul' := fun _ _ => rfl }
+  { toFun := fun s ↦ CechCochains.toOrd U F.presheaf p s.1
+    map_add' := fun _ _ ↦ rfl
+    map_smul' := fun _ _ ↦ rfl }
 
-/-- `DCAG.Cech.piLinear` is bijective: this is the inverse half of Stacks 01FJ. -/
+/-- The restriction of alternating cochains to the strictly increasing tuples is bijective
+([Stacks, Tag 01FJ]). -/
 theorem piLinear_bijective (p : ℕ) : Function.Bijective (piLinear f U F p) :=
-  (CechCochains.cAddEquiv U F.presheaf p).symm.bijective
+  (CechCochains.ordAddEquivAlternating U F.presheaf p).symm.bijective
 
-/-- **Stacks 01FJ, `A`-linearly.** The alternating Čech cochains are the ordered Čech
-cochains, as `A`-modules. -/
+/-- The alternating Čech cochains are the ordered Čech cochains, as `A`-modules
+([Stacks, Tag 01FJ]). -/
 def ordLinearEquiv (p : ℕ) :
     letI := cochainModule f U F p
     letI := ordCochainModule f U F p
@@ -164,10 +139,8 @@ end Ordered
 
 /-! ### Termwise flatness -/
 
-/-- **Flatness over the base holds in every degree of the alternating Čech complex.** For a
-quasi-coherent module which is flat over an affine base, and a finite family of affine opens
-of a scheme separated over that base, every term of the alternating Čech complex is a flat
-module over the base ring. -/
+/-- Let `X` be separated over `A`, `F` a quasi-coherent module flat over `A` and `U` a finite family
+of affine opens. Every term of the alternating Čech complex of `F` is a flat `A`-module. -/
 theorem alternatingCechModuleComplex_flat [Finite I] [IsSeparated f] [F.IsQuasicoherent]
     (hU : ∀ i, IsAffineOpen (U i)) (hflat : IsFlatOver f.toLRSHom.toShHom F) (n : ℕ) :
     Module.Flat A ((alternatingCechModuleComplex f U F).X n) := by
@@ -175,13 +148,13 @@ theorem alternatingCechModuleComplex_flat [Finite I] [IsSeparated f] [F.IsQuasic
   let : LinearOrder I := linearOrderOfSTO WellOrderingRel
   let := cochainModule f U F n
   let : ∀ i : CechCochains.OrdIndex (I := I) n, Module A Γ(F, CechCochains.inter U i.1) :=
-    fun _ => sectionsModule f F _
+    fun _ ↦ sectionsModule f F _
   let := ordCochainModule f U F n
   have hsec : ∀ i : CechCochains.OrdIndex (I := I) n,
       Module.Flat A Γ(F, CechCochains.inter U i.1) :=
-    fun i => sections_flat f F hflat _ (inter_isAffineOpen f U hU i.1)
+    fun i ↦ sections_flat f F hflat _ (inter_isAffineOpen f U hU i.1)
   have hord : Module.Flat A (CechCochains.OrdCochain U F.presheaf n) :=
-    flat_pi_of_finite fun i : CechCochains.OrdIndex (I := I) n => Γ(F, CechCochains.inter U i.1)
+    flat_pi_of_finite fun i : CechCochains.OrdIndex (I := I) n ↦ Γ(F, CechCochains.inter U i.1)
   exact Module.Flat.of_linearEquiv (ordLinearEquiv f U F n)
 
 end DCAG.Cech

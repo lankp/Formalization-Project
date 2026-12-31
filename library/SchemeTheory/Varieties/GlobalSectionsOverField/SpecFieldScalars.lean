@@ -2,11 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GlobalSectionsOverField/SpecFieldScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.SituationBoxPairing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.DerivedExternalTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.BoxPairing
 
 /-!
 # Endomorphisms of the structure sheaf of the spectrum of a field are scalars
@@ -52,7 +57,7 @@ theorem surjective_specFieldOver_globalScalar :
   rw [this, Category.comp_id]
   exact ((ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv)).2
 
-/-- **Endomorphisms of `𝒪_{Spec k}` are scalars.** -/
+/-- Endomorphisms of `𝒪_{Spec k}` are scalars. -/
 theorem exists_eq_smul_id_specFieldOver_unit
     (ψ : 𝟙_ (specFieldOver k).left.Modules ⟶ 𝟙_ (specFieldOver k).left.Modules) :
     letI := modulesLinear k (specFieldOver k)
@@ -68,7 +73,7 @@ theorem exists_eq_smul_id_specFieldOver_unit
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-- **Endomorphisms of `𝒪_{Spec k}[0]` in the derived category are scalars.** -/
+/-- Endomorphisms of `𝒪_{Spec k}[0]` in the derived category are scalars. -/
 theorem exists_eq_smul_id_specFieldOver_single
     (φ : (DerivedCategory.singleFunctor (specFieldOver k).left.Modules 0).obj
         (𝟙_ (specFieldOver k).left.Modules) ⟶

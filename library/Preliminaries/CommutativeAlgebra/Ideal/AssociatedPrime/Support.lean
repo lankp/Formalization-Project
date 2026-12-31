@@ -2,65 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/AssociatedPrime/Support.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
-public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.RingTheory.Regular.IsSMulRegular
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Associated primes and the support
 
-Let `R` be a Noetherian ring and `M` an `R`-module. This file shows that the primes minimal in
-`Supp(M)` are associated primes of `M`, and, for `M` finite, that they are exactly the minimal
-elements of `Ass(M)`. It also shows that the canonical map `M → ∏_{𝔭 ∈ Ass(M)} M_𝔭` is injective.
+Let `M` be a module over a Noetherian ring.
 
 ## Main definitions
 
-* `assMap`: the canonical map from `M` to the product of its localizations at the associated primes
-  of `M`.
+* `toPiLocalizedModuleAssociatedPrimes`: the map from `M` to the product of its localizations at its
+  associated primes.
 
 ## Main results
 
 * `Module.setOf_minimal_support_eq_setOf_minimal_associatedPrimes`: for `M` finite, the minimal
   points of `Supp(M)` are exactly the minimal elements of `Ass(M)`.
-* `zero_at_ass_zero`: the map `assMap R M` is injective.
-* `Module.mem_associatedPrimes_of_minimal_mem_support`: a prime minimal in `Supp(M)` lies in
+* `toPiLocalizedModuleAssociatedPrimes_injective`: `toPiLocalizedModuleAssociatedPrimes` is
+  injective.
+* `Module.mem_associatedPrimes_of_minimal_mem_support`: a minimal prime of `Supp(M)` lies in
   `Ass(M)`.
 
 ## References
@@ -138,9 +105,8 @@ namespace Module
 open DCAG.AssociatedPrimes.MinimalSupport in
 /-- Let `R` be a Noetherian ring and `M` a finite `R`-module. The primes minimal in `Supp(M)` are
 exactly the primes minimal in `Ass(M)`. -/
-@[stacks 02CE "Parts (1) and (2); the equality with part (3) is the first conclusion of \
-  DCAG 00L7, which the source's own proof cites for that step."]
-public theorem setOf_minimal_support_eq_setOf_minimal_associatedPrimes {R M : Type*} [CommRing R]
+@[stacks 02CE "(1) and (2)"]
+theorem setOf_minimal_support_eq_setOf_minimal_associatedPrimes {R M : Type*} [CommRing R]
     [IsNoetherianRing R] [AddCommGroup M] [Module R M] [Module.Finite R M] :
     {q : PrimeSpectrum R | Minimal (· ∈ Module.support R M) q} =
       {q : PrimeSpectrum R | Minimal (· ∈ PrimeSpectrum.asIdeal ⁻¹' associatedPrimes R M) q} :=
@@ -153,27 +119,27 @@ end Module
 
 end
 
-@[expose] public section
-
-/-- The canonical $R$-linear comparison map
-$\varphi \colon M \to \prod_{\mathfrak{p} \in \operatorname{Ass}(M)} M_{\mathfrak{p}}$, whose
-$\mathfrak{p}$-th component is the localization map $m \mapsto m/1$. -/
-noncomputable def assMap (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M] [Module R M] :
+/-- The canonical $R$-linear comparison map $\varphi \colon M \to \prod_{\mathfrak{p} \in
+\operatorname{Ass}(M)} M_{\mathfrak{p}}$, whose $\mathfrak{p}$-th component is the localization map
+$m \mapsto m/1$. -/
+noncomputable def toPiLocalizedModuleAssociatedPrimes (R : Type*) [CommRing R] (M : Type*)
+  [AddCommGroup M] [Module R M] :
     M →ₗ[R] (∀ p : associatedPrimes R M, LocalizedModule p.val.primeCompl M) :=
-  LinearMap.pi (fun p => LocalizedModule.mkLinearMap p.val.primeCompl M)
+  LinearMap.pi (fun p ↦ LocalizedModule.mkLinearMap p.val.primeCompl M)
 
 /-- Over a Noetherian ring, the canonical map from $M$ into the product of its localizations at
 associated primes is injective. -/
 @[stacks 0311]
-theorem zero_at_ass_zero (R : Type*) [CommRing R] [IsNoetherianRing R]
+theorem toPiLocalizedModuleAssociatedPrimes_injective (R : Type*) [CommRing R] [IsNoetherianRing R]
     (M : Type*) [AddCommGroup M] [Module R M] :
-    Function.Injective (assMap R M) := by
+    Function.Injective (toPiLocalizedModuleAssociatedPrimes R M) := by
   rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
   intro x hx
   have key : ∀ p : associatedPrimes R M, ∃ s : p.val.primeCompl, (s : R) • x = 0 := by
     intro p
     have hp := congrFun hx p
-    simp only [assMap, LinearMap.pi_apply, LocalizedModule.mkLinearMap_apply, Pi.zero_apply] at hp
+    simp only [toPiLocalizedModuleAssociatedPrimes, LinearMap.pi_apply,
+      LocalizedModule.mkLinearMap_apply, Pi.zero_apply] at hp
     rw [show (0 : LocalizedModule p.val.primeCompl M) = LocalizedModule.mk 0 1 from
       (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq] at hp
     obtain ⟨u, hu⟩ := hp
@@ -195,8 +161,6 @@ theorem zero_at_ass_zero (R : Type*) [CommRing R] [IsNoetherianRing R]
     let ⟨q, hq⟩ := associatedPrimes.nonempty R N
     hempty q hq
   exact congrArg Subtype.val (Subsingleton.elim (⟨x, Submodule.mem_span_singleton_self x⟩ : N) 0)
-
-@[expose] public section
 
 namespace DCAG.AssociatedPrimes.GenericPoint
 
@@ -231,7 +195,7 @@ end
 /-- Let `R` be a Noetherian ring and let `M` be an `R`-module. Any prime `𝔭` which is minimal among
 the elements of the support of `M` is an associated prime of `M`. -/
 @[stacks 05BV]
-public theorem _root_.Module.mem_associatedPrimes_of_minimal_mem_support {R : Type*} [CommRing R]
+theorem _root_.Module.mem_associatedPrimes_of_minimal_mem_support {R : Type*} [CommRing R]
     [IsNoetherianRing R] {M : Type*} [AddCommGroup M] [Module R M] {p : PrimeSpectrum R}
     (hp : Minimal (· ∈ Module.support R M) p) :
     p.asIdeal ∈ associatedPrimes R M := by
@@ -242,29 +206,10 @@ public theorem _root_.Module.mem_associatedPrimes_of_minimal_mem_support {R : Ty
 
 end DCAG.AssociatedPrimes.GenericPoint
 
-end
-
-@[expose] public section
-
-end
-
-end
-end
-
-/-!
-### Associated primes and zerodivisors
-
-Over a Noetherian ring, the union of the associated primes of `M` is the set of zerodivisors on
-`M`: this is `biUnion_associatedPrimes_eq_zero_divisors`, and
-`biUnion_associatedPrimes_eq_compl_regular` phrases it via `IsSMulRegular`.
--/
-
-@[expose] public section
+/-! ### Associated primes and zero divisors -/
 
 add_to_stacks 00LD biUnion_associatedPrimes_eq_zero_divisors
 add_to_ega "IV 20.2.13" "S" biUnion_associatedPrimes_eq_zero_divisors
 add_to_stacks 00LD "the same union, phrased via `IsSMulRegular`"
   biUnion_associatedPrimes_eq_compl_regular
 add_to_ega "IV 20.2.13" "S" biUnion_associatedPrimes_eq_compl_regular
-
-end

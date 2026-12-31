@@ -96,20 +96,19 @@ variable {A B C Y E Z T XZ : Type*} [Category A] [Category B] [Category C] [Cate
 categories. -/
 private noncomputable def chainIso :
     ι ⋙ (p ⋙ tK ⋙ q) ⋙ (r ⋙ tK' ⋙ Q) ≅ ι ⋙ (p' ⋙ tc ⋙ Q') :=
-  calc ι ⋙ (p ⋙ tK ⋙ q) ⋙ (r ⋙ tK' ⋙ Q)
-      ≅ (ι ⋙ p ⋙ tK) ⋙ (s ⋙ P) ⋙ tK' ⋙ Q :=
-        Functor.isoWhiskerRight (asIso (Functor.whiskerLeft (ι ⋙ p ⋙ tK) e₁)) (tK' ⋙ Q)
-    _ ≅ (ι ⋙ p ⋙ s ⋙ t₁) ⋙ P ⋙ tK' ⋙ Q :=
-        Functor.isoWhiskerLeft (ι ⋙ p) (Functor.isoWhiskerRight e₂ (P ⋙ tK' ⋙ Q))
-    _ ≅ (ι ⋙ p ⋙ s ⋙ t₁) ⋙ t₂ ⋙ P ⋙ Q :=
-        Functor.isoWhiskerRight (asIso (Functor.whiskerLeft (ι ⋙ p ⋙ s ⋙ t₁) e₃)) Q
-    _ ≅ ι ⋙ p ⋙ s ⋙ t ⋙ P ⋙ Q :=
-        Functor.isoWhiskerLeft (ι ⋙ p ⋙ s) (Functor.isoWhiskerRight e₄ (P ⋙ Q))
-    _ ≅ ι ⋙ p' ⋙ s' ⋙ t ⋙ P ⋙ Q :=
-        Functor.isoWhiskerLeft ι (Functor.isoWhiskerRight e₅ (t ⋙ P ⋙ Q))
-    _ ≅ (ι ⋙ p') ⋙ s' ⋙ t ⋙ P' ⋙ Q' :=
-        Functor.isoWhiskerLeft (ι ⋙ p' ⋙ s' ⋙ t) e₆
-    _ ≅ ι ⋙ (p' ⋙ tc ⋙ Q') := Functor.isoWhiskerRight e₇ Q'
+  (Functor.isoWhiskerRight (asIso (Functor.whiskerLeft (ι ⋙ p ⋙ tK) e₁)) (tK' ⋙ Q) :
+      ι ⋙ (p ⋙ tK ⋙ q) ⋙ (r ⋙ tK' ⋙ Q) ≅ (ι ⋙ p ⋙ tK) ⋙ (s ⋙ P) ⋙ tK' ⋙ Q) ≪≫
+    (Functor.isoWhiskerLeft (ι ⋙ p) (Functor.isoWhiskerRight e₂ (P ⋙ tK' ⋙ Q)) :
+      _ ≅ (ι ⋙ p ⋙ s ⋙ t₁) ⋙ P ⋙ tK' ⋙ Q) ≪≫
+    (Functor.isoWhiskerRight (asIso (Functor.whiskerLeft (ι ⋙ p ⋙ s ⋙ t₁) e₃)) Q :
+      _ ≅ (ι ⋙ p ⋙ s ⋙ t₁) ⋙ t₂ ⋙ P ⋙ Q) ≪≫
+    (Functor.isoWhiskerLeft (ι ⋙ p ⋙ s) (Functor.isoWhiskerRight e₄ (P ⋙ Q)) :
+      _ ≅ ι ⋙ p ⋙ s ⋙ t ⋙ P ⋙ Q) ≪≫
+    ((Functor.isoWhiskerLeft ι (Functor.isoWhiskerRight e₅ (t ⋙ P ⋙ Q)) :
+      _ ≅ ι ⋙ p' ⋙ s' ⋙ t ⋙ P ⋙ Q) ≪≫
+    (Functor.isoWhiskerLeft (ι ⋙ p' ⋙ s' ⋙ t) e₆ :
+      _ ≅ (ι ⋙ p') ⋙ s' ⋙ t ⋙ P' ⋙ Q')) ≪≫
+    Functor.isoWhiskerRight e₇ Q'
 
 private theorem chainIso_hom_app (M : A) :
     (chainIso ι p tK q r tK' Q s P t₁ t₂ t p' s' P' Q' tc e₁ e₂ e₃ e₄ e₅ e₆ e₇).hom.app M =
@@ -119,7 +118,7 @@ private theorem chainIso_hom_app (M : A) :
             Q.map (P.map (e₄.hom.app (s.obj (p.obj (ι.obj M))))) ≫
               Q.map (P.map (t.map (e₅.hom.app (ι.obj M)))) ≫
                 e₆.hom.app (t.obj (s'.obj (p'.obj (ι.obj M)))) ≫ Q'.map (e₇.hom.app M) := by
-  simp [chainIso, Trans.trans]
+  simp [chainIso]
 
 /-- Commutative squares for the seven comparisons give one for the chain. -/
 private theorem chainIso_commSq {uK : C ⥤ C} {uK' : E ⥤ E} {u₁ u₂ u : T ⥤ T} {uc : XZ ⥤ XZ}
@@ -162,8 +161,8 @@ private theorem dprojectionRightIso_commSq {V W : Scheme.{u}} (p : V ⟶ W) [Qua
     (hF : ∀ M, IsQCohAll (F.obj M)) {E E' : DerivedCategory V.Modules} (hE : IsQCohAll E)
     (hE' : IsQCohAll E') {M N : C} (m : M ⟶ N) (e : E ⟶ E') :
     CommSq ((dpush p).map (dtenMap ((dpull p).map (F.map m)) e))
-      ((dprojectionRightIso projectionFormulaIsIsoOnQuasicoherent p F hF hE).hom.app M)
-      ((dprojectionRightIso projectionFormulaIsIsoOnQuasicoherent p F hF hE').hom.app N)
+      ((dprojectionRightIso p F hF hE).hom.app M)
+      ((dprojectionRightIso p F hF hE').hom.app N)
       (dtenMap (F.map m) ((dpush p).map e)) := by
   have h₁ := dtenBraidIso_commSq (F.map m) ((dpush p).map e)
   have h₂ := projectionFormulaMap_commSq p e (F.map m)
@@ -172,8 +171,8 @@ private theorem dprojectionRightIso_commSq {V W : Scheme.{u}} (p : V ⟶ W) [Qua
     (h := (dtenBraidIso V E').app ((dpull p).obj (F.obj N)))
     (dtenBraidIso_commSq ((dpull p).map (F.map m)) e))
   exact CommSq.vert_inv
-    (g := (dprojectionRightIso projectionFormulaIsIsoOnQuasicoherent p F hF hE).symm.app M)
-    (h := (dprojectionRightIso projectionFormulaIsIsoOnQuasicoherent p F hF hE').symm.app N)
+    (g := (dprojectionRightIso p F hF hE).symm.app M)
+    (h := (dprojectionRightIso p F hF hE').symm.app N)
     (h₁.vert_comp (h₂.vert_comp h₃))
 
 omit [QuasiCompact g] [QuasiSeparated g] [QuasiCompact h] [QuasiSeparated h] in
@@ -204,8 +203,7 @@ private theorem fourierMukaiCompIsoAux_eq [Flat g] (htor : TorIndependent f h)
     (hK : IsQCohAll K) (hK' : IsQCohAll K') :
     have := isIso_whiskerLeft_dbaseChange f g h htor hK
     have := isIso_whiskerLeft_dprojectionLeft f g h hK hK'
-    fourierMukaiCompIsoAux f g h derivedBaseChangeIsIsoOnQuasicoherent
-        projectionFormulaIsIsoOnQuasicoherent htor hK hK' = chainIso (qcohι X)
+    fourierMukaiCompIsoAux f g h htor hK hK' = chainIso (qcohι X)
       (dpull (pullback.fst f g)) (dtenR (pullback f g) K)
       (dpush (pullback.snd f g)) (dpull (pullback.fst g h)) (dtenR (pullback g h) K')
       (dpush (pullback.snd g h)) (dpull (fourierMukaiPr12 f g h)) (dpush (fourierMukaiPr23 f g h))
@@ -224,7 +222,7 @@ private theorem fourierMukaiCompIsoAux_eq [Flat g] (htor : TorIndependent f h)
         (pullback.fst f h) (fourierMukaiPr13_fst f g h).symm)
       (dpushCompIsoEq (fourierMukaiPr23 f g h) (pullback.snd g h) (fourierMukaiPr13 f g h)
         (pullback.snd f h) ((fourierMukaiPr23_snd f g h).trans (fourierMukaiPr13_snd f g h).symm))
-      (dprojectionRightIso projectionFormulaIsIsoOnQuasicoherent (fourierMukaiPr13 f g h)
+      (dprojectionRightIso (fourierMukaiPr13 f g h)
         (qcohι X ⋙ dpull (pullback.fst f h)) (fun M ↦ isQCohAll_dpull _ M.property)
         (isQCohAll_fourierMukaiConvolutionTensor f g h hK hK')) :=
   rfl
@@ -233,10 +231,8 @@ private theorem fourierMukaiCompIsoAux_commSq [Flat g] (htor : TorIndependent f 
     (hK : IsQCohAll K)
     (hL : IsQCohAll L) (hK' : IsQCohAll K') (hL' : IsQCohAll L') :
     CommSq (fourierMukaiMap g h (fourierMukaiMap f g m.hom u) u')
-      ((fourierMukaiCompIsoAux f g h derivedBaseChangeIsIsoOnQuasicoherent
-        projectionFormulaIsIsoOnQuasicoherent htor hK hK').hom.app M)
-      ((fourierMukaiCompIsoAux f g h derivedBaseChangeIsIsoOnQuasicoherent
-        projectionFormulaIsIsoOnQuasicoherent htor hL hL').hom.app N)
+      ((fourierMukaiCompIsoAux f g h htor hK hK').hom.app M)
+      ((fourierMukaiCompIsoAux f g h htor hL hL').hom.app N)
       (fourierMukaiMap f h m.hom (fourierMukaiConvolutionMap f g h u u')) := by
   let m₀ := (qcohι X).map m
   let P := dpush (fourierMukaiPr23 f g h)

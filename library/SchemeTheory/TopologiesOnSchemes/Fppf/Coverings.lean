@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/Fppf/Coverings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -12,24 +13,14 @@ public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Smooth, étale and Zariski coverings are fppf
+# Étale and Zariski coverings are fppf coverings
 
-A covering family of schemes is fppf when its members are flat and locally of finite
-presentation and their images cover the target.  Smooth and étale morphisms are flat and
-locally of finite presentation, so smooth and étale covering families are fppf; the same
-holds for Zariski coverings, since open immersions are étale.
+The statements are inclusions of precoverages. For Zariski coverings it is Mathlib's
+`AlgebraicGeometry.Scheme.zariskiPrecoverage_le_fppfPrecoverage`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.etalePrecoverage_le_fppfPrecoverage`: every étale covering
-  family is an fppf covering family.
-
-## Implementation notes
-
-The comparisons are stated as inclusions of precoverages rather than of the generated
-Grothendieck topologies, so that they retain the family-level data.  The Zariski inclusion
-is `AlgebraicGeometry.Scheme.zariskiPrecoverage_le_fppfPrecoverage`, which is already
-available.
+* `AlgebraicGeometry.Scheme.etalePrecoverage_le_fppfPrecoverage`
 
 ## References
 
@@ -44,9 +35,9 @@ universe u v
 
 namespace AlgebraicGeometry.Scheme
 
-/-- **Stacks 021N.** Every étale covering family is an fppf covering family. -/
+/-- Every étale covering family is an fppf covering family. -/
 @[stacks 021N "étale coverings"]
-public theorem etalePrecoverage_le_fppfPrecoverage :
+theorem etalePrecoverage_le_fppfPrecoverage :
     Scheme.etalePrecoverage ≤ Scheme.fppfPrecoverage :=
   Scheme.precoverage_mono fun _ _ f hf ↦ by
     let _ : Etale f := hf

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Support/PullbackSkyscraper.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,44 +13,17 @@ public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The support of the pullback of a module of finite type
-
-For a morphism of schemes `f : Y ⟶ X` and an `𝒪_X`-module `F` of finite type, the support of
-`f^* F` is the inverse image of the support of `F`. The proof compares the two stalks through
-skyscraper modules rather than through a stalk formula for `f^*`: by the adjunction between the
-stalk functor and the skyscraper functor, by the pullback–pushforward adjunction, and by the
-identification of `f_*` of a skyscraper at `y` with the skyscraper at `f y`, the two sets
-
-`Hom_{𝒪_{Y,y}}((f^* F)_y, V)` and `Hom_{𝒪_{X,f y}}(F_{f y}, V)`
-
-are in bijection for every `𝒪_{Y,y}`-module `V`, `V` being regarded as an `𝒪_{X,f y}`-module by
-restriction of scalars along the stalk map. Nonvanishing of each stalk is then read off that
-bijection.
+# The support of a pullback
 
 ## Main definitions
 
-* `DCAG.Modules.schemeSkyscraper` is the skyscraper `𝒪_X`-module at a point of a scheme.
-* `DCAG.Modules.pushforwardSkyscraperIso` identifies the pushforward of a skyscraper with a
-  skyscraper, and `DCAG.Modules.pushforwardSkyscraperNatIso` is its functorial form.
+* `DCAG.Modules.schemeSkyscraper`: the skyscraper module at a point `z` with value an
+  `𝒪_{X,z}`-module.
+* `DCAG.Modules.pushforwardSkyscraperIso`: the direct image of a skyscraper is a skyscraper.
 
 ## Main results
 
-* `DCAG.Modules.supp_pullback` computes the support of a pullback.
-
-## Implementation notes
-
-The bijection is used only to transport `Nontrivial` and `Subsingleton`, so no naturality of it
-is needed here; the adjunctions themselves are in
-`Preliminaries.SheavesOnSpaces.Skyscraper.Modules`. The hard direction uses the local-algebra
-input `DCAG.Support.exists_surjective_toResidueField` together with
-`SheafOfModules.finite_stalk`: a nonzero finite module over a local ring surjects onto the
-residue field, and the residue field of `𝒪_{X,f y}` maps to that of `𝒪_{Y,y}` because the stalk
-map is local. That produces a nonzero `𝒪_{X,f y}`-linear map out of `F_{f y}`, hence a nonzero
-`𝒪_{Y,y}`-linear map out of `(f^* F)_y`.
-
-The module structure on a stalk is supplied by `let`-bound instances spelled exactly as in
-`SchemeTheory.MorphismsOfSchemes.Support.PullbackSupport`, because instance search does
-not find Mathlib's instance for a sheaf of modules over `(sheafCompose _ (forget₂ _ _)).obj R`.
+* `DCAG.Modules.supp_pullback`: for a module `ℱ` of finite type, `Supp f^* ℱ = f⁻¹ Supp ℱ`.
 
 ## References
 
@@ -66,56 +40,37 @@ namespace DCAG.Modules
 
 variable {X Y : Scheme.{u}}
 
-/-- The skyscraper `𝒪_X`-module at a point `z` of a scheme `X` with value the
-`𝒪_{X,z}`-module `V`. -/
+/-- The skyscraper module at a point `z` of a scheme `X` with value an `𝒪_{X,z}`-module. -/
 noncomputable def schemeSkyscraper (z : X) (V : ModuleCat.{u} ↑(X.presheaf.stalk z)) :
     X.Modules :=
   skyscraper X.sheaf z V
 
-/-- The pushforward of a skyscraper along a morphism of schemes is the skyscraper at the image
-point, with its value restricted along the induced map of local rings. On sections this is the
-identity: the opens match because `y ∈ f⁻¹ U` and `f y ∈ U` are the same proposition, and the
-two `𝒪_X(U)`-actions agree by the compatibility of germs with the stalk map. -/
+/-- The direct image along `f` of the skyscraper at `y` with value `V` is the skyscraper at `f y`
+with value `V` as an `𝒪_{X,f y}`-module. -/
 noncomputable def pushforwardSkyscraperIso (f : Y ⟶ X) (y : Y)
     (V : ModuleCat.{u} ↑(Y.presheaf.stalk y)) :
     (Scheme.Modules.pushforward f).obj (schemeSkyscraper y V) ≅
       schemeSkyscraper (f y) ((ModuleCat.restrictScalars (f.stalkMap y).hom).obj V) where
   hom := ⟨PresheafOfModules.homMk
-    { app := fun U => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (fun g : PLift (y ∈ f ⁻¹ᵁ U.unop) → ↑V => fun h => g ⟨h.down⟩)
-          (fun _ _ => rfl))
+    { app := fun U ↦ AddCommGrpCat.ofHom
+        (AddMonoidHom.mk' (fun g : PLift (y ∈ f ⁻¹ᵁ U.unop) → ↑V ↦ fun h ↦ g ⟨h.down⟩)
+          (fun _ _ ↦ rfl))
       naturality := by intros; rfl }
-    (fun U r m => funext fun h =>
-      congrArg (fun a => a • m ⟨h.down⟩)
+    (fun U r m ↦ funext fun h ↦
+      congrArg (fun a ↦ a • m ⟨h.down⟩)
         (f.germ_stalkMap_apply U.unop y h.down r).symm)⟩
   inv := ⟨PresheafOfModules.homMk
-    { app := fun U => AddCommGrpCat.ofHom
-        (AddMonoidHom.mk' (fun g : PLift (f y ∈ U.unop) → ↑V => fun h => g ⟨h.down⟩)
-          (fun _ _ => rfl))
+    { app := fun U ↦ AddCommGrpCat.ofHom
+        (AddMonoidHom.mk' (fun g : PLift (f y ∈ U.unop) → ↑V ↦ fun h ↦ g ⟨h.down⟩)
+          (fun _ _ ↦ rfl))
       naturality := by intros; rfl }
-    (fun U r m => funext fun h =>
-      congrArg (fun a => a • m ⟨h.down⟩)
+    (fun U r m ↦ funext fun h ↦
+      congrArg (fun a ↦ a • m ⟨h.down⟩)
         (f.germ_stalkMap_apply U.unop y h.down r))⟩
-  hom_inv_id := Scheme.Modules.hom_ext _ _ fun _ => rfl
-  inv_hom_id := Scheme.Modules.hom_ext _ _ fun _ => rfl
+  hom_inv_id := Scheme.Modules.hom_ext _ _ fun _ ↦ rfl
+  inv_hom_id := Scheme.Modules.hom_ext _ _ fun _ ↦ rfl
 
-/-! ### Two elementary facts about modules of linear maps -/
-
-/-- Linear maps out of a zero module form a singleton. -/
-lemma subsingleton_linearMap {R M N : Type*} [Semiring R] [AddCommMonoid M] [Module R M]
-    [AddCommMonoid N] [Module R N] [Subsingleton M] : Subsingleton (M →ₗ[R] N) :=
-  ⟨fun φ ψ => LinearMap.ext fun x => by rw [Subsingleton.elim x 0, map_zero, map_zero]⟩
-
-/-- A module whose linear endomorphisms form a singleton is zero. -/
-lemma subsingleton_of_subsingleton_endLinearMap {R M : Type*} [Semiring R] [AddCommMonoid M]
-    [Module R M] (h : Subsingleton (M →ₗ[R] M)) : Subsingleton M := by
-  have hid : (LinearMap.id : M →ₗ[R] M) = 0 := h.elim _ _
-  have h0 : ∀ a : M, a = 0 := fun a => by simpa using LinearMap.congr_fun hid a
-  exact ⟨fun a b => (h0 a).trans (h0 b).symm⟩
-
-/-- `ResidueField S`, viewed as a module over `R` by restriction of scalars along a local
-homomorphism `g : R →+* S`, receives `ResidueField R` `R`-linearly through
-`IsLocalRing.ResidueField.map`. -/
+/-- For a local homomorphism `g : R ⟶ S`, the map of residue fields as an `R`-linear map. -/
 noncomputable def residueFieldMapRestrict {R S : Type u} [CommRing R] [CommRing S]
     [IsLocalRing R] [IsLocalRing S] (g : R →+* S) [IsLocalHom g] :
     IsLocalRing.ResidueField R →ₗ[R]
@@ -129,10 +84,30 @@ noncomputable def residueFieldMapRestrict {R S : Type u} [CommRing R] [CommRing 
       map_mul, IsLocalRing.ResidueField.map_residue]
     exact (Algebra.smul_def (g a) _).symm
 
-/-! ### The support of a pullback -/
+/-- Let `g : A ⟶ B` be a local homomorphism, `M` a finite `A`-module and `P` a `B`-module with
+`Hom_B(P, V) ≃ Hom_A(M, V)` for all `V`. Then `P` is nonzero if and only if `M` is. -/
+private theorem nontrivial_iff_of_homEquiv {A B : Type u} [CommRing A] [CommRing B]
+    [IsLocalRing A] [IsLocalRing B] (g : A →+* B) [IsLocalHom g] {M P : Type u} [AddCommGroup M]
+    [Module A M] [Module.Finite A M] [AddCommGroup P] [Module B P]
+    (e : ∀ V : ModuleCat.{u} B, (P →ₗ[B] V) ≃ (M →ₗ[A] (ModuleCat.restrictScalars g).obj V)) :
+    Nontrivial P ↔ Nontrivial M := by
+  refine ⟨fun hP ↦ ?_, fun hM ↦ ?_⟩
+  · by_contra hc
+    have : Subsingleton M := not_nontrivial_iff_subsingleton.mp hc
+    have : Subsingleton (P →ₗ[B] P) := (e (ModuleCat.of B P)).injective.subsingleton
+    exact one_ne_zero (α := Module.End B P) (Subsingleton.elim _ _)
+  · by_contra hc
+    have : Subsingleton P := not_nontrivial_iff_subsingleton.mp hc
+    obtain ⟨φ, hφ⟩ := DCAG.Support.exists_surjective_toResidueField (R := A) (M := M)
+    obtain ⟨m, hm⟩ := hφ 1
+    have := (e (ModuleCat.of B (IsLocalRing.ResidueField B))).symm.injective.subsingleton
+    have h0 : IsLocalRing.ResidueField.map g (φ m) = 0 := LinearMap.congr_fun
+      (Subsingleton.elim ((residueFieldMapRestrict g).comp φ) 0) m
+    rw [hm, map_one] at h0
+    exact one_ne_zero h0
 
-/-- **Stacks 056J.** The support of the pullback of an `𝒪_X`-module of finite type along a
-morphism of schemes is the inverse image of its support. -/
+/-- For a morphism `f : Y ⟶ X` and an `𝒪_X`-module `ℱ` of finite type, `Supp f^* ℱ = f⁻¹ Supp ℱ`
+([Stacks, Tag 056J]). -/
 theorem supp_pullback (f : Y ⟶ X) (F : X.Modules) [F.IsFiniteType] :
     SheafOfModules.supp ((Scheme.Modules.pullback f).obj F) =
       f ⁻¹' SheafOfModules.supp F := by
@@ -153,45 +128,13 @@ theorem supp_pullback (f : Y ⟶ X) (F : X.Modules) [F.IsFiniteType] :
       (↑(TopCat.Presheaf.stalk ((Scheme.Modules.pullback f).obj F).val.presheaf y) →ₗ[
           ↑(Y.presheaf.stalk y)] ↑V) ≃
         (↑(TopCat.Presheaf.stalk F.val.presheaf (f y)) →ₗ[↑(X.presheaf.stalk (f y))]
-          ↑((ModuleCat.restrictScalars (f.stalkMap y).hom).obj V)) := fun V =>
+          ↑((ModuleCat.restrictScalars (f.stalkMap y).hom).obj V)) := fun V ↦
     (skyscraperHomEquiv Y.sheaf y V ((Scheme.Modules.pullback f).obj F)).symm.trans
       (((Scheme.Modules.pullbackPushforwardAdjunction f).homEquiv F (schemeSkyscraper y V)).trans
         (((Iso.refl F).homCongr (pushforwardSkyscraperIso f y V)).trans
           (skyscraperHomEquiv X.sheaf (f y) _ F)))
-  constructor
-  · intro hpb
-    by_contra hc
-    have : Subsingleton ↑(TopCat.Presheaf.stalk F.val.presheaf (f y)) :=
-      not_nontrivial_iff_subsingleton.mp hc
-    refine absurd (subsingleton_of_subsingleton_endLinearMap
-        (R := ↑(Y.presheaf.stalk y)) ?_)
-      (not_subsingleton_iff_nontrivial.mpr hpb)
-    exact (key (ModuleCat.of ↑(Y.presheaf.stalk y)
-        ↑(TopCat.Presheaf.stalk ((Scheme.Modules.pullback f).obj F).val.presheaf
-          y))).subsingleton_congr.mpr subsingleton_linearMap
-  · intro hF
-    have : Module.Finite ↑(X.presheaf.stalk (f y))
-        ↑(TopCat.Presheaf.stalk F.val.presheaf (f y)) :=
-      SheafOfModules.finite_stalk X.sheaf F (f y)
-    obtain ⟨φ, hφ⟩ := DCAG.Support.exists_surjective_toResidueField
-      (R := ↑(X.presheaf.stalk (f y))) (M := ↑(TopCat.Presheaf.stalk F.val.presheaf (f y)))
-    set V : ModuleCat.{u} ↑(Y.presheaf.stalk y) :=
-      ModuleCat.of ↑(Y.presheaf.stalk y) (IsLocalRing.ResidueField ↑(Y.presheaf.stalk y))
-    have hne : (residueFieldMapRestrict (f.stalkMap y).hom).comp φ ≠ 0 := fun h0 => by
-      obtain ⟨m, hm⟩ := hφ 1
-      have : IsLocalRing.ResidueField.map (f.stalkMap y).hom (1 : _) = 0 :=
-        hm ▸ LinearMap.congr_fun h0 m
-      exact one_ne_zero ((map_one _).symm.trans this)
-    have hnt : Nontrivial (↑(TopCat.Presheaf.stalk F.val.presheaf (f y)) →ₗ[
-        ↑(X.presheaf.stalk (f y))] ↑((ModuleCat.restrictScalars (f.stalkMap y).hom).obj V)) :=
-      ⟨_, _, hne⟩
-    by_contra hc
-    have : Subsingleton
-        ↑(TopCat.Presheaf.stalk ((Scheme.Modules.pullback f).obj F).val.presheaf y) :=
-      not_nontrivial_iff_subsingleton.mp hc
-    exact (not_subsingleton_iff_nontrivial.mpr ((key V).nontrivial_congr.mpr hnt))
-      subsingleton_linearMap
+  have : Module.Finite ↑(X.presheaf.stalk (f y)) ↑(TopCat.Presheaf.stalk F.val.presheaf (f y)) :=
+    SheafOfModules.finite_stalk X.sheaf F (f y)
+  exact nontrivial_iff_of_homEquiv (f.stalkMap y).hom key
 
 end DCAG.Modules
-
-end

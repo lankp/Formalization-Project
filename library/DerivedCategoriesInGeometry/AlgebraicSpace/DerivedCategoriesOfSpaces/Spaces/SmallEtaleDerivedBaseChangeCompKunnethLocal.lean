@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeCompKunnethLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
@@ -44,8 +44,6 @@ open scoped CategoryTheory.Prod
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -232,7 +230,7 @@ theorem isIso_smallEtaleTensorBaseChangeCompMap_of_coversTop (w : g' ≫ f = f' 
               (p i) (q i) (sq i).w).inv).app E ≫
           (smallEtaleDerivedModulePullback B S hS (q i)).map φ))) :
     IsIso (smallEtaleTensorBaseChangeCompMap B S hS f g f' g' w E K' φ) := by
-  refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS hV _ fun i => ?_
+  refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS hV _ fun i ↦ ?_
   exact isIso_map_smallEtaleTensorBaseChangeCompMap_of_isEtale B S hS f g f' g'
     (chartToSpace B S hS X (V i)) (p i) (q i) w (sq i)
     (isEtale_chartToSpace B S hS X (V i)) (relativelyRepresentable_chartToSpace B S hS X (V i))

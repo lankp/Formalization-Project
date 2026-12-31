@@ -2,42 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NoetherianFiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Properties.Charts
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteType
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
-# An algebraic space locally of finite type over a locally Noetherian one
-
-An algebraic space over `S` which is locally of finite type over a locally Noetherian
-algebraic space is itself locally Noetherian. This is the algebraic-space form of the scheme
-statement `AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian` of Tag 01T6.
+# Algebraic spaces locally of finite type over a locally Noetherian one
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType`.
-
-## Implementation notes
-
-Local Noetherianity of an algebraic space is the étale-local scheme property
-`AlgebraicGeometry.Space.HasEtaleLocalProperty` of Tag 03E6 attached to
-`AlgebraicGeometry.IsLocallyNoetherian`; the witness is one surjective étale chart whose
-scheme has the property. Lifting the given chart of the target along the morphism, by
-Tag 02X1, produces a surjective étale chart of the source together with a morphism of the
-underlying schemes, and that morphism is locally of finite type because the morphism of
-algebraic spaces is — the predicate of Tag 03XF being a condition on exactly such commuting
-squares of charts. The scheme statement then applies on the nose.
+* `AlgebraicGeometry.Space.hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType`: such
+  a space is locally Noetherian.
 
 ## References
 
 * [Stacks Project, Tag 01T6](https://stacks.math.columbia.edu/tag/01T6)
 * [Stacks Project, Tag 03E6](https://stacks.math.columbia.edu/tag/03E6)
-* [Stacks Project, Tag 03XF](https://stacks.math.columbia.edu/tag/03XF)
 -/
 
 @[expose] public section
@@ -48,8 +32,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- An algebraic space over `S` locally of finite type over a locally Noetherian algebraic
-space is locally Noetherian. -/
+/-- An algebraic space that is locally of finite type over a locally Noetherian algebraic space is
+locally Noetherian. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -67,5 +51,3 @@ theorem hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType
   exact LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map h)
 
 end AlgebraicGeometry.Space
-
-end

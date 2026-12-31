@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/LiftedConjugate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import Mathlib.CategoryTheory.Bicategory.Modification.Lax
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Limits.FormalCoproducts.Basic
+public import Mathlib.CategoryTheory.Sigma.Basic
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismDefs
 public import Preliminaries.Categories.Adjunction.PushedForwardTwistedBaseChange
 public import Preliminaries.SitesAndSheaves.SemiRepresentable.PushPullNaturality
 
@@ -18,12 +25,12 @@ the composite right adjoints is computed on underlying objects by the ambient co
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.restrictFullyFaithful_lift_counit_app_hom` — the counit of an
+* `CategoryTheory.ObjectProperty.restrictFullyFaithful_lift_counit_app_hom`: the counit of an
   adjunction restricted to full subcategories has the ambient counit as underlying morphism.
-* `CategoryTheory.ObjectProperty.eq_conjugateEquiv_restrict_comp` — a transformation of the
+* `CategoryTheory.ObjectProperty.eq_conjugateEquiv_restrict_comp`: a transformation of the
   lifted composite right adjoints whose components are those of the ambient conjugate of `α` is
   the conjugate, for the restricted adjunctions, of the lift of `α`.
-* `CategoryTheory.ObjectProperty.map_restrictFullyFaithful_hom` — the base change map of
+* `CategoryTheory.ObjectProperty.map_restrictFullyFaithful_hom`: the base change map of
   adjunctions restricted to full subcategories has the ambient base change map as underlying
   morphism.
 -/
@@ -62,9 +69,9 @@ variable {Lf : C₁ ⥤ C₂} {Rf : C₂ ⥤ C₁} {Lf' : C₃ ⥤ C₄} {Rf' : 
   (hLg' : ∀ X : P₂.FullSubcategory, P₄ ((P₂.ι ⋙ Lg').obj X))
   (hRg' : ∀ Y : P₄.FullSubcategory, P₂ ((P₄.ι ⋙ Rg').obj Y))
 
-/-- **Conjugates of four restricted adjunctions around a square.** A transformation `τ` of the
-lifted composite right adjoints whose components are those of the ambient conjugate of `α`, for a
-lift `β` of `α`, is the conjugate of `β` for the restricted adjunctions. -/
+/-- Let `β` be the restriction of `α` to full subcategories. A natural transformation `τ` between
+the restricted composite right adjoints whose components are those of the conjugate of `α` is the
+conjugate of `β`. -/
 theorem eq_conjugateEquiv_restrict_comp
     (α : Lg ⋙ Lf' ⟶ Lf ⋙ Lg')
     (β : P₃.lift (P₁.ι ⋙ Lg) hLg ⋙ P₄.lift (P₃.ι ⋙ Lf') hLf' ⟶
@@ -82,7 +89,7 @@ theorem eq_conjugateEquiv_restrict_comp
           (P₃.liftCompιIso _ hLg).symm (P₁.liftCompιIso _ hRg).symm).comp
         (af'.restrictFullyFaithful P₃.fullyFaithfulι P₄.fullyFaithfulι
           (P₄.liftCompιIso _ hLf').symm (P₃.liftCompιIso _ hRf').symm)) β := by
-  refine DCAG.CategoryTheory.eq_conjugateEquiv _ _ _ _ fun d => ?_
+  refine DCAG.CategoryTheory.eq_conjugateEquiv _ _ _ _ fun d ↦ ?_
   apply ObjectProperty.hom_ext
   have h := conjugateEquiv_counit (af.comp ag') (ag.comp af') α d.obj
   rw [← hτ] at h
@@ -103,10 +110,9 @@ theorem eq_conjugateEquiv_restrict_comp
     restrictFullyFaithful_lift_counit_app_hom, restrictFullyFaithful_lift_counit_app_hom]
   exact h
 
-/-- **The base change map of restricted adjunctions is the ambient one.** For adjunctions
-`Lf ⊣ Rf` and `Lf' ⊣ Rf'` restricted to full subcategories, and identifications of the composites
-around the square whose comparison has the ambient components, the base change map of the
-restricted adjunctions has the underlying morphism of the ambient base change map. -/
+/-- Let `Lf ⊣ Rf` and `Lf' ⊣ Rf'` be restricted to full subcategories, compatibly with the
+isomorphisms between the composites around the square. Then the base change map of the restricted
+adjunctions is given by that of the original ones. -/
 theorem map_restrictFullyFaithful_hom {Lc : C₁ ⥤ C₄} (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
     {Lc' : P₁.FullSubcategory ⥤ P₄.FullSubcategory}
     (eg' : P₃.lift (P₁.ι ⋙ Lg) hLg ⋙ P₄.lift (P₃.ι ⋙ Lf') hLf' ≅ Lc')
@@ -133,7 +139,7 @@ theorem map_restrictFullyFaithful_hom {Lc : C₁ ⥤ C₄} (eg : Lg ⋙ Lf' ≅ 
       (eg.hom ≫ ef.inv).app (Rf.obj K.obj) := h _
   rw [← Category.assoc, ← NatTrans.comp_app, ← h₂]
   simp only [NatTrans.comp_app, FullSubcategory.comp_hom, Category.assoc]
-  exact h'.trans (congrArg (fun t => _ ≫ _ ≫ t)
+  exact h'.trans (congrArg (fun t ↦ _ ≫ _ ≫ t)
     (congrArg Lg'.map (restrictFullyFaithful_lift_counit_app_hom af hLf hRf K)))
 
 end CategoryTheory.ObjectProperty

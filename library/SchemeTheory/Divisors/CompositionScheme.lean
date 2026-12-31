@@ -2,83 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/StrictTransform/CompositionScheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.ClassifyingMorphism
 public import SchemeTheory.Divisors.Iterated
+public import SchemeTheory.Divisors.Transform.InverseImageCentre
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.DenseOpen
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Iterated strict transforms of a scheme: [Stacks, Tag 080I] part (2)
+# Iterated strict transforms of a scheme
 
-Let `f : X ⟶ S` be a morphism of schemes, let `b : S₁ ⟶ S` and `c : S₂ ⟶ S₁` be a composable
-pair and let `d : T ⟶ S` be identified with `c ≫ b` as an `S`-scheme. The strict transform of
-`X` along `b` is a closed subscheme `X₁` of `X ×_S S₁`, and it carries a morphism to `S₁`; its
-strict transform along `c` is compared here with the strict transform of `X` along `d`, over the
-identification `DCAG.IteratedBaseChange.iso` of the two base changes.
-
-For blowups — `b` the blowup of `S` in `I`, `c` the blowup of the blowup in `J`, `d` the blowup
-of `S` in a third centre `K` whose support is `Supp I ∪ b(Supp J)` — both hypotheses of the
-general statement are theorems, so the comparison is unconditional. That is
-[Stacks, Tag 080I] part (2).
+Let `f : X ⟶ S` be a morphism of schemes. Let `b` be the blowup of `S` in `I`, `c` the blowup of the
+result in `J`, and `K` a center on `S` whose blowup is the composite of `b` and `c` and whose
+support is `Supp I ∪ b (Supp J)`. The strict transform along `c` of the strict transform of `X`
+along `b` is the strict transform of `X` along the blowup in `K`: both are the closure of the part
+of the base change outside the exceptional divisors.
 
 ## Main definitions
 
-* `DCAG.StrictTransform.schemeToBase`: the strict transform of `X` as a scheme over `S₁`, i.e.
-  the inclusion of the strict transform followed by the projection of the base change.
+* `DCAG.StrictTransform.schemeToBase`: the morphism from the strict transform of `X` to `S'`.
 
 ## Main results
 
-* `DCAG.StrictTransform.iso_preimage_exceptionalComplement`: the open of the iterated base
-  change over which both quotients are unchanged is the intersection of the two exceptional
-  complements.
-* `DCAG.StrictTransform.exists_scheme_iso_comp`: the comparison of iterated strict transforms
-  of a scheme, for an arbitrary iterated base change, from the support identity and the open
-  immersion away from the second exceptional divisor.
-* `DCAG.StrictTransform.strictTransform_comp_blowUp`: **[Stacks, Tag 080I] part (2)**, in the
-  shape that tag states it, unconditionally.
-
-## Implementation notes
-
-The Stacks Project states part (2) and proves only part (1); the scheme statement is the module
-statement for the structure sheaf, and a direct translation would need the strict transform of
-`𝒪_X` identified with the direct image of the structure sheaf of the strict transform, which is
-[Stacks, Tag 080G] for a closed immersion. The route taken here avoids that identification
-entirely and argues with ideal sheaves instead.
-
-Write `Z` for the exceptional preimage and `V` for its open complement, with subscripts for the
-three centres, and let `W` be the inverse image of `V_K` under the identification `G` of the two
-base changes. Everything rests on one observation: `DCAG.StrictTransform.ideal_eq_ker_ι` says
-the defining ideal of a strict transform is the kernel of the inclusion of the exceptional
-complement, so **a strict transform is the scheme-theoretic image of that open**. Hence
-
-* the strict transform in `K` is the scheme-theoretic image of `V_K`, and
-* `V_{J'}` is scheme-theoretically dense in the strict transform in `J`
-  (`DCAG.SchemeTheoreticImage.isSchemeTheoreticallyDense_preimage_subschemeι`).
-
-The comparison then follows from a kernel computation,
-`DCAG.SchemeTheoreticImage.exists_iso_of_isSchemeTheoreticallyDense`, once `W` is identified
-with an open `PP` of `V_{J'}` which is itself scheme-theoretically dense there. By
-`DCAG.StrictTransform.iso_preimage_exceptionalComplement`, `W` is the intersection of the
-inverse image of `V_I` with `V_J`; the first factor transports to `V_{J'}` along the open
-immersion `V_{J'} ⟶ X₁` of
-`DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst` — which is where
-[Stacks, Tag 02OS] part (1) enters, for the *second* blowup — and `V_I` is dense in `X₁` by the
-observation above, so `PP` is dense in `V_{J'}` by
-`AlgebraicGeometry.Scheme.Opens.isSchemeTheoreticallyDense_preimage_of_isOpenImmersion`.
-
-The mutually inverse morphisms `W ⟶ PP` and `PP ⟶ W` are built by hand rather than as a
-range-equality isomorphism: `W ⟶ PP` comes from lifting the projections of `W` through the
-closed immersion of the first strict transform and then through two open immersions, and
-`PP ⟶ W` from lifting the other way; each is a section of the other because the comparison
-morphism of base changes is a monomorphism.
-
-The statements are unconditional for blowups because the two quasi-compactness instances are
-`DCAG.StrictTransform.quasiCompact_ι_compl_support_exceptionalIdeal` and tag 02OS part (1) is
-the instance `AlgebraicGeometry.isIso_blowUpToBase_restrict_compl_support`.
+* `DCAG.StrictTransform.exists_scheme_iso_comp`
+* `DCAG.StrictTransform.strictTransform_comp_blowUp`
 
 ## References
 
@@ -99,25 +50,21 @@ open DCAG.IteratedBaseChange DCAG.SchemeTheoreticImage
 
 variable {X S S₁ S₂ T : Scheme.{u}}
 
-/-- The strict transform of `X` along `b : S₁ ⟶ S`, as a scheme over `S₁`: the inclusion of the
-strict transform into the base change followed by the projection to `S₁`. This is the morphism
-whose strict transform along a second morphism `c : S₂ ⟶ S₁` the comparison of iterated strict
-transforms is about. -/
+/-- The morphism from the strict transform of `X` along `b : S₁ ⟶ S` to `S₁`. -/
 @[sga "7 X 2.4" "more general"]
-public abbrev schemeToBase (f : X ⟶ S) (b : S₁ ⟶ S) (E : S₁.IdealSheafData) :
+abbrev schemeToBase (f : X ⟶ S) (b : S₁ ⟶ S) (E : S₁.IdealSheafData) :
     scheme f b E ⟶ S₁ :=
   (ideal f b E).subschemeι ≫ pullback.snd f b
 
-/-- A morphism whose image lies in an open subscheme factors through its inclusion. -/
+/-- A morphism whose image lies in an open factors through the open. -/
 private theorem exists_comp_ι_eq_of_forall_mem {Y Z : Scheme.{u}} (U : Z.Opens) (φ : Y ⟶ Z)
     (h : ∀ y, φ y ∈ U) : ∃ l : Y ⟶ U.toScheme, l ≫ U.ι = φ :=
   ⟨IsOpenImmersion.lift U.ι φ (by simpa [Set.range_subset_iff] using h),
     IsOpenImmersion.lift_fac _ _ _⟩
 
-/-- **The open of the iterated base change over which neither strict transform changes anything
-is the intersection of the two exceptional complements.** Open-subscheme form of
-`DCAG.StrictTransform.iso_preimage_exceptionalPreimage`. -/
-public theorem iso_preimage_exceptionalComplement (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
+/-- If the inverse image of the support of `E''` is the union of those of `E` and `E'`, then the
+complement of the former is the intersection of the complements. -/
+theorem iso_preimage_exceptionalComplement (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁)
     (d : T ⟶ S) (e : Over.mk (c ≫ b) ≅ Over.mk d) (E : S₁.IdealSheafData)
     (E' : S₂.IdealSheafData) (E'' : T.IdealSheafData)
     (hZ : (DCAG.IteratedBaseChange.iso f b c d e).hom.base ⁻¹' exceptionalPreimage f d E'' =
@@ -126,34 +73,98 @@ public theorem iso_preimage_exceptionalComplement (f : X ⟶ S) (b : S₁ ⟶ S)
     (DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ exceptionalComplement f d E'' =
       (pullback.fst (pullback.snd f b) c ⁻¹ᵁ exceptionalComplement f b E) ⊓
         exceptionalComplement (pullback.snd f b) c E' := by
-  refine Opens.ext ?_
-  have h1 : (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'' : (baseChange (pullback.snd f b) c).Opens) :
-      Set (baseChange (pullback.snd f b) c)) =
-      ((DCAG.IteratedBaseChange.iso f b c d e).hom.base ⁻¹'
-        exceptionalPreimage f d E'')ᶜ := by
-    rw [show (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-          exceptionalComplement f d E'' : (baseChange (pullback.snd f b) c).Opens) :
-        Set (baseChange (pullback.snd f b) c)) =
-        (DCAG.IteratedBaseChange.iso f b c d e).hom.base ⁻¹'
-          ((exceptionalComplement f d E'' : (baseChange f d).Opens) :
-            Set (baseChange f d)) from rfl,
-      exceptionalPreimage_eq_compl, Set.preimage_compl, compl_compl]
-  rw [h1, hZ, Set.compl_union, exceptionalPreimage_eq_compl, exceptionalPreimage_eq_compl,
-    Set.preimage_compl, compl_compl, compl_compl]
-  rfl
+  exact Opens.ext (Set.ext fun x ↦ (not_congr (Set.ext_iff.mp hZ x)).trans not_or)
 
-/-- **The comparison of iterated strict transforms of a scheme**, for an arbitrary iterated base
-change: the strict transform along `c` of the strict transform along `b` agrees, over the
-identification `DCAG.IteratedBaseChange.iso` of the two base changes, with the strict transform
-along `d`.
+section Lift
 
-The two inputs are `hZ`, the support identity
-`DCAG.StrictTransform.iso_preimage_exceptionalPreimage`, and `hOI`, that away from the second
-exceptional divisor the projection of the second base change to the first strict transform is an
-open immersion — which for a blowup is
-`DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst`. -/
-public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
+variable (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (E : S₁.IdealSheafData) (E' : S₂.IdealSheafData)
+
+/-- The morphism from the base change along `c` of the strict transform of `X` to the iterated base
+change of `X`. -/
+private abbrev stSourceMap :
+    baseChange (schemeToBase f b E) c ⟶ baseChange (pullback.snd f b) c :=
+  sourceMap (ideal f b E).subschemeι (pullback.snd f b) c
+
+/-- The part of the base change along `c` of the strict transform of `X` that lies outside both
+exceptional divisors. -/
+private abbrev outsideBoth :
+    ((exceptionalComplement (schemeToBase f b E) c E').toScheme).Opens :=
+  ((exceptionalComplement (schemeToBase f b E) c E').ι ≫ pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
+    ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)
+
+/-- A morphism to the iterated base change of `X` whose image lies outside the first exceptional
+divisor lifts to the base change of the strict transform. -/
+private lemma exists_comp_stSourceMap_eq
+    {Y : Scheme.{u}} (φ : Y ⟶ baseChange (pullback.snd f b) c)
+    (hφ : ∀ y, pullback.fst (pullback.snd f b) c (φ y) ∈ exceptionalComplement f b E) :
+    ∃ l : Y ⟶ baseChange (schemeToBase f b E) c, l ≫ stSourceMap f b c E = φ := by
+  have hker : (ideal f b E).subschemeι.ker ≤ (φ ≫ pullback.fst (pullback.snd f b) c).ker := by
+    rw [Scheme.IdealSheafData.ker_subschemeι, ideal_eq_ker_ι]
+    refine ker_ι_le_ker_of_range_le _ _ ?_
+    rintro _ ⟨y, rfl⟩
+    exact hφ y
+  let a := IsClosedImmersion.lift (ideal f b E).subschemeι _ hker
+  have ha : a ≫ (ideal f b E).subschemeι = φ ≫ pullback.fst (pullback.snd f b) c :=
+    IsClosedImmersion.lift_fac _ _ _
+  have hcomm : a ≫ schemeToBase f b E = (φ ≫ pullback.snd (pullback.snd f b) c) ≫ c := by
+    rw [← Category.assoc, ha, Category.assoc, Category.assoc, pullback.condition]
+  refine ⟨pullback.lift a (φ ≫ pullback.snd (pullback.snd f b) c) hcomm, pullback.hom_ext ?_ ?_⟩
+  · rw [Category.assoc, sourceMap_fst, ← Category.assoc, pullback.lift_fst, ha]
+  · rw [Category.assoc, sourceMap_snd, pullback.lift_snd]
+
+/-- A morphism whose image lies outside both exceptional divisors factors through `outsideBoth`. -/
+private lemma exists_comp_outsideBoth_ι_eq {Y : Scheme.{u}}
+    (l : Y ⟶ baseChange (schemeToBase f b E) c)
+    (hl : ∀ y, (l ≫ stSourceMap f b c E) y ∈
+      (pullback.fst (pullback.snd f b) c ⁻¹ᵁ exceptionalComplement f b E) ⊓
+        exceptionalComplement (pullback.snd f b) c E') :
+    ∃ w : Y ⟶ (outsideBoth f b c E E').toScheme, w ≫ (outsideBoth f b c E E').ι ≫
+      (exceptionalComplement (schemeToBase f b E) c E').ι = l := by
+  have hsnd : l ≫ pullback.snd (schemeToBase f b E) c =
+      (l ≫ stSourceMap f b c E) ≫ pullback.snd (pullback.snd f b) c := by
+    rw [Category.assoc, sourceMap_snd]
+  obtain ⟨w₁, hw₁⟩ := exists_comp_ι_eq_of_forall_mem
+    (exceptionalComplement (schemeToBase f b E) c E') l fun y ↦ by
+      change (l ≫ pullback.snd (schemeToBase f b E) c) y ∈ (E'.support.compl : Set S₂)
+      rw [hsnd]
+      exact (hl y).2
+  have hfst : ((w₁ ≫ (exceptionalComplement (schemeToBase f b E) c E').ι) ≫
+      pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι =
+        (l ≫ stSourceMap f b c E) ≫ pullback.fst (pullback.snd f b) c := by
+    rw [hw₁, Category.assoc, Category.assoc, sourceMap_fst]
+  obtain ⟨w, hw⟩ := exists_comp_ι_eq_of_forall_mem (outsideBoth f b c E E') w₁ fun y ↦ by
+    change (((w₁ ≫ (exceptionalComplement (schemeToBase f b E) c E').ι) ≫
+      pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι) y ∈
+        (exceptionalComplement f b E : Set (baseChange f b))
+    rw [hfst]
+    exact (hl y).1
+  exact ⟨w, by rw [← Category.assoc, hw, hw₁]⟩
+
+/-- The image of `outsideBoth` lies outside both exceptional divisors. -/
+private lemma outsideBoth_ι_comp_mem (x : (outsideBoth f b c E E').toScheme) :
+    ((outsideBoth f b c E E').ι ≫ (exceptionalComplement (schemeToBase f b E) c E').ι ≫
+      stSourceMap f b c E) x ∈
+        (pullback.fst (pullback.snd f b) c ⁻¹ᵁ exceptionalComplement f b E) ⊓
+          exceptionalComplement (pullback.snd f b) c E' := by
+  constructor
+  · change (((outsideBoth f b c E E').ι ≫ (exceptionalComplement (schemeToBase f b E) c E').ι ≫
+      stSourceMap f b c E) ≫ pullback.fst (pullback.snd f b) c) x ∈
+        (exceptionalComplement f b E : Set (baseChange f b))
+    rw [Category.assoc, Category.assoc, sourceMap_fst]
+    exact x.2
+  · change (((outsideBoth f b c E E').ι ≫ (exceptionalComplement (schemeToBase f b E) c E').ι ≫
+      stSourceMap f b c E) ≫ pullback.snd (pullback.snd f b) c) x ∈
+        (E'.support.compl : Set S₂)
+    rw [Category.assoc, Category.assoc, sourceMap_snd]
+    exact ((outsideBoth f b c E E').ι x).2
+
+end Lift
+
+/-- Let `d` be the composite of `b` and `c`, and let the inverse image of the support of `E''` be
+the union of those of `E` and `E'`. If the projection of the second base change to the first strict
+transform is an open immersion outside the support of `E'`, then the strict transform along `c` of
+the strict transform of `X` along `b` is its strict transform along `d`. -/
+theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ ⟶ S₁) (d : T ⟶ S)
     (e : Over.mk (c ≫ b) ≅ Over.mk d) (E : S₁.IdealSheafData) (E' : S₂.IdealSheafData)
     (E'' : T.IdealSheafData)
     [QuasiCompact (exceptionalComplement f b E).ι]
@@ -168,164 +179,38 @@ public theorem exists_scheme_iso_comp (f : X ⟶ S) (b : S₁ ⟶ S) (c : S₂ �
         (ideal (schemeToBase f b E) c E').subschemeι ≫
           sourceMap (ideal f b E).subschemeι (pullback.snd f b) c ≫
             (DCAG.IteratedBaseChange.iso f b c d e).hom := by
-  have hWeq := iso_preimage_exceptionalComplement f b c d e E E' E'' hZ
-  have hWI : (DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ exceptionalComplement f d E'' ≤
-      pullback.fst (pullback.snd f b) c ⁻¹ᵁ exceptionalComplement f b E := by
-    rw [hWeq]; exact inf_le_left
-  have hWJ : (DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ exceptionalComplement f d E'' ≤
-      exceptionalComplement (pullback.snd f b) c E' := by
-    rw [hWeq]; exact inf_le_right
-  -- the projection of `W` to `X`, lifted through the first strict transform
-  have hi : (ideal f b E).subschemeι.ker ≤
-      (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι ≫ pullback.fst (pullback.snd f b) c).ker := by
-    rw [Scheme.IdealSheafData.ker_subschemeι, ideal_eq_ker_ι]
-    refine ker_ι_le_ker_of_range_le _ _ ?_
-    rintro _ ⟨x, rfl⟩
-    exact hWI x.2
-  let a := IsClosedImmersion.lift (ideal f b E).subschemeι
-    (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-      exceptionalComplement f d E'').ι ≫ pullback.fst (pullback.snd f b) c) hi
-  have ha : a ≫ (ideal f b E).subschemeι =
-      ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι ≫ pullback.fst (pullback.snd f b) c :=
-    IsClosedImmersion.lift_fac _ _ _
-  -- and the induced morphism of `W` into the second base change
-  have hcomm : a ≫ schemeToBase f b E =
-      (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι ≫ pullback.snd (pullback.snd f b) c) ≫ c := by
-    rw [show (schemeToBase f b E) = (ideal f b E).subschemeι ≫ pullback.snd f b from rfl,
-      ← Category.assoc, ha]
-    simp only [Category.assoc]
-    exact congrArg (fun v ↦ ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-      exceptionalComplement f d E'').ι ≫ v)
-      (pullback.condition (f := pullback.snd f b) (g := c))
-  let aa := pullback.lift (f := schemeToBase f b E) (g := c) a
-    (((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-      exceptionalComplement f d E'').ι ≫ pullback.snd (pullback.snd f b) c) hcomm
-  have haa_fst : aa ≫ pullback.fst (schemeToBase f b E) c = a := pullback.lift_fst _ _ _
-  have haa_snd : aa ≫ pullback.snd (schemeToBase f b E) c =
-      ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι ≫ pullback.snd (pullback.snd f b) c :=
-    pullback.lift_snd _ _ _
-  have haa : aa ≫ sourceMap (ideal f b E).subschemeι (pullback.snd f b) c =
-      ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι := by
-    refine pullback.hom_ext ?_ ?_
-    · rw [Category.assoc, sourceMap_fst, ← Category.assoc, haa_fst, ha]
-    · rw [Category.assoc, sourceMap_snd, haa_snd]
-  have _hoi := hOI
-  -- `W` lands in the second exceptional complement
-  obtain ⟨w2, hw2⟩ := exists_comp_ι_eq_of_forall_mem
-    (exceptionalComplement (schemeToBase f b E) c E') aa fun x ↦ by
-    change (aa ≫ pullback.snd (schemeToBase f b E) c) x ∈ (E'.support.compl : Set S₂)
-    rw [haa_snd]
-    exact hWJ x.2
-  have hchain : ((w2 ≫ (exceptionalComplement (schemeToBase f b E) c E').ι) ≫
-        pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι =
-      ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ
-        exceptionalComplement f d E'').ι ≫ pullback.fst (pullback.snd f b) c := by
-    rw [hw2, haa_fst, ha]
-  -- and in the dense open of it
-  obtain ⟨ww, hww0⟩ := exists_comp_ι_eq_of_forall_mem
-    (((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-      pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-      ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)) w2 fun x ↦ by
-    change (((w2 ≫ (exceptionalComplement (schemeToBase f b E) c E').ι) ≫
-      pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι) x ∈
-        (exceptionalComplement f b E : Set (baseChange f b))
-    rw [hchain]
-    exact hWI x.2
-  have hww : ww ≫ (((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-      pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-      ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι = aa := by
-    rw [← Category.assoc, hww0, hw2]
-  -- the morphism back
-  have h1 : ((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          sourceMap (ideal f b E).subschemeι (pullback.snd f b) c) ≫
-        pullback.fst (pullback.snd f b) c =
-      ((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ≫ (ideal f b E).subschemeι := by
-    simp only [Category.assoc, sourceMap_fst]
-  have h2 : ((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          sourceMap (ideal f b E).subschemeι (pullback.snd f b) c) ≫
-        pullback.snd (pullback.snd f b) c =
-      (((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.snd (schemeToBase f b E) c := by
-    simp only [Category.assoc, sourceMap_snd]
-  obtain ⟨vv, hvv⟩ := exists_comp_ι_eq_of_forall_mem ((DCAG.IteratedBaseChange.iso f b c d e).hom
-      ⁻¹ᵁ exceptionalComplement f d E'')
-    ((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          sourceMap (ideal f b E).subschemeι (pullback.snd f b) c) fun x ↦ by
-    rw [hWeq]
-    refine ⟨?_, ?_⟩
-    · change (((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          sourceMap (ideal f b E).subschemeι (pullback.snd f b) c) ≫
-        pullback.fst (pullback.snd f b) c) x ∈
-          (exceptionalComplement f b E : Set (baseChange f b))
-      rw [h1]
-      exact x.2
-    · change (((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι ≫
-        (exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          sourceMap (ideal f b E).subschemeι (pullback.snd f b) c) ≫
-        pullback.snd (pullback.snd f b) c) x ∈ (E'.support.compl : Set S₂)
-      rw [h2]
-      exact (((((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-          pullback.fst (schemeToBase f b E) c) ⁻¹ᵁ
-        ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)).ι) x).2
-  -- the two density inputs
-  have hdomTau := isSchemeTheoreticallyDominant_toSubscheme
+  have hW := iso_preimage_exceptionalComplement f b c d e E E' E'' hZ
+  obtain ⟨l, hl⟩ := exists_comp_stSourceMap_eq f b c E
+    ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ exceptionalComplement f d E'').ι
+    fun x ↦ (hW.le x.2).1
+  obtain ⟨w, hw⟩ := exists_comp_outsideBoth_ι_eq f b c E E' l fun x ↦ by
+    rw [hl]
+    exact hW.le x.2
+  obtain ⟨v, hv⟩ := exists_comp_ι_eq_of_forall_mem
+    ((DCAG.IteratedBaseChange.iso f b c d e).hom ⁻¹ᵁ exceptionalComplement f d E'') _
+    fun x ↦ hW.ge (outsideBoth_ι_comp_mem f b c E E' x)
+  have h₁ := isSchemeTheoreticallyDominant_toSubscheme
     (ideal (schemeToBase f b E) c E') (exceptionalComplement (schemeToBase f b E) c E')
     (ideal_eq_ker_ι (schemeToBase f b E) c E')
-  have hPdense := Scheme.Opens.isSchemeTheoreticallyDense_preimage_of_isOpenImmersion
-    ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)
-    (isSchemeTheoreticallyDense_preimage_subschemeι (ideal f b E)
-      (exceptionalComplement f b E) (ideal_eq_ker_ι f b E))
-    ((exceptionalComplement (schemeToBase f b E) c E').ι ≫
-      pullback.fst (schemeToBase f b E) c)
-  have hdomP := isSchemeTheoreticallyDominant_of_dense _ hPdense
+  have h₂ := isSchemeTheoreticallyDominant_of_dense _
+    (Scheme.Opens.isSchemeTheoreticallyDense_preimage_of_isOpenImmersion
+      ((ideal f b E).subschemeι ⁻¹ᵁ exceptionalComplement f b E)
+      (isSchemeTheoreticallyDense_preimage_subschemeι (ideal f b E)
+        (exceptionalComplement f b E) (ideal_eq_ker_ι f b E))
+      ((exceptionalComplement (schemeToBase f b E) c E').ι ≫
+        pullback.fst (schemeToBase f b E) c))
   exact exists_iso_of_isSchemeTheoreticallyDense _ _ _ _ _ _ _
     (toSubscheme_subschemeι (ideal (schemeToBase f b E) c E')
       (exceptionalComplement (schemeToBase f b E) c E')
       (ideal_eq_ker_ι (schemeToBase f b E) c E')) _
-    (by rw [Scheme.IdealSheafData.ker_subschemeι, ideal_eq_ker_ι]) aa haa ww hww vv hvv
+    (by rw [Scheme.IdealSheafData.ker_subschemeι, ideal_eq_ker_ι]) l hl w hw v hv
 
 variable {X S : Scheme.{u}}
 
-/-- **[Stacks, Tag 080I] part (2).** For `b` the blowup of `S` in `I`, `c` the blowup of the
-blowup in `J`, and `d` the blowup of `S` in a third centre `K` whose support is
-`Supp I ∪ b(Supp J)`, the strict transform along `c` of the strict transform of `X` along `b`
-agrees with the strict transform of `X` along `d`, compatibly with both projections.
-
-Unconditional: the support identity is
-`DCAG.StrictTransform.iso_preimage_exceptionalPreimage_blowUp` and the open immersion away from
-the second exceptional divisor is
-`DCAG.StrictTransform.isOpenImmersion_exceptionalComplement_ι_comp_fst`, both of which are
-theorems now that [Stacks, Tag 02OS] part (1) is the instance
-`AlgebraicGeometry.isIso_blowUpToBase_restrict_compl_support`. -/
+/-- The strict transform along the blowup in `J` of the strict transform of `X` along that in `I` is
+its strict transform along the blowup in `K`, compatibly with the projections. -/
 @[stacks 080I "part (2): strict transform of a scheme"]
-public theorem strictTransform_comp_blowUp (f : X ⟶ S) (I K : S.IdealSheafData)
+theorem strictTransform_comp_blowUp (f : X ⟶ S) (I K : S.IdealSheafData)
     (J : (AlgebraicGeometry.blowUp I).IdealSheafData)
     (hK : K.supportSet = I.supportSet ∪
       (AlgebraicGeometry.blowUpToBase I).base '' J.supportSet)
@@ -360,33 +245,14 @@ public theorem strictTransform_comp_blowUp (f : X ⟶ S) (I K : S.IdealSheafData
     (AlgebraicGeometry.exceptionalIdeal K)
     (iso_preimage_exceptionalPreimage_blowUp f I K J hK e)
     (isOpenImmersion_exceptionalComplement_ι_comp_fst f₁ J)
-  have haux1 : sourceMap (ideal f (AlgebraicGeometry.blowUpToBase I)
-          (AlgebraicGeometry.exceptionalIdeal I)).subschemeι
-        (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
-        (AlgebraicGeometry.blowUpToBase J) ≫
-      pullback.fst (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
-          (AlgebraicGeometry.blowUpToBase J) ≫
-        pullback.fst f (AlgebraicGeometry.blowUpToBase I) =
-      pullback.fst f₁ (AlgebraicGeometry.blowUpToBase J) ≫
-        (ideal f (AlgebraicGeometry.blowUpToBase I)
-          (AlgebraicGeometry.exceptionalIdeal I)).subschemeι ≫
-        pullback.fst f (AlgebraicGeometry.blowUpToBase I) := by
-    rw [← Category.assoc, sourceMap_fst]; simp only [Category.assoc]; rfl
-  have haux2 : sourceMap (ideal f (AlgebraicGeometry.blowUpToBase I)
-          (AlgebraicGeometry.exceptionalIdeal I)).subschemeι
-        (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
-        (AlgebraicGeometry.blowUpToBase J) ≫
-      pullback.snd (pullback.snd f (AlgebraicGeometry.blowUpToBase I))
-        (AlgebraicGeometry.blowUpToBase J) ≫ e.hom.left =
-      pullback.snd f₁ (AlgebraicGeometry.blowUpToBase J) ≫ e.hom.left := by
-    rw [← Category.assoc, sourceMap_snd]
   refine ⟨g, ?_, ?_⟩
   · rw [← Category.assoc, hg]
     simp only [Category.assoc]
-    rw [DCAG.IteratedBaseChange.iso_hom_fst, haux1]
+    rw [DCAG.IteratedBaseChange.iso_hom_fst, ← Category.assoc (sourceMap _ _ _), sourceMap_fst]
+    exact congrArg (_ ≫ ·) (Category.assoc _ _ _)
   · rw [← Category.assoc, hg]
     simp only [Category.assoc]
-    rw [DCAG.IteratedBaseChange.iso_hom_snd, haux2]
+    rw [DCAG.IteratedBaseChange.iso_hom_snd, ← Category.assoc (sourceMap _ _ _), sourceMap_snd]
 
 end DCAG.StrictTransform
 

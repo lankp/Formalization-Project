@@ -2,74 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/KFlat/BifunctorTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 public import Preliminaries.MoreOnAlgebra.TotalComplexTransport
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
 /-!
 # Transporting a derived bifunctor along an exact functor
 
-Let `F : A ⥤ B ⥤ D` and `F' : A' ⥤ B' ⥤ D'` be additive bifunctors between abelian
-categories, each admitting K-flat resolutions in both variables, so that each descends to a
-bifunctor `derivedBifunctor` on the unbounded derived categories — the derived tensor product,
-when `F` is a tensor product. Let `G₁ : A ⥤ A'`, `G₂ : B ⥤ B'` and `G₃ : D ⥤ D'` be exact
-functors, and suppose that `G₃` carries `F` to `F'` along `G₁` and `G₂`, i.e. that there are
-isomorphisms `G₃(F(a, b)) ≅ F'(G₁ a, G₂ b)` natural in `a` and in `b`. If moreover `G₃`
-preserves the antidiagonal coproducts occurring in a total complex and `G₁`, `G₂` carry (left)
-K-flat complexes to (left) K-flat complexes, then
-
-  `G₃(F^L(K, L)) ≅ F'^L(G₁ K, G₂ L)`
-
-as an isomorphism of **bifunctors on the derived categories**: on arbitrary objects `K` and
-`L`, and natural in both of them.
-
-This extends the comparisons on K-flat representatives
-(`DCAG.Cohomology.RestrictionTensor.derivedTensorRestrictIsoOfKFlat`,
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIso`) to arbitrary objects of the
-derived categories, naturally in homotopy classes of maps.
+Let `F : A ⥤ B ⥤ D` and `F' : A' ⥤ B' ⥤ D'` be additive bifunctors between abelian categories with
+K-flat resolutions in both variables, and `G₁`, `G₂`, `G₃` exact functors that preserve K-flat
+complexes, with `G₃(F(a, b)) ≅ F'(G₁ a, G₂ b)`.  Then `G₃(F^L(K, L)) ≅ F'^L(G₁ K, G₂ L)`.
 
 ## Main definitions
 
 * `CochainComplex.KFlatBifunctor.transportNatIso`: the comparison at the level of cochain
   complexes, `G₃(Tot(F(-, -))) ≅ Tot(F'(G₁ -, G₂ -))`, as an isomorphism of bifunctors.
-* `CochainComplex.KFlatBifunctor.homotopyTransportIso`: the same on the **homotopy
-  categories**, hence natural in homotopy classes of maps.
-* `CochainComplex.KFlatBifunctor.derivedTransportIso`: **the comparison on the derived
-  categories**, on arbitrary objects and natural in both variables.
-
-## Implementation notes
-
-The descent is done in two steps, each an application of `CategoryTheory.Localization.
-lift₂NatIso`, and each with its two `Localization.Lifting₂` data supplied as the identity: the
-bifunctor being lifted is in both cases taken to *be* the restriction of the one being
-constructed, so that the whole content of the step is the isomorphism of the restrictions and
-`lift₂NatIso` does the extension.
-
-* The first step is along the two homotopy quotients, which are localizations at the homotopy
-  equivalences. Its input is `transportNatIso`, whose two naturality squares are
-  `CategoryTheory.Functor.mapBifunctorTotalIso_hom_naturality`.
-* The second is along `kFlatQLeft` and `kFlatQ`, the two K-flat localizations of
-  `Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization`, which is where the K-flatness
-  hypotheses
-  on `G₁` and `G₂` enter: they are what makes `G₁` and `G₂` act on the K-flat subcategories at
-  all, as `kFlatMapLeft` and `kFlatMapRight`.
-
-Apart from `transportNatIso` itself — two squares, discharged from the one naturality lemma of
-`Preliminaries.MoreOnAlgebra.TotalComplexTransport` — **no naturality square is checked by hand**.
-Every other constituent is assembled by `Functor.isoWhiskerLeft`, `Functor.isoWhiskerRight` and
-`Functor.mapIso` out of isomorphisms of functors, which carry their naturality with them. The
-chains rely on associativity of functor composition and on
-`(X ⋙ whiskeringRight.obj v) ⋙ whiskeringRight.obj w = X ⋙ whiskeringRight.obj (v ⋙ w)`
-and its `whiskeringLeft` analogue holding by definitional equality, so no `eqToIso` occurs.
-
-`ε` is taken as a family of isomorphisms with its two naturality squares rather than as a
-natural isomorphism of curried functors, following
-`CategoryTheory.Functor.mapBifunctorTotalIso`, whose implementation notes record the reason: a
-caller has the isomorphism degreewise.
+* `CochainComplex.KFlatBifunctor.homotopyTransportIso`: the same on the homotopy
+  categories, hence natural in homotopy classes of maps.
+* `CochainComplex.KFlatBifunctor.derivedTransportIso`: the comparison on the derived
+  categories, on arbitrary objects and natural in both variables.
 
 ## References
 
@@ -165,11 +120,11 @@ def transportNatIso :
             (ComplexShape.up ℤ) ⋙
           (Functor.whiskeringLeft _ _ _).obj (G₂.mapHomologicalComplex (ComplexShape.up ℤ)) :=
   NatIso.ofComponents
-    (fun K => NatIso.ofComponents
-      (fun L => transportComplexIso F F' G₁ G₂ G₃ ε hε₁ hε₂ K L)
-      (fun {L L'} g =>
+    (fun K ↦ NatIso.ofComponents
+      (fun L ↦ transportComplexIso F F' G₁ G₂ G₃ ε hε₁ hε₂ K L)
+      (fun {L L'} g ↦
         transportComplexIso_naturality_right F F' G₁ G₂ G₃ ε hε₁ hε₂ K g))
-    (fun {K K'} f => by
+    (fun {K K'} f ↦ by
       ext L : 2
       exact transportComplexIso_naturality_left F F' G₁ G₂ G₃ ε hε₁ hε₂ f L)
 
@@ -211,9 +166,8 @@ abbrev homotopyBifunctorLiftingIso :
     (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
     (totalToHomotopy F) (homotopyBifunctor F)
 
-/-- **The transport of `Tot(F(-, -))` along `G₃`, descended to the homotopy categories and
-read back on complexes.** All six constituents are isomorphisms of functors, so no naturality
-has to be checked by hand. -/
+/-- The isomorphism `G₃(Tot(F(-, -))) ≅ Tot(F'(G₁ -, G₂ -))` on the homotopy categories, restricted
+to complexes. -/
 def homotopyTransportRestrIso :
     restrictToComplexes (homotopyTransportSource F G₃) ≅
       restrictToComplexes (homotopyTransportTarget F' G₁ G₂) :=
@@ -246,7 +200,7 @@ def homotopyTransportRestrIso :
             (HomotopyCategory.quotient B (ComplexShape.up ℤ) ⋙
               G₂.mapHomotopyCategory (ComplexShape.up ℤ)))
 
-/-- **The transport of the derived bifunctor's homotopy-category descent.** On the homotopy
+/-- The transport of the derived bifunctor's homotopy-category descent. On the homotopy
 categories, `G₃(Tot(F(-, -))) ≅ Tot(F'(G₁ -, G₂ -))`, now on arbitrary objects and natural in
 homotopy classes of maps: the comparison on complexes is descended along the two homotopy
 quotients, which are localizations at the homotopy equivalences. -/
@@ -298,14 +252,14 @@ abbrev kFlatMapLeft :
     (kFlatObjectsLeft F).FullSubcategory ⥤ (kFlatObjectsLeft F').FullSubcategory :=
   (kFlatObjectsLeft F').lift
     ((kFlatObjectsLeft F).ι ⋙ G₁.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => hKFlatLeft X.1.as X.2)
+    (fun X ↦ hKFlatLeft X.1.as X.2)
 
 /-- `G₂` on the K-flat objects of the homotopy categories. -/
 abbrev kFlatMapRight :
     (kFlatObjects F).FullSubcategory ⥤ (kFlatObjects F').FullSubcategory :=
   (kFlatObjects F').lift
     ((kFlatObjects F).ι ⋙ G₂.mapHomotopyCategory (ComplexShape.up ℤ))
-    (fun X => hKFlat X.1.as X.2)
+    (fun X ↦ hKFlat X.1.as X.2)
 
 /-- The left-hand square: `G₁` on the derived categories agrees with `G₁` on the left K-flat
 objects. -/
@@ -339,8 +293,7 @@ abbrev restrictToKFlat
       DerivedCategory D' :=
   (((Functor.whiskeringLeft₂ (DerivedCategory D')).obj (kFlatQLeft F)).obj (kFlatQ F)).obj P
 
-/-- **The comparison on (left) K-flat objects.** Every constituent is an isomorphism of
-functors, so naturality is not checked by hand. -/
+/-- The isomorphism `derivedTransportIso` on K-flat objects. -/
 def derivedTransportRestrIso :
     restrictToKFlat F (derivedTransportSource F G₃) ≅
       restrictToKFlat F (derivedTransportTarget F' G₁ G₂) :=
@@ -374,15 +327,9 @@ def derivedTransportRestrIso :
           (DerivedCategory B') (DerivedCategory D')).obj
             (kFlatQ F ⋙ G₂.mapDerivedCategory))
 
-/-- **The derived bifunctor transported along an exact functor.**
-
-If `G₃` carries `F` to `F'` along `G₁` and `G₂`, preserves the antidiagonal coproducts of the
-total complex, and `G₁`, `G₂` preserve (left) K-flatness, then
-
-  `G₃(K ⊗^L_F L) ≅ (G₁ K) ⊗^L_{F'} (G₂ L)`
-
-as an isomorphism of bifunctors on the derived categories: on *arbitrary* objects, and natural
-in both variables. -/
+/-- Let `G₃` carry `F` to `F'` along `G₁` and `G₂` and preserve the coproducts of the total
+complexes, and let `G₁`, `G₂` preserve K-flat complexes.  Then `G₃(F^L(K, L)) ≅ F'^L(G₁ K, G₂ L)`,
+naturally in the objects `K`, `L` of the derived categories. -/
 def derivedTransportIso :
     derivedTransportSource F G₃ ≅ derivedTransportTarget F' G₁ G₂ :=
   letI : CategoryTheory.Localization.Lifting₂ (kFlatQLeft F) (kFlatQ F)
@@ -400,5 +347,3 @@ def derivedTransportIso :
 end Derived
 
 end CochainComplex.KFlatBifunctor
-
-end

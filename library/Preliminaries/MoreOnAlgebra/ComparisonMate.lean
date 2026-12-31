@@ -2,43 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ComparisonMate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
 import all Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
 # The derived base-change comparison of Stacks 065Z is the Beck--Chevalley mate
 
-Let
-
-`R ⟶ A`, `R ⟶ R'`, `A ⟶ A'`, `R' ⟶ A'`
-
-be a commutative square of commutative rings.  [stacks 065Z] produces a comparison
-`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of derived base changes,
-`RingTheory.TorIndependence.derivedBaseChangeComparison`, characterized — by
-`RingTheory.TorIndependence.derivedBaseChangeComparison_snd_eq` — as the unique transformation
-whose composite with the counit of derived extension of scalars along `A → A'` is the counit along
-`R → R'` followed by the underived comparison.
-
-This file records the *unit* side of the same morphism, the side on which the projection-formula
-compatibility of [stacks 0E2A] reads it.  Restriction of scalars along the two legs of the
-square agrees — both are restriction along the composite — and the resulting isomorphism
-`RingTheory.TorIndependence.restrictSquareDerivedIso` of derived restrictions has a
-Beck--Chevalley mate along the two extension-of-scalars adjunctions of [stacks 0GMT],
-`RingTheory.TorIndependence.derivedBaseChangeMate`.  The main result is that this mate **is** the
-comparison of [stacks 065Z], with no hypothesis whatsoever: no Tor independence, no K-flatness, no
-condition on the chosen models.
-
-Equivalently, in the form `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison`:
-
-`η^{R→R'}_{K|_R} ≫ (065Z)|_R = (η^{A→A'}_K)|_R`,
-
-the unit of [stacks 0GMT] along `R → R'` followed by the restricted comparison is the restricted
-unit along `A → A'`.
+For a commutative square `R → A → A'`, `R → R' → A'` of commutative rings, the comparison
+`K ⊗ᴸ_R R' ⟶ K ⊗ᴸ_A A'` of [stacks 065Z] is the Beck--Chevalley mate of the isomorphism of the two
+composite restrictions, along the adjunctions of [stacks 0GMT].
 
 ## Main definitions
 
@@ -54,26 +42,11 @@ unit along `A → A'`.
 * `RingTheory.TorIndependence.restrictSquareDerivedIso_hom_app_q_obj` and its primed form — the
   component of `restrictSquareDerivedIso` at the class of a complex, the primed form with the two
   comparison isomorphisms of derived restriction already absorbed.
-* `RingTheory.TorIndependence.derivedBaseChangeMate_eq` — **the derived comparison of
-  [stacks 065Z] is the Beck--Chevalley mate**, unconditionally.
+* `RingTheory.TorIndependence.derivedBaseChangeMate_eq` — the derived comparison of
+  [stacks 065Z] is the Beck--Chevalley mate.
 * `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison` — the same statement as an
   equation between units of [stacks 0GMT].
 
-## Implementation notes
-
-`RingTheory.TorIndependence.restrictSquareDerivedIso` is built with
-`CategoryTheory.Localization.liftNatIso`, so its components at classes of complexes are computed
-by `CategoryTheory.Localization.liftNatTrans_app`; the two `Localization.Lifting` instances it
-uses are `Localization.Lifting.compLeft`, whose isomorphism is the identity, which is why no
-coherence morphism survives in the component formula.
-
-The additivity of degreewise extension of scalars along a bare ring homomorphism is the `private`
-`extendScalarsAdditive` of `Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange`, reached by
-`import all` so that the statements here use the same instance as `derivedBaseChangeComparison`'s
-own signature.  A private instance may not occur in a public signature, which is why the
-chain-level identity — whose statement mentions
-`CategoryTheory.Adjunction.mapHomologicalComplex` of the degreewise extension/restriction
-adjunction, and hence that instance — is `private`.
 
 ## References
 
@@ -93,14 +66,13 @@ namespace RingTheory.TorIndependence
 
 universe uR uA uRp uAp v
 
-attribute [local instance] extendScalarsAdditive
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} {A' : Type uAp}
   [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
   (sq : h.comp f = i.comp g)
 
-/-- **The two restrictions along a commutative square of rings agree.** Restricting an
+/-- The two restrictions along a commutative square of rings agree. Restricting an
 `A'`-module along `A → A'` and then along `R → A` is the same as restricting along `R' → A'` and
 then along `R → R'`: both are restriction along the composite, which the square identifies.  On
 underlying elements the isomorphism is the identity. -/
@@ -119,7 +91,7 @@ variable [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} R)]
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} R')]
   [HasDerivedCategory (ModuleCat.{max v uR uA uRp uAp} A')]
 
-/-- **The two derived restrictions along a commutative square of rings agree.** Restriction of
+/-- The two derived restrictions along a commutative square of rings agree. Restriction of
 scalars is exact, so `RingTheory.TorIndependence.restrictSquareIso` descends to the derived
 categories through the localization. -/
 def restrictSquareDerivedIso :
@@ -153,8 +125,8 @@ def restrictSquareDerivedIso :
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategoryFactors
         (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory).symm)
 
-/-- **The component of `RingTheory.TorIndependence.restrictSquareDerivedIso` at the class of a
-complex.** It is the degreewise isomorphism, read through the four comparisons of
+/-- The component of `RingTheory.TorIndependence.restrictSquareDerivedIso` at the class of a
+complex. It is the degreewise isomorphism, read through the four comparisons of
 `CategoryTheory.Functor.mapDerivedCategoryFactors` of the four restriction functors.  No coherence
 morphism occurs: the `CategoryTheory.Localization.Lifting` instances used in the construction are
 `CategoryTheory.Localization.Lifting.compLeft`, whose isomorphism is the identity. -/
@@ -186,8 +158,8 @@ theorem restrictSquareDerivedIso_hom_app_q_obj
     Functor.isoWhiskerRight_inv]
   rfl
 
-/-- **The component of `RingTheory.TorIndependence.restrictSquareDerivedIso`, with the two outer
-comparisons absorbed.** Preceded by the inverse comparison of derived restriction along `h` and
+/-- The component of `RingTheory.TorIndependence.restrictSquareDerivedIso`, with the two outer
+comparisons absorbed. Preceded by the inverse comparison of derived restriction along `h` and
 followed by the comparison along `i`, the component at the class of a complex is the degreewise
 isomorphism read through the two remaining comparisons. -/
 theorem restrictSquareDerivedIso_hom_app_q_obj'
@@ -234,14 +206,9 @@ variable
   [L_h.IsLeftDerivedFunctor alpha_h
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp uAp} A) (ComplexShape.up ℤ))]
 
-/-- **The Beck--Chevalley mate of the square of restrictions.** Transposing
+/-- The Beck--Chevalley mate of the square of restrictions. Transposing
 `RingTheory.TorIndependence.restrictSquareDerivedIso` along the extension-of-scalars adjunctions
-of [stacks 0GMT] at `A → A'` and at `R → R'` gives a morphism
-
-`(K|_R) ⊗ᴸ_R R' ⟶ (K ⊗ᴸ_A A')|_{R'}`,
-
-natural in the object `K` of `D(A)`.  It is the comparison of [stacks 065Z], by
-`RingTheory.TorIndependence.derivedBaseChangeMate_eq`. -/
+of [stacks 0GMT] at `A → A'` and at `R → R'` gives a morphism -/
 def derivedBaseChangeMate :
     (ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory ⋙ L_g ⟶
       L_h ⋙ (ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategory :=
@@ -250,7 +217,7 @@ def derivedBaseChangeMate :
       (derivedExtensionScalarsAdjunction.{uR, uRp, max v uA uAp} g L_g alpha_g)).symm
     (restrictSquareDerivedIso.{uR, uA, uRp, uAp, v} f g h i sq).hom
 
-/-- **The mate identity for the underived comparison, at a module.** The degreewise unit of
+/-- The mate identity for the underived comparison, at a module. The degreewise unit of
 extension of scalars along `A → A'`, restricted along `R → A` and read through
 `RingTheory.TorIndependence.restrictSquareIso`, is the degreewise unit along `R → R'` followed by
 the underived comparison of [stacks 065Z]. -/
@@ -291,11 +258,72 @@ private theorem restrictSquare_unit_comp_complex
           ((NatTrans.mapHomologicalComplex
             (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
               L_g L_h alpha_g alpha_h).1 (ComplexShape.up ℤ)).app K) :=
-  HomologicalComplex.hom_ext _ _ (fun n =>
+  HomologicalComplex.hom_ext _ _ (fun n ↦
     restrictSquare_unit_comp.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h (K.X n))
 
-/-- **The derived comparison of [stacks 065Z] is the Beck--Chevalley mate of the square of
-derived restrictions.** Unconditionally: no Tor independence, no K-flatness, no condition on the
+/-- The unit along `A → A'`, restricted along `R → A` and carried over the square of derived
+restrictions, is the localization of the unit along `R → R'` and the underived comparison. -/
+private theorem unit_comp_restrictSquareDerivedIso
+    (K : CochainComplex (ModuleCat.{max v uR uA uRp uAp} A) ℤ) :
+    (ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategory.map
+          ((derivedExtensionScalarsAdjunction.{uA, uAp, max v uR uRp} h L_h alpha_h).unit.app
+            (DerivedCategory.Q.obj K)) ≫
+        (restrictSquareDerivedIso.{uR, uA, uRp, uAp, v} f g h i sq).hom.app
+            (L_h.obj (DerivedCategory.Q.obj K)) ≫
+          (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory.map
+            ((ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategory.map
+                (alpha_h.app K) ≫
+              (ModuleCat.restrictScalars.{max v uR uA uRp uAp} i).mapDerivedCategoryFactors.hom.app
+                (((ModuleCat.extendScalars.{uA, uAp, max v uR uA uRp uAp} h).mapHomologicalComplex
+                  (ComplexShape.up ℤ)).obj K)) =
+      (ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapDerivedCategoryFactors.hom.app K ≫
+        DerivedCategory.Q.map
+            (((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uAp, uR, uRp}
+              g).mapHomologicalComplex (ComplexShape.up ℤ)).unit.app
+                (((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapHomologicalComplex
+                  (ComplexShape.up ℤ)).obj K)) ≫
+          (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategoryFactors.inv.app
+              (((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).mapHomologicalComplex
+                (ComplexShape.up ℤ)).obj
+                (((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapHomologicalComplex
+                  (ComplexShape.up ℤ)).obj K)) ≫
+            (ModuleCat.restrictScalars.{max v uR uA uRp uAp} g).mapDerivedCategory.map
+              (DerivedCategory.Q.map ((NatTrans.mapHomologicalComplex
+                (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq
+                  L_g L_h alpha_g alpha_h).1 (ComplexShape.up ℤ)).app K)) := by
+  have hn := (restrictSquareDerivedIso.{uR, uA, uRp, uAp, v} f g h i sq).hom.naturality
+    (alpha_h.app K)
+  have hf := (ModuleCat.restrictScalars.{max v uR uA uRp uAp}
+      f).mapDerivedCategoryFactors.hom.naturality
+    (((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uRp, uA, uAp} h).mapHomologicalComplex
+      (ComplexShape.up ℤ)).unit.app K)
+  have hgn := (ModuleCat.restrictScalars.{max v uR uA uRp uAp}
+      g).mapDerivedCategoryFactors.inv.naturality
+    ((NatTrans.mapHomologicalComplex
+      (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h).1
+      (ComplexShape.up ℤ)).app K)
+  simp only [Functor.comp_map, Functor.comp_obj] at hn hf hgn
+  rw [CategoryTheory.Functor.map_comp]
+  slice_lhs 2 3 => rw [← hn]
+  slice_lhs 1 2 => rw [← CategoryTheory.Functor.map_comp,
+    derivedExtensionScalarsAdjunction_unit_app.{uA, uAp, max v uR uRp} h L_h alpha_h K]
+  rw [CategoryTheory.Functor.map_comp]
+  simp only [Category.assoc]
+  rw [restrictSquareDerivedIso_hom_app_q_obj']
+  slice_lhs 1 2 => rw [hf]
+  simp only [Category.assoc, Functor.comp_obj, Functor.id_obj]
+  refine congrArg (fun z ↦ _ ≫ z) ?_
+  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp,
+    restrictSquare_unit_comp_complex.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h K,
+    CategoryTheory.Functor.map_comp, Category.assoc]
+  exact congrArg (fun z ↦ DerivedCategory.Q.map
+    (((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uAp, uR, uRp} g).mapHomologicalComplex
+      (ComplexShape.up ℤ)).unit.app
+      (((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj K)) ≫ z) hgn
+
+/-- The derived comparison of [stacks 065Z] is the Beck--Chevalley mate of the square of
+derived restrictions. Unconditionally: no Tor independence, no K-flatness, no condition on the
 two chosen models of derived extension of scalars. -/
 theorem derivedBaseChangeMate_eq :
     derivedBaseChangeMate.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h =
@@ -314,48 +342,16 @@ theorem derivedBaseChangeMate_eq :
       (derivedExtensionScalarsAdjunction.{uR, uRp, max v uA uAp} g L_g alpha_g)
       ((restrictSquareDerivedIso.{uR, uA, uRp, uAp, v} f g h i sq).hom)
       (DerivedCategory.Q.obj K)).symm
-  refine Eq.trans (congrArg (fun z => z ≫ _) hm) ?_
-  have hn := (restrictSquareDerivedIso.{uR, uA, uRp, uAp, v} f g h i sq).hom.naturality
-    (alpha_h.app K)
-  simp only [Functor.comp_map, Functor.comp_obj] at hn
-  rw [CategoryTheory.Functor.map_comp]
-  simp only [Category.assoc]
-  slice_lhs 2 3 => rw [← hn]
-  simp only [Category.assoc]
-  slice_lhs 1 2 => rw [← CategoryTheory.Functor.map_comp,
-    derivedExtensionScalarsAdjunction_unit_app.{uA, uAp, max v uR uRp} h L_h alpha_h K]
-  rw [CategoryTheory.Functor.map_comp]
-  simp only [Category.assoc]
-  rw [restrictSquareDerivedIso_hom_app_q_obj']
-  have hf := (ModuleCat.restrictScalars.{max v uR uA uRp uAp}
-      f).mapDerivedCategoryFactors.hom.naturality
-    (((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uRp, uA, uAp} h).mapHomologicalComplex
-      (ComplexShape.up ℤ)).unit.app K)
-  simp only [Functor.comp_map, Functor.comp_obj] at hf
-  slice_lhs 1 2 => rw [hf]
-  rw [CategoryTheory.Functor.map_comp]
-  simp only [Category.assoc, Functor.comp_obj]
+  refine Eq.trans (congrArg (fun z ↦ z ≫ _) hm) ?_
+  rw [Category.assoc, unit_comp_restrictSquareDerivedIso f g h i sq L_g L_h alpha_g alpha_h K,
+    CategoryTheory.Functor.map_comp]
+  simp only [Functor.comp_obj]
   slice_rhs 2 3 => rw [derivedExtensionScalarsAdjunction_unit_app.{uR, uRp, max v uA uAp}
     g L_g alpha_g (((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj K)]
   simp only [Functor.id_obj, Category.assoc]
-  refine congrArg (fun z => _ ≫ z) ?_
-  have hgn := (ModuleCat.restrictScalars.{max v uR uA uRp uAp}
-      g).mapDerivedCategoryFactors.inv.naturality
-    ((NatTrans.mapHomologicalComplex
-      (derivedBaseChangeComparison.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h).1
-      (ComplexShape.up ℤ)).app K)
-  simp only [Functor.comp_map] at hgn
-  rw [← Category.assoc, ← CategoryTheory.Functor.map_comp,
-    restrictSquare_unit_comp_complex.{uR, uA, uRp, uAp, v} f g h i sq L_g L_h alpha_g alpha_h K,
-    CategoryTheory.Functor.map_comp, Category.assoc]
-  exact congrArg (fun z => DerivedCategory.Q.map
-    (((ModuleCat.extendRestrictScalarsAdj.{max v uR uA uAp, uR, uRp} g).mapHomologicalComplex
-      (ComplexShape.up ℤ)).unit.app
-      (((ModuleCat.restrictScalars.{max v uR uA uRp uAp} f).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj K)) ≫ z) hgn
 
-/-- **The unit form of `RingTheory.TorIndependence.derivedBaseChangeMate_eq`.** At an object `K`
+/-- The unit form of `RingTheory.TorIndependence.derivedBaseChangeMate_eq`. At an object `K`
 of `D(A)` the unit of [stacks 0GMT] along `R → R'` at `K|_R`, followed by the restriction along
 `R → R'` of the comparison of [stacks 065Z], is the restriction along `R → A` of the unit of
 [stacks 0GMT] along `A → A'` at `K`, followed by the identification of the two derived
@@ -382,5 +378,3 @@ end Models
 end Derived
 
 end RingTheory.TorIndependence
-
-end

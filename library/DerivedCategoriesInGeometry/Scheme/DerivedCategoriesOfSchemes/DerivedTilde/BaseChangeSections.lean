@@ -95,6 +95,13 @@ def globalSectionsRestrict : globalSectionsOver (𝟙 (Spec R)) ⟶
     Functor.whiskerLeft (Scheme.Modules.restrictFunctor (Spec.map a))
       (DCAG.AffineTilde.pushforwardGammaIso a).hom
 
+/-- The map `globalSectionsRestrict` is the restriction map of the presheaf $N$. -/
+theorem globalSectionsRestrict_app_apply (N : (Spec R).Modules)
+    (s : (globalSectionsOver (𝟙 (Spec R))).obj N) :
+    (globalSectionsRestrict a).app N s =
+      N.presheaf.map (homOfLE (le_top : Spec.map a ''ᵁ ⊤ ≤ ⊤)).op s :=
+  rfl
+
 /-- For an open immersion $\operatorname{Spec}(R') \to \operatorname{Spec}(R)$, the map $R'
 \otimes_R \Gamma(\operatorname{Spec} R, N) \to \Gamma(\operatorname{Spec} R', N)$ given by the
 restriction of sections. -/
@@ -107,6 +114,12 @@ def globalSectionsBaseChange : globalSectionsOver (𝟙 (Spec R)) ⋙
     ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} a.hom).homEquiv_naturality_left_symm
       _ _).symm.trans ((congrArg _ ((globalSectionsRestrict a).naturality f)).trans
     ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} a.hom).homEquiv_naturality_right_symm _ _))
+
+/-- The transpose of `globalSectionsBaseChange` is the restriction of sections. -/
+theorem homEquiv_globalSectionsBaseChange_app (N : (Spec R).Modules) :
+    (ModuleCat.extendRestrictScalarsAdj.{u, u, u} a.hom).homEquiv _ _
+      ((globalSectionsBaseChange a).app N) = (globalSectionsRestrict a).app N :=
+  Equiv.apply_symm_apply _ _
 
 /-- For a module $N$ on $\operatorname{Spec}(R)$ and $M = \Gamma(\operatorname{Spec} R, N)$, the
 restriction to $\operatorname{Spec}(R')$ of $\widetilde{M} \to N$ is $(R' \otimes_R M)^{\sim} \to
@@ -140,6 +153,11 @@ def sectionsComplexBaseChange (K : CochainComplex (Spec R).Modules ℤ) :
         (ComplexShape.up ℤ)).obj K) where
   f i := (globalSectionsBaseChange a).app (K.X i)
   comm' i j _ := ((globalSectionsBaseChange a).naturality (K.d i j)).symm
+
+/-- The terms of `sectionsComplexBaseChange`. -/
+@[simp]
+theorem sectionsComplexBaseChange_f (K : CochainComplex (Spec R).Modules ℤ) (i : ℤ) :
+    (sectionsComplexBaseChange a K).f i = (globalSectionsBaseChange a).app (K.X i) := rfl
 
 /-- The diagram chase in the proof of `extensionTildeHom_app_comp_map_tildeSectionsHom`. -/
 private lemma extensionTilde_diagram {D₀ E E' : Type*} [Category D₀] [Category E]

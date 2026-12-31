@@ -2,68 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/Canonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Pullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleCompIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompIsoAssoc
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
 
 /-!
-# The coherences behind the canonical descent datum of a quasi-coherent module
-
-Let `X` be an algebraic space over `S`, let `(f i : Y i ⟶ X)` be a family of algebraic spaces
-over it and let `M` be a quasi-coherent `𝒪_X`-module.  The inverse images `(f i)^*M` carry a
-descent datum relative to the family whose pairwise isomorphism is the canonical comparison of
-the two inverse images of `M` to `Y i ×_X Y j`; this is the canonical descent datum
-`(M|_{Y i}, can)` of Stacks 04W5.  This file proves the coherences that datum rests on; the
-datum itself, the trivial descent datum and effectivity are in
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/CanonicalDatum.lean`.
+# The canonical descent datum of a module satisfies the cocycle condition
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn_canonicalComparison`: read on a
-  test space, the pairwise isomorphism of the canonical descent datum is again the canonical
-  comparison of the two inverse images.  This is what makes the cocycle condition hold.
 * `AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparison_trans`: the canonical
-  comparisons of three inverse images of one module compose.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn_comp`: a pairwise isomorphism of
-  an arbitrary descent datum, read on a test space and then pulled back further, is the same
-  isomorphism read on the second test space.
-
-## Implementation notes
-
-Everything here is unconditional.  The one input is
-`AlgebraicGeometry.Space.ModulePullbackCompIsoAssoc`, the associativity coherence of the
-comparison of inverse images of Stacks 03LU, which enters through
-`AlgebraicGeometry.Space.QuasiCoherentDescent.modulePullback_mapIso_compIso` and is supplied by
-`AlgebraicGeometry.Space.modulePullbackCompIsoAssoc`.
-
-Quasi-coherence of the inverse images, Stacks 03GA, is *not* used here.  It is needed only to
-form the descent datum, and that is why the datum lives in its own module: Stacks 03GA for an
-arbitrary morphism carries the affine chart diagram machinery, and the statements below are
-used by files that have no business importing it.
-
-Every statement below is an equality of *isomorphisms*, never of their underlying morphisms:
-the comparison of inverse images transports along an equality of morphisms of algebraic spaces,
-and the kernel does not finish checking a proof that projects such an isomorphism to its
-components.  The two lemmas in `CategoryTheory.Iso` substitute a composite of two or three
-isomorphisms inside a longer composite, and
-`AlgebraicGeometry.Space.QuasiCoherentDescent.modulePullbackCompIso_mapIso` reads naturality of
-the comparison between isomorphisms; together they are what replaces `CategoryTheory.Iso.ext`
-here.
-
-The module universe is the universe of the structure rings, because
-`AlgebraicGeometry.Space.modulePullback` exists only there.
+  comparisons compose.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.pair_coherence`: they are compatible with pullback.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn_canonicalComparison`: the canonical
+  comparison on a fibre product `Yᵢ ×_X Yⱼ` gives that for each pair of morphisms to `Yᵢ` and `Yⱼ`.
 
 ## References
 
-* [Stacks Project, Tag 04W5](https://stacks.math.columbia.edu/tag/04W5)
-* [Stacks Project, Tag 04W3](https://stacks.math.columbia.edu/tag/04W3)
-* [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
+* [Stacks, Tag 04W5]
 -/
 
 @[expose] public noncomputable section
@@ -78,13 +42,15 @@ variable {C : Type u} [Category.{v} C]
 
 /-- Replacing the first two factors of a composite of three isomorphisms by an isomorphism they
 compose to. -/
-theorem subst_trans₂ {W X Y Z : C} {e₁ : W ≅ X} {e₂ : X ≅ Y} {g : W ≅ Y} (h : e₁ ≪≫ e₂ = g)
+theorem trans_trans_eq_of_trans_eq {W X Y Z : C} {e₁ : W ≅ X} {e₂ : X ≅ Y} {g : W ≅ Y} (h : e₁ ≪≫ e₂
+    = g)
     (e : Y ≅ Z) : e₁ ≪≫ e₂ ≪≫ e = g ≪≫ e := by
   rw [← h, Iso.trans_assoc]
 
-/-- Replacing the first three factors of a composite of four isomorphisms by an isomorphism
-they compose to. -/
-theorem subst_trans₃ {W X Y Z V : C} {e₁ : W ≅ X} {e₂ : X ≅ Y} {e₃ : Y ≅ Z} {g : W ≅ Z}
+/-- Replacing the first three factors of a composite of four isomorphisms by an isomorphism they
+compose to. -/
+theorem trans_trans_trans_eq_of_trans_eq {W X Y Z V : C} {e₁ : W ≅ X} {e₂ : X ≅ Y} {e₃ : Y ≅ Z} {g :
+    W ≅ Z}
     (h : e₁ ≪≫ e₂ ≪≫ e₃ = g) (e : Z ≅ V) : e₁ ≪≫ e₂ ≪≫ e₃ ≪≫ e = g ≪≫ e := by
   rw [← h]
   simp only [Iso.trans_assoc]
@@ -98,8 +64,8 @@ namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type v} {X : AlgebraicSpaces B S hS}
 
-/-- The two projections of the pairwise fibre product `Y i ×_X Y j` have equal composites to
-`X`. -/
+/-- The two projections of the pairwise fibre product `Y i ×_X Y j` have equal composites to `X`.
+-/
 theorem pair_condition (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (i j : I) :
     pairFst B S hS Y f i j ≫ f i = pairSnd B S hS Y f i j ≫ f j :=
   (AlgebraicSpaces.isPullback_fiberProduct B S hS (f i) (f j)).w
@@ -114,7 +80,7 @@ theorem canonicalComparison_trans {A P Q R T : AlgebraicSpaces B S hS}
       canonicalComparison a c fi fk (h.trans h') M := by
   rw [canonicalComparison_eq, canonicalComparison_eq, canonicalComparison_eq]
   simp only [Iso.trans_assoc, Iso.symm_self_id_assoc]
-  rw [Iso.subst_trans₂ (eqToIso_trans _ _)]
+  rw [Iso.trans_trans_eq_of_trans_eq (eqToIso_trans _ _)]
 
 /-- The canonical comparison of two inverse images of a module, pulled back along a further
 morphism `v` and read through the comparisons of iterated inverse images, is the canonical
@@ -131,14 +97,13 @@ theorem pair_coherence
   rw [canonicalComparison_eq, canonicalComparison_eq, pullbackComparison_rfl,
     pullbackComparison_rfl, Iso.symm_symm_eq]
   simp only [Functor.mapIso_trans, Functor.mapIso_symm,
-    modulePullback_mapIso_compIso (modulePullbackCompIsoAssoc B S hS),
+    modulePullback_mapIso_compIso,
     Iso.trans_assoc, Iso.symm_self_id_assoc, Iso.trans_symm, Iso.symm_symm_eq,
     Iso.symm_self_id, Iso.trans_refl]
-  rw [Iso.subst_trans₃ (modulePullbackCompIso_eqToIso v h M)]
+  rw [Iso.trans_trans_trans_eq_of_trans_eq (modulePullbackCompIso_eqToIso v h M)]
 
-/-- The inverse image along `w` of the comparison of an inverse image along `v` with the
-iterated inverse image along a factorization `v = g ≫ p`, read through the comparisons for
-`w`. -/
+/-- The inverse image along `w` of the comparison of `(v ≫ p)^*N` with `v^*p^*N` is the comparison
+of `((w ≫ v) ≫ p)^*N` with `(w ≫ v)^*p^*N`, read through the comparisons for `w`. -/
 theorem mapIso_pullbackComparison
     {A P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (v : T ⟶ P) (p : P ⟶ A)
     (N : Modules.{u, u} B S hS A.1 A.2) :
@@ -147,10 +112,10 @@ theorem mapIso_pullbackComparison
         pullbackComparison B S hS (w ≫ v) p ((w ≫ v) ≫ p) rfl N ≪≫
         ((modulePullbackCompIso B S hS w v).app ((modulePullback B S hS p).obj N)).symm := by
   rw [pullbackComparison_rfl, pullbackComparison_rfl, Functor.mapIso_symm,
-    modulePullback_mapIso_compIso (modulePullbackCompIsoAssoc B S hS) w v p N]
+    modulePullback_mapIso_compIso w v p N]
   simp only [Iso.trans_symm, Iso.symm_symm_eq, Iso.trans_assoc]
 
-/-- Naturality of the comparison of iterated inverse images of Stacks 03LU in the module. -/
+/-- Naturality of the comparison of iterated inverse images of [Stacks, Tag 03LU] in the module. -/
 theorem modulePullbackCompIso_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' ⟶ T) (v : T ⟶ P)
     {N N' : Modules.{u, u} B S hS P.1 P.2} (φ : N ≅ N') :
     (modulePullback B S hS w).mapIso ((modulePullback B S hS v).mapIso φ) ≪≫
@@ -159,8 +124,8 @@ theorem modulePullbackCompIso_mapIso {P T T' : AlgebraicSpaces B S hS} (w : T' �
         (modulePullback B S hS (w ≫ v)).mapIso φ :=
   Iso.ext ((modulePullbackCompIso B S hS w v).hom.naturality φ.hom)
 
-/-- A pairwise isomorphism of a descent datum, read on a test space `T` and then pulled back
-along a morphism `w` into `T`, is that isomorphism read on the source of `w`. -/
+/-- A pairwise isomorphism of a descent datum, read on a test space `T` and then pulled back along
+a morphism `w` into `T`, is that isomorphism read on the source of `w`. -/
 theorem transitionOn_comp
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
     (F : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
@@ -176,24 +141,28 @@ theorem transitionOn_comp
         ((modulePullbackCompIso B S hS w vj).app (F j)).symm := by
   subst hi
   subst hj
-  rw [transitionOn, transitionOn]
-  simp only [Functor.mapIso_trans, Functor.mapIso_symm,
-    mapIso_pullbackComparison B S hS w v, Iso.trans_symm, Iso.symm_symm_eq,
-    Iso.trans_assoc]
-  rw [Iso.subst_trans₂ (modulePullbackCompIso_mapIso B S hS w v (φ i j))]
+  have h {A : AlgebraicSpaces B S hS} (p : pair B S hS Y f i j ⟶ A)
+      (N : Modules.{u, u} B S hS A.1 A.2) :
+      (modulePullback B S hS w).mapIso (pullbackComparison B S hS v p (v ≫ p) rfl N) =
+        (modulePullbackCompIso B S hS w (v ≫ p)).app N ≪≫
+          pullbackComparison B S hS (w ≫ v) p (w ≫ v ≫ p) (Category.assoc w v p) N ≪≫
+          ((modulePullbackCompIso B S hS w v).app ((modulePullback B S hS p).obj N)).symm :=
+    mapIso_pullbackComparison B S hS w v p N
+  simp only [transitionOn, Functor.mapIso_trans, Functor.mapIso_symm, h, Iso.trans_symm,
+    Iso.symm_symm_eq, Iso.trans_assoc]
+  rw [Iso.trans_trans_eq_of_trans_eq (modulePullbackCompIso_mapIso B S hS w v (φ i j))]
   simp only [Iso.trans_assoc, Iso.symm_self_id_assoc]
-  rfl
 
-/-- Read on a test space `T` mapping compatibly to `Y i` and `Y j`, the pairwise isomorphism
-built from the canonical comparison is the canonical comparison of the two inverse images of
-`M` along the two morphisms out of `T`. -/
+/-- Read on a test space `T` mapping compatibly to `Y i` and `Y j`, the pairwise isomorphism built
+from the canonical comparison is the canonical comparison of the two inverse images of `M` along
+the two morphisms out of `T`. -/
 theorem transitionOn_canonicalComparison
     (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Y f i j)
     (vi : T ⟶ Y i) (vj : T ⟶ Y j) (hi : v ≫ pairFst B S hS Y f i j = vi)
     (hj : v ≫ pairSnd B S hS Y f i j = vj) :
-    transitionOn B S hS Y f (fun t => (modulePullback B S hS (f t)).obj M)
-        (fun s t => canonicalComparison (pairFst B S hS Y f s t) (pairSnd B S hS Y f s t)
+    transitionOn B S hS Y f (fun t ↦ (modulePullback B S hS (f t)).obj M)
+        (fun s t ↦ canonicalComparison (pairFst B S hS Y f s t) (pairSnd B S hS Y f s t)
           (f s) (f t) (pair_condition B S hS Y f s t) M) i j v vi vj hi hj =
       canonicalComparison vi vj (f i) (f j)
         (by rw [← hi, ← hj, Category.assoc, Category.assoc,

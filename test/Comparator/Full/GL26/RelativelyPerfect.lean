@@ -53,7 +53,7 @@ import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactImageFlatBaseChange
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativeSubcategory
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedQuasicoherentDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
@@ -97,8 +97,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -143,9 +141,9 @@ theorem lem_quasi_affine_reflects_boundedness {X Y : AlgebraicSpaces B S hS} (f 
     (hE : Dqc Y E) (hE' : Dbqc X ((push f).obj E)) :
     Dbqc Y E :=
   RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom f
-    ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXqs
+    ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs
       hYqc f.hom,
-      isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hYqs
+      isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hYqs
         f.hom⟩
     hXqc hf E hE hE'
 

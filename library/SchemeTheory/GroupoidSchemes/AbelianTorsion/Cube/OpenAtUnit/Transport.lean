@@ -2,12 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/Transport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SheavesOnSpaces.Functors.Module.PullbackComp
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundleQuotients.Basic
-public import SchemeTheory.GroupoidSchemes.AbelianVariety.CubeRelation
 
 /-!
 # Transporting trivializations between the two spellings of pullback

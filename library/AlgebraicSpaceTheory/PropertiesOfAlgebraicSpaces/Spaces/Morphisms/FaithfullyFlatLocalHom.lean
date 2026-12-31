@@ -2,52 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/FaithfullyFlatLocalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingNoetherian
-public import Mathlib.RingTheory.RingHom.FaithfullyFlat
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import SchemeTheory.Descent.LocalProperties.CohenMacaulay
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MoreOnMorphisms.Fibres
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# Faithful flatness of a flat local homomorphism and of the étale local rings of a flat morphism
-
-A flat local homomorphism of local rings is faithfully flat. Applied to the canonical
-homomorphism of étale local rings induced by a morphism of algebraic spaces at a geometric
-point of its source, this says that a flat morphism `f : F ⟶ G` of algebraic spaces over a
-scheme `S` induces at every geometric point `x` of `F` a faithfully flat homomorphism
-
-`𝒪_{G, f ∘ x} ⟶ 𝒪_{F, x}`
-
-of étale local rings.
+# The étale local rings of a flat morphism of algebraic spaces
 
 ## Main results
 
 * `RingHom.Flat.faithfullyFlat_of_isLocalHom`: a flat local homomorphism of local rings is
   faithfully flat.
-* `AlgebraicGeometry.Space.faithfullyFlat_etaleLocalRingMap`: the canonical homomorphism of étale
-  local rings of a flat morphism of algebraic spaces at a geometric point of its source is
-  faithfully flat.
-
-## Implementation notes
-
-The first result is Stacks Algebra, Lemma 10.39.17 (Tag 00HR), in the form of a ring
-homomorphism. The second is a corollary of Stacks 04NG (the étale local ring map of a flat
-morphism is flat) and 00HR; the Stacks proofs that use it cite it as
-"Morphisms of Spaces, Section 03MK". That section tag itself is registered on the definition of
-flatness and its agreement with the representable notion, which is what the section's
-introduction states.
+* `AlgebraicGeometry.Space.faithfullyFlat_etaleLocalRingMap`: the maps of étale local rings of a
+  flat morphism are faithfully flat.
 
 ## References
 
 * [Stacks Project, Tag 00HR](https://stacks.math.columbia.edu/tag/00HR)
-* [Stacks Project, Tag 04NG](https://stacks.math.columbia.edu/tag/04NG)
-* [Stacks Project, Tag 03MK](https://stacks.math.columbia.edu/tag/03MK)
 -/
 
-@[expose] public noncomputable section
+public section
 
 open CategoryTheory
 
@@ -55,8 +43,7 @@ universe u
 
 namespace RingHom.Flat
 
-/-- **Stacks 00HR**, in the form of a ring homomorphism: a flat local homomorphism of local rings
-is faithfully flat. -/
+/-- A flat local homomorphism of local rings is faithfully flat ([Stacks, Tag 00HR]). -/
 @[stacks 00HR "for a ring homomorphism",
   ega "0 6.6.1" "(e) ⇒ (a), special case",
   ega "0 6.6.2" "partial, special case",
@@ -75,13 +62,9 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The canonical homomorphism of étale local rings `𝒪_{G, f ∘ x} ⟶ 𝒪_{F, x}` induced by a flat
-morphism `f : F ⟶ G` of algebraic spaces at a geometric point `x` of its source is faithfully
-flat.
-
-This is a corollary of Stacks 04NG (`flat_etaleLocalRingMap`: the map is flat) and Stacks 00HR
-(`RingHom.Flat.faithfullyFlat_of_isLocalHom`); the Stacks proofs that use it cite it as
-"Morphisms of Spaces, Section 03MK". -/
+/-- For a flat morphism $f \colon F \to G$ of algebraic spaces and a geometric point $\bar x$ of
+$F$, the map $\mathcal O_{G, f(\bar x)} \to \mathcal O_{F, \bar x}$ of étale local rings is
+faithfully flat. -/
 theorem faithfullyFlat_etaleLocalRingMap {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G)
     (hf : IsFlat B S hS f) (x : GeometricPoint B S hS F) :
@@ -93,5 +76,3 @@ theorem faithfullyFlat_etaleLocalRingMap {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   exact (flat_etaleLocalRingMap B S hS hF hG f hf x).faithfullyFlat_of_isLocalHom
 
 end AlgebraicGeometry.Space
-
-end

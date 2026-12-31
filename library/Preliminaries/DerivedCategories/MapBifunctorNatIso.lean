@@ -2,50 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/MapBifunctorNatIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Homology.Bifunctor
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Functoriality of the total complex of a bifunctor, and transport along an isomorphism
+# Functoriality of the total complex of a bifunctor
 
-Let `F, G : C₁ ⥤ C₂ ⥤ D` be bifunctors and `β : F ≅ G` an isomorphism between them. Then for
-cochain complexes `K₁` and `K₂` the bicomplexes `(i₁, i₂) ↦ (F.obj (K₁.X i₁)).obj (K₂.X i₂)`
-and `(i₁, i₂) ↦ (G.obj (K₁.X i₁)).obj (K₂.X i₂)` are isomorphic, componentwise by `β`, and so
-therefore are their total complexes. Mathlib has the corresponding transports along a shift
-(`Mathlib.Algebra.Homology.BifunctorShift`) and along the flip of a bifunctor
-(`Mathlib.Algebra.Homology.BifunctorFlip`), but not along an isomorphism of the bifunctor
-itself; this file supplies it.
-
-Also collected here is the functoriality of `HomologicalComplex.mapBifunctorMap` in the pair
-of morphisms: Mathlib defines that morphism but records neither that it is the identity on a
-pair of identities nor that it respects composition, both of which a construction building a
-bifunctor out of it needs.
+Let `F, G : C₁ ⥤ C₂ ⥤ D` be bifunctors. An isomorphism `F ≅ G` induces an isomorphism of the total
+complexes `Tot(F(K₁, K₂)) ≅ Tot(G(K₁, K₂))`, and `Tot(F(-, -))` respects identities and
+compositions.
 
 ## Main definitions
 
-* `HomologicalComplex.mapBifunctorHomologicalComplexNatIso`: the isomorphism of bicomplexes.
-* `HomologicalComplex.mapBifunctorNatIso`: the induced isomorphism of total complexes.
+* `HomologicalComplex.mapBifunctorNatIso`: the isomorphism of total complexes.
 
 ## Main results
 
-* `HomologicalComplex.mapBifunctorMap_id` and `HomologicalComplex.mapBifunctorMap_comp`: the
-  functoriality of `mapBifunctorMap` in the pair of morphisms.
-* `HomologicalComplex.mapBifunctorMap_eq_map₂_comp`: `mapBifunctorMap` is the composite of the
-  two one-variable images under `Functor.map₂HomologicalComplex`.
-
-## Implementation notes
-
-The isomorphism of bicomplexes is assembled from its components with
-`HomologicalComplex.Hom.isoOfComponents`, twice: the commutation with the differential in the
-second variable is the naturality of `β.hom.app (K₁.X i₁)`, and the commutation with the
-differential in the first variable is the naturality of `β.hom` itself, evaluated at
-`K₂.X i₂`. The passage to total complexes is then Mathlib's
-`HomologicalComplex₂.total.mapIso`, and the existence transfer is
-`HomologicalComplex₂.hasTotal_of_iso`, exactly as in `BifunctorShift`.
+* `HomologicalComplex.mapBifunctorMap_id`, `HomologicalComplex.mapBifunctorMap_comp`: identities and
+  compositions.
 -/
 
 @[expose] public noncomputable section
@@ -62,8 +40,8 @@ variable {C₁ C₂ D I₁ I₂ J : Type*} [Category* C₁] [Category* C₂] [Ca
   [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
   [G.PreservesZeroMorphisms] [∀ X₁, (G.obj X₁).PreservesZeroMorphisms]
 
-/-- An isomorphism `β : F ≅ G` of bifunctors induces an isomorphism of the bicomplexes
-that `F` and `G` build from a pair of complexes. -/
+/-- The isomorphism of bicomplexes `F(K₁, K₂) ≅ G(K₁, K₂)` that an isomorphism `β : F ≅ G` of
+bifunctors induces. -/
 def mapBifunctorHomologicalComplexNatIso (β : F ≅ G) :
     ((F.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂ ≅
       ((G.mapBifunctorHomologicalComplex c₁ c₂).obj K₁).obj K₂ :=
@@ -83,17 +61,16 @@ lemma mapBifunctorHomologicalComplexNatIso_hom_f_f (β : F ≅ G) (i₁ : I₁) 
   rfl
 
 variable (c : ComplexShape J) [TotalComplexShape c₁ c₂ c]
+  [DecidableEq J] [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor K₁ K₂ G c]
 
-variable [DecidableEq J] [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor K₁ K₂ G c]
-
-/-- An isomorphism `β : F ≅ G` of bifunctors induces an isomorphism of the total complexes
-`Tot(F(K₁, K₂)) ≅ Tot(G(K₁, K₂))`. -/
+/-- The isomorphism of total complexes `Tot(F(K₁, K₂)) ≅ Tot(G(K₁, K₂))` that an isomorphism
+`β : F ≅ G` of bifunctors induces. -/
 def mapBifunctorNatIso (β : F ≅ G) :
     mapBifunctor K₁ K₂ F c ≅ mapBifunctor K₁ K₂ G c :=
   HomologicalComplex₂.total.mapIso (mapBifunctorHomologicalComplexNatIso K₁ K₂ β) c
 
-/-- `mapBifunctorNatIso` acts on the summand of bidegree `(i₁, i₂)` by the component of `β`
-at that bidegree. -/
+/-- On the summand of bidegree `(i₁, i₂)` the isomorphism `mapBifunctorNatIso` is the component of
+`β`. -/
 @[reassoc (attr := simp)]
 lemma ι_mapBifunctorNatIso_hom (β : F ≅ G) (i₁ : I₁) (i₂ : I₂) (j : J)
     (h : ComplexShape.π c₁ c₂ c (i₁, i₂) = j) :
@@ -113,14 +90,14 @@ variable {C₁ C₂ D I₁ I₂ J : Type*} [Category* C₁] [Category* C₂] [Ca
   [F.PreservesZeroMorphisms] [∀ X₁, (F.obj X₁).PreservesZeroMorphisms]
   (c : ComplexShape J) [TotalComplexShape c₁ c₂ c] [DecidableEq J]
 
-/-- `mapBifunctorMap` of a pair of identities is the identity. -/
+/-- The map of total complexes that two identities induce is the identity. -/
 @[simp]
 lemma mapBifunctorMap_id [HasMapBifunctor K₁ K₂ F c] :
     mapBifunctorMap (𝟙 K₁) (𝟙 K₂) F c = 𝟙 _ := by
   ext
   simp
 
-/-- `mapBifunctorMap` respects composition in both variables at once. -/
+/-- The map of total complexes that two morphisms induce respects compositions. -/
 @[reassoc (attr := simp)]
 lemma mapBifunctorMap_comp [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor L₁ L₂ F c]
     [HasMapBifunctor M₁ M₂ F c]
@@ -130,8 +107,8 @@ lemma mapBifunctorMap_comp [HasMapBifunctor K₁ K₂ F c] [HasMapBifunctor L₁
   ext
   simp
 
-/-- `mapBifunctorMap f₁ f₂` is the composite of the two one-variable images of `f₁` and `f₂`
-under the induced bifunctor on homological complexes. -/
+/-- The map of total complexes that `f₁` and `f₂` induce is the composition of the one that `f₁`
+induces and the one that `f₂` induces. -/
 lemma mapBifunctorMap_eq_map₂_comp [∀ (A : HomologicalComplex C₁ c₁)
       (B : HomologicalComplex C₂ c₂), HasMapBifunctor A B F c]
     (f₁ : K₁ ⟶ L₁) (f₂ : K₂ ⟶ L₂) :

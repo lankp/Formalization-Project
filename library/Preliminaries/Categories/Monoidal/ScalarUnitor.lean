@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ScalarUnitor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -54,7 +54,7 @@ theorem smul_id_eq_leftUnitor_of_iso {X Y : 𝒞} (e : X ≅ Y) (a : R)
   simp
 
 variable (R) in
-/-- **Scalars act on a tensor product through the left factor**, as soon as every scalar acts on
+/-- Scalars act on a tensor product through the left factor, as soon as every scalar acts on
 every object through the unit object. -/
 theorem smul_id_whiskerRight_of_forall
     (h : ∀ (a : R) (X : 𝒞), a • 𝟙 X = (λ_ X).inv ≫ ((a • 𝟙 (𝟙_ 𝒞)) ▷ X) ≫ (λ_ X).hom)
@@ -63,7 +63,7 @@ theorem smul_id_whiskerRight_of_forall
   simp only [comp_whiskerRight, leftUnitor_inv_whiskerRight, leftUnitor_whiskerRight,
     Category.assoc]
 
-/-- **Scalars act on a tensor product through the right factor**, in a braided category in
+/-- Scalars act on a tensor product through the right factor, in a braided category in
 which every scalar acts on every object through the unit object. -/
 theorem whiskerLeft_smul_id_of_forall [BraidedCategory 𝒞]
     (h : ∀ (a : R) (X : 𝒞), a • 𝟙 X = (λ_ X).inv ≫ ((a • 𝟙 (𝟙_ 𝒞)) ▷ X) ≫ (λ_ X).hom)

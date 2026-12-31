@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Chow.GenericFibreResidueFieldSquare
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Triangulated
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectProperPushforward
@@ -103,7 +104,7 @@ private theorem exists_bounds_representedAffineDerivedSections
       ∀ i, Module.Finite Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
           i).obj ((representedAffineDerivedSections B S hS U).obj E)) := by
-  have hcoh := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal
+  have hcoh := (isPseudoCoherent_iff_isCoherent_homology
     (yonedaSpace B S hS U) hU
     ⟨E, hE.1.2⟩).1 hE.2
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff E).1 hE.1

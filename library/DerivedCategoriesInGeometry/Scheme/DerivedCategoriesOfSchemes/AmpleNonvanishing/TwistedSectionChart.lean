@@ -1,34 +1,25 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleNonvanishing/TwistedSectionChart.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Basic
-public import SchemeTheory.PropertiesOfSchemes.AmpleTheory.Basic
-public import Preliminaries.SheavesOnSpaces.OneDimensionalLocal.Basic
 public import SchemeTheory.LimitsOfSchemes.VanishingLocal
+public import SchemeTheory.PropertiesOfSchemes.ModuleSectionExtension.Basic
 public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MulSecInjective
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A nonzero quasi-coherent module is seen by a twisted global section on an ample chart
+# Nonzero twisted sections of a quasi-coherent module on an ample chart
 
-Let `X` be a scheme carrying an ample invertible `𝒪_X`-module `L` and let `F` be a nonzero
-quasi-coherent `𝒪_X`-module. This file produces an exponent `p`, a global section `σ` of
-`L ^⊗ p` whose nonvanishing open `X_σ` is affine, a nonzero section `t` of `F` over `X_σ`, and a
-**nonzero** global section `τ` of `F ⊗ L ^⊗ p` restricting on `X_σ` to the product
-`t ⊗ σ|_{X_σ}`. In particular `Γ(X, F ⊗ L ^⊗ p) ≠ 0`.
-
-This is the module-level run of [Stacks, Tag 0BQR]'s argument: a nonzero sheaf has a point with
-nonzero stalk, ampleness puts that point in an affine chart `X_s`, a quasi-coherent module with
-no sections on an affine open has no stalks there, the surjectivity half of
-[Stacks, Tag 01PW] for an ample `L` turns the resulting nonzero local section into the
-restriction of a twisted global section, and the whiskered clause 2 of [Stacks, Tag 01CY] —
-over an open inside `X_σ` the product with `σ` kills no section of `F` — makes that twisted
-global section nonzero.
+Let `X` be a scheme with an ample invertible `𝒪_X`-module `L` and `F` a nonzero quasi-coherent
+`𝒪_X`-module. There are an exponent `p`, a global section `σ` of `L ^⊗ p` with affine nonvanishing
+open `X_σ`, a nonzero section `t` of `F` over `X_σ`, and a nonzero global section `τ` of
+`F ⊗ L ^⊗ p` that restricts on `X_σ` to `t ⊗ σ`. In particular `Γ(X, F ⊗ L ^⊗ p) ≠ 0`. This is a
+step of [Stacks, Tag 0BQR].
 
 ## Main results
 
@@ -36,41 +27,14 @@ global section nonzero.
   scheme has a point with nonzero stalk.
 * `DCAG.AmpleNonvanishingChart.exists_section_ne_zero_of_isAffineOpen`: a quasi-coherent module
   with a nonzero stalk at a point of an affine open has a nonzero section on that open.
-* `DCAG.AmpleNonvanishingChart.exists_twistedSection_restrict_eq_tensorSection`:
-  **[Stacks, Tag 0BQR] for a module.** The nonzero twisted global section above, together with
-  the nonzero local section it restricts to.
-
-The injectivity that makes `τ` nonzero is
-`DCAG.SectionProduct.eq_zero_of_tensorSection_eq_zero`
-(`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/MulSecInjective.lean`), which composes the
-two
-proved halves of clause 2 of [Stacks, Tag 01CY] —
-`DCAG.SectionProduct.bijective_mapFun_mulRight_of_app_bijective` and
-`DCAG.SectionProduct.app_bijective_of_le_nonvanishingLocus` — across the monoidal-unit
-comparison of `library/SchemeTheory/PropertiesOfSchemes/SectionProduct/MonoidalUnitBridge.lean` and
-the
-section-level formula of
-`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/MulSecFormula.lean`.
-
-## The derived-category form
-
-The derived-category statement of [Stacks, Tag 0BQR], in `Hom` shape — the negative tensor powers
-of `L` detect the zero object of `D_QCoh(𝒪_X)` — is
-`DCAG.AmpleNonvanishingChart.isZero_of_forall_hom_tensorPowModule_neg_eq_zero`
-(`Scheme/DerivedCategoriesOfSchemes/AmpleNonvanishing/DerivedQCohDetection.lean`), whose lifting
-step
-reruns the argument below on an epimorphism of quasi-coherent modules.
-
-At the module level nothing is left over: the injectivity of `t ↦ t ⊗ σ|_U` on `Γ(F, U)` for `U`
-inside the nonvanishing open of `σ` is proved in
-`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/MulSecInjective.lean` and used below.
+* `DCAG.AmpleNonvanishingChart.exists_twistedSection_restrict_eq_tensorSection`: the existence of
+  `p`, `σ`, `t` and `τ`.
 
 ## References
 
-* [Stacks Project, Tag 0BQR](https://stacks.math.columbia.edu/tag/0BQR)
-* [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
-* [Stacks Project, Tag 01PS](https://stacks.math.columbia.edu/tag/01PS)
 * [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
+* [Stacks Project, Tag 01PW](https://stacks.math.columbia.edu/tag/01PW)
+* [Stacks Project, Tag 0BQR](https://stacks.math.columbia.edu/tag/0BQR)
 -/
 
 @[expose] public noncomputable section
@@ -97,17 +61,17 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 /-! ### The two local steps -/
 
-/-- **A nonzero sheaf of modules on a scheme has a point with nonzero stalk.** The
-contrapositive of `AlgebraicGeometry.isZero_of_forall_isZero_stalk`. -/
+/-- A nonzero sheaf of modules on a scheme has a point with nonzero stalk. The contrapositive of
+`AlgebraicGeometry.isZero_of_forall_isZero_stalk`. -/
 theorem exists_point_not_isZero_stalk {X : Scheme.{u}} (F : X.Modules) (hF : ¬ IsZero F) :
     ∃ x : X, ¬ IsZero (F.presheaf.stalk x) := by
   by_contra h
   exact hF (AlgebraicGeometry.isZero_of_forall_isZero_stalk F
-    fun x => not_not.mp fun hx => h ⟨x, hx⟩)
+    fun x ↦ not_not.mp fun hx ↦ h ⟨x, hx⟩)
 
-/-- **A quasi-coherent module with a nonzero stalk at a point of an affine open has a nonzero
-section there.** Were every section of `F` on the affine open `V` zero, the restriction of `F` to
-`V` would be a zero object, hence every stalk of `F` at a point of `V` would vanish. -/
+/-- A quasi-coherent module with a nonzero stalk at a point of an affine open has a nonzero section
+there. Were every section of `F` on the affine open `V` zero, the restriction of `F` to `V` would be
+a zero object, hence every stalk of `F` at a point of `V` would vanish. -/
 theorem exists_section_ne_zero_of_isAffineOpen {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] (V : X.Opens) (hV : IsAffineOpen V) (x : X) (hx : x ∈ V)
     (hFx : ¬ IsZero (F.presheaf.stalk x)) :
@@ -116,7 +80,7 @@ theorem exists_section_ne_zero_of_isAffineOpen {X : Scheme.{u}} (F : X.Modules)
   by_contra hno
   rw [not_exists] at hno
   have hsub : Subsingleton Γ(F, V) :=
-    ⟨fun a b => by rw [not_not.mp (hno a), not_not.mp (hno b)]⟩
+    ⟨fun a b ↦ by rw [not_not.mp (hno a), not_not.mp (hno b)]⟩
   have hsub' : Subsingleton
       (((Scheme.Modules.restrictFunctor V.ι).obj F).val.obj (op (⊤ : (V : Scheme).Opens))) := by
     dsimp [Scheme.Modules.restrictFunctor, SheafOfModules.pushforward,
@@ -132,20 +96,11 @@ theorem exists_section_ne_zero_of_isAffineOpen {X : Scheme.{u}} (F : X.Modules)
 
 /-! ### The chart step of Stacks Tag 0BQR -/
 
-/-- **[Stacks, Tag 0BQR] for a quasi-coherent module.** For `L` an ample invertible `𝒪_X`-module
-and `F` a nonzero quasi-coherent `𝒪_X`-module there are an exponent `p`, a global section `σ` of
-`L ^⊗ p` with affine nonvanishing open `U = X_σ`, a **nonzero** section `t` of `F` over `U`, and a
-**nonzero** global section `τ` of `F ⊗ L ^⊗ p` with `τ|_U = t ⊗ σ|_U`.
-
-These are the five steps of the source argument run on a module instead of on a complex: the
-point with nonzero stalk, the affine chart of ampleness, the nonzero section on it, the
-surjectivity half of [Stacks, Tag 01PW], and — for `τ ≠ 0` — the whiskered clause 2 of
-[Stacks, Tag 01CY] in the form
-`DCAG.SectionProduct.eq_zero_of_tensorSection_eq_zero`: over an open inside `X_σ` the product
-with `σ` kills no section of `F`, so `τ|_U = t ⊗ σ|_U` with `t ≠ 0` forces `τ ≠ 0`. -/
-@[stacks 0BQR "run at a quasi-coherent module rather than at an object of D_QCoh(O_X) in a \
-degree: Gamma(X, F tensor L^p) is nonzero, witnessed by an explicit tau. The derived-category \
-form is a separate assertion; see the module docstring"]
+/-- For `L` an ample invertible `𝒪_X`-module and `F` a nonzero quasi-coherent `𝒪_X`-module there are
+an exponent `p`, a global section `σ` of `L ^⊗ p` with affine nonvanishing open `U = X_σ`, a nonzero
+section `t` of `F` over `U`, and a nonzero global section `τ` of `F ⊗ L ^⊗ p` with
+`τ|_U = t ⊗ σ|_U`. -/
+@[stacks 0BQR "for a quasi-coherent module"]
 theorem exists_twistedSection_restrict_eq_tensorSection {X : Scheme.{u}} (L : X.Modules)
     [IsInvertibleModule X L] (hL : IsAmple X L) (F : X.Modules) [F.IsQuasicoherent]
     (hF : ¬ IsZero F) :
@@ -162,12 +117,10 @@ theorem exists_twistedSection_restrict_eq_tensorSection {X : Scheme.{u}} (L : X.
   refine ⟨p, σ, DCAG.AmpleTheory.powNonvanishingOpen X L n s, τ, t, hopen, haff, ht, ?_, heq⟩
   intro hτ
   refine ht (DCAG.SectionProduct.eq_zero_of_tensorSection_eq_zero F
-    (tensorPowModule X L (p : ℤ)) σ (fun y hy => ?_) ?_)
+    (tensorPowModule X L (p : ℤ)) σ (fun y hy ↦ ?_) ?_)
   · rw [hopen] at hy
     exact hy
   · rw [← heq, hτ]
     simp
 
 end DCAG.AmpleNonvanishingChart
-
-end

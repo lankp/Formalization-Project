@@ -2,17 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/PiProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomFinite
+public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDualityRing.Ext
 public import Mathlib.CategoryTheory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Balanced
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
 public import Mathlib.CategoryTheory.Pi.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
 
 /-!
 # Restriction to the factors of a product decomposition, and its right adjoint
@@ -44,6 +47,19 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w v₁ v₂ u₁ u₂
 
+/-- In a product of a family which vanishes away from `i`, the projection onto the factor
+of index `i` is an isomorphism. -/
+theorem CategoryTheory.Limits.isIso_fan_proj_of_isZero {C : Type*} [Category* C]
+    [HasZeroMorphisms C] {J : Type*} {F : J → C} (c : Fan F) (hc : IsLimit c) (i : J)
+    (h : ∀ j, j ≠ i → IsZero (F j)) : IsIso (c.proj i) := by
+  classical
+  let p := Fan.IsLimit.lift hc fun j ↦ if e : i = j then eqToHom (congrArg F e) else 0
+  refine ⟨⟨p, Fan.IsLimit.hom_ext hc _ _ fun j ↦ ?_, by simp [p, Fan.IsLimit.fac]⟩⟩
+  by_cases hj : j = i
+  · subst j
+    simp [p, Category.assoc, Fan.IsLimit.fac]
+  · exact (h j hj).eq_of_tgt _ _
+
 namespace CategoryTheory.Adjunction
 
 variable {ι : Type w} {C : Type u₁} [Category.{v₁} C] {D : ι → Type u₂}
@@ -53,13 +69,13 @@ variable {ι : Type w} {C : Type u₁} [Category.{v₁} C] {D : ι → Type u₂
 /-- The bijection `Hom((F i M)ᵢ, N) ≃ Hom(M, ∏ᵢ G i (N i))` assembled from the adjunctions
 `F i ⊣ G i`. -/
 def piProductHomEquiv (M : C) (N : ∀ i, D i) :
-    ((Functor.pi' F).obj M ⟶ N) ≃ (M ⟶ ∏ᶜ fun i => (G i).obj (N i)) where
-  toFun g := Pi.lift fun i => (adj i).homEquiv M (N i) (g i)
+    ((Functor.pi' F).obj M ⟶ N) ≃ (M ⟶ ∏ᶜ fun i ↦ (G i).obj (N i)) where
+  toFun g := Pi.lift fun i ↦ (adj i).homEquiv M (N i) (g i)
   invFun h i := ((adj i).homEquiv M (N i)).symm (h ≫ Pi.π _ i)
   left_inv g := by
     funext i
     exact (congrArg _ (Pi.lift_comp_π _ i)).trans (Equiv.symm_apply_apply _ _)
-  right_inv h := Pi.hom_ext _ _ fun i => (Pi.lift_comp_π _ i).trans (Equiv.apply_symm_apply _ _)
+  right_inv h := Pi.hom_ext _ _ fun i ↦ (Pi.lift_comp_π _ i).trans (Equiv.apply_symm_apply _ _)
 
 /-- The `i`-th component of `piProductHomEquiv adj M N g` is the transpose of `g i` along
 `F i ⊣ G i`. -/
@@ -71,7 +87,7 @@ theorem piProductHomEquiv_apply_π (M : C) (N : ∀ i, D i) (g : (Functor.pi' F)
 theorem piProductHomEquiv_naturality (M' M : C) (N : ∀ i, D i) (f : M' ⟶ M)
     (g : (Functor.pi' F).obj M ⟶ N) :
     piProductHomEquiv adj M' N ((Functor.pi' F).map f ≫ g) = f ≫ piProductHomEquiv adj M N g :=
-  Pi.hom_ext _ _ fun i => by
+  Pi.hom_ext _ _ fun i ↦ by
     rw [Category.assoc, piProductHomEquiv_apply_π, piProductHomEquiv_apply_π]
     exact (adj i).homEquiv_naturality_left f (g i)
 
@@ -84,9 +100,9 @@ def piProduct : Functor.pi' F ⊣
 followed by the counit of `F k ⊣ G k`. -/
 theorem piProduct_counit_app_apply (N : ∀ i, D i) (k : ι) :
     (piProduct adj).counit.app N k =
-      (F k).map (Pi.π (fun i => (G i).obj (N i)) k) ≫ (adj k).counit.app (N k) := by
+      (F k).map (Pi.π (fun i ↦ (G i).obj (N i)) k) ≫ (adj k).counit.app (N k) := by
   change ((adj k).homEquiv _ (N k)).symm
-    (𝟙 (∏ᶜ fun i => (G i).obj (N i)) ≫ Pi.π (fun i => (G i).obj (N i)) k) = _
+    (𝟙 (∏ᶜ fun i ↦ (G i).obj (N i)) ≫ Pi.π (fun i ↦ (G i).obj (N i)) k) = _
   rw [Category.id_comp, homEquiv_counit]
 
 variable [∀ i, HasZeroMorphisms (D i)]
@@ -98,26 +114,26 @@ theorem isIso_piProduct_counit_app [∀ k, PreservesLimitsOfShape (Discrete ι) 
     (hzero : ∀ k i, k ≠ i → ∀ N : D i, IsZero ((F k).obj ((G i).obj N))) (N : ∀ i, D i) :
     IsIso ((piProduct adj).counit.app N) := by
   classical
-  refine (isIso_pi_iff _).2 fun k => ?_
+  refine (isIso_pi_iff _).2 fun k ↦ ?_
   rw [piProduct_counit_app_apply]
-  have hl : IsLimit (Fan.mk ((F k).obj (∏ᶜ fun i => (G i).obj (N i)))
-      fun i => (F k).map (Pi.π (fun i => (G i).obj (N i)) i)) :=
-    isLimitMapConeFanMkEquiv (F k) (fun i => (G i).obj (N i)) (Pi.π _)
+  have hl : IsLimit (Fan.mk ((F k).obj (∏ᶜ fun i ↦ (G i).obj (N i)))
+      fun i ↦ (F k).map (Pi.π (fun i ↦ (G i).obj (N i)) i)) :=
+    isLimitMapConeFanMkEquiv (F k) (fun i ↦ (G i).obj (N i)) (Pi.π _)
       (isLimitOfPreserves (F k) (productIsProduct _))
-  have h2 : IsIso ((F k).map (Pi.π (fun i => (G i).obj (N i)) k)) :=
-    DCAG.SquareZeroExt.isIso_fan_proj_of_isZero _ hl k fun i hi => hzero k i (Ne.symm hi) (N i)
+  have h2 : IsIso ((F k).map (Pi.π (fun i ↦ (G i).obj (N i)) k)) :=
+    isIso_fan_proj_of_isZero _ hl k fun i hi ↦ hzero k i (Ne.symm hi) (N i)
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h2 (hcounit k (N k))
 
-/-- **The equivalence criterion.** If every counit of `F i ⊣ G i` is invertible, every
-`F k ∘ G i` with `i ≠ k` vanishes, the `F k` preserve the products and `Functor.pi' F` is
-faithful out of a balanced category, then `Functor.pi' F : C ⥤ ∀ i, D i` is an equivalence. -/
+/-- Let `F i ⊣ G i` be adjunctions whose counits are isomorphisms, such that `F k (G i X)` is zero
+for `i ≠ k` and the functors `F k` preserve the products. If `C` is balanced and `Functor.pi' F` is
+faithful, then `Functor.pi' F : C ⥤ ∀ i, D i` is an equivalence. -/
 theorem isEquivalence_pi'_of_isZero [Balanced C] [(Functor.pi' F).Faithful]
     [∀ k, PreservesLimitsOfShape (Discrete ι) (F k)]
     (hcounit : ∀ i (N : D i), IsIso ((adj i).counit.app N))
     (hzero : ∀ k i, k ≠ i → ∀ N : D i, IsZero ((F k).obj ((G i).obj N))) :
     (Functor.pi' F).IsEquivalence := by
   have := isIso_piProduct_counit_app adj hcounit hzero
-  have : ∀ M, IsIso ((piProduct adj).unit.app M) := fun M => by
+  have : ∀ M, IsIso ((piProduct adj).unit.app M) := fun M ↦ by
     have h := (piProduct adj).left_triangle_components M
     have : IsIso ((Functor.pi' F).map ((piProduct adj).unit.app M) ≫
         (piProduct adj).counit.app _) := by

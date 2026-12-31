@@ -6,6 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.HomogeneousMapComp
+public import Preliminaries.DifferentialGradedAlgebra.Module.RegularModule
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaDerivationSubmodule
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaDifferentials
 public import Preliminaries.Tags.Attribute
@@ -124,7 +125,7 @@ with the right action reads $\tilde\vartheta(\sum_xdx\cdot c_x)=\sum_x\vartheta(
 noncomputable def gammaDifferentialsLift (ϑ : A →ₗ[R] U.M) :
     (G.gammaDifferentials d).M →ₗ[R] U.M :=
   LinearMap.comp (M₂ := G.Variable →₀ A)
-    (Finsupp.lsum ℕ fun j ↦ (rightMulLinear (ϑ (G.generator j)) : A →ₗ[R] U.M))
+    (Finsupp.lsum ℕ fun j ↦ ((toSpanSingleton (ϑ (G.generator j))).restrictScalars R : A →ₗ[R] U.M))
     (G.gammaDifferentialsEquiv d).toLinearMap
 
 variable {U}

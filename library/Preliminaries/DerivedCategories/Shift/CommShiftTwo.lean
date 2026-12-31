@@ -65,6 +65,14 @@ A morphism `x : X ⟶ X⟦m⟧` induces the morphism
 def unitShiftedHomAction {m : M} (x : X ⟶ X⟦m⟧) (Y : C) : Y ⟶ Y⟦m⟧ :=
   e.inv.app Y ≫ (G.map x).app Y ≫ (shiftObjIso G h X m).hom.app Y ≫ (e.hom.app Y)⟦m⟧'
 
+/-- The morphism `Y ⟶ Y⟦m⟧` induced by `x : X ⟶ X⟦m⟧` is the composite
+`Y ≅ G(X, Y) ⟶ G(X⟦m⟧, Y) ≅ G(X, Y)⟦m⟧ ≅ Y⟦m⟧`, whose third arrow is the commutation of `G(-, Y)`
+with the shift. -/
+lemma unitShiftedHomAction_eq {m : M} (x : X ⟶ X⟦m⟧) (Y : C) :
+    unitShiftedHomAction G h e x Y = e.inv.app Y ≫ (G.map x).app Y ≫
+      ((G.flip.obj Y).commShiftIso m).hom.app X ≫ (e.hom.app Y)⟦m⟧' :=
+  rfl
+
 /-- The morphisms `Y ⟶ Y⟦m⟧` induced by a morphism `x : X ⟶ X⟦m⟧` of a unit `X` for the bifunctor
 `G` are natural in `Y`. -/
 @[reassoc]

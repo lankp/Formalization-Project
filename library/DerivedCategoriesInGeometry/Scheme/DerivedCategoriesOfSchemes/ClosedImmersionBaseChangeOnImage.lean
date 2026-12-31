@@ -6,6 +6,7 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependenceStalk
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeFour.ClosedImmersionBaseChangeOffImage
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
@@ -433,7 +434,7 @@ theorem isIso_derivedBaseChangeComparison_stalk (sq : IsPullback i' g f i)
       (ToType (Z.presheaf.stalk (g w))) (ToType (X'.presheaf.stalk (i' w)))
       (ToType (Z'.presheaf.stalk w)) :=
     DCAG.Cohomology.StalkPushout.isPushout_stalkMap_toAlgebra_of_isPullback sq w hpt
-  exact derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u, u}
+  exact isIso_derivedBaseChangeComparison_of_torIndependent.{u, u, u, u, u}
     (torIndependent_stalkMap_of_torIndependent htor w hpt) L_g L_h alpha_g alpha_h
 
 end Square

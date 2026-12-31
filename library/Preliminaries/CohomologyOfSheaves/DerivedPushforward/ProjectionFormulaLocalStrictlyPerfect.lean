@@ -2,61 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaLocalStrictlyPerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
 public import Preliminaries.CohomologyOfSheaves.DerivedLocality.InvertibilityAlongDerivedPullback
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaLocalizationOnTheBase
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaStrictlyPerfect
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaUnitShifts
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafComparison
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.Defs
-public import Preliminaries.CohomologyOfSheaves.DerivedRestrict
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.DerivedRestrictModules
 public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.MorphismsOfSchemes.Support.FiniteType
 
 /-!
-# The projection formula for a perfect complex on the base
+# The projection formula for perfect complexes
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces, `E ∈ D(𝒪_X)` and `K ∈ D(𝒪_Y)`.  If
-`K` is perfect — or, more generally, if `Y` has an open cover over whose members the derived
-pullback of `K` is isomorphic to a strictly perfect complex — then the projection-formula
-morphism of [Stacks, Tag 0B53]
-
-`Rf_*E ⊗^𝐋_{𝒪_Y} K ⟶ Rf_*(E ⊗^𝐋_{𝒪_X} Lf^*K)`
-
-is an isomorphism.  This is [Stacks, Tag 0B54], stated here with the sheafification instances
-for `X` and `Y` as binders; the registration of the tag is
-`DCAG.Cohomology.ProjectionFormulaPerfect.isIso_projectionFormulaMap_of_isPerfect`, which
-supplies those instances itself and has perfectness of `K` as its only hypothesis.
-
-All names below are in the namespace `DCAG.Cohomology.DerivedProjectionFormula`.
-
-## Main definitions
-
-* `derivedPullbackRestrictModulesIso`: the derived pullback along the inclusion of an open
-  subspace is the functor induced on derived categories by `StrictlyPerfect.restrictModules`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. If `K` in `D(O_Y)` is perfect, then
+`Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism for every `E` in `D(O_X)`. The statement is
+local on `Y`, and it holds for strictly perfect complexes.
 
 ## Main results
 
-* `isIso_projectionFormulaMap_of_locallyStrictlyPerfect`: the projection-formula morphism is an
-  isomorphism when `Y` has an open cover over whose members the derived pullback of `K` is
-  isomorphic to a strictly perfect complex.
-* `isIso_projectionFormulaMap_of_isPerfect`: the projection-formula morphism is an isomorphism
-  when `K` is perfect in the sense of [Stacks, Tag 08CM].
-
-## Implementation notes
-
-`projectionFormulaMap` carries `HasSheafify` and `WEqualsLocallyBijective` hypotheses for the two
-spaces.  They hold for every ringed space (`DCAG.AssociatedSheaf.hasModuleSheafify` and
-`DCAG.AssociatedSheaf.moduleSheafifyWEqualsLocallyBijective`) but are not global instances, so
-they appear as binders for `X` and `Y`.
+* `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_locallyStrictlyPerfect`:
+  the statement for an object that is given by strictly perfect complexes on an open cover.
+* `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isPerfect`: the statement
+  for perfect objects.
 
 ## References
 
 * [Stacks Project, Tag 0B54](https://stacks.math.columbia.edu/tag/0B54)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
 * [Stacks Project, Tag 08CM](https://stacks.math.columbia.edu/tag/08CM)
 -/
 
@@ -80,12 +57,9 @@ attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 attribute [local instance] StrictlyPerfect.preservesFiniteLimits_restrictModules
   StrictlyPerfect.preservesFiniteColimits_restrictModules
 
-/-- **The projection formula for a complex locally isomorphic to a strictly perfect one on the
-base**, for an arbitrary morphism of ringed spaces and an arbitrary `E ∈ D(𝒪_X)`.
-
-If `⨆ i, U i = ⊤` and over each `U i` the derived pullback of `K` is isomorphic to a strictly
-perfect complex, then the projection-formula morphism of [Stacks, Tag 0B53] at `E` and `K` is
-invertible. -/
+/-- Let `U i` be an open cover of `Y` such that the restriction of `K` to each `U i` is isomorphic
+to a strictly perfect complex. Then `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism for every
+`E` in `D(O_X)`. -/
 @[sga "6 IV 2.11.1" "more general"]
 theorem isIso_projectionFormulaMap_of_locallyStrictlyPerfect
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
@@ -101,7 +75,7 @@ theorem isIso_projectionFormulaMap_of_locallyStrictlyPerfect
         Nonempty ((derivedPullback (Y.ofRestrict (U i).isOpenEmbedding)).obj K ≅
           DerivedCategory.Q.obj P)) :
     IsIso (projectionFormulaMap f E K) := by
-  refine DCAG.Cohomology.isIso_of_isIso_derivedPullback_ofRestrict U hU _ fun i => ?_
+  refine DCAG.Cohomology.isIso_of_isIso_derivedPullback_ofRestrict U hU _ fun i ↦ ?_
   obtain ⟨P, hP, ⟨e⟩⟩ := hK i
   let := DCAG.AssociatedSheaf.hasModuleSheafify.{u, u}
     (Y.restrict (U i).isOpenEmbedding)
@@ -119,33 +93,21 @@ theorem isIso_projectionFormulaMap_of_locallyStrictlyPerfect
     (isIso_derivedBaseChangeMap_of_isOpenImmersions _ _ _ _ hsq E)
     (isIso_derivedBaseChangeMap_of_isOpenImmersions _ _ _ _ hsq _)
     (isIso_projectionFormulaMap_of_iso_right _ _ e.symm
-      (isIso_projectionFormulaMap_of_isStrictlyPerfect_of_singleUnit _ _ P hP))
+      (isIso_projectionFormulaMap_of_isStrictlyPerfect _ _ P hP))
 
-/-! ### Tag 0B54 -/
+/-! ### The projection formula -/
 
 /-- The derived pullback along the inclusion of an open subspace `U` of `Y` is isomorphic to the
 functor induced on derived categories by the restriction functor
-`StrictlyPerfect.restrictModules Y U`. -/
+`AlgebraicGeometry.RingedSpace.restrictModules Y U`. -/
 def derivedPullbackRestrictModulesIso (Y : RingedSpace.{u, u}) (U : Opens Y.carrier) :
     derivedPullback (Y.ofRestrict U.isOpenEmbedding) ≅
-      (StrictlyPerfect.restrictModules Y U).mapDerivedCategory :=
+      (AlgebraicGeometry.RingedSpace.restrictModules Y U).mapDerivedCategory :=
   DerivedOpenImmersion.derivedPullbackModuleRestrictionIso Y U
 
-/-- Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces, let
-`E ∈ D(𝒪_X)` and let `K ∈ D(𝒪_Y)` be perfect.  Then the projection-formula morphism of
-[Stacks, Tag 0B53]
-
-`Rf_*E ⊗^𝐋_{𝒪_Y} K ⟶ Rf_*(E ⊗^𝐋_{𝒪_X} Lf^*K)`
-
-is an isomorphism.
-
-Perfectness is `DCAG.Cohomology.PerfectComplexes.IsPerfect` of [Stacks, Tag 08CM]: `K` is
-represented by a complex which on the members of some open cover of `Y` receives a
-quasi-isomorphism from a strictly perfect complex.
-
-The sheafification instances are binders here; they hold for every ringed space, and
-`DCAG.Cohomology.ProjectionFormulaPerfect.isIso_projectionFormulaMap_of_isPerfect` is the same
-statement with them supplied. -/
+/-- Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. If `K` in `D(O_Y)` is perfect,
+then `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism for every `E` in `D(O_X)`. See
+[Stacks, Tag 0B54]. -/
 @[sga "6 IV 2.11.1" "more general"]
 theorem isIso_projectionFormulaMap_of_isPerfect
     {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
@@ -160,11 +122,11 @@ theorem isIso_projectionFormulaMap_of_isPerfect
   obtain ⟨A, hA, ⟨e⟩⟩ := hK
   refine isIso_projectionFormulaMap_of_iso_right f E e ?_
   obtain ⟨I, U, hU, hlocal⟩ := hA
-  refine isIso_projectionFormulaMap_of_locallyStrictlyPerfect f E _ U hU fun i => ?_
+  refine isIso_projectionFormulaMap_of_locallyStrictlyPerfect f E _ U hU fun i ↦ ?_
   obtain ⟨P, hP, q, hq⟩ := hlocal i
   have : QuasiIso q := hq
   exact ⟨P, hP, ⟨(derivedPullbackRestrictModulesIso Y (U i)).app (DerivedCategory.Q.obj A) ≪≫
-    (StrictlyPerfect.restrictModules Y (U i)).mapDerivedCategoryFactors.app A ≪≫
+    (AlgebraicGeometry.RingedSpace.restrictModules Y (U i)).mapDerivedCategoryFactors.app A ≪≫
       (asIso (DerivedCategory.Q.map q)).symm⟩⟩
 
 end DCAG.Cohomology.DerivedProjectionFormula

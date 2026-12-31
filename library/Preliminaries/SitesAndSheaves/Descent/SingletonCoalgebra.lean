@@ -2,69 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Descent/SingletonCoalgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Mates
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.ChosenPullback
-public import Mathlib.CategoryTheory.Monad.Comonadicity
+public import Mathlib.CategoryTheory.Monad.Adjunction
 public import Mathlib.CategoryTheory.Sites.Descent.DescentData
-public import Mathlib.CategoryTheory.Sites.Descent.DescentDataAsCoalgebra
 
 /-!
-# The single-morphism comparison of descent data with coalgebras
+# Descent data and coalgebras for one morphism
 
-Mathlib describes descent data for a pseudofunctor `F` in two ways.
-`CategoryTheory.Pseudofunctor.DescentData` indexes the transition morphisms by an arbitrary
-object mapping to two members of the covering family, so it needs no fibre products, while
-`CategoryTheory.Pseudofunctor.DescentDataAsCoalgebra` — available when `F` takes values in
-the bicategory `CategoryTheory.Bicategory.Adj Cat` of adjunctions — describes them as
-Eilenberg–Moore coalgebras, `obj i₁ ⟶ (f i₁)^* (f i₂)_* (obj i₂)`.
-
-This file compares the two **on morphisms, for a one-element family**. Fix a morphism
-`f : X ⟶ S` and a chosen pullback `sq` of `f` with itself, with projections `p₁, p₂`. For a
-morphism `ψ : f^* M ⟶ f^* N`, the descent compatibility of
-`CategoryTheory.Pseudofunctor.DescentData.Hom` — a priori a condition over *every* object
-mapping to `X` twice over `S` — reduces to a single equation over `sq`
-(`Pseudofunctor.descentComparison_comm_of_comm`), and that equation is the Eilenberg–Moore
-coalgebra condition for the comonad `f^* f_*` composed with the base-change morphism
-`f^* f_* ⟶ (p₁)_* p₂^*` (`Pseudofunctor.descentSquareApp_comm_iff`).  The coalgebra
-condition therefore always implies the descent compatibility, and the converse holds as soon
-as the base-change morphism is a monomorphism at `f^* N`.
+Let `F` be a pseudofunctor from `Cᵒᵖ` to categories, `f : X ⟶ S` a morphism and `p₁`, `p₂` the
+projections of a chosen pullback of `f` with itself. Let `f^*` and `p₁^*` have right adjoints
+`f_*` and `(p₁)_*`.
 
 ## Main definitions
 
-* `CategoryTheory.Pseudofunctor.descentSquare`: the canonical comparison `p₁^* f^* ≅ p₂^* f^*`.
-* `CategoryTheory.Pseudofunctor.descentComparison`: its value at a general pair of morphisms
-  `f₁, f₂ : Y ⟶ X` over `S`, which is the transition morphism of the canonical descent datum.
-* `CategoryTheory.Pseudofunctor.descentBaseChange`: the base-change morphism
-  `f^* f_* ⟶ (p₁)_* p₂^*`, defined as the mate of `descentSquare`.
+* `CategoryTheory.Pseudofunctor.descentSquare`: the isomorphism `p₁^* f^* ⟶ p₂^* f^*`.
+* `CategoryTheory.Pseudofunctor.descentComparison`: the same for morphisms `f₁`, `f₂` to `X` with
+  the same composite to `S`; it is the transition morphism of the descent datum of an object over
+  `S`.
+* `CategoryTheory.Pseudofunctor.descentBaseChange`: the base change morphism
+  `f^* f_* ⟶ (p₁)_* p₂^*`.
 
 ## Main results
 
-* `CategoryTheory.Pseudofunctor.descentSquareApp_comm_iff` is the transposition of that
-  equation across the adjunction along `p₁`.
-* `CategoryTheory.Pseudofunctor.descentSquareApp_comm_of_coalgebra` and
-  `CategoryTheory.Pseudofunctor.coalgebra_of_descentSquareApp_comm` are the two directions of
-  the comparison, the second over the monomorphism hypothesis on the base change.
-* `CategoryTheory.Pseudofunctor.bijective_toDescentData_map_of_bijective_comparison_map`
-  transfers bijectivity on a hom-set from the Eilenberg–Moore comparison functor to
-  `CategoryTheory.Pseudofunctor.toDescentData`.
-* `CategoryTheory.Pseudofunctor.bijective_toDescentDataAsCoalgebra_map_iff` and
-  `bijective_toDescentData_map_of_bijective_toDescentDataAsCoalgebra_map` are the same
-  statements phrased with `DescentDataAsCoalgebra`, for a pseudofunctor to `Adj Cat`.
-
-## Implementation notes
-
-The comparison is named twice: as a natural transformation `descentSquare`, which is what the
-mate construction `CategoryTheory.mateEquiv` consumes, and pointwise as `descentSquareApp`,
-whose type is written at the iterated pullback `p₁^* (f^* M)` rather than at the composite
-functor `(f^* ⋙ p₁^*) M`.  Only the second spelling is type-correct at `implicit`
-transparency inside the goals that `DescentData.Hom.comm` produces, so only the second is
-visible to `rw` and `simp` there; `descentSquare_app` identifies them.  The same applies to
-`descentComparison`, which is the `hom` field of
-`CategoryTheory.Pseudofunctor.DescentData.ofObj` for a constant family, by `rfl`.
+* `CategoryTheory.Pseudofunctor.descentSquareApp_comm_iff`,
+  `CategoryTheory.Pseudofunctor.coalgebra_of_descentSquareApp_comm`: the condition on a morphism
+  of descent data and the condition on a morphism of coalgebras for `f^* f_*`.
+* `CategoryTheory.Pseudofunctor.bijective_toDescentData_map_of_bijective_comparison_map`: if the
+  comparison functor to coalgebras is bijective on morphisms `M ⟶ N`, then so is the functor to
+  descent data.
 -/
 
 @[expose] public section
@@ -82,39 +53,37 @@ variable {C : Type u} [Category.{v} C] {F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat.{
 
 section
 
-/-- `p₁^* ∘ f^* ≅ p^*`, for a chosen pullback of `f` with itself. -/
+/-- The isomorphism `p₁^* f^* ≅ p^*`, for `p = p₁ ≫ f`. -/
 noncomputable def descentPullbackIso₁ :
     F.map sq.p.op.toLoc ≅ F.map f.op.toLoc ≫ F.map sq.p₁.op.toLoc :=
   F.mapComp' f.op.toLoc sq.p₁.op.toLoc sq.p.op.toLoc
     (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, sq.hp₁])
 
-/-- `p₂^* ∘ f^* ≅ p^*`, for a chosen pullback of `f` with itself. -/
+/-- The isomorphism `p₂^* f^* ≅ p^*`, for `p = p₂ ≫ f`. -/
 noncomputable def descentPullbackIso₂ :
     F.map sq.p.op.toLoc ≅ F.map f.op.toLoc ≫ F.map sq.p₂.op.toLoc :=
   F.mapComp' f.op.toLoc sq.p₂.op.toLoc sq.p.op.toLoc
     (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, sq.hp₂])
 
-/-- The canonical comparison `p₁^* f^* ≅ p₂^* f^*` over a chosen pullback of `f` with
-itself. -/
+/-- The isomorphism `p₁^* f^* ⟶ p₂^* f^*` as a natural transformation. -/
 noncomputable def descentSquare :
     (F.map f.op.toLoc).toFunctor ⋙ (F.map sq.p₁.op.toLoc).toFunctor ⟶
       (F.map f.op.toLoc).toFunctor ⋙ (F.map sq.p₂.op.toLoc).toFunctor :=
   (Cat.Hom.toNatIso (descentPullbackIso₁ sq)).inv ≫
     (Cat.Hom.toNatIso (descentPullbackIso₂ sq)).hom
 
-/-- The component of `Pseudofunctor.descentSquare` at an object, written at the iterated
-pullback `p₁^* (f^* M)` rather than at the composite functor `(f^* ⋙ p₁^*) M`. -/
+/-- The morphism `p₁^* (f^* M) ⟶ p₂^* (f^* M)`. -/
 noncomputable def descentSquareApp (M : F.obj (.mk (op S))) :
     (F.map sq.p₁.op.toLoc).toFunctor.obj ((F.map f.op.toLoc).toFunctor.obj M) ⟶
       (F.map sq.p₂.op.toLoc).toFunctor.obj ((F.map f.op.toLoc).toFunctor.obj M) :=
   (descentPullbackIso₁ sq).inv.toNatTrans.app M ≫ (descentPullbackIso₂ sq).hom.toNatTrans.app M
 
-/-- The component of `Pseudofunctor.descentSquare` at `M` is `Pseudofunctor.descentSquareApp`. -/
+/-- The component of `descentSquare` at `M` is `descentSquareApp`. -/
 @[simp]
 lemma descentSquare_app (M : F.obj (.mk (op S))) :
     (descentSquare sq).app M = descentSquareApp sq M := rfl
 
-/-- Naturality of `Pseudofunctor.descentSquareApp` in the object `M`. -/
+/-- The morphism `p₁^* (f^* M) ⟶ p₂^* (f^* M)` is natural in `M`. -/
 @[reassoc]
 lemma descentSquareApp_naturality {M N : F.obj (.mk (op S))} (α : M ⟶ N) :
     (F.map sq.p₁.op.toLoc).toFunctor.map ((F.map f.op.toLoc).toFunctor.map α) ≫
@@ -132,15 +101,14 @@ variable {Rf : F.obj (.mk (op X)) ⥤ F.obj (.mk (op S))}
   {Rp : F.obj (.mk (op sq.pullback)) ⥤ F.obj (.mk (op X))}
   (adjp : (F.map sq.p₁.op.toLoc).toFunctor ⊣ Rp)
 
-/-- The base-change morphism `f^* f_* ⟶ (p₁)_* p₂^*` attached to a chosen pullback of `f`
-with itself: the mate of `Pseudofunctor.descentSquare`. -/
+/-- The base change morphism `f^* f_* ⟶ (p₁)_* p₂^*`, the mate of `p₁^* f^* ⟶ p₂^* f^*`. -/
 noncomputable def descentBaseChange :
     Rf ⋙ (F.map f.op.toLoc).toFunctor ⟶
       (F.map sq.p₂.op.toLoc).toFunctor ⋙ Rp :=
   mateEquiv adj adjp (descentSquare sq)
 
-/-- The unit of `f^* ⊣ f_*` followed by the base-change morphism is the unit of the adjunction
-along `p₁` followed by `(p₁)_*` applied to `Pseudofunctor.descentSquareApp`. -/
+/-- The unit of `f^* ⊣ f_*` followed by the base change morphism is the unit of `p₁^* ⊣ (p₁)_*`
+followed by the direct image of `p₁^* (f^* M) ⟶ p₂^* (f^* M)`. -/
 lemma unit_descentBaseChange (M : F.obj (.mk (op S))) :
     (F.map f.op.toLoc).toFunctor.map (adj.unit.app M) ≫
         (descentBaseChange sq adj adjp).app _ =
@@ -153,10 +121,8 @@ section DescentData
 
 variable {ι : Type t}
 
-/-- The canonical comparison `f₁^* f^* M ⟶ f₂^* f^* M` attached to two morphisms
-`f₁, f₂ : Y ⟶ X` with `f₁ ≫ f = q = f₂ ≫ f`.  This is the transition morphism of the
-canonical descent datum of `M` relative to a constant family `f`, written at the iterated
-pullback rather than at a composite functor. -/
+/-- The morphism `f₁^* (f^* M) ⟶ f₂^* (f^* M)` for morphisms `f₁`, `f₂ : Y ⟶ X` with the same
+composite `q` to `S`. -/
 noncomputable def descentComparison (M : F.obj (.mk (op S))) ⦃Y : C⦄ (q : Y ⟶ S)
     (f₁ f₂ : Y ⟶ X) (hf₁ : f₁ ≫ f = q) (hf₂ : f₂ ≫ f = q) :
     (F.map f₁.op.toLoc).toFunctor.obj ((F.map f.op.toLoc).toFunctor.obj M) ⟶
@@ -166,20 +132,18 @@ noncomputable def descentComparison (M : F.obj (.mk (op S))) ⦃Y : C⦄ (q : Y 
     (F.mapComp' f.op.toLoc f₂.op.toLoc q.op.toLoc
       (by rw [← Quiver.Hom.comp_toLoc, ← op_comp, hf₂])).hom.toNatTrans.app M
 
-/-- `Pseudofunctor.descentSquareApp` is `Pseudofunctor.descentComparison` at the two projections
-of the chosen pullback. -/
+/-- For the projections `p₁` and `p₂` the morphism `descentComparison` is `descentSquareApp`. -/
 lemma descentSquareApp_eq_descentComparison (M : F.obj (.mk (op S))) :
     descentSquareApp sq M = descentComparison M sq.p sq.p₁ sq.p₂ sq.hp₁ sq.hp₂ := rfl
 
-/-- The transition morphisms of the canonical descent datum
-`CategoryTheory.Pseudofunctor.DescentData.ofObj` of `M` relative to a constant family are the
-morphisms `Pseudofunctor.descentComparison`. -/
+/-- The transition morphisms of the descent datum of `M` for a constant family are the morphisms
+`descentComparison`. -/
 lemma ofObj_hom_eq_descentComparison (M : F.obj (.mk (op S))) ⦃Y : C⦄ (q : Y ⟶ S)
     (i₁ i₂ : ι) (f₁ f₂ : Y ⟶ X) (hf₁ : f₁ ≫ f = q) (hf₂ : f₂ ≫ f = q) :
     (DescentData.ofObj (f := fun _ : ι ↦ f) M).hom (i₁ := i₁) (i₂ := i₂) q f₁ f₂ hf₁ hf₂ =
       descentComparison M q f₁ f₂ hf₁ hf₂ := rfl
 
-/-- `Pseudofunctor.descentComparison` is compatible with further pullback. -/
+/-- The morphism `descentComparison` is compatible with pullback. -/
 lemma pullHom_descentComparison (M : F.obj (.mk (op S))) ⦃Y' Y : C⦄ (g : Y' ⟶ Y)
     (q : Y ⟶ S) (q' : Y' ⟶ S) (hq : g ≫ q = q')
     (f₁ f₂ : Y ⟶ X) (hf₁ : f₁ ≫ f = q) (hf₂ : f₂ ≫ f = q)
@@ -202,10 +166,9 @@ variable {Rf : F.obj (.mk (op X)) ⥤ F.obj (.mk (op S))}
   {Rp : F.obj (.mk (op sq.pullback)) ⥤ F.obj (.mk (op X))}
   (adjp : (F.map sq.p₁.op.toLoc).toFunctor ⊣ Rp)
 
-/-- Transposing the compatibility over a chosen pullback: a morphism `ψ : f^* M ⟶ f^* N`
-satisfies the descent compatibility over `sq` if and only if, after composing with the
-base-change morphism, it satisfies the Eilenberg–Moore coalgebra condition for the comonad
-`f^* f_*`. -/
+/-- A morphism `ψ : f^* M ⟶ f^* N` is compatible with `p₁^* f^* ⟶ p₂^* f^*` if and only if it
+satisfies the condition on a morphism of coalgebras for `f^* f_*` after composition with the base
+change morphism. -/
 lemma descentSquareApp_comm_iff {M N : F.obj (.mk (op S))}
     (ψ : (F.map f.op.toLoc).toFunctor.obj M ⟶ (F.map f.op.toLoc).toFunctor.obj N) :
     ((F.map sq.p₁.op.toLoc).toFunctor.map ψ ≫ descentSquareApp sq N =
@@ -224,9 +187,8 @@ lemma descentSquareApp_comm_iff {M N : F.obj (.mk (op S))}
   simp only [Category.assoc]
   exact eq_comm
 
-/-- Conversely: if the base-change morphism `f^* f_* ⟶ (p₁)_* p₂^*` is a monomorphism at
-`f^* N`, the descent compatibility over a chosen pullback implies the Eilenberg–Moore
-coalgebra condition. -/
+/-- If the base change morphism is a monomorphism at `f^* N`, then a morphism `f^* M ⟶ f^* N` that
+is compatible with `p₁^* f^* ⟶ p₂^* f^*` is a morphism of coalgebras for `f^* f_*`. -/
 lemma coalgebra_of_descentSquareApp_comm {M N : F.obj (.mk (op S))}
     (ψ : (F.map f.op.toLoc).toFunctor.obj M ⟶ (F.map f.op.toLoc).toFunctor.obj N)
     (hmono : Mono ((descentBaseChange sq adj adjp).app
@@ -239,12 +201,9 @@ lemma coalgebra_of_descentSquareApp_comm {M N : F.obj (.mk (op S))}
   (cancel_mono _).mp ((descentSquareApp_comm_iff sq adj adjp ψ).1 hψ)
 
 include adjp in
-/-- **Full faithfulness of `toDescentData` for a single morphism, from comonadicity.**
-Let `F : LocallyDiscrete Cᵒᵖ ⥤ᵖ Cat`, let `f : X ⟶ S` admit a chosen pullback with itself,
-and let the pullback functors along `f` and along the first projection admit right adjoints.
-If the base-change morphism `f^* f_* ⟶ (p₁)_* p₂^*` is a monomorphism at `f^* N`, then the
-descent-data comparison functor acts on morphisms `M ⟶ N` exactly as the Eilenberg–Moore
-comparison functor of the adjunction `f^* ⊣ f_*` does. -/
+/-- Let the base change morphism be a monomorphism at `f^* N`. If the comparison functor to
+coalgebras for `f^* f_*` is bijective on morphisms `M ⟶ N`, then so is the functor to descent data
+for `f`. -/
 theorem bijective_toDescentData_map_of_bijective_comparison_map
     {ι : Type t} [Unique ι] {M N : F.obj (.mk (op S))}
     (hmono : Mono ((descentBaseChange sq adj adjp).app
@@ -278,5 +237,3 @@ end Coalgebra
 end Pseudofunctor
 
 end CategoryTheory
-
-end

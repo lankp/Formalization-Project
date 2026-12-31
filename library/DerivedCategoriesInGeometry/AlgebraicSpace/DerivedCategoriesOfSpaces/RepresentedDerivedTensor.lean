@@ -5,6 +5,23 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.ModuleSheafSpectralSequence
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedZariskiTensor
@@ -48,8 +65,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
 
@@ -61,11 +76,11 @@ def representedZariskiDerivedPullbackIsoAssociatedModule :
   let hT := isAlgebraicSpace_yoneda B S hS T
   representedZariskiDerivedPullbackIso B S hS T ≪≫
     @DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ _ _ _ _ _ _
-      (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T) _ _ _ _
+      (representedZariskiModulePullback B S hS T) _ _ _ _
       (additive_representedAssociatedModule B S hS T hT)
       (preservesFiniteLimits_representedAssociatedModule B S hS T hT)
       (preservesFiniteColimits_representedAssociatedModule B S hS T hT)
-      (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      (representedZariskiModulePullbackAssociatedModuleIso
         B S hS T)
 
 /-- **The derived pullback `Lε^*` commutes with derived tensor products**:
@@ -75,13 +90,13 @@ def representedZariskiDerivedPullbackIsoAssociatedModule :
 derived tensor products on the Zariski site. -/
 def representedZariskiDerivedPullbackTensorProductIso :
     Functor.uncurry.obj (derivedTensorProductFunctor
-        (representedSchemeRepresentedZariskiRingedToposHom B S hS T).toRingedSpace.sheaf) ⋙
+        (representedScheme B S hS T).toRingedSpace.sheaf) ⋙
         representedZariskiDerivedPullback B S hS T ≅
       (representedZariskiDerivedPullback B S hS T).prod
           (representedZariskiDerivedPullback B S hS T) ⋙
         Functor.uncurry.obj (smallEtaleDerivedTensor B S hS (representedSpace T)) :=
   Functor.isoWhiskerRight (Functor.uncurry.mapIso (derivedTensorProductFunctorIsoSheafOfModules.{u}
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS T).zariskiRingedSite)) _ ≪≫
+    (representedScheme B S hS T).zariskiRingedSite)) _ ≪≫
   representedZariskiDerivedPullbackTensorIso T
 
 /-- **`ε^*(E ⊗^L K) ≅ ε^*E ⊗^L ε^*K`**, naturally in `E ∈ D(𝒪_T)`, for a fixed `K ∈ D(𝒪_T)`: the

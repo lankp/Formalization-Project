@@ -6,17 +6,19 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
-public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.FlatPreimageDominance
+public import AlgebraicSpaceTheory.ChowGroupsOfSpaces.Spaces.Chow.FlatGeneralizingMap
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Sober
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.IntegralBirationalOverNormal
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BirationalGenericStalk
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Defs
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.IsoOverOpen
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.Regular
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleCover
 public import Preliminaries.Topology.Noetherian.GenericPointsDenseOpen
 import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.Maps
+import SchemeTheory.Descent.FpqcHomSheafRefinement
 
 /-!
 # Properties of birational morphisms
@@ -78,7 +80,7 @@ theorem dense_preimage_ptsMap_of_isFlatHom {X' : AlgebraicSpaces B S hS}
   have hηΩ : η ∈ Ω := NoetherianSpace.mem_of_mem_genericPoints_of_dense hΩ hΩd
     (show closure {η} ∈ irreducibleComponents (Pts X) from
       hη.def ▸ irreducibleComponent_mem_irreducibleComponents _)
-  obtain ⟨x'', hx'', rfl⟩ := FlatPreimage.generalizingMap_pointsMap_of_isFlat B S hS X'.2 X.2 hXd hc
+  obtain ⟨x'', hx'', rfl⟩ := generalizingMap_pointsMap_of_isFlat B S hS X'.2 X.2 hXd hc
     (hη.specializes mem_irreducibleComponent)
   exact ⟨x'', hx''.mem_open hN hx', hηΩ⟩
 

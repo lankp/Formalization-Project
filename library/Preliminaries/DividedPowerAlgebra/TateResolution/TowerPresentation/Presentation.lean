@@ -2,26 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/TowerPresentation/Presentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; one argument for odd and even
+variables; new proofs.
 -/
 module
 
+public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomial
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TowerPresentation.MixedStage
 
-/-! # The divided power polynomial presentation of the colimit of the `ω`-tower
+/-!
+# Divided power polynomial algebras from a mapping property
 
-The successor step — adjoining one variable to a finite variable stage gives the odd or even
-one-variable extension — the presentation theorem `gradedDividedPowerPolynomialOfMappingProperty`,
-and its application to the lifted algebra, `liftPresentation`.
+Let $C$ be a graded algebra with divided powers that is generated, with divided powers, by a
+subalgebra $P$ of degree $0$ and homogeneous elements $T_j$ of positive degrees. If homomorphisms
+out of $C$ can be prescribed on $P$ and on the $T_j$, then $C$ is the divided power polynomial
+algebra over $P$ on the $T_j$.
+
+## Main definitions
+
+* `DividedPowers.TateResolution.HasVariableMappingProperty`: the mapping property.
+* `DividedPowers.TateResolution.gradedDividedPowerPolynomialOfMappingProperty`: the presentation.
+
+## References
+
+* [Stacks Project, Tag 09PH](https://stacks.math.columbia.edu/tag/09PH)
+* [Stacks Project, Tag 09PI](https://stacks.math.columbia.edu/tag/09PI)
+* [Stacks Project, Tag 09PN](https://stacks.math.columbia.edu/tag/09PN)
 -/
 
 @[expose] public section
 
 namespace DividedPowers.TateResolution
 
-universe u v w y z
-
-section Presentation
+universe u v z
 
 attribute [local instance] GradedDPAlgebra.ring GradedDPAlgebra.algebra
   GradedDPAlgebra.graded GradedDPAlgebra.strict
@@ -32,24 +45,18 @@ variable {R : Type u} {P : Type v} {C : Type z}
   (δ : DividedPowerStructure Cᵢ) (ι : P →ₐ[R] C) {Jdx : ℕ → Type z}
   (T : (Σ n : ℕ, Jdx n) → C)
 
-/-- **Freeness of `C` on its coefficients and its variables.** A morphism out of the coefficient
-algebra landing in degree zero, together with a homogeneous value of degree `n + 1` for each
-variable of degree `n + 1`, extends to a divided power morphism out of `C`.
-
-The target is a graded divided power algebra whose carrier lies in the *same* universe as `C`.
-That is deliberately the weakest form that suffices: the freeness arguments test an element of
-`C` against a one-variable extension of a subring of `C`, which lives in `C`'s universe, and it
-is the form available for the colimit of the `ω`-tower, by
-`DividedPowers.TateResolution.towerColimit_exists_gradedDPHom`. -/
-public def HasVariableMappingProperty : Prop :=
+/-- Every homomorphism from $P$ to the part of degree $0$ of a graded algebra $E$ with divided
+powers and every choice of elements $t_j \in E$ of the degrees of the $T_j$ extend to a homomorphism
+$C \to E$ of graded algebras with divided powers. The algebras $E$ are in the universe of $C$. -/
+def HasVariableMappingProperty : Prop :=
   ∀ (E : GradedDPAlgebra.{u, z} R) (f : P →ₐ[R] E.carrier), (∀ p : P, f p ∈ E.grade 0) →
     ∀ t : (Σ n : ℕ, Jdx n) → E.carrier, (∀ j, t j ∈ E.grade (j.1 + 1)) →
       ∃ G : C →+* E.carrier, (∀ p : P, G (ι p) = f p) ∧ (∀ j, G (T j) = t j) ∧
         (∀ (m : ℕ) (x : C), x ∈ Cᵢ m → G x ∈ E.grade m) ∧
         (∀ (n : ℕ) (x : C), x ∈ positiveEvenPart Cᵢ → E.gamma.dpow n (G x) = G (δ.dpow n x))
 
-/-- The coefficient map into a finite variable stage. -/
-public def stageCoefficient (S : Finset (Σ n : ℕ, Jdx n)) :
+/-- The homomorphism from $P$ to a stage. -/
+def stageCoefficient (S : Finset (Σ n : ℕ, Jdx n)) :
     P →ₐ[R] finiteVariableStage δ ι T S where
   toFun p := ⟨ι p, mem_finiteVariableStage_coefficient δ ι T S p⟩
   map_one' := Subtype.ext (map_one ι)
@@ -58,59 +65,117 @@ public def stageCoefficient (S : Finset (Σ n : ℕ, Jdx n)) :
   map_add' p q := Subtype.ext (map_add ι p q)
   commutes' r := Subtype.ext (ι.commutes r)
 
-variable [IsHomogeneousVariableFamily Cᵢ ι T]
+/-- The degree $n + 1$ of a variable with index in `Jdx n`. It is an abbreviation so that degrees
+are compared by computation. -/
+abbrev varDeg : (Σ n : ℕ, Jdx n) → ℕ := fun j ↦ j.1 + 1
+
+variable [hι : IsHomogeneousVariableFamily Cᵢ ι T]
   (hdeg : ∀ j : (Σ n : ℕ, Jdx n), T j ∈ Cᵢ (j.1 + 1))
 
-/-- The degree function of the variables of a divided power polynomial presentation: the
-variables indexed by `Jdx n` have degree `n + 1`. -/
-public abbrev varDeg : (Σ n : ℕ, Jdx n) → ℕ := fun j => j.1 + 1
+include hdeg
 
-include hdeg in
-/-- A ring homomorphism out of the ambient algebra which restricts to a prescribed morphism of
-graded divided power algebras on the coefficients and on the variables of a finite variable
-stage restricts to it on the whole stage: the stage is generated by those elements together with
-their divided powers, whose images are forced. -/
-private theorem stage_restriction_eq (S : Finset (Σ n : ℕ, Jdx n))
-    (E : GradedDPAlgebra.{u, z} R)
-    (incl : GradedDPHom (stageDPAlgebra δ ι T varDeg hdeg S) E) (ρ : C →+* E.carrier)
-    (hρι : ∀ p : P, ρ (ι p) = incl.hom (stageCoefficient δ ι T S p))
-    (hρT : ∀ (j : Σ n : ℕ, Jdx n) (hj : j ∈ S),
-      ρ (T j) = incl.hom ⟨T j, mem_finiteVariableStage_generator δ ι T hj⟩)
-    (hρdpow : ∀ (n : ℕ) (x : C), x ∈ positiveEvenPart Cᵢ →
-      E.gamma.dpow n (ρ x) = ρ (δ.dpow n x))
-    (b : finiteVariableStage δ ι T S) : ρ (b : C) = incl.hom b := by
-  refine DFunLike.congr_fun (finiteVariableStage_ringHom_ext δ ι T S
-    (ρ.comp (finiteVariableStage δ ι T S).subtype) incl.hom.toRingHom (fun p => hρι p)
-    (fun j hj => hρT j hj) ?_) b
-  intro j hj n
-  change ρ (δ.dpow n (T j)) = incl.hom ⟨δ.dpow n (T j), _⟩
-  by_cases hpos : T j ∈ positiveEvenPart Cᵢ
-  · have hb : (⟨T j, mem_finiteVariableStage_generator δ ι T hj⟩ :
-        finiteVariableStage δ ι T S) ∈ positiveEvenPart (stageGrade δ ι T S) :=
-      (mem_positiveEvenPart_stageGrade_iff δ ι T S _).2 hpos
-    rw [← hρdpow n (T j) hpos, hρT j hj, incl.map_dpow n _ hb]
-    rfl
-  · have hz : δ.dpow n (T j) = 0 := δ.dpow_null hpos
-    have h0 : (⟨δ.dpow n (T j), mem_finiteVariableStage_dpow_generator δ ι T hj n⟩ :
-        finiteVariableStage δ ι T S) = 0 := Subtype.ext hz
-    rw [h0, hz, map_zero]
-    exact (map_zero incl.hom).symm
+section OneVariable
 
-/-- A ring homomorphism with a left inverse whose range contains a subring is a bijection onto
-that subring, once it lands in it. -/
-private theorem codRestrict_bijective_of_leftInverse {A B : Type*} [Ring A] [Ring B]
-    (k : A →+* B) (V : Subring B) (hk : ∀ x, k x ∈ V) {ρ : B → A} (hρ : ∀ x, ρ (k x) = x)
-    (hsurj : V ≤ k.range) : Function.Bijective (k.codRestrict V hk) := by
-  refine ⟨fun x y h => Function.LeftInverse.injective hρ (congrArg Subtype.val h), fun y => ?_⟩
-  obtain ⟨x, hx⟩ := RingHom.mem_range.1 (hsurj y.2)
+variable {δ ι T} {S : Finset (Σ n : ℕ, Jdx n)} {j : Σ n : ℕ, Jdx n}
+  {E : GradedDPAlgebra.{u, z} R} (i : GradedDPHom (stageDPAlgebra δ ι T varDeg hdeg S) E)
+  {g : E.carrier}
+
+private theorem exists_extension_of_stage (hmap : HasVariableMappingProperty δ ι T) (hj : j ∉ S)
+    (hg : g ∈ E.grade (j.1 + 1)) :
+    ∃ ρ : C →+* E.carrier, (∀ b : finiteVariableStage δ ι T S, ρ b = i.hom b) ∧ ρ (T j) = g ∧
+      (∀ (m : ℕ) (x : C), x ∈ Cᵢ m → ρ x ∈ E.grade m) ∧
+      ∀ (n : ℕ) (x : C), x ∈ positiveEvenPart Cᵢ → E.gamma.dpow n (ρ x) = ρ (δ.dpow n x) := by
+  classical
+  let t (k : Σ n : ℕ, Jdx n) : E.carrier := if k = j then g else
+    if hk : k ∈ S then i.hom ⟨T k, mem_finiteVariableStage_generator δ ι T hk⟩ else 0
+  have ht (k) : t k ∈ E.grade (k.1 + 1) := by
+    unfold t
+    split_ifs with h hk
+    · exact h ▸ hg
+    · exact i.map_grade _ _ (hdeg k)
+    · exact Submodule.zero_mem _
+  have htS (k) (hk : k ∈ S) : t k = i.hom ⟨T k, mem_finiteVariableStage_generator δ ι T hk⟩ :=
+    (ite_eq_right (ne_of_mem_of_not_mem hk hj)).trans (dite_eq_left hk)
+  obtain ⟨ρ, hρι, hρT, hρgrade, hρdpow⟩ := hmap E (i.hom.comp (stageCoefficient δ ι T S))
+    (fun p ↦ i.map_grade 0 _ (hι.coefficient_mem p)) t ht
+  refine ⟨ρ, DFunLike.congr_fun (finiteVariableStage_ringHom_ext δ ι T S
+    (ρ.comp (finiteVariableStage δ ι T S).subtype) i.hom.toRingHom hρι
+    (fun k hk ↦ (hρT k).trans (htS k hk)) fun k hk n ↦ ?_),
+    (hρT j).trans (ite_eq_left rfl), hρgrade, hρdpow⟩
+  by_cases hpos : T k ∈ positiveEvenPart Cᵢ
+  · refine (hρdpow n _ hpos).symm.trans ?_
+    rw [hρT, htS k hk]
+    exact i.map_dpow n _ ((mem_positiveEvenPart_stageGrade_iff δ ι T S _).2 hpos)
+  · have h0 : (⟨δ.dpow n (T k), mem_finiteVariableStage_dpow_generator δ ι T hk n⟩ :
+        finiteVariableStage δ ι T S) = 0 := Subtype.ext (δ.dpow_null hpos)
+    exact ((congrArg ρ (δ.dpow_null hpos)).trans (map_zero ρ)).trans
+      ((congrArg i.hom h0).trans (map_zero i.hom)).symm
+
+omit [IsStrictlyGradedComm Cᵢ] hdeg in
+private theorem map_dpow_of_leftInverse {A B : Type*} [Ring A] [Algebra R A] [Ring B] [Algebra R B]
+    {Aᵢ : ℕ → Submodule R A} [GradedAlgebra Aᵢ] [IsStrictlyGradedComm Aᵢ]
+    {Bᵢ : ℕ → Submodule R B} [GradedAlgebra Bᵢ] [IsStrictlyGradedComm Bᵢ]
+    (α : DividedPowerStructure Aᵢ) (β : DividedPowerStructure Bᵢ) (f : A →+* B) (h : B →+* A)
+    (hf : ∀ n x, x ∈ positiveEvenPart Aᵢ → β.dpow n (f x) = f (α.dpow n x))
+    (hh : ∀ m x, x ∈ Bᵢ m → h x ∈ Aᵢ m) {a : A} {b : B} (hab : f a = b) (hba : h b = a) (n : ℕ) :
+    f (α.dpow n a) = β.dpow n b := by
+  by_cases ha : a ∈ positiveEvenPart Aᵢ
+  · rw [← hf n a ha, hab]
+  · rw [α.dpow_null ha, map_zero, β.dpow_null fun hb ↦ ha
+      (hba ▸ ringHom_mem_positiveEvenPart Bᵢ Aᵢ h hh hb)]
+
+omit hι hdeg in
+private theorem finiteVariableStage_insert_le [DecidableEq (Σ n : ℕ, Jdx n)] {W : Subring C}
+    (hS : finiteVariableStage δ ι T S ≤ W) (hj : T j ∈ W) (hdp : ∀ n, δ.dpow n (T j) ∈ W) :
+    finiteVariableStage δ ι T (insert j S) ≤ W := by
+  refine Subring.closure_le.2 ?_
+  rintro _ (⟨p, rfl⟩ | ⟨l, hl, h⟩)
+  · exact hS (mem_finiteVariableStage_coefficient δ ι T S p)
+  · rcases Finset.mem_insert.1 hl with rfl | hl
+    · rcases h with rfl | ⟨n, rfl⟩
+      exacts [hj, hdp n]
+    · exact hS (Subring.subset_closure (Or.inr ⟨l, hl, h⟩))
+
+private theorem exists_ringEquiv_stage_insert (hmap : HasVariableMappingProperty δ ι T)
+    [DecidableEq (Σ n : ℕ, Jdx n)] (hj : j ∉ S) (hg : g ∈ E.grade (j.1 + 1))
+    (hE : ∀ x, x ∈ finiteVariableStage E.gamma i.hom (fun _ : Unit ↦ g) {()})
+    (k : E.carrier →+* C) (hki : ∀ b : finiteVariableStage δ ι T S, k (i.hom b) = b)
+    (hkg : k g = T j) (hkgrade : ∀ m x, x ∈ E.grade m → k x ∈ Cᵢ m)
+    (hkdpow : ∀ n x, x ∈ positiveEvenPart E.grade → δ.dpow n (k x) = k (E.gamma.dpow n x)) :
+    ∃ e : E.carrier ≃+* finiteVariableStage δ ι T (insert j S),
+      (∀ x, (e x : C) = k x) ∧ ∀ m x, x ∈ E.grade m ↔ (e x : C) ∈ Cᵢ m := by
+  obtain ⟨ρ, hρi, hρg, hρgrade, hρdpow⟩ := exists_extension_of_stage hdeg i hmap hj hg
+  have hkdg := map_dpow_of_leftInverse E.gamma δ k ρ hkdpow hρgrade hkg hρg
+  have hρdg := map_dpow_of_leftInverse δ E.gamma ρ k hρdpow hkgrade hρg hkg
+  have hW {W : Subring E.carrier} (hi : ∀ b, i.hom b ∈ W) (h : g ∈ W)
+      (hd : ∀ n, E.gamma.dpow n g ∈ W) (x) : x ∈ W := by
+    refine Subring.closure_le.2 ?_ (hE x)
+    rintro _ (⟨b, rfl⟩ | ⟨_, -, rfl | ⟨n, rfl⟩⟩)
+    exacts [hi b, h, hd n]
+  have hρk : Function.LeftInverse ρ k := hW (W := (ρ.comp k).eqLocus (RingHom.id _))
+    (fun b ↦ (congrArg ρ (hki b)).trans (hρi b)) ((congrArg ρ hkg).trans hρg)
+    fun n ↦ (congrArg ρ (hkdg n)).trans (hρdg n)
+  have hjS := Finset.mem_insert_self j S
+  have hk (x) : k x ∈ finiteVariableStage δ ι T (insert j S) := by
+    refine hW (W := (finiteVariableStage δ ι T (insert j S)).comap k) (fun b ↦ ?_) ?_
+      (fun n ↦ ?_) x <;> rw [Subring.mem_comap]
+    · rw [hki b]
+      exact finiteVariableStage_le_of_subset δ ι T (Finset.subset_insert j S) b.2
+    · exact hkg ▸ mem_finiteVariableStage_generator δ ι T hjS
+    · exact hkdg n ▸ mem_finiteVariableStage_dpow_generator δ ι T hjS n
+  have hsurj : finiteVariableStage δ ι T (insert j S) ≤ k.range :=
+    finiteVariableStage_insert_le (fun b hb ↦ ⟨i.hom ⟨b, hb⟩, hki ⟨b, hb⟩⟩) ⟨g, hkg⟩
+      fun n ↦ ⟨_, hkdg n⟩
+  refine ⟨RingEquiv.ofBijective (k.codRestrict _ hk)
+    ⟨fun x y h ↦ hρk.injective (congrArg Subtype.val h), fun y ↦ ?_⟩,
+    fun _ ↦ rfl, fun m x ↦ ⟨hkgrade m x, fun hx ↦ hρk x ▸ hρgrade m _ hx⟩⟩
+  obtain ⟨x, hx⟩ := hsurj y.2
   exact ⟨x, Subtype.ext hx⟩
 
-attribute [local implicit_reducible] TwistedModule
+end OneVariable
 
-include hdeg in
-/-- The coefficient morphism of the odd one-variable extension of a finite variable stage, as a
-morphism of graded divided power algebras. -/
-public noncomputable def stageToOddVariableHom (S : Finset (Σ n : ℕ, Jdx n)) (d : ℕ) (hd : 0 < d)
+/-- The inclusion of a stage into its extension by one odd variable. -/
+noncomputable def stageToOddVariableHom (S : Finset (Σ n : ℕ, Jdx n)) (d : ℕ) (hd : 0 < d)
     (hodd : Odd d) :
     GradedDPHom (stageDPAlgebra δ ι T varDeg hdeg S)
       (oddVariableDPAlgebra (stageGrade δ ι T S)
@@ -120,139 +185,8 @@ public noncomputable def stageToOddVariableHom (S : Finset (Σ n : ℕ, Jdx n)) 
   map_dpow := oddVariableDividedPowerStructure_isExtension (stageGrade δ ι T S)
     (stageDividedPowers δ ι T varDeg hdeg S) d hd hodd
 
-include hdeg in
-/-- **Adjoining to a finite variable stage one more variable, of odd degree, gives exactly the
-odd variable extension of Tag 09PH.** Surjectivity is a generation argument; injectivity is the
-freeness of `C`, and is where the mapping property is used: the one-variable extension of the
-stage is itself a graded divided power algebra in the universe of `C`, so `C` maps to it, and
-that map retracts the comparison. -/
-private theorem stage_successor_odd (hmap : HasVariableMappingProperty δ ι T)
-    (S U : Finset (Σ n : ℕ, Jdx n)) (j₀ : Σ n : ℕ, Jdx n) (hj₀ : j₀ ∉ S)
-    (hU : ∀ k : Σ n : ℕ, Jdx n, k ∈ U ↔ (k = j₀ ∨ k ∈ S)) (hodd : Odd (j₀.1 + 1)) :
-    ∃ e : OddVariableExtension (stageGrade δ ι T S) (j₀.1 + 1) ≃+*
-        finiteVariableStage δ ι T (U),
-      (∀ b : finiteVariableStage δ ι T S,
-          ((e (OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1) b) :
-            finiteVariableStage δ ι T (U)) : C) = b) ∧
-        ((e (OddVariableExtension.generator (stageGrade δ ι T S) (j₀.1 + 1)) :
-            finiteVariableStage δ ι T (U)) : C) = T j₀ ∧
-        (∀ (m : ℕ) (x : OddVariableExtension (stageGrade δ ι T S) (j₀.1 + 1)),
-            x ∈ OddVariableExtension.grade (stageGrade δ ι T S) (j₀.1 + 1) m ↔
-              ((e x : finiteVariableStage δ ι T (U)) : C) ∈ Cᵢ m) ∧
-        (∀ (n : ℕ) (x : OddVariableExtension (stageGrade δ ι T S) (j₀.1 + 1)),
-            x ∈ positiveEvenPart
-                (OddVariableExtension.grade (stageGrade δ ι T S) (j₀.1 + 1)) →
-            δ.dpow n ((e x : finiteVariableStage δ ι T (U)) : C) =
-              ((e ((oddVariableDividedPowerStructure (stageGrade δ ι T S)
-                (stageDividedPowers δ ι T varDeg hdeg S) (j₀.1 + 1)
-                (Nat.zero_lt_succ j₀.1) hodd).dpow n x) :
-                finiteVariableStage δ ι T (U)) : C)) := by
-  classical
-  have hd : 0 < j₀.1 + 1 := Nat.zero_lt_succ j₀.1
-  obtain ⟨k, hk, -⟩ := existsUnique_oddVariableExtension_ringHom (stageGrade δ ι T S) Cᵢ
-    (finiteVariableStage δ ι T S).subtype (fun _ _ hb => hb) (j₀.1 + 1) hodd (T j₀) (hdeg j₀)
-  -- The prescribed images of the variables in the one-variable extension.
-  obtain ⟨t, ht, htj₀, htS⟩ :
-      ∃ t : (Σ n : ℕ, Jdx n) → OddVariableExtension (stageGrade δ ι T S) (j₀.1 + 1),
-        (∀ j, t j ∈ OddVariableExtension.grade (stageGrade δ ι T S) (j₀.1 + 1) (j.1 + 1)) ∧
-        t j₀ = OddVariableExtension.generator (stageGrade δ ι T S) (j₀.1 + 1) ∧
-        ∀ (j : Σ n : ℕ, Jdx n) (hj : j ∈ S),
-          t j = OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1)
-            ⟨T j, mem_finiteVariableStage_generator δ ι T hj⟩ := by
-    refine ⟨fun jj => if jj = j₀ then
-        OddVariableExtension.generator (stageGrade δ ι T S) (j₀.1 + 1)
-      else if hjj : jj ∈ S then
-        OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1)
-          ⟨T jj, mem_finiteVariableStage_generator δ ι T hjj⟩
-      else 0, ?_, by simp, ?_⟩
-    · intro jj
-      by_cases h1 : jj = j₀
-      · subst h1
-        simpa using OddVariableExtension.generator_mem_grade (stageGrade δ ι T S) (jj.1 + 1)
-      · by_cases h2 : jj ∈ S
-        · simpa [h1, h2] using OddVariableExtension.inclusion_mem_grade
-            (stageGrade δ ι T S) (j₀.1 + 1) (jj.1 + 1) (hdeg jj)
-        · simp [h1, h2]
-    · intro jj hjj
-      have h1 : jj ≠ j₀ := fun h => hj₀ (h ▸ hjj)
-      simp [h1, hjj]
-  -- The retraction out of `C`.
-  obtain ⟨ρ, hρι, hρT, hρgrade, hρdpow⟩ := hmap
-    (oddVariableDPAlgebra (stageGrade δ ι T S) (stageDividedPowers δ ι T varDeg hdeg S)
-      (j₀.1 + 1) hd hodd)
-    ((OddVariableExtension.inclusionAlgHom (stageGrade δ ι T S) (j₀.1 + 1)).comp
-      (stageCoefficient δ ι T S))
-    (fun p => OddVariableExtension.inclusion_mem_grade (stageGrade δ ι T S) (j₀.1 + 1) 0
-      (IsHomogeneousVariableFamily.coefficient_mem (Cᵢ := Cᵢ) (T := T) p))
-    t ht
-  have hρb := stage_restriction_eq δ ι T hdeg S _
-    (stageToOddVariableHom δ ι T hdeg S (j₀.1 + 1) hd hodd) ρ (fun p => hρι p)
-    (fun j hj => by rw [hρT j]; exact htS j hj) hρdpow
-  -- The retraction composed with the comparison is the identity.
-  obtain ⟨w, -, hwuniq⟩ := existsUnique_oddVariableExtension_ringHom (stageGrade δ ι T S)
-    (OddVariableExtension.grade (stageGrade δ ι T S) (j₀.1 + 1))
-    (OddVariableExtension.inclusionAlgHom (stageGrade δ ι T S) (j₀.1 + 1)).toRingHom
-    (fun m b hb => OddVariableExtension.inclusion_mem_grade (stageGrade δ ι T S) (j₀.1 + 1) m hb)
-    (j₀.1 + 1) hodd (OddVariableExtension.generator (stageGrade δ ι T S) (j₀.1 + 1))
-    (OddVariableExtension.generator_mem_grade (stageGrade δ ι T S) (j₀.1 + 1))
-  have hcomp : ρ.comp k = RingHom.id (OddVariableExtension (stageGrade δ ι T S) (j₀.1 + 1)) := by
-    refine (hwuniq (ρ.comp k) ⟨fun b => ?_, ?_, fun m x hx => ?_⟩).trans
-      (hwuniq (RingHom.id _) ⟨fun _ => rfl, rfl, fun _ _ hx => hx⟩).symm
-    · change ρ (k (OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1) b)) = _
-      rw [hk.1 b]
-      exact hρb b
-    · change ρ (k (OddVariableExtension.generator (stageGrade δ ι T S) (j₀.1 + 1))) = _
-      rw [hk.2.1, hρT j₀, htj₀]
-    · exact hρgrade m (k x) (hk.2.2 m x hx)
-  have hρk : ∀ x, ρ (k x) = x := fun x => DFunLike.congr_fun hcomp x
-  -- The image of the comparison is the next stage.
-  have hrange : ∀ x, k x ∈ finiteVariableStage δ ι T (U) := by
-    intro x
-    rw [← OddVariableExtension.inclusion_fst_add_inclusion_snd_mul_generator
-      (stageGrade δ ι T S) (j₀.1 + 1) x, map_add, map_mul, hk.1, hk.1, hk.2.1]
-    refine Subring.add_mem _ ?_ (Subring.mul_mem _ ?_ ?_)
-    · exact finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk)) x.fst.2
-    · exact finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk))
-        (show finiteVariableStage δ ι T S from x.snd).2
-    · exact mem_finiteVariableStage_generator δ ι T ((hU j₀).2 (Or.inl rfl))
-  have hsurj : finiteVariableStage δ ι T (U) ≤ k.range := by
-    refine Subring.closure_le.2 ?_
-    rintro x (⟨p, rfl⟩ | ⟨j, hj, rfl | ⟨n, rfl⟩⟩)
-    · exact RingHom.mem_range.2 ⟨OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1)
-        ⟨ι p, mem_finiteVariableStage_coefficient δ ι T S p⟩, hk.1 _⟩
-    · rcases (hU j).1 hj with rfl | hjS
-      · exact RingHom.mem_range.2 ⟨_, hk.2.1⟩
-      · exact RingHom.mem_range.2
-          ⟨OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1)
-            ⟨T j, mem_finiteVariableStage_generator δ ι T hjS⟩, hk.1 _⟩
-    · rcases (hU j).1 hj with rfl | hjS
-      · by_cases hpos : T j ∈ positiveEvenPart Cᵢ
-        · rcases positiveEven_homogeneous_eq_zero_or_grade Cᵢ (hdeg j) hpos with hz | ⟨c, hc⟩
-          · rcases n with _ | n
-            · exact RingHom.mem_range.2
-                ⟨1, by rw [map_one, hz, δ.dpow_zero (Submodule.zero_mem _)]⟩
-            · exact RingHom.mem_range.2
-                ⟨0, by rw [map_zero, hz, δ.dpow_zero_eq_zero (Nat.succ_ne_zero n)]⟩
-          · exact absurd hc (by obtain ⟨q, hq⟩ := hodd; omega)
-        · exact RingHom.mem_range.2 ⟨0, by rw [map_zero, δ.dpow_null hpos]⟩
-      · exact RingHom.mem_range.2
-          ⟨OddVariableExtension.inclusion (stageGrade δ ι T S) (j₀.1 + 1)
-            ⟨δ.dpow n (T j), mem_finiteVariableStage_dpow_generator δ ι T hjS n⟩, hk.1 _⟩
-  have hbij := codRestrict_bijective_of_leftInverse k _ hrange hρk hsurj
-  refine ⟨RingEquiv.ofBijective _ hbij, fun b => hk.1 b, hk.2.1, fun m x => ?_, fun n x hx => ?_⟩
-  · refine ⟨fun hx => hk.2.2 m x hx, fun hx => ?_⟩
-    have hx' := hρgrade m (k x) hx
-    rwa [hρk x] at hx'
-  · exact oddVariableExtension_ringHom_dpow (stageGrade δ ι T S)
-      (stageDividedPowers δ ι T varDeg hdeg S) Cᵢ δ
-      (finiteVariableStage δ ι T S).subtype (fun _ _ hb => hb)
-      (fun n b hb => (stageDividedPowers_dpow δ ι T varDeg hdeg S n b).symm)
-      (j₀.1 + 1) hd hodd (T j₀) (hdeg j₀) k hk.1 hk.2.1 n x hx
-
-include hdeg in
-/-- The coefficient morphism of the even one-variable extension of a finite variable stage, as a
-morphism of graded divided power algebras. -/
-public noncomputable def stageToEvenVariableHom (S : Finset (Σ n : ℕ, Jdx n)) (d : ℕ)
+/-- The inclusion of a stage into its extension by one even variable. -/
+noncomputable def stageToEvenVariableHom (S : Finset (Σ n : ℕ, Jdx n)) (d : ℕ)
     (hd : 0 < d) [Fact (Even d)] :
     GradedDPHom (stageDPAlgebra δ ι T varDeg hdeg S)
       (evenVariableDPAlgebra (stageGrade δ ι T S)
@@ -264,157 +198,79 @@ public noncomputable def stageToEvenVariableHom (S : Finset (Σ n : ℕ, Jdx n))
   map_dpow n _ ha :=
     dpow_coeffEmbedding d hd (stageDividedPowers δ ι T varDeg hdeg S) n ha
 
-include hdeg in
-/-- **Adjoining to a finite variable stage one more variable, of even degree, gives exactly the
-even variable algebra of Tag 09PI.** As in the odd case, surjectivity is a generation argument
-and injectivity comes from the mapping property, applied to the one-variable extension of the
-stage. -/
-private theorem stage_successor_even (hmap : HasVariableMappingProperty δ ι T)
-    (S U : Finset (Σ n : ℕ, Jdx n)) (j₀ : Σ n : ℕ, Jdx n) (hj₀ : j₀ ∉ S)
-    (hU : ∀ k : Σ n : ℕ, Jdx n, k ∈ U ↔ (k = j₀ ∨ k ∈ S)) [Fact (Even (j₀.1 + 1))] :
+/-- The stage of $S \cup \{j\}$ is the extension of the stage of $S$ by the variable $T_j$ of odd
+degree. -/
+theorem exists_oddVariableExtension_ringEquiv_stage_insert
+    [DecidableEq (Σ n : ℕ, Jdx n)] (hmap : HasVariableMappingProperty δ ι T)
+    {S : Finset (Σ n : ℕ, Jdx n)} {j : Σ n : ℕ, Jdx n} (hj : j ∉ S) (hodd : Odd (j.1 + 1)) :
+    ∃ e : OddVariableExtension (stageGrade δ ι T S) (j.1 + 1) ≃+*
+        finiteVariableStage δ ι T (insert j S),
+      (∀ b, (e (OddVariableExtension.inclusion (stageGrade δ ι T S) (j.1 + 1) b) : C) = b) ∧
+      (e (OddVariableExtension.generator (stageGrade δ ι T S) (j.1 + 1)) : C) = T j ∧
+      (∀ m x, x ∈ OddVariableExtension.grade (stageGrade δ ι T S) (j.1 + 1) m ↔
+        (e x : C) ∈ Cᵢ m) ∧
+      ∀ n x, x ∈ positiveEvenPart (OddVariableExtension.grade (stageGrade δ ι T S) (j.1 + 1)) →
+        δ.dpow n (e x : C) = e ((oddVariableDividedPowerStructure (stageGrade δ ι T S)
+          (stageDividedPowers δ ι T varDeg hdeg S) (j.1 + 1) j.1.succ_pos hodd).dpow n x) := by
+  let Sᵢ := stageGrade δ ι T S
+  let β := stageDividedPowers δ ι T varDeg hdeg S
+  have hS (n : ℕ) (b : finiteVariableStage δ ι T S) (_ : b ∈ positiveEvenPart Sᵢ) :
+      δ.dpow n (b : C) = β.dpow n b := rfl
+  obtain ⟨k, hk, -⟩ := existsUnique_oddVariableExtension_ringHom Sᵢ Cᵢ
+    (finiteVariableStage δ ι T S).subtype (fun _ _ hb ↦ hb) (j.1 + 1) hodd (T j) (hdeg j)
+  have hkd := oddVariableExtension_ringHom_dpow Sᵢ β Cᵢ δ _ (fun _ _ hb ↦ hb) hS (j.1 + 1)
+    j.1.succ_pos hodd (T j) (hdeg j) k hk.1 hk.2.1
+  obtain ⟨e, he, hgrade⟩ := exists_ringEquiv_stage_insert hdeg
+    (stageToOddVariableHom δ ι T hdeg S (j.1 + 1) j.1.succ_pos hodd) hmap hj
+    (OddVariableExtension.generator_mem_grade Sᵢ (j.1 + 1)) (fun x ↦ by
+      rw [← OddVariableExtension.inclusion_fst_add_inclusion_snd_mul_generator Sᵢ (j.1 + 1) x]
+      exact Subring.add_mem _ (Subring.subset_closure (Or.inl ⟨_, rfl⟩)) (Subring.mul_mem _
+        (Subring.subset_closure (Or.inl ⟨_, rfl⟩))
+        (Subring.subset_closure (Or.inr ⟨(), by simp, Or.inl rfl⟩))))
+    k hk.1 hk.2.1 hk.2.2 hkd
+  exact ⟨e, fun b ↦ (he _).trans (hk.1 b), (he _).trans hk.2.1, hgrade, fun n x hx ↦
+    (congrArg (δ.dpow n) (he x)).trans ((hkd n x hx).trans (he _).symm)⟩
+
+/-- The stage of $S \cup \{j\}$ is the extension of the stage of $S$ by the variable $T_j$ of even
+degree. -/
+theorem exists_evenVariableAlgebra_ringEquiv_stage_insert
+    [DecidableEq (Σ n : ℕ, Jdx n)] (hmap : HasVariableMappingProperty δ ι T)
+    {S : Finset (Σ n : ℕ, Jdx n)} {j : Σ n : ℕ, Jdx n} (hj : j ∉ S)
+    [heven : Fact (Even (j.1 + 1))] :
     ∃ e : EvenVariableAlgebra (finiteVariableStage δ ι T S) ≃+*
-        finiteVariableStage δ ι T (U),
-      (∀ b : finiteVariableStage δ ι T S,
-          ((e (EvenVariableAlgebra.coeffEmbedding b) :
-            finiteVariableStage δ ι T (U)) : C) = b) ∧
-        ((e (EvenVariableAlgebra.monomial 1 1) :
-            finiteVariableStage δ ι T (U)) : C) = T j₀ ∧
-        (∀ (m : ℕ) (x : EvenVariableAlgebra (finiteVariableStage δ ι T S)),
-            x ∈ EvenVariableAlgebra.grade (stageGrade δ ι T S) (j₀.1 + 1) m ↔
-              ((e x : finiteVariableStage δ ι T (U)) : C) ∈ Cᵢ m) ∧
-        (∀ (n : ℕ) (x : EvenVariableAlgebra (finiteVariableStage δ ι T S)),
-            x ∈ positiveEvenPart
-                (EvenVariableAlgebra.grade (stageGrade δ ι T S) (j₀.1 + 1)) →
-            δ.dpow n ((e x : finiteVariableStage δ ι T (U)) : C) =
-              ((e ((evenVariableDividedPowerStructure (j₀.1 + 1) (Nat.zero_lt_succ j₀.1)
-                (stageDividedPowers δ ι T varDeg hdeg S)).dpow n x) :
-                finiteVariableStage δ ι T (U)) : C)) := by
-  classical
-  have hd : 0 < j₀.1 + 1 := Nat.zero_lt_succ j₀.1
-  have heven : Even (j₀.1 + 1) := Fact.out
-  obtain ⟨c, hc⟩ : ∃ c, j₀.1 + 1 = 2 * c := by obtain ⟨c, hc⟩ := heven; exact ⟨c, by omega⟩
-  have hTpos : T j₀ ∈ positiveEvenPart Cᵢ := by
-    refine Submodule.mem_iSup_of_mem (c - 1) ?_
-    rw [show 2 * (c - 1 + 1) = j₀.1 + 1 by omega]
-    exact hdeg j₀
-  obtain ⟨k, hk, -⟩ := existsUnique_evenVariableAlgebra_ringHom (stageGrade δ ι T S) Cᵢ δ
-    (finiteVariableStage δ ι T S).subtype (fun _ _ hb => hb) (j₀.1 + 1) hd heven (T j₀) (hdeg j₀)
-  have hmon : ∀ (n : ℕ) (a : finiteVariableStage δ ι T S),
-      EvenVariableAlgebra.monomial n a =
-        EvenVariableAlgebra.coeffEmbedding a * EvenVariableAlgebra.monomial n 1 := by
-    intro n a
-    simp [EvenVariableAlgebra.coeffEmbedding_apply, EvenVariableAlgebra.monomial_mul_monomial]
-  obtain ⟨t, ht, htj₀, htS⟩ :
-      ∃ t : (Σ n : ℕ, Jdx n) → EvenVariableAlgebra (finiteVariableStage δ ι T S),
-        (∀ j, t j ∈ EvenVariableAlgebra.grade (stageGrade δ ι T S) (j₀.1 + 1) (j.1 + 1)) ∧
-        t j₀ = EvenVariableAlgebra.monomial 1 1 ∧
-        ∀ (j : Σ n : ℕ, Jdx n) (hj : j ∈ S),
-          t j = EvenVariableAlgebra.coeffEmbedding
-            ⟨T j, mem_finiteVariableStage_generator δ ι T hj⟩ := by
-    refine ⟨fun jj => if jj = j₀ then EvenVariableAlgebra.monomial 1 1
-      else if hjj : jj ∈ S then EvenVariableAlgebra.coeffEmbedding
-          ⟨T jj, mem_finiteVariableStage_generator δ ι T hjj⟩
-      else 0, ?_, by simp, ?_⟩
-    · intro jj
-      by_cases h1 : jj = j₀
-      · subst h1
-        simpa using EvenVariableAlgebra.monomial_one_mem_grade (stageGrade δ ι T S) (jj.1 + 1) 1
-      · by_cases h2 : jj ∈ S
-        · simpa [h1, h2] using (EvenVariableAlgebra.coeffEmbedding_mem_grade_iff
-            (stageGrade δ ι T S) (j₀.1 + 1) (jj.1 + 1)
-            ⟨T jj, mem_finiteVariableStage_generator δ ι T h2⟩).2 (hdeg jj)
-        · simp [h1, h2]
-    · intro jj hjj
-      have h1 : jj ≠ j₀ := fun h => hj₀ (h ▸ hjj)
-      simp [h1, hjj]
-  obtain ⟨ρ, hρι, hρT, hρgrade, hρdpow⟩ := hmap
-    (evenVariableDPAlgebra (stageGrade δ ι T S) (stageDividedPowers δ ι T varDeg hdeg S)
-      (j₀.1 + 1) hd)
-    ((EvenVariableAlgebra.coeffAlgHom :
-        finiteVariableStage δ ι T S →ₐ[R]
-          EvenVariableAlgebra (finiteVariableStage δ ι T S)).comp (stageCoefficient δ ι T S))
-    (fun p => (EvenVariableAlgebra.coeffEmbedding_mem_grade_iff (stageGrade δ ι T S)
-      (j₀.1 + 1) 0 (stageCoefficient δ ι T S p)).2
-      (IsHomogeneousVariableFamily.coefficient_mem (Cᵢ := Cᵢ) (T := T) p))
-    t ht
-  have hρb := stage_restriction_eq δ ι T hdeg S _
-    (stageToEvenVariableHom δ ι T hdeg S (j₀.1 + 1) hd) ρ (fun p => hρι p)
-    (fun j hj => by rw [hρT j]; exact htS j hj) hρdpow
-  obtain ⟨w, -, hwuniq⟩ := existsUnique_evenVariableAlgebra_ringHom (stageGrade δ ι T S)
-    (EvenVariableAlgebra.grade (stageGrade δ ι T S) (j₀.1 + 1))
-    (evenVariableDividedPowerStructure (j₀.1 + 1) hd (stageDividedPowers δ ι T varDeg hdeg S))
-    ((EvenVariableAlgebra.coeffAlgHom :
-      finiteVariableStage δ ι T S →ₐ[R]
-        EvenVariableAlgebra (finiteVariableStage δ ι T S)) : _ →+* _)
-    (fun m a ha => (EvenVariableAlgebra.coeffEmbedding_mem_grade_iff
-      (stageGrade δ ι T S) (j₀.1 + 1) m a).2 ha)
-    (j₀.1 + 1) hd heven (EvenVariableAlgebra.monomial 1 1)
-    (by simpa using EvenVariableAlgebra.monomial_one_mem_grade (stageGrade δ ι T S) (j₀.1 + 1) 1)
-  have hcomp : ρ.comp k =
-      RingHom.id (EvenVariableAlgebra (finiteVariableStage δ ι T S)) := by
-    refine (hwuniq (ρ.comp k) ⟨fun b => ?_, fun n => ?_, fun m x hx => ?_⟩).trans
-      (hwuniq (RingHom.id _) ⟨fun _ => rfl, fun n => ?_, fun _ _ hx => hx⟩).symm
-    · change ρ (k (EvenVariableAlgebra.coeffEmbedding b)) = _
-      rw [hk.1 b]
-      exact hρb b
-    · change ρ (k (EvenVariableAlgebra.monomial n 1)) = _
-      rw [hk.2.1 n, ← hρdpow n (T j₀) hTpos, hρT j₀, htj₀]
-      rfl
-    · exact hρgrade m (k x) (hk.2.2 m x hx)
-    · exact (evenVariableDividedPowerStructure_dpow_monomial_one (stageGrade δ ι T S)
-        (stageDividedPowers δ ι T varDeg hdeg S) (j₀.1 + 1) hd n).symm
-  have hρk : ∀ x, ρ (k x) = x := fun x => DFunLike.congr_fun hcomp x
-  have hrange : ∀ x, k x ∈ finiteVariableStage δ ι T (U) := by
-    intro x
-    induction x using EvenVariableAlgebra.induction_on with
-    | zero => rw [map_zero]; exact Subring.zero_mem _
-    | add n a x hx =>
-        rw [map_add]
-        refine Subring.add_mem _ ?_ hx
-        rw [hmon n a, map_mul, hk.1, hk.2.1]
-        refine Subring.mul_mem _
-          (finiteVariableStage_le_of_subset δ ι T (fun kk hkk => (hU kk).2 (Or.inr hkk)) a.2) ?_
-        exact mem_finiteVariableStage_dpow_generator δ ι T ((hU j₀).2 (Or.inl rfl)) n
-  have hsurj : finiteVariableStage δ ι T (U) ≤ k.range := by
-    refine Subring.closure_le.2 ?_
-    rintro x (⟨p, rfl⟩ | ⟨j, hj, rfl | ⟨n, rfl⟩⟩)
-    · exact RingHom.mem_range.2 ⟨EvenVariableAlgebra.coeffEmbedding
-        ⟨ι p, mem_finiteVariableStage_coefficient δ ι T S p⟩, hk.1 _⟩
-    · rcases (hU j).1 hj with rfl | hjS
-      · refine RingHom.mem_range.2 ⟨EvenVariableAlgebra.monomial 1 1, ?_⟩
-        rw [hk.2.1 1, δ.dpow_one hTpos]
-      · exact RingHom.mem_range.2 ⟨EvenVariableAlgebra.coeffEmbedding
-          ⟨T j, mem_finiteVariableStage_generator δ ι T hjS⟩, hk.1 _⟩
-    · rcases (hU j).1 hj with rfl | hjS
-      · exact RingHom.mem_range.2 ⟨EvenVariableAlgebra.monomial n 1, hk.2.1 n⟩
-      · exact RingHom.mem_range.2 ⟨EvenVariableAlgebra.coeffEmbedding
-          ⟨δ.dpow n (T j), mem_finiteVariableStage_dpow_generator δ ι T hjS n⟩, hk.1 _⟩
-  have hbij := codRestrict_bijective_of_leftInverse k _ hrange hρk hsurj
-  refine ⟨RingEquiv.ofBijective _ hbij, fun b => hk.1 b, ?_, fun m x => ?_, fun n x hx => ?_⟩
-  · change k (EvenVariableAlgebra.monomial 1 1) = T j₀
-    rw [hk.2.1 1, δ.dpow_one hTpos]
-  · refine ⟨fun hx => hk.2.2 m x hx, fun hx => ?_⟩
-    have hx' := hρgrade m (k x) hx
-    rwa [hρk x] at hx'
-  · exact evenVariableAlgebra_ringHom_dpow (stageGrade δ ι T S)
-      (stageDividedPowers δ ι T varDeg hdeg S) Cᵢ δ
-      (finiteVariableStage δ ι T S).subtype
-      (fun n b hb => (stageDividedPowers_dpow δ ι T varDeg hdeg S n b).symm)
-      (j₀.1 + 1) hd (T j₀) (hdeg j₀) k hk.1 hk.2.1 hk.2.2 n x hx
+        finiteVariableStage δ ι T (insert j S),
+      (∀ b, (e (EvenVariableAlgebra.coeffEmbedding b) : C) = b) ∧
+      (e (EvenVariableAlgebra.monomial 1 1) : C) = T j ∧
+      (∀ m x, x ∈ EvenVariableAlgebra.grade (stageGrade δ ι T S) (j.1 + 1) m ↔
+        (e x : C) ∈ Cᵢ m) ∧
+      ∀ n x, x ∈ positiveEvenPart (EvenVariableAlgebra.grade (stageGrade δ ι T S) (j.1 + 1)) →
+        δ.dpow n (e x : C) = e ((evenVariableDividedPowerStructure (j.1 + 1) j.1.succ_pos
+          (stageDividedPowers δ ι T varDeg hdeg S)).dpow n x) := by
+  let Sᵢ := stageGrade δ ι T S
+  let β := stageDividedPowers δ ι T varDeg hdeg S
+  have hS (n : ℕ) (b : finiteVariableStage δ ι T S) (_ : b ∈ positiveEvenPart Sᵢ) :
+      δ.dpow n (b : C) = β.dpow n b := rfl
+  obtain ⟨k, hk, -⟩ := existsUnique_evenVariableAlgebra_ringHom Sᵢ Cᵢ δ
+    (finiteVariableStage δ ι T S).subtype (fun _ _ hb ↦ hb) (j.1 + 1) j.1.succ_pos heven.out (T j)
+    (hdeg j)
+  have hkd := evenVariableAlgebra_ringHom_dpow Sᵢ β Cᵢ δ _ hS (j.1 + 1) j.1.succ_pos (T j)
+    (hdeg j) k hk.1 hk.2.1 hk.2.2
+  have hg : EvenVariableAlgebra.monomial 1 1 ∈
+      EvenVariableAlgebra.grade Sᵢ (j.1 + 1) (j.1 + 1) := by
+    simpa only [one_mul] using EvenVariableAlgebra.monomial_one_mem_grade Sᵢ (j.1 + 1) 1
+  have hkg : k (EvenVariableAlgebra.monomial 1 1) = T j := (hk.2.1 1).trans
+    (δ.dpow_one (mem_positiveEvenPart_of_even Cᵢ _ j.1.succ_pos heven.out (hdeg j)))
+  obtain ⟨e, he, hgrade⟩ := exists_ringEquiv_stage_insert hdeg
+    (stageToEvenVariableHom δ ι T hdeg S (j.1 + 1) j.1.succ_pos) hmap hj
+    hg
+    (mem_finiteVariableStage_evenVariable Sᵢ β (j.1 + 1) j.1.succ_pos) k hk.1 hkg hk.2.2 hkd
+  exact ⟨e, fun b ↦ (he _).trans (hk.1 b), (he _).trans hkg, hgrade, fun n x hx ↦
+    (congrArg (δ.dpow n) (he x)).trans ((hkd n x hx).trans (he _).symm)⟩
 
-include hdeg in
-/-- **The presentation theorem.** A graded divided power algebra whose coefficient algebra sits
-injectively in degree zero, which is covered by the finite variable stages of a family of
-homogeneous variables of degree `n + 1` for `n : ℕ`, and which is *free* on that data in the
-sense of `DividedPowers.TateResolution.HasVariableMappingProperty`, is a graded divided power
-polynomial algebra on those variables.
-
-The `successor` field — that adjoining one variable to a finite variable stage spanning several
-degrees gives exactly the relevant one-variable extension — is the content. Surjectivity of the
-comparison is generation; injectivity is where freeness enters, and it enters through a target
-built from the stage itself, which is why the mapping property has to be available for targets
-in the algebra's own universe. -/
-public noncomputable def gradedDividedPowerPolynomialOfMappingProperty
+/-- An algebra $C$ with an injective homomorphism from $P$, covered by the finite stages of the
+$T_j$ and with the mapping property is a graded divided power polynomial algebra over $P$ on the
+$T_j$. -/
+noncomputable def gradedDividedPowerPolynomialOfMappingProperty
     (hιinj : Function.Injective ι)
     (hfin : ∀ x : C, ∃ S : Finset (Σ n : ℕ, Jdx n), x ∈ finiteVariableStage δ ι T S)
     (hmap : HasVariableMappingProperty δ ι T) :
@@ -422,24 +278,15 @@ public noncomputable def gradedDividedPowerPolynomialOfMappingProperty
   indices := Jdx
   generator := T
   generator_mem := hdeg
-  coefficient_mem := IsHomogeneousVariableFamily.coefficient_mem (Cᵢ := Cᵢ) (T := T)
+  coefficient_mem := hι.coefficient_mem
   coefficient_injective := hιinj
   finite_support := hfin
-  successor := by
-    intro S j hj
-    let hdec : DecidableEq (Σ n : ℕ, Jdx n) := Classical.decEq _
-    refine ⟨stageAlgebra δ ι T S, fun _ => rfl,
-      stageGrade δ ι T S, stageGradedAlgebra δ ι T S,
-      stageStrictlyGradedComm δ ι T S, stageDividedPowers δ ι T varDeg hdeg S,
-      fun _ _ _ => rfl, fun hodd => ?_, fun heven => ?_⟩
-    · refine stage_successor_odd δ ι T hdeg hmap S _ j hj ?_ hodd
-      exact fun _ => Finset.mem_insert
-    · have : Fact (Even (j.1 + 1)) := ⟨heven⟩
-      refine stage_successor_even δ ι T hdeg hmap S _ j hj ?_
-      exact fun _ => Finset.mem_insert
-
-end Presentation
+  successor S j hj := by
+    let _ : DecidableEq (Σ n : ℕ, Jdx n) := Classical.decEq _
+    exact ⟨stageAlgebra δ ι T S, fun _ ↦ rfl, stageGrade δ ι T S, stageGradedAlgebra δ ι T S,
+      stageStrictlyGradedComm δ ι T S, stageDividedPowers δ ι T varDeg hdeg S, fun _ _ _ ↦ rfl,
+      exists_oddVariableExtension_ringEquiv_stage_insert δ ι T hdeg hmap hj, fun heven ↦
+        have : Fact (Even (j.1 + 1)) := ⟨heven⟩
+        exists_evenVariableAlgebra_ringEquiv_stage_insert δ ι T hdeg hmap hj⟩
 
 end DividedPowers.TateResolution
-
-end

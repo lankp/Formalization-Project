@@ -2,15 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorAmplitudeQuasiCoherentDetection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPullback
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorAmplitudeQuasiCoherentLocal
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorAmplitudeQuasiCoherentTests
-public import Preliminaries.CohomologyOnSites.TorAmplitude.IndependenceOfDerivedTensor
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -29,13 +29,7 @@ quasi-coherent `𝒪_X`-module `ℱ`.
 
 ## Implementation notes
 
-Condition (2) is `AlgebraicGeometry.Space.HasTorAmplitudeOnQuasicoherent`.  The proof of
-(2) ⟹ (1) reduces to an affine étale chart `j : U ⟶ X`
-(`AlgebraicGeometry.Space.hasTorAmplitude_of_forall_isAffineChart` and
-`AlgebraicGeometry.Space.hasTorAmplitudeOnQuasicoherent_chart`, which use that `j` is
-quasi-compact and separated) and proves the affine case on the small étale site by the argument
-of Stacks 08E9, as
-`AlgebraicGeometry.Space.hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent_representedAffine`.
+The condition on quasi-coherent modules is `AlgebraicGeometry.Space.HasTorAmplitudeOnQuasicoherent`.
 The hypothesis `a ≤ b` of the source is not used.
 
 ## References
@@ -49,9 +43,6 @@ The hypothesis `a ≤ b` of the source is not used.
 open CategoryTheory CategoryTheory.Limits
 
 universe u d
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 
 namespace AlgebraicGeometry.Space
@@ -71,7 +62,7 @@ theorem HasTorAmplitudeOnQuasicoherent.of_derivedTensorProduct {X : AlgebraicSpa
     (T' : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {a b : ℤ}
     (h : HasTorAmplitudeOnQuasicoherent B S hS X.2 T E a b) :
-    HasTorAmplitudeOnQuasicoherent B S hS X.2 T' E a b := fun M hM i hi => by
+    HasTorAmplitudeOnQuasicoherent B S hS X.2 T' E a b := fun M hM i hi ↦ by
   obtain ⟨e⟩ := DerivedTensorProduct.nonempty_tensorSingleIso T T' E M
   exact (h M hM i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)
 
@@ -79,32 +70,26 @@ theorem HasTorAmplitudeOnQuasicoherent.of_derivedTensorProduct {X : AlgebraicSpa
 `D_QCoh(𝒪_X)`.  Then `E` has Tor amplitude in `[a, b]` if and only if
 `Hⁱ(E ⊗^L_{𝒪_X} ℱ) = 0` for `i ∉ [a, b]` and every quasi-coherent `𝒪_X`-module `ℱ`.
 
-This is the form at the standard model of `D(𝒪_X)`, with no hypothesis on the tensor product of
-sheaves.  The derived tensor product is any `T`; Tor amplitude and condition (2) do not depend on
-it.  The hypothesis `a ≤ b` of the source is not needed.  For (2) ⟹ (1), Tor amplitude is checked
-on the affine étale charts `j : U ⟶ X`; condition (2) passes to `Lj^*E` because `X` is
-quasi-separated (`AlgebraicGeometry.Space.hasTorAmplitudeOnQuasicoherent_chart`), `Lj^*E` lies in
-`D_QCoh`, and the affine case is
-`AlgebraicGeometry.Space.hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent_representedAffine`. -/
+`D(𝒪_X)` is the standard model, and the derived tensor product is any `T`. The hypothesis `a ≤ b` of
+the source is not needed. -/
 @[stacks 08IL]
 theorem hasTorAmplitude_iff_hasTorAmplitudeOnQuasicoherent_standardModel
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E)
     (a b : ℤ) :
     DerivedTensorProduct.HasTorAmplitude T E a b ↔
       HasTorAmplitudeOnQuasicoherent B S hS X.2 T E a b := by
-  refine ⟨hasTorAmplitudeOnQuasicoherent_of_hasTorAmplitude B S hS X.2 T E a b, fun h => ?_⟩
+  refine ⟨hasTorAmplitudeOnQuasicoherent_of_hasTorAmplitude B S hS X.2 T E a b, fun h ↦ ?_⟩
   refine (DerivedTensorProduct.hasTorAmplitude_congr (smallEtaleDerivedTensorProduct B S hS X) T
     E a b).mp ?_
   have h₀ := h.of_derivedTensorProduct (smallEtaleDerivedTensorProduct B S hS X)
-  refine hasTorAmplitude_of_forall_isAffineChart B S hS X E a b fun A hA => ?_
+  refine hasTorAmplitude_of_forall_isAffineChart B S hS X E a b fun A hA ↦ ?_
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) := hA
   exact hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent_representedAffine B S hS
     ((SmallEtale.toOver B S hS X.1).obj A) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X A) E hE) a b
-    (hasTorAmplitudeOnQuasicoherent_chart B S hS hZ X hXqs E a b h₀ A hA)
+    (hasTorAmplitudeOnQuasicoherent_chart B S hS X hXqs E a b h₀ A hA)
 
 end AlgebraicGeometry.Space
 

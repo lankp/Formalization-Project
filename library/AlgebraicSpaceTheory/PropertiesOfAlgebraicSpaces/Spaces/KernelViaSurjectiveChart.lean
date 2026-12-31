@@ -2,47 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/KernelViaSurjectiveChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspaceIdeals
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleCounitFork
 
 /-!
-# The kernel of the structure map, computed on one surjective chart
-
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B` and let `V` be an étale scheme chart of `Y`.  The structure map
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8 sends a regular function on `V` to the family of its
-pullbacks to the étale scheme charts of `X` above the base-changed chart `X ×_Y V` of
-Stacks 03G2, part (4), so by `AlgebraicGeometry.Space.mem_ker_structureSharp_iff` its kernel
-over `V` is the intersection of the kernels of those chartwise pullbacks, one for each chart.
-
-This file shows that a *single* chart suffices, as soon as that chart covers `X ×_Y V`: if
-`j₀` is an étale scheme chart of `X` over `X ×_Y V` whose morphism to `X ×_Y V` is surjective
-on points, the kernel of the structure map over `V` is already the kernel of the pullback to
-`j₀`.  No representability of `f` is needed.
+# The kernel of the homomorphism of structure sheaves on a surjective chart
 
 ## Main results
 
-* `AlgebraicGeometry.Space.injective_ran_map_of_isSurjective`: restriction of the right Kan
-  extension of the structure sheaf of `X` along a surjective morphism from an étale scheme chart
-  is injective on sections.
-* `AlgebraicGeometry.Space.injective_chartProjection_of_isSurjective`: the chart projection of
-  the sections of the direct image to an étale scheme chart of `X` that is surjective over
-  `X ×_Y V` is injective.
-* `AlgebraicGeometry.Space.ker_structureSharp_eq_of_isSurjective`: the kernel of
-  `f♯ : 𝒪_Y ⟶ f_*𝒪_X` on sections over an étale scheme chart `V` of `Y` is the kernel of
-  pullback of regular functions to any single étale scheme chart of `X` that is surjective over
-  `X ×_Y V`.
+* `AlgebraicGeometry.Space.injective_ran_map_of_isSurjective`: the restriction of functions to a
+  surjective chart is injective.
+* `AlgebraicGeometry.Space.injective_ranCounit_app`: the counit of the right Kan extension to étale
+  spaces is injective on the sections over a chart.
+* `AlgebraicGeometry.Space.chartProjection_app_eq_ranCounit_app`: the restriction of a section of
+  the direct image to a chart, in terms of the right Kan extension.
+* `AlgebraicGeometry.Space.injective_chartProjection_of_isSurjective`: the restriction of the
+  sections of `f_*𝒪_X` over `V` to a chart that is surjective over `X ×_Y V` is injective.
+* `AlgebraicGeometry.Space.ker_structureSharp_eq_of_isSurjective`: the kernel of `f♯` over `V` is
+  that of the homomorphism to the functions of a chart that is surjective over `X ×_Y V`.
 
 ## References
 
 * [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
-* [Stacks Project, Tag 03G0](https://stacks.math.columbia.edu/tag/03G0)
 * [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
 -/
 
@@ -63,16 +49,7 @@ attribute [local instance] comparisonFunctor_full comparisonFunctor_faithful
 
 section Restriction
 
-/-- The right Kan extension of the structure sheaf of `X` along the comparison functor of
-Stacks 03G1 is a sheaf on the spaces-étale site of `X`. -/
-theorem isSheaf_ran_structureSetSheaf (X : AlgebraicSpaces B S hS) :
-    Presheaf.IsSheaf (SpacesEtale.topology B S hS X)
-      ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj) :=
-  ran_isSheaf_of_isCocontinuous (comparisonFunctor B S hS X)
-    (SpacesEtale.topology B S hS X) (structureSetSheaf B S hS X)
-
-/-- Restriction of the right Kan extension of the structure sheaf along a morphism from an
-étale scheme chart that is surjective on points is injective. -/
+/-- The restriction of functions to a surjective chart is injective. -/
 theorem injective_ran_map_of_isSurjective (X : AlgebraicSpaces B S hS)
     {W : SpacesEtale B S hS X} {V : SmallEtale B S hS X.1}
     (g : (comparisonFunctor B S hS X).obj V ⟶ W)
@@ -84,11 +61,11 @@ theorem injective_ran_map_of_isSurjective (X : AlgebraicSpaces B S hS)
   exact (mono_iff_injective _).1 (mono_of_isLimit_fork
     (isLimitForkOfSurjectiveSingleton B S hS
       ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj)
-      (isSheaf_ran_structureSetSheaf B S hS X) hg hpb
+      (ran_isSheaf_of_isCocontinuous _ _ (structureSetSheaf B S hS X)) hg hpb
       (Presheaf.fork_condition_of_isPullback _ hpb)))
 
-/-- The counit of the right Kan extension along the comparison functor of Stacks 03G1 is
-injective on sections over every étale scheme chart. -/
+/-- The counit of the right Kan extension to étale spaces is injective on the sections over a chart.
+-/
 theorem injective_ranCounit_app (X : AlgebraicSpaces B S hS)
     (V : (SmallEtale B S hS X.1)ᵒᵖ) :
     Function.Injective
@@ -104,8 +81,8 @@ section ChartKernel
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- The chart projection of the sections of the direct image is restriction along the given
-morphism followed by the counit of the right Kan extension. -/
+/-- The restriction of a section of the direct image to a chart, in terms of the right Kan
+extension. -/
 theorem chartProjection_app_eq_ranCounit_app (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
@@ -117,8 +94,8 @@ theorem chartProjection_app_eq_ranCounit_app (f : X ⟶ Y) (V : SmallEtale B S h
           (structureSetSheaf B S hS X).obj).map j.hom a) :=
   chartProjection_app_apply B S hS f V j a
 
-/-- The chart projection of the sections of the direct image over `V` to an étale scheme chart
-of `X` whose morphism to `X ×_Y V` is surjective on points is injective. -/
+/-- The restriction of the sections of `f_*𝒪_X` over `V` to a chart that is surjective over `X ×_Y
+V` is injective. -/
 theorem injective_chartProjection_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j₀ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj₀ : IsSurjective B S hS
@@ -131,10 +108,8 @@ theorem injective_chartProjection_of_isSurjective (f : X ⟶ Y) (V : SmallEtale 
         (((chartProjection_app_eq_ranCounit_app B S hS f V j₀ a).symm.trans hab).trans
           (chartProjection_app_eq_ranCounit_app B S hS f V j₀ b)))
 
-/-- **The kernel of the structure map of Stacks 03G8 on one surjective chart.** If an étale
-scheme chart `j₀` of `X` above `X ×_Y V` is surjective over `X ×_Y V`, then the kernel of
-`f♯ : 𝒪_Y ⟶ f_*𝒪_X` on sections over the étale scheme chart `V` of `Y` is the kernel of
-pullback of regular functions to `j₀` alone. -/
+/-- The kernel of `f♯` over `V` is that of the homomorphism to the functions of a chart that is
+surjective over `X ×_Y V`. -/
 theorem ker_structureSharp_eq_of_isSurjective (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
     (j₀ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj₀ : IsSurjective B S hS

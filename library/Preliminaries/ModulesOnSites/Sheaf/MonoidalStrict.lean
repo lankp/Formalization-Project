@@ -2,52 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalStrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 
 /-!
-# The monoidal structure on sheaves of modules whose tensor product is the tensor product sheaf
+# The monoidal structure whose tensor product is the tensor product sheaf
 
-The monoidal structure `DCAG.SheafOfModules.monoidalCategory`, obtained by localizing the
-objectwise monoidal structure on presheaves of modules along sheafification, has a tensor product
-which is only isomorphic to the tensor product sheaf `DCAG.SheafOfModules.Tensor.sheafTensor`,
-via `DCAG.SheafOfModules.tensorObjIso`. This file puts a second monoidal structure on sheaves of
-`𝒪`-modules, `DCAG.SheafOfModules.Strict.monoidalCategory`, whose tensor product is the tensor
-product sheaf and whose unit is `SheafOfModules.unit`, on the nose, and whose structural morphisms
-are those of the localized structure conjugated by `tensorObjIso`. The monoidal axioms are
-transported from the localized structure along the identity functor with
-`CategoryTheory.Monoidal.induced`.
+The tensor product of `DCAG.SheafOfModules.monoidalCategory` is only isomorphic to the tensor
+product sheaf.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.Strict.monoidalCategoryStruct`: the tensor product sheaf, the unit
-  `SheafOfModules.unit`, and the conjugates of the localized structural morphisms.
-* `DCAG.SheafOfModules.Strict.toLocalizedMonoidal`: the identity functor, with target the type
-  synonym `CategoryTheory.Monoidal.LocalizedMonoidal` carrying the localized monoidal structure.
-* `DCAG.SheafOfModules.Strict.inducingFunctorData`: this functor carries
-  `monoidalCategoryStruct` to the localized structure, with comparison isomorphism
-  `tensorObjIso`.
-* `DCAG.SheafOfModules.Strict.monoidalCategory`: the resulting monoidal structure.
-* `DCAG.SheafOfModules.Strict.braiding`: the conjugate of the localized braiding;
-  `DCAG.SheafOfModules.Strict.braidedCategory` and
-  `DCAG.SheafOfModules.Strict.symmetricCategory` are the braided and symmetric structures it
-  defines.
-
-## Main results
-
-* `DCAG.SheafOfModules.Strict.whiskerLeft_eq`,
-  `DCAG.SheafOfModules.Strict.whiskerRight_eq`,
-  `DCAG.SheafOfModules.Strict.tensorHom_eq`,
-  `DCAG.SheafOfModules.Strict.associator_eq`,
-  `DCAG.SheafOfModules.Strict.leftUnitor_eq` and
-  `DCAG.SheafOfModules.Strict.rightUnitor_eq`: the structural morphisms are the conjugates by
-  `tensorObjIso` of the localized ones.
-* `DCAG.SheafOfModules.Strict.braiding_eq`: the braiding of `Strict.braidedCategory` is
-  `Strict.braiding`, by `rfl`.
+* `DCAG.SheafOfModules.Strict.monoidalCategory`: the monoidal structure on sheaves of modules whose
+  tensor product is the tensor product sheaf and whose unit is the structure sheaf.
+* `DCAG.SheafOfModules.Strict.braidedCategory`: its braiding.
 
 ## References
 
@@ -75,10 +48,8 @@ section Construction
 
 attribute [local instance] DCAG.SheafOfModules.monoidalCategory
 
-/-- The data of a monoidal structure on sheaves of `𝒪`-modules whose tensor product is the
-native tensor product sheaf defined by `𝒪` and `h𝒪` and whose unit is `SheafOfModules.unit`:
-each structural morphism is the corresponding morphism of the localized monoidal structure
-`DCAG.SheafOfModules.monoidalCategory`, conjugated by `DCAG.SheafOfModules.tensorObjIso`. -/
+/-- The operations of the monoidal structure whose tensor product is the tensor product sheaf and
+whose unit is the structure sheaf. -/
 @[instance_reducible]
 noncomputable def monoidalCategoryStruct :
     MonoidalCategoryStruct (SheafOfModules.{w}
@@ -175,9 +146,7 @@ end Braiding
 
 end Construction
 
-/-- The identity functor from sheaves of `𝒪`-modules to the type synonym
-`CategoryTheory.Monoidal.LocalizedMonoidal` on which the localized monoidal structure of
-`DCAG.SheafOfModules.monoidalCategory` is defined. -/
+/-- The identity functor from sheaves of modules to the localized monoidal category. -/
 def toLocalizedMonoidal :
     SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪) ⥤
       LocalizedMonoidal (L := DCAG.SheafOfModules.sheafifyFunctor 𝒪 h𝒪)
@@ -189,7 +158,7 @@ instance faithful_toLocalizedMonoidal : (toLocalizedMonoidal 𝒪 h𝒪).Faithfu
   map_injective h := h
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- `Strict.toLocalizedMonoidal` is the identity on objects, on the nose. -/
+/-- The functor `toLocalizedMonoidal` is the identity on objects. -/
 @[simp]
 theorem toLocalizedMonoidal_obj (X : SheafOfModules.{w}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
@@ -197,7 +166,7 @@ theorem toLocalizedMonoidal_obj (X : SheafOfModules.{w}
   rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
-/-- `Strict.toLocalizedMonoidal` is the identity on morphisms, on the nose. -/
+/-- The functor `toLocalizedMonoidal` is the identity on morphisms. -/
 @[simp]
 theorem toLocalizedMonoidal_map
     {X Y : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)} (f :
@@ -205,9 +174,8 @@ theorem toLocalizedMonoidal_map
     (toLocalizedMonoidal 𝒪 h𝒪).map f = f :=
   rfl
 
-/-- The identity functor of `Strict.toLocalizedMonoidal` carries `Strict.monoidalCategoryStruct`
-to the localized monoidal structure, with comparison isomorphism
-`DCAG.SheafOfModules.tensorObjIso` on tensor products and the identity on units. -/
+/-- The identity functor to the localized monoidal category is compatible with the two monoidal
+structures. -/
 noncomputable def inducingFunctorData :
     letI := monoidalCategoryStruct 𝒪 h𝒪
     CategoryTheory.Monoidal.InducingFunctorData (toLocalizedMonoidal 𝒪 h𝒪) :=
@@ -221,9 +189,8 @@ noncomputable def inducingFunctorData :
     leftUnitor_eq := fun X => (leftUnitor_hom_aux 𝒪 h𝒪 X).symm
     rightUnitor_eq := fun X => (rightUnitor_hom_aux 𝒪 h𝒪 X).symm }
 
-/-- The monoidal structure on sheaves of `𝒪`-modules whose tensor product is the tensor product
-sheaf defined by `𝒪` and `h𝒪` on the nose, transported from
-`DCAG.SheafOfModules.monoidalCategory` along the identity functor. -/
+/-- The monoidal structure on sheaves of modules whose tensor product is the tensor product sheaf.
+-/
 @[instance_reducible]
 noncomputable def monoidalCategory :
     MonoidalCategory (SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf
@@ -231,8 +198,7 @@ noncomputable def monoidalCategory :
   letI := monoidalCategoryStruct 𝒪 h𝒪
   CategoryTheory.Monoidal.induced (toLocalizedMonoidal 𝒪 h𝒪) (inducingFunctorData 𝒪 h𝒪)
 
-/-- The braiding of `Strict.monoidalCategory`, transported from
-`DCAG.SheafOfModules.braidedCategory`. Its braiding is `Strict.braiding` on the nose. -/
+/-- The braiding of the monoidal structure `Strict.monoidalCategory`. -/
 @[instance_reducible]
 noncomputable def braidedCategory :
     letI := monoidalCategory 𝒪 h𝒪
@@ -252,7 +218,7 @@ attribute [local instance] monoidalCategory
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- The braiding of `Strict.braidedCategory` is `Strict.braiding`, on the nose. -/
+/-- The braiding of `braidedCategory` is `Strict.braiding`. -/
 theorem braiding_eq (X Y : SheafOfModules.{w}
   (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     BraidedCategory.braiding (self := braidedCategory 𝒪 h𝒪) X Y = braiding 𝒪 h𝒪 X Y :=

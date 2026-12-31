@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/EssentiallyConstant/IndObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -39,16 +40,6 @@ The diagram of Hom-sets used in (2), (3), (4) is
 In cases (2), (3), (4) the object `X` is moreover a value of the essentially constant system:
 see `isEssentiallyConstantWith_of_bijective_homComparison` and
 `isEssentiallyConstantWith_of_bijective_homComparisonInv`.
-
-## Implementation notes
-
-Condition (1) mentions no colimit, so `IsEssentiallyConstantWith` and `IsEssentiallyConstantInd`
-are stated for an arbitrary index category `I : Type u'` with `Category.{v'} I`. From
-`homDiagram` onwards the index category is small, `I : Type v` with `SmallCategory I`, so that the
-colimit of `homDiagram M W` exists in `Type v`.
-
-Condition (1) is phrased with a bare cocone rather than a colimit cocone. This is not a weakening:
-by `IsEssentiallyConstantWith.isColimit` a cocone carrying such a witness is a colimit cocone.
 -/
 
 @[expose] public section
@@ -82,8 +73,8 @@ structure IsEssentiallyConstantWith (M : J ⥤ C) (t : Cocone M) (i : J)
 
 end Witness
 
-/-- `M` is an *essentially constant ind-object* if there exist a cocone `t`, an
-index `i`, and a morphism `r : t.pt ⟶ M i` witnessing it. -/
+/-- A filtered diagram `M` is an *essentially constant ind-object* if there are a cocone `t`, an
+index `i` and a morphism `t.pt ⟶ M i` with `IsEssentiallyConstantWith M t i r`. -/
 @[stacks 05PU "(1), filtered case: the predicate that M is essentially constant",
   sga "4 I 8.4.4",
   sga "4 I 8.7.1.7"]

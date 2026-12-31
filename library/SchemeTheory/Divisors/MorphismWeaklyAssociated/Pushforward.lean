@@ -2,63 +2,55 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/Pushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.Separated
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.AssociatedPoints
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
 public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Basic
+public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.RingTheory.Ideal.AssociatedPrime.Localization
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
 public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.Functoriality
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.LinearEquiv
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 
 /-!
-# Associated and weakly associated points of a direct image
+# Weakly associated points of a direct image
 
-Let `f : X ⟶ S` be a morphism of schemes and let `F` be a quasi-coherent `𝒪_X`-module. This
-file compares the associated and the weakly associated points of the direct image `f_* F` with
-those of `F`.
-
-For an affine morphism the weakly associated points of `f_* F` are always *contained* in the
-image of the weakly associated points of `F`: the comparison is affine-local, where it is the
-statement that a weakly associated prime of a module over a ring extension contracts to a
-weakly associated prime of the base.
-
-Two cases give an equality. If the source is locally Noetherian then associated and weakly
-associated points agree on both sides, and the image of `Ass(F)` is exactly `Ass(f_* F)`; the
-nontrivial inclusion comes from the affine-local comparison of associated points with
-associated primes of the modules of sections. If instead `f` is finite then no Noetherian
-hypothesis is needed, because over a finite ring extension the weakly associated primes of the
-base are precisely the contractions of the weakly associated primes upstairs.
+Let `f : X ⟶ S` be a finite morphism of schemes and let `F` be a quasi-coherent `𝒪_X`-module. The
+weakly associated points of `f_* F` are the images of those of `F` ([Stacks, Tag 05EZ]).
 
 ## Main results
 
-* `AlgebraicGeometry.weaklyAssociatedPoints_pushforward_eq_image_of_isFinite`: for a finite
-  morphism, `WeakAss(f_* F) = f(WeakAss(F))`, with no Noetherian hypothesis.
-
-## Implementation notes
-
-The direct image is Mathlib's `AlgebraicGeometry.Scheme.Modules.pushforward`, and the image on
-points is the set-theoretic image of the underlying continuous map of the scheme morphism. The
-affine-local comparisons are taken on a preimage `f ⁻¹ᵁ U` of an affine open `U` of `S`, which
-is affine because `f` is affine; the algebra structure of `Γ(X, f ⁻¹ᵁ U)` over `Γ(S, U)` is the
-one induced by `f.app U`.
+* `AlgebraicGeometry.weaklyAssociatedPoints_pushforward_eq_image_of_isFinite`
 
 ## References
 
-* [Stacks Project, Tag 05EX](https://stacks.math.columbia.edu/tag/05EX)
-* [Stacks Project, Tag 05EY](https://stacks.math.columbia.edu/tag/05EY)
 * [Stacks Project, Tag 05EZ](https://stacks.math.columbia.edu/tag/05EZ)
 -/
 
@@ -107,8 +99,8 @@ private theorem mem_image_weaklyAssociatedPoints_of_comap_eq
     exact congrArg Subtype.val
       ((CategoryTheory.ConcreteCategory.bijective_of_isIso hU.isoSpec.hom.base).injective he)
 
-/-- **Stacks Project, Tag 05EZ.** For a finite morphism, the weakly associated points of the
-pushforward of a quasi-coherent module are the images of its weakly associated points. -/
+/-- For a finite morphism, the weakly associated points of the pushforward of a quasi-coherent
+module are the images of its weakly associated points ([Stacks, Tag 05EZ]). -/
 @[stacks 05EZ]
 theorem weaklyAssociatedPoints_pushforward_eq_image_of_isFinite
     {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f]

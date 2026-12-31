@@ -2,43 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/Size/BoundedSizeObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
-public import Mathlib.CategoryTheory.ObjectProperty.Small
 public import Mathlib.SetTheory.Cardinal.Order
 public import Preliminaries.HomologicalAlgebra.Abelian.Basic
-public import Mathlib.CategoryTheory.Generator.Preadditive
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Objects of bounded size in a Grothendieck abelian category
 
-Let `C` be a Grothendieck abelian category and fix a cardinal `κ`. An object `M` whose set of
-subobjects has cardinality at most `κ` is a quotient of a coproduct of at most `κ` copies of a
-generator `U`: choosing, for each proper subobject `S` of `M`, a map `U ⟶ M` not factoring
-through `S`, the induced map from the coproduct has image subobject `⊤`, hence is an
-epimorphism. Consequently the objects satisfying a fixed size bound have only a set of
-isomorphism classes: each of them is a cokernel of a subobject of the single object
-`∐_{κ} U`, and the subobjects of a fixed object form a set.
-
-## Main definitions
-
-No new definitions are introduced.
+The size of an object is the cardinality of its set of subobjects.
 
 ## Main results
 
-* `DCAG.Injectives.essentiallySmall_subobject_cardinality_le`: the objects satisfying a
-  fixed size bound form an essentially small class.
-
-## Implementation notes
-
-The size of `M` is written directly as `Cardinal.mk (Subobject M)`. Part (1) uses an index type
-in the universe in which the Grothendieck axioms supply coproducts, which is why the two
-cardinals are compared after lifting. Part (2) expresses "the isomorphism classes form a set"
-by essential smallness of the corresponding object property in that same universe.
+* `DCAG.Injectives.essentiallySmall_subobject_cardinality_le`: the objects of size at most a given
+  cardinal form an essentially small class.
+* `CategoryTheory.IsSeparator.exists_not_factors_comp`,
+  `CategoryTheory.Abelian.epi_of_forall_exists_not_factors`: epimorphisms and the subobjects of
+  their target.
 
 ## References
 
@@ -51,71 +35,72 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w v u
 
+namespace CategoryTheory
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+
+/-- Let `U` be a separator, `π : M ⟶ N` an epimorphism and `S` a proper subobject of `N`. There is a
+morphism `f : U ⟶ M` such that `f ≫ π` does not factor through `S`. -/
+theorem IsSeparator.exists_not_factors_comp {U M N : C} (hU : IsSeparator U) (π : M ⟶ N) [Epi π]
+    {S : Subobject N} (hS : S ≠ ⊤) : ∃ f : U ⟶ M, ¬ S.Factors (f ≫ π) := by
+  by_contra h
+  push Not at h
+  have : Epi S.arrow := ⟨fun f g hfg ↦ (cancel_epi π).1 <| hU.def _ _ fun t ↦ by
+    rw [← Category.assoc, ← Category.assoc, ← S.factorThru_arrow _ (h t), Category.assoc, hfg,
+      Category.assoc]⟩
+  exact hS ((Subobject.isIso_arrow_iff_eq_top S).1 (isIso_of_mono_of_epi S.arrow))
+
+/-- A morphism to `N` is an epimorphism if no proper subobject of `N` contains its image. -/
+theorem Abelian.epi_of_forall_exists_not_factors {X N : C} (q : X ⟶ N)
+    (h : ∀ S : Subobject N, S ≠ ⊤ → ∃ (W : C) (g : W ⟶ X), ¬ S.Factors (g ≫ q)) : Epi q := by
+  have htop : imageSubobject q = ⊤ := by
+    by_contra ht
+    obtain ⟨W, g, hg⟩ := h _ ht
+    exact hg (imageSubobject_factors_comp_self q g)
+  have := (Subobject.isIso_arrow_iff_eq_top _).2 htop
+  rw [← imageSubobject_arrow_comp q]
+  infer_instance
+
+end CategoryTheory
+
 namespace DCAG.Injectives
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- Part (1) with the index type taken to be `κ.out`, which is the form part (2) consumes. -/
+/-- An object of size at most `κ` is a quotient of a coproduct of `κ` copies of a separator. -/
 private theorem exists_epi_coproduct_out (U M : C) (hU : IsSeparator U)
     (κ : Cardinal.{w})
     (hM : Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
       Cardinal.lift.{max u v} κ) :
-    ∃ (f : (∐ fun (_ : κ.out) => U) ⟶ M), Epi f := by
+    ∃ (f : (∐ fun (_ : κ.out) ↦ U) ⟶ M), Epi f := by
   classical
-  obtain ⟨e⟩ : Nonempty (Subobject M ↪ κ.out) := by
-    apply (Cardinal.lift_mk_le').mp
-    simpa using hM
-  rw [IsSeparator] at hU
-  have hchoose : ∀ S : Subobject M, S ≠ ⊤ →
-      ∃ f : U ⟶ M, ¬ S.Factors f := by
-    intro S hS
-    by_contra! hs
-    have hE : Epi S.arrow := by
-      constructor
-      intro X f g hfg
-      apply hU
-      intro G hG h
-      rw [ObjectProperty.singleton_iff] at hG
-      obtain rfl : U = G := hG
-      rw [← S.factorThru_arrow h (hs h), Category.assoc, hfg, Category.assoc]
-    exact hS ((Subobject.isIso_arrow_iff_eq_top S).1
-      (isIso_of_mono_of_epi S.arrow))
-  let φ : κ.out → (U ⟶ M) := fun i =>
-    if hS : Function.invFun e i = ⊤ then 0
-    else Classical.choose (hchoose (Function.invFun e i) hS)
-  have hφ (S : Subobject M) (hS : S ≠ ⊤) :
-      ¬ S.Factors (φ (e S)) := by
-    simpa only [φ, Function.leftInverse_invFun e.injective S, dite_eq_right hS]
-      using Classical.choose_spec (hchoose S hS)
-  let q : (∐ fun (_ : κ.out) => U) ⟶ M := Sigma.desc φ
-  have hq : Epi q := by
-    have hi : imageSubobject q = ⊤ := by
-      by_contra htop
-      apply hφ (imageSubobject q) htop
-      simpa [q] using imageSubobject_factors_comp_self q
-        (Sigma.ι _ (e (imageSubobject q)))
-    have : IsIso (imageSubobject q).arrow :=
-      (Subobject.isIso_arrow_iff_eq_top _).2 hi
-    rw [← imageSubobject_arrow_comp q]; infer_instance
-  exact ⟨q, hq⟩
+  obtain ⟨e⟩ : Nonempty (Subobject M ↪ κ.out) := Cardinal.lift_mk_le'.mp (by simpa using hM)
+  choose f hf using fun (S : Subobject M) (hS : S ≠ ⊤) ↦ hU.exists_not_factors_comp (𝟙 M) hS
+  let φ (i : κ.out) : U ⟶ M :=
+    if hS : Function.invFun e i = ⊤ then 0 else f _ hS
+  refine ⟨Sigma.desc φ, Abelian.epi_of_forall_exists_not_factors _ fun S hS ↦
+    ⟨_, Sigma.ι _ (e S), ?_⟩⟩
+  have hφ : φ (e S) = f S hS := by
+    simp only [φ, Function.leftInverse_invFun e.injective S, dite_eq_right hS]
+  rw [Sigma.ι_comp_desc, hφ]
+  simpa using hf S hS
 
-/-- For every cardinal `κ`, the objects whose sets of subobjects have cardinality at most
-`κ` have only a set of isomorphism classes. -/
+/-- The objects of size at most `κ` form an essentially small class. -/
 @[stacks 079E "part (2)"]
 theorem essentiallySmall_subobject_cardinality_le (κ : Cardinal.{w}) :
     ObjectProperty.EssentiallySmall.{w}
-      (fun M : C => Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
+      (fun M : C ↦ Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
         Cardinal.lift.{max u v} κ) := by
   classical
   let U : C := separator C
-  let P : C := ∐ fun (_ : κ.out) => U
-  let Q : ObjectProperty C := fun X =>
+  let P : C := ∐ fun (_ : κ.out) ↦ U
+  let Q : ObjectProperty C := fun X ↦
     ∃ S : Subobject P, cokernel S.arrow = X
   have hQ : ObjectProperty.Small.{w} Q := by
-    apply small_of_surjective (f := fun S : Subobject P =>
+    apply small_of_surjective (f := fun S : Subobject P ↦
       (⟨cokernel S.arrow, ⟨S, rfl⟩⟩ : Subtype Q))
     rintro ⟨_, S, rfl⟩; exact ⟨S, rfl⟩
-  have hle : (fun M : C => Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
+  have hle : (fun M : C ↦ Cardinal.lift.{w} (Cardinal.mk (Subobject M)) ≤
       Cardinal.lift.{max u v} κ) ≤ Q.isoClosure := by
     intro M hM
     obtain ⟨f, hf⟩ := exists_epi_coproduct_out U M (isSeparator_separator C) κ hM

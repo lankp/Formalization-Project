@@ -2,69 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Glueing/OModuleBilinearGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
 public import Preliminaries.ModulesOnSites.Sheaf.Algebras
 public import Preliminaries.SheavesOnSpaces.Glueing.OModuleMapGluing
 
 /-!
-# Glueing bilinear maps and global sections of sheaves of `𝒪`-modules over an open covering
+# Glueing bilinear maps and sections of sheaves of modules
 
-`library/Preliminaries/SheavesOnSpaces/Glueing/OModuleMapGluing.lean` glues *morphisms* of
-presheaves of
-`𝒪`-modules over an open covering. The two other kinds of datum that an algebra structure on a
-sheaf of modules consists of — a **multiplication**, i.e. an `𝒪`-bilinear map, and a **unit**,
-i.e. a global section — are not morphisms, and nothing glued them.
-
-This file glues both, over an arbitrary open covering of an arbitrary topological space, for an
-arbitrary presheaf of rings `𝒪`, with only the *target* assumed to be a sheaf. The proofs are the
-one-variable ones of `TopCat.Sheaf.LocalModuleHom` carried out in two variables and in none; the
-sheaf axiom is used through `TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf` and
-`TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf` exactly as there.
+Let `𝒪` be a presheaf of rings on a space `X` with an open covering `U i`.
 
 ## Main definitions
 
-* `TopCat.Sheaf.LocalBilinearMap`: an `𝒪`-bilinear map of presheaves of `𝒪`-modules on an open
-  `U` of `X`, recorded as presheaf-level data on the opens of `X` contained in `U` — the
-  two-variable analogue of `TopCat.Sheaf.LocalModuleHom`.
-* `TopCat.Sheaf.LocalBilinearMap.gluedBilinearMap`: **the glued bilinear map**, as a
-  `DCAG.BilinearMap` on the whole space.
-* `TopCat.Sheaf.LocalSectionData`: a global section of a presheaf of `𝒪`-modules over an open
-  `U`, recorded in the same style: a section over every open contained in `U`, compatible with
-  restriction.
-* `TopCat.Sheaf.LocalSectionData.gluedSections`: **the glued global section**, as an element of
-  `PresheafOfModules.sections`.
-
-## Implementation notes
-
-The local data is indexed by the opens of `X` contained in `U`, not by the opens of the subspace
-`U`, for the reason recorded in `OModuleMapGluing.lean`: an overlap of two members of the covering
-is then a single open of `X`, and the compatibility hypothesis can be — and is — stated over
-*every* open contained in two members, so the overlaps are never required to belong to the
-covering family.
-
-Bilinearity of the local data is recorded as a family of `AddMonoidHom`-valued `AddMonoidHom`s
-together with the two scalar laws, which is the shape `DCAG.BilinearMap` has; no tensor product
-of presheaves of modules and no sheafification occurs anywhere, and the glued object is produced
-field-for-field.
-
-Only the sheaf condition for the *target* is used. For the bilinear map that is the third module
-`P`; for the global section it is the module the section lives in, which is the only module in
-sight. The two source modules of a bilinear map are arbitrary presheaves of `𝒪`-modules.
-
-Restriction is used in the bundled semilinear form `PresheafOfModules.resLE` throughout, and
-containment proofs are never transported, for the two reasons `OModuleMapGluing.lean` records:
-the codomain of `resLE` is literally the module of sections, and proof irrelevance is
-definitional.
-
-## No tag is claimed
-
-This is infrastructure. The glueing of a multiplication and a unit is the second half of what
-Tag 01NR's `algebra` field needs — the first being the glued homogeneous pieces, which
-`DCAG.AlgebraicGeometry.ChartTransRelativeProj.gluedTwist` supplies — but no assertion of any
-tag is made here: no covering, no scheme and no graded algebra appears.
+* `TopCat.Sheaf.LocalBilinearMap`: a bilinear map `M|_U × N|_U ⟶ P|_U`.
+* `TopCat.Sheaf.LocalBilinearMap.gluedBilinearMap`: the bilinear map `M × N ⟶ P` given by bilinear
+  maps on the `U i` that agree on the intersections.
+* `TopCat.Sheaf.LocalSectionData`: a section of `M|_U`.
+* `TopCat.Sheaf.LocalSectionData.gluedSections`: the global section of `M` given by sections on
+  the `U i` that agree on the intersections.
 
 ## References
 
@@ -83,22 +42,15 @@ namespace TopCat.Sheaf
 
 variable {X : TopCat.{u}} {𝒪 : (Opens X)ᵒᵖ ⥤ RingCat.{u}}
 
-/-- Restricting to `W` and then to `W ⊓ U` is restricting to `V ⊓ U` and then to `W ⊓ U`. -/
+/-- The restriction from `V` to `W` and then to `W ⊓ U` is that through `V ⊓ U`. -/
 private theorem resLE_inf_le_left_resLE {M : PresheafOfModules.{u} 𝒪} {U V W : Opens X}
     (hWV : W ≤ V) (x : M.obj (op V)) :
     M.resLE (inf_le_left : W ⊓ U ≤ W) (M.resLE hWV x)
       = M.resLE (inf_le_inf_right U hWV) (M.resLE (inf_le_left : V ⊓ U ≤ V) x) := by
   rw [M.resLE_resLE, M.resLE_resLE]
 
-/-! ### Local bilinear maps of presheaves of `𝒪`-modules -/
-
-/-- An *`𝒪`-bilinear map of presheaves of `𝒪`-modules* `M × N → P` on an open subset `U` of `X`:
-a biadditive map on sections over each open `V` of `X` contained in `U`, linear over `𝒪(V)` in
-each variable and compatible with all restriction maps.
-
-This is the two-variable analogue of `TopCat.Sheaf.LocalModuleHom`, and the same data as a
-`DCAG.BilinearMap` of the restrictions of `M`, `N` and `P` to `U`, recorded on the opens of `X`
-inside `U` so that no transport along an order isomorphism of lattices of opens is needed. -/
+/-- A bilinear map `M|_U × N|_U ⟶ P|_U`: bilinear maps `M(V) × N(V) → P(V)` for the open subsets `V
+≤ U` that are compatible with restriction. -/
 structure LocalBilinearMap (M N P : PresheafOfModules.{u} 𝒪) (U : Opens X) where
   /-- The biadditive map on sections over an open `V ≤ U`. -/
   app : ∀ (V : Opens X), V ≤ U → M.obj (op V) →+ N.obj (op V) →+ P.obj (op V)
@@ -117,13 +69,13 @@ namespace LocalBilinearMap
 
 variable {M N P : PresheafOfModules.{u} 𝒪}
 
-/-- A local bilinear map is additive in its first variable. -/
+/-- A bilinear map on `U` is additive in the first variable. -/
 theorem app_add_left {U : Opens X} (g : LocalBilinearMap M N P U) (V : Opens X) (hV : V ≤ U)
     (s s' : M.obj (op V)) (t : N.obj (op V)) :
     g.app V hV (s + s') t = g.app V hV s t + g.app V hV s' t := by
   rw [map_add]; rfl
 
-/-- A local bilinear map is additive in its second variable. -/
+/-- A bilinear map on `U` is additive in the second variable. -/
 theorem app_add_right {U : Opens X} (g : LocalBilinearMap M N P U) (V : Opens X) (hV : V ≤ U)
     (s : M.obj (op V)) (t t' : N.obj (op V)) :
     g.app V hV s (t + t') = g.app V hV s t + g.app V hV s t' :=
@@ -131,30 +83,27 @@ theorem app_add_right {U : Opens X} (g : LocalBilinearMap M N P U) (V : Opens X)
 
 variable {ι : Type u} {U : ι → Opens X}
 
-/-! ### The local values of a pair of sections -/
-
-/-- The local value of the glued bilinear map at a pair of sections over `V`: the value of the
-`i`-th local bilinear map at the restrictions of the two sections to `V ⊓ U i`. -/
+/-- The value of `f i` at the restrictions of `s` and `t` to `V ⊓ U i`. -/
 noncomputable def localValue (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Opens X}
     (s : M.obj (op V)) (t : N.obj (op V)) (i : ι) : P.obj (op (V ⊓ U i)) :=
   (f i).app (V ⊓ U i) inf_le_right (M.resLE (inf_le_left : V ⊓ U i ≤ V) s)
     (N.resLE (inf_le_left : V ⊓ U i ≤ V) t)
 
-/-- The local value is additive in its first variable. -/
+/-- The section `localValue` is additive in `s`. -/
 theorem localValue_add_left (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Opens X}
     (s s' : M.obj (op V)) (t : N.obj (op V)) (i : ι) :
     localValue f (s + s') t i = localValue f s t i + localValue f s' t i := by
   rw [localValue, localValue, localValue, map_add (M.resLE (inf_le_left : V ⊓ U i ≤ V)) s s',
     (f i).app_add_left]
 
-/-- The local value is additive in its second variable. -/
+/-- The section `localValue` is additive in `t`. -/
 theorem localValue_add_right (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Opens X}
     (s : M.obj (op V)) (t t' : N.obj (op V)) (i : ι) :
     localValue f s (t + t') i = localValue f s t i + localValue f s t' i := by
   rw [localValue, localValue, localValue, map_add (N.resLE (inf_le_left : V ⊓ U i ≤ V)) t t',
     (f i).app_add_right]
 
-/-- The local value is semilinear in its first variable. -/
+/-- The section `localValue` is semilinear in `s`. -/
 theorem localValue_smul_left (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Opens X}
     (r : 𝒪.obj (op V)) (s : M.obj (op V)) (t : N.obj (op V)) (i : ι) :
     localValue f (r • s) t i
@@ -162,7 +111,7 @@ theorem localValue_smul_left (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Open
   rw [localValue, localValue, map_smulₛₗ (M.resLE (inf_le_left : V ⊓ U i ≤ V)) r s,
     (f i).map_smul_left]
 
-/-- The local value is semilinear in its second variable. -/
+/-- The section `localValue` is semilinear in `t`. -/
 theorem localValue_smul_right (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Opens X}
     (r : 𝒪.obj (op V)) (s : M.obj (op V)) (t : N.obj (op V)) (i : ι) :
     localValue f s (r • t) i
@@ -170,9 +119,7 @@ theorem localValue_smul_right (f : ∀ i, LocalBilinearMap M N P (U i)) {V : Ope
   rw [localValue, localValue, map_smulₛₗ (N.resLE (inf_le_left : V ⊓ U i ≤ V)) r t,
     (f i).map_smul_right]
 
-/-- The local values of a pair of sections are compatible on the overlaps: on an open contained
-in both `V ⊓ U i` and `V ⊓ U j` both are computed from the two sections by a single restriction
-followed by the common value of the two local bilinear maps there. -/
+/-- The values of the `f i` at the restrictions of `s` and `t` agree on the intersections. -/
 theorem resLE_localValue_eq (f : ∀ i, LocalBilinearMap M N P (U i))
     (hf : ∀ (i j : ι) (V : Opens X) (hVi : V ≤ U i) (hVj : V ≤ U j),
       (f i).app V hVi = (f j).app V hVj)
@@ -183,102 +130,97 @@ theorem resLE_localValue_eq (f : ∀ i, LocalBilinearMap M N P (U i))
     ← (f j).naturality inf_le_right hj, M.resLE_resLE, M.resLE_resLE, N.resLE_resLE,
     N.resLE_resLE, hf i j Z (hi.trans inf_le_right) (hj.trans inf_le_right)]
 
-/-! ### The glued bilinear map -/
-
 variable (hU : ⨆ i, U i = ⊤)
   (hP : CategoryTheory.Presheaf.IsSheaf (Opens.grothendieckTopology X) P.presheaf)
   (f : ∀ i, LocalBilinearMap M N P (U i))
   (hf : ∀ (i j : ι) (V : Opens X) (hVi : V ≤ U i) (hVj : V ≤ U j),
     (f i).app V hVi = (f j).app V hVj)
 
-/-- The glued value at a pair of sections over `V`: the unique section of `P` over `V` whose
-restriction to each `V ⊓ U i` is the corresponding local value. -/
+/-- The section of `P` over `V` that restricts to `localValue f s t i` on `V ⊓ U i`. -/
 noncomputable def gluedValue (V : Opens X) (s : M.obj (op V)) (t : N.obj (op V)) :
     P.obj (op V) :=
-  (existsUnique_gluing_of_isSheafPresheaf hP (fun i => V ⊓ U i) (fun _ => inf_le_left)
+  (existsUnique_gluing_of_isSheafPresheaf hP (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
     (le_iSup_inf hU V) (localValue f s t)
-    (fun k l => resLE_localValue_eq f hf s t k l inf_le_left inf_le_right)).choose
+    (fun k l ↦ resLE_localValue_eq f hf s t k l inf_le_left inf_le_right)).choose
 
-/-- The defining property of `TopCat.Sheaf.LocalBilinearMap.gluedValue`: it restricts to the
-local values. -/
+/-- The restriction of `gluedValue` to `V ⊓ U i` is `localValue f s t i`. -/
 theorem resLE_gluedValue (V : Opens X) (s : M.obj (op V)) (t : N.obj (op V)) (i : ι) :
     P.resLE (inf_le_left : V ⊓ U i ≤ V) (gluedValue hU hP f hf V s t) = localValue f s t i :=
-  (existsUnique_gluing_of_isSheafPresheaf hP (fun i => V ⊓ U i) (fun _ => inf_le_left)
+  (existsUnique_gluing_of_isSheafPresheaf hP (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
     (le_iSup_inf hU V) (localValue f s t)
-    (fun k l => resLE_localValue_eq f hf s t k l inf_le_left inf_le_right)).choose_spec.1 i
+    (fun k l ↦ resLE_localValue_eq f hf s t k l inf_le_left inf_le_right)).choose_spec.1 i
 
-/-- `TopCat.Sheaf.LocalBilinearMap.gluedValue` is characterised by its defining property. -/
+/-- A section that restricts to `localValue f s t i` on every `V ⊓ U i` is `gluedValue`. -/
 theorem eq_gluedValue {V : Opens X} {s : M.obj (op V)} {t : N.obj (op V)} (y : P.obj (op V))
     (hy : ∀ i, P.resLE (inf_le_left : V ⊓ U i ≤ V) y = localValue f s t i) :
     y = gluedValue hU hP f hf V s t :=
-  eq_of_locally_eq_of_isSheafPresheaf hP (fun i => V ⊓ U i) (fun _ => inf_le_left)
-    (le_iSup_inf hU V) fun i => (hy i).trans (resLE_gluedValue hU hP f hf V s t i).symm
+  eq_of_locally_eq_of_isSheafPresheaf hP (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
+    (le_iSup_inf hU V) fun i ↦ (hy i).trans (resLE_gluedValue hU hP f hf V s t i).symm
 
-/-- The glued value is additive in its first variable. -/
+/-- The section `gluedValue` is additive in `s`. -/
 theorem gluedValue_add_left {V : Opens X} (s s' : M.obj (op V)) (t : N.obj (op V)) :
     gluedValue hU hP f hf V (s + s') t
       = gluedValue hU hP f hf V s t + gluedValue hU hP f hf V s' t :=
-  (eq_gluedValue hU hP f hf _ fun i => by
+  (eq_gluedValue hU hP f hf _ fun i ↦ by
     rw [map_add (P.resLE (inf_le_left : V ⊓ U i ≤ V)), resLE_gluedValue hU hP f hf V s t i,
       resLE_gluedValue hU hP f hf V s' t i, localValue_add_left f s s' t i]).symm
 
-/-- The glued value is additive in its second variable. -/
+/-- The section `gluedValue` is additive in `t`. -/
 theorem gluedValue_add_right {V : Opens X} (s : M.obj (op V)) (t t' : N.obj (op V)) :
     gluedValue hU hP f hf V s (t + t')
       = gluedValue hU hP f hf V s t + gluedValue hU hP f hf V s t' :=
-  (eq_gluedValue hU hP f hf _ fun i => by
+  (eq_gluedValue hU hP f hf _ fun i ↦ by
     rw [map_add (P.resLE (inf_le_left : V ⊓ U i ≤ V)), resLE_gluedValue hU hP f hf V s t i,
       resLE_gluedValue hU hP f hf V s t' i, localValue_add_right f s t t' i]).symm
 
-/-- The glued value is `𝒪(V)`-linear in its first variable. -/
+/-- The section `gluedValue` is linear in `s`. -/
 theorem gluedValue_smul_left {V : Opens X} (r : 𝒪.obj (op V)) (s : M.obj (op V))
     (t : N.obj (op V)) :
     gluedValue hU hP f hf V (r • s) t = r • gluedValue hU hP f hf V s t :=
-  (eq_gluedValue hU hP f hf _ fun i => by
+  (eq_gluedValue hU hP f hf _ fun i ↦ by
     rw [map_smulₛₗ (P.resLE (inf_le_left : V ⊓ U i ≤ V)) r,
       resLE_gluedValue hU hP f hf V s t i, localValue_smul_left f r s t i]).symm
 
-/-- The glued value is `𝒪(V)`-linear in its second variable. -/
+/-- The section `gluedValue` is linear in `t`. -/
 theorem gluedValue_smul_right {V : Opens X} (r : 𝒪.obj (op V)) (s : M.obj (op V))
     (t : N.obj (op V)) :
     gluedValue hU hP f hf V s (r • t) = r • gluedValue hU hP f hf V s t :=
-  (eq_gluedValue hU hP f hf _ fun i => by
+  (eq_gluedValue hU hP f hf _ fun i ↦ by
     rw [map_smulₛₗ (P.resLE (inf_le_left : V ⊓ U i ≤ V)) r,
       resLE_gluedValue hU hP f hf V s t i, localValue_smul_right f r s t i]).symm
 
-/-- The glued value commutes with the restriction maps. -/
+/-- The section `gluedValue` is compatible with restriction. -/
 theorem gluedValue_resLE {V W : Opens X} (hWV : W ≤ V) (s : M.obj (op V)) (t : N.obj (op V)) :
     gluedValue hU hP f hf W (M.resLE hWV s) (N.resLE hWV t)
       = P.resLE hWV (gluedValue hU hP f hf V s t) := by
-  refine (eq_gluedValue hU hP f hf _ fun i => ?_).symm
+  refine (eq_gluedValue hU hP f hf _ fun i ↦ ?_).symm
   have hk : W ⊓ U i ≤ V ⊓ U i := inf_le_inf_right (U i) hWV
   rw [resLE_inf_le_left_resLE hWV, resLE_gluedValue hU hP f hf V s t i, localValue, localValue,
     ← (f i).naturality inf_le_right hk, M.resLE_resLE, M.resLE_resLE, N.resLE_resLE,
     N.resLE_resLE]
 
-/-- On an open contained in a member of the covering, the glued value is the value of that
-member's own local bilinear map. -/
+/-- For `V ≤ U i` the section `gluedValue` is the value of `f i` at `s` and `t`. -/
 theorem gluedValue_eq_app {i : ι} {V : Opens X} (hV : V ≤ U i) (s : M.obj (op V))
     (t : N.obj (op V)) :
     gluedValue hU hP f hf V s t = (f i).app V hV s t :=
-  (eq_gluedValue hU hP f hf _ fun j => by
+  (eq_gluedValue hU hP f hf _ fun j ↦ by
     rw [← (f i).naturality hV (inf_le_left : V ⊓ U j ≤ V), localValue,
       hf i j (V ⊓ U j) (inf_le_left.trans hV) inf_le_right]).symm
 
-/-- **The glued `𝒪`-bilinear map of presheaves of `𝒪`-modules.** -/
+/-- The bilinear map `M × N ⟶ P` given by bilinear maps on the `U i` that agree on the
+intersections. -/
 noncomputable def gluedBilinearMap : DCAG.BilinearMap M N P where
   app Y := AddMonoidHom.mk'
-    (fun s => AddMonoidHom.mk' (fun t => gluedValue hU hP f hf Y.unop s t)
+    (fun s ↦ AddMonoidHom.mk' (fun t ↦ gluedValue hU hP f hf Y.unop s t)
       (gluedValue_add_right hU hP f hf s))
-    (fun s s' => AddMonoidHom.ext (gluedValue_add_left hU hP f hf s s'))
+    (fun s s' ↦ AddMonoidHom.ext (gluedValue_add_left hU hP f hf s s'))
   map_smul_left _Y r s t := gluedValue_smul_left hU hP f hf r s t
   map_smul_right _Y r s t := gluedValue_smul_right hU hP f hf r s t
   naturality {_Y _Z} g s t := by
     rw [show g = (homOfLE (Quiver.Hom.unop g).le).op from Subsingleton.elim _ _]
     exact (gluedValue_resLE hU hP f hf (Quiver.Hom.unop g).le s t).symm
 
-/-- The glued bilinear map restricts to the `i`-th local bilinear map over every open contained
-in `U i`. -/
+/-- The restriction of the glued bilinear map to `U i` is `f i`. -/
 theorem gluedBilinearMap_app (i : ι) (V : Opens X) (hV : V ≤ U i) (s : M.obj (op V))
     (t : N.obj (op V)) :
     (gluedBilinearMap hU hP f hf).app (op V) s t = (f i).app V hV s t :=
@@ -286,21 +228,14 @@ theorem gluedBilinearMap_app (i : ι) (V : Opens X) (hV : V ≤ U i) (s : M.obj 
 
 end LocalBilinearMap
 
-/-- A bilinear map of presheaves of `𝒪`-modules commutes with restriction along inclusions of
-opens. This is `DCAG.BilinearMap.naturality` at an inclusion, read through
-`PresheafOfModules.resLE`. -/
+/-- A bilinear map of presheaves of modules is compatible with restriction. -/
 theorem bilinear_app_resLE {M N P : PresheafOfModules.{u} 𝒪} (β : DCAG.BilinearMap M N P)
     {V W : Opens X} (h : W ≤ V) (s : M.obj (op V)) (t : N.obj (op V)) :
     β.app (op W) (M.resLE h s) (N.resLE h t) = P.resLE h (β.app (op V) s t) :=
   (β.naturality (homOfLE h).op s t).symm
 
-/-! ### Local global sections of a presheaf of `𝒪`-modules -/
-
-/-- A *global section of a presheaf of `𝒪`-modules over an open subset `U` of `X`*: a section
-over every open `V` of `X` contained in `U`, compatible with all restriction maps.
-
-This is recorded in the style of `TopCat.Sheaf.LocalModuleHom`, for the same reason: an overlap
-of two members of a covering is then a single open of `X`. -/
+/-- A section of `M|_U`: sections of `M` over the open subsets `V ≤ U` that are compatible with
+restriction. -/
 structure LocalSectionData (M : PresheafOfModules.{u} 𝒪) (U : Opens X) where
   /-- The section over an open `V ≤ U`. -/
   app : ∀ (V : Opens X), V ≤ U → M.obj (op V)
@@ -312,12 +247,12 @@ namespace LocalSectionData
 
 variable {M : PresheafOfModules.{u} 𝒪} {ι : Type u} {U : ι → Opens X}
 
-/-- The local value of the glued section over `V`: the `i`-th local section over `V ⊓ U i`. -/
+/-- The restriction of `f i` to `V ⊓ U i`. -/
 def localValue (f : ∀ i, LocalSectionData M (U i)) (V : Opens X) (i : ι) :
     M.obj (op (V ⊓ U i)) :=
   (f i).app (V ⊓ U i) inf_le_right
 
-/-- The local values are compatible on the overlaps. -/
+/-- The sections `localValue f V i` agree on the intersections. -/
 theorem resLE_localValue_eq (f : ∀ i, LocalSectionData M (U i))
     (hf : ∀ (i j : ι) (V : Opens X) (hVi : V ≤ U i) (hVj : V ≤ U j),
       (f i).app V hVi = (f j).app V hVj)
@@ -332,52 +267,49 @@ variable (hU : ⨆ i, U i = ⊤)
   (hf : ∀ (i j : ι) (V : Opens X) (hVi : V ≤ U i) (hVj : V ≤ U j),
     (f i).app V hVi = (f j).app V hVj)
 
-/-- The glued section over `V`: the unique section of `M` over `V` whose restriction to each
-`V ⊓ U i` is the corresponding local value. -/
+/-- The section of `M` over `V` that restricts to `f i` on `V ⊓ U i`. -/
 noncomputable def gluedValue (V : Opens X) : M.obj (op V) :=
-  (existsUnique_gluing_of_isSheafPresheaf hM (fun i => V ⊓ U i) (fun _ => inf_le_left)
+  (existsUnique_gluing_of_isSheafPresheaf hM (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
     (le_iSup_inf hU V) (localValue f V)
-    (fun k l => resLE_localValue_eq f hf V k l inf_le_left inf_le_right)).choose
+    (fun k l ↦ resLE_localValue_eq f hf V k l inf_le_left inf_le_right)).choose
 
-/-- The defining property of `TopCat.Sheaf.LocalSectionData.gluedValue`. -/
+/-- The restriction of `gluedValue` to `V ⊓ U i` is `localValue f V i`. -/
 theorem resLE_gluedValue (V : Opens X) (i : ι) :
     M.resLE (inf_le_left : V ⊓ U i ≤ V) (gluedValue hU hM f hf V) = localValue f V i :=
-  (existsUnique_gluing_of_isSheafPresheaf hM (fun i => V ⊓ U i) (fun _ => inf_le_left)
+  (existsUnique_gluing_of_isSheafPresheaf hM (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
     (le_iSup_inf hU V) (localValue f V)
-    (fun k l => resLE_localValue_eq f hf V k l inf_le_left inf_le_right)).choose_spec.1 i
+    (fun k l ↦ resLE_localValue_eq f hf V k l inf_le_left inf_le_right)).choose_spec.1 i
 
-/-- `TopCat.Sheaf.LocalSectionData.gluedValue` is characterised by its defining property. -/
+/-- A section that restricts to `localValue f V i` on every `V ⊓ U i` is `gluedValue`. -/
 theorem eq_gluedValue {V : Opens X} (y : M.obj (op V))
     (hy : ∀ i, M.resLE (inf_le_left : V ⊓ U i ≤ V) y = localValue f V i) :
     y = gluedValue hU hM f hf V :=
-  eq_of_locally_eq_of_isSheafPresheaf hM (fun i => V ⊓ U i) (fun _ => inf_le_left)
-    (le_iSup_inf hU V) fun i => (hy i).trans (resLE_gluedValue hU hM f hf V i).symm
+  eq_of_locally_eq_of_isSheafPresheaf hM (fun i ↦ V ⊓ U i) (fun _ ↦ inf_le_left)
+    (le_iSup_inf hU V) fun i ↦ (hy i).trans (resLE_gluedValue hU hM f hf V i).symm
 
-/-- The glued sections are compatible with the restriction maps. -/
+/-- The sections `gluedValue` are compatible with restriction. -/
 theorem gluedValue_resLE {V W : Opens X} (hWV : W ≤ V) :
     M.resLE hWV (gluedValue hU hM f hf V) = gluedValue hU hM f hf W := by
-  refine eq_gluedValue hU hM f hf _ fun i => ?_
+  refine eq_gluedValue hU hM f hf _ fun i ↦ ?_
   have hk : W ⊓ U i ≤ V ⊓ U i := inf_le_inf_right (U i) hWV
   rw [resLE_inf_le_left_resLE hWV, resLE_gluedValue hU hM f hf V i, localValue, localValue,
     (f i).naturality inf_le_right hk]
 
-/-- On an open contained in a member of the covering, the glued section is that member's own
-local section. -/
+/-- For `V ≤ U i` the section `gluedValue` is that given by `f i`. -/
 theorem gluedValue_eq_app {i : ι} {V : Opens X} (hV : V ≤ U i) :
     gluedValue hU hM f hf V = (f i).app V hV :=
-  (eq_gluedValue hU hM f hf _ fun j => by
+  (eq_gluedValue hU hM f hf _ fun j ↦ by
     rw [localValue, (f i).naturality hV (inf_le_left : V ⊓ U j ≤ V),
       hf i j (V ⊓ U j) (inf_le_left.trans hV) inf_le_right]).symm
 
-/-- **The glued global section of a presheaf of `𝒪`-modules.** -/
+/-- The global section of `M` given by sections on the `U i` that agree on the intersections. -/
 noncomputable def gluedSections : M.sections :=
-  M.sectionsMk (fun Y => gluedValue hU hM f hf Y.unop) (by
+  M.sectionsMk (fun Y ↦ gluedValue hU hM f hf Y.unop) (by
     intro _Y _Z g
     rw [show g = (homOfLE (Quiver.Hom.unop g).le).op from Subsingleton.elim _ _]
     exact gluedValue_resLE hU hM f hf (Quiver.Hom.unop g).le)
 
-/-- The glued global section evaluates, over an open contained in `U i`, to the `i`-th local
-section there. -/
+/-- The restriction of the glued section to `U i` is `f i`. -/
 theorem gluedSections_eval (i : ι) (V : Opens X) (hV : V ≤ U i) :
     (gluedSections hU hM f hf).eval (op V) = (f i).app V hV :=
   gluedValue_eq_app hU hM f hf hV
@@ -385,5 +317,3 @@ theorem gluedSections_eval (i : ι) (V : Opens X) (hV : V ≤ U i) :
 end LocalSectionData
 
 end TopCat.Sheaf
-
-end

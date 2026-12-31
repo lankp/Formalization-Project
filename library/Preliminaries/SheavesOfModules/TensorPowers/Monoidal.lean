@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TensorPowers/Monoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -14,91 +15,30 @@ public import Preliminaries.Categories.Monoidal.TensorPow
 /-!
 # Integer tensor powers of an invertible object of a monoidal category
 
-Let `C` be a monoidal category and `L` an object of `C` carrying a two-sided tensor inverse
-`L'`, i.e. isomorphisms `L ⊗ L' ≅ 𝟙_ C` and `L' ⊗ L ≅ 𝟙_ C`. This file constructs the integer
-tensor powers `L ^⊗ n` for `n : ℤ`, together with the addition law
-`L ^⊗ n ⊗ L ^⊗ m ≅ L ^⊗ (n + m)`, and deduces that every power again has a two-sided tensor
-inverse, namely `L ^⊗ (-n)`.
-
-This is the category-theoretic core of Stacks Tag 01CU; the sibling file
-`library/Preliminaries/SheavesOfModules/TensorPowers/Basic.lean` instantiates it at
-`SheafOfModules` and the library's `AlgebraicGeometry.SheafOfModules.IsInvertible`.
-
 ## Main definitions
 
-* `DCAG.TensorPowers.TensorInverse`: a two-sided tensor inverse of an object, as data.
-* `CategoryTheory.MonoidalCategory.tensorPow`: the `n`-fold tensor product `(⋯ (𝟙_ ⊗ L) ⊗ ⋯) ⊗ L`,
-  for `n : ℕ`.
-* `DCAG.TensorPowers.intTensorPow`: the integer tensor power, `natTensorPow L n` in degree
-  `n ≥ 0` and `natTensorPow L' (-n)` in degree `n < 0`. This is Stacks Tag 01CU's explicit
-  formula, taken as the definition; `intTensorPow_natCast` and
-  `intTensorPow_neg_natCast_succ` record that it is.
-* `DCAG.TensorPowers.TensorInverse.succIso` and `DCAG.TensorPowers.TensorInverse.predIso`:
-  the one-step comparisons `L ^⊗ (n + 1) ≅ L ^⊗ n ⊗ L` and `L ^⊗ (n - 1) ≅ L ^⊗ n ⊗ L'`. These
-  are the only place where the inverse isomorphisms are used, and everything else is formal.
+* `DCAG.TensorPowers.TensorInverse`: a two-sided tensor inverse of `L`.
+* `DCAG.TensorPowers.intTensorPow`: the integer tensor power.
+* `DCAG.TensorPowers.zeroIso`: `L ^⊗ 0 ≅ 𝟙_ C`.
+* `DCAG.TensorPowers.oneIso`: `L ^⊗ 1 ≅ L`.
+* `DCAG.TensorPowers.reindex`: Reindexing.
+* `DCAG.TensorPowers.TensorInverse.succIso`: `L ^⊗ (n+1) ≅ L ^⊗ n ⊗ L`.
+* `DCAG.TensorPowers.TensorInverse.predIso`: `L ^⊗ (n-1) ≅ L ^⊗ n ⊗ L⁻¹`.
+* `DCAG.TensorPowers.TensorInverse.addNatIso`: the addition law for a nonnegative second exponent.
+* `DCAG.TensorPowers.TensorInverse.subNatIso`: the addition law for a nonpositive second exponent.
+* `DCAG.TensorPowers.TensorInverse.addIso`: the addition law for integer tensor powers.
+* `DCAG.TensorPowers.TensorInverse.tensorInversePow`: every integer tensor power of an invertible
+  object is invertible, the inverse of `L ^⊗ n` being `L ^⊗ (-n)`.
+* `DCAG.TensorPowers.tensorInverseOfTensorLeft`: Conversely, if tensoring on the left by `L` is an
+  equivalence then `L` has a two-sided tensor inverse, namely the image of the unit under the
+  inverse equivalence.
+* `DCAG.TensorPowers.TensorInverse.tensor`: a tensor product of two objects with two-sided tensor
+  inverses again has one.
 
 ## Main results
 
-* `DCAG.TensorPowers.TensorInverse.addIso`: **the addition law**
-  `L ^⊗ n ⊗ L ^⊗ m ≅ L ^⊗ (n + m)`, for all `n m : ℤ`.
-* `DCAG.TensorPowers.TensorInverse.tensorInversePow`: **every integer tensor power again has
-  a two-sided tensor inverse**, which is `L ^⊗ (-n)`.
-* `DCAG.TensorPowers.TensorInverse.isEquivalence_tensorLeft` and
-  `DCAG.TensorPowers.tensorInverseOfTensorLeft`: in a braided monoidal category, having a
-  two-sided tensor inverse is equivalent to `MonoidalCategory.tensorLeft` being an equivalence
-  of categories — the form in which invertibility is stated in this repository.
-* `DCAG.TensorPowers.TensorInverse.tensor`: a tensor product of two objects with two-sided
-  tensor inverses has one. This is the abstract form of clause (1) of Stacks Tag 01CT.
-
-## Implementation notes
-
-**Why the powers are not defined by iterating the equivalence.** Stacks Tag 01CU defines
-`L ^⊗ n` as the image of the unit under `n` applications of the autoequivalence
-`F ↦ F ⊗ L`, and Mathlib has `CategoryTheory.Equivalence.pow : (C ≌ C) → ℤ → (C ≌ C)` for
-exactly this. That route is not taken: `Equivalence.pow` ships only `pow_zero`,
-`pow_one` and `pow_neg_one`, has no `pow_add` and no successor lemma, and is applied nowhere in
-Mathlib. Since the addition law is the entire content of the definition, iterating the
-equivalence would still require an induction over `ℤ` crossing zero through the counit — the
-same work, carried out on a less convenient definition. So the explicit formula is taken as the
-definition and the addition law is proved from `succIso` and `predIso` by a single induction on
-the second exponent.
-
-**The shape of the induction.** `addIso` is *data*, so `Int.induction_on` is unavailable: it
-eliminates into `Prop`. Instead `addNatIso` and `subNatIso` recurse structurally on a natural
-number, and `addIso` splits `m : ℤ` into the two constructors with `rcases`, which compiles to
-`Int.casesOn` and so does eliminate into a type.
-
-**Transparency.** No transparency option is set, and none is needed: `natTensorPow` and
-`intTensorPow` are plain structural recursions, and the one place where the elaborator will not
-see through arithmetic on `Int` constructors — `Int.ofNat (k + 1) - 1`, whose reduction needs
-`Nat.sub 1 (k + 1)` for a variable `k` — is bridged by `reindex` with an `omega`-proved index
-equation rather than by relaxing transparency. `Int.ofNat k + 1`, `Int.negSucc k - 1` and
-`Int.negSucc (k + 1) + 1` all do reduce, so the corresponding cases of `succIso` and `predIso`
-are `Iso.refl`.
-
-**Universes.** Fully polymorphic: `C : Type u` with `[Category.{v} C]`, with `u` and `v`
-independent and no constraint between them.
-
-## What is not done
-
-The **associativity** constraint is now proved, in
-`StacksFrontier/AlgebraicGeometry/TensorPowerAssoc/IntegerAssoc.lean`:
-`DCAG.TensorPowers.TensorInverse.addIso_assoc` gives it for an arbitrary integer *tridegree*,
-carrying the snake compatibility `hs` of `L`'s two inverse laws as a hypothesis — which is free for
-an invertible sheaf of modules, `AlgebraicGeometry.SheafOfModules.tensorInverse_snake`. The snake
-itself at a tensor power is `DCAG.TensorPowers.TensorInverse.addIso_snake`.
-
-The **commutativity** constraint is still not proved, and it cannot be proved here in the bare form
-one might expect: `addIso 1 (-1)` is built from `predIso`, hence from `mulIso` alone, while
-`addIso (-1) 1` is built from `succIso`, hence from `mulIso'` alone, so rescaling `mulIso'` by an
-automorphism of the unit object breaks the equation while leaving everything else intact. Any
-statement of it must carry `hs`, exactly as `addIso_assoc` does.
-
-`DCAG.TensorPowers.TensorInverse` is data, not a `Prop`-valued class, so no two-sided tensor
-inverse is canonical here; the bridge to the existential `Prop` used in this repository is in
-the sibling file. No graded ring of sections is constructed — that is Stacks Tag 01CV. Its
-associativity input is now available (`addIso_assoc` above); what it still needs is the
-commutativity constraint.
+* `DCAG.TensorPowers.TensorInverse.isEquivalence_tensorLeft`: tensoring on the left by an object
+  with a two-sided tensor inverse is an equivalence.
 
 ## References
 
@@ -164,7 +104,7 @@ noncomputable def predIso (n : ℤ) :
   · cases k with
     | zero => exact Iso.refl _
     | succ k =>
-        exact reindex L h.inv (show ((k : ℤ) + 1) - 1 = (k : ℤ) by omega) ≪≫
+        exact reindex L h.inv (show ((k : ℤ) + 1) - 1 = (k : ℤ) by lia) ≪≫
           (α_ (tensorPow L k) L h.inv ≪≫ whiskerLeftIso _ h.mulIso ≪≫ ρ_ _).symm
   · exact Iso.refl _
 
@@ -173,25 +113,25 @@ noncomputable def predIso (n : ℤ) :
 noncomputable def addNatIso (n : ℤ) : (k : ℕ) →
     intTensorPow L h.inv n ⊗ intTensorPow L h.inv (k : ℤ) ≅
       intTensorPow L h.inv (n + (k : ℤ))
-  | 0 => ρ_ _ ≪≫ reindex L h.inv (by omega)
+  | 0 => ρ_ _ ≪≫ reindex L h.inv (by lia)
   | k + 1 =>
       whiskerLeftIso _ (h.succIso (k : ℤ)) ≪≫
         (α_ _ _ _).symm ≪≫ whiskerRightIso (addNatIso n k) L ≪≫
-          (h.succIso (n + (k : ℤ))).symm ≪≫ reindex L h.inv (by omega)
+          (h.succIso (n + (k : ℤ))).symm ≪≫ reindex L h.inv (by lia)
 
 /-- The addition law for a nonpositive second exponent. -/
 @[ega "0 5.4.4" "partial"]
 noncomputable def subNatIso (n : ℤ) : (k : ℕ) →
     intTensorPow L h.inv n ⊗ intTensorPow L h.inv (-(k : ℤ)) ≅
       intTensorPow L h.inv (n - (k : ℤ))
-  | 0 => ρ_ _ ≪≫ reindex L h.inv (by omega)
+  | 0 => ρ_ _ ≪≫ reindex L h.inv (by lia)
   | k + 1 =>
-      whiskerLeftIso _ (reindex L h.inv (show -((k : ℤ) + 1) = -(k : ℤ) - 1 by omega) ≪≫
+      whiskerLeftIso _ (reindex L h.inv (show -((k : ℤ) + 1) = -(k : ℤ) - 1 by lia) ≪≫
           h.predIso (-(k : ℤ))) ≪≫
         (α_ _ _ _).symm ≪≫ whiskerRightIso (subNatIso n k) h.inv ≪≫
-          (h.predIso (n - (k : ℤ))).symm ≪≫ reindex L h.inv (by omega)
+          (h.predIso (n - (k : ℤ))).symm ≪≫ reindex L h.inv (by lia)
 
-/-- **The addition law for integer tensor powers.** -/
+/-- The addition law for integer tensor powers. -/
 @[ega "0 5.4.4" "more general"]
 noncomputable def addIso (n m : ℤ) :
     intTensorPow L h.inv n ⊗ intTensorPow L h.inv m ≅ intTensorPow L h.inv (n + m) := by
@@ -199,14 +139,14 @@ noncomputable def addIso (n m : ℤ) :
   · exact h.addNatIso n k
   · exact whiskerLeftIso _ (reindex L h.inv
         (show (Int.negSucc k : ℤ) = -((k : ℤ) + 1) from Int.negSucc_eq k)) ≪≫
-      h.subNatIso n (k + 1) ≪≫ reindex L h.inv (by omega)
+      h.subNatIso n (k + 1) ≪≫ reindex L h.inv (by lia)
 
-/-- **Every integer tensor power of an invertible object is invertible**, the inverse of
-`L ^⊗ n` being `L ^⊗ (-n)`. -/
+/-- Every integer tensor power of an invertible object is invertible, the inverse of `L ^⊗ n` being
+`L ^⊗ (-n)`. -/
 noncomputable def tensorInversePow (n : ℤ) : TensorInverse (intTensorPow L h.inv n) where
   inv := intTensorPow L h.inv (-n)
-  mulIso := h.addIso n (-n) ≪≫ reindex L h.inv (by omega) ≪≫ zeroIso L h.inv
-  mulIso' := h.addIso (-n) n ≪≫ reindex L h.inv (by omega) ≪≫ zeroIso L h.inv
+  mulIso := h.addIso n (-n) ≪≫ reindex L h.inv (by lia) ≪≫ zeroIso L h.inv
+  mulIso' := h.addIso (-n) n ≪≫ reindex L h.inv (by lia) ≪≫ zeroIso L h.inv
 
 include h in
 /-- Tensoring on the left by an object with a two-sided tensor inverse is an equivalence. -/
@@ -224,8 +164,8 @@ section Braided
 
 variable [BraidedCategory C]
 
-/-- Conversely, if tensoring on the left by `L` is an equivalence then `L` has a two-sided
-tensor inverse, namely the image of the unit under the inverse equivalence. -/
+/-- Conversely, if tensoring on the left by `L` is an equivalence then `L` has a two-sided tensor
+inverse, namely the image of the unit under the inverse equivalence. -/
 noncomputable def tensorInverseOfTensorLeft (L : C) [(tensorLeft L).IsEquivalence] :
     TensorInverse L where
   inv := (tensorLeft L).inv.obj (𝟙_ C)

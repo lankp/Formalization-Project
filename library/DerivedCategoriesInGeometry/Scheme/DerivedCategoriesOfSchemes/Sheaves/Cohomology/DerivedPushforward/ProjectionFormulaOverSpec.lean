@@ -2,101 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/ProjectionFormulaOverSpec.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensorAnyModel
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.SupportedComplexes.SupportedSectionsDirectSums
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaStrictlyPerfect
-public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaUnitShifts
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Coproducts
 public import Preliminaries.MoreOnAlgebra.Devissage.NatTransOnDerivedModulesByShifts
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
 
 /-!
-# [Stacks, Tag 08EU] over an affine base of the form `Spec R`
+# The projection formula over `Spec R`
 
-Let `p : V ⟶ Spec R` be a quasi-compact and quasi-separated morphism of schemes and let `E` be an
-object of `D_QCoh(𝒪_V)`.  Then the projection-formula morphism of [Stacks, Tag 0B53]
+Let `p : V ⟶ Spec R` be a quasi-compact and quasi-separated morphism of schemes.  For `E` in
+`D_QCoh(𝒪_V)` and `A` in `D_QCoh(𝒪_{Spec R})`, the map `Rp_* E ⊗ A ⟶ Rp_*(E ⊗ Lp^* A)` is an
+isomorphism.  This is the affine case of [Stacks, Tag 08EU].
 
-`R p_* E ⊗^𝐋_{𝒪_{Spec R}} A ⟶ R p_*(E ⊗^𝐋_{𝒪_V} L p^* A)`
+## Main definitions
 
-is an isomorphism for every `A` in `D_QCoh(𝒪_{Spec R})`.  This is the heart of the source's proof
-of [Stacks, Tag 08EU]: the dévissage in `A`.
+* `DCAG.Cohomology.DerivedProjectionFormula.tildeD`: the functor `D(R) ⥤ D(𝒪_{Spec R})` of
+  associated sheaves.
 
 ## Main results
 
-* `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_spec`: the statement
-  above.
-* `DCAG.Cohomology.DerivedProjectionFormula.isIso_app_of_devissage`: the dévissage of
-  [Stacks, Tag 09PB] in the shape used here — a morphism of exact functors, precomposed with a
-  functor out of `D(R)` under which the two composites commute with direct sums, is invertible
-  on the whole image of that functor as soon as it is invertible at the shifts of `R`.
-
-## Implementation notes
-
-The two sides are the functors
-`DCAG.Cohomology.ProjectionFormulaPerfect.projectionFormulaSource` and
-`projectionFormulaTarget` of `A`, and the morphism between them is
-`projectionFormulaTransformation`.  The dévissage is
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_shifts_of_regularModule`
-([Stacks, Tag 09PB]), entered through `isIso_app_of_devissage`, and it is run not on
-`D_QCoh(𝒪_{Spec R})` but along the functor
-
-`Φ = (tilde R).mapDerivedCategory : D(R) ⥤ D(𝒪_{Spec R})`
-
-of [Stacks, Tag 06Z0].  Every object of `D_QCoh(𝒪_{Spec R})` is in the image of `Φ` up to
-isomorphism — `AlgebraicGeometry.StandardModel.exists_iso_mapDerivedCategory`, which is the
-essential surjectivity half of Tag 06Z0 at the standard model of the derived category — and
-invertibility of the projection-formula morphism depends on its target only through its
-isomorphism class, so running the dévissage along `Φ` is enough.  Doing it this way means the
-quasi-coherent subcategory never has to carry a triangulated structure: it appears only inside
-the proof that `Φ` commutes with direct sums.
-
-*Exactness.*  `Φ` is `Functor.mapDerivedCategory` of an exact functor, and the exactness of the
-two sides is `DCAG.Cohomology.ProjectionFormulaPerfect`'s `projectionFormulaTargetCommShift`
-and `projectionFormulaTarget_isTriangulated` together with the shift compatibility and exactness
-of tensoring with a fixed object ([Stacks, Tag 06YU]).
-
-*Commutation with arbitrary direct sums.*  `Φ` commutes with them because it is the equivalence
-of Tag 06Z0 followed by the inclusion of `D_QCoh(𝒪_{Spec R})`, which is closed under direct sums
-([Stacks, Tag 08DT]).  For the source side the remaining factor is the derived tensor product's,
-`DCAG.DerivedTensor.RingedSite.preservesColimitsOfShape_discrete_derivedTensorProductFunctor`.
-For the target side the three factors are taken in turn: `L p^*` is a left adjoint;
-`E ⊗^𝐋_{𝒪_V} -` again commutes with direct sums; and `R p_*` does so on `D_QCoh(𝒪_V)` by
-[Stacks, Tag 08DZ].  The last step is why the middle of the composite is corestricted to
-`D_QCoh(𝒪_V)`, which is legitimate because `L p^*` preserves quasi-coherent cohomology
-([Stacks, Tag 08DW] part (1)) and so does the derived tensor product ([Stacks, Tag 08DX]
-part (1), at the standard model by
-`DCAG.Duality.isQuasicoherent_homology_derivedTensor_anyModel`).
-
-*The base case* is the one the source calls clear: at `A = 𝒪_{Spec R}[0]⟦n⟧` the morphism is
-invertible with no hypothesis at all, by
-`DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_unitShift`.
-Derived sheafification carries the regular module in degree zero to the structure sheaf in degree
-zero — `AlgebraicGeometry.tildeSelf` is the identity — and carries shifts to shifts, which is
-`tildeDUnitShiftIso` below.
-
-**Why the dévissage and the plumbing are entered through explicit-argument wrappers.**
-`projectionFormulaSource` and `projectionFormulaTarget` are `abbrev`s whose arguments include the
-`HasSheafify` instances of the two spaces, and a local instance declared at the folded spelling
-is not found by instance search against a goal that prints identically.  Inside
-`isIso_app_of_devissage` and
-`preservesColimitsOfShape_comp'` the functors are plain variables, so there is nothing to unfold
-and every instance is found on the nose; the caller supplies the exactness and direct-sum data as
-terms, which are checked by conversion rather than by instance search.
+* `DCAG.Cohomology.DerivedProjectionFormula.isIso_app_of_devissage`: a morphism of exact functors
+  on `D(R)` that preserve direct sums is an isomorphism if it is one at the shifts of `R`.
+* `DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_spec`: the projection
+  formula.
 
 ## References
 
+* [Stacks Project, Tag 08DT](https://stacks.math.columbia.edu/tag/08DT)
 * [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
-* [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
-* [Stacks Project, Tag 08DX](https://stacks.math.columbia.edu/tag/08DX)
-* [Stacks Project, Tag 08DZ](https://stacks.math.columbia.edu/tag/08DZ)
 * [Stacks Project, Tag 09PB](https://stacks.math.columbia.edu/tag/09PB)
 -/
 
@@ -115,15 +58,14 @@ namespace DCAG.Cohomology.DerivedProjectionFormula
 
 attribute [local instance 100000] HasDerivedCategory.standard
 
-/-! ### Explicit-argument forms of two pieces of plumbing -/
+/-! ### Direct sums and exact functors -/
 
-section Plumbing
+section DirectSums
 
 variable {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C₂] [Category* C₃]
   {J : Type*} [Category J]
 
-/-- Composition of two functors preserving `J`-indexed colimits, with the two preservations as
-explicit arguments.  See the module docstring for why the instance form will not do. -/
+/-- The composite of two functors that preserve colimits of shape `J` preserves them. -/
 theorem preservesColimitsOfShape_comp' (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
     (hF : PreservesColimitsOfShape J F) (hG : PreservesColimitsOfShape J G) :
     PreservesColimitsOfShape J (F ⋙ G) :=
@@ -131,8 +73,7 @@ theorem preservesColimitsOfShape_comp' (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
   let := hG
   comp_preservesColimitsOfShape F G
 
-/-- A functor preserves `J`-indexed colimits as soon as its composite with a functor reflecting
-them does, with both inputs as explicit arguments. -/
+/-- If `F ⋙ G` preserves and `G` reflects colimits of shape `J`, then `F` preserves them. -/
 theorem preservesColimitsOfShape_of_reflects' (F : C₁ ⥤ C₂) (G : C₂ ⥤ C₃)
     (hG : ReflectsColimitsOfShape J G) (hFG : PreservesColimitsOfShape J (F ⋙ G)) :
     PreservesColimitsOfShape J F :=
@@ -140,18 +81,11 @@ theorem preservesColimitsOfShape_of_reflects' (F : C₁ ⥤ C₂) (G : C₂ ⥤ 
   let := hFG
   preservesColimitsOfShape_of_reflects_of_preserves F G
 
-end Plumbing
+end DirectSums
 
-/-- **The dévissage of [Stacks, Tag 09PB], along a functor out of `D(R)`, with every input
-explicit.**  Let `Φ : D(R) ⥤ 𝒞` and `α : F ⟶ G` with `F, G : 𝒞 ⥤ D` be exact, and suppose the
-two composites `Φ ⋙ F` and `Φ ⋙ G` commute with direct sums indexed by any type of the module
-universe.  If `α` is invertible at `Φ(R[0]⟦n⟧)` for every integer `n`, then it is invertible at
-`Φ(M)` for every `M` in `D(R)`.
-
-This is
-`DCAG.CategoryTheory.ComponentwiseInvertibility.isIso_app_of_shifts_of_regularModule` applied
-to `α` whiskered by `Φ`, with the exactness and direct-sum data taken as explicit arguments
-rather than as instances. -/
+/-- Let `Φ` be an exact functor on `D(A)` and `α : F ⟶ G` a morphism of exact functors such that `Φ
+⋙ F` and `Φ ⋙ G` preserve direct sums.  If `α` is an isomorphism at `Φ(A[n])` for all `n`, then it
+is one at `Φ(M)` for every `M` in `D(A)`.  See [Stacks, Tag 09PB]. -/
 theorem isIso_app_of_devissage
     {C₀ : Type*} [Category* C₀] [Abelian C₀] [HasDerivedCategory.{w} C₀]
     {A : Type u} [Ring A] [Small.{u} A]
@@ -183,55 +117,43 @@ theorem isIso_app_of_devissage
 
 /-! ### The quasi-coherent subcategory -/
 
-/-- `D_QCoh(𝒪_W)` for a scheme `W`, as a property of objects of `D(𝒪_W)`: the objects all of
-whose cohomology sheaves are quasi-coherent.  The ambient category is left to be inferred, which
-is the spelling the standard-model instances are stated at. -/
+/-- The complexes of `𝒪_W`-modules with quasi-coherent cohomology. -/
 abbrev derivedQCoh (W : Scheme.{u}) :=
   DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent W.ringCatSheaf)
 
-/-- **`D_QCoh(𝒪_W)` is closed under `I`-indexed direct sums**, [Stacks, Tag 08DT]. -/
+/-- `D_QCoh(𝒪_W)` is closed under direct sums ([Stacks, Tag 08DT]). -/
 theorem derivedQCoh_isClosedUnderCoproducts (W : Scheme.{u}) (I : Type u) :
     (derivedQCoh W).IsClosedUnderColimitsOfShape (Discrete I) :=
   DCAG.Cohomology.SupportedComplexes.quasicoherentDerivedProperty_isClosedUnderCoproducts W I
 
-/-- The inclusion of `D_QCoh(𝒪_W)` in `D(𝒪_W)` preserves `I`-indexed direct sums, `D_QCoh(𝒪_W)`
-being closed under them. -/
+/-- The inclusion of `D_QCoh(𝒪_W)` in `D(𝒪_W)` preserves direct sums. -/
 theorem preservesColimitsOfShape_discrete_derivedQCoh_ι (W : Scheme.{u}) (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (derivedQCoh W).ι := by
   have := derivedQCoh_isClosedUnderCoproducts W I
   infer_instance
 
-/-- The inclusion of `D_QCoh(𝒪_W)` in `D(𝒪_W)` reflects `I`-indexed direct sums. -/
+/-- The inclusion of `D_QCoh(𝒪_W)` in `D(𝒪_W)` reflects direct sums. -/
 theorem reflectsColimitsOfShape_discrete_derivedQCoh_ι (W : Scheme.{u}) (I : Type u) :
     ReflectsColimitsOfShape (Discrete I) (derivedQCoh W).ι := by
   have := derivedQCoh_isClosedUnderCoproducts W I
   infer_instance
 
-/-! ### Derived sheafification at the standard model -/
+/-! ### Associated sheaves -/
 
 variable (R : CommRingCat.{u})
 
-/-- **Derived sheafification `D(R) ⥤ D(𝒪_{Spec R})`** at the standard model of the derived
-category: the functor induced on derived categories by the exact functor `M ↦ M^~` of
-[Stacks, Tag 01I7], with its target read in the spelling of `𝒪_{Spec R}`-modules that the
-projection-formula morphism of [Stacks, Tag 0B53] is stated at. -/
+/-- The functor `D(R) ⥤ D(𝒪_{Spec R})` induced by the associated sheaf of a module. -/
 abbrev tildeD : DerivedCategory (ModuleCat.{u} R) ⥤
     DerivedCategory (SheafOfModules.{u} (structureSheafRing (Spec R).toRingedSpace)) :=
   (tilde.functor R).mapDerivedCategory
 
-/-- **Derived sheafification commutes with `I`-indexed direct sums.**  It is the equivalence
-`D(R) ≌ D_QCoh(𝒪_{Spec R})` of [Stacks, Tag 06Z0] followed by the inclusion of
-`D_QCoh(𝒪_{Spec R})`, and the latter is closed under direct sums. -/
+/-- The functor `D(R) ⥤ D(𝒪_{Spec R})` of associated sheaves preserves direct sums. -/
 theorem preservesColimitsOfShape_discrete_tildeD (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (tildeD R) :=
   preservesColimitsOfShape_comp' (derivedTilde R) (derivedQCoh (Spec R)).ι inferInstance
     (preservesColimitsOfShape_discrete_derivedQCoh_ι (Spec R) I)
 
-/-- **Derived sheafification carries the regular module in degree zero to the structure sheaf in
-degree zero.**  The shrunken copy of `R` is identified with `R` by `Shrink.linearEquiv`, the
-single functors are exchanged by `CategoryTheory.Functor.mapDerivedCategorySingleFunctor`, and
-`AlgebraicGeometry.tildeSelf` — which is the identity — identifies the sheaf associated to `R`
-with the structure sheaf. -/
+/-- The sheaf of the module `R` is the structure sheaf of `Spec R`. -/
 def tildeDUnitIso :
     (tildeD R).obj ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
         (ModuleCat.of (R : Type u) (Shrink.{u} (R : Type u)))) ≅
@@ -243,8 +165,7 @@ def tildeDUnitIso :
       (ModuleCat.of (R : Type u) (R : Type u)) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso AlgebraicGeometry.tildeSelf
 
-/-- **Derived sheafification carries every shift of the regular module in degree zero to the
-corresponding shift of the structure sheaf in degree zero**, sheafification being exact. -/
+/-- The complex of sheaves of a shift of `R` is this shift of the structure sheaf. -/
 def tildeDUnitShiftIso (n : ℤ) :
     (tildeD R).obj (((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
         (ModuleCat.of (R : Type u) (Shrink.{u} (R : Type u))))⟦n⟧) ≅
@@ -254,7 +175,7 @@ def tildeDUnitShiftIso (n : ℤ) :
         (ModuleCat.of (R : Type u) (Shrink.{u} (R : Type u)))) ≪≫
     (shiftFunctor _ n).mapIso (tildeDUnitIso R)
 
-/-! ### The dévissage over an affine base -/
+/-! ### The projection formula -/
 
 section Main
 
@@ -264,34 +185,29 @@ variable {V : Scheme.{u}} (p : V ⟶ Spec R) [QuasiCompact p] [QuasiSeparated p]
     (SheafOfModules.{u} (structureSheafRing V.toRingedSpace)) j).obj E).IsQuasicoherent)
 
 omit [QuasiCompact p] [QuasiSeparated p] in
-/-- `L p^*` commutes with direct sums, being a left adjoint. -/
+/-- `Lp^*` preserves direct sums. -/
 theorem preservesColimitsOfShape_discrete_derivedPullback (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (derivedPullback p.toLRSHom.toShHom) := by
   have : (derivedPullback p.toLRSHom.toShHom).IsLeftAdjoint :=
     (derivedAdjunction p.toLRSHom.toShHom).isLeftAdjoint
   infer_instance
 
-/-- The middle of the target functor, `A ↦ E ⊗^𝐋_{𝒪_V} L p^* A`, corestricted to `D_QCoh(𝒪_V)`.
-It lands there because `L p^*` preserves quasi-coherent cohomology ([Stacks, Tag 08DW] part (1))
-and so does the derived tensor product with an object of `D_QCoh(𝒪_V)` ([Stacks, Tag 08DX]
-part (1)). -/
+/-- The functor `A ↦ E ⊗ Lp^* A` from `D_QCoh(𝒪_{Spec R})` to `D_QCoh(𝒪_V)`. -/
 def targetLift :
     (derivedQCoh (Spec R)).FullSubcategory ⥤ (derivedQCoh V).FullSubcategory :=
   ObjectProperty.lift _
     ((derivedQCoh (Spec R)).ι ⋙ derivedPullback p.toLRSHom.toShHom ⋙
       (derivedTensorProductFunctor V.toRingedSpace.sheaf).obj E)
-    (fun A j => DCAG.Duality.isQuasicoherent_homology_derivedTensor_anyModel V E
+    (fun A j ↦ DCAG.Duality.isQuasicoherent_homology_derivedTensor_anyModel V E
       ((derivedPullback p.toLRSHom.toShHom).obj A.obj) hE
-      (fun k => DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel p A.obj
-        (fun m => A.property m) k) j)
+      (fun k ↦ DCAG.Duality.isQuasicoherent_homology_derivedPullback_anyModel p A.obj
+        (fun m ↦ A.property m) k) j)
 
 include hE
 
 omit [QuasiCompact p] [QuasiSeparated p] in
-/-- `A ↦ E ⊗^𝐋_{𝒪_V} L p^* A`, corestricted to `D_QCoh(𝒪_V)`, preserves `I`-indexed direct
-sums: its composite with the inclusion of `D_QCoh(𝒪_V)` is the inclusion of `D_QCoh(𝒪_{Spec R})`
-followed by `L p^*` and by `E ⊗^𝐋_{𝒪_V} -`, all three of which do, and the inclusion of
-`D_QCoh(𝒪_V)` reflects them. -/
+/-- The functor `A ↦ E ⊗ Lp^* A` from `D_QCoh(𝒪_{Spec R})` to `D_QCoh(𝒪_V)` preserves direct sums.
+-/
 theorem preservesColimitsOfShape_discrete_targetLift (I : Type u) :
     PreservesColimitsOfShape (Discrete I) (targetLift R p E hE) :=
   preservesColimitsOfShape_of_reflects' (targetLift R p E hE) (derivedQCoh V).ι
@@ -306,10 +222,7 @@ theorem preservesColimitsOfShape_discrete_targetLift (I : Type u) :
         (preservesColimitsOfShape_discrete_derivedTensorProductFunctor
           V.toRingedSpace.sheaf I E)))
 
-/-- Derived sheafification followed by the target functor of the projection-formula morphism
-preserves `I`-indexed direct sums.  Sheafification factors through `D_QCoh(𝒪_{Spec R})`, where
-the target functor is the corestriction above followed by `R p_*` on `D_QCoh(𝒪_V)`, which
-commutes with direct sums by [Stacks, Tag 08DZ]. -/
+/-- The functor `M ↦ Rp_*(E ⊗ Lp^* M̃)` on `D(R)` preserves direct sums. -/
 theorem preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaTarget (I : Type u) :
     PreservesColimitsOfShape (Discrete I)
       (tildeD R ⋙ projectionFormulaTarget p.toLRSHom.toShHom E) :=
@@ -325,8 +238,7 @@ theorem preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaTarget (I
 omit hE
 
 omit [QuasiCompact p] [QuasiSeparated p] in
-/-- Derived sheafification followed by the source functor of the projection-formula morphism
-preserves `I`-indexed direct sums: both factors do. -/
+/-- The functor `M ↦ Rp_* E ⊗ M̃` on `D(R)` preserves direct sums. -/
 theorem preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaSource (I : Type u) :
     PreservesColimitsOfShape (Discrete I)
       (tildeD R ⋙ projectionFormulaSource p.toLRSHom.toShHom E) :=
@@ -337,9 +249,8 @@ theorem preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaSource (I
 
 include hE
 
-/-- **[Stacks, Tag 08EU] at every derived sheafification over `Spec R`.**  For a quasi-compact
-and quasi-separated `p : V ⟶ Spec R`, an `E` in `D_QCoh(𝒪_V)` and an arbitrary `M` in `D(R)`, the
-projection-formula morphism of [Stacks, Tag 0B53] is invertible at `M^~`. -/
+/-- For `E` in `D_QCoh(𝒪_V)` and `M` in `D(R)`, the map `Rp_* E ⊗ M̃ ⟶ Rp_*(E ⊗ Lp^* M̃)` is an
+isomorphism. -/
 theorem isIso_projectionFormulaMap_tildeD_obj (M : DerivedCategory (ModuleCat.{u} R)) :
     IsIso (projectionFormulaMap p.toLRSHom.toShHom E ((tildeD R).obj M)) := by
   refine isIso_app_of_devissage (tildeD R)
@@ -351,33 +262,24 @@ theorem isIso_projectionFormulaMap_tildeD_obj (M : DerivedCategory (ModuleCat.{u
     (projectionFormulaTargetCommShift p.toLRSHom.toShHom E)
     ((canonicalDerivedTensorProduct (Spec R).toRingedSpace.sheaf).exact_right _)
     (projectionFormulaTarget_isTriangulated p.toLRSHom.toShHom E)
-    (fun I => preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaSource R p E I)
-    (fun I => preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaTarget R p E hE I)
-    (projectionFormulaTransformation p.toLRSHom.toShHom E) (fun n => ?_) M
+    (fun I ↦ preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaSource R p E I)
+    (fun I ↦ preservesColimitsOfShape_discrete_tildeD_comp_projectionFormulaTarget R p E hE I)
+    (projectionFormulaTransformation p.toLRSHom.toShHom E) (fun n ↦ ?_) M
   exact isIso_projectionFormulaMap_of_iso_right p.toLRSHom.toShHom E
     (tildeDUnitShiftIso R n).symm
     (isIso_projectionFormulaMap_unitShift p.toLRSHom.toShHom E n)
 
-/-- **[Stacks, Tag 08EU] over an affine base of the form `Spec R`.**  For a quasi-compact and
-quasi-separated morphism of schemes `p : V ⟶ Spec R`, an object `E` of `D_QCoh(𝒪_V)` and an
-object `A` of `D_QCoh(𝒪_{Spec R})`, the projection-formula morphism of [Stacks, Tag 0B53]
-
-`R p_* E ⊗^𝐋_{𝒪_{Spec R}} A ⟶ R p_*(E ⊗^𝐋_{𝒪_V} L p^* A)`
-
-is an isomorphism.
-
-This is the source's dévissage in `A`: both sides are exact functors of `A` commuting with
-arbitrary direct sums, every object of `D_QCoh(𝒪_{Spec R})` is a derived sheafification by
-[Stacks, Tag 06Z0], and at the shifts of the structure sheaf the morphism is invertible with no
-hypothesis. -/
+/-- Let `p : V ⟶ Spec R` be quasi-compact and quasi-separated.  For `E` in `D_QCoh(𝒪_V)` and `A` in
+`D_QCoh(𝒪_{Spec R})`, the map `Rp_* E ⊗ A ⟶ Rp_*(E ⊗ Lp^* A)` is an isomorphism.  This is a case of
+[Stacks, Tag 08EU]. -/
 theorem isIso_projectionFormulaMap_of_spec
     (A : DerivedCategory (SheafOfModules.{u} (structureSheafRing (Spec R).toRingedSpace)))
     (hA : ∀ j : ℤ, ((DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (structureSheafRing (Spec R).toRingedSpace)) j).obj
         A).IsQuasicoherent) :
     IsIso (projectionFormulaMap p.toLRSHom.toShHom E A) := by
-  obtain ⟨M, ⟨eM⟩⟩ := AlgebraicGeometry.StandardModel.exists_iso_mapDerivedCategory R A
-    (fun j => hA j)
+  obtain ⟨M, ⟨eM⟩⟩ := AlgebraicGeometry.exists_iso_tilde_mapDerivedCategory R A
+    (fun j ↦ hA j)
   exact isIso_projectionFormulaMap_of_iso_right p.toLRSHom.toShHom E eM
     (isIso_projectionFormulaMap_tildeD_obj R p E hE M)
 

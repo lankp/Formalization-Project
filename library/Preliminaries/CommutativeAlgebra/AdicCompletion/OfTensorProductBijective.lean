@@ -2,26 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/OfTensorProductBijective.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The tensor-product comparison for a finite module, in an arbitrary universe
-
-For a finite module `M` over a Noetherian ring `R`, the canonical map
-`AdicCompletion I R ⊗[R] M → AdicCompletion I M` is bijective.
-
-Mathlib's `AdicCompletion.ofTensorProduct_bijective_of_finite_of_isNoetherian` states this for `M`
-in the same universe as `R`; here `M` may live in any universe.
+# The completion of a finite module as a tensor product
 
 ## Main results
 
-* `AdicCompletion.bijective_ofTensorProduct`: for a finite module `M` over a Noetherian ring `R`,
-  `AdicCompletion.ofTensorProduct I M` is bijective.
+* `AdicCompletion.bijective_ofTensorProduct`: for a finite module `M` over a Noetherian ring `R`, in
+  any universe, the map `AdicCompletion I R ⊗[R] M → AdicCompletion I M` is bijective.
 -/
 
 @[expose] public section
@@ -30,10 +24,9 @@ open TensorProduct
 
 namespace AdicCompletion
 
-/-- For a finite module `M` over a Noetherian ring `R`, the canonical map
-`AdicCompletion I R ⊗[R] M → AdicCompletion I M` is bijective. Unlike
-`AdicCompletion.ofTensorProduct_bijective_of_finite_of_isNoetherian`, `M` may live in any
-universe. -/
+/-- For a finite module `M` over a Noetherian ring `R`, the map
+`AdicCompletion I R ⊗[R] M → AdicCompletion I M` is bijective. Mathlib has it for `M` in the
+universe of `R`. -/
 @[ega "0 7.7.8" "B = Â"]
 theorem bijective_ofTensorProduct {R : Type*} [CommRing R] [IsNoetherianRing R]
     (I : Ideal R) (M : Type*) [AddCommGroup M] [Module R M] [Module.Finite R M] :

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/PrecompQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,26 +11,15 @@ public import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 /-!
 # Left derived functors along a localization that factors through a quotient
 
-Mathlib's `CategoryTheory.Functor.isRightKanExtension_iff_precomp` compares a right Kan
-extension along `L : C ⥤ D` with the one along `G ⋙ L` when `G` is an *equivalence*. The
-situation this file covers is the other one that occurs for differential graded modules: `G` is
-a quotient functor `q : C' ⥤ C`, which is not an equivalence, but for which precomposition of
-natural transformations, `(whiskeringLeft C' C H).obj q`, is fully faithful. That is exactly
-enough for the comparison, because the index category of the Kan extension only sees
-`CostructuredArrow` along that whiskering.
-
-The consequence this file is written for: a total left derived functor along `L` for `W` is the
-total left derived functor along `q ⋙ L` for any class `W'` that `q ⋙ L` localizes. For
-differential graded modules `q` is the quotient by homotopy, `L` is the localization of the
-homotopy category at the quasi-isomorphisms, and `W'` is the class of quasi-isomorphisms of
-differential graded modules.
+Let `q : C' ⥤ C` be a functor such that precomposition with `q` is fully faithful on natural
+transformations of functors to `H`, and let `L : C ⥤ D` be a functor.
 
 ## Main results
 
-* `CategoryTheory.Functor.isRightKanExtension_precomp_whiskering`: a right Kan extension along
-  `L` is one along `q ⋙ L`, when precomposition with `q` is fully faithful.
-* `CategoryTheory.Functor.isLeftDerivedFunctor_precomp_whiskering`: **the same for total left
-  derived functors**, with the class of morphisms replaced by one that `q ⋙ L` localizes.
+* `CategoryTheory.Functor.isRightKanExtension_precomp_whiskering`: a right Kan extension along `L`
+  is one along `q ⋙ L`.
+* `CategoryTheory.Functor.isLeftDerivedFunctor_precomp_whiskering`: the same for left derived
+  functors.
 -/
 
 @[expose] public section
@@ -44,8 +33,8 @@ universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 variable {C : Type u₁} {C' : Type u₂} {D : Type u₃} {H : Type u₄}
   [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} D] [Category.{v₄} H]
 
-/-- **A right Kan extension along `L` is a right Kan extension along `q ⋙ L`**, as soon as
-precomposition with `q` is fully faithful on natural transformations with values in `H`. -/
+/-- If precomposition with `q` is fully faithful on natural transformations of functors to `H`, then
+a right Kan extension along `L` with values in `H` is one along `q ⋙ L`. -/
 theorem isRightKanExtension_precomp_whiskering (q : C' ⥤ C)
     [((whiskeringLeft C' C H).obj q).Full] [((whiskeringLeft C' C H).obj q).Faithful]
     {L : C ⥤ D} {F : C ⥤ H} (LF : D ⥤ H) (α : L ⋙ LF ⟶ F) [LF.IsRightKanExtension α] :
@@ -59,9 +48,9 @@ theorem isRightKanExtension_precomp_whiskering (q : C' ⥤ C)
       (IsTerminal.equivOfIso (CostructuredArrow.isoMk (Iso.refl _)))
   exact ⟨⟨e (isUniversalOfIsRightKanExtension LF α)⟩⟩
 
-/-- **A total left derived functor along `L` is a total left derived functor along `q ⋙ L`**,
-for any class of morphisms of `C'` that `q ⋙ L` localizes, as soon as precomposition with `q`
-is fully faithful on natural transformations with values in `H`. -/
+/-- If precomposition with `q` is fully faithful on natural transformations of functors to `H`, then
+a left derived functor along `L` with values in `H` is one along `q ⋙ L`, for every class `W'` at
+which `q ⋙ L` is a localization. -/
 theorem isLeftDerivedFunctor_precomp_whiskering (q : C' ⥤ C)
     [((whiskeringLeft C' C H).obj q).Full] [((whiskeringLeft C' C H).obj q).Faithful]
     {L : C ⥤ D} {F : C ⥤ H} (LF : D ⥤ H) (α : L ⋙ LF ⟶ F)

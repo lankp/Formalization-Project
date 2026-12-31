@@ -56,8 +56,9 @@ theorem _root_.IsLocalCompleteIntersection.isReduced {k S : Type*} [Field k] [Co
     obtain ⟨s, hs, hg⟩ := h
     exact .of_span_eq_top_target s hs fun g hgs ↦ (hg g hgs).finiteType
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
-  refine (isReduced_iff_hasR0_and_hasS1 S).2
-    ⟨fun p _ hp ↦ hr p (Ideal.height_eq_zero_iff.1 hp), fun p _ ↦ (min_le_right _ _).trans ?_⟩
+  refine (isReduced_iff_hasPropertyRk_zero_and_hasS1 S).2
+    ⟨fun p _ hp ↦ hr p (Ideal.height_eq_zero_iff.1 (by simpa using hp)),
+      fun p _ ↦ (min_le_right _ _).trans ?_⟩
   have h1 := h.isMaximalCohenMacaulay_localization p
   rw [Module.IsMaximalCohenMacaulay, IsLocalization.AtPrime.ringKrullDim_eq_height p] at h1
   have h2 : Module.depthSup (Localization.AtPrime p)

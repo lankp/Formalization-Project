@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/TotalFractionRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Flat.TowerLTensor
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Mathlib.CategoryTheory.Presentable.Directed
@@ -43,43 +46,19 @@ public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Descent
 public import Preliminaries.CommutativeAlgebra.MinimalPrimes.Reduced
 
 /-!
-# The total ring of fractions and its integral closure
+# The integral closure in the total ring of fractions
 
-Normalizing a reduced scheme over an affine open `Spec A` amounts to taking the integral
-closure of `A` inside its total ring of fractions. This module assembles the ring theory that
-computation needs.
-
-Three steps. First, if every quasi-compact open of a scheme has finitely many irreducible
-components, then a ring presenting an affine open has finitely many minimal primes. Second,
-for a reduced ring with finitely many minimal primes the total ring of fractions is the
-product, over those primes, of the fraction fields of the corresponding quotients. Third, the
-integral closure of the ring in that product is the product of the integral closures of those
-quotients in their fraction fields.
+The total ring of fractions of a reduced ring `A` with finitely many minimal primes `p` is the
+product of the fraction fields of the rings `A ⧸ p`, and the integral closure of `A` in it is the
+product of the integral closures of the rings `A ⧸ p` in their fraction fields.
 
 ## Main results
 
-* `AlgebraicGeometry.finite_minimalPrimes_of_affine_open`: a ring presenting an affine open of
-  such a scheme has finitely many minimal primes.
-* `minimalPrimes.totalFractionRing_algEquiv_pi_fractionRing_quotient`: the product
-  decomposition of the total ring of fractions.
-* `minimalPrimes.integralClosure_fractionRing_algEquiv_pi_quotient`: the product decomposition
-  of the integral closure.
-
-## Implementation notes
-
-The identification `Spec A = U` is an isomorphism from `Spec A` to the open subscheme attached
-to `U`, and finiteness of the irreducible components of an open is stated for its underlying
-subtype. The conclusion uses the set `minimalPrimes A`, so it can be enumerated by a finite
-type whenever a later result needs a list of the primes. The source assumes that the scheme is
-reduced, but neither the argument nor the conclusion of the first result uses that, so it is
-stated without it.
-
-The products are indexed by the subtype `minimalPrimes A` rather than by a chosen enumeration.
-Each factor carries its canonical `A`-algebra structure, through the quotient map and then the
-fraction-ring map, so the equivalences record that the decompositions commute with the
-canonical maps out of `A`. The geometric setting of the source supplies only reducedness and
-finiteness of the minimal primes, so the last two results are stated for any ring with those
-two properties.
+* `AlgebraicGeometry.finite_minimalPrimes_of_affine_open`: the ring of an affine open of a scheme
+  whose quasi-compact opens have finitely many irreducible components has finitely many minimal
+  primes.
+* `minimalPrimes.totalFractionRing_algEquiv_pi_fractionRing_quotient`: the total ring of fractions.
+* `minimalPrimes.integralClosure_fractionRing_algEquiv_pi_quotient`: the integral closure.
 
 ## References
 
@@ -94,8 +73,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- If every quasi-compact open of a scheme has finitely many irreducible components,
-then a ring presenting an affine open of that scheme has finitely many minimal primes. -/
+/-- **Stacks 035P.** If every quasi-compact open of a scheme has finitely many irreducible
+components, the ring of an affine open has finitely many minimal primes. -/
 @[stacks 035P "minimal_primes"]
 theorem finite_minimalPrimes_of_affine_open
     {X : Scheme.{u}}
@@ -116,8 +95,8 @@ end AlgebraicGeometry
 
 namespace minimalPrimes
 
-/-- The canonical `A`-algebra map from the quotient by a minimal prime of a reduced ring into
-the localization at that prime. -/
+/-- The homomorphism of `A`-algebras from the quotient of a reduced ring by a minimal prime to the
+localization at this prime. -/
 private noncomputable def quotientToAtPrime
     {A : Type*} [CommRing A] {p : Ideal A} [p.IsPrime]
     (hp : p ∈ minimalPrimes A) [IsReduced A] :
@@ -127,6 +106,7 @@ private noncomputable def quotientToAtPrime
       commutes' := fun _ => rfl }
     (fun x hx => algebraMap_eq_zero_of_mem_minimalPrime A p hp x hx)
 
+/-- The homomorphism `quotientToAtPrime` is injective. -/
 private lemma quotientToAtPrime_injective
     {A : Type*} [CommRing A] {p : Ideal A} [p.IsPrime]
     (hp : p ∈ minimalPrimes A) [IsReduced A] :
@@ -166,8 +146,8 @@ private abbrev algebraOfQuotient {A : Type*} [CommRing A] (I : Ideal A) (S : Typ
     [Algebra (A ⧸ I) S] : Algebra A S :=
   ((algebraMap (A ⧸ I) S).comp (Ideal.Quotient.mk I)).toAlgebra
 
-/-- The total ring of fractions of a reduced ring with finitely many minimal primes is the
-product of the fraction fields of its minimal-prime quotients. -/
+/-- **Stacks 035P.** The total ring of fractions of a reduced ring with finitely many minimal primes
+is the product of the fraction fields of its quotients by the minimal primes. -/
 @[stacks 035P "total_fraction_ring", ega "II 6.5.1" "partial"]
 theorem totalFractionRing_algEquiv_pi_fractionRing_quotient
     {A : Type*} [CommRing A] [IsReduced A] (hA : (minimalPrimes A).Finite) :
@@ -200,7 +180,6 @@ theorem totalFractionRing_algEquiv_pi_fractionRing_quotient
   exact ⟨e.trans eloc.symm⟩
 
 /-- The integral closure in a finite product is the product of the integral closures. -/
-@[ega "II 6.3.6" "special case", ega "II 6.4.7" "more general"]
 private noncomputable def integralClosurePiEquiv
     (R : Type*) [CommRing R] {ι : Type*} [Finite ι] (S : ι → Type*)
     [∀ i, CommRing (S i)] [∀ i, Algebra R (S i)] :
@@ -238,8 +217,9 @@ private noncomputable def integralClosureQuotientEquiv
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl
     commutes' := fun r ↦ Subtype.ext (h' r).symm }
 
-/-- The integral closure of a reduced ring in its total fraction ring is the product of the
-integral closures of its minimal-prime quotients in their fraction fields. -/
+/-- **Stacks 035P.** The integral closure of a reduced ring with finitely many minimal primes in its
+total ring of fractions is the product of the integral closures of its quotients by the minimal
+primes in their fraction fields. -/
 @[stacks 035P "integral_closure_product", ega "II 6.4.7" "integral closure product"]
 theorem integralClosure_fractionRing_algEquiv_pi_quotient
     {A : Type*} [CommRing A] [IsReduced A] (hA : (minimalPrimes A).Finite) :

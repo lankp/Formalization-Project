@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.CategoryTheory.Sites.Subcanonical
+public import SchemeTheory.TopologiesOnSchemes.Smooth.BigSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 

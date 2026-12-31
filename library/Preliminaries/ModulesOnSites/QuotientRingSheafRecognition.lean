@@ -2,74 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/QuotientRingSheafRecognition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.QuotientRingSheafEpi
 
 /-!
-# Recognising a quotient of a sheaf of rings as the quotient by its kernel
+# Locally surjective morphisms of sheaves of rings are quotients
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)` and let `α : O ⟶ R` be a *locally
-surjective* morphism of sheaves of commutative rings — a quotient of `O`, formed in whatever way
-the ambient construction happens to form it. This file identifies `R` with
-`DCAG.Sites.quotientRingSheaf` of the ideal of kernels of `α`, compatibly with the two quotient
-maps.
-
-Nothing before this recognised a quotient. `DCAG.Sites.quotientRingSheaf` is a construction —
-the sheafification of the objectwise quotient — and `DCAG.Sites.cokernelIsoQuotientRing`
-compares it with the other construction a sheaf of ideals admits, its cokernel in sheaves of
-modules. Both are statements about objects built *from* the ideal. What a consumer with a
-quotient already in hand needs is the converse: that a locally surjective morphism out of `O`
-whose kernel is `I` *is* `O/I`, so that two quotients of `O` with the same kernel are the same
-quotient.
+Let `α : O ⟶ R` be a morphism of sheaves of commutative rings on a site and `I` a sheaf of ideals of
+`O`.
 
 ## Main definitions
 
-* `DCAG.Sites.quotientPresheafDesc` and `DCAG.Sites.quotientRingSheafDesc`: the comparison
-  `O/I ⟶ R` induced by a morphism `α : O ⟶ R` killing `I` over every object of the site; the
-  first is the objectwise map out of the objectwise quotient, the second its extension to the
-  sheafification.
-* `DCAG.Sites.quotientRingSheafIso`: **the recognition** — for `α` locally surjective whose
-  kernel over every object is the ideal of sections of `I` there, the comparison is an
-  isomorphism `O/I ≅ R`.
-
-## Main results
-
-* `DCAG.Sites.toQuotientRingSheaf_comp_quotientRingSheafDesc`: the comparison carries the
-  quotient map `O ⟶ O/I` to `α`, so it identifies the quotient *maps* and not merely the two
-  objects.
-* `DCAG.Sites.isLocallySurjective_quotientRingSheafDesc` and
-  `DCAG.Sites.isLocallyInjective_quotientRingSheafDesc`: the comparison is locally surjective
-  as soon as `α` is, and locally injective as soon as the kernel of `α` over every object is
-  contained in `I`.
-* `DCAG.Sites.isIso_quotientRingSheafDesc`: the comparison is an isomorphism.
-
-## Implementation notes
-
-**Both halves of local bijectivity are proved from local surjectivity of the quotient map.**
-A section of `O/I` over an object need not come from a section of `O` there, so neither half can
-be checked objectwise; what replaces that is
-`DCAG.Sites.isLocallySurjective_toQuotientRingSheaf`, which covers the object by ones over
-which the section *is* a class. Local surjectivity of the comparison then comes from local
-surjectivity of `α` alone: a local preimage of a section of `R` under `α` is a local preimage
-under the comparison, its class being one. Local injectivity is where the kernel hypothesis
-enters: two sections of `O/I` with the same image are, on a common refinement, classes of
-sections `a` and `b` of `O`, and then `α (a - b) = 0`, so `a - b` lies in the kernel of `α` over
-that object, hence in `I`, hence the two classes agree there.
-
-Only the containment `sections of I ⊆ ker α` is used for the comparison to exist, and only the
-reverse one for local injectivity; the isomorphism statement therefore takes the equality.
-
-**The kernel hypothesis is stated with `RingHom.ker` and not with
-`SheafOfModules.kerIdeal`.** The kernel ideal of a morphism of sheaves of rings is available —
-`SheafOfModules.kerIdeal`, whose sections are exactly these kernels by
-`SheafOfModules.kerIdeal_obj` — but it is defined for a morphism of `RingCat`-valued sheaves,
-whereas the quotient construction is `CommRingCat`-valued, so phrasing the hypothesis through it
-would make every consumer cross `CategoryTheory.sheafCompose` before it could state the input at
-all. The objectwise form is the one both sides can write down, and
-`SheafOfModules.kerIdeal_obj` converts it where the ideal form is wanted.
+* `DCAG.Sites.quotientRingSheafDesc`: the morphism `O/I ⟶ R` of a morphism `α` that vanishes on `I`.
+* `DCAG.Sites.quotientRingSheafIso`: the isomorphism `O/I ≅ R` if `α` is locally surjective with
+  kernel `I`.
 
 ## References
 
@@ -90,9 +39,7 @@ variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   {O R : Sheaf J CommRingCat.{u}} [HasWeakSheafify J CommRingCat.{u}]
   (α : O ⟶ R) (I : IdealSubsheaf O)
 
-/-- **The objectwise comparison out of the objectwise quotient.** A morphism `α : O ⟶ R` of
-sheaves of commutative rings killing the sections of `I` over every object of the site factors
-through the objectwise quotient `U ↦ O(U)/I(U)`. -/
+/-- The maps `O(V)/I(V) ⟶ R(V)` of a morphism `α` that vanishes on `I`. -/
 def quotientPresheafDesc (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom) :
     quotientPresheaf I ⟶ R.obj where
   app V := CommRingCat.ofHom (Ideal.Quotient.lift (sectionIdeal I V) (α.hom.app V).hom (hI V))
@@ -102,16 +49,13 @@ def quotientPresheafDesc (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker
     ext a
     exact ConcreteCategory.congr_hom (α.hom.naturality f) a
 
-/-- **The comparison `O/I ⟶ R`** induced by a morphism `α : O ⟶ R` killing the sections of `I`
-over every object of the site: the objectwise comparison extended to the sheafification, `R`
-being a sheaf. -/
+/-- The morphism `O/I ⟶ R` of a morphism `α` that vanishes on `I`. -/
 def quotientRingSheafDesc (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom) :
     quotientRingSheaf I ⟶ R :=
   ⟨sheafifyLift J (quotientPresheafDesc α I hI) R.property⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- **The comparison carries the quotient map `O ⟶ O/I` to `α`**, so it identifies the quotient
-*maps* and not merely the two objects. -/
+/-- The composite `O ⟶ O/I ⟶ R` is `α`. -/
 @[reassoc (attr := simp)]
 theorem toQuotientRingSheaf_comp_quotientRingSheafDesc
     (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom) :
@@ -124,7 +68,7 @@ theorem toQuotientRingSheaf_comp_quotientRingSheafDesc
   rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The comparison composed with the quotient map is `α`, read on a section. -/
+/-- The composite `O ⟶ O/I ⟶ R` is `α`, on sections. -/
 theorem quotientRingSheafDesc_app_apply
     (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom) (V : Cᵒᵖ)
     (a : O.obj.obj V) :
@@ -134,9 +78,7 @@ theorem quotientRingSheafDesc_app_apply
     (congrArg (fun g : O ⟶ R => g.hom.app V)
       (toQuotientRingSheaf_comp_quotientRingSheafDesc α I hI)) a
 
-/-- **The comparison is locally surjective as soon as `α` is.** A local preimage of a section of
-`R` under `α` is a local preimage under the comparison: its class is one, the comparison carrying
-the quotient map to `α`. -/
+/-- If `α` is locally surjective, then so is `O/I ⟶ R`. -/
 instance isLocallySurjective_quotientRingSheafDesc
     (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom)
     [Presheaf.IsLocallySurjective J α.hom] :
@@ -147,11 +89,7 @@ instance isLocallySurjective_quotientRingSheafDesc
     exact ⟨(toQuotientRingSheaf I).hom.app (op W) a,
       (quotientRingSheafDesc_app_apply α I hI (op W) a).trans ha⟩
 
-/-- **The comparison is locally injective as soon as the kernel of `α` is contained in `I` over
-every object.** Two sections of `O/I` with the same image are, on a common refinement, classes of
-sections `a` and `b` of `O`; their images under `α` agree there, so `a - b` lies in the kernel of
-`α`, hence in `I`, hence the two classes agree — a section of `I` being killed by the quotient
-map, which is `DCAG.Sites.app_mem_ker_of_mem`. -/
+/-- If the kernel of `α` is contained in `I`, then `O/I ⟶ R` is locally injective. -/
 theorem isLocallyInjective_quotientRingSheafDesc
     (hI : ∀ V : Cᵒᵖ, sectionIdeal I V ≤ RingHom.ker (α.hom.app V).hom)
     (hI' : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom ≤ sectionIdeal I V) :
@@ -178,31 +116,26 @@ theorem isLocallyInjective_quotientRingSheafDesc
 
 variable [Presheaf.IsLocallySurjective J α.hom]
 
-/-- **The comparison is an isomorphism**: a locally surjective morphism out of `O` whose kernel
-over every object is the ideal of sections of `I` there exhibits its target as `O/I`. The
-comparison is locally surjective and locally injective, and a locally bijective morphism of
-sheaves is an isomorphism (`CategoryTheory.Sheaf.isLocallyBijective_iff_isIso`). -/
+/-- If `α` is locally surjective with kernel `I`, then `O/I ⟶ R` is an isomorphism. -/
 theorem isIso_quotientRingSheafDesc
     (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom = sectionIdeal I V) :
     IsIso (quotientRingSheafDesc α I fun V => (hI V).ge) :=
   have := isLocallyInjective_quotientRingSheafDesc α I (fun V => (hI V).ge) fun V => (hI V).le
   (Sheaf.isLocallyBijective_iff_isIso _).1 ⟨inferInstance, inferInstance⟩
 
-/-- **The recognition of a quotient.** A locally surjective morphism `α : O ⟶ R` of sheaves of
-commutative rings whose kernel over every object of the site is the ideal of sections of `I`
-there identifies `R` with the quotient `O/I`. -/
+/-- The isomorphism `O/I ≅ R` for a locally surjective morphism `α : O ⟶ R` with kernel `I`. -/
 def quotientRingSheafIso (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom = sectionIdeal I V) :
     quotientRingSheaf I ≅ R :=
   haveI := isIso_quotientRingSheafDesc α I hI
   asIso (quotientRingSheafDesc α I fun V => (hI V).ge)
 
-/-- The forward morphism of `quotientRingSheafIso` is `quotientRingSheafDesc`. -/
+/-- The isomorphism `quotientRingSheafIso` is given by `quotientRingSheafDesc`. -/
 @[simp] theorem quotientRingSheafIso_hom
     (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom = sectionIdeal I V) :
     (quotientRingSheafIso α I hI).hom = quotientRingSheafDesc α I fun V => (hI V).ge :=
   rfl
 
-/-- The recognition carries the quotient map `O ⟶ O/I` to `α`. -/
+/-- The composite `O ⟶ O/I ≅ R` is `α`. -/
 @[reassoc (attr := simp)]
 theorem toQuotientRingSheaf_comp_quotientRingSheafIso_hom
     (hI : ∀ V : Cᵒᵖ, RingHom.ker (α.hom.app V).hom = sectionIdeal I V) :

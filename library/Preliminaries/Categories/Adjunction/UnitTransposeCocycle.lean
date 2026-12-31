@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/UnitTransposeCocycle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,29 +12,12 @@ public import Mathlib.CategoryTheory.Adjunction.CompositionIso
 public import Mathlib.CategoryTheory.Whiskering
 
 /-!
-# Transposed units along a comparison of right adjoints, and their cocycle law
+# Transposed units and their cocycle law
 
-Let `a : L ⊣ R` and `a' : L' ⊣ R'` be adjunctions out of a common category `C₀`, and let
-`e : M ⋙ R ≅ R'` identify a further functor `M` followed by `R` with `R'`.  The unit of `a'`,
-read through `e`, is a morphism `A ⟶ R (M (L' A))`, and its transpose along `a` is a morphism
-
-`L A ⟶ M (L' A)`.
-
-For the pullback functors of a pseudofunctor of ringed topoi — `L = f^*`, `L' = (φ ≫ f)^*`,
-`M = φ_*` and `e` the comparison of direct images along a composite — this is the restriction
-map `f^*𝒜 ⟶ φ_*((φ ≫ f)^*𝒜)` of pulled-back sheaves.  This file proves that these morphisms
-satisfy the cocycle law as soon as the comparisons of right adjoints satisfy the associativity
-law.
-
-## Main definitions
-
-* `CategoryTheory.Adjunction.unitTranspose`: the transpose of the unit of `a'` read through `e`.
-
-## Main results
-
-* `CategoryTheory.Adjunction.unit_comp_map_unitTranspose`: its defining property.
-* `CategoryTheory.Adjunction.unitTranspose_comp`: **the cocycle law**.
--/
+Let `L ⊣ R` and `L' ⊣ R'` be adjunctions out of one category and `M ⋙ R ≅ R'`. The unit of the
+second adjunction is a morphism `A ⟶ R (M (L' A))`; its transpose is a morphism `L A ⟶ M (L' A)`.
+For inverse images of ringed topoi this is the restriction map `f^* 𝒜 ⟶ φ_* (φ ≫ f)^* 𝒜`. These
+morphisms satisfy the cocycle law if the comparisons of the right adjoints are associative. -/
 
 @[expose] public section
 
@@ -62,7 +46,7 @@ private theorem map_comp_inv_app {R : C₁ ⥤ C₀} {R' : C₂ ⥤ C₀} {M : C
     {X Y : C₂} (f : X ⟶ Y) : R'.map f ≫ e.inv.app Y = e.inv.app X ≫ R.map (M.map f) :=
   e.inv.naturality f
 
-/-- **The cocycle law of the transposed units.**  If the comparisons of right adjoints satisfy
+/-- If the comparisons of right adjoints satisfy
 the associativity law, the transposed unit for the composite comparison is the transposed unit
 for the first comparison followed by the image of the transposed unit for the second. -/
 theorem unitTranspose_comp {L₁ : C₀ ⥤ C₁} {L₂ : C₀ ⥤ C₂} {L₃ : C₀ ⥤ C₃} {R₁₀ : C₁ ⥤ C₀}
@@ -79,14 +63,13 @@ theorem unitTranspose_comp {L₁ : C₀ ⥤ C₁} {L₂ : C₀ ⥤ C₂} {L₃ :
     unit_comp_map_unitTranspose_assoc a₁ a₃, unit_comp_map_unitTranspose_assoc a₁ a₂]
   rw [← map_comp_inv_app, unit_comp_map_unitTranspose_assoc a₂ a₃]
   congr 1
-  have h' := congrArg (fun i => i.inv.app (L₃.obj A)) h
+  have h' := congrArg (fun i ↦ i.inv.app (L₃.obj A)) h
   simp only [Iso.trans_inv, NatTrans.comp_app, isoWhiskerLeft_inv, isoWhiskerRight_inv,
     Iso.symm_inv, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_hom_app, Category.comp_id] at h'
   rw [h']
 
-/-- **The transposed unit, transposed again, is the comparison of left adjoints.**  Transposing
-the transposed unit along the adjunction of `M` gives the component of
+/-- Transposing the transposed unit along the adjunction of `M` gives the component of
 `CategoryTheory.Adjunction.leftAdjointCompIso`. -/
 theorem homEquiv_symm_unitTranspose {L : C₀ ⥤ C₁} {R : C₁ ⥤ C₀} {L' : C₀ ⥤ C₂}
     {R' : C₂ ⥤ C₀} {LM : C₁ ⥤ C₂} {M : C₂ ⥤ C₁} (a : L ⊣ R) (a' : L' ⊣ R') (aM : LM ⊣ M)

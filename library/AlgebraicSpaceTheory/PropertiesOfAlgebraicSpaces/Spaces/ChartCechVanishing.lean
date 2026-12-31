@@ -2,128 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartCechVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModuleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSite
-public import Preliminaries.CohomologyOnSites.Cech.ComplexAlongAFunctor
-public import Preliminaries.CohomologyOnSites.Cech.ComplexOnTheSlice
-public import Preliminaries.SitesAndSheaves.Continuous.CoveringPullbacks
 public import SchemeTheory.Descent.Topologies.CechVanishingStandardCovering
 
 /-!
-# Čech vanishing on the small étale site of an algebraic space, at an affine chart
+# Čech vanishing at an affine étale chart of an algebraic space
 
-Let `F` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let `W` be an
-*affine* étale chart of `F` and let `{V_i → W}` be a finite covering family of `W` by affine
-étale charts.  This file proves that the higher Čech cohomology of that family vanishes, for
-coefficients the associated presheaf `𝓕ᵃ` of [Stacks, Tag 03DS] of a quasi-coherent module `𝓕`
-on the scheme `chartScheme W` underlying `W`, read on the slice at `W` through
-`AlgebraicGeometry.Space.SmallEtale.sliceToOver`.
+Let `F` be an algebraic space over `S`, let `W` be an affine étale chart of `F`, and let
+`{V_i ⟶ W}` be a finite covering family of affine étale charts.  The higher Čech cohomology of this
+family vanishes, with coefficients the presheaf `𝓕ᵃ` of a quasi-coherent module `𝓕` on the scheme
+of `W`.  This is case (a) of Stacks 03FJ on the small étale site of `F`.
 
-It is the transport of [Stacks, Tag 03FJ] case (a) — Čech vanishing for a standard `τ`-covering
-of an object of `Over S`, `AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf` —
-from the schemes over a base to the small étale site of an algebraic space.
+## Main definitions
 
-## The shape of the transport
-
-The Čech complex of a family `{V_i → W}` with target `W` is built from the products, in the
-*slice* `Over W`, of the selected objects `Over.mk (V_i → W)`; and the Čech complex of a family
-with target an object `U` of `Over T` is built from products in the *double* slice `Over U`.
-So the source family has to be lifted one slice before the comparison can be made: that is
-`AlgebraicGeometry.Space.SmallEtale.sliceHypercover`, the same family read as a family in
-`Over W` with target the terminal object `Over.mk (𝟙 W)`.  Its image
-
-* under `CategoryTheory.Over.forget W` is the original family, by `rfl`, and
-* under `AlgebraicGeometry.Space.SmallEtale.sliceToOver` — which is
-  `CategoryTheory.Over.post` of the projection taking a chart to its scheme — is a family of
-  schemes over `chartScheme W` with target `Over.mk (𝟙 (chartScheme W))` up to the identity
-  functor laws.
-
-`DCAG.CechSite.cechCohomologyIsoOfFunctor` applied along each of those two functors identifies
-the three Čech complexes, its hypothesis being supplied in both cases by
-`DCAG.Sites.preservesLimit_fibreProducts_overPost`: the slice of the small étale site has
-fibre products, `CategoryTheory.Over.forget` preserves them, and so does `sliceToOver`, because
-the scheme underlying a fibre product of charts is the fibre product of the schemes
-(`AlgebraicGeometry.Space.SmallEtale.instPreservesPullbacksToSchemes`).  The coefficients are
-matched in the middle, on the slice at `W`, which is the only place where the module `𝓕ᵃ` of
-Tag 03DU is defined.
+* `AlgebraicGeometry.Space.SmallEtale.sliceHypercover`: a family with target `W`, as a family in the
+  slice at `W` with target the terminal object.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.exists_mem_arrows_mem_range`: **every covering sieve of
-  the small étale site of `F` is jointly surjective on points.**  This is the analogue, for an
-  algebraic space, of `AlgebraicGeometry.SmallEtale.exists_mem_arrows_mem_range`.
-* `AlgebraicGeometry.Space.SmallEtale.iUnion_range_eq_univ_of_sieve₀_mem_topology`: a family of
-  étale charts whose generated sieve is covering is jointly surjective on the underlying
-  schemes.  This is what turns the covering condition that a Čech statement carries into the
-  `jointly_surjective` field of `AlgebraicGeometry.IsStandardCovering`.
+* `AlgebraicGeometry.Space.SmallEtale.exists_mem_arrows_mem_range`: covering sieves are jointly
+  surjective.
 * `AlgebraicGeometry.Space.SmallEtale.isStandardCovering_sliceHypercover_map`: a finite covering
-  family of an affine chart by affine charts has, as a family of schemes over the chart's
-  scheme, standard étale form in the sense of [Stacks, Tag 03X9].
-* `AlgebraicGeometry.Space.SmallEtale.isZero_cechCohomology_succ_of_associatedPresheafIso`:
-  **the Čech vanishing**, for an abelian presheaf identified on the slice at `W` with `𝓕ᵃ`.
-* `AlgebraicGeometry.Space.SmallEtale.isZero_cechCohomology_succ_of_essSurj_at`: **the same for
-  the abelian presheaf underlying an `𝒪_F`-module**, granted only that the restriction of the
-  module to the slice at `W` is isomorphic to some `Mᵃ` — the single-chart instance of the
-  hypothesis `hEss` of
-  `AlgebraicGeometry.Space.SmallEtale.isCartesianOnAffineCharts_of_essSurj`.
-
-## Implementation notes
-
-**The coefficients enter through an isomorphism, not through a module.**  The headline
-statement is about an arbitrary abelian presheaf `P` on the small étale site of `F` whose
-restriction to the slice at `W` is identified with `𝓕ᵃ`.  That costs nothing — the Čech complex
-is a functor of the coefficient presheaf on the slice
-(`DCAG.CechSite.cechComplexFunctor`, through
-`DCAG.CechSite.cechComplex_eq_sliceCechComplex`) — and it is what lets the module form be a
-corollary.
-
-**What the module form still needs, and what it does not.**  For an `𝒪_F`-module `K` the
-identification of its restriction to the slice at `W` with an `Mᵃ` is *not* available in this
-tree, and it is the only thing missing.  It is **not** the implication between cartesianness and
-quasi-coherence: both directions of that are proved and unconditional,
-`AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite` and
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isCartesianOnAffineCharts`.  It is
-the *essential surjectivity* of `(-)ᵃ` on the slice at an affine chart — the hypothesis `hEss`
-of `AlgebraicGeometry.Space.SmallEtale.isCartesianOnAffineCharts_of_essSurj`.  What blocks
-`hEss` is not a localization argument, quasi-coherence on a site giving a global presentation
-only on the members of *some* covering of each object: the global presentation *on the slice*
-at an affine chart is proved and unconditional, as
-`AlgebraicGeometry.Space.hasGlobalPresentation_over_of_isAffine` of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/ChartSpaceGlobalPresentation.lean`,
-and so are the free
-step and the full faithfulness that the Stacks proof of 03DX (2) consumes after it; the
-implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/SliceAssociatedModuleEssSurj.lean` record the one step
-that is left, which is that `M ↦ Mᵃ` on the slice carries a cokernel of free modules to the
-cokernel.  `isZero_cechCohomology_succ_of_essSurj_at` takes `hEss` at the one chart and nothing
-else, and
-`PropertiesOfAlgebraicSpaces/Spaces/AffineChartSurjectivityFromEssSurj.lean`
-composes it with the Čech computation into Stacks 03DW on this site from `hEss` alone.
-
-**The index universe is the universe of the schemes.**  The covering family is a
-`CategoryTheory.PreZeroHypercover.{u}`, because
-`AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf` is stated at a single
-universe and its family is a `PreZeroHypercover.{u}` over `Scheme.{u}`.  A family presented at
-index universe `0` — which is what
-`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_refinement` produces — is *not* covered
-by the statement below.  Crossing that gap needs no isomorphism between the Čech complex of a
-family and the Čech complex of its `ULift` reindexing: the cofinal system Stacks 03F8 is applied
-to can be produced at index universe `u` to begin with, by
-`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_preZeroHypercover_univ`, whose lifted
-family has the same arrows and hence literally the same generated sieve.  No Čech complex is
-reindexed anywhere.
-
-**No `@[stacks]` attribute is claimed.**  [Stacks, Tag 03FJ] is stated for the three cases of
-[Stacks, Tag 03FI] — a big `τ`-site, the small étale site of a *scheme*, and the small Zariski
-site of a scheme — and all three are already registered in this tree
-(`AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf` and the two declarations of
-`library/SchemeTheory/Descent/Topologies/CechAmitsurSmallSites.lean`).  The small étale site of
-an algebraic space is not one of them, so nothing here would prove a clause of the tag that is
-not already proved.
+  family of affine charts is a standard étale covering of schemes.
+* `AlgebraicGeometry.Space.SmallEtale.isZero_cechCohomology_succ_of_associatedPresheafIso`: the
+  vanishing for a presheaf whose restriction to the slice at `W` is `𝓕ᵃ`.
+* `AlgebraicGeometry.Space.SmallEtale.isZero_cechCohomology_succ_of_essSurj_at`: the vanishing for
+  an `𝒪_F`-module.
 
 ## References
 
@@ -149,10 +60,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### Covering sieves are jointly surjective -/
 
-/-- **Every covering sieve of the small étale site of an algebraic space is jointly surjective
-on points:** some member of the sieve has the given point of the chart's scheme in its image.
-This is the analogue of `AlgebraicGeometry.SmallEtale.exists_mem_arrows_mem_range` for the small
-étale site of a scheme. -/
+/-- A covering sieve of the small étale site of `F` is jointly surjective: every point of the scheme
+of the chart lies in the image of a member of the sieve. -/
 theorem exists_mem_arrows_mem_range {V : SmallEtale B S hS F} {R : Sieve V}
     (hR : R ∈ topology B S hS F V) (x : chartScheme V) :
     ∃ (Z : SmallEtale B S hS F) (g : Z ⟶ V), R g ∧
@@ -164,8 +73,8 @@ theorem exists_mem_arrows_mem_range {V : SmallEtale B S hS F} {R : Sieve V}
   obtain ⟨i, hi⟩ := ((Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).mp hcov).1 x
   exact ⟨E.X i, E.f i, hle _ _ (Presieve.ofArrows.mk i), hi⟩
 
-/-- **A family of étale charts generating a covering sieve is jointly surjective on the
-underlying schemes.** -/
+/-- A family of étale charts that generates a covering sieve is jointly surjective on the
+schemes. -/
 theorem iUnion_range_eq_univ_of_sieve₀_mem_topology {W : SmallEtale B S hS F}
     (E : PreZeroHypercover.{v} W) (hE : E.sieve₀ ∈ topology B S hS F W) :
     (⋃ i, Set.range ((toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).map (E.f i)))
@@ -183,20 +92,16 @@ theorem iUnion_range_eq_univ_of_sieve₀_mem_topology {W : SmallEtale B S hS F}
 
 variable (W : SmallEtale B S hS F)
 
-/-- A family of morphisms of étale charts with target `W`, read as a family in the slice `Over W`
-with target the terminal object `Over.mk (𝟙 W)`: the member `V_i → W` becomes the object
-`Over.mk (V_i → W)` together with its own structure morphism. -/
+/-- A family of étale charts with target `W`, as a family in the slice `Over W` whose target is the
+terminal object. -/
 def sliceHypercover (E : PreZeroHypercover.{u} W) :
     PreZeroHypercover.{u} (Over.mk (𝟙 W)) where
   I₀ := E.I₀
   X i := Over.mk (E.f i)
   f i := Over.homMk (E.f i) (by simp)
 
-/-- **A finite covering family of an affine chart by affine charts has standard étale form
-downstairs.**  Its image under `AlgebraicGeometry.Space.SmallEtale.sliceToOver` is a family of
-schemes over the affine scheme `chartScheme W` which is finite, has affine members, is jointly
-surjective and consists of étale morphisms — a standard étale covering in the sense of
-[Stacks, Tag 03X9]. -/
+/-- A finite covering family of the affine chart `W` by affine charts gives a standard étale
+covering of schemes, in the sense of Stacks 03X9. -/
 theorem isStandardCovering_sliceHypercover_map (hW : IsAffine (chartScheme W))
     (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)
     (haff : ∀ i, IsAffine (chartScheme (E.X i)))
@@ -213,16 +118,42 @@ theorem isStandardCovering_sliceHypercover_map (hW : IsAffine (chartScheme W))
 
 /-! ### The vanishing -/
 
-/-- **Čech vanishing in positive degrees for a finite affine covering family of an affine étale
-chart of an algebraic space**, with coefficients an abelian presheaf whose restriction to the
-slice at the chart is the associated presheaf `𝓕ᵃ` of [Stacks, Tag 03DS] of a quasi-coherent
-module `𝓕` on the chart's scheme.
+/-- The higher Čech cohomology of `sliceHypercover` with coefficients `𝓕ᵃ` vanishes, for a finite
+covering family of the affine chart `W` by affine charts. -/
+theorem isZero_cechCohomology_sliceHypercover_associatedPresheaf
+    (hW : IsAffine (chartScheme W))
+    (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)
+    (haff : ∀ i, IsAffine (chartScheme (E.X i)))
+    (hcov : E.sieve₀ ∈ topology B S hS F W)
+    (M : (chartScheme W).Modules) [M.IsQuasicoherent] (p : ℕ) (hp : 0 < p) :
+    letI : HasFiniteLimits (Over (Over.mk (𝟙 W))) := hasFiniteLimits_of_hasTerminal_and_pullbacks
+    IsZero (cechCohomology (sliceHypercover B S hS F W E)
+      (DCAG.Sites.associatedPresheaf (chartScheme W) M (sliceToOver B S hS F W)) p) := by
+  let : IsAffine (chartScheme W) := hW
+  let : HasFiniteLimits (Over (Over.mk (𝟙 W))) := hasFiniteLimits_of_hasTerminal_and_pullbacks
+  let : IsAffine ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W))).left := hW
+  let : HasFiniteLimits (Over ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W)))) :=
+    hasFiniteLimits_of_hasTerminal_and_pullbacks
+  have hslice : ∀ (n : ℕ) (i : Fin (n + 1) → (sliceHypercover B S hS F W E).I₀),
+      IsIso (cechProductMapOfFunctor (sliceToOver B S hS F W)
+        (sliceHypercover B S hS F W E) n i) := by
+    intro n i
+    let := DCAG.Sites.preservesLimit_fibreProducts_overPost (sliceToOver B S hS F W)
+      (sliceHypercover B S hS F W E)
+      (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) n i
+    exact isIso_cechProductMapOfFunctor (sliceToOver B S hS F W)
+      (sliceHypercover B S hS F W E) n i
+  exact (isZero_cechCohomology_succ_quasiCoherentPresheaf
+      ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W))) .etale M
+      ((sliceHypercover B S hS F W E).map (sliceToOver B S hS F W))
+      (isStandardCovering_sliceHypercover_map B S hS F W hW E hfin haff hcov) p hp).of_iso
+    (cechCohomologyIsoOfFunctor (sliceToOver B S hS F W) (sliceHypercover B S hS F W E)
+      (quasiCoherentPresheafFunctor (chartScheme W) M) hslice p).symm
 
-This is [Stacks, Tag 03FJ] case (a),
-`AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf`, transported to the small
-étale site of the algebraic space.  The finite products in the slice at `W` which the Čech
-complex is built from come from the terminal object of the slice and the fibre products of the
-site. -/
+/-- Let `P` be an abelian presheaf on the small étale site of `F` whose restriction to the slice at
+the affine chart `W` is the presheaf `𝓕ᵃ` of a quasi-coherent module `𝓕` on the scheme of `W`. The
+Čech cohomology of `P` in positive degrees vanishes for every finite covering family of `W` by
+affine charts. -/
 theorem isZero_cechCohomology_succ_of_associatedPresheafIso
     (hW : IsAffine (chartScheme W))
     (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)
@@ -236,11 +167,7 @@ theorem isZero_cechCohomology_succ_of_associatedPresheafIso
     letI : HasFiniteLimits (Over W) := hasFiniteLimits_of_hasTerminal_and_pullbacks
     IsZero (cechCohomology E P p) := by
   let : HasFiniteLimits (Over W) := hasFiniteLimits_of_hasTerminal_and_pullbacks
-  let : IsAffine (chartScheme W) := hW
   let : HasFiniteLimits (Over (Over.mk (𝟙 W))) := hasFiniteLimits_of_hasTerminal_and_pullbacks
-  let : IsAffine ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W))).left := hW
-  let : HasFiniteLimits (Over ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W)))) :=
-    hasFiniteLimits_of_hasTerminal_and_pullbacks
   let hpW : ∀ (n : ℕ)
       (i : Fin (n + 1) → ((sliceHypercover B S hS F W E).map (Over.forget W)).I₀),
       HasProduct (fun a ↦
@@ -253,37 +180,18 @@ theorem isZero_cechCohomology_succ_of_associatedPresheafIso
       (sliceHypercover B S hS F W E)
       (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) n i
     exact isIso_cechProductMapOfFunctor (Over.forget W) (sliceHypercover B S hS F W E) n i
-  have hslice : ∀ (n : ℕ) (i : Fin (n + 1) → (sliceHypercover B S hS F W E).I₀),
-      IsIso (cechProductMapOfFunctor (sliceToOver B S hS F W)
-        (sliceHypercover B S hS F W E) n i) := by
-    intro n i
-    let := DCAG.Sites.preservesLimit_fibreProducts_overPost (sliceToOver B S hS F W)
-      (sliceHypercover B S hS F W E)
-      (fun _ _ _ ↦ inferInstance) (fun _ _ _ ↦ inferInstance) n i
-    exact isIso_cechProductMapOfFunctor (sliceToOver B S hS F W)
-      (sliceHypercover B S hS F W E) n i
-  have hzero : IsZero (cechCohomology
-      ((sliceHypercover B S hS F W E).map (sliceToOver B S hS F W))
-      (quasiCoherentPresheafFunctor (chartScheme W) M) p) :=
-    isZero_cechCohomology_succ_quasiCoherentPresheaf
-      ((sliceToOver B S hS F W).obj (Over.mk (𝟙 W))) .etale M
-      ((sliceHypercover B S hS F W E).map (sliceToOver B S hS F W))
-      (isStandardCovering_sliceHypercover_map B S hS F W hW E hfin haff hcov) p hp
-  have hslicezero : IsZero (cechCohomology (sliceHypercover B S hS F W E)
-      (DCAG.Sites.associatedPresheaf (chartScheme W) M (sliceToOver B S hS F W)) p) :=
-    hzero.of_iso (cechCohomologyIsoOfFunctor (sliceToOver B S hS F W)
-      (sliceHypercover B S hS F W E)
-      (quasiCoherentPresheafFunctor (chartScheme W) M) hslice p).symm
   have hcoeff : IsZero (cechCohomology (sliceHypercover B S hS F W E)
       ((Over.forget W).op ⋙ P) p) :=
-    hslicezero.of_iso
+    (isZero_cechCohomology_sliceHypercover_associatedPresheaf B S hS F W hW E hfin haff hcov M p
+      hp).of_iso
       ((HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (ComplexShape.up ℕ) p).mapIso
         ((DCAG.CechSite.cechComplexFunctor (sliceHypercover B S hS F W E)).mapIso e))
   exact hcoeff.of_iso (cechCohomologyIsoOfFunctor (Over.forget W)
     (sliceHypercover B S hS F W E) P hforget p)
 
-/-- **The Čech vanishing for the abelian presheaf underlying an `𝒪_F`-module**, granted that the
-restriction of the module to the slice at the affine chart `W` is isomorphic to some `Mᵃ`. -/
+/-- Let `K` be an `𝒪_F`-module whose restriction to the slice at the affine chart `W` is isomorphic
+to the module of a quasi-coherent module on the scheme of `W`. The Čech cohomology of `K` in
+positive degrees vanishes for every finite covering family of `W` by affine charts. -/
 theorem isZero_cechCohomology_succ_of_essSurj_at {hF : IsAlgebraicSpace B S hS F}
     (hW : IsAffine (chartScheme W))
     (E : PreZeroHypercover.{u} W) (hfin : Finite E.I₀)

@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import SchemeTheory.AlgebraicCurves.NodeStalkCharacterization
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
 public import SchemeTheory.IntersectionTheory.SchemeTheoreticImage.Variety
 public import SchemeTheory.MoreOnFlatness.FlatteningFunctor.NonFlatLocusFibreDimension
 public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes

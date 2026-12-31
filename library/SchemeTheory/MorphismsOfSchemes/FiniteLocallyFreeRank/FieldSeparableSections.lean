@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFreeRank/FieldSeparableSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,31 +12,15 @@ public import Preliminaries.CommutativeAlgebra.TotallySplit.FiniteSeparableSplit
 public import Mathlib.AlgebraicGeometry.Morphisms.Etale
 
 /-!
-# A finite locally free étale morphism to the spectrum of a field acquires all its sections
+# Points of a finite étale scheme over a separable extension
 
-Let `K` be a field and `f : Z ⟶ Spec K` an étale morphism which is finite locally free of rank
-`d`. Then there is a finite separable extension `K'/K` over which `f` has `d` pairwise distinct
-`K'`-points, that is, `d` pairwise distinct morphisms `Spec K' ⟶ Z` over `Spec K`; equivalently
-`d` pairwise distinct sections of the base change `Z ×_{Spec K} Spec K' ⟶ Spec K'`.
-
-Together with `DCAG.Morphisms.exists_eq_of_isFiniteLocallyFreeOfRank`, which says that `d`
-distinct sections of a morphism of rank `d` to the spectrum of a field are *all* its sections,
-this says that `K'` splits the fibre completely.
-
-The statement is about *morphisms*, not about points of the topological space of `Z`: two
-distinct `K'`-points of `Z` over `Spec K` can have the same image in `|Z|`, as they do for
-`Z = Spec L` with `L/K` quadratic Galois and `K' = L`.
-
-## Main results
-
-* `DCAG.Morphisms.exists_finiteSeparable_hom_of_etale_isFiniteLocallyFreeOfRank`: `d`
-  pairwise distinct `K'`-points of `Z` over `Spec K`, for some finite separable `K'/K`.
+* `DCAG.Morphisms.exists_finiteSeparable_hom_of_etale_isFiniteLocallyFreeOfRank`: an étale scheme
+  over a field `K` that is finite locally free of rank `d` has `d` distinct points with values in
+  some finite separable extension of `K`.
 
 ## References
 
 * [Stacks Project, Tag 00U3](https://stacks.math.columbia.edu/tag/00U3)
-* [Stacks Project, Tag 02KA](https://stacks.math.columbia.edu/tag/02KA)
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public section
@@ -46,8 +31,8 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- An étale morphism to the spectrum of a field which is finite locally free of rank `d` has
-`d` pairwise distinct `K'`-points over the base, for some finite separable extension `K'/K`. -/
+/-- Let `Z` be an étale scheme over a field `K` that is finite locally free of rank `d`. There are a
+finite separable extension `K'` of `K` and `d` distinct morphisms `Spec K' ⟶ Z` over `K`. -/
 theorem exists_finiteSeparable_hom_of_etale_isFiniteLocallyFreeOfRank {K : Type u} [Field K]
     {Z : Scheme.{u}} (f : Z ⟶ Spec (CommRingCat.of K)) (d : ℕ)
     (hf : IsFiniteLocallyFreeOfRank f d) (hetale : Etale f) :

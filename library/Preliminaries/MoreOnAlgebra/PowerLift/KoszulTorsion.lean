@@ -2,76 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Koszul/PowerLift/KoszulTorsion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomotopyCofiber
-import all Preliminaries.MoreOnAlgebra.HomotopyCofiber
-public import Preliminaries.MoreOnAlgebra.PowerLift.SingleTorsion
 public import Preliminaries.MoreOnAlgebra.DerivedComplete.KoszulTensorVanishing
-import all Preliminaries.MoreOnAlgebra.DerivedComplete.KoszulTensorVanishing
-
-@[expose] public noncomputable section
+public import Preliminaries.MoreOnAlgebra.ExtendMap
+import Preliminaries.MoreOnAlgebra.HomotopyCofiber
+public import Preliminaries.MoreOnAlgebra.PowerLift.SingleTorsion
+import all Preliminaries.MoreOnAlgebra.HomotopyCofiber
 
 /-!
-# Morphisms from a Koszul complex into a complex with power-torsion cohomology
+# Morphisms from a Koszul complex to a complex with power-torsion cohomology
 
-Let `A` be a commutative ring, let `f₁, …, f_r ∈ A`, let `g : A` and let `E` be an object of
-`D(A)`. If every element of `H^j(E)` is annihilated by a power of `g` for every `j` in the window
-`-r, …, 0` carrying the Koszul complex of the sequence, then every morphism in `D(A)` from that
-Koszul complex to `E` is annihilated by a power of `g`.
-
-The Koszul complex of a sequence of length `m + 1` is the mapping cone of multiplication by its
-last entry on the Koszul complex of the first `m` entries ([Stacks, Tag 0629]), and the Koszul
-complex of the empty sequence is the ring in degree `0`. So the statement follows from the base
-case `DCAG.Koszul.PowerLift.homPowerTorsion_singleRing` by induction along those cones, using
-that the property of having power-torsion Hom into `E` passes along distinguished triangles
-(`DCAG.Koszul.PowerLift.HomPowerTorsion.of_distTriang₃`). Each cone shifts the window by one
-degree, which is why the induction is run over all shifts of the Koszul complex at once.
-
-This is the half of [Stacks, Tag 08E3] that controls `Hom(K, E)`. What it does not yet supply is
-the compatibility of the cone presentation with the canonical map `A[0] ⟶ K` of
-[Stacks, Tag 0BKC], which is what turns the control into the actual lifting statement.
+Let `f₁, …, f_r` and `g` be elements of a commutative ring `A` and `E` an object of `D(A)`. If the
+cohomology of `E` in the degrees `-r, …, 0` is `g`-power torsion, then so is the group of morphisms
+from the Koszul complex of `f₁, …, f_r` to `E`.
 
 ## Main results
 
-* `DCAG.Koszul.PowerLift.homPowerTorsion_koszul` — morphisms from the Koszul complex of a
-  sequence into a complex whose cohomology is power torsion in the relevant degrees are power
-  torsion.
+* `DCAG.Koszul.PowerLift.homPowerTorsion_koszul`: the statement above.
 
 ## Implementation notes
 
-The Koszul complex is the `ℕ`-indexed chain complex `Koszul.seqComplex`, re-indexed as a cochain
-complex concentrated in degrees `-r, …, 0` along `ComplexShape.embeddingDownNat` and localized;
-this is the same object as the terms of `AdicKoszul.canonicalKoszulPowerSystem`, in whose language
-[Stacks, Tag 08E3] is stated.
-
-Every statement carries a free `[HasDerivedCategory.{w} (ModuleCat.{u} A)]` binder and mentions
-`CategoryTheory.HasDerivedCategory.standard` nowhere, so the results are available at the locally
-small model `ModuleCat.hasDerivedCategory`
-(`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/DerivedTilde/Basic.lean`) as
-well as at the standard one; this is
-inherited from `library/Preliminaries/MoreOnAlgebra/PowerLift/SingleTorsion.lean`, and the
-triangle calculus it is built on
-(`library/Preliminaries/MoreOnAlgebra/PowerLift/HomTorsion.lean`) is model-free. The identification
-of
-the Koszul complex of a snoc with a mapping cone is a statement about cochain complexes and so
-carries no model at all.
-
-Four ingredients already exist in the library as `private` declarations and are reused through
-`import all` rather than reproved: the comparison between the explicit cone complex of
-[Stacks, Tag 0628] and `HomologicalComplex.homotopyCofiber`, and the commutation of extension
-with cone formation, both in `library/Preliminaries/MoreOnAlgebra/HomotopyCofiber.lean`; and the
-identification of the Koszul complex of the empty sequence with the ring in degree `0`, and the
-commutation of extension with multiplication by a scalar, both in
-`library/Preliminaries/MoreOnAlgebra/DerivedComplete/KoszulTensorVanishing.lean`.
+The Koszul complex of a sequence with a further entry `a` is the mapping cone of the multiplication
+by `a`. Private lemmas on such cones are taken from
+`Preliminaries.MoreOnAlgebra.HomotopyCofiber` by `import all`. The derived
+category is an argument.
 
 ## References
 
 * [Stacks Project, Tag 08E3](https://stacks.math.columbia.edu/tag/08E3)
 * [Stacks Project, Tag 0629](https://stacks.math.columbia.edu/tag/0629)
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -81,25 +46,23 @@ namespace DCAG.Koszul.PowerLift
 
 variable {A : Type u} [CommRing A]
 
-/-- The Koszul complex of a finite sequence as a cochain complex in degrees `-r, …, 0`. -/
+/-- The Koszul complex of a sequence of length `r` as a cochain complex in the degrees `-r, …, 0`.
+-/
 private abbrev koszulCochain {r : ℕ} (f : Fin r → A) : CochainComplex (ModuleCat.{u} A) ℤ :=
   (ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj (Koszul.seqComplex f)
 
-/-- The Koszul complex of a finite sequence as an object of `D(A)`. -/
+/-- The Koszul complex of a sequence as an object of `D(A)`. -/
 private abbrev koszulObj [HasDerivedCategory.{w} (ModuleCat.{u} A)] {r : ℕ} (f : Fin r → A) :
     DerivedCategory (ModuleCat.{u} A) :=
   DerivedCategory.Q.obj (koszulCochain f)
 
-/-- The ring placed in cohomological degree `j`, as an object of `D(A)`. -/
+/-- The ring in degree `j`, as an object of `D(A)`. -/
 private abbrev ringAt (A : Type u) [CommRing A] [HasDerivedCategory.{w} (ModuleCat.{u} A)]
     (j : ℤ) : DerivedCategory (ModuleCat.{u} A) :=
   (DerivedCategory.singleFunctor (ModuleCat.{u} A) j).obj (ModuleCat.of A A)
 
-/-! ### Adjoining one entry forms a mapping cone -/
-
-/-- **Adjoining an entry to a sequence forms a mapping cone.** The cochain Koszul complex of
-`Fin.snoc f a` is the mapping cone of multiplication by `a` on the cochain Koszul complex of `f`.
-This is [Stacks, Tag 0629] after re-indexing. -/
+/-- The Koszul complex of `f₁, …, f_r, a` is the mapping cone of the multiplication by `a` on that
+of `f₁, …, f_r`. -/
 private theorem exists_iso_koszulCochain_snoc {r : ℕ} (f : Fin r → A) (a : A) :
     Nonempty (koszulCochain (Fin.snoc f a) ≅
       CochainComplex.mappingCone (a • 𝟙 (koszulCochain f))) := by
@@ -107,14 +70,17 @@ private theorem exists_iso_koszulCochain_snoc {r : ℕ} (f : Fin r → A) (a : A
   let e3 : Koszul.seqComplex (Fin.snoc f a) ≅
       HomologicalComplex.homotopyCofiber (a • 𝟙 (Koszul.seqComplex f)) :=
     e1 ≪≫ (Koszul.cofiberIsoCone.{u, u} (Koszul.seqComplex f) (a • 𝟙 _)).symm
-  refine ⟨(ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A)).mapIso e3 ≪≫
+  have h : HomologicalComplex.extendMap (a • 𝟙 (Koszul.seqComplex f))
+      ComplexShape.embeddingDownNat = a • 𝟙 (koszulCochain f) :=
+    (HomologicalComplex.extendMap_smul a _ _).trans
+      (congrArg (a • ·) (HomologicalComplex.extendMap_id _ _))
+  exact ⟨(ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A)).mapIso e3 ≪≫
     Koszul.extendHomotopyCofiberIso _ _ (a • 𝟙 (Koszul.seqComplex f)) ≪≫
-    eqToIso ?_⟩
-  rw [KoszulTensorVanishing.extendMap_smul_id]
-  rfl
+    eqToIso (congrArg (fun φ : koszulCochain f ⟶ koszulCochain f ↦
+      CochainComplex.mappingCone φ) h)⟩
 
-/-! ### The induction -/
-
+/-- Let `K` be the Koszul complex of a sequence of length `r`. If the groups of morphisms from
+`A[-j]` to `E` are `g`-power torsion for `-r - m ≤ j ≤ -m`, then so is that from `K[m]` to `E`. -/
 private theorem homPowerTorsion_koszulObj_shift [HasDerivedCategory.{w} (ModuleCat.{u} A)]
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
     ∀ (r : ℕ) (f : Fin r → A) (m : ℤ),
@@ -124,21 +90,21 @@ private theorem homPowerTorsion_koszulObj_shift [HasDerivedCategory.{w} (ModuleC
   induction r with
   | zero =>
     intro f m hgen
-    let e : koszulObj f ≅ ringAt A 0 := KoszulTensorVanishing.koszul_empty_iso_single f
+    let e : koszulObj f ≅ ringAt A 0 := KoszulTensorVanishing.koszulEmptyIsoSingle f
     refine HomPowerTorsion.of_iso
       ((((DerivedCategory.singleFunctors (ModuleCat.{u} A)).shiftIso m (-m) 0
-            (by omega)).app (ModuleCat.of A A)).symm ≪≫
+            (by lia)).app (ModuleCat.of A A)).symm ≪≫
         ((shiftFunctor (DerivedCategory (ModuleCat.{u} A)) m).mapIso e).symm) ?_
-    exact hgen (-m) (by omega) (by omega)
+    exact hgen (-m) (by lia) (by lia)
   | succ r ih =>
     intro f m hgen
     have hs : Fin.snoc (fun i : Fin r ↦ f i.castSucc) (f (Fin.last r)) = f := by
       ext i
       refine Fin.lastCases ?_ (fun j ↦ ?_) i <;> simp
     have h₂ : HomPowerTorsion g ((koszulObj (fun i : Fin r ↦ f i.castSucc))⟦m⟧) E :=
-      ih _ m (fun j hj₁ hj₂ ↦ hgen j (by omega) hj₂)
+      ih _ m (fun j hj₁ hj₂ ↦ hgen j (by lia) hj₂)
     have h₁' : HomPowerTorsion g ((koszulObj (fun i : Fin r ↦ f i.castSucc))⟦m + 1⟧) E :=
-      ih _ (m + 1) (fun j hj₁ hj₂ ↦ hgen j (by omega) (by omega))
+      ih _ (m + 1) (fun j hj₁ hj₂ ↦ hgen j (by lia) (by lia))
     have h₁ : HomPowerTorsion g
         (((koszulObj (fun i : Fin r ↦ f i.castSucc))⟦m⟧)⟦(1 : ℤ)⟧) E :=
       HomPowerTorsion.of_iso
@@ -146,20 +112,14 @@ private theorem homPowerTorsion_koszulObj_shift [HasDerivedCategory.{w} (ModuleC
           (koszulObj (fun i : Fin r ↦ f i.castSucc))) h₁'
     obtain ⟨e⟩ := exists_iso_koszulCochain_snoc (fun i : Fin r ↦ f i.castSucc) (f (Fin.last r))
     rw [← hs]
-    refine HomPowerTorsion.of_iso
-      (((shiftFunctor _ m).mapIso (DerivedCategory.Q.mapIso e)).symm) ?_
-    exact HomPowerTorsion.of_distTriang₃ _
-      (Triangle.shift_distinguished _
+    exact HomPowerTorsion.of_iso ((shiftFunctor _ m).mapIso (DerivedCategory.Q.mapIso e)).symm
+      (.of_distTriang₃ _ (Triangle.shift_distinguished _
         (DerivedCategory.mappingCone_triangle_distinguished
-          (f (Fin.last r) • 𝟙 (koszulCochain (fun i : Fin r ↦ f i.castSucc)))) m)
-      h₂ h₁
+          (f (Fin.last r) • 𝟙 (koszulCochain (fun i : Fin r ↦ f i.castSucc)))) m) h₂ h₁)
 
-/-- **Morphisms from a Koszul complex into a complex with power-torsion cohomology are power
-torsion.** Let `f₁, …, f_r ∈ A`, let `g : A` and let `E` be an object of `D(A)` all of whose
-cohomology modules in degrees `-r, …, 0` are `g`-power torsion. Then every morphism in `D(A)`
-from the Koszul complex of `f₁, …, f_r`, viewed in degrees `-r, …, 0`, to `E` is annihilated by
-a power of `g`. -/
-public theorem homPowerTorsion_koszul [HasDerivedCategory.{w} (ModuleCat.{u} A)]
+/-- If the cohomology of `E` in the degrees `-r, …, 0` is `g`-power torsion, then so is the group of
+morphisms in `D(A)` from the Koszul complex of `f₁, …, f_r` to `E`. -/
+theorem homPowerTorsion_koszul [HasDerivedCategory.{w} (ModuleCat.{u} A)]
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) {r : ℕ}
     (f : Fin r → A)
     (hE : ∀ j : ℤ, -(r : ℤ) ≤ j → j ≤ 0 →
@@ -169,10 +129,8 @@ public theorem homPowerTorsion_koszul [HasDerivedCategory.{w} (ModuleCat.{u} A)]
         ((ComplexShape.embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj
           (Koszul.seqComplex f))) E := by
   have h := homPowerTorsion_koszulObj_shift g E r f 0
-    (fun j hj₁ hj₂ ↦ homPowerTorsion_singleRing g j E (hE j (by omega) (by omega)))
+    (fun j hj₁ hj₂ ↦ homPowerTorsion_singleRing g j E (hE j (by lia) (by lia)))
   exact HomPowerTorsion.of_iso
     ((shiftFunctorZero (DerivedCategory (ModuleCat.{u} A)) ℤ).app (koszulObj f)) h
 
 end DCAG.Koszul.PowerLift
-
-end

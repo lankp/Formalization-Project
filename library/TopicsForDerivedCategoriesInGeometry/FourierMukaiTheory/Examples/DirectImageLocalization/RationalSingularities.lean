@@ -3,6 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
@@ -67,9 +73,9 @@ theorem hasRationalSingularitiesSpace_yonedaSpace_of_isRegular (T : BigFppfOver 
 theorem hasRationalSingularitiesRing_of_isRegular {A : Type u} [CommRing A] [IsNoetherianRing A]
     (hA : B.Contains (Spec (.of A))) (p : Spec (.of A) ⟶ S) (hr : IsRegular (Spec (.of A))) :
     HasRationalSingularitiesRing B S hS A := by
-  have : _root_.AlgebraicGeometry.IsNoetherian
-      ((BigFppfOver.toScheme B S hS).obj (.mk B S hS hA p)) :=
+  let T : BigFppfOver B S hS := Over.mk (⟨p⟩ : B.obj hA ⟶ B.obj hS)
+  have : _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) :=
     inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of A)))
-  exact ⟨.mk B S hS hA p, ⟨Iso.refl _⟩, hasRationalSingularitiesScheme_of_isRegular _ hr⟩
+  exact ⟨T, ⟨Iso.refl _⟩, hasRationalSingularitiesScheme_of_isRegular T hr⟩
 
 end DCAG.Examples

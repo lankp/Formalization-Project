@@ -2,25 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CompactGeneration/SquareLocality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Excision
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
 
 /-!
 # Vanishing is local for an elementary distinguished square
 
-Let `(U ⊆ W, j : V ⟶ W)` be an elementary distinguished square of algebraic spaces. A sheaf of
-`𝒪_W`-modules, or an object of `D(𝒪_W)`, whose restrictions to `U` and to `V` vanish is zero:
-in the Mayer–Vietoris sequence
-`0 ⟶ j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ 0` the first two terms vanish.
+Let `(U ⊆ W, j : V ⟶ W)` be an elementary distinguished square of algebraic spaces.  An
+`𝒪_W`-module, or an object of `D(𝒪_W)`, that restricts to zero on `U` and on `V` is zero.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isZero_of_isZero_restrict_eds`: the module statement.
-* `AlgebraicGeometry.Space.isZero_of_isZero_derivedRestrict_eds`: the derived statement.
+* `AlgebraicGeometry.Space.isZero_of_isZero_restrict_eds`
+* `AlgebraicGeometry.Space.isZero_of_isZero_derivedRestrict_eds`
 -/
 
 @[expose] public noncomputable section
@@ -68,7 +67,7 @@ theorem isZero_of_isZero_derivedRestrict_eds (E : DerivedCategory (Modules.{u, u
     (hV : IsZero ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj E)) : IsZero E := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
-  exact fun n => isZero_of_isZero_restrict_eds B S hS hsq _
+  exact fun n ↦ isZero_of_isZero_restrict_eds B S hS hsq _
     (((DerivedCategory.homologyFunctor _ n).map_isZero hU).of_iso
       (((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategoryHomologyIso n).app E).symm)
@@ -77,5 +76,3 @@ theorem isZero_of_isZero_derivedRestrict_eds (E : DerivedCategory (Modules.{u, u
         (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategoryHomologyIso n).app E).symm)
 
 end AlgebraicGeometry.Space
-
-end

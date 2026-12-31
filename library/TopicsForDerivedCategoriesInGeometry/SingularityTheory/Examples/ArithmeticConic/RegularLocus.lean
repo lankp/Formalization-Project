@@ -6,7 +6,15 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.CommutativeAlgebra.ApproximationProperty.Core
+public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
+public import Preliminaries.CommutativeAlgebra.Henselian.Criteria
+public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
+public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Hypersurface
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.ZariskiPair
+public import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.Examples.ArithmeticConic.Ring
 
 /-!

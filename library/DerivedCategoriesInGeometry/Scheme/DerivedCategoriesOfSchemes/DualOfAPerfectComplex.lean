@@ -2,16 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/DualOfAPerfectComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.QuasiCompactBounded
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.QuasicoherentCohomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentComplex.QuasiCompactBounded
+public import Preliminaries.Categories.Functor.NatIsoMonoEpi
 public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDual
-public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSiteComparison
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSiteComparison
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.VanishingCohomology
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.DerivedCategories.MappingConeDegreewiseIso
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.FlatTwoOutOfThree
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
 
 /-!
 # The dual of a perfect complex on a scheme
@@ -55,8 +75,6 @@ theorem isPerfect_derivedDual (X : Scheme.{u}) (K : DerivedCategory X.Modules)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace)
       (DCAG.SheafOfModules.derivedDual X.sheaf K) :=
-  let : HasDerivedCategory.{u + 1} (StrictlyPerfect.OXMod.{u, u} X.toRingedSpace) :=
-    HasDerivedCategory.standard _
   (DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite X.toRingedSpace _).2
     (DCAG.SheafOfModules.isPerfect_derivedDual X.sheaf K
       ((DCAG.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite X.toRingedSpace K).1 hK))
@@ -81,5 +99,3 @@ theorem exists_isLE_derivedDual (X : Scheme.{u}) [CompactSpace X]
     (isPerfect_derivedDual X K hK)
 
 end DCAG.DerivedQCoh
-
-end

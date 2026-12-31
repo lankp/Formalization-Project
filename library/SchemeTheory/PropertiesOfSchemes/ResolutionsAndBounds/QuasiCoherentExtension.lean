@@ -2,63 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/QuasiCoherentExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.CategoryTheory.Subobject.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import Preliminaries.CohomologyOfSheaves.RestrictExact
 public import Preliminaries.SheavesOfModules.ResolutionsAndBounds.BiproductQuasicoherent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Topology.Sheaves.Abelian
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 public import SchemeTheory.PropertiesOfSchemes.Extend.GraphKernel
 
 /-!
 # Extending quasi-coherent modules across a quasi-compact open immersion
 
-Let `j : U ⟶ X` be a quasi-compact open immersion of schemes, `F` a quasi-coherent module on `X`
-and `G` a quasi-coherent module on `U` with a map `φ : G ⟶ j⁻¹F`. The *graph kernel* of `φ` is
-the kernel of the difference of the adjunction unit `F ⟶ j_*j⁻¹F` and the pushforward of `φ`; it
-is a quasi-coherent module on `X` whose restriction to `U` is `G` and whose projection to `F`
-restricts to `φ`. This is the construction behind Stacks 01PE: both a morphism of quasi-coherent
-modules and a quasi-coherent submodule defined on a quasi-compact open extend to the whole
-scheme.
-
-## Main definitions
-
-* `AlgebraicGeometry.graphKernelMap` is the difference of the adjunction unit on `F` and the
-  pushforward of `φ`, out of the direct sum `F ⊞ j_*G`.
-* `AlgebraicGeometry.graphKernel` is its kernel, and `AlgebraicGeometry.graphKernelProjection`
-  its first projection to `F`.
+Let `j : U ⟶ X` be a quasi-compact open immersion of schemes and `F` a quasi-coherent module on `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.graphKernel_isQuasicoherent`: the graph kernel is quasi-coherent.
-* `AlgebraicGeometry.graphKernelPullbackIso` identifies its restriction to `U` with `G`, and
-  `AlgebraicGeometry.graphKernelPullbackIso_hom_comp` says that under this identification the
-  restricted projection is `φ`.
-* `AlgebraicGeometry.graphKernelProjection_mono`: the projection is injective when `φ` is.
-* `AlgebraicGeometry.exists_quasicoherent_extension`: **Tag 01PE**, extension of a morphism.
-* `AlgebraicGeometry.exists_quasicoherentSubobject_restrict`: **Tag 01PE**, extension of a
-  quasi-coherent submodule.
-
-## Implementation notes
-
-Restriction along `j` is used in two interchangeable guises, the inverse image functor
-`Scheme.Modules.pullback j` and `Scheme.Modules.restrictFunctor j`, compared by
-`Scheme.Modules.restrictFunctorIsoPullback`. Equality of two subsheaves is recorded as an
-isomorphism of the underlying modules commuting with their inclusions into the ambient module,
-which is stronger than an abstract isomorphism of the underlying modules.
+* `AlgebraicGeometry.exists_quasicoherent_extension`: a morphism from a quasi-coherent module to
+  `F|_U` extends to a morphism from a quasi-coherent module to `F` ([Stacks, Tag 01PE]).
+* `AlgebraicGeometry.exists_quasicoherentSubobject_restrict`: a quasi-coherent submodule of `F|_U`
+  extends to a quasi-coherent submodule of `F` ([Stacks, Tag 01PE]).
+* `AlgebraicGeometry.isQuasicoherent_of_restrict_isAffineOpen`: a module is quasi-coherent if its
+  restriction to every affine open is.
 
 ## References
 
@@ -74,8 +40,7 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- Quasi-coherence is affine-local: a module whose restriction to every affine open is
-quasi-coherent is quasi-coherent. -/
+/-- A module on a scheme is quasi-coherent if its restriction to every affine open is. -/
 theorem isQuasicoherent_of_restrict_isAffineOpen {X : Scheme.{u}} (M : X.Modules)
     (h : ∀ U : X.Opens, IsAffineOpen U → (M.restrict U.ι).IsQuasicoherent) :
     M.IsQuasicoherent := by
@@ -87,13 +52,9 @@ theorem isQuasicoherent_of_restrict_isAffineOpen {X : Scheme.{u}} (M : X.Modules
   exact (DCAG.AlgebraicGeometry.AffinePushforward.nonempty_presentation_of_isoSpec
     hV.isoSpec _).some
 
-variable {U X : Scheme.{u}} (j : U ⟶ X)
-  (F : X.Modules) (G : U.Modules)
-  (φ : G ⟶ (Scheme.Modules.pullback j).obj F)
-
-/-- **Stacks Project, Tag 01PE.** A morphism from a quasi-coherent module on a quasi-compact
-open subscheme to the restriction of a quasi-coherent module extends to a morphism of
-quasi-coherent modules on the whole scheme. -/
+/-- Let `j : U ⟶ X` be a quasi-compact open immersion. Every morphism from a quasi-coherent module
+on `U` to the restriction of a quasi-coherent module `F` on `X` is the restriction of a morphism `H
+⟶ F` from a quasi-coherent module `H` on `X` ([Stacks, Tag 01PE]). -/
 @[stacks 01PE "extend_quasicoherent_morphism"]
 lemma exists_quasicoherent_extension
     {U X : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
@@ -122,9 +83,9 @@ lemma exists_quasicoherent_extension
           (Scheme.Modules.restrictFunctorIsoPullback j).hom.app F :=
             ((Scheme.Modules.restrictFunctorIsoPullback j).hom.naturality ψ).symm
 
-/-- **Stacks Project, Tag 01PE.** A quasi-coherent submodule of the restriction of a
-quasi-coherent module to a quasi-compact open subscheme extends to a quasi-coherent submodule
-of the ambient module. -/
+/-- Let `j : U ⟶ X` be a quasi-compact open immersion. Every quasi-coherent submodule of the
+restriction to `U` of a quasi-coherent module on `X` is the restriction of a quasi-coherent
+submodule ([Stacks, Tag 01PE]). -/
 @[stacks 01PE "extend_quasicoherent_subsheaf"]
 theorem exists_quasicoherentSubobject_restrict {U X : Scheme.{u}}
     (j : U ⟶ X) [IsOpenImmersion j] [QuasiCompact j]
@@ -155,13 +116,9 @@ theorem exists_quasicoherentSubobject_restrict {U X : Scheme.{u}}
       e.hom ≫ G.arrow ≫ t.hom =
           s.hom ≫ (Scheme.Modules.restrictFunctorIsoPullback j).hom.app K ≫
             (e₀.hom ≫ φ) := by simp [e, φ, Category.assoc]
-      _ =
-          s.hom ≫ (Scheme.Modules.restrictFunctorIsoPullback j).hom.app K ≫
-            (Scheme.Modules.pullback j).map p := by
-          rw [graphKernelPullbackIso_hom_comp]
       _ = s.hom ≫ ((restrictFunctor j).map p ≫ t.hom) := by
-          congr 1
-          exact (Scheme.Modules.restrictFunctorIsoPullback j).hom.naturality p |>.symm
+          rw [graphKernelPullbackIso_hom_comp]
+          exact congrArg _ ((Scheme.Modules.restrictFunctorIsoPullback j).hom.naturality p).symm
       _ = ((restrictFunctor j).map q.hom ≫ (restrictFunctor j).map p) ≫ t.hom := by
           simp [s, Category.assoc]
       _ = (restrictFunctor j).map (Subobject.mk p).arrow ≫ t.hom := by

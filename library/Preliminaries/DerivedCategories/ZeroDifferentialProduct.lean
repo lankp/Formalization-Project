@@ -187,13 +187,13 @@ theorem isZero_homology_nonnegConst (M : A) {n : ℤ} (hn : n < 0) :
     ((DerivedCategory.homologyFunctorFactors A n).app _)
 
 /-- For a ring `R`, the localization functor from complexes of `R`-modules to `D(R)`
-preserves `ℤ`-indexed products: AxiomMath's `DCAG.DerivedProducts.preservesLimitsOfShape_Q`
+preserves `ℤ`-indexed products: AxiomMath's `DerivedCategory.preservesLimitsOfShape_discrete_Q`
 (Stacks 07KC), as products of `R`-modules are exact. -/
 theorem _root_.ModuleCat.preservesLimitsOfShape_int_Q (R : Type u) [Ring R]
     [HasDerivedCategory.{w} (ModuleCat.{u} R)] :
     PreservesLimitsOfShape (Discrete ℤ) (DerivedCategory.Q (C := ModuleCat.{u} R)) := by
   have : HasExactLimitsOfShape (Discrete ℤ) (ModuleCat.{u} R) :=
     HasExactLimitsOfShape.of_domain_equivalence _ (Discrete.equivalence Equiv.ulift.{u})
-  exact DCAG.DerivedProducts.preservesLimitsOfShape_Q
+  exact DerivedCategory.preservesLimitsOfShape_discrete_Q
 
 end CochainComplex

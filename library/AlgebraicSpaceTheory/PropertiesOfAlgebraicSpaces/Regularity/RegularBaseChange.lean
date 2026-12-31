@@ -5,8 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SectionsOfPullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Limits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
 public import Mathlib.FieldTheory.Separable
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ClosedPointLocalRing
@@ -174,7 +175,8 @@ theorem isRegularSpace_and_isNoetherianSpace_of_isPullback [IsNoetherianRing R]
     have h₃ : ptsMap f' (ptsMap b z) = ptsMap (representedSpaceMap B S hS (pullback.snd c i)) z :=
       (congrFun (pointsMap_comp B S hS _ b.hom f'.hom) z).symm.trans
         (congrArg (fun k ↦ ptsMap k z) hbf)
-    exact ((congrArg e'.hom (pointsToScheme_pointsMap B S hS (pullback.snd c i) z)).symm.trans
+    exact ((congrArg e'.hom
+      (pointsToScheme_pointsMap_yoneda B S hS (pullback.snd c i) z)).symm.trans
       (congrArg (fun t ↦ e'.hom (pointsToScheme B S hS T' t)) h₃.symm)).trans
         (pointsToScheme_eq_closedPoint_of_isClosedPt e' h₁)
   -- `Y` is regular at the image of `y`
@@ -183,7 +185,7 @@ theorem isRegularSpace_and_isNoetherianSpace_of_isPullback [IsNoetherianRing R]
       (ptsMap (representedSpaceMap B S hS (pullback.fst c i)) z)).1
         ((isRegularSpace_iff_forall_isRegularAt hYN.2.2).1 hY _)
     have h₂ := (mem_regularLocus_yonedaSpace_iff V _).1 h₁
-    exact (pointsToScheme_pointsMap B S hS (pullback.fst c i) z) ▸ h₂
+    exact (pointsToScheme_pointsMap_yoneda B S hS (pullback.fst c i) z) ▸ h₂
   exact (ptsMap_mem_regularLocus_iff b hb z).2 ((mem_regularLocus_yonedaSpace_iff W z).2
     (isRegularLocalRing_stalk_of_isPullback_spec sqW h w hw hx))
 

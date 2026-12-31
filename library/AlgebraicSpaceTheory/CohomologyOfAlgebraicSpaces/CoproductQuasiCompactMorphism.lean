@@ -2,53 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/CoproductQuasiCompactMorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductPullback
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteCoproductSpace
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.CoproductFiniteType
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoproductQuasiCompact
+public import Preliminaries.SitesAndSheaves.FiniteLimits
 
 /-!
-# A morphism out of a finite coproduct of algebraic spaces is quasi-compact
-
-Let a sheaf `P` on the big fppf site over `S` be the coproduct of finitely many algebraic
-spaces over `S` with legs `ι i`, and let `f : P ⟶ Y` be a morphism to an algebraic space over
-`S`. If every restriction `ι i ≫ f` is quasi-compact in the sense of Stacks 03HE, then so is
-`f`.
-
-This is the quasi-compactness half of the finite-type clause of properness for a morphism out
-of a coproduct; the locally-of-finite-type half is
-`AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isColimit_cofan`, so the two together give
-`AlgebraicGeometry.Space.IsFiniteType` of such a morphism.
-
-The proof is the universality of coproducts of fppf sheaves: a base change of `P` decomposes as
-the coproduct of the base changes of the summands
-(`AlgebraicGeometry.Space.isColimitCofanMkPullback`), each of which is quasi-compact by
-hypothesis, and a finite coproduct of quasi-compact algebraic spaces is quasi-compact by
-Stacks 040T.
+# Morphisms of finite type from finite coproducts of algebraic spaces
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompact_of_isColimit_cofan`: the statement above.
-* `AlgebraicGeometry.Space.isFiniteType_of_isColimit_cofan`: the finite-type consequence.
-
-Properness is separatedness, finite type and universal closedness. The finite-type clause is
-settled here, the universally-closed clause in
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/CoproductUniversallyClosed.lean` and the
-separatedness clause in
-`library/AlgebraicSpaceTheory/CohomologyOfAlgebraicSpaces/CoproductSeparated.lean`,
-where the three are combined into `AlgebraicGeometry.Space.isProper_of_isColimit_cofan`.
+* `AlgebraicGeometry.Space.nonempty_isColimit_cofanPullbackInj`: coproducts of algebraic spaces are
+  compatible with base change.
+* `AlgebraicGeometry.Space.isQuasiCompact_of_isColimit_cofan`: a morphism from a finite coproduct is
+  quasi-compact if its restrictions to the summands are.
+* `AlgebraicGeometry.Space.isFiniteType_of_isColimit_cofan`: the same for morphisms of finite type.
 
 ## References
 
 * [Stacks Project, Tag 03HE](https://stacks.math.columbia.edu/tag/03HE)
-* [Stacks Project, Tag 03XF](https://stacks.math.columbia.edu/tag/03XF)
-* [Stacks Project, Tag 040T](https://stacks.math.columbia.edu/tag/040T)
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public noncomputable section
@@ -61,14 +37,34 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [local instance] AlgebraicGeometry.BigFppfOver.hasSheafify_type
+/-- The morphism `Z ×_Y F i ⟶ Z ×_Y P` given by the summand `F i ⟶ P`. -/
+def cofanPullbackInj {I : Type*} {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
+    {P : Sheaf (BigFppfOver.topology B S hS) (Type u)} (ι : ∀ i, F i ⟶ P)
+    {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z ⟶ Y) (f : P.obj ⟶ Y) (i : I) :
+    pullback g ((ι i).hom ≫ f) ⟶ pullback g f :=
+  pullback.map _ _ _ _ (𝟙 Z) (ι i).hom (𝟙 Y) (by simp) (by simp)
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search on pullbacks of sheaves on the big fppf site is expensive
-set_option maxHeartbeats 1600000 in
--- the proof builds many pullbacks of sheaves on the big fppf site and their instances
-/-- **A morphism out of a finite coproduct of algebraic spaces over `S` is quasi-compact as
-soon as its restrictions to the summands are.** -/
+/-- The base change of a coproduct of algebraic spaces is the coproduct of the base changes of the
+summands. -/
+theorem nonempty_isColimit_cofanPullbackInj {I : Type v} [Small.{u} I]
+    {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
+    {P : Sheaf (BigFppfOver.topology B S hS) (Type u)}
+    (ι : ∀ i, F i ⟶ P) (hP : IsColimit (Cofan.mk P ι))
+    {Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : Z ⟶ Y) (f : P.obj ⟶ Y)
+    (h : IsAlgebraicSpace B S hS (pullback g f))
+    (h' : ∀ i, IsAlgebraicSpace B S hS (pullback g ((ι i).hom ≫ f))) :
+    Nonempty (IsColimit (Cofan.mk
+      (⟨pullback g f, h.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u))
+      fun i ↦ (⟨cofanPullbackInj B S hS ι g f i⟩ :
+        (⟨pullback g ((ι i).hom ≫ f), (h' i).isSheaf⟩ : Sheaf _ _) ⟶ _))) :=
+  Sheaf.nonempty_isColimit_cofanMk_of_isPullback _ ι hP
+    (⟨pullback.snd g f⟩ : (⟨pullback g f, h.isSheaf⟩ : Sheaf _ _) ⟶ P) _
+    (fun i ↦ ⟨pullback.snd g ((ι i).hom ≫ f)⟩) fun i ↦ Sheaf.isPullback_of_isPullback_hom <|
+      .of_right (by simpa [cofanPullbackInj] using IsPullback.of_hasPullback g ((ι i).hom ≫ f))
+        (by simp [cofanPullbackInj]) (IsPullback.of_hasPullback g f)
+
+/-- A morphism from a finite coproduct of algebraic spaces to an algebraic space is quasi-compact if
+its restrictions to the summands are. -/
 theorem isQuasiCompact_of_isColimit_cofan {I : Type v} [Finite I] [Small.{u} I]
     {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
     {P : Sheaf (BigFppfOver.topology B S hS) (Type u)}
@@ -78,44 +74,26 @@ theorem isQuasiCompact_of_isColimit_cofan {I : Type v} [Finite I] [Small.{u} I]
     (hf : ∀ i, IsQuasiCompact B S hS ((ι i).hom ≫ f)) :
     IsQuasiCompact B S hS f := by
   intro Z hZ hZqc g
-  let gs : (⟨Z, hZ.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
-    ⟨Y, hY.isSheaf⟩ := ObjectProperty.homMk g
-  let fs : P ⟶ (⟨Y, hY.isSheaf⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) :=
-    ObjectProperty.homMk f
-  let t : pullback gs fs ⟶ P := pullback.snd gs fs
-  have hsq : IsPullback (pullback.fst gs fs).hom t.hom g f :=
-    isPullback_hom_of_sheaf (IsPullback.of_hasPullback gs fs)
-  have eA : pullback g f ≅ (pullback gs fs).obj :=
-    (IsPullback.of_hasPullback g f).isoIsPullback _ _ hsq
-  have hpaste : ∀ i, IsPullback ((pullback.snd (ι i) t).hom ≫ (pullback.fst gs fs).hom)
-      (pullback.fst (ι i) t).hom g ((ι i).hom ≫ f) := fun i =>
-    (isPullback_hom_of_sheaf (IsPullback.of_hasPullback (ι i) t)).flip.paste_horiz hsq
-  have eP : ∀ i, pullback g ((ι i).hom ≫ f) ≅ (pullback (ι i) t).obj := fun i =>
-    (IsPullback.of_hasPullback g ((ι i).hom ≫ f)).isoIsPullback _ _ (hpaste i)
-  have hialg : ∀ i, IsAlgebraicSpace B S hS (pullback (ι i) t).obj := fun i =>
-    (isAlgebraicSpace_pullback B S hS g ((ι i).hom ≫ f) hZ (hF i) hY).of_iso (eP i)
-  have hqci : ∀ i, IsQuasiCompactSpace B S hS (pullback (ι i) t).obj := fun i =>
-    IsQuasiCompactSpace.of_iso B S hS (hf i Z hZ hZqc g) (eP i)
-  have hcofan : IsColimit (Cofan.mk (pullback gs fs) fun i ↦ pullback.snd (ι i) t) :=
-    isColimitCofanMkPullback B S hS ι hP t
-  exact IsQuasiCompactSpace.of_iso B S hS
-    (isQuasiCompactSpace_finiteCoproduct B S hS (fun i ↦ (pullback (ι i) t).obj) hialg hqci
-      (pullback gs fs) (fun i ↦ pullback.snd (ι i) t) hcofan) eA.symm
+  have hPalg : IsAlgebraicSpace B S hS P.obj :=
+    isAlgebraicSpace_finiteCoproduct B S hS (fun i ↦ (F i).obj) hF P ι hP
+  have h := isAlgebraicSpace_pullback B S hS g f hZ hPalg hY
+  have h' (i) := isAlgebraicSpace_pullback B S hS g ((ι i).hom ≫ f) hZ (hF i) hY
+  exact isQuasiCompactSpace_finiteCoproduct B S hS _ h' (fun i ↦ hf i Z hZ hZqc g) _ _
+    (nonempty_isColimit_cofanPullbackInj B S hS ι hP g f h h').some
 
-/-- **A morphism out of a finite coproduct of algebraic spaces over `S` is of finite type as
-soon as its restrictions to the summands are.** The locally-of-finite-type clause is
-`AlgebraicGeometry.Space.isLocallyOfFiniteType_of_isColimit_cofan` and the quasi-compactness
-clause is `AlgebraicGeometry.Space.isQuasiCompact_of_isColimit_cofan`. -/
+/-- A morphism from a finite coproduct of algebraic spaces to an algebraic space is of finite type
+if its restrictions to the summands are. -/
 theorem isFiniteType_of_isColimit_cofan {I : Type v} [Finite I] [Small.{u} I]
     {F : I → Sheaf (BigFppfOver.topology B S hS) (Type u)}
     {P : Sheaf (BigFppfOver.topology B S hS) (Type u)}
     (ι : ∀ i, F i ⟶ P) (hP : IsColimit (Cofan.mk P ι))
     (hF : ∀ i, IsAlgebraicSpace B S hS (F i).obj)
-    (hPalg : IsAlgebraicSpace B S hS P.obj)
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : P.obj ⟶ Y)
     (hf : ∀ i, IsFiniteType B S hS ((ι i).hom ≫ f)) :
     IsFiniteType B S hS f :=
-  ⟨isLocallyOfFiniteType_of_isColimit_cofan B S hS ι hP hF hPalg hY f fun i ↦ (hf i).1,
+  ⟨isLocallyOfFiniteType_of_isColimit_cofan B S hS ι hP hF
+      (isAlgebraicSpace_finiteCoproduct B S hS (fun i ↦ (F i).obj) hF P ι hP) hY f
+      fun i ↦ (hf i).1,
     isQuasiCompact_of_isColimit_cofan B S hS ι hP hF hY f fun i ↦ (hf i).2⟩
 
 end AlgebraicGeometry.Space

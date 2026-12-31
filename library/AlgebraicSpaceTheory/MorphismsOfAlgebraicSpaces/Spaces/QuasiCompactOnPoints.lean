@@ -2,49 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiCompactOnPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Sites.SheafHom
-public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
-public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
 
 /-!
-# A quasi-compact morphism of algebraic spaces is quasi-compact on points
-
-If `f : X ⟶ Y` is a quasi-compact morphism of algebraic spaces over a scheme `S`, then the
-induced map `|f| : |X| → |Y|` of point spaces is quasi-compact: the preimage of every
-quasi-compact open subset of `|Y|` is quasi-compact.
-
-Quasi-compactness of a morphism is `AlgebraicGeometry.Space.IsQuasiCompact`: every base change of
-`f` along a morphism from a quasi-compact algebraic space has quasi-compact source.
-Quasi-compactness of a map of topological spaces is spelled out in the statement, as the preimage
-condition itself. The point sets and their topology are `AlgebraicGeometry.Space.points` and
-`AlgebraicGeometry.Space.pointTopology`.
+# Quasi-compact morphisms on points
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompactMap_pointsMap`: a quasi-compact morphism of algebraic
-  spaces is quasi-compact on points.
+* `AlgebraicGeometry.Space.isQuasiCompactMap_pointsMap`: **Stacks 0EMK**, a quasi-compact morphism
+  is quasi-compact on points.
 
 ## References
 
@@ -63,9 +40,8 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A quasi-compact morphism `f : X ⟶ Y` of algebraic spaces over `S`
-induces a quasi-compact map `|X| → |Y|` of point spaces: the preimage of a quasi-compact
-open subset of `|Y|` is quasi-compact. -/
+/-- **Stacks 0EMK.** For a quasi-compact morphism `f : X ⟶ Y` of algebraic spaces the preimage in
+`|X|` of a quasi-compact open subset of `|Y|` is quasi-compact. -/
 @[stacks 0EMK]
 theorem isQuasiCompactMap_pointsMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -73,39 +49,22 @@ theorem isQuasiCompactMap_pointsMap {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
     ∀ ⦃U : Set (points B S hS Y)⦄, IsOpen U → IsCompact U →
       IsCompact (pointsMap B S hS X f ⁻¹' U) := by
   intro U hUopen hUcompact
-  obtain ⟨G, hG⟩ : ∃ G : {G : Subfunctor Y // IsOpenSubspace B S hS G},
-      Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) = U := by
-    refine ⟨(openSubspacesOrderIso B S hS Y hY).symm ⟨U, hUopen⟩, ?_⟩
-    rw [← openSubspacesOrderIso_apply B S hS Y hY, OrderIso.apply_symm_apply]
-  have hGemb : Topology.IsOpenEmbedding (pointsMap B S hS G.1.toFunctor G.1.ι) :=
+  obtain ⟨G, hG, rfl⟩ : ∃ G : Subfunctor Y, IsOpenSubspace B S hS G ∧
+      Set.range (pointsMap B S hS G.toFunctor G.ι) = U :=
+    ⟨_, isOpenSubspace_openSubspaceOfPoints B S hS hY U hUopen,
+      range_pointsMap_ι_openSubspaceOfPoints B S hS U⟩
+  have hGemb : Topology.IsOpenEmbedding (pointsMap B S hS G.toFunctor G.ι) :=
     Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap
-      (continuous_pointsMap B S hS G.1.ι)
-      (pointsMap_injective_of_mono B S hS G.1.ι)
-      (isOpenMap_pointsMap_of_isEtale B S hS G.1.ι G.2.1 hY
-        (isEtale_ι_of_isOpenSubspace G.2))
-  have hGcompact : CompactSpace (points B S hS G.1.toFunctor) := by
-    rwa [← isCompact_univ_iff, hGemb.isCompact_iff, Set.image_univ, hG]
-  have hGqc : IsQuasiCompactSpace B S hS G.1.toFunctor :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS G.1.toFunctor G.2.1).2 hGcompact
-  have hPcompact : CompactSpace (points B S hS (pullback G.1.ι f)) :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS (pullback G.1.ι f)
-      (isAlgebraicSpace_pullback B S hS G.1.ι f G.2.1 hX hY)).1
-      (hf G.1.toFunctor G.2.1 hGqc G.1.ι)
-  have hsq : IsPullback (pullback.fst G.1.ι f) (pullback.snd G.1.ι f) G.1.ι f :=
-    IsPullback.of_hasPullback _ _
-  have hrange : Set.range (pointsMap B S hS (pullback G.1.ι f) (pullback.snd G.1.ι f)) =
-      pointsMap B S hS X f ⁻¹' U := by
-    ext x
-    constructor
-    · rintro ⟨w, rfl⟩
-      rw [Set.mem_preimage, ← hG, ← pointsMap_comp_apply, ← hsq.w, pointsMap_comp_apply]
-      exact Set.mem_range_self _
-    · intro hx
-      obtain ⟨y, hy⟩ : pointsMap B S hS X f x ∈
-          Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) := hG ▸ hx
-      obtain ⟨w, -, hw⟩ := exists_point_of_isPullback_presheaf B S hS hsq y x hy
-      exact ⟨w, hw⟩
-  exact hrange ▸ isCompact_range (continuous_pointsMap B S hS (pullback.snd G.1.ι f))
+      (continuous_pointsMap B S hS G.ι) (pointsMap_injective_of_mono B S hS G.ι)
+      (isOpenMap_pointsMap_of_isEtale B S hS G.ι hG.1 hY (isEtale_ι_of_isOpenSubspace hG))
+  have hGcompact : CompactSpace (points B S hS G.toFunctor) := by
+    rwa [← isCompact_univ_iff, hGemb.isCompact_iff, Set.image_univ]
+  have : CompactSpace (points B S hS (pullback G.ι f)) :=
+    (isQuasiCompactSpace_iff_compactSpace_points B S hS _
+      (isAlgebraicSpace_pullback B S hS G.ι f hG.1 hX hY)).1
+      (hf _ hG.1 ((isQuasiCompactSpace_iff_compactSpace_points B S hS _ hG.1).2 hGcompact) G.ι)
+  rw [preimage_range_pointsMap_of_isPullback B S hS (IsPullback.of_hasPullback G.ι f)]
+  exact isCompact_range (continuous_pointsMap B S hS (pullback.snd G.ι f))
 
 end AlgebraicGeometry.Space
 

@@ -6,10 +6,13 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperGlobalFunctionsFiniteOverAffine
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.NoetherianAffineScheme
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ReducedClosedSubspaceIrreducible
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseOpenChartSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.BottomRankStratum
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedModulePullbacksExistence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedGlobalFunctions
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
@@ -29,10 +32,14 @@ public import Mathlib.LinearAlgebra.Matrix.Nonsingular
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Preliminaries.Categories.Limits.BiproductMatrixFunctor
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.LeftGradedModule
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
 public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
 public import Preliminaries.MoreOnAlgebra.Fitting.Basic
 public import Preliminaries.MoreOnAlgebra.Fitting.Rank
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.EtaleLocalAtSource
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locus.Ring
 
 /-!
@@ -84,7 +91,6 @@ namespace DCAG.Perfectness
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -236,8 +242,8 @@ theorem isPseudoCoherent_sections_and_isGE
         ((representedAffineDerivedSections B S hS U).obj E) ∧
       ((representedAffineDerivedSections B S hS U).obj E).IsGE c := by
   set K := (representedAffineDerivedSections B S hS U).obj E
-  have hN := isNoetherian_yoneda_of_isAffine B S hS (T := U) B.contains_terminal
-  obtain ⟨⟨b, hb⟩, hcoh⟩ := (isPseudoCoherent_iff_isCoherent_homology B.contains_terminal
+  have hN := isNoetherian_yoneda_of_isAffine B S hS (T := U)
+  obtain ⟨⟨b, hb⟩, hcoh⟩ := (isPseudoCoherent_iff_isCoherent_homology
     ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ hN ⟨E, hEq⟩).1 hEpc
   have hiso := representedAffineDerivedSectionsHomologyIso B S hS U E hEq
   have hzero : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor _ i).obj E) →

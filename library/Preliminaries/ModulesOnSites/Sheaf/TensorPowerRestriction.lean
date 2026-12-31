@@ -2,62 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPowerRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.Categories.Equivalence.PowIntertwiner
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPower
 
 /-!
-# Integer tensor powers are carried along by any functor compatible with the tensor product
-
-Let `L` be an invertible sheaf of modules on a ringed site `(C, J, 𝒪)`, let `(D, K, 𝒪')` be a
-second ringed site, and let `R` be a functor from sheaves of `𝒪`-modules to sheaves of
-`𝒪'`-modules. If `R` is compatible with the tensor product in the single sense that
-`R(M ⊗ L) ≅ R M ⊗ R L` for every `M`, and carries the structure sheaf to the structure sheaf,
-then `R (L^{⊗ n}) ≅ (R L)^{⊗ n}` for **every** `n : ℤ`.
-
-This is the whole abstract content of "tensor powers commute with restriction to an open".
-`DCAG.SheafOfModules.TensorPower.tensorPower` is the image of the structure sheaf under the
-`n`th power of the autoequivalence `- ⊗ L`, an iterate of an abstract autoequivalence with no
-sectionwise description, so nothing about it can be computed from a formula; the only way to
-move a tensor power along a functor is to move the autoequivalence along it and iterate, which
-is `DCAG.Equivalence.powIntertwineObj`. The negative exponents are not an afterthought: a
-comparison for `- ⊗ L` says nothing about `L^{⊗ (-1)}` until one is produced for the
-quasi-inverse.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.TensorPower.TensorComparison`: the one input — the objectwise
-  comparison `R(M ⊗ L) ≅ R M ⊗ R L`.
-* `DCAG.SheafOfModules.TensorPower.mapTensorPowerIso`: **`R (L^{⊗ n}) ≅ (R L)^{⊗ n}` for every
-  integer `n`**, from a `TensorComparison` and an identification of the structure sheaves.
-
-## Main results
-
-* `DCAG.SheafOfModules.TensorPower.mapTensorPowerIso_zero` and
-  `mapTensorPowerIso_one`: the comparison at the exponents where both sides are already named.
-
-## Where the `TensorComparison` input comes from
-
-It is **not** an open obligation. `DCAG.SheafOfModules.TensorPower.whiskerTensorComparison`
-(`Algebra/Category/ModuleCat/Sheaf/TensorSheafOverSlice.lean`) supplies it for restriction along
-any functor of sites that is continuous and cocontinuous, which covers both
-`SheafOfModules.overFunctor` (restriction to a slice) and
-`DCAG.Cohomology.HigherDirectImage.moduleRestriction` (restriction to an open of a ringed
-space); the resulting tensor-power statements are `whiskerTensorPowerIso` there and
-`restrictTensorPowerIso` in
-`Algebra/Category/ModuleCat/Sheaf/TensorPowerRestrictOpen.lean`.
-
-The comparison is kept an *argument* here rather than folded into those files because it is the
-only thing about `R` this file needs, and because nothing in the argument is specific to
-restriction: any pullback, localization or change of site compatible with the tensor product
-gets its tensor powers from `mapTensorPowerIso` with no further work. The two ingredients the
-restriction case uses are Mathlib's monoidality of `pushforward₀OfCommRingCat`
-(`Mathlib/Algebra/Category/ModuleCat/Presheaf/PushforwardZeroMonoidal.lean`, comparisons `Iso.refl`)
-for the presheaf tensor product, and the local-bijectivity whiskering lemmas of
-`Mathlib/CategoryTheory/Sites/PreservesLocallyBijective.lean` for the sheafification.
+# Tensor powers along a functor that respects tensor products
 
 ## References
 
@@ -83,9 +37,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify K AddCommGrpCat.{w}]
 
-/-- **Compatibility of a functor with the tensor product by a fixed sheaf of modules**: an
-isomorphism `R(M ⊗ L) ≅ R M ⊗ R L`, for every `M`, with no naturality required. This is the one
-input of `mapTensorPowerIso`. -/
+/-- Isomorphisms `R(M ⊗ L) ≅ R(M) ⊗ R(L)` for every `M`. -/
 def TensorComparison
     (R : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)
       ⥤
@@ -110,10 +62,8 @@ variable
       ⟨O', Presheaf.isSheaf_of_isSheaf_comp K O' (forget₂ CommRingCat RingCat) hO'⟩).flip.obj
         (R.obj L)).IsEquivalence]
 
-/-- **A functor compatible with the tensor product carries the `n`th tensor power of `L` to the
-`n`th tensor power of `R L`, for every integer `n`.** The comparison of the structure sheaves is
-the value of the whole construction at `n = 0`, and is needed because a tensor power is the
-image of the structure sheaf under an iterate. -/
+/-- If `R(M ⊗ L) ≅ R(M) ⊗ R(L)` and `R(O) ≅ O'`, then `R(L^{⊗ n}) ≅ R(L)^{⊗ n}` for every integer
+`n`. -/
 noncomputable def mapTensorPowerIso (α : TensorComparison O hO O' hO' R L)
     (hunit : R.obj (_root_.SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≅
@@ -124,12 +74,12 @@ noncomputable def mapTensorPowerIso (α : TensorComparison O hO O' hO' R L)
         L).asEquivalence
       ((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w, w, w}
       ⟨O', Presheaf.isSheaf_of_isSheaf_comp K O' (forget₂ CommRingCat RingCat) hO'⟩).flip.obj
-        (R.obj L)).asEquivalence R (fun M => α M) n
+        (R.obj L)).asEquivalence R (fun M ↦ α M) n
       (_root_.SheafOfModules.unit (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
         ≪≫
     (tensorPowerEquivalence O' hO' (R.obj L) n).functor.mapIso hunit
 
-/-- At `n = 0` the comparison of tensor powers is the comparison of the structure sheaves. -/
+/-- `mapTensorPowerIso` for `n = 0` is the isomorphism `R(O) ≅ O'`. -/
 theorem mapTensorPowerIso_zero (α : TensorComparison O hO O' hO' R L)
     (hunit : R.obj (_root_.SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≅
@@ -140,8 +90,7 @@ theorem mapTensorPowerIso_zero (α : TensorComparison O hO O' hO' R L)
   change (Iso.refl _).hom ≫ (𝟭 _).map hunit.hom = hunit.hom
   simp
 
-/-- At `n = 1` the comparison of tensor powers is the tensor comparison at the structure sheaf,
-followed by tensoring the comparison of the structure sheaves by `R L`. -/
+/-- `mapTensorPowerIso` for `n = 1` is `R(O ⊗ L) ≅ R(O) ⊗ R(L) ≅ O' ⊗ R(L)`. -/
 theorem mapTensorPowerIso_one (α : TensorComparison O hO O' hO' R L)
     (hunit : R.obj (_root_.SheafOfModules.unit
       (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) ≅

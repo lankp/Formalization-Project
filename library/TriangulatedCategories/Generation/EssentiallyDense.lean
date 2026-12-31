@@ -8,6 +8,7 @@ module
 public import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 public import TriangulatedCategories.Defs
 public import TriangulatedCategories.Generation.Thickness
+import TriangulatedCategories.Basic
 
 /-!
 # Lemma 2.3(3): essentially dense functors detect isomorphisms
@@ -100,6 +101,11 @@ with binary biproducts this is GL26's essential density
 def EssentiallyDense₀ (L : C ⥤ D) : Prop :=
   L.essImage.triangEnvelopeIter 0 = ⊤
 
+/-- `L` satisfies `EssentiallyDense₀` if and only if `⟨L(C)⟩₁` contains every object. -/
+theorem essentiallyDense₀_iff {L : C ⥤ D} :
+    EssentiallyDense₀ L ↔ L.essImage.triangEnvelopeIter 0 = ⊤ :=
+  Iff.rfl
+
 /-- `⟨P⟩₁` (`P.triangEnvelopeIter 0`) is closed under binary products. -/
 instance triangEnvelopeIter_zero_isClosedUnderBinaryProducts (P : ObjectProperty D) :
     (P.triangEnvelopeIter 0).IsClosedUnderBinaryProducts := by
@@ -121,7 +127,7 @@ object lies in `⟨L(C)⟩₁`. -/
 theorem IsEssentiallyDense.essentiallyDense₀ {L : C ⥤ D} (hL : IsEssentiallyDense L) :
     EssentiallyDense₀ L := by
   refine le_antisymm le_top fun Y _ ↦ ?_
-  obtain ⟨X, hX⟩ := hL Y
+  obtain ⟨X, hX⟩ := isEssentiallyDense_iff.1 hL Y
   exact ObjectProperty.monotone_triangEnvelopeIter
     ((ObjectProperty.singleton_le_iff).2 (L.obj_mem_essImage X)) 0 Y hX
 
@@ -148,7 +154,7 @@ theorem EssentiallyDense₀.isEssentiallyDense [Preadditive C] [HasBinaryBiprodu
     rintro ⟨_ | _⟩
     · exact hle X₁ (BinaryBiproduct.bicone X₁ X₂).retract_left _ h₁
     · exact hle X₂ (BinaryBiproduct.bicone X₁ X₂).retract_right _ h₂⟩
-  intro Y
+  refine isEssentiallyDense_iff.2 fun Y ↦ ?_
   have hY : L.essImage.triangEnvelopeIter 0 Y := by rw [hL]; trivial
   rw [ObjectProperty.triangEnvelopeIter_zero] at hY
   refine (ObjectProperty.retractClosure_le_iff _ Q).2
@@ -180,14 +186,14 @@ theorem isIso_app_of_precomp_triangEnvelopeIter (η : Trinatural F G) (L : C ⥤
     (Y : D) : IsIso (η.toNatTrans.app Y) := by
   have himage : L.essImage ≤ η.isoLocus := by
     rintro Z ⟨X, ⟨e⟩⟩
-    exact η.isoLocus.prop_of_iso e (hη X)
+    exact η.isoLocus.prop_of_iso e ((η.isoLocus_def _).2 (hη X))
   have henv : L.essImage.triangEnvelope ≤ η.isoLocus :=
     (ObjectProperty.triangEnvelope_le_iff
       (P := L.essImage) (Q := η.isoLocus)).mpr himage
   have htop : (⊤ : ObjectProperty D) ≤ η.isoLocus := by
     rw [← hL]
     exact (L.essImage.triangEnvelopeIter_le_triangEnvelope n).trans henv
-  exact htop Y trivial
+  exact (η.isoLocus_def Y).1 (htop Y trivial)
 
 /-- **Lemma 2.3(3)**, reflection direction, under `EssentiallyDense₀ L` (every object lies in
 `⟨L(C)⟩₁`). -/
@@ -235,11 +241,12 @@ theorem isIso_iff_of_precomp_isEssentiallyDense (L : C ⥤ D) (hL : IsEssentiall
     IsIso (show F ⟶ G from η.toNatTrans) ↔ ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)) := by
   refine ⟨fun h X ↦ inferInstance, fun hη ↦ ?_⟩
   have h : ∀ Y : D, IsIso (η.toNatTrans.app Y) := fun Y ↦ by
-    obtain ⟨X, hX⟩ := hL Y
+    obtain ⟨X, hX⟩ := isEssentiallyDense_iff.1 hL Y
     have hle : (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 ≤ η.isoLocus :=
       ((ObjectProperty.singleton (L.obj X)).triangEnvelopeIter_le_triangEnvelope 0).trans
-        ((ObjectProperty.triangEnvelope_le_iff _).2 (ObjectProperty.singleton_le_iff.2 (hη X)))
-    exact hle Y hX
+        ((ObjectProperty.triangEnvelope_le_iff _).2
+          (ObjectProperty.singleton_le_iff.2 ((η.isoLocus_def _).2 (hη X))))
+    exact (η.isoLocus_def Y).1 (hle Y hX)
   exact NatIso.isIso_of_isIso_app η.toNatTrans
 
 end Trinatural

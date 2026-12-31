@@ -2,51 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/UnboundedDerivedFunctor/Exactness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedTriangulated
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-import Preliminaries.Tags.StacksAttribute
 
-/-! # Exactness of an unbounded right derived functor
+/-!
+# The unbounded right derived functor of a triangulated functor is triangulated
 
-Let `B` be an abelian category admitting K-injective resolutions and let
-`F : K(B) ⥤ D` be an exact functor of triangulated categories out of the homotopy category of
-cochain complexes. Then any right derived functor `RF : D(B) ⥤ D` of `F` along the
-quasi-isomorphisms is again exact, for the shift-commutation datum that
-`CategoryTheory.Functor.IsRightDerivedFunctor.commShift` attaches to it.
-
-This is what makes the long exact cohomology sequence of a distinguished triangle available after
-applying an unbounded right derived functor, which is how every statement comparing `RF` across a
-truncation triangle is proved. The bounded-below counterpart,
-`CategoryTheory.Functor.isTriangulated_of_isRightDerivedFunctor_mapHomotopyCategoryPlus`, is
-already available for `D⁺`.
-
-The argument is the criterion `CategoryTheory.Functor.isTriangulated_of_leftExtension`: it is
-enough to exhibit, for every morphism of `D(B)`, a distinguished triangle of `K(B)` whose first
-morphism represents it and at whose three objects the unit of `RF` is invertible. Replacing the
-source and target by K-injective resolutions, the morphism is represented by an honest morphism of
-K-injective complexes, and the third object of a distinguished triangle on it is again
-K-injective, because the K-injective complexes are the right orthogonal of the acyclic ones and a
-right orthogonal is closed under the third object of a distinguished triangle.
+Let `B` be an abelian category with K-injective resolutions and `F : K(B) ⥤ D` a triangulated
+functor on its homotopy category. Then every right derived functor `RF : D(B) ⥤ D` of `F` is
+triangulated, for the compatibility with shifts that it has by its universal property.
 
 ## Main results
 
-* `DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor`: a right derived functor of an
-  exact functor out of `K(B)` is exact.
-
-## Implementation notes
-
-The shift-commutation of `RF` is not a hypothesis but the canonical one produced from the unit,
-so the statement is given under a `letI` binding that datum, which is how the conclusion
-`RF.IsTriangulated` is even typeable.
-
-K-injective resolutions are a hypothesis rather than an instance, since over a Grothendieck
-abelian category they are `DCAG.Cohomology.Localization.enoughKInjectives` and elsewhere they
-may come from somewhere else.
+* `DCAG.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor`: this statement.
 
 ## References
 
@@ -59,8 +32,8 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
 namespace DCAG.DerivedFunctor
 
-/-- A right derived functor, along the quasi-isomorphisms, of an exact functor out of the
-homotopy category of cochain complexes is exact. -/
+/-- Let every complex over `B` have a K-injective resolution. Then every right derived functor of a
+triangulated functor `F : K(B) ⥤ D` with respect to the quasi-isomorphisms is triangulated. -/
 theorem isTriangulated_of_isRightDerivedFunctor
     {B D : Type*} [Category* B] [Abelian B] [HasDerivedCategory B]
     [Category* D] [HasZeroObject D] [HasShift D ℤ] [Preadditive D]

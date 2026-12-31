@@ -2,42 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/FlatMorphisms/PullbackExactFromExtendScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposInverseImageExact
+public import Mathlib.CategoryTheory.Sites.Adjunction
 public import Preliminaries.ModulesOnSites.Sites.RingedLocalization.FlatPullbackExact
 
 /-!
-# Exactness of the pullback of modules from left exactness of extension of scalars
+# Exactness of the pullback from left exactness of the extension of scalars
 
-`DCAG.Sheaves.RingedToposModules.pullbackModules_exact_of_isFlatMap` — Stacks 04JC, second
-assertion — deduces exactness of the pullback of sheaves of modules along a morphism of ringed
-topoi from *flatness* of the inverse-image form of its structure map.  Flatness enters that
-proof through exactly one step, `extendScalars_preservesFiniteLimits`; this module records the
-statement with that step as the hypothesis instead.
-
-The point of the weaker hypothesis is that left exactness of extension of scalars survives
-replacing the structure map by any morphism differing from it by an isomorphism
-(`DCAG.Sheaves.RingedToposModules.preservesFiniteLimits_extendScalars_comp_iso`), whereas
-flatness, being stated after a universe lift of the sections, does not transport along an
-isomorphism of the source sheaf of rings without further work.  A morphism of ringed topoi whose
-structure map is only *known* up to such an isomorphism — which is the situation of the
-canonical morphism from the small étale site of a scheme to its small Zariski site, where the
-two constructions of `ε⁻¹𝒪` on sheaves of commutative rings are compared by uniqueness of left
-adjoints — can therefore still be handled.
+The pullback of sheaves of modules along a morphism `f` of ringed topoi is the inverse image
+followed by the extension of scalars along `f⁻¹𝒪_Y ⟶ 𝒪_X`. It is exact if this extension of scalars
+is left exact.
 
 ## Main results
 
-* `DCAG.Sheaves.RingedToposModules.exactFunctor_pullbackModules_of_preservesFiniteLimits`:
-  the pullback of sheaves of modules along a morphism of ringed topoi is exact as soon as
-  extension of scalars along the inverse-image form of its structure map is left exact.
+* `DCAG.Sheaves.RingedToposModules.exactFunctor_pullbackModules_of_preservesFiniteLimits`: the
+  pullback is exact if the extension of scalars preserves finite limits.
 
 ## References
 
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
 -/
 
 @[expose] public noncomputable section
@@ -51,7 +37,6 @@ namespace DCAG.Sheaves.RingedToposModules
 
 open AlgebraicGeometry
 
-
 variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -62,15 +47,9 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
 variable [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Exactness of the pullback of sheaves of modules along a morphism of ringed topoi, from
-left exactness of extension of scalars along its structure map.**  The pullback is the inverse
-image of Stacks 03D2 followed by extension of scalars along the inverse-image form of the
-structure map; the first factor is always left exact, the second is the hypothesis, and right
-exactness is automatic, the pullback being a left adjoint.
-
-This is `DCAG.Sheaves.RingedToposModules.pullbackModules_exact_of_isFlatMap`, Stacks 04JC
-second assertion, with the flatness hypothesis replaced by the single consequence of it that
-proof uses. -/
+/-- The pullback of sheaves of modules along a morphism of ringed topoi is exact if the extension of
+scalars along the inverse-image form `f⁻¹𝒪_Y ⟶ 𝒪_X` of its structure map preserves finite limits.
+Compare [Stacks, Tag 04JC], where this map is flat. -/
 public theorem exactFunctor_pullbackModules_of_preservesFiniteLimits
     (f : AlgebraicGeometry.RingedToposHom X Y)
     (hf : PreservesFiniteLimits

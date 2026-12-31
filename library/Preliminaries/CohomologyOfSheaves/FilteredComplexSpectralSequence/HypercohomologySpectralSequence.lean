@@ -2,79 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/FilteredComplexSpectralSequence/HypercohomologySpectralSequence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 public import Preliminaries.CohomologyOfSheaves.FilteredComplexSpectralSequence.FilteredKInjectiveResolution
+public import Preliminaries.DerivedCategories.Embedding.TruncLEDegreewise
 public import Preliminaries.HomologicalAlgebra.AbutsToTransport
+public import Preliminaries.HomologicalAlgebra.ConvergenceNat
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.CanonicalTruncation
 public import Preliminaries.HomologicalAlgebra.Renumbering
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 
 /-!
-# The hypercohomology spectral sequence of a complex of module sheaves
+# The hypercohomology spectral sequence of a complex of sheaves
 
-Let `(X, O_X)` be a ringed space. Filtering a complex `K^•` of `O_X`-modules by its canonical
-truncations, `F^pK^• = τ_{≤ -p}K^•`, and feeding that filtered complex to the spectral sequence of
-a filtered complex gives a cohomological spectral sequence with
-```
-E_1^{p, q} = H^{p + q}(X, H^{-p}(K^•)[p]) = H^{2p + q}(X, H^{-p}(K^•)).
-```
-Renumbering by `p = -j`, `q = i + 2j` turns it into a spectral sequence starting at page two whose
-differentials have bidegree `(r, -r + 1)` and whose second page is
-```
-E_2^{i, j} = H^i(X, H^j(K)).
-```
+Let `(X, O_X)` be a ringed space and `K` a complex of `O_X`-modules. The filtration of `K` by the
+canonical truncations `F^p K = τ_{≤ -p} K` gives a spectral sequence with first page
+
+`E_1^{p, q} = H^{p + q}(X, H^{-p}(K)[p]) = H^{2p + q}(X, H^{-p}(K))`.
+
+With `p = -j` and `q = i + 2j` it becomes a spectral sequence that starts at the second page
+
+`E_2^{i, j} = H^i(X, H^j(K))`, with `d_r` of bidegree `(r, -r + 1)`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.FilteredComplex.globalSectionsSpectralSequence`: the filtered-complex
-  spectral sequence of the complex of global sections of a filtered complex of module sheaves.
-* `DCAG.Cohomology.FilteredComplex.CanonicalTruncationSpectralSequence`: the canonical
-  truncation filtration of a complex of module sheaves together with its filtered K-injective
-  replacement, the two descriptions of the first page of the resulting spectral sequence, and the
-  convergence statement inherited from [Stacks, Tag 0BKK].
-* `DCAG.Cohomology.FilteredComplex.HypercohomologySpectralSequence`: a representative of an
-  object of the derived category together with its canonical truncation spectral sequence,
-  renumbered to start at page two.
-* `DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence`: the canonical such datum.
+* `DCAG.Cohomology.FilteredComplex.globalSectionsSpectralSequence`: the spectral sequence of the
+  global sections of a filtered complex.
+* `DCAG.Cohomology.FilteredComplex.CanonicalTruncationSpectralSequence`: the filtration of a complex
+  by its canonical truncations, a filtered injective resolution of it, and the first page and the
+  convergence of the spectral sequence.
+* `DCAG.Cohomology.FilteredComplex.HypercohomologySpectralSequence`: a complex that represents an
+  object of the derived category and its spectral sequence, numbered from the second page.
+* `DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence`: the hypercohomology spectral
+  sequence of an object.
 
 ## Main results
 
-* `DCAG.Cohomology.FilteredComplex.exists_canonicalTruncationSpectralSequence`: the canonical
-  truncation spectral sequence exists for every complex of module sheaves.
+* `DCAG.Cohomology.FilteredComplex.exists_canonicalTruncationSpectralSequence`: the spectral
+  sequence of the canonical truncations exists for every complex.
 * `DCAG.Cohomology.FilteredComplex.hypercohomologySpectralSequence_e₂`: the second page of the
-  renumbered spectral sequence is the hypercohomology of the cohomology objects of `K`.
+  hypercohomology spectral sequence.
 
 ## Implementation notes
 
-The equalities of the source are recorded as isomorphisms of modules, and the spectral sequence is
-not an arbitrary one with the given first page: it is identified, on every page, with the
-filtered-complex spectral sequence of the global sections of the filtered K-injective replacement
-occurring in [Stacks, Tag 0BKK].
-
-The first-page identification is recorded twice, once against the hypercohomology of the graded
-piece and once, after the truncation triangle and the shift convention, against the degree
-`2p + q` cohomology of the degree `-p` cohomology object; both are needed by consumers.
-
-The boundedness and convergence conclusion of [Stacks, Tag 0BKK] is about the *un-renumbered*
-sequence: it is the `convergence` field of `CanonicalTruncationSpectralSequence`, and the
-filtration it produces is indexed by the first coordinate `p` of the old bidegree. The closing
-clause of [Stacks, Tag 0BKM] asserts it of the renumbered `E₂` sequence instead, where the
-filtration of `H^n` is indexed by `i = p + n`. The two are related by
-`CategoryTheory.SpectralSequence.AbutsTo.truncationRenumberRestrictPages` and
-`CategoryTheory.SpectralSequence.truncationRenumber_finite_not_isZero_page_two`
-(`StacksFrontier/Algebra/Homology/SpectralSequence/`), which transport abutment and degreewise
-boundedness along the bidegree bijection; total degree is preserved, so the abutment family is
-unchanged and only the filtration index is translated.
+The convergence is stated for the numbering from the first page, where the filtration of `H^n(X, K)`
+is indexed by `p`. In the numbering from the second page it is indexed by `i = p + n`.
 
 ## References
 
 * [Stacks Project, Tag 0BKM](https://stacks.math.columbia.edu/tag/0BKM)
 * [Stacks Project, Tag 0BKK](https://stacks.math.columbia.edu/tag/0BKK)
-* [Stacks Project, Tag 0BKL](https://stacks.math.columbia.edu/tag/0BKL)
 -/
 
 @[expose] public noncomputable section
@@ -90,17 +72,16 @@ namespace DCAG.Cohomology.FilteredComplex
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The filtered-complex spectral sequence of the complex of global sections of a filtered
-complex of module sheaves on a ringed space. -/
+/-- The spectral sequence of the global sections of a filtered complex of modules. It is reducible
+since it only abbreviates the value of a functor. -/
 abbrev globalSectionsSpectralSequence (X : RingedSpace.{u, u})
     (J : CochainComplex.Filtered (SheafOfModules.{u} (structureSheafRing X))) :
     CohomologicalSpectralSequence (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) 0 :=
   CochainComplex.Filtered.spectralSequenceFunctor.obj (globalSectionsFilteredComplex X J)
 
-/-- **The spectral sequence of the canonical truncation filtration** `F^pK^• = τ_{≤ -p}K^•` of a
-complex of module sheaves, together with the filtered K-injective replacement computing it, the
-two standard descriptions of its first page, and the convergence statement of
-[Stacks, Tag 0BKK]. -/
+/-- The spectral sequence of a complex `K` filtered by its canonical truncations
+`F^p K = τ_{≤ -p} K`: a filtered injective resolution, the two forms of the first page, and the
+convergence of [Stacks, Tag 0BKK]. -/
 structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
     (K : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) where
   /-- A derived global-sections functor used to compute hypercohomology. -/
@@ -146,12 +127,12 @@ structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
     Injective (((FilteredObject.gr p).obj injectiveReplacement).X n)
   /-- The first page is the hypercohomology of the graded pieces. -/
   e₁IsoGraded (p q : ℤ) : Nonempty
-    (((globalSectionsSpectralSequence X injectiveReplacement).page 1 (by omega)).X (p, q) ≅
+    (((globalSectionsSpectralSequence X injectiveReplacement).page 1 (by lia)).X (p, q) ≅
       hypercohomology X RΓ ((FilteredObject.gr p).obj filtered) (p + q))
   /-- Equivalently, `E_1^{p, q}` is the degree `2p + q` cohomology of the degree `-p` cohomology
   object of `K^•`. -/
   e₁Iso (p q : ℤ) : Nonempty
-    (((globalSectionsSpectralSequence X injectiveReplacement).page 1 (by omega)).X (p, q) ≅
+    (((globalSectionsSpectralSequence X injectiveReplacement).page 1 (by lia)).X (p, q) ≅
       (DerivedCategory.homologyFunctor
         (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) (2 * p + q)).obj
           (RΓ.obj ((DerivedCategory.singleFunctor (SheafOfModules.{u} (structureSheafRing X)) 0).obj
@@ -166,7 +147,7 @@ structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
       IsIso (hypercohomologyMap X RΓ (filtered.filtration.ι.app (op p)) n)) →
     (∀ n : ℤ, {p : ℤ | ¬ IsZero
       (((globalSectionsSpectralSequence X injectiveReplacement).page 1
-        (by omega)).X (p, n - p))}.Finite) ∧
+        (by lia)).X (p, n - p))}.Finite) ∧
       ∃ (F : ∀ n : ℤ, ℤ → Subobject (hypercohomology X RΓ filtered.X n))
         (hF : ∀ n : ℤ, Antitone (F n)),
         (∀ n p : ℤ, F n p = imageSubobject
@@ -177,135 +158,77 @@ structure CanonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
         ∀ p q : ℤ, Nonempty
           ((globalSectionsSpectralSequence X injectiveReplacement).pageInfinity (p, q) ≅
             cokernel (Subobject.ofLE (F (p + q) (p + 1)) (F (p + q) p)
-              (hF (p + q) (by omega))))
+              (hF (p + q) (by lia))))
 
-/-- The spectral sequence of a canonical-truncation package: the filtered-complex spectral
-sequence of the global sections of its filtered K-injective replacement. -/
+/-- The spectral sequence of the global sections of the filtered injective resolution. It is
+reducible since it only abbreviates `globalSectionsSpectralSequence`. -/
 abbrev CanonicalTruncationSpectralSequence.spectralSequence
     {X : RingedSpace.{u, u}} {K : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ}
     (S : CanonicalTruncationSpectralSequence X K) :
     CohomologicalSpectralSequence (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) 0 :=
   globalSectionsSpectralSequence X S.injectiveReplacement
 
-/-- **Stacks 0BKM.** For every complex of modules on a ringed space, the canonical truncation
-filtration gives a spectral sequence with
-`E_1^{p, q} = H^{p + q}(X, H^{-p}(K^•)[p]) = H^{2p + q}(X, H^{-p}(K^•))`. -/
+/-- The hypercohomology of the graded pieces of the filtration by the canonical truncations is the
+cohomology of the cohomology sheaves: `H^{p + q}(X, H^{-p}(K)[p]) ≅ H^{2p + q}(X, H^{-p}(K))`. -/
+private def hypercohomologyGradedPieceIso (X : RingedSpace.{u, u})
+    (K : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ)
+    (RΓ : DerivedCategory (SheafOfModules.{u} (structureSheafRing X)) ⥤
+      DerivedCategory (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))))
+    (α : homotopySections (structureSheafRing X) (⊤ : Opens X.carrier) ⟶ DerivedCategory.Qh ⋙ RΓ)
+    [RΓ.IsRightDerivedFunctor α
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))]
+    (p q : ℤ) :
+    hypercohomology X RΓ
+        ((FilteredObject.gr p).obj (CochainComplex.canonicalTruncationFiltration K)) (p + q) ≅
+      (DerivedCategory.homologyFunctor
+        (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) (2 * p + q)).obj
+          (RΓ.obj ((DerivedCategory.singleFunctor (SheafOfModules.{u} (structureSheafRing X)) 0).obj
+            ((DerivedCategory.homologyFunctor (SheafOfModules.{u} (structureSheafRing X)) (-p)).obj
+              (DerivedCategory.Q.obj K)))) :=
+  letI : RΓ.CommShift ℤ := Functor.IsRightDerivedFunctor.commShift RΓ α
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) ℤ
+  (DerivedCategory.homologyFunctor _ (p + q)).mapIso
+      (RΓ.mapIso (CochainComplex.canonicalGradedPieceIso K p (-p) rfl) ≪≫
+        (RΓ.commShiftIso p).app _) ≪≫
+    ((DerivedCategory.homologyFunctor _ 0).shiftIso p (p + q) (2 * p + q) (by lia)).app _
+
+/-- For every complex `K` of modules on a ringed space the filtration by the canonical truncations
+gives a spectral sequence with `E_1^{p, q} = H^{p + q}(X, H^{-p}(K)[p]) = H^{2p + q}(X, H^{-p}(K))`
+([Stacks, Tag 0BKM]). -/
 @[stacks 0BKM "truncation_e1_page"]
 theorem exists_canonicalTruncationSpectralSequence (X : RingedSpace.{u, u})
     (K : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) :
     Nonempty (CanonicalTruncationSpectralSequence X K) := by
   let F := CochainComplex.canonicalTruncationFiltration K
-  obtain ⟨RΓ, α, hR, hrest⟩ := exists_spectralSequence_of_filteredComplex X F
-  obtain ⟨J, j, hj, hjstep, hjgr, hinj, hinjstep, hinjgr, hrest⟩ := hrest
-  obtain ⟨E, F₀, Z, D, hF, hZ, hD, hrest⟩ := hrest
-  obtain ⟨he, hfirst, hconv⟩ := hrest
-  obtain ⟨e, -⟩ := he
-  have hcycles : ∀ r p n : ℤ,
-      FilteredComplexSpectralSequence.cycles (globalSectionsFilteredComplex X J).X
-        (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J)) r p n =
-        Z r p n := by
-    intro r p n
-    simp only [FilteredComplexSpectralSequence.cycles, CochainComplex.filtrationSubobject]
-    rw [← hF p n, ← hF (p + r) (n + 1), ← hZ r p n]
-  have hboundaries : ∀ r p n : ℤ,
-      FilteredComplexSpectralSequence.boundaries (globalSectionsFilteredComplex X J).X
-        (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J)) r p n =
-        D r p n := by
-    intro r p n
-    rw [FilteredComplexSpectralSequence.boundaries, hD r p n,
-      hcycles (r - 1) (p + 1) n, hcycles (r - 1) (p - r + 1) (n - 1)]
-  have hpage (r p q : ℤ) (hr : 0 ≤ r) :
-      ((globalSectionsSpectralSequence X J).page r hr).X (p, q) ≅ (E.page r hr).X (p, q) := by
-    have eJ' : FilteredComplexSpectralSequence.pageObj (globalSectionsFilteredComplex X J).X
-        (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J)) r p (p + q) ≅
-        cokernel (Subobject.ofLE (D r p (p + q) ⊓ Z r p (p + q)) (Z r p (p + q))
-          inf_le_right) := by
-      change cokernel (Subobject.ofLE
-        (FilteredComplexSpectralSequence.boundaries (globalSectionsFilteredComplex X J).X
-            (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J))
-            r p (p + q) ⊓
-          FilteredComplexSpectralSequence.cycles (globalSectionsFilteredComplex X J).X
-            (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J))
-            r p (p + q))
-        (FilteredComplexSpectralSequence.cycles (globalSectionsFilteredComplex X J).X
-          (CochainComplex.filtrationSubobject (globalSectionsFilteredComplex X J))
-          r p (p + q)) inf_le_right) ≅ _
-      rw [hboundaries r p (p + q), hcycles r p (p + q)]
-    exact CochainComplex.Filtered.pageIso (globalSectionsFilteredComplex X J) r p q hr ≪≫
-      eJ' ≪≫ (e r p q (p + q) hr rfl).symm
-  have hFirst (p q : ℤ) : Nonempty
-      (((globalSectionsSpectralSequence X J).page 1 (by omega)).X (p, q) ≅
-        hypercohomology X RΓ ((FilteredObject.gr p).obj F) (p + q)) := by
-    obtain ⟨eH⟩ := hfirst p q
-    exact ⟨hpage 1 p q (by omega) ≪≫ eH⟩
-  refine ⟨{
+  obtain ⟨R, hinj, hinjgr⟩ := exists_filteredKInjectiveResolution X F
+  let RΓ := derivedSections (structureSheafRing X) (⊤ : Opens X.carrier)
+  let α := (homotopySections (structureSheafRing X) (⊤ : Opens X.carrier)).totalRightDerivedUnit
+    DerivedCategory.Qh
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ))
+  exact ⟨{
     RΓ := RΓ
     α := α
-    isRightDerived := hR
+    isRightDerived := inferInstance
     filtered := F
     underlyingIso := Iso.refl _
-    stepIso := fun _ => Iso.refl _
-    stepIso_hom_comp := fun p => by
-      change 𝟙 (K.truncLE (-p)) ≫ K.ιTruncLE (-p) = K.ιTruncLE (-p) ≫ 𝟙 K
-      simp
-    gradedPieceIso := fun p => CochainComplex.canonicalGradedPieceIso K p (-p) rfl
-    injectiveReplacement := J
-    replacementMap := j
-    replacementMap_quasiIso := hj
-    replacementMap_step_quasiIso := hjstep
-    replacementMap_gr_quasiIso := hjgr
+    stepIso := fun _ ↦ Iso.refl _
+    stepIso_hom_comp := fun p ↦ (Category.id_comp (K.ιTruncLE (-p))).trans (Category.comp_id _).symm
+    gradedPieceIso := fun p ↦ CochainComplex.canonicalGradedPieceIso K p (-p) rfl
+    injectiveReplacement := R.obj
+    replacementMap := R.map
+    replacementMap_quasiIso := R.quasiIso
+    replacementMap_step_quasiIso := R.quasiIso_step
+    replacementMap_gr_quasiIso := R.quasiIso_gr
     injective_terms := hinj
-    injective_step_terms := hinjstep
+    injective_step_terms := R.injective_step
     injective_gr_terms := hinjgr
-    e₁IsoGraded := hFirst
-    e₁Iso := fun p q => by
-      obtain ⟨eGraded⟩ := hFirst p q
-      have : RΓ.CommShift ℤ :=
-        Functor.IsRightDerivedFunctor.commShift RΓ α
-          (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X))
-            (ComplexShape.up ℤ)) ℤ
-      exact ⟨eGraded ≪≫
-        (DerivedCategory.homologyFunctor
-            (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) (p + q)).mapIso
-          (RΓ.mapIso (CochainComplex.canonicalGradedPieceIso K p (-p) rfl)) ≪≫
-        (DerivedCategory.homologyFunctor
-            (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) (p + q)).mapIso
-          ((RΓ.commShiftIso p).app _) ≪≫
-        ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) 0).shiftIso p (p + q)
-          (2 * p + q) (by omega)).app _⟩
-    convergence := by
-      intro hzero hiso
-      obtain ⟨hfin, F', hanti, hF', hfinite, hstable, hEinf⟩ := hconv hzero hiso
-      have hfin' : ∀ n : ℤ, {p : ℤ | ¬ IsZero
-          (((globalSectionsSpectralSequence X J).page 1 (by omega)).X (p, n - p))}.Finite := by
-        intro n
-        refine (hfin n).subset fun p hp hz => ?_
-        exact hp (IsZero.of_iso hz (hpage 1 p (n - p) (by omega)))
-      refine ⟨hfin', F', hanti, hF', hfinite,
-        fun p q => SpectralSequence.hasPageInfinityAt_of_finite_page _ 1 (by omega) hfin'
-          (p, q), ?_⟩
-      intro p q
-      obtain ⟨einf⟩ := hEinf p q
-      have : E.HasPageInfinityAt (p, q) := hstable p q
-      have : (globalSectionsSpectralSequence X J).HasPageInfinityAt (p, q) :=
-        SpectralSequence.hasPageInfinityAt_of_finite_page _ 1 (by omega) hfin' (p, q)
-      set r := max (E.rMin (p, q)) ((globalSectionsSpectralSequence X J).rMin (p, q)) with hrdef
-      have hrE : E.rMin (p, q) ≤ r := le_max_left _ _
-      have hrE' : (globalSectionsSpectralSequence X J).rMin (p, q) ≤ r := le_max_right _ _
-      have : E.HasEdgeMonoAtFrom (p, q) r := ⟨(E.rToMin_LE_rMin (p, q)).trans hrE⟩
-      have : E.HasEdgeEpiAtFrom (p, q) r := ⟨(E.rFromMin_LE_rMin (p, q)).trans hrE⟩
-      have : (globalSectionsSpectralSequence X J).HasEdgeMonoAtFrom (p, q) r :=
-        ⟨((globalSectionsSpectralSequence X J).rToMin_LE_rMin (p, q)).trans hrE'⟩
-      have : (globalSectionsSpectralSequence X J).HasEdgeEpiAtFrom (p, q) r :=
-        ⟨((globalSectionsSpectralSequence X J).rFromMin_LE_rMin (p, q)).trans hrE'⟩
-      exact ⟨(globalSectionsSpectralSequence X J).pageInfinityIso (p, q) r ≪≫
-        hpage r p q ((globalSectionsSpectralSequence X J).le₀_of_hasEdgeEpiAtFrom (p, q) r) ≪≫
-        (E.pageInfinityIso (p, q) r).symm ≪≫ einf⟩ }⟩
+    e₁IsoGraded := R.nonempty_firstPageIso RΓ α
+    e₁Iso := fun p q ↦ (R.nonempty_firstPageIso RΓ α p q).map
+      (· ≪≫ hypercohomologyGradedPieceIso X K RΓ α p q)
+    convergence := R.converges RΓ α }⟩
 
-/-- **The hypercohomology spectral sequence of an object of the derived category**: a
-representative of `K`, its identification with `K`, and the canonical truncation spectral
-sequence of that representative. -/
+/-- A complex that represents an object `K` of the derived category, with the spectral sequence of
+its canonical truncations. -/
 structure HypercohomologySpectralSequence (X : RingedSpace.{u, u})
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) where
   /-- A complex of module sheaves representing `K`. -/
@@ -315,18 +238,18 @@ structure HypercohomologySpectralSequence (X : RingedSpace.{u, u})
   /-- The canonical truncation spectral sequence of the representative. -/
   truncation : CanonicalTruncationSpectralSequence X representative
 
-/-- The underlying spectral sequence: its pages start at two and its differentials have bidegree
-`(r, -r + 1)`, the new bidegree `(i, j)` being the old bidegree `(-j, i + 2j)`. -/
+/-- The hypercohomology spectral sequence. Its pages start at two, and the bidegree `(i, j)` is the
+bidegree `(-j, i + 2j)` of the spectral sequence of the canonical truncations. It is reducible since
+it only abbreviates a change of numbering. -/
 abbrev HypercohomologySpectralSequence.spectralSequence {X : RingedSpace.{u, u}}
     {K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))}
     (S : HypercohomologySpectralSequence X K) :
     CohomologicalSpectralSequence (ModuleCat.{u} ((structureSheafRing X).obj.obj (op ⊤))) 2 :=
   SpectralSequence.truncationRenumber
-    (SpectralSequence.restrictPages S.truncation.spectralSequence 1 (by omega))
+    (SpectralSequence.shiftStart (r₁ := 1) S.truncation.spectralSequence (by lia))
 
-/-- **Stacks 0BKM.** The hypercohomology spectral sequence of an object of the derived category
-of module sheaves on a ringed space: take a representative, filter it by its canonical
-truncations, apply derived global sections, and renumber the resulting spectral sequence. -/
+/-- The hypercohomology spectral sequence of an object of the derived category of modules on a
+ringed space ([Stacks, Tag 0BKM]). -/
 @[stacks 0BKM "hypercohomology_e2_page"]
 def hypercohomologySpectralSequence (X : RingedSpace.{u, u})
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) :
@@ -335,8 +258,8 @@ def hypercohomologySpectralSequence (X : RingedSpace.{u, u})
     Classical.choice (exists_canonicalTruncationSpectralSequence X
       (DerivedCategory.Q.objPreimage K))⟩
 
-/-- **Stacks 0BKM.** The second page of the hypercohomology spectral sequence is the
-hypercohomology of the cohomology objects of `K`: `E_2^{i, j} = H^i(X, H^j(K))`. -/
+/-- The second page of the hypercohomology spectral sequence is `E_2^{i, j} = H^i(X, H^j(K))`
+([Stacks, Tag 0BKM]). -/
 @[stacks 0BKM "hypercohomology_e2_page"]
 theorem hypercohomologySpectralSequence_e₂ (X : RingedSpace.{u, u})
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X))) (i j : ℤ) :
@@ -356,9 +279,9 @@ theorem hypercohomologySpectralSequence_e₂ (X : RingedSpace.{u, u})
           (SheafOfModules.{u} (structureSheafRing X)) (- -j)).mapIso S.representativeIso)))
   obtain ⟨e₁⟩ := S.truncation.e₁Iso (-j) (i + 2 * j)
   exact ⟨by simpa [S, HypercohomologySpectralSequence.spectralSequence,
-    SpectralSequence.truncationRenumber, SpectralSequence.restrictPages,
+    SpectralSequence.truncationRenumber, SpectralSequence.shiftStart,
     show (SpectralSequence.truncationRenumberingEmbedding 2).f (i, j) = (-j, i + 2 * j) from rfl,
-    show 2 * -j + (i + 2 * j) = i by omega, show - -j = j by omega] using e₁ ≪≫ eH⟩
+    show 2 * -j + (i + 2 * j) = i by lia, show - -j = j by lia] using e₁ ≪≫ eH⟩
 
 end DCAG.Cohomology.FilteredComplex
 

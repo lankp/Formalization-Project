@@ -31,9 +31,22 @@ universe w v u
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
 
+/-- `C` is coherent if and only if it is weakly approximable and, for every `t`-structure in the
+preferred class, the objects of $\mathcal{T}^-_c$ have the triangles of the definition with one
+bound `N`. -/
+theorem isCoherent_iff :
+    IsCoherent.{w} C ↔ IsWeaklyApproximable.{w} C ∧
+      ∀ t : TStructure C, InPreferredClass.{w} t →
+        ∃ N : ℤ, 0 < N ∧ ∀ Y : C, minusC t (fun D ↦ IsCompactObject.{w} D) Y →
+          ∃ (X Z : C) (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ X⟦(1 : ℤ)⟧),
+            Triangle.mk f g h ∈ distTriang C ∧
+              minusC t (fun D ↦ IsCompactObject.{w} D) X ∧ t.le N X ∧
+              boundedC t (fun D ↦ IsCompactObject.{w} D) Z ∧ t.ge 0 Z :=
+  .rfl
+
 /-- A coherent category is weakly approximable. -/
 theorem IsCoherent.isWeaklyApproximable (h : IsCoherent.{w} C) : IsWeaklyApproximable.{w} C :=
-  h.1
+  (isCoherent_iff.mp h).1
 
 end Coherence
 
@@ -41,8 +54,6 @@ section AlgebraicSpace
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective

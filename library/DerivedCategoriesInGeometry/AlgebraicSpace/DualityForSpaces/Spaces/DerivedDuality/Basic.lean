@@ -2,49 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedDuality/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModuleCohomologyFilteredColimitsSpaceTypeU
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Sites.GlobalSections.ModuleCohomologyFilteredColimits
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModuleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedCategory
-public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
-public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModelDerivedEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOfSheaves.KFlat.StalkDerivedTensorTransport
+public import Preliminaries.CohomologyOnSites.Cech.DegreeZeroAndSheafCondition
+public import Preliminaries.CohomologyOnSites.Cech.FirstVanishingAndSections
+public import Preliminaries.CohomologyOnSites.Cech.IntegralComplexIsAResolution
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOnSites.FilteredColimits.CohomologyOverAnObject
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorMonoidalClosed
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.InternalHom.InvertibleDerivedSheafHomCounitOnASite
+public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedBiduality
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.DerivedCategories.DerivedQCoh.DerivedEquivalence
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft
 
 /-!
-# The derived category of an algebraic space and its derived internal Hom
+# The derived category of an algebraic space on a small model of its étale site
 
-Let `X` be an algebraic space over a scheme `S`. Its `𝒪_X`-modules,
-`AlgebraicGeometry.Space.Modules`, are the sheaves of modules on the small étale ringed site of
-`X`, an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`. The derived internal Hom
-`RSheafHom_{𝒪_X}(-, -)` of `D(𝒪_X)` is built in this development for ringed sites whose objects,
-morphisms and sections lie in one universe, because the internal Hom complex of Stacks 0A8Z raises
-the module universe of a site whose objects lie in `Type (u + 1)`.
-
-The small étale site is essentially `u`-small, and
-`AlgebraicGeometry.Space.modulesEquivModelModules` identifies the `𝒪_X`-modules with the sheaves
-of modules on its equi-universe model `AlgebraicGeometry.Space.smallEtaleModelRingedSite`, an
-`AlgebraicGeometry.RingedSite.{u, u, u}`. This file transports the derived internal Hom of the
-model back to `D(𝒪_X)` along the derived equivalence of that identification. This is the device
-the development already uses for the derived tensor–Hom statements on an algebraic space
-(Stacks 0E4Q).
+The derived internal Hom is constructed for ringed sites whose objects, morphisms and sections lie
+in one universe. The small étale site of an algebraic space is equivalent to such a site, its model.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.DerivedModules`: `D(𝒪_X)`, at the model of the derived category at
-  which the dualizing complexes of Stacks 0E4Z are defined.
-* `AlgebraicGeometry.Space.modelDerivedEquivalence`: `D(𝒪_X) ≌ D(𝒪_{model})`.
+* `AlgebraicGeometry.Space.DerivedModules`: `D(𝒪_X)`.
+* `AlgebraicGeometry.Space.modelDerivedEquivalence`: `D(𝒪_X)` is equivalent to the derived category
+  of the model.
 
 ## Implementation notes
 
-The derived categories are written at `CategoryTheory.HasDerivedCategory.standard`, explicitly,
-since the dualizing complexes of Stacks 0E4Z
-(`AlgebraicGeometry.Space.IsDualizingComplexOnSpace`) and the derived biduality morphism of the
-model (`AlgebraicGeometry.RingedSite.derivedBiduality`) are stated there; no instance of that
-model is declared.
+The derived categories are those of `CategoryTheory.HasDerivedCategory.standard`, named explicitly,
+since dualizing complexes and the derived biduality morphism are stated there.
 
 ## References
 
@@ -59,43 +80,35 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- The equi-universe model of the small étale site of `F` has binary products: it is equivalent
-to the small étale site, which has them. -/
+/-- The model of the small étale site of `F` has binary products. -/
 instance smallEtaleModelRingedSite_hasBinaryProducts :
     HasBinaryProducts (smallEtaleModelRingedSite B S hS F hF).C := by
   change HasBinaryProducts (SmallEtaleModel B S hS F)
   have := (smallEtaleModelEquivalence B S hS F).isEquivalence_functor
   exact Adjunction.hasLimitsOfShape_of_equivalence (smallEtaleModelEquivalence B S hS F).functor
 
-/-- Sheaves of modules on the equi-universe model of the small étale ringed site of `F`. -/
+/-- The sheaves of modules on the model of the small étale ringed site of `F`. -/
 abbrev ModelModules :=
   SheafOfModules.{u}
     (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS F hF).O)
 
-/-- `D(𝒪_X)`: the derived category of the `𝒪_X`-modules of the algebraic space `F`, at the
-standard model, at which the dualizing complexes of Stacks 0E4Z are defined. -/
+/-- The derived category `D(𝒪_X)` of the modules on the algebraic space `F`. -/
 abbrev DerivedModules :=
   @DerivedCategory (Modules.{u, u} B S hS F hF) _ _ (HasDerivedCategory.standard _)
 
-/-- The derived category of the sheaves of modules on the equi-universe model, at the standard
-model. -/
+/-- The derived category of the sheaves of modules on the model. -/
 abbrev ModelDerivedModules :=
   @DerivedCategory (ModelModules B S hS F hF) _ _ (HasDerivedCategory.standard _)
 
-/-- **`D(𝒪_X) ≌ D(𝒪_{model})`**: the equivalence of derived categories induced by the
-identification `AlgebraicGeometry.Space.modulesEquivModelModules` of the `𝒪_X`-modules with the
-sheaves of modules on the equi-universe model. -/
+/-- The equivalence of derived categories induced by the equivalence of the modules on `F` with
+those on the model. -/
 def modelDerivedEquivalence : DerivedModules B S hS F hF ≌ ModelDerivedModules B S hS F hF :=
-  letI := additive_modulesEquivModelModules_functor B S hS F hF
-  @DCAG.DerivedQCoh.Equivalence.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _) _ _ _
-    (HasDerivedCategory.standard _) (modulesEquivModelModules B S hS F hF) _
+  smallEtaleModelDerivedEquivalence B S hS ⟨F, hF⟩
 
 end AlgebraicGeometry.Space
 

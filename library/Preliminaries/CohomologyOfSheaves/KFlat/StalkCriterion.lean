@@ -2,105 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/KFlat/StalkCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Preliminaries.CohomologyOnSites.KFlat.KFlatComplexesDefinition
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOnSpaces.RingedSpace.OfSheaf
+public import Preliminaries.SheavesOfModules.Skyscraper
 public import Preliminaries.SheavesOfModules.StalkKFlat
 public import Preliminaries.SheavesOfModules.StalkTotalComplex
-public import Preliminaries.SheavesOfModules.StalkTensorRing
-public import Preliminaries.SheavesOfModules.Skyscraper
-public import Preliminaries.CohomologyOnSites.KFlat.KFlatComplexesDefinition
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The stalk criterion for K-flatness
 
-Let `(X, O_X)` be a ringed space and `K` a complex of `O_X`-modules. Then `K` is K-flat
-(Stacks 06YN: `Tot(F ⊗_{O_X} K)` is acyclic for every acyclic complex `F`) if and only if for
-every `x : X` the complex `K_x` of `O_{X,x}`-modules is K-flat (Stacks 06XZ). That is
-`kFlat_iff_stalkwise` below.
+A complex `K` of modules on a ringed space `(X, O_X)` is K-flat if and only if for every `x : X` the
+complex `K_x` of `O_{X,x}`-modules is K-flat ([Stacks, Tag 06YB]).
 
-## The two directions
-
-"Stalkwise K-flat implies K-flat" tests acyclicity of `Tot(F ⊗_{O_X} K)` at the stalks
-(`acyclic_iff_forall_stalk_acyclic`, the module form of Stacks 01AG) and recognises the stalk of
-that total complex as `Tot(F_x ⊗_{O_{X,x}} K_x)`.
-
-"K-flat implies stalkwise K-flat" feeds an acyclic complex `M` of `O_{X,x}`-modules in as the
-skyscraper `i_{x,*} M`, which is acyclic because `i_{x,*}` is exact, and then makes the same
-identification, using that the stalk at `x` of `i_{x,*} M` is `M`.
-
-So both directions rest on one statement: the stalk functor commutes with the total tensor
-complex. That is `AlgebraicGeometry.SheafOfModules.stalkTotalComplexIso`, which is proved for an
-arbitrary bifunctor and takes as an argument the comparison `ε` identifying the stalk of a value
-of the bifunctor with the value at the stalks. For the tensor product that comparison had no
-inhabitant, and supplying it is most of this file.
+Acyclicity of `Tot(F ⊗_{O_X} K)` is tested at the stalks, where that complex becomes `Tot(F_x
+⊗_{O_{X,x}} K_x)`. In the other direction an acyclic complex of `O_{X,x}`-modules is the stalk of
+its skyscraper complex, which is acyclic.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso`: the comparison `ε` for the tensor
-  product — Stacks 01CB in the
-  spelling `AlgebraicGeometry.SheafOfModules.stalkFunctor` uses.
+* `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso`: the stalk of a tensor product is the
+  tensor product of the stalks ([Stacks, Tag 01CB]), over the `RingCat`-valued stalk ring.
 * `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorComplexIso`: the stalk of the total tensor
-  complex is the total
-  tensor complex of the stalks.
+  complex is the total tensor complex of the stalks.
 * `DCAG.SheafOfModules.KFlatStalkCriterion.stalkComplexSkyscraperIso`: the stalk complex of a
   skyscraper complex.
 
 ## Main results
 
-* `DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise`: **Stacks 06YB.**
-* `DCAG.SheafOfModules.KFlatStalkCriterion.stalkSMul_eq`: the two stalk-ring actions on a module
-  stalk agree.
-* `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_left`,
-  `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso_naturality_right`: `ε` is natural in
-    each variable.
+* `DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise`: the stalk criterion.
+* `DCAG.SheafOfModules.KFlatStalkCriterion.stalkSMul_eq`: the actions of the two stalk rings on the
+  stalk of a module agree.
 
 ## Implementation notes
 
-**Two rings, and why the comparison is work rather than a one-liner.** Stacks 01CB is proved in
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso` as a `≃ₗ` over the
-  **`CommRingCat`**-valued stalk of the structure
-sheaf, while `AlgebraicGeometry.SheafOfModules.stalkFunctor` takes its modules over the
-**`RingCat`**-valued stalk of the same sheaf after forgetting commutativity. Those are isomorphic
-rings, by `SemilinearStalk.commStalkRingEquiv`, but not equal ones, so a tensor product over one
-is not a tensor product over the other. `stalkSMul_eq` says the two actions agree through that
-isomorphism; `stalkSemilinearId` reads the identity on a module stalk as a semilinear equivalence
-between them; and `stalkTensorRingEquiv` is `TensorProduct.congr` of two copies of it, Mathlib's
-`congr` being already semilinear and already able to change the base ring. The two
-`RingHomInvPair` instances it needs are seated here, `RingHomInvPair.of_ringEquiv` and
-`of_ringEquiv_symm` being lemmas rather than instances in Mathlib.
-
-**Two spellings of the ringed space, and why the file is in two halves.** Stacks 01CB is stated
-over an `AlgebraicGeometry.RingedSpace`, while K-flatness is stated over a sheaf of commutative
-rings on `Opens X` — the ringed-site form. The two are the same data, and
-`AlgebraicGeometry.SheafOfModules.ringedSpaceOfSheaf` passes between them, but they are *not*
-interchangeable to instance search: `JX` of a ringed space takes the carrier as a bare
-topological space, so `Opens.grothendieckTopology ↑?X =?= Opens.grothendieckTopology Y.carrier`
-asks for two different `TopologicalSpace` instances to agree, and nothing like
-`(stalkFunctor _ x).Additive` is found at the ringed-space spelling. The comparison and its
-naturality are therefore proved in the `RingedSpace` section, where Tag 01CB's module structures
-are the ones instance search returns, and consumed in the `Site` section, where every argument
-they are passed to is *explicit* — so the two spellings meet in a definitional check rather than
-in instance search.
-
-**The `Ring` instance on the stalk ring.** `ModuleCat` takes a `Ring` instance; for the stalk
-ring instance search returns `RingCat`'s, whereas Mathlib's monoidal structure on `ModuleCat` is
-keyed on the `Ring` derived from a `CommRing`. The two are definitionally equal but not
-syntactically, so `MonoidalCategory (ModuleCat ↑(stalk ...))` is simply *not found* at the
-spelling the stalk functor lands in — which is the spelling `stalkTotalComplexIso` states its
-target bifunctor at, so the instance has to exist there. `monoidalStalkModuleCat` and
-`monoidalPreadditiveStalkModuleCat` declare it at that spelling, with Mathlib's instances as
-their bodies. Seating them anywhere else does not help: the `PreservesZeroMorphisms` hypotheses
-of `stalkTotalComplexIso` mention the `HasZeroMorphisms` instances of the categories as *that
-declaration* elaborated them, so an instance proved at the other spelling does not match the
-goal even when it is in the local context.
+The stalk ring occurs as a stalk in `CommRingCat`, where [Stacks, Tag 01CB] is proved, and as a
+stalk in `RingCat`, over which `AlgebraicGeometry.SheafOfModules.stalkFunctor` takes its modules.
+The two are isomorphic by `SemilinearStalk.commStalkRingEquiv`, and not equal.
 
 ## References
 
@@ -125,21 +71,15 @@ section Space
 
 variable (Y : AlgebraicGeometry.RingedSpace.{u, u}) (x : Y.carrier)
 
-/-- The monoidal structure on presheaves of `O_Y`-modules, seated at the spelling
-`(structureSheafRing Y).obj` of the presheaf of rings.
-
-Only `[reducible]` definitions are unfolded when a goal is indexed into the discrimination tree
-instance search looks in, and `structureSheafRing` is `[instance_reducible]`. So Mathlib's
-`PresheafOfModules.monoidalCategoryStruct`, which is keyed on `R ⋙ forget₂ _ _`, is not
-retrieved for a goal spelled `(structureSheafRing Y).obj`, even though the two are the same
-functor. It is therefore declared here at that spelling, with Mathlib's instance as its body,
-exactly as `monoidalStalkModuleCat` below is for the stalk ring. -/
+/-- The monoidal structure on presheaves of `O_Y`-modules, for the presheaf of rings
+`(structureSheafRing Y).obj`. Instance search does not unfold `structureSheafRing`. -/
 instance monoidalCategoryStructPresheafOfModules :
     MonoidalCategoryStruct (PresheafOfModules.{u} (structureSheafRing Y).obj) :=
   inferInstanceAs (MonoidalCategoryStruct
     (PresheafOfModules.{u} (Y.presheaf ⋙ forget₂ CommRingCat RingCat)))
 
-/-- The `CommRingCat`-valued stalk action of Tag 01CB agrees with the `RingCat`-valued one. -/
+/-- The `CommRingCat`-valued and the `RingCat`-valued stalk ring act on the stalk of a module in the
+same way. -/
 theorem stalkSMul_eq (M : PresheafOfModules.{u} (DCAG.SheafOfModules.TensorStalkRingedSpace.O Y))
     (s : TopCat.Presheaf.stalk (C := RingCat.{u}) (DCAG.SheafOfModules.TensorStalkRingedSpace.O Y)
       x)
@@ -191,8 +131,8 @@ instance ringHomInvPair_ofCommStalkRing :
     RingHomInvPair (ofCommStalkRing Y x) (toCommStalkRing Y x) :=
   RingHomInvPair.of_ringEquiv_symm (SemilinearStalk.commStalkRingEquiv Y.presheaf x)
 
-/-- The identity on a module stalk, as a semilinear equivalence from the `CommRingCat`-stalk
-module structure of Tag 01CB to the `RingCat`-stalk one, along `commStalkRingEquiv.symm`. -/
+/-- The identity on the stalk of a module, as a semilinear equivalence from the module over the
+`CommRingCat`-valued stalk ring to the one over the `RingCat`-valued stalk ring. -/
 def stalkSemilinearId (M : PresheafOfModules.{u} (DCAG.SheafOfModules.TensorStalkRingedSpace.O Y))
   :
     ToType (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk Y M x) ≃ₛₗ[ofCommStalkRing Y x]
@@ -220,7 +160,8 @@ def stalkTensorRingEquiv (M N : PresheafOfModules.{u}
           ToType (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk Y N x)) :=
   TensorProduct.congr (stalkSemilinearId Y x M) (stalkSemilinearId Y x N)
 
-/-- **Stacks 01CB in the `RingCat`-stalk spelling.** -/
+/-- The stalk of a tensor product is the tensor product of the stalks ([Stacks, Tag 01CB]), over the
+`RingCat`-valued stalk ring. -/
 def stalkTensorLinearEquiv (F G : SheafOfModules.{u}
   (structureSheafRing Y)) :
     letI := PresheafOfModules.instModuleCarrierStalkRingCatCarrierAbPresheafOpensCarrier
@@ -240,46 +181,13 @@ def stalkTensorLinearEquiv (F G : SheafOfModules.{u}
     (R := DCAG.SheafOfModules.TensorStalkRingedSpace.O Y)
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).obj F).obj G).val x
-  exact
-    { toFun z := stalkTensorRingEquiv Y x F.val G.val
-        (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G z)
-      invFun w := (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G).symm
-        ((stalkTensorRingEquiv Y x F.val G.val).symm w)
-      map_add' a b :=
-        (congrArg (fun t => stalkTensorRingEquiv Y x F.val G.val t)
-          (map_add (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G) a b)).trans
-          (map_add (stalkTensorRingEquiv Y x F.val G.val) _ _)
-      map_smul' s z := by
-        change stalkTensorRingEquiv Y x F.val G.val
-            (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G (s • z)) =
-          s • stalkTensorRingEquiv Y x F.val G.val
-            (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G z)
-        rw [← stalkSMul_eq Y x
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-            ⟨Y.presheaf, Y.IsSheaf⟩).obj F).obj G).val s z]
-        exact (congrArg (fun t => stalkTensorRingEquiv Y x F.val G.val t)
-            ((DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G).map_smulₛₗ
-              (SemilinearStalk.commStalkRingEquiv Y.presheaf x s) z)).trans
-          (((stalkTensorRingEquiv Y x F.val G.val).map_smulₛₗ
-              (SemilinearStalk.commStalkRingEquiv Y.presheaf x s)
-              (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G z)).trans
-            (congrArg (fun r => r • stalkTensorRingEquiv Y x F.val G.val
-                (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G z))
-              ((SemilinearStalk.commStalkRingEquiv Y.presheaf x).symm_apply_apply s)))
-      left_inv z :=
-        (congrArg
-          (fun t => (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G).symm t)
-          ((stalkTensorRingEquiv Y x F.val G.val).symm_apply_apply
-            (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G z))).trans
-          ((DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G).symm_apply_apply z)
-      right_inv w :=
-        (congrArg (fun t => stalkTensorRingEquiv Y x F.val G.val t)
-          ((DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G).apply_symm_apply
-            ((stalkTensorRingEquiv Y x F.val G.val).symm w))).trans
-          ((stalkTensorRingEquiv Y x F.val G.val).apply_symm_apply w)
-    }
+  exact ((stalkSemilinearId Y x (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj F).obj G).val).symm.trans
+    (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso Y x F G)).trans
+    (stalkTensorRingEquiv Y x F.val G.val)
 
-/-- **The comparison `ε` for the tensor product**, as a `ModuleCat` isomorphism. -/
+/-- The stalk of a tensor product is the tensor product of the stalks, as an isomorphism in
+`ModuleCat`. -/
 def stalkTensorIso (F G : SheafOfModules.{u}
   (structureSheafRing Y)) :
     (AlgebraicGeometry.SheafOfModules.stalkFunctor
@@ -336,13 +244,13 @@ theorem stalkMapL_id (G : SheafOfModules.{u}
     (n : ToType (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk Y G.val x)) :
     DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMapL Y G.val G.val
       (CategoryTheory.CategoryStruct.id G).val x n = n := by
-  change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
-    ((PresheafOfModules.toPresheaf (DCAG.SheafOfModules.TensorStalkRingedSpace.O Y)).map (𝟙
-      G.val))).hom n = n
-  simp
-  rfl
+  have h : (TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+      ((PresheafOfModules.toPresheaf (DCAG.SheafOfModules.TensorStalkRingedSpace.O Y)).map
+        (𝟙 G.val)) = 𝟙 _ := by
+    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id]
+  exact congrArg (fun k ↦ k.hom n) h
 
-/-- `ε` is natural with respect to a pair of maps, given the stalk maps of each. -/
+/-- `stalkTensorIso` is natural in a pair of maps, given the maps on stalks. -/
 private theorem stalkTensorIso_naturality_aux {G G' : SheafOfModules.{u} (structureSheafRing Y)}
     (f : F ⟶ F') (g : G ⟶ G')
     (a : ToType (DCAG.SheafOfModules.TensorStalkRingedSpace.grpStalk Y F.val x) →ₗ[ToType
@@ -363,16 +271,16 @@ private theorem stalkTensorIso_naturality_aux {G G' : SheafOfModules.{u} (struct
         ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨Y.presheaf, Y.IsSheaf⟩).obj F').map g) ≫ (stalkTensorIso Y x F' G').hom =
       (stalkTensorIso Y x F G).hom ≫ ModuleCat.ofHom (TensorProduct.map a b) := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun z => ?_)
+  refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
   let := DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule Y
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} ⟨Y.presheaf, Y.IsSheaf⟩).obj F).obj
       G).val x
   have hz := LinearMap.congr_fun
     (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorStalkIso_natural Y x F G F' G' f g) z
-  exact (congrArg (fun t => stalkTensorRingEquiv Y x F'.val G'.val t) hz.symm).trans
-    (stalkTensorRingEquiv_map Y x F.val F'.val G.val G'.val _ _ a b (fun m => ha m) hb _)
+  exact (congrArg (fun t ↦ stalkTensorRingEquiv Y x F'.val G'.val t) hz.symm).trans
+    (stalkTensorRingEquiv_map Y x F.val F'.val G.val G'.val _ _ a b (fun m ↦ ha m) hb _)
 
-/-- `ε` is natural in the left variable. -/
+/-- `stalkTensorIso` is natural in the left variable. -/
 theorem stalkTensorIso_naturality_left (f : F ⟶ F')
     (G : SheafOfModules.{u} (structureSheafRing Y)) :
     (AlgebraicGeometry.SheafOfModules.stalkFunctor
@@ -392,10 +300,10 @@ theorem stalkTensorIso_naturality_left (f : F ⟶ F')
       ⟨Y.presheaf, Y.IsSheaf⟩).map f).app G),
     ← CategoryTheory.Functor.map_id ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).obj F') G]
-  exact stalkTensorIso_naturality_aux Y x f (𝟙 G) _ LinearMap.id (fun _ => rfl)
+  exact stalkTensorIso_naturality_aux Y x f (𝟙 G) _ LinearMap.id (fun _ ↦ rfl)
     (stalkMapL_id Y x G)
 
-/-- `ε` is natural in the right variable. -/
+/-- `stalkTensorIso` is natural in the right variable. -/
 theorem stalkTensorIso_naturality_right
     (F : SheafOfModules.{u} (structureSheafRing Y)) (g
       : G ⟶ G') :
@@ -419,7 +327,7 @@ theorem stalkTensorIso_naturality_right
     ← CategoryTheory.Functor.map_id (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩) F]
   exact stalkTensorIso_naturality_aux Y x (𝟙 F) g LinearMap.id _ (stalkMapL_id Y x F)
-    (fun _ => rfl)
+    (fun _ ↦ rfl)
 
 end Bridge
 
@@ -433,34 +341,25 @@ variable {X : TopCat.{u}}
 
 open AlgebraicGeometry.SheafOfModules
 
-/-- The monoidal structure on modules over the stalk ring, seated at the spelling the stalk
-functor produces.
-
-`ModuleCat` takes a `Ring` instance, and for the stalk ring instance search returns `RingCat`'s,
-whereas Mathlib's monoidal structure is keyed on the `Ring` derived from a `CommRing`. The two
-are definitionally equal but not syntactically, so the instance is not *found* at the spelling
-`AlgebraicGeometry.SheafOfModules.stalkFunctor` lands in — and that is the spelling
-`stalkTotalComplexIso` states its target bifunctor at, so the instance must exist there. It is
-declared, not inferred; the body is Mathlib's instance, accepted by definitional unfolding. -/
+/-- The monoidal structure on modules over the `RingCat`-valued stalk ring. Mathlib's instance is
+stated for the ring structure derived from a `CommRing`, which is the same by definition. -/
 instance monoidalStalkModuleCat :
     MonoidalCategory (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
       (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) :=
   ModuleCat.monoidalCategory
 
-/-- Tensoring over the stalk ring is additive in each variable, at the same spelling. Without
-this the additivity of `⊗` — and with it the total complex — is not found either, since
-Mathlib's instance is keyed on the `CommRing`-derived `Ring` as above. -/
+/-- The tensor product over the `RingCat`-valued stalk ring is additive in each variable. -/
 instance monoidalPreadditiveStalkModuleCat :
     MonoidalPreadditive (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
       (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) :=
   inferInstanceAs (MonoidalPreadditive (@ModuleCat.{u} _
-    (@CommRing.toRing _ (DCAG.StalkTensor.commRing_stalk_ringSheaf R x))))
+    (@CommRing.toRing _ (DCAG.StalkTensor.commRingStalkRingSheaf R x))))
 
-/-- **The stalk of the total tensor complex is the total tensor complex of the stalks.** -/
+/-- The stalk of the total tensor complex is the total tensor complex of the stalks. -/
 def stalkTensorComplexIso
     (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R))
       ℤ) :
-    letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) =>
+    letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ↦
       DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R left
     letI : HomologicalComplex.HasMapBifunctor K L
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ) :=
@@ -473,7 +372,7 @@ def stalkTensorComplexIso
           (TopCat.Presheaf.stalk (C := RingCat.{u})
             (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)))
         (ComplexShape.up ℤ) := by
-  letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) =>
+  letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ↦
     DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R left
   letI : HomologicalComplex.HasMapBifunctor K L
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ) :=
@@ -484,8 +383,8 @@ def stalkTensorComplexIso
       (TopCat.Presheaf.stalk (C := RingCat.{u})
         (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)))
     (stalkTensorIso (ringedSpaceOfSheaf R) x)
-    (fun f N => stalkTensorIso_naturality_left (ringedSpaceOfSheaf R) x f N)
-    (fun M {_ _} g => stalkTensorIso_naturality_right (ringedSpaceOfSheaf R) x M g) K L
+    (fun f N ↦ stalkTensorIso_naturality_left (ringedSpaceOfSheaf R) x f N)
+    (fun M {_ _} g ↦ stalkTensorIso_naturality_right (ringedSpaceOfSheaf R) x M g) K L
 
 /-- The stalk at `x` of the skyscraper complex at `x` is the complex one started with. -/
 def stalkComplexSkyscraperIso
@@ -507,40 +406,47 @@ def stalkComplexSkyscraperIso
     (ComplexShape.up ℤ)).app Mc ≪≫
       (Functor.mapHomologicalComplexIdIso _ (ComplexShape.up ℤ)).app Mc
 
-/-- **Stacks 06YB.** A complex of sheaves of modules on a ringed space is K-flat if and only if
+/-- The skyscraper complex of an acyclic complex of modules over the stalk ring is acyclic. -/
+private lemma acyclic_skyscraperComplex
+    {M : CochainComplex (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
+      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) ℤ} (hM : M.Acyclic) :
+    letI := skyscraperFunctor_additive (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf R) x
+    (((skyscraperFunctor (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)
+      x).mapHomologicalComplex (ComplexShape.up ℤ)).obj M).Acyclic :=
+  have := skyscraperFunctor_additive (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf R) x
+  have := skyscraperFunctor_preservesFiniteLimits (X := X)
+    (DCAG.SheafOfModules.Tensor.ringSheaf R) x
+  have := skyscraperFunctor_preservesFiniteColimits (X := X)
+    (DCAG.SheafOfModules.Tensor.ringSheaf R) x
+  HomologicalComplex.Acyclic.map _ hM
+
+/-- A complex of sheaves of modules on a ringed space is K-flat if and only if
 its complex of stalks at every point is K-flat over the stalk of the structure sheaf. -/
 @[stacks 06YB]
 theorem kFlat_iff_stalkwise
     (K : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ)
       :
-    letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) =>
+    letI := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ↦
       DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R left
     letI : ∀ (left right : CochainComplex
         (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ),
         HomologicalComplex.HasMapBifunctor left right
           (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ) :=
-      fun left right => DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor R left right
+      fun left right ↦ DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor R left right
     DCAG.SheafOfModules.KFlat.{u, u, u} R K ↔ KFlatStalkwise R K := by
-  let := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) =>
+  let := fun (left : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ↦
     DCAG.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R left
   let : ∀ (left right : CochainComplex
       (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ℤ),
       HomologicalComplex.HasMapBifunctor left right
         (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ) :=
-    fun left right => DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor R left right
+    fun left right ↦ DCAG.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor R left right
   constructor
   · intro h x' Mc hMc
     have := skyscraperFunctor_additive (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf R) x'
-    have := skyscraperFunctor_preservesFiniteLimits (X := X)
-      (DCAG.SheafOfModules.Tensor.ringSheaf R) x'
-    have := skyscraperFunctor_preservesFiniteColimits (X := X)
-      (DCAG.SheafOfModules.Tensor.ringSheaf R) x'
-    have hG : ((Functor.mapHomologicalComplex
-        (skyscraperFunctor (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x')
-        (ComplexShape.up ℤ)).obj Mc).Acyclic :=
-      HomologicalComplex.Acyclic.map _ hMc
     have h2 := (acyclic_iff_forall_stalk_acyclic
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) _).1 (h _ hG) x'
+      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) _).1
+      (h _ (acyclic_skyscraperComplex R x' hMc)) x'
     have h3 := HomologicalComplex.Acyclic.of_iso
       (stalkTensorComplexIso R x' ((Functor.mapHomologicalComplex
         (skyscraperFunctor (X := X) (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x')

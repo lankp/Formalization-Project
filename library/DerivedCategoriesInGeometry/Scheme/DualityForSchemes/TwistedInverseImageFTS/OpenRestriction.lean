@@ -1,36 +1,37 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/OpenRestriction.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Independence
 
 /-!
 # Restricting a compactification to opens of the source and the target
 
-Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` with a compactification
-`X ⟶ X̄ ⟶ Y`, and let `j : U ⟶ X`, `i : V ⟶ Y` be open immersions with `j ≫ f = g ≫ i`. Then
-`U ⟶ X̄ ×_Y V ⟶ V` is a compactification of `g : U ⟶ V`, and
-`(f^!E)|_U ≅ g^!(E|_V)` computed there, wherever the map of [Stacks, Tag 0A9L] for the cartesian
-square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y` is invertible at `E`. This is the first half of
-[Stacks, Tag 0BV2]; the second is the independence of the compactification.
+Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` with a compactification `X ⟶ X̄ ⟶ Y`,
+and let `j : U ⟶ X`, `i : V ⟶ Y` be open immersions with `j ≫ f = g ≫ i`. Then `U ⟶ X̄ ×_Y V ⟶ V`
+is a compactification of `g : U ⟶ V`. It gives `(f^!E)|_U ≅ g^!(E|_V)` if the map of
+[Stacks, Tag 0A9L] for the cartesian square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y` is invertible at `E`. This
+is a step of [Stacks, Tag 0BV2].
 
 ## Main definitions
 
 * `AlgebraicGeometry.CompactificationOf.restrictOpenPullback`: the compactification
   `U ⟶ X̄ ×_Y V ⟶ V` of `g`.
+
+## References
+
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -48,7 +49,7 @@ include w in
 theorem restrictOpen_condition :
     (j.left ≫ c.immersion) ≫ c.toBase = g.left ≫ i.left := by
   rw [Category.assoc, DCAG.Duality.immersion_comp_toBase]
-  have := congrArg (fun φ => φ.left) w
+  have := congrArg (fun φ ↦ φ.left) w
   simpa using this
 
 /-- The open immersion `U ⟶ X̄ ×_Y V`. -/
@@ -61,9 +62,9 @@ instance : IsOpenImmersion (restrictOpenImmersion f g j i w c) := by
     rw [pullback.lift_fst]; infer_instance
   exact IsOpenImmersion.of_comp _ (pullback.fst c.toBase i.left)
 
-/-- **The compactification of `g : U ⟶ V` obtained from one of `f` by restriction to opens**:
-`U ⟶ X ⟶ X̄` factors through `X̄ ×_Y V` as an open immersion, and `X̄ ×_Y V ⟶ V` is proper as a
-base change of `X̄ ⟶ Y`. -/
+/-- The compactification of `g : U ⟶ V` obtained from one of `f` by restriction to opens:
+`U ⟶ X ⟶ X̄` factors through `X̄ ×_Y V` as an open immersion, and `X̄ ×_Y V ⟶ V` is proper as a base
+change of `X̄ ⟶ Y`. -/
 def restrictOpenPullback (c : CompactificationOf (Over.mk f.left)) :
     CompactificationOf (Over.mk g.left) :=
   ⟨StructuredArrow.mk (Y := Over.mk (pullback.snd c.toBase i.left))
@@ -117,7 +118,7 @@ abbrev restrictOpenRestrictionMap :=
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _)
     (OpenImmersion.isQuasicoherent_homology_derivedRestrict _) (IsPullback.of_hasPullback _ _)
 
-/-- **`(f^!E)|_U ≅ g^!(E|_V)` at the restricted compactification**, wherever the map of
+/-- `(f^!E)|_U ≅ g^!(E|_V)` at the restricted compactification, wherever the map of
 [Stacks, Tag 0A9L] for the square `X̄ ×_Y V ⟶ X̄` over `V ⟶ Y` is invertible at `E`. -/
 def upperShriekRestrictOpenObjIsoOfIsIso (E : quasiCoherentDerivedCategory Y.left)
     [IsIso ((restrictOpenRestrictionMap (f := f) (i := i) (c := c)).app E)] :
@@ -141,7 +142,7 @@ def upperShriekRestrictOpenObjIsoOfIsIso (E : quasiCoherentDerivedCategory Y.lef
     a'.mapIso ((restrictedDerivedRestrictIsoQuasiCoherentDerivedPullback i.left).app E)
   have hι : j.left ≫ c.immersion = ι ≫ p₁ := (pullback.lift_fst _ _ _).symm
   (quasiCoherentDerivedPullbackCompIso j.left c.immersion).app (a.obj E) ≪≫
-    eqToIso (congrArg (fun φ => (quasiCoherentDerivedPullback' φ).obj (a.obj E)) hι) ≪≫
+    eqToIso (congrArg (fun φ ↦ (quasiCoherentDerivedPullback' φ).obj (a.obj E)) hι) ≪≫
     ((quasiCoherentDerivedPullbackCompIso ι p₁).app (a.obj E)).symm ≪≫
     (quasiCoherentDerivedPullback' ι).mapIso (e₁ ≪≫ e₂ ≪≫ e₃)
 

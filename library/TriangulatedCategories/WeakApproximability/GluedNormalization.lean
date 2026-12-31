@@ -70,6 +70,13 @@ morphismwise. -/
 def EventuallyHomZero (X Y : C) : Prop :=
   ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : X ⟶ Y⟦n⟧, f = 0
 
+omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
+/-- The Homs from `X` to `Y` eventually vanish if and only if `Hom(X, Y⟦n⟧) = 0` for all `n`
+greater than or equal to some `N`. -/
+theorem eventuallyHomZero_iff {X Y : C} :
+    EventuallyHomZero X Y ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : X ⟶ Y⟦n⟧, f = 0 :=
+  .rfl
+
 /-- Sources whose positive-shift Homs into `Y` eventually vanish. -/
 def eventuallyHomZeroSource (Y : C) : ObjectProperty C :=
   fun X ↦ EventuallyHomZero X Y
@@ -206,6 +213,13 @@ theorem eventuallyHomZero_of_mem_triangEnvelope {G X Y : C}
 Stacks 09SR (`CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting`). -/
 def IsClassicalGeneratorOnCompacts (G : C) : Prop :=
   ∀ X : C, IsCompactAb.{w} X → (ObjectProperty.singleton G).triangEnvelope X
+
+/-- `G` classically generates the compact objects if and only if every compact object lies in the
+thick envelope of `G`. -/
+theorem isClassicalGeneratorOnCompacts_iff {G : C} :
+    IsClassicalGeneratorOnCompacts.{w} G ↔
+      ∀ X, IsCompactAb.{w} X → (ObjectProperty.singleton G).triangEnvelope X :=
+  Iff.rfl
 
 /-- If `G` classically generates the compact objects and `Hom(G, G[n]) = 0` for `n ≫ 0`, then
 `Hom(X, Y[n]) = 0` for `n ≫ 0` for all compact `X` and `Y`. -/

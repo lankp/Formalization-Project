@@ -2,81 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackFactorizationSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackRelationSheaf
 
-/-! # The sheaf of rank-`l` factorizations of `n` sections, and its inverse image
+/-!
+# The sheaf of factorizations and its inverse image
 
-Let `(C, J)` be a site, `R` a sheaf of rings on it and `M` a sheaf of `R`-modules.  Fix `n` and
-`l`.  A *rank-`l` factorization* over an object `U` consists of `n` coefficients
-`a : Fin n → R(U)`, `l` generators `t : Fin l → M(U)` and an `l × n` matrix
-`B : Fin l → Fin n → R(U)` such that `∑ᵢ Bₖᵢ aᵢ = 0` for every `k`.  Such a datum exhibits the
-family `sᵢ = ∑ₖ Bₖᵢ tₖ` as a family of sections annihilated by the coefficients `a`, factored
-through the finite free module on the `l` generators `t`; this is the shape of datum used in the
-proof of Stacks 05VD, where a relation among sections of a finitely generated module has to be
-pushed through a morphism of topoi.
-
-These data are the sections of a sheaf of sets `factorizationSheaf R M n l`, cut out of the
-finite product `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` by the vanishing of the `l` row morphisms `∑ᵢ Bₖᵢ aᵢ`.  The
-file mirrors `Preliminaries.ModulesOnSites.Sheaf.ToposPullbackRelationSheaf` exactly:
-the row morphisms are built as sums of products of generalized elements, the transport statements
-of `Preliminaries.ModulesOnSites.Sheaf.ToposPullbackHomAlgebra` therefore apply to them
-term by term, and the inverse image along a finite-product-preserving functor `Φ` between
-categories of sheaves of sets carries the whole configuration to the corresponding configuration
-for the inverse-image sheaf of rings and module of Stacks 03D2, conjugated by the canonical
-comparison isomorphism.
-
-Only the *easy* direction of the equalizer transfer is proved here: the inverse image of a
-factorization is a factorization.  That direction needs no left exactness, and it is what the
-application wants, since the factorization is produced downstairs and transported up.
+Let `M` be a sheaf of `R`-modules on a site. A factorization of `n` sections through a free module
+of rank `l` over `U` consists of coefficients `aᵢ`, generators `tₖ` and a matrix `B` with `∑ᵢ Bₖᵢ aᵢ
+= 0` for every `k`. The sections are `∑ₖ Bₖᵢ • tₖ`.
 
 ## Main definitions
 
-* `DCAG.Sheaves.RelationSheaf.factorizationAmbient`, `factorizationCoeff`,
-  `factorizationGen`, `factorizationMatrix`: the product `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` and its three
-  families of projections.
-* `DCAG.Sheaves.RelationSheaf.factorizationRow` and `factorizationContract`: the `l` row
-  morphisms `∑ᵢ Bₖᵢ aᵢ` and their joint lift into `Rˡ`.
-* `DCAG.Sheaves.RelationSheaf.factorizationElt`: the `i`-th section `∑ₖ Bₖᵢ tₖ` a
-  factorization exhibits.
-* `DCAG.Sheaves.RelationSheaf.factorizationSheaf`: the sheaf of rank-`l` factorizations, the
-  equalizer of the contraction and zero.
-* `DCAG.Sheaves.ToposPullback.factorizationAmbientComparison`: the comparison isomorphism
-  identifying the inverse image of `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` with the corresponding product for the
-  inverse-image sheaf of rings and module.
-* `DCAG.Sheaves.ToposPullback.factorizationSheafComparison`: **the inverse image of a
-  factorization is a factorization.**
-
-## Main results
-
-* `DCAG.Sheaves.RelationSheaf.factorizationIota_comp_factorizationRow`: on the sheaf of
-  factorizations every row vanishes.
-* `DCAG.Sheaves.RelationSheaf.sections_factorizationRow` and `sections_factorizationElt`: on
-  sections, the row morphisms and the exhibited sections are the expected sums.
-* `DCAG.Sheaves.ToposPullback.inverseImageRingElt_factorizationRow` and
-  `inverseImageModuleElt_factorizationElt`: the inverse image of a row, respectively of an
-  exhibited section, is the row, respectively the exhibited section, of the inverse images.
-* `DCAG.Sheaves.ToposPullback.factorizationSheafComparison_comp_factorizationIota`: the
-  comparison morphism is compatible with the two inclusions into the ambient product.
-
-## Implementation notes
-
-**Two spellings of the inverse-image sheaf of sets.**  As in the relation-sheaf file, the
-codomain of `factorizationAmbientComparison` is deliberately written with `Φ.obj (ringSheaf R)`
-and `Φ.obj (moduleSheaf R M)` rather than with the underlying sheaves of
-`pullbackRingSheaf J Φ R` and `pullbackModuleObj J Φ R M`.  The two spellings are equal by `rfl`
-but `rw` unifies at reducible transparency and does not cross them, so every *rewrite* happens at
-one fixed spelling and the crossing is performed once, in term position, by stating a
-consumer-facing lemma whose proof is a bare application of the `Φ.obj`-spelled one.
-
-**No zero morphisms.**  `Sheaf J (Type w)` has no zero morphisms, so the zero appearing in the
-equalizer presentation is the zero of `CategoryTheory.Sheaf.homRing`, and
-`CategoryTheory.Limits.comp_zero` does not apply to it; `CategoryTheory.Sheaf.comp_hom_ringZero`
-does.  For the same reason the second morphism of the equalizer is written out as an explicit
-`Limits.Pi.lift` of zeros rather than as `0`.
+* `DCAG.Sheaves.RelationSheaf.factorizationSheaf`: the sheaf of factorizations.
+* `DCAG.Sheaves.ToposPullback.factorizationSheafComparison`: the morphism from its inverse image to
+  the sheaf of factorizations of the inverse image of `M`.
 
 ## References
 
@@ -199,10 +143,8 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (Φ : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
   (R : Sheaf K RingCat.{ww'}) (M : SheafOfModules.{ww'} R) (n l : ℕ)
 
-/-- The comparison identifying the inverse image of `Mˡ ⨯ (Rⁿ)ˡ` with the corresponding product
-for the inverse-image sheaf of rings and module.  It is the inner half of
-`DCAG.Sheaves.ToposPullback.factorizationAmbientComparison`, split off because the matrix
-factor is a nested product and needs one extra `Limits.Pi.mapIso`. -/
+/-- The comparison identifying the inverse image of `Mˡ ⨯ (Rⁿ)ˡ` with the corresponding product for
+the inverse-image sheaf of rings and module. -/
 def factorizationTailComparison :
     Φ.obj ((∏ᶜ fun _ : Fin l => moduleSheaf R M) ⨯
         (∏ᶜ fun _ : Fin l => ∏ᶜ fun _ : Fin n => ringSheaf R)) ≅
@@ -214,14 +156,8 @@ def factorizationTailComparison :
         Limits.Pi.mapIso fun _ : Fin l =>
           Limits.PreservesProduct.iso Φ (fun _ : Fin n => ringSheaf R))
 
-/-- The comparison identifying the inverse image of the factorization ambient with the
-corresponding product for the inverse-image sheaf of rings and module.
-
-The codomain is written with `Φ.obj (ringSheaf R)` and `Φ.obj (moduleSheaf R M)` rather than with
-the underlying sheaves of the inverse-image sheaf of rings and module of Stacks 03D2.  Those are
-equal by `rfl`, and the consumer-facing statements below are at the second spelling; but every
-*rewrite* in the proofs has to happen at one fixed spelling, since `rw` unifies at reducible
-transparency and does not cross the two. -/
+/-- The comparison identifying the inverse image of the factorization ambient with the corresponding
+product for the inverse-image sheaf of rings and module. -/
 def factorizationAmbientComparison :
     Φ.obj (factorizationAmbient R M n l) ≅
       (∏ᶜ fun _ : Fin n => Φ.obj (ringSheaf R)) ⨯
@@ -328,8 +264,7 @@ lemma inverseImageRingElt_factorizationMatrix (k : Fin l) (i : Fin n) :
       factorizationMatrix (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n l k i :=
   factorizationAmbientComparison_inv_comp_map_factorizationMatrix J Φ R M n l k i
 
-/-- **The inverse image of a row is the row of the inverse images.**  This is the statement that
-makes the matrix condition `B ∘ a = 0` a condition stable under inverse image. -/
+/-- The inverse image of a row is the row of the inverse images. -/
 theorem inverseImageRingElt_factorizationRow (k : Fin l) :
     inverseImageRingElt J Φ (factorizationAmbientComparison J Φ R M n l).inv
         (factorizationRow R M n l k) =
@@ -339,13 +274,10 @@ theorem inverseImageRingElt_factorizationRow (k : Fin l) :
     (fun i : Fin n =>
       factorizationMatrix R M n l k i * factorizationCoeff R M n l i)).trans ?_
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [inverseImageRingElt_mul, inverseImageRingElt_factorizationMatrix,
-    inverseImageRingElt_factorizationCoeff]
-  rfl
+  rw [inverseImageRingElt_mul, inverseImageRingElt_factorizationMatrix]
+  exact congrArg _ (inverseImageRingElt_factorizationCoeff ..)
 
-/-- **The inverse image of an exhibited element is the exhibited element of the inverse
-images.**  Together with `inverseImageRingElt_factorizationRow` this says that the inverse image
-of a rank-`l` factorization is a rank-`l` factorization of the inverse images. -/
+/-- The inverse image of an exhibited element is the exhibited element of the inverse images. -/
 theorem inverseImageModuleElt_factorizationElt (i : Fin n) :
     inverseImageModuleElt J Φ (factorizationAmbientComparison J Φ R M n l).inv
         (factorizationElt R M n l i) =
@@ -355,9 +287,8 @@ theorem inverseImageModuleElt_factorizationElt (i : Fin n) :
     (fun k : Fin l =>
       factorizationMatrix R M n l k i • factorizationGen R M n l k)).trans ?_
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [inverseImageModuleElt_smul, inverseImageRingElt_factorizationMatrix,
-    inverseImageModuleElt_factorizationGen]
-  rfl
+  rw [inverseImageModuleElt_smul, inverseImageRingElt_factorizationMatrix]
+  exact congrArg _ (inverseImageModuleElt_factorizationGen ..)
 
 /-- The `hom` form of `DCAG.Sheaves.ToposPullback.inverseImageRingElt_factorizationRow`: the
 comparison carries the inverse image of the `k`-th row to the `k`-th row of the inverse
@@ -389,9 +320,8 @@ private theorem comp_piLift_eq_map_piLift_comp_iso {E F : Type*} [Category E] [C
     rw [Category.assoc, Limits.Pi.lift_comp_π, h, Category.assoc, Limits.PreservesProduct.iso_hom,
       Limits.piComparison_comp_π, ← G.map_comp, Limits.Pi.lift_comp_π]
 
-/-- **The square for the matrix condition.**  The comparison isomorphism carries the matrix
-condition of the inverse images to the inverse image of the matrix condition, read through the
-product comparison.  This is the form the easy direction of the equalizer transfer needs. -/
+/-- The contraction for the inverse images is the inverse image of the contraction, under the
+comparison of products. -/
 theorem factorizationAmbientComparison_hom_comp_factorizationContract :
     (factorizationAmbientComparison J Φ R M n l).hom ≫
         factorizationContract (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n l =
@@ -414,7 +344,7 @@ theorem factorizationAmbientComparison_hom_comp_factorizationZero :
 omit [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})] in
 /-- The inverse image of the defining equation of the sheaf of factorizations, read through the
-product comparison.  Stated purely at the `Φ.obj` spelling. -/
+product comparison. -/
 lemma map_factorizationIota_comp_map_factorizationContract_comp_piComparison :
     Φ.map (factorizationIota R M n l) ≫ Φ.map (factorizationContract R M n l) ≫
         (Limits.PreservesProduct.iso Φ (fun _ : Fin l => ringSheaf R)).hom =
@@ -423,9 +353,8 @@ lemma map_factorizationIota_comp_map_factorizationContract_comp_piComparison :
   rw [← Category.assoc, ← Category.assoc, ← Φ.map_comp, ← Φ.map_comp,
     factorizationIota_comp_factorizationContract]
 
-/-- The generalized element of `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` underlying the inverse image of a
-factorization satisfies the matrix condition of the inverse images.  This is the hypothesis the
-equalizer presentation of the sheaf of factorizations needs. -/
+/-- The generalized element of `Rⁿ ⨯ (Mˡ ⨯ (Rⁿ)ˡ)` underlying the inverse image of a factorization
+satisfies the matrix condition of the inverse images. -/
 lemma map_factorizationIota_comp_hom_comp_factorizationContract :
     (Φ.map (factorizationIota R M n l) ≫ (factorizationAmbientComparison J Φ R M n l).hom) ≫
         factorizationContract (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n l =
@@ -438,13 +367,8 @@ lemma map_factorizationIota_comp_hom_comp_factorizationContract :
     (factorizationAmbientComparison_hom_comp_factorizationZero J Φ R M n l).symm)
   exact map_factorizationIota_comp_map_factorizationContract_comp_piComparison J Φ R M n l
 
-/-- **The inverse image of a factorization is a factorization.**  The morphism of sheaves of sets
-from the inverse image of the sheaf of rank-`l` factorizations to the sheaf of rank-`l`
-factorizations of the inverse-image sheaf of rings and module.
-
-No left exactness is needed: the matrix condition is a polynomial identity between generalized
-elements, so it survives the inverse image, and the target is an equalizer into which the
-transported generalized element therefore factors. -/
+/-- The morphism from the inverse image of the sheaf of factorizations to the sheaf of
+factorizations of the inverse image. -/
 def factorizationSheafComparison :
     Φ.obj (factorizationSheaf R M n l) ⟶
       factorizationSheaf (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) n l :=

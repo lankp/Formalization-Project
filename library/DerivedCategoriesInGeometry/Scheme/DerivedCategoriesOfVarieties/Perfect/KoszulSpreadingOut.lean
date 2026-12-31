@@ -1,72 +1,43 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/KoszulSpreadingOut.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.DerivedCategories.Resolution.NatIntBridge
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
-public import Mathlib.Algebra.Category.Ring.Colimits
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.CategoryTheory.Comma.StructuredArrow.Basic
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.MoreOnAlgebra.Homology.KFlat
-public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
-public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
-public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
-public import Preliminaries.MoreOnAlgebra.FlatBaseChange
-public import Mathlib.RingTheory.Localization.Away.Basic
-public import Preliminaries.CommutativeAlgebra.Localization.AwayToAtPrime
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocusNoetherian
-public import Preliminaries.CommutativeAlgebra.Sequence.Regular.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Regular.Flat
-public import Mathlib.RingTheory.TensorProduct.Quotient
+public import Mathlib.RingTheory.TotallySplit
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
+public import Preliminaries.CommutativeAlgebra.Localization.AwayToAtPrime
+public import Preliminaries.DerivedCategories.Resolution.NatIntBridge
+public import Preliminaries.MoreOnAlgebra.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
+public import Preliminaries.MoreOnAlgebra.Perfect.Defs
+public import Preliminaries.MoreOnAlgebra.RingTheory.Koszul.Defs
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# Spreading a Koszul description of a perfect complex out from a local ring
+# The Koszul complex is perfect
 
-Let `R → S` be a flat map of finite type between Noetherian rings and let `q` be a prime of `S`.
-Suppose a perfect object of the derived category of `S`-modules becomes, after derived base
-change to the local ring `S_q`, the Koszul complex of a regular sequence whose quotient is flat
-over `R`. Then the whole description — the sequence, its regularity, the flatness of its
-quotient and the identification of the complex — already holds over a principal localization
-`S_g` for some `g ∉ q`.
+## Main results
 
-## Implementation notes
-
-Koszul complexes are indexed by `ℕ` and homological; `extend ComplexShape.embeddingDownNat`
-places them in the cohomological degrees `-r, …, 0` before passing to the derived category. Their
-terms are finite free, so the extended complex is a bounded complex of finite projectives, which
-is what makes it perfect and what makes the comparison map of the derived extension of scalars
-an isomorphism on it.
-
-The local ring `S_q` is the filtered colimit of the principal localizations `S_g` for
-`g ∉ q` (`Localization.isColimitAwayCocone`), and a perfect complex has only finitely much
-information, so an isomorphism over `S_q` is already realized over some `S_g`: this is
-`DCAG.Perfect.exists_stage_iso`, which feeds the two-sided colimit description of
-morphisms between base changes of perfect complexes.
-
-Uniqueness of the comparison between the two iterated derived base changes is needed to identify
-the composites appearing on either side; it is proved by testing on K-flat representatives, where
-the comparison maps are isomorphisms.
-
-## References
-
-* [Stacks Project, Tag 0G0P](https://stacks.math.columbia.edu/tag/0G0P)
+* `Koszul.projective_extend_seqComplex_X`: the terms of the Koszul complex of a finite sequence are
+  projective.
+* `DCAG.Perfect.isPerfect_extend_koszul`: the Koszul complex of a sequence of length `r`, in the
+  degrees `-r, …, 0`, is perfect.
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedExtensionScalars
+open CategoryTheory CategoryTheory.Limits
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -76,8 +47,7 @@ open scoped TensorProduct
 
 namespace Koszul
 
-/-- Every term of the Koszul complex placed in cohomological degrees is projective: it is either
-zero or a finite exterior power of a finite free module. -/
+/-- The terms of the Koszul complex in cohomological degrees are projective. -/
 theorem projective_extend_seqComplex_X {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A)
     (i : ℤ) :
     Projective (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).X i) := by
@@ -98,7 +68,7 @@ end Koszul
 
 namespace DCAG.Perfect
 
-/-- The terms of the Koszul complex placed in cohomological degrees vanish outside `-r, …, 0`. -/
+/-- The terms of the Koszul complex in cohomological degrees vanish outside `-r, …, 0`. -/
 private theorem isZero_extend_seqComplex_X {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A)
     (i : ℤ) (hi : i < -(r : ℤ) ∨ 0 < i) :
     IsZero (((Koszul.seqComplex f).extend ComplexShape.embeddingDownNat).X i) := by
@@ -106,15 +76,14 @@ private theorem isZero_extend_seqComplex_X {A : Type u} [CommRing A] {r : ℕ} (
   · obtain ⟨j, hj⟩ := h
     have hr : r < j := by
       change -(j : ℤ) = i at hj
-      rcases hi with hi | hi <;> omega
+      rcases hi with hi | hi <;> lia
     exact (Koszul.seqComplex_isZero_of_lt f j hr).of_iso
       ((Koszul.seqComplex f).extendXIso ComplexShape.embeddingDownNat hj)
   · exact (Koszul.seqComplex f).isZero_extend_X ComplexShape.embeddingDownNat i
       (by simpa using h)
 
-/-- The Koszul complex of a sequence of length `r`, placed in the cohomological degrees
-`-r, …, 0`, is a perfect object of the derived category: it is a bounded complex of finite
-projective modules. -/
+/-- The Koszul complex of a sequence of length `r`, in the cohomological degrees `-r, …, 0`, is
+perfect. -/
 theorem isPerfect_extend_koszul {A : Type u} [CommRing A] {r : ℕ} (f : Fin r → A) :
     DCAG.Perfect.IsPerfect
       (DerivedCategory.Q.obj
@@ -123,9 +92,9 @@ theorem isPerfect_extend_koszul {A : Type u} [CommRing A] {r : ℕ} (f : Fin r �
   let P : CochainComplex (ModuleCat.{u} A) ℤ :=
     (Koszul.seqComplex f).extend ComplexShape.embeddingDownNat
   have hge : P.IsStrictlyGE (-(r : ℤ)) :=
-    (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi => isZero_extend_seqComplex_X f i (Or.inl hi)
+    (CochainComplex.isStrictlyGE_iff _ _).2 fun i hi ↦ isZero_extend_seqComplex_X f i (Or.inl hi)
   have hle : P.IsStrictlyLE 0 :=
-    (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi => isZero_extend_seqComplex_X f i (Or.inr hi)
+    (CochainComplex.isStrictlyLE_iff _ _).2 fun i hi ↦ isZero_extend_seqComplex_X f i (Or.inr hi)
   have hfin (i : ℤ) : Module.Finite A (P.X i) := by
     by_cases h : ∃ j : ℕ, ComplexShape.embeddingDownNat.f j = i
     · obtain ⟨j, hj⟩ := h
@@ -145,5 +114,3 @@ theorem isPerfect_extend_koszul {A : Type u} [CommRing A] {r : ℕ} (f : Fin r �
   exact ⟨P, -(r : ℤ), 0, hge, hle, hfin, hproj, ⟨Iso.refl _⟩⟩
 
 end DCAG.Perfect
-
-end

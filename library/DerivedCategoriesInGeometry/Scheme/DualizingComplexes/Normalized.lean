@@ -2,48 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/Normalized.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Ext.Finite
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-public import Mathlib.LinearAlgebra.Basis.VectorSpace
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complex
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
 
 /-!
 # Normalized dualizing complexes
 
-A dualizing complex over a Noetherian local ring is *normalized* when its derived Hom from
-the residue field is the residue field itself, placed in degree zero. Every dualizing complex
-over a Noetherian local ring is a shift of a normalized one, so the normalization pins down
-the one shift in which the comparison with the residue field is an honest module.
+A dualizing complex `ω` over a Noetherian local ring with residue field `k` is normalized if
+`RHom(k, ω)` is `k` in degree zero.
 
 ## Main definitions
 
-* `Dualizing.IsNormalizedDualizingComplex` — a dualizing complex is normalized when its
-  derived Hom from the residue field is isomorphic to the residue field in degree zero.
+* `Dualizing.IsNormalizedDualizingComplex`: normalized dualizing complexes.
 
 ## Main results
 
-* `Dualizing.residueFieldMap_finite` — a finite local homomorphism induces a finite
-  homomorphism of residue fields.
-* `Dualizing.exists_linearMap_retraction_of_finite_extension` — a finite field extension
-  splits as a module over any base acting through the smaller field.
-* `Dualizing.residueSingle_id_ne_zero` — the identity of the residue field in degree zero is
-  nonzero in the derived category.
-* `Dualizing.residueSingle_shift_hom_eq_zero` — over a field, there is no nonzero morphism
-  from a module in degree zero to a nonzero shift of itself: positive shifts vanish because
-  every module over a field is projective, and negative shifts because the two objects sit in
-  disjoint parts of the standard t-structure.
-
-## Implementation notes
-
-The residue field on the right of the normalization is lifted to the module universe used by
-the derived category, as `Dualizing.derivedHom` requires.
-`Dualizing.derivedHom (IsLocalRing.residue A)` is the source's `RHom_A(κ, -)`.
+* `Dualizing.residueSingle_shift_hom_eq_zero`: over a field there is no nonzero morphism from the
+  field to its shift by `n ≠ 0`.
 
 ## References
 
@@ -60,9 +41,9 @@ universe u v
 
 namespace Dualizing
 
-/-- A dualizing complex over a Noetherian local ring is normalized if its derived Hom
-from the residue field is isomorphic to the residue field concentrated in degree zero. -/
-@[stacks 0A7M "the normalization convention `RHom_A(κ, ω_A^•) = κ` in degree zero"]
+/-- A dualizing complex `ω` over a Noetherian local ring with residue field `k` is normalized if
+`RHom(k, ω)` is `k` in degree zero. -/
+@[stacks 0A7M "normalization of dualizing complexes"]
 def IsNormalizedDualizingComplex {A : Type u} [CommRing A] [IsLocalRing A]
     [IsNoetherianRing A] (K : DerivedCategory (ModuleCat.{max v u} A)) : Prop :=
   IsDualizingComplex K ∧
@@ -73,8 +54,7 @@ def IsNormalizedDualizingComplex {A : Type u} [CommRing A] [IsLocalRing A]
             ((ModuleCat.uliftFunctor.{v} (IsLocalRing.ResidueField A)).obj
               (ModuleCat.of (IsLocalRing.ResidueField A) (IsLocalRing.ResidueField A))))
 
-/-- A finite local homomorphism of local rings induces a finite homomorphism of residue
-fields. -/
+/-- A finite local homomorphism is finite on residue fields. -/
 theorem residueFieldMap_finite
     {A B : Type u} [CommRing A] [CommRing B]
     [IsLocalRing A] [IsLocalRing B]
@@ -85,12 +65,11 @@ theorem residueFieldMap_finite
   rw [IsLocalRing.ResidueField.map_comp_residue]
   exact (RingHom.Finite.of_surjective _ IsLocalRing.residue_surjective).comp hf
 
-/-- A finite extension of fields splits, as modules over any base ring acting through the
-smaller field. -/
-theorem exists_linearMap_retraction_of_finite_extension
+/-- A field extension `K ⟶ L` has a retraction that is linear over every ring `A` acting through
+`K`. -/
+theorem exists_linearMap_retraction_of_fieldExtension
     {A K L : Type*} [CommRing A] [Field K] [Field L]
-    [Algebra A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L]
-    [Module.Finite K L] :
+    [Algebra A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L] :
     ∃ (r : L →ₗ[A] K) (i : K →ₗ[A] L), r.comp i = LinearMap.id := by
   obtain ⟨r, hr⟩ := LinearMap.exists_leftInverse_of_injective (Algebra.linearMap K L)
     (LinearMap.ker_eq_bot.mpr (algebraMap K L).injective)
@@ -98,8 +77,7 @@ theorem exists_linearMap_retraction_of_finite_extension
   ext x
   exact LinearMap.congr_fun hr x
 
-/-- The identity of a field, placed in degree zero, is a nonzero endomorphism in the derived
-category. -/
+/-- The identity of a field in degree zero is a nonzero morphism in the derived category. -/
 theorem residueSingle_id_ne_zero (k : Type u) [Field k] :
     (𝟙 ((DerivedCategory.singleFunctor (ModuleCat.{max v u} k) 0).obj
       ((ModuleCat.uliftFunctor.{v} k).obj (ModuleCat.of k k))) :
@@ -107,21 +85,12 @@ theorem residueSingle_id_ne_zero (k : Type u) [Field k] :
           ((ModuleCat.uliftFunctor.{v} k).obj (ModuleCat.of k k)) ⟶
         (DerivedCategory.singleFunctor (ModuleCat.{max v u} k) 0).obj
           ((ModuleCat.uliftFunctor.{v} k).obj (ModuleCat.of k k))) ≠ 0 := by
-  let M := (ModuleCat.uliftFunctor.{v} k).obj (ModuleCat.of k k)
-  have hmod : (𝟙 M : M ⟶ M) ≠ 0 := by
-    intro h
-    have hh := congrArg (fun q => q.hom (ULift.up (1 : k))) h
-    have hh' := congrArg ULift.down hh
-    change (1 : k) = 0 at hh'
-    exact one_ne_zero hh'
-  intro h
-  let F := DerivedCategory.singleFunctor (ModuleCat.{max v u} k) 0
-  apply hmod
-  apply F.map_injective
-  simpa [M, F] using h
+  exact fun h ↦ not_subsingleton (ULift.{v} k) (ModuleCat.isZero_iff_subsingleton.mp
+    (Limits.IsZero.of_full_of_faithful_of_isZero
+      (DerivedCategory.singleFunctor (ModuleCat.{max v u} k) 0) _
+      ((Limits.IsZero.iff_id_eq_zero _).mpr h)))
 
-/-- Over a field, every morphism from a module in degree zero to a nonzero shift of itself
-vanishes. -/
+/-- Over a field there is no nonzero morphism from the field to its shift by `n ≠ 0`. -/
 theorem residueSingle_shift_hom_eq_zero (k : Type u) [Field k]
     (n : ℤ) (hn : n ≠ 0) :
     ∀ φ : ((DerivedCategory.singleFunctor (ModuleCat.{max v u} k) 0).obj
@@ -134,9 +103,9 @@ theorem residueSingle_shift_hom_eq_zero (k : Type u) [Field k]
   rcases lt_or_gt_of_ne hn with hneg | hpos
   · have hLE : S.IsLE 0 := inferInstance
     have hGE : (S⟦n⟧).IsGE (-n) :=
-      DerivedCategory.TStructure.t.isGE_shift _ 0 n (-n) (by omega)
-    exact DerivedCategory.TStructure.t.zero φ 0 (-n) (by omega)
-  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = (m + 1 : ℤ) := ⟨(n - 1).toNat, by omega⟩
+      DerivedCategory.TStructure.t.isGE_shift _ 0 n (-n) (by lia)
+    exact DerivedCategory.TStructure.t.zero φ 0 (-n) (by lia)
+  · obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = (m + 1 : ℤ) := ⟨(n - 1).toNat, by lia⟩
     have := HasExt.standard (ModuleCat.{max v u} k)
     let e : Abelian.Ext M M (m + 1) :=
       (Abelian.Ext.homLinearEquiv (R := k) (X := M) (Y := M)).symm φ

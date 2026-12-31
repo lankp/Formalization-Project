@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.Support
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.Basic
 public import DerivedCategoriesInGeometry.Scheme.WeakApproximability.SupportedWeakApproximability
@@ -55,8 +60,6 @@ namespace DCAG.AlgebraicSpace.Affine
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
@@ -188,6 +191,11 @@ theorem isEquivalence_supportedComparison :
     obtain ⟨M, hM, ⟨f⟩⟩ := (dqcSupported_eq_map U I hI).le Y.obj Y.property
     exact ⟨⟨M, hM⟩, ⟨P.fullyFaithfulι.preimageIso f⟩⟩⟩
   exact { }
+
+/-- The comparison functor commutes with the shifts, compatibly with distinguished triangles. -/
+theorem exists_commShift_isTriangulated_supportedComparison :
+    ∃ _ : (supportedComparison U I hI).CommShift ℤ, (supportedComparison U I hI).IsTriangulated :=
+  ⟨ObjectProperty.commShiftLift _ _ _, ObjectProperty.isTriangulated_lift _ _ _⟩
 
 end Comparison
 

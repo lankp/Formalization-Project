@@ -2,45 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EulerCharIso/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
-public import SchemeTheory.Varieties.Curve.Degree
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Varieties.Curve.Degree
+import Preliminaries.DerivedCategories.RightDerivedBiprod
 
 /-!
-# Cohomology, the Euler characteristic and the degree are isomorphism invariants
+# Invariance of cohomology, the Euler characteristic and the degree under isomorphism
 
-Sheaf cohomology on a scheme over a field, the Euler characteristic of a coherent sheaf and the
-degree of a finite locally free sheaf on a proper scheme of dimension at most one are all
-invariants of the isomorphism class of the sheaf.
+Isomorphic modules on a scheme over a field have isomorphic cohomology. Hence the Euler
+characteristic of a coherent sheaf on a proper scheme, and the degree of a finite locally free sheaf
+on a proper scheme of dimension at most one, depend only on the isomorphism class of the sheaf.
 
 ## Main definitions
 
-* `AlgebraicGeometry.cohomologyOverFieldFunctor`: degree-`n` cohomology over `k` as a functor
-  from modules on `X` to `k`-vector spaces, of which `AlgebraicGeometry.cohomologyOverField` is
-  the value on objects.
-* `AlgebraicGeometry.cohomologyOverFieldIso`: the isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(X, 𝒢)` of
-  `k`-vector spaces induced by an isomorphism `ℱ ≅ 𝒢` of modules.
+* `AlgebraicGeometry.cohomologyOverFieldFunctor`: cohomology in degree `n` over `k`, as a functor
+  from modules on `X` to `k`-vector spaces.
+* `AlgebraicGeometry.cohomologyOverFieldIso`: the isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(X, 𝒢)` induced by an
+  isomorphism `ℱ ≅ 𝒢`.
 
 ## Main results
 
-* `AlgebraicGeometry.eulerCharacteristic_eq_of_iso`: `χ(X, ℱ) = χ(X, 𝒢)` for `ℱ ≅ 𝒢`.
-* `AlgebraicGeometry.curveDegree_eq_of_iso`: isomorphic finite locally free sheaves of the same
-  rank have the same degree.
-* `AlgebraicGeometry.invertibleCurveDegree_eq_of_iso`: the same for invertible sheaves.
-
-## Implementation notes
-
-`AlgebraicGeometry.cohomologyOverField` is the `n`-th right derived functor of evaluation at the
-whole space, with scalars restricted along the structure morphism; both of those are functors, so
-the isomorphism is their `CategoryTheory.Functor.mapIso`.
-
-`AlgebraicGeometry.curveDegree` is an alternating sum of dimensions written out directly rather
-than through `AlgebraicGeometry.eulerCharacteristic`, so its invariance needs no coherence
-hypothesis; it carries the rank as an explicit argument and as a class, and the class does not
-transport along an isomorphism by itself, so both instances are hypotheses.
+* `AlgebraicGeometry.isZero_cohomologyOverField_of_isZero`: the cohomology of a zero module is
+  zero.
+* `AlgebraicGeometry.eulerCharacteristic_eq_of_iso`: isomorphic coherent sheaves have the same Euler
+  characteristic.
+* `AlgebraicGeometry.curveDegree_eq_of_iso`: isomorphic finite locally free sheaves have the same
+  degree.
+* `AlgebraicGeometry.invertibleCurveDegree_eq_of_iso`: isomorphic invertible sheaves have the same
+  degree.
 
 ## References
 
@@ -59,21 +53,26 @@ universe u
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- Degree-`n` cohomology of modules on a scheme over `k`, as a functor to `k`-vector spaces:
-the right-derived functor of evaluation on the whole space, followed by restriction of scalars
-along the structure morphism. Its value on objects is `AlgebraicGeometry.cohomologyOverField`. -/
-noncomputable def cohomologyOverFieldFunctor (n : ℕ) : X.Modules ⥤ ModuleCat.{u} k :=
+/-- The cohomology in degree `n` of modules on a scheme over `k`, as a functor to `k`-vector spaces.
+Its value at `ℱ` is `AlgebraicGeometry.cohomologyOverField k f ℱ n`. -/
+def cohomologyOverFieldFunctor (n : ℕ) : X.Modules ⥤ ModuleCat.{u} k :=
   (SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).rightDerived n ⋙
     ModuleCat.restrictScalars
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp)).hom
 
-/-- An isomorphism `ℱ ≅ 𝒢` of modules on a scheme over `k` induces an isomorphism
-`Hⁿ(X, ℱ) ≅ Hⁿ(X, 𝒢)` of `k`-vector spaces. -/
-noncomputable def cohomologyOverFieldIso {F G : X.Modules} (e : F ≅ G) (n : ℕ) :
+/-- The isomorphism `Hⁿ(X, ℱ) ≅ Hⁿ(X, 𝒢)` of `k`-vector spaces induced by an isomorphism `ℱ ≅ 𝒢` of
+modules on a scheme over `k`. -/
+def cohomologyOverFieldIso {F G : X.Modules} (e : F ≅ G) (n : ℕ) :
     cohomologyOverField k f F n ≅ cohomologyOverField k f G n :=
   (ModuleCat.restrictScalars
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp)).hom).mapIso
     (((SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))).rightDerived n).mapIso e)
+
+/-- The cohomology of a zero module vanishes in every degree. -/
+theorem isZero_cohomologyOverField_of_isZero {G : X.Modules} (hG : IsZero G) (n : ℕ) :
+    IsZero (cohomologyOverField k f G n) :=
+  (ModuleCat.restrictScalars _).map_isZero (Functor.isZero_rightDerived_obj
+    (SheafOfModules.evaluation X.ringCatSheaf (op (⊤ : X.Opens))) n hG)
 
 /-- Isomorphic modules have cohomology of the same dimension in every degree. -/
 theorem finrank_cohomologyOverField_eq_of_iso {F G : X.Modules} (e : F ≅ G) (n : ℕ) :
@@ -81,13 +80,13 @@ theorem finrank_cohomologyOverField_eq_of_iso {F G : X.Modules} (e : F ≅ G) (n
       Module.finrank k (cohomologyOverField k f G n) :=
   (cohomologyOverFieldIso k f e n).toLinearEquiv.finrank_eq
 
-/-- **The Euler characteristic is an isomorphism invariant.** -/
+/-- Isomorphic coherent sheaves on a proper scheme over a field have the same Euler
+characteristic. -/
 theorem eulerCharacteristic_eq_of_iso [IsProper f] {F G : X.Modules} [F.IsCoherent]
     [G.IsCoherent] (e : F ≅ G) : eulerCharacteristic k f F = eulerCharacteristic k f G := by
   simp only [eulerCharacteristic_eq_finsum, finrank_cohomologyOverField_eq_of_iso k f e]
 
-/-- **The degree of a finite locally free sheaf of constant rank is an isomorphism
-invariant.** -/
+/-- Isomorphic finite locally free sheaves of the same constant rank have the same degree. -/
 theorem curveDegree_eq_of_iso [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
     {E E' : X.Modules} (rank : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E rank]
@@ -95,10 +94,10 @@ theorem curveDegree_eq_of_iso [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
     curveDegree k f hdim E rank = curveDegree k f hdim E' rank := by
   simp only [curveDegree, finrank_cohomologyOverField_eq_of_iso k f e]
 
-/-- **The degree of an invertible sheaf is an isomorphism invariant.** -/
+/-- Isomorphic invertible sheaves have the same degree. -/
 theorem invertibleCurveDegree_eq_of_iso [IsProper f] (hdim : topologicalKrullDim X ≤ 1)
-    {L L' : X.Modules} [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L'] (e : L ≅ L') :
+    {L L' : X.Modules} [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L'] (e : L ≅ L') :
     invertibleCurveDegree k f hdim L = invertibleCurveDegree k f hdim L' := by
   simp only [invertibleCurveDegree, finrank_cohomologyOverField_eq_of_iso k f e]
 

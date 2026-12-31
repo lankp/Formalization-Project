@@ -2,72 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/StrictlyPerfectHomKFlatSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
+public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
+public import Preliminaries.ModulesOnSites.ExtensionByZeroUnitSections
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.CohomologyOfSheaves.InternalHom.StrictlyPerfectHomKFlat
 public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeStrictlyPerfect
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
+public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparison
+public import Preliminaries.MoreOnAlgebra.KFlat.AcyclicKFlat
 
 /-!
-# Stacks 0GM5 on a ringed site: `SheafHom(E, F)` is K-flat at a strictly perfect `E`
-
-Let `X` be a ringed site and let `E` be a complex of `O`-modules with only finitely many nonzero
-terms, each a direct summand of a finite free module — the termwise condition of a strictly
-perfect complex. Then the internal Hom complex `SheafHom(E, F)` is K-flat as soon as `F` is.
-
-This is the ringed-site form of **Stacks 0GM5**. The ringed-space form,
-`DCAG.SheafOfModules.isKFlat_sheafHomComplex_of_isKFlat`, is already in the library, but a
-*slice* of a ringed site is a ringed site and not a ringed space, so the space form does not
-reach the localization where the perfect case of Stacks 08DQ needs it. The argument is unchanged
-and in fact loses a step: the space form has to compare the Stacks 0BYR comparison on the space
-with the Stacks 0BYT interchange morphism of its site of opens
-(`DCAG.SheafOfModules.diagonalBetter_eq_tensorHomInterchange`) before it can use the dévissage,
-whereas on a site the interchange morphism is the thing itself.
+# The internal Hom complex out of a strictly perfect complex on a ringed site is K-flat
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.acyclic_sheafHomComplex_of_acyclic`: the internal Hom complex out
-  of a complex satisfying the strictly perfect termwise condition, into an acyclic complex, is
-  acyclic.
-* `AlgebraicGeometry.RingedSite.isKFlat_sheafHomComplex_of_isKFlat`: **Stacks 0GM5 on a ringed
-  site.**
-
-## The argument
-
-For an acyclic `G`: `F` is K-flat and `G` is acyclic, so `Tot(G ⊗_O F)` is acyclic; the internal
-Hom complex out of a strictly perfect source into an acyclic complex is acyclic, so the target of
-the interchange morphism of Stacks 0BYT
-
-`Tot(G ⊗_O SheafHom(E, F)) ⟶ SheafHom(E, Tot(G ⊗_O F))`
-
-is acyclic; that morphism is a quasi-isomorphism at a strictly perfect source of the internal Hom
-(`AlgebraicGeometry.RingedSite.tensorHomInterchange_quasiIso_of_isFiniteFreeSummand`); hence its
-source is acyclic too, and that source is what K-flatness of `SheafHom(E, F)` asks about.
-
-The two vanishing lemmas the first step needs are already stated for an arbitrary ringed site, in
-the ringed-space file: `DCAG.SheafOfModules.internalHomSheaf_isZero_of_isZero_target` and
-`DCAG.SheafOfModules.sheafHomComplex_isZero_of_isZero_target`. They are imported rather than
-restated.
-
-**Why `X.J.WEqualsLocallyBijective AddCommGrpCat.{u}` is named in the local context.** Nothing is
-reproved: the seatings below hand the elaborator the instance that already exists, which on its
-own is found in about 1500 heartbeats. The trouble is that `DCAG.SheafOfModules.IsKFlat` is read
-through `DCAG.SheafOfModules.KFlat`, which asks for
-`∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj M).Additive` and for the family of
-`HomologicalComplex.HasMapBifunctor`s; each of those is a *single* synthesis goal inside whose
-binder that same search is repeated for every candidate tried, so the 20000-heartbeat budget is
-spent before any of them is settled. Named once in the local context, where synthesis finds it
-without search, the goals stay inside the budget — the limit itself is untouched, and `letI`
-inlines its value, so the statement is the one it would be without it.
+* `AlgebraicGeometry.RingedSite.isKFlat_sheafHomComplex_of_isKFlat`: if `E` is a complex of modules
+  on a ringed site with finitely many nonzero terms, all direct summands of finite free modules, and
+  `F` is K-flat, then `SheafHom(E, F)` is K-flat.
 
 ## References
 
 * [Stacks Project, Tag 0GM5](https://stacks.math.columbia.edu/tag/0GM5)
 * [Stacks Project, Tag 08DM](https://stacks.math.columbia.edu/tag/08DM)
-* [Stacks Project, Lemma 20.49.10 (Tag 0BYR)](https://stacks.math.columbia.edu/tag/0BYR)
-* [Stacks Project, Lemma 20.49.11 (Tag 0BYT)](https://stacks.math.columbia.edu/tag/0BYT)
 -/
 
 @[expose] public noncomputable section
@@ -94,15 +58,11 @@ private theorem quasiIso_zero_of_acyclic₉
   rw [quasiIso_iff]
   intro i
   rw [quasiIsoAt_iff_isIso_homologyMap]
-  exact DCAG.TotalComplexQuasiIso.isIso_of_isZero_of_isZero _
-    ((HomologicalComplex.acyclic_of_isZero _ (isZero_zero _) i).isZero_homology)
-    (hT i).isZero_homology
+  exact (HomologicalComplex.acyclic_of_isZero _ (isZero_zero _) i).isZero_homology.isIso
+    (hT i).isZero_homology _
 
-/-- **The internal Hom complex out of a strictly perfect complex into an acyclic complex is
-acyclic.** The internal Hom complex out of `E` carries a quasi-isomorphism of targets to a
-quasi-isomorphism when `E` is bounded with every term a direct summand of a finite free
-`O`-module; applying that to the quasi-isomorphism from the zero complex to `T` compares
-`SheafHom(E, T)` with `SheafHom(E, 0)`, which vanishes. -/
+/-- Let `E` have finitely many nonzero terms, all direct summands of finite free modules. If `T` is
+acyclic, then so is `SheafHom(E, T)`. -/
 theorem acyclic_sheafHomComplex_of_acyclic
     (E T : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (hE : {i : ℤ | ¬ IsZero (E.X i)}.Finite)
@@ -118,14 +78,8 @@ theorem acyclic_sheafHomComplex_of_acyclic
   exact HomologicalComplex.acyclic_of_isZero _
     (DCAG.SheafOfModules.sheafHomComplex_isZero_of_isZero_target X E (isZero_zero _))
 
-/-- **Stacks 0GM5 on a ringed site.** In the situation of Stacks 08DM — `E` with finitely many
-nonzero terms, each a direct summand of a finite free module, so that the internal Hom complex
-`SheafHom(E, F)` represents `RSheafHom(E, F)` — that complex is K-flat as soon as `F` is.
-
-This is what makes the dual `SheafHom(P, O[0])` of a strictly perfect complex `P` usable as the
-K-flat tensor factor in the invertibility criterion for the composition morphism of derived
-internal Homs, and so is the input the local step of the third assertion of Stacks 08DQ needs on
-the slices of the site. -/
+/-- Let `E` have finitely many nonzero terms, all direct summands of finite free modules. If `F` is
+K-flat, then so is `SheafHom(E, F)`. -/
 @[stacks 0GM5 "on a ringed site"]
 theorem isKFlat_sheafHomComplex_of_isKFlat
     (E F : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)

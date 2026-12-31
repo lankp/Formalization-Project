@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/LocalizationLeftKanExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -11,36 +11,25 @@ public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 public import Mathlib.CategoryTheory.Functor.KanExtension.Basic
 public import Mathlib.CategoryTheory.Localization.Predicate
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Right derived functors along the localization of cochain complexes
 
-A right derived functor on an unbounded derived category is most easily produced on the
-homotopy category, where K-injective complexes represent the derived functor, while the
-universal property is usually stated relative to the localization of *cochain complexes* at the
-quasi-isomorphisms. This file relates the two.
-
-This rests on one general fact: a functor out of a localization is the left Kan
-extension, along that localization functor, of anything isomorphic to its precomposition.
-That is `CategoryTheory.Functor.isLeftKanExtension_of_isIso_of_isLocalization`; it holds
-because precomposition with a localization functor is fully faithful. Transitivity of left
-Kan extensions along `CochainComplex → HomotopyCategory → DerivedCategory` then converts a
-right derived functor relative to `DerivedCategory.Qh` into one relative to
-`DerivedCategory.Q`.
+Let `D(𝒜)` be the derived category of an abelian category `𝒜`. A right derived functor for the
+localization `K(𝒜) ⥤ D(𝒜)` of the homotopy category is also one for the localization of the category
+of cochain complexes.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.cochainRightDerivedUnit`: the unit at the level of cochain
-  complexes obtained from a unit at the level of the homotopy category.
+* `CategoryTheory.Functor.cochainRightDerivedUnit`: the unit on cochain complexes that a unit on the
+  homotopy category induces.
 
 ## Main results
 
 * `CategoryTheory.Functor.isLeftKanExtension_of_isIso_of_isLocalization`: a functor out of a
-  localization left-Kan-extends any functor isomorphic to its precomposition.
-* `CategoryTheory.Functor.isRightDerivedFunctor_cochainRightDerivedUnit`: a right derived
-  functor relative to `DerivedCategory.Qh` and the homotopy-category quasi-isomorphisms is
-  also one relative to `DerivedCategory.Q` and the quasi-isomorphisms of cochain complexes.
+  localization is a left Kan extension of its composition with the localization functor.
+* `CategoryTheory.Functor.isRightDerivedFunctor_cochainRightDerivedUnit`: the statement on right
+  derived functors.
 -/
 
 @[expose] public section
@@ -56,13 +45,8 @@ section
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {H : Type u₃} [Category.{v₃} H]
 
-/-- A functor out of a localization is the left Kan extension, along the localization
-functor, of any functor isomorphic to its precomposition: precomposition with a localization
-functor is fully faithful, so the required factorisations exist and are unique.
-
-This is Mathlib's `CategoryTheory.Functor.isRightDerivedFunctor_of_inverts` read through
-`CategoryTheory.Functor.isRightDerivedFunctor_iff_isLeftKanExtension`, `IsRightDerivedFunctor`
-being *defined* to carry `IsLeftKanExtension`. -/
+/-- Let `L : C ⥤ D` be a localization functor. A functor `G` out of `D` is the left Kan extension
+along `L` of every functor isomorphic to `L ⋙ G`. -/
 theorem isLeftKanExtension_of_isIso_of_isLocalization
     (L : C ⥤ D) (W : MorphismProperty C) [L.IsLocalization W]
     {F : C ⥤ H} (G : D ⥤ H) (α : F ⟶ L ⋙ G) [IsIso α] :
@@ -77,9 +61,8 @@ section
 variable {𝒜 : Type u₁} [Category.{v₁} 𝒜] [Abelian 𝒜] [HasDerivedCategory.{u₂} 𝒜]
   {H : Type u₃} [Category.{v₃} H]
 
-/-- The unit of a right derived functor, read at the level of cochain complexes: the given
-isomorphism onto the homotopy-category functor, the homotopy-level unit, and the canonical
-identification of `quotient ⋙ Qh` with `Q`. -/
+/-- The natural transformation `F₀ ⟶ Q ⋙ G` on cochain complexes that `α : F₀ ⟶ quotient ⋙ F₁` and
+`β : F₁ ⟶ Qh ⋙ G` induce. -/
 noncomputable def cochainRightDerivedUnit
     {F₀ : CochainComplex 𝒜 ℤ ⥤ H} {F₁ : HomotopyCategory 𝒜 (ComplexShape.up ℤ) ⥤ H}
     (α : F₀ ⟶ HomotopyCategory.quotient 𝒜 (ComplexShape.up ℤ) ⋙ F₁)
@@ -88,9 +71,7 @@ noncomputable def cochainRightDerivedUnit
   α ≫ whiskerLeft (HomotopyCategory.quotient 𝒜 (ComplexShape.up ℤ)) β ≫
     (associator _ _ _).inv ≫ whiskerRight (DerivedCategory.quotientCompQhIso 𝒜).hom G
 
-/-- The component of `cochainRightDerivedUnit α β` at a cochain complex `K` is the component of `α`
-at `K`, followed by that of `β` at the image of `K` in the homotopy category and the image under
-`G` of the identification of `quotient ⋙ Qh` with `Q` at `K`. -/
+/-- The component of `cochainRightDerivedUnit α β` at a cochain complex. -/
 @[simp]
 lemma cochainRightDerivedUnit_app
     {F₀ : CochainComplex 𝒜 ℤ ⥤ H} {F₁ : HomotopyCategory 𝒜 (ComplexShape.up ℤ) ⥤ H}
@@ -102,8 +83,8 @@ lemma cochainRightDerivedUnit_app
         G.map ((DerivedCategory.quotientCompQhIso 𝒜).hom.app K) := by
   simp [cochainRightDerivedUnit]
 
-/-- The cochain-level unit is invertible at a complex at which both the comparison with the
-homotopy-category functor and the homotopy-level unit are invertible. -/
+/-- The morphism `cochainRightDerivedUnit α β` is invertible at every complex at which `α` and `β`
+are. -/
 lemma isIso_cochainRightDerivedUnit_app
     {F₀ : CochainComplex 𝒜 ℤ ⥤ H} {F₁ : HomotopyCategory 𝒜 (ComplexShape.up ℤ) ⥤ H}
     (α : F₀ ⟶ HomotopyCategory.quotient 𝒜 (ComplexShape.up ℤ) ⋙ F₁)
@@ -114,9 +95,9 @@ lemma isIso_cochainRightDerivedUnit_app
   rw [cochainRightDerivedUnit_app]
   infer_instance
 
-/-- A right derived functor relative to `DerivedCategory.Qh` and the quasi-isomorphisms of
-the homotopy category is also a right derived functor relative to `DerivedCategory.Q` and the
-quasi-isomorphisms of cochain complexes, with unit `cochainRightDerivedUnit`. -/
+/-- If `G` is the right derived functor of `F₁` for the localization of the homotopy category at the
+quasi-isomorphisms, then it is the right derived functor of `quotient ⋙ F₁` for the localization of
+the category of cochain complexes at the quasi-isomorphisms. -/
 theorem isRightDerivedFunctor_cochainRightDerivedUnit
     {F₀ : CochainComplex 𝒜 ℤ ⥤ H} {F₁ : HomotopyCategory 𝒜 (ComplexShape.up ℤ) ⥤ H}
     (α : F₀ ⟶ HomotopyCategory.quotient 𝒜 (ComplexShape.up ℤ) ⋙ F₁) [IsIso α]

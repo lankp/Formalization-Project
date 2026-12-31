@@ -6,7 +6,6 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
 
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductFlatModule
 import Preliminaries.DerivedCategories.DerivedCategory.InjectiveRepresents
@@ -14,6 +13,7 @@ import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
 import Preliminaries.MoreOnAlgebra.PseudoCoherent.BaseChange
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorProductIsLE
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
 
 /-!
 # Products and derived extension of scalars

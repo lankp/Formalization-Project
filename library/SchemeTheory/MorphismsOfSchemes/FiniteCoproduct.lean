@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Misc/FiniteCoproduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -62,6 +62,20 @@ private noncomputable def sigmaOptionIso {ι : Type v} [Finite ι]
       ext i
       simp only [← Category.assoc, Limits.Sigma.ι_comp_desc, Category.comp_id]
 
+/-- The splitting of a coproduct over `Option ι` is compatible with the morphisms to a scheme. -/
+private lemma sigmaOptionIso_hom_desc {ι : Type v} [Finite ι] {X : AlgebraicGeometry.Scheme.{u}}
+    {Y : Option ι → AlgebraicGeometry.Scheme.{u}} (f : ∀ i, Y i ⟶ X) :
+    (sigmaOptionIso Y).hom ≫
+      Limits.coprod.desc (f none) (Limits.Sigma.desc fun i ↦ f (some i)) = Limits.Sigma.desc f := by
+  ext i
+  cases i with
+  | none => simp only [← Category.assoc, sigmaOptionIso, Limits.Sigma.ι_comp_desc,
+      Limits.coprod.inl_desc]
+  | some i =>
+    dsimp only [sigmaOptionIso]
+    rw [← Category.assoc, Limits.Sigma.ι_comp_desc, Category.assoc, Limits.coprod.inr_desc,
+      Limits.Sigma.ι_comp_desc, Limits.Sigma.ι_comp_desc]
+
 /-- A morphism from a finite coproduct of schemes is finite when its restriction to every
 component is finite. -/
 @[stacks 0CYI]
@@ -95,18 +109,7 @@ instance isFinite_sigmaDesc {ι : Type v} [Finite ι]
     · intro ι hι ih hOption X Y f h
       have hf' := ih (Finite.of_fintype ι)
         (Y := fun i ↦ Y (some i)) (f := fun i ↦ f (some i))
-      have heq : (sigmaOptionIso Y).hom ≫
-          Limits.coprod.desc (f none) (Limits.Sigma.desc fun i ↦ f (some i)) =
-          Limits.Sigma.desc f := by
-        ext i
-        cases i with
-        | none => simp only [← Category.assoc, sigmaOptionIso, Limits.Sigma.ι_comp_desc,
-            Limits.coprod.inl_desc]
-        | some i =>
-          dsimp only [sigmaOptionIso]
-          rw [← Category.assoc, Limits.Sigma.ι_comp_desc, Category.assoc, Limits.coprod.inr_desc,
-            Limits.Sigma.ι_comp_desc, Limits.Sigma.ι_comp_desc]
-      rw [← heq]
+      rw [← sigmaOptionIso_hom_desc f]
       infer_instance
   exact fun _ _ _ _ ↦ hp inferInstance
 

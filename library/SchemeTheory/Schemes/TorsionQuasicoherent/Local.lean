@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TorsionQuasicoherent/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
@@ -12,20 +13,14 @@ public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 /-!
 # Quasi-coherence from localization on basic opens
 
-Mathlib's `AlgebraicGeometry.isIso_fromTildeΓ_iff_isLocalizing` says that a module on `Spec R`
-is quasi-coherent as soon as its sections over every basic open `D(a)` are the localization of
-its global sections away from `a`. This file turns that into a criterion on an arbitrary
-scheme: a module whose sections over the basic opens of each affine open are localizations of
-its sections over that affine open is quasi-coherent. This is the converse of
+A module on a scheme is quasi-coherent if its sections over each basic open of each affine open are
+the localization of its sections over that affine open.  This is the converse of
 `DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ`.
 
 ## Main results
 
-* `isQuasicoherent_spec_of_isLocalizedModule`: the criterion on `Spec R`, with the restriction
-  maps written as the linear maps `specRestrictₗ`.
-* `isQuasicoherent_restrict_fromSpec`: the criterion transported to the restriction of a module
-  along `IsAffineOpen.fromSpec`.
-* `isQuasicoherent_of_isLocalizedModule_restrictₗ`: the criterion on an arbitrary scheme.
+* `isQuasicoherent_of_isLocalizedModule_restrictₗ`: the criterion;
+  `isQuasicoherent_spec_of_isLocalizedModule` is the case of `Spec R`.
 -/
 
 @[expose] public section
@@ -80,7 +75,7 @@ theorem isQuasicoherent_restrict_fromSpec (N : X.Modules) {U : X.Opens} (hU : Is
     obtain ⟨y, rfl⟩ : ∃ y : Γ(N, hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)), y = x := ⟨x, rfl⟩
     change N.presheaf.map _ (N.presheaf.map _ y) = N.presheaf.map _ (N.presheaf.map _ y)
     rw [← Functor.map_comp_apply, ← Functor.map_comp_apply]
-    rfl
+    exact congrArg (fun g ↦ N.presheaf.map g y) (Subsingleton.elim _ _)
   rw [← heq] at h1
   exact (IsLocalizedModule.comp_iff_of_bijective_left (S := Submonoid.powers a)
     ι₂.toLinearMap ι₂.bijective).mp h1
@@ -108,5 +103,3 @@ theorem isQuasicoherent_of_isLocalizedModule_restrictₗ (N : X.Modules)
   exact (nonempty_presentation_of_isoSpec hU.isoSpec _).some
 
 end DCAG.AlgebraicGeometry.TorsionQuasicoherent
-
-end

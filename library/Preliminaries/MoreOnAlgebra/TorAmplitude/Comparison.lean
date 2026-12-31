@@ -2,41 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/Comparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.TensorComplex.MapBifunctorIso
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Termwise
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncGEResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.PCellularComplexes
-public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.LeftDerivedFunctor
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Homology.BifunctorFlip
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Comparing a certified derived tensor product with the termwise tensor product
 
-Let `R` be a commutative ring and let `derivedTensor` be any bifunctor on `D(R)` certified as a
-derived tensor product in the sense of `Preliminaries.MoreOnAlgebra.TorAmplitude.Defs`, that is,
-equipped with a `comparison` map to termwise tensoring together with the universal property
-`isLeftDerived` making each `- ⊗ᴸ N[0]` the total left derived functor of `- ⊗ N`.  For a
-bounded above complex `P` of flat modules the comparison map is invertible at `P`, so that the
-derived tensor product of `P` really is computed by the termwise tensor complex.  Tor amplitude
-of `Q P` is then equivalent to the termwise condition
-`DCAG.TorAmplitude.Termwise.HasTorAmplitudeIn`.
-
-Nothing here constructs a canonical derived tensor product, which is the content of Stacks 0BYI;
-everything below is universally quantified over the certified derived tensor product instead.
+Let `R` be a commutative ring and `⊗ᴸ` a derived tensor product on `D(R)`.  For a bounded above
+complex `K` of flat modules, `K ⊗ᴸ M[0]` is the termwise tensor product `K ⊗ M`, so the Tor
+amplitude of `K` is computed termwise.
 
 ## Main definitions
 
@@ -64,42 +49,6 @@ everything below is universally quantified over the certified derived tensor pro
 * `DCAG.TorAmplitude.hasTorAmplitude_iff_termwise_of_flat`: for such a complex,
   certified derived Tor amplitude is termwise Tor amplitude.
 
-## Implementation notes
-
-The proof is the direct one, through Mathlib's pointwise left derived functors, and avoids the
-K-flat localizer.  Termwise tensoring by `N` satisfies the hypotheses of
-Stacks 0794 (`hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex`), because a
-bounded above acyclic complex of projective modules is K-projective and hence a zero object of
-the homotopy category.  So its left derived functor along `Qh` is defined pointwise, and at a
-K-projective complex the limit computing it is taken over a category with an initial object,
-`Qh` being bijective on morphisms out of a K-projective complex.  Uniqueness of total left
-derived functors transfers this to the given comparison map.  A bounded above complex is then
-compared with a bounded above projective resolution of itself (Stacks 06XX), which requires
-termwise tensoring to invert that quasi-isomorphism; this is where K-flatness enters, through a
-bounded above projective resolution of the module `N` and the interchange square.
-
-The K-flat input comes from the tagged providers: Stacks 064K is
-`CochainComplex.KFlat.kFlat_of_flat` of `Preliminaries.MoreOnAlgebra.KFlat.Flat`, and Stacks 06Y0 is
-`CochainComplex.KFlat.kFlat_tright_preserves_quasiIso` of
-`Preliminaries.MoreOnAlgebra.KFlat.QuasiIso`.  Both are stated for a module universe independent of
-the
-ring's, against `CochainComplex.KFlat`; at a coinciding universe that is the same
-proposition as `CochainComplex.KFlat`, which since the collapse of the former onto it
-transports them to the shared-universe form used here.  `quasiIso_tensorRight_map` below is the
-cochain-level reading of 06Y0, obtained from its homotopy-category statement along
-`HomotopyCategory.quotient_map_mem_quasiIso_iff`.  Turning it into its left-handed form needs
-left and right tensoring by a complex to be identified, and the private, untagged
-`tensorLeftIsoTensorRight` below stands in for the symmetric monoidal structure on cochain
-complexes of Stacks 0FNI, which
-is owned by another cluster.  It is a dedup target: it is assembled from Mathlib's
-`HomologicalComplex.mapBifunctorFlipIso`, which already carries the Koszul sign, and the symmetry
-of `ModuleCat R`, so once the 0FNI provider lands it should be deleted in favour of
-`BraidedCategory.tensorLeftIsoTensorRight` for that braiding.
-
-No `@[stacks]` attribute is attached to anything here: the tags this layer serves (0654, 066F,
-066K, 066M, 066N, 066P, 0B66, 0B67, 0BYL, 0H75) are registered by their own providers, and
-0BYI, 064K, 06Y0 and 0FNI belong to other clusters.
-
 ## References
 
 * [Stacks Project, Tag 0652](https://stacks.math.columbia.edu/tag/0652)
@@ -113,12 +62,11 @@ namespace DCAG.TorAmplitude
 
 universe u w
 
-set_option backward.isDefEq.respectTransparency false
-
 variable {R : Type u} [CommRing R]
 
 /-! ### Projective resolutions of bounded above complexes -/
 
+/-- Sequential colimits of modules are exact. -/
 public instance hasExactColimitsOfShapeNat : HasExactColimitsOfShape ℕ (ModuleCat.{u} R) :=
   letI : AB5OfSize.{0, 0, u, u + 1} AddCommGrpCat.{u} :=
     AB5OfSize_of_univLE.{0, 0, u, u} AddCommGrpCat.{u}
@@ -127,7 +75,7 @@ public instance hasExactColimitsOfShapeNat : HasExactColimitsOfShape ℕ (Module
 
 /-- The projective modules, as a class of objects of `ModuleCat R`. -/
 public abbrev projectiveObjects (R : Type u) [CommRing R] : ObjectProperty (ModuleCat.{u} R) :=
-  fun X => Projective X
+  fun X ↦ Projective X
 
 public instance : (projectiveObjects R).ContainsZero :=
   ⟨ModuleCat.of R (Fin 0 → R), ModuleCat.isZero_of_subsingleton _, inferInstance⟩
@@ -148,8 +96,7 @@ public lemma projectiveObjects_cover (X : ModuleCat.{u} R) :
 /-- Every bounded above cochain complex of modules receives a quasi-isomorphism from a bounded
 above complex of projective modules: resolve the canonical truncations by Stacks 06XX, and use
 that the inclusion of `τ_{≤ n} K` into `K` is an isomorphism once `K` is strictly bounded above
-by `n`. -/
-@[sga "4½ Etat_0 3.1.9" "Part 1, special case"]
+by `n`. See also [SGA, 4½ Etat_0 3.1.9]. -/
 public lemma exists_projective_resolution (K : CochainComplex (ModuleCat.{u} R) ℤ) (d : ℤ)
     [K.IsStrictlyLE d] :
     ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ) (π : P ⟶ K),
@@ -159,7 +106,7 @@ public lemma exists_projective_resolution (K : CochainComplex (ModuleCat.{u} R) 
   obtain ⟨n, hn⟩ : ∃ n : ℕ, d ≤ (n : ℤ) := ⟨d.toNat, Int.self_le_toNat d⟩
   have : K.IsStrictlyLE (n : ℤ) := K.isStrictlyLE_of_le d (n : ℤ) hn
   have hι : IsIso (K.ιTruncLE (n : ℤ)) := (K.isIso_ιTruncLE_iff (n : ℤ)).2 inferInstance
-  exact ⟨Q n, (n : ℤ), f n ≫ K.ιTruncLE (n : ℤ), hLE n, fun i => hQ n i,
+  exact ⟨Q n, (n : ℤ), f n ≫ K.ιTruncLE (n : ℤ), hLE n, fun i ↦ hQ n i,
     quasiIso_comp (hφ := hf n) (hφ' := quasiIso_of_isIso _) _ _⟩
 
 /-- A bounded above complex of projective modules is K-flat: projective modules are flat, so this
@@ -167,7 +114,7 @@ is Stacks 064K (`CochainComplex.KFlat.kFlat_of_flat`) read at a module universe 
 ring's, `CochainComplex.KFlat` being two-universe. -/
 public lemma kFlat_of_isStrictlyLE_projective (K : CochainComplex (ModuleCat.{u} R) ℤ) (d : ℤ)
     [K.IsStrictlyLE d] (hproj : ∀ i : ℤ, Projective (K.X i)) : K.KFlat := by
-  have hflat : ∀ i : ℤ, Module.Flat R (K.X i) := fun i => by
+  have hflat : ∀ i : ℤ, Module.Flat R (K.X i) := fun i ↦ by
     have := hproj i
     infer_instance
   exact (CochainComplex.KFlat.kFlat_of_flat K d)
@@ -191,7 +138,7 @@ public noncomputable def tensorSingleInclusion (M : ModuleCat.{u} R)
       (ComplexShape.up ℤ) n 0 n (add_zero n) ≫
       (HomologicalComplex.mapBifunctor K _ (curriedTensor (ModuleCat.{u} R))
         (ComplexShape.up ℤ)).d n (n + 1) = _
-    erw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
+    rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
       HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
       HomologicalComplex.mapBifunctor.d₁_eq _ _ _ _
         (show n + 1 = n + 1 from rfl) 0 (n + 1) (add_zero _),
@@ -199,50 +146,59 @@ public noncomputable def tensorSingleInclusion (M : ModuleCat.{u} R)
     simp
     rfl
 
+/-- The inclusion of the summand is an isomorphism in each degree. -/
+private theorem tensorSingleInclusion_f_isIso {M : ModuleCat.{u} R}
+    {K : CochainComplex (ModuleCat.{u} R) ℤ} (n : _) : IsIso ((tensorSingleInclusion M K).f n) := by
+  let p : ((tensorRight
+      ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)).obj K).X n ⟶
+      K.X n ⊗ M :=
+    HomologicalComplex.mapBifunctorDesc (K₁ := K)
+      (K₂ := (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)
+      (F := curriedTensor (ModuleCat.{u} R)) (c := ComplexShape.up ℤ) (fun i j h ↦
+      if hj : j = 0 then eqToHom (by
+        subst hj
+        have hi : i = n := by simpa using h
+        subst hi
+        rfl)
+      else 0)
+  have hp : (tensorSingleInclusion M K).f n ≫ p = 𝟙 _ := by
+    dsimp [tensorSingleInclusion, p, HomologicalComplex.ιTensorObj]
+    exact (HomologicalComplex.ι_mapBifunctorDesc ..).trans (dite_eq_left rfl)
+  refine ⟨p, hp, ?_⟩
+  apply HomologicalComplex.mapBifunctor.hom_ext
+  intro i j h
+  by_cases hj : j = 0
+  · subst hj
+    have hi : i = n := by simpa using h
+    subst hi
+    change (tensorSingleInclusion M K).f i ≫ p ≫ _ = _
+    exact (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ _) hp).trans ((Category.id_comp _).trans (Category.comp_id _).symm))
+  · exact (((tensoringLeft (ModuleCat.{u} R)).obj (K.X i)).map_isZero
+      (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 M j hj)).eq_of_src _ _
+
 /-- All the other antidiagonal summands vanish, so `tensorSingleInclusion` is invertible. -/
 public lemma tensorSingleInclusion_isIso (M : ModuleCat.{u} R)
     (K : CochainComplex (ModuleCat.{u} R) ℤ) :
     IsIso (tensorSingleInclusion M K) := by
-  have hn : ∀ n, IsIso ((tensorSingleInclusion M K).f n) := by
-    intro n
-    let p : ((tensorRight
-        ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)).obj K).X n ⟶
-        K.X n ⊗ M :=
-      HomologicalComplex.mapBifunctorDesc (K₁ := K)
-        (K₂ := (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)
-        (F := curriedTensor (ModuleCat.{u} R)) (c := ComplexShape.up ℤ) (fun i j h =>
-        if hj : j = 0 then eqToHom (by
-          subst hj
-          have hi : i = n := by simpa using h
-          subst hi
-          rfl)
-        else 0)
-    have hp : (tensorSingleInclusion M K).f n ≫ p = 𝟙 _ := by
-      dsimp [tensorSingleInclusion, p, HomologicalComplex.ιTensorObj]
-      rw [HomologicalComplex.ι_mapBifunctorDesc]
-      simp
-      rfl
-    refine ⟨p, hp, ?_⟩
-    apply HomologicalComplex.mapBifunctor.hom_ext
-    intro i j h
-    by_cases hj : j = 0
-    · subst hj
-      have hi : i = n := by simpa using h
-      subst hi
-      change (tensorSingleInclusion M K).f i ≫ p ≫ _ = _
-      erw [← Category.assoc, hp, Category.id_comp]
-    · exact (((tensoringLeft (ModuleCat.{u} R)).obj (K.X i)).map_isZero
-        (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℤ) 0 M j hj)).eq_of_src _ _
+  have hn : ∀ n, IsIso ((tensorSingleInclusion M K).f n) := tensorSingleInclusion_f_isIso
   exact HomologicalComplex.Hom.isIso_of_components _
+
+/-- The inclusion `tensorSingleInclusion M K` as an isomorphism. -/
+private noncomputable def tensorSingleInclusionIso (M : ModuleCat.{u} R)
+    (K : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (((tensoringRight (ModuleCat.{u} R)).obj M).mapHomologicalComplex
+      (ComplexShape.up ℤ)).obj K ≅
+    (tensorRight ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)).obj K :=
+  have := tensorSingleInclusion_isIso M K
+  asIso (tensorSingleInclusion M K)
 
 /-- Termwise tensoring by `M` is naturally isomorphic to the total tensor product with `M`
 placed in cohomological degree `0`. -/
 public noncomputable def termwiseTensorSingleIso (M : ModuleCat.{u} R) :
     (tensorModuleRight M).mapHomologicalComplex (ComplexShape.up ℤ) ≅
       tensorRight ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M) := by
-  refine NatIso.ofComponents (fun K =>
-    letI := tensorSingleInclusion_isIso (R := R) M K
-    asIso (tensorSingleInclusion M K)) ?_
+  refine NatIso.ofComponents (fun K ↦ tensorSingleInclusionIso M K) ?_
   intro K K' g
   ext n : 1
   let S := (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M
@@ -252,20 +208,12 @@ public noncomputable def termwiseTensorSingleIso (M : ModuleCat.{u} R) :
       (ComplexShape.up ℤ) n 0 n (add_zero n) ≫
       (HomologicalComplex.mapBifunctorMap g (𝟙 S)
         (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ)).f n
-  erw [HomologicalComplex.ι_mapBifunctorMap]
-  simp
-  rfl
+  refine ((HomologicalComplex.ι_mapBifunctorMap g (𝟙 S) (curriedTensor (ModuleCat.{u} R))
+    (ComplexShape.up ℤ) n 0 n (add_zero n)).trans (congrArg ((g.f n ▷ M) ≫ ·) ?_)).symm
+  exact (congrArg (· ≫ _) (((curriedTensor (ModuleCat.{u} R)).obj (K'.X n)).map_id (S.X 0))).trans
+    (Category.id_comp _)
 
-/-! ### Identifying left and right tensoring by a complex
-
-Mathlib has no braided structure on cochain complexes, and the Koszul braiding of Stacks 0FNI
-belongs to another cluster.  All that is needed below is the induced natural isomorphism
-`tensorLeft K ≅ tensorRight K`, which is Mathlib's flip isomorphism of totalized bifunctors
-(`HomologicalComplex.mapBifunctorFlipIso`, whose statement carries the Koszul sign already)
-transported along the symmetry of `ModuleCat R`.  The only missing ingredient is the action of a
-natural isomorphism of bifunctors on the totalization, supplied by
-`CochainComplex.DerivedTensor.mapBifunctorIso`.
--/
+/-! ### Identifying left and right tensoring by a complex -/
 
 open CochainComplex.DerivedTensor in
 /-- Left and right tensoring by a cochain complex agree, through the symmetry of `ModuleCat R`
@@ -273,9 +221,9 @@ and the flip isomorphism of totalized bifunctors. -/
 private noncomputable def tensorLeftIsoTensorRight (K : CochainComplex (ModuleCat.{u} R) ℤ) :
     tensorLeft K ≅ tensorRight K :=
   NatIso.ofComponents
-    (fun L => mapBifunctorIso (BraidedCategory.curriedBraidingNatIso (ModuleCat.{u} R)) K L ≪≫
+    (fun L ↦ mapBifunctorIso (BraidedCategory.curriedBraidingNatIso (ModuleCat.{u} R)) K L ≪≫
       mapBifunctorFlipIso L K (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ))
-    (fun {L L'} f => by
+    (fun {L L'} f ↦ by
       change mapBifunctorMap (𝟙 K) f (curriedTensor (ModuleCat.{u} R)) (ComplexShape.up ℤ) ≫
           (mapBifunctorIso (BraidedCategory.curriedBraidingNatIso (ModuleCat.{u} R)) K L').hom ≫
             (mapBifunctorFlipIso L' K (curriedTensor (ModuleCat.{u} R))
@@ -286,14 +234,8 @@ private noncomputable def tensorLeftIsoTensorRight (K : CochainComplex (ModuleCa
       simp only [Iso.trans_hom, Category.assoc]
       rfl)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Tensoring on the *right* with a K-flat complex preserves quasi-isomorphisms of cochain
-complexes: if `f` is a quasi-isomorphism and `K` is K-flat, then `f ⊗ K` is a quasi-isomorphism.
-
-This is Stacks 06Y0 (`CochainComplex.KFlat.kFlat_tright_preserves_quasiIso`), which is the
-statement on the homotopy category, transported to cochain complexes along
-`HomotopyCategory.quotient_map_mem_quasiIso_iff`, using that `tensorRight K` is the functor whose
-descent to the homotopy category is `Tright K`. -/
+complexes: if `f` is a quasi-isomorphism and `K` is K-flat, then `f ⊗ K` is a quasi-isomorphism. -/
 public lemma quasiIso_tensorRight_map {K : CochainComplex (ModuleCat.{u} R) ℤ} (hK : K.KFlat)
     {X Y : CochainComplex (ModuleCat.{u} R) ℤ} (f : X ⟶ Y) [QuasiIso f] :
     QuasiIso ((tensorRight K).map f) := by
@@ -384,7 +326,7 @@ instance hasPointwiseLeftDerivedFunctor_termwiseTensor (N : ModuleCat.{u} R) :
     preservesColimitsOfShape_of_natIso (BraidedCategory.tensorLeftIsoTensorRight N)
   exact CategoryTheory.Functor.hasPointwiseLeftDerivedFunctor_of_acyclic_mapHomologicalComplex
     _ (projectiveObjects R) projectiveObjects_biprod projectiveObjects_cover
-    (fun a L hLE hP hac => acyclic_tensorModuleRight_of_projective N a L hLE hP hac)
+    (fun a L hLE hP hac ↦ acyclic_tensorModuleRight_of_projective N a L hLE hP hac)
 
 /-! ### Kan extension transport between the homotopy category and complexes -/
 
@@ -453,13 +395,13 @@ public noncomputable def isInitialStructuredArrowMkId {C : Type*} [Category* C] 
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P ⟶ X) ≃
         (DerivedCategory.Qh.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj P) ⟶
           DerivedCategory.Qh.obj X) :=
-    fun X => Equiv.ofBijective _ (CochainComplex.IsKProjective.Qh_map_bijective P X)
+    fun X ↦ Equiv.ofBijective _ (CochainComplex.IsKProjective.Qh_map_bijective P X)
   IsInitial.ofUniqueHom
-    (fun g => StructuredArrow.homMk ((e g.right).symm g.hom) (by
+    (fun g ↦ StructuredArrow.homMk ((e g.right).symm g.hom) (by
       have : DerivedCategory.Qh.map ((e g.right).symm g.hom) = g.hom :=
         (e g.right).apply_symm_apply g.hom
       simpa using this))
-    (fun g m => by
+    (fun g m ↦ by
       apply StructuredArrow.hom_ext
       refine (e g.right).injective ?_
       have hw : DerivedCategory.Qh.map m.right = g.hom := by
@@ -480,6 +422,7 @@ noncomputable def termwiseDerivedCounitHomotopy (N : ModuleCat.{u} R) :
   (termwiseTensorHomotopy N).totalLeftDerivedCounit DerivedCategory.Qh
     (HomotopyCategory.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ))
 
+/-- The derived tensor product with `N` is the left derived functor on the homotopy category. -/
 instance isLeftDerivedFunctor_termwiseDerivedCounitHomotopy (N : ModuleCat.{u} R) :
     (termwiseDerived N).IsLeftDerivedFunctor (termwiseDerivedCounitHomotopy N)
       (HomotopyCategory.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) := by
@@ -550,7 +493,6 @@ public lemma isIso_termwiseDerivedCounit_app (N : ModuleCat.{u} R)
   dsimp only [termwiseDerivedCounit, NatTrans.comp_app, whiskerRight_app, whiskerLeft_app]
   infer_instance
 
-
 /-! ### The comparison theorem -/
 
 variable {derivedTensor : DerivedCategory (ModuleCat.{u} R) ⥤
@@ -588,7 +530,7 @@ public theorem isIso_comparison_app_of_isKProjective
     simpa using hβ
   exact IsIso.of_isIso_comp_left (τ.app (DerivedCategory.Q.obj P)) ((comparison N).app P)
 
-/-- **The comparison theorem.** For a bounded above complex `P` of flat modules, an arbitrary
+/-- The comparison theorem. For a bounded above complex `P` of flat modules, an arbitrary
 certified derived tensor product agrees with the termwise tensor product through its own
 comparison map. -/
 public theorem isIso_comparison_app_of_flat
@@ -679,11 +621,11 @@ public theorem hasTorAmplitude_iff_termwise_of_flat
     HasTorAmplitude derivedTensor comparison isLeftDerived (DerivedCategory.Q.obj P) a b ↔
       ∀ (M : ModuleCat.{u} R) (i : ℤ), (i < a ∨ b < i) →
         IsZero ((DCAG.TorAmplitude.Termwise.tensorComplex P M).homology i) :=
-  have hmem : ∀ i : ℤ, i ∉ Set.Icc a b ↔ (i < a ∨ b < i) := fun i => by
+  have hmem : ∀ i : ℤ, i ∉ Set.Icc a b ↔ (i < a ∨ b < i) := fun i ↦ by
     simp only [Set.mem_Icc, not_and_or, not_le]
-  ⟨fun h M i hi => (h M i ((hmem i).2 hi)).of_iso
+  ⟨fun h M i hi ↦ (h M i ((hmem i).2 hi)).of_iso
       (certifiedTensorHomologyIsoOfFlat comparison isLeftDerived P hbounded hflat M i).symm,
-    fun h M i hi => (h M i ((hmem i).1 hi)).of_iso
+    fun h M i hi ↦ (h M i ((hmem i).1 hi)).of_iso
       (certifiedTensorHomologyIsoOfFlat comparison isLeftDerived P hbounded hflat M i)⟩
 
 end DCAG.TorAmplitude

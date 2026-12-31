@@ -2,55 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/RegularSequenceOverBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriterionNonNoetherian
-public import Mathlib.RingTheory.Regular.RegularSequence
-public import Mathlib.LinearAlgebra.Matrix.Rank
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.Data.List.FinRange
-public import Mathlib.GroupTheory.Perm.Fin
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
 
 /-!
-# Regular elements and regular sequences over the base, from the fibre over the closed point
+# Regular sequences from the closed fibre
 
-Let `R → S` be a local homomorphism of local rings with `S` essentially of finite presentation over
-`R`, let `𝔪` be the maximal ideal of `R`, and let `M` be an `S`-module of finite presentation which
-is flat over `R`. Stacks 046Z says that an `f ∈ S` which is a nonzerodivisor on the fibre `M/𝔪M`
-is a nonzerodivisor on `M`, with `M/fM` again flat over `R`; Stacks 0470 says the same for a
-sequence `f₁, …, f_c`, every partial quotient being flat over `R`. Both are stated in module form,
-the source's case being `M = S`, which is stated separately for 0470 in the source's words.
+Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and let `M`
+be an `S`-module of finite presentation, flat over `R`.
 
 ## Main results
 
-* `Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular_maximalIdeal`: Tag 046Z.
-* `Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal`: the module form
-  of Tag 0470.
-
-## Implementation notes
-
-046Z is the source's proof: apply 046Y to `LinearMap.lsmul S M f`. Both of 046Y's conclusions
-specialise once two submodules are identified, and both identifications are equalities of
-submodules rather than of quotients, so the two ways of writing a quotient of `M` never have to be
-compared as types. The fibre: 046Y takes the quotient by `𝔪 • (⊤ : Submodule R M)` while 046Z and
-0470 take it by `𝔪S • (⊤ : Submodule S M)`, and the second restricted to `R` is the first
-(`Ideal.smul_restrictScalars`); the hypothesis is therefore transported at the level of membership.
-The cokernel: 046Y produces `M ⧸ LinearMap.range (LinearMap.lsmul S M f)` and 046Z asks for
-`M ⧸ Ideal.span {f} • ⊤`, the same submodule (`range_lsmul`).
-
-0470 is induction on the length of the sequence with 046Z as its step: 046Z makes `f` regular on
-`M` with `M/fM` flat over `R`, and the induction hypothesis applies to `M/fM`, whose fibre is
-`(M/𝔪M)/f(M/𝔪M)` — that commutation of the two reductions is
-`quotSMulTopQuotIdealSMulTopEquivComm`, Noether's third isomorphism theorem read in both orders.
-The source's statement is the case `M = S`, with the hypothesis read on the images
-`f̄₁, …, f̄_c` in the ring `S/𝔪S` (`isRegular_map_algebraMap_iff_self`) and `(f₁, …, f_i)S` being
-the ideal `(f₁, …, f_i)` itself.
+* `Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular_maximalIdeal`: if `f ∈ S` is
+  regular on `M/𝔪M`, then it is regular on `M` and `M/fM` is flat over `R`.
+* `Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal`: the same for a
+  regular sequence.
 
 ## References
 
@@ -58,32 +28,25 @@ the ideal `(f₁, …, f_i)` itself.
 * [Stacks Project, Tag 0470](https://stacks.math.columbia.edu/tag/0470)
 -/
 
+@[expose] public section
+
 open IsLocalRing
 open scoped Pointwise
 
-/-! ### 046Z: one element -/
+/-! ### Regular elements -/
 
 /-- The range of multiplication by `f` on an `S`-module `M` is the submodule `fM`. This is
 `Ideal.range_mul` with the ring `A` replaced by a module. -/
 private lemma range_lsmul {S M : Type*} [CommSemiring S] [AddCommMonoid M] [Module S M] (f : S) :
     LinearMap.range (LinearMap.lsmul S M f) = Ideal.span {f} • (⊤ : Submodule S M) := by
-  rw [Submodule.ideal_span_singleton_smul, Submodule.pointwise_smul_def, ← LinearMap.range_eq_map]
-  rfl
+  ext
+  simp [Submodule.ideal_span_singleton_smul, Submodule.mem_smul_pointwise_iff_exists]
 
-/-- **Stacks 046Z.** Let `R → S` be a local homomorphism of local rings with `S` essentially of
-finite presentation over `R`, let `𝔪` be the maximal ideal of `R`, and let `M` be an `S`-module of
-finite presentation which is flat over `R`. If `f ∈ S` is a nonzerodivisor on the fibre `M/𝔪M`,
-then `f` is a nonzerodivisor on `M` and `M/fM` is flat over `R`.
-
-The source is the case `M = S`: `f` is a nonzerodivisor in `S` and `S/fS` is flat over `R`. Here
-`𝔪M` is `𝔪S • ⊤` and `fM` is `Ideal.span {f} • ⊤`; see the module docstring. -/
-@[stacks 046Z "Stated in module form (the source's case is `M := S`), with `𝔪M` spelled
-`Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S M)` and `fM` spelled
-`Ideal.span {f} • ⊤`, and \"nonzerodivisor\" spelled `IsSMulRegular`. Hypothesis (1) is
-`RingHom.EssentiallyOfFinitePresentation` (Definition 00QM (2)), Mathlib having no such predicate.
-The two conclusions are conjoined; see the module docstring.",
-  ega "IV 11.3.8" "(c) ⇒ (a), special case"]
-public theorem Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular_maximalIdeal
+/-- Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and let
+`M` be an `S`-module of finite presentation, flat over `R`. If `f ∈ S` is a nonzerodivisor on
+`M/𝔪M`, then it is one on `M` and `M/fM` is flat over `R`. See also [EGA, IV 11.3.8]. -/
+@[stacks 046Z]
+theorem Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular_maximalIdeal
     {R S M : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [Module.FinitePresentation S M] [Module.Flat R M]
@@ -91,7 +54,6 @@ public theorem Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular
     (hf :
       IsSMulRegular (M ⧸ (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S M))) f) :
     IsSMulRegular M f ∧ Module.Flat R (M ⧸ (Ideal.span {f} • (⊤ : Submodule S M))) := by
-  -- The fibre of 046Z and the fibre of 046Y are the same submodule of `M`.
   have hres :
     (Ideal.map (algebraMap R S) (maximalIdeal R) • (⊤ : Submodule S M)).restrictScalars R =
       maximalIdeal R • (⊤ : Submodule R M) := by
@@ -104,13 +66,12 @@ public theorem Module.Flat.isSMulRegular_and_flat_quotient_smul_of_isSMulRegular
     intro m hm
     rw [← hres] at hm ⊢
     exact mem_of_isSMulRegular_quotient_of_smul_mem hf hm
-  -- 046Y applied to `f • · : M → M`.
   obtain ⟨h1, h2⟩ :=
     Module.Flat.injective_and_flat_quotient_range_of_injective_mapQ_maximalIdeal hS
       (LinearMap.lsmul S M f) ((DCAG.Flatness.FibreNonZeroDivisor.mapQ_injective_iff _).2 hcomap)
   exact ⟨h1, by rwa [← range_lsmul]⟩
 
-/-! ### 0470: a sequence -/
+/-! ### Regular sequences -/
 
 /-- Reducing a module modulo two submodules commutes: `(M/p)/q(M/p)` and `(M/q)/p(M/q)` are both
 `M/(p + q)`, so Noether's third isomorphism theorem read in the two orders identifies them. -/
@@ -150,8 +111,8 @@ private lemma nontrivial_of_isRegular_quotient {S M : Type*} [CommRing S] [AddCo
   have := h.nontrivial
   (Submodule.mkQ_surjective p).nontrivial
 
-/-- The flatness half of the inductive step of 0470: every partial quotient of `M` along `f :: l`
-is flat over `R` as soon as `M` is and every partial quotient of `M/fM` along `l` is, since
+/-- The flatness half of the inductive step of 0470: every partial quotient of `M` along `f :: l` is
+flat over `R` if `M` is and every partial quotient of `M/fM` along `l` is, since
 `M/(f, l₁, …, l_i)M` is `(M/fM)/(l₁, …, l_i)(M/fM)`. -/
 private lemma flat_quotient_ofList_take_cons_smul_top {R S M : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
@@ -167,20 +128,12 @@ private lemma flat_quotient_ofList_take_cons_smul_top {R S M : Type*} [CommRing 
     .of_linearEquiv
       ((Submodule.quotOfListConsSMulTopEquivQuotSMulTopInner M f (l.take i)).restrictScalars R)
 
-/-- **Stacks 0470, module form.** Let `R → S` be a local homomorphism of local rings with `S`
-essentially of finite presentation over `R`, let `𝔪` be the maximal ideal of `R`, and let `M` be an
-`S`-module of finite presentation which is flat over `R`. If a sequence `f₁, …, f_c` of elements
-of `S` is regular on the fibre `M/𝔪M`, then it is regular on `M` and every partial quotient
-`M/(f₁, …, f_i)M` is flat over `R`.
-
-The source is the case `M = S`, stated as
-`Module.Flat.isRegular_and_flat_quotient_ofList_of_isRegular_map_maximalIdeal`. Here `𝔪M` is
-`𝔪S • ⊤` and `M/(f₁, …, f_i)M` is `M ⧸ Ideal.ofList (fs.take i) • ⊤`; see the module docstring. -/
-@[ega "0 15.1.16" "c)=>a), ess fin pres",
-  ega "0 15.1.17" "(f_i) is M-regular",
-  ega "IV 11.3.8" "c) ⇒ a)",
-  stacks 0G0N "flat quotient"]
-public theorem Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal
+/-- Let `R → S` be a local homomorphism of local rings, essentially of finite presentation, and let
+`M` be an `S`-module of finite presentation, flat over `R`. If `f₁, …, f_c ∈ S` is regular on
+`M/𝔪M`, then it is regular on `M` and each `M/(f₁, …, f_i)M` is flat over `R`. See also
+[EGA, 0 15.1.16], [EGA, 0 15.1.17], [EGA, IV 11.3.8]. -/
+@[stacks 0G0N "flat quotient"]
+theorem Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_maximalIdeal
     {R S M : Type*} [CommRing R] [CommRing S] [IsLocalRing R] [IsLocalRing S] [Algebra R S]
     [IsLocalHom (algebraMap R S)] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [Module.FinitePresentation S M] [Module.Flat R M]
@@ -194,7 +147,7 @@ public theorem Module.Flat.isRegular_and_flat_quotient_ofList_smul_of_isRegular_
   | nil =>
     -- The nonvanishing clause of `IsRegular` on the fibre makes the fibre, hence `M`, nonzero.
     have : Nontrivial M := nontrivial_of_isRegular_quotient hfs
-    exact ⟨.nil S M, fun _ => Module.Flat.quotient_of_eq_bot (by simp)⟩
+    exact ⟨.nil S M, fun _ ↦ Module.Flat.quotient_of_eq_bot (by simp)⟩
   | cons f l ih =>
     rw [RingTheory.Sequence.isRegular_cons_iff] at hfs
     obtain ⟨hreg, hflat⟩ :=

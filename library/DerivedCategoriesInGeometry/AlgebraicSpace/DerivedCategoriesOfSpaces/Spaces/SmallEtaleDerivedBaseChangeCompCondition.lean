@@ -2,32 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeCompCondition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineBaseChangeCompCriterion
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompLocal
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompKunneth
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompKunnethLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackCompAssoc
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensorIso
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
-public import SchemeTheory.Descent.BigFppfStructureSheaf
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompLocal
 
 /-!
-# Stacks 0DKH from condition (2) of Stacks 0DKG
+# Base change of quasi-coherent complexes from affine étale charts
 
 For a cartesian square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` quasi-compact and
 quasi-separated, `K ∈ D_QCoh(𝒪_X)`, `K' ∈ D_QCoh(𝒪_{X'})` and `φ : L(g')^*K ⟶ K'`, the composite
 `Lg^*Rf_*K ⟶ Rf'_*L(g')^*K ⟶ Rf'_*K'` is invertible as soon as condition (2) of Stacks 0DKG
 holds: the composite of Stacks 065Z is an isomorphism on every affine étale quadruple.
-
-The proof reduces to squares of affine étale charts of `Y'` and `Y`, then by the Künneth
-reduction and its étale locality on `X` to squares of affine representables, where the
-composite is read on the ring comparison.
 
 ## Main results
 
@@ -42,9 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -57,16 +43,20 @@ section Coherence
 
 variable {P U Xv X Xw X' : AlgebraicSpaces B S hS}
 
+private theorem eq_of_comp_hom_comp_hom_eq {C : Type*} [Category* C] {A P Q R : C} (e : P ≅ Q)
+    (e' : Q ≅ R) {a b : A ⟶ P} (h : a ≫ e.hom ≫ e'.hom = b ≫ e.hom ≫ e'.hom) : a = b := by
+  rwa [cancel_mono] at h
+
 /-- **A coherence of iterated derived pullbacks** for the restriction of a map
 `L(g')^*K ⟶ K'` along a square of charts, through the composition laws and the transports. -/
 theorem smallEtaleDerivedModulePullback_chart_coherence (fs : P ⟶ U) (u : U ⟶ Xv) (ι : Xv ⟶ X)
     (qi : P ⟶ Xw) (ιW : Xw ⟶ X')
     (g' : X' ⟶ X) (c : Xw ⟶ Xv) (e1 : c ≫ ι = ιW ≫ g') (e2 : qi ≫ c = fs ≫ u)
     (ha' : @CategoryStruct.comp (ObjectProperty.FullSubcategory
-        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F) _ _ _ _ fs
+        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u ↦ IsAlgebraicSpace B S hS F) _ _ _ _ fs
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ u ι) =
       @CategoryStruct.comp (ObjectProperty.FullSubcategory
-        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F) _ _ _ _
+        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u ↦ IsAlgebraicSpace B S hS F) _ _ _ _
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ qi ιW) g')
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedModulePullback B S hS fs).map
@@ -83,22 +73,10 @@ theorem smallEtaleDerivedModulePullback_chart_coherence (fs : P ⟶ U) (u : U �
         (smallEtaleDerivedModulePullbackCompIso B S hS (qi ≫ ιW) g').inv.app K ≫
         (smallEtaleDerivedModulePullbackCompIso B S hS qi ιW).inv.app
           ((smallEtaleDerivedModulePullback B S hS g').obj K) := by
-  suffices key : ((smallEtaleDerivedModulePullback B S hS fs).map
-          ((smallEtaleDerivedModulePullbackCompIso B S hS u ι).inv.app K) ≫
-        ((smallEtaleDerivedModulePullbackCompIso B S hS fs u).hom ≫
-            (smallEtaleDerivedModulePullbackSquareIso B S hS c u fs qi e2).inv).app
-          ((smallEtaleDerivedModulePullback B S hS ι).obj K) ≫
-        (smallEtaleDerivedModulePullback B S hS qi).map
-          ((smallEtaleDerivedModulePullbackCompIso B S hS c ι).hom.app K ≫
-            (smallEtaleDerivedModulePullbackCongr B S hS e1).hom.app K ≫
-            (smallEtaleDerivedModulePullbackCompIso B S hS ιW g').inv.app K)) ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS qi ιW).hom.app
-          ((smallEtaleDerivedModulePullback B S hS g').obj K) ≫
-        (smallEtaleDerivedModulePullbackCompIso B S hS (qi ≫ ιW) g').hom.app K =
-      (smallEtaleDerivedModulePullbackCompIso B S hS fs (u ≫ ι)).hom.app K ≫
-        (smallEtaleDerivedModulePullbackCongr B S hS ha').hom.app K by
-    rw [← reassoc_of% key]
-    simp
+  refine eq_of_comp_hom_comp_hom_eq
+    ((smallEtaleDerivedModulePullbackCompIso B S hS qi ιW).app
+      ((smallEtaleDerivedModulePullback B S hS g').obj K))
+    ((smallEtaleDerivedModulePullbackCompIso B S hS (qi ≫ ιW) g').app K) ?_
   have hA := smallEtaleDerivedModulePullbackCompIso_assoc_app B S hS qi ιW g' K
   have hB := smallEtaleDerivedModulePullbackCompIso_assoc_app B S hS qi c ι K
   have hC := smallEtaleDerivedModulePullbackCompIso_assoc_app B S hS fs u ι K
@@ -106,7 +84,8 @@ theorem smallEtaleDerivedModulePullback_chart_coherence (fs : P ⟶ U) (u : U �
   have hL := smallEtaleDerivedModulePullbackCompIso_congr_left B S hS e2.symm ι K
   have hS' := smallEtaleDerivedPullbackSquareIso_inv_app B S hS c u fs qi e2
     ((smallEtaleDerivedModulePullback B S hS ι).obj K)
-  simp only [Category.assoc]
+  simp only [Iso.app_hom, Category.assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app,
+    Category.comp_id]
   rw [hA, ← Functor.map_comp_assoc]
   simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   rw [Functor.map_comp_assoc, smallEtaleDerivedModulePullbackCongr_hom_app, hR,
@@ -120,16 +99,16 @@ theorem smallEtaleDerivedModulePullback_chart_coherence (fs : P ⟶ U) (u : U �
     smallEtaleDerivedModulePullbackCongr_hom_app]
   simp
 
-/-- `smallEtaleDerivedModulePullback_chart_coherence` with the map `φ : L(g')^*K ⟶ K'`, in the
-form consumed by `isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso`. -/
+/-- `smallEtaleDerivedModulePullback_chart_coherence` followed by the image of the map
+`φ : L(g')^*K ⟶ K'`. -/
 theorem smallEtaleDerivedModulePullback_chart_coherence_map (fs : P ⟶ U) (u : U ⟶ Xv)
     (ι : Xv ⟶ X) (qi : P ⟶ Xw) (ιW : Xw ⟶ X') (g' : X' ⟶ X) (c : Xw ⟶ Xv)
     (e1 : c ≫ ι = ιW ≫ g') (e2 : qi ≫ c = fs ≫ u)
     (ha' : @CategoryStruct.comp (ObjectProperty.FullSubcategory
-        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F) _ _ _ _ fs
+        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u ↦ IsAlgebraicSpace B S hS F) _ _ _ _ fs
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ u ι) =
       @CategoryStruct.comp (ObjectProperty.FullSubcategory
-        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F) _ _ _ _
+        fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u ↦ IsAlgebraicSpace B S hS F) _ _ _ _
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ qi ιW) g')
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
@@ -244,13 +223,6 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_quadr
     (h2.isIso U V V' U' a b c a' f₀ g₀ f₀' g₀' w₀ ha hb hc hpb hfa hgb hfc ha')
 
 end Quadruple
-
-
-
-
-
-
-
 
 section Stack
 
@@ -393,7 +365,6 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart
 
 end ChartQuadruple
 
-
 section KunnethCover
 
 variable {X₁ X₁' Y₁ Y₁' : AlgebraicSpaces B S hS} (f₁ : X₁ ⟶ Y₁) (g₁ : Y₁' ⟶ Y₁) (f₁' : X₁' ⟶ Y₁')
@@ -429,7 +400,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_coversTop_of_isAffine
   refine isIso_smallEtaleDerivedBaseChangeComp_of_isIso_tensorBaseChangeCompMap B S hS _ _ _ _ sq₁
     hfqc hfqs hgqc hgqs hY' E hE K' hK' φ ?_
   refine isIso_smallEtaleTensorBaseChangeCompMap_of_coversTop B S hS f₁ g₁ f₁' c₁ sq₁.w E K' φ hV
-    U' p q sq fun i => ?_
+    U' p q sq fun i ↦ ?_
   have sqi : IsPullback (p i) (q i ≫ f₁') (chartToSpace B S hS X₁ (V i) ≫ f₁) g₁ :=
     (sq i).flip.paste_vert sq₁
   exact isIso_smallEtaleTensorBaseChangeCompMap_of_isIso B S hS _ _ _ _ sqi (hfV i) (hfV' i)
@@ -477,6 +448,8 @@ variable {X₁ X₁' : AlgebraicSpaces B S hS} {V₀ W₀ : BigFppfOver B S hS}
 noncomputable def affineChartBaseMap : (SmallEtale.toOver B S hS X₁.1).obj i.1 ⟶ V₀ :=
   Yoneda.fullyFaithful.preimage (chartToSpace B S hS X₁ i.1 ≫ f₁).hom
 
+/-- The morphism of algebraic spaces represented by `affineChartBaseMap` is the chart `U ⟶ X₁`
+followed by `f₁`. -/
 theorem representedSpaceMap_affineChartBaseMap :
     representedSpaceMap B S hS (affineChartBaseMap B S hS f₁ i) = chartToSpace B S hS X₁ i.1 ≫ f₁ :=
   ObjectProperty.hom_ext _ (Yoneda.fullyFaithful.map_preimage _)
@@ -494,11 +467,13 @@ noncomputable def affineChartPullbackFst :
     affineChartPullbackSpace B S hS f₁ q₀ i ⟶ chartSpace B S hS X₁ i.1 :=
   representedSpaceMap B S hS (pullback.fst (affineChartBaseMap B S hS f₁ i) q₀)
 
+/-- The square of `affineChartPullback` commutes: the first projection followed by the chart and by
+`f₁` is the second projection followed by `q₀`. -/
 theorem affineChartPullback_condition :
     (affineChartPullbackFst B S hS f₁ q₀ i ≫ chartToSpace B S hS X₁ i.1) ≫ f₁ =
       representedSpaceMap B S hS (pullback.snd (affineChartBaseMap B S hS f₁ i) q₀) ≫
         representedSpaceMap B S hS q₀ :=
-  (Category.assoc _ _ _).trans <| (congrArg (fun k =>
+  (Category.assoc _ _ _).trans <| (congrArg (fun k ↦
     representedSpaceMap B S hS (pullback.fst (affineChartBaseMap B S hS f₁ i) q₀) ≫ k)
       (representedSpaceMap_affineChartBaseMap B S hS f₁ i)).symm.trans <|
     (representedSpaceMap_comp B S hS _ _).trans <|
@@ -514,6 +489,7 @@ noncomputable def affineChartPullbackLift {c₁ : X₁' ⟶ X₁}
     affineChartPullbackSpace B S hS f₁ q₀ j ⟶ X₁' :=
   sq₁.lift _ _ (affineChartPullback_condition B S hS f₁ q₀ j)
 
+/-- `affineChartPullbackLift` followed by `f₁' : X₁' ⟶ W₀` is the second projection. -/
 theorem affineChartPullbackLift_comp_snd {c₁ : X₁' ⟶ X₁}
     {f₁' : X₁' ⟶ ⟨yoneda.obj W₀, isAlgebraicSpace_yoneda B S hS W₀⟩}
     (sq₁ : IsPullback c₁ f₁' f₁ (representedSpaceMap B S hS q₀)) :
@@ -521,6 +497,8 @@ theorem affineChartPullbackLift_comp_snd {c₁ : X₁' ⟶ X₁}
       representedSpaceMap B S hS (pullback.snd (affineChartBaseMap B S hS f₁ i) q₀) :=
   sq₁.lift_snd _ _ _
 
+/-- `affineChartPullbackLift` followed by `c₁ : X₁' ⟶ X₁` is the first projection followed by the
+chart `U ⟶ X₁`. -/
 theorem affineChartPullbackLift_comp_fst {c₁ : X₁' ⟶ X₁}
     {f₁' : X₁' ⟶ ⟨yoneda.obj W₀, isAlgebraicSpace_yoneda B S hS W₀⟩}
     (sq₁ : IsPullback c₁ f₁' f₁ (representedSpaceMap B S hS q₀)) :
@@ -538,6 +516,29 @@ attribute [local instance] BigFppfSite.hasPullbacks_schemes
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
+
+/-- A morphism of affine algebraic spaces is quasi-compact and quasi-separated. -/
+theorem isQuasiCompact_and_isQuasiSeparated_of_isAffineSpace {F G : AlgebraicSpaces B S hS}
+    (h : F ⟶ G) (hF : IsAffineSpace B S hS F.1) (hG : IsAffineSpace B S hS G.1) :
+    IsQuasiCompact B S hS h.hom ∧ IsQuasiSeparated B S hS h.hom :=
+  have hA := isAffineHom_of_isAffineSpace B S hS _ hF hG
+  ⟨isQuasiCompact_of_isAffineHom_hom _ hA, isQuasiSeparated_of_isAffineHom_hom _ hA⟩
+
+/-- For an affine chart `U` of `X₁`, the fibre product `U ×_{V₀} W₀` is the base change of `U` along
+`X₁ ×_{V₀} W₀ ⟶ X₁`. -/
+theorem isPullback_affineChartPullbackLift {X₁ X₁' : AlgebraicSpaces B S hS}
+    {V₀ W₀ : BigFppfOver B S hS} (f₁ : X₁ ⟶ ⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩)
+    {f₁' : X₁' ⟶ ⟨yoneda.obj W₀, isAlgebraicSpace_yoneda B S hS W₀⟩} {c₁ : X₁' ⟶ X₁}
+    (q₀ : W₀ ⟶ V₀) (sq₁ : IsPullback c₁ f₁' f₁ (representedSpaceMap B S hS q₀))
+    (i : {U : SmallEtale B S hS X₁.1 // IsAffine ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS X₁.1).obj U))}) :
+    IsPullback (affineChartPullbackLift B S hS f₁ q₀ sq₁ i)
+      (affineChartPullbackFst B S hS f₁ q₀ i) c₁ (chartToSpace B S hS X₁ i.1) := by
+  have h := isPullback_representedSpaceMap B S hS
+    (IsPullback.of_hasPullback (affineChartBaseMap B S hS f₁ i) q₀)
+  rw [← affineChartPullbackLift_comp_snd B S hS f₁ q₀ i sq₁,
+    representedSpaceMap_affineChartBaseMap B S hS f₁ i] at h
+  exact IsPullback.of_right h.flip (affineChartPullbackLift_comp_fst B S hS f₁ q₀ i sq₁) sq₁.flip
 
 /-- **The chart step of the reduction.** For a cartesian square of charts `X'_1 ⟶ X_1` over
 `W₀ ⟶ V₀` (affine) mapping étale to the original square, with `X_1 ⟶ V₀` quasi-compact and
@@ -570,40 +571,24 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart
       ((smallEtaleDerivedModulePullbackCompIso B S hS c₁ ι).hom.app K ≫
         (smallEtaleDerivedModulePullbackCongr B S hS e1).hom.app K ≫
         (smallEtaleDerivedModulePullbackCompIso B S hS ιW g').inv.app K ≫
-        (smallEtaleDerivedModulePullback B S hS ιW).map φ))   := by
+        (smallEtaleDerivedModulePullback B S hS ιW).map φ)) := by
   have hV₀ := isAffineSpace_yoneda B S hS V₀ inferInstance
   have hW₀ := isAffineSpace_yoneda B S hS W₀ inferInstance
-  have hqcs : ∀ {F G : AlgebraicSpaces B S hS} (h : F ⟶ G), IsAffineSpace B S hS F.1 →
-      IsAffineSpace B S hS G.1 → IsQuasiCompact B S hS h.hom ∧ IsQuasiSeparated B S hS h.hom :=
-    fun h hF hG => let hA := isAffineHom_of_isAffineSpace B S hS _ hF hG
-      ⟨isQuasiCompact_of_isAffineHom_hom _ hA, isQuasiSeparated_of_isAffineHom_hom _ hA⟩
-  have hout : ∀ i, IsPullback (affineChartPullbackFst B S hS f₁ q₀ i)
-      (affineChartPullbackLift B S hS f₁ q₀ sq₁ i ≫ f₁') (chartToSpace B S hS X₁ i.1 ≫ f₁)
-      (representedSpaceMap B S hS q₀) := by
-    intro i
-    have h := isPullback_representedSpaceMap B S hS
-      (IsPullback.of_hasPullback (affineChartBaseMap B S hS f₁ i) q₀)
-    rwa [← affineChartPullbackLift_comp_snd B S hS f₁ q₀ i sq₁,
-      representedSpaceMap_affineChartBaseMap B S hS f₁ i] at h
-  have hsq : ∀ i, IsPullback (affineChartPullbackLift B S hS f₁ q₀ sq₁ i)
-      (affineChartPullbackFst B S hS f₁ q₀ i) c₁ (chartToSpace B S hS X₁ i.1) := fun i =>
-    IsPullback.of_right (hout i).flip (affineChartPullbackLift_comp_fst B S hS f₁ q₀ i sq₁)
-      sq₁.flip
-  have hAi : ∀ i : {U : SmallEtale B S hS X₁.1 // IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X₁.1).obj U))},
-      IsAffineSpace B S hS (chartSpace B S hS X₁ i.1).1 := fun i =>
-    isAffineSpace_yoneda B S hS ((SmallEtale.toOver B S hS X₁.1).obj i.1) i.2
+  have hq := isQuasiCompact_and_isQuasiSeparated_of_isAffineSpace B S hS
+    (representedSpaceMap B S hS q₀) hW₀ hV₀
+  have hAi := fun i : {U : SmallEtale B S hS X₁.1 // IsAffine ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS X₁.1).obj U))} ↦ isAffineSpace_chartSpace B S hS X₁ i.1 i.2
+  have hqi := fun i ↦ isQuasiCompact_and_isQuasiSeparated_of_isAffineSpace B S hS
+    (chartToSpace B S hS X₁ i.1 ≫ f₁) (hAi i) hV₀
   refine isIso_smallEtaleDerivedBaseChangeComp_of_coversTop_of_isAffine B S hS f₁
-    (representedSpaceMap B S hS q₀) f₁' c₁ sq₁ hf₁qc hf₁qs
-    (hqcs _ hW₀ hV₀).1 (hqcs _ hW₀ hV₀).2 hW₀ _
+    (representedSpaceMap B S hS q₀) f₁' c₁ sq₁ hf₁qc hf₁qs hq.1 hq.2 hW₀ _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ ι K hK) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ ιW K' hK') _ (V := Subtype.val)
-    (SmallEtale.coversTop_affineCharts B S hS X₁.1)
-    hAi (affineChartPullbackSpace B S hS f₁ q₀) (affineChartPullbackFst B S hS f₁ q₀)
-    (affineChartPullbackLift B S hS f₁ q₀ sq₁) hsq
-    (fun i => (hqcs _ (hAi i) hV₀).1) (fun i => (hqcs _ (hAi i) hV₀).2) fun i => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X₁.1).obj i.1)) := i.2
+    (SmallEtale.coversTop_affineCharts B S hS X₁.1) hAi
+    (affineChartPullbackSpace B S hS f₁ q₀) _ _
+    (isPullback_affineChartPullbackLift B S hS f₁ q₀ sq₁)
+    (fun i ↦ (hqi i).1) (fun i ↦ (hqi i).2) fun i ↦ ?_
+  have := i.2
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (affineChartPullback B S hS f₁ q₀ i)) :=
     isAffine_toScheme_pullback B S hS _ _
   exact isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chartQuadruple_of_eq
@@ -614,7 +599,8 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart
     ((Category.id_comp _).trans (representedSpaceMap_affineChartBaseMap B S hS f₁ i).symm)
     _ _ (IsPullback.of_hasPullback _ _) (affineChartPullbackFst B S hS f₁ q₀ i)
     ((Category.id_comp _).trans (Category.comp_id _).symm)
-    (affineChartPullbackLift B S hS f₁ q₀ sq₁ i) (hsq i).w
+    (affineChartPullbackLift B S hS f₁ q₀ sq₁ i)
+    (isPullback_affineChartPullbackLift B S hS f₁ q₀ sq₁ i).w
     ((Category.id_comp _).trans (affineChartPullbackLift_comp_snd B S hS f₁ q₀ i sq₁)) _
 
 /-- `isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart` for the affine
@@ -675,7 +661,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange
     (h2 : AffineChartwiseBaseChange B S hS f g f' g' sq.w K K' φ) :
     IsIso (smallEtaleDerivedBaseChangeComp B S hS f g f' g' sq.w K K' φ) :=
   isIso_smallEtaleDerivedBaseChangeComp_of_affineCharts B S hS f g f' g' sq K K' φ
-    fun W V q hq hW hV => by
+    fun W V q hq hW hV ↦ by
       have := hW
       have := hV
       exact isIso_smallEtaleDerivedBaseChangeComp_of_affineChartwiseBaseChange_chart_of_eq B S hS

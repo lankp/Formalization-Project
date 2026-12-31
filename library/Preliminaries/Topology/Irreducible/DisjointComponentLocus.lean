@@ -2,60 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Irreducible/DisjointComponentLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Topology.Irreducible
 public import Mathlib.Topology.Sober
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The locus where the irreducible components are pairwise disjoint
+# The locus where the irreducible components are disjoint
 
-Let `X` be a topological space whose irreducible components are enumerated by a family
-`Z : ι → Set X`. Deleting from `X` every pairwise intersection `Z i ∩ Z j` (`i ≠ j`) leaves
-the *disjointness locus* `disjointLocus Z`. This file proves that this locus is open when
-`ι` is finite, that it is dense as soon as every `Z i` has a generic point, and that inside
-it the components become genuinely disjoint: the pieces
-`componentPart Z i = disjointLocus Z ∩ Z i` are open, pairwise disjoint, cover the locus, and
-each remains dense in its own component.
-
-This is the topological input to the decomposition of a rational map on a scheme with finitely
-many irreducible components into its restrictions to the individual components.
+Let `Z` be the family of irreducible components of a space `X`. The points that lie on only one
+member of `Z` form an open subset if there are finitely many; it is the disjoint union of open parts
+of the components, and each part contains the generic point of its component.
 
 ## Main definitions
 
-* `DCAG.Topology.Irreducible.disjointLocus` is the complement of the union of the pairwise
-  intersections of a family of sets.
-* `DCAG.Topology.Irreducible.componentPart` is the part of `Z i` inside that locus.
+* `DCAG.Topology.Irreducible.disjointLocus`: the points that lie on at most one member of a family
+  of sets.
+* `DCAG.Topology.Irreducible.componentPart`: the part of a member in that locus.
 
 ## Main results
 
-* `isOpen_disjointLocus`: the locus is open for a finite family of closed sets.
-* `isOpen_componentPart`: each piece is open **in `X`**, not merely in the locus.
-* `disjoint_componentPart`, `iUnion_componentPart`: the pieces are pairwise disjoint and
-  cover the locus.
-
-## Implementation notes
-
-The family `Z` is an arbitrary indexed family of sets in the definitions, and the hypotheses
-that it enumerates the irreducible components injectively and surjectively are explicit
-arguments to the individual results, so that each result assumes only what it needs. In
-particular `dense_disjointLocus` needs no finiteness of `ι`, `isOpen_disjointLocus` needs no
-generic points, and the combinatorial half of the file (everything about `componentPart` as a
-set, including the covering and disjointness) needs no topology on `X` whatsoever.
-
-The last section records that an equivalence `ι ≃ {Z // Z ∈ irreducibleComponents X}` supplies
-all three enumeration hypotheses at once, which is the form in which the enumeration usually
-arises.
-
-Generic points are taken as data (`η : ι → X` with `IsGenericPoint (η i) (Z i)`) rather than
-produced from a sobriety assumption, since the consumer of these results already carries them.
-
-`isOpen_componentPart` is stronger than the pieces merely being open in the subspace
-`disjointLocus Z`: on the locus, membership in `Z i` is equivalent to *non*-membership in
-every other `Z j`, which is an open condition on `X`.
+* `DCAG.Topology.Irreducible.isOpen_disjointLocus`: the locus is open for a finite family of closed
+  sets.
+* `DCAG.Topology.Irreducible.isOpen_componentPart`: the parts are open if the family covers the
+  space.
+* `DCAG.Topology.Irreducible.disjoint_componentPart`: the parts are disjoint.
+* `DCAG.Topology.Irreducible.genericPoint_mem_componentPart`: a part contains the generic point of
+  its component.
 
 ## References
 
@@ -71,46 +47,47 @@ namespace DCAG.Topology.Irreducible
 
 variable {X : Type*} {ι : Type*}
 
-/-- The locus of points that lie on at most one member of the family `Z`, i.e. the complement
-of the union of all pairwise intersections `Z i ∩ Z j` with `i ≠ j`. -/
-public def disjointLocus (Z : ι → Set X) : Set X :=
+/-- The points that lie on at most one member of the family `Z`. -/
+def disjointLocus (Z : ι → Set X) : Set X :=
   {x | ∀ i j, i ≠ j → x ∉ Z i ∩ Z j}
 
-/-- A point lies in the disjointness locus iff it lies on no two distinct members of `Z`. -/
-public theorem mem_disjointLocus {Z : ι → Set X} {x : X} :
+/-- A point lies in the disjointness locus if and only if it lies on no two distinct members of `Z`.
+-/
+theorem mem_disjointLocus {Z : ι → Set X} {x : X} :
     x ∈ disjointLocus Z ↔ ∀ i j, i ≠ j → x ∉ Z i ∩ Z j :=
   Iff.rfl
 
-/-- The disjointness locus is the complement of the union of the pairwise intersections
-`Z i ∩ Z j` with `i ≠ j`. -/
-public theorem disjointLocus_eq_compl (Z : ι → Set X) :
+/-- The disjointness locus is the complement of the union of the intersections `Z i ∩ Z j` with
+`i ≠ j`. -/
+theorem disjointLocus_eq_compl (Z : ι → Set X) :
     disjointLocus Z = (⋃ i, ⋃ j, ⋃ _ : i ≠ j, Z i ∩ Z j)ᶜ := by
   ext x
   simp only [mem_disjointLocus, mem_compl_iff, mem_iUnion, not_exists]
 
-/-- The part of the `i`-th member of the family lying in the disjointness locus. -/
-public def componentPart (Z : ι → Set X) (i : ι) : Set X :=
+/-- The points of `Z i` that lie on no other member of the family. -/
+def componentPart (Z : ι → Set X) (i : ι) : Set X :=
   disjointLocus Z ∩ Z i
 
-/-- A point lies in `componentPart Z i` iff it lies in the disjointness locus and on `Z i`. -/
-public theorem mem_componentPart {Z : ι → Set X} {i : ι} {x : X} :
+/-- A point lies in `componentPart Z i` if and only if it lies in the disjointness locus and in
+`Z i`. -/
+theorem mem_componentPart {Z : ι → Set X} {i : ι} {x : X} :
     x ∈ componentPart Z i ↔ x ∈ disjointLocus Z ∧ x ∈ Z i :=
   Iff.rfl
 
-/-- Each component piece lies in its own member of the family. -/
-public theorem componentPart_subset (Z : ι → Set X) (i : ι) : componentPart Z i ⊆ Z i :=
+/-- The part `componentPart Z i` is contained in `Z i`. -/
+theorem componentPart_subset (Z : ι → Set X) (i : ι) : componentPart Z i ⊆ Z i :=
   inter_subset_right
 
-/-- Component pieces with distinct indices are disjoint. -/
-public theorem disjoint_componentPart {Z : ι → Set X} {i j : ι} (hij : i ≠ j) :
+/-- The parts of two distinct members are disjoint. -/
+theorem disjoint_componentPart {Z : ι → Set X} {i j : ι} (hij : i ≠ j) :
     Disjoint (componentPart Z i) (componentPart Z j) := by
   rw [Set.disjoint_left]
   intro x hxi hxj
   exact hxi.1 i j hij ⟨hxi.2, hxj.2⟩
 
-/-- On the disjointness locus of a covering family, lying on `Z i` is the same as lying on no
-other `Z j`. -/
-public theorem componentPart_eq_diff {Z : ι → Set X} (hZcov : ⋃ i, Z i = univ) (i : ι) :
+/-- If `Z` covers the space, the part of `Z i` consists of the points of the disjointness locus that
+lie on no other member. -/
+theorem componentPart_eq_diff {Z : ι → Set X} (hZcov : ⋃ i, Z i = univ) (i : ι) :
     componentPart Z i = disjointLocus Z \ ⋃ j ∈ ({i}ᶜ : Set ι), Z j := by
   ext x
   simp only [mem_componentPart, mem_sdiff, mem_iUnion, mem_compl_iff, mem_singleton_iff,
@@ -126,26 +103,24 @@ section Topology
 
 variable [TopologicalSpace X]
 
-/-- The locus where a finite family of closed sets is pairwise disjoint is open. -/
-public theorem isOpen_disjointLocus [Finite ι] {Z : ι → Set X} (hZ : ∀ i, IsClosed (Z i)) :
+/-- The disjointness locus of a finite family of closed sets is open. -/
+theorem isOpen_disjointLocus [Finite ι] {Z : ι → Set X} (hZ : ∀ i, IsClosed (Z i)) :
     IsOpen (disjointLocus Z) := by
   rw [disjointLocus_eq_compl, isOpen_compl_iff]
   exact isClosed_iUnion_of_finite fun i ↦ isClosed_iUnion_of_finite fun j ↦
     isClosed_iUnion_of_finite fun _ ↦ (hZ i).inter (hZ j)
 
-/-- Each component piece of a finite covering family of closed sets is open in the ambient
-space, not merely in the disjointness locus. -/
-public theorem isOpen_componentPart [Finite ι] {Z : ι → Set X} (hZcl : ∀ i, IsClosed (Z i))
+/-- The parts of a finite covering by closed sets are open. -/
+theorem isOpen_componentPart [Finite ι] {Z : ι → Set X} (hZcl : ∀ i, IsClosed (Z i))
     (hZcov : ⋃ i, Z i = univ) (i : ι) : IsOpen (componentPart Z i) := by
   rw [componentPart_eq_diff hZcov, sdiff_eq]
   refine (isOpen_disjointLocus hZcl).inter ?_
   rw [isOpen_compl_iff]
   exact Set.Finite.isClosed_biUnion (Set.toFinite _) fun j _ ↦ hZcl j
 
-/-- An irreducible component containing a generic point of an irreducible component is that
-component. -/
+/-- An irreducible component that contains the generic point of a component is that component. -/
 @[ega "0 2.1.6"]
-public theorem eq_of_isGenericPoint_mem {Z W : Set X} (hZ : Z ∈ irreducibleComponents X)
+theorem eq_of_isGenericPoint_mem {Z W : Set X} (hZ : Z ∈ irreducibleComponents X)
     (hW : W ∈ irreducibleComponents X) {x : X} (hx : IsGenericPoint x Z) (hxW : x ∈ W) :
     Z = W := by
   have hZW : Z ⊆ W := by
@@ -154,26 +129,26 @@ public theorem eq_of_isGenericPoint_mem {Z W : Set X} (hZ : Z ∈ irreducibleCom
       (singleton_subset_iff.2 hxW)
   exact hZW.antisymm (hZ.2 hW.1 hZW)
 
-/-- The irreducible components in an injective enumeration are pairwise non-nested, so a
-generic point of one of them lies on no other. -/
+/-- The generic points of the members of an injective family of irreducible components lie in the
+disjointness locus. -/
 @[ega "I 7.1.6" "partial"]
-public theorem genericPoint_mem_disjointLocus {Z : ι → Set X}
+theorem genericPoint_mem_disjointLocus {Z : ι → Set X}
     (hZ : ∀ i, Z i ∈ irreducibleComponents X) (hZinj : Function.Injective Z) {η : ι → X}
     (hη : ∀ i, IsGenericPoint (η i) (Z i)) (i : ι) : η i ∈ disjointLocus Z := by
   intro j k hjk hmem
   exact hjk (hZinj ((eq_of_isGenericPoint_mem (hZ i) (hZ j) (hη i) hmem.1).symm.trans
     (eq_of_isGenericPoint_mem (hZ i) (hZ k) (hη i) hmem.2)))
 
-/-- An enumeration of all the irreducible components covers the space. -/
-public theorem iUnion_eq_univ_of_forall_exists_eq {Z : ι → Set X}
+/-- A family that contains all irreducible components covers the space. -/
+theorem iUnion_eq_univ_of_forall_exists_eq {Z : ι → Set X}
     (hZsurj : ∀ W ∈ irreducibleComponents X, ∃ i, Z i = W) : ⋃ i, Z i = univ := by
   refine eq_univ_of_forall fun x ↦ ?_
   obtain ⟨i, hi⟩ := hZsurj _ (irreducibleComponent_mem_irreducibleComponents x)
   exact mem_iUnion.2 ⟨i, hi ▸ mem_irreducibleComponent⟩
 
-/-- For an injective enumeration of irreducible components, the generic point of `Z i` lies in
-the component piece `componentPart Z i`. -/
-public theorem genericPoint_mem_componentPart {Z : ι → Set X}
+/-- For an injective family of irreducible components, the generic point of `Z i` lies in the part
+of `Z i`. -/
+theorem genericPoint_mem_componentPart {Z : ι → Set X}
     (hZ : ∀ i, Z i ∈ irreducibleComponents X) (hZinj : Function.Injective Z) {η : ι → X}
     (hη : ∀ i, IsGenericPoint (η i) (Z i)) (i : ι) : η i ∈ componentPart Z i :=
   ⟨genericPoint_mem_disjointLocus hZ hZinj hη i, (hη i).mem⟩

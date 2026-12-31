@@ -78,7 +78,7 @@ theorem jShriek_approxU_G_mem_envelope_zero (S : GluingSetup DZ D DU) :
 theorem hom_vanishing_approxU (S : GluingSetup DZ D DU) {Y : D}
     (hY : S.tD.le (-S.dataU.A) Y) (f : S.G ⟶ Y) : f = 0 := by
   rw [S.dataU_A] at hY
-  exact S.G_hom_vanishing hY f
+  exact S.hom_eq_zero_of_le hY f
 
 /-- **Lemma 4.6** (`lem:onecell`).  Under Setup 4.4 (`setup:standing`), every morphism from
 `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤K}` and `-A-1 ≤ n ≤ A`, admits a `P`-lift.
@@ -96,12 +96,12 @@ theorem nonempty_pLift_shift_iStar_obj (S : GluingSetup DZ D DU)
     (f' : (S.R.iStar.obj S.G)⟦n⟧ ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
   have hY' : S.tD.le (S.dataU.A + 1) Y := by
-    simpa only [K, S.dataU_A] using hY
+    simpa only [K_eq, S.dataU_A] using hY
   have hn₁' : -S.dataU.A - 1 ≤ n := by simpa only [S.dataU_A] using hn₁
   have hn₂' : n ≤ S.dataU.A := by simpa only [S.dataU_A] using hn₂
   have hP : S.P = envelopeAndLe S.G S.tD S.dataU.A := by
     ext Z
-    simp only [P, B, K, envelopeAndLe, S.dataU_A, ObjectProperty.prop_inf_iff, neg_mul]
+    simp only [mem_P_iff, B_eq, K_eq, envelopeAndLe_iff, S.dataU_A, neg_mul]
   rw [hP]
   exact WeakApproximability.nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU
     S.G
@@ -141,12 +141,12 @@ theorem liftableClass_closure (S : GluingSetup DZ D DU)
     let := Adjunction.leftAdjoint_preservesColimits.{v, v} S.R.iStarAdj
     infer_instance
   let (J : Type v) : S.P.IsClosedUnderColimitsOfShape (Discrete J) := S.P_coproducts J
-  have hPK : S.P ≤ S.tD.le S.K := fun _ hX ↦ hX.2
+  have hPK : S.P ≤ S.tD.le S.K := fun _ hX ↦ (S.mem_P_iff.mp hX).2
   have hKshift {X : D} (hX : S.tD.le S.K X) : S.tD.le S.K (X⟦(1 : ℤ)⟧) :=
     S.tD.le_monotone (show S.K - 1 ≤ S.K by lia) _ (S.tD.le_shift S.K 1 (S.K - 1) (by ring) X hX)
   have hshift (n : ℤ) (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A) :
       liftableClass S.R.iStar S.P (S.tD.le S.K) ((S.R.iStar.obj S.G)⟦n⟧) :=
-    fun hY f' ↦ S.nonempty_pLift_shift_iStar_obj hY hn₁ hn₂ f'
+    liftableClass_iff.mpr fun hY f' ↦ S.nonempty_pLift_shift_iStar_obj hY hn₁ hn₂ f'
   exact ⟨liftableClass_strictFull _ _ _, liftableClass_coproducts _ _ _,
     liftableClass_extensions _ _ _ hPK hKshift, hshift,
     envelope_le_coprod_shiftInterval_succ _ _ _,
@@ -166,7 +166,7 @@ theorem nonempty_pLift_of_envelope (S : GluingSetup DZ D DU)
     {Y : D} (hY : S.tD.le S.K Y) (f' : E' ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
   obtain ⟨-, -, -, -, henvelope, hlifts⟩ := S.liftableClass_closure
-  exact hlifts E' (henvelope E' hE') hY f'
+  exact liftableClass_iff.mp (hlifts E' (henvelope E' hE')) hY f'
 
 /-- **Remark 5.1** (unlabelled), the stage on `D_Z` of the proof of Theorem 1.1
 (`thm:glueing_weak_approx`).  Under Setup 4.4, every `F ∈ D^{≤0}` admits a distinguished triangle
@@ -193,19 +193,20 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
     exact le_iStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.tU S.tD_glued 0 hF
   obtain ⟨E', Z, f', g', h', hT', hE', hZ⟩ := S.dataZ.exists_triangle _ hiF
   have hE'' : envelope.{v} (S.R.iStar.obj S.G) (-S.A) S.A E' := by
-    simpa only [S.dataZ_G, S.dataZ_A, G] using hE'
+    simpa only [S.dataZ_G, S.dataZ_A] using hE'
   have hZ' : S.tZ.le (-1) Z := by
     rw [← S.dataZ_t]
     exact hZ
   have hFK : S.tD.le S.K F := by
-    apply S.tD.le_monotone (show 0 ≤ S.K by dsimp [K]; have := S.A_pos; lia) F hF
+    apply S.tD.le_monotone (show 0 ≤ S.K by have := S.K_eq; have := S.A_pos; lia) F hF
   obtain ⟨L⟩ := S.nonempty_pLift_of_envelope hE'' hFK f'
   obtain ⟨N, r, s, hN⟩ := distinguished_cocone_triangle L.q
   let φ := isoTriangleOfIso₁₂ _ _ (S.R.iStar.map_distinguished _ hN) hT' L.θ (Iso.refl _)
     ((Category.comp_id _).trans L.comm)
   have hiN : S.tZ.le (-1) (S.R.iStar.obj N) :=
     (S.tZ.le (-1)).prop_of_iso (Triangle.π₃.mapIso φ).symm hZ'
-  exact ⟨L.source, N, L.q, r, s, hN, L.source_mem.1, L.source_mem.2, hiN⟩
+  exact ⟨L.source, N, L.q, r, s, hN, (S.mem_P_iff.mp L.source_mem).1,
+    (S.mem_P_iff.mp L.source_mem).2, hiN⟩
 
 /-- **Remark 5.1** (unlabelled), the octahedra of the last paragraph of the proof of Theorem 1.1
 (`thm:glueing_weak_approx`).  Under Setup 4.4, let `E₁ ⟶ F ⟶ N ⟶ E₁⟦1⟧` be distinguished with
@@ -297,7 +298,7 @@ theorem GluingSetup.exists_distTriang_envelope_le_neg_one (S : GluingSetup DZ D 
       Triangle.mk f g h ∈ distTriang D ∧ envelope.{v} S.G (-S.B) S.B E ∧ S.tD.le (-1) C := by
   obtain ⟨E, N, q, r, s, hN, hE, hEK, hiN⟩ := S.exists_firstApproximation hF
   have hFK : S.tD.le S.K F := by
-    apply S.tD.le_monotone (show 0 ≤ S.K by dsimp [GluingSetup.K]; have := S.A_pos; lia) F hF
+    apply S.tD.le_monotone (show 0 ≤ S.K by have := S.K_eq; have := S.A_pos; lia) F hF
   have hEKshift : S.tD.le S.K (E⟦(1 : ℤ)⟧) := by
     apply S.tD.le_monotone (show S.K - 1 ≤ S.K by lia)
     exact S.tD.le_shift S.K 1 (S.K - 1) (by ring) E hEK
@@ -305,14 +306,16 @@ theorem GluingSetup.exists_distTriang_envelope_le_neg_one (S : GluingSetup DZ D 
     (S.tD.isLE₂ (Triangle.mk q r s).rotate (rot_of_distTriang _ hN) S.K
       ⟨hFK⟩ ⟨hEKshift⟩).le
   have hjN : S.dataU.t.le (S.dataU.A + 1) (S.R.jStar.obj N) :=
-    le_jStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.dataU.t S.tD_glued_approxU _ hNK
+    le_jStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.dataU.t S.tD_glued_approxU _
+      (by rwa [S.dataU_A, ← S.K_eq])
   obtain ⟨V, R, c, c', d, hVR, hV, hR⟩ :=
     exists_distTriang_envelope_le_neg_one_of_le S.dataU hjN
   rw [S.dataU_G, S.dataU_A] at hV
+  rw [S.dataU_t] at hR
   have hA := S.A_pos
   obtain ⟨D'', E', ρ, -, f, h, -, hE', hE'env, hCle⟩ :=
     S.exists_distTriang_of_stages q r s hN hE hiN c c' d hVR
-      (by dsimp only [GluingSetup.B]; lia) (by dsimp only [GluingSetup.B]; lia) hV hR
+      (by have := S.B_eq; lia) (by have := S.B_eq; lia) hV hR
   exact ⟨E', D'', f, r ≫ ρ, h, hE', hE'env, hCle⟩
 
 /-- **Theorem 1.1, reverse implication (the §4 assembly).**  Under Setup 4.4,
@@ -326,13 +329,13 @@ Remark 3.2 combine the two (`exists_distTriang_of_stages`). -/
 theorem exists_weakApproximationData_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     ∃ (W : WeakApproximationData.{v} D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
-  have hBpos : 0 < S.B := by dsimp [GluingSetup.B]; have := S.A_pos; lia
+  have hBpos : 0 < S.B := by have := S.B_eq; have := S.A_pos; lia
   have hGmem : S.tD.le S.B S.G := by
     apply S.tD.le_monotone (show 0 ≤ S.B by lia) S.G S.G_mem_le_zero
   have hvan : ∀ {Y : D}, S.tD.le (-S.B) Y → ∀ f : S.G ⟶ Y, f = 0 := by
     intro Y hY f
-    apply S.G_hom_vanishing _ f
-    exact S.tD.le_monotone (by dsimp [GluingSetup.B]; have := S.A_pos; lia) Y hY
+    apply S.hom_eq_zero_of_le _ f
+    exact S.tD.le_monotone (by have := S.B_eq; have := S.A_pos; lia) Y hY
   refine ⟨{
     G := S.G
     t := S.tD
@@ -351,7 +354,7 @@ theorem isWeaklyApproximable_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     IsWeaklyApproximable.{v} D := by
   obtain ⟨W, _⟩ := exists_weakApproximationData_of_setup S
-  exact ⟨W⟩
+  exact (isWeaklyApproximable_iff _).mpr ⟨W⟩
 
 end Theorem11
 end DCAG.WeakApproximability

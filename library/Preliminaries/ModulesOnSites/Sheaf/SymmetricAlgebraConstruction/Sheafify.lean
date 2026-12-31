@@ -2,81 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SymmetricAlgebraConstruction/Sheafify.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The symmetric algebra of a sheaf of modules, as a sheaf of graded algebras
-
-`PresheafOfModules.symPowIntGradedAlgebra F` (in
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.Sectionwise`) is the
-sectionwise symmetric algebra of a presheaf of modules `F`: the graded algebra of presheaves of
-modules whose degree-`n` piece is `U ↦ Symⁿ_{O(U)}(F(U))`.
-`DCAG.GradedAlgebra.sheafify` (in
-`Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification`) sheafifies a graded
-algebra of presheaves of modules degreewise. This file composes the two: the result is the sheaf
-of graded algebras that Stacks Section 17.21 calls `Sym(F)`, built — and not merely hypothesised
-— together with its degree-one generator, the commutation of that generator's local sections, and
-the vanishing of the negative-degree pieces.
+# The symmetric algebra of a sheaf of modules
 
 ## Main definitions
 
-* `PresheafOfModules.symmetricAlgebraSheafify`: **the symmetric algebra of the sheafification of
-  `F`**, as a `SheafOfModules.GradedAlgebra`, namely the degreewise sheafification of the
-  sectionwise symmetric algebra of `F`.
-* `PresheafOfModules.symmetricAlgebraSheafifyGen`: its degree-one generator.
-* `PresheafOfModules.symPowIntZeroIso`: the degree-zero identification at the level of presheaves
-  of modules, `O ≅ Sym⁰ F`, carrying `1` to the unit of the sectionwise symmetric algebra, with
-  `symPowIntZeroHom` and `symPowIntZeroInv` its two directions.
-
-## Main results
-
-* `PresheafOfModules.symmetricAlgebraSheafify_piece_eq_zero` and
-  `isZero_symmetricAlgebraSheafify_piece`: `Sym(F)` has no nonzero local section in a negative
-  degree, and its negative-degree pieces are zero objects. These are the
-  `symmetricPiece_eq_zero_of_neg` field of
-  `SheafOfModules.TensorExteriorSymmetricAlgebras` and the `negative_isZero` field of
-  `DCAG.ProjectiveBundle.Situation`.
-* `PresheafOfModules.symmetricAlgebraSheafify_mul_comm`: **homogeneous multiplication in `Sym(F)`
-  is commutative in every pair of degrees**, which is the `mul_comm` field of
-  `DCAG.ProjectiveBundle.Situation`.
-
-## Implementation notes
-
-**What is here and what is not.** This file supplies three of the four symmetric fields of
-`SheafOfModules.TensorExteriorSymmetricAlgebras` — `symmetric`, `symmetricGenerator` and
-`symmetricPiece_eq_zero_of_neg` — and the first component of the fourth. The *second* component
-of `symmetric_isSymmetricAlgebra` is proved one file downstream, in
-`Preliminaries.ModulesOnSites.Sheaf.SymmetricAlgebraConstruction.UniversalProperty`,
-where `DCAG.GradedAlgebra.isSymmetricAlgebra_sheafify` is fed the presheaf-level universal
-property of the sectionwise algebra; it is kept separate because it needs the comparison map
-`DCAG.GradedAlgebra.cmp` and the homogeneity of
-`DCAG.GradedAlgebra.liftTotal`, neither of which the three fields above use.
-
-**The degree-zero identification stops at the presheaf level.** `symPowIntZeroIso` identifies
-`Sym⁰ F` with `PresheafOfModules.unit` of the base. Transporting it to
-`(symmetricAlgebraSheafify α F).piece 0 ≅ SheafOfModules.unit R` — the shape the
-`bijective_smul_one` field of `DCAG.ProjectiveBundle.Situation` consumes through
-`DCAG.ProjectiveBundle.Situation.bijective_smul_one_of_isoUnit` — additionally needs
-`(PresheafOfModules.sheafification α).obj (PresheafOfModules.unit R₀) ≅ SheafOfModules.unit R`,
-which is true (the sheafification unit of the free rank-one presheaf of modules is locally
-bijective onto the free rank-one sheaf) and is not in the library.
-
-**Universes.** `PresheafOfModules.unit R₀` has its module universe equal to the ring universe, so
-the degree-zero section of this file is stated for a presheaf of modules in the ring universe
-`w`, while everything above it is stated at the independent module universe `max w a`. That is
-the same constraint as the one recorded in the implementation notes of
-`Preliminaries.ModulesOnSites.Sheaf.TensorExteriorSymmetricAlgebras`, and it is forced
-by `unit`, not chosen here.
-
-**No `@[stacks]` tag.** Tag 0FQW is the definition of a sheaf of graded algebras, carried by
-`SheafOfModules.GradedAlgebra`; Tag 01CG is the symmetric-power sheafification statement, which
-is not proved here.
+* `PresheafOfModules.symmetricAlgebraSheafify`: the sheafification of the symmetric algebra of a
+  presheaf of modules.
+* `PresheafOfModules.symPowIntZeroIso`: the part of degree zero of the symmetric algebra of a
+  presheaf of modules is the presheaf of rings.
 
 ## References
 
@@ -103,38 +45,25 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{max w a}]
   (F : PresheafOfModules.{max w a} (O ⋙ forget₂ CommRingCat RingCat))
 
-/-- **The symmetric algebra of the sheafification of `F`**, as a sheaf of graded algebras: the
-degreewise sheafification of the sectionwise symmetric algebra of `F`. Its degree-`n` piece is
-the sheafification of `U ↦ Symⁿ_{O(U)}(F(U))`, which is the sheaf Stacks Tag 01CG calls
-`Symⁿ F`. -/
+/-- The symmetric algebra of the sheafification of `F`, as a sheaf of graded algebras: the
+degreewise sheafification of the sectionwise symmetric algebra of `F`. -/
 @[ega "II 1.7.4" "more general"]
 noncomputable def symmetricAlgebraSheafify : SheafOfModules.GradedAlgebra.{w, max w a} R :=
   (symPowIntGradedAlgebra F).sheafify α
 
-/-- **The degree-one generator of `Sym(F)`**: the sheafification of the degree-one generator of
-the sectionwise symmetric algebra. -/
+/-- The degree-one generator of `Sym(F)`: the sheafification of the degree-one generator of the
+sectionwise symmetric algebra. -/
 noncomputable def symmetricAlgebraSheafifyGen :
     (sheafification α).obj F ⟶ (symmetricAlgebraSheafify α F).piece 1 :=
   (symPowIntGradedAlgebra F).sheafifyGen α (symPowIntGen F)
 
-/-- **`Sym(F)` has no nonzero local section in a negative degree.** This is the
-`symmetricPiece_eq_zero_of_neg` field of
-`SheafOfModules.TensorExteriorSymmetricAlgebras`: the sectionwise algebra has no sections in a
-negative degree, and `DCAG.GradedAlgebra.sheafify_piece_eq_zero` transfers that to the
-sheafification. -/
+/-- A section of negative degree of the symmetric algebra is zero. -/
 theorem symmetricAlgebraSheafify_piece_eq_zero (n : ℤ) (hn : n < 0) (X : Cᵒᵖ)
     (x : ((symmetricAlgebraSheafify α F).piece n).val.obj X) : x = 0 :=
   (symPowIntGradedAlgebra F).sheafify_piece_eq_zero α n
     (fun Y m => symPowInt_eq_zero_of_neg n F hn Y m) X x
 
-/-- **Homogeneous multiplication in `Sym(F)` is commutative in every pair of degrees.** The
-sectionwise multiplication is that of a commutative ring
-(`PresheafOfModules.symPowIntMul_comm`), and the sheafified multiplication is read on local lifts
-by `DCAG.GradedAlgebra.sheafify_mul_restrict`, so commutativity transfers by separatedness of
-the target.
-
-This is the `mul_comm` field of `DCAG.ProjectiveBundle.Situation` and of
-`DCAG.RelativeProj.Situation`, and it holds in all degrees rather than only in degree one. -/
+/-- Homogeneous multiplication in `Sym(F)` is commutative in every pair of degrees. -/
 theorem symmetricAlgebraSheafify_mul_comm (i j : ℤ) (X : Cᵒᵖ)
     (x : ((symmetricAlgebraSheafify α F).piece i).val.obj X)
     (y : ((symmetricAlgebraSheafify α F).piece j).val.obj X) :
@@ -159,8 +88,7 @@ theorem subsingleton_symmetricAlgebraSheafify_piece (n : ℤ) (hn : n < 0) (X : 
   ⟨fun x y => (symmetricAlgebraSheafify_piece_eq_zero α F n hn X x).trans
     (symmetricAlgebraSheafify_piece_eq_zero α F n hn X y).symm⟩
 
-/-- **The negative-degree pieces of `Sym(F)` are zero objects.** This is the `negative_isZero`
-field of `DCAG.ProjectiveBundle.Situation` and of `DCAG.RelativeProj.Situation`. -/
+/-- The parts of negative degree of `Sym(F)` are zero. -/
 theorem isZero_symmetricAlgebraSheafify_piece (n : ℤ) (hn : n < 0) :
     IsZero ((symmetricAlgebraSheafify α F).piece n) :=
   (IsZero.iff_id_eq_zero _).2 ((SheafOfModules.forget R).map_injective
@@ -203,13 +131,7 @@ noncomputable def symPowIntZeroInv :
     rw [symPowIntZeroEquiv_naturality, LinearEquiv.symm_apply_apply,
       LinearEquiv.symm_apply_apply]
 
-/-- **The degree-zero piece of the sectionwise symmetric algebra is the base.** `Sym⁰_{O(U)}(F(U))`
-is the image of `O(U)` under the structure map of the symmetric algebra, so the degree-zero piece
-is the free rank-one presheaf of modules; `symPowIntZeroIso_hom_one` says the identification
-carries `1` to the unit of the algebra.
-
-This is the presheaf-level input to the degree-zero identification of `Sym(F)`; see the
-implementation notes for what else that needs. -/
+/-- The degree-zero piece of the sectionwise symmetric algebra is the base. -/
 noncomputable def symPowIntZeroIso :
     PresheafOfModules.unit (O ⋙ forget₂ CommRingCat RingCat) ≅ symPowInt 0 F where
   hom := symPowIntZeroHom F

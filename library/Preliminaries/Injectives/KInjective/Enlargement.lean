@@ -2,61 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/KInjective/Enlargement.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Mathlib.Algebra.Homology.HomologySequence
+public import Mathlib.Algebra.Homology.HomotopyCategory.Acyclic
 public import Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
-public import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
-public import Mathlib.Algebra.Homology.QuasiIso
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Preliminaries.Injectives.Preadditive.Injective.GrothendieckFunctorial
-import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Functorial injective enlargement of complexes
 
-Let `C` be a Grothendieck abelian category. Tag 079N produces a functor
-`N : CochainComplex C ℤ ⥤ CochainComplex C ℤ` together with a natural transformation `j : 𝟭 ⟶ N`
-which is a termwise monomorphism and a quasi-isomorphism, and such that in every degree `n` the map
-`M ^ n ⟶ N (M) ^ n` factors through an injective subobject of `N (M) ^ n`.
-
-A Grothendieck abelian category factors every morphism functorially as a monomorphism followed by a
-morphism having the right lifting property with respect to all monomorphisms; applying this to
-`X ⟶ 0` gives a functorial injective embedding `X ⟶ I (X)`. Out of it one builds the complex
-`J (M)` with terms `J (M) ^ n = I (M ^ n) ⊕ I (M ^ (n + 1))` and the differential which is the
-identity from the second summand in degree `n` to the first summand in degree `n + 1`; its terms
-are injective and the map `u : M ⟶ J (M)` whose components are `i ≫ (i ∘ d)` is a termwise
-monomorphism. With `Q (M) = J (M) / M` and `v : J (M) ⟶ Q (M)` the quotient map, the enlargement is
-the mapping cocone `N (M) = C (v) [-1]`, and `j` is the lift of `u` along `v`. There is a short
-exact sequence `0 ⟶ M ⟶ N (M) ⟶ W (M) ⟶ 0` whose third term is the mapping cocone `W (M)` of the
-identity of `Q (M)`.
-
 ## Main definitions
 
-* `DCAG.Injectives.injectiveEmbedding`: the functorial injective embedding `X ⟶ I (X)`.
-* `DCAG.Injectives.injectiveEnvelope`: the functor `M ↦ J (M)`, with terms injective.
-* `DCAG.Injectives.injectiveEnlargement`: the functor `M ↦ N (M)` of the source.
-* `DCAG.Injectives.FunctorialInjectiveResolution`: the data asserted by Tag 079N.
+* `DCAG.Injectives.FunctorialInjectiveResolution`: a functorial monomorphism of complexes that is a
+  quasi-isomorphism and factors through an injective object in every degree.
 
 ## Main results
 
-* `DCAG.Injectives.exists_functorialInjectiveResolution`: a Grothendieck abelian category admits
-  a functorial injective enlargement of cochain complexes.
-* `DCAG.Injectives.quasiIso_of_shortExact_of_acyclic_X₃`: a short exact sequence of cochain
-  complexes with acyclic third term has a quasi-isomorphism as its first map.
-* `DCAG.Injectives.acyclic_mappingCocone_id`: the mapping cocone of an identity is acyclic.
-
-## Implementation notes
-
-Mathlib's mapping cocone is used rather than a hand-rolled complex with a shifted summand: its
-components are indexed by explicit degrees together with proofs relating them, which keeps all the
-index bookkeeping of the construction out of the definitions. Two extensionality lemmas for mapping
-cocones (`mappingCocone_hom_ext` for morphisms of complexes and `mappingCocone_X_hom_ext`,
-`mappingCocone_X_hom_ext'` in a single degree) are proved from `CochainComplex.mappingCocone.id_X`;
-they are what replaces the degreewise matrix calculus.
+* `DCAG.Injectives.exists_functorialInjectiveResolution`: it exists in a Grothendieck abelian
+  category.
+* `DCAG.Injectives.quasiIso_of_shortExact_of_acyclic_X₃`: the first morphism of a short exact
+  sequence of complexes is a quasi-isomorphism if the third term is acyclic.
+* `DCAG.Injectives.acyclic_of_homotopy_id_zero`: a contractible complex is acyclic.
 
 ## References
 
@@ -65,7 +35,7 @@ they are what replaces the degreewise matrix calculus.
 
 @[expose] public noncomputable section
 
-open CategoryTheory Limits ZeroObject CochainComplex
+open CategoryTheory Limits CochainComplex HomComplex
 
 universe w v u
 
@@ -75,629 +45,348 @@ section General
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
 
-
-/-- If the third term of a short exact sequence of cochain complexes is acyclic, the first map
-of the sequence is a quasi-isomorphism. -/
+/-- If the third term of a short exact sequence of cochain complexes is acyclic, then the first
+morphism is a quasi-isomorphism. -/
 lemma quasiIso_of_shortExact_of_acyclic_X₃ {S : ShortComplex (CochainComplex A ℤ)}
     (hS : S.ShortExact) (hX₃ : S.X₃.Acyclic) : QuasiIso S.f := by
-  rw [quasiIso_iff]
-  intro n
-  rw [quasiIsoAt_iff_isIso_homologyMap]
-  have hmono : Mono (HomologicalComplex.homologyMap S.f n) :=
-    (hS.homology_exact₁ (n - 1) n (by simp)).mono_g ((hX₃ (n - 1)).isZero_homology.eq_of_src _ _)
-  have hepi : Epi (HomologicalComplex.homologyMap S.f n) :=
-    (hS.homology_exact₂ n).epi_f ((hX₃ n).isZero_homology.eq_of_tgt _ _)
+  refine ⟨fun n ↦ (quasiIsoAt_iff_isIso_homologyMap _ _).2 ?_⟩
+  have := (hS.homology_exact₁ (n - 1) n (by simp)).mono_g ((hX₃ _).isZero_homology.eq_of_src _ _)
+  have := (hS.homology_exact₂ n).epi_f ((hX₃ n).isZero_homology.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
-/-- A cochain complex which becomes a zero object in the homotopy category is acyclic. -/
-lemma acyclic_of_isZero_quotient_obj (K : CochainComplex A ℤ)
-    (hK : IsZero ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) : K.Acyclic := by
-  have h : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map (𝟙 K) =
-      (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map 0 := by
-    rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_zero]
-    exact hK.eq_of_src _ _
-  have ho := HomotopyCategory.homotopyOfEq _ _ h
-  intro n
-  rw [HomologicalComplex.exactAt_iff_isZero_homology, IsZero.iff_id_eq_zero,
-    ← HomologicalComplex.homologyMap_id, ho.homologyMap_eq n]
-  simp
+private lemma acyclic_of_isZero_quotient_obj {K : CochainComplex A ℤ}
+    (hK : IsZero ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K)) : K.Acyclic :=
+  (HomotopyCategory.quotient_obj_mem_subcategoryAcyclic_iff_acyclic K).1
+    (ObjectProperty.prop_of_isZero _ hK)
 
-variable {K L : CochainComplex A ℤ} (φ : K ⟶ L)
-
-/-- Two morphisms into a mapping cocone which have the same two components are equal. -/
-lemma mappingCocone_hom_ext {M : CochainComplex A ℤ} (a b : M ⟶ mappingCocone φ)
-    (hfst : ∀ n, a.f n ≫ (mappingCocone.fst φ).f n = b.f n ≫ (mappingCocone.fst φ).f n)
-    (hsnd : ∀ n, a.f n ≫ (mappingCocone.snd φ).v n (n - 1) (by omega) =
-      b.f n ≫ (mappingCocone.snd φ).v n (n - 1) (by omega)) :
-    a = b := by
-  ext n
-  have hid := mappingCocone.id_X φ n (n - 1) (by omega)
-  rw [← Category.comp_id (a.f n), ← hid, ← Category.comp_id (b.f n), ← hid]
-  simp only [Preadditive.comp_add, ← Category.assoc, hfst n, hsnd n]
-
-/-- Two morphisms into a term of a mapping cocone which have the same two components are equal. -/
-lemma mappingCocone_X_hom_ext {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : A} (n : ℤ)
-    (a b : T ⟶ (mappingCocone φ).X n)
-    (hfst : a ≫ (mappingCocone.fst φ).f n = b ≫ (mappingCocone.fst φ).f n)
-    (hsnd : a ≫ (mappingCocone.snd φ).v n (n - 1) (by omega) =
-      b ≫ (mappingCocone.snd φ).v n (n - 1) (by omega)) :
-    a = b := by
-  have hid := mappingCocone.id_X φ n (n - 1) (by omega)
-  rw [← Category.comp_id a, ← hid, ← Category.comp_id b, ← hid]
-  simp only [Preadditive.comp_add, ← Category.assoc, hfst, hsnd]
-
-/-- Two morphisms out of a term of a mapping cocone which agree on both inclusions are equal. -/
-lemma mappingCocone_X_hom_ext' {K L : CochainComplex A ℤ} (φ : K ⟶ L) {T : A} (n : ℤ)
-    (a b : (mappingCocone φ).X n ⟶ T)
-    (hinl : (mappingCocone.inl φ).v n n (add_zero n) ≫ a =
-      (mappingCocone.inl φ).v n n (add_zero n) ≫ b)
-    (hinr : ((mappingCocone.inr φ).1).v (n - 1) n (by omega) ≫ a =
-      ((mappingCocone.inr φ).1).v (n - 1) n (by omega) ≫ b) :
-    a = b := by
-  have hid := mappingCocone.id_X φ n (n - 1) (by omega)
-  rw [← Category.id_comp a, ← hid, ← Category.id_comp b, ← hid]
-  simp only [Preadditive.add_comp, Category.assoc, hinl, hinr]
+/-- A complex whose identity is null-homotopic is acyclic. -/
+theorem acyclic_of_homotopy_id_zero (K : CochainComplex A ℤ) (h : Homotopy (𝟙 K) 0) : K.Acyclic :=
+  acyclic_of_isZero_quotient_obj ((HomotopyCategory.isZero_quotient_obj_iff K).2 ⟨h⟩)
 
 /-- The mapping cocone of an identity is acyclic. -/
-lemma acyclic_mappingCocone_id (Q : CochainComplex A ℤ) : (mappingCocone (𝟙 Q)).Acyclic := by
-  have h1 : IsZero ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
-      (mappingCone (𝟙 Q))) := by
-    rw [IsZero.iff_id_eq_zero, ← CategoryTheory.Functor.map_id,
-      HomotopyCategory.eq_of_homotopy _ _ (mappingCone.homotopyToZeroOfId Q),
-      CategoryTheory.Functor.map_zero]
-  refine acyclic_of_isZero_quotient_obj _ (IsZero.of_iso ?_
-    (((HomotopyCategory.quotient A (ComplexShape.up ℤ)).commShiftIso (-1 : ℤ)).app
-      (mappingCone (𝟙 Q))))
-  rw [IsZero.iff_id_eq_zero]
-  calc 𝟙 (((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
-        (mappingCone (𝟙 Q)))⟦(-1 : ℤ)⟧)
-      = (CategoryTheory.shiftFunctor (HomotopyCategory A (ComplexShape.up ℤ))
-          (-1 : ℤ)).map (𝟙 _) := by rw [CategoryTheory.Functor.map_id]
-    _ = (CategoryTheory.shiftFunctor (HomotopyCategory A (ComplexShape.up ℤ))
-          (-1 : ℤ)).map 0 := by rw [h1.eq_of_src (𝟙 _) 0]
-    _ = 0 := CategoryTheory.Functor.map_zero _ _ _
+private lemma acyclic_mappingCocone_id (Q : CochainComplex A ℤ) : (mappingCocone (𝟙 Q)).Acyclic :=
+  acyclic_of_isZero_quotient_obj <| ((CategoryTheory.shiftFunctor _ (-1 : ℤ)).map_isZero <|
+    (HomotopyCategory.isZero_quotient_obj_iff _).2 ⟨mappingCone.homotopyToZeroOfId Q⟩).of_iso
+      (((HomotopyCategory.quotient A _).commShiftIso (-1 : ℤ)).app _)
+
+/-! ### Mapping cocones -/
+
+variable {K L K₁ L₁ K₂ L₂ : CochainComplex A ℤ} (φ : K ⟶ L) (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
+
+private lemma mappingCocone_X_hom_ext {T : A} {n : ℤ} {a b : T ⟶ (mappingCocone φ).X n}
+    (hfst : a ≫ (mappingCocone.fst φ).f n = b ≫ (mappingCocone.fst φ).f n)
+    (hsnd : a ≫ (mappingCocone.snd φ).v n (n - 1) (by lia) =
+      b ≫ (mappingCocone.snd φ).v n (n - 1) (by lia)) : a = b := by
+  rw [← Category.comp_id a, ← Category.comp_id b, ← mappingCocone.id_X φ n (n - 1) (by lia)]
+  simp only [Preadditive.comp_add, reassoc_of% hfst, reassoc_of% hsnd]
+
+private lemma mappingCocone_X_hom_ext' {T : A} {n : ℤ} {a b : (mappingCocone φ).X n ⟶ T}
+    (hinl : (mappingCocone.inl φ).v n n (add_zero n) ≫ a =
+      (mappingCocone.inl φ).v n n (add_zero n) ≫ b)
+    (hinr : (mappingCocone.inr φ).1.v (n - 1) n (by lia) ≫ a =
+      (mappingCocone.inr φ).1.v (n - 1) n (by lia) ≫ b) : a = b := by
+  rw [← Category.id_comp a, ← Category.id_comp b, ← mappingCocone.id_X φ n (n - 1) (by lia)]
+  simp only [Preadditive.add_comp, Category.assoc, hinl, hinr]
+
+private lemma δ_mappingCocone_snd :
+    δ (-1) 0 (mappingCocone.snd φ) = -Cochain.ofHom (mappingCocone.fst φ ≫ φ) := by
+  have h : mappingCocone.snd φ =
+      mappingCocone.descCochain φ (0 : Cochain K L (-1)) (Cochain.ofHom (𝟙 L)) (by lia) := by
+    ext p q hpq
+    obtain rfl : q = p - 1 := by lia
+    exact mappingCocone_X_hom_ext' φ (by simp) (by simp)
+  conv_lhs => rw [h]
+  rw [mappingCocone.δ_descCochain _ _ _ _ 1 (by lia)]
+  simp [Cochain.ofHom_comp]
+
+variable {φ₁ φ₂} (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂)
+
+private lemma mappingConeMap_f_fst (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
+    (mappingCone.map φ₁ φ₂ a b comm).f n ≫ (mappingCone.fst φ₂).1.v n (n + 1) rfl =
+      (mappingCone.fst φ₁).1.v n (n + 1) rfl ≫ a.f (n + 1) := by
+  simp [mappingCone.map, mappingCone.desc_f]
+
+private lemma mappingConeMap_f_snd (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
+    (mappingCone.map φ₁ φ₂ a b comm).f n ≫ (mappingCone.snd φ₂).v n n (add_zero n) =
+      (mappingCone.snd φ₁).v n n (add_zero n) ≫ b.f n := by
+  simp [mappingCone.map, mappingCone.desc_f]
+
+/-- The morphism of mapping cocones given by a commutative square. -/
+private def mappingCoconeMap (comm : φ₁ ≫ b = a ≫ φ₂) : mappingCocone φ₁ ⟶ mappingCocone φ₂ :=
+  mappingCocone.lift φ₂ (mappingCocone.fst φ₁ ≫ a)
+    ((mappingCocone.snd φ₁).comp (Cochain.ofHom b) (add_zero _)) (by
+      rw [δ_comp_ofHom, δ_mappingCocone_snd, Cochain.neg_comp, ← Cochain.ofHom_comp,
+        Category.assoc, Category.assoc, comm, neg_add_cancel])
+
+@[reassoc]
+private lemma mappingCoconeMap_f_fst (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
+    (mappingCoconeMap a b comm).f n ≫ (mappingCocone.fst φ₂).f n =
+      (mappingCocone.fst φ₁).f n ≫ a.f n := by
+  simp [mappingCoconeMap]
+
+@[reassoc]
+private lemma mappingCoconeMap_f_snd (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
+    (mappingCoconeMap a b comm).f n ≫ (mappingCocone.snd φ₂).v n (n - 1) (by lia) =
+      (mappingCocone.snd φ₁).v n (n - 1) (by lia) ≫ b.f (n - 1) := by
+  simp [mappingCoconeMap]
 
 end General
 
-section General2
-
-variable {A : Type u} [Category.{v} A] [Abelian A]
-  {K₁ L₁ K₂ L₂ : CochainComplex A ℤ}
-
-
-/-- The first component of the mapping cone of a square. -/
-lemma mappingConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
-    (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
-    (mappingCone.map φ₁ φ₂ a b comm).f n ≫
-        (mappingCone.fst φ₂).1.v n (n + 1) (by omega) =
-      (mappingCone.fst φ₁).1.v n (n + 1) (by omega) ≫ a.f (n + 1) := by
-  simp [mappingCone.map, mappingCone.desc_f, Category.assoc]
-
-/-- The second component of the mapping cone of a square. -/
-lemma mappingConeMap_f_snd (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
-    (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
-    (mappingCone.map φ₁ φ₂ a b comm).f n ≫
-        (mappingCone.snd φ₂).v n n (by omega) =
-      (mappingCone.snd φ₁).v n n (by omega) ≫ b.f n := by
-  simp [mappingCone.map, mappingCone.desc_f, Category.assoc]
-
-variable {K L : CochainComplex A ℤ}
-
-/-- `mappingCocone.fst` in terms of `mappingCone.fst`. -/
-lemma mappingCocone_fst_f (φ : K ⟶ L) (n : ℤ) :
-    (mappingCocone.fst φ).f n =
-      ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
-        (mappingCone.fst φ).1.v (n - 1) n (by omega) := by
-  dsimp [mappingCocone.fst]
-  rw [HomComplex.Cocycle.homOf_f, HomComplex.Cocycle.leftShift_coe,
-    (mappingCone.fst φ).1.leftShift_v (-1) 0 (by omega) n n (by omega) (n - 1) (by omega)]
-  simp [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom]
-  all_goals rfl
-
-/-- `mappingCocone.snd` in terms of `mappingCone.snd`. -/
-lemma mappingCocone_snd_v (φ : K ⟶ L) (n : ℤ) :
-    (mappingCocone.snd φ).v n (n - 1) (by omega) =
-      ((mappingCone φ).shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫
-        (mappingCone.snd φ).v (n - 1) (n - 1) (by omega) := by
-  dsimp [mappingCocone.snd]
-  change ((mappingCone.snd φ).leftShift (-1) (-1) (by omega)).v n (n - 1) (by omega) = _
-  rw [(mappingCone.snd φ).leftShift_v (-1) (-1) (by omega) n (n - 1) (by omega) (n - 1) (by omega)]
-  simp [CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq_rfl,
-    Iso.refl_hom, Int.negOnePow_even 2 ⟨1, rfl⟩]
-
-/-- The shift by `-1` of a morphism, composed with the identifications of the shifted terms. -/
-private lemma shift_map_f_comp_shiftFunctorObjXIso {X Y : CochainComplex A ℤ} (g : X ⟶ Y) (n : ℤ) :
-    ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map g).f n ≫
-        (Y.shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom =
-      (X.shiftFunctorObjXIso (-1) n (n - 1) (by omega)).hom ≫ g.f (n - 1) :=
-  by
-  rw [shiftFunctorObjXIso, shiftFunctorObjXIso, CochainComplex.shiftFunctor_map_f']
-  exact (HomologicalComplex.XIsoOfEq_hom_naturality g (show n + -1 = n - 1 by omega))
-
-/-- The shift by `-1` of the mapping cone of a square, composed with `mappingCocone.fst`. -/
-lemma shiftedConeMap_f_fst (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
-    (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
-    ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map
-          (mappingCone.map φ₁ φ₂ a b comm)).f n ≫ (mappingCocone.fst φ₂).f n =
-      (mappingCocone.fst φ₁).f n ≫ a.f n := by
-  have h : (mappingCone.map φ₁ φ₂ a b comm).f (n - 1) ≫
-        (mappingCone.fst φ₂).1.v (n - 1) n (by omega) =
-      (mappingCone.fst φ₁).1.v (n - 1) n (by omega) ≫ a.f n := by
-    convert mappingConeMap_f_fst φ₁ φ₂ a b comm (n - 1) <;> omega
-  rw [mappingCocone_fst_f, mappingCocone_fst_f, ← Category.assoc,
-    shift_map_f_comp_shiftFunctorObjXIso, Category.assoc, h]
-  exact (Category.assoc _ _ _).symm
-
-/-- The shift by `-1` of the mapping cone of a square, composed with `mappingCocone.snd`. -/
-lemma shiftedConeMap_f_snd (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂)
-    (a : K₁ ⟶ K₂) (b : L₁ ⟶ L₂) (comm : φ₁ ≫ b = a ≫ φ₂) (n : ℤ) :
-    ((CategoryTheory.shiftFunctor (CochainComplex A ℤ) (-1 : ℤ)).map
-          (mappingCone.map φ₁ φ₂ a b comm)).f n ≫
-        (mappingCocone.snd φ₂).v n (n - 1) (by omega) =
-      (mappingCocone.snd φ₁).v n (n - 1) (by omega) ≫ b.f (n - 1) := by
-  rw [mappingCocone_snd_v, mappingCocone_snd_v, ← Category.assoc,
-    shift_map_f_comp_shiftFunctorObjXIso, Category.assoc, mappingConeMap_f_snd]
-  exact (Category.assoc _ _ _).symm
-
-
-end General2
-
 section Construction
-
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- A functorial injective embedding in a Grothendieck abelian category. -/
-def injectiveEmbedding : C ⥤ C := FunctorialEmbedding.embedding C
+open FunctorialEmbedding
 
-/-- The natural monomorphism from an object into its functorial injective embedding. -/
-def injectiveEmbeddingι : 𝟭 C ⟶ injectiveEmbedding C := FunctorialEmbedding.unit C
+/-! ### The complex `J(M)` of injective objects -/
 
-/-- The map from an object to its functorial injective embedding is a monomorphism. -/
-instance (X : C) : Mono ((injectiveEmbeddingι C).app X) :=
-  FunctorialEmbedding.mono_unit_app C X
+/-- The functor to the complex of the injective objects `I(Mⁿ)` with zero differential. -/
+private def embeddingComplex : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
+  obj M := { X n := (embedding C).obj (M.X n), d _ _ := 0 }
+  map f := { f n := (embedding C).map (f.f n) }
 
-/-- The functorial injective embedding of an object is injective. -/
-instance (X : C) : Injective ((injectiveEmbedding C).obj X) :=
-  FunctorialEmbedding.injective_embedding_obj C X
+/-- The complex `J(M)`: the cone of the identity of `I(M)`, with terms `I(Mⁿ⁺¹) ⊞ I(Mⁿ)`. -/
+private abbrev injectiveCone (M : CochainComplex C ℤ) : CochainComplex C ℤ :=
+  mappingCone (𝟙 ((embeddingComplex C).obj M))
 
-/-! ### The termwise injective acyclic complex `J` -/
+/-- The functoriality of `J(M)`. -/
+private abbrev injectiveConeMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
+    injectiveCone C M ⟶ injectiveCone C N :=
+  mappingCone.map _ _ ((embeddingComplex C).map f) ((embeddingComplex C).map f) (by simp)
 
-/-- The differential of `injectiveEnvelopeObj`. -/
-def envelopeD (M : CochainComplex C ℤ) (i j : ℤ) :=
-  if h : i + 1 = j then by
-    subst j
-    exact biprod.desc
-      (0 : (injectiveEmbedding C).obj (M.X i) ⟶
-        (injectiveEmbedding C).obj (M.X (i + 1)) ⊞
-          (injectiveEmbedding C).obj (M.X (i + 1 + 1)))
-      (biprod.inl : (injectiveEmbedding C).obj (M.X (i + 1)) ⟶
-        (injectiveEmbedding C).obj (M.X (i + 1)) ⊞
-          (injectiveEmbedding C).obj (M.X (i + 1 + 1)))
-    else (0 : (injectiveEmbedding C).obj (M.X i) ⊞ (injectiveEmbedding C).obj (M.X (i + 1)) ⟶
-      (injectiveEmbedding C).obj (M.X j) ⊞ (injectiveEmbedding C).obj (M.X (j + 1)))
+private lemma injectiveConeMap_id (M : CochainComplex C ℤ) : injectiveConeMap C (𝟙 M) = 𝟙 _ := by
+  simp [injectiveConeMap, mappingCone.map_id]
 
-/-- The complex with terms `I(M ^ n) ⊕ I(M ^ (n + 1))` and the shift differential. -/
-def injectiveEnvelopeObj (M : CochainComplex C ℤ) : CochainComplex C ℤ :=
-  HomologicalComplex.mk
-    (fun n => (injectiveEmbedding C).obj (M.X n) ⊞ (injectiveEmbedding C).obj (M.X (n + 1)))
-    (envelopeD C M)
-    (by intro i j hij; simp only [ComplexShape.up_Rel] at hij; simp [envelopeD, hij])
-    (by
-      intro i j k hij hjk
-      simp only [ComplexShape.up_Rel] at hij hjk
-      subst j
-      subst k
-      apply biprod.hom_ext' <;> simp [envelopeD])
+private lemma injectiveConeMap_comp {M N P : CochainComplex C ℤ} (f : M ⟶ N) (g : N ⟶ P) :
+    injectiveConeMap C (f ≫ g) = injectiveConeMap C f ≫ injectiveConeMap C g := by
+  simp [injectiveConeMap, ← mappingCone.map_comp]
 
-/-- The functoriality of `injectiveEnvelopeObj`. -/
-def envelopeMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
-    injectiveEnvelopeObj C M ⟶ injectiveEnvelopeObj C N where
-  f n := biprod.map ((injectiveEmbedding C).map (f.f n))
-    ((injectiveEmbedding C).map (f.f (n + 1)))
-  comm' i j hij := by
-    simp only [ComplexShape.up_Rel] at hij
-    subst j
-    refine biprod.hom_ext' _ _ ?_ ?_
-    · simp [injectiveEnvelopeObj, envelopeD]
-    · simp [injectiveEnvelopeObj, envelopeD]
+/-- The morphisms `Mⁿ ⟶ I(Mⁿ)`. -/
+private def embeddingCochain (M : CochainComplex C ℤ) :
+    Cochain M ((embeddingComplex C).obj M) 0 :=
+  Cochain.ofHoms fun n ↦ (unit C).app (M.X n)
 
-/-- The functor `M ↦ J(M)`, with values termwise injective acyclic complexes. -/
-def injectiveEnvelope : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
-  obj := injectiveEnvelopeObj C
-  map := envelopeMap C
-  map_id M := by
-    ext n
-    dsimp [envelopeMap, injectiveEnvelopeObj]
-    apply biprod.hom_ext'
-    · simp [biprod.inl_map]
-    · simp [biprod.inr_map]
-  map_comp f g := by
-    ext n
-    dsimp [envelopeMap, injectiveEnvelopeObj]
-    apply biprod.hom_ext'
-    · simp [biprod.inl_map_assoc, Functor.map_comp]
-    · simp [biprod.inr_map_assoc, Functor.map_comp]
+private lemma embeddingCochain_v (M : CochainComplex C ℤ) (n : ℤ) :
+    (embeddingCochain C M).v n n (add_zero n) = (unit C).app (M.X n) :=
+  Cochain.ofHoms_v (G := (embeddingComplex C).obj M) (fun n ↦ (unit C).app (M.X n)) n
 
-/-- The canonical termwise monomorphism `M ⟶ J(M)`. -/
-def envelopeι (M : CochainComplex C ℤ) : M ⟶ injectiveEnvelopeObj C M where
-  f n := biprod.lift ((injectiveEmbeddingι C).app (M.X n))
-      (M.d n (n + 1) ≫ (injectiveEmbeddingι C).app (M.X (n + 1)))
-  comm' i j hij := by
-    simp only [ComplexShape.up_Rel] at hij
-    subst j
-    apply biprod.hom_ext
-    · simp [injectiveEnvelopeObj, envelopeD, Category.assoc]
-    · simp [injectiveEnvelopeObj, envelopeD, Category.assoc]
+private lemma embeddingCochain_v_comp {M N : CochainComplex C ℤ} (f : M ⟶ N) (n : ℤ) :
+    (embeddingCochain C M).v n n (add_zero n) ≫ ((embeddingComplex C).map f).f n =
+      f.f n ≫ (embeddingCochain C N).v n n (add_zero n) :=
+  (congrArg (· ≫ _) (embeddingCochain_v C M n)).trans
+    (((unit C).naturality (f.f n)).symm.trans (congrArg _ (embeddingCochain_v C N n).symm))
 
-/-- The natural termwise monomorphism `𝟭 ⟶ J`. -/
-def injectiveEnvelopeι : 𝟭 (CochainComplex C ℤ) ⟶ injectiveEnvelope C where
-  app M := envelopeι C M
-  naturality M N f := by
-    ext n
-    dsimp [envelopeι, envelopeMap, injectiveEnvelope, Functor.id_map]
-    apply biprod.hom_ext
-    · calc
-        (f.f n ≫ biprod.lift ((injectiveEmbeddingι C).app (N.X n))
-          (N.d n (n + 1) ≫ (injectiveEmbeddingι C).app (N.X (n + 1)))) ≫ biprod.fst =
-            f.f n ≫ (injectiveEmbeddingι C).app (N.X n) := by simp
-        _ = (injectiveEmbeddingι C).app (M.X n) ≫ (injectiveEmbedding C).map (f.f n) :=
-          (injectiveEmbeddingι C).naturality (f.f n)
-        _ = (biprod.lift ((injectiveEmbeddingι C).app (M.X n))
-          (M.d n (n + 1) ≫ (injectiveEmbeddingι C).app (M.X (n + 1))) ≫
-            biprod.map ((injectiveEmbedding C).map (f.f n))
-              ((injectiveEmbedding C).map (f.f (n + 1)))) ≫ biprod.fst := by simp
-    · calc
-        (f.f n ≫ biprod.lift ((injectiveEmbeddingι C).app (N.X n))
-          (N.d n (n + 1) ≫ (injectiveEmbeddingι C).app (N.X (n + 1)))) ≫ biprod.snd =
-            f.f n ≫ N.d n (n + 1) ≫ (injectiveEmbeddingι C).app (N.X (n + 1)) := by
-              simp [Category.assoc]
-        _ = M.d n (n + 1) ≫ f.f (n + 1) ≫ (injectiveEmbeddingι C).app (N.X (n + 1)) := by
-          simp
-        _ = M.d n (n + 1) ≫ ((injectiveEmbeddingι C).app (M.X (n + 1)) ≫
-            (injectiveEmbedding C).map (f.f (n + 1))) := by
-          simpa only [Functor.id_map] using congrArg
-            (fun z => M.d n (n + 1) ≫ z) ((injectiveEmbeddingι C).naturality (f.f (n + 1)))
-        _ = (biprod.lift ((injectiveEmbeddingι C).app (M.X n))
-          (M.d n (n + 1) ≫ (injectiveEmbeddingι C).app (M.X (n + 1))) ≫
-            biprod.map ((injectiveEmbedding C).map (f.f n))
-              ((injectiveEmbedding C).map (f.f (n + 1)))) ≫ biprod.snd := by
-          simp [Category.assoc]
+/-- The morphism `u : M ⟶ J(M)`. -/
+private def injectiveConeι (M : CochainComplex C ℤ) : M ⟶ injectiveCone C M :=
+  mappingCone.lift _ (Cocycle.mk (-δ 0 1 (embeddingCochain C M)) 2 rfl (by simp [δ_δ]))
+    (embeddingCochain C M) (by simp)
 
-/-- Every term of `J(M)` is injective. -/
-instance (M : CochainComplex C ℤ) (n : ℤ) :
-    Injective (((injectiveEnvelope C).obj M).X n) := by
-  change Injective ((injectiveEmbedding C).obj (M.X n) ⊞
-    (injectiveEmbedding C).obj (M.X (n + 1)))
-  infer_instance
+private lemma injectiveConeι_f_fst (M : CochainComplex C ℤ) (n : ℤ) :
+    (injectiveConeι C M).f n ≫ (mappingCone.fst (𝟙 _)).1.v n (n + 1) rfl =
+      M.d n (n + 1) ≫ (embeddingCochain C M).v (n + 1) (n + 1) (add_zero _) := by
+  have h : ((embeddingComplex C).obj M).d n (n + 1) = 0 := rfl
+  rw [injectiveConeι, mappingCone.lift_f_fst_v, Cocycle.mk_coe, Cochain.neg_v,
+    δ_v 0 1 rfl _ n (n + 1) rfl n (n + 1) (by lia) rfl, h]
+  simp
 
-/-- The map `M ⟶ J(M)` is a monomorphism in every degree. -/
-instance (M : CochainComplex C ℤ) (n : ℤ) :
-    Mono (((injectiveEnvelopeι C).app M).f n) := by
-  have h : ((injectiveEnvelopeι C).app M).f n ≫
-      (biprod.fst : (injectiveEmbedding C).obj (M.X n) ⊞
-        (injectiveEmbedding C).obj (M.X (n + 1)) ⟶ _) =
-      (injectiveEmbeddingι C).app (M.X n) := biprod.lift_fst _ _
-  exact mono_of_mono_fac h
+private lemma injectiveConeι_f_snd (M : CochainComplex C ℤ) (n : ℤ) :
+    (injectiveConeι C M).f n ≫ (mappingCone.snd (𝟙 _)).v n n (add_zero n) =
+      (embeddingCochain C M).v n n (add_zero n) :=
+  mappingCone.lift_f_snd_v _ _ _ _ n n _
 
+private lemma injectiveConeι_naturality {M N : CochainComplex C ℤ} (f : M ⟶ N) :
+    injectiveConeι C M ≫ injectiveConeMap C f = f ≫ injectiveConeι C N := by
+  ext n
+  refine mappingCone.ext_to _ n (n + 1) rfl ?_ ?_
+  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+      injectiveConeι_f_fst, mappingConeMap_f_fst, ← Category.assoc, injectiveConeι_f_fst,
+      f.comm_assoc, Category.assoc, embeddingCochain_v_comp]
+  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+      injectiveConeι_f_snd, mappingConeMap_f_snd, ← Category.assoc, injectiveConeι_f_snd,
+      embeddingCochain_v_comp]
 
+private instance (M : CochainComplex C ℤ) (n : ℤ) : Injective ((injectiveCone C M).X n) := by
+  have (X : C) : Injective ((embedding.{w} C).obj X) := injective_embedding_obj C X
+  exact Injective.of_iso (HomologicalComplex.homotopyCofiber.XIsoBiprod
+      (𝟙 ((embeddingComplex C).obj M)) n (n + 1) rfl).symm
+    (inferInstanceAs (Injective ((embedding C).obj (M.X (n + 1)) ⊞ (embedding C).obj (M.X n))))
 
-/-! ### The quotient `Q(M) = J(M)/M` -/
+private instance (M : CochainComplex C ℤ) : Mono (injectiveConeι C M) :=
+  HomologicalComplex.mono_of_mono_f _ fun n ↦
+    have h : Mono ((injectiveConeι C M).f n ≫ (mappingCone.snd (𝟙 _)).v n n (add_zero n)) := by
+      rw [injectiveConeι_f_snd, embeddingCochain_v]
+      exact mono_unit_app C (M.X n)
+    mono_of_mono _ ((mappingCone.snd (𝟙 _)).v n n (add_zero n))
 
-/-- The functoriality of the quotient `Q(M) = J(M)/M`. -/
-def envelopeQuotientMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
-    cokernel ((injectiveEnvelopeι C).app M) ⟶ cokernel ((injectiveEnvelopeι C).app N) :=
-  cokernel.map ((injectiveEnvelopeι C).app M) ((injectiveEnvelopeι C).app N) f
-    ((injectiveEnvelope C).map f) ((injectiveEnvelopeι C).naturality f).symm
+/-! ### The enlargement `N(M)` -/
 
-/-- The functor `M ↦ Q(M) = J(M)/M`. -/
-def injectiveEnvelopeQuotient : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
-  obj M := cokernel ((injectiveEnvelopeι C).app M)
-  map := envelopeQuotientMap C
-  map_id M := by simp [envelopeQuotientMap, cokernel.map_id]
-  map_comp f g := by
-    rw [← cancel_epi (cokernel.π ((injectiveEnvelopeι C).app _))]
-    simp [envelopeQuotientMap, Category.assoc]
+/-- The complex `N(M)`: the mapping cocone of `J(M) ⟶ J(M) / M`. -/
+private abbrev enlargement (M : CochainComplex C ℤ) : CochainComplex C ℤ :=
+  mappingCocone (cokernel.π (injectiveConeι C M))
 
-/-- The natural epimorphism `J ⟶ Q`. -/
-def injectiveEnvelopeπ : injectiveEnvelope C ⟶ injectiveEnvelopeQuotient C where
-  app M := cokernel.π ((injectiveEnvelopeι C).app M)
-  naturality M N f := by simp [injectiveEnvelopeQuotient, envelopeQuotientMap]
+/-- The functoriality of `N(M)`. -/
+private def enlargementMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
+    enlargement C M ⟶ enlargement C N :=
+  mappingCoconeMap (injectiveConeMap C f)
+    (cokernel.map _ _ f _ (injectiveConeι_naturality C f)) (by simp)
 
-/-- The composite `M ⟶ J(M) ⟶ Q(M)` is zero. -/
-lemma injectiveEnvelopeι_comp_π (M : CochainComplex C ℤ) :
-    (injectiveEnvelopeι C).app M ≫ (injectiveEnvelopeπ C).app M = 0 :=
-  cokernel.condition _
+private lemma enlargementMap_id (M : CochainComplex C ℤ) : enlargementMap C (𝟙 M) = 𝟙 _ := by
+  ext n
+  refine mappingCocone_X_hom_ext _ ?_ ?_
+  · simp [enlargementMap, mappingCoconeMap_f_fst, injectiveConeMap_id]
+  · simp [enlargementMap, mappingCoconeMap_f_snd, injectiveConeMap_id]
 
-/-- The short exact sequence `0 ⟶ M ⟶ J(M) ⟶ Q(M) ⟶ 0`. -/
-def envelopeShortComplex (M : CochainComplex C ℤ) : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.mk ((injectiveEnvelopeι C).app M) ((injectiveEnvelopeπ C).app M)
-    (injectiveEnvelopeι_comp_π C M)
+private lemma enlargementMap_comp {M N P : CochainComplex C ℤ} (f : M ⟶ N) (g : N ⟶ P) :
+    enlargementMap C (f ≫ g) = enlargementMap C f ≫ enlargementMap C g := by
+  ext n
+  refine mappingCocone_X_hom_ext _ ?_ ?_
+  · simp [enlargementMap, mappingCoconeMap_f_fst, mappingCoconeMap_f_fst_assoc,
+      injectiveConeMap_comp]
+  · rw [HomologicalComplex.comp_f, Category.assoc, enlargementMap, enlargementMap, enlargementMap,
+      mappingCoconeMap_f_snd, mappingCoconeMap_f_snd, mappingCoconeMap_f_snd_assoc,
+      ← HomologicalComplex.comp_f]
+    refine congrArg (fun q ↦ _ ≫ HomologicalComplex.Hom.f q (n - 1)) ?_
+    rw [← cancel_epi (cokernel.π _)]
+    simp [injectiveConeMap_comp]
 
-/-- The sequence `0 ⟶ M ⟶ J(M) ⟶ Q(M) ⟶ 0` is short exact. -/
-lemma envelopeShortComplex_shortExact (M : CochainComplex C ℤ) :
-    (envelopeShortComplex C M).ShortExact where
-  mono_f := HomologicalComplex.mono_of_mono_f _
-    (fun n => show Mono (((injectiveEnvelopeι C).app M).f n) from inferInstance)
-  epi_g := show Epi (cokernel.π ((injectiveEnvelopeι C).app M)) from inferInstance
-  exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel _)
+/-- The morphism `j : M ⟶ N(M)`. -/
+private def enlargementι (M : CochainComplex C ℤ) : M ⟶ enlargement C M :=
+  mappingCocone.lift _ (injectiveConeι C M) 0 (by simp)
 
-/-- In every degree `n`, the sequence `0 ⟶ M ^ n ⟶ J(M) ^ n ⟶ Q(M) ^ n ⟶ 0` is short exact. -/
-lemma envelopeShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : ℤ) :
-    ((envelopeShortComplex C M).map
-      (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).ShortExact :=
-  (HomologicalComplex.shortExact_iff_degreewise_shortExact _).1
-    (envelopeShortComplex_shortExact C M) n
-
-/-- The map `J(M) ⟶ Q(M)` is an epimorphism in every degree. -/
-instance (M : CochainComplex C ℤ) (n : ℤ) : Epi (((injectiveEnvelopeπ C).app M).f n) :=
-  (envelopeShortComplex_shortExact_eval C M n).epi_g
-
-/-! ### The enlargement `N(M) = cocone(J(M) ⟶ Q(M))` -/
-
-/-- The functoriality of the enlargement. -/
-def enlargementMap {M N : CochainComplex C ℤ} (f : M ⟶ N) :
-    mappingCocone ((injectiveEnvelopeπ C).app M) ⟶
-      mappingCocone ((injectiveEnvelopeπ C).app N) :=
-  (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (-1 : ℤ)).map
-    (mappingCone.map ((injectiveEnvelopeπ C).app M) ((injectiveEnvelopeπ C).app N)
-      ((injectiveEnvelope C).map f) ((injectiveEnvelopeQuotient C).map f)
-      ((injectiveEnvelopeπ C).naturality f).symm)
-
-/-- The functor `M ↦ N(M)`, the mapping cocone of `J(M) ⟶ Q(M)`. -/
-def injectiveEnlargement : CochainComplex C ℤ ⥤ CochainComplex C ℤ where
-  obj M := mappingCocone ((injectiveEnvelopeπ C).app M)
-  map := enlargementMap C
-  map_id M := by
-    simp [enlargementMap, mappingCocone, mappingCone.map_id]
-  map_comp f g := by
-    simp only [enlargementMap, mappingCocone, Functor.map_comp]
-    exact congrArg ((CategoryTheory.shiftFunctor (CochainComplex C ℤ) (-1 : ℤ)).map)
-      (mappingCone.map_comp ((injectiveEnvelopeπ C).app _) ((injectiveEnvelopeπ C).app _)
-        ((injectiveEnvelopeπ C).app _)
-        ((injectiveEnvelope C).map f) ((injectiveEnvelopeQuotient C).map f)
-        ((injectiveEnvelopeπ C).naturality f).symm
-        ((injectiveEnvelope C).map g) ((injectiveEnvelopeQuotient C).map g)
-        ((injectiveEnvelopeπ C).naturality g).symm)
-
-/-- The first component of `enlargementMap C f` is the map `J(f)`. -/
-@[reassoc]
-lemma enlargementMap_f_fst {M N : CochainComplex C ℤ} (f : M ⟶ N) (n : ℤ) :
-    (enlargementMap C f).f n ≫ (mappingCocone.fst ((injectiveEnvelopeπ C).app N)).f n =
-      (mappingCocone.fst ((injectiveEnvelopeπ C).app M)).f n ≫
-        ((injectiveEnvelope C).map f).f n :=
-  shiftedConeMap_f_fst _ _ _ _ _ n
-
-/-- The second component of `enlargementMap C f` is the map `Q(f)`. -/
-@[reassoc]
-lemma enlargementMap_f_snd {M N : CochainComplex C ℤ} (f : M ⟶ N) (n : ℤ) :
-    (enlargementMap C f).f n ≫
-        (mappingCocone.snd ((injectiveEnvelopeπ C).app N)).v n (n - 1) (by omega) =
-      (mappingCocone.snd ((injectiveEnvelopeπ C).app M)).v n (n - 1) (by omega) ≫
-        ((injectiveEnvelopeQuotient C).map f).f (n - 1) :=
-  shiftedConeMap_f_snd _ _ _ _ _ n
-
-/-- The canonical morphism `M ⟶ N(M)`. -/
-def enlargementι (M : CochainComplex C ℤ) :
-    M ⟶ mappingCocone ((injectiveEnvelopeπ C).app M) :=
-  mappingCocone.lift ((injectiveEnvelopeπ C).app M) ((injectiveEnvelopeι C).app M) 0 (by
-    simp only [HomComplex.δ_zero, zero_add]
-    rw [injectiveEnvelopeι_comp_π]
-    simp)
-
-/-- The first component of `M ⟶ N(M)` is the map `M ⟶ J(M)`. -/
-@[reassoc]
-lemma enlargementι_f_fst (M : CochainComplex C ℤ) (n : ℤ) :
-    (enlargementι C M).f n ≫ (mappingCocone.fst ((injectiveEnvelopeπ C).app M)).f n =
-      ((injectiveEnvelopeι C).app M).f n :=
+private lemma enlargementι_f_fst (M : CochainComplex C ℤ) (n : ℤ) :
+    (enlargementι C M).f n ≫ (mappingCocone.fst _).f n = (injectiveConeι C M).f n :=
   mappingCocone.lift_f_fst_f _ _ _ _ n
 
-/-- The second component of `M ⟶ N(M)` is zero. -/
-@[reassoc]
-lemma enlargementι_f_snd (M : CochainComplex C ℤ) (n : ℤ) :
-    (enlargementι C M).f n ≫
-      (mappingCocone.snd ((injectiveEnvelopeπ C).app M)).v n (n - 1) (by omega) = 0 :=
-  (mappingCocone.lift_f_snd_v _ _ _ _ n (n - 1) (by omega)).trans (by simp)
+private lemma enlargementι_f_snd (M : CochainComplex C ℤ) (n : ℤ) :
+    (enlargementι C M).f n ≫ (mappingCocone.snd _).v n (n - 1) (by lia) = 0 :=
+  (mappingCocone.lift_f_snd_v _ _ _ _ n (n - 1) (by lia)).trans (Cochain.zero_v ..)
 
-/-- The natural transformation `𝟭 ⟶ N`. -/
-def injectiveEnlargementι : 𝟭 (CochainComplex C ℤ) ⟶ injectiveEnlargement C where
-  app M := enlargementι C M
-  naturality M N f := by
-    refine mappingCocone_hom_ext _ _ _ (fun n => ?_) (fun n => ?_)
-    · dsimp only [injectiveEnlargement]
-      simpa only [HomologicalComplex.comp_f, Category.assoc, Functor.id_map,
-        enlargementι_f_fst, enlargementMap_f_fst, enlargementι_f_fst_assoc] using
-        congrArg (fun z : M ⟶ (injectiveEnvelope C).obj N => z.f n)
-          ((injectiveEnvelopeι C).naturality f)
-    · dsimp only [injectiveEnlargement]
-      simp only [HomologicalComplex.comp_f, Category.assoc, Functor.id_map,
-        enlargementι_f_snd, enlargementMap_f_snd, enlargementι_f_snd_assoc,
-        Limits.zero_comp, Limits.comp_zero]
+private lemma enlargementι_naturality {M N : CochainComplex C ℤ} (f : M ⟶ N) :
+    f ≫ enlargementι C N = enlargementι C M ≫ enlargementMap C f := by
+  ext n
+  refine mappingCocone_X_hom_ext _ ?_ ?_
+  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+      enlargementι_f_fst, enlargementMap, mappingCoconeMap_f_fst, ← Category.assoc,
+      enlargementι_f_fst, ← HomologicalComplex.comp_f, ← HomologicalComplex.comp_f,
+      injectiveConeι_naturality]
+  · rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, Category.assoc, Category.assoc,
+      enlargementι_f_snd, enlargementMap, mappingCoconeMap_f_snd, ← Category.assoc,
+      enlargementι_f_snd, comp_zero, zero_comp]
 
+private lemma injectiveConeι_f_inl (M : CochainComplex C ℤ) (n : ℤ) :
+    (injectiveConeι C M).f n ≫ (mappingCocone.inl _).v n n (add_zero n) =
+      (enlargementι C M).f n :=
+  mappingCocone_X_hom_ext _ (by simp [enlargementι_f_fst]) (by simp [enlargementι_f_snd])
 
-/-! ### The cokernel of the enlargement and the short exact sequence -/
-
-/-- The projection from the enlargement onto the mapping cocone of the identity of `Q(M)`. -/
-def enlargementπ (M : CochainComplex C ℤ) :
-    mappingCocone ((injectiveEnvelopeπ C).app M) ⟶
-      mappingCocone (𝟙 ((injectiveEnvelopeQuotient C).obj M)) :=
-  (CategoryTheory.shiftFunctor (CochainComplex C ℤ) (-1 : ℤ)).map
-    (mappingCone.map ((injectiveEnvelopeπ C).app M)
-      (𝟙 ((injectiveEnvelopeQuotient C).obj M)) ((injectiveEnvelopeπ C).app M)
-      (𝟙 ((injectiveEnvelopeQuotient C).obj M)) (by simp))
-
-/-- The first component of `enlargementπ C M` is the first component of `N(M)` followed by the
-map `J(M) ⟶ Q(M)`. -/
-@[reassoc]
-lemma enlargementπ_f_fst (M : CochainComplex C ℤ) (n : ℤ) :
-    (enlargementπ C M).f n ≫
-        (mappingCocone.fst (𝟙 ((injectiveEnvelopeQuotient C).obj M))).f n =
-      (mappingCocone.fst ((injectiveEnvelopeπ C).app M)).f n ≫
-        ((injectiveEnvelopeπ C).app M).f n :=
-  shiftedConeMap_f_fst _ _ _ _ _ n
-
-/-- The second component of `enlargementπ C M` is the second component of `N(M)`. -/
-@[reassoc]
-lemma enlargementπ_f_snd (M : CochainComplex C ℤ) (n : ℤ) :
-    (enlargementπ C M).f n ≫
-        (mappingCocone.snd (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n (n - 1) (by omega) =
-      (mappingCocone.snd ((injectiveEnvelopeπ C).app M)).v n (n - 1) (by omega) := by
-  have h := shiftedConeMap_f_snd ((injectiveEnvelopeπ C).app M)
-    (𝟙 ((injectiveEnvelopeQuotient C).obj M)) ((injectiveEnvelopeπ C).app M)
-    (𝟙 ((injectiveEnvelopeQuotient C).obj M)) (by simp) n
-  simp only [HomologicalComplex.id_f, Category.comp_id] at h
-  exact h
-
-/-- On the first summand, `enlargementπ C M` is `J(M) ^ n ⟶ Q(M) ^ n` followed by the first
-inclusion of the mapping cocone of the identity of `Q(M)`. -/
-lemma inl_comp_enlargementπ (M : CochainComplex C ℤ) (n : ℤ) :
-    (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) ≫
-        (enlargementπ C M).f n =
-      ((injectiveEnvelopeπ C).app M).f n ≫
-        (mappingCocone.inl (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n n (add_zero n) := by
-  refine mappingCocone_X_hom_ext _ n _ _ ?_ ?_
-  · simp [enlargementπ_f_fst]
-  · simp [enlargementπ_f_snd]
-
-/-- On the second summand, `enlargementπ C M` is the second inclusion of the mapping cocone of the
-identity of `Q(M)`. -/
-lemma inr_comp_enlargementπ (M : CochainComplex C ℤ) (n : ℤ) :
-    ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫
-        (enlargementπ C M).f n =
-      ((mappingCocone.inr (𝟙 ((injectiveEnvelopeQuotient C).obj M))).1).v (n - 1) n (by omega) := by
-  refine mappingCocone_X_hom_ext _ n _ _ ?_ ?_
-  · simp [enlargementπ_f_fst]
-  · simp [enlargementπ_f_snd]
-
-/-- In degree `n`, the map `M ⟶ N(M)` is `M ^ n ⟶ J(M) ^ n` followed by the first inclusion of the
-mapping cocone. -/
-lemma enlargementι_f_eq (M : CochainComplex C ℤ) (n : ℤ) :
-    (enlargementι C M).f n = ((injectiveEnvelopeι C).app M).f n ≫
-      (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) := by
-  refine mappingCocone_X_hom_ext _ n _ _ ?_ ?_
-  · simp [enlargementι_f_fst]
-  · simp [enlargementι_f_snd]
-
-/-- The composite `M ⟶ N(M) ⟶ W(M)` is zero. -/
-lemma enlargementι_comp_π (M : CochainComplex C ℤ) :
-    enlargementι C M ≫ enlargementπ C M = 0 := by
-  refine mappingCocone_hom_ext _ _ _ (fun n => ?_) (fun n => ?_)
-  · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_fst,
-      enlargementι_f_fst_assoc, HomologicalComplex.zero_f, Limits.zero_comp]
-    rw [← HomologicalComplex.comp_f, injectiveEnvelopeι_comp_π, HomologicalComplex.zero_f]
-  · simp only [HomologicalComplex.comp_f, Category.assoc, enlargementπ_f_snd,
-      enlargementι_f_snd, HomologicalComplex.zero_f, Limits.zero_comp]
-
-/-- The short complex `M ⟶ N(M) ⟶ W(M)`, where `W(M)` is the mapping cocone of the identity of
-`Q(M)`. -/
-def enlargementShortComplex (M : CochainComplex C ℤ) : ShortComplex (CochainComplex C ℤ) :=
-  ShortComplex.mk (enlargementι C M) (enlargementπ C M) (enlargementι_comp_π C M)
-
-/-- In every degree `n`, the sequence `0 ⟶ M ^ n ⟶ N(M) ^ n ⟶ W(M) ^ n ⟶ 0` is short exact. -/
-lemma enlargementShortComplex_shortExact_eval (M : CochainComplex C ℤ) (n : ℤ) :
-    ((enlargementShortComplex C M).map
-      (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).ShortExact := by
-  have hSES := envelopeShortComplex_shortExact_eval C M n
-  have := hSES.epi_g
-  have hmono : Mono ((enlargementι C M).f n) := mono_of_mono_fac (enlargementι_f_fst C M n)
-  have hepi : Epi ((enlargementπ C M).f n) := by
-    refine ⟨fun s t ht => mappingCocone_X_hom_ext' _ n s t ?_ ?_⟩
-    · refine (cancel_epi (((injectiveEnvelopeπ C).app M).f n)).1 ?_
-      rw [← Category.assoc, ← Category.assoc, ← inl_comp_enlargementπ, Category.assoc,
-        Category.assoc, ht]
-    · rw [← inr_comp_enlargementπ, Category.assoc, Category.assoc, ht]
-  have hexact : ∀ {T : C} (k : (mappingCocone ((injectiveEnvelopeπ C).app M)).X n ⟶ T),
-      (enlargementι C M).f n ≫ k = 0 → { l // (enlargementπ C M).f n ≫ l = k } := by
-    intro T k hk
-    have hk1 : ((injectiveEnvelopeι C).app M).f n ≫
-        ((mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) ≫ k) = 0 := by
-      rw [← Category.assoc, ← enlargementι_f_eq, hk]
-    have hgd : ((injectiveEnvelopeπ C).app M).f n ≫ hSES.exact.desc _ hk1 =
-        (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) ≫ k :=
-      hSES.exact.g_desc _ hk1
-    set d : ((injectiveEnvelopeQuotient C).obj M).X n ⟶ T := hSES.exact.desc
-      ((mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n) ≫ k) hk1 with hd
-    set l := (mappingCocone.fst (𝟙 ((injectiveEnvelopeQuotient C).obj M))).f n ≫ d +
-      (mappingCocone.snd (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n (n - 1) (by omega) ≫
-        (((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫ k)
-      with hl
-    have e1 : (mappingCocone.inl
-        (𝟙 ((injectiveEnvelopeQuotient C).obj M))).v n n (add_zero n) ≫ l = d := by
-      have h1 := mappingCocone.inl_v_fst_f (𝟙 ((injectiveEnvelopeQuotient C).obj M)) n
-      have h2 := mappingCocone.inl_v_snd_v
-        (𝟙 ((injectiveEnvelopeQuotient C).obj M)) n (n - 1) (by omega)
-      rw [hl, Preadditive.comp_add, ← Category.assoc _ _ d, h1, Category.id_comp,
-        ← Category.assoc, ← Category.assoc, h2, Limits.zero_comp, Limits.zero_comp, add_zero]
-    have e2 : ((mappingCocone.inr
-          (𝟙 ((injectiveEnvelopeQuotient C).obj M))).1).v (n - 1) n (by omega) ≫ l =
-        ((mappingCocone.inr ((injectiveEnvelopeπ C).app M)).1).v (n - 1) n (by omega) ≫ k := by
-      have h1 := mappingCocone.inr_v_fst_f
-        (𝟙 ((injectiveEnvelopeQuotient C).obj M)) (n - 1) n (by omega)
-      have h2 := mappingCocone.inr_v_snd_v
-        (𝟙 ((injectiveEnvelopeQuotient C).obj M)) (n - 1) n (by omega)
-      rw [hl, Preadditive.comp_add, ← Category.assoc _ _ d, h1, Limits.zero_comp, zero_add,
-        ← Category.assoc, h2, Category.id_comp]
-    refine ⟨l, mappingCocone_X_hom_ext' _ n _ _ ?_ ?_⟩
-    · rw [← Category.assoc, inl_comp_enlargementπ, Category.assoc, e1]
-      exact hgd
-    · rw [← Category.assoc, inr_comp_enlargementπ, e2]
-  have : Epi ((enlargementShortComplex C M).map
-      (HomologicalComplex.eval C (ComplexShape.up ℤ) n)).g := hepi
-  exact { exact := ShortComplex.exact_of_g_is_cokernel _
-            (CokernelCofork.IsColimit.ofπ' _ _ (fun k hk => hexact k hk))
-          mono_f := hmono
-          epi_g := hepi }
-
-/-- The sequence `0 ⟶ M ⟶ N(M) ⟶ W(M) ⟶ 0` is short exact. -/
-lemma enlargementShortComplex_shortExact (M : CochainComplex C ℤ) :
-    (enlargementShortComplex C M).ShortExact :=
-  HomologicalComplex.shortExact_of_degreewise_shortExact _
-    (enlargementShortComplex_shortExact_eval C M)
+private instance (M : CochainComplex C ℤ) (n : ℤ) : Mono ((enlargementι C M).f n) :=
+  have : Mono ((injectiveConeι C M).f n) :=
+    (HomologicalComplex.eval C (ComplexShape.up ℤ) n).map_mono (injectiveConeι C M)
+  mono_of_mono_fac (enlargementι_f_fst C M n)
 
 end Construction
 
-/-! ### The statement of Stacks 079N -/
+section Exactness
 
-section Statement
+variable {A : Type u} [Category.{v} A] [Abelian A] {S : ShortComplex (CochainComplex A ℤ)}
 
-variable (C : Type u) [Category.{v} C] [Abelian C]
+/-- For a short exact sequence `0 ⟶ M ⟶ J ⟶ Q ⟶ 0`, the sequence from `M` to the mapping cocone of
+`J ⟶ Q` and to the mapping cocone of the identity of `Q` is short exact in every degree. -/
+private lemma shortExact_mappingCocone (hS : S.ShortExact) (n : ℤ)
+    {ι : S.X₁.X n ⟶ (mappingCocone S.g).X n}
+    {π : (mappingCocone S.g).X n ⟶ (mappingCocone (𝟙 S.X₃)).X n} (w : ι ≫ π = 0)
+    (hι₁ : ι ≫ (mappingCocone.fst S.g).f n = S.f.f n)
+    (hι₂ : ι ≫ (mappingCocone.snd S.g).v n (n - 1) (by lia) = 0)
+    (hπ₁ : π ≫ (mappingCocone.fst _).f n = (mappingCocone.fst S.g).f n ≫ S.g.f n)
+    (hπ₂ : π ≫ (mappingCocone.snd _).v n (n - 1) (by lia) =
+      (mappingCocone.snd S.g).v n (n - 1) (by lia)) : (ShortComplex.mk ι π w).ShortExact := by
+  have hSn := (HomologicalComplex.shortExact_iff_degreewise_shortExact _).1 hS n
+  have := hSn.mono_f
+  have : Mono (S.f.f n) := hSn.mono_f
+  have : Epi (S.g.f n) := hSn.epi_g
+  have : Mono ι := mono_of_mono_fac hι₁
+  have : Epi π := by
+    refine ⟨fun s t h ↦ mappingCocone_X_hom_ext' _ ?_ ?_⟩
+    · have : (mappingCocone.inl S.g).v n n (add_zero n) ≫ π =
+          S.g.f n ≫ (mappingCocone.inl (𝟙 S.X₃)).v n n (add_zero n) :=
+        mappingCocone_X_hom_ext _ (by simp [hπ₁]) (by simp [hπ₂])
+      rw [← cancel_epi (S.g.f n), ← reassoc_of% this, h, reassoc_of% this]
+    · have : (mappingCocone.inr S.g).1.v (n - 1) n (by lia) ≫ π =
+          (mappingCocone.inr (𝟙 S.X₃)).1.v (n - 1) n (by lia) :=
+        mappingCocone_X_hom_ext _ (by simp [hπ₁]) (by simp [hπ₂])
+      rw [← this, Category.assoc, h, Category.assoc]
+  refine .mk' (ShortComplex.exact_of_f_is_kernel _ (KernelFork.IsLimit.ofι' _ _ fun k hk ↦ ?_))
+    ‹_› ‹_›
+  have h₁ : (k ≫ (mappingCocone.fst S.g).f n) ≫ S.g.f n = 0 := by
+    rw [Category.assoc, ← hπ₁, reassoc_of% hk, zero_comp]
+  have h₂ : k ≫ (mappingCocone.snd S.g).v n (n - 1) (by lia) = 0 := by
+    rw [← hπ₂, reassoc_of% hk, zero_comp]
+  exact ⟨hSn.exact.lift _ h₁, mappingCocone_X_hom_ext _
+    (by rw [Category.assoc, hι₁]; exact hSn.exact.lift_f _ h₁)
+    (by rw [Category.assoc, hι₂, comp_zero, h₂])⟩
 
-/-- The data and properties of a functorial injective enlargement of cochain complexes. -/
-structure FunctorialInjectiveResolution where
-  /-- The functorial enlargement of a complex. -/
+/-- For a short exact sequence `0 ⟶ M ⟶ J ⟶ Q ⟶ 0`, the morphism from `M` to the mapping cocone of
+`J ⟶ Q` is a quasi-isomorphism. -/
+private lemma quasiIso_mappingCocone_lift (hS : S.ShortExact) :
+    QuasiIso (mappingCocone.lift S.g S.f 0 (by simp)) := by
+  let ι := mappingCocone.lift S.g S.f 0 (by simp)
+  let π : mappingCocone S.g ⟶ mappingCocone (𝟙 S.X₃) := mappingCoconeMap S.g (𝟙 _) rfl
+  have hπ₁ (n : ℤ) : π.f n ≫ (mappingCocone.fst _).f n = (mappingCocone.fst S.g).f n ≫ S.g.f n :=
+    mappingCoconeMap_f_fst _ _ _ n
+  have hπ₂ (n : ℤ) : π.f n ≫ (mappingCocone.snd _).v n (n - 1) (by lia) =
+      (mappingCocone.snd S.g).v n (n - 1) (by lia) :=
+    (mappingCoconeMap_f_snd _ _ _ n).trans (Category.comp_id _)
+  have hι₁ (n : ℤ) : ι.f n ≫ (mappingCocone.fst S.g).f n = S.f.f n := by simp [ι]
+  have hι₂ (n : ℤ) : ι.f n ≫ (mappingCocone.snd S.g).v n (n - 1) (by lia) = 0 := by simp [ι]
+  have w : ι ≫ π = 0 := by
+    ext n
+    refine mappingCocone_X_hom_ext _ ?_ ?_
+    · rw [HomologicalComplex.comp_f, Category.assoc, hπ₁, reassoc_of% hι₁,
+        ← HomologicalComplex.comp_f, S.zero, HomologicalComplex.zero_f, HomologicalComplex.zero_f,
+        zero_comp]
+    · simp [hπ₂, hι₂]
+  exact quasiIso_of_shortExact_of_acyclic_X₃ (S := ShortComplex.mk ι π w)
+    (HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦ shortExact_mappingCocone hS n
+      (congrArg (HomologicalComplex.Hom.f · n) w) (hι₁ n) (hι₂ n) (hπ₁ n) (hπ₂ n))
+    (acyclic_mappingCocone_id _)
+
+end Exactness
+
+/-- A functorial injective enlargement of cochain complexes: an endofunctor `N` and a natural
+morphism `j : M ⟶ N(M)` that is a monomorphism in every degree and a quasi-isomorphism, such that
+`Mⁿ ⟶ N(M)ⁿ` factors through an injective subobject of `N(M)ⁿ` for every `n`. -/
+structure FunctorialInjectiveResolution (C : Type u) [Category.{v} C] [Abelian C] where
+  /-- The functor `N`. -/
   functor : CochainComplex C ℤ ⥤ CochainComplex C ℤ
-  /-- The natural map from a complex to its enlargement. -/
+  /-- The natural morphism `j`. -/
   inclusion : Functor.id (CochainComplex C ℤ) ⟶ functor
-  /-- The inclusion is a monomorphism in every degree. -/
+  /-- It is a monomorphism in every degree. -/
   mono_f : ∀ (M : CochainComplex C ℤ) (n : ℤ), Mono ((inclusion.app M).f n)
-  /-- The inclusion is a quasi-isomorphism. -/
+  /-- It is a quasi-isomorphism. -/
   quasiIso : ∀ M : CochainComplex C ℤ, QuasiIso (inclusion.app M)
-  /-- In each degree the inclusion factors through an injective subobject of the
-  corresponding term of the enlargement. -/
+  /-- It factors through an injective subobject in every degree. -/
   factors_through_injective_subobject :
     ∀ (M : CochainComplex C ℤ) (n : ℤ),
       ∃ (I : C), Injective I ∧
         ∃ (toI : M.X n ⟶ I) (into : I ⟶ (functor.obj M).X n),
           Mono into ∧ toI ≫ into = (inclusion.app M).f n
 
-/-- A Grothendieck abelian category admits a functorial termwise monomorphic quasi-isomorphism
-from every cochain complex to one whose map in each degree factors through an injective
-subobject. -/
+/-- A Grothendieck abelian category has a functorial injective enlargement of cochain complexes. -/
 @[stacks 079N]
-theorem exists_functorialInjectiveResolution [IsGrothendieckAbelian.{w} C] :
-    Nonempty (FunctorialInjectiveResolution C) :=
-  ⟨{ functor := injectiveEnlargement C
-     inclusion := injectiveEnlargementι C
-     mono_f := fun M n => mono_of_mono_fac (enlargementι_f_fst C M n)
-     quasiIso := fun M => quasiIso_of_shortExact_of_acyclic_X₃
-       (enlargementShortComplex_shortExact C M) (acyclic_mappingCocone_id _)
-     factors_through_injective_subobject := fun M n =>
-       ⟨((injectiveEnvelope C).obj M).X n, inferInstance,
-         ((injectiveEnvelopeι C).app M).f n,
-         (mappingCocone.inl ((injectiveEnvelopeπ C).app M)).v n n (add_zero n),
-         mono_of_mono_fac (mappingCocone.inl_v_fst_f ((injectiveEnvelopeπ C).app M) n),
-         (enlargementι_f_eq C M n).symm⟩ }⟩
-
-end Statement
+theorem exists_functorialInjectiveResolution (C : Type u) [Category.{v} C] [Abelian C]
+    [IsGrothendieckAbelian.{w} C] : Nonempty (FunctorialInjectiveResolution C) :=
+  ⟨{ functor := {
+        obj := enlargement C
+        map := enlargementMap C
+        map_id := enlargementMap_id C
+        map_comp := enlargementMap_comp C }
+     inclusion := {
+        app := enlargementι C
+        naturality _ _ := enlargementι_naturality C }
+     mono_f _ _ := inferInstanceAs (Mono ((enlargementι C _).f _))
+     quasiIso M := quasiIso_mappingCocone_lift
+       (S := .mk _ _ (cokernel.condition (injectiveConeι C M)))
+       (.mk' (ShortComplex.exact_cokernel _) inferInstance inferInstance)
+     factors_through_injective_subobject M n := ⟨(injectiveCone C M).X n, inferInstance, _, _,
+       mono_of_mono_fac (mappingCocone.inl_v_fst_f _ n), injectiveConeι_f_inl C M n⟩ }⟩
 
 end DCAG.Injectives

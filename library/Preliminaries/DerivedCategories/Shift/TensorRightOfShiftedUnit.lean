@@ -2,39 +2,66 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/TensorRightOfShiftedUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaInvertible.Abstract
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.AlgebraicGeometry.Morphisms.Affine
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.CohomologyOfSheaves.ProjectionFormulaMap.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.SheavesOfModules.Quasicoherent
+public import Preliminaries.Categories.Adjunction.ProjectionFormulaMapTensorRight
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 
 /-!
-# Tensoring by a shift of a unit object
+# Tensor products with a shift of a unit
 
-Let `T : C ⥤ C ⥤ C` be a bifunctor on a category with a shift by `ℤ`, commuting with the shifts
-in both variables, and let `U : C` be an object for which `T.flip.obj U` — that is `- ⊗ U` — is
-isomorphic to the identity.  Then `- ⊗ U⟦m⟧` is isomorphic to the shift by `m`, hence an
-equivalence.
+Let `T` be a bifunctor on a category with shifts that commutes with them in both variables. If
+`T.flip.obj U` is isomorphic to the identity, then `T.flip.obj U⟦m⟧` is isomorphic to the shift by
+`m`, so it is an equivalence.
 
-Both statements are proved here for an arbitrary bifunctor, with every category, functor and
-object a variable; in the intended application `T` is a derived tensor product on a derived
-category of sheaves of modules, and the two spellings of its sheaf of rings that meet there make
-a goal mentioning it not type-correct at `implicit` transparency, so no rewrite can be performed
-on such a goal.  Applying a lemma stated over variables runs the conversion at default
-transparency instead.
+## Main definitions
+
+* `CategoryTheory.Functor.tensorRightOfUncurryIso`: the uncurried bifunctor at a second argument is
+  `T.flip` at it.
+* `CategoryTheory.Functor.flipObjShiftIsoOfUnitor`: the isomorphism of `T.flip.obj U⟦m⟧` with the
+  shift.
 
 ## Main results
 
-* `CategoryTheory.Functor.tensorRightOfUncurryIso`: tensoring on the right by a fixed object in
-  the uncurried bifunctor, `DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H`, is
-  `T.flip.obj H`.  The two agree on objects, and on morphisms they differ by the identity
-  `T (g ⊗ 𝟙) = (T g) H`.
-* `CategoryTheory.Functor.flipObjShiftIsoOfUnitor`: `- ⊗ U⟦m⟧ ≅ ⟦m⟧`, from the commutation of
-  `M ⊗ -` with the shift and the right unit isomorphism, whose naturality in `M` is the
-  `commShift_map` field of `CategoryTheory.Functor.CommShift₂`.
-* `CategoryTheory.Functor.isEquivalence_tensorRightOf_shiftedUnit`: tensoring on the right by
-  `U⟦m⟧` is an equivalence.
+* `CategoryTheory.Functor.isEquivalence_tensorRightOf_shiftedUnit`: `T.flip.obj U⟦m⟧` is an
+  equivalence.
 -/
 
 @[expose] public noncomputable section
@@ -47,55 +74,45 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] (T : C ⥤ C ⥤ C)
 
-/-- **Tensoring on the right by a fixed object is the flip of the bifunctor at that object.**
-`DCAG.ProjectionFormula.tensorRightOf` is stated for a bifunctor on a product, as the
-projection-formula map is; `Functor.flip` is the curried form of the same functor.  They agree on
-objects, and on morphisms the uncurried bifunctor at `g ×ₘ 𝟙 H` is `(T.map g).app H` followed by
-the identity. -/
+/-- The uncurried bifunctor at the second argument `H` is `T.flip.obj H`. -/
 def tensorRightOfUncurryIso (H : C) :
     DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H ≅ T.flip.obj H :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (by
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (by
     intro M M' g
     dsimp
     rw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id, Category.id_comp])
 
-/-- **Tensoring on the right by isomorphic objects gives isomorphic functors.**  Through
-`tensorRightOfUncurryIso` this is the image of the isomorphism under `T.flip`. -/
+/-- Isomorphic second arguments give isomorphic functors. -/
 def tensorRightOfCongr {H H' : C} (i : H ≅ H') :
     DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H ≅
       DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H' :=
   tensorRightOfUncurryIso T H ≪≫ T.flip.mapIso i ≪≫ (tensorRightOfUncurryIso T H').symm
 
-/-- **Tensoring on the right by an object isomorphic to one by which it is an equivalence is an
-equivalence.** -/
+/-- If `H ≅ H'` and the bifunctor at the second argument `H'` is an equivalence, then so is that at
+`H`. -/
 theorem isEquivalence_tensorRightOf_of_iso {H H' : C} (i : H ≅ H')
     (h : (DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H').IsEquivalence) :
     (DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) H).IsEquivalence :=
-  @Functor.isEquivalence_of_iso _ _ _ _ _ _ (tensorRightOfCongr T i).symm h
+  Functor.isEquivalence_of_iso (tensorRightOfCongr T i).symm
 
 variable [HasShift C ℤ] [Preadditive C] [∀ n : ℤ, (shiftFunctor C n).Additive]
   [T.CommShift₂Int]
 
-/-- **Tensoring on the right by a shift of a unit object is that shift.**  If `- ⊗ U` is
-isomorphic to the identity by `ρ`, then `- ⊗ U⟦m⟧ ≅ ⟦m⟧`: the component at `M` is the
-commutation of `M ⊗ -` with the shift by `m`, read at `U`, followed by the shift of `ρ` at `M`.
-
-Naturality in `M` is exactly `CategoryTheory.Functor.CommShift₂.commShift_map`, the statement
-that `T.map g` is compatible with the commutations of `M ⊗ -` and `M' ⊗ -` with the shift,
-together with the naturality of `ρ`. -/
+/-- If `T.flip.obj U` is isomorphic to the identity, then `T.flip.obj U⟦m⟧` is isomorphic to the
+shift by `m`. -/
 def flipObjShiftIsoOfUnitor (U : C) (ρ : T.flip.obj U ≅ 𝟭 C) (m : ℤ) :
     T.flip.obj (U⟦m⟧) ≅ shiftFunctor C m :=
   NatIso.ofComponents
-    (fun M => ((T.obj M).commShiftIso m).app U ≪≫ (shiftFunctor C m).mapIso (ρ.app M))
-    (fun {M M'} g => by
+    (fun M ↦ ((T.obj M).commShiftIso m).app U ≪≫ (shiftFunctor C m).mapIso (ρ.app M))
+    (fun {M M'} g ↦ by
       dsimp
       simp only [Category.assoc]
       rw [← NatTrans.shift_app_comm_assoc, ← Functor.map_comp, ← Functor.map_comp]
       congr 2
       simpa using ρ.hom.naturality g)
 
-/-- **Tensoring on the right by a shift of a unit object is an equivalence.**  It is isomorphic to
-a shift functor, which is one. -/
+/-- If `T.flip.obj U` is isomorphic to the identity, then the bifunctor at the second argument
+`U⟦m⟧` is an equivalence. -/
 theorem isEquivalence_tensorRightOf_shiftedUnit (U : C) (ρ : T.flip.obj U ≅ 𝟭 C) (m : ℤ) :
     (DCAG.ProjectionFormula.tensorRightOf (Functor.uncurry.obj T) (U⟦m⟧)).IsEquivalence :=
   Functor.isEquivalence_of_iso

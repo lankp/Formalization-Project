@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RingedSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
+public import Mathlib.Algebra.Category.Grp.AB
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheaf
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
@@ -13,25 +17,12 @@ public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentOnSite
 /-!
 # The small étale ringed site of an algebraic space
 
-The small étale site of an algebraic space `F` over a scheme `S`, together with the structure
-sheaf of global regular functions on its étale charts, is a ringed site. Quasi-coherent sheaves
-on `F` are the quasi-coherent sheaves of modules on that ringed site.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleRingedSite` is the small étale site of `F` with its
-  structure sheaf, as an `AlgebraicGeometry.RingedSite`.
-* `AlgebraicGeometry.Space.Modules` is the category of sheaves of modules on that ringed site.
-* `AlgebraicGeometry.Space.QuasicoherentSheaves` is the full subcategory `QCoh(𝒪_F)` of the
-  quasi-coherent ones.
-
-## Main results
-
-* `AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over`: every slice of the small
-  étale ringed site admits sheafification of presheaves of abelian groups.
-* `AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over`: on every slice of
-  the small étale ringed site, the local equivalences of presheaves of abelian groups are the
-  locally bijective morphisms.
+* `AlgebraicGeometry.Space.smallEtaleRingedSite`: the small étale site of an algebraic space `F`
+  over `S` with its structure sheaf.
+* `AlgebraicGeometry.Space.Modules`: the sheaves of modules on it.
+* `AlgebraicGeometry.Space.QuasicoherentSheaves`: the quasi-coherent ones.
 
 ## References
 
@@ -50,15 +41,13 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- The small étale site of the algebraic space `F`, endowed with its structure sheaf of
-global regular functions, as a ringed site `(F_étale, 𝒪_F)`. -/
+/-- The small étale site of the algebraic space `F` with its structure sheaf, as a ringed site. -/
 def smallEtaleRingedSite (hF : IsAlgebraicSpace B S hS F) : RingedSite.{u + 1, u, u} where
   C := SmallEtale B S hS F
   J := SmallEtale.topology B S hS F
   O := structureSheaf B S hS F hF
 
-/-- Every slice of the small étale ringed site of `F` admits sheafification of presheaves of
-abelian groups. -/
+/-- Presheaves of abelian groups on a slice of the small étale ringed site have sheafifications. -/
 instance smallEtaleRingedSite_hasWeakSheafify_over (hF : IsAlgebraicSpace B S hS F) :
     ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       HasWeakSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
@@ -66,8 +55,8 @@ instance smallEtaleRingedSite_hasWeakSheafify_over (hF : IsAlgebraicSpace B S hS
     HasWeakSheafify ((SmallEtale.topology B S hS F).over U) AddCommGrpCat.{u}
   infer_instance
 
-/-- On every slice of the small étale ringed site of `F`, the local equivalences of presheaves
-of abelian groups are exactly the locally bijective morphisms. -/
+/-- The local equivalences of presheaves of abelian groups on a slice of the small étale ringed site
+are the locally bijective morphisms. -/
 instance smallEtaleRingedSite_wEqualsLocallyBijective_over (hF : IsAlgebraicSpace B S hS F) :
     ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       ((smallEtaleRingedSite B S hS F hF).J.over U).WEqualsLocallyBijective
@@ -76,14 +65,13 @@ instance smallEtaleRingedSite_wEqualsLocallyBijective_over (hF : IsAlgebraicSpac
     ((SmallEtale.topology B S hS F).over U).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
 
-/-- Sheaves of modules on the small étale ringed site of the algebraic space `F`, that is,
-`𝒪_F`-modules. The universe of the module sections is independent of the universe of the
-schemes. -/
+/-- The sheaves of modules on the small étale ringed site of the algebraic space `F`.  The universe
+of the modules is independent of that of the schemes. -/
 noncomputable abbrev Modules (hF : IsAlgebraicSpace B S hS F) := SheafOfModules.{m}
   ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
 
-/-- The category `QCoh(𝒪_F)` of quasi-coherent sheaves on the algebraic space `F`: the full
-subcategory of the `𝒪_F`-modules cut out by quasi-coherence on the small étale ringed site. -/
+/-- The quasi-coherent sheaves on the algebraic space `F`: the quasi-coherent sheaves of modules on
+its small étale ringed site. -/
 @[stacks 03G9]
 noncomputable abbrev QuasicoherentSheaves (hF : IsAlgebraicSpace B S hS F) :=
   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}

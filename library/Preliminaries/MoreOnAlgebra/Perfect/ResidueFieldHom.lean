@@ -5,6 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Local
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
 public import Preliminaries.MoreOnAlgebra.Ext.FreeOfExt
 public import Preliminaries.MoreOnAlgebra.Perfect.Local
 

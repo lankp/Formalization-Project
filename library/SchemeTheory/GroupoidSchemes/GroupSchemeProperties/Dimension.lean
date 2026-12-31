@@ -2,14 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/GroupSchemeProperties/Dimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.MoreOnGroupoidSchemes.Groupoids.OverField.Morphisms.Dimension
 public import SchemeTheory.GroupoidSchemes.OverField.ActionGroupoid
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
+public import SchemeTheory.MoreOnGroupoidSchemes.Groupoids.OverField.Morphisms.Dimension
 
 /-!
 # Dimension of a group scheme over a field
@@ -24,18 +23,6 @@ the arrow scheme of the groupoid attached to its trivial action on the final obj
 
 * `AlgebraicGeometry.topologicalKrullDim_eq_topologicalKrullDimAt_of_groupScheme`: its dimension
   is its dimension at every point.
-
-## Implementation notes
-
-A group scheme over `k` is a scheme over `Spec k` carrying a group-object structure in the
-over-category, and "locally algebraic" is the locally-finite-type condition on its structure
-morphism.  The one-object groupoid scheme is the action groupoid of the trivial action of the
-group scheme on the final object of the over-category; its arrow scheme is canonically
-isomorphic to the group scheme by the right unitor.
-
-Equidimensionality transports along a homeomorphism by
-`TopologicalSpace.Equidimensional.of_homeomorph`, from
-`Preliminaries.Topology.Dimension.Equidimensional`.
 
 ## References
 
@@ -69,7 +56,7 @@ theorem exists_groupoidScheme_arrows_iso (k : Type u) [Field k] (G : Scheme.{u})
   have : LocallyOfFiniteType A.hom := by
     change LocallyOfFiniteType (G ↘ Spec (.of k))
     infer_instance
-  let _ : ModObj A B := ModObj.trivialAction A B
+  let : ModObj A B := ModObj.trivialAction A B
   have h : LocallyOfFiniteType (Limits.pullback.snd A.hom B.hom) := inferInstance
   exact ⟨(groupoidSchemeOfAction Y A B).groupoid, ⟨Iso.refl _⟩,
     ⟨(Over.forget _).mapIso (MonoidalCategory.rightUnitor A)⟩, h, h⟩

@@ -2,71 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatTwoOutOfThree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatCoverTensorExactness
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.FlatTensorShortExact
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatCoverTensorExactness
 
 /-!
-# Two out of three for flatness of presheaves and sheaves of modules
+# Flatness in short exact sequences of sheaves of modules
 
-Let `(C, O)` be a ringed site and let `0 → F₂ → F₁ → F₀ → 0` be a short exact sequence of
-presheaves, respectively sheaves, of `O`-modules.  If `F₂` and `F₀` are flat, so is `F₁`; and if
-`F₁` and `F₀` are flat, so is `F₂`.
+Let `0 → F₂ → F₁ → F₀ → 0` be a short exact sequence of presheaves or of sheaves of modules on a
+ringed site.
 
 ## Main results
 
-* `DCAG.SheafOfModules.FlatTwoOutOfThree.Presheaf.isFlat_left_of_shortExact`:
-  **Tag 03EY, part (2) for presheaves.**
-* `DCAG.SheafOfModules.FlatTwoOutOfThree.isFlat_left_of_shortExact`:
-  **Tag 03EY, part (2) for sheaves.**
-
-Two results of independent interest are proved on the way:
-
-## Implementation notes
-
-Flatness of `F` is exactness of `· ⊗_O F`.  Right exactness of a tensor functor is automatic
-(from monoidal closedness for presheaves, from Tag 05NB in the form
-`DCAG.SheafOfModules.preservesColimits_sheafTensorObj` for sheaves), so the whole content is
-preservation of monomorphisms, and the source's appeal to the snake lemma is the four lemma
-`ShortComplex.mono_of_mono_of_mono_of_mono` for part (1) and a single factorization for
-part (2).
-
-For a monomorphism `ι : A ⟶ B`, the two rows `Fᵢ ⊗ A` and `Fᵢ ⊗ B` are short exact by Tag 03EX
-and the flatness of `F₀`, and the three vertical maps are `Fᵢ ⊗ ι`.  Part (1) reads off the
-middle vertical map from the outer two; part (2) reads off the left one from the naturality
-square of `F₂ ⊗ · ⟶ F₁ ⊗ ·` at `ι`, which exhibits `(F₂ ⊗ ι) ≫ (F₁ ⊗ ι)`-at-`B` as the
-composite of a monomorphism by Tag 03EX with a monomorphism by the flatness of `F₁`.
-
-Both arguments are carried out in the tensor order `F ⊗ ·`, which is the order in which Tag
-03EX's short exactness is stated in the *other* variable, and transported to the order `· ⊗ F`
-that the definition of flatness uses by a single braiding at the very end
-(`DCAG.SheafOfModules.FlatTwoOutOfThree.Presheaf.flipIso`,
-`DCAG.SheafOfModules.Tensor.sheafTensorBraiding`).  This keeps the symmetry of the tensor
-product to a single use.
-
-**Universes.** The sheaf statements leave the object universe `u`, the morphism universe `v`
-and the universe `w` of the sections of the structure sheaf independent; the module universe is
-`w`, which is forced by Tag 03EX and not chosen here (see
-`library/Preliminaries/SheavesOfModules/Category/ModuleCat/Sheaf/FlatCoverTensorExactness.lean`: the
-flat cover of
-a sheaf of modules is a free module on its sections, so it is an object of `SheafOfModules.{z}`
-only when `w ≤ z`).  The 03EX input is
-`DCAG.SheafOfModules.FlatCover.sheafTensorRight_shortExact_of_isFlat_X₃`, whose flat covers
-are sheafified free presheaves of modules rather than direct sums of extensions by zero, and
-which is therefore free of the small-site pin of
-`DCAG.SheafOfModules.FlatTensorShortExact.sheafTensorRight_shortExact_of_flat`.
-
-The presheaf statements still pin a small site with all four universes equal.  They are deduced
-from the sheaf case for the trivial topology, and that route needs weak sheafification and local
-bijectivity for `⊥`, which Mathlib's instances supply only for a small site; the pin is
-therefore in the *deduction*, not in Tag 03EX.
+* `DCAG.SheafOfModules.FlatTwoOutOfThree.isFlat_left_of_shortExact`: if `F₁` and `F₀` are flat
+  sheaves of modules, then so is `F₂`.
 
 ## References
 
@@ -123,7 +76,6 @@ lemma isFlat_of_mono_sheafTensor_map
         Mono (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R).obj M).map ι)) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, w, w} (O := R) M := by
   let T := (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} R).obj M
-  -- Right exactness of `M ⊗ ·` is Tag 05NB.
   let : PreservesFiniteColimits T := by
     have := DCAG.SheafOfModules.preservesColimits_sheafTensorObj R M
     exact PreservesColimitsOfSize.preservesFiniteColimits _
@@ -144,8 +96,8 @@ lemma isFlat_of_mono_sheafTensor_map
     ((exactFunctor _ _).prop_of_iso
       ((DCAG.SheafOfModules.Tensor.sheafTensorBraiding R).app M) hobj)
 
-/-- **Tag 03EY, part (2) for sheaves.** In a short exact sequence of sheaves of modules whose
-middle and right terms are flat, the left term is flat. -/
+/-- In a short exact sequence of sheaves of modules with flat middle and right terms, the left term
+is flat. -/
 @[stacks 03EY "sheaves, part (2)", sga "4 XVII 4.1.1" "(i)"]
 theorem isFlat_left_of_shortExact
     (S : ShortComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf R)))
@@ -162,11 +114,7 @@ theorem isFlat_left_of_shortExact
 
 end Sheaf
 
-/-! ### Presheaves of modules
-
-The presheaf case is deduced from the sheaf case for the trivial topology `⊥`, where
-sheafification is an equivalence, so the one genuinely new ingredient is Tag 03EX for
-presheaves. -/
+/-! ### Presheaves of modules -/
 
 namespace Presheaf
 

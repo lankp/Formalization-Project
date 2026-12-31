@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Stack/InheritedSite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,68 +11,35 @@ public import Mathlib.CategoryTheory.Sites.PrecoverageToGrothendieck
 public import Preliminaries.Categories.FiberedCategory.FibreProducts
 
 /-!
-# The site structure a fibred category inherits from its base (Stacks 06NU)
+# The site structure that a fibred category inherits from its base
 
-Let `(𝒞, K)` be a site and let `p : 𝒮 ⥤ 𝒞` be a fibred category. Stacks 06NU puts a structure of
-site on `𝒮` by declaring a family `{ x i ⟶ x }` of morphisms of `𝒮` to be a covering when
-
-* every `x i ⟶ x` is strongly cartesian over its image, and
-* the family of images `{ p (x i) ⟶ p x }` is a covering of `𝒞`.
-
-This file constructs that collection of covering families,
-`CategoryTheory.Functor.inheritedPrecoverage`, and proves the three axioms of Stacks 00VH for it:
-a family consisting of a single isomorphism is a covering; the collection is stable under
-composition; and, given a covering of `x` and a morphism `y ⟶ x`, the fibre products
-`x i ×_x y` exist and the family of projections to `y` is a covering of `y`.
-
-The three axioms are Mathlib's `CategoryTheory.Precoverage.HasIsos`,
-`CategoryTheory.Precoverage.IsStableUnderComposition`,
-`CategoryTheory.Precoverage.HasPullbacks` (existence of the fibre products) and
-`CategoryTheory.Precoverage.IsStableUnderBaseChange` (the projections form a covering) — the
-conditions Mathlib collects into `CategoryTheory.Pretopology`, its rendering of Stacks 00VH, where
-the existence of the fibre products is instead assumed of the whole category.
+Let `(𝒞, K)` be a site and let `p : 𝒮 ⥤ 𝒞` be a fibred category. A family `{xᵢ ⟶ x}` of strongly
+cartesian morphisms of `𝒮` is a covering if `{p xᵢ ⟶ p x}` is a covering of `𝒞`. These coverings
+make `𝒮` a site: isomorphisms are coverings, coverings of coverings are coverings, and the fibre
+products along coverings exist and are coverings.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.inheritedPrecoverage`, the collection `Cov(𝒮)` of Stacks 06NU.
-  Stacks 06NV names the resulting site "the structure of site on `𝒮` inherited from `𝒞`"; the
-  predicate `CategoryTheory.Functor.IsInheritedTopology` says of a Grothendieck topology on `𝒮`
-  that it is the one this collection generates.
-* `CategoryTheory.Functor.inheritedTopology`, the Grothendieck topology that collection generates —
-  the site of Stacks 06NV as a construction.
+* `CategoryTheory.Functor.inheritedPrecoverage`: the coverings of `𝒮`
+* `CategoryTheory.Functor.inheritedTopology`: the Grothendieck topology that they generate
 
 ## Main results
 
-* `CategoryTheory.Functor.isStronglyCartesian_of_isPullback_of_hasPullback` and
-  `CategoryTheory.Functor.map_isPullback_of_isPullback_of_hasPullback`, the base-change content of
-  Stacks 06N5 in the form the axioms need: in a fibred category the base change of a strongly
-  cartesian morphism, along a morphism whose image admits the fibre product in `𝒞`, is strongly
-  cartesian, and `p` carries such a fibre product square to a fibre product square.
+* `CategoryTheory.Functor.isStronglyCartesian_of_isPullback_of_hasPullback`: a base change of a
+  strongly cartesian morphism is strongly cartesian
+* `CategoryTheory.Functor.map_isPullback_of_isPullback_of_hasPullback`: `p` preserves these fibre
+  products
 * `CategoryTheory.Functor.inheritedPrecoverage_hasIsos`,
   `CategoryTheory.Functor.inheritedPrecoverage_isStableUnderComposition`,
-  `CategoryTheory.Functor.inheritedPrecoverage_hasPullbacks_of_hasPullbacks` and
-  `CategoryTheory.Functor.inheritedPrecoverage_isStableUnderBaseChange_of_hasPullbacks`:
-  **Stacks 06NU**, the three axioms of a site, for any site `(𝒞, K)` in the sense of Stacks 00VH.
+  `CategoryTheory.Functor.inheritedPrecoverage_hasPullbacks_of_hasPullbacks`,
+  `CategoryTheory.Functor.inheritedPrecoverage_isStableUnderBaseChange_of_hasPullbacks`: the axioms
+  of a site
 
-## Implementation notes
+## References
 
-The base `𝒞` is not assumed to have all pullbacks: as in Stacks 00VH, the site `(𝒞, K)` only has
-the fibre products along its coverings, `CategoryTheory.Precoverage.HasPullbacks K`, and these are
-the fibre products in `𝒞` that Stacks 06N5 needs in order to produce the fibre products in `𝒮`.
-The variants `CategoryTheory.Functor.inheritedPrecoverage_hasPullbacks`,
-`CategoryTheory.Functor.inheritedPrecoverage_isStableUnderBaseChange`,
-`CategoryTheory.Functor.isStronglyCartesian_of_isPullback` and
-`CategoryTheory.Functor.map_isPullback_of_isPullback` assume instead that `𝒞` has all pullbacks.
-No pullbacks are assumed in `𝒮`:
-those in axiom (3) are produced by Stacks 06N5, and this is why the collection is a
-`CategoryTheory.Precoverage` with the four stability conditions rather than a
-`CategoryTheory.Pretopology`, whose base-change axiom refers to chosen pullbacks that `𝒮` need not
-have.
-
-`CategoryTheory.Presieve.map p` is the family of images: it is generated by the morphisms `p g` for
-`g` in the family, with no further arrows, which is what "the family of images is a covering" asks
-for. Mathlib's `CategoryTheory.Presieve.functorPushforward` is the sieve generated by those images
-and would be a different, weaker condition.
+* [Stacks Project, Tag 06N5](https://stacks.math.columbia.edu/tag/06N5)
+* [Stacks Project, Tag 06NU](https://stacks.math.columbia.edu/tag/06NU)
+* [Stacks Project, Tag 06NV](https://stacks.math.columbia.edu/tag/06NV)
 -/
 
 @[expose] public section
@@ -92,14 +60,9 @@ section BaseChange
 
 variable (p : 𝒮 ⥤ 𝒞) [p.IsFibered]
 
-/-- In a fibred category the base change of a strongly cartesian morphism along an arbitrary
-morphism is again strongly cartesian: if `φ : x ⟶ z` is strongly cartesian, the fibre product
-`p x ×_{p z} p y` of the images exists in `𝒞`, and the square with sides `q₁ : w ⟶ y`,
-`q₂ : w ⟶ x` exhibits `w` as `y ×_z x`, then `q₁` is strongly cartesian.
-
-This is Stacks 06N5 stated for an arbitrary fibre product square instead of the chosen pullback:
-the square is canonically isomorphic to the chosen one, and composing with an isomorphism preserves
-strong cartesianness. Only the one fibre product of the images is assumed to exist in `𝒞`. -/
+/-- Let `φ : x ⟶ z` be a strongly cartesian morphism of a fibred category such that
+`p x ×_{p z} p y` exists. If a square with sides `q₁ : w ⟶ y` and `q₂ : w ⟶ x` exhibits `w` as
+`y ×_z x`, then `q₁` is strongly cartesian. -/
 lemma isStronglyCartesian_of_isPullback_of_hasPullback {x y z w : 𝒮} {φ : x ⟶ z}
     (hφ : p.IsStronglyCartesian (p.map φ) φ) (g : y ⟶ z) [HasPullback (p.map φ) (p.map g)]
     {q₁ : w ⟶ y} {q₂ : w ⟶ x} (hq : IsPullback q₁ q₂ g φ) :
@@ -111,11 +74,9 @@ lemma isStronglyCartesian_of_isPullback_of_hasPullback {x y z w : 𝒮} {φ : x 
   rw [← he, p.map_comp]
   infer_instance
 
-/-- Under the hypotheses of
-`CategoryTheory.Functor.isStronglyCartesian_of_isPullback_of_hasPullback`, the functor `p` carries
-the fibre product square to a fibre product square in `𝒞`: `p w` is `p y ×_{p z} p x`.
-This is Stacks 06N5 again, stated for an arbitrary fibre product square; only the one fibre
-product of the images is assumed to exist in `𝒞`. -/
+/-- Let `φ : x ⟶ z` be a strongly cartesian morphism of a fibred category such that
+`p x ×_{p z} p y` exists. Then `p` maps a fibre product `y ×_z x` to a fibre product
+`p y ×_{p z} p x`. -/
 lemma map_isPullback_of_isPullback_of_hasPullback {x y z w : 𝒮} {φ : x ⟶ z}
     (hφ : p.IsStronglyCartesian (p.map φ) φ) (g : y ⟶ z) [HasPullback (p.map φ) (p.map g)]
     {q₁ : w ⟶ y} {q₂ : w ⟶ x} (hq : IsPullback q₁ q₂ g φ) :
@@ -135,18 +96,15 @@ end BaseChange
 
 /-! ### The inherited collection of covering families -/
 
-/-- **Stacks 06NU**, the collection `Cov(𝒮)` of covering families of a fibred category
-`p : 𝒮 ⥤ 𝒞` over a site `(𝒞, K)`: a family of morphisms of `𝒮` with fixed target is a covering
-when each of its members is strongly cartesian over its image and the family of images is a
-covering of `𝒞`. -/
+/-- The coverings of a fibred category `p : 𝒮 ⥤ 𝒞` over a site `(𝒞, K)`: the families of strongly
+cartesian morphisms whose images form a covering of `𝒞`. -/
 def inheritedPrecoverage (p : 𝒮 ⥤ 𝒞) (K : Precoverage 𝒞) : Precoverage 𝒮 where
   coverings x := {S | (∀ ⦃y : 𝒮⦄ (g : y ⟶ x), S g → p.IsStronglyCartesian (p.map g) g) ∧
     S.map p ∈ K (p.obj x)}
 
 variable (p : 𝒮 ⥤ 𝒞) (K : Precoverage 𝒞)
 
-/-- **Stacks 06NU**, axiom (1) of a site: a family consisting of a single isomorphism of `𝒮` is a
-covering, because an isomorphism is strongly cartesian and its image is an isomorphism of `𝒞`. -/
+/-- A family that consists of one isomorphism is a covering of `𝒮`. -/
 @[stacks 06NU "Axiom (1): isomorphisms cover."]
 instance inheritedPrecoverage_hasIsos [Precoverage.HasIsos K] :
     Precoverage.HasIsos (p.inheritedPrecoverage K) where
@@ -157,9 +115,7 @@ instance inheritedPrecoverage_hasIsos [Precoverage.HasIsos K] :
     · rw [Presieve.map_singleton]
       exact Precoverage.mem_coverings_of_isIso _
 
-/-- **Stacks 06NU**, axiom (2) of a site: refining a covering by coverings again gives a covering,
-because a composition of strongly cartesian morphisms is strongly cartesian (Stacks 02XL) and the
-images compose to a covering of `𝒞`. -/
+/-- A covering of `𝒮` composed with coverings of its members is a covering. -/
 @[stacks 06NU "Axiom (2): coverings are stable under composition."]
 instance inheritedPrecoverage_isStableUnderComposition
     [Precoverage.IsStableUnderComposition K] :
@@ -179,11 +135,8 @@ instance inheritedPrecoverage_isStableUnderComposition
       · rw [← Presieve.map_ofArrows]; exact hf.2
       · rw [← Presieve.map_ofArrows]; exact (hg i).2
 
-/-- **Stacks 06NU**, the existence half of axiom (3) of a site: given a covering `{ x i ⟶ x }` of
-`𝒮` and a morphism `y ⟶ x`, the fibre products `x i ×_x y` exist. The site `(𝒞, K)` is only
-assumed to have the fibre products of its own axiom (3), `K.HasPullbacks`: as `{ p (x i) ⟶ p x }`
-is a covering of `𝒞`, the fibre product `p (x i) ×_{p x} p y` exists, and Stacks 06N5, applied to
-the strongly cartesian morphism `x i ⟶ x`, produces `x i ×_x y`. -/
+/-- If `{xᵢ ⟶ x}` is a covering of `𝒮` and `y ⟶ x` is a morphism, then the fibre products `xᵢ ×_x y`
+exist. -/
 @[stacks 06NU "Axiom (3), existence of the fibre products, for a site with `K.HasPullbacks`."]
 instance inheritedPrecoverage_hasPullbacks_of_hasPullbacks [p.IsFibered] [K.HasPullbacks] :
     (p.inheritedPrecoverage K).HasPullbacks where
@@ -194,11 +147,8 @@ instance inheritedPrecoverage_hasPullbacks_of_hasPullbacks [p.IsFibered] [K.HasP
           (K.hasPullbacks_of_mem (p.map f) hR.2).hasPullback (Presieve.map_map hu)
         IsFibered.hasPullback_of_isStronglyCartesian p u f }
 
-/-- **Stacks 06NU**, the covering half of axiom (3) of a site: the family of projections
-`{ x i ×_x y ⟶ y }` of a covering `{ x i ⟶ x }` along `y ⟶ x` is again a covering. The site
-`(𝒞, K)` is only assumed to have the fibre products along its coverings, `K.HasPullbacks`; both
-conditions transfer from `{ x i ⟶ x }` by the two base-change lemmas above, applied to the fibre
-products `p (x i) ×_{p x} p y`, which exist because `{ p (x i) ⟶ p x }` is a covering. -/
+/-- If `{xᵢ ⟶ x}` is a covering of `𝒮` and `y ⟶ x` is a morphism, then `{xᵢ ×_x y ⟶ y}` is a
+covering. -/
 @[stacks 06NU "Axiom (3), base change of a covering is a covering, given `K.HasPullbacks`."]
 instance inheritedPrecoverage_isStableUnderBaseChange_of_hasPullbacks [p.IsFibered]
     [K.HasPullbacks] [Precoverage.IsStableUnderBaseChange K] :
@@ -219,16 +169,12 @@ instance inheritedPrecoverage_isStableUnderBaseChange_of_hasPullbacks [p.IsFiber
       · rw [← Presieve.map_ofArrows]; exact hR.2
       · exact map_isPullback_of_isPullback_of_hasPullback p (hcart i) g (h i)
 
-/-- The existence half of axiom (3) of Stacks 06NU when `𝒞` has all pullbacks; the tagged form,
-which only asks for the fibre products along coverings of `K`, is
-`CategoryTheory.Functor.inheritedPrecoverage_hasPullbacks_of_hasPullbacks`. -/
+/-- If `𝒞` has fibre products, then `𝒮` has fibre products along coverings. -/
 instance inheritedPrecoverage_hasPullbacks [p.IsFibered] [HasPullbacks 𝒞] :
     (p.inheritedPrecoverage K).HasPullbacks :=
   inheritedPrecoverage_hasPullbacks_of_hasPullbacks p K
 
-/-- The covering half of axiom (3) of Stacks 06NU when `𝒞` has all pullbacks; the tagged form,
-which only asks for the fibre products along coverings of `K`, is
-`CategoryTheory.Functor.inheritedPrecoverage_isStableUnderBaseChange_of_hasPullbacks`. -/
+/-- If `𝒞` has fibre products, then the coverings of `𝒮` are stable under base change. -/
 instance inheritedPrecoverage_isStableUnderBaseChange [p.IsFibered] [HasPullbacks 𝒞]
     [Precoverage.IsStableUnderBaseChange K] :
     Precoverage.IsStableUnderBaseChange (p.inheritedPrecoverage K) :=
@@ -236,10 +182,9 @@ instance inheritedPrecoverage_isStableUnderBaseChange [p.IsFibered] [HasPullback
 
 /-! ### The inherited topology -/
 
-/-- The Grothendieck topology on a fibred category `p : 𝒮 ⥤ 𝒞` inherited from a topology `J` on the
-base: the topology generated by the collection `CategoryTheory.Functor.inheritedPrecoverage` of
-Stacks 06NU, whose covering families are the families of strongly `p`-cartesian morphisms whose
-family of images covers in `(𝒞, J)`. -/
+/-- The Grothendieck topology on a fibred category `p : 𝒮 ⥤ 𝒞` that is inherited from a topology `J`
+on `𝒞`: it is generated by the families of strongly cartesian morphisms whose images form a
+covering. -/
 @[stacks 06NV]
 def inheritedTopology (p : 𝒮 ⥤ 𝒞) (J : GrothendieckTopology 𝒞) : GrothendieckTopology 𝒮 :=
   (p.inheritedPrecoverage J.toPrecoverage).toGrothendieck

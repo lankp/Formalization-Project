@@ -224,7 +224,7 @@ essentially dense in the sense of GL26 §2.1
 (`DCAG.CategoricalPreliminaries.EssentiallyDense₀`: every object lies in `⟨L(C)⟩₁`). -/
 theorem essentiallyDense₀_of_retract (L : C ⥤ D)
     (h : ∀ Y : D, ∃ X : C, Nonempty (Retract Y (L.obj X))) : EssentiallyDense₀ L := by
-  rw [EssentiallyDense₀, ObjectProperty.triangEnvelopeIter_zero]
+  rw [essentiallyDense₀_iff, ObjectProperty.triangEnvelopeIter_zero]
   refine le_antisymm le_top fun Y _ ↦ ?_
   obtain ⟨X, ⟨r⟩⟩ := h Y
   exact ObjectProperty.prop_retractClosure

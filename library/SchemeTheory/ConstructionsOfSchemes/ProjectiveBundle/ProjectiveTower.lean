@@ -36,7 +36,7 @@ some $\mathbf{P}^n_S$. -/
 theorem isHProjective_projectiveBundleToBase_comp {S : Scheme.{u}} [IsAffine S] (F : S.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (Q : (projectiveBundle S F).Modules) [Q.IsQuasicoherent]
     [Q.IsFiniteType] :
-    DCAG.HProjective.IsHProjective
+    AlgebraicGeometry.IsProjectiveMorphism
       (projectiveBundleToBase _ Q ≫ projectiveBundleToBase S F) := by
   obtain ⟨M, hM, hM'⟩ := DCAG.HProjective.exists_isAmple_of_isAffine S
   exact isProjectiveMorphism_of_isProjective _ M hM' (isProjective_comp_of_hasAmpleInvertibleSheaf

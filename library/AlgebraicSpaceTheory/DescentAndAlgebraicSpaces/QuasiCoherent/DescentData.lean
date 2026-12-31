@@ -2,60 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DescentData.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Descent data for quasi-coherent modules on algebraic spaces
 
-Let `X` be an algebraic space and `(f i : Y i ⟶ X)` a family of algebraic spaces over it.  A
-descent datum for quasi-coherent modules relative to that family consists of a quasi-coherent
-module on each `Y i`, an isomorphism of the two inverse images on each pairwise fibre product
-`Y i ×_X Y j`, and a cocycle condition relating the three isomorphisms attached to a triple
-`i, j, k`.  Morphisms of descent data are families of module morphisms commuting with the
-isomorphisms.  This is Stacks 04W3.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.pair` is the pairwise fibre product
-  `Y i ×_X Y j`, with `pairFst` and `pairSnd` its two projections.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.pullbackComparison` identifies the inverse image
-  along a composite with the iterated inverse image.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionOn` is a pairwise isomorphism of a
-  descent datum, read after pullback to a test space mapping compatibly to the two members.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum` is **Stacks 04W3, part (1)**, and
-  `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum.Hom` is **part (2)**.
+Let `fᵢ : Yᵢ ⟶ X` be morphisms of algebraic spaces.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum.category`: descent data for the
-  family form a category, with componentwise identities and composition.
-
-## Implementation notes
-
-The cocycle condition is stated after pullback to an arbitrary algebraic space `T` equipped with
-three compatible morphisms to members of the family, rather than on the triple fibre product
-`Y i ×_X Y j ×_X Y k`.  Taking `T` to be that triple fibre product recovers the diagram of the
-source, and the formulation avoids fixing an associativity convention for it.  The comparison
-that transports a pairwise isomorphism to `T` is `pullbackComparison`, built from the
-composition isomorphism `AlgebraicGeometry.Space.modulePullbackCompIso` of Stacks 03LU.
-
-Quasi-coherence of the component modules is `SheafOfModules.IsQuasicoherentOnSite`, the
-universe-flexible form of Stacks 03DL(6), as a field rather than as an instance argument,
-matching `AlgebraicGeometry.Space.QuasicoherentSheaves`.
-
-The module universe is the universe of the structure rings, because
-`AlgebraicGeometry.Space.modulePullback` exists only there.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.pullbackComparison`: the isomorphism of the
+  pullback along a composition with the iterated pullback.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum`: quasi-coherent modules on the `Yᵢ`
+  with isomorphisms of their pullbacks to the `Yᵢ ×_X Yⱼ` that satisfy the cocycle condition.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.DescentDatum.Hom`: the morphisms of descent data.
 
 ## References
 
-* [Stacks Project, Tag 04W3](https://stacks.math.columbia.edu/tag/04W3)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
+* [Stacks, Tag 04W3]
 -/
 
 @[expose] public noncomputable section
@@ -89,7 +59,7 @@ def pullbackComparison {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P) (p : P ⟶
     (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
     (modulePullback B S hS v).obj M ≅
       (modulePullback B S hS g).obj ((modulePullback B S hS p).obj M) :=
-  (eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv)).symm ≪≫
+  (eqToIso (congrArg (fun q : T ⟶ A ↦ (modulePullback B S hS q).obj M) hv)).symm ≪≫
     ((modulePullbackCompIso B S hS g p).app M).symm
 
 /-- A pairwise isomorphism `φ i j` of a descent datum, read on a test space `T` equipped with a
@@ -107,10 +77,9 @@ def transitionOn (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
     (modulePullback B S hS v).mapIso (φ i j) ≪≫
     (pullbackComparison B S hS v (pairSnd B S hS Y f i j) vj hj (F j)).symm
 
-/-- **Stacks 04W3, part (1).**  A descent datum for quasi-coherent modules relative to a family
-`(f i : Y i ⟶ X)` of algebraic spaces over `X`: a quasi-coherent module on each `Y i`, an
-isomorphism of the two inverse images on each pairwise fibre product, and the cocycle
-condition. -/
+/-- **Stacks 04W3, part (1).** A descent datum for quasi-coherent modules relative to
+`fᵢ : Yᵢ ⟶ X`: quasi-coherent modules `Fᵢ` on the `Yᵢ` and isomorphisms of the inverse images of
+`Fᵢ` and `Fⱼ` on `Yᵢ ×_X Yⱼ` that satisfy the cocycle condition. -/
 @[stacks 04W3 "part (1)"]
 structure DescentDatum (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X) where
   /-- The module on the `i`-th member of the family. -/
@@ -120,8 +89,8 @@ structure DescentDatum (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
   /-- The isomorphism of the two inverse images on the pairwise fibre product. -/
   transition : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
     (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j)
-  /-- The cocycle condition, after pullback to an arbitrary algebraic space mapping compatibly
-  to three members of the family. -/
+  /-- The cocycle condition, after pullback to an arbitrary algebraic space mapping compatibly to
+  three members of the family. -/
   cocycle : ∀ (i j k : I) (T : AlgebraicSpaces B S hS)
       (vi : T ⟶ Y i) (vj : T ⟶ Y j) (vk : T ⟶ Y k)
       (vij : T ⟶ pair B S hS Y f i j) (vjk : T ⟶ pair B S hS Y f j k)
@@ -136,8 +105,8 @@ structure DescentDatum (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
       transitionOn B S hS Y f F transition j k vjk vj vk hjk₀ hjk₁ =
       transitionOn B S hS Y f F transition i k vik vi vk hik₀ hik₁
 
-/-- **Stacks 04W3, part (2).**  A morphism of descent data: a family of morphisms of the
-component modules commuting with every pairwise isomorphism. -/
+/-- **Stacks 04W3, part (2).** A morphism of descent data: a family of morphisms of the component
+modules commuting with every pairwise isomorphism. -/
 @[stacks 04W3 "part (2)"]
 structure DescentDatum.Hom {Y : I → AlgebraicSpaces B S hS} {f : ∀ i, Y i ⟶ X}
     (D E : DescentDatum B S hS Y f) where
@@ -175,15 +144,15 @@ def Hom.comp {D E G : DescentDatum B S hS Y f} (a : Hom B S hS D E) (b : Hom B S
     simp only [Functor.map_comp, Category.assoc]
     rw [b.naturality, ← Category.assoc, a.naturality, Category.assoc]
 
-/-- Descent data for quasi-coherent modules relative to a family of algebraic spaces over `X`
-form a category. -/
+/-- Descent data for quasi-coherent modules relative to a family of algebraic spaces over `X` form
+a category. -/
 instance category : Category (DescentDatum B S hS Y f) where
   Hom := Hom B S hS
   id := Hom.id
   comp := Hom.comp
-  id_comp a := Hom.ext (fun i => Category.id_comp (a.app i))
-  comp_id a := Hom.ext (fun i => Category.comp_id (a.app i))
-  assoc a b c := Hom.ext (fun i => Category.assoc (a.app i) (b.app i) (c.app i))
+  id_comp a := Hom.ext (fun i ↦ Category.id_comp (a.app i))
+  comp_id a := Hom.ext (fun i ↦ Category.comp_id (a.app i))
+  assoc a b c := Hom.ext (fun i ↦ Category.assoc (a.app i) (b.app i) (c.app i))
 
 /-- The components of the identity morphism of a descent datum are the identities. -/
 @[simp]

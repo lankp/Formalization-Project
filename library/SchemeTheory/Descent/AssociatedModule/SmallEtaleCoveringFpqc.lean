@@ -2,76 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleCoveringFpqc.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.QuasiCoherent.FpqcEffectiveUnconditional
+public import Mathlib.AlgebraicGeometry.Morphisms.WeaklyEtale
+public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import SchemeTheory.TopologiesOnSchemes.Etale.JointlySurjectiveSieves
-public import SchemeTheory.TopologiesOnSchemes.Etale.Limits
-public import SchemeTheory.TopologiesOnSchemes.Etale.Precoverage
 
 /-!
-# A covering family of the final object of `S_étale` is an fpqc covering family of `S`
+# Covering families of the final object of the small étale site
 
-The essential-surjectivity half of Stacks 03DX (2) at `τ = étale` is reduced, by
-`AlgebraicGeometry.SmallEtale.quasicoherentIsEssImageAssociatedModule_of_glue`, to the
-*globalization step*: a module on `S_étale` with a global presentation on each member of some
-covering family of the final object is an `𝓕^a`.  The source glues the local modules with the
-effectivity of descent for quasi-coherent modules, Stacks 023T, which is a statement about an
-**fpqc covering family of the scheme `S`** — so the first thing the globalization step needs is
-that a covering family of the final object of `S_étale` *is* such a family.
-
-**This file proves that, with no hypothesis.**  Every object of the small étale site of `S` is
-étale over `S`, hence flat and locally of finite presentation over `S`, and a covering family of
-the final object is jointly surjective on the points of `S`; so the family of structure
-morphisms is an fppf — hence, by `AlgebraicGeometry.Scheme.fppfPrecoverage_le_fpqcPrecoverage`,
-an fpqc — covering family of `S`, with no refinement step.  Combined with the unconditional
-effectivity half of Stacks 023T, every quasi-coherent descent datum for such a family is
-effective.
-
-This is where the small étale site differs from the big fppf site.  There the corresponding
-statement is *false*: the objects of `(Sch/S)_fppf` are arbitrary schemes over `S`, so their
-structure morphisms need not even be flat, and only a refinement of the generated covering sieve
-is an fppf covering family — the step recorded in the implementation notes of
-`StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.QcohGlueAssembly`.  The docstring of
-`AlgebraicGeometry.SmallEtale.EssImageAssociatedModuleGlue` asserts the absence of that step; the
-results below are its proof.
+A covering family of the final object of the small étale site of a scheme `S` is, through the
+structure morphisms, an fppf covering family of `S`, hence an fpqc covering family.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SmallEtale.coveringHypercover`: a family of objects of `S_étale`, read as a
-  family of schemes over `S` through their structure morphisms.
+* `AlgebraicGeometry.SmallEtale.coveringHypercover`: a family of objects of `S_étale`, as a family
+  of schemes over `S`.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.exists_mem_arrows_mem_range`: every covering
-  sieve of the small étale site is jointly surjective on the points of its target.
 * `AlgebraicGeometry.SmallEtale.exists_mem_range_structureMorphism_of_coversTop`: the structure
-  morphisms of a covering family of the final object of `S_étale` are jointly surjective on the
-  points of `S`.
+  morphisms of a covering family of the final object are jointly surjective on the points of `S`.
 * `AlgebraicGeometry.SmallEtale.presieve₀_mem_fppfPrecoverage_coveringHypercover` and
-  `AlgebraicGeometry.SmallEtale.presieve₀_mem_fpqcPrecoverage_coveringHypercover`: **a covering
-  family of the final object of `S_étale` is an fppf, hence an fpqc, covering family of `S`.**
-
-## Implementation notes
-
-Nothing here carries a `stacks` attribute.  Stacks 023T is tagged on
-`AlgebraicGeometry.QuasicoherentDescentData.isEffective_fpqcPrecoverage`, which is what is
-instantiated below, and Stacks 021B on the covering families of the small étale site; what is
-added is the comparison of the two, which is a step in the proof of Stacks 03DX (2) and not a
-clause of it.
-
-The index type of the family is left in an arbitrary universe: the covering families that
-Stacks 03DN produces on `S_étale` are indexed by `Type (u + 1)`, while
-`AlgebraicGeometry.QuasicoherentDescentData.isEffective_fpqcPrecoverage` is polymorphic in the
-index universe, so no lifting is needed anywhere.
-
-`AlgebraicGeometry.SmallEtale.exists_mem_arrows_mem_range` is the converse of
-`AlgebraicGeometry.SmallEtale.mem_topology_of_jointlySurjective`: a covering sieve is refined by
-a single covering family, the small étale precoverage being stable under composition and base
-change, and a covering family of the small étale site is by definition an étale covering family
-of the ambient category of schemes, which has joint surjectivity built in.
+  `AlgebraicGeometry.SmallEtale.presieve₀_mem_fpqcPrecoverage_coveringHypercover`: the family is an
+  fppf and an fpqc covering family of `S`.
 
 ## References
 
@@ -93,66 +50,53 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The structure morphisms of a covering family of the final object -/
 
-/-- The unique morphism from an object of `S_étale` to the final object `S / S` is, on underlying
-schemes, the structure morphism of that object. -/
-public theorem toScheme_map_from_final (X : SmallEtale B S hS) :
-    (toScheme B S hS).map ((finalIsTerminal B S hS).from X) = B.inclusion.map X.obj.hom := by
-  have h : (finalIsTerminal B S hS).from X =
-      ObjectProperty.homMk (P := BigEtaleOver.IsEtaleOver B S hS)
-        (Over.homMk (U := X.obj) (V := Over.mk (𝟙 (B.obj S hS))) X.obj.hom (by simp)) :=
-    (finalIsTerminal B S hS).hom_ext _ _
-  rw [h]
-  rfl
+/-- The unique morphism from an object of `S_étale` to the final object is, on underlying
+schemes, the structure morphism of the object. -/
+theorem toScheme_map_from_final (X : SmallEtale B S hS) :
+    (toScheme B S hS).map ((finalIsTerminal B S hS).from X) = B.inclusion.map X.obj.hom :=
+  congrArg (toScheme B S hS).map ((finalIsTerminal B S hS).hom_ext _
+    (ObjectProperty.homMk (P := BigEtaleOver.IsEtaleOver B S hS)
+      (Over.homMk (U := X.obj) (V := Over.mk (𝟙 (B.obj S hS))) X.obj.hom (by simp))))
 
-/-- **A family of objects of the small étale site of `S`, read as a family of schemes over
-`S`.**  Its members are the underlying schemes and its morphisms the structure morphisms; this
-is the shape in which `AlgebraicGeometry.QuasicoherentDescentData` and the effectivity half of
-Stacks 023T consume a covering family. -/
-public def coveringHypercover {I : Type w} (X : I → SmallEtale B S hS) :
+/-- A family of objects of the small étale site of `S`, as a family of schemes over `S` with the
+structure morphisms. -/
+def coveringHypercover {I : Type w} (X : I → SmallEtale B S hS) :
     PreZeroHypercover.{w} S where
   I₀ := I
   X i := (toScheme B S hS).obj (X i)
   f i := B.inclusion.map (X i).obj.hom
 
-/-- **The structure morphisms of a covering family of the final object of `S_étale` are jointly
-surjective on the points of `S`.**
-
-Every arrow of the sieve `Sieve.ofObjects X` at the final object factors through some member
-`X i`, uniquely so, the target being final; so the image of such an arrow is contained in the
-image of the structure morphism of `X i`, and the arrows are jointly surjective by
-`AlgebraicGeometry.SmallEtale.exists_mem_arrows_mem_range`. -/
-public theorem exists_mem_range_structureMorphism_of_coversTop {I : Type w}
+/-- The structure morphisms of a covering family of the final object of `S_étale` are jointly
+surjective on the points of `S`. -/
+theorem exists_mem_range_structureMorphism_of_coversTop {I : Type w}
     (X : I → SmallEtale B S hS) (hX : (topology B S hS).CoversTop X)
     (x : (toScheme B S hS).obj (final B S hS)) :
     ∃ i, x ∈ Set.range (B.inclusion.map (X i).obj.hom) := by
   obtain ⟨W, g, ⟨i, ⟨h⟩⟩, y, hy⟩ :=
     exists_mem_arrows_mem_range B S hS (hX (final B S hS)) x
-  refine ⟨i, ?_⟩
-  have hg : g = h ≫ (finalIsTerminal B S hS).from (X i) :=
-    (finalIsTerminal B S hS).hom_ext _ _
-  refine ⟨(toScheme B S hS).map h y, ?_⟩
-  rw [← hy, hg, Functor.map_comp, ← toScheme_map_from_final B S hS (X i)]
-  rfl
+  refine ⟨i, (toScheme B S hS).map h y, ?_⟩
+  have hg : (toScheme B S hS).map g =
+      (toScheme B S hS).map h ≫ B.inclusion.map (X i).obj.hom := by
+    rw [← toScheme_map_from_final]
+    exact (congrArg _ ((finalIsTerminal B S hS).hom_ext _ _)).trans (Functor.map_comp _ _ _)
+  rw [← hy, hg]
+  exact (Scheme.Hom.comp_apply _ _ _).symm
 
-/-- The members of `AlgebraicGeometry.SmallEtale.coveringHypercover` are flat: they are the
-structure morphisms of objects of the small étale site, which are étale. -/
-public instance flat_coveringHypercover_f {I : Type w} (X : I → SmallEtale B S hS) (i : I) :
+/-- The members of `coveringHypercover` are flat. -/
+instance flat_coveringHypercover_f {I : Type w} (X : I → SmallEtale B S hS) (i : I) :
     Flat ((coveringHypercover B S hS X).f i) :=
   inferInstanceAs (Flat (B.inclusion.map (X i).obj.hom))
 
-/-- The members of `AlgebraicGeometry.SmallEtale.coveringHypercover` are locally of finite
-presentation, being étale. -/
-public instance locallyOfFinitePresentation_coveringHypercover_f {I : Type w}
+/-- The members of `coveringHypercover` are locally of finite presentation. -/
+instance locallyOfFinitePresentation_coveringHypercover_f {I : Type w}
     (X : I → SmallEtale B S hS) (i : I) :
     LocallyOfFinitePresentation ((coveringHypercover B S hS X).f i) :=
   inferInstanceAs (LocallyOfFinitePresentation (B.inclusion.map (X i).obj.hom))
 
 /-! ### The family is an fppf, hence an fpqc, covering family -/
 
-/-- **A covering family of the final object of `S_étale` is an fppf covering family of `S`.**
-The structure morphisms are étale, hence flat and locally of finite presentation, and they are
-jointly surjective. -/
-public theorem presieve₀_mem_fppfPrecoverage_coveringHypercover {I : Type w}
+/-- A covering family of the final object of `S_étale` is an fppf covering family of `S`. -/
+theorem presieve₀_mem_fppfPrecoverage_coveringHypercover {I : Type w}
     (X : I → SmallEtale B S hS) (hX : (topology B S hS).CoversTop X) :
     (coveringHypercover B S hS X).presieve₀ ∈ Scheme.fppfPrecoverage.{u} S :=
   (Scheme.ofArrows_mem_precoverage_iff (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr
@@ -160,10 +104,8 @@ public theorem presieve₀_mem_fppfPrecoverage_coveringHypercover {I : Type w}
       fun i ↦ ⟨flat_coveringHypercover_f B S hS X i,
         locallyOfFinitePresentation_coveringHypercover_f B S hS X i⟩⟩
 
-/-- **A covering family of the final object of `S_étale` is an fpqc covering family of `S`.**
-An fppf covering family is an fpqc covering family, flat morphisms locally of finite
-presentation being open. -/
-public theorem presieve₀_mem_fpqcPrecoverage_coveringHypercover {I : Type w}
+/-- A covering family of the final object of `S_étale` is an fpqc covering family of `S`. -/
+theorem presieve₀_mem_fpqcPrecoverage_coveringHypercover {I : Type w}
     (X : I → SmallEtale B S hS) (hX : (topology B S hS).CoversTop X) :
     (coveringHypercover B S hS X).presieve₀ ∈ Scheme.fpqcPrecoverage.{u} S :=
   Scheme.fppfPrecoverage_le_fpqcPrecoverage _

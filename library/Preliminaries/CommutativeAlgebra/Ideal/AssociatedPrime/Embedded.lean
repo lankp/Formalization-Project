@@ -2,21 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/AssociatedPrime/Embedded.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
-import Mathlib.RingTheory.Spectrum.Prime.Module
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.RingTheory.Support
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Monotonicity.Lemmas
-public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
-import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Embedded associated primes
@@ -38,13 +30,8 @@ import Preliminaries.Tags.EgaSgaAttribute
 
 @[expose] public section
 
-end
-
-@[expose] public section
-
-/-- `M` *has no embedded associated primes* iff every associated prime of `M` is
-minimal among the associated primes of `M`: for all `𝔭, 𝔮 ∈ associatedPrimes R M`,
-if `𝔮 ≤ 𝔭` then `𝔮 = 𝔭`. -/
+/-- A module has no embedded associated primes if each of its associated primes is minimal among
+them. -/
 @[ega "IV 3.2.2" "partial"]
 def HasNoEmbeddedAssociatedPrimes
     (R M : Type*) [CommRing R] [AddCommGroup M] [Module R M] : Prop :=
@@ -55,12 +42,11 @@ over `i` of the colons of `⊥` against `{f i}`. -/
 theorem bot_colon_singleton_pi_eq_inf {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {ι : Type*} [Fintype ι] (f : ι → M) :
     (⊥ : Submodule R (ι → M)).colon {f}
-      = Finset.univ.inf (fun i => (⊥ : Submodule R M).colon {f i}) := by
+      = Finset.univ.inf (fun i ↦ (⊥ : Submodule R M).colon {f i}) := by
   ext r
   simp [Submodule.mem_colon_singleton, Submodule.mem_finsetInf, funext_iff]
 
-/-- **Sub-lemma A.** An associated prime of the finite product module `ι → M` is an
-associated prime of `M`. -/
+/-- An associated prime of a finite power of `M` is an associated prime of `M`. -/
 theorem IsAssociatedPrime.of_pi {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
     {ι : Type*} [Finite ι] {p : Ideal R}
     (h : IsAssociatedPrime p (ι → M)) : IsAssociatedPrime p M := by
@@ -74,11 +60,8 @@ theorem IsAssociatedPrime.of_pi {R M : Type*} [CommRing R] [AddCommGroup M] [Mod
   · rw [← hp.radical]
     exact Ideal.radical_mono hi
 
--- This is the rho `restrict` helper_02m8, repaired to thread the `.radical` through the
--- contraction (the rho version forgot the `.radical`).
-/-- **Sub-lemma B.** If `P` is an associated prime of `R ⧸ I` regarded as a module over
-`R ⧸ I`, then its contraction `comap (algebraMap R (R ⧸ I)) P` is an associated prime of
-`R ⧸ I` regarded as a module over `R`. -/
+/-- The contraction to `R` of an associated prime of the ring `R ⧸ I` is an associated prime of the
+`R`-module `R ⧸ I`. -/
 theorem IsAssociatedPrime.comap_algebraMap_quotient {R : Type*} [CommRing R] {I : Ideal R}
     {P : Ideal (R ⧸ I)} (h : IsAssociatedPrime P (R ⧸ I)) :
     IsAssociatedPrime (Ideal.comap (algebraMap R (R ⧸ I)) P) (R ⧸ I) := by
@@ -103,11 +86,8 @@ theorem ker_toSpanSingleton_eq_annihilator {R M : Type*} [CommRing R] [AddCommGr
   | add x y _ _ hx hy => rw [smul_add, hx, hy, add_zero]
   | smul a x _ hx => rw [smul_comm, hx, smul_zero]
 
-/-- **Theorem (Stacks Tag 02M8).** Let `R` be a Noetherian commutative ring and
-`M` a finite `R`-module having no embedded associated primes. Let `I` be the
-annihilator of `M`. Then `R ⧸ I`, viewed as a module over itself, has no embedded
-associated primes (i.e. the ring `R ⧸ I` has no embedded primes, in the sense of
-`HasNoEmbeddedAssociatedPrimes`). -/
+/-- If a finite module `M` over a Noetherian ring `R` has no embedded associated primes, then
+neither has the ring `R ⧸ Ann(M)`. -/
 @[stacks 02M8]
 theorem hasNoEmbeddedAssociatedPrimes_quotient_annihilator
     (R M : Type*) [CommRing R] [IsNoetherianRing R]
@@ -127,7 +107,6 @@ theorem hasNoEmbeddedAssociatedPrimes_quotient_annihilator
   -- From an associated prime of `R ⧸ I` (as `R`-module), get an associated prime of `M`.
   have key : ∀ p : Ideal R, IsAssociatedPrime p (R ⧸ Module.annihilator R M) →
       IsAssociatedPrime p M := fun _ hp ↦ (hp.map_of_injective f hfinj).of_pi
-  -- Now assemble the main argument.
   intro P hP Q hQ hQP
   rw [AssociatedPrimes.mem_iff] at hP hQ
   -- Comap to `R`.
@@ -135,5 +114,3 @@ theorem hasNoEmbeddedAssociatedPrimes_quotient_annihilator
     (hM (AssociatedPrimes.mem_iff.mpr (key _ hP.comap_algebraMap_quotient))
       (AssociatedPrimes.mem_iff.mpr (key _ hQ.comap_algebraMap_quotient))
       (Ideal.comap_mono hQP))
-
-end

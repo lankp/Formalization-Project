@@ -50,6 +50,11 @@ def fibreProduct : BigFppfOver B S hS :=
       T₁.left.property T₂.left.property)
     (pullback.fst ((toScheme B S hS).map f) ((toScheme B S hS).map g) ≫ B.inclusion.map T₁.hom)
 
+/-- The scheme underlying `fibreProduct f g` is the fibre product of schemes. -/
+theorem toScheme_obj_fibreProduct : (toScheme B S hS).obj (fibreProduct f g) =
+    pullback ((toScheme B S hS).map f) ((toScheme B S hS).map g) :=
+  rfl
+
 /-- The first projection `T₁ ×_P T₂ ⟶ T₁`. -/
 def fibreProductFst : fibreProduct f g ⟶ T₁ :=
   Over.homMk (ObjectProperty.homMk

@@ -2,36 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualityPullbackComparisonBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
 
 /-!
-# The comparison map of Stacks 0E5P under base change, abstractly
+# Comparison maps of right adjoints under base change, for abstract adjunctions
 
-Let `f : X ⟶ Y` and `f' : X' ⟶ Y'` carry the data of
-`AlgebraicGeometry.Space.PullbackComparisonData`, with right adjoints `a`, `a'` of the two
-pushforwards, and let `G : D_QCoh(𝒪_Y) ⥤ D_QCoh(𝒪_{Y'})`, `G' : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_{X'})`
-(the derived pullbacks along the horizontal arrows of a cartesian square) come with
-* an invertible natural base change map `β : G ∘ Rf_* ⟶ Rf'_* ∘ G'`,
-* maps `α : G' ∘ a ⟶ a' ∘ G` compatible with the traces (the form of Stacks 0E5L),
-* comparisons `c : G' ∘ Lf^* ⟶ Lf'^* ∘ G`,
-* tensor comparisons `μ_Y`, `μ_X` for `G` and `G'`,
-such that the projection formula maps and `β` satisfy the hexagon of Stacks 0E48. Then the
-two-variable comparison maps of Stacks 0E5P are compatible with `G'`, `α` and the tensor
-comparisons; given unit objects and right unitors compatible with `μ_Y`, so are the one-variable
-maps. This is the commutativity of the square of Stacks 0E5R, read through the
-characterization of the comparison maps by the traces.
+Let `Rf_* ⊣ a` and `Rf'_* ⊣ a'` be adjunctions with tensor products, pullbacks and projection
+formulas, and let `G`, `G'` be functors from the categories of the first to those of the second, as
+the derived pullbacks along the horizontal arrows of a cartesian square. If the base change maps are
+compatible with the projection formulas and the traces, then `G'` maps the comparison map `Lf^* K ⊗
+a(L) ⟶ a(K ⊗ L)` to that for `G K` and `G L`.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.comparison_baseChange`: the statement over abstract adjunctions.
+* `CategoryTheory.Adjunction.comparison_baseChange`: the comparison maps are compatible with `G`,
+  `G'`.
 
 ## References
 
 * [Stacks Project, Tag 0E5R](https://stacks.math.columbia.edu/tag/0E5R)
+* [Stacks Project, Tag 0E48](https://stacks.math.columbia.edu/tag/0E48)
 -/
 
 @[expose] public noncomputable section
@@ -73,9 +68,9 @@ variable {CX CY CX' CY' : Type*} [Category CX] [Category CY] [Category CX'] [Cat
       R'.map (μX _ E ≫ (TX'.map (c K)).app (G'.obj E)))
 
 include hp' hcmp hcmp' hβ hα hμY hhex in
-/-- **Compatibility of the comparison maps of Stacks 0E5P with base change, over abstract
-adjunctions** (the argument of Stacks 0E5R): the comparison map for `(K, L)` transported along
-`G'` and `α` is the comparison map for `(G K, G L)` after the tensor comparisons and `c`. -/
+/-- The comparison map for `(K, L)`, mapped by `G'` and followed by `α : G' ∘ a ⟶ a' ∘ G`, is the
+comparison map for `(G K, G L)` after the comparisons of `G` and `G'` with the tensor products and
+the pullbacks. -/
 theorem comparison_baseChange (K L : CY) :
     G'.map (cmp K L) ≫ α _ ≫ a'.map (μY K L) =
       μX (P.obj K) (a.obj L) ≫ (TX'.map (c K)).app _ ≫

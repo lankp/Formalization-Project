@@ -5,8 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingClosedSubspaces
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealGeometricStalk
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceFromQuasicoherentIdeal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardOfComplex
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.DerivedMinus
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.NoetherianDerivedCoheratorEquivalence
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectImage
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedLiftTransport
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
 
 /-!
 # Derived categories of coherent modules and complexes with coherent cohomology
@@ -46,9 +60,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS)
 
@@ -86,7 +97,7 @@ def cohDerivedMinusInclusionCompIso :
     cohDerivedMinusInclusion X ⋙ (quasicoherentSheavesι B S hS X).mapDerivedCategory ≅
       cohDerivedMinusι X :=
   Functor.isoWhiskerLeft DerivedCategory.Minus.ι
-    (Functor.mapDerivedCategoryCompIsoOfCompIso (F := cohToQcoh X)
+    (Dualizing.mapDerivedCategoryCompNatIso (F := cohToQcoh X)
       (G := quasicoherentSheavesι B S hS X) (H := (isCoherent.{u, u} B S hS X.1 X.2).ι)
       (Iso.refl _))
 
@@ -120,7 +131,7 @@ instance : (cohDerivedBoundedToMinus X).Faithful :=
 
 section Noetherian
 
-variable {X} (hX : Space.IsNoetherian B S hS B.contains_terminal X.1)
+variable {X} (hX : Space.IsNoetherian B S hS X.1)
 
 include hX
 
@@ -128,7 +139,7 @@ include hX
 inclusion of the quasi-coherent modules is full. -/
 theorem full_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Full :=
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS X
     hX
   Functor.Full.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
@@ -136,7 +147,7 @@ theorem full_mapDerivedCategory_quasicoherentSheavesι :
 inclusion of the quasi-coherent modules is faithful. -/
 theorem faithful_mapDerivedCategory_quasicoherentSheavesι :
     (quasicoherentSheavesι B S hS X).mapDerivedCategory.Faithful :=
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS X
     hX
   Functor.Faithful.of_iso (quasicoherentDerivedComparisonCompιIso B S hS X.1 X.2)
 
@@ -164,7 +175,7 @@ theorem essImage_cohDerivedMinusι_of_derivedCategoryBMinus
     (cohDerivedMinusι X).essImage E := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     ⟨hX.2.2⟩
-  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS B.contains_terminal X
+  have := quasicoherentDerivedComparison_isEquivalence_of_isNoetherian B S hS X
     hX
   obtain ⟨E', ⟨e'⟩⟩ := Functor.EssSurj.mem_essImage
     (F := quasicoherentDerivedComparison B S hS X.1 X.2)

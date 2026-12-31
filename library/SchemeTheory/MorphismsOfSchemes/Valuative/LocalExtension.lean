@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Valuative/LocalExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,20 +12,22 @@ public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
 
 /-!
-# Extending a local homomorphism to a morphism
+# Extension of a local homomorphism to a morphism
 
-A local homomorphism between the local rings at two points over the same point of a base
-scheme, compatible with the maps from the local ring of the base, is induced by a morphism over
-the base on an open neighbourhood of the source point when the target is locally of finite type
-and the germ map of the source is injective at the point; in particular when the source is
-integral, locally Noetherian, or reduced with finitely many irreducible components.
+Let `X` and `Y` be schemes over `S`, `x` and `y` points over the same point of `S`, and `𝒪_{Y,y} →
+𝒪_{X,x}` a local homomorphism over the local ring of `S`. If `Y` is locally of finite type over `S`,
+and `X` has injective germs at `x` or is reduced with finitely many irreducible components, the
+homomorphism is given by a morphism over `S` from an open neighbourhood of `x` to `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_isGermInjectiveAt` gives the
-  finite-type case for a source whose germ map is injective at the point.
-* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_isReduced` gives the
-  finite-type case for a reduced source with finitely many irreducible components.
+* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_isGermInjectiveAt`: the case of
+  injective germs.
+* `AlgebraicGeometry.exists_open_morphism_inducing_localHom_of_isReduced`: the reduced case.
+
+## References
+
+* [Stacks Project, Tag 0BX6](https://stacks.math.columbia.edu/tag/0BX6)
 -/
 
 @[expose] public section
@@ -35,33 +38,22 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Specialization along an equality of points is the transport isomorphism. -/
+/-- For equal points, the specialization map of the stalks is the canonical isomorphism. -/
 lemma stalkSpecializes_of_eq_eqToHom {Z : Scheme.{u}} {a b : Z} (e : a = b) :
     Z.presheaf.stalkSpecializes (Inseparable.of_eq e).specializes =
       eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) e).symm := by
   cases e
   simp
 
-/-- The stalk congruence isomorphism along an equality of points is the transport
-isomorphism. -/
+/-- For equal points, `TopCat.Presheaf.stalkCongr` is the canonical isomorphism. -/
 lemma stalkCongr_of_eq_eqToHom {Z : Scheme.{u}} {a b : Z} (e : a = b) :
     (Z.presheaf.stalkCongr (.of_eq e)).hom =
       eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) e) := by
   cases e
   simp [TopCat.Presheaf.stalkCongr_hom, TopCat.Presheaf.stalkSpecializes_refl]
 
-/-- Transport isomorphisms of stalks compose along composed equalities of points. -/
-lemma stalk_eqToHom_trans {Z : Scheme.{u}} {a b c : Z}
-    (e : a = b) (f : b = c) :
-    eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) e) ≫
-      eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) f) =
-        eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) (e.trans f)) := by
-  cases e
-  cases f
-  simp
-
-/-- Transporting a stalk congruence isomorphism along a compatible pair of equalities of
-points. -/
+/-- The canonical isomorphisms of the stalks at three equal points are compatible with
+`TopCat.Presheaf.stalkCongr`. -/
 lemma stalkCongr_transport {Z : Scheme.{u}} {a b c : Z}
     (e : a = b) (p : a = c) (q : b = c) :
     eqToHom (congrArg (fun z ↦ Z.presheaf.stalk z) p).symm ≫
@@ -72,8 +64,8 @@ lemma stalkCongr_transport {Z : Scheme.{u}} {a b c : Z}
   rw [hpq, stalkCongr_of_eq_eqToHom]
   all_goals simp
 
-/-- The map on stalks at the closed point induced by equal morphisms out of a spectrum agree
-up to the transport isomorphism. -/
+/-- Equal morphisms from the spectrum of a local ring give, up to the canonical isomorphism, the
+same map on the stalk at the image of the closed point. -/
 lemma stalkClosedPointTo_congr {Z : Scheme.{u}} {R : CommRingCat.{u}}
     [IsLocalRing R] {f g : Spec R ⟶ Z} (e : f = g) :
     Scheme.stalkClosedPointTo f =
@@ -83,61 +75,45 @@ lemma stalkClosedPointTo_congr {Z : Scheme.{u}} {R : CommRingCat.{u}}
   cases e
   simp
 
-/-- From the canonical equality of morphisms out of the spectrum of the source stalk, read
-off the image of the source point and the induced map on stalks. -/
-lemma finish_local_extension_of_spec_eq
-    {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
-    (x : X) (y : Y) (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x)
-    (hφlocal : IsLocalHom φ.hom)
-    (U : X.Opens) (hxU : x ∈ U) (f : U.toScheme ⟶ Y)
-    (hspec : Spec.map φ ≫ Y.fromSpecStalk y = U.fromSpecStalkOfMem x hxU ≫ f)
-    (_hf : f ≫ pY = U.ι ≫ pX) :
-    ∃ hfy : f ⟨x, hxU⟩ = y,
-      ((U.stalkIso ⟨x, hxU⟩).hom.hom.comp
-        ((f.stalkMap ⟨x, hxU⟩).hom.comp
-          (eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hfy).symm).hom)) = φ.hom := by
-  let z : Spec (X.presheaf.stalk x) := IsLocalRing.closedPoint _
-  have hclosed : (X.fromSpecStalk x) z = x := by
-    change (X.fromSpecStalk x) (IsLocalRing.closedPoint _) = x
-    simp
-  have hUclosed : U.fromSpecStalkOfMem x hxU z = ⟨x, hxU⟩ := by
-    apply Subtype.ext
-    change U.ι ((U.fromSpecStalkOfMem x hxU) z) = x
-    rw [← Scheme.Hom.comp_apply, Scheme.Opens.fromSpecStalkOfMem_ι, hclosed]
-  have hφz : (Spec.map φ) z = IsLocalRing.closedPoint (Y.presheaf.stalk y) := by
-    change Spec.map φ (IsLocalRing.closedPoint (X.presheaf.stalk x)) = _
-    exact Spec_closedPoint
-  have hpoint : f ((U.fromSpecStalkOfMem x hxU) z) = y := by
-    rw [← Scheme.Hom.comp_apply, ← hspec, Scheme.Hom.comp_apply, hφz,
-      Scheme.fromSpecStalk_closedPoint]
-  have hfy : f ⟨x, hxU⟩ = y := (congrArg f hUclosed).symm.trans hpoint
-  refine ⟨hfy, ?_⟩
-  let e := AlgebraicGeometry.SpecToEquivOfLocalRing Y
-    (CommRingCat.of (X.presheaf.stalk x))
-  have he : e (U.fromSpecStalkOfMem x hxU ≫ f) = ⟨y, ⟨φ, hφlocal⟩⟩ := by
-    rw [← hspec]
-    change e (e.symm ⟨y, ⟨φ, hφlocal⟩⟩) = _
-    exact e.apply_symm_apply _
-  obtain ⟨hpointSpec, hmap⟩ :=
-    (AlgebraicGeometry.SpecToEquivOfLocalRing_eq_iff).mp he
-  rw [AlgebraicGeometry.SpecToEquivOfLocalRing_apply_fst] at hpointSpec
-  change f ((U.fromSpecStalkOfMem x hxU) z) = y at hpointSpec
+/-- If a morphism `g` from the spectrum of a local ring `R` is given by a local homomorphism
+`φ : 𝒪_{Y,y} ⟶ R`, it sends the closed point to `y`, and `φ` is its map on the stalk there. -/
+private lemma stalkClosedPointTo_of_specMap_comp_fromSpecStalk
+    {Y : Scheme.{u}} {R : CommRingCat.{u}} [IsLocalRing R] {y : Y}
+    (φ : Y.presheaf.stalk y ⟶ R) (hφ : IsLocalHom φ.hom) {g : Spec R ⟶ Y}
+    (hg : Spec.map φ ≫ Y.fromSpecStalk y = g) :
+    ∃ h : g (IsLocalRing.closedPoint R) = y,
+      eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) h).symm ≫ Scheme.stalkClosedPointTo g = φ := by
+  let e := AlgebraicGeometry.SpecToEquivOfLocalRing Y (CommRingCat.of R)
+  have he : e g = ⟨y, ⟨φ, hφ⟩⟩ := by
+    rw [← hg]
+    exact e.apply_symm_apply ⟨y, ⟨φ, hφ⟩⟩
+  obtain ⟨h, hmap⟩ := (AlgebraicGeometry.SpecToEquivOfLocalRing_eq_iff).mp he
+  rw [AlgebraicGeometry.SpecToEquivOfLocalRing_apply_fst] at h
   rw [AlgebraicGeometry.SpecToEquivOfLocalRing_apply_snd_coe] at hmap
-  have hmap' : Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU ≫ f) =
-      eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpointSpec) ≫ φ := by
-    calc
-      _ = (Y.presheaf.stalkCongr (Inseparable.of_eq hpointSpec)).hom ≫ φ := hmap
-      _ = _ := congrArg (fun q ↦ q ≫ φ) (stalkCongr_of_eq_eqToHom hpointSpec)
-  have hcomp : Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU ≫ f) =
-      f.stalkMap ((U.fromSpecStalkOfMem x hxU) z) ≫
-        Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) := by
-    simpa using Scheme.stalkClosedPointTo_comp (U.fromSpecStalkOfMem x hxU) f
-  have hfacCat :
-      eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpointSpec).symm ≫
-        f.stalkMap ((U.fromSpecStalkOfMem x hxU) z) ≫
-          Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) = φ := by
-    rw [← hcomp, hmap']
-    simp
+  have hmap' : Scheme.stalkClosedPointTo g =
+      eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) h) ≫ φ :=
+    hmap.trans (congrArg (· ≫ φ) (stalkCongr_of_eq_eqToHom h))
+  exact ⟨h, by rw [hmap']; simp⟩
+
+/-- The morphism from the spectrum of `𝒪_{X,x}` to an open neighbourhood `U` of `x` sends the closed
+point to `x`. -/
+private lemma fromSpecStalkOfMem_closedPoint {X : Scheme.{u}} (U : X.Opens) {x : X} (hxU : x ∈ U) :
+    U.fromSpecStalkOfMem x hxU (IsLocalRing.closedPoint (X.presheaf.stalk x)) = ⟨x, hxU⟩ := by
+  let z : Spec (X.presheaf.stalk x) := IsLocalRing.closedPoint _
+  apply Subtype.ext
+  change U.ι ((U.fromSpecStalkOfMem x hxU) z) = x
+  rw [← Scheme.Hom.comp_apply, Scheme.Opens.fromSpecStalkOfMem_ι, Scheme.fromSpecStalk_closedPoint]
+
+/-- The map on the stalk at `x` of the morphism from the spectrum of `𝒪_{X,x}` to an open
+neighbourhood `U` of `x` is the canonical isomorphism of `𝒪_{U,x}` with `𝒪_{X,x}`. -/
+private lemma stalkClosedPointTo_fromSpecStalkOfMem {X : Scheme.{u}} (U : X.Opens) {x : X}
+    (hxU : x ∈ U) :
+    Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) =
+      (U.toScheme.presheaf.stalkCongr (.of_eq (fromSpecStalkOfMem_closedPoint U hxU))).hom ≫
+        (U.stalkIso ⟨x, hxU⟩).hom := by
+  let z : Spec (X.presheaf.stalk x) := IsLocalRing.closedPoint _
+  have hclosed : (X.fromSpecStalk x) z = x := Scheme.fromSpecStalk_closedPoint
+  have hUclosed := fromSpecStalkOfMem_closedPoint U hxU
   let q : U.toScheme := (U.fromSpecStalkOfMem x hxU) z
   have hbase : U.ι q = x := congrArg Subtype.val hUclosed
   have hsourceComp :
@@ -150,7 +126,7 @@ lemma finish_local_extension_of_spec_eq
       Scheme.stalkClosedPointTo_fromSpecStalk x
     rw [← Scheme.stalkClosedPointTo_comp, stalkClosedPointTo_congr hfrom, hsc,
       stalkCongr_of_eq_eqToHom hclosed, stalkCongr_of_eq_eqToHom hbase]
-    exact stalk_eqToHom_trans (congrArg (fun g : Spec (X.presheaf.stalk x) ⟶ X ↦ g z) hfrom) hclosed
+    exact eqToHom_trans _ _
   let qx : U := ⟨x, hxU⟩
   have hsourceCongr := Scheme.Hom.stalkMap_congr_point U.ι q qx hUclosed
   have hsourceOther :
@@ -163,42 +139,43 @@ lemma finish_local_extension_of_spec_eq
       _ = (X.presheaf.stalkCongr (.of_eq hbase)).hom := by
         rw [← U.stalkIso_inv qx]
         simp
-  have hsource' :
-      Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) =
-        (U.toScheme.presheaf.stalkCongr (.of_eq hUclosed)).hom ≫
-          (U.stalkIso qx).hom := by
-    apply (cancel_epi (U.ι.stalkMap q)).mp
-    rw [hsourceComp, hsourceOther]
-  have hmapPoint := Scheme.Hom.stalkMap_congr_point f q qx hUclosed
-  have htransport :
-      eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫
-          (Y.presheaf.stalkCongr (.of_eq (congrArg f hUclosed))).hom =
-        eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hfy).symm :=
-    stalkCongr_transport (congrArg f hUclosed) hpoint hfy
-  have hfacOpen :
+  apply (cancel_epi (U.ι.stalkMap q)).mp
+  rw [hsourceComp, hsourceOther]
+
+/-- Let `f` be a morphism to `Y` from an open neighbourhood `U` of `x` that agrees on the spectrum
+of `𝒪_{X,x}` with the morphism given by a local homomorphism `φ : 𝒪_{Y,y} ⟶ 𝒪_{X,x}`. Then `f` sends
+`x` to `y`, and its stalk map at `x` is `φ`. -/
+lemma stalkMap_eq_of_specMap_comp_fromSpecStalk_eq
+    {X Y : Scheme.{u}} {x : X} {y : Y} (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x)
+    (hφlocal : IsLocalHom φ.hom)
+    {U : X.Opens} (hxU : x ∈ U) (f : U.toScheme ⟶ Y)
+    (hspec : Spec.map φ ≫ Y.fromSpecStalk y = U.fromSpecStalkOfMem x hxU ≫ f) :
+    ∃ hfy : f ⟨x, hxU⟩ = y,
+      ((U.stalkIso ⟨x, hxU⟩).hom.hom.comp
+        ((f.stalkMap ⟨x, hxU⟩).hom.comp
+          (eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hfy).symm).hom)) = φ.hom := by
+  let qx : U := ⟨x, hxU⟩
+  let q : U.toScheme := (U.fromSpecStalkOfMem x hxU) (IsLocalRing.closedPoint _)
+  have hq : q = qx := fromSpecStalkOfMem_closedPoint U hxU
+  obtain ⟨hpoint, hφ⟩ := stalkClosedPointTo_of_specMap_comp_fromSpecStalk φ hφlocal hspec
+  have hfy : f qx = y := (congrArg f hq).symm.trans hpoint
+  refine ⟨hfy, ?_⟩
+  have hcomp : Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU ≫ f) =
+      f.stalkMap q ≫ Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) := by
+    simpa using Scheme.stalkClosedPointTo_comp (U.fromSpecStalkOfMem x hxU) f
+  have hfac :
       eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hfy).symm ≫
           f.stalkMap qx ≫ (U.stalkIso qx).hom = φ := by
-    calc
-      _ = eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫
-          (Y.presheaf.stalkCongr (.of_eq (congrArg f hUclosed))).hom ≫
-            f.stalkMap qx ≫ (U.stalkIso qx).hom := by
-        rw [← htransport]
-        simp [Category.assoc]
-      _ = eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫
-          f.stalkMap q ≫ (U.toScheme.presheaf.stalkCongr (.of_eq hUclosed)).hom ≫
-            (U.stalkIso qx).hom :=
-        (congrArg (fun k ↦ eqToHom
-          (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫ k ≫
-            (U.stalkIso qx).hom) hmapPoint).symm
-      _ = eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫
-          f.stalkMap q ≫ Scheme.stalkClosedPointTo (U.fromSpecStalkOfMem x hxU) := by
-        rw [← hsource']
-      _ = φ := hfacCat
+    rw [← hφ, hcomp, stalkClosedPointTo_fromSpecStalkOfMem,
+      ← stalkCongr_transport (congrArg f hq) hpoint hfy, Category.assoc]
+    exact (congrArg (fun k ↦ eqToHom (congrArg (fun z ↦ Y.presheaf.stalk z) hpoint).symm ≫ k ≫
+      (U.stalkIso qx).hom) (Scheme.Hom.stalkMap_congr_point f q qx hq)).symm
   simpa only [CommRingCat.hom_comp, RingHom.comp_assoc, qx] using
-    congrArg CommRingCat.Hom.hom hfacOpen
+    congrArg CommRingCat.Hom.hom hfac
 
-/-- Compatibility over the base, restated as an equality of morphisms of stalks. -/
-lemma localHom_compat
+/-- Compatibility of a homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` with the maps from the local ring of the
+base, as an equality of morphisms. -/
+lemma stalkMap_comp_eq_stalkSpecializes_comp_stalkMap
     {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
     {s : S} (x : X) (y : Y) (hx : pX x = s) (hy : pY y = s)
     (phi : Y.presheaf.stalk y →+* X.presheaf.stalk x)
@@ -226,9 +203,9 @@ lemma localHom_compat
       CommRingCat.hom_ext hphiS
     _ = _ := by rw [← htransport, Category.assoc]
 
-/-- A compatible local homomorphism is induced by a morphism on an open neighbourhood when the
-target is locally of finite type over the base and the germ map of the source is injective at
-the point. -/
+/-- Let `Y` be locally of finite type over `S` and let the germs of `X` at `x` be injective. A local
+homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` over the local ring of `S` is given by a morphism over `S` from an
+open neighbourhood of `x` to `Y`. -/
 lemma exists_open_morphism_inducing_localHom_of_isGermInjectiveAt
     {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)
     (s : S) (x : X) (y : Y) (hx : pX x = s) (hy : pY y = s)
@@ -249,12 +226,12 @@ lemma exists_open_morphism_inducing_localHom_of_isGermInjectiveAt
   let φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x := CommRingCat.ofHom phi
   have : IsLocalHom φ.hom := hphi
   obtain ⟨U, hxU, f, hspec, hf⟩ := spread_out_of_isGermInjective pX pY (hx.trans hy.symm) φ
-    (localHom_compat pX pY x y hx hy phi hphiS)
-  exact ⟨U, hxU, f, hf, finish_local_extension_of_spec_eq pX pY x y φ hphi U hxU f hspec hf⟩
+    (stalkMap_comp_eq_stalkSpecializes_comp_stalkMap pX pY x y hx hy phi hphiS)
+  exact ⟨U, hxU, f, hf, stalkMap_eq_of_specMap_comp_fromSpecStalk_eq φ hphi hxU f hspec⟩
 
-/-- A compatible local homomorphism is induced by a morphism on an open neighbourhood when the
-target is locally of finite type and the source is reduced with finitely many irreducible
-components. -/
+/-- **Stacks 0BX6.** Let `Y` be locally of finite type over `S` and `X` reduced with finitely many
+irreducible components. A local homomorphism `𝒪_{Y,y} → 𝒪_{X,x}` over the local ring of `S` is given
+by a morphism over `S` from an open neighbourhood of `x` to `Y`. -/
 @[stacks 0BX6 "local_extension", ega "I 6.5.1" "(ii), X reduced case"]
 lemma exists_open_morphism_inducing_localHom_of_isReduced
     {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S)

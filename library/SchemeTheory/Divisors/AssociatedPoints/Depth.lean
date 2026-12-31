@@ -2,45 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/Depth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Reflexive
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Mathlib.Topology.Sheaves.CommRingCat
+public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
+public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
 public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
 public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
-public import SchemeTheory.CohomologyOfSchemes.CoherentTFAE.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.Stalk
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 
 /-!
-# An isomorphism criterion from depth and associated points
+# Isomorphisms of modules on stalks
 
-Let `f : F ⟶ G` be a map of quasi-coherent modules on a locally Noetherian scheme, with `F`
-coherent. If at every point the induced map on stalks is an isomorphism, or else the stalk of
-`F` has depth at least two and the point is not associated to `G`, then `f` is an isomorphism.
+## Main definitions
+
+* `AlgebraicGeometry.schemeStalkLinearEquiv`: the linear equivalence on stalks given by an
+  isomorphism of `𝒪_X`-modules.
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_of_stalk_isIso_or_depth_two_and_not_associated` is the criterion.
-
-## Implementation notes
-
-The stalk map is the morphism of additive groups induced by the map of sheaves of modules; its
-source carries the canonical module structure over the local ring at the point. Both sides are
-read on an affine open: the stalk is the localization of the module of sections, so the
-hypothesis becomes the corresponding module-theoretic alternative at each prime, and
-`bijective_of_bijective_localized_or_depth_two_and_notMem_associatedPrimes` applies. A map of
-sheaves whose stalk maps are all bijective is an isomorphism.
+* `AlgebraicGeometry.isIso_of_stalk_isIso_or_depth_two_and_not_associated`: a map from a coherent to
+  a quasi-coherent module is an isomorphism if at each point it is one on stalks, or the source has
+  depth at least two and the point is not associated to the target.
 
 ## References
 
 * [Stacks Project, Tag 0AVM](https://stacks.math.columbia.edu/tag/0AVM)
-* [Stacks Project, Tag 00LI](https://stacks.math.columbia.edu/tag/00LI)
 -/
 
 @[expose] public section
 
 open CategoryTheory Opposite TopologicalSpace
+open DCAG.ModuleStalkSpecialization (germₗ isLocalizedModule_germₗ isUnit_smul_stalk
+  sectionsStalkModule)
 
 universe u
 
@@ -57,66 +58,19 @@ private noncomputable def affineSectionsMapLinear {X : Scheme.{u}} {F G : X.Modu
   map_smul' := fun r s => map_smul _ r s
 
 /-- The map on stalks induced by a map of `𝒪_X`-modules, as a linear map over the local ring. -/
-public noncomputable def schemeStalkLinearMap {X : Scheme.{u}} {F G : X.Modules} (f : F ⟶ G)
-    (x : X) :
-    letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) F.val x
-    letI : Module (X.presheaf.stalk x) (G.presheaf.stalk x) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) G.val x
-    F.presheaf.stalk x →ₗ[X.presheaf.stalk x] G.presheaf.stalk x := by
-  letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) F.val x
-  letI : Module (X.presheaf.stalk x) (G.presheaf.stalk x) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) G.val x
-  refine
-    { toFun := ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map f.mapPresheaf)
-      map_add' := map_add _
-      map_smul' := ?_ }
-  intro a m
-  obtain ⟨U, hxU, r, rfl⟩ := X.presheaf.exists_germ_eq a
-  obtain ⟨V, hxV, s, rfl⟩ := F.presheaf.exists_germ_eq m
-  let W : X.Opens := U ⊓ V
-  have hxW : x ∈ W := ⟨hxU, hxV⟩
-  let rW : Γ(X, W) := X.presheaf.map (homOfLE inf_le_left).op r
-  let sW : Γ(F, W) := F.presheaf.map (homOfLE inf_le_right).op s
-  rw [← X.presheaf.germ_res_apply (homOfLE inf_le_left) x hxW r,
-    ← F.presheaf.germ_res_apply (homOfLE inf_le_right) x hxW s]
-  have hF : X.presheaf.germ W x hxW rW • F.presheaf.germ W x hxW sW =
-      F.presheaf.germ W x hxW (rW • sW) :=
-    (PresheafOfModules.germ_smul F.val x W hxW rW sW).symm
-  rw [hF]
-  have hnat (t : Γ(F, W)) :
-      ConcreteCategory.hom ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map f.mapPresheaf)
-          (F.presheaf.germ W x hxW t) =
-        G.presheaf.germ W x hxW (f.app W t) := by
-    simpa only [TopCat.Presheaf.stalkFunctor_obj, Scheme.Modules.mapPresheaf_app] using
-      TopCat.Presheaf.stalkFunctor_map_germ_apply W x hxW f.mapPresheaf t
-  rw [hnat, f.app_smul]
-  have hG : G.presheaf.germ W x hxW (rW • f.app W sW) =
-      X.presheaf.germ W x hxW rW • G.presheaf.germ W x hxW (f.app W sW) :=
-    PresheafOfModules.germ_smul G.val x W hxW rW (f.app W sW)
-  rw [hG, hnat]
-  have hr : X.presheaf.germ W x hxW rW = X.presheaf.germ U x hxU r := by
-    dsimp [rW]
-    exact X.presheaf.germ_res_apply (homOfLE inf_le_left) x hxW r
-  rw [hr]
-  rfl
+private noncomputable abbrev schemeStalkLinearMap {X : Scheme.{u}} {F G : X.Modules} (f : F ⟶ G)
+    (x : X) : F.presheaf.stalk x →ₗ[X.presheaf.stalk x] G.presheaf.stalk x :=
+  DCAG.Modules.stalkLinearMap f.val
 
-/-- **The stalk map of an isomorphism of `𝒪_X`-modules, as a linear equivalence** over the local
-ring at the point. The stalk functor is a functor, so it takes the isomorphism to an isomorphism
-of abelian groups, which is a bijection; `AlgebraicGeometry.schemeStalkLinearMap` supplies the
-linearity. -/
-public noncomputable def schemeStalkLinearEquiv {X : Scheme.{u}} {F G : X.Modules} (e : F ≅ G)
+/-- The map on stalks of an isomorphism of `𝒪_X`-modules, as a linear equivalence over the local
+ring. -/
+noncomputable def schemeStalkLinearEquiv {X : Scheme.{u}} {F G : X.Modules} (e : F ≅ G)
     (x : X) :
     F.presheaf.stalk x ≃ₗ[X.presheaf.stalk x] G.presheaf.stalk x :=
   haveI : IsIso e.hom.mapPresheaf := by
     change IsIso ((Scheme.Modules.toPresheaf X).map e.hom)
     infer_instance
-  LinearEquiv.ofBijective (schemeStalkLinearMap e.hom x)
+  LinearEquiv.ofBijective (DCAG.Modules.stalkLinearMap e.hom.val)
     (ConcreteCategory.bijective_of_isIso
       ((TopCat.Presheaf.stalkFunctor Ab.{u} x).map e.hom.mapPresheaf))
 
@@ -128,12 +82,12 @@ private lemma schemeStalkLinearMap_germ {X : Scheme.{u}} {F G : X.Modules} (f : 
   TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx f.mapPresheaf s
 
 /-- The germ map intertwines the map on sections with the map on stalks. -/
-private lemma affineGerm_map {X : Scheme.{u}} {F G : X.Modules} (f : F ⟶ G) (U : X.Opens)
-    (s : Γ(F, U)) (x : X) (hx : x ∈ U) :
+private lemma germₗ_affineSectionsMapLinear {X : Scheme.{u}} {F G : X.Modules} (f : F ⟶ G)
+    (U : X.Opens) (s : Γ(F, U)) (x : X) (hx : x ∈ U) :
     letI : Module Γ(X, U) Γ(F, U) := (F.val.obj (op U)).isModule
     letI : Module Γ(X, U) Γ(G, U) := (G.val.obj (op U)).isModule
-    affineGerm G U x hx ((affineSectionsMapLinear f U).toFun s) =
-      (schemeStalkLinearMap f x).toFun (affineGerm F U x hx s) := by
+    germₗ G hx ((affineSectionsMapLinear f U).toFun s) =
+      (schemeStalkLinearMap f x).toFun (germₗ F hx s) := by
   change G.presheaf.germ U x hx (ConcreteCategory.hom (f.val.app (op U)) s) =
     (schemeStalkLinearMap f x).toFun (F.presheaf.germ U x hx s)
   rw [schemeStalkLinearMap_germ]
@@ -145,7 +99,6 @@ private lemma isIso_stalkFunctor_map_iff_bijective_schemeStalkLinearMap {X : Sch
     IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map f.val)) ↔
       Function.Bijective (schemeStalkLinearMap f x).toFun := by
-  dsimp only [schemeStalkLinearMap]
   exact ConcreteCategory.isIso_iff_bijective _
 
 /-- On an affine open, bijectivity of the localized map on sections at the prime of `x` is
@@ -161,8 +114,8 @@ private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme
     letI : Module (X.presheaf.stalk x) (G.presheaf.stalk x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) G.val x
-    letI : Module Γ(X, U) (F.presheaf.stalk x) := affineStalkModule F U x hx
-    letI : Module Γ(X, U) (G.presheaf.stalk x) := affineStalkModule G U x hx
+    letI : Module Γ(X, U) (F.presheaf.stalk x) := sectionsStalkModule F hx
+    letI : Module Γ(X, U) (G.presheaf.stalk x) := sectionsStalkModule G hx
     letI : Algebra Γ(X, U) (X.presheaf.stalk x) := (X.presheaf.germ U x hx).hom.toAlgebra
     letI : IsScalarTower Γ(X, U) (X.presheaf.stalk x) (F.presheaf.stalk x) :=
       IsScalarTower.of_algebraMap_smul fun _ _ => rfl
@@ -181,17 +134,17 @@ private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme
   let : Module (X.presheaf.stalk x) (G.presheaf.stalk x) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) G.val x
-  let : Module R (F.presheaf.stalk x) := affineStalkModule F U x hx
-  let : Module R (G.presheaf.stalk x) := affineStalkModule G U x hx
+  let : Module R (F.presheaf.stalk x) := sectionsStalkModule F hx
+  let : Module R (G.presheaf.stalk x) := sectionsStalkModule G hx
   let : Algebra R (X.presheaf.stalk x) := (X.presheaf.germ U x hx).hom.toAlgebra
   let : IsScalarTower R (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : IsScalarTower R (X.presheaf.stalk x) (G.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let gF := affineGerm F U x hx
-  let gG := affineGerm G U x hx
-  have hlocF : IsLocalizedModule p.primeCompl gF := affineGerm_isLocalized F U hU x hx
-  have hlocG : IsLocalizedModule p.primeCompl gG := affineGerm_isLocalized G U hU x hx
+  let gF := germₗ F hx
+  let gG := germₗ G hx
+  have hlocF : IsLocalizedModule p.primeCompl gF := isLocalizedModule_germₗ F hU hx
+  have hlocG : IsLocalizedModule p.primeCompl gG := isLocalizedModule_germₗ G hU hx
   let eF := IsLocalizedModule.linearEquiv p.primeCompl
     (LocalizedModule.mkLinearMap p.primeCompl M) gF
   let eG := IsLocalizedModule.linearEquiv p.primeCompl
@@ -209,7 +162,7 @@ private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme
         exact (schemeStalkLinearMap f x).map_smul ((X.presheaf.germ U x hx).hom r) z }
   have hjk : eG.toLinearMap ∘ₗ locfR = stalkf ∘ₗ eF.toLinearMap := by
     refine IsLocalizedModule.ext p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
-      (map_unit := affineGerm_map_units G U hU x hx) ?_
+      (map_unit := isUnit_smul_stalk G hU hx) ?_
     ext m
     change eG (locf ((LocalizedModule.mkLinearMap p.primeCompl M) m)) =
       stalkf (eF ((LocalizedModule.mkLinearMap p.primeCompl M) m))
@@ -220,7 +173,7 @@ private lemma localized_section_map_bijective_of_stalk_map_bijective {X : Scheme
         (LocalizedModule.mkLinearMap p.primeCompl M)
         (LocalizedModule.mkLinearMap p.primeCompl N) φ m
     rw [hmap, IsLocalizedModule.linearEquiv_apply, IsLocalizedModule.linearEquiv_apply]
-    exact affineGerm_map f U m x hx
+    exact germₗ_affineSectionsMapLinear f U m x hx
   have heq : (fun z => eG (locf (eF.symm z))) = (schemeStalkLinearMap f x).toFun := by
     funext z
     have hz := LinearMap.congr_fun hjk (eF.symm z)
@@ -255,7 +208,7 @@ private lemma affine_depth_two_iff_localized {X : Scheme.{u}} [IsLocallyNoetheri
   let : Module T N :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val x
-  let : Module R N := affineStalkModule F U x hx
+  let : Module R N := sectionsStalkModule F hx
   let : Algebra R T := (X.presheaf.germ U x hx).hom.toAlgebra
   let : IsScalarTower R T N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   let : IsLocalization.AtPrime T p := hU.isLocalization_stalk ⟨x, hx⟩
@@ -271,11 +224,11 @@ private lemma affine_depth_two_iff_localized {X : Scheme.{u}} [IsLocallyNoetheri
   let : IsScalarTower R S N := IsScalarTower.of_algebraMap_smul fun r n => by
     change algebraMap S T (algebraMap R S r) • n = algebraMap R T r • n
     rw [hcomp]
-  have hlocM : IsLocalizedModule p.primeCompl (affineGerm F U x hx) :=
-    affineGerm_isLocalized F U hU x hx
+  have hlocM : IsLocalizedModule p.primeCompl (germₗ F hx) :=
+    isLocalizedModule_germₗ F hU hx
   let eM : LocalizedModule p.primeCompl M ≃ₗ[R] N :=
     IsLocalizedModule.linearEquiv p.primeCompl (LocalizedModule.mkLinearMap p.primeCompl M)
-      (affineGerm F U x hx)
+      (germₗ F hx)
   let eM' : LocalizedModule p.primeCompl M ≃ₗ[S] N :=
     eM.extendScalarsOfIsLocalization p.primeCompl S
   have hdepthM : Module.depth S (IsLocalRing.maximalIdeal S)
@@ -380,12 +333,7 @@ private theorem isIso_of_bijective_schemeStalkLinearMap {X : Scheme.{u}} {F G : 
 isomorphism if, at every point, it is an isomorphism on stalks, or the source stalk has depth at
 least two and the point is not associated to the target.
 
-The clause on associated points is what settles the degenerate case, and it cannot be dropped:
-Tag 00LI sets `depth_I(M) = ∞` when `IM = M`, hence `⊤` for `M = 0`
-(`Module.depth_eq_top_of_subsingleton`), so for `F = 0` and `G` nonzero the alternative
-`depth(F_x) ≥ 2` holds at every point on its own while `0 ⟶ G` is not an isomorphism. See
-`AlgebraicGeometry.isIso_of_stalk_isIso_or_depth_two_and_not_associated_of_isTorsionFree`, which
-is the integral, torsion-free case of Tag 0AVS, and the counterexample recorded alongside it. -/
+The condition on associated points is needed: for `F = 0` the depth is `⊤` at every point. -/
 @[stacks 0AVM]
 theorem isIso_of_stalk_isIso_or_depth_two_and_not_associated {X : Scheme.{u}}
     [IsLocallyNoetherian X] {F G : X.Modules} [F.IsQuasicoherent] [G.IsQuasicoherent]

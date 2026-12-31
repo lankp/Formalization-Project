@@ -2,30 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/OffDiagonalStepOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.OffDiagonalClosure
 
 /-!
-# The self-intersection of a proper extension inside `X ×_Y X`
+# The self-intersection of a proper extension
 
-Let `π : X ⟶ Y` be separated, `V ⊆ X` open and `ψ : V ⟶ U` proper over `Y`, with `U ⟶ Y`
-separated. The points of `X ×_Y X` with first coordinate in `V` form the open subspace
-`V ×_Y X`, and inside it the image of `V ×_U V` is closed, because `V ×_U V ⟶ V ×_Y X` is proper.
-This is Lemma 1 of the repaired proof of Stacks 0F4B: a point of `X ×_Y X` in the closure of a
-subset of the image of `V ×_U V` whose first coordinate lies in `V` lies in that image.
+Let `π : X ⟶ Y` be separated, `ι : V ⟶ X` an open immersion and `ψ : V ⟶ U` proper over `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isPullback_pullbackMap_ι_fst`: `V ×_Y X` is the inverse image of `V`
-  under the first projection of `X ×_Y X`.
-* `AlgebraicGeometry.Space.isProper_pullbackMap_of_isProper`: `V ×_U V ⟶ V ×_Y X` is proper.
-* `AlgebraicGeometry.Space.mem_range_of_mem_closure_of_fst_mem`: Lemma 1.
+* `AlgebraicGeometry.Space.isProper_pullbackMap_of_isProper`: `V ×_U V ⟶ V ×_Y X` is proper
+* `AlgebraicGeometry.Space.mem_range_of_mem_closure_of_fst_mem`: the image of `V ×_U V` in `X ×_Y X`
+  is closed among the points with first coordinate in `V`
 
 ## References
 
@@ -42,8 +35,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **`V ×_Y X` is the inverse image of `V` in `X ×_Y X`.** For a morphism `ι : V ⟶ X`, the
-comparison `V ×_Y X ⟶ X ×_Y X` is the base change of `ι` along the first projection. -/
+/-- The morphism `V ×_Y X ⟶ X ×_Y X` is the base change of `ι : V ⟶ X` along the first projection.
+-/
 theorem isPullback_pullbackMap_ι_fst {V X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (ι : V ⟶ X)
     (π : X ⟶ Y) :
     IsPullback (pullback.map (ι ≫ π) π π π ι (𝟙 X) (𝟙 Y) (by simp) (by simp))
@@ -51,10 +44,8 @@ theorem isPullback_pullbackMap_ι_fst {V X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   IsPullback.of_right (by simpa using (IsPullback.of_hasPullback (ι ≫ π) π).flip)
     (by simp) (IsPullback.of_hasPullback π π).flip
 
-/-- **The self-intersection of a proper extension is proper over `V ×_Y X`.** If `ψ : V ⟶ U` is
-proper, `ι : V ⟶ X`, `ψ ≫ q = ι ≫ π` and `π` is separated, then `V ×_U V ⟶ V ×_Y X`,
-`(v, v') ↦ (v, ι v')`, is proper: its composite with the first projection is the base change of
-`ψ`, and that projection is separated (Stacks 04NX). -/
+/-- Let `ψ : V ⟶ U` be proper, `π : X ⟶ Y` separated, and `ψ ≫ q = ι ≫ π`.  Then `V ×_U V ⟶ V ×_Y
+X`, `(v, v') ↦ (v, ι v')`, is proper. -/
 theorem isProper_pullbackMap_of_isProper {V U X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -73,10 +64,9 @@ section PointTopology
 
 attribute [local instance] pointTopology
 
-/-- **Lemma 1 of the repaired proof of Stacks 0F4B.** In the situation of
-`AlgebraicGeometry.Space.isProper_pullbackMap_of_isProper`, with `ι` an open immersion, let `O`
-be a set of points of `X ×_Y X` lying in the image of `V ×_U V`. Then every point of the closure
-of `O` whose first coordinate lies in `V` lies in the image of `V ×_U V`. -/
+/-- Let `ψ : V ⟶ U` be proper, `π : X ⟶ Y` separated, `ι : V ⟶ X` an open immersion, and `ψ ≫ q = ι
+≫ π`. Let `O` be a set of points of `X ×_Y X` in the image of `V ×_U V`.  A point of the closure of
+`O` with first coordinate in `V` lies in this image. -/
 theorem mem_range_of_mem_closure_of_fst_mem {V U X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -125,5 +115,3 @@ theorem mem_range_of_mem_closure_of_fst_mem {V U X Y : (BigFppfOver B S hS)ᵒ�
 end PointTopology
 
 end AlgebraicGeometry.Space
-
-end

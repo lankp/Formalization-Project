@@ -7,6 +7,7 @@ module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHom
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Basic
+public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Induced.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Transport
 public import TopicsForDerivedCategoriesInGeometry.RelativelyQuasiPerfect.UpperShriekPullback
 
@@ -86,9 +87,22 @@ end Tensor
 def transformOverMapIso {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
     {K K' : D B S hS (pullback g₁ g₂)} (e : K ≅ K') :
     transformOver g₁ g₂ K ≅ transformOver g₁ g₂ K' :=
-  Functor.isoWhiskerLeft (pull (pullback.fst g₁ g₂))
-    (Functor.isoWhiskerRight ((tensor (pullback g₁ g₂)).flip.mapIso e)
-      (push (pullback.snd g₁ g₂)))
+  spanTransformMapIso _ _ e
+
+/-- The isomorphism of transforms induced by an isomorphism of kernels is the transformation induced
+by its morphism. -/
+@[simp]
+theorem transformOverMapIso_hom {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
+    {K K' : D B S hS (pullback g₁ g₂)} (e : K ≅ K') :
+    (transformOverMapIso g₁ g₂ e).hom = transformOverMap g₁ g₂ e.hom :=
+  rfl
+
+/-- An isomorphism of kernels on `Y₁ ×_Z Y₂` induces an isomorphism of transforms. -/
+instance instIsIsoTransformOverMap {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
+    {K K' : D B S hS (pullback g₁ g₂)} (w : K ⟶ K') [IsIso w] :
+    IsIso (transformOverMap g₁ g₂ w) := by
+  rw [← asIso_hom w, ← transformOverMapIso_hom]
+  infer_instance
 
 section Mono
 

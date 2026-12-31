@@ -2,21 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/AssociatedSheaf/TensorNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 public import Preliminaries.SheavesOfModules.AssociatedSheaf.Tensor
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
 
 /-!
-# Construction (3) commutes with the tensor product naturally
+# Naturality of the tensor product of associated sheaves
 
-The comparison `ℱ_{M ⊗_R N} ≅ ℱ_M ⊗_{𝒪_X} ℱ_N` of construction (3) of Stacks 01BH with the tensor
-product is natural in `M` and in `N`, already at the level of presheaves.
+## Main results
+
+* `DCAG.AssociatedSheaf.assocTensorIso_naturality_left`: the isomorphism `ℱ_{M ⊗ N} ≅ ℱ_M ⊗ ℱ_N` is
+  natural in `M`.
+* `DCAG.AssociatedSheaf.assocTensorIso_naturality_right`: the isomorphism `ℱ_{M ⊗ N} ≅ ℱ_M ⊗ ℱ_N` is
+  natural in `N`.
 
 ## References
 
@@ -45,7 +47,8 @@ attribute [local implicit_reducible] structureSheafRing
 
 variable (X : RingedSpace.{u, u}) {R : Type u} [CommRing R] (α : R →+* X.presheaf.obj (op ⊤))
 
-/-- Two additive maps out of `A ⊗ (M ⊗ N)` agree if they agree on elements `a ⊗ (m ⊗ n)`. -/
+/-- Two additive maps out of `A ⊗ (M ⊗ N)` are equal if they are equal on the elements `a ⊗ (m ⊗
+n)`. -/
 private theorem apply_eq_of_tmul_tmul {R S A M N G F : Type*} [CommSemiring R] [CommSemiring S]
     [AddCommMonoid A] [Module S A] [AddCommMonoid M] [AddCommMonoid N] [Module R M] [Module R N]
     [Module S (TensorProduct R M N)] [AddCommMonoid G]
@@ -61,38 +64,40 @@ private theorem apply_eq_of_tmul_tmul {R S A M N G F : Type*} [CommSemiring R] [
     | add z w hz hw => rw [TensorProduct.tmul_add, map_add, map_add, hz, hw]
     | tmul m n => exact h a m n
 
-public theorem associatedPresheafTensorIso_naturality_left {M M' : ModuleCat.{u} R}
+/-- The isomorphism `associatedPresheafTensorIso` is natural in `M`. -/
+theorem associatedPresheafTensorIso_naturality_left {M M' : ModuleCat.{u} R}
     (f : M ⟶ M') (N : ModuleCat.{u} R) :
     letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
       PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
     (associatedPresheafFunctor X α).map (f ▷ N) ≫ (associatedPresheafTensorIso X α M' N).hom =
       (associatedPresheafTensorIso X α M N).hom ≫
         ((associatedPresheafFunctor X α).map f ▷ associatedPresheaf X α N) := by
-  refine PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  refine PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   let := ((globalSectionsMap X α).app U).hom.toAlgebra
   let : Module ↑((constantRingPresheaf X R).obj U) (TensorProduct R M N) :=
     ((constantModulePresheaf X (M ⊗ N)).obj U).isModule
   refine apply_eq_of_tmul_tmul _ _ ?_ x
-  exact fun _ _ _ => rfl
+  exact fun _ _ _ ↦ rfl
 
-public theorem associatedPresheafTensorIso_naturality_right (M : ModuleCat.{u} R)
+/-- The isomorphism `associatedPresheafTensorIso` is natural in `N`. -/
+theorem associatedPresheafTensorIso_naturality_right (M : ModuleCat.{u} R)
     {N N' : ModuleCat.{u} R} (g : N ⟶ N') :
     letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
       PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
     (associatedPresheafFunctor X α).map (M ◁ g) ≫ (associatedPresheafTensorIso X α M N').hom =
       (associatedPresheafTensorIso X α M N).hom ≫
         (associatedPresheaf X α M ◁ (associatedPresheafFunctor X α).map g) := by
-  refine PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
+  refine PresheafOfModules.hom_ext fun U ↦ ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
   let := ((globalSectionsMap X α).app U).hom.toAlgebra
   let : Module ↑((constantRingPresheaf X R).obj U) (TensorProduct R M N') :=
     ((constantModulePresheaf X (M ⊗ N')).obj U).isModule
   let : Module ↑((constantRingPresheaf X R).obj U) (TensorProduct R M N) :=
     ((constantModulePresheaf X (M ⊗ N)).obj U).isModule
   refine apply_eq_of_tmul_tmul _ _ ?_ x
-  exact fun _ _ _ => rfl
+  exact fun _ _ _ ↦ rfl
 
-/-- The comparison `associatedSheafTensorIso` without its last factor `sheafTensorObjIso`: it lands
-in Mathlib's sheafification of the tensor presheaf of `ℱ_M` and `ℱ_N`. -/
+/-- The isomorphism of `ℱ_{M ⊗ N}` with the sheafification of the presheaf tensor product of `ℱ_M`
+and `ℱ_N`. -/
 private def sheafifyTensorIso (M N : ModuleCat.{u} R) :
     associatedSheaf X α (M ⊗ N) ≅
       (DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
@@ -104,7 +109,7 @@ private def sheafifyTensorIso (M N : ModuleCat.{u} R) :
     DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso X.presheaf
       (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N)
 
-/-- `associatedSheafTensorIso` is `sheafifyTensorIso` followed by the sealed comparison
+/-- The isomorphism `associatedSheafTensorIso` is the composition of `sheafifyTensorIso` with
 `sheafificationIso`. -/
 private theorem associatedSheafTensorIso_hom (M N : ModuleCat.{u} R) :
     (associatedSheafTensorIso X α M N).hom = (sheafifyTensorIso X α M N).hom ≫
@@ -113,8 +118,63 @@ private theorem associatedSheafTensorIso_hom (M N : ModuleCat.{u} R) :
           (associatedSheaf X α M).val (associatedSheaf X α N).val) :=
   rfl
 
-/-- Naturality in the first variable of the comparison `associatedSheafTensorIso` before its last
-factor `sheafTensorObjIso`: the square of Mathlib's sheafifications of tensor presheaves. -/
+/-- The morphism from `ℱ_M`, as a presheaf, to its sheafification is natural in `M`. -/
+private theorem toSheafify_app_map {M M' : ModuleCat.{u} R} (f : M ⟶ M')
+    (U : (TopologicalSpace.Opens X.carrier)ᵒᵖ) (m : (associatedPresheaf X α M).obj U) :
+    PresheafOfModules.Hom.app (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
+        (structureSheafRing X).property (associatedPresheaf X α M')) U
+        (PresheafOfModules.Hom.app ((associatedPresheafFunctor X α).map (X := M) (Y := M') f) U m) =
+      PresheafOfModules.Hom.app ((SheafOfModules.forget (structureSheafRing X) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).map
+        (X := (associatedSheafFunctor.{u, u} X α).obj M)
+        (Y := (associatedSheafFunctor.{u, u} X α).obj M')
+        ((associatedSheafFunctor.{u, u} X α).map (X := M) (Y := M') f)) U
+        (PresheafOfModules.Hom.app (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
+          (structureSheafRing X).property (associatedPresheaf X α M)) U m) :=
+  congrArg
+    (fun φ : associatedPresheaf X α M ⟶
+      (SheafOfModules.forget (structureSheafRing X) ⋙
+        PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
+        ((associatedSheafFunctor.{u, u} X α).obj M') ↦ PresheafOfModules.Hom.app φ U m)
+    ((DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction X.presheaf
+      (structureSheafRing X).property).unit.naturality
+      (X := associatedPresheaf X α M) (Y := associatedPresheaf X α M')
+      ((associatedPresheafFunctor X α).map (X := M) (Y := M') f))
+
+/-- The morphism `tensorUnitMap` is natural in the first module. -/
+private theorem commSq_tensorUnitMap_left {M M' : ModuleCat.{u} R} (f : M ⟶ M')
+    (N : ModuleCat.{u} R) :
+    letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
+      PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
+    CommSq
+      ((associatedPresheafFunctor X α).map (X := M) (Y := M') f ▷ associatedPresheaf X α N)
+      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
+        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N))
+      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
+        (structureSheafRing X).property (associatedPresheaf X α M') (associatedPresheaf X α N))
+      ((SheafOfModules.forget (structureSheafRing X) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).map
+          (X := (associatedSheafFunctor.{u, u} X α).obj M)
+          (Y := (associatedSheafFunctor.{u, u} X α).obj M')
+          ((associatedSheafFunctor.{u, u} X α).map (X := M) (Y := M') f) ▷
+        (SheafOfModules.forget (structureSheafRing X) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
+          ((associatedSheafFunctor.{u, u} X α).obj N)) := by
+  let : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
+    PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
+  refine ⟨PresheafOfModules.hom_ext fun sectionObj ↦
+    ModuleCat.tensor_ext (R := X.presheaf.obj sectionObj)
+      (M := (associatedPresheaf X α M).obj sectionObj)
+      (N := (associatedPresheaf X α N).obj sectionObj) fun leftSection rightSection ↦ ?_⟩
+  exact congrArg
+    (fun value : ((associatedSheafFunctor.{u, u} X α).obj M').val.obj sectionObj ↦
+      TensorProduct.tmul (X.presheaf.obj sectionObj) value
+      (PresheafOfModules.Hom.app
+        (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
+          (structureSheafRing X).property (associatedPresheaf X α N)) sectionObj rightSection))
+    (toSheafify_app_map X α f sectionObj leftSection)
+
+/-- The isomorphism `sheafifyTensorIso` is natural in `M`. -/
 private theorem sheafifyTensorIso_naturality_left {M M' : ModuleCat.{u} R}
     (f : M ⟶ M') (N : ModuleCat.{u} R) :
     letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
@@ -140,51 +200,15 @@ private theorem sheafifyTensorIso_naturality_left {M M' : ModuleCat.{u} R}
               ((associatedSheafFunctor.{u, u} X α).obj N)) := by
   let : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
     PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
-  have hT : CommSq
-      ((associatedPresheafFunctor X α).map (X := M) (Y := M') f ▷ associatedPresheaf X α N)
-      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
-        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N))
-      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
-        (structureSheafRing X).property (associatedPresheaf X α M') (associatedPresheaf X α N))
-      ((SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).map
-          (X := (associatedSheafFunctor.{u, u} X α).obj M)
-          (Y := (associatedSheafFunctor.{u, u} X α).obj M')
-          ((associatedSheafFunctor.{u, u} X α).map (X := M) (Y := M') f) ▷
-        (SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
-          ((associatedSheafFunctor.{u, u} X α).obj N)) := by
-    refine ⟨PresheafOfModules.hom_ext fun sectionObj =>
-      ModuleCat.tensor_ext (R := X.presheaf.obj sectionObj)
-        (M := (associatedPresheaf X α M).obj sectionObj)
-        (N := (associatedPresheaf X α N).obj sectionObj) fun leftSection rightSection => ?_⟩
-    have unitNaturality :=
-      (DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction X.presheaf
-        (structureSheafRing X).property).unit.naturality
-        (X := associatedPresheaf X α M) (Y := associatedPresheaf X α M')
-        ((associatedPresheafFunctor X α).map (X := M) (Y := M') f)
-    have sectionNaturality := congrArg
-      (fun morphism : associatedPresheaf X α M ⟶
-        (SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
-          ((associatedSheafFunctor.{u, u} X α).obj M') =>
-        PresheafOfModules.Hom.app morphism sectionObj leftSection) unitNaturality
-    exact congrArg
-      (fun value : ((associatedSheafFunctor.{u, u} X α).obj M').val.obj sectionObj =>
-        TensorProduct.tmul (X.presheaf.obj sectionObj) value
-        (PresheafOfModules.Hom.app
-          (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
-            (structureSheafRing X).property (associatedPresheaf X α N)) sectionObj rightSection))
-      sectionNaturality
+  have hT := commSq_tensorUnitMap_left X α f N
   exact (((CommSq.mk (associatedPresheafTensorIso_naturality_left X α f N)).map
     (DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property)).vert_comp
     (hT.map (DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property))).w
 
-/-- **Naturality of `associatedSheafTensorIso` in the first variable**, with the tensor product
-bifunctor of sheaves of modules on the right. -/
-public theorem assocTensorIso_naturality_left {M M' : ModuleCat.{u} R}
+/-- The isomorphism `ℱ_{M ⊗ N} ≅ ℱ_M ⊗ ℱ_N` is natural in `M`. -/
+theorem assocTensorIso_naturality_left {M M' : ModuleCat.{u} R}
     (f : M ⟶ M') (N : ModuleCat.{u} R) :
     (associatedSheafFunctor.{u, u} X α).map (f ▷ N) ≫ (associatedSheafTensorIso X α M' N).hom =
       (associatedSheafTensorIso X α M N).hom ≫
@@ -196,8 +220,41 @@ public theorem assocTensorIso_naturality_left {M M' : ModuleCat.{u} R}
       (congrArg (_ ≫ ·) ((DCAG.SheafOfModules.Tensor.sheafificationIso
         ⟨X.presheaf, X.IsSheaf⟩).hom.naturality _)).trans (Category.assoc _ _ _).symm
 
-/-- Naturality in the second variable of the comparison `associatedSheafTensorIso` before its last
-factor `sheafTensorObjIso`: the square of Mathlib's sheafifications of tensor presheaves. -/
+/-- The morphism `tensorUnitMap` is natural in the second module. -/
+private theorem commSq_tensorUnitMap_right (M : ModuleCat.{u} R) {N N' : ModuleCat.{u} R}
+    (g : N ⟶ N') :
+    letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
+      PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
+    CommSq
+      (associatedPresheaf X α M ◁ (associatedPresheafFunctor X α).map (X := N) (Y := N') g)
+      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
+        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N))
+      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
+        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N'))
+      ((SheafOfModules.forget (structureSheafRing X) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
+          ((associatedSheafFunctor.{u, u} X α).obj M) ◁
+        (SheafOfModules.forget (structureSheafRing X) ⋙
+          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).map
+          (X := (associatedSheafFunctor.{u, u} X α).obj N)
+          (Y := (associatedSheafFunctor.{u, u} X α).obj N')
+          ((associatedSheafFunctor.{u, u} X α).map (X := N) (Y := N') g)) := by
+  let : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
+    PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
+  refine ⟨PresheafOfModules.hom_ext fun sectionObj ↦
+    ModuleCat.tensor_ext (R := X.presheaf.obj sectionObj)
+      (M := (associatedPresheaf X α M).obj sectionObj)
+      (N := (associatedPresheaf X α N).obj sectionObj) fun leftSection rightSection ↦ ?_⟩
+  exact congrArg
+    (fun value : ((associatedSheafFunctor.{u, u} X α).obj N').val.obj sectionObj ↦
+      TensorProduct.tmul (X.presheaf.obj sectionObj)
+      (PresheafOfModules.Hom.app
+        (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
+          (structureSheafRing X).property (associatedPresheaf X α M)) sectionObj leftSection)
+      value)
+    (toSheafify_app_map X α g sectionObj rightSection)
+
+/-- The isomorphism `sheafifyTensorIso` is natural in `N`. -/
 private theorem sheafifyTensorIso_naturality_right (M : ModuleCat.{u} R) {N N' : ModuleCat.{u} R}
     (g : N ⟶ N') :
     letI : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
@@ -223,52 +280,15 @@ private theorem sheafifyTensorIso_naturality_right (M : ModuleCat.{u} R) {N N' :
             ((associatedSheafFunctor.{u, u} X α).map (X := N) (Y := N') g)) := by
   let : MonoidalCategory (PresheafOfModules.{u} (structureSheafRing X).obj) :=
     PresheafOfModulesOfCommRing.monoidalCategory (R := X.presheaf)
-  have hT : CommSq
-      (associatedPresheaf X α M ◁ (associatedPresheafFunctor X α).map (X := N) (Y := N') g)
-      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
-        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N))
-      (DCAG.SheafOfModules.TensorSheafification.tensorUnitMap X.presheaf
-        (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N'))
-      ((SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
-          ((associatedSheafFunctor.{u, u} X α).obj M) ◁
-        (SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).map
-          (X := (associatedSheafFunctor.{u, u} X α).obj N)
-          (Y := (associatedSheafFunctor.{u, u} X α).obj N')
-          ((associatedSheafFunctor.{u, u} X α).map (X := N) (Y := N') g)) := by
-    refine ⟨PresheafOfModules.hom_ext fun sectionObj =>
-      ModuleCat.tensor_ext (R := X.presheaf.obj sectionObj)
-        (M := (associatedPresheaf X α M).obj sectionObj)
-        (N := (associatedPresheaf X α N).obj sectionObj) fun leftSection rightSection => ?_⟩
-    have unitNaturality :=
-      (DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction X.presheaf
-        (structureSheafRing X).property).unit.naturality
-        (X := associatedPresheaf X α N) (Y := associatedPresheaf X α N')
-        ((associatedPresheafFunctor X α).map (X := N) (Y := N') g)
-    have sectionNaturality := congrArg
-      (fun morphism : associatedPresheaf X α N ⟶
-        (SheafOfModules.forget (structureSheafRing X) ⋙
-          PresheafOfModules.restrictScalars (𝟙 (structureSheafRing X).obj)).obj
-          ((associatedSheafFunctor.{u, u} X α).obj N') =>
-        PresheafOfModules.Hom.app morphism sectionObj rightSection) unitNaturality
-    exact congrArg
-      (fun value : ((associatedSheafFunctor.{u, u} X α).obj N').val.obj sectionObj =>
-        TensorProduct.tmul (X.presheaf.obj sectionObj)
-        (PresheafOfModules.Hom.app
-          (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
-            (structureSheafRing X).property (associatedPresheaf X α M)) sectionObj leftSection)
-        value)
-      sectionNaturality
+  have hT := commSq_tensorUnitMap_right X α M g
   exact (((CommSq.mk (associatedPresheafTensorIso_naturality_right X α M g)).map
     (DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property)).vert_comp
     (hT.map (DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property))).w
 
-/-- **Naturality of `associatedSheafTensorIso` in the second variable**, with the tensor product
-bifunctor of sheaves of modules on the right. -/
-public theorem assocTensorIso_naturality_right (M : ModuleCat.{u} R) {N N' : ModuleCat.{u} R}
+/-- The isomorphism `ℱ_{M ⊗ N} ≅ ℱ_M ⊗ ℱ_N` is natural in `N`. -/
+theorem assocTensorIso_naturality_right (M : ModuleCat.{u} R) {N N' : ModuleCat.{u} R}
     (g : N ⟶ N') :
     (associatedSheafFunctor.{u, u} X α).map (M ◁ g) ≫ (associatedSheafTensorIso X α M N').hom =
       (associatedSheafTensorIso X α M N).hom ≫

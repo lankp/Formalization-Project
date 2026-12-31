@@ -2,34 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/InverseImageArrow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
 public import Mathlib.CategoryTheory.Comma.Arrow
+public import Preliminaries.SheavesOnSpaces.Topologies.InverseImageRingedSpace
 
 /-!
-# Functoriality of the inverse-image ringed space on arrows
+# The inverse image of the structure sheaf of the target
 
-For a ringed space `S` and a continuous map `i : Z ⟶ S`, the ringed space
-`AlgebraicGeometry.RingedSpace.inverseImage S i` is `(Z, i⁻¹𝒪_S)`. This file makes it a functor on
-the arrow category of ringed spaces, sending `h : X ⟶ T` to `(X, h⁻¹𝒪_T)`, together with the
-identity-on-spaces unit `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)`, natural in the arrow.
+A morphism `h : X ⟶ T` of ringed spaces gives the ringed space `(X, h⁻¹𝒪_T)`. This is a functor on
+the arrows of ringed spaces, with a natural morphism `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSpace.inverseImageLift`: the universal property of `(Z, i⁻¹𝒪_S)`:
-  a morphism into it from a map of spaces and a map `𝒪_S ⟶ (g ≫ i)_* 𝒪_W`.
-* `AlgebraicGeometry.RingedSpace.inverseImageLiftOfHom`: the lift of a morphism of ringed spaces
-  whose underlying map factors through `i`.
-* `AlgebraicGeometry.RingedSpace.inverseImageArrow`: the functor `h ↦ (X, h⁻¹𝒪_T)` on
-  `Arrow RingedSpace`.
-* `AlgebraicGeometry.RingedSpace.inverseImageUnit`: the identity-on-spaces morphism
-  `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)` attached to `h : X ⟶ T`.
-* `AlgebraicGeometry.RingedSpace.inverseImageArrowUnit`: the natural transformation from the
-  source functor to it whose component at `h` is the identity on spaces with sheaf map adjoint to
-  `h^♯`.
+* `AlgebraicGeometry.RingedSpace.inverseImageLift`: the universal property of `(Z, i⁻¹𝒪_S)`, for a
+  continuous map `i : Z ⟶ S`.
+* `AlgebraicGeometry.RingedSpace.inverseImageLiftOfHom`: the lift of a morphism of ringed spaces to
+  `S` that factors through `i` on spaces.
+* `AlgebraicGeometry.RingedSpace.inverseImageArrow`: the functor `h ↦ (X, h⁻¹𝒪_T)`.
+* `AlgebraicGeometry.RingedSpace.inverseImageUnit`,
+  `AlgebraicGeometry.RingedSpace.inverseImageArrowUnit`: the morphism `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)`, and
+  its naturality.
 -/
 
 @[expose] public section
@@ -38,21 +35,10 @@ open CategoryTheory
 
 universe u
 
-namespace CategoryTheory.Adjunction
-
-/-- The transpose of the unit of an adjunction is the identity. -/
-theorem homEquiv_symm_unit_app {C : Type*} [Category* C] {D : Type*} [Category* D]
-    {L : C ⥤ D} {R : D ⥤ C} (adj : L ⊣ R) (X : C) :
-    (adj.homEquiv X (L.obj X)).symm (adj.unit.app X) = 𝟙 (L.obj X) := by
-  rw [Equiv.symm_apply_eq, Adjunction.homEquiv_unit, Functor.map_id]
-  exact (Category.comp_id _).symm
-
-end CategoryTheory.Adjunction
-
 namespace AlgebraicGeometry.RingedSpace
 
-/-- The morphism `W ⟶ (Z, i⁻¹𝒪_S)` given by a map of spaces `g : W ⟶ Z` and a map of sheaves of
-rings `𝒪_S ⟶ (g ≫ i)_* 𝒪_W`, through the pullback--pushforward adjunction. -/
+/-- The morphism `W ⟶ (Z, i⁻¹𝒪_S)` given by a continuous map `g : W ⟶ Z` and a map `𝒪_S ⟶ (g ≫ i)_*
+𝒪_W`. -/
 noncomputable def inverseImageLift (S : RingedSpace.{u, u}) {Z : TopCat.{u}}
     (i : Z ⟶ S.carrier) (W : RingedSpace.{u, u}) (g : W.carrier ⟶ Z)
     (k : S.sheaf ⟶ (TopCat.Sheaf.pushforward CommRingCat.{u} (g ≫ i)).obj W.sheaf) :
@@ -69,11 +55,10 @@ variable (S : RingedSpace.{u, u}) {Z : TopCat.{u}} (i : Z ⟶ S.carrier)
 /-- The underlying map of spaces of `AlgebraicGeometry.RingedSpace.inverseImageLift` is `g`. -/
 @[simp] theorem inverseImageLift_base : (inverseImageLift S i W g k).hom.base = g := rfl
 
-/-- The sheaf map of the lift followed by the projection `(Z, i⁻¹𝒪_S) ⟶ S` is the given map
-`k : 𝒪_S ⟶ (g ≫ i)_* 𝒪_W`. -/
+/-- The lift followed by the projection to `S` has sheaf map `k`. -/
 theorem inverseImageLift_comp_projection_c :
     (inverseImageLift S i W g k ≫ inverseImageProjection S i).hom.c = k.hom :=
-  congrArg (fun t => t.hom)
+  congrArg (fun t ↦ t.hom)
     (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i).homEquiv
       S.sheaf ((TopCat.Sheaf.pushforward CommRingCat.{u} g).obj W.sheaf)).apply_symm_apply k)
 
@@ -85,34 +70,34 @@ theorem comp_inverseImageLift {V : RingedSpace.{u, u}} (γ : V ⟶ W) :
           (⟨γ.hom.c⟩ : W.sheaf ⟶
             (TopCat.Sheaf.pushforward CommRingCat.{u} γ.hom.base).obj V.sheaf)) :=
   InducedCategory.hom_ext (PresheafedSpace.hext _ _ rfl (heq_of_eq
-    (congrArg (fun t => t.hom)
+    (congrArg (fun t ↦ t.hom)
       (Adjunction.homEquiv_naturality_right_symm
         (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i) k
         ((TopCat.Sheaf.pushforward CommRingCat.{u} g).map
           (⟨γ.hom.c⟩ : W.sheaf ⟶
             (TopCat.Sheaf.pushforward CommRingCat.{u} γ.hom.base).obj V.sheaf))).symm)))
 
-/-- The identity of the inverse-image ringed space is the lift of the unit of the
-pullback--pushforward adjunction. -/
+/-- The lift of the unit of the adjunction of pullback and pushforward is the identity. -/
 theorem inverseImageLift_eq_id :
     inverseImageLift S i (inverseImage S i) (𝟙 _)
         ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i).unit.app S.sheaf) =
       𝟙 (inverseImage S i) :=
   InducedCategory.hom_ext (PresheafedSpace.hext _ _ rfl (heq_of_eq
-    (congrArg (fun t => t.hom)
-      (Adjunction.homEquiv_symm_unit_app
-        (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i) S.sheaf))))
+    (congrArg (fun t ↦ t.hom)
+      ((Equiv.symm_apply_eq _).mpr
+        ((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} i).homEquiv_id
+          S.sheaf).symm))))
 
 /-! ### The lift of a morphism of ringed spaces -/
 
-/-- The lift of a morphism `q : W ⟶ S` of ringed spaces whose base factors through `i`. -/
+/-- The lift of a morphism `q : W ⟶ S` that factors through `i` on spaces. -/
 noncomputable def inverseImageLiftOfHom (q : W ⟶ S) (hq : q.hom.base = g ≫ i) :
     W ⟶ inverseImage S i :=
   inverseImageLift S i W g
     ((⟨q.hom.c⟩ : S.sheaf ⟶
         (TopCat.Sheaf.pushforward CommRingCat.{u} q.hom.base).obj W.sheaf) ≫
       eqToHom (congrArg
-        (fun t => (TopCat.Sheaf.pushforward CommRingCat.{u} t).obj W.sheaf) hq))
+        (fun t ↦ (TopCat.Sheaf.pushforward CommRingCat.{u} t).obj W.sheaf) hq))
 
 /-- The underlying map of spaces of `AlgebraicGeometry.RingedSpace.inverseImageLiftOfHom` is
 `g`. -/
@@ -132,7 +117,7 @@ private theorem liftOfHom_comp_projection_aux (b : W.carrier ⟶ S.carrier)
   exact InducedCategory.hom_ext (PresheafedSpace.hext _ _ rfl (heq_of_eq
     (inverseImageLift_comp_projection_c S i W g _)))
 
-/-- The lift of `q`, followed by the projection `(Z, i⁻¹𝒪_S) ⟶ S`, is `q`. -/
+/-- The lift of `q` followed by the projection is `q`. -/
 theorem inverseImageLiftOfHom_comp_projection (q : W ⟶ S) (hq : q.hom.base = g ≫ i) :
     inverseImageLiftOfHom S i W g q hq ≫ inverseImageProjection S i = q :=
   liftOfHom_comp_projection_aux S i W g q.hom.base q.hom.c hq
@@ -151,8 +136,7 @@ private theorem comp_liftOfHom_aux {V : RingedSpace.{u, u}} (γ : V ⟶ W)
   subst hq
   exact comp_inverseImageLift S i W g _ γ
 
-/-- The lift of a morphism of ringed spaces is natural under precomposition with a morphism of
-ringed spaces. -/
+/-- The lift of a morphism is natural under precomposition. -/
 theorem comp_inverseImageLiftOfHom {V : RingedSpace.{u, u}} (γ : V ⟶ W) (q : W ⟶ S)
     (hq : q.hom.base = g ≫ i) (hq' : (γ ≫ q).hom.base = (γ.hom.base ≫ g) ≫ i) :
     γ ≫ inverseImageLiftOfHom S i W g q hq =
@@ -165,7 +149,7 @@ theorem inverseImageLiftOfHom_congr {q q' : W ⟶ S} (h : q = q')
     inverseImageLiftOfHom S i W g q hq = inverseImageLiftOfHom S i W g q' hq' := by
   subst h; rfl
 
-/-- The lift of the projection `(Z, i⁻¹𝒪_S) ⟶ S` along the identity of `Z` is the identity. -/
+/-- The lift of the projection is the identity. -/
 theorem inverseImageLiftOfHom_projection_eq_id
     (hq : (inverseImageProjection S i).hom.base = 𝟙 Z ≫ i) :
     inverseImageLiftOfHom S i (inverseImage S i) (𝟙 _) (inverseImageProjection S i) hq =
@@ -174,20 +158,19 @@ theorem inverseImageLiftOfHom_projection_eq_id
 
 /-! ### The arrow-category functor -/
 
-/-- The ringed space `(X, h⁻¹𝒪_S)` attached to an arrow `h : X ⟶ S` of ringed spaces. -/
+/-- The ringed space `(X, h⁻¹𝒪_T)` of an arrow `h : X ⟶ T`. An abbreviation, so that the lemmas on
+`inverseImage` apply. -/
 noncomputable abbrev inverseImageArrowObj (a : Arrow RingedSpace.{u, u}) :
     RingedSpace.{u, u} :=
   inverseImage a.right a.hom.hom.base
 
-/-- For a morphism `u : a ⟶ b` of arrows of ringed spaces, the projection from the inverse-image
-ringed space of `a` to `a.right`, followed by `u.right`, has the same underlying map of spaces as
-`u.left ≫ b.hom`. -/
+/-- A morphism of arrows of ringed spaces commutes on spaces. -/
 theorem arrow_base_comm {a b : Arrow RingedSpace.{u, u}} (u : a ⟶ b) :
     (inverseImageProjection a.right a.hom.hom.base ≫ u.right).hom.base =
       u.left.hom.base ≫ b.hom.hom.base :=
-  (congrArg (fun t => t.hom.base) (Arrow.w u)).symm
+  (congrArg (fun t ↦ t.hom.base) (Arrow.w u)).symm
 
-/-- The morphism of inverse-image ringed spaces attached to a square of ringed spaces. -/
+/-- The morphism `(X, h⁻¹𝒪_T) ⟶ (X', h'⁻¹𝒪_T')` of a morphism of arrows. -/
 noncomputable def inverseImageArrowMap {a b : Arrow RingedSpace.{u, u}} (u : a ⟶ b) :
     inverseImageArrowObj a ⟶ inverseImageArrowObj b :=
   inverseImageLiftOfHom b.right b.hom.hom.base (inverseImageArrowObj a) u.left.hom.base
@@ -198,15 +181,13 @@ that of `u.left`. -/
 @[simp] theorem inverseImageArrowMap_base {a b : Arrow RingedSpace.{u, u}} (u : a ⟶ b) :
     (inverseImageArrowMap u).hom.base = u.left.hom.base := rfl
 
-/-- The morphism of inverse-image ringed spaces attached to `u : a ⟶ b`, followed by the
-projection to `b.right`, is the projection to `a.right` followed by `u.right`. -/
+/-- `inverseImageArrowMap u` lies over `u.right`. -/
 theorem inverseImageArrowMap_comp_projection {a b : Arrow RingedSpace.{u, u}} (u : a ⟶ b) :
     inverseImageArrowMap u ≫ inverseImageProjection b.right b.hom.hom.base =
       inverseImageProjection a.right a.hom.hom.base ≫ u.right :=
   inverseImageLiftOfHom_comp_projection _ _ _ _ _ _
 
-/-- The morphism of inverse-image ringed spaces attached to an identity square is the
-identity. -/
+/-- `inverseImageArrowMap` preserves identities. -/
 theorem inverseImageArrowMap_id (a : Arrow RingedSpace.{u, u}) :
     inverseImageArrowMap (𝟙 a) = 𝟙 (inverseImageArrowObj a) := by
   have h0 : (inverseImageProjection a.right a.hom.hom.base).hom.base =
@@ -216,8 +197,7 @@ theorem inverseImageArrowMap_id (a : Arrow RingedSpace.{u, u}) :
     (arrow_base_comm (𝟙 a)) h0).trans ?_
   exact inverseImageLiftOfHom_projection_eq_id _ _ h0
 
-/-- The morphism of inverse-image ringed spaces attached to a composite of squares is the
-composite of the morphisms attached to the squares. -/
+/-- `inverseImageArrowMap` preserves compositions. -/
 theorem inverseImageArrowMap_comp {a b c : Arrow RingedSpace.{u, u}} (u : a ⟶ b) (v : b ⟶ c) :
     inverseImageArrowMap (u ≫ v) = inverseImageArrowMap u ≫ inverseImageArrowMap v := by
   have hq : inverseImageProjection a.right a.hom.hom.base ≫ (u ≫ v).right =
@@ -233,7 +213,7 @@ theorem inverseImageArrowMap_comp {a b c : Arrow RingedSpace.{u, u}} (u : a ⟶ 
   exact (comp_inverseImageLiftOfHom _ _ _ _ (inverseImageArrowMap u) _
     (arrow_base_comm v) h2).symm
 
-/-- The functor `h ↦ (X, h⁻¹𝒪_T)` on the arrow category of ringed spaces. -/
+/-- The functor `h ↦ (X, h⁻¹𝒪_T)` on the arrows of ringed spaces. -/
 noncomputable def inverseImageArrow : Arrow RingedSpace.{u, u} ⥤ RingedSpace.{u, u} where
   obj a := inverseImageArrowObj a
   map u := inverseImageArrowMap u
@@ -242,19 +222,17 @@ noncomputable def inverseImageArrow : Arrow RingedSpace.{u, u} ⥤ RingedSpace.{
 
 /-! ### The unit -/
 
-/-- The identity-on-spaces morphism of ringed spaces `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_S)`. -/
+/-- The morphism `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)`, the identity on spaces. -/
 noncomputable def inverseImageUnit {X T : RingedSpace.{u, u}} (h : X ⟶ T) :
     X ⟶ inverseImage T h.hom.base :=
   inverseImageLiftOfHom T h.hom.base X (𝟙 _) h rfl
 
-/-- The unit `(X, 𝒪_X) ⟶ (X, h⁻¹𝒪_T)` followed by the projection to `T` is `h`. -/
+/-- `inverseImageUnit h` followed by the projection to `T` is `h`. -/
 theorem inverseImageUnit_comp_projection {X T : RingedSpace.{u, u}} (h : X ⟶ T) :
     inverseImageUnit h ≫ inverseImageProjection T h.hom.base = h :=
   inverseImageLiftOfHom_comp_projection _ _ _ _ _ _
 
-/-- The natural transformation from the source functor to
-`AlgebraicGeometry.RingedSpace.inverseImageArrow` whose component at `h` is
-`AlgebraicGeometry.RingedSpace.inverseImageUnit h`. -/
+/-- The morphisms `inverseImageUnit h`, as a natural transformation. -/
 noncomputable def inverseImageArrowUnit :
     NatTrans (Arrow.leftFunc (C := RingedSpace.{u, u})) inverseImageArrow.{u} where
   app a := inverseImageUnit a.hom
@@ -273,5 +251,3 @@ noncomputable def inverseImageArrowUnit :
       (arrow_base_comm u) h2).symm
 
 end AlgebraicGeometry.RingedSpace
-
-end

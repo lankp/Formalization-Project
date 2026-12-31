@@ -2,18 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentFromSpaceBaseEssSurj.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.DescentData
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.SingleMorphismHomDescent
 public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.DescentData
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpaceBaseFaithful
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpaceBaseMemberModule
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.QuasicoherentFromSpaceBaseTwistModule
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
 public import Preliminaries.Categories.Adjunction.UnitSectionProjection
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 /-!
 # Essential surjectivity of the functor from the base to the groupoid
@@ -297,20 +299,6 @@ theorem isEtale_source (hφet : IsEtale B S hS φ.hom)
   isEtale_of_isPullback B S hS G.target G.source φ φ
     (isPullback_target_source B S hS G φ hpb) hφet
 
-/-- The target projection of a kernel-pair groupoid of a relatively representable `φ` is
-relatively representable. -/
-theorem relativelyRepresentable_target (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom) :
-    yoneda.relativelyRepresentable G.target.hom :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip hrep
-
-/-- The source projection of a kernel-pair groupoid of a relatively representable `φ` is
-relatively representable. -/
-theorem relativelyRepresentable_source (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom) :
-    yoneda.relativelyRepresentable G.source.hom :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb hrep
-
 end KernelPair
 
 /-! ### The canonical transition morphism of Stacks 03M3, read on sections -/
@@ -327,8 +315,6 @@ space is the transport of sections of `ℱ` along the equality of the two charts
 theorem etaleSect_transitionSect_of_eq_unflatten
     (ht : IsEtale B S hS G.target.hom) (hs : IsEtale B S hS G.source.hom)
     (htφ : IsEtale B S hS (G.target ≫ φ).hom) (hsφ : IsEtale B S hS (G.source ≫ φ).hom)
-    (hct : EtaleRestrictionComp B S hS G.target φ ht hφet htφ)
-    (hcs : EtaleRestrictionComp B S hS G.source φ hs hφet hsφ)
     (M : Modules.{u, u} B S hS X.1 X.2)
     (ψ : (modulePullback B S hS G.target).obj ((modulePullback B S hS φ).obj M) ⟶
       (modulePullback B S hS G.source).obj ((modulePullback B S hS φ).obj M))
@@ -348,7 +334,7 @@ theorem etaleSect_transitionSect_of_eq_unflatten
       (transitionSect_eq B S hS ((modulePullback B S hS φ).obj M) ψ ht hs W m)) ?_
   rw [hψ']
   exact (canonicalComparison_etaleSect B S hS G.target G.source φ φ hφ ht hs hφet hφet
-      htφ hsφ hct hcs M W
+      htφ hsφ M W
       (etaleSectInv B S hS G.target ht ((modulePullback B S hS φ).obj M) W m)).trans
     (congrArg (fun z =>
         eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V))
@@ -415,15 +401,13 @@ theorem legSect_comp_target_source (w : P ⟶ G.arrows) (hw : IsEtale B S hS w.h
     (ht : IsEtale B S hS G.target.hom) (hs : IsEtale B S hS G.source.hom)
     (hwt : IsEtale B S hS (w ≫ G.target).hom) (hws : IsEtale B S hS (w ≫ G.source).hom)
     (hab : (w ≫ G.target) ≫ φ = (w ≫ G.source) ≫ φ)
-    (hct : EtaleRestrictionComp B S hS w G.target hw ht hwt)
-    (hcs : EtaleRestrictionComp B S hS w G.source hw hs hws)
     (Y : SmallEtale B S hS P.1)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS (w ≫ G.target) hwt).obj Y))) :
     legSect B S hS G φ hpb Z (w ≫ G.target) (w ≫ G.source) hwt hws hab Y m =
       transitionSect B S hS Z.F.obj Z.alpha ht hs
         ((smallEtalePostcomp B S hS w hw).obj Y) m := by
   rw [legSect_eq', legTransition_comp_target_source]
-  exact transitionSect_transitionReindex B S hS Z.F.obj Z.alpha w hw ht hs hwt hws hct hcs Y m
+  exact transitionSect_transitionReindex B S hS Z.F.obj Z.alpha w hw ht hs hwt hws Y m
 
 end LegAtProjections
 
@@ -533,7 +517,6 @@ theorem memberSectMap_arrowChartTwist_eq_legSect
 /-- The restriction map of the module attached to `(ℱ, α)` along the twist morphism of a chart
 `W` of the arrow space is the reading of `α` on sections over `W`. -/
 theorem memberSectMap_arrowChartTwist (hφ : G.target ≫ φ = G.source ≫ φ)
-    (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1)
@@ -547,22 +530,10 @@ theorem memberSectMap_arrowChartTwist (hφ : G.target ≫ φ = G.source ≫ φ)
   have hab : (chartLegFst B S hS W ≫ G.target) ≫ φ =
       (chartLegFst B S hS W ≫ G.source) ≫ φ := by
     rw [Category.assoc, Category.assoc, hφ]
-  have hrepw : yoneda.relativelyRepresentable (chartLegFst B S hS W).hom :=
-    relativelyRepresentable_of_isAlgebraicSpace B S hS G.arrows.2 (chartLegFst B S hS W).hom
-  have hca : EtaleRestrictionComp B S hS (chartLegFst B S hS W) G.target hw ht hwt :=
-    etaleRestrictionComp_of_representable B S hS (chartLegFst B S hS W) G.target hw ht hwt
-      hrepw (relativelyRepresentable_target B S hS G φ hrep hpb)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.2
-        (chartLegFst B S hS W ≫ G.target).hom)
-  have hcs : EtaleRestrictionComp B S hS (chartLegFst B S hS W) G.source hw hs hws :=
-    etaleRestrictionComp_of_representable B S hS (chartLegFst B S hS W) G.source hw hs hws
-      hrepw (relativelyRepresentable_source B S hS G φ hrep hpb)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.2
-        (chartLegFst B S hS W ≫ G.source).hom)
   exact (memberSectMap_arrowChartTwist_eq_legSect B S hS G φ hφet hφ hpb Z ht hs W
       hwt hws hab y).trans
     (legSect_comp_target_source B S hS G φ hpb Z (chartLegFst B S hS W) hw ht hs hwt hws hab
-      hca hcs (chartTestUnit B S hS W) y)
+      (chartTestUnit B S hS W) y)
 
 end Member
 
@@ -596,8 +567,6 @@ theorem isSurjective_of_isEtaleCovering_single
 the twist morphism of every chart of the arrow space is compatible with the two transition
 morphisms. -/
 theorem compatible_of_twistNaturality
-    (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (F : QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom)
@@ -613,23 +582,13 @@ theorem compatible_of_twistNaturality
       (((modulePullbackIsoEtaleModulePullback B S hS φ hφet).app F.obj ≪≫ eU).hom) := by
   have htφ : IsEtale B S hS (G.target ≫ φ).hom := isEtale_comp B S hS ht hφet
   have hsφ : IsEtale B S hS (G.source ≫ φ).hom := isEtale_comp B S hS hs hφet
-  have hct : EtaleRestrictionComp B S hS G.target φ ht hφet htφ :=
-    etaleRestrictionComp_of_representable B S hS G.target φ ht hφet htφ
-      (relativelyRepresentable_target B S hS G φ hrep hpb) hrep
-      (MorphismProperty.comp_mem _ _ _
-        (relativelyRepresentable_target B S hS G φ hrep hpb) hrep)
-  have hcs : EtaleRestrictionComp B S hS G.source φ hs hφet hsφ :=
-    etaleRestrictionComp_of_representable B S hS G.source φ hs hφet hsφ
-      (relativelyRepresentable_source B S hS G φ hrep hpb) hrep
-      (MorphismProperty.comp_mem _ _ _
-        (relativelyRepresentable_source B S hS G φ hrep hpb) hrep)
   refine comp_map_eq_map_comp_of_transitionSect B S hS
     (spaceBaseObj B S hS G φ hφ F).F.obj Z.F.obj ht hs
     (spaceBaseObj B S hS G φ hφ F).alpha Z.alpha
     (((modulePullbackIsoEtaleModulePullback B S hS φ hφet).app F.obj ≪≫ eU).hom)
     fun W m => ?_
   have hn := etaleSect_transitionSect_of_eq_unflatten B S hS G φ hφet hφ ht hs htφ hsφ
-    hct hcs F.obj (spaceBaseObj B S hS G φ hφ F).alpha
+    F.obj (spaceBaseObj B S hS G φ hφ F).alpha
     ((spaceBaseObj_alpha B S hS G φ hφ F).trans
       (spaceBaseDescent_eq_unflatten B S hS G φ hφ F.obj)) W m
   have htr : eqToHom (congrArg
@@ -653,8 +612,6 @@ theorem compatible_of_twistNaturality
 an isomorphism `eU` of the étale pullback of `ℱ'` along `φ` with `ℱ` compatible with the twist
 morphism of every chart of the arrow space. -/
 theorem nonempty_spaceBaseObj_iso_of_etaleComparison
-    (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (F : QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom)
@@ -669,15 +626,13 @@ theorem nonempty_spaceBaseObj_iso_of_etaleComparison
     Nonempty (spaceBaseObj B S hS G φ hφ F ≅ Z) :=
   nonempty_iso_of_hom_iso B S hS G (M := spaceBaseObj B S hS G φ hφ F) (N := Z)
     ((modulePullbackIsoEtaleModulePullback B S hS φ hφet).app F.obj ≪≫ eU)
-    (compatible_of_twistNaturality B S hS G φ hφet hφ hrep hpb F Z ht hs eU hnat)
+    (compatible_of_twistNaturality B S hS G φ hφet hφ F Z ht hs eU hnat)
 
 /-- A quasi-coherent module `(ℱ, α)` on the groupoid is isomorphic to the one attached to a
 quasi-coherent `𝒪_X`-module, given an `𝒪_X`-module `M` and an isomorphism of its étale pullback
 along `φ` with `ℱ` compatible with the twist morphism of every chart of the arrow space. -/
 theorem exists_spaceBaseObj_iso_of_etaleComparison
     (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
-    (hrep : yoneda.relativelyRepresentable φ.hom)
-    (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom) (M : Modules.{u, u} B S hS X.1 X.2)
     (eU : (etaleModulePullback.{u, u} B S hS φ hφet).obj M ≅ Z.F.obj)
@@ -693,7 +648,7 @@ theorem exists_spaceBaseObj_iso_of_etaleComparison
   ⟨⟨M, (isQuasicoherentOnSite_etaleModulePullback_iff B S hS φ hφet
         (isSurjective_of_isEtaleCovering_single B S hS G φ hcov) M).2
       (SheafOfModules.IsQuasicoherentOnSite.of_iso eU.symm Z.F.property)⟩,
-    nonempty_spaceBaseObj_iso_of_etaleComparison B S hS G φ hφet hφ hrep hpb _ Z ht hs eU hnat⟩
+    nonempty_spaceBaseObj_iso_of_etaleComparison B S hS G φ hφet hφ _ Z ht hs eU hnat⟩
 
 end Assembly
 
@@ -753,7 +708,7 @@ def essSurjComparison :
 /-- `AlgebraicGeometry.Space.essSurjComparison` is compatible with the twist morphism of every
 chart of the arrow space. -/
 theorem essSurjComparison_twistNaturality
-    (hrep : yoneda.relativelyRepresentable φ.hom) (ht : IsEtale B S hS G.target.hom)
+    (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1)
     (n : (essSurjModule B S hS G φ hφet hpb Z).val.obj
       (.op ((smallEtalePostcomp B S hS φ hφet).obj
@@ -769,26 +724,25 @@ theorem essSurjComparison_twistNaturality
       (singleHom B S hS φ hφet (arrowChartTwist B S hS G φ hφet hφ ht hs W)).op n).trans
     ((memberModule_val_map B S hS G φ hφet hpb Z
         (singleHom B S hS φ hφet (arrowChartTwist B S hS G φ hφet hφ ht hs W)) _).trans
-      (memberSectMap_arrowChartTwist B S hS G φ hφet hφ hrep hpb Z ht hs W _))
+      (memberSectMap_arrowChartTwist B S hS G φ hφet hφ hpb Z ht hs W _))
 
 end CoverDense
 
 include hφet in
 /-- Every quasi-coherent module on the groupoid is isomorphic to one of the form `(φ^*ℱ, α)`, for
-`φ` étale with `t ≫ φ = s ≫ φ`, a surjective étale covering, relatively representable, and with
+`φ` étale with `t ≫ φ = s ≫ φ`, a surjective étale covering, and with
 the arrow space as its kernel pair. -/
 theorem exists_spaceBaseObj_iso
     (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
-    (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) :
     ∃ F : QuasicoherentSheaves.{u, u} B S hS X.obj X.property,
       Nonempty (spaceBaseObj B S hS G φ hφ F ≅ Z) := by
   have := isCoverDense_singleFunctor B S hS φ hφet hcov
-  exact exists_spaceBaseObj_iso_of_etaleComparison B S hS G φ hφet hφ hcov hrep hpb Z
+  exact exists_spaceBaseObj_iso_of_etaleComparison B S hS G φ hφet hφ hcov Z
     (isEtale_target B S hS G φ hφet hpb) (isEtale_source B S hS G φ hφet hpb)
     (essSurjModule B S hS G φ hφet hpb Z) (essSurjComparison B S hS G φ hφet hpb Z)
-    (essSurjComparison_twistNaturality B S hS G φ hφet hφ hpb Z hrep
+    (essSurjComparison_twistNaturality B S hS G φ hφet hφ hpb Z
       (isEtale_target B S hS G φ hφet hpb) (isEtale_source B S hS G φ hφet hpb))
 
 end Final

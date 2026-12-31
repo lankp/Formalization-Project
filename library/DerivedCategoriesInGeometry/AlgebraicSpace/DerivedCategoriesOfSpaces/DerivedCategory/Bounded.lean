@@ -5,12 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.TensorPullPush
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.LiftDifferenceDescent
+public import Preliminaries.Categories.Adjunction.CounitMatesComposition
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.MorphismProperties
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Qcqs
 import Preliminaries.Tags.Attribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedPushforwardCohomology
 
 /-!
 # Boundedness and quasi-coherence in the derived category
@@ -147,9 +149,6 @@ namespace DCAG.IntegralTransform
 
 open scoped CategoryTheory.Prod
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (X : AlgebraicSpaces B S hS)
 
 /-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
@@ -166,9 +165,6 @@ section
 
 open DerivedCategoryB
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- `D^-_coh(Y) ⊆ D_qc(Y)`: coherent modules are quasi-coherent. -/
 theorem dqc_of_dminusCoh {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} (hE : DminusCoh Y E) :
     Dqc Y E := fun i ↦ (hE.2 i).1
@@ -178,7 +174,7 @@ theorem dqc_of_dminusCoh {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} (hE : Dmi
 theorem dminusCoh_of_isPseudoCoherent
     {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace Y)
     {E : D B S hS Y} (hEq : Dqc Y E) (hE : AlgebraicSpace.IsPseudoCoherent Y E) : DminusCoh Y E :=
-  have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y
+  have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology Y
     hY ⟨E, hEq⟩).1 hE
   ⟨h.1, fun i ↦ ⟨(h.2 i).toIsQuasicoherentOnSite, (h.2 i).toIsCoherentOnSite⟩⟩
 
@@ -187,9 +183,6 @@ end
 section
 
 open CategoryTheory.Functor
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- `Lf^*` preserves `D_qc` (Stacks 08F4), for the functor of `tensorPullPushData`. -/
 lemma dqc_pull {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
@@ -212,9 +205,6 @@ end DCAG.BaseChange
 
 namespace DCAG.Duality
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- $\mathbf{R}f_*$ is additive. -/
 theorem additive_push {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : (push f).Additive :=
   have : (push f).IsTriangulated := Mates.delta_push f
@@ -225,9 +215,6 @@ end DCAG.Duality
 namespace DCAG.RelativelyPerfect
 
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Flat pullback preserves `D^b_qc`**: for `f : Y ⟶ X` flat, `Lf^* D^b_qc(X) ⊆ D^b_qc(Y)`
 (Stacks 08F4, and `Hⁱ(Lf^*E) ≅ f^*Hⁱ(E)`). -/
@@ -285,9 +272,6 @@ section
 
 open CategoryTheory.Functor
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
 
 /-- `Le^*` preserves `D^b_coh` (it is flat; Stacks 08H4). -/
@@ -315,9 +299,6 @@ end
 
 section
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 /-- An object of `D(𝒪_X)` with empty support is zero (Stacks 04K5). -/
 theorem isZero_of_supp_eq_empty {X : AlgebraicSpaces B S hS} {E : D B S hS X}
     (h : supp X E = ∅) : IsZero E :=
@@ -332,9 +313,6 @@ end DCAG.Openness
 namespace DCAG.DirectImageLocalization
 
 open CategoryTheory.MonoidalCategory CategoryTheory.Pretriangulated
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- **Lemma 2.9 (3)** (`lem:basic-pullback`), second claim: `Lf^*` maps objects supported in `T` to
 objects supported in `|f|⁻¹(T)`.  It holds for every morphism of algebraic spaces and every subset

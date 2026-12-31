@@ -2,41 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackCompAssoc.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardAssoc
-public import Preliminaries.Categories.Adjunction.UniqueComp
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.BaseChangePastingOnRingedTopoi
+public import Mathlib.AlgebraicGeometry.Sites.ConstantSheaf
+public import Mathlib.RingTheory.Etale.Finite
 public import Preliminaries.Categories.Adjunction.UniqueCompOfNatIsoRight
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.PastingOfMates
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOnSites.Slice.QuasiIsomorphismLocality
+public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
 
 /-!
-# Associativity of the composition law of derived pullbacks of algebraic spaces
+# Associativity of the composition of derived pullbacks of algebraic spaces
 
-For morphisms `a : W ⟶ X`, `b : X ⟶ Y`, `c : Y ⟶ Z` of algebraic spaces, the two ways of
-identifying `Lc^* ⋙ Lb^* ⋙ La^*` with `L(a ≫ b ≫ c)^*` through the composition law of Stacks 0D6D
-(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso`) agree.  This is the cocycle
-identity behind the compatibilities of the base change map with stacking squares (Stacks 0E46,
-0E47).  We also record the composition isomorphism `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` of derived direct
-images, adjoint to the composition law of derived pullbacks.
+For morphisms $a \colon W \to X$, $b \colon X \to Y$ and $c \colon Y \to Z$ of algebraic spaces, the
+two isomorphisms $La^* Lb^* Lc^* \cong L(c \circ b \circ a)^*$ built from the isomorphisms $Lf^*
+Lg^* \cong L(g \circ f)^*$ agree.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleModulePullbackCompIso`: the composition law
-  `g^* ⋙ f^* ≅ (f ≫ g)^*` of pullbacks of modules along the morphisms of small étale ringed topoi.
-* `AlgebraicGeometry.Space.smallEtaleDerivedPushforwardCompIsoToposHom`: `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`.
+* `AlgebraicGeometry.Space.smallEtaleModulePullbackCompIso`: the isomorphism $f^* g^* \cong (g \circ
+  f)^*$ for modules.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPushforwardCompIsoToposHom`: the isomorphism $Rg_* Rf_*
+  \cong R(g \circ f)_*$ adjoint to that of derived pullbacks.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleModulePullbackCompIso_assoc`: its cocycle identity.
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_assoc`: the cocycle identity
-  of Stacks 0D6D for algebraic spaces.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_assoc`: the associativity.
 
 ## References
 
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
+* [Stacks Project, Tag 0E46](https://stacks.math.columbia.edu/tag/0E46)
+* [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
 @[expose] public noncomputable section
@@ -54,15 +60,14 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The composition law of pullbacks of modules -/
+/-! ### Modules -/
 
 section Modules
 
 variable {W X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The composition law of pullbacks of modules** along the morphisms of small étale ringed
-topoi: the compositor of Stacks 03D6 followed by the 2-isomorphism of Stacks 03G8 between the
-composite of the morphisms of ringed topoi and the morphism of ringed topoi of `f ≫ g`. -/
+/-- The isomorphism $f^* g^* \cong (g \circ f)^*$ of pullbacks of modules along the morphisms of
+small étale ringed topoi. -/
 abbrev smallEtaleModulePullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS Y)
@@ -76,8 +81,7 @@ abbrev smallEtaleModulePullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
   (RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS g)).symm ≪≫ pullbackModulesCompTransport B S hS f g
 
-/-- The composition law of pullbacks of modules is the comparison of left adjoints induced by
-the composition law `f_* ⋙ g_* ≅ (f ≫ g)_*` of direct images of modules. -/
+/-- The isomorphism $f^* g^* \cong (g \circ f)^*$ is adjoint to $g_* f_* \cong (g \circ f)_*$. -/
 theorem smallEtaleModulePullbackCompIso_eq_leftAdjointCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     smallEtaleModulePullbackCompIso B S hS f g =
       Adjunction.leftAdjointCompIso
@@ -87,7 +91,7 @@ theorem smallEtaleModulePullbackCompIso_eq_leftAdjointCompIso (f : X ⟶ Y) (g :
         (pushforwardModulesCompAt B S hS f g) :=
   Adjunction.leftAdjointUniq_symm_trans_leftAdjointUniq_ofNatIsoRight _ _ _ _ _ _
 
-/-- **The cocycle identity for the composition law of pullbacks of modules.** -/
+/-- The isomorphisms $f^* g^* \cong (g \circ f)^*$ of pullbacks of modules are associative. -/
 theorem smallEtaleModulePullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
     Functor.isoWhiskerLeft (DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS Y)
@@ -102,19 +106,19 @@ theorem smallEtaleModulePullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y) (c : Y
         smallEtaleModulePullbackCompIso B S hS a (b ≫ c) := by
   simp only [smallEtaleModulePullbackCompIso_eq_leftAdjointCompIso]
   refine Adjunction.leftAdjointCompIso_assoc _ _ _ _ _ _ _ _ _ _ ?_
-  refine Iso.ext (NatTrans.ext (funext fun M => ?_))
+  refine Iso.ext (NatTrans.ext (funext fun M ↦ ?_))
   exact (pushforwardModulesCompAt_assoc B S hS a b c M).symm
 
 end Modules
 
-/-! ### On homotopy categories -/
+/-! ### Homotopy categories -/
 
 section Homotopy
 
 variable {W X Y Z : AlgebraicSpaces B S hS}
 
-/-- Degreewise pullback along a composite is induced by the composition law of pullbacks of
-modules. -/
+/-- The isomorphism $f^* g^* \cong (g \circ f)^*$ on homotopy categories of complexes is induced by
+that for modules. -/
 theorem smallEtaleUnderivedPullbackCompIso_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
     haveI := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS (f ≫ g))
     smallEtaleUnderivedPullbackCompIso B S hS f g =
@@ -124,8 +128,8 @@ theorem smallEtaleUnderivedPullbackCompIso_eq (f : X ⟶ Y) (g : Y ⟶ Z) :
   have := RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS (f ≫ g))
   exact DCAG.Homology.mapHomotopyCategoryCompIso_trans_mapHomotopyCategoryIso _ _ _
 
-/-- **The cocycle identity for degreewise pullback** along three composable morphisms of
-algebraic spaces, on unbounded homotopy categories. -/
+/-- The isomorphisms $f^* g^* \cong (g \circ f)^*$ on homotopy categories of complexes are
+associative. -/
 theorem smallEtaleUnderivedPullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
     Functor.whiskerLeft (smallEtalePullbackMapHomotopy B S hS c)
           (smallEtaleUnderivedPullbackCompIso B S hS a b).hom ≫
@@ -141,15 +145,14 @@ theorem smallEtaleUnderivedPullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y) (c 
 
 end Homotopy
 
-/-! ### The cocycle identity of Stacks 0D6D -/
+/-! ### Derived categories -/
 
 section Derived
 
 variable {W X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The cocycle identity of Stacks 0D6D for algebraic spaces.**  For composable morphisms
-`a : W ⟶ X`, `b : X ⟶ Y`, `c : Y ⟶ Z` of algebraic spaces, the two ways of identifying
-`Lc^* ⋙ Lb^* ⋙ La^*` with `L(a ≫ b ≫ c)^*` through the composition law agree. -/
+/-- The isomorphisms $Lf^* Lg^* \cong L(g \circ f)^*$ of derived pullbacks are associative ([Stacks,
+Tag 0D6D]). -/
 theorem smallEtaleDerivedModulePullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
     Functor.whiskerLeft (smallEtaleDerivedModulePullback B S hS c)
           (smallEtaleDerivedModulePullbackCompIso B S hS a b).hom ≫
@@ -180,7 +183,8 @@ theorem smallEtaleDerivedModulePullbackCompIso_assoc (a : W ⟶ X) (b : X ⟶ Y)
     (smallEtaleDerivedModulePullbackCompIso_hom_app_comparison B S hS a (b ≫ c))
     (smallEtaleUnderivedPullbackCompIso_assoc B S hS a b c)
 
-/-- The cocycle identity of Stacks 0D6D for algebraic spaces, at an object. -/
+/-- The associativity of the isomorphisms $Lf^* Lg^* \cong L(g \circ f)^*$, on an object ([Stacks,
+Tag 0D6D]). -/
 theorem smallEtaleDerivedModulePullbackCompIso_assoc_app (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :
     (smallEtaleDerivedModulePullbackCompIso B S hS a b).hom.app
@@ -193,15 +197,14 @@ theorem smallEtaleDerivedModulePullbackCompIso_assoc_app (a : W ⟶ X) (b : X �
 
 end Derived
 
-/-! ### The composition isomorphism of derived direct images -/
+/-! ### Derived direct images -/
 
 section Pushforward
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- **The composition isomorphism of derived direct images** `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*` for
-morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of algebraic spaces: both are right adjoint to
-`L(f ≫ g)^*`, the first through the composition law of Stacks 0D6D. -/
+/-- The isomorphism $Rg_* Rf_* \cong R(g \circ f)_*$ of derived direct images which is adjoint to
+$Lf^* Lg^* \cong L(g \circ f)^*$. -/
 def smallEtaleDerivedPushforwardCompIsoToposHom (f : X ⟶ Y) (g : Y ⟶ Z) :
     derivedPushforward (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
         (smallEtaleRingedToposHom B S hS f) ⋙
@@ -218,5 +221,3 @@ def smallEtaleDerivedPushforwardCompIsoToposHom (f : X ⟶ Y) (g : Y ⟶ Z) :
 end Pushforward
 
 end AlgebraicGeometry.Space
-
-end

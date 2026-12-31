@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocallyPrincipalComplement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspacePoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.EtaleLocality
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.EquivalenceOn
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedFourierMukai
@@ -54,8 +54,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y X : BigFppfOver B S hS}
   (f : Y ⟶ X)
@@ -90,7 +88,7 @@ theorem isIso_schemeAssociatedPushMap_app [QuasiCompact ((toScheme B S hS).map f
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit X).1
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit Y).1
     (fun _ hE ↦ isQCohAll_dpull _ hE)
-    (fun E hE ↦ isQuasicoherent_derivedPushforward_affineLocal ((toScheme B S hS).map f) ⟨E, hE⟩)
+    (fun E hE ↦ isQuasicoherent_derivedPushforward ((toScheme B S hS).map f) ⟨E, hE⟩)
     (BaseChange.dqc_pull (schemeSpaceMap f))
     (BaseChange.dqc_push (schemeSpaceMap f)
       (quasiCompact_schemeMap_isQuasiCompact B S hS f inferInstance)
@@ -138,7 +136,7 @@ theorem isIso_unit_app_iff_isIso_unit_app_schemeAssociated
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit X).1
     (isEquivalenceOn_dqc_and_isIso_unit_and_isIso_counit Y).1
     (fun _ hE ↦ isQCohAll_dpull _ hE)
-    (fun E hE ↦ isQuasicoherent_derivedPushforward_affineLocal ((toScheme B S hS).map f) ⟨E, hE⟩)
+    (fun E hE ↦ isQuasicoherent_derivedPushforward ((toScheme B S hS).map f) ⟨E, hE⟩)
     (BaseChange.dqc_pull (schemeSpaceMap f))
     (BaseChange.dqc_push (schemeSpaceMap f)
       (quasiCompact_schemeMap_isQuasiCompact B S hS f inferInstance)
@@ -188,20 +186,21 @@ theorem isZero_derivedPullback_iff_supp_subset (U : ((toScheme B S hS).obj X).Op
     IsZero ((Scheme.Modules.derivedPullback U.ι).obj E) ↔
       supp (schemeSpace X) ((schemeAssociated X).obj E) ⊆
         schemePointsHomeomorph B S hS X ⁻¹' (U : Set ((toScheme B S hS).obj X))ᶜ := by
-  let j := schemeSpaceMap (opensObjectι B S hS X U)
+  let j := schemeSpaceMap (openSiteObjectHom B S hS X U)
   have hj : IsOpenImmersion B S hS j.hom :=
     presheaf_yoneda_map_of_inverseImage B S hS inferInstance _
       (inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion U.ι))
   have hr : Set.range (pointsMap B S hS _ j.hom) =
       (schemePointsHomeomorph B S hS X ⁻¹' (U : Set ((toScheme B S hS).obj X))ᶜ)ᶜ := by
     ext x
-    refine (mem_range_pointsMap_yoneda_map_iff B S hS (opensObjectι B S hS X U) x).trans ?_
+    refine (mem_range_pointsMap_yoneda_map_iff B S hS (openSiteObjectHom B S hS X U) x).trans ?_
     rw [Set.preimage_compl, compl_compl]
     exact Set.ext_iff.1 U.range_ι _
   refine Iff.trans ?_ ((cohomologySupportedOn_iff_isZero_pull j hj hr _).symm.trans
     (cohomologySupportedOn_iff_supp_subset _ _ _))
-  refine Iff.trans ?_ ((schemeAssociatedPullIso (opensObjectι B S hS X U)).app E).isZero_iff.symm
-  exact (isZero_schemeAssociated_obj_iff (opensObject B S hS X U) _
+  refine Iff.trans ?_
+    ((schemeAssociatedPullIso (openSiteObjectHom B S hS X U)).app E).isZero_iff.symm
+  exact (isZero_schemeAssociated_obj_iff (openSiteObject B S hS X U) _
     (isQCohAll_dpull U.ι hE)).symm
 
 end DCAG.AlgebraicSpace

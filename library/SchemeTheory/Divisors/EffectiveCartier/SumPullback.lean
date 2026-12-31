@@ -2,26 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/EffectiveCartier/SumPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
 public import SchemeTheory.Divisors.DivisorFlatPullback.Basic
-public import SchemeTheory.Divisors.EffectiveCartier.Sum
 
 /-!
-# Pulling back a sum of effective Cartier divisors
+# The inverse image of a product of ideal sheaves
 
-Let `f : S' ⟶ S` be a morphism of schemes and `D₁, D₂ ⊆ S` effective Cartier divisors.  If the
-pullbacks of `D₁` and `D₂` are defined, that is, if the scheme-theoretic inverse images of their
-ideal sheaves are again effective Cartier divisors, then the pullback of `D = D₁ + D₂` is defined
-and `f^*D = f^*D₁ + f^*D₂`.
+Let `f : X ⟶ Y` be a morphism of schemes and `I`, `J` quasi-coherent ideal sheaves on `Y`. The
+inverse image of `I · J` is the product of the inverse images. For effective Cartier divisors this
+is `f^*(D₁ + D₂) = f^*D₁ + f^*D₂` ([Stacks, Tag 01WW]).
 
 ## Main results
 
-* `AlgebraicGeometry.comap_mul`: scheme-theoretic inverse image commutes with the product of
-  quasi-coherent ideal sheaves; this is the equality `f^*D = f^*D₁ + f^*D₂`.
+* `AlgebraicGeometry.comap_mul`
 
 ## References
 
@@ -36,10 +36,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Scheme-theoretic inverse image commutes with products of ideal sheaves.**  For a morphism
-of schemes `f : X ⟶ Y` and quasi-coherent ideal sheaves `I`, `J` on `Y`, the inverse image of
-`I * J` is the product of the inverse images.  In divisor language: the pullback of a sum of
-effective Cartier divisors is the sum of their pullbacks. -/
+/-- For a morphism of schemes `f : X ⟶ Y` and quasi-coherent ideal sheaves `I`, `J` on `Y`, the
+inverse image of `I * J` is the product of the inverse images. -/
 @[stacks 01WW "pullback of the sum"]
 theorem comap_mul {X Y : Scheme.{u}} (f : X ⟶ Y) (I J : Y.IdealSheafData) :
     (I * J).comap f = I.comap f * J.comap f := by
@@ -52,11 +50,9 @@ theorem comap_mul {X Y : Scheme.{u}} (f : X ⟶ Y) (I J : Y.IdealSheafData) :
       X.isBasis_affineOpens.exists_subset_of_mem_open (show x ∈ f ⁻¹ᵁ U from hxU) (f ⁻¹ᵁ U).isOpen
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, ⟨V, hV⟩, hVU⟩, hxV⟩
   · rintro ⟨U, V, hVU⟩
-    rw [DCAG.IdealSheaf.ideal_comap_appLE (I * J) f U V hVU,
-      show (I.comap f * J.comap f).ideal V = (I.comap f).ideal V * (J.comap f).ideal V from rfl,
-      DCAG.IdealSheaf.ideal_comap_appLE I f U V hVU,
-      DCAG.IdealSheaf.ideal_comap_appLE J f U V hVU, ← Ideal.map_mul]
-    rfl
+    exact (DCAG.IdealSheaf.ideal_comap_appLE (I * J) f U V hVU).trans ((Ideal.map_mul _ _ _).trans
+      (congrArg₂ (· * ·) (DCAG.IdealSheaf.ideal_comap_appLE I f U V hVU)
+        (DCAG.IdealSheaf.ideal_comap_appLE J f U V hVU)).symm)
 
 end AlgebraicGeometry
 

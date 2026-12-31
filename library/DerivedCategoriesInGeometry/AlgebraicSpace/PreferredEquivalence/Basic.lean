@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.DetectsBelow
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Supported.PullbackPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.StandardWA
@@ -84,9 +86,6 @@ open AlgebraicGeometry AlgebraicGeometry.Space DCAG.WeakApproximability
 namespace DCAG.PreferredEquivalence
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
   AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -243,7 +242,7 @@ theorem PEC.stdInPreferredClass
       (by rw [range_pointsMap_ι_openSubspaceOfPoints]; exact hTc)
   have h := hX _ (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl)
     (Openness.isOpenImmersion_openPointsSubspaceHom Tᶜ hT.isOpen_compl)
-    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc
       (openPointsSubspaceHom B S hS _ Tᶜ hT.isOpen_compl).hom)
   have e : (Set.range (pointsMap B S hS _
@@ -341,8 +340,7 @@ quasi-compact quasi-separated, and `W ⊆ |X| ∖ |U|` closed.  If the standard 
 theorem tStructureEquivalent_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqs : IsQuasiSeparatedSpace X)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (W : Set (points B S hS X.1)) (hW : IsClosed W)
     (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
     (hY : StdInPreferredClass (edsEtale B S hS hsq) (edsW hsq W))
@@ -369,7 +367,7 @@ theorem tStructureEquivalent_of_isElementaryDistinguishedSquare
     rw [htU, htY, coprod_shiftTail_transport e PZ 0]
     exact ⟨fun h ↦ (Coprod.{u} _).prop_of_iso (e.unitIso.app M) h,
       fun h ↦ (Coprod.{u} _).prop_of_iso (e.unitIso.app M).symm h⟩
-  exact ⟨n, hn, fun M hM ↦ (key M).2 (h₁ _ ((he M (-n)).2 hM)),
+  exact tStructureEquivalent_iff.2 ⟨n, hn, fun M hM ↦ (key M).2 (h₁ _ ((he M (-n)).2 hM)),
     fun M hM ↦ (he M n).1 (h₂ _ ((key M).1 hM))⟩
 
 /-- In the situation of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): if `Y` satisfies
@@ -379,8 +377,7 @@ theorem inPreferredClass_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsQuasiSeparatedSpace X)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ)
     (hV : PEC (edsEtale B S hS hsq)) :
@@ -466,7 +463,7 @@ theorem stdInPreferredClass_of_inPreferredClass_inter_compl_range
   obtain ⟨P, hPc, hPg, hP0, hUc, hUg⟩ :=
     exists_compact_generator_le_zero_and_pullZ hUqc hUqs hXqc hXqs j hj W hW hWc
   let eP : (pullZ j W).obj P ≅ R.iStar.obj P :=
-    (fullyFaithfulιZ _ _).preimageIso (eS.symm.app P)
+    (fullyFaithfulιZ _ _).preimageIso (eqToIso (ιZ_obj_pullZ_obj j W P) ≪≫ eS.symm.app P)
   obtain ⟨PZ, tU, hPZc, -, htU, hUeq⟩ := inPreferredClass_iff.1 hT
   -- P.E.C. for `U`, Lemma A.1 and the bounds for `Lj^*`, `Rj_*` and the inclusion
   exact stdInPreferredClass_of_inPreferredClass X hXqc hXqs W hW hWc <|
@@ -491,16 +488,15 @@ theorem pec_of_isElementaryDistinguishedSquare
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hUqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Uo.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS
-      B.contains_terminal V)
+    (hUqs : IsAbsolutelyQuasiSeparated B S hS Uo.toFunctor)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS V)
     (hU : PEC (edsOpen B S hS hsq)) (hV : PEC (edsEtale B S hS hsq)) : PEC X := by
   -- Let `W` be the complement of a quasi-compact open subspace.
   refine pec_of_forall_isClosed hXqc fun W hW hWc ↦ ?_
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) B.contains_terminal X.2
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) X.2
       hXqs hUqc j.hom
   obtain ⟨hWT, hWTc⟩ := isClosed_and_isCompact_compl_inter_compl_range j hj hUqc hW hWc
   -- Lemma A.6 for `Z ∩ W` and P.E.C. for `Y`, then the recollement of Lemma A.4

@@ -2,53 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Ample/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Preliminaries.SheavesOfModules.Ample.AmpleCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
+public import Preliminaries.SheavesOfModules.Divisors.TensorPower
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationStalk
-public import Preliminaries.SheavesOfModules.Invertible
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 
 /-!
 # Ample invertible sheaves
 
-An invertible sheaf on a scheme is *ample* when the scheme is quasi-compact and every point lies
-in an affine nonvanishing locus of a global section of some positive tensor power of the sheaf.
+An invertible module on a scheme is ample if the scheme is quasi-compact and every point lies in an
+affine nonvanishing locus of a global section of a positive tensor power.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.IsAmple`: ampleness of an invertible sheaf of modules on a
-  scheme.
+* `AlgebraicGeometry.Scheme.Modules.IsAmple`: ampleness of an invertible module.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.isAmple_iff`: ampleness unfolded to quasi-compactness
-  together with the existence of affine nonvanishing loci.
-* `AlgebraicGeometry.Scheme.Modules.IsAmple.compactSpace`: the underlying space of a scheme
-  carrying an ample invertible sheaf is quasi-compact.
-* `AlgebraicGeometry.Scheme.Modules.IsAmple.exists_affine_nonvanishingLocus`: every point has an
-  affine nonvanishing locus of a section of a positive tensor power.
-
-## Implementation notes
-
-The nonvanishing open of a global section of an invertible sheaf of modules on a ringed space is
-`DCAG.SheafOfModules.nonvanishingOpen` (Tag 01CY); the integer tensor powers are
-`DCAG.SheafOfModules.Invertible.tensorPower` (Tag 01CU), each of which is again invertible by
-`DCAG.SheafOfModules.Invertible.tensorPower_isInvertible`.
-
-The affineness condition is imposed on the whole nonvanishing locus, not on some smaller
-neighbourhood of the point inside it, and the exponent is required to be positive. Quasi-
-compactness of the scheme is `CompactSpace` of its underlying space.
-
-Invertibility of a sheaf of modules is recorded by two classes,
-`AlgebraicGeometry.SheafOfModules.IsInvertible` and `DCAG.SheafOfModules.IsInvertible`; the
-instance `AlgebraicGeometry.Scheme.Modules.isInvertible_tensorPower` passes from the first to the
-second for tensor powers.
+* `AlgebraicGeometry.Scheme.Modules.IsAmple.compactSpace`,
+  `AlgebraicGeometry.Scheme.Modules.IsAmple.exists_affine_nonvanishingLocus`: its two conditions.
 
 ## References
 
@@ -75,55 +53,53 @@ noncomputable local instance (X : Scheme.{u}) :
     (Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
 
-/-- Every integer tensor power of a sheaf of modules on a scheme that is invertible in the sense
-of `AlgebraicGeometry.SheafOfModules.IsInvertible` is invertible in the sense of
+/-- The integer tensor powers of a module on a scheme that is invertible for the class
+`DCAG.SheafOfModules.IsInvertible` are invertible for the class
 `DCAG.SheafOfModules.IsInvertible`. -/
-public instance isInvertible_tensorPower (Y : Scheme.{u}) (M : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
+instance isInvertible_tensorPower (Y : Scheme.{u}) (M : Y.Modules)
+    [DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
       (structureSheafRing Y.toRingedSpace).property M] (n : ℤ) :
     DCAG.SheafOfModules.IsInvertible Y.toRingedSpace.presheaf
       (structureSheafRing Y.toRingedSpace).property
-      (DCAG.SheafOfModules.Invertible.tensorPower Y.toRingedSpace.presheaf
+      (DCAG.SheafOfModules.TensorPower.tensorPower Y.toRingedSpace.presheaf
         (structureSheafRing Y.toRingedSpace).property M n) := by
-  have h := DCAG.SheafOfModules.Invertible.tensorPower_isInvertible
+  have h := DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower
     Y.toRingedSpace.presheaf (structureSheafRing Y.toRingedSpace).property M n
   obtain ⟨F, hF, ⟨u⟩⟩ := h.exists_tensorFunctor
   exact ⟨F, hF, ⟨{ ι := u.ι, bijective := u.bijective }⟩⟩
 
 variable (X : Scheme.{u}) (L : X.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
+  [DCAG.SheafOfModules.IsInvertible X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L]
 
-/-- An invertible sheaf of modules on a scheme is *ample* if the scheme is quasi-compact and
-every point has an affine nonvanishing locus for some global section of a tensor power of
-positive exponent. -/
+/-- An invertible module on a scheme is ample if the scheme is quasi-compact and every point lies in
+an affine open which is the nonvanishing locus of a global section of a positive tensor power. -/
 @[stacks 01PS, ega "II 4.5.3"]
-public def IsAmple : Prop :=
+def IsAmple : Prop :=
   CompactSpace X ∧ ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧
-    ∃ s : (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+    ∃ s : (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
         (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
       x ∈ DCAG.SheafOfModules.nonvanishingOpen
           (X := X.toLocallyRingedSpace.toRingedSpace)
-          (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+          (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
             (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s ∧
         IsAffineOpen (DCAG.SheafOfModules.nonvanishingOpen
           (X := X.toLocallyRingedSpace.toRingedSpace)
-          (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+          (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
             (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s)
 
-/-- An invertible sheaf is ample precisely when the scheme is quasi-compact and every point
-belongs to an affine nonvanishing locus of a section of a positive tensor power. -/
-public theorem isAmple_iff :
+/-- Ampleness, unfolded. -/
+theorem isAmple_iff :
     IsAmple X L ↔ (CompactSpace X ∧ ∀ x : X, ∃ n : ℕ, 1 ≤ n ∧
-      ∃ s : (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+      ∃ s : (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         x ∈ DCAG.SheafOfModules.nonvanishingOpen
             (X := X.toLocallyRingedSpace.toRingedSpace)
-            (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s ∧
           IsAffineOpen (DCAG.SheafOfModules.nonvanishingOpen
             (X := X.toLocallyRingedSpace.toRingedSpace)
-            (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s)) :=
   Iff.rfl
 
@@ -131,22 +107,22 @@ namespace IsAmple
 
 variable {X L}
 
-/-- The underlying space of a scheme carrying an ample invertible sheaf is quasi-compact. -/
-public theorem compactSpace (h : IsAmple X L) : CompactSpace X := h.1
+/-- A scheme with an ample invertible module is quasi-compact. -/
+theorem compactSpace (h : IsAmple X L) : CompactSpace X := h.1
 
-/-- Every point has an affine nonvanishing locus of a section of a positive tensor power of an
-ample sheaf. -/
-public theorem exists_affine_nonvanishingLocus (h : IsAmple X L) (x : X) :
+/-- For an ample module, every point lies in an affine open which is the nonvanishing locus of a
+global section of a positive tensor power. -/
+theorem exists_affine_nonvanishingLocus (h : IsAmple X L) (x : X) :
     ∃ n : ℕ, 1 ≤ n ∧
-      ∃ s : (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+      ∃ s : (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         x ∈ DCAG.SheafOfModules.nonvanishingOpen
             (X := X.toLocallyRingedSpace.toRingedSpace)
-            (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s ∧
           IsAffineOpen (DCAG.SheafOfModules.nonvanishingOpen
             (X := X.toLocallyRingedSpace.toRingedSpace)
-            (DCAG.SheafOfModules.Invertible.tensorPower X.toRingedSpace.presheaf
+            (DCAG.SheafOfModules.TensorPower.tensorPower X.toRingedSpace.presheaf
               (structureSheafRing X.toRingedSpace).property L (n : ℤ)) s) :=
   h.2 x
 

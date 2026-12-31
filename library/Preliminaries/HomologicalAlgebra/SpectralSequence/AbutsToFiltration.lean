@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Tactic.Ring
+public import Preliminaries.HomologicalAlgebra.Convergence
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Canonical
+public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower
 public import Mathlib.CategoryTheory.Subobject.Limits
 public import Preliminaries.HomologicalAlgebra.AbutsTo
 

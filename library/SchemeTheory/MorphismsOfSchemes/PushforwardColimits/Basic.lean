@@ -2,47 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PushforwardColimits/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.PushforwardColimits.Affine
 
 /-!
-# Direct image along an affine morphism commutes with colimits of quasi-coherent modules
+# Colimits of quasi-coherent modules and direct images along affine morphisms
 
-Let `f : X ⟶ S` be an affine morphism of schemes.  This file proves that the direct image of
-`𝒪_X`-modules preserves the colimit of a diagram of quasi-coherent modules.  Nothing of the sort
-holds for a general morphism, nor for a general diagram: the direct image is a right adjoint, so
-the content is entirely in the affineness of `f` and the quasi-coherence of the diagram.
-
-The statement is local on `S`, by
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict`, and over an affine open `V`
-of `S` the direct image commutes with restriction, by
-`DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso`; so the affine case
-`DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_of_isAffine` applies
-to `f ∣_ V`, whose source `f ⁻¹ᵁ V` is affine precisely because `f` is.
+The direct image along an affine morphism of schemes commutes with colimits of quasi-coherent
+modules. This is local on the target.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_comp_restrictFunctor`:
-  over an affine open of `S`, the direct image followed by restriction preserves the colimit.
-* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_of_isAffineHom`:
-  **the direct image along an affine morphism preserves colimits of quasi-coherent modules.**
-
-## Implementation notes
-
-The invertibility of the comparison morphism is deduced from, rather than used to prove, the two
-local statements: `DCAG.AlgebraicGeometry.PushforwardColimits.isIso_map_colimit_post` turns
-"restriction preserves the colimit" and "direct image followed by restriction preserves the
-colimit" into "restriction carries the comparison morphism to an isomorphism", which is the
-hypothesis of the locality statement.  Restriction to an open preserves all colimits because it
-is a left adjoint.
-
-The hypotheses `HasColimitsOfShape K W.Modules` for every scheme `W` and
-`HasColimitsOfShape K (ModuleCat R)` for every ring `R` are what the comparison morphisms need in
-order to exist at all.  For the shapes of interest they are automatic: a discrete shape on a type
-in `Type u`, or a finite shape.
+* `DCAG.AlgebraicGeometry.PushforwardColimits.preservesColimit_pushforward_of_isAffineHom`: the
+  direct image along an affine morphism preserves colimits of quasi-coherent modules.
 
 ## References
 
@@ -68,10 +44,8 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 
 /-! ### The statement over an affine open of the target -/
 
-/-- Over an affine open `V` of `S`, the direct image along an affine morphism followed by
-restriction to `V` preserves the colimit of a diagram of quasi-coherent modules: it is
-isomorphic to restriction to `f ⁻¹ᵁ V` followed by the direct image along `f ∣_ V`, a morphism
-between affine schemes. -/
+/-- The direct image along an affine morphism, followed by restriction to an affine open of the
+target, preserves colimits of quasi-coherent modules. -/
 theorem preservesColimit_pushforward_comp_restrictFunctor [IsAffineHom f] (V : S.affineOpens)
     {D : K ⥤ X.Modules} (hD : ∀ k, (D.obj k).IsQuasicoherent) :
     PreservesColimit D
@@ -95,9 +69,8 @@ theorem preservesColimit_pushforward_comp_restrictFunctor [IsAffineHom f] (V : S
 
 /-! ### The statement on `S` -/
 
-/-- **The direct image along an affine morphism of schemes preserves colimits of quasi-coherent
-modules.**  Invertibility of the colimit comparison morphism is local on `S`, and over an affine
-open of `S` it follows from the affine case. -/
+/-- The direct image along an affine morphism of schemes preserves colimits of quasi-coherent
+modules. -/
 theorem preservesColimit_pushforward_of_isAffineHom [IsAffineHom f] {D : K ⥤ X.Modules}
     (hD : ∀ k, (D.obj k).IsQuasicoherent) :
     PreservesColimit D (Scheme.Modules.pushforward f) := by
@@ -108,12 +81,11 @@ theorem preservesColimit_pushforward_of_isAffineHom [IsAffineHom f] {D : K ⥤ X
     isIso_map_colimit_post D (Scheme.Modules.pushforward f)
       (Scheme.Modules.restrictFunctor (V : S.Opens).ι)
   have _hiso : IsIso (colimit.post D (Scheme.Modules.pushforward f)) :=
-    AffineBaseChange.isIso_of_isIso_restrict _ (fun V : S.affineOpens ↦ (V : S.Opens))
+    AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrict _
+      (fun V : S.affineOpens ↦ (V : S.Opens))
       (IsOpenCover.mk (iSup_affineOpens_eq_top S)) hres
   exact preservesColimit_of_isIso_post (Scheme.Modules.pushforward f) D
 
 end DCAG.AlgebraicGeometry.PushforwardColimits
-
-end
 
 end

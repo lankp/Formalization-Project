@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write results/TODO.md: every numbered result of the sources of results/COVERAGE.md (its
-sections `## KEY, *title*`) that is not yet proved in full generality, and every open
-generalization listed there.
+sections `## KEY, *title*`) that is not yet proved in full generality, every open
+generalization listed there, and its last section, `## Repairs`.
 
     python3 scripts/todo.py
 
@@ -75,6 +75,10 @@ def main():
                   'algebraic spaces is still to do.', '',
                   '| # | label | status | where / note |', '|---|---|---|---|']
             L += [f'| {a} | `{b}` | {c} | {d} |' for a, b, c, d in later[paper]] + ['']
+    with open(os.path.join(ROOT, 'results', 'COVERAGE.md'), encoding='utf8') as h:
+        repairs = h.read().partition('\n## Repairs\n')[2].strip()
+    if repairs:
+        L += ['## Repairs', '', repairs, '']
     L[3] += f' {n} item{"" if n == 1 else "s"}.'
     open(os.path.join(ROOT, 'results', 'TODO.md'), 'w', encoding='utf8').write('\n'.join(L))
     print(f'wrote results/TODO.md: {n} items')

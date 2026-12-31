@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/EssentiallySmallHomComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Shapes.CombinedProducts
 public import Preliminaries.CohomologyOnSites.InternalHom.Bifunctor
 public import Preliminaries.CohomologyOnSites.InternalHom.EssentiallySmallInternalHom
 public import Preliminaries.CohomologyOnSites.InternalHom.QuasiIsoInvariance
@@ -13,54 +15,27 @@ public import Preliminaries.ModulesOnSites.Sheaf.ULiftFiniteColimits
 public import Preliminaries.ModulesOnSites.Topologies.GlobalPresentationComparison
 
 /-!
-# The internal Hom complex on an essentially small ringed site, at the module universe
+# The internal Hom complex on an essentially small ringed site
 
-Let `X` be a ringed site whose objects form a type in a universe `c` while its morphisms, its
-structure sheaf and its modules live in `u`, as for the small étale site of a scheme or of an
-algebraic space, a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`. The internal Hom complex
-`AlgebraicGeometry.RingedSite.sheafHomComplex X L M` of two complexes of `O`-modules with sections
-in `Type u` has its sections in `Type (max c u)`: in degree `n` over `U` they are the degree-`n`
-cochains between the restrictions of `L` and `M` to the slice site over `U`, and a morphism of
-sheaves on that slice is a family indexed by its objects. So the internal Hom complex is not a
-complex of `SheafOfModules.{u}`, and the derived internal Hom it computes does not land in the
-derived category the other derived functors of the site land in.
-
-That raise is an artefact of the construction as soon as the site is essentially `u`-small,
-which the small étale site of an algebraic space is: the sections are then `u`-small, so every
-term of the complex descends to the module universe `u` (`DCAG.SheafOfModules.sheafShrink`),
-and since raising the universe of the sections is fully faithful the differentials descend too.
-This file carries that out and records Stacks 0A95 for the descended complex.
+Let `X` be a ringed site whose morphisms, structure sheaf and modules lie in the universe `u` and
+whose category is essentially `u`-small. For complexes `L` and `M` of `O`-modules the terms of
+`sheafHomComplex X L M` have sections in a larger universe, but these are `u`-small. This file
+constructs the internal Hom complex as a complex of `O`-modules with sections in `u`.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.FullyFaithful.liftCochainComplex`: a cochain complex all of whose
-  terms lie, up to chosen isomorphisms, in the image of a fully faithful additive functor, read
-  as a cochain complex in its source; `liftCochainComplexIso` identifies its image with the
-  original complex, and `liftCochainComplexMap` lifts morphisms.
-* `AlgebraicGeometry.RingedSite.sheafHomComplexSmall`: the internal Hom complex
-  `SheafHom^•(L, M)` as a cochain complex of `SheafOfModules.{u}`.
-* `AlgebraicGeometry.RingedSite.homMapSmall`: its functoriality, contravariant in `L` and
-  covariant in `M`.
+* `CategoryTheory.Functor.FullyFaithful.liftCochainComplex`: a complex whose terms are images under
+  a fully faithful additive functor, as a complex in the source of the functor.
+* `AlgebraicGeometry.RingedSite.sheafHomComplexSmall`: the internal Hom complex `SheafHom(L, M)`
+  with sections in `u`.
+* `AlgebraicGeometry.RingedSite.homMapSmall`: the morphism that `L' ⟶ L` and `M ⟶ M'` induce.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.sheafHomComplexSmallIso`: the universe lift of
-  `sheafHomComplexSmall X L M` is `(sheafHomComplex X L M).obj`, so this is that internal Hom
-  complex and not a second construction.
-* `AlgebraicGeometry.RingedSite.homMapSmall_quasiIso`: Stacks 0A95 for `sheafHomComplexSmall`.
-
-## Implementation notes
-
-Quasi-isomorphy descends along the universe lift because the lift is exact
-(`DCAG.SheafOfModules.preservesFiniteLimits_moduleULift` and
-`DCAG.SheafOfModules.preservesFiniteColimits_moduleULift`), hence preserves homology, and
-reflects isomorphisms, being fully faithful. The universe of the lift is taken to be `max c u`,
-the universe of the internal Hom complex, rather than `c`: the left-exactness statement is
-stated at that spelling, and the two are distinct constants of `ULift` when `u` exceeds `c`.
-
-No tag is placed on `homMapSmall_quasiIso`. Stacks 0A95 is carried by
-`AlgebraicGeometry.RingedSite.homMap_quasiIso`, which this statement is a reading of, in the
-smaller universe, of the same morphism of complexes.
+* `AlgebraicGeometry.RingedSite.sheafHomComplexSmallIso`: up to the universe of the sections
+  `sheafHomComplexSmall X L M` is `sheafHomComplex X L M`.
+* `AlgebraicGeometry.RingedSite.homMapSmall_quasiIso`: quasi-isomorphisms of sources and of
+  K-injective targets induce a quasi-isomorphism.
 
 ## References
 
@@ -71,6 +46,7 @@ smaller universe, of the same morphism of complexes.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite CochainComplex.HomComplex
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe c u
 
@@ -79,9 +55,9 @@ namespace CategoryTheory.Functor.FullyFaithful
 variable {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
   {F : C ⥤ D} [F.Additive] (hF : F.FullyFaithful)
 
-/-- A cochain complex in `D` whose terms are, through chosen isomorphisms `e n`, images of
-objects `Y n` under a fully faithful additive functor `F : C ⥤ D`, read as a cochain complex in
-`C`: its differentials are the preimages of the conjugated differentials. -/
+/-- Let `F : C ⥤ D` be fully faithful and additive, and let `K` be a cochain complex in `D` with
+isomorphisms `F(Y n) ≅ K.X n`. The cochain complex in `C` with the terms `Y n` whose image is `K`.
+-/
 def liftCochainComplex (K : CochainComplex D ℤ) (Y : ℤ → C) (e : ∀ n, F.obj (Y n) ≅ K.X n) :
     CochainComplex C ℤ where
   X := Y
@@ -91,19 +67,19 @@ def liftCochainComplex (K : CochainComplex D ℤ) (Y : ℤ → C) (e : ∀ n, F.
     exact hF.map_injective (by simp)
   d_comp_d' i j k _ _ := hF.map_injective (by simp)
 
-/-- The image of `liftCochainComplex` under `F` is the original complex. -/
+/-- The image of `liftCochainComplex` under `F` is the given complex. -/
 def liftCochainComplexIso (K : CochainComplex D ℤ) (Y : ℤ → C)
     (e : ∀ n, F.obj (Y n) ≅ K.X n) :
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj (hF.liftCochainComplex K Y e) ≅ K :=
-  HomologicalComplex.Hom.isoOfComponents e (fun i j _ => by simp [liftCochainComplex])
+  HomologicalComplex.Hom.isoOfComponents e (fun i j _ ↦ by simp [liftCochainComplex])
 
-/-- The degree-`n` component of `liftCochainComplexIso` is `(e n).hom`. -/
+/-- In degree `n` the isomorphism `liftCochainComplexIso` is `e n`. -/
 @[simp]
 theorem liftCochainComplexIso_hom_f (K : CochainComplex D ℤ) (Y : ℤ → C)
     (e : ∀ n, F.obj (Y n) ≅ K.X n) (n : ℤ) :
     (hF.liftCochainComplexIso K Y e).hom.f n = (e n).hom := rfl
 
-/-- The degree-`n` component of the inverse of `liftCochainComplexIso` is `(e n).inv`. -/
+/-- In degree `n` the inverse of `liftCochainComplexIso` is the inverse of `e n`. -/
 @[simp]
 theorem liftCochainComplexIso_inv_f (K : CochainComplex D ℤ) (Y : ℤ → C)
     (e : ∀ n, F.obj (Y n) ≅ K.X n) (n : ℤ) :
@@ -112,46 +88,39 @@ theorem liftCochainComplexIso_inv_f (K : CochainComplex D ℤ) (Y : ℤ → C)
 variable {K K' K'' : CochainComplex D ℤ} {Y Y' Y'' : ℤ → C} (e : ∀ n, F.obj (Y n) ≅ K.X n)
   (e' : ∀ n, F.obj (Y' n) ≅ K'.X n) (e'' : ∀ n, F.obj (Y'' n) ≅ K''.X n)
 
-/-- A morphism of cochain complexes in `D` between complexes of the form of
-`liftCochainComplex`, read as a morphism of the lifted complexes. -/
+/-- The morphism of complexes in `C` whose image under `F` is `φ`. -/
 def liftCochainComplexMap (φ : K ⟶ K') :
     hF.liftCochainComplex K Y e ⟶ hF.liftCochainComplex K' Y' e' where
   f n := hF.preimage ((e n).hom ≫ φ.f n ≫ (e' n).inv)
   comm' i j _ := hF.map_injective (by simp [liftCochainComplex])
 
-/-- The image of `liftCochainComplexMap φ` under `F` is `φ`, conjugated by the identifications
-of `liftCochainComplexIso`. -/
+/-- Under `liftCochainComplexIso` the image of `liftCochainComplexMap φ` is `φ`. -/
 theorem map_liftCochainComplexMap (φ : K ⟶ K') :
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).map (hF.liftCochainComplexMap e e' φ) =
       (hF.liftCochainComplexIso K Y e).hom ≫ φ ≫ (hF.liftCochainComplexIso K' Y' e').inv := by
   ext n
   simp [liftCochainComplexMap]
 
-/-- `liftCochainComplexMap` sends the identity of `K` to the identity of the lifted complex. -/
+/-- The construction `liftCochainComplexMap` preserves identities. -/
 theorem liftCochainComplexMap_id :
     hF.liftCochainComplexMap e e (𝟙 K) = 𝟙 _ := by
   ext n
   exact hF.map_injective (by simp [liftCochainComplexMap, liftCochainComplex])
 
-/-- `liftCochainComplexMap` sends a composite `φ ≫ ψ` to the composite of the lifts. -/
+/-- The construction `liftCochainComplexMap` preserves compositions. -/
 theorem liftCochainComplexMap_comp (φ : K ⟶ K') (ψ : K' ⟶ K'') :
     hF.liftCochainComplexMap e e'' (φ ≫ ψ) =
       hF.liftCochainComplexMap e e' φ ≫ hF.liftCochainComplexMap e' e'' ψ := by
   ext n
   exact hF.map_injective (by simp [liftCochainComplexMap, liftCochainComplex])
 
-end CategoryTheory.Functor.FullyFaithful
-
-namespace CategoryTheory.Functor.FullyFaithful
-
 variable {C D : Type*} [Category C] [Category D] [Abelian C] [Abelian D]
   {F : C ⥤ D} [F.Additive] (hF : F.FullyFaithful)
   {K K' : CochainComplex D ℤ} {Y Y' : ℤ → C} (e : ∀ n, F.obj (Y n) ≅ K.X n)
   (e' : ∀ n, F.obj (Y' n) ≅ K'.X n)
 
-/-- A morphism of complexes of the form of `liftCochainComplex` is a quasi-isomorphism exactly
-when its lift is, for a fully faithful additive functor between abelian categories which
-preserves homology. -/
+/-- If `F` is a fully faithful additive functor of abelian categories that preserves homology, then
+`liftCochainComplexMap φ` is a quasi-isomorphism if and only if `φ` is one. -/
 theorem quasiIso_liftCochainComplexMap_iff [F.PreservesHomology]
     (φ : K ⟶ K') : QuasiIso (hF.liftCochainComplexMap e e' φ) ↔ QuasiIso φ := by
   have : F.Full := hF.full
@@ -166,29 +135,24 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
 
-/-- Sheaves of modules with sections in `Type u` on a slice of an essentially `u`-small site are
-locally `u`-small: they embed faithfully in presheaves of modules on that slice, which is again
-essentially `u`-small. -/
+/-- The sheaves of modules with sections in `u` on a slice of an essentially `u`-small site form a
+locally `u`-small category. -/
 instance locallySmall_sheafOfModules_over (U : X.C) :
     LocallySmall.{u} (SheafOfModules.{u}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)) := by
-  have := DCAG.essentiallySmall_over.{u} U
+      ((ringSheaf X.O).over U)) := by
   have := DCAG.locallySmall_presheafOfModules_of_essentiallySmall.{u}
-    ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U).obj
+    ((ringSheaf X.O).over U).obj
   exact locallySmall_of_faithful.{u} (SheafOfModules.forget _)
 
 variable (L M : CochainComplex
-  (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+  (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-/-- **The sections of the terms of the internal Hom complex are `u`-small** on an essentially
-`u`-small site. In degree `n` over `U` they are the degree-`n` cochains between the restrictions
-of `L` and `M` to the slice over `U`
-(`AlgebraicGeometry.RingedSite.SheafHomComplex.sectionsEquiv`), a product indexed by the countable
-type of triplets of `u`-small sets of morphisms. -/
+/-- The sections of the terms of the internal Hom complex are `u`-small if the site is essentially
+`u`-small. -/
 instance small_sheafHomComplex_X (n : ℤ) (U : X.Cᵒᵖ) :
     Small.{u} (((sheafHomComplex X L M).obj.X n).val.obj U) := by
   have : Small.{u} (Triplet n) := small_of_injective
-    (f := fun T : Triplet n => (ULift.up.{u} T.p, ULift.up.{u} T.q)) (by
+    (f := fun T : Triplet n ↦ (ULift.up.{u} T.p, ULift.up.{u} T.q)) (by
       rintro ⟨p, q, h⟩ ⟨p', q', h'⟩ hh
       simp only [Prod.mk.injEq, ULift.up.injEq] at hh
       obtain ⟨rfl, rfl⟩ := hh
@@ -197,52 +161,45 @@ instance small_sheafHomComplex_X (n : ℤ) (U : X.Cᵒᵖ) :
     inferInstanceAs (Small.{u} (∀ T : Triplet n, _ ⟶ _))
   exact small_of_injective ((sheafHomComplex X L M).sectionsEquiv U.unop n).injective
 
-/-- **The internal Hom complex `SheafHom^•(L, M)` as a cochain complex of `O`-modules with sections
-in `Type u`**, on an essentially `u`-small ringed site. Its terms are the terms of
-`(sheafHomComplex X L M).obj` with their `u`-small sections read in `Type u`, and its
-differentials are the ones of that complex, brought down by full faithfulness of the universe
-lift. -/
+/-- The internal Hom complex `SheafHom(L, M)` on an essentially `u`-small ringed site, as a complex
+of `O`-modules with sections in `u`. -/
 def sheafHomComplexSmall :
-    CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
+    CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ :=
   (DCAG.SheafOfModules.moduleULiftFullyFaithful.{max c u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).liftCochainComplex
+      (ringSheaf X.O)).liftCochainComplex
     (sheafHomComplex X L M).obj
-    (fun n => DCAG.SheafOfModules.sheafShrink.{u, max c u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ((sheafHomComplex X L M).obj.X n))
-    (fun n => DCAG.SheafOfModules.sheafShrinkIso.{u, max c u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ((sheafHomComplex X L M).obj.X n))
+    (fun n ↦ DCAG.SheafOfModules.sheafShrink.{u, max c u}
+      (ringSheaf X.O) ((sheafHomComplex X L M).obj.X n))
+    (fun n ↦ DCAG.SheafOfModules.sheafShrinkIso.{u, max c u}
+      (ringSheaf X.O) ((sheafHomComplex X L M).obj.X n))
 
-/-- **The universe lift of `sheafHomComplexSmall X L M` is the internal Hom complex**
-`(sheafHomComplex X L M).obj`. -/
+/-- Up to the universe of the sections `sheafHomComplexSmall X L M` is `sheafHomComplex X L M`. -/
 def sheafHomComplexSmallIso :
     ((DCAG.SheafOfModules.moduleULift.{max c u}
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).mapHomologicalComplex
+        (ringSheaf X.O)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj (sheafHomComplexSmall X L M) ≅
       (sheafHomComplex X L M).obj :=
   (DCAG.SheafOfModules.moduleULiftFullyFaithful.{max c u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).liftCochainComplexIso _ _ _
+    (ringSheaf X.O)).liftCochainComplexIso _ _ _
 
 variable {L M} {L' M' L'' M'' : CochainComplex
-  (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+  (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
 
-/-- The morphism of internal Hom complexes `SheafHom^•(L, M) ⟶ SheafHom^•(L', M')` induced by
-`k : L' ⟶ L` and `m : M ⟶ M'`, at the module universe of the site: the morphism
-`AlgebraicGeometry.RingedSite.homMap` read through `sheafHomComplexSmallIso`. -/
+/-- The morphism `SheafHom(L, M) ⟶ SheafHom(L', M')` that `k : L' ⟶ L` and `m : M ⟶ M'` induce. -/
 def homMapSmall (k : L' ⟶ L) (m : M ⟶ M') :
     sheafHomComplexSmall X L M ⟶ sheafHomComplexSmall X L' M' :=
   (DCAG.SheafOfModules.moduleULiftFullyFaithful.{max c u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).liftCochainComplexMap _ _ (homMap X k m)
+    (ringSheaf X.O)).liftCochainComplexMap _ _ (homMap X k m)
 
-/-- `homMapSmall` sends the pair of identities of `L` and `M` to the identity of
-`sheafHomComplexSmall X L M`. -/
+/-- The identities of `L` and `M` induce the identity of `SheafHom(L, M)`. -/
 theorem homMapSmall_id (L M : CochainComplex
-    (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     homMapSmall X (𝟙 L) (𝟙 M) = 𝟙 _ := by
   rw [homMapSmall, homMap_id]
   exact Functor.FullyFaithful.liftCochainComplexMap_id _ _
 
-/-- `homMapSmall` is functorial: contravariantly in the first variable and covariantly in the
-second, `homMapSmall X (k' ≫ k) (m ≫ m')` is `homMapSmall X k m ≫ homMapSmall X k' m'`. -/
+/-- The morphism that compositions `k' ≫ k` and `m ≫ m'` induce is the composition of the morphisms
+that `k`, `m` and `k'`, `m'` induce. -/
 theorem homMapSmall_comp (k : L' ⟶ L) (k' : L'' ⟶ L') (m : M ⟶ M') (m' : M' ⟶ M'') :
     homMapSmall X (k' ≫ k) (m ≫ m') = homMapSmall X k m ≫ homMapSmall X k' m' := by
   rw [homMapSmall, ← homMap_comp]
@@ -250,30 +207,28 @@ theorem homMapSmall_comp (k : L' ⟶ L) (k' : L'' ⟶ L') (m : M ⟶ M') (m' : M
 
 variable [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
-  [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasSheafify X.J AddCommGrpCat.{max c u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max c u}]
 
-omit [EssentiallySmall.{u} X.C] [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
-  [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- Raising the universe of the sections of a sheaf of `O`-modules from `u` to `max c u`
-preserves homology: it is additive, left exact and right exact. -/
+omit [EssentiallySmall.{u} X.C] in
+/-- The functor that changes the universe of the sections of a sheaf of `O`-modules from `u` to
+`max c u` preserves homology. -/
 theorem preservesHomology_moduleULift :
     (DCAG.SheafOfModules.moduleULift.{max c u, u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).PreservesHomology := by
+      (ringSheaf X.O)).PreservesHomology := by
   have := DCAG.SheafOfModules.preservesFiniteLimits_moduleULift
-    (R := DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    (R := ringSheaf X.O)
   have := DCAG.SheafOfModules.preservesFiniteColimits_moduleULift.{max c u, u}
-    (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    (ringSheaf X.O)
   infer_instance
 
-/-- **Stacks 0A95 at the module universe of the site.** A quasi-isomorphism `l : L' ⟶ L` and a
-quasi-isomorphism `i : I' ⟶ I` between K-injective complexes of `O`-modules induce a
-quasi-isomorphism `SheafHom^•(L, I') ⟶ SheafHom^•(L', I)` of the internal Hom complexes with
-sections in `Type u`. -/
+variable [∀ U : X.C, HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
+  [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+
+/-- Quasi-isomorphisms `l : L' ⟶ L` and `i : I' ⟶ I`, where `I'` and `I` are K-injective, induce a
+quasi-isomorphism `SheafHom(L, I') ⟶ SheafHom(L', I)`. -/
 theorem homMapSmall_quasiIso {I' I : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+      (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
     (i : I' ⟶ I) [QuasiIso i] [I'.IsKInjective] [I.IsKInjective]
     (l : L' ⟶ L) [QuasiIso l] : QuasiIso (homMapSmall X l i) := by
   have := preservesHomology_moduleULift X

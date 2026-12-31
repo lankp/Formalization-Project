@@ -114,7 +114,7 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
     apply (tD.le (-A)).prop_of_iso
       ((shiftFunctorAdd' D (1 : ℤ) (-n) (1 - n) rfl).app (R.jShriek.obj V))
     exact hs'
-  exact (homZeroLeft_shift_iff _ _ _).2 (hvan htarget) f
+  exact homZeroLeft_iff.mp ((homZeroLeft_shift_iff _ _ _).2 (homZeroLeft_iff.mpr (hvan htarget))) f
 
 /-- The envelope bound for `j_!W`: if `j_!G_U ∈ ⟨G⟩^[0,0]` and `W ∈ ⟨G_U⟩^[a,b]`, then
 `j_!W ∈ ⟨G⟩^[a,b]`. -/
@@ -131,6 +131,12 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} D]
 /-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
 def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E ↦
   envelope.{v} G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
+
+omit [CategoryTheory.IsTriangulated D] in
+/-- `E` is in `envelopeAndLe G tD A` if and only if `E ∈ ⟨G⟩^[-3A,3A]` and `E ∈ D^{≤ A + 1}`. -/
+theorem envelopeAndLe_iff {G : D} {tD : TStructure D} {A : ℤ} {E : D} :
+    envelopeAndLe G tD A E ↔ envelope.{v} G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E :=
+  .rfl
 
 /-- Let `W ⟶ j^*Y ⟶ V ⟶ W⟦1⟧` be a distinguished triangle of `D_U` and `g : X ⟶ i_*i^*Y` a morphism
 such that every morphism `X ⟶ j_!V⟦1⟧` is zero.  Then there are a distinguished triangle
@@ -157,7 +163,7 @@ theorem exists_distTriang_jShriek_obj_comp_eq_comp_unit (R : Recollement DZ D DU
   have hcomm : (-z) ≫ (R.jShriek.map w)⟦(1 : ℤ)⟧' = g ≫ R.firstConnecting.app Y := by
     simpa only [ξ, Preadditive.neg_comp, Preadditive.comp_neg] using hz.symm
   obtain ⟨q, -, hq⟩ := complete_distinguished_triangle_morphism₂
-    (Triangle.mk α β (-z)) (R.firstTriangle Y) hTop (R.first_distinguished Y)
+    (Triangle.mk α β (-z)) _ hTop (R.first_distinguished Y)
     (R.jShriek.map w) g hcomm
   exact ⟨Q, α, β, -z, q, hTop, hq⟩
 
@@ -180,7 +186,7 @@ theorem envelopeAndLe_of_distTriang_shift (G : D) (tD : TStructure D) {A : ℤ} 
   have hGn : envelope.{v} G (-3 * A) (3 * A) (G⟦n⟧) := by
     apply envelope_mono G (a := -A) (b := A + 1) (by lia) (by lia)
     apply shiftInterval_le_envelope
-    refine ⟨-n, by lia, by lia, ⟨?_⟩⟩
+    refine shiftInterval_iff.mpr ⟨-n, by lia, by lia, ⟨?_⟩⟩
     rw [neg_neg]
   have hGa : tD.le (A + 1) (G⟦n⟧) :=
     tD.le_monotone (by lia) _ (tD.le_shift 0 n (-n) (by lia) G hG)

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/GlueDataOverBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,44 +12,23 @@ public import Mathlib.AlgebraicGeometry.Gluing
 /-!
 # Gluing schemes over a base along open subschemes
 
-Let `S` be a scheme. A family of schemes `pᵢ : Xᵢ ⟶ S` over `S`, together with open subschemes
-`Xᵢⱼ ⊆ Xᵢ` with `Xᵢᵢ = Xᵢ` and isomorphisms `Xᵢⱼ ≅ Xⱼᵢ` over `S` satisfying the cocycle condition
-on triple overlaps, glues to a single scheme `X` over `S` in which each `Xᵢ` is an open subscheme
-and `Xᵢⱼ` is the intersection `Xᵢ ∩ Xⱼ`.
-
-The pieces and the transition isomorphisms are required to live over `S`, and the glued scheme
-therefore carries a structure morphism to `S` restricting to the given `pᵢ`.
+Let $S$ be a scheme. Schemes $X_i$ over $S$ with opens $X_{ij} \subseteq X_i$, where $X_{ii} = X_i$,
+and isomorphisms $X_{ij} \cong X_{ji}$ over $S$ that satisfy the cocycle condition glue to a scheme
+$X$ over $S$. Each $X_i$ is an open subscheme of $X$, and $X_{ij} = X_i \cap X_j$.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Scheme.GlueDataOverBase`: the gluing datum.
-* `AlgebraicGeometry.Scheme.GlueDataOverBase.toGlueData`: the underlying absolute gluing datum.
 * `AlgebraicGeometry.Scheme.GlueDataOverBase.glued` and
   `AlgebraicGeometry.Scheme.GlueDataOverBase.ι`: the glued scheme and its charts.
 * `AlgebraicGeometry.Scheme.GlueDataOverBase.toBase`: the structure morphism to `S`.
-* `AlgebraicGeometry.Scheme.GlueDataOverBase.overlapPullbackIso`: the intersection of two
-  overlaps inside a piece, read as a fibre product.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.GlueDataOverBase.ι_toBase`: the structure morphism of the glued
-  scheme restricts on the `i`-th chart to the given `pᵢ`.
-* `AlgebraicGeometry.Scheme.GlueDataOverBase.preimage_opensRange_ι`: the prescribed overlap
-  `Xᵢⱼ` is exactly the part of the `i`-th chart lying in the `j`-th chart, so the glued scheme
-  realizes `Xᵢⱼ` as `Xᵢ ∩ Xⱼ`.
-
-## Implementation notes
-
-The overlaps `Xᵢⱼ` are open subschemes of `Xᵢ`, so the intersection of two of them inside `Xᵢ`
-is their infimum as opens rather than a pullback. The transition map on triple overlaps is
-therefore asked for in the infimum presentation, and `AlgebraicGeometry.isPullback_opens_inf`
-transports it to the pullback presentation that `AlgebraicGeometry.Scheme.GlueData` expects.
-That the self-overlap is everything is what makes the inclusion of the self-overlap an
-isomorphism, which `AlgebraicGeometry.Scheme.GlueData` requires.
-
-In `AlgebraicGeometry.Scheme.RelativeGlueData` the overlaps are not free parameters but the
-preimages of the members of a fixed open cover of the base; here the pieces are arbitrary schemes
-over `S` glued along arbitrary opens.
+* `AlgebraicGeometry.Scheme.GlueDataOverBase.ι_toBase`: the structure morphism restricts to the
+  given ones.
+* `AlgebraicGeometry.Scheme.GlueDataOverBase.preimage_opensRange_ι`: the overlaps are the
+  intersections of the charts.
 
 ## References
 
@@ -64,13 +44,9 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- A gluing datum of schemes over a base scheme `S`: a family of schemes `obj i` over `S`, an
-open subscheme `overlap i j` of `obj i` for each pair of indices, with `overlap i i` everything,
-and transition isomorphisms `overlap i j ≅ overlap j i` over `S` subject to the cocycle
-condition.
-
-Unlike `AlgebraicGeometry.Scheme.RelativeGlueData`, the overlaps are arbitrary opens of the
-pieces rather than preimages of the members of a cover of the base. -/
+/-- A gluing datum of schemes over `S`: schemes `obj i` over `S`, opens `overlap i j` of `obj i`
+with `overlap i i = ⊤`, and isomorphisms `overlap i j ≅ overlap j i` over `S` that satisfy the
+cocycle condition. -/
 structure GlueDataOverBase (S : Scheme.{u}) where
   /-- The index type of the family of pieces. -/
   J : Type u
@@ -105,30 +81,26 @@ instance isIso_overlap_self_ι (i : D.J) : IsIso (D.overlap i i).ι :=
   isIso_of_isOpenImmersion_of_opensRange_eq_top _ <| by
     rw [Opens.opensRange_ι, D.overlap_self]
 
-/-- The intersection of two overlaps inside a piece, as the pullback of their inclusions. -/
+/-- The intersection of two overlaps in a piece is the fibre product of their inclusions. -/
 def overlapPullbackIso (i j k : D.J) :
     (D.overlap i j ⊓ D.overlap i k).toScheme ≅ pullback (D.overlap i j).ι (D.overlap i k).ι :=
   (isPullback_opens_inf (D.overlap i j) (D.overlap i k)).isoPullback
 
-/-- The first projection of the intersection of two overlaps, read through
-`AlgebraicGeometry.Scheme.GlueDataOverBase.overlapPullbackIso`. -/
+/-- Under `overlapPullbackIso`, the inclusion into the first overlap is the first projection. -/
 @[reassoc (attr := simp)]
 lemma overlapPullbackIso_inv_fst (i j k : D.J) :
     (D.overlapPullbackIso i j k).inv ≫ (D.obj i).homOfLE inf_le_left =
       pullback.fst (D.overlap i j).ι (D.overlap i k).ι :=
   (isPullback_opens_inf (D.overlap i j) (D.overlap i k)).isoPullback_inv_fst
 
-/-- The second projection of the intersection of two overlaps, read through
-`AlgebraicGeometry.Scheme.GlueDataOverBase.overlapPullbackIso`. -/
+/-- Under `overlapPullbackIso`, the second projection is the inclusion into the second overlap. -/
 @[reassoc (attr := simp)]
 lemma overlapPullbackIso_hom_snd (i j k : D.J) :
     (D.overlapPullbackIso i j k).hom ≫ pullback.snd (D.overlap i j).ι (D.overlap i k).ι =
       (D.obj i).homOfLE inf_le_right :=
   (isPullback_opens_inf (D.overlap i j) (D.overlap i k)).isoPullback_hom_snd
 
-/-- The absolute gluing datum underlying a gluing datum over a base: the overlaps are the
-prescribed opens, and the transition maps on triple overlaps are transported from the infimum
-presentation to the pullback presentation. -/
+/-- The gluing datum of schemes underlying a gluing datum over a base. -/
 @[implicit_reducible] def toGlueData : Scheme.GlueData.{u} where
   J := D.J
   U := D.obj
@@ -148,15 +120,11 @@ presentation to the pullback presentation. -/
       Category.id_comp, Iso.inv_hom_id]
   f_open i j := inferInstance
 
-/-- The scheme obtained by gluing the pieces of a gluing datum over a base. -/
+/-- The scheme glued from the pieces of a gluing datum over a base. -/
 abbrev glued : Scheme.{u} := D.toGlueData.glued
 
 /-- The `i`-th chart of the glued scheme. -/
 abbrev ι (i : D.J) : D.obj i ⟶ D.glued := D.toGlueData.ι i
-
-/-- Each chart of the glued scheme is an open immersion. -/
-instance isOpenImmersion_ι (i : D.J) : IsOpenImmersion (D.ι i) :=
-  D.toGlueData.ι_isOpenImmersion i
 
 /-- The charts of the glued scheme cover it. -/
 lemma ι_jointly_surjective (x : D.glued) : ∃ (i : D.J) (y : D.obj i), D.ι i y = x :=
@@ -165,34 +133,30 @@ lemma ι_jointly_surjective (x : D.glued) : ∃ (i : D.J) (y : D.obj i), D.ι i 
 /-- The transition morphisms are isomorphisms. -/
 instance isIso_t (i j : D.J) : IsIso (D.t i j) := D.toGlueData.t_isIso i j
 
-/-- The charts are compatible with the transition morphisms: passing from the `i`-th to the
-`j`-th chart through the transition morphism does not change the point of the glued scheme. -/
+/-- The charts of the glued scheme are compatible with the transition morphisms. -/
 @[reassoc]
 lemma t_ι (i j : D.J) : D.t i j ≫ (D.overlap j i).ι ≫ D.ι j = (D.overlap i j).ι ≫ D.ι i :=
   D.toGlueData.glue_condition i j
 
-/-- The structure morphism of the glued scheme, obtained by gluing the structure morphisms of
-the pieces. -/
+/-- The structure morphism of the glued scheme to `S`. -/
 def toBase : D.glued ⟶ S :=
   Multicoequalizer.desc D.toGlueData.diagram S D.proj <| by
     rintro ⟨i, j⟩
     change (D.overlap i j).ι ≫ D.proj i = D.t i j ≫ (D.overlap j i).ι ≫ D.proj j
     exact (D.t_over i j).symm
 
-/-- The structure morphism of the glued scheme restricts on the `i`-th chart to the structure
-morphism of the `i`-th piece. -/
+/-- The structure morphism of the glued scheme restricts on the `i`-th chart to that of the `i`-th
+piece. -/
 @[reassoc (attr := simp)]
 lemma ι_toBase (i : D.J) : D.ι i ≫ D.toBase = D.proj i :=
   Multicoequalizer.π_desc _ _ _ _ _
 
-/-- The `i`-th chart identifies the `(i, j)`-th overlap with the part of the `i`-th piece lying
-in the `j`-th chart. -/
+/-- The overlap `overlap i j` is the fibre product of the `i`-th and the `j`-th chart. -/
 lemma isPullback_ι (i j : D.J) :
     IsPullback (D.overlap i j).ι (D.t i j ≫ (D.overlap j i).ι) (D.ι i) (D.ι j) :=
   IsPullback.of_isLimit (D.toGlueData.vPullbackConeIsLimit i j)
 
-/-- **The prescribed overlap is the intersection of the two charts.** The part of the `i`-th
-piece which lands in the `j`-th chart of the glued scheme is exactly `overlap i j`. -/
+/-- The part of the `i`-th piece in the `j`-th chart is `overlap i j`. -/
 lemma preimage_opensRange_ι (i j : D.J) : D.ι i ⁻¹ᵁ (D.ι j).opensRange = D.overlap i j := by
   have hcomp : ((D.isPullback_ι i j).isoPullback.hom ≫
       pullback.fst (D.ι i) (D.ι j)).opensRange = D.ι i ⁻¹ᵁ (D.ι j).opensRange := by
@@ -205,5 +169,3 @@ lemma preimage_opensRange_ι (i j : D.J) : D.ι i ⁻¹ᵁ (D.ι j).opensRange =
 end GlueDataOverBase
 
 end AlgebraicGeometry.Scheme
-
-end

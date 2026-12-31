@@ -2,93 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Pushouts/DerivedPushoutEtaleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZeroUnderivedBaseChange
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
-public import Preliminaries.Categories.Adjunction.BaseChangeSquareMates
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeAffineBaseCoherence
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisTag
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZero.DerivedBaseChange
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ExtensionByZero.ModuleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeAffineBaseCoherence
+public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Preliminaries.Categories.Adjunction.BaseChangeSquare
+public import Preliminaries.Categories.Adjunction.BaseChangeSquareMates
+public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
+public import Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorComplex
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
 public import Preliminaries.ModulesOnSites.Sheaf.BilinearValueFormulas
 public import Preliminaries.ModulesOnSites.Sheaf.ExtendScalarsTensorUnit
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensor
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
-public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
-public import Preliminaries.CohomologyOnSites.DerivedPullback.PullbackTensorComplex
-public import Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.DerivedAdjunctionOfToposHom
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
-# The canonical form of Stacks 08GE
+# The derived direct image commutes with étale base change
 
-Let
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-be a cartesian square of algebraic spaces over a scheme `S` with `g` étale. Stacks 08GE says that
-restriction to `Y'` commutes with the unbounded derived direct image. The library registers it as
-an abstract isomorphism `(Rf_* E)|_{Y'} ≅ Rf'_*(E|_{X'})`
-(`AlgebraicGeometry.Space.derivedModulePushforwardEtaleRestrictIso`), built from Stacks 03LX by
-the universal property of right derived functors, and not identified with any canonical map. This
-file proves the canonical form: **the base change map** `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` of
-`AlgebraicGeometry.Space.smallEtaleDerivedModuleBaseChangeMap` — the mate, under the derived
-adjunctions `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the identification of the two iterated derived
-pullbacks around the square by the compositors of Stacks 0D6D — is an isomorphism.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `g : Y' ⟶ Y` an étale morphism, with base
+changes `f'` and `g'`. The base change map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` is an isomorphism. For a
+K-injective complex `I` the complex `(g')^* I` is K-injective, so the map is the base change map of
+modules `g^* f_* I ⟶ f'_* (g')^* I`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModuleBaseChangeMap`: the canonical form of
-  Stacks 08GE.
-* `AlgebraicGeometry.RingedToposHom.isIso_derivedBaseChange_of_isIso_compositionSquare`: the same
-  for a square of morphisms of ringed topoi whose derived 2-cell is built from the compositors of
-  Stacks 0D6D and a renaming along an equality of morphisms, when the two horizontal pullbacks are
-  exact, `(g')^*` keeps K-injective complexes K-injective and the module base change map of the
-  underived square is invertible. It is the counterpart of
-  `AlgebraicGeometry.RingedToposHom.TwoIso.isIso_derivedBaseChange_of_isIso_moduleBaseChange` for a
-  2-cell which is not the one of a 2-isomorphism of morphisms of ringed topoi.
-* `DCAG.CategoryTheory.BaseChange.map_fac_of_counit_fac`: for a square of adjunctions sitting
-  over a square of underived adjunctions through comparison maps, the base change map at the image
-  of an object is computed by an underived map with the adjoint property of a base change map.
-  Nothing in it mentions sheaves or derived categories.
-
-## The argument
-
-It is the source's. Compute `Rf_*` on a K-injective complex `I`. The pullbacks along the étale
-morphisms `g` and `g'` are exact (they are étale restriction, Stacks 03LW), so `Lg^*` and
-`L(g')^*` are computed termwise; `(g')^* I` is again K-injective (Stacks 08FI,
-`AlgebraicGeometry.Space.isKInjective_etaleModulePullback`) and so computes `Rf'_*`. What is left
-is the module base change map `g^* f_* ⟶ f'_* (g')^*`, applied termwise to `I`; that it is
-invertible is Stacks 03LX in its canonical form,
-`AlgebraicGeometry.Space.isIso_mateEquiv_smallEtaleToposPullbackCompIso_square`. The bookkeeping
-is that the derived 2-cell of `smallEtaleDerivedModuleBaseChangeMap` is compatible with the
-comparisons `L(-)^* ⟶ (-)^*` of Stacks 06YY and the underived compositors of Stacks 03D6
-(`AlgebraicGeometry.RingedToposHom.compositionSquare_comparison`).
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedModuleBaseChangeMap`: the theorem.
+* `AlgebraicGeometry.RingedToposHom.isIso_derivedBaseChange_of_isIso_compositionSquare`: a criterion
+  for squares of ringed topoi.
 
 ## Implementation notes
 
-The argument is carried out for arbitrary morphisms of ringed topoi and only then instantiated at
-the small étale ringed topoi of algebraic spaces. At the concrete topoi the elaborator and the
-kernel unfold the pullback of modules when they compare the composite
-`(F ⋙ G).mapHomologicalComplex` with `F.mapHomologicalComplex ⋙ G.mapHomologicalComplex`, which is
-out of budget; over variables the comparison is cheap. For the same reason the renaming along the
-commutativity of the square enters the generic statement as an equality of morphisms of ringed
-topoi.
-
-The global instance `DCAG.Cohomology.SiteModules.moduleSheavesAbelian` is erased in this file:
-its universe `max u v r w` cannot be unified with the universe of the modules on the small étale
-site of an algebraic space and leaves the elaborator stuck rather than failing.
+The argument is carried out for morphisms of ringed topoi. On small étale topoi the comparison of
+the functors on complexes unfolds the pullback of modules, which is slow.
 
 ## References
 
@@ -101,8 +66,6 @@ site of an algebraic space and leaves the elaborator stuck rather than failing.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace DCAG.CategoryTheory.BaseChange
 
@@ -118,14 +81,10 @@ variable {KY : Type u₁} {KX : Type u₂} {KY' : Type u₃} {KX' : Type u₄}
   {Lf : DY ⥤ DX} {Rf : DX ⥤ DY} {Lf' : DY' ⥤ DX'} {Rf' : DX' ⥤ DY'}
   {Lg : DY ⥤ DY'} {Lg' : DX ⥤ DX'} {Lc : DY ⥤ DX'}
 
-/-- **The base change map computed by an underived one.** Let `Lf ⊣ Rf` and `Lf' ⊣ Rf'` sit over
-underived adjunctions `pf ⊣ qf` and `pf' ⊣ qf'` through localization functors `Q`, comparison
-maps `c : Q ⋙ L ⟶ p ⋙ Q` for the four left adjoints and comparison maps `u : q ⋙ Q ⟶ Q ⋙ R` for
-the two right adjoints, compatible with the counits (`hf`, `hf'`: the shape of Stacks 0FPI). Let
-`m` be an underived comparison of the two composites around the square at `qf I`, compatible with
-the derived one through the comparisons (`hsq`), and let `t : pg (qf I) ⟶ qf' (pg' I)` have the
-adjoint property of a base change map for `m` (`ht`). Then the derived base change map at `Q I`,
-preceded by `Lg` of `u` and followed by `Rf'` of `c`, is `c`, followed by `Q t` and `u`. -/
+/-- Let a square of adjunctions of derived functors lie over a square of adjunctions of functors,
+with comparison maps that are compatible with the counits and with the squares. Then the base change
+map of the derived square at the image of an object is given by the base change map of the other
+square. -/
 theorem map_fac_of_counit_fac (adjUf : pf ⊣ qf) (adjUf' : pf' ⊣ qf')
     (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
     (cf : QY ⋙ Lf ⟶ pf ⋙ QX) (cf' : QY' ⋙ Lf' ⟶ pf' ⋙ QX')
@@ -160,11 +119,8 @@ theorem map_fac_of_counit_fac (adjUf : pf ⊣ qf) (adjUf' : pf' ⊣ qf')
     Category.assoc, h5, reassoc_of% hsq, hf', reassoc_of% h6, ← QX'.map_comp (pf'.map t), ht,
     QX'.map_comp]
 
-/-- **Three comparison squares paste.** In the shape of the derived 2-cell of a base change map:
-if the comparison `a₁ ≫ a₂` of one composite is compatible with `c₁` through `μ₁` (`hA`), the
-comparison `b₁ ≫ b₂` of the other with `c₂` through `μ₂` (`hB`), and a renaming `γ` with `c₁` and
-`c₂` through `ν` (`hC`), then `(a₁ ≫ a₂) ≫ γ ≫ (b₁ ≫ b₂)⁻¹` is compatible with the comparisons
-through `μ₁ ≫ ν ≫ μ₂⁻¹`. -/
+/-- Three commutative squares, for two composites and an isomorphism between them, give one for the
+composite of the first, the second and the inverse of the third. -/
 theorem comp_comp_eq_of_comparisons {D : Type u₁} {K : Type u₂} {_ : Category.{v₁} D}
     {_ : Category.{v₂} K} (Q : K ⥤ D) {P M₁ N₁ P' M₂ N₂ U V : D} {k₀ k₁ k₂ k₃ : K}
     {a₁ : P ⟶ M₁} {a₂ : M₁ ⟶ N₁} {b₁ : P' ⟶ M₂} {b₂ : M₂ ⟶ N₂} {b₁' : M₂ ⟶ P'}
@@ -226,8 +182,8 @@ variable {X' X Y' Y : RingedTopos.{v, u, w}}
   {f : RingedToposHom X Y} {g : RingedToposHom Y' Y} {f' : RingedToposHom X' Y'}
   {g' : RingedToposHom X' X} {h₁ h₂ : RingedToposHom X' Y}
 
-/-- The module base change map `f_* ⋙ g^* ⟶ (g')^* ⋙ f'_*` of a square `m` of pullbacks of
-modules, the mate of `m` for the adjunctions of Stacks 03D7, applied termwise to a complex. -/
+/-- The base change map `g^* f_* I ⟶ f'_* (g')^* I` of a square of pullbacks of modules, for a
+complex `I`. -/
 def moduleSquareBaseChangeComplex
     (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
       f.toModulesHom.pullbackModules ⋙ g'.toModulesHom.pullbackModules)
@@ -246,8 +202,7 @@ omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The component in degree `n` of `moduleSquareBaseChangeComplex m I` is the mate of `m` at the
-term `I.X n`. -/
+/-- The base change map of a complex is in degree `n` that of its `n`-th term. -/
 @[simp]
 theorem moduleSquareBaseChangeComplex_f
     (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
@@ -259,7 +214,7 @@ theorem moduleSquareBaseChangeComplex_f
         (TwoSquare.mk _ _ _ _ m)).app (I.X n) :=
   rfl
 
-/-- A square `m` of pullbacks of modules, applied termwise to a complex of `𝒪_Y`-modules. -/
+/-- The isomorphism of a square of pullbacks of modules, for a complex. -/
 def moduleSquareComplex
     (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
       f.toModulesHom.pullbackModules ⋙ g'.toModulesHom.pullbackModules)
@@ -276,7 +231,8 @@ omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The component in degree `n` of `moduleSquareComplex m P` is `m` at the term `P.X n`. -/
+/-- The isomorphism of a square of pullbacks at a complex is in degree `n` that at its `n`-th term.
+-/
 @[simp]
 theorem moduleSquareComplex_f
     (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
@@ -290,9 +246,8 @@ omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The termwise module base change map has the adjoint property of a base change map: `(f')^*`
-of it, followed by the counit of `(f')^* ⊣ f'_*`, is `m` followed by `(g')^*` of the counit of
-`f^* ⊣ f_*`. -/
+/-- The base change map of a complex is adjoint to the isomorphism of the square followed by
+`(g')^*` of the counit `f^* f_* I ⟶ I`. -/
 theorem moduleSquareBaseChangeComplex_comp_counit
     (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
       f.toModulesHom.pullbackModules ⋙ g'.toModulesHom.pullbackModules)
@@ -317,8 +272,26 @@ omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The square of homotopy categories built from the compositors and `e₁`, `ν`, `e₂`, at the class
-of a complex, is the class of the termwise square of pullbacks of modules. -/
+/-- If the base change map of modules is an isomorphism, then so is the one of every complex. -/
+theorem isIso_moduleSquareBaseChangeComplex
+    (m : g.toModulesHom.pullbackModules ⋙ f'.toModulesHom.pullbackModules ⟶
+      f.toModulesHom.pullbackModules ⋙ g'.toModulesHom.pullbackModules)
+    (hb : IsIso (mateEquiv (pullbackAdjPushforwardModules f) (pullbackAdjPushforwardModules f')
+      (TwoSquare.mk _ _ _ _ m)))
+    (I : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    IsIso (moduleSquareBaseChangeComplex m I) := by
+  have hn (n : ℤ) : IsIso ((moduleSquareBaseChangeComplex m I).f n) := by
+    rw [moduleSquareBaseChangeComplex_f]
+    infer_instance
+  exact HomologicalComplex.Hom.isIso_of_components _
+
+omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasSheafify X'.J (Type w)] [HasSheafify X.J (Type w)]
+  [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
+  [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
+  [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
+/-- The isomorphism of the square on homotopy categories is at a complex the class of
+`moduleSquareComplex`. -/
 theorem compositionSquareHomotopy_app_quotient
     (e₁ : (g.comp f').toModulesHom.pullbackModules ≅ h₁.toModulesHom.pullbackModules)
     (e₂ : (f.comp g').toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
@@ -344,8 +317,7 @@ theorem compositionSquareHomotopy_app_quotient
 omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify X.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The counit of the adjunction `f^* ⊣ f_*` on unbounded homotopy categories, at the class of a
-complex, is the class of the termwise counit. -/
+/-- The counit of `f^* ⊣ f_*` on homotopy categories is at a complex the class of the counit. -/
 theorem counit_pullbackAdjPushforwardMapHomotopy_app_quotient
     (I : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     (pullbackAdjPushforwardMapHomotopy f).counit.app
@@ -361,8 +333,8 @@ omit [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify X'.J (Type w)] [HasSheafify X.J (Type w)] [HasSheafify Y'.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The counit of the adjunction `(f')^* ⊣ f'_*` on unbounded homotopy categories, at the
-pullback along `g'` of the class of a complex, is the class of the termwise counit. -/
+/-- The counit of `(f')^* ⊣ f'_*` on homotopy categories is at `(g')^* I` the class of the counit.
+-/
 theorem counit_pullbackAdjPushforwardMapHomotopy_app_pullbackMapHomotopy_quotient
     (I : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
     (pullbackAdjPushforwardMapHomotopy f').counit.app
@@ -378,9 +350,8 @@ omit [HasSheafify Y.J AddCommGrpCat.{w}] [Y.J.WEqualsLocallyBijective AddCommGrp
   [HasSheafify Y'.J (Type w)] [HasSheafify Y.J (Type w)]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- The termwise module base change map, on homotopy categories, has the adjoint property of a
-base change map for the square of homotopy categories of
-`compositionSquareHomotopy_app_quotient`. -/
+/-- On homotopy categories the base change map of a complex is adjoint to the isomorphism of the
+square followed by `(g')^*` of the counit. -/
 theorem moduleSquareBaseChangeComplex_quotient_comp_counit
     (e₁ : (g.comp f').toModulesHom.pullbackModules ≅ h₁.toModulesHom.pullbackModules)
     (e₂ : (f.comp g').toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
@@ -412,8 +383,8 @@ theorem moduleSquareBaseChangeComplex_quotient_comp_counit
 
 omit [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))]
   [IsGrothendieckAbelian.{w} (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))] in
-/-- **The derived 2-cell of the square is compatible with the comparisons** of Stacks 06YY, through
-the square of homotopy categories of `compositionSquareHomotopy_app_quotient`. -/
+/-- The isomorphism of the square of derived pullbacks is compatible with that of the square of
+pullbacks along the maps `Lf^* K ⟶ f^* K`. -/
 theorem compositionSquare_comparison
     (e₁ : (g.comp f').toModulesHom.pullbackModules ≅ h₁.toModulesHom.pullbackModules)
     (e₂ : (f.comp g').toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
@@ -465,10 +436,8 @@ theorem compositionSquare_comparison
     (hC K) (Iso.inv_hom_id_app (derivedPullbackCompIso g' f) _) (Iso.inv_hom_id_app _ _)
     (Iso.hom_inv_id_app _ _)
 
-/-- **The derived base change map of the square at a complex**, preceded by `Lg^*` of the unit
-`f_* I ⟶ Rf_* I` and followed by `Rf'_*` of the comparison `L(g')^* I ⟶ (g')^* I`, is the
-comparison `Lg^* f_* I ⟶ g^* f_* I`, followed by the termwise module base change map and the unit
-`f'_* (g')^* I ⟶ Rf'_* (g')^* I`. -/
+/-- For a complex `I` the derived base change map, composed with `Lg^* f_* I ⟶ Lg^* Rf_* I` and
+`L(g')^* I ⟶ (g')^* I`, is the map given by the base change map `g^* f_* I ⟶ f'_* (g')^* I`. -/
 theorem compositionSquare_baseChange_fac
     (e₁ : (g.comp f').toModulesHom.pullbackModules ≅ h₁.toModulesHom.pullbackModules)
     (e₂ : (f.comp g').toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
@@ -534,16 +503,91 @@ theorem compositionSquare_baseChange_fac
         ((pullbackModulesCompIso g' f).symm ≪≫ e₂).inv) I))
     (moduleSquareBaseChangeComplex_quotient_comp_counit e₁ e₂ ν I)
 
-/-- **Unbounded base change for a square whose 2-cell is built from compositors.** Let the
-derived 2-cell of a commutative square of ringed topoi be given as Stacks 0D6D along `g ∘ f'`,
-followed by an identification `e₁` of pullbacks, on one side, and Stacks 0D6D along `f ∘ g'`,
-followed by `e₂` and the renaming along an equality `h₂ = h₁` of morphisms, on the other. If the
-pullbacks along `g` and `g'` are exact, `(g')^*` keeps K-injective complexes K-injective, and the
-module base change map of the underived square is an isomorphism, then the derived base change
-map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` is an isomorphism for every `K`.
+/-- If the pullback `g^*` of modules is exact, then the map `Lg^* K ⟶ g^* K` is an isomorphism for
+every complex `K`. -/
+private theorem isIso_derivedPullbackComparison_app_of_preservesFiniteLimits
+    [PreservesFiniteLimits g.toModulesHom.pullbackModules]
+    (K : HomotopyCategory (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+      (ComplexShape.up ℤ)) :
+    letI := HasDerivedCategory.standard
+      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y'.O))
+    letI := HasDerivedCategory.standard
+      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+    IsIso ((derivedPullbackComparison g).app K) := by
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y'.O))
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+  exact isIso_derivedPullbackComparison_app g ⊤ hasResolutions_top
+    (pullbackInvertsQuasiIso_top g) K trivial
 
-This is `AlgebraicGeometry.RingedToposHom.TwoIso.isIso_derivedBaseChange_of_isIso_moduleBaseChange`
-for a 2-cell which is not the one of a 2-isomorphism of morphisms of ringed topoi. -/
+/-- Let `g^*` and `(g')^*` be exact, let the base change map of modules `g^* f_* ⟶ f'_* (g')^*` be
+an isomorphism, and let `I` and `(g')^* I` be K-injective. Then the base change map `Lg^* Rf_* I ⟶
+Rf'_* L(g')^* I` is an isomorphism. -/
+theorem isIso_derivedBaseChange_of_isKInjective
+    [PreservesFiniteLimits g.toModulesHom.pullbackModules]
+    [PreservesFiniteLimits g'.toModulesHom.pullbackModules]
+    (e₁ : (g.comp f').toModulesHom.pullbackModules ≅ h₁.toModulesHom.pullbackModules)
+    (e₂ : (f.comp g').toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
+    (ν : h₁.toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules)
+    (C : derivedPullback h₂ ≅ derivedPullback h₁)
+    (hC :
+      letI := HasDerivedCategory.standard
+        (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))
+      letI := HasDerivedCategory.standard
+        (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+      ∀ K, C.inv.app (DerivedCategory.Qh.obj K) ≫ (derivedPullbackComparison h₂).app K =
+        (derivedPullbackComparison h₁).app K ≫
+          DerivedCategory.Qh.map ((DCAG.Homology.mapHomotopyCategoryIso ν
+            (ComplexShape.up ℤ)).hom.app K))
+    (hb : IsIso (mateEquiv (pullbackAdjPushforwardModules f) (pullbackAdjPushforwardModules f')
+      (TwoSquare.mk _ _ _ _ (((pullbackModulesCompIso f' g).symm ≪≫ e₁).hom ≫ ν.hom ≫
+        ((pullbackModulesCompIso g' f).symm ≪≫ e₂).inv))))
+    (I : CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+    (hI : I.IsKInjective)
+    (hI' : CochainComplex.IsKInjective
+      ((g'.toModulesHom.pullbackModules.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) :
+    letI := HasDerivedCategory.standard
+      (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    IsIso (DCAG.CategoryTheory.BaseChange.map (derivedAdjunction f) (derivedAdjunction f')
+      (derivedPullbackCompIso f' g ≪≫ derivedPullbackIsoOfPullbackModulesIso e₁)
+      ((derivedPullbackCompIso g' f ≪≫ derivedPullbackIsoOfPullbackModulesIso e₂) ≪≫ C)
+      (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) := by
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X'.O))
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y'.O))
+  let := HasDerivedCategory.standard
+    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
+  have hfac := compositionSquare_baseChange_fac e₁ e₂ ν C hC I
+  have h1 : IsIso (((pushforwardOnHomotopy f).totalRightDerivedUnit DerivedCategory.Qh
+      (sourceQuasiIso X)).app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
+    DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ _ _ _ I hI
+  have h2 : IsIso ((derivedPullbackComparison g').app
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
+    isIso_derivedPullbackComparison_app_of_preservesFiniteLimits _
+  have h3 : IsIso ((derivedPullbackComparison g).app ((pushforwardMapHomotopy f).obj
+      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :=
+    isIso_derivedPullbackComparison_app_of_preservesFiniteLimits _
+  have := isIso_moduleSquareBaseChangeComplex _ hb I
+  have h4 : IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+      (moduleSquareBaseChangeComplex (((pullbackModulesCompIso f' g).symm ≪≫ e₁).hom ≫ ν.hom ≫
+        ((pullbackModulesCompIso g' f).symm ≪≫ e₂).inv) I))) :=
+    Functor.map_isIso _ _
+  have h5 : IsIso (((pushforwardOnHomotopy f').totalRightDerivedUnit DerivedCategory.Qh
+      (sourceQuasiIso X')).app ((pullbackMapHomotopy g').obj
+        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :=
+    DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ _ _ _ _ hI'
+  exact @DCAG.CategoryTheory.BaseChange.isIso_of_comp_comp_eq _ _ _ _ _ _ _ _ _ _ hfac
+    (Functor.map_isIso _ _) (Functor.map_isIso _ _)
+    (@IsIso.comp_isIso _ _ _ _ _ _ _ h3 (@IsIso.comp_isIso _ _ _ _ _ _ _ h4 h5))
+
+/-- Consider a commutative square of ringed topoi such that `g^*` and `(g')^*` are exact, `(g')^*`
+preserves K-injective complexes and the base change map of modules `g^* f_* ⟶ f'_* (g')^*` is an
+isomorphism. Then the base change map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` is an isomorphism for every
+`K`. -/
 theorem isIso_derivedBaseChange_of_isIso_compositionSquare
     [PreservesFiniteLimits g.toModulesHom.pullbackModules]
     [PreservesFiniteLimits g'.toModulesHom.pullbackModules]
@@ -578,46 +622,8 @@ theorem isIso_derivedBaseChange_of_isIso_compositionSquare
   obtain ⟨I, hI, ⟨e⟩⟩ := DCAG.Cohomology.UnboundedComplexes.exists_isKInjective_iso
     DerivedCategory.Qh K
   refine DCAG.CategoryTheory.BaseChange.isIso_map_of_iso _ _ _ _ e.symm ?_
-  let ν : h₂.toModulesHom.pullbackModules ≅ h₂.toModulesHom.pullbackModules :=
-    eqToIso (congrArg (fun φ : RingedToposHom X' Y ↦ φ.toModulesHom.pullbackModules)
-      (rfl : h₂ = h₂))
-  let C : derivedPullback h₂ ≅ derivedPullback h₂ :=
-    eqToIso (congrArg (fun φ : RingedToposHom X' Y ↦ derivedPullback φ) (rfl : h₂ = h₂))
-  have hC : ∀ K, C.inv.app (DerivedCategory.Qh.obj K) ≫ (derivedPullbackComparison h₂).app K =
-      (derivedPullbackComparison h₂).app K ≫
-        DerivedCategory.Qh.map ((DCAG.Homology.mapHomotopyCategoryIso ν
-          (ComplexShape.up ℤ)).hom.app K) := by
-    intro K
-    simp [C, ν, DCAG.Homology.mapHomotopyCategoryIso]
-  have hfac := compositionSquare_baseChange_fac e₁ e₂ ν C hC I
-  generalize hm : ((pullbackModulesCompIso f' g).symm ≪≫ e₁).hom ≫ ν.hom ≫
-    ((pullbackModulesCompIso g' f).symm ≪≫ e₂).inv = m at hfac
-  have h1 : IsIso (((pushforwardOnHomotopy f).totalRightDerivedUnit DerivedCategory.Qh
-      (sourceQuasiIso X)).app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
-    DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ _ _ _ I hI
-  have h2 : IsIso ((derivedPullbackComparison g').app
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
-    isIso_derivedPullbackComparison_app g' ⊤ hasResolutions_top
-      (pullbackInvertsQuasiIso_top g') _ trivial
-  have h3 : IsIso ((derivedPullbackComparison g).app ((pushforwardMapHomotopy f).obj
-      ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :=
-    isIso_derivedPullbackComparison_app g ⊤ hasResolutions_top
-      (pullbackInvertsQuasiIso_top g) _ trivial
-  have : IsIso (moduleSquareBaseChangeComplex m I) := by
-    have : ∀ n, IsIso ((moduleSquareBaseChangeComplex m I).f n) := fun n ↦ by
-      rw [moduleSquareBaseChangeComplex_f, ← hm]
-      infer_instance
-    exact HomologicalComplex.Hom.isIso_of_components _
-  have h4 : IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
-      (moduleSquareBaseChangeComplex m I))) :=
-    Functor.map_isIso _ _
-  have h5 : IsIso (((pushforwardOnHomotopy f').totalRightDerivedUnit DerivedCategory.Qh
-      (sourceQuasiIso X')).app ((pullbackMapHomotopy g').obj
-        ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))) :=
-    DCAG.Cohomology.UnboundedComplexes.isIso_app_of_isKInjective _ _ _ _ _ (hK I hI)
-  exact @DCAG.CategoryTheory.BaseChange.isIso_of_comp_comp_eq _ _ _ _ _ _ _ _ _ _ hfac
-    (Functor.map_isIso _ _) (Functor.map_isIso _ _)
-    (@IsIso.comp_isIso _ _ _ _ _ _ _ h3 (@IsIso.comp_isIso _ _ _ _ _ _ _ h4 h5))
+  refine isIso_derivedBaseChange_of_isKInjective e₁ e₂ _ _ (fun K ↦ ?_) hb I hI (hK I hI)
+  simp [DCAG.Homology.mapHomotopyCategoryIso]
 
 end AlgebraicGeometry.RingedToposHom
 
@@ -634,7 +640,7 @@ open DCAG.Cohomology.DerivedPullbackCompositionOfToposHom
 open DCAG.Cohomology.DerivedPushforward (derivedPushforward pushforwardOnHomotopy
   pushforwardMapHomotopy pullbackMapHomotopy pullbackAdjPushforwardMapHomotopy sourceQuasiIso)
 
-/-- The renaming of the pullback of modules along an equality of morphisms of algebraic spaces. -/
+/-- The pullbacks of modules along equal morphisms of algebraic spaces are isomorphic. -/
 def smallEtalePullbackModulesCongr {X Y : AlgebraicSpaces B S hS} {a b : X ⟶ Y} (h : a = b) :
     (smallEtaleRingedToposHom B S hS a).toModulesHom.pullbackModules ≅
       (smallEtaleRingedToposHom B S hS b).toModulesHom.pullbackModules :=
@@ -644,9 +650,7 @@ def smallEtalePullbackModulesCongr {X Y : AlgebraicSpaces B S hS} {a b : X ⟶ Y
 variable {X Y X' Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y')
   (g' : X' ⟶ X)
 
-/-- The comparison of the two pullbacks of modules around a commutative square, built as the
-derived 2-cell of `smallEtaleDerivedModuleBaseChangeMap` is: the compositors of Stacks 03D6 with
-the transports of the compositor of algebraic spaces, and the renaming along the commutativity. -/
+/-- The isomorphism of the two pullbacks of modules of a commutative square of algebraic spaces. -/
 def smallEtalePullbackModulesSquare (w : g' ≫ f = f' ≫ g) :
     (smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules ⋙
         (smallEtaleRingedToposHom B S hS f').toModulesHom.pullbackModules ⟶
@@ -658,8 +662,8 @@ def smallEtalePullbackModulesSquare (w : g' ≫ f = f' ≫ g) :
     ((RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS g')
       (smallEtaleRingedToposHom B S hS f)).symm ≪≫ pullbackModulesCompTransport B S hS g' f).inv
 
-/-- The square `smallEtalePullbackModulesSquare` is the square of the canonical form of
-Stacks 03LX, `AlgebraicGeometry.Space.isIso_mateEquiv_smallEtaleToposPullbackCompIso_square`. -/
+/-- The isomorphism `smallEtalePullbackModulesSquare` is that of the base change theorem for
+modules. -/
 theorem smallEtalePullbackModulesSquare_eq (w : g' ≫ f = f' ≫ g) :
     smallEtalePullbackModulesSquare f g f' g' w =
       (smallEtaleToposPullbackCompIso f' g).hom ≫
@@ -670,10 +674,7 @@ theorem smallEtalePullbackModulesSquare_eq (w : g' ≫ f = f' ≫ g) :
     smallEtalePullbackModulesCongr, pullbackModulesCompTransport_eq_compTwoIso,
     eqToIso.hom]
 
-/-- **The module base change map of the derived 2-cell is invertible** for a cartesian square
-with `g` étale: Stacks 03LX in its canonical form,
-`AlgebraicGeometry.Space.isIso_mateEquiv_smallEtaleToposPullbackCompIso_square`, read through
-`smallEtalePullbackModulesSquare_eq`. -/
+/-- Let `g` be étale. The base change map of modules `g^* f_* ⟶ f'_* (g')^*` is an isomorphism. -/
 theorem isIso_mateEquiv_smallEtalePullbackModulesSquare {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsEtale B S hS g.hom) :
     IsIso (mateEquiv
@@ -683,9 +684,7 @@ theorem isIso_mateEquiv_smallEtalePullbackModulesSquare {f : X ⟶ Y} {g : Y' �
   simp only [smallEtalePullbackModulesSquare_eq]
   exact isIso_mateEquiv_smallEtaleToposPullbackCompIso_square g' f f' g sq hg
 
-/-- Restriction along an étale morphism of algebraic spaces, read as the pullback of modules of
-the morphism of small étale ringed topoi, carries K-injective complexes to K-injective complexes:
-Stacks 08FI, `AlgebraicGeometry.Space.isKInjective_etaleModulePullback`, through Stacks 03LW. -/
+/-- The pullback along an étale morphism preserves K-injective complexes. -/
 theorem isKInjective_pullbackModules_mapHomologicalComplex_of_isEtale
     {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y) (ha : IsEtale B S hS a.hom)
     (I : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
@@ -703,17 +702,9 @@ theorem isKInjective_pullbackModules_mapHomologicalComplex_of_isEtale
     (fun i j _ ↦ ((pullbackModulesIsoModulePullback B S hS a ≪≫
       modulePullbackIsoEtaleModulePullback B S hS a ha).inv.naturality (I.d i j)).symm)
 
-/-- **The canonical form of Stacks 08GE.** For a cartesian square
-```
-X' --g'--> X
-|f'        |f
-v          v
-Y' --g---> Y
-```
-of algebraic spaces with `g` étale, the base change map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` of
-`AlgebraicGeometry.Space.smallEtaleDerivedModuleBaseChangeMap` — the mate, under the derived
-adjunctions `Lf^* ⊣ Rf_*` and `L(f')^* ⊣ Rf'_*`, of the identification of the two iterated derived
-pullbacks around the square — is an isomorphism for every `K` in `D(𝒪_X)`. -/
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces and `g : Y' ⟶ Y` an étale morphism, with base
+changes `f'` and `g'`. The base change map `Lg^* Rf_* K ⟶ Rf'_* L(g')^* K` is an isomorphism for
+every `K` in `D(𝒪_X)`. -/
 theorem isIso_smallEtaleDerivedModuleBaseChangeMap (sq : IsPullback g' f' f g)
     (hg : IsEtale B S hS g.hom) :
     ∀ K, @IsIso _ _ _ _ (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w K) := by

@@ -2,64 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/DescendingMorphismsModuleSupport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingMorphisms
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ModulePullbackSupportEquality
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The pullbacks of a module to the stages and to the limit of a morphism descent system
+# The inverse images of a module in a limit of algebraic spaces
 
-In the situation of Stacks 084W, carried by
-`AlgebraicGeometry.Space.MorphismDescentSituation`, a module `F₀` on the distinguished source `X₀`
-has pullbacks `F_i` to each stage `X_i` and `F` to the limit `X`, along the projections of the
-two fibre products `X_i = B_i ×_{B₀} X₀` and `X = B ×_{B₀} X₀`. These are the modules appearing
-in Stacks 08K2, and this file names them and computes their supports.
-
-The support computation is part (3) of Stacks 07TZ,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq`: for `F₀` quasi-coherent of finite
-type the support of a pullback is the inverse image of the support. In particular each of those
-supports is closed, which part (3) gives with no quasi-coherence hypothesis through
-`AlgebraicGeometry.Space.isClosed_supportOfSheaf_modulePullback`.
+Let `B = lim B_i` be a directed limit of algebraic spaces, `X₀` an algebraic space over a stage
+`B₀`, and `X_i = B_i ×_{B₀} X₀` and `X = B ×_{B₀} X₀` its base changes.  A module `F₀` on `X₀` has
+inverse images `F_i` on `X_i` and `F` on `X`.  If `F₀` is quasi-coherent of finite type, their
+supports are the inverse images of the support of `F₀`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.MorphismDescentSituation.sourceAtToSource₀` and
+* `AlgebraicGeometry.Space.MorphismDescentSituation.sourceAtToSource₀`,
   `AlgebraicGeometry.Space.MorphismDescentSituation.sourceLimitToSource₀`: the projections
-  `X_i ⟶ X₀` and `X ⟶ X₀`, as morphisms in the category of algebraic spaces over `S`.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.moduleAt` and
-  `AlgebraicGeometry.Space.MorphismDescentSituation.moduleLimit`: the pullbacks `F_i` and `F` of a
-  module on `X₀`.
+  `X_i ⟶ X₀` and `X ⟶ X₀`.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.moduleAt`,
+  `AlgebraicGeometry.Space.MorphismDescentSituation.moduleLimit`: the modules `F_i` and `F`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.MorphismDescentSituation.supportOfSheaf_moduleAt` and
-  `AlgebraicGeometry.Space.MorphismDescentSituation.supportOfSheaf_moduleLimit`: each support is
-  the inverse image of the support of `F₀` under the projection.
-* `AlgebraicGeometry.Space.MorphismDescentSituation.isClosed_supportOfSheaf_moduleAt` and
-  `AlgebraicGeometry.Space.MorphismDescentSituation.isClosed_supportOfSheaf_moduleLimit`: each
-  support is closed.
-
-## Implementation notes
-
-The pullback functor `AlgebraicGeometry.Space.modulePullback` is indexed by a morphism in the
-category `AlgebraicGeometry.AlgebraicSpaces` rather than by a morphism of presheaves together
-with algebraicity hypotheses, so the projections are packaged as morphisms there, by
-`CategoryTheory.ObjectProperty.homMk` on top of the already available
-`AlgebraicGeometry.Space.MorphismDescentSituation.sourceAt_isAlgebraicSpace` and
-`AlgebraicGeometry.Space.MorphismDescentSituation.sourceLimit_isAlgebraicSpace`. The support
-statements are nonetheless phrased with the bare presheaf projection
-`CategoryTheory.Limits.pullback.snd`, which is what the packaged morphism is underneath, so that
-they can be used without unfolding the packaging.
+* `AlgebraicGeometry.Space.MorphismDescentSituation.supportOfSheaf_moduleAt`,
+  `AlgebraicGeometry.Space.MorphismDescentSituation.supportOfSheaf_moduleLimit`
 
 ## References
 
 * [Stacks Project, Tag 084W](https://stacks.math.columbia.edu/tag/084W)
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
 @[expose] public noncomputable section
@@ -73,17 +55,17 @@ namespace AlgebraicGeometry.Space.MorphismDescentSituation
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
-  (D : MorphismDescentSituation B S hS hZ I)
+  {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)]
+  (D : MorphismDescentSituation B S hS I)
 
-/-- The distinguished source `X₀`, as an object of the category of algebraic spaces over `S`. -/
+/-- The algebraic space `X₀`. -/
 def source₀Space : AlgebraicSpaces B S hS := ⟨D.source₀, D.source₀_isAlgebraicSpace⟩
 
-/-- The source `X_i` at a stage, as an object of the category of algebraic spaces over `S`. -/
+/-- The algebraic space `X_i = B_i ×_{B₀} X₀`. -/
 def sourceAtSpace (i : I) (hi : D.initial ≤ i) : AlgebraicSpaces B S hS :=
   ⟨D.sourceAt i hi, D.sourceAt_isAlgebraicSpace i hi⟩
 
-/-- The source `X` at the limit, as an object of the category of algebraic spaces over `S`. -/
+/-- The algebraic space `X = B ×_{B₀} X₀`. -/
 def sourceLimitSpace : AlgebraicSpaces B S hS :=
   ⟨D.sourceLimit, D.sourceLimit_isAlgebraicSpace⟩
 
@@ -96,31 +78,29 @@ def sourceAtToSource₀ (i : I) (hi : D.initial ≤ i) :
 def sourceLimitToSource₀ : D.sourceLimitSpace ⟶ D.source₀Space :=
   ObjectProperty.homMk (pullback.snd (limit.π D.base (op D.initial)) D.sourceToBase)
 
-/-- The underlying morphism of `sourceAtToSource₀ i hi` is the second pullback projection
-`X_i = B_i ×_{B₀} X₀ ⟶ X₀`. -/
+/-- The morphism of presheaves of `sourceAtToSource₀ i hi` is the second projection. -/
 @[simp] theorem sourceAtToSource₀_hom (i : I) (hi : D.initial ≤ i) :
     (D.sourceAtToSource₀ i hi).hom =
       pullback.snd (D.baseAtToInitial i hi) D.sourceToBase := rfl
 
-/-- The underlying morphism of `sourceLimitToSource₀` is the second pullback projection
-`X = B ×_{B₀} X₀ ⟶ X₀`. -/
+/-- The morphism of presheaves of `sourceLimitToSource₀` is the second projection. -/
 @[simp] theorem sourceLimitToSource₀_hom :
     D.sourceLimitToSource₀.hom =
       pullback.snd (limit.π D.base (op D.initial)) D.sourceToBase := rfl
 
 variable (F₀ : Modules.{u, u} B S hS D.source₀Space.1 D.source₀Space.2)
 
-/-- `F_i`, the pullback of a module on `X₀` to the stage `X_i`. -/
+/-- The inverse image `F_i` on `X_i` of a module on `X₀`. -/
 def moduleAt (i : I) (hi : D.initial ≤ i) :
     Modules.{u, u} B S hS (D.sourceAtSpace i hi).1 (D.sourceAtSpace i hi).2 :=
   (modulePullback B S hS (D.sourceAtToSource₀ i hi)).obj F₀
 
-/-- `F`, the pullback of a module on `X₀` to the limit `X`. -/
+/-- The inverse image `F` on `X` of a module on `X₀`. -/
 def moduleLimit : Modules.{u, u} B S hS D.sourceLimitSpace.1 D.sourceLimitSpace.2 :=
   (modulePullback B S hS D.sourceLimitToSource₀).obj F₀
 
-/-- **Stacks 07TZ part (3) at a stage.** The support of `F_i` is the inverse image of the
-support of `F₀` under the projection `X_i ⟶ X₀`. -/
+/-- If `F₀` is quasi-coherent of finite type, the support of `F_i` is the inverse image of that of
+`F₀`. -/
 theorem supportOfSheaf_moduleAt (hqc : F₀.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀) (i : I) (hi : D.initial ≤ i) :
     supportOfSheaf B S hS (D.sourceAt i hi)
@@ -130,8 +110,8 @@ theorem supportOfSheaf_moduleAt (hqc : F₀.IsQuasicoherentOnSite)
         supportOfSheaf B S hS D.source₀ ((SheafOfModules.toSheaf _).obj F₀) :=
   supportOfSheaf_modulePullback_eq B S hS (D.sourceAtToSource₀ i hi) F₀ hqc hft
 
-/-- **Stacks 07TZ part (3) at the limit.** The support of `F` is the inverse image of the
-support of `F₀` under the projection `X ⟶ X₀`. -/
+/-- If `F₀` is quasi-coherent of finite type, the support of `F` is the inverse image of that of
+`F₀`. -/
 theorem supportOfSheaf_moduleLimit (hqc : F₀.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀) :
     supportOfSheaf B S hS D.sourceLimit
@@ -141,14 +121,14 @@ theorem supportOfSheaf_moduleLimit (hqc : F₀.IsQuasicoherentOnSite)
         supportOfSheaf B S hS D.source₀ ((SheafOfModules.toSheaf _).obj F₀) :=
   supportOfSheaf_modulePullback_eq B S hS D.sourceLimitToSource₀ F₀ hqc hft
 
-/-- The support of `F_i` is closed. -/
+/-- If `F₀` is of finite type, the support of `F_i` is closed. -/
 theorem isClosed_supportOfSheaf_moduleAt
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀) (i : I) (hi : D.initial ≤ i) :
     _root_.IsClosed (supportOfSheaf B S hS (D.sourceAt i hi)
       ((SheafOfModules.toSheaf _).obj (D.moduleAt F₀ i hi))) :=
   isClosed_supportOfSheaf_modulePullback B S hS (D.sourceAtToSource₀ i hi) F₀ hft
 
-/-- The support of `F` is closed. -/
+/-- If `F₀` is of finite type, the support of `F` is closed. -/
 theorem isClosed_supportOfSheaf_moduleLimit
     (hft : SheafOfModules.IsFiniteTypeOnSite F₀) :
     _root_.IsClosed (supportOfSheaf B S hS D.sourceLimit
@@ -156,5 +136,3 @@ theorem isClosed_supportOfSheaf_moduleLimit
   isClosed_supportOfSheaf_modulePullback B S hS D.sourceLimitToSource₀ F₀ hft
 
 end AlgebraicGeometry.Space.MorphismDescentSituation
-
-end

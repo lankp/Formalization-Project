@@ -2,69 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/CechVanishingOnAffineSlice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Homology.HomotopyCategory
+public import Mathlib.Algebra.Homology.QuasiIso
+public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
+public import Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne
+public import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
+public import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplexOne
+public import Preliminaries.SimplicialMethods.ConstantCofaceMapComplex
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Descent.Sites.Cohomology.Cech.CoproductRefinement
 public import SchemeTheory.Descent.Module.CechAmitsurComparisonOnTheSlice
 public import SchemeTheory.TopologiesOnSchemes.AffineSliceAlgebraAdjunction
+public import Preliminaries.CohomologyOnSites.Cech.ComplexAlongACoefficientFunctor
 
 /-!
-# Čech vanishing on the slice of all schemes over `S` at an affine object
+# Čech vanishing for a faithfully flat affine covering of an affine object
 
-This file assembles [Stacks, Tag 03FJ] into the form the Čech-vanishing criterion for sheaf
-cohomology consumes: a statement about the Čech cohomology of an **abelian** presheaf on
-`Over S`, for a one-member covering of an object `U` of `Over S` with affine total space by an
-affine object.
-
-Four things have to be composed, and each is elsewhere:
-
-* the adjunction `(CommAlgCat (ULift Γ(U.left, 𝒪)))ᵒᵖ ⥤ Over U` of
-  `library/SchemeTheory/TopologiesOnSchemes/AffineSliceAlgebraAdjunction.lean`, which is what
-  makes Tag 03FJ available over `Over S` rather than only over `Scheme` with `U = Spec R`, and
-  which discharges the termwise identification outright;
-* the slice-coefficient form of the comparison, from
-  `library/SchemeTheory/Descent/Module/CechAmitsurComparisonOnTheSlice.lean`, because
-  the `R`-module structure on the coefficients exists only on the slice at `U`;
-* the transport from `ModuleCat R` coefficients to `AddCommGrpCat` coefficients, and
-* the transport from the slice at `U` back to `Over S`,
-
-the last two from
-`library/Preliminaries/CohomologyOnSites/Cech/ComplexAlongACoefficientFunctor.lean`.
-
-## Main definitions
-
-No definitions are introduced.
+Let `S` be a scheme and `U` an object of `Over S` with affine total space. For a one-member covering
+of `U` by the spectrum of a faithfully flat `Γ(U.left, 𝒪)`-algebra, the Čech cohomology of an
+abelian presheaf on `Over S` vanishes in positive degrees if its sections on the fibre powers are
+the base change of a module.
 
 ## Main results
 
-* `AlgebraicGeometry.isZero_cechCohomology_singleton_succ_overAffine`: **the assembled
-  statement.**  For `A` faithfully flat over `R = Γ(U.left, 𝒪)` and an abelian presheaf on
-  `Over S` whose restriction to the slice at `U` underlies a presheaf of `R`-modules agreeing
-  with the base change `Γ(-, 𝒪) ⊗_R M` on the fibre powers, the Čech cohomology of the
-  one-member covering vanishes in every positive degree.
+* `AlgebraicGeometry.isZero_cechCohomology_singleton_succ_overAffine`.
 
 ## Implementation notes
 
-The coefficient data comes in three pieces, and the split is exactly where the mathematics
-puts it.  `H` is the presheaf of `R`-modules on the slice; `e` identifies the abelian presheaf
-with its underlying abelian groups; and `hpow` is the base-change comparison, demanded only at
-the fibre powers `V ×_U ⋯ ×_U V`.  Only `hpow` is a mathematical hypothesis — it is
-quasi-coherence of the module, and it is discharged by
-`DCAG.Sites.isIso_tensorToSectionsApp`, those powers being affine.  Asking it on the whole
-slice would be asking for something false; see
-`DCAG.Descent.cechCosimplicialObjectIsoAmitsurOfPowerSections`.
-
-No hypothesis about the fibre powers themselves is carried: the adjunction supplies the
-termwise identification through
-`DCAG.CechSite.isColimitPowerSectionsCoconeOfAdjunction`, so neither `hcolim` nor `hiso`
-appears.
+The base change isomorphism is asked for on the fibre powers of the covering only: they are affine,
+and at an object that is not affine it fails even for quasi-coherent modules.
 
 ## References
 
 * [Stacks Project, Tag 03FJ](https://stacks.math.columbia.edu/tag/03FJ)
 * [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
 -/
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicTopology Opposite
@@ -77,9 +56,11 @@ namespace AlgebraicGeometry
 variable {S : Scheme.{u}} (U : Over S) [IsAffine U.left] (A : Type u) (M : Type m) [CommRing A]
   [Algebra (Γ(U.left, ⊤) : Type u) A] [AddCommGroup M] [Module (Γ(U.left, ⊤) : Type u) M]
 
-/-- **Stacks 03FJ for a one-member covering of an affine object of `Over S` by an affine
-object, with abelian-group coefficients.** -/
-public theorem isZero_cechCohomology_singleton_succ_overAffine
+/-- **Stacks 03FJ** for a one-member covering of an affine object `U` by an affine object. The
+restriction of the abelian presheaf `F` to `Over U` underlies a presheaf `H` of `Γ(U.left,
+𝒪)`-modules (`e`), whose sections on the fibre powers are `Γ(-, 𝒪) ⊗ M` (`hpow`); the map on
+sections of the covering is the algebra map to `A` (`harrow`). -/
+theorem isZero_cechCohomology_singleton_succ_overAffine
     [Module.FaithfullyFlat (Γ(U.left, ⊤) : Type u) A]
     (F : (Over S)ᵒᵖ ⥤ AddCommGrpCat.{max u m})
     (H : (Over U)ᵒᵖ ⥤ ModuleCat.{max u m} (Γ(U.left, ⊤) : Type u))
@@ -101,5 +82,3 @@ public theorem isZero_cechCohomology_singleton_succ_overAffine
       (overAffineAlgAdjunction U) a hpow harrow p)
 
 end AlgebraicGeometry
-
-end

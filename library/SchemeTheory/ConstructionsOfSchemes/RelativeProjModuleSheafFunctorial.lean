@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/ModuleGlueing/RelativeProjModuleSheafFunctorial.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -13,29 +14,21 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.ModuleSheaf.Secti
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjModuleSheaf
 
 /-!
-# Functoriality of the sheaf attached to a graded module on a relative projective spectrum
+# Functoriality of the sheaf of a graded module on a relative `Proj`
 
-Let `s` be a relative `Proj` situation and let `ℳ` be a graded module over its graded algebra
-with quasi-coherent homogeneous pieces, so that the sheaf
-`ℳ̃ = DCAG.RelativeProj.Situation.moduleSheaf ℳ` is defined. A homomorphism `f : ℳ ⟶ 𝒩` of
-graded modules induces a morphism `ℳ̃ ⟶ 𝒩̃`, and the construction is functorial: the identity
-induces the identity and a composite induces the composite.
+Let `𝒜` be a quasi-coherent graded algebra on a scheme. A homomorphism `ℳ ⟶ 𝒩` of graded `𝒜`-modules
+with quasi-coherent pieces induces a morphism `ℳ~ ⟶ 𝒩~` on the relative `Proj`, glued from the
+morphisms on the charts.
 
 ## Main definitions
 
-* `DCAG.RelativeProj.Situation.moduleChartMap`: the morphism of the chart sheaves induced by a
-  homomorphism of graded modules.
-* `DCAG.RelativeProj.Situation.modulesDirectedGlueHom`: those chart morphisms as a morphism of
-  the locally directed glueing datum.
-* `DCAG.RelativeProj.Situation.moduleSheafMap`: the morphism `ℳ̃ ⟶ 𝒩̃` induced by a
-  homomorphism of graded modules.
+* `DCAG.RelativeProj.Situation.moduleChartMap`: the morphism on a chart.
+* `DCAG.RelativeProj.Situation.moduleSheafMap`: the morphism `ℳ~ ⟶ 𝒩~`.
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.modulePushforwardMap_moduleChartMap`: the chart morphisms commute
-  with the comparisons of the chart sheaves.
-* `DCAG.RelativeProj.Situation.moduleSheafMap_id` and
-  `DCAG.RelativeProj.Situation.moduleSheafMap_comp`: the construction is functorial.
+* `DCAG.RelativeProj.Situation.moduleSheafMap_id`,
+  `DCAG.RelativeProj.Situation.moduleSheafMap_comp`: identities and composites.
 
 ## References
 
@@ -67,11 +60,9 @@ variable {A B M N M₂ N₂ : Type u} {σ τ : Type u}
   [SetLike σ A] [AddSubgroupClass σ A] [SetLike τ B] [AddSubgroupClass τ B]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ]
 
-/-- The module fibre comparison of a graded ring homomorphism commutes with a localized linear
-map, given a square of linear maps commuting on the nose: `f` and `f₂` are the semilinear maps
-being compared across `φ`, and `u`, `v` are linear maps of the sources and of the targets with
-`f₂ ∘ u = v ∘ f`. -/
-public theorem fibreMap_localizedModuleMap (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ)
+/-- Let `f₂ ∘ u = v ∘ f` be a commutative square with `u`, `v` linear and `f`, `f₂` semilinear over
+a homomorphism of graded rings. Then the square of the fibres at a point commutes. -/
+theorem fibreMap_localizedModuleMap (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ)
     (f : M →ₛₗ[φ.toRingHom] N) (f₂ : M₂ →ₛₗ[φ.toRingHom] N₂)
     (u : M →ₗ[A] M₂) (v : N →ₗ[B] N₂) (huv : ∀ m : M, f₂ (u m) = v (f m))
     (y : ProjectiveSpectrum ℬ)
@@ -92,8 +83,7 @@ namespace DCAG.RelativeProj.Situation
 variable {s : Situation.{u}}
   {ℳ 𝒩 𝒬 : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra}
 
-/-- An equality of the underlying linear maps is carried through the construction of the morphism
-of associated sheaves on an absolute projective spectrum. -/
+/-- Equal linear maps of graded modules induce the same morphism of sheaves on `Proj`. -/
 private theorem associatedModuleSheafMap_eq_of_eq {S M N : Type u} {σ τ υ : Type u}
     [CommRing S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
     [SetLike σ S] [AddSubgroupClass σ S] (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -107,16 +97,15 @@ private theorem associatedModuleSheafMap_eq_of_eq {S M N : Type u} {σ τ υ : T
   subst e
   rfl
 
-/-- The morphism of the chart sheaves induced by a homomorphism of graded modules: the morphism
-of associated sheaves attached to the induced map of the graded modules of local sections over the
-affine open `W` of the base. -/
-public noncomputable def moduleChartMap (f : ℳ ⟶ 𝒩) (W : s.base.affineOpens) :
+/-- The morphism of the sheaves of `ℳ(W)` and `𝒩(W)` on the chart over `W` given by a homomorphism
+of graded modules. -/
+noncomputable def moduleChartMap (f : ℳ ⟶ 𝒩) (W : s.base.affineOpens) :
     moduleChart ℳ W ⟶ moduleChart 𝒩 W :=
   associatedModuleSheafMap (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
     (sectionModuleGrading 𝒩 W.1) (sectionModuleMapₗ f W.1) (sectionModuleMapₗ_mem_grading f W.1)
 
-/-- The identity homomorphism induces the identity morphism of the chart sheaves. -/
-public theorem moduleChartMap_id (W : s.base.affineOpens) :
+/-- The identity induces the identity on a chart. -/
+theorem moduleChartMap_id (W : s.base.affineOpens) :
     moduleChartMap (𝟙 ℳ) W = 𝟙 (moduleChart ℳ W) := by
   have e : sectionModuleMapₗ (𝟙 ℳ) W.1 = LinearMap.id :=
     LinearMap.ext fun z ↦ DFunLike.congr_fun (sectionModuleMap_id (ℳ := ℳ) W.1) z
@@ -125,8 +114,8 @@ public theorem moduleChartMap_id (W : s.base.affineOpens) :
       (sectionModuleMapₗ_mem_grading (𝟙 ℳ) W.1) (fun _ _ hz ↦ hz) e).trans
     (associatedModuleSheafMap_id (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1))
 
-/-- A composite of homomorphisms induces the composite of the morphisms of the chart sheaves. -/
-public theorem moduleChartMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s.base.affineOpens) :
+/-- A composite induces the composite on a chart. -/
+theorem moduleChartMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s.base.affineOpens) :
     moduleChartMap (f ≫ g) W = moduleChartMap f W ≫ moduleChartMap g W := by
   have e : sectionModuleMapₗ (f ≫ g) W.1
       = (sectionModuleMapₗ g W.1).comp (sectionModuleMapₗ f W.1) :=
@@ -144,9 +133,8 @@ public theorem moduleChartMap_comp (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) (W : s
 variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (𝒩.piece n).IsQuasicoherent]
 
 omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (𝒩.piece n).IsQuasicoherent] in
-/-- The chart morphisms commute with the comparisons of the chart sheaves attached to an
-inclusion `W ≤ W'` of affine opens of the base. -/
-public theorem modulePushforwardMap_moduleChartMap (f : ℳ ⟶ 𝒩)
+/-- The morphisms on the charts commute with the comparisons of the charts. -/
+theorem modulePushforwardMap_moduleChartMap (f : ℳ ⟶ 𝒩)
     {W W' : s.base.affineOpens} (h : W ≤ W') {V : (relativeProj s).Opens}
     (y : ToType (openSections (relativeProjChart s W') (moduleChart ℳ W') V)) :
     ((modulePushforwardMap 𝒩 h).val.app (op V)).hom
@@ -163,9 +151,8 @@ public theorem modulePushforwardMap_moduleChartMap (f : ℳ ⟶ 𝒩)
       (fun m ↦ (sectionModuleMap_restrict f h m).symm) x.1
       (y.1 ⟨_, comapFun_gradedSectionRestriction_mem s h x⟩)
 
-/-- The chart morphisms as a morphism of the locally directed glueing datum of the chart
-sheaves. -/
-public noncomputable def modulesDirectedGlueHom (f : ℳ ⟶ 𝒩) :
+/-- The morphisms on the charts as a morphism of glueing data. -/
+noncomputable def modulesDirectedGlueHom (f : ℳ ⟶ 𝒩) :
     ModulesDirectedGlueData.Hom (modulesDirectedGlueData ℳ) (modulesDirectedGlueData 𝒩) where
   chart := moduleChartMap f
   chart_trans := by
@@ -178,19 +165,17 @@ public noncomputable def modulesDirectedGlueHom (f : ℳ ⟶ 𝒩) :
       (modulePushforwardMap_moduleTransEquiv ℳ h hV t)).trans ?_
     exact (modulePushforwardMap_moduleTransEquiv 𝒩 h hV _).symm
 
-/-- The morphism `ℳ̃ ⟶ 𝒩̃` induced by a homomorphism of graded modules, glued from the
-morphisms of the chart sheaves. -/
-public noncomputable def moduleSheafMap (f : ℳ ⟶ 𝒩) : moduleSheaf ℳ ⟶ moduleSheaf 𝒩 :=
+/-- The morphism `ℳ~ ⟶ 𝒩~` given by a homomorphism `ℳ ⟶ 𝒩` of graded modules. -/
+noncomputable def moduleSheafMap (f : ℳ ⟶ 𝒩) : moduleSheaf ℳ ⟶ moduleSheaf 𝒩 :=
   (modulesDirectedGlueHom f).glued
 
-/-- The identity homomorphism of graded modules induces the identity morphism of the attached
-sheaves. -/
-public theorem moduleSheafMap_id : moduleSheafMap (𝟙 ℳ) = 𝟙 (moduleSheaf ℳ) :=
+/-- The identity of `ℳ` induces the identity of `ℳ~`. -/
+theorem moduleSheafMap_id : moduleSheafMap (𝟙 ℳ) = 𝟙 (moduleSheaf ℳ) :=
   (modulesDirectedGlueHom (𝟙 ℳ)).glued_eq_id fun W ↦ moduleChartMap_id W
 
-/-- A composite of homomorphisms of graded modules induces the composite of the morphisms of the
-attached sheaves. -/
-public theorem moduleSheafMap_comp [∀ n : ℤ, (𝒬.piece n).IsQuasicoherent]
+/-- A composite of homomorphisms of graded modules induces the composite of the morphisms of
+sheaves. -/
+theorem moduleSheafMap_comp [∀ n : ℤ, (𝒬.piece n).IsQuasicoherent]
     (f : ℳ ⟶ 𝒩) (g : 𝒩 ⟶ 𝒬) :
     moduleSheafMap (f ≫ g) = moduleSheafMap f ≫ moduleSheafMap g :=
   (modulesDirectedGlueHom f).glued_eq_comp (modulesDirectedGlueHom g)

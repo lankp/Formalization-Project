@@ -2,57 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/IteratedCentreFlatness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.LocalLifting
+public import Preliminaries.CommutativeAlgebra.Blowup.SecondCentreFactorization
 public import SchemeTheory.Divisors.AdmissibleComposition
+public import SchemeTheory.Divisors.AffineBlowupCharts
+public import SchemeTheory.Divisors.ChartSectionRing
 public import SchemeTheory.Divisors.SuccessiveCentre
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessTransport
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeIdealSheafDirected.Capture
 
 /-!
-# Two successive flattening blowups make one
-
-The induction of [Stacks, Tag 0815] blows the base up twice: once to make the module finite
-locally free near the generic points of the fibres ([Stacks, Tag 0811]), and once more on the
-result, by the inductive hypothesis. The conclusion of 0815 asks for a *single* `U`-admissible
-blowup, so the two have to be amalgamated. This file does that.
-
-What makes it possible is [Stacks, Tag 080B]: for a centre `I` on `S` and a centre `J` on the
-blowup of `S` in `I`, there is a centre `K` on `S` — the product `I · J₀` of `I` with an ideal
-sheaf `J₀` whose inverse image on the blowup is `E ^ d · J` — such that the two-step blowup is
-the blowup in `K` over `S`, and `Supp K = Supp I ∪ b(Supp J)`. The existence of the pair
-`(d, J₀)` is [Stacks, Tag 0803] (Divisors, Lemma 31.32.5); it is carried here as
-`DCAG.Blowup.SecondCentreFactorization`, and is discharged by
-`AlgebraicGeometry.secondCentreFactorization`. The composition theorem
-`DCAG.Blowup.IsAdmissibleBlowup.comp` no longer carries it: it discharges the factorization
-itself, through `DCAG.Blowup.exists_factorization_blowUp`.
+# Flatness of iterated strict transforms
 
 ## Main results
 
-* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_iterated`: if the strict transform of the
-  strict transform is flat over the two-step blowup, then the strict transform in a composite
-  centre with the right support is flat over its blowup. Unconditional.
-* `AlgebraicGeometry.exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_successive`:
-  two successive flattening centres amalgamate into one `U`-admissible flattening centre,
-  granted `DCAG.Blowup.SecondCentreFactorization`.
-
-## Implementation notes
-
-`AlgebraicGeometry.isFlatOver_strictTransformSheaf_transport_comp` is the companion statement
-whose hypothesis is flatness of the *first* strict transform; it derives flatness of the second
-for free, because a module flat over the base has strict transform equal to its pullback. Here
-the hypothesis is on the second strict transform instead, which is the direction the induction
-needs, and the two share their last step: [Stacks, Tag 080I] identifies the iterated strict
-transform with the strict transform in the composite centre, over the isomorphism of two-step
-and one-step blowups.
+* `AlgebraicGeometry.isFlatOver_strictTransformSheaf_of_iterated`: let the blowup in `K` be the
+  composite of the blowups in `I` and `J`. If the strict transform with respect to `J` of the strict
+  transform with respect to `I` of a module is flat, then so is the strict transform with respect to
+  `K`.
+* `AlgebraicGeometry.exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_successive`: for
+  admissible blowups in `I` and `J` there is such a `K`.
 
 ## References
 
-* [Stacks Project, Tag 0815](https://stacks.math.columbia.edu/tag/0815)
 * [Stacks Project, Tag 080B](https://stacks.math.columbia.edu/tag/080B)
 * [Stacks Project, Tag 080I](https://stacks.math.columbia.edu/tag/080I)
-* [Stacks Project, Tag 0803](https://stacks.math.columbia.edu/tag/0803)
+* [Stacks Project, Tag 080L](https://stacks.math.columbia.edu/tag/080L)
 -/
 
 @[expose] public noncomputable section
@@ -65,18 +45,9 @@ namespace AlgebraicGeometry
 
 variable {X S : Scheme.{u}}
 
-/-! ### The transport along the composite centre -/
-
-/-- **The iterated strict transform is the strict transform in the composite centre.** Let `I` be
-a centre on `S`, `J` a centre on the blowup of `S` in `I`, and `K` a centre on `S` whose support
-is `Supp I ∪ b(Supp J)` and whose blowup is the two-step blowup over `S`. If the strict transform
-along `J` of the strict transform along `I` of `F` is flat over the two-step blowup, then the
-strict transform of `F` along `K` is flat over the blowup of `S` in `K`.
-
-This is [Stacks, Tag 080I] part (1) read through
-`AlgebraicGeometry.isFlatOver_iff_of_schemeIsos`: the identification of the two modules is an
-isomorphism of modules over an isomorphism of schemes over an isomorphism of bases, and flatness
-over the base is invariant under all three. -/
+/-- Let the blowup of `S` in `K` be the composite of the blowups in `I` and `J`.  If the strict
+transform with respect to `J` of the strict transform of `F` with respect to `I` is flat, then so is
+the strict transform of `F` with respect to `K`. -/
 theorem isFlatOver_strictTransformSheaf_of_iterated (f : X ⟶ S) (I K : S.IdealSheafData)
     (J : (blowUp I).IdealSheafData)
     (hK : K.supportSet = I.supportSet ∪ (blowUpToBase I).base '' J.supportSet)
@@ -89,35 +60,17 @@ theorem isFlatOver_strictTransformSheaf_of_iterated (f : X ⟶ S) (I K : S.Ideal
         (DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F))) :
     IsFlatOver (pullback.snd f (blowUpToBase K)).toLRSHom.toShHom
       (DCAG.StrictTransform.sheaf f (blowUpToBase K) (exceptionalIdeal K) F) := by
-  set f₁ : DCAG.StrictTransform.baseChange f (blowUpToBase I) ⟶ blowUp I :=
-    pullback.snd f (blowUpToBase I) with hf₁
-  set QI := DCAG.StrictTransform.sheaf f (blowUpToBase I) (exceptionalIdeal I) F with hQI
-  have : QI.IsQuasicoherent := inferInstance
-  have : (DCAG.StrictTransform.sheaf f₁ (blowUpToBase J)
-      (exceptionalIdeal J) QI).IsQuasicoherent := inferInstance
-  have : (DCAG.StrictTransform.sheaf f (blowUpToBase K)
-      (exceptionalIdeal K) F).IsQuasicoherent := inferInstance
-  obtain ⟨g, hg, hq, eQ, -⟩ :=
-    DCAG.StrictTransform.strictTransformSheaf_comp_blowUp f I K J hK e F
+  let f₁ := pullback.snd f (blowUpToBase I)
+  obtain ⟨g, hg, hq, e', -⟩ := DCAG.StrictTransform.strictTransformSheaf_comp_blowUp f I K J hK e F
   exact (isFlatOver_iff_of_schemeIsos (pullback.snd f₁ (blowUpToBase J))
-    (pullback.snd f (blowUpToBase K)) g ((Over.forget S).mapIso e) hq.symm
-    (DCAG.StrictTransform.sheaf f₁ (blowUpToBase J) (exceptionalIdeal J) QI)
-    (DCAG.StrictTransform.sheaf f (blowUpToBase K) (exceptionalIdeal K) F) eQ.symm).mp hflat
+    (pullback.snd f (blowUpToBase K)) g ((Over.forget S).mapIso e) hq.symm _ _ e'.symm).mp hflat
 
-/-! ### Amalgamating two successive flattening centres -/
-
-/-- **Two successive flattening centres amalgamate into one.** Let `I` be a finitely presented
-centre on `S` supported away from `U`, let `J` be a finitely presented centre on the blowup of
-`S` in `I` supported away from the inverse image of `U`, and suppose the strict transform along
-`J` of the strict transform along `I` of `F` is flat over the two-step blowup. Then there is a
-single finitely presented centre `K` on `S`, supported away from `U` and so exhibiting a
-`U`-admissible blowup, along which the strict transform of `F` is flat.
-
-The centre is the one produced by `DCAG.Blowup.exists_centre_of_successive`: the product
-`I · J₀` of [Stacks, Tag 080B], for `(d, J₀)` the pair supplied by
-`DCAG.Blowup.SecondCentreFactorization`. -/
+/-- Let `I` be a centre on `S` and `J` a centre on the blowup in `I`, both of finite presentation
+with support outside `U`.  If the strict transform with respect to `J` of the strict transform of
+`F` with respect to `I` is flat, then there is a centre on `S` of finite presentation with support
+outside `U` for which the strict transform of `F` is flat. -/
 theorem exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_successive
-    (h0803 : DCAG.Blowup.SecondCentreFactorization.{u}) [CompactSpace S] [QuasiSeparatedSpace S]
+    [CompactSpace S] [QuasiSeparatedSpace S]
     (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (U : S.Opens) (I : S.IdealSheafData)
     (hI : FinitePresentation I.subschemeι) (hUI : Disjoint (U : Set S) (I.support : Set S))
     (J : (blowUp I).IdealSheafData) (hJ : FinitePresentation J.subschemeι)
@@ -134,12 +87,10 @@ theorem exists_isAdmissibleBlowup_isFlatOver_strictTransformSheaf_of_successive
       IsFlatOver (pullback.snd f (blowUpToBase K)).toLRSHom.toShHom
         (DCAG.StrictTransform.sheaf f (blowUpToBase K) (exceptionalIdeal K) F) := by
   obtain ⟨K, hfp, hUK, hsupp, ⟨e⟩⟩ :=
-    DCAG.Blowup.exists_centre_of_successive h0803 U I hI hUI J hJ hUJ
+    DCAG.Blowup.exists_centre_of_successive U I hI hUI J hJ hUJ
   exact ⟨K, hfp, hUK,
     (DCAG.Blowup.isAdmissibleBlowup_iff U (blowUpToBase K)).mpr
       ⟨K, hfp, hUK, Iso.refl _, Category.id_comp _⟩,
     isFlatOver_strictTransformSheaf_of_iterated f I K J hsupp e F hflat⟩
 
 end AlgebraicGeometry
-
-end

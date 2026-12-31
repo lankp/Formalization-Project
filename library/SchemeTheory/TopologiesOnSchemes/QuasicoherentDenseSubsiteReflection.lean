@@ -2,95 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/QuasicoherentDenseSubsiteReflection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictModules
+public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
 public import Preliminaries.ModulesOnSites.Sheaf.DirectImageFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
-public import SchemeTheory.TopologiesOnSchemes.Adequate.AdequateModules.AffineSectionsFullyFaithful
-public import SchemeTheory.TopologiesOnSchemes.QuasicoherentDenseSubsite
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardAlongDenseSubsite
 public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentLocality
-public import Preliminaries.DerivedCategories.StrictlyPerfectApproximationLocal
+public import SchemeTheory.TopologiesOnSchemes.QuasicoherentDenseSubsite
 
 /-!
-# Quasi-coherence is reflected by restriction to a dense subsite
+# Quasi-coherence and restriction to a dense subsite
 
-Let `i : C ⥤ D` exhibit `(C, J)` as a dense subsite of `(D, K)` and let `R` be a sheaf of rings
-on `(D, K)`. `DCAG.SheafOfModules.isQuasicoherentOnSite_restriction` says that the restriction
-along `i` of a quasi-coherent sheaf of `R`-modules is quasi-coherent over the restricted
-structure sheaf. This file proves the **converse**: a sheaf of `R`-modules whose restriction to
-the subsite is quasi-coherent is itself quasi-coherent. Together the two give an `iff`.
-
-The content is the Comparison Lemma for sheaves of modules: restriction along a dense subsite is
-an *equivalence*, so a global presentation upstairs can be read off one downstairs. The
-Comparison Lemma is proved — `DCAG.DenseSubsiteModules.moduleRestrictionEquivalence` — but only
-at a single universe serving both the sections of the structure sheaf and the sections of the
-modules, and a global presentation lives at a *raised* module universe over the same structure
-sheaf. So the first half of this file is the Comparison Lemma again with those two universes
-independent, which takes only the essential surjectivity: full faithfulness at independent
-universes is `DCAG.DenseSubsiteModules.full_pushforward` and
-`DCAG.DenseSubsiteModules.faithful_pushforward`.
+Let `i : C ⥤ D` be the inclusion of a dense subsite and `R` a sheaf of rings on `D`. Restriction
+along `i` is an equivalence from the sheaves of `R`-modules to those of modules over the restriction
+of `R`, and a sheaf of `R`-modules is quasi-coherent if and only if its restriction is.
 
 ## Main definitions
 
-* `DCAG.DenseSubsiteModules.moduleRestrictionOfUniv`: restriction of sheaves of modules along
-  a dense subsite, at a module universe independent of the universe of the structure sheaf.
-* `DCAG.DenseSubsiteModules.moduleRestrictionEquivalenceOfUniv`: **the Comparison Lemma for
-  sheaves of modules with the module universe independent of the universe of the sections of the
-  structure sheaf.**
+* `DCAG.DenseSubsiteModules.moduleRestrictionEquivalenceOfUniv`: the equivalence, the universe of
+  the modules being independent of that of `R`.
 
 ## Main results
 
-* `DCAG.DenseSubsiteModules.essSurj_moduleRestrictionOfUniv`: restriction along a dense
-  subsite is essentially surjective at an independent module universe.
-* `DCAG.SheafOfModules.hasGlobalPresentation_of_subsiteRestriction`: **a global presentation of
-  the restriction to a dense subsite comes from a global presentation.** This is the direction
-  that needs the equivalence; the other one is
-  `DCAG.SheafOfModules.hasGlobalPresentation_pushforward`.
-* `DCAG.SheafOfModules.coversTop_obj_of_coversTop`: the images under `i` of a family covering
-  the final object of the subsite cover the final object of the ambient site.
-* `DCAG.SheafOfModules.isQuasicoherentOnSite_of_subsiteRestriction`: **reflection of
-  quasi-coherence across a dense subsite.**
-* `DCAG.SheafOfModules.isQuasicoherentOnSite_subsiteRestriction_iff`: the resulting `iff`.
+* `DCAG.SheafOfModules.hasGlobalPresentation_of_subsiteRestriction`: a sheaf of modules has a global
+  presentation if its restriction has one.
+* `DCAG.SheafOfModules.isQuasicoherentOnSite_subsiteRestriction_iff`.
 
 ## Implementation notes
 
-Essential surjectivity at an independent module universe is formal, and is where this file
-differs from the single-universe Comparison Lemma: the direct image of sheaves of modules along a
-fully
-faithful functor of sites is fully faithful, `SheafOfModules.full_directImage`, so the counit of
-its adjunction with restriction is an isomorphism and every sheaf of modules on the subsite is
-the restriction of its own direct image. The universe of the module sections is then the one the
-direct image is built at, `max u v w`; the single-universe essential surjectivity instead glues the
-action of the structure sheaf by hand, which forces the two universes together.
-
-`DCAG.SheafOfModules.hasGlobalPresentation_map` transports a global presentation along a
-functor which preserves colimits and zero morphisms and matches up the universe-lifted structure
-sheaves; it is applied here to the *inverse* of the equivalence, which preserves colimits
-because it is an equivalence and is additive because restriction is
-(`SheafOfModules.instAdditivePushforward`). The two comparison isomorphisms come from the
-corresponding comparisons for restriction itself —
-`DCAG.SheafOfModules.pushforwardUliftForPresentationIso` and the identification of the
-restricted structure sheaf with the structure sheaf of the subsite — composed with the unit of
-the equivalence. The equivalence is therefore used at two module universes, the module's own and
-the presentation's; both are of the form `max u v _`.
-
-The reduction of quasi-coherence to a covering family carrying global presentations is
-`DCAG.SheafOfModules.isQuasicoherentOnSite_iff_coversTop_hasGlobalPresentation`, whose module
-universe is independent of the universe of the coefficient rings. On a member `W` of the
-covering the two restrictions — of `M` to the slice of `D` at `i W` and then to the subsite, and
-of the restriction of `M` to the slice of `C` at `W` — are the same sheaf of modules, because
-both are precomposition with the same functor; so the slice case is the same statement for the
-dense subsite inclusion `CategoryTheory.Over.post i`, which is one by
-`DCAG.Sites.overPost_isDenseSubsite`.
+A global presentation of a module lives in a larger universe over the same sheaf of rings, so the
+equivalence is needed in two universes; `DCAG.DenseSubsiteModules.moduleRestrictionEquivalence` has
+one.
 
 ## References
 
 * [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03DN](https://stacks.math.columbia.edu/tag/03DN)
-* [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU), the Comparison Lemma
+* [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU)
 * [Stacks Project, Tag 0GZZ](https://stacks.math.columbia.edu/tag/0GZZ)
 -/
 
@@ -106,39 +62,29 @@ variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
   (J : GrothendieckTopology C) {K : GrothendieckTopology D}
   (i : C ⥤ D) [i.Full] [i.Faithful] [i.IsDenseSubsite J K] (R : Sheaf K RingCat.{r})
 
-/-- Restriction of sheaves of modules along the inclusion of a dense subsite, at a module
-universe independent of the universe of the sections of the structure sheaf. This is
-`DCAG.DenseSubsiteModules.moduleRestriction` with the two universes separated. -/
+/-- Restriction of sheaves of modules along the inclusion of a dense subsite, in any universe of
+modules. An abbreviation, so that the lemmas on `SheafOfModules.pushforward` apply. -/
 abbrev moduleRestrictionOfUniv :
     _root_.SheafOfModules.{m} R ⥤ _root_.SheafOfModules.{m} (ringRestriction J K i R) :=
   _root_.SheafOfModules.pushforward.{m} (𝟙 (ringRestriction J K i R))
 
-/-- **Restriction of sheaves of modules along a dense subsite is essentially surjective**, at a
-module universe independent of the universe of the sections of the structure sheaf: a sheaf of
-modules on the subsite is the restriction of its own direct image, because the direct image
-along a fully faithful functor of sites is fully faithful. -/
+/-- Restriction to a dense subsite is essentially surjective: a sheaf of modules is the restriction
+of its direct image, which is a fully faithful functor. -/
 instance essSurj_moduleRestrictionOfUniv :
     (moduleRestrictionOfUniv.{r, max u v w} J i R).EssSurj where
   mem_essImage N :=
-    have _ : IsIso (_root_.SheafOfModules.pushforwardDirectImageAdjunction.{r, w}
+    have : IsIso (_root_.SheafOfModules.pushforwardDirectImageAdjunction.{r, w}
         i J K R).counit := Adjunction.counit_isIso_of_R_fully_faithful _
     ⟨(_root_.SheafOfModules.directImage.{r, w} i J K R).obj N,
       ⟨asIso ((_root_.SheafOfModules.pushforwardDirectImageAdjunction.{r, w}
         i J K R).counit.app N)⟩⟩
 
-/-- Restriction of sheaves of modules along a dense subsite is an equivalence, at a module
-universe independent of the universe of the sections of the structure sheaf. -/
+/-- Restriction to a dense subsite is an equivalence. -/
 instance isEquivalence_moduleRestrictionOfUniv :
     (moduleRestrictionOfUniv.{r, max u v w} J i R).IsEquivalence where
 
-/-- **The Comparison Lemma for sheaves of modules, with the module universe independent of the
-universe of the sections of the structure sheaf.** Restriction along the inclusion of a dense
-subsite is an equivalence from sheaves of `R`-modules to sheaves of modules over the restricted
-sheaf of rings.
-
-This is `DCAG.DenseSubsiteModules.moduleRestrictionEquivalence` with the two universes
-separated, which is what a *global presentation* of a sheaf of modules — taken at a raised
-module universe over the same sheaf of rings — needs. -/
+/-- Restriction along the inclusion of a dense subsite is an
+equivalence from sheaves of `R`-modules to sheaves of modules over the restriction of `R`. -/
 def moduleRestrictionEquivalenceOfUniv :
     _root_.SheafOfModules.{max u v w} R ≌
       _root_.SheafOfModules.{max u v w} (ringRestriction J K i R) :=
@@ -147,7 +93,7 @@ def moduleRestrictionEquivalenceOfUniv :
 /-- The inverse of `DCAG.DenseSubsiteModules.moduleRestrictionEquivalenceOfUniv` is additive. -/
 instance additive_moduleRestrictionEquivalenceOfUniv_inverse :
     (moduleRestrictionEquivalenceOfUniv.{r, w} J i R).inverse.Additive :=
-  haveI : (moduleRestrictionEquivalenceOfUniv.{r, w} J i R).functor.Additive :=
+  have : (moduleRestrictionEquivalenceOfUniv.{r, w} J i R).functor.Additive :=
     inferInstanceAs (moduleRestrictionOfUniv.{r, max u v w} J i R).Additive
   Equivalence.inverse_additive _
 
@@ -161,23 +107,16 @@ variable {C : Type u} [Category.{v} C] {D : Type u} [Category.{v} D]
   (J : GrothendieckTopology C) {K : GrothendieckTopology D}
   (i : C ⥤ D) [i.Full] [i.Faithful] [i.IsDenseSubsite J K] (R : Sheaf K RingCat.{r})
 
-/-- **The structure sheaf of a dense subsite is the restriction of the structure sheaf of the
-ambient site**, as sheaves of modules.
-
-That the comparison is invertible is `DCAG.SheafOfModules.isIso_unitToPushforwardObjUnit`, which
-is stated over a variable functor and so applies verbatim to `i`. -/
+/-- The restriction of `R`, as a module over itself, is the restriction of the sheaf of rings `R` as
+a module over itself. -/
 def subsiteRestrictionUnitIso :
     (moduleRestrictionOfUniv.{r, r} J i R).obj (_root_.SheafOfModules.unit R) ≅
       _root_.SheafOfModules.unit (ringRestriction J K i R) :=
-  have _ := isIso_unitToPushforwardObjUnit (𝟙 (ringRestriction J K i R))
+  have := SheafOfModules.isIso_unitToPushforwardObjUnit (𝟙 (ringRestriction J K i R))
   (asIso (_root_.SheafOfModules.unitToPushforwardObjUnit
     (𝟙 (ringRestriction J K i R)))).symm
 
-/-- **A global presentation of the restriction of a sheaf of modules to a dense subsite comes
-from a global presentation.** This is the direction of [Stacks, Tag 03DM] for clause (6) of
-[Stacks, Tag 03DL] which is not covered by
-`DCAG.SheafOfModules.hasGlobalPresentation_pushforward`, and it is where the Comparison Lemma
-`DCAG.DenseSubsiteModules.moduleRestrictionEquivalenceOfUniv` is spent. -/
+/-- A sheaf of modules has a global presentation if its restriction to a dense subsite has one. -/
 theorem hasGlobalPresentation_of_subsiteRestriction
     (M : _root_.SheafOfModules.{max u v m} R)
     (h : ((moduleRestrictionOfUniv.{r, max u v m} J i R).obj M).HasGlobalPresentation) :
@@ -214,11 +153,11 @@ theorem hasGlobalPresentation_of_subsiteRestriction
           ((moduleRestrictionEquivalenceOfUniv.{r, m} J i R).unitIso.app M)) h)
 
 omit [i.Full] [i.Faithful] in
-/-- **The images of a family covering the final object of a dense subsite cover the final object
-of the ambient site.** -/
+/-- A family of objects of a dense subsite that covers the final object covers it in the ambient
+site. -/
 theorem coversTop_obj_of_coversTop {I : Type*} {W : I → C} (hW : J.CoversTop W) :
     K.CoversTop (fun k ↦ i.obj (W k)) := by
-  have _ : i.IsCoverDense K := Functor.IsDenseSubsite.isCoverDense J K i
+  have : i.IsCoverDense K := Functor.IsDenseSubsite.isCoverDense J K i
   have himg : ∀ W₀ : C,
       Sieve.ofObjects (fun k ↦ i.obj (W k)) (i.obj W₀) ∈ K (i.obj W₀) := by
     intro W₀
@@ -231,41 +170,30 @@ theorem coversTop_obj_of_coversTop {I : Type*} {W : I → C} (hW : J.CoversTop W
   rintro Y g ⟨⟨W₀, l, b, fac⟩⟩
   exact K.pullback_stable l (himg W₀)
 
-/-- **Reflection of quasi-coherence across a dense subsite.** A sheaf of `R`-modules on `(D, K)`
-whose restriction along the inclusion of a dense subsite `(C, J)` is quasi-coherent over the
-restricted structure sheaf is itself quasi-coherent.
-
-This is the converse of `DCAG.SheafOfModules.isQuasicoherentOnSite_restriction`. -/
+/-- A sheaf of modules is quasi-coherent if its restriction to a dense subsite is. -/
 theorem isQuasicoherentOnSite_of_subsiteRestriction
     (M : _root_.SheafOfModules.{max u v m} R)
     (h : ((moduleRestrictionOfUniv.{r, max u v m} J i R).obj M).IsQuasicoherentOnSite) :
     M.IsQuasicoherentOnSite := by
   obtain ⟨I, W, hW, hpres⟩ :=
-    (isQuasicoherentOnSite_iff_coversTop_hasGlobalPresentation _).mp h
+    (isQuasicoherentOnSite_iff_exists_cover_hasGlobalPresentation _).mp h
   refine isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation M
     (coversTop_obj_of_coversTop J i hW) fun k ↦ ?_
-  have _ := DCAG.Sites.overPost_isDenseSubsite (J := J) (K := K) i (W k)
+  have := DCAG.Sites.overPost_isDenseSubsite (J := J) (K := K) i (W k)
   exact hasGlobalPresentation_of_subsiteRestriction.{r, m, max u v, v} (J.over (W k))
     (Over.post i) (R.over (i.obj (W k))) (M.over (i.obj (W k))) (hpres k)
 
-/-- **Quasi-coherence of a sheaf of modules is detected on a dense subsite.** The restriction of
-a sheaf of `R`-modules along the inclusion of a dense subsite, over the restricted structure
-sheaf, is quasi-coherent if and only if the sheaf itself is.
-
-The forward implication is the reflection proved here; the backward one is
-`DCAG.SheafOfModules.isQuasicoherentOnSite_restriction`, which is [Stacks, Tag 03DM] for
-clause (6) of [Stacks, Tag 03DL] in the dense-subsite form. -/
+/-- **Stacks 03DM** for a dense subsite: a sheaf of modules is quasi-coherent if and only if its
+restriction is. -/
 theorem isQuasicoherentOnSite_subsiteRestriction_iff
     (M : _root_.SheafOfModules.{max u v m} R) :
     ((moduleRestrictionOfUniv.{r, max u v m} J i R).obj M).IsQuasicoherentOnSite ↔
       M.IsQuasicoherentOnSite :=
   ⟨isQuasicoherentOnSite_of_subsiteRestriction.{r, m} J i R M, fun hM ↦
-    have _ : ∀ X : C, (Over.post (X := X) i).IsContinuous (J.over X) (K.over (i.obj X)) :=
+    have : ∀ X : C, (Over.post (X := X) i).IsContinuous (J.over X) (K.over (i.obj X)) :=
       fun X ↦
         have := DCAG.Sites.overPost_isDenseSubsite (J := J) (K := K) i X
         inferInstance
     isQuasicoherentOnSite_restriction i R M hM⟩
 
 end DCAG.SheafOfModules
-
-end

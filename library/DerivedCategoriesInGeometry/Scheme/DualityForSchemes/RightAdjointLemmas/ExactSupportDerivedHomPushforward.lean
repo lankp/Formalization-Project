@@ -7,10 +7,12 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerived
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
 public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
 
 /-!
 # Derived internal Hom out of a derived pushforward along a closed quotient morphism

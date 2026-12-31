@@ -2,52 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/MapDerivedCategoryJunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
 
 /-!
-# The comparison of composite derived functors, read at the class of a complex
+# The comparison of composite derived functors on the class of a complex
 
-`Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory` turns an isomorphism `e : F ⋙ G ≅ H`
-of
-exact functors between abelian categories into an isomorphism
-`F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ H.mapDerivedCategory`, by lifting a comparison of
-functors out of cochain complexes through the localisation functor. The lift is opaque: nothing
-in its construction says what its component at a given object of `DerivedCategory C` is.
-
-This file says what that component is at the class `Q(A)` of a cochain complex `A`, which is the
-only place a lifted natural transformation can be computed and the form every consumer needs.
-The two lemmas below are what lets an equation written through
-`CategoryTheory.Functor.mapDerivedCategoryFactors` of one functor be rewritten into one written
-through the `mapDerivedCategoryFactors` of another.
+An isomorphism `e : F ⋙ G ≅ H` of exact functors between abelian categories induces an isomorphism
+`F.mapDerivedCategory ⋙ G.mapDerivedCategory ≅ H.mapDerivedCategory`,
+`Dualizing.mapDerivedCategoryCompNatIso`.  This file computes its component at the class `Q(A)` of a
+cochain complex `A`.
 
 ## Main results
 
-* `Dualizing.mapDerivedCategoryCompNatIso_hom_app_Q`: the component of
-  `Dualizing.mapDerivedCategoryCompNatIso` at `Q(A)`, as the chain-level comparison conjugated by
-  the three `mapDerivedCategoryFactors` involved.
-
-## Implementation notes
-
-Both proofs are the same step: `Dualizing.mapDerivedCategoryCompNatIso` is
-`CategoryTheory.Localization.liftNatIso`, whose two directions are
-`CategoryTheory.Localization.liftNatTrans` of the two directions of the isomorphism it lifts, and
-`CategoryTheory.Localization.liftNatTrans_app` evaluates that at the image of an object of the
-source. The two `CategoryTheory.Localization.Lifting` instances are the canonical ones at
-`Q ⋙ F.mapDerivedCategory`, whose isomorphisms are identities, so nothing is left of them.
-
-`DCAG.DerivedGlueing.mapDerivedCategoryComp_factors` in
-`StacksFrontier.Topology.Sheaves.Cohomology.DerivedCategory.LocallyGivenOfGlobalObject` is the same
-computation for `DCAG.DerivedGlueing.mapDerivedCategoryComp`, which is a *different*
-construction of the same comparison in the opposite direction, built from its own lifted
-comparison of complex-level functors. Neither lemma is about the other's definition, and the two
-definitions are not known to the library to be equal, so neither can be used in place of the
-other; this file is the one about the `Dualizing` construction, which is what the slicing squares
-of `StacksFrontier.CategoryTheory.Sites.Modules.ConstantRingModulesDerivedCompatibility` are built
-from.
+* `Dualizing.mapDerivedCategoryCompNatIso_hom_app_Q`: the component at `Q(A)`.
 -/
 
 @[expose] public noncomputable section
@@ -72,10 +44,9 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C] [HasDerivedCategory.{w�
   [PreservesFiniteLimits G] [PreservesFiniteColimits G]
   [PreservesFiniteLimits H] [PreservesFiniteColimits H]
 
-/-- **The component of `Dualizing.mapDerivedCategoryCompNatIso` at the class of a complex.** The
-two routes from `Q(A)` to `Q(H(A))` — the comparison of the induced functors followed by the
-factorisation of `H`, and the two factorisations of `F` and `G` followed by `e` read degreewise —
-agree. -/
+/-- The component of `Dualizing.mapDerivedCategoryCompNatIso` at the class of a complex `A` is the
+isomorphism `e` in each degree, conjugated by the comparisons of `F`, `G` and `H` with their
+derived functors. -/
 theorem mapDerivedCategoryCompNatIso_hom_app_Q (e : F ⋙ G ≅ H) (A : CochainComplex C ℤ) :
     (mapDerivedCategoryCompNatIso F G H e).hom.app (DerivedCategory.Q.obj A) =
       G.mapDerivedCategory.map (F.mapDerivedCategoryFactors.hom.app A) ≫
@@ -87,5 +58,3 @@ theorem mapDerivedCategoryCompNatIso_hom_app_Q (e : F ⋙ G ≅ H) (A : CochainC
   simp [mapDerivedCategoryCompNatIso, Localization.liftNatIso, Localization.liftNatTrans_app]
 
 end Dualizing
-
-end

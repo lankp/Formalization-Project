@@ -2,97 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteTypeClosedInFinitePresentation/Glueing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
-public import Mathlib.RingTheory.Extension.Generators
-public import SchemeTheory.LimitsOfSchemes.AbsoluteNoetherianApproximation
-public import SchemeTheory.LimitsOfSchemes.ChowLemma
-public import SchemeTheory.LimitsOfSchemes.LimitDescentGlueing.Glueing
+public import SchemeTheory.LimitsOfSchemes.NoetherianApproximation.Absolute
+public import SchemeTheory.LimitsOfSchemes.OverPullback
 public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.LocallyNoetherian
 public import SchemeTheory.MorphismsOfSchemes.FiniteTypeClosedInFinitePresentation.Basic
 
 /-!
-# Immersing a limit of finite-type schemes into a scheme of finite presentation
+# Closed immersions into schemes of finite presentation
 
-Write a quasi-compact quasi-separated scheme `X` as `X = lim X_i` with every `X_i` of finite type
-over the integers and every transition morphism affine. Then, for a morphism `f : X ⟶ S` locally
-of finite type, `X` immerses over `S` into `X_{i,S} = X_i ×_{Spec ℤ} S` for a sufficiently large
-stage `i`, and that scheme is of finite presentation over `S`.
-
-This is the second paragraph of the proof of Tag 01ZE — the paragraph that glues the affine-chart
-closed immersions into one immersion of `X`. The argument is:
-
-* choose a finite affine open cover `X = V_1 ∪ … ∪ V_n` with `f` carrying each `V_j` into an
-  affine open `U_j ⊆ S`;
-* the cover comes from a stage: `V_j = (X → X_i)⁻¹ V_{j,i}` with `V_{j,i} ⊆ X_i` affine open
-  (Tag 01Z4, Tag 01Z6, available in Mathlib as
-  `AlgebraicGeometry.Scheme.exists_isOpenCover_and_isAffine`);
-* finitely many algebra generators of `𝒪_X(V_j)` over `𝒪_S(U_j)` descend to one further stage
-  (Tag 01Z0, available as `AlgebraicGeometry.exists_appTop_π_eq_of_isLimit`), so the chart maps
-  `V_j ⟶ U_j ×_{Spec ℤ} V_{j,i}` become closed immersions;
-* the opens `U_j ×_{Spec ℤ} V_{j,i}` of `X_{i,S}` cover the image of `X` and the preimage of the
-  `j`-th one is exactly `V_j`, so `X ⟶ X_{i,S}` is an immersion.
-
-The last of those four steps is the glueing proper, and it is isolated as
-`AlgebraicGeometry.isImmersion_of_forall_exists_isClosedImmersion_resLE`: being an immersion is
-Zariski-local on the target.
+A quasi-compact quasi-separated `X` locally of finite type over `S` is the limit of schemes `X_i` of
+finite type over the integers. It immerses over `S` into `X_i × S` for a late stage `i`, and this is
+of finite presentation over `S`. For quasi-separated `S` the immersion may be taken closed.
 
 ## Main results
 
-* `AlgebraicGeometry.isImmersion_of_forall_exists_isClosedImmersion_resLE`: a morphism whose
-  restriction over each member of a family of opens covering the image is a closed immersion is an
-  immersion.
-* `AlgebraicGeometry.exists_finite_isAffineOpen_cover_mapsTo`: a quasi-compact scheme has a finite
-  affine open cover each of whose members is carried into an affine open of the target.
-* `AlgebraicGeometry.exists_common_stage_appTop_eq`: finitely many sections over affine opens of a
-  limit of schemes with affine transition morphisms all descend to one common stage.
-* `AlgebraicGeometry.exists_finitePresentation_isImmersion_of_isLimit`: the glueing paragraph
-  itself.
-* `AlgebraicGeometry.exists_finitePresentation_isImmersion_of_isOneAffineOpenStep` and
-  `AlgebraicGeometry.exists_finitePresentation_isClosedImmersion_of_isOneAffineOpenStep`: the
-  conclusions of Tag 01ZE and Tag 01ZG for a quasi-compact quasi-separated source, granted the
-  single-affine step of Noetherian approximation relative to a quasi-compact open.
-
-## Implementation notes
-
-The limit presentation of `X` is the conclusion of Tag 01ZA, absolute Noetherian approximation,
-which this file does **not** prove: the only route to it in the library is the theorem
-`exists_limitNoetherianSituation_of_isOneAffineOpenStep` of the namespace
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation`, which carries the predicate
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation.IsOneAffineOpenStep` as a hypothesis. So the
-glueing paragraph is stated here against the limit presentation as explicit data
-(`exists_finitePresentation_isImmersion_of_isLimit`), and the two assembled statements carry
-`IsOneAffineOpenStep` as a hypothesis. **No attribute for Tag 01ZE or Tag 01ZG is attached to
-anything in this file**, because both tags assert their conclusions outright while every statement
-here assumes either the limit presentation or the predicate that produces it. Proving that one
-predicate makes both unconditional.
-
-Note that the glueing paragraph assumes **less** than Tag 01ZE does about `X`: quasi-compactness
-of `X` is obtained from the stages by `AlgebraicGeometry.Scheme.compactSpace_of_isLimit`, and
-quasi-separatedness of `X` is never used at all — only quasi-separatedness of the stages, which
-follows from their being of finite type over the integers, hence Noetherian
-(`AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType_terminal_from`).
-
-Finite type over the integers is expressed, as in Tag 01T1, as local finiteness of type together
-with quasi-compactness of the structural morphism to the terminal scheme, the terminal scheme
-being `Spec (ULift ℤ)`. "Of finite presentation" is `AlgebraicGeometry.FinitePresentation`, the
-bundled conjunction of the three conditions.
-
-Three morphism-property instances that `IsZariskiLocalAtTarget.of_forall_source_exists_preimage`
-needs for immersions — `MorphismProperty.RespectsIso`, `MorphismProperty.RespectsRight` against
-open immersions and `MorphismProperty.HasOfPostcompProperty` against open immersions — are not
-instances in Mathlib for `AlgebraicGeometry.IsImmersion` and are supplied inside the proof of the
-glueing lemma. The first two follow from multiplicativity of immersions, the third from Zariski
-locality at the target.
+* `AlgebraicGeometry.exists_finitePresentation_isImmersion`: the immersion.
+* `AlgebraicGeometry.exists_finitePresentation_isClosedImmersion`: the closed immersion.
 
 ## References
 
 * [Stacks Project, Tag 01ZE](https://stacks.math.columbia.edu/tag/01ZE)
 * [Stacks Project, Tag 01ZG](https://stacks.math.columbia.edu/tag/01ZG)
-* [Stacks Project, Tag 01ZA](https://stacks.math.columbia.edu/tag/01ZA)
 -/
 
 @[expose] public section
@@ -105,15 +39,8 @@ namespace AlgebraicGeometry
 
 /-! ### The glueing step -/
 
-/-- **The glueing step of Tag 01ZE.** A morphism `f : X ⟶ Y` is an immersion as soon as there is a
-family of opens of `Y` covering the image of `f` over each of which `f` restricts to a closed
-immersion.
-
-This is the last sentence of the proof of Tag 01ZE: the `(V_{j,i})_{U_j}` form an open of
-`X_{i,S}`, the inverse image of the `j`-th one is `V_j`, each `V_j ⟶ (V_{j,i})_{U_j}` is a closed
-immersion, and therefore `X ⟶ X_{i,S}` is an immersion. The condition "the inverse image of the
-`j`-th open is `V_j`" is built into the spelling: the source of the restriction is
-`f ⁻¹ᵁ U i` by construction. -/
+/-- A morphism whose restriction over each member of a family of opens covering the image is a
+closed immersion is an immersion. -/
 theorem isImmersion_of_forall_exists_isClosedImmersion_resLE {X Y : Scheme.{u}} (f : X ⟶ Y)
     {ι : Type*} (U : ι → Y.Opens) (hcover : ∀ x : X, ∃ i, f.base x ∈ U i)
     (hclosed : ∀ i, IsClosedImmersion (f.resLE (U i) (f ⁻¹ᵁ U i) le_rfl)) :
@@ -141,12 +68,7 @@ theorem isImmersion_of_forall_exists_isClosedImmersion_resLE {X Y : Scheme.{u}} 
 /-! ### The affine cover of the source subordinate to an affine cover of the target -/
 
 /-- A quasi-compact scheme has a finite affine open cover each of whose members is carried by a
-given morphism into an affine open of the target.
-
-This is the choice of the covering `X = V_1 ∪ … ∪ V_n` with `f(V_j) ⊆ U_j` opening the second
-paragraph of the proof of Tag 01ZE. The affine opens of a scheme form a basis of its topology, so
-an affine open around `f x` and then an affine open around `x` inside its preimage exist for every
-point; quasi-compactness extracts a finite subcover. -/
+given morphism into an affine open of the target. -/
 theorem exists_finite_isAffineOpen_cover_mapsTo {X S : Scheme.{u}} [CompactSpace X] (f : X ⟶ S) :
     ∃ (s : Finset X) (U : s → S.Opens) (V : s → X.Opens),
       (∀ j, IsAffineOpen (U j) ∧ IsAffineOpen (V j) ∧ V j ≤ f ⁻¹ᵁ U j) ∧ IsOpenCover V := by
@@ -183,8 +105,8 @@ private theorem surjective_of_range_generators_subset_range {R C A : Type*} [Com
   rw [← hp]
   exact Algebra.adjoin_le_iff.mpr hmem
 
-/-- A morphism locally of finite type between affine schemes makes the global sections of the
-source a finitely generated algebra over those of the target. -/
+/-- A morphism locally of finite type between affine schemes makes the global sections of the source
+a finitely generated algebra over those of the target. -/
 theorem exists_generators_of_locallyOfFiniteType {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (f : X ⟶ Y) [LocallyOfFiniteType f] [Algebra Γ(Y, ⊤) Γ(X, ⊤)]
     (hf : algebraMap Γ(Y, ⊤) Γ(X, ⊤) = f.appTop.hom) :
@@ -195,8 +117,8 @@ theorem exists_generators_of_locallyOfFiniteType {X Y : Scheme.{u}} [IsAffine X]
   exact Algebra.FiniteType.iff_exists_generators.mp inferInstance
 
 /-- Let `a : V ⟶ W` and `b : V ⟶ U` agree over `Z`, with `V`, `U` affine and `W ⟶ Z` affine. If
-`Γ(V, ⊤)` is generated over `Γ(U, ⊤)` by sections pulled back along `a`, then `pullback.lift a b`
-is a closed immersion. -/
+`Γ(V, ⊤)` is generated over `Γ(U, ⊤)` by sections pulled back along `a`, then `pullback.lift a b` is
+a closed immersion. -/
 theorem isClosedImmersion_pullback_lift_of_generators {V W U Z : Scheme.{u}} [IsAffine V]
     [IsAffine U] (w : W ⟶ Z) (u : U ⟶ Z) [IsAffineHom w] (a : V ⟶ W) (b : V ⟶ U)
     (hab : a ≫ w = b ≫ u) [Algebra Γ(U, ⊤) Γ(V, ⊤)]
@@ -234,8 +156,8 @@ theorem opensRange_pullback_map_ι {Y S Z : Scheme.{u}} (g : Y ⟶ Z) (h : S ⟶
     show Set.range U.ι.base = (U : Set S) from Scheme.Opens.range_ι _]
   rfl
 
-/-- A morphism `q` into `Y ×_Z S` restricts to a closed immersion over the open `W ×_Z U` as soon
-as the induced map from the preimage `V` into `W ×_Z U` is one. -/
+/-- A morphism `q` into `Y ×_Z S` restricts to a closed immersion over the open `W ×_Z U` if the
+induced map from the preimage `V` into `W ×_Z U` is one. -/
 theorem isClosedImmersion_resLE_of_isClosedImmersion_pullback_lift {X Y S Z : Scheme.{u}}
     {g : Y ⟶ Z} {h : S ⟶ Z} (q : X ⟶ pullback g h) (W : Y.Opens) (U : S.Opens) (V : X.Opens)
     (hV : q ⁻¹ᵁ (pullback.fst g h ⁻¹ᵁ W ⊓ pullback.snd g h ⁻¹ᵁ U) = V)
@@ -265,10 +187,10 @@ theorem isClosedImmersion_resLE_of_isClosedImmersion_pullback_lift {X Y S Z : Sc
   rw [hfac]
   exact MorphismProperty.RespectsIso.postcomp (@IsClosedImmersion) e.hom _ hl
 
-/-- Let `p : X ⟶ Y` and `f : X ⟶ S` agree over an affine `Z`, and let `W j ⊆ Y`, `U j ⊆ S` be
-affine opens whose preimages `V j = p ⁻¹ᵁ W j ≤ f ⁻¹ᵁ U j` are affine and cover `X`. If each
-`Γ(V j, ⊤)` is generated over `Γ(U j, ⊤)` by sections pulled back from `Γ(W j, ⊤)`, then the
-induced morphism `X ⟶ Y ×_Z S` is an immersion. -/
+/-- Let `p : X ⟶ Y` and `f : X ⟶ S` agree over an affine `Z`, and let `W j ⊆ Y`, `U j ⊆ S` be affine
+opens whose preimages `V j = p ⁻¹ᵁ W j ≤ f ⁻¹ᵁ U j` are affine and cover `X`. If each `Γ(V j, ⊤)` is
+generated over `Γ(U j, ⊤)` by sections pulled back from `Γ(W j, ⊤)`, then the induced morphism
+`X ⟶ Y ×_Z S` is an immersion. -/
 theorem isImmersion_pullback_lift_of_generators {X Y S Z : Scheme.{u}} [IsAffine Z]
     {p : X ⟶ Y} {f : X ⟶ S} {g : Y ⟶ Z} {h : S ⟶ Z} (hpf : p ≫ g = f ≫ h) {t : Type*}
     (W : t → Y.Opens) (U : t → S.Opens) (V : t → X.Opens) [∀ j, IsAffine (W j : Scheme)]
@@ -304,12 +226,7 @@ theorem isImmersion_pullback_lift_of_generators {X Y S Z : Scheme.{u}} [IsAffine
 variable {I : Type u} [Category.{u} I]
 
 /-- Finitely many global sections, each over the preimage in the limit of an affine open of one
-fixed stage, all descend to a single common stage.
-
-This is Tag 01Z0 for a finite family. Mathlib's `AlgebraicGeometry.exists_appTop_π_eq_of_isLimit`
-descends one section; the stages it produces are then dominated by a single one because the index
-category is cofiltered. The sections are taken over the preimages of affine opens so that each
-one is a global section of an affine scheme, which is where the descent happens. -/
+fixed stage, all descend to a single common stage. -/
 theorem exists_common_stage_appTop_eq [IsCofiltered I] (D : I ⥤ Scheme.{u})
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] [∀ i, CompactSpace (D.obj i)]
     [∀ i, QuasiSeparatedSpace (D.obj i)] (c : Cone D) (hc : IsLimit c) (i : I)
@@ -331,21 +248,44 @@ theorem exists_common_stage_appTop_eq [IsCofiltered I] (D : I ⥤ Scheme.{u})
   refine ⟨k, fun j ↦ ((E j).map (m j)).appTop (t j), fun j ↦ ?_⟩
   have hn : (d j).π.app (a j) = (d j).π.app k ≫ (E j).map (m j) := ((d j).w (m j)).symm
   rw [ht j, hn]
-  rfl
+  aesop
 
-/-! ### The glueing paragraph -/
+/-! ### The immersion of a limit -/
 
-/-- **The glueing paragraph of Tag 01ZE.** Let `X` be the limit of a cofiltered system of schemes
-of finite type over the integers with affine transition morphisms, and let `f : X ⟶ S` be locally
-of finite type. Then `X` admits an immersion over `S` into a scheme of finite presentation over
-`S`.
+/-- Let `X = lim D` be covered by the inverse images of finitely many affine opens `W j` of a stage,
+which `f : X ⟶ S` maps into affine opens `U j`. If `f` is locally of finite type, then `X` immerses
+into the fibre product of a later stage and `S`. -/
+private theorem exists_isImmersion_pullback_lift [IsCofiltered I] (D : I ⥤ Scheme.{u})
+    [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] [∀ i, CompactSpace (D.obj i)]
+    [∀ i, QuasiSeparatedSpace (D.obj i)] (c : Cone D) (hc : IsLimit c) {S : Scheme.{u}}
+    (f : c.pt ⟶ S) [LocallyOfFiniteType f] {i : I} {s : Type u} [Finite s] (U : s → S.Opens)
+    (hU : ∀ j, IsAffineOpen (U j)) (W : s → (D.obj i).Opens) (hW : ∀ j, IsAffineOpen (W j))
+    (hW' : ∀ j, IsAffineOpen (c.π.app i ⁻¹ᵁ W j)) (hle : ∀ j, c.π.app i ⁻¹ᵁ W j ≤ f ⁻¹ᵁ U j)
+    (hcov : ∀ x, ∃ j, x ∈ c.π.app i ⁻¹ᵁ W j) :
+    ∃ k : Over i, ∀ {T : Scheme.{u}} [IsAffine T] (g : D.obj k.left ⟶ T) (h : S ⟶ T)
+      (w : c.π.app k.left ≫ g = f ≫ h), IsImmersion (pullback.lift _ _ w) := by
+  let V (j : s) : c.pt.Opens := c.π.app i ⁻¹ᵁ W j
+  let φ (j : s) : (V j : Scheme) ⟶ (U j : Scheme) := f.resLE (U j) (V j) (hle j)
+  have (j : s) : IsAffine (U j : Scheme) := hU j
+  have (j : s) : IsAffine (V j : Scheme) := hW' j
+  have (j : s) : LocallyOfFiniteType (φ j) :=
+    inferInstanceAs (LocallyOfFiniteType (f.resLE (U j) (V j) (hle j)))
+  let (j : s) : Algebra Γ((U j : Scheme), ⊤) Γ((V j : Scheme), ⊤) := (φ j).appTop.hom.toAlgebra
+  choose n hP using fun j ↦ exists_generators_of_locallyOfFiniteType (φ j) rfl
+  let P (j : s) := (hP j).some
+  obtain ⟨k, t, ht⟩ := exists_common_stage_appTop_eq D c hc i
+    (fun a : Σ j : s, Fin (n j) ↦ W a.1) (fun a ↦ hW a.1) (fun a ↦ (P a.1).val a.2)
+  let Wk (j : s) : (D.obj k.left).Opens := D.map k.hom ⁻¹ᵁ W j
+  have (j : s) : IsAffine (Wk j : Scheme) := (hW j).preimage (D.map k.hom)
+  have hWk (j : s) : c.π.app k.left ⁻¹ᵁ Wk j = V j := by
+    change c.π.app k.left ⁻¹ᵁ (D.map k.hom ⁻¹ᵁ W j) = c.π.app i ⁻¹ᵁ W j
+    rw [← Scheme.Hom.comp_preimage, c.w]
+  exact ⟨k, fun g h w ↦ isImmersion_pullback_lift_of_generators w Wk U V hWk hle hcov
+    (fun _ ↦ rfl) P fun j a ↦ ⟨t ⟨j, a⟩, (ht ⟨j, a⟩).symm⟩⟩
 
-The scheme constructed is `X_i ×_{Spec ℤ} S` for a sufficiently large stage `i`; it is of finite
-presentation over `S` because `X_i ⟶ Spec ℤ` is of finite type over a Noetherian base, hence of
-finite presentation (Tag 01TX), and finite presentation is stable under base change (Tag 01TS).
-
-The limit presentation is the conclusion of Tag 01ZA and is taken as data; see the implementation
-notes for why no attribute for Tag 01ZE is attached. -/
+/-- Let `X` be the limit of a cofiltered system of schemes of finite type over the integers with
+affine transition morphisms. If `X ⟶ S` is locally of finite type, `X` immerses over `S` into a
+scheme of finite presentation over `S`. -/
 theorem exists_finitePresentation_isImmersion_of_isLimit [IsCofiltered I] (D : I ⥤ Scheme.{u})
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)]
     [∀ i, LocallyOfFiniteType (terminal.from (D.obj i))]
@@ -353,101 +293,58 @@ theorem exists_finitePresentation_isImmersion_of_isLimit [IsCofiltered I] (D : I
     (c : Cone D) (hc : IsLimit c) {S : Scheme.{u}} (f : c.pt ⟶ S) [LocallyOfFiniteType f] :
     ∃ (X' : Scheme.{u}) (f' : X' ⟶ S) (i : c.pt ⟶ X'),
       FinitePresentation f' ∧ IsImmersion i ∧ i ≫ f' = f := by
-  classical
-  have hNoeth (j : I) : IsNoetherian (D.obj j) :=
-    isNoetherian_of_locallyOfFiniteType_terminal_from _
-  have := hNoeth
+  have (j : I) : IsNoetherian (D.obj j) := isNoetherian_of_locallyOfFiniteType_terminal_from _
   have : CompactSpace c.pt := Scheme.compactSpace_of_isLimit D c hc
-  have hZ : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
+  have : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
   let e : (⊤_ Scheme.{u}) ≅ Spec (CommRingCat.of (ULift.{u} ℤ)) :=
     (specULiftZIsTerminal.uniqueUpToIso terminalIsTerminal).symm
-  let hS : S ⟶ Spec (CommRingCat.of (ULift.{u} ℤ)) := terminal.from S ≫ e.hom
-  -- a finite affine open cover of `X` carried into affine opens of `S`
   obtain ⟨s, U, V, hcharts, hcover⟩ := exists_finite_isAffineOpen_cover_mapsTo f
-  -- the cover comes from a stage `i`
   obtain ⟨i, W, -, hW⟩ :=
     Scheme.exists_isOpenCover_and_isAffine_of_finite D c hc V hcover (fun j ↦ (hcharts j).2.1)
   obtain rfl : V = fun j ↦ c.π.app i ⁻¹ᵁ W j := funext fun j ↦ (hW j).2
-  let Vlim (j : s) : c.pt.Opens := c.π.app i ⁻¹ᵁ W j
-  have hle (j : s) : Vlim j ≤ f ⁻¹ᵁ U j := (hcharts j).2.2
-  let fchart (j : s) : (Vlim j : Scheme) ⟶ (U j : Scheme) := f.resLE (U j) (Vlim j) (hle j)
-  have hUaff (j : s) : IsAffine (U j : Scheme) := (hcharts j).1
-  have hVaff (j : s) : IsAffine (Vlim j : Scheme) := (hcharts j).2.1
-  have hftchart (j : s) : LocallyOfFiniteType (fchart j) :=
-    inferInstanceAs (LocallyOfFiniteType (f.resLE (U j) (Vlim j) (hle j)))
-  let algChart (j : s) : Algebra Γ((U j : Scheme), ⊤) Γ((Vlim j : Scheme), ⊤) :=
-    (fchart j).appTop.hom.toAlgebra
-  -- finitely many algebra generators on each chart
-  choose n hP using fun j ↦ exists_generators_of_locallyOfFiniteType (fchart j) rfl
-  let P (j : s) := (hP j).some
-  -- the generators descend to a common stage `k`
-  obtain ⟨k, tgen, htgen⟩ := exists_common_stage_appTop_eq D c hc i
-    (fun a : Σ j : s, Fin (n j) ↦ W a.1) (fun a ↦ (hW a.1).1) (fun a ↦ (P a.1).val a.2)
-  -- the model: the base change of the stage `D.obj k.left` to `S`
-  let g : D.obj k.left ⟶ Spec (CommRingCat.of (ULift.{u} ℤ)) :=
-    terminal.from (D.obj k.left) ≫ e.hom
-  have hgft : LocallyOfFiniteType g := by dsimp only [g]; infer_instance
-  have hgqc : QuasiCompact g := by dsimp only [g]; infer_instance
-  have hbase : c.π.app k.left ≫ g = f ≫ hS := specULiftZIsTerminal.hom_ext _ _
-  let Wk (j : s) : (D.obj k.left).Opens := D.map k.hom ⁻¹ᵁ W j
-  have hWkaff (j : s) : IsAffine (Wk j : Scheme) := (hW j).1.preimage (D.map k.hom)
-  have hWlim (j : s) : c.π.app k.left ⁻¹ᵁ Wk j = Vlim j := by
-    change c.π.app k.left ⁻¹ᵁ (D.map k.hom ⁻¹ᵁ W j) = c.π.app i ⁻¹ᵁ W j
-    rw [← Scheme.Hom.comp_preimage, c.w]
-  have hcov (x : c.pt) : ∃ j, x ∈ Vlim j :=
-    TopologicalSpace.Opens.mem_iSup.mp (hcover.iSup_eq_top.ge trivial)
-  exact ⟨pullback g hS, pullback.snd g hS, pullback.lift _ _ hbase,
-    FinitePresentation.of_isPullback (IsPullback.of_hasPullback g hS)
-      (finitePresentation_of_finiteType g),
-    isImmersion_pullback_lift_of_generators hbase Wk U Vlim hWlim hle hcov
-      (fun _ ↦ rfl) P fun j a' ↦ ⟨tgen ⟨j, a'⟩, (htgen ⟨j, a'⟩).symm⟩,
-    pullback.lift_snd _ _ _⟩
+  obtain ⟨k, hk⟩ := exists_isImmersion_pullback_lift D c hc f U (fun j ↦ (hcharts j).1) W
+    (fun j ↦ (hW j).1) (fun j ↦ (hcharts j).2.1) (fun j ↦ (hcharts j).2.2)
+    fun x ↦ TopologicalSpace.Opens.mem_iSup.mp (hcover.iSup_eq_top.ge trivial)
+  let g : D.obj k.left ⟶ Spec (CommRingCat.of (ULift.{u} ℤ)) := terminal.from _ ≫ e.hom
+  let h : S ⟶ Spec (CommRingCat.of (ULift.{u} ℤ)) := terminal.from S ≫ e.hom
+  have : LocallyOfFiniteType g := inferInstanceAs (LocallyOfFiniteType (terminal.from _ ≫ e.hom))
+  have : QuasiCompact g := inferInstanceAs (QuasiCompact (terminal.from _ ≫ e.hom))
+  have w : c.π.app k.left ≫ g = f ≫ h := specULiftZIsTerminal.hom_ext _ _
+  exact ⟨pullback g h, pullback.snd g h, pullback.lift _ _ w,
+    FinitePresentation.of_isPullback (IsPullback.of_hasPullback g h)
+      (finitePresentation_of_finiteType g), hk g h w, pullback.lift_snd _ _ _⟩
 
-/-! ### Tag 01ZE and Tag 01ZG, granted the single-affine step -/
+/-! ### Immersions into schemes of finite presentation -/
 
-/-- The conclusion of **Tag 01ZE** for a quasi-compact quasi-separated source, granted the
-single-affine step `AlgebraicGeometry.Scheme.FiniteTypeApproximation.IsOneAffineOpenStep` of
-Noetherian approximation relative to a quasi-compact open.
-
-The predicate is the only hypothesis beyond those of the tag: it produces the limit presentation
-of `X` by schemes of finite type over the integers (Tag 01ZA), and the glueing paragraph
-`AlgebraicGeometry.exists_finitePresentation_isImmersion_of_isLimit` does the rest. No attribute
-for Tag 01ZE is attached, because the tag asserts the conclusion outright. -/
-theorem exists_finitePresentation_isImmersion_of_isOneAffineOpenStep
-    (hstep : Scheme.FiniteTypeApproximation.IsOneAffineOpenStep.{u})
-    {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    [CompactSpace X] [QuasiSeparatedSpace X] :
+/-- A quasi-compact quasi-separated scheme locally of finite type over `S` immerses over `S` into
+a scheme of finite presentation over `S`. -/
+@[stacks 01ZE]
+theorem exists_finitePresentation_isImmersion {X S : Scheme.{u}} (f : X ⟶ S)
+    [LocallyOfFiniteType f] [CompactSpace X] [QuasiSeparatedSpace X] :
     ∃ (X' : Scheme.{u}) (f' : X' ⟶ S) (i : X ⟶ X'),
       FinitePresentation f' ∧ IsImmersion i ∧ i ≫ f' = f := by
-  obtain ⟨Jx, hpre, hne, hdir, Dsit, hEq, hFT⟩ :=
-    Scheme.FiniteTypeApproximation.exists_limitNoetherianSituation_of_isOneAffineOpenStep hstep X
-  subst hEq
-  have hFTop : ∀ m : Jxᵒᵖ, LocallyOfFiniteType (terminal.from (Dsit.system.obj m)) :=
-    fun m ↦ hFT m.unop
-  have hCS : ∀ m : Jxᵒᵖ, CompactSpace (Dsit.system.obj m) := fun m ↦
-    have := Dsit.noetherian m.unop; inferInstance
-  have hQC : ∀ m : Jxᵒᵖ, QuasiCompact (terminal.from (Dsit.system.obj m)) := fun m ↦
-    have := hCS m; inferInstance
-  have hAffT : ∀ {m m' : Jxᵒᵖ} (v : m ⟶ m'), IsAffineHom (Dsit.system.map v) :=
-    fun v ↦ Dsit.transition_affine v
-  exact exists_finitePresentation_isImmersion_of_isLimit Dsit.system Dsit.limitCone Dsit.isLimit f
+  obtain ⟨J, _, _, _, D, c, haff, _, _, ⟨hc⟩, rfl⟩ := exists_isLimit_finiteType X
+  have {m m' : Jᵒᵖ} (v : m ⟶ m') : IsAffineHom (D.map v) := haff v
+  exact exists_finitePresentation_isImmersion_of_isLimit D c hc f
 
-/-- The conclusion of **Tag 01ZG** for a quasi-compact quasi-separated source over a
-quasi-separated base, granted the single-affine step
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation.IsOneAffineOpenStep`.
-
-This is the immersion above fed to the passage from an immersion to a closed immersion,
-`AlgebraicGeometry.exists_finitePresentation_isClosedImmersion_of_exists_immersion`, with no
-bridging lemma. No attribute for Tag 01ZG is attached, for the same reason as above. -/
-theorem exists_finitePresentation_isClosedImmersion_of_isOneAffineOpenStep
-    (hstep : Scheme.FiniteTypeApproximation.IsOneAffineOpenStep.{u})
-    {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f]
-    [CompactSpace X] [QuasiSeparatedSpace X] [QuasiSeparatedSpace S] :
+/-- A quasi-compact quasi-separated scheme locally of finite type over a quasi-separated `S` is a
+closed subscheme of a quasi-compact quasi-separated one of finite presentation over `S`. -/
+theorem exists_qcqs_finitePresentation_isClosedImmersion {X S : Scheme.{u}} (f : X ⟶ S)
+    [LocallyOfFiniteType f] [CompactSpace X] [QuasiSeparatedSpace X] [QuasiSeparatedSpace S] :
     ∃ (X' : Scheme.{u}) (p : X' ⟶ S) (ι : X ⟶ X'),
-      FinitePresentation p ∧ IsClosedImmersion ι ∧ ι ≫ p = f :=
+      FinitePresentation p ∧ IsClosedImmersion ι ∧ ι ≫ p = f ∧
+        CompactSpace X' ∧ QuasiSeparatedSpace X' :=
+  exists_qcqs_finitePresentation_isClosedImmersion_of_exists_immersion f
+    (exists_finitePresentation_isImmersion f)
+
+/-- A quasi-compact quasi-separated scheme locally of finite type over a quasi-separated `S` is a
+closed subscheme of one of finite presentation over `S`. -/
+@[stacks 01ZG]
+theorem exists_finitePresentation_isClosedImmersion {X S : Scheme.{u}} (f : X ⟶ S)
+    [LocallyOfFiniteType f] [CompactSpace X] [QuasiSeparatedSpace X] [QuasiSeparatedSpace S] :
+    ∃ (X' : Scheme.{u}) (p : X' ⟶ S) (i : X ⟶ X'),
+      FinitePresentation p ∧ IsClosedImmersion i ∧ i ≫ p = f :=
   exists_finitePresentation_isClosedImmersion_of_exists_immersion f
-    (exists_finitePresentation_isImmersion_of_isOneAffineOpenStep hstep f)
+    (exists_finitePresentation_isImmersion f)
 
 end AlgebraicGeometry
-
-end

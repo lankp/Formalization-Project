@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/AlgebraSheafIdealQuotientLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,71 +13,24 @@ public import Preliminaries.ModulesOnSites.Sheaf.KernelIdealSheaf
 /-!
 # The universal property of the quotient of an algebra sheaf by a sheaf of ideals
 
-Let `F` be an algebraic space over a scheme `S` and let `f : A ⟶ C` be a morphism of algebra
-sheaves on `F`.  This file provides the two things that make the quotients of
-`AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafIdealQuotient` usable as the members of
-a *system*:
-
-* the **kernel ideal** of `f`, a sheaf of ideals of the sheaf of rings underlying `A`, so that
-  the ideals one may divide by and still receive a map to `C` form a sublattice of the lattice
-  of all sheaves of ideals;
-* the **universal property** of `A/I`: a morphism out of `A` whose sections kill `I` factors
-  through `A ⟶ A/I`, uniquely.
-
-Together these give the image factorization `A ⟶ A/ker f ⟶ C` of a morphism of algebra sheaves
-on an algebraic space.
+Let `F` be an algebraic space and `f : A ⟶ C` a morphism of algebra sheaves on `F`. This file
+defines the kernel of `f`, a sheaf of ideals of `A`, and proves that `f` factors uniquely through
+`A/I` for every sheaf of ideals `I` that `f` kills.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.AlgebraSheaf.kerIdeal`: **the kernel ideal of a morphism of algebra
-  sheaves**, as a sheaf of ideals of the sheaf of rings underlying the source.
-* `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotientLift`: **the factorization of a morphism
-  killing `I` through `A/I`.**
+* `AlgebraicGeometry.Space.AlgebraSheaf.kerIdeal`: the kernel ideal of a morphism of algebra sheaves
+  on an algebraic space: its sections over an étale chart are the kernel of the morphism on sections
+  there.
+* `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotientLift`: the factorization through `A/I` of a
+  morphism of algebra sheaves which is zero on `I`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.AlgebraSheaf.toIdealQuotient_comp_idealQuotientLift`: the
-  factorization does factor the morphism.
-* `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotient_hom_ext`: **two morphisms out of `A/I`
-  agreeing on `A` are equal**, i.e. `A ⟶ A/I` is an epimorphism for the purpose of extending
-  identities.  This is what makes the quotients functorial in the ideal *and* in the algebra.
-* `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotientLift_comp` and
-  `idealQuotientMapOfLE_comp_idealQuotientLift`: compatibility of the factorization with a
-  further morphism and with an enlargement of the ideal, which are the two laws a system of
-  quotients needs.
-
-## Implementation notes
-
-The kernel ideal is `SheafOfModules.kerIdeal` of the morphism of sheaves of *rings* underlying
-`f`, obtained by composing with `CategoryTheory.forget₂ CommRingCat RingCat`; that is the
-spelling in which `DCAG.Sites.IdealSubsheaf` is phrased, so no transport is needed and
-`AlgebraicGeometry.Space.AlgebraSheaf.mem_kerIdeal` is `SheafOfModules.mem_kerIdeal`.
-
-The universal property is the sheafification adjunction composed with the universal property of
-a quotient ring: a morphism `A ⟶ C` killing `I` gives, over every étale chart, a ring
-homomorphism out of `A(U)/I(U)` by `Ideal.Quotient.lift`; these assemble into a morphism of
-*presheaves* out of `DCAG.Sites.quotientPresheaf I`, and `CategoryTheory.sheafifyLift` carries
-it across the sheafification.  Uniqueness is the composite of two injectivities: a morphism out
-of a sheafification is determined by its restriction along `CategoryTheory.toSheafify`
-(the adjunction), and a morphism out of the objectwise quotient is determined by its composite
-with the objectwise quotient map (surjectivity of `Ideal.Quotient.mk`).
-
-Finite presentation and quasi-coherence of `A/I` are *not* addressed.  Both are conditions on
-the sections of `A/I` over the affine étale charts, and the sections of a sheafification are
-not the sections of the presheaf.
-
-What that comparison takes is **not** first cohomology on the small étale site, and it is carried
-out in `AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafIdealQuotientCokernel`.  The
-passage from local surjectivity to surjectivity on the sections over an affine étale chart is
-`AlgebraicGeometry.Space.surjective_val_app_of_epi_of_isQuasicoherentOnSite`, which is
-unconditional in this tree — faithfully flat descent along a finite affine étale refinement, with
-no Čech cohomology — and the kernel half of the comparison is
-`AlgebraicGeometry.Space.AlgebraSheaf.kerIdeal_toIdealQuotient` in
-`AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafIdealQuotientKernel`.  Between the two
-sits the identification of the underlying module of `A/I` with the cokernel of the inclusion of
-`I`, `AlgebraicGeometry.Space.AlgebraSheaf.underlyingModuleIdealQuotientCokernelIso`, which is
-what lets the quasi-coherence of a cokernel
-(`AlgebraicGeometry.Space.isQuasicoherentOnSite_cokernel`) be applied.
+* `AlgebraicGeometry.Space.AlgebraSheaf.toIdealQuotient_comp_idealQuotientLift`: the quotient
+  morphism `A ⟶ A/I` followed by `idealQuotientLift f I hI` is `f`.
+* `AlgebraicGeometry.Space.AlgebraSheaf.idealQuotient_hom_ext`: two morphisms out of `A/I` which
+  agree after composition with the quotient morphism are equal.
 
 ## References
 
@@ -99,8 +53,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### The morphism of sheaves of rings underlying a morphism of algebra sheaves -/
 
-/-- The morphism of sheaves of *rings* underlying a morphism of algebra sheaves: the underlying
-morphism of sheaves of commutative rings, composed with the forgetful functor. -/
+/-- The morphism of sheaves of rings underlying a morphism of algebra sheaves. -/
 def ringCatHom {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C) :
     (sheafCompose (SmallEtale.topology B S hS F)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj A.right ⟶
@@ -111,20 +64,19 @@ def ringCatHom {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C) :
 
 /-! ### The kernel ideal -/
 
-/-- **The kernel ideal of a morphism of algebra sheaves on an algebraic space**: the sheaf of
-ideals of the sheaf of rings underlying the source whose sections over an étale chart are the
-kernel of the morphism on sections there. -/
+/-- The kernel ideal of a morphism of algebra sheaves on an algebraic space: its sections over an
+étale chart are the kernel of the morphism on sections there. -/
 def kerIdeal {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C) : A.IdealSheaf :=
   SheafOfModules.kerIdeal.{u, u, u + 1} (ringCatHom f)
 
-/-- A section of `A` over an étale chart lies in the kernel ideal exactly when the morphism
-kills it. -/
+/-- A section of `A` over an étale chart lies in the kernel ideal if and only if the morphism kills
+it. -/
 theorem mem_kerIdeal {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C)
     (U : (SmallEtale B S hS F)ᵒᵖ) (a : A.right.obj.obj U) :
     a ∈ (kerIdeal f).obj U ↔ (f.right.hom.app U).hom a = 0 :=
   (SheafOfModules.mem_kerIdeal (ringCatHom f) U a).trans RingHom.mem_ker
 
-/-- The sections of an ideal contained in the kernel ideal are killed by the morphism. -/
+/-- The morphism is zero on the sections of an ideal contained in its kernel ideal. -/
 theorem apply_eq_zero_of_le_kerIdeal {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C)
     {I : A.IdealSheaf} (hI : I ≤ kerIdeal f) (U : (SmallEtale B S hS F)ᵒᵖ)
     (a : A.right.obj.obj U) (ha : a ∈ I.obj U) :
@@ -139,16 +91,15 @@ variable {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C) (I : A.IdealSheaf
     (hI : ∀ (U : (SmallEtale B S hS F)ᵒᵖ) (a : A.right.obj.obj U), a ∈ I.obj U →
       (f.right.hom.app U).hom a = 0)
 
-/-- The factorization of `f` through the *objectwise* quotient `U ↦ A(U)/I(U)`, by the universal
-property of a quotient ring over each étale chart. -/
+/-- The factorization of `f` through the objectwise quotient `U ↦ A(U)/I(U)`. -/
 def idealQuotientPresheafLift :
     DCAG.Sites.quotientPresheaf.{u, u + 1, u} I ⟶ C.right.obj where
   app U := CommRingCat.ofHom
     (Ideal.Quotient.lift (DCAG.Sites.sectionIdeal I U) (f.right.hom.app U).hom
-      fun a ha => hI U a ha)
+      fun a ha ↦ hI U a ha)
   naturality {U V} g := by
     apply CommRingCat.hom_ext
-    refine RingHom.ext fun x => ?_
+    refine RingHom.ext fun x ↦ ?_
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     exact ConcreteCategory.congr_hom (f.right.hom.naturality g) a
 
@@ -161,8 +112,7 @@ theorem idealQuotientPresheafLift_app_mk (U : (SmallEtale B S hS F)ᵒᵖ)
       (f.right.hom.app U).hom a :=
   rfl
 
-/-- **The sheafified factorization still takes the class of a section `a` of `A` to `f a`.**
-This is `CategoryTheory.toSheafify_sheafifyLift` read on the sections over an étale chart. -/
+/-- The sheafified factorization takes the class of a section `a` of `A` to `f a`. -/
 theorem sheafifyLift_toQuotientRingSheaf_apply (U : (SmallEtale B S hS F)ᵒᵖ)
     (a : A.right.obj.obj U) :
     ((sheafifyLift (SmallEtale.topology B S hS F)
@@ -170,22 +120,20 @@ theorem sheafifyLift_toQuotientRingSheaf_apply (U : (SmallEtale B S hS F)ᵒᵖ)
         (((DCAG.Sites.toQuotientRingSheaf.{u, u + 1, u} I).hom.app U).hom a) =
       (f.right.hom.app U).hom a :=
   congrArg
-    (fun η : DCAG.Sites.quotientPresheaf.{u, u + 1, u} I ⟶ C.right.obj =>
+    (fun η : DCAG.Sites.quotientPresheaf.{u, u + 1, u} I ⟶ C.right.obj ↦
       (η.app U).hom ((DCAG.Sites.toQuotientPresheaf.{u, u + 1, u} I).app U a))
     (toSheafify_sheafifyLift (SmallEtale.topology B S hS F)
       (idealQuotientPresheafLift f I hI) C.right.property)
 
-/-- **The factorization of a morphism killing `I` through `A/I`**, as a morphism of algebra
-sheaves: the objectwise factorization carried across the sheafification. -/
+/-- The factorization through `A/I` of a morphism of algebra sheaves which is zero on `I`. -/
 def idealQuotientLift : A.idealQuotient I ⟶ C where
   right := ⟨sheafifyLift (SmallEtale.topology B S hS F)
     (idealQuotientPresheafLift f I hI) C.right.property⟩
   comm U r :=
     (sheafifyLift_toQuotientRingSheaf_apply f I hI U (A.algebraMap U r)).trans (f.comm U r)
 
-/-- The underlying morphism of sheaves of rings of `idealQuotientLift f I hI` is the objectwise
-factorization `idealQuotientPresheafLift f I hI` carried across the sheafification by
-`CategoryTheory.sheafifyLift`. -/
+/-- The underlying morphism of sheaves of rings of `idealQuotientLift f I hI` is the sheafification
+of `idealQuotientPresheafLift f I hI`. -/
 @[simp]
 theorem idealQuotientLift_right :
     (idealQuotientLift f I hI).right =
@@ -193,22 +141,20 @@ theorem idealQuotientLift_right :
         (idealQuotientPresheafLift f I hI) C.right.property⟩ :=
   rfl
 
-/-- **The factorization does factor the morphism.** -/
+/-- The quotient morphism `A ⟶ A/I` followed by `idealQuotientLift f I hI` is `f`. -/
 theorem toIdealQuotient_comp_idealQuotientLift :
     A.toIdealQuotient I ≫ idealQuotientLift f I hI = f := by
   refine Hom.ext (Sheaf.hom_ext ?_)
   ext U : 2
   apply CommRingCat.hom_ext
-  exact RingHom.ext fun a => sheafifyLift_toQuotientRingSheaf_apply f I hI U a
+  exact RingHom.ext fun a ↦ sheafifyLift_toQuotientRingSheaf_apply f I hI U a
 
 end Lift
 
 /-! ### Uniqueness of the factorization -/
 
-/-- **Two morphisms out of `A/I` which agree after composition with the quotient morphism are
-equal.**  A morphism out of a sheafification is determined by its restriction along
-`CategoryTheory.toSheafify`, and a morphism out of the objectwise quotient is determined by its
-composite with the objectwise quotient map, which is surjective on sections. -/
+/-- Two morphisms out of `A/I` which agree after composition with the quotient morphism are equal.
+-/
 theorem idealQuotient_hom_ext {A C : AlgebraSheaf.{u, u} B S hS F hF} {I : A.IdealSheaf}
     {g h : A.idealQuotient I ⟶ C}
     (e : A.toIdealQuotient I ≫ g = A.toIdealQuotient I ≫ h) : g = h := by
@@ -218,18 +164,17 @@ theorem idealQuotient_hom_ext {A C : AlgebraSheaf.{u, u} B S hS F hF} {I : A.Ide
           (((DCAG.Sites.toQuotientRingSheaf.{u, u + 1, u} I).hom.app U).hom a) =
         (h.right.hom.app U).hom
           (((DCAG.Sites.toQuotientRingSheaf.{u, u + 1, u} I).hom.app U).hom a) :=
-    fun U a => congrArg (fun k : A ⟶ C => (k.right.hom.app U).hom a) e
+    fun U a ↦ congrArg (fun k : A ⟶ C ↦ (k.right.hom.app U).hom a) e
   refine sheafify_hom_ext (SmallEtale.topology B S hS F) _ _ C.right.property ?_
   ext U : 2
   apply CommRingCat.hom_ext
-  refine RingHom.ext fun x => ?_
+  refine RingHom.ext fun x ↦ ?_
   obtain ⟨a, rfl⟩ := DCAG.Sites.toQuotientPresheaf_app_surjective.{u, u + 1, u} I U x
   exact key U a
 
 /-! ### The two laws of a system of quotients -/
 
-/-- The factorization is compatible with an enlargement of the ideal: dividing by the smaller
-ideal and then comparing is dividing by the larger one. -/
+/-- The factorizations through `A/I` and `A/I'`, for `I ≤ I'`, are compatible with `A/I ⟶ A/I'`. -/
 theorem idealQuotientMapOfLE_comp_idealQuotientLift
     {A C : AlgebraSheaf.{u, u} B S hS F hF} (f : A ⟶ C) {I I' : A.IdealSheaf} (h : I ≤ I')
     (hI : ∀ (U : (SmallEtale B S hS F)ᵒᵖ) (a : A.right.obj.obj U), a ∈ I.obj U →

@@ -2,72 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/BaseChangeExtendScalarsLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
-public import Preliminaries.MoreOnAlgebra.ExtendScalars.AlongARingIsomorphism
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
+public import Preliminaries.MoreOnAlgebra.Tor.InDegree
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorMonoidalIso
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorScalarLift
-public import Preliminaries.MoreOnAlgebra.Homology.SpectralSequence.Tor
 
 /-!
-# Extension of scalars commutes with the scalar lift of [stacks 0E1W]
+# Extension of scalars and lifting the rings to a larger universe
 
-The scalar-lift world of [stacks 0E1W] replaces `R` and `A` by `ULift R` and `ULift A`, which
-live in one universe, and the ring map `f : R → A` by its lift
-`f' : ULift R → ULift A`.  Degreewise extension of scalars is then available on both sides of
-the lift, and the two composites
-
-`lift scalars over R, then extend along f'` and `extend along f, then lift scalars over A`
-
-carry an `R`-module to two spellings of the same base change.  Nothing in the library compared
-them: `ModuleCat.restrictExtendScalarsCompIso` is the right statement but is confined to a single
-universe, and `DCAG.DerivedHom.BaseChange.exists_scalarLiftExtendComparison` produces a chain map
-between them without claiming it is invertible or evaluating it.
-
-This file supplies the comparison as an isomorphism, and evaluates it.  Both composites are left
-adjoint to one and the same functor: restricting a module over `ULift A` to `R` through `ULift R`
-and restricting it through `A` give definitionally equal module structures, because
-`ULift.ringEquiv` is inverse to its own inverse definitionally.  So uniqueness of left adjoints
-supplies the isomorphism with no element-level work, and the triangle identity characterizing it
-evaluates it: it carries `1 ⊗ m` to `1 ⊗ m`, both units of the two composite adjunctions being
-the degreewise unit of extension of scalars.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.
+For a homomorphism `f : R →+* A` of commutative rings, let `f' : ULift R →+* ULift A` be its lift.
+Viewing an `R`-module as a `ULift R`-module and extending scalars along `f'` agrees with extending
+scalars along `f` and viewing the result as a `ULift A`-module: both functors are left adjoint to
+the same one. The isomorphism carries `1 ⊗ m` to `1 ⊗ m`, and it is compatible with tensor products.
 
 ## Main definitions
 
-* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso` -- the comparison of the two composites
-  on modules, from uniqueness of left adjoints.
-* `CochainComplex.DerivedTensor.extendScalarsLiftChainIso` -- the same at a cochain complex,
-  degreewise.
+* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso`,
+  `CochainComplex.DerivedTensor.extendScalarsLiftChainIso`: the isomorphism for modules and for
+  complexes.
 
 ## Main results
 
-* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_hom_app_one_tmul` and
-  `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_hom_app_tmul` -- the value of the
-  comparison at a pure tensor.
-* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_monoidal_key` -- the monoidality square in
-  the oplax direction.
-* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_monoidal` -- **the monoidality square**:
-  the comparison carries the monoidality isomorphism of extension of scalars along the lifted
-  ring map to the module comparison of [stacks 068I] along `f`.
-
-## References
-
-* [Stacks Project, Tag 068I](https://stacks.math.columbia.edu/tag/068I)
-* [Stacks Project, Tag 0E1W](https://stacks.math.columbia.edu/tag/0E1W)
-* [Stacks Project, Tag 06Y1](https://stacks.math.columbia.edu/tag/06Y1)
+* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_hom_app_one_tmul`: its value at `1 ⊗ m`.
+* `CochainComplex.DerivedTensor.extendScalarsLiftNatIso_monoidal`: its compatibility with tensor
+  products.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
+open CochainComplex.Tor (moduleTensorBifunctor)
 open scoped TensorProduct ChangeOfRings
 
 universe uR uA v
@@ -76,57 +46,55 @@ namespace CochainComplex.DerivedTensor
 
 variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
 
-/-- The lift of a ring map to the universe-lifted rings. -/
-public abbrev liftRingHom : ULift.{max uR uA v} R →+* ULift.{max uR uA v} A :=
+/-- The lift `ULift R →+* ULift A` of a ring map. An abbreviation, so that `simp` sees the
+composite. -/
+abbrev liftRingHom : ULift.{max uR uA v} R →+* ULift.{max uR uA v} A :=
   (ULift.ringEquiv.symm.toRingHom.comp f).comp ULift.ringEquiv.toRingHom
 
-/-- The scalar lift of modules over a ring, as a functor. -/
-public abbrev scalarLiftFunctor (B : Type uR) [CommRing B] :
+/-- A `B`-module as a module over `ULift B`. An abbreviation, so that the instances of
+`restrictScalars` apply. -/
+abbrev scalarLiftFunctor (B : Type uR) [CommRing B] :
     ModuleCat.{max uR v} B ⥤ ModuleCat.{max uR v} (ULift.{max uR v} B) :=
   ModuleCat.restrictScalars (ULift.ringEquiv : ULift.{max uR v} B ≃+* B).toRingHom
 
-/-- The adjunction "lift scalars over `R`, then extend along the lifted ring map". -/
-public abbrev liftExtendAdj :=
+/-- The adjunction of the lift over `R`, followed by extension of scalars along `liftRingHom f`. An
+abbreviation, so that its unit is computed. -/
+abbrev liftExtendAdj :=
   (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max uR uA v}
       (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R)).toAdjunction.comp
     (ModuleCat.extendRestrictScalarsAdj.{max uR uA v, max uR uA v, max uR uA v}
       (liftRingHom.{uR, uA, v} f))
 
-/-- The adjunction "extend along `f`, then lift scalars over `A`". -/
-public abbrev extendLiftAdj :=
+/-- The adjunction of extension of scalars along `f`, followed by the lift over `A`. An
+abbreviation, so that its unit is computed. -/
+abbrev extendLiftAdj :=
   (ModuleCat.extendRestrictScalarsAdj.{max uR uA v, uR, uA} f).comp
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max uR uA v}
       (ULift.ringEquiv : ULift.{max uR uA v} A ≃+* A)).toAdjunction
 
-/-- **The comparison of "lift, then extend" with "extend, then lift", on modules.**
-
-Restriction of scalars along `ULift.ringEquiv` over `R` followed by extension of scalars along
-the lifted ring map, against extension of scalars along `f` followed by restriction of scalars
-along `ULift.ringEquiv` over `A`.  Both composites are left adjoint to one and the same functor,
-so uniqueness of left adjoints supplies the isomorphism. -/
-public def extendScalarsLiftNatIso :
+/-- Lifting and then extending scalars along `liftRingHom f` agrees with extending scalars along `f`
+and then lifting. -/
+def extendScalarsLiftNatIso :
     scalarLiftFunctor.{uR, max uA v} R ⋙
         ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
           (liftRingHom.{uR, uA, v} f) ≅
       ModuleCat.extendScalars.{uR, uA, max uR uA v} f ⋙ scalarLiftFunctor.{uA, max uR v} A :=
   Adjunction.leftAdjointUniq (liftExtendAdj.{uR, uA, v} f) (extendLiftAdj.{uR, uA, v} f)
 
-/-- **The value of the comparison at `1 ⊗ m`.**  By the triangle identity characterizing the
-isomorphism of two left adjoints, the comparison carries the image of one unit to the other;
-both units send `m` to `1 ⊗ m`. -/
-public theorem extendScalarsLiftNatIso_hom_app_one_tmul
+/-- The isomorphism `extendScalarsLiftNatIso` carries `1 ⊗ m` to `1 ⊗ m`. -/
+theorem extendScalarsLiftNatIso_hom_app_one_tmul
     (M : ModuleCat.{max uR uA v} R) (m : M) :
     (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app M
         ((1 : ULift.{max uR uA v} A) ⊗ₜ[ULift.{max uR uA v} R, liftRingHom.{uR, uA, v} f] m) =
       ((1 : A) ⊗ₜ[R, f] m) := by
-  have h := congrArg (fun φ => ModuleCat.Hom.hom φ m)
+  have h := congrArg (fun φ ↦ ModuleCat.Hom.hom φ m)
     (Adjunction.unit_leftAdjointUniq_hom_app (liftExtendAdj.{uR, uA, v} f)
       (extendLiftAdj.{uR, uA, v} f) M)
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at h
   exact h
 
-/-- Two maps out of an extension of scalars of a tensor product agree if they agree on the
-generators `1 ⊗ (x ⊗ y)`. -/
+/-- Two maps from the extension of scalars of a tensor product are equal if they agree at `1 ⊗ (x ⊗
+y)`. -/
 private theorem ext_tensor_hom_ext (X Y : ModuleCat.{max uR uA v} R)
     {T : ModuleCat.{max uR uA v} (ULift.{max uR uA v} A)}
     (F G : (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
@@ -142,28 +110,23 @@ private theorem ext_tensor_hom_ext (X Y : ModuleCat.{max uR uA v} R)
     F = G :=
   ((ModuleCat.extendRestrictScalarsAdj.{max uR uA v, max uR uA v, max uR uA v}
       (liftRingHom.{uR, uA, v} f)).homEquiv _ _).injective
-    (ModuleCat.MonoidalCategory.tensor_ext (fun x y => h x y))
+    (ModuleCat.MonoidalCategory.tensor_ext (fun x y ↦ h x y))
 
 set_option linter.checkUnivs false in
-/-- Congruence for a pure tensor over `A` in both factors. -/
+/-- A pure tensor over `A` depends only on its two factors. -/
 private theorem tmulA_congr (M N : ModuleCat.{max uR uA v} A)
     {u u' : M} {w w' : N} (hu : u = u') (hw : w = w') :
     (u ⊗ₜ[A] w) = (u' ⊗ₜ[A] w') := by
   rw [hu, hw]
 
-/-- **The monoidality square for the comparison, in the oplax direction.**
-
-Both sides are maps out of a single extension of scalars, so they agree as soon as they agree on
-the generators `1 ⊗ (x ⊗ y)`, where everything is the identity on elements except the module
-comparison of [stacks 068I], which is
-`TensorProduct.AlgebraTensorModule.distribBaseChange_symm_tmul` there. -/
-public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA v} R) :
+/-- The compatibility of `extendScalarsLiftNatIso` with tensor products, in the form with `δ`. -/
+theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA v} R) :
     (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
           (liftRingHom.{uR, uA, v} f)).map
         (restrictScalarsTensorIso
           (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R) X Y).hom ≫
       (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app
-        (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
+        (((moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
     Functor.OplaxMonoidal.δ
         (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
           (liftRingHom.{uR, uA, v} f))
@@ -177,12 +140,12 @@ public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA 
             ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj Y)).hom ≫
           (scalarLiftFunctor.{uA, max uR v} A).map
             (letI := f.toAlgebra
-             (TensorProduct.AlgebraTensorModule.distribBaseChange R A X Y).symm.toModuleIso.hom) :=
-    by
+             (TensorProduct.AlgebraTensorModule.distribBaseChange R A X
+               Y).symm.toModuleIso.hom) := by
   apply ext_tensor_hom_ext
   intro x y
   have hcXY := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f
-    (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) (x ⊗ₜ[R] y)
+    (((moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) (x ⊗ₜ[R] y)
   have hcX := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f X x
   have hcY := extendScalarsLiftNatIso_hom_app_one_tmul.{uR, uA, v} f Y y
   let := f.toAlgebra
@@ -193,19 +156,10 @@ public theorem extendScalarsLiftNatIso_monoidal_key (X Y : ModuleCat.{max uR uA 
   refine Eq.trans hcXY (Eq.symm ?_)
   refine Eq.trans ?_ (congrArg (· ⊗ₜ[R, f] (x ⊗ₜ[R] y)) (mul_one (1 : A)))
   exact Eq.trans (congrArg
-    (fun z => (TensorProduct.AlgebraTensorModule.distribBaseChange R A X Y).symm z) hstep) hdbc
+    (fun z ↦ (TensorProduct.AlgebraTensorModule.distribBaseChange R A X Y).symm z) hstep) hdbc
 
-/-- **The monoidality square for the comparison.**
-
-The comparison of "lift, then extend" with "extend, then lift" is monoidal: the lax comparison
-of extension of scalars along the lifted ring map, followed by the extension of the comparison
-of restriction of scalars with the tensor product and by the comparison at the tensor product,
-is the tensor of two comparisons followed by the comparison of restriction of scalars with the
-tensor product over `A` and the lift of the module comparison of [stacks 068I].
-
-This is the module-level content of the identification of the two monoidality isomorphisms of
-degreewise extension of scalars across the scalar lift of [stacks 0E1W]. -/
-public theorem extendScalarsLiftNatIso_monoidal (X Y : ModuleCat.{max uR uA v} R) :
+/-- The isomorphism `extendScalarsLiftNatIso` is compatible with tensor products. -/
+theorem extendScalarsLiftNatIso_monoidal (X Y : ModuleCat.{max uR uA v} R) :
     (Functor.LaxMonoidal.μ
           (ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
             (liftRingHom.{uR, uA, v} f))
@@ -216,7 +170,7 @@ public theorem extendScalarsLiftNatIso_monoidal (X Y : ModuleCat.{max uR uA v} R
           (restrictScalarsTensorIso
             (ULift.ringEquiv : ULift.{max uR uA v} R ≃+* R) X Y).hom ≫
           (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app
-            (((Tor.moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
+            (((moduleTensorBifunctor.{uR, max uA v} R).obj X).obj Y) =
       ((extendScalarsLiftNatIso.{uR, uA, v} f).hom.app X ⊗ₘ
           (extendScalarsLiftNatIso.{uR, uA, v} f).hom.app Y) ≫
         (restrictScalarsTensorIso
@@ -225,15 +179,13 @@ public theorem extendScalarsLiftNatIso_monoidal (X Y : ModuleCat.{max uR uA v} R
             ((ModuleCat.extendScalars.{uR, uA, max uR uA v} f).obj Y)).hom ≫
           (scalarLiftFunctor.{uA, max uR v} A).map
             (letI := f.toAlgebra
-             (TensorProduct.AlgebraTensorModule.distribBaseChange R A X Y).symm.toModuleIso.hom) :=
-    by
+             (TensorProduct.AlgebraTensorModule.distribBaseChange R A X
+               Y).symm.toModuleIso.hom) := by
   rw [extendScalarsLiftNatIso_monoidal_key.{uR, uA, v} f X Y]
   exact Functor.Monoidal.μ_δ_assoc _ _ _ _
 
-/-- **The comparison of "lift, then extend" with "extend, then lift", on cochain complexes.**
-Degreewise `CochainComplex.DerivedTensor.extendScalarsLiftNatIso`; it commutes with the
-differentials because that isomorphism is natural. -/
-public def extendScalarsLiftChainIso (K : CochainComplex (ModuleCat.{max uR uA v} R) ℤ) :
+/-- The isomorphism `extendScalarsLiftNatIso` for complexes, degree by degree. -/
+def extendScalarsLiftChainIso (K : CochainComplex (ModuleCat.{max uR uA v} R) ℤ) :
     ((ModuleCat.extendScalars.{max uR uA v, max uR uA v, max uR uA v}
           (liftRingHom.{uR, uA, v} f)).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((scalarLiftFunctor.{uR, max uA v} R).mapHomologicalComplex
@@ -241,9 +193,7 @@ public def extendScalarsLiftChainIso (K : CochainComplex (ModuleCat.{max uR uA v
       ((scalarLiftFunctor.{uA, max uR v} A).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((extensionOfScalarsCochain.{uR, uA, v} f).obj K) :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => (extendScalarsLiftNatIso.{uR, uA, v} f).app (K.X n))
-    (fun i j _ => ((extendScalarsLiftNatIso.{uR, uA, v} f).hom.naturality (K.d i j)).symm)
+    (fun n ↦ (extendScalarsLiftNatIso.{uR, uA, v} f).app (K.X n))
+    (fun i j _ ↦ ((extendScalarsLiftNatIso.{uR, uA, v} f).hom.naturality (K.d i j)).symm)
 
 end CochainComplex.DerivedTensor
-
-end

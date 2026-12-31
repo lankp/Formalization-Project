@@ -2,63 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformFlatCompositionUnassumed.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.BlowupIsomorphismOffCentre
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FlatModuleSupportedSections
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformComposition
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ReesProjBaseChangeComposition
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformEtaleRestriction
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformExceptionalPreimage
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformSheafBlowupComparison
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformOffExceptional
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformSpaceComposition
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformSpaceEtaleRestriction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatAtPointBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartIdealSheafPreimage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EffectiveCartierChartPairs
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleGeometricPointCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseChangeChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffinePushforwardQuasicoherentExact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedFunctionsKernelIdeal
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import SchemeTheory.Descent.AffineOpenEtaleLocal
+public import SchemeTheory.Divisors.AdmissibleDominating
+public import SchemeTheory.Divisors.ReesSituationComparison
+public import SchemeTheory.ProEtaleCohomology.Spaces.ProetaleComparison
 
 /-!
-# Stacks 0865 and 0868 on the source's own hypotheses
-
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformProperties.lean`
-states the two parts of
-Stacks 0865 and the two parts of Stacks 0868 with one assumed input each, named `hloc` there.
-Every one of those inputs is now a theorem, so this file restates the four conclusions with
-nothing assumed beyond what the source assumes, and carries the two tags.
-
-The four statements keep the names of their conditional forms with the suffix `_unconditional`
-appended; nothing about the conclusions differs.
+# The strict transform of flat modules, and under two blowups
 
 ## Main results
 
-* `Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`
-  is **Stacks 0865, part (2)**.
-* `AlgebraicGeometry.Space.exists_strictTransformSheaf_comp_iso`
-  is **Stacks 0868, part (1)**.
-* `AlgebraicGeometry.Space.exists_strictTransformSpace_comp_iso`
-  is **Stacks 0868, part (2)**.
-
-## Implementation notes
-
-The inputs discharged are, in order: that the ideal of sections of `𝒪_{X ×_A A'}` supported on
-the exceptional preimage vanishes on every affine étale chart
-(`AlgebraicGeometry.Space.strictTransformIdealSubmodule_eq_bot_of_isFlatAt`); that the inclusion
-of the submodule of sections of `pr_X^*F` supported there is zero for a quasi-coherent `F`
-(`Space.supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint`);
-and, for the two parts of Stacks 0868, the comparison of the iterated strict transform with the
-strict transform along the composite, on modules
-(`AlgebraicGeometry.Space.exists_iteratedStrictTransformSheaf_iso`) and on spaces
-(`AlgebraicGeometry.Space.exists_iteratedStrictTransformSpace_iso`).
+* `AlgebraicGeometry.Space.exists_modulePullback_supportedQuotientIso`: the quotient of a module by
+  its sections supported on a closed set commutes with isomorphisms of spaces.
+* `AlgebraicGeometry.Space.isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint`: the
+  strict transform of a module flat over the points of the centre is its pullback.
+* `AlgebraicGeometry.Space.exists_strictTransformSheaf_comp_iso`,
+  `AlgebraicGeometry.Space.exists_strictTransformSpace_comp_iso`: the strict transform of a module
+  and of a space under two blowups.
 
 ## References
 
-* [Stacks Project, Tag 0862](https://stacks.math.columbia.edu/tag/0862)
-* [Stacks Project, Tag 0863](https://stacks.math.columbia.edu/tag/0863)
 * [Stacks Project, Tag 0865](https://stacks.math.columbia.edu/tag/0865)
 * [Stacks Project, Tag 0868](https://stacks.math.columbia.edu/tag/0868)
-* [Stacks Project, Tag 085U](https://stacks.math.columbia.edu/tag/085U)
-* [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
-* [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 -/
 
 @[expose] public noncomputable section
@@ -67,48 +52,65 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against modules in the pinned universe `u + 1`. -/
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Let `e : P ⟶ Q` be étale, `T` a closed set of points of `Q` with inverse image `T'` in `P`, and
+`α : e^*M ≅ N`.  Then `e^*` carries the quotient of `M` by its sections supported on `T` to the
+quotient of `N` by its sections supported on `T'`, compatibly with `α`. -/
+theorem exists_modulePullback_supportedQuotientIso {P Q : AlgebraicSpaces B S hS} (e : P ⟶ Q)
+    (he : IsEtale B S hS e.hom) {T : Set (points B S hS Q.1)} (hT : IsClosed T)
+    {T' : Set (points B S hS P.1)} (hT' : T' = pointsMap B S hS P.1 e.hom ⁻¹' T)
+    {M : Modules.{u, u} B S hS Q.1 Q.2} {N : Modules.{u, u} B S hS P.1 P.2}
+    (α : (modulePullback B S hS e).obj M ≅ N) :
+    ∃ θ : (modulePullback B S hS e).obj
+          (cokernel (supportedSectionsSubmodule B S hS Q.1 Q.2 T M).ι) ≅
+        cokernel (supportedSectionsSubmodule B S hS P.1 P.2 T' N).ι,
+      (modulePullback B S hS e).map
+          (cokernel.π (supportedSectionsSubmodule B S hS Q.1 Q.2 T M).ι) ≫ θ.hom =
+        α.hom ≫ cokernel.π (supportedSectionsSubmodule B S hS P.1 P.2 T' N).ι := by
+  subst hT'
+  have hcl := hT.preimage ((pointTopologyFamily B S hS).continuous P.2 Q.2 e.hom)
+  let j := openOffSubspaceι B S hS P _ hcl
+  have hj : IsEtale B S hS j.hom := isEtale_openOffSubspaceι B S hS P _ hcl
+  set π := cokernel.π (supportedSectionsSubmodule B S hS Q.1 Q.2 T M).ι
+  have := (modulePullbackAdjunction B S hS e).leftAdjoint_preservesColimits.{u, u}
+  have hiso : IsIso ((modulePullback B S hS (j ≫ e)).map π) :=
+    isIso_modulePullback_map_cokernelπ_supportedSectionsSubmodule B S hS (j ≫ e)
+      (isEtale_comp B S hS hj he) T (fun v hv ↦ by
+        have h := (range_pointsMap_openOffSubspaceι B S hS P _ hcl).le ⟨v, rfl⟩
+        exact h ((congrArg (· ∈ T) (pointsMap_comp_apply B S hS j.hom e.hom v)).mp hv)) M
+  have : Mono j.hom := mono_openOffSubspaceι B S hS P _ hcl
+  have hm : Mono ((modulePullback B S hS (j ≫ e)).map π) := IsIso.mono_of_iso _
+  have hmono : Mono ((modulePullback B S hS j).map ((modulePullback B S hS e).map π)) :=
+    ((MorphismProperty.monomorphisms _).arrow_mk_iso_iff (Arrow.isoMk
+      ((modulePullbackCompIso B S hS j e).app _) ((modulePullbackCompIso B S hS j e).app _)
+      ((modulePullbackCompIso B S hS j e).hom.naturality π).symm)).2 hm
+  have hker := kernelSectionsSupportedIn_of_mono_modulePullback_map B S hS j hj _ hcl
+    (fun a φ hφ ↦ factorsThrough_openOffSubspace B S hS P _ hcl
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS a) φ hφ)
+    (α.inv ≫ (modulePullback B S hS e).map π) (by
+      rw [Functor.map_comp]
+      exact mono_comp' (IsIso.mono_of_iso _) hmono)
+  obtain ⟨θ, hθ⟩ := exists_supportedQuotientIso _ _ (epi_comp _ _) hker
+    (hasNoSectionsSupportedIn_of_iso B S hS _
+      ((modulePullbackIsoEtaleModulePullback B S hS e he).app _)
+      (hasNoSectionsSupportedIn_etaleModulePullback B S hS e he T _
+        (hasNoSectionsSupportedIn_cokernel_supportedSectionsSubmodule B S hS Q T hT M)))
+  refine ⟨θ.symm, ?_⟩
+  rw [Iso.symm_hom, Iso.comp_inv_eq, Category.assoc, hθ, Iso.hom_inv_id_assoc]
+
 section Flat
 
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
 
-/-- **Stacks 0865, part (2).** In the situation of part (1), let `F` be a quasi-coherent
-`𝒪_X`-module which is flat over `A` at every point lying over `Z`.  Then the canonical quotient
-map `pr_X^*F ⟶ F'` onto the strict transform of `F` is an isomorphism, so the strict transform
-of `F` is `pr_X^*F`.
-
-The hypotheses are the source's and nothing else: `b` is the blowup of `A` in `Z` in the sense
-of the universal property of Stacks 085U, `F` is quasi-coherent, and `F` is flat over `A` at the
-points above `Z` — read at geometric points, condition (2) of Stacks 05VU,
-`AlgebraicGeometry.Space.IsFlatOverAtGeometricPoint`, a geometric point lying over `Z` when its
-underlying point of `|X|` does.
-
-The submodule of sections of `pr_X^*F` supported on the exceptional preimage vanishes,
-`Space.supportedSections_exceptionalPreimage_ι_eq_zero_of_isFlatOverAtGeometricPoint`;
-the strict transform is the cokernel of its inclusion, so the quotient map is the cokernel
-projection of a zero morphism and hence invertible.
-
-The source reduces part (2) to the case of schemes by étale localization, Stacks 0863 parts (2)
-and (3); the route taken instead is native to algebraic spaces and runs through the étale charts
-of the fibre product, exactly as for part (1).  See the module documentation of
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/FlatModuleSupportedSections.lean`.
-
-The conditional form of this statement in
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformProperties.lean` keeps
-the name
-without the suffix `_unconditional`; the suffix marks the same conclusion with that form's
-assumed input discharged, and the tag is registered here. -/
-@[stacks 0865 "part (2), with no assumed inputs"]
+/-- **Stacks 0865, part (2).**  Let `b` be the blowup of `A` in `Z`, and `F` a quasi-coherent module
+on `X` that is flat over `A` at the geometric points over `Z`.  Then the quotient map from the
+pullback of `F` to the strict transform of `F` is an isomorphism. -/
+@[stacks 0865 "part (2)"]
 theorem isIso_strictTransformSheafQuotient_of_isFlatOverAtGeometricPoint
     (Z : ClosedSubspaces B S hS A.1) (F : Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (hb : IsBlowupAlong B S hS Z b)
@@ -127,65 +129,12 @@ section Composition
 
 variable {A X A' A'' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A) (c : A'' ⟶ A')
 
-/-- **Stacks 0868, part (1).** Let `Z ⊆ A` be a closed subspace of an algebraic space over `S`,
-let `b : A' ⟶ A` be the blowup of `A` in `Z`, let `Z' ⊆ A'` be a closed subspace and let
-`c : A'' ⟶ A'` be the blowup of `A'` in `Z'`.  Let `Y ⊆ A` be a closed subspace with
-`|Y| = |Z| ∪ |b|(|Z'|)` and such that the composition `A'' ⟶ A` is the blowup of `A` in `Y`.
-Then for any algebraic space `f : X ⟶ A` over `A` and any `𝒪_X`-module `F`, the strict
-transform of `F` with respect to `c` of the strict transform of `F` with respect to `b` is the
-strict transform of `F` with respect to `A'' ⟶ A`, compatibly with the identification of the
-two ambient base changes and with the quotient maps onto the two strict transforms.
-
-The identification of the ambient base changes `(X ×_A A') ×_{A'} A'' ≅ X ×_A A''`, together
-with its compatibility with the projections to `X` and to `A''` — the two equations of the
-conclusion, the first of which the comparison of the modules is stated relative to — is
-`AlgebraicGeometry.Space.iteratedStrictTransformPullbackIso`, and is proved here
-unconditionally.
-
-The comparison of the modules themselves, the last conjunct, is produced with its compatibility
-with the two quotient maps onto the strict transforms: pulled back along the identification of
-the ambient base changes, the quotient map `pr_X^*F ⟶ F'` for the composite blowup becomes, over
-the induced identification of the two pullbacks of `F`
-(`AlgebraicGeometry.Space.strictTransformInnerModulePullbackIso`), the composite of the pullback
-of the first quotient map with the second.  Since the first of those is an epimorphism, there is
-exactly one isomorphism which does that; that is the sense in which the comparison is canonical.
-
-Its two halves are `AlgebraicGeometry.Space.exists_iteratedStrictTransformSheaf_iso` of
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformComposition.lean` —
-which carries the
-compatibility of the iterated quotient with the two projections — and the universal property of
-the quotient by the supported sections,
-`AlgebraicGeometry.Space.exists_strictTransformSheafIso`, applied to the pullback of the
-quotient map for the composite blowup along the ambient identification.  That pullback is an
-epimorphism because the pullback of modules is a left adjoint; it kills only the sections
-supported on the exceptional preimage of `(c ≫ b)⁻¹Y` because over the part of
-`(X ×_A A') ×_{A'} A''` lying off that set it is invertible
-(`AlgebraicGeometry.Space.isIso_modulePullback_map_cokernelπ_supportedSectionsSubmodule`, the
-points there missing the exceptional preimage downstairs), which is
-`AlgebraicGeometry.Space.kernelSectionsSupportedIn_of_mono_modulePullback_map`; and its target
-has no nonzero local section supported there because the restriction of the strict transform
-along that identification is the strict transform of the restriction, Stacks 0863 part (3) in
-its geometry-free form
-`AlgebraicGeometry.Space.strictTransformSheafEtaleRestrictionIso` — applicable because the
-identification is an isomorphism, hence étale.
-
-The hypothesis of the iterated comparison on the supported sets is
-`AlgebraicGeometry.Space.exceptionalPreimageSet_compositeCentre`, which is where `hY` and the
-blowup `b` are used: a blowup is injective on the points off its centre, so the exceptional
-preimage of `(c ≫ b)⁻¹Y` splits as the inverse image of the first exceptional preimage together
-with the exceptional preimage of `c⁻¹Z'`.
-
-The conditional form of this statement in
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformProperties.lean` keeps
-the name
-without the suffix `_unconditional`; the suffix marks the same conclusion with that form's
-assumed input discharged, and the tag is registered here. -/
-@[stacks 0868 "part (1): the strict transform of a module for the blowup of the base in the \
-composite centre is the strict transform along the second blowup of the strict transform along \
-the first, by the isomorphism carrying the pullback of the quotient map onto the former to the \
-composite of the two quotient maps onto the latter, over the identification of the two ambient \
-base changes and the identification of the two pullbacks of the module it induces; for an \
-arbitrary module and with no assumed inputs"]
+/-- **Stacks 0868, part (1).**  Let `b : A' ⟶ A` be the blowup of `A` in `Z`, `c : A'' ⟶ A'` the
+blowup of `A'` in `Z'`, and `c ≫ b` the blowup of `A` in `Y`, where `|Y| = |Z| ∪ |b|(|Z'|)`.  Then,
+for a module `F` on `X`, the strict transform of `F` along `c ≫ b` is the strict transform along `c`
+of the strict transform of `F` along `b`, compatibly with the isomorphism
+`(X ×_A A') ×_{A'} A'' ≅ X ×_A A''` and with the quotient maps. -/
+@[stacks 0868 "part (1)"]
 theorem exists_strictTransformSheaf_comp_iso (Z : ClosedSubspaces B S hS A.1)
     (Z' : ClosedSubspaces B S hS A'.1) (Y : ClosedSubspaces B S hS A.1)
     (F : Modules.{u, u} B S hS X.1 X.2)
@@ -219,175 +168,20 @@ theorem exists_strictTransformSheaf_comp_iso (Z : ClosedSubspaces B S hS A.1)
   refine ⟨iteratedStrictTransformPullbackIso B S hS f b c,
     iteratedStrictTransformPullbackIso_hom_toSource B S hS f b c,
     iteratedStrictTransformPullbackIso_hom_toBlowUp B S hS f b c, ?_⟩
-  set inner := strictTransformInnerModulePullbackIso B S hS f (c ≫ b)
-    (strictTransformPullbackToSource B S hS f b)
-    (strictTransformPullbackToBlowUp B S hS f b) c
-    (iteratedStrictTransformPullbackIso B S hS f b c).hom
-    (iteratedStrictTransformPullbackIso_hom_toSource B S hS f b c) F with hinner
-  -- The exceptional preimage of `(c ≫ b)⁻¹Y` upstairs is a closed set of points, and it is the
-  -- inverse image of the exceptional preimage on `X ×_A A''`.
-  have hTcl : IsClosed (exceptionalPreimageSet B S hS
-      (strictTransformPullbackToBlowUp B S hS f b) c (Y.1.preimage (c ≫ b).hom)) :=
-    isClosed_exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c _
+  have hY' : IsClosed (exceptionalPreimageSet B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom)) :=
+    isClosed_exceptionalPreimageSet B S hS f (c ≫ b) _
       (isClosedSubspace_preimage B S hS (c ≫ b).hom Y.1 A.2 A''.2 Y.2)
-  have hpre : exceptionalPreimageSet B S hS
-        (strictTransformPullbackToBlowUp B S hS f b) c (Y.1.preimage (c ≫ b).hom) =
-      pointsMap B S hS (strictTransformPullback B S hS
-            (strictTransformPullbackToBlowUp B S hS f b) c).1
-          (iteratedStrictTransformPullbackIso B S hS f b c).hom.hom ⁻¹'
-        exceptionalPreimageSet B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) :=
-    exceptionalPreimageSet_eq_preimage_of_comp_eq B S hS f (c ≫ b)
+  obtain ⟨θ, hθ⟩ := exists_modulePullback_supportedQuotientIso B S hS
+    (iteratedStrictTransformPullbackIso B S hS f b c).hom (isEtale_of_isIso B S hS _) hY'
+    (exceptionalPreimageSet_eq_preimage_of_comp_eq B S hS f (c ≫ b)
       (Y.1.preimage (c ≫ b).hom) (strictTransformPullbackToBlowUp B S hS f b) c
-      (Y.1.preimage (c ≫ b).hom) (𝟙 A'')
+      (Y.1.preimage (c ≫ b).hom) (𝟙 A'') (iteratedStrictTransformPullbackIso B S hS f b c).hom
+      (by rw [iteratedStrictTransformPullbackIso_hom_toBlowUp, Category.comp_id]) (by simp))
+    (strictTransformInnerModulePullbackIso B S hS f (c ≫ b)
+      (strictTransformPullbackToSource B S hS f b)
+      (strictTransformPullbackToBlowUp B S hS f b) c
       (iteratedStrictTransformPullbackIso B S hS f b c).hom
-      (by rw [iteratedStrictTransformPullbackIso_hom_toBlowUp, Category.comp_id])
-      (by simp)
-  -- The pullback of the quotient map along the ambient identification is an epimorphism, the
-  -- pullback of modules being a left adjoint.
-  have hepi : Epi ((modulePullback B S hS
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F)) := by
-    have := (modulePullbackAdjunction B S hS
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).leftAdjoint_preservesColimits.{u, u}
-    have : Epi (strictTransformSheafQuotient B S hS f (c ≫ b)
-        (Y.1.preimage (c ≫ b).hom) F) :=
-      inferInstanceAs (Epi (cokernel.π (strictTransformSupportedSections B S hS f (c ≫ b)
-        (Y.1.preimage (c ≫ b).hom) F).ι))
-    exact Functor.map_epi _ _
-  have hqe : Epi (inner.inv ≫ (modulePullback B S hS
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F)) := by
-    exact epi_comp' (@IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv inner)) hepi
-  -- Its target has no nonzero local section supported on that set: along the ambient
-  -- identification the strict transform restricts to the strict transform of the restriction,
-  -- which is a quotient by exactly the sections supported there.
-  have hnos : HasNoSectionsSupportedIn B S hS
-      (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-      (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-        (Y.1.preimage (c ≫ b).hom))
-      ((modulePullback B S hS (iteratedStrictTransformPullbackIso B S hS f b c).hom).obj
-        (strictTransformSheaf B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F)) :=
-    hasNoSectionsSupportedIn_of_iso B S hS _
-      (strictTransformSheafEtaleRestrictionIso B S hS f (c ≫ b)
-        (Y.1.preimage (c ≫ b).hom) (strictTransformPullbackToSource B S hS f b)
-        (strictTransformPullbackToBlowUp B S hS f b) c (Y.1.preimage (c ≫ b).hom) (𝟙 A'')
-        (iteratedStrictTransformPullbackIso B S hS f b c).hom (isEtale_of_isIso B S hS _)
-        (iteratedStrictTransformPullbackIso_hom_toSource B S hS f b c)
-        (by rw [iteratedStrictTransformPullbackIso_hom_toBlowUp, Category.comp_id])
-        (by simp) F)
-      (hasNoSectionsSupportedIn_cokernel_supportedSectionsSubmodule B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl
-        ((modulePullback B S hS (strictTransformPullbackToSource B S hS
-            (strictTransformPullbackToBlowUp B S hS f b) c)).obj
-          ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)))
-  -- It kills only the sections supported on that set: over the open part lying off it the
-  -- quotient map pulls back to an isomorphism, no point there lying over the exceptional
-  -- preimage downstairs.
-  have hjE : IsEtale B S hS (openOffSubspaceι B S hS
-      (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-      (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-        (Y.1.preimage (c ≫ b).hom)) hTcl).hom :=
-    isEtale_openOffSubspaceι B S hS _ _ hTcl
-  have hjcomp : IsEtale B S hS ((openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).hom) :=
-    isEtale_comp B S hS hjE (isEtale_of_isIso B S hS _)
-  have hmiss : ∀ v : points B S hS (openOffSubspace B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl).1,
-      pointsMap B S hS _ (openOffSubspaceι B S hS
-            (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-            (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-              (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-          (iteratedStrictTransformPullbackIso B S hS f b c).hom).hom v ∉
-        exceptionalPreimageSet B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) := by
-    intro v hv
-    have h1 : pointsMap B S hS _ (openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl).hom v ∈
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom))ᶜ := by
-      rw [← range_pointsMap_openOffSubspaceι B S hS _ _ hTcl]
-      exact Set.mem_range_self v
-    have h2 : pointsMap B S hS _ (openOffSubspaceι B S hS
-            (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-            (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-              (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-          (iteratedStrictTransformPullbackIso B S hS f b c).hom).hom v =
-        pointsMap B S hS _ (iteratedStrictTransformPullbackIso B S hS f b c).hom.hom
-          (pointsMap B S hS _ (openOffSubspaceι B S hS
-            (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-            (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-              (Y.1.preimage (c ≫ b).hom)) hTcl).hom v) :=
-      congrFun (pointsMap_comp B S hS _ (openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl).hom
-        (iteratedStrictTransformPullbackIso B S hS f b c).hom.hom) v
-    rw [h2] at hv
-    exact h1 ((Set.ext_iff.1 hpre _).2 hv)
-  have hmono1 : Mono ((modulePullback B S hS (openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom)).map
-      (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F)) := by
-    have hiso : IsIso ((modulePullback B S hS (openOffSubspaceι B S hS
-          (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-          (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-            (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-        (iteratedStrictTransformPullbackIso B S hS f b c).hom)).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F)) :=
-      isIso_modulePullback_map_cokernelπ_supportedSectionsSubmodule B S hS
-        (openOffSubspaceι B S hS
-          (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-          (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-            (Y.1.preimage (c ≫ b).hom)) hTcl ≫
-          (iteratedStrictTransformPullbackIso B S hS f b c).hom) hjcomp
-        (exceptionalPreimageSet B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom)) hmiss
-        ((modulePullback B S hS (strictTransformPullbackToSource B S hS f (c ≫ b))).obj F)
-    exact @IsIso.mono_of_iso _ _ _ _ _ hiso
-  have hmono2 : Mono ((modulePullback B S hS (openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl)).map
-      ((modulePullback B S hS (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F))) :=
-    mono_map_of_natIso (modulePullbackCompIso B S hS (openOffSubspaceι B S hS
-        (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-        (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-          (Y.1.preimage (c ≫ b).hom)) hTcl)
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).symm _ hmono1
-  have hker := kernelSectionsSupportedIn_of_mono_modulePullback_map B S hS
-    (openOffSubspaceι B S hS
-      (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-      (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-        (Y.1.preimage (c ≫ b).hom)) hTcl) hjE _ hTcl
-    (fun a φ hφ => factorsThrough_openOffSubspace B S hS
-      (strictTransformPullback B S hS (strictTransformPullbackToBlowUp B S hS f b) c)
-      (exceptionalPreimageSet B S hS (strictTransformPullbackToBlowUp B S hS f b) c
-        (Y.1.preimage (c ≫ b).hom)) hTcl
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS a) φ hφ)
-    (inner.inv ≫ (modulePullback B S hS
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F))
-    (by
-      rw [Functor.map_comp]
-      exact mono_comp' (@IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ _)) hmono2)
-  -- The universal property of the quotient by the supported sections now pins the comparison.
-  obtain ⟨θ, hθ⟩ := exists_strictTransformSheafIso B S hS
-    (strictTransformPullbackToBlowUp B S hS f b) c (Y.1.preimage (c ≫ b).hom)
-    ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)
-    (inner.inv ≫ (modulePullback B S hS
-      (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F))
-    hqe hker hnos
+      (iteratedStrictTransformPullbackIso_hom_toSource B S hS f b c) F)
   obtain ⟨cmp, hcmp⟩ := exists_iteratedStrictTransformSheaf_iso B S hS
     (strictTransformPullbackToBlowUp B S hS f b) c Z' hc (Y.1.preimage (c ≫ b).hom)
     (exceptionalPreimageSet B S hS f b (Z.1.preimage b.hom))
@@ -395,60 +189,14 @@ theorem exists_strictTransformSheaf_comp_iso (Z : ClosedSubspaces B S hS A.1)
       (isClosedSubspace_preimage B S hS b.hom Z.1 A.2 A'.2 Z.2))
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)
     (exceptionalPreimageSet_compositeCentre B S hS f c hb Z' Y hY)
-  refine ⟨θ.symm.trans cmp, ?_⟩
-  have hkey : (modulePullback B S hS
-        (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F) ≫
-      θ.inv =
-      inner.hom ≫ strictTransformSheafQuotient B S hS
-        (strictTransformPullbackToBlowUp B S hS f b) c (Y.1.preimage (c ≫ b).hom)
-        ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F) := by
-    rw [Iso.comp_inv_eq, Category.assoc, hθ, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-  have hfin : (modulePullback B S hS
-        (iteratedStrictTransformPullbackIso B S hS f b c).hom).map
-        (strictTransformSheafQuotient B S hS f (c ≫ b) (Y.1.preimage (c ≫ b).hom) F) ≫
-      θ.inv ≫ cmp.hom =
-      inner.hom ≫ (modulePullback B S hS (strictTransformPullbackToSource B S hS
-            (strictTransformPullbackToBlowUp B S hS f b) c)).map
-          (strictTransformSheafQuotient B S hS f b (Z.1.preimage b.hom) F) ≫
-        strictTransformSheafQuotient B S hS
-          (strictTransformPullbackToBlowUp B S hS f b) c (Z'.1.preimage c.hom)
-          (strictTransformSheaf B S hS f b (Z.1.preimage b.hom) F) := by
-    rw [← Category.assoc, hkey, Category.assoc, hcmp]
-    rfl
-  exact hfin
+  refine ⟨θ ≪≫ cmp, ?_⟩
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ cmp.hom) hθ).trans ?_)
+  exact (Category.assoc _ _ _).trans (congrArg _ hcmp)
 
-/-- **Stacks 0868, part (2).** In the situation of part (1), the strict transform of `X` with
-respect to `c` of the strict transform of `X` with respect to `b` is the strict transform of `X`
-with respect to `A'' ⟶ A`: the two closed subspaces are isomorphic over the ambient base change
-`X ×_A A''`.
-
-The morphism `X' ×_{A'} A'' ⟶ X ×_A A''` of ambient base changes along which the comparison is
-made is `AlgebraicGeometry.Space.iteratedStrictTransformSpaceMap`; `X'` here is the first strict
-transform, the ambient base change of the second being taken over `A'` and not over `X ×_A A'`.
-Its two triangles over `X` and over `A''` are the first two conjuncts of the conclusion and hold
-with no hypothesis at all.
-
-The comparison of the two closed subspaces is
-`AlgebraicGeometry.Space.exists_iteratedStrictTransformSpace_iso` of
-`DivisorsOnAlgebraicSpaces/Spaces/StrictTransformSpaceComposition.lean`.  Its route is the
-source's own, read on ideals: the image of the second strict transform in `(X ×_A A') ×_{A'} A''`
-is a closed subspace whose defining ideal is exactly the ideal of functions supported on the
-exceptional preimage of `(c ≫ b)^{-1}Y`, so it *is* the strict transform of `X` with respect to
-the composite by `AlgebraicGeometry.Space.strictTransformSubfunctor_eq_of_definingIdealSheaf_eq`,
-and the identification of the two ambient base changes transports that across Stacks 0863 part
-(2).  One inclusion of ideals is the geometry of the two blowups (Stacks 085T through
-`AlgebraicGeometry.Space.exceptionalPreimageSet_compositeCentre`, and Stacks 0862 off the
-exceptional divisor); the other is Stacks 082Z together with the fact that the second strict
-transform has no nonzero local function supported there, which is Stacks 083S for the two
-exceptional divisors it is built from.
-
-The conditional form of this statement in
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransformProperties.lean` keeps
-the name
-without the suffix `_unconditional`; the suffix marks the same conclusion with that form's
-assumed input discharged, and the tag is registered here. -/
-@[stacks 0868 "part (2): strict transform of a space"]
+/-- **Stacks 0868, part (2).**  In the situation of part (1), the strict transform of `X` along
+`c ≫ b` is the strict transform along `c` of the strict transform `X'` of `X` along `b`, over the
+morphism `X' ×_{A'} A'' ⟶ X ×_A A''`. -/
+@[stacks 0868 "part (2)"]
 theorem exists_strictTransformSpace_comp_iso (Z : ClosedSubspaces B S hS A.1)
     (Z' : ClosedSubspaces B S hS A'.1) (Y : ClosedSubspaces B S hS A.1)
     (hb : IsBlowupAlong B S hS Z b) (hc : IsBlowupAlong B S hS Z' c)

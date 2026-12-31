@@ -2,101 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorExteriorSymmetricAlgebras.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The tensor, exterior and symmetric algebras of a sheaf of modules
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)` and let `F` be a sheaf of
-`O`-modules. Stacks Section 17.21 attaches to `F` three sheaves of graded `O`-algebras: the
-tensor algebra `T(F)`, its exterior quotient `⋀(F)` and its symmetric quotient `Sym(F)`, whose
-homogeneous pieces are the tensor, exterior and symmetric powers of `F`. This file fixes the
-tensor powers of `F` and bundles that whole package — the three algebras, their three universal
-properties, the identification of the pieces of `T(F)` with the tensor powers, and the two
-quotient maps — as a single structure
-`SheafOfModules.TensorExteriorSymmetricAlgebras`, together with everything about it that
-follows from the three universal properties alone.
-
-Taking that structure as a hypothesis is how a statement about *the* tensor, exterior or
-symmetric algebra of `F` is made without naming one: `tensorAlgebraIso`,
-`exteriorAlgebraIso` and `symmetricAlgebraIso` show that two such bundles over the same `F`
-have canonically isomorphic algebras in every degree, compatibly with the generators and with
-multiplication, so a statement quantified over bundles is a statement about the canonical
-objects and is strictly stronger than one about a single chosen bundle.
+Let `F` be a sheaf of modules over a sheaf of commutative rings `O` on a site.
 
 ## Main definitions
 
-* `SheafOfModules.tensorPower`: the `n`-fold tensor power of a sheaf of modules, with the
-  zeroth power the structure sheaf, the first power the sheaf itself, and the higher powers
-  obtained by tensoring on the left with `DCAG.SheafOfModules.Tensor.sheafTensor`.
-* `SheafOfModules.TensorExteriorSymmetricAlgebras`: the bundle described above.
-* `TensorExteriorSymmetricAlgebras.exteriorPower` and `symmetricPower`: the homogeneous pieces
-  `⋀ⁿ F` and `Symⁿ F`, and `tensorAlgebraSheaf`, `exteriorAlgebraSheaf`,
-  `symmetricAlgebraSheaf`: the underlying sheaves of modules, as direct sums of the
-  homogeneous pieces.
-* `TensorExteriorSymmetricAlgebras.tensorPieceZeroIsoUnit` and `exteriorPieceZeroIsoUnit`: the
-  degree-zero identifications, with the zeroth tensor power spelled as the structure sheaf.
-* `TensorExteriorSymmetricAlgebras.tensorAlgebraIso`, `exteriorAlgebraIso` and
-  `symmetricAlgebraIso`: the canonical comparisons between two bundles over the same `F`.
-
-## Main results
-
-* `TensorExteriorSymmetricAlgebras.tensorGenerator_eq` and `isIso_tensorGenerator`: the
-  degree-one generator of `T(F)` is inverse to the degree-one identification, hence an
-  isomorphism: the degree-one piece of the tensor algebra *is* `F`.
-* `TensorExteriorSymmetricAlgebras.tensorPieceZeroIsoUnit_smul_one` and
-  `exteriorPieceZeroIsoUnit_smul_one`: a degree-zero local section of `T(F)` or of `⋀(F)` is
-  its own image under the degree-zero identification times the unit, so degree zero is free of
-  rank one on the unit.
-
-## Implementation notes
-
-**What is here and what is not.** This file states the bundle and develops its consequences; it
-does **not** construct one. Constructing it means building the tensor algebra of a sheaf of
-modules together with the identification of its degree-`n` piece with the `n`-fold sheafified
-tensor power, and then its two quotients, each with its full universal property. The route is
-to realize each of the three graded algebras as the sheafification of its sectionwise
-counterpart and transfer the universal property through the sheafification unit, for which the
-pieces already present are `DCAG.BilinearMap.extend` and `existsUnique_extend`
-(extension of a sectionwise bilinear map along a locally surjective morphism into a separated
-presheaf), `DCAG.GradedAlgebra.totalPresheaf` (the ungraded realization, which is what turns
-a sectionwise universal property of `TensorAlgebra`, `ExteriorAlgebra` or `SymmetricAlgebra`
-into a degreewise statement), `SymmetricAlgebra.gradedAlgebra` and
-`PresheafOfModules.symPow`. What is missing is the assembly of a sheafified graded presheaf
-algebra into a `SheafOfModules.GradedAlgebra` and the comparison of the sheafified sectionwise
-tensor powers with the iterated sheafified tensor products. Nothing below is specialized in
-anticipation of that construction, and nothing below depends on it.
-
-**Universes.** The site universes `u`, `v` are independent of the ring universe `w`, but the
-module universe is `w` as well, and that is forced rather than chosen in two places. The tensor
-product of sheaves of modules used for the tensor powers is Mathlib's objectwise tensor product
-of presheaves of modules, sheafified, which exists only over a presheaf of commutative rings in
-the module universe; and the degree-zero identifications land in the structure sheaf, whose
-sections are the ring's. The source works over a ringed space, where all of these universes
-coincide anyway; the site here is arbitrary, which is a generalization of the source and not a
-narrowing.
-
-**The scalar of a degree-zero section is a separate argument.** In
-`tensorPieceZeroIsoUnit_smul_one` the scalar is taken as `r` together with
-`hr : …hom.val.app U x = r`, rather than written out in the conclusion. This is the idiom of
-`SheafOfModules.GradedAlgebra.eq_smul_one_of_isoUnit`, forced for the reason documented there:
-written the other way the left-hand factor has type `(SheafOfModules.unit R).val.obj U`, which
-is the ring of sections only up to unfolding `SheafOfModules.unit`, and instance search for the
-scalar action does not unfold it. `exists_tensor_eq_smul_one` and
-`exists_exterior_eq_smul_one` are the forms with the scalar existentially quantified.
-
-**Negative degrees.** All three algebras are concentrated in nonnegative degrees, and the
-bundle records that as the vanishing of every local section in a negative degree rather than as
-`IsZero` of the piece. `subsingleton_tensorPiece` and `hom_ext_tensorPiece_of_neg` are the two
-forms that vanishing is used in.
+* `SheafOfModules.tensorPower`: the `n`-th tensor power of `F`.
+* `SheafOfModules.TensorExteriorSymmetricAlgebras`: the sheaves of graded algebras `T(F)`, `⋀(F)`
+  and `Sym(F)` with their universal properties.
+* `SheafOfModules.TensorExteriorSymmetricAlgebras.exteriorPower`,
+  `SheafOfModules.TensorExteriorSymmetricAlgebras.symmetricPower`: the exterior and symmetric powers
+  of `F`.
+* `SheafOfModules.TensorExteriorSymmetricAlgebras.tensorAlgebraIso`,
+  `SheafOfModules.TensorExteriorSymmetricAlgebras.exteriorAlgebraIso`,
+  `SheafOfModules.TensorExteriorSymmetricAlgebras.symmetricAlgebraIso`: two choices of these
+  algebras are isomorphic.
 
 ## References
 
@@ -129,8 +59,8 @@ noncomputable def tensorPower (F : SheafOfModules.{w} (toRingCat J Osharp)) :
 
 variable (F : SheafOfModules.{w} (toRingCat J Osharp))
 
-/-- Countable coproducts of sheaves of modules, stated directly: instance search for
-`HasColimit (Discrete.functor _)` in `SheafOfModules` times out under Lean v4.35.0. -/
+/-- Countable coproducts of sheaves of modules, stated directly: instance search for `HasColimit
+(Discrete.functor _)` in `SheafOfModules` times out under Lean v4.35.0. -/
 local instance : HasColimitsOfShape (Discrete ℕ) (SheafOfModules.{w} (toRingCat J Osharp)) :=
   haveI := PresheafOfModules.hasColimitsOfShape (toRingCat J Osharp).obj (Discrete ℕ)
   SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
@@ -159,7 +89,7 @@ structure TensorExteriorSymmetricAlgebras where
       (x : (tensorPower J F (n + 1)).val.obj U) :
     (tensorPieceIso (n + 2)).hom.val.app U
         (Eq.mp (congrArg (fun k : ℤ => ((tensor.piece k).val.obj U : Type w))
-            (show 1 + ((n + 1 : ℕ) : ℤ) = ((n + 2 : ℕ) : ℤ) by omega))
+            (show 1 + ((n + 1 : ℕ) : ℤ) = ((n + 2 : ℕ) : ℤ) by lia))
           ((tensor.mul 1 ((n + 1 : ℕ) : ℤ)).app U (tensorGenerator.val.app U s)
             ((tensorPieceIso (n + 1)).inv.val.app U x))) =
       ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction Osharp).unit.app
@@ -235,9 +165,8 @@ section Generators
 
 variable (A : TensorExteriorSymmetricAlgebras J F)
 
-/-- The degree-one identification of the tensor algebra, with the identity spelled at the first
-tensor power rather than at `F`. The two are the same morphism — the first tensor power *is*
-`F` — but only the former unifies with the identity of the codomain of `tensorPieceIso 1`. -/
+/-- The isomorphism between the part of degree one of the tensor algebra and the first tensor power
+is the identity. -/
 theorem tensorPieceIso_one' :
     A.tensorGenerator ≫ (A.tensorPieceIso 1).hom = 𝟙 (tensorPower J F 1) :=
   A.tensorPieceIso_one
@@ -255,14 +184,12 @@ section DegreeZero
 
 variable (A : TensorExteriorSymmetricAlgebras J F)
 
-/-- The degree-zero identification of the tensor algebra, with the zeroth tensor power spelled
-as the structure sheaf. -/
+/-- The part of degree zero of the tensor algebra is the structure sheaf. -/
 noncomputable def tensorPieceZeroIsoUnit :
     A.tensor.piece 0 ≅ SheafOfModules.unit (toRingCat J Osharp) :=
   A.tensorPieceIso 0
 
-/-- The degree-zero identification of the exterior algebra, with the zeroth tensor power
-spelled as the structure sheaf. -/
+/-- The part of degree zero of the exterior algebra is the structure sheaf. -/
 noncomputable def exteriorPieceZeroIsoUnit :
     A.exterior.piece 0 ≅ SheafOfModules.unit (toRingCat J Osharp) :=
   A.exteriorPieceIso_zero

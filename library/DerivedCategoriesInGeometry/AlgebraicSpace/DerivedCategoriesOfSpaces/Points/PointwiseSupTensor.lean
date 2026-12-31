@@ -12,27 +12,34 @@ public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Homology.Embedding.CochainComplex
 public import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
 public import Mathlib.Algebra.Homology.QuasiIso
-public import Preliminaries.CohomologyOfSheaves.BoundedApproximation
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherentIso
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.Truncation
+public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceWeakSerre
 public import Preliminaries.CohomologyOnSites.DerivedPullback.BoundedAbovePreservation
 public import Preliminaries.CohomologyOnSites.DerivedTensor.BoundedAbove
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.BoundedAboveFlatComplexes
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
 public import Preliminaries.CohomologyOnSites.KFlat.RestrictionToSlice
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectApproximations
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.Representatives
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectComplexes
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.TensorOfStrictlyPerfectComplexes
 public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedCohomologicalDimensionPlus
 public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedTensorSup
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
+public import Preliminaries.SheavesOfModules.TensorAndDuals.InternalHom
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
+public import SchemeTheory.Divisors.EffectiveCartier.CodimensionOne
+public import SchemeTheory.LimitsOfSchemes.AffineClosedUnion.Global
+public import SchemeTheory.Varieties.AmpleReducedDimensionOne.ExtensionByZero
 
 /-!
 # The pointwise supremum of a derived tensor product
@@ -75,9 +82,7 @@ open CochainComplex.DerivedExtensionScalars CochainComplex.DerivedTensor
   DCAG.AlgebraicSpace.DerivedNakayama
 open _root_.DerivedCategory (isZero_iff_forall_isZero_homology)
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
   CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
@@ -303,7 +308,7 @@ theorem dminusCoh_tensorObj : DminusCoh X (tensorObj K L) := by
   have := isLE_tensorObj K L a b
   refine ⟨⟨a + b, fun i hi ↦ (tensorObj K L).isZero_of_isLE (a + b) i hi⟩, fun i ↦ ?_⟩
   have h := (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 _).2 ⟨hq i,
-    DCAG.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite _
+    DCAG.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite _
       ((isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS X.1 X.2 _
         (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ (hq i))).2 ?_)⟩
   · exact ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite⟩

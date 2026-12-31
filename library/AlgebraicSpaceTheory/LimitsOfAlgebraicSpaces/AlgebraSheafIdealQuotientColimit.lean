@@ -2,89 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/AlgebraSheafIdealQuotientColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafColimits
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafIdealQuotientLift
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FiniteAlgebraSurjectiveSystem
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The colimit of a filtered system of quotients of an algebra sheaf by sheaves of ideals
 
-Let `F` be an algebraic space over a scheme `S`, let `ℬ` be a sheaf of commutative
-`𝒪_F`-algebras on its small étale site and let `p ↦ ℐ_p` be a family of sheaves of ideals of `ℬ`
-growing along a filtered index.  The quotients `ℬ/ℐ_p` of
-`AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafIdealQuotient` form a diagram, and a
-morphism `f : ℬ ⟶ 𝒜` killing every `ℐ_p` makes `𝒜` the vertex of a cocone over it.  **This file
-decides when that cocone is colimiting**, and it does so without computing the sections of a
-sheafification anywhere.
+Let `F` be an algebraic space, `ℬ` a sheaf of commutative `𝒪_F`-algebras on its small étale site and
+`ℐ_p` a family of sheaves of ideals of `ℬ` growing along a filtered index. A morphism `f : ℬ ⟶ 𝒜`
+that kills every `ℐ_p` makes `𝒜` the vertex of a cocone over the `ℬ/ℐ_p`. The cocone is a colimit if
+and only if `f` is locally surjective and every section in its kernel lies locally in some `ℐ_p`.
+
+## Main definitions
+
+* `DCAG.Sites.isColimitISupQuotientCocone`: for a filtered family of sheaves of ideals the
+  objectwise quotient by the supremum is the colimit of the objectwise quotients.
 
 ## Main results
 
-* `DCAG.SheafifyColimit.nonempty_isColimit_sheafifyCocone_iff`: **the sheafification of a
-  cocone of presheaves whose vertex is a sheaf is colimiting exactly when the comparison out of
-  the presheaf colimit lies in `CategoryTheory.GrothendieckTopology.W`**, i.e. becomes an
-  isomorphism under sheafification.  Pure site theory; no colimit of sheaves is assumed to
-  exist.
-* `DCAG.Sites.isColimit_iSupQuotientCocone`: **for a filtered family of sheaves of ideals the
-  objectwise quotient by the supremum is the colimit of the objectwise quotients.**
-* `DCAG.Sites.isLocallySurjective_iSupQuotientLift_iff` and
-  `DCAG.Sites.isLocallyInjective_iSupQuotientLift_iff`: **the comparison
-  `ℬ/⨆ ℐ ⟶ 𝒜` is locally surjective exactly when `f` is, and locally injective exactly when
-  every section of `ℬ` killed by `f` locally lies in one member of the family.**
-* `AlgebraicGeometry.Space.nonempty_isColimit_idealQuotientAlgCocone_iff` and
-  `...iff_locally`: **the cocone of quotients of an algebra sheaf on an algebraic space is
-  colimiting exactly when `f` is locally surjective and `ker f` is the sheaf-theoretic supremum
-  of the `ℐ_p`.**  An equivalence, not a criterion.
-* `exists_directed_isFinite_isFinitePresentation_locallySurjective_of_elementaryData`, in the
-  namespace `AlgebraicGeometry.Space`:
-  **Stacks 086Z over an elementary carried input.**  The conclusion of
-  `AlgebraicGeometry.Space.exists_directed_isFinite_isFinitePresentation_locallySurjective`, with
-  that theorem's three non-elementary conjuncts — quasi-coherence of every quotient `ℬ/ℐ_j`,
-  finite presentation of every quotient `ℬ/ℐ_j`, and the colimit property of the constructed
-  cocone — *derived* rather than carried, from quasi-coherence and finite presentation of `ℬ`
-  itself, quasi-coherence and chartwise finite generation of the `ℐ_j`, and the two local
-  conditions above.  A formally weaker statement than the theorem it calls, deliberately; see the
-  section documentation at it.
-
-## Implementation notes
-
-### Why this needs no cohomology
-
-`AlgebraicGeometry.Space.AlgebraSheaf.idealQuotient` is the *sheafification* of the objectwise
-quotient, so the sections of `ℬ/ℐ_p` over an affine étale chart are not `ℬ(U)/ℐ_p(U)`;
-identifying them is a vanishing statement for `H¹(U, ℐ_p)`, which is Stacks 0942 and is what the
-affine-chart criteria of `AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.AlgebraSheafColimits` would
-need in order to be *verified*.  The route below avoids that question entirely.
-
-Sheafification is a left adjoint, so it carries a colimit cocone of presheaves to a colimit
-cocone of sheaves.  The diagram of quotients *is* the sheafification of the diagram of objectwise
-quotients — `AlgebraicGeometry.Space.idealQuotientDiagram_comp_forget` is `rfl` — and the cocone
-of quotients is the sheafification of the cocone of objectwise lifts.  So the only thing left to
-decide is whether the comparison out of the *presheaf* colimit becomes invertible after
-sheafification, which by `CategoryTheory.GrothendieckTopology.W_iff_isLocallyBijective` is local
-bijectivity of a morphism of presheaves: a condition on sections of `ℬ` and of `𝒜`, with no
-sheafification in it.  The presheaf colimit is computed objectwise, and objectwise a filtered
-colimit of quotient rings is the quotient by the supremum of the ideals — the one place where
-filteredness is used, through `DCAG.QuasiCompactColimit.isColimitOfJointlySurjective`.
-
-The algebra structure costs nothing:
-`AlgebraicGeometry.Space.AlgebraSheaf.nonempty_isColimit_forget_iff` is an equivalence, forgetting
-it both preserving and reflecting connected colimits, and a filtered category is connected.
-
-### Where the equivalence stops
-
-At the level of all algebra sheaves the result is an **iff**.  At the level of the quasi-coherent
-algebras only the sufficient direction survives: `AlgebraicGeometry.Space.QuasicoherentAlgebra` is
-a full subcategory, and a full subcategory inclusion reflects colimits but need not preserve
-them, so a cocone which is colimiting among the quasi-coherent algebras need not be colimiting
-among all algebra sheaves.  This is why the colimit hypothesis carried by Stacks 086Z in
-`AlgebraicGeometry.Space.exists_directed_isFinite_isFinitePresentation_locallySurjective` is not
-replaced by the two local conditions: that would make the hypothesis stronger and so the theorem
-weaker.  What this file supplies is the means to *discharge* that hypothesis from elementary
-local data about `f` and the family.
+* `DCAG.SheafifyColimit.nonempty_isColimit_sheafifyCocone_iff`: the sheafification of a cocone of
+  presheaves with a sheaf as vertex is a colimit cocone if and only if the comparison from the
+  colimit of presheaves becomes an isomorphism under sheafification.
+* `DCAG.Sites.isLocallySurjective_iSupQuotientLift_iff`: the factorization through `O/⨆ I` is
+  locally surjective if and only if the morphism is.
+* `AlgebraicGeometry.Space.nonempty_isColimit_idealQuotientAlgCocone_iff`: the cocone
+  `idealQuotientAlgCocone` is a colimit cocone if and only if the comparison from the objectwise
+  quotient of `ℬ` by the supremum of the family becomes an isomorphism under sheafification.
 
 ## References
 
@@ -107,8 +56,7 @@ variable {C : Type u₁} [Category.{v₁} C] {A : Type u₂} [Category.{v₂} A]
     {K : GrothendieckTopology C} [HasSheafify K A] {P : Type w} [Category.{w'} P]
     {Q : P ⥤ Cᵒᵖ ⥤ A} {T : Sheaf K A}
 
-/-- **The sheaf cocone obtained from a presheaf cocone whose vertex is a sheaf**: at `p` the
-factorization of the presheaf leg through the sheafification of `Q.obj p`. -/
+/-- The cocone of sheafifications obtained from a cocone of presheaves whose vertex is a sheaf. -/
 def sheafifyCocone (κ : Q ⟶ (Functor.const P).obj T.obj) :
     Q ⋙ presheafToSheaf K A ⟶ (Functor.const P).obj T where
   app p := ⟨sheafifyLift K (κ.app p) T.property⟩
@@ -120,14 +68,14 @@ def sheafifyCocone (κ : Q ⟶ (Functor.const P).obj T.obj) :
       sheafifyLift K (κ.app p) T.property
     rw [sheafifyMap_sheafifyLift, e]
 
-/-- The comparison `sheafify (colim Q) ⟶ T` attached to a presheaf cocone and the map out of a
-colimit cocone it induces. -/
+/-- The morphism `sheafify (colim Q) ⟶ T` given by a colimit cocone of presheaves and a morphism
+from its vertex to `T`. -/
 def comparisonHom (c : Cocone Q) (η : c.pt ⟶ T.obj) :
     (presheafToSheaf K A).obj c.pt ⟶ T :=
   (presheafToSheaf K A).map η ≫ (sheafificationIso T).inv
 
-/-- `comparisonHom c η` is the sheafification of `η` followed by the inverse of the
-sheafification isomorphism of `T`. -/
+/-- `comparisonHom c η` is the sheafification of `η` followed by the inverse of the sheafification
+isomorphism of `T`. -/
 theorem comparisonHom_eq (c : Cocone Q) (η : c.pt ⟶ T.obj) :
     comparisonHom c η =
       (presheafToSheaf K A).map η ≫ (sheafificationIso T).inv :=
@@ -147,16 +95,12 @@ theorem mapCocone_ι_comp_comparisonHom (κ : Q ⟶ (Functor.const P).obj T.obj)
   change sheafifyMap K (κ.app p) =
     sheafifyLift K (κ.app p) T.property ≫ toSheafify K T.obj
   refine sheafify_hom_ext K _ _ ((presheafToSheaf K A).obj T.obj).property ?_
-  rw [← toSheafify_naturality, ← Category.assoc, toSheafify_sheafifyLift]
-  rfl
+  exact (toSheafify_naturality K (κ.app p)).symm.trans
+    (toSheafify_sheafifyLift_assoc K (κ.app p) T.property _).symm
 
-/-- **The sheafification of a presheaf cocone with sheaf vertex is colimiting exactly when the
-comparison out of the presheaf colimit becomes an isomorphism under sheafification.**
-
-The sheafification functor is a left adjoint, so it carries the presheaf colimit cocone to a
-colimiting cocone of sheaves; the cocone in question is that one followed by the comparison, and
-a cocone receiving a colimiting cocone is colimiting exactly when the comparison is invertible.
-No colimit of sheaves is assumed to exist. -/
+/-- The sheafification of a cocone of presheaves with a sheaf as vertex is a colimit cocone if and
+only if the comparison from the colimit of presheaves becomes an isomorphism under sheafification.
+-/
 theorem nonempty_isColimit_sheafifyCocone_iff (κ : Q ⟶ (Functor.const P).obj T.obj)
     (c : Cocone Q) (hc : IsColimit c) (η : c.pt ⟶ T.obj)
     (hη : ∀ p, c.ι.app p ≫ η = κ.app p) :
@@ -171,7 +115,7 @@ theorem nonempty_isColimit_sheafifyCocone_iff (κ : Q ⟶ (Functor.const P).obj 
   · rintro ⟨hd⟩
     have hiso : IsIso (hL.desc (Cocone.mk T (sheafifyCocone κ))) := by
       refine ⟨hd.desc ((presheafToSheaf K A).mapCocone c),
-        hL.hom_ext fun p => ?_, hd.hom_ext fun p => ?_⟩
+        hL.hom_ext fun p ↦ ?_, hd.hom_ext fun p ↦ ?_⟩
       · rw [← Category.assoc, hL.fac, hd.fac, Category.comp_id]
       · rw [← Category.assoc, hd.fac, hL.fac, Category.comp_id]
     rw [hdesc, comparisonHom_eq] at hiso
@@ -192,17 +136,17 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C}
     [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] {O : Sheaf J CommRingCat.{u}}
     {P : Type w} [Category.{w'} P]
 
-/-- The ideal of sections of the supremum of a family of sheaves of ideals over an object of the
-site: the supremum of the ideals of sections. -/
+/-- The supremum of the ideals of sections of a family of sheaves of ideals over an object of the
+site. -/
 def iSupSectionIdeal (ι : P → IdealSubsheaf O) (X : Cᵒᵖ) : Ideal (O.obj.obj X) :=
   ⨆ p, sectionIdeal (ι p) X
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The ideal of sections of each member of the family is contained in the ideal of sections of
-the supremum. -/
+/-- The ideal of sections of each member of the family is contained in the ideal of sections of the
+supremum. -/
 theorem le_iSupSectionIdeal (ι : P → IdealSubsheaf O) (p : P) (X : Cᵒᵖ) :
     sectionIdeal (ι p) X ≤ iSupSectionIdeal ι X :=
-  le_iSup (fun q => sectionIdeal (ι q) X) p
+  le_iSup (fun q ↦ sectionIdeal (ι q) X) p
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- Restriction along a morphism of the site maps sections of the supremum to sections of the
@@ -211,36 +155,34 @@ theorem map_mem_iSupSectionIdeal (ι : P → IdealSubsheaf O) {X Y : Cᵒᵖ} (f
     {a : O.obj.obj X} (ha : a ∈ iSupSectionIdeal ι X) :
     O.obj.map f a ∈ iSupSectionIdeal ι Y := by
   have h : iSupSectionIdeal ι X ≤ Ideal.comap (O.obj.map f).hom (iSupSectionIdeal ι Y) :=
-    iSup_le fun p _ hx =>
+    iSup_le fun p _ hx ↦
       le_iSupSectionIdeal ι p Y (map_mem_sectionIdeal (ι p) f hx)
   exact h ha
 
-/-- **The objectwise quotient of a sheaf of commutative rings by the supremum of a family of
-sheaves of ideals**, a presheaf of commutative rings. -/
+/-- The objectwise quotient of a sheaf of commutative rings by the supremum of a family of sheaves
+of ideals, a presheaf of commutative rings. -/
 def iSupQuotientPresheaf (ι : P → IdealSubsheaf O) : Cᵒᵖ ⥤ CommRingCat.{u} where
   obj X := CommRingCat.of (O.obj.obj X ⧸ iSupSectionIdeal ι X)
   map {X Y} f := CommRingCat.ofHom
     (Ideal.quotientMap (iSupSectionIdeal ι Y) (O.obj.map f).hom
-      fun _ h => map_mem_iSupSectionIdeal ι f h)
+      fun _ h ↦ map_mem_iSupSectionIdeal ι f h)
   map_id X := by
     apply CommRingCat.hom_ext
     apply Ideal.Quotient.ringHom_ext
     ext a
     change Ideal.Quotient.mk (iSupSectionIdeal ι X) (O.obj.map (𝟙 X) a) =
       Ideal.Quotient.mk (iSupSectionIdeal ι X) a
-    rw [O.obj.map_id]
-    rfl
+    exact congrArg (Ideal.Quotient.mk _) (ConcreteCategory.congr_hom (O.obj.map_id X) a)
   map_comp {X Y Z} f g := by
     apply CommRingCat.hom_ext
     apply Ideal.Quotient.ringHom_ext
     ext a
     change Ideal.Quotient.mk (iSupSectionIdeal ι Z) (O.obj.map (f ≫ g) a) =
       Ideal.Quotient.mk (iSupSectionIdeal ι Z) (O.obj.map g (O.obj.map f a))
-    rw [O.obj.map_comp]
-    rfl
+    exact congrArg (Ideal.Quotient.mk _) (ConcreteCategory.congr_hom (O.obj.map_comp f g) a)
 
-/-- The comparison `O/I_p ⟶ O/⨆ I` of the quotient by one member of the family with the quotient
-by the supremum. -/
+/-- The comparison `O/I_p ⟶ O/⨆ I` of the quotient by one member of the family with the quotient by
+the supremum. -/
 def quotientPresheafToISup (ι : P → IdealSubsheaf O) (p : P) :
     quotientPresheaf (ι p) ⟶ iSupQuotientPresheaf ι where
   app X := CommRingCat.ofHom (Ideal.Quotient.factor (le_iSupSectionIdeal ι p X))
@@ -251,8 +193,7 @@ def quotientPresheafToISup (ι : P → IdealSubsheaf O) (p : P) :
     rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The objectwise comparison attached to the identical inclusion of a sheaf of ideals is the
-identity. -/
+/-- The comparison of objectwise quotients for `I ≤ I` is the identity. -/
 theorem quotientPresheafMapOfLE_refl (I : IdealSubsheaf O) (h : I ≤ I) :
     quotientPresheafMapOfLE h = 𝟙 (quotientPresheaf I) := by
   ext X : 2
@@ -261,8 +202,8 @@ theorem quotientPresheafMapOfLE_refl (I : IdealSubsheaf O) (h : I ≤ I) :
   ext a
   rfl
 
-/-- **The diagram `p ↦ O/I_p` of objectwise quotients of a sheaf of commutative rings by a family
-of sheaves of ideals growing along the index.** -/
+/-- The diagram `p ↦ O/I_p` of objectwise quotients of a sheaf of commutative rings by a family of
+sheaves of ideals growing along the index. -/
 def quotientPresheafFunctor (ι : P → IdealSubsheaf O)
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) : P ⥤ Cᵒᵖ ⥤ CommRingCat.{u} where
   obj p := quotientPresheaf (ι p)
@@ -282,38 +223,32 @@ def iSupQuotientCocone (ι : P → IdealSubsheaf O) (hι : ∀ p q : P, (p ⟶ q
     rfl
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- For a filtered family of sheaves of ideals growing along the index, the ideals of sections
-over a fixed object form a directed family. -/
+/-- For a filtered family of sheaves of ideals growing along the index, the ideals of sections over
+a fixed object form a directed family. -/
 theorem directed_sectionIdeal (ι : P → IdealSubsheaf O) [IsFiltered P]
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) (X : Cᵒᵖ) :
-    Directed (· ≤ ·) fun p => sectionIdeal (ι p) X := by
+    Directed (· ≤ ·) fun p ↦ sectionIdeal (ι p) X := by
   intro p q
   have hle : ∀ {p q : P}, (p ⟶ q) → sectionIdeal (ι p) X ≤ sectionIdeal (ι q) X :=
-    fun g _ ha => SheafOfModules.Submodule.le_iff.1 (hι _ _ g) X ha
+    fun g _ ha ↦ SheafOfModules.Submodule.le_iff.1 (hι _ _ g) X ha
   exact ⟨IsFiltered.max p q, hle (IsFiltered.leftToMax p q), hle (IsFiltered.rightToMax p q)⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- For a filtered family of sheaves of ideals growing along the index, a section lies in the
-supremum exactly when it lies in some member of the family. -/
+supremum if and only if it lies in some member of the family. -/
 theorem mem_iSupSectionIdeal_iff (ι : P → IdealSubsheaf O) [IsFiltered P]
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) (X : Cᵒᵖ) (a : O.obj.obj X) :
     a ∈ iSupSectionIdeal ι X ↔ ∃ p, a ∈ sectionIdeal (ι p) X :=
   have : Nonempty P := IsFiltered.nonempty
   Submodule.mem_iSup_of_directed _ (directed_sectionIdeal ι hι X)
 
-/-- **For a filtered family of sheaves of ideals the objectwise quotient by the supremum is the
-colimit of the objectwise quotients.**
-
-Colimits of presheaves are detected on the sections over each object of the site, and over one
-object this is the elementwise recognition of a filtered colimit of commutative rings: every
-class modulo the supremum is a class modulo any one member, and two classes modulo `I_p` with the
-same class modulo the supremum already agree modulo `I_r` for `r` beyond `p` and beyond an index
-containing their difference. -/
+/-- For a filtered family of sheaves of ideals the objectwise quotient by the supremum is the
+colimit of the objectwise quotients. -/
 @[ega "IV 5.13.1" "Clause (i), special case"]
-def isColimit_iSupQuotientCocone (ι : P → IdealSubsheaf O) [IsFiltered P]
+def isColimitISupQuotientCocone (ι : P → IdealSubsheaf O) [IsFiltered P]
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) :
     IsColimit (Cocone.mk (iSupQuotientPresheaf ι) (iSupQuotientCocone ι hι)) := by
-  refine evaluationJointlyReflectsColimits _ fun X => ?_
+  refine evaluationJointlyReflectsColimits _ fun X ↦ ?_
   refine DCAG.QuasiCompactColimit.isColimitOfJointlySurjective _ ?_ ?_
   · intro x
     obtain ⟨p⟩ := IsFiltered.nonempty (C := P)
@@ -328,36 +263,36 @@ def isColimit_iSupQuotientCocone (ι : P → IdealSubsheaf O) [IsFiltered P]
       exact (Submodule.Quotient.eq _).1 h
     obtain ⟨q, hq⟩ := (mem_iSupSectionIdeal_iff ι hι X _).1 hab
     refine ⟨IsFiltered.max p q, IsFiltered.leftToMax p q, ?_⟩
-    have hle : sectionIdeal (ι q) X ≤ sectionIdeal (ι (IsFiltered.max p q)) X := fun _ ha =>
+    have hle : sectionIdeal (ι q) X ≤ sectionIdeal (ι (IsFiltered.max p q)) X := fun _ ha ↦
       SheafOfModules.Submodule.le_iff.1 (hι q _ (IsFiltered.rightToMax p q)) X ha
     exact (Submodule.Quotient.eq _).2 (hle hq)
 
-/-- The factorization of a morphism of presheaves of commutative rings killing a sheaf of ideals
-through the objectwise quotient by it. -/
+/-- The factorization, through the objectwise quotient by a sheaf of ideals, of a morphism of
+presheaves of commutative rings which is zero on the ideal. -/
 def quotientPresheafLift (I : IdealSubsheaf O) {R : Cᵒᵖ ⥤ CommRingCat.{u}} (g : O.obj ⟶ R)
     (hI : ∀ (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ I.obj X → (g.app X).hom a = 0) :
     quotientPresheaf I ⟶ R where
   app X := CommRingCat.ofHom
-    (Ideal.Quotient.lift (sectionIdeal I X) (g.app X).hom fun a ha => hI X a ha)
+    (Ideal.Quotient.lift (sectionIdeal I X) (g.app X).hom fun a ha ↦ hI X a ha)
   naturality {X Y} f := by
     apply CommRingCat.hom_ext
-    refine RingHom.ext fun x => ?_
+    refine RingHom.ext fun x ↦ ?_
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     exact ConcreteCategory.congr_hom (g.naturality f) a
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- A morphism killing every member of a family of sheaves of ideals kills the sections of their
-supremum. -/
+/-- A morphism which is zero on every member of a family of sheaves of ideals is zero on the
+supremum of their sections. -/
 theorem apply_eq_zero_of_mem_iSupSectionIdeal (ι : P → IdealSubsheaf O)
     {R : Cᵒᵖ ⥤ CommRingCat.{u}} (g : O.obj ⟶ R)
     (hI : ∀ (p : P) (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ (ι p).obj X → (g.app X).hom a = 0)
     (X : Cᵒᵖ) (a : O.obj.obj X) (ha : a ∈ iSupSectionIdeal ι X) : (g.app X).hom a = 0 := by
   have h : iSupSectionIdeal ι X ≤ RingHom.ker (g.app X).hom :=
-    iSup_le fun p _ hx => RingHom.mem_ker.2 (hI p X _ hx)
+    iSup_le fun p _ hx ↦ RingHom.mem_ker.2 (hI p X _ hx)
   exact RingHom.mem_ker.1 (h ha)
 
-/-- The factorization of a morphism of presheaves of commutative rings killing every member of a
-family of sheaves of ideals through the objectwise quotient by their supremum. -/
+/-- The factorization, through the objectwise quotient by the supremum, of a morphism of presheaves
+of commutative rings which is zero on every member of a family of sheaves of ideals. -/
 def iSupQuotientLift (ι : P → IdealSubsheaf O) {R : Cᵒᵖ ⥤ CommRingCat.{u}} (g : O.obj ⟶ R)
     (hI : ∀ (p : P) (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ (ι p).obj X → (g.app X).hom a = 0) :
     iSupQuotientPresheaf ι ⟶ R where
@@ -366,13 +301,13 @@ def iSupQuotientLift (ι : P → IdealSubsheaf O) {R : Cᵒᵖ ⥤ CommRingCat.{
       (apply_eq_zero_of_mem_iSupSectionIdeal ι g hI X))
   naturality {X Y} f := by
     apply CommRingCat.hom_ext
-    refine RingHom.ext fun x => ?_
+    refine RingHom.ext fun x ↦ ?_
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective (I := iSupSectionIdeal ι X) x
     exact ConcreteCategory.congr_hom (g.naturality f) a
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- For `I ≤ I'`, the comparison `O/I ⟶ O/I'` followed by the factorization of `g` through `O/I'`
-is the factorization of `g` through `O/I`. -/
+/-- For `I ≤ I'`, the comparison `O/I ⟶ O/I'` followed by the factorization of `g` through `O/I'` is
+the factorization of `g` through `O/I`. -/
 theorem quotientPresheafMapOfLE_comp_quotientPresheafLift {I I' : IdealSubsheaf O} (h : I ≤ I')
     {R : Cᵒᵖ ⥤ CommRingCat.{u}} (g : O.obj ⟶ R)
     (hI : ∀ (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ I.obj X → (g.app X).hom a = 0)
@@ -397,10 +332,6 @@ theorem quotientPresheafToISup_comp_iSupQuotientLift (ι : P → IdealSubsheaf O
   apply CommRingCat.hom_ext
   apply Ideal.Quotient.ringHom_ext
   ext a
-  change ((iSupQuotientLift ι g hI).app X).hom
-      ((Ideal.Quotient.factor (le_iSupSectionIdeal ι p X))
-        (Ideal.Quotient.mk (sectionIdeal (ι p) X) a)) = (g.app X).hom a
-  rw [Ideal.Quotient.factor_mk]
   rfl
 
 /-! ### The two local conditions on the comparison -/
@@ -417,9 +348,8 @@ theorem iSupQuotientLift_app_mk (ι : P → IdealSubsheaf O) (g : O.obj ⟶ R)
   rfl
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- **The sieve of sections of `O/⨆ I` locally in the image of the comparison is the sieve of
-sections locally in the image of the morphism it factors.**  The objectwise quotient map is
-surjective, so a local preimage in the quotient is the class of a local preimage in `O`. -/
+/-- A section is locally in the image of the factorization through `O/⨆ I` on the same sieve as it
+is locally in the image of the morphism. -/
 theorem imageSieve_iSupQuotientLift (ι : P → IdealSubsheaf O) (g : O.obj ⟶ R)
     (hI : ∀ (p : P) (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ (ι p).obj X → (g.app X).hom a = 0)
     {X : C} (s : R.obj (op X)) :
@@ -434,33 +364,32 @@ theorem imageSieve_iSupQuotientLift (ι : P → IdealSubsheaf O) (g : O.obj ⟶ 
       (iSupQuotientLift_app_mk ι g hI (op V) a).trans ha⟩
 
 omit [Category.{w', w} P] [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- **The comparison is locally surjective exactly when the morphism it factors is.** -/
+/-- The factorization through `O/⨆ I` is locally surjective if and only if the morphism is. -/
 theorem isLocallySurjective_iSupQuotientLift_iff (ι : P → IdealSubsheaf O) (g : O.obj ⟶ R)
     (hI : ∀ (p : P) (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ (ι p).obj X → (g.app X).hom a = 0) :
     Presheaf.IsLocallySurjective J (iSupQuotientLift ι g hI) ↔
       Presheaf.IsLocallySurjective J g := by
-  refine ⟨fun _ => ⟨fun s => ?_⟩, fun _ => ⟨fun s => ?_⟩⟩
+  refine ⟨fun _ ↦ ⟨fun s ↦ ?_⟩, fun _ ↦ ⟨fun s ↦ ?_⟩⟩
   · rw [← imageSieve_iSupQuotientLift ι g hI s]
     exact Presheaf.imageSieve_mem J _ s
   · rw [imageSieve_iSupQuotientLift ι g hI s]
     exact Presheaf.imageSieve_mem J _ s
 
-/-- **The sieve of restrictions of a section of `O` lying in some member of a family of sheaves
-of ideals.** -/
+/-- The sieve of restrictions of a section of `O` lying in some member of a family of sheaves of
+ideals. -/
 def memSieve (ι : P → IdealSubsheaf O) {X : Cᵒᵖ} (a : O.obj.obj X) : Sieve X.unop where
   arrows V h := ∃ p, O.obj.map h.op a ∈ sectionIdeal (ι p) (op V)
   downward_closed := by
     rintro V W h ⟨p, hp⟩ k
     refine ⟨p, ?_⟩
-    have : O.obj.map (k ≫ h).op a = O.obj.map k.op (O.obj.map h.op a) := by
-      rw [op_comp, O.obj.map_comp]
-      rfl
+    have : O.obj.map (k ≫ h).op a = O.obj.map k.op (O.obj.map h.op a) :=
+      ConcreteCategory.congr_hom (O.obj.map_comp h.op k.op) a
     rw [this]
     exact map_mem_sectionIdeal (ι p) k.op hp
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- The equalizer sieve of two classes in the quotient by the supremum is the sieve of
-restrictions of the difference of representatives lying in some member of the family. -/
+/-- The equalizer sieve of two classes in the quotient by the supremum is the sieve of restrictions
+of the difference of representatives lying in some member of the family. -/
 theorem equalizerSieve_mk_eq_memSieve (ι : P → IdealSubsheaf O) [IsFiltered P]
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) {X : Cᵒᵖ} (a b : O.obj.obj X) :
     Presheaf.equalizerSieve (F := iSupQuotientPresheaf ι)
@@ -470,20 +399,17 @@ theorem equalizerSieve_mk_eq_memSieve (ι : P → IdealSubsheaf O) [IsFiltered P
   ext V h
   have hmap : ∀ c : O.obj.obj X, (iSupQuotientPresheaf ι).map h.op
       (Ideal.Quotient.mk (iSupSectionIdeal ι X) c) =
-      Ideal.Quotient.mk (iSupSectionIdeal ι (op V)) (O.obj.map h.op c) := fun _ => rfl
+      Ideal.Quotient.mk (iSupSectionIdeal ι (op V)) (O.obj.map h.op c) := fun _ ↦ rfl
   change (iSupQuotientPresheaf ι).map h.op (Ideal.Quotient.mk (iSupSectionIdeal ι X) a) =
       (iSupQuotientPresheaf ι).map h.op (Ideal.Quotient.mk (iSupSectionIdeal ι X) b) ↔
     ∃ p, O.obj.map h.op (a - b) ∈ sectionIdeal (ι p) (op V)
   rw [hmap, hmap, map_sub]
-  exact ⟨fun hab => (mem_iSupSectionIdeal_iff ι hι _ _).1 ((Submodule.Quotient.eq _).1 hab),
-    fun hab => (Submodule.Quotient.eq _).2 ((mem_iSupSectionIdeal_iff ι hι _ _).2 hab)⟩
+  exact ⟨fun hab ↦ (mem_iSupSectionIdeal_iff ι hι _ _).1 ((Submodule.Quotient.eq _).1 hab),
+    fun hab ↦ (Submodule.Quotient.eq _).2 ((mem_iSupSectionIdeal_iff ι hι _ _).2 hab)⟩
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
-/-- **The comparison is locally injective exactly when every section of `O` killed by the
-morphism it factors locally lies in some member of the family.**
-
-This is the elementary form of the colimit condition: no section of a sheafification appears in
-it, only sections of `O` and membership in the members of the family. -/
+/-- The factorization of `g` through `O/⨆ I` is locally injective if and only if every section of
+`O` in the kernel of `g` lies locally in some member of the family. -/
 theorem isLocallyInjective_iSupQuotientLift_iff (ι : P → IdealSubsheaf O) [IsFiltered P]
     (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) (g : O.obj ⟶ R)
     (hI : ∀ (p : P) (X : Cᵒᵖ) (a : O.obj.obj X), a ∈ (ι p).obj X → (g.app X).hom a = 0) :
@@ -499,7 +425,7 @@ theorem isLocallyInjective_iSupQuotientLift_iff (ι : P → IdealSubsheaf O) [Is
     have := Presheaf.equalizerSieve_mem J (iSupQuotientLift ι g hI) _ _ hz
     rwa [equalizerSieve_mk_eq_memSieve ι hι, sub_zero] at this
   · intro h
-    refine ⟨fun {X} x y hxy => ?_⟩
+    refine ⟨fun {X} x y hxy ↦ ?_⟩
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective (I := iSupSectionIdeal ι X) x
     obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective (I := iSupSectionIdeal ι X) y
     rw [equalizerSieve_mk_eq_memSieve ι hι]
@@ -516,8 +442,8 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {Y : AlgebraicSpaces B S hS}
 
-/-- **The diagram `p ↦ ℬ(·)/ℐ_p(·)` of objectwise quotients** underlying the diagram
-`AlgebraicGeometry.Space.idealQuotientDiagram` of quotients of `ℬ` by the family. -/
+/-- The diagram `p ↦ ℬ(·)/ℐ_p(·)` of objectwise quotients underlying the diagram
+`idealQuotientDiagram` of quotients of `ℬ` by the family. -/
 abbrev idealQuotientPresheafDiagram (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) {P : Type u}
     [SmallCategory P] (ι : P → ℬ.IdealSheaf) (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q) :
     P ⥤ (SmallEtale B S hS Y.1)ᵒᵖ ⥤ CommRingCat.{u} :=
@@ -535,9 +461,8 @@ def idealQuotientPresheafCocone (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) {P : 
     (DCAG.Sites.quotientPresheafMapOfLE_comp_quotientPresheafLift (O := ℬ.right)
       (hι p q g) f.right.hom (hkill p) (hkill q)).trans (Category.comp_id _).symm
 
-/-- **The cocone of the system of quotients over the target, at the level of algebra sheaves.**
-Its leg at `p` is the factorization of `f` through `ℬ ⟶ ℬ/ℐ_p`; this is the algebra-sheaf
-version of `AlgebraicGeometry.Space.idealQuotientQcohCocone`. -/
+/-- The cocone of algebra sheaves over the system of quotients `ℬ/ℐ_p` given by a morphism from `ℬ`
+which is zero on every `ℐ_p`. -/
 def idealQuotientAlgCocone (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) {P : Type u}
     [SmallCategory P] (ι : P → ℬ.IdealSheaf) (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q)
     (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (f : ℬ ⟶ A)
@@ -561,15 +486,9 @@ theorem forget_mapCocone_idealQuotientAlgCocone (ℬ : AlgebraSheaf.{u, u} B S h
         (DCAG.SheafifyColimit.sheafifyCocone (idealQuotientPresheafCocone ℬ ι hι A f hkill)) :=
   rfl
 
-/-- **The constructed cocone of quotients of an algebra sheaf is colimiting exactly when the
-comparison `ℬ/⨆ ℐ ⟶ 𝒜` out of the objectwise quotient by the supremum of the family becomes an
-isomorphism under sheafification.**
-
-Both halves are genuine: forgetting the algebra structure reflects *and* preserves connected
-colimits, so nothing is lost in passing to sheaves of rings, and the sheafification of the
-objectwise colimit is the colimit of the sheafifications because sheafification is a left
-adjoint.  The objectwise colimit of the quotients is the quotient by the supremum, the family
-being filtered. -/
+/-- The cocone `idealQuotientAlgCocone` is a colimit cocone if and only if the comparison from the
+objectwise quotient of `ℬ` by the supremum of the family becomes an isomorphism under
+sheafification. -/
 theorem nonempty_isColimit_idealQuotientAlgCocone_iff
     (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) {P : Type u} [SmallCategory P] [IsFiltered P]
     (ι : P → ℬ.IdealSheaf) (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q)
@@ -584,21 +503,15 @@ theorem nonempty_isColimit_idealQuotientAlgCocone_iff
     forget_mapCocone_idealQuotientAlgCocone ℬ ι hι A f hkill]
   have hfac : ∀ p : P, DCAG.Sites.quotientPresheafToISup (O := ℬ.right) ι p ≫
         DCAG.Sites.iSupQuotientLift (O := ℬ.right) ι f.right.hom hkill =
-      (idealQuotientPresheafCocone ℬ ι hι A f hkill).app p := fun p =>
+      (idealQuotientPresheafCocone ℬ ι hι A f hkill).app p := fun p ↦
     DCAG.Sites.quotientPresheafToISup_comp_iSupQuotientLift (O := ℬ.right) ι f.right.hom
       hkill p
   exact DCAG.SheafifyColimit.nonempty_isColimit_sheafifyCocone_iff
     (idealQuotientPresheafCocone ℬ ι hι A f hkill) _
-    (DCAG.Sites.isColimit_iSupQuotientCocone (O := ℬ.right) ι hι) _ hfac
+    (DCAG.Sites.isColimitISupQuotientCocone (O := ℬ.right) ι hι) _ hfac
 
-/-- **The elementary form of the colimit condition.**  The constructed cocone of quotients is
-colimiting exactly when `f` is locally surjective and every section of `ℬ` killed by `f` locally
-lies in one member of the family — that is, exactly when `f` is locally surjective with
-`ker f` the sheaf-theoretic supremum of the `ℐ_p`.
-
-Neither condition mentions the sections of a sheafification: both are statements about the
-sections of `ℬ` and of `𝒜` over the objects of the small étale site and about membership in the
-members of the family. -/
+/-- The cocone `idealQuotientAlgCocone` is a colimit cocone if and only if `f` is locally surjective
+and every section of `ℬ` in the kernel of `f` lies locally in one member of the family. -/
 theorem nonempty_isColimit_idealQuotientAlgCocone_iff_locally
     (ℬ : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) {P : Type u} [SmallCategory P] [IsFiltered P]
     (ι : P → ℬ.IdealSheaf) (hι : ∀ p q : P, (p ⟶ q) → ι p ≤ ι q)
@@ -615,34 +528,6 @@ theorem nonempty_isColimit_idealQuotientAlgCocone_iff_locally
     DCAG.Sites.isLocallyInjective_iSupQuotientLift_iff (O := ℬ.right) ι hι f.right.hom hkill,
     DCAG.Sites.isLocallySurjective_iSupQuotientLift_iff (O := ℬ.right) ι f.right.hom hkill]
   exact and_comm
-
-/-! ### Stacks 086Z over elementary data
-
-The carried input `hsource` of
-`AlgebraicGeometry.Space.exists_directed_isFinite_isFinitePresentation_locallySurjective` asks,
-of the family of sheaves of ideals it produces, for three things that are not statements about
-sections of `ℬ` and of `𝒜`: quasi-coherence of every quotient `ℬ/ℐ_j`, finite presentation of
-every quotient `ℬ/ℐ_j`, and the colimit property of the constructed cocone of quotients.  The
-theorem below asks for none of the three.  In their place it asks for quasi-coherence and finite
-presentation of `ℬ` *itself*, quasi-coherence of each `ℐ_j` as an `𝒪_Y`-module together with
-finite generation of its ideal of sections over each affine étale chart, and the two local
-conditions of
-`AlgebraicGeometry.Space.nonempty_isColimit_idealQuotientAlgCocone_iff_locally` — and it derives
-the three conjuncts it drops, by
-`AlgebraicGeometry.Space.AlgebraSheaf.isQuasicoherent_idealQuotient`,
-`AlgebraicGeometry.Space.AlgebraSheaf.isFinitePresentation_idealQuotient` and
-`AlgebraicGeometry.Space.nonempty_isColimit_idealQuotientQcohCocone_of_locally`.
-
-This is *not* a strengthening of that theorem and does not replace it.  None of the four
-hypotheses it adds follows from the conjuncts it removes, so its carried input is strictly
-stronger and it is, as a statement, strictly weaker; the original is left exactly as it stands
-and keeps the unrestricted reading of the tag.  What it is for is that its carried input is
-elementary: every conjunct of it is a condition on the sections of `ℬ`, of the `ℐ_j` and of `𝒜`
-over the objects of the small étale site, or on one affine étale chart, with no sheafification
-and no colimit in any of them.  It is therefore the form of Stacks 086Z that the source's own
-construction can be fed into once quasi-coherence and finite presentation of
-`AlgebraicGeometry.Space.symmetricAlgebraSheaf` become available at this level; those two, and
-integrality at one index, are what remain. -/
 
 end AlgebraicGeometry.Space
 

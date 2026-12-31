@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Shift/CommShiftTwoPrecompIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,27 +13,24 @@ public import Preliminaries.Categories.Shift.CommShiftTwoInv
 public import Preliminaries.Categories.Shift.CommShiftTwoPostcomp
 
 /-!
-# Restricting a bifunctor along isomorphic functors respects the shifts
+# Restrictions of a bifunctor along isomorphic functors
 
-Let `G : D ⥤ D ⥤ E` be a bifunctor commuting with the shifts in both variables, and let
-`a ⋙ k` and `b ⋙ l` be two shift-compatible functors `C' ⥤ D`, each written as a composite, with
-a shift-compatible isomorphism `e : a ⋙ k ≅ b ⋙ l`. Restricting `G` in both variables along
-`a ⋙ k`, one factor at a time, and along `b ⋙ l` gives two bifunctors `C' ⥤ C' ⥤ E`, and `e`
-induces an isomorphism between them with components `G(e X₁, e X₂)`. This file shows that this
-isomorphism commutes with the shifts in both variables, for the commutation data
-`CategoryTheory.Functor.CommShift₂.precomp₁` and `precomp₂` put on the two restrictions.
+Let `G : D ⥤ D ⥤ E` be a bifunctor that commutes with the shifts in both variables, and let
+`e : a ⋙ k ≅ b ⋙ l` be an isomorphism of functors `C' ⥤ D` that commutes with the shifts. The
+isomorphism `G(e X₁, e X₂)` between the restrictions of `G` in both variables commutes with the
+shifts in both variables.
 
-It is also recorded that `CategoryTheory.NatTrans.CommShift₂` is closed under composition across
-a middle bifunctor whose commutation datum is written in two equal ways.
+## Main definitions
+
+* `CategoryTheory.NatTrans.CommShift₂.restrictBoth`,
+  `CategoryTheory.NatTrans.CommShift₂.restrictBothMap`: the restriction of a bifunctor and of a
+  transformation in both variables
+* `CategoryTheory.NatTrans.CommShift₂.precompPairIso`: the isomorphism `G(e X₁, e X₂)`
 
 ## Main results
 
-* `CategoryTheory.NatTrans.CommShift₂.restrictBoth` and `restrictBothMap`: restriction of a
-  bifunctor, and of a transformation of bifunctors, along one functor in both variables.
-* `CategoryTheory.NatTrans.CommShift₂.precompPairIso`: the isomorphism induced by `e`.
-* `CategoryTheory.NatTrans.CommShift₂.precompPairIso_commShift₂`: it commutes with the shifts
-  in both variables.
--/
+* `CategoryTheory.NatTrans.CommShift₂.precompPairIso_commShift₂`: it commutes with the shifts in
+  both variables -/
 
 @[expose] public section
 
@@ -49,9 +47,7 @@ variable {C' C C'' D E : Type*} [Category* C'] [Category* C] [Category* C''] [Ca
 abbrev restrictBoth {A : Type*} [Category* A] (r : C' ⥤ A) (H : A ⥤ A ⥤ E) : C' ⥤ C' ⥤ E :=
   r ⋙ (H ⋙ (whiskeringLeft C' A E).obj r)
 
-/-- The restriction of a transformation of bifunctors along `r` in both variables. It is
-shift-compatible by `CategoryTheory.NatTrans.CommShift₂.whiskerLeft_precomp₁` after
-`whiskerRight_precomp₂` as soon as the transformation is. -/
+/-- The restriction of a morphism of bifunctors along `r` in both variables. -/
 abbrev restrictBothMap {A : Type*} [Category* A] (r : C' ⥤ A) {H H' : A ⥤ A ⥤ E} (τ : H ⟶ H') :
     restrictBoth r H ⟶ restrictBoth r H' :=
   whiskerLeft r (whiskerRight τ ((whiskeringLeft C' A E).obj r))
@@ -111,22 +107,22 @@ abbrev precompPair (a : C' ⥤ C) (k : C ⥤ D) : C' ⥤ C' ⥤ E :=
 
 variable {G} {a : C' ⥤ C} {k : C ⥤ D} {b : C' ⥤ C''} {l : C'' ⥤ D}
 
-/-- **The isomorphism of restrictions induced by an isomorphism `e : a ⋙ k ≅ b ⋙ l`**, with
-components `G(e X₁, e X₂)`. -/
+/-- The isomorphism of bifunctors with components `G(e X₁, e X₂)` given by an isomorphism
+`e : a ⋙ k ≅ b ⋙ l`. -/
 def precompPairIso (e : a ⋙ k ≅ b ⋙ l) : precompPair G a k ≅ precompPair G b l :=
   NatIso.ofComponents
-    (fun X₁ => NatIso.ofComponents
-      (fun X₂ => (G.mapIso (e.app X₁)).app _ ≪≫ (G.obj _).mapIso (e.app X₂))
-      (fun {X₂ Y₂} g => by
+    (fun X₁ ↦ NatIso.ofComponents
+      (fun X₂ ↦ (G.mapIso (e.app X₁)).app _ ≪≫ (G.obj _).mapIso (e.app X₂))
+      (fun {X₂ Y₂} g ↦ by
         have h₁ := ((G.map (e.hom.app X₁)).naturality (k.map (a.map g)))
         have h₂ := congrArg (G.obj (l.obj (b.obj X₁))).map (e.hom.naturality g)
         simp only [Functor.comp_map, Functor.map_comp] at h₂
         simp only [precompPair, Functor.comp_obj, whiskeringLeft_obj_obj, Functor.comp_map,
           Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Category.assoc]
         rw [← h₂, reassoc_of% h₁]))
-    (fun {X₁ Y₁} g => by
+    (fun {X₁ Y₁} g ↦ by
       ext X₂
-      have h₁ := congrArg (fun t => NatTrans.app t (k.obj (a.obj X₂)))
+      have h₁ := congrArg (fun t ↦ NatTrans.app t (k.obj (a.obj X₂)))
         (congrArg G.map (e.hom.naturality g))
       have n₁ := (G.map (e.hom.app Y₁)).naturality (e.hom.app X₂)
       have n₂ := (G.map (l.map (b.map g))).naturality (e.hom.app X₂)
@@ -169,9 +165,8 @@ private theorem precompPairIso_hom_flipApp_eq (e : a ⋙ k ≅ b ⋙ l) (X₂ : 
   simp only [Category.comp_id, Category.id_comp]
   exact ((G.map (e.hom.app X₁)).naturality (e.hom.app X₂)).symm
 
-/-- **Restricting a bifunctor along two isomorphic functors gives isomorphic bifunctors, and the
-isomorphism commutes with the shifts in both variables**, as soon as the isomorphism of functors
-does. -/
+/-- If `e : a ⋙ k ≅ b ⋙ l` commutes with the shifts, then the isomorphism with components
+`G(e X₁, e X₂)` commutes with the shifts in both variables. -/
 instance precompPairIso_commShift₂ (e : a ⋙ k ≅ b ⋙ l) [NatTrans.CommShift e.hom M] :
     NatTrans.CommShift₂ (precompPairIso (G := G) e).hom h where
   commShift_app X₁ := by
@@ -193,9 +188,8 @@ end CategoryTheory.NatTrans.CommShift₂
 
 namespace CategoryTheory.Functor.CommShift₂
 
-/-- The commutation datum that `CategoryTheory.Functor.CommShift₂.postcompInt` puts on
-`(G ⋙ H).flip.obj X₂` is `CategoryTheory.Functor.CommShift.comp` of the datum on
-`G.flip.obj X₂` and the datum on `H`. -/
+/-- For fixed `X₂`, the compatibility of `(G ⋙ H).flip.obj X₂` with the shifts is the composite of
+those of `G.flip.obj X₂` and `H`. -/
 theorem postcompInt_commShiftFlipObj {C₁ C₂ D D' : Type*} [Category* C₁] [Category* C₂]
     [Category* D] [Category* D'] [Preadditive D] [Preadditive D'] [HasShift C₁ ℤ]
     [HasShift C₂ ℤ] [HasShift D ℤ] [HasShift D' ℤ] [∀ (n : ℤ), (shiftFunctor D n).Additive]
@@ -206,9 +200,8 @@ theorem postcompInt_commShiftFlipObj {C₁ C₂ D D' : Type*} [Category* C₁] [
       CommShift.comp (G.flip.obj X₂) H :=
   rfl
 
-/-- The commutation datum that `CategoryTheory.Functor.CommShift₂.precomp₁` after `precomp₂` puts
-on the restriction of `G` along `F` in both variables, read in the first variable, is
-`CategoryTheory.Functor.CommShift.comp` of the datum on `F` and the flipped datum of `G`. -/
+/-- For a fixed second variable, the compatibility with the shifts of the restriction of `G` along
+`F` in both variables is the composite of those of `F` and of `G`. -/
 theorem precomp₁₂_commShiftFlipObj {C' C D : Type*} [Category* C'] [Category* C] [Category* D]
     {M : Type*} [AddCommMonoid M] [HasShift C' M] [HasShift C M] [HasShift D M]
     (F : C' ⥤ C) [F.CommShift M] (G : C ⥤ C ⥤ D) (h : CommShift₂Setup D M) [G.CommShift₂ h]

@@ -5,6 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedProjectionFormula
@@ -12,6 +20,7 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
 public import TopicsForDerivedCategoriesInGeometry.Duality.BaseChange
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Diagonal
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Characterizations
 
 /-!
 # The transform of the structure sheaf of a section
@@ -54,8 +63,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ Z) (f₂ : Y₂ ⟶ Z) (a : Z ⟶ Y₁) (ha : a ≫ f₁ = 𝟙 Z)
@@ -113,7 +120,8 @@ theorem nonempty_transformOver_push_section_iso (hqc : IsQuasiCompact B S hS a.h
   let e₂ : tensorObj ((push j).obj (structureObj Y₂)) K ≅ (push j).obj ((pull j).obj K) :=
     asIso (smallEtaleProjectionFormulaMap B S hS j (structureObj Y₂) K) ≪≫
       (push j).mapIso ((tensorLeftUnitor Y₂).app ((pull j).obj K))
-  exact ⟨(push (pullback.snd f₁ f₂)).mapIso (((tensor _).mapIso e₁).app K ≪≫ e₂) ≪≫
+  exact ⟨eqToIso (spanTransform_obj _ _ K _) ≪≫
+    (push (pullback.snd f₁ f₂)).mapIso (((tensor _).mapIso e₁).app K ≪≫ e₂) ≪≫
     (sectionPushIso j (pullback.snd f₁ f₂) (sectionFibre_snd f₁ f₂ a ha)).app ((pull j).obj K)⟩
 
 end DCAG.IntegralTransform

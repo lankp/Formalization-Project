@@ -2,83 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/SectionTensorGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.FreeTensorStructureSheaf
 
 /-!
-# The global sections of `M ⊗_A 𝒪`
+# The global sections of the sheaf of modules of a free module
 
-Let `(C, J)` be a site, let `O` be a sheaf of commutative rings on it, write `A = Γ(C, O)` for the
-ring of global functions and `M ⊗_A 𝒪` for the sheaf of `O`-modules attached to an `A`-module `M`
-by `DCAG.Cohomology.SiteModules.sectionTensorSheafFunctor`.
-
-`DCAG.Cohomology.SiteModules.isIso_sectionTensorSheafUnit_of_free` reduces the equality
-`Γ(C, M ⊗_A 𝒪) = M` for an arbitrary `A`-module `M` to the case of a free `A`-module, granted that
-the global-sections functor is right exact.  This file discharges the free case, which is the
-computation `Γ(C, ⨁_{i ∈ I} 𝒪) = ⨁_{i ∈ I} A` of the source.
-
-The free sheaf of `O`-modules `𝒪^{(I)}` is the coproduct of `I` copies of `𝒪`, so a functor out of
-sheaves of modules which preserves that coproduct carries the tautological cofan on `𝒪^{(I)}` to a
-coproduct cofan.  The free module `⨁_I A = (I →₀ A)` carries a cofan of `I` copies of
-`Γ(C, 𝒪) = A` which is a coproduct cofan because `Finsupp.lsum` is its universal property, and the
-comparison map of the two cofans sends the standard basis vector at `i` to the tautological global
-section of `𝒪^{(I)}` at `i`.  Hence that comparison is invertible as soon as global sections
-commute with the coproduct of `I` copies of `𝒪`, which is the hypothesis carried by the results
-below and is exactly the direct-sum computation the source cites.
-
-The canonical map `M ⟶ Γ(C, M ⊗_A 𝒪)` at a free module factors as the comparison above through
-`Γ` of a morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}`, and that morphism is invertible because both of its
-sides corepresent the functor `F ↦ (I → Γ(C, F))`: a morphism between two objects corepresenting
-the same functor which matches the identity under the two bijections is an isomorphism.
+Let `O` be a sheaf of commutative rings on a site, `A = Γ(C, O)` and `I` a set. If global sections
+commute with the coproduct of `I` copies of `𝒪`, then `⨁_I A ⟶ Γ(C, (⨁_I A) ⊗_A 𝒪)` is an
+isomorphism.
 
 ## Main definitions
 
-* `DCAG.Cohomology.SiteModules.globalSectionsUnitIso`: the identification `A = Γ(C, 𝒪)` of the
-  global functions with the global sections of the structure sheaf read as a module over itself.
-* `DCAG.Cohomology.SiteModules.freeGlobalModuleCofanLeg` and
-  `isColimitFreeGlobalModuleCofan`: the free module `⨁_I A` is the coproduct of `I` copies of
-  `Γ(C, 𝒪)`.
-* `DCAG.Cohomology.SiteModules.freeSectionsHom`: the comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})`,
-  sending the standard basis vector at `i` to the tautological section at `i`.
-* `DCAG.Cohomology.SiteModules.sectionTensorFreeHom`: the canonical morphism
-  `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}`, namely the one corresponding to the tautological sections.
+* `DCAG.Cohomology.SiteModules.globalSectionsUnitIso`: the isomorphism `A ≅ Γ(C, 𝒪)`.
+* `DCAG.Cohomology.SiteModules.sectionTensorFreeHom`: the canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶
+  𝒪^{(I)}`.
 
 ## Main results
 
-* `DCAG.Cohomology.SiteModules.isIso_freeSectionsHom`: `Γ(C, ⨁_{i ∈ I} 𝒪) = ⨁_{i ∈ I} A` when
-  global sections commute with that coproduct.
-* `DCAG.Cohomology.SiteModules.isIso_sectionTensorSheafUnit_free`: the free-module case of
-  `Γ(C, M ⊗_A 𝒪) = M`, under the hypothesis on global sections below.  Stacks 07UZ itself, in
-  Situation 07UY, is
-  `AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf` and
-  `AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`.
-
-## Implementation notes
-
-The universes follow `DCAG.Cohomology.SiteModules.SectionTensorPresentation`: the sheaf of rings
-lies in `CommRingCat.{max u r}` and the tensor functor is instantiated at free module universe
-`u`, which is the universe in which `SheafOfModules.free` lives.
-
-The hypothesis on global sections is `PreservesColimit (Discrete.functor (fun _ : I => 𝒪))`, that
-is, preservation of the single coproduct actually used, rather than preservation of all coproducts
-of shape `I`.  This is the weakest form under which the free case goes through and it is the
-direct-sum computation of the source, whose content is that the cohomology of the site vanishes
-enough for global sections to commute with direct sums; nothing of it is proved here.
-
-`globalSectionsUnitIso` is given by its two maps rather than by a `LinearEquiv`: the carrier of
-`Γ(C, 𝒪)` is the compatible families of sections of the sheaf of rings, which is the carrier of
-`A` itself, so both maps are the identity on the underlying families and all four laws are
-`rfl`.
-
-The morphism `sectionTensorFreeHom` is built from the corepresentation rather than taken to be
-`DCAG.Cohomology.SiteModules.sectionTensorFreeIso`.  Its defining equation
-`sectionTensorFreeHomEquiv_sectionTensorFreeHom` is then available by `Equiv.apply_symm_apply`,
-whereas the value of the comparison isomorphism of two corepresenting objects under the
-bijections is not part of the public interface of
-`CategoryTheory.Functor.CorepresentableBy.uniqueUpToIso`.
+* `DCAG.Cohomology.SiteModules.isIso_sectionTensorFreeHom`: this morphism is an isomorphism.
+* `DCAG.Cohomology.SiteModules.isIso_freeSectionsHom`: the map `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` is an
+  isomorphism under the hypothesis on `I`.
+* `DCAG.Cohomology.SiteModules.isIso_sectionTensorSheafUnit_free`: the statement above.
 
 ## References
 
@@ -94,10 +42,8 @@ universe u₁ v₁ u v r
 
 namespace DCAG.Cohomology.SiteModules
 
-/-- **A morphism between two objects corepresenting the same functor which matches the identity
-under the two bijections is an isomorphism.**  Its inverse is the morphism matching the identity
-the other way round, and the two composition laws follow from the naturality of the
-bijections. -/
+/-- A morphism between two objects that corepresent the same functor is an isomorphism if it
+corresponds to the identity. -/
 private theorem isIso_of_corepresentableBy {D : Type u₁} [Category.{v₁} D] {F : D ⥤ Type v₁}
     {X X' : D} (e : F.CorepresentableBy X) (e' : F.CorepresentableBy X') (φ : X ⟶ X')
     (hφ : e.homEquiv φ = e'.homEquiv (𝟙 X')) : IsIso φ := by
@@ -113,8 +59,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r}]
   (O : Sheaf J CommRingCat.{max u r})
 
-/-- A global function read as a global section of the structure sheaf viewed as a module over
-itself: the same compatible family of sections. -/
+/-- The map `A ⟶ Γ(C, 𝒪)`, the identity on families of sections. -/
 def globalSectionsUnitHom :
     ModuleCat.of (GlobalFunctionRing O) (GlobalFunctionRing O) ⟶
       (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
@@ -125,8 +70,7 @@ def globalSectionsUnitHom :
       map_add' := fun _ _ => by ext; rfl
       map_smul' := fun _ _ => by ext; rfl }
 
-/-- A global section of the structure sheaf viewed as a module over itself, read as a global
-function. -/
+/-- The map `Γ(C, 𝒪) ⟶ A`, the identity on families of sections. -/
 def globalSectionsUnitInv :
     (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
         (SheafOfModules.unit (ringSheafOfSite O)) ⟶
@@ -136,8 +80,7 @@ def globalSectionsUnitInv :
       map_add' := fun _ _ => by ext; rfl
       map_smul' := fun _ _ => by ext; rfl }
 
-/-- **`Γ(C, 𝒪) = A`**: the global sections of the structure sheaf read as a module over itself are
-the global functions. -/
+/-- The isomorphism `A ≅ Γ(C, 𝒪)` of `A`-modules. -/
 def globalSectionsUnitIso :
     ModuleCat.of (GlobalFunctionRing O) (GlobalFunctionRing O) ≅
       (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
@@ -149,7 +92,7 @@ def globalSectionsUnitIso :
 
 omit [HasWeakSheafify J AddCommGrpCat.{max u r}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max u r}] in
-/-- The unit global function is the global section of `𝒪` attached to the identity. -/
+/-- The map `A ⟶ Γ(C, 𝒪)` sends `1` to the global section of the identity of `𝒪`. -/
 theorem globalSectionsUnitHom_one :
     (globalSectionsUnitHom O).hom (1 : GlobalFunctionRing O) =
       (SheafOfModules.unit (ringSheafOfSite O)).unitHomEquiv
@@ -158,17 +101,13 @@ theorem globalSectionsUnitHom_one :
   funext X
   rfl
 
-/-- The `i`-th inclusion of `Γ(C, 𝒪)` into the free module `⨁_I A`: the global functions read as
-the coefficient at `i`. -/
+/-- The inclusion of `Γ(C, 𝒪)` into `⨁_I A` as the summand of `i`. -/
 def freeGlobalModuleCofanLeg (I : Type (max u r)) (i : I) :
     (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
         (SheafOfModules.unit (ringSheafOfSite O)) ⟶ freeGlobalModule O I :=
   (globalSectionsUnitIso O).inv ≫ ModuleCat.ofHom (Finsupp.lsingle i)
 
-/-- **The free module `⨁_I A` is the coproduct of `I` copies of `Γ(C, 𝒪)`.**  An `A`-linear map
-out of it is a family of elements of the target indexed by `I`, which is
-`DCAG.Cohomology.SiteModules.freeGlobalModuleHomEquiv`, and an `A`-linear map out of
-`Γ(C, 𝒪) = A` is a single element of the target. -/
+/-- The module `⨁_I A` is the coproduct of `I` copies of `Γ(C, 𝒪)`. -/
 def isColimitFreeGlobalModuleCofan (I : Type (max u r)) :
     IsColimit (Cofan.mk (freeGlobalModule O I) (freeGlobalModuleCofanLeg O I)) :=
   Cofan.IsColimit.mk _
@@ -190,8 +129,8 @@ def isColimitFreeGlobalModuleCofan (I : Type (max u r)) :
       change m.hom (Finsupp.single i (1 : GlobalFunctionRing O)) = _
       exact h)
 
-/-- The comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})`: the `A`-linear map carrying the standard basis vector
-at `i` to the tautological global section of the free sheaf of modules at `i`. -/
+/-- The map `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` that sends the basis vector of `i` to the global section of `i`.
+-/
 def freeSectionsHom (I : Type (max u r)) :
     freeGlobalModule O I ⟶
       (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
@@ -201,14 +140,13 @@ def freeSectionsHom (I : Type (max u r)) :
       (SheafOfModules.free (R := ringSheafOfSite O) I))).symm
     (SheafOfModules.freeSection (R := ringSheafOfSite O) (I := I))
 
-/-- The comparison carries the standard basis vector at `i` to the tautological section at `i`. -/
+/-- The map `freeSectionsHom` sends the basis vector of `i` to the global section of `i`. -/
 theorem freeSectionsHom_single (I : Type (max u r)) (i : I) :
     (freeSectionsHom O I).hom (Finsupp.single i (1 : GlobalFunctionRing O)) =
       SheafOfModules.freeSection (R := ringSheafOfSite O) i :=
   freeGlobalModuleHomEquiv_symm_single O I _ _ i
 
-/-- The comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` is a morphism of cofans: it carries the `i`-th
-inclusion of `Γ(C, 𝒪)` to the global sections of the `i`-th inclusion of `𝒪`. -/
+/-- The map `freeSectionsHom` is compatible with the inclusions of the summands. -/
 theorem cofanLeg_comp_freeSectionsHom (I : Type (max u r)) (i : I) :
     freeGlobalModuleCofanLeg O I i ≫ freeSectionsHom O I =
       (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).map
@@ -229,11 +167,8 @@ theorem cofanLeg_comp_freeSectionsHom (I : Type (max u r)) (i : I) :
   change (freeSectionsHom O I).hom (Finsupp.lsingle i (1 : GlobalFunctionRing O)) = _
   rw [Finsupp.lsingle_apply, freeSectionsHom_single, hR, hL, Category.comp_id]
 
-/-- **`Γ(C, ⨁_{i ∈ I} 𝒪) = ⨁_{i ∈ I} A`**, granted that the global-sections functor commutes with
-the coproduct of `I` copies of the structure sheaf.
-
-Both sides are coproducts of `I` copies of `Γ(C, 𝒪) = A` and the comparison
-`DCAG.Cohomology.SiteModules.freeSectionsHom` is a morphism of the two coproduct cofans. -/
+/-- The map `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` is an isomorphism if global sections commute with the coproduct
+of `I` copies of `𝒪`. -/
 theorem isIso_freeSectionsHom (I : Type (max u r))
     (hI : PreservesColimit
       (Discrete.functor (fun _ : I => SheafOfModules.unit (ringSheafOfSite O)))
@@ -257,24 +192,21 @@ theorem isIso_freeSectionsHom (I : Type (max u r))
   have := IsColimit.hom_isIso (isColimitFreeGlobalModuleCofan O I) hmap f
   exact (Cocone.forget _).map_isIso f
 
-/-- The canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}`: the one corresponding, under the
-corepresentation
-`DCAG.Cohomology.SiteModules.corepresentableBySectionTensorFree`, to the tautological global
-sections of the free sheaf of modules. -/
+/-- The canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}`, which corresponds to the global sections of
+the basis. -/
 def sectionTensorFreeHom (I : Type (max u r)) :
     (sectionTensorSheafFunctor.{u, v, max u r, u} O).obj (freeGlobalModule O I) ⟶
       SheafOfModules.free (R := ringSheafOfSite O) I :=
   (sectionTensorFreeHomEquiv O I (SheafOfModules.free (R := ringSheafOfSite O) I)).symm
     (SheafOfModules.freeSection (R := ringSheafOfSite O) (I := I))
 
-/-- `sectionTensorFreeHom` spelled out. -/
+/-- The definition of `sectionTensorFreeHom`. -/
 theorem sectionTensorFreeHom_def (I : Type (max u r)) :
     sectionTensorFreeHom O I =
       (sectionTensorFreeHomEquiv O I (SheafOfModules.free (R := ringSheafOfSite O) I)).symm
         (SheafOfModules.freeSection (R := ringSheafOfSite O) (I := I)) := rfl
 
-/-- The canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}` corresponds to the tautological global
-sections. -/
+/-- The morphism `sectionTensorFreeHom` corresponds to the global sections of the basis. -/
 theorem sectionTensorFreeHomEquiv_sectionTensorFreeHom (I : Type (max u r)) :
     sectionTensorFreeHomEquiv O I (SheafOfModules.free (R := ringSheafOfSite O) I)
         (sectionTensorFreeHom O I) =
@@ -282,21 +214,18 @@ theorem sectionTensorFreeHomEquiv_sectionTensorFreeHom (I : Type (max u r)) :
   rw [sectionTensorFreeHom_def]
   exact Equiv.apply_symm_apply _ _
 
-/-- The corepresentation of indexed global sections by `(⨁_I A) ⊗_A 𝒪` is
-`sectionTensorFreeHomEquiv`. -/
+/-- The bijection of `corepresentableBySectionTensorFree` is `sectionTensorFreeHomEquiv`. -/
 theorem corepresentableBySectionTensorFree_homEquiv (I : Type (max u r))
     (F : SheafOfModules.{max u r} (ringSheafOfSite O))
     (f : (sectionTensorSheafFunctor.{u, v, max u r, u} O).obj (freeGlobalModule O I) ⟶ F) :
     (corepresentableBySectionTensorFree O I).homEquiv f = sectionTensorFreeHomEquiv O I F f := rfl
 
-/-- The identity of `𝒪^{(I)}` corresponds to the tautological global sections. -/
+/-- The identity of `𝒪^{(I)}` corresponds to the global sections of the basis. -/
 theorem corepresentableByFree_homEquiv_id (I : Type (max u r)) :
     (corepresentableByFree O I).homEquiv (𝟙 (SheafOfModules.free (R := ringSheafOfSite O) I)) =
       SheafOfModules.freeSection (R := ringSheafOfSite O) (I := I) := rfl
 
-/-- **The canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}` is an isomorphism.**  Both sides
-corepresent the functor `F ↦ (I → Γ(C, F))` and this morphism matches the identity of `𝒪^{(I)}`
-under the two bijections. -/
+/-- The canonical morphism `(⨁_I A) ⊗_A 𝒪 ⟶ 𝒪^{(I)}` is an isomorphism. -/
 theorem isIso_sectionTensorFreeHom (I : Type (max u r)) :
     IsIso (sectionTensorFreeHom O I) := by
   apply isIso_of_corepresentableBy (corepresentableBySectionTensorFree O I)
@@ -304,8 +233,8 @@ theorem isIso_sectionTensorFreeHom (I : Type (max u r)) :
   rw [corepresentableBySectionTensorFree_homEquiv, corepresentableByFree_homEquiv_id,
     sectionTensorFreeHomEquiv_sectionTensorFreeHom]
 
-/-- The bijection `sectionTensorFreeHomEquiv` is the adjunction followed by evaluating at the
-standard basis. -/
+/-- The bijection `sectionTensorFreeHomEquiv` is the adjunction, followed by the evaluation at the
+basis. -/
 theorem freeGlobalModuleHomEquiv_homEquiv (I : Type (max u r))
     (F : SheafOfModules.{max u r} (ringSheafOfSite O))
     (f : (sectionTensorSheafFunctor.{u, v, max u r, u} O).obj (freeGlobalModule O I) ⟶ F) :
@@ -314,7 +243,7 @@ theorem freeGlobalModuleHomEquiv_homEquiv (I : Type (max u r))
         ((sectionTensorSheafAdjunction.{u, v, max u r, u} O).homEquiv _ F f) =
       sectionTensorFreeHomEquiv O I F f := rfl
 
-/-- The comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` corresponds to the tautological global sections. -/
+/-- The map `freeSectionsHom` corresponds to the global sections of the basis. -/
 theorem freeGlobalModuleHomEquiv_freeSectionsHom (I : Type (max u r)) :
     freeGlobalModuleHomEquiv O I
         ((globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).obj
@@ -325,9 +254,7 @@ theorem freeGlobalModuleHomEquiv_freeSectionsHom (I : Type (max u r)) :
     (SheafOfModules.free (R := ringSheafOfSite O) I))).apply_symm_apply
       (SheafOfModules.freeSection (R := ringSheafOfSite O) (I := I))
 
-/-- The canonical map `⨁_I A ⟶ Γ(C, (⨁_I A) ⊗_A 𝒪)` followed by the global sections of
-`sectionTensorFreeHom` is the comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})`: both correspond to the
-tautological global sections. -/
+/-- The composite `⨁_I A ⟶ Γ(C, (⨁_I A) ⊗_A 𝒪) ⟶ Γ(C, 𝒪^{(I)})` is `freeSectionsHom`. -/
 theorem sectionTensorSheafUnit_comp_map_sectionTensorFreeHom (I : Type (max u r)) :
     sectionTensorSheafUnit.{u, v, max u r, u} (freeGlobalModule O I) ≫
         (globalSectionsFunctor.{u, v, max u r, max u r} (ringSheafOfSite O)).map
@@ -341,16 +268,8 @@ theorem sectionTensorSheafUnit_comp_map_sectionTensorFreeHom (I : Type (max u r)
   rw [freeGlobalModuleHomEquiv_homEquiv, freeGlobalModuleHomEquiv_freeSectionsHom,
     sectionTensorFreeHomEquiv_sectionTensorFreeHom]
 
-/-- **`Γ(C, (⨁_I A) ⊗_A 𝒪) = ⨁_I A`** on a general site, for an index set `I` such that the
-global-sections functor commutes with the coproduct of `I` copies of the structure sheaf (the
-hypothesis `hI`).  This is the free-module step of the source's proof of Stacks 07UZ; Stacks 07UZ
-itself is proved in full, with no such hypothesis, and registered, as
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf` and
-`AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`.
-
-The canonical map factors as the comparison `⨁_I A ⟶ Γ(C, 𝒪^{(I)})` through the global sections
-of the isomorphism `(⨁_I A) ⊗_A 𝒪 ≅ 𝒪^{(I)}`, and that comparison is invertible because
-`Γ(C, ⨁_{i ∈ I} 𝒪) = ⨁_{i ∈ I} A`. -/
+/-- The map `⨁_I A ⟶ Γ(C, (⨁_I A) ⊗_A 𝒪)` is an isomorphism if global sections commute with the
+coproduct of `I` copies of `𝒪`. -/
 theorem isIso_sectionTensorSheafUnit_free (I : Type (max u r))
     (hI : PreservesColimit
       (Discrete.functor (fun _ : I => SheafOfModules.unit (ringSheafOfSite O)))

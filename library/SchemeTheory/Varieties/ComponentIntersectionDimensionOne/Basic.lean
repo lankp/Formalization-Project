@@ -2,41 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ComponentIntersectionDimensionOne/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.AlgebraicGeometry.Properties
 public import Preliminaries.Topology.Dimension.DimensionLEOne
-public import Preliminaries.Topology.Irreducible.DisjointComponentLocus
 
 /-!
 # Where the irreducible components of a one-dimensional space meet
 
-On a Noetherian sober space of Krull dimension at most one, two distinct irreducible components
-meet in a *finite* set of *closed* points. Equivalently, the complement of
-`DCAG.Topology.Irreducible.disjointLocus` — the locus of points lying on at most one
-component — is finite and consists of closed points.
+In a Noetherian sober space of Krull dimension at most one, only finitely many points are on more
+than one irreducible component. The set of these points is the complement of
+`DCAG.Topology.Irreducible.disjointLocus`.
 
 ## Main results
 
-* `DCAG.ComponentIntersection.finite_compl_disjointLocus`: the complement of the disjointness locus
-  of an
-  injective enumeration of all the irreducible components is finite.
-
-## Implementation notes
-
-The closed-point statement does not need the space to be Noetherian; the finiteness statement does.
-Only `≤ 1` is assumed, so the results include the zero-dimensional case.
-
-`discreteTopology_of_finite_of_isClosed` does not assume the ambient space `T1`, unlike
-`Set.Finite.isDiscrete`.
+* `DCAG.ComponentIntersection.finite_compl_disjointLocus`: the finiteness for a finite family that
+  enumerates the irreducible components of a space.
+* `DCAG.ComponentIntersection.finite_compl_disjointLocus_irreducibleComponents`: the finiteness for
+  the irreducible components of a Noetherian scheme.
 
 ## References
 
 * [Stacks Project, Tag 09NX](https://stacks.math.columbia.edu/tag/09NX)
-* [Stacks Project, Tag 09NE](https://stacks.math.columbia.edu/tag/09NE)
 -/
 
 public section
@@ -70,9 +62,10 @@ private theorem isClosed_and_forall_not_subset_compl_disjointLocus
 
 variable [NoetherianSpace X]
 
-/-- **The locus where the irreducible components of a Noetherian sober space of Krull dimension at
-most one fail to be disjoint is finite.** -/
-public theorem finite_compl_disjointLocus (hdim : topologicalKrullDim X ≤ 1)
+/-- Let `Z` be an enumeration, without repetition, of the irreducible components of a Noetherian
+sober space of Krull dimension at most one. Then only finitely many points are on more than one of
+the sets `Z i`. -/
+theorem finite_compl_disjointLocus (hdim : topologicalKrullDim X ≤ 1)
     (hZ : ∀ i, Z i ∈ irreducibleComponents X) (hZinj : Function.Injective Z)
     (hZsurj : ∀ W ∈ irreducibleComponents X, ∃ i, Z i = W) :
     ((disjointLocus Z)ᶜ).Finite := by
@@ -85,9 +78,9 @@ section Scheme
 
 variable (X : Scheme.{u}) [IsNoetherian X]
 
-/-- **On a Noetherian scheme of dimension at most one the locus where the irreducible components
-fail to be disjoint is finite.** -/
-public theorem finite_compl_disjointLocus_irreducibleComponents
+/-- In a Noetherian scheme of dimension at most one, only finitely many points are on more than one
+irreducible component. -/
+theorem finite_compl_disjointLocus_irreducibleComponents
     (hdim : topologicalKrullDim (X : Type u) ≤ 1) :
     ((disjointLocus (Subtype.val : irreducibleComponents (X : Type u) → Set X))ᶜ).Finite := by
   have : Finite (irreducibleComponents (X : Type u)) :=

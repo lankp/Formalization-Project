@@ -60,17 +60,17 @@ theorem hasDualizingModelOn_opensRange_fromSpec_ι (K : DerivedCategory X.Module
         Scheme.Modules.restrictFunctor hV.isoSpec.inv :=
     Scheme.Modules.restrictFunctorComp hV.fromSpec U.ι ≪≫
       Functor.isoWhiskerLeft _ (Scheme.Modules.restrictFunctorComp hV.isoSpec.inv V.ι)
-  let i₁ := (Functor.mapDerivedCategoryCongr Φ).app K
-  let i₂ := ((Functor.mapDerivedCategoryCompIsoOfCompIso
+  let i₁ := (DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ Φ).app K
+  let i₂ := ((Dualizing.mapDerivedCategoryCompNatIso _ _ _
       (Iso.refl (Scheme.Modules.restrictFunctor U.ι ⋙
       Scheme.Modules.restrictFunctor V.ι ⋙
         Scheme.Modules.restrictFunctor hV.isoSpec.inv))).app K).symm
-  let i₃ := ((Functor.mapDerivedCategoryCompIsoOfCompIso
+  let i₃ := ((Dualizing.mapDerivedCategoryCompNatIso _ _ _
       (Iso.refl (Scheme.Modules.restrictFunctor V.ι ⋙
         Scheme.Modules.restrictFunctor hV.isoSpec.inv))).app
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K)).symm
   let i₄ := (Scheme.Modules.restrictFunctor hV.isoSpec.inv).mapDerivedCategory.mapIso e
-  let i₅ := (Functor.mapDerivedCategoryCompIsoOfCompIso
+  let i₅ := (Dualizing.mapDerivedCategoryCompNatIso _ _ _
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ hV.restrictIsoSpecCompIso ≪≫
       Functor.rightUnitor (tilde.functor Γ(U.toScheme, V)))).app ω
   exact i₁ ≪≫ i₂ ≪≫ i₃ ≪≫ i₄ ≪≫ i₅

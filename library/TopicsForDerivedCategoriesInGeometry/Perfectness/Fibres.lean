@@ -41,9 +41,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
 /-- **Lemma 5.9** (`lem:perf_by_fibers_of_morphism`).  Let `f : Y ⟶ X` be a finitely presented
@@ -72,7 +69,7 @@ theorem perf_of_forall_perf_pull_fibre
   obtain ⟨x, hx, hperf⟩ := h (ptsMap f q)
   -- the fibre is Noetherian
   have hF : IsNoetherianSpace (pullback f x.hom) :=
-    isNoetherian_of_isFinitePresentation B S hS B.contains_terminal (pullback.snd f x.hom).hom
+    isNoetherian_of_isFinitePresentation B S hS (pullback.snd f x.hom).hom
       (pullback f x.hom).2
       x.space.2 ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
         (IsPullback.of_hasPullback f x.hom) hf) (BaseChange.isNoetherianSpace_space x)

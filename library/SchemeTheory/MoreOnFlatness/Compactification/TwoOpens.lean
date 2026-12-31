@@ -2,73 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Compactification/TwoOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Divisors.StrictTransformComparison
-public import SchemeTheory.MoreOnFlatness.Blowup.StrictTransformImage
-public import SchemeTheory.MoreOnFlatness.Compactification.CommonAdmissibleBlowups
 public import SchemeTheory.MoreOnFlatness.Compactification.IsoNearClosure
 public import SchemeTheory.MoreOnFlatness.Compactification.ProperExtension
 public import SchemeTheory.MoreOnFlatness.Compactification.ProperSections
 public import SchemeTheory.MoreOnFlatness.Compactification.ValuativeLifts
 public import SchemeTheory.MoreOnFlatness.NagataCompactification.HasCompactification
-public import SchemeTheory.Schemes.Glueing.SpanOverBaseSeparated
+public import SchemeTheory.Schemes.Glueing.PushoutOverBase
 
 /-!
-# A compactification from two compactifiable opens with dense intersection
-
-Let `S` be a Noetherian scheme, let `f : U ⟶ S` be separated and of finite type and let
-`U = U₁ ∪ U₂` be a cover by two opens, each compactifiable over `S`, whose intersection is dense
-in `U`. Then `U` is compactifiable over `S`.
+# Compactifications of a union of two opens
 
 ## Main results
 
-* `AlgebraicGeometry.exists_separated_boundary_blowups` is the first half of the construction:
-  proper extensions of the two opens whose boundaries become disjoint after a further
-  admissible blowup.
-* `AlgebraicGeometry.hasCompactification_of_two_opens` is [Stacks, Tag 0F40].
+* `AlgebraicGeometry.hasCompactification_of_two_opens`: let `U` be separated and of finite type over
+  a Noetherian scheme `S` and the union of two opens with dense intersection. If both have a
+  compactification over `S`, then so has `U`.
 
 ## Implementation notes
 
-The argument is the one of [Stacks, Tag 0F40]. Arrange the two compactifications `Uᵢ ⊆ Xᵢ` so
-that `Uᵢ` is scheme-theoretically dense, and extend the inclusion `Uᵢ ⟶ U` to a proper
-`ψᵢ : Vᵢ ⟶ U` on an open `Vᵢ` of a blowup of `Xᵢ` ([Stacks, Tag 0F3Z]). Writing `Zᵢ` for the
-part of `Vᵢ` over the complement of `Uᵢ`, a further `Vᵢ`-admissible blowup ([Stacks, Tag 0F3V])
-makes the closures of the two pieces of the boundary disjoint.
-
-Next form `V₁₂ = V₁ ×_U V₂` and let `Z₁₂` be its scheme-theoretic image in `X₁ ×_S X₂`. The
-first projection `Z₁₂ ⟶ X₁` is an isomorphism near the part of the boundary of `V₁` lying over
-`U₂`, so [Stacks, Tag 0F3W] supplies a blowup after which that holds near the closure of that
-part; combined with the disjointness upstairs this shows `Z₁₂` misses the product of the two
-"opposite" boundary closures, which is the key emptiness. Identifying the image of the lifted
-section with a strict transform is [Stacks, Tag 0F3Y]; the two constructions of the blowup are
-matched by `DCAG.Blowup.strictTransformIso`.
-
-Gluing `U` to `Xᵢ` minus the closure of the opposite boundary gives separated finite-type
-`Wᵢ ⟶ S` containing `U` as a dense open; the gluing is `AlgebraicGeometry.SpanGlue.desc` of the
-span of the two open immersions, whose finiteness and separatedness properties are
-`AlgebraicGeometry.SpanGlue.locallyOfFiniteType_desc`,
-`AlgebraicGeometry.SpanGlue.compactSpace_glued` and
-`AlgebraicGeometry.SpanGlue.isSeparated_desc`. Then [Stacks, Tag 0F3X] puts admissible blowups
-of the `Wᵢ` inside one separated finite-type `W ⟶ S`. The emptiness above says that for a
-valuation ring over `S` with fraction field mapping into `U₁ ∩ U₂`, at least one of the two
-limits avoids its boundary, hence lifts to `Wᵢ` and therefore to `W`; so `W ⟶ S` is universally
-closed by the valuative criterion, and `U` is open and scheme-theoretically dense in it.
+`ProperExtension f W` consists of a scheme proper over `S` and an open `V` of it, with a
+proper morphism `V ⟶ U` that extends the inclusion of the open `W` of `U`.  Proper extensions `Y₁`
+and `Y₂` of the two opens are blown up until the closures of their boundaries have no common point
+in the image of the intersection in `Y₁ ×_S Y₂`.  Then `U` is glued to the complements of these
+closures, and the two schemes have admissible blowups in a common scheme, for which the valuative
+criterion holds.
 
 ## References
 
-* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
-* [Stacks Project, Tag 0F3Z](https://stacks.math.columbia.edu/tag/0F3Z)
-* [Stacks Project, Tag 0F3Y](https://stacks.math.columbia.edu/tag/0F3Y)
-* [Stacks Project, Tag 0F3X](https://stacks.math.columbia.edu/tag/0F3X)
-* [Stacks Project, Tag 0F3W](https://stacks.math.columbia.edu/tag/0F3W)
 * [Stacks Project, Tag 0F3V](https://stacks.math.columbia.edu/tag/0F3V)
-* [Stacks Project, Tag 0F3U](https://stacks.math.columbia.edu/tag/0F3U)
+* [Stacks Project, Tag 0F3W](https://stacks.math.columbia.edu/tag/0F3W)
+* [Stacks Project, Tag 0F3X](https://stacks.math.columbia.edu/tag/0F3X)
+* [Stacks Project, Tag 0F3Z](https://stacks.math.columbia.edu/tag/0F3Z)
+* [Stacks Project, Tag 0F40](https://stacks.math.columbia.edu/tag/0F40)
 -/
 
-@[expose] public noncomputable section
+noncomputable section
 
 open CategoryTheory CategoryTheory.Limits DCAG.Compactification
 
@@ -76,578 +49,422 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Proper extensions of the two opens with separated boundaries.** For each of the two
-compactifications, [Stacks, Tag 0F3Z] gives a `Uᵢ`-admissible blowup of it containing an open
-subscheme mapping properly to `U` and extending the inclusion of `Uᵢ`, and [Stacks, Tag 0F3V]
-then gives a further admissible blowup on which the closures of the two pieces of the boundary
-become disjoint. -/
-theorem exists_separated_boundary_blowups
-    {S U : Scheme.{u}} [IsNoetherian S] [CompactSpace S] [QuasiSeparatedSpace S]
-    [CompactSpace U] [QuasiSeparatedSpace U]
-    (f : U ⟶ S) [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
-    (U₁ U₂ : U.Opens) [QuasiCompact U₁.ι] [QuasiCompact U₂.ι]
-    (hcover : U₁ ⊔ U₂ = ⊤)
-    (j₁ : CompactificationOf (Over.mk (U₁.ι ≫ f)))
-    (j₂ : CompactificationOf (Over.mk (U₂.ι ≫ f))) :
-    ∃ (Y₁ Y₂ Y₁' Y₂' : Scheme.{u})
-      (b₁ : Y₁ ⟶ j₁.space) (b₂ : Y₂ ⟶ j₂.space)
-      (c₁ : Y₁' ⟶ Y₁) (c₂ : Y₂' ⟶ Y₂)
-      (V₁ : Y₁.Opens) (V₂ : Y₂.Opens)
-      (e₁ : U₁.toScheme ⟶ V₁.toScheme) (e₂ : U₂.toScheme ⟶ V₂.toScheme)
-      (p₁ : V₁.toScheme ⟶ U) (p₂ : V₂.toScheme ⟶ U),
-      DCAG.Blowup.IsAdmissibleBlowup j₁.immersion.opensRange b₁ ∧
-      IsProper b₁ ∧ IsOpenImmersion e₁ ∧
-      Set.range (e₁ ≫ V₁.ι).base = (b₁ ⁻¹ᵁ j₁.immersion.opensRange : Y₁.Opens) ∧
-      e₁ ≫ V₁.ι ≫ b₁ = j₁.immersion ∧
-      IsProper p₁ ∧ e₁ ≫ p₁ = U₁.ι ∧ p₁ ≫ f = V₁.ι ≫ b₁ ≫ j₁.toBase ∧
-      DCAG.Blowup.IsAdmissibleBlowup j₂.immersion.opensRange b₂ ∧
-      IsProper b₂ ∧ IsOpenImmersion e₂ ∧
-      Set.range (e₂ ≫ V₂.ι).base = (b₂ ⁻¹ᵁ j₂.immersion.opensRange : Y₂.Opens) ∧
-      e₂ ≫ V₂.ι ≫ b₂ = j₂.immersion ∧
-      IsProper p₂ ∧ e₂ ≫ p₂ = U₂.ι ∧ p₂ ≫ f = V₂.ι ≫ b₂ ≫ j₂.toBase ∧
-      DCAG.Blowup.IsAdmissibleBlowup V₁ c₁ ∧
-      Disjoint (closure (c₁.base ⁻¹' (V₁.ι.base '' (p₁.base ⁻¹' ((U₁ : Set U)ᶜ)))))
-        (closure (c₁.base ⁻¹' (V₁.ι.base '' (p₁.base ⁻¹' ((U₂ : Set U)ᶜ))))) ∧
-      DCAG.Blowup.IsAdmissibleBlowup V₂ c₂ ∧
-      Disjoint (closure (c₂.base ⁻¹' (V₂.ι.base '' (p₂.base ⁻¹' ((U₁ : Set U)ᶜ)))))
-        (closure (c₂.base ⁻¹' (V₂.ι.base '' (p₂.base ⁻¹' ((U₂ : Set U)ᶜ))))) := by
-  have : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian f
-  obtain ⟨Y₁, b₁, V₁, e₁, p₁, hb₁, he₁open, hrange₁, hcomm₁, hp₁, he₁, hbase₁⟩ :=
-    exists_isAdmissibleBlowup_properExtension f U₁ j₁
-  obtain ⟨Y₂, b₂, V₂, e₂, p₂, hb₂, he₂open, hrange₂, hcomm₂, hp₂, he₂, hbase₂⟩ :=
-    exists_isAdmissibleBlowup_properExtension f U₂ j₂
-  have : IsProper b₁ := isProper_of_isAdmissibleBlowup j₁.immersion.opensRange b₁ hb₁
-  have : IsProper b₂ := isProper_of_isAdmissibleBlowup j₂.immersion.opensRange b₂ hb₂
-  have : CompactSpace j₁.space := (quasiCompact_iff_compactSpace j₁.toBase).mp inferInstance
-  have : CompactSpace j₂.space := (quasiCompact_iff_compactSpace j₂.toBase).mp inferInstance
-  have : QuasiSeparatedSpace j₁.space := quasiSeparatedSpace_of_quasiSeparated j₁.toBase
-  have : QuasiSeparatedSpace j₂.space := quasiSeparatedSpace_of_quasiSeparated j₂.toBase
-  have : CompactSpace Y₁ := (quasiCompact_iff_compactSpace (b₁ ≫ j₁.toBase)).mp inferInstance
-  have : CompactSpace Y₂ := (quasiCompact_iff_compactSpace (b₂ ≫ j₂.toBase)).mp inferInstance
-  have : QuasiSeparatedSpace Y₁ := quasiSeparatedSpace_of_quasiSeparated (b₁ ≫ j₁.toBase)
-  have : QuasiSeparatedSpace Y₂ := quasiSeparatedSpace_of_quasiSeparated (b₂ ≫ j₂.toBase)
-  obtain ⟨Y₁', c₁, hc₁, hdisj₁⟩ :=
-    blowup_separates_proper_preimages_of_open_complements (S := S) (U := U) (Y := Y₁)
-      V₁ p₁ hp₁ U₁ U₂ hcover
-  obtain ⟨Y₂', c₂, hc₂, hdisj₂⟩ :=
-    blowup_separates_proper_preimages_of_open_complements (S := S) (U := U) (Y := Y₂)
-      V₂ p₂ hp₂ U₁ U₂ hcover
-  exact ⟨Y₁, Y₂, Y₁', Y₂', b₁, b₂, c₁, c₂, V₁, V₂, e₁, e₂, p₁, p₂,
-    hb₁, inferInstance, he₁open, hrange₁, hcomm₁, hp₁, he₁, hbase₁,
-    hb₂, inferInstance, he₂open, hrange₂, hcomm₂, hp₂, he₂, hbase₂,
-    hc₁, hdisj₁, hc₂, hdisj₂⟩
+variable {S U : Scheme.{u}}
 
+/-- A scheme proper over `S` and an open `opens` of it, with a proper morphism `opens ⟶ U` over `S`
+that extends the inclusion of the open `W` of `U`. -/
+private structure ProperExtension (f : U ⟶ S) (W : U.Opens) where
+  /-- The scheme proper over `S`. -/
+  space : Scheme.{u}
+  /-- The structure morphism. -/
+  toBase : space ⟶ S
+  [isProper_toBase : IsProper toBase]
+  /-- The open on which the morphism to `U` is defined. -/
+  opens : space.Opens
+  /-- The inclusion of `W`. -/
+  incl : W.toScheme ⟶ opens.toScheme
+  [isOpenImmersion_incl : IsOpenImmersion incl]
+  /-- The proper morphism to `U`. -/
+  proj : opens.toScheme ⟶ U
+  [isProper_proj : IsProper proj]
+  incl_proj : incl ≫ proj = W.ι
+  proj_comp : proj ≫ f = opens.ι ≫ toBase
 
-/-- A proper extension `p : V ⟶ U` of the open `W ⊆ U` over `S`, trimmed to the open `T` of the
-ambient scheme away from the closure of the boundary, gives a section `W ⟶ T` whose graph is a
-closed immersion into the fibre product `U ×_S T`. -/
-private theorem exists_closedImmersion_of_trimmed_section {S U Y : Scheme.{u}}
-    (f : U ⟶ S) (q : Y ⟶ S) [IsSeparated q] (W : U.Opens) (V T : Y.Opens)
-    (e : W.toScheme ⟶ V.toScheme) [IsOpenImmersion e]
-    (p : V.toScheme ⟶ U) [IsProper p] (he : e ≫ p = W.ι) (h : p ≫ f = V.ι ≫ q)
-    (hT : (T : Set Y) = (closure (V.ι.base '' (p.base ⁻¹' ((W : Set U)ᶜ))))ᶜ) :
-    ∃ (g : W.toScheme ⟶ T.toScheme) (_ : IsOpenImmersion g) (_ : g ≫ T.ι = e ≫ V.ι)
-      (hglue : W.ι ≫ f = g ≫ T.ι ≫ q), IsClosedImmersion (pullback.lift W.ι g hglue) := by
-  have hsec := section_range_disjoint_boundary_closure W V e p he
-  have hrange : Set.range (e ≫ V.ι).base ⊆ Set.range T.ι := fun x hx => by
-    simpa [Scheme.Opens.range_ι, hT] using Set.disjoint_left.mp hsec hx
-  obtain ⟨hET, hTW⟩ : Set.range e.base ⊆ Set.range (V.ι ⁻¹ᵁ T).ι ∧ V.ι ⁻¹ᵁ T ≤ p ⁻¹ᵁ W := by
-    obtain rfl : T = ⟨_, isClosed_closure.isOpen_compl⟩ := SetLike.coe_injective hT
-    exact ⟨(section_closedImmersion_away_from_boundary W V e p he hsec).1,
-      open_compl_closure_boundary_le_preimage W V p⟩
-  have hg := IsOpenImmersion.lift_fac _ _ hrange
-  have hglue : W.ι ≫ f = IsOpenImmersion.lift T.ι _ hrange ≫ T.ι ≫ q := by
-    rw [← Category.assoc, hg, Category.assoc, ← h, ← Category.assoc, he]
-  exact ⟨_, inferInstance, hg, hglue,
-    section_closedImmersion_in_fiberProduct f q W V T e p he h _ hg hglue hET hTW⟩
+namespace ProperExtension
 
-/-- **Stacks Project, Tag 0F40.** A separated finite-type scheme over a Noetherian base has a
-compactification as soon as it is covered by two compactifiable open subschemes whose
-intersection is dense. -/
+attribute [instance] isProper_toBase isOpenImmersion_incl isProper_proj
+
+variable {f : U ⟶ S} {W : U.Opens} (E : ProperExtension f W)
+
+/-- The points of a proper extension over a subset of `U`. -/
+private def pointsOver (C : Set U) : Set E.space := E.opens.ι '' (E.proj ⁻¹' C)
+
+private theorem ι_mem_pointsOver {x : E.opens.toScheme} {C : Set U} :
+    E.opens.ι x ∈ E.pointsOver C ↔ E.proj x ∈ C :=
+  E.opens.ι.isOpenEmbedding.injective.mem_set_image
+
+/-- The proper extension given by a blowup that is an isomorphism over `opens`. -/
+private abbrev transport {Y : Scheme.{u}} (c : Y ⟶ E.space) [IsProper c] [IsIso (c ∣_ E.opens)] :
+    ProperExtension f W where
+  space := Y
+  toBase := c ≫ E.toBase
+  opens := c ⁻¹ᵁ E.opens
+  incl := E.incl ≫ inv (c ∣_ E.opens)
+  proj := (c ∣_ E.opens) ≫ E.proj
+  incl_proj := by simp [E.incl_proj]
+  proj_comp := by rw [Category.assoc, E.proj_comp, ← Category.assoc, morphismRestrict_ι,
+    Category.assoc]
+
+private theorem transport_pointsOver {Y : Scheme.{u}} (c : Y ⟶ E.space) [IsProper c]
+    [IsIso (c ∣_ E.opens)] (C : Set U) : (E.transport c).pointsOver C = c ⁻¹' E.pointsOver C := by
+  have h (x : (c ⁻¹ᵁ E.opens).toScheme) :
+      E.opens.ι ((c ∣_ E.opens) x) = c ((c ⁻¹ᵁ E.opens).ι x) := by
+    rw [← Scheme.Hom.comp_apply, morphismRestrict_ι, Scheme.Hom.comp_apply]
+  ext x
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact ⟨_, hx, h x⟩
+  · rintro ⟨v, hv, hvx⟩
+    have hx : c x ∈ E.opens := hvx ▸ v.2
+    refine ⟨⟨x, hx⟩, ?_, rfl⟩
+    change E.proj ((c ∣_ E.opens) ⟨x, hx⟩) ∈ C
+    rwa [show (c ∣_ E.opens) ⟨x, hx⟩ = v from
+      E.opens.ι.isOpenEmbedding.injective ((h _).trans hvx.symm)]
+
+/-- The complement of the closure of the points that do not lie over `W`. -/
+private def trim : E.space.Opens :=
+  ⟨(closure (E.pointsOver (W : Set U)ᶜ))ᶜ, isClosed_closure.isOpen_compl⟩
+
+/-- The inclusion of `W` in `trim`. -/
+private def trimIncl : W.toScheme ⟶ E.trim.toScheme :=
+  IsOpenImmersion.lift E.trim.ι (E.incl ≫ E.opens.ι) (by
+    rw [Scheme.Opens.range_ι]
+    exact Set.disjoint_left.mp (DCAG.Compactification.section_range_disjoint_boundary_closure W
+      E.opens E.incl E.proj E.incl_proj))
+
+private theorem trimIncl_ι : E.trimIncl ≫ E.trim.ι = E.incl ≫ E.opens.ι :=
+  IsOpenImmersion.lift_fac _ _ _
+
+private instance : IsOpenImmersion E.trimIncl :=
+  inferInstanceAs (IsOpenImmersion (IsOpenImmersion.lift _ _ _))
+
+/-- The scheme `U` and the complement of the closure of the boundary, glued along `W`, are separated
+and of finite type over `S`. -/
+private theorem exists_glued [IsNoetherian S] [LocallyOfFiniteType f] [QuasiCompact f]
+    [IsSeparated f] :
+    ∃ (X : Scheme.{u}) (F : X ⟶ S) (i : U ⟶ X) (t : E.trim.toScheme ⟶ X),
+      LocallyOfFiniteType F ∧ QuasiCompact F ∧ IsSeparated F ∧ IsOpenImmersion i ∧ i ≫ F = f ∧
+        t ≫ F = E.trim.ι ≫ E.toBase ∧ W.ι ≫ i = E.trimIncl ≫ t := by
+  have := DCAG.Compactification.isNoetherian_of_isProper E.toBase
+  have := (quasiCompact_iff_compactSpace f).mp inferInstance
+  have := (quasiCompact_iff_compactSpace E.trim.ι).mp inferInstance
+  have h : W.ι ≫ f = E.trimIncl ≫ E.trim.ι ≫ E.toBase := by
+    rw [← Category.assoc, E.trimIncl_ι, Category.assoc, ← E.proj_comp, ← Category.assoc,
+      E.incl_proj]
+  have hT : E.opens.ι ⁻¹ᵁ E.trim ≤ E.proj ⁻¹ᵁ W := fun x hx ↦ by
+    by_contra hW
+    exact hx (subset_closure (E.ι_mem_pointsOver.mpr hW))
+  obtain ⟨X, i, t, F, hi, -, hF, hF', hF'', hit, hiF, htF⟩ :=
+    exists_glued_of_isClosedImmersion_lift f (E.trim.ι ≫ E.toBase) W.ι E.trimIncl h
+      (DCAG.Compactification.isClosedImmersion_lift_of_section f E.toBase W E.opens E.trim E.incl
+        E.proj E.incl_proj E.proj_comp E.trimIncl E.trimIncl_ι h hT)
+  exact ⟨X, F, i, t, hF, hF', hF'', hi, hiF, htF, hit⟩
+
+/-- An open with a compactification has a proper extension. -/
+private theorem nonempty_of_hasCompactification [CompactSpace S] [QuasiSeparatedSpace S]
+    [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [QuasiCompact W.ι]
+    (h : HasCompactification (W.ι ≫ f)) : Nonempty (ProperExtension f W) := by
+  obtain ⟨j, -⟩ := h
+  obtain ⟨Y, b, V, e, p, hb, _, -, -, _, he, hp⟩ :=
+    exists_isAdmissibleBlowup_properExtension f W j
+  have := isProper_of_isAdmissibleBlowup _ b hb
+  exact ⟨{ space := Y, toBase := b ≫ j.toBase, opens := V, incl := e, proj := p
+           incl_proj := he, proj_comp := hp }⟩
+
+include E in
+/-- Let `U` be the union of the opens `U₁` and `U₂`.  Some blowup of a proper extension has disjoint
+closures of the sets of points that do not lie over `U₁` and over `U₂`. -/
+private theorem exists_disjoint_closure_pointsOver [IsNoetherian S] [LocallyOfFiniteType f]
+    [QuasiCompact f] [IsSeparated f] {U₁ U₂ : U.Opens} (hU : U₁ ⊔ U₂ = ⊤) :
+    ∃ E' : ProperExtension f W,
+      Disjoint (closure (E'.pointsOver (U₁ : Set U)ᶜ)) (closure (E'.pointsOver (U₂ : Set U)ᶜ)) := by
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  have := (quasiCompact_iff_compactSpace f).mp inferInstance
+  have := quasiSeparatedSpace_of_quasiSeparated f
+  have := DCAG.Compactification.isNoetherian_of_isProper E.toBase
+  obtain ⟨Y, c, hc, h⟩ :=
+    DCAG.Compactification.blowup_separates_proper_preimages_of_open_complements (S := S)
+      E.opens E.proj inferInstance U₁ U₂ hU
+  have := isProper_of_isAdmissibleBlowup _ c hc
+  have := isIso_morphismRestrict_of_isAdmissibleBlowup _ c hc
+  refine ⟨E.transport c, ?_⟩
+  rw [transport_pointsOver, transport_pointsOver]
+  exact h
+
+/-- The points of a proper extension over an open `O` of `U`, as an open subscheme. -/
+private def overOpens (O : U.Opens) : E.space.Opens := E.opens.ι ''ᵁ (E.proj ⁻¹ᵁ O)
+
+private theorem overOpens_le (O : U.Opens) : E.overOpens O ≤ E.opens := by
+  rintro _ ⟨x, -, rfl⟩
+  exact x.2
+
+/-- The morphism from the points over `O` to `O`. -/
+private theorem exists_overOpens_hom (O : U.Opens) :
+    ∃ r : (E.overOpens O).toScheme ⟶ O.toScheme,
+      r ≫ O.ι = E.space.homOfLE (E.overOpens_le O) ≫ E.proj := by
+  have h : Set.range (E.space.homOfLE (E.overOpens_le O) ≫ E.proj).base ⊆ Set.range O.ι.base := by
+    rintro _ ⟨x, rfl⟩
+    rw [Scheme.Opens.range_ι]
+    obtain ⟨y, hy, hyx⟩ := x.2
+    have : E.space.homOfLE (E.overOpens_le O) x = y :=
+      E.opens.ι.isOpenEmbedding.injective (by
+        rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
+        exact hyx.symm)
+    change E.proj (E.space.homOfLE (E.overOpens_le O) x) ∈ O
+    rwa [this]
+  exact ⟨IsOpenImmersion.lift O.ι _ h, IsOpenImmersion.lift_fac _ _ _⟩
+
+end ProperExtension
+
+/-- Let `I` be a centre on `Y₁` with support outside `V`, and let `s₀ : W ⟶ Y₁ ×_S Y₂` with first
+component in `V` lift to `s : W ⟶ Bl_I Y₁ ×_S Y₂`.  If the strict transform of the image of `s₀` is
+isomorphic to the blowup over `N`, then so is the image of `s`. -/
+private theorem isIso_imageι_comp_fst_restrict {Y₁ Y₂ W : Scheme.{u}} (q₁ : Y₁ ⟶ S) (q₂ : Y₂ ⟶ S)
+    (V : Y₁.Opens) (I : Y₁.IdealSheafData) (hI : Disjoint (V : Set Y₁) (I.support : Set Y₁))
+    (s₀ : W ⟶ pullback q₁ q₂) [QuasiCompact s₀] (s : W ⟶ pullback (blowUpToBase I ≫ q₁) q₂)
+    (hV : Set.range (s₀ ≫ pullback.fst q₁ q₂).base ⊆ (V : Set Y₁))
+    (h₁ : s ≫ pullback.fst _ _ ≫ blowUpToBase I = s₀ ≫ pullback.fst _ _)
+    (h₂ : s ≫ pullback.snd _ _ = s₀ ≫ pullback.snd _ _) (N : (blowUp I).Opens)
+    [IsIso (strictTransformToBlowUp (s₀.imageι ≫ pullback.fst q₁ q₂) I ∣_ N)] :
+    IsIso ((s.imageι ≫ pullback.fst (blowUpToBase I ≫ q₁) q₂) ∣_ N) := by
+  obtain ⟨j, a, hj, -, ha⟩ := DCAG.Blowup.exists_iso_image_strictTransform_of_centre q₁ q₂ V
+    (blowUpToBase I) s₀ s hV h₁ h₂ I (blowUpIso I) (blowUpIso_hom_blowUpToBase I) hI
+  let P := s₀.imageι ≫ pullback.fst q₁ q₂
+  have hP : strictTransformToBlowUp P I ≫ (blowUpIso I).hom =
+      (DCAG.Blowup.strictTransformIso P I).hom ≫ DCAG.Blowup.strictTransformMap P I := by
+    rw [DCAG.Blowup.strictTransformIso_hom_strictTransformMap]
+    simp only [strictTransformToBlowUp, Category.assoc]
+  have hj' : j ≫ pullback.fst (blowUpToBase I ≫ q₁) q₂ =
+      (DCAG.Blowup.strictTransformIso P I).inv ≫ strictTransformToBlowUp P I := by
+    rw [← cancel_mono (blowUpIso I).hom, Category.assoc, hj, Category.assoc, hP,
+      Iso.inv_hom_id_assoc]
+    rfl
+  have h : s.imageι ≫ pullback.fst (blowUpToBase I ≫ q₁) q₂ =
+      (a ≪≫ (DCAG.Blowup.strictTransformIso P I).symm).hom ≫ strictTransformToBlowUp P I := by
+    rw [← ha, Category.assoc, hj', Iso.trans_hom, Iso.symm_hom, Category.assoc]
+  rw [h]
+  exact DCAG.Compactification.isIso_restrict_of_iso_over _ _ _
+
+/-- Let `Y₁` and `Y₂` be proper over the Noetherian scheme `S`, `W ≤ V` opens of `Y₁`, `m : W ⟶ Y₂`
+a morphism over `S` and `B ⊆ W` closed in `V`.  After a `V`-admissible blowup of `Y₁`, the image of
+`W` in `Y₁ ×_S Y₂` is isomorphic to `Y₁` over a neighbourhood of the closure of `B`. -/
+private theorem exists_isAdmissibleBlowup_isIso_image [IsNoetherian S] {Y₁ Y₂ : Scheme.{u}}
+    (q₁ : Y₁ ⟶ S) (q₂ : Y₂ ⟶ S) [IsProper q₁] [IsProper q₂] {V W : Y₁.Opens} (hWV : W ≤ V)
+    (m : W.toScheme ⟶ Y₂) (hm : W.ι ≫ q₁ = m ≫ q₂) {B : Set Y₁} (hBW : B ⊆ W)
+    (hB : IsClosed (V.ι.base ⁻¹' B)) :
+    ∃ (Y : Scheme.{u}) (d : Y ⟶ Y₁), DCAG.Blowup.IsAdmissibleBlowup V d ∧
+      ∀ (l : W.toScheme ⟶ Y) (_ : l ≫ d = W.ι) (h : l ≫ d ≫ q₁ = m ≫ q₂), ∃ N : Y.Opens,
+        closure (d ⁻¹' B) ⊆ N ∧
+          IsIso (((pullback.lift l m h).imageι ≫ pullback.fst (d ≫ q₁) q₂) ∣_ N) := by
+  have := DCAG.Compactification.isNoetherian_of_isProper q₁
+  let s₀ := pullback.lift W.ι m hm
+  have : QuasiCompact (s₀ ≫ pullback.fst q₁ q₂) := by
+    rw [pullback.lift_fst]
+    infer_instance
+  have : QuasiCompact s₀ := QuasiCompact.of_comp s₀ (pullback.fst q₁ q₂)
+  have : IsIso ((s₀.imageι ≫ pullback.fst q₁ q₂) ∣_ W) :=
+    isIso_morphismRestrict_imageι_comp_of_section _ W
+      ((TopologicalSpace.NoetherianSpace.isCompact _).isRetrocompact W.2) s₀
+      (pullback.lift_fst _ _ _)
+  have := (quasiCompact_iff_compactSpace (s₀.imageι ≫ pullback.fst q₁ q₂)).mp inferInstance
+  have := quasiSeparatedSpace_of_quasiSeparated (s₀.imageι ≫ pullback.fst q₁ q₂)
+  obtain ⟨I, hI, hIV, N, hN, _⟩ :=
+    exists_isAdmissibleBlowup_strictTransform_isIso_near_closure (s₀.imageι ≫ pullback.fst q₁ q₂) V
+      (TopologicalSpace.NoetherianSpace.isCompact _) B hB
+      ⟨W, hWV, hBW, inferInstance⟩
+  refine ⟨_, blowUpToBase I, (DCAG.Blowup.isAdmissibleBlowup_iff V _).mpr
+    ⟨I, hI, hIV, Iso.refl _, Category.id_comp _⟩, fun l hl h ↦ ⟨N, hN, ?_⟩⟩
+  refine isIso_imageι_comp_fst_restrict q₁ q₂ V I hIV s₀ _ ?_ ?_ ?_ N
+  · rw [pullback.lift_fst]
+    rintro _ ⟨x, rfl⟩
+    exact hWV x.2
+  · rw [pullback.lift_fst_assoc, pullback.lift_fst, hl]
+  · rw [pullback.lift_snd, pullback.lift_snd]
+
+namespace ProperExtension
+
+variable {f : U ⟶ S} {U₁ U₂ : U.Opens}
+
+/-- Let `E₁` and `E₂` be proper extensions of `U₁` and `U₂`.  A point of `U₁ ∩ U₂` with values in
+the fraction field of a valuation ring extends to morphisms from the spectrum of the valuation ring
+to `E₁` and `E₂`.  The two are compatible if one of these maps the closed point to `trim`. -/
+private def Compatible (E₁ : ProperExtension f U₁) (E₂ : ProperExtension f U₂) : Prop :=
+  ∀ (D : ValuativeCommSq E₁.toBase) (g₁ : Spec (.of D.K) ⟶ U₁.toScheme)
+    (g₂ : Spec (.of D.K) ⟶ U₂.toScheme) (h₁ : Spec (.of D.R) ⟶ E₁.space)
+    (h₂ : Spec (.of D.R) ⟶ E₂.space), g₁ ≫ U₁.ι = g₂ ≫ U₂.ι →
+    Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ h₁ = g₁ ≫ E₁.incl ≫ E₁.opens.ι →
+    Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ h₂ = g₂ ≫ E₂.incl ≫ E₂.opens.ι →
+    h₁ ≫ E₁.toBase = h₂ ≫ E₂.toBase →
+    h₁ (IsLocalRing.closedPoint D.R) ∈ E₁.trim ∨ h₂ (IsLocalRing.closedPoint D.R) ∈ E₂.trim
+
+/-- The morphism from the points of `E₁` over `U₂` to a blowup of `E₁`. -/
+private def blowUpSection (E₁ : ProperExtension f U₁) {Y : Scheme.{u}} (d : Y ⟶ E₁.space)
+    [IsIso (d ∣_ E₁.opens)] : (E₁.overOpens U₂).toScheme ⟶ Y :=
+  E₁.space.homOfLE (E₁.overOpens_le U₂) ≫ inv (d ∣_ E₁.opens) ≫ (d ⁻¹ᵁ E₁.opens).ι
+
+private theorem blowUpSection_comp (E₁ : ProperExtension f U₁) {Y : Scheme.{u}}
+    (d : Y ⟶ E₁.space) [IsIso (d ∣_ E₁.opens)] :
+    E₁.blowUpSection (U₂ := U₂) d ≫ d = (E₁.overOpens U₂).ι := by
+  simp only [blowUpSection, Category.assoc, ← morphismRestrict_ι, IsIso.inv_hom_id_assoc,
+    Scheme.homOfLE_ι]
+
+private theorem ι_homOfLE (E : ProperExtension f U₁) (O : U.Opens) (w : (E.overOpens O).toScheme) :
+    E.opens.ι (E.space.homOfLE (E.overOpens_le O) w) = (E.overOpens O).ι w := by
+  rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
+
+private theorem pointsOver_compl_subset (E : ProperExtension f U₁) (hU : U₁ ⊔ U₂ = ⊤) :
+    E.pointsOver (U₁ : Set U)ᶜ ⊆ E.overOpens U₂ := by
+  rintro _ ⟨x, hx, rfl⟩
+  have h : E.proj x ∈ U₁ ⊔ U₂ := hU ▸ trivial
+  exact ⟨x, h.resolve_left hx, rfl⟩
+
+/-- A point of `U₁ ∩ U₂` gives a point of `E₁` over `U₂`. -/
+private theorem exists_lift_overOpens (E : ProperExtension f U₁) {T : Scheme.{u}}
+    {r : (E.overOpens U₂).toScheme ⟶ U₂.toScheme}
+    (hr : r ≫ U₂.ι = E.space.homOfLE (E.overOpens_le U₂) ≫ E.proj) (g₁ : T ⟶ U₁.toScheme)
+    (g₂ : T ⟶ U₂.toScheme) (hg : g₁ ≫ U₁.ι = g₂ ≫ U₂.ι) :
+    ∃ g : T ⟶ (E.overOpens U₂).toScheme,
+      g ≫ E.space.homOfLE (E.overOpens_le U₂) = g₁ ≫ E.incl ∧ g ≫ r = g₂ := by
+  have h : Set.range (g₁ ≫ E.incl ≫ E.opens.ι).base ⊆ Set.range (E.overOpens U₂).ι.base := by
+    rintro _ ⟨x, rfl⟩
+    rw [Scheme.Opens.range_ι]
+    refine ⟨E.incl (g₁ x), ?_, rfl⟩
+    change E.proj (E.incl (g₁ x)) ∈ U₂
+    rw [← Scheme.Hom.comp_apply, E.incl_proj, ← Scheme.Hom.comp_apply, hg]
+    exact (g₂ x).2
+  have h₁ : IsOpenImmersion.lift (E.overOpens U₂).ι _ h ≫ E.space.homOfLE (E.overOpens_le U₂) =
+      g₁ ≫ E.incl := by
+    rw [← cancel_mono E.opens.ι, Category.assoc, Scheme.homOfLE_ι, IsOpenImmersion.lift_fac,
+      Category.assoc]
+  refine ⟨_, h₁, ?_⟩
+  rw [← cancel_mono U₂.ι, Category.assoc, hr, reassoc_of% h₁, E.incl_proj, hg]
+
+/-- Suppose that the image of the points of `E₁` over `U₂` in the product of a blowup `Y` of `E₁`
+with `E₂` is isomorphic to `Y` near the closure of the boundary of `E₁`.  If in `E₂` the closures of
+the sets of points that do not lie over `U₁` and over `U₂` are disjoint, then in this image the
+inverse images of the closures of the two boundaries are disjoint. -/
+private theorem disjoint_preimage_closure (E₁ : ProperExtension f U₁) (E₂ : ProperExtension f U₂)
+    (hU : U₁ ⊔ U₂ = ⊤) (hE₂ : Disjoint (closure (E₂.pointsOver (U₁ : Set U)ᶜ))
+      (closure (E₂.pointsOver (U₂ : Set U)ᶜ))) {Y : Scheme.{u}} (d : Y ⟶ E₁.space)
+    [IsIso (d ∣_ E₁.opens)] {r : (E₁.overOpens U₂).toScheme ⟶ U₂.toScheme}
+    (hr : r ≫ U₂.ι = E₁.space.homOfLE (E₁.overOpens_le U₂) ≫ E₁.proj)
+    (h : E₁.blowUpSection d ≫ d ≫ E₁.toBase = (r ≫ E₂.incl ≫ E₂.opens.ι) ≫ E₂.toBase)
+    (N : Y.Opens) (hN : closure (d ⁻¹' E₁.pointsOver (U₁ : Set U)ᶜ) ⊆ N)
+    [IsIso (((pullback.lift _ _ h).imageι ≫ pullback.fst _ _) ∣_ N)] :
+    Disjoint (((pullback.lift _ _ h).imageι ≫ pullback.fst _ _) ⁻¹'
+        closure (d ⁻¹' E₁.pointsOver (U₁ : Set U)ᶜ))
+      (((pullback.lift _ _ h).imageι ≫ pullback.snd _ _) ⁻¹'
+        closure (E₂.pointsOver (U₂ : Set U)ᶜ)) := by
+  have hl (w) : ((pullback.lift _ _ h).imageι ≫ pullback.fst _ _)
+      ((pullback.lift _ _ h).toImage w) = E₁.blowUpSection d w := by
+    rw [← Scheme.Hom.comp_apply, Scheme.Hom.toImage_imageι_assoc, pullback.lift_fst]
+  have hd (w) : d (E₁.blowUpSection (U₂ := U₂) d w) = (E₁.overOpens U₂).ι w := by
+    rw [← Scheme.Hom.comp_apply, E₁.blowUpSection_comp]
+  refine DCAG.Compactification.disjoint_image_boundaries_of_isIso_near_closure _ _
+    (pullback.lift _ _ h).toImage N _ (E₂.pointsOver (U₁ : Set U)ᶜ) _ hN (fun x hx ↦ ?_)
+    (fun w hw ↦ subset_closure ?_) hE₂
+  · have hxW := E₁.pointsOver_compl_subset hU hx
+    refine ⟨⟨d x, hxW⟩, (hl _).trans ?_⟩
+    exact DCAG.Compactification.injOn_preimage_of_isIso_restrict d E₁.opens
+      (E₁.overOpens_le U₂ ((hd ⟨d x, hxW⟩).symm ▸ hxW)) (E₁.overOpens_le U₂ hxW) (hd _)
+  · have hw' : (E₁.overOpens U₂).ι w ∈ E₁.pointsOver (U₁ : Set U)ᶜ := by
+      rw [← hd w, ← hl w]
+      exact hw
+    rw [← E₁.ι_homOfLE, E₁.ι_mem_pointsOver] at hw'
+    change ((pullback.lift _ _ h).imageι ≫ pullback.snd _ _) ((pullback.lift _ _ h).toImage w) ∈ _
+    rw [← Scheme.Hom.comp_apply, Scheme.Hom.toImage_imageι_assoc, pullback.lift_snd,
+      Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, E₂.ι_mem_pointsOver, ← Scheme.Hom.comp_apply,
+      E₂.incl_proj, ← Scheme.Hom.comp_apply, hr]
+    exact hw'
+
+/-- Suppose that in `E₂` the closures of the sets of points that do not lie over `U₁` and over `U₂`
+are disjoint.  Then some blowup of `E₁` is compatible with `E₂`. -/
+private theorem exists_compatible [IsNoetherian S] (E₁ : ProperExtension f U₁)
+    (E₂ : ProperExtension f U₂) (hU : U₁ ⊔ U₂ = ⊤)
+    (hE₂ : Disjoint (closure (E₂.pointsOver (U₁ : Set U)ᶜ))
+      (closure (E₂.pointsOver (U₂ : Set U)ᶜ))) :
+    ∃ E : ProperExtension f U₁, E.Compatible E₂ := by
+  obtain ⟨r, hr⟩ := E₁.exists_overOpens_hom U₂
+  have hm : (E₁.overOpens U₂).ι ≫ E₁.toBase = (r ≫ E₂.incl ≫ E₂.opens.ι) ≫ E₂.toBase := by
+    simp only [Category.assoc, ← E₂.proj_comp, reassoc_of% E₂.incl_proj, reassoc_of% hr,
+      E₁.proj_comp, Scheme.homOfLE_ι_assoc]
+  obtain ⟨Y, d, hd, hY⟩ := exists_isAdmissibleBlowup_isIso_image E₁.toBase E₂.toBase
+    (E₁.overOpens_le U₂) _ hm (E₁.pointsOver_compl_subset hU) (by
+      rw [pointsOver, Set.preimage_image_eq _ E₁.opens.ι.isOpenEmbedding.injective]
+      exact U₁.isOpen.isClosed_compl.preimage E₁.proj.continuous)
+  have := isProper_of_isAdmissibleBlowup _ d hd
+  have := isIso_morphismRestrict_of_isAdmissibleBlowup _ d hd
+  obtain ⟨N, hN, _⟩ := hY (E₁.blowUpSection d) (E₁.blowUpSection_comp d)
+    (by rw [reassoc_of% E₁.blowUpSection_comp d, hm])
+  refine ⟨E₁.transport d, fun D g₁ g₂ h₁ h₂ hg hg₁ hg₂ hb ↦ ?_⟩
+  obtain ⟨g, hgi, hgr⟩ := E₁.exists_lift_overOpens hr g₁ g₂ hg
+  by_contra hnot
+  obtain ⟨hn₁, hn₂⟩ := not_or.mp hnot
+  refine DCAG.Compactification.valuative_pair_not_in_disjoint_image_boundaries _ _ _ _ _
+    (disjoint_preimage_closure E₁ E₂ hU hE₂ d hr _ N hN) D g h₁ h₂ hb ?_ ?_
+    ⟨by simpa only [trim, transport_pointsOver] using not_not.mp hn₁, not_not.mp hn₂⟩
+  · rw [hg₁, pullback.lift_fst, blowUpSection, reassoc_of% hgi, Category.assoc]
+  · rw [hg₂, pullback.lift_snd, reassoc_of% hgr]
+
+/-- A point of `W` with values in the fraction field of a valuation ring extends to a morphism from
+the spectrum of the valuation ring to a proper extension. -/
+private theorem exists_extension (E : ProperExtension f U₁) {X : Scheme.{u}} {F : X ⟶ S}
+    (D : ValuativeCommSq F) (g : Spec (.of D.K) ⟶ U₁.toScheme)
+    (hg : g ≫ U₁.ι ≫ f = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂) :
+    ∃ h : Spec (.of D.R) ⟶ E.space, h ≫ E.toBase = D.i₂ ∧
+      Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ h = g ≫ E.incl ≫ E.opens.ι := by
+  obtain ⟨l⟩ := DCAG.Compactification.nonempty_liftStruct_of_isProper E.toBase
+    { R := D.R, K := D.K, i₁ := g ≫ E.incl ≫ E.opens.ι, i₂ := D.i₂
+      commSq := ⟨by
+        rw [← hg, Category.assoc, Category.assoc, ← E.proj_comp, reassoc_of% E.incl_proj]⟩ }
+  exact ⟨l.l, l.fac_right, l.fac_left⟩
+
+/-- Let `X` be `U` glued to `trim` along `W`, `b : X' ⟶ X` proper and `X' ⟶ Z` a morphism over `S`,
+compatible with morphisms from `U`.  A valuative square for `Z` with generic point in `W` has a lift
+if the extension to `E` maps the closed point to `trim`. -/
+private theorem nonempty_liftStruct_of_mem_trim (E : ProperExtension f U₁) {X X' Z : Scheme.{u}}
+    {F₁ : X ⟶ S} {F : Z ⟶ S} {i : U ⟶ X} {t : E.trim.toScheme ⟶ X} {v₁ : U ⟶ X'} {v : U ⟶ Z}
+    {b : X' ⟶ X} {j : X' ⟶ Z} [IsProper b] (ht : t ≫ F₁ = E.trim.ι ≫ E.toBase)
+    (hit : U₁.ι ≫ i = E.trimIncl ≫ t) (hv₁ : v₁ ≫ b = i) (hvj : v₁ ≫ j = v)
+    (hbF : b ≫ F₁ = j ≫ F) (D : ValuativeCommSq F) (g : Spec (.of D.K) ⟶ U₁.toScheme)
+    (hg : g ≫ U₁.ι ≫ v = D.i₁) (h : Spec (.of D.R) ⟶ E.space) (hb : h ≫ E.toBase = D.i₂)
+    (hh : Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ h = g ≫ E.incl ≫ E.opens.ι)
+    (hc : h (IsLocalRing.closedPoint D.R) ∈ E.trim) : Nonempty D.commSq.LiftStruct :=
+  DCAG.Compactification.valuativeLift_of_chosen_proper_limit_to_common_model E.toBase F₁ F E.trim t
+    i v v₁ b j ht hv₁ hvj hbF D (g ≫ U₁.ι) (by rw [Category.assoc, hg]) (g ≫ E.trimIncl)
+    (by rw [Category.assoc, Category.assoc, hit]) h (by rw [hh, Category.assoc, E.trimIncl_ι]) hb hc
+
+end ProperExtension
+
+/-- Let `U` be separated and of finite type over the Noetherian scheme `S` and the union of two
+opens with dense intersection.  If both opens have a compactification over `S`, then so has `U`. -/
 @[stacks 0F40]
-theorem hasCompactification_of_two_opens
+public theorem hasCompactification_of_two_opens
     {S U : Scheme.{u}} (f : U ⟶ S)
     [IsNoetherian S] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
     (U₁ U₂ : U.Opens) (hcover : U₁ ⊔ U₂ = ⊤)
     (hdense : Dense ((U₁ ⊓ U₂ : U.Opens) : Set U))
     (h₁ : HasCompactification (U₁.ι ≫ f)) (h₂ : HasCompactification (U₂.ι ≫ f)) :
     HasCompactification f := by
-  classical
-  let : CompactSpace U := (quasiCompact_iff_compactSpace f).mp inferInstance
-  let : QuasiSeparatedSpace U := quasiSeparatedSpace_of_quasiSeparated f
-  let : IsLocallyNoetherian U := LocallyOfFiniteType.isLocallyNoetherian f
-  obtain ⟨j₁, -, -⟩ := exists_dense_compactification_of_compactification (U₁.ι ≫ f) h₁
-  obtain ⟨j₂, -, -⟩ := exists_dense_compactification_of_compactification (U₂.ι ≫ f) h₂
-  obtain ⟨Y₁, Y₂, Y₁', Y₂', b₁, b₂, c₁, c₂, V₁, V₂,
-    e₁, e₂, p₁, p₂, hb₁, hb₁proper, he₁open, hrange₁, hcomm₁, hp₁, he₁, hbase₁,
-    hb₂, hb₂proper, he₂open, hrange₂, hcomm₂, hp₂, he₂, hbase₂,
-    hc₁, hdisj₁, hc₂, hdisj₂⟩ :=
-    exists_separated_boundary_blowups f U₁ U₂ hcover j₁ j₂
-  let : IsOpenImmersion e₁ := he₁open
-  let : IsOpenImmersion e₂ := he₂open
-  let : IsProper p₁ := hp₁
-  let : IsProper p₂ := hp₂
-  let : IsProper b₁ := hb₁proper
-  let : IsProper b₂ := hb₂proper
-  let : IsProper c₁ := isProper_of_isAdmissibleBlowup V₁ c₁ hc₁
-  let : IsProper c₂ := isProper_of_isAdmissibleBlowup V₂ c₂ hc₂
-  obtain ⟨V₁', k₁, e₁', p₁', hV₁', hk₁iso, hk₁, he₁'k, hp₁'k,
-    he₁'open, hp₁', he₁', hcomm₁'⟩ :=
-    transport_proper_extension_across_blowup U₁ V₁ e₁ p₁ he₁ c₁ hc₁
-  obtain ⟨V₂', k₂, e₂', p₂', hV₂', hk₂iso, hk₂, he₂'k, hp₂'k,
-    he₂'open, hp₂', he₂', hcomm₂'⟩ :=
-    transport_proper_extension_across_blowup U₂ V₂ e₂ p₂ he₂ c₂ hc₂
-  let : IsIso k₁ := hk₁iso
-  let : IsIso k₂ := hk₂iso
-  let : IsOpenImmersion e₁' := he₁'open
-  let : IsOpenImmersion e₂' := he₂'open
-  let : IsProper p₁' := hp₁'
-  let : IsProper p₂' := hp₂'
-  have hset₁₁ := preimage_image_transport V₁ V₁' c₁ hV₁' k₁ hk₁ p₁ p₁' hp₁'k ((U₁ : Set U)ᶜ)
-  have hset₁₂ := preimage_image_transport V₁ V₁' c₁ hV₁' k₁ hk₁ p₁ p₁' hp₁'k ((U₂ : Set U)ᶜ)
-  have hset₂₁ := preimage_image_transport V₂ V₂' c₂ hV₂' k₂ hk₂ p₂ p₂' hp₂'k ((U₁ : Set U)ᶜ)
-  have hset₂₂ := preimage_image_transport V₂ V₂' c₂ hV₂' k₂ hk₂ p₂ p₂' hp₂'k ((U₂ : Set U)ᶜ)
-  have hdisj₁' : Disjoint
-      (closure (V₁'.ι.base '' (p₁'.base ⁻¹' ((U₁ : Set U)ᶜ))))
-      (closure (V₁'.ι.base '' (p₁'.base ⁻¹' ((U₂ : Set U)ᶜ)))) := by
-    simpa only [← hset₁₁, ← hset₁₂] using hdisj₁
-  have hdisj₂' : Disjoint
-      (closure (V₂'.ι.base '' (p₂'.base ⁻¹' ((U₁ : Set U)ᶜ))))
-      (closure (V₂'.ι.base '' (p₂'.base ⁻¹' ((U₂ : Set U)ᶜ)))) := by
-    simpa only [← hset₂₁, ← hset₂₂] using hdisj₂
-  have : IsNoetherian Y₁' := isNoetherian_of_isProper (c₁ ≫ b₁ ≫ j₁.toBase)
-  have : IsNoetherian Y₂' := isNoetherian_of_isProper (c₂ ≫ b₂ ≫ j₂.toBase)
-  have hbase₁' : p₁' ≫ f = V₁'.ι ≫ c₁ ≫ b₁ ≫ j₁.toBase := by
-    rw [hp₁'k, Category.assoc, hbase₁, reassoc_of% hk₁]
-  have hbase₂' : p₂' ≫ f = V₂'.ι ≫ c₂ ≫ b₂ ≫ j₂.toBase := by
-    rw [hp₂'k, Category.assoc, hbase₂, reassoc_of% hk₂]
-  set Q₁old : Y₁' ⟶ S := c₁ ≫ b₁ ≫ j₁.toBase with hQ₁old
-  set Q₂ : Y₂' ⟶ S := c₂ ≫ b₂ ≫ j₂.toBase with hQ₂
-  have : IsSeparated Q₁old := by rw [hQ₁old]; infer_instance
-  have : IsSeparated Q₂ := by rw [hQ₂]; infer_instance
-  have : IsProper Q₁old := by rw [hQ₁old]; infer_instance
-  have : IsProper Q₂ := by rw [hQ₂]; infer_instance
-  let B₁ : Set Y₁' := V₁'.ι.base '' (p₁'.base ⁻¹' ((U₁ : Set U)ᶜ))
-  let B₂ : Set Y₂' := V₂'.ι.base '' (p₂'.base ⁻¹' ((U₂ : Set U)ᶜ))
-  -- The image of `U₂` inside `Y₂'`, trimmed to the part of `V₂'` lying over `U₂`.
-  set a₂ : U₂.toScheme ⟶ Y₂' := e₂' ≫ V₂'.ι with ha₂
-  have : CompactSpace U₂.toScheme := (quasiCompact_iff_compactSpace U₂.ι).mp inferInstance
-  have : QuasiCompact a₂ := by rw [ha₂]; infer_instance
-  set O₂ : a₂.image.Opens := a₂.imageι ⁻¹ᵁ V₂' with hO₂
-  set p₂E : O₂.toScheme ⟶ U := (a₂.imageι ∣_ V₂') ≫ p₂' with hp₂E
-  have : IsProper p₂E := by rw [hp₂E]; infer_instance
-  have : IsIso (p₂E ∣_ U₂) :=
-    isIso_restrict_proper_extension_image U₂ V₂' e₂' p₂' he₂' inferInstance
-  have hE₂range : Set.range a₂.toImage.base ⊆ (O₂ : Set a₂.image) := by
-    rintro _ ⟨x, rfl⟩
-    change a₂.imageι.base (a₂.toImage.base x) ∈ (V₂' : Set Y₂')
-    have hx := congrArg (fun m : U₂.toScheme ⟶ Y₂' => m.base x) (Scheme.Hom.toImage_imageι a₂)
-    change a₂.imageι.base (a₂.toImage.base x) = V₂'.ι.base (e₂'.base x) at hx
-    rw [hx]
-    exact (e₂'.base x).2
-  set e₂E : U₂.toScheme ⟶ O₂.toScheme := IsOpenImmersion.lift O₂.ι a₂.toImage
-    (by simpa only [Scheme.Opens.range_ι] using hE₂range) with he₂Edef
-  have he₂EO : e₂E ≫ O₂.ι = a₂.toImage := IsOpenImmersion.lift_fac _ _ _
-  have hiV : (a₂.imageι ∣_ V₂') ≫ V₂'.ι = O₂.ι ≫ a₂.imageι := morphismRestrict_ι _ _
-  have he₂E : e₂E ≫ p₂E = U₂.ι := by
-    have heV : e₂E ≫ (a₂.imageι ∣_ V₂') = e₂' := by
-      refine (cancel_mono V₂'.ι).1 ?_
-      rw [Category.assoc, hiV, ← Category.assoc, he₂EO, Scheme.Hom.toImage_imageι, ha₂]
-    rw [hp₂E, ← Category.assoc, heV, he₂']
-  have he₂Ecanonical : inv (p₂E ∣_ U₂) ≫ (p₂E ⁻¹ᵁ U₂).ι = e₂E := by
-    have hrange : Set.range e₂E.base ⊆ (p₂E ⁻¹ᵁ U₂ : Set O₂.toScheme) := by
-      rintro _ ⟨x, rfl⟩
-      have hx := congrArg (fun m : U₂.toScheme ⟶ U => m.base x) he₂E
-      change p₂E.base (e₂E.base x) = U₂.ι.base x at hx
-      change p₂E.base (e₂E.base x) ∈ (U₂ : Set U)
-      rw [hx]
-      exact x.2
-    set t : U₂.toScheme ⟶ (p₂E ⁻¹ᵁ U₂).toScheme := IsOpenImmersion.lift (p₂E ⁻¹ᵁ U₂).ι e₂E
-      (by simpa only [Scheme.Opens.range_ι] using hrange) with htdef
-    have ht : t ≫ (p₂E ∣_ U₂) = 𝟙 U₂.toScheme := by
-      refine (cancel_mono U₂.ι).1 ?_
-      rw [Category.assoc, morphismRestrict_ι, ← Category.assoc, htdef,
-        IsOpenImmersion.lift_fac, he₂E, Category.id_comp]
-    have htinv : t = inv (p₂E ∣_ U₂) := by
-      refine (cancel_mono (p₂E ∣_ U₂)).1 ?_
-      rw [ht, IsIso.inv_hom_id]
-    rw [← htinv, htdef, IsOpenImmersion.lift_fac]
-  -- The part of `V₁'` lying over `U₂`, and the open of `Y₁'` it spans.
-  let N₂ : V₁'.toScheme.Opens := p₁' ⁻¹ᵁ U₂
-  set W : Y₁'.Opens := V₁'.ι ''ᵁ N₂ with hWdef
-  set eW : W.toScheme ≅ N₂.toScheme := IsOpenImmersion.isoOfRangeEq W.ι (N₂.ι ≫ V₁'.ι)
-    (by simp [hWdef, Set.range_comp]) with heWdef
-  have heW : eW.hom ≫ N₂.ι ≫ V₁'.ι = W.ι := by
-    simpa only [Category.assoc] using IsOpenImmersion.isoOfRangeEq_hom_fac W.ι (N₂.ι ≫ V₁'.ι)
-      (by simp [hWdef, Set.range_comp])
-  set rW : W.toScheme ⟶ U₂.toScheme := eW.hom ≫ (p₁' ∣_ U₂) with hrWdef
-  have hrW : rW ≫ U₂.ι = eW.hom ≫ N₂.ι ≫ p₁' := by
-    rw [hrWdef, Category.assoc, morphismRestrict_ι]
-  set t₂ : W.toScheme ⟶ O₂.toScheme := rW ≫ inv (p₂E ∣_ U₂) ≫ (p₂E ⁻¹ᵁ U₂).ι with ht₂def
-  have ht₂section : t₂ = rW ≫ e₂E := by rw [ht₂def, ← he₂Ecanonical]
-  have ht₂ : t₂ ≫ p₂E = rW ≫ U₂.ι := by rw [ht₂section, Category.assoc, he₂E]
-  have he₂Image : e₂E ≫ O₂.ι ≫ a₂.imageι = e₂' ≫ V₂'.ι := by
-    rw [← Category.assoc, he₂EO, Scheme.Hom.toImage_imageι, ha₂]
-  have hsW : W.ι ≫ Q₁old = (t₂ ≫ O₂.ι ≫ a₂.imageι) ≫ Q₂ := by
-    calc
-      W.ι ≫ Q₁old = (eW.hom ≫ N₂.ι ≫ V₁'.ι) ≫ Q₁old := by rw [heW]
-      _ = (eW.hom ≫ N₂.ι ≫ p₁') ≫ f := by
-        rw [hQ₁old] at hbase₁'
-        simp only [Category.assoc]
-        rw [← hbase₁']
-      _ = (rW ≫ U₂.ι) ≫ f := by rw [hrW]
-      _ = (t₂ ≫ p₂E) ≫ f := by rw [ht₂]
-      _ = (t₂ ≫ O₂.ι ≫ a₂.imageι) ≫ Q₂ := by
-        rw [hp₂E]
-        simp only [Category.assoc]
-        rw [hbase₂', ← Category.assoc (Scheme.Hom.imageι a₂ ∣_ V₂') V₂'.ι Q₂, hiV]
-        simp only [Category.assoc]
-  set sW : W.toScheme ⟶ pullback Q₁old Q₂ :=
-    pullback.lift W.ι (t₂ ≫ O₂.ι ≫ a₂.imageι) hsW with hsWdef
-  have hsW₁ : sW ≫ pullback.fst Q₁old Q₂ = W.ι := pullback.lift_fst _ _ _
-  have hsW₂ : sW ≫ pullback.snd Q₁old Q₂ = rW ≫ e₂' ≫ V₂'.ι := by
-    rw [hsWdef, pullback.lift_snd, ht₂section, Category.assoc, he₂Image]
-  have hWcompact : IsCompact (W : Set Y₁') := TopologicalSpace.NoetherianSpace.isCompact _
-  have : IsIso ((sW.imageι ≫ pullback.fst Q₁old Q₂) ∣_ W) :=
-    isIso_morphismRestrict_imageι_comp_of_section (pullback.fst Q₁old Q₂) W
-      (hWcompact.isRetrocompact W.2) sW hsW₁
-  set P₁ : sW.image ⟶ Y₁' := sW.imageι ≫ pullback.fst Q₁old Q₂ with hP₁def
-  have : IsProper P₁ := by rw [hP₁def]; infer_instance
-  have : CompactSpace sW.image := (quasiCompact_iff_compactSpace P₁).mp inferInstance
-  have : QuasiSeparatedSpace sW.image := quasiSeparatedSpace_of_quasiSeparated P₁
-  have hB₁V : B₁ ⊆ (V₁' : Set Y₁') := by
-    rintro x ⟨v₁, -, rfl⟩
-    exact v₁.2
-  have hB₁closed : IsClosed (V₁'.ι.base ⁻¹' B₁) := by
-    have hc : IsClosed (p₁'.base ⁻¹' ((U₁ : Set U)ᶜ)) :=
-      U₁.isOpen.isClosed_compl.preimage p₁'.continuous
-    simpa only [B₁, Set.preimage_image_eq _ V₁'.ι.isOpenEmbedding.injective] using hc
-  have hWle : W ≤ V₁' := by
-    intro x hx
-    obtain ⟨v, -, rfl⟩ := hx
-    exact v.2
-  have hB₁W : B₁ ⊆ (W : Set Y₁') := by
-    rintro x ⟨v, hvbad, rfl⟩
-    have hv₂ : p₁'.base v ∈ U₂ := by
-      have hcov : p₁'.base v ∈ U₁ ⊔ U₂ := by simp [hcover]
-      rcases hcov with h | h
-      · exact absurd h hvbad
-      · exact h
-    exact ⟨v, hv₂, rfl⟩
-  have hV₁compact : IsCompact (V₁' : Set Y₁') := TopologicalSpace.NoetherianSpace.isCompact _
-  obtain ⟨I₁, hI₁fp, hI₁disj, Wb₁, hWb₁, hWb₁iso⟩ :=
-    exists_isAdmissibleBlowup_strictTransform_isIso_near_closure
-      P₁ V₁' hV₁compact B₁ hB₁V hB₁closed ⟨W, hWle, hB₁W, inferInstance⟩
-  let : IsIso (strictTransformToBlowUp P₁ I₁ ∣_ Wb₁) := hWb₁iso
-  set d₁b : blowUp I₁ ⟶ Y₁' := blowUpToBase I₁ with hd₁bdef
-  have hd₁b : DCAG.Blowup.IsAdmissibleBlowup V₁' d₁b :=
-    (DCAG.Blowup.isAdmissibleBlowup_iff V₁' d₁b).mpr
-      ⟨I₁, hI₁fp, hI₁disj, Iso.refl _, by rw [hd₁bdef, Iso.refl_hom, Category.id_comp]⟩
-  have : IsProper d₁b := isProper_of_isAdmissibleBlowup V₁' d₁b hd₁b
-  obtain ⟨V₁'', k₁'', e₁'', p₁'', hV₁'', hk₁''iso, hk₁'',
-    he₁''k, hp₁''k, he₁''open, hp₁'', he₁'', hcomm₁''⟩ :=
-    transport_proper_extension_across_blowup U₁ V₁' e₁' p₁' he₁' d₁b hd₁b
-  let : IsIso k₁'' := hk₁''iso
-  let : IsOpenImmersion e₁'' := he₁''open
-  let : IsProper p₁'' := hp₁''
-  have hbase₁'' : p₁'' ≫ f = V₁''.ι ≫ d₁b ≫ Q₁old := by
-    rw [hp₁''k, Category.assoc, hbase₁', reassoc_of% hk₁'']
-  have hB₁'' := preimage_image_transport V₁' V₁'' d₁b hV₁'' k₁'' hk₁''
-    p₁' p₁'' hp₁''k ((U₁ : Set U)ᶜ)
-  have hC₁'' := preimage_image_transport V₁' V₁'' d₁b hV₁'' k₁'' hk₁''
-    p₁' p₁'' hp₁''k ((U₂ : Set U)ᶜ)
-  have : IsIso (d₁b ∣_ V₁') := isIso_morphismRestrict_of_isAdmissibleBlowup V₁' d₁b hd₁b
-  have : IsIso (d₁b ∣_ W) := DCAG.RestrictIso.isIso_morphismRestrict_of_le d₁b hWle
-    inferInstance
-  set lW : W.toScheme ⟶ blowUp I₁ := inv (d₁b ∣_ W) ≫ (d₁b ⁻¹ᵁ W).ι with hlWdef
-  have hlW : lW ≫ d₁b = W.ι := by
-    rw [hlWdef, Category.assoc, ← morphismRestrict_ι d₁b W, IsIso.inv_hom_id_assoc]
-  have hsWb : lW ≫ (d₁b ≫ Q₁old) = (sW ≫ pullback.snd Q₁old Q₂) ≫ Q₂ := by
-    rw [← Category.assoc, hlW, ← hsW₁, Category.assoc, Category.assoc, pullback.condition]
-  set sWb : W.toScheme ⟶ pullback (d₁b ≫ Q₁old) Q₂ :=
-    pullback.lift lW (sW ≫ pullback.snd Q₁old Q₂) hsWb with hsWbdef
-  have hsWb₁ : sWb ≫ pullback.fst (d₁b ≫ Q₁old) Q₂ ≫ d₁b = sW ≫ pullback.fst Q₁old Q₂ := by
-    rw [← Category.assoc, hsWbdef, pullback.lift_fst, hlW, hsW₁]
-  have hsWb₂ : sWb ≫ pullback.snd (d₁b ≫ Q₁old) Q₂ = sW ≫ pullback.snd Q₁old Q₂ :=
-    pullback.lift_snd _ _ _
-  have : CompactSpace W.toScheme := (quasiCompact_iff_compactSpace W.ι).mp inferInstance
-  obtain ⟨jST, aST, hjST₁, -, haST⟩ :=
-    DCAG.Blowup.exists_iso_image_strictTransform_of_centre Q₁old Q₂ V₁' d₁b sW sWb
-      (by
-        rintro y ⟨x, rfl⟩
-        rw [hsW₁]
-        exact hWle x.2)
-      hsWb₁ hsWb₂ I₁ (blowUpIso I₁) (blowUpIso_hom_blowUpToBase I₁) hI₁disj
-  set pImg : sWb.image ⟶ blowUp I₁ := sWb.imageι ≫ pullback.fst (d₁b ≫ Q₁old) Q₂ with hpImgdef
-  set qImg : sWb.image ⟶ Y₂' := sWb.imageι ≫ pullback.snd (d₁b ≫ Q₁old) Q₂ with hqImgdef
-  have hproj₁ : sWb.toImage ≫ pImg = lW := by
-    rw [hpImgdef, ← Category.assoc, Scheme.Hom.toImage_imageι, hsWbdef, pullback.lift_fst]
-  have hproj₂ : sWb.toImage ≫ qImg = rW ≫ e₂' ≫ V₂'.ι := by
-    rw [hqImgdef, ← Category.assoc, Scheme.Hom.toImage_imageι, hsWb₂, hsW₂]
-  set α : sWb.image ≅ DCAG.StrictTransform.scheme P₁ (blowUpToBase I₁) (exceptionalIdeal I₁) :=
-    aST ≪≫ (DCAG.Blowup.strictTransformIso P₁ I₁).symm with hαdef
-  have hST : strictTransformToBlowUp P₁ I₁ ≫ (blowUpIso I₁).hom =
-      (DCAG.Blowup.strictTransformIso P₁ I₁).hom ≫ DCAG.Blowup.strictTransformMap P₁ I₁ := by
-    rw [DCAG.Blowup.strictTransformIso_hom_strictTransformMap]
-    simp only [strictTransformToBlowUp, Category.assoc]
-  have hpImg : pImg = α.hom ≫ strictTransformToBlowUp P₁ I₁ := by
-    have hmap : jST ≫ pullback.fst (d₁b ≫ Q₁old) Q₂ =
-        (DCAG.Blowup.strictTransformIso P₁ I₁).inv ≫ strictTransformToBlowUp P₁ I₁ := by
-      refine (cancel_mono (blowUpIso I₁).hom).1 ?_
-      rw [Category.assoc, hjST₁, Category.assoc, hST, Iso.inv_hom_id_assoc]
-      rfl
-    rw [hpImgdef, ← haST, Category.assoc, hmap, hαdef]
-    simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
-  have : IsIso (pImg ∣_ Wb₁) := by
-    rw [hpImg]
-    exact isIso_restrict_of_iso_over α (strictTransformToBlowUp P₁ I₁) Wb₁
-  let Q₁ : blowUp I₁ ⟶ S := d₁b ≫ Q₁old
-  have : IsSeparated Q₁ := by dsimp only [Q₁]; infer_instance
-  have : IsProper Q₁ := by dsimp only [Q₁]; infer_instance
-  have : IsNoetherian (blowUp I₁) := isNoetherian_of_isProper Q₁
-  have hbase₁new : p₁'' ≫ f = V₁''.ι ≫ Q₁ := hbase₁''
-  let B₁'' : Set (blowUp I₁) := V₁''.ι.base '' (p₁''.base ⁻¹' ((U₁ : Set U)ᶜ))
-  have hB₁near : closure B₁'' ⊆ (Wb₁ : Set (blowUp I₁)) := by
-    rw [show B₁'' = d₁b.base ⁻¹' B₁ from hB₁''.symm]
-    exact hWb₁
-  let C₂ : Set Y₂' := V₂'.ι.base '' (p₂'.base ⁻¹' ((U₁ : Set U)ᶜ))
-  have hImgDisj : Disjoint (pImg.base ⁻¹' closure B₁'') (qImg.base ⁻¹' closure B₂) := by
-    refine disjoint_image_boundaries_of_isIso_near_closure pImg qImg sWb.toImage Wb₁
-      B₁'' C₂ B₂ hB₁near ?_ ?_ hdisj₂'
-    · intro x hx
-      have hxB : d₁b.base x ∈ B₁ := show x ∈ d₁b.base ⁻¹' B₁ by rw [hB₁'']; exact hx
-      have hxW : x ∈ d₁b ⁻¹ᵁ W := hB₁W hxB
-      obtain ⟨w, hw⟩ :=
-        (ConcreteCategory.bijective_of_isIso (inv (d₁b ∣_ W)).base).surjective ⟨x, hxW⟩
-      refine ⟨w, ?_⟩
-      have hLW : lW.base w = x := by
-        rw [hlWdef]
-        change (d₁b ⁻¹ᵁ W).ι.base ((inv (d₁b ∣_ W)).base w) = x
-        rw [hw]
-        rfl
-      have hp := congrArg (fun m : W.toScheme ⟶ blowUp I₁ => m.base w) hproj₁
-      change pImg.base (sWb.toImage.base w) = lW.base w at hp
-      exact hp.trans hLW
-    · intro w hw
-      have hpw := congrArg (fun m : W.toScheme ⟶ blowUp I₁ => m.base w) hproj₁
-      change pImg.base (sWb.toImage.base w) = lW.base w at hpw
-      have hbad : lW.base w ∈ B₁'' := hpw ▸ hw
-      have hxB : d₁b.base (lW.base w) ∈ B₁ :=
-        show lW.base w ∈ d₁b.base ⁻¹' B₁ by rw [hB₁'']; exact hbad
-      have hdw := congrArg (fun m : W.toScheme ⟶ Y₁' => m.base w) hlW
-      change d₁b.base (lW.base w) = W.ι.base w at hdw
-      have hwB : W.ι.base w ∈ B₁ := hdw ▸ hxB
-      obtain ⟨v, hvbad, hveq⟩ := hwB
-      have hve : v = N₂.ι.base (eW.hom.base w) := by
-        refine V₁'.ι.isOpenEmbedding.injective ?_
-        have hh := congrArg (fun m : W.toScheme ⟶ Y₁' => m.base w) heW
-        change V₁'.ι.base (N₂.ι.base (eW.hom.base w)) = W.ι.base w at hh
-        exact hveq.trans hh.symm
-      have hrw := congrArg (fun m : W.toScheme ⟶ U => m.base w) hrW
-      change U₂.ι.base (rW.base w) = p₁'.base (N₂.ι.base (eW.hom.base w)) at hrw
-      have hrbad : U₂.ι.base (rW.base w) ∉ U₁ := by
-        rw [hrw, ← hve]
-        exact hvbad
-      have hp₂w := congrArg (fun m : U₂.toScheme ⟶ U => m.base (rW.base w)) he₂'
-      change p₂'.base (e₂'.base (rW.base w)) = U₂.ι.base (rW.base w) at hp₂w
-      have hC : (rW ≫ e₂' ≫ V₂'.ι).base w ∈ C₂ := by
-        refine ⟨e₂'.base (rW.base w), ?_, rfl⟩
-        change p₂'.base (e₂'.base (rW.base w)) ∉ U₁
-        rw [hp₂w]
-        exact hrbad
-      have hqw := congrArg (fun m : W.toScheme ⟶ Y₂' => m.base w) hproj₂
-      change qImg.base (sWb.toImage.base w) = (rW ≫ e₂' ≫ V₂'.ι).base w at hqw
-      change qImg.base (sWb.toImage.base w) ∈ closure C₂
-      rw [hqw]
-      exact subset_closure hC
-  -- Trim the two ambient schemes away from the opposite boundaries and glue.
-  let T₁ : (blowUp I₁).Opens := ⟨(closure B₁'')ᶜ, isClosed_closure.isOpen_compl⟩
-  let T₂ : Y₂'.Opens := ⟨(closure B₂)ᶜ, isClosed_closure.isOpen_compl⟩
-  obtain ⟨g₁, hg₁open, hg₁fac, hglue₁', hclosedCross₁⟩ :=
-    exists_closedImmersion_of_trimmed_section f Q₁ U₁ V₁'' T₁ e₁'' p₁'' he₁'' hbase₁new rfl
-  obtain ⟨g₂, hg₂open, hg₂fac, hglue₂', hclosedCross₂⟩ :=
-    exists_closedImmersion_of_trimmed_section f Q₂ U₂ V₂' T₂ e₂' p₂' he₂' hbase₂' rfl
-  have : CompactSpace T₁.toScheme := (quasiCompact_iff_compactSpace T₁.ι).mp inferInstance
-  have : CompactSpace T₂.toScheme := (quasiCompact_iff_compactSpace T₂.ι).mp inferInstance
-  set q₁ : T₁.toScheme ⟶ S := T₁.ι ≫ Q₁ with hq₁def
-  set q₂ : T₂.toScheme ⟶ S := T₂.ι ≫ Q₂ with hq₂def
-  have hglue₁ : U₁.ι ≫ f = g₁ ≫ q₁ := hglue₁'
-  have hglue₂ : U₂.ι ≫ f = g₂ ≫ q₂ := hglue₂'
-  have : LocallyOfFiniteType q₁ := by rw [hq₁def]; infer_instance
-  have : LocallyOfFiniteType q₂ := by rw [hq₂def]; infer_instance
-  have : IsSeparated q₁ := by rw [hq₁def]; infer_instance
-  have : IsSeparated q₂ := by rw [hq₂def]; infer_instance
-  set F₁ : SpanGlue.glued U₁.ι g₁ ⟶ S := SpanGlue.desc U₁.ι g₁ f q₁ hglue₁ with hF₁def
-  set F₂ : SpanGlue.glued U₂.ι g₂ ⟶ S := SpanGlue.desc U₂.ι g₂ f q₂ hglue₂ with hF₂def
-  set u₁ : U ⟶ SpanGlue.glued U₁.ι g₁ := SpanGlue.ι₁ U₁.ι g₁ with hu₁def
-  set u₂ : U ⟶ SpanGlue.glued U₂.ι g₂ := SpanGlue.ι₁ U₂.ι g₂ with hu₂def
-  have : IsOpenImmersion u₁ := SpanGlue.isOpenImmersion_ι₁ U₁.ι g₁
-  have : IsOpenImmersion u₂ := SpanGlue.isOpenImmersion_ι₁ U₂.ι g₂
-  have hFu₁ : u₁ ≫ F₁ = f := SpanGlue.ι₁_desc U₁.ι g₁ f q₁ hglue₁
-  have hFu₂ : u₂ ≫ F₂ = f := SpanGlue.ι₁_desc U₂.ι g₂ f q₂ hglue₂
-  have : LocallyOfFiniteType F₁ := SpanGlue.locallyOfFiniteType_desc U₁.ι g₁ f q₁ hglue₁
-  have : LocallyOfFiniteType F₂ := SpanGlue.locallyOfFiniteType_desc U₂.ι g₂ f q₂ hglue₂
-  have : CompactSpace (SpanGlue.glued U₁.ι g₁) := SpanGlue.compactSpace_glued U₁.ι g₁
-  have : CompactSpace (SpanGlue.glued U₂.ι g₂) := SpanGlue.compactSpace_glued U₂.ι g₂
-  have : QuasiCompact F₁ := (quasiCompact_iff_compactSpace F₁).2 inferInstance
-  have : QuasiCompact F₂ := (quasiCompact_iff_compactSpace F₂).2 inferInstance
-  have : IsSeparated F₁ := SpanGlue.isSeparated_desc U₁.ι g₁ f q₁ hglue₁ hclosedCross₁
-  have : IsSeparated F₂ := SpanGlue.isSeparated_desc U₂.ι g₂ f q₂ hglue₂ hclosedCross₂
-  obtain ⟨W₁', W₂', Wall, d₁, d₂, jW₁, jW₂, v₁, v₂, v, F,
-    hd₁, hd₂, hjW₁, hjW₂, hFft, hFqc, hFsep, hv₁, hv₂,
-    hvj₁, hvj₂, hdF₁, hdF₂, hvF⟩ :=
-    exists_common_isAdmissibleBlowup_isOpenImmersion f F₁ F₂ u₁ u₂ hFu₁ hFu₂
-  have : IsProper d₁ := isProper_of_isAdmissibleBlowup u₁.opensRange d₁ hd₁
-  have : IsProper d₂ := isProper_of_isAdmissibleBlowup u₂.opensRange d₂ hd₂
-  have : IsOpenImmersion v₁ := isOpenImmersion_lift_admissibleBlowup u₁ d₁ v₁ hd₁ hv₁
-  have : IsOpenImmersion v₂ := isOpenImmersion_lift_admissibleBlowup u₂ d₂ v₂ hd₂ hv₂
-  let : IsOpenImmersion jW₁ := hjW₁
-  let : IsOpenImmersion jW₂ := hjW₂
-  have : IsOpenImmersion v := by rw [← hvj₁]; infer_instance
-  let : LocallyOfFiniteType F := hFft
-  let : QuasiCompact F := hFqc
-  let : IsSeparated F := hFsep
-  set A : U.Opens := U₁ ⊓ U₂ with hAdef
-  have hAdense : DenseRange A.ι := by
-    change Dense (Set.range A.ι.base)
-    simpa only [Scheme.Opens.range_ι, hAdef] using hdense
-  set r₁ : A.toScheme ⟶ U₁.toScheme := U.homOfLE (by rw [hAdef]; exact inf_le_left) with hr₁def
-  set r₂ : A.toScheme ⟶ U₂.toScheme := U.homOfLE (by rw [hAdef]; exact inf_le_right) with hr₂def
-  have hr₁ : r₁ ≫ U₁.ι = A.ι := by simp [hr₁def]
-  have hr₂ : r₂ ≫ U₂.ι = A.ι := by simp [hr₂def]
-  set tW₁ : T₁.toScheme ⟶ SpanGlue.glued U₁.ι g₁ := SpanGlue.ι₂ U₁.ι g₁ with htW₁def
-  set tW₂ : T₂.toScheme ⟶ SpanGlue.glued U₂.ι g₂ := SpanGlue.ι₂ U₂.ι g₂ with htW₂def
-  have hrt₁ : (r₁ ≫ g₁) ≫ tW₁ = A.ι ≫ u₁ := by
-    have h : U₁.ι ≫ u₁ = g₁ ≫ tW₁ := SpanGlue.glue_condition U₁.ι g₁
-    rw [Category.assoc, ← h, ← Category.assoc, hr₁]
-  have hrt₂ : (r₂ ≫ g₂) ≫ tW₂ = A.ι ≫ u₂ := by
-    have h : U₂.ι ≫ u₂ = g₂ ≫ tW₂ := SpanGlue.glue_condition U₂.ι g₂
-    rw [Category.assoc, ← h, ← Category.assoc, hr₂]
-  have htW₁ : tW₁ ≫ F₁ = T₁.ι ≫ Q₁ := SpanGlue.ι₂_desc U₁.ι g₁ f q₁ hglue₁
-  have htW₂ : tW₂ ≫ F₂ = T₂.ι ≫ Q₂ := SpanGlue.ι₂_desc U₂.ι g₂ f q₂ hglue₂
-  have hcross : ∀ (D : ValuativeCommSq F) (g : Spec (.of D.K) ⟶ A.toScheme)
-      (hh₁ : Spec (.of D.R) ⟶ blowUp I₁) (hh₂ : Spec (.of D.R) ⟶ Y₂'),
-      Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ hh₁ = (g ≫ r₁ ≫ g₁) ≫ T₁.ι →
-      hh₁ ≫ Q₁ = D.i₂ →
-      Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ hh₂ = (g ≫ r₂ ≫ g₂) ≫ T₂.ι →
-      hh₂ ≫ Q₂ = D.i₂ →
-      hh₁.base (IsLocalRing.closedPoint D.R) ∈ T₁ ∨
-        hh₂.base (IsLocalRing.closedPoint D.R) ∈ T₂ := by
-    intro D g hh₁ hh₂ hg₁ hbb₁ hg₂ hbb₂
-    by_contra hgood
-    obtain ⟨hnot₁, hnot₂⟩ := not_or.mp hgood
-    have hbad₁ : hh₁.base (IsLocalRing.closedPoint D.R) ∈ closure B₁'' := by
-      simpa [T₁] using hnot₁
-    have hbad₂ : hh₂.base (IsLocalRing.closedPoint D.R) ∈ closure B₂ := by
-      simpa [T₂] using hnot₂
-    set aK : Spec (.of D.K) ⟶ V₁'.toScheme := g ≫ r₁ ≫ e₁' with haKdef
-    have haKbase : aK ≫ p₁' = (g ≫ r₂) ≫ U₂.ι := by
-      rw [haKdef, Category.assoc, Category.assoc, he₁', hr₁, Category.assoc, hr₂]
-    have haKrange : Set.range aK.base ⊆ (N₂ : Set V₁'.toScheme) := by
-      rintro _ ⟨x, rfl⟩
-      have hh := congrArg (fun m : Spec (.of D.K) ⟶ U => m.base x) haKbase
-      change p₁'.base (aK.base x) = U₂.ι.base ((g ≫ r₂).base x) at hh
-      change p₁'.base (aK.base x) ∈ (U₂ : Set U)
-      rw [hh]
-      exact ((g ≫ r₂).base x).2
-    set gN₂ : Spec (.of D.K) ⟶ N₂.toScheme := IsOpenImmersion.lift N₂.ι aK
-      (by simpa only [Scheme.Opens.range_ι] using haKrange) with hgN₂def
-    set gW : Spec (.of D.K) ⟶ W.toScheme := gN₂ ≫ eW.inv with hgWdef
-    have hgWold : gW ≫ W.ι = aK ≫ V₁'.ι := by
-      rw [hgWdef, ← heW, Category.assoc, Iso.inv_hom_id_assoc, hgN₂def, ← Category.assoc,
-        IsOpenImmersion.lift_fac]
-    have hgWr : gW ≫ rW = g ≫ r₂ := by
-      refine (cancel_mono U₂.ι).1 ?_
-      rw [Category.assoc, hrW, hgWdef, Category.assoc, Iso.inv_hom_id_assoc, hgN₂def,
-        ← Category.assoc, IsOpenImmersion.lift_fac, haKbase]
-    have hWliftle : d₁b ⁻¹ᵁ W ≤ V₁'' := by
-      rw [hV₁'']
-      exact d₁b.preimage_mono hWle
-    set gV : Spec (.of D.K) ⟶ V₁''.toScheme :=
-      gW ≫ inv (d₁b ∣_ W) ≫ (blowUp I₁).homOfLE hWliftle with hgVdef
-    have hgVambient : gV ≫ V₁''.ι = gW ≫ lW := by
-      simp only [hgVdef, hlWdef, Category.assoc, Scheme.homOfLE_ι]
-    have hgVk : gV ≫ k₁'' = aK := by
-      refine (cancel_mono V₁'.ι).1 ?_
-      rw [Category.assoc, hk₁'', ← Category.assoc, hgVambient, Category.assoc, hlW, hgWold]
-    have hgVsection : gV = g ≫ r₁ ≫ e₁'' := by
-      refine (cancel_mono k₁'').1 ?_
-      rw [hgVk, haKdef]
-      simp only [Category.assoc, he₁''k]
-    have hgen₁ : Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ hh₁ =
-        gW ≫ sWb ≫ pullback.fst Q₁ Q₂ := by
-      rw [hg₁]
-      calc (g ≫ r₁ ≫ g₁) ≫ T₁.ι = g ≫ r₁ ≫ (g₁ ≫ T₁.ι) := by simp only [Category.assoc]
-        _ = g ≫ r₁ ≫ e₁'' ≫ V₁''.ι := by rw [hg₁fac]
-        _ = gV ≫ V₁''.ι := by rw [hgVsection]; simp only [Category.assoc]
-        _ = gW ≫ lW := hgVambient
-        _ = gW ≫ sWb ≫ pullback.fst Q₁ Q₂ := by
-          rw [show sWb ≫ pullback.fst Q₁ Q₂ = lW from pullback.lift_fst _ _ _]
-    have hgen₂ : Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ hh₂ =
-        gW ≫ sWb ≫ pullback.snd Q₁ Q₂ := by
-      rw [hg₂]
-      calc (g ≫ r₂ ≫ g₂) ≫ T₂.ι = g ≫ r₂ ≫ (g₂ ≫ T₂.ι) := by simp only [Category.assoc]
-        _ = (g ≫ r₂) ≫ e₂' ≫ V₂'.ι := by rw [hg₂fac]; simp only [Category.assoc]
-        _ = (gW ≫ rW) ≫ e₂' ≫ V₂'.ι := by rw [hgWr]
-        _ = gW ≫ sWb ≫ pullback.snd Q₁ Q₂ := by
-          rw [show sWb ≫ pullback.snd Q₁ Q₂ = rW ≫ e₂' ≫ V₂'.ι from
-            (pullback.lift_snd _ _ _).trans hsW₂]
-          simp only [Category.assoc]
-    have hbase : hh₁ ≫ Q₁ = hh₂ ≫ Q₂ := hbb₁.trans hbb₂.symm
-    have hno := valuative_pair_not_in_disjoint_image_boundaries Q₁ Q₂ sWb
-      (closure B₁'') (closure B₂) hImgDisj
-      { R := D.R, K := D.K, i₁ := gW ≫ sWb ≫ pullback.fst Q₁ Q₂, i₂ := D.i₂,
-        commSq := ⟨by
-          calc (gW ≫ sWb ≫ pullback.fst Q₁ Q₂) ≫ Q₁
-              = (Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ hh₁) ≫ Q₁ := by rw [hgen₁]
-            _ = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ (hh₁ ≫ Q₁) :=
-                Category.assoc _ _ _
-            _ = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ := by rw [hbb₁]⟩ }
-      gW hh₁ hh₂ hbase hgen₁ hgen₂
-    exact hno ⟨hbad₁, hbad₂⟩
-  have hvaluative : ∀ (D : ValuativeCommSq F) (g : Spec (.of D.K) ⟶ A.toScheme),
-      g ≫ A.ι ≫ v = D.i₁ → Nonempty D.commSq.LiftStruct := by
-    intro D g hg
-    set kk₁ : Spec (.of D.K) ⟶ T₁.toScheme := g ≫ r₁ ≫ g₁ with hkk₁def
-    set kk₂ : Spec (.of D.K) ⟶ T₂.toScheme := g ≫ r₂ ≫ g₂ with hkk₂def
-    have hk₁ : kk₁ ≫ tW₁ = (g ≫ A.ι) ≫ u₁ := by
-      rw [hkk₁def, Category.assoc, hrt₁, Category.assoc]
-    have hk₂ : kk₂ ≫ tW₂ = (g ≫ A.ι) ≫ u₂ := by
-      rw [hkk₂def, Category.assoc, hrt₂, Category.assoc]
-    have hE₁w : (kk₁ ≫ T₁.ι) ≫ Q₁ =
-        Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ := by
-      rw [Category.assoc, ← htW₁, reassoc_of% hk₁, hFu₁, ← hvF, reassoc_of% hg]
-      exact D.commSq.w
-    have hE₂w : (kk₂ ≫ T₂.ι) ≫ Q₂ =
-        Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ := by
-      rw [Category.assoc, ← htW₂, reassoc_of% hk₂, hFu₂, ← hvF, reassoc_of% hg]
-      exact D.commSq.w
-    set E₁ : ValuativeCommSq Q₁ :=
-      { R := D.R, K := D.K, i₁ := kk₁ ≫ T₁.ι, i₂ := D.i₂, commSq := ⟨hE₁w⟩ } with hE₁def
-    set E₂ : ValuativeCommSq Q₂ :=
-      { R := D.R, K := D.K, i₁ := kk₂ ≫ T₂.ι, i₂ := D.i₂, commSq := ⟨hE₂w⟩ } with hE₂def
-    have hval {X : Scheme.{u}} (q : X ⟶ S) [hq : IsProper q] : ValuativeCriterion q := by
-      rw [IsProper.eq_valuativeCriterion] at hq
-      exact hq.1.1.1
-    obtain ⟨l₁⟩ : Nonempty E₁.commSq.LiftStruct := ⟨(hval Q₁ E₁).some.default⟩
-    obtain ⟨l₂⟩ : Nonempty E₂.commSq.LiftStruct := ⟨(hval Q₂ E₂).some.default⟩
-    have hl₁left : Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ l₁.l = kk₁ ≫ T₁.ι :=
-      l₁.fac_left
-    have hl₁right : l₁.l ≫ Q₁ = D.i₂ := l₁.fac_right
-    have hl₂left : Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ l₂.l = kk₂ ≫ T₂.ι :=
-      l₂.fac_left
-    have hl₂right : l₂.l ≫ Q₂ = D.i₂ := l₂.fac_right
-    have hgood := hcross D g l₁.l l₂.l
-      (by rw [hl₁left, hkk₁def]) hl₁right (by rw [hl₂left, hkk₂def]) hl₂right
-    rcases hgood with hgood | hgood
-    · exact valuativeLift_of_chosen_proper_limit_to_common_model Q₁ F₁ F T₁ tW₁ u₁ v v₁ d₁ jW₁
-        htW₁ hv₁ hvj₁ hdF₁ D (g ≫ A.ι) (by simpa only [Category.assoc] using hg)
-        kk₁ hk₁ l₁.l hl₁left hl₁right hgood
-    · exact valuativeLift_of_chosen_proper_limit_to_common_model Q₂ F₂ F T₂ tW₂ u₂ v v₂ d₂ jW₂
-        htW₂ hv₂ hvj₂ hdF₂ D (g ≫ A.ι) (by simpa only [Category.assoc] using hg)
-        kk₂ hk₂ l₂.l hl₂left hl₂right hgood
-  exact exists_compactification_of_valuative_ambient f A.ι v F hAdense hvF hvaluative
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  obtain ⟨E₁⟩ := ProperExtension.nonempty_of_hasCompactification h₁
+  obtain ⟨E₂⟩ := ProperExtension.nonempty_of_hasCompactification h₂
+  obtain ⟨E₂, hE₂⟩ := E₂.exists_disjoint_closure_pointsOver hcover
+  obtain ⟨E₁, hE⟩ := E₁.exists_compatible E₂ hcover hE₂
+  obtain ⟨X₁, F₁, i₁, t₁, _, _, _, _, hF₁, ht₁, hit₁⟩ := E₁.exists_glued
+  obtain ⟨X₂, F₂, i₂, t₂, _, _, _, _, hF₂, ht₂, hit₂⟩ := E₂.exists_glued
+  obtain ⟨X₁', X₂', X, b₁, b₂, j₁, j₂, v₁, v₂, v, F, hb₁, hb₂, _, _, _, _, _, hv₁, hv₂, hj₁, hj₂,
+    hbF₁, hbF₂, hvF⟩ := exists_common_isAdmissibleBlowup_isOpenImmersion f F₁ F₂ i₁ i₂ hF₁ hF₂
+  have := isProper_of_isAdmissibleBlowup _ b₁ hb₁
+  have := isProper_of_isAdmissibleBlowup _ b₂ hb₂
+  have := isOpenImmersion_lift_admissibleBlowup i₁ b₁ v₁ hb₁ hv₁
+  have : IsOpenImmersion v := hj₁ ▸ inferInstance
+  refine DCAG.Compactification.exists_compactification_of_valuative_ambient f (U₁ ⊓ U₂).ι v F
+    (by simpa [DenseRange] using hdense) hvF fun D g hg ↦ ?_
+  have hl : (g ≫ U.homOfLE inf_le_left) ≫ U₁.ι = g ≫ (U₁ ⊓ U₂).ι := by simp
+  have hr : (g ≫ U.homOfLE inf_le_right) ≫ U₂.ι = g ≫ (U₁ ⊓ U₂).ι := by simp
+  have hw : g ≫ (U₁ ⊓ U₂).ι ≫ f = Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ D.i₂ := by
+    rw [← D.commSq.w, ← hg, Category.assoc, Category.assoc, hvF]
+  obtain ⟨l₁, hl₁, hl₁'⟩ := E₁.exists_extension D (g ≫ U.homOfLE inf_le_left)
+    (by rw [← Category.assoc, hl, Category.assoc, hw])
+  obtain ⟨l₂, hl₂, hl₂'⟩ := E₂.exists_extension D (g ≫ U.homOfLE inf_le_right)
+    (by rw [← Category.assoc, hr, Category.assoc, hw])
+  rcases hE ⟨D.R, D.K, Spec.map (CommRingCat.ofHom (algebraMap D.R D.K)) ≫ l₁, D.i₂,
+      ⟨by rw [Category.assoc, hl₁]⟩⟩ _ _ l₁ l₂
+    (hl.trans hr.symm) hl₁' hl₂' (hl₁.trans hl₂.symm) with h | h
+  · exact E₁.nonempty_liftStruct_of_mem_trim ht₁ hit₁ hv₁ hj₁ hbF₁ D _
+      (by rw [← Category.assoc, hl, Category.assoc, hg]) l₁ hl₁ hl₁' h
+  · exact E₂.nonempty_liftStruct_of_mem_trim ht₂ hit₂ hv₂ hj₂ hbF₂ D _
+      (by rw [← Category.assoc, hr, Category.assoc, hg]) l₂ hl₂ hl₂' h
 
 end AlgebraicGeometry
-
-end

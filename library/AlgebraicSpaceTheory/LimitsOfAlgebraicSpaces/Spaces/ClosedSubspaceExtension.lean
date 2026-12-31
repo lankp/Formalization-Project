@@ -2,395 +2,153 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedSubspaceExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; revised, with a new proof.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.IntegralSpace
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.AdmissibleBlowupSeparationLocal
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ClosedSubspaceApproximation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactSchemeTheoreticImageDense
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineClosedSubspaceExtension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClopenPointSetDecomposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionQC
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ClosedSubspaceSquareGlueing
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SubspacePreimage
-public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.WeilDivisor
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
+public import Preliminaries.Categories.MorphismProperty.BaseChangeCommSquare
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationDescent.BaseChange
 
 /-!
-# Extending finitely presented closed subspaces from quasi-compact opens
+# Extending a closed subspace of finite presentation from a quasi-compact open
 
-Let `X` be a quasi-compact and quasi-separated algebraic space over a scheme `S`.  A finitely
-presented closed subspace of a quasi-compact open subspace of `X` is the restriction of a finitely
-presented closed subspace of `X`; more generally a finite family of such, compatible on the
-overlaps, is the family of restrictions of one.  This is the closed-subspace form of Stacks 0853
-for the structure sheaf: through Stacks 084Q a closed subspace of finite presentation is the same
-as one cut out by a finite type quasi-coherent sheaf of ideals.
+Let `X` be a quasi-compact and quasi-separated algebraic space, and `U` and `V` quasi-compact open
+subspaces.  A closed subspace `W ⊆ V` of finite presentation that does not meet `U` is the
+restriction of a closed subspace of `X` of finite presentation that does not meet `U`: the closure
+of `W` lies in one of finite presentation with the same restrictions to `U` and `V`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.ExtendsClosedSubspaces`: the extension property for a finite family.
-* `AlgebraicGeometry.Space.ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare`: the
-  property crosses an elementary distinguished square with affine étale member.
-* `AlgebraicGeometry.Space.extendsClosedSubspaces_of_isQuasiCompactSpace`: every quasi-compact
-  and quasi-separated algebraic space has it.
-* `AlgebraicGeometry.Space.exists_closedSubspace_extension_disjoint`: the form used by
-  Stacks 086D — a finitely presented closed subspace of `V` avoiding `U ∩ V` extends to one of
-  `X` avoiding `U`.
-
-## Implementation notes
-
-The source proves Stacks 0853 from Stacks 0829, whose proof for algebraic spaces rests on
-Noetherian approximation (Stacks 07V9).  Here the extension is proved instead by the induction
-principle of Stacks 08GP, `AlgebraicGeometry.Space.qcqs_induction_on_self`, with three inputs:
-the affine case, where the statement is Stacks 01PF for a sheaf of ideals on an affine scheme
-(`AlgebraicGeometry.Space.exists_closedSubspace_extension_of_isAffineSpace`); glueing of closed
-subspaces along an elementary distinguished square (`AlgebraicGeometry.Space.squareGlue`, with
-`AlgebraicGeometry.Space.isClosedSubspace_squareGlue` and
-`AlgebraicGeometry.Space.isFinitePresentation_squareGlue`); and the fact that two subspaces
-agreeing on both members of such a square agree
-(`AlgebraicGeometry.Space.le_of_isElementaryDistinguishedSquare`).  The family version
-is what makes the induction go through: on the affine member of a square the restrictions of the
-given family and the extension already found on the open member have to be extended together.
-
-A closed subspace `T` of an open subspace `U ⊆ Y` is recorded as a subfunctor `T ≤ U` of `Y`
-whose restriction `T.preimage U.ι` is a closed subspace of `U`; compatibility on overlaps is then
-the lattice identity `Tᵢ ⊓ Uⱼ = Tⱼ ⊓ Uᵢ`, and restriction of `T' ⊆ Y` to `U` is `T' ⊓ U`.
+* `AlgebraicGeometry.Space.exists_closedSubspace_extension_disjoint`
 
 ## References
 
 * [Stacks Project, Tag 0853](https://stacks.math.columbia.edu/tag/0853)
-* [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
-* [Stacks Project, Tag 01PF](https://stacks.math.columbia.edu/tag/01PF)
-* [Stacks Project, Tag 084Q](https://stacks.math.columbia.edu/tag/084Q)
+* [Stacks Project, Tag 086D](https://stacks.math.columbia.edu/tag/086D)
 -/
 
 @[expose] public section
 
-open CategoryTheory CategoryTheory.Limits
+open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
 namespace AlgebraicGeometry.Space
 
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
 attribute [local instance] pointTopology
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+/-- Let `W` be a closed subspace of an open subspace `V` of `X` whose inclusion is quasi-compact,
+and `U` an open subspace that does not meet `W`.  Then `X` has a closed subspace whose restriction
+to `V` is `W` and which does not meet `U`: the scheme-theoretic closure of `W`. -/
+private theorem exists_closedSubspace_preimage_eq {X : AlgebraicSpaces B S hS}
+    {U V : Subfunctor X.1} (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
+    (hVqc : IsQuasiCompact B S hS V.ι)
+    {W : Subfunctor V.toFunctor} (hW : IsClosedSubspace B S hS W)
+    (hWU : Disjoint (subspacePointSet B S hS V.toFunctor (U.preimage V.ι))
+      (subspacePointSet B S hS V.toFunctor W)) :
+    ∃ C : ClosedSubspaces B S hS X.1, C.1.preimage V.ι = W ∧
+      Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 C.1) := by
+  have hι : IsEtale B S hS V.ι := isEtale_of_isOpenImmersion B S hS hV.2
+  have hqc : IsQuasiCompact B S hS (W.ι ≫ V.ι) :=
+    isQuasiCompact_comp B S hS hV.1 X.2 _ _ (isQuasiCompact_of_isClosedImmersion' B S hS hW.2) hVqc
+  refine ⟨schemeTheoreticImage B S hS (W.ι ≫ V.ι) X.2, le_antisymm ?_ fun T x hx ↦ ?_, ?_⟩
+  · refine (schemeTheoreticImageSubfunctor_pullback_snd_of_isEtale_of_isQuasiCompact' B S hS
+      (W.ι ≫ V.ι) V.ι hW.1 X.2 hV.1 hqc hι).ge.trans
+        (schemeTheoreticImageSubfunctor_le B S hS _ hW ?_)
+    have h : pullback.snd (W.ι ≫ V.ι) V.ι = pullback.fst (W.ι ≫ V.ι) V.ι ≫ W.ι := by
+      rw [← cancel_mono V.ι, ← pullback.condition, Category.assoc]
+    rw [h]
+    simpa only [Subfunctor.range_ι] using Subfunctor.range_comp_le (pullback.fst _ _) W.ι
+  · exact range_le_schemeTheoreticImageSubfunctor B S hS (W.ι ≫ V.ι) T ⟨⟨x, hx⟩, rfl⟩
+  · change Disjoint _ (Set.range (pointsMap B S hS _ (schemeTheoreticImageSubfunctor B S hS _).ι))
+    rw [range_pointsMap_ι_schemeTheoreticImage_eq_closure_of_isQuasiCompact B S hS _ hW.1 X.2 hqc]
+    refine Disjoint.closure_right (Set.disjoint_left.2 ?_)
+      (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2)
+    rintro _ ⟨x, hx⟩ ⟨w, rfl⟩
+    rw [pointsMap_comp_apply] at hx
+    obtain ⟨y, -, hy⟩ := exists_points_of_isPullback B S hS
+      (Subfunctor.isPullback_preimage V.ι U) x _ hx
+    exact Set.disjoint_left.1 hWU ⟨y, hy⟩ ⟨w, rfl⟩
 
-/-! ### Restricting a closed subspace of an open subspace -/
-
-section Restrict
-
-variable {B S hS} {F F' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-
-/-- Restricting `T ⊆ Ω ⊆ F` along `g : F' ⟶ F`, read inside the preimage of `Ω`, is the
-preimage of `T ⊆ Ω` along the induced map of preimages. -/
-theorem preimage_preimage_ι_eq (T Ω : Subfunctor F) (g : F' ⟶ F) :
-    (T.preimage g).preimage (Ω.preimage g).ι = (T.preimage Ω.ι).preimage (Ω.fromPreimage g) := by
-  rw [← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp, Subfunctor.fromPreimage_ι]
-
-variable (B S hS)
-
-/-- The preimage of an open subspace along a morphism of algebraic spaces is an algebraic
-space. -/
-theorem isAlgebraicSpace_preimage_toFunctor (hF : IsAlgebraicSpace B S hS F)
-    (hF' : IsAlgebraicSpace B S hS F') (Ω : Subfunctor F)
-    (hΩ : IsAlgebraicSpace B S hS Ω.toFunctor) (g : F' ⟶ F) :
-    IsAlgebraicSpace B S hS (Ω.preimage g).toFunctor :=
-  AlgebraicGeometry.isAlgebraicSpace_of_iso B S hS (Subfunctor.isPullback_preimage g Ω).isoPullback
-    (isAlgebraicSpace_pullback B S hS Ω.ι g hΩ hF' hF)
-
-/-- Closedness of `T ⊆ Ω` is inherited by its restriction along any morphism. -/
-theorem isClosedSubspace_preimage_preimage_ι (hF : IsAlgebraicSpace B S hS F)
-    (hF' : IsAlgebraicSpace B S hS F') (T Ω : Subfunctor F)
-    (hΩ : IsAlgebraicSpace B S hS Ω.toFunctor) (g : F' ⟶ F)
-    (hT : IsClosedSubspace B S hS (T.preimage Ω.ι)) :
-    IsClosedSubspace B S hS ((T.preimage g).preimage (Ω.preimage g).ι) := by
-  rw [preimage_preimage_ι_eq]
-  exact isClosedSubspace_preimage B S hS _ _ hΩ
-    (isAlgebraicSpace_preimage_toFunctor B S hS hF hF' Ω hΩ g) hT
-
-/-- Finite presentation of `T ⊆ Ω` is inherited by its restriction along any morphism. -/
-theorem isFinitePresentation_preimage_preimage_ι (hF : IsAlgebraicSpace B S hS F)
-    (hF' : IsAlgebraicSpace B S hS F') (T Ω : Subfunctor F)
-    (hΩ : IsAlgebraicSpace B S hS Ω.toFunctor) (g : F' ⟶ F)
-    (hT : IsClosedSubspace B S hS (T.preimage Ω.ι))
-    (hTf : IsFinitePresentation B S hS (T.preimage Ω.ι).ι) :
-    IsFinitePresentation B S hS ((T.preimage g).preimage (Ω.preimage g).ι).ι := by
-  rw [preimage_preimage_ι_eq]
-  have hΩ' := isAlgebraicSpace_preimage_toFunctor B S hS hF hF' Ω hΩ g
-  have hsq := Subfunctor.isPullback_preimage (Ω.fromPreimage g) (T.preimage Ω.ι)
-  exact isFinitePresentation_of_isPullback B S hS
-    (isClosedSubspace_preimage B S hS _ _ hΩ hΩ' hT).1 hT.1 hΩ' hΩ hsq hTf
-
-/-- The preimage of a quasi-compact open subspace of a quasi-separated algebraic space along a
-morphism from a quasi-compact algebraic space is quasi-compact. -/
-theorem isQuasiCompactSpace_preimage_toFunctor (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hF : IsAlgebraicSpace B S hS F) (hFqs : IsAbsolutelyQuasiSeparated B S hS hZ F)
-    (hF' : IsAlgebraicSpace B S hS F') (hF'qc : IsQuasiCompactSpace B S hS F')
-    (Ω : Subfunctor F) (hΩqc : IsQuasiCompactSpace B S hS Ω.toFunctor) (g : F' ⟶ F) :
-    IsQuasiCompactSpace B S hS (Ω.preimage g).toFunctor := by
-  have hqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hF hFqs hΩqc Ω.ι F' hF' hF'qc g
-  exact IsQuasiCompactSpace.of_iso B S hS hqc
-    ((pullbackSymmetry g Ω.ι).trans (Subfunctor.isPullback_preimage g Ω).isoPullback.symm)
-
-end Restrict
-
-/-! ### Subfunctors of an open subspace, read in the ambient space -/
-
-section Lattice
-
-variable {C : Type*} [Category C] {F F' : C ⥤ Type u}
-
-/-- Preimage of subfunctors commutes with intersection. -/
-theorem preimage_inf_eq (A A' : Subfunctor F) (g : F' ⟶ F) :
-    (A ⊓ A').preimage g = A.preimage g ⊓ A'.preimage g := rfl
-
-/-- A subfunctor of `Ω` is recovered from its image in the ambient functor. -/
-theorem preimage_ι_image_ι (Ω : Subfunctor F) (T : Subfunctor Ω.toFunctor) :
-    (T.image Ω.ι).preimage Ω.ι = T := by
-  ext U x
-  simp only [Subfunctor.preimage_obj, Subfunctor.image_obj, Set.mem_preimage, Set.mem_image,
-    Subfunctor.ι_app]
-  refine ⟨?_, fun hx => ⟨x, hx, rfl⟩⟩
-  rintro ⟨y, hy, hyx⟩
-  have : y = x := Subtype.ext (by simpa using hyx)
-  exact this ▸ hy
-
-/-- Restricting `A ⊓ Ω` to `Ω` is restricting `A` to `Ω`. -/
-private theorem preimage_inf_ι_eq (Ω A : Subfunctor F) :
-    (A ⊓ Ω).preimage Ω.ι = A.preimage Ω.ι := by
-  have : Ω.preimage Ω.ι = ⊤ := by rw [Subfunctor.preimage_eq_top_iff, Subfunctor.range_ι]
-  rw [preimage_inf_eq, this, inf_top_eq]
-
-/-- The image of a subfunctor of `Ω` lies in `Ω`. -/
-theorem image_ι_le (Ω : Subfunctor F) (T : Subfunctor Ω.toFunctor) : T.image Ω.ι ≤ Ω := by
-  rintro U _ ⟨y, -, rfl⟩
-  exact y.2
-
-/-- The image in the ambient functor of the restriction of `A` to `Ω` is `A ⊓ Ω`. -/
-theorem image_ι_preimage_ι (Ω A : Subfunctor F) : (A.preimage Ω.ι).image Ω.ι = A ⊓ Ω := by
-  ext U x
-  simp only [Subfunctor.image_obj, Subfunctor.preimage_obj, Set.mem_image, Set.mem_preimage,
-    Subfunctor.ι_app, Subfunctor.min_obj, Set.mem_inter_iff]
-  refine ⟨?_, fun ⟨hA, hΩ⟩ => ⟨⟨x, hΩ⟩, hA, rfl⟩⟩
-  rintro ⟨y, hy, rfl⟩
-  exact ⟨hy, y.2⟩
-
-/-- Intersecting inside `Ω` and then taking images is intersecting the images. -/
-theorem image_ι_inf_preimage_ι (Ω A : Subfunctor F) (T : Subfunctor Ω.toFunctor) :
-    (T ⊓ A.preimage Ω.ι).image Ω.ι = T.image Ω.ι ⊓ A := by
-  ext U x
-  simp only [Subfunctor.image_obj, Subfunctor.min_obj, Subfunctor.preimage_obj, Set.mem_image,
-    Set.mem_inter_iff, Set.mem_preimage, Subfunctor.ι_app]
-  constructor
-  · rintro ⟨y, ⟨hy, hyA⟩, rfl⟩
-    exact ⟨⟨y, hy, rfl⟩, hyA⟩
-  · rintro ⟨⟨y, hy, rfl⟩, hyA⟩
-    exact ⟨y, ⟨hy, hyA⟩, rfl⟩
-
-/-- For `A ≤ Ω`, the subfunctor `A` of `F` and its restriction to `Ω` are isomorphic. -/
-@[simps!]
-def toFunctorIsoPreimageι {Ω A : Subfunctor F} (h : A ≤ Ω) :
-    A.toFunctor ≅ (A.preimage Ω.ι).toFunctor :=
-  NatIso.ofComponents (fun U => Equiv.toIso
-    { toFun := fun x => ⟨⟨x.1, h U x.2⟩, x.2⟩
-      invFun := fun x => ⟨x.1.1, x.2⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl })
-
-end Lattice
-
-/-! ### The extension property -/
-
-/-- An algebraic space `Y` *extends finitely presented closed subspaces from quasi-compact
-opens* when every finite family `Tᵢ ⊆ Uᵢ` of finitely presented closed subspaces of
-quasi-compact open subspaces of `Y`, compatible on the overlaps, is the restriction of one
-finitely presented closed subspace of `Y`. -/
-def ExtendsClosedSubspaces (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : Prop :=
-  ∀ (ι : Type) [Finite ι] (U : ι → Subfunctor Y), (∀ i, IsOpenSubspace B S hS (U i)) →
-    (∀ i, IsQuasiCompactSpace B S hS (U i).toFunctor) →
-    ∀ T : ι → Subfunctor Y, (∀ i, T i ≤ U i) →
-      (∀ i, IsClosedSubspace B S hS ((T i).preimage (U i).ι)) →
-      (∀ i, IsFinitePresentation B S hS ((T i).preimage (U i).ι).ι) →
-      (∀ i j, T i ⊓ U j = T j ⊓ U i) →
-      ∃ T' : Subfunctor Y, IsClosedSubspace B S hS T' ∧ IsFinitePresentation B S hS T'.ι ∧
-        ∀ i, T' ⊓ U i = T i
-
-variable {B S hS}
-
-/-- For `A ≤ Ω`, the subfunctor `A` is an algebraic space as soon as its restriction to `Ω` is. -/
-theorem isAlgebraicSpace_toFunctor_of_le {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Ω A : Subfunctor F} (h : A ≤ Ω)
-    (hA : IsAlgebraicSpace B S hS (A.preimage Ω.ι).toFunctor) :
-    IsAlgebraicSpace B S hS A.toFunctor :=
-  AlgebraicGeometry.isAlgebraicSpace_of_iso B S hS (toFunctorIsoPreimageι h) hA
-
-/-- Two subfunctors of `W`, the second a sheaf, which agree on the open member of an
-elementary distinguished square and after pullback to its étale member are contained in one
-another. -/
-theorem le_of_inf_eq_of_preimage_eq_of_isElementaryDistinguishedSquare
-    {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicSpace B S hS W)
-    {U₀ : Subfunctor W} {f : V ⟶ W} (h : IsElementaryDistinguishedSquare B S hS hW U₀ f)
-    {A A' : Subfunctor W} (hA' : Presheaf.IsSheaf (BigFppfOver.topology B S hS) A'.toFunctor)
-    (h₀ : A ⊓ U₀ = A' ⊓ U₀) (h₂ : A.preimage f = A'.preimage f) : A ≤ A' :=
-  le_of_isElementaryDistinguishedSquare hW h (𝟙 W) hW.isSheaf hA'
-    (fun Y y hy hyU => (le_of_eq h₀ (Opposite.op Y) ⟨hy, hyU⟩).1)
-    (fun Y y v hy hv => by
-      have hv' : v ∈ (A.preimage f).obj (Opposite.op Y) := by
-        change f.app (Opposite.op Y) v ∈ A.obj (Opposite.op Y)
-        rw [hv]; exact hy
-      rw [h₂] at hv'
-      change f.app (Opposite.op Y) v ∈ A'.obj (Opposite.op Y) at hv'
-      rw [hv] at hv'
-      exact hv')
-
-/-- **The induction step.** Let `(U₀ ⊂ W, f : V ⟶ W)` be an elementary distinguished square
-with `W` quasi-separated, `U₀` quasi-compact and `V` affine.  If `U₀` extends finitely
-presented closed subspaces from quasi-compact opens, so does `W`.
-
-A compatible family `Tᵢ ⊆ Uᵢ` on `W` is restricted to `U₀` and extended there to `T₀ ⊆ U₀`;
-the restrictions of the `Tᵢ` and of `T₀` to `V` form a compatible family on the affine `V`,
-which extends to `T₂ ⊆ V`; and `T₀` and `T₂` glue along the square to `T ⊆ W`.  That `T`
-restricts to `Tᵢ` on `Uᵢ` is checked after restriction to `U₀` and pullback to `V`. -/
-theorem ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hW : IsAlgebraicSpace B S hS W)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W)
-    (U₀ : Subfunctor W) (f : V ⟶ W) (h : IsElementaryDistinguishedSquare B S hS hW U₀ f)
-    (hU₀qc : IsQuasiCompactSpace B S hS U₀.toFunctor) (hVa : IsAffineSpace B S hS V)
-    (hU₀ : ExtendsClosedSubspaces B S hS U₀.toFunctor) :
-    ExtendsClosedSubspaces B S hS W := by
-  intro ι _ U hU hUqc T hTU hTc hTf hcompat
-  have hV : IsAlgebraicSpace B S hS V := h.isAlgebraicSpace
-  have hU₀a : IsAlgebraicSpace B S hS U₀.toFunctor := h.isOpenSubspace.1
-  have hUa : ∀ i, IsAlgebraicSpace B S hS (U i).toFunctor := fun i => (hU i).1
-  -- extend the restriction of the family to `U₀`
-  obtain ⟨T₀, hT₀c, hT₀f, hT₀⟩ := hU₀ ι (fun i => (U i).preimage U₀.ι)
-    (fun i => isOpenSubspace_preimage B S hS U₀.ι (U i) hW hU₀a (hU i))
-    (fun i => isQuasiCompactSpace_preimage_toFunctor B S hS hZ hW hWqs hU₀a hU₀qc (U i)
-      (hUqc i) U₀.ι)
-    (fun i => (T i).preimage U₀.ι) (fun i V x hx => hTU i V hx)
-    (fun i => isClosedSubspace_preimage_preimage_ι B S hS hW hU₀a (T i) (U i) (hUa i) U₀.ι
-      (hTc i))
-    (fun i => isFinitePresentation_preimage_preimage_ι B S hS hW hU₀a (T i) (U i) (hUa i) U₀.ι
-      (hTc i) (hTf i))
-    (fun i j => congrArg (·.preimage U₀.ι) (hcompat i j))
-  set T₀' : Subfunctor W := T₀.image U₀.ι with hT₀'def
-  have hT₀'le : T₀' ≤ U₀ := image_ι_le U₀ T₀
-  have hT₀'pre : T₀'.preimage U₀.ι = T₀ := preimage_ι_image_ι U₀ T₀
-  have hT₀'inf : ∀ i, T₀' ⊓ U i = T i ⊓ U₀ := fun i => by
-    rw [hT₀'def, ← image_ι_inf_preimage_ι, hT₀ i, image_ι_preimage_ι]
-  -- the family on the affine `V`
-  let UV : Option ι → Subfunctor V := fun o => o.elim (U₀.preimage f) (fun i => (U i).preimage f)
-  let TV : Option ι → Subfunctor V := fun o => o.elim (T₀'.preimage f) (fun i => (T i).preimage f)
-  have hVqc : IsQuasiCompactSpace B S hS V := hVa.isQuasiCompactSpace
-  obtain ⟨T₂, hT₂c, hT₂f, hT₂⟩ := exists_closedSubspace_extension_of_isAffineSpace B S hS hV hVa UV
-    (fun o => match o with
-      | none => isOpenSubspace_preimage B S hS f U₀ hW hV h.isOpenSubspace
-      | some i => isOpenSubspace_preimage B S hS f (U i) hW hV (hU i))
-    (fun o => match o with
-      | none => isQuasiCompactSpace_preimage_toFunctor B S hS hZ hW hWqs hV hVqc U₀ hU₀qc f
-      | some i => isQuasiCompactSpace_preimage_toFunctor B S hS hZ hW hWqs hV hVqc (U i)
-          (hUqc i) f)
-    TV
-    (fun o => match o with
-      | none => fun V x hx => hT₀'le V hx
-      | some i => fun V x hx => hTU i V hx)
-    (fun o => match o with
-      | none => isClosedSubspace_preimage_preimage_ι B S hS hW hV T₀' U₀ hU₀a f
-          (hT₀'pre ▸ hT₀c)
-      | some i => isClosedSubspace_preimage_preimage_ι B S hS hW hV (T i) (U i) (hUa i) f
-          (hTc i))
-    (fun o => match o with
-      | none => isFinitePresentation_preimage_preimage_ι B S hS hW hV T₀' U₀ hU₀a f
-          (hT₀'pre ▸ hT₀c) (hT₀'pre ▸ hT₀f)
-      | some i => isFinitePresentation_preimage_preimage_ι B S hS hW hV (T i) (U i) (hUa i) f
-          (hTc i) (hTf i))
-    (fun o o' => match o, o' with
-      | none, none => rfl
-      | none, some j => congrArg (·.preimage f) (hT₀'inf j)
-      | some i, none => congrArg (·.preimage f) (hT₀'inf i).symm
-      | some i, some j => congrArg (·.preimage f) (hcompat i j))
-  -- glue `T₀` and `T₂` along the square
-  have hcomp : ∀ (Y : BigFppfOver B S hS) (a : U₀.toFunctor.obj (Opposite.op Y))
-      (b : V.obj (Opposite.op Y)), U₀.ι.app (Opposite.op Y) a = f.app (Opposite.op Y) b →
-      (a ∈ T₀.obj (Opposite.op Y) ↔ b ∈ T₂.obj (Opposite.op Y)) := by
-    intro Y a b hab
-    have hbU : b ∈ (U₀.preimage f).obj (Opposite.op Y) := by
-      change f.app _ b ∈ U₀.obj _
-      rw [← hab]; exact a.2
-    have key : b ∈ (T₀'.preimage f).obj (Opposite.op Y) ↔ b ∈ T₂.obj (Opposite.op Y) := by
-      have hn : T₂ ⊓ U₀.preimage f = T₀'.preimage f := hT₂ none
-      rw [← hn]
-      exact ⟨fun hb => hb.1, fun hb => ⟨hb, hbU⟩⟩
-    rw [← key]
-    change a ∈ T₀.obj _ ↔ f.app _ b ∈ T₀'.obj _
-    rw [← hab, ← hT₀'pre]
-    rfl
-  set T' := squareGlue B S hS U₀ f T₀ T₂ with hT'def
-  have hT'c : IsClosedSubspace B S hS T' := isClosedSubspace_squareGlue hW h hT₀c hT₂c hcomp
-  have hT'f : IsFinitePresentation B S hS T'.ι :=
-    isFinitePresentation_squareGlue hW h hT₀c hT₂c hcomp hT₀f hT₂f
-  have hT'U₀ : T' ⊓ U₀ = T₀' := by
-    rw [← image_ι_preimage_ι, preimage_ι_squareGlue hW h hT₂c hcomp]
-  have hT'f₂ : T'.preimage f = T₂ := preimage_squareGlue hW h hT₂c hcomp
-  refine ⟨T', hT'c, hT'f, fun i => ?_⟩
-  have hTa : IsAlgebraicSpace B S hS (T i).toFunctor :=
-    isAlgebraicSpace_toFunctor_of_le (hTU i) (hTc i).1
-  have hT'Ua : IsAlgebraicSpace B S hS (T' ⊓ U i).toFunctor := by
-    refine isAlgebraicSpace_toFunctor_of_le (Ω := U i) inf_le_right ?_
-    rw [preimage_inf_ι_eq]
-    exact (isClosedSubspace_preimage B S hS (U i).ι T' hW (hUa i) hT'c).1
-  have h₀ : (T' ⊓ U i) ⊓ U₀ = T i ⊓ U₀ := by rw [inf_right_comm, hT'U₀, hT₀'inf i]
-  have h₂ : (T' ⊓ U i).preimage f = (T i).preimage f := by
-    rw [preimage_inf_eq, hT'f₂]
-    exact hT₂ (some i)
-  exact le_antisymm
-    (le_of_inf_eq_of_preimage_eq_of_isElementaryDistinguishedSquare hW h hTa.isSheaf h₀ h₂)
-    (le_of_inf_eq_of_preimage_eq_of_isElementaryDistinguishedSquare hW h hT'Ua.isSheaf
-      h₀.symm h₂.symm)
-
-/-- **Finitely presented closed subspaces extend from quasi-compact opens of a quasi-compact
-and quasi-separated algebraic space.** This is the induction principle of Stacks 08GP applied
-to `AlgebraicGeometry.Space.ExtendsClosedSubspaces`: the affine case is
-`AlgebraicGeometry.Space.exists_closedSubspace_extension_of_isAffineSpace` and the step across
-an elementary distinguished square is
-`AlgebraicGeometry.Space.ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare`. -/
-theorem extendsClosedSubspaces_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    ExtendsClosedSubspaces B S hS X.1 :=
-  qcqs_induction_on_self B S hS hZ X hXqc hXqs (fun Y _ => ExtendsClosedSubspaces B S hS Y)
-    (fun V hV => fun _ _ U hU hUqc T hTU hTc hTf hcompat =>
-      exists_closedSubspace_extension_of_isAffineSpace B S hS V.1.left.property hV U hU hUqc T hTU
-        hTc hTf hcompat)
-    (fun W _ U f _ h _ hWqs hUqc hVa hPU _ _ =>
-      ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare hZ W.1.left.property hWqs U f h
-        hUqc hVa hPU)
-
-/-- **Extending a finitely presented closed subspace away from an open subspace.**  Let `X` be
-a quasi-compact and quasi-separated algebraic space, let `U, V ⊆ X` be quasi-compact open
-subspaces and let `W ⊆ V` be a closed subspace of finite presentation whose points avoid those of
-`U ∩ V`.  Then there is a closed subspace `Z ⊆ X` of finite presentation whose points avoid
-those of `U` and with `Z ∩ V = W`.
-
-This is the closed-subspace form of the first two steps of the proof of Stacks 086D, which the
-source obtains from Stacks 0853.  Here `W` on `V` and the empty closed subspace on `U` agree on
-`U ∩ V`, because `W` has no points there, and
-`AlgebraicGeometry.Space.extendsClosedSubspaces_of_isQuasiCompactSpace` extends the pair. -/
-theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- Let `C` be a closed subspace of a quasi-compact and quasi-separated algebraic space whose
+restriction to a quasi-compact open subspace `V` is of finite presentation.  Then `C` lies in a
+closed subspace of finite presentation with the same restriction to `V`. -/
+private theorem exists_isFinitePresentation_preimage_eq
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1) {V : Subfunctor X.1}
+    (hV : IsOpenSubspace B S hS V) (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
+    (C : ClosedSubspaces B S hS X.1) (hW : IsClosedSubspace B S hS (C.1.preimage V.ι))
+    (hWf : IsFinitePresentation B S hS (C.1.preimage V.ι).ι) :
+    ∃ T : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
+      T.1.preimage V.ι = C.1.preimage V.ι := by
+  obtain ⟨A, a, hA, hs, he⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ hV.1).1 hVqc
+  have he' := presheaf_etale_of_isEtale B S hS he
+  have hp := presheaf_etale_of_isEtale B S hS
+    (isEtale_comp B S hS he (isEtale_of_isOpenImmersion B S hS hV.2))
+  have h : idealPoints B S hS (chartKer B S hS X C (a ≫ V.ι)) =
+      idealPoints B S hS ((BigFppfOver.toScheme B S hS).map (hW.2.rep.snd a)).ker := by
+    rw [chartKer_eq, idealPoints_ker_rep_snd C.2.2, idealPoints_ker_rep_snd hW.2,
+      Subfunctor.preimage_comp]
+  have hker := le_antisymm (idealPoints_le_iff.1 h.ge) (idealPoints_le_iff.1 h.le)
+  have hft : (chartKer B S hS X C (a ≫ V.ι)).IsFiniteType := hker ▸
+    (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
+      (Z := ⟨_, hW.1⟩) (X := ⟨_, hV.1⟩) (ObjectProperty.homMk (C.1.preimage V.ι).ι) hW.2 he' hs).1
+        hWf
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A) := hA
+  obtain ⟨T, hT, hCT, hJ⟩ :=
+    exists_isFinitePresentation_le_chartKer B S hS X hXqc hXqs C _ hp _ hft le_rfl
+  refine ⟨T, hT, hCT, le_antisymm ?_ fun _ _ hx ↦ hCT _ hx⟩
+  refine le_of_preimage_le_of_surjective_etale hV.1 hW.1.isSheaf hs he' ?_
+  rwa [le_chartKer_iff, chartKer_eq, idealPoints_ker_rep_snd C.2.2, Subfunctor.preimage_comp,
+    Subfunctor.preimage_comp] at hJ
+
+/-- Let `C` be a closed subspace of a quasi-compact and quasi-separated algebraic space that does
+not meet a quasi-compact open subspace `U`.  Then `C` lies in a closed subspace of finite
+presentation that does not meet `U`. -/
+private theorem exists_isFinitePresentation_disjoint
+    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1) {U : Subfunctor X.1}
+    (hU : IsOpenSubspace B S hS U) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
+    (C : ClosedSubspaces B S hS X.1)
+    (hC : Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 C.1)) :
+    ∃ T : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS T.1.ι ∧ C.1 ≤ T.1 ∧
+      Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 T.1) := by
+  obtain ⟨A, a, hA, hs, he⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ hU.1).1 hUqc
+  have hp := presheaf_etale_of_isEtale B S hS
+    (isEtale_comp B S hS he (isEtale_of_isOpenImmersion B S hS hU.2))
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A) := hA
+  have hJ : ⊤ ≤ chartKer B S hS X C (a ≫ U.ι) := by
+    refine ((Scheme.IdealSheafData.support_eq_bot_iff _).1 (eq_bot_iff.2 fun x hx ↦ ?_)).ge
+    obtain ⟨w, rfl⟩ := surjective_pointsToScheme B S hS A x
+    rw [← mem_subspacePointSet_iff_mem_support_chartKer, pointsMap_comp_apply] at hx
+    exact Set.disjoint_left.1 hC ⟨_, rfl⟩ hx
+  obtain ⟨T, hT, hCT, hJT⟩ :=
+    exists_isFinitePresentation_le_chartKer B S hS X hXqc hXqs C _ hp ⊤
+      (fun _ ↦ ⟨{1}, by simp⟩) hJ
+  refine ⟨T, hT, hCT, Set.disjoint_left.2 ?_⟩
+  rintro _ ⟨x, rfl⟩ hx
+  obtain ⟨w, rfl⟩ := (presheafSurjective_iff_isSurjective_yoneda B S hS _ hU.1 A a).1 hs x
+  rw [← pointsMap_comp_apply, mem_subspacePointSet_iff_mem_support_chartKer, top_le_iff.1 hJT] at hx
+  exact hx
+
+/-- Let `X` be a quasi-compact and quasi-separated algebraic space, `U` and `V` quasi-compact open
+subspaces, and `W ⊆ V` a closed subspace of finite presentation that does not meet `U`.  Then there
+is a closed subspace `Z ⊆ X` of finite presentation that does not meet `U` and with `Z ∩ V = W`. -/
+theorem exists_closedSubspace_extension_disjoint
+    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (U V : Subfunctor X.1) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
@@ -401,91 +159,16 @@ theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{
     ∃ Z : Subfunctor X.1, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
       Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 Z) ∧
         Z.preimage V.ι = W := by
-  classical
-  -- the empty closed subspace of `X`
-  set E : Subfunctor X.1 := (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)
-    with hEdef
-  have hEo : IsOpenSubspace B S hS E := isOpenSubspace_sheafify_bot B S hS X.1 X.2
-  have hEc : IsClosedSubspace B S hS E := by
-    rw [hEdef, ← openSubspaceOfPoints_empty B S hS X.1]
-    exact isClosedSubspace_openSubspaceOfPoints B S hS X.2 ∅ isOpen_empty isClosed_empty
-  have hEfp : IsFinitePresentation B S hS E.ι :=
-    ⟨isLocallyOfFinitePresentation_of_isOpenImmersion B S hS hEo.2,
-      isQuasiCompact_of_isClosedImmersion' B S hS hEc.2,
-      isQuasiSeparated_of_mono B S hS _ inferInstance⟩
-  have hEpts : Set.range (pointsMap B S hS E.toFunctor E.ι) = ∅ :=
-    range_pointsMap_ι_sheafify_bot B S hS X.1
-  -- `W` meets `U` in the empty subspace
-  have hWUE : W.image V.ι ⊓ U = E ⊓ U ⊓ V := by
-    set EV : Subfunctor V.toFunctor :=
-      (⊥ : Subfunctor V.toFunctor).sheafify (BigFppfOver.topology B S hS) with hEVdef
-    have hEVE : EV ≤ E.preimage V.ι := fun T x hx => hx
-    have hEVW : EV ≤ W := Subfunctor.sheafify_le (G := ⊥) (G' := W) bot_le
-      ((isSheaf_iff_isSheaf_of_type _ _).1 hV.1.isSheaf)
-      ((isSheaf_iff_isSheaf_of_type _ _).1 hW.1.isSheaf)
-    refine le_antisymm (le_inf (le_inf ?_ inf_le_right) (inf_le_left.trans (image_ι_le V W)))
-      (le_inf ?_ (inf_le_left.trans inf_le_right))
-    · rw [← image_ι_inf_preimage_ι, Subfunctor.image_le_iff]
-      refine le_trans ?_ hEVE
-      refine le_of_range_pointsMap_ι_subset B S hS
-        (isOpenSubspace_sheafify_bot B S hS V.toFunctor hV.1) ?_
-      rintro p ⟨q, rfl⟩
-      exfalso
-      have hpt : ∀ A : Subfunctor V.toFunctor, W ⊓ U.preimage V.ι ≤ A →
-          pointsMap B S hS _ (W ⊓ U.preimage V.ι).ι q ∈ subspacePointSet B S hS V.toFunctor A :=
-        fun A hA => ⟨pointsMap B S hS _ (Subfunctor.homOfLe hA) q, by
-          rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]⟩
-      exact Set.disjoint_left.1 hWU (hpt _ inf_le_right) (hpt _ inf_le_left)
-    · rintro T x ⟨⟨hxE, -⟩, hxV⟩
-      exact ⟨⟨x, hxV⟩, hEVW T (show _ ∈ EV.obj T from hxE), rfl⟩
-  -- the compatible pair on `V` and `U`
-  let UU : Bool → Subfunctor X.1 := fun b => bif b then V else U
-  let TT : Bool → Subfunctor X.1 := fun b => bif b then W.image V.ι else E ⊓ U
-  obtain ⟨Z, hZc, hZfp, hZ⟩ := extendsClosedSubspaces_of_isQuasiCompactSpace hZ X hXqc
-    hXqs Bool UU (fun b => by cases b <;> assumption) (fun b => by cases b <;> assumption) TT
-    (fun b => by cases b
-                 · exact inf_le_right
-                 · exact image_ι_le V W)
-    (fun b => by
-      cases b
-      · change IsClosedSubspace B S hS ((E ⊓ U).preimage U.ι)
-        rw [preimage_inf_ι_eq]
-        exact isClosedSubspace_preimage B S hS U.ι E X.2 hU.1 hEc
-      · change IsClosedSubspace B S hS ((W.image V.ι).preimage V.ι)
-        rw [preimage_ι_image_ι]
-        exact hW)
-    (fun b => by
-      cases b
-      · change IsFinitePresentation B S hS ((E ⊓ U).preimage U.ι).ι
-        rw [preimage_inf_ι_eq]
-        exact isFinitePresentation_of_isPullback B S hS
-          (isClosedSubspace_preimage B S hS U.ι E X.2 hU.1 hEc).1 hEc.1 hU.1 X.2
-          (Subfunctor.isPullback_preimage U.ι E) hEfp
-      · change IsFinitePresentation B S hS ((W.image V.ι).preimage V.ι).ι
-        rw [preimage_ι_image_ι]
-        exact hWfp)
-    (fun b b' => by
-      cases b <;> cases b'
-      · rfl
-      · exact hWUE.symm
-      · exact hWUE
-      · rfl)
-  refine ⟨Z, hZc, hZfp, Set.disjoint_left.2 ?_, ?_⟩
-  · rintro p ⟨a, rfl⟩ ⟨c, hc⟩
-    obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS
-      (Subfunctor.isPullback_preimage Z.ι U) a c hc.symm
-    have hrange : Subfunctor.range ((U.preimage Z.ι).ι ≫ Z.ι) ≤ E := by
-      rw [Subfunctor.range_comp, Subfunctor.range_ι, image_ι_preimage_ι, inf_comm]
-      exact (hZ false).trans_le inf_le_left
-    have : pointsMap B S hS U.toFunctor U.ι a ∈
-        Set.range (pointsMap B S hS E.toFunctor E.ι) := by
-      refine ⟨pointsMap B S hS _ (Subfunctor.lift _ hrange) w, ?_⟩
-      rw [← pointsMap_comp_apply, Subfunctor.lift_ι, pointsMap_comp_apply, hw, ← hc]
-    rw [hEpts] at this
-    exact this
-  · have h1 : Z ⊓ V = W.image V.ι := hZ true
-    rw [← preimage_ι_image_ι V W, ← h1, preimage_inf_ι_eq]
+  obtain ⟨C, rfl, hCU⟩ := exists_closedSubspace_preimage_eq hU hV
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs hVqc V.ι) hW hWU
+  obtain ⟨T₁, hT₁, hC₁, hV₁⟩ :=
+    exists_isFinitePresentation_preimage_eq hXqc hXqs hV hVqc C hW hWfp
+  obtain ⟨T₂, hT₂, hC₂, hU₂⟩ := exists_isFinitePresentation_disjoint hXqc hXqs hU hUqc C hCU
+  have hT := inf_isClosedSubspace B S hS X.1 X.2 T₁ T₂
+  refine ⟨T₁.1 ⊓ T₂.1, hT, isFinitePresentation_inf B S hS X.2 _ _ T₁.2 T₂.2 hT hT₁ hT₂,
+    hU₂.mono_right ?_, le_antisymm (fun _ _ hx ↦ hV₁.le _ hx.1) fun _ _ hx ↦ ⟨hC₁ _ hx, hC₂ _ hx⟩⟩
+  rintro _ ⟨x, rfl⟩
+  refine ⟨pointsMap B S hS _ (Subfunctor.homOfLe (inf_le_right : T₁.1 ⊓ T₂.1 ≤ T₂.1)) x, ?_⟩
+  rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]
 
 end AlgebraicGeometry.Space
-
-end

@@ -2,50 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/TensorAlgebra/SemilinearMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 public import Mathlib.LinearAlgebra.ExteriorPower.Basic
-public import Mathlib.LinearAlgebra.TensorAlgebra.Grading
 
 /-!
-# Base change of the tensor and exterior algebras along a ring homomorphism
+# Tensor and exterior algebras along a ring map
 
-Let `φ : R →+* S` be a homomorphism of commutative rings and let `u : M →ₛₗ[φ] N` be a
-`φ`-semilinear map from an `R`-module to an `S`-module. We construct the induced ring
-homomorphisms `TensorAlgebra R M →+* TensorAlgebra S N` and
-`ExteriorAlgebra R M →+* ExteriorAlgebra S N`, and show that each carries the degree-`n`
-homogeneous piece of the source into the degree-`n` homogeneous piece of the target.
+Let `φ : R →+* S` be a ring map and `u : M →ₛₗ[φ] N` a semilinear map.
 
 ## Main definitions
 
-* `TensorAlgebra.algebraOfRingHom` and `ExteriorAlgebra.algebraOfRingHom`: `TensorAlgebra S N`
-  respectively `ExteriorAlgebra S N` viewed as an `R`-algebra along `φ : R →+* S`.
-* `TensorAlgebra.ιCompₛₗ` and `ExteriorAlgebra.ιCompₛₗ`: the degree-one generator of the target
-  algebra, read along `u` as an `R`-linear map on `M`.
-* `TensorAlgebra.mapₛₗ` and `ExteriorAlgebra.mapₛₗ`: the base change maps, as ring
-  homomorphisms.
-* `TensorAlgebra.gradedPiece`: the degree-`n` homogeneous piece of the tensor algebra.
-* `TensorAlgebra.powMapₛₗ` and `ExteriorAlgebra.powMapₛₗ`: the restrictions of the base change
-  maps to the degree-`n` pieces, as semilinear maps.
-* `TensorAlgebra.liftRing` and `ExteriorAlgebra.liftRing`: the extension of a linear map
-  `γ : M →ₗ[R] T` into a semiring carrying a compatible `R`-module structure (with square-zero
-  values in the exterior case) to a ring homomorphism out of the algebra.
+For the tensor algebra, in the namespace `TensorAlgebra`; for the exterior algebra with the same
+names in `ExteriorAlgebra`:
+
+* `algebraOfRingHom`: the `R`-algebra structure along `φ`.
+* `ιCompₛₗ`: the composite of `u` with the inclusion of `N`.
+* `mapₛₗ`, `powMapₛₗ`: the induced ring map and its part of degree `n`.
+* `gradedPiece`: the part of degree `n` of the tensor algebra.
+* `liftRing`: the ring map that extends a linear map.
 
 ## Main results
 
-* `TensorAlgebra.mapₛₗ_ι`, `TensorAlgebra.mapₛₗ_algebraMap` and their exterior analogues: the
-  values of the base change map on generators and scalars.
-* `ExteriorAlgebra.mapₛₗ_ιMulti` and `ExteriorAlgebra.powMapₛₗ_ιMulti`: base change carries the
-  wedge of a family of vectors to the wedge of their images.
-* `TensorAlgebra.mapₛₗ_eq_comp`, `TensorAlgebra.mapₛₗ_eq_self` and their exterior analogues:
-  functoriality of base change.
-* `TensorAlgebra.mapₛₗ_mem_pow_range_ι` and `ExteriorAlgebra.mapₛₗ_mem_exteriorPower`: base
-  change respects the `ℕ`-grading.
-* `TensorAlgebra.liftRing_ι`, `TensorAlgebra.liftRing_smul`, `TensorAlgebra.liftRing_prod_ι`
-  and their exterior analogues: the equations characterizing `liftRing`.
+* `mapₛₗ_ι`, `mapₛₗ_algebraMap`, `ExteriorAlgebra.mapₛₗ_ιMulti`, `ExteriorAlgebra.powMapₛₗ_ιMulti`:
+  values on generators.
+* `mapₛₗ_eq_comp`, `mapₛₗ_eq_self`: functoriality.
+* `TensorAlgebra.mapₛₗ_mem_pow_range_ι`, `ExteriorAlgebra.mapₛₗ_mem_exteriorPower`: the degree is
+  kept.
+* `liftRing_ι`, `liftRing_smul`: values of `liftRing`.
 
 ## References
 
@@ -92,7 +79,7 @@ variable {R : Type*} [CommSemiring R] {S : Type*} [CommSemiring S]
 homomorphism `φ : R →+* S`. -/
 @[instance_reducible]
 noncomputable def algebraOfRingHom (φ : R →+* S) : Algebra R (TensorAlgebra S N) :=
-  ((algebraMap S (TensorAlgebra S N)).comp φ).toAlgebra' fun c x => Algebra.commutes (φ c) x
+  ((algebraMap S (TensorAlgebra S N)).comp φ).toAlgebra' fun c x ↦ Algebra.commutes (φ c) x
 
 /-- The degree-one generator of `TensorAlgebra S N`, read along a semilinear map
 `u : M →ₛₗ[φ] N` as an `R`-linear map on `M`, where `R` acts through `φ`. -/
@@ -100,16 +87,15 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     letI := algebraOfRingHom (N := N) φ
     M →ₗ[R] TensorAlgebra S N :=
   letI := algebraOfRingHom (N := N) φ
-  { toFun := fun m => TensorAlgebra.ι S (u m)
-    map_add' := fun m m' => by rw [map_add, map_add]
-    map_smul' := fun r m => by
+  { toFun := fun m ↦ TensorAlgebra.ι S (u m)
+    map_add' := fun m m' ↦ by rw [map_add, map_add]
+    map_smul' := fun r m ↦ by
       change TensorAlgebra.ι S (u (r • m)) = r • TensorAlgebra.ι S (u m)
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 
-/-- A ring homomorphism `φ : R →+* S` together with a
-`φ`-semilinear map `u : M →ₛₗ[φ] N` induces a ring homomorphism
-`TensorAlgebra R M →+* TensorAlgebra S N` carrying `ι R m` to `ι S (u m)`. -/
+/-- A ring homomorphism `φ : R →+* S` together with a `φ`-semilinear map `u : M →ₛₗ[φ] N` induces a
+ring homomorphism `TensorAlgebra R M →+* TensorAlgebra S N` carrying `ι R m` to `ι S (u m)`. -/
 noncomputable def mapₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     TensorAlgebra R M →+* TensorAlgebra S N :=
   letI := algebraOfRingHom (N := N) φ
@@ -136,7 +122,7 @@ theorem ringHom_ext {T : Type*} [Semiring T] {f g : TensorAlgebra R M →+* T}
     (h₁ : ∀ r : R, f (algebraMap R (TensorAlgebra R M) r) =
       g (algebraMap R (TensorAlgebra R M) r))
     (h₂ : ∀ m : M, f (TensorAlgebra.ι R m) = g (TensorAlgebra.ι R m)) : f = g := by
-  refine RingHom.ext fun x => ?_
+  refine RingHom.ext fun x ↦ ?_
   induction x using TensorAlgebra.induction with
   | algebraMap r => exact h₁ r
   | ι m => exact h₂ m
@@ -155,13 +141,13 @@ theorem mapₛₗ_eq_comp {T : Type*} [CommSemiring T] {P : Type*} [AddCommMonoi
     (v : M →ₛₗ[χ] P) (hχ : ∀ r, χ r = ψ (φ r)) (hv : ∀ m, v m = w (u m))
     (x : TensorAlgebra R M) : mapₛₗ χ v x = mapₛₗ ψ w (mapₛₗ φ u x) :=
   RingHom.congr_fun (ringHom_ext (f := mapₛₗ χ v) (g := (mapₛₗ ψ w).comp (mapₛₗ φ u))
-    (fun r => by simp [hχ]) fun m => by simp [hv]) x
+    (fun r ↦ by simp [hχ]) fun m ↦ by simp [hv]) x
 
 /-- Base change along maps that are pointwise the identity is the identity. -/
 theorem mapₛₗ_eq_self {φ : R →+* R} (u : M →ₛₗ[φ] M) (hφ : ∀ r, φ r = r) (hu : ∀ m, u m = m)
     (x : TensorAlgebra R M) : mapₛₗ φ u x = x :=
   RingHom.congr_fun (ringHom_ext (f := mapₛₗ φ u) (g := RingHom.id (TensorAlgebra R M))
-    (fun r => by simp [hφ]) fun m => by simp [hu]) x
+    (fun r ↦ by simp [hφ]) fun m ↦ by simp [hu]) x
 
 /-- Base change carries the `n`-th power of the range of `TensorAlgebra.ι R` into the `n`-th power
 of the range of `TensorAlgebra.ι S`. -/
@@ -194,8 +180,8 @@ theorem mul_mem_gradedPiece {i j : ℕ} {x y : TensorAlgebra R M} (hx : x ∈ gr
   rw [gradedPiece, pow_add]
   exact Submodule.mul_mem_mul hx hy
 
-/-- The restriction of
-`TensorAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear map. -/
+/-- The restriction of `TensorAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear
+map. -/
 noncomputable def powMapₛₗ (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     gradedPiece R n M →ₛₗ[φ] gradedPiece S n N where
   toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_pow_range_ι φ u n x.2⟩
@@ -224,7 +210,7 @@ variable {R : Type*} [CommRing R] {S : Type*} [CommRing S]
 homomorphism `φ : R →+* S`. -/
 @[instance_reducible]
 noncomputable def algebraOfRingHom (φ : R →+* S) : Algebra R (ExteriorAlgebra S N) :=
-  ((algebraMap S (ExteriorAlgebra S N)).comp φ).toAlgebra' fun c x => Algebra.commutes (φ c) x
+  ((algebraMap S (ExteriorAlgebra S N)).comp φ).toAlgebra' fun c x ↦ Algebra.commutes (φ c) x
 
 /-- The degree-one generator of `ExteriorAlgebra S N`, read along a semilinear map
 `u : M →ₛₗ[φ] N` as an `R`-linear map on `M`, where `R` acts through `φ`. -/
@@ -232,35 +218,34 @@ noncomputable def ιCompₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     letI := algebraOfRingHom (N := N) φ
     M →ₗ[R] ExteriorAlgebra S N :=
   letI := algebraOfRingHom (N := N) φ
-  { toFun := fun m => ExteriorAlgebra.ι S (u m)
-    map_add' := fun m m' => by rw [map_add, map_add]
-    map_smul' := fun r m => by
+  { toFun := fun m ↦ ExteriorAlgebra.ι S (u m)
+    map_add' := fun m m' ↦ by rw [map_add, map_add]
+    map_smul' := fun r m ↦ by
       change ExteriorAlgebra.ι S (u (r • m)) = r • ExteriorAlgebra.ι S (u m)
       rw [map_smulₛₗ, map_smul, Algebra.smul_def, Algebra.smul_def]
       rfl }
 
-/-- A ring homomorphism `φ : R →+* S` together with a
-`φ`-semilinear map `u : M →ₛₗ[φ] N` induces a ring homomorphism
-`ExteriorAlgebra R M →+* ExteriorAlgebra S N` carrying `ι R m` to `ι S (u m)`. -/
+/-- A ring homomorphism `φ : R →+* S` together with a `φ`-semilinear map `u : M →ₛₗ[φ] N` induces a
+ring homomorphism `ExteriorAlgebra R M →+* ExteriorAlgebra S N` carrying `ι R m` to `ι S (u m)`. -/
 noncomputable def mapₛₗ (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     ExteriorAlgebra R M →+* ExteriorAlgebra S N :=
   letI := algebraOfRingHom (N := N) φ
   (ExteriorAlgebra.lift R
-    ⟨ιCompₛₗ φ u, fun m => ExteriorAlgebra.ι_sq_zero (u m)⟩).toRingHom
+    ⟨ιCompₛₗ φ u, fun m ↦ ExteriorAlgebra.ι_sq_zero (u m)⟩).toRingHom
 
 /-- Base change carries the generator `ι R m` to `ι S (u m)`. -/
 @[simp]
 theorem mapₛₗ_ι (φ : R →+* S) (u : M →ₛₗ[φ] N) (m : M) :
     mapₛₗ φ u (ExteriorAlgebra.ι R m) = ExteriorAlgebra.ι S (u m) :=
   let := algebraOfRingHom (N := N) φ
-  ExteriorAlgebra.lift_ι_apply R (ιCompₛₗ φ u) (fun m => ExteriorAlgebra.ι_sq_zero (u m)) m
+  ExteriorAlgebra.lift_ι_apply R (ιCompₛₗ φ u) (fun m ↦ ExteriorAlgebra.ι_sq_zero (u m)) m
 
 /-- Base change carries the wedge `ιMulti R n v` of a family of vectors to the wedge of their
 images. -/
 theorem mapₛₗ_ιMulti (φ : R →+* S) (u : M →ₛₗ[φ] N) (n : ℕ) (v : Fin n → M) :
-    mapₛₗ φ u (ιMulti R n v) = ιMulti S n fun i => u (v i) := by
+    mapₛₗ φ u (ιMulti R n v) = ιMulti S n fun i ↦ u (v i) := by
   rw [ιMulti_apply, ιMulti_apply]
-  exact map_ofFn_prod _ _ _ fun i => mapₛₗ_ι φ u _
+  exact map_ofFn_prod _ _ _ fun i ↦ mapₛₗ_ι φ u _
 
 /-- Base change carries the scalar `r` to the scalar `φ r`. -/
 @[simp]
@@ -269,7 +254,7 @@ theorem mapₛₗ_algebraMap (φ : R →+* S) (u : M →ₛₗ[φ] N) (r : R) :
       algebraMap S (ExteriorAlgebra S N) (φ r) :=
   let := algebraOfRingHom (N := N) φ
   (ExteriorAlgebra.lift R
-    ⟨ιCompₛₗ φ u, fun m => ExteriorAlgebra.ι_sq_zero (u m)⟩).commutes r
+    ⟨ιCompₛₗ φ u, fun m ↦ ExteriorAlgebra.ι_sq_zero (u m)⟩).commutes r
 
 /-- Two ring homomorphisms out of an exterior algebra agree as soon as they agree on the image
 of the base ring and on the degree-one generators. -/
@@ -277,7 +262,7 @@ theorem ringHom_ext {T : Type*} [Semiring T] {f g : ExteriorAlgebra R M →+* T}
     (h₁ : ∀ r : R, f (algebraMap R (ExteriorAlgebra R M) r) =
       g (algebraMap R (ExteriorAlgebra R M) r))
     (h₂ : ∀ m : M, f (ExteriorAlgebra.ι R m) = g (ExteriorAlgebra.ι R m)) : f = g := by
-  refine RingHom.ext fun x => ?_
+  refine RingHom.ext fun x ↦ ?_
   induction x using ExteriorAlgebra.induction with
   | algebraMap r => exact h₁ r
   | ι m => exact h₂ m
@@ -296,13 +281,13 @@ theorem mapₛₗ_eq_comp {T : Type*} [CommRing T] {P : Type*} [AddCommGroup P] 
     (v : M →ₛₗ[χ] P) (hχ : ∀ r, χ r = ψ (φ r)) (hv : ∀ m, v m = w (u m))
     (x : ExteriorAlgebra R M) : mapₛₗ χ v x = mapₛₗ ψ w (mapₛₗ φ u x) :=
   RingHom.congr_fun (ringHom_ext (f := mapₛₗ χ v) (g := (mapₛₗ ψ w).comp (mapₛₗ φ u))
-    (fun r => by simp [hχ]) fun m => by simp [hv]) x
+    (fun r ↦ by simp [hχ]) fun m ↦ by simp [hv]) x
 
 /-- Base change along maps that are pointwise the identity is the identity. -/
 theorem mapₛₗ_eq_self {φ : R →+* R} (u : M →ₛₗ[φ] M) (hφ : ∀ r, φ r = r) (hu : ∀ m, u m = m)
     (x : ExteriorAlgebra R M) : mapₛₗ φ u x = x :=
   RingHom.congr_fun (ringHom_ext (f := mapₛₗ φ u) (g := RingHom.id (ExteriorAlgebra R M))
-    (fun r => by simp [hφ]) fun m => by simp [hu]) x
+    (fun r ↦ by simp [hφ]) fun m ↦ by simp [hu]) x
 
 /-- Base change carries `⋀[R]^n M` into `⋀[S]^n N`. -/
 theorem mapₛₗ_mem_exteriorPower (φ : R →+* S) (u : M →ₛₗ[φ] N) (n : ℕ)
@@ -325,8 +310,7 @@ theorem mul_mem_exteriorPower {i j : ℕ} {x y : ExteriorAlgebra R M} (hx : x �
   rw [show (⋀[R]^(i + j) M) = (⋀[R]^i M) * (⋀[R]^j M) from pow_add _ i j]
   exact Submodule.mul_mem_mul hx hy
 
-/-- The restriction of
-`ExteriorAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear map
+/-- The restriction of `ExteriorAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear map
 `⋀[R]^n M →ₛₗ[φ] ⋀[S]^n N`. -/
 noncomputable def powMapₛₗ (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     ⋀[R]^n M →ₛₗ[φ] ⋀[S]^n N where
@@ -344,7 +328,7 @@ theorem powMapₛₗ_coe (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) (x :
 @[simp]
 theorem powMapₛₗ_ιMulti (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) (v : Fin n → M) :
     powMapₛₗ n φ u (_root_.exteriorPower.ιMulti R n v) =
-      _root_.exteriorPower.ιMulti S n fun i => u (v i) := by
+      _root_.exteriorPower.ιMulti S n fun i ↦ u (v i) := by
   refine Subtype.ext ?_
   rw [powMapₛₗ_coe, _root_.exteriorPower.ιMulti_apply_coe, _root_.exteriorPower.ιMulti_apply_coe,
     mapₛₗ_ιMulti]
@@ -373,7 +357,7 @@ theorem exists_liftRing
         ∀ (r : R) (x : ExteriorAlgebra R M), Φ (r • x) = r • Φ x := by
   let _ : Algebra R T := Algebra.ofModule h₁ h₂
   refine ⟨(ExteriorAlgebra.lift R ⟨γ, hγ⟩).toRingHom,
-    ExteriorAlgebra.lift_ι_apply R γ hγ, fun r x => ?_⟩
+    ExteriorAlgebra.lift_ι_apply R γ hγ, fun r x ↦ ?_⟩
   change (ExteriorAlgebra.lift R ⟨γ, hγ⟩) (r • x) = r • (ExteriorAlgebra.lift R ⟨γ, hγ⟩) x
   rw [Algebra.smul_def, map_mul, AlgHom.commutes, Algebra.algebraMap_eq_smul_one, h₁, one_mul]
 

@@ -2,45 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Scheme/DescentTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.AlgebraicGeometry.Group.Affine
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
+public import SchemeTheory.Descent.OpenSubsetFpqc
+public import SchemeTheory.Descent.Topologies.StandardCoveringDisjointUnion
+public import SchemeTheory.EtaleCohomology.Topologies.StandardRefinement
+public import SchemeTheory.LimitsOfSchemes.General.Approximation
 public import SchemeTheory.MoreOnMorphisms.Descent.SeparatedQuasiFiniteSchemeDescent
-public import SchemeTheory.Descent.Scheme.DescendedScheme
-public import SchemeTheory.Descent.Scheme.SingleMorphismAction
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.BaseChange
+public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 
 /-!
-# Descent transports, and their effectivity
+# Descent data as operations on points
 
-A descent datum relative to a morphism `f : X ⟶ B`, read on generalized points, is an operation
-taking a point of the scheme `V` over `X` and a point `b` of `X` to a new point of `V` lying
-over `b`, subject to three laws: moving a point to the point of `X` it already lies over does
-nothing, moving twice is moving once, and the operation commutes with change of test object.
-This is `AlgebraicGeometry.DescentTransport`. A descent transport determines an
-`AlgebraicGeometry.DescentData`, and a descent transport in a slice of `Over S` is effective
-under separatedness and finiteness hypotheses.
+Let `p : V ⟶ X` be a morphism. A descent transport moves a point `a : T ⟶ V` to a point of `V` over
+a given `b : T ⟶ X`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentTransport` is the operation described above.
-* `AlgebraicGeometry.transportGluing` and `AlgebraicGeometry.transportDescentData` are the
-  gluing isomorphism and the descent datum it determines.
-* `AlgebraicGeometry.DescentTransport.mapRightAdjoint` transports the operation along a right
-  adjoint.
+* `AlgebraicGeometry.DescentTransport`: such an operation.
+* `AlgebraicGeometry.transportDescentData`: the descent datum given by it.
+* `AlgebraicGeometry.DescentTransport.mapRightAdjoint`: its image under a right adjoint.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentDatum.Descended.proj_act`: the projection onto a descended scheme is
-  invariant for the gluing action of the datum, read on generalized points.
-* `AlgebraicGeometry.transportDescentData_act`: the gluing action of the descent datum of a
-  transport is the transport.
-* `AlgebraicGeometry.exists_effectiveTransport`: **a descent transport in a slice of `Over S`
-  whose structure morphism is separated, locally quasi-finite and locally of finite type is
-  effective along a surjective flat quasi-compact covering** — the scheme it is carried by
-  descends, and the projection onto the descended scheme is invariant for the transport.
+* `AlgebraicGeometry.exists_effectiveTransport`: a descent transport for a separated and locally
+  quasi-finite morphism locally of finite type is effective along a surjective, flat and
+  quasi-compact morphism.
 
 ## References
 
@@ -51,7 +46,7 @@ under separatedness and finiteness hypotheses.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open DCAG.Groupoids DCAG.Morphisms Opposite
+open DCAG.Groupoids Opposite
 
 universe u
 
@@ -61,7 +56,7 @@ namespace DescentDatum.Descended
 
 variable {X B : Scheme.{u}} {f : X ⟶ B} {D : DescentDatum f}
 
-/-- A generalized point of a product in a slice, read on the literal fibre product. -/
+/-- A point of a product over `B` as a point of the fibre product. -/
 lemma prodLift_left_comp_prodLeftIsoPullback {A A' : Over B} {T : Over B} (v : T ⟶ A)
     (x : T ⟶ A') (h : v.left ≫ A.hom = x.left ≫ A'.hom) :
     (prod.lift v x).left ≫ (Over.prodLeftIsoPullback A A').hom =
@@ -70,8 +65,7 @@ lemma prodLift_left_comp_prodLeftIsoPullback {A A' : Over B} {T : Over B} (v : T
     simp only [Category.assoc, Over.prodLeftIsoPullback_hom_fst, Over.prodLeftIsoPullback_hom_snd,
       pullback.lift_fst, pullback.lift_snd, ← Over.comp_left, prod.lift_fst, prod.lift_snd]
 
-/-- **The projection of a descended scheme is invariant for the gluing action.**  This is
-`AlgebraicGeometry.DescentDatum.Descended.proj_invariant` read on generalized points. -/
+/-- The morphism to a descended scheme is invariant under the action of the points of `X`. -/
 lemma proj_act (Q : D.Descended) {T : Over B} (v : T ⟶ (Over.map f).obj D.over)
     (x : T ⟶ Over.mk f) : (D.act v x).left ≫ Q.proj = v.left ≫ Q.proj := by
   have hvx : v.left ≫ ((Over.map f).obj D.over).hom = x.left ≫ (Over.mk f).hom :=
@@ -81,53 +75,40 @@ lemma proj_act (Q : D.Descended) {T : Over B} (v : T ⟶ (Over.map f).obj D.over
         (D.transition.hom.left).left ≫
         (Over.prodLeftIsoPullback (Over.mk f) ((Over.map f).obj D.over)).hom := by
     rfl
-  have hfst : (Over.prodLeftIsoPullback ((Over.map f).obj D.over) (Over.mk f)).hom ≫
-      pullback.fst ((Over.map f).obj D.over).hom (Over.mk f).hom =
-      (prod.fst : (Over.map f).obj D.over ⨯ Over.mk f ⟶ _).left :=
-    Over.prodLeftIsoPullback_hom_fst _ _
-  have hsnd : (Over.prodLeftIsoPullback (Over.mk f) ((Over.map f).obj D.over)).hom ≫
-      pullback.snd (Over.mk f).hom ((Over.map f).obj D.over).hom =
-      (prod.snd : Over.mk f ⨯ (Over.map f).obj D.over ⟶ _).left :=
-    Over.prodLeftIsoPullback_hom_snd _ _
   have h := congrArg (pullback.lift v.left x.left hvx ≫ ·) Q.proj_invariant
   simp only [hiso, Category.assoc] at h
   rw [← Category.assoc (pullback.lift v.left x.left hvx),
     ← prodLift_left_comp_prodLeftIsoPullback v x hvx] at h
   simp only [Category.assoc, Iso.hom_inv_id_assoc] at h
-  have goalL : (D.act v x).left ≫ Q.proj =
-      (prod.lift v x).left ≫ (D.transition.hom.left).left ≫
-        (prod.snd : Over.mk f ⨯ (Over.map f).obj D.over ⟶ _).left ≫ Q.proj := by
+  have hl : (D.act v x).left = (prod.lift v x).left ≫ (D.transition.hom.left).left ≫
+      (prod.snd : Over.mk f ⨯ (Over.map f).obj D.over ⟶ _).left := by
     rw [DescentDatum.act, gluingAction]
-    simp only [Over.comp_left, Category.assoc]
-  have goalR : v.left ≫ Q.proj =
-      (prod.lift v x).left ≫
-        (prod.fst : (Over.map f).obj D.over ⨯ Over.mk f ⟶ _).left ≫ Q.proj := by
-    rw [← Category.assoc, ← Over.comp_left, prod.lift_fst]
-  rw [goalL, goalR, ← hsnd, ← hfst]
+    simp only [Over.comp_left]
+  have hr : v.left = (prod.lift v x).left ≫
+      (prod.fst : (Over.map f).obj D.over ⨯ Over.mk f ⟶ _).left := by
+    rw [← Over.comp_left, prod.lift_fst]
+  rw [hl, hr, ← Over.prodLeftIsoPullback_hom_snd, ← Over.prodLeftIsoPullback_hom_fst]
   simp only [Category.assoc] at h ⊢
   exact h
 
 end DescentDatum.Descended
 
-/-- A descent transport for `p : V ⟶ X`: an operation moving a generalized point `a` of `V` to
-a point of `V` lying over a given generalized point `b` of `X`, which fixes a point moved to the
-point of `X` it already lies over, for which moving twice is moving once, and which commutes with
-change of test object. -/
+/-- An operation that moves a point `a : T ⟶ V` to a point of `V` over `b : T ⟶ X`. It fixes `a` if
+`b` is the image of `a`, moving twice is moving once, and it is natural in `T`. -/
 structure DescentTransport {C : Type*} [Category C] {V X : C} (p : V ⟶ X) where
-  /-- The point of `V` obtained by moving `a` to lie over `b`. -/
+  /-- The point `a` moved to a point over `b`. -/
   move : ∀ {T : C}, (T ⟶ V) → (T ⟶ X) → (T ⟶ V)
-  /-- The moved point lies over `b`. -/
+  /-- It lies over `b`. -/
   base : ∀ {T : C} (a : T ⟶ V) (b : T ⟶ X), move a b ≫ p = b
-  /-- Moving a point to the point of `X` it lies over does nothing. -/
+  /-- A point is fixed by its image in `X`. -/
   refl : ∀ {T : C} (a : T ⟶ V), move a (a ≫ p) = a
-  /-- Moving twice is moving once, to the second point. -/
+  /-- Moving twice is moving once. -/
   trans : ∀ {T : C} (a : T ⟶ V) (b c : T ⟶ X), move (move a b) c = move a c
-  /-- The operation commutes with precomposition by a morphism of test objects. -/
+  /-- The operation is natural in `T`. -/
   naturality : ∀ {T T' : C} (f : T' ⟶ T) (a : T ⟶ V) (b : T ⟶ X),
     f ≫ move a b = move (f ≫ a) (f ≫ b)
 
-/-- The isomorphism `V ⨯ X ≅ X ⨯ V` determined by a descent transport, sending `(a, b)` to
-`(a ≫ p, d.move a b)`. -/
+/-- The isomorphism `V ⨯ X ≅ X ⨯ V` that sends `(a, b)` to `(a ≫ p, d.move a b)`. -/
 noncomputable def transportGluing {C : Type*} [Category C] [HasBinaryProducts C]
     {V X : C} {p : V ⟶ X} (d : DescentTransport p) : V ⨯ X ≅ X ⨯ V where
   hom := prod.lift (prod.fst ≫ p) (d.move prod.fst prod.snd)
@@ -145,8 +126,7 @@ noncomputable def transportGluing {C : Type*} [Category C] [HasBinaryProducts C]
       rw [d.trans, d.refl]
       simp
 
-/-- The descent datum along `f` on the scheme `W` over `X` whose gluing isomorphism is
-`AlgebraicGeometry.transportGluing d`. -/
+/-- The descent datum relative to `f` with gluing isomorphism `transportGluing d`. -/
 noncomputable def transportDescentData {B X : Scheme.{u}} (f : X ⟶ B)
     (W : Over X) (d : DescentTransport (structureMap f W)) :
     AlgebraicGeometry.DescentData (fun _ : Unit ↦ f) where
@@ -161,8 +141,7 @@ noncomputable def transportDescentData {B X : Scheme.{u}} (f : X ⟶ B)
     · simp [transportGluing, prodMapLastTwo, prodMapFirstThird,
         d.base, d.naturality, d.trans]
 
-/-- The descent transport for `F.map p` obtained from a descent transport for `p` and a right
-adjoint `F`, by moving points through the adjunction bijection. -/
+/-- The descent transport for `F.map p` given by one for `p`, for a right adjoint `F`. -/
 noncomputable def DescentTransport.mapRightAdjoint
     {C D : Type*} [Category C] [Category D] {L : D ⥤ C} {F : C ⥤ D}
     (adj : L ⊣ F) {V X : C} {p : V ⟶ X} (d : DescentTransport p) :
@@ -178,8 +157,8 @@ noncomputable def DescentTransport.mapRightAdjoint
     rw [← adj.homEquiv_naturality_left, d.naturality,
       adj.homEquiv_naturality_left_symm, adj.homEquiv_naturality_left_symm]
 
-/-- On images of points under `F`, the transport `d.mapRightAdjoint adj` is the image under `F`
-of the transport `d`. -/
+/-- The descent transport `d.mapRightAdjoint adj` on the images of points under `F` is the image of
+`d`. -/
 lemma DescentTransport.mapRightAdjoint_move_map
     {C D : Type*} [Category C] [Category D] {L : D ⥤ C} {F : C ⥤ D}
     (adj : L ⊣ F) {V X : C} {p : V ⟶ X} (d : DescentTransport p)
@@ -192,7 +171,8 @@ lemma DescentTransport.mapRightAdjoint_move_map
   simp only [Functor.id_map, ← d.naturality, Adjunction.homEquiv_apply,
     Functor.map_comp, ← Category.assoc, adj.right_triangle_components, Category.id_comp]
 
-/-- The gluing action of the descent datum of a descent transport is the transport. -/
+/-- The action of the points of `X` for the descent datum of a descent transport is the
+transport. -/
 lemma transportDescentData_act {B X : Scheme.{u}} (f : X ⟶ B) (W : Over X)
     (d : DescentTransport (structureMap f W)) {T : Over B}
     (v : T ⟶ (Over.map f).obj W) (x : T ⟶ Over.mk f) :
@@ -201,11 +181,10 @@ lemma transportDescentData_act {B X : Scheme.{u}} (f : X ⟶ B) (W : Over X)
     prod.lift (prod.fst ≫ structureMap f W) (d.move prod.fst prod.snd) ≫ prod.snd = d.move v x
   rw [prod.lift_snd, d.naturality, prod.lift_fst, prod.lift_snd]
 
-/-- **A descent transport whose structure morphism is separated, locally quasi-finite and
-locally of finite type is effective**, along a surjective flat quasi-compact covering: the
-scheme it is carried by descends, and the projection to the descended scheme is invariant for
-the transport. -/
-@[sga "3 X 5.4" "special case"]
+/-- Let `f : X ⟶ B` be surjective, flat and quasi-compact, and let `p : R ⟶ X` be separated, locally
+quasi-finite and locally of finite type, with a descent transport. Then `R` is the base change of a
+scheme `Y` over `B`, and the morphism `R ⟶ Y` is invariant under the transport. See also
+[SGA, 3 X 5.4]. -/
 lemma exists_effectiveTransport {S : Scheme.{u}} {R X B : Over S}
     (p : R ⟶ X) (f : X ⟶ B)
     (d : DescentTransport (Over.homMk p : Over.mk (p ≫ f) ⟶ Over.mk f))
@@ -224,29 +203,18 @@ lemma exists_effectiveTransport {S : Scheme.{u}} {R X B : Over S}
       (show LocallyQuasiFinite p.left from inferInstance)
       (show LocallyOfFiniteType p.left from inferInstance))
   have hw : Q.proj ≫ Q.base.hom = p.left ≫ f.left := Q.isPullback.w.symm
-  have hw2 : (p.left ≫ f.left) ≫ B.hom = R.hom := by
-    rw [Category.assoc, Over.w f, Over.w p]
   let r : R ⟶ (Over.map B.hom).obj Q.base := Over.homMk Q.proj (by
     change Q.proj ≫ Q.base.hom ≫ B.hom = R.hom
     rw [← Category.assoc, hw]
-    exact hw2)
+    exact (Category.assoc _ _ _).trans ((congrArg (p.left ≫ ·) (Over.w f)).trans (Over.w p)))
   let j : (Over.map B.hom).obj Q.base ⟶ B := Over.homMk Q.base.hom
-  refine ⟨_, j, r, ?_, ?_⟩
-  · apply IsPullback.of_map (Over.forget S) _
-    · exact Q.isPullback.flip
-    · exact Over.OverMorphism.ext hw
-  · intro T a b
-    have hact := transportDescentData_act f.left (Over.mk p.left) d'
-      (E.functor.map a) (E.functor.map b)
-    have h := Q.proj_act (E.functor.map a) (E.functor.map b)
-    rw [hact] at h
-    have hmap := DescentTransport.mapRightAdjoint_move_map E.symm.toAdjunction d a b
-    change d'.move (E.functor.map a) (E.functor.map b) = E.functor.map (d.move a b) at hmap
-    rw [hmap] at h
-    refine Over.OverMorphism.ext ?_
-    rw [Over.comp_left, Over.comp_left]
-    exact h
+  refine ⟨_, j, r, .of_map (Over.forget S) (Over.OverMorphism.ext hw) Q.isPullback.flip,
+    fun {T} a b ↦ Over.OverMorphism.ext ?_⟩
+  have h := Q.proj_act (E.functor.map a) (E.functor.map b)
+  have hact := transportDescentData_act f.left (Over.mk p.left) d'
+    (E.functor.map a) (E.functor.map b)
+  have hmap : d'.move (E.functor.map a) (E.functor.map b) = E.functor.map (d.move a b) :=
+    DescentTransport.mapRightAdjoint_move_map E.symm.toAdjunction d a b
+  exact (congrArg (fun q ↦ q.left ≫ Q.proj) (hact.trans hmap)).symm.trans h
 
 end AlgebraicGeometry
-
-end

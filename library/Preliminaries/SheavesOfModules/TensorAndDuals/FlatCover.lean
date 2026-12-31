@@ -2,40 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Modules/TensorAndDuals/FlatCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Mathlib.CategoryTheory.Sites.Spaces
 public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZero
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Covering a sheaf of modules by extensions by zero of the structure sheaf
-
-Let `(X, 𝒪)` be a topological space with a sheaf of rings. Every sheaf of `𝒪`-modules is a
-quotient of a direct sum of extensions by zero `j_! (𝒪|_U)` of the structure sheaf along the
-inclusions of open subsets.
-
-The cover is explicit: index the sum by all pairs consisting of an open set `U` and a section
-of the module over `U`, and let the summand `j_! (𝒪|_U)` map to the module by the adjoint
-transpose of the morphism `𝒪|_U ⟶ (F|_U)` picking out that section. The resulting map is
-surjective on sections locally, hence an epimorphism.
+# Sheaves of modules as quotients of extensions by zero
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_epi_from_coproduct_jShriek_unit`: the explicit form of the
-  cover.
-
-## Implementation notes
-
-The direct sum is the categorical coproduct, and surjectivity of the cover is expressed by
-`Epi`, which for sheaves of modules is local surjectivity of the underlying morphism of
-presheaves of abelian groups. The space, the ring sheaf and the modules share one universe,
-as required by the extension-by-zero API.
+* `DCAG.SheafOfModules.exists_epi_from_coproduct_jShriek_unit`: every sheaf of modules is a quotient
+  of a direct sum of extensions by zero of the structure sheaves of open sets.
 
 ## References
 
@@ -66,135 +48,79 @@ noncomputable local instance (X : TopCat.{u}) :
 variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
   (F : _root_.SheafOfModules.{u} O)
 
-/-- **Stacks 05NI, part (1).** Every sheaf of modules is a quotient of a coproduct of extensions
-by zero of structure sheaves on open subspaces. -/
+/-- The section of the restriction of `F` to `U` that a section `t` of `F` over `U` gives. -/
+noncomputable def jStarSection (U : Opens X) (t : F.val.obj (op U)) :
+    ((ExtensionByZeroModules.jStar U O).obj F).sections :=
+  ((ExtensionByZeroModules.jStar U O).obj F).val.sectionsMk
+    (fun V ↦ (F.val.map (homOfLE (ExtensionByZeroModules.imF_le U V.unop)).op).hom t)
+    (fun {V W} k ↦ by
+      let s : F.val.presheaf.obj (op U) := t
+      change (F.val.presheaf.map ((TopCat.Presheaf.imF U).map k.unop).op)
+        (F.val.presheaf.map (homOfLE (ExtensionByZeroModules.imF_le U V.unop)).op s) =
+        F.val.presheaf.map (homOfLE (ExtensionByZeroModules.imF_le U W.unop)).op s
+      rw [← ConcreteCategory.comp_apply, ← F.val.presheaf.map_comp]
+      exact congrArg (fun k ↦ F.val.presheaf.map k s) (Subsingleton.elim _ _))
+
+/-- The morphism from the extension by zero of the structure sheaf of `U` to `F` that a section `t`
+of `F` over `U` gives. -/
+noncomputable def jShriekUnitHom (U : Opens X) (t : F.val.obj (op U)) :
+    (ExtensionByZeroModules.jShriek U O).obj
+      (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U O)) ⟶ F :=
+  ((ExtensionByZeroModules.jShriekAdjunction U O).homEquiv _ F).symm
+    (((ExtensionByZeroModules.jStar U O).obj F).unitHomEquiv.symm (jStarSection O F U t))
+
+/-- The section `t` of `F` over `U` is in the image of `jShriekUnitHom`. -/
+theorem exists_jShriekUnitHom_apply_eq (U : Opens X) (t : F.val.obj (op U)) :
+    ∃ z : ((ExtensionByZeroModules.jShriek U O).obj
+        (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U O))).val.obj
+          (op ((TopCat.Presheaf.imF U).obj ⊤)),
+      ((jShriekUnitHom O F U t).val.app _).hom z =
+        (F.val.map (homOfLE (ExtensionByZeroModules.imF_le U ⊤)).op).hom t := by
+  let adj := ExtensionByZeroModules.jShriekAdjunction U O
+  let e := ((ExtensionByZeroModules.jStar U O).obj F).unitHomEquiv
+  let one : (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U O)).val.obj (op ⊤) :=
+    (1 : (ExtensionByZeroModules.resRing U O).obj.obj (op ⊤))
+  have h : adj.unit.app _ ≫ (ExtensionByZeroModules.jStar U O).map (jShriekUnitHom O F U t) =
+      e.symm (jStarSection O F U t) :=
+    (adj.homEquiv_unit _ _ _).symm.trans (Equiv.apply_symm_apply _ _)
+  refine ⟨((adj.unit.app _).val.app (op ⊤)).hom one,
+    (congrArg (fun q ↦ (q.val.app (op ⊤)).hom one) h).trans ?_⟩
+  exact (_root_.SheafOfModules.unitHomEquiv_apply_coe _ _ _).symm.trans
+    (congrArg (fun s ↦ s.eval (op ⊤)) (e.apply_symm_apply (jStarSection O F U t)))
+
+/-- Morphisms `S i ⟶ F` whose values contain the restriction of each section of `F` to its whole
+domain give an epimorphism from the direct sum. -/
+private theorem epi_sigmaDesc {I : Type u} (S : I → _root_.SheafOfModules.{u} O)
+    (g : ∀ i, S i ⟶ F)
+    (h : ∀ (U : Opens X) (t : F.val.obj (op U)), ∃ (i : I) (V : Opens X) (hV : V ≤ U), U ≤ V ∧
+      ∃ z : (S i).val.obj (op V), ((g i).val.app _).hom z = (F.val.map (homOfLE hV).op).hom t) :
+    Epi (Sigma.desc g) := by
+  refine EpiMono.epi_of_isLocallySurjective _ ?_
+  change TopCat.Presheaf.IsLocallySurjective
+    ((PresheafOfModules.toPresheaf O.obj).map (Sigma.desc g).val)
+  rw [TopCat.Presheaf.isLocallySurjective_iff]
+  intro U t x hx
+  obtain ⟨i, V, hV, hUV, z, hz⟩ := h U t
+  refine ⟨V, hV, ⟨((Sigma.ι S i).val.app _).hom z, ?_⟩, hUV hx⟩
+  exact (congrArg (fun q ↦ (q.val.app (op V)).hom z) (Sigma.ι_comp_desc g i)).trans hz
+
+/-- Every sheaf of modules is a quotient of a direct sum of extensions by zero of the structure
+sheaves of open sets. -/
 @[stacks 05NI "part (1)"]
 theorem exists_epi_from_coproduct_jShriek_unit :
     ∃ (I : Type u) (U : I → Opens X),
-      ∃ f : (∐ fun i : I =>
+      ∃ f : (∐ fun i : I ↦
         (ExtensionByZeroModules.jShriek (U i) O).obj
           (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing (U i) O))) ⟶ F,
         Epi f := by
-  classical
-  let R := O
-  let I := Σ U : Opens X, F.val.obj (op U)
-  let S : I → _root_.SheafOfModules.{u} R := fun i =>
-    (ExtensionByZeroModules.jShriek i.1 R).obj
-      (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing i.1 R))
-  let r : (i : I) → ((ExtensionByZeroModules.jStar i.1 R).obj F).sections := fun i => by
-    refine ((ExtensionByZeroModules.jStar i.1 R).obj F).val.sectionsMk
-      (fun V => ?_) (fun {V W} hVW => ?_)
-    · change F.val.obj (op ((TopCat.Presheaf.imF i.1).obj V.unop))
-      exact F.val.map (homOfLE (ExtensionByZeroModules.imF_le i.1 V.unop)).op i.2
-    · let s : F.val.presheaf.obj (op i.1) := i.2
-      change (F.val.presheaf.map ((TopCat.Presheaf.imF i.1).map hVW.unop).op)
-        (F.val.presheaf.map
-          (homOfLE (ExtensionByZeroModules.imF_le i.1 V.unop)).op s) =
-        F.val.presheaf.map
-          (homOfLE (ExtensionByZeroModules.imF_le i.1 W.unop)).op s
-      rw [← ConcreteCategory.comp_apply, ← F.val.presheaf.map_comp]
-      congr 1
-  let g : (i : I) → S i ⟶ F := fun i => by
-    let adj := ExtensionByZeroModules.jShriekAdjunction i.1 R
-    exact (adj.homEquiv
-      (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing i.1 R)) F).symm
-      (((ExtensionByZeroModules.jStar i.1 R).obj F).unitHomEquiv.symm (r i))
-  let P : _root_.SheafOfModules.{u} R := ∐ S
-  let f : P ⟶ F := Cofan.IsColimit.desc (coproductIsCoproduct S) g
-  refine ⟨I, fun i => i.1, f, ?_⟩
-  have hlocal : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
-      ((PresheafOfModules.toPresheaf R.obj).map f.val) := by
-    change TopCat.Presheaf.IsLocallySurjective
-      ((PresheafOfModules.toPresheaf R.obj).map ((_root_.SheafOfModules.forget R).map f))
-    rw [TopCat.Presheaf.isLocallySurjective_iff]
-    intro U t x hx
-    let tM : F.val.obj (op U) := t
-    let i : I := ⟨U, tM⟩
-    let adj := ExtensionByZeroModules.jShriekAdjunction U R
-    let E := (ExtensionByZeroModules.jShriek U R).obj
-      (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U R))
-    let η := adj.unit.app (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U R))
-    let V : Opens X := (TopCat.Presheaf.imF U).obj ⊤
-    have htop : V = U := by ext x; simp [V]
-    let z0 : E.val.obj (op V) := by
-      change ((ExtensionByZeroModules.jStar U R).obj E).val.obj (op ⊤)
-      exact (η.val.app (op ⊤)).hom
-        (1 : (ExtensionByZeroModules.resRing U R).obj.obj (op ⊤))
-    have hAdj : η ≫ (ExtensionByZeroModules.jStar U R).map (g i) =
-        ((ExtensionByZeroModules.jStar U R).obj F).unitHomEquiv.symm (r i) := by
-      calc
-        η ≫ (ExtensionByZeroModules.jStar U R).map (g i) =
-            adj.homEquiv _ _ (g i) := by
-              simpa [i, η] using (adj.homEquiv_unit (f := g i)).symm
-        _ = ((ExtensionByZeroModules.jStar U R).obj F).unitHomEquiv.symm (r i) := by
-          dsimp [g, i]
-          exact Equiv.apply_symm_apply _ _
-    let m : F.val.obj (op V) :=
-      F.val.map (homOfLE (ExtensionByZeroModules.imF_le U ⊤)).op i.2
-    have hgen : ((g i).val.app (op V)).hom z0 =
-        TopCat.Presheaf.restrictOpen t V (ExtensionByZeroModules.imF_le U ⊤) := by
-      let one : ↑((_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing U R)).val.obj
-          (op ⊤)) := (1 : (ExtensionByZeroModules.resRing U R).obj.obj (op ⊤))
-      have h := congrArg (fun q => (q.val.app (op ⊤)).hom one) hAdj
-      have hunit : ((((ExtensionByZeroModules.jStar U R).obj F).unitHomEquiv.symm
-          (r i)).val.app (op ⊤)).hom
-          (1 : (ExtensionByZeroModules.resRing U R).obj.obj (op ⊤)) =
-          (r i).eval (op ⊤) := by
-        rw [← _root_.SheafOfModules.unitHomEquiv_apply_coe]
-        exact congrArg
-          (fun s : ((ExtensionByZeroModules.jStar U R).obj F).sections => s.eval (op ⊤))
-          (Equiv.apply_symm_apply _ _)
-      have hr : (r i).eval (op ⊤) = m := by
-        dsimp [PresheafOfModules.sections.eval, r, i,
-          ExtensionByZeroModules.jStar, _root_.SheafOfModules.pushforward]
-        change m = m
-        rfl
-      have h' := h.trans hunit
-      rw [hr] at h'
-      change ((η.val.app (op ⊤) ≫
-        ((ExtensionByZeroModules.jStar U R).map (g i)).val.app (op ⊤)).hom one =
-        m) at h'
-      rw [ModuleCat.comp_apply] at h'
-      dsimp only [ExtensionByZeroModules.jStar] at h'
-      rw [_root_.SheafOfModules.pushforward_map_val] at h'
-      dsimp [PresheafOfModules.pushforward, PresheafOfModules.pushforward₀,
-        ModuleCat.restrictScalars, ModuleCat.RestrictScalars.map'] at h'
-      change ((g i).val.app (op V)).hom
-        ((η.val.app (op ⊤)).hom one) = m at h'
-      have hzeta : (η.val.app (op ⊤)).hom one = z0 := rfl
-      rw [hzeta] at h'
-      have hm : m =
-          TopCat.Presheaf.restrictOpen t V (ExtensionByZeroModules.imF_le U ⊤) := by
-        change (F.val.map (homOfLE (ExtensionByZeroModules.imF_le U ⊤)).op).hom i.2 =
-          TopCat.Presheaf.restrictOpen t V (ExtensionByZeroModules.imF_le U ⊤)
-        rw [← PresheafOfModules.presheaf_map_apply_coe]
-        have hit : (i.2 : F.val.presheaf.obj (op U)) = t := rfl
-        simpa [TopCat.Presheaf.restrictOpen, hit]
-      exact h'.trans hm
-    let ι : E ⟶ P := Sigma.ι S i
-    let zG : ToType (((PresheafOfModules.toPresheaf R.obj).obj
-        ((_root_.SheafOfModules.forget R).obj E)).obj (op V)) := z0
-    let v := ((PresheafOfModules.toPresheaf R.obj).map
-      ((_root_.SheafOfModules.forget R).map ι)).app (op V) zG
-    have hxV : x ∈ V := by rw [htop]; exact hx
-    refine ⟨V, ExtensionByZeroModules.imF_le U ⊤, ⟨v, ?_⟩, hxV⟩
-    have hfac : ι ≫ f = g i := Cofan.IsColimit.fac (coproductIsCoproduct S) g i
-    change ((PresheafOfModules.toPresheaf R.obj).map
-      ((_root_.SheafOfModules.forget R).map f)).app (op V) v =
-      TopCat.Presheaf.restrictOpen t V (ExtensionByZeroModules.imF_le U ⊤)
-    rw [show v = ((PresheafOfModules.toPresheaf R.obj).map
-        ((_root_.SheafOfModules.forget R).map ι)).app (op V) zG from rfl,
-      ← ConcreteCategory.comp_apply, ← NatTrans.comp_app, ← Functor.map_comp,
-      ← (_root_.SheafOfModules.forget R).map_comp, hfac]
-    change (((PresheafOfModules.toPresheaf R.obj).map (g i).val).app (op V)).hom zG =
-      TopCat.Presheaf.restrictOpen t V (ExtensionByZeroModules.imF_le U ⊤)
-    refine Eq.trans ?_ hgen
-    let zs : (S i).val.obj (op V) := by
-      change E.val.obj (op V)
-      exact z0
-    change (((PresheafOfModules.toPresheaf R.obj).map (g i).val).app (op V)).hom zs =
-      ((g i).val.app (op V)).hom zs
-    exact PresheafOfModules.toPresheaf_map_app_apply (g i).val (op V) zs
-  exact EpiMono.epi_of_isLocallySurjective f hlocal
+  let I : Type u := Σ U : Opens X, F.val.obj (op U)
+  let S (i : I) : _root_.SheafOfModules.{u} O :=
+    (ExtensionByZeroModules.jShriek i.1 O).obj
+      (_root_.SheafOfModules.unit (ExtensionByZeroModules.resRing i.1 O))
+  let g (i : I) : S i ⟶ F := jShriekUnitHom O F i.1 i.2
+  have h : Epi (Sigma.desc g) := epi_sigmaDesc O F S g fun U t ↦
+    ⟨⟨U, t⟩, (TopCat.Presheaf.imF U).obj ⊤, ExtensionByZeroModules.imF_le U ⊤,
+      fun x hx ↦ ⟨⟨x, hx⟩, trivial, rfl⟩, exists_jShriekUnitHom_apply_eq O F U t⟩
+  exact ⟨I, fun i ↦ i.1, Sigma.desc g, h⟩
 
 end DCAG.SheafOfModules

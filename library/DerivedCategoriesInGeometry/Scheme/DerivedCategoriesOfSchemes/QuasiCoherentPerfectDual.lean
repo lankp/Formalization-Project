@@ -1,26 +1,36 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedTilde/QuasiCoherentPerfectDual.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CompactPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidalUnitors
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.InternalHom.LocallySmall
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint.SheafHom
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDual
 public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualLeftDual
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RingedSitePerfectnessFromTheSpace
+public import Preliminaries.CohomologyOnSites.DerivedLocality.InvertibilityOnACovering
+public import Preliminaries.CohomologyOnSites.InternalHom.StrictlyPerfectInduction
+public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
+public import Preliminaries.SheavesOfModules.LeftDualOnSpace
+public import Preliminaries.SheavesOfModules.OnSpace
+public import SchemeTheory.Descent.AssociatedModule.GlobalGenerators
+public import SchemeTheory.Descent.AssociatedModule.ObjectRestriction
 public import SchemeTheory.PropertiesOfSchemes.DerivedMonoidalModelComparison
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Precoverage
+public import SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence
 
 /-!
 # Left duals of perfect objects of `D_QCoh(𝒪_X)`
 
-For a scheme `X` and a perfect object `K` of `D(𝒪_X)`, the derived dual
-`K^∨ = R𝓗om(K, 𝒪_X)` is a left dual of `K` (Stacks 0FPC). This file carries that exact pairing
-from the standard model of `D(𝒪_X)`, where it is constructed, to the locally small model and then
-to the full monoidal subcategory `D_QCoh(𝒪_X)`, the dual having quasi-coherent cohomology sheaves.
+For a scheme `X` and a perfect object `K` of `D(𝒪_X)`, the derived dual `K^∨ = R𝓗om(K, 𝒪_X)` is a
+left dual of `K` ([Stacks, Tag 0FPC]). As `K^∨` has quasi-coherent cohomology sheaves, this gives
+left duals in the full monoidal subcategory `D_QCoh(𝒪_X)`.
 
 ## Main definitions
 
@@ -29,16 +39,18 @@ to the full monoidal subcategory `D_QCoh(𝒪_X)`, the dual having quasi-coheren
 * `DCAG.Duality.perfectDual`: the dual of a perfect object of `D_QCoh(𝒪_X)`, as an object of
   `D_QCoh(𝒪_X)`.
 * `DCAG.Duality.exactPairingPerfectDual`: the exact pairing `(K, K^∨)` in `D_QCoh(𝒪_X)`.
+
+## References
+
+* [Stacks Project, Tag 0A6H](https://stacks.math.columbia.edu/tag/0A6H)
+* [Stacks Project, Tag 0FPC](https://stacks.math.columbia.edu/tag/0FPC)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory AlgebraicGeometry
 
@@ -52,9 +64,8 @@ section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **The left dual of a perfect object of `D(𝒪_X)` at the standard model.** For a perfect `K`,
-`K^∨ = R𝓗om(K, 𝒪_X)` with the coevaluation and the evaluation of Stacks 0FPC is an exact pairing
-in the monoidal structure of Stacks 0FPT on the standard model of `D(𝒪_X)`. -/
+/-- For a perfect object `K` of `D(𝒪_X)`, the derived dual `K^∨ = R𝓗om(K, 𝒪_X)` with the
+coevaluation and the evaluation of [Stacks, Tag 0FPC] is a left dual of `K`. -/
 @[instance_reducible]
 def exactPairingDerivedDualStandard
     (K : @DerivedCategory X.Modules _ _ (HasDerivedCategory.standard _))
@@ -67,9 +78,9 @@ def exactPairingDerivedDualStandard
 
 end Standard
 
-/-- **The derived dual of a perfect object has quasi-coherent cohomology sheaves.** For `K`
-perfect in `D(𝒪_X)`, the cohomology sheaves of `K^∨ = R𝓗om(K, 𝒪_X)` are quasi-coherent: `K` is
-pseudo-coherent and `𝒪_X` is in `D⁺_QCoh(𝒪_X)` (Stacks 0A6H). -/
+/-- The derived dual of a perfect object has quasi-coherent cohomology sheaves. For `K` perfect in
+`D(𝒪_X)`, the cohomology sheaves of `K^∨ = R𝓗om(K, 𝒪_X)` are quasi-coherent: `K` is pseudo-coherent
+and `𝒪_X` is in `D⁺_QCoh(𝒪_X)` [Stacks, Tag 0A6H]. -/
 theorem isQuasicoherent_homology_derivedDual (K : DerivedCategory X.Modules)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K) (i : ℤ) :
     ((DerivedCategory.homologyFunctor X.Modules i).obj
@@ -80,18 +91,16 @@ theorem isQuasicoherent_homology_derivedDual (K : DerivedCategory X.Modules)
     ⟨KoszulRegular.isBoundedBelow_singleFunctor_obj (SheafOfModules.unit X.ringCatSheaf),
       (DerivedPushforward.derivedStructureSheaf X).property⟩ i
 
-/-- **The dual of a perfect object of `D_QCoh(𝒪_X)`**: the derived dual `K^∨ = R𝓗om(K, 𝒪_X)`,
-which has quasi-coherent cohomology sheaves. -/
+/-- The dual of a perfect object of `D_QCoh(𝒪_X)`: the derived dual `K^∨ = R𝓗om(K, 𝒪_X)`, which has
+quasi-coherent cohomology sheaves. -/
 def perfectDual (K : quasiCoherentDerivedCategory X)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K.obj) :
     quasiCoherentDerivedCategory X :=
   ⟨DCAG.SheafOfModules.derivedDual X.sheaf K.obj,
-    fun i => isQuasicoherent_homology_derivedDual K.obj hK i⟩
+    fun i ↦ isQuasicoherent_homology_derivedDual K.obj hK i⟩
 
-/-- **The left dual of a perfect object of `D_QCoh(𝒪_X)`.** For `K` perfect, the derived dual
-`K^∨ = R𝓗om(K, 𝒪_X)` is a left dual of `K` in the monoidal category `D_QCoh(𝒪_X)`: the exact
-pairing of Stacks 0FPC at the standard model, carried to the locally small model and reflected
-along the fully faithful monoidal inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`. -/
+/-- For a perfect object `K` of `D_QCoh(𝒪_X)`, the derived dual `K^∨ = R𝓗om(K, 𝒪_X)` is a left dual
+of `K` in the monoidal category `D_QCoh(𝒪_X)`. -/
 @[instance_reducible]
 def exactPairingPerfectDual (K : quasiCoherentDerivedCategory X)
     (hK : DCAG.Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) K.obj) :
@@ -104,5 +113,3 @@ def exactPairingPerfectDual (K : quasiCoherentDerivedCategory X)
   ExactPairing.ofFullyFaithful (ObjectProperty.ι _) K (perfectDual K hK)
 
 end DCAG.Duality
-
-end

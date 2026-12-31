@@ -2,36 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistTensor/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Preliminaries.SheavesOnSpaces.Stalk.Restrict
 public import SchemeTheory.ConstructionsOfSchemes.ProjInvertibleLocus.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjShared.RelevantCover
 
 /-!
-# The multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)` is an isomorphism on `D₊(pq)`
+# The multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a + b)` on `D₊(pq)`
 
-Let `S` be a graded ring, `X = Proj(S)`, and let `p ∈ S_{e+d}`, `q ∈ S_e` be homogeneous. On the
-standard open `D₊(pq)` the ratio `p/q` is a unit of degree `d` of every local ring, and `(p/q)^n`
-trivializes `𝒪_X(nd)` there. The canonical multiplication map
-
-`𝒪_X(dn) ⊗_{𝒪_X} 𝒪_X(dm) ⟶ 𝒪_X(dn + dm)`
-
-of `DCAG.AlgebraicGeometry.ProjInvertibleLocus.twistMultiplicationMap` becomes an isomorphism
-after restriction to `D₊(pq)`.
+Let `S` be a graded ring and `X = Proj S`.  Let `p` and `q` be homogeneous of degrees
+`e + d` and `e`.  On `D₊(pq)` the quotient `p / q` is a unit of degree `d`, so that `(p / q)ⁿ`
+trivializes `𝒪(nd)`.  Hence the multiplication map `𝒪(nd) ⊗ 𝒪(md) ⟶ 𝒪(nd + md)` is an isomorphism on
+`D₊(pq)`.
 
 ## Main results
 
+* `DCAG.AlgebraicGeometry.TwistTensor.twistMultiplicationMap_tmul`: the multiplication map on pure
+  tensors of sections.
 * `DCAG.AlgebraicGeometry.TwistTensor.isIso_twistMultiplicationMap_over_basicOpen_mul`: the
-  multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)` restricted to `D₊(pq)` is an isomorphism whenever
-  `a = n d` and `b = m d`.
-* `DCAG.AlgebraicGeometry.TwistTensor.ratioLocus_le_whereInvertible`: the union of the standard
-  opens `D₊(fg)` with `deg f = deg g + d` is contained in `W_d`.
-* `DCAG.AlgebraicGeometry.TwistTensor.isIso_twistMultiplicationMap_of_ratioLocus_eq_top`: if
-  `ratioLocus 𝒮 k` is all of `Proj S`, then `twistMultiplicationMap 𝒮 (kn) (km)` is an
-  isomorphism of sheaves of modules on `Proj S`.
+  isomorphism on `D₊(pq)`.
+* `DCAG.AlgebraicGeometry.TwistTensor.ratioLocus_le_whereInvertible`: the union of the `D₊(fg)` with
+  `deg f = deg g + d` is contained in the open `W_d` of [Stacks, Tag 01MU].
+* `DCAG.AlgebraicGeometry.TwistTensor.isIso_twistMultiplicationMap_of_ratioLocus_eq_top`: if this
+  union is `Proj S`, the multiplication map is an isomorphism.
 
 ## References
 
@@ -49,6 +46,7 @@ open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjInvertibleLocus
 open DCAG.AlgebraicGeometry.ProjSheafFunctoriality
+open DCAG.SheafOfModules.TensorStalkRingedSpace (toTensorSheafSection)
 open scoped TensorProduct
 
 namespace DCAG.AlgebraicGeometry.TwistTensor
@@ -62,17 +60,12 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
   DCAG.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
-/-! ### Rank-one freeness recognizes isomorphisms out of a tensor product -/
-
-section Abstract
-
 variable {R A B C : Type*} [CommRing R] [AddCommGroup A] [Module R A]
   [AddCommGroup B] [Module R B] [AddCommGroup C] [Module R C]
 
-/-- A map out of `A ⊗ B` which respects scalars in the left factor is bijective as soon as `A`,
-`B` and `C` are free of rank one and it carries the tensor of the two generators to the
-generator. -/
-lemma bijective_of_tmul_generators (eA : R ≃ₗ[R] A) (eB : R ≃ₗ[R] B) (eC : R ≃ₗ[R] C)
+/-- Let `A`, `B` and `C` be free of rank one.  A map `A ⊗ B → C` that is linear in the first factor
+and sends the tensor of the generators to the generator is bijective. -/
+private lemma bijective_of_tmul_generators (eA : R ≃ₗ[R] A) (eB : R ≃ₗ[R] B) (eC : R ≃ₗ[R] C)
     (h : A ⊗[R] B → C)
     (hsmul : ∀ (r : R) (x : A) (y : B), h ((r • x) ⊗ₜ[R] y) = r • h (x ⊗ₜ[R] y))
     (hgen : h (eA 1 ⊗ₜ[R] eB 1) = eC 1) : Function.Bijective h := by
@@ -95,14 +88,9 @@ lemma bijective_of_tmul_generators (eA : R ≃ₗ[R] A) (eB : R ≃ₗ[R] B) (eC
   rw [hcomp]
   exact eC.bijective.comp ψ.symm.bijective
 
-end Abstract
-
-/-! ### The pointwise formula for the multiplication map -/
-
-/-- The localization of `TensorProduct.lid`, read through the identification of the localization
-of a tensor product with the tensor product of the localizations, is multiplication of the two
-local values. -/
-lemma map_lid_tensorLocalization (P : Submonoid S) (u v : LocalizedModule P S) :
+/-- The localization of `S ⊗ S ≃ S`, on the tensor product of the localizations, is multiplication.
+-/
+private lemma map_lid_tensorLocalization (P : Submonoid S) (u v : LocalizedModule P S) :
     LocalizedModule.map P (TensorProduct.lid S S).toLinearMap
       (tensorLocalizationEquivOverLocalization (S := S) (M := S) (N := S) P (u ⊗ₜ[S] v))
       = u * v := by
@@ -116,7 +104,7 @@ lemma map_lid_tensorLocalization (P : Submonoid S) (u v : LocalizedModule P S) :
 
 variable {p q : S} {e d : ℕ}
 
-/-- `(p/q)^n · (p/q)^m = (p/q)^{n+m}` in every local ring of `D₊(pq)`. -/
+/-- The product of `(p / q)ⁿ` and `(p / q)ᵐ` is `(p / q)ⁿ⁺ᵐ` at every point of `D₊(pq)`. -/
 lemma ratioFun_mul (n m : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) (x : W) :
     ratioFun 𝒮 n hW x * ratioFun 𝒮 m hW x = ratioFun 𝒮 (n + m) hW x := by
@@ -127,30 +115,30 @@ lemma ratioFun_mul (n m : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
         * (p ^ n.toNat * q ^ (-n).toNat * (p ^ m.toNat * q ^ (-m).toNat))
       = p ^ (n.toNat + m.toNat + (-(n + m)).toNat)
         * q ^ ((-n).toNat + (-m).toNat + (n + m).toNat) := by
-        rw [pow_add, pow_add, pow_add, pow_add]; ring
+        simp only [pow_add]
+        ring
     _ = p ^ ((n + m).toNat + (-n).toNat + (-m).toNat)
-        * q ^ ((-(n + m)).toNat + n.toNat + m.toNat) := by congr 2 <;> omega
+        * q ^ ((-(n + m)).toNat + n.toNat + m.toNat) := by congr 2 <;> lia
     _ = q ^ n.toNat * p ^ (-n).toNat * (q ^ m.toNat * p ^ (-m).toNat)
         * (p ^ (n + m).toNat * q ^ (-(n + m)).toNat) := by
-        rw [pow_add, pow_add, pow_add, pow_add]; ring
+        simp only [pow_add]
+        ring
 
-/-- The multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)` sends the image of a pure tensor of honest
-sections to the section whose value at each point is the product of the two local values. -/
+/-- The multiplication map `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)` sends the pure tensor of two sections to the
+section whose value at each point is the product of their values. -/
 lemma twistMultiplicationMap_tmul (a b : ℤ) (W : Opens (ProjectiveSpectrum.top 𝒮))
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W)
     (τ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W) (x : W) :
     ((((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
-        𝒮).toRingedSpace
+      (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
         (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))).1 x)
       = ς.1 x * τ.1 x := by
-  let _ := tensorGrading_decomposition (S := S) 𝒮 (twistGrading (S := S) 𝒮 a)
+  let _ := tensorGradingDecomposition (S := S) 𝒮 (twistGrading (S := S) 𝒮 a)
     (twistGrading (S := S) 𝒮 b)
   let _ := tensorGrading_gradedSMul (S := S) 𝒮 (twistGrading (S := S) 𝒮 a)
     (twistGrading (S := S) 𝒮 b)
   have hcomp : ((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
-        𝒮).toRingedSpace
+      (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
         (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))
       = ((associatedModuleSheafMap 𝒮
           (DCAG.GradedModule.tensorGrading (S := S) (twistGrading (S := S) 𝒮 a)
@@ -159,12 +147,10 @@ lemma twistMultiplicationMap_tmul (a b : ℤ) (W : Opens (ProjectiveSpectrum.top
           (twistMultiplication_preserves_grading 𝒮 a b)).val.app (op W)).hom
         (((associatedModuleSheafTensorMap 𝒮 (twistGrading (S := S) 𝒮 a)
             (twistGrading (S := S) 𝒮 b)).val.app (op W)).hom
-          (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
-            𝒮).toRingedSpace
+          (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
             (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))) := rfl
   have hstep : ((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
-        𝒮).toRingedSpace
+      (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
         (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) (ς ⊗ₜ[_] τ))
       = ((associatedModuleSheafMap 𝒮
           (DCAG.GradedModule.tensorGrading (S := S) (twistGrading (S := S) 𝒮 a)
@@ -178,10 +164,7 @@ lemma twistMultiplicationMap_tmul (a b : ℤ) (W : Opens (ProjectiveSpectrum.top
   rw [hstep, tensorModuleSectionsAddHom_tmul]
   exact map_lid_tensorLocalization _ _ _
 
-/-! ### Bijectivity on the sections of the presheaf tensor product -/
-
-/-- The trivialization of `𝒪(nd)` on an open of `D₊(pq)` carries `1` to the trivializing
-section. -/
+/-- The trivialization of `𝒪(nd)` on an open of `D₊(pq)` sends `1` to `(p / q)ⁿ`. -/
 lemma ratioEquiv_one (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
@@ -189,40 +172,36 @@ lemma ratioEquiv_one (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
   change ratioHom 𝒮 hp hq hc hW 1 = _
   rw [ratioHom, LinearMap.toSpanSingleton_apply, one_smul]
 
-/-- On every open `W ⊆ D₊(pq)`, the sheafification unit followed by the multiplication map is a
-bijection `𝒪(a)(W) ⊗_{𝒪(W)} 𝒪(b)(W) → 𝒪(a+b)(W)`. -/
+/-- For an open `W` of `D₊(pq)`, the map `𝒪(a)(W) ⊗ 𝒪(b)(W) → 𝒪(a + b)(W)` is bijective. -/
 lemma bijective_twistMultiplicationMap_toTensorSheafSection
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n m a b : ℤ}
     (ha : (n : ℤ) * d = a) (hb : (m : ℤ) * d = b)
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
-    Function.Bijective (fun z => ((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
-      (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
-        𝒮).toRingedSpace
+    Function.Bijective (fun z ↦ ((twistMultiplicationMap 𝒮 a b).val.app (op W)).hom
+      (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
         (twistingSheaf 𝒮 a) (twistingSheaf 𝒮 b) (op W) z)) := by
-  have hab : (n + m : ℤ) * d = a + b := by rw [← ha, ← hb]; ring
+  have hab : (n + m : ℤ) * d = a + b := by
+    rw [← ha, ← hb]
+    ring
   refine bijective_of_tmul_generators (ratioEquiv 𝒮 hp hq ha hW) (ratioEquiv 𝒮 hp hq hb hW)
-    (ratioEquiv 𝒮 hp hq hab hW) _ (fun r x y => ?_) ?_
-  · refine Subtype.ext (funext fun z => ?_)
+    (ratioEquiv 𝒮 hp hq hab hW) _ (fun r x y ↦ ?_) ?_
+  · refine Subtype.ext (funext fun z ↦ ?_)
     calc _ = (r • x).1 z * y.1 z := twistMultiplicationMap_tmul 𝒮 a b W (r • x) y z
       _ = HomogeneousLocalization.val (r.1 z) * (x.1 z * y.1 z) := mul_assoc _ _ _
-      _ = _ := congrArg (fun t => HomogeneousLocalization.val (r.1 z) * t)
+      _ = _ := congrArg (fun t ↦ HomogeneousLocalization.val (r.1 z) * t)
         (twistMultiplicationMap_tmul 𝒮 a b W x y z).symm
   · rw [ratioEquiv_one, ratioEquiv_one, ratioEquiv_one]
-    refine Subtype.ext (funext fun x => ?_)
+    refine Subtype.ext (funext fun x ↦ ?_)
     exact (twistMultiplicationMap_tmul 𝒮 a b W _ _ x).trans (ratioFun_mul 𝒮 n m hW x)
 
-/-! ### From sections over the opens of `D₊(pq)` to the stalks -/
-
-/-- The image in `X` of an open of an open subspace `U` is contained in `U`. -/
+/-- The image in `Y` of an open of an open subspace `U` is contained in `U`. -/
 lemma imF_obj_le {Y : TopCat} (U : Opens Y)
     (V : Opens ((Opens.toTopCat Y).obj U)) : (TopCat.Presheaf.imF U).obj V ≤ U := by
   rintro y ⟨v, -, rfl⟩
   exact v.2
 
-/-- On a topological space, the unit of the sheafification adjunction behind `sheafTensor` is an
-isomorphism on the stalks of the underlying presheaves of abelian groups: it is Mathlib's
-sheafification unit `toSheafify` followed by two isomorphisms. -/
+/-- The unit of the sheafification adjunction is an isomorphism on stalks. -/
 private lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit {T : TopCat.{u}}
     (R : Sheaf (Opens.grothendieckTopology T) CommRingCat.{u}) (x : T)
     (P : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
@@ -237,9 +216,9 @@ private lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit {T : To
     (TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x AddCommGrpCat.{u} P.presheaf)
     inferInstance) inferInstance
 
-/-- The sheafification unit of the presheaf tensor product of two twists, read on the underlying
+/-- The map from the presheaf tensor product of `𝒪(a)` and `𝒪(b)` to its sheafification, on the
 presheaves of abelian groups. -/
-noncomputable def twistUnitAb (a b : ℤ) :=
+def twistUnitAb (a b : ℤ) :=
   (PresheafOfModules.toPresheaf.{u} (DCAG.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
     ((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
@@ -248,14 +227,13 @@ noncomputable def twistUnitAb (a b : ℤ) :=
       (PresheafOfModules.tensorObj (O := (AlgebraicGeometry.Proj 𝒮).toRingedSpace.presheaf)
         (twistingSheaf 𝒮 a).val (twistingSheaf 𝒮 b).val))
 
-/-- The multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)`, read on the underlying presheaves of abelian
-groups. -/
-noncomputable def twistMultAb (a b : ℤ) :=
+/-- The multiplication map `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)`, on the presheaves of abelian groups. -/
+def twistMultAb (a b : ℤ) :=
   (PresheafOfModules.toPresheaf.{u} (DCAG.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
     (twistMultiplicationMap 𝒮 a b).val
 
-/-- At every point of `D₊(pq)` the multiplication map is an isomorphism on stalks. -/
+/-- The multiplication map is an isomorphism on the stalks at the points of `D₊(pq)`. -/
 lemma isIso_stalkFunctor_map_twistMultiplication
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n m a b : ℤ}
     (ha : (n : ℤ) * d = a) (hb : (m : ℤ) * d = b)
@@ -288,8 +266,7 @@ lemma isIso_stalkFunctor_map_twistMultiplication
     isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit _ _ _
   exact (@isIso_comp_left_iff _ _ _ _ _ _ _ hηiso).mp h3
 
-/-- The multiplication map is bijective on the sections over every open contained in
-`D₊(pq)`. -/
+/-- The multiplication map is bijective on sections over every open of `D₊(pq)`. -/
 lemma bijective_twistMultiplicationMap_app
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n m a b : ℤ}
     (ha : (n : ℤ) * d = a) (hb : (m : ℤ) * d = b)
@@ -299,23 +276,19 @@ lemma bijective_twistMultiplicationMap_app
   refine TopCat.Presheaf.app_bijective_of_stalkFunctor_map_bijective
     ((SheafOfModules.toSheaf.{u} (structureSheafRing
       (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map (twistMultiplicationMap 𝒮 a b)) W
-    (fun x hx => ?_)
+    (fun x hx ↦ ?_)
   have h := isIso_stalkFunctor_map_twistMultiplication 𝒮 hp hq ha hb (x := x) (hW hx)
   exact (ConcreteCategory.isIso_iff_bijective _).mp h
 
-/-! ### The local form, and Tag 01MU's inclusion -/
-
-/-- A morphism of sheaves of modules is an isomorphism once it is one on the underlying sheaves of
-abelian groups. -/
+/-- A morphism of sheaves of modules is an isomorphism if it is one of sheaves of abelian groups. -/
 private lemma isIso_of_isIso_toSheaf_map {C : Type u} [SmallCategory C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}} {M N : SheafOfModules.{u} R}
     (f : M ⟶ N) (h : IsIso ((SheafOfModules.toSheaf.{u} R).map f)) : IsIso f :=
   @isIso_of_reflects_iso _ _ _ _ _ _ f (SheafOfModules.toSheaf.{u} R) h
     PresheafOfModules.instReflectsIsomorphismsSheafOfModulesSheafAddCommGrpCatToSheaf_1
 
-/-- For `p` homogeneous of degree `e + d` and `q` homogeneous of degree `e`,
-the multiplication map `𝒪(a) ⊗ 𝒪(b) → 𝒪(a+b)` between two `d`-divisible twists becomes an
-isomorphism on the restricted site of the standard open `D₊(pq)`. -/
+/-- For `p` and `q` homogeneous of degrees `e + d` and `e`, and `a` and `b` divisible by `d`, the
+multiplication map `𝒪(a) ⊗ 𝒪(b) ⟶ 𝒪(a + b)` is an isomorphism on `D₊(pq)`. -/
 theorem isIso_twistMultiplicationMap_over_basicOpen_mul
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n m a b : ℤ}
     (ha : (n : ℤ) * d = a) (hb : (m : ℤ) * d = b) :
@@ -340,19 +313,16 @@ theorem isIso_twistMultiplicationMap_over_basicOpen_mul
     @isIso_of_reflects_iso _ _ _ _ _ _ _ (sheafToPresheaf _ _) hmap inferInstance
   exact isIso_of_isIso_toSheaf_map _ hsheaf
 
-/-- The union of the standard opens `D₊(fg)` with `deg f = deg g + k` is contained in `W_k`. -/
+/-- The union of the opens `D₊(fg)` with `deg f = deg g + k` is contained in `W_k`. -/
 theorem ratioLocus_le_whereInvertible (k : ℕ) :
     DCAG.AlgebraicGeometry.ProjShared.ratioLocus 𝒮 k ≤ whereInvertible 𝒮 k :=
-  ratioLocus_le_whereInvertible_of_isIso_mul 𝒮 k fun _ f g n m =>
+  ratioLocus_le_whereInvertible_of_isIso_mul 𝒮 k fun _ f g n m ↦
     isIso_twistMultiplicationMap_over_basicOpen_mul 𝒮 f.2 g.2 (mul_comm (n : ℤ) (k : ℤ))
       (mul_comm (m : ℤ) (k : ℤ))
 
-/-! ### A conditional global form -/
-
-/-- If the union of the standard opens `D₊(fg)` with
-`deg f = deg g + k` is all of `Proj S` — for `k = 1` this is the usual hypothesis that `S` is
-generated in degree one — then the multiplication map
-`𝒪(kn) ⊗ 𝒪(km) ⟶ 𝒪(kn + km)` is an isomorphism of sheaves of modules on `Proj S`. -/
+/-- If the opens `D₊(fg)` with `deg f = deg g + k` cover `Proj S`, the multiplication map
+`𝒪(kn) ⊗ 𝒪(km) ⟶ 𝒪(kn + km)` is an isomorphism.  For `k = 1` this holds if `S` is generated in
+degree one. -/
 theorem isIso_twistMultiplicationMap_of_ratioLocus_eq_top {k : ℕ}
     (hk : DCAG.AlgebraicGeometry.ProjShared.ratioLocus 𝒮 k = ⊤) (n m : ℤ) :
     IsIso (twistMultiplicationMap 𝒮 ((k : ℤ) * n) ((k : ℤ) * m)) := by
@@ -364,7 +334,8 @@ theorem isIso_twistMultiplicationMap_of_ratioLocus_eq_top {k : ℕ}
     intro x
     have hx : x ∈ (⨆ (j : ℕ) (f : 𝒮 (j + k)) (g : 𝒮 j),
         AlgebraicGeometry.Proj.basicOpen 𝒮 ((f : S) * (g : S))) := by
-      rw [iSup_basicOpen_mul_eq_ratioLocus, hk]; trivial
+      rw [iSup_basicOpen_mul_eq_ratioLocus, hk]
+      trivial
     obtain ⟨j, hj⟩ := Opens.mem_iSup.mp hx
     obtain ⟨f, hf⟩ := Opens.mem_iSup.mp hj
     obtain ⟨g, hg⟩ := Opens.mem_iSup.mp hf
@@ -377,5 +348,3 @@ theorem isIso_twistMultiplicationMap_of_ratioLocus_eq_top {k : ℕ}
   exact isIso_of_isIso_toSheaf_map _ h
 
 end DCAG.AlgebraicGeometry.TwistTensor
-
-end

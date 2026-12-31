@@ -2,37 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/ExtendScalarsSingleTor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 import Preliminaries.DerivedCategories.Embedding.ExtendMap
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Composition
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 
 /-!
-# Tor vanishing makes derived extension of scalars of a module sit in degree zero
+# Derived extension of scalars of a module with vanishing Tor
 
-Let `φ : R →+* A` be a homomorphism of commutative rings in one universe and let `M` be an
-`R`-module with `Tor_n^R(A, M) = 0` for every `n > 0`. Then termwise extension of scalars along
-`φ` carries *every* quasi-isomorphism from a K-flat complex to `M[0]` to a quasi-isomorphism;
-equivalently, `A ⊗ᴸ_R M` is `A ⊗_R M` placed in degree zero. Here `Tor_n^R(A, M)` is
-`CategoryTheory.Tor`, which is computed from a projective resolution of `M` tensored with `A`.
+Let `φ : R →+* A` be a homomorphism of commutative rings and `M` an `R`-module with `Torₙ(A, M) = 0`
+for `n > 0`. Then extension of scalars carries every quasi-isomorphism from a K-flat complex to
+`M[0]` to a quasi-isomorphism: `A ⊗ᴸ_R M` is `A ⊗_R M` in degree zero.
 
 ## Main results
 
-All declarations are in the namespace `CochainComplex.DerivedExtensionScalars`.
-
-* `quasiIso_extendScalars_map_of_quasiIso_of_kFlat`: extension of scalars inverts one K-flat
-  resolution of a complex exactly when it inverts another.
-* `quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor`: under the Tor hypothesis,
-  extension of scalars carries a projective resolution of `M` to a quasi-isomorphism.
-* `quasiIso_extendScalars_map_single_of_isZero_tor`: under the Tor hypothesis, extension of
-  scalars carries any quasi-isomorphism from a K-flat complex to `M[0]` to a quasi-isomorphism.
+* `CochainComplex.DerivedExtensionScalars.quasiIso_extendScalars_map_single_of_isZero_tor`.
 
 ## References
 
 * [Stacks Project, Tag 06XZ](https://stacks.math.columbia.edu/tag/06XZ)
-* [Stacks Project, Tag 06Y5](https://stacks.math.columbia.edu/tag/06Y5)
 * [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
@@ -46,19 +39,9 @@ namespace CochainComplex.DerivedExtensionScalars
 
 variable {R A : Type u} [CommRing R] [CommRing A] (φ : R →+* A)
 
-/-- `A`, viewed as an `R`-module along `φ`. -/
-public abbrev baseModule : ModuleCat.{u} R :=
-  (ModuleCat.restrictScalars φ).obj (ModuleCat.of A A)
-
-private instance : (ModuleCat.extendScalars.{u, u, u} φ).IsLeftAdjoint :=
-  (ModuleCat.extendRestrictScalarsAdj.{u, u, u} φ).isLeftAdjoint
-
-/-- **Extension of scalars inverts one K-flat resolution exactly when it inverts another.**
-If `π : P ⟶ T` and `q : Q ⟶ T` are quasi-isomorphisms with `P` and `Q` K-flat, and termwise
-extension of scalars along `φ` carries `q` to a quasi-isomorphism, then it carries `π` to one.
-
-Nothing is assumed about `T`. -/
-public theorem quasiIso_extendScalars_map_of_quasiIso_of_kFlat
+/-- Let `π : P ⟶ T` and `q : Q ⟶ T` be quasi-isomorphisms with `P` and `Q` K-flat. If extension of
+scalars carries `q` to a quasi-isomorphism, then also `π`. -/
+theorem quasiIso_extendScalars_map_of_quasiIso_of_kFlat
     {P Q T : CochainComplex (ModuleCat.{u} R) ℤ}
     (hP : CochainComplex.KFlat.{u, u} P) (hQ : CochainComplex.KFlat.{u, u} Q)
     (π : P ⟶ T) (q : Q ⟶ T) [QuasiIso π] [QuasiIso q]
@@ -70,7 +53,7 @@ public theorem quasiIso_extendScalars_map_of_quasiIso_of_kFlat
   have hcP : IsIso (D.comparison.app P) := D.comparison_isIso_of_kFlat P hP
   have hcQ : IsIso (D.comparison.app Q) := D.comparison_isIso_of_kFlat Q hQ
   have hD : ∀ {X Y : CochainComplex (ModuleCat.{u} R) ℤ} (f : X ⟶ Y) [QuasiIso f],
-      IsIso ((DerivedCategory.Q ⋙ D.functor).map f) := fun f => by
+      IsIso ((DerivedCategory.Q ⋙ D.functor).map f) := fun f ↦ by
     dsimp only [Functor.comp_map]
     infer_instance
   have hEq : IsIso ((extensionOfScalarsComplexGeneral.{u, u, u} φ).map q) := by
@@ -87,15 +70,7 @@ public theorem quasiIso_extendScalars_map_of_quasiIso_of_kFlat
     IsIso.of_isIso_comp_left (D.comparison.app P) _
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).1 this
 
-/-- Extension of scalars along `φ`, followed by restriction of scalars, is tensoring over `R`
-with `A`: in each degree both are `A ⊗[R] M`, with the same `R`-action. -/
-private def extensionUnderlyingIso :
-    ModuleCat.extendScalars.{u, u, u} φ ⋙ ModuleCat.restrictScalars φ ≅
-      tensorLeft (baseModule φ) :=
-  NatIso.ofComponents (fun _ => Iso.refl _) (by intros; rfl)
-
-/-- A functor between categories of complexes that is isomorphic to one sending `f` to a
-quasi-isomorphism also sends `f` to a quasi-isomorphism. -/
+/-- If `G.map f` is a quasi-isomorphism and `F ≅ G`, then `F.map f` is one. -/
 private theorem quasiIso_map_of_iso {V W : Type*} [Category V] [Category W] [Abelian V]
     [Abelian W] {c c' : ComplexShape ℕ}
     {F G : HomologicalComplex V c ⥤ HomologicalComplex W c'} (e : F ≅ G)
@@ -103,10 +78,9 @@ private theorem quasiIso_map_of_iso {V W : Type*} [Category V] [Category W] [Abe
   (quasiIso_iff_of_arrow_mk_iso _ _
     (Arrow.isoMk (e.app X) (e.app Y) (e.hom.naturality f).symm)).2 ‹_›
 
-/-- **Tor vanishing makes extension of scalars carry a projective resolution to a
-quasi-isomorphism.** If `Tor_n^R(A, M) = 0` for every `n > 0` then the image under `A ⊗_R -` of
-a projective resolution of `M` is a quasi-isomorphism. -/
-public theorem quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor
+/-- If `Torₙ(A, M) = 0` for `n > 0`, then extension of scalars carries a projective resolution of
+`M` to a quasi-isomorphism. -/
+theorem quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor
     (M : ModuleCat.{u} R) (P : ProjectiveResolution M)
     (h : ∀ n : ℕ, 0 < n → IsZero (((Tor (ModuleCat.{u} R) n).obj (baseModule φ)).obj M)) :
     QuasiIso (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
@@ -116,7 +90,7 @@ public theorem quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor
     RingTheory.TorIndependence.quasiIso_tensor_map_projectiveResolution_of_isZero_Tor _ _ P h
   have h1 : QuasiIso ((((ModuleCat.extendScalars.{u, u, u} φ ⋙
       ModuleCat.restrictScalars φ).mapHomologicalComplex (ComplexShape.down ℕ))).map P.π) :=
-    quasiIso_map_of_iso (NatIso.mapHomologicalComplex (extensionUnderlyingIso φ)
+    quasiIso_map_of_iso (NatIso.mapHomologicalComplex (ModuleCat.extendRestrictIsoTensorLeft φ)
       (ComplexShape.down ℕ)) P.π
   have h2 : QuasiIso (((ModuleCat.restrictScalars φ).mapHomologicalComplex
       (ComplexShape.down ℕ)).map (((ModuleCat.extendScalars.{u, u, u} φ).mapHomologicalComplex
@@ -126,10 +100,9 @@ public theorem quasiIso_extendScalars_map_projectiveResolution_of_isZero_tor
   exact (HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
     (ModuleCat.restrictScalars φ)).1 h2
 
-/-- **Tor vanishing makes derived extension of scalars of `M` sit in degree zero.** If
-`Tor_n^R(A, M) = 0` for every `n > 0`, then termwise extension of scalars along `φ` carries
-every quasi-isomorphism from a K-flat complex to `M[0]` to a quasi-isomorphism. -/
-public theorem quasiIso_extendScalars_map_single_of_isZero_tor
+/-- If `Torₙ(A, M) = 0` for `n > 0`, then extension of scalars carries every quasi-isomorphism from
+a K-flat complex to `M[0]` to a quasi-isomorphism. -/
+theorem quasiIso_extendScalars_map_single_of_isZero_tor
     (M : ModuleCat.{u} R)
     (h : ∀ n : ℕ, 0 < n → IsZero (((Tor (ModuleCat.{u} R) n).obj (baseModule φ)).obj M))
     {P : CochainComplex (ModuleCat.{u} R) ℤ} (hP : CochainComplex.KFlat.{u, u} P)
@@ -147,7 +120,7 @@ public theorem quasiIso_extendScalars_map_single_of_isZero_tor
       (HomologicalComplex.quasiIso_extendMap_iff _ _).2 P₀.quasiIso
     exact quasiIso_comp _ _
   have hQ : CochainComplex.KFlat.{u, u} (P₀.complex.extend ComplexShape.embeddingDownNat) := by
-    have : ∀ n, Module.Flat R ((P₀.complex.extend ComplexShape.embeddingDownNat).X n) := fun n => by
+    have : ∀ n, Module.Flat R ((P₀.complex.extend ComplexShape.embeddingDownNat).X n) := fun n ↦ by
       have : Projective ((P₀.complex.extend ComplexShape.embeddingDownNat).X n) := by
         by_cases hn : ∃ m, ComplexShape.embeddingDownNat.f m = n
         · obtain ⟨m, hm⟩ := hn
@@ -180,5 +153,3 @@ public theorem quasiIso_extendScalars_map_single_of_isZero_tor
   exact quasiIso_extendScalars_map_of_quasiIso_of_kFlat φ hP hQ π q hExtq
 
 end CochainComplex.DerivedExtensionScalars
-
-end

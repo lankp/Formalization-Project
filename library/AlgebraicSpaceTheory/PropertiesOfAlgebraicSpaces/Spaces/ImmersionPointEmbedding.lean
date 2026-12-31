@@ -2,77 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ImmersionPointEmbedding.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# An immersion of algebraic spaces is a homeomorphism onto a locally closed set of points
-
-Let `i : Z ⟶ X` be an immersion of algebraic spaces over a scheme `S`. Tag 0ABJ says that the
-induced map `|Z| → |X|` on the point sets of Tag 03BU is a homeomorphism of `|Z|` onto a
-locally closed subset of `|X|`. This file proves that, in the two halves a homeomorphism onto
-a subspace splits into: the map is a topological embedding, and its image is locally closed.
-
-The argument is the source's. Fix a surjective étale atlas `a : U ⟶ X` by a scheme and let
-`j : P ⟶ U` be the chosen represented base change of `i` along `a`, an immersion of schemes.
-Then `|P| → |U|` is an embedding with locally closed image, `|U| → |X|` is an open quotient
-map on points, `|P| → |Z|` is surjective on points, and the point set of `j` is the preimage
-of the point set of `i` by Tag 03H4. Each of the two conclusions is a transfer along that
-square.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.schemePointsHomeomorph` is the Tag 03BX homeomorphism between the
-  point space of a represented presheaf and the representing scheme. Its underlying bijection
-  is `AlgebraicGeometry.Space.pointsEquivScheme`.
+# An immersion of algebraic spaces is an embedding on points
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isEmbedding_pointsMap_yoneda`,
-  `AlgebraicGeometry.Space.isLocallyClosed_range_pointsMap_yoneda`: a morphism of the big fppf
-  site of `S` whose underlying map of schemes is an embedding, respectively has locally closed
-  image, has the same property on points.
-* `AlgebraicGeometry.Space.injective_pointsMap_of_isImmersion`,
-  `AlgebraicGeometry.Space.isInducing_pointsMap_of_isImmersion` and
-  `AlgebraicGeometry.Space.isEmbedding_pointsMap_of_isImmersion`: the map on points of an
-  immersion of algebraic spaces over `S` is a topological embedding.
-* `AlgebraicGeometry.Space.isLocallyClosed_range_pointsMap_of_isImmersion`: its image is
-  locally closed.
-
-## Implementation notes
-
-The point topology `AlgebraicGeometry.Space.pointTopology` is installed as a local instance,
-as elsewhere in this directory.
-
-`AlgebraicGeometry.Space.isLocallyClosed_of_isLocallyClosed_preimage` is the point-set
-topology behind the second conclusion: local closedness descends along a continuous open
-surjection, because such a map commutes with closure on preimages
-(`IsOpenMap.preimage_closure_eq_closure_preimage`), hence with `coborder`, and is a quotient
-map. This is Topology, Lemma 02YB of the source.
-
-Injectivity on points is the one place where the source appeals to injectivity of the
-transformation of functors `Z → X`. It is obtained here from the square instead: two points of
-`|Z|` with the same image in `|X|` both lift, by Tag 03H4, to points of `|P|` over one and the
-same point of `|U|`, and `|P| → |U|` is injective because an immersion of schemes is.
-
-The inducing property needs no injectivity. An open set of `|Z|` pulls back to an open set of
-`|P|`, which is the preimage along `|j|` of an open set `O` of `|U|` because `|j|` is inducing;
-the image of `O` in `|X|` is open because the atlas is open on points, and its preimage in
-`|Z|` is the original open set — one inclusion by Tag 03H4 and the other by surjectivity of
-`|P| → |Z|`.
+* `AlgebraicGeometry.Space.isEmbedding_pointsMap_of_isImmersion`: the map on points of an immersion
+  of algebraic spaces over `S` is a topological embedding.
+* `AlgebraicGeometry.Space.isLocallyClosed_range_pointsMap_of_isImmersion`: its image is locally
+  closed.
 
 ## References
 
 * [Stacks Project, Tag 02YB](https://stacks.math.columbia.edu/tag/02YB)
-* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
-* [Stacks Project, Tag 03H5](https://stacks.math.columbia.edu/tag/03H5)
 * [Stacks Project, Tag 0ABJ](https://stacks.math.columbia.edu/tag/0ABJ)
 -/
 
@@ -86,13 +35,9 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-! ### Local closedness descends along a continuous open surjection -/
+/-! ### Local closedness along a continuous open surjection -/
 
-/-- **Topology, Lemma 02YB.** A set whose preimage under a continuous, open and surjective map
-is locally closed is itself locally closed.
-
-Such a map commutes with closure on preimages, hence with `coborder`, and it is a quotient map,
-so openness of the coborder descends. -/
+/-- A set whose preimage under a continuous open surjection is locally closed is locally closed. -/
 theorem isLocallyClosed_of_isLocallyClosed_preimage {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] {q : α → β} (hc : Continuous q) (ho : IsOpenMap q)
     (hsurj : Function.Surjective q) {s : Set β} (h : IsLocallyClosed (q ⁻¹' s)) :
@@ -106,11 +51,10 @@ theorem isLocallyClosed_of_isLocallyClosed_preimage {α β : Type*} [Topological
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The point space of a represented presheaf, as a topological space -/
+/-! ### Morphisms of the site -/
 
-/-- The map on points of a morphism of the big fppf site of `S`, conjugated into the
-underlying map of schemes by the homeomorphisms of
-`AlgebraicGeometry.Space.schemePointsHomeomorph`. -/
+/-- The map on points of a morphism of the site is the map of schemes, under the homeomorphisms
+`schemePointsHomeomorph`. -/
 theorem pointsMap_yoneda_eq_conj {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     pointsMap B S hS (yoneda.obj U) (yoneda.map h) =
       (schemePointsHomeomorph B S hS V).symm ∘
@@ -120,8 +64,8 @@ theorem pointsMap_yoneda_eq_conj {U V : BigFppfOver B S hS} (h : U ⟶ V) :
   simp only [Function.comp_apply, Homeomorph.apply_symm_apply]
   exact pointsToScheme_pointsMap_yoneda B S hS h w
 
-/-- A morphism of the big fppf site of `S` whose underlying map of schemes is a topological
-embedding induces a topological embedding on points. -/
+/-- A morphism of the site whose map of schemes is a topological embedding is an embedding on
+points. -/
 theorem isEmbedding_pointsMap_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (hh : Topology.IsEmbedding ⇑((BigFppfOver.toScheme B S hS).map h)) :
     Topology.IsEmbedding (pointsMap B S hS (yoneda.obj U) (yoneda.map h)) := by
@@ -129,8 +73,8 @@ theorem isEmbedding_pointsMap_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
   exact (schemePointsHomeomorph B S hS V).symm.isEmbedding.comp
     (hh.comp (schemePointsHomeomorph B S hS U).isEmbedding)
 
-/-- The image on points of a morphism of the big fppf site of `S` is the preimage, under the
-Tag 03BX comparison bijection, of the image of the underlying map of schemes. -/
+/-- The image on points of a morphism of the site is the preimage of the image of the map of
+schemes. -/
 theorem range_pointsMap_yoneda_eq_preimage {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     Set.range (pointsMap B S hS (yoneda.obj U) (yoneda.map h)) =
       pointsToScheme B S hS V ⁻¹' Set.range ⇑((BigFppfOver.toScheme B S hS).map h) := by
@@ -144,20 +88,19 @@ theorem range_pointsMap_yoneda_eq_preimage {U V : BigFppfOver B S hS} (h : U ⟶
     refine ⟨v, (injective_pointsToScheme B S hS V) ?_⟩
     rwa [pointsToScheme_pointsMap_yoneda B S hS h v]
 
-/-- A morphism of the big fppf site of `S` whose underlying map of schemes has locally closed
-image has locally closed image on points. -/
+/-- A morphism of the site whose map of schemes has locally closed image has locally closed image on
+points. -/
 theorem isLocallyClosed_range_pointsMap_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (hh : IsLocallyClosed (Set.range ⇑((BigFppfOver.toScheme B S hS).map h))) :
     IsLocallyClosed (Set.range (pointsMap B S hS (yoneda.obj U) (yoneda.map h))) := by
   rw [range_pointsMap_yoneda_eq_preimage]
   exact hh.preimage (schemePointsHomeomorph B S hS V).continuous
 
-/-! ### The point map of an immersion -/
+/-! ### Immersions of algebraic spaces -/
 
 variable {Z X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The map on points of the base change of an immersion of algebraic spaces along a map from a
-scheme is a topological embedding. -/
+/-- The base change of an immersion along a morphism from a scheme is an embedding on points. -/
 private theorem isEmbedding_pointsMap_snd {U : BigFppfOver B S hS} {i : Z ⟶ X}
     (hi : IsImmersion B S hS i)
     (a : yoneda.obj U ⟶ X) :
@@ -168,12 +111,7 @@ private theorem isEmbedding_pointsMap_snd {U : BigFppfOver B S hS} {i : Z ⟶ X}
   exact isEmbedding_pointsMap_yoneda B S hS _
     ((BigFppfOver.toScheme B S hS).map (hi.rep.snd a)).isEmbedding
 
-/-- **Stacks 0ABJ, injectivity.** The map on points of an immersion of algebraic spaces over
-`S` is injective.
-
-Two points of `|Z|` with the same image in `|X|` lift, by Tag 03H4, to points of the base
-change of `i` to an étale atlas of `X` lying over one and the same point of the atlas; the base
-change is an immersion of schemes, hence injective on points. -/
+/-- An immersion of algebraic spaces over `S` is injective on points. -/
 theorem injective_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i : Z ⟶ X)
     (hi : IsImmersion B S hS i) :
     Function.Injective (pointsMap B S hS Z i) := by
@@ -188,16 +126,14 @@ theorem injective_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i :
   rw [← hp₁f, ← hp₂f, (isEmbedding_pointsMap_snd B S hS hi a).injective
     (hp₁j.trans hp₂j.symm)]
 
-/-- **Stacks 0ABJ, the topology.** The map on points of an immersion of algebraic spaces over
-`S` is topologically inducing: the point topology of the source is the topology induced from
-the point space of the target. -/
+/-- An immersion of algebraic spaces over `S` is inducing on points. -/
 theorem isInducing_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i : Z ⟶ X)
     (hi : IsImmersion B S hS i) :
     Topology.IsInducing (pointsMap B S hS Z i) := by
   obtain ⟨U, a, haSurj, haEtale⟩ := hX.exists_atlas
   refine (Topology.isInducing_iff _).mpr (le_antisymm
     (continuous_iff_le_induced.mp (continuous_pointsMap B S hS i))
-    (TopologicalSpace.le_def.mpr fun W hW => isOpen_induced_iff.mpr ?_))
+    (TopologicalSpace.le_def.mpr fun W hW ↦ isOpen_induced_iff.mpr ?_))
   obtain ⟨O, hO, hOeq⟩ := (isEmbedding_pointsMap_snd B S hS hi a).isInducing.isOpen_iff.mp
     (hW.preimage (continuous_pointsMap B S hS (hi.rep.fst a)))
   refine ⟨pointsMap B S hS (yoneda.obj U) a '' O,
@@ -219,8 +155,7 @@ theorem isInducing_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i 
     rw [← hpf]
     exact (pointsMap_apply_comm B S hS (hi.rep.isPullback a).w p).symm
 
-/-- **Stacks 0ABJ, part one.** The map on points of an immersion of algebraic spaces over `S`
-is a topological embedding: a homeomorphism onto its image. -/
+/-- An immersion of algebraic spaces over `S` is a topological embedding on points. -/
 @[stacks 0ABJ "homeomorphism onto the image"]
 theorem isEmbedding_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i : Z ⟶ X)
     (hi : IsImmersion B S hS i) :
@@ -228,8 +163,7 @@ theorem isEmbedding_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X) (i
   ⟨isInducing_pointsMap_of_isImmersion B S hS hX i hi,
     injective_pointsMap_of_isImmersion B S hS hX i hi⟩
 
-/-- **Stacks 0ABJ, part two.** The image on points of an immersion of algebraic spaces over
-`S` is a locally closed subset of the point space of the target. -/
+/-- The image on points of an immersion of algebraic spaces over `S` is locally closed. -/
 @[stacks 0ABJ "locally closed image"]
 theorem isLocallyClosed_range_pointsMap_of_isImmersion (hX : IsAlgebraicSpace B S hS X)
     (i : Z ⟶ X) (hi : IsImmersion B S hS i) :

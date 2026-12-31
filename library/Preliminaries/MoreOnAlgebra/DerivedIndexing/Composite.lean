@@ -2,25 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedIndexing/Composite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorPlusResolution
-public import Preliminaries.DerivedCategories.RightDerivedEdge
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.DerivedCategories.RightDerivedEdge
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.DerivedCategory.CompositionOfRightDerivedFunctors
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
+public import Mathlib.CategoryTheory.Abelian.RightDerived
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Geometry.RingedSpace.SheafedSpace
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.Exactness
+public import Preliminaries.DerivedCategories.Shift.ComputesShift
 
 /-!
 # The right derived functor of a composite, and the edge morphism
 
-Let `P : 𝒜 ⥤ ℬ` and `Q : ℬ ⥤ 𝒞` be additive functors between abelian categories, with `𝒜` and
-`ℬ` having enough injectives. The canonical transformation `t : R(Q ∘ P) ⟶ RQ ∘ RP` of functors
-`D⁺(𝒜) ⥤ D⁺(𝒞)` of [Stacks, Tag 05T2] is an isomorphism when `P` preserves injective objects
-([Stacks, Tag 015M]). It then gives a degreewise comparison `R ⁱQ(Pℱ) ⟶ R ⁱ(Q ∘ P)(ℱ)` in the
-`ℤ`-indexing of `CategoryTheory.Functor.rightDerivedPlus`, and under
-`DCAG.DerivedIndexing.rightDerivedIso` this comparison is the `ℕ`-indexed edge morphism
-`DCAG.Cohomology.RightDerivedEdge.edge`.
+Let `P : 𝒜 ⥤ ℬ` and `Q : ℬ ⥤ 𝒞` be additive functors between abelian categories, with `𝒜` and `ℬ`
+having enough injectives. The canonical transformation `t : R(Q ∘ P) ⟶ RQ ∘ RP` of functors `D⁺(𝒜) ⥤
+D⁺(𝒞)` of [Stacks, Tag 05T2] is an isomorphism when `P` preserves injective objects ([Stacks, Tag
+015M]).
 
 ## Main results
 
@@ -28,11 +67,8 @@ Let `P : 𝒜 ⥤ ℬ` and `Q : ℬ ⥤ 𝒞` be additive functors between abeli
   resolution, `CategoryTheory.InjectiveResolution.isoRightDerivedObj` is the comparison
   `HomotopyCategory.homologyFunctorFactors` between homology computed in the homotopy category
   and homology computed on complexes.
-* `DCAG.DerivedIndexing.mapHomotopyCategorySingleFunctor_inv_app_degree`,
-  `DCAG.DerivedIndexing.ι_map_mapSingleFunctorCompQhIsoOfDegree_inv_app`,
-  `DCAG.DerivedIndexing.ι_map_singleIsoResPlusQh_hom_app_eq`: closed forms of three
-  comparisons of single functors, as `HomologicalComplex.singleMapHomologicalComplex` or the
-  augmentation read through the quotient and the localization.
+* `DCAG.DerivedIndexing.mapHomotopyCategorySingleFunctor_inv_app_degree`: a comparison of single
+  functors, as `HomologicalComplex.singleMapHomologicalComplex`.
 
 ## References
 
@@ -79,7 +115,7 @@ theorem isoRightDerivedToHomotopyCategoryObj_injectiveResolution :
       𝟙 ((F.mapHomotopyCategory (ComplexShape.up ℕ)).obj
         ((HomotopyCategory.quotient A (ComplexShape.up ℕ)).obj
           (injectiveResolution X).cocomplex)) :=
-  (congrArg (fun w => w ≫ ((F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).app
+  (congrArg (fun w ↦ w ≫ ((F.mapHomotopyCategoryFactors (ComplexShape.up ℕ)).app
       (injectiveResolution X).cocomplex).hom) (map_injectiveResolution_iso_hom F X)).trans
     (Category.id_comp _)
 
@@ -90,7 +126,7 @@ theorem isoRightDerivedObj_injectiveResolution :
     ((injectiveResolution X).isoRightDerivedObj F i).hom =
       (HomotopyCategory.homologyFunctorFactors B (ComplexShape.up ℕ) i).hom.app
         ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj (injectiveResolution X).cocomplex) :=
-  (congrArg (fun w => w ≫ (HomotopyCategory.homologyFunctorFactors B (ComplexShape.up ℕ) i).hom.app
+  (congrArg (fun w ↦ w ≫ (HomotopyCategory.homologyFunctorFactors B (ComplexShape.up ℕ) i).hom.app
       ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj (injectiveResolution X).cocomplex))
     (((congrArg (HomotopyCategory.homologyFunctor B (ComplexShape.up ℕ) i).map
         (isoRightDerivedToHomotopyCategoryObj_injectiveResolution F X)).trans
@@ -185,5 +221,3 @@ lemma mapHomotopyCategorySingleFunctor_inv_app (X : C) :
 end SingleUnwind
 
 end DCAG.DerivedIndexing
-
-end

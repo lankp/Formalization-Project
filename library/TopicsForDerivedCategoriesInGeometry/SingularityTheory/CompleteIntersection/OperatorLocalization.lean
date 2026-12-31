@@ -96,6 +96,7 @@ lemma comp_diagonalSquareMap_shift (x : diagonal k R ⟶ (diagonal k R)⟦n⟧) 
     (fun X ↦ ((bimoduleExtend k R S).commShiftIso n).hom.app X)
     (((bimoduleExtend k R S).commShiftIso n).hom.naturality (diagonalSquareMap k R S))
     (h₁.trans (Category.comp_id _)) ?_
+  rw [← diagonalExtendHom_eq_map_comp_counit]
   exact (IsIso.hom_inv_id_assoc (diagonalExtendHom k R S) _).symm
 
 /-- The localization of `x` and the isomorphism of the extension of scalars of `R` with `S`. -/

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedPerfectClassicalGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
@@ -21,20 +21,6 @@ a *classical* generator of `D_{perf,T}(𝒪_X)`: the triangulated envelope of `G
 `G`, Stacks 0ATG) consists exactly of the objects that are perfect in `D(𝒪_X)`, that is, it is
 `D_{perf,T}(𝒪_X)`.
 
-## The proof
-
-The proof follows the source. `D_{QCoh,T}(𝒪_X)` is a triangulated category with direct sums (the
-remark before Stacks 0AED,
-`AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn`);
-its compact objects are its perfect objects (Stacks 0AED,
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`), so `G` is compact; and a
-compact weak generator of such a category classically generates its compact objects (Derived
-Categories, Stacks 09SR, in the form
-`CategoryTheory.Pretriangulated.triangEnvelope_eq_isCompactObject_of_locallySmall`, which allows
-the morphism universe `u + 1` of the model `HasDerivedCategory.standard` against direct sums
-indexed by `Type u`). The generation hypothesis is read as a weak generator of `D_{QCoh,T}(𝒪_X)`
-by `AlgebraicGeometry.Space.isWeakTriangulatedGenerator_singleton_quasicoherentDerivedSupportedOn`.
-
 ## Main results
 
 * `AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported`: **Stacks 0GFD**.
@@ -50,9 +36,6 @@ by `AlgebraicGeometry.Space.isWeakTriangulatedGenerator_singleton_quasicoherentD
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -76,7 +59,7 @@ perfect in `D(𝒪_X)`. -/
 @[stacks 0GFD]
 theorem triangEnvelope_singleton_eq_isPerfect_of_supported (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : IsCompact Tᶜ)
     (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
     (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G)
@@ -89,13 +72,13 @@ theorem triangEnvelope_singleton_eq_isPerfect_of_supported (X : AlgebraicSpaces 
         (∀ (n : ℤ) (g : G⟦n⟧ ⟶ E.obj), g = 0) → IsZero E.obj) :
     (ObjectProperty.singleton
         (⟨⟨G, hGq⟩, hGs⟩ : (quasicoherentDerivedSupportedOn X T).FullSubcategory)).triangEnvelope =
-      fun K => (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K.obj.obj := by
+      fun K ↦ (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K.obj.obj := by
   have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
   have := enoughInjectives_modules_ringUniverse B S hS X.1 X.2
   have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
-  have := fun J : Type u =>
+  have := fun J : Type u ↦
     isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn X T hT J
-  have : HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory := fun J =>
+  have : HasCoproducts.{u} (quasicoherentDerivedSupportedOn X T).FullSubcategory := fun J ↦
     hasColimitsOfShape_of_closedUnderColimits (Discrete J) _
   let G' : (quasicoherentDerivedSupportedOn X T).FullSubcategory := ⟨⟨G, hGq⟩, hGs⟩
   have hcp := isCompactObject_iff_isPerfect_of_supported X hXqc hXqs T hT hTc

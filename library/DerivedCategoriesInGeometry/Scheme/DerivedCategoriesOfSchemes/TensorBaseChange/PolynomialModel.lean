@@ -1,38 +1,42 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/TensorBaseChange/PolynomialModel.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.BaseChange.TorIndependence.PushoutBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-public import Preliminaries.MoreOnAlgebra.KFlat.Resolution
+public import Preliminaries.MoreOnAlgebra.BaseChange.TorIndependence.PushoutBaseChange
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Iso
 public import Preliminaries.MoreOnAlgebra.KFlat.BaseChange
+public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
 
 /-!
 # A model for the derived base change along a ring map
 
 Let `R → R'` be a ring map, `R₀` a flat `R`-algebra with an `R`-algebra map `R₀ → R'`, and `F` a
-K-flat resolution of `R'` over `R₀`.  For a complex `X` of `R`-modules the complex
-`(R₀ ⊗_R X) ⊗_{R₀} F` computes `X ⊗^L_R R'`, read over `R₀`.  This file builds that model as a
-functor, shows that it descends to derived categories, and identifies the descended functor with
-the derived base change.
+K-flat resolution of `R'` over `R₀`. For a complex `X` of `R`-modules the complex
+`(R₀ ⊗_R X) ⊗_{R₀} F` computes `X ⊗^L_R R'` over `R₀`. The model descends to derived categories,
+where it is the derived base change.
 
 ## Main definitions
 
-* `RingTheory.TorIndependence.baseModelFunctor`: `X ↦ (R₀ ⊗_R X) ⊗_{R₀} F`.
+* `RingTheory.TorIndependence.baseModelFunctor`: the functor `X ↦ (R₀ ⊗_R X) ⊗_{R₀} F`.
 * `RingTheory.TorIndependence.baseModelDerived`: the functor it induces on derived categories.
+* `RingTheory.TorIndependence.baseModelLift`: the comparison of the derived base change with
+  `baseModelDerived`.
 
 ## Main results
 
-* `RingTheory.TorIndependence.isLeftDerivedFunctor_baseModelDerived`
-* `RingTheory.TorIndependence.isIso_baseModelLift`
+* `RingTheory.TorIndependence.isLeftDerivedFunctor_baseModelDerived`: `baseModelDerived` is a left
+  derived functor of the termwise base change to `R'`.
+* `RingTheory.TorIndependence.isIso_baseModelLift`: the comparison `baseModelLift` is an
+  isomorphism.
 -/
 
 @[expose] public noncomputable section
@@ -41,6 +45,17 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory
 open scoped TensorProduct ChangeOfRings
 
 universe u
+
+/-- Extension of scalars along `φ`, on complexes. -/
+local notation "ext[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.extendScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on complexes. -/
+local notation "res[" φ "]" =>
+  Functor.mapHomologicalComplex (ModuleCat.restrictScalars φ) (ComplexShape.up ℤ)
+
+/-- Restriction of scalars along `φ`, on derived categories. -/
+local notation "resD[" φ "]" => Functor.mapDerivedCategory (ModuleCat.restrictScalars φ)
 
 namespace RingTheory.TorIndependence
 
@@ -103,7 +118,7 @@ def baseTensorRestrictLinearEquiv (X : ModuleCat.{u} R) :
 def baseTensorIso :
     baseChangeFunctor R R₀ ⋙ DCAG.TorAmplitude.tensorModuleRight (ModuleCat.of R₀ R') ≅
       baseChangeFunctor R R' ⋙ ModuleCat.restrictScalars (algebraMap R₀ R') :=
-  NatIso.ofComponents (fun X => (baseTensorRestrictLinearEquiv X).toModuleIso) fun {X Y} f => by
+  NatIso.ofComponents (fun X ↦ (baseTensorRestrictLinearEquiv X).toModuleIso) fun {X Y} f ↦ by
     ext t
     exact baseTensorLinearEquiv_naturality (R := R) (R₀ := R₀) (R' := R') f.hom t
 
@@ -133,11 +148,12 @@ variable {S : Type u} [CommRing S] (N : ModuleCat.{u} S)
 def tensorSingleIso :
     (DCAG.TorAmplitude.tensorModuleRight N).mapHomologicalComplex (ComplexShape.up ℤ) ≅
       tensorRight ((CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N) :=
-  NatIso.ofComponents (fun K =>
+  NatIso.ofComponents (fun K ↦
     @asIso _ _ _ _ (DCAG.TorAmplitude.tensorSingleInclusion N K)
-      (DCAG.TorAmplitude.tensorSingleInclusion_isIso N K)) fun {K K'} g => by
+      (DCAG.TorAmplitude.tensorSingleInclusion_isIso N K)) fun {K K'} g ↦ by
     ext n : 1
-    change (g.f n ▷ N) ≫ HomologicalComplex.ιMapBifunctor K'
+    change (g.f n ▷ ((CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N).X 0) ≫
+      HomologicalComplex.ιMapBifunctor K'
         ((CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N) (curriedTensor (ModuleCat.{u} S))
         (ComplexShape.up ℤ) n 0 n (add_zero n) =
       HomologicalComplex.ιMapBifunctor K ((CochainComplex.singleFunctor (ModuleCat.{u} S) 0).obj N)
@@ -147,7 +163,6 @@ def tensorSingleIso :
           (curriedTensor (ModuleCat.{u} S)) (ComplexShape.up ℤ)).f n
     rw [HomologicalComplex.ι_mapBifunctorMap]
     simp
-    rfl
 
 /-- In degree `n`, the component of `tensorSingleIso` is the inclusion of the summand
 `K n ⊗ N` of the total tensor product. -/
@@ -166,7 +181,7 @@ theorem quasiIso_baseChangeFunctor_map [Module.Flat R R₀]
     {X Y : CochainComplex (ModuleCat.{u} R) ℤ} (f : X ⟶ Y) [QuasiIso f] :
     QuasiIso (((baseChangeFunctor R R₀).mapHomologicalComplex (ComplexShape.up ℤ)).map f) := by
   have : (algebraMap R R₀).Flat := RingHom.flat_algebraMap_iff.mpr inferInstance
-  have := extendScalars_preservesHomology_of_flat.{u, u} (algebraMap R R₀) this
+  have := ModuleCat.extendScalars_preservesHomology_of_flat.{u, u} (algebraMap R R₀) this
   have e := NatIso.mapHomologicalComplex (baseChangeIsoExtendScalars R R₀) (ComplexShape.up ℤ)
   exact (quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoOfNatIso e (Arrow.mk f))).2
     (inferInstanceAs (QuasiIso
@@ -188,12 +203,10 @@ variable (F : CochainComplex (ModuleCat.{u} R₀) ℤ)
 /-- The comparison `(R₀ ⊗_R X) ⊗_{R₀} F ⟶ R' ⊗_R X`, read over `R₀`, induced by `ε`. -/
 def baseModelComparison :
     baseModelFunctor R F ⟶
-      (ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).mapHomologicalComplex
-          (ComplexShape.up ℤ) :=
+      ext[algebraMap R R'] ⋙
+        res[algebraMap R₀ R'] :=
   Functor.whiskerLeft ((baseChangeFunctor R R₀).mapHomologicalComplex (ComplexShape.up ℤ))
-      ((tensoringRight _).map ε ≫
-        (tensorSingleIso (ModuleCat.of R₀ R')).inv) ≫
+      ((tensoringRight _).map ε ≫ (tensorSingleIso (ModuleCat.of R₀ R')).inv) ≫
     (Functor.mapHomologicalComplexCompIso (baseTensorIso ≪≫
       Functor.isoWhiskerRight (baseChangeIsoExtendScalars R R')
         (ModuleCat.restrictScalars (algebraMap R₀ R'))) (ComplexShape.up ℤ)).hom ≫
@@ -230,7 +243,7 @@ def baseModelDerivedFac :
 abbrev baseModelTarget :
     CochainComplex (ModuleCat.{u} R) ℤ ⥤ DerivedCategory (ModuleCat.{u} R₀) :=
   extensionOfScalarsComplexGeneral.{u, u, u, u + 1} (algebraMap R R') ⋙
-    (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory
+    resD[algebraMap R₀ R']
 
 /-- The comparison of `baseModelDerived` with termwise base change to `R'`. -/
 def baseModelDerivedComparison :
@@ -239,7 +252,7 @@ def baseModelDerivedComparison :
   (baseModelDerivedFac hF).hom ≫ Functor.whiskerRight (baseModelComparison F ε) DerivedCategory.Q ≫
     (Functor.associator _ _ _).hom ≫
     Functor.whiskerLeft
-      ((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex (ComplexShape.up ℤ))
+      (ext[algebraMap R R'])
       (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors.inv ≫
     (Functor.associator _ _ _).inv
 
@@ -264,11 +277,9 @@ theorem isIso_baseModelDerivedComparison_app [QuasiIso ε] (K : CochainComplex (
     rw [Functor.map_comp, Functor.map_comp, Functor.map_comp]
     infer_instance
   have h3 : IsIso ((ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategoryFactors.inv.app
-      (((ModuleCat.extendScalars (algebraMap R R')).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj K)) := inferInstance
+      (ext[algebraMap R R'].obj K)) := inferInstance
   exact IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' hc
     (IsIso.comp_isIso' (IsIso.id _) (IsIso.comp_isIso' h3 (IsIso.id _))))
-
 
 /-- `baseModelDerived` is a left derived functor of termwise base change to `R'`, as soon as
 `ε` is a quasi-isomorphism. -/
@@ -276,24 +287,23 @@ theorem isLeftDerivedFunctor_baseModelDerived [QuasiIso ε] :
     (baseModelDerived (R := R) hF).IsLeftDerivedFunctor (baseModelDerivedComparison ε hF)
       (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) :=
   CochainComplex.DerivedTensor.KFlatDerived.isLeftDerivedFunctor_of_isIso_on_kFlat.{u, u}
-    _ _ (homotopyDescentIso (ModuleCat.extendScalars (algebraMap R R'))
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory) _ _
+    _ _ (homotopyDescentIso (ModuleCat.extendScalars (algebraMap R R')) resD[algebraMap R₀ R']) _ _
     (isIso_baseModelDerivedComparison_app ε hF)
 
 /-- The comparison of derived base change to `R'`, read in `D(R₀)`, with termwise base change. -/
 abbrev derivedBaseChangeRestrictComparison :
     DerivedCategory.Q ⋙ ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor ⋙
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory) ⟶
+        resD[algebraMap R₀ R']) ⟶
       baseModelTarget (R := R) (R₀ := R₀) (R' := R') :=
   (Functor.associator _ _ _).inv ≫
     Functor.whiskerRight (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory
+      resD[algebraMap R₀ R']
 
-/-- **The model of derived base change.** The comparison from derived base change to `R'`, read
-in `D(R₀)`, to `X ↦ (R₀ ⊗_R X) ⊗_{R₀} F`. -/
+/-- The comparison from the derived base change to `R'`, read in `D(R₀)`, to the model
+`X ↦ (R₀ ⊗_R X) ⊗_{R₀} F`. -/
 def baseModelLift [QuasiIso ε] :
     (totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).functor ⋙
-        (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory ⟶
+        resD[algebraMap R₀ R'] ⟶
       baseModelDerived (R := R) hF :=
   haveI := isLeftDerivedFunctor_baseModelDerived (R := R) ε hF
   (baseModelDerived (R := R) hF).leftDerivedLift (baseModelDerivedComparison ε hF)
@@ -305,7 +315,7 @@ def baseModelLift [QuasiIso ε] :
 theorem baseModelLift_fac [QuasiIso ε] (X : CochainComplex (ModuleCat.{u} R) ℤ) :
     (baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj X) ≫
         (baseModelDerivedComparison ε hF).app X =
-      (ModuleCat.restrictScalars (algebraMap R₀ R')).mapDerivedCategory.map
+      resD[algebraMap R₀ R'].map
         ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R R')).comparison.app X) := by
   have := isLeftDerivedFunctor_baseModelDerived (R := R) ε hF
   have h := (baseModelDerived (R := R) hF).leftDerived_fac_app (baseModelDerivedComparison ε hF)
@@ -327,7 +337,7 @@ instance isIso_baseModelLift [QuasiIso ε] : IsIso (baseModelLift (R := R) ε hF
     have h' : IsIso ((baseModelLift (R := R) ε hF).app (DerivedCategory.Q.obj P) ≫
         (baseModelDerivedComparison ε hF).app P) := by rw [h]; infer_instance
     exact IsIso.of_isIso_comp_right _ ((baseModelDerivedComparison ε hF).app P)
-  refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun Z => ?_
+  refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun Z ↦ ?_
   obtain ⟨P, hP, ⟨e⟩⟩ := CochainComplex.KFlat.exists_kFlat_representative.{u, u, u + 1} Z
   rw [← NatTrans.isIso_app_iff_of_iso _ e]
   exact hQ P hP

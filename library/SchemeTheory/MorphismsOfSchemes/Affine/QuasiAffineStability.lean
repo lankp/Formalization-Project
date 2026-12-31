@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Affine/QuasiAffineStability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,50 +12,24 @@ public import SchemeTheory.MorphismsOfSchemes.Affine.QuasiAffine
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Quasi-affineness of a morphism is affine-local on the target
+# Quasi-affine morphisms: locality on the target, composition and base change
 
-Quasi-affineness of a morphism of schemes is determined by its restrictions over the affine
-opens of the target, and over an affine target it says exactly that the source is a
-quasi-affine scheme. This file records that affine-local description and derives from it the
-two permanence properties of the class: stability under composition and under arbitrary base
-change.
+Over an affine target a morphism is quasi-affine exactly when its source is a quasi-affine scheme,
+and being quasi-affine is Zariski local on the target.
 
 ## Main results
 
-* `AlgebraicGeometry.hasAffineProperty_isQuasiAffineHom`: quasi-affineness of a morphism is the
-  affine-local property that the source is a quasi-affine scheme.
-* `AlgebraicGeometry.isQuasiAffineHom_iff_of_iSup_eq_top`: a morphism is quasi-affine as soon as
-  the preimages of the members of one affine open covering of the target are quasi-affine.
+* `AlgebraicGeometry.hasAffineProperty_isQuasiAffineHom`: being quasi-affine is the affine-local
+  property that the source is a quasi-affine scheme.
+* `AlgebraicGeometry.isQuasiAffineHom_iff_isQuasiAffine`: a morphism to an affine scheme is
+  quasi-affine if and only if its source is.
+* `AlgebraicGeometry.isQuasiAffineHom_iff_of_iSup_eq_top`: it suffices to test the members of one
+  affine open covering of the target.
 * `AlgebraicGeometry.Scheme.IsQuasiAffine.of_isQuasiAffineHom`: the source of a quasi-affine
-  morphism into a quasi-affine scheme is quasi-affine.
-* `AlgebraicGeometry.isQuasiAffineHom_isStableUnderComposition`: a composition of quasi-affine
-  morphisms is quasi-affine.
-* `AlgebraicGeometry.isQuasiAffineHom_isStableUnderBaseChange`: an arbitrary base change of a
-  quasi-affine morphism is quasi-affine.
-
-## Implementation notes
-
-The affine-local description is phrased with Mathlib's `HasAffineProperty`, whose locality
-axioms are formulated over an affine target and for coverings by the basic opens of a family of
-global sections spanning the unit ideal. Base change is then supplied by the general theory:
-over an affine base with affine source the base change of a morphism is affine, so the base
-change of a quasi-affine scheme along it stays quasi-affine by
-`AlgebraicGeometry.Scheme.IsQuasiAffine.of_isAffineHom`.
-
-The locality axiom for a covering is the quasi-affine analogue of
-`AlgebraicGeometry.isAffine_of_isAffineOpen_basicOpen`: a quasi-compact scheme covered by
-quasi-affine basic opens of global sections is quasi-affine. Its proof is the one Mathlib gives
-for `AlgebraicGeometry.Scheme.IsQuasiAffine.of_forall_exists_mem_basicOpen`, with "affine"
-weakened to "quasi-affine" on the members of the covering: what the proof uses of a member is
-that the canonical morphism to the spectrum of its global sections is an open immersion, and
-that holds for a quasi-affine scheme too.
-
-Every consequence drawn from `HasAffineProperty` passes that instance explicitly rather than
-through typeclass search, because instances whose carried morphism property is a bound variable
-are not matched against a concrete property under the current default transparency settings;
-Mathlib's own files disable the `backward.isDefEq.respectTransparency.types` check at each such
-call site. The facts downstream consumers need are therefore restated here as instances of
-their own, whose morphism property is the concrete `IsQuasiAffineHom`.
+  morphism to a quasi-affine scheme is quasi-affine.
+* `AlgebraicGeometry.isQuasiAffineHom_isStableUnderComposition`,
+  `AlgebraicGeometry.isQuasiAffineHom_isStableUnderBaseChange`: quasi-affine morphisms are stable
+  under composition and base change.
 
 ## References
 
@@ -73,7 +47,7 @@ universe u
 namespace AlgebraicGeometry
 
 /-- The basic open subscheme defined by a global section of a quasi-affine scheme is
-quasi-affine, being a quasi-compact open subscheme of it. -/
+quasi-affine. -/
 lemma Scheme.isQuasiAffine_basicOpen (X : Scheme.{u}) [X.IsQuasiAffine] (r : Γ(X, ⊤)) :
     (X.basicOpen r).toScheme.IsQuasiAffine := by
   have hc : IsCompact (X.basicOpen r : Set X) := by
@@ -161,9 +135,14 @@ instance isZariskiLocalAtTarget_isQuasiAffineHom :
     IsZariskiLocalAtTarget (@IsQuasiAffineHom : MorphismProperty Scheme.{u}) :=
   @HasAffineProperty.instIsZariskiLocalAtTarget _ _ hasAffineProperty_isQuasiAffineHom
 
-/-- **Stacks Project, Tag 01SM, (1) is equivalent to (2).** A morphism of schemes is
-quasi-affine if and only if the preimages of the members of one affine open covering of the
-target are quasi-affine schemes. -/
+/-- A morphism to an affine scheme is quasi-affine if and only if its source is a quasi-affine
+scheme. -/
+theorem isQuasiAffineHom_iff_isQuasiAffine {X S : Scheme.{u}} [IsAffine S] (f : X ⟶ S) :
+    IsQuasiAffineHom f ↔ X.IsQuasiAffine :=
+  @HasAffineProperty.iff_of_isAffine _ _ hasAffineProperty_isQuasiAffineHom _ _ f _
+
+/-- **Stacks 01SM, (1) ⟺ (2).** A morphism of schemes is quasi-affine if and only if the preimages
+of the members of one affine open covering of the target are quasi-affine schemes. -/
 @[stacks 01SM "(1) iff (2)"]
 theorem isQuasiAffineHom_iff_of_iSup_eq_top {X S : Scheme.{u}} (f : X ⟶ S) {ι : Type*}
     (U : ι → S.Opens) (hU : ∀ i, IsAffineOpen (U i)) (hU' : ⨆ i, U i = ⊤) :
@@ -171,8 +150,7 @@ theorem isQuasiAffineHom_iff_of_iSup_eq_top {X S : Scheme.{u}} (f : X ⟶ S) {ι
   @HasAffineProperty.iff_of_iSup_eq_top @IsQuasiAffineHom _ hasAffineProperty_isQuasiAffineHom
     X S f ι (fun i ↦ ⟨U i, hU i⟩) hU'
 
-/-- The source of a quasi-affine morphism into a quasi-affine scheme is quasi-affine. This
-generalizes `AlgebraicGeometry.Scheme.IsQuasiAffine.of_isAffineHom`. -/
+/-- The source of a quasi-affine morphism to a quasi-affine scheme is quasi-affine. -/
 lemma Scheme.IsQuasiAffine.of_isQuasiAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
     [IsQuasiAffineHom f] [S.IsQuasiAffine] : X.IsQuasiAffine := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
@@ -185,7 +163,7 @@ lemma Scheme.IsQuasiAffine.of_isQuasiAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
   · rw [← Scheme.preimage_basicOpen_top]
     exact hxt
 
-/-- **Stacks Project, Tag 01SN.** A composition of quasi-affine morphisms of schemes is
+/-- **Stacks 01SN.** A composition of quasi-affine morphisms of schemes is
 quasi-affine. -/
 @[stacks 01SN, ega "II 5.1.10",
   stacks 02WG "quasi affine"]
@@ -202,7 +180,7 @@ instance isQuasiAffineHom_isStableUnderComposition :
     rw [Scheme.Hom.comp_preimage]
     exact Scheme.IsQuasiAffine.of_isQuasiAffineHom (f ∣_ (g ⁻¹ᵁ (W : Z.Opens)))
 
-/-- **Stacks Project, Tag 01SO.** Quasi-affine morphisms of schemes are stable under arbitrary
+/-- **Stacks 01SO.** Quasi-affine morphisms of schemes are stable under arbitrary
 base change. -/
 @[stacks 01SO, ega "IV 2.7.1" "(xiv)",
   stacks 02WF "quasi affine"]

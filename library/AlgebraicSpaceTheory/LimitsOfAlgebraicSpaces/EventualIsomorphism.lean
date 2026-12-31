@@ -2,33 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/EventualIsomorphism.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, documentation, imports and
+proofs revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Presentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationCancellation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperClosedImmersion
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
-public import Mathlib.CategoryTheory.Sites.Limits
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Preliminaries.SetTheory.Cutoff
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Coproduct
 
 /-!
 # Isomorphisms onto a directed limit of algebraic spaces
 
-Let `X = lim Xᵢ` be a directed inverse limit of quasi-compact algebraic spaces over a base
-algebraic space, with closed-immersion transition morphisms and stages locally of finite type
-over the base.  An isomorphism `Y ⟶ X` whose source is locally of finite presentation over the
-base is already an isomorphism onto `Xᵢ` for all sufficiently large `i`.
+Let `X = lim Xᵢ` be a directed limit of quasi-compact algebraic spaces over a base algebraic space,
+with closed immersions as transition morphisms and stages locally of finite type over the base. Let
+`Y ⟶ X` be an isomorphism with `Y` locally of finite presentation over the base. Then `Y ⟶ Xᵢ` is an
+isomorphism for all sufficiently large `i`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.eventually_isIso_comp_limitπ`: an isomorphism `Y ⟶ lim Xᵢ` with `Y`
-  locally of finite presentation over the base is an isomorphism onto `Xᵢ` for all large `i`.
+* `AlgebraicGeometry.Space.eventually_isIso_comp_limitπ`: let `X = lim Xᵢ` be a directed limit of
+  algebraic spaces over an algebraic space `Bspace` and let `f : Y ⟶ X` be an isomorphism. If the
+  `Xᵢ` are quasi-compact and locally of finite type over `Bspace`, the transition morphisms are
+  closed immersions, and `Y` is locally of finite presentation over `Bspace`, then `Y ⟶ Xᵢ` is an
+  isomorphism for all sufficiently large `i`.
 
 ## References
 
@@ -46,6 +61,26 @@ namespace AlgebraicGeometry
 
 /-! ### Limits of systems of closed subschemes -/
 
+/-- The closed subscheme cut out by the supremum of the ideal sheaves of a system of closed
+immersions into a fixed scheme is the vertex of a cone over the system. -/
+private lemma exists_cone_of_isClosedImmersion {J : Type v} [Category.{w} J]
+    {U : Scheme.{u}} (D : J ⥤ Scheme.{u}) (t : D ⟶ (Functor.const J).obj U)
+    (ht : ∀ j, IsClosedImmersion (t.app j)) :
+    ∃ (c : Cone D) (r : c.pt ⟶ U), IsClosedImmersion r ∧
+      (∀ j, c.π.app j ≫ t.app j = r) ∧ r.ker = ⨆ j, (t.app j).ker := by
+  let K : U.IdealSheafData := ⨆ j, (t.app j).ker
+  have hker : K.subschemeι.ker = K := Scheme.IdealSheafData.ker_subschemeι K
+  have hle (j : J) : (t.app j).ker ≤ K.subschemeι.ker := by
+    rw [hker]
+    exact le_iSup (α := U.IdealSheafData) (fun j : J ↦ (t.app j).ker) j
+  let p (j : J) : K.subscheme ⟶ D.obj j := IsClosedImmersion.lift (t.app j) K.subschemeι (hle j)
+  have hp (j : J) : p j ≫ t.app j = K.subschemeι := IsClosedImmersion.lift_fac _ _ _
+  refine ⟨⟨K.subscheme, ⟨p, fun i j f ↦ (cancel_mono (t.app j)).1 ?_⟩⟩, K.subschemeι,
+    inferInstance, hp, hker⟩
+  rw [Category.assoc, Category.assoc, t.naturality f, hp j]
+  exact (Category.id_comp _).trans
+    ((hp i).symm.trans ((congrArg (p i ≫ ·) (Category.comp_id _)).symm))
+
 /-- A connected system of closed immersions into a fixed scheme has a limit, which is a closed
 subscheme of that scheme cut out by the supremum of their ideal sheaves. -/
 private lemma exists_isLimit_of_isClosedImmersion {J : Type v} [Category.{w} J] [IsConnected J]
@@ -54,52 +89,23 @@ private lemma exists_isLimit_of_isClosedImmersion {J : Type v} [Category.{w} J] 
     ∃ (c : Cone D) (r : c.pt ⟶ U),
       Nonempty (IsLimit c) ∧ IsClosedImmersion r ∧
       (∀ j, c.π.app j ≫ t.app j = r) ∧ r.ker = ⨆ j, (t.app j).ker := by
-  classical
-  let K : U.IdealSheafData := ⨆ j, (t.app j).ker
-  let r := K.subschemeι
-  have hker : r.ker = K := Scheme.IdealSheafData.ker_subschemeι K
-  have hle' (j : J) : (t.app j).ker ≤ r.ker := by
-    rw [hker]
-    exact @le_iSup U.IdealSheafData J _ (fun j : J => (t.app j).ker) j
-  let p (j : J) : K.subscheme ⟶ D.obj j :=
-    @IsClosedImmersion.lift _ _ _ (t.app j) r (ht j) (hle' j)
-  have hp (j : J) : p j ≫ t.app j = r := by
-    dsimp [p]; apply IsClosedImmersion.lift_fac
-  let c : Cone D :=
-    { pt := K.subscheme
-      π :=
-        { app := p
-          naturality := by
-            intro i j f
-            dsimp
-            simp only [Category.id_comp]
-            have := ht j
-            apply (cancel_mono (t.app j)).1
-            rw [Category.assoc, t.naturality f]
-            simpa using (hp j).trans (hp i).symm } }
-  refine ⟨c, r, ⟨?_⟩, inferInstance, hp, hker⟩
+  obtain ⟨c, r, hr, hp, hker⟩ := exists_cone_of_isClosedImmersion D t ht
   let j₀ : J := Classical.arbitrary J
-  let base (s : Cone D) := s.π.app j₀ ≫ t.app j₀
-  have hb (s : Cone D) (j : J) : s.π.app j ≫ t.app j = base s :=
+  have hb (s : Cone D) (j : J) : s.π.app j ≫ t.app j = s.π.app j₀ ≫ t.app j₀ :=
     nat_trans_from_is_connected (s.π ≫ t) j j₀
-  have hle (s : Cone D) : r.ker ≤ (base s).ker := by
+  have hle (s : Cone D) : r.ker ≤ (s.π.app j₀ ≫ t.app j₀).ker := by
     rw [hker]
-    refine iSup_le fun j => ?_
-    rw [← hb s j]
-    exact Scheme.Hom.le_ker_comp _ _
-  refine { lift := fun s => IsClosedImmersion.lift r (base s) (hle s), fac := ?_, uniq := ?_ }
-  · intro s j
-    have := ht j
-    apply (cancel_mono (t.app j)).1
-    change (IsClosedImmersion.lift r (base s) (hle s) ≫ p j) ≫ t.app j = _
-    rw [Category.assoc, hp, IsClosedImmersion.lift_fac, hb]
-  · intro s m hm
-    apply (cancel_mono r).1
-    rw [IsClosedImmersion.lift_fac, ← hp j₀, ← Category.assoc,
-      show m ≫ p j₀ = s.π.app j₀ from hm j₀]
+    exact iSup_le fun j ↦ hb s j ▸ Scheme.Hom.le_ker_comp _ _
+  refine ⟨c, r, ⟨{ lift := fun s ↦ IsClosedImmersion.lift r _ (hle s)
+                   fac := fun s j ↦ (cancel_mono (t.app j)).1 ?_
+                   uniq := fun s m hm ↦ (cancel_mono r).1 ?_ }⟩, hr, hp, hker⟩
+  · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (hp j)).trans
+      ((IsClosedImmersion.lift_fac _ _ _).trans (hb s j).symm))
+  · exact (congrArg (m ≫ ·) (hp j₀).symm).trans ((Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ _) (hm j₀)).trans (IsClosedImmersion.lift_fac _ _ _).symm))
 
-/-- The ideal of global sections cut out by a closed immersion of finite presentation into an
-affine scheme is finitely generated. -/
+/-- The ideal of global sections cut out by a closed immersion of finite presentation into an affine
+scheme is finitely generated. -/
 private lemma fg_ker_ideal_top_of_locallyOfFinitePresentation {X U : Scheme.{u}} [IsAffine U]
     (r : X ⟶ U) [IsClosedImmersion r] [LocallyOfFinitePresentation r] :
     (r.ker.ideal ⟨⊤, isAffineOpen_top U⟩).FG := by
@@ -110,7 +116,7 @@ private lemma fg_ker_ideal_top_of_locallyOfFinitePresentation {X U : Scheme.{u}}
   have : Algebra.FinitePresentation (↑(U.presheaf.obj (op ⊤))) (↑(X.presheaf.obj (op ⊤))) :=
     r.finitePresentation_appTop
   let g : (↑(U.presheaf.obj (op ⊤))) →ₐ[(↑(U.presheaf.obj (op ⊤)))]
-      (↑(X.presheaf.obj (op ⊤))) := { __ := f, commutes' := fun _ => rfl }
+      (↑(X.presheaf.obj (op ⊤))) := { __ := f, commutes' := fun _ ↦ rfl }
   have hf := Algebra.FinitePresentation.ker_fG_of_surjective g hs
   rw [Scheme.ker_of_isAffine]
   simpa [Scheme.IdealSheafData.ofIdealTop_ideal, g, f] using hf
@@ -119,8 +125,8 @@ namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- A connected system of closed subobjects of an object of the site has a limit in the site,
-which is a closed subobject cut out by the supremum of their ideal sheaves. -/
+/-- A connected system of closed subobjects of an object of the site has a limit in the site, which
+is a closed subobject cut out by the supremum of their ideal sheaves. -/
 private lemma exists_isLimit_site_of_isClosedImmersion {J : Type v} [Category.{w} J]
     [IsConnected J] {U : BigFppfOver B S hS} (D : J ⥤ BigFppfOver B S hS)
     (t : D ⟶ (Functor.const J).obj U)
@@ -135,7 +141,7 @@ private lemma exists_isLimit_site_of_isClosedImmersion {J : Type v} [Category.{w
   classical
   let F := BigFppfOver.toScheme B S hS
   let ts : D ⋙ F ⟶ (Functor.const J).obj (F.obj U) :=
-    { app := fun j => F.map (t.app j)
+    { app := fun j ↦ F.map (t.app j)
       naturality := by
         intro i j f
         change F.map (D.map f) ≫ F.map (t.app j) = F.map (t.app i) ≫ 𝟙 _
@@ -151,16 +157,16 @@ private lemma exists_isLimit_site_of_isClosedImmersion {J : Type v} [Category.{w
     apply ObjectProperty.hom_ext
     change cs.π.app j ≫ (D.obj j).hom.hom = r ≫ U.hom.hom
     rw [← hw j, Category.assoc]
-    exact (congrArg (fun z => cs.π.app j ≫ z.hom) (Over.w (t.app j))).symm)
+    exact (congrArg (fun z ↦ cs.π.app j ≫ z.hom) (Over.w (t.app j))).symm)
   let c : Cone D :=
     { pt := V
-      π := { app := p, naturality := fun _ _ f => F.map_injective (cs.π.naturality f) } }
+      π := { app := p, naturality := fun _ _ f ↦ F.map_injective (cs.π.naturality f) } }
   let r' : V ⟶ U := Over.homMk (ObjectProperty.homMk r) (by rfl)
   have hc' : IsLimit (F.mapCone c) := hc
-  exact ⟨c, r', ⟨isLimitOfReflects F hc'⟩, hr, fun j => F.map_injective (hw j), hk⟩
+  exact ⟨c, r', ⟨isLimitOfReflects F hc'⟩, hr, fun j ↦ F.map_injective (hw j), hk⟩
 
-/-- A system of closed immersions into a represented presheaf is, up to natural isomorphism,
-the Yoneda image of a system in the site. -/
+/-- A system of closed immersions into a represented presheaf is, up to natural isomorphism, the
+Yoneda image of a system in the site. -/
 private lemma exists_siteDiagram_of_isClosedImmersion {J : Type v} [Category.{w} J]
     (U : BigFppfOver B S hS) (E : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (t : E ⟶ (Functor.const J).obj (yoneda.obj U))
@@ -177,7 +183,7 @@ private lemma exists_siteDiagram_of_isClosedImmersion {J : Type v} [Category.{w}
   let D := Functor.essImage.liftFunctor E yoneda hE
   let e : D ⋙ yoneda ≅ E := Functor.essImage.liftFunctorCompIso E yoneda hE
   let r : D ⟶ (Functor.const J).obj U :=
-    { app := fun j => yoneda.preimage (e.hom.app j ≫ t.app j)
+    { app := fun j ↦ yoneda.preimage (e.hom.app j ≫ t.app j)
       naturality := by
         intro i j f
         apply yoneda.map_injective
@@ -189,20 +195,20 @@ private lemma exists_siteDiagram_of_isClosedImmersion {J : Type v} [Category.{w}
         calc
           _ = (yoneda.map (D.map f) ≫ e.hom.app j) ≫ t.app j := (Category.assoc _ _ _).symm
           _ = (e.hom.app i ≫ E.map f) ≫ t.app j :=
-            congrArg (fun z => z ≫ t.app j) (e.hom.naturality f)
+            congrArg (fun z ↦ z ≫ t.app j) (e.hom.naturality f)
           _ = e.hom.app i ≫ (E.map f ≫ t.app j) := Category.assoc _ _ _
           _ = e.hom.app i ≫ t.app i :=
-            congrArg (fun z => e.hom.app i ≫ z)
+            congrArg (fun z ↦ e.hom.app i ≫ z)
               ((t.naturality f).trans (Category.comp_id _)) }
   have hr (j : J) : e.hom.app j ≫ t.app j = yoneda.map (r.app j) :=
     (yoneda.map_preimage _).symm
-  refine ⟨D, e, r, fun j => ?_, hr⟩
+  refine ⟨D, e, r, fun j ↦ ?_, hr⟩
   refine (ht j).2 (𝟙 _) (e.hom.app j) (r.app j) (IsPullback.of_horiz_isIso ?_)
   exact ⟨by rw [Category.comp_id]; exact hr j⟩
 
-/-- Over an affine object of the site, a projection from the limit of a cofiltered system of
-closed subobjects is an isomorphism at some stage, provided the limit is locally of finite
-presentation over that object. -/
+/-- Over an affine object of the site, a projection from the limit of a cofiltered system of closed
+subobjects is an isomorphism at some stage, provided the limit is locally of finite presentation
+over that object. -/
 private lemma exists_isIso_π_app_of_locallyOfFinitePresentation {J : Type v} [Category.{w} J]
     [IsCofiltered J] {U : BigFppfOver B S hS} (D : J ⥤ BigFppfOver B S hS)
     (t : D ⟶ (Functor.const J).obj U)
@@ -216,22 +222,18 @@ private lemma exists_isIso_π_app_of_locallyOfFinitePresentation {J : Type v} [C
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (hfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map r)) :
     ∃ j, IsIso (c.π.app j) := by
-  classical
   let F := BigFppfOver.toScheme B S hS
   have := hU
   have := hr
   have := hfp
   let topU : (F.obj U).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  let K : J → Ideal (↑((F.obj U).presheaf.obj (op ⊤))) :=
-    fun j => (F.map (t.app j)).ker.ideal topU
+  let K (j : J) : Ideal Γ(F.obj U, ⊤) := (F.map (t.app j)).ker.ideal topU
   have hle {i j : J} (f : i ⟶ j) : K j ≤ K i := by
     have he : F.map (D.map f) ≫ F.map (t.app j) = F.map (t.app i) := by
       rw [← F.map_comp]
       exact congrArg F.map ((t.naturality f).trans (Category.comp_id _))
-    have hl := Scheme.Hom.le_ker_comp (F.map (D.map f)) (F.map (t.app j))
-    rw [he] at hl
-    exact hl topU
-  have hdir : Directed (· ≤ ·) K := fun i j =>
+    exact (he ▸ Scheme.Hom.le_ker_comp (F.map (D.map f)) (F.map (t.app j))) topU
+  have hdir : Directed (· ≤ ·) K := fun i j ↦
     ⟨IsCofiltered.min i j, hle (IsCofiltered.minToLeft i j), hle (IsCofiltered.minToRight i j)⟩
   have htop : (F.map r).ker.ideal topU = ⨆ j, K j := by
     rw [hk, Scheme.IdealSheafData.ideal_iSup]
@@ -252,20 +254,39 @@ private lemma exists_isIso_π_app_of_locallyOfFinitePresentation {J : Type v} [C
 
 /-! ### Auxiliary categorical and sheaf-theoretic facts -/
 
-/-- If every transition in a cofiltered inverse system is monic, so is each projection from
-its limit. -/
+/-- If every transition in a cofiltered inverse system is monic, so is each projection from its
+limit. -/
 private lemma mono_limitπ_of_mono_map {J : Type v} [Category.{w} J] [IsCofiltered J]
     {C : Type*} [Category C] (D : J ⥤ C) (c : Cone D) (hc : IsLimit c)
     (hmono : ∀ ⦃i j : J⦄ (f : i ⟶ j), Mono (D.map f)) (i : J) : Mono (c.π.app i) := by
   constructor
   intro T a b hab
-  refine hc.hom_ext fun j => ?_
+  refine hc.hom_ext fun j ↦ ?_
   have := hmono (IsCofiltered.minToLeft i j)
   have hk : a ≫ c.π.app (IsCofiltered.min i j) = b ≫ c.π.app (IsCofiltered.min i j) := by
     apply (cancel_mono (D.map (IsCofiltered.minToLeft i j))).1
     simpa only [Category.assoc, c.w] using hab
   simpa only [← c.w (IsCofiltered.minToRight i j), Category.assoc] using
-    congrArg (fun z => z ≫ D.map (IsCofiltered.minToRight i j)) hk
+    congrArg (fun z ↦ z ≫ D.map (IsCofiltered.minToRight i j)) hk
+
+/-- In a cofiltered inverse system with monic transitions, a projection from a cone is an
+isomorphism if it is one at a later stage of the system. -/
+private lemma isIso_π_app_of_mono_map {J : Type v} [Category.{w} J] {C : Type*} [Category C]
+    (D : J ⥤ C) (c : Cone D) {i j : J} (f : i ⟶ j) [Mono (D.map f)] [IsIso (c.π.app j)] :
+    IsIso (c.π.app i) := by
+  have : IsSplitEpi (D.map f) :=
+    ⟨⟨{ section_ := inv (c.π.app j) ≫ c.π.app i, id := by rw [Category.assoc, c.w, IsIso.inv_hom_id]
+      }⟩⟩
+  have := isIso_of_mono_of_isSplitEpi (D.map f)
+  have : IsIso (c.π.app i ≫ D.map f) := by rwa [c.w]
+  exact IsIso.of_isIso_comp_right (c.π.app i) (D.map f)
+
+/-- A cartesian square remains cartesian when its corner is replaced by an isomorphic object. -/
+private lemma isPullback_iso_hom_comp {C : Type*} [Category C] {P Q X Y Z : C} {p : P ⟶ X}
+    {q : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback p q f g) (a : Q ≅ P) {q' : Q ⟶ Y}
+    (w : a.hom ≫ q = q') : IsPullback (a.hom ≫ p) q' f g :=
+  h.of_iso a.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) (by simp) (by simp [← w]) (by simp)
+    (by simp)
 
 /-- A locally surjective monomorphism of sheaves of types is an isomorphism. -/
 private lemma isIso_of_mono_of_isLocallySurjective {C : Type v} [Category.{w} C]
@@ -275,14 +296,14 @@ private lemma isIso_of_mono_of_isLocallySurjective {C : Type v} [Category.{w} C]
   let g : (⟨F, hF⟩ : Sheaf J (Type u)) ⟶ ⟨G, hG⟩ := ObjectProperty.homMk f
   have hi : Sheaf.IsLocallyInjective g :=
     Presheaf.isLocallyInjective_of_injective J f
-      (fun X => (mono_iff_injective _).mp ((NatTrans.mono_iff_mono_app f).1 hmono X))
+      (fun X ↦ (mono_iff_injective _).mp ((NatTrans.mono_iff_mono_app f).1 hmono X))
   have : IsIso g := (Sheaf.isLocallyBijective_iff_isIso g).1 ⟨hi, hloc⟩
   exact (sheafToPresheaf J (Type u)).map_isIso g
 
 /-! ### Transferring atlas properties along base change -/
 
-/-- An étale morphism of algebraic spaces from a represented presheaf has étale represented
-base changes. -/
+/-- An étale morphism of algebraic spaces from a represented presheaf has étale represented base
+changes. -/
 private lemma presheafEtale_of_isEtale (U : BigFppfOver B S hS)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (q : yoneda.obj U ⟶ X) (hq : IsEtale B S hS q) :
     (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -321,8 +342,8 @@ private lemma presheafSurjective_and_presheafEtale_of_isPullback
   exact ⟨MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip hSurjective₀,
     MorphismProperty.IsStableUnderBaseChange.of_isPullback hpb.flip hEtale₀'⟩
 
-/-- If the base change of a morphism along a surjective étale chart of its target is an
-isomorphism, the morphism is locally surjective for the topology of the site. -/
+/-- If the base change of a morphism along a surjective étale chart of its target is an isomorphism,
+the morphism is locally surjective for the topology of the site. -/
 private lemma isLocallySurjective_of_isIso_pullback
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : F ⟶ G)
     (U V : BigFppfOver B S hS) (q : yoneda.obj U ⟶ G) (a : yoneda.obj V ⟶ F) (r : V ⟶ U)
@@ -333,57 +354,9 @@ private lemma isLocallySurjective_of_isIso_pullback
       (BigFppfOver.toScheme B S hS)).presheaf q)
     (hr : IsIso (yoneda.map r)) :
     Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) p := by
-  classical
-  let J := BigFppfOver.topology B S hS
-  let hrep := hSurj.1
-  refine ⟨?_⟩
-  intro T x
-  let g : yoneda.obj T ⟶ G := yonedaEquiv.symm x
-  let sourcePr := hrep.fst g
-  let targetPr := hrep.snd g
-  have hpbq : IsPullback sourcePr (yoneda.map targetPr) q g := hrep.isPullback g
-  let q₀ := (BigFppfOver.forget B S hS).map targetPr
-  have hsurj : Surjective ((BigFppfOver.toScheme B S hS).map targetPr) :=
-    hSurj.2 g sourcePr targetPr hpbq
-  have hetale : Etale ((BigFppfOver.toScheme B S hS).map targetPr) :=
-    hEtale.2 g sourcePr targetPr hpbq
-  have hbase : Sieve.generate (Presieve.singleton q₀) ∈
-      B.topology ((BigFppfOver.forget B S hS).obj T) :=
-    singleton_mem_bigFppf_topology B q₀ hsurj hetale
-  let S₀ : Sieve T := (Sieve.overEquiv T).symm (Sieve.generate (Presieve.singleton q₀))
-  have hcover : S₀ ∈ J T := B.topology.overEquiv_symm_mem_over T _ hbase
-  refine J.superset_covering ?_ hcover
-  intro W k hk
-  have hk₀ : Sieve.generate (Presieve.singleton q₀) k.left := by simpa [S₀] using hk
-  obtain ⟨W', b₀, c₀, hc₀, hfac₀⟩ := hk₀
-  cases hc₀
-  let b : W ⟶ hrep.pullback g := Over.homMk b₀ (by
-    calc
-      b₀ ≫ (hrep.pullback g).hom = b₀ ≫ targetPr.left ≫ T.hom := by rw [← Over.w targetPr]
-      _ = (b₀ ≫ q₀) ≫ T.hom := by rw [← Category.assoc]; rfl
-      _ = k.left ≫ T.hom := by rw [hfac₀]
-      _ = W.hom := Over.w k)
-  have hb : b ≫ targetPr = k := Over.OverMorphism.ext hfac₀
-  let α : hrep.pullback g ⟶ U := yoneda.preimage sourcePr
-  have : IsIso r := Yoneda.fullyFaithful.isIso_of_isIso_map r
-  let ℓ : yoneda.obj W ⟶ F := yoneda.map (b ≫ α ≫ inv r) ≫ a
-  have hℓ : ℓ ≫ p = yoneda.map k ≫ g := by
-    dsimp [ℓ]
-    calc
-      (yoneda.map (b ≫ α ≫ inv r) ≫ a) ≫ p =
-          yoneda.map (b ≫ α ≫ inv r) ≫ (a ≫ p) := by simp [Category.assoc]
-      _ = yoneda.map (b ≫ α ≫ inv r) ≫ yoneda.map r ≫ q := by rw [hsq]
-      _ = yoneda.map (b ≫ α) ≫ q := by simp [Functor.map_comp, Category.assoc]
-      _ = yoneda.map b ≫ yoneda.map α ≫ q := by simp [Functor.map_comp, Category.assoc]
-      _ = yoneda.map b ≫ sourcePr ≫ q := by simp [α]
-      _ = yoneda.map b ≫ yoneda.map targetPr ≫ g := by rw [hpbq.w]
-      _ = yoneda.map (b ≫ targetPr) ≫ g := by simp [Functor.map_comp]
-      _ = yoneda.map k ≫ g := by rw [hb]
-  refine ⟨yonedaEquiv ℓ, ?_⟩
-  change p.app (op W) (yonedaEquiv ℓ) = G.map k.op x
-  rw [← yonedaEquiv_comp, hℓ]
-  have hg : yonedaEquiv g = x := by simp [g]
-  rw [← hg, yonedaEquiv_naturality]
+  have := isLocallySurjective_of_surjective_etale B S hS q hSurj hEtale
+  exact Presheaf.isLocallySurjective_of_isLocallySurjective_fac _ (f₁ := inv (yoneda.map r) ≫ a)
+    (f₃ := q) (by rw [Category.assoc, hsq, IsIso.inv_hom_id_assoc])
 
 /-- Local finite presentation is unchanged by precomposing with an isomorphism. -/
 private lemma isLocallyOfFinitePresentation_of_isIso_precomp
@@ -397,21 +370,119 @@ private lemma isLocallyOfFinitePresentation_of_isIso_precomp
   refine h U V (a ≫ inv e) b φ (MorphismProperty.RespectsIso.postcomp E (inv e) a ha) hb ?_
   simpa only [Category.assoc, IsIso.inv_hom_id_assoc] using hφ
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance search for limits of presheaves on the big fppf site times out at the default
-/-- Limits of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
+/-- Presheaves on the big fppf site have small limits. -/
 private instance hasLimits_presheaf :
-    HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
+    HasLimitsOfSize.{0, 0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
+  has_limits_of_shape _ _ := functorCategoryHasLimitsOfShape
 
 /-! ### The eventual isomorphism -/
 
-/-- **An isomorphism onto a directed limit is eventually an isomorphism onto the stages.**  Let
-`X = lim Xᵢ` be a directed limit of algebraic spaces over an algebraic space `Bspace` and let
-`f : Y ⟶ X` be an isomorphism.  If the stages `Xᵢ` are quasi-compact and locally of finite type
-over `Bspace`, the transition morphisms are closed immersions, and `Y` is locally of finite
-presentation over `Bspace`, then `Y ⟶ Xᵢ` is an isomorphism for all sufficiently large `i`. -/
+/-- The limit of a connected system of presheaves with compatible closed immersions into a
+representable presheaf is represented by the limit of the representing objects, a closed subscheme
+whose ideal is the sum of the ideals of the members. -/
+private lemma exists_isLimit_siteDiagram_of_isClosedImmersion {J : Type v} [Category.{w} J]
+    [IsConnected J] (U : BigFppfOver B S hS) (E : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+    (t : E ⟶ (Functor.const J).obj (yoneda.obj U)) (ht : ∀ j, IsClosedImmersion B S hS (t.app j))
+    {c : Cone E} (hc : IsLimit c) :
+    ∃ (G : J ⥤ BigFppfOver B S hS) (e : G ⋙ yoneda ≅ E) (r : G ⟶ (Functor.const J).obj U)
+      (l : Cone G) (v : l.pt ⟶ U) (a : yoneda.obj l.pt ≅ c.pt),
+      (∀ j, _root_.AlgebraicGeometry.IsClosedImmersion
+        ((BigFppfOver.toScheme B S hS).map (r.app j))) ∧
+      (∀ j, e.hom.app j ≫ t.app j = yoneda.map (r.app j)) ∧
+      _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map v) ∧
+      (∀ j, l.π.app j ≫ r.app j = v) ∧
+      ((BigFppfOver.toScheme B S hS).map v).ker =
+        ⨆ j, ((BigFppfOver.toScheme B S hS).map (r.app j)).ker ∧
+      ∀ j, a.hom ≫ c.π.app j = yoneda.map (l.π.app j) ≫ e.hom.app j := by
+  obtain ⟨G, e, r, hr, he⟩ := exists_siteDiagram_of_isClosedImmersion B S hS U E t ht
+  obtain ⟨l, v, ⟨hl⟩, hv, hw, hk⟩ := exists_isLimit_site_of_isClosedImmersion B S hS G r hr
+  have hl' : IsLimit ((Cone.postcompose e.hom).obj (yoneda.mapCone l)) :=
+    (IsLimit.postcomposeHomEquiv e _).symm (isLimitOfPreserves yoneda hl)
+  exact ⟨G, e, r, l, v, hl'.conePointUniqueUpToIso hc, hr, he, hv, hw, hk,
+    fun j ↦ hl'.conePointUniqueUpToIso_hom_comp hc j⟩
+
+/-- Let `X` be the limit of a cofiltered system `D` of presheaves with closed immersions as
+transition morphisms, and let `U₀ ⟶ D i₀` be a morphism from an object of the site. The base changes
+to `U₀` of the stages over `i₀` form a system of closed subobjects of `U₀`, whose limit is the base
+change of `X`. -/
+private lemma exists_isPullback_of_isClosedImmersion {J : Type v} [Category.{w} J]
+    [IsCofiltered J] (D : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (c : Cone D) (hc : IsLimit c)
+    (hD : ∀ {i j : J} (f : i ⟶ j), IsClosedImmersion B S hS (D.map f)) (i₀ : J)
+    {U₀ : BigFppfOver B S hS} (q₀ : yoneda.obj U₀ ⟶ D.obj i₀) :
+    ∃ (G : Over i₀ ⥤ BigFppfOver B S hS) (r : G ⟶ (Functor.const (Over i₀)).obj U₀)
+      (l : Cone G) (v : l.pt ⟶ U₀) (a : yoneda.obj l.pt ⟶ c.pt),
+      (∀ j, _root_.AlgebraicGeometry.IsClosedImmersion
+        ((BigFppfOver.toScheme B S hS).map (r.app j))) ∧
+      _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map v) ∧
+      (∀ j, l.π.app j ≫ r.app j = v) ∧
+      ((BigFppfOver.toScheme B S hS).map v).ker =
+        ⨆ j, ((BigFppfOver.toScheme B S hS).map (r.app j)).ker ∧
+      IsPullback a (yoneda.map v) (c.π.app i₀) q₀ ∧
+      ∀ j, ∃ q : yoneda.obj (G.obj j) ⟶ D.obj j.left,
+        IsPullback q (yoneda.map (r.app j)) (D.map j.hom) q₀ ∧
+          a ≫ c.π.app j.left = yoneda.map (l.π.app j) ≫ q := by
+  have : IsConnected (Over i₀) := IsCofiltered.isConnected _
+  let P := Over.post (X := i₀) D ⋙ Over.pullback q₀
+  let E := P ⋙ Over.forget (yoneda.obj U₀)
+  let pc : Cone E := (Over.forget (yoneda.obj U₀)).mapCone
+    ((Over.pullback q₀).mapCone (c.overPost i₀))
+  have hpc : IsLimit pc := isLimitOfPreserves (Over.forget (yoneda.obj U₀))
+    (isLimitOfPreserves (Over.pullback q₀) (hc.overPost i₀))
+  let τ : E ⟶ (Functor.const (Over i₀)).obj (yoneda.obj U₀) :=
+    { app := fun j ↦ (P.obj j).hom
+      naturality := fun _ _ g ↦ (Over.w (P.map g)).trans (Category.comp_id _).symm }
+  have : (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsClosedImmersion : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderBaseChange :=
+    MorphismProperty.relative_isStableUnderBaseChange _
+  obtain ⟨G, e, r, l, v, a, hr, he, hv, hw, hk, ha⟩ :=
+    exists_isLimit_siteDiagram_of_isClosedImmersion B S hS U₀ E τ (fun j ↦
+      MorphismProperty.IsStableUnderBaseChange.of_isPullback
+        (IsPullback.of_hasPullback (D.map j.hom) q₀) (hD _)) hpc
+  have hpcv (j : Over i₀) : pc.π.app j ≫ τ.app j = pullback.snd (c.π.app i₀) q₀ :=
+    Over.w (((Over.pullback q₀).mapCone (c.overPost i₀)).π.app j)
+  have hav : a.hom ≫ pullback.snd (c.π.app i₀) q₀ = yoneda.map v := by
+    rw [← hpcv (Over.mk (𝟙 i₀)), ← Category.assoc, ha, Category.assoc, he, ← yoneda.map_comp, hw]
+  refine ⟨G, r, l, v, a.hom ≫ pullback.fst (c.π.app i₀) q₀, hr, hv, hw, hk,
+    isPullback_iso_hom_comp (IsPullback.of_hasPullback _ _) a hav, fun j ↦
+    ⟨e.hom.app j ≫ pullback.fst (D.map j.hom) q₀,
+      isPullback_iso_hom_comp (IsPullback.of_hasPullback _ _) (e.app j) (he j), ?_⟩⟩
+  have hfst : pc.π.app j ≫ pullback.fst (D.map j.hom) q₀ =
+      pullback.fst (c.π.app i₀) q₀ ≫ c.π.app j.left := pullback.lift_fst _ _ _
+  exact (Category.assoc _ _ _).trans ((congrArg (a.hom ≫ ·) hfst.symm).trans
+    ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) (ha j)).trans (Category.assoc _ _ _))))
+
+/-- Let `X` be the limit of a cofiltered system of algebraic spaces with closed immersions as
+transition morphisms. If `X` is locally of finite presentation over a quasi-compact stage `D i₀`,
+then some projection of `X` to a stage over `i₀` is an isomorphism. -/
+theorem exists_isIso_π_app_of_isClosedImmersion {J : Type v} [Category.{w} J] [IsCofiltered J]
+    (D : J ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hDalg : ∀ j, IsAlgebraicSpace B S hS (D.obj j))
+    (hD : ∀ {i j : J} (f : i ⟶ j), IsClosedImmersion B S hS (D.map f))
+    (c : Cone D) (hc : IsLimit c) (hcalg : IsAlgebraicSpace B S hS c.pt) (i₀ : J)
+    (hqc : IsQuasiCompactSpace B S hS (D.obj i₀))
+    (hfp : IsLocallyOfFinitePresentation B S hS (c.π.app i₀)) :
+    ∃ j : Over i₀, IsIso (c.π.app j.left) := by
+  obtain ⟨U₀, q₀, hU₀, hsurj, het⟩ := (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover
+    B S hS (D.obj i₀) (hDalg i₀)).mp hqc
+  obtain ⟨G, r, l, v, a, hr, hv, hw, hk, ha, hq⟩ :=
+    exists_isPullback_of_isClosedImmersion B S hS D c hc hD i₀ q₀
+  obtain ⟨j, hj⟩ := exists_isIso_π_app_of_locallyOfFinitePresentation B S hS G r hr l v hv hw hk hU₀
+    (hfp l.pt U₀ a q₀ v (presheafSurjective_and_presheafEtale_of_isPullback B S hS (c.π.app i₀) U₀
+      l.pt q₀ a v ha hsurj het).2 (presheafEtale_of_isEtale B S hS U₀ q₀ het) ha.w.symm)
+  obtain ⟨q, hq, haq⟩ := hq j
+  obtain ⟨hqsurj, hqet⟩ := presheafSurjective_and_presheafEtale_of_isPullback B S hS (D.map j.hom)
+    U₀ (G.obj j) q₀ q (r.app j) hq hsurj het
+  have := hj
+  exact ⟨j, isIso_of_mono_of_isLocallySurjective (BigFppfOver.topology B S hS) hcalg.isSheaf
+    (hDalg _).isSheaf (c.π.app j.left)
+    (mono_limitπ_of_mono_map D c hc (fun _ _ f ↦ mono_of_isClosedImmersion B S hS _ (hD f)) _)
+    (isLocallySurjective_of_isIso_pullback B S hS (c.π.app j.left) (G.obj j) l.pt q a (l.π.app j)
+      haq hqsurj hqet inferInstance)⟩
+
+/-- Let `X = lim Xᵢ` be a directed limit of algebraic spaces over an algebraic space `Bspace` and
+let `f : Y ⟶ X` be an isomorphism. If the `Xᵢ` are quasi-compact and locally of finite type over
+`Bspace`, the transition morphisms are closed immersions, and `Y` is locally of finite presentation
+over `Bspace`, then `Y ⟶ Xᵢ` is an isomorphism for all sufficiently large `i`. -/
 @[stacks 0828 "part (3): isomorphism", sga "3 XI 3.11" "more general"]
 theorem eventually_isIso_comp_limitπ
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (contains : B.Contains S)
@@ -433,120 +504,19 @@ theorem eventually_isIso_comp_limitπ
   have := iso
   have hC : IsAlgebraicSpace B S contains c.pt :=
     AlgebraicGeometry.isAlgebraicSpace_of_iso B S contains (asIso f).symm algebraic
-  have hProjection : ∀ᶠ i in atTop, IsIso (c.π.app (op i)) := by
-    classical
-    have hs := isLocallyOfFinitePresentation_of_isIso_precomp B S contains f s finitePresentation
-    have hProjFP (i : I) : IsLocallyOfFinitePresentation B S contains (c.π.app (op i)) := by
-      refine isLocallyOfFinitePresentation_of_comp B S contains hC (algebraicStage i) algebraicBase
-        (c.π.app (op i)) (t.app (op i)) ?_ (finiteType i)
-      have hi : c.π.app (op i) ≫ t.app (op i) = s := by
-        simpa only [NatTrans.comp_app, Functor.const_map_app] using
-          congrArg (fun η => η.app (op i)) commutes
-      rwa [hi]
-    let i₀ : I := Classical.choice ‹Nonempty I›
-    obtain ⟨U₀, q₀, hAffine₀, hSurjective₀, hEtale₀⟩ :=
-      (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S contains
-        (D.obj (op i₀)) (algebraicStage i₀)).mp (quasiCompactStage i₀)
-    have hTransitionMono : ∀ ⦃i j : Iᵒᵖ⦄ (g : i ⟶ j), Mono (D.map g) := by
-      intro i j g
-      have h : j.unop ≤ i.unop := leOfHom g.unop
-      rw [show g = (homOfLE h).op from Subsingleton.elim _ _]
-      exact mono_of_isClosedImmersion B S contains _ (closed h)
-    have hProjectionMono (i : I) : Mono (c.π.app (op i)) :=
-      mono_limitπ_of_mono_map D c isLimit hTransitionMono (op i)
-    let P := Over.post (X := op i₀) D ⋙ Over.pullback q₀
-    let E := P ⋙ Over.forget (yoneda.obj U₀)
-    let pc : Cone E := (Over.forget (yoneda.obj U₀)).mapCone
-      ((Over.pullback q₀).mapCone (c.overPost (op i₀)))
-    have : IsConnected (Over (op i₀)) := IsCofiltered.isConnected _
-    have hpc : IsLimit pc :=
-      isLimitOfPreserves (Over.forget (yoneda.obj U₀))
-        (isLimitOfPreserves (Over.pullback q₀) (isLimit.overPost (op i₀)))
-    let τ : E ⟶ (Functor.const (Over (op i₀))).obj (yoneda.obj U₀) :=
-      { app := fun j => (P.obj j).hom
-        naturality := fun _ _ g => (Over.w (P.map g)).trans (Category.comp_id _).symm }
-    have hτ (j : Over (op i₀)) : IsClosedImmersion B S contains (τ.app j) := by
-      have : (MorphismProperty.inverseImage
-          (@_root_.AlgebraicGeometry.IsClosedImmersion : MorphismProperty Scheme.{u})
-          (BigFppfOver.toScheme B S contains)).presheaf.IsStableUnderBaseChange :=
-        MorphismProperty.relative_isStableUnderBaseChange _
-      refine MorphismProperty.IsStableUnderBaseChange.of_isPullback
-        (IsPullback.of_hasPullback (D.map j.hom) q₀) ?_
-      rw [show j.hom = (homOfLE (leOfHom j.hom.unop)).op from Subsingleton.elim _ _]
-      exact closed _
-    obtain ⟨G, e, r, hr, he⟩ := exists_siteDiagram_of_isClosedImmersion B S contains U₀ E τ hτ
-    obtain ⟨lc, v₀, ⟨hlc⟩, hv₀, hw, hk⟩ :=
-      exists_isLimit_site_of_isClosedImmersion B S contains G r hr
-    let lc' : Cone E := (Cone.postcompose e.hom).obj (yoneda.mapCone lc)
-    have hlc' : IsLimit lc' :=
-      (IsLimit.postcomposeHomEquiv e _).symm (isLimitOfPreserves yoneda hlc)
-    let a : yoneda.obj lc.pt ≅ pc.pt := hlc'.conePointUniqueUpToIso hpc
-    have ha (j : Over (op i₀)) :
-        a.hom ≫ pc.π.app j = yoneda.map (lc.π.app j) ≫ e.hom.app j :=
-      hlc'.conePointUniqueUpToIso_hom_comp hpc j
-    have hpcv (j : Over (op i₀)) :
-        pc.π.app j ≫ τ.app j = pullback.snd (c.π.app (op i₀)) q₀ :=
-      Over.w (((Over.pullback q₀).mapCone (c.overPost (op i₀))).π.app j)
-    have hav : a.hom ≫ pullback.snd (c.π.app (op i₀)) q₀ = yoneda.map v₀ := by
-      rw [← hpcv (Over.mk (𝟙 (op i₀))), ← Category.assoc, ha, Category.assoc, he,
-        ← yoneda.map_comp, hw]
-    let alim : yoneda.obj lc.pt ⟶ c.pt := a.hom ≫ pullback.fst (c.π.app (op i₀)) q₀
-    have hpbLim : IsPullback alim (yoneda.map v₀) (c.π.app (op i₀)) q₀ := by
-      apply IsPullback.of_iso_pullback _ a rfl hav
-      refine ⟨?_⟩
-      rw [← hav]
-      exact (Category.assoc _ _ _).trans
-        ((congrArg (fun z => a.hom ≫ z) pullback.condition).trans (Category.assoc _ _ _).symm)
-    have hfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S contains).map v₀) :=
-      hProjFP i₀ lc.pt U₀ alim q₀ v₀
-        (presheafSurjective_and_presheafEtale_of_isPullback B S contains (c.π.app (op i₀)) U₀ lc.pt
-          q₀ alim v₀ hpbLim hSurjective₀ hEtale₀).2
-        (presheafEtale_of_isEtale B S contains U₀ q₀ hEtale₀) hpbLim.w.symm
-    obtain ⟨j, hj⟩ := exists_isIso_π_app_of_locallyOfFinitePresentation B S contains G r hr lc v₀
-      hv₀ hw hk hAffine₀ hfp
-    let qj : yoneda.obj (G.obj j) ⟶ D.obj j.left :=
-      e.hom.app j ≫ pullback.fst (D.map j.hom) q₀
-    have hpbj : IsPullback qj (yoneda.map (r.app j)) (D.map j.hom) q₀ := by
-      apply IsPullback.of_iso_pullback _ (e.app j) rfl (he j)
-      refine ⟨?_⟩
-      rw [← he j]
-      exact (Category.assoc _ _ _).trans
-        ((congrArg (fun z => e.hom.app j ≫ z) pullback.condition).trans
-          (Category.assoc _ _ _).symm)
-    have hsq : alim ≫ c.π.app j.left = yoneda.map (lc.π.app j) ≫ qj := by
-      have hpcfst : pc.π.app j ≫ pullback.fst (D.map j.hom) q₀ =
-          pullback.fst (c.π.app (op i₀)) q₀ ≫ c.π.app j.left := pullback.lift_fst _ _ _
-      calc
-        _ = a.hom ≫ (pullback.fst (c.π.app (op i₀)) q₀ ≫ c.π.app j.left) :=
-          Category.assoc _ _ _
-        _ = a.hom ≫ (pc.π.app j ≫ pullback.fst (D.map j.hom) q₀) :=
-          congrArg (fun z => a.hom ≫ z) hpcfst.symm
-        _ = (a.hom ≫ pc.π.app j) ≫ pullback.fst (D.map j.hom) q₀ :=
-          (Category.assoc _ _ _).symm
-        _ = (yoneda.map (lc.π.app j) ≫ e.hom.app j) ≫ pullback.fst (D.map j.hom) q₀ :=
-          congrArg (fun z => z ≫ pullback.fst (D.map j.hom) q₀) (ha j)
-        _ = _ := Category.assoc _ _ _
-    obtain ⟨hsj, hej⟩ := presheafSurjective_and_presheafEtale_of_isPullback B S contains
-      (D.map j.hom) U₀ (G.obj j) q₀ qj (r.app j) hpbj hSurjective₀ hEtale₀
-    have : IsIso (lc.π.app j) := hj
-    have hjIso : IsIso (c.π.app j.left) :=
-      isIso_of_mono_of_isLocallySurjective (BigFppfOver.topology B S contains) hC.isSheaf
-        (algebraicStage j.left.unop).isSheaf (c.π.app j.left) (hProjectionMono j.left.unop)
-        (isLocallySurjective_of_isIso_pullback B S contains (c.π.app j.left) (G.obj j) lc.pt qj alim
-          (lc.π.app j) hsq hsj hej inferInstance)
-    refine Filter.eventually_atTop.mpr ⟨j.left.unop, fun k hjk => ?_⟩
-    have : Mono (D.map (homOfLE hjk).op) := hTransitionMono _
-    have := hjIso
-    refine ⟨⟨D.map (homOfLE hjk).op ≫ inv (c.π.app j.left), ?_, ?_⟩⟩
-    · rw [← Category.assoc,
-        show c.π.app (op k) ≫ D.map (homOfLE hjk).op = c.π.app j.left from c.w _,
-        IsIso.hom_inv_id]
-    · apply (cancel_mono (D.map (homOfLE hjk).op)).1
-      simp only [Category.assoc, Category.id_comp]
-      rw [show c.π.app (op k) ≫ D.map (homOfLE hjk).op = c.π.app j.left from c.w _]
-      simp
-  filter_upwards [hProjection] with i hi
-  have := hi
+  have hs := isLocallyOfFinitePresentation_of_isIso_precomp B S contains f s finitePresentation
+  have hclosed {i j : Iᵒᵖ} (g : i ⟶ j) : IsClosedImmersion B S contains (D.map g) := by
+    rw [show g = (homOfLE (leOfHom g.unop)).op from Subsingleton.elim _ _]
+    exact closed _
+  obtain ⟨i₀⟩ := ‹Nonempty I›
+  have hi₀ : c.π.app (op i₀) ≫ t.app (op i₀) = s := NatTrans.congr_app commutes (op i₀)
+  obtain ⟨⟨⟨j⟩, _, _⟩, hj⟩ := exists_isIso_π_app_of_isClosedImmersion B S contains D
+    (fun _ ↦ algebraicStage _) hclosed c isLimit hC (op i₀) (quasiCompactStage i₀)
+    (isLocallyOfFinitePresentation_of_comp B S contains hC (algebraicStage i₀) algebraicBase
+      (c.π.app (op i₀)) (t.app (op i₀)) (hi₀ ▸ hs) (finiteType i₀))
+  refine Filter.eventually_atTop.mpr ⟨j, fun k hjk ↦ ?_⟩
+  have := mono_of_isClosedImmersion B S contains _ (closed hjk)
+  have := isIso_π_app_of_mono_map D c (homOfLE hjk).op
   infer_instance
 
 end Space

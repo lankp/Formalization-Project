@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DifferentialGradedAlgebra.Module.HomCohomology
+public import Preliminaries.HomologicalAlgebra.ShortComplex.ModuleCatQuasiIso
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeLift
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GammaDerivationQuasiIso
 

@@ -5,7 +5,8 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClopenLiftOverHenselianPair
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperYoneda
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 public import SchemeTheory.TopologiesOnSchemes.Fppf.ContainingSet
@@ -53,8 +54,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace DCAG.CompleteIntersection
 
@@ -151,11 +150,13 @@ theorem exists_linear_equivalence_fibreProduct
     (schemeSpaceMap t)) (pullback.snd (schemeSpaceMap f₂) (schemeSpaceMap t))) hY₂
     (isProperHom_snd hq₁)
   have : AlgebraicGeometry.IsNoetherian
-      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₁ t)) :=
-    isNoetherian_pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map t)
+      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₁ t)) := by
+    rw [BigFppfOver.toScheme_obj_fibreProduct]
+    exact isNoetherian_pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map t)
   have : AlgebraicGeometry.IsNoetherian
-      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₂ t)) :=
-    isNoetherian_pullback ((toScheme B S hS).map f₂) ((toScheme B S hS).map t)
+      ((toScheme B S hS).obj (BigFppfOver.fibreProduct f₂ t)) := by
+    rw [BigFppfOver.toScheme_obj_fibreProduct]
+    exact isNoetherian_pullback ((toScheme B S hS).map f₂) ((toScheme B S hS).map t)
   exact exists_linear_equivalence_boundedCoherentDerived k p _ _ _ _ (𝟙 _)
     (schemeSpaceFibreProductIso f₁ t) (schemeSpaceFibreProductIso f₂ t)
     (by rw [schemeSpaceFibreProductIso_eq, Category.comp_id, IsPullback.isoPullback_hom_snd])

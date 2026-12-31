@@ -2,42 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProjectiveBundle/SymmetricAlgebraQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentStructureSheaf
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.NormalConeOfImmersion
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SymmetricAlgebraSheaf
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AlgebraSheafRingSheaf
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesTensorQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsUnconditional
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SymmetricAlgebraSheafQuasicoherence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SymmetricAlgebraPieceQuasicoherent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.SmallEtaleQuasicoherentClosure
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.SheafifiedDirectSum
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SymmetricPowerCoherent
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleAffineBaseChange
+public import SchemeTheory.TopologiesOnSchemes.SmallEtaleAbelian
 
 /-!
 # The symmetric algebra of a quasi-coherent module on an algebraic space
 
 Let `W` be an algebraic space and `ℱ` an `𝒪_W`-module on its small étale site, with symmetric
-algebra `Sym(ℱ)` (`AlgebraicGeometry.Space.symmetricAlgebra`).  When `ℱ` is quasi-coherent every
-piece `Symⁿ(ℱ)` is quasi-coherent, which is the input that
-`PropertiesOfAlgebraicSpaces/Spaces/SymmetricAlgebraSheafQuasicoherence.lean` records as owed:
-it is the cokernel of the sheafified slot-wise relator map `⊕_{p < n - 1} Tⁿ(ℱ) ⟶ Tⁿ(ℱ)`, whose
-source and target are quasi-coherent because tensor products and finite direct sums of
-quasi-coherent modules are.
+algebra `Sym(ℱ)` (`AlgebraicGeometry.Space.symmetricAlgebra`).
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_tensorPower`: the tensor powers of a
-  quasi-coherent module are quasi-coherent.
+* `AlgebraicGeometry.Space.isQuasicoherentOnSite_tensorPower`: the tensor powers of a quasi-coherent
+  module are quasi-coherent.
 * `AlgebraicGeometry.Space.isQuasicoherentOnSite_symmetricAlgebra_piece_natCast` and
   `AlgebraicGeometry.Space.isQuasicoherentOnSite_symmetricAlgebra_piece_of_isQuasicoherentOnSite`:
   every piece of the symmetric algebra of a quasi-coherent module is quasi-coherent.
-
-## References
-
-* [Stacks Project, Tag 01CL](https://stacks.math.columbia.edu/tag/01CL)
-* [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
 @[expose] public section
@@ -54,7 +54,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable (W : AlgebraicSpaces B S hS) (F : SheafOfModules.{u} (structureRingSheaf B S hS W))
 
-/-- **The tensor powers of a quasi-coherent module on an algebraic space are quasi-coherent.** -/
+/-- The tensor powers of a quasi-coherent module on an algebraic space are quasi-coherent. -/
 theorem isQuasicoherentOnSite_tensorPower (hF : F.IsQuasicoherentOnSite) (n : ℕ) :
     (SheafOfModules.tensorPower (SmallEtale.topology B S hS W.1)
       (Osharp := (smallEtaleRingedSite B S hS W.1 W.2).O) F n).IsQuasicoherentOnSite := by
@@ -87,9 +87,8 @@ theorem isQuasicoherentOnSite_sigma {ι : Type} [Finite ι] (M : ι → Modules.
     (ObjectProperty.prop_coproduct (SheafOfModules.isQuasicoherentOnSite _) h)
 
 /-- **Every piece of the symmetric algebra of a quasi-coherent module on an algebraic space is
-quasi-coherent**, in non-negative degrees: the piece of degree `n` is the cokernel of the
-sheafified slot-wise relator map `⊕_{p < n - 1} Tⁿ(ℱ) ⟶ Tⁿ(ℱ)`
-(`SheafOfModules.symmetricPowerCokernelIso`). -/
+quasi-coherent**, in non-negative degrees: the piece of degree `n` is the cokernel of the sheafified
+slot-wise relator map `⊕_{p < n - 1} Tⁿ(ℱ) ⟶ Tⁿ(ℱ)` (`SheafOfModules.symmetricPowerCokernelIso`). -/
 theorem isQuasicoherentOnSite_symmetricAlgebra_piece_natCast (hF : F.IsQuasicoherentOnSite)
     (k : ℕ) : ((symmetricAlgebra B S hS W F).piece (k : ℤ)).IsQuasicoherentOnSite := by
   let J := SmallEtale.topology B S hS W.1
@@ -104,7 +103,7 @@ theorem isQuasicoherentOnSite_symmetricAlgebra_piece_natCast (hF : F.IsQuasicohe
         A.symmetric_isSymmetricAlgebra k).symm)
     (@isQuasicoherentOnSite_cokernel B S hS W.1 W.2 _ _
       (SheafOfModules.IsQuasicoherentOnSite.of_iso (SheafOfModules.sheafifyRelSourceIso J F k).symm
-        (isQuasicoherentOnSite_sigma B S hS W _ (fun _ => hT) _)) hT _)
+        (isQuasicoherentOnSite_sigma B S hS W _ (fun _ ↦ hT) _)) hT _)
 
 /-- **Every piece of the symmetric algebra of a quasi-coherent module on an algebraic space is
 quasi-coherent**, in every integer degree; the negative pieces vanish. -/
@@ -115,5 +114,3 @@ theorem isQuasicoherentOnSite_symmetricAlgebra_piece_of_isQuasicoherentOnSite
     (isQuasicoherentOnSite_symmetricAlgebra_piece_natCast B S hS W F hF) n
 
 end AlgebraicGeometry.Space
-
-end

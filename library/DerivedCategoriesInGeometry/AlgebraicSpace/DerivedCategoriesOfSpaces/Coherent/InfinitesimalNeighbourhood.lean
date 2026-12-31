@@ -7,7 +7,7 @@ module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.FiniteModulePushforward
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceChartEq
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionRange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAndStrictTransformImage
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.DbCoh
@@ -49,8 +49,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS}
@@ -155,7 +153,7 @@ theorem exists_isCoherent_modulePushforward_nthOrderNeighbourhoodInclusion_iso
       Nonempty ((modulePushforward B S hS (nthOrderNeighbourhoodInclusion B S hS X Z n)).obj N ≅
         M) :=
   exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal B S hS
-    (isNoetherian_closedSubfunctor B S hS B.contains_terminal X hX
+    (isNoetherian_closedSubfunctor B S hS X hX
       (nthOrderNeighbourhood B S hS X Z n).2).2.2 _
     (nthOrderNeighbourhood B S hS X Z n).2.2 M hM
     (annihilatedByKerIdeal_nthOrderNeighbourhoodInclusion Z n M hn)
@@ -194,7 +192,7 @@ theorem exists_iso_push_nthOrderNeighbourhood_of_closedSubspaces (hX : IsNoether
   let Zn := nthOrderNeighbourhood B S hS X Z n
   let W := closedSubspaceSpace B S hS X Zn
   let i : W ⟶ X := nthOrderNeighbourhoodInclusion B S hS X Z n
-  have hW : IsNoetherianSpace W := isNoetherian_closedSubfunctor B S hS B.contains_terminal X hX
+  have hW : IsNoetherianSpace W := isNoetherian_closedSubfunctor B S hS X hX
     Zn.2
   let ι := (isCoherent.{u, u} B S hS X.1 X.2).ι
   let ιW := (isCoherent.{u, u} B S hS W.1 W.2).ι

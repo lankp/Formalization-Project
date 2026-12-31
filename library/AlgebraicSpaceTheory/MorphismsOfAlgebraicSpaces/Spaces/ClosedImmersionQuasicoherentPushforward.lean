@@ -2,56 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ClosedImmersionQuasicoherentPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FinitePushforwardFiniteType
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersions
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionModulePushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSpaceGlobalPresentation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
+public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
 
 /-!
-# Quasi-coherence of the two module functors of a closed immersion of algebraic spaces
+# Direct images of quasi-coherent modules along closed immersions
 
-Let `i : Z ⟶ X` be a closed immersion of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`.  This file proves that both the direct image `i_*` and the inverse image `i^*` of
-Stacks 03LU carry quasi-coherent modules to quasi-coherent modules, with no hypothesis beyond
-the closed immersion.  These are the closed-immersion cases of [Stacks, Tag 03M9] and
-[Stacks, Tag 03GA], and together they are what makes the functor
-`i_* : QCoh(𝒪_Z) ⥤ QCoh(𝒪_X)` of [Stacks, Tag 04CJ], part (3) exist.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion`:
-  **Stacks 03M9 along a closed immersion**, for an arbitrary quasi-coherent module.
-
-## The proofs
-
-*Direct image.*  Quasi-coherence is cartesianity on the affine étale charts
-(`AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts`, Descent,
-Proposition 03DX (2)), the chart comparison
-`AlgebraicGeometry.Space.modulePushforwardChartIso` identifies `i_*` with the direct image
-computed on base-changed charts, and for an affine morphism that one is cartesian on affine
-charts by `AlgebraicGeometry.Space.isCartesianOnAffineCharts_smallBaseChangeModulePushforward`:
-the sections of `i_*M` over a chart `A` are the sections of `M` over `A ×_X Z`, and the base
-change of chart rings along the closed immersion is a pushout.  A closed immersion is affine by
-Stacks 07U2.
-
-*Inverse image.*  Quasi-coherence is local on the source
-(`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_coversTop_etaleModulePullback`), and the base
-changes `A ×_X Z` of the affine étale charts `A` of `X` cover `Z`
-(`AlgebraicGeometry.Space.coversTop_smallBaseChange_affineCharts`).  Over such a chart the
-composite `A ×_X Z ⟶ Z ⟶ X` factors through the affine chart `A`, where Stacks 03GA is already
-proved — `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_affineChartFactorization`
-— and the composition comparison of Stacks 03LU together with Equation 03LW identifies the
-restriction of `i^*F` to that chart with the pullback along the composite.  This is precisely the
-covering that the implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullbackQuasicoherence.lean` record as the
-missing input for a general morphism; for a representable affine one it is available.
+The direct image of a quasi-coherent module along a closed immersion of algebraic spaces is
+quasi-coherent.
 
 ## References
 
@@ -75,12 +41,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicSpaces B S hS}
 
-/-- **Stacks 03M9 along a closed immersion of algebraic spaces.**  The direct image `i_*G` of a
-quasi-coherent `𝒪_Z`-module along a closed immersion `i : Z ⟶ X` is quasi-coherent.
-
-A closed immersion is representable and affine, so its direct image is computed on base-changed
-charts by `AlgebraicGeometry.Space.modulePushforwardChartIso` and that one is cartesian on affine
-charts. -/
+/-- The direct image of a quasi-coherent module along a closed immersion of algebraic spaces is
+quasi-coherent. -/
 @[stacks 03M9 "the direct image along a closed immersion of algebraic spaces"]
 theorem isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS Z.1 Z.2)
@@ -88,7 +50,7 @@ theorem isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion (i : Z ⟶ 
     ((modulePushforward B S hS i).obj G).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
     (IsCartesianOnAffineCharts.of_iso ((modulePushforwardChartIso B S hS i hi.rep).app G).symm
-      (isCartesianOnAffineCharts_smallBaseChangeModulePushforward B S hS i hi.rep G
+      (isCartesianOnAffineCharts_smallBaseChangeModulePushforward_of_isAffineHom i hi.rep
         (isAffineHom_of_isClosedImmersion B S hS i.hom hi)
         (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.1 Z.2 G hG)))
 

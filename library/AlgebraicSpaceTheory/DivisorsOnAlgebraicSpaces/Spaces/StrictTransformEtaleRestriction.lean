@@ -2,74 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformEtaleRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedSectionsEtaleRestriction
 
 /-!
 # The strict transform of a module and étale restriction
 
-Let `S` be a scheme, let `b : A' ⟶ A` be a morphism of algebraic spaces over `S`, let
-`E ⊆ A'` be a subspace of its source and let `f : X ⟶ A` be an algebraic space over `A`.  The
-strict transform of an `𝒪_X`-module `F` with respect to the pair `(b, E)`, Stacks 0862 in the
-form `AlgebraicGeometry.Space.strictTransformSheaf`, lives on `X ×_A A'`.
-
-Suppose given a second such situation `w : U ⟶ V`, `v' : V' ⟶ V`, `E' ⊆ V'` mapping to the
-first by an étale `u : U ⟶ X` and a morphism `m : V' ⟶ A'`, and let
-`can : U ×_V V' ⟶ X ×_A A'` be the induced morphism.  If `can` is étale and the points of `E'`
-are the inverse image under `|m|` of the points of `E`, then the restriction of the strict
-transform of `F` to `U ×_V V'` is the strict transform of `F|_U`.
-
-This is the geometry-free core of part (3) of Stacks 0863, where `b` is the blowup of `A` in a
-closed subspace `Z`, `E = b^{-1}Z` its exceptional divisor, `v'` the blowup of `V` in `Z ×_A V`
-and `E'` its exceptional divisor; the hypotheses on `can` and on the points of `E'` are then
-supplied by part (1) of that tag.  See
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/BlowupEtaleLocalization.lean`.
+Let `b : A' ⟶ A` and `f : X ⟶ A` be morphisms of algebraic spaces and `E ⊆ A'` a subspace; the
+strict transform of an `𝒪_X`-module `F` is a module on `X ×_A A'` (Stacks 0862).  Let `w : U ⟶ V`,
+`v' : V' ⟶ V` and `E' ⊆ V'` be a second such situation that maps to the first by `u : U ⟶ X` and
+`m : V' ⟶ A'`.  If the induced `can : U ×_V V' ⟶ X ×_A A'` is étale and the points of `E'` are the
+inverse image of those of `E`, then the pullback of the strict transform of `F` along `can` is the
+strict transform of `u^*F`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.strictTransformInnerModulePullbackIso` compares the two readings of
-  the pullback of `F` to `U ×_V V'`, through `X ×_A A'` and through `U`.
-* `AlgebraicGeometry.Space.strictTransformSheafEtaleRestrictionIso` is the comparison of the
-  restriction of the strict transform with the strict transform of the restriction.
+* `AlgebraicGeometry.Space.strictTransformSheafEtaleRestrictionIso`: the isomorphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage_of_comp_eq`: the supported set of
-  the second situation is the inverse image under `|can|` of the supported set of the first.
-
-## Implementation notes
-
-The strict transform of a module is the quotient of a pullback of `F` by its sections supported
-on `|pr_{A'}^{-1}E|`, so the comparison is the composite of three steps.
-
-The first is that the quotient by the supported sections commutes with pullback along an étale
-morphism, `AlgebraicGeometry.Space.modulePullbackSupportedSectionsQuotientIso`, applied to
-`can`.  It produces the quotient by the sections supported on `|can|⁻¹|pr_{A'}^{-1}E|`.
-
-The second identifies that set with `|pr_{V'}^{-1}E'|`, which is
-`AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage_of_comp_eq`: both sets are inverse
-images of the points of `E`, by
-`AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage`, along the
-two sides of the commuting square `can ≫ pr_{A'} = pr_{V'} ≫ m`, and the hypothesis on the
-points of `E'` matches the two.  This is the only place where a hypothesis on `E'` is used, and
-it is a hypothesis on the *point sets* and not on the subspaces: the strict transform sees `E`
-only through its points.
-
-The third moves the ambient module from `can^*pr_X^*F` to `pr_U^*u^*F`, which is
-`AlgebraicGeometry.Space.supportedSectionsQuotientMapIso` applied to
-`AlgebraicGeometry.Space.strictTransformInnerModulePullbackIso`; the latter is the composition
-comparison of Stacks 03LU, `AlgebraicGeometry.Space.modulePullbackCompIso`, at the two
-factorizations of `can ≫ pr_X = pr_U ≫ u`.
-
-Neither quasi-coherence of `F` nor quasi-coherence of the strict transform is involved, and
-none is assumed; the construction of Stacks 0862 uses nothing of `F`, as the implementation
-notes of `library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/StrictTransform.lean`
-record.
+* `AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage_of_comp_eq`: the exceptional set of
+  the second situation is the inverse image of that of the first.
 
 ## References
 
@@ -90,12 +47,9 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A X A' U V V' : AlgebraicSpaces B S hS}
 
-/-- **The supported set of the second situation is the inverse image of the supported set of the
-first.**  If `can ≫ pr_{A'} = pr_{V'} ≫ m` and the points of `E'` are the inverse image under
-`|m|` of the points of `E`, then `|pr_{V'}^{-1}E'| = |can|^{-1}|pr_{A'}^{-1}E|`.
-
-Both sides are computed by `AlgebraicGeometry.Space.exceptionalPreimageSet_eq_preimage` as
-inverse images of the points of `E` along the two equal composites. -/
+/-- If `can` commutes with `m` on the second factors and the points of `E'` are the inverse image of
+the points of `E`, then the points of `U ×_V V'` over `E'` are the inverse image of the points of
+`X ×_A A'` over `E`. -/
 theorem exceptionalPreimageSet_eq_preimage_of_comp_eq (f : X ⟶ A) (b : A' ⟶ A)
     (E : Subfunctor A'.1)
     (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1) (m : V' ⟶ A')
@@ -113,16 +67,12 @@ theorem exceptionalPreimageSet_eq_preimage_of_comp_eq (f : X ⟶ A) (b : A' ⟶ 
       (strictTransformPullbackToBlowUp B S hS f b).hom,
     ← pointsMap_comp B S hS (strictTransformPullback B S hS w v').1
       (strictTransformPullbackToBlowUp B S hS w v').hom m.hom]
-  exact congrArg (fun g => pointsMap B S hS (strictTransformPullback B S hS w v').1 g ⁻¹'
+  exact congrArg (fun g ↦ pointsMap B S hS (strictTransformPullback B S hS w v').1 g ⁻¹'
     Set.range (pointsMap B S hS E.toFunctor E.ι))
-    (congrArg (fun g : strictTransformPullback B S hS w v' ⟶ A' => g.hom) hcanB).symm
+    (congrArg (fun g : strictTransformPullback B S hS w v' ⟶ A' ↦ g.hom) hcanB).symm
 
-/-- **The two readings of the pullback of `F` to `U ×_V V'` agree.**  Along
-`can ≫ pr_X = pr_U ≫ u` the pullback of `pr_X^*F` by `can` is the pullback of `u^*F` by `pr_U`.
-
-This is the composition comparison of Stacks 03LU,
-`AlgebraicGeometry.Space.modulePullbackCompIso`, applied to both factorizations of the common
-composite. -/
+/-- If `can` commutes with `u` on the first factors, then the pullback along `can` of the pullback
+of `F` to `X ×_A A'` is the pullback of `u^*F` to `U ×_V V'`. -/
 def strictTransformInnerModulePullbackIso (f : X ⟶ A) (b : A' ⟶ A) (u : U ⟶ X) (w : U ⟶ V)
     (v' : V' ⟶ V)
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
@@ -135,21 +85,14 @@ def strictTransformInnerModulePullbackIso (f : X ⟶ A) (b : A' ⟶ A) (u : U �
         ((modulePullback B S hS u).obj F) :=
   ((modulePullbackCompIso B S hS can
       (strictTransformPullbackToSource B S hS f b)).app F).trans
-    ((eqToIso (congrArg (fun g : strictTransformPullback B S hS w v' ⟶ X =>
+    ((eqToIso (congrArg (fun g : strictTransformPullback B S hS w v' ⟶ X ↦
         (modulePullback B S hS g).obj F) hcanS)).trans
       ((modulePullbackCompIso B S hS
         (strictTransformPullbackToSource B S hS w v') u).app F).symm)
 
-/-- **The restriction of the strict transform of a module is the strict transform of its
-restriction.**  Let `(b, E)` and `(v', E')` be two morphisms with a subspace of the source, let
-`f : X ⟶ A` and `w : U ⟶ V` be algebraic spaces over their targets and let `u : U ⟶ X` and
-`m : V' ⟶ A'` be morphisms over them in the sense that the induced
-`can : U ×_V V' ⟶ X ×_A A'` satisfies `can ≫ pr_X = pr_U ≫ u` and
-`can ≫ pr_{A'} = pr_{V'} ≫ m`.  If `can` is étale and the points of `E'` are the inverse image
-under `|m|` of the points of `E`, then pulling the strict transform of `F` back along `can`
-gives the strict transform of `F|_U`.
-
-See the module documentation for the three steps. -/
+/-- If `can` is étale, commutes with `u` and `m`, and the points of `E'` are the inverse image of
+the points of `E`, then the pullback along `can` of the strict transform of `F` is the strict
+transform of `u^*F`. -/
 def strictTransformSheafEtaleRestrictionIso (f : X ⟶ A) (b : A' ⟶ A) (E : Subfunctor A'.1)
     (u : U ⟶ X) (w : U ⟶ V) (v' : V' ⟶ V) (E' : Subfunctor V'.1) (m : V' ⟶ A')
     (can : strictTransformPullback B S hS w v' ⟶ strictTransformPullback B S hS f b)
@@ -166,7 +109,7 @@ def strictTransformSheafEtaleRestrictionIso (f : X ⟶ A) (b : A' ⟶ A) (E : Su
   (modulePullbackSupportedSectionsQuotientIso B S hS can hcan
       (exceptionalPreimageSet B S hS f b E)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)).trans
-    ((eqToIso (congrArg (fun T₀ : Set (points B S hS (strictTransformPullback B S hS w v').1) =>
+    ((eqToIso (congrArg (fun T₀ : Set (points B S hS (strictTransformPullback B S hS w v').1) ↦
           cokernel (supportedSectionsSubmodule B S hS
             (strictTransformPullback B S hS w v').1
             (strictTransformPullback B S hS w v').2 T₀

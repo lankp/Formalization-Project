@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompactQuasiSeparated.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityRightAdjointBaseChange
@@ -48,14 +53,14 @@ namespace DCAG.Duality
 results on that functor apply to it as they stand. -/
 abbrev upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  quasicoherentDerivedRightAdjoint B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
+  quasicoherentDerivedRightAdjoint f hf.srcQc hf.srcQs hf.tgtQs
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K).  AxiomMath's
 `AlgebraicGeometry.Space.quasicoherentDerivedRightAdjointAdjunction`, an abbreviation, so that
 AxiomMath's results on that adjunction apply to it as they stand. -/
 abbrev upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom f) :
     pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
-  quasicoherentDerivedRightAdjointAdjunction B.contains_terminal f hf.srcQc hf.srcQs hf.tgtQs
+  quasicoherentDerivedRightAdjointAdjunction f hf.srcQc hf.srcQs hf.tgtQs
     hf.qc hf.qs
 
 end DCAG.Duality

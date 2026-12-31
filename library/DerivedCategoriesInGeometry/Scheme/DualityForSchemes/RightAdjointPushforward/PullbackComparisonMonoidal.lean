@@ -2,42 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/PullbackComparisonMonoidal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullbackMonoidal
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonStructureSheaf
 public import Preliminaries.Categories.Monoidal.PullbackComparisonDevissage
+public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleCoproduct
 
 /-!
-# The comparison map of Equation 48.8.0.1 with its data supplied
+# The map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` and the monoidal structure of `D_QCoh`
 
-`DCAG.Duality.compareWithPullback` takes the cotensorator `α` of derived pullback and the right
-unitor `ρ` of the derived tensor product as arguments. This file supplies both from the monoidal
-structures `DCAG.Duality.quasiCoherentDerivedMonoidal` and
-`DCAG.Duality.quasiCoherentDerivedPullbackMonoidal`, and identifies the resulting maps with the
-abstract ones of `CategoryTheory.MonoidalProjectionFormula`, for which [Stacks, Tag 0A9T],
-[Stacks, Tag 08EU] and [Stacks, Tag 0A9U] are proved abstractly.
+Let `f : X ⟶ Y` be a morphism of schemes.  The monoidal structures of `D_QCoh(𝒪_X)`, `D_QCoh(𝒪_Y)`
+and of the functor `Lf^*` give the data from which the projection formula map and the map
+`Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` are formed.  With these data the two maps are those of the theory of
+monoidal adjunctions.
 
 ## Main definitions
 
-* `DCAG.Duality.pullbackCotensorator` — the datum `α`, the cotensorator of `Lf^*` read on the
-  interchanged tensor products.
-* `DCAG.Duality.quasiCoherentRightUnitor` — the datum `ρ`, the right unitor of
-  `DCAG.Duality.quasiCoherentDerivedMonoidal`.
+* `DCAG.Duality.pullbackCotensorator`: the map `Lf^*(K₂ ⊗ᴸ K₁) ⟶ Lf^*K₂ ⊗ᴸ Lf^*K₁`.
+* `DCAG.Duality.quasiCoherentRightUnitor`: the isomorphism `K ⊗ᴸ 𝒪_Y ≅ K`.
 
 ## Main results
 
-* `DCAG.Duality.projectionFormulaMap_pullbackCotensorator` — the projection-formula map at
-  this `α` is the abstract one.
-* `DCAG.Duality.compareWithPullback_pullbackCotensorator` — Equation 48.8.0.1 at this `α` and
-  `ρ` is the abstract `CategoryTheory.MonoidalProjectionFormula.comparisonUnit`.
+* `DCAG.Duality.projectionFormulaMap_pullbackCotensorator`: the projection formula map is that of
+  the monoidal functor `Lf^*`.
+* `DCAG.Duality.compareWithPullback_pullbackCotensorator`: the map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` is that
+  of the monoidal functor `Lf^*`.
+
+## References
+
+* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
+* [Stacks Project, Tag 0A9S](https://stacks.math.columbia.edu/tag/0A9S)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -54,8 +55,8 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
     ((DerivedCategory.homologyFunctor Y.Modules i).obj
       ((derivedPushforward f).obj K.obj)).IsQuasicoherent)
 
-/-- **The cotensorator of `Lf^*` on `D_QCoh`**, read on the interchanged tensor products: the
-canonical map `Lf^*(K₂ ⊗ᴸ K₁) ⟶ Lf^*K₂ ⊗ᴸ Lf^*K₁` of [Stacks, Tag 079U]. -/
+/-- **The map `Lf^*(K₂ ⊗ᴸ K₁) ⟶ Lf^*K₂ ⊗ᴸ Lf^*K₁`** on `D_QCoh`, natural in `(K₁, K₂)`.  See also
+[Stacks, Tag 079U]. -/
 def pullbackCotensorator :
     quasiCoherentDerivedTensorSwap Y ⋙ quasiCoherentDerivedPullback' f ⟶
       (quasiCoherentDerivedPullback' f).prod (quasiCoherentDerivedPullback' f) ⋙
@@ -64,14 +65,14 @@ def pullbackCotensorator :
     (quasiCoherentDerivedMonoidal X) (quasiCoherentDerivedPullback' f)
     (quasiCoherentDerivedPullbackMonoidal f)
 
-/-- **The right unitor of `D_QCoh(𝒪_Y)`**: `K ⊗ᴸ 𝒪_Y ≅ K`, naturally in `K`, from
+/-- The isomorphism `K ⊗ᴸ 𝒪_Y ≅ K` on `D_QCoh(𝒪_Y)`, natural in `K`.  See also
 [Stacks, Tag 0FPT]. -/
 def quasiCoherentRightUnitor :
     (quasiCoherentDerivedTensor Y).flip.obj (derivedStructureSheaf Y) ≅ 𝟭 _ :=
   @rightUnitorNatIso _ _ (quasiCoherentDerivedMonoidal Y)
 
-/-- The projection-formula map at `α = pullbackCotensorator f` is the abstract one for the
-monoidal functor `Lf^*` and the adjunction `Lf^* ⊣ Rf_*`. -/
+/-- The projection formula map formed with `pullbackCotensorator f` is that of the monoidal functor
+`Lf^*` and the adjunction `Lf^* ⊣ Rf_*`. -/
 theorem projectionFormulaMap_pullbackCotensorator (E : quasiCoherentDerivedCategory X)
     (K : quasiCoherentDerivedCategory Y) :
     projectionFormulaMap f hpush (pullbackCotensorator f) E K =
@@ -86,9 +87,9 @@ variable [∀ (E : quasiCoherentDerivedCategory X) (K : quasiCoherentDerivedCate
   {a : quasiCoherentDerivedCategory Y ⥤ quasiCoherentDerivedCategory X}
   (adj : quasiCoherentDerivedPushforward f hpush ⊣ a)
 
-/-- **Equation 48.8.0.1 at `α = pullbackCotensorator f` and `ρ = quasiCoherentRightUnitor` is the
-abstract comparison map** `CategoryTheory.MonoidalProjectionFormula.comparisonUnit` for the
-monoidal functor `Lf^*` and the adjunctions `Lf^* ⊣ Rf_* ⊣ a`. -/
+/-- The map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` formed with `pullbackCotensorator f` and
+`quasiCoherentRightUnitor` is that of the monoidal functor `Lf^*` and the adjunctions
+`Lf^* ⊣ Rf_* ⊣ a`. -/
 theorem compareWithPullback_pullbackCotensorator (K : quasiCoherentDerivedCategory Y) :
     compareWithPullback f hpush (pullbackCotensorator f) adj quasiCoherentRightUnitor K =
       (@MonoidalProjectionFormula.comparisonUnit _ _ _ _ (quasiCoherentDerivedMonoidal Y)

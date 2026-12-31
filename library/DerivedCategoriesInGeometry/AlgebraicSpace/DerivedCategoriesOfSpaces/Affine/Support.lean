@@ -27,7 +27,8 @@ categories) is a hypothesis of the derived results.  The rest is Mathlib (the st
 the localizations of `M`; restriction along an open immersion is the pullback and commutes with
 stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`), the cohomology of `Φ(M)`
 (AxiomMath's `mapDerivedCategoryHomologyIso`) and AxiomMath's Stacks 0953
-(`isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is support in
+(`Module.isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is
+support in
 `V(I)`).
 
 ## Main results
@@ -56,8 +57,6 @@ namespace DCAG.AlgebraicSpace.Affine
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
@@ -185,7 +184,7 @@ variable [PreservesFiniteLimits (associated U)]
 /-- **Support matching**: for a finitely generated ideal `I`, `Φ(M)` is supported on
 `|V(I)| ⊆ |h_U|` (Stacks 08GF) exactly when every cohomology module of `M` is `I`-power torsion,
 i.e. `M ∈ D_{V(I)}(R)`.  It rests on `mem_supportOfSheaf_associated_iff` (Stacks 04KA, 07TY) and
-on AxiomMath's `isIPowerTorsion_iff_support_subset` (Stacks 0953). -/
+on AxiomMath's `Module.isIPowerTorsion_iff_support_subset` (Stacks 0953). -/
 theorem cohomologySupportedOn_iff
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG)
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :
@@ -209,7 +208,7 @@ theorem cohomologySupportedOn_iff
     exact mem_supportOfSheaf_associated_iff U _ p
   rw [Dualizing.derivedPowerTorsionProperty_iff]
   refine forall_congr' fun n ↦ ?_
-  rw [isIPowerTorsion_iff_support_subset _ _ I hI]
+  rw [Module.isIPowerTorsion_iff_support_subset _ _ I hI]
   constructor
   · intro h q hq
     obtain ⟨x, rfl⟩ :=

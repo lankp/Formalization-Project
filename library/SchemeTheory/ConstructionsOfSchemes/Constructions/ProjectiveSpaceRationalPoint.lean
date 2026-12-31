@@ -6,6 +6,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpace
 
 /-!

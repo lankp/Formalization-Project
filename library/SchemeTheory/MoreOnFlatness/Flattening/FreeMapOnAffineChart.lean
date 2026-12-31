@@ -2,66 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/FreeMapOnAffineChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 public import SchemeTheory.MoreOnFlatness.FiniteLocallyFree.StalkOverOpen
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
-public import SchemeTheory.MoreOnFlatness.Devissage.OneStep.FreeMap
 public import SchemeTheory.MoreOnFlatness.Flattening.FibreSupportDimension
 public import SchemeTheory.MoreOnFlatness.Flattening.StalkIsoSpreadout
+public import SchemeTheory.MorphismsOfSchemes.AffineOpenSurjectiveRestriction
 public import SchemeTheory.PropertiesOfSchemes.FinitePresentationPullbackRestrict
 public import SchemeTheory.PropertiesOfSchemes.StalkFreePullback
-public import SchemeTheory.MorphismsOfSchemes.AffineOpenSurjectiveRestriction
 
 /-!
-# The free map on an affine chart of the base
-
-This is the step of [Stacks, Tag 0815] that follows the application of [Stacks, Tag 0811]. Let
-`q : Z ⟶ T` be a flat affine morphism, locally of finite presentation, with irreducible fibres, and
-let `M` be a quasi-coherent module of finite type on `Z` which is finite locally free on an open
-`V ⊆ Z` surjecting onto `T`. Around every point `t` of `T` there is then an affine open `A` on
-whose preimage a map `β : 𝒪^r ⟶ M` is defined which is an isomorphism on an open of `q⁻¹(A)`
-surjecting onto `A`.
-
-That is the datum the induction step consumes: `β` is universally injective, so its cokernel has
-strictly smaller fibre-support dimension and the inductive hypothesis applies to it, while the
-short exact sequence `0 → 𝒪^r → M → coker β → 0` transports flatness of the strict transform
-back to `M`.
+# Maps from free modules on affine charts of the base
 
 ## Main results
 
-* `AlgebraicGeometry.exists_affineOpen_freeMap_isIso_surjective`: the statement above.
-
-## Implementation notes
-
-The construction has four steps. The generic point `z` of the fibre over `t` lies in `V`, because
-`V` surjects onto `T` and a nonempty open of an irreducible space contains its generic point
-(`AlgebraicGeometry.genericPoint_mem_open_of_surjective_on_base`); there `M` has finite free stalk
-and is of finite presentation on a neighbourhood
-(`AlgebraicGeometry.free_stalk_finitePresentation_of_isFiniteLocallyFree_over`, applied to the free
-neighbourhood of `z` that [Stacks, Tag 0811] supplies — which is finite locally free by
-`DCAG.FiniteLocallyFree.IsFiniteLocallyFree.of_iso`). On an affine open `A₀` around `q z` with
-affine preimage, `AlgebraicGeometry.exists_freeMap_isIso_residueField` produces a map `α₀` from a
-finite free module which is invertible over the residue field at `z`; Nakayama upgrades that to
-invertibility on the stalk and then on a neighbourhood `W₁` of `z`
-(`AlgebraicGeometry.isIso_stalk_of_isIso_residuePullback` and
-`AlgebraicGeometry.exists_isIso_pullback_open_of_stalk_isIso_on_open`). Finally the base is
-shrunk inside `A₀` to an affine `A` over which the image of `W₁` surjects
-(`DCAG.Morphisms.exists_affineOpen_le_surjective_on_restriction`), and `α₀` is transported
-along the inclusion of `q⁻¹(A)` in `q⁻¹(A₀)`.
-
-The transport is where the composite-pullback isomorphisms are needed: the free module on
-`q⁻¹(A₀)` pulls back to the free module on `q⁻¹(A)`, and the pullback of `M` to `q⁻¹(A₀)` pulls
-back to the pullback of `M` to `q⁻¹(A)`, so `α₀` becomes a map `β` of the right type.
+* `AlgebraicGeometry.exists_affineOpen_freeMap_isIso_surjective`: let `q : Z ⟶ T` be flat, affine
+  and locally of finite presentation with irreducible fibres, and `M` a module of finite type on `Z`
+  that is locally free on an open that surjects onto `T`. Every point of `T` has an affine open
+  neighbourhood `A` with a map from a finite free module to `M` over `A` that is an isomorphism on
+  an open that surjects onto `A`.
 
 ## References
 
 * [Stacks Project, Tag 0815](https://stacks.math.columbia.edu/tag/0815)
-* [Stacks Project, Tag 0811](https://stacks.math.columbia.edu/tag/0811)
-* [Stacks Project, Tag 01Y3](https://stacks.math.columbia.edu/tag/01Y3)
 -/
 
 @[expose] public noncomputable section
@@ -72,9 +37,7 @@ universe u v₁ u₁
 
 namespace AlgebraicGeometry
 
-/-- The generating sections of a module isomorphic to a finite free module, obtained by
-transporting the standard ones along the inverse of the isomorphism, have invertible structure
-map. -/
+/-- The generating sections given by an isomorphism with a free module define an isomorphism. -/
 private theorem isIso_freeGeneratingSections_ofEpi_inv
     {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -85,11 +48,8 @@ private theorem isIso_freeGeneratingSections_ofEpi_inv
   change IsIso (𝟙 (SheafOfModules.free I) ≫ e.inv)
   simpa only [Category.id_comp] using e.isIso_inv
 
-/-- A map of modules conjugated by two isomorphisms stays an isomorphism after pullback to an
-open, wherever the map itself does.
-
-Stated separately, for an arbitrary pair of isomorphisms, because inferring it inline on the
-transported free map below exhausts the heartbeat budget. -/
+/-- If the restriction of a homomorphism to an open is an isomorphism, then so is that of its
+composites with isomorphisms. -/
 private theorem isIso_pullback_map_conj {Y : Scheme.{u}} {G₁ G₂ M₁ M₂ : Y.Modules}
     (e₁ : G₁ ≅ G₂) (α : G₂ ⟶ M₁) (e₂ : M₁ ≅ M₂) (W : Y.Opens)
     (h : IsIso ((Scheme.Modules.pullback W.ι).map α)) :
@@ -98,14 +58,9 @@ private theorem isIso_pullback_map_conj {Y : Scheme.{u}} {G₁ G₂ M₁ M₂ : 
   rw [Functor.map_comp, Functor.map_comp]
   infer_instance
 
-/-- **A map from a finite free module transports along an open immersion.** For `j : Y' ⟶ Y` an
-open immersion and `α : 𝒪_Y^r ⟶ N`, there is a map `β : 𝒪_{Y'}^r ⟶ N'` — for any module `N'`
-identified with the pullback of `N` — which is an isomorphism over every open of `Y'` on which
-the pullback of `α` along the composite is.
-
-Stated for an arbitrary open immersion and an arbitrary identification of the pullback rather
-than for the inclusion of one preimage in another: specialising it makes the elaborator unfold
-`Scheme.homOfLE` inside the coproduct comparison, which exhausts the heartbeat budget. -/
+/-- Let `j : Y' ⟶ Y` be an open immersion and `α` a map from a finite free module to `N`.  It gives
+a map from a finite free module to the restriction of `N` to `Y'` that is an isomorphism over every
+open over which `α` is. -/
 private theorem exists_freeMap_pullback {Y Y' : Scheme.{u}} (j : Y' ⟶ Y) [IsOpenImmersion j]
     {r : ℕ} {N : Y.Modules}
     (α : (∐ fun _ : Fin r => SheafOfModules.unit Y.ringCatSheaf : Y.Modules) ⟶ N)
@@ -125,12 +80,62 @@ private theorem exists_freeMap_pullback {Y Y' : Scheme.{u}} (j : Y' ⟶ Y) [IsOp
   exact isIso_pullback_map_conj ef.symm (P.map α) ec W
     ((NatIso.isIso_map_iff (Scheme.Modules.pullbackComp W.ι j) α).mpr hW)
 
-/-- **A free map on an affine chart of the base, invertible on an open surjecting onto that
-chart.** Let `q : Z ⟶ T` be a flat affine morphism, locally of finite presentation, with
-irreducible fibres, and let `M` be a quasi-coherent module of finite type on `Z` which is free of
-some finite rank on a neighbourhood of every point of an open `V` surjecting onto `T`. Every point
-`t` of `T` has an affine open neighbourhood `A` carrying a map `β : 𝒪^r ⟶ M|_{q⁻¹A}` from a finite
-free module and an open `W₂ ⊆ q⁻¹(A)` surjecting onto `A` on which `β` is an isomorphism. -/
+/-- Let `M` be a quasi-coherent module of finite type that is isomorphic to a finite free module on
+a neighbourhood of `z`, and `B` an affine open that contains `z`.  Some map from a finite free
+module to the restriction of `M` to `B` is an isomorphism on a neighbourhood of `z`. -/
+private theorem exists_freeMap_isIso_near {Z : Scheme.{u}} (M : Z.Modules) [M.IsQuasicoherent]
+    [M.IsFiniteType] {O : Z.Opens} {n : ℕ}
+    (e : M.over O ≅ SheafOfModules.free.{u} (ULift.{u} (Fin n))) (B : Z.Opens) [IsAffine B.toScheme]
+    (z : B.toScheme) (hz : B.ι z ∈ O) :
+    ∃ (r : ℕ) (α : (∐ fun _ : Fin r => SheafOfModules.unit B.toScheme.ringCatSheaf :
+        B.toScheme.Modules) ⟶ (Scheme.Modules.pullback B.ι).obj M) (W : B.toScheme.Opens),
+      z ∈ W ∧ IsIso ((Scheme.Modules.pullback W.ι).map α) := by
+  obtain ⟨hfree, hfin, V, hzV, hV⟩ := free_stalk_finitePresentation_of_generatingSections M O
+    ((SheafOfModules.free.generatingSections (ULift.{u} (Fin n))).ofEpi e.inv)
+    (isIso_freeGeneratingSections_ofEpi_inv _ e)
+    (inferInstanceAs (Finite (ULift.{u} (Fin n)))) (B.ι z) hz
+  have : ((Scheme.Modules.pullback B.ι).obj M).IsFiniteType :=
+    SheafOfModules.pullback_isFiniteType B.ι.toLRSHom.toShHom M
+  obtain ⟨r, α, hα⟩ := exists_freeMap_isIso_residueField ((Scheme.Modules.pullback B.ι).obj M) z
+  obtain ⟨hGfree, hGfin⟩ :=
+    DCAG.StalkFreeBridge.freeAndFinite_stalk_coproductUnit (X := B.toScheme) r z
+  have := DCAG.SheafOfModules.isFiniteType_of_iso.{u}
+    (DCAG.StalkFreeBridge.coproductUnitIsoFree (X := B.toScheme) r).symm
+  obtain ⟨W, hzW, hW⟩ := @exists_isIso_pullback_open_of_stalk_isIso_on_open _ _ _ this α
+    (B.ι ⁻¹ᵁ V) (DCAG.Modules.isFinitePresentation_pullback_on_preimage B.ι M V hV) z hzV
+    (isIso_stalk_of_isIso_residuePullback α z hGfree hGfin
+      (DCAG.StalkFreeBridge.free_stalk_pullback B.ι M z hfree)
+      (DCAG.StalkFreeBridge.finite_stalk_pullback B.ι M z hfin) hα)
+  exact ⟨r, α, W, hzW, hW⟩
+
+/-- Let a map from a finite free module to the restriction of `M` to `B` be an isomorphism on `W`.
+For every open `A ≤ B` there is a map from a finite free module to the restriction of `M` to `A`
+that is an isomorphism on `W ∩ A`. -/
+private theorem exists_freeMap_restrict {Z : Scheme.{u}} (M : Z.Modules) {A B : Z.Opens}
+    (hAB : A ≤ B) {r : ℕ} (α : (∐ fun _ : Fin r => SheafOfModules.unit B.toScheme.ringCatSheaf :
+      B.toScheme.Modules) ⟶ (Scheme.Modules.pullback B.ι).obj M) (W : B.toScheme.Opens)
+    (hW : IsIso ((Scheme.Modules.pullback W.ι).map α)) :
+    ∃ β : (∐ fun _ : Fin r => SheafOfModules.unit A.toScheme.ringCatSheaf :
+      A.toScheme.Modules) ⟶ (Scheme.Modules.pullback A.ι).obj M,
+      IsIso ((Scheme.Modules.pullback (A.ι ⁻¹ᵁ (W.ι ≫ B.ι).opensRange).ι).map β) := by
+  have hj : Z.homOfLE hAB ≫ B.ι = A.ι := Z.homOfLE_ι hAB
+  obtain ⟨β, hβ⟩ := exists_freeMap_pullback (Z.homOfLE hAB) α
+    ((Scheme.Modules.pullbackComp (Z.homOfLE hAB) B.ι).app M ≪≫
+      (Scheme.Modules.pullbackCongr hj).app M)
+  refine ⟨β, hβ _ (isIso_pullback_map_of_range_le α W hW _ ?_)⟩
+  rintro _ ⟨w, rfl⟩
+  obtain ⟨v, hv⟩ := w.2
+  have h : W.ι v = Z.homOfLE hAB w.1 := B.ι.isOpenEmbedding.injective (by
+    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hj]
+    exact hv)
+  change Z.homOfLE hAB w.1 ∈ W
+  exact h ▸ v.2
+
+/-- Let `q : Z ⟶ T` be flat, affine and locally of finite presentation with irreducible fibres, and
+`M` a quasi-coherent module of finite type on `Z` that is free of finite rank near every point of an
+open `V` that surjects onto `T`.  Every point of `T` has an affine open neighbourhood `A` with a map
+from a finite free module to the restriction of `M` to the inverse image of `A` that is an
+isomorphism on an open that surjects onto `A`. -/
 theorem exists_affineOpen_freeMap_isIso_surjective {Z T : Scheme.{u}} (q : Z ⟶ T)
     [IsAffineHom q] [Flat q] [LocallyOfFinitePresentation q]
     [∀ s : T, IrreducibleSpace (q.fiber s)]
@@ -145,75 +150,16 @@ theorem exists_affineOpen_freeMap_isIso_surjective {Z T : Scheme.{u}} (q : Z ⟶
       (W₂ : (q ⁻¹ᵁ A).toScheme.Opens),
       Function.Surjective (W₂.ι ≫ (q ∣_ A)).base ∧
         IsIso ((Scheme.Modules.pullback W₂.ι).map β) := by
-  -- the generic point of the fibre over `t`, as a point of `Z`
-  set z : Z := q.fiberι t (genericPoint (q.fiber t)) with hz
-  have hqz : q z = t := by
-    have hmem : z ∈ Set.range (q.fiberι t).base := ⟨genericPoint (q.fiber t), rfl⟩
-    rw [q.range_fiberι t] at hmem
-    exact hmem
-  have hzV : z ∈ V := genericPoint_mem_open_of_surjective_on_base q V hVsurj t
-  obtain ⟨W₀, n₀, hzW₀, -, ⟨e₀⟩⟩ := hVfree z hzV
-  obtain ⟨hzfree, hzfin, V₂, hzV₂, hV₂fp⟩ :=
-    free_stalk_finitePresentation_of_generatingSections M W₀
-      ((SheafOfModules.free.generatingSections (ULift.{u} (Fin n₀))).ofEpi e₀.inv)
-      (isIso_freeGeneratingSections_ofEpi_inv _ e₀)
-      (inferInstanceAs (Finite (ULift.{u} (Fin n₀)))) z hzW₀
-  -- an affine neighbourhood of `t`, with affine preimage
-  obtain ⟨-, ⟨A₀ : T.Opens, hA₀, rfl⟩, htA₀, -⟩ :=
-    T.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ t) isOpen_univ
-  replace hA₀ : IsAffineOpen A₀ := hA₀
+  let z : Z := q.fiberι t (genericPoint (q.fiber t))
+  have hqz : q z = t := (q.range_fiberι t).le ⟨genericPoint (q.fiber t), rfl⟩
+  obtain ⟨O, n, hzO, -, ⟨e⟩⟩ := hVfree z (genericPoint_mem_open_of_surjective_on_base q V hVsurj t)
+  obtain ⟨A₀, hA₀, htA₀, -⟩ := exists_isAffineOpen_mem_and_subset (Opens.mem_top t)
   have hzA₀ : q z ∈ A₀ := hqz ▸ htA₀
-  have hz₀ : z ∈ q ⁻¹ᵁ A₀ := hzA₀
-  let : IsAffine (q ⁻¹ᵁ A₀).toScheme := hA₀.preimage q
-  -- a free map which is an isomorphism at the residue field of `z`
-  set N₀ := (Scheme.Modules.pullback (q ⁻¹ᵁ A₀).ι).obj M with hN₀
-  let : SheafOfModules.IsQuasicoherent (R := structureSheafRing Z.toRingedSpace) M :=
-    inferInstanceAs (SheafOfModules.IsQuasicoherent (R := Z.ringCatSheaf) M)
-  have : N₀.IsQuasicoherent :=
-    @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-      (q ⁻¹ᵁ A₀).ι.toLRSHom.toShHom M inferInstance
-  have : N₀.IsFiniteType :=
-    SheafOfModules.pullback_isFiniteType (q ⁻¹ᵁ A₀).ι.toLRSHom.toShHom M
-  obtain ⟨r, α₀, hα₀⟩ := exists_freeMap_isIso_residueField N₀ ⟨z, hz₀⟩
-  -- it is an isomorphism on the stalk at `z`, hence on an open neighbourhood of `z`
-  obtain ⟨hGfree, hGfin⟩ :=
-    DCAG.StalkFreeBridge.freeAndFinite_stalk_coproductUnit
-      (X := (q ⁻¹ᵁ A₀).toScheme) r ⟨z, hz₀⟩
-  have hstalk := isIso_stalk_of_isIso_residuePullback α₀ ⟨z, hz₀⟩ hGfree hGfin
-    (DCAG.StalkFreeBridge.free_stalk_pullback (q ⁻¹ᵁ A₀).ι M ⟨z, hz₀⟩ hzfree)
-    (DCAG.StalkFreeBridge.finite_stalk_pullback (q ⁻¹ᵁ A₀).ι M ⟨z, hz₀⟩ hzfin) hα₀
-  have hGft := DCAG.SheafOfModules.isFiniteType_of_iso.{u}
-    (DCAG.StalkFreeBridge.coproductUnitIsoFree (X := (q ⁻¹ᵁ A₀).toScheme) r).symm
-  obtain ⟨W₁, hy₀W₁, hα₀W₁⟩ :=
-    @exists_isIso_pullback_open_of_stalk_isIso_on_open _ _ _ hGft α₀
-      ((q ⁻¹ᵁ A₀).ι ⁻¹ᵁ V₂)
-      (DCAG.Modules.isFinitePresentation_pullback_on_preimage (q ⁻¹ᵁ A₀).ι M V₂ hV₂fp)
-      ⟨z, hz₀⟩ hzV₂ hstalk
-  -- shrink the base inside `A₀` so that the open where `α₀` is an isomorphism surjects
-  set W₁' : Z.Opens := (W₁.ι ≫ (q ⁻¹ᵁ A₀).ι).opensRange with hW₁'
-  have hzW₁' : z ∈ W₁' := ⟨⟨⟨z, hz₀⟩, hy₀W₁⟩, rfl⟩
-  obtain ⟨A, htA, hAA₀, hA, hAsurj⟩ :=
-    DCAG.Morphisms.exists_affineOpen_le_surjective_on_restriction
-      q q.isOpenMap W₁' z hzW₁' A₀ hzA₀
-  rw [hqz] at htA
-  -- transport the free map to the chart over the smaller base
-  have hle : q ⁻¹ᵁ A ≤ q ⁻¹ᵁ A₀ := fun x hx ↦ hAA₀ hx
-  have hj : Z.homOfLE hle ≫ (q ⁻¹ᵁ A₀).ι = (q ⁻¹ᵁ A).ι := Z.homOfLE_ι hle
-  obtain ⟨β, hβ⟩ := exists_freeMap_pullback (Z.homOfLE hle) α₀
-    ((Scheme.Modules.pullbackComp (Z.homOfLE hle) (q ⁻¹ᵁ A₀).ι).app M ≪≫
-      (Scheme.Modules.pullbackCongr hj).app M)
-  refine ⟨A, htA, hA, r, β, (q ⁻¹ᵁ A).ι ⁻¹ᵁ W₁', hAsurj, hβ _ ?_⟩
-  refine isIso_pullback_map_of_range_le α₀ W₁ hα₀W₁ _ ?_
-  rintro _ ⟨w, rfl⟩
-  obtain ⟨v, hv⟩ := w.2
-  have hvz : (q ⁻¹ᵁ A₀).ι (W₁.ι v) = (q ⁻¹ᵁ A₀).ι (Z.homOfLE hle w.1) := by
-    rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, hj]
-    exact hv
-  have hvj : W₁.ι v = Z.homOfLE hle w.1 := (q ⁻¹ᵁ A₀).ι.isOpenEmbedding.injective hvz
-  change (Z.homOfLE hle) w.1 ∈ W₁
-  rw [← hvj]
-  exact v.2
+  have : IsAffine (q ⁻¹ᵁ A₀).toScheme := hA₀.preimage q
+  obtain ⟨r, α, W, hzW, hW⟩ := exists_freeMap_isIso_near M e (q ⁻¹ᵁ A₀) ⟨z, hzA₀⟩ hzO
+  obtain ⟨A, htA, hAA₀, hA, hAs⟩ := DCAG.Morphisms.exists_affineOpen_le_surjective_on_restriction
+    q q.isOpenMap (W.ι ≫ (q ⁻¹ᵁ A₀).ι).opensRange z ⟨⟨⟨z, hzA₀⟩, hzW⟩, rfl⟩ A₀ hzA₀
+  obtain ⟨β, hβ⟩ := exists_freeMap_restrict M (q.preimage_mono hAA₀) α W hW
+  exact ⟨A, hqz ▸ htA, hA, r, β, _, hAs, hβ⟩
 
 end AlgebraicGeometry
-
-end

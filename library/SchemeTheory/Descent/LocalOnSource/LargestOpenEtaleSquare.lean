@@ -2,55 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalOnSource/LargestOpenEtaleSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Descent.EtaleLocal.Basic
 public import SchemeTheory.Descent.LocalOnSource.LargestOpen
 public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Étale invariance of the largest open locus in a commutative square
+# The largest open of a property in a square with étale sides
 
-For a property of scheme morphisms which is étale local on the source and target, the largest
-open locus of the property is preserved at corresponding points of a commutative square whose
-two vertical morphisms are étale at those points.
-
-## Main definitions
-
-There are no new definitions.
+Let `P` be a property of morphisms of schemes that is étale local on the source and the target. In a
+commutative square with two parallel sides étale at corresponding points, one of these points is in
+the largest open for `P` if and only if the other is.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_largestOpen_iff_of_etaleAt` gives the pointwise equivalence.
-
-## Implementation notes
-
-The points of the lower-left and upper-right schemes are the images of the chosen point of the
-upper-left scheme, so only that one point is given; commutativity then determines the point of
-the lower-right scheme.
-
-Étaleness at a point is only a condition on some affine neighbourhood, so the first step is to
-replace each of the two étale-at-a-point hypotheses by an open neighbourhood on which the
-corresponding vertical morphism is genuinely étale after restriction to the source. Intersecting
-the neighbourhood of the point with the inverse image of the neighbourhood upstairs gives a
-single open `A` of `X'` on which both hold, and over it the square becomes a square of honest
-étale morphisms; that case is `mem_largestOpen_iff_of_etale_square`, which is the composite of
-`AlgebraicGeometry.preimage_largestOpen_etale` with the observation that postcomposing with an
-étale morphism does not change the largest open locus. The equivalence for the original square is
-recovered by identifying the two sides over `A` with the two sides over `X'`, again by
-`AlgebraicGeometry.preimage_largestOpen_etale` on the source and by the postcomposition
-invariance on the target.
-
-That postcomposition invariance, `largestOpen_postcomp_etale`, is where the two cancellation
-halves of Tag 04R0 enter: one inclusion is
-`AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.of_comp_etale` and the other is
-`AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.postcomp_of_etale`. Locality on the source for
-the étale precoverage, which `AlgebraicGeometry.preimage_largestOpen_etale` takes as an instance
-hypothesis, is supplied from `hP` by
-`AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget.isLocalAtSource_etalePrecoverage`.
+* `AlgebraicGeometry.mem_largestOpen_iff_of_etaleAt`: the statement above.
 
 ## References
 
@@ -65,23 +34,18 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An affine-local étale ring map restricts to an étale morphism of schemes. -/
-private alias etale_resLE_of_etale_appLE := etale_resLE_of_appLE_etale
-
-/-- A morphism étale at a point is étale after restricting its source to a suitable open
-neighbourhood of that point. -/
+/-- A morphism that is étale at a point is étale on an open neighbourhood of it. -/
 private lemma exists_etale_open_neighborhood {X S : Scheme.{u}} (f : X ⟶ S)
     (x : X) (h : EtaleAt f x) :
     ∃ U : X.Opens, x ∈ U ∧ Etale (U.ι ≫ f) := by
   obtain ⟨U, hU, hxU, V, hV, e, happ⟩ := h
   have hres : Etale (f.resLE V U e) :=
-    etale_resLE_of_etale_appLE f U hU V hV e happ
+    etale_resLE_of_appLE_etale f U hU V hV e happ
   refine ⟨U, hxU, ?_⟩
   rw [← Scheme.Hom.resLE_comp_ι f e]
   infer_instance
 
-/-- Postcomposing with an étale morphism does not change the largest open locus of a property
-étale local on the source and target. -/
+/-- The largest open for `f ≫ g` with `g` étale is the largest open for `f`. -/
 private lemma largestOpen_postcomp_etale {P : MorphismProperty Scheme.{u}}
     (hP : IsEtaleLocalOnSourceAndTarget P)
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (hg : Etale g) :
@@ -94,8 +58,7 @@ private lemma largestOpen_postcomp_etale {P : MorphismProperty Scheme.{u}}
       (by simpa only [Category.assoc] using h),
     fun h ↦ IsEtaleLocalOnSourceAndTarget.postcomp_of_etale P hP (U.ι ≫ f) h g hg⟩
 
-/-- The case of Tag 0CEZ in which both vertical morphisms of the square are étale, not merely
-étale at the two points. -/
+/-- `mem_largestOpen_iff_of_etaleAt` for a square with étale sides `a` and `b`. -/
 private lemma mem_largestOpen_iff_of_etale_square
     {P : MorphismProperty Scheme.{u}} (hP : IsEtaleLocalOnSourceAndTarget P)
     {X Y A B : Scheme.{u}} (f : X ⟶ Y) (h : A ⟶ B)
@@ -107,10 +70,11 @@ private lemma mem_largestOpen_iff_of_etale_square
   change z ∈ a ⁻¹ᵁ largestOpen P f ↔ _
   rw [preimage_largestOpen_etale P a f, hcomm, largestOpen_postcomp_etale hP h b hb]
 
-/-- **Stacks Project, Tag 0CEZ.** Étale morphisms on both sides of a commutative square preserve
-membership in the largest open locus of a property étale local on the source and target. -/
+/-- Let `g' ≫ f = f' ≫ g`, with `g'` étale at `x'` and `g` étale at `f' x'`. For a property `P` that
+is étale local on the source and the target, `g' x'` is in the largest open on which `f` has `P` if
+and only if `x'` is in that for `f'`. -/
 @[stacks 0CEZ]
-public theorem mem_largestOpen_iff_of_etaleAt
+theorem mem_largestOpen_iff_of_etaleAt
     (P : MorphismProperty Scheme.{u})
     (hP : IsEtaleLocalOnSourceAndTarget P)
     {X' X Y' Y : Scheme.{u}}
@@ -147,5 +111,3 @@ public theorem mem_largestOpen_iff_of_etaleAt
       hrestr z).symm
 
 end AlgebraicGeometry
-
-end

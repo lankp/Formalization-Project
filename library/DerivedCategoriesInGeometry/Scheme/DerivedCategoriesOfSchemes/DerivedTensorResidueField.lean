@@ -9,14 +9,14 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Deri
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapMate
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FibreTensorStalkInstance
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PerfectFibreBands
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import Preliminaries.CohomologyOfSheaves.StalkAdicHomologyBridge
 public import Preliminaries.DerivedCategories.Modules.FreeOfFibre
 public import Preliminaries.DerivedCategories.Modules.KunnethField
 public import Preliminaries.DerivedCategories.PseudoCoherentNakayama
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.DerivedHomology
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Coherent
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
 
 /-!
 # Derived tensor products at the residue field of a point

@@ -2,61 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/SymmetricPower/MonomialBasis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.SymmetricPower.FreePresentation
 
 /-!
-# The monomial basis of a symmetric power, computed on basis elements
-
-`SymPow.basisSymmetricPower b n` is the basis of the `n`-th symmetric power
-`SymPow.symmetricPower n R M` of a module with a basis `b : Module.Basis κ R M`, indexed by the
-degree-`n` multidegrees `{d : κ →₀ ℕ | d.degree = n}`. It is built in
-`Preliminaries.CommutativeAlgebra.SymmetricPower.FreePresentation` by transporting the monomial
-basis
-`MvPolynomial.basisHomogeneousSubmodule` of the degree-`n` homogeneous part of a polynomial ring
-along `SymmetricAlgebra.equivMvPolynomial b`, and that construction says nothing about the value
-of the basis at a multidegree. On the polynomial side the value is
-`MvPolynomial.coe_basisHomogeneousSubmodule_apply`, in
-`Preliminaries.CommutativeAlgebra.MvPolynomial.HomogeneousBasis`; this file carries it across to the
-symmetric algebra, where the basis element at `d` is the monomial
-
-`∏ i ∈ d.support, (SymmetricAlgebra.ι R M (b i)) ^ d i`
-
-in `SymmetricAlgebra R M`.
+# The monomial basis of a symmetric power
 
 ## Main results
 
-* `SymPow.coe_symmetricPowerEquivHomogeneousSubmodule_apply` : the comparison
-  `SymPow.symmetricPowerEquivHomogeneousSubmodule` is `SymmetricAlgebra.equivMvPolynomial` read on
-  underlying elements.
-* `SymPow.coe_symmetricPowerEquivHomogeneousSubmodule_symm_C` : **the degree-`0` value of the
-  comparison**, the constant polynomial `C r` corresponding to `r • 1`.
-* `SymPow.coe_basisSymmetricPower_apply` : **the monomial formula**, the value of
-  `SymPow.basisSymmetricPower b n` at a multidegree `d`, as a product over `d.support`.
-* `Finsupp.prod_map_toMultiset` : an auxiliary computation of the product of a multiset obtained
-  by relabelling `Finsupp.toMultiset`.
-
-## Implementation notes
-
-**The degree is kept a variable in every statement below.** `SymmetricAlgebra R M` is a reducible
-`abbrev` for a `RingCon` quotient of `TensorAlgebra R M` and `SymPow.symmetricPower n R M` is
-`LinearMap.range (SymmetricAlgebra.ι R M) ^ n`, so with `n` a numeral the elaborator unfolds the
-power through `Submodule.mul` and `Submodule.span` and then through the quotient; a statement with
-a literal degree can fail to elaborate even when the proof body is left unproved. Instantiating
-`n` in an already-elaborated statement is harmless, so literal degrees belong at the point of use.
-
-**Why the statements are about the coercion to `SymmetricAlgebra R M` rather than about elements
-of the submodule.** `SymPow.symmetricPower n R M` is a `Submodule`, so a basis element is a
-subtype element whose membership proof is irrelevant; a product of generators is naturally an
-element of the ambient algebra, and equating the two in the submodule would mean carrying a
-membership proof in the statement.
-
-**The product over `d.support` is the primitive form.** It needs no finiteness of `κ`, and it is
-the shape of `MvPolynomial.prod_X_pow_eq_monomial`. The `Fintype` form over all of `κ` follows by
-`Finsupp.prod_fintype`, since the exponent-zero factors are `1`.
+* `SymPow.coe_symmetricPowerEquivHomogeneousSubmodule_apply`: the comparison with homogeneous
+  polynomials is `SymmetricAlgebra.equivMvPolynomial` on elements.
+* `SymPow.coe_basisSymmetricPower_apply`: the basis element of exponent `d` is `∏ i, ι (b i) ^ d i`.
 
 ## References
 
@@ -68,13 +28,13 @@ the shape of `MvPolynomial.prod_X_pow_eq_monomial`. The `Fintype` form over all 
 
 namespace Finsupp
 
-/-- The product of a multiset obtained by relabelling `Finsupp.toMultiset` along `g` is the
-product of the `g`-images raised to the multiplicities. -/
+/-- The product of the images of `Finsupp.toMultiset` under `g` is the product of the powers of the
+`g i`. -/
 theorem prod_map_toMultiset {κ : Type*} {β : Type*} [CommMonoid β] (d : κ →₀ ℕ) (g : κ → β) :
-    (d.toMultiset.map g).prod = d.prod fun i e => g i ^ e := by
+    (d.toMultiset.map g).prod = d.prod fun i e ↦ g i ^ e := by
   rw [toMultiset_map, prod_toMultiset,
-    prod_mapDomain_index (h := fun (x : β) (e : ℕ) => x ^ e) (fun _ => pow_zero _)
-      fun _ _ _ => pow_add _ _ _]
+    prod_mapDomain_index (h := fun (x : β) (e : ℕ) ↦ x ^ e) (fun _ ↦ pow_zero _)
+      fun _ _ _ ↦ pow_add _ _ _]
 
 end Finsupp
 
@@ -93,8 +53,8 @@ namespace SymPow
 
 variable {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
 
-/-- The comparison of `Symⁿ(M)` with the degree-`n` homogeneous part of the polynomial ring on a
-basis is `SymmetricAlgebra.equivMvPolynomial` read on underlying elements. -/
+/-- The comparison of `Symⁿ(M)` with homogeneous polynomials is `SymmetricAlgebra.equivMvPolynomial`
+on elements. -/
 theorem coe_symmetricPowerEquivHomogeneousSubmodule_apply {κ : Type*} (b : Module.Basis κ R M)
     (n : ℕ) (x : symmetricPower n R M) :
     ((symmetricPowerEquivHomogeneousSubmodule b n x :
@@ -102,9 +62,7 @@ theorem coe_symmetricPowerEquivHomogeneousSubmodule_apply {κ : Type*} (b : Modu
       SymmetricAlgebra.equivMvPolynomial b (x : SymmetricAlgebra R M) :=
   rfl
 
-/-- **The degree-`0` part of the comparison.** The inverse comparison carries the constant
-polynomial `C r` to the scalar multiple `r • 1` of the unit of the symmetric algebra, which is
-the image of `r` under the structure map. -/
+/-- In degree `0` the inverse comparison sends the constant polynomial `C r` to `r • 1`. -/
 theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm_C {κ : Type*} (b : Module.Basis κ R M)
     (r : R) :
     (((symmetricPowerEquivHomogeneousSubmodule b 0).symm
@@ -119,9 +77,8 @@ theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm_C {κ : Type*} (b : Mod
   change (MvPolynomial.C r : MvPolynomial κ R) = _
   rw [map_smul, map_one, ← Algebra.algebraMap_eq_smul_one, MvPolynomial.algebraMap_eq]
 
-/-- **The monomial formula for the basis of a symmetric power.** For a basis `b` of `M` and a
-multidegree `d` of total degree `n`, the basis element `SymPow.basisSymmetricPower b n d` is the
-monomial `∏ i ∈ d.support, (ι (b i)) ^ d i` in `SymmetricAlgebra R M`. -/
+/-- The basis element of `Symⁿ(M)` of exponent `d` is the monomial
+`∏ i ∈ d.support, ι (b i) ^ d i`. -/
 theorem coe_basisSymmetricPower_apply {κ : Type*} (b : Module.Basis κ R M) (n : ℕ)
     (d : {d : κ →₀ ℕ | d.degree = n}) :
     ((basisSymmetricPower b n d : symmetricPower n R M) : SymmetricAlgebra R M) =
@@ -135,5 +92,3 @@ theorem coe_basisSymmetricPower_apply {κ : Type*} (b : Module.Basis κ R M) (n 
     MvPolynomial.coe_basisHomogeneousSubmodule_apply]
 
 end SymPow
-
-end

@@ -2,43 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleToposDerivedCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SpaceDerivedCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullback
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SpaceDerivedCategory
 
 /-!
-# `D(𝒪_X)` on the small étale ringed topos, and its bridge to `spaceDerivedCategory`
+# The derived category of modules on the small étale ringed topos
 
-For an algebraic space `X` the derived category of `𝒪_X`-modules has two spellings in the
-library, definitionally equal:
-
-* `AlgebraicGeometry.Space.spaceDerivedCategory X`, on the modules
-  `AlgebraicGeometry.Space.Modules X.1 X.2` over the ring sheaf of the small étale ringed
-  *site*, which is the user-facing spelling of the statements about `D(𝒪_X)`;
-* `AlgebraicGeometry.Space.smallEtaleToposDerivedCategory X`, on the sheaves of modules over
-  `AlgebraicGeometry.Space.ringedToposStructureRingSheaf X`, the ring sheaf of the small étale
-  ringed *topos*: the spelling the derived pullbacks, direct images, tensor products and base
-  change maps of algebraic spaces are stated with.
-
-Each crossing between the two spellings is checked cheaply on its own, but a term that crosses
-them at many implicit positions can make definitional unfolding blow up. Lemmas about those
-derived functors should therefore be stated in the topos spelling, and statements in the
-user-facing spelling should cross to it only through the named identity functors of this file.
+The derived category $D(\mathcal O_X)$ of an algebraic space $X$ is defined with the small étale
+ringed site. The derived category of the modules on the small étale ringed topos is the same
+category.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleToposDerivedCategory X`, with its abelian structure and model
-  `toposModulesAbelian X`, `toposHasDerivedCategory X` as terms.
-* `AlgebraicGeometry.Space.spaceToToposDerived X`, `AlgebraicGeometry.Space.toposToSpaceDerived X`:
-  the identity functors between the two spellings.
+* `AlgebraicGeometry.Space.smallEtaleToposDerivedCategory`: the derived category of the modules on
+  the small étale ringed topos.
+* `AlgebraicGeometry.Space.spaceToToposDerived`: the identity functor between the two forms.
 
-## Main results
+## References
 
-* `…spaceToToposDerived_obj`, `…spaceToToposDerived_map`, `…toposToSpaceDerived_obj`,
-  `…toposToSpaceDerived_map`: they are the identity on objects and morphisms.
+* [Stacks Project, Tag 08GK](https://stacks.math.columbia.edu/tag/08GK)
 -/
 
 @[expose] public noncomputable section
@@ -51,42 +38,41 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The abelian structure of the sheaves of modules over the ring sheaf of the small étale ringed
-topos of `X`, as a term. -/
+/-- The abelian structure on the modules on the small étale ringed topos of $X$. It is an
+abbreviation, so that it agrees with the instance. -/
 abbrev toposModulesAbelian (X : AlgebraicSpaces B S hS) :
     Abelian (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
   SheafOfModules.instAbelian _
 
-/-- The standard model of the derived category of those sheaves of modules, as a term. -/
+/-- The standard derived category of the modules on the small étale ringed topos of $X$. It is an
+abbreviation, so that it agrees with the instance. -/
 abbrev toposHasDerivedCategory (X : AlgebraicSpaces B S hS) :
     @HasDerivedCategory.{u + 1} (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _
       (toposModulesAbelian X) :=
   @HasDerivedCategory.standard _ _ (toposModulesAbelian X)
 
-/-- **`D(𝒪_X)` on the small étale ringed topos of `X`**, at the standard model: the derived
-category of sheaves of modules over `AlgebraicGeometry.Space.ringedToposStructureRingSheaf X`. -/
+/-- The derived category of the modules on the small étale ringed topos of $X$. It is an
+abbreviation, so that the triangulated structure is found. -/
 abbrev smallEtaleToposDerivedCategory (X : AlgebraicSpaces B S hS) :=
   @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _
     (toposModulesAbelian X) (toposHasDerivedCategory X)
 
-/-- The identity functor from the site spelling `spaceDerivedCategory X` to the topos spelling
-`smallEtaleToposDerivedCategory X`. -/
+/-- The identity functor from $D(\mathcal O_X)$ on the small étale ringed site to $D(\mathcal O_X)$
+on the small étale ringed topos. -/
 def spaceToToposDerived (X : AlgebraicSpaces B S hS) :
     spaceDerivedCategory B S hS X ⥤ smallEtaleToposDerivedCategory X :=
   𝟭 _
 
-/-- `spaceToToposDerived X` is the identity on objects. -/
+/-- The functor `spaceToToposDerived` is the identity on objects. -/
 @[simp]
 theorem spaceToToposDerived_obj (X : AlgebraicSpaces B S hS) (E : spaceDerivedCategory B S hS X) :
     (spaceToToposDerived X).obj E = E :=
   rfl
 
-/-- `spaceToToposDerived X` is the identity on morphisms. -/
+/-- The functor `spaceToToposDerived` is the identity on morphisms. -/
 @[simp]
 theorem spaceToToposDerived_map (X : AlgebraicSpaces B S hS) {E E' : spaceDerivedCategory B S hS X}
     (φ : E ⟶ E') : (spaceToToposDerived X).map φ = φ :=
   rfl
 
 end AlgebraicGeometry.Space
-
-end

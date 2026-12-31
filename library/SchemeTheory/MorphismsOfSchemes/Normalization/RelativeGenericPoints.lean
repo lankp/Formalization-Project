@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/RelativeGenericPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -13,21 +13,9 @@ public import SchemeTheory.MorphismsOfSchemes.Dominant.GenericPoints
 /-!
 # Generic points of a relative normalization
 
-For a quasi-compact and quasi-separated morphism of schemes, every generic point of an
-irreducible component of the relative normalization comes from a generic point of an irreducible
-component of the source.
-
-## Main results
-
-* `AlgebraicGeometry.exists_genericPoint_irreducibleComponent_mapping_to` lifts a generic point
-  of an irreducible component through the canonical map to the relative normalization.
-
-## Implementation notes
-
-The irreducible components are represented as members of `irreducibleComponents`, and being
-their generic points is expressed by `IsGenericPoint`. The equality in the conclusion records
-the canonical map `AlgebraicGeometry.Scheme.Hom.toNormalization` rather than merely membership
-in its range.
+* `AlgebraicGeometry.exists_genericPoint_irreducibleComponent_mapping_to`: for a quasi-compact and
+  quasi-separated morphism of schemes, every generic point of an irreducible component of the
+  relative normalization is the image of a generic point of an irreducible component of the source.
 
 ## References
 
@@ -42,8 +30,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every generic point of an irreducible component of the relative normalization of the target
-in the source is the image of a generic point of an irreducible component of the source. -/
+/-- **Stacks 0AXP.** Every generic point of an irreducible component of the relative normalization
+is the image of a generic point of an irreducible component of the source. -/
 @[stacks 0AXP]
 public theorem exists_genericPoint_irreducibleComponent_mapping_to
     {X Y : Scheme.{u}} (f : Y ⟶ X) [QuasiCompact f] [QuasiSeparated f]

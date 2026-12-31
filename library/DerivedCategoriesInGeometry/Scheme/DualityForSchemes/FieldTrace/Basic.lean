@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.FieldTrace.Defs
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GenericTrace.Basic
 public import Preliminaries.Tags.Attribute

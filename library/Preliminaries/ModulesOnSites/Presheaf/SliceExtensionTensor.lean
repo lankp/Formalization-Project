@@ -2,59 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SliceExtensionTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.DirectSum.TensorProduct
 public import Preliminaries.ModulesOnSites.Flat
 public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionFormula
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 
 /-!
-# Extension from a slice, as a direct sum, and its tensor product
+# The direct sum model of the extension by zero, and tensor products
 
-Let `O` be a presheaf of commutative rings on a category `C` and let `U` be an object of `C`.
-This file builds extension of presheaves of modules from the slice `C/U` directly out of the
-objectwise direct sum of
-`library/Preliminaries/ModulesOnSites/Presheaf/SliceExtensionFormula.lean` — rather than as
-the left Kan extension — and proves that it commutes with tensoring by a presheaf of modules
-on `C`:
-
-`j_{U!} G ⊗ F ≅ j_{U!} (G ⊗ j_U^* F)`.
-
-Objectwise this is the distributivity of the tensor product over a direct sum,
-`TensorProduct.directSumLeft`, the direct sum being the one of the extension formula.
+Let `O` be a presheaf of commutative rings on a category and `U` an object.
 
 ## Main definitions
 
-* `DCAG.Sites.OverModules.FormulaExtension.extensionFunctor`: extension from `C/U`, as the
-  concrete direct sum of the extension formula.
-* `DCAG.Sites.OverModules.FormulaExtension.extensionAdjunction`: it is left adjoint to
-  restriction along `Over.forget U`.
-* `DCAG.Sites.OverModules.FormulaExtension.formulaι`: the inclusion of the summand indexed
-  by `φ : X ⟶ U`, with its scalar ring and its target spelled as the value of the extension.
-
-## Main results
-
-* `DCAG.Sites.OverModules.FormulaExtension.extensionTensorIso`: the comparison isomorphism
-  above, as a natural isomorphism of functors.
-* `DCAG.Sites.OverModules.FormulaExtension.extensionTensorObjIso_hom_formulaι`: its value on
-  a pure tensor of an element of one summand, which is what a consumer computing with it needs.
-
-## Universes
-
-Every universe is free: the objects of `C` lie in `u`, its morphisms in `v`, the sections of
-`O` in `w`, and the modules in `max v m`. The module universe has to contain `v` because the
-direct sum is indexed by the arrows `X ⟶ U`, and it need contain nothing else — in particular
-not the universe `u` of the objects of the site, which is what lets these constructions be
-used on the small étale site of an algebraic space, an
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`.
-
-`library/Preliminaries/ModulesOnSites/Localization/FlatRestriction.lean` is the single-universe
-instance of this file, and uses it: the comparison isomorphism is the presheaf-level half of
-its proof of Stacks 0E8J, whose sheaf level is pinned to one universe by the reflection of
-exactness it runs through.
+* `DCAG.Sites.OverModules.FormulaExtension.extensionFunctor`: extension by zero from the slice over
+  `U`, by direct sums.
+* `DCAG.Sites.OverModules.FormulaExtension.extensionAdjunction`: it is left adjoint to restriction.
+* `DCAG.Sites.OverModules.FormulaExtension.extensionTensorIso`: the isomorphism `j_{U!}G ⊗ F ≅
+  j_{U!}(G ⊗ F|_U)`, natural in `G`.
 
 ## References
 
@@ -77,10 +45,7 @@ variable {C : Type u} [Category.{v} C]
 
 attribute [local instance] Classical.decEq
 
-/-- The restriction map on a single summand, with the scalar rings spelled at the two
-objects of `Cᵒᵖ` the restriction runs between, and the summand inclusions as the linear
-`DirectSum.lof` rather than the additive `DirectSum.of`.  Both changes are there so that the
-`rw`s at the use sites match without a transparency option. -/
+/-- The restriction map on the summand of a morphism to `U`. -/
 lemma extensionFormulaMap_lof (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
     (G : PresheafOfModules.{max v m} (overRingPresheaf O U))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) (φ : X.unop ⟶ U) (ψ : Y.unop ⟶ U) (h : f.unop ≫ φ = ψ)
@@ -93,9 +58,8 @@ lemma extensionFormulaMap_lof (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
         (G.restrictₛₗ (Over.homMk f.unop h : Over.mk ψ ⟶ Over.mk φ).op y) :=
   extensionFormulaMap_of_hom O U G f.unop ψ φ h y
 
-/-- The family of components of a descent map out of the formula object, with the scalar ring
-and the target spelled at `X` rather than at the slice object `Over.mk φ`.  Naming the family
-with that result type is what lets `DirectSum.toModule_lof` apply at the use sites. -/
+/-- The maps from the summands of the extension by zero of `G` to `N(X)` of a morphism from `G` to
+the restriction of `N`. -/
 noncomputable def descFamily {O : Cᵒᵖ ⥤ RingCat.{w}} {U : C}
     {G : PresheafOfModules.{max v m} (overRingPresheaf O U)} {H : PresheafOfModules.{max v m} O}
     (f : G ⟶ (PresheafOfModules.pushforward₀ (Over.forget U) O).obj H) (X : Cᵒᵖ)
@@ -158,8 +122,7 @@ noncomputable def extensionHomEquiv (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
         (PresheafOfModules.pushforward₀ (Over.forget U) O).map f) X))
       (DirectSum.lof (O.obj X) _
         (extensionFormulaSummands.{v, u, w, m} O U G X.unop) φ y) = _
-    rw [DirectSum.toModule_lof]
-    rfl
+    exact (DirectSum.toModule_lof ..)
   right_inv f := by
     ext X : 1
     apply ModuleCat.hom_ext
@@ -169,8 +132,7 @@ noncomputable def extensionHomEquiv (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
       (descFamily f (op X.unop.left)))
       (DirectSum.lof (O.obj (op X.unop.left)) _
         (extensionFormulaSummands.{v, u, w, m} O U G X.unop.left) X.unop.hom x) = _
-    rw [DirectSum.toModule_lof]
-    rfl
+    exact (DirectSum.toModule_lof ..)
 
 /-- The adjunction bijection is natural in the target. -/
 lemma extensionHomEquiv_naturality (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
@@ -191,9 +153,8 @@ noncomputable def extensionAdjunction (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C) :
     extensionFunctor O U ⊣ PresheafOfModules.pushforward₀ (Over.forget U) O :=
   Adjunction.adjunctionOfEquivLeft (extensionHomEquiv O U) (extensionHomEquiv_naturality O U)
 
-/-- The inclusion of the summand indexed by `φ` into the value at `X` of the extension of
-`G`, with its scalar ring and its target spelled as that value: the identification of the
-extension with the direct sum of the formula is discharged once, here. -/
+/-- The inclusion of the summand of `φ` into the sections over `X` of the extension by zero of `G`.
+-/
 noncomputable def formulaι (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
     (G : PresheafOfModules.{max v m} (overRingPresheaf O U)) (X : Cᵒᵖ) (φ : X.unop ⟶ U) :
     extensionFormulaSummands.{v, u, w, m} O U G X.unop φ →ₗ[O.obj X]
@@ -210,8 +171,7 @@ lemma extensionFunctor_map_lof (O : Cᵒᵖ ⥤ RingCat.{w}) (U : C)
   change (DirectSum.toModule (O.obj X) (X.unop ⟶ U) (((extensionFunctor O U).obj H).obj X)
     (fun ψ => (formulaι O U H X ψ).comp (f.app (op (Over.mk ψ))).hom))
       (DirectSum.lof (O.obj X) _ _ φ x) = _
-  rw [DirectSum.toModule_lof]
-  rfl
+  exact (DirectSum.toModule_lof ..)
 
 section Tensor
 
@@ -229,9 +189,8 @@ noncomputable abbrev tensorPullback
   (presheafTensorRight (O := (Over.forget U).op ⋙ O)
     ((PresheafOfModules.pushforward₀ (Over.forget U) (ringPresheaf O)).obj F)).obj G
 
-/-- The naturality square of `extensionTensorObjIso`, evaluated on a pure tensor of an
-element of one summand.  Stated as its own lemma, with every scalar ring written out, so that
-it can be closed by rewriting rather than through the coercions of the two tensor products. -/
+/-- The naturality square of `extensionTensorObjIso`, evaluated on a pure tensor of an element of
+one summand. -/
 lemma extensionTensor_naturality_lof
     (F : PresheafOfModules.{max v m} (ringPresheaf O))
     (G : PresheafOfModules.{max v m} (overRingPresheaf (ringPresheaf O) U))

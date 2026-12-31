@@ -2,68 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasiCoherent/Extend/GraphKernel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import SchemeTheory.PropertiesOfSchemes.GabberResult.Abelian
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFree
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Preliminaries.CohomologyOfSheaves.RestrictExact
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.PropertiesOfSchemes.GabberResult.Abelian
+public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 
 /-!
 # Graph kernels along a quasi-compact open immersion
 
-Let `j : U ⟶ X` be a quasi-compact open immersion of schemes, let `F` be a module on `X`, let
-`G` be a module on `U` and let `φ : G ⟶ j^*F`. The *graph kernel* of `φ` is the kernel of
-`F ⊞ j_*G ⟶ j_*j^*F`, `(a, b) ↦ η_F a - j_*φ b`, where `η` is the unit of `j^* ⊣ j_*`. It is a
-module on `X` whose inverse image along `j` is canonically `G`, by way of the graph
-`b ↦ (φ b, b)`, and it is quasi-coherent as soon as `F` and `G` are. This is the construction
-behind the two extension statements of Stacks Tag 01PE that carry a morphism: a morphism into
-`j^*F`, and a quasi-coherent submodule of `j^*F`.
+Let `j : U ⟶ X` be an open immersion of schemes, `F` a module on `X`, `G` a module on `U` and
+`φ : G ⟶ j^*F` a morphism. The *graph kernel* of `φ` is the kernel of `F ⊞ j_*G ⟶ j_*j^*F`,
+`(a, b) ↦ η a - j_*φ b`, where `η` is the unit of `j^* ⊣ j_*`. Its restriction to `U` is `G`, and it
+is quasi-coherent when `j` is quasi-compact and `F` and `G` are quasi-coherent.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.graphKernelMap` is the map `F ⊞ j_*G ⟶ j_*j^*F` whose kernel
-  is taken.
-* `AlgebraicGeometry.Scheme.Modules.graphKernel` is its kernel, and
-  `AlgebraicGeometry.Scheme.Modules.graphKernelProjection` is the induced map to `F`.
-* `CategoryTheory.Limits.kernelBiprodDescIdNegIso` is the underlying categorical fact: the graph
-  of `f : B ⟶ A` identifies `B` with the kernel of `A ⊞ B ⟶ A`, `(a, b) ↦ a - f b`.
+* `AlgebraicGeometry.Scheme.Modules.graphKernel`: the graph kernel.
+* `AlgebraicGeometry.Scheme.Modules.graphKernelProjection`: its projection to `F`.
+* `CategoryTheory.Limits.kernelBiprodDescIdNegIso`: the graph of `f : B ⟶ A` identifies `B` with the
+  kernel of `A ⊞ B ⟶ A`, `(a, b) ↦ a - f b`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Modules.graphKernel_isQuasicoherent`: the graph kernel of a map
-  between quasi-coherent modules is quasi-coherent.
-* `AlgebraicGeometry.Scheme.Modules.graphKernelPullbackIso` identifies `j^*` of the graph kernel
-  with `G`, and `AlgebraicGeometry.Scheme.Modules.graphKernelPullbackIso_hom_comp` says that
-  under that identification `j^*` of the projection to `F` is `φ`.
-* `AlgebraicGeometry.Scheme.Modules.graphKernelProjection_mono`: the projection is a
-  monomorphism whenever `φ` is.
-
-## Implementation notes
-
-Quasi-coherence of the graph kernel needs no local computation: pushforward along a
-quasi-compact open immersion preserves quasi-coherence (Tag 01LC,
-`AlgebraicGeometry.pushforward_isQuasicoherent`), inverse image preserves it along any morphism
-(Tag 01BG, `DCAG.Modules.isQuasicoherent_pullback`), a biproduct of quasi-coherent modules is
-quasi-coherent (Tag 01BF, here in the scheme-level form
-`AlgebraicGeometry.isQuasicoherent_binaryProduct`), and a kernel of a map of quasi-coherent
-modules is quasi-coherent
-(`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`). So the instance is one
-`inferInstanceAs`.
-
-`graphKernel` carries `@[implicit_reducible]`, which is what lets the identification of
-`(pullback j).obj (graphKernel j F G φ)` with `(pullback j).obj (kernel (graphKernelMap j F G φ))`
-happen inside a definitional-equality check while leaving `graphKernel` folded for `simp`; the
-composite isomorphism `graphKernelPullbackIso` does not elaborate without it.
+* `AlgebraicGeometry.Scheme.Modules.graphKernel_isQuasicoherent`: the graph kernel is
+  quasi-coherent.
+* `AlgebraicGeometry.Scheme.Modules.graphKernelPullbackIso`: the restriction of the graph kernel to
+  `U` is `G`; by `AlgebraicGeometry.Scheme.Modules.graphKernelPullbackIso_hom_comp` the projection
+  restricts to `φ`.
+* `AlgebraicGeometry.Scheme.Modules.graphKernelProjection_mono`: the projection is a monomorphism
+  when `φ` is.
 
 ## References
 
@@ -98,7 +86,8 @@ def kernelBiprodDescIdNegIso {A B : C} (f : B ⟶ A)
     rw [← Category.assoc, kernel.lift_ι]
     simp
 
-/-- The kernel inclusion of `biprod.desc f g` satisfies `ι ≫ fst ≫ f + ι ≫ snd ≫ g = 0`. -/
+/-- The two components of the kernel of `biprod.desc f g`, followed by `f` and `g`, have sum zero.
+-/
 lemma kernel_ι_comp_biprod_desc_add {A B W : C} (f : A ⟶ W) (g : B ⟶ W)
     [HasKernel (biprod.desc f g)] :
     kernel.ι (biprod.desc f g) ≫ biprod.fst ≫ f +
@@ -127,12 +116,14 @@ instance isQuasicoherent_biprod {X : Scheme.{u}} (M N : X.Modules)
 variable {U X : Scheme.{u}} (j : U ⟶ X) (F : X.Modules) (G : U.Modules)
   (φ : G ⟶ (pullback j).obj F)
 
-/-- The unit on `F` minus the pushforward of `φ` on the second summand. -/
+/-- The morphism `F ⊞ j_*G ⟶ j_*j^*F`, `(a, b) ↦ η a - j_*φ b`, where `η` is the unit of `j^* ⊣
+j_*`. -/
 def graphKernelMap :
     F ⊞ (pushforward j).obj G ⟶ (pushforward j).obj ((pullback j).obj F) :=
   biprod.desc ((pullbackPushforwardAdjunction j).unit.app F) (-(pushforward j).map φ)
 
-/-- The graph kernel extending `G` across the open immersion. -/
+/-- The graph kernel of `φ : G ⟶ j^*F`: the kernel of `F ⊞ j_*G ⟶ j_*j^*F`, `(a, b) ↦ η a - j_*φ b`.
+-/
 @[implicit_reducible]
 def graphKernel : X.Modules := kernel (graphKernelMap j F G φ)
 
@@ -140,7 +131,8 @@ def graphKernel : X.Modules := kernel (graphKernelMap j F G φ)
 def graphKernelProjection : graphKernel j F G φ ⟶ F :=
   kernel.ι (graphKernelMap j F G φ) ≫ biprod.fst
 
-/-- The two components of a section of the graph kernel determine each other. -/
+/-- On the graph kernel, the first component followed by the unit equals the second component
+followed by `j_*φ`. -/
 lemma graphKernel_ι_comp_fst_unit :
     kernel.ι (graphKernelMap j F G φ) ≫ biprod.fst ≫
         (pullbackPushforwardAdjunction j).unit.app F =
@@ -166,18 +158,18 @@ instance pullbackPushforwardAdjunction_counit_isIso [IsOpenImmersion j] :
     IsIso (pullbackPushforwardAdjunction j).counit :=
   Adjunction.counit_isIso_of_R_fully_faithful _
 
-/-- Inverse image along an open immersion preserves binary biproducts. -/
-instance pullback_preservesBinaryBiproducts [IsOpenImmersion j] :
+/-- Inverse image preserves binary biproducts. -/
+instance pullback_preservesBinaryBiproducts :
     PreservesBinaryBiproducts (pullback j) :=
   preservesBinaryBiproducts_of_preservesBinaryCoproducts _
 
-/-- The pullback of `F ⊞ j_*G` splits as `j^*F ⊞ G`. -/
+/-- For an open immersion `j`, the pullback of `F ⊞ j_*G` is `j^*F ⊞ G`. -/
 def graphKernelSourceIso [IsOpenImmersion j] :
     (pullback j).obj (F ⊞ (pushforward j).obj G) ≅ (pullback j).obj F ⊞ G :=
   (pullback j).mapBiprod F ((pushforward j).obj G) ≪≫
     biprod.mapIso (Iso.refl _) (asIso ((pullbackPushforwardAdjunction j).counit.app G))
 
-/-- The counit at `j^*F`, identifying `j^*j_*j^*F` with `j^*F`. -/
+/-- For an open immersion `j`, the counit is an isomorphism from `j^*j_*j^*F` to `j^*F`. -/
 def graphKernelTargetIso [IsOpenImmersion j] :
     (pullback j).obj ((pushforward j).obj ((pullback j).obj F)) ≅ (pullback j).obj F :=
   asIso ((pullbackPushforwardAdjunction j).counit.app ((pullback j).obj F))
@@ -203,7 +195,7 @@ lemma graphKernelSourceIso_inv_inr [IsOpenImmersion j] :
       inv ((pullbackPushforwardAdjunction j).counit.app G) ≫ (pullback j).map biprod.inr := by
   rw [graphKernelSourceIso, Iso.trans_inv, biprod.mapIso_inv, ← Category.assoc, biprod.inr_map,
     Category.assoc]
-  exact congrArg (fun x => inv ((pullbackPushforwardAdjunction j).counit.app G) ≫ x)
+  exact congrArg (fun x ↦ inv ((pullbackPushforwardAdjunction j).counit.app G) ≫ x)
     (biprod.inr_desc ((pullback j).map biprod.inl) ((pullback j).map biprod.inr))
 
 /-- The second component of `graphKernelSourceIso` is `j^*` of the second projection followed by
@@ -213,16 +205,17 @@ lemma graphKernelSourceIso_hom_snd [IsOpenImmersion j] :
       (pullback j).map biprod.snd ≫ (pullbackPushforwardAdjunction j).counit.app G := by
   rw [graphKernelSourceIso, Iso.trans_hom, biprod.mapIso_hom, Category.assoc, biprod.map_snd,
     ← Category.assoc]
-  exact congrArg (fun x => x ≫ (pullbackPushforwardAdjunction j).counit.app G)
+  exact congrArg (fun x ↦ x ≫ (pullbackPushforwardAdjunction j).counit.app G)
     (biprod.lift_snd ((pullback j).map biprod.fst) ((pullback j).map biprod.snd))
 
-/-- Naturality of the counit: `φ` and its pushforward agree under the counit. -/
+/-- The counit of `j^* ⊣ j_*` is natural in `φ`. -/
 lemma counit_app_comp [IsOpenImmersion j] :
     (pullbackPushforwardAdjunction j).counit.app G ≫ φ =
       (pullback j).map ((pushforward j).map φ) ≫ (graphKernelTargetIso j F).hom :=
   ((pullbackPushforwardAdjunction j).counit.naturality φ).symm
 
-/-- Under the two identifications, `j^*` of the graph-kernel map is `(a, b) ↦ a - φ b`. -/
+/-- Under the identifications of source and target, the pullback of `graphKernelMap` is `(a, b) ↦ a
+- φ b`. -/
 lemma graphKernelSourceIso_inv_map_comp [IsOpenImmersion j] :
     (graphKernelSourceIso j F G).inv ≫ (pullback j).map (graphKernelMap j F G φ) ≫
         (graphKernelTargetIso j F).hom = biprod.desc (𝟙 ((pullback j).obj F)) (-φ) := by
@@ -251,7 +244,7 @@ lemma graphKernelSourceIso_inv_map_comp [IsOpenImmersion j] :
             rw [← counit_app_comp j F G φ, Preadditive.comp_neg, IsIso.inv_hom_id_assoc]
       _ = biprod.inr ≫ biprod.desc (𝟙 ((pullback j).obj F)) (-φ) := (biprod.inr_desc _ _).symm
 
-/-- The canonical graph identification of the pulled-back kernel with `G`. -/
+/-- The restriction of the graph kernel of `φ : G ⟶ j^*F` along `j` is `G`. -/
 def graphKernelPullbackIso [IsOpenImmersion j] :
     (pullback j).obj (graphKernel j F G φ) ≅ G :=
   PreservesKernel.iso (pullback j) (graphKernelMap j F G φ) ≪≫
@@ -261,7 +254,8 @@ def graphKernelPullbackIso [IsOpenImmersion j] :
       (by rw [← graphKernelSourceIso_inv_map_comp j F G φ, Iso.hom_inv_id_assoc]) ≪≫
     kernelBiprodDescIdNegIso φ
 
-/-- The graph identification is induced by the second projection and the counit. -/
+/-- The isomorphism `graphKernelPullbackIso` is the pullback of the second projection followed by
+the counit. -/
 lemma graphKernelPullbackIso_hom [IsOpenImmersion j] :
     (graphKernelPullbackIso j F G φ).hom =
       (pullback j).map (kernel.ι (graphKernelMap j F G φ) ≫ biprod.snd) ≫
@@ -271,7 +265,7 @@ lemma graphKernelPullbackIso_hom [IsOpenImmersion j] :
     kernelComparison_comp_ι_assoc, graphKernelSourceIso_hom_snd, ← Category.assoc,
     ← Functor.map_comp]
 
-/-- Under the graph identification, the restricted projection is `φ`. -/
+/-- The projection of the graph kernel to `F` restricts to `φ`. -/
 lemma graphKernelPullbackIso_hom_comp [IsOpenImmersion j] :
     (graphKernelPullbackIso j F G φ).hom ≫ φ =
       (pullback j).map (graphKernelProjection j F G φ) := by
@@ -283,11 +277,11 @@ lemma graphKernelPullbackIso_hom_comp [IsOpenImmersion j] :
       (Category.assoc _ _ _).symm,
     Functor.map_comp, Category.assoc, Adjunction.left_triangle_components, Category.comp_id]
 
-/-- Injectivity of `φ` implies injectivity of the graph projection. -/
-instance graphKernelProjection_mono [IsOpenImmersion j] [Mono φ] :
+/-- The projection of the graph kernel to `F` is a monomorphism when `φ` is. -/
+instance graphKernelProjection_mono [Mono φ] :
     Mono (graphKernelProjection j F G φ) := by
   have hmono : Mono ((pushforward j).map φ) := inferInstance
-  refine ⟨fun {Z} a b hab => ?_⟩
+  refine ⟨fun {Z} a b hab ↦ ?_⟩
   have hfst : a ≫ kernel.ι (graphKernelMap j F G φ) ≫ biprod.fst =
       b ≫ kernel.ι (graphKernelMap j F G φ) ≫ biprod.fst := hab
   refine (cancel_mono (kernel.ι (graphKernelMap j F G φ))).1 (biprod.hom_ext _ _ ?_ ?_)
@@ -308,5 +302,3 @@ instance graphKernelProjection_mono [IsOpenImmersion j] [Mono φ] :
           simp only [Category.assoc]
 
 end AlgebraicGeometry.Scheme.Modules
-
-end

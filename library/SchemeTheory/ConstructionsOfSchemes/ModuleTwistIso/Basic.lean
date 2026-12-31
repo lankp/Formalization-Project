@@ -2,66 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleTwistIso/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.GoodOpenClose.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjShifted.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.Basic
 
 /-!
 # The comparison map `M̃ ⊗ 𝒪(nd) → M(nd)~` is an isomorphism on the invertible locus
 
-Let `S` be a graded ring, `X = Proj(S)`, `M` a `ℤ`-graded `S`-module with grading `𝒨`, and `d` a
-natural number. Let `W_d` be the largest open on which every twist `𝒪_X(dn)` is invertible and
-every multiplication map `𝒪_X(dn) ⊗ 𝒪_X(dm) → 𝒪_X(dn + dm)` is an isomorphism. This file proves
-that the canonical comparison
-
-`M̃ ⊗_{𝒪_X} 𝒪_X(dn) ⟶ M(dn)~`
-
-of `DCAG.AlgebraicGeometry.ProjShifted.moduleTwistMap` restricts to an isomorphism on `W_d`,
-for every graded module and every integer `n`.
+Let `S` be a graded ring, `X = Proj(S)`, `M` a `ℤ`-graded `S`-module and `d` a natural number. The
+canonical map `M̃ ⊗ 𝒪_X(dn) ⟶ M(dn)~` restricts to an isomorphism on `W_d`, for every integer `n`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleTwistIso.isIso_stalkFunctor_map_moduleTwist`: at every point of
-  a standard open `D₊(pq)` with `deg p = deg q + d` the comparison is an isomorphism on stalks,
-  with no hypothesis on `d`.
-* `DCAG.AlgebraicGeometry.ModuleTwistIso.bijective_ratioModuleHom`: on every open
-  `W ⊆ D₊(pq)`, multiplication by `(p/q)^n` is a bijection `Γ(W, M̃) → Γ(W, M(nd)~)`.
-
-## Implementation notes
-
-* `attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  DCAG.SheafOfModules.TensorSheafification.structureSheaf` and
-  `attribute [local instance_reducible] ProjectiveSpectrum.top` are needed because the carrier of
-  `Proj 𝒮` is spelled `ProjectiveSpectrum.top 𝒮` by the trivialization machinery and
-  `↥(Proj 𝒮).toRingedSpace` by the tensor machinery. The two spellings are interchangeable by
-  `exact` but not by `rw`.
-* In `bijective_moduleTwistMap_toTensorSheafSection` the left tensor factor is pinned with
-  `(A := moduleSections 𝒮 𝒨 W)`; read off the morphism instead, it becomes
-  `(associatedModuleSheaf 𝒮 𝒨).val.obj (op W)`, and the `Module` instance over
-  `(structureSheaf 𝒮).obj.obj (op W)` is then not found.
-* `SetLike.GradedSMul.smul_mem` is given `(A := 𝒮) (B := 𝒨)` explicitly in `ratioInvSMul_mem`:
-  its membership hypothesis is about `shiftedGrading 𝒨 c`, and with the arguments implicit the
-  elaborator reads the family off that hypothesis.
-* In `isIso_stalkFunctor_map_moduleTwist` the `Functor.map_comp` and `isIso_comp_left_iff` steps
-  are given as explicit terms with the `IsIso` instance supplied positionally, because instance
-  search does not see through the abbreviations `modulePreTensor`, `moduleUnitAb` and
-  `moduleTwistAb`.
-* The twist index is carried as a variable `c` with the hypothesis `n * d = c`: the statement
-  writes `d * n` while the trivialization is indexed by `n * d`, and the two are equal only
-  propositionally in `ℤ`.
-* The `VAdd ℕ ℤ` action is the scoped `DCAG.GradedLocalization.instVAddNatInt`, the one
-  `DCAG.AlgebraicGeometry.ProjShifted.moduleTwistMap` is stated with.
-* The positivity hypothesis `0 < d` of `moduleTwistMap_isIso_on_whereInvertible` is not used.
-* Local freeness of rank one of `𝒪(1)` at a point does not place that point in the ratio locus:
-  for `S = k[α, β]` with `deg α = 1`, `deg β = 2` and `x` the homogeneous prime `(α)`, the stalk
-  of `𝒪(1)` at `x` is free of rank one over the local ring — every homogeneous element of odd
-  degree is divisible by `α`, every one outside `(α)` has even degree, and `S` is a domain —
-  while `x` is not in `ratioLocus 𝒮 1` by parity.
-* The global statement `M̃ ⊗ 𝒪(a) ≅ M(a)~` on all of `Proj S` is false for a general graded ring.
+* `DCAG.AlgebraicGeometry.ModuleTwistIso.isIso_stalkFunctor_map_moduleTwist`: At every point of
+  `D₊(pq)` the comparison map is an isomorphism on stalks.
+* `DCAG.AlgebraicGeometry.ModuleTwistIso.bijective_ratioModuleHom`: On every open `W ⊆ D₊(pq)`,
+  multiplication by the trivializing value `(p/q)^n` is a bijection `Γ(W, M̃) → Γ(W, M(nd)~)`.
 
 ## References
 
@@ -104,8 +64,8 @@ section Abstract
 variable {R A B C : Type*} [CommRing R] [AddCommGroup A] [Module R A]
   [AddCommGroup B] [Module R B]
 
-/-- A map out of `A ⊗ B` is bijective as soon as `B` is free of rank one and tensoring with its
-generator is a bijection `A → C`. -/
+/-- A map out of `A ⊗ B` is bijective if `B` is free of rank one and tensoring with its generator is
+a bijection `A → C`. -/
 lemma bijective_of_tmul_right_generator (eB : R ≃ₗ[R] B) (h : A ⊗[R] B → C) (g : A → C)
     (hg : ∀ x : A, h (x ⊗ₜ[R] eB 1) = g x) (hbij : Function.Bijective g) :
     Function.Bijective h := by
@@ -127,9 +87,9 @@ end Abstract
 
 /-! ### The pointwise formula for the comparison map -/
 
-/-- The localization of the right unitor `M ⊗_S S → M`, read through the identification of the
-localization of a tensor product with the tensor product of the localizations, is the action of
-the second local value on the first. -/
+/-- The localization of the right unitor `M ⊗_S S → M` is the action of the second local value on
+the first, under the identification of the localization of a tensor product with the tensor product
+of the localizations. -/
 lemma map_rid_tensorLocalization (P : Submonoid S) (u : LocalizedModule P M)
     (v : LocalizedModule P S) :
     LocalizedModule.map P (TensorProduct.rid S M).toLinearMap
@@ -143,9 +103,8 @@ lemma map_rid_tensorLocalization (P : Submonoid S) (u : LocalizedModule P M)
         LinearEquiv.coe_coe, TensorProduct.rid_tmul, mul_comm s t]
       exact (LocalizedModule.mk_smul_mk y x t s).symm
 
-/-- The comparison map `M̃ ⊗ 𝒪(a) → M(a)~` sends the image of a pure tensor of honest sections
-to the section whose value at each point is the local value of the twist acting on the local
-value of the module section. -/
+/-- The map `M̃ ⊗ 𝒪(a) → M(a)~` sends the image of a pure tensor `m ⊗ s` of sections to the section
+whose value at each point is the value of `s` acting on that of `m`. -/
 lemma moduleTwistMap_tmul (a : ℤ) (W : Opens (ProjectiveSpectrum.top 𝒮))
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W)
     (ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 a) W) (x : W) :
@@ -154,7 +113,7 @@ lemma moduleTwistMap_tmul (a : ℤ) (W : Opens (ProjectiveSpectrum.top 𝒮))
         𝒮).toRingedSpace
         (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 a) (op W) (ς ⊗ₜ[_] ϑ))).1 x)
       = ϑ.1 x • ς.1 x := by
-  let _ := tensorGrading_decomposition (S := S) 𝒮 𝒨 (twistGrading (S := S) 𝒮 a)
+  let _ := tensorGradingDecomposition (S := S) 𝒮 𝒨 (twistGrading (S := S) 𝒮 a)
   let _ := tensorGrading_gradedSMul (S := S) 𝒮 𝒨 (twistGrading (S := S) 𝒮 a)
   have hcomp : ((moduleTwistMap 𝒮 𝒨 a).val.app (op W)).hom
       (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
@@ -187,9 +146,8 @@ lemma moduleTwistMap_tmul (a : ℤ) (W : Opens (ProjectiveSpectrum.top 𝒮))
 
 variable {p q : S} {e d : ℕ}
 
-/-- The index identity behind the module trivialization: multiplying by `(p/q)^n` turns a local
-fraction of `M̃` of degrees `(k, k)` into one of degrees `(numDeg + k, denDeg + k)`, and
-`denDeg + k` in the shifted grading is exactly `numDeg + k`. -/
+/-- The degrees of a local fraction of `M̃` of degrees `(k, k)` after multiplication by `(p/q)^n`:
+the degree `denDeg + k` in the shifted grading is `numDeg + k`. -/
 lemma shift_index_eq {n c : ℤ} (hc : (n : ℤ) * d = c) (k : ℕ) :
     ((denDeg e d n + k : ℕ) : ℤ) + c = ((numDeg e d n : ℕ) : ℤ) + (k : ℤ) := by
   have h := denDeg_add_mul e d n
@@ -198,7 +156,7 @@ lemma shift_index_eq {n c : ℤ} (hc : (n : ℤ) * d = c) (k : ℕ) :
   linarith
 
 /-- Multiplying a section of `𝒩₁~` by the local value of `a / b`, where `b ∈ 𝒮 j` is invertible at
-every point of `W` and `a` carries `𝒩₁ k` into `𝒩₂ (j + k)`, gives a section of `𝒩₂~`. -/
+every point of `W` and `a` sends `𝒩₁ k` into `𝒩₂ (j + k)`, gives a section of `𝒩₂~`. -/
 private lemma smul_mk_mem_moduleSections (𝒩₁ 𝒩₂ : ℤ → τ) [SetLike.GradedSMul 𝒮 𝒩₁]
     [SetLike.GradedSMul 𝒮 𝒩₂] {W : Opens (ProjectiveSpectrum.top 𝒮)} {a b : S} {j : ℕ}
     (hb : b ∈ 𝒮 j) (hbW : ∀ x : W, b ∈ x.1.asHomogeneousIdeal.toIdeal.primeCompl)
@@ -206,11 +164,11 @@ private lemma smul_mk_mem_moduleSections (𝒩₁ 𝒩₂ : ℤ → τ) [SetLike
     (f : ∀ x : W, Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl)
     (hf : ∀ x, f x = Localization.mk a ⟨b, hbW x⟩)
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₁ W) :
-    (fun x => f x • ς.1 x) ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₂ W := by
+    (fun x ↦ f x • ς.1 x) ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩₂ W := by
   intro x
   obtain ⟨V, hxV, i, k, m, s, hm, hs, hn, hy⟩ := ς.2 x
   refine ⟨V, hxV, i, j + k, a • m, b * s, ha k m hm, SetLike.mul_mem_graded hb hs,
-    fun y => y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hbW (i y)) (hn y), fun y => ?_⟩
+    fun y ↦ y.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hbW (i y)) (hn y), fun y ↦ ?_⟩
   have hy' : ς.1 (i y) = LocalizedModule.mk m ⟨s, hn y⟩ := hy y
   change f (i y) • ς.1 (i y) = _
   rw [hy', hf]
@@ -223,14 +181,14 @@ lemma ratioSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} (h
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W) :
-    (fun x => ratioFun 𝒮 n hW x • ς.1 x) ∈
+    (fun x ↦ ratioFun 𝒮 n hW x • ς.1 x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W :=
   smul_mk_mem_moduleSections 𝒮 𝒨 _ (ratioDen_mem 𝒮 hp hq n)
-    (fun x => denMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm => by
+    (fun x ↦ denMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm ↦ by
       have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (ratioNum_mem 𝒮 hp hq n) hm
       change _ ∈ 𝒨 (((denDeg e d n + k : ℕ) : ℤ) + c)
       rw [shift_index_eq (d := d) hc k]
-      exact hsm) _ (fun _ => rfl) ς
+      exact hsm) _ (fun _ ↦ rfl) ς
 
 omit [DirectSum.Decomposition 𝒨] in
 /-- Multiplying a section of `M(nd)~` by the inverse value `(q/p)^n` gives a section of `M̃`. -/
@@ -238,10 +196,10 @@ lemma ratioInvSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W) :
-    (fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x) ∈
+    (fun x ↦ ratioFunInv 𝒮 n hW x • ϑ.1 x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W :=
   smul_mk_mem_moduleSections 𝒮 _ 𝒨 (ratioNum_mem 𝒮 hp hq n)
-    (fun x => numMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm => by
+    (fun x ↦ numMonomial_mem_primeCompl 𝒮 (hW x.2) n.toNat (-n).toNat) (fun k m hm ↦ by
       have hm' : m ∈ 𝒨 ((k : ℤ) + c) := hm
       have hsm := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := 𝒨) (ratioDen_mem 𝒮 hp hq n) hm'
       change _ ∈ 𝒨 ((numDeg e d n + k : ℕ) : ℤ)
@@ -251,7 +209,7 @@ lemma ratioInvSMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ}
         have h := shift_index_eq (d := d) (e := e) hc k
         push_cast at h ⊢
         linarith]
-      exact hsm) _ (fun _ => rfl) ϑ
+      exact hsm) _ (fun _ ↦ rfl) ϑ
 
 omit [DirectSum.Decomposition 𝒨] in
 /-- On every open `W ⊆ D₊(pq)`, multiplication by the trivializing value `(p/q)^n` is a
@@ -260,16 +218,16 @@ lemma bijective_ratioModuleHom (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n 
     (hc : (n : ℤ) * d = c) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
     Function.Bijective
-      (fun ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W =>
-        (⟨fun x => ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩ :
+      (fun ς : ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W ↦
+        (⟨fun x ↦ ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩ :
           ProjectiveSpectrum.Proj.moduleSections 𝒮 (shiftedGrading 𝒨 c) W)) := by
   refine Function.bijective_iff_has_inverse.mpr
-    ⟨fun ϑ => ⟨fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x,
-      ratioInvSMul_mem 𝒮 𝒨 hp hq hc hW ϑ⟩, fun ς => ?_, fun ϑ => ?_⟩
-  · refine Subtype.ext (funext fun x => ?_)
+    ⟨fun ϑ ↦ ⟨fun x ↦ ratioFunInv 𝒮 n hW x • ϑ.1 x,
+      ratioInvSMul_mem 𝒮 𝒨 hp hq hc hW ϑ⟩, fun ς ↦ ?_, fun ϑ ↦ ?_⟩
+  · refine Subtype.ext (funext fun x ↦ ?_)
     change ratioFunInv 𝒮 n hW x • ratioFun 𝒮 n hW x • ς.1 x = ς.1 x
     rw [smul_smul, mul_comm, ratioFun_mul_inv, one_smul]
-  · refine Subtype.ext (funext fun x => ?_)
+  · refine Subtype.ext (funext fun x ↦ ?_)
     change ratioFun 𝒮 n hW x • ratioFunInv 𝒮 n hW x • ϑ.1 x = ϑ.1 x
     rw [smul_smul, ratioFun_mul_inv, one_smul]
 
@@ -281,7 +239,7 @@ lemma bijective_moduleTwistMap_toTensorSheafSection
     (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} (hc : (n : ℤ) * d = c)
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
-    Function.Bijective (fun z => ((moduleTwistMap 𝒮 𝒨 c).val.app (op W)).hom
+    Function.Bijective (fun z ↦ ((moduleTwistMap 𝒮 𝒨 c).val.app (op W)).hom
       (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection (AlgebraicGeometry.Proj
         𝒮).toRingedSpace
         (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 c) (op W) z)) := by
@@ -289,10 +247,10 @@ lemma bijective_moduleTwistMap_toTensorSheafSection
     TwistTensor.ratioEquiv_one 𝒮 hp hq hc hW
   refine bijective_of_tmul_right_generator
     (A := ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W) (ratioEquiv 𝒮 hp hq hc hW) _
-    (fun ς => ⟨fun x => ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩)
-    (fun ς => ?_) (bijective_ratioModuleHom 𝒮 𝒨 hp hq hc hW)
+    (fun ς ↦ ⟨fun x ↦ ratioFun 𝒮 n hW x • ς.1 x, ratioSMul_mem 𝒮 𝒨 hp hq hc hW ς⟩)
+    (fun ς ↦ ?_) (bijective_ratioModuleHom 𝒮 𝒨 hp hq hc hW)
   rw [hgen]
-  exact Subtype.ext (funext fun x =>
+  exact Subtype.ext (funext fun x ↦
     moduleTwistMap_tmul 𝒮 𝒨 c W ς (ratioSection 𝒮 hp hq hc hW) x)
 
 /-! ### From sections over the opens of `D₊(pq)` to the stalks -/
@@ -305,10 +263,7 @@ noncomputable abbrev modulePreTensor (a : ℤ) :
     𝒮).toRingedSpace).presheaf) ((associatedModuleSheaf 𝒮 𝒨).val) ((twistingSheaf 𝒮 a).val))
 
 /-- On a ringed space, the stalk maps of the unit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` are isomorphisms: that unit is
-Mathlib's sheafification unit followed by isomorphisms
-(`DCAG.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app`), and the stalk maps of
-Mathlib's unit are isomorphisms. -/
+`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` are isomorphisms. -/
 lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit
     (X : AlgebraicGeometry.RingedSpace.{u, u}) (x : X.carrier)
     (P : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf
@@ -329,9 +284,8 @@ lemma isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit
     (DCAG.SheafOfModules.TensorStalkRingedSpace.stalkMap_sheafifyUnit_isIso X x P)
     inferInstance) inferInstance
 
-/-- The unit of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`, the
-sheafification that `sheafTensor` is built from, at that presheaf tensor product, read on the
-underlying presheaves of abelian groups. -/
+/-- The unit of `DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction` at the presheaf tensor
+product, on the underlying presheaves of abelian groups. -/
 noncomputable def moduleUnitAb (a : ℤ) :=
   (PresheafOfModules.toPresheaf (DCAG.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
@@ -342,8 +296,7 @@ noncomputable def moduleUnitAb (a : ℤ) :=
             (AlgebraicGeometry.Proj 𝒮).toRingedSpace) CommRingCat.{u})).unit.app
       (modulePreTensor 𝒮 𝒨 a))
 
-/-- The comparison map `M̃ ⊗ 𝒪(a) → M(a)~`, read on the underlying presheaves of abelian
-groups. -/
+/-- The comparison map `M̃ ⊗ 𝒪(a) → M(a)~`, on the underlying presheaves of abelian groups. -/
 noncomputable def moduleTwistAb (a : ℤ) :=
   (PresheafOfModules.toPresheaf (DCAG.SheafOfModules.TensorStalkRingedSpace.O
     (AlgebraicGeometry.Proj 𝒮).toRingedSpace)).map
@@ -382,5 +335,3 @@ lemma isIso_stalkFunctor_map_moduleTwist (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ �
   exact (@isIso_comp_left_iff _ _ _ _ _ _ _ hηiso).mp h3
 
 end DCAG.AlgebraicGeometry.ModuleTwistIso
-
-end

@@ -6,53 +6,17 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation.Base
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
 public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.Basic
-public import Mathlib.CategoryTheory.Abelian.SerreClass.Basic
-public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Noetherian
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.Coherent
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentWeakSerre
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.CategoryTheory.Abelian.Subcategory
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
-public import Preliminaries.SheavesOfModules.SupportSection
-public import Preliminaries.SheavesOfModules.Exactness
-public import Preliminaries.SheavesOfModules.Support
 public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.Support
-public import Preliminaries.SheavesOfModules.CoherentAbelian.Basic
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Basic
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import SchemeTheory.ChowHomologyAndChernClasses.GysinConstruction.IntegralComponent
-public import SchemeTheory.Divisors.CoherentPullback.Basic
-public import SchemeTheory.MorphismsOfSchemes.F6Rank128.FiberDimension
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Equidimensional
-public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
-public import SchemeTheory.Varieties.Defs.Dimension.Components
-public import Preliminaries.Topology.Dimension.Equidimensional
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import SchemeTheory.ChowHomologyAndChernClasses.RationalEquivalence.FlatPullbackPrincipalDivisor
-public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
 public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Composite
 public import Preliminaries.CommutativeAlgebra.Length.FlatLocalHom
-public import SchemeTheory.Varieties.Defs.Fibre
-public import Mathlib.AlgebraicGeometry.Fiber
-public import SchemeTheory.ChowHomologyAndChernClasses.Setup.Field
-public import SchemeTheory.ChowHomologyAndChernClasses.Vocabulary
-public import SchemeTheory.Varieties.Defs.Dimension.Catenary
-public import SchemeTheory.RelativeCycles.Chow.RelativeCycles.ModuleFamily
-public import SchemeTheory.ChowHomologyAndChernClasses.Setup.JacobsonDimension
-public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypePullbackScheme
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
+public import SchemeTheory.RelativeCycles.ModuleFamily
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
 public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 public import SchemeTheory.Varieties.Defs.Basic
-public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 
 /-!
 # Flat pullback of cycles on varieties

@@ -2,150 +2,109 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/Vanishing/AboveTheDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.EpiMono
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
 public import Mathlib.Algebra.Category.Grp.Ulift
 public import Mathlib.Algebra.Category.Grp.Zero
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-public import Mathlib.CategoryTheory.Sites.ConstantSheaf
-public import Mathlib.CategoryTheory.Sites.LocallyBijective
-public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.CategoryTheory.Abelian.Injective.Ext
+public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
+public import Mathlib.CategoryTheory.Adjunction.Evaluation
+public import Mathlib.CategoryTheory.Monoidal.Mon
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.MayerVietoris
-public import Mathlib.CategoryTheory.Sites.Spaces
-public import Mathlib.CategoryTheory.Sites.Subsheaf
-public import Mathlib.CategoryTheory.Square
-public import Mathlib.RingTheory.KrullDimension.Zero
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Separation.DisjointCover
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Mathlib.Topology.Sheaves.MayerVietoris
 public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Mathlib.Topology.Spectral.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Topology.Separation.DisjointCover
 public import Preliminaries.CohomologyOnSites.HigherDirectImage.CohomologyPresheafLocallyZero
 public import Preliminaries.SitesAndSheaves.GlobalSections.CohomologyAtTheTerminalObject
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.Topology.Dimension.Krull
 public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Preliminaries.Topology.Profinite.Defs
-public import Mathlib.CategoryTheory.Adjunction.Evaluation
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Mathlib.Topology.Sheaves.Forget
-public import Mathlib.Topology.Inseparable
-public import Preliminaries.Topology.Spectral.ConstructibleTopology
 public import Preliminaries.Topology.Spectral.ConstructiblyClosedStable
 public import Preliminaries.Topology.Spectral.LimitGeneralizations
 public import Preliminaries.Topology.Spectral.ProfiniteCharacterization
 import Preliminaries.SitesAndSheaves.LocalImageSheaf
-public import Preliminaries.Topology.Spectral.QuasiCompactOpenInter
 
 /-!
 # Cohomology of a spectral space in degrees above its dimension
 
-Stacks 0A3G asserts, for an abelian sheaf `F` on a spectral space `X` of finite Krull dimension
-`d`, that (1) `H^q(X, F) = 0` for `q > d` and that (2) `H^d(X, F) → H^d(U, F)` is surjective for
-every quasi-compact open `U ⊆ X`. This file proves the part of that statement which does not
-depend on comparing cohomology on `X` with cohomology on an inverse limit of quasi-compact
-opens, namely the implication (2) ⟹ (1) and the case `d = 0`.
-
-The source argues by induction on `d`. Clause (2) in dimension `d` is proved from clause (1) in
-dimensions below `d` by passing to the set `W` of points which specialize into `X ∖ U` without
-lying in it — a spectral space of dimension `< d`, which is what
-`topologicalKrullDim_specGen_sdiff_lt` records — and then transporting a class that dies on `W`
-to a quasi-compact open neighbourhood of `W`. That last transport is Stacks 0A3D, which rests in
-turn on the comparison of cohomology along a cofiltered limit of spectral spaces (Stacks 0A37),
-and it is the one ingredient not available here; see the implementation notes.
+Let `F` be an abelian sheaf on a spectral space `X` of Krull dimension `d`. By [Stacks, Tag 0A3G]
+`H^q(X, F) = 0` for `q > d`, and `H^d(X, F) ⟶ H^d(U, F)` is surjective for every quasi-compact open
+`U`. This file proves the steps of the induction on `d` that do not compare the cohomology of `X`
+with that of a subspace: the case `d = 0`, and the vanishing from the surjectivity.
 
 ## Main definitions
 
-None.
+* `DCAG.CohomologyVanishing.IsCohomologyTransport`: every class over a quasi-compact open `U` is
+  zero on `U ⊓ V` for some quasi-compact open `V` that contains the complement of `U`. In the
+  induction this follows from [Stacks, Tag 0A3D].
 
 ## Main results
 
-* `cohomology_subsingleton_of_surjective_top_restrictions`: clause (1) of Stacks 0A3G follows
-  from clause (2), for a spectral space and with no hypothesis on its dimension.
-* `cohomology_subsingleton_of_isProfiniteStacks`: Stacks 0A3F, higher cohomology on a profinite
-  space vanishes, in the `Ext` formulation of `Sheaf.H`.
-* `cohomology_subsingleton_of_topologicalKrullDim_eq_zero`: clause (1) of Stacks 0A3G for
-  `d = 0`, unconditionally.
-* `surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport` and
-  `cohomology_subsingleton_of_isCohomologyTransport`: clause (2), and then clause (1) in every
-  degree above `d`, from `IsCohomologyTransport` — the shape in which the source's induction
-  consumes Stacks 0A3D. These complete the induction: with that one property the tag is proved.
-* `subsingleton_sheafH_of_isCohomologyTransport`: the same conclusion in the global `Sheaf.H`
-  spelling, which is the one the consumers of Stacks 0A3G ask for.
-* `isProfiniteStacks_of_topologicalKrullDim_eq_zero`: a zero-dimensional spectral space is
-  profinite.
-* `topologicalKrullDim_specGen_sdiff_lt`: for constructible `E` in a spectral space of dimension
-  `d`, the points specializing into `E` but outside `E` have dimension `< d`.
-* `exists_isCompact_sup_eq_top_inf_le`: the two-element quasi-compact cover used by the
-  Mayer–Vietoris step.
+* `DCAG.CohomologyVanishing.cohomology_subsingleton_of_isProfiniteStacks`: the cohomology of a
+  profinite space is zero in positive degrees.
+* `DCAG.CohomologyVanishing.cohomology_subsingleton_of_topologicalKrullDim_eq_zero`: the case
+  `d = 0`.
+* `DCAG.CohomologyVanishing.topologicalKrullDim_specGen_sdiff_lt`: the points that specialize to a
+  constructible subset `E` and do not lie in `E` form a space of dimension less than `d`.
+* `DCAG.CohomologyVanishing.cohomology_subsingleton_of_surjective_top_restrictions`: the vanishing
+  above `d` follows from the surjectivity in degree `d`.
+* `DCAG.CohomologyVanishing.cohomology_subsingleton_of_isCohomologyTransport`: the vanishing above
+  `d` for a sheaf with the property `IsCohomologyTransport` in degree `d`.
 
 ## Implementation notes
 
-Cohomology is Mathlib's `CategoryTheory.Sheaf.H`, the `Ext`-groups out of the constant abelian
-sheaf `ℤ`, and cohomology over an open subset is `Sheaf.H'`, the value of
-`Sheaf.cohomologyPresheaf`. Vanishing is expressed as `Subsingleton` rather than `IsZero`, so
-that the two-out-of-three clauses which are statements about individual classes can be stated
-and used uniformly.
-
-Clause (1)-from-(2) is *not* proved by the source's route through Čech cohomology and Leray
-acyclicity. Instead the induction runs over the degree `q`: a positive-degree class over a
-quasi-compact open is locally trivial (Stacks 01FW), the quasi-compact opens of a spectral space
-form a basis closed under intersection, and the finitely many pieces of a trivializing cover are
-merged two at a time with the Mayer–Vietoris sequence of
-`CategoryTheory.GrothendieckTopology.MayerVietorisSquare`, whose degree-`(q-1)` surjectivity
-input is clause (2) when `q - 1 = d` and the inductive hypothesis when `q - 1 > d`. This keeps
-the whole argument inside the `Ext` long exact sequence, which is the only long exact sequence
-available for sheaf cohomology as Mathlib defines it.
-
-This file leaves exactly one input to be supplied from outside: the `IsCohomologyTransport`
-predicate below. In the source that input is Stacks 0A3D, in its clause (2), which identifies
-`H^p(W ∖ E, F|_{W ∖ E})` for constructible `E` with the filtered colimit of `H^p(V ∖ E, F)` over
-the quasi-compact open neighbourhoods `V` of `E`, where `W` is the set of points specializing
-into `E`. (Clause (1) of that tag, over `W` rather than `W ∖ E`, is the companion statement and
-is not what this induction consumes.) Both clauses of 0A3D are themselves proved, in the files
-`GeneralizationsOfCohomology.lean` and `GeneralizationsOfComplementCohomology.lean` of
-`library/Preliminaries/CohomologyOfSheaves/CompactSubset/`.
-
-**Nothing of Stacks 0A3G is left open by the library.** Downstream of this file,
-`library/Preliminaries/CohomologyOfSheaves/Vanishing/SpectralSpaces.lean` discharges
-`IsCohomologyTransport` unconditionally — in positive dimension by
-`DCAG.CohomologyVanishing.isCohomologyTransport_of_topologicalKrullDim_eq`, through the
-comparison map of Stacks 09V3 along a quasi-compact set stable under generalization, and in
-dimension zero because a quasi-compact open of a zero-dimensional spectral space is clopen —
-and so proves clauses (1) and (2) of the tag with no hypothesis beyond spectrality and the
-dimension bound. Clause (3) is
-`DCAG.CohomologyVanishing.subsingleton_rightDerived_supportedSections_of_topologicalKrullDim_le`
-in `StacksFrontier/Topology/Sheaves/Cohomology/Vanishing/SpectralSupportVanishing.lean`.
-
-The predicate `IsCohomologyTransport` below is precisely the consequence of 0A3D (2) that the
-induction uses, with the inductive vanishing already applied to its target: it says that a
-degree-`d` class over a quasi-compact open `U` dies on `U ⊓ V` for some quasi-compact open
-`V ⊇ X ∖ U`. It is stated without reference to any sheaf on a non-open subspace, because every
-term of 0A3D's colimit is a value of the cohomology presheaf of `F` itself — `V ∖ E = V ⊓ U` is
-an open of `X`. Only the *target* of 0A3D's comparison lives on the subspace `W ∖ E`, and the
-role of the dimension drop `topologicalKrullDim_specGen_sdiff_lt` is to make that target vanish
-by clause (1) in dimensions `< d`.
-
-With `IsCohomologyTransport` in hand the whole of Stacks 0A3G follows, and both steps are proved
-below: clause (2) by `surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport`, which is
-the Mayer–Vietoris gluing for the cover `X = U ∪ V`, and then clause (1) in every degree above
-`d` by `cohomology_subsingleton_of_surjective_top_restrictions`.
-
-`exists_isCompact_sup_eq_top_inf_le` is the variant geometric input, for the form of 0A3D in
-which the vanishing is known only on a neighbourhood of `W` rather than of `E`: it completes a
-quasi-compact open `U` to a two-element cover whose overlap is inside a prescribed neighbourhood
-of `W`. The route taken below does not need it, because 0A3D's colimit is already indexed by the
-quasi-compact open neighbourhoods of `E = X ∖ U`, and such a `V` satisfies `U ⊔ V = ⊤` outright.
+The vanishing is proved by induction on the degree with Mayer–Vietoris sequences, since a class of
+positive degree is locally zero and the quasi-compact opens are a basis closed under intersection.
 
 ## References
 
 * [Stacks Project, Tag 0A3G](https://stacks.math.columbia.edu/tag/0A3G)
 * [Stacks Project, Tag 0A3F](https://stacks.math.columbia.edu/tag/0A3F)
+* [Stacks Project, Tag 0A3D](https://stacks.math.columbia.edu/tag/0A3D)
+* [Stacks Project, Tag 0905](https://stacks.math.columbia.edu/tag/0905)
+* [Stacks Project, Tag 08ZZ](https://stacks.math.columbia.edu/tag/08ZZ)
 -/
 
 @[expose] public section
@@ -156,6 +115,7 @@ universe u v w w'
 
 namespace DCAG.CohomologyVanishing
 
+/-- The abelian group `ℤ` is projective. -/
 theorem intProjective :
     Projective (AddCommGrpCat.of (ULift.{v} ℤ)) := by
   refine ⟨?_⟩
@@ -177,7 +137,7 @@ theorem intProjective :
   | up z =>
     have hz : (ULift.up z : ULift.{v} ℤ) = z • (ULift.up 1) := by ext; simp
     rw [hz, _root_.map_zsmul, _root_.map_zsmul]
-    exact congrArg (fun a => z • a) h1
+    exact congrArg (fun a ↦ z • a) h1
 
 private theorem mv_lift_compatible_pair
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
@@ -196,7 +156,7 @@ private theorem mv_lift_compatible_pair
     rw [S.fromBiprod_biprodIsoProd_inv_apply]
     rw [hcompat, sub_self]
   obtain ⟨y, hfy⟩ := (ShortComplex.ab_exact_iff _).mp
-    ((S.sequence_exact F n (n + 1) (by omega)).exact 0) x hxker
+    ((S.sequence_exact F n (n + 1) (by lia)).exact 0) x hxker
   have hfy' : (S.toBiprod F n).hom y = x := hfy
   refine ⟨y, ?_, ?_⟩
   · have h := congrArg (ConcreteCategory.hom
@@ -220,9 +180,9 @@ private theorem mv_zero_of_restrict_zero_of_surjective
     (q : ℕ) (hq : 0 < q) (x : F.H' q S.toSquare.X₄)
     (hx₂ : (F.cohomologyPresheaf q).map S.toSquare.f₂₄.op x = 0)
     (hx₃ : (F.cohomologyPresheaf q).map S.toSquare.f₃₄.op x = 0)
-    (hres : Function.Surjective fun y : F.H' (q - 1) S.toSquare.X₂ =>
+    (hres : Function.Surjective fun y : F.H' (q - 1) S.toSquare.X₂ ↦
       (F.cohomologyPresheaf (q - 1)).map S.toSquare.f₁₂.op y) : x = 0 := by
-  let hseq := S.sequence_exact F (q - 1) q (by omega)
+  let hseq := S.sequence_exact F (q - 1) q (by lia)
   let T := hseq.sc 2
   have hExact := hseq.exact 2
   have hxker : T.g.hom x = 0 := by
@@ -240,16 +200,11 @@ private theorem mv_zero_of_restrict_zero_of_surjective
     have hz' : ((F.cohomologyPresheaf (q - 1)).map S.toSquare.f₁₂.op).hom z = y := hz
     rw [hz']
     simp
-  have hδ : S.δ F (q - 1) q (by omega) y = 0 := by
-    have h := congrArg (fun f => f ((AddCommGrpCat.biprodIsoProd _ _).inv ⟨z, 0⟩))
-      (S.fromBiprod_δ F (q - 1) q (by omega))
-    have h' : S.δ F (q - 1) q (by omega)
-        (S.fromBiprod F (q - 1)
-          ((AddCommGrpCat.biprodIsoProd _ _).inv ⟨z, 0⟩)) = 0 := by
-      exact h
-    rw [hfrom] at h'
-    exact h'
-  have hfy' : T.f.hom y = S.δ F (q - 1) q (by omega) y := rfl
+  have hδ : S.δ F (q - 1) q (by lia) y = 0 := by
+    rw [← hfrom]
+    exact congrArg (fun f ↦ f ((AddCommGrpCat.biprodIsoProd _ _).inv ⟨z, 0⟩))
+      (S.fromBiprod_δ F (q - 1) q (by lia))
+  have hfy' : T.f.hom y = S.δ F (q - 1) q (by lia) y := rfl
   rw [hfy', hδ] at hfy
   exact hfy.symm
 
@@ -257,6 +212,38 @@ section Profinite
 
 variable {X : Type u} [TopologicalSpace X]
 
+/-- An open cover of a profinite space, indexed by its points, has a finite refinement by pairwise
+disjoint opens. -/
+private lemma exists_disjoint_opens_refining (hX : IsProfiniteStacks X) {U : X → Opens X}
+    (hU : ∀ x, x ∈ U x) :
+    ∃ (n : ℕ) (V : Fin n → Opens X) (x : Fin n → X), ⊤ ≤ iSup V ∧
+      Pairwise (fun i j ↦ V i ⊓ V j = ⊥) ∧ ∀ j, V j ≤ U (x j) := by
+  have hOpen : TopologicalSpace.IsOpenCover U :=
+    le_antisymm le_top fun x _ ↦ Opens.mem_iSup.mpr ⟨x, hU x⟩
+  obtain ⟨hcompact, hT2, htd⟩ := (isProfiniteStacks_iff_compact_t2_totallyDisconnected X).mp hX
+  obtain ⟨n, W, hWU, hWcov, hWdisj⟩ := hOpen.exists_finite_nonempty_disjoint_clopen_cover
+  choose x hx using fun j ↦ (hWU j).2
+  refine ⟨n, fun j ↦ ⟨W j, (W j).isClopen'.2⟩, x, fun y _ ↦ ?_, fun i j hij ↦ ?_, hx⟩
+  · exact Opens.mem_iSup.mpr (Set.mem_iUnion.mp (hWcov (Set.mem_univ y)))
+  · exact SetLike.coe_injective (congrArg (fun A : Clopens X ↦ (A : Set X))
+      (le_antisymm (disjoint_iff_inf_le.mp (hWdisj hij)) bot_le))
+
+/-- Every family of sections of an abelian sheaf over pairwise disjoint opens is compatible. -/
+private lemma isCompatible_of_pairwise_inf_eq_bot (F : TopCat.Sheaf AddCommGrpCat.{w} (TopCat.of X))
+    {ι : Type*} {V : ι → Opens X} (hV : Pairwise (fun i j ↦ V i ⊓ V j = ⊥))
+    (s : ∀ j, ToType (F.obj.obj (op (V j)))) :
+    TopCat.Presheaf.IsCompatible F.presheaf V s := by
+  intro i j
+  by_cases hij : i = j
+  · subst hij
+    rfl
+  · have : Subsingleton (F.obj.obj (op (V i ⊓ V j))) := by
+      rw [hV hij]
+      exact AddCommGrpCat.subsingleton_of_isZero (Sheaf.isTerminalOfBotCover F (⊥ : Opens X)
+        ((Opens.mem_grothendieckTopology (T := X) (U := ⊥) (S := ⊥)).2 (by simp))).isZero
+    exact Subsingleton.elim _ _
+
+/-- The global sections functor on a profinite space preserves epimorphisms. -/
 private lemma globalSections_epi_of_isProfiniteStacks
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
     (hX : IsProfiniteStacks X)
@@ -264,98 +251,30 @@ private lemma globalSections_epi_of_isProfiniteStacks
     (f : F ⟶ G) [Epi f] :
     Epi (((sheafSections (Opens.grothendieckTopology X) AddCommGrpCat.{w}).obj
       (op (⊤ : Opens X))).map f) := by
-  apply (AddCommGrpCat.epi_iff_surjective _).2
-  intro t
-  have hloc : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X) f.hom := by
-    exact DCAG.Sites.LocalImage.epi_localSurjective (Opens.grothendieckTopology X) f
-  choose U i hi using fun x : X ↦ hloc.imageSieve_mem t x (by simp)
-  have hOpen : TopologicalSpace.IsOpenCover U := by
-    apply le_antisymm le_top
-    intro x hx
-    exact Opens.mem_iSup.mpr ⟨x, hi x |>.2⟩
-  obtain ⟨hcompact, hT2, htd⟩ :=
-    (isProfiniteStacks_iff_compact_t2_totallyDisconnected X).mp hX
-  let : CompactSpace X := hcompact
-  let : T2Space X := hT2
-  let : TotallyDisconnectedSpace X := htd
-  obtain ⟨n, W, hWref₀, hWcov, hWdisj⟩ :=
-    hOpen.exists_finite_nonempty_disjoint_clopen_cover
-  have hWref : ∀ j, ∃ i, (W j : Set X) ⊆ U i := fun j => (hWref₀ j).2
-  let V : Fin n → Opens X := fun j => ⟨W j, (W j).isClopen'.2⟩
-  have hVcov : (⊤ : Opens X) ≤ iSup V := by
-    intro x _
-    rw [Opens.mem_iSup]
-    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp (hWcov (Set.mem_univ x))
-    exact ⟨j, hj⟩
-  choose x hx using hWref
-  choose a ha using fun j => hi (x j) |>.1
-  let K₀ := AddCommGrpCat.uliftFunctor.{u, w}
-  let K := sheafCompose (Opens.grothendieckTopology X) K₀
-  let F₁ : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u w} := K.obj F
-  let G₁ : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{max u w} := K.obj G
-  let f₁ : F₁ ⟶ G₁ := K.map f
-  let F₁' : TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) := F₁
-  let G₁' : TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) := G₁
-  let t₁ : ToType (G₁'.obj.obj (op (⊤ : Opens X))) := ULift.up t
-  let incl : ∀ j, V j ⟶ U (x j) := fun j => homOfLE (show V j ≤ U (x j) from by
-    intro y hy
-    exact hx j hy)
-  let s : ∀ j, ToType (F₁.obj.obj (op (V j))) := fun j =>
-    F₁.obj.map (incl j).op (ULift.up (a j))
-  have hcompat : TopCat.Presheaf.IsCompatible F₁'.presheaf V s := by
-    intro i j
-    by_cases hij : i = j
-    · subst hij
-      rfl
-    · have hWbot : W i ⊓ W j = ⊥ := by
-        exact le_antisymm (disjoint_iff_inf_le.mp (hWdisj hij)) bot_le
-      have hinter : V i ⊓ V j = ⊥ := by
-        apply SetLike.coe_injective
-        change (V i : Set X) ∩ (V j : Set X) = ∅
-        exact congrArg (fun A : Clopens X => (A : Set X)) hWbot
-      have hbot : (⊥ : Sieve (⊥ : Opens X)) ∈
-          Opens.grothendieckTopology X (⊥ : Opens X) :=
-        (Opens.mem_grothendieckTopology (T := X) (U := ⊥) (S := ⊥)).2 (by simp)
-      have : Subsingleton (F₁.obj.obj (op (V i ⊓ V j))) := by
-        rw [hinter]
-        exact AddCommGrpCat.subsingleton_of_isZero
-          (Sheaf.isTerminalOfBotCover F₁ (⊥ : Opens X) hbot).isZero
-      exact Subsingleton.elim _ _
-  obtain ⟨r, hr, -⟩ := F₁'.existsUnique_gluing' V ⊤
-    (fun j => homOfLE (show V j ≤ ⊤ from le_top)) hVcov s hcompat
-  have hglobal : f₁.hom.app (op ⊤) r = t₁ := by
-    refine G₁'.eq_of_locally_eq' V ⊤
-      (fun j => homOfLE (show V j ≤ ⊤ from le_top)) hVcov
-      (f₁.hom.app (op ⊤) r) t₁ ?_
-    intro j
-    rw [← ConcreteCategory.comp_apply, ← NatTrans.naturality]
-    rw [ConcreteCategory.comp_apply]
-    rw [hr j]
-    dsimp [s]
-    rw [NatTrans.naturality_apply f₁.hom (incl j).op (ULift.up (a j))]
-    have hlocal : f₁.hom.app (op (U (x j))) (ULift.up (a j)) =
-        ULift.up ((G.obj.map (i (x j)).op) t) := congrArg ULift.up (ha j)
-    rw [hlocal]
-    change ULift.up ((G.obj.map (incl j).op) ((G.obj.map (i (x j)).op) t)) =
-      ULift.up ((G.obj.map (homOfLE (show V j ≤ ⊤ from le_top)).op) t)
-    apply congrArg ULift.up
-    rw [← Functor.map_comp_apply, ← op_comp]
-    have hcomp : incl j ≫ i (x j) = homOfLE (show V j ≤ ⊤ from le_top) :=
-      Subsingleton.elim _ _
-    rw [hcomp]
-  refine ⟨r.down, ?_⟩
-  exact congrArg ULift.down hglobal
-/-- **Stacks 0A3F.** On a profinite space every positive-degree sheaf cohomology group of every
-abelian sheaf vanishes.
+  refine (AddCommGrpCat.epi_iff_surjective _).2 fun t ↦ ?_
+  choose U i hi using fun x : X ↦
+    (DCAG.Sites.LocalImage.epi_localSurjective (Opens.grothendieckTopology X) f).imageSieve_mem
+      t x (by simp)
+  obtain ⟨n, V, x, hVcov, hVdisj, hVU⟩ := exists_disjoint_opens_refining hX fun x ↦ (hi x).2
+  choose a ha using fun j ↦ (hi (x j)).1
+  let K := sheafCompose (Opens.grothendieckTopology X) AddCommGrpCat.uliftFunctor.{u, w}
+  let F₁ : TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) := K.obj F
+  let G₁ : TopCat.Sheaf AddCommGrpCat.{max u w} (TopCat.of X) := K.obj G
+  let f₁ : K.obj F ⟶ K.obj G := K.map f
+  obtain ⟨r, hr, -⟩ := F₁.existsUnique_gluing' V ⊤ (fun j ↦ homOfLE le_top) hVcov
+    (fun j ↦ F₁.obj.map (homOfLE (hVU j)).op (ULift.up (a j)))
+    (isCompatible_of_pairwise_inf_eq_bot F₁ hVdisj _)
+  refine ⟨r.down, congrArg ULift.down (G₁.eq_of_locally_eq' V ⊤ (fun j ↦ homOfLE le_top) hVcov
+    (f₁.hom.app (op ⊤) r) (ULift.up t) fun j ↦ ?_)⟩
+  rw [← ConcreteCategory.comp_apply, ← NatTrans.naturality, ConcreteCategory.comp_apply, hr j,
+    NatTrans.naturality_apply f₁.hom (homOfLE (hVU j)).op (ULift.up (a j)),
+    show f₁.hom.app (op (U (x j))) (ULift.up (a j)) = ULift.up ((G.obj.map (i (x j)).op) t) from
+      congrArg ULift.up (ha j)]
+  change ULift.up ((G.obj.map (homOfLE (hVU j)).op) ((G.obj.map (i (x j)).op) t)) =
+    ULift.up ((G.obj.map (homOfLE le_top).op) t)
+  exact congrArg ULift.up (Functor.map_comp_apply G.obj _ _ t).symm
 
-Global sections is exact on a profinite space, because local lifts along a cover may be refined
-to lifts along a *disjoint* finite clopen cover (Stacks 08ZZ) and those glue with no
-compatibility to check. Sheaf cohomology is `Ext` out of the constant sheaf `ℤ`, and the
-constant-sheaf functor is left adjoint to global sections, so exactness of global sections makes
-that constant sheaf projective and every `Ext` out of it vanishes in positive degree.
-
-This is the `Sheaf.H` (that is, `Ext`) formulation; the right-derived-functor formulation is
-`DCAG.CohomologyVanishing.isZero_abelianSheafCohomology_of_isProfiniteStacks`. -/
+/-- The cohomology of an abelian sheaf on a profinite space is zero in positive degrees. -/
 @[stacks 0A3F "sheaf cohomology as Ext out of the constant sheaf"]
 theorem cohomology_subsingleton_of_isProfiniteStacks
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
@@ -372,17 +291,18 @@ theorem cohomology_subsingleton_of_isProfiniteStacks
   let adj := constantSheafAdj (Opens.grothendieckTopology X) AddCommGrpCat.{w}
     (Limits.isTerminalTop : Limits.IsTerminal (⊤ : Opens X))
   let : E.PreservesEpimorphisms :=
-    ⟨fun f _ => globalSections_epi_of_isProfiniteStacks hX f⟩
+    ⟨fun f _ ↦ globalSections_epi_of_isProfiniteStacks hX f⟩
   let : Projective P := adj.map_projective _ intProjective
-  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : q ≠ 0)
-  exact subsingleton_of_forall_eq 0 (fun x => Abelian.Ext.eq_zero_of_projective x)
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by lia : q ≠ 0)
+  exact subsingleton_of_forall_eq 0 (fun x ↦ Abelian.Ext.eq_zero_of_projective x)
 
 end Profinite
 
 variable {X : Type u} [TopologicalSpace X] [SpectralSpace X]
 
 omit [SpectralSpace X] in
-private lemma cohomologyPresheaf_bot_subsingleton
+/-- The cohomology of an abelian sheaf over the empty open is zero in every degree. -/
+theorem cohomologyPresheaf_bot_subsingleton
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [HasExt.{w'} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
@@ -400,19 +320,19 @@ private lemma cohomologyPresheaf_bot_subsingleton
     (sheafificationAdjunction J AddCommGrpCat).homEquiv _ _ |>.trans
       (DCAG.Cohomology.Locality.repEquiv (⊥ : Opens X) G.obj)
   have hPinit : IsInitial P := by
-    letI : ∀ G : Sheaf J AddCommGrpCat.{u}, Unique (P ⟶ G) := fun G =>
+    letI : ∀ G : Sheaf J AddCommGrpCat.{u}, Unique (P ⟶ G) := fun G ↦
       { default := (rep G).symm 0
-        uniq := fun f => (rep G).injective ((hsections G).elim _ _) }
+        uniq := fun f ↦ (rep G).injective ((hsections G).elim _ _) }
     exact IsInitial.ofUnique P
   let hP : IsZero P := hPinit.isZero
   change Subsingleton (Abelian.Ext.{w'} P F n)
   cases n with
   | zero =>
-    let : Subsingleton (P ⟶ F) := ⟨fun f g => hP.eq_of_src f g⟩
+    let : Subsingleton (P ⟶ F) := ⟨fun f g ↦ hP.eq_of_src f g⟩
     exact (Equiv.subsingleton_congr Abelian.Ext.addEquiv₀.toEquiv).2 inferInstance
   | succ n =>
     let : Projective P := hP.projective
-    exact subsingleton_of_forall_eq 0 (fun ξ => Abelian.Ext.eq_zero_of_projective ξ)
+    exact subsingleton_of_forall_eq 0 (fun ξ ↦ Abelian.Ext.eq_zero_of_projective ξ)
 
 private lemma specialization_eq_of_krullDim_zero (hX : topologicalKrullDim X = 0)
     {x y : X} (hxy : x ⤳ y) : x = y := by
@@ -439,117 +359,90 @@ private lemma specialization_eq_of_krullDim_zero (hX : topologicalKrullDim X = 0
 private lemma qcOpen_isClosed_of_krullDim_zero (hX : topologicalKrullDim X = 0)
     {U : Set X} (hUo : IsOpen U) (hUc : IsCompact U) : IsClosed U := by
   apply isClosed_of_isClosed_constructibleTopology_of_stableUnderSpecialization
-  · exact hUc.isClopen_constructibleTopology hUo |>.1
+  · exact hUc.isClopen_constructibleTopology_of_isOpen hUo |>.1
   · intro x y hxy hx
     rw [specialization_eq_of_krullDim_zero hX hxy] at hx
     exact hx
 
-/-- A spectral space of Krull dimension zero is profinite.
-
-Dimension zero forbids nontrivial specializations, so every quasi-compact open is stable under
-specialization and therefore closed; a spectral space whose quasi-compact opens are all closed is
-Hausdorff, hence profinite by Stacks 0905. -/
+/-- A spectral space of Krull dimension zero is profinite. -/
 theorem isProfiniteStacks_of_topologicalKrullDim_eq_zero
     (hX : topologicalKrullDim X = 0) :
     IsProfiniteStacks X := by
-  have hT2 : T2Space X := t2Space_of_qcOpen_isClosed fun U hUo hUc =>
+  have hT2 : T2Space X := t2Space_of_qcOpen_isClosed fun U hUo hUc ↦
     qcOpen_isClosed_of_krullDim_zero hX hUo hUc
-  have hTD : TotallyDisconnectedSpace X := totallyDisconnectedSpace_of_t2
+  have := totallySeparatedSpace_of_isClosed_of_isCompact fun U (hUo : IsOpen U) hUc ↦
+    qcOpen_isClosed_of_krullDim_zero hX hUo hUc
   exact (isProfiniteStacks_iff_compact_t2_totallyDisconnected X).2
-    ⟨inferInstance, hT2, hTD⟩
+    ⟨inferInstance, hT2, inferInstance⟩
 
-/-- If `a` specializes to `b` and `a ≠ b`, the closure of `b` is strictly below that of `a`. -/
+/-- If `a` specializes to `b` and `a ≠ b`, then the closure of `b` is strictly contained in the
+closure of `a`. -/
 private lemma irreducibleCloseds_closure_lt_of_specializes {a b : X} (h : a ⤳ b) (hne : a ≠ b) :
     (⟨closure {b}, isIrreducible_singleton.closure, isClosed_closure⟩ : IrreducibleCloseds X) <
       ⟨closure {a}, isIrreducible_singleton.closure, isClosed_closure⟩ := by
-  refine lt_of_le_of_ne ?_ fun heq => hne ?_
+  refine lt_of_le_of_ne ?_ fun heq ↦ hne ?_
   · exact closure_minimal (Set.singleton_subset_iff.mpr (specializes_iff_mem_closure.mp h))
       isClosed_closure
   · have hcl : closure ({b} : Set X) = closure {a} :=
-      congrArg (fun c : IrreducibleCloseds X => c.carrier) heq
+      congrArg (fun c : IrreducibleCloseds X ↦ c.carrier) heq
     refine (h.antisymm ?_).eq
     rw [specializes_iff_mem_closure, hcl]
     exact subset_closure rfl
 
+omit [SpectralSpace X] in
+/-- A chain of `n + 2` irreducible closed subsets shows that the dimension is greater than `n`. -/
+private lemma lt_of_irreducibleCloseds_chain {n d : ℕ} (hd : topologicalKrullDim X = d)
+    (z : Fin (n + 1) → IrreducibleCloseds X) (c : IrreducibleCloseds X) (hc : c < z 0)
+    (hz : ∀ i : Fin n, z i.castSucc < z i.succ) : n < d := by
+  let q : LTSeries (IrreducibleCloseds X) := ⟨n + 1, Fin.cons c z, fun i ↦ by
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · simpa using hc
+    · simpa using hz j⟩
+  have hq : ((n + 1 : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim X :=
+    Order.LTSeries.length_le_krullDim q
+  rw [hd] at hq
+  exact_mod_cast hq
+
 private lemma chainInGeneralizationDifference_lt (d : ℕ)
     (hd : topologicalKrullDim X = d) (E : Set X) (hE : Topology.IsConstructible E)
-    (p : LTSeries (IrreducibleCloseds (↑(SpectralSubset.generalizationsOf E \ E)))) : p.length < d
-        := by
+    (p : LTSeries (IrreducibleCloseds (↑(SpectralSubset.generalizationsOf E \ E)))) :
+    p.length < d := by
   let W := SpectralSubset.generalizationsOf E \ E
-  let : SpectralSpace W := isSpectral_specGen_diff_constructible hE
-  let y : Fin (p.length + 1) → W := fun i => (p.toFun i).isIrreducible'.genericPoint
+  have : SpectralSpace W := SpectralSubset.spectralSpace_generalizationsOf_sdiff hE
+  let y : Fin (p.length + 1) → W := fun i ↦ (p.toFun i).isIrreducible'.genericPoint
   have hy : ∀ i, IsGenericPoint (y i) (p.toFun i).carrier :=
-    fun i => (p.toFun i).isIrreducible'.isGenericPoint_genericPoint (p.toFun i).isClosed'
+    fun i ↦ (p.toFun i).isIrreducible'.isGenericPoint_genericPoint (p.toFun i).isClosed'
   have hs := Topology.specializes_succ_castSucc_of_isGenericPoint p y hy
-  let z : Fin (p.length + 1) → X := fun i => (y i).val
-  have hzs : ∀ i : Fin p.length, z i.succ ⤳ z i.castSucc := by
-    intro i
-    exact (hs i).map continuous_subtype_val
   obtain ⟨e, heE, hye⟩ := (y 0).property.1
-  have hne : z 0 ≠ e := by
-    intro heq
-    have : z 0 ∈ E := by simpa [z, heq] using heE
-    exact (y 0).property.2 this
-  let cl : X → IrreducibleCloseds X := fun x =>
-    ⟨closure {x}, isIrreducible_singleton.closure, isClosed_closure⟩
-  have hstep0 : cl e < cl (z 0) := irreducibleCloseds_closure_lt_of_specializes hye hne
-  have hstep : ∀ i : Fin p.length, cl (z i.castSucc) < cl (z i.succ) := by
-    intro i
-    refine irreducibleCloseds_closure_lt_of_specializes (hzs i) fun hxy => ?_
-    have hcar : (p.toFun i.castSucc).carrier = (p.toFun i.succ).carrier := by
-      rw [← hy i.castSucc, ← hy i.succ, Subtype.ext hxy.symm]
-    exact (ne_of_lt (p.step i)) (IrreducibleCloseds.ext hcar)
-  let q : LTSeries (IrreducibleCloseds X) :=
-    ⟨p.length + 1, Fin.cons (cl e) (fun i => cl (z i)), by
-      intro i
-      refine Fin.cases ?_ (fun j => ?_) i
-      · simpa using hstep0
-      · simpa using hstep j⟩
-  have hq : ((q.length : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim X := by
-    unfold topologicalKrullDim
-    exact le_iSup (fun r : LTSeries (IrreducibleCloseds X) => (↑r.length : WithBot ℕ∞)) q
-  have hn : p.length + 1 ≤ d := by
-    have := hq
-    rw [hd] at this
-    exact_mod_cast this
-  omega
+  have hne : (y 0).val ≠ e := fun h ↦ (y 0).property.2 (h ▸ heE)
+  refine lt_of_irreducibleCloseds_chain hd
+    (fun i ↦ ⟨closure {(y i).val}, isIrreducible_singleton.closure, isClosed_closure⟩)
+    ⟨closure {e}, isIrreducible_singleton.closure, isClosed_closure⟩
+    (irreducibleCloseds_closure_lt_of_specializes hye hne) fun i ↦ ?_
+  refine irreducibleCloseds_closure_lt_of_specializes ((hs i).map continuous_subtype_val)
+    fun hxy ↦ ?_
+  have hcar : (p.toFun i.castSucc).carrier = (p.toFun i.succ).carrier := by
+    rw [← hy i.castSucc, ← hy i.succ, Subtype.ext hxy.symm]
+  exact (ne_of_lt (p.step i)) (IrreducibleCloseds.ext hcar)
 
-/-- Let `X` be a spectral space of finite Krull dimension `d` and let `E ⊆ X` be constructible.
-The points of `X` which specialize into `E` but do not lie in `E` form a spectral space of
-dimension strictly smaller than `d`: a chain of irreducible closed subsets there extends, by one
-more step, to a chain in `X`, because the generic point of the largest member specializes to a
-point of `E` lying outside the chain.
-
-This is the dimension-drop step in the proof of Stacks 0A3G. -/
+/-- Let `X` be a spectral space of Krull dimension `d` and `E` a constructible subset. The points of
+`X` that specialize to a point of `E` and do not lie in `E` form a space of dimension less than
+`d`. -/
 theorem topologicalKrullDim_specGen_sdiff_lt (d : ℕ)
     (hd : topologicalKrullDim X = d) (E : Set X) (hE : Topology.IsConstructible E) :
     topologicalKrullDim (↑(SpectralSubset.generalizationsOf E \ E)) < d := by
   let W := SpectralSubset.generalizationsOf E \ E
-  let : SpectralSpace W := isSpectral_specGen_diff_constructible hE
+  let : SpectralSpace W := SpectralSubset.spectralSpace_generalizationsOf_sdiff hE
   by_cases hd0 : d = 0
   · subst d
     have hW : IsEmpty W := by
-      refine ⟨fun x => ?_⟩
+      refine ⟨fun x ↦ ?_⟩
       obtain ⟨e, he, hxe⟩ := x.property.1
-      have hne : x.val ≠ e := by
-        intro h
-        exact x.property.2 (h ▸ he)
-      have hchain : (1 : WithBot ℕ∞) ≤ topologicalKrullDim X := by
-        unfold topologicalKrullDim
-        let c : IrreducibleCloseds X :=
-          ⟨closure {e}, isIrreducible_singleton.closure, isClosed_closure⟩
-        let c' : IrreducibleCloseds X :=
-          ⟨closure {x.val}, isIrreducible_singleton.closure, isClosed_closure⟩
-        have hlt : c < c' := irreducibleCloseds_closure_lt_of_specializes hxe hne
-        let s : LTSeries (IrreducibleCloseds X) :=
-          ⟨1, fun i => if i = 0 then c else c', by
-            intro i
-            have : i = 0 := Subsingleton.elim _ _
-            subst i
-            simpa [c, c'] using hlt⟩
-        exact le_iSup (fun p : LTSeries (IrreducibleCloseds X) => (↑p.length : WithBot ℕ∞)) s
-      rw [hd] at hchain
-      norm_num at hchain
+      exact absurd (lt_of_irreducibleCloseds_chain hd
+        (fun _ : Fin 1 ↦ ⟨closure {x.val}, isIrreducible_singleton.closure, isClosed_closure⟩)
+        ⟨closure {e}, isIrreducible_singleton.closure, isClosed_closure⟩
+        (irreducibleCloseds_closure_lt_of_specializes hxe fun h ↦ x.property.2 (h ▸ he))
+        fun i ↦ i.elim0) (lt_irrefl 0)
     have hdimW : topologicalKrullDim W = ⊥ :=
       (topologicalKrullDim_eq_bot_iff_isEmpty W).2 hW
     rw [hdimW]
@@ -563,162 +456,134 @@ theorem topologicalKrullDim_specGen_sdiff_lt (d : ℕ)
     have hp : (d - 1 : ℕ) < d := Nat.sub_one_lt hd0
     exact lt_of_le_of_lt hle (by exact_mod_cast hp)
 
+/-- A finite intersection of quasi-compact opens of a spectral space is quasi-compact. -/
+private lemma isCompact_finset_inf {ι : Type*} (t : Finset ι) {A : ι → Opens X}
+    (hA : ∀ i, IsCompact (A i : Set X)) : IsCompact ((t.inf A : Opens X) : Set X) := by
+  classical
+  induction t using Finset.induction_on with
+  | empty => simpa using isCompact_univ
+  | insert i t _ ih =>
+    rw [Finset.inf_insert]
+    exact QuasiSeparatedSpace.inter_isCompact _ _ (A i).isOpen (hA i) (t.inf A).isOpen ih
+
+/-- If a point `y` of an open `U` does not specialize to a point outside `U`, there is a
+quasi-compact open that contains the complement of `U` and not `y`. -/
+private lemma exists_isCompact_compl_subset_notMem (U : Opens X) {y : X}
+    (hy : y ∉ SpectralSubset.generalizationsOf (U : Set X)ᶜ) :
+    ∃ A : Opens X, IsCompact (A : Set X) ∧ (U : Set X)ᶜ ⊆ A ∧ y ∉ A := by
+  have hUy : (U : Set X)ᶜ ⊆ (closure ({y} : Set X))ᶜ := fun e he hye ↦
+    hy ⟨e, he, specializes_iff_mem_closure.mpr hye⟩
+  obtain ⟨A, hAc, hAo, hUA, hAy⟩ := PrespectralSpace.exists_isCompact_and_isOpen_between
+    U.isOpen.isClosed_compl.isCompact isClosed_closure.isOpen_compl hUy
+  exact ⟨⟨A, hAo⟩, hAc, hUA, fun h ↦ hAy h (subset_closure rfl)⟩
+
 /-- Let `U` and `V` be quasi-compact opens of a spectral space `X` such that `V` contains every
-point which specializes into `Uᶜ` without lying in `Uᶜ`. Then `U` can be completed to a
-two-element cover of `X` by a quasi-compact open `O` whose overlap with `U` is inside `V`. This
-is the geometric input to the Mayer–Vietoris step in Stacks 0A3G. -/
+point of `U` that specializes to a point outside `U`. Then there is a quasi-compact open `O` with
+`U ⊔ O = ⊤` and `U ⊓ O ≤ V`. -/
 theorem exists_isCompact_sup_eq_top_inf_le
     (U V : Opens X) (hU : IsCompact (U : Set X))
     (hV : IsCompact (V : Set X))
     (hWV : SpectralSubset.generalizationsOf (U : Set X)ᶜ \ (U : Set X)ᶜ ⊆ V) :
     ∃ O : Opens X, IsCompact (O : Set X) ∧ U ⊔ O = ⊤ ∧ U ⊓ O ≤ V := by
   classical
-  let E : Set X := (U : Set X)ᶜ
   let B : Set X := (U : Set X) \ V
-  have hEc : IsCompact E := U.isOpen.isClosed_compl.isCompact
   have hBc : @IsCompact X (constructibleTopology X) B :=
-    (IsConstructible.isClosed_constructibleTopology
+    (Topology.IsConstructible.isClosed_constructibleTopology
       ((hU.isConstructible U.isOpen).sdiff
         (hV.isConstructible V.isOpen))).isCompact_constructibleTopology
-  have hsep (y : B) : ∃ A : Opens X, IsCompact (A : Set X) ∧ E ⊆ A ∧ y.val ∉ A := by
-    have hEZ : E ⊆ (closure ({y.val} : Set X))ᶜ := by
-      intro e he hye
-      have hyW : y.val ∈ SpectralSubset.generalizationsOf E \ E :=
-        ⟨⟨e, he, specializes_iff_mem_closure.mpr hye⟩, by simpa [E] using y.property.1⟩
-      exact y.property.2 (hWV hyW)
-    obtain ⟨A, hAc, hAo, hEA, hAZ⟩ :=
-      PrespectralSpace.exists_isCompact_and_isOpen_between hEc
-        isClosed_closure.isOpen_compl hEZ
-    exact ⟨⟨A, hAo⟩, hAc, hEA, fun hy => hAZ hy (subset_closure rfl)⟩
-  choose A hAc hEA hyA using hsep
-  have hcov : B ⊆ ⋃ y : B, (A y : Set X)ᶜ := by
-    intro y hy
-    exact Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyA ⟨y, hy⟩⟩
-  have hAo (y : B) : @IsOpen X (constructibleTopology X) (A y : Set X)ᶜ :=
-    ((hAc y).isClopen_constructibleTopology (A y).isOpen).1.isOpen_compl
+  choose A hAc hUA hyA using fun y : B ↦ exists_isCompact_compl_subset_notMem U (y := y.val)
+    fun h ↦ y.property.2 (hWV ⟨h, fun h' ↦ h' y.property.1⟩)
   obtain ⟨t, ht⟩ := @IsCompact.elim_finite_subcover X (constructibleTopology X)
-    B B hBc (fun y : B => (A y : Set X)ᶜ) hAo hcov
-  let T : Set (Set X) := (fun y : B => (A y : Set X)) '' (t : Set B)
-  have hTf : T.Finite := t.finite_toSet.image _
-  have hTo : ∀ S ∈ T, IsOpen S := by
-    rintro S ⟨y, hy, rfl⟩
-    exact (A y).isOpen
-  have hTc : ∀ S ∈ T, IsCompact S := by
-    rintro S ⟨y, hy, rfl⟩
-    exact hAc y
-  let O : Opens X := ⟨⋂₀ T, hTf.isOpen_sInter hTo⟩
-  have hO (x : X) : x ∈ O ↔ ∀ y ∈ t, x ∈ A y := by
-    simp [O, T]
-  have hOc : IsCompact (O : Set X) :=
-    QuasiSeparatedSpace.isCompact_sInter hTf (fun S hS => Or.inl (hTo S hS)) hTc
-  have hEO : E ⊆ O := fun x hx => (hO x).mpr (fun y _ => hEA y hx)
-  refine ⟨O, hOc, ?_, ?_⟩
+    B B hBc (fun y : B ↦ (A y : Set X)ᶜ)
+    (fun y ↦ ((hAc y).isClopen_constructibleTopology_of_isOpen (A y).isOpen).1.isOpen_compl)
+    (fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyA ⟨y, hy⟩⟩)
+  have hO (x : X) : x ∈ t.inf A ↔ ∀ y ∈ t, x ∈ A y := by
+    simp [← SetLike.mem_coe, Opens.coe_finset_inf]
+  refine ⟨t.inf A, isCompact_finset_inf t hAc, ?_, fun x hx ↦ ?_⟩
   · ext x
-    change (x ∈ U ∨ x ∈ O) ↔ True
-    exact iff_true_intro (or_iff_not_imp_left.mpr (fun hx => hEO hx))
-  · intro x hx
-    by_contra hxV
+    exact iff_true_intro (or_iff_not_imp_left.mpr fun hx ↦ (hO x).mpr fun y _ ↦ hUA y hx)
+  · by_contra hxV
     obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (ht ⟨hx.1, hxV⟩)
     exact hxy ((hO x).mp hx.2 y hy)
 
-private lemma cohomology_eq_zero_of_surjective_restrictions
-    [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
-    [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
-    (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
-    (n : ℕ) (hn : 0 < n)
+omit [SpectralSpace X] in
+/-- A section with zero restriction to an open has zero restriction to every smaller open. -/
+theorem map_homOfLE_eq_zero_of_le (P : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{w}) {U W O : Opens X}
+    (hWU : W ≤ U) (hOW : O ≤ W) (hOU : O ≤ U) {x : P.obj (op U)}
+    (hx : P.map (homOfLE hWU).op x = 0) : P.map (homOfLE hOU).op x = 0 := by
+  rw [show (homOfLE hOU).op = (homOfLE hWU).op ≫ (homOfLE hOW).op from Subsingleton.elim _ _,
+    Functor.map_comp_apply, hx, map_zero]
+
+section LocallyZero
+
+variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
+  [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
+  (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
+
+/-- A class of positive degree is zero on quasi-compact open neighbourhoods. -/
+private lemma exists_isCompact_map_eq_zero {n : ℕ} (hn : 0 < n) {U : Opens X}
+    (x : (F.cohomologyPresheaf n).obj (op U)) (y : U) :
+    ∃ (V : Opens X) (_ : IsCompact (V : Set X)) (_ : y.val ∈ V) (hVU : V ≤ U),
+      (F.cohomologyPresheaf n).map (homOfLE hVU).op x = 0 := by
+  obtain ⟨S, hS⟩ := DCAG.Cohomology.Locality.cohomologyPresheaf_locally_zero F n hn U x
+  obtain ⟨A, f, hf, hy⟩ := S.property y.val y.property
+  obtain ⟨V, hVc, hVo, hyV, hVA⟩ := PrespectralSpace.exists_isCompact_and_isOpen_between
+    isCompact_singleton A.isOpen (Set.singleton_subset_iff.mpr hy)
+  exact ⟨⟨V, hVo⟩, hVc, hyV rfl, hVA.trans (leOfHom f),
+    map_homOfLE_eq_zero_of_le (F.cohomologyPresheaf n) (leOfHom f) hVA _ (hS ⟨A, f, hf⟩)⟩
+
+omit [SpectralSpace X] in
+/-- A class of degree `n` on a union of two opens that is zero on both is zero if the restriction
+from one of them to the intersection is surjective in degree `n - 1`. -/
+private lemma map_sup_eq_zero {n : ℕ} (hn : 0 < n) {A B U : Opens X}
+    (hres : Function.Surjective
+      ((F.cohomologyPresheaf (n - 1)).map (homOfLE (inf_le_left : A ⊓ B ≤ A)).op))
+    {x : (F.cohomologyPresheaf n).obj (op U)} (h : A ⊔ B ≤ U)
+    (hA : (F.cohomologyPresheaf n).map (homOfLE (le_sup_left.trans h)).op x = 0)
+    (hB : (F.cohomologyPresheaf n).map (homOfLE (le_sup_right.trans h)).op x = 0) :
+    (F.cohomologyPresheaf n).map (homOfLE h).op x = 0 := by
+  refine mv_zero_of_restrict_zero_of_surjective (Opens.grothendieckTopology X)
+    (Opens.mayerVietorisSquare A B) F n hn _ ?_ ?_ hres
+  · refine (Functor.map_comp_apply (F.cohomologyPresheaf n) _ _ x).symm.trans ?_
+    exact hA
+  · refine (Functor.map_comp_apply (F.cohomologyPresheaf n) _ _ x).symm.trans ?_
+    exact hB
+
+/-- A class of positive degree over a quasi-compact open is zero if the restrictions between
+quasi-compact opens are surjective in the degree below. -/
+private lemma cohomology_eq_zero_of_surjective_restrictions (n : ℕ) (hn : 0 < n)
     (hres : ∀ (A B : Opens X), IsCompact (A : Set X) → IsCompact (B : Set X) →
       ∀ h : B ≤ A, Function.Surjective
         ((F.cohomologyPresheaf (n - 1)).map (homOfLE h).op))
     (U : Opens X) (hU : IsCompact (U : Set X))
     (x : (F.cohomologyPresheaf n).obj (op U)) : x = 0 := by
   classical
-  let P := F.cohomologyPresheaf n
-  obtain ⟨S, hS⟩ := DCAG.Cohomology.Locality.cohomologyPresheaf_locally_zero F n hn U x
-  have hlocal (y : U) : ∃ (V : Opens X) (_ : IsCompact (V : Set X))
-      (_ : y.val ∈ V) (hVU : V ≤ U), P.map (homOfLE hVU).op x = 0 := by
-    obtain ⟨A, f, hf, hy⟩ := S.property y.val y.property
-    obtain ⟨V, hVc, hVo, hyV, hVA⟩ :=
-      PrespectralSpace.exists_isCompact_and_isOpen_between isCompact_singleton
-        A.isOpen (Set.singleton_subset_iff.mpr hy)
-    let V' : Opens X := ⟨V, hVo⟩
-    have hVU : V' ≤ U := hVA.trans (leOfHom f)
-    refine ⟨V', hVc, hyV rfl, hVU, ?_⟩
-    have h := congrArg (P.map (homOfLE (show V' ≤ A from hVA)).op) (hS ⟨A, f, hf⟩)
-    rw [map_zero] at h
-    rw [← Functor.map_comp_apply, ← op_comp] at h
-    exact h
-  choose V hVc hyV hVU hxV using hlocal
-  have hfin : ∀ t : Finset U, IsCompact ((t.sup V : Opens X) : Set X) ∧
-      ∀ h : t.sup V ≤ U, P.map (homOfLE h).op x = 0 := by
-    intro t
+  choose V hVc hyV hVU hxV using exists_isCompact_map_eq_zero F hn x
+  have hfin (t : Finset U) : IsCompact ((t.sup V : Opens X) : Set X) ∧
+      ∀ h : t.sup V ≤ U, (F.cohomologyPresheaf n).map (homOfLE h).op x = 0 := by
     induction t using Finset.induction_on with
     | empty =>
-      refine ⟨by simp, ?_⟩
-      intro h
-      have : Subsingleton (F.H' n (⊥ : Opens X)) := cohomologyPresheaf_bot_subsingleton F n
-      exact @Subsingleton.elim (F.H' n ⊥)
-        (cohomologyPresheaf_bot_subsingleton F n) _ _
-    | @insert y t hyt ih =>
+      exact ⟨by simp, fun h ↦ @Subsingleton.elim (F.H' n (⊥ : Opens X))
+        (cohomologyPresheaf_bot_subsingleton F n) _ _⟩
+    | insert y t _ ih =>
       rw [Finset.sup_insert]
-      refine ⟨(hVc y).union ih.1, ?_⟩
-      intro h
-      let A := V y
-      let B := t.sup V
-      let sq : Square (Opens X) := {
-        X₁ := A ⊓ B
-        X₂ := A
-        X₃ := B
-        X₄ := A ⊔ B
-        f₁₂ := homOfLE inf_le_left
-        f₁₃ := homOfLE inf_le_right
-        f₂₄ := homOfLE le_sup_left
-        f₃₄ := homOfLE le_sup_right
-        fac := Subsingleton.elim _ _ }
-      let T := Opens.mayerVietorisSquare' sq rfl rfl
-      apply mv_zero_of_restrict_zero_of_surjective (Opens.grothendieckTopology X)
-        T F n hn (P.map (homOfLE h).op x)
-      · change P.map (homOfLE (show A ≤ A ⊔ B from le_sup_left)).op
-          (P.map (homOfLE h).op x) = 0
-        rw [← Functor.map_comp_apply, ← op_comp]
-        exact hxV y
-      · change P.map (homOfLE (show B ≤ A ⊔ B from le_sup_right)).op
-          (P.map (homOfLE h).op x) = 0
-        rw [← Functor.map_comp_apply, ← op_comp]
-        exact ih.2 (le_sup_right.trans h)
-      · exact hres A (A ⊓ B) (hVc y)
-          (QuasiSeparatedSpace.inter_isCompact _ _ A.isOpen (hVc y) B.isOpen ih.1)
-          inf_le_left
-  obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun y : U => (V y : Set X))
-    (fun y => (V y).isOpen) (fun y hy => Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyV ⟨y, hy⟩⟩)
-  have heq : t.sup V = U := by
-    apply le_antisymm (Finset.sup_le (fun y _ => hVU y))
-    intro y hy
+      exact ⟨(hVc y).union ih.1, fun h ↦ map_sup_eq_zero F hn
+        (hres _ _ (hVc y) (QuasiSeparatedSpace.inter_isCompact _ _ (V y).isOpen (hVc y)
+          (t.sup V).isOpen ih.1) inf_le_left) h (hxV y) (ih.2 (le_sup_right.trans h))⟩
+  obtain ⟨t, ht⟩ := hU.elim_finite_subcover (fun y : U ↦ (V y : Set X))
+    (fun y ↦ (V y).isOpen) (fun y hy ↦ Set.mem_iUnion.mpr ⟨⟨y, hy⟩, hyV ⟨y, hy⟩⟩)
+  have heq : U = t.sup V := le_antisymm (fun y hy ↦ by
     obtain ⟨z, hz, hyz⟩ := Set.mem_iUnion₂.mp (ht hy)
-    exact (Finset.le_sup hz : V z ≤ t.sup V) hyz
-  have h := (hfin t).2
-  rw [heq] at h
-  simpa using h le_rfl
+    exact (Finset.le_sup hz : V z ≤ t.sup V) hyz) (Finset.sup_le fun y _ ↦ hVU y)
+  have h := map_homOfLE_eq_zero_of_le (F.cohomologyPresheaf n) heq.ge heq.le le_rfl
+    ((hfin t).2 heq.ge)
+  simpa using h
 
-/-- **Stacks 0A3G, the implication (2) ⟹ (1).** Let `X` be a spectral space and `F` an abelian
-sheaf on `X`. Suppose that for every quasi-compact open `U ⊆ X` the restriction
-`H^d(X, F) → H^d(U, F)` is surjective. Then `H^q(U, F) = 0` for every quasi-compact open `U` and
-every `q > d`.
+end LocallyZero
 
-The hypothesis is clause (2) of Stacks 0A3G in degree `d`, and the conclusion is clause (1); the
-dimension of `X` never enters, so this is the formal part of the source's argument. For that
-reason this theorem carries no `@[stacks]` attribute: it is a step of the source's proof, taking
-one clause of the tag as an input and returning another, and a declaration shaped like that
-states nothing about the tag. Clause (1) itself, with the dimension hypothesis and no surjectivity
-input, is `DCAG.CohomologyVanishing.subsingleton_sheafH_of_topologicalKrullDim_le`; the whole
-proposition is
-`subsingleton_sheafH_and_surjective_and_subsingleton_supported_of_topologicalKrullDim_eq`,
-in the namespace `DCAG.CohomologyVanishing`.
-The proof
-replaces the source's Čech-and-Leray route by induction on `q`: a positive-degree class over a
-quasi-compact open is locally trivial (Stacks 01FW), the quasi-compact opens of a spectral space
-are a basis closed under intersection, and two opens at a time are merged with the Mayer–Vietoris
-sequence, where surjectivity in degree `q - 1` is supplied either by the hypothesis (when
-`q - 1 = d`) or by the inductive hypothesis (when `q - 1 > d`). -/
+/-- Let `F` be an abelian sheaf on a spectral space `X` such that `H^d(X, F) ⟶ H^d(U, F)` is
+surjective for every quasi-compact open `U`. Then `H^q(U, F) = 0` for every quasi-compact open `U`
+and every `q > d`. This is a step in the proof of [Stacks, Tag 0A3G]. -/
 theorem cohomology_subsingleton_of_surjective_top_restrictions
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
     [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
@@ -731,7 +596,7 @@ theorem cohomology_subsingleton_of_surjective_top_restrictions
   | h q ih =>
     apply subsingleton_of_forall_eq 0
     intro x
-    apply cohomology_eq_zero_of_surjective_restrictions F q (by omega) _ U hU x
+    apply cohomology_eq_zero_of_surjective_restrictions F q (by lia) _ U hU x
     intro A B hAc hBc hBA
     by_cases heq : q - 1 = d
     · rw [heq]
@@ -740,21 +605,12 @@ theorem cohomology_subsingleton_of_surjective_top_restrictions
       refine ⟨(F.cohomologyPresheaf d).map (homOfLE (show A ≤ ⊤ from le_top)).op z, ?_⟩
       rw [← Functor.map_comp_apply, ← op_comp]
       exact hz
-    · have := ih (q - 1) (by omega) (by omega) B hBc
+    · have := ih (q - 1) (by lia) (by lia) B hBc
       intro y
       exact ⟨0, Subsingleton.elim _ _⟩
 
-/-- **Stacks 0A3G, clause (1) in dimension zero.** Let `X` be a spectral space of Krull dimension
-`0` and let `F` be an abelian sheaf on `X`. Then `H^q(X, F) = 0` for every `q > 0`.
-
-This is the base case of the induction on the dimension in Stacks 0A3G: a zero-dimensional spectral
-space is profinite
-(`isProfiniteStacks_of_topologicalKrullDim_eq_zero`), and on a profinite space positive-degree
-cohomology vanishes (`cohomology_subsingleton_of_isProfiniteStacks`).
-
-The hypotheses are satisfiable: `X = Spec R` for a zero-dimensional ring such as a field, a
-finite product of fields, or `ZMod 4`, has `topologicalKrullDim X = 0`, and the conclusion is
-then a genuine statement about every abelian sheaf on a nontrivial space. -/
+/-- The cohomology of an abelian sheaf on a spectral space of Krull dimension zero is zero in
+positive degrees. -/
 @[stacks 0A3G "clause (1) for dimension zero"]
 theorem cohomology_subsingleton_of_topologicalKrullDim_eq_zero
     [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{w}]
@@ -765,29 +621,15 @@ theorem cohomology_subsingleton_of_topologicalKrullDim_eq_zero
   cohomology_subsingleton_of_isProfiniteStacks
     (isProfiniteStacks_of_topologicalKrullDim_eq_zero (by exact_mod_cast hX)) F q hq
 
-/-! ### Clause (2), and then clause (1), from the transport that Stacks 0A3D supplies -/
+/-! ### The property `IsCohomologyTransport` -/
 
 section Transport
 
 variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [HasExt.{u} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
 
-/-- **The transport property that Stacks 0A3D (2) supplies in degree `d`**: every degree-`d`
-cohomology class over a quasi-compact open `U` of `X` is killed by restriction to `U ⊓ V` for
-some quasi-compact open `V` containing the complement of `U`.
-
-Write `Z = X ∖ U`, closed and constructible because `U` is a quasi-compact open of a spectral
-space, and write `W` for the set of points of `X` specializing into `Z`. Stacks 0A3D (2)
-presents `H^d(W ∖ Z, F|_{W ∖ Z})` as the filtered colimit of `H^d(V ∖ Z, F)` over the
-quasi-compact open neighbourhoods `V` of `Z`. Every term of that colimit is a value of the
-cohomology presheaf of `F` itself, since `V ∖ Z = V ⊓ U` is an open of `X`; only the target of
-the comparison involves a sheaf on a subspace that is not open. The class `ξ` is the image of
-the term `V = ⊤`, and `W ∖ Z` is a spectral space of dimension `< d` by
-`topologicalKrullDim_specGen_sdiff_lt`, so clause (1) of Stacks 0A3G in dimensions `< d` makes
-that target vanish; injectivity of the colimit comparison then produces the `V` asked for here.
-
-This is therefore exactly the shape in which the induction of Stacks 0A3G consumes Stacks
-0A3D, and no `@[stacks]` attribute is placed on it: it is a hypothesis, not a theorem. -/
+/-- Every class in `H^d(U, F)` over a quasi-compact open `U` is zero on `U ⊓ V` for some
+quasi-compact open `V` that contains the complement of `U`. -/
 def IsCohomologyTransport (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     (d : ℕ) : Prop :=
   ∀ U : Opens X, IsCompact (U : Set X) → ∀ ξ : (F.cohomologyPresheaf d).obj (op U),
@@ -795,15 +637,8 @@ def IsCohomologyTransport (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCa
       (F.cohomologyPresheaf d).map (homOfLE (inf_le_left : U ⊓ V ≤ U)).op ξ = 0
 
 omit [SpectralSpace X] in
-/-- **Stacks 0A3G, clause (2), from the transport of Stacks 0A3D.** If every degree-`d` class
-over a quasi-compact open `U` dies on `U ⊓ V` for some quasi-compact open `V ⊇ X ∖ U`, then the
-restriction `H^d(X, F) → H^d(U, F)` is surjective for every quasi-compact open `U`.
-
-This is the Mayer–Vietoris step of the source's argument. The hypothesis makes `X = U ∪ V` a
-two-element cover by quasi-compact opens on which the class `ξ` and the class `0` agree — they
-agree on `U ⊓ V` precisely because `ξ` dies there — so the Mayer–Vietoris sequence of
-`CategoryTheory.GrothendieckTopology.MayerVietorisSquare` glues them to a class over `X` which
-restricts to `ξ` on `U`. No hypothesis on the dimension of `X` enters. -/
+/-- If `F` has the property `IsCohomologyTransport` in degree `d`, then `H^d(X, F) ⟶ H^d(U, F)` is
+surjective for every quasi-compact open `U`. -/
 theorem surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (d : ℕ)
     (htr : IsCohomologyTransport F d) (U : Opens X) (hU : IsCompact (U : Set X)) :
@@ -812,7 +647,7 @@ theorem surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport
   intro ξ
   obtain ⟨V, hVc, hUV, hξ⟩ := htr U hU ξ
   have htop : (⊤ : Opens X) = U ⊔ V := by
-    refine le_antisymm (fun x _ => ?_) le_top
+    refine le_antisymm (fun x _ ↦ ?_) le_top
     by_cases hx : x ∈ U
     · exact Or.inl hx
     · exact Or.inr (hUV hx)
@@ -835,33 +670,19 @@ theorem surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport
     mv_lift_compatible_pair (Opens.grothendieckTopology X) T F d ξ 0 hcompat
   exact ⟨x, hx₂⟩
 
-/-- **Stacks 0A3G, clause (1), from the transport of Stacks 0A3D.** With that transport
-available in degree `d`, the cohomology of `F` vanishes over every quasi-compact open in every
-degree `q > d`.
-
-Together with `topologicalKrullDim_specGen_sdiff_lt` this is the whole of the source's induction
-on the dimension: the transport in degree `d` is what Stacks 0A3D (2) yields once clause (1) is
-known in dimensions `< d`, it gives clause (2) in degree `d` by
-`surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport`, and clause (2) gives clause
-(1) in all degrees above `d` by `cohomology_subsingleton_of_surjective_top_restrictions`. The
-transport is the single remaining input. -/
+/-- If `F` has the property `IsCohomologyTransport` in degree `d`, then `H^q(U, F) = 0` for every
+quasi-compact open `U` and every `q > d`. -/
 theorem cohomology_subsingleton_of_isCohomologyTransport
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (d : ℕ)
     (htr : IsCohomologyTransport F d) (q : ℕ) (hq : d < q) (U : Opens X)
     (hU : IsCompact (U : Set X)) :
     Subsingleton ((F.cohomologyPresheaf q).obj (op U)) :=
   cohomology_subsingleton_of_surjective_top_restrictions F d
-    (fun V hV =>
+    (fun V hV ↦
       surjective_cohomologyPresheaf_map_top_of_isCohomologyTransport F d htr V hV) q hq U hU
 
-/-- **Stacks 0A3G, clause (1), in the global `Sheaf.H` spelling.** With the transport of Stacks
-0A3D available in degree `d`, the global cohomology `H^q(X, F)` vanishes for every `q > d`.
-
-This is `cohomology_subsingleton_of_isCohomologyTransport` at the terminal open `⊤`, which a
-spectral space being compact is quasi-compact, read through
-`DCAG.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top`. It is the shape
-in which the consumers of Stacks 0A3G ask for it: the comparison of abelian-sheaf cohomology
-with cohomology in `Mod(𝒪_X)` is stated for `Sheaf.H`, not for the cohomology presheaf. -/
+/-- If `F` has the property `IsCohomologyTransport` in degree `d`, then `H^q(X, F) = 0` for every
+`q > d`. -/
 theorem subsingleton_sheafH_of_isCohomologyTransport
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (d : ℕ)
     (htr : IsCohomologyTransport F d) (q : ℕ) (hq : d < q) :

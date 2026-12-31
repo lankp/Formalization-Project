@@ -2,55 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcHomSheafAssembly.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.FpqcHomSheaf
+public import SchemeTheory.Descent.QcohCoalgebraTransfer
 public import SchemeTheory.Descent.ZariskiHomAmalgamation
 
 /-!
-# Refining a covering in the sheaf condition for the presheaf of morphisms
+# The sheaf condition for a composite covering
 
-Two general facts about the sheaf condition for a presieve: separatedness passes from a
-presieve to any presieve it refines, and the sheaf condition for a composite covering follows
-from the sheaf condition for the outer covering and for the inner coverings over the members of
-the outer one, together with separatedness elsewhere.  Then, for the presheaf of morphisms
-`CategoryTheory.Pseudofunctor.presheafHom` of the pullback pseudofunctor of sheaves of modules,
-the Zariski sheaf condition and the sheaf condition for a faithfully flat morphism of affine
-schemes, over an arbitrary object of the schemes over `S`.
+A presheaf that satisfies the sheaf condition for a covering and for coverings of its members
+satisfies it for the composite covering, under conditions of separatedness. This file also gives the
+sheaf condition of the presheaf $T \mapsto \operatorname{Hom}(M_T, N_T)$ of morphisms of modules on
+$S$ for Zariski coverings and for a faithfully flat morphism of affine schemes, over any scheme over
+$S$.
 
 ## Main results
 
-* `CategoryTheory.Presieve.isSeparatedFor_of_factorsThru` and
-  `CategoryTheory.Presieve.IsSeparatedFor.of_factorsThru`: separatedness passes from a presieve to
-  any presieve it refines — the second is the monotonicity statement, the first its form with a
-  separated refinement chosen arrow by arrow.
-* `CategoryTheory.Presieve.isSheafFor_of_bindArrows`: **the bind criterion.**  A presieve
-  containing all the composites of an outer family with inner presieves over its members is a
-  sheaf presieve, granted the sheaf condition for the outer family and for each inner presieve,
-  and separated refinements of the inner presieves and of the presieve itself.  Unlike
-  `CategoryTheory.Presieve.isSheafFor_bind`, the sheaf condition for the inner presieves is used
-  only over the members of the outer family.
-* `AlgebraicGeometry.isSheafFor_presheafHom_zariski_over`: the Zariski sheaf condition for the
-  presheaf of morphisms, for a Zariski covering family of an arbitrary object of the schemes over
-  the base.
-* `AlgebraicGeometry.isSheafFor_presheafHom_over_mk` and
-  `AlgebraicGeometry.isSheafFor_presheafHom_ofArrows_over_mk`: the sheaf condition for the
-  presheaf of morphisms on the object `Over.mk a` of the schemes over `S`, for a covering of the
-  source of `a`, from the sheaf condition for the inverse images of the modules over the terminal
-  object of the schemes over that source.
-* `AlgebraicGeometry.isSheafFor_presheafHom_specMap_over`: the one-element affine case of the
-  full-faithfulness half of Stacks 023T on the object `Over.mk a`, for `a : Spec R₀ ⟶ S`.
-
-## Implementation notes
-
-`AlgebraicGeometry.isSheafFor_presheafHom_over_mk` transports the sheaf condition along
-`CategoryTheory.Over.map` for a single pair of modules.  Its hypothesis is stated with
-`AlgebraicGeometry.Scheme.Modules.pullback` rather than with the pullback pseudofunctor's action
-on morphisms: the two are definitionally equal, but the pseudofunctor spelling of a module on `S`
-is not type-correct at `implicit` transparency, so a `rewrite` against a statement written that
-way fails — the conversion is therefore done by `change` inside the proof, where it is a
-definitional unfolding, and never appears in a statement.
+* `CT.Presieve.isSeparatedFor_of_factorsThru`: separatedness passes from a presieve to a presieve
+  that it refines locally.
+* `CT.Presieve.isSheafFor_of_bindArrows`: the sheaf condition for a composite covering.
+* `AlgebraicGeometry.isSheafFor_presheafHom_zariski_over`: the sheaf condition for Zariski
+  coverings.
+* `AlgebraicGeometry.isSheafFor_presheafHom_over_mk`: the sheaf condition over `a : T ⟶ S` follows
+  from that for the pullbacks of the modules to `T`.
+* `AlgebraicGeometry.isSheafFor_presheafHom_specMap_over`: the sheaf condition for a faithfully flat
+  morphism of affine schemes and quasi-coherent modules.
 
 ## References
 
@@ -69,22 +49,20 @@ namespace CategoryTheory.Presieve
 
 variable {C : Type*} [Category C] {P : Cᵒᵖ ⥤ Type w} {X : C}
 
-/-- Restricting a section twice is restricting along the composite. -/
+/-- Restriction along `b` and then along `a` is restriction along `a ≫ b`. -/
 private lemma map_op_map_op {A A' A'' : C} (a : A ⟶ A') (b : A' ⟶ A'') (s : P.obj (op A'')) :
     P.map a.op (P.map b.op s) = P.map (a ≫ b).op s := by
   rw [op_comp, P.map_comp, types_comp_apply]
 
-/-- If `i ≫ e = g ≫ f` and `e` restricts `t` to `y`, then restricting `t` along `f` and then `g`
-is restricting `y` along `i`. -/
+/-- If `i ≫ e = g ≫ f` and `e` restricts `t` to `y`, then the restriction of `t` along `f` and then
+`g` is the restriction of `y` along `i`. -/
 private lemma map_op_map_op_eq_of_comp {A B C' D : C} {f : A ⟶ B} {g : D ⟶ A} {i : D ⟶ C'}
     {e : C' ⟶ B} (hcomm : i ≫ e = g ≫ f) {t : P.obj (op B)} {y : P.obj (op C')}
     (ht : P.map e.op t = y) : P.map g.op (P.map f.op t) = P.map i.op y := by
   rw [map_op_map_op, ← hcomm, ← map_op_map_op, ht]
 
-/-- **Separatedness passes to a refined presieve**, in the form in which the refinement is chosen
-one arrow at a time: if `P` is separated for `R`, and every arrow of `R` admits a presieve on its
-source for which `P` is separated and which factors through `T` along it, then `P` is separated
-for `T`. -/
+/-- Let `P` be separated for `R`. If every arrow of `R` has a presieve on its source for which `P`
+is separated and that factors through `T` along the arrow, then `P` is separated for `T`. -/
 theorem isSeparatedFor_of_factorsThru {R T : Presieve X} (hR : R.IsSeparatedFor P)
     (h : ∀ ⦃Y : C⦄ ⦃f : Y ⟶ X⦄, R f →
       ∃ R' : Presieve Y, R'.IsSeparatedFor P ∧ R'.FactorsThruAlong T f) :
@@ -100,8 +78,8 @@ theorem isSeparatedFor_of_factorsThru {R T : Presieve X} (hR : R.IsSeparatedFor 
 
 variable {I : Type*} {W : I → C}
 
-/-- The presieve of composites of a family of morphisms `u j : W j ⟶ X` with presieves `B j` on
-its members. -/
+/-- The presieve of the composites of the arrows of presieves `B j` on `W j` with morphisms
+`u j : W j ⟶ X`. -/
 def bindArrows (u : ∀ j, W j ⟶ X) (B : ∀ j, Presieve (W j)) : Presieve X :=
   fun _ h ↦ ∃ (j : I) (g : _ ⟶ W j), B j g ∧ h = g ≫ u j
 
@@ -110,11 +88,32 @@ lemma bindArrows_comp {u : ∀ j, W j ⟶ X} {B : ∀ j, Presieve (W j)} (j : I)
     {g : Z ⟶ W j} (hg : B j g) : bindArrows u B (g ≫ u j) :=
   ⟨j, g, hg, rfl⟩
 
-/-- **The bind criterion for the sheaf condition.**  Let `u j : W j ⟶ X` be a family of
-morphisms, `B j` a presieve on `W j` for each `j`, and `R` a presieve on `X` containing every
-composite of an arrow of some `B j` with `u j`.  Then `P` is a sheaf for `R` as soon as it is a
-sheaf for the family `u`, a sheaf for each `B j`, and separated for a presieve refining `B j`
-over every object mapping to `W j` and for a presieve refining the composites over the source of
+/-- Amalgamations `t j` of the restrictions of a compatible family to the `B j` are compatible. -/
+private theorem compatible_of_bindArrows {u : ∀ j, W j ⟶ X} {B : ∀ j, Presieve (W j)}
+    {R : Presieve X} (hmem' : ∀ (j : I) ⦃Z : C⦄ ⦃g : Z ⟶ W j⦄, B j g → R (g ≫ u j))
+    (hBsep : ∀ (j : I) ⦃Q : C⦄ (c : Q ⟶ W j),
+      ∃ R' : Presieve Q, R'.IsSeparatedFor P ∧ R'.FactorsThruAlong (B j) c)
+    {x : FamilyOfElements P R} (hx : x.Compatible) {t : ∀ j, P.obj (op (W j))}
+    (ht : ∀ (j : I) ⦃Z : C⦄ (g : Z ⟶ W j) (hg : B j g),
+      P.map g.op (t j) = x (g ≫ u j) (hmem' j hg)) :
+    Arrows.Compatible P u t := by
+  intro j₁ j₂ Q c₁ c₂ hc
+  obtain ⟨R₁, hR₁, hfac₁⟩ := hBsep j₁ c₁
+  refine hR₁.ext fun Q' d hd ↦ ?_
+  obtain ⟨V, i, e, he, hcomm⟩ := hfac₁ hd
+  obtain ⟨R₂, hR₂, hfac₂⟩ := hBsep j₂ (d ≫ c₂)
+  refine hR₂.ext fun Q'' d' hd' ↦ ?_
+  obtain ⟨V', i', e', he', hcomm'⟩ := hfac₂ hd'
+  rw [map_op_map_op d c₁, map_op_map_op d c₂]
+  rw [map_op_map_op_eq_of_comp (f := d ≫ c₁) (by rw [Category.assoc, hcomm]) (ht j₁ e he),
+    map_op_map_op_eq_of_comp (f := d ≫ c₂) hcomm' (ht j₂ e' he')]
+  exact hx (d' ≫ i) i' (hmem' j₁ he) (hmem' j₂ he')
+    (by simp only [Category.assoc, reassoc_of% hcomm, reassoc_of% hcomm', hc])
+
+/-- Let `u j : W j ⟶ X` be a family of morphisms, `B j` a presieve on `W j`, and `R` a presieve on
+`X` that contains the composites of the arrows of the `B j` with the `u j`. Then `P` is a sheaf for
+`R` if it is a sheaf for the family `u` and for each `B j`, and if it is separated for a refinement
+of `B j` over every object over `W j` and for a refinement of the composites over the source of
 every arrow of `R`. -/
 theorem isSheafFor_of_bindArrows (u : ∀ j, W j ⟶ X) (B : ∀ j, Presieve (W j)) (R : Presieve X)
     (hU : IsSheafFor P (ofArrows W u)) (hB : ∀ j, IsSheafFor P (B j))
@@ -139,19 +138,7 @@ theorem isSheafFor_of_bindArrows (u : ∀ j, W j ⟶ X) (B : ∀ j, Presieve (W 
       intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
       exact hx g₁ g₂ (hmem' j h₁) (hmem' j h₂) (by rw [← Category.assoc, hcomm, Category.assoc])
     choose t ht using hy
-    have hcompat : Arrows.Compatible P u t := by
-      intro j₁ j₂ Q c₁ c₂ hc
-      obtain ⟨R₁, hR₁, hfac₁⟩ := hBsep j₁ c₁
-      refine hR₁.ext fun Q' d hd ↦ ?_
-      obtain ⟨V, i, e, he, hcomm⟩ := hfac₁ hd
-      obtain ⟨R₂, hR₂, hfac₂⟩ := hBsep j₂ (d ≫ c₂)
-      refine hR₂.ext fun Q'' d' hd' ↦ ?_
-      obtain ⟨V', i', e', he', hcomm'⟩ := hfac₂ hd'
-      rw [map_op_map_op d c₁, map_op_map_op d c₂]
-      rw [map_op_map_op_eq_of_comp (f := d ≫ c₁) (by rw [Category.assoc, hcomm]) (ht j₁ e he),
-        map_op_map_op_eq_of_comp (f := d ≫ c₂) hcomm' (ht j₂ e' he')]
-      exact hx (d' ≫ i) i' (hmem' j₁ he) (hmem' j₂ he')
-        (by simp only [Category.assoc, reassoc_of% hcomm, reassoc_of% hcomm', hc])
+    have hcompat := compatible_of_bindArrows hmem' hBsep hx ht
     obtain ⟨s, hs⟩ := ((isSheafFor_arrows_iff (P := P) (π := u)).1 hU t hcompat).exists
     refine ⟨s, fun Q h hh ↦ ?_⟩
     obtain ⟨R', hR', hfac⟩ := hRsep hh
@@ -168,25 +155,17 @@ namespace AlgebraicGeometry
 variable {S : Scheme.{u}}
 
 /-- The sieve on an object `Y` of the schemes over `S` generated by a family of morphisms to
-`Y.left`, viewed as a family of morphisms to `Y`, corresponds under
-`CategoryTheory.Sieve.overEquiv` to the sieve on `Y.left` generated by the family.  This is
-`AlgebraicGeometry.overEquiv_symm_ofArrows` over an arbitrary object. -/
+`Y.left` corresponds to the sieve on `Y.left` generated by the family. -/
 lemma overEquiv_symm_ofArrows_over (Y : Over S) {I : Type*} {U : I → Scheme.{u}}
     (u : ∀ i, U i ⟶ Y.left) :
     (Sieve.overEquiv Y).symm (Sieve.generate (Presieve.ofArrows U u)) =
       Sieve.generate (Presieve.ofArrows (fun i ↦ Over.mk (u i ≫ Y.hom))
-        (fun i ↦ (Over.homMk (u i) : Over.mk (u i ≫ Y.hom) ⟶ Y))) := by
-  apply (Sieve.overEquiv Y).injective
-  change (Sieve.overEquiv Y) ((Sieve.overEquiv Y).symm (Sieve.generate (Presieve.ofArrows U u))) =
-    (Sieve.overEquiv Y) (Sieve.generate (Presieve.ofArrows (fun i ↦ Over.mk (u i ≫ Y.hom))
-      (fun i ↦ (Over.homMk (u i) : Over.mk (u i ≫ Y.hom) ⟶ Y))))
-  rw [OrderIso.apply_symm_apply, Sieve.overEquiv_ofArrows]
-  rfl
+        (fun i ↦ (Over.homMk (u i) : Over.mk (u i ≫ Y.hom) ⟶ Y))) :=
+  (OrderIso.symm_apply_eq _).mpr (Sieve.overEquiv_ofArrows
+    (fun i ↦ Over.mk (u i ≫ Y.hom)) (fun i ↦ (Over.homMk (u i) : Over.mk (u i ≫ Y.hom) ⟶ Y))).symm
 
-/-- **The Zariski sheaf condition for the presheaf of morphisms over an arbitrary object.**  For
-all sheaves of modules `M` and `N` on `S`, every object `Y` of the schemes over `S` and every
-Zariski covering family of `Y.left`, the presheaf of morphisms satisfies the sheaf condition for
-the family read as a family of morphisms to `Y`.  Quasi-coherence is not assumed. -/
+/-- For sheaves of modules `M` and `N` on `S` and a scheme `Y` over `S`, the presheaf of morphisms
+satisfies the sheaf condition for every Zariski covering family of `Y`. -/
 theorem isSheafFor_presheafHom_zariski_over (M N : S.Modules) (Y : Over S) {I : Type*}
     {U : I → Scheme.{u}} (u : ∀ i, U i ⟶ Y.left)
     (hu : Presieve.ofArrows U u ∈ Scheme.zariskiPrecoverage.{u} Y.left) :
@@ -199,11 +178,9 @@ theorem isSheafFor_presheafHom_zariski_over (M N : S.Modules) (Y : Over S) {I : 
   exact hz _ (GrothendieckTopology.overEquiv_symm_mem_over _ _ _
     (Precoverage.generate_mem_toGrothendieck hu))
 
-/-- **Transporting the sheaf condition for the presheaf of morphisms to an object of the schemes
-over `S`.**  Let `a : T ⟶ S` and let `R` be a sieve on the scheme `T`.  If the presheaf of
-morphisms of the inverse images of `M` and `N` on `T` satisfies the sheaf condition for `R`, read
-on the terminal object of the schemes over `T`, then the presheaf of morphisms of `M` and `N`
-satisfies it on the object `Over.mk a` of the schemes over `S`. -/
+/-- Let `a : T ⟶ S` be a morphism and `R` a sieve on `T`. If the presheaf of morphisms of the
+pullbacks of `M` and `N` to `T` satisfies the sheaf condition for `R`, then so does the presheaf of
+morphisms of `M` and `N` over `a`. -/
 theorem isSheafFor_presheafHom_over_mk {T : Scheme.{u}} (a : T ⟶ S) (R : Sieve T)
     (M N : S.Modules)
     (h : Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom
@@ -233,9 +210,7 @@ theorem isSheafFor_presheafHom_over_mk {T : Scheme.{u}} (a : T ⟶ S) (R : Sieve
     rw [fac]
     exact R.downward_closed hd d.left
 
-/-- **The sheaf condition for the presheaf of morphisms over an object `Over.mk a`, from the
-sheaf condition over the terminal object of the schemes over the source of `a`**, for a covering
-family rather than for a sieve. -/
+/-- The version of `isSheafFor_presheafHom_over_mk` for a family of morphisms to `T`. -/
 theorem isSheafFor_presheafHom_ofArrows_over_mk {T : Scheme.{u}} (a : T ⟶ S) (M N : S.Modules)
     {I : Type*} {U : I → Scheme.{u}} (u : ∀ i, U i ⟶ T)
     (h : Presieve.IsSheafFor (modulePullbackPseudofunctor.presheafHom
@@ -250,11 +225,9 @@ theorem isSheafFor_presheafHom_ofArrows_over_mk {T : Scheme.{u}} (a : T ⟶ S) (
   rw [overEquiv_symm_ofArrows u]
   exact (Presieve.isSheafFor_iff_generate _).1 h
 
-/-- **The one-element affine case of the full-faithfulness half of Stacks 023T, over an arbitrary
-object of the schemes over `S`.**  For a faithfully flat morphism `φ : R₀ ⟶ B₀` of commutative
-rings, a morphism `a : Spec R₀ ⟶ S` and quasi-coherent modules `M` and `N` on `S`, the presheaf
-of morphisms of `M` and `N` satisfies the sheaf condition for the one-element family of
-`Spec.map φ` over the object `Over.mk a` of the schemes over `S`. -/
+/-- Let `φ : R₀ ⟶ B₀` be a faithfully flat map of commutative rings, `a : Spec R₀ ⟶ S` a morphism,
+and `M` and `N` quasi-coherent modules on `S`. The presheaf of morphisms of `M` and `N` satisfies
+the sheaf condition for `Spec.map φ` over `a`. -/
 theorem isSheafFor_presheafHom_specMap_over {R₀ B₀ : CommRingCat.{u}} (φ : R₀ ⟶ B₀)
     (hφ : φ.hom.FaithfullyFlat) (a : Spec R₀ ⟶ S) (M N : S.Modules)
     [M.IsQuasicoherent] [N.IsQuasicoherent] :
@@ -272,5 +245,3 @@ theorem isSheafFor_presheafHom_specMap_over {R₀ B₀ : CommRingCat.{u}} (φ : 
     (DCAG.Descent.bijective_toDescentData_map_specMap φ hφ _ _)
 
 end AlgebraicGeometry
-
-end

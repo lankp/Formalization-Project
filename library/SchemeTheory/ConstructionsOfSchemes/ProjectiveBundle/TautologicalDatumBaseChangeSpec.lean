@@ -2,46 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveBundle/TautologicalDatumBaseChangeSpec.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumBaseChange
 
 /-!
-# The canonical base-change comparison carries the universal quotient to the universal quotient
+# Base change of the tautological quotient of a projective bundle
 
-Let `g : X' ⟶ X` be a morphism of schemes, `E` a quasi-coherent `𝒪_X`-module, `E'` a
-quasi-coherent `𝒪_{X'}`-module and `hE : E' ≅ g^*E`. Write `π : 𝐏(E) ⟶ X` and `π' : 𝐏(E') ⟶ X'`
-for the two projections and `b : 𝐏(E') ⟶ 𝐏(E)` for the base-change comparison
-`DCAG.RelativeProj.projectiveBundleBaseChange`.
-
-For the canonical tautological data `DCAG.RelativeProj.tautologicalDatum` of `𝐏(E)` and
-`𝐏(E')`, this file shows that the comparison
-`DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso` of their twists carries the pullback
-along `b` of the universal quotient `π^*E ⟶ 𝒪_{𝐏(E)}(1)` to the universal quotient
-`π'^*E' ⟶ 𝒪_{𝐏(E')}(1)`, read through the canonical identification of `b^*π^*E` with
-`π'^*E'`. Equivalently, the base change along `b` of the canonical datum of
-`𝐏(E)` is the canonical datum of `𝐏(E')`.
+Let `g : X' ⟶ X` be a morphism of schemes, `ℰ` a quasi-coherent sheaf on `X`, `ℰ'` one on `X'` and
+`ℰ' ≅ g^* ℰ`. Write `π`, `π'` for the projections of `ℙ(ℰ)`, `ℙ(ℰ')` and `b : ℙ(ℰ') ⟶ ℙ(ℰ)`. The
+isomorphism `b^* 𝒪(1) ≅ 𝒪(1)` carries the inverse image of the tautological quotient
+`π^* ℰ ⟶ 𝒪(1)` to the tautological quotient `π'^* ℰ' ⟶ 𝒪(1)`.
 
 ## Main results
 
-* `DCAG.Modules.tautologicalBaseChange_general`: the identity at arbitrary schemes: for `b`,
-  two presentation comparisons `k`, `k'`, a morphism `hh` between the second presentations and
-  two tautological quotients `t`, `t'` whose targets are identified by an isomorphism `sym`
-  compatible with the pulled-back module, the transport of `t` along `b` is `t'`.
-* `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso_spec`: that identity at the
-  projective bundle, and `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso_spec'` with the
-  comparison of `b^*π^*E` with `π'^*E'` written as `DCAG.RelativeProj.tautologicalBaseChangeIso`.
-* `RelativeProj.tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom`:
-  the base change of the canonical datum is the canonical datum.
+* `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso_spec`: the statement above.
+* `DCAG.RelativeProj.`
+  `tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom`: the same for the
+  base change of the tautological datum.
+* `DCAG.Modules.tautologicalBaseChange_general`: the statement for modules and quotients on
+  arbitrary schemes.
 
 ## References
 
-* [Stacks Project, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
-* [Stacks Project, Tag 01O3](https://stacks.math.columbia.edu/tag/01O3)
-* [Stacks Project, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
-* [Stacks Project, Tag 01OB](https://stacks.math.columbia.edu/tag/01OB)
+* [Stacks, Tag 0B3V](https://stacks.math.columbia.edu/tag/0B3V)
+* [Stacks, Tag 01O4](https://stacks.math.columbia.edu/tag/01O4)
 -/
 
 @[expose] public noncomputable section
@@ -53,12 +43,13 @@ namespace DCAG.Modules
 
 variable {P P' R R' B B' : Scheme.{u}}
 
-/-- The inverse of `pullbackCongr h.symm` is the forward map of `pullbackCongr h`. -/
+/-- The inverse of the comparison of the inverse images under `g = f` is the comparison for `f = g`.
+-/
 theorem pullbackCongr_symm_inv {X Y : Scheme.{u}} {f g : X ⟶ Y} (h : f = g) :
     (Scheme.Modules.pullbackCongr h.symm).inv = (Scheme.Modules.pullbackCongr h).hom := by
   subst h; rfl
 
-/-- Naturality of the three-factor square comparison. -/
+/-- For a commutative square `b ≫ k = k' ≫ hh`, the comparison `b^* k^* ≅ k'^* hh^*` is natural. -/
 theorem squareComp_naturality (b : P' ⟶ P) (k : P ⟶ R) (k' : P' ⟶ R') (hh : R' ⟶ R)
     (hbk : b ≫ k = k' ≫ hh) {M N : R.Modules} (f : M ⟶ N) :
     (Scheme.Modules.pullback b).map ((Scheme.Modules.pullback k).map f) ≫
@@ -72,7 +63,7 @@ theorem squareComp_naturality (b : P' ⟶ P) (k : P ⟶ R) (k' : P' ⟶ R') (hh 
   simpa using ((Scheme.Modules.pullbackComp b k).hom ≫ (Scheme.Modules.pullbackCongr hbk).hom ≫
     (Scheme.Modules.pullbackComp k' hh).inv).naturality f
 
-/-- Naturality of the two-factor factorisation comparison, inverse side. -/
+/-- For `k' ≫ q = p`, the comparison `p^* ≅ k'^* q^*` is natural. -/
 theorem congrComp_inv_naturality (k' : P' ⟶ R') (q : R' ⟶ B') (p : P' ⟶ B')
     (hq : k' ≫ q = p) {M N : B'.Modules} (f : M ⟶ N) :
     (Scheme.Modules.pullbackCongr hq).inv.app M ≫
@@ -83,13 +74,13 @@ theorem congrComp_inv_naturality (k' : P' ⟶ R') (q : R' ⟶ B') (p : P' ⟶ B'
         (Scheme.Modules.pullbackComp k' q).inv.app N := by
   simp
 
-/-- Associativity of a four-fold composite against a fifth factor, in a bare category. -/
+/-- The composite of four morphisms, followed by a fifth, with the brackets moved to the right. -/
 theorem comp_assoc_right {C : Type*} [Category C] {A B₁ B₂ B₃ B₄ B₅ : C}
     (a : A ⟶ B₁) (b : B₁ ⟶ B₂) (c : B₂ ⟶ B₃) (d : B₃ ⟶ B₄) (u : B₄ ⟶ B₅) :
     (a ≫ b ≫ c ≫ d) ≫ u = a ≫ b ≫ c ≫ d ≫ u := by
   simp
 
-/-- A bare-category rearrangement of a pasting identity. -/
+/-- If `φ ≫ c = n ≫ w⁻¹ ≫ d` for isomorphisms, then `c ≫ d⁻¹ ≫ w = φ⁻¹ ≫ n`. -/
 theorem flip_paste {C : Type*} [Category C] {A B₁ B₂ B₃ B₄ : C}
     (φ : B₁ ≅ A) (c : A ≅ B₂) (n : B₁ ≅ B₃) (w : B₄ ≅ B₃) (d : B₄ ≅ B₂)
     (H : φ.hom ≫ c.hom = n.hom ≫ w.inv ≫ d.hom) :
@@ -97,8 +88,8 @@ theorem flip_paste {C : Type*} [Category C] {A B₁ B₂ B₃ B₄ : C}
   rw [← cancel_epi φ.hom, reassoc_of% H]
   simp
 
-/-- The pasting coherence, rearranged so that the right-hand side crosses no comparison
-backwards. -/
+/-- The equality of `DCAG.Modules.squarePaste_coherence`, solved for the comparisons of the outer
+square. -/
 theorem squarePaste_flip (b : P' ⟶ P) (k : P ⟶ R) (Q : R ⟶ B) (k' : P' ⟶ R')
     (hh : R' ⟶ R) (q : R' ⟶ B') (g : B' ⟶ B) (hbk : b ≫ k = k' ≫ hh)
     (hhQ : hh ≫ Q = q ≫ g) (π : P ⟶ B) (hk : k ≫ Q = π) (π' : P' ⟶ B')
@@ -138,10 +129,10 @@ theorem squarePaste_flip (b : P' ⟶ P) (k : P ⟶ R) (Q : R ⟶ B) (k' : P' ⟶
         squarePaste_coherence b k Q k' hh q g hbk hhQ π hk π' hk' hb M)
   simpa using key
 
-/-- `b` compares two relative `Proj`s, `k` and `k'` compare the two presentations of each, `hh` is
-the base-change morphism on the second presentation, `t` and `t'` are the two tautological
-quotients and `sym` the comparison of their targets, pinned by `hsym`. The conclusion is that
-the transported tautological quotient of `M` is the tautological quotient of `M'`. -/
+/-- Let `b ≫ k = k' ≫ hh` and `hh ≫ Q = q ≫ g` be commutative squares of schemes, with `k ≫ Q = π`
+and `k' ≫ q = π'`. Let `t : Q^* M ⟶ T` and `t' : q^* M' ⟶ T'` be morphisms of modules,
+`e : g^* M ⟶ M'`, and let the isomorphism `hh^* T ≅ T'` carry `hh^* t` to `t'` along `e`. Then the
+induced isomorphism `b^* k^* T ≅ k'^* T'` carries `b^* k^* t` to `k'^* t'` along `e`. -/
 theorem tautologicalBaseChange_general
     (b : P' ⟶ P) (k : P ⟶ R) (k' : P' ⟶ R') (hh : R' ⟶ R)
     (Q : R ⟶ B) (q : R' ⟶ B') (g : B' ⟶ B) (π : P ⟶ B) (π' : P' ⟶ B')
@@ -187,7 +178,8 @@ namespace DCAG.RelativeProj
 variable {X X' : Scheme.{u}} (g : X' ⟶ X) (E : X.Modules) [E.IsQuasicoherent]
   (E' : X'.Modules) [E'.IsQuasicoherent] (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
 
-/-- The tautological surjection of `𝐏(F)`, as the composite it is defined to be. -/
+/-- The tautological quotient of `ℙ(ℱ)` is the inverse image of the tautological map on the relative
+`Proj` of `Sym ℱ` under the isomorphism of the two presentations. -/
 theorem tautologicalDatumUniv_eq {Z : Scheme.{u}} (F : Z.Modules) [F.IsQuasicoherent] :
     tautologicalDatumUniv F =
       (Scheme.Modules.pullbackCongr (bundlePresentationIso_inv_comp_toBase F)).inv.app F ≫
@@ -198,7 +190,8 @@ theorem tautologicalDatumUniv_eq {Z : Scheme.{u}} (F : Z.Modules) [F.IsQuasicohe
             (isQuasicoherentPieces_of_isQuasicoherent F)) :=
   rfl
 
-/-- The comparison of the tautological twists, as the composite it is defined to be. -/
+/-- The isomorphism `b^* 𝒪(1) ≅ 𝒪(1)` is the comparison of the inverse images for the two
+presentations, followed by the inverse image of the isomorphism for the relative `Proj`. -/
 theorem tautologicalDatumTwistBaseChangeIso_hom :
     (tautologicalDatumTwistBaseChangeIso g E E' hE).hom =
       (Scheme.Modules.pullbackComp (projectiveBundleBaseChange g E E' hE)
@@ -219,10 +212,9 @@ theorem tautologicalDatumTwistBaseChangeIso_hom :
           (symTwistBaseChangeIso g E E' hE).hom :=
   rfl
 
-/-- The comparison of the tautological twists is an isomorphism of tautological quotients: the
-pullback along the canonical base-change comparison of `𝐏(E)`'s own universal quotient is
-`𝐏(E')`'s own universal quotient, read through the canonical identification of `b^*π^*E` with
-`π'^*E'`. -/
+/-- The isomorphism `b^* 𝒪(1) ≅ 𝒪(1)` carries the inverse image of the tautological quotient of
+`ℙ(ℰ)` to the tautological quotient of `ℙ(ℰ')`, for the comparison
+`b^* π^* ℰ ≅ π'^* g^* ℰ ≅ π'^* ℰ'`. -/
 theorem tautologicalDatumTwistBaseChangeIso_spec :
     (Scheme.Modules.pullback (projectiveBundleBaseChange g E E' hE)).map
           (tautologicalDatumUniv E) ≫
@@ -233,7 +225,7 @@ theorem tautologicalDatumTwistBaseChangeIso_spec :
           (projectiveBundleBaseChange_comp_projectiveBundleToBase g E E' hE)).hom.app E ≫
         (Scheme.Modules.pullbackComp (projectiveBundleToBase X' E') g).inv.app E ≫
         (Scheme.Modules.pullback (projectiveBundleToBase X' E')).map hE.inv ≫
-        tautologicalDatumUniv E'   := by
+        tautologicalDatumUniv E' := by
   have h :=
     DCAG.Modules.tautologicalBaseChange_general
       (projectiveBundleBaseChange g E E' hE) (bundlePresentationIso E).inv
@@ -257,27 +249,26 @@ theorem tautologicalDatumTwistBaseChangeIso_spec :
     tautologicalDatumUniv_eq E']
   exact h
 
-/-- The same identity with the four-step comparison written as
-`DCAG.RelativeProj.tautologicalBaseChangeIso`. -/
+/-- The statement of `DCAG.RelativeProj.tautologicalDatumTwistBaseChangeIso_spec` with the
+isomorphism `DCAG.RelativeProj.tautologicalBaseChangeIso` of `b^* π^* ℰ` and `π'^* ℰ'`. -/
 theorem tautologicalDatumTwistBaseChangeIso_spec' :
     (Scheme.Modules.pullback (projectiveBundleBaseChange g E E' hE)).map
           (tautologicalDatumUniv E) ≫
         (tautologicalDatumTwistBaseChangeIso g E E' hE).hom =
       (tautologicalBaseChangeIso g E E' hE).hom ≫ tautologicalDatumUniv E' :=
   (tautologicalDatumTwistBaseChangeIso_spec g E E' hE).trans
-    (((congrArg (fun z => z ≫ tautologicalDatumUniv E')
+    (((congrArg (fun z ↦ z ≫ tautologicalDatumUniv E')
           (tautologicalBaseChangeIso_hom g E E' hE)).trans
         (DCAG.Modules.comp_assoc_right _ _ _ _ _)).symm)
 
-/-- The base change of the canonical tautological datum is the canonical tautological datum: the
-universal surjection of the base-changed datum, composed with the comparison of the twists, is
-`𝐏(E')`'s own universal surjection. -/
+/-- The base change of the tautological datum of `ℙ(ℰ)` is the tautological datum of `ℙ(ℰ')`: the
+isomorphism of the twisting sheaves carries one quotient to the other. -/
 theorem tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom :
     ((tautologicalDatum E).baseChange g E E' hE).univ ≫
         (tautologicalDatumTwistBaseChangeIso g E E' hE).hom =
       (tautologicalDatum E').univ :=
   ((Category.assoc _ _ _).trans
-    ((congrArg (fun w => (tautologicalBaseChangeIso g E E' hE).inv ≫ w)
+    ((congrArg (fun w ↦ (tautologicalBaseChangeIso g E E' hE).inv ≫ w)
         (tautologicalDatumTwistBaseChangeIso_spec' g E E' hE)).trans
       (Iso.inv_hom_id_assoc _ _)))
 

@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
 public import Mathlib.CategoryTheory.Abelian.RightDerived
-public import Mathlib.CategoryTheory.Linear.FunctorCategory
 
 /-!
 # The right derived functors of a linear functor are linear
@@ -28,24 +26,6 @@ scalar on `X`.
 * `DCAG.DerivedLinear.injectiveResolutions_additive`,
   `DCAG.DerivedLinear.rightDerived_additive`: the injective-resolution functor and the right
   derived functors of an additive functor are additive.
-
-## Implementation notes
-
-`CategoryTheory.Functor.rightDerived` is the composite of the injective-resolution functor into
-the homotopy category, the degreewise image under `G`, and the degree-`n` homology of a complex
-in the homotopy category, so linearity of each of the three factors gives linearity of the
-composite. The middle factor is linear by Mathlib's
-`CategoryTheory.Functor.mapHomologicalComplex_linear`; the other two are the auxiliary
-statements of this module.
-
-Linearity of the homology of a complex is read off from linearity of the short complex in each
-degree, and linearity of the injective-resolution functor from the homotopy between the
-descent of multiplication by a scalar along an injective resolution and that scalar acting on
-the resolution.
-
-`Mathlib` has `CategoryTheory.Functor.Linear` for `CategoryTheory.ShortComplex.homologyFunctor`
-and for `CategoryTheory.Functor.mapHomologicalComplex`, but not for
-`CategoryTheory.HomologicalComplex.homologyFunctor`; that is `homologyFunctor_linear` below.
 -/
 
 @[expose] public section
@@ -66,7 +46,7 @@ private theorem quotient_map_desc_eq [EnoughInjectives D] {X Y : D} (f : X ⟶ Y
   HomotopyCategory.eq_of_homotopy _ _
     (InjectiveResolution.descHomotopy f _ _ (InjectiveResolution.desc_commutes f I J) h)
 
-/-- **The injective-resolution functor into the homotopy category is additive.**  The descent of
+/-- The injective-resolution functor into the homotopy category is additive.  The descent of
 `f + g` along injective resolutions is homotopic to the sum of the descents, because both lift
 `f + g`; so the two become equal in the homotopy category. -/
 theorem injectiveResolutions_additive [EnoughInjectives D] :
@@ -83,7 +63,7 @@ theorem injectiveResolutions_additive [EnoughInjectives D] :
     rw [Preadditive.comp_add, InjectiveResolution.desc_commutes f J I,
       InjectiveResolution.desc_commutes g J I, Functor.map_add, Preadditive.add_comp]
 
-/-- **The right derived functors of an additive functor are additive.**  Each of the three factors
+/-- The right derived functors of an additive functor are additive.  Each of the three factors
 of `CategoryTheory.Functor.rightDerived` is: the injective-resolution functor by
 `injectiveResolutions_additive`, and the other two by Mathlib instances. -/
 theorem rightDerived_additive [EnoughInjectives D] (G : D ⥤ E) [G.Additive] (n : ℕ) :
@@ -117,7 +97,7 @@ private theorem injectiveResolutions_linear [EnoughInjectives D] :
         simp [Linear.smul_comp]
   · simp [Q]
 
-/-- **The degree-`n` homology of a cochain complex is an `R`-linear functor.**  A scalar acts on
+/-- The degree-`n` homology of a cochain complex is an `R`-linear functor.  A scalar acts on
 the homology as the image of its action on the complex, because it acts that way on the short
 complex in degree `n`. -/
 theorem homologyFunctor_linear (n : ℕ) :
@@ -150,5 +130,3 @@ theorem rightDerived_linear [EnoughInjectives D] (G : D ⥤ E) [G.Additive]
   infer_instance
 
 end DCAG.DerivedLinear
-
-end

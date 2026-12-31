@@ -2,27 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/StalkTensorComparisonWeak.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Preliminaries.Categories.Functor.Bifunctor
 public import Preliminaries.ModulesOnSites.Colimits
-public import Preliminaries.ModulesOnSites.Sheaf.StalkTensorComparison
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Differentials
 public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.StalkTensorComparison
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Flatness of sheaves of modules on stalks, under weak sheafification
-
-A sheaf of modules over a sheaf of commutative rings is flat if and only if its stalks at a
-conservative family of points are flat modules, assuming only that weak sheafification of abelian
-groups exists and that the weak equivalences are the locally bijective morphisms.
-
-## Main results
-
-* `DCAG.isFlat_iff_forall_isFlatModuleStalk_of_weakSheafify`: a sheaf of modules is flat if and
-  only if its stalks at a conservative family of points are flat, under
-  `HasWeakSheafify J AddCommGrpCat.{w}` and `J.WEqualsLocallyBijective AddCommGrpCat.{w}`.
+# Flatness on stalks with weak sheafification
 
 ## References
 
@@ -38,8 +39,7 @@ universe w v u
 namespace DCAG
 
 /-- A sheaf of modules is flat if and only if its stalks at a conservative family of points are
-flat, assuming `HasWeakSheafify J AddCommGrpCat.{w}` and
-`J.WEqualsLocallyBijective AddCommGrpCat.{w}`. -/
+flat. Only weak sheafification of abelian groups is assumed. -/
 @[stacks 05VC, sga "4 V 1.6" "2)"]
 theorem isFlat_iff_forall_isFlatModuleStalk_of_weakSheafify {C : Type u} [Category.{v} C]
     [LocallySmall.{w} C] {J : GrothendieckTopology C}
@@ -54,5 +54,3 @@ theorem isFlat_iff_forall_isFlatModuleStalk_of_weakSheafify {C : Type u} [Catego
   exact isFlat_iff_forall_isFlatModuleStalk O F p hp
 
 end DCAG
-
-end

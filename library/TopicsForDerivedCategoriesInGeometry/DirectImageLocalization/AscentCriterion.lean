@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Defs
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Koszul.Defs
@@ -61,8 +62,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### Cones of a factorization -/
 
@@ -129,7 +128,7 @@ private theorem exists_distinguished_pullAffine (p : Z ⟶ Affine.space U)
     {M A N : DerivedCategory (ModuleCat.{u} Γ((toScheme B S hS).obj U, ⊤))} {c : M ⟶ A} {a : A ⟶ N}
     {b : N ⟶ M⟦(1 : ℤ)⟧} (hT : Triangle.mk c a b ∈ distTriang _) :
     ∃ b', Triangle.mk ((pullAffine p).map c) ((pullAffine p).map a) b' ∈ distTriang _ := by
-  let i := commShift_smallEtaleDerivedModulePullback B S hS p
+  let i := instCommShiftSmallEtaleDerivedModulePullback B S hS p
   have := isTriangulated_smallEtaleDerivedModulePullback B S hS p
   exact ⟨_, (pull p).map_distinguished _ ((Affine.derivedAssociated U).map_distinguished _ hT)⟩
 

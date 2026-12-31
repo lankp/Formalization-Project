@@ -2,79 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormInvertible/PullbackGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.InvertibleDual.Evaluation
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
 public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
 public import Preliminaries.SheavesOfModules.PullbackInvertible.RingedSpace
 public import Preliminaries.SheavesOfModules.PullbackSections.Nonvanishing
 public import SchemeTheory.Divisors.NormAmple.Nonvanishing
-public import SchemeTheory.Divisors.NormInvertible.Basic
 
 /-!
-# The pullback of a local generator is a local generator
+# Pullback of local generators
 
-Let `f : X ⟶ Y` be a morphism of schemes and `L` a sheaf of `𝒪_Y`-modules with a section
-generating it over an open `U` of `Y`. The unit of `f^* ⊣ f_*` carries that section to a section
-of `f^*L` over `f⁻¹(U)`, and this file proves that it generates `f^*L` there, with the transition
-unit of two such pullbacks the pullback of the transition unit upstairs.
-
-This is the input that [Stacks, Tag 0BCY](https://stacks.math.columbia.edu/tag/0BCY) needs for
-its pullback--power clause: the transition units of `f^*𝒩` are the pullbacks of those of `𝒩`, so
-a norm of degree `d` carries them to their `d`-th powers.
+Let `f : X ⟶ Y` be a morphism of schemes and `t` a generator of an `𝒪_Y`-module `L` over an open
+`U`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.pullbackGenerator`: **the pullback of a generator**, a generator of
-  `f^*L` over `f⁻¹(U)`.
+* `DCAG.SheafOfModules.pullbackGenerator`: the pullback of `t`, a generator of `f^* L` over `f⁻¹U`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.bijective_smul_of_bijective_on_cover`: **generation is local on the
-  open** — a section of `L` over `U` that generates on each member of an open cover of `U`
-  generates over every open inside `U`.
-* `DCAG.SheafOfModules.notMem_maximalIdeal_smul_top_pullbackUnit`: the germ of the pullback of
-  a generator is nonvanishing at every point of `f⁻¹(U)`.
-* `DCAG.SheafOfModules.pullbackGenerator_restrict`: the pullback of a generator commutes with
-  restriction.
-* `DCAG.SheafOfModules.generatorRatioUnit_pullbackGenerator`: **the transition unit of two
-  pulled-back generators is the pullback of the transition unit.**
-
-## Implementation notes
-
-Generating is a statement about the sections over *every* smaller open, while the unit of the
-adjunction has no description on sections at all, so the two are connected through the stalks and
-then spread back out over `f⁻¹(U)`. The three steps are:
-
-* the germ of a generator is nonvanishing — `notMem_maximalIdeal_smul_top_of_generator`;
-* that survives the pullback, because the stalk of `f^*L` at `x` is
-  `𝒪_{X,x} ⊗_{𝒪_{Y,f x}} L_{f x}` by [Stacks, Tag 0098] and the equivalence carries the germ of
-  the pulled-back section to `1 ⊗ (germ of s)`, so the question reduces to the algebraic
-  `mem_maximalIdeal_smul_iff_tmul`. **The stalk formula is unconditional here**:
-  `DCAG.RingedSpace.pullbackStalkFormula` is a theorem, proved in
-  `library/Preliminaries/SheavesOnSpaces/PullbackTensor/StalkFormula.lean`. Module docstrings
-  elsewhere in this repository that describe it, or Tag 01CD, as an open input predate that file;
-* a nonvanishing germ gives generation on *some* neighbourhood
-  (`exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top`), and
-  `bijective_smul_of_bijective_on_cover` promotes that to generation over every open inside
-  `f⁻¹(U)`.
-
-`bijective_smul_of_bijective_on_cover` is the only part proved from scratch, and it mentions no
-germ and no stalk: both halves are the sheaf condition over the cover `{V ⊓ W i}` of `V` —
-injectivity because a section of the structure sheaf is determined by its restrictions,
-surjectivity because the local preimages are unique, hence agree on overlaps, hence glue. Keeping
-it germ-free matters: a ringed space carries two definitionally equal module structures on a
-stalk, Mathlib's and `DCAG.SheafOfModules.TensorStalkRingedSpace.stalkModule`, and a goal holding
-  one while a rewrite holds
-the other is not closed by `rw`. Everything below that does touch a stalk is phrased in the
-`DCAG.SheafOfModules.TensorStalkRingedSpace` vocabulary — `ringStalk`, `grpStalk`, `grpGerm` —
-  which is the one the
-lemmas above are stated in, so no transport between the two is needed anywhere.
-
-The restriction and semilinearity laws of the unit on sections are proved as
-`DCAG.RingedSpace.pullbackUnit_restrict` and `DCAG.RingedSpace.pullbackUnit_smul`; neither is
-re-derived.
+* `DCAG.SheafOfModules.bijective_smul_of_bijective_on_cover`: a section that generates over the
+  members of an open cover of `U` generates over `U`.
+* `DCAG.SheafOfModules.notMem_maximalIdeal_smul_top_pullbackUnit`: the pullback of a generator
+  vanishes nowhere.
+* `DCAG.SheafOfModules.generatorRatioUnit_pullbackGenerator`: the ratio of the pullbacks of two
+  generators is the pullback of their ratio.
 
 ## References
 
@@ -99,7 +55,7 @@ namespace DCAG.SheafOfModules
 
 variable {X : RingedSpace.{u, u}}
 
-/-- Restriction of sections composes, and the proof of `≤` it is taken along is irrelevant. -/
+/-- Restriction of sections composes. -/
 theorem map_homOfLE_map_homOfLE (L : _root_.SheafOfModules.{u} (structureSheafRing X))
     {A B C : Opens X.carrier} (hBA : B ≤ A) (hCB : C ≤ B) (hCA : C ≤ A)
     (y : L.val.obj (op A)) :
@@ -115,7 +71,7 @@ theorem map_homOfLE_smul_map_homOfLE (L : _root_.SheafOfModules.{u} (structureSh
     L.val.map (homOfLE hBA).op (c • L.val.map (homOfLE hA).op t) =
       X.presheaf.map (homOfLE hBA).op c • L.val.map (homOfLE hB).op t :=
   (PresheafOfModules.map_smul L.val (homOfLE hBA).op c (L.val.map (homOfLE hA).op t)).trans
-    (congrArg (fun z => X.presheaf.map (homOfLE hBA).op c • z)
+    (congrArg (fun z ↦ X.presheaf.map (homOfLE hBA).op c • z)
       (map_homOfLE_map_homOfLE L hA hBA hB t))
 
 /-- If `c • t|_A = y`, then restricting to `B ≤ A` gives `c|_B • t|_B = y|_B`. -/
@@ -128,22 +84,21 @@ private theorem restrict_smul_eq_of_smul_eq (L : _root_.SheafOfModules.{u} (stru
   (map_homOfLE_smul_map_homOfLE L t hBA hA hB c).symm.trans
     (congrArg (L.val.map (homOfLE hBA).op) h)
 
-/-- **Injectivity of generation is local on the open.** If multiplication against a section `t`
-of `L` over `U` is injective on every open inside each member of an open cover of `U`, then it is
-injective on every open inside `U`. -/
+/-- If multiplication against a section `t` of `L` over `U` is injective on every open inside each
+member of an open cover of `U`, then it is injective on every open inside `U`. -/
 theorem injective_smul_of_injective_on_cover
     (L : _root_.SheafOfModules.{u} (structureSheafRing X)) {U : Opens X.carrier}
     (t : L.val.obj (op U)) {ι : Type*} (W : ι → Opens X.carrier) (hWU : ∀ i, W i ≤ U)
     (hcov : U ≤ ⨆ i, W i)
     (hinj : ∀ (i : ι) (V : Opens X.carrier) (hV : V ≤ W i),
-      Function.Injective fun c : X.presheaf.obj (op V) =>
+      Function.Injective fun c : X.presheaf.obj (op V) ↦
         c • L.val.map (homOfLE (hV.trans (hWU i))).op t)
     (V : Opens X.carrier) (hV : V ≤ U) :
-    Function.Injective fun c : X.presheaf.obj (op V) =>
+    Function.Injective fun c : X.presheaf.obj (op V) ↦
       c • L.val.map (homOfLE hV).op t := by
   intro c c' hcc
   refine TopCat.Presheaf.section_ext (C := CommRingCat.{u})
-    ⟨X.presheaf, X.IsSheaf⟩ V c c' fun z hz => ?_
+    ⟨X.presheaf, X.IsSheaf⟩ V c c' fun z hz ↦ ?_
   obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (hcov (hV hz))
   have hzi : z ∈ W i ⊓ V := ⟨hi, hz⟩
   have hWiV : W i ⊓ V ≤ W i := inf_le_left
@@ -157,18 +112,33 @@ theorem injective_smul_of_injective_on_cover
     ← X.presheaf.germ_res_apply (homOfLE (inf_le_right : W i ⊓ V ≤ V)) z hzi c',
     (hinj i (W i ⊓ V) hWiV) key]
 
-/-- **Surjectivity of generation is local on the open.** If a section `t` of `L` over `U`
-generates `L` on every open inside each member of an open cover of `U`, then every section of `L`
-over an open inside `U` is a multiple of `t`. -/
+/-- Let `c • t|_A = m|_A` and `c' • t|_{A'} = m|_{A'}`. If multiplication against `t` is injective
+on an open `B` in both, then `c` and `c'` agree there. -/
+private theorem map_eq_map_of_smul_eq (L : _root_.SheafOfModules.{u} (structureSheafRing X))
+    {U V : Opens X.carrier} (t : L.val.obj (op U)) (m : L.val.obj (op V)) {A A' B : Opens X.carrier}
+    (hA : A ≤ U) (hA' : A' ≤ U) (hAV : A ≤ V) (hAV' : A' ≤ V) (hB : B ≤ A) (hB' : B ≤ A')
+    (hinj : Function.Injective fun c : X.presheaf.obj (op B) ↦
+      c • L.val.map (homOfLE (hB.trans hA)).op t)
+    {c : X.presheaf.obj (op A)} {c' : X.presheaf.obj (op A')}
+    (hc : c • L.val.map (homOfLE hA).op t = L.val.map (homOfLE hAV).op m)
+    (hc' : c' • L.val.map (homOfLE hA').op t = L.val.map (homOfLE hAV').op m) :
+    X.presheaf.map (homOfLE hB).op c = X.presheaf.map (homOfLE hB').op c' :=
+  hinj (((restrict_smul_eq_of_smul_eq L t hB hA (hB.trans hA) c hc).trans
+    (map_homOfLE_map_homOfLE L hAV hB (hB.trans hAV) m)).trans
+      ((restrict_smul_eq_of_smul_eq L t hB' hA' (hB.trans hA) c' hc').trans
+        (map_homOfLE_map_homOfLE L hAV' hB' (hB.trans hAV) m)).symm)
+
+/-- If a section `t` of `L` over `U` generates `L` on every open inside each member of an open cover
+of `U`, then every section of `L` over an open inside `U` is a multiple of `t`. -/
 theorem surjective_smul_of_bijective_on_cover
     (L : _root_.SheafOfModules.{u} (structureSheafRing X)) {U : Opens X.carrier}
     (t : L.val.obj (op U)) {ι : Type*} (W : ι → Opens X.carrier) (hWU : ∀ i, W i ≤ U)
     (hcov : U ≤ ⨆ i, W i)
     (hbij : ∀ (i : ι) (V : Opens X.carrier) (hV : V ≤ W i),
-      Function.Bijective fun c : X.presheaf.obj (op V) =>
+      Function.Bijective fun c : X.presheaf.obj (op V) ↦
         c • L.val.map (homOfLE (hV.trans (hWU i))).op t)
     (V : Opens X.carrier) (hV : V ≤ U) :
-    Function.Surjective fun c : X.presheaf.obj (op V) =>
+    Function.Surjective fun c : X.presheaf.obj (op V) ↦
       c • L.val.map (homOfLE hV).op t := by
   classical
   intro m
@@ -182,68 +152,46 @@ theorem surjective_smul_of_bijective_on_cover
       (L.val.map (homOfLE (inf_le_right : W i ⊓ V ≤ V)).op m)
     exact ⟨i, ⟨hi, z.property⟩, c, hc⟩
   choose idx hzi c hc using local_preimage
-  set A : V → Opens X.carrier := fun z => W (idx z) ⊓ V
-  have hAV : ∀ z : V, A z ≤ V := fun _ => inf_le_right
-  have hcovA : V ≤ ⨆ z, A z := fun z hz => Opens.mem_iSup.2 ⟨⟨z, hz⟩, hzi ⟨z, hz⟩⟩
-  have hcompat : TopCat.Presheaf.IsCompatible X.presheaf A c := by
-    intro z y
-    have hzy : A z ⊓ A y ≤ W (idx z) := inf_le_left.trans inf_le_left
-    have hzyV : A z ⊓ A y ≤ V := inf_le_left.trans (hAV z)
-    refine (hbij (idx z) (A z ⊓ A y) hzy).injective ?_
-    have hz : X.presheaf.map (Opens.infLELeft (A z) (A y)).op (c z) •
-          L.val.map (homOfLE (hzy.trans (hWU (idx z)))).op t =
-        L.val.map (homOfLE hzyV).op m :=
-      (restrict_smul_eq_of_smul_eq L t (Opens.infLELeft (A z) (A y)).le
-        ((inf_le_left : A z ≤ W (idx z)).trans (hWU (idx z))) (hzy.trans (hWU (idx z)))
-        (c z) (hc z)).trans
-        (map_homOfLE_map_homOfLE L (hAV z) (Opens.infLELeft (A z) (A y)).le hzyV m)
-    have hy : X.presheaf.map (Opens.infLERight (A z) (A y)).op (c y) •
-          L.val.map (homOfLE (hzy.trans (hWU (idx z)))).op t =
-        L.val.map (homOfLE hzyV).op m :=
-      (restrict_smul_eq_of_smul_eq L t (Opens.infLERight (A z) (A y)).le
-        ((inf_le_left : A y ≤ W (idx y)).trans (hWU (idx y))) (hzy.trans (hWU (idx z)))
-        (c y) (hc y)).trans
-        (map_homOfLE_map_homOfLE L (hAV y) (Opens.infLERight (A z) (A y)).le hzyV m)
-    exact hz.trans hy.symm
+  set A : V → Opens X.carrier := fun z ↦ W (idx z) ⊓ V
+  have hAV : ∀ z : V, A z ≤ V := fun _ ↦ inf_le_right
+  have hcovA : V ≤ ⨆ z, A z := fun z hz ↦ Opens.mem_iSup.2 ⟨⟨z, hz⟩, hzi ⟨z, hz⟩⟩
+  have hcompat : TopCat.Presheaf.IsCompatible X.presheaf A c := fun z y ↦
+    map_eq_map_of_smul_eq L (V := V) t m (inf_le_left.trans (hWU _))
+      (inf_le_left.trans (hWU _)) (hAV z) (hAV y) inf_le_left inf_le_right
+      (hbij (idx z) (A z ⊓ A y) (inf_le_left.trans inf_le_left)).injective (hc z) (hc y)
   obtain ⟨cV, hcV, -⟩ :=
-    X.sheaf.existsUnique_gluing' A V (fun z => homOfLE (hAV z)) hcovA c hcompat
+    X.sheaf.existsUnique_gluing' A V (fun z ↦ homOfLE (hAV z)) hcovA c hcompat
   refine ⟨cV, ?_⟩
   refine (show TopCat.Sheaf AddCommGrpCat.{u} X.carrier from
     ⟨L.val.presheaf, _root_.SheafOfModules.isSheaf L⟩).eq_of_locally_eq'
-    A V (fun z => homOfLE (hAV z)) hcovA _ m fun z => ?_
+    A V (fun z ↦ homOfLE (hAV z)) hcovA _ m fun z ↦ ?_
   exact (map_homOfLE_smul_map_homOfLE L t (hAV z) hV
       ((inf_le_left : A z ≤ W (idx z)).trans (hWU (idx z))) cV).trans
-    ((congrArg (fun r : X.presheaf.obj (op (A z)) =>
+    ((congrArg (fun r : X.presheaf.obj (op (A z)) ↦
       r • L.val.map (homOfLE ((inf_le_left : A z ≤ W (idx z)).trans (hWU (idx z)))).op t)
       (hcV z)).trans (hc z))
 
-/-- **Generation is local on the open.** If a section `t` of `L` over `U` generates `L` on every
-open inside each member of an open cover of `U`, then it generates `L` on every open inside `U`.
-
-Both halves are the sheaf condition over the cover `{V ⊓ W i}` of `V`. -/
+/-- If a section `t` of `L` over `U` generates `L` on every open inside each member of an open cover
+of `U`, then it generates `L` on every open inside `U`. -/
 theorem bijective_smul_of_bijective_on_cover
     (L : _root_.SheafOfModules.{u} (structureSheafRing X)) {U : Opens X.carrier}
     (t : L.val.obj (op U)) {ι : Type*} (W : ι → Opens X.carrier) (hWU : ∀ i, W i ≤ U)
     (hcov : U ≤ ⨆ i, W i)
     (hbij : ∀ (i : ι) (V : Opens X.carrier) (hV : V ≤ W i),
-      Function.Bijective fun c : X.presheaf.obj (op V) =>
+      Function.Bijective fun c : X.presheaf.obj (op V) ↦
         c • L.val.map (homOfLE (hV.trans (hWU i))).op t)
     (V : Opens X.carrier) (hV : V ≤ U) :
-    Function.Bijective fun c : X.presheaf.obj (op V) =>
+    Function.Bijective fun c : X.presheaf.obj (op V) ↦
       c • L.val.map (homOfLE hV).op t :=
-  ⟨injective_smul_of_injective_on_cover L t W hWU hcov (fun i V hV => (hbij i V hV).1) V hV,
+  ⟨injective_smul_of_injective_on_cover L t W hWU hcov (fun i V hV ↦ (hbij i V hV).1) V hV,
     surjective_smul_of_bijective_on_cover L t W hWU hcov hbij V hV⟩
 
 /-! ### The germ of a pulled-back generator -/
 
 variable {X Y : Scheme.{u}}
 
-/-- **The germ of the pullback of a local generator is nonvanishing.**
-
-The stalk of `f^*L` at `x` is `𝒪_{X,x} ⊗_{𝒪_{Y,f x}} L_{f x}` by Tag 0098, and that equivalence
-carries the germ of the pulled-back section to `1 ⊗ (germ of s)`; `mem_maximalIdeal_smul_iff_tmul`
-then reduces the claim to nonvanishing of the germ of `s` itself, which is
-`notMem_maximalIdeal_smul_top_of_generator`. -/
+/-- The germ of the pullback of a local generator does not lie in the maximal ideal times the stalk.
+-/
 theorem notMem_maximalIdeal_smul_top_pullbackUnit (f : X ⟶ Y)
     (L : _root_.SheafOfModules.{u} (DCAG.RingedSpace.structureRingSheaf Y.toRingedSpace))
     (hL : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L)
@@ -265,21 +213,21 @@ theorem notMem_maximalIdeal_smul_top_pullbackUnit (f : X ⟶ Y)
   have := hL
   intro hmem
   refine notMem_maximalIdeal_smul_top_of_generator L s (f.base x) hxU ?_
-  refine (mem_maximalIdeal_smul_iff_tmul
+  refine (DCAG.NonvanishingPullback.mem_maximalIdeal_smul_iff_one_tmul
     (A := ringStalk Y.toRingedSpace (f.base x)) (B := ringStalk X.toRingedSpace x)
     (M := grpStalk Y.toRingedSpace L.val (f.base x))
     (grpGerm Y.toRingedSpace L.val (f.base x) U hxU s.val)).mpr ?_
   -- `he U hxU s.val` and the goal name the same germ in two spellings of the ringed space, so
   -- the transport is done by `congrArg` on the membership rather than by `rw`
-  refine Eq.mp (congrArg (fun y => y ∈ maximalIdeal (ringStalk X.toRingedSpace x) •
+  refine Eq.mp (congrArg (fun y ↦ y ∈ maximalIdeal (ringStalk X.toRingedSpace x) •
     (⊤ : Submodule (ringStalk X.toRingedSpace x) _)) (he U hxU s.val)) ?_
-  exact (mem_ideal_smul_top_iff_of_linearEquiv
+  exact (DCAG.NonvanishingPullback.mem_ideal_smul_top_iff_of_linearEquiv
     (maximalIdeal (ringStalk X.toRingedSpace x)) e _).mp hmem
 
 /-! ### The pullback of a generator -/
 
-/-- **The pullback of a local generator.** The unit of `f^* ⊣ f_*` carries a generator of `L` over
-`U` to a generator of `f^*L` over `f⁻¹(U)`. -/
+/-- The unit of `f^* ⊣ f_*` carries a generator of `L` over `U` to a generator of `f^*L` over
+`f⁻¹(U)`. -/
 noncomputable def pullbackGenerator (f : X ⟶ Y) (L : Y.Modules)
     (hL : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L)
     (U : Y.Opens) (s : GeneratorSections Y.toRingedSpace L U) :
@@ -293,14 +241,14 @@ noncomputable def pullbackGenerator (f : X ⟶ Y) (L : Y.Modules)
       (structureSheafRing Y.toRingedSpace).property L := hL
   have hinv : IsInvertible X.presheaf (structureSheafRing X.toRingedSpace).property
       ((modulePullback f.toLRSHom.toShHom).obj L) :=
-    DCAG.RingedSpace.isInvertible_modulePullback f.toLRSHom.toShHom L
-  choose W hxW hWU hbij using fun z : (f ⁻¹ᵁ U : X.Opens) =>
+    DCAG.RingedSpace.modulePullback_isInvertible f.toLRSHom.toShHom L
+  choose W hxW hWU hbij using fun z : (f ⁻¹ᵁ U : X.Opens) ↦
     exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top
       ((modulePullback f.toLRSHom.toShHom).obj L)
       (DCAG.RingedSpace.pullbackUnit f.toLRSHom.toShHom L (op U) s.val) z.val z.property
       (notMem_maximalIdeal_smul_top_pullbackUnit f L hL U s z.val z.property)
   exact bijective_smul_of_bijective_on_cover ((modulePullback f.toLRSHom.toShHom).obj L) _ W hWU
-    (fun z hz => Opens.mem_iSup.2 ⟨⟨z, hz⟩, hxW ⟨z, hz⟩⟩) hbij
+    (fun z hz ↦ Opens.mem_iSup.2 ⟨⟨z, hz⟩, hxW ⟨z, hz⟩⟩) hbij
 
 /-- The section underlying `pullbackGenerator f L hL U s` is the image of `s` under the unit of
 `f^* ⊣ f_*`. -/
@@ -312,7 +260,7 @@ theorem pullbackGenerator_val (f : X ⟶ Y) (L : Y.Modules)
       DCAG.RingedSpace.pullbackUnit f.toLRSHom.toShHom L (op U) s.val :=
   rfl
 
-/-- **The pullback of a generator commutes with restriction.** -/
+/-- The pullback of a generator commutes with restriction. -/
 theorem pullbackGenerator_restrict (f : X ⟶ Y) (L : Y.Modules)
     (hL : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L)
     {U V : Y.Opens} (h : V ≤ U) (s : GeneratorSections Y.toRingedSpace L U) :
@@ -322,8 +270,8 @@ theorem pullbackGenerator_restrict (f : X ⟶ Y) (L : Y.Modules)
   Subtype.ext
     (DCAG.RingedSpace.pullbackUnit_restrict f.toLRSHom.toShHom L (homOfLE h).op s.val)
 
-/-- **The transition unit of two pulled-back generators is the pullback of the transition unit
-upstairs.** -/
+/-- The transition unit of two pulled-back generators is the pullback of the transition unit
+upstairs. -/
 theorem generatorRatioUnit_pullbackGenerator (f : X ⟶ Y) (L : Y.Modules)
     (hL : IsInvertible Y.presheaf (structureSheafRing Y.toRingedSpace).property L)
     (U : Y.Opens) (s t : GeneratorSections Y.toRingedSpace L U) :

@@ -5,10 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DeducingFullyFaithfulness.ResidueFieldSkyscraperPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.SingleKernel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxTransform
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeAmple.TwistedPushforward
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.NoDeformations.CaseIKernelVanishing
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ExternalTensorBox
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.DerivedTensorSymmetry
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.FlatSingleIso
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ProjectiveSpace.BeilinsonResolution
 public import Preliminaries.DerivedCategories.BoundedWindows
 public import Preliminaries.DerivedCategories.ExactFunctorBoundedOperations
@@ -93,7 +96,7 @@ theorem exists_forall_isZero_homology_dpush_tensor {k : Type u} [Field k] {X : S
     have := (bounded_and_isCoherent_homology_tensorSingle f E hE _
       ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩⟩
       (TorFormula.isCoherent_homology_singleFunctor_obj _ F hF)).2.2 j
-    exact isQuasicoherent_of_isCoherent _
+    exact SheafOfModules.isQuasicoherent_of_isCoherent _
 
 /-- A complex of modules in degrees `-n, …, 0` whose term in degree `-j` is isomorphic to `T_j` is,
 in the derived category, a direct summand of an `n`-fold extension of finite direct sums of the

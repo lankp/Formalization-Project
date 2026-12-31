@@ -99,6 +99,14 @@ lemma kerShortComplex_f_whiskerRight_eq_zero :
 def extensionModuleRestrictOne : extensionModuleRestrict P :=
   (extensionModuleEquiv P).symm 1
 
+/-- The isomorphism between `R`, restricted from `A ⊗[k] R` to `A`, and the `A`-module `R` sends the
+unit to `1`. -/
+@[simp]
+lemma extensionModuleRestrictIso_hom_extensionModuleRestrictOne :
+    (extensionModuleRestrictIso P).hom (extensionModuleRestrictOne P) = (1 : R) :=
+  (extensionModuleRestrictIso_hom_apply P ((extensionModuleEquiv P).symm 1)).trans
+    ((extensionModuleEquiv P).apply_symm_apply 1)
+
 /-- The `A`-linear map `I ⊗[A] R → I / I ^ 2`, `i ⊗ r ↦ r • [i]`: Mathlib's
 `Algebra.Extension.cotangentEquiv` after exchanging the two factors. -/
 def kerTensorToCotangent :
@@ -112,7 +120,8 @@ def kerTensorToCotangent :
 lemma kerTensorToCotangent_tmul (i : P.ker) (n : extensionModuleRestrict P) :
     kerTensorToCotangent P (i ⊗ₜ[P.Ring] n) =
       extensionModuleEquiv P n • Algebra.Extension.Cotangent.mk i :=
-  rfl
+  congrArg (fun r : R ↦ r • Algebra.Extension.Cotangent.mk i)
+    (extensionModuleRestrictIso_hom_apply P n)
 
 /-- The map `I ⊗[A] R → I / I ^ 2` sends `i ⊗ 1` to the class of `i`. -/
 lemma kerTensorToCotangent_tmul_one (i : P.ker) :

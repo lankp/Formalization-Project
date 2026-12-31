@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/RightAdjointBaseChangePasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -21,9 +21,9 @@ ones, then so is the base change map of pushforward along pullback, and so is th
 
 ## Main results
 
-* `DCAG.CategoryTheory.BaseChange.map_eq_of_pullbackComparison_paste` — pasting of the base
+* `DCAG.CategoryTheory.BaseChange.map_eq_of_pullbackComparison_paste`: pasting of the base
   change maps of pushforward along pullback.
-* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq_of_paste` — pasting of the
+* `DCAG.CategoryTheory.BaseChange.rightAdjointBaseChange_app_eq_of_paste`: pasting of the
   base change maps of the right adjoints.
 -/
 
@@ -52,7 +52,8 @@ def PullbackComparisonPaste : Prop :=
     Lf₂.map (cT.hom.app K) ≫ (eg₂.hom ≫ ef₂.inv).app (G₁.obj K) ≫
       H₂.map ((eg₁.hom ≫ ef₁.inv).app K) ≫ cB.hom.app (Lf.obj K)
 
-/-- **Pasting of the base change maps of pushforward along pullback.** -/
+/-- The base change map of the direct image for a composite of two squares is the composite of those
+of the two squares. -/
 theorem map_eq_of_pullbackComparison_paste
     (hpc : PullbackComparisonPaste eg₁ ef₁ eg₂ ef₂ ego efo cT cB) (M : T) :
     map adjf adjf₂ ego efo M =
@@ -61,44 +62,20 @@ theorem map_eq_of_pullbackComparison_paste
   apply (adjf₂.homEquiv _ _).symm.injective
   rw [homEquiv_symm_map, Adjunction.homEquiv_counit]
   have h₂ := homEquiv_symm_map adjf₁ adjf₂ eg₂ ef₂ (H₁.obj M)
-  rw [Adjunction.homEquiv_counit] at h₂
   have h₁ := homEquiv_symm_map adjf adjf₁ eg₁ ef₁ M
-  rw [Adjunction.homEquiv_counit] at h₁
+  rw [Adjunction.homEquiv_counit] at h₁ h₂
   have hn := (eg₂.hom ≫ ef₂.inv).naturality (map adjf adjf₁ eg₁ ef₁ M)
-  simp only [Functor.comp_map, Functor.comp_obj, NatTrans.comp_app, Category.assoc] at hn
-  have hcB := cB.hom.naturality (adjf.counit.app M)
-  simp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hcB
+  have hcB : H₂.map (H₁.map (adjf.counit.app M)) ≫ cB.hom.app M =
+      cB.hom.app _ ≫ Ho.map (adjf.counit.app M) := cB.hom.naturality (adjf.counit.app M)
+  have hε : Lf₂.map (Rf₂.map (cB.hom.app M)) ≫ adjf₂.counit.app _ =
+      adjf₂.counit.app _ ≫ cB.hom.app M := adjf₂.counit.naturality (cB.hom.app M)
   have hp := hpc (Rf.obj M)
-  simp only [NatTrans.comp_app] at hp h₂ hn
+  simp only [Functor.comp_map, Functor.comp_obj, NatTrans.comp_app, Category.assoc] at hn hp h₂
   simp only [Functor.map_comp, Category.assoc]
-  symm
-  calc Lf₂.map (cT.hom.app (Rf.obj M)) ≫ Lf₂.map (G₂.map (map adjf adjf₁ eg₁ ef₁ M)) ≫
-        Lf₂.map (map adjf₁ adjf₂ eg₂ ef₂ (H₁.obj M)) ≫ Lf₂.map (Rf₂.map (cB.hom.app M)) ≫
-          adjf₂.counit.app (Ho.obj M)
-      = Lf₂.map (cT.hom.app (Rf.obj M)) ≫ Lf₂.map (G₂.map (map adjf adjf₁ eg₁ ef₁ M)) ≫
-        (Lf₂.map (map adjf₁ adjf₂ eg₂ ef₂ (H₁.obj M)) ≫ adjf₂.counit.app (H₂.obj (H₁.obj M))) ≫
-          cB.hom.app M := by
-        rw [← Functor.comp_map Rf₂ Lf₂, adjf₂.counit.naturality]
-        simp
-    _ = Lf₂.map (cT.hom.app (Rf.obj M)) ≫ (Lf₂.map (G₂.map (map adjf adjf₁ eg₁ ef₁ M)) ≫
-          eg₂.hom.app (Rf₁.obj (H₁.obj M)) ≫ ef₂.inv.app (Rf₁.obj (H₁.obj M))) ≫
-          H₂.map (adjf₁.counit.app (H₁.obj M)) ≫ cB.hom.app M := by
-        rw [h₂]; simp
-    _ = Lf₂.map (cT.hom.app (Rf.obj M)) ≫ eg₂.hom.app (G₁.obj (Rf.obj M)) ≫
-          ef₂.inv.app (G₁.obj (Rf.obj M)) ≫
-          H₂.map (Lf₁.map (map adjf adjf₁ eg₁ ef₁ M) ≫ adjf₁.counit.app (H₁.obj M)) ≫
-            cB.hom.app M := by
-        simp only [Category.assoc]
-        rw [reassoc_of% hn]; simp
-    _ = Lf₂.map (cT.hom.app (Rf.obj M)) ≫ eg₂.hom.app (G₁.obj (Rf.obj M)) ≫
-          ef₂.inv.app (G₁.obj (Rf.obj M)) ≫
-          H₂.map (eg₁.hom.app (Rf.obj M) ≫ ef₁.inv.app (Rf.obj M)) ≫
-          (H₂.map (H₁.map (adjf.counit.app M)) ≫ cB.hom.app M) := by
-        rw [h₁]; simp
-    _ = _ := by
-        simp only [Functor.id_obj]
-        rw [hcB, ← Category.assoc (ego.hom.app _), hp]
-        simp
+  rw [hε, reassoc_of% h₂, reassoc_of% hn, ← H₂.map_comp_assoc, h₁]
+  simp only [Functor.map_comp, Category.assoc] at hp ⊢
+  rw [hcB, reassoc_of% hp]
+  dsimp
 
 section RightAdjoint
 
@@ -110,10 +87,24 @@ variable {a : S ⥤ T} {a₁ : S₁ ⥤ T₁} {a₂ : S₂ ⥤ T₂} (adja : Rf 
   [IsIso (twoSquare adjf adjf₁ eg₁ ef₁)] [IsIso (twoSquare adjf₁ adjf₂ eg₂ ef₂)]
   [IsIso (twoSquare adjf adjf₂ ego efo)]
 
-/-- **Pasting of the base change maps of the right adjoints.** If the comparison of the composite
-pullbacks around the outer square is the pasting of the two inner ones, the base change map
-`a ⋙ Ho ⟶ Go ⋙ a₂` of the outer square at `K` is the base change map of the first square
-followed, after `H₂`, by that of the second, conjugated by `cB` and `cT`. -/
+omit [IsIso (twoSquare adjf₁ adjf₂ eg₂ ef₂)] [IsIso (twoSquare adjf adjf₁ eg₁ ef₁)]
+  [IsIso (twoSquare adjf adjf₂ ego efo)] in
+/-- Pasting of the inverses of the base change maps of pushforward along pullback. -/
+private theorem inv_twoSquare_app_eq_of_paste [IsIso (twoSquare adjf adjf₁ eg₁ ef₁)]
+    [IsIso (twoSquare adjf₁ adjf₂ eg₂ ef₂)] [IsIso (twoSquare adjf adjf₂ ego efo)]
+    (hpc : PullbackComparisonPaste eg₁ ef₁ eg₂ ef₂ ego efo cT cB) (M : T) :
+    (inv (twoSquare adjf adjf₂ ego efo)).app M =
+      Rf₂.map (cB.inv.app M) ≫ (inv (twoSquare adjf₁ adjf₂ eg₂ ef₂)).app (H₁.obj M) ≫
+      G₂.map ((inv (twoSquare adjf adjf₁ eg₁ ef₁)).app M) ≫ cT.inv.app (Rf.obj M) := by
+  rw [NatIso.isIso_inv_app, NatIso.isIso_inv_app, NatIso.isIso_inv_app]
+  apply IsIso.inv_eq_of_hom_inv_id
+  change map adjf adjf₂ ego efo M ≫ _ = _
+  rw [map_eq_of_pullbackComparison_paste adjf adjf₁ adjf₂ eg₁ ef₁ eg₂ ef₂ ego efo cT cB hpc M]
+  simp [map, ← Rf₂.map_comp_assoc]
+
+/-- The base change map of the right adjoints for a composite of two squares is, at `K`, the base
+change map of the first square followed after `H₂` by that of the second, through the isomorphisms
+`cB` and `cT`. -/
 theorem rightAdjointBaseChange_app_eq_of_paste
     (hpc : PullbackComparisonPaste eg₁ ef₁ eg₂ ef₂ ego efo cT cB) (K : S) :
     haveI := isIso_rightAdjointSquare adjf adjf₁ adjG₁ adjH₁ eg₁ ef₁ adja adja₁
@@ -134,16 +125,6 @@ theorem rightAdjointBaseChange_app_eq_of_paste
   have hβ₁ := map_rightAdjointBaseChange_comp_counit adjf adjf₁ adjG₁ adjH₁ eg₁ ef₁ adja adja₁ K
   have hβ₂ := map_rightAdjointBaseChange_comp_counit adjf₁ adjf₂ adjG₂ adjH₂ eg₂ ef₂ adja₁ adja₂
     (G₁.obj K)
-  -- the inverse base change map of the outer square, componentwise
-  have hbc : ∀ M : T, (inv (twoSquare adjf adjf₂ ego efo)).app M =
-      Rf₂.map (cB.inv.app M) ≫ (inv (twoSquare adjf₁ adjf₂ eg₂ ef₂)).app (H₁.obj M) ≫
-        G₂.map ((inv (twoSquare adjf adjf₁ eg₁ ef₁)).app M) ≫ cT.inv.app (Rf.obj M) := by
-    intro M
-    rw [NatIso.isIso_inv_app, NatIso.isIso_inv_app, NatIso.isIso_inv_app]
-    apply IsIso.inv_eq_of_hom_inv_id
-    change map adjf adjf₂ ego efo M ≫ _ = _
-    rw [map_eq_of_pullbackComparison_paste adjf adjf₁ adjf₂ eg₁ ef₁ eg₂ ef₂ ego efo cT cB hpc M]
-    simp [map, ← Rf₂.map_comp_assoc]
   have hn₂ := (inv (twoSquare adjf₁ adjf₂ eg₂ ef₂)).naturality
     ((rightAdjointBaseChange adjf adjf₁ adjG₁ adjH₁ eg₁ ef₁ adja adja₁).app K)
   simp only [Functor.comp_map, Functor.comp_obj] at hn₂
@@ -151,15 +132,15 @@ theorem rightAdjointBaseChange_app_eq_of_paste
   simp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hcT
   have he := adja₂.counit.naturality (cT.inv.app K)
   simp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj, Functor.id_map] at he
-  rw [hbc]
+  rw [inv_twoSquare_app_eq_of_paste adjf adjf₁ adjf₂ eg₁ ef₁ eg₂ ef₂ ego efo cT cB hpc]
   simp only [Functor.map_comp, Category.assoc]
   congr 1
   rw [he, reassoc_of% hβ₂, reassoc_of% hn₂, ← G₂.map_comp_assoc, hβ₁, G₂.map_comp,
     Category.assoc, hcT]
 
-/-- **Two-out-of-three for pasted base change maps of right adjoints.** If the base change map of
-the second square is invertible at `G₁ K`, then that of the outer square is invertible at `K`
-exactly when `H₂` of that of the first square is. -/
+/-- Let the base change map of the right adjoints for the second square be an isomorphism at `G₁ K`.
+Then that for the composite square is an isomorphism at `K` if and only if `H₂` of that for the
+first square is. -/
 theorem isIso_rightAdjointBaseChange_app_iff_of_paste
     (hpc : PullbackComparisonPaste eg₁ ef₁ eg₂ ef₂ ego efo cT cB) (K : S) :
     haveI := isIso_rightAdjointSquare adjf adjf₁ adjG₁ adjH₁ eg₁ ef₁ adja adja₁

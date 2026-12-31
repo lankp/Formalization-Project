@@ -2,16 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/MonoidalInduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.CategoryTheory.Monoidal.Transport
+public import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
 public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
+public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafCoherence
-public import Preliminaries.SheavesOfModules.Divisors.TensorPower
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
-import Preliminaries.ModulesOnSites.Sheaf.LeftDualSheaf
+public import Preliminaries.SheavesOfModules.Divisors.TensorPower
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
 # The sheaf tensor product carries the symmetric monoidal structure of sheaves of modules
@@ -49,7 +52,7 @@ The axioms are not checked by hand. `Monoidal.induced` transports them from the 
 structure across `tensorObjIso`; what has to be checked is only that `tensorObjIso` carries each
 fixed constraint to the localized one, which is `tensorObjIso_associativity`,
 `tensorObjIso_leftUnitor`, `tensorObjIso_rightUnitor` and `tensorObjIso_braiding`. Each of those
-is the corresponding comparison of `TensorSheafCoherence` (`Strict_associator_eq`,
+is the corresponding comparison of `TensorSheafCoherence` (`associator_eq_tensorSheafAssociator`,
 `leftUnitor_hom_eq`, `rightUnitor_hom_eq`, `braiding_hom_eq`), whose constraints are built with
 Mathlib's sheafification or with the counit of `Tensor.sheafificationAdjunction`, read against the
 fixed constraints, which are built with the sealed sheafification
@@ -114,10 +117,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] monoidalCategory braidedCategory symmetricCategory
 
-/-- Sheaves of modules carrying the monoidal structure Mathlib's localization theory puts on
-them, obtained from the monoidal structure on presheaves of modules. This is the type synonym
-behind `monoidalCategory`; naming it lets a statement say which of the two monoidal structures
-on sheaves of modules it is about. -/
+/-- The localized monoidal category of sheaves of modules. -/
 abbrev SheafLocalizedMonoidal :=
   LocalizedMonoidal (sheafifyFunctor O hO) (localIso (J := J) O) (sheafifyUnitIso O hO)
 
@@ -137,24 +137,14 @@ noncomputable def sheafifyBraided : (sheafifyFunctor O hO).Braided :=
 
 attribute [local instance] sheafifyBraided
 
-/-- Naturality of the sheafification unit, with the unit written through
-`TensorSheafification.toSheafify`: for a morphism `f` of presheaves of modules, the unit followed
-by the underlying morphism of presheaves of the sheafification of `f` equals `f` followed by the
-unit. The value of the right adjoint at a morphism of sheaves of modules is its underlying
-morphism of presheaves only by unfolding `restrictScalars` at the identity, so this is recorded
-here rather than rewritten through. -/
+/-- The unit of sheafification is natural. -/
 theorem toSheafifyVal_naturality
     {P Q : PresheafOfModules.{w} (TensorSheafification.structureSheaf O hO).obj} (f : P ⟶ Q) :
     TensorSheafification.toSheafify O hO P ≫ ((sheafifyFunctor O hO).map f).val =
       f ≫ TensorSheafification.toSheafify O hO Q :=
   ((TensorSheafification.sheafifyAdjunction O hO).unit.naturality f).symm
 
-/-- The sheaf tensor product of Tag 05NA on a pair of morphisms: sheafify the tensor product of
-the two morphisms of underlying presheaves with the sealed sheafification
-`Invertible.structureSheafification`, the last factor of the sheaf tensor product. The monoidal
-structure on presheaves of modules is fixed in the *result type* here, before the localized
-monoidal structure on sheaves of modules comes into scope; after that, elaborating
-`f.val ⊗ₘ g.val` from the bare notation no longer finds the presheaf structure. -/
+/-- The tensor product of two morphisms of sheaves of modules. -/
 noncomputable abbrev sheafifyTensorHom
     {M M' N N' : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)}
     (f : M ⟶ M') (g : N ⟶ N') :
@@ -162,8 +152,7 @@ noncomputable abbrev sheafifyTensorHom
       (Invertible.structureSheafification O hO).obj (M'.val ⊗ N'.val) :=
   (Invertible.structureSheafification O hO).map (f.val ⊗ₘ g.val)
 
-/-- Whiskering on the left in the sheaf tensor product of Tag 05NA, with the monoidal structure
-on presheaves of modules fixed in the result type as for `sheafifyTensorHom`. -/
+/-- The tensor product `M ⊗ g`. -/
 noncomputable abbrev sheafifyWhiskerLeft
     (M : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO))
     {N N' : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)} (g : N ⟶ N') :
@@ -171,8 +160,7 @@ noncomputable abbrev sheafifyWhiskerLeft
       (Invertible.structureSheafification O hO).obj (M.val ⊗ N'.val) :=
   (Invertible.structureSheafification O hO).map (M.val ◁ g.val)
 
-/-- Whiskering on the right in the sheaf tensor product of Tag 05NA, with the monoidal structure
-on presheaves of modules fixed in the result type as for `sheafifyTensorHom`. -/
+/-- The tensor product `f ⊗ N`. -/
 noncomputable abbrev sheafifyWhiskerRight
     {M M' : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)} (f : M ⟶ M')
     (N : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
@@ -180,14 +168,14 @@ noncomputable abbrev sheafifyWhiskerRight
       (Invertible.structureSheafification O hO).obj (M'.val ⊗ N.val) :=
   (Invertible.structureSheafification O hO).map (f.val ▷ N.val)
 
-/-- The comparison of the localized tensor product with the sheaf tensor product of Tag 05NA is
-natural in both factors. -/
+/-- The isomorphism of the two tensor products is natural. -/
 theorem tensorObjIso_naturality
     {M M' N N' : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)}
     (f : M ⟶ M') (g : N ⟶ N') :
     (f ⊗ₘ g) ≫ (tensorObjIso O hO M' N').hom =
       (tensorObjIso O hO M N).hom ≫ sheafifyTensorHom O hO f g :=
-  (Iso.inv_comp_eq _).mp ((Strict.tensorHom_eq O hO f g).symm.trans (Strict_tensorHom_eq O hO f g))
+  (Iso.inv_comp_eq _).mp
+    ((Strict.tensorHom_eq O hO f g).symm.trans (tensorHom_eq_sheafify_map O hO f g))
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}] in
 /-- The identification of the restriction of scalars along the identity with the forgetful
@@ -270,9 +258,7 @@ private theorem isIso_structureSheafification_map_whiskerLeft_toSheafTensor
 attribute [local instance] isIso_structureSheafification_map_toSheafTensor_whiskerRight
   isIso_structureSheafification_map_whiskerLeft_toSheafTensor
 
-/-- The fixed associativity constraint `Invertible.tensorProductAssociator`, with the units of
-its definition written as `toSheafTensor`. It is an equation of isomorphisms rather than of their
-underlying morphisms so that `rfl` compares the two sides through the arguments of `Iso.trans`. -/
+/-- The associator in terms of the morphisms from the presheaf tensor product. -/
 private theorem tensorProductAssociator_eq_toSheafTensor
     (M N P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
     Invertible.tensorProductAssociator O hO M N P =
@@ -283,10 +269,7 @@ private theorem tensorProductAssociator_eq_toSheafTensor
             (M.val ◁ toSheafTensor O hO N P)) :=
   rfl
 
-/-- The fixed associativity constraint `Invertible.tensorProductAssociator`, after the sealed
-sheafification of `toSheafTensor M N ▷ P`, which compares `(M ⊗ N) ⊗ P` with `(M ⊗_O N) ⊗ P`, is
-the sealed sheafification of the presheaf associator followed by that of
-`M ◁ toSheafTensor N P`, which compares `M ⊗ (N ⊗ P)` with `M ⊗ (N ⊗_O P)`. -/
+/-- The associator on the sheafification of `(M ⊗ N) ⊗ P` is that of presheaves. -/
 theorem map_toSheafTensor_whiskerRight_comp_tensorProductAssociator_hom
     (M N P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
     (Invertible.structureSheafification O hO).map (toSheafTensor O hO M N ▷ P.val) ≫
@@ -298,10 +281,7 @@ theorem map_toSheafTensor_whiskerRight_comp_tensorProductAssociator_hom
 
 end TensorProductAssociator
 
-/-- The comparison `tensorSheafAssocLeft` followed by the fixed associativity constraint is the
-comparison `sheafifyIsoSheafification` followed by the sealed sheafification of the presheaf
-associator and of `M ◁ toSheafTensor N P`, which compares `M ⊗ (N ⊗ P)` with
-`M ⊗ (N ⊗_O P)`. -/
+/-- The associators of the two tensor products agree. -/
 theorem tensorSheafAssocLeft_hom_comp_tensorProductAssociator_hom
     (M N P : SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :
     (tensorSheafAssocLeft O hO M N P).hom ≫ (Invertible.tensorProductAssociator O hO M N P).hom =
@@ -347,7 +327,7 @@ theorem tensorObjIso_associativity
   have constraintHom : leftComparison.inv ≫ (α_ M N P).hom ≫ rightComparison.hom =
       (Invertible.tensorProductAssociator O hO M N P).hom :=
     congrArg Iso.hom (((Strict.associator_eq O hO M N P).symm.trans
-      (Strict_associator_eq O hO M N P)).trans
+      (associator_eq_tensorSheafAssociator O hO M N P)).trans
         (tensorSheafAssociator_eq_tensorProductAssociator O hO M N P))
   have coherence := ((Iso.inv_comp_eq leftComparison).mp constraintHom).symm
   have leftHom : leftComparison.hom = (tensorObjIso O hO M N).hom ▷ P ≫
@@ -391,10 +371,7 @@ theorem tensorObjIso_braiding
       (β_ M N).hom ≫ (tensorObjIso O hO N M).hom :=
   (braiding_hom_eq O hO M N).symm
 
-/-- The identity functor from sheaves of modules to the type synonym carrying the localized
-monoidal structure. Writing the target as the synonym is what keeps the two monoidal structures
-on sheaves of modules apart: the source carries `sheafTensorStruct` below and the target the
-localized one, and `Monoidal.induced` transports the axioms from the second to the first. -/
+/-- The identity, as a functor to the localized monoidal category. -/
 noncomputable def toSheafLocalized :
     SheafOfModules.{w} (TensorSheafification.structureSheaf O hO) ⥤ SheafLocalizedMonoidal O hO :=
   𝟭 _
@@ -499,8 +476,7 @@ theorem sheafifyTensorHom_eq_comparison
       (tensorObjIso O hO M N).inv ≫ (f ⊗ₘ g) ≫ (tensorObjIso O hO M' N').hom :=
   (Iso.eq_inv_comp (tensorObjIso O hO M N)).mpr (tensorObjIso_naturality O hO f g).symm
 
-/-- The monoidal category structure data on sheaves of modules carried by the sheaf tensor
-product of Tag 05NA and the fixed constraints. -/
+/-- The tensor product, unit, associator and unitors of sheaves of modules. -/
 @[instance_reducible]
 noncomputable def sheafTensorStruct :
     MonoidalCategoryStruct (SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) where
@@ -522,23 +498,21 @@ noncomputable def sheafTensorInducingData :
   letI := sheafTensorStruct O hO
   { μIso := tensorObjIso O hO
     εIso := Iso.refl _
-    whiskerLeft_eq := fun M _ _ g => sheafifyWhiskerLeft_eq_comparison O hO M g
-    whiskerRight_eq := fun f N => sheafifyWhiskerRight_eq_comparison O hO f N
-    tensorHom_eq := fun f g => sheafifyTensorHom_eq_comparison O hO f g
-    associator_eq := fun M N P => tensorProductAssociator_eq_comparison O hO M N P
-    leftUnitor_eq := fun M => tensorProductLeftUnitor_eq_comparison O hO M
-    rightUnitor_eq := fun M => tensorProductRightUnitor_eq_comparison O hO M }
+    whiskerLeft_eq := fun M _ _ g ↦ sheafifyWhiskerLeft_eq_comparison O hO M g
+    whiskerRight_eq := fun f N ↦ sheafifyWhiskerRight_eq_comparison O hO f N
+    tensorHom_eq := fun f g ↦ sheafifyTensorHom_eq_comparison O hO f g
+    associator_eq := fun M N P ↦ tensorProductAssociator_eq_comparison O hO M N P
+    leftUnitor_eq := fun M ↦ tensorProductLeftUnitor_eq_comparison O hO M
+    rightUnitor_eq := fun M ↦ tensorProductRightUnitor_eq_comparison O hO M }
 
-/-- **The sheaf tensor product of Tag 05NA, with the fixed unit and associativity constraints,
-is a monoidal structure on sheaves of modules.** -/
+/-- The monoidal structure on sheaves of modules. -/
 @[instance_reducible]
 noncomputable def sheafTensorMonoidal :
     MonoidalCategory (SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :=
   letI := sheafTensorStruct O hO
   Monoidal.induced (toSheafLocalized O hO) (sheafTensorInducingData O hO)
 
-/-- **That monoidal structure is symmetric, with braiding the fixed symmetry constraint
-`Invertible.tensorProductBraiding`.** -/
+/-- The monoidal structure on sheaves of modules is symmetric. -/
 @[instance_reducible]
 noncomputable def sheafTensorSymmetric :
     letI := sheafTensorMonoidal O hO
@@ -549,11 +523,9 @@ noncomputable def sheafTensorSymmetric :
     Monoidal.fromInducedMonoidal (toSheafLocalized O hO) (sheafTensorInducingData O hO)
   letI : BraidedCategory (SheafOfModules.{w} (TensorSheafification.structureSheaf O hO)) :=
     BraidedCategory.ofFaithful (toSheafLocalized O hO) (Invertible.tensorProductBraiding O hO)
-      fun M N => tensorObjIso_braiding O hO M N
+      fun M N ↦ tensorObjIso_braiding O hO M N
   letI : (toSheafLocalized O hO).Braided :=
-    { braided := fun M N => tensorObjIso_braiding O hO M N }
+    { braided := fun M N ↦ tensorObjIso_braiding O hO M N }
   SymmetricCategory.ofFaithful (toSheafLocalized O hO)
 
 end DCAG.SheafOfModules
-
-end

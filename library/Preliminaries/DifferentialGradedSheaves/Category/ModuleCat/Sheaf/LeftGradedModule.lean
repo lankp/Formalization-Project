@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/LeftGradedModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedForgetColimits
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedModuleShift
 public import Preliminaries.Tags.StacksAttribute
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
@@ -21,20 +22,6 @@ associative left action of the homogeneous local sections of `A`.
 
 * `SheafOfModules.LeftGradedModule` is a left graded module over a sheaf of graded algebras, and
   `SheafOfModules.LeftGradedModule.Hom` is a homomorphism of such; these form a category.
-
-## Implementation notes
-
-The right-handed half of Tag 0FQZ — `SheafOfModules.GradedModule` — is in
-`DifferentialGradedSheaves/Category/ModuleCat/Sheaf/GradedDegreeColimits.lean`. This file adds the
-left-handed half, which the source defines in the same way with the algebra acting on the left.
-
-Short exactness of a short complex of left graded modules is imposed degreewise. Kernels and
-cokernels of graded modules are computed degreewise, so this is short exactness in the category
-of left graded modules; stating it degreewise avoids presupposing an abelian structure on left
-graded modules, which Tag 0FR0 supplies only for right graded modules.
-
-The base is an arbitrary sheaf of rings on an arbitrary site, and the universes of the site, the
-ring, the algebra components and the module components are independent.
 
 ## References
 
@@ -117,8 +104,8 @@ def Hom.comp {M N P : LeftGradedModule.{t, a, m} A} (f : Hom M N) (g : Hom N P) 
   app n := f.app n ≫ g.app n
   map_smul i n U a x := by
     change (g.app (i + n)).val.app U ((f.app (i + n)).val.app U (M.smul i n U a x)) = _
-    rw [f.map_smul, g.map_smul]
-    rfl
+    rw [f.map_smul]
+    exact g.map_smul ..
 
 /-- Each homogeneous component of the identity homomorphism is the identity. -/
 @[simp]

@@ -2,68 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisGlueingTag.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueMapComparison
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisGlueObject
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisRestrictComparison
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Both assertions of the glueing lemma on an elementary distinguished square
+# Glueing objects and morphisms on an elementary distinguished square
 
-Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a
-scheme `S`, let `P = U ×_X V` be its intersection and write `(-)|_Y` for restriction of modules
-along the étale morphism `j_Y : Y ⟶ X`.  Stacks 08HB says that an object `A` of `D(𝒪_U)`, an
-object `B` of `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ B|_P` are glued by an object `F` of
-`D(𝒪_X)` and isomorphisms `f : F|_U ⟶ A`, `g : F|_V ⟶ B` with `c = g|_P ∘ f^{-1}|_P`; and
-moreover that morphisms `a : A ⟶ E|_U` and `b : B ⟶ E|_V` into the restrictions of an object
-`E` of `D(𝒪_X)` with `a|_P = b|_P ∘ c` are the two restrictions of one morphism `F ⟶ E`.
-
-The induced morphism comes from the Mayer–Vietoris distinguished triangle
-
-`j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ (j_{P!}F|_P)[1]`
-
-of Stacks 08GV part (2), built here in the spelling the argument consumes: its first map the two
-canonical comparisons `CategoryTheory.mayerVietorisGlueMap` and its second the sum of the
-counits of the derived adjunctions.
+Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square of algebraic spaces and `P = U ×_X V`.
+Objects of `D(𝒪_U)` and `D(𝒪_V)` with an isomorphism over `P` come from an object of `D(𝒪_X)`, and
+morphisms from them that agree over `P` come from a morphism.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.mem_distTriang_mayerVietorisGlueMap`: the Mayer–Vietoris
-  distinguished triangle of an elementary distinguished square, with its first map the two
-  canonical comparisons of the iterated restrictions and its second the sum of the counits of
-  the derived adjunctions.
-* `AlgebraicGeometry.Space.exists_hom_of_glueData_of_isElementaryDistinguishedSquare`: the
-  induced morphism of Stacks 08HB, for a glued datum over an elementary distinguished square,
-  with no hypothesis beyond the square.
-* `AlgebraicGeometry.Space.exists_glued_object_and_hom`: **Stacks 08HB**, the glued object
-  together with the induced morphism.
-
-## Implementation notes
-
-The triangle of Stacks 08GV part (2) differs from the one the glueing argument consumes in
-three ways.  Its second map is the derived form of the degreewise counits, which
-`CategoryTheory.Adjunction.derivedCounit_app` identifies with the counit of the derived
-adjunction.  Its first map is the derived form of the module-level comparisons
-`AlgebraicGeometry.Space.edsShriekOpenComparison` and `…edsShriekEtaleComparison`, which
-`AlgebraicGeometry.Space.mapDerivedCategory_edsShriekOpenComparison_app` and its étale companion
-identify with the canonical comparisons of the derived adjunctions; those comparisons are built
-on the identification of iterated restriction with restriction to `P` coming from the
-composition comparison of Stacks 03LU, which
-`AlgebraicGeometry.Space.edsDerivedRestrictCompOpen_eq` and `…edsDerivedRestrictCompEtale_eq`
-identify with the strict one.  Finally the first two objects of the two triangles are
-comparison-isomorphic through `CategoryTheory.Functor.mapDerivedCategoryComp`, so the two
-triangles are compared through `CategoryTheory.Pretriangulated.Triangle.isoMk`.
+* `AlgebraicGeometry.Space.mem_distTriang_mayerVietorisGlueMap`: the Mayer–Vietoris triangle.
+* `AlgebraicGeometry.Space.exists_hom_of_glueData_of_isElementaryDistinguishedSquare`
+* `AlgebraicGeometry.Space.exists_glued_object_and_hom`
 
 ## References
 
-* [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 * [Stacks Project, Tag 08GV](https://stacks.math.columbia.edu/tag/08GV)
-* [Stacks Project, Tag 08H9](https://stacks.math.columbia.edu/tag/08H9)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
+* [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
 -/
 
 @[expose] public noncomputable section
@@ -73,10 +37,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
--- The universe-polymorphic `Abelian` instance of `DCAG.Cohomology.SiteModules`, imported with
--- `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is the one used here.
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -100,18 +60,10 @@ variable [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
 
-
-/-- **Stacks 08GV part (2) with the canonical first map and the derived counits.**  Let
-`(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
-`S`, let `P = U ×_X V`, write `(-)|_Y` for restriction of modules along `j_Y : Y ⟶ X` and let
-`j_{Y!}` be a left adjoint of it, extension by zero.  Then every object `F` of `D(𝒪_X)` sits in
-a distinguished triangle
-
-`j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ (j_{P!}F|_P)[1]`
-
-whose first map is the pair of canonical comparisons `CategoryTheory.mayerVietorisGlueMap`,
-taken with the strict identifications of the iterated restrictions with the restriction to `P`,
-and whose second map is the sum of the counits of the derived adjunctions. -/
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square and `P = U ×_X V`, and let `j_{Y!}`
+be left adjoint to the restriction to `Y = U, V, P`.  Each object `F` of `D(𝒪_X)` has a
+distinguished triangle `j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ (j_{P!}F|_P)[1]` whose first map
+is the difference of the maps `mayerVietorisGlueMap` and whose second is the sum of the counits. -/
 theorem mem_distTriang_mayerVietorisGlueMap (adjU : shriekU ⊣ edsRestrictOpen B S hS hsq)
     (adjV : shriekV ⊣ edsRestrictEtale B S hS hsq)
     (adjP : shriekP ⊣ edsRestrictInter B S hS hsq)
@@ -129,7 +81,7 @@ theorem mem_distTriang_mayerVietorisGlueMap (adjU : shriekU ⊣ edsRestrictOpen 
     (edsShriekOpenComparison B S hS hsq adjU adjP)
     (edsShriekEtaleComparison B S hS hsq adjV adjP)
     (zero_edsShriekMayerVietoris B S hS hsq adjU adjV adjP)
-    (fun G => shortExact_edsShriekMayerVietoris B S hS hsq adjU adjV adjP G) F
+    (fun G ↦ shortExact_edsShriekMayerVietoris B S hS hsq adjU adjV adjP G) F
   have hU := mapDerivedCategory_edsShriekOpenComparison_app B S hS hsq adjU adjP F
   have hV := mapDerivedCategory_edsShriekEtaleComparison_app B S hS hsq adjV adjP F
   rw [edsDerivedRestrictCompOpen_eq] at hU
@@ -149,26 +101,10 @@ theorem mem_distTriang_mayerVietorisGlueMap (adjU : shriekU ⊣ edsRestrictOpen 
       (by simp [Adjunction.derivedCounit_app])
   · simp
 
-/-- **Stacks 08HB, the induced morphism.**  Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary
-distinguished square of algebraic spaces over a scheme `S`, let `P = U ×_X V`, write `(-)|_Y`
-for restriction along `j_Y : Y ⟶ X` and let `j_{Y!}` be a left adjoint of it, extension by
-zero.  Let `F` be an object of `D(𝒪_X)` glueing an object `A` of `D(𝒪_U)` and an object `Bo`
-of `D(𝒪_V)` along an isomorphism `c : A|_P ⟶ Bo|_P`: isomorphisms `f : F|_U ⟶ A` and
-`g : F|_V ⟶ Bo` with `c = g|_P ∘ f^{-1}|_P`, which is the hypothesis `hc` and is exactly what
-`AlgebraicGeometry.Space.exists_glued_object` produces.  Then for every object `E` of `D(𝒪_X)`
-and all morphisms `a : A ⟶ E|_U` and `b : Bo ⟶ E|_V` with `a|_P = b|_P ∘ c` there is a morphism
-`φ : F ⟶ E` whose restriction to `U` is `a ∘ f` and whose restriction to `V` is `b ∘ g`.
-
-The Mayer–Vietoris distinguished triangle
-
-`j_{P!}F|_P ⟶ j_{U!}F|_U ⊕ j_{V!}F|_V ⟶ F ⟶ (j_{P!}F|_P)[1]`
-
-the argument runs over is `AlgebraicGeometry.Space.mem_distTriang_mayerVietorisGlueMap`, Stacks
-08GV part (2) with its first map the canonical comparisons of the iterated restrictions and its
-second the sum of the counits of the derived adjunctions.
-
-The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` being the big fppf
-site. -/
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square and `P = U ×_X V`.  Let `F` in
+`D(𝒪_X)` have isomorphisms `f : F|_U ⟶ A` and `g : F|_V ⟶ Bo`, and let `c = g|_P ∘ f^{-1}|_P`.  For
+morphisms `a : A ⟶ E|_U` and `b : Bo ⟶ E|_V` with `a|_P = b|_P ∘ c` there is a morphism `φ : F ⟶ E`
+with `φ|_U = a ∘ f` and `φ|_V = b ∘ g`. -/
 theorem exists_hom_of_glueData_of_isElementaryDistinguishedSquare
     (adjU : shriekU ⊣ edsRestrictOpen B S hS hsq)
     (adjV : shriekV ⊣ edsRestrictEtale B S hS hsq)
@@ -216,34 +152,11 @@ section Canonical
 attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
-/-- **Stacks 08HB.**  Let `(U ⊆ X, j_V : V ⟶ X)` be an elementary distinguished square of
-algebraic spaces over a scheme `S`, let `P = U ×_X V` be its intersection and write `(-)|_Y`
-for restriction of modules along the étale morphism `j_Y : Y ⟶ X`.  Then an object `A` of
-`D(𝒪_U)`, an object `Bo` of `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ Bo|_P` are glued by an
-object `F` of `D(𝒪_X)` together with isomorphisms `f : F|_U ⟶ A` and `g : F|_V ⟶ Bo`
-satisfying `c = g|_P ∘ f^{-1}|_P`; and moreover, for every object `E` of `D(𝒪_X)` and all
-morphisms `a : A ⟶ E|_U` and `b : Bo ⟶ E|_V` with `a|_P = b|_P ∘ c`, there is a morphism
-`φ : F ⟶ E` restricting to `a ∘ f` on `U` and to `b ∘ g` on `V`.
-
-The glued object is the source's own, the fibre of
-`Rj_{U,*}A ⊕ Rj_{V,*}Bo ⟶ Rj_{P,*}(Bo|_P)`, built in
-`AlgebraicGeometry.Space.exists_glued_object`; the induced morphism is
-`AlgebraicGeometry.Space.exists_hom_of_glueData_of_isElementaryDistinguishedSquare` at the
-canonical extension by zero, whose hypothesis `hc` is in exactly the shape the first conclusion
-has.  The compatibility over `P` is written with the identifications
-`AlgebraicGeometry.Space.edsDerivedRestrictCompOpen` and `…edsDerivedRestrictCompEtale` of the
-iterated restrictions with the restriction to `P`, which the source writes silently.
-
-The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` being the big fppf
-site. -/
-@[stacks 08HB "both assertions, for an elementary distinguished square (U ⊆ X, j_V : V ⟶ X) of
-algebraic spaces over a scheme S with intersection P = U ×_X V and nothing else bound: for an
-object A of D(O_U), an object Bo of D(O_V) and an isomorphism c : A|_P ≅ Bo|_P, an object F of
-D(O_X) with isomorphisms f : F|_U ≅ A and g : F|_V ≅ Bo satisfying c = g|_P ∘ f⁻¹|_P, and, for
-every object E of D(O_X) and all morphisms a : A ⟶ E|_U and b : Bo ⟶ E|_V with
-a|_P = b|_P ∘ c, a morphism φ : F ⟶ E whose restriction to U is a ∘ f and whose restriction to
-V is b ∘ g. The compatibility over P is written with the identifications edsDerivedRestrictCompOpen
-and edsDerivedRestrictCompEtale of the iterated restrictions with the restriction to P"]
+/-- Let `(U ⊆ X, V ⟶ X)` be an elementary distinguished square and `P = U ×_X V`.  For `A` in
+`D(𝒪_U)`, `Bo` in `D(𝒪_V)` and an isomorphism `c : A|_P ⟶ Bo|_P` there are `F` in `D(𝒪_X)` and
+isomorphisms `f : F|_U ⟶ A` and `g : F|_V ⟶ Bo` with `c = g|_P ∘ f^{-1}|_P`.  Morphisms `a : A ⟶
+E|_U` and `b : Bo ⟶ E|_V` with `a|_P = b|_P ∘ c` come from a morphism `F ⟶ E`. -/
+@[stacks 08HB]
 theorem exists_glued_object_and_hom
     (A : DerivedCategory
       (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
@@ -269,7 +182,7 @@ theorem exists_glued_object_and_hom
             (edsRestrictOpen B S hS hsq).mapDerivedCategory.map φ = f.hom ≫ a ∧
               (edsRestrictEtale B S hS hsq).mapDerivedCategory.map φ = g.hom ≫ b := by
   obtain ⟨F, f, g, hc⟩ := exists_glued_object B S hS hsq A Bo c
-  exact ⟨F, f, g, hc, fun E a b hab =>
+  exact ⟨F, f, g, hc, fun E a b hab ↦
     exists_hom_of_glueData_of_isElementaryDistinguishedSquare B S hS hsq
       (etaleModuleLowerShriekAdjunction B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq))
@@ -281,5 +194,3 @@ theorem exists_glued_object_and_hom
 end Canonical
 
 end AlgebraicGeometry.Space
-
-end

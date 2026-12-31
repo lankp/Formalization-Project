@@ -2,32 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ProperSupportHigherDirectImageCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperHigherDirectImageCoherent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedImmersions
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperSupportCoherentPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ProperClosedSubsetUnion
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedPushforwardHigherDirectImages
-public import Preliminaries.Tags.StacksAttribute
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Coherence of the higher direct images of a module with proper support, with nothing carried
+# Coherence of the higher direct images of a module with proper support
 
 Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
 type, with `Y` locally Noetherian, and let `𝓕` be a coherent `𝒪_X`-module whose support is
 proper over `Y`.  **Stacks 08GC** asserts that `R^p f_*𝓕` is a coherent `𝒪_Y`-module for every
-`p ≥ 0`.  This file proves it.
-
-The proof is the source's.  Stacks 0CZI writes `𝓕 = i_*𝓖` for a closed subspace `i : Z → X` with
-`Z` proper over `Y` and `𝓖` coherent; the higher direct images along the affine morphism `i`
-vanish (Stacks 073H for quasi-coherent modules); so `Ri_*(𝓖[0]) = (i_*𝓖)[0]` and, through
-`R(closedSubspaceInclusion B S hS X Z ≫ f)_* = Rf_* ∘ Ri_*` (Stacks 0D6E, which replaces the
-relative Leray spectral sequence), `R^p f_*𝓕 = R^p (closedSubspaceInclusion B S hS X Z ≫ f)_*𝓖`,
-coherent by Stacks 08AR.
+`p ≥ 0`.
 
 ## Main results
 
@@ -69,9 +63,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- **A module without higher direct images has derived direct image its direct image, placed in
-degree zero.**  `Rf_*(𝓜[0])` has no cohomology below degree zero by left t-exactness and none above
-by hypothesis, so it is an object placed in degree zero, and its degree-zero cohomology is
-`R^0 f_*𝓜 = f_*𝓜`. -/
+degree zero.** -/
 theorem nonempty_derivedModulePushforward_single_iso (f : X ⟶ Y)
     (M : Modules.{u, u} B S hS X.1 X.2)
     (hM : ∀ q : ℕ, 0 < q →
@@ -91,8 +83,8 @@ theorem nonempty_derivedModulePushforward_single_iso (f : X ⟶ Y)
   have : K.IsLE 0 := by
     rw [DerivedCategory.isLE_iff]
     intro i hi
-    obtain ⟨n, hn⟩ : ∃ n : ℕ, i - 0 = n := ⟨i.toNat, by omega⟩
-    exact IsZero.of_iso (hM n (by omega))
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, i - 0 = n := ⟨i.toNat, by lia⟩
+    exact IsZero.of_iso (hM n (by lia))
       (homologyDerivedModulePushforwardSingleIso B S hS f M 0 i n hn)
   obtain ⟨N, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K 0
   refine ⟨e ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso ?_⟩
@@ -101,18 +93,13 @@ theorem nonempty_derivedModulePushforward_single_iso (f : X ⟶ Y)
     homologyDerivedModulePushforwardSingleIso B S hS f M 0 0 0 rfl ≪≫
     (modulePushforward B S hS f).rightDerivedZeroIsoSelf.app M
 
-/-- **The reduction of Stacks 08GC to a proper morphism.**  For `f` locally of finite type with
-`Y` locally Noetherian and a coherent `𝓕` with support proper over `Y`, there are a closed subspace
+/-- **The reduction of Stacks 08GC to a proper morphism.** For `f` locally of finite type with `Y`
+locally Noetherian and a coherent `𝓕` with support proper over `Y`, there are a closed subspace
 `i : Z → X` with `i ≫ f` proper and a coherent, quasi-coherent `𝒪_Z`-module `𝓖` with
-`R^p f_*𝓕 ≅ R^p (i ≫ f)_*𝓖` in every degree.
-
-Stacks 0CZI (`AlgebraicGeometry.Space.hasProperSupport_tfae`) gives `Z` and `𝓖` with
-`i_*𝓖 ≅ 𝓕`; `𝓖` is coherent because `X` is locally Noetherian (Stacks 04ZK).  The higher direct
-images of `𝓖` along the affine `i` vanish (Stacks 073H), so `Ri_*(𝓖[0]) ≅ (i_*𝓖)[0]`, and
-`R(i ≫ f)_* ≅ Rf_* ∘ Ri_*` (Stacks 0D6E) gives the identification on cohomology. -/
+`R^p f_*𝓕 ≅ R^p (i ≫ f)_*𝓖` in every degree. -/
 theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
     (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
     ∃ (W : AlgebraicSpaces B S hS) (i : W ⟶ X) (G : Modules.{u, u} B S hS W.1 W.2),
@@ -131,12 +118,12 @@ theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
   have hXn := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hf hY
   have hGcoh := isCoherent_of_modulePushforward_closedSubspace B S hS X hXn F Z G hGqc e
   obtain ⟨eG⟩ := nonempty_derivedModulePushforward_single_iso B S hS
-    (closedSubspaceInclusion B S hS X Z) G (fun q hq =>
+    (closedSubspaceInclusion B S hS X Z) G (fun q hq ↦
       isZero_rightDerived_modulePushforward_of_isAffineHom_of_isQuasicoherentOnSite B S hS
         (closedSubspaceInclusion B S hS X Z)
         (isAffineHom_of_isClosedImmersion B S hS _ Z.2.2) G hGqc q hq)
   refine ⟨closedSubspaceToSpace B S hS X Z, closedSubspaceInclusion B S hS X Z, G, Z.2.2, hGqc,
-    hGcoh, hZp, fun p => ⟨?_⟩⟩
+    hGcoh, hZp, fun p ↦ ⟨?_⟩⟩
   exact (homologyDerivedModulePushforwardSingleIso B S hS f F 0 p p (by simp)).symm ≪≫
     (DerivedCategory.homologyFunctor _ (p : ℤ)).mapIso
       ((DCAG.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).mapIso
@@ -146,18 +133,13 @@ theorem exists_closedSubspace_higherDirectImage_iso (f : X ⟶ Y)
     homologyDerivedModulePushforwardSingleIso B S hS (closedSubspaceInclusion B S hS X Z ≫ f)
       G 0 p p (by simp)
 
-/-- **Stacks 08GC.**  Let `S` be a scheme, let `f : X ⟶ Y` be a morphism of algebraic spaces
-over `S` which is locally of finite type with `Y` locally Noetherian, and let `𝓕` be a coherent
-`𝒪_X`-module whose support is proper over `Y`.  Then `R^p f_*𝓕` is a coherent `𝒪_Y`-module for
-every `p`.
-
-By `AlgebraicGeometry.Space.exists_closedSubspace_higherDirectImage_iso`,
-`R^p f_*𝓕 ≅ R^p (i ≫ f)_*𝓖` for a closed subspace `i : Z → X` proper over `Y` and a coherent
-`𝒪_Z`-module `𝓖`; that is coherent by Stacks 08AR. -/
+/-- **Stacks 08GC.** Let `S` be a scheme, let `f : X ⟶ Y` be a morphism of algebraic spaces over `S`
+which is locally of finite type with `Y` locally Noetherian, and let `𝓕` be a coherent `𝒪_X`-module
+whose support is proper over `Y`. Then `R^p f_*𝓕` is a coherent `𝒪_Y`-module for every `p`. -/
 @[stacks 08GC, ega "III 3.2.1" "more general", ega "III 4.1.10" "more general"]
 theorem isCoherent_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
     (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F))
     (p : ℕ) :
@@ -169,14 +151,10 @@ theorem isCoherent_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
     (isCoherent_higherDirectImage_of_isProper B S hS _ hZp hY G hGcoh p)
 
 /-- **The higher direct images of a coherent module with proper support vanish in high degrees**,
-over a quasi-compact and locally Noetherian base: the module is, by
-`AlgebraicGeometry.Space.exists_closedSubspace_higherDirectImage_iso`, a direct image from a
-closed subspace proper over `Y`, and a proper morphism is quasi-compact and quasi-separated, so
-Stacks 073G bounds its higher direct images of quasi-coherent modules.  This is the boundedness
-from above in the proof of Stacks 08GK. -/
+over a quasi-compact and locally Noetherian base. -/
 theorem exists_isZero_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
     (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
     (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
@@ -188,7 +166,7 @@ theorem exists_isZero_higherDirectImage_of_hasProperSupport (f : X ⟶ Y)
   obtain ⟨N, hN⟩ := exists_forall_isZero_rightDerived_modulePushforward_of_qcqs B S hS
     (i ≫ f) hZp.2.1.2
     (isQuasiSeparated_of_isSeparated B S hS hZp.1) hYqc
-  exact ⟨N, fun p hp => IsZero.of_iso (hN _ _ (𝟙 _) (𝟙 _) _ (IsPullback.id_horiz _) G hGqc p hp)
+  exact ⟨N, fun p hp ↦ IsZero.of_iso (hN _ _ (𝟙 _) (𝟙 _) _ (IsPullback.id_horiz _) G hGqc p hp)
     (he p).some⟩
 
 end AlgebraicGeometry.Space

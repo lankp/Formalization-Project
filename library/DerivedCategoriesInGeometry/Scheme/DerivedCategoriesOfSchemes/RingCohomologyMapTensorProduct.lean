@@ -2,31 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/RingCohomologyMapTensorProduct.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapTensor
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorKFlatLeft
 public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeTensorMonoidalIso
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorKFlatLeft
 
 /-!
-# The comparison of Stacks 065Z on a derived tensor product
+# The comparison map on a derived tensor product
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings. If the
-comparison of Stacks 065Z followed by `φ : M ⊗ᴸ_A A' ⟶ N` is invertible, then so is the
-comparison at `E ⊗ᴸ_A M` followed by `(E ⊗ᴸ_A M) ⊗ᴸ_A A' ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} (M ⊗ᴸ_A A')` and
-`(E ⊗ᴸ_A A') ⊗ᴸ_{A'} φ`, for every `E` in `D(A)`. This is the ring-level content of
-Stacks 0DKI (1).
+Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings, `M` in
+`D(A)` and `φ : M ⊗ᴸ_A A' ⟶ N`.  If the composite `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A' ⟶ N` is an isomorphism,
+then so is `(E ⊗ᴸ_A M) ⊗ᴸ_R R' ⟶ (E ⊗ᴸ_A M) ⊗ᴸ_A A' ⟶ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N` for every `E` in
+`D(A)`.  This is the statement on rings in [Stacks, Tag 0DKI], part (1).
 
 ## Main definitions
 
-* `RingTheory.TorIndependence.derivedProjectionIso`: the projection formula
-  `E ⊗ᴸ_A N|_A ≅ ((E ⊗ᴸ_A A') ⊗ᴸ_{A'} N)|_A`, natural in `N`, for `E` K-flat.
+* `RingTheory.TorIndependence.derivedProjectionIso`: the projection formula `E ⊗ᴸ_A N ≅ (E ⊗ᴸ_A A')
+  ⊗ᴸ_{A'} N`.
+
+## Main results
+
+* `RingTheory.TorIndependence.isIso_ringHomSquareComparison_derivedTensor`: the statement.
 
 ## References
 
-* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
+* [Stacks Project, Tag 068I](https://stacks.math.columbia.edu/tag/068I)
 * [Stacks Project, Tag 0DKI](https://stacks.math.columbia.edu/tag/0DKI)
 -/
 
@@ -45,12 +49,12 @@ section Projection
 
 variable {A A' : Type u} [CommRing A] [CommRing A'] (h : A →+* A')
 
-/-- Extension of scalars of a K-flat complex is K-flat. -/
+/-- The extension of scalars of a K-flat complex is K-flat. -/
 theorem kFlat_mapCochainComplex (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) :
     ((mapCochainComplex h).obj E).KFlat :=
   CochainComplex.KFlat.ScalarBaseChange.kFlat_extendScalars.{u, u, u} h E hE
 
-/-- Pasting six commutative squares. -/
+/-- The composite of six commutative squares is commutative. -/
 theorem comp_six_squares {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ x₅ x₆ y₀ y₁ y₂ y₃ y₄ y₅ y₆ : C}
     (a₀ : x₀ ⟶ y₀) (a₁ : x₁ ⟶ y₁) (a₂ : x₂ ⟶ y₂) (a₃ : x₃ ⟶ y₃) (a₄ : x₄ ⟶ y₄) (a₅ : x₅ ⟶ y₅)
     (a₆ : x₆ ⟶ y₆) (p₁ : x₀ ⟶ x₁) (p₂ : x₁ ⟶ x₂) (p₃ : x₂ ⟶ x₃) (p₄ : x₃ ⟶ x₄) (p₅ : x₄ ⟶ x₅)
@@ -61,13 +65,39 @@ theorem comp_six_squares {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ x₅
   rw [reassoc_of% s₁, reassoc_of% s₂, reassoc_of% s₃, reassoc_of% s₄, reassoc_of% s₅, s₆]
   simp only [Category.assoc]
 
-/-- A functor carries a commutative square to a commutative square. -/
+/-- The image of a commutative square under a functor is commutative. -/
 theorem map_square {C D : Type*} [Category C] [Category D] (G : C ⥤ D) {w x y z : C}
     {a : w ⟶ x} {b : x ⟶ z} {c : w ⟶ y} {d : y ⟶ z} (e : a ≫ b = c ≫ d) :
     G.map a ≫ G.map b = G.map c ≫ G.map d := by
   rw [← G.map_comp, e, G.map_comp]
 
-/-- The projection formula on complexes, read in the derived category. -/
+/-- The projection formula `E ⊗ᴸ_A L ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} L` for a complex `L` of `A'`-modules and
+a K-flat complex `E` of `A`-modules. -/
+def derivedProjectionIsoQApp (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat)
+    (L : CochainComplex (ModuleCat.{u} A') ℤ) :
+    ((canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E)).obj
+        ((ModuleCat.restrictScalars.{u} h).mapDerivedCategory.obj (DerivedCategory.Q.obj L)) ≅
+      (ModuleCat.restrictScalars.{u} h).mapDerivedCategory.obj
+        (((canonicalDerivedTensorProduct A').tensor.obj
+          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+            h).functor.obj (DerivedCategory.Q.obj E))).obj (DerivedCategory.Q.obj L)) :=
+  ((canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E)).mapIso
+      ((ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors.app L) ≪≫
+    ((canonicalDerivedTensorProduct A).kFlatLeftComparison E hE).app
+      ((CochainComplex.restrictScalarsLarge.{u, u, u} h).obj L) ≪≫
+    DerivedCategory.Q.mapIso (asIso (leftProjectionMap h E L)) ≪≫
+    ((ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors.app
+      ((mapCochainComplex h).obj E ⊗ L)).symm ≪≫
+    (ModuleCat.restrictScalars.{u} h).mapDerivedCategory.mapIso
+      (((canonicalDerivedTensorProduct A').kFlatLeftComparison ((mapCochainComplex h).obj E)
+        (kFlat_mapCochainComplex h E hE)).app L).symm ≪≫
+    (ModuleCat.restrictScalars.{u} h).mapDerivedCategory.mapIso
+      (((canonicalDerivedTensorProduct A').tensor.mapIso
+        (@asIso _ _ _ _ ((extensionComparison h).app E)
+          (isIso_extensionComparison_app h E hE))).symm.app (DerivedCategory.Q.obj L))
+
+/-- The projection formula `E ⊗ᴸ_A N ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N` for complexes `N` of `A'`-modules and
+K-flat `E`. -/
 def derivedProjectionIsoQ (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) :
     DerivedCategory.Q ⋙ ((ModuleCat.restrictScalars.{u} h).mapDerivedCategory ⋙
         (canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E)) ≅
@@ -75,22 +105,8 @@ def derivedProjectionIsoQ (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFl
           ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
             h).functor.obj (DerivedCategory.Q.obj E)) ⋙
         (ModuleCat.restrictScalars.{u} h).mapDerivedCategory) :=
-  NatIso.ofComponents (fun L =>
-    ((canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E)).mapIso
-        ((ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors.app L) ≪≫
-      ((canonicalDerivedTensorProduct A).kFlatLeftComparison E hE).app
-        ((CochainComplex.restrictScalarsLarge.{u, u, u} h).obj L) ≪≫
-      DerivedCategory.Q.mapIso (asIso (leftProjectionMap h E L)) ≪≫
-      ((ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors.app
-        ((mapCochainComplex h).obj E ⊗ L)).symm ≪≫
-      (ModuleCat.restrictScalars.{u} h).mapDerivedCategory.mapIso
-        (((canonicalDerivedTensorProduct A').kFlatLeftComparison ((mapCochainComplex h).obj E)
-          (kFlat_mapCochainComplex h E hE)).app L).symm ≪≫
-      (ModuleCat.restrictScalars.{u} h).mapDerivedCategory.mapIso
-        (((canonicalDerivedTensorProduct A').tensor.mapIso
-          (@asIso _ _ _ _ ((extensionComparison h).app E)
-            (isIso_extensionComparison_app h E hE))).symm.app (DerivedCategory.Q.obj L)))
-    (fun {L L'} v => by
+  NatIso.ofComponents (derivedProjectionIsoQApp h E hE)
+    (fun {L L'} v ↦ by
       have := isIso_extensionComparison_app h E hE
       have s₆ := map_square (ModuleCat.restrictScalars.{u} h).mapDerivedCategory
         (((canonicalDerivedTensorProduct A').tensor.map
@@ -110,8 +126,8 @@ def derivedProjectionIsoQ (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFl
       simp only [Functor.comp_map] at this
       exact this)
 
-/-- **The derived projection formula** `E ⊗ᴸ_A N|_A ≅ ((E ⊗ᴸ_A A') ⊗ᴸ_{A'} N)|_A`, natural in
-`N`, for a K-flat complex `E` of `A`-modules. -/
+/-- The projection formula `E ⊗ᴸ_A N ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N` in `D(A)`, natural in `N` in `D(A')`,
+for a K-flat complex `E` of `A`-modules. -/
 def derivedProjectionIso (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) :
     (ModuleCat.restrictScalars.{u} h).mapDerivedCategory ⋙
         (canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E) ≅
@@ -123,8 +139,7 @@ def derivedProjectionIso (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFla
     (HomologicalComplex.quasiIso (ModuleCat.{u} A') (ComplexShape.up ℤ)) _ _ _ _
     (derivedProjectionIsoQ h E hE)
 
-/-- The component of `derivedProjectionIso` at the image of a complex `L` under
-`DerivedCategory.Q` is the component of `derivedProjectionIsoQ` at `L`. -/
+/-- The projection formula in the derived category is, at a complex, that for complexes. -/
 theorem derivedProjectionIso_hom_app_Q (E : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat)
     (L : CochainComplex (ModuleCat.{u} A') ℤ) :
     (derivedProjectionIso h E hE).hom.app (DerivedCategory.Q.obj L) =
@@ -135,7 +150,8 @@ end Projection
 
 section Abstract
 
-/-- Inverting an equation between triple composites of isomorphisms. -/
+/-- If two composites of three isomorphisms are equal, then so are the composites of the inverses.
+-/
 theorem inv_eq_of_triple {C : Type*} [Category C] {a b c d e f : C} (X : a ≅ b) (Y : b ≅ c)
     (Z : c ≅ d) (U : a ≅ e) (V : e ≅ f) (W : f ≅ d)
     (h : X.hom ≫ Y.hom ≫ Z.hom = U.hom ≫ V.hom ≫ W.hom) :
@@ -146,9 +162,8 @@ theorem inv_eq_of_triple {C : Type*} [Category C] {a b c d e f : C} (X : a ≅ b
         simp
     _ = W.inv ≫ V.inv ≫ U.inv := by simp
 
-/-- The bookkeeping of the tensor step of Stacks 0DKI (1), for arbitrary functors: if a
-composite through `ρ_h` is invertible, so is its image under `T_E` read through the projection
-formula `λ`. -/
+/-- Let `ρh ⋙ TE ≅ TE' ⋙ ρh` be a square of functors.  Under the stated relations, if the first
+composite with an image under `ρh` is an isomorphism, then so is the second. -/
 theorem isIso_of_projection_chain {DA DA' : Type*} [Category DA] [Category DA']
     (ρh : DA' ⥤ DA) (TE : DA ⥤ DA) (TE' : DA' ⥤ DA') (lam : ρh ⋙ TE ≅ TE' ⋙ ρh)
     {a r₁ a₂ r₂ r₃ r₄ b : DA} {d d₂ d₃ d₄ d₅ d₆ n e₁ : DA'}
@@ -184,14 +199,109 @@ section KFlat
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- The standard tensor base-change isomorphism of Stacks 068I for derived extension of scalars
-along `h`, for the canonical derived tensor products. -/
+/-- The isomorphism `(K ⊗ᴸ_A L) ⊗ᴸ_A A' ≅ (K ⊗ᴸ_A A') ⊗ᴸ_{A'} (L ⊗ᴸ_A A')` of [Stacks, Tag 068I].
+-/
 abbrev extensionTensorIso :=
   derivedExtensionScalarsTensorIso.{u, u, u} h (canonicalDerivedTensorProduct A).toGeneral
     (canonicalDerivedTensorProduct A').toGeneral
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h)
 
-/-- **The tensor step of Stacks 0DKI (1) on K-flat models.** -/
+/-- For complexes `E` and `P` of `A`-modules, the map `E ⊗ (P ⊗ (A ⊗_R F)) ⟶ A' ⊗_A (E ⊗ P)` given
+by that for `P` and the projection formula is that for `E ⊗ P`. -/
+private theorem associator_hom_comp_whiskerLeft_resolutionModelMap
+    (F : CochainComplex (ModuleCat.{u} R) ℤ)
+    (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
+      ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
+    (E P : CochainComplex (ModuleCat.{u} A) ℤ) :
+    (α_ E P ((mapCochainComplex f).obj F)).hom ≫ (E ◁ resolutionModelMap f g h i sq F q P) ≫
+        leftProjectionMap h E ((mapCochainComplex h).obj P) =
+      resolutionModelMap f g h i sq F q (E ⊗ P) ≫
+        (CochainComplex.restrictScalarsLarge.{u, u, u} h).map
+          (extendScalarsMonoidalIso h E P).inv := by
+  rw [← cancel_epi (α_ E P ((mapCochainComplex f).obj F)).inv, Iso.inv_hom_id_assoc,
+    reassoc_of% (resolutionModelMap_tensor f g h i sq F q E P), ← Functor.map_comp,
+    Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The isomorphism `(E ⊗ᴸ_A P) ⊗ᴸ_A A' ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} (P ⊗ᴸ_A A')` for K-flat complexes is
+that of the complexes. -/
+private theorem extensionTensorIso_comparison (E P : CochainComplex (ModuleCat.{u} A) ℤ)
+    (hE : E.KFlat) (hP : P.KFlat) :
+    ((canonicalDerivedTensorProduct A').tensor.obj
+          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+            h).functor.obj (DerivedCategory.Q.obj E))).map ((extensionComparison h).app P) ≫
+        ((canonicalDerivedTensorProduct A').tensor.map ((extensionComparison h).app E)).app
+          (DerivedCategory.Q.obj ((mapCochainComplex h).obj P)) ≫
+        ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
+          (kFlat_mapCochainComplex h P hP)).hom ≫
+        DerivedCategory.Q.map (extendScalarsMonoidalIso h E P).hom =
+      (extensionTensorIso h).iso.hom.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P) ≫
+        (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+          h).functor.map ((canonicalDerivedTensorProduct A).comparison E P hE hP).hom ≫
+        (extensionComparison h).app (E ⊗ P) := by
+  obtain ⟨hFK, hFL, e, he, heq⟩ := (extensionTensorIso h).comparison E P hE hP
+  have t1 : ((canonicalDerivedTensorProduct A').toGeneral.comparison _ _ hFK hFL).hom =
+      ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
+        (kFlat_mapCochainComplex h P hP)).hom := rfl
+  have t3 : DerivedCategory.Q.map e.hom =
+      DerivedCategory.Q.map (extendScalarsMonoidalIso h E P).hom :=
+    congrArg DerivedCategory.Q.map
+      (IsTensorBaseChangeIso.hom_eq_extendScalarsMonoidalIso_hom h E P he)
+  rw [t1, t3] at heq
+  have nat := ((canonicalDerivedTensorProduct A').tensor.map
+    ((extensionComparison h).app E)).naturality ((extensionComparison h).app P)
+  rw [reassoc_of% nat]
+  exact heq
+
+/-- The inverse form of `extensionTensorIso_comparison`. -/
+private theorem map_extendScalarsMonoidalIso_inv_comp (E P : CochainComplex (ModuleCat.{u} A) ℤ)
+    (hE : E.KFlat) (hP : P.KFlat) :
+    haveI := isIso_extensionComparison_app h P hP
+    haveI := isIso_extensionComparison_app h E hE
+    haveI := isIso_extensionComparison_app h (E ⊗ P) (CochainComplex.KFlat.tensor A E P hE hP)
+    DerivedCategory.Q.map (extendScalarsMonoidalIso h E P).inv ≫
+        ((canonicalDerivedTensorProduct A').kFlatLeftComparison ((mapCochainComplex h).obj E)
+          (kFlat_mapCochainComplex h E hE)).inv.app ((mapCochainComplex h).obj P) ≫
+        ((canonicalDerivedTensorProduct A').tensor.map (inv ((extensionComparison h).app E))).app
+          (DerivedCategory.Q.obj ((mapCochainComplex h).obj P)) ≫
+        ((canonicalDerivedTensorProduct A').tensor.obj
+          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+            h).functor.obj (DerivedCategory.Q.obj E))).map (inv ((extensionComparison h).app P)) =
+      inv ((extensionComparison h).app (E ⊗ P)) ≫
+        (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+          h).functor.map ((canonicalDerivedTensorProduct A).comparison E P hE hP).inv ≫
+        (extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P) := by
+  have hcP := isIso_extensionComparison_app h P hP
+  have hcE := isIso_extensionComparison_app h E hE
+  have hcEP := isIso_extensionComparison_app h (E ⊗ P) (CochainComplex.KFlat.tensor A E P hE hP)
+  have key := inv_eq_of_triple
+    (((canonicalDerivedTensorProduct A').tensor.obj
+        ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+          h).functor.obj (DerivedCategory.Q.obj E))).mapIso
+        (asIso ((extensionComparison h).app P)) ≪≫
+      (((canonicalDerivedTensorProduct A').tensor.mapIso
+        (asIso ((extensionComparison h).app E))).app
+          (DerivedCategory.Q.obj ((mapCochainComplex h).obj P))))
+    ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
+      (kFlat_mapCochainComplex h P hP))
+    (DerivedCategory.Q.mapIso (extendScalarsMonoidalIso h E P))
+    ((extensionTensorIso h).iso.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P))
+    ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
+      h).functor.mapIso ((canonicalDerivedTensorProduct A).comparison E P hE hP))
+    (asIso ((extensionComparison h).app (E ⊗ P)))
+    (by
+      simp only [Iso.trans_hom, Category.assoc, Functor.mapIso_hom, asIso_hom, Iso.app_hom]
+      exact extensionTensorIso_comparison h E P hE hP)
+  simp only [Iso.trans_inv, Functor.mapIso_inv, asIso_inv, Iso.app_inv] at key
+  refine Eq.trans ?_ key
+  simp only [Functor.map_inv]
+  exact congrArg (_ ≫ · ≫ _) (congrArg Iso.inv
+    ((canonicalDerivedTensorProduct A').kFlatLeftComparison_app_of_kFlat
+      ((mapCochainComplex h).obj E) (kFlat_mapCochainComplex h E hE)
+      ((mapCochainComplex h).obj P) (kFlat_mapCochainComplex h P hP)))
+
+/-- Let `E` and `P` be K-flat complexes of `A`-modules and `φ : P ⊗ᴸ_A A' ⟶ N`.  If `P ⊗_A (A ⊗_R
+F) ⟶ P ⊗ᴸ_A A' ⟶ N` is an isomorphism in `D(A)`, then so is the corresponding map for `E ⊗_A P` and
+`(E ⊗ᴸ_A A') ⊗ᴸ_{A'} φ`. -/
 theorem isIso_model_tensor (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
@@ -223,118 +333,58 @@ theorem isIso_model_tensor (F : CochainComplex (ModuleCat.{u} R) ℤ)
   have hcEP := isIso_extensionComparison_app h (E ⊗ P) (CochainComplex.KFlat.tensor A E P hE hP)
   let V := (mapCochainComplex f).obj F
   let κ := resolutionModelMap f g h i sq F q P
-  let c1 := (canonicalDerivedTensorProduct A).kFlatLeftComparison E hE
-  let c1' := (canonicalDerivedTensorProduct A').kFlatLeftComparison ((mapCochainComplex h).obj E)
+  let c := (canonicalDerivedTensorProduct A).kFlatLeftComparison E hE
+  let c' := (canonicalDerivedTensorProduct A').kFlatLeftComparison ((mapCochainComplex h).obj E)
     (kFlat_mapCochainComplex h E hE)
   let fh := (ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors
   let μ := extendScalarsMonoidalIso h E P
-  refine isIso_of_projection_chain (ModuleCat.restrictScalars.{u} h).mapDerivedCategory
-    ((canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E))
-    ((canonicalDerivedTensorProduct A').tensor.obj
-      ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-        h).functor.obj (DerivedCategory.Q.obj E)))
-    (derivedProjectionIso h E hE)
+  refine isIso_of_projection_chain _ _ _ (derivedProjectionIso h E hE)
     (DerivedCategory.Q.map κ) (fh.app ((mapCochainComplex h).obj P))
-    (c1.hom.app _) (c1.hom.app (P ⊗ V)) (DerivedCategory.Q.map (E ◁ κ)) (c1.hom.naturality κ)
-    (c1.app (P ⊗ V) ≪≫ DerivedCategory.Q.mapIso (α_ E P V).symm)
+    (c.hom.app _) (c.hom.app (P ⊗ V)) (DerivedCategory.Q.map (E ◁ κ)) (c.hom.naturality κ)
+    (c.app (P ⊗ V) ≪≫ DerivedCategory.Q.mapIso (α_ E P V).symm)
     (DerivedCategory.Q.map (α_ E P V).hom) (by simp)
     (DerivedCategory.Q.map (leftProjectionMap h E ((mapCochainComplex h).obj P)))
     (fh.inv.app ((mapCochainComplex h).obj E ⊗ (mapCochainComplex h).obj P))
-    (c1'.inv.app ((mapCochainComplex h).obj P))
+    (c'.inv.app ((mapCochainComplex h).obj P))
     (((canonicalDerivedTensorProduct A').tensor.map (inv ((extensionComparison h).app E))).app
       (DerivedCategory.Q.obj ((mapCochainComplex h).obj P)))
-    ?hlam
-    (DerivedCategory.Q.map (resolutionModelMap f g h i sq F q (E ⊗ P)))
-    (DerivedCategory.Q.map ((CochainComplex.restrictScalarsLarge.{u, u, u} h).map μ.inv)) ?hY
-    (fh.inv.app ((mapCochainComplex h).obj (E ⊗ P))) (DerivedCategory.Q.map μ.inv)
-    (fh.inv.naturality μ.inv)
-    (inv ((extensionComparison h).app P)) φ
-    (inv ((extensionComparison h).app (E ⊗ P)))
-    ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-      h).functor.map ((canonicalDerivedTensorProduct A).comparison E P hE hP).inv)
-    ((extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P))
-    ?hkey hφ
-  case hlam =>
-    rw [derivedProjectionIso_hom_app_Q, Functor.map_comp]
-    rfl
-  case hY =>
-    have e' : (α_ E P V).hom ≫ (E ◁ κ) ≫ leftProjectionMap h E ((mapCochainComplex h).obj P) =
-        resolutionModelMap f g h i sq F q (E ⊗ P) ≫
-          (CochainComplex.restrictScalarsLarge.{u, u, u} h).map μ.inv := by
-      rw [← cancel_epi (α_ E P V).inv, Iso.inv_hom_id_assoc,
-        reassoc_of% (resolutionModelMap_tensor f g h i sq F q E P), ← Functor.map_comp,
-        Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.comp_id]
-    simp only [← Functor.map_comp]
-    exact congrArg DerivedCategory.Q.map e'
-  case hkey =>
-    obtain ⟨hFK, hFL, e, he, heq⟩ := (extensionTensorIso h).comparison E P hE hP
-    have heμ := IsTensorBaseChangeIso.hom_eq_extendScalarsMonoidalIso_hom h E P he
-    have hc1' := (canonicalDerivedTensorProduct A').kFlatLeftComparison_app_of_kFlat
-      ((mapCochainComplex h).obj E) (kFlat_mapCochainComplex h E hE)
-      ((mapCochainComplex h).obj P) (kFlat_mapCochainComplex h P hP)
-    have key := inv_eq_of_triple
-      (((canonicalDerivedTensorProduct A').tensor.obj
-          ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-            h).functor.obj (DerivedCategory.Q.obj E))).mapIso
-          (@asIso _ _ _ _ ((extensionComparison h).app P) hcP) ≪≫
-        (((canonicalDerivedTensorProduct A').tensor.mapIso
-          (@asIso _ _ _ _ ((extensionComparison h).app E) hcE)).app
-            (DerivedCategory.Q.obj ((mapCochainComplex h).obj P))))
-      ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
-        (kFlat_mapCochainComplex h P hP))
-      (DerivedCategory.Q.mapIso μ)
-      ((extensionTensorIso h).iso.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P))
-      ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-        h).functor.mapIso ((canonicalDerivedTensorProduct A).comparison E P hE hP))
-      (@asIso _ _ _ _ ((extensionComparison h).app (E ⊗ P)) hcEP)
-      (by
-        have t1 : ((canonicalDerivedTensorProduct A').toGeneral.comparison _ _ hFK hFL).hom =
-            ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
-              (kFlat_mapCochainComplex h P hP)).hom := rfl
-        have t3 : DerivedCategory.Q.map e.hom = (DerivedCategory.Q.mapIso μ).hom := by
-          rw [heμ]
-          rfl
-        rw [t1, t3] at heq
-        have nat := ((canonicalDerivedTensorProduct A').tensor.map
-          ((extensionComparison h).app E)).naturality ((extensionComparison h).app P)
-        simp only [Iso.trans_hom, Category.assoc, Functor.mapIso_hom, asIso_hom, Iso.app_hom]
-        rw [reassoc_of% nat]
-        exact heq)
-    simp only [Iso.trans_inv, Functor.mapIso_inv, asIso_inv, Iso.app_inv] at key
-    have hc1i : c1'.inv.app ((mapCochainComplex h).obj P) =
-        ((canonicalDerivedTensorProduct A').comparison _ _ (kFlat_mapCochainComplex h E hE)
-          (kFlat_mapCochainComplex h P hP)).inv := by
-      rw [← hc1']
-      rfl
-    rw [hc1i]
-    refine Eq.trans ?_ key
-    simp only [Functor.map_inv]
+    ((derivedProjectionIso_hom_app_Q h E hE _).trans (congrArg (_ ≫ _ ≫ _ ≫ _ ≫ ·)
+      ((ModuleCat.restrictScalars.{u} h).mapDerivedCategory.map_comp _ _).symm)) _
+    (DerivedCategory.Q.map ((CochainComplex.restrictScalarsLarge.{u, u, u} h).map μ.inv)) ?_ _
+    (DerivedCategory.Q.map μ.inv) (fh.inv.naturality μ.inv) (inv ((extensionComparison h).app P))
+    φ _ _ _ (map_extendScalarsMonoidalIso_inv_comp h E P hE hP) hφ
+  simp only [← Functor.map_comp]
+  exact congrArg DerivedCategory.Q.map
+    (associator_hom_comp_whiskerLeft_resolutionModelMap f g h i sq F q E P)
 
 end KFlat
 
 section Final
 
-/-- If `a ≫ b = c ≫ d ≫ e`, `m ≫ n = d ≫ ℓ` and `ℓ = e ≫ k`, then
-`a ≫ b ≫ k = (c ≫ m) ≫ n`. -/
-theorem comp_chain_aux₁ {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ x₅ : C} (a : x₀ ⟶ x₁)
+/-- Let `τ : G ⟶ D ⋙ ρ` be a natural transformation, `c : M ≅ M'` and `y : D(M) ⟶ N`.  Then
+`τ_M ≫ ρ(y)` is an isomorphism if and only if `τ_{M'} ≫ ρ(D(c⁻¹) ≫ y)` is one. -/
+private theorem isIso_app_comp_map_iff {C₁ C₂ C₃ : Type*} [Category C₁] [Category C₂] [Category C₃]
+    {G : C₁ ⥤ C₃} {D : C₁ ⥤ C₂} {ρ : C₂ ⥤ C₃} (τ : G ⟶ D ⋙ ρ) {M M' : C₁} (c : M ≅ M') {N : C₂}
+    (y : D.obj M ⟶ N) :
+    IsIso (τ.app M ≫ ρ.map y) ↔ IsIso (τ.app M' ≫ ρ.map (D.map c.inv ≫ y)) := by
+  have h : τ.app M' ≫ ρ.map (D.map c.inv ≫ y) = G.map c.inv ≫ τ.app M ≫ ρ.map y := by
+    rw [ρ.map_comp, ← Category.assoc, ← Category.assoc]
+    exact congrArg (· ≫ ρ.map y) (τ.naturality c.inv).symm
+  rw [h]
+  exact (isIso_comp_left_iff (G.map c.inv) _).symm
+
+/-- If `a ≫ b = c ≫ d ≫ e`, `m ≫ n = d ≫ ℓ` and `ℓ = e ≫ k`, then `a ≫ b ≫ k = (c ≫ m) ≫ n`. -/
+theorem comp_chain_aux {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ x₅ : C} (a : x₀ ⟶ x₁)
     (b : x₁ ⟶ x₂) (c : x₀ ⟶ x₃) (d : x₃ ⟶ x₄) (e : x₄ ⟶ x₂) (k : x₂ ⟶ x₅) {y : C}
     (m : x₃ ⟶ y) (n : y ⟶ x₅) (ℓ : x₄ ⟶ x₅) (hε : a ≫ b = c ≫ d ≫ e) (hT : m ≫ n = d ≫ ℓ)
     (hℓ : ℓ = e ≫ k) : a ≫ b ≫ k = (c ≫ m) ≫ n := by
   rw [Category.assoc c m n, hT, hℓ, ← Category.assoc, hε]
   simp only [Category.assoc]
 
-/-- If `p ≫ σ₁ = σ₀ ≫ G.map a` and `a ≫ b = r ≫ n`, then
-`p ≫ σ₁ ≫ G.map b = (σ₀ ≫ G.map r) ≫ G.map n`. -/
-theorem comp_chain_aux₂ {C D : Type*} [Category C] [Category D] (G : C ⥤ D) {x₀ x₂ x₃ : C}
-    {y₀ y₁ : D} (σ₀ : y₀ ⟶ G.obj x₀) (σ₁ : y₁ ⟶ G.obj x₂) (p : y₀ ⟶ y₁) (a : x₀ ⟶ x₂)
-    (b : x₂ ⟶ x₃) {x₄ : C} (r : x₀ ⟶ x₄) (n : x₄ ⟶ x₃) (hn : p ≫ σ₁ = σ₀ ≫ G.map a)
-    (hin : a ≫ b = r ≫ n) : p ≫ σ₁ ≫ G.map b = (σ₀ ≫ G.map r) ≫ G.map n := by
-  rw [← Category.assoc, hn, Category.assoc, ← G.map_comp, hin, G.map_comp, Category.assoc]
-
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- **Stacks 0DKI (1), ring level, on K-flat models.** -/
+/-- The statement `isIso_ringHomSquareComparison_derivedTensor` for K-flat complexes. -/
 theorem isIso_ringHomSquareComparison_derivedTensor_kFlat
     (E P : CochainComplex (ModuleCat.{u} A) ℤ) (hE : E.KFlat) (hP : P.KFlat)
     {N : DerivedCategory (ModuleCat.{u} A')}
@@ -353,41 +403,16 @@ theorem isIso_ringHomSquareComparison_derivedTensor_kFlat
   obtain ⟨F, q, hF, -, hq, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u}
     ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
-  have h3 := (isIso_ringHomSquareComparison_comp_iff_model f g h i sq F hF q (E ⊗ P)
-    (CochainComplex.KFlat.tensor A E P hE hP) _).mpr
-    (isIso_model_tensor f g h i sq F q E P hE hP φ
-      ((isIso_ringHomSquareComparison_comp_iff_model f g h i sq F hF q P hP φ).mp hφ))
-  let c := (canonicalDerivedTensorProduct A).comparison E P hE hP
-  let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h
-  have hn := (ringHomSquareComparison f g h i sq).naturality c.hom
-  simp only [Functor.comp_map] at hn
-  have key : (ringHomSquareComparison f g h i sq).app
-        (((canonicalDerivedTensorProduct A).tensor.obj (DerivedCategory.Q.obj E)).obj
-          (DerivedCategory.Q.obj P)) ≫
-      (ModuleCat.restrictScalars.{u} i).mapDerivedCategory.map
-        ((extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P) ≫
-          ((canonicalDerivedTensorProduct A').tensor.obj (D.functor.obj
-            (DerivedCategory.Q.obj E))).map φ) =
-      (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} g).functor.map
-          ((ModuleCat.restrictScalars.{u} f).mapDerivedCategory.map c.hom) ≫
-        ((ringHomSquareComparison f g h i sq).app (DerivedCategory.Q.obj (E ⊗ P)) ≫
-          (ModuleCat.restrictScalars.{u} i).mapDerivedCategory.map
-            (D.functor.map c.inv ≫ (extensionTensorIso h).iso.inv.app
-              (DerivedCategory.Q.obj E, DerivedCategory.Q.obj P) ≫
-              ((canonicalDerivedTensorProduct A').tensor.obj (D.functor.obj
-                (DerivedCategory.Q.obj E))).map φ)) := by
-    rw [reassoc_of% hn, Functor.map_comp, ← Category.assoc
-      ((ModuleCat.restrictScalars.{u} i).mapDerivedCategory.map (D.functor.map c.hom)),
-      ← Functor.map_comp, ← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id,
-      CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.comp_id]
-  rw [key]
-  infer_instance
+  exact (isIso_app_comp_map_iff (ringHomSquareComparison f g h i sq)
+    ((canonicalDerivedTensorProduct A).comparison E P hE hP) _).mpr
+    ((isIso_ringHomSquareComparison_comp_iff_model f g h i sq F hF q (E ⊗ P)
+      (CochainComplex.KFlat.tensor A E P hE hP) _).mpr
+      (isIso_model_tensor f g h i sq F q E P hE hP φ
+        ((isIso_ringHomSquareComparison_comp_iff_model f g h i sq F hF q P hP φ).mp hφ)))
 
-/-- **Stacks 0DKI (1), ring level.** For a commutative square of commutative rings
-`R → A`, `R → R'`, `A → A'`, `R' → A'`, objects `E`, `M` of `D(A)` and `φ : M ⊗ᴸ_A A' ⟶ N`
-in `D(A')`: if the comparison of Stacks 065Z at `M` followed by `φ` is invertible, so is the
-comparison at `E ⊗ᴸ_A M` followed by the base-change isomorphism of Stacks 068I
-`(E ⊗ᴸ_A M) ⊗ᴸ_A A' ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} (M ⊗ᴸ_A A')` and `(E ⊗ᴸ_A A') ⊗ᴸ_{A'} φ`. -/
+/-- Let `E` and `M` be in `D(A)` and `φ : M ⊗ᴸ_A A' ⟶ N`.  If `M ⊗ᴸ_R R' ⟶ M ⊗ᴸ_A A' ⟶ N` is an
+isomorphism, then so is `(E ⊗ᴸ_A M) ⊗ᴸ_R R' ⟶ (E ⊗ᴸ_A M) ⊗ᴸ_A A' ≅ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} (M ⊗ᴸ_A A')
+⟶ (E ⊗ᴸ_A A') ⊗ᴸ_{A'} N`.  See [Stacks, Tag 0DKI], part (1). -/
 theorem isIso_ringHomSquareComparison_derivedTensor (E M : DerivedCategory (ModuleCat.{u} A))
     {N : DerivedCategory (ModuleCat.{u} A')}
     (φ : (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -406,56 +431,28 @@ theorem isIso_ringHomSquareComparison_derivedTensor (E M : DerivedCategory (Modu
   let D := CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h
   let T := (canonicalDerivedTensorProduct A).tensor
   let T' := (canonicalDerivedTensorProduct A').tensor
-  let ρi := (ModuleCat.restrictScalars.{u} i).mapDerivedCategory
+  let ρ := (ModuleCat.restrictScalars.{u} i).mapDerivedCategory
   let σ := ringHomSquareComparison f g h i sq
   let φ₀ := D.functor.map eM.inv ≫ φ
-  have h₀ : IsIso (σ.app (DerivedCategory.Q.obj P) ≫ ρi.map φ₀) := by
-    have hn := σ.naturality eM.inv
-    simp only [Functor.comp_map] at hn
-    dsimp only [φ₀]
-    rw [Functor.map_comp, ← Category.assoc, ← hn, Category.assoc]
-    infer_instance
-  have hK := isIso_ringHomSquareComparison_derivedTensor_kFlat f g h i sq E₀ P hE₀ hP φ₀ h₀
-  let s : (T.obj (DerivedCategory.Q.obj E₀)).obj (DerivedCategory.Q.obj P) ⟶ (T.obj E).obj M :=
-    (Functor.uncurry.obj T).map (X := (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P))
-      (Y := (E, M)) (eE.inv, eM.inv)
-  have hs : IsIso s := by
-    change IsIso ((T.map eE.inv).app _ ≫ (T.obj E).map eM.inv)
-    infer_instance
-  have hε := (extensionTensorIso h).iso.inv.naturality
-    (X := (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P)) (Y := (E, M)) (eE.inv, eM.inv)
-  have key : ((ModuleCat.restrictScalars.{u} f).mapDerivedCategory ⋙
-        (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          g).functor).map s ≫
-      (σ.app ((T.obj E).obj M) ≫
-        ρi.map ((extensionTensorIso h).iso.inv.app (E, M) ≫ (T'.obj (D.functor.obj E)).map φ)) =
-      (σ.app ((T.obj (DerivedCategory.Q.obj E₀)).obj (DerivedCategory.Q.obj P)) ≫
-        ρi.map ((extensionTensorIso h).iso.inv.app
-            (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P) ≫
-          (T'.obj (D.functor.obj (DerivedCategory.Q.obj E₀))).map φ₀)) ≫
-        ρi.map ((T'.map (D.functor.map eE.inv)).app N) := by
-    have hε' : D.functor.map s ≫ (extensionTensorIso h).iso.inv.app (E, M) =
-        (extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P) ≫
-          (T'.map (D.functor.map eE.inv)).app _ ≫ (T'.obj (D.functor.obj E)).map
-            (D.functor.map eM.inv) := hε
-    exact comp_chain_aux₂ ρi _ _ _ _ _ _ _ (σ.naturality s) <|
-      comp_chain_aux₁ (D.functor.map s) ((extensionTensorIso h).iso.inv.app (E, M))
-        ((extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P))
-        ((T'.map (D.functor.map eE.inv)).app _) ((T'.obj (D.functor.obj E)).map
-          (D.functor.map eM.inv)) ((T'.obj (D.functor.obj E)).map φ)
-        ((T'.obj (D.functor.obj (DerivedCategory.Q.obj E₀))).map φ₀)
-        ((T'.map (D.functor.map eE.inv)).app N) ((T'.obj (D.functor.obj E)).map φ₀)
-        hε' ((T'.map (D.functor.map eE.inv)).naturality φ₀)
-        ((T'.obj (D.functor.obj E)).map_comp _ _)
-  have hfin : IsIso (((ModuleCat.restrictScalars.{u} f).mapDerivedCategory ⋙
-        (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          g).functor).map s ≫
-      (σ.app ((T.obj E).obj M) ≫
-        ρi.map ((extensionTensorIso h).iso.inv.app (E, M) ≫
-          (T'.obj (D.functor.obj E)).map φ))) := by
-    rw [key]
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ hK inferInstance
-  exact @IsIso.of_isIso_comp_left _ _ _ _ _ _ _ inferInstance hfin
+  have hK := isIso_ringHomSquareComparison_derivedTensor_kFlat f g h i sq E₀ P hE₀ hP φ₀
+    ((isIso_app_comp_map_iff σ eM φ).mp hφ)
+  let c : (T.obj E).obj M ≅ (T.obj (DerivedCategory.Q.obj E₀)).obj (DerivedCategory.Q.obj P) :=
+    (Functor.uncurry.obj T).mapIso
+      (Iso.prod eE eM : (E, M) ≅ (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P))
+  refine (isIso_app_comp_map_iff σ c _).mpr ?_
+  have hε : D.functor.map c.inv ≫ (extensionTensorIso h).iso.inv.app (E, M) =
+      (extensionTensorIso h).iso.inv.app (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P) ≫
+        (T'.map (D.functor.map eE.inv)).app _ ≫ (T'.obj (D.functor.obj E)).map
+          (D.functor.map eM.inv) :=
+    (extensionTensorIso h).iso.inv.naturality
+      (X := (DerivedCategory.Q.obj E₀, DerivedCategory.Q.obj P)) (Y := (E, M)) (eE.inv, eM.inv)
+  have key := comp_chain_aux _ _ _ _ _ ((T'.obj (D.functor.obj E)).map φ)
+    ((T'.obj (D.functor.obj (DerivedCategory.Q.obj E₀))).map φ₀)
+    ((T'.map (D.functor.map eE.inv)).app N) _ hε
+    ((T'.map (D.functor.map eE.inv)).naturality φ₀) ((T'.obj (D.functor.obj E)).map_comp _ _)
+  have h := (congrArg (fun y ↦ σ.app _ ≫ ρ.map y) key).trans
+    ((congrArg (_ ≫ ·) (ρ.map_comp _ _)).trans (Category.assoc _ _ _).symm)
+  exact (congrArg IsIso h).mpr (IsIso.comp_isIso' hK inferInstance)
 
 end Final
 

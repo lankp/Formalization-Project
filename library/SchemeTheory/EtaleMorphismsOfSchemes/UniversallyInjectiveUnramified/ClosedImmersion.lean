@@ -2,12 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/UniversallyInjectiveUnramified/ClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.EtaleMorphismsOfSchemes.UniversallyInjectiveUnramified.Basic
 
 /-!
@@ -19,15 +18,8 @@ closedness, universal injectivity, local finite type and formal unramifiedness.
 
 ## Main results
 
-* `AlgebraicGeometry.closedImmersion_conditions_tfae` gives the equivalence of the six
-  conditions on a proper monomorphism.
-
-## Implementation notes
-
-`AlgebraicGeometry.IsClosedImmersion.iff_isProper_and_mono` covers parts (1) and (2) of the
-source and already carries the tag for that implication. The `List.TFAE` here lists parts (2)
-through (7), in source order; together the two give the full seven-way equivalence.
-Unramifiedness is the local affine condition of Tag 02G4.
+* `AlgebraicGeometry.closedImmersion_conditions_tfae`: the six equivalent characterizations of a
+  proper monomorphism.
 
 ## References
 
@@ -58,12 +50,11 @@ private theorem properMono_iff_universallyClosed_unramifiedMono
     have : LocallyOfFiniteType f := (h31.mpr hram).1
     exact ⟨⟨⟩, hram.2⟩
 
-/-- The six equivalent characterizations of a proper monomorphism, hence of a closed immersion,
-in parts (2) through (7). -/
+/-- The six equivalent characterizations of a proper monomorphism. -/
 @[stacks 04XV "(2) <=> (3) <=> (4) <=> (5) <=> (6) <=> (7)",
   ega "IV 18.12.6" "b) <=> c)",
   ega "IV 8.11.5" "b) <=> c)"]
-public theorem closedImmersion_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
+theorem closedImmersion_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     List.TFAE
       [ IsProper f ∧ Mono f,
         IsProper f ∧ (Unramified f ∧ UniversallyInjective f),
@@ -91,5 +82,3 @@ public theorem closedImmersion_conditions_tfae {X S : Scheme.{u}} (f : X ⟶ S) 
   · exact and_congr Iff.rfl (h.out 4 1)
 
 end AlgebraicGeometry
-
-end

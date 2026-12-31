@@ -7,9 +7,11 @@ module
 
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.RationalSingularities.Defs
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpaceYoneda
-import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.SpecStalkAffineNhdsSystem
+import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.Flat.SiteMorphisms
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Birational.Schemes
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteObjectOver
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ZariskiSite.Morphisms
+import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDualGlobalFunctoriality
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.StructureUnitPermanence
 
@@ -67,12 +69,12 @@ theorem HasRationalSingularitiesScheme.of_iso {T T' : BigFppfOver B S hS}
     (e : (toScheme B S hS).obj T ≅ (toScheme B S hS).obj T')
     (hT : HasRationalSingularitiesScheme T) : HasRationalSingularitiesScheme T' := by
   obtain ⟨hn, V, h, hV, hp, hb, hu⟩ := hT
-  let T₁ : BigFppfOver B S hS := .mk B S hS T.left.property (e.hom ≫ B.inclusion.map T'.hom)
-  let V₁ : BigFppfOver B S hS := .mk B S hS V.left.property
-    ((toScheme B S hS).map h ≫ e.hom ≫ B.inclusion.map T'.hom)
+  let T₁ : BigFppfOver B S hS := siteObjectOver B S hS T' T.left.property e.hom
+  let V₁ : BigFppfOver B S hS := siteObjectOver B S hS T' V.left.property
+    ((toScheme B S hS).map h ≫ e.hom)
   let g : (toScheme B S hS).obj V ⟶ (toScheme B S hS).obj T := (toScheme B S hS).map h
   let h₁ : V₁ ⟶ T₁ := siteHomMk B S hS g rfl
-  let e₁ : T₁ ⟶ T' := siteHomMk B S hS e.hom rfl
+  let e₁ : T₁ ⟶ T' := siteMapOver B S hS T' T.left.property e.hom
   have he₁ : IsIso e₁ := by
     have : IsIso ((toScheme B S hS).map e₁) := inferInstanceAs (IsIso e.hom)
     exact isIso_of_reflects_iso e₁ (toScheme B S hS)

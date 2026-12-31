@@ -2,111 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CohomologyAdicUniformBounds.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
-public import Mathlib.RingTheory.Filtration
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Noetherian.Defs
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.Categories.Abelian.InverseSystemModuleCat
 public import Preliminaries.CommutativeAlgebra.Noetherian.ArtinRees
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Uniform bounds for the cohomology of the adic quotients of a coherent sheaf
+# Uniform bounds for a tower of modules
 
-Situation 08AV is the following standing data: a Noetherian ring `A`, an ideal `I ⊆ A`, a
-proper morphism `f : X ⟶ Spec A` of algebraic spaces and a coherent `𝒪_X`-module `ℱ`.  Fix
-`p ≥ 0` and write
-
-* `M = H ᵖ (X, ℱ)`, an `A`-module;
-* `Q n = H ᵖ (X, ℱ / I ⁿ ℱ)`, with transition maps `T m n : Q n ⟶ Q m` for `m ≤ n` and
-  restriction maps `π n : M ⟶ Q n`;
-* `Λ n = H ᵖ (X, I ⁿ ℱ)` with its maps `ι n : Λ n ⟶ M`, and
-  `L n = H ᵖ⁺¹ (X, I ⁿ ℱ)` with its maps `U m n : L n ⟶ L m` for `m ≤ n`;
-* `δ n : Q n ⟶ L n` for the connecting map of
-  `0 ⟶ I ⁿ ℱ ⟶ ℱ ⟶ ℱ / I ⁿ ℱ ⟶ 0`.
-
-[Stacks, Tag 08AY] has **three** clauses:
-
-1. there is a `c ≥ 0` with `ker (π n) ⊆ I ^ (n - c) M` for all `n ≥ c`;
-2. the inverse system `n ↦ Q n` satisfies the Mittag-Leffler condition of
-   [Stacks, Tag 02N0];
-3. for every `n` there is a `c₂ n ≥ n` with `im (T n k) = im (π n)` for all `k ≥ c₂ n`.
-
-All three are proved below, from the inputs listed next.  The source deduces (2) from (3) in
-one sentence, and that deduction is carried out here in the vocabulary of
-[Stacks, Tag 02N0] itself.
-
-## What is carried
-
-The results here are about abstract towers of `A`-modules, so they take as hypotheses the facts
-the source's proof uses about the situation, and prove the rest:
-
-* `hexactM` and `hexact`: the two exactness assertions of the long exact sequence that the
-  source invokes — `ker (π n) ⊆ im (ι n)` (exactness at `H ᵖ (X, ℱ)`) and
-  `ker (δ n) ⊆ im (π n)` (exactness at `H ᵖ (X, ℱ / I ⁿ ℱ)`);
-* `h08AX` and `h08AXconnecting`: clause (2) of [Stacks, Tag 08AX] for `H ᵖ` with `n = 0`, that
-  `im (ι n) ⊆ I ^ (n - c) M` for `n ≥ c`, and for `H ᵖ⁺¹`, that
-  `im (U n k) ⊆ I ^ (k - n - c) L n` for `k ≥ n + c`.  The single `c` is the source's
-  `c₁ = max {c_p, c_{p+1}}`;
-* `hfin`: finiteness of `L n` over `A` ([Stacks, Tag 08AS] together with the Noetherian
-  hypothesis);
-* `hann`: that `I ⁿ` annihilates `Q n`, which holds because `ℱ / I ⁿ ℱ` is a module over
-  `𝒪_X / I ⁿ 𝒪_X`.
-
-All of these inputs are proved for the cohomology of a coherent module on an algebraic space
-proper over `Spec A` in the file `CohomologyAdicUniformBoundsSpace.lean` of
-`StacksFrontier/AlgebraicGeometry/Spaces/GrothendieckExistence/HomBijection/`, which deduces
-[Stacks, Tag 08AY] itself, unconditionally, from the results of this file.  The registrations
-of 08AY are the declarations
-`AlgebraicGeometry.Space.exists_ker_cohomologyIdealQuotientProj_le`,
-`AlgebraicGeometry.Space.isMittagLefflerCategorical_cohomologyIdealQuotientTower` and
-`AlgebraicGeometry.Space.exists_range_cohomologyIdealQuotientTr_eq` of
-`StacksFrontier/AlgebraicGeometry/Spaces/CohomologyAdicUniformBoundsSpace.lean`.
-
-Here the Artin–Rees step is
-`Ideal.exists_pow_inf_eq_pow_smul` fed into `range_inf_smul_top_le_map_smul_top`, the
-map form of [Stacks, Tag 00IO], and the Mittag-Leffler step is the subobject-to-range
-dictionary `isMittagLefflerCategorical_of_range_eq_submodule`.
-
-## Main results
-
-* `DCAG.AdicCohomologyBound.ker_le_pow_smul_top` — the tower form of clause (1).
-* `DCAG.AdicCohomologyBound.exists_range_transition_eq_range_proj` — the tower form of clause (3);
-  this is the Artin–Rees argument of the source and the only substantial proof in the file.
-
-## Implementation notes
-
-**The threshold in clause (3) grows with `n`, and cannot be made uniform.**  The source's
-constant is `c₂ n = c₃ n + c₁ + n`, where `c₃ n` is the Artin–Rees constant of the submodule
-`im (δ n) ⊆ L n`; the proof below produces `c₂ n = 2 * n + c + c₃ n`.  Two separate reasons
-forbid replacing the per-`n` existential by a single shift `c` with threshold `n + c`: the
-Artin–Rees constant `c₃ n` is attached to a submodule of the varying module `L n` and is not
-bounded in `n` by anything 08AY supplies, and even for a constant `c₃` the step "`I ^ (N - c₃)`
-annihilates `Q n`" needs `N - c₃ ≥ n`, which costs a second `n`.  So clause (3) is stated with
-the existential, exactly as the source states it.
-
-**Why the cohomology groups are data.**  `Q`, `Λ` and `L` are arbitrary families of
-`A`-modules rather than the cohomology of the adic quotients of a coherent module, so that the
-algebra of the source's argument is separated from the geometry that supplies its inputs; the
-geometric inputs are supplied in `CohomologyAdicUniformBoundsSpace.lean`.
-
-**The clause (2) statement is over `ModuleCat`.**  `IsMittagLefflerCategorical` is a statement
-about the subobject lattices of an inverse system in an abelian category, so its subject is a
-functor `ℕᵒᵖ ⥤ ModuleCat A`; the translation to `LinearMap.range` is
-`subobjectModule_transitionImage`.  The elementary form
-`exists_range_transition_stable` is stated for a bare tower so that it can be used without
-packaging the tower as a functor.
+The two statements are the algebra in the proof of the theorem on formal functions: `M` is the
+cohomology of `ℱ`, `Λ n` that of `I ⁿ ℱ`, `Q n` that of `ℱ / I ⁿ ℱ`, and `L n` the next cohomology
+of `I ⁿ ℱ`.
 
 ## References
 
-* [Stacks Project, Tag 08AY](https://stacks.math.columbia.edu/tag/08AY)
-* [Stacks Project, Tag 08AV](https://stacks.math.columbia.edu/tag/08AV)
 * [Stacks Project, Tag 08AX](https://stacks.math.columbia.edu/tag/08AX)
-* [Stacks Project, Tag 08AS](https://stacks.math.columbia.edu/tag/08AS)
-* [Stacks Project, Tag 02N0](https://stacks.math.columbia.edu/tag/02N0)
-* [Stacks Project, Tag 00IO](https://stacks.math.columbia.edu/tag/00IO)
-* [Stacks Project, Tag 08AZ](https://stacks.math.columbia.edu/tag/08AZ)
+* [Stacks Project, Tag 08AY](https://stacks.math.columbia.edu/tag/08AY)
 -/
 
 @[expose] public section
@@ -121,44 +68,20 @@ section Tower
 
 variable {A : Type*} [CommRing A] (I : Ideal A) {M : Type*} [AddCommGroup M] [Module A M]
 
-/-- **The abstract-tower form of clause (1) of [Stacks, Tag 08AY].**  For the statement itself,
-unconditional, see `AlgebraicGeometry.Space.exists_ker_cohomologyIdealQuotientProj_le`.
-
-In Situation 08AV, for a fixed `p` there is a `c` with
-`ker (H ᵖ (X, ℱ) ⟶ H ᵖ (X, ℱ / I ⁿ ℱ)) ⊆ I ^ (n - c) H ᵖ (X, ℱ)` for all `n ≥ c`.
-
-The source's proof is two steps.  The long exact sequence of
-`0 ⟶ I ⁿ ℱ ⟶ ℱ ⟶ ℱ / I ⁿ ℱ ⟶ 0` identifies that kernel with the image of
-`H ᵖ (X, I ⁿ ℱ) ⟶ H ᵖ (X, ℱ)`, which is the hypothesis `hexactM` here; and clause (2) of
-[Stacks, Tag 08AX], taken at `n = 0`, bounds that image by `I ^ (n - c) H ᵖ (X, ℱ)`, which is
-the hypothesis `h08AX`.  Only the containment `ker (π n) ⊆ im (ι n)` is needed, not the
-equality the source writes. -/
+/-- Suppose that `ker (π n) ⊆ im (ι n)` for all `n`, and `im (ι n) ⊆ I ^ (n - c) M` for `n ≥ c`.
+Then `ker (π n) ⊆ I ^ (n - c) M` for `n ≥ c`. -/
 theorem ker_le_pow_smul_top {Λ : ℕ → Type*} [∀ n, AddCommGroup (Λ n)] [∀ n, Module A (Λ n)]
     {Q : ℕ → Type*} [∀ n, AddCommGroup (Q n)] [∀ n, Module A (Q n)]
     (ι : ∀ n, Λ n →ₗ[A] M) (π : ∀ n, M →ₗ[A] Q n) (c : ℕ)
     (hexactM : ∀ n, LinearMap.ker (π n) ≤ LinearMap.range (ι n))
-    (h08AX : ∀ n, c ≤ n → LinearMap.range (ι n) ≤ I ^ (n - c) • (⊤ : Submodule A M)) :
+    (hι : ∀ n, c ≤ n → LinearMap.range (ι n) ≤ I ^ (n - c) • (⊤ : Submodule A M)) :
     ∀ n, c ≤ n → LinearMap.ker (π n) ≤ I ^ (n - c) • (⊤ : Submodule A M) :=
-  fun n hn => (hexactM n).trans (h08AX n hn)
+  fun n hn ↦ (hexactM n).trans (hι n hn)
 
-/-- **The abstract-tower form of clause (3) of [Stacks, Tag 08AY].**  For the statement itself,
-unconditional, see `AlgebraicGeometry.Space.exists_range_cohomologyIdealQuotientTr_eq`.
-
-In Situation 08AV, for a fixed `p` and a fixed `n` there is a `c₂ ≥ n` with
-`im (H ᵖ (X, ℱ / I ᵏ ℱ) ⟶ H ᵖ (X, ℱ / I ⁿ ℱ)) = im (H ᵖ (X, ℱ) ⟶ H ᵖ (X, ℱ / I ⁿ ℱ))`
-for all `k ≥ c₂`.
-
-The containment of the image of `π n` in the image of `T n k` is the compatibility `hπ` of the
-restriction maps with the transitions.  For the other containment, the source's argument runs
-as follows.  Let `x = T n k y`.  The ladder of long exact sequences gives
-`δ n x = U n k (δ k y)`, so `δ n x` lies in the image of `U n k`, which clause (2) of
-[Stacks, Tag 08AX] for `H ᵖ⁺¹` bounds by `I ^ N L n` with `N = k - n - c`.  Artin–Rees for the
-submodule `im (δ n) ⊆ L n` produces a constant `c₃` with
-`im (δ n) ⊓ I ^ N L n ⊆ δ n (I ^ (N - c₃) Q n)` for `N ≥ c₃`; and `I ⁿ` annihilates `Q n`, so
-once `N - c₃ ≥ n` that target submodule is zero.  Hence `δ n x = 0`, and exactness at
-`H ᵖ (X, ℱ / I ⁿ ℱ)` puts `x` in the image of `π n`.  The threshold produced is
-`c₂ = 2 * n + c + c₃`; see this file's implementation notes for why it cannot be brought down
-to `n + c` for a single `c`. -/
+/-- Let `A` be Noetherian and the `L n` finite. Suppose that the maps `π`, `δ` and the transition
+maps are compatible, that `ker (δ n) ⊆ im (π n)`, that `I ^ n` annihilates `Q n`, and that the image
+of `L k ⟶ L n` lies in `I ^ (k - n - c) L n`. Then for each `n` the image of `Q k ⟶ Q n` is that of
+`M` for all large `k`. -/
 theorem exists_range_transition_eq_range_proj [IsNoetherianRing A]
     {Q : ℕ → Type*} [∀ n, AddCommGroup (Q n)] [∀ n, Module A (Q n)]
     {L : ℕ → Type*} [∀ n, AddCommGroup (L n)] [∀ n, Module A (L n)]
@@ -169,14 +92,14 @@ theorem exists_range_transition_eq_range_proj [IsNoetherianRing A]
     (hladder : ∀ (m n : ℕ) (h : m ≤ n), (δ m).comp (T m n h) = (U m n h).comp (δ n))
     (hexact : ∀ n, LinearMap.ker (δ n) ≤ LinearMap.range (π n))
     (hann : ∀ n, I ^ n • (⊤ : Submodule A (Q n)) = ⊥)
-    (h08AXconnecting : ∀ (n k : ℕ) (h : n ≤ k), n + c ≤ k →
+    (hU : ∀ (n k : ℕ) (h : n ≤ k), n + c ≤ k →
       LinearMap.range (U n k h) ≤ I ^ (k - n - c) • (⊤ : Submodule A (L n)))
     (n : ℕ) :
     ∃ c₂ : ℕ, n ≤ c₂ ∧ ∀ (k : ℕ) (h : n ≤ k), c₂ ≤ k →
       LinearMap.range (T n k h) = LinearMap.range (π n) := by
   have := hfin n
   obtain ⟨c₃, hc₃⟩ := Ideal.exists_pow_inf_eq_pow_smul (M := L n) I (LinearMap.range (δ n))
-  refine ⟨2 * n + c + c₃, by omega, fun k h hk => le_antisymm ?_ ?_⟩
+  refine ⟨2 * n + c + c₃, by lia, fun k h hk ↦ le_antisymm ?_ ?_⟩
   · rintro x ⟨y, rfl⟩
     have hcomm : (δ n) ((T n k h) y) = (U n k h) ((δ k) y) := by
       simpa using LinearMap.congr_fun (hladder n k h) y
@@ -184,13 +107,13 @@ theorem exists_range_transition_eq_range_proj [IsNoetherianRing A]
         LinearMap.range (δ n) ⊓ I ^ (k - n - c) • (⊤ : Submodule A (L n)) := by
       refine Submodule.mem_inf.2 ⟨⟨_, rfl⟩, ?_⟩
       rw [hcomm]
-      exact h08AXconnecting n k h (by omega) ⟨_, rfl⟩
+      exact hU n k h (by lia) ⟨_, rfl⟩
     have hbot : I ^ (k - n - c - c₃) • (⊤ : Submodule A (Q n)) = ⊥ :=
-      le_antisymm (le_trans (Submodule.smul_mono (Ideal.pow_le_pow_right (by omega)) le_rfl)
+      le_antisymm (le_trans (Submodule.smul_mono (Ideal.pow_le_pow_right (by lia)) le_rfl)
         (hann n).le) bot_le
     have hzero : (δ n) ((T n k h) y) = 0 := by
       have hmap := range_inf_smul_top_le_map_smul_top (δ n) I c₃ (k - n - c)
-        (hc₃ (k - n - c) (by omega)) hmem
+        (hc₃ (k - n - c) (by lia)) hmem
       rwa [hbot, Submodule.map_bot, Submodule.mem_bot] at hmap
     exact hexact n (LinearMap.mem_ker.2 hzero)
   · rintro x ⟨z, rfl⟩
@@ -199,5 +122,3 @@ theorem exists_range_transition_eq_range_proj [IsNoetherianRing A]
 end Tower
 
 end DCAG.AdicCohomologyBound
-
-end

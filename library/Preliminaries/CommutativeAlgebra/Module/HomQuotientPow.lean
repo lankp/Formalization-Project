@@ -118,8 +118,7 @@ theorem length_quotient_span_pow (n : ℕ) : Module.length R (R ⧸ span {t ^ n}
   rw [← span_singleton_pow, ← ht.maximalIdeal_eq]
   exact length_quotient_pow_maximalIdeal R n
 
-/-- **The module of linear maps `R ⧸ (t ^ n) ⟶ R ⧸ (t ^ m)` has length `m`**, for `m ≤ n`: a linear
-map is given by the image of `1`, which is arbitrary. -/
+/-- For `m ≤ n` the module of linear maps `R ⧸ (t ^ n) ⟶ R ⧸ (t ^ m)` has length `m`. -/
 theorem length_linearMap_quotient_pow' {m n : ℕ} (h : m ≤ n) :
     Module.length R ((R ⧸ span {t ^ n}) →ₗ[R] R ⧸ span {t ^ m}) = m := by
   let ev : ((R ⧸ span {t ^ n}) →ₗ[R] R ⧸ span {t ^ m}) →ₗ[R] R ⧸ span {t ^ m} :=
@@ -134,9 +133,7 @@ theorem length_linearMap_quotient_pow' {m n : ℕ} (h : m ≤ n) :
     exact ⟨Submodule.liftQ _ _ hy, one_smul R y⟩
   rw [(LinearEquiv.ofBijective ev ⟨hinj, hsurj⟩).length_eq, length_quotient_span_pow ht]
 
-/-- **The module of linear maps `R ⧸ (t ^ m) ⟶ R ⧸ (t ^ n)` has length `m`**, for `m ≤ n`: it is
-isomorphic to `R ⧸ (t ^ m)`, an element `y` of which gives the multiplication by
-`t ^ (n - m) * y`. -/
+/-- For `m ≤ n` the module of linear maps `R ⧸ (t ^ m) ⟶ R ⧸ (t ^ n)` has length `m`. -/
 theorem length_linearMap_quotient_pow {m n : ℕ} (h : m ≤ n) :
     Module.length R ((R ⧸ span {t ^ m}) →ₗ[R] R ⧸ span {t ^ n}) = m := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
@@ -169,10 +166,9 @@ theorem length_linearMap_quotient_pow {m n : ℕ} (h : m ≤ n) :
   rw [← (LinearEquiv.ofBijective c ⟨hinj, hsurj⟩).length_eq,
     length_linearMap_quotient_pow' ht le_rfl]
 
-/-- **The first statement of [CS12, Lemma 3.3]**, first factorization: for `m ≤ n`, every linear map
-`R ⧸ (t ^ m) ⟶ R ⧸ (t ^ (n + 1))` factors
-through the injection `R ⧸ (t ^ n) ⟶ R ⧸ (t ^ (n + 1))`. The composition with the injection is an
-injective map of modules of length `m`. -/
+/-- **[CS12, Lemma 3.3], first statement**, first factorization: for `m ≤ n` every linear map
+`R ⧸ (t ^ m) ⟶ R ⧸ (t ^ (n + 1))` factors through the injection
+`R ⧸ (t ^ n) ⟶ R ⧸ (t ^ (n + 1))`. -/
 theorem exists_mulPow_comp_eq {m n : ℕ} (h : m ≤ n)
     (f : (R ⧸ span {t ^ m}) →ₗ[R] R ⧸ span {t ^ (n + 1)}) :
     ∃ g : (R ⧸ span {t ^ m}) →ₗ[R] R ⧸ span {t ^ n}, mulPow t n ∘ₗ g = f := by
@@ -185,10 +181,9 @@ theorem exists_mulPow_comp_eq {m n : ℕ} (h : m ≤ n)
   · rw [length_linearMap_quotient_pow ht (h.trans n.le_succ)]
     exact ENat.natCast_ne_top m
 
-/-- **The first statement of [CS12, Lemma 3.3]**, second factorization: for `m ≤ n`, every linear
-map `R ⧸ (t ^ (n + 1)) ⟶ R ⧸ (t ^ m)` factors
-through the projection `R ⧸ (t ^ (n + 1)) ⟶ R ⧸ (t ^ n)`. The composition with the projection is an
-injective map of modules of length `m`. -/
+/-- **[CS12, Lemma 3.3], first statement**, second factorization: for `m ≤ n` every linear map
+`R ⧸ (t ^ (n + 1)) ⟶ R ⧸ (t ^ m)` factors through the projection
+`R ⧸ (t ^ (n + 1)) ⟶ R ⧸ (t ^ n)`. -/
 theorem exists_comp_quotPow_eq {m n : ℕ} (h : m ≤ n)
     (f : (R ⧸ span {t ^ (n + 1)}) →ₗ[R] R ⧸ span {t ^ m}) :
     ∃ g : (R ⧸ span {t ^ n}) →ₗ[R] R ⧸ span {t ^ m}, g ∘ₗ quotPow t n = f := by

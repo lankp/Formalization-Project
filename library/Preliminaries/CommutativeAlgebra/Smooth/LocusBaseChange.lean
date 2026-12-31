@@ -2,61 +2,60 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Smooth/LocusBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Algebra.Tower
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Algebra.Order.Ring.Nat
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Order.SuccPred.Nat
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.Abel
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
+public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.StacksAttribute
-import Mathlib.RingTheory.RingHom.Etale
 import Preliminaries.CommutativeAlgebra.TensorProduct.IsBaseChangeSpan
-public import Mathlib.RingTheory.Extension.Cotangent.BaseChange
-public import Mathlib.RingTheory.Smooth.Locus
+import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.WittVector.IsPoly
+import Mathlib.RingTheory.RingHom.Etale
+public import Mathlib.RingTheory.Radical.NatInt
 public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.Kaehler.TensorProduct
+import Mathlib.Algebra.Category.CommAlgCat.Basic
+import Mathlib.CategoryTheory.Limits.Filtered
+import Mathlib.RingTheory.RingHom.QuasiFinite
 public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Std.Tactic.BVDecide.Normalize.Prop
-import Preliminaries.Tags.EgaSgaAttribute
-import Preliminaries.CommutativeAlgebra.Cotangent.H1BaseChange
+public import Mathlib.RingTheory.Smooth.Locus
+public import Preliminaries.CommutativeAlgebra.Cotangent.H1BaseChange
 
 /-!
 # Flat base change of the smooth locus
@@ -104,11 +103,8 @@ private noncomputable def baseChangeComparison (A B C D : Type*) [CommRing A] [C
   AlgebraTensorModule.cancelBaseChange A B D D X ≪≫ₗ
     (AlgebraTensorModule.cancelBaseChange A C D D X).symm
 
-/-- **Flat descent of freeness over a local ring** (Stacks 00O1).  If `A → B` is faithfully flat,
-`A` is local and `M` is a finitely presented `A`-module whose base change `B ⊗[A] M` is free, then
-`M` itself is free: flatness descends along a faithfully flat base change, and a finitely presented
-flat module over a local ring is free. -/
-@[sga "1 VIII 1.11" "special case"]
+/-- Let `A → B` be faithfully flat with `A` local. A finitely presented `A`-module with free base
+change to `B` is free. See also [SGA, 1 VIII 1.11]. -/
 private lemma free_of_free_baseChange (A B : Type*) [CommRing A] [CommRing B] [Algebra A B]
     [IsLocalRing A] [Module.FaithfullyFlat A B] (M : Type*) [AddCommGroup M] [Module A M]
     [Module.FinitePresentation A M] [Module.Free B (B ⊗[A] M)] : Module.Free A M :=
@@ -169,15 +165,11 @@ private lemma comap_freeLocus_eq_of_flat (M : Type*) [AddCommGroup M] [Module A 
 end Flat
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-/-- **The smooth locus is stable under flat base change** (Stacks 00TG). Let `R → S` be of finite
-presentation, let `R → R'` be flat and let `S'` be the base change `R' ⊗_R S`. Then the set of
-primes of `S'` at which `R' → S'` is smooth is the inverse image, under
-`f : Spec(S') → Spec(S)`, of the set of primes of `S` at which `R → S` is smooth. -/
-@[stacks 00TG "The base change is the abstract one, `Algebra.IsPushout R S R' S'`, and the two
-smooth loci are Mathlib's `Algebra.smoothLocus`, which for a finitely presented algebra is the
-source's set of primes at which the map is smooth (Definition 00TB, via Lemma 07BU). The equality
-is oriented as `f⁻¹(U) = V`, as in `Algebra.smoothLocus_comap_of_isLocalization`.", sga "1 II 4.13" "affine case", ega "IV 17.7.2" "(ii), affine case"]
-public theorem _root_.Algebra.smoothLocus_comap_of_isPushout (R S R' S' : Type*)
+/-- Let `S` be of finite presentation over `R` and let `S' = R' ⊗_R S` with `R'` flat over `R`. The
+smooth locus of `S'` over `R'` is the preimage of that of `S` over `R`. See also [EGA, IV 17.7.2],
+[SGA, 1 II 4.13]. -/
+@[stacks 00TG]
+theorem _root_.Algebra.smoothLocus_comap_of_isPushout (R S R' S' : Type*)
     [CommRing R] [CommRing S] [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R']
     [Algebra S S'] [Algebra R' S']
     [Algebra R S'] [IsScalarTower R R' S'] [IsScalarTower R S S']
@@ -196,21 +188,12 @@ public theorem _root_.Algebra.smoothLocus_comap_of_isPushout (R S R' S' : Type*)
 
 end DCAG.Smooth.LocusFlatBaseChange
 
-@[expose] public section
-
-end
-
 namespace DCAG.Smooth.FieldExtensionInvariance
 
-/-- **The smooth locus of a flat base change, read at one prime.** Let `R → S` be of finite
-presentation, let `R → R'` be flat and let `S'` be the base change `R' ⊗_R S`. Then `S` is smooth
-over `R` at a prime `q` if and only if `S'` is smooth over `R'` at a prime `q'` lying over `q`.
-
-This is Lemma 00TG (`Algebra.smoothLocus_comap_of_isPushout`), an equality of subsets of
-`Spec(S')`, evaluated at the point `q'`. Lemma 02UQ is the case of a field base, where both
-hypotheses are automatic. -/
-@[ega "IV 17.7.2" "(ii), affine case"]
-public theorem isSmoothAt_iff_isSmoothAt_of_isPushout (R S R' S' : Type*) [CommRing R]
+/-- Let `S` be of finite presentation over `R` and let `S' = R' ⊗_R S` with `R'` flat over `R`. Then
+`S` is smooth at a prime `q` if and only if `S'` is smooth at a prime over `q`. See also
+[EGA, IV 17.7.2]. -/
+theorem isSmoothAt_iff_isSmoothAt_of_isPushout (R S R' S' : Type*) [CommRing R]
     [CommRing S] [CommRing R'] [CommRing S'] [Algebra R S] [Algebra R R'] [Algebra S S']
     [Algebra R' S'] [Algebra R S'] [IsScalarTower R R' S'] [IsScalarTower R S S']
     [Algebra.IsPushout R S R' S'] [Algebra.FinitePresentation R S] [Module.Flat R R']
@@ -219,16 +202,10 @@ public theorem isSmoothAt_iff_isSmoothAt_of_isPushout (R S R' S' : Type*) [CommR
   obtain rfl : q = q'.under S := q'.over_def q
   exact Set.ext_iff.mp (Algebra.smoothLocus_comap_of_isPushout R S R' S') ⟨q', ‹_›⟩
 
-/-- **Smoothness at a prime is insensitive to base field extension** (Stacks 02UQ). Let `k` be a
-field, `S` a finite type `k`-algebra, `K` a `k`-algebra and `S'` the base change `K ⊗_k S`. Let
-`q'` be a prime of `S'` lying over the prime `q` of `S`. Then `S` is smooth over `k` at `q` if and
-only if `S'` is smooth over `K` at `q'`. -/
-@[stacks 02UQ "The source takes `K/k` a field extension; `K` is here an arbitrary commutative
-`k`-algebra, since only flatness of `k → K` is used and that is automatic over a field. The base
-change is the abstract one, `Algebra.IsPushout k S K S'`, the prime correspondence is
-`Ideal.LiesOver`, and smoothness at a prime is Mathlib's `Algebra.IsSmoothAt`, which for a finite
-type algebra over a field is the source's Definition 00TB."]
-public theorem _root_.Algebra.isSmoothAt_iff_isSmoothAt_of_isPushout {k S K S' : Type*} [Field k]
+/-- Let `S` be of finite type over a field `k` and let `S' = K ⊗_k S`. Then `S` is smooth over `k`
+at a prime `q` if and only if `S'` is smooth over `K` at a prime over `q`. -/
+@[stacks 02UQ]
+theorem _root_.Algebra.isSmoothAt_iff_isSmoothAt_of_isPushout {k S K S' : Type*} [Field k]
     [CommRing S] [CommRing K] [CommRing S'] [Algebra k S] [Algebra k K] [Algebra S S']
     [Algebra K S'] [Algebra k S'] [IsScalarTower k K S'] [IsScalarTower k S S']
     [Algebra.IsPushout k S K S'] [Algebra.FiniteType k S] (q : Ideal S) (q' : Ideal S')
@@ -238,7 +215,3 @@ public theorem _root_.Algebra.isSmoothAt_iff_isSmoothAt_of_isPushout {k S K S' :
   FieldExtensionInvariance.isSmoothAt_iff_isSmoothAt_of_isPushout k S K S' q q'
 
 end DCAG.Smooth.FieldExtensionInvariance
-
-@[expose] public section
-
-end

@@ -2,43 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/MorphismProperty/LocalFiniteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Descent
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Descent.MorphismProperty.FaithfullyFlatRing
 
 /-!
 # Descent of local finiteness along an fppf morphism
 
-Consider morphisms of schemes `X ⟶ Y ⟶ S`. If the first morphism is surjective, flat and
-locally of finite presentation, then both local finite presentation and local finite type
-descend from the composite `X ⟶ S` to `Y ⟶ S`.
+Let `X ⟶ Y ⟶ S` be morphisms of schemes, the first surjective, flat and locally of finite
+presentation.  If the composite `X ⟶ S` is locally of finite presentation or locally of finite type,
+then so is `Y ⟶ S`.
 
 ## Main results
 
-* `AlgebraicGeometry.locallyOfFinitePresentation_of_comp_of_fppf`: the locally finitely
-  presented case.
-* `AlgebraicGeometry.locallyOfFiniteType_of_comp_of_fppf`: the locally finite type case.
-
-## Implementation notes
-
-The commutative triangle is represented by taking the morphism `X ⟶ S` to be the composite
-`f ≫ q`. Both statements are reduced to the affine case by restricting along affine opens
-with `Scheme.Hom.resLE`, where they become the corresponding descent statements for ring
-maps along a faithfully flat map of finite presentation.
+* `AlgebraicGeometry.locallyOfFinitePresentation_of_comp_of_fppf`: local finite presentation.
+* `AlgebraicGeometry.locallyOfFiniteType_of_comp_of_fppf`: local finite type.
 
 ## References
 
 * [Stacks Project, Tag 02KL](https://stacks.math.columbia.edu/tag/02KL)
-* [EGA IV, 17.7.5 (i) and (ii)]
 -/
 
 @[expose] public section
@@ -49,8 +35,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- An affine scheme mapping onto `X` by a morphism which is, like `f`, surjective, flat and
-locally of finite presentation over the affine target of `f`. -/
+/-- For a surjective flat morphism `f : X ⟶ Y` locally of finite presentation with `Y` affine there
+is an affine scheme `T` with a morphism to `X` whose composite with `f` is again such a morphism. -/
 private theorem exists_affine_fppf_cover
     {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsAffine Y] [Surjective f] [Flat f] [LocallyOfFinitePresentation f] :
@@ -79,19 +65,13 @@ private theorem exists_affine_fppf_cover
     AlgebraicGeometry.Scheme.exists_hom_isAffine_of_isZariskiLocalAtSource
       (@Flat.{u} ⊓ @LocallyOfFinitePresentation.{u}) (Scheme.Opens.toScheme W)
   have : Surjective (Scheme.Opens.ι W ≫ f) := ⟨fun y ↦ by
-    obtain ⟨x, hxW, hxy⟩ : y ∈ f.base '' W := by
-      rw [hWsurj]
-      trivial
+    obtain ⟨x, hxW, hxy⟩ := hWsurj.symm.subset (Set.mem_univ y)
     exact ⟨⟨x, hxW⟩, hxy⟩⟩
-  refine ⟨T, hT ≫ Scheme.Opens.ι W, hTaff, ?_, ?_, ?_, ?_⟩
-  · infer_instance
-  · simpa only [Category.assoc] using
-      (show Surjective (hT ≫ (Scheme.Opens.ι W ≫ f)) from inferInstance)
-  · infer_instance
-  · infer_instance
+  refine ⟨T, hT ≫ Scheme.Opens.ι W, hTaff, inferInstance, ?_, inferInstance, inferInstance⟩
+  simpa only [Category.assoc] using
+    (show Surjective (hT ≫ (Scheme.Opens.ι W ≫ f)) from inferInstance)
 
-/-- The affine case of descent of local finite presentation along an fppf morphism. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- `locallyOfFinitePresentation_of_comp_of_fppf` for `Y` and `S` affine. -/
 private theorem locallyOfFinitePresentation_of_comp_of_fppf_affine
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (q : Y ⟶ S)
     [IsAffine Y] [IsAffine S] [Surjective f] [Flat f]
@@ -114,8 +94,7 @@ private theorem locallyOfFinitePresentation_of_comp_of_fppf_affine
     ((Flat.flat_and_surjective_iff_faithfullyFlat_of_isAffine g).mp ⟨inferInstance, hs⟩)
     g.finitePresentation_appTop
 
-/-- The affine case of descent of local finite type along an fppf morphism. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- `locallyOfFiniteType_of_comp_of_fppf` for `Y` and `S` affine. -/
 private theorem locallyOfFiniteType_of_comp_of_fppf_affine
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (q : Y ⟶ S)
     [IsAffine Y] [IsAffine S] [Surjective f] [Flat f]
@@ -149,8 +128,9 @@ theorem surjective_resLE {X Y : Scheme.{u}} (f : X ⟶ Y) [Surjective f]
   · apply Subtype.ext
     simpa using hx
 
-/-- Descent of a ring-hom-local property along a surjective flat morphism which is locally of
-finite presentation reduces to the case where `Y` and `S` are affine. -/
+/-- Let `P` be a property of morphisms that is local and given by a property of ring maps.  If `P`
+descends from `f ≫ q` to `q` for every fppf morphism `f` when `Y` and `S` are affine, then it does
+for all `Y` and `S`. -/
 private theorem comp_of_fppf_of_affine_case
     {P : MorphismProperty Scheme.{u}} {Q : ∀ {R S : Type u} [CommRing R] [CommRing S],
       (R →+* S) → Prop} [HasRingHomProperty P Q]
@@ -181,10 +161,9 @@ private theorem comp_of_fppf_of_affine_case
   rw [Scheme.Hom.resLE_appLE q e ⊤ ⊤ (by simp)] at hq'app
   exact (q.appLE_congr e (by simp) (by simp) (fun φ ↦ Q φ.hom)).mpr hq'app
 
-/-- **Stacks Project, Tag 02KL (finite-presentation case).** Local finite presentation
-descends through a surjective flat morphism which is locally of finite presentation. -/
-@[stacks 02KL "locally of finite presentation",
-  ega "IV 17.7.5" "(ii)",
+/-- If `f` is surjective, flat and locally of finite presentation and `f ≫ q` is locally of finite
+presentation, then `q` is locally of finite presentation. -/
+@[stacks 02KL "locally of finite presentation", ega "IV 17.7.5" "(ii)",
   ega "IV 11.3.16" "loc. fin. presentation"]
 theorem locallyOfFinitePresentation_of_comp_of_fppf
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (q : Y ⟶ S)
@@ -194,10 +173,9 @@ theorem locallyOfFinitePresentation_of_comp_of_fppf
   comp_of_fppf_of_affine_case (P := @LocallyOfFinitePresentation)
     (fun f q _ _ _ _ _ _ ↦ locallyOfFinitePresentation_of_comp_of_fppf_affine f q) f q inferInstance
 
-/-- **Stacks Project, Tag 02KL (finite-type case).** Local finite type descends through a
-surjective flat morphism which is locally of finite presentation. -/
-@[stacks 02KL "locally of finite type",
-  ega "IV 17.7.5" "(i)",
+/-- If `f` is surjective, flat and locally of finite presentation and `f ≫ q` is locally of finite
+type, then `q` is locally of finite type. -/
+@[stacks 02KL "locally of finite type", ega "IV 17.7.5" "(i)",
   ega "IV 11.3.16" "locally of finite type"]
 theorem locallyOfFiniteType_of_comp_of_fppf
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (q : Y ⟶ S)

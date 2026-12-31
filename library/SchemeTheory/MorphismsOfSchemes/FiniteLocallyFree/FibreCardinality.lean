@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/FibreCardinality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,28 +12,10 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.ResidueDegreeBound
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.SpecTarget
 
 /-!
-# A degree bound bounds the number of points in every fibre
+# Bounded degrees of fibres and numbers of points
 
-If every field-valued base change of a morphism of schemes is finite locally free of degree at
-most `n`, then every such base change has at most `n` points.
-
-## Main results
-
-* `AlgebraicGeometry.cardinalMk_pullback_le_of_degree_le` bounds the number of points of every
-  field-valued base change by its uniform degree bound.
-
-## Implementation notes
-
-The degree condition is expressed by the existence of a rank `r ≤ n` for the finite locally
-free structural morphism of the base change. The number of points is expressed using
-`Cardinal.mk`, so the conclusion itself retains its literal cardinality meaning without a
-separate finiteness instance.
-
-Each point of such a base change contributes at least one to the sum of the residue degrees,
-because its residue field is a nonzero finite extension of the ground field; the bound on that
-sum then bounds the number of points. Finiteness of the residue field uses that the base change
-is a finite morphism, which is the content of the characterisation of finite locally free
-morphisms over the spectrum of a ring.
+* `AlgebraicGeometry.cardinalMk_pullback_le_of_degree_le`: a bound for the degrees of the base
+  changes of a morphism to fields bounds the numbers of their points.
 
 ## References
 
@@ -48,8 +30,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Along a finite morphism to the spectrum of a field, every residue field of the source is a
-finite extension of that field. -/
+/-- The residue fields of a finite scheme over a field `k` are finite over `k`. -/
 private lemma finite_residueField_of_finite_over_field
     (k : Type u) [Field k] {Z : Scheme.{u}} (p : Z ⟶ Spec (.of k)) [IsFinite p]
     (z : Z) :
@@ -77,8 +58,8 @@ private lemma finite_residueField_of_finite_over_field
     simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
   exact finite_of_finite_type_of_isJacobsonRing _ _
 
-/-- **Stacks Project, Tag 03J5.** If all field-valued base changes of a morphism are finite of
-degree at most `n`, then each of them has at most `n` points. -/
+/-- **Stacks 03J5, on points.** If the base changes of `f` to spectra of fields are finite locally
+free of degree at most `n`, each of them has at most `n` points. -/
 @[stacks 03J5 "card_fibre_le_bound"]
 theorem cardinalMk_pullback_le_of_degree_le
     {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℕ)

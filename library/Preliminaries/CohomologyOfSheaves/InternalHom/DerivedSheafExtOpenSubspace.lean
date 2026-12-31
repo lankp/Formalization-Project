@@ -2,85 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedSheafExtOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedRestrictionToOpens
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSheafExt
+public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexAlgebraOpenSubspace
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
+public import Preliminaries.CohomologyOnSites.InternalHom.PushforwardAlongEquivalence
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 public import Preliminaries.ModulesOnSites.RingedSpace.RestrictTransitive
-public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedRestrictionToOpens
-public import Preliminaries.CohomologyOfSheaves.InternalHom.ExtSheaves
-public import Preliminaries.CohomologyOfSheaves.InternalHom.HomComplexAlgebraOpenSubspace
-public import Preliminaries.CohomologyOnSites.InternalHom.SheafHomSiteEquivalenceNatural
 
 /-!
 # Ext sheaves commute with restriction to an open subspace
 
-Let `(Y, O_Y)` be a ringed space and `U ⊆ Y` an open, read as the ringed space
-`DCAG.SheafOfModules.openSubspace U`, which is `Y.restrict U.isOpenEmbedding`. Restriction of
-`O_Y`-modules to `U` is exact, so it descends to derived categories, `K ↦ K|_U`. For objects
-`K`, `L` of `D(O_Y)` and every integer `n` there is an isomorphism of `O_U`-modules
-
-```
-SheafExt^n_{O_Y}(K, L)|_U ≅ SheafExt^n_{O_U}(K|_U, L|_U),
-```
-
-natural in both variables, and an isomorphism `RSheafHom_{O_Y}(K, L)|_U ≅ RSheafHom_{O_U}(K|_U,
-L|_U)` in `D(O_U)` of which the first is the degree-`n` cohomology sheaf. This is [Stacks, Tag
-08DL] and its consequence for the Ext sheaves of [Stacks, Tag 0BQP], read on the open subspace
-rather than on the slice site `Opens Y / U` of the opens contained in `U`.
-
-Restriction to `U` factors as restriction to the slice site followed by the equivalence between
-modules on the slice site and modules on the open subspace. The comparison is the composite of
-the slice-site form of 08DL, `DCAG.SheafOfModules.derivedSheafHomRestrictionIso`, and of the
-invariance of the derived internal Hom under an equivalence of ringed sites,
-`AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomNatIsoOfIso`, at the equivalence
-`TopologicalSpace.Opens.overEquivalence U` between the opens of `U` and the slice over `U`; the
-derived functor of the composite is compared with the composite of the derived functors by
-`DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso`, and an exact functor commutes with
-the cohomology sheaves by `DCAG.Homology.derivedHomologyIso`.
+Let `U` be an open of a ringed space `(Y, O_Y)`. For objects `K` and `L` of `D(O_Y)` there are
+isomorphisms `RSheafHom(K, L)|_U ≅ RSheafHom(K|_U, L|_U)` and `Ext^n(K, L)|_U ≅ Ext^n(K|_U, L|_U)`,
+natural in both variables.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.openSubspaceRestrictFunctor`: restriction of `O_Y`-modules to the open
-  subspace `U`, which is `ExtensionByZeroModules.jStar` by definition.
-* `DCAG.SheafOfModules.derivedSheafHomOpenSubspaceIso`: `RSheafHom(K, L)|_U ≅
-  RSheafHom(K|_U, L|_U)` in `D(O_U)`.
-* `DCAG.SheafOfModules.derivedSheafExtOpenSubspaceIso`: `SheafExt^n(K, L)|_U ≅
-  SheafExt^n(K|_U, L|_U)`.
-
-## Main results
-
-* `DCAG.SheafOfModules.openSubspaceRestrictFunctor_eq_comp` and
-  `DCAG.SheafOfModules.openSubspaceRestrictFunctor_eq_jStar`: the two descriptions of the
-  restriction functor, both by definition.
-* `DCAG.SheafOfModules.derivedSheafExtOpenSubspaceIso_natural_left` and
-  `DCAG.SheafOfModules.derivedSheafExtOpenSubspaceIso_natural_right`: the comparison of Ext
-  sheaves is natural in each variable; likewise
-  `DCAG.SheafOfModules.derivedSheafHomOpenSubspaceIso_natural_left` and
-  `DCAG.SheafOfModules.derivedSheafHomOpenSubspaceIso_natural_right` for the derived internal
+* `DCAG.SheafOfModules.openSubspaceRestrictFunctor`: the restriction of modules to the open
+  subspace.
+* `DCAG.SheafOfModules.derivedSheafHomOpenSubspaceIso`: the isomorphism for the derived internal
   Hom.
-
-## Implementation notes
-
-The restriction functor is defined as the composite of
-`SheafOfModules.overFunctor` with `DCAG.SheafOfModules.sliceToSubspaceFunctor`, the form in
-which the comparison is built, and it is `ExtensionByZeroModules.jStar` by `rfl`
-(`DCAG.SheafOfModules.overFunctor_comp_sliceToSubspaceFunctor`). Its exactness is inherited
-from the two factors.
-
-The second factor is the pushforward along the structure map
-`DCAG.SheafOfModules.openSubspacePhi` of the equivalence of ringed sites, by definition, so the
-site-equivalence statements apply to it with their exactness hypotheses supplied by
-`inferInstanceAs`, following `DCAG.SheafOfModules.derivedSheafHomSchemeOpenIso`.
-
-That restriction commutes with placing a module in one degree,
-`(K|_U)` of `F[0]` being `(F|_U)[0]`, naturally in `F`, is Mathlib's
-`CategoryTheory.Functor.mapDerivedCategorySingleFunctor` at
-`DCAG.SheafOfModules.openSubspaceRestrictFunctor`, the object `DerivedCategory.Q.obj
-((HomologicalComplex.single _ _ n).obj F)` being `(DerivedCategory.singleFunctor _ n).obj F` by
-definition.
+* `DCAG.SheafOfModules.derivedSheafExtOpenSubspaceIso`: the isomorphism for the Ext sheaves.
 
 ## References
 
@@ -102,9 +50,7 @@ variable {Y : RingedSpace.{u, u}} (U : Opens Y.carrier)
 
 /-! ### Restriction to the open subspace -/
 
-/-- **Restriction of `O_Y`-modules to the open subspace `U`**: restriction to the slice site of
-the opens contained in `U`, read on the ringed space `DCAG.SheafOfModules.openSubspace U`. On
-sections it is `M ↦ (W ↦ M(W))` for the opens `W ⊆ U`. -/
+/-- The restriction of `O_Y`-modules to the open subspace `U`. -/
 def openSubspaceRestrictFunctor :
     StructureSheafModules Y.sheaf ⥤ StructureSheafModules (openSubspace U).sheaf :=
   _root_.SheafOfModules.overFunctor.{u} (structureSheaf Y.sheaf) U ⋙
@@ -134,8 +80,9 @@ instance openSubspaceRestrictFunctor_preservesFiniteColimits :
     (_root_.SheafOfModules.overFunctor.{u} (structureSheaf Y.sheaf) U ⋙
       sliceToSubspaceFunctor Y.sheaf U))
 
-/-- The derived functor of restriction to the open subspace is the composite of the derived
-functors of its two factors. -/
+/-- The derived restriction to the open subspace is the composite of the derived restriction to the
+slice site and the equivalence with the open subspace. It is reducible since it only abbreviates an
+isomorphism of composites. -/
 abbrev openSubspaceRestrictCompIso :
     (openSubspaceRestrictFunctor U).mapDerivedCategory ≅
       (_root_.SheafOfModules.overFunctor.{u} (structureSheaf Y.sheaf) U).mapDerivedCategory ⋙
@@ -146,9 +93,8 @@ abbrev openSubspaceRestrictCompIso :
 
 /-! ### The derived internal Hom -/
 
-/-- **The derived internal Hom of the slice site, read on the open subspace.** The transport to
-`DCAG.SheafOfModules.openSubspace U` of `RSheafHom(K, L)` computed on the slice site of the
-opens contained in `U` is the derived internal Hom on the open subspace of the transports. -/
+/-- The equivalence between modules on the slice site over `U` and on the open subspace `U` is
+compatible with the derived internal Hom. -/
 def derivedSheafHomSliceToSubspaceIso
     (K L : DerivedCategory (_root_.SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf ((ringedSite Y.sheaf).over U).O))) :
@@ -157,9 +103,9 @@ def derivedSheafHomSliceToSubspaceIso
       ((RingedSite.derivedSheafHomBifunctor (ringedSite (openSubspace U).sheaf)).obj
         (op ((sliceToSubspaceFunctor Y.sheaf U).mapDerivedCategory.obj K))).obj
           ((sliceToSubspaceFunctor Y.sheaf U).mapDerivedCategory.obj L) :=
-  letI := openSubspaceEquivalenceFunctorIsContinuous U
-  letI := openSubspaceEquivalenceInverseIsContinuous U
-  RingedSite.siteEquivDerivedSheafHomNatIsoOfIso
+  have := openSubspaceEquivalenceFunctorIsContinuous U
+  have := openSubspaceEquivalenceInverseIsContinuous U
+  RingedSite.equivalenceDerivedSheafHomIso
     (X := (ringedSite Y.sheaf).over U) (Y := ringedSite (openSubspace U).sheaf)
     U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U)
     (hlim := inferInstanceAs (PreservesFiniteLimits (sliceToSubspaceFunctor Y.sheaf U)))
@@ -181,19 +127,17 @@ theorem derivedSheafHomSliceToSubspaceIso_natural_right
         ((RingedSite.derivedSheafHomBifunctor (ringedSite (openSubspace U).sheaf)).obj
           (op ((sliceToSubspaceFunctor Y.sheaf U).mapDerivedCategory.obj K))).map
             ((sliceToSubspaceFunctor Y.sheaf U).mapDerivedCategory.map g) :=
-  let := openSubspaceEquivalenceFunctorIsContinuous U
-  let := openSubspaceEquivalenceInverseIsContinuous U
-  RingedSite.siteEquivDerivedSheafHomNatIsoOfIso_natural_right
+  have := openSubspaceEquivalenceFunctorIsContinuous U
+  have := openSubspaceEquivalenceInverseIsContinuous U
+  RingedSite.equivalenceDerivedSheafHomIso_natural_right
     (X := (ringedSite Y.sheaf).over U) (Y := ringedSite (openSubspace U).sheaf)
     U.overEquivalence.symm (openSubspacePhi U) (hφ := isIso_openSubspacePhi U)
     (hlim := inferInstanceAs (PreservesFiniteLimits (sliceToSubspaceFunctor Y.sheaf U)))
     (hcolim := inferInstanceAs (PreservesFiniteColimits (sliceToSubspaceFunctor Y.sheaf U)))
     g
 
-/-- **Derived internal Hom commutes with restriction to an open subspace.** For objects `K`, `L`
-of `D(O_Y)`, `RSheafHom_{O_Y}(K, L)|_U ≅ RSheafHom_{O_U}(K|_U, L|_U)` in `D(O_U)`: the
-restriction to the slice site of [Stacks, Tag 08DL], transported to the open subspace, with
-the derived functor of the composite compared to the composite of the derived functors. -/
+/-- For objects `K`, `L` of `D(O_Y)`, the isomorphism `RSheafHom(K, L)|_U ≅ RSheafHom(K|_U, L|_U)`
+on the open subspace `U`. -/
 def derivedSheafHomOpenSubspaceIso (K L : DerivedCategory (StructureSheafModules Y.sheaf)) :
     (openSubspaceRestrictFunctor U).mapDerivedCategory.obj
         (((derivedSheafHom Y.sheaf).obj (op K)).obj L) ≅
@@ -238,11 +182,8 @@ theorem derivedSheafHomOpenSubspaceIso_natural_right
 
 /-! ### The Ext sheaves -/
 
-/-- **Ext sheaves commute with restriction to an open subspace.** For objects `K`, `L` of
-`D(O_Y)` and an integer `n`, `SheafExt^n_{O_Y}(K, L)|_U ≅ SheafExt^n_{O_U}(K|_U, L|_U)`: the
-restriction of a cohomology sheaf is the cohomology sheaf of the restriction, restriction being
-exact, followed by the degree-`n` cohomology of
-`DCAG.SheafOfModules.derivedSheafHomOpenSubspaceIso`. -/
+/-- For objects `K`, `L` of `D(O_Y)`, the isomorphism `Ext^n(K, L)|_U ≅ Ext^n(K|_U, L|_U)` on the
+open subspace `U`. -/
 def derivedSheafExtOpenSubspaceIso (K L : DerivedCategory (StructureSheafModules Y.sheaf))
     (n : ℤ) :
     (openSubspaceRestrictFunctor U).obj (derivedSheafExt Y.sheaf K L n) ≅
@@ -254,8 +195,7 @@ def derivedSheafExtOpenSubspaceIso (K L : DerivedCategory (StructureSheafModules
     (DerivedCategory.homologyFunctor (StructureSheafModules (openSubspace U).sheaf) n).mapIso
       (derivedSheafHomOpenSubspaceIso U K L)
 
-/-- **The comparison of Ext sheaves is natural in the second variable**: restricting the map of
-Ext sheaves that `g : L ⟶ L'` induces gives the map induced by `g|_U`. -/
+/-- The isomorphism `Ext^n(K, L)|_U ≅ Ext^n(K|_U, L|_U)` is natural in `L`. -/
 theorem derivedSheafExtOpenSubspaceIso_natural_right
     (K : DerivedCategory (StructureSheafModules Y.sheaf))
     {L L' : DerivedCategory (StructureSheafModules Y.sheaf)} (g : L ⟶ L') (n : ℤ) :
@@ -269,7 +209,7 @@ theorem derivedSheafExtOpenSubspaceIso_natural_right
       {B B' : DerivedCategory (StructureSheafModules Rc)} (b : B ⟶ B'),
       derivedSheafExtMap Rc n (𝟙 A) b =
         (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map
-          (((derivedSheafHom Rc).obj (op A)).map b) := fun Rc A _ _ b =>
+          (((derivedSheafHom Rc).obj (op A)).map b) := fun Rc A _ _ b ↦
     congrArg (DerivedCategory.homologyFunctor (StructureSheafModules Rc) n).map
       (RingedSite.derivedSheafHomMap_id_left (ringedSite Rc) (derivedInternalHom Rc) A b)
   have h1 := (DCAG.Homology.derivedHomologyIso (openSubspaceRestrictFunctor U) n).inv.naturality

@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/InvariantOpenSubgroupoid.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.GroupoidSchemes.CechDescentInvariantOpen
+public import SchemeTheory.GroupoidSchemes.InvariantSubscheme.Basic
 public import SchemeTheory.GroupoidSchemes.MonoSubgroupoid
 
 /-!
@@ -16,10 +17,8 @@ Let `G` be a groupoid scheme over `S` with object scheme `U` and arrow scheme `R
 `V ⊆ U` be an open which is *invariant*: every arrow whose source lies in `V` has its target
 there too.  Equivalently `s⁻¹(V) = t⁻¹(V)`.  Then `V`, together with the open `s⁻¹(V)` of `R`,
 is again a groupoid scheme over `S`, and its inclusion into `G` is a morphism of groupoid
-schemes. Its structure morphisms are those of `G` restricted along open immersions, so the two
-maps on object and arrow schemes are open immersions with open ranges `V` and `s⁻¹(V)`. For an
-invariant clopen decomposition of the object scheme, the open ranges of the two halves are
-complementary.
+schemes.
+Both maps of this morphism are open immersions.
 
 ## Main definitions
 
@@ -28,29 +27,15 @@ complementary.
   `CategoryTheory.Over S` as an object of `CategoryTheory.Over S`, with its open immersion and
   the universal property of that immersion.
 * `DCAG.Groupoids.invariantArrows` is the open `s⁻¹(V)` of the arrow scheme.
-* `DCAG.Groupoids.invariantOpenSubgroupoid` is **the subgroupoid presentation** carried by an
+* `DCAG.Groupoids.invariantOpenSubgroupoid` is the subgroupoid presentation carried by an
   invariant open, in the sense of `DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid`.
-* `DCAG.Groupoids.restrictInvariantOpen` is **the groupoid scheme** it presents and
-  `DCAG.Groupoids.restrictInvariantOpenHom` **the morphism of groupoid schemes** into `G`.
+* `DCAG.Groupoids.restrictInvariantOpen` is the groupoid scheme it presents and
+  `DCAG.Groupoids.restrictInvariantOpenHom` the morphism of groupoid schemes into `G`.
 
 ## Main results
 
-* `DCAG.Groupoids.opensRange_restrictInvariantOpenHom_mapObjects` and
-  `DCAG.Groupoids.opensRange_restrictInvariantOpenHom_mapArrows`: the open ranges of the two
-  maps are `V` and `s⁻¹(V)`.
-
-## Implementation notes
-
-Invariance is `DCAG.Groupoids.IsInvariantOpen`, the pointwise condition that an arrow starting
-in `V` ends in `V`. By `DCAG.Groupoids.isInvariantOpen_iff_preimage_eq` this is the equality
-`s⁻¹(V) = t⁻¹(V)` of scheme-theoretic inverse images; it makes `s⁻¹(V)` stable under the inverse
-morphism, and lets the target morphism of `G` restrict to `s⁻¹(V) ⟶ V`.
-
-Each restricted structure morphism is produced by the universal property of the open immersion
-`V.ι` or `(s⁻¹ V).ι`, not by transport along the equality of opens, so the construction is free
-of `eqToHom`. The five compatibility equations of
-`DCAG.Groupoids.GroupoidScheme.MonoSubgroupoid` are then instances of
-`DCAG.Groupoids.openOverLift_comp_openOverι`, the factorisation property of that lift.
+* `DCAG.Groupoids.opensRange_restrictInvariantOpenHom_mapObjects`: the open range of the map on
+  object schemes is `V`.
 
 ## References
 
@@ -123,7 +108,7 @@ theorem openOverLiftLeft_comp_ι {X Y : Over S} (f : X ⟶ Y) (B : Y.left.Opens)
     (h : ∀ x, f.left.base x ∈ B) : openOverLiftLeft f B h ≫ B.ι = f.left :=
   IsOpenImmersion.lift_fac _ _ _
 
-/-- **The universal property of an open subobject.**  A morphism of `Over S` whose underlying
+/-- The universal property of an open subobject.  A morphism of `Over S` whose underlying
 morphism of schemes takes every point into an open subscheme of its target factors through that
 open. -/
 def openOverLift {X Y : Over S} (f : X ⟶ Y) (B : Y.left.Opens)
@@ -140,7 +125,7 @@ theorem openOverLift_left {X Y : Over S} (f : X ⟶ Y) (B : Y.left.Opens)
 
 /-- The underlying morphism of `openOverLift f B h` followed by the immersion `B.ι` is the
 underlying morphism of `f`. -/
-@[reassoc (attr := simp)]
+@[reassoc]
 theorem openOverLift_left_comp_ι {X Y : Over S} (f : X ⟶ Y) (B : Y.left.Opens)
     (h : ∀ x, f.left.base x ∈ B) : (openOverLift f B h).left ≫ B.ι = f.left :=
   openOverLiftLeft_comp_ι f B h
@@ -167,12 +152,12 @@ abbrev invariantArrows : G.arrows.left.Opens := G.source.left ⁻¹ᵁ V
 
 /-- The source morphism restricted to an open of the object scheme and its arrows. -/
 def invariantSource : openOver G.arrows (invariantArrows G V) ⟶ openOver G.objects V :=
-  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.source) V fun x => x.2
+  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.source) V fun x ↦ x.2
 
 /-- The target morphism restricted to an invariant open of the object scheme and its arrows. -/
 def invariantTarget (hV : IsInvariantOpen G V) :
     openOver G.arrows (invariantArrows G V) ⟶ openOver G.objects V :=
-  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.target) V fun x => hV _ x.2
+  openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.target) V fun x ↦ hV _ x.2
 
 /-- The identity morphism restricted to an open of the object scheme and its arrows. -/
 def invariantIdentity : openOver G.objects V ⟶ openOver G.arrows (invariantArrows G V) :=
@@ -188,7 +173,7 @@ def invariantInverse (hV : IsInvariantOpen G V) :
   openOverLift (openOverι G.arrows (invariantArrows G V) ≫ G.inverse) (invariantArrows G V) (by
     intro x
     change G.source.left.base (G.inverse.left.base ((invariantArrows G V).ι.base x)) ∈ V
-    rw [source_inverse_apply G]
+    rw [GroupoidScheme.source_inverse_apply G]
     exact hV _ x.2)
 
 /-- The restricted source morphism is compatible with the source morphism of `G` along the two
@@ -277,7 +262,7 @@ theorem invariantComp_ι (hV : IsInvariantOpen G V) :
 
 /-! ### The groupoid scheme -/
 
-/-- **The subgroupoid presentation carried by an invariant open of the object scheme.**  Its
+/-- The subgroupoid presentation carried by an invariant open of the object scheme.  Its
 objects are the invariant open `V`, its arrows the open `s⁻¹(V)` of the arrow scheme, and its
 structure morphisms are those of `G` restricted along the two open immersions. -/
 def invariantOpenSubgroupoid (hV : IsInvariantOpen G V) :
@@ -299,11 +284,11 @@ def invariantOpenSubgroupoid (hV : IsInvariantOpen G V) :
   inverse_ι := invariantInverse_ι G V hV
   comp_ι := invariantComp_ι G V hV
 
-/-- **The groupoid scheme on an invariant open of the object scheme.** -/
+/-- The groupoid scheme on an invariant open of the object scheme. -/
 def restrictInvariantOpen (hV : IsInvariantOpen G V) : GroupoidScheme S :=
   (invariantOpenSubgroupoid G V hV).toGroupoidScheme
 
-/-- **The morphism of groupoid schemes from an invariant open into the whole groupoid.** -/
+/-- The morphism of groupoid schemes from an invariant open into the whole groupoid. -/
 def restrictInvariantOpenHom (hV : IsInvariantOpen G V) :
     GroupoidScheme.Hom (restrictInvariantOpen G V hV) G :=
   (invariantOpenSubgroupoid G V hV).hom
@@ -340,8 +325,7 @@ instance isOpenImmersion_restrictInvariantOpenHom_mapArrows (hV : IsInvariantOpe
     IsOpenImmersion (restrictInvariantOpenHom G V hV).mapArrows.left :=
   isOpenImmersion_openOverι_left G.arrows (invariantArrows G V)
 
-/-- **The open range of the map on object schemes is the invariant open itself.** -/
-@[simp]
+/-- The open range of the map on object schemes is the invariant open itself. -/
 theorem opensRange_restrictInvariantOpenHom_mapObjects (hV : IsInvariantOpen G V) :
     (restrictInvariantOpenHom G V hV).mapObjects.left.opensRange = V :=
   Scheme.Opens.opensRange_ι V

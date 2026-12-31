@@ -2,49 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints/PullbackStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.Algebra.Category.ModuleCat.Biproducts
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.Monoidal.Tor
+public import Mathlib.RingTheory.Flat.CategoryTheory
+public import Mathlib.Topology.Sheaves.Skyscraper
+public import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+public import Preliminaries.SheavesOfModules.Flat.TensorPreservesMono
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
+public import Preliminaries.SheavesOnSpaces.Sheafify.ModuleStalkTensor
+public import Preliminaries.SheavesOnSpaces.Skyscraper.Modules
 public import Preliminaries.SheavesOnSpaces.RingedSpace.ModulePullbackStalkAdjunction
 public import SchemeTheory.Divisors.AssociatedPoints
 public import SchemeTheory.MoreOnMorphisms.FibreStalk
 
 /-!
-# The stalks of a pullback of modules on a scheme, and its associated points
+# Associated points of a pullback
 
-Let `f : X ⟶ Y` be a morphism of schemes and let `G` be an `𝒪_Y`-module. The stalk of the
-pullback `f^* G` at a point `x` of `X` is the base change of the stalk of `G` along the map of
-local rings `f^♯_x : 𝒪_{Y, f x} → 𝒪_{X, x}`:
-
-  `(f^* G)_x = 𝒪_{X, x} ⊗_{𝒪_{Y, f x}} G_{f x}`.
-
-This formula, for `AlgebraicGeometry.Scheme.Modules.pullback`, is an `𝒪_{X, x}`-linear
-equivalence, and it determines the associated points of `f^* G`.
+For a morphism of schemes `f : X ⟶ Y` and an `𝒪_Y`-module `G`, the stalk `(f^* G)_x` is `𝒪_{X, x} ⊗
+G_{f x}` over `𝒪_{Y, f x}`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Modules.pullbackStalkEquiv` is the linear equivalence above.
-* `DCAG.Divisors.baseChangeEquivOfBijective` and `DCAG.Divisors.baseChangeQuotEquiv`
-  evaluate a base change `B ⊗_A M` along a bijective, resp. a surjective, ring map: it is `M`
-  itself, resp. `M ⧸ (ker • M)`.
+* `AlgebraicGeometry.Scheme.Modules.pullbackStalkEquiv`: this isomorphism, `𝒪_{X, x}`-linear.
+* `DCAG.Divisors.baseChangeEquivOfBijective`, `DCAG.Divisors.baseChangeQuotEquiv`: the base change
+  of a module along a bijective or a surjective ring map.
 
 ## Main results
 
-* `DCAG.Divisors.isAssociatedPoint_pullback_iff` is the resulting dictionary: `x` is
-  associated to `f^* G` exactly when the maximal ideal of `𝒪_{X, x}` is an associated prime of
-  the base-changed stalk.
-* `DCAG.Divisors.associatedPoints_pullback_of_iso`: along an isomorphism of schemes the
-  associated points of a pullback are the preimage of the associated points,
-  `Ass(ψ^* G) = ψ⁻¹(Ass(G))`.
-* `DCAG.Divisors.isAssociatedPoint_pullback_iff_quotient` specialises the dictionary to a
-  morphism with surjective stalk maps, where the base change is a quotient by the kernel.
-* `DCAG.Divisors.isAssociatedPoint_pullback_fiberι_iff` is the fibre dictionary: a point of
-  the scheme-theoretic fibre of `f : X ⟶ S` over `f x` is associated to the restriction of an
-  `𝒪_X`-module `F` to the fibre exactly when the maximal ideal of `𝒪_{X, x}` is an associated
-  prime of `F_x ⧸ 𝔪_{S, f x} · F_x`.
+* `DCAG.Divisors.isAssociatedPoint_pullback_iff`: `x` is associated to `f^* G` if and only if the
+  maximal ideal of `𝒪_{X, x}` is an associated prime of `𝒪_{X, x} ⊗ G_{f x}`.
+* `DCAG.Divisors.associatedPoints_pullback_of_iso`: `Ass(ψ^* G) = ψ⁻¹(Ass(G))` for an isomorphism
+  `ψ`.
+* `DCAG.Divisors.isAssociatedPoint_pullback_fiberι_iff`: the associated points of the restriction
+  of `F` to a fibre, by the quotients `F_x / 𝔪_{f x} F_x`.
 
 ## References
 
@@ -60,9 +60,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.Modules
 
-/-- **Stacks 0098 for `Scheme.Modules.pullback`.** The stalk at `x` of the pullback `f^* G` of
-an `𝒪_Y`-module `G` along a morphism of schemes `f : X ⟶ Y` is the base change of the stalk of
-`G` at `f x` along the induced map of local rings, as `𝒪_{X, x}`-modules. -/
+/-- The stalk at `x` of the pullback of an `𝒪_Y`-module `G` along `f : X ⟶ Y` is the base change of
+the stalk of `G` at `f x` along the map of local rings ([Stacks, Tag 0098]). -/
 noncomputable def pullbackStalkEquiv {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Modules) (x : X) :
     letI : Algebra (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
       (f.stalkMap x).hom.toAlgebra
@@ -82,13 +81,13 @@ namespace DCAG.Divisors
 /-- Being a strict associated prime is invariant under a linear equivalence. -/
 theorem isAssociatedPrimeStacks_of_linearEquiv_iff {R M N : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N] (e : M ≃ₗ[R] N) (p : Ideal R) :
-    IsAssociatedPrimeStacks R M p ↔ IsAssociatedPrimeStacks R N p := by
+    IsStrictlyAssociatedPrime R M p ↔ IsStrictlyAssociatedPrime R N p := by
   have ann (m : M) : (⊥ : Submodule R N).colon (Submodule.span R {e m}) =
       (⊥ : Submodule R M).colon (Submodule.span R {m}) := by
     ext r
     simp only [Submodule.mem_colon_span_singleton, Submodule.mem_bot, ← e.map_smul,
       e.map_eq_zero_iff]
-  refine ⟨fun ⟨hp, m, hm⟩ => ⟨hp, e m, (ann m).trans hm⟩, fun ⟨hp, n, hn⟩ => ⟨hp, e.symm n, ?_⟩⟩
+  refine ⟨fun ⟨hp, m, hm⟩ ↦ ⟨hp, e m, (ann m).trans hm⟩, fun ⟨hp, n, hn⟩ ↦ ⟨hp, e.symm n, ?_⟩⟩
   rw [← ann, e.apply_symm_apply, hn]
 
 /-- Along a surjective ring map `R → S`, association of an ideal of `S` to an `S`-module is
@@ -97,19 +96,19 @@ theorem isAssociatedPrimeStacks_comap_surjective_iff {R S M : Type*}
     [CommRing R] [CommRing S] [Algebra R S]
     [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     (hs : Function.Surjective (algebraMap R S)) (q : Ideal S) :
-    IsAssociatedPrimeStacks S M q ↔
-      IsAssociatedPrimeStacks R M (q.comap (algebraMap R S)) := by
+    IsStrictlyAssociatedPrime S M q ↔
+      IsStrictlyAssociatedPrime R M (q.comap (algebraMap R S)) := by
   have ann (m : M) : (⊥ : Submodule R M).colon (Submodule.span R {m}) =
       ((⊥ : Submodule S M).colon (Submodule.span S {m})).comap (algebraMap R S) := by
     ext r
     simp only [Submodule.mem_colon_span_singleton, Submodule.mem_bot, Ideal.mem_comap,
       algebraMap_smul]
-  refine ⟨fun ⟨hp, m, hm⟩ => ⟨hp.comap _, m, (ann m).trans (congrArg (Ideal.comap _) hm)⟩, ?_⟩
+  refine ⟨fun ⟨hp, m, hm⟩ ↦ ⟨hp.comap _, m, (ann m).trans (congrArg (Ideal.comap _) hm)⟩, ?_⟩
   rintro ⟨hp, m, hm⟩
   refine ⟨?_, m, Ideal.comap_injective_of_surjective _ hs ((ann m).symm.trans hm)⟩
   have h := Ideal.map_isPrime_of_surjective (f := algebraMap R S) hs
     (show RingHom.ker (algebraMap R S) ≤ q.comap (algebraMap R S) from
-      fun r hr => by simpa only [Ideal.mem_comap, RingHom.mem_ker.mp hr] using q.zero_mem)
+      fun r hr ↦ by simpa only [Ideal.mem_comap, RingHom.mem_ker.mp hr] using q.zero_mem)
   rwa [Ideal.map_comap_of_surjective _ hs] at h
 
 /-! ### Base change along a bijective or surjective ring map -/
@@ -140,8 +139,8 @@ private theorem isAssociatedPrimeStacks_maximalIdeal_iff_of_surjective {A B P N 
     [CommRing A] [CommRing B] [IsLocalRing A] [IsLocalRing B] [Algebra A B]
     [AddCommGroup P] [Module A P] [Module B P] [IsScalarTower A B P]
     [AddCommGroup N] [Module A N] (hs : Function.Surjective (algebraMap A B)) (e : P ≃ₗ[A] N) :
-    IsAssociatedPrimeStacks B P (IsLocalRing.maximalIdeal B) ↔
-      IsAssociatedPrimeStacks A N (IsLocalRing.maximalIdeal A) := by
+    IsStrictlyAssociatedPrime B P (IsLocalRing.maximalIdeal B) ↔
+      IsStrictlyAssociatedPrime A N (IsLocalRing.maximalIdeal A) := by
   have : IsLocalHom (algebraMap A B) := IsLocalHom.of_surjective _ hs
   rw [isAssociatedPrimeStacks_comap_surjective_iff hs, IsLocalRing.maximalIdeal_comap]
   exact isAssociatedPrimeStacks_of_linearEquiv_iff e _
@@ -152,43 +151,40 @@ theorem isAssociatedPrimeStacks_baseChange_bijective_iff {A B : Type*} [CommRing
     [IsLocalRing A] [IsLocalRing B] [Algebra A B]
     (hbij : Function.Bijective (algebraMap A B))
     (M : Type*) [AddCommGroup M] [Module A M] :
-    IsAssociatedPrimeStacks B (B ⊗[A] M) (IsLocalRing.maximalIdeal B) ↔
-      IsAssociatedPrimeStacks A M (IsLocalRing.maximalIdeal A) := by
+    IsStrictlyAssociatedPrime B (B ⊗[A] M) (IsLocalRing.maximalIdeal B) ↔
+      IsStrictlyAssociatedPrime A M (IsLocalRing.maximalIdeal A) := by
   exact isAssociatedPrimeStacks_maximalIdeal_iff_of_surjective hbij.surjective
     (baseChangeEquivOfBijective hbij M)
 
-/-- Along a surjective local homomorphism the maximal ideal of the target is associated to a
-base change exactly when the maximal ideal of the source is associated to the quotient
-`M ⧸ (ker • M)`. -/
+/-- Along a surjective local homomorphism, the maximal ideal of the target is associated to the base
+change of `M` if and only if the maximal ideal of the source is associated to `M ⧸ (ker • M)`. -/
 theorem isAssociatedPrimeStacks_baseChange_surjective_iff {A B : Type*} [CommRing A] [CommRing B]
     [IsLocalRing A] [IsLocalRing B] [Algebra A B]
     (hsurj : Function.Surjective (algebraMap A B))
     (M : Type*) [AddCommGroup M] [Module A M] :
-    IsAssociatedPrimeStacks B (B ⊗[A] M) (IsLocalRing.maximalIdeal B) ↔
-      IsAssociatedPrimeStacks A (M ⧸ (RingHom.ker (algebraMap A B) • (⊤ : Submodule A M)))
+    IsStrictlyAssociatedPrime B (B ⊗[A] M) (IsLocalRing.maximalIdeal B) ↔
+      IsStrictlyAssociatedPrime A (M ⧸ (RingHom.ker (algebraMap A B) • (⊤ : Submodule A M)))
         (IsLocalRing.maximalIdeal A) := by
   exact isAssociatedPrimeStacks_maximalIdeal_iff_of_surjective hsurj
     (baseChangeQuotEquiv hsurj M)
 
 /-! ### Associated points of a pullback -/
 
-/-- **The associated-point dictionary for a pullback.** A point `x` of `X` is associated to the
-pullback `f^* G` of an `𝒪_Y`-module along `f : X ⟶ Y` exactly when the maximal ideal of
-`𝒪_{X, x}` is an associated prime of the base-changed stalk
-`𝒪_{X, x} ⊗_{𝒪_{Y, f x}} G_{f x}`. -/
+/-- A point `x` of `X` is associated to the pullback `f^* G` of an `𝒪_Y`-module along `f : X ⟶ Y`
+exactly when the maximal ideal of `𝒪_{X, x}` is an associated prime of the base-changed stalk `𝒪_{X,
+x} ⊗_{𝒪_{Y, f x}} G_{f x}`. -/
 theorem isAssociatedPoint_pullback_iff {X Y : Scheme.{u}} (f : X ⟶ Y) (G : Y.Modules) (x : X) :
     letI : Algebra (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
       (f.stalkMap x).hom.toAlgebra
     IsAssociatedPoint ((Scheme.Modules.pullback f).obj G) x ↔
-      IsAssociatedPrimeStacks (X.presheaf.stalk x)
+      IsStrictlyAssociatedPrime (X.presheaf.stalk x)
         (TensorProduct (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x)
           (TopCat.Presheaf.stalk (C := Ab.{u}) G.val.presheaf (f.base x)))
         (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) :=
   isAssociatedPrimeStacks_of_linearEquiv_iff (Scheme.Modules.pullbackStalkEquiv f G x) _
 
-/-- **The associated points of a pullback along an isomorphism.** For an isomorphism of schemes
-`ψ : X ≅ Y` and an `𝒪_Y`-module `G`, the associated points of `ψ^* G` are the preimage of the
-associated points of `G`: `Ass(ψ^* G) = ψ⁻¹(Ass(G))`. -/
+/-- For an isomorphism of schemes `ψ : X ≅ Y` and an `𝒪_Y`-module `G`, the associated points of `ψ^*
+G` are the preimage of the associated points of `G`: `Ass(ψ^* G) = ψ⁻¹(Ass(G))`. -/
 theorem associatedPoints_pullback_of_iso {X Y : Scheme.{u}} (ψ : X ≅ Y) (G : Y.Modules) :
     associatedPoints ((Scheme.Modules.pullback ψ.hom).obj G) =
       ψ.hom ⁻¹' associatedPoints G := by
@@ -203,15 +199,12 @@ theorem associatedPoints_pullback_of_iso {X Y : Scheme.{u}} (ψ : X ≅ Y) (G : 
     isAssociatedPoint_pullback_iff ψ.hom G x]
   exact isAssociatedPrimeStacks_baseChange_bijective_iff hbij _
 
-/-- **The associated-point dictionary for a pullback with surjective stalk maps.** When the
-stalk maps of `g : X' ⟶ X` are surjective — a preimmersion, for instance, and in particular the
-inclusion of a scheme-theoretic fibre — the base change in
-`isAssociatedPoint_pullback_iff` is a quotient: `x'` is associated to `g^* F` exactly when the
-maximal ideal of `𝒪_{X, g x'}` is an associated prime of `F_{g x'} ⧸ (ker g^♯_{x'}) · F_{g x'}`. -/
+/-- If the stalk maps of `g : X' ⟶ X` are surjective, then `x'` is associated to `g^* F` if and only
+if the maximal ideal of `𝒪_{X, g x'}` is associated to `F_{g x'} ⧸ (ker g^♯_{x'}) · F_{g x'}`. -/
 theorem isAssociatedPoint_pullback_iff_quotient {X' X : Scheme.{u}} (g : X' ⟶ X)
     [SurjectiveOnStalks g] (F : X.Modules) (x' : X') :
     IsAssociatedPoint ((Scheme.Modules.pullback g).obj F) x' ↔
-      IsAssociatedPrimeStacks (X.presheaf.stalk (g x'))
+      IsStrictlyAssociatedPrime (X.presheaf.stalk (g x'))
         ((TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf (g x')) ⧸
           (RingHom.ker (g.stalkMap x').hom •
             (⊤ : Submodule (X.presheaf.stalk (g x'))
@@ -236,14 +229,14 @@ theorem ker_stalkMap_fiberι_asFiber {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
   rw [RingHom.mem_ker, ← he b, ← map_zero e, e.injective.eq_iff,
     Ideal.Quotient.eq_zero_iff_mem]
 
-/-- **The fibre dictionary, at an arbitrary presentation of the point.** The point `f.asFiber x`
-of the scheme-theoretic fibre of `f : X ⟶ S` over `f x` is associated to the restriction of an
-`𝒪_X`-module `F` to that fibre exactly when the maximal ideal of `𝒪_{X, z}` is an associated
-prime of `F_z ⧸ 𝔪_{S, f z} · F_z`, for any point `z` of `X` presenting `f.asFiber x`. -/
+/-- The point `f.asFiber x` of the scheme-theoretic fibre of `f : X ⟶ S` over `f x` is associated to
+the restriction of an `𝒪_X`-module `F` to that fibre exactly when the maximal ideal of `𝒪_{X, z}` is
+an associated prime of `F_z ⧸ 𝔪_{S, f z} · F_z`, for any point `z` of `X` presenting `f.asFiber x`.
+-/
 theorem isAssociatedPoint_pullback_fiberι_iff' {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     (x : X) {z : X} (hz : f.fiberι (f x) (f.asFiber x) = z) :
     IsAssociatedPoint ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) (f.asFiber x) ↔
-      IsAssociatedPrimeStacks (X.presheaf.stalk z)
+      IsStrictlyAssociatedPrime (X.presheaf.stalk z)
         ((TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf z) ⧸
           (Ideal.map (f.stalkMap z).hom (IsLocalRing.maximalIdeal (S.presheaf.stalk (f z))) •
             (⊤ : Submodule (X.presheaf.stalk z)
@@ -253,14 +246,13 @@ theorem isAssociatedPoint_pullback_fiberι_iff' {X S : Scheme.{u}} (f : X ⟶ S)
   rw [isAssociatedPoint_pullback_iff_quotient (f.fiberι (f x)) F (f.asFiber x),
     ker_stalkMap_fiberι_asFiber f x]
 
-/-- **The fibre dictionary.** The point `f.asFiber x` of the scheme-theoretic fibre of
-`f : X ⟶ S` over `f x` is associated to the restriction of an `𝒪_X`-module `F` to that fibre
-exactly when the maximal ideal of `𝒪_{X, x}` is an associated prime of
-`F_x ⧸ 𝔪_{S, f x} · F_x`. -/
+/-- The point `f.asFiber x` of the scheme-theoretic fibre of `f : X ⟶ S` over `f x` is associated to
+the restriction of an `𝒪_X`-module `F` to that fibre exactly when the maximal ideal of `𝒪_{X, x}` is
+an associated prime of `F_x ⧸ 𝔪_{S, f x} · F_x`. -/
 theorem isAssociatedPoint_pullback_fiberι_iff {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     (x : X) :
     IsAssociatedPoint ((Scheme.Modules.pullback (f.fiberι (f x))).obj F) (f.asFiber x) ↔
-      IsAssociatedPrimeStacks (X.presheaf.stalk x)
+      IsStrictlyAssociatedPrime (X.presheaf.stalk x)
         ((TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) ⧸
           (Ideal.map (f.stalkMap x).hom (IsLocalRing.maximalIdeal (S.presheaf.stalk (f x))) •
             (⊤ : Submodule (X.presheaf.stalk x)
@@ -269,21 +261,5 @@ theorem isAssociatedPoint_pullback_fiberι_iff {X S : Scheme.{u}} (f : X ⟶ S) 
   isAssociatedPoint_pullback_fiberι_iff' f F x (f.fiberι_asFiber x)
 
 end DCAG.Divisors
-
-end
-
-/-! ### The stalk of the restriction of a module to a scheme-theoretic fibre
-
-Let `f : X ⟶ S` be a morphism of schemes, let `F` be an `𝒪_X`-module and let `x` be a point of
-`X`. The stalk at the canonical point of the fibre `X_{f x}` of the restriction of `F` to that
-fibre is the fibre of the stalk: `(F|_{X_{f x}})_{x} = F_x / 𝔪_{S, f x} F_x`. This is the stalk
-formula of Tag 0098 for the fibre inclusion, whose stalk maps are surjective with kernel the
-ideal generated by the maximal ideal of the base. -/
-
-@[expose] public section
-
-open CategoryTheory AlgebraicGeometry Opposite TensorProduct TopologicalSpace
-
-universe u
 
 end

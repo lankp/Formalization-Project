@@ -2,51 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageLeray.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyCollapse
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineMorphismCohomologyIso
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModulePushforwardGlobalSections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InjectivePushforwardAcyclicity
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsInitialForget
 public import Preliminaries.DerivedCategories.DerivedFunctorOfAnAcyclicComplex
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
 
 /-!
 # Cohomology along a composite whose first factor has no higher direct images
 
-Let `a : X₁ ⟶ X₂` and `b : X₂ ⟶ Y` be morphisms of algebraic spaces over a scheme `S` contained
-in a big fppf site `B`, and let `𝓝` be an `𝒪_{X₁}`-module whose higher direct images along `a`
-vanish.  The cohomology of `𝓝` along the composite, read as the right derived functors of
-`Γ(Y, (a ≫ b)_* −)`, is the cohomology of `a_*𝓝` along `b`:
+Let `a : X₁ ⟶ X₂` and `b : X₂ ⟶ Y` be morphisms of algebraic spaces and `W` a terminal étale chart
+of `Y`. If the higher direct images of an `𝒪_{X₁}`-module `N` along `a` vanish, then
+`R^p Γ(W, (a ≫ b)_* −)(N) = R^p Γ(W, b_* −)(a_* N)` for all `p`. This is the degenerate case of the
+Leray spectral sequence.
 
-`R^p Γ(Y, (a ≫ b)_* −)(𝓝) = R^p Γ(Y, b_* −)(a_*𝓝)`,
+## Main definitions
 
-as modules over `Γ(Y, 𝒪_Y)`, in every degree.  This is the degeneration of the Leray spectral
-sequence of the pair `(a, b)` ([Stacks, Tag 0733]), proved without spectral sequences.
+* `AlgebraicGeometry.Space.pushforwardEvaluationRightDerivedCompIso`: the isomorphism above.
+* `AlgebraicGeometry.Space.evaluationRightDerivedIso`: `R^n Γ(W, f_* −)(F) = Γ(W, R^n f_* F)` if the
+  higher direct images of `F` are acyclic for `Γ(W, −)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.acyclic_pushforwardGlobalSections_modulePushforward_of_injective`:
-  the direct image along `a` of an injective module is acyclic for `Γ(Y, b_* −)`.
-
-## Implementation notes
-
-The identification is `DCAG.RightDerivedComp.objIsoOfAcyclicImage` for the factorization
-`(a ≫ b)_* ≅ a_* ⋙ b_*` of Stacks 03LU.  Its acyclicity input is read in abelian groups, where
-`Γ(Y, b_* −)` is `Γ(X₂, −)` (`AlgebraicGeometry.Space.globalSectionsModulePushforwardIso`) and the
-direct image of an injective module is acyclic for global sections by Stacks 072Z and part (3)
-of Stacks 0731
-(`AlgebraicGeometry.Space.acyclic_globalSectionsFunctor_modulePushforward_of_injective`);
-forgetting the module structure is exact, so it commutes with the right derived functors.
+* `AlgebraicGeometry.Space.acyclic_pushforwardGlobalSections_modulePushforward_of_injective`: the
+  direct image along `a` of an injective module is acyclic for `Γ(Y, b_* −)`.
+*
+  `Space.isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation`:
+  the vanishing of cohomology over a terminal chart passes to the direct image.
 
 ## References
 
-* [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
+* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 072Z](https://stacks.math.columbia.edu/tag/072Z)
 * [Stacks Project, Tag 0731](https://stacks.math.columbia.edu/tag/0731)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
+* [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
 @[expose] public noncomputable section
@@ -64,8 +72,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X₁ X₂ Y : AlgebraicSpaces B S hS}
 
-/-- If `T ⋙ G ≅ T' ⋙ G'`, then `G` of the `n`-th right derived functor of `T` vanishes at `K` as
-soon as `G'` of that of `T'` does. -/
+/-- Let `T ⋙ G ≅ T' ⋙ G'` with `G` and `G'` exact. If `G'` of the `n`-th right derived functor of
+`T'` vanishes at `K`, then so does `G` of that of `T`. -/
 private theorem isZero_obj_rightDerived_of_iso {A D D' C : Type*} [Category A] [Category D]
     [Category D'] [Category C] [Abelian A] [Abelian D] [Abelian D'] [Abelian C]
     [HasInjectiveResolutions A] (T : A ⥤ D) (T' : A ⥤ D') (G : D ⥤ C) (G' : D' ⥤ C)
@@ -75,7 +83,7 @@ private theorem isZero_obj_rightDerived_of_iso {A D D' C : Type*} [Category A] [
   h.of_iso (((Functor.rightDerivedCompIso T G n).app K).symm ≪≫
     (Functor.rightDerivedIsoOfNatIso e n).app K ≪≫ (Functor.rightDerivedCompIso T' G' n).app K)
 
-/-- A module vanishes if its underlying `ULift`ed abelian group does. -/
+/-- A module is zero if its underlying abelian group is. -/
 private theorem isZero_of_isZero_obj_uliftForget {R : Type u} [Ring R] {M : ModuleCat.{u} R}
     (h : IsZero ((forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u} ⋙
       AddCommGrpCat.uliftFunctor.{u + 1, u}).obj M)) : IsZero M := by
@@ -83,12 +91,8 @@ private theorem isZero_of_isZero_obj_uliftForget {R : Type u} [Ring R] {M : Modu
   exact @Equiv.subsingleton _ _ (Equiv.ulift.{u + 1, u}).symm
     (AddCommGrpCat.isZero_iff_subsingleton.1 h)
 
-/-- **The direct image of an injective module is acyclic for the cohomology along a further
-morphism.**  For `a : X₁ ⟶ X₂`, `b : X₂ ⟶ Y` and an injective `𝒪_{X₁}`-module `𝓘`, the higher
-right derived functors of `Γ(Y, b_* −)` vanish at `a_*𝓘`.
-
-In abelian groups `Γ(Y, b_* −)` is `Γ(X₂, −)`, and `a_*𝓘` is acyclic for global sections on `X₂`
-by Stacks 072Z and Stacks 0731 (3). -/
+/-- For `a : X₁ ⟶ X₂`, `b : X₂ ⟶ Y` and an injective `𝒪_{X₁}`-module `Z`, the higher right derived
+functors of `Γ(Y, b_* −)` vanish at `a_* Z`. -/
 theorem acyclic_pushforwardGlobalSections_modulePushforward_of_injective (a : X₁ ⟶ X₂)
     (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.1 X₁.2) [Injective Z] :
     have := enoughInjectives_modules B S hS X₂.1 X₂.2
@@ -112,25 +116,13 @@ theorem acyclic_pushforwardGlobalSections_modulePushforward_of_injective (a : X�
     (forget₂ _ AddCommGrpCat.{u + 1}) (forget₂ _ AddCommGrpCat.{u + 1})
     (globalSectionsModulePushforwardIso B S hS b) n _ h₀)
 
-/-! ### Cohomology read as sections over a terminal chart
-
-When the target `Y` has a terminal étale chart `W` — for instance when `Y` is represented by a
-scheme, whose identity chart is terminal — global sections on `Y` are sections over `W`, and the
-cohomology along a morphism to `Y` can be read through the functor `b_* ⋙ Γ(W, −)`, whose values
-are modules over the ring `𝒪_Y(W)` of functions on the chart.  The two statements above hold
-verbatim in that reading. -/
-
 section TerminalChart
 
 variable {W : SmallEtale B S hS Y.1} (hW : IsTerminal W)
 
 include hW in
-/-- **The direct image of an injective module is acyclic for sections over a terminal chart of
-the target of a further morphism.**  This is
-`AlgebraicGeometry.Space.acyclic_pushforwardGlobalSections_modulePushforward_of_injective` read
-through the identification of global sections on `Y` with sections over the terminal chart `W`,
-`DCAG.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`, on underlying abelian
-groups. -/
+/-- For `a : X₁ ⟶ X₂`, `b : X₂ ⟶ Y`, a terminal chart `W` of `Y` and an injective `𝒪_{X₁}`-module
+`Z`, the higher right derived functors of `Γ(W, b_* −)` vanish at `a_* Z`. -/
 theorem acyclic_pushforwardEvaluation_modulePushforward_of_injective (a : X₁ ⟶ X₂)
     (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.1 X₁.2) [Injective Z] :
     have := enoughInjectives_modules B S hS X₂.1 X₂.2
@@ -143,7 +135,7 @@ theorem acyclic_pushforwardEvaluation_modulePushforward_of_injective (a : X₁ �
   have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
   have := modulePushforward_additive B S hS b
   let O := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
+  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   let T := modulePushforward B S hS b ⋙ SheafOfModules.evaluation O (Opposite.op W)
   let T' := modulePushforward B S hS b ⋙ globalSectionsFunctor.{u + 1, u, u, u} O
   let G := forget₂ (ModuleCat.{u} (O.obj.obj (Opposite.op W))) AddCommGrpCat.{u} ⋙
@@ -159,11 +151,8 @@ theorem acyclic_pushforwardEvaluation_modulePushforward_of_injective (a : X₁ �
     (Functor.map_isZero _ h₀))
 
 include hW in
-/-- **Higher cohomology over a terminal chart vanishes with higher global cohomology.**  If
-`R^n Γ(Y, −)` vanishes at an `𝒪_Y`-module `𝓚`, so does the `n`-th right derived functor of
-sections over a terminal chart `W` of `Y`: on underlying abelian groups the two functors agree
-(`DCAG.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`), and forgetting is
-exact. -/
+/-- If `R^n Γ(Y, −)` vanishes at `K`, then so does the `n`-th right derived functor of the sections
+over a terminal chart of `Y`. -/
 theorem isZero_rightDerived_evaluation_of_isZero_rightDerived_globalSectionsFunctor
     (K : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ)
     (h : have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
@@ -177,7 +166,7 @@ theorem isZero_rightDerived_evaluation_of_isZero_rightDerived_globalSectionsFunc
         n).obj K) := by
   have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
   let O := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
+  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   let G := forget₂ (ModuleCat.{u} (O.obj.obj (Opposite.op W))) AddCommGrpCat.{u} ⋙
     AddCommGrpCat.uliftFunctor.{u + 1, u}
   exact isZero_of_isZero_obj_uliftForget (isZero_obj_rightDerived_of_iso
@@ -187,13 +176,9 @@ theorem isZero_rightDerived_evaluation_of_isZero_rightDerived_globalSectionsFunc
     (Functor.map_isZero _ h))
 
 include hW in
-/-- **Cohomology along a composite whose first factor has no higher direct images, read over a
-terminal chart of the target.**  For `a : X₁ ⟶ X₂`, `b : X₂ ⟶ Y`, a terminal chart `W` of `Y` and
-an `𝒪_{X₁}`-module `𝓝` with `R^q a_*𝓝 = 0` for every `q > 0`,
-
-`R^p Γ(W, (a ≫ b)_* −)(𝓝) ≅ R^p Γ(W, b_* −)(a_*𝓝)`
-
-as `𝒪_Y(W)`-modules, in every degree. -/
+/-- For `a : X₁ ⟶ X₂`, `b : X₂ ⟶ Y`, a terminal chart `W` of `Y` and an `𝒪_{X₁}`-module `N` with
+`R^q a_* N = 0` for `q > 0`, there is an isomorphism
+`R^p Γ(W, (a ≫ b)_* −)(N) ≅ R^p Γ(W, b_* −)(a_* N)` of `𝒪_Y(W)`-modules. -/
 def pushforwardEvaluationRightDerivedCompIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ Y)
     (N : Modules.{u, u} B S hS X₁.1 X₁.2)
     (hN : ∀ q, 0 < q →
@@ -216,7 +201,7 @@ def pushforwardEvaluationRightDerivedCompIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ Y
   have := modulePushforward_additive B S hS (a ≫ b)
   have : (SheafOfModules.evaluation
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-      (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
+      (Opposite.op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   (Functor.rightDerivedIsoOfNatIso
       (Functor.isoWhiskerRight (modulePushforwardCompIso B S hS a b).symm _ ≪≫
         Functor.associator _ _ _) p).app N ≪≫
@@ -224,18 +209,11 @@ def pushforwardEvaluationRightDerivedCompIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ Y
       (modulePushforward B S hS b ⋙ SheafOfModules.evaluation
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
         (Opposite.op W)) hN
-      (fun Z _ => acyclic_pushforwardEvaluation_modulePushforward_of_injective B S hS hW a b Z) p
+      (fun Z _ ↦ acyclic_pushforwardEvaluation_modulePushforward_of_injective B S hS hW a b Z) p
 
 include hW in
-/-- **The degeneration of the Leray spectral sequence of `f` over a terminal chart of the
-target.**  If every higher direct image `R^q f_*𝓕` is acyclic for sections over a terminal chart
-`W` of `Y`, then
-
-`R^n Γ(W, f_* −)(𝓕) ≅ Γ(W, R^n f_*𝓕)`
-
-as `𝒪_Y(W)`-modules.  Applying `f_*` to an injective resolution of `𝓕` gives a complex whose
-cohomology is `R^• f_*𝓕` and whose terms are acyclic for `Γ(W, −)`, by Stacks 072Z, and a left
-exact functor commutes with the cohomology of such a complex. -/
+/-- If every `R^q f_* F` is acyclic for the sections over a terminal chart `W` of `Y`, then
+`R^n Γ(W, f_* −)(F) ≅ Γ(W, R^n f_* F)` as `𝒪_Y(W)`-modules. -/
 def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1 X₁.2)
     (hR : ∀ q : ℕ,
       have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
@@ -259,7 +237,7 @@ def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1
   have := modulePushforward_additive B S hS f
   have : (SheafOfModules.evaluation
       ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
-      (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
+      (Opposite.op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   (injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f ⋙
       SheafOfModules.evaluation
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
@@ -270,12 +248,12 @@ def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1
         (Opposite.op W))
       (DCAG.RightDerivedComp.mapCocomplex (modulePushforward B S hS f)
         (injectiveResolution F))
-      (fun q m hm =>
+      (fun q m hm ↦
         have := (injectiveResolution F).injective q
         isZero_rightDerived_evaluation_of_isZero_rightDerived_globalSectionsFunctor
           B S hS hW _ m
           (acyclic_globalSectionsFunctor_modulePushforward_of_injective B S hS f _ m hm))
-      (fun q => DCAG.Cohomology.RightDerivedCoEdge.acyclic_of_iso _
+      (fun q ↦ DCAG.Cohomology.RightDerivedCoEdge.acyclic_of_iso _
         ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) q) (hR q)) n ≪≫
     (SheafOfModules.evaluation
         ((DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
@@ -283,13 +261,8 @@ def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1
       ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) n).symm
 
 include hW in
-/-- **Cohomology over terminal charts is unchanged by a direct image, as far as vanishing goes.**
-For `b : X₂ ⟶ Y`, terminal charts `W` of `Y` and `W₂` of `X₂`, and an `𝒪_{X₂}`-module `𝓚`: if the
-`n`-th right derived functor of sections over `W₂` vanishes at `𝓚`, so does the `n`-th right
-derived functor of `Γ(W, b_* −)`.  On underlying abelian groups both functors are global
-sections on `X₂` (`AlgebraicGeometry.Space.globalSectionsModulePushforwardIso` and
-`DCAG.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`), and forgetting is
-exact. -/
+/-- Let `b : X₂ ⟶ Y`, and let `W` and `W₂` be terminal charts of `Y` and `X₂`. If the `n`-th right
+derived functor of `Γ(W₂, −)` vanishes at `K`, then so does that of `Γ(W, b_* −)`. -/
 theorem isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation
     (b : X₂ ⟶ Y) {W₂ : SmallEtale B S hS X₂.1} (hW₂ : IsTerminal W₂)
     (K : Modules.{u, u} B S hS X₂.1 X₂.2) (n : ℕ)
@@ -307,8 +280,8 @@ theorem isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluat
   have := modulePushforward_additive B S hS b
   let O := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
   let O₂ := (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O)
-  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
-  have : (SheafOfModules.evaluation O₂ (Opposite.op W₂)).Additive := ⟨fun {_ _ _ _} => rfl⟩
+  have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
+  have : (SheafOfModules.evaluation O₂ (Opposite.op W₂)).Additive := ⟨fun {_ _ _ _} ↦ rfl⟩
   let T := modulePushforward B S hS b ⋙ SheafOfModules.evaluation O (Opposite.op W)
   let G := forget₂ (ModuleCat.{u} (O.obj.obj (Opposite.op W))) AddCommGrpCat.{u} ⋙
     AddCommGrpCat.uliftFunctor.{u + 1, u}
@@ -326,5 +299,3 @@ theorem isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluat
 end TerminalChart
 
 end AlgebraicGeometry.Space
-
-end

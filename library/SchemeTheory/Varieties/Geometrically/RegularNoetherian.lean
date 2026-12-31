@@ -2,32 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Geometrically/RegularNoetherian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.AlgebraicGeometry.Morphisms.Affine
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.AlgebraicGeometry.Noetherian
 public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
 public import Preliminaries.CommutativeAlgebra.Noetherian.TensorProduct
+public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Locally Noetherian schemes after extending the base field
+# Locally Noetherian schemes after a field extension
 
-For a finitely generated extension of fields, a scheme over the smaller field is locally
-Noetherian if and only if its base change to the larger field is locally Noetherian.
+A scheme over a field is locally Noetherian if and only if its base change along a finitely
+generated field extension is.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocallyNoetherian_baseChange_iff` characterizes when base change along a
-  finitely generated field extension is locally Noetherian.
-
-## Implementation notes
-
-The base change is represented by the categorical pullback of the structure morphism along the
-morphism of spectra induced by the field extension. A finitely generated field extension is
-expressed by Mathlib's `Algebra.EssFiniteType` class.
+* `AlgebraicGeometry.isLocallyNoetherian_baseChange_iff`: the statement above.
 
 ## References
 
@@ -44,90 +68,41 @@ open scoped TensorProduct
 
 universe u
 
-/-- The global sections of a base change of an affine scheme along a field extension, as a
-tensor product. -/
-private noncomputable def pullback_sections_ringEquiv
-    (k U k' : Type u) [Field k] [CommRing U] [Field k'] [Algebra k U] [Algebra k k'] :
-    Γ(pullback (Spec.map (ofHom (algebraMap k U)))
-      (Spec.map (ofHom (algebraMap k k'))), ⊤) ≃+* k' ⊗[k] U :=
-  (Scheme.Γ.mapIso (pullbackSpecIso k U k').symm.op).commRingCatIsoToRingEquiv.trans
-    ((Scheme.ΓSpecIso (CommRingCat.of (U ⊗[k] k'))).commRingCatIsoToRingEquiv.trans
-      (Algebra.TensorProduct.comm k U k').toRingEquiv)
-
-/-- For `Spec U` over `Spec k`, the ring `U` is Noetherian if and only if the global sections of
-its base change along a finitely generated field extension are. -/
-private theorem isNoetherianRing_iff_isNoetherianRing_sections_pullback
+/-- An affine scheme over `k` is locally Noetherian if and only if its base change along a finitely
+generated field extension is. -/
+private lemma isLocallyNoetherian_Spec_baseChange_iff
     (k k' : Type u) [Field k] [Field k'] [Algebra k k'] [Algebra.EssFiniteType k k']
-    (U : CommRingCat.{u}) (fi : Spec U ⟶ Spec (.of k)) :
-    IsNoetherianRing U ↔
-      IsNoetherianRing Γ(pullback fi (Spec.map (ofHom (algebraMap k k'))), ⊤) := by
-  obtain ⟨φ, rfl⟩ := Spec.map_surjective fi
+    (U : CommRingCat.{u}) (f : Spec U ⟶ Spec (.of k)) :
+    IsLocallyNoetherian (Spec U) ↔
+      IsLocallyNoetherian (pullback f (Spec.map (ofHom (algebraMap k k')))) := by
+  obtain ⟨φ, rfl⟩ := Spec.map_surjective f
   algebraize [φ.hom]
-  have e := pullback_sections_ringEquiv k U k'
-  refine ⟨fun _ => ?_, fun h => ?_⟩
+  let e := pullbackSpecIso k U k'
+  refine isLocallyNoetherian_Spec.trans ⟨fun _ ↦ ?_, fun _ ↦ ?_⟩
   · have : IsNoetherianRing (k' ⊗[k] U) :=
-      tensorProduct_isNoetherianRing_of_finitelyGenerated_fieldExtension
+      isNoetherianRing_tensorProduct_of_fg
         k U k' (IntermediateField.fg_top k k')
-    exact isNoetherianRing_of_ringEquiv (k' ⊗[k] U) e.symm
-  · have : IsNoetherianRing (k' ⊗[k] U) := isNoetherianRing_of_ringEquiv _ e
-    let : Algebra U (k' ⊗[k] U) :=
-      (Algebra.TensorProduct.includeRight (R := k) (A := k') (B := U)).toRingHom.toAlgebra
-    let eU : (U ⊗[k] k') ≃ₐ[U] (k' ⊗[k] U) :=
-      AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm k U k').toRingEquiv)
-        fun _ => rfl
-    have : Module.FaithfullyFlat U (k' ⊗[k] U) :=
-      Module.FaithfullyFlat.of_linearEquiv U _ eU.symm.toLinearEquiv
-    exact descent_noetherian (algebraMap U (k' ⊗[k] U))
-      (RingHom.faithfullyFlat_algebraMap_iff.mpr inferInstance) inferInstance
+    have : IsNoetherianRing (U ⊗[k] k') :=
+      isNoetherianRing_of_ringEquiv _ (Algebra.TensorProduct.comm k k' U).toRingEquiv
+    exact isLocallyNoetherian_of_isOpenImmersion e.hom
+  · have h : IsLocallyNoetherian (Spec (.of (U ⊗[k] k'))) :=
+      isLocallyNoetherian_of_isOpenImmersion e.inv
+    exact RingHom.FaithfullyFlat.isNoetherianRing (algebraMap U (U ⊗[k] k'))
+      (RingHom.faithfullyFlat_algebraMap_iff.mpr inferInstance) (isLocallyNoetherian_Spec.mp h)
 
-/-- Extending the base field by a finitely generated field extension preserves and reflects
-the property that a scheme is locally Noetherian. -/
+/-- A scheme over a field is locally Noetherian if and only if its base change along a finitely
+generated field extension is. -/
 @[stacks 038R, ega "IV 4.7.3" "(i)", ega "IV 6.7.1" "k'/k finitely generated"]
-public theorem isLocallyNoetherian_baseChange_iff
+theorem isLocallyNoetherian_baseChange_iff
     (k k' : Type u) [Field k] [Field k'] [Algebra k k']
     [Algebra.EssFiniteType k k']
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) :
     IsLocallyNoetherian X ↔
       IsLocallyNoetherian
         (pullback f (Spec.map (ofHom (algebraMap k k')))) := by
-  have hA : ∀ i, IsAffine ((X.affineOpenCover.openCover.pullbackCoverOfLeft f
-      (Spec.map (ofHom (algebraMap k k')))).X i) := fun i => by
-    change IsAffine (pullback
-      (X.affineOpenCover.openCover.f i ≫ f)
-      (Spec.map (ofHom (algebraMap k k'))))
-    have : IsAffine (X.affineOpenCover.openCover.X i) := Scheme.isAffine_affineCover X i
-    have : IsAffineHom (X.affineOpenCover.openCover.f i ≫ f) := isAffineHom_of_isAffine _
-    infer_instance
-  constructor
-  · intro h
-    rw [isLocallyNoetherian_iff_of_affine_openCover
-      (X.affineOpenCover.openCover.pullbackCoverOfLeft f
-        (Spec.map (ofHom (algebraMap k k'))))]
-    intro i
-    change IsNoetherianRing Γ(pullback (X.affineOpenCover.openCover.f i ≫ f)
-      (Spec.map (ofHom (algebraMap k k'))), ⊤)
-    refine (isNoetherianRing_iff_isNoetherianRing_sections_pullback k k'
-      (X.affineOpenCover.X i) (X.affineOpenCover.openCover.f i ≫ f)).mp ?_
-    have : IsOpenImmersion (X.affineOpenCover.openCover.f i) := X.affineOpenCover.map_prop i
-    have : IsAffine (X.affineOpenCover.openCover.X i) := Scheme.isAffine_affineCover X i
-    refine @isNoetherianRing_of_ringEquiv
-      (Γ(X, (X.affineOpenCover.openCover.f i).opensRange)) _ _ _ ?_ ?_
-    · exact (IsOpenImmersion.ΓIsoTop
-        (X.affineOpenCover.openCover.f i)).commRingCatIsoToRingEquiv.symm.trans
-        (Scheme.ΓSpecIso _).commRingCatIsoToRingEquiv
-    · exact h.component_noetherian ⟨_, isAffineOpen_opensRange _⟩
-  · intro h
-    rw [isLocallyNoetherian_iff_openCover
-      (X.affineOpenCover.openCover.pullbackCoverOfLeft f
-        (Spec.map (ofHom (algebraMap k k'))))] at h
-    have : ∀ i, IsAffine (X.affineOpenCover.openCover.X i) := Scheme.isAffine_affineCover X
-    rw [isLocallyNoetherian_iff_of_affine_openCover X.affineOpenCover.openCover]
-    intro i
-    have := hA i
-    have := (isNoetherianRing_iff_isNoetherianRing_sections_pullback k k'
-      (X.affineOpenCover.X i) (X.affineOpenCover.openCover.f i ≫ f)).mpr
-      ((h i).component_noetherian ⟨⊤, isAffineOpen_top _⟩)
-    exact isNoetherianRing_of_ringEquiv (X.affineOpenCover.X i)
-      (Scheme.ΓSpecIso _).symm.commRingCatIsoToRingEquiv
+  rw [isLocallyNoetherian_iff_openCover X.affineOpenCover.openCover,
+    isLocallyNoetherian_iff_openCover (X.affineOpenCover.openCover.pullbackCoverOfLeft f _)]
+  exact forall_congr' fun i ↦ isLocallyNoetherian_Spec_baseChange_iff k k' _
+    (X.affineOpenCover.openCover.f i ≫ f)
 
 end AlgebraicGeometry

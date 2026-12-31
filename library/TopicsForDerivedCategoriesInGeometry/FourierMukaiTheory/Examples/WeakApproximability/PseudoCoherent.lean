@@ -3,6 +3,32 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.NoetherianPermanence
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.PseudoCoherent
 
@@ -35,8 +61,6 @@ open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open scoped ZeroObject
 open DCAG.WeakApproximability
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -76,7 +100,7 @@ generator `P` of `D_{qc,T}(S)`, which `standardMinusC_iff_of_isNoetherian` place
 `D^-_{coh,T}(S)`. -/
 theorem standardMinusC_iff_of_isNoetherian_nonVacuity
     [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
+    IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
       ∃ E : DqcZ (AlgebraicSpace.baseSpace B S hS) Set.univ, standardMinusC
         (AlgebraicSpace.baseSpace B S hS) Set.univ E ∧
         DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
@@ -85,7 +109,7 @@ theorem standardMinusC_iff_of_isNoetherian_nonVacuity
             (Space.Modules.{u, u} B S hS (AlgebraicSpace.baseSpace B S hS).1
               (AlgebraicSpace.baseSpace B S hS).2) i).obj
               E.obj.obj) := by
-  have hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 :=
+  have hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 :=
     AlgebraicSpace.isNoetherianSpace_baseSpace B S hS
   obtain ⟨hcl, hco, P, hP, -⟩ := standardMinusC_iff_isPseudoCoherent_nonVacuity
     (AlgebraicSpace.baseSpace B S hS)

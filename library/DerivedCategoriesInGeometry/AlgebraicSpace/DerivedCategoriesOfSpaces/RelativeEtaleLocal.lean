@@ -2,43 +2,68 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/RelativeEtaleLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
+public import SchemeTheory.PropertiesOfSchemes.AmpleBridge.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleAndExtension.Separated
+public import SchemeTheory.MorphismsOfSchemes.RelativeSpecOpenRestriction.GeneralBaseChange
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SheavesOfModules.Sites.Modules.InvertibleRankOneEssentiallySmall
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.Germ.LocalRingProperty
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedReduced
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleEquiv.IdealDescent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PseudoCoherentEtaleLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RelativeBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceEtaleLocal
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InverseImageSliceTensor
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ChartsOverCovering
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackGeometricStalk
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
 
 /-!
-# Relative perfectness of objects of algebraic spaces is étale local
+# Relatively perfect complexes on algebraic spaces are étale local
 
-Consider a commutative square of algebraic spaces over `S`
-
-```
-X' --a--> X
-|f'       |f
-v         v
-Y' --b--> Y
-```
-
-with `a` and `b` étale, and `f`, `f'` flat and locally of finite presentation. The geometric
-stalks of `f⁻¹𝒪_Y` and `𝒪_X` are étale local rings, which étale morphisms do not change, so the
-derived stalk of `L(a)^*E` at `x̄'` read over `(f'⁻¹𝒪_{Y'})_{x̄'}` is the derived stalk of `E`
-at `a(x̄')` read over `(f⁻¹𝒪_Y)_{a(x̄')}`, up to a ring isomorphism. Consequently `L(a)^*E` is
-`Y'`-perfect when `E` is `Y`-perfect, and `E` is `Y`-perfect as soon as its pullbacks along a
-jointly surjective family of such squares are.
+Let `a : X' ⟶ X` and `b : Y' ⟶ Y` be étale with `f ∘ a = b ∘ f'`, where `f` and `f'` are flat and
+locally of finite presentation. Étale morphisms do not change the étale local rings. So the stalks
+of `La^* E` over `Y'` and those of `E` over `Y` have the same Tor amplitude.
 
 ## Main results
 
-* `hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff`: the stalk
-  comparison.
-* `isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale`: relative perfectness
-  passes to an étale square.
-* `isPerfectRelativeToCanonical_of_forall_isEtale`: relative perfectness descends along a jointly
-  surjective family of étale squares.
+* `hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff`: the comparison of
+  the stalks.
+* `isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale`: if `E` is `Y`-perfect,
+  then `La^* E` is `Y'`-perfect.
+* `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_of_forall_isEtale`: a complex is `Y`-perfect
+  if its pullbacks along a jointly surjective family of such squares are relatively perfect.
 
 ## References
 
@@ -58,8 +83,6 @@ open DCAG.TorAmplitude
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -70,7 +93,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Rings
 
-/-- The canonical homomorphism of étale local rings along an étale morphism is bijective. -/
+/-- The map of étale local rings of an étale morphism is bijective. -/
 theorem bijective_etaleLocalRingMap_of_isEtale {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
     (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
     Function.Bijective (etaleLocalRingMap Y.2 φ.hom y) := by
@@ -78,8 +101,8 @@ theorem bijective_etaleLocalRingMap_of_isEtale {Y X : AlgebraicSpaces B S hS} (�
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS φ hφ y)]
   exact (etaleLocalRingIsoOfIsEtale B S hS φ hφ y).symm.commRingCatIsoToRingEquiv.bijective
 
-/-- The homomorphism of stalk rings along which the pullback of modules extends scalars is
-bijective at every geometric point when the morphism is étale. -/
+/-- The map of stalk rings of an étale morphism, along which the pullback of modules extends
+scalars, is bijective. -/
 theorem bijective_smallEtaleStalkPullbackRingMap_of_isEtale {X' X : AlgebraicSpaces B S hS}
     (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) (x' : GeometricPoint B S hS X'.1) :
     Function.Bijective (smallEtaleStalkPullbackRingMap B S hS a x') := by
@@ -97,8 +120,8 @@ theorem bijective_smallEtaleStalkPullbackRingMap_of_isEtale {X' X : AlgebraicSpa
 variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   (b : Y' ⟶ Y) (x' : GeometricPoint B S hS X'.1)
 
-/-- The bottom homomorphism of the square of stalk rings of a commutative square with étale
-right-hand side is bijective. -/
+/-- In a commutative square with étale `b : Y' ⟶ Y`, the map from the stalk of `f⁻¹ 𝒪_Y` to that of
+`f'⁻¹ 𝒪_{Y'}` is bijective. -/
 theorem bijective_relativeBaseStalkMap_of_isEtale (hb : IsEtale B S hS b.hom)
     (w : a ≫ f = f' ≫ b) : Function.Bijective (relativeBaseStalkMap a f' f b x' w) :=
   (relativeStalkRingEquiv f' x').symm.bijective.comp
@@ -108,10 +131,7 @@ theorem bijective_relativeBaseStalkMap_of_isEtale (hb : IsEtale B S hS b.hom)
           (congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') w)))))).comp
       (relativeStalkRingEquiv f (geometricPointMap a.hom x')).bijective)
 
-/-- **The square of stalk rings of a commutative square of algebraic spaces commutes**:
-`(f⁻¹𝒪_Y)_{a(x̄')} ⟶ (𝒪_X)_{a(x̄')} ⟶ (𝒪_{X'})_{x̄'}` equals
-`(f⁻¹𝒪_Y)_{a(x̄')} ⟶ (f'⁻¹𝒪_{Y'})_{x̄'} ⟶ (𝒪_{X'})_{x̄'}`, because the canonical homomorphisms
-of étale local rings of Stacks 04NG compose. -/
+/-- The square of stalk rings of a commutative square of algebraic spaces commutes. -/
 theorem smallEtaleStalkPullbackRingMap_comp_relativeStalkMap (w : a ≫ f = f' ≫ b) :
     (smallEtaleStalkPullbackRingMap B S hS a x').comp
         (relativeStalkMap f (geometricPointMap a.hom x')) =
@@ -128,8 +148,8 @@ theorem smallEtaleStalkPullbackRingMap_comp_relativeStalkMap (w : a ≫ f = f' �
   refine (RingHom.congr_fun (etaleLocalRingMap_eq_of_hom_eq B S hS X'.2 hw x') _).trans ?_
   exact (RingHom.congr_fun (etaleLocalRingMap_comp X'.2 Y'.2 f'.hom b.hom x') _).symm
 
-/-- The ring isomorphism `(f⁻¹𝒪_Y)_{a(x̄')} ≅ (f'⁻¹𝒪_{Y'})_{x̄'}` of a commutative square with
-étale right-hand side. -/
+/-- In a commutative square with étale `b : Y' ⟶ Y`, the isomorphism from the stalk of `f⁻¹ 𝒪_Y` to
+that of `f'⁻¹ 𝒪_{Y'}`. -/
 def relativeBaseStalkRingEquiv (hb : IsEtale B S hS b.hom) (w : a ≫ f = f' ≫ b) :
     relativeStalkRing f (geometricPointMap a.hom x') ≃+* relativeStalkRing f' x' :=
   RingEquiv.ofBijective _ (bijective_relativeBaseStalkMap_of_isEtale a f' f b x' hb w)
@@ -142,8 +162,8 @@ section ModuleCat
 
 variable {R A R' C : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing C]
 
-/-- Extension of scalars along a bijective ring homomorphism, followed by restriction of scalars
-along a square of ring homomorphisms whose bottom edge is a ring isomorphism, is restriction of
+/-- Consider a commutative square of rings with a bijective map along which scalars are extended,
+and an isomorphism opposite to it. Extension of scalars followed by restriction is restriction of
 scalars. -/
 def restrictScalarsIsoExtendScalarsRestrictScalars (ψ : R →+* A) (ψ' : R' →+* C) (φ : A →+* C)
     (hφ : Function.Bijective φ) (σ : R ≃+* R') (h : φ.comp ψ = ψ'.comp σ.toRingHom) :
@@ -159,7 +179,7 @@ def restrictScalarsIsoExtendScalarsRestrictScalars (ψ : R →+* A) (ψ' : R' �
     Functor.isoWhiskerLeft _ ((ModuleCat.restrictScalarsComp' ψ φ (φ.comp ψ) rfl).symm ≪≫
       ModuleCat.restrictScalarsComp' σ.toRingHom ψ' (φ.comp ψ) h)
 
-/-- The complex form of `restrictScalarsIsoExtendScalarsRestrictScalars`. -/
+/-- The isomorphism `restrictScalarsIsoExtendScalarsRestrictScalars` for complexes. -/
 def restrictScalarsComplexIsoExtendScalarsRestrictScalars (ψ : R →+* A) (ψ' : R' →+* C)
     (φ : A →+* C) (hφ : Function.Bijective φ) (σ : R ≃+* R')
     (h : φ.comp ψ = ψ'.comp σ.toRingHom) (M : CochainComplex (ModuleCat.{u} A) ℤ) :
@@ -184,12 +204,9 @@ open AlgebraicGeometry.BaseChangeTorAmplitude (hasTorAmplitudeCanonical_of_iso)
 variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   (b : Y' ⟶ Y)
 
-/-- **The relative derived stalks along an étale square.** For a commutative square
-`a ≫ f = f' ≫ b` of algebraic spaces with `a` and `b` étale, the derived stalk of `L(a)^*E` at
-`x̄'`, read over `(f'⁻¹𝒪_{Y'})_{x̄'}`, has Tor amplitude in `[lo, hi]` exactly when the derived
-stalk of `E` at `a(x̄')`, read over `(f⁻¹𝒪_Y)_{a(x̄')}`, does: étale morphisms induce
-isomorphisms of étale local rings (Stacks 04NG), and the stalk of the pullback is the extension
-of scalars of the stalk (Stacks 05V5). -/
+/-- Let `f ∘ a = b ∘ f'` with `a` and `b` étale. The stalk of `La^* E` at a geometric point `x'` of
+`X'` has Tor amplitude in `[lo, hi]` over the stalk of `f'⁻¹ 𝒪_{Y'}` if and only if the stalk of `E`
+at `a x'` has it over the stalk of `f⁻¹ 𝒪_Y`. -/
 theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (w : a ≫ f = f' ≫ b)
     (x' : GeometricPoint B S hS X'.1)
@@ -209,21 +226,12 @@ theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_i
     @asIso _ _ _ _ (DerivedCategory.Q.map s)
         ((DerivedCategory.isIso_Q_map_iff_quasiIso _ s).2 hs) ≪≫
       DerivedCategory.Q.objObjPreimageIso E
-  have := isIso_smallEtaleDerivedModulePullbackComparison_app B S hS a _ hP
-  let eL : (smallEtaleDerivedModulePullback B S hS a).obj (DerivedCategory.Q.obj P) ≅
-      DerivedCategory.Q.obj
-        (((smallEtaleRingedToposHom B S hS a).toModulesHom.pullbackModules.mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj P) :=
-    (smallEtaleDerivedModulePullback B S hS a).mapIso
-        ((DerivedCategory.quotientCompQhIso _).app P).symm ≪≫
-      asIso ((smallEtaleDerivedModulePullbackComparison B S hS a).app
-        ((HomotopyCategory.quotient _ _).obj P)) ≪≫
-      (DerivedCategory.quotientCompQhIso _).app _
   let M := stalkComplex x P
   let e₁ := (DCAG.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
         (inverseImageRingedSite B S hS f').O).mapIso
         ((derivedScalarRestriction B S hS f').mapIso
-          ((smallEtaleDerivedModulePullback B S hS a).mapIso eP.symm ≪≫ eL)) ≪≫
+          ((smallEtaleDerivedModulePullback B S hS a).mapIso eP.symm ≪≫
+            derivedPullbackObjIsoOfIsKFlat B S hS a P hP)) ≪≫
       derivedRelativeStalkIso f' x' _ ≪≫
       DerivedCategory.Q.mapIso
         (((ModuleCat.restrictScalars (relativeStalkMap f' x')).mapHomologicalComplex
@@ -252,15 +260,14 @@ end Stalk
 /-! ### Relative perfectness along étale squares -/
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 section EtaleLocal
 
 variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
   (b : Y' ⟶ Y)
 
-/-- A lift of a geometric point of `X` into the image `a ∘ V` of an étale chart `V` of `X'`
-comes from a lift into `V` of a geometric point of `X'` lying over it. -/
+/-- Let `V` be an étale chart of `X'` and `a : X' ⟶ X` étale. A lift to `V` of a geometric point of
+`X` is a lift of a geometric point of `X'` over it. -/
 theorem exists_geometricPoint_of_smallEtalePostcomp (ha : IsEtale B S hS a.hom)
     (V : SmallEtale B S hS X'.1) (x : GeometricPoint B S hS X.1)
     (q : (etaleSitePoint B S hS X.1 x X.2).fiber.obj ((smallEtalePostcomp B S hS a ha).obj V)) :
@@ -271,8 +278,8 @@ theorem exists_geometricPoint_of_smallEtalePostcomp (ha : IsEtale B S hS a.hom)
   refine ⟨⟨⟨c, cont, tb, V.obj.hom.app _ q⟩, hx⟩, ⟨q, rfl⟩, Subtype.ext ?_⟩
   exact congrArg (fun t => (⟨c, cont, tb, t⟩ : FieldValuedPoint B S hS X.1)) hq
 
-/-- An object has Tor amplitude on a slice as soon as its derived stalks over the stalk rings
-have it at every geometric point lying in the slice object. -/
+/-- A complex has Tor amplitude in an interval on a slice if its stalks have it at every geometric
+point of the slice. -/
 private theorem hasTorAmplitude_slice_of_forall_geometricPoint {A C : AlgebraicSpaces B S hS}
     (g : A ⟶ C) (E : DerivedCategory (Modules.{u, u} B S hS A.1 A.2))
     (V : (inverseImageRingedSite B S hS g).C) (lo hi : ℤ)
@@ -297,9 +304,8 @@ private theorem hasTorAmplitude_slice_of_forall_geometricPoint {A C : AlgebraicS
 variable (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
   (hfl' : IsFlat B S hS f'.hom) (hlfp' : IsLocallyOfFinitePresentation B S hS f'.hom)
 
-/-- **Relative perfectness passes to an étale square.** For a commutative square
-`a ≫ f = f' ≫ b` of algebraic spaces with `a` and `b` étale and `f`, `f'` flat and locally of
-finite presentation, if `K ∈ D(𝒪_X)` is `Y`-perfect then `L(a)^*K` is `Y'`-perfect. -/
+/-- Let `f ∘ a = b ∘ f'` with `a` and `b` étale and `f` and `f'` flat and locally of finite
+presentation. If `K` in `D(𝒪_X)` is `Y`-perfect, then `La^* K` is `Y'`-perfect. -/
 theorem isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (w : a ≫ f = f' ≫ b)
     (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
@@ -328,10 +334,48 @@ theorem isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale
     exact (congrArg (fun α => α.app (op x'.val.siteObject) p.1) hq).trans
       (congrArg (a.hom.app (op x'.val.siteObject)) p.2)
 
-/-- **Relative perfectness descends along a jointly surjective family of étale squares.** For
-commutative squares `aᵢ ≫ f = f'ᵢ ≫ bᵢ` of algebraic spaces with `aᵢ`, `bᵢ` étale, the images of
-the `aᵢ` covering `|X|`, and `f`, `f'ᵢ` flat and locally of finite presentation, if every
-`L(aᵢ)^*K` is `Y'ᵢ`-perfect then `K ∈ D(𝒪_X)` is `Y`-perfect. -/
+omit hfl hlfp in
+/-- Let `X` be covered by the images of étale morphisms `a_i : X_i ⟶ X`, and `P` a property of étale
+charts of `X`. If every étale chart `V` of an `X_i` has a covering by charts that have `P` as charts
+of `X`, then so has every étale chart of `X`. -/
+theorem generate_mem_topology_of_forall_smallEtalePostcomp {ι : Type*}
+    {Xi : ι → AlgebraicSpaces B S hS} (ai : ∀ i, Xi i ⟶ X) (ha : ∀ i, IsEtale B S hS (ai i).hom)
+    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Xi i).1,
+      pointsMap B S hS _ (ai i).hom y = x)
+    (P : SmallEtale B S hS X.1 → Prop)
+    (hP : ∀ i (V : SmallEtale B S hS (Xi i).1), ∃ R : Presieve V,
+      Sieve.generate R ∈ SmallEtale.topology B S hS (Xi i).1 V ∧
+        ∀ ⦃W : SmallEtale B S hS (Xi i).1⦄ (k : W ⟶ V), R k →
+          P ((smallEtalePostcomp B S hS (ai i) (ha i)).obj W))
+    (U : SmallEtale B S hS X.1) :
+    Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ U) => P V) ∈
+      SmallEtale.topology B S hS X.1 U := by
+  rw [SmallEtale.mem_topology_iff_exists_mem_range]
+  intro z
+  obtain ⟨u, rfl⟩ := surjective_pointsToScheme B S hS U.1.left z
+  obtain ⟨i, y, hy⟩ := hsurj (pointsMap B S hS _ U.1.hom u)
+  obtain ⟨V, p, hp, w', hw⟩ := exists_chart_lift_of_isEtale B S hS (ai i) (ha i) U u y hy.symm
+  obtain ⟨R₀, hR₀, hR₀P⟩ := hP i V
+  obtain ⟨W', m₁, ⟨W'', m', m'', hm'', rfl⟩, w'', hw''⟩ :=
+    (SmallEtale.mem_topology_iff_exists_mem_range B S hS (Xi i).1 _).1 hR₀ w'
+  let Wx : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS (ai i) (ha i)).obj W''
+  have hm''w : yoneda.map ((SmallEtale.toOver B S hS (Xi i).1).map m'') ≫ V.1.hom = W''.1.hom :=
+    CostructuredArrow.w m''.hom
+  let gx : Wx ⟶ U := ObjectProperty.homMk (CostructuredArrow.homMk
+    ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) (by
+      change yoneda.map (_ ≫ p) ≫ U.1.hom = W''.1.hom ≫ (ai i).hom
+      rw [Functor.map_comp, Category.assoc, hp, ← Category.assoc, hm''w]))
+  refine ⟨Wx, gx, Sieve.le_generate _ _ _ (hR₀P m'' hm''), ?_⟩
+  refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (Xi i).1).map m') w'',
+    ?_⟩
+  change (BigFppfOver.toScheme B S hS).map
+    ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) _ = _
+  rw [← hw, ← hw'']
+  simp only [Functor.map_comp, Scheme.Hom.comp_apply]
+
+/-- Let `f ∘ a_i = b_i ∘ f'_i` with `a_i` and `b_i` étale, `f` and `f'_i` flat and locally of finite
+presentation, and `X` covered by the images of the `a_i`. If every `La_i^* K` is `Y'_i`-perfect,
+then `K` is `Y`-perfect. -/
 theorem isPerfectRelativeToCanonical_of_forall_isEtale {ι : Type*}
     {Xi Yi : ι → AlgebraicSpaces B S hS} (ai : ∀ i, Xi i ⟶ X) (fi : ∀ i, Xi i ⟶ Yi i)
     (bi : ∀ i, Yi i ⟶ Y) (hfli : ∀ i, IsFlat B S hS (fi i).hom)
@@ -354,47 +398,20 @@ theorem isPerfectRelativeToCanonical_of_forall_isEtale {ι : Type*}
         ((DCAG.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj K))
         lo hi
-  let U₀ : SmallEtale B S hS X.1 := U
-  refine ⟨fun V _ => P V, ?_, fun V k ⟨lo, hi, hV⟩ => ⟨lo, hi, ?_⟩⟩
-  · change Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ U₀) => P V) ∈
-      SmallEtale.topology B S hS X.1 U₀
-    rw [SmallEtale.mem_topology_iff_exists_mem_range]
-    intro z
-    obtain ⟨u, rfl⟩ := surjective_pointsToScheme B S hS U₀.1.left z
-    obtain ⟨i, y, hy⟩ := hsurj (pointsMap B S hS _ U₀.1.hom u)
-    obtain ⟨V, p, hp, w', hw⟩ := exists_chart_lift_of_isEtale B S hS (ai i) (ha i) U₀ u y hy.symm
-    obtain ⟨R₀, hR₀, hR₀P⟩ :=
+  refine ⟨fun V _ => P V, generate_mem_topology_of_forall_smallEtalePostcomp ai ha hsurj P
+    (fun i V => ?_) U, fun V k ⟨lo, hi, hV⟩ => ⟨lo, hi, ?_⟩⟩
+  · obtain ⟨R₀, hR₀, hR₀P⟩ :=
       exists_cover_hasTorAmplitudeCanonical_relativeStalk (fi i) (hfli i) (hlfpi i) _ (hK i) V
-    obtain ⟨W', m₁, ⟨W'', m', m'', hm'', rfl⟩, w'', hw''⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS (Xi i).1 _).1 hR₀ w'
-    let Wx : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS (ai i) (ha i)).obj W''
-    have hm''w : yoneda.map ((SmallEtale.toOver B S hS (Xi i).1).map m'') ≫ V.1.hom = W''.1.hom :=
-      CostructuredArrow.w m''.hom
-    let gx : Wx ⟶ U₀ := ObjectProperty.homMk (CostructuredArrow.homMk
-      ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) (by
-        change yoneda.map (_ ≫ p) ≫ U₀.1.hom = W''.1.hom ≫ (ai i).hom
-        rw [Functor.map_comp, Category.assoc, hp, ← Category.assoc, hm''w]))
-    refine ⟨Wx, gx, Sieve.le_generate _ _ _ ?_, ?_⟩
-    · obtain ⟨lo, hi, hab⟩ := hR₀P m'' hm''
-      refine ⟨lo, hi, fun x q => ?_⟩
-      obtain ⟨x', q', rfl⟩ := exists_geometricPoint_of_smallEtalePostcomp (ai i) (ha i) W'' x q
-      exact (hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff (ai i)
-        (fi i) f (bi i) (ha i) (hb i) (w i) x' K lo hi).1 (hab x' q')
-    · refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (Xi i).1).map m') w'',
-        ?_⟩
-      change (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) _ = _
-      rw [← hw, ← hw'']
-      simp only [Functor.map_comp, Scheme.Hom.comp_apply]
-      refine congrArg ((BigFppfOver.toScheme B S hS).map p) ?_
-      rw [← Scheme.Hom.comp_apply, ← Functor.map_comp]
-      rfl
+    refine ⟨R₀, hR₀, fun W'' m'' hm'' => ?_⟩
+    obtain ⟨lo, hi, hab⟩ := hR₀P m'' hm''
+    refine ⟨lo, hi, fun x q => ?_⟩
+    obtain ⟨x', q', rfl⟩ := exists_geometricPoint_of_smallEtalePostcomp (ai i) (ha i) W'' x q
+    exact (hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff (ai i)
+      (fi i) f (bi i) (ha i) (hb i) (w i) x' K lo hi).1 (hab x' q')
   · exact hasTorAmplitude_slice_of_forall_geometricPoint f _ V lo hi hV
 
-/-- **Relative perfectness descends along a surjective étale square.** For a commutative square
-`a ≫ f = f' ≫ b` of algebraic spaces with `a` étale and surjective, `b` étale and `f`, `f'` flat
-and locally of finite presentation, if `L(a)^*K` is `Y'`-perfect then `K ∈ D(𝒪_X)` is
-`Y`-perfect. -/
+/-- Let `f ∘ a = b ∘ f'` with `a` étale and surjective, `b` étale, and `f` and `f'` flat and locally
+of finite presentation. If `La^* K` is `Y'`-perfect, then `K` is `Y`-perfect. -/
 theorem isPerfectRelativeToCanonical_of_isEtale_of_isSurjective
     (ha : IsEtale B S hS a.hom) (hsurj : IsSurjective B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (w : a ≫ f = f' ≫ b) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))

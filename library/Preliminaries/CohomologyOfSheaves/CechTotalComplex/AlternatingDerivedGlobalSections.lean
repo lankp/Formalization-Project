@@ -2,51 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/AlternatingDerivedGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.ColimCoyoneda
+public import Mathlib.CategoryTheory.Generator.Preadditive
+public import Mathlib.CategoryTheory.Preadditive.Injective.InjectiveObject
+public import Mathlib.CategoryTheory.Preadditive.Injective.LiftingProperties
+public import Preliminaries.HomologicalAlgebra.Homology.InverseLimit
+public import Preliminaries.Injectives.KInjective.Enlargement
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AlternatingInjectiveQuasiIso
 public import Preliminaries.Injectives.KInjective.FunctorialResolution
-import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The total alternating Čech complex of an unbounded complex and derived global sections
+# The alternating Čech complex and derived global sections
 
-Let `(X, O_X)` be a ringed space and let `U : I → Opens X` be a *finite* open covering of `X`.
-For an arbitrary complex `F^•` of `O_X`-modules there is a canonical map
-
-`Tot(Č_alt^•(U, F^•)) ⟶ RΓ(X, F^•)`,
-
-functorial in `F^•` and compatible with the augmentation of Tag 08C0.
+Let `(X, O_X)` be a ringed space and `U` a finite open cover of `X`. For every complex `F` of
+`O_X`-modules there is a map `Tot(Č_alt(U, F)) ⟶ RΓ(X, F)`, natural in `F` and compatible with the
+maps from the global sections of `F`. The derived global sections are the global sections of the
+functorial K-injective resolution of [Stacks, Tag 079P].
 
 ## Main definitions
 
-* `DCAG.Cech.globalSectionsUliftDerivedFunctor`: the complex of global sections of an
-  unbounded complex of sheaves of modules, in `D(Ab)`.
-* `DCAG.Cech.alternatingCechDerivedFunctor`: the total alternating Čech complex, in `D(Ab)`.
-* `DCAG.Cech.unboundedDerivedGlobalSectionsFunctor`: derived global sections of an unbounded
-  complex, represented by the global sections of its functorial K-injective resolution.
-* `DCAG.Cech.globalSectionsToUnboundedDerived`: the canonical map from ordinary to derived
+* `DCAG.Cech.globalSectionsUliftDerivedFunctor`, `DCAG.Cech.alternatingCechDerivedFunctor`: the
+  global sections and the total alternating Čech complex of a complex of modules, in `D(Ab)`.
+* `DCAG.Cech.unboundedDerivedGlobalSectionsFunctor`: the derived global sections.
+* `DCAG.Cech.globalSectionsToUnboundedDerived`: the map from the global sections to the derived
   global sections.
+* `DCAG.Cech.alternatingCechToDerivedComparison`: the comparison of the alternating Čech complex and
+  the derived global sections.
 
 ## Main results
 
-* `DCAG.Cech.isIso_globalSectionsToAlternatingCechDerived_of_injective`: on a complex of
-  injectives the augmentation of Tag 08C0 is invertible in the derived category.
-
-## Implementation notes
-
-Derived global sections of an unbounded complex are represented by the global sections of its
-functorial K-injective resolution (Tag 079P), and the canonical map from ordinary to derived
-global sections is global sections of the resolution inclusion. Functoriality in the
-coefficient complex is part of the natural-transformation structure, and compatibility with
-Tag 08C0 is the `globalSections` field.
-
-The space and the coefficient universes coincide, as the Čech product API and Tag 01EG
-require.
+* `DCAG.Cech.isIso_globalSectionsToAlternatingCechDerived_of_injective`: the map from the global
+  sections to the alternating Čech complex is an isomorphism for a complex of injectives.
 
 ## References
 
@@ -80,45 +75,43 @@ local instance modulesIsGrothendieckAbelian
 
 variable (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 
-/-- The functorial K-injective resolution of an unbounded complex of sheaves of modules,
-from Tag 079P. -/
+/-- The functorial K-injective resolution of a complex of modules ([Stacks, Tag 079P]). It is
+reducible since it only abbreviates a chosen functor. -/
 noncomputable abbrev kInjectiveResolution :
     CochainComplex (SheafOfModules.{u} R) ℤ ⥤ CochainComplex (SheafOfModules.{u} R) ℤ :=
   DCAG.Injectives.kInjectiveResolutionFunctor (SheafOfModules.{u} R)
 
-/-- The inclusion of an unbounded complex of sheaves of modules into its functorial
-K-injective resolution, from Tag 079P. -/
+/-- The map from a complex of modules to its functorial K-injective resolution, as a natural
+transformation. It is reducible since it only abbreviates a chosen one. -/
 noncomputable abbrev kInjectiveResolutionInclusion :
     Functor.id (CochainComplex (SheafOfModules.{u} R) ℤ) ⟶ kInjectiveResolution X R :=
   DCAG.Injectives.kInjectiveResolutionInclusion (SheafOfModules.{u} R)
 
-/-- The inclusion of a complex of sheaves of modules into its functorial K-injective
-resolution, at a fixed complex. -/
+/-- The map from a complex of modules to its functorial K-injective resolution. -/
 noncomputable def kInjectiveResolutionUnit (K : CochainComplex (SheafOfModules.{u} R) ℤ) :
     K ⟶ (kInjectiveResolution X R).obj K :=
   (kInjectiveResolutionInclusion X R).app K
 
-/-- The complex of global sections of an unbounded complex of sheaves of modules, viewed in
-`D(Ab)`. -/
+/-- The complex of global sections of a complex of modules, in `D(Ab)`. -/
 noncomputable def globalSectionsUliftDerivedFunctor :
     CochainComplex (SheafOfModules.{u} R) ℤ ⥤ DerivedCategory AddCommGrpCat.{u} :=
   underlyingPresheafComplexFunctor X R ⋙ globalSectionsUliftComplexFunctor.{u, u, u} X ⋙
     DerivedCategory.Q
 
-/-- The total alternating Čech complex of an unbounded complex of sheaves of modules, viewed
-in `D(Ab)`. -/
+/-- The total alternating Čech complex of a complex of modules, in `D(Ab)`. -/
 noncomputable def alternatingCechDerivedFunctor {I : Type u} (U : I → Opens X) :
     CochainComplex (SheafOfModules.{u} R) ℤ ⥤ DerivedCategory AddCommGrpCat.{u} :=
   underlyingPresheafComplexFunctor X R ⋙ alternatingCechTotalComplexFunctor U ⋙
     DerivedCategory.Q
 
-/-- Derived global sections of an unbounded complex of sheaves of modules: the global sections
-of its functorial K-injective resolution, viewed in `D(Ab)`. -/
+/-- The derived global sections of a complex of modules: the global sections of its functorial
+K-injective resolution, in `D(Ab)`. -/
 noncomputable def unboundedDerivedGlobalSectionsFunctor :
     CochainComplex (SheafOfModules.{u} R) ℤ ⥤ DerivedCategory AddCommGrpCat.{u} :=
   kInjectiveResolution X R ⋙ globalSectionsUliftDerivedFunctor X R
 
-/-- The augmentation of Tag 08C0, followed by passage to the derived category. -/
+/-- The map from the global sections of a complex to its total alternating Čech complex, in
+`D(Ab)`. -/
 noncomputable def globalSectionsToAlternatingCechDerived {I : Type u} (U : I → Opens X) :
     globalSectionsUliftDerivedFunctor X R ⟶ alternatingCechDerivedFunctor X R U :=
   Functor.whiskerRight
@@ -128,8 +121,7 @@ noncomputable def globalSectionsToAlternatingCechDerived {I : Type u} (U : I →
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
-/-- The component of `globalSectionsToAlternatingCechDerived` at a complex `K` is the image in the
-derived category of the augmentation at the underlying complex of presheaves of `K`. -/
+/-- The value of `globalSectionsToAlternatingCechDerived` at a complex. -/
 @[simp]
 theorem globalSectionsToAlternatingCechDerived_app {I : Type u} (U : I → Opens X)
     (K : CochainComplex (SheafOfModules.{u} R) ℤ) :
@@ -138,16 +130,14 @@ theorem globalSectionsToAlternatingCechDerived_app {I : Type u} (U : I → Opens
         ((underlyingPresheafComplexFunctor X R).obj K)) :=
   rfl
 
-/-- **The canonical map from ordinary to derived global sections**: global sections of the
-inclusion of a complex into its K-injective resolution. -/
+/-- The map from the global sections to the derived global sections of a complex of modules. -/
 noncomputable def globalSectionsToUnboundedDerived :
     globalSectionsUliftDerivedFunctor X R ⟶ unboundedDerivedGlobalSectionsFunctor X R :=
   (Functor.leftUnitor (globalSectionsUliftDerivedFunctor X R)).inv ≫
     Functor.whiskerRight (kInjectiveResolutionInclusion X R)
       (globalSectionsUliftDerivedFunctor X R)
 
-/-- The component of `globalSectionsToUnboundedDerived` at a complex `K` is global sections of
-the inclusion of `K` into its K-injective resolution. -/
+/-- The value of `globalSectionsToUnboundedDerived` at a complex. -/
 @[simp]
 theorem globalSectionsToUnboundedDerived_app (K : CochainComplex (SheafOfModules.{u} R) ℤ) :
     (globalSectionsToUnboundedDerived X R).app K =
@@ -156,8 +146,8 @@ theorem globalSectionsToUnboundedDerived_app (K : CochainComplex (SheafOfModules
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat] in
-/-- On a complex of injectives the augmentation of Tag 08C0 is invertible in the derived
-category. -/
+/-- The map from the global sections to the total alternating Čech complex is an isomorphism for a
+complex of injective modules. -/
 theorem isIso_globalSectionsToAlternatingCechDerived_of_injective
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U)
     (L : CochainComplex (SheafOfModules.{u} R) ℤ) (hL : ∀ n : ℤ, Injective (L.X n)) :
@@ -167,15 +157,15 @@ theorem isIso_globalSectionsToAlternatingCechDerived_of_injective
     ((globalSectionsToAlternatingCech X U).app ((underlyingPresheafComplexFunctor X R).obj L)))
   infer_instance
 
-/-- The augmentation of Tag 08C0 on the functorial K-injective resolution. -/
+/-- The map from the derived global sections of a complex to the total alternating Čech complex of
+its K-injective resolution. -/
 noncomputable def kInjectiveResolutionAlternatingCechMap {I : Type u} (U : I → Opens X) :
     unboundedDerivedGlobalSectionsFunctor X R ⟶
       kInjectiveResolution X R ⋙ alternatingCechDerivedFunctor X R U :=
   Functor.whiskerLeft (kInjectiveResolution X R)
     (globalSectionsToAlternatingCechDerived X R U)
 
-/-- The component of `kInjectiveResolutionAlternatingCechMap` at a complex `K` is the
-augmentation at the K-injective resolution of `K`. -/
+/-- The value of `kInjectiveResolutionAlternatingCechMap` at a complex. -/
 @[simp]
 theorem kInjectiveResolutionAlternatingCechMap_app {I : Type u} (U : I → Opens X)
     (K : CochainComplex (SheafOfModules.{u} R) ℤ) :
@@ -184,7 +174,7 @@ theorem kInjectiveResolutionAlternatingCechMap_app {I : Type u} (U : I → Opens
         ((kInjectiveResolution X R).obj K) :=
   rfl
 
-/-- On the functorial K-injective resolution the augmentation of Tag 08C0 is an isomorphism. -/
+/-- The map `kInjectiveResolutionAlternatingCechMap` is an isomorphism for a finite cover. -/
 theorem isIso_kInjectiveResolutionAlternatingCechMap
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U) :
     IsIso (kInjectiveResolutionAlternatingCechMap X R U) := by
@@ -193,7 +183,8 @@ theorem isIso_kInjectiveResolutionAlternatingCechMap
       ((kInjectiveResolution X R).obj K) (fun _ ↦ inferInstance)
   exact NatIso.isIso_of_isIso_app _
 
-/-- On the functorial K-injective resolution the augmentation of Tag 08C0 is an isomorphism. -/
+/-- The derived global sections of a complex are the total alternating Čech complex of its
+K-injective resolution, for a finite cover. -/
 noncomputable def kInjectiveResolutionAlternatingCechIso
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U) :
     unboundedDerivedGlobalSectionsFunctor X R ≅
@@ -201,8 +192,7 @@ noncomputable def kInjectiveResolutionAlternatingCechIso
   have := isIso_kInjectiveResolutionAlternatingCechMap X R U hU
   exact asIso (kInjectiveResolutionAlternatingCechMap X R U)
 
-/-- The component of the forward map of `kInjectiveResolutionAlternatingCechIso` at a complex
-`K` is the augmentation at the K-injective resolution of `K`. -/
+/-- The value of `kInjectiveResolutionAlternatingCechIso` at a complex. -/
 @[simp]
 theorem kInjectiveResolutionAlternatingCechIso_hom_app
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U)
@@ -212,16 +202,16 @@ theorem kInjectiveResolutionAlternatingCechIso_hom_app
         ((kInjectiveResolution X R).obj K) :=
   rfl
 
-/-- The total alternating Čech complex of the inclusion of a complex into its K-injective
-resolution, in the derived category. -/
+/-- The map of total alternating Čech complexes, in `D(Ab)`, induced by the map from a complex to
+its K-injective resolution. -/
 noncomputable def alternatingCechResolutionMap {I : Type u} (U : I → Opens X)
     (K : CochainComplex (SheafOfModules.{u} R) ℤ) :
     (alternatingCechDerivedFunctor X R U).obj K ⟶
       (kInjectiveResolution X R ⋙ alternatingCechDerivedFunctor X R U).obj K :=
   (alternatingCechDerivedFunctor X R U).map (kInjectiveResolutionUnit X R K)
 
-/-- The comparison map from the total alternating Čech complex to derived global sections, for
-one finite covering: resolve, then invert the augmentation of Tag 08C0 on the resolution. -/
+/-- The comparison of the total alternating Čech complex of a finite cover with the derived global
+sections, through the K-injective resolution ([Stacks, Tag 08C1]). -/
 noncomputable def alternatingCechToDerivedComparison
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U) :
     alternatingCechDerivedFunctor X R U ⟶ unboundedDerivedGlobalSectionsFunctor X R :=
@@ -230,8 +220,7 @@ noncomputable def alternatingCechToDerivedComparison
       (alternatingCechDerivedFunctor X R U) ≫
     (kInjectiveResolutionAlternatingCechIso X R U hU).symm.hom
 
-/-- The components of the comparison map: resolve, then invert the augmentation of Tag 08C0 on
-the resolution. -/
+/-- The value of `alternatingCechToDerivedComparison` at a complex. -/
 theorem alternatingCechToDerivedComparison_app
     {I : Type u} [Finite I] (U : I → Opens X) (hU : (⊤ : Opens X) = iSup U)
     (K : CochainComplex (SheafOfModules.{u} R) ℤ) :

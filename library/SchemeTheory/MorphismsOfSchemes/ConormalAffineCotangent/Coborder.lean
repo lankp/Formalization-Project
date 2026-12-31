@@ -2,119 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ConormalAffineCotangent/Coborder.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.ConormalComparison.Factorization
 
 /-!
-# An open over which an immersion is closed lies in the coborder neighbourhood
+# Opens over which an immersion is closed
 
-[Stacks, Tag 01R3](https://stacks.math.columbia.edu/tag/01R3) computes the conormal sheaf of an
-immersion `i : Z ⟶ X` over an affine open `V ≤ X`, and the hypothesis it supplies there is a
-*presentation of the fibre*: an isomorphism `pullback i V.ι ≅ Spec (Γ(X, V) ⧸ I)` compatible with
-`AlgebraicGeometry.IsAffineOpen.isoSpec`. That hypothesis says nothing on its face about
-`i.coborderRange`, the open through which `i` factors as a closed immersion and out of which the
-conormal sheaf is built; so the affine computation appears to be about an open unrelated to the
-construction.
-
-It is not. This file proves that the presentation hypothesis *forces* `V ≤ i.coborderRange`. So
-the canonical closed factorization `i.liftCoborder : Z ⟶ i.coborderRange` is already defined over
-the whole of `V`, and the affine computation can be carried out inside it.
+If an immersion `i : Z ⟶ X` is a closed immersion over an open `V`, then `V` is contained in
+`i.coborderRange`. This holds for an affine `V` with `Z ×_X V ≅ Spec (Γ(X, V) ⧸ I)`.
 
 ## Main results
 
-* `DCAG.Conormal.AffineCotangent.closure_inter_subset_range`: for a morphism whose restriction
-  over an open `V` is a closed immersion, the closure of the range meets `V` only inside the
-  range.
-* `DCAG.Conormal.AffineCotangent.le_coborderRange_of_isClosedImmersion_restrict`: **the
-  result.** If `i ∣_ V` is a closed immersion then `V ≤ i.coborderRange`. No hypothesis on `V`
-  beyond openness, and `i` is an arbitrary immersion.
-* `DCAG.Conormal.AffineCotangent.isClosedImmersion_morphismRestrict_of_isoSpecQuotient` and
-  `DCAG.Conormal.AffineCotangent.le_coborderRange_of_isoSpecQuotient`: the same conclusion from
-  the hypothesis [Stacks, Tag 01R3] actually supplies, the presentation of the fibre.
-* `DCAG.Conormal.AffineCotangent.image_range_morphismRestrict`: the bookkeeping identity
-  `V.ι '' range (i ∣_ V) = range i ∩ V`, which is what makes the topology above come out.
-
-## Route
-
-Purely topological, on top of `DCAG.Conormal.subset_coborder_of_closure_inter_subset`.
-
-Write `S` for the range of `i ∣_ V` inside `V`. It is closed, because a closed immersion is a
-closed embedding. Its image under `V.ι` is `range i ∩ V`
-(`image_range_morphismRestrict`, from `AlgebraicGeometry.morphismRestrict_ι`). Now let
-`x ∈ closure (range i) ∩ V`. Since `V` is open, `IsOpen.inter_closure` puts `x` in
-`closure (V ∩ range i)`, that is in `closure (V.ι '' S)`. Writing `x = V.ι a`, the open embedding
-`V.ι` is inducing, so `Topology.IsInducing.closure_eq_preimage_closure_image` turns that
-membership into `a ∈ closure S`, and `S` is closed, so `a ∈ S`. Hence
-`x = V.ι a ∈ V.ι '' S ⊆ range i`.
-
-That is exactly the hypothesis of `subset_coborder_of_closure_inter_subset`, whose conclusion
-`V ⊆ coborder (range i)` is `V ≤ i.coborderRange` because
-`AlgebraicGeometry.Scheme.Hom.coborderRange` is the coborder of the range carried into `X.Opens`.
-
-For the presentation form, `Spec.map (Ideal.Quotient.mk I)` is a closed immersion by
-`AlgebraicGeometry.IsClosedImmersion.spec_of_surjective`, and the two isomorphisms in the
-hypothesis are cancelled off by
-`CategoryTheory.MorphismProperty.cancel_right_of_respectsIso`; the comparison
-`AlgebraicGeometry.pullbackRestrictIsoRestrict` then moves the conclusion from
-`CategoryTheory.Limits.pullback.snd i V.ι` to `i ∣_ V`, which is its definition.
-
-## Why this is the missing step
-
-`DCAG.AlgebraicGeometry.F3.Conormal.Locality` records, in its "What is not done", that the
-passage from the affine model to [Stacks, Tag 01R3]'s part (2) needs a transport along an
-isomorphism of schemes. That transport is constructed as
-`DCAG.Conormal.AffineCotangent.SourceTransport.idealSheafIsoPullbackOfSquare` in
-`SchemeTheory.MorphismsOfSchemes.ConormalSourceTransport.Basic`, with its unit characterization
-in `SchemeTheory.MorphismsOfSchemes.ConormalUnitTransport.Basic`. What this file removes is a
-*different* obstruction, which has to be removed first: that the affine open `V` of the
-statement and the open `i.coborderRange` of the construction had no recorded relation at all, so
-`DCAG.Conormal.Locality.conormalSheafRestrictIso` — whose second open argument ranges over
-opens of the factorization's target — cannot be pointed at `V` without it. With
-`V ≤ i.coborderRange` it can, via `i.coborderRange.ι ⁻¹ᵁ V`.
-
-## Vocabulary
-
-No new vocabulary is introduced. The statements are about Mathlib's
-`AlgebraicGeometry.morphismRestrict` and `AlgebraicGeometry.Scheme.Hom.coborderRange` only, and
-the one project input is `DCAG.Conormal.subset_coborder_of_closure_inter_subset`
-(`DCAG.AlgebraicGeometry.F3.Conormal.Factorization`).
-
-This file states no clause of any tagged statement. It is an input to the
-part (2) clauses of [Stacks, Tag 01R3], and no `stacks` attribute is attached.
-
-## Universe situation
-
-A single universe `u` (`Scheme.{u}`), used only because `Scheme` is universe-polymorphic; nothing
-here constrains it. The topological lemmas are universe-polymorphic in the ambient type.
-
-## Transparency gotchas
-
-A `Scheme.Hom` coerces to a function directly, *not* through `.base`: the goal after
-`Set.range_comp` displays as `⇑V.ι ∘ ⇑(i ∣_ V)` and `AlgebraicGeometry.Scheme.Hom.comp_base`,
-whose statement is about `(f ≫ g).base`, does not rewrite it. `image_range_morphismRestrict`
-therefore transports `AlgebraicGeometry.morphismRestrict_ι` pointwise with the `congr(...)` term
-elaborator and `funext`, rather than by `rw`.
-
-`IsClosedImmersion (i ∣_ V)` is taken as an *instance* argument in
-`le_coborderRange_of_isClosedImmersion_restrict` and as a hypothesis-derived `have` in the
-presentation form, because instance search does not see through
-`AlgebraicGeometry.pullbackRestrictIsoRestrict`.
-
-## What is not done
-
-* **No clause of [Stacks, Tag 01R3] is discharged and no tag is attached.** This is an input to
-  its part (2), not any part of it.
-* **No converse.** `V ≤ i.coborderRange` does not imply that `i ∣_ V` is a closed immersion onto
-  a *quotient presentation*, and nothing here recovers the ideal `I` from `V`.
-* **Nothing about sheaves.** The conormal sheaf does not appear; the content is a containment of
-  opens.
-* **No transport along an isomorphism of schemes** is built here. That obstruction, recorded in
-  `DCAG.AlgebraicGeometry.F3.Conormal.Locality`, is untouched *by this file* but is no
-  longer open: see
-  `DCAG.Conormal.AffineCotangent.SourceTransport.idealSheafIsoPullbackOfSquare`.
+* `DCAG.Conormal.AffineCotangent.le_coborderRange_of_isClosedImmersion_restrict`: the statement for
+  a closed immersion `i ∣_ V`.
+* `DCAG.Conormal.AffineCotangent.le_coborderRange_of_isoSpecQuotient`: the statement for an affine
+  `V`.
 
 ## References
 
@@ -129,16 +34,12 @@ universe u
 
 namespace DCAG.Conormal.AffineCotangent
 
-/-- The image under `V.ι` of the range of `i ∣_ V` is the range of `i` met with `V`.
-
-`AlgebraicGeometry.morphismRestrict_ι` says `i ∣_ V ≫ V.ι = (i ⁻¹ᵁ V).ι ≫ i`, so the two
-composite functions agree; the range of the right-hand one is the image under `i` of the
-preimage of `V`, which is `range i ∩ V`. -/
+/-- The image of `i ∣_ V` in `X` is the part of the image of `i` in `V`. -/
 theorem image_range_morphismRestrict {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens) :
     V.ι.base '' Set.range (i ∣_ V).base = Set.range i.base ∩ (V : Set X) := by
   rw [← Set.range_comp]
   have h : ⇑V.ι ∘ ⇑(i ∣_ V) = ⇑i ∘ ⇑(i ⁻¹ᵁ V).ι :=
-    funext fun z => congr($(morphismRestrict_ι i V) z)
+    funext fun z ↦ congr($(morphismRestrict_ι i V) z)
   rw [h, Set.range_comp, Scheme.Opens.range_ι]
   ext x
   constructor
@@ -147,11 +48,8 @@ theorem image_range_morphismRestrict {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Ope
   · rintro ⟨⟨z, rfl⟩, hx⟩
     exact ⟨z, hx, rfl⟩
 
-/-- If `i ∣_ V` is a closed immersion then the closure of the range of `i` meets `V` only inside
-the range of `i`.
-
-`V` is open, so a point of `V` in the closure of `range i` is in the closure of `range i ∩ V`,
-which is the image of the closed set `range (i ∣_ V)` under the inducing map `V.ι`. -/
+/-- If `i ∣_ V` is a closed immersion, the closure of the image of `i` meets `V` only in the image
+of `i`. -/
 theorem closure_inter_subset_range {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens)
     [IsClosedImmersion (i ∣_ V)] :
     closure (Set.range i.base) ∩ (V : Set X) ⊆ Set.range i.base := by
@@ -173,29 +71,14 @@ theorem closure_inter_subset_range {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens
   rw [hcl.closure_eq] at ha
   exact (image_range_morphismRestrict i V ▸ Set.mem_image_of_mem _ ha).1
 
-/-- **An open over which an immersion is a closed immersion lies in the coborder neighbourhood.**
-If `i ∣_ V` is a closed immersion then `V ≤ i.coborderRange`, so the canonical closed
-factorization `i.liftCoborder` is defined over the whole of `V`.
-
-This is `DCAG.Conormal.subset_coborder_of_closure_inter_subset` applied to
-`closure_inter_subset_range`. It is the companion of
-`DCAG.Conormal.le_coborderRange_of_comp_eq`, which needs a factorization of the *whole* of `i`
-through `V`; here only the part of `i` lying over `V` is constrained, which is all the affine
-hypothesis of [Stacks, Tag 01R3] gives. -/
+/-- If an immersion `i` is a closed immersion over `V`, then `V ≤ i.coborderRange`. -/
 theorem le_coborderRange_of_isClosedImmersion_restrict {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsImmersion i] (V : X.Opens) [IsClosedImmersion (i ∣_ V)] :
     V ≤ i.coborderRange :=
   subset_coborder_of_closure_inter_subset (closure_inter_subset_range i V)
 
-/-- The restriction `i ∣_ V` is a closed immersion as soon as the fibre of `i` over `V` is
-presented as the spectrum of a quotient of `Γ(X, V)`, compatibly with
-`AlgebraicGeometry.IsAffineOpen.isoSpec`.
-
-This is the hypothesis [Stacks, Tag 01R3]'s part (2) supplies. The right-hand side of `he` is a
-closed immersion — `Spec.map (Ideal.Quotient.mk I)` is one by
-`AlgebraicGeometry.IsClosedImmersion.spec_of_surjective`, and `e.hom` is an isomorphism — and
-the isomorphism `hV.isoSpec.hom` is cancelled from the right of the left-hand side. The passage
-from `CategoryTheory.Limits.pullback.snd i V.ι` to `i ∣_ V` is the definition of the latter. -/
+/-- If `Z ×_X V` is `Spec (Γ(X, V) ⧸ I)` over an affine open `V`, then `i ∣_ V` is a closed
+immersion. -/
 theorem isClosedImmersion_morphismRestrict_of_isoSpecQuotient {Z X : Scheme.{u}} (i : Z ⟶ X)
     (V : X.Opens) (hV : IsAffineOpen V) (I : Ideal Γ(X, V))
     (e : pullback i V.ι ≅ Spec (.of (Γ(X, V) ⧸ I)))
@@ -212,8 +95,8 @@ theorem isClosedImmersion_morphismRestrict_of_isoSpecQuotient {Z X : Scheme.{u}}
   rw [show i ∣_ V = (pullbackRestrictIsoRestrict i V).inv ≫ pullback.snd i V.ι from rfl]
   infer_instance
 
-/-- **The containment in the form [Stacks, Tag 01R3] needs it.** The presentation of the fibre of
-an immersion over an affine open `V` forces `V ≤ i.coborderRange`. -/
+/-- If `Z ×_X V` is `Spec (Γ(X, V) ⧸ I)` over an affine open `V`, for an immersion `i : Z ⟶ X`, then
+`V ≤ i.coborderRange`. -/
 theorem le_coborderRange_of_isoSpecQuotient {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
     (V : X.Opens) (hV : IsAffineOpen V) (I : Ideal Γ(X, V))
     (e : pullback i V.ι ≅ Spec (.of (Γ(X, V) ⧸ I)))
@@ -224,5 +107,3 @@ theorem le_coborderRange_of_isoSpecQuotient {Z X : Scheme.{u}} (i : Z ⟶ X) [Is
   le_coborderRange_of_isClosedImmersion_restrict i V
 
 end DCAG.Conormal.AffineCotangent
-
-end

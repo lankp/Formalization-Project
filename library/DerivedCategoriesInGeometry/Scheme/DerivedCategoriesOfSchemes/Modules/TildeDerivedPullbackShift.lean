@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.DerivedFunctors
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Modules.TildeDerivedPullback
 public import Preliminaries.DerivedCategories.HomotopyCategory.KFlatNatTransCommShift
@@ -17,7 +20,7 @@ For a homomorphism `φ : A ⟶ B` of commutative rings, the isomorphism
 `AlgebraicGeometry.tildeDerivedPullbackIso` between the derived pullback of `X~` along `Spec φ` and
 `(B ⊗ᴸ_A X)~` commutes with the shifts of `X` in `D(A)`.  It is determined by the canonical
 morphisms to the pullback and to the extension of scalars of complexes (AxiomMath's
-`AlgebraicGeometry.StandardModel.affinePullbackComparison_fac`), which commute with the shifts.
+`AlgebraicGeometry.affinePullbackComparison_fac`), which commute with the shifts.
 
 ## Main results
 
@@ -38,7 +41,8 @@ noncomputable section
 
 namespace AlgebraicGeometry
 
-open StandardModel CochainComplex.DerivedExtensionScalars
+open CochainComplex.DerivedExtensionScalars
+open DCAG.DerivedPullback (derivedPullbackComplexComparison)
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -55,7 +59,7 @@ instance instCommShiftDerivedPullbackComplexComparison {X Y : RingedSpace.{u, u}
 variable {A B : CommRingCat.{u}} (φ : A ⟶ B)
 
 /-- The derived pullback along `Spec φ` commutes with the shifts. -/
-instance instCommShiftSpecDerivedPullback : (specDerivedPullback φ).CommShift ℤ :=
+instance instCommShiftSpecDerivedPullback : (SpecModules.derivedPullback φ).CommShift ℤ :=
   Scheme.Modules.instCommShiftDerivedPullback (Spec.map φ)
 
 /-- The isomorphism between the pullback of the complex of sheaves of a complex and the complex of
@@ -121,7 +125,7 @@ instance instCommShiftSpecPullbackComplex : (specPullbackComplex φ).CommShift �
 /-- The canonical morphism from the derived pullback along `Spec φ` of a complex to its termwise
 pullback. -/
 def specDerivedPullbackToComplex :
-    DerivedCategory.Q ⋙ specDerivedPullback φ ⟶ specPullbackComplex φ ⋙ DerivedCategory.Q :=
+    DerivedCategory.Q ⋙ SpecModules.derivedPullback φ ⟶ specPullbackComplex φ ⋙ DerivedCategory.Q :=
   derivedPullbackComplexComparison (Spec.map φ).toLRSHom.toShHom
 
 /-- The morphism from the derived pullback to the termwise pullback commutes with the shifts. -/
@@ -145,11 +149,11 @@ instance instCommShiftSpecTildePullbackComplexIsoHom :
 /-- For a complex `K` of `A`-modules, the canonical morphism from the derived pullback of `K~` along
 `Spec φ` to the complex of sheaves of the termwise extension of scalars of `K`, natural in `K`. -/
 def tildeDerivedPullbackToComplex :
-    DerivedCategory.Q ⋙ specDerivedTilde A ⋙ specDerivedPullback φ ⟶
+    DerivedCategory.Q ⋙ specDerivedTilde A ⋙ SpecModules.derivedPullback φ ⟶
       ((ModuleCat.extendScalars.{u, u, u} φ.hom).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         specTildeComplex B) ⋙ DerivedCategory.Q :=
   (Functor.associator _ _ _).inv ≫
-    Functor.whiskerRight (specDerivedTildeFactors A) (specDerivedPullback φ) ≫
+    Functor.whiskerRight (specDerivedTildeFactors A) (SpecModules.derivedPullback φ) ≫
       (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft (specTildeComplex A)
         (specDerivedPullbackToComplex φ) ≫ (Functor.associator _ _ _).inv ≫
           Functor.whiskerRight (specTildePullbackComplexIso φ).hom DerivedCategory.Q
@@ -178,6 +182,6 @@ instance instCommShiftTildeDerivedPullbackIsoHom :
     dsimp only [extendScalarsTildeToComplex]
     simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app]
     infer_instance
-  · exact tildeDerivedPullback_diagram (affinePullbackComparison_fac A B φ K)
+  · exact tildeDerivedPullback_diagram (AlgebraicGeometry.affinePullbackComparison_fac A B φ K)
 
 end AlgebraicGeometry

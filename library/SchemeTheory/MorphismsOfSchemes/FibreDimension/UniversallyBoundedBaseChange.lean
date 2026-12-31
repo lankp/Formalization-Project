@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/UniversallyBoundedBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.AlgebraicGeometry.Fiber
 public import Mathlib.CategoryTheory.MorphismProperty.Limits
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
@@ -14,36 +16,16 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBounded
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
 
 /-!
-# Bounds on fibre degrees and base change
-
-An arbitrary base change of a morphism of schemes preserves every bound on the degrees of its
-fibres.  In particular a morphism with universally bounded fibres stays universally bounded
-after base change.  Conversely the base changes to spectra of fields already detect such a bound,
-and a finite locally free morphism of a given degree has that degree as a bound.
+# Bounded degrees of fibres and base change
 
 ## Main results
 
-* `AlgebraicGeometry.boundsFiberDegrees_isStableUnderBaseChange`: for each integer `n`, having
-  all fibre degrees bounded by `n` is stable under arbitrary base change.
-* `AlgebraicGeometry.boundsFiberDegrees_of_isPullback` and
-  `AlgebraicGeometry.hasUniversallyBoundedFibers_of_isPullback`: that stability read off a
-  cartesian square, for a fixed bound and for the existence of a bound.
-* `AlgebraicGeometry.boundsFiberDegrees_iff_field_baseChange`: an integer bounds the degrees of
-  the fibres exactly when every base change to the spectrum of a field is finite locally free of
-  a rank bounded by that integer.
+* `AlgebraicGeometry.boundsFiberDegrees_isStableUnderBaseChange`: a bound for the degrees of the
+  fibres is one for those of every base change.
+* `AlgebraicGeometry.boundsFiberDegrees_iff_field_baseChange`: it suffices to consider base changes
+  to spectra of fields.
 * `AlgebraicGeometry.boundsFiberDegrees_of_isFiniteLocallyFreeOfRank`: the degree of a finite
-  locally free morphism bounds the degrees of its fibres.
-
-## Implementation notes
-
-The stability statement is the stability under base change of the morphism property with a *fixed*
-bound `n`, so the same integer, and not merely some new integer, bounds the fibres after base
-change; being categorical it applies to every pullback square and is independent of a chosen
-pullback object.
-
-The characterisation by field-valued base changes omits the nonnegativity condition on the integer
-in the Stacks statement, since the condition on each fibre already produces a nonnegative rank
-bounded by it.
+  locally free morphism is a bound.
 
 ## References
 
@@ -60,8 +42,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every integer bound on the degrees of the fibres of a morphism
-of schemes is preserved by arbitrary base change. -/
+/-- **Stacks 03J7.** A bound for the degrees of the fibres of a morphism is one for those of every
+base change. -/
 @[stacks 03J7]
 instance boundsFiberDegrees_isStableUnderBaseChange (n : ℤ) :
     MorphismProperty.IsStableUnderBaseChange
@@ -73,16 +55,16 @@ instance boundsFiberDegrees_isStableUnderBaseChange (n : ℤ) :
     (P := DCAG.Morphisms.IsFiniteLocallyFreeOfRank.property.{u} r)
     (isPullback_fiberToSpecResidueField_of_isPullback sq y) hrank⟩
 
-/-- Around a cartesian square: if `n` bounds the degrees of the fibres of `g`, it
-also bounds the degrees of the fibres of its base change `g'`. -/
+/-- In a cartesian square, a bound for the degrees of the fibres of `g` is one for those of its base
+change `g'`. -/
 theorem boundsFiberDegrees_of_isPullback {X Y Y' S : Scheme.{u}} {f : X ⟶ S} {g : Y ⟶ S}
     {f' : Y' ⟶ Y} {g' : Y' ⟶ X} (sq : IsPullback f' g' g f) {n : ℤ}
     (hg : BoundsFiberDegrees g n) : BoundsFiberDegrees g' n :=
   MorphismProperty.IsStableUnderBaseChange.of_isPullback
     (P := fun {X Y : Scheme.{u}} (f : X ⟶ Y) ↦ BoundsFiberDegrees f n) sq hg
 
-/-- Over the spectrum of a field, the canonical morphism from the spectrum of the residue field at
-the closed point is an isomorphism. -/
+/-- For a field `k`, the morphism from the spectrum of the residue field at the point of `Spec k` is
+an isomorphism. -/
 lemma isIso_fromSpecResidueField_closedPoint (k : Type u) [Field k] :
     IsIso ((Spec (.of k)).fromSpecResidueField (IsLocalRing.closedPoint k : Spec (.of k))) := by
   let p : Spec (.of k) := IsLocalRing.closedPoint k
@@ -92,9 +74,9 @@ lemma isIso_fromSpecResidueField_closedPoint (k : Type u) [Field k] :
   rw [← Scheme.Spec.map_residueFieldIso_inv_eq_fromSpecResidueField]
   infer_instance
 
-/-- An integer bounds the degrees of the fibres of a morphism of schemes exactly when each of its
-base changes to the spectrum of a field is finite locally free of a rank bounded by that
-integer. -/
+/-- **Stacks 03J5, on base changes.** The degrees of the fibres of `f` are at most `n` if and only
+if every base change of `f` to the spectrum of a field is finite locally free of degree at most `n`.
+-/
 @[stacks 03J5 "bounded_degree_iff_field_base_changes"]
 theorem boundsFiberDegrees_iff_field_baseChange {X Y : Scheme.{u}} (f : X ⟶ Y) (n : ℤ) :
     BoundsFiberDegrees f n ↔
@@ -126,7 +108,8 @@ theorem boundsFiberDegrees_iff_field_baseChange {X Y : Scheme.{u}} (f : X ⟶ Y)
       MorphismProperty.RespectsIso.precomp _ _ _ hrank
     rwa [pullbackSymmetry_hom_comp_fst] at h1
 
-/-- The degree of a finite locally free morphism bounds the degrees of all of its fibres. -/
+/-- **Stacks 0CC2.** The degrees of the fibres of a finite locally free morphism of degree `d` are
+at most `d`. -/
 @[stacks 0CC2]
 theorem boundsFiberDegrees_of_isFiniteLocallyFreeOfRank {X Y : Scheme.{u}} (f : X ⟶ Y) (d : ℕ)
     [DCAG.Morphisms.IsFiniteLocallyFreeOfRank f d] : BoundsFiberDegrees f (d : ℤ) := fun y ↦

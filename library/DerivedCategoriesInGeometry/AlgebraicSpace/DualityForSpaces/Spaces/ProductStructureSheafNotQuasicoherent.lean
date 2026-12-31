@@ -2,38 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProductStructureSheafNotQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ChartBasicOpenLocalization
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealCartesian
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProductOfStructureSheavesNotQuasiCoherent
+public import Preliminaries.CommutativeAlgebra.PowerDenominators
 
 /-!
-# A countable product of structure sheaves of an algebraic space which is not quasi-coherent
+# A product of structure sheaves that is not quasi-coherent
 
-Let `F` be an algebraic space, `U` an étale chart of `F` with affine underlying scheme, and
-`t ∈ 𝒪_F(U)` a regular function admitting no equation `t^j = t^{j+1} b`. Then the countable
-product `∏_{n ≥ 0} 𝒪_F`, taken in the category of `𝒪_F`-modules on the small étale site of `F`,
-is not quasi-coherent.
-
-This is the étale form of `DCAG.Duality.not_isQuasicoherent_piStructureSheaf`, the obstruction
-of [Stacks, Tag 0GEU], and the argument is the same: a quasi-coherent `𝒪_F`-module is cartesian
-on affine charts (Descent, Proposition 03DX (2)), so its sections over the basic-open chart of `t`
-are the localization away from `t` of its sections over `U`
-(`AlgebraicGeometry.Space.isLocalizedModule_chartRestrictLinear_openChart_basicOpen`); the section
-of the product over the basic-open chart whose `n`-th coordinate is `1/t^n` would then be a section
-over `U` divided by a single power of `t`, and `DCAG.Duality.exists_pow_smul_eq_succ` turns that
-into the forbidden equation.
+Let `t` be a function on an affine étale chart `U` of an algebraic space that satisfies no equation
+`t^j = t^{j+1} b`. The section of `∏_{n ≥ 0} 𝒪_F` over the open subscheme `D(t)` with coordinates
+`1/t^n` is not a section over `U` divided by a power of `t`. So the product is not quasi-coherent.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.bijective_piSections` — sections of a product of sheaves of modules
-  are families of sections.
-* `AlgebraicGeometry.Space.not_isQuasicoherentOnSite_piUnit` — the product is not
-  quasi-coherent.
+* `AlgebraicGeometry.Space.bijective_piSections`: a section of a product of sheaves of modules is a
+  family of sections.
+* `AlgebraicGeometry.Space.not_isQuasicoherentOnSite_piUnit`: the product is not quasi-coherent.
 
 ## References
 
@@ -50,8 +41,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- **Sections of a product are the product of the sections**, for a product indexed by a type
-in the universe of the module sections. -/
+/-- A section of a product of sheaves of modules is a family of sections of the factors. -/
 theorem bijective_piSections {C : Type*} [Category C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} {ι : Type u} (f : ι → SheafOfModules.{u} R) (U : Cᵒᵖ) :
     Function.Bijective
@@ -79,15 +69,15 @@ theorem bijective_piSections {C : Type*} [Category C] {J : GrothendieckTopology 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
 
-/-- The product `∏_{n ≥ 0} 𝒪_F` of countably many copies of the structure sheaf, in the category
-of `𝒪_F`-modules on the small étale site. -/
+/-- The product `∏_{n ≥ 0} 𝒪_F` of countably many copies of the structure sheaf, in the category of
+modules on `F`. -/
 abbrev piUnit : Modules.{u, u} B S hS F hF :=
   ∏ᶜ fun _ : ULift.{u} ℕ =>
     SheafOfModules.unit
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)
 
-/-- The `n`-th coordinate of a section over `V` of `∏_{n ≥ 0} 𝒪_F`, as a map linear over the
-functions on a chart `U` under `V`. -/
+/-- The `n`-th coordinate of a section of `∏_{n ≥ 0} 𝒪_F` over `V`, as a map that is linear over the
+functions on `U`, for a morphism `V ⟶ U` of charts. -/
 def piUnitCoordinate {U V : SmallEtale B S hS F} (φ : V ⟶ U) (n : ℕ) :
     letI := chartSectionsModule (piUnit hF) φ
     letI := chartSectionsModule
@@ -106,8 +96,8 @@ def piUnitCoordinate {U V : SmallEtale B S hS F} (φ : V ⟶ U) (n : ℕ) :
     map_smul' := fun r s => ((Pi.π _ (ULift.up n) : piUnit hF ⟶ _).val.app (op V)).hom.map_smul
       (chartRestrict φ r) s }
 
-/-- **`∏_{n ≥ 0} 𝒪_F` is not quasi-coherent** as soon as some affine étale chart `U` of `F`
-carries a regular function `t` admitting no equation `t^j = t^{j+1} b`. -/
+/-- Let `t` be a function on an affine étale chart of `F` that satisfies no equation `t^j = t^{j+1}
+b`. Then `∏_{n ≥ 0} 𝒪_F` is not quasi-coherent. -/
 theorem not_isQuasicoherentOnSite_piUnit (U : SmallEtale B S hS F)
     (hU : IsAffine (chartScheme U)) (t : chartRing B S hS F hF U)
     (ht : ∀ (j : ℕ) (b : chartRing B S hS F hF U), t ^ j ≠ t ^ (j + 1) * b) :

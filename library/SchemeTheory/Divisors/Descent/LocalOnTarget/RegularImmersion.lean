@@ -2,98 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalOnTarget/RegularImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Descent.FpqcLocalAtTarget
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.FpqcPlumbing
-public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.RingTheory.Localization.Integer
-public import Preliminaries.MoreOnAlgebra.Relations
-public import SchemeTheory.Divisors.Basic
-public import SchemeTheory.Divisors.KoszulRegularIdealSheaf.Algebra
-public import SchemeTheory.Divisors.FlatBaseChange
-public import SchemeTheory.Divisors.Independence
-public import SchemeTheory.Divisors.Affine
 public import SchemeTheory.Divisors.BaseChange
-public import Preliminaries.MoreOnAlgebra.Localization
+public import SchemeTheory.Divisors.Independence
+import SchemeTheory.Divisors.Norm.NonvanishingLocus
 
 /-!
-# The regularity conditions on a quasi-compact immersion, read off affine opens
+# Regularity of quasi-compact immersions on affine opens
 
-Stacks tag 0694 asserts that, for a *quasi-compact* immersion of schemes, each of the three
-conditions Koszul-regular, `H₁`-regular and quasi-regular of Stacks tag 063J is local on the base
-for the fpqc topology. The criterion of Stacks tag 02KP that
-`DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` provides reduces that assertion to Zariski
-locality, stability under flat base change and descent along surjective flat quasi-compact
-morphisms, and each of those three steps is carried out on *affine* opens, where the condition in
-question becomes a condition on a single ideal of a single ring.
-
-This file supplies that translation. For `j : Z ⟶ X` a quasi-compact morphism of schemes, each of
-the three conditions of Stacks tag 063D on the defining ideal sheaf of `j` is shown to be
-equivalent to: around every point of the closure of the image of `j`, some affine open carries a
-finite family which generates the kernel of `j` on sections there and which has the corresponding
-ring-level regularity property. The three conditions are treated uniformly by abstracting over
-that ring-level property, which is what `AlgebraicGeometry.KerGeneratedBy` does.
+For a quasi-compact morphism of schemes `j : Z ⟶ X`, the regularity conditions on the defining
+ideal sheaf are conditions on affine opens: around each point of the closure of the image there is
+one over which a regular family of the kind in question generates the kernel of `j`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.KerGeneratedBy`: for a predicate `Seq` on finite families of elements of a
-  commutative ring, the condition that around every point of the closure of the image of `j` some
-  affine open carries a family satisfying `Seq` which generates the kernel of `j` on sections.
+* `AlgebraicGeometry.KerGeneratedBy`: this condition, for a predicate on finite families of
+  elements of a ring.
 
 ## Main results
 
 * `AlgebraicGeometry.mem_idealQuotientSupport_definingIdealOfHom_iff`: the support of the quotient
-  of the structure sheaf by the defining ideal sheaf of `j` is the closure of the image of `j`.
-* `AlgebraicGeometry.forall_isKoszulRegular_germFamily_iff` and
-  `AlgebraicGeometry.forall_isH1Regular_germFamily_iff`: over an affine open, germwise
-  Koszul-regularity, resp. `H₁`-regularity, of a family of sections at every point of the open is
-  Koszul-regularity, resp. `H₁`-regularity, of the family in the ring of sections.
+  by the defining ideal is the closure of the image.
+* `AlgebraicGeometry.forall_isKoszulRegular_germFamily_iff`: over an affine open the germs of a
+  family are regular if and only if the family is.
 * `AlgebraicGeometry.isKoszulRegularIdealSheaf_iff_kerGeneratedBy`,
-  `AlgebraicGeometry.isH1RegularIdealSheaf_iff_kerGeneratedBy` and
-  `AlgebraicGeometry.isQuasiRegularIdealSheaf_iff_kerGeneratedBy`: parts (2), (3) and (4) of
-  Stacks tag 063D for a defining ideal sheaf, in the affine-open form. These are the three
-  instances of `AlgebraicGeometry.KerGeneratedBy`.
-
-## Implementation notes
-
-The three conditions of Stacks tag 063D that `DCAG.AlgebraicGeometry.RegularIdealSheaf`
-records — and hence the three conditions on immersions of Stacks tag 063J — are *stalkwise*:
-Koszul-regularity of an ideal sheaf asks for the vanishing of the Koszul homology of the germs of
-a local generating sequence in every positive degree. Stacks tag 063G, as available for parts (2)
-and (3) in `DCAG.AlgebraicGeometry.KoszulRegularIdealSheaf.isKoszulRegularIdealSheaf_iff_affine`
-and `DCAG.AlgebraicGeometry.H1RegularIdealSheaf.isH1RegularIdealSheaf_iff_affine`, is stated
-instead for the sheaf-level local-exactness conditions
-`DCAG.AlgebraicGeometry.KoszulRegularIdealSheaf.IsKoszulRegularSequenceOn` and
-`DCAG.AlgebraicGeometry.H1RegularIdealSheaf.IsH1RegularSequenceOn`, and nothing relates the two
-formulations. That seam is bypassed here rather than bridged: the stalkwise condition is compared
-with the ring-level one directly, in `forall_isKoszulRegular_germFamily_iff` and
-`forall_isH1Regular_germFamily_iff`. Over an affine open the stalk at a point is the localization
-of the ring of sections at the prime of that point, so one direction is flat base change for
-Koszul homology (`Koszul.isKoszulRegular_map_of_flat`) and the other is the locality of
-Koszul-regularity on the spectrum (`Koszul.isKoszulRegular_of_forall_localization_prime`), every
-prime being the prime of a point. For part (4) no such step is needed: Stacks tag 063G is already
-available for the stalkwise definition, as `DCAG.AlgebraicGeometry.RegularIdealSheaf`
-`.isQuasiRegularIdealSheaf_iff_exists_affine_generators`.
-
-The support of the quotient is identified with the closure of the image, which is where the
-conditions are manifestly invariant under the operations a descent argument performs on `j`; for
-a closed immersion it is the image itself. The identification needs nothing about the ideal
-sheaf: the unit section lies in the defining ideal over an open `U` exactly when `Γ(Z, j⁻¹U)` is
-the zero ring, which for a scheme happens exactly when `j⁻¹U` is empty.
-
-What Stacks tag 0694 still needs beyond this file is the passage from these affine-open forms to
-the three hypotheses of Stacks tag 02KP: invariance of the conditions under an isomorphism of the
-ambient scheme, from which Zariski locality follows together with the two halves already
-available in `DCAG.AlgebraicGeometry.RegularIdealSheaf.isKoszulRegularImmersion_resLE` and
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.isKoszulRegularImmersion_of_resLE`; the
-immersion-level form of Stacks tag 067P, flat base change, which is available only at the level
-of ideal sheaves; and the descent step along a surjective flat quasi-compact morphism, whose
-ring-level input is `Koszul.regular_ideals_of_faithfullyFlat`, Stacks tag 068N.
+  `AlgebraicGeometry.isQuasiRegularIdealSheaf_iff_kerGeneratedBy`: the three conditions.
 
 ## References
 
@@ -119,11 +56,8 @@ universe u
 
 /-! ### The support of the quotient by a defining ideal sheaf -/
 
-/-- **The support of `O_X / J` for a defining ideal sheaf is the closure of the image.** A point
-lies in the support of the quotient of the structure sheaf by the defining ideal sheaf of
-`j : Z ⟶ X` exactly when every open neighbourhood of it meets the image of `j`: the unit section
-lies in the defining ideal over an open `U` precisely when `Γ(Z, j⁻¹U)` is the zero ring, which
-for a scheme happens precisely when `j⁻¹U` is empty. -/
+/-- A point lies in the support of the quotient of the structure sheaf by the defining ideal sheaf
+of `j : Z ⟶ X` if and only if every open neighbourhood of it meets the image of `j`. -/
 theorem mem_idealQuotientSupport_definingIdealOfHom_iff {Z X : Scheme.{u}} (j : Z ⟶ X) (x : X) :
     x ∈ idealQuotientSupport X.toLocallyRingedSpace.toRingedSpace
         (RegularIdealSheaf.definingIdealOfHom j) ↔
@@ -134,7 +68,7 @@ theorem mem_idealQuotientSupport_definingIdealOfHom_iff {Z X : Scheme.{u}} (j : 
   · rintro ⟨U, hxU, h1⟩
     have h0 : (1 : Γ(Z, j ⁻¹ᵁ U)) = 0 := by
       simpa only [map_one] using (mem_definingIdealOfHom_iff_app j U (1 : Γ(X, U))).mp h1
-    have hempty : ∀ z : Z, j.base z ∉ U := fun z hz =>
+    have hempty : ∀ z : Z, j.base z ∉ U := fun z hz ↦
       one_ne_zero (α := Z.presheaf.stalk z)
         (by rw [← map_one (Z.presheaf.germ (j ⁻¹ᵁ U) z hz).hom, h0, map_zero])
     intro hcl
@@ -143,7 +77,7 @@ theorem mem_idealQuotientSupport_definingIdealOfHom_iff {Z X : Scheme.{u}} (j : 
   · intro hcl
     refine ⟨⟨(closure (Set.range j.base))ᶜ, isClosed_closure.isOpen_compl⟩, hcl, ?_⟩
     have hbot : j ⁻¹ᵁ (⟨(closure (Set.range j.base))ᶜ, isClosed_closure.isOpen_compl⟩ : X.Opens)
-        = ⊥ := le_antisymm (fun z hz => (hz (subset_closure ⟨z, rfl⟩)).elim) bot_le
+        = ⊥ := le_antisymm (fun z hz ↦ (hz (subset_closure ⟨z, rfl⟩)).elim) bot_le
     have hsub : Subsingleton
         Γ(Z, j ⁻¹ᵁ (⟨(closure (Set.range j.base))ᶜ, isClosed_closure.isOpen_compl⟩ : X.Opens)) := by
       rw [hbot]
@@ -152,27 +86,16 @@ theorem mem_idealQuotientSupport_definingIdealOfHom_iff {Z X : Scheme.{u}} (j : 
 
 /-! ### Points of an affine open and prime ideals -/
 
-/-- A point of an affine open lies in the basic open of a section exactly when the section is
-outside the prime ideal of that point. -/
-theorem mem_basicOpen_iff_notMem_primeIdealOf {X : Scheme.{u}} {U : X.Opens}
-    (hU : IsAffineOpen U) (g : Γ(X, U)) (y : U) :
-    (y : X) ∈ X.basicOpen g ↔ g ∉ (hU.primeIdealOf y).asIdeal := by
-  have h : (hU.primeIdealOf y ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen g) ↔ ((y : X) ∈ X.basicOpen g) := by
-    change hU.fromSpec (hU.primeIdealOf y) ∈ X.basicOpen g ↔ _
-    rw [hU.fromSpec_primeIdealOf y]
-  rw [← h, hU.fromSpec_preimage_basicOpen]
-  exact PrimeSpectrum.mem_basicOpen _ _
-
 /-- A point of an affine open lies in the zero locus of an ideal of its ring of sections exactly
 when that ideal is contained in the prime ideal of the point. -/
 theorem mem_zeroLocus_iff_le_primeIdealOf {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
     (I : Ideal Γ(X, U)) (y : U) :
     (y : X) ∈ X.zeroLocus (U := U) (I : Set Γ(X, U)) ↔ I ≤ (hU.primeIdealOf y).asIdeal := by
   simp only [Scheme.mem_zeroLocus_iff, SetLike.mem_coe]
-  refine ⟨fun h g hg => ?_, fun h g hg hy => ?_⟩
+  refine ⟨fun h g hg ↦ ?_, fun h g hg hy ↦ ?_⟩
   · by_contra hgp
-    exact h g hg ((mem_basicOpen_iff_notMem_primeIdealOf hU g y).mpr hgp)
-  · exact (mem_basicOpen_iff_notMem_primeIdealOf hU g y).mp hy (h hg)
+    exact h g hg ((hU.mem_basicOpen_iff_notMem_primeIdealOf g y).mpr hgp)
+  · exact (hU.mem_basicOpen_iff_notMem_primeIdealOf g y).mp hy (h hg)
 
 /-- Every prime ideal of the ring of sections of an affine open is the prime ideal of a point of
 that open. -/
@@ -187,16 +110,16 @@ is stable under flat base change and holds as soon as it holds after localizing 
 private theorem forall_seq_germFamily_iff
     (Seq : ∀ {A : Type u} [CommRing A] {r : ℕ}, (Fin r → A) → Prop)
     (hflat : ∀ {R S : Type u} [CommRing R] [CommRing S] [Algebra R S] [Module.Flat R S] {r : ℕ}
-      (f : Fin r → R), Seq f → Seq fun j => algebraMap R S (f j))
+      (f : Fin r → R), Seq f → Seq fun j ↦ algebraMap R S (f j))
     (hloc : ∀ {R : Type u} [CommRing R] {r : ℕ} (f : Fin r → R),
-      (∀ (P : Ideal R) [P.IsPrime], Seq fun j => algebraMap R (Localization.AtPrime P) (f j)) →
+      (∀ (P : Ideal R) [P.IsPrime], Seq fun j ↦ algebraMap R (Localization.AtPrime P) (f j)) →
         Seq f)
     (X : Scheme.{u}) {U : X.Opens} (hU : IsAffineOpen U) {r : ℕ} (f : Fin r → Γ(X, U)) :
     (∀ (y : X) (hy : y ∈ U), Seq (germFamily X.toLocallyRingedSpace.toRingedSpace U f y hy)) ↔
       Seq f := by
   constructor
   · intro h
-    refine hloc f fun P hP => ?_
+    refine hloc f fun P hP ↦ ?_
     obtain ⟨z, hz⟩ := exists_primeIdealOf_eq_of_isAffineOpen hU ⟨P, hP⟩
     let _ := X.presheaf.algebra_section_stalk z
     have hz' := hU.isLocalization_stalk z
@@ -211,9 +134,9 @@ private theorem forall_seq_germFamily_iff
           (Algebra.linearMap (X.presheaf.stalk z.1) (Localization.AtPrime P)) e.bijective).symm
     have hmap := hflat (S := Localization.AtPrime P)
       (germFamily X.toLocallyRingedSpace.toRingedSpace U f z.1 z.2) (h z.1 z.2)
-    refine (funext fun i => ?_ : (fun k => algebraMap (X.presheaf.stalk z.1)
+    refine (funext fun i ↦ ?_ : (fun k ↦ algebraMap (X.presheaf.stalk z.1)
       (Localization.AtPrime P) (germFamily X.toLocallyRingedSpace.toRingedSpace U f z.1 z.2 k))
-        = fun k => algebraMap Γ(X, U) (Localization.AtPrime P) (f k)) ▸ hmap
+        = fun k ↦ algebraMap Γ(X, U) (Localization.AtPrime P) (f k)) ▸ hmap
     change e (X.presheaf.germ U z.1 z.2 (f i)) = _
     exact e.commutes (f i)
   · intro hf y hy
@@ -223,28 +146,21 @@ private theorem forall_seq_germFamily_iff
       IsLocalization.flat (X.presheaf.stalk y) (hU.primeIdealOf (⟨y, hy⟩ : ↥U)).asIdeal.primeCompl
     exact hflat f hf
 
-/-- **Koszul-regularity over an affine open is germwise Koszul-regularity.** For `U` an affine
-open, a finite family of sections over `U` is Koszul-regular in `Γ(X, U)` exactly when its germs
-are Koszul-regular in every local ring over `U`.
-
-Each stalk over `U` is the localization of `Γ(X, U)` at the prime of the corresponding point, so
-one direction is flat base change for Koszul homology and the other is the locality of
-Koszul-regularity on the spectrum; every prime of `Γ(X, U)` is the prime of a point of `U`, which
-is what makes the prime-indexed sufficient condition available. -/
+/-- A finite family of sections over an affine open `U` is Koszul-regular in `Γ(X, U)` if and only
+if its germs are Koszul-regular in every local ring of `U`. -/
 theorem forall_isKoszulRegular_germFamily_iff (X : Scheme.{u}) {U : X.Opens}
     (hU : IsAffineOpen U) {r : ℕ} (f : Fin r → Γ(X, U)) :
     (∀ (y : X) (hy : y ∈ U),
         Koszul.IsKoszulRegular (germFamily X.toLocallyRingedSpace.toRingedSpace U f y hy)) ↔
       Koszul.IsKoszulRegular f :=
-  forall_seq_germFamily_iff (fun f => Koszul.IsKoszulRegular f)
+  forall_seq_germFamily_iff (fun f ↦ Koszul.IsKoszulRegular f)
     Koszul.isKoszulRegular_map_of_flat Koszul.isKoszulRegular_of_forall_localization_prime X hU f
 
 /-! ### The affine-open form of the regularity conditions -/
 
-/-- **The regularity conditions read off affine opens.** For a predicate `Seq` on finite families
-of elements of a commutative ring, `KerGeneratedBy Seq j` says that around every point of the
-closure of the image of `j` there is an affine open on which the kernel of `j` on sections is
-generated by a finite family satisfying `Seq`. -/
+/-- For a predicate `Seq` on finite families of elements of a commutative ring, `KerGeneratedBy Seq
+j` says that around every point of the closure of the image of `j` there is an affine open on which
+the kernel of `j` on sections is generated by a finite family satisfying `Seq`. -/
 def KerGeneratedBy (Seq : ∀ {A : Type u} [CommRing A] {r : ℕ}, (Fin r → A) → Prop)
     {Z X : Scheme.{u}} (j : Z ⟶ X) : Prop :=
   ∀ x : X, x ∈ closure (Set.range j.base) →
@@ -274,7 +190,7 @@ private theorem forall_exists_isKoszulSequenceExactOn_iff_kerGeneratedBy
     obtain ⟨U₀, hxU₀, r, f, hreg, hgen⟩ :=
       h x ((mem_idealQuotientSupport_definingIdealOfHom_iff j x).mpr hx)
     obtain ⟨V, hV, hxV, hVU₀⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀
-    refine ⟨⟨V, hV⟩, hxV, r, fun i => X.presheaf.map (homOfLE hVU₀).op (f i),
+    refine ⟨⟨V, hV⟩, hxV, r, fun i ↦ X.presheaf.map (homOfLE hVU₀).op (f i),
       ker_app_eq_span_range j hV _ (isGeneratedByOn_of_le U₀ f hgen V hVU₀), ?_⟩
     exact (haff hV _).mp ((hgerm V _).mp (hreg.of_le V hVU₀))
   · intro h x hx
@@ -283,36 +199,33 @@ private theorem forall_exists_isKoszulSequenceExactOn_iff_kerGeneratedBy
     exact ⟨U.1, hxU, r, f, (hgerm U.1 f).mpr ((haff U.2 f).mpr hreg),
       isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.2 f hker⟩
 
-/-- **Part (2) of Stacks tag 063D for a defining ideal sheaf, in the affine-open form.** The
-defining ideal sheaf of a quasi-compact morphism `j` is Koszul-regular exactly when, around every
-point of the closure of the image of `j`, some affine open carries a Koszul-regular family
-generating the kernel of `j` on sections there. This is the form of Stacks tag 063G that part (2)
-of the condition on immersions of Stacks tag 063J consumes. -/
+/-- The defining ideal sheaf of a quasi-compact morphism `j` is Koszul-regular if and only if every
+point of the closure of the image of `j` has an affine open neighbourhood over which a
+Koszul-regular family generates the kernel of `j` on sections ([Stacks, Tag 063G]). -/
 theorem isKoszulRegularIdealSheaf_iff_kerGeneratedBy {Z X : Scheme.{u}} (j : Z ⟶ X)
     [QuasiCompact j] :
     IsKoszulRegularIdealSheaf X.toLocallyRingedSpace.toRingedSpace
         (RegularIdealSheaf.definingIdealOfHom j) ↔
-      KerGeneratedBy (fun f => Koszul.IsKoszulRegular f) j :=
+      KerGeneratedBy (fun f ↦ Koszul.IsKoszulRegular f) j :=
   forall_exists_isKoszulSequenceExactOn_iff_kerGeneratedBy _ _ j
     (isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular _)
     (forall_isKoszulRegular_germFamily_iff X)
 
-/-- **Part (4) of Stacks tag 063D for a defining ideal sheaf, in the affine-open form.** The
-quasi-regular counterpart of
-`AlgebraicGeometry.isKoszulRegularIdealSheaf_iff_kerGeneratedBy`, obtained from the form of
-Stacks tag 063G already available for the quasi-regular condition. -/
+/-- The defining ideal sheaf of a quasi-compact morphism `j` is quasi-regular if and only if every
+point of the closure of the image of `j` has an affine open neighbourhood over which a quasi-regular
+family generates the kernel of `j` on sections ([Stacks, Tag 063G]). -/
 theorem isQuasiRegularIdealSheaf_iff_kerGeneratedBy {Z X : Scheme.{u}} (j : Z ⟶ X)
     [QuasiCompact j] :
     IsQuasiRegularIdealSheaf X.toLocallyRingedSpace.toRingedSpace
         (RegularIdealSheaf.definingIdealOfHom j) ↔
-      KerGeneratedBy (fun {A} _ _ f => RingTheory.Sequence.IsQuasiRegular A (List.ofFn f)) j := by
+      KerGeneratedBy (fun {A} _ _ f ↦ RingTheory.Sequence.IsQuasiRegular A (List.ofFn f)) j := by
   rw [isQuasiRegularIdealSheaf_iff_exists_affine_generators]
-  refine forall_congr' fun x => ?_
+  refine forall_congr' fun x ↦ ?_
   rw [mem_idealQuotientSupport_definingIdealOfHom_iff]
-  refine imp_congr_right fun _ => ?_
-  exact ⟨fun ⟨U, hxU, r, f, hgen, hreg⟩ =>
+  refine imp_congr_right fun _ ↦ ?_
+  exact ⟨fun ⟨U, hxU, r, f, hgen, hreg⟩ ↦
       ⟨U, hxU, r, f, ker_app_eq_span_range j U.2 f hgen, hreg⟩,
-    fun ⟨U, hxU, r, f, hker, hreg⟩ =>
+    fun ⟨U, hxU, r, f, hker, hreg⟩ ↦
       ⟨U, hxU, r, f, isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.2 f hker, hreg⟩⟩
 
 /-! ### Flat stability of the three sequence conditions -/
@@ -320,7 +233,7 @@ theorem isQuasiRegularIdealSheaf_iff_kerGeneratedBy {Z X : Scheme.{u}} (j : Z �
 /-- Koszul-regularity of a finite family is preserved by a flat ring homomorphism. -/
 theorem isKoszulRegular_of_ringHomFlat {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B)
     (hφ : φ.Flat) {r : ℕ} (f : Fin r → A) (hf : Koszul.IsKoszulRegular f) :
-    Koszul.IsKoszulRegular fun i => φ (f i) := by
+    Koszul.IsKoszulRegular fun i ↦ φ (f i) := by
   let _ := φ.toAlgebra
   have _ : Module.Flat A B := hφ
   simpa only [RingHom.algebraMap_toAlgebra] using Koszul.isKoszulRegular_map_of_flat (S := B) f hf

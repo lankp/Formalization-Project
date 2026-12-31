@@ -537,3 +537,19 @@ arxiv = "math/0503630"
 doi = ""
 zbmath = ""
 version = "arXiv:math/0503630"
+
+[Mum70]
+authors = ["David Mumford"]
+title = "Abelian varieties"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Tata Institute of Fundamental Research Studies in Mathematics 5, Oxford University Press (1970)"
+
+[Muk81]
+authors = ["Shigeru Mukai"]
+title = "Duality between D(X) and D(X̂) with its application to Picard sheaves"
+arxiv = ""
+doi = "10.1017/S002776300001922X"
+zbmath = "0417.14036"
+version = "Nagoya Math. J. 81, 153–175 (1981)"

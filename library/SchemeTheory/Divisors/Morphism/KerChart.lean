@@ -2,73 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphism/KerChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.IdealSheaf.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 
 /-!
 # An equality of kernel ideal sheaves is local on an open cover of the target
 
-Let `g₁ : Y₁ ⟶ X` and `g₂ : Y₂ ⟶ X` be quasi-compact morphisms of schemes, and let `X` be covered
-by the ranges of a family of open immersions `iV k : V k ⟶ X`. This file proves that
-
-`g₁.ker = g₂.ker`
-
-as soon as the two morphisms pulled back to each `V k` have the same kernel. It then packages the
-consequence for closed immersions: two closed immersions into `X` with the same kernel are
-isomorphic over `X`.
-
-This is the `ker`-level analogue of the affine-local transfer principle
-`DCAG.AlgebraicGeometry.RelativeProjMap.of_forall_chart`, which transfers a *morphism
-property* that is Zariski-local at the target. A kernel ideal sheaf is not a morphism property,
-so that principle does not apply to it; what replaces `IsZariskiLocalAtTarget` here is Mathlib's
-`AlgebraicGeometry.Scheme.IdealSheafData.ext_of_iSup_eq_top`, an equality of ideal sheaves being
-tested on a family of *affine* opens covering `X`.
+Let `g₁ : Y₁ ⟶ X` and `g₂ : Y₂ ⟶ X` be quasi-compact morphisms of schemes, and let `X` be covered by
+the ranges of a family of open immersions `V k ⟶ X`. If the base changes of the two morphisms to
+each `V k` have the same kernel, then `g₁` and `g₂` have the same kernel. Two closed immersions into
+`X` with the same kernel are isomorphic over `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.KerChart.isoOfKerEq`: **two closed immersions with the same kernel are
-  isomorphic over their common target.**
+* `DCAG.AlgebraicGeometry.KerChart.isoOfKerEq`: the isomorphism over `X` of two closed subschemes
+  with the same kernel ideal sheaf
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.KerChart.ideal_ker_eq_of_isPullback`: if the two morphisms restricted
-  to an open `V` have the same kernel, their kernel ideal sheaves agree on every affine open of
-  `X` coming from an affine open of `V`.
-* `DCAG.AlgebraicGeometry.KerChart.ker_eq_of_forall_chart`: **the reduction to an open cover.**
-* `DCAG.AlgebraicGeometry.KerChart.isoOfKerEq_hom_comp`: the isomorphism is one over the target.
-
-## The route
-
-Mathlib's `AlgebraicGeometry.Scheme.ker_ideal_of_isPullback_of_isOpenImmersion` computes the
-kernel ideal sheaf of a restricted morphism on an affine open `T` of `V`: it is the ideal sheaf of
-the unrestricted morphism at the affine open `iV ''ᵁ T` of `X`, pulled back along the isomorphism
-`Γ(X, iV ''ᵁ T) ≅ Γ(V, T)` that the open immersion gives. The two ideals of `X` are therefore
-compared through one and the same ring isomorphism, and an ideal is recovered from its contraction
-along a surjection by `Ideal.map_comap_of_surjective`.
-
-The affine opens `iV ''ᵁ T`, as `k` ranges over the cover and `T` over the affine opens of `V k`,
-do cover `X`: the affine opens of each `V k` cover it (`AlgebraicGeometry.iSup_affineOpens_eq_top`),
-images under an open immersion commute with suprema (`…Scheme.Hom.image_iSup`), and the image of
-`⊤` is the range. So `ext_of_iSup_eq_top` applies at the index type `Σ k, (V k).affineOpens`.
-
-For the closed-immersion packaging nothing has to be built: Mathlib's
-`AlgebraicGeometry.IsClosedImmersion.lift` is the comparison morphism and
-`…IsClosedImmersion.isIso_lift` says it is an isomorphism when the kernels agree.
+* `DCAG.AlgebraicGeometry.KerChart.ideal_ker_eq_of_isPullback`
+* `DCAG.AlgebraicGeometry.KerChart.ker_eq_of_forall_chart`
+* `DCAG.AlgebraicGeometry.KerChart.isoOfKerEq_hom_comp`: the identification of two closed immersions
+  with the same kernel is one over their common target
 
 ## References
 
 * [Stacks Project, Tag 01QQ](https://stacks.math.columbia.edu/tag/01QQ)
 * [Stacks Project, Tag 0801](https://stacks.math.columbia.edu/tag/0801)
-
-## Not done here
-
-No Stacks tag is claimed: nothing here is a statement of the Stacks project, only a locality
-principle used in the proof of Tag 0801.
 -/
 
 @[expose] public noncomputable section
@@ -81,9 +45,9 @@ universe u
 
 /-! ### The comparison on one open of the cover -/
 
-/-- **The kernel ideal sheaves agree on the affine opens coming from one open of the cover.** Both
-sides are computed by `AlgebraicGeometry.Scheme.ker_ideal_of_isPullback_of_isOpenImmersion` as the
-contraction, along one and the same ring isomorphism, of the kernel of the restricted morphism. -/
+/-- Let `V ⟶ X` be an open immersion along which two quasi-compact morphisms to `X` pull back to
+morphisms with the same kernel. Then the kernels of the two morphisms agree on the affine opens in
+the image of `V`. -/
 public theorem ideal_ker_eq_of_isPullback {X Y₁ Y₂ V W₁ W₂ : Scheme.{u}}
     (g₁ : Y₁ ⟶ X) (g₂ : Y₂ ⟶ X) [QuasiCompact g₁] [QuasiCompact g₂]
     (iV : V ⟶ X) [IsOpenImmersion iV]
@@ -99,9 +63,8 @@ public theorem ideal_ker_eq_of_isPullback {X Y₁ Y₂ V W₁ W₂ : Scheme.{u}}
 
 /-! ### The reduction to an open cover -/
 
-/-- **An equality of kernel ideal sheaves reduces to an open cover of the target.** If `X` is
-covered by the ranges of a family of open immersions and the two morphisms pulled back to each
-member of the family have the same kernel, then the two morphisms have the same kernel. -/
+/-- If `X` is covered by the ranges of a family of open immersions and the two morphisms pulled back
+to each member of the family have the same kernel, then the two morphisms have the same kernel. -/
 public theorem ker_eq_of_forall_chart {X Y₁ Y₂ : Scheme.{u}} (g₁ : Y₁ ⟶ X) (g₂ : Y₂ ⟶ X)
     [QuasiCompact g₁] [QuasiCompact g₂] {ι : Type*} {V W₁ W₂ : ι → Scheme.{u}}
     (iV : (k : ι) → V k ⟶ X) [∀ k, IsOpenImmersion (iV k)]
@@ -127,9 +90,7 @@ public theorem ker_eq_of_forall_chart {X Y₁ Y₂ : Scheme.{u}} (g₁ : Y₁ �
 
 /-! ### Closed immersions with the same kernel -/
 
-/-- **Two closed immersions into the same scheme with the same kernel are isomorphic over it.**
-This is `AlgebraicGeometry.IsClosedImmersion.isIso_lift`, packaged as an isomorphism; it is what
-turns an equality of kernel ideal sheaves into an identification of closed subschemes. -/
+/-- The isomorphism over `X` of two closed subschemes with the same kernel ideal sheaf. -/
 public def isoOfKerEq {X Z₁ Z₂ : Scheme.{u}} (i₁ : Z₁ ⟶ X) (i₂ : Z₂ ⟶ X)
     [IsClosedImmersion i₁] [IsClosedImmersion i₂] (h : i₁.ker = i₂.ker) : Z₂ ≅ Z₁ :=
   @asIso _ _ _ _ _ (IsClosedImmersion.isIso_lift i₁ i₂ h)

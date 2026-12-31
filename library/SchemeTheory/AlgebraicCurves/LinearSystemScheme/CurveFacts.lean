@@ -6,36 +6,14 @@ Changed by Pat Lank: names of modules.
 -/
 module
 
-public import SchemeTheory.PicardSchemesOfCurves.HilbertSchemeSmoothness
-public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.LocalAtTarget
-public import SchemeTheory.LimitsOfSchemes.LimitFibreDimensionBound.Basic
-public import SchemeTheory.Varieties.Defs.Dimension.ClosedPoint
 public import SchemeTheory.Varieties.Defs.Dimension.Specialization
-public import Mathlib.RingTheory.PrincipalIdealDomain
-public import Mathlib.RingTheory.Polynomial.Basic
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AlgClosedField
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankComp
-public import SchemeTheory.MorphismsOfSchemes.Flat.Descent
-public import SchemeTheory.PicardSchemesOfCurves.HilbertAbelMap
-public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctorSeparated
-public import SchemeTheory.PicardSchemesOfCurves.HilbertSymmetricPower
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.Separated
+public import SchemeTheory.PicardSchemesOfCurves.HilbertFunctor.SymmetricPower
 public import SchemeTheory.MorphismsOfSchemes.ProperLimitStage.Basic
-public import SchemeTheory.PropertiesOfSchemes.Dimension
-public import SchemeTheory.Varieties.Curve.Defs
-public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 public import SchemeTheory.Varieties.FindingAffineOpens.CommonAffineOpenOfDimensionOnePointsFiniteComponents
-public import SchemeTheory.Varieties.Smooth.GeometricallyReducedFibres
-public import SchemeTheory.RelativeCycles.Chow.RelativeCycles.SmoothSupportSpecialization
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeProper
-public import SchemeTheory.MorphismsOfSchemes.Proper.SeparatedDescent
-public import Mathlib.AlgebraicGeometry.AlgClosed.Basic
-public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
-public import SchemeTheory.Varieties.Geometrically.IrreducibleSeparablyClosed
+public import SchemeTheory.RelativeCycles.SmoothSupportSpecialization
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
 public import SchemeTheory.Varieties.Curve.SmoothRelativeDimension
-public import SchemeTheory.PicardSchemesOfCurves.DivisorsOnSmoothCurves
 public import SchemeTheory.Varieties.Defs.Product
 public import SchemeTheory.Varieties.Defs.Projective
 

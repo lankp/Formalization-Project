@@ -2,67 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/SyzygyFreeLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Mathlib.Algebra.Module.LocalizedModule.Exact
-
-public import Preliminaries.DerivedCategories.Resolution.Syzygies
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
+public import Mathlib.Algebra.Module.LocalizedModule.Exact
 public import Preliminaries.CommutativeAlgebra.Flat.FlatAtPointCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
 public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
+public import Preliminaries.CommutativeAlgebra.Flat.ShortExact
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.MvPolynomialFiber
-import Preliminaries.CommutativeAlgebra.Flat.ShortExact
-import Preliminaries.CommutativeAlgebra.RegularLocalRing.GlobalDimension
 public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The syzygies of a resolution over a polynomial ring are free near a point of flatness
+# Freeness of a syzygy near a point of flatness
 
-Let `R` be a Noetherian ring, let `P = R[x_1, …, x_n]`, let `M` be a finitely presented `P`-module
-and let `𝔮` be a prime of `P` such that `M_𝔮` is flat over `R`. This file proves that `M` has a
-resolution `⋯ → F_1 → F_0 → M → 0` by finite free `P`-modules whose `n`-th syzygy
-`K_n = ker(F_{n-1} → F_{n-2})` becomes *finite free* after inverting a single element `g ∉ 𝔮`.
-
-This is part of the proof of openness of the flat locus [StacksProject 00RC]. The map `R → P` is
-flat and every fibre `P ⊗_R κ(𝔭)` is the polynomial ring `κ(𝔭)[x_1, …, x_n]`, whose local rings
-are regular of dimension at most `n`. Over `P_𝔮` the syzygies of a finite free resolution of `M`
-are flat over `R` ([StacksProject 00HM]), so the resolution stays exact modulo `𝔭 = R ∩ 𝔮`, the
-`n`-th syzygy becomes free over the fibre ring `P_𝔮/𝔭P_𝔮`, and hence `(K_n)_𝔮` is free over
-`P_𝔮` ([StacksProject 00MH]); a finitely presented module free at a prime is free on a basic open
-neighbourhood of it.
+Let `R` be a Noetherian ring, `P = R[x_1, …, x_n]`, `M` a finite `P`-module and `𝔮` a prime of `P`
+with `M_𝔮` flat over `R`. Then `M` has a resolution by finite free `P`-modules whose `n`-th syzygy
+is free after inversion of some `g ∉ 𝔮`.
 
 ## Main results
 
-* `Module.free_localizedModule_atPrime_of_forall_shortExact`: for a family of short exact
-  sequences `0 → K (i+1) → F i → K i → 0` of finite free modules over a flat Noetherian algebra
-  `P` whose fibre ring at `𝔮` is regular local of dimension at most `n`, the module `(K n)_𝔮` is
-  free if `(K 0)_𝔮` is flat over the base.
-* `Ideal.localizationFiberPointRingEquiv`: the fibre ring `S_𝔮/𝔭S_𝔮` is the local ring of the
-  fibre `κ(𝔭) ⊗_R S` at the point cut out by `𝔮`.
-* `Module.Flat.of_forall_shortExact`: dimension shifting for flatness.
-* `IsRegularLocalRing.free_of_forall_shortExact`: the `n`-th syzygy over a regular local ring of
-  dimension at most `n` is free.
-
-The file also contains lemmas on finitely generated submodules and their localizations:
-`Submodule.exists_fg_le_localized_eq` and `Submodule.exists_fg_le_forall_localized_eq` produce one
-finitely generated submodule with prescribed localizations,
-`Submodule.exists_smul_mem_of_localized_le` turns a containment of localizations into a
-denominator, `Submodule.localized_liftQ_injective` tests injectivity of a localized quotient
-presentation, `Submodule.fg_localized_ker` makes the localized relation module finite, and
-`Module.flat_localizations_injective` together with
-`Module.eq_zero_of_forall_exists_smul_eq_zero_of_flat` says that a detecting family of
-localizations detects the elements of a flat module.
-
-## Implementation notes
-
-`Module.Flat.of_forall_shortExact` and `IsRegularLocalRing.free_of_forall_shortExact` take the
-short exact sequences as two families of maps rather than as a family of `ShortComplex`es, matching
-the syzygies `FreeResolutionData.syzygy` of a resolution, for which `K 0` is the module itself.
+* `Module.free_localizedModule_atPrime_of_forall_shortExact`: let `0 → K (i+1) → F i → K i → 0` be
+  exact with `F i` finite free over a flat Noetherian `R`-algebra whose fibre ring at `𝔮` is regular
+  of dimension at most `n`. If `(K 0)_𝔮` is flat over `R`, then `(K n)_𝔮` is free.
+* `Ideal.localizationFiberPointRingEquiv`: the ring `S_𝔮/𝔭S_𝔮` is the local ring of `κ(𝔭) ⊗_R S` at
+  the point of `𝔮`.
+* `Module.Flat.of_forall_shortExact`, `IsRegularLocalRing.free_of_forall_shortExact`: flatness of
+  all syzygies, and freeness of the `n`-th syzygy over a regular local ring of dimension at most
+  `n`.
+* `Submodule.exists_fg_le_localized_eq`, `Submodule.exists_fg_le_forall_localized_eq`: finitely
+  generated submodules with given localizations.
+* `Module.flat_localizations_injective`: families of localizations that detect the elements of a
+  flat module.
 
 ## References
 
@@ -83,8 +57,8 @@ open TensorProduct
 
 universe u
 
-/-- **Injectivity of a map reduced modulo an ideal, read on elements.** A map `u : X → Y` of
-`A`-modules becomes injective after `(A/J) ⊗[A] -` exactly when `u x ∈ JY` forces `x ∈ JX`. -/
+/-- A map `u : X → Y` of `A`-modules becomes injective after `(A/J) ⊗[A] -` if and only if
+`u x ∈ JY` forces `x ∈ JX`. -/
 theorem LinearMap.injective_lTensor_quotient_iff {A : Type*} [CommRing A] (J : Ideal A)
     {X Y : Type*} [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] (u : X →ₗ[A] Y) :
     Function.Injective (LinearMap.lTensor (A ⧸ J) u) ↔
@@ -102,19 +76,8 @@ theorem LinearMap.injective_lTensor_quotient_iff {A : Type*} [CommRing A] (J : I
     exact (TensorProduct.one_tmul_eq_zero_iff_mem_smul_top J x).mpr
       (h x ((TensorProduct.one_tmul_eq_zero_iff_mem_smul_top J _).mp ht))
 
-/-- For an `R`-algebra `A` and an ideal `I` of `R`, the `R`-submodule `IZ` of an `A`-module `Z` and
-the `A`-submodule `(IA)Z` have the same elements. -/
-@[ega "0 1.0.4" "JM = (BJ)M"]
-theorem Ideal.mem_map_smul_top_iff_mem_smul_top {R A : Type*} [CommRing R] [CommRing A]
-    [Algebra R A] (I : Ideal R) {Z : Type*} [AddCommGroup Z] [Module R Z] [Module A Z]
-    [IsScalarTower R A Z] (z : Z) :
-    z ∈ Ideal.map (algebraMap R A) I • (⊤ : Submodule A Z) ↔ z ∈ I • (⊤ : Submodule R Z) := by
-  rw [← Submodule.restrictScalars_mem R (Ideal.map (algebraMap R A) I • (⊤ : Submodule A Z)) z,
-    Ideal.smul_restrictScalars, Submodule.restrictScalars_top]
-
-/-- **The fibre of an `A`-module over an ideal of the base may be computed over the base.** For an
-`R`-algebra `A` and an ideal `I` of `R`, a map of `A`-modules becomes injective after
-`(A/IA) ⊗[A] -` exactly when it does after `(R/I) ⊗[R] -`. -/
+/-- For an `R`-algebra `A` and an ideal `I` of `R`, a map of `A`-modules becomes injective after
+`(A/IA) ⊗[A] -` if and only if it does after `(R/I) ⊗[R] -`. -/
 theorem LinearMap.injective_baseChange_quotient_iff {R A : Type*} [CommRing R] [CommRing A]
     [Algebra R A] (I : Ideal R) {X Y : Type*} [AddCommGroup X] [Module R X] [Module A X]
     [IsScalarTower R A X]
@@ -123,9 +86,22 @@ theorem LinearMap.injective_baseChange_quotient_iff {R A : Type*} [CommRing R] [
       Function.Injective (LinearMap.lTensor (R ⧸ I) (u.restrictScalars R)) := by
   rw [LinearMap.baseChange_eq_lTensor, LinearMap.injective_lTensor_quotient_iff (X := X)
       (Y := Y), LinearMap.injective_lTensor_quotient_iff (A := R) (X := X) (Y := Y)]
-  exact forall_congr' fun x =>
-    imp_congr (Ideal.mem_map_smul_top_iff_mem_smul_top I _)
-      (Ideal.mem_map_smul_top_iff_mem_smul_top I _)
+  exact forall_congr' fun x ↦
+    imp_congr (Module.Flat.mem_map_smul_top_iff I _)
+      (Module.Flat.mem_map_smul_top_iff I _)
+
+/-- If `0 → X → Y → Z → 0` is an exact sequence of `A`-modules and `Z` is flat over `R`, then
+`X/IX → Y/IY` is injective for every ideal `I` of `R`. -/
+theorem LinearMap.injective_baseChange_quotient_of_exact_of_flat {R A : Type*} [CommRing R]
+    [CommRing A] [Algebra R A] (I : Ideal R) {X Y Z : Type*} [AddCommGroup X] [Module R X]
+    [Module A X] [IsScalarTower R A X] [AddCommGroup Y] [Module R Y] [Module A Y]
+    [IsScalarTower R A Y] [AddCommGroup Z] [Module R Z] [Module A Z] [IsScalarTower R A Z]
+    [Module.Flat R Z] {u : X →ₗ[A] Y} {v : Y →ₗ[A] Z} (hu : Function.Injective u)
+    (huv : Function.Exact u v) (hv : Function.Surjective v) :
+    Function.Injective (u.baseChange (A ⧸ I.map (algebraMap R A))) :=
+  (LinearMap.injective_baseChange_quotient_iff I u).mpr <|
+    LinearMap.lTensor_injective_of_exact_of_flat (v.restrictScalars R) hv (u.restrictScalars R) hu
+      huv (R ⧸ I)
 
 namespace Ideal
 open DCAG.RegularSequence.FibrewiseLocus
@@ -144,9 +120,8 @@ def fiberRingEquivOfEq (R : Type*) {S : Type*} [CommRing R] [CommRing S] [Algebr
   subst h
   exact Ideal.quotEquivOfEq (by rw [Ideal.map_map, ← IsScalarTower.algebraMap_eq])
 
-/-- **The fibre ring at `𝔮` is the local ring of the fibre at `q̄`.** For a prime `𝔮` of `S` with
-`𝔭 = R ∩ 𝔮`, the localization of the fibre `κ(𝔭) ⊗_R S` at the point `q̄` corresponding to `𝔮` is
-the fibre ring `S_𝔮/𝔭S_𝔮`. -/
+/-- For a prime `𝔮` of `S` with `𝔭 = R ∩ 𝔮`, the localization of the fibre `κ(𝔭) ⊗_R S` at the point
+`q̄` corresponding to `𝔮` is the fibre ring `S_𝔮/𝔭S_𝔮`. -/
 noncomputable def localizationFiberPointRingEquiv (R : Type*) {S : Type*} [CommRing R]
     [CommRing S] [Algebra R S] (q : Ideal S) [q.IsPrime] :
     Localization.AtPrime (fiberPoint R q).asIdeal ≃+*
@@ -183,20 +158,10 @@ end Ideal
 
 /-! ### Localizing a module -/
 
-/-- **A localization of a free module is free.** If `g : M →ₗ[R] M'` realizes `M'` as the
-localization of `M` at `S`, `Rₛ` is the localization of `R` at `S` and `M` is free over `R`, then
-`M'` is free over `Rₛ`. -/
-theorem Module.Free.of_isLocalizedModule {R : Type*} [CommRing R] (S : Submonoid R)
-    {M M' Rₛ : Type*} [AddCommGroup M] [Module R M] [AddCommGroup M'] [Module R M']
-    [CommRing Rₛ] [Algebra R Rₛ] [IsLocalization S Rₛ] [Module Rₛ M'] [IsScalarTower R Rₛ M']
-    (g : M →ₗ[R] M') [IsLocalizedModule S g] [Module.Free R M] : Module.Free Rₛ M' :=
-  Module.Free.of_basis ((Module.Free.chooseBasis R M).ofIsLocalizedModule Rₛ S g)
-
 /-! ### Finitely generated relations and their localizations -/
 
-/-- **Finitely many relations suffice whenever their localization is finitely generated.** If the
-localization of `K ≤ F` at `T` is finitely generated, some finitely generated `L ≤ K` already has
-the same localization. -/
+/-- If the localization of `K ≤ F` at `T` is finitely generated, some finitely generated `L ≤ K`
+already has the same localization. -/
 theorem Submodule.exists_fg_le_localized_eq
     {S F : Type*} [CommRing S] [AddCommGroup F] [Module S F]
     (T : Submonoid S) (K : Submodule S F) (hK : (K.localized T).FG) :
@@ -215,9 +180,8 @@ theorem Submodule.exists_fg_le_localized_eq
     rw [Submodule.localized'_span, Submodule.localized, Submodule.localized'_eq_span, heq,
       ← Set.range_comp, show f ∘ k = Subtype.val from funext he, Subtype.range_coe]
 
-/-- **Equality of localized submodules supplies a denominator for each relation.** If the
-localization of `K` at `T` is contained in that of `L`, every `x ∈ K` has a multiple `t • x ∈ L`
-by some `t ∈ T`. -/
+/-- If the localization of `K` at `T` is contained in that of `L`, every `x ∈ K` has a multiple
+`t • x ∈ L` by some `t ∈ T`. -/
 theorem Submodule.exists_smul_mem_of_localized_le
     {S F : Type*} [CommRing S] [AddCommGroup F] [Module S F]
     (T : Submonoid S) {K L : Submodule S F}
@@ -234,8 +198,7 @@ theorem Submodule.exists_smul_mem_of_localized_le
   rw [← ht']
   exact L.smul_mem _ hy
 
-/-- **A finite family of finitely generated localizations is realized by one finite submodule.**
-If the localizations of `K ≤ F` at finitely many submonoids `T i` are finitely generated, some
+/-- If the localizations of `K ≤ F` at finitely many submonoids `T i` are finitely generated, some
 finitely generated `L ≤ K` has the same localizations. -/
 theorem Submodule.exists_fg_le_forall_localized_eq
     {S F ι : Type*} [CommRing S] [AddCommGroup F] [Module S F] [Finite ι]
@@ -249,9 +212,8 @@ theorem Submodule.exists_fg_le_forall_localized_eq
   · rw [← heq i]
     exact (Submodule.localized'gi _ _ _).gc.monotone_l (le_iSup L i)
 
-/-- **A localized quotient presentation is injective when all its remaining relations vanish.**
-For `f : F →ₗ[S] M` and `L ≤ ker f`, the localization of the induced map `F ⧸ L → M` at `T` is
-injective as soon as every element of `ker f` dies in `(F ⧸ L)` localized at `T`. -/
+/-- For `f : F →ₗ[S] M` and `L ≤ ker f`, the localization of the induced map `F ⧸ L → M` at `T` is
+injective if every element of `ker f` dies in `(F ⧸ L)` localized at `T`. -/
 theorem Submodule.localized_liftQ_injective
     {S F M : Type*} [CommRing S] [AddCommGroup F] [Module S F]
     [AddCommGroup M] [Module S M] (T : Submonoid S)
@@ -275,8 +237,8 @@ theorem Submodule.localized_liftQ_injective
   simpa only [Submonoid.smul_def, smul_zero, map_smul,
     LocalizedModule.smul'_mk, LocalizedModule.mkLinearMap_apply] using hz
 
-/-- **A finite family of localizations that jointly detects elements of a ring also jointly
-detects elements of any flat module over that ring.** -/
+/-- A finite family of localizations that jointly detects elements of a ring also jointly detects
+elements of any flat module over that ring. -/
 theorem Module.flat_localizations_injective
     {R : Type*} [CommRing R] {M : Type*} [AddCommGroup M] [Module R M]
     [Module.Flat R M] {ι : Type*} [Finite ι] (S : ι → Submonoid R)
@@ -300,8 +262,8 @@ theorem Module.flat_localizations_injective
     Localization.mk_one] using
     congrArg (LocalizedModule.equivTensorProduct (S i) M) hi
 
-/-- **Flatness and a detecting family turn locally vanishing elements into zero.** An element of a
-flat module annihilated by some member of each monoid of a detecting family is zero. -/
+/-- An element of a flat module annihilated by some member of each monoid of a detecting family is
+zero. -/
 theorem Module.eq_zero_of_forall_exists_smul_eq_zero_of_flat
     {R N ι : Type*} [CommRing R] [AddCommGroup N] [Module R N]
     [Module.Flat R N] [Finite ι] (T : ι → Submonoid R)
@@ -315,9 +277,8 @@ theorem Module.eq_zero_of_forall_exists_smul_eq_zero_of_flat
   exact (IsLocalizedModule.eq_zero_iff (T i)
     (LocalizedModule.mkLinearMap (T i) N)).mpr (hx i)
 
-/-- **Local finite presentation makes the module of localized relations finite.** If `F` is
-finitely presented over `S`, `f : F →ₗ[S] M` is surjective and `M` localized at `T` is finitely
-presented, then the localization of `ker f` at `T` is finitely generated. -/
+/-- If `F` is finitely presented over `S`, `f : F →ₗ[S] M` is surjective and `M` localized at `T` is
+finitely presented, then the localization of `ker f` at `T` is finitely generated. -/
 theorem Submodule.fg_localized_ker
     {S F M : Type*} [CommRing S] [AddCommGroup F] [Module S F]
     [Module.FinitePresentation S F] [AddCommGroup M] [Module S M]
@@ -331,10 +292,9 @@ theorem Submodule.fg_localized_ker
 
 /-! ### Dimension shifting along a family of short exact sequences -/
 
-/-- **Dimension shifting for flatness.** Let `K` and `F` be families of `R`-modules fitting into
-short exact sequences `0 → K (i+1) → F i → K i → 0`, with every `F i` flat over `R`. If `K 0` is
-flat over `R`, then every `K i` is flat over `R`. -/
-@[ega "IV 2.1.10" "special case"]
+/-- Let `K` and `F` be families of `R`-modules fitting into short exact sequences
+`0 → K (i+1) → F i → K i → 0`, with every `F i` flat over `R`. If `K 0` is flat over `R`, then every
+`K i` is flat over `R`. See also [EGA, IV 2.1.10]. -/
 theorem Module.Flat.of_forall_shortExact {R : Type*} [CommRing R] {K F : ℕ → Type*}
     [∀ i, AddCommGroup (K i)] [∀ i, Module R (K i)]
     [∀ i, AddCommGroup (F i)] [∀ i, Module R (F i)]
@@ -351,10 +311,9 @@ theorem Module.Flat.of_forall_shortExact {R : Type*} [CommRing R] {K F : ℕ →
     exact flat_of_flat_of_flat_quotient (f i) (g i) (hf i) (hfg i) (hg i)
 
 open CategoryTheory in
-/-- **The `n`-th syzygy over a regular local ring of dimension at most `n` is free.** Let `A` be a
-regular local ring with `dim A ≤ n` and let `K` and `F` be families of `A`-modules fitting into
-short exact sequences `0 → K (i+1) → F i → K i → 0` with every `F i` projective. If `K n` is a
-finite `A`-module then `K n` is free. -/
+/-- Let `A` be a regular local ring with `dim A ≤ n` and let `K` and `F` be families of `A`-modules
+fitting into short exact sequences `0 → K (i+1) → F i → K i → 0` with every `F i` projective. If
+`K n` is a finite `A`-module then `K n` is free. -/
 theorem IsRegularLocalRing.free_of_forall_shortExact {A : Type u} [CommRing A]
     [IsRegularLocalRing A] {n : ℕ} (hdim : ringKrullDim A ≤ (n : WithBot ℕ∞))
     {K F : ℕ → Type u} [∀ i, AddCommGroup (K i)] [∀ i, Module A (K i)]
@@ -364,40 +323,32 @@ theorem IsRegularLocalRing.free_of_forall_shortExact {A : Type u} [CommRing A]
     (hf : ∀ i, Function.Injective (f i)) (hfg : ∀ i, Function.Exact (f i) (g i))
     (hg : ∀ i, Function.Surjective (g i)) :
     Module.Free A (K n) := by
-  have hloc : IsLocalRing A := IsRegularLocalRing.toIsLocalRing
-  have hnoeth : IsNoetherianRing A := inferInstance
+  have : IsLocalRing A := IsRegularLocalRing.toIsLocalRing
   have hsup : (⨆ M : ModuleCat.{u} A, projectiveDimension M) = ringKrullDim A :=
     ((isRegularLocalRing_tfae (R := A)).out 3 4).mp ‹IsRegularLocalRing A›
-  have hpd : ∀ M : ModuleCat.{u} A, HasProjectiveDimensionLE M n := fun M =>
+  have hpd (M : ModuleCat.{u} A) : HasProjectiveDimensionLE M n :=
     (projectiveDimension_le_iff M n).mp
-      (le_trans (le_iSup (fun M : ModuleCat.{u} A => projectiveDimension M) M) (hsup ▸ hdim))
-  have hFproj : ∀ i, HasProjectiveDimensionLT (ModuleCat.of A (F i)) 1 := fun i =>
+      (le_trans (le_iSup (fun M : ModuleCat.{u} A ↦ projectiveDimension M) M) (hsup ▸ hdim))
+  have hFproj (i) : HasProjectiveDimensionLT (ModuleCat.of A (F i)) 1 :=
     have : Projective (ModuleCat.of A (F i)) := (IsProjective.iff_projective (F i)).mp inferInstance
     inferInstance
-  have key : ∀ i, i ≤ n → HasProjectiveDimensionLT (ModuleCat.of A (K i)) (n + 1 - i) := by
-    intro i
+  have key (i) (hi : i ≤ n) : HasProjectiveDimensionLT (ModuleCat.of A (K i)) (n + 1 - i) := by
     induction i with
-    | zero => intro _; simpa using hpd (ModuleCat.of A (K 0))
+    | zero => simpa using hpd (ModuleCat.of A (K 0))
     | succ i ih =>
-      intro hi
-      have hKi := ih (by omega)
-      have e1 : n + 1 - i = (n - i) + 1 := by omega
-      have e2 : n + 1 - (i + 1) = n - i := by omega
-      rw [e1] at hKi
+      have hKi := ih (by lia)
+      rw [show n + 1 - i = (n - i) + 1 by lia] at hKi
       have hFi : HasProjectiveDimensionLT (ModuleCat.of A (F i)) (n - i) :=
         have := hFproj i
-        hasProjectiveDimensionLT_of_ge _ 1 (n - i) (by omega)
+        hasProjectiveDimensionLT_of_ge _ 1 (n - i) (by lia)
       have hSE : (ModuleCat.shortComplexOfCompEqZero (f i) (g i)
           (by ext x; exact (hfg i).apply_apply_eq_zero x)).ShortExact :=
         ModuleCat.shortComplex_shortExact _ (hfg i) (hf i) (hg i)
-      rw [e2]
+      rw [show n + 1 - (i + 1) = n - i by lia]
       exact hSE.hasProjectiveDimensionLT_X₁ (n - i) hFi hKi
-  have h1 : HasProjectiveDimensionLT (ModuleCat.of A (K n)) 1 := by simpa using key n le_rfl
-  have : Projective (ModuleCat.of A (K n)) := inferInstance
-  have : Module.Projective A (K n) := (IsProjective.iff_projective (K n)).mpr this
+  have : HasProjectiveDimensionLT (ModuleCat.of A (K n)) 1 := by simpa using key n le_rfl
+  have : Module.Projective A (K n) := (IsProjective.iff_projective (K n)).mpr inferInstance
   exact Module.free_of_flat_of_isLocalRing
-
-/-! ### The `n`-th syzygy becomes free after localizing at a point of flatness -/
 
 section Syzygy
 
@@ -407,11 +358,33 @@ attribute [local instance] Ideal.algebraLocalizationAtPrimeUnder
 
 variable {R P : Type u} [CommRing R] [CommRing P] [Algebra R P]
 
-/-- Let `R → P` be flat with `R` and `P` Noetherian, and let `K` and `F` be families of
-`P`-modules, each carrying a compatible `R`-structure, fitting into short exact sequences
-`0 → K (i+1) → F i → K i → 0` with every `F i` finite free over `P`. Let `𝔮` be a prime of `P` with
-`K 0` flat over `R` at `𝔮`, and suppose the fibre ring `P_𝔮/𝔭P_𝔮`, `𝔭 = R ∩ 𝔮`, is regular local of
-dimension at most `n`. Then `(K n)_𝔮` is free over `P_𝔮`. -/
+/-- Let `𝔮` be a prime of `P` over `𝔭` and let `N` be a finite `P_𝔮`-module that is flat over `R`.
+If `N/𝔭N` is free over `P_𝔮/𝔭P_𝔮`, then `N` is free. -/
+private theorem free_of_free_baseChange_fiber [IsNoetherianRing R] [IsNoetherianRing P]
+    (q : Ideal P) [q.IsPrime] (N : Type u) [AddCommGroup N] [Module R N]
+    [Module (Localization.AtPrime q) N] [IsScalarTower R (Localization.AtPrime q) N]
+    [Module.Finite (Localization.AtPrime q) N] [Module.Flat R N]
+    [Module.Free (Localization.AtPrime q ⧸
+        (q.under R).map (algebraMap R (Localization.AtPrime q)))
+      ((Localization.AtPrime q ⧸ (q.under R).map (algebraMap R (Localization.AtPrime q)))
+        ⊗[Localization.AtPrime q] N)] :
+    Module.Free (Localization.AtPrime q) N := by
+  let Rp := Localization.AtPrime (q.under R)
+  rcases subsingleton_or_nontrivial N with _ | _
+  · exact .of_subsingleton _ _
+  let : Module Rp N := Module.compHom N (algebraMap Rp (Localization.AtPrime q))
+  have : IsScalarTower Rp (Localization.AtPrime q) N := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower R Rp N := .to₁₂₄ R Rp (Localization.AtPrime q) N
+  have : Module.Flat Rp N :=
+    (Module.flat_iff_of_isLocalization Rp (q.under R).primeCompl N).mpr inferInstance
+  refine (Module.Flat.free_and_flat_of_free_maximalIdeal (R := Rp) ?_).1
+  rw [Ideal.map_maximalIdeal_eq_map_under q]
+  exact .of_equiv (LinearEquiv.extendScalarsOfSurjective Ideal.Quotient.mk_surjective
+    (quotTensorEquivQuotSMul _ _))
+
+/-- Let `R → P` be a flat map of Noetherian rings and let `0 → K (i+1) → F i → K i → 0` be exact
+sequences of `P`-modules with `F i` finite free. Let `𝔮` be a prime of `P` over `𝔭` with `(K 0)_𝔮`
+flat over `R` and `P_𝔮/𝔭P_𝔮` regular of dimension at most `n`. Then `(K n)_𝔮` is free over `P_𝔮`. -/
 theorem Module.free_localizedModule_atPrime_of_forall_shortExact
     [IsNoetherianRing R] [IsNoetherianRing P] [Module.Flat R P]
     {K F : ℕ → Type u}
@@ -429,80 +402,28 @@ theorem Module.free_localizedModule_atPrime_of_forall_shortExact
       (q.under R).map (algebraMap R (Localization.AtPrime q))) ≤ (n : WithBot ℕ∞))
     (hq : Module.Flat R (LocalizedModule.AtPrime q (K 0))) :
     Module.Free (Localization.AtPrime q) (LocalizedModule.AtPrime q (K n)) := by
-  classical
-  set Lf : ∀ i, LocalizedModule.AtPrime q (K (i + 1)) →ₗ[Localization.AtPrime q]
-      LocalizedModule.AtPrime q (F i) := fun i => LocalizedModule.map q.primeCompl (f i)
-  set Lg : ∀ i, LocalizedModule.AtPrime q (F i) →ₗ[Localization.AtPrime q]
-      LocalizedModule.AtPrime q (K i) := fun i => LocalizedModule.map q.primeCompl (g i)
-  have hLf : ∀ i, Function.Injective (Lf i) := fun i =>
-    IsLocalizedModule.map_injective q.primeCompl
-      (LocalizedModule.mkLinearMap q.primeCompl (K (i + 1)))
-      (LocalizedModule.mkLinearMap q.primeCompl (F i)) (f i) (hf i)
-  have hLfg : ∀ i, Function.Exact (Lf i) (Lg i) := fun i =>
+  have := hreg
+  let f' (i : ℕ) := LocalizedModule.map q.primeCompl (f i)
+  let g' (i : ℕ) := LocalizedModule.map q.primeCompl (g i)
+  have hf' (i : ℕ) : Function.Injective (f' i) := IsLocalizedModule.map_injective q.primeCompl
+    (LocalizedModule.mkLinearMap q.primeCompl (K (i + 1)))
+    (LocalizedModule.mkLinearMap q.primeCompl (F i)) (f i) (hf i)
+  have hfg' (i : ℕ) : Function.Exact (f' i) (g' i) :=
     LocalizedModule.map_exact q.primeCompl (f i) (g i) (hfg i)
-  have hLg : ∀ i, Function.Surjective (Lg i) := fun i =>
+  have hg' (i : ℕ) : Function.Surjective (g' i) :=
     LocalizedModule.map_surjective q.primeCompl (g i) (hg i)
-  have hFfree : ∀ i, Module.Free (Localization.AtPrime q) (LocalizedModule.AtPrime q (F i)) :=
-    fun i => Module.Free.of_isLocalizedModule q.primeCompl
-      (LocalizedModule.mkLinearMap q.primeCompl (F i))
-  have hFflat : ∀ i, Module.Flat R (LocalizedModule.AtPrime q (F i)) := fun i =>
-    have : Module.Flat P (F i) := Module.Flat.of_free
+  have (i : ℕ) : Module.Free (Localization.AtPrime q) (LocalizedModule.AtPrime q (F i)) :=
+    Module.free_of_isLocalizedModule q.primeCompl (LocalizedModule.mkLinearMap q.primeCompl (F i))
+  have hF (i : ℕ) : Module.Flat R (LocalizedModule.AtPrime q (F i)) :=
     have : Module.Flat R (F i) := Module.Flat.trans R P (F i)
     Module.Flat.of_isLocalizedModule_of_tower q.primeCompl
       (LocalizedModule.mkLinearMap q.primeCompl (F i))
-  have hKflat : ∀ i, Module.Flat R (LocalizedModule.AtPrime q (K i)) :=
-    Module.Flat.of_forall_shortExact hFflat (fun i => (Lf i).restrictScalars R)
-      (fun i => (Lg i).restrictScalars R) hLf hLfg hLg hq
-  have hbcinj : ∀ i, Function.Injective (LinearMap.baseChange
-      (Localization.AtPrime q ⧸ (q.under R).map (algebraMap R (Localization.AtPrime q)))
-      (Lf i)) := by
-    intro i
-    have := hKflat i
-    rw [LinearMap.injective_baseChange_quotient_iff]
-    exact LinearMap.lTensor_injective_of_exact_of_flat ((Lg i).restrictScalars R) (hLg i)
-      ((Lf i).restrictScalars R) (hLf i) (hLfg i) (R ⧸ q.under R)
-  have hbcex : ∀ i, Function.Exact
-      (LinearMap.baseChange (Localization.AtPrime q ⧸
-        (q.under R).map (algebraMap R (Localization.AtPrime q))) (Lf i))
-      (LinearMap.baseChange (Localization.AtPrime q ⧸
-        (q.under R).map (algebraMap R (Localization.AtPrime q))) (Lg i)) := fun i =>
-    lTensor_exact _ (hLfg i) (hLg i)
-  have hbcsurj : ∀ i, Function.Surjective (LinearMap.baseChange
-      (Localization.AtPrime q ⧸ (q.under R).map (algebraMap R (Localization.AtPrime q)))
-      (Lg i)) := fun i => LinearMap.lTensor_surjective _ (hLg i)
-  have := hreg
-  have : ∀ i, Module.Free (Localization.AtPrime q) (LocalizedModule.AtPrime q (F i)) := hFfree
-  have : Module.Finite (Localization.AtPrime q) (LocalizedModule.AtPrime q (K n)) :=
-    inferInstance
-  have hfibfree : Module.Free
-      (Localization.AtPrime q ⧸ (q.under R).map (algebraMap R (Localization.AtPrime q)))
-      ((Localization.AtPrime q ⧸ (q.under R).map (algebraMap R (Localization.AtPrime q)))
-        ⊗[Localization.AtPrime q] LocalizedModule.AtPrime q (K n)) :=
-    IsRegularLocalRing.free_of_forall_shortExact hdim
-      (fun i => LinearMap.baseChange _ (Lf i)) (fun i => LinearMap.baseChange _ (Lg i))
-      hbcinj hbcex hbcsurj
-  rcases subsingleton_or_nontrivial (LocalizedModule.AtPrime q (K n)) with _ | _
-  · exact Module.Free.of_subsingleton _ _
-  let : Module (Localization.AtPrime (q.under R)) (LocalizedModule.AtPrime q (K n)) :=
-    Module.compHom _
-      (algebraMap (Localization.AtPrime (q.under R)) (Localization.AtPrime q))
-  have : IsScalarTower (Localization.AtPrime (q.under R)) (Localization.AtPrime q)
-      (LocalizedModule.AtPrime q (K n)) := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower R (Localization.AtPrime (q.under R))
-      (LocalizedModule.AtPrime q (K n)) :=
-    IsScalarTower.of_algebraMap_smul fun r x => by
-      change algebraMap (Localization.AtPrime (q.under R)) (Localization.AtPrime q)
-        (algebraMap R (Localization.AtPrime (q.under R)) r) • x = r • x
-      rw [← IsScalarTower.algebraMap_apply, IsScalarTower.algebraMap_smul]
-  have : Module.Flat (Localization.AtPrime (q.under R)) (LocalizedModule.AtPrime q (K n)) :=
-    (Module.flat_iff_of_isLocalization (Localization.AtPrime (q.under R)) (q.under R).primeCompl
-      (LocalizedModule.AtPrime q (K n))).mpr (hKflat n)
-  refine (Module.Flat.free_and_flat_of_free_maximalIdeal
-    (R := Localization.AtPrime (q.under R)) ?_).1
-  rw [Ideal.map_maximalIdeal_eq_map_under q]
-  exact Module.Free.of_equiv (LinearEquiv.extendScalarsOfSurjective
-    Ideal.Quotient.mk_surjective (quotTensorEquivQuotSMul _ _))
+  have hK := Module.Flat.of_forall_shortExact hF (fun i ↦ (f' i).restrictScalars R)
+    (fun i ↦ (g' i).restrictScalars R) hf' hfg' hg' hq
+  have := IsRegularLocalRing.free_of_forall_shortExact hdim (fun i ↦ (f' i).baseChange _)
+    (fun i ↦ (g' i).baseChange _)
+    (fun i ↦ LinearMap.injective_baseChange_quotient_of_exact_of_flat _ (hf' i) (hfg' i) (hg' i))
+    (fun i ↦ lTensor_exact _ (hfg' i) (hg' i)) (fun i ↦ LinearMap.lTensor_surjective _ (hg' i))
+  exact free_of_free_baseChange_fiber (R := R) q (LocalizedModule.AtPrime q (K n))
 
 end Syzygy
-
-end

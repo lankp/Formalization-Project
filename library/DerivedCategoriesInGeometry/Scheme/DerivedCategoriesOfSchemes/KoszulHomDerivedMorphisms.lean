@@ -2,26 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulHomDerivedMorphisms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Linear.Basic
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Homology.Koszul.AlternatingCechTotal
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Koszul
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.KoszulCechIdentification
-public import Preliminaries.MoreOnAlgebra.HomologyColimit
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom
+public import Mathlib.Algebra.Category.Grp.Ulift
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.Localization.IndexCategory
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 
 /-!
 # Morphisms in the derived category out of the Koszul system
 
-Let `A` be a commutative ring and `f` a finite family of elements of `A`. Every stage of the
-Koszul system is a bounded above complex of projective `A`-modules, so the degree-zero homology
-of its Hom complex into a complex `M` is the group of morphisms into `M` in the derived category.
-Passing to the filtered colimit over the exponent identifies the colimit of these morphism groups
-with the degree-zero homology of the total alternating Čech complex of `M`.
+Let `A` be a commutative ring and `f` a finite family in `A`. Every stage of the Koszul system is a
+bounded-above complex of projective `A`-modules. Hence the colimit of the groups of morphisms in the
+derived category from its stages to a complex `M` is the degree-zero cohomology of the total
+alternating Čech complex of `M`.
 
 ## Main definitions
 
@@ -49,8 +53,8 @@ universe u
 
 variable {A : Type u} [CommRing A]
 
-/-- The stage with exponent `e + 1` of the Koszul system, read as a cochain complex concentrated
-in nonpositive degrees. -/
+/-- The stage with exponent `e + 1` of the Koszul system as a cochain complex in nonpositive
+degrees. -/
 abbrev koszulCochain {r : ℕ} (f : Fin r → A) (e : ℕ) : CochainComplex (ModuleCat.{u} A) ℤ :=
   (Koszul.koszulIdealComplexPower f e).extend ComplexShape.embeddingDownNat
 
@@ -76,8 +80,8 @@ theorem koszulCochain_projective {r : ℕ} (f : Fin r → A) (e : ℕ) (i : ℤ)
 
 attribute [local instance] koszulCochain_projective
 
-/-- For `P` a bounded above complex of projectives, the degree-zero homology of `Hom^•(P, L)` is
-the group of morphisms from `P` to `L` in the derived category. -/
+/-- For a complex `P` of projective modules in degrees `≤ 0`, the degree-zero homology of
+`Hom^•(P, L)` is the group of morphisms from `P` to `L` in the derived category. -/
 def homologyHomComplexZeroEquiv
     (P L : CochainComplex (ModuleCat.{u} A) ℤ)
     [P.IsStrictlyLE 0] [∀ i, Projective (P.X i)] :
@@ -120,8 +124,8 @@ lemma homologyAddEquiv_naturality
         (homologyAddEquiv P L n x)) :=
   ConcreteCategory.congr_hom (homClassesMapData f g n).homologyMap_comm x
 
-/-- The comparison between morphisms out of the homotopy category and morphisms in the derived
-category is natural in both variables. -/
+/-- The identification of the morphisms between the images of complexes under `Qh` with those
+between their images under `Q` is natural in both variables. -/
 lemma homCongrQuotientCompQhIso_naturality
     {P P' L L' : CochainComplex (ModuleCat.{u} A) ℤ} (f : P' ⟶ P) (g : L ⟶ L')
     (a : DerivedCategory.Qh.obj
@@ -154,7 +158,7 @@ lemma homCongrQuotientCompQhIso_naturality
 
 /-- Transport of the naturality statement for `homologyHomComplexZeroEquiv` along the
 identification of the homology of the Hom complex with cohomology classes. -/
-lemma homologyHomComplexZeroEquiv_naturality_aux
+private lemma homologyHomComplexZeroEquiv_naturality_aux
     {P P' L L' : CochainComplex (ModuleCat.{u} A) ℤ}
     [P.IsStrictlyLE 0] [∀ i, Projective (P.X i)]
     [P'.IsStrictlyLE 0] [∀ i, Projective (P'.X i)]
@@ -188,7 +192,7 @@ lemma homologyHomComplexZeroEquiv_naturality
         DerivedCategory.Q.map g :=
   homologyHomComplexZeroEquiv_naturality_aux f g x _ (homologyAddEquiv_naturality f g 0 x)
 
-/-- The Koszul system, read as a diagram of cochain complexes. -/
+/-- The Koszul system as a diagram of cochain complexes. -/
 abbrev koszulCochainDiagram {r : ℕ} (f : Fin r → A) :
     ℕᵒᵖ ⥤ CochainComplex (ModuleCat.{u} A) ℤ :=
   (Koszul.koszulIdealComplexSystem f).diagram ⋙
@@ -277,5 +281,3 @@ def koszulDerivedHomColimitIsoCech {r : ℕ} (f : Fin r → A) :
         AddCommGrpCat.uliftFunctor.{u + 1, u})
 
 end DCAG.Koszul.Cech
-
-end

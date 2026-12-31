@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Support/FiniteType.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -21,10 +22,12 @@ public import Mathlib.Topology.Sheaves.LocallySurjective
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Support of a finite type module and its fibres
+# The stalks of a module of finite type
 
-For a finite type quasi-coherent module on a scheme, its stalk at a point is nonzero if and
-only if its fibre over the residue field at that point is nonzero.
+## Main results
+
+* `SheafOfModules.finite_stalk`: the stalk of a module of finite type on a ringed space is a finite
+  module over the stalk of the structure sheaf.
 
 ## References
 
@@ -43,8 +46,8 @@ section
 
 universe v w
 
-/-- The image of a section of a free sheaf of modules under the map classified by a finite
-family of global sections lies in the span of that family. -/
+/-- The map from a free sheaf of modules to `ℳ` given by global sections `s i` takes every section
+over `U` into the span of the `s i` over `U`. -/
 lemma free_image_mem_span {C : Type v} [Category.{w} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -52,9 +55,9 @@ lemma free_image_mem_span {C : Type v} [Category.{w} C]
     (U : Cᵒᵖ) (a : (SheafOfModules.free (R := R) I).val.obj U) :
     (M.freeHomEquiv.symm s).val.app U a ∈
       Submodule.span (M := M.val.obj U) (R.obj.obj U)
-        (Set.range (fun i => ((s i).val U : M.val.obj U))) := by
+        (Set.range (fun i ↦ ((s i).val U : M.val.obj U))) := by
   let S := Submodule.span (M := M.val.obj U) (R.obj.obj U)
-    (Set.range (fun i => ((s i).val U : M.val.obj U)))
+    (Set.range (fun i ↦ ((s i).val U : M.val.obj U)))
   let E := SheafOfModules.evaluation R U
   have : E.Additive := { map_add := by intros; rfl }
   let q : E.obj M ⟶ ModuleCat.of _ (_ ⧸ S) := ModuleCat.ofHom S.mkQ
@@ -72,9 +75,9 @@ lemma free_image_mem_span {C : Type v} [Category.{w} C]
     change S.mkQ (@SMul.smul (R.obj.obj U) (M.val.obj U) _ r ((s i).val U)) = 0
     exact (Submodule.Quotient.mk_eq_zero S).mpr
       (S.smul_mem r (Submodule.subset_span ⟨i, rfl⟩))
-  exact (Submodule.Quotient.mk_eq_zero S).mp (congrArg (fun f => f.hom a) hzero)
+  exact (Submodule.Quotient.mk_eq_zero S).mp (congrArg (fun f ↦ f.hom a) hzero)
 
-/-- An epimorphism of sheaves of modules is locally surjective on underlying abelian sheaves. -/
+/-- An epimorphism of sheaves of modules is locally surjective. -/
 lemma isLocallySurjective_toSheaf_of_epi {C : Type v} [Category.{w} C]
     {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
     [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -101,16 +104,15 @@ lemma isLocallySurjective_toSheaf_of_epi {C : Type v} [Category.{w} C]
   exact (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat
     ((SheafOfModules.toSheaf R).map f)).mpr inferInstance
 
-/-- If a section of a presheaf of modules over an open set `W` lies in the span of a family of
-sections over `W`, then its germ at a point of `W` lies in the span of the germs of that family
-over the stalk of the structure presheaf. -/
+/-- If a section over `W` lies in the span of sections `b i`, then its germ at `x` lies in the span
+of the germs of the `b i`. -/
 lemma germ_mem_span_germ {X : TopCat.{u}} {R : X.Presheaf CommRingCat.{u}}
     (M : PresheafOfModules.{u} (R ⋙ forget₂ CommRingCat RingCat.{u})) {x : X} {W : Opens X}
     (hx : x ∈ W) {ι : Type*} (b : ι → M.obj (op W)) {y : M.obj (op W)}
     (hy : y ∈ Submodule.span ↑(R.obj (op W)) (Set.range b)) :
     TopCat.Presheaf.germ M.presheaf W x hx y ∈
       Submodule.span ↑(TopCat.Presheaf.stalk R x)
-        (Set.range fun i => TopCat.Presheaf.germ M.presheaf W x hx (b i)) := by
+        (Set.range fun i ↦ TopCat.Presheaf.germ M.presheaf W x hx (b i)) := by
   induction hy using Submodule.span_induction with
   | mem z hz =>
       obtain ⟨i, rfl⟩ := hz
@@ -129,8 +131,37 @@ lemma germ_mem_span_germ {X : TopCat.{u}} {R : X.Presheaf CommRingCat.{u}}
       rw [PresheafOfModules.germ_smul]
       exact Submodule.smul_mem _ _ hz
 
-/-- The germs at `x` of a finite family of generating sections on a neighbourhood `V` of `x`
-span the stalk at `x` over the stalk of the structure sheaf. -/
+/-- Let `gs` be a finite family of sections that generates `ℱ` over `V`. Every section of `ℱ` over
+`U ≤ V` lies in the span of the family on a neighbourhood of every point of `U`. -/
+private lemma exists_map_mem_span_generators {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
+    (F : SheafOfModules.{u} ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R))
+    {x : X} {V : Opens X} (gs : (F.over V).GeneratingSections) [Finite gs.I] {U : Opens X}
+    (hUV : U ≤ V) (hxU : x ∈ U) (t : F.val.obj (op U)) :
+    ∃ (W : Opens X) (f : W ⟶ U), x ∈ W ∧
+      (F.val.presheaf.map f.op t : F.val.obj (op W)) ∈
+        Submodule.span (M := F.val.obj (op W))
+          (((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R).obj.obj (op W))
+          (Set.range fun j : gs.I ↦
+          ((gs.s j).val (op (Over.mk (homOfLE ((leOfHom f).trans hUV)))) : F.val.obj (op W))) := by
+  have := isLocallySurjective_toSheaf_of_epi gs.π
+  have hmem := Presheaf.imageSieve_mem ((Opens.grothendieckTopology X).over V)
+    ((SheafOfModules.toSheaf _).map gs.π).hom (U := op (Over.mk (homOfLE hUV))) t
+  rw [GrothendieckTopology.mem_over_iff] at hmem
+  obtain ⟨W, f, ⟨Z, g, h, ⟨a, ha⟩, _⟩, hxW⟩ := hmem x hxU
+  refine ⟨W, f, hxW, ?_⟩
+  let Wo : Over V := Over.mk (homOfLE ((leOfHom f).trans hUV))
+  let k : Wo ⟶ Z := Over.homMk h (Subsingleton.elim _ _)
+  let a' := (SheafOfModules.free (R := ((sheafCompose _
+    (forget₂ CommRingCat RingCat.{u})).obj R).over V) gs.I).val.presheaf.map k.op a
+  have key : gs.π.val.app (op Wo) a' = F.val.presheaf.map f.op t := by
+    have ha' : gs.π.val.app (op Z) a = (F.over V).val.map g.op t := ha
+    have hslice := PresheafOfModules.naturality_apply gs.π.val k.op a
+    rwa [ha', ← (F.over V).val.map_comp_apply g.op k.op t] at hslice
+  rw [← key]
+  exact free_image_mem_span gs.s (op Wo) a'
+
+/-- Let `gs` be a finite family of sections that generates `ℱ` over a neighbourhood of `x`. The
+germs of the family at `x` span the stalk. -/
 lemma span_germ_generators_eq_top {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
     (F : SheafOfModules.{u}
       ((sheafCompose _ (forget₂ CommRingCat RingCat.{u})).obj R))
@@ -140,7 +171,7 @@ lemma span_germ_generators_eq_top {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat
         ↑(TopCat.Presheaf.stalk F.val.presheaf x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier F.val x
     Submodule.span ↑(TopCat.Presheaf.stalk R.obj x)
-        (Set.range (fun j : gs.I => TopCat.Presheaf.germ F.val.presheaf V x hxV
+        (Set.range (fun j : gs.I ↦ TopCat.Presheaf.germ F.val.presheaf V x hxV
           ((gs.s j).val (op (Over.mk (𝟙 V)))))) = ⊤ := by
   let : Module ↑(TopCat.Presheaf.stalk R.obj x)
       ↑(TopCat.Presheaf.stalk F.val.presheaf x) :=
@@ -152,37 +183,23 @@ lemma span_germ_generators_eq_top {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat
   change S = ⊤
   refine top_unique fun m _ ↦ ?_
   obtain ⟨U, hUV, hxU, t, ht⟩ := TopCat.Presheaf.exists_le_germ_eq F.val.presheaf m hxV
-  have := isLocallySurjective_toSheaf_of_epi gs.π
-  have hmem := Presheaf.imageSieve_mem ((Opens.grothendieckTopology X).over V)
-    ((SheafOfModules.toSheaf _).map gs.π).hom (U := op (Over.mk (homOfLE hUV))) t
-  rw [GrothendieckTopology.mem_over_iff] at hmem
-  obtain ⟨W, f, ⟨Z, g, h, ⟨a, ha⟩, _⟩, hxW⟩ := hmem x hxU
-  have hWU : W ≤ U := leOfHom f
-  let Wo : Over V := Over.mk (homOfLE (le_trans hWU hUV))
-  let k : Wo ⟶ Z := Over.homMk h (Subsingleton.elim _ _)
-  let a' := (SheafOfModules.free (R := ((sheafCompose _
-    (forget₂ CommRingCat RingCat.{u})).obj R).over V) gs.I).val.presheaf.map k.op a
-  have key : gs.π.val.app (op Wo) a' = F.val.presheaf.map f.op t := by
-    have ha' : gs.π.val.app (op Z) a = (F.over V).val.map g.op t := ha
-    have hslice := PresheafOfModules.naturality_apply gs.π.val k.op a
-    rwa [ha', ← (F.over V).val.map_comp_apply g.op k.op t] at hslice
-  have hspan := free_image_mem_span gs.s (op Wo) a'
-  rw [key] at hspan
+  obtain ⟨W, f, hxW, hspan⟩ := exists_map_mem_span_generators R F gs hUV hxU t
+  let Wo : Over V := Over.mk (homOfLE ((leOfHom f).trans hUV))
   have hm : TopCat.Presheaf.germ F.val.presheaf W x hxW (F.val.presheaf.map f.op t) = m := by
     rwa [TopCat.Presheaf.germ_res_apply]
   have hjg : ∀ j : gs.I,
       TopCat.Presheaf.germ F.val.presheaf W x hxW ((gs.s j).val (op Wo)) = s j := fun j ↦ by
     have hj := PresheafOfModules.sections_property (gs.s j)
-      (Over.homMk (homOfLE (le_trans hWU hUV)) : Wo ⟶ Over.mk (𝟙 V)).op
+      (Over.homMk (homOfLE ((leOfHom f).trans hUV)) : Wo ⟶ Over.mk (𝟙 V)).op
     rw [← hj]
     exact TopCat.Presheaf.germ_res_apply _ _ _ _ _
   rw [← hm]
   refine Submodule.span_le.mpr ?_
-    (germ_mem_span_germ F.val hxW (fun j => (gs.s j).val (op Wo)) hspan)
+    (germ_mem_span_germ F.val hxW (fun j ↦ (gs.s j).val (op Wo)) hspan)
   rintro y ⟨j, rfl⟩
   exact Submodule.subset_span ⟨j, (hjg j).symm⟩
 
-/-- The stalk of a finite type sheaf of modules is a finite module over the stalk of the
+/-- The stalk of a module of finite type at a point is a finite module over the stalk of the
 structure sheaf. -/
 lemma finite_stalk {X : TopCat.{u}} (R : TopCat.Sheaf CommRingCat.{u} X)
     (F : SheafOfModules.{u}

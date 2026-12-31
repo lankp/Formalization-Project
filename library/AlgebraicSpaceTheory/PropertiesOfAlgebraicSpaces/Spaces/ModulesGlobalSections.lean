@@ -2,35 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulesGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.EssentiallySmallSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
-public import Mathlib.CategoryTheory.Limits.EssentiallySmall
-public import Mathlib.CategoryTheory.Sites.GlobalSections
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeFromGlobalGenerators
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.LocalGeneration
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CartesianRelations
+public import Preliminaries.ModulesOnSites.Sheaf.GrothendieckAbelianEssentiallySmall
 public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsCorepresentable
 
 /-!
-# Global sections and injectives on the small étale site of an algebraic space
-
-Let `F` be an algebraic space over a scheme `S` of a big fppf site `B`. The small étale site of
-`F` has its objects in `Type (u + 1)` and its morphisms, structure sheaf and modules at `u`. This
-file shows that, at the universe `u` of the structure rings, sheaves of abelian groups on it have
-a global-sections functor, its `𝒪_F`-modules have enough injectives, and global sections of
-`𝒪_F`-modules preserve finite limits.
+# Global sections and injective modules on the small étale site of an algebraic space
 
 ## Main results
 
-* `AlgebraicGeometry.Space.hasLimitsOfShape_op_smallEtale`: `AddCommGrpCat.{u}` has limits
-  indexed by the opposite of the small étale site.
-* `AlgebraicGeometry.Space.hasGlobalSectionsFunctor_smallEtale`: the small étale site admits a
-  global-sections functor for sheaves of abelian groups at the universe of the structure rings.
-* `AlgebraicGeometry.Space.enoughInjectives_modules`: the `𝒪_F`-modules at the universe of the
-  structure rings have enough injectives.
-* `AlgebraicGeometry.Space.preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf`:
-  global sections of those modules preserve finite limits.
+* `AlgebraicGeometry.Space.hasGlobalSectionsFunctor_smallEtale`: sheaves of abelian groups on the
+  small étale site have a functor of global sections.
+* `AlgebraicGeometry.Space.enoughInjectives_modules`: there are enough injective $𝒪_F$-modules.
+* `AlgebraicGeometry.Space.preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf`: global
+  sections of $𝒪_F$-modules preserve finite limits.
 
 ## References
 
@@ -42,6 +42,7 @@ a global-sections functor, its `𝒪_F`-modules have enough injectives, and glob
 
 open CategoryTheory CategoryTheory.Limits
 
+-- The instances of `DCAG.Cohomology.SiteModules` are tried first; their universes do not fit.
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
@@ -53,21 +54,15 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- Abelian groups at the universe of the structure rings have limits indexed by the opposite of
-the small étale site of a presheaf on the big fppf site. -/
-theorem hasLimitsOfShape_op_smallEtale :
-    HasLimitsOfShape (SmallEtale B S hS F)ᵒᵖ AddCommGrpCat.{u} :=
-  hasLimitsOfShape_of_essentiallySmall.{u} _ _
-
-/-- The small étale site admits a global-sections functor `CategoryTheory.Sheaf.Γ` for sheaves of
-abelian groups at the universe of the structure rings. -/
+/-- Sheaves of abelian groups on the small étale site of a presheaf $F$ have a functor of global
+sections. -/
 instance hasGlobalSectionsFunctor_smallEtale :
     HasGlobalSectionsFunctor (SmallEtale.topology B S hS F) AddCommGrpCat.{u} := by
-  have := hasLimitsOfShape_op_smallEtale B S hS F
+  have : HasLimitsOfShape (SmallEtale B S hS F)ᵒᵖ AddCommGrpCat.{u} :=
+    hasLimitsOfShape_of_essentiallySmall.{u} _ _
   infer_instance
 
-/-- The `𝒪_F`-modules on the small étale ringed site of an algebraic space have enough
-injectives, at the universe of the structure rings. -/
+/-- There are enough injective $𝒪_F$-modules on the small étale site of an algebraic space $F$. -/
 theorem enoughInjectives_modules (hF : IsAlgebraicSpace B S hS F) :
     EnoughInjectives (Modules.{u, u} B S hS F hF) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
@@ -77,8 +72,8 @@ theorem enoughInjectives_modules (hF : IsAlgebraicSpace B S hS F) :
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
   infer_instance
 
-/-- Global sections of `𝒪_F`-modules on the small étale ringed site of an algebraic space
-preserve finite limits, at the universe of the structure rings. -/
+/-- Global sections of $𝒪_F$-modules on the small étale site of an algebraic space $F$ preserve
+finite limits. -/
 theorem preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf
     (hF : IsAlgebraicSpace B S hS F) :
     PreservesFiniteLimits (DCAG.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}

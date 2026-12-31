@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineKernelBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
@@ -39,7 +40,8 @@ theorem generate_singleton_mem_topology {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     {c c' : SmallEtale B S hS F} (a : c' ⟶ c)
     (ha : IsSurjective B S hS (yoneda.map ((toOver B S hS F).map a))) :
     Sieve.generate (Presieve.singleton a) ∈ topology B S hS F c := by
-  have := BigFppfOver.isStableUnderBaseChange_inverseImage B S hS (@Surjective.{u})
+  have := CategoryTheory.MorphismProperty.inverseImage_isStableUnderBaseChange
+    (BigFppfOver.toScheme B S hS) (@Surjective.{u})
   refine Precoverage.generate_mem_toGrothendieck ?_
   rw [precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_singleton]
   exact B.singleton_mem_etalePrecoverage _
@@ -47,6 +49,6 @@ theorem generate_singleton_mem_topology {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
       (P := MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))).1
           ((surjective_yonedaMap_iff_surjective_pointsMap B S hS _).2 ha))
-    (etale_map B S hS F a)
+    (etale_toScheme_toOver_map B S hS F a)
 
 end AlgebraicGeometry.Space.SmallEtale

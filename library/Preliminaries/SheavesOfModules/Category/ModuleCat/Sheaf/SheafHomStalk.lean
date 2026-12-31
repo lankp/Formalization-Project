@@ -2,117 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SheafHomStalk.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomSlice
 
 /-!
 # Stalks of the sheaf of homomorphisms
 
-Let `Rc` be a sheaf of commutative rings on a topological space `X`, let `O_X = structureSheaf Rc`
-be the underlying sheaf of rings, and let `F` and `G` be `O_X`-modules. For a point `x : X` there
-is a canonical map
-`SheafHom_{O_X}(F, G)_x → Hom_{O_{X,x}}(F_x, G_x)`,
-sending the germ at `x` of a local homomorphism `φ : F|_U → G|_U` to the induced map on stalks.
-
-This file constructs that canonical map, as an `O_{X,x}`-linear map, and characterizes it by its
-effect on germs.
-
 ## Main definitions
 
-* `stalkMap φ hxU`: for `φ : F.over U ⟶ G.over U` a homomorphism of `O_U`-modules and `x ∈ U`,
-  the induced map `F_x ⟶ G_x` of stalks; `stalkLinearMap φ hxU` is the same map bundled as an
-  `O_{X,x}`-linear map.
-* `sheafHomStalkLinearMap H x`: the canonical `O_{X,x}`-linear map
-  `SheafHom_{O_X}(F, G)_x →ₗ[O_{X,x}] (F_x →ₗ[O_{X,x}] G_x)`, built from a presentation
-  `H : SheafHom Rc F G` of the internal hom
-    (`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact`).
-* `SheafHomStalkLinearEquiv Rc F G H x`: a linear equivalence from the stalk of the internal hom
-  to the module of homomorphisms of the stalks, together with the requirement that its action on
-  germs is the canonical one.
-* `appAt hWU φ`, `resLE M h`, `germAt M W x hx`: notation-level abbreviations for the
-  component of a homomorphism of `O_U`-modules at an open `W ≤ U`, for a restriction map, and
-  for a germ, spelled so that the `Rc.obj`-module structures are the ones Lean finds by
-  instance search.
-* `sheafHomStalkLinearEquivOfFinitePresentation H x`: Stacks 01CP itself — the canonical map as
-  a linear equivalence, for `F` of finite presentation.
-* `DCAG.SheafOfModules.LocalGenerators`: section-level finite-type data on a neighbourhood of
-  `x` — finitely many sections which generate locally — obtained from
-  `SheafOfModules.IsFiniteType` by `DCAG.SheafOfModules.nonempty_localGenerators`.
+* `DCAG.SheafOfModules.LocalGenerators`: finitely many sections that generate `M` near `x`.
+* `DCAG.SheafOfModules.SheafHomStalk.stalkLinearMap`: the linear map `F_x → G_x` of a morphism `F|_U
+  ⟶ G|_U`.
+* `DCAG.SheafOfModules.SheafHomStalk.sheafHomStalkLinearMap`: the linear map `Hom(F, G)_x → Hom(F_x,
+  G_x)`.
+* `DCAG.SheafOfModules.SheafHomStalk.SheafHomStalkLinearEquiv`: an isomorphism `Hom(F, G)_x ≅
+  Hom(F_x, G_x)` that agrees with the homomorphism on germs.
+* `DCAG.SheafOfModules.SheafHomStalk.sheafHomStalkLinearEquivOfFinitePresentation`: if `F` is of
+  finite presentation, then `Hom(F, G)_x ≅ Hom(F_x, G_x)`.
 
 ## Main results
 
-* `stalkMap_germ`: the defining formula `(stalkMap φ hxU) (germ_x t) = germ_x (φ t)` for a
-  section `t` over an open `W ≤ U`.
-* `sheafHomStalkLinearMap_germ`: the canonical map sends the germ of a local homomorphism and the
-  germ of a local section to the germ of the evaluation. This is the equation that appears as the
-  `germ_apply` field of `SheafHomStalkLinearEquiv`.
-* `SheafHomStalkLinearEquiv.bijective` and `SheafHomStalkLinearEquiv.ofBijective`: the two
-  directions identifying `SheafHomStalkLinearEquiv Rc F G H x` with bijectivity of the canonical
-  map. Together they reduce Stacks 01CP to the single statement
-  `Function.Bijective (sheafHomStalkLinearMap H x)`.
-
-* `injective_sheafHomStalkLinearMap_of_localGenerators`,
-  `surjective_sheafHomStalkLinearMap_of_localPresentation` and
-  `bijective_sheafHomStalkLinearMap_of_localPresentation`: **the germ-local form of Stacks 01CP.**
-  The two halves hold as soon as `F` has local generators, resp. a local presentation, *at the
-  single point `x`* — data on one neighbourhood of `x`, with no hypothesis on `F` elsewhere. That
-  is all the arguments ever use; the finiteness instances below enter only to produce that data.
-  This is the form in which 01CP applies to a complex which is strictly perfect only near `x`.
-* `injective_sheafHomStalkLinearMap` and `surjective_sheafHomStalkLinearMap`: the two halves of
-  Stacks 01CP, and `sheafHomStalkLinearEquivOfFinitePresentation` assembles them into the
-  tagged statement. Injectivity uses only that `F` is locally generated by finitely many
-  sections, and is therefore stated for `F` of finite *type*; surjectivity uses the relations as
-  well and needs finite presentation.
-
-## Implementation notes on the finiteness hypotheses
-
-The finiteness hypothesis is consumed through section-level data on a neighbourhood of `x`, in
-two strengths. `DCAG.SheafOfModules.LocalGenerators` carries finitely many sections over a
-neighbourhood of `x` together with the statement that they generate locally at every point of
-it, and `nonempty_localGenerators` (below) extracts it from Mathlib's
-`SheafOfModules.IsFiniteType` by choosing a member of the covering in
-`SheafOfModules.LocalGeneratorsData` that contains `x`. `LocalPresentation`
-(`StalkFreeCover`) additionally carries finitely many relations and the statement that they
-generate all relations locally, and `nonempty_localPresentation` extracts it from
-`SheafOfModules.IsFinitePresentation`; `LocalPresentation.toLocalGenerators` forgets the
-relations. With that data in hand both halves of 01CP are elementary germ chases, and no
-exactness statement about the stalk functor is needed.
-
-Surjectivity does need one categorical input, isolated in `exists_factor_of_epi`: in the abelian
-category of sheaves of modules an epimorphism is the cokernel of its kernel, so a map out of a
-finite free module which annihilates the kernel of the presentation factors through `F|_V`.
-
-## Implementation notes
-
-The stalk of a sheaf of modules is the filtered colimit of its groups of sections over the open
-neighbourhoods of `x`, taken in `Ab`; the `O_{X,x}`-module structure on it is Mathlib's instance
-from `Mathlib/Algebra/Category/ModuleCat/Stalk.lean`, whose characterizing property is
-`PresheafOfModules.germ_smul`. That instance is stated for a presheaf of modules over a presheaf
-of rings of the form `R ⋙ forget₂ CommRingCat RingCat`, so it is *not* found by instance search
-for a term whose type is spelled `PresheafOfModules (structureSheaf Rc).obj` (unifying the two
-would need higher-order unification). The abbreviation `commVal` retypes `M.val` in the form
-Lean can use, and `appAt`/`resLE`/`germAt` are phrased through it; this is why those abbreviations
-exist, and every statement below is spelled with them.
-
-A homomorphism `φ : F.over U ⟶ G.over U` only provides maps `F(W) → G(W)` for opens `W ≤ U`,
-while the stalk at `x` is a colimit over *all* open neighbourhoods of `x`. Rather than invoking
-cofinality of `{W | W ≤ U}` in `OpenNhds x`, the cocone `stalkCocone` is defined on all of
-`OpenNhds x` by first restricting a section over `W` to `W ⊓ U`. This is elementary and makes the
-germ formula `stalkMap_germ_inf` hold by construction; `stalkMap_germ` specializes it to `W ≤ U`,
-where `W ⊓ U = W`.
-
-Everything lives in the single universe `v` of `X : TopCat.{v}`. This is forced, not chosen:
-Mathlib's module structure on the stalk of a presheaf of modules is only available for a presheaf
-of modules valued in `ModuleCat.{v}` over a presheaf of rings valued in `RingCat.{v}` on a space
-in `TopCat.{v}`, which is also the universe in which `SheafOfModules.{v} (structureSheaf Rc)` and
-`SheafHom Rc F G` are taken.
+* `DCAG.SheafOfModules.nonempty_localGenerators`: a module of finite type has finitely many
+  generators near every point.
+* `DCAG.SheafOfModules.SheafHomStalk.sheafHomStalkLinearMap_germ`: the linear map `Hom(F, G)_x →
+  Hom(F_x, G_x)` on germs.
+* `DCAG.SheafOfModules.SheafHomStalk.injective_sheafHomStalkLinearMap`: if `F` is of finite type,
+  then `Hom(F, G)_x → Hom(F_x, G_x)` is injective.
+* `DCAG.SheafOfModules.SheafHomStalk.surjective_sheafHomStalkLinearMap`: if `F` is of finite
+  presentation, then `Hom(F, G)_x → Hom(F_x, G_x)` is surjective.
 
 ## References
 
@@ -131,10 +53,7 @@ open _root_.SheafOfModules
 
 variable {X : TopCat.{v}} {R : Sheaf (Opens.grothendieckTopology (X : Type v)) RingCat.{v}}
 
-/-- Section-level finite-type data for a sheaf of modules on a neighbourhood of a point:
-finitely many sections over a neighbourhood of `x` which generate `M` locally at every point of
-that neighbourhood. This is `DCAG.SheafOfModules.LocalPresentation` with the relations
-forgotten, and it is all that the injectivity half of Stacks 01CP consumes. -/
+/-- Finitely many sections that generate `M` near `x`. -/
 structure LocalGenerators (M : SheafOfModules.{v} R) (x : X) where
   /-- the neighbourhood on which the generating sections live -/
   nhd : Opens X
@@ -155,23 +74,21 @@ section GeneratingSections
 
 variable (M : SheafOfModules.{v} R) {U : Opens X} (σ : (M.over U).GeneratingSections)
 
-/-- A family of generating sections of `M.over U`, read as sections of `M` over `U`. This is the
-`Presentation`-free analogue of `DCAG.SheafOfModules.presGens`. -/
+/-- Generating sections of the restriction of `M` to `U`, as sections of `M` over `U`. -/
 noncomputable def genGens (k : σ.I) : ToType (M.val.obj (op U)) :=
   (σ.s k).eval (op (Over.mk (𝟙 U)))
 
+/-- The morphism from the free module of generating sections is that of `genGens`. -/
 lemma genGens_π : σ.π = freeToOver M (genGens M σ) :=
   freeHomEquiv_symm_eq_freeToOver M _
 
+/-- The morphism from the free module that `genGens` gives is an epimorphism. -/
 lemma epi_freeToOver_genGens : Epi (freeToOver M (genGens M σ)) := by
   rw [← genGens_π]; exact σ.epi
 
 end GeneratingSections
 
-/-- **Stacks Project, Tag 01BN** in the finite-type case: a sheaf of modules of finite type
-admits section-level generating data on a neighbourhood of every point. This is the finite-type
-counterpart of `DCAG.SheafOfModules.nonempty_localPresentation`, and it is what lets the
-injectivity half of Stacks 01CP be stated for `F` of finite type. -/
+/-- A module of finite type has finitely many generators near every point. -/
 theorem nonempty_localGenerators (M : SheafOfModules.{v} R) [M.IsFiniteType] (x : X) :
     Nonempty (LocalGenerators M x) := by
   classical
@@ -196,28 +113,24 @@ namespace DCAG.SheafOfModules.SheafHomStalk
 
 variable {X : TopCat.{v}} {Rc : TopCat.Sheaf CommRingCat.{v} X}
 
-/-- The underlying presheaf of modules of a sheaf of modules over the structure sheaf
-`structureSheaf Rc`, retyped as a presheaf of modules over the *commutative* presheaf of rings
-`Rc.obj`. This is the form in which Mathlib's module structures on sections and on stalks are
-found by instance search. -/
+/-- A sheaf of modules as a presheaf of modules over the presheaf of commutative rings. -/
 noncomputable abbrev commVal (M : SheafOfModules.{v} (structureSheaf Rc)) :
     PresheafOfModules.{v} (Rc.obj ⋙ forget₂ CommRingCat RingCat) := M.val
 
-/-- The stalk `O_{X,x}` at `x` of a sheaf of commutative rings. -/
+/-- The stalk `𝒪_{X, x}`. -/
 noncomputable abbrev ringStalk (Rc : TopCat.Sheaf CommRingCat.{v} X) (x : X) : CommRingCat.{v} :=
   TopCat.Presheaf.stalk (C := CommRingCat.{v}) Rc.obj x
 
-/-- The stalk `M_x` at `x` of a sheaf of modules, an abelian group carrying a canonical
-`O_{X,x}`-module structure. -/
+/-- The stalk `M_x`. -/
 noncomputable abbrev modStalk (M : SheafOfModules.{v} (structureSheaf Rc)) (x : X) : Ab.{v} :=
   TopCat.Presheaf.stalk (C := Ab.{v}) (commVal M).presheaf x
 
-/-- The restriction map of a sheaf of modules along an inclusion of opens. -/
+/-- The restriction of a section to a smaller open set. -/
 noncomputable abbrev resLE (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
     (h : W' ≤ W) (t : (commVal M).obj (op W)) : (commVal M).obj (op W') :=
   (commVal M).map (homOfLE h).op t
 
-/-- The germ at `x` of a section of a sheaf of modules. -/
+/-- The germ of a section at `x`. -/
 noncomputable abbrev germAt (M : SheafOfModules.{v} (structureSheaf Rc)) (W : Opens X) (x : X)
     (hx : x ∈ W) (t : (commVal M).obj (op W)) : modStalk M x :=
   TopCat.Presheaf.germ (C := Ab.{v}) (commVal M).presheaf W x hx t
@@ -226,39 +139,41 @@ variable {F G : SheafOfModules.{v} (structureSheaf Rc)}
 
 section Basic
 
-/-- Membership in an intersection of opens, as a declaration rather than an anonymous
-constructor. Using this keeps the membership proofs opaque, which matters because a term
-`(⟨hxW, hxU⟩ : x ∈ W ⊓ U)` is not type-correct at `rw`'s matching transparency and silently
-blocks rewriting inside `germAt`. -/
+/-- A point of `W` and `U` lies in the intersection. -/
 lemma mem_inf {x : X} {W U : Opens X} (hxW : x ∈ W) (hxU : x ∈ U) : x ∈ W ⊓ U := ⟨hxW, hxU⟩
 
+/-- Two restrictions are the restriction to the smaller open set. -/
 lemma resLE_resLE (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' W'' : Opens X}
     (h : W' ≤ W) (h' : W'' ≤ W') (t : (commVal M).obj (op W)) :
     resLE M h' (resLE M h t) = resLE M (h'.trans h) t :=
   (PresheafOfModules.map_comp_apply (commVal M) (homOfLE h).op (homOfLE h').op t).symm.trans
     (PresheafOfModules.congr_map_apply (commVal M) (Subsingleton.elim _ _) t)
 
+/-- The germ of a sum is the sum of the germs. -/
 lemma germAt_add (M : SheafOfModules.{v} (structureSheaf Rc)) {W : Opens X} {x : X}
     (hx : x ∈ W) (t t' : (commVal M).obj (op W)) :
     germAt M W x hx (t + t') = germAt M W x hx t + germAt M W x hx t' :=
   map_add _ _ _
 
+/-- The germ of zero is zero. -/
 lemma germAt_zero (M : SheafOfModules.{v} (structureSheaf Rc)) {W : Opens X} {x : X}
     (hx : x ∈ W) : germAt M W x hx 0 = 0 :=
   map_zero _
 
+/-- The germ of a restriction is that of the section. -/
 @[simp]
 lemma germAt_resLE (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X} {x : X}
     (h : W' ≤ W) (hx : x ∈ W') (t : (commVal M).obj (op W)) :
     germAt M W' x hx (resLE M h t) = germAt M W x (h hx) t :=
   TopCat.Presheaf.germ_res_apply (commVal M).presheaf (homOfLE h) x hx t
 
+/-- The germ of `r • t` is the product of the germs. -/
 lemma germAt_smul (M : SheafOfModules.{v} (structureSheaf Rc)) {W : Opens X} {x : X}
     (hx : x ∈ W) (r : Rc.obj.obj (op W)) (t : (commVal M).obj (op W)) :
     germAt M W x hx (r • t) = TopCat.Presheaf.germ Rc.obj W x hx r • germAt M W x hx t :=
   PresheafOfModules.germ_smul (commVal M) x W hx r t
 
-/-- Every element of a stalk is the germ of a section over some open neighbourhood. -/
+/-- Every element of a stalk is a germ. -/
 lemma exists_germ_eq (M : SheafOfModules.{v} (structureSheaf Rc)) {x : X} (m : modStalk M x) :
     ∃ (W : Opens X) (hx : x ∈ W) (t : (commVal M).obj (op W)), germAt M W x hx t = m :=
   TopCat.Presheaf.exists_germ_eq (commVal M).presheaf m
@@ -267,27 +182,23 @@ end Basic
 
 section Components
 
-/-- The component at an open `W ≤ U` of a homomorphism `φ : F|_U ⟶ G|_U` of `O_U`-modules, as a
-map from the sections of `F` over `W` to the sections of `G` over `W`. The site of `F.over U` is
-the over-category `Over U`, so this is literally the component of `φ.val` at the object
-`Over.mk (homOfLE hWU)`; the point of the abbreviation is that its source and target are spelled
-through `commVal`, which is what makes the `Rc.obj`-module structures available. -/
+/-- The value over `W ⊆ U` of a morphism `F|_U ⟶ G|_U`. -/
 noncomputable def appAt {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U)
     (t : (commVal (Rc := Rc) F).obj (op W)) : (commVal (Rc := Rc) G).obj (op W) :=
   φ.val.app (op (Over.mk (homOfLE hWU))) t
 
+/-- The map `appAt` is linear. -/
 lemma appAt_smul {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U)
     (r : Rc.obj.obj (op W)) (t : (commVal (Rc := Rc) F).obj (op W)) :
     appAt hWU φ (r • t) = r • appAt hWU φ t :=
   (φ.val.app (op (Over.mk (homOfLE hWU)))).hom.map_smul r t
 
-/-- The components of a sum of homomorphisms are the sums of the components. -/
+/-- The map `appAt` of a sum of morphisms is the sum of the maps. -/
 lemma appAt_add_hom {U W : Opens X} (hWU : W ≤ U) (φ ψ : F.over U ⟶ G.over U)
     (t : (commVal (Rc := Rc) F).obj (op W)) :
     appAt hWU (φ + ψ) t = appAt hWU φ t + appAt hWU ψ t := rfl
 
-/-- Naturality of the components: the component at `W' ≤ U` applied to a restricted section is
-the restriction of the component at `W ≤ U`. -/
+/-- The map `appAt` commutes with restriction. -/
 lemma appAt_res {U W W' : Opens X} (hWU : W ≤ U) (hW'W : W' ≤ W)
     (φ : F.over U ⟶ G.over U) (t : (commVal (Rc := Rc) F).obj (op W)) :
     appAt (hW'W.trans hWU) φ (resLE F hW'W t) = resLE G hW'W (appAt hWU φ t) :=
@@ -296,17 +207,14 @@ lemma appAt_res {U W W' : Opens X} (hWU : W ≤ U) (hW'W : W' ≤ W)
     (X := op (Over.mk (homOfLE hWU) : Over U))
     (op (Over.homMk (homOfLE hW'W))) t
 
-/-- Shrinking the open set on which a section is taken does not change the germ of the value of
-a component of `φ`. -/
+/-- The germ of the value of a morphism does not depend on the open set. -/
 lemma germ_appAt {x : X} {U W W' : Opens X} (hWU : W ≤ U) (hW'W : W' ≤ W)
     (hxW' : x ∈ W') (φ : F.over U ⟶ G.over U) (t : (commVal (Rc := Rc) F).obj (op W)) :
     germAt G W' x hxW' (appAt (hW'W.trans hWU) φ (resLE F hW'W t))
       = germAt G W x (hW'W hxW') (appAt hWU φ t) := by
   rw [appAt_res hWU hW'W φ t, germAt_resLE]
 
-/-- The cocone compatibility underlying `stalkCocone`: restricting a section from `W` to
-`W' ≤ W` before applying the component of `φ` over the intersection with `U` does not change the
-resulting germ. -/
+/-- The germ of the value of a morphism on a restriction to `W' ∩ U` does not depend on `W'`. -/
 lemma germ_appAt_res_inf {x : X} {U W W' : Opens X} (hle : W' ≤ W) (hxW' : x ∈ W')
     (hxU : x ∈ U) (φ : F.over U ⟶ G.over U) (t : (commVal (Rc := Rc) F).obj (op W)) :
     germAt G (W' ⊓ U) x (mem_inf hxW' hxU)
@@ -321,8 +229,7 @@ end Components
 
 section StalkMap
 
-/-- The component at an open neighbourhood `W` of `x` of the cocone defining `stalkMap`: restrict
-a section of `F` over `W` to `W ⊓ U`, apply the component of `φ` there, and take the germ. -/
+/-- The map `F(W) → G_x` that sends `t` to the germ of `φ(t)`. -/
 noncomputable def stalkCoconeApp {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U)
     (W : (OpenNhds x)ᵒᵖ) :
     ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) F).presheaf).obj W ⟶ modStalk G x :=
@@ -331,8 +238,7 @@ noncomputable def stalkCoconeApp {U : Opens X} (φ : F.over U ⟶ G.over U) {x :
       (a := W.unop.1) (b := U)))))) ≫
     TopCat.Presheaf.germ (commVal (Rc := Rc) G).presheaf (W.unop.1 ⊓ U) x (mem_inf W.unop.2 hxU)
 
-/-- The cocone on the diagram computing `F_x`, with vertex `G_x`, induced by a homomorphism
-`φ : F|_U ⟶ G|_U` and a point `x ∈ U`. -/
+/-- The maps `stalkCoconeApp`, as a cocone. -/
 noncomputable def stalkCocone {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U) :
     Cocone ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) F).presheaf) where
   pt := modStalk G x
@@ -343,13 +249,12 @@ noncomputable def stalkCocone {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X}
         ext t
         exact germ_appAt_res_inf f.unop.le W'.unop.2 hxU φ t }
 
-/-- The map on stalks at `x` induced by a homomorphism `φ : F|_U ⟶ G|_U` of `O_U`-modules, for a
-point `x ∈ U`. -/
+/-- The homomorphism of groups `F_x → G_x` of a morphism `F|_U ⟶ G|_U`. -/
 noncomputable def stalkMap {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U) :
     modStalk F x ⟶ modStalk G x :=
   colimit.desc _ (stalkCocone φ hxU)
 
-/-- The defining formula for `stalkMap`, valid for an arbitrary open neighbourhood `W` of `x`. -/
+/-- The homomorphism `stalkMap` on the germ of a section over any neighbourhood. -/
 lemma stalkMap_germ_inf {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U)
     (W : Opens X) (hxW : x ∈ W) (t : (commVal (Rc := Rc) F).obj (op W)) :
     stalkMap φ hxU (germAt F W x hxW t) =
@@ -357,15 +262,14 @@ lemma stalkMap_germ_inf {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU 
         (appAt (inf_le_right : W ⊓ U ≤ U) φ (resLE F (inf_le_left : W ⊓ U ≤ W) t)) :=
   ConcreteCategory.congr_hom (colimit.ι_desc (stalkCocone φ hxU) (op (⟨W, hxW⟩ : OpenNhds x))) t
 
-/-- The germ formula for `stalkMap` over an open `W ≤ U`: the germ of a section `t` is sent to
-the germ of `φ` applied to `t`. -/
+/-- The homomorphism `stalkMap` sends the germ of `t` to that of `φ(t)`. -/
 lemma stalkMap_germ {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U)
     {W : Opens X} (hWU : W ≤ U) (hxW : x ∈ W) (t : (commVal (Rc := Rc) F).obj (op W)) :
     stalkMap φ hxU (germAt F W x hxW t) = germAt G W x hxW (appAt hWU φ t) := by
   rw [stalkMap_germ_inf]
   exact germ_appAt hWU (inf_le_left : W ⊓ U ≤ W) (mem_inf hxW hxU) φ t
 
-/-- Two `O_{X,x}`-linear maps out of the stalk `F_x` agree as soon as they agree on germs. -/
+/-- Two linear maps out of `F_x` are equal if they agree on germs. -/
 lemma linearMap_ext {x : X} {ψ₁ ψ₂ : modStalk F x →ₗ[ringStalk Rc x] modStalk G x}
     (h : ∀ (W : Opens X) (hxW : x ∈ W) (t : (commVal (Rc := Rc) F).obj (op W)),
       ψ₁ (germAt F W x hxW t) = ψ₂ (germAt F W x hxW t)) :
@@ -374,13 +278,12 @@ lemma linearMap_ext {x : X} {ψ₁ ψ₂ : modStalk F x →ₗ[ringStalk Rc x] m
   obtain ⟨W, hxW, t, rfl⟩ := exists_germ_eq F m
   exact h W hxW t
 
-/-- `stalkMap φ hxU` is `O_{X,x}`-linear. -/
+/-- The homomorphism `stalkMap` is linear. -/
 lemma stalkMap_smul {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U)
     (r : ringStalk Rc x) (m : modStalk F x) :
     stalkMap φ hxU (r • m) = r • stalkMap φ hxU m := by
   obtain ⟨V, hxV, r₀, rfl⟩ := TopCat.Presheaf.exists_germ_eq Rc.obj r
   obtain ⟨W, hxW, t, rfl⟩ := exists_germ_eq F m
-  -- Move both representatives onto the common open `V ⊓ W ⊓ U`.
   have hZV : V ⊓ W ⊓ U ≤ V := le_trans inf_le_left inf_le_left
   have hZW : V ⊓ W ⊓ U ≤ W := le_trans inf_le_left inf_le_right
   have hZU : V ⊓ W ⊓ U ≤ U := inf_le_right
@@ -390,34 +293,32 @@ lemma stalkMap_smul {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x 
     ← germAt_smul F hxZ (Rc.obj.map (homOfLE hZV).op r₀) (resLE F hZW t),
     stalkMap_germ φ hxU hZU hxZ, appAt_smul, germAt_smul]
 
-/-- The map on stalks induced by `φ : F|_U ⟶ G|_U`, bundled as an `O_{X,x}`-linear map. -/
+/-- The linear map `F_x → G_x` of a morphism `F|_U ⟶ G|_U`. -/
 noncomputable def stalkLinearMap {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U) :
     modStalk F x →ₗ[ringStalk Rc x] modStalk G x where
   toFun := stalkMap φ hxU
   map_add' := map_add _
   map_smul' := stalkMap_smul φ hxU
 
+/-- The linear map `stalkLinearMap` is `stalkMap`. -/
 @[simp]
 lemma stalkLinearMap_apply {U : Opens X} (φ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U)
     (m : modStalk F x) : stalkLinearMap φ hxU m = stalkMap φ hxU m := rfl
 
-/-- `stalkLinearMap` is additive in the homomorphism. -/
+/-- The linear map `stalkLinearMap` of a sum of morphisms is the sum. -/
 lemma stalkLinearMap_add {U : Opens X} (φ ψ : F.over U ⟶ G.over U) {x : X} (hxU : x ∈ U) :
     stalkLinearMap (φ + ψ) hxU = stalkLinearMap φ hxU + stalkLinearMap ψ hxU := by
   refine linearMap_ext fun W hxW t ↦ ?_
   rw [stalkLinearMap_apply, LinearMap.add_apply, stalkLinearMap_apply, stalkLinearMap_apply,
     stalkMap_germ_inf, stalkMap_germ_inf, stalkMap_germ_inf, appAt_add_hom, germAt_add]
 
-/-- Restricting a homomorphism to a smaller open set does not change the induced map on stalks:
-this is the compatibility making `stalkLinearMap` descend to the stalk of the internal hom. -/
+/-- The linear map on stalks of the restriction of a morphism is that of the morphism. -/
 lemma stalkLinearMap_restrict (H : SheafHom Rc F G) {x : X} {U V : Opens X} (hVU : V ≤ U)
     (hxV : x ∈ V) (s : H.obj.val.obj (op U)) :
     stalkLinearMap (H.sectionsEquiv V (H.obj.val.map (homOfLE hVU).op s)) hxV
       = stalkLinearMap (H.sectionsEquiv U s) (hVU hxV) := by
   refine linearMap_ext fun W hxW t ↦ ?_
   rw [stalkLinearMap_apply, stalkLinearMap_apply, stalkMap_germ_inf, stalkMap_germ_inf]
-  -- `H.restrict_natural` identifies the two components over `W ⊓ V`, after which the germs
-  -- agree because `W ⊓ V ≤ W ⊓ U`.
   have key : appAt (inf_le_right : W ⊓ V ≤ V)
         (H.sectionsEquiv V (H.obj.val.map (homOfLE hVU).op s)) (resLE F inf_le_left t)
       = appAt ((inf_le_right : W ⊓ V ≤ V).trans hVU) (H.sectionsEquiv U s)
@@ -433,9 +334,7 @@ end StalkMap
 
 section SheafHomStalk
 
-/-- The component at an open neighbourhood `U` of `x` of the cocone defining
-`sheafHomStalkLinearMap`: a section of the internal hom over `U` is a homomorphism
-`F|_U ⟶ G|_U`, which induces an `O_{X,x}`-linear map `F_x →ₗ G_x`. -/
+/-- The map from the sections of `Hom(F, G)` over `U` to `Hom(F_x, G_x)`. -/
 noncomputable def sheafHomCoconeApp (H : SheafHom Rc F G) {x : X} (U : (OpenNhds x)ᵒᵖ) :
     ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) H.obj).presheaf).obj U ⟶
       AddCommGrpCat.of (modStalk F x →ₗ[ringStalk Rc x] modStalk G x) :=
@@ -444,8 +343,7 @@ noncomputable def sheafHomCoconeApp (H : SheafHom Rc F G) {x : X} (U : (OpenNhds
     (fun s s' ↦ (congrArg (fun φ ↦ stalkLinearMap φ U.unop.2)
       ((H.sectionsEquiv U.unop.1).map_add s s')).trans (stalkLinearMap_add _ _ U.unop.2)))
 
-/-- The cocone on the diagram computing the stalk of the internal hom, with vertex the module of
-`O_{X,x}`-linear maps `F_x →ₗ G_x`. -/
+/-- The maps `sheafHomCoconeApp`, as a cocone. -/
 noncomputable def sheafHomCocone (H : SheafHom Rc F G) (x : X) :
     Cocone ((OpenNhds.inclusion x).op ⋙ (commVal (Rc := Rc) H.obj).presheaf) where
   pt := AddCommGrpCat.of (modStalk F x →ₗ[ringStalk Rc x] modStalk G x)
@@ -456,20 +354,19 @@ noncomputable def sheafHomCocone (H : SheafHom Rc F G) (x : X) :
         ext s
         exact stalkLinearMap_restrict H f.unop.le V.unop.2 s }
 
-/-- The canonical additive map from the stalk at `x` of the internal hom
-`SheafHom_{O_X}(F, G)` to the module of `O_{X,x}`-linear maps `F_x →ₗ G_x`. -/
+/-- The homomorphism of groups `Hom(F, G)_x → Hom(F_x, G_x)`. -/
 noncomputable def sheafHomStalkMap (H : SheafHom Rc F G) (x : X) :
     modStalk H.obj x ⟶ AddCommGrpCat.of (modStalk F x →ₗ[ringStalk Rc x] modStalk G x) :=
   colimit.desc _ (sheafHomCocone H x)
 
-/-- The canonical map sends the germ of a local homomorphism to the induced map on stalks. -/
+/-- The homomorphism `sheafHomStalkMap` sends the germ of a morphism to the linear map on stalks. -/
 lemma sheafHomStalkMap_germ (H : SheafHom Rc F G) {x : X} (U : Opens X) (hxU : x ∈ U)
     (s : H.obj.val.obj (op U)) :
     sheafHomStalkMap H x (germAt H.obj U x hxU s) = stalkLinearMap (H.sectionsEquiv U s) hxU :=
   ConcreteCategory.congr_hom
     (colimit.ι_desc (sheafHomCocone H x) (op (⟨U, hxU⟩ : OpenNhds x))) s
 
-/-- The canonical map is `O_{X,x}`-linear. -/
+/-- The homomorphism `sheafHomStalkMap` is linear. -/
 lemma sheafHomStalkMap_smul (H : SheafHom Rc F G) (x : X) (r : ringStalk Rc x)
     (σ : modStalk H.obj x) :
     sheafHomStalkMap H x (r • σ) = r • sheafHomStalkMap H x σ := by
@@ -482,7 +379,6 @@ lemma sheafHomStalkMap_smul (H : SheafHom Rc F G) (x : X) (r : ringStalk Rc x)
     ← germAt_resLE H.obj hZU hxZ s, sheafHomStalkMap_germ H (V ⊓ U) hxZ (resLE H.obj hZU s),
     ← germAt_smul H.obj hxZ (Rc.obj.map (homOfLE hZV).op r₀) (resLE H.obj hZU s),
     sheafHomStalkMap_germ H (V ⊓ U) hxZ]
-  -- Compare the two `O_{X,x}`-linear maps on germs, using `H.smul_natural`.
   refine linearMap_ext fun W hxW t ↦ ?_
   rw [stalkLinearMap_apply, LinearMap.smul_apply, stalkLinearMap_apply,
     stalkMap_germ_inf, stalkMap_germ_inf]
@@ -498,9 +394,7 @@ lemma sheafHomStalkMap_smul (H : SheafHom Rc F G) (x : X) (r : ringStalk Rc x)
     germAt_smul, ← TopCat.Presheaf.germ_res_apply Rc.obj
       (homOfLE (inf_le_right : W ⊓ (V ⊓ U) ≤ V ⊓ U)) x (mem_inf hxW hxZ)]
 
-/-- **The canonical map of Stacks 01CP.** The `O_{X,x}`-linear map from the stalk at `x` of the
-internal hom `SheafHom_{O_X}(F, G)` to the module of `O_{X,x}`-linear maps `F_x →ₗ G_x`, sending
-the germ of a local homomorphism to the induced map on stalks. -/
+/-- The linear map `Hom(F, G)_x → Hom(F_x, G_x)`. -/
 noncomputable def sheafHomStalkLinearMap (H : SheafHom Rc F G) (x : X) :
     modStalk H.obj x →ₗ[ringStalk Rc x]
       (modStalk F x →ₗ[ringStalk Rc x] modStalk G x) where
@@ -508,9 +402,7 @@ noncomputable def sheafHomStalkLinearMap (H : SheafHom Rc F G) (x : X) :
   map_add' := map_add _
   map_smul' := sheafHomStalkMap_smul H x
 
-/-- The germ formula characterizing the canonical map: the germ of a local homomorphism `s` and
-the germ of a local section `t`, both taken over the same open `U`, are sent to the germ of the
-evaluation of `s` on `t`. -/
+/-- The linear map `Hom(F, G)_x → Hom(F_x, G_x)` on germs. -/
 lemma sheafHomStalkLinearMap_germ (H : SheafHom Rc F G) {x : X} (U : Opens X) (hxU : x ∈ U)
     (s : H.obj.val.obj (op U)) (t : (commVal (Rc := Rc) F).obj (op U)) :
     sheafHomStalkLinearMap H x (germAt H.obj U x hxU s) (germAt F U x hxU t)
@@ -519,8 +411,7 @@ lemma sheafHomStalkLinearMap_germ (H : SheafHom Rc F G) {x : X} (U : Opens X) (h
   rw [sheafHomStalkMap_germ H U hxU s, stalkLinearMap_apply,
     stalkMap_germ (H.sectionsEquiv U s) hxU le_rfl hxU t]
 
-/-- The component at `U` of a homomorphism of `O_U`-modules, written with the identity of `U`
-rather than `homOfLE le_rfl`. -/
+/-- The value over `U` of a morphism `F|_U ⟶ G|_U`. -/
 lemma app_id {U : Opens X} (φ : F.over U ⟶ G.over U) (t : (commVal (Rc := Rc) F).obj (op U)) :
     φ.val.app (op (Over.mk (𝟙 U))) t = appAt le_rfl φ t := rfl
 
@@ -528,11 +419,7 @@ end SheafHomStalk
 
 section Equiv
 
-/-- A canonical linear equivalence from the stalk of the internal hom `SheafHom_{O_X}(F, G)` to
-the module of `O_{X,x}`-linear maps `F_x →ₗ G_x`. The second field specifies the equivalence on
-germs, which by `sheafHomStalkLinearMap_unique` forces it to be the canonical map
-`sheafHomStalkLinearMap H x`; so this structure asserts that *the canonical map* is an
-isomorphism, not merely that its source and target are isomorphic. -/
+/-- An isomorphism `Hom(F, G)_x ≅ Hom(F_x, G_x)` that agrees with the homomorphism on germs. -/
 structure SheafHomStalkLinearEquiv (Rc : TopCat.Sheaf CommRingCat.{v} X)
     (F G : SheafOfModules.{v} (structureSheaf Rc)) (H : SheafHom Rc F G) (x : X) where
   /-- The isomorphism from the stalk of the internal hom to the module of linear maps between
@@ -550,9 +437,7 @@ namespace SheafHomStalkLinearEquiv
 
 variable {H : SheafHom Rc F G} {x : X}
 
-/-- Conversely, bijectivity of the canonical map produces a `SheafHomStalkLinearEquiv`. Together
-with `SheafHomStalkLinearEquiv.bijective` this reduces Stacks 01CP to the statement that the
-canonical map `sheafHomStalkLinearMap H x` is bijective. -/
+/-- The isomorphism `Hom(F, G)_x ≅ Hom(F_x, G_x)` if the linear map is bijective. -/
 noncomputable def ofBijective (H : SheafHom Rc F G) (x : X)
     (hb : Function.Bijective (sheafHomStalkLinearMap H x)) :
     SheafHomStalkLinearEquiv Rc F G H x where
@@ -581,35 +466,32 @@ between the two spellings of restriction and germ.
 -/
 
 open DCAG.SheafOfModules in
-/-- The `≤`-indexed restriction of this file is `StalkFreeCover`'s hom-indexed one. -/
+/-- The restrictions `resLE` and `res` agree. -/
 lemma resLE_eq_res (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
     (h : W' ≤ W) (t : (commVal M).obj (op W)) :
     resLE M h t = res M (homOfLE h) t := rfl
 
 open DCAG.SheafOfModules in
-/-- The germ of this file is `StalkFreeCover`'s germ. -/
+/-- The germs `germAt` and `germ` agree. -/
 lemma germAt_eq_germ (M : SheafOfModules.{v} (structureSheaf Rc)) (W : Opens X) (x : X)
     (hx : x ∈ W) (t : (commVal M).obj (op W)) :
     germAt M W x hx t = germ M x hx t := rfl
 
-/-- `germAt_smul` with the scalar spelled in `(structureSheaf Rc).obj`, which is the spelling
-produced by `StalkFreeCover`'s section-level lemmas. The conclusion still uses the `CommRingCat`
-stalk, because that is the ring `modStalk` is a module over. -/
+/-- The statement of `germAt_smul` for the structure sheaf as a sheaf of rings. -/
 lemma germAt_smul_ring (M : SheafOfModules.{v} (structureSheaf Rc)) {W : Opens X} {x : X}
     (hx : x ∈ W) (a : (structureSheaf Rc).obj.obj (op W)) (t : M.val.obj (op W)) :
     germAt M W x hx (a • t)
       = TopCat.Presheaf.germ (C := CommRingCat.{v}) Rc.obj W x hx a • germAt M W x hx t :=
   PresheafOfModules.germ_smul (commVal M) x W hx a t
 
+/-- The germ of a finite sum is the sum of the germs. -/
 lemma germAt_sum (M : SheafOfModules.{v} (structureSheaf Rc)) {W : Opens X} {x : X}
     (hx : x ∈ W) {ι : Type*} (u : Finset ι) (m : ι → (commVal M).obj (op W)) :
     germAt M W x hx (∑ i ∈ u, m i) = ∑ i ∈ u, germAt M W x hx (m i) :=
   map_sum (TopCat.Presheaf.germ (C := Ab.{v}) (commVal M).presheaf W x hx).hom m u
 
 open DCAG.SheafOfModules in
-/-- A section of a sheaf of modules which vanishes locally vanishes. This is the module-level
-counterpart of `StalkFreeCover`'s `eq_zero_of_locally_zero`, which is stated for the structure
-sheaf. -/
+/-- A section of a module that is locally zero is zero. -/
 lemma eq_zero_of_locally_zero_mod (M : SheafOfModules.{v} (structureSheaf Rc)) {V : Opens X}
     (m : M.val.obj (op V))
     (hm : ∀ y ∈ V, ∃ (W : Opens X) (h : W ⟶ V), y ∈ W ∧ res M h m = 0) : m = 0 := by
@@ -623,7 +505,7 @@ lemma eq_zero_of_locally_zero_mod (M : SheafOfModules.{v} (structureSheaf Rc)) {
     _ = TopCat.Presheaf.germ (C := Ab.{v}) (commVal M).presheaf V y hy 0 :=
         (germAt_zero M hy).symm
 
-/-- A morphism of sheaves of modules all of whose components vanish on all sections is zero. -/
+/-- A morphism that is zero on sections is zero. -/
 lemma hom_eq_zero_of_app_eq_zero {C' : Type u'} [Category.{v} C']
     {J' : GrothendieckTopology C'} {S : CategoryTheory.Sheaf J' RingCat.{v}}
     {A B : SheafOfModules.{v} S} (ψ : A ⟶ B)
@@ -636,42 +518,38 @@ section LocalPresentationStalk
 
 open DCAG.SheafOfModules
 
-/-- Normalise a restriction along an arbitrary hom of opens to the `≤`-indexed one. -/
+/-- The restrictions `res` and `resLE` agree. -/
 lemma res_eq_resLE (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
     (f : W' ⟶ W) (t : (commVal M).obj (op W)) : res M f t = resLE M f.le t :=
   M.val.congr_map_apply (Subsingleton.elim _ _) t
 
-/-- Restriction along two (necessarily equal) inclusions of opens agrees. -/
-private lemma res_eq_res_aux (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
+/-- The restriction depends only on the open sets. -/
+lemma res_eq_res (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
     (f f' : W' ⟶ W) (m : (commVal M).obj (op W)) : res M f m = res M f' m :=
   (res_eq_resLE M f m).trans (res_eq_resLE M f' m).symm
 
-/-- Normalise a restriction of the structure sheaf along an arbitrary hom of opens. -/
+/-- The restriction of sections of the structure sheaf depends only on the open sets. -/
 lemma resR_eq_resRLE {W W' : Opens X} (f f' : W' ⟶ W)
     (a : (structureSheaf Rc).obj.obj (op W)) :
     resR (structureSheaf Rc) f a = resR (structureSheaf Rc) f' a :=
   congrArg (fun h ↦ (structureSheaf Rc).obj.map h a) (Subsingleton.elim _ _)
 
-/-- The component of `φ` at `W ≤ U` with source and target spelled through `M.val`, so that the
-scalars are the `(structureSheaf Rc)`-spelled ones that `StalkFreeCover`'s section-level lemmas
-produce. This is the same function as `appAt` (`appAtR_eq_appAt` is `rfl`); the duplication is
-forced, not chosen, because the `Rc.obj`-module structure and the
-`(structureSheaf Rc).obj`-module structure on a group of sections are definitionally the same
-term but are each found by instance search only at their own spelling. `appAt` carries the
-`Rc.obj` spelling, which is what the stalk's module structure needs; `appAtR` carries the
-`RingCat` spelling, which is what the local-presentation data speaks. -/
+/-- The map `appAt` on the sections of the sheaves. -/
 noncomputable def appAtR {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U)
     (t : F.val.obj (op W)) : G.val.obj (op W) :=
   φ.val.app (op (Over.mk (homOfLE hWU))) t
 
+/-- The maps `appAtR` and `appAt` agree. -/
 lemma appAtR_eq_appAt {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U)
     (t : F.val.obj (op W)) : appAtR hWU φ t = appAt hWU φ t := rfl
 
+/-- The map `appAtR` is linear. -/
 lemma appAtR_smul {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U)
     (r : (structureSheaf Rc).obj.obj (op W)) (t : F.val.obj (op W)) :
     appAtR hWU φ (r • t) = r • appAtR hWU φ t :=
   appAt_smul hWU φ r t
 
+/-- The map `appAtR` commutes with finite sums. -/
 lemma appAtR_sum {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U) {ι : Type*}
     (u : Finset ι) (m : ι → F.val.obj (op W)) :
     appAtR hWU φ (∑ i ∈ u, m i) = ∑ i ∈ u, appAtR hWU φ (m i) :=
@@ -679,7 +557,7 @@ lemma appAtR_sum {U W : Opens X} (hWU : W ≤ U) (φ : F.over U ⟶ G.over U) {�
 
 variable {x : X}
 
-/-- The germs at `x` of the generators of a local presentation span the stalk. -/
+/-- The germs of generators near `x` generate the stalk. -/
 lemma exists_coeffs_germAt (LP : LocalPresentation F x) (m : modStalk F x) :
     ∃ c : LP.Gen → ringStalk Rc x,
       m = ∑ k : LP.Gen, c k • germAt F LP.nhd x LP.mem_nhd (LP.gens k) := by
@@ -702,8 +580,7 @@ lemma exists_coeffs_germAt (LP : LocalPresentation F x) (m : modStalk F x) :
         refine Finset.sum_congr rfl fun k _ ↦ ?_
         rw [res_eq_resLE, germAt_smul_ring, germAt_resLE]
 
-/-- Two linear maps out of the stalk agree as soon as they agree on the germs of the generators
-of a local presentation. -/
+/-- Two linear maps out of `F_x` are equal if they agree on the germs of generators. -/
 lemma linearMap_ext_gens (LP : LocalPresentation F x)
     {ψ₁ ψ₂ : modStalk F x →ₗ[ringStalk Rc x] modStalk G x}
     (h : ∀ k : LP.Gen, ψ₁ (germAt F LP.nhd x LP.mem_nhd (LP.gens k))
@@ -712,16 +589,14 @@ lemma linearMap_ext_gens (LP : LocalPresentation F x)
   obtain ⟨c, rfl⟩ := exists_coeffs_germAt LP m
   simp only [map_sum, map_smul, h]
 
-/-- `appAtR` is natural in the open set. -/
+/-- The map `appAtR` commutes with restriction. -/
 lemma appAtR_res {U W W' : Opens X} (hWU : W ≤ U) (hW'W : W' ≤ W)
     (φ : F.over U ⟶ G.over U) (t : F.val.obj (op W)) :
     appAtR (hW'W.trans hWU) φ (res F (homOfLE hW'W) t)
       = res G (homOfLE hW'W) (appAtR hWU φ t) :=
   appAt_res hWU hW'W φ t
 
-/-- If the components of `φ` annihilate the restricted generators on a neighbourhood `V₁`, then
-`φ` annihilates every section over every open contained in `V₁`. This is the local-generation
-step of the injectivity half of Stacks 01CP. -/
+/-- A morphism that is zero on generators is zero. -/
 lemma appAtR_eq_zero_of_gens (LP : LocalGenerators F x) {V₀ : Opens X} (hV₀U : V₀ ≤ LP.nhd)
     (φ : F.over V₀ ⟶ G.over V₀) {V₁ : Opens X} (hV₁ : V₁ ≤ V₀)
     (hgens : ∀ k : LP.Gen,
@@ -735,7 +610,7 @@ lemma appAtR_eq_zero_of_gens (LP : LocalGenerators F x) {V₀ : Opens X} (hV₀U
     have e1 : res F (homOfLE (hW'.trans (hV₁.trans hV₀U))) (LP.gens k)
         = res F (homOfLE hW') (res F (homOfLE hV₁) (res F (homOfLE hV₀U) (LP.gens k))) := by
       rw [res_res, res_res]
-      exact res_eq_res_aux F _ _ _
+      exact res_eq_res F _ _ _
     rw [e1, appAtR_res hV₁ hW' φ _, appAtR_res le_rfl hV₁ φ _, hgens k, res_zero]
   refine eq_zero_of_locally_zero_mod G _ fun y hy ↦ ?_
   obtain ⟨W', g, hyW', c, hc⟩ :=
@@ -750,18 +625,36 @@ lemma appAtR_eq_zero_of_gens (LP : LocalGenerators F x) {V₀ : Opens X} (hV₀U
     exact hzero k (g.le.trans hWV₁)
   rw [appAtR_smul, h0, smul_zero]
 
-/-- **Injectivity half of Stacks 01CP, from local generators at `x`.** The canonical map from the
-stalk of the internal hom to the module of homomorphisms of the stalks is injective as soon as
-`F` is generated, on *some* neighbourhood of `x`, by finitely many sections — which is exactly a
-`DCAG.SheafOfModules.LocalGenerators F x`. Nothing is assumed about `F` away from that
-neighbourhood.
+/-- If a morphism is zero on the stalk at `x`, then it is zero on the generators over a
+neighbourhood of `x`. -/
+private lemma exists_res_gens_eq_zero (LP : LocalGenerators F x) {V₀ : Opens X}
+    (hV₀U : V₀ ≤ LP.nhd) (hxV₀ : x ∈ V₀) (φ : F.over V₀ ⟶ G.over V₀)
+    (hφ : stalkLinearMap φ hxV₀ = 0) :
+    ∃ (V₁ : Opens X) (f : V₁ ⟶ V₀), x ∈ V₁ ∧ ∀ k : LP.Gen,
+      res G (homOfLE f.le) (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k))) = 0 := by
+  classical
+  have hk : ∀ k : LP.Gen, ∃ (W : Opens X) (h : W ⟶ V₀), x ∈ W ∧
+      res G h (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k))) = 0 := by
+    intro k
+    have h1 : germ G x hxV₀ (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k)))
+        = germ G x hxV₀ (0 : G.val.obj (op (V₀))) := by
+      have h2 := LinearMap.congr_fun hφ
+        (germAt F (V₀) x hxV₀ (res F (homOfLE hV₀U) (LP.gens k)))
+      rw [stalkLinearMap_apply, LinearMap.zero_apply,
+        stalkMap_germ φ hxV₀ le_rfl hxV₀ (res F (homOfLE hV₀U) (LP.gens k))] at h2
+      rw [← germAt_eq_germ, ← germAt_eq_germ, appAtR_eq_appAt, germAt_zero]
+      exact h2
+    obtain ⟨W, h, hxW, hres⟩ := exists_res_eq x hxV₀ _ _ h1
+    exact ⟨W, h, hxW, by rw [hres, res_zero]⟩
+  choose W hW hxW hres using hk
+  obtain ⟨V₁, f, hxV₁, hV₁W⟩ := exists_nbhd_le' x V₀ hxV₀ W hxW
+  refine ⟨V₁, f, hxV₁, fun k ↦ ?_⟩
+  rw [res_eq_res G _ (homOfLE (hV₁W k) ≫ hW k), ← res_res, hres k, res_zero]
 
-`injective_sheafHomStalkLinearMap` is the global-hypothesis form, obtained by producing the local
-generators from `F` being of finite type. This germ-local form is what a statement about a single
-stalk needs, and the only hypothesis the argument below ever uses. -/
+/-- If `F` has finitely many generators near `x`, then `Hom(F, G)_x → Hom(F_x, G_x)` is injective.
+-/
 theorem injective_sheafHomStalkLinearMap_of_localGenerators (H : SheafHom Rc F G) (x : X)
     (LP : LocalGenerators F x) : Function.Injective (sheafHomStalkLinearMap H x) := by
-  classical
   refine (injective_iff_map_eq_zero (sheafHomStalkLinearMap H x)).mpr fun σ hσ ↦ ?_
   obtain ⟨V, hxV, s, rfl⟩ := exists_germ_eq H.obj σ
   have hV₀V : V ⊓ LP.nhd ≤ V := inf_le_left
@@ -776,25 +669,7 @@ theorem injective_sheafHomStalkLinearMap_of_localGenerators (H : SheafHom Rc F G
       (germAt H.obj (V ⊓ LP.nhd) x hxV₀ (resLE H.obj hV₀V s)) = 0
     rw [hgerm]
     exact hσ
-  have hk : ∀ k : LP.Gen, ∃ (W : Opens X) (h : W ⟶ V ⊓ LP.nhd), x ∈ W ∧
-      res G h (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k))) = 0 := by
-    intro k
-    have h1 : germ G x hxV₀ (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k)))
-        = germ G x hxV₀ (0 : G.val.obj (op (V ⊓ LP.nhd))) := by
-      have h2 := LinearMap.congr_fun hzeroφ
-        (germAt F (V ⊓ LP.nhd) x hxV₀ (res F (homOfLE hV₀U) (LP.gens k)))
-      rw [stalkLinearMap_apply, LinearMap.zero_apply,
-        stalkMap_germ φ hxV₀ le_rfl hxV₀ (res F (homOfLE hV₀U) (LP.gens k))] at h2
-      rw [← germAt_eq_germ, ← germAt_eq_germ, appAtR_eq_appAt, germAt_zero]
-      exact h2
-    obtain ⟨W, h, hxW, hres⟩ := exists_res_eq x hxV₀ _ _ h1
-    exact ⟨W, h, hxW, by rw [hres, res_zero]⟩
-  choose W hWhom hxW hres using hk
-  obtain ⟨V₁, fV₁, hxV₁, hV₁W⟩ := exists_nbhd_le' x (V ⊓ LP.nhd) hxV₀ W hxW
-  have hgens : ∀ k : LP.Gen,
-      res G (homOfLE fV₁.le) (appAtR le_rfl φ (res F (homOfLE hV₀U) (LP.gens k))) = 0 := by
-    intro k
-    rw [res_eq_res_aux G _ (homOfLE (hV₁W k) ≫ hWhom k), ← res_res, hres k, res_zero]
+  obtain ⟨V₁, fV₁, hxV₁, hgens⟩ := exists_res_gens_eq_zero LP hV₀U hxV₀ φ hzeroφ
   have hmorph : H.sectionsEquiv V₁
       (H.obj.val.map (homOfLE fV₁.le).op (resLE H.obj hV₀V s)) = 0 := by
     refine hom_eq_zero_of_app_eq_zero _ fun Z t ↦ ?_
@@ -804,206 +679,94 @@ theorem injective_sheafHomStalkLinearMap_of_localGenerators (H : SheafHom Rc F G
       (op (Over.mk (homOfLE fz.le))) t = 0
     rw [← H.restrict_natural fV₁.le (resLE H.obj hV₀V s) fz.le t]
     exact appAtR_eq_zero_of_gens LP hV₀U _ fV₁.le hgens fz.le t
-  have hs0 : resLE H.obj fV₁.le (resLE H.obj hV₀V s) = 0 := by
-    refine (H.sectionsEquiv V₁).injective ?_
-    rw [map_zero]
-    exact hmorph
-  calc germAt H.obj V x hxV s
-      = germAt H.obj (V ⊓ LP.nhd) x hxV₀ (resLE H.obj hV₀V s) := hgerm.symm
-    _ = germAt H.obj V₁ x hxV₁ (resLE H.obj fV₁.le (resLE H.obj hV₀V s)) :=
-        (germAt_resLE H.obj fV₁.le hxV₁ (resLE H.obj hV₀V s)).symm
-    _ = 0 := by rw [hs0]; exact germAt_zero _ _
+  have hs0 : resLE H.obj fV₁.le (resLE H.obj hV₀V s) = 0 :=
+    (H.sectionsEquiv V₁).injective (hmorph.trans (map_zero _).symm)
+  rw [← hgerm, ← germAt_resLE H.obj fV₁.le hxV₁, hs0]
+  exact germAt_zero _ _
 
-/-- **Injectivity half of Stacks 01CP.** For `F` of finite type the canonical map from the stalk
-of the internal hom to the module of homomorphisms of the stalks is injective. Only local
-generation by finitely many sections is used, which is exactly `LocalGenerators`; the relations
-of a `LocalPresentation` are needed only for surjectivity.
-
-This is `injective_sheafHomStalkLinearMap_of_localGenerators`, whose hypothesis is only that `F`
-has local generators at `x`, applied to the generators that finite type produces there. -/
-@[stacks 01CP "finite_type_injective", ega "0 5.2.6" "partial"]
+/-- If `F` is of finite type, then `Hom(F, G)_x → Hom(F_x, G_x)` is injective. -/
+@[stacks 01CP "finite_type_injective"]
 theorem injective_sheafHomStalkLinearMap (H : SheafHom Rc F G) (x : X)
     [F.IsFiniteType] : Function.Injective (sheafHomStalkLinearMap H x) :=
   (nonempty_localGenerators F x).elim
     (injective_sheafHomStalkLinearMap_of_localGenerators H x)
 
-/-- The germ of a restricted section of the structure sheaf, in the `CommRingCat` stalk that the
-module structure on `modStalk` uses. -/
+/-- The germ of the restriction of a section of the structure sheaf is that of the section. -/
 lemma germR_resR {U V : Opens X} (f : V ⟶ U) {x : X} (hx : x ∈ V)
     (a : (structureSheaf Rc).obj.obj (op U)) :
     TopCat.Presheaf.germ (C := CommRingCat.{v}) Rc.obj V x hx (resR (structureSheaf Rc) f a)
       = TopCat.Presheaf.germ (C := CommRingCat.{v}) Rc.obj U x (f.le hx) a :=
   TopCat.Presheaf.germ_res_apply Rc.obj (homOfLE f.le) x hx a
 
-/-- Realise a prospective homomorphism of stalks on the generators of a local presentation:
-there is a neighbourhood of `x` carrying sections `g k` whose germs are the values of `ψ` on the
-germs of the generators, and which satisfy every relation of the presentation. -/
+/-- The images of the germs of the generators satisfy the relations. -/
+private lemma germ_sum_rel_smul_eq_zero (LP : LocalPresentation F x)
+    (ψ : modStalk F x →ₗ[ringStalk Rc x] modStalk G x) {V : Opens X} (fV : V ⟶ LP.nhd)
+    (hxV : x ∈ V) (g : LP.Gen → G.val.obj (op V))
+    (hg : ∀ k, germAt G V x hxV (g k) = ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)))
+    (l : LP.Rel) :
+    germ G x hxV (∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k) • g k) =
+      germ G x hxV (0 : G.val.obj (op V)) := by
+  rw [← germAt_eq_germ, ← germAt_eq_germ, germAt_zero, germAt_sum]
+  calc ∑ k : LP.Gen, germAt G V x hxV (resR (structureSheaf Rc) fV (LP.rel l k) • g k)
+      = ∑ k : LP.Gen, TopCat.Presheaf.germ (C := CommRingCat.{v}) Rc.obj LP.nhd x LP.mem_nhd
+          (LP.rel l k) • ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)) := by
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        rw [germAt_smul_ring, germR_resR, hg k]
+    _ = ψ (germAt F LP.nhd x LP.mem_nhd (∑ k : LP.Gen, LP.rel l k • LP.gens k)) := by
+        rw [germAt_sum, map_sum]
+        refine Finset.sum_congr rfl fun k _ ↦ ?_
+        rw [germAt_smul_ring, map_smul]
+    _ = 0 := by rw [LP.rel_apply l, germAt_zero, map_zero]
+
+/-- For a linear map `ψ : F_x → G_x`, the images of the germs of the generators are the germs of
+sections of `G` that satisfy the relations. -/
 lemma exists_gens_images (LP : LocalPresentation F x)
     (ψ : modStalk F x →ₗ[ringStalk Rc x] modStalk G x) :
     ∃ (V : Opens X) (fV : V ⟶ LP.nhd) (hxV : x ∈ V) (g : LP.Gen → G.val.obj (op V)),
       (∀ k, germAt G V x hxV (g k) = ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k))) ∧
       (∀ l, ∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k) • g k = 0) := by
   classical
-  obtain ⟨W, hxW, gk, hgk⟩ : ∃ (W : LP.Gen → Opens X) (hxW : ∀ k, x ∈ W k)
-      (gk : ∀ k, G.val.obj (op (W k))),
-      ∀ k, germAt G (W k) x (hxW k) (gk k)
-        = ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)) := by
-    choose W hxW gk hgk using fun k : LP.Gen ↦
-      exists_germ_eq G (ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)))
-    exact ⟨W, hxW, gk, hgk⟩
+  choose W hxW g hg using fun k : LP.Gen ↦
+    exists_germ_eq G (ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)))
   obtain ⟨V, fV, hxV, hVW⟩ := exists_nbhd_le' x LP.nhd LP.mem_nhd W hxW
-  have hg : ∀ k, germAt G V x hxV (res G (homOfLE (hVW k)) (gk k))
-      = ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)) := by
-    intro k
+  have hg' (k : LP.Gen) : germAt G V x hxV (res G (homOfLE (hVW k)) (g k)) =
+      ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)) := by
     rw [← resLE_eq_res, germAt_resLE]
-    exact hgk k
-  have h2 : ∀ l : LP.Rel,
-      germ G x hxV (∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k)
-        • res G (homOfLE (hVW k)) (gk k)) = germ G x hxV (0 : G.val.obj (op V)) := by
-    intro l
-    rw [← germAt_eq_germ, ← germAt_eq_germ, germAt_zero, germAt_sum]
-    calc ∑ k : LP.Gen, germAt G V x hxV (resR (structureSheaf Rc) fV (LP.rel l k)
-            • res G (homOfLE (hVW k)) (gk k))
-        = ∑ k : LP.Gen, TopCat.Presheaf.germ (C := CommRingCat.{v}) Rc.obj LP.nhd x LP.mem_nhd
-            (LP.rel l k) • ψ (germAt F LP.nhd x LP.mem_nhd (LP.gens k)) := by
-          refine Finset.sum_congr rfl fun k _ ↦ ?_
-          rw [germAt_smul_ring, germR_resR, hg k]
-      _ = ψ (germAt F LP.nhd x LP.mem_nhd (∑ k : LP.Gen, LP.rel l k • LP.gens k)) := by
-          rw [germAt_sum, map_sum]
-          refine Finset.sum_congr rfl fun k _ ↦ ?_
-          rw [germAt_smul_ring, map_smul]
-      _ = 0 := by rw [LP.rel_apply l, germAt_zero, map_zero]
-  choose W' hW'hom hxW' hW'zero using fun l ↦ exists_res_eq x hxV _ _ (h2 l)
+    exact hg k
+  choose W' hW' hxW' hzero using fun l ↦
+    exists_res_eq x hxV _ _ (germ_sum_rel_smul_eq_zero LP ψ fV hxV _ hg' l)
   obtain ⟨V', fV', hxV', hV'W'⟩ := exists_nbhd_le' x V hxV W' hxW'
-  refine ⟨V', fV' ≫ fV, hxV', fun k ↦ res G fV' (res G (homOfLE (hVW k)) (gk k)),
+  refine ⟨V', fV' ≫ fV, hxV', fun k ↦ res G fV' (res G (homOfLE (hVW k)) (g k)),
     fun k ↦ ?_, fun l ↦ ?_⟩
   · dsimp only
     rw [res_eq_resLE, germAt_resLE]
-    exact hg k
-  · have e : res G (homOfLE (hV'W' l) ≫ hW'hom l)
-          (∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k)
-            • res G (homOfLE (hVW k)) (gk k)) = 0 := by
-      rw [← res_res, hW'zero l, res_zero, res_zero]
+    exact hg' k
+  · have e : res G fV' (∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k)
+        • res G (homOfLE (hVW k)) (g k)) = 0 := by
+      rw [res_eq_res G fV' (homOfLE (hV'W' l) ≫ hW' l), ← res_res, hzero l, res_zero,
+        res_zero]
     rw [res_sum_smul] at e
-    dsimp only
-    refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) e
-    have hs : resR (structureSheaf Rc) (fV' ≫ fV) (LP.rel l k)
-        = resR (structureSheaf Rc) (homOfLE (hV'W' l) ≫ hW'hom l)
-            (resR (structureSheaf Rc) fV (LP.rel l k)) := by
-      rw [resR_resR]
-      exact resR_eq_resRLE _ _ _
-    have hm : res G fV' (res G (homOfLE (hVW k)) (gk k))
-        = res G (homOfLE (hV'W' l) ≫ hW'hom l) (res G (homOfLE (hVW k)) (gk k)) :=
-      res_eq_res_aux G _ _ _
-    rw [hs, hm]
+    simp only [resR_resR] at e
+    exact e
 
-/-- Restriction along two (necessarily equal) inclusions of opens agrees. -/
-lemma res_eq_res (M : SheafOfModules.{v} (structureSheaf Rc)) {W W' : Opens X}
-    (f f' : W' ⟶ W) (m : (commVal M).obj (op W)) : res M f m = res M f' m :=
-  res_eq_res_aux M f f' m
-
-/-- If each coefficient `z k` is a combination `∑ l, b l * A l k` of relation coefficients, and
-each relation `∑ k, A l k • m k` vanishes, then `∑ k, z k • m k` vanishes. Pure algebra, used to
-regroup a double sum. -/
-lemma sum_smul_eq_zero_of_relations {Rr : Type*} [Ring Rr] {Mm : Type*} [AddCommGroup Mm]
-    [Module Rr Mm] {ι κ : Type*} [Fintype ι] [Fintype κ]
-    (z : κ → Rr) (b : ι → Rr) (A : ι → κ → Rr) (m : κ → Mm)
-    (hz : ∀ k, z k = ∑ l : ι, b l * A l k)
-    (hA : ∀ l, ∑ k : κ, A l k • m k = 0) :
-    ∑ k : κ, z k • m k = 0 := by
-  have hreg : ∑ k : κ, z k • m k = ∑ l : ι, b l • ∑ k : κ, A l k • m k := by
-    simp only [hz, Finset.sum_smul, Finset.smul_sum, mul_smul]
-    exact Finset.sum_comm
-  rw [hreg]
-  exact Finset.sum_eq_zero fun l _ ↦ by rw [hA l, smul_zero]
-
-/-- An epimorphism out of a free module whose kernel is annihilated by a second map out of the
-same free module factors that second map. This is the only place where the abelian structure of
-`SheafOfModules` is used: an epimorphism is the cokernel of its kernel. -/
-lemma exists_factor_of_epi {V : Opens X} {ι : Type v}
-    (π : SheafOfModules.free (R := (structureSheaf Rc).over V) ι ⟶ F.over V) [Epi π]
-    (β : SheafOfModules.free (R := (structureSheaf Rc).over V) ι ⟶ G.over V)
-    (hκ : kernel.ι π ≫ β = 0) :
-    ∃ φ : F.over V ⟶ G.over V, π ≫ φ = β :=
-  let hck : IsColimit (CokernelCofork.ofπ π (kernel.condition π)) :=
-    Abelian.epiIsCokernelOfKernel _ (limit.isLimit _)
-  ⟨(CokernelCofork.IsColimit.desc' hck β hκ).1, (CokernelCofork.IsColimit.desc' hck β hκ).2⟩
-
-/-- Sections of `G` satisfying every relation of a local presentation of `F` define a
-homomorphism `F|_V ⟶ G|_V`: the presentation exhibits `F|_V` as the cokernel of a map of finite
-free modules, and the relations say exactly that the prospective map kills that kernel. -/
+/-- Sections of `G` that satisfy the relations of a presentation of `F` are the images of the
+generators under a morphism. -/
 lemma exists_hom_of_rel_zero (LP : LocalPresentation F x) {V : Opens X} (fV : V ⟶ LP.nhd)
     (g : LP.Gen → G.val.obj (op V))
     (hrel : ∀ l : LP.Rel,
       ∑ k : LP.Gen, resR (structureSheaf Rc) fV (LP.rel l k) • g k = 0) :
     ∃ φ : F.over V ⟶ G.over V, ∀ k, appAtR le_rfl φ (res F fV (LP.gens k)) = g k := by
-  classical
-  have hepi : Epi (freeToOver F (fun k ↦ res F fV (LP.gens k))) := by
+  have : Epi (freeToOver F (fun k ↦ res F fV (LP.gens k))) := by
     refine epi_freeToOver F _ fun {W} f t y hy ↦ ?_
     obtain ⟨W', h, hyW', c, hc⟩ := LP.generates (f ≫ fV) t y hy
     refine ⟨W', h, hyW', c, hc.trans (Finset.sum_congr rfl fun k _ ↦ ?_)⟩
     rw [res_res]
     exact congrArg (fun a ↦ c k • a) (res_eq_res F _ _ _)
-  have hκ : kernel.ι (freeToOver F (fun k ↦ res F fV (LP.gens k))) ≫ freeToOver G g = 0 := by
-    refine hom_eq_zero_of_app_eq_zero _ fun Z w ↦ ?_
-    obtain ⟨⟨Wz, _rz, fz⟩⟩ := Z
-    obtain ⟨e, he⟩ : ∃ e,
-        (kernel.ι (freeToOver F (fun k ↦ res F fV (LP.gens k)))).val.app
-          (op (Over.mk fz)) w = e := ⟨_, rfl⟩
-    have h0 : (freeToOver F (fun k ↦ res F fV (LP.gens k))).val.app (op (Over.mk fz)) e = 0 := by
-      rw [← he]
-      exact (congrArg (fun m ↦ m.val.app (op (Over.mk fz)) w)
-        (kernel.condition (freeToOver F (fun k ↦ res F fV (LP.gens k))))).trans
-          (DCAG.SheafOfModules.zero_app_apply _ w)
-    have hz : ∑ k : LP.Gen, coords fz e k • res F (fz ≫ fV) (LP.gens k) = 0 := by
-      rw [← ofCoords_coords fz e, freeToOver_app_ofCoords] at h0
-      refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) h0
-      rw [res_res]
-    change (freeToOver G g).val.app (op (Over.mk fz))
-      ((kernel.ι (freeToOver F (fun k ↦ res F fV (LP.gens k)))).val.app
-        (op (Over.mk fz)) w) = 0
-    rw [he, ← ofCoords_coords fz e, freeToOver_app_ofCoords]
-    refine eq_zero_of_locally_zero_mod G _ fun y hy ↦ ?_
-    obtain ⟨W', h, hyW', b, hb⟩ :=
-      LP.relations (fz ≫ fV) (coords (R := structureSheaf Rc) fz e) hz y hy
-    refine ⟨W', h, hyW', ?_⟩
-    rw [res_sum_smul]
-    refine sum_smul_eq_zero_of_relations _ b
-      (fun l k ↦ resR (structureSheaf Rc) (h ≫ fz ≫ fV) (LP.rel l k)) _ (fun k ↦ ?_) (fun l ↦ ?_)
-    · refine (hb k).trans (Finset.sum_congr rfl fun l _ ↦ ?_)
-      exact congrArg (fun c ↦ b l * c) (resR_eq_resRLE _ _ _)
-    · have h1 : res G h (res G fz (∑ k : LP.Gen,
-          resR (structureSheaf Rc) fV (LP.rel l k) • g k)) = 0 := by
-        rw [hrel l, res_zero, res_zero]
-      rw [res_sum_smul, res_sum_smul] at h1
-      refine Eq.trans (Finset.sum_congr rfl fun k _ ↦ ?_) h1
-      refine congrArg (fun a ↦ a • res G h (res G fz (g k))) ?_
-      rw [resR_resR, resR_resR]
-      exact resR_eq_resRLE _ _ _
-  obtain ⟨φ, hφ⟩ := exists_factor_of_epi _ (freeToOver G g) hκ
-  refine ⟨φ, fun k ↦ ?_⟩
-  have hu : ∀ (M : SheafOfModules.{v} (structureSheaf Rc)) (u : LP.Gen → M.val.obj (op V)),
-      (freeToOver M u).val.app (op (Over.mk (𝟙 V)))
-          (ofCoords (𝟙 V) (Pi.single k (1 : ToType ((structureSheaf Rc).obj.obj (op V)))))
-        = u k := by
-    intro M u
-    rw [freeToOver_app_ofCoords, Finset.sum_eq_single_of_mem k (Finset.mem_univ k)
-      (fun j _ hj ↦ by rw [Pi.single_eq_of_ne hj, zero_smul]), Pi.single_eq_same, one_smul,
-      res_id]
-  have e3 := congrArg (fun m ↦ m.val.app (op (Over.mk (𝟙 V)))
-    (ofCoords (𝟙 V) (Pi.single k (1 : ToType ((structureSheaf Rc).obj.obj (op V)))))) hφ
-  rw [hu G g] at e3
-  exact (congrArg (φ.val.app _) (hu F fun k ↦ res F fV (LP.gens k)).symm).trans e3
+  obtain ⟨φ, hφ⟩ := exists_homCoords_eq F G fV LP.gens g
+    (kernelι_comp_freeToOver_eq_zero F G fV LP.gens LP.rel LP.relations g hrel)
+  exact ⟨φ, fun k ↦ congrFun hφ k⟩
 
-/-- **Surjectivity half of Stacks 01CP, from a local presentation at `x`.** Every
-`O_{X,x}`-homomorphism of stalks `F_x →ₗ G_x` is induced by a local homomorphism as soon as `F`
-admits, on *some* neighbourhood of `x`, finitely many generating sections together with finitely
-many relations generating all relations — which is exactly a
-`DCAG.SheafOfModules.LocalPresentation F x`. Nothing is assumed about `F` away from that
-neighbourhood.
-
-`surjective_sheafHomStalkLinearMap` is the global-hypothesis form, obtained by producing the local
-presentation from `F` being of finite presentation. -/
+/-- If `F` has a finite presentation near `x`, then `Hom(F, G)_x → Hom(F_x, G_x)` is surjective. -/
 theorem surjective_sheafHomStalkLinearMap_of_localPresentation (H : SheafHom Rc F G) (x : X)
     (LP : LocalPresentation F x) : Function.Surjective (sheafHomStalkLinearMap H x) := by
   classical
@@ -1020,13 +783,7 @@ theorem surjective_sheafHomStalkLinearMap_of_localPresentation (H : SheafHom Rc 
   rw [← appAtR_eq_appAt, ← res_eq_resLE]
   exact hφ k
 
-/-- **Surjectivity half of Stacks 01CP.** For `F` of finite presentation, every
-`O_{X,x}`-homomorphism of stalks `F_x →ₗ G_x` is induced by a local homomorphism, i.e. is in the
-image of the canonical map.
-
-This is `surjective_sheafHomStalkLinearMap_of_localPresentation`, whose hypothesis is only that
-`F` has a local presentation at `x`, applied to the presentation that finite presentation
-produces there. -/
+/-- If `F` is of finite presentation, then `Hom(F, G)_x → Hom(F_x, G_x)` is surjective. -/
 theorem surjective_sheafHomStalkLinearMap (H : SheafHom Rc F G) (x : X)
     [F.IsFinitePresentation] : Function.Surjective (sheafHomStalkLinearMap H x) :=
   (nonempty_localPresentation F x).elim
@@ -1034,12 +791,7 @@ theorem surjective_sheafHomStalkLinearMap (H : SheafHom Rc F G) (x : X)
 
 end LocalPresentationStalk
 
-/-- **Stacks Project, Tag 01CP.** If `F` is of finite presentation, the canonical map from the
-stalk of `SheafHom(F, G)` at `x` to the module of `O_{X,x}`-linear maps from `F_x` to `G_x` is an
-isomorphism. The equivalence produced here is the canonical map `sheafHomStalkLinearMap H x`: its
-`germ_apply` field records that it sends the germ of a local homomorphism and the germ of a local
-section to the germ of the evaluation, and by `sheafHomStalkLinearMap_unique` that property
-determines it. -/
+/-- If `F` is of finite presentation, then `Hom(F, G)_x ≅ Hom(F_x, G_x)`. -/
 @[stacks 01CP "finite_presentation_isomorphism"]
 noncomputable def sheafHomStalkLinearEquivOfFinitePresentation
     (H : SheafHom Rc F G) (x : X) [F.IsFinitePresentation] :

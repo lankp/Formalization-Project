@@ -2,36 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/MapDerivedCategoryOfNatIsoRightUnit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryAdjunctionUnit
 
 /-!
-# The unit of a degreewise derived adjunction transported along its right adjoint
+# The unit of an adjunction between derived categories, with another right adjoint
 
-Let `adj₀ : F ⊣ G` be an adjunction of exact additive functors between abelian categories with
-derived categories.  It induces `F.mapDerivedCategory ⊣ G.mapDerivedCategory` on unbounded derived
-categories and `F.mapHomotopyCategory ⊣ G.mapHomotopyCategory` on homotopy categories.  In practice
-the right adjoints are often known under other names: a functor `L` on derived categories with
-`ι : L ≅ G.mapDerivedCategory`, and a functor `hG` on homotopy categories with
-`ε : G.mapHomotopyCategory ≅ hG`, related by a comparison `c : Qh ⋙ L ⟶ hG ⋙ Qh` compatible with
-`ι` and `ε`.  This file computes the unit of the transported derived adjunction
-`F.mapDerivedCategory ⊣ L` at the image of an object of the homotopy category: read through the
-comparisons, it is the image of the unit of the transported adjunction
-`F.mapHomotopyCategory ⊣ hG`.
+Let `F ⊣ G` be an adjunction of exact additive functors between abelian categories, `L` a functor on
+the derived categories isomorphic to that of `G`, and `hG` a functor on the homotopy categories
+isomorphic to that of `G`.
 
 ## Main results
 
-* `CategoryTheory.mapDerivedCategoryAdjunction_ofNatIsoRight_unit_app_Qh`.
-
-## Implementation notes
-
-The two adjunctions are taken as arbitrary terms together with equations identifying them with the
-transported adjunctions.  A consumer whose adjunctions are definitions then discharges the
-equations by `rfl` once, at the level of adjunctions, and the statement it receives mentions its
-definitions rather than their unfolded bodies.
+* `CategoryTheory.mapDerivedCategoryAdjunction_ofNatIsoRight_unit_app_Qh`: the unit of the
+  adjunction between `F` and `L` is the image of the unit of the adjunction between `F` and `hG`.
 -/
 
 @[expose] public section
@@ -45,11 +32,11 @@ variable {A B : Type*} [Category A] [Abelian A] [HasDerivedCategory A] [Category
   [Limits.PreservesFiniteLimits F] [Limits.PreservesFiniteColimits F]
   [Limits.PreservesFiniteLimits G] [Limits.PreservesFiniteColimits G]
 
-/-- **The unit of a transported degreewise derived adjunction, on the homotopy category.**  Let
-`adjD = adj₀.mapDerivedCategory.ofNatIsoRight ι.symm` and
-`hadj = (mapHomotopyCategoryAdjunction adj₀).ofNatIsoRight ε`, and let `c : Qh ⋙ L ⟶ hG ⋙ Qh`
-be compatible with `ι` and `ε` (`hfac`).  Then at the image of `M`, the unit of `adjD` followed by
-the comparisons of `F.mapDerivedCategory` and `c` is the image of the unit of `hadj`. -/
+/-- Let `F ⊣ G` be an adjunction of exact functors, `L` a functor with an isomorphism `ι` to the
+functor that `G` induces on derived categories, `hG` one with an isomorphism `ε` from the functor
+that `G` induces on homotopy categories, and `c : Qh ⋙ L ⟶ hG ⋙ Qh` a transformation compatible with
+`ι` and `ε`. At the image of `M`, the unit of the adjunction of `F` and `L`, followed by `c`, is the
+image of the unit of the adjunction of `F` and `hG`. -/
 theorem mapDerivedCategoryAdjunction_ofNatIsoRight_unit_app_Qh (adj₀ : F ⊣ G)
     {L : DerivedCategory B ⥤ DerivedCategory A} (ι : L ≅ G.mapDerivedCategory)
     {hG : HomotopyCategory B (ComplexShape.up ℤ) ⥤ HomotopyCategory A (ComplexShape.up ℤ)}

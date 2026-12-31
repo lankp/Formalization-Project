@@ -2,36 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/Dualizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Essential
+public import Preliminaries.MoreOnAlgebra.Module.Injective.Polynomial
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.MvPolynomialBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
-public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomothety.DerivedCoextensionIsDualizing
 public import Preliminaries.MoreOnAlgebra.Dualizing.UpperShriek.Defs
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Algebraic upper shriek preserves dualizing complexes
+# The algebraic upper shriek preserves dualizing complexes
 
-For a finite type homomorphism `f : R →+* A` of Noetherian rings, the algebraic upper shriek
-functor of a polynomial presentation of `f` sends a dualizing complex for `R` to a dualizing
-complex for `A`.
+For a homomorphism `f : R → A` of finite type of Noetherian rings, the upper shriek functor of a
+polynomial presentation of `f` takes dualizing complexes of `R` to dualizing complexes of `A`
+([Stacks, Tag 0BZL]).
 
 ## Main results
 
-* `Dualizing.PolynomialPresentation.upperShriekFunctor_isDualizingComplex` — [stacks 0BZL].
-
-## Implementation notes
-
-Upper shriek is only defined up to isomorphism, so the statement is made for an arbitrary
-polynomial presentation; being a dualizing complex is invariant under isomorphism, so this is
-the strongest reading and it does not depend on [stacks 0BZJ].
-
-The proof is the one in the source: derived base change along the polynomial algebra is handled
-by iterating [stacks 0A7J], derived Hom along the surjection by [stacks 0AX0], and the final
-shift leaves a dualizing complex dualizing.
+* `Dualizing.PolynomialPresentation.upperShriekFunctor_isDualizingComplex`: the statement.
 
 ## References
 
@@ -52,13 +43,13 @@ namespace PolynomialPresentation
 
 variable {R A : Type u} [CommRing R] [CommRing A] {f : R →+* A}
 
-/-- The derived base change attached to a presentation is extension of scalars to its polynomial
-algebra. -/
+/-- The derived base change of a presentation is extension of scalars to `R[x_1, …, x_n]`. -/
 private theorem derivedExtension_eq (p : PolynomialPresentation f) :
-    p.derivedExtension.{u, u} = mvPolynomialExtension R p.variableCount := rfl
+    p.derivedExtension.{u, u} = mvPolynomialExtension R p.variableCount :=
+  rfl
 
-/-- **Stacks Project, Tag 0BZL.** Algebraic upper shriek along a finite type homomorphism of
-Noetherian rings carries a dualizing complex to a dualizing complex. -/
+/-- **The upper shriek functor of a polynomial presentation of a homomorphism of Noetherian rings
+takes dualizing complexes to dualizing complexes.** -/
 @[stacks 0BZL]
 theorem upperShriekFunctor_isDualizingComplex [IsNoetherianRing R] [IsNoetherianRing A]
     (p : PolynomialPresentation f) (K : DerivedCategory (ModuleCat.{u} R))

@@ -2,33 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleRankOne/Characterization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Converse
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOneLocal
 
 /-!
-# Invertible modules are exactly the locally free modules of rank one, for local stalks
-
-Let `(X, 𝒪_X)` be a ringed space all of whose stalks `𝒪_{X, x}` are local rings. This file puts
-the two halves of [Stacks, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M) together: a sheaf
-of `𝒪_X`-modules is invertible if and only if it is finite locally free of rank one.
-
-The forward implication is
-`DCAG.SheafOfModules.Invertible.isFiniteLocallyFreeOfRank_one_of_isInvertible`, which is where
-the local-ring hypothesis is used, and the converse is
-`DCAG.SheafOfModules.Invertible.isInvertible_of_isFiniteLocallyFreeOfRank_one`, which needs
-no hypothesis on the stalks at all.
+# Invertible sheaves of modules on a locally ringed space
 
 ## Main results
 
-* `DCAG.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one`: the equivalence, for the
-  `DCAG` spelling of invertibility.
-* `DCAG.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one_algebraicGeometry`: the
-  same equivalence for the `AlgebraicGeometry` spelling, transported along
-  `DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`.
+* `DCAG.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one`: on a ringed space with local
+  stalks, a sheaf of modules is invertible if and only if it is finite locally free of rank one.
 
 ## References
 
@@ -50,7 +38,7 @@ variable {X : RingedSpace.{u, u}} (L : SheafOfModules.{u} (structureSheafRing X)
   [∀ y : X.carrier, IsLocalRing (ringStalk X y)]
 
 /-- On a ringed space all of whose stalks `𝒪_{X, x}` are local rings, a sheaf of `𝒪_X`-modules is
-invertible exactly when it is finite locally free of rank one. -/
+invertible if and only if it is finite locally free of rank one. -/
 theorem isInvertible_iff_isFiniteLocallyFreeOfRank_one :
     IsInvertible X.presheaf (structureSheafRing X).property L ↔
       Invertible.IsFiniteLocallyFreeOfRank (R := structureSheafRing X) L 1 :=
@@ -60,15 +48,13 @@ theorem isInvertible_iff_isFiniteLocallyFreeOfRank_one :
           (structureSheafRing X).property) L 1 := h
     exact Invertible.isInvertible_of_isFiniteLocallyFreeOfRank_one L⟩
 
-/-- On a ringed space all of whose stalks are local rings, a sheaf of `𝒪_X`-modules is invertible
-in the sense of `AlgebraicGeometry.SheafOfModules.IsInvertible` exactly when it is finite locally
-free of rank one. -/
+/-- On a ringed space with local stalks, a sheaf of modules is invertible in the sense of
+`AlgebraicGeometry.SheafOfModules` if and only if it is finite locally free of rank one. -/
 theorem isInvertible_iff_isFiniteLocallyFreeOfRank_one_algebraicGeometry :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+    DCAG.SheafOfModules.IsInvertible X.presheaf
         (structureSheafRing X).property L ↔
       Invertible.IsFiniteLocallyFreeOfRank (R := structureSheafRing X) L 1 :=
-  (isInvertible_iff_algebraicGeometry X.presheaf (structureSheafRing X).property L).symm.trans
-    (isInvertible_iff_isFiniteLocallyFreeOfRank_one L)
+  isInvertible_iff_isFiniteLocallyFreeOfRank_one L
 
 end DCAG.SheafOfModules
 

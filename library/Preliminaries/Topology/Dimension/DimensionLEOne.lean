@@ -2,61 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Dimension/DimensionLEOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Topology.KrullDimension
-public import Mathlib.Topology.NoetherianSpace
 public import Preliminaries.Topology.Dimension.SpecializingSurjection
 public import Preliminaries.Topology.Irreducible.DisjointComponentLocus
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Noetherian spaces of Krull dimension at most one
 
-A Noetherian sober `T0` space `X` with `topologicalKrullDim X ≤ 1` is built out of its
-finitely many irreducible components and a discrete remainder: once an open set has been
-chosen that meets every component in a neighbourhood of its generic point, what is left over
-is a *finite* set of *closed* points. This file proves that, and packages it as a refinement
-statement for open covers: every open cover of such a space has a refinement consisting of
-one pairwise disjoint piece per irreducible component, each piece dense in its component,
-together with a finite set of leftover closed points.
-
-This is the purely topological content of the dimension hypothesis in the one-dimensional
-results of the Stacks project, where it is what makes a "`dim ≤ 1`" argument reduce to a
-statement about finitely many closed points.
-
 ## Main results
 
-* `DCAG.Topology.Dimension.eq_of_specializes_of_topologicalKrullDim_le_zero`,
-  `DCAG.Topology.Dimension.isClosed_singleton_of_topologicalKrullDim_le_zero`,
-  `DCAG.Topology.Dimension.finite_of_topologicalKrullDim_le_zero`: a `T0` space of Krull
-  dimension at most zero has no nontrivial specializations, hence only closed points, and is
-  finite as soon as it is Noetherian and sober.
-* `DCAG.Topology.Dimension.isClosed_singleton_of_not_irreducibleComponent_subset` and
-  `DCAG.Topology.Dimension.finite_of_not_irreducibleComponent_subset`: in a space of Krull
-  dimension at most one, a closed set containing no irreducible component consists of closed
-  points, and is finite when the space is Noetherian and sober.
-* `DCAG.Topology.Dimension.exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one`:
-  the refinement statement. Given an open cover of a Noetherian sober `T0` space of Krull
-  dimension at most one there are pairwise disjoint open sets, one per irreducible component,
-  each inside a member of the cover and dense in its component, whose union has finite
-  complement consisting of closed points.
-
-## Implementation notes
-
-The disjointness of the pieces is not an extra construction: it is
-`DCAG.Topology.Irreducible.componentPart`, the part of an irreducible component lying on no
-other component, intersected with a member of the cover chosen around the generic point. What
-the dimension hypothesis adds is that the complement of the union of those pieces is finite
-and discrete, which is proved by exhibiting a chain of three irreducible closed subsets
-whenever a point of that complement fails to be closed.
-
-No separation beyond `T0` is used, and no finiteness of the index type of the cover.
-Soberness enters only through the existence of generic points of the irreducible components,
-and Noetherianness only through their finiteness and the decomposition of a closed set into
-finitely many irreducible closed pieces.
+* `DCAG.Topology.Dimension.isClosed_singleton_of_topologicalKrullDim_le_zero`,
+  `finite_of_topologicalKrullDim_le_zero`: in a `T0` space of dimension at most zero all points are
+  closed, and the space is finite if it is Noetherian and sober.
+* `DCAG.Topology.Dimension.isClosed_singleton_of_not_irreducibleComponent_subset`,
+  `finite_of_not_irreducibleComponent_subset`: in a space of dimension at most one, a closed set
+  that contains no irreducible component consists of closed points, and is finite if the space is
+  Noetherian and sober.
+* `DCAG.Topology.Dimension.exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one`: an open
+  cover of a Noetherian sober space of dimension at most one is refined by disjoint open sets, one
+  dense in each irreducible component, up to finitely many closed points.
 
 ## References
 
@@ -91,20 +59,20 @@ private theorem eq_singleton_of_isGenericPoint_of_isClosed {η : X} {t : Set X}
   rw [← isGenericPoint_def.1 hη, h.closure_eq]
 
 /-- In a `T0` space of Krull dimension at most zero there are no nontrivial specializations. -/
-public theorem eq_of_specializes_of_topologicalKrullDim_le_zero [T0Space X]
+theorem eq_of_specializes_of_topologicalKrullDim_le_zero [T0Space X]
     (h : topologicalKrullDim X ≤ 0) {x y : X} (hxy : x ⤳ y) : x = y := by
   have h1 : closureSingleton x ≤ closureSingleton y :=
     krullDim_nonpos_iff_forall_isMax.1 h (closureSingleton y) (closurePoint_le_iff.2 hxy)
   exact (hxy.antisymm (closurePoint_le_iff.1 h1)).eq
 
 /-- In a `T0` space of Krull dimension at most zero every point is closed. -/
-public theorem isClosed_singleton_of_topologicalKrullDim_le_zero [T0Space X]
-    (h : topologicalKrullDim X ≤ 0) (x : X) : IsClosed ({x} : Set X) := by
-  exact closure_subset_iff_isClosed.1 fun y hy ↦
+theorem isClosed_singleton_of_topologicalKrullDim_le_zero [T0Space X]
+    (h : topologicalKrullDim X ≤ 0) (x : X) : IsClosed ({x} : Set X) :=
+  closure_subset_iff_isClosed.1 fun _ hy ↦
     (eq_of_specializes_of_topologicalKrullDim_le_zero h (specializes_iff_mem_closure.2 hy)).symm
 
 /-- A Noetherian sober `T0` space of Krull dimension at most zero is finite. -/
-public theorem finite_of_topologicalKrullDim_le_zero [T0Space X] [NoetherianSpace X]
+theorem finite_of_topologicalKrullDim_le_zero [T0Space X] [NoetherianSpace X]
     [QuasiSober X] (h : topologicalKrullDim X ≤ 0) : (univ : Set X).Finite := by
   rw [← sUnion_irreducibleComponents (X := X)]
   refine NoetherianSpace.finite_irreducibleComponents.sUnion fun C hC ↦ ?_
@@ -113,10 +81,9 @@ public theorem finite_of_topologicalKrullDim_le_zero [T0Space X] [NoetherianSpac
     (isClosed_singleton_of_topologicalKrullDim_le_zero h η)]
   exact finite_singleton η
 
-/-- In a space of Krull dimension at most one, a point of a closed set that contains no
-irreducible component is a closed point: a nontrivial specialization into it would, together
-with the irreducible component above it, give a chain of three irreducible closed sets. -/
-public theorem isClosed_singleton_of_not_irreducibleComponent_subset [T0Space X]
+/-- In a `T0` space of Krull dimension at most one, a point of a closed set that contains no
+irreducible component is closed. -/
+theorem isClosed_singleton_of_not_irreducibleComponent_subset [T0Space X]
     (hdim : topologicalKrullDim X ≤ 1)
     {T : Set X} (hT : IsClosed T) (hTc : ∀ C ∈ irreducibleComponents X, ¬ C ⊆ T)
     {x : X} (hx : x ∈ T) : IsClosed ({x} : Set X) := by
@@ -144,9 +111,9 @@ public theorem isClosed_singleton_of_not_irreducibleComponent_subset [T0Space X]
   rw [← hx']
   exact isClosed_closure
 
-/-- In a Noetherian sober `T0` space of Krull dimension at most one, a closed set containing
-no irreducible component is finite. -/
-public theorem finite_of_not_irreducibleComponent_subset [T0Space X] [NoetherianSpace X]
+/-- In a Noetherian sober `T0` space of Krull dimension at most one, a closed set containing no
+irreducible component is finite. -/
+theorem finite_of_not_irreducibleComponent_subset [T0Space X] [NoetherianSpace X]
     [QuasiSober X] (hdim : topologicalKrullDim X ≤ 1) {T : Set X} (hT : IsClosed T)
     (hTc : ∀ C ∈ irreducibleComponents X, ¬ C ⊆ T) : T.Finite := by
   obtain ⟨S, hSf, hScl, hSi, hST⟩ := NoetherianSpace.exists_finite_set_isClosed_irreducible hT
@@ -158,14 +125,11 @@ public theorem finite_of_not_irreducibleComponent_subset [T0Space X] [Noetherian
     (isClosed_singleton_of_not_irreducibleComponent_subset hdim hT hTc hηT)]
   exact finite_singleton η
 
-/-- **The refinement statement for a Noetherian sober space of Krull dimension at most one.**
-Every open cover `W` admits, for each irreducible component `C`, an open set `A C` contained
-in a member of the cover and dense in `C`, with the `A C` pairwise disjoint; and the
-complement of their union is a finite set of closed points.
-
-This is the topological content of a "`dim ≤ 1`" hypothesis: after the generic points have
-been separated, only finitely many closed points remain to be dealt with. -/
-public theorem exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one [T0Space X]
+/-- Every open cover `W` of a Noetherian sober space of Krull dimension at most one admits, for each
+irreducible component `C`, an open set `A C` contained in a member of the cover and dense in `C`,
+such that the `A C` are pairwise disjoint and the complement of their union is a finite set of
+closed points. -/
+theorem exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one [T0Space X]
     [NoetherianSpace X] [QuasiSober X] (hdim : topologicalKrullDim X ≤ 1)
     {ι : Type*} {W : ι → Set X} (hWo : ∀ i, IsOpen (W i))
     (hWc : ∀ x : X, ∃ i, x ∈ W i) :
@@ -203,10 +167,5 @@ public theorem exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one [
     (inter_subset_left.trans (Irreducible.componentPart_subset Z C))) ?_
   rw [← isGenericPoint_def.1 (hη C)]
   exact closure_mono (singleton_subset_iff.2 (hηA C))
-
-/-! ### The irreducible case
-
-On an irreducible space the only irreducible component is the whole space, so "contains no
-irreducible component" is "is not everything". -/
 
 end DCAG.Topology.Dimension

@@ -2,38 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/TotalComplexQuasiIsoShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Homology.Embedding.CochainComplex
+public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
 public import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 public import Mathlib.Algebra.Homology.TotalComplexShift
 public import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
 
 /-!
-# Weibel's acyclic assembly lemma for an arbitrary lower bound in the second degree
-
-`DCAG.TotalComplexQuasiIso.quasiIso_total_map` proves that a columnwise
-quasi-isomorphism of double complexes induces a quasi-isomorphism on total complexes, for
-double complexes vanishing in negative second degrees and in first degrees `≪ 0`. This file
-removes the normalisation of the second bound: the same conclusion holds for double complexes
-vanishing in second degrees `< b` and first degrees `< a`, for arbitrary integers `a` and `b`.
+# Quasi-isomorphisms of double complexes in a quarter plane
 
 ## Main results
 
-* `DCAG.TotalComplexQuasiIso.quasiIso_total_map_of_lowerBound`: the acyclic assembly
-  lemma with both bounds arbitrary.
-
-## Implementation notes
-
-The reduction is a conjugation by the shift `[0, b]` of a double complex, which is Mathlib's
-`HomologicalComplex₂.shiftFunctor₂`: its value at `(p, q)` is the value of the original at
-`(p, q + b)`, so it vanishes in negative second degrees as soon as the original vanishes in
-second degrees `< b`, and its columns are the shifts of the original columns, hence
-quasi-isomorphisms along with them. The comparison of the two total complexes is Mathlib's
-`HomologicalComplex₂.totalShift₂Iso`, whose naturality identifies the shift of the map on
-total complexes with the map on total complexes of the shift, up to the two isomorphisms; a
-shift of a map of cochain complexes is a quasi-isomorphism exactly when the map is.
+* `DCAG.TotalComplexQuasiIso.quasiIso_total_map_of_lowerBound`: a morphism of double complexes that
+  is a quasi-isomorphism on each column induces a quasi-isomorphism of the total complexes, if both
+  double complexes are zero in the degrees `(p, q)` with `p < a` or `q < b`.
 -/
 
 @[expose] public section
@@ -46,10 +32,9 @@ universe v u
 
 variable {A : Type u} [Category.{v} A] [Abelian A]
 
-/-- **Weibel's acyclic assembly lemma with an arbitrary lower bound in the second degree**: a
-morphism of double complexes which is a quasi-isomorphism on each column induces a
-quasi-isomorphism on total complexes, provided both double complexes vanish in second degrees
-`< b` and in first degrees `< a`. -/
+/-- Let `f` be a morphism of double complexes that are zero in the degrees `(p, q)` with `p < a` or
+`q < b`. If `f` is a quasi-isomorphism on each column, then it induces a quasi-isomorphism of the
+total complexes. -/
 lemma quasiIso_total_map_of_lowerBound
     {Z Z' : HomologicalComplex₂ A (up ℤ) (up ℤ)} (f : Z ⟶ Z') (a b : ℤ)
     (hq : ∀ p q, q < b → IsZero ((Z.X p).X q)) (hp : ∀ p, p < a → IsZero (Z.X p))
@@ -59,8 +44,8 @@ lemma quasiIso_total_map_of_lowerBound
     QuasiIso (HomologicalComplex₂.total.map f (up ℤ)) := by
   have hshift : QuasiIso (HomologicalComplex₂.total.map
       ((HomologicalComplex₂.shiftFunctor₂ A b).map f) (up ℤ)) := by
-    refine quasiIso_total_map _ a (fun p q hq0 => ?_) (fun p hpa => ?_)
-      (fun p q hq0 => ?_) (fun p hpa => ?_) (fun p => ?_)
+    refine quasiIso_total_map _ a (fun p q hq0 ↦ ?_) (fun p hpa ↦ ?_)
+      (fun p q hq0 ↦ ?_) (fun p hpa ↦ ?_) (fun p ↦ ?_)
     · exact (hq p (q + b) (by lia)).of_iso (Z.shiftFunctor₂XXIso p q b (q + b) rfl)
     · exact Functor.map_isZero (shiftFunctor (CochainComplex A ℤ) b) (hp p hpa)
     · exact (hq' p (q + b) (by lia)).of_iso (Z'.shiftFunctor₂XXIso p q b (q + b) rfl)

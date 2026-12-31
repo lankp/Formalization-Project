@@ -2,43 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/RingedSiteSmallModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
 public import Preliminaries.ModulesOnSites.RingedSite
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.EssentiallySmall
+public import Preliminaries.ModulesOnSites.Sheaf.DenseSubsiteModules
 
 /-!
 # A small model of an essentially small ringed site
 
-Let `X` be a ringed site whose underlying category is essentially small, with morphisms and
-structure rings in `Type u` but objects possibly in a larger universe, such as the small étale
-ringed site of an algebraic space, an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`. Its
-underlying category is equivalent to a category `SmallModel.{u} X.C` in `Type u`; transporting the
-topology and the structure sheaf along that equivalence produces a ringed site
-`AlgebraicGeometry.RingedSite.smallModel X : RingedSite.{u, u, u}`, and restriction of sections
-along the equivalence identifies the sheaves of modules on the two ringed sites.
+Let `X` be a ringed site whose category is essentially small, with morphisms and rings of sections
+in `Type u`. The étale site of an algebraic space is an example with objects in `Type (u + 1)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.smallModel` — the model, a `RingedSite.{u, u, u}`.
-* `AlgebraicGeometry.RingedSite.smallModelModulesEquiv` — **the Comparison Lemma for sheaves of
-  modules** along the comparison: `Mod(𝒪_X) ≌ Mod(𝒪_model)`.
-
-## Implementation notes
-
-This is `AlgebraicGeometry.SmallEtale.smallModelRingedTopos` and
-`AlgebraicGeometry.SmallEtale.smallModelModulesEquiv` of
-`StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleSmallModelModules.lean`, which
-are stated for the small étale site of a scheme, for an arbitrary essentially small ringed site.
-The model category, its topology and its structure sheaf are the ones of that file: the topology
-is the one induced by the comparison `SmallModel.{u} X.C ⥤ X.C`, and the structure sheaf is the
-restriction of `𝒪_X` along it. The equivalence of sheaves of modules is
-`DCAG.DenseSubsiteModules.moduleRestrictionEquivalence`, the comparison being a dense subsite
-inclusion for the induced topology.
+* `AlgebraicGeometry.RingedSite.smallModel`: an equivalent ringed site with objects in `Type u`.
+* `AlgebraicGeometry.RingedSite.smallModelModulesEquiv`: the equivalence of the categories of
+  sheaves of modules.
 
 ## References
 
@@ -56,31 +37,27 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
 
-/-- The comparison of the underlying category of `X` with a small model of it in `Type u`. -/
+/-- The equivalence of the category of `X` with a small model. -/
 abbrev smallModelEquiv : X.C ≌ SmallModel.{u} X.C :=
   equivSmallModel.{u} X.C
 
-/-- The topology of `X`, transported to the small model: the topology induced by the comparison
-`SmallModel.{u} X.C ⥤ X.C`. -/
+/-- The topology on the small model that is induced by that of `X`. -/
 abbrev smallModelTopology : GrothendieckTopology (SmallModel.{u} X.C) :=
   (smallModelEquiv X).inverse.inducedTopology X.J
 
-/-- The structure sheaf of the model: the restriction of `𝒪_X` along the comparison. -/
+/-- The restriction of the structure sheaf of `X` to the small model. -/
 abbrev smallModelStructureSheaf : Sheaf (smallModelTopology X) CommRingCat.{u} :=
   ((smallModelEquiv X).inverse.sheafPushforwardContinuous CommRingCat.{u}
     (smallModelTopology X) X.J).obj X.O
 
-/-- **The small model of `X`**, a ringed site whose objects, morphisms and structure rings all
-lie in `Type u`. -/
+/-- The small model of `X`, a ringed site with objects in `Type u`. -/
 abbrev smallModel : RingedSite.{u, u, u} where
   C := SmallModel.{u} X.C
   J := smallModelTopology X
   O := smallModelStructureSheaf X
 
-/-- The comma categories indexing the right Kan extension along the comparison have the limits
-of a complete category with morphisms in `Type u`: they are essentially small, the model being
-small and `X.C` locally small. This is what makes restriction of sheaves along the comparison an
-equivalence. -/
+/-- A category with limits has the limits that compute right Kan extensions along the equivalence
+with the small model. -/
 instance hasLimitsOfShape_structuredArrow_smallModelEquiv_inverse_op
     (W : X.Cᵒᵖ) (A : Type (u + 1)) [Category.{u} A] [HasLimits A] :
     HasLimitsOfShape (StructuredArrow W (smallModelEquiv X).inverse.op) A :=
@@ -88,9 +65,7 @@ instance hasLimitsOfShape_structuredArrow_smallModelEquiv_inverse_op
     inferInstance
   hasLimitsOfShape_of_essentiallySmall _ _
 
-/-- **The Comparison Lemma for sheaves of modules, for the small model.** Restriction of
-sections along the comparison is an equivalence from sheaves of `𝒪_X`-modules to sheaves of
-modules over the structure sheaf of the model. -/
+/-- Restriction to the small model is an equivalence of the categories of sheaves of modules. -/
 def smallModelModulesEquiv :
     SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ≌
       SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (smallModel X).O) :=

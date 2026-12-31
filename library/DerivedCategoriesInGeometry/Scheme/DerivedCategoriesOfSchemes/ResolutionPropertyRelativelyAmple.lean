@@ -6,45 +6,18 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
 public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.AmpleEventualGeneration.Generation
-public import SchemeTheory.PropertiesOfSchemes.AmpleGlobalGeneration.Twist
 public import SchemeTheory.PropertiesOfSchemes.AmpleLocalGeneration.FromExtension
-public import Preliminaries.SheavesOfModules.Cohomology.GlobalGeneration.Stalks
 public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
-public import SchemeTheory.PropertiesOfSchemes.InvertibleRankOneScheme.Basic
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypePullbackScheme
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 public import SchemeTheory.PropertiesOfSchemes.TensorStalkGenerators
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSheafWorldBridge
-public import Preliminaries.SheavesOfModules.Divisors.TensorPower
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerMultiplication
-public import Preliminaries.ModulesOnSites.Sheaf.InvertibleCompare
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import Preliminaries.SheavesOfModules.Perfect.ResolutionProperty
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleKGroup
-public import SchemeTheory.MorphismsOfSchemes.RelativeAmple.Basic
-public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteLocallyFreeBiprod
 public import SchemeTheory.PropertiesOfSchemes.ColimitClose.Basic
 public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.HProjective
 public import SchemeTheory.ConstructionsOfSchemes.SymAlgebraQcohPieces.Basic
-public import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated.Basic
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Bridge
-public import Preliminaries.DifferentialGradedSheaves.SheafSymmetricAlgebra.Transport
-public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.BaseChange
-public import Preliminaries.SheavesOfModules.AffineSymmetricAlgebra.GradedPieces
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Assembled
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Scheme
-public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorLargePowersReduction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated
 
 /-!
 # The resolution property along a morphism carrying a relatively ample module

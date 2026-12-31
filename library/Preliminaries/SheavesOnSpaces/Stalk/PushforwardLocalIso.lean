@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Stalk/PushforwardLocalIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,35 +10,17 @@ public import Mathlib.Topology.Sheaves.Stalks
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The stalk of a direct image at a point where the map is locally a homeomorphism
+# The stalk of a direct image at a point
 
-Mathlib's `TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing` inverts the
-comparison map `(f _* F).stalk (f x) ⟶ F.stalk x` under a hypothesis on **all** of `f`: that
-`f` is inducing. The hypothesis it really uses is local at the single point `x`, namely that
-the preimages of the open neighbourhoods of `f x` are cofinal among the open neighbourhoods of
-`x`, and that is what this file isolates.
-
-The cofinality is packaged as the initiality of `TopologicalSpace.OpenNhds.map f x`, obtained
-from a right adjoint to it: the preimage map `Opens Y → Opens X` always has the right adjoint
-`W ↦ ⨆ {V | f ⁻¹ V ≤ W}`, because preimage commutes with unions; the one thing to check is that
-the supremum contains `f x`, and that is exactly the hypothesis.
+Let `f : X ⟶ Y` be a continuous map and `x` a point of `X` such that every open neighbourhood of
+`x` contains the preimage of an open neighbourhood of `f(x)`.
 
 ## Main results
 
-* `TopCat.Presheaf.openNhdsMapRightAdjoint`: the right adjoint of
-  `TopologicalSpace.OpenNhds.map f x`, for a point `x` at which the preimages are cofinal.
-* `TopCat.Presheaf.initial_openNhds_map`: hence `TopologicalSpace.OpenNhds.map f x` is initial.
-* `TopCat.Presheaf.isIso_stalkPushforward_of_exists_preimage_le`: hence the comparison map on
-  stalks at `x` is an isomorphism.
-
-## Implementation notes
-
-The hypothesis is stated as "for every open `W` containing `x` there is an open `V` containing
-`f x` with `f ⁻¹ V ≤ W`" rather than as a property of `f`, so that it can be verified at one
-point of one map. For an inducing `f` it holds at every point, so this subsumes
-`TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing`; the application it is
-written for is a morphism which is **not** inducing globally but is an isomorphism above an
-open neighbourhood of the image of `x`.
+* `TopCat.Presheaf.initial_openNhds_map`: the functor `V ↦ f⁻¹(V)` from the open neighbourhoods of
+  `f(x)` to those of `x` is initial.
+* `TopCat.Presheaf.isIso_stalkPushforward_of_exists_preimage_le`: the canonical morphism
+  `(f_* F)_{f(x)} ⟶ F_x` is an isomorphism for every presheaf `F`.
 -/
 
 @[expose] public section
@@ -53,9 +35,7 @@ variable {X Y : TopCat.{v}}
 
 namespace TopCat.Presheaf
 
-/-- The largest open of `Y` whose preimage is contained in a given open `W` of `X`: the
-supremum of all the opens with that property, which still has the property because taking
-preimages commutes with unions. -/
+/-- The largest open subset of `Y` with preimage in `W`. -/
 def preimageLeSup (f : X ⟶ Y) (W : Opens X) : Opens Y :=
   sSup {V : Opens Y | (Opens.map f).obj V ≤ W}
 
@@ -66,19 +46,17 @@ theorem preimage_preimageLeSup_le (f : X ⟶ Y) (W : Opens X) :
   obtain ⟨V, hV, haV⟩ := Opens.mem_sSup.1 ha
   exact hV haV
 
-/-- Every open of `Y` whose preimage is contained in `W` is contained in `preimageLeSup f W`. -/
+/-- An open subset of `Y` with preimage in `W` is contained in `preimageLeSup f W`. -/
 theorem le_preimageLeSup (f : X ⟶ Y) {V : Opens Y} {W : Opens X}
     (h : (Opens.map f).obj V ≤ W) : V ≤ preimageLeSup f W :=
   le_sSup h
 
-/-- `preimageLeSup f` is monotone in the open `W` of `X`. -/
+/-- The open subset `preimageLeSup f W` is monotone in `W`. -/
 theorem preimageLeSup_mono (f : X ⟶ Y) {W W' : Opens X} (h : W ≤ W') :
     preimageLeSup f W ≤ preimageLeSup f W' :=
-  sSup_le_sSup fun _ hV => hV.trans h
+  sSup_le_sSup fun _ hV ↦ hV.trans h
 
-/-- The right adjoint of the preimage functor `TopologicalSpace.OpenNhds.map f x`, available at
-a point `x` for which the preimages of the open neighbourhoods of `f x` are cofinal among the
-open neighbourhoods of `x`. -/
+/-- The functor `W ↦ preimageLeSup f W` from the open neighbourhoods of `x` to those of `f(x)`. -/
 def openNhdsMapRightAdjoint (f : X ⟶ Y) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
     OpenNhds x ⥤ OpenNhds (f x) where
@@ -87,29 +65,23 @@ def openNhdsMapRightAdjoint (f : X ⟶ Y) (x : X)
     exact le_preimageLeSup f hVW hV⟩
   map {W W'} i := homOfLE (preimageLeSup_mono f (leOfHom i))
 
-/-- `TopologicalSpace.OpenNhds.map f x` is a left adjoint, hence initial: the preimages of the
-open neighbourhoods of `f x` are cofinal among the open neighbourhoods of `x`. -/
+/-- The functor `V ↦ f⁻¹(V)` from the open neighbourhoods of `f(x)` to those of `x` is left adjoint
+to `W ↦ preimageLeSup f W`. -/
 def openNhdsMapAdjunction (f : X ⟶ Y) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
     OpenNhds.map f x ⊣ openNhdsMapRightAdjoint f x h where
-  unit := { app := fun V => homOfLE (le_preimageLeSup f le_rfl) }
-  counit := { app := fun W => homOfLE (preimage_preimageLeSup_le f W.1) }
+  unit := { app := fun V ↦ homOfLE (le_preimageLeSup f le_rfl) }
+  counit := { app := fun W ↦ homOfLE (preimage_preimageLeSup_le f W.1) }
 
-/-- If every open neighbourhood of `x` contains the preimage of an open neighbourhood of `f x`,
-then `TopologicalSpace.OpenNhds.map f x` is initial. -/
+/-- If every open neighbourhood of `x` contains the preimage of an open neighbourhood of `f(x)`,
+then the functor `V ↦ f⁻¹(V)` from the open neighbourhoods of `f(x)` to those of `x` is initial. -/
 theorem initial_openNhds_map (f : X ⟶ Y) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
     (OpenNhds.map f x).Initial :=
   initial_of_adjunction (openNhdsMapAdjunction f x h)
 
-/-- **The stalk of a direct image at a point where the preimages are cofinal.** If every open
-neighbourhood of `x` contains the preimage of an open neighbourhood of `f x`, then the
-comparison map `(f _* F).stalk (f x) ⟶ F.stalk x` is an isomorphism, for every presheaf `F`.
-
-This is `TopCat.Presheaf.stalkPushforward.stalkPushforward_iso_of_isInducing` with its
-hypothesis localised at `x`: the proof is the same, the initiality of
-`TopologicalSpace.OpenNhds.map f x` coming from `TopCat.Presheaf.openNhdsMapAdjunction` instead
-of from `Topology.IsInducing.adjunctionNhds`. -/
+/-- If every open neighbourhood of `x` contains the preimage of an open neighbourhood of `f(x)`,
+then `(f_* F)_{f(x)} ⟶ F_x` is an isomorphism for every presheaf `F`. -/
 @[ega "0 3.4.5" "more general"]
 theorem isIso_stalkPushforward_of_exists_preimage_le (f : X ⟶ Y) (F : X.Presheaf C) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
@@ -122,5 +94,3 @@ theorem isIso_stalkPushforward_of_exists_preimage_le (f : X ⟶ Y) (F : X.Preshe
   exact colimit.ι_pre ((OpenNhds.inclusion x).op ⋙ F) (OpenNhds.map f x).op _
 
 end TopCat.Presheaf
-
-end

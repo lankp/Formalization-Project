@@ -2,28 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpaceSections/FromGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 
 /-!
-# Naturality in the source of the morphism to `Proj` defined by global sections
+# Naturality of the morphism to `Proj` defined by global sections
 
-`AlgebraicGeometry.Proj.fromOfGlobalSections` turns a ring homomorphism `f : A →+* Γ(X, ⊤)`
-whose image of the irrelevant ideal generates the unit ideal into a morphism `X ⟶ Proj 𝒜`. The
-construction is natural in the source: precomposing with `g : Y ⟶ X` is the same as running the
-construction for the pulled-back ring homomorphism `g.appTop.hom.comp f`.
+`AlgebraicGeometry.Proj.fromOfGlobalSections` attaches a morphism `X ⟶ Proj 𝒜` to a ring
+homomorphism `f : A →+* Γ(X, ⊤)` such that the image of the irrelevant ideal generates the unit
+ideal. Its composite with `g : Y ⟶ X` is the morphism attached to the composite of `f` with the
+pullback of functions along `g`.
 
 ## Main results
 
-* `AlgebraicGeometry.Proj.resLE_comp_toBasicOpenOfGlobalSections`: source naturality of the
-  chart morphism `AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections`.
-* `AlgebraicGeometry.Proj.comp_fromOfGlobalSections`: source naturality of
-  `AlgebraicGeometry.Proj.fromOfGlobalSections` itself.
-* `AlgebraicGeometry.Proj.basicOpen_ι_comp_fromOfGlobalSections`: the chart description of the
-  morphism on the source.
+* `resLE_comp_toBasicOpenOfGlobalSections`: over the locus where `f t` does not vanish, the
+  composite with `g : Y ⟶ X` of the morphism to `D₊(t)` attached to `f` is the morphism attached to
+  the composite of `f` with the pullback of functions along `g`.
+* `comp_fromOfGlobalSections`: the composite with `g : Y ⟶ X` of the morphism to `Proj 𝒜` attached
+  to `f` is the morphism attached to the composite of `f` with the pullback of functions along `g`.
+* `basicOpen_ι_comp_fromOfGlobalSections`: on the locus where `f r` does not vanish, the morphism
+  attached to `f` is the morphism to `D₊(r)` followed by the inclusion.
 
 ## References
 
@@ -47,9 +48,8 @@ section Away
 
 variable {X Y : Scheme.{u}}
 
-/-- The canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]`, the one used in the construction of
-`AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections`, becomes `Scheme.toSpecΓ` after composing
-with the open immersion `Spec Γ(X, ⊤)[1/x] ⟶ Spec Γ(X, ⊤)`. -/
+/-- The morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]`, followed by the inclusion into `Spec Γ(X, ⊤)`, is the
+restriction of `Scheme.toSpecΓ`. -/
 theorem homOfLE_toSpecΓ_restrict_ι (X : Scheme.{u}) (x : Γ(X, ⊤)) :
     X.homOfLE (X.toSpecΓ_preimage_basicOpen x).ge ≫
         (X.toSpecΓ ∣_ PrimeSpectrum.basicOpen x) ≫ Scheme.Opens.ι _ =
@@ -57,7 +57,7 @@ theorem homOfLE_toSpecΓ_restrict_ι (X : Scheme.{u}) (x : Γ(X, ⊤)) :
   (Category.assoc _ _ _).symm.trans
     (Scheme.Hom.resLE_comp_ι X.toSpecΓ (X.toSpecΓ_preimage_basicOpen x).ge)
 
-/-- `homOfLE_toSpecΓ_restrict_ι` with a trailing morphism. -/
+/-- `homOfLE_toSpecΓ_restrict_ι`, composed with a morphism out of `Spec Γ(X, ⊤)`. -/
 theorem homOfLE_toSpecΓ_restrict_ι_assoc (X : Scheme.{u}) (x : Γ(X, ⊤)) {Z : Scheme.{u}}
     (h : Spec Γ(X, ⊤) ⟶ Z) :
     X.homOfLE (X.toSpecΓ_preimage_basicOpen x).ge ≫
@@ -66,8 +66,8 @@ theorem homOfLE_toSpecΓ_restrict_ι_assoc (X : Scheme.{u}) (x : Γ(X, ⊤)) {Z 
   (Category.assoc _ _ _).symm.trans
     (Scheme.Hom.resLE_comp_ι_assoc X.toSpecΓ (X.toSpecΓ_preimage_basicOpen x).ge h)
 
-/-- The canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]`, composed with the open immersion onto
-`Spec Γ(X, ⊤)`, is the restriction of `Scheme.toSpecΓ`. -/
+/-- The morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]`, followed by the open immersion into `Spec Γ(X, ⊤)`, is
+the restriction of `Scheme.toSpecΓ`. -/
 theorem homOfLE_toSpecΓ_restrict_basicOpenIsoSpecAway_hom_SpecMap (X : Scheme.{u})
     (x : Γ(X, ⊤)) :
     X.homOfLE (X.toSpecΓ_preimage_basicOpen x).ge ≫
@@ -77,7 +77,7 @@ theorem homOfLE_toSpecΓ_restrict_basicOpenIsoSpecAway_hom_SpecMap (X : Scheme.{
   rw [basicOpenIsoSpecAway_hom_SpecMap]
   exact homOfLE_toSpecΓ_restrict_ι X x
 
-/-- **The canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]` is natural in `X`.** -/
+/-- The canonical morphism `X_x ⟶ Spec Γ(X, ⊤)[1/x]` is natural in `X`. -/
 @[reassoc]
 theorem resLE_comp_toSpecΓ_restrict_basicOpenIsoSpecAway_hom (g : Y ⟶ X) (x : Γ(X, ⊤)) :
     g.resLE (X.basicOpen x) (Y.basicOpen (g.appTop.hom x))
@@ -114,16 +114,16 @@ section Naturality
 
 variable {X Y : Scheme.{u}}
 
-/-- The hypothesis of `AlgebraicGeometry.Proj.fromOfGlobalSections` is stable under
-precomposition with a scheme morphism. -/
+/-- If the image of the irrelevant ideal generates the unit ideal of `Γ(X, ⊤)`, so does its image in
+`Γ(Y, ⊤)`. -/
 theorem map_irrelevant_comp_appTop_eq_top (g : Y ⟶ X) (f : A →+* Γ(X, ⊤))
     (hf : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map f = ⊤) :
     (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map (g.appTop.hom.comp f) = ⊤ := by
   rw [← Ideal.map_map, hf, Ideal.map_top]
 
-/-- **Source naturality of `AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections`.** Restricting
-`g : Y ⟶ X` to the nonvanishing locus of `f t` and following the chart morphism of `f` is the
-chart morphism of the pulled-back ring homomorphism `g.appTop.hom.comp f`. -/
+/-- Over the locus where `f t` does not vanish, the composite with `g : Y ⟶ X` of the morphism to
+`D₊(t)` attached to `f` is the morphism attached to the composite of `f` with the pullback of
+functions along `g`. -/
 @[reassoc]
 theorem resLE_comp_toBasicOpenOfGlobalSections (g : Y ⟶ X) (f : A →+* Γ(X, ⊤)) {t : A} {d : ℕ}
     (h0d : 0 < d) (hd : t ∈ 𝒜 d) :
@@ -154,9 +154,8 @@ theorem resLE_comp_toBasicOpenOfGlobalSections (g : Y ⟶ X) (f : A →+* Γ(X, 
     resLE_comp_toSpecΓ_restrict_basicOpenIsoSpecAway_hom_assoc, hmap]
   rfl
 
-/-- **The chart description of `AlgebraicGeometry.Proj.fromOfGlobalSections` on the source.**
-Restricted to the nonvanishing locus of `f r` the morphism is
-`AlgebraicGeometry.Proj.toBasicOpenOfGlobalSections`, followed by the inclusion of `D₊(r)`. -/
+/-- On the locus where `f r` does not vanish, the morphism attached to `f` is the morphism to
+`D₊(r)` followed by the inclusion. -/
 @[reassoc]
 theorem basicOpen_ι_comp_fromOfGlobalSections (f : A →+* Γ(X, ⊤))
     (hf : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map f = ⊤) {r : A} {n : ℕ} (hn : 0 < n)
@@ -167,9 +166,8 @@ theorem basicOpen_ι_comp_fromOfGlobalSections (f : A →+* Γ(X, ⊤))
       (fromOfGlobalSections_preimage_basicOpen 𝒜 f hf hn hr).ge,
     fromOfGlobalSections_resLE]
 
-/-- **Source naturality of `AlgebraicGeometry.Proj.fromOfGlobalSections`.** Precomposing the
-morphism defined by `f` with `g : Y ⟶ X` gives the morphism defined by the pulled-back ring
-homomorphism `g.appTop.hom.comp f`. -/
+/-- The composite with `g : Y ⟶ X` of the morphism to `Proj 𝒜` attached to `f` is the morphism
+attached to the composite of `f` with the pullback of functions along `g`. -/
 theorem comp_fromOfGlobalSections (g : Y ⟶ X) (f : A →+* Γ(X, ⊤))
     (hf : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map f = ⊤)
     (hf' : (HomogeneousIdeal.irrelevant 𝒜).toIdeal.map (g.appTop.hom.comp f) = ⊤) :

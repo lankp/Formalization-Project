@@ -2,59 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/GeometricallyIrreducibleFibreLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.IrreducibleFibres
+public import Preliminaries.SheavesOfModules.StalkAcyclic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+public import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+public import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+public import SchemeTheory.LimitsOfSchemes.IntegralFamily
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.MoreOnMorphisms.EtaleLocalizationQuasiFinite.FiniteNeighborhood
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.EtaleLocalStructure
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Comp
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+public import SchemeTheory.MorphismsOfSchemes.GeometricComponents
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.FiniteSet
+public import SchemeTheory.Schemes.IdealSheafEqToHom
 public import SchemeTheory.MoreOnMorphisms.AffineApproximationFibre
 public import SchemeTheory.MoreOnMorphisms.FibreLocusSchemeBridge
-public import SchemeTheory.MoreOnMorphisms.GoodIrreducible
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The geometrically irreducible fibre locus is constructible
-
-Stacks 055B says that the level sets of the number of geometrically irreducible components of the
-fibres of a morphism of finite presentation are locally constructible. Its scheme-level statement
-is proved in `SchemeTheory.MoreOnMorphisms.GenericFibre.ShrinkingConsequences`.
-This file transports the level set at `1` to the affine, ring-theoretic form that the Noetherian
-approximation of Stacks 05FT consumes: `Algebra.geometricallyIrreducibleFibreLocus A C` is a
-constructible subset of `Spec A` whenever `A` is Noetherian and `C` is a finite type `A`-algebra.
-
-Together with `Algebra.isConstructible_geometricallyIntegralFibreLocus` this removes one of the
-two hypotheses of `Algebra.projective_of_geometricallyIntegral_fibres_of_isConstructible_halves`,
-so that Stacks 05FT now rests on the affine case of Stacks 0579 — constructibility of the
-geometrically *reduced* fibre locus — and on nothing else.
+# Constructibility of the geometrically irreducible fibre locus
 
 ## Main results
 
-* `Algebra.isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType`: the affine case of
-  the level set `n = 1` of Stacks 055B, **unconditionally**.
-* `Algebra.projective_of_geometricallyIntegral_fibres_of_isConstructible_reduced`: Stacks 05FT
-  granted the affine case of Stacks 0579 alone.
-
-## Implementation notes
-
-The comparison of the two readings of the fibre condition at a prime `p` is
-`Algebra.mem_geometricallyIrreducibleFibreLocus_iff_fiberToSpecResidueField`, which lives in
-`SchemeTheory.MoreOnMorphisms.FibreLocusSchemeBridge` and is imported here. Its
-content is Mathlib's `AlgebraicGeometry.Spec.fiberToSpecResidueFieldIso`, an isomorphism of
-*arrows* between the scheme-theoretic fibre of `Spec C ⟶ Spec A` at `p` and
-`Spec (κ(p) ⊗[A] C) ⟶ Spec κ(p)` — geometric irreducibility is a morphism property stable under
-base change, hence invariant under such an isomorphism — together with the collapse of the
-quantifier over all fields `K` over `A` with `ker (A → K) = p` to the quantifier over all field
-extensions of `κ(p)`.
-
-Local constructibility becomes constructibility because `Spec A` is quasi-compact, through
-`Topology.IsLocallyConstructible.isConstructible_of_subset_of_isCompact`; no Noetherian
-hypothesis is needed for that step. The Noetherian hypothesis is used only to upgrade finite type
-to finite presentation, which is what Stacks 055B asks of the morphism.
+* `Algebra.isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType`: the geometrically
+  irreducible fibre locus of an algebra of finite type over a Noetherian ring is constructible.
 
 ## References
 
 * [Stacks Project, Tag 055B](https://stacks.math.columbia.edu/tag/055B)
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
-* [Stacks Project, Tag 0579](https://stacks.math.columbia.edu/tag/0579)
 -/
 
 @[expose] public section
@@ -67,19 +55,9 @@ universe u
 
 namespace Algebra
 
-/-- **The affine case of the level set `n = 1` of Stacks 055B.** For a Noetherian ring `A` and a
-finite type `A`-algebra `C`, the geometrically irreducible fibre locus of `C` is a constructible
-subset of `Spec A`.
-
-Over a Noetherian ring a finite type algebra is of finite presentation, so Stacks 055B applies to
-`Spec C ⟶ Spec A` and makes the locus of geometrically irreducible fibres locally constructible;
-`Algebra.mem_geometricallyIrreducibleFibreLocus_iff_fiberToSpecResidueField` identifies that
-locus with this one, and `Spec A` being quasi-compact upgrades local constructibility to
-constructibility.
-
-This discharges the hypothesis `hirr` of
-`Algebra.projective_of_geometricallyIntegral_fibres_of_isConstructible_halves`. -/
-@[ega "IV 9.7.7" "(i), special case"]
+/-- Let `C` be an algebra of finite type over a Noetherian ring `A`.  Then the geometrically
+irreducible fibre locus of `C` is constructible ([Stacks, Tag 055B] for one component).  See also
+[EGA IV, 9.7.7]. -/
 public theorem isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType
     (A C : Type u) [CommRing A] [IsNoetherianRing A] [CommRing C] [Algebra A C]
     [Algebra.FiniteType A C] :
@@ -93,36 +71,10 @@ public theorem isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType
         {y : ↥(Spec (.of A)) |
           GeometricallyIrreducible
             ((Spec.map (ofHom (algebraMap A C))).fiberToSpecResidueField y)} :=
-      Set.ext fun p => mem_geometricallyIrreducibleFibreLocus_iff_fiberToSpecResidueField A C p
+      Set.ext fun p ↦ mem_geometricallyIrreducibleFibreLocus_iff_fiberToSpecResidueField A C p
     rw [hset]
     exact isLocallyConstructible_geometricallyIrreducible_fiber _
       ⟨hlfp, inferInstance, inferInstance⟩
   exact hloc.isConstructible_of_subset_of_isCompact (Set.subset_univ _) isCompact_univ
 
-/-- **Stacks 05FT granted the affine case of Stacks 0579 alone.** Let `R → S` be flat of finite
-presentation with geometrically integral fibres. If over every Noetherian ring the geometrically
-*reduced* fibre locus of a finite type algebra is constructible, then `S` is a projective
-`R`-module.
-
-This is `Algebra.projective_of_geometricallyIntegral_fibres_of_isConstructible_halves` with its
-second hypothesis — the affine case of the level set `n = 1` of Stacks 055B — discharged by
-`Algebra.isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType`. By
-`Algebra.exists_basicOpen_subset_geometricallyReducedFibreLocus_iff_isConstructible` the
-remaining hypothesis is interchangeable with the good half of Stacks 0578 at the generic point of
-an integral base, and it is the only thing between this statement and Stacks 05FT. -/
-public theorem projective_of_geometricallyIntegral_fibres_of_isConstructible_reduced
-    (hred : ∀ (A C : Type u) [CommRing A] [IsNoetherianRing A] [CommRing C] [Algebra A C]
-      [Algebra.FiniteType A C], IsConstructible (geometricallyReducedFibreLocus A C))
-    {R S : Type u} [CommRing R] [CommRing S] [Algebra R S]
-    [Algebra.FinitePresentation R S] [Module.Flat R S]
-    (h : ∀ (p : Ideal R) [p.IsPrime],
-      letI : Algebra p.ResidueField (S ⊗[R] p.ResidueField) :=
-        Algebra.TensorProduct.rightAlgebra
-      Algebra.IsGeometricallyIntegral p.ResidueField (S ⊗[R] p.ResidueField)) :
-    Module.Projective R S :=
-  projective_of_geometricallyIntegral_fibres_of_isConstructible_halves hred
-    (fun A C _ _ _ _ _ => isConstructible_geometricallyIrreducibleFibreLocus_of_finiteType A C) h
-
 end Algebra
-
-end

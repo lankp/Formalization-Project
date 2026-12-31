@@ -2,32 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DualityBaseChangePasting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangePasting
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityRightAdjointBaseChange
 
 /-!
 # Pasting of base change maps on the quasi-coherent derived categories of algebraic spaces
 
-The composition law of derived pullbacks (Stacks 0D6D) and the composition isomorphism of derived
-direct images restrict to the quasi-coherent derived categories `D_QCoh`, and the pasting laws of
-Stacks 0E46 and 0E47 for the base change map of Stacks 07A7 hold there. These are the inputs of
-Stacks 0E5E and 0E5F.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.quasicoherentDerivedModulePullbackCompIso`: `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`
-  on `D_QCoh`.
-* `AlgebraicGeometry.Space.quasicoherentDerivedPushforwardCompIso`: `Rf_* ⋙ Rg_* ≅ R(f ≫ g)_*`
-  on `D_QCoh`.
+* `AlgebraicGeometry.Space.quasicoherentDerivedModulePullbackCompIso`: `Lf^* ∘ Lg^* ≅ L(g ∘ f)^*` on
+  `D_QCoh`.
+* `AlgebraicGeometry.Space.quasicoherentDerivedPushforwardCompIso`: `Rg_* ∘ Rf_* ≅ R(g ∘ f)_*` on
+  `D_QCoh`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.quasicoherentDerivedBaseChange_vertical`: Stacks 0E46 on `D_QCoh`.
-* `AlgebraicGeometry.Space.quasicoherentDerivedBaseChange_horizontal`: Stacks 0E47 on `D_QCoh`.
+* `AlgebraicGeometry.Space.quasicoherentDerivedBaseChange_vertical`,
+  `AlgebraicGeometry.Space.quasicoherentDerivedBaseChange_horizontal`: the base change map of the
+  outer rectangle of two commutative squares is the composite of those of the squares.
+
+## References
+
+* [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
+* [Stacks Project, Tag 0E46](https://stacks.math.columbia.edu/tag/0E46)
+* [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
 @[expose] public noncomputable section
@@ -48,7 +65,7 @@ section Composition
 
 variable {X Y Z : AlgebraicSpaces B S hS}
 
-/-- The composition law of derived pullbacks (Stacks 0D6D), restricted to `D_QCoh`. -/
+/-- The isomorphism `Lf^* ∘ Lg^* ≅ L(g ∘ f)^*` on `D_QCoh`. -/
 def quasicoherentDerivedModulePullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     quasicoherentDerivedModulePullback g ⋙ quasicoherentDerivedModulePullback f ≅
       quasicoherentDerivedModulePullback (f ≫ g) :=
@@ -58,22 +75,21 @@ def quasicoherentDerivedModulePullbackCompIso (f : X ⟶ Y) (g : Y ⟶ Z) :
     (fun φ => ObjectProperty.hom_ext _
       ((smallEtaleDerivedModulePullbackCompIso B S hS f g).hom.naturality φ.hom))
 
-/-- The component of `quasicoherentDerivedModulePullbackCompIso` at `K` is the component of
-`smallEtaleDerivedModulePullbackCompIso` at the underlying complex of `K`. -/
+/-- The isomorphism `Lf^* ∘ Lg^* ≅ L(g ∘ f)^*` on `D_QCoh` is the restriction of that on the derived
+categories of modules. -/
 @[simp]
 theorem quasicoherentDerivedModulePullbackCompIso_hom_app_hom (f : X ⟶ Y) (g : Y ⟶ Z) (K) :
     ((quasicoherentDerivedModulePullbackCompIso f g).hom.app K).hom =
       (smallEtaleDerivedModulePullbackCompIso B S hS f g).hom.app K.obj := rfl
 
-/-- The component of the inverse of `quasicoherentDerivedModulePullbackCompIso` at `K` is the
-component of the inverse of `smallEtaleDerivedModulePullbackCompIso` at the underlying complex
-of `K`. -/
+/-- The inverse of `Lf^* ∘ Lg^* ≅ L(g ∘ f)^*` on `D_QCoh` is the restriction of that on the derived
+categories of modules. -/
 @[simp]
 theorem quasicoherentDerivedModulePullbackCompIso_inv_app_hom (f : X ⟶ Y) (g : Y ⟶ Z) (K) :
     ((quasicoherentDerivedModulePullbackCompIso f g).inv.app K).hom =
       (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv.app K.obj := rfl
 
-/-- The composition isomorphism of derived direct images, restricted to `D_QCoh`. -/
+/-- The isomorphism `Rg_* ∘ Rf_* ≅ R(g ∘ f)_*` on `D_QCoh`. -/
 def quasicoherentDerivedPushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
@@ -87,17 +103,16 @@ def quasicoherentDerivedPushforwardCompIso (f : X ⟶ Y) (g : Y ⟶ Z)
     (fun φ => ObjectProperty.hom_ext _
       ((smallEtaleDerivedPushforwardCompIsoToposHom B S hS f g).hom.naturality φ.hom))
 
-/-- The component of `quasicoherentDerivedPushforwardCompIso` at `K` is the component of
-`smallEtaleDerivedPushforwardCompIsoToposHom` at the underlying complex of `K`. -/
+/-- The isomorphism `Rg_* ∘ Rf_* ≅ R(g ∘ f)_*` on `D_QCoh` is the restriction of that on the derived
+categories of modules. -/
 @[simp]
 theorem quasicoherentDerivedPushforwardCompIso_hom_app_hom (f : X ⟶ Y) (g : Y ⟶ Z)
     (hfqc hfqs hgqc hgqs hfgqc hfgqs) (K) :
     ((quasicoherentDerivedPushforwardCompIso f g hfqc hfqs hgqc hgqs hfgqc hfgqs).hom.app K).hom =
       (smallEtaleDerivedPushforwardCompIsoToposHom B S hS f g).hom.app K.obj := rfl
 
-/-- The component of the inverse of `quasicoherentDerivedPushforwardCompIso` at `K` is the
-component of the inverse of `smallEtaleDerivedPushforwardCompIsoToposHom` at the underlying
-complex of `K`. -/
+/-- The inverse of `Rg_* ∘ Rf_* ≅ R(g ∘ f)_*` on `D_QCoh` is the restriction of that on the derived
+categories of modules. -/
 @[simp]
 theorem quasicoherentDerivedPushforwardCompIso_inv_app_hom (f : X ⟶ Y) (g : Y ⟶ Z)
     (hfqc hfqs hgqc hgqs hfgqc hfgqs) (K) :
@@ -119,8 +134,8 @@ variable {X X' Y Y' Z Z' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (
   (hfg'qc : IsQuasiCompact B S hS (f' ≫ g').hom)
   (hfg'qs : IsQuasiSeparated B S hS (f' ≫ g').hom)
 
-/-- **Stacks 0E46 on `D_QCoh`.** The base change map of the outer rectangle of two vertically
-composable commutative squares is the vertical paste of those of the two squares. -/
+/-- The base change map of the outer rectangle of two vertically composable commutative squares is
+the vertical composite of those of the two squares. -/
 theorem quasicoherentDerivedBaseChange_vertical (K) :
     (quasicoherentDerivedBaseChange (f ≫ g) m (f' ≫ g') k
         (comp_stack B S hS f g f' g' k l m wtop wbot) hfgqc hfgqs hfg'qc hfg'qs).app K =
@@ -147,8 +162,8 @@ variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶
   (hf'qc : IsQuasiCompact B S hS f'.hom) (hf'qs : IsQuasiSeparated B S hS f'.hom)
   (hf''qc : IsQuasiCompact B S hS f''.hom) (hf''qs : IsQuasiSeparated B S hS f''.hom)
 
-/-- **Stacks 0E47 on `D_QCoh`.** The base change map of the outer rectangle of two horizontally
-composable commutative squares is the horizontal paste of those of the two squares. -/
+/-- The base change map of the outer rectangle of two horizontally composable commutative squares is
+the horizontal composite of those of the two squares. -/
 theorem quasicoherentDerivedBaseChange_horizontal (K) :
     (quasicoherentDerivedBaseChange f (h ≫ g) f'' (g'' ≫ g')
         (comp_rectangle_smallEtaleDerivedBaseChange B S hS f f' f'' g' g'' g h w w')

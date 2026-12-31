@@ -2,35 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/MapDerivedCategoryEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 
-@[expose] public noncomputable section
-
 /-!
 # An equivalence of abelian categories induces an equivalence of derived categories
 
-An exact functor between abelian categories with derived categories acts on them degreewise,
-through `CategoryTheory.Functor.mapDerivedCategory`. This file records that this action is an
-equivalence as soon as the functor itself is: the induced functor on cochain complexes is an
-equivalence, it is induced on the quasi-isomorphisms, and hence it is a localized equivalence
-for the localizations defining the derived categories.
-
 ## Main results
 
-* `DCAG.Injectives.mapDerivedCategory_isEquivalence`: the degreewise action on derived
-  categories of an additive equivalence of abelian categories is an equivalence.
+* `DCAG.Injectives.mapDerivedCategory_isEquivalence`: the functor on derived categories induced by
+  an additive equivalence of abelian categories is an equivalence.
 -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits
 
 namespace DCAG.Injectives
 
-/-- An additive equivalence of abelian categories with derived categories induces an equivalence
-of those derived categories. -/
+/-- The functor on derived categories induced by an additive equivalence of abelian categories is an
+equivalence. -/
 lemma mapDerivedCategory_isEquivalence {C D : Type*} [Category* C] [Category* D]
     [Abelian C] [Abelian D] [HasDerivedCategory C] [HasDerivedCategory D]
     (G : C ⥤ D) [G.Additive] [G.IsEquivalence] :

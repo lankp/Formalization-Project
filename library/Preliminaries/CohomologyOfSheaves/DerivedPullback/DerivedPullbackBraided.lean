@@ -2,40 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/DerivedPullbackBraided.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackKFlatMonoidal
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackSheafTensorBraided
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatMonoidalFunctorBraided
 public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexBraided
-public import Preliminaries.Categories.Monoidal.ReseatFunctor
-public import Preliminaries.Categories.Monoidal.ReseatFunctorBraided
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackMonoidal
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.DerivedPullbackKFlatMonoidal
 
 /-!
 # Derived pullback is a braided monoidal functor
 
-For a morphism of ringed spaces `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)`, the strong monoidal structure of
-`Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` of [Stacks, Tag 079U] is compatible with the symmetries of the derived
-tensor products: `Lf^*` is a braided monoidal functor, at any models of the two derived
-categories, for `derivedMonoidal`/`derivedSymmetric` and for the re-seated
-`canonicalDerivedMonoidal`/`canonicalDerivedSymmetric`.
+Let `f : (X, O_X) ⟶ (Y, O_Y)` be a morphism of ringed spaces. The monoidal structure of the derived
+pullback `Lf^* : D(O_Y) ⥤ D(O_X)` is compatible with the symmetries of the derived tensor products.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedPullbackTensor.pullbackBraided` — `f^*` is braided.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackBraided` — `Lf^*` is braided for
-  `derivedMonoidal`/`derivedSymmetric`.
-* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalBraided` — `Lf^*` is braided for
-  `canonicalDerivedMonoidal`/`canonicalDerivedSymmetric`.
+* `DCAG.Cohomology.DerivedPullbackTensor.pullbackBraided`: the braided monoidal structure of `f^*`
+  on sheaves of modules.
+* `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackBraided`,
+  `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalBraided`: the braided monoidal
+  structure of `Lf^*`, for the two forms of the derived tensor product.
 
 ## Main results
 
 * `DCAG.Cohomology.DerivedPullbackTensor.derivedPullbackCanonicalMonoidal_δ_braiding`: the
-  oplax tensorator of `derivedPullbackCanonicalMonoidal` commutes with the symmetries,
-  `Lf^*(β_{K,M}) ≫ δ(M, K) = δ(K, M) ≫ β_{Lf^*K, Lf^*M}`.
+  comparison `Lf^*(K ⊗^L M) ⟶ Lf^* K ⊗^L Lf^* M` is compatible with the symmetries.
 
 ## References
 
@@ -60,7 +54,7 @@ attribute [local instance] abelianModulesSheafTensor monoidalModules symmetricMo
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- The braiding axiom of `f^*` in oplax form, at the spelling of the strict structure. -/
+/-- The comparison `f^*(A ⊗ B) ⟶ f^* A ⊗ f^* B` is compatible with the symmetries. -/
 private theorem pullback_braiding_aux
     (A B : SheafOfModules.{u} (DCAG.RingedSpace.structureRingSheaf Y)) :
     (DCAG.RingedSpace.pullbackFunctor f).map
@@ -74,9 +68,7 @@ private theorem pullback_braiding_aux
           ((DCAG.RingedSpace.pullbackFunctor f).obj B)).hom :=
   DCAG.PullbackTensorCoherence.pullbackTensorComparison_braiding f A B
 
-/-- **`f^*` on sheaves of modules is a braided monoidal functor**, for the re-seated symmetric
-structures and the monoidal structure whose oplax tensorator is the comparison of
-[Stacks, Tag 01CD]. -/
+/-- The pullback `f^*` of sheaves of modules is a braided monoidal functor. -/
 @[instance_reducible]
 def pullbackBraided : (DCAG.KFlat.modulePullback f).Braided :=
   Functor.Braided.ofOplax _ fun A B ↦ by
@@ -91,10 +83,8 @@ variable [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
 
 attribute [local instance] hasDerivedCategoryModulesX hasDerivedCategoryModulesY
 
-/-- **Derived pullback is a braided monoidal functor** `D(𝒪_Y) ⥤ D(𝒪_X)`, for
-`DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal` and
-`DCAG.SheafOfModules.DerivedMonoidal.derivedSymmetric` on both sides, extending
-`derivedPullbackKFlatMonoidal`. -/
+/-- The derived pullback `D(O_Y) ⥤ D(O_X)` is a braided monoidal functor, for the monoidal
+structures `derivedMonoidal`. -/
 @[instance_reducible]
 def derivedPullbackBraided :
     @Functor.Braided _ _ (DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal Y.sheaf)
@@ -111,11 +101,8 @@ def derivedPullbackBraided :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f)
     (derivedPullbackKFlatIso f)
 
-/-- **Derived pullback is a braided monoidal functor** `D(𝒪_Y) ⥤ D(𝒪_X)` for the re-seated
-structures `DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal` and
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric`, whose tensor product is the
-derived tensor product of [Stacks, Tag 06YU] on the nose, extending
-`derivedPullbackCanonicalMonoidal`. -/
+/-- The derived pullback `D(O_Y) ⥤ D(O_X)` is a braided monoidal functor, for the monoidal
+structures `canonicalDerivedMonoidal`. -/
 @[instance_reducible]
 def derivedPullbackCanonicalBraided :
     @Functor.Braided _ _ (DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal Y.sheaf)
@@ -135,9 +122,8 @@ def derivedPullbackCanonicalBraided :
     (DCAG.SheafOfModules.DerivedMonoidal.monoidalTensorCanonicalIso X.sheaf)
     (DCAG.SheafOfModules.DerivedMonoidal.canonicalUnitIso X.sheaf)
 
-/-- **The oplax tensorator of `Lf^*` commutes with the symmetries** ([Stacks, Tag 079U]): for
-`K`, `M` in `D(𝒪_Y)`, `Lf^*(β_{K,M}) ≫ δ(M, K) = δ(K, M) ≫ β_{Lf^*K, Lf^*M}`, for the monoidal
-structure `derivedPullbackCanonicalMonoidal` and the symmetries `canonicalDerivedSymmetric`. -/
+/-- Let `δ(K, M) : Lf^*(K ⊗^L M) ⟶ Lf^* K ⊗^L Lf^* M` be the comparison and `β` the symmetries. Then
+`Lf^*(β_{K,M}) ≫ δ(M, K) = δ(K, M) ≫ β_{Lf^*K, Lf^*M}`. -/
 theorem derivedPullbackCanonicalMonoidal_δ_braiding
     (K M : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y))) :
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map

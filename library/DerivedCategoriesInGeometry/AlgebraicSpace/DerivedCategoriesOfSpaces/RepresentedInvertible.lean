@@ -5,13 +5,29 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReducedSingleton
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedZariskiTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Defs
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedCohomologyGrowth
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.RestrictionUnivLE
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DerivedTwist
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHom
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.StructureSheaf.Basic
-public import SchemeTheory.ChowHomologyAndChernClasses.ChernClassDerived.TwistByInvertible
+import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 
 /-!
 # Tensoring with an invertible module, on the small étale site of a scheme
@@ -42,8 +58,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace DCAG.AlgebraicSpace
 
@@ -51,17 +65,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (U : BigFppf
 
 /-- An invertible module on the Zariski site has an inverse for the derived tensor product. -/
 theorem exists_representedZariskiDerivedTensor_iso_unit
-    (M : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Modules)
+    (M : (representedScheme B S hS U).Modules)
     [hM : DCAG.Ample.IsInvertibleModule _ M] : ∃ N : RepresentedZariskiDerived U,
       Nonempty (((representedZariskiDerivedTensor U).obj N).obj
         ((DerivedCategory.singleFunctor _ 0).obj M) ≅
           (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)) := by
   let R := Chow.twistFunctor M
   let O := SheafOfModules.unit
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS U).ringCatSheaf
+    (representedScheme B S hS U).ringCatSheaf
   let N₀ := (DerivedCategory.singleFunctor _ 0).obj (R.objPreimage O)
   let e := DCAG.SheafOfModules.DerivedMonoidal.interfaceTensorCanonicalIso
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS U).zariskiRingedSite
+    (representedScheme B S hS U).zariskiRingedSite
   refine ⟨N₀, ⟨(e.app N₀).app _ ≪≫
     derivedTensorSingleIso M N₀ ≪≫ (R.mapDerivedCategorySingleFunctor 0).app _ ≪≫
       (DerivedCategory.singleFunctor _ 0).mapIso (R.objObjPreimageIso O)⟩⟩
@@ -73,17 +87,17 @@ theorem nonempty_representedZariskiDerivedPullback_unit_iso :
       ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)) ≅
         IntegralTransform.structureObj (representedSpace U)) :=
   ⟨(representedZariskiDerivedPullbackIso B S hS U).app _ ≪≫
-    ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS
+    ((representedZariskiModulePullback B S hS
       U).mapDerivedCategorySingleFunctor 0).app _ ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
-      ((representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      ((representedZariskiModulePullbackAssociatedModuleIso
           B S hS U).app _ ≪≫
         representedAssociatedModuleObjUnitIso B S hS U (isAlgebraicSpace_yoneda B S hS U))⟩
 
 /-- Let `M` be an invertible module on the Zariski site of a scheme.  If `F ⊗^L Lε^*M = 0` on the
 small étale site, then `F = 0`. -/
 theorem isZero_of_isZero_tensorObj_representedZariskiDerivedPullback
-    (M : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Modules)
+    (M : (representedScheme B S hS U).Modules)
     [hM : DCAG.Ample.IsInvertibleModule _ M] {F : D B S hS (representedSpace U)}
     (h : IsZero (tensorObj F ((representedZariskiDerivedPullback B S hS U).obj
       ((DerivedCategory.singleFunctor _ 0).obj M)))) : IsZero F := by
@@ -106,16 +120,16 @@ theorem isZero_of_isZero_tensorObj_representedZariskiDerivedPullback
 /-- Let `M` be an invertible module on the Zariski site of a scheme.  If the derived tensor product
 of `F` with `ε^*M`, placed in degree `i`, is zero, then `F = 0`. -/
 theorem isZero_of_isZero_tensorObj_representedZariskiPullback
-    (M : (representedSchemeRepresentedZariskiRingedToposHom B S hS U).Modules)
+    (M : (representedScheme B S hS U).Modules)
     [hM : DCAG.Ample.IsInvertibleModule _ M] (i : ℤ) {F : D B S hS (representedSpace U)}
     (h : IsZero (tensorObj F ((DerivedCategory.singleFunctor _ i).obj
-      ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).obj M)))) :
+      ((representedZariskiModulePullback B S hS U).obj M)))) :
     IsZero F := by
-  let N := (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS U).obj M
+  let N := (representedZariskiModulePullback B S hS U).obj M
   let e₁ : (representedZariskiDerivedPullback B S hS U).obj
       ((DerivedCategory.singleFunctor _ 0).obj M) ≅ (DerivedCategory.singleFunctor _ 0).obj N :=
     (representedZariskiDerivedPullbackIso B S hS U).app _ ≪≫
-      ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS
+      ((representedZariskiModulePullback B S hS
         U).mapDerivedCategorySingleFunctor 0).app _
   let e₂ : ((DerivedCategory.singleFunctor _ i).obj N)⟦i⟧ ≅
       (DerivedCategory.singleFunctor _ 0).obj N :=

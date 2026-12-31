@@ -2,50 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/LaurentCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.LinearAlgebra.Finsupp.Supported
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Monomial charts of the twists of the structure sheaf on projective space
+# Laurent monomials and the twists of the structure sheaf of projective space
 
-Let `R` be a commutative ring and let `n : ℕ`. The sections of `𝒪(d)` on the standard open
-`D₊(∏_{i ∈ S} Tᵢ)` of `ℙⁿ_R` are the degree-`d` elements of the localization
-`R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]`, and that module is free on the Laurent monomials
-`T₀^{e₀} ⋯ Tₙ^{eₙ}` whose exponents sum to `d` and which are nonnegative outside `S`.
-
-This file introduces those index sets and the corresponding submodules of the free `R`-module
-on all Laurent exponent vectors, and records how they interact with unions and intersections of
-the sets `S`. This is the combinatorial substrate of the Čech computation of
-`H^q(ℙⁿ_R, 𝒪(d))`: the Čech complex of the standard cover splits as a direct sum over exponent
-vectors, and the summand attached to a vector depends only on which of its entries are negative.
-
-Two identifications of the extreme charts are proved here. The chart `S = ∅` — no variable
-inverted — is the degree-`d` part of the polynomial ring itself, and is identified with
-`MvPolynomial.homogeneousSubmodule`; in particular it is spanned by, and free on, the degree-`d`
-monomials, and it vanishes for `d < 0`. The chart `S = Set.univ` — every variable inverted — is
-the whole degree-`d` Laurent piece.
+The sections of `𝒪(d)` on the open `D₊(∏_{i ∈ S} Tᵢ)` of `ℙⁿ_R` are the elements of degree `d` of
+`R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]`, a free `R`-module on the Laurent monomials of degree `d` whose
+exponents outside `S` are nonnegative.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.laurentMonomials` — the exponent vectors of total degree
-  `d` that are nonnegative outside `S`.
-* `DCAG.ProjectiveSpace.Cohomology.twistChart` — the free `R`-module on those exponent
-  vectors, the monomial model of the degree-`d` part of `R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]`.
+* `DCAG.ProjectiveSpace.Cohomology.laurentMonomials`: the exponents of these monomials.
+* `DCAG.ProjectiveSpace.Cohomology.twistChart`: the free `R`-module on them.
+* `DCAG.ProjectiveSpace.Cohomology.twistChartEmptyLinearEquiv`: for `S = ∅` and `0 ≤ d`, this is the
+  module of homogeneous polynomials of degree `d`.
 
 ## Main results
 
-* `twistChart_sup` and `twistChart_iInf` — the charts turn unions and intersections of the
-  inverted-variable sets into joins and meets of submodules.
-* `iInter_laurentMonomials_singleton` — a Laurent monomial lies in every one-variable chart
-  exactly when it is a polynomial monomial.
-* `twistChartEmptyLinearEquiv` — the chart with no variable inverted is the module of
-  degree-`d` homogeneous polynomials, for `0 ≤ d`.
-* `twistChart_eq_bot_of_neg` — that chart is zero for `d < 0`.
+* `DCAG.ProjectiveSpace.Cohomology.twistChart_iInf_singleton`: for `n > 0` the intersection of the
+  modules for the sets `{i}` is the module for `∅`.
+* `DCAG.ProjectiveSpace.Cohomology.twistChart_eq_bot_of_neg`: for `S = ∅` and `d < 0` the module is
+  zero.
 
 ## References
 
@@ -62,16 +46,15 @@ namespace DCAG.ProjectiveSpace.Cohomology
 
 variable (R : Type u) [CommRing R] {n : ℕ}
 
-/-- The exponent vectors of a Laurent monomial in `T₀, …, Tₙ` of total degree `d` which is
-regular away from the variables indexed by `S`: the entries outside `S` are nonnegative.
-These index a basis of the degree-`d` part of `R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]`. -/
+/-- The exponents of the Laurent monomials in `T₀, …, Tₙ` of degree `d` whose exponents outside `S`
+are nonnegative. -/
 def laurentMonomials (n : ℕ) (d : ℤ) (S : Set (Fin (n + 1))) : Set (Fin (n + 1) → ℤ) :=
   {e | (∑ i, e i) = d ∧ ∀ i ∉ S, 0 ≤ e i}
 
 variable {R}
 
-/-- An exponent vector is an allowed Laurent monomial when its entries sum to `d` and its entries
-outside `S` are nonnegative. -/
+/-- A vector is in `laurentMonomials n d S` if and only if its entries sum to `d` and those outside
+`S` are nonnegative. -/
 @[simp]
 theorem mem_laurentMonomials {d : ℤ} {S : Set (Fin (n + 1))} {e : Fin (n + 1) → ℤ} :
     e ∈ laurentMonomials n d S ↔ (∑ i, e i) = d ∧ ∀ i ∉ S, 0 ≤ e i :=
@@ -82,23 +65,21 @@ theorem laurentMonomials_mono {d : ℤ} {S T : Set (Fin (n + 1))} (h : S ⊆ T) 
     laurentMonomials n d S ⊆ laurentMonomials n d T :=
   fun _ he => ⟨he.1, fun i hi => he.2 i fun hiS => hi (h hiS)⟩
 
-/-- Every Laurent monomial of total degree `d` is allowed once all variables are inverted. -/
+/-- For the set of all indices, the condition is that the entries sum to `d`. -/
 @[simp]
 theorem laurentMonomials_univ (n : ℕ) (d : ℤ) :
     laurentMonomials n d Set.univ = {e : Fin (n + 1) → ℤ | (∑ i, e i) = d} := by
   ext e
   simp [laurentMonomials]
 
-/-- With no variable inverted, the allowed monomials are the polynomial ones. -/
+/-- For the empty set, the condition is that the entries are nonnegative and sum to `d`. -/
 theorem laurentMonomials_empty (n : ℕ) (d : ℤ) :
     laurentMonomials n d (∅ : Set (Fin (n + 1))) =
       {e : Fin (n + 1) → ℤ | (∑ i, e i) = d ∧ ∀ i, 0 ≤ e i} := by
   ext e
   simp [laurentMonomials]
 
-/-- A Laurent monomial allowed in the chart inverting only `Tᵢ`, for every `i`, has all its
-exponents nonnegative: given two indices, the condition at one of them covers the other.
-This is the combinatorial form of `H⁰(ℙⁿ, 𝒪(d)) = R[T₀, …, Tₙ]_d`. -/
+/-- For `n > 0`, an exponent which is allowed for every set `{i}` is allowed for the empty set. -/
 theorem iInter_laurentMonomials_singleton (n : ℕ) (hn : 0 < n) (d : ℤ) :
     ⋂ i : Fin (n + 1), laurentMonomials n d {i} = laurentMonomials n d (∅ : Set (Fin (n + 1))) := by
   ext e
@@ -107,16 +88,14 @@ theorem iInter_laurentMonomials_singleton (n : ℕ) (hn : 0 < n) (d : ℤ) :
   refine ⟨fun h => ⟨(h 0).1, fun i => ?_⟩, fun h i => ⟨h.1, fun j _ => h.2 j⟩⟩
   obtain ⟨j, hj⟩ : ∃ j : Fin (n + 1), j ≠ i := by
     rcases eq_or_ne i 0 with hi | hi
-    · exact ⟨⟨1, by omega⟩, by simp [hi, Fin.ext_iff]⟩
+    · exact ⟨⟨1, by lia⟩, by simp [hi, Fin.ext_iff]⟩
     · exact ⟨0, fun h => hi h.symm⟩
   exact (h j).2 i (Ne.symm hj)
 
 variable (R)
 
-/-- The degree-`d` part of `R[T₀, …, Tₙ][1/∏_{i ∈ S} Tᵢ]`, as the free `R`-module on the
-Laurent monomials of total degree `d` that are nonnegative outside `S`. It is a submodule of
-the free `R`-module on all Laurent exponent vectors, so the restriction maps between charts are
-the inclusions. -/
+/-- The free `R`-module on the Laurent monomials of degree `d` whose exponents outside `S` are
+nonnegative, as a submodule of the module of all Laurent polynomials. -/
 def twistChart (n : ℕ) (d : ℤ) (S : Set (Fin (n + 1))) :
     Submodule R ((Fin (n + 1) → ℤ) →₀ R) :=
   Finsupp.supported R R (laurentMonomials n d S)
@@ -128,26 +107,26 @@ theorem mem_twistChart {d : ℤ} {S : Set (Fin (n + 1))} {x : (Fin (n + 1) → �
     x ∈ twistChart R n d S ↔ ↑x.support ⊆ laurentMonomials n d S :=
   Iff.rfl
 
-/-- Restriction to a chart inverting more variables is an inclusion of submodules. -/
+/-- The module `twistChart R n d S` increases with `S`. -/
 @[gcongr]
 theorem twistChart_mono {d : ℤ} {S T : Set (Fin (n + 1))} (h : S ⊆ T) :
     twistChart R n d S ≤ twistChart R n d T :=
   Finsupp.supported_mono (laurentMonomials_mono h)
 
-/-- The chart of an intersection of inverted-variable sets is the meet of the charts. -/
+/-- An intersection of the modules `twistChart R n d (S j)` is the free module on the monomials
+allowed for every `S j`. -/
 theorem twistChart_iInf {ι : Type*} (n : ℕ) (d : ℤ) (S : ι → Set (Fin (n + 1))) :
     ⨅ j, twistChart R n d (S j) =
       Finsupp.supported R R (⋂ j, laurentMonomials n d (S j)) :=
   (Finsupp.supported_iInter _).symm
 
-/-- **Stacks 01XT, the degree-zero chart intersection.** A Laurent section of `𝒪(d)` that is
-regular on every standard open `D₊(Tᵢ)` is a polynomial section. -/
+/-- For `n > 0`, a Laurent polynomial of degree `d` which is allowed for every set `{i}` is a
+polynomial. -/
 theorem twistChart_iInf_singleton (n : ℕ) (hn : 0 < n) (d : ℤ) :
     ⨅ i : Fin (n + 1), twistChart R n d {i} = twistChart R n d (∅ : Set (Fin (n + 1))) := by
   rw [twistChart_iInf, iInter_laurentMonomials_singleton n hn d, twistChart]
 
-/-- The chart with no variable inverted vanishes in negative degrees: a monomial with all
-exponents nonnegative has nonnegative total degree. -/
+/-- There is no nonzero polynomial of negative degree. -/
 theorem twistChart_eq_bot_of_neg (n : ℕ) {d : ℤ} (hd : d < 0) :
     twistChart R n d (∅ : Set (Fin (n + 1))) = ⊥ := by
   have hempty : laurentMonomials n d (∅ : Set (Fin (n + 1))) = ∅ := by
@@ -156,8 +135,8 @@ theorem twistChart_eq_bot_of_neg (n : ℕ) {d : ℤ} (hd : d < 0) :
     exact absurd (he.1 ▸ Finset.sum_nonneg fun i _ => he.2 i) (not_le.2 hd)
   rw [twistChart, hempty, Finsupp.supported_empty]
 
-/-- The monomials of the polynomial chart in degree `d ≥ 0` are the exponent vectors of the
-degree-`d.toNat` monomials of `R[T₀, …, Tₙ]`, read as functions with values in `ℤ`. -/
+/-- For `0 ≤ d`, the exponents allowed for the empty set are those of the monomials of degree `d` of
+`R[T₀, …, Tₙ]`. -/
 def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
     laurentMonomials n d (∅ : Set (Fin (n + 1))) ≃
       {m : Fin (n + 1) →₀ ℕ | m.degree = d.toNat} where
@@ -171,7 +150,7 @@ def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
         rw [Nat.cast_sum]
         exact Eq.trans
           (Finset.sum_congr rfl fun i _ => Int.toNat_of_nonneg (he.2 i (by simp))) he.1
-      omega⟩
+      lia⟩
   invFun m :=
     ⟨fun i => ((m.1 i : ℕ) : ℤ), by
       refine ⟨?_, fun i _ => Int.natCast_nonneg _⟩
@@ -187,10 +166,8 @@ def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
     change (((m.1 i : ℕ) : ℤ)).toNat = m.1 i
     simp)
 
-/-- **Stacks 01XT, the monomial basis of the polynomial chart.** For `0 ≤ d` the chart with no
-variable inverted is the module of degree-`d` homogeneous polynomials in `T₀, …, Tₙ`, matched
-monomial by monomial. This is the degree-zero half of the cohomology of `𝒪(d)` on `ℙⁿ_R`,
-before any comparison with sheaf cohomology. -/
+/-- For `0 ≤ d`, the module for the empty set is the module of homogeneous polynomials of degree `d`
+in `T₀, …, Tₙ`. -/
 def twistChartEmptyLinearEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
     twistChart R n d (∅ : Set (Fin (n + 1))) ≃ₗ[R]
       MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R d.toNat :=

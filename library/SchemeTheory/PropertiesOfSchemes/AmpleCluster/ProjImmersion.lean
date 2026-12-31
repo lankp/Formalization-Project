@@ -2,24 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleCluster/ProjImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
-public import Preliminaries.CommutativeAlgebra.GradedSections.Avoidance
+public import Mathlib.RingTheory.GradedAlgebra.Radical
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
+public import Preliminaries.CommutativeAlgebra.GradedSections.Avoidance
 
 /-!
-# Finite sets in a common affine open: the `Proj` case
-
-A finite set of points of a scheme immersed in the `Proj` of an `ℕ`-graded ring lies in a single
-affine open; this is part (4) of [Stacks, Tag 01ZY].
+# Finite sets in an affine open of `Proj`
 
 ## Main results
 
 * `DCAG.AmpleCluster.exists_isAffineOpen_basicOpen_of_finite`: a finite set of points of `Proj 𝒮`
-  lies in a single affine `D₊(f)`.
+  lies in an affine `D₊(f)`, as used for part (4) of [Stacks, Tag 01ZY].
 
 ## References
 
@@ -35,8 +34,7 @@ universe u v
 
 namespace DCAG.AmpleCluster
 
-/-- **Finitely many points of `Proj 𝒮` lie in a single affine `D₊(f)`.** For a finite set `T` of
-points of `Proj 𝒮` there is `f : S` such that `D₊(f)` is an affine open containing `T`. -/
+/-- A finite set of points of `Proj 𝒮` lies in an affine open `D₊(f)`. -/
 theorem exists_isAffineOpen_basicOpen_of_finite {S : Type u} {σ : Type v} [CommRing S]
     [SetLike σ S] [AddSubgroupClass σ S] (𝒮 : ℕ → σ) [GradedRing 𝒮]
     {T : Set (Proj 𝒮)} (hT : T.Finite) :
@@ -45,13 +43,11 @@ theorem exists_isAffineOpen_basicOpen_of_finite {S : Type u} {σ : Type v} [Comm
   classical
   obtain ⟨d, f, hd, hfd, -, hf⟩ :=
     DCAG.GradedAvoidance.exists_homogeneous_pos_forall_notMem 𝒮
-      (fun x : Proj 𝒮 => x.asHomogeneousIdeal.toIdeal) hT.toFinset
-      (fun x _ => x.asHomogeneousIdeal.isHomogeneous) (fun x _ => x.isPrime)
+      (fun x : Proj 𝒮 ↦ x.asHomogeneousIdeal.toIdeal) hT.toFinset
+      (fun x _ ↦ x.asHomogeneousIdeal.isHomogeneous) (fun x _ ↦ x.isPrime)
       (HomogeneousIdeal.irrelevant 𝒮).toIdeal (HomogeneousIdeal.irrelevant 𝒮).isHomogeneous
-      le_rfl (fun x _ => x.not_irrelevant_le)
+      le_rfl (fun x _ ↦ x.not_irrelevant_le)
   exact ⟨f, Proj.isAffineOpen_basicOpen 𝒮 f hfd hd,
-    fun x hx => (Proj.mem_basicOpen 𝒮 f x).mpr (hf x (hT.mem_toFinset.mpr hx))⟩
+    fun x hx ↦ (Proj.mem_basicOpen 𝒮 f x).mpr (hf x (hT.mem_toFinset.mpr hx))⟩
 
 end DCAG.AmpleCluster
-
-end

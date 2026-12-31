@@ -2,86 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedIsoOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules; the place of a `variable` line.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.KInjectiveOpenSubspace
-public import Preliminaries.CohomologyOnSites.Slice.QuasiIsomorphismLocality
 public import Preliminaries.Injectives.KInjective.RealizeDerivedIso
 
 /-!
-# Restricting a resolution to an open subspace
+# The restriction of a K-injective resolution to an open subspace
 
-Let `(X, O_X)` be a ringed space and `U ⊆ X` open. `DCAG.SheafOfModules`
-`.openSubspaceRestrictComplex` restricts a complex of `O_X`-modules to the ringed space
-`X.restrict U`: the degreewise restriction to the slice site `Opens X / U`, followed by the
-transport off that site. This file shows that the construction **carries a presentation to a
-presentation**: if a complex `L` of `O_X`-modules and a K-injective complex `I` present the same
-object of `D(O_X)`, then their restrictions present the same object of `D(O_{X|U})` — and the
-restriction of `I` is again K-injective
-(`DCAG.SheafOfModules.isKInjective_openSubspaceRestrictComplex`), so it is a K-injective model
-of that object.
-
-Everything rests on one fact that had not been recorded: restriction to a slice of a site
-preserves quasi-isomorphisms. `DCAG.SheafOfModules.preservesHomology_overFunctor` is the
-exactness, and `HomologicalComplex.quasiIso_map_of_preservesHomology` turns it into the
-statement about complexes, which is
-`DCAG.SheafOfModules.quasiIso_overFunctor_mapHomologicalComplex_map`; the transport off the
-slice site is an equivalence, hence preserves homology for free. A derived-category
-identification is then carried across by realizing it as a chain map first:
-`CochainComplex.realizeDerivedIso` turns an identification with K-injective target into a
-quasi-isomorphism of complexes, and that is what restriction acts on.
+Let `U` be an open of a ringed space `(X, O_X)`. If a complex `L` and a K-injective complex `I` of
+`O_X`-modules represent the same object of `D(O_X)`, then their restrictions to `X|_U` represent the
+same object of `D(O_{X|U})`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.openSubspaceRestrictComplexMap`: the restriction of a morphism of
-  complexes of `O_X`-modules to the open subspace.
-* `DCAG.SheafOfModules.openSubspaceRestrictModule`: the restriction of a single sheaf of
-  `O_X`-modules to the open subspace, the degree-`n` term of the restriction of a complex
-  concentrated in degree `n`.
-* `DCAG.SheafOfModules.openSubspaceRestrictSingleIso`: restriction commutes with forming the
-  complex concentrated in one degree.
+* `DCAG.SheafOfModules.openSubspaceRestrictDerivedIso`: the isomorphism of the restrictions.
+* `DCAG.SheafOfModules.openSubspaceRestrictSingleDerivedIso`: the isomorphism for a resolution of a
+  sheaf of modules.
 
 ## Main results
 
-* `DCAG.SheafOfModules.quasiIso_openSubspaceRestrictComplexMap`: **the restriction of a
-  quasi-isomorphism to the open subspace is a quasi-isomorphism.**
-* `DCAG.SheafOfModules.openSubspaceRestrictDerivedIso`: **a derived-category identification
-  whose target is K-injective restricts to the open subspace.**
-* `DCAG.SheafOfModules.openSubspaceRestrictSingleDerivedIso`: **the restriction of a resolution
-  of a sheaf of modules still presents the restriction of that sheaf of modules.** For a
-  K-injective complex `I` presenting a sheaf of `O_X`-modules `M` placed in degree `n`, the
-  restriction of `I` to `X.restrict U` is a K-injective complex presenting the restriction of
-  `M` placed in degree `n`.
-
-## Implementation notes
-
-**Why the statements are at the `(openSubspaceEquiv U).functor.mapHomologicalComplex` spelling
-inside the proofs and at the `openSubspacePushComplex` spelling outside.** The two are equal by
-definition (`DCAG.SheafOfModules.openSubspacePushComplex_eq` is `rfl`), but
-`AlgebraicGeometry.RingedSite.pushComplex`, through which the second is defined, is a plain
-definition; instance search does not unfold it, so a `QuasiIso` instance for a morphism in the
-image of the second spelling is not found. Each proof therefore re-ascribes its goal at the
-first spelling with `show`, exactly as
-`DCAG.SheafOfModules.isKInjective_openSubspacePushComplex` names its complex twice. This is
-the same discipline as the two spellings of the sheaf of rings of the slice recorded in the
-implementation notes of
-`Preliminaries.CohomologyOfSheaves.InternalHom.KInjectiveOpenSubspace`, and for the same
-reason: elaboration crosses these identities and instance search does not.
-
-**Where the residue of the gluing of [Stacks, Tag 0BQY] now sits.** The local statements of that
-tag are about the Koszul complex of a sequence of sections over `U`, read on `X.restrict U`,
-while the global algebra is formed from a resolution chosen on all of `X`. What identifies the
-two in the derived category of `X.restrict U` is this file, applied to the complex concentrated
-in degree zero on the quotient `O_X/I`, together with one further comparison which is not here:
-that the restriction to the open subspace of the quotient `O_X/I`, a cokernel of sheaves of
-`O_X`-modules, is the quotient formed on `X.restrict U` by the Koszul morphism of the restricted
-sections. The two are cokernels of two morphisms into the unit sheaf which generate the same
-sheaf of ideals, that agreement being
-`DCAG.AlgebraicGeometry.RegularIdealSheaf.sectionIdeal_idealOfHom_koszulHomOfSections`; what is
-missing is the passage from an agreement of sheaves of ideals to an identification of the two
-cokernels, the module-level counterpart of `DCAG.Sites.quotientRingSheafIso`.
+* `DCAG.SheafOfModules.quasiIso_openSubspaceRestrictComplexMap`: restriction preserves
+  quasi-isomorphisms.
 
 ## References
 
@@ -105,10 +49,8 @@ variable {X : RingedSpace.{u, u}} (U : Opens X.carrier)
 
 /-! ### Restriction of a morphism of complexes -/
 
-/-- **The restriction of a morphism of complexes of `O_X`-modules to the open subspace `U`**: its
-degreewise restriction to the slice site over `U`, transported off that site. Its source and
-target are the restrictions `DCAG.SheafOfModules.openSubspaceRestrictComplex` of the source and
-target. -/
+/-- The restriction of a morphism of complexes of `O_X`-modules to the open subspace `U`. It is
+reducible since it only abbreviates the image under two functors. -/
 abbrev openSubspaceRestrictComplexMap
     {Q Q' : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ} (φ : Q ⟶ Q') :
     openSubspaceRestrictComplex U Q ⟶ openSubspaceRestrictComplex U Q' :=
@@ -125,14 +67,7 @@ variable
     ((Opens.grothendieckTopology X.carrier).over V).WEqualsLocallyBijective AddCommGrpCat.{u}]
 variable {Q Q' : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ}
 
-/-- **The restriction of a quasi-isomorphism to an open subspace is a quasi-isomorphism.**
-Restriction to the slice site preserves quasi-isomorphisms
-(`DCAG.SheafOfModules.quasiIso_overFunctor_mapHomologicalComplex_map`), and the transport off
-the slice site is an equivalence, which preserves homology.
-
-The hypothesis is instance-implicit and the conclusion is a theorem rather than an instance,
-because the first of those two steps is itself a theorem: the exactness of restriction is not
-available to instance search. -/
+/-- The restriction of a quasi-isomorphism to an open subspace is a quasi-isomorphism. -/
 theorem quasiIso_openSubspaceRestrictComplexMap (φ : Q ⟶ Q') [QuasiIso φ] :
     QuasiIso (openSubspaceRestrictComplexMap U φ) :=
   let := quasiIso_overFunctor_mapHomologicalComplex_map (R := structureSheafRing X) U φ
@@ -143,20 +78,8 @@ theorem quasiIso_openSubspaceRestrictComplexMap (φ : Q ⟶ Q') [QuasiIso φ] :
 
 /-! ### Restriction of a derived-category identification -/
 
-/-- **A derived-category identification whose target is K-injective restricts to an open
-subspace.** If a complex `L` of `O_X`-modules and a K-injective complex `I` present the same
-object of `D(O_X)`, their restrictions to `X.restrict U` present the same object of
-`D(O_{X|U})`.
-
-The identification is realized by a quasi-isomorphism of complexes
-(`CochainComplex.realizeDerivedIso`, which is what K-injectivity of the target is for), the
-restriction of that quasi-isomorphism is one, and a quasi-isomorphism becomes invertible in the
-derived category.
-
-The K-injectivity hypothesis is explicit, as in
-`DCAG.SheafOfModules.isKInjective_openSubspaceRestrictComplex` and for the same reason: a
-consumer holds it at one of the two spellings of the sheaf of rings of the slice and introduces
-it with `letI`. -/
+/-- Let a complex `L` of `O_X`-modules and a K-injective complex `I` represent the same object of
+`D(O_X)`. Then their restrictions to `X|_U` represent the same object of `D(O_{X|U})`. -/
 def openSubspaceRestrictDerivedIso
     (L I : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ)
     (hI : I.IsKInjective)
@@ -173,17 +96,15 @@ def openSubspaceRestrictDerivedIso
 
 /-! ### Restriction of a complex concentrated in one degree -/
 
-/-- **The restriction of a sheaf of `O_X`-modules to the open subspace `U`**: its restriction to
-the slice site over `U`, transported off that site. -/
+/-- The restriction of a sheaf of `O_X`-modules to the open subspace `U`. It is reducible since it
+only abbreviates the image under two functors. -/
 abbrev openSubspaceRestrictModule (M : _root_.SheafOfModules.{u} (structureSheafRing X)) :
     _root_.SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite (openSubspace U).sheaf).O) :=
   (openSubspaceEquiv U).functor.obj
     ((_root_.SheafOfModules.overFunctor.{u} (structureSheafRing X) U).obj M)
 
-/-- **Restriction to an open subspace commutes with forming the complex concentrated in one
-degree.** Both steps of the restriction are additive functors, and
-`HomologicalComplex.singleMapHomologicalComplex` is the interchange for an additive functor. -/
+/-- The restriction to an open subspace commutes with the complex of a module in one degree. -/
 def openSubspaceRestrictSingleIso (M : _root_.SheafOfModules.{u} (structureSheafRing X)) (n : ℤ) :
     openSubspaceRestrictComplex U
         ((HomologicalComplex.single (_root_.SheafOfModules.{u} (structureSheafRing X))
@@ -199,18 +120,8 @@ def openSubspaceRestrictSingleIso (M : _root_.SheafOfModules.{u} (structureSheaf
     (HomologicalComplex.singleMapHomologicalComplex (openSubspaceEquiv U).functor
       (ComplexShape.up ℤ) n).app _
 
-/-- **The restriction of a resolution of a sheaf of modules still presents the restriction of
-that sheaf of modules.** Let `M` be a sheaf of `O_X`-modules, placed in degree `n`, and let `I`
-be a K-injective complex presenting it. Then the restriction of `I` to `X.restrict U` presents
-the restriction of `M`, placed in degree `n`; and that restriction of `I` is itself K-injective,
-by `DCAG.SheafOfModules.isKInjective_openSubspaceRestrictComplex`, so it is a K-injective model
-of the restricted object.
-
-This is `DCAG.SheafOfModules.openSubspaceRestrictDerivedIso` composed with the interchange of
-restriction and `HomologicalComplex.single`. It is the form in which the local-to-global step of
-[Stacks, Tag 0BQY] needs the identification: the global algebra there is formed from a resolution
-of the quotient `O_X/I` chosen on all of `X`, and over a member of the cover it has to be read
-against a Koszul resolution of the quotient formed there. -/
+/-- Let `I` be a K-injective complex that represents a sheaf of `O_X`-modules `M` in degree `n`.
+Then the restriction of `I` to `X|_U` represents the restriction of `M` in degree `n`. -/
 def openSubspaceRestrictSingleDerivedIso
     (M : _root_.SheafOfModules.{u} (structureSheafRing X)) (n : ℤ)
     (I : CochainComplex (_root_.SheafOfModules.{u} (structureSheafRing X)) ℤ) (hI : I.IsKInjective)

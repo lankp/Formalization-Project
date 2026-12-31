@@ -2,39 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/ReducedFiniteLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import SchemeTheory.Varieties.CurveTensorEuler.Basic
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeTFAE
-public import SchemeTheory.PropertiesOfSchemes.Cohomology.Coherent.FiniteTilde
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
-public import Preliminaries.SheavesOfModules.FiniteType
-public import SchemeTheory.Schemes.Affine.Functoriality
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.FiniteProjective
-public import Mathlib.AlgebraicGeometry.Properties
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 
 /-!
-# Finite locally free sheaves on reduced schemes
-
-On a reduced scheme, a quasi-coherent sheaf is finite locally free if and only if
-it is of finite type and its residue-field fibre rank is locally constant.
+# The fibre rank of a restriction
 
 ## Main results
 
-* `DCAG.FiniteLocallyFree.Reduced.fiberRank_restrict`: the fibre rank is unchanged by
-  restriction along an open immersion. Reducedness plays no part in it; it is here because the
-  semilinear transport of the residue-field fibre it is proved by is built here.
-
-## Implementation notes
-
-The equivalence here identifies condition (4) of Tag 05P2 with condition (6)
-of this tag. Together with the five-condition equivalence of Tag 05P2, it gives
-the full six-condition equivalence in the source. The fibre rank is natural-number
-valued; finite type makes this equivalent to the source's integer-valued rank.
+* `DCAG.FiniteLocallyFree.Reduced.fiberRank_restrict`: the fibre rank is invariant under restriction
+  along an open immersion.
 
 ## References
 
@@ -45,7 +26,6 @@ valued; finite type makes this equivalent to the source's integer-valued rank.
 
 open AlgebraicGeometry
 open CategoryTheory Opposite
-open DCAG.FiniteLocallyFree
 open AlgebraicGeometry.Scheme.Modules (fiberRank)
 open scoped TensorProduct
 
@@ -55,13 +35,15 @@ namespace DCAG.FiniteLocallyFree.Reduced
 
 attribute [local instance] RingHomInvPair.of_ringEquiv RingHomInvPair.of_ringEquiv_symm
 
+/-- The map of stalks of an open immersion maps the germ of the function on the image that
+corresponds to `r` to the germ of `r`. -/
 private lemma stalkMap_germ_appIso_inv {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] (x : X) (U : X.Opens) (hx : x ∈ U) (r : Γ(X, U)) :
     f.stalkMap x (Y.presheaf.germ (f ''ᵁ U) (f x) (by simpa) ((f.appIso U).inv r)) =
       X.presheaf.germ U x hx r := by
   rw [Scheme.Hom.germ_stalkMap_apply]
   change (X.presheaf.germ _ x _).hom ((f.app (f ''ᵁ U)).hom ((f.appIso U).inv.hom r)) = _
-  have hcomp := congrArg (fun g : Γ(X, U) ⟶ Γ(X, f ⁻¹ᵁ f ''ᵁ U) => g.hom r)
+  have hcomp := congrArg (fun g : Γ(X, U) ⟶ Γ(X, f ⁻¹ᵁ f ''ᵁ U) ↦ g.hom r)
     (Scheme.Hom.appIso_inv_app f U)
   dsimp only [CommRingCat.hom_comp, RingHom.comp_apply] at hcomp
   change (X.presheaf.germ _ x _).hom _ = _
@@ -69,8 +51,17 @@ private lemma stalkMap_germ_appIso_inv {X Y : Scheme.{u}} (f : X ⟶ Y)
   simpa using X.presheaf.germ_res_apply (eqToHom (f.preimage_image_eq U)) x
     (by simpa using hx) r
 
-/-- A stalk of the structure sheaf and a stalk of a module are represented by germs of sections
-over a common open neighbourhood. -/
+/-- The inverse of the map of local rings of an open immersion maps the germ of `r` to the germ of
+the function on the image that corresponds to `r`. -/
+private lemma inv_stalkMap_germ {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f] (x : X)
+    (U : X.Opens) (hx : x ∈ U) (r : Γ(X, U)) :
+    (inv (f.stalkMap x)) (X.presheaf.germ U x hx r) =
+      Y.presheaf.germ (f ''ᵁ U) (f x) (by simpa) ((f.appIso U).inv r) := by
+  rw [← stalkMap_germ_appIso_inv f x U hx r]
+  exact congr($(IsIso.hom_inv_id (f.stalkMap x)).hom _)
+
+/-- An element of the local ring and an element of the stalk of a module are germs over a common
+neighbourhood. -/
 private lemma exists_germ_eq_pair {X : Scheme.{u}} (F : X.Modules) (x : X)
     (r : X.presheaf.stalk x) (m : F.presheaf.stalk x) :
     ∃ (V : X.Opens) (hxV : x ∈ V) (a : Γ(X, V)) (b : Γ(F, V)),
@@ -80,6 +71,7 @@ private lemma exists_germ_eq_pair {X : Scheme.{u}} (F : X.Modules) (x : X)
   exact ⟨V, hxV, X.presheaf.map (homOfLE hVU).op a, b,
     (X.presheaf.germ_res_apply (homOfLE hVU) x hxV a).symm, rfl⟩
 
+/-- The isomorphism of the stalks of a restriction and of the module is semilinear. -/
 private lemma restrictStalk_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] (F : Y.Modules) (x : X) :
     letI : Module (X.presheaf.stalk x) ((F.restrict f).presheaf.stalk x) :=
@@ -104,20 +96,15 @@ private lemma restrictStalk_smul {X Y : Scheme.{u}} (f : X ⟶ Y)
   have hsmul : (F.restrict f).presheaf.germ V x hxV (a' • b) =
       X.presheaf.germ V x hxV a' • (F.restrict f).presheaf.germ V x hxV b :=
     PresheafOfModules.germ_smul (R := X.presheaf) (F.restrict f).val x V hxV a' b
-  rw [← hsmul]
-  have hring := stalkMap_germ_appIso_inv f x V hxV a'
-  have hinv : (inv (f.stalkMap x)) (X.presheaf.germ V x hxV a') =
-      Y.presheaf.germ (f ''ᵁ V) (f x) (by simpa) ((f.appIso V).inv a') := by
-    rw [← hring, ← CommRingCat.comp_apply, IsIso.hom_inv_id]
-    rfl
-  rw [hinv]
+  rw [← hsmul, inv_stalkMap_germ f x V hxV a']
   have hmod (s : (F.restrict f).val.obj (op V)) :
       e ((F.restrict f).presheaf.germ V x hxV s) =
       F.presheaf.germ (f ''ᵁ V) (f x) (by simpa) s :=
-    congrArg (fun g => g s) (Scheme.Modules.germ_restrictStalkNatIso_hom_app f x F hxV)
+    congrArg (fun g ↦ g s) (Scheme.Modules.germ_restrictStalkNatIso_hom_app f x F hxV)
   exact (hmod _).trans ((PresheafOfModules.germ_smul (R := Y.presheaf) F.val (f x) (f ''ᵁ V)
     (by simpa) ((f.appIso V).inv a') b).trans (congrArg _ (hmod b).symm))
 
+/-- The semilinear isomorphism of the stalk of `F.restrict f` at `x` with that of `F` at `f x`. -/
 private noncomputable def restrictStalkEquiv {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] (F : Y.Modules) (x : X) :
     letI : Module (X.presheaf.stalk x) ((F.restrict f).presheaf.stalk x) :=
@@ -145,6 +132,8 @@ private noncomputable def restrictStalkEquiv {X Y : Scheme.{u}} (f : X ⟶ Y)
   exact LinearEquiv.ofBijective linearMap
     (ConcreteCategory.bijective_of_isIso ((Scheme.Modules.restrictStalkNatIso f x).hom.app F))
 
+/-- The dimensions of `K ⊗[R] M` and `L ⊗[S] N` agree for compatible isomorphisms of the rings,
+fields and modules. -/
 private lemma finrank_tensorProduct_congr
     {R S K L M N : Type*} [CommRing R] [CommRing S] [Field K] [Field L]
     [AddCommGroup M] [AddCommGroup N] [Algebra R K] [Algebra S L]
@@ -169,7 +158,7 @@ private lemma finrank_tensorProduct_congr
     induction element using TensorProduct.inductionOn with
     | tmul left right =>
       simp only [TensorProduct.smul_tmul']
-      exact congrArg (fun element : L => element ⊗ₜ[S] moduleEquiv right)
+      exact congrArg (fun element : L ↦ element ⊗ₜ[S] moduleEquiv right)
         (fieldEquiv.map_mul scalar left)
     | add left right left_eq right_eq =>
       simp only [smul_add, map_add, left_eq, right_eq]
@@ -177,11 +166,7 @@ private lemma finrank_tensorProduct_congr
     fieldEquiv.bijective semilinear
   simpa only [Cardinal.toNat_lift, Module.finrank] using congrArg Cardinal.toNat rank_eq
 
-/-- **The fibre rank is unchanged by restriction along an open immersion.**  An open immersion
-identifies the local ring at `x` with the local ring at `f x`, hence the two residue fields, and
-carries the stalk of `ℱ|_X` at `x` to the stalk of `ℱ` at `f x` semilinearly along that
-identification; a semilinear equivalence of that shape preserves the dimension of the
-residue-field fibre. -/
+/-- The fibre rank of `F.restrict f` at `x` is that of `F` at `f x`. -/
 lemma fiberRank_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f] (F : Y.Modules) (x : X) :
     fiberRank (F.restrict f) x = fiberRank F (f x) := by
@@ -197,7 +182,7 @@ lemma fiberRank_restrict {X Y : Scheme.{u}} (f : X ⟶ Y)
     (asIso (f.stalkMap x)).symm.commRingCatIsoToRingEquiv
   let fieldEquiv := IsLocalRing.ResidueField.mapEquiv ringEquiv
   exact finrank_tensorProduct_congr ringEquiv fieldEquiv (restrictStalkEquiv f F x)
-    fun scalar => IsLocalRing.ResidueField.map_residue
+    fun scalar ↦ IsLocalRing.ResidueField.map_residue
       (↑ringEquiv : X.presheaf.stalk x →+* Y.presheaf.stalk (f x)) scalar
 
 end DCAG.FiniteLocallyFree.Reduced

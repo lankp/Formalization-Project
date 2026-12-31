@@ -2,62 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/QcqsLocalization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import Mathlib.Algebra.Module.LocalizedModule.Away
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
 public import Mathlib.Data.Fintype.Order
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
-# The Qcqs lemma for quasi-coherent modules
+# Sections of quasi-coherent modules over basic opens of quasi-compact opens
 
-Let `X` be a scheme, let `M` be a quasi-coherent `𝒪_X`-module and let `S` be a **quasi-compact
-and quasi-separated** open of `X`. For `a : Γ(X, S)` this file proves that the sections of `M`
-over the basic open `X.basicOpen a` are the localization of `Γ(M, S)` away from `a`.
-
-This is the module-valued analogue of `AlgebraicGeometry.isLocalization_basicOpen_of_qcqs`, the
-*Qcqs lemma* for the structure sheaf, and it generalizes
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ`, which is the
-case of an affine `S`.
+Let `M` be a quasi-coherent module on a scheme `X`, `U` a quasi-compact open and `f : Γ(X, U)`.
 
 ## Main results
 
-* `exists_pow_smul_eq_of_res_eq_of_isCompact`: injectivity up to a power of `a`. For `S` merely
-  quasi-compact, two sections of `M` over `S` agreeing on `X.basicOpen a` agree after
-  multiplication by a power of `a`.
-* `exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact` and
-  `exists_pow_smul_eq_of_res_basicOpen_eq_of_isCompact`: the module-valued analogues of Mathlib's
-  `AlgebraicGeometry.exists_of_res_zero_of_qcqs` and
-  `AlgebraicGeometry.exists_of_res_eq_of_qcqs`. Unlike Mathlib's, these need only
-  quasi-compactness.
-
-## Implementation notes
-
-The statements below spell restriction of sections as `M.presheaf.map (homOfLE h).op` rather
-than using the `x |_ V` notation, because the `≤` proofs occurring here are not the ones that
-`restrict_tac` produces and the lemmas are consumed by `rw`. The intended reading of, say,
-`exists_eq_pow_smul_of_isCompact_of_isQuasiSeparated` is
-`y |_ X.basicOpen f = (f |_ X.basicOpen f) ^ n • x`.
-
-The module structure on `Γ(M, V)` over `Γ(X, U)` for `V ≤ U` is the one supplied by
-`DCAG.AlgebraicGeometry.QuasicoherentBaseChange.moduleOfLE`; as explained there it has to be
-provided by hand, so it appears as a `letI` in the statement of the main result.
-
-Unlike Mathlib's structure-sheaf proof, which runs an induction over compact opens
-(`AlgebraicGeometry.compact_open_induction_on`), the argument here is a single finite-cover
-argument: choose a finite affine cover `Vᵢ` of `S`, solve the problem on each `Vᵢ` with the
-affine case `isLocalizedModule_restrictₗ`, make the exponents uniform, and glue. The pairwise
-intersections `Vᵢ ⊓ Vⱼ` are quasi-compact because `S` is quasi-separated, which is exactly what
-is needed to compare the local solutions via `exists_pow_smul_eq_of_res_eq_of_isCompact` (that
-lemma needs quasi-compactness only).
+* `DCAG.AlgebraicGeometry.QcqsLocalization.exists_pow_smul_eq_of_res_eq_of_isCompact`: two sections
+  of `M` over `U` that agree on the basic open of `f` agree after multiplication by a power of `f`.
+* `DCAG.AlgebraicGeometry.QcqsLocalization.exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact`: a
+  section of `M` over `U` that is zero on the basic open of `f` is annihilated by a power of `f`.
+* `DCAG.AlgebraicGeometry.QcqsLocalization.exists_eq_pow_smul_of_isAffineOpen`: if `U` is affine,
+  then every section over the basic open of `f` extends to `U` after multiplication by a power of
+  `f`.
 
 ## References
 
-* [Stacks Project, Tag 01P7](https://stacks.math.columbia.edu/tag/01P7) (the structure-sheaf
-  statement; this file proves a module-valued generalisation of it)
+* [Stacks Project, Tag 01P7](https://stacks.math.columbia.edu/tag/01P7) for the
+  structure sheaf
 -/
 
 @[expose] public section
@@ -71,27 +44,22 @@ namespace DCAG.AlgebraicGeometry.QcqsLocalization
 
 variable {X : Scheme.{u}}
 
-/-- The sheaf of abelian groups underlying an `𝒪_X`-module. -/
-noncomputable def abSheaf (M : X.Modules) : TopCat.Sheaf Ab X := ⟨M.presheaf, M.isSheaf⟩
-
-/-- Restriction of sections of an `𝒪_X`-module along `W ≤ V ≤ U` factors through `V`. -/
+/-- Restricting a section of a module twice is restricting it once. -/
 theorem map_map (M : X.Modules) {U V W : X.Opens} (h₁ : W ≤ V) (h₂ : V ≤ U) (h₃ : W ≤ U)
     (z : Γ(M, U)) :
     M.presheaf.map (homOfLE h₁).op (M.presheaf.map (homOfLE h₂).op z) =
       M.presheaf.map (homOfLE h₃).op z := by
-  rw [← Functor.map_comp_apply]
-  rfl
+  exact (M.presheaf.map_comp_apply _ _ z).symm
 
-/-- Restriction of sections of the structure sheaf along `W ≤ V ≤ U` factors through `V`. -/
+/-- Restricting a section of the structure sheaf twice is restricting it once. -/
 theorem presheaf_map_map {U V W : X.Opens} (h₁ : W ≤ V) (h₂ : V ≤ U) (h₃ : W ≤ U) (z : Γ(X, U)) :
     X.presheaf.map (homOfLE h₁).op (X.presheaf.map (homOfLE h₂).op z) =
       X.presheaf.map (homOfLE h₃).op z := by
-  rw [← Functor.map_comp_apply]
-  rfl
+  exact (X.presheaf.map_comp_apply _ _ z).symm
 
-/-- **Affine case, surjectivity.** For `U` an affine open, `f : Γ(X, U)` and `W = X.basicOpen f`,
-every section of a quasi-coherent `M` over `W` becomes the restriction of a section over `U`
-after multiplication by a power of `f`. -/
+/-- Let `U` be an affine open and `f : Γ(X, U)`. Every section of a quasi-coherent module over the
+basic open of `f` is, after multiplication by a power of `f`, the restriction of a section over `U`.
+-/
 theorem exists_eq_pow_smul_of_isAffineOpen (M : X.Modules) [M.IsQuasicoherent] {U : X.Opens}
     (hU : IsAffineOpen U) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f) (hWU : W ≤ U)
     (x : Γ(M, W)) :
@@ -106,9 +74,8 @@ theorem exists_eq_pow_smul_of_isAffineOpen (M : X.Modules) [M.IsQuasicoherent] {
       M.presheaf.map (homOfLE hWU).op y := e
   rw [← e', map_pow]
 
-/-- **Affine case, injectivity.** For `U` an affine open, `f : Γ(X, U)` and `W = X.basicOpen f`,
-two sections of a quasi-coherent `M` over `U` that agree over `W` agree after multiplication by
-a power of `f`. -/
+/-- Let `U` be an affine open and `f : Γ(X, U)`. Two sections of a quasi-coherent module over `U`
+that agree on the basic open of `f` agree after multiplication by a power of `f`. -/
 theorem exists_pow_smul_eq_of_res_eq_of_isAffineOpen (M : X.Modules) [M.IsQuasicoherent]
     {U : X.Opens} (hU : IsAffineOpen U) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
     (hWU : W ≤ U) (z₁ z₂ : Γ(M, U))
@@ -118,7 +85,7 @@ theorem exists_pow_smul_eq_of_res_eq_of_isAffineOpen (M : X.Modules) [M.IsQuasic
   have := isLocalizedModule_restrictₗ M hU f hW hWU
   exact IsLocalizedModule.Away.exists_of_eq (f := restrictₗ M hWU) f H
 
-/-- A quasi-compact open is the supremum of finitely many affine opens contained in it. -/
+/-- A quasi-compact open is the union of finitely many affine opens. -/
 private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact U.1) :
     ∃ (s : Set X.affineOpens) (_ : Fintype s), (∀ i : s, (i : X.Opens) ≤ U) ∧
       U = iSup fun i : s ↦ (i : X.Opens) := by
@@ -128,10 +95,8 @@ private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact U.1) :
   refine ⟨s, hsfin.fintype, fun i ↦ ?_, hcov⟩
   rw [hcov]; exact le_iSup (fun i : s ↦ (i : X.Opens)) i
 
-/-- **Injectivity over a quasi-compact open.** Two sections of a quasi-coherent `M` over a
-quasi-compact open `U` that agree over `W = X.basicOpen f` agree after multiplication by a power
-of `f`. This is the module-valued analogue of
-`AlgebraicGeometry.exists_of_res_eq_of_qcqs`; note that quasi-separatedness is not needed. -/
+/-- Let `U` be a quasi-compact open and `f : Γ(X, U)`. Two sections of a quasi-coherent module over
+`U` that agree on the basic open of `f` agree after multiplication by a power of `f`. -/
 theorem exists_pow_smul_eq_of_res_eq_of_isCompact (M : X.Modules) [M.IsQuasicoherent]
     {U : X.Opens} (hU : IsCompact U.1) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
     (hWU : W ≤ U) (z₁ z₂ : Γ(M, U))
@@ -162,11 +127,11 @@ theorem exists_pow_smul_eq_of_res_eq_of_isCompact (M : X.Modules) [M.IsQuasicohe
       mul_smul, hk i]
   refine ⟨K, ?_⟩
   subst hcov
-  exact TopCat.Sheaf.eq_of_locally_eq (F := abSheaf M) (fun i : s ↦ (i : X.Opens)) _ _ hloc
+  exact TopCat.Sheaf.eq_of_locally_eq (F := ⟨M.presheaf, M.isSheaf⟩)
+    (fun i : s ↦ (i : X.Opens)) _ _ hloc
 
-/-- **Vanishing over a quasi-compact open.** A section of a quasi-coherent `M` over a
-quasi-compact open `U` that vanishes over `W = X.basicOpen f` is annihilated by a power of `f`.
-This is the module-valued analogue of `AlgebraicGeometry.exists_of_res_zero_of_qcqs`. -/
+/-- Let `U` be a quasi-compact open and `f : Γ(X, U)`. A section of a quasi-coherent module over `U`
+that is zero on the basic open of `f` is annihilated by a power of `f`. -/
 theorem exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact (M : X.Modules) [M.IsQuasicoherent]
     {U : X.Opens} (hU : IsCompact U.1) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
     (hWU : W ≤ U) (z : Γ(M, U)) (H : M.presheaf.map (homOfLE hWU).op z = 0) :
@@ -177,5 +142,3 @@ theorem exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact (M : X.Modules) [M.I
   exact ⟨n, by simpa using e⟩
 
 end DCAG.AlgebraicGeometry.QcqsLocalization
-
-end

@@ -2,57 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FlatBaseChangeCohomology/AffineDegreeZero/Modules.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
 public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.AffineBaseReduction
-public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
 public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
 
 /-!
-# Flat base change for direct images in degree zero
+# Flat base change for direct images
 
-Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a *cartesian* square of schemes with `g` flat and `f` quasi-compact and quasi-separated, and
-let `ℱ` be a quasi-coherent sheaf of modules on `X`.  This file proves that the canonical
-base-change morphism `DCAG.AlgebraicGeometry.AffinePushforward.baseChangeNatTrans` of the
-square, `g^* f_* ℱ ⟶ f'_* (g')^* ℱ`, is an isomorphism at `ℱ`.
+Let `f : X ⟶ S` be quasi-compact and quasi-separated and `g : S' ⟶ S` flat, with projections `f'`
+and `g'` of `X' = X ×_S S'`. Then `g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is an isomorphism for every
+quasi-coherent `ℱ`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pushforwardSquareIso_hom_app_app_top`: the
-  canonical identification of the two composite direct images around a commutative square is the
-  identity on global sections.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.pushforward_unit_comp_pushforwardSquareIso`:
-  the defining property of `baseChangeNatTrans` as a mate, as an equation between morphisms of
-  modules on `S`.
-* `FlatBaseChangeCohomology.baseChangeNatTrans_app_top_pullbackUnitSections`:
-  on global sections, `baseChangeNatTrans` carries the pullback of a section along `g` to the
-  pullback of that section along `g'`.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_isAffineBases`:
-  for a cartesian square with affine bases, `g` flat, `X` quasi-compact and quasi-separated and
-  `ℱ` quasi-coherent, the base-change morphism is invertible at `ℱ`.
-* `DCAG.AlgebraicGeometry.FlatBaseChangeCohomology.isIso_baseChangeNatTrans_of_flat`: for a
-  cartesian square with `g` flat, `f` quasi-compact and quasi-separated and `ℱ` quasi-coherent,
-  the base-change morphism is invertible at `ℱ`.
+* `isIso_baseChangeNatTrans_of_isAffineBases`: the case of affine `S` and `S'`.
+* `isIso_baseChangeNatTrans_of_flat`: the general case.
 
 ## References
 
-* [Stacks Project, Tag 01BG](https://stacks.math.columbia.edu/tag/01BG)
-* [Stacks Project, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC)
-* [Stacks Project, Tag 02KG](https://stacks.math.columbia.edu/tag/02KG)
-* [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 02KH
 -/
 
 @[expose] public noncomputable section
@@ -65,7 +43,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FlatBaseChangeCohomology
 
-/-! ### Two `appLE` identities over the whole space -/
+/-! ### Global sections -/
 
 section AppLE
 
@@ -75,7 +53,7 @@ variable {X S : Scheme.{u}}
 `AlgebraicGeometry.Scheme.Hom.app`. -/
 theorem appLE_top_eq_app (f : X ⟶ S) :
     Scheme.Hom.appLE f ⊤ ⊤ (le_preimage_top f ⊤) = Scheme.Hom.app f ⊤ :=
-  Scheme.Hom.appLE_preimage_self f ⊤
+  Scheme.Hom.appLE_eq_app f
 
 /-- The base module structure `baseModule f F ⊤` on the global sections of a module, obtained by
 restricting scalars along `f.appLE ⊤ ⊤`, is the intrinsic `Γ(S, ⊤)`-module structure on the
@@ -88,7 +66,7 @@ theorem baseModule_eq_instModule (f : X ⟶ S) (F : X.Modules) :
     change (Scheme.Hom.appLE f ⊤ ⊤ (le_preimage_top f ⊤)).hom r •
         (show Γ(F, (⊤ : X.Opens)) from a)
       = r • (show Γ((Scheme.Modules.pushforward f).obj F, (⊤ : S.Opens)) from a)
-    exact (congrArg (fun t : Γ(S, (⊤ : S.Opens)) ⟶ Γ(X, f ⁻¹ᵁ (⊤ : S.Opens)) =>
+    exact (congrArg (fun t : Γ(S, (⊤ : S.Opens)) ⟶ Γ(X, f ⁻¹ᵁ (⊤ : S.Opens)) ↦
         (CommRingCat.Hom.hom t) r • (show Γ(F, f ⁻¹ᵁ (⊤ : S.Opens)) from a))
         (appLE_top_eq_app f)).trans
       (SectionsColimit.pushforward_app_smul f F ⊤ r a))
@@ -117,7 +95,7 @@ theorem pushforwardSquareIso_hom_app_app_top (w : g' ≫ f = f' ≫ g) (N : X'.M
     NatTrans.comp_app, Scheme.Modules.Hom.comp_app,
     Scheme.Modules.pushforwardComp_hom_app_app, Scheme.Modules.pushforwardCongr_hom_app_app,
     Scheme.Modules.pushforwardComp_inv_app_app]
-  exact (congrArg (fun t => N.presheaf.map t) (Subsingleton.elim _ (𝟙 _))).trans
+  exact (congrArg (fun t ↦ N.presheaf.map t) (Subsingleton.elim _ (𝟙 _))).trans
     (CategoryTheory.Functor.map_id _ _)
 
 /-- The defining property of the base-change morphism as a mate: pushing the unit of
@@ -145,7 +123,7 @@ theorem baseChangeNatTrans_app_top_pullbackUnitSections (w : g' ≫ f = f' ≫ g
     (((AffinePushforward.baseChangeNatTrans w).app F).app (⊤ : S'.Opens)).hom
         (pullbackUnitSections g ((Scheme.Modules.pushforward f).obj F) ⊤ a) =
       pullbackUnitSections g' F ⊤ a := by
-  have h := congrArg (fun t => ((Scheme.Modules.Hom.app t (⊤ : S.Opens)).hom) a)
+  have h := congrArg (fun t ↦ ((Scheme.Modules.Hom.app t (⊤ : S.Opens)).hom) a)
     (pushforward_unit_comp_pushforwardSquareIso w F)
   simp only [Scheme.Modules.Hom.comp_app, Scheme.Modules.pushforward_map_app,
     pushforwardSquareIso_hom_app_app_top w] at h
@@ -160,7 +138,7 @@ theorem baseChangeNatTrans_app_top_pullbackSectionsHom (w : g' ≫ f = f' ≫ g)
         (pullbackSectionsHom g ((Scheme.Modules.pushforward f).obj F) ⊤ ⊤
           (le_preimage_top g ⊤) a) =
       pullbackSectionsHom g' F ⊤ ⊤ (le_preimage_top g' ⊤) a :=
-  (congrArg (fun z => (((AffinePushforward.baseChangeNatTrans w).app F).app
+  (congrArg (fun z ↦ (((AffinePushforward.baseChangeNatTrans w).app F).app
       (⊤ : S'.Opens)).hom z)
     (pullbackSectionsHom_top g ((Scheme.Modules.pushforward f).obj F) a)).trans
     ((baseChangeNatTrans_app_top_pullbackUnitSections w F a).trans
@@ -174,33 +152,34 @@ section Affine
 
 variable {X X' S S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'} {g : S' ⟶ S} {g' : X' ⟶ X}
 
-/-- Flat base change for direct images in degree zero, over affine bases.  Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a cartesian square of schemes with `S` and `S'` affine, with `g` flat and with `X`
-quasi-compact and quasi-separated, and let `ℱ` be a quasi-coherent sheaf of modules on `X`.
-Then the canonical base-change morphism `g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is an isomorphism. -/
+/-- In a cartesian square, the base change morphism of a quasi-coherent module along a
+quasi-compact and quasi-separated `f` is a morphism of quasi-coherent modules. -/
+private theorem isQuasicoherent_baseChange (H : IsPullback g' f' f g) [QuasiCompact f]
+    [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] :
+    ((Scheme.Modules.pushforward f ⋙ Scheme.Modules.pullback g).obj F).IsQuasicoherent ∧
+      ((Scheme.Modules.pullback g' ⋙ Scheme.Modules.pushforward f').obj F).IsQuasicoherent := by
+  have : ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent :=
+    AlgebraicGeometry.pushforward_isQuasicoherent f F
+  have : ((Scheme.Modules.pullback g').obj F).IsQuasicoherent :=
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback g' F
+  have : QuasiCompact f' := MorphismProperty.IsStableUnderBaseChange.of_isPullback H inferInstance
+  have : QuasiSeparated f' :=
+    MorphismProperty.IsStableUnderBaseChange.of_isPullback H inferInstance
+  exact ⟨AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback g _,
+    AlgebraicGeometry.pushforward_isQuasicoherent f' _⟩
+
+/-- Flat base change for direct images in degree zero, over affine bases.  In the cartesian square
+of `f : X ⟶ S` and `g : S' ⟶ S`, let `S` and `S'` be affine, `g` flat and `X` quasi-compact and
+quasi-separated, and let `ℱ` be a quasi-coherent module on `X`.  Then the base change morphism
+`g^* f_* ℱ ⟶ f'_* g'^* ℱ` is an isomorphism. -/
 theorem isIso_baseChangeNatTrans_of_isAffineBases (H : IsPullback g' f' f g)
     [IsAffine S] [IsAffine S'] [Flat g] [CompactSpace X] [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent] :
     IsIso ((AffinePushforward.baseChangeNatTrans H.w).app F) := by
   have hfqc : QuasiCompact f := quasiCompact_of_compactSpace f
-  have hpushF : ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent :=
+  have : ((Scheme.Modules.pushforward f).obj F).IsQuasicoherent :=
     AlgebraicGeometry.pushforward_isQuasicoherent f F
-  have hsrc : ((Scheme.Modules.pushforward f ⋙ Scheme.Modules.pullback g).obj F
-      ).IsQuasicoherent :=
-    AffineBaseChange.isQuasicoherent_pullback g _
-  have hpull : ((Scheme.Modules.pullback g').obj F).IsQuasicoherent :=
-    AffineBaseChange.isQuasicoherent_pullback g' F
-  have hf'qc : QuasiCompact f' := MorphismProperty.IsStableUnderBaseChange.of_isPullback H hfqc
-  have hf'qs : QuasiSeparated f' :=
-    MorphismProperty.IsStableUnderBaseChange.of_isPullback H inferInstance
-  have htgt : ((Scheme.Modules.pullback g' ⋙ Scheme.Modules.pushforward f').obj F
-      ).IsQuasicoherent :=
-    AlgebraicGeometry.pushforward_isQuasicoherent f' _
+  obtain ⟨hsrc, htgt⟩ := isQuasicoherent_baseChange H F
   refine AffineBaseChange.isIso_of_isIso_app_top _ ?_
   rw [ConcreteCategory.isIso_iff_bijective]
   let _ := baseAlgebra g
@@ -214,39 +193,29 @@ theorem isIso_baseChangeNatTrans_of_isAffineBases (H : IsPullback g' f' f g)
   rw [baseModule_eq_instModule f F,
     baseModule_eq_instModule f' ((Scheme.Modules.pullback g').obj F)] at hp
   obtain ⟨e, he⟩ := hp
-  have hcomp : ∀ x, (((AffinePushforward.baseChangeNatTrans H.w).app F).app
+  have hcomp x : (((AffinePushforward.baseChangeNatTrans H.w).app F).app
       (⊤ : S'.Opens)).hom (e₀ x) = e x := by
-    intro x
     induction x using TensorProduct.inductionOn with
     | tmul b a =>
         rw [he₀ b a]
         exact ((Scheme.Modules.Hom.app_smul
             ((AffinePushforward.baseChangeNatTrans H.w).app F) b _).trans
-          (congrArg (fun z => b • z)
+          (congrArg (fun z ↦ b • z)
             (baseChangeNatTrans_app_top_pullbackSectionsHom H.w F a))).trans (he b a).symm
     | add x y hx hy =>
         rw [map_add, map_add, hx, hy]
         exact (map_add e x y).symm
-  have hbij : Function.Bijective
-      ((((AffinePushforward.baseChangeNatTrans H.w).app F).app (⊤ : S'.Opens)).hom ∘ e₀) := by
-    refine ⟨fun u v huv => e.injective (((hcomp u).symm.trans huv).trans (hcomp v)), fun z => ?_⟩
-    obtain ⟨x, hx⟩ := e.surjective z
-    exact ⟨x, (hcomp x).trans hx⟩
-  exact (Function.Bijective.of_comp_iff _ e₀.bijective).mp hbij
+  exact (Function.Bijective.of_comp_iff _ e₀.bijective).mp
+    ((funext hcomp : _ ∘ e₀ = e) ▸ e.bijective)
 
 /-- Flat base change for direct images of quasi-coherent modules in degree zero.  Let
-```
-X' --g'--> X
-|f'        |f
-S' --g-->  S
-```
-be a cartesian square of schemes with `g` flat and `f` quasi-compact and quasi-separated, and let
-`ℱ` be a quasi-coherent sheaf of modules on `X`.  Then the canonical base-change morphism
-`g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is an isomorphism. -/
+``` X' --g'--> X |f'        |f S' --g-->  S ``` be a cartesian square of schemes with `g` flat and
+`f` quasi-compact and quasi-separated, and let `ℱ` be a quasi-coherent sheaf of modules on `X`.
+Then the canonical base-change morphism `g^* f_* ℱ ⟶ f'_* (g')^* ℱ` is an isomorphism. -/
 theorem isIso_baseChangeNatTrans_of_flat (H : IsPullback g' f' f g)
     [Flat g] [QuasiCompact f] [QuasiSeparated f] (F : X.Modules) [F.IsQuasicoherent] :
     IsIso ((AffinePushforward.baseChangeNatTrans H.w).app F) := by
-  refine isIso_baseChangeNatTrans_of_affineBases H.w F (fun U V hV hU hVa => ?_)
+  refine isIso_baseChangeNatTrans_of_affineBases H.w F (fun U V hV hU hVa ↦ ?_)
   have _ : IsAffine U.toScheme := hU
   have _ : IsAffine V.toScheme := hVa
   have _ : CompactSpace (f ⁻¹ᵁ U).toScheme :=
@@ -254,11 +223,9 @@ theorem isIso_baseChangeNatTrans_of_flat (H : IsPullback g' f' f g)
   have _ : QuasiSeparatedSpace (f ⁻¹ᵁ U).toScheme :=
     (quasiSeparated_iff_quasiSeparatedSpace (f ∣_ U)).mp inferInstance
   have _ : ((Scheme.Modules.pullback (f ⁻¹ᵁ U).ι).obj F).IsQuasicoherent :=
-    AffineBaseChange.isQuasicoherent_pullback (f ⁻¹ᵁ U).ι F
+    AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback (f ⁻¹ᵁ U).ι F
   exact isIso_baseChangeNatTrans_of_isAffineBases (isPullback_restrictBasesSquare H U hV) _
 
 end Affine
 
 end DCAG.AlgebraicGeometry.FlatBaseChangeCohomology
-
-end

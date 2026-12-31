@@ -71,7 +71,7 @@ theorem triangEnvelope_of_whiskerLeft_unitPowMap_eq_zero [BraidedCategory C]
       zero_comp]
   have h₂ : tensorPowMap h n ▷ K = 0 := by
     have : tensorPowMap h n = unitPowMap h n ≫ (tensorPowUnitIso n).inv := by
-      rw [unitPowMap, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+      rw [unitPowMap_eq, Category.assoc, Iso.hom_inv_id, Category.comp_id]
     rw [this, comp_whiskerRight, h₁, zero_comp]
   exact prop_of_tensorPowMap_whiskerRight_eq_zero _
     (trW.mk _ hT (triangEnvelope_tensorObj hG hG')) (fun N hN ↦ triangEnvelope_tensorObj hN hM) K

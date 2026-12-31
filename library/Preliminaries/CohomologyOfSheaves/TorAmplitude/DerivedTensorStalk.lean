@@ -1,116 +1,61 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/DerivedTensorStalk.lean
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/DerivedTensorStalk.lean and
+StacksFrontier/AlgebraicGeometry/PseudoCoherent/TorAmplitudeStalkwise.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
+public import Preliminaries.CommutativeAlgebra.Homology.Resolution.Existence
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Functoriality
+public import Preliminaries.HomologicalAlgebra.HomologicalFiltration
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
-public import Preliminaries.CohomologyOfSheaves.Perfect.TorDimension
+public import Preliminaries.CohomologyOfSheaves.KFlat.Representative
+public import Preliminaries.CohomologyOfSheaves.KFlat.StalkCriterion
 public import Preliminaries.CohomologyOfSheaves.TorAmplitudeStalkwise
 public import Preliminaries.CohomologyOnSites.DerivedTensor.ExistenceOnARingedSite
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.CohomologyOfSheaves.KFlat.StalkCriterion
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.CanonicalSheafCertificate
-public import Preliminaries.SheavesOfModules.StalkExactness
-import Preliminaries.Tags.EgaSgaAttribute
+import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The derived tensor product and stalks
 
-Taking stalks carries the derived tensor product of Stacks 06YU on a ringed space to the
-canonical derived tensor product of Stacks 0BYI over the stalk ring:
-`(E ⊗^{L}_{𝒪_X} ℱ)_x ≅ E_x ⊗^{L}_{𝒪_{X,x}} ℱ_x`. This is the derived form of Stacks 01CB, and
-it is the one hypothesis that `AlgebraicGeometry.SheafOfModules.hasTorAmplitudeIn_iff_forall_stalk`
-— Stacks 09U9 — carries undischarged. Discharging it turns Stacks 09U9 into an unconditional
-statement about the canonical derived tensor products on both sides.
+Let `R` be a sheaf of commutative rings on a topological space `X`. The stalk of `E ⊗^L_R F` at a
+point `x` is `E_x ⊗^L_{R_x} F_x`. Hence `E` has Tor amplitude in `[a, b]` if and only if all its
+stalks have.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.DerivedTensorStalk.stalkDerivedTensor`: the canonical derived tensor
-  product of Stacks 0BYI over the stalk ring at a point.
-* `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIso`: **the derived form of
-  Stacks 01CB**, which is the hypothesis `hstalk` of Stacks 09U9.
+* `DCAG.SheafOfModules.DerivedTensorStalk.stalkDerivedTensor`: the derived tensor product over the
+  stalk of `R` at a point.
+* `DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso`: the stalk of a derived tensor
+  product.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedTensorStalk.hasTorAmplitudeIn_canonical_iff_forall_stalk`: the
-  same equivalence in the ringed-site vocabulary, which is where it is proved.
-
-## Implementation notes
-
-The proof is the one the source gives. Both arguments are replaced by K-flat complexes
-(Stacks 06YS), on which both derived tensor products are total tensor complexes; the stalk of a
-K-flat complex is K-flat (Stacks 06YB,
-`DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise`), so the comparison of the
-stalk-level derived tensor product applies; and the stalk of a total tensor complex is the
-total tensor complex of the stalks
-(`DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorComplexIso`, which is the underived
-Stacks 01CB `DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorIso` fed through
-`AlgebraicGeometry.SheafOfModules.stalkTotalComplexIso`). The stalk functor is exact, so it
-descends to the derived categories compatibly with the localization, which is
-`CategoryTheory.Functor.mapDerivedCategoryFactors`.
-
-`hstalk` asks only for an isomorphism for each point, object and module, with no naturality or
-coherence; so the chosen K-flat representatives may be picked with `Exists.choose` and the two
-sides transported along them. No descent of a natural transformation off the K-flat
-representatives is needed, and none is proved here.
-
-Everything is stated over a sheaf of commutative rings on `Opens X` — the ringed-site form —
-and not over an `AlgebraicGeometry.RingedSpace`, because that is the only spelling in which the
-`CommRing` instance on the stalk ring is found by synthesis; the reason is recorded in the
-implementation notes of `Preliminaries.SheavesOfModules.StalkTensor`. The ringed-space
-consumers at the end apply the site results at `X.sheaf`.
-
-The stalk-level derived category is `CategoryTheory.HasDerivedCategory.standard`, because
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct` bakes that model in; the model on
-`X` stays a binder.
-
-**Why the exactness of the stalk functor is seated by hand here.** Nothing about the stalk
-functor is reproved in this file; every `letI` below names the instance that already exists —
-`AlgebraicGeometry.SheafOfModules.stalkFunctor_additive` (in
-`Preliminaries.SheavesOfModules.StalkAcyclic`),
-`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits` (in
-`Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness`) and
-`AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits`, Stacks 01AH (in
-`Preliminaries.SheavesOfModules.Colimits`) — and hands it to the elaborator as a term.
-Each of those is stated for an opaque sheaf of rings `𝒪`, so its discrimination-tree key
-carries `𝒪.obj`; but `DCAG.SheafOfModules.Tensor.ringSheaf` is an `abbrev` whose body is a
-`Sheaf` literal, so in `(DCAG.SheafOfModules.Tensor.ringSheaf R).obj` the projection
-iota-reduces to `R.obj ⋙ forget₂ CommRingCat RingCat` while the key is being computed. The two
-keys therefore disagree and instance *lookup* never offers the instance, even though applying
-it succeeds — the categories `Mod(𝒪)` and `Mod(𝒪)_x` are implicit *type* arguments of
-`CategoryTheory.Functor.Additive` and of `PreservesFiniteLimits`, hence part of the key.
-The same statements over a ringed space go through untouched, which is why the two consumers
-at the end of the file need none of this: `AlgebraicGeometry.structureSheafOfRings` is a `def`,
-so there the key stays `𝒪.obj`.
-
-The `CategoryTheory.GrothendieckTopology.WEqualsLocallyBijective` seatings are a different
-matter and are not a spelling problem: that instance is found in about 1500 heartbeats, but
-`DCAG.SheafOfModules.KFlat` asks for
-`∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor R).obj M).Additive` and for the family of
-`HomologicalComplex.HasMapBifunctor`s, and each of those is a *single* synthesis goal inside
-whose binder the same search is repeated for every candidate tried; the 20000-heartbeat budget
-is spent before any of them is settled. Naming the instance once in the local context, where
-synthesis finds it without search, is what keeps the goal inside the budget — the limit itself
-is untouched.
+* `DCAG.SheafOfModules.DerivedTensorStalk.hasTorAmplitudeIn_canonical_iff_forall_stalk`: Tor
+  amplitude and stalks.
 
 ## References
 
-* [Stacks Project, Lemma 20.48.8 (Tag 09U9)](https://stacks.math.columbia.edu/tag/09U9)
-* [Stacks Project, Lemma 17.16.1 (Tag 01CB)](https://stacks.math.columbia.edu/tag/01CB)
-* [Stacks Project, Tag 06YB](https://stacks.math.columbia.edu/tag/06YB)
-* [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 0BYI](https://stacks.math.columbia.edu/tag/0BYI)
+* [The Stacks Project, Tag 09U9](https://stacks.math.columbia.edu/tag/09U9)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
+open AlgebraicGeometry.SheafOfModules (stalkFunctor stalkComplex)
+open DCAG.DerivedTensor.RingedSite (Modules canonicalDerivedTensorProduct)
 
 universe u d
 
@@ -122,270 +67,118 @@ variable {X : TopCat.{u}}
   (R : CategoryTheory.Sheaf.{u, u, u, u + 1} (Opens.grothendieckTopology X) CommRingCat.{u})
   (x : X)
 
-/-- The canonical derived tensor product of Stacks 0BYI over the stalk ring at `x`. -/
+/-- The stalk functor is additive. Stated here for `Tensor.ringSheaf R`, where instance search does
+not find it. -/
+local instance instAdditiveStalkFunctor :
+    (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).Additive :=
+  AlgebraicGeometry.SheafOfModules.stalkFunctor_additive _ x
+
+/-- The stalk functor preserves finite limits, stated for `Tensor.ringSheaf R`. -/
+local instance instPreservesFiniteLimitsStalkFunctor :
+    PreservesFiniteLimits (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x) :=
+  AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits _ x
+
+/-- The stalk functor preserves colimits, stated for `Tensor.ringSheaf R`. -/
+local instance instPreservesColimitsStalkFunctor :
+    PreservesColimits (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x) :=
+  AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits _ x
+
+/-- Stated here because instance search does not find it below a quantifier over modules. -/
+local instance instWEqualsLocallyBijectiveOpens (X : TopCat.{u}) :
+    (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  inferInstance
+
+/-- The derived tensor product over the stalk of `R` at `x`. -/
 def stalkDerivedTensor :
     DerivedCategory (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) ⥤
+        (Tensor.ringSheaf.{u, u, u} R).obj x)) ⥤
       DerivedCategory (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) ⥤
+        (Tensor.ringSheaf.{u, u, u} R).obj x)) ⥤
         DerivedCategory (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) :=
+          (Tensor.ringSheaf.{u, u, u} R).obj x)) :=
   (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
-    (TopCat.Presheaf.stalk (C := RingCat.{u})
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)).tensor
+    (TopCat.Presheaf.stalk (C := RingCat.{u}) (Tensor.ringSheaf.{u, u, u} R).obj x)).tensor
 
-/-- The stalk at `x` of a module placed in degree zero is its stalk, placed in degree zero. -/
-def stalkSingleIso (F : DCAG.DerivedTensor.RingedSite.Modules R) :
-    AlgebraicGeometry.SheafOfModules.stalkComplex R x
-        ((CochainComplex.singleFunctor
-          (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F) ≅
-      (CochainComplex.singleFunctor (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) 0).obj
-        ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).obj F) :=
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  (HomologicalComplex.singleMapHomologicalComplex
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x) (ComplexShape.up ℤ) 0).app F
+variable [HasDerivedCategory.{d} (Modules R)]
 
-section Statement
-
-variable [HasDerivedCategory.{d} (DCAG.DerivedTensor.RingedSite.Modules R)]
-
-/-- The derived stalk functor computes the stalk complex: the stalk functor is exact, so its
-derived functor is the degreewise stalk read through the localization. -/
-def derivedStalkQIso
-    (K : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules R) ℤ) :
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
+/-- The derived stalk of a complex is the class of the complex of its stalks. -/
+def derivedStalkQIso (K : CochainComplex (Modules R) ℤ) :
+    (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
         (DerivedCategory.Q.obj K) ≅
-      DerivedCategory.Q.obj (AlgebraicGeometry.SheafOfModules.stalkComplex R x K) :=
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  (AlgebraicGeometry.SheafOfModules.stalkFunctor
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategoryFactors.app K
+      DerivedCategory.Q.obj (stalkComplex R x K) :=
+  (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategoryFactors.app K
 
-/-- Every object of `D(R)` is represented by a K-flat complex: Stacks 06YS. -/
-theorem exists_kFlat_representative (E : DerivedCategory
-    (DCAG.DerivedTensor.RingedSite.Modules R)) :
-    letI : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-      inferInstance
-    ∃ K : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules R) ℤ,
-      DCAG.SheafOfModules.KFlat R K ∧
-        Nonempty (DerivedCategory.Q.obj K ≅ E) := by
-  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstance
-  have hes := Localization.essSurj (DerivedCategory.Q
-    (C := DCAG.DerivedTensor.RingedSite.Modules R))
-    (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ))
-  obtain ⟨K, q, hK, -, hq, -⟩ := DCAG.SheafOfModules.KFlatResolution.exists_kFlatResolution R
-    (DerivedCategory.Q.objPreimage E)
-  have : IsIso (DerivedCategory.Q.map q) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 hq
-  exact ⟨K, hK, ⟨asIso (DerivedCategory.Q.map q) ≪≫ DerivedCategory.Q.objObjPreimageIso E⟩⟩
-
-/-- A chosen K-flat complex representing an object of `D(R)`. -/
-def kFlatModel (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :
-    CochainComplex (DCAG.DerivedTensor.RingedSite.Modules R) ℤ :=
-  (exists_kFlat_representative R E).choose
-
-/-- The chosen representative is K-flat. -/
-theorem kFlat_kFlatModel (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :
-    letI : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-      inferInstance
-    DCAG.SheafOfModules.KFlat R (kFlatModel R E) :=
-  (exists_kFlat_representative R E).choose_spec.1
-
-/-- The chosen K-flat complex does represent the object. -/
-def kFlatModelIso (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) :
-    DerivedCategory.Q.obj (kFlatModel R E) ≅ E :=
-  (exists_kFlat_representative R E).choose_spec.2.some
-
-/-- **The derived form of Stacks 01CB, at K-flat representatives.** For K-flat complexes `K`
-and `P`, the stalk of the derived tensor product of Stacks 06YU is the derived tensor product
-of the stalks over the stalk ring. -/
-def derivedTensorStalkIsoOfKFlat
-    (K P : CochainComplex (DCAG.DerivedTensor.RingedSite.Modules R) ℤ) :
-    letI : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-      inferInstance
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    ∀ (_hK : DCAG.SheafOfModules.KFlat R K)
-      (_hP : DCAG.SheafOfModules.KFlat R P),
+/-- For K-flat complexes `K` and `P`, the stalk of `K ⊗^L P` is the derived tensor product of the
+stalks. -/
+def derivedTensorStalkIsoOfKFlat (K P : CochainComplex (Modules R) ℤ) (hK : KFlat R K)
+    (hP : KFlat R P) :
     ((stalkDerivedTensor R x).obj
-          ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-            (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
-              (DerivedCategory.Q.obj K))).obj
-        ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
-            (DerivedCategory.Q.obj P)) ≅
-      (AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
-        (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.obj
-          (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj P)) :=
-  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstance
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  fun hK hP =>
+          ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
+            (DerivedCategory.Q.obj K))).obj
+        ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
+          (DerivedCategory.Q.obj P)) ≅
+      (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
+        (((canonicalDerivedTensorProduct R).tensor.obj (DerivedCategory.Q.obj K)).obj
+          (DerivedCategory.Q.obj P)) :=
   ((stalkDerivedTensor R x).mapIso (derivedStalkQIso R x K)).app _ ≪≫
     ((stalkDerivedTensor R x).obj _).mapIso (derivedStalkQIso R x P) ≪≫
     (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct _).comparison
-      (AlgebraicGeometry.SheafOfModules.stalkComplex R x K)
-      (AlgebraicGeometry.SheafOfModules.stalkComplex R x P)
-      ((DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise R K).1 hK x)
-      ((DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise R P).1 hP x) ≪≫
-    (DerivedCategory.Q.mapIso
-      (DCAG.SheafOfModules.KFlatStalkCriterion.stalkTensorComplexIso R x K P)).symm ≪≫
-    (derivedStalkQIso R x
-      (((DCAG.SheafOfModules.Tensor.tensorComplex R).obj K).obj P)).symm ≪≫
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.mapIso
-      ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).comparison
-        K P hK hP).symm
+      (stalkComplex R x K) (stalkComplex R x P)
+      ((KFlatStalkCriterion.kFlat_iff_stalkwise R K).1 hK x)
+      ((KFlatStalkCriterion.kFlat_iff_stalkwise R P).1 hP x) ≪≫
+    (DerivedCategory.Q.mapIso (KFlatStalkCriterion.stalkTensorComplexIso R x K P)).symm ≪≫
+    (derivedStalkQIso R x (((Tensor.tensorComplex R).obj K).obj P)).symm ≪≫
+    (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.mapIso
+      ((canonicalDerivedTensorProduct R).comparison K P hK hP).symm
 
-/-- The stalk at `x` of a module, placed in degree zero, is the derived stalk of the module
-placed in degree zero. -/
-def derivedStalkSingleIso (F : DCAG.DerivedTensor.RingedSite.Modules R) :
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    (DerivedCategory.singleFunctor (ModuleCat.{u} (TopCat.Presheaf.stalk (C := RingCat.{u})
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R).obj x)) 0).obj
-        ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).obj F) ≅
-      (AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
-        ((DerivedCategory.singleFunctor (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F) :=
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  (DerivedCategory.Q.mapIso (stalkSingleIso R x F)).symm ≪≫
-    (derivedStalkQIso R x
-      ((CochainComplex.singleFunctor (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F)).symm
-
-/-- **The derived form of Stacks 01CB.** Taking stalks carries the derived tensor product of
-Stacks 06YU to the canonical derived tensor product of Stacks 0BYI over the stalk ring.
-
-This is the hypothesis `hstalk` of Stacks 09U9, discharged for the canonical derived tensor
-products on both sides: resolve both arguments by K-flat complexes (Stacks 06YS), on which both
-derived tensor products are total tensor complexes, and use that the stalk of a K-flat complex
-is K-flat (Stacks 06YB) and that the stalk of a total tensor complex is the total tensor complex
-of the stalks. -/
-def derivedTensorStalkIso
-    (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R))
-    (F : DCAG.DerivedTensor.RingedSite.Modules R) :
-    letI : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-      inferInstance
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-    letI := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
+/-- The stalk of `E ⊗^L F` at `x` is `E_x ⊗^L F_x`. -/
+def derivedStalkTensorIso (E F : DerivedCategory (Modules R)) :
     ((stalkDerivedTensor R x).obj
-          ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-            (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj E)).obj
-        ((DerivedCategory.singleFunctor _ 0).obj
-          ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-            (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).obj F)) ≅
-      (AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
-        (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.obj E).obj
-          ((DerivedCategory.singleFunctor _ 0).obj F)) :=
-  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstance
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  let := AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x
-  ((stalkDerivedTensor R x).mapIso
-        ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.mapIso
-            (kFlatModelIso R E).symm)).app _ ≪≫
-    ((stalkDerivedTensor R x).obj _).mapIso (derivedStalkSingleIso R x F ≪≫
-      (AlgebraicGeometry.SheafOfModules.stalkFunctor
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.mapIso
-          (kFlatModelIso R
-            ((DerivedCategory.singleFunctor
-              (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F)).symm) ≪≫
-    derivedTensorStalkIsoOfKFlat R x (kFlatModel R E)
-      (kFlatModel R ((DerivedCategory.singleFunctor
-        (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F))
-      (kFlat_kFlatModel R E)
-      (kFlat_kFlatModel R ((DerivedCategory.singleFunctor
-        (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F)) ≪≫
-    (AlgebraicGeometry.SheafOfModules.stalkFunctor
-        (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.mapIso
-      (((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.mapIso
-          (kFlatModelIso R E)).app _ ≪≫
-        ((DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor.obj E).mapIso
-          (kFlatModelIso R ((DerivedCategory.singleFunctor
-            (DCAG.DerivedTensor.RingedSite.Modules R) 0).obj F)))
+          ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj E)).obj
+        ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj F) ≅
+      (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj
+        (((canonicalDerivedTensorProduct R).tensor.obj E).obj F) :=
+  let G := (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory
+  let T := (canonicalDerivedTensorProduct R).tensor
+  ((stalkDerivedTensor R x).mapIso (G.mapIso (kFlatModelIso R E).symm)).app _ ≪≫
+    ((stalkDerivedTensor R x).obj _).mapIso (G.mapIso (kFlatModelIso R F).symm) ≪≫
+    derivedTensorStalkIsoOfKFlat R x (kFlatModel R E) (kFlatModel R F)
+      (kFlat_kFlatModel R E) (kFlat_kFlatModel R F) ≪≫
+    G.mapIso ((T.mapIso (kFlatModelIso R E)).app _ ≪≫ (T.obj E).mapIso (kFlatModelIso R F))
 
-/-- **Stacks 09U9, with no hypothesis left.** An object of `D(R)` has Tor amplitude in `[a, b]`
-exactly when each of its stalks does, the derived tensor products being the canonical one of
-Stacks 06YU on `X` and the canonical one of Stacks 0BYI over each stalk ring.
+/-- For an `R`-module `F`, the stalk of `H^i(E ⊗^L F[0])` at `x` is `H^i(E_x ⊗^L F_x[0])`. -/
+private def homologyStalkTensorIso (E : DerivedCategory (Modules R)) (F : Modules R) (i : ℤ) :
+    (DerivedCategory.homologyFunctor _ i).obj
+        (((stalkDerivedTensor R x).obj
+          ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).mapDerivedCategory.obj E)).obj
+            ((DerivedCategory.singleFunctor _ 0).obj
+              ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).obj F))) ≅
+      (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x).obj
+        ((DerivedCategory.homologyFunctor _ i).obj
+          (((canonicalDerivedTensorProduct R).tensor.obj E).obj
+            ((DerivedCategory.singleFunctor _ 0).obj F))) :=
+  let G := stalkFunctor (Tensor.ringSheaf.{u, u, u} R) x
+  (DerivedCategory.homologyFunctor _ i).mapIso
+      (((stalkDerivedTensor R x).obj _).mapIso
+          ((G.mapDerivedCategorySingleFunctor 0).app F).symm ≪≫
+        derivedStalkTensorIso R x E _) ≪≫
+    (G.mapDerivedCategoryHomologyIso i).app _
 
-This is `AlgebraicGeometry.SheafOfModules.hasTorAmplitudeIn_iff_forall_stalk` with its
-hypothesis `hstalk` supplied by `derivedTensorStalkIso`. -/
-theorem hasTorAmplitudeIn_canonical_iff_forall_stalk
-    (E : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules R)) (a b : ℤ) :
-    letI : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-      inferInstance
-    letI := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-    letI := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-    letI := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-      (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-    CategoryTheory.DerivedCategory.HasTorAmplitudeIn
-        (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor E a b ↔
-      ∀ y : X, CategoryTheory.DerivedCategory.HasTorAmplitudeIn (stalkDerivedTensor R y)
-        ((AlgebraicGeometry.SheafOfModules.stalkFunctor
-          (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y).mapDerivedCategory.obj E)
-        a b :=
-  let : (Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstance
-  let := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_additive
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-  let := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesFiniteLimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-  let := fun (y : X) => AlgebraicGeometry.SheafOfModules.stalkFunctor_preservesColimits
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R) y
-  AlgebraicGeometry.SheafOfModules.hasTorAmplitudeIn_iff_forall_stalk
-    (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)
-    (DCAG.DerivedTensor.RingedSite.canonicalDerivedTensorProduct R).tensor
-    (stalkDerivedTensor R) (fun y E' F => derivedTensorStalkIso R y E' F) E a b
-
-end Statement
+/-- An object of `D(R)` has Tor amplitude in `[a, b]` if and only if its stalk at every point has.
+-/
+@[stacks 09U9]
+theorem hasTorAmplitudeIn_canonical_iff_forall_stalk (E : DerivedCategory (Modules R)) (a b : ℤ) :
+    DerivedCategory.HasTorAmplitudeIn (canonicalDerivedTensorProduct R).tensor E a b ↔
+      ∀ y : X, DerivedCategory.HasTorAmplitudeIn (stalkDerivedTensor R y)
+        ((stalkFunctor (Tensor.ringSheaf.{u, u, u} R) y).mapDerivedCategory.obj E) a b := by
+  refine ⟨fun h y N i hi ↦ ?_, fun h F i hi ↦
+    (AlgebraicGeometry.SheafOfModules.isZero_iff_forall_isZero_stalkFunctor_obj _ _).2
+      fun y ↦ (homologyStalkTensorIso R y E F i).isZero_iff.1 (h y _ i hi)⟩
+  exact ((homologyStalkTensorIso R y E _ i).isZero_iff.2
+    (Functor.map_isZero (stalkFunctor (Tensor.ringSheaf.{u, u, u} R) y) (h _ i hi))).of_iso
+    ((DerivedCategory.homologyFunctor _ i).mapIso
+      (((stalkDerivedTensor R y).obj _).mapIso ((DerivedCategory.singleFunctor _ 0).mapIso
+        ((AlgebraicGeometry.SheafOfModules.skyscraperStalkIso _ y).app N).symm)))
 
 end DCAG.SheafOfModules.DerivedTensorStalk
 

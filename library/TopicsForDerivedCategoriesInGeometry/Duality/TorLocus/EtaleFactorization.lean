@@ -60,7 +60,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -78,11 +77,11 @@ stable under flat base change: such a morphism has finite Tor-dimension if and o
 perfect ([Stacks, Tag 0687], [Stacks, Tag 069C]). -/
 theorem hasFiniteTorDimension_of_isPullback_of_isFlat {U₁ U Y₁ Y : AlgebraicSpaces B S hS}
     {θU : U₁ ⟶ U} {k₁ : U₁ ⟶ Y₁} {k : U ⟶ Y} {θY : Y₁ ⟶ Y} (sq : IsPullback θU k₁ k θY)
-    (hθY : Space.IsFlat B S hS θY.hom) (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hθY : Space.IsFlat B S hS θY.hom) (hYN : Space.IsNoetherian B S hS Y.1)
     (hkf : Space.IsLocallyOfFiniteType B S hS k.hom) (hk : HasFiniteTorDimension k) :
     HasFiniteTorDimension k₁ :=
-  hasFiniteTorDimension_of_isPerfect k₁ (isPerfect_of_isPullback_of_isFlat B S hS inferInstance
-    sq hθY (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
+  hasFiniteTorDimension_of_isPerfect k₁ (isPerfect_of_isPullback_of_isFlat B S hS sq hθY
+    (isPerfect_of_hasFiniteTorDimension k hYN hkf hk))
 
 /-- **The diagram of the proof of [Nee23, Lemma 6.7]**: the base change of the square
 `W = X ×_Z Y` and of the open immersion `r : U ⟶ W` along an étale morphism `θ : T ⟶ Z` of
@@ -91,17 +90,16 @@ pulled back to `Y₁ = Y ×_Z T`; the spaces of the diagram are quasi-compact an
 the base change `r₁ ≫ i ≫ p : U₁ ⟶ Y₁` of `r ≫ f` has finite Tor-dimension. -/
 theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqsHom g)
     (sqθ : IsPullback θX (j ≫ q) g θ) (hgp : Space.IsProper B S hS g.hom)
-    (hθ : Space.IsEtale B S hS θ.hom) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
-    (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+    (hθ : Space.IsEtale B S hS θ.hom) (hTN : Space.IsNoetherian B S hS T.1)
+    (hZN : Space.IsNoetherian B S hS Z.1)
+    (hYN : Space.IsNoetherian B S hS Y.1)
     (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
     (hrf : HasFiniteTorDimension (r ≫ f)) :
     ∃ (U₁ W₁ Q Y₁ : AlgebraicSpaces B S hS) (r₁ : U₁ ⟶ W₁) (u₁ : W₁ ⟶ X₁) (i : W₁ ⟶ Q)
       (w : Q ⟶ P) (p : Q ⟶ Y₁) (v₁ : Y₁ ⟶ T) (θY : Y₁ ⟶ Y) (θW : W₁ ⟶ W) (θU : U₁ ⟶ U),
       (IsPullback u₁ i j w ∧ IsPullback w p q v₁ ∧ IsPullback v₁ θY θ v ∧
         IsPullback θW (i ≫ p) f θY ∧ IsPullback u₁ θW θX u ∧ IsPullback θU r₁ r θW) ∧
-      (Space.IsNoetherian B S hS B.contains_terminal Y₁.1 ∧ Space.IsNoetherian B S hS
-        B.contains_terminal W.1 ∧
+      (Space.IsNoetherian B S hS Y₁.1 ∧ Space.IsNoetherian B S hS W.1 ∧
         IsQcqsHom (j ≫ q) ∧ IsQcqsHom θX ∧ IsQcqsHom θW ∧ IsQcqsHom θU) ∧
       Space.IsFlat B S hS v₁.hom ∧ Space.IsFlat B S hS θY.hom ∧
         Space.IsOpenImmersion B S hS r₁.hom ∧ HasFiniteTorDimension (r₁ ≫ i ≫ p) := by
@@ -117,10 +115,10 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
     ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqθ hgp)
   have hθY : Space.IsFlat B S hS θY.hom :=
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv (isFlat_of_isEtale B S hS hθ)
-  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal W.2 U.2
+  have hUqc := isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS W.2 U.2
     hWN r.hom
     (isImmersion_of_isOpenImmersion B S hS hr)
-  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2
+  have hUN := isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS U.2
     W.2 r.hom hr
     hUqc hWN
   have hrft : IsLocallyOfFiniteType B S hS (r ≫ f).hom :=
@@ -131,9 +129,9 @@ theorem exists_isPullback_cube_of_isEtale (sq : IsPullback u f g v) (hg : IsQcqs
     ⟨hY₁N, hWN, isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hTN.2.1,
       isQcqsHom_of_qcqs _ hX₁N.1 hX₁N.2.1 hg.srcQs,
       isQcqsHom_of_qcqs _ hW₁N.1 hW₁N.2.1 hWN.2.1,
-      isQcqsHom_of_qcqs _ (isQuasiCompactSpace_of_isPullback B.contains_terminal sqU hUN.1 hWN.2.1
+      isQcqsHom_of_qcqs _ (isQuasiCompactSpace_of_isPullback sqU hUN.1 hWN.2.1
         hW₁N.1)
-        (isAbsolutelyQuasiSeparated_of_isPullback B.contains_terminal sqU hUN.2.1 hW₁N.2.1)
+        (isAbsolutelyQuasiSeparated_of_isPullback sqU hUN.2.1 hW₁N.2.1)
           hUN.2.1⟩,
     (isFlat_isStableUnderBaseChange B S hS).of_isPullback sqv.flip hvf, hθY,
     isOpenImmersion_of_isPullback B S hS sqU hr,
@@ -176,10 +174,10 @@ theorem isZero_pushQc_obj_iff_of_isQuasiAffineHom {V V' : AlgebraicSpaces B S hS
 end Cube
 
 variable (sq : IsPullback u f g v) (hg : IsQcqsHom g) (hgp : Space.IsProper B S hS g.hom)
-  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
+  (hZN : Space.IsNoetherian B S hS Z.1)
+  (hYN : Space.IsNoetherian B S hS Y.1)
   (hvf : Space.IsFlat B S hS v.hom) (hr : Space.IsOpenImmersion B S hS r.hom)
-  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS B.contains_terminal T.1)
+  (hrf : HasFiniteTorDimension (r ≫ f)) (hTN : Space.IsNoetherian B S hS T.1)
   (hθ : Space.IsEtale B S hS θ.hom) (hθq : IsQcqsHom θ) (sqθ : IsPullback θX (j ≫ q) g θ)
   (hj : Space.IsClosedImmersion B S hS j.hom) (hqp : Space.IsProper B S hS q.hom)
   (hqs : Space.IsSmooth B S hS q.hom)
@@ -272,8 +270,8 @@ theorem isZero_pullQc_pullQc_upperTimes_pushQc_iff {n : ℕ} {T : BigFppfOver B 
       ((pushQc θ hθq.qc hθq.qs).obj M)))) ↔
     IsZero ((pullQc r).obj ((pullQc u).obj ((pullQc g).obj
       ((pushQc θ hθq.qc hθq.qs).obj M)))) := by
-  have hTN : Space.IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
-    isNoetherian_of_isEtale_of_isAffineSpace B S hS B.contains_terminal (representedSpace T).2 Z.2
+  have hTN : Space.IsNoetherian B S hS (representedSpace T).1 :=
+    isNoetherian_of_isEtale_of_isAffineSpace B S hS (representedSpace T).2 Z.2
       θ.hom hθ
       ⟨T, inferInstance, ⟨Iso.refl _⟩⟩ hZN.2.2
   have hq := isSmooth_isProper_projectiveSpaceSiteHom n T

@@ -2,50 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/TateResolution/Existence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Basic
-public import Mathlib.LinearAlgebra.FreeModule.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Functoriality
 public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomial
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.OneVariableLift
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.FiniteVariable
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.DirectLimit
-public import Preliminaries.DividedPowerAlgebra.TateResolution.SetVariableExtension.Construction.Existence
 public import Preliminaries.DividedPowerAlgebra.TateResolution.Homology.GradedAlgebra
-public import Mathlib.LinearAlgebra.Quotient.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Preliminaries.DividedPowerAlgebra.TateResolution.Basic
 
-/-! # Tate resolutions
+/-!
+# Tate resolutions
 
-A *Tate resolution* of a commutative `R`-algebra `S` along a surjection `φ` from a polynomial
-ring is a divided power differential graded algebra `A` over `R` which is free over `R` in every
-degree, whose degree-zero part is the given polynomial ring, which is a graded divided power
-polynomial algebra over that polynomial ring, and whose augmentation to `S` is a
-quasi-isomorphism when `S` carries the zero differential. This is the output of Tate's
-construction as extended by Avramov and Halperin, recorded in Tag 09PN.
+A Tate resolution of an algebra $S$ along $\varphi : R[x_i] \to S$ is a differential graded
+algebra with divided powers and part $R[x_i]$ of degree $0$, a graded divided power polynomial
+algebra over $R[x_i]$ and free over $R$ in every degree, with a quasi-isomorphism to $S$ that
+extends $\varphi$.
 
 ## Main definitions
 
-* `DividedPowers.TateResolution.Resolution` — the data of a Tate resolution of `S` extending a
-  prescribed surjection `φ : R[xᵢ] → S`.
-
-## Implementation notes
-
-The structure carries its own `Ring`, `Algebra`, `GradedAlgebra`, `IsStrictlyGradedComm`,
-`IsDifferentialGradedAlgebra` and `IsCompatibleWithDifferential` data as fields rather than as
-instance arguments, because the carrier is produced by the construction and cannot be named in
-the statement of the existence theorem.
-
-Quasi-isomorphy of the augmentation is unfolded into the three conditions a reader of Tag 09PN
-checks: the augmentation kills the positive-degree part and all boundaries, its degree-zero part
-is surjective with exactly the boundaries from degree one as kernel, and the complex is exact in
-every positive degree. Freeness of each homogeneous piece is recorded explicitly, as it is what
-Tag 09PQ uses to compute Tor.
+* `DividedPowers.TateResolution.Resolution`: a Tate resolution.
 
 ## References
 
@@ -58,78 +33,85 @@ namespace DividedPowers.TateResolution
 
 universe u v w
 
-/-- A divided-power differential graded algebra resolving `S`, free over `R` in
-every degree, whose degree-zero algebra is the specified polynomial presentation
-`φ : R[xᵢ] → S`. -/
-public structure Resolution
+/-- A resolution of $S$ along $\varphi : R[x_i] \to S$ by a differential graded algebra with divided
+powers that is free over $R$ in every degree and has part $R[x_i]$ of degree $0$. -/
+structure Resolution
     (R : Type u) (S : Type v) (σ : Type w)
     [CommRing R] [CommRing S] [Algebra R S]
     (φ : MvPolynomial σ R →ₐ[R] S) where
-  /-- The carrier of the resolution. -/
+  /-- The underlying type. -/
   A : Type (max u v w)
   /-- Its ring structure. -/
   ring : Ring A
-  /-- Its `R`-algebra structure. -/
+  /-- Its algebra structure over $R$. -/
   algebra : letI : Ring A := ring; Algebra R A
-  /-- Its homogeneous pieces. -/
+  /-- Its homogeneous parts. -/
   grade : letI : Ring A := ring; letI : Algebra R A := algebra;
     ℕ → Submodule R A
-  /-- The homogeneous pieces form a grading. -/
+  /-- They form a grading. -/
   graded : letI : Ring A := ring; letI : Algebra R A := algebra;
     GradedAlgebra grade
-  /-- Each homogeneous piece is free over the base ring. -/
+  /-- They are free over $R$. -/
   free : letI : Ring A := ring; letI : Algebra R A := algebra;
     ∀ n : ℕ, Module.Free R (grade n)
-  /-- The grading is strictly graded commutative. -/
+  /-- The algebra is strictly graded commutative. -/
   strict : letI : Ring A := ring; letI : Algebra R A := algebra;
     letI : GradedAlgebra grade := graded;
     IsStrictlyGradedComm grade
-  /-- The divided powers on the positive even part. -/
+  /-- Its divided powers. -/
   gamma : letI : Ring A := ring; letI : Algebra R A := algebra;
     letI : GradedAlgebra grade := graded;
     letI : IsStrictlyGradedComm grade := strict;
     DividedPowerStructure grade
-  /-- The differential. -/
+  /-- Its differential. -/
   differential : letI : Ring A := ring; letI : Algebra R A := algebra;
     A →ₗ[R] A
-  /-- The differential makes the grading a differential graded algebra. -/
+  /-- It makes the algebra a differential graded algebra. -/
   dga : letI : Ring A := ring; letI : Algebra R A := algebra;
     letI : GradedAlgebra grade := graded;
     IsDifferentialGradedAlgebra grade differential
-  /-- The divided powers are compatible with the differential. -/
+  /-- It is compatible with the divided powers. -/
   compatible : letI : Ring A := ring; letI : Algebra R A := algebra;
     letI : GradedAlgebra grade := graded;
     letI : IsStrictlyGradedComm grade := strict;
     IsCompatibleWithDifferential gamma differential
-  /-- The prescribed degree-zero polynomial algebra. -/
+  /-- The homomorphism from $R[x_i]$. -/
   coefficient : letI : Ring A := ring; letI : Algebra R A := algebra;
     MvPolynomial σ R →ₐ[R] A
-  /-- The augmentation to the resolved algebra. -/
+  /-- The augmentation. -/
   augmentation : letI : Ring A := ring; letI : Algebra R A := algebra;
     A →ₐ[R] S
-  /-- The resolution is a graded divided power polynomial algebra over its degree-zero part. -/
+  /-- The algebra is a graded divided power polynomial algebra over $R[x_i]$. -/
   polynomial : letI : Ring A := ring; letI : Algebra R A := algebra;
     letI : GradedAlgebra grade := graded;
     letI : IsStrictlyGradedComm grade := strict;
     GradedDividedPowerPolynomial grade gamma coefficient
   /-- The augmentation is surjective. -/
   augmentation_surjective : Function.Surjective augmentation
-  /-- The degree-zero part is exactly the prescribed polynomial algebra. -/
+  /-- The part of degree $0$ is $R[x_i]$. -/
   degree_zero : ∀ a : A, a ∈ grade 0 ↔ ∃ p : MvPolynomial σ R, coefficient p = a
-  /-- The augmentation extends the prescribed surjection. -/
+  /-- The augmentation extends $\varphi$. -/
   augmentation_coefficient : augmentation.comp coefficient = φ
-  /-- The augmentation kills the positive-degree part. -/
+  /-- The augmentation vanishes in positive degrees. -/
   augmentation_positive : ∀ (n : ℕ) (a : A), 0 < n → a ∈ grade n →
     augmentation a = 0
-  /-- The augmentation kills boundaries. -/
+  /-- The augmentation vanishes at boundaries. -/
   augmentation_differential : ∀ a : A, augmentation (differential a) = 0
-  /-- Degree-zero elements killed by the augmentation are boundaries. -/
+  /-- The elements of degree $0$ in the kernel of the augmentation are boundaries. -/
   exact_zero : ∀ a : A, a ∈ grade 0 → augmentation a = 0 →
     ∃ b : A, b ∈ grade 1 ∧ differential b = a
-  /-- The complex is exact in every positive degree. -/
+  /-- The cycles of positive degree are boundaries. -/
   exact_positive : ∀ (n : ℕ) (a : A), 0 < n → a ∈ grade n →
     differential a = 0 → ∃ b : A, b ∈ grade (n + 1) ∧ differential b = a
 
-end DividedPowers.TateResolution
+/-- The index set of the variables of degree $i + 1$ of a Tate resolution. -/
+def Resolution.polynomialIndices {R : Type u} {S : Type v} {σ : Type w}
+    [CommRing R] [CommRing S] [Algebra R S] {φ : MvPolynomial σ R →ₐ[R] S}
+    (A : Resolution R S σ φ) (i : ℕ) : Type (max u v w) :=
+  letI : Ring A.A := A.ring
+  letI : Algebra R A.A := A.algebra
+  letI : GradedAlgebra A.grade := A.graded
+  letI : IsStrictlyGradedComm A.grade := A.strict
+  A.polynomial.indices i
 
-end
+end DividedPowers.TateResolution

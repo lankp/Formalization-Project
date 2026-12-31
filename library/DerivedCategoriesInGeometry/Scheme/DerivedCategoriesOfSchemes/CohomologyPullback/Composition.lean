@@ -6,9 +6,16 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPullback.Defs
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.Duality.CompactGeneration
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPullback.Basic
-import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionOnComplexesAnyModel
+import Preliminaries.CohomologyOfSheaves.DerivedPullback.CompositionOnComplexes
 import Preliminaries.DerivedCategories.RightExactHomologyComparison
 
 /-!
@@ -38,7 +45,7 @@ namespace DCAG.Duality
 variable {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The maps $\mathbf{L}f^*P \to f^*P$ are compatible with composition, by AxiomMath's
-`DCAG.DerivedPullback.Composition.derivedPullbackComparisonOnComplex_comp_general`. -/
+`DCAG.DerivedPullback.Composition.derivedPullbackComparisonOnComplex_comp`. -/
 theorem derivedPullbackCounit_comp (P : CochainComplex Z.Modules ℤ) :
     (derivedPullbackCompIso f g).hom.app (DerivedCategory.Q.obj P) ≫
         (derivedPullbackCounit (f ≫ g)).app P =
@@ -47,7 +54,7 @@ theorem derivedPullbackCounit_comp (P : CochainComplex Z.Modules ℤ) :
           (((Scheme.Modules.pullback g).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
           DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
             (Scheme.Modules.pullbackComp f g) (ComplexShape.up ℤ)).hom.app P) :=
-  DCAG.DerivedPullback.Composition.derivedPullbackComparisonOnComplex_comp_general
+  DCAG.DerivedPullback.Composition.derivedPullbackComparisonOnComplex_comp
     f.toLRSHom.toShHom g.toLRSHom.toShHom P
 
 /-- The maps $f^*H^m(P) \to H^m(f^*P)$ are compatible with composition, by AxiomMath's

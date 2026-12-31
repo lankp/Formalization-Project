@@ -2,174 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ReducedClosedSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Etale
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
 public import SchemeTheory.Descent.SchemeProperty.ReducedSmoothLocal
-public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
-public import Preliminaries.Tags.StacksAttribute
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.ClosedImmersionEffectiveDescent
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.EffectiveEtaleDescent
 public import SchemeTheory.Descent.SchemeProperty.Reduced
 public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvariantSubspace
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
 public import SchemeTheory.Varieties.Smooth.GeometricallyReducedFibres
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedVariants
 
 /-!
-# The reduced closed subspace of an algebraic space on a closed set of points
+# The reduced closed subspace on a closed set of points
 
-Let `X` be an algebraic space over a scheme `S` and let `T` be a closed subset of the set of
-points of `X`. This file constructs the reduced closed subspace of `X` supported on `T` and
-proves that it is the only one.
+Let `X` be an algebraic space over `S` and let `T` be a closed set of points of `X`.  There is a
+unique reduced closed subspace of `X` with set of points `T`.
 
-The construction is étale-local on a chart. Fix a surjective étale chart `φ : U ⟶ X` by an
-object `U` of the big fppf site. The part of `U` lying over `T` is a closed subset of the
-scheme `U`, and it carries the reduced induced closed subscheme structure of Stacks 01J3. That
-subscheme is invariant under the relation `R = U ×_X U`, because the two legs of the relation
-are étale and the vanishing ideal of a closed set pulls back, along an étale morphism, to the
-vanishing ideal of the preimage of that set. Invariant subschemes of a chart cut out
-subfunctors of `X`, by `AlgebraicGeometry.Space.invariantSubspace` of Stacks 07TW, and the
-subfunctor so obtained is the reduced closed subspace.
-
-Reducedness of a scheme is used here as an *étale-local property* in the sense of Stacks 03E6,
-and that notion is only applicable to reducedness once reducedness is known to be local for
-the étale precoverage. That instance is proved here, from two inputs in the library: a scheme smooth
-— in particular étale — over a reduced scheme is reduced, which is Stacks 033B through
-`AlgebraicGeometry.isReduced_of_smooth_of_isAffine`, and reducedness descends along a flat
-surjection, which is Stacks 06QM through
-`AlgebraicGeometry.isReduced_of_flat_of_surjective`.
+Let `U` be an étale chart of `X`.  The reduced closed subscheme of `U` on the preimage of `T` is
+invariant under the relation `U ×_X U`, since étale morphisms pull back reduced closed subschemes to
+reduced closed subschemes.  So it defines a closed subspace of `X`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.atlasPointSet`, `AlgebraicGeometry.Space.atlasVanishingIdeal` and
-  `AlgebraicGeometry.Space.atlasReducedSubscheme`: the part of a chart lying over a set of
-  points of `X`, the vanishing ideal of that part, and the reduced induced closed subscheme it
-  cuts out.
-* `AlgebraicGeometry.Space.reducedClosedSubspaceOfChart`: the subspace of `X` cut out by that
-  subscheme.
-* `AlgebraicGeometry.Space.reducedClosedSubspace`: the same at a chart taken from the atlas
-  clause of the algebraic-space hypothesis. This is the reduced closed subspace as *data*: it
-  is a `CategoryTheory.Subfunctor` of `X`, not a subtype bundling its specification, so a
-  consumer may use it inside a type without projecting a proof component out of it.
+* `AlgebraicGeometry.Space.atlasPointSet`, `AlgebraicGeometry.Space.atlasVanishingIdeal`,
+  `AlgebraicGeometry.Space.atlasReducedSubscheme`: the preimage of `T` in a chart, its ideal and its
+  reduced closed subscheme.
+* `AlgebraicGeometry.Space.reducedClosedSubspaceOfChart`: the subspace given by a chart.
+* `AlgebraicGeometry.Space.reducedClosedSubspace`: the subspace given by a chosen chart.
 
 ## Main results
 
-* `AlgebraicGeometry.isReduced_isLocal_etale` of
-  `SchemeTheory.Descent.SchemeProperty.ReducedSmoothLocal`, imported here:
-  reducedness is a local property for
-  the étale precoverage. This is the instance which
-  `AlgebraicGeometry.Space.HasEtaleLocalProperty` — Stacks 03E6 — needs in order to be
-  applied to reducedness at all.
-* `AlgebraicGeometry.Space.isInvariantSubscheme_atlasReducedSubscheme`: the reduced induced
-  closed subscheme of a chart is invariant under the relation of the chart. This is the step
-  at which the subschemes constructed étale-locally glue.
-* `AlgebraicGeometry.Space.range_pointsMap_ι_reducedClosedSubspace` and
-  `AlgebraicGeometry.Space.hasEtaleLocalProperty_isReduced_reducedClosedSubspace`: the
-  subspace has point set `T`, and it is reduced. Both are unconditional.
-* `AlgebraicGeometry.Space.eq_reducedClosedSubspace`: **uniqueness**, unconditional. A closed
-  subspace of `X` which is étale-locally reduced is determined by its set of points.
-* `AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace` and
-  `AlgebraicGeometry.Space.existsUnique_reducedClosedSubspace`: the subspace is a closed
-  subspace, and **Stacks 03IQ in full** — both unconditional, see below.
-  `AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent`
-  is the closed-subspace clause with the descent of closed immersions taken as a hypothesis,
-  for consumers which carry it, and the chart-level statements leading to it keep that
-  hypothesis as an explicit argument.
-
-## What is assumed
-
-Nothing. That the constructed subspace is a *closed subspace* — that is, that its inclusion
-into `X` is representable and a closed immersion after every representable base change — needs
-`AlgebraicGeometry.Space.IsEffectiveDescentAlongSurjectiveEtale B S hS @IsClosedImmersion`,
-which is Stacks 02W8 at the closed immersions in the form Stacks 03I2 consumes, and that is
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion` of
-`library/AlgebraicSpaceTheory/AlgebraicSpaces/Descent/ClosedImmersionEffectiveDescent.lean`: a
-closed
-immersion is affine, so the affine effective descent of Stacks 0245 — which
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isAffineHom` proves outright —
-produces the descended morphism, and fppf descent of closed immersions, Stacks 02L6, says that
-it is again a closed immersion. The quasi-affine case of Stacks 0247 is not needed.
-
-The descent input is used for one thing only: the *representability* of the inclusion, through
-`AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_invariantSubspace`. Once the inclusion
-is representable, that it is a closed immersion after every base change needs no descent of
-objects, only the fpqc locality of closed immersions, and that is
-`AlgebraicGeometry.Space.presheaf_invariantSubspace_of_isLocalAtTarget`.
-
-It is needed at the closed immersions, not at the immersions: the subscheme of the chart which
-is being descended is the reduced induced *closed* subscheme, so the property fed to
-`AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_invariantSubspace` may be
-`AlgebraicGeometry.IsClosedImmersion`. That is what makes the hypothesis dischargeable here
-and not in `AlgebraicGeometry.Space.invariantLocallyClosedSubschemeEquiv`, which asks for the
-same statement at `AlgebraicGeometry.IsImmersion`: the closed-immersion form follows from the
-immersion form by `AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_of_le`, and
-not conversely.
-
-Stacks 03IQ is carried by the covering set `AlgebraicGeometry.Space.reducedClosedSubspace`,
-`AlgebraicGeometry.Space.range_pointsMap_ι_reducedClosedSubspace`,
-`AlgebraicGeometry.Space.hasEtaleLocalProperty_isReduced_reducedClosedSubspace`,
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace`,
-`AlgebraicGeometry.Space.eq_reducedClosedSubspace` and
-`AlgebraicGeometry.Space.existsUnique_reducedClosedSubspace`, each attribute carrying a
-comment naming the part of the tag it states. All six are unconditional.
-
-The closed-subspace clause really does need descent along the étale cover: it cannot be
-obtained by exhibiting the base change of the subspace to an arbitrary object of the site
-directly, because that base change is the scheme-theoretic preimage and is *not* the reduced
-induced structure on the preimage of `T`. Taking `X = U = Spec k[t]`, `T = {0}` and the test
-object `Spec k[x] ⟶ X`, `x ↦ x²`, the base change is cut out by `(x²)` while the reduced
-induced structure on the preimage is cut out by `(x)`. So no canonical ideal on the test object
-reproduces it, and the ideal genuinely has to be descended.
-
-## Implementation notes
-
-`AlgebraicGeometry.isReduced_of_forall_exists_flat` is the pointwise form of Stacks 06QM: a
-scheme is reduced as soon as every one of its points is hit by a flat morphism from a reduced
-scheme. Only this form is strong enough for the locality instance, whose covering families are
-not single morphisms; the proof is the stalkwise argument of
-`AlgebraicGeometry.isReduced_of_flat_of_surjective` with the global surjection replaced by a
-preimage chosen at each point.
-
-`AlgebraicGeometry.isReduced_of_smooth` is deduced from the affine-target statement by base
-change along an affine open cover of the target, rather than by restricting the morphism: the
-pullback cover of a cover of the target is already an open cover of the source, and smoothness
-of the projection is stability under base change.
-
-The point topology is `AlgebraicGeometry.Space.pointTopology`, installed as a local
-instance in this file as in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/OpenSubspaceCorrespondence.lean`.
-No `Classical.choose` of an existence statement about subspaces occurs; the only choice made is
-of a chart, from the atlas clause of the algebraic-space hypothesis, and
-`AlgebraicGeometry.Space.eq_reducedClosedSubspaceOfChart` shows the result does not depend on
-it.
-
-Uniqueness is proved by comparing the base changes of the two subspaces to one chart, where
-both are reduced closed subschemes with the same support and are therefore equal — one
-inequality being the factorisation of a map from a reduced scheme through a vanishing ideal,
-Stacks 0356, and the other that a vanishing ideal is the largest quasi-coherent ideal with its
-support, Stacks 01J3. It needs no descent because the base change of a closed subspace to the
-chart is representable by hypothesis.
+* `AlgebraicGeometry.isReduced_of_smooth`: a scheme which is smooth over a reduced scheme is
+  reduced.
+* `AlgebraicGeometry.Space.isInvariantSubscheme_atlasReducedSubscheme`: the reduced closed subscheme
+  of a chart is invariant.
+* `AlgebraicGeometry.Space.existsUnique_reducedClosedSubspace`: existence and uniqueness.
 
 ## References
 
 * [Stacks Project, Tag 01J3](https://stacks.math.columbia.edu/tag/01J3)
-* [Stacks Project, Tag 0245](https://stacks.math.columbia.edu/tag/0245)
-* [Stacks Project, Tag 02L6](https://stacks.math.columbia.edu/tag/02L6)
-* [Stacks Project, Tag 02W8](https://stacks.math.columbia.edu/tag/02W8)
 * [Stacks Project, Tag 033B](https://stacks.math.columbia.edu/tag/033B)
-* [Stacks Project, Tag 0356](https://stacks.math.columbia.edu/tag/0356)
-* [Stacks Project, Tag 03E6](https://stacks.math.columbia.edu/tag/03E6)
-* [Stacks Project, Tag 03I2](https://stacks.math.columbia.edu/tag/03I2)
 * [Stacks Project, Tag 03IQ](https://stacks.math.columbia.edu/tag/03IQ)
-* [Stacks Project, Tag 06QM](https://stacks.math.columbia.edu/tag/06QM)
 * [Stacks Project, Tag 07TW](https://stacks.math.columbia.edu/tag/07TW)
 -/
 
@@ -181,50 +59,43 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Reducedness is local for the étale precoverage -/
+/-! ### Reduced schemes and smooth morphisms -/
 
-/-- **Stacks 033B for schemes.** The source of a smooth morphism with reduced target is
-reduced.
-
-The affine-target case is `AlgebraicGeometry.isReduced_of_smooth_of_isAffine`; the general
-case follows by base change along an affine open cover of the target, which is an open cover
-of the source. -/
+/-- A scheme which is smooth over a reduced scheme is reduced. -/
 theorem isReduced_of_smooth {X Y : Scheme.{u}} (f : X ⟶ Y) [Smooth f] [IsReduced Y] :
     IsReduced X := by
   let 𝒰 := Y.affineOpenCover.openCover
-  have : ∀ i, IsReduced ((𝒰.pullback₁ f).X i) := by
-    intro i
+  have (i : (𝒰.pullback₁ f).I₀) : IsReduced ((𝒰.pullback₁ f).X i) := by
     have : IsOpenImmersion (𝒰.f i) := 𝒰.map_prop i
-    exact @isReduced_of_smooth_of_isAffine _ _ (pullback.snd f (𝒰.f i))
-      (MorphismProperty.of_isPullback (P := @Smooth) (IsPullback.of_hasPullback f (𝒰.f i))
-        ‹Smooth f›)
-      (inferInstanceAs (IsAffine (Spec _))) (isReduced_of_isOpenImmersion (𝒰.f i))
+    have : Smooth (pullback.snd f (𝒰.f i)) :=
+      MorphismProperty.of_isPullback (P := @Smooth) (IsPullback.of_hasPullback f (𝒰.f i)) ‹_›
+    have : IsAffine (𝒰.X i) := inferInstanceAs (IsAffine (Spec _))
+    have : IsReduced (𝒰.X i) := isReduced_of_isOpenImmersion (𝒰.f i)
+    have : IsReduced (pullback f (𝒰.f i)) :=
+      isReduced_of_smooth_of_isAffine (pullback.snd f (𝒰.f i))
+    exact this
   exact IsReduced.of_openCover X (𝒰.pullback₁ f)
 
-/-- The source of an étale morphism with reduced target is reduced, an étale morphism being
-smooth. -/
+/-- A scheme which is étale over a reduced scheme is reduced. -/
 theorem isReduced_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f] [IsReduced Y] :
     IsReduced X :=
   isReduced_of_smooth f
 
-/-! ### Reduced closed subschemes pull back along étale morphisms -/
+/-! ### Reduced closed subschemes and étale morphisms -/
 
 namespace Scheme.IdealSheafData
 
-/-- The pullback of a reduced closed subscheme along an étale morphism is reduced: the
-pullback subscheme is, up to isomorphism, a fibre product which is étale over the subscheme
-one started with. -/
+/-- The preimage of a reduced closed subscheme under an étale morphism is reduced. -/
 theorem isReduced_subscheme_comap {X Y : Scheme.{u}} (I : Y.IdealSheafData) (f : X ⟶ Y)
     [Etale f] (hI : IsReduced I.subscheme) :
     IsReduced (I.comap f).subscheme := by
   have : IsReduced I.subscheme := hI
   have : IsReduced (pullback f I.subschemeι) :=
     isReduced_of_etale (pullback.snd f I.subschemeι)
-  exact ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} => IsReduced Z)
+  exact ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} ↦ IsReduced Z)
     (I.comapIso f).symm ‹_›
 
-/-- Two quasi-coherent ideals with reduced closed subschemes and the same support are equal:
-both are the vanishing ideal of that support. -/
+/-- Two reduced closed subschemes with the same support are equal. -/
 theorem eq_of_isReduced_subscheme_of_support_eq {X : Scheme.{u}} (I J : X.IdealSheafData)
     (hI : IsReduced I.subscheme) (hJ : IsReduced J.subscheme) (h : I.support = J.support) :
     I = J := by
@@ -233,9 +104,8 @@ theorem eq_of_isReduced_subscheme_of_support_eq {X : Scheme.{u}} (I J : X.IdealS
   rw [eq_vanishingIdeal_of_isReduced_subscheme I I.support rfl,
     eq_vanishingIdeal_of_isReduced_subscheme J I.support h.symm]
 
-/-- Two pullbacks of a reduced closed subscheme, viewed as subobjects of the two sources,
-agree as soon as the two pullback ideals have the same support. Both legs are required to be
-étale, which is what makes the pullback ideals reduced. -/
+/-- Two étale morphisms pull back a reduced closed subscheme to the same subobject if the preimages
+have the same support. -/
 theorem pullback_subobject_eq_of_support_comap_eq {U R : Scheme.{u}} (I : U.IdealSheafData)
     (f g : R ⟶ U) [Etale f] [Etale g] (hI : IsReduced I.subscheme)
     (hfg : (I.comap f).support = (I.comap g).support) :
@@ -260,7 +130,7 @@ theorem pullback_subobject_eq_of_support_comap_eq {U R : Scheme.{u}} (I : U.Idea
 
 end Scheme.IdealSheafData
 
-/-! ### The reduced induced closed subscheme of a chart -/
+/-! ### The reduced closed subscheme of a chart -/
 
 namespace Space
 
@@ -269,43 +139,38 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : BigFppfOver B S hS}
 
-/-- The comparison map to the scheme is the forward map of the comparison bijection. -/
+/-- The maps `pointsToScheme` and `pointsEquivScheme` are inverse to each other. -/
 theorem pointsToScheme_pointsEquivScheme_symm (V : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj V) :
     pointsToScheme B S hS V ((pointsEquivScheme B S hS V).symm x) = x :=
   (pointsEquivScheme B S hS V).apply_symm_apply x
 
-/-- The subset of a chart `U` of `X` lying over a set `T` of points of `X`: the preimage of
-`T` under the map on points induced by the chart, transported to the scheme `U` along the
-bijection `AlgebraicGeometry.Space.pointsEquivScheme`. -/
+/-- The set of points of the chart `U` over a set `T` of points of `X`. -/
 noncomputable def atlasPointSet (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X)) :
     Set ((BigFppfOver.toScheme B S hS).obj U) :=
   {x | pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm x) ∈ T}
 
-/-- A point `x` of the chart `U` lies over `T` if and only if the point of `X` it determines
-through `φ` lies in `T`. -/
+/-- A point of `U` lies in `atlasPointSet` exactly when its image in `X` lies in `T`. -/
 theorem mem_atlasPointSet_iff (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     x ∈ atlasPointSet B S hS φ T ↔
       pointsMap B S hS (yoneda.obj U) φ ((pointsEquivScheme B S hS U).symm x) ∈ T :=
   Iff.rfl
 
-/-- The set lying over `T` in a chart is the image of the preimage of `T` under the comparison
-map to the scheme. -/
+/-- The set `atlasPointSet` is the image of the preimage of `T`. -/
 theorem atlasPointSet_eq_image (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X)) :
     atlasPointSet B S hS φ T =
       pointsToScheme B S hS U '' (pointsMap B S hS (yoneda.obj U) φ ⁻¹' T) :=
   (Equiv.image_eq_preimage_symm (pointsEquivScheme B S hS U)
     (pointsMap B S hS (yoneda.obj U) φ ⁻¹' T)).symm
 
-/-- The set lying over a closed set of points in a chart is closed. -/
+/-- The set of points of a chart over a closed set is closed. -/
 theorem isClosed_atlasPointSet (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (hT : IsClosed T) : IsClosed (atlasPointSet B S hS φ T) := by
   rw [atlasPointSet_eq_image, ← isClosed_pointTopology_yoneda_iff_isClosed_image]
   exact hT.preimage (continuous_pointsMap B S hS φ)
 
-/-- The comparison bijections intertwine the map on points induced by a morphism of the site
-with the underlying map of schemes. -/
+/-- The bijection `pointsEquivScheme` is natural. -/
 theorem pointsEquivScheme_symm_map {V : BigFppfOver B S hS} (h : V ⟶ U)
     (x : (BigFppfOver.toScheme B S hS).obj V) :
     (pointsEquivScheme B S hS U).symm (((BigFppfOver.toScheme B S hS).map h).base x) =
@@ -316,8 +181,8 @@ theorem pointsEquivScheme_symm_map {V : BigFppfOver B S hS} (h : V ⟶ U)
       ((pointsEquivScheme B S hS V).symm x))
     rw [pointsToScheme_pointsMap_yoneda, pointsToScheme_pointsEquivScheme_symm]
 
-/-- A point of an object `V` of the site over the chart lies over `T` exactly when the point
-of `X` it determines lies in `T`. -/
+/-- The image of a point under `h : V ⟶ U` lies over `T` exactly when the point of `X` it defines
+lies in `T`. -/
 theorem mem_atlasPointSet_map_iff {V : BigFppfOver B S hS} (h : V ⟶ U)
     (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (x : (BigFppfOver.toScheme B S hS).obj V) :
@@ -336,7 +201,7 @@ variable {φ : yoneda.obj U ⟶ X}
       (BigFppfOver.toScheme B S hS))) φ)
 
 include hs in
-/-- The two legs of the relation of a chart form a pullback square over the chart. -/
+/-- The two projections of the relation of a chart form a pullback square over the chart. -/
 theorem isPullback_yoneda_map_atlasRelation :
     IsPullback (yoneda.map (atlasRelationTarget B S hS hs))
       (yoneda.map (atlasRelationSource B S hS hs)) φ φ := by
@@ -345,41 +210,38 @@ theorem isPullback_yoneda_map_atlasRelation :
   exact hs.rep.isPullback φ
 
 include hs he in
-/-- The source leg of the relation of an étale chart is étale. -/
+/-- The source projection of the relation of an étale chart is étale. -/
 theorem etale_atlasRelationSource :
     _root_.AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map (atlasRelationSource B S hS hs)) :=
   he.property φ _ _ (isPullback_yoneda_map_atlasRelation B S hS hs)
 
 include hs he in
-/-- The target leg of the relation of an étale chart is étale. -/
+/-- The target projection of the relation of an étale chart is étale. -/
 theorem etale_atlasRelationTarget :
     _root_.AlgebraicGeometry.Etale
       ((BigFppfOver.toScheme B S hS).map (atlasRelationTarget B S hS hs)) :=
   he.property φ _ _ (isPullback_yoneda_map_atlasRelation B S hS hs).flip
 
-/-- The quasi-coherent ideal of the chart `U` cutting out the reduced induced closed subscheme
-on the part of `U` lying over a closed set `T` of points of `X`. -/
+/-- The ideal of the reduced closed subscheme of `U` on the points over a closed set `T`. -/
 noncomputable def atlasVanishingIdeal (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (hT : IsClosed T) : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
     ⟨atlasPointSet B S hS φ T, isClosed_atlasPointSet B S hS φ T hT⟩
 
-/-- The support of `AlgebraicGeometry.Space.atlasVanishingIdeal` is the part of the chart
-lying over `T`. -/
+/-- The support of `atlasVanishingIdeal` is the set of points over `T`. -/
 theorem coe_support_atlasVanishingIdeal (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (hT : IsClosed T) :
     ((atlasVanishingIdeal B S hS φ T hT).support :
       Set ((BigFppfOver.toScheme B S hS).obj U)) = atlasPointSet B S hS φ T :=
   Scheme.IdealSheafData.coe_support_vanishingIdeal _
 
-/-- The reduced induced closed subscheme of the chart `U` on the part of `U` lying over a
-closed set `T` of points of `X`, as a subobject of `U`. -/
+/-- The reduced closed subscheme of `U` on the points over a closed set `T`, as a subobject. -/
 noncomputable def atlasReducedSubscheme (φ : yoneda.obj U ⟶ X) (T : Set (points B S hS X))
     (hT : IsClosed T) : Subobject ((BigFppfOver.toScheme B S hS).obj U) :=
   Subobject.mk (atlasVanishingIdeal B S hS φ T hT).subschemeι
 
-/-- The reduced induced closed subscheme of a chart is a closed subscheme. -/
+/-- The subobject `atlasReducedSubscheme` is a closed subscheme. -/
 theorem isClosedImmersion_arrow_atlasReducedSubscheme (φ : yoneda.obj U ⟶ X)
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     _root_.AlgebraicGeometry.IsClosedImmersion
@@ -390,27 +252,23 @@ theorem isClosedImmersion_arrow_atlasReducedSubscheme (φ : yoneda.obj U ⟶ X)
     (atlasVanishingIdeal B S hS φ T hT).subschemeι]
   infer_instance
 
-/-- The reduced induced closed subscheme of a chart is an immersed subscheme. -/
+/-- The subobject `atlasReducedSubscheme` is an immersed subscheme. -/
 theorem isImmersion_arrow_atlasReducedSubscheme (φ : yoneda.obj U ⟶ X)
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     _root_.AlgebraicGeometry.IsImmersion (atlasReducedSubscheme B S hS φ T hT).arrow :=
   have := isClosedImmersion_arrow_atlasReducedSubscheme B S hS φ T hT
   inferInstance
 
-/-- The reduced induced closed subscheme of a chart is reduced. -/
+/-- The scheme `atlasReducedSubscheme` is reduced. -/
 theorem isReduced_atlasReducedSubscheme (φ : yoneda.obj U ⟶ X)
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsReduced (Subobject.underlying.obj (atlasReducedSubscheme B S hS φ T hT)) :=
-  ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} => IsReduced Z)
+  ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} ↦ IsReduced Z)
     (Subobject.underlyingIso (atlasVanishingIdeal B S hS φ T hT).subschemeι).symm
     (Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _)
 
 include hs he in
-/-- **The reduced induced closed subscheme of a chart is invariant under the relation of the
-chart.** This is the step at which the closed subschemes constructed étale-locally glue: the
-two pullbacks of the ideal along the two legs of the relation are both reduced, because the
-legs are étale, and they have the same support, because the two legs have the same composite
-with the chart; and a reduced closed subscheme is determined by its support. -/
+/-- The reduced closed subscheme of a chart is invariant under the relation of the chart. -/
 theorem isInvariantSubscheme_atlasReducedSubscheme (T : Set (points B S hS X))
     (hT : IsClosed T) :
     IsInvariantSubscheme B S hS hs (atlasReducedSubscheme B S hS φ T hT) := by
@@ -434,10 +292,10 @@ theorem isInvariantSubscheme_atlasReducedSubscheme (T : Set (points B S hS X))
     (atlasVanishingIdeal B S hS φ T hT) _ _
     (Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _) hsupp
 
-/-! ### The reduced closed subspace cut out by a closed set of points -/
+/-! ### The subspace given by a chart -/
 
-/-- The map on points induced by a morphism of the site, read through the comparison
-bijections, is the underlying map of schemes. -/
+/-- The map on points induced by a morphism of the site is the map of schemes, under the bijection
+`pointsEquivScheme`. -/
 theorem pointsMap_yoneda_map_eq {V : BigFppfOver B S hS} (h : V ⟶ U) :
     pointsMap B S hS (yoneda.obj V) (yoneda.map h) =
       (pointsEquivScheme B S hS U).symm ∘ ((BigFppfOver.toScheme B S hS).map h).base ∘
@@ -447,8 +305,7 @@ theorem pointsMap_yoneda_map_eq {V : BigFppfOver B S hS} (h : V ⟶ U) :
   rw [Function.comp_apply, Function.comp_apply, Equiv.apply_symm_apply]
   exact pointsToScheme_pointsMap_yoneda B S hS h w
 
-/-- The range of the map on points induced by a morphism of the site is the range of the
-underlying map of schemes, read through the comparison bijection. -/
+/-- The range on points of a morphism of the site is the range of the map of schemes. -/
 theorem range_pointsMap_yoneda_map {V : BigFppfOver B S hS} (h : V ⟶ U) :
     Set.range (pointsMap B S hS (yoneda.obj V) (yoneda.map h)) =
       (pointsEquivScheme B S hS U).symm ''
@@ -456,11 +313,8 @@ theorem range_pointsMap_yoneda_map {V : BigFppfOver B S hS} (h : V ⟶ U) :
   rw [pointsMap_yoneda_map_eq, Set.range_comp, Set.range_comp,
     (pointsEquivScheme B S hS V).surjective.range_eq, Set.image_univ]
 
-/-- **The part of a chart lying over the point set of a subfunctor is the range of the base
-change of that subfunctor to the chart.**
-
-The inclusion from right to left is the only place where the surjectivity of the comparison
-map from the points of a fibre product to the fibre product of the point sets is used. -/
+/-- The set of points of a chart over a subspace `W` is the range of the base change of `W` to the
+chart. -/
 theorem range_map_eq_atlasPointSet (W : Subfunctor X) {V : BigFppfOver B S hS}
     {i : V ⟶ U} {k : yoneda.obj V ⟶ W.toFunctor}
     (hk : IsPullback k (yoneda.map i) W.ι φ) :
@@ -472,25 +326,22 @@ theorem range_map_eq_atlasPointSet (W : Subfunctor X) {V : BigFppfOver B S hS}
   · rintro ⟨v, rfl⟩
     refine ⟨pointsMap B S hS (yoneda.obj V) k ((pointsEquivScheme B S hS V).symm v), ?_⟩
     rw [pointsEquivScheme_symm_map, ← Function.comp_apply
-        (f := pointsMap B S hS (yoneda.obj U) φ), ← pointsMap_comp, ← hk.w, pointsMap_comp]
-    rfl
+        (f := pointsMap B S hS (yoneda.obj U) φ), ← pointsMap_comp, ← hk.w, pointsMap_comp,
+      Function.comp_apply]
   · rintro ⟨z, hz⟩
     obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS hk z
       ((pointsEquivScheme B S hS U).symm x) hz
     refine ⟨(pointsEquivScheme B S hS V) w, (pointsEquivScheme B S hS U).symm.injective ?_⟩
     rwa [pointsEquivScheme_symm_map, Equiv.symm_apply_apply]
 
-/-- The reduced closed subspace of `X` cut out by a closed set `T` of points of `X`, computed
-from a chart `φ`: it is the subspace cut out by the reduced induced closed subscheme of the
-chart on the part of the chart lying over `T`.
-
-This is explicit data, built from the chart: the only choice it involves is the chart itself. -/
+/-- The subspace of `X` given by the reduced closed subscheme of a chart `φ` on the points over `T`.
+-/
 noncomputable def reducedClosedSubspaceOfChart (φ : yoneda.obj U ⟶ X)
     (T : Set (points B S hS X)) (hT : IsClosed T) : Subfunctor X :=
   invariantSubspace B S hS φ (atlasReducedSubscheme B S hS φ T hT)
 
-/-- A property of morphisms of schemes, stable under base change, defines a property of
-morphisms of presheaves on the site which is again stable under base change. -/
+/-- The property of morphisms of presheaves given by a property of morphisms of schemes is stable
+under base change if the latter is. -/
 private theorem presheaf_inverseImage_of_isPullback (P : MorphismProperty Scheme.{u})
     [P.IsStableUnderBaseChange] {F₁ F₂ F₃ F₄ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {f : F₁ ⟶ F₃} {g : F₂ ⟶ F₃} {f' : F₄ ⟶ F₂} {g' : F₄ ⟶ F₁} (h : IsPullback f' g' g f)
@@ -502,16 +353,14 @@ private theorem presheaf_inverseImage_of_isPullback (P : MorphismProperty Scheme
     (MorphismProperty.inverseImage P (BigFppfOver.toScheme B S hS))
   MorphismProperty.of_isPullback h hg
 
-/-- The range of a morphism of schemes is unchanged by precomposition with an isomorphism. -/
+/-- Composition with an isomorphism does not change the range of a morphism of schemes. -/
 private theorem range_iso_comp {A A' Y : Scheme.{u}} (ε : A ≅ A') (g : A' ⟶ Y) :
     Set.range (ε.hom ≫ g).base = Set.range g.base := by
   simp [Set.range_comp]
 
 include hs he in
-/-- The chart of `AlgebraicGeometry.Space.reducedClosedSubspaceOfChart` furnished by a
-presentation of the reduced induced closed subscheme of the chart: a surjective étale chart
-whose underlying scheme is reduced. This is the étale-local reducedness of the subspace, and
-simultaneously the chart used to compute its point set. -/
+/-- The subspace given by a chart has a surjective étale chart `V` with `V` reduced, whose range in
+`U` is the set of points over `T`. -/
 theorem exists_reducedChart (T : Set (points B S hS X)) (hT : IsClosed T) :
     ∃ (V : BigFppfOver B S hS) (i : V ⟶ U)
       (k : yoneda.obj V ⟶ (reducedClosedSubspaceOfChart B S hS φ T hT).toFunctor),
@@ -531,7 +380,7 @@ theorem exists_reducedChart (T : Set (points B S hS X)) (hT : IsClosed T) :
     (isInvariantSubscheme_atlasReducedSubscheme B S hS hs he T hT) i e hei
   refine ⟨V, i, k, presheaf_inverseImage_of_isPullback B S hS _ hk.flip hs,
     presheaf_inverseImage_of_isPullback B S hS _ hk.flip he,
-    ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} => IsReduced Z) e.symm
+    ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} ↦ IsReduced Z) e.symm
       (isReduced_atlasReducedSubscheme B S hS φ T hT), ?_, hk.w⟩
   have h2 : Set.range ⇑(atlasVanishingIdeal B S hS φ T hT).subschemeι =
       Set.range ⇑(atlasReducedSubscheme B S hS φ T hT).arrow := by
@@ -544,23 +393,16 @@ theorem exists_reducedChart (T : Set (points B S hS X)) (hT : IsClosed T) :
   exact coe_support_atlasVanishingIdeal B S hS φ T hT
 
 include hs he in
-/-- **The subspace cut out by the reduced induced closed subscheme of a chart is
-étale-locally reduced**, Stacks 03E6 at reducedness. The chart is a presentation of that
-subscheme, which is reduced. -/
+/-- The subspace given by a chart is reduced. -/
 theorem hasEtaleLocalProperty_isReduced_reducedClosedSubspaceOfChart
     (T : Set (points B S hS X)) (hT : IsClosed T) :
     HasEtaleLocalProperty B S hS (reducedClosedSubspaceOfChart B S hS φ T hT).toFunctor
-      (fun Y : Scheme.{u} => IsReduced Y) := by
+      (fun Y : Scheme.{u} ↦ IsReduced Y) := by
   obtain ⟨V, i, k, hks, hke, hVred, -, -⟩ := exists_reducedChart B S hS hs he T hT
   exact ⟨V, k, hks, hke, hVred⟩
 
 include hs he in
-/-- **The point set of the subspace cut out by the reduced induced closed subscheme of a
-chart is the closed set one started with.**
-
-The point set of the subspace is computed on its chart, and there it is the image under the
-chart of the part of `U` lying over `T`, which is the preimage of `T`; the chart of `X` being
-surjective on points, the image of that preimage is `T` again. -/
+/-- The set of points of the subspace given by a chart is `T`. -/
 theorem range_pointsMap_ι_reducedClosedSubspaceOfChart (T : Set (points B S hS X))
     (hT : IsClosed T) :
     Set.range (pointsMap B S hS (reducedClosedSubspaceOfChart B S hS φ T hT).toFunctor
@@ -582,49 +424,25 @@ theorem range_pointsMap_ι_reducedClosedSubspaceOfChart (T : Set (points B S hS 
     Set.image_preimage_eq _ (isSurjective_of_presheafSurjective B S hS φ hs)]
 
 include hs he in
-/-- **The subspace cut out by the reduced induced closed subscheme of a chart is a closed
-subspace**, given effective descent for *closed* immersions along the surjective étale
-morphisms of the site. That hypothesis is Stacks 02W8 at the closed immersions and is proved
-outright by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`; it is taken
-as an argument here, and discharged in
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace`.
-
-The descent hypothesis supplies only the *representability* of the inclusion, through
-`AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_invariantSubspace`; once the inclusion
-is representable, that it is a closed immersion after every base change is
-`AlgebraicGeometry.Space.presheaf_invariantSubspace_of_isLocalAtTarget`, which needs no
-descent of objects, only the fpqc locality of closed immersions.
-
-The subscheme being descended here is a *closed* subscheme of the chart, so the property fed to
-`AlgebraicGeometry.Space.isAlgebraicSpace_and_presheaf_invariantSubspace` is
-`AlgebraicGeometry.IsClosedImmersion` rather than `AlgebraicGeometry.IsImmersion`. That makes
-the hypothesis strictly weaker: effective descent at the immersions implies effective descent at
-the closed immersions, by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_of_le`, and not conversely. -/
+/-- The subspace given by a chart is a closed subspace. -/
 theorem isClosedSubspace_reducedClosedSubspaceOfChart
-    (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS
-      (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u}))
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsClosedSubspace B S hS (reducedClosedSubspaceOfChart B S hS φ T hT) := by
   have him := isImmersion_arrow_atlasReducedSubscheme B S hS φ T hT
   have hci := isClosedImmersion_arrow_atlasReducedSubscheme B S hS φ T hT
   have hinv := isInvariantSubscheme_atlasReducedSubscheme B S hS hs he T hT
-  have hA := isAlgebraicSpace_and_presheaf_invariantSubspace B S hS hs he hdesc
-    hX _ him hci hinv
+  have hA := isAlgebraicSpace_and_presheaf_invariantSubspace B S hS hs he
+    (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS) hX _ him hci hinv
   have hloc := DCAG.Descent.isClosedImmersion_isLocalAtTarget_fpqc
   exact ⟨hA.1, presheaf_invariantSubspace_of_isLocalAtTarget B S hS hs he _ him hci hinv
     hA.2.rep⟩
 
 /-! ### Uniqueness -/
 
-/-- **An object of the site which is a surjective étale chart of an étale-locally reduced
-presheaf has reduced underlying scheme.** The two charts are compared through their fibre
-product over the presheaf, which is étale over each of them: so it is reduced, being étale
-over a reduced scheme, and it is a flat surjection onto the chart in question. -/
+/-- A scheme with an étale morphism to a reduced algebraic space is reduced. -/
 theorem isReduced_of_hasEtaleLocalProperty_isReduced
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : HasEtaleLocalProperty B S hS F (fun Y : Scheme.{u} => IsReduced Y))
+    (hF : HasEtaleLocalProperty B S hS F (fun Y : Scheme.{u} ↦ IsReduced Y))
     {V : BigFppfOver B S hS} {ψ : yoneda.obj V ⟶ F}
     (hψe : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
@@ -647,14 +465,8 @@ theorem isReduced_of_hasEtaleLocalProperty_isReduced
   exact isReduced_of_flat_of_surjective ((BigFppfOver.toScheme B S hS).map (hχs.rep.snd ψ))
 
 include hs in
-/-- **An invariant subscheme of the chart cutting out a closed subspace of `X` is a closed
-subscheme of the chart.** This is the forward direction of
-`AlgebraicGeometry.Space.closed_iff` with the descent hypothesis removed: that hypothesis is
-used in the source only for the reverse direction.
-
-The base change of the inclusion of the subspace along the chart is a closed immersion
-because the inclusion is; and it presents the same subscheme of the chart, an immersed
-subscheme being determined by its functor of points. -/
+/-- An invariant subscheme of a chart which defines a closed subspace of `X` is a closed subscheme.
+-/
 theorem isClosedImmersion_arrow_of_isClosedSubspace_invariantSubspace
     (Z : Subobject ((BigFppfOver.toScheme B S hS).obj U))
     (himZ : _root_.AlgebraicGeometry.IsImmersion Z.arrow)
@@ -684,10 +496,8 @@ theorem isClosedImmersion_arrow_of_isClosedSubspace_invariantSubspace
   exact (property_toScheme_map_iff_of_presentation B S hS _ _ hpres
     (@_root_.AlgebraicGeometry.IsClosedImmersion.{u})).1 hci
 
-/-- **A reduced closed subscheme of the chart with the right support is the reduced induced
-one.** One inequality is the factorisation of a map from a reduced scheme through the
-vanishing ideal of a closed set containing its range, Stacks 0356; the other is that the
-vanishing ideal is the largest quasi-coherent ideal with its support, Stacks 01J3. -/
+/-- A reduced closed subscheme of a chart whose support is the set of points over `T` is
+`atlasReducedSubscheme`. -/
 theorem eq_atlasReducedSubscheme (Z : Subobject ((BigFppfOver.toScheme B S hS).obj U))
     (hciZ : _root_.AlgebraicGeometry.IsClosedImmersion Z.arrow)
     (hredZ : IsReduced (Subobject.underlying.obj Z))
@@ -713,20 +523,13 @@ theorem eq_atlasReducedSubscheme (Z : Subobject ((BigFppfOver.toScheme B S hS).o
       (IsClosedImmersion.lift_fac _ _ _)
 
 include hs he in
-/-- **Stacks 03IQ, uniqueness, unconditionally.** A closed subspace of `X` which is
-étale-locally reduced is determined by its set of points: it is the subspace cut out by the
-reduced induced closed subscheme of any surjective étale chart on the part of the chart lying
-over that set.
-
-No descent hypothesis is needed. The base change of the subspace to the chart exists because
-the inclusion of a closed subspace is representable by hypothesis, and the identification of
-that base change with the reduced induced closed subscheme is then a statement about closed
-subschemes of one scheme. -/
+/-- A reduced closed subspace of `X` with set of points `T` is the subspace given by any surjective
+étale chart. -/
 theorem eq_reducedClosedSubspaceOfChart (hX : IsAlgebraicSpace B S hS X)
     (T : Set (points B S hS X)) (hT : IsClosed T) (W : Subfunctor X)
     (hWc : IsClosedSubspace B S hS W)
     (hWT : Set.range (pointsMap B S hS W.toFunctor W.ι) = T)
-    (hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} => IsReduced Y)) :
+    (hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y)) :
     W = reducedClosedSubspaceOfChart B S hS φ T hT := by
   have hWi : IsLocallyClosedSubspace B S hS W :=
     ⟨hWc.1, MorphismProperty.relative_monotone
@@ -742,7 +545,7 @@ theorem eq_reducedClosedSubspaceOfChart (hX : IsAlgebraicSpace B S hS X)
     isReduced_of_hasEtaleLocalProperty_isReduced B S hS hWr
       (presheaf_inverseImage_of_isPullback B S hS _ hk.flip he)
   have hredZW : IsReduced (Subobject.underlying.obj ZW) :=
-    ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} => IsReduced Z) e hredV
+    ObjectProperty.prop_of_iso (P := fun Z : Scheme.{u} ↦ IsReduced Z) e hredV
   have hrange : Set.range ZW.arrow.base = atlasPointSet B S hS φ T := by
     have h1 := range_map_eq_atlasPointSet B S hS (invariantSubspace B S hS φ ZW) hk
     rwa [hWT, ← hei, range_iso_comp] at h1
@@ -751,13 +554,8 @@ theorem eq_reducedClosedSubspaceOfChart (hX : IsAlgebraicSpace B S hS X)
 
 /-! ### The reduced closed subspace of an algebraic space -/
 
-/-- **The reduced closed subspace of an algebraic space supported on a closed set of
-points**, as data rather than as a choice of a witness to an existence statement.
-
-It is `AlgebraicGeometry.Space.reducedClosedSubspaceOfChart` at a chart chosen from the
-atlas clause of the algebraic-space hypothesis. The choice is of a chart, which the
-hypothesis provides; it is not a choice of the subspace, and by
-`AlgebraicGeometry.Space.eq_reducedClosedSubspaceOfChart` the result does not depend on it. -/
+/-- The reduced closed subspace of an algebraic space with a given closed set of points, defined by
+a chosen étale chart. -/
 @[stacks 03IQ "the subspace itself, on a closed set of points"]
 noncomputable def reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
@@ -765,7 +563,7 @@ noncomputable def reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   reducedClosedSubspaceOfChart B S hS
     (Classical.choose (Classical.choose_spec hX.exists_atlas)) T hT
 
-/-- **The point set of the reduced closed subspace is the closed set one started with.** -/
+/-- The set of points of the reduced closed subspace on `T` is `T`. -/
 @[stacks 03IQ "property (a): the point set of the subspace is the given closed set"]
 theorem range_pointsMap_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
@@ -776,93 +574,56 @@ theorem range_pointsMap_ι_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2 T hT
 
-/-- **The reduced closed subspace is reduced**, in the étale-local sense of Stacks 03E6. -/
+/-- The reduced closed subspace is reduced. -/
 @[stacks 03IQ "property (b): the subspace is reduced"]
 theorem hasEtaleLocalProperty_isReduced_reducedClosedSubspace
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     HasEtaleLocalProperty B S hS (reducedClosedSubspace B S hS X hX T hT).toFunctor
-      (fun Y : Scheme.{u} => IsReduced Y) :=
+      (fun Y : Scheme.{u} ↦ IsReduced Y) :=
   hasEtaleLocalProperty_isReduced_reducedClosedSubspaceOfChart B S hS
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2 T hT
 
-/-- **The reduced closed subspace is a closed subspace**, with effective descent for closed
-immersions along the surjective étale morphisms of the site taken as an argument — Stacks 02W8
-at the closed immersions. That hypothesis is proved outright by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`, so the
-statement to prefer is `AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace`; this
-form is retained for consumers which already carry the hypothesis. -/
-theorem isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent
-    (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T)
-    (hdesc : IsEffectiveDescentAlongSurjectiveEtale B S hS
-      (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})) :
-    IsClosedSubspace B S hS (reducedClosedSubspace B S hS X hX T hT) :=
-  isClosedSubspace_reducedClosedSubspaceOfChart B S hS
-    (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
-    (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2
-    hdesc hX T hT
-
-/-- **The reduced closed subspace is a closed subspace**, unconditionally: the inclusion of
-`AlgebraicGeometry.Space.reducedClosedSubspace` into `X` is representable and a closed immersion
-after every representable base change.
-
-This is
-`AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent` with
-its hypothesis discharged by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`. -/
+/-- The reduced closed subspace is a closed subspace. -/
 @[stacks 03IQ "property (c): the subspace is a closed subspace"]
 theorem isClosedSubspace_reducedClosedSubspace
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     IsClosedSubspace B S hS (reducedClosedSubspace B S hS X hX T hT) :=
-  isClosedSubspace_reducedClosedSubspace_of_closedImmersionDescent B S hS X hX T hT
-    (isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion B S hS)
+  isClosedSubspace_reducedClosedSubspaceOfChart B S hS
+    (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
+    (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2 hX T hT
 
-/-- **Stacks 03IQ, uniqueness, unconditionally.** A closed subspace of an algebraic space
-which is étale-locally reduced and has a given set of points is
-`AlgebraicGeometry.Space.reducedClosedSubspace`. -/
-@[stacks 03IQ "uniqueness, unconditionally"]
+/-- A reduced closed subspace with set of points `T` is `reducedClosedSubspace`. -/
+@[stacks 03IQ "uniqueness"]
 theorem eq_reducedClosedSubspace (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
     (T : Set (points B S hS X)) (hT : IsClosed T) (W : Subfunctor X)
     (hWc : IsClosedSubspace B S hS W)
     (hWT : Set.range (pointsMap B S hS W.toFunctor W.ι) = T)
-    (hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} => IsReduced Y)) :
+    (hWr : HasEtaleLocalProperty B S hS W.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y)) :
     W = reducedClosedSubspace B S hS X hX T hT :=
   eq_reducedClosedSubspaceOfChart B S hS
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).1
     (Classical.choose_spec (Classical.choose_spec hX.exists_atlas)).2
     hX T hT W hWc hWT hWr
 
-/-- **Stacks 03IQ**: a closed subset of the points of an algebraic space carries a unique
-reduced closed subspace structure, with no hypothesis.
-
-Uniqueness is `AlgebraicGeometry.Space.eq_reducedClosedSubspace`, the witness is the
-datum `AlgebraicGeometry.Space.reducedClosedSubspace`, and the closed-subspace clause of
-existence is `AlgebraicGeometry.Space.isClosedSubspace_reducedClosedSubspace`, whose own
-descent hypothesis is discharged by
-`AlgebraicGeometry.Space.isEffectiveDescentAlongSurjectiveEtale_isClosedImmersion`.
-
-This declaration also carries the SECTION tag 03IP, `\section{Reduced spaces}`: the section
-states no result of its own, and its central lemma is 03IQ, the reduced closed subspace
-structure on a closed subset. -/
-@[stacks 03IQ "existence and uniqueness", stacks 03IP "the SECTION tag \
-  `\\section{Reduced spaces}`; its central lemma is 03IQ, the unique reduced closed subspace \
-  structure on a closed subset"]
+/-- For every closed set `T` of points of an algebraic space there is a unique reduced closed
+subspace with set of points `T`. -/
+@[stacks 03IQ "existence and uniqueness", stacks 03IP]
 theorem existsUnique_reducedClosedSubspace
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X) (T : Set (points B S hS X)) (hT : IsClosed T) :
     ∃! Z : Subfunctor X,
       IsClosedSubspace B S hS Z ∧
         Set.range (pointsMap B S hS Z.toFunctor Z.ι) = T ∧
-          HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
+          HasEtaleLocalProperty B S hS Z.toFunctor (fun Y : Scheme.{u} ↦ IsReduced Y) :=
   ⟨reducedClosedSubspace B S hS X hX T hT,
     ⟨isClosedSubspace_reducedClosedSubspace B S hS X hX T hT,
       range_pointsMap_ι_reducedClosedSubspace B S hS X hX T hT,
       hasEtaleLocalProperty_isReduced_reducedClosedSubspace B S hS X hX T hT⟩,
-    fun W hW => eq_reducedClosedSubspace B S hS X hX T hT W hW.1 hW.2.1 hW.2.2⟩
+    fun W hW ↦ eq_reducedClosedSubspace B S hS X hX T hT W hW.1 hW.2.1 hW.2.2⟩
 
 end Space
 

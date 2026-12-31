@@ -5,8 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.DifferentialGradedAlgebra.DifferentialGraded.HomRepresentation
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionLinear
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
 public import Mathlib.Algebra.Homology.DerivedCategory.Linear
-public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedLinear
+public import Preliminaries.DerivedCategories.RightDerivedLinear
 public import Preliminaries.DerivedCategories.DerivedHomologyLinear
 public import Preliminaries.ModulesOnSites.ComplexesDGCategoryBaseRing
 
@@ -46,8 +53,8 @@ theorem Functor.homology_rightDerived_map_smul_id {k A : Type*} [CommRing k] [Co
     ((DerivedCategory.homologyFunctor _ n).map (RT.map (a • 𝟙 K))).hom x = ψ a • x := by
   let _ : CategoryTheory.Linear k (ModuleCat.{r} A) := CategoryTheory.Linear.ofRingHom ψ
   have : T.Linear k := ⟨hT⟩
-  have : RT.Linear k := linear_of_isRightDerivedFunctor k
-    (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) RT α
+  have : RT.Linear k := IsRightDerivedFunctor.linear k RT α
+    (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
   have h : (DerivedCategory.homologyFunctor _ n).map (RT.map (a • 𝟙 K)) =
       a • 𝟙 ((DerivedCategory.homologyFunctor _ n).obj (RT.obj K)) := by
     rw [RT.map_smul, Functor.map_smul, RT.map_id, Functor.map_id]

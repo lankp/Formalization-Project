@@ -1,8 +1,9 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/Independence.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,27 +12,22 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAf
 public import SchemeTheory.MoreOnFlatness.SchemeTheoreticImage.ImmersionClosure
 
 /-!
-# Two compactifications give the same upper shriek
+# Two compactifications give the same upper shriek functor
 
-Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` and let `j₁ : X ⟶ X̄₁`,
-`j₂ : X ⟶ X̄₂` be two compactifications of `X` over `Y`. The scheme-theoretic closure `Z` of
-`X` in `X̄₁ ×_Y X̄₂` dominates both: the projections `g₁ : Z ⟶ X̄₁` and `g₂ : Z ⟶ X̄₂` are
-isomorphisms over `X` (`AlgebraicGeometry.GraphClosure.preimage_closureFst`), and `Z` is proper
-over `Y`. Comparing the twisted inverse images of `Z ⟶ Y` and `X̄ₖ ⟶ Y` over `X` then compares
-`j₁^* ∘ ā₁` and `j₂^* ∘ ā₂`. This is the proof of [Stacks, Tag 0AA0].
+Let `f : X ⟶ Y` be a morphism of `AlgebraicGeometry.FTS S` with compactifications `j₁ : X ⟶ X̄₁`
+and `j₂ : X ⟶ X̄₂` over `Y`. The scheme-theoretic closure `Z` of `X` in `X̄₁ ×_Y X̄₂` is proper
+over `Y`, and its projections to `X̄₁` and `X̄₂` are isomorphisms over `X`. Comparing twisted
+inverse images over `X` identifies `j₁^* ∘ ā₁` with `j₂^* ∘ ā₂` ([Stacks, Tag 0AA0]).
 
-## Main definitions
+## References
 
-* `DCAG.Duality.DominatingCompactification`: the closure `Z` of `X` in `X̄₁ ×_Y X̄₂`, with its
-  two projections and the open immersion of `X`.
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -133,7 +129,7 @@ abbrev restrictionMapSnd :=
   twistedInverseImageRestrictionMapOfIsPullback (snd f j₁ j₂) j₂.immersion (immersion f j₁ j₂)
     (isPullback_snd f j₁ j₂)
 
-/-- **Two compactifications give isomorphic upper shrieks at `K`**, wherever the maps of
+/-- Two compactifications give isomorphic upper shrieks at `K`, wherever the maps of
 [Stacks, Tag 0A9L] for the two projections of the dominating compactification are invertible at
 `ā₁(K)` and `ā₂(K)`: `j₁^* ā₁ K ≅ j_Z^* a_Z K ≅ j₂^* ā₂ K`. -/
 def upperShriekObjIsoOfIsIso (K : quasiCoherentDerivedCategory Y.left)

@@ -2,17 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/MayerVietorisUnits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BaseChangeCommShift
-public import SchemeTheory.CohomologyOfSchemes.QcohShortExact.MayerVietorisInjective
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.BinaryBiproducts
+public import Preliminaries.Categories.Adjunction.MateOfInvertibleCounit
+public import Preliminaries.CohomologyOfSheaves.BaseChange.OpenImmersion
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
 public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictionOfKInjectives
-public import Preliminaries.Injectives.KInjective.FunctorialResolution
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.LocalizationIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.MayerVietorisHgroup.Basic
+public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.UnboundedDerivedPushforward
+public import Preliminaries.DerivedCategories.ComponentwiseInvertibility
+public import Preliminaries.DerivedCategories.Duality.RightAdjointLemmas.DerivedAdjunction
+public import Preliminaries.DerivedCategories.HigherDirectImage.RightDerivedPlus
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.Injectives.KInjective.RightDerivedCriterion
+public import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.StalkFreeCover
+public import Preliminaries.SheavesOnSpaces.PullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.OpenImmersions
+public import SchemeTheory.CohomologyOfSchemes.QcohShortExact.MayerVietorisInjective
 
 /-!
-# The Mayer--Vietoris triangle with the units of the derived adjunctions as legs
+# The Mayer–Vietoris triangle of the units of the derived adjunctions
 
 Let `X` be a scheme covered by two opens `U` and `V`, and write `j_W : W ⟶ X` for the inclusion of
 an open subscheme.  For `K` in `D(𝒪_X)` there is a distinguished triangle
@@ -25,18 +43,28 @@ which carries the unit of the larger open to the unit of the smaller one.
 
 ## Main definitions
 
-* `DCAG.Cohomology.DerivedMayerVietoris.restrictPush`: the endofunctor `Rj_* Lj^*` of the
-  derived category attached to an open immersion of ringed spaces.
-* `DCAG.Cohomology.DerivedMayerVietoris.transition`: the transition
-  `Rj_* Lj^* ⟶ Rk_* Lk^*` attached to a factorization `k = i ≫ j` of open immersions.
+* `DCAG.Cohomology.DerivedMayerVietoris.restrictPush`: the endofunctor `Rj_* Lj^*` of `D(𝒪_X)`.
+* `DCAG.Cohomology.DerivedMayerVietoris.transition`: the transition `Rj_* Lj^* ⟶ Rk_* Lk^*` of a
+  factorization `k = i ≫ j` of open immersions.
+* `DCAG.Cohomology.DerivedMayerVietoris.mayerVietorisTriangle`: the triangle above, for a connecting
+  map.
 
 ## Main results
 
 * `DCAG.Cohomology.DerivedMayerVietoris.hom_ext_of_derivedPullback`: a morphism into
   `Rj_* M` is determined by its restriction along `j`.
+* `DCAG.Cohomology.DerivedMayerVietoris.exists_distinguished_mayerVietorisTriangle`: the triangle is
+  distinguished for some connecting map.
+
+## Implementation notes
+
+`X.Modules` and the modules over `structureSheafRing X.toSheafedSpace` are one category under two
+names, for which instances are not found interchangeably.  The declarations with prefix `ringed`
+are those of the same name for the second.
 
 ## References
 
+* [Stacks Project, Tag 08BS](https://stacks.math.columbia.edu/tag/08BS)
 * [Stacks Project, Tag 08BV](https://stacks.math.columbia.edu/tag/08BV)
 -/
 
@@ -165,44 +193,31 @@ open RingedSpaceModuleAdjunction DCAG.AlgebraicGeometry.RelativeMayerVietoris
 variable {X : Scheme.{u}}
 
 /-- The morphism of ringed spaces underlying the inclusion of an open subscheme. -/
-abbrev incl (Z : X.Opens) := Z.ι.toLRSHom.toShHom
+abbrev openInclusion (Z : X.Opens) := Z.ι.toLRSHom.toShHom
 
 /-- Restriction of modules to an open subscheme is isomorphic to the pullback along the underlying
 morphism of ringed spaces. -/
 def restrictIso (Z : X.Opens) :
-    Scheme.Modules.restrictFunctor Z.ι ≅ modulePullback (incl Z) :=
+    Scheme.Modules.restrictFunctor Z.ι ≅ modulePullback (openInclusion Z) :=
   (Scheme.Modules.restrictAdjunction Z.ι).leftAdjointUniq
-    (modulePullbackPushforwardAdjunction (incl Z))
+    (modulePullbackPushforwardAdjunction (openInclusion Z))
 
-/-- The endofunctor `j_* j^*` of `𝒪_X`-modules attached to an open subscheme, in the
-ringed-space vocabulary. -/
+/-- The endofunctor `j_* j^*` of `𝒪_X`-modules attached to an open subscheme. -/
 abbrev pushPull (Z : X.Opens) : X.Modules ⥤ X.Modules :=
-  modulePullback (incl Z) ⋙ modulePushforward (incl Z)
+  modulePullback (openInclusion Z) ⋙ modulePushforward (openInclusion Z)
 
-/-- Pullback of modules along the inclusion of an open subscheme is additive. -/
-instance modulePullback_additive (Z : X.Opens) : (modulePullback (incl Z)).Additive :=
-  (modulePullbackPushforwardAdjunction (incl Z)).left_adjoint_additive
-
-/-- Pushforward of modules along the inclusion of an open subscheme is additive. -/
-instance modulePushforward_additive (Z : X.Opens) : (modulePushforward (incl Z)).Additive :=
-  (modulePullbackPushforwardAdjunction (incl Z)).right_adjoint_additive
-
-/-- The endofunctor `j_* j^*` is additive. -/
-instance pushPull_additive (Z : X.Opens) : (pushPull Z).Additive :=
-  ⟨fun {_ _} f g =>
-    (modulePullback (incl Z) ⋙ modulePushforward (incl Z)).map_add (f := f) (g := g)⟩
 
 /-- The unit `F ⟶ j_* j^* F`. -/
 abbrev pushPullUnit (Z : X.Opens) : 𝟭 X.Modules ⟶ pushPull Z :=
-  (modulePullbackPushforwardAdjunction (incl Z)).unit
+  (modulePullbackPushforwardAdjunction (openInclusion Z)).unit
 
-/-- `j_{Z*}(F|_Z)` in the scheme vocabulary is `j_* j^* F` in the ringed-space vocabulary. -/
+/-- The isomorphism `j_{Z*}(F|_Z) ≅ j_* j^* F`, natural in `F`. -/
 def pushRestrictIso (Z : X.Opens) :
     Scheme.Modules.restrictFunctor Z.ι ⋙ Scheme.Modules.pushforward Z.ι ≅ pushPull Z :=
-  Functor.isoWhiskerRight (restrictIso Z) (modulePushforward (incl Z))
+  Functor.isoWhiskerRight (restrictIso Z) (modulePushforward (openInclusion Z))
 
 /-- Under `pushRestrictIso`, the unit of the restriction adjunction is the unit `F ⟶ j_* j^* F`. -/
-theorem unit_pushRestrictIso (Z : X.Opens) (F : X.Modules) :
+theorem restrictAdjunction_unit_comp_pushRestrictIso_hom (Z : X.Opens) (F : X.Modules) :
     (Scheme.Modules.restrictAdjunction Z.ι).unit.app F ≫ (pushRestrictIso Z).hom.app F =
       (pushPullUnit Z).app F :=
   Adjunction.unit_leftAdjointUniq_hom_app _ _ F
@@ -213,13 +228,12 @@ unit of the restriction to `Z'`. -/
 theorem restrictAdjunction_unit_comp_resPush (F : X.Modules) {Z Z' : X.Opens} (h : Z' ≤ Z) :
     (Scheme.Modules.restrictAdjunction Z.ι).unit.app F ≫ resPush F h =
       (Scheme.Modules.restrictAdjunction Z'.ι).unit.app F := by
-  refine Scheme.Modules.hom_ext _ _ fun T => ?_
+  refine Scheme.Modules.hom_ext _ _ fun T ↦ ?_
   simp only [Scheme.Modules.Hom.comp_app, resPush_app,
     Scheme.Modules.restrictAdjunction_unit_app_app]
   dsimp only [Scheme.Modules.pushforward_obj_obj, Scheme.Modules.restrict_obj, Functor.id_obj,
     Functor.comp_obj]
-  rw [← Functor.map_comp]
-  rfl
+  exact (Functor.map_comp _ _ _).symm.trans (congrArg _ (Subsingleton.elim _ _))
 
 /-- The restriction morphisms `j_{Z*}(F|_Z) ⟶ j_{Z'*}(F|_{Z'})`, natural in the module. -/
 def resPushNat {Z Z' : X.Opens} (h : Z' ≤ Z) :
@@ -227,18 +241,19 @@ def resPushNat {Z Z' : X.Opens} (h : Z' ≤ Z) :
       Scheme.Modules.restrictFunctor Z'.ι ⋙ Scheme.Modules.pushforward Z'.ι where
   app F := resPush F h
   naturality F G φ := by
-    refine Scheme.Modules.hom_ext _ _ fun T => ?_
+    refine Scheme.Modules.hom_ext _ _ fun T ↦ ?_
     rw [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.comp_app, resPush_app, resPush_app]
     exact (φ.mapPresheaf.naturality (Opposite.op (homOfLE (image_preimage_mono h T)))).symm
 
-/-- The restriction from `Z` to `Z' ≤ Z`, in the ringed-space vocabulary. -/
+/-- The restriction `j_{Z*} j_Z^* ⟶ j_{Z'*} j_{Z'}^*` from `Z` to `Z' ≤ Z`. -/
 def pushPullTransition {Z Z' : X.Opens} (h : Z' ≤ Z) : pushPull Z ⟶ pushPull Z' :=
   (pushRestrictIso Z).inv ≫ resPushNat h ≫ (pushRestrictIso Z').hom
 
 /-- The transition from `Z` to `Z' ≤ Z` carries the unit of `Z` to the unit of `Z'`. -/
-theorem unit_comp_pushPullTransition {Z Z' : X.Opens} (h : Z' ≤ Z) (F : X.Modules) :
+theorem pushPullUnit_comp_pushPullTransition {Z Z' : X.Opens} (h : Z' ≤ Z) (F : X.Modules) :
     (pushPullUnit Z).app F ≫ (pushPullTransition h).app F = (pushPullUnit Z').app F := by
-  rw [← unit_pushRestrictIso, ← unit_pushRestrictIso]
+  rw [← restrictAdjunction_unit_comp_pushRestrictIso_hom,
+    ← restrictAdjunction_unit_comp_pushRestrictIso_hom]
   simp only [pushPullTransition, NatTrans.comp_app, Category.assoc, Iso.hom_inv_id_app_assoc]
   exact restrictAdjunction_unit_comp_resPush_assoc F h _
 
@@ -250,7 +265,7 @@ open RingedSpaceModuleAdjunction DCAG.AlgebraicGeometry.RelativeMayerVietoris
 
 variable {X : Scheme.{u}} (U V : X.Opens)
 
-/-- The unit of the restriction to an open containing every other open is invertible. -/
+/-- The unit of the restriction to `Z = X` is invertible. -/
 theorem isIso_restrictAdjunction_unit_app_of_eq_top {Z : X.Opens} (hZ : Z = ⊤) (F : X.Modules) :
     IsIso ((Scheme.Modules.restrictAdjunction Z.ι).unit.app F) := by
   rw [Scheme.Modules.Hom.isIso_iff_isIso_app]
@@ -265,19 +280,20 @@ theorem isIso_restrictAdjunction_unit_app_of_eq_top {Z : X.Opens} (hZ : Z = ⊤)
 /-- **The Mayer–Vietoris short complex of a module**, `F ⟶ j_{U*}j_U^*F ⊞ j_{V*}j_V^*F ⟶
 j_{U∩V*}j_{U∩V}^*F`, with the units as first map and the difference of the two transitions as
 second map. -/
-def mvShort (F : X.Modules) : ShortComplex X.Modules :=
+def mayerVietorisShortComplex (F : X.Modules) : ShortComplex X.Modules :=
   ShortComplex.mk (biprod.lift ((pushPullUnit U).app F) ((pushPullUnit V).app F))
     (biprod.desc ((pushPullTransition (inf_le_left : U ⊓ V ≤ U)).app F)
       (-(pushPullTransition (inf_le_right : U ⊓ V ≤ V)).app F)) (by
-    rw [biprod.lift_desc, unit_comp_pushPullTransition, Preadditive.comp_neg,
-      unit_comp_pushPullTransition, add_neg_cancel])
+    rw [biprod.lift_desc, pushPullUnit_comp_pushPullTransition, Preadditive.comp_neg,
+      pushPullUnit_comp_pushPullTransition, add_neg_cancel])
 
 /-- Under the inverse of `pushRestrictIso`, the unit `F ⟶ j_* j^* F` is the unit of the
 restriction adjunction. -/
-theorem unit_comp_pushRestrictIso_inv (Z : X.Opens) (F : X.Modules) :
+theorem pushPullUnit_comp_pushRestrictIso_inv (Z : X.Opens) (F : X.Modules) :
     (pushPullUnit Z).app F ≫ (pushRestrictIso Z).inv.app F =
       (Scheme.Modules.restrictAdjunction Z.ι).unit.app F := by
-  rw [← unit_pushRestrictIso, Category.assoc, Iso.hom_inv_id_app, Category.comp_id]
+  rw [← restrictAdjunction_unit_comp_pushRestrictIso_hom, Category.assoc, Iso.hom_inv_id_app,
+    Category.comp_id]
 
 /-- Under the inverse of `pushRestrictIso`, the transition from `Z` to `Z' ≤ Z` is `resPush`. -/
 theorem pushPullTransition_comp_pushRestrictIso_inv {Z Z' : X.Opens} (h : Z' ≤ Z)
@@ -288,18 +304,20 @@ theorem pushPullTransition_comp_pushRestrictIso_inv {Z Z' : X.Opens} (h : Z' ≤
     Category.comp_id]
   rfl
 
-/-- The first map of `mvShort` agrees with `mvRes` under the identifications of the terms. -/
-theorem mvShortIso_comm₁ (F : X.Modules) :
+/-- The first map of `mayerVietorisShortComplex` agrees with `mvRes` under the identifications of
+the terms. -/
+theorem mayerVietorisShortComplexIso_comm₁ (F : X.Modules) :
     (Scheme.Modules.restrictAdjunction (U ⊔ V).ι).unit.app F ≫ mvRes F U V =
       biprod.lift ((pushPullUnit U).app F) ((pushPullUnit V).app F) ≫
         biprod.map ((pushRestrictIso U).inv.app F) ((pushRestrictIso V).inv.app F) := by
-  rw [biprod.lift_map, mvRes, biprod.comp_lift, unit_comp_pushRestrictIso_inv,
-    unit_comp_pushRestrictIso_inv, restrictAdjunction_unit_comp_resPush,
+  rw [biprod.lift_map, mvRes, biprod.comp_lift, pushPullUnit_comp_pushRestrictIso_inv,
+    pushPullUnit_comp_pushRestrictIso_inv, restrictAdjunction_unit_comp_resPush,
     restrictAdjunction_unit_comp_resPush]
   rfl
 
-/-- The second map of `mvShort` agrees with `mvDiff` under the identifications of the terms. -/
-theorem mvShortIso_comm₂ (F : X.Modules) :
+/-- The second map of `mayerVietorisShortComplex` agrees with `mvDiff` under the identifications of
+the terms. -/
+theorem mayerVietorisShortComplexIso_comm₂ (F : X.Modules) :
     biprod.map ((pushRestrictIso U).inv.app F) ((pushRestrictIso V).inv.app F) ≫ mvDiff F U V =
       biprod.desc ((pushPullTransition (inf_le_left : U ⊓ V ≤ U)).app F)
           (-(pushPullTransition (inf_le_right : U ⊓ V ≤ V)).app F) ≫
@@ -307,21 +325,23 @@ theorem mvShortIso_comm₂ (F : X.Modules) :
   rw [biprod.desc_comp, mvDiff, biprod.map_desc, Preadditive.neg_comp, Preadditive.comp_neg,
     pushPullTransition_comp_pushRestrictIso_inv, pushPullTransition_comp_pushRestrictIso_inv]
 
-/-- The Mayer–Vietoris short complex of a module is that of the scheme vocabulary, up to the
-identification of `F` with `j_{U ∪ V*}j_{U ∪ V}^*F`. -/
-def mvShortIso (hUV : U ⊔ V = ⊤) (F : X.Modules) :
-    mvShort U V F ≅ ShortComplex.mk (mvRes F U V) (mvDiff F U V) (mvRes_comp_mvDiff F U V) :=
+/-- For `U ∪ V = X` the Mayer–Vietoris short complex of a module is isomorphic to the one that
+begins with `j_{U∪V*}(F|_{U∪V})`. -/
+def mayerVietorisShortComplexIso (hUV : U ⊔ V = ⊤) (F : X.Modules) :
+    mayerVietorisShortComplex U V F ≅ ShortComplex.mk (mvRes F U V) (mvDiff F U V)
+      (mvRes_comp_mvDiff F U V) :=
   ShortComplex.isoMk
     (@asIso _ _ _ _ ((Scheme.Modules.restrictAdjunction (U ⊔ V).ι).unit.app F)
       (isIso_restrictAdjunction_unit_app_of_eq_top hUV F))
     (biprod.mapIso ((pushRestrictIso U).app F).symm ((pushRestrictIso V).app F).symm)
-    ((pushRestrictIso (U ⊓ V)).app F).symm (mvShortIso_comm₁ U V F) (mvShortIso_comm₂ U V F)
+    ((pushRestrictIso (U ⊓ V)).app F).symm (mayerVietorisShortComplexIso_comm₁ U V F)
+      (mayerVietorisShortComplexIso_comm₂ U V F)
 
 /-- **The Mayer–Vietoris short complex of an injective module is short exact.** -/
-theorem mvShort_shortExact (hUV : U ⊔ V = ⊤) (F : X.Modules)
+theorem mayerVietorisShortComplex_shortExact (hUV : U ⊔ V = ⊤) (F : X.Modules)
     (hF : Injective (C := SheafOfModules.{u} X.ringCatSheaf) F) :
-    (mvShort U V F).ShortExact :=
-  ShortComplex.shortExact_of_iso (mvShortIso U V hUV F).symm
+    (mayerVietorisShortComplex U V F).ShortExact :=
+  ShortComplex.shortExact_of_iso (mayerVietorisShortComplexIso U V hUV F).symm
     (DCAG.AlgebraicGeometry.MayerVietorisInjective.shortExact_mv_of_injective F hF U V)
 
 end ModuleSequence
@@ -332,69 +352,67 @@ open RingedSpaceModuleAdjunction
 
 variable {X : Scheme.{u}} (U V : X.Opens)
 
-/-- Sheaves of modules on a scheme, in the spelling of its underlying ringed space. -/
-abbrev Mods (Y : Scheme.{u}) := SheafOfModules.{u} (structureSheafRing Y.toSheafedSpace)
+/-- Sheaves of modules on the ringed space underlying a scheme. -/
+abbrev RingedModules (Y : Scheme.{u}) := SheafOfModules.{u} (structureSheafRing Y.toSheafedSpace)
 
-/-- `j_* j^*`, as an endofunctor of `Mods X`. -/
-abbrev pushPullM (Z : X.Opens) : Mods X ⥤ Mods X :=
-  modulePullback (incl Z) ⋙ modulePushforward (incl Z)
+/-- The endofunctor `j_* j^*` of `RingedModules X`. -/
+abbrev ringedPushPull (Z : X.Opens) : RingedModules X ⥤ RingedModules X :=
+  modulePullback (openInclusion Z) ⋙ modulePushforward (openInclusion Z)
 
-/-- The endofunctor `j_* j^*` of `Mods X` is additive. -/
-instance pushPullM_additive (Z : X.Opens) : (pushPullM Z).Additive :=
-  ⟨fun {_ _} f g =>
-    (modulePullback (incl Z) ⋙ modulePushforward (incl Z)).map_add (f := f) (g := g)⟩
 
-/-- The unit `F ⟶ j_* j^* F`, in `Mods X`. -/
-abbrev pushPullUnitM (Z : X.Opens) : 𝟭 (Mods X) ⟶ pushPullM Z :=
-  (modulePullbackPushforwardAdjunction (incl Z)).unit
+/-- The unit `F ⟶ j_* j^* F`, in `RingedModules X`. -/
+abbrev ringedPushPullUnit (Z : X.Opens) : 𝟭 (RingedModules X) ⟶ ringedPushPull Z :=
+  (modulePullbackPushforwardAdjunction (openInclusion Z)).unit
 
-/-- The restriction from `Z` to `Z' ≤ Z`, in `Mods X`. -/
-def pushPullTransitionM {Z Z' : X.Opens} (h : Z' ≤ Z) : pushPullM Z ⟶ pushPullM Z' :=
+/-- The restriction from `Z` to `Z' ≤ Z`, in `RingedModules X`. -/
+def ringedPushPullTransition {Z Z' : X.Opens} (h : Z' ≤ Z) : ringedPushPull Z ⟶ ringedPushPull Z' :=
   pushPullTransition h
 
 /-- The transition from `Z` to `Z' ≤ Z` carries the unit of `Z` to the unit of `Z'`, in
-`Mods X`. -/
-theorem unit_comp_pushPullTransitionM {Z Z' : X.Opens} (h : Z' ≤ Z) (F : Mods X) :
-    (pushPullUnitM Z).app F ≫ (pushPullTransitionM h).app F = (pushPullUnitM Z').app F :=
-  unit_comp_pushPullTransition h F
+`RingedModules X`. -/
+theorem ringedPushPullUnit_comp_ringedPushPullTransition {Z Z' : X.Opens} (h : Z' ≤ Z)
+    (F : RingedModules X) :
+    (ringedPushPullUnit Z).app F ≫ (ringedPushPullTransition h).app F =
+      (ringedPushPullUnit Z').app F :=
+  pushPullUnit_comp_pushPullTransition h F
 
-/-- The Mayer–Vietoris short complex of a module, in `Mods X`. -/
-def mvShortM (F : Mods X) : ShortComplex (Mods X) :=
-  ShortComplex.mk (biprod.lift ((pushPullUnitM U).app F) ((pushPullUnitM V).app F))
-    (biprod.desc ((pushPullTransitionM (inf_le_left : U ⊓ V ≤ U)).app F)
-      (-(pushPullTransitionM (inf_le_right : U ⊓ V ≤ V)).app F)) (by
-    rw [biprod.lift_desc, unit_comp_pushPullTransitionM, Preadditive.comp_neg,
-      unit_comp_pushPullTransitionM, add_neg_cancel])
+/-- The Mayer–Vietoris short complex of a module, in `RingedModules X`. -/
+def ringedMayerVietorisShortComplex (F : RingedModules X) : ShortComplex (RingedModules X) :=
+  ShortComplex.mk (biprod.lift ((ringedPushPullUnit U).app F) ((ringedPushPullUnit V).app F))
+    (biprod.desc ((ringedPushPullTransition (inf_le_left : U ⊓ V ≤ U)).app F)
+      (-(ringedPushPullTransition (inf_le_right : U ⊓ V ≤ V)).app F)) (by
+    rw [biprod.lift_desc, ringedPushPullUnit_comp_ringedPushPullTransition, Preadditive.comp_neg,
+      ringedPushPullUnit_comp_ringedPushPullTransition, add_neg_cancel])
 
-/-- The Mayer–Vietoris short complex of an injective module is short exact, in `Mods X`. -/
-theorem mvShortM_shortExact (hUV : U ⊔ V = ⊤) (F : Mods X)
+/-- The Mayer–Vietoris short complex of an injective module is short exact, in `RingedModules X`. -/
+theorem ringedMayerVietorisShortComplex_shortExact (hUV : U ⊔ V = ⊤) (F : RingedModules X)
     (hF : Injective (C := SheafOfModules.{u} X.ringCatSheaf) F) :
-    (mvShortM U V F).ShortExact :=
-  mvShort_shortExact U V hUV F hF
+    (ringedMayerVietorisShortComplex U V F).ShortExact :=
+  mayerVietorisShortComplex_shortExact U V hUV F hF
 
 /-- The unit `I ⟶ j_* j^* I` of a complex, degreewise. -/
-abbrev unitChain (Z : X.Opens) (I : CochainComplex (Mods X) ℤ) :
-    I ⟶ ((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I :=
+abbrev unitChain (Z : X.Opens) (I : CochainComplex (RingedModules X) ℤ) :
+    I ⟶ ((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I :=
   (CategoryTheory.Adjunction.mapHomologicalComplexAdjunction
-    (modulePullbackPushforwardAdjunction (incl Z)) (ComplexShape.up ℤ)).unit.app I
+    (modulePullbackPushforwardAdjunction (openInclusion Z)) (ComplexShape.up ℤ)).unit.app I
 
 /-- The restriction `j_{Z*} j_Z^* I ⟶ j_{Z'*} j_{Z'}^* I` of a complex, degreewise. -/
-abbrev transitionChain {Z Z' : X.Opens} (h : Z' ≤ Z) (I : CochainComplex (Mods X) ℤ) :
-    ((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶
-      ((pushPullM Z').mapHomologicalComplex (ComplexShape.up ℤ)).obj I :=
-  ((pushPullTransitionM h).mapHomologicalComplex (ComplexShape.up ℤ)).app I
+abbrev transitionChain {Z Z' : X.Opens} (h : Z' ≤ Z) (I : CochainComplex (RingedModules X) ℤ) :
+    ((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ⟶
+      ((ringedPushPull Z').mapHomologicalComplex (ComplexShape.up ℤ)).obj I :=
+  ((ringedPushPullTransition h).mapHomologicalComplex (ComplexShape.up ℤ)).app I
 
 /-- The restriction of complexes from `Z` to `Z' ≤ Z` carries the unit of `Z` to the unit of
 `Z'`. -/
 theorem unitChain_comp_transitionChain {Z Z' : X.Opens} (h : Z' ≤ Z)
-    (I : CochainComplex (Mods X) ℤ) :
+    (I : CochainComplex (RingedModules X) ℤ) :
     unitChain Z I ≫ transitionChain h I = unitChain Z' I := by
   ext n : 1
-  exact unit_comp_pushPullTransitionM h (I.X n)
+  exact ringedPushPullUnit_comp_ringedPushPullTransition h (I.X n)
 
 /-- **The Mayer–Vietoris short complex of a complex of modules.** -/
-def mvComplexSequence (I : CochainComplex (Mods X) ℤ) :
-    ShortComplex (CochainComplex (Mods X) ℤ) :=
+def mayerVietorisComplexSequence (I : CochainComplex (RingedModules X) ℤ) :
+    ShortComplex (CochainComplex (RingedModules X) ℤ) :=
   ShortComplex.mk (biprod.lift (unitChain U I) (unitChain V I))
     (biprod.desc (transitionChain (inf_le_left : U ⊓ V ≤ U) I)
       (-transitionChain (inf_le_right : U ⊓ V ≤ V) I)) (by
@@ -424,9 +442,9 @@ theorem biprodXIso_inv_comp_biprod_desc_f {C : Type*} [Category* C] [Preadditive
       biprod.inr_desc, biprod.inr_desc]
 
 /-- In each degree the Mayer–Vietoris short complex of a complex is that of its term. -/
-def mvComplexSequenceEvalIso (I : CochainComplex (Mods X) ℤ) (n : ℤ) :
-    (mvComplexSequence U V I).map (HomologicalComplex.eval _ (ComplexShape.up ℤ) n) ≅
-      mvShortM U V (I.X n) :=
+def mayerVietorisComplexSequenceEvalIso (I : CochainComplex (RingedModules X) ℤ) (n : ℤ) :
+    (mayerVietorisComplexSequence U V I).map (HomologicalComplex.eval _ (ComplexShape.up ℤ) n) ≅
+      ringedMayerVietorisShortComplex U V (I.X n) :=
   ShortComplex.isoMk (Iso.refl _) (HomologicalComplex.biprodXIso _ _ n) (Iso.refl _)
     ((Category.id_comp _).trans
       (biprod_lift_f_comp_biprodXIso (unitChain U I) (unitChain V I) n).symm)
@@ -436,12 +454,13 @@ def mvComplexSequenceEvalIso (I : CochainComplex (Mods X) ℤ) (n : ℤ) :
       (Category.comp_id _).symm)
 
 /-- **The Mayer–Vietoris short complex of a complex of injective modules is short exact.** -/
-theorem mvComplexSequence_shortExact (hUV : U ⊔ V = ⊤) (I : CochainComplex (Mods X) ℤ)
+theorem mayerVietorisComplexSequence_shortExact (hUV : U ⊔ V = ⊤)
+    (I : CochainComplex (RingedModules X) ℤ)
     (hI : ∀ n, Injective (C := SheafOfModules.{u} X.ringCatSheaf) (I.X n)) :
-    (mvComplexSequence U V I).ShortExact :=
-  HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n =>
-    ShortComplex.shortExact_of_iso (mvComplexSequenceEvalIso U V I n).symm
-      (mvShortM_shortExact U V hUV (I.X n) (hI n))
+    (mayerVietorisComplexSequence U V I).ShortExact :=
+  HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n ↦
+    ShortComplex.shortExact_of_iso (mayerVietorisComplexSequenceEvalIso U V I n).symm
+      (ringedMayerVietorisShortComplex_shortExact U V hUV (I.X n) (hI n))
 
 end ComplexSequence
 
@@ -451,15 +470,15 @@ open RingedSpaceModuleAdjunction
 
 variable {X : Scheme.{u}}
 
-/-- Restriction to an open subspace, in the extension-by-zero vocabulary, is Mathlib's
-restriction along the inclusion of the open subscheme. -/
+/-- Restriction to an open subspace is Mathlib's restriction along the inclusion of the open
+subscheme. -/
 theorem jStar_eq_restrictFunctor (Z : X.Opens) :
     ExtensionByZeroModules.jStar Z X.ringCatSheaf = Scheme.Modules.restrictFunctor Z.ι := by
-  unfold ExtensionByZeroModules.jStar Scheme.Modules.restrictFunctor
-  simp only [Scheme.Opens.ι_appIso, Iso.refl_inv]
-  rfl
+  refine congrArg SheafOfModules.pushforward (Sheaf.hom_ext (NatTrans.ext (funext fun W ↦ ?_)))
+  exact ((congrArg (forget₂ CommRingCat RingCat).map
+    (congrArg Iso.inv (Z.ι_appIso W.unop))).trans ((forget₂ CommRingCat RingCat).map_id _)).symm
 
-/-- Extension by zero from an open subscheme, in the ringed-space vocabulary. -/
+/-- Extension by zero of modules from an open subscheme. -/
 def extensionByZero (Z : X.Opens) :
     SheafOfModules.{u} (structureSheafRing Z.toScheme.toSheafedSpace) ⥤
       SheafOfModules.{u} (structureSheafRing X.toSheafedSpace) :=
@@ -480,59 +499,61 @@ instance extensionByZero_preservesFiniteColimits (Z : X.Opens) :
   inferInstanceAs (PreservesFiniteColimits (ExtensionByZeroModules.jShriek Z X.ringCatSheaf))
 
 /-- Extension by zero is left adjoint to pullback to an open subscheme. -/
-def extensionByZeroAdjunction (Z : X.Opens) : extensionByZero Z ⊣ modulePullback (incl Z) :=
+def extensionByZeroAdjunction (Z : X.Opens) : extensionByZero Z ⊣ modulePullback
+    (openInclusion Z) :=
   (ExtensionByZeroModules.jShriekAdjunction Z X.ringCatSheaf).ofNatIsoRight
     (eqToIso (jStar_eq_restrictFunctor Z) ≪≫ restrictIso Z)
 
 /-- Restriction to an open subscheme carries K-injective complexes to K-injective complexes
 ([Stacks, Tag 08BS]). -/
 theorem isKInjective_pullback (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
     CochainComplex.IsKInjective
-      (((modulePullback (incl Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
-  CochainComplex.isKInjective_mapHomologicalComplex_of_exact (modulePullback (incl Z))
+      (((modulePullback (openInclusion Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
+  CochainComplex.isKInjective_mapHomologicalComplex_of_exact (modulePullback (openInclusion Z))
     (extensionByZero Z) (extensionByZeroAdjunction Z) I
 
 /-- The comparison `j_* M ⟶ Rj_* M` is invertible at the restriction of a K-injective
 complex. -/
 theorem isIso_derivedPushforwardUnit_app_pullback (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
-    IsIso ((derivedPushforwardUnit (incl Z)).app
+    IsIso ((derivedPushforwardUnit (openInclusion Z)).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-        (((modulePullback (incl Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) :=
-  isIso_derivedPushforwardUnit_app_of_isKInjective (incl Z) _ (isKInjective_pullback Z I)
+        (((modulePullback (openInclusion Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) :=
+  isIso_derivedPushforwardUnit_app_of_isKInjective (openInclusion Z) _ (isKInjective_pullback Z I)
 
 /-- The comparison `Lj^* (Qh I) ≅ Qh (j^* I)` for an open immersion. -/
 def pullbackComparisonIso (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ) :
-    (derivedPullback (incl Z)).obj
+    (I : CochainComplex (RingedModules X) ℤ) :
+    (derivedPullback (openInclusion Z)).obj
         (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) ≅
-      (pullbackOnHomotopy (incl Z)).obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I) :=
-  (@asIso _ _ _ _ (derivedPullbackComparison (incl Z))
+      (pullbackOnHomotopy (openInclusion Z)).obj ((HomotopyCategory.quotient _
+        (ComplexShape.up ℤ)).obj I) :=
+  (@asIso _ _ _ _ (derivedPullbackComparison (openInclusion Z))
     (DCAG.Cohomology.DerivedBaseChange.isIso_derivedPullbackComparison_of_isOpenImmersion
-      (incl Z))).app _
+      (openInclusion Z))).app _
 
 /-- **`j_* j^* I` computes `Rj_* Lj^* I` for a K-injective complex `I`.** -/
 def pushPullDerivedIso (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
-    DerivedCategory.Q.obj (((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅
-      (restrictPush (incl Z)).obj (DerivedCategory.Q.obj I) :=
+    DerivedCategory.Q.obj (((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) ≅
+      (restrictPush (openInclusion Z)).obj (DerivedCategory.Q.obj I) :=
   ((DerivedCategory.quotientCompQhIso _).app
-      (((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).symm ≪≫
-    @asIso _ _ _ _ ((derivedPushforwardUnit (incl Z)).app
+      (((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).symm ≪≫
+    @asIso _ _ _ _ ((derivedPushforwardUnit (openInclusion Z)).app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-        (((modulePullback (incl Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)))
+        (((modulePullback (openInclusion Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)))
       (isIso_derivedPushforwardUnit_app_pullback Z I) ≪≫
-    (derivedPushforward (incl Z)).mapIso (pullbackComparisonIso Z I).symm ≪≫
-    (derivedPushforward (incl Z)).mapIso
-      ((derivedPullback (incl Z)).mapIso ((DerivedCategory.quotientCompQhIso _).app I))
+    (derivedPushforward (openInclusion Z)).mapIso (pullbackComparisonIso Z I).symm ≪≫
+    (derivedPushforward (openInclusion Z)).mapIso
+      ((derivedPullback (openInclusion Z)).mapIso ((DerivedCategory.quotientCompQhIso _).app I))
 
 /-- Given isomorphisms `eI`, `eP`, `r` and three commuting squares, the composite
 `u ≫ eP.inv ≫ a ≫ r.inv ≫ rL` equals `η`. -/
-theorem unit_bookkeeping {C : Type*} [Category* C] {QI QhI QP QhP RQhI RQI W : C}
+private theorem comp_inv_comp_inv_comp_eq {C : Type*} [Category* C] {QI QhI QP QhP RQhI RQI W : C}
     (eI : QhI ≅ QI) (eP : QhP ≅ QP) (u : QI ⟶ QP) (uh : QhI ⟶ QhP) (a : QhP ⟶ W)
     (r : RQhI ≅ W) (rL : RQhI ⟶ RQI)
     (ηh : QhI ⟶ RQhI) (η : QI ⟶ RQI)
@@ -542,51 +563,54 @@ theorem unit_bookkeeping {C : Type*} [Category* C] {QI QhI QP QhP RQhI RQI W : C
     r.hom_inv_id_assoc, hnat]
 
 /-- The forward map of `pushPullDerivedIso` as an explicit composite. -/
-theorem pushPullDerivedIso_hom (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ)
+private theorem pushPullDerivedIso_hom (Z : X.Opens)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
     (pushPullDerivedIso Z I).hom =
       ((DerivedCategory.quotientCompQhIso _).app
-        (((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).inv ≫
-      (derivedPushforwardUnit (incl Z)).app
+        (((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).inv ≫
+      (derivedPushforwardUnit (openInclusion Z)).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
-          (((modulePullback (incl Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) ≫
-      (derivedPushforward (incl Z)).map (pullbackComparisonIso Z I).inv ≫
-      (derivedPushforward (incl Z)).map ((derivedPullback (incl Z)).map
+          (((modulePullback (openInclusion Z)).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) ≫
+      (derivedPushforward (openInclusion Z)).map (pullbackComparisonIso Z I).inv ≫
+      (derivedPushforward (openInclusion Z)).map ((derivedPullback (openInclusion Z)).map
         ((DerivedCategory.quotientCompQhIso _).hom.app I)) :=
   rfl
 
 /-- **The unit of a complex computes the derived unit**: through `pushPullDerivedIso`, the class
 of `I ⟶ j_* j^* I` is the unit `K ⟶ Rj_* Lj^* K` of the derived adjunction. -/
 theorem Q_map_unitChain_comp_pushPullDerivedIso (Z : X.Opens)
-    (I : CochainComplex (Mods X) ℤ)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
     DerivedCategory.Q.map (unitChain Z I) ≫ (pushPullDerivedIso Z I).hom =
-      (unit (incl Z)).app (DerivedCategory.Q.obj I) := by
+      (unit (openInclusion Z)).app (DerivedCategory.Q.obj I) := by
   rw [pushPullDerivedIso_hom]
-  exact unit_bookkeeping ((DerivedCategory.quotientCompQhIso _).app I)
+  exact comp_inv_comp_inv_comp_eq ((DerivedCategory.quotientCompQhIso _).app I)
     ((DerivedCategory.quotientCompQhIso _).app
-      (((pushPullM Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) _ _ _
-    ((derivedPushforward (incl Z)).mapIso (pullbackComparisonIso Z I)) _ _ _
+      (((ringedPushPull Z).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) _ _ _
+    ((derivedPushforward (openInclusion Z)).mapIso (pullbackComparisonIso Z I)) _ _ _
     (DerivedCategory.quotientCompQhIso_hom_naturality (unitChain Z I))
-    (derivedAdjunction_unit_fac (incl Z) ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I))
-    ((unit (incl Z)).naturality ((DerivedCategory.quotientCompQhIso _).hom.app I))
+    (derivedAdjunction_unit_fac (openInclusion Z) ((HomotopyCategory.quotient _
+      (ComplexShape.up ℤ)).obj I))
+    ((unit (openInclusion Z)).naturality ((DerivedCategory.quotientCompQhIso _).hom.app I))
 
 /-- The inclusion of a smaller open into a larger one, as a morphism of ringed spaces. -/
-abbrev inclLE {Z Z' : X.Opens} (h : Z' ≤ Z) := (X.homOfLE h).toLRSHom.toShHom
+abbrev openInclusionOfLE {Z Z' : X.Opens} (h : Z' ≤ Z) := (X.homOfLE h).toLRSHom.toShHom
 
 /-- The inclusion of `Z'` into `Z` followed by that of `Z` into `X` is the inclusion of `Z'`. -/
-theorem inclLE_comp {Z Z' : X.Opens} (h : Z' ≤ Z) : inclLE h ≫ incl Z = incl Z' := by
-  have := congrArg (fun k : Z'.toScheme ⟶ X => k.toLRSHom.toShHom) (X.homOfLE_ι h)
+theorem openInclusionOfLE_comp {Z Z' : X.Opens} (h : Z' ≤ Z) : openInclusionOfLE h ≫
+    openInclusion Z = openInclusion Z' := by
+  have := congrArg (fun k : Z'.toScheme ⟶ X ↦ k.toLRSHom.toShHom) (X.homOfLE_ι h)
   simpa only [Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom] using this
 
 /-- A morphism `c` whose image under `F` is invertible can be cancelled after applying `F`. -/
-theorem map_eq_of_comp_eq {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D) {A B E : C}
+private theorem map_eq_of_comp_eq {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D) {A B E : C}
     (c : A ⟶ B) (x y : B ⟶ E) [IsIso (F.map c)] (h : c ≫ x = c ≫ y) : F.map x = F.map y := by
   rw [← cancel_epi (F.map c), ← F.map_comp, ← F.map_comp, h]
 
 /-- The image of `f ≫ g` is invertible when those of `f` and of `g` are. -/
-theorem isIso_map_of_eq_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D) {A B E : C}
+private theorem isIso_map_of_eq_comp {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {A B E : C}
     (c : A ⟶ E) (f : A ⟶ B) (g : B ⟶ E) (h : c = f ≫ g) [IsIso (F.map f)] [IsIso (F.map g)] :
     IsIso (F.map c) := by
   rw [h, F.map_comp]
@@ -594,7 +618,7 @@ theorem isIso_map_of_eq_comp {C D : Type*} [Category* C] [Category* D] (F : C �
 
 /-- If `c ≫ t = u'`, `u' ≫ e' = η'`, `c ≫ e = η` and `η ≫ tr = η'`, then
 `c ≫ t ≫ e' = c ≫ e ≫ tr`. -/
-theorem transition_bookkeeping {C : Type*} [Category* C] {A B B' E E' : C} (c : A ⟶ B)
+theorem comp_comp_eq_comp_comp_of_comp_eq {C : Type*} [Category* C] {A B B' E E' : C} (c : A ⟶ B)
     (t : B ⟶ B') (e' : B' ⟶ E') (u' : A ⟶ B') (e : B ⟶ E) (tr : E ⟶ E') (η : A ⟶ E)
     (η' : A ⟶ E') (h₁ : c ≫ t = u') (h₂ : u' ≫ e' = η') (h₃ : c ≫ e = η) (h₄ : η ≫ tr = η') :
     c ≫ t ≫ e' = c ≫ e ≫ tr := by
@@ -602,28 +626,33 @@ theorem transition_bookkeeping {C : Type*} [Category* C] {A B B' E E' : C} (c : 
 
 /-- **The restriction of a complex computes the derived transition.** -/
 theorem Q_map_transitionChain_comp_pushPullDerivedIso {Z Z' : X.Opens} (h : Z' ≤ Z)
-    (I : CochainComplex (Mods X) ℤ)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] :
     DerivedCategory.Q.map (transitionChain h I) ≫ (pushPullDerivedIso Z' I).hom =
       (pushPullDerivedIso Z I).hom ≫
-        (transition (inclLE h) (incl Z) (incl Z') (inclLE_comp h)).app
+        (transition (openInclusionOfLE h) (openInclusion Z) (openInclusion Z')
+          (openInclusionOfLE_comp h)).app
           (DerivedCategory.Q.obj I) := by
-  apply hom_ext_of_derivedPullback (incl Z')
-  have hiso := isIso_derivedPullback_map_unit_of_comp (inclLE h) (incl Z) (incl Z')
-    (inclLE_comp h) (DerivedCategory.Q.obj I)
-  have : IsIso ((derivedPullback (incl Z')).map (DerivedCategory.Q.map (unitChain Z I))) :=
-    @isIso_map_of_eq_comp _ _ _ _ (derivedPullback (incl Z')) _ _ _
-      (DerivedCategory.Q.map (unitChain Z I)) ((unit (incl Z)).app (DerivedCategory.Q.obj I))
+  apply hom_ext_of_derivedPullback (openInclusion Z')
+  have hiso := isIso_derivedPullback_map_unit_of_comp (openInclusionOfLE h) (openInclusion Z)
+    (openInclusion Z')
+    (openInclusionOfLE_comp h) (DerivedCategory.Q.obj I)
+  have : IsIso ((derivedPullback (openInclusion Z')).map (DerivedCategory.Q.map (unitChain Z I))) :=
+    @isIso_map_of_eq_comp _ _ _ _ (derivedPullback (openInclusion Z')) _ _ _
+      (DerivedCategory.Q.map (unitChain Z I)) ((unit (openInclusion Z)).app
+        (DerivedCategory.Q.obj I))
       (pushPullDerivedIso Z I).inv
       ((Iso.eq_comp_inv _).2 (Q_map_unitChain_comp_pushPullDerivedIso Z I)) hiso
-      ((derivedPullback (incl Z')).mapIso (pushPullDerivedIso Z I).symm).isIso_hom
-  exact map_eq_of_comp_eq (derivedPullback (incl Z')) (DerivedCategory.Q.map (unitChain Z I)) _ _
-    (transition_bookkeeping _ _ _ _ _ _ _ _
+      ((derivedPullback (openInclusion Z')).mapIso (pushPullDerivedIso Z I).symm).isIso_hom
+  exact map_eq_of_comp_eq (derivedPullback (openInclusion Z'))
+    (DerivedCategory.Q.map (unitChain Z I)) _ _
+    (comp_comp_eq_comp_comp_of_comp_eq _ _ _ _ _ _ _ _
       ((DerivedCategory.Q.map_comp _ _).symm.trans
         (congrArg DerivedCategory.Q.map (unitChain_comp_transitionChain h I)))
       (Q_map_unitChain_comp_pushPullDerivedIso Z' I)
       (Q_map_unitChain_comp_pushPullDerivedIso Z I)
-      (unit_comp_transitionApp (inclLE h) (incl Z) (incl Z') (inclLE_comp h) _))
+      (unit_comp_transitionApp (openInclusionOfLE h) (openInclusion Z) (openInclusion Z')
+        (openInclusionOfLE_comp h) _))
 
 end DerivedSequence
 
@@ -633,7 +662,8 @@ attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
 
 /-- For an additive functor `F` and isomorphisms `eA`, `eB` carrying `F.map uA` to `ηA` and
 `F.map uB` to `ηB`, the map `biprod.lift ηA ηB` corresponds to `F.map (biprod.lift uA uB)`. -/
-theorem lift_comp_biprod_inv {C D : Type*} [Category* C] [Category* D] [Preadditive C]
+private theorem biprod_lift_comp_mapIso_inv {C D : Type*} [Category* C] [Category* D]
+    [Preadditive C]
     [Preadditive D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] (F : D ⥤ C) [F.Additive]
     {I A B : D} (uA : I ⟶ A) (uB : I ⟶ B) {RA RB : C} (eA : F.obj A ≅ RA) (eB : F.obj B ≅ RB)
     (ηA : F.obj I ⟶ RA) (ηB : F.obj I ⟶ RB) (hA : F.map uA ≫ eA.hom = ηA)
@@ -648,7 +678,7 @@ theorem lift_comp_biprod_inv {C D : Type*} [Category* C] [Category* D] [Preaddit
 /-- For an additive functor `F` and isomorphisms `eA`, `eB`, `eW` carrying `F.map tA` to `dA`
 and `F.map tB` to `dB`, the map `biprod.desc dA (-dB)` corresponds to
 `F.map (biprod.desc tA (-tB))`. -/
-theorem desc_comp_inv {C D : Type*} [Category* C] [Category* D] [Preadditive C]
+private theorem biprod_desc_neg_comp_inv {C D : Type*} [Category* C] [Category* D] [Preadditive C]
     [Preadditive D] [HasBinaryBiproducts C] [HasBinaryBiproducts D] (F : D ⥤ C) [F.Additive]
     {A B W : D} (tA : A ⟶ W) (tB : B ⟶ W) {RA RB RW : C} (eA : F.obj A ≅ RA)
     (eB : F.obj B ≅ RB) (eW : F.obj W ≅ RW) (dA : RA ⟶ RW) (dB : RB ⟶ RW)
@@ -656,7 +686,7 @@ theorem desc_comp_inv {C D : Type*} [Category* C] [Category* D] [Preadditive C]
     biprod.desc dA (-dB) ≫ eW.inv =
       ((biprod.mapIso eA eB).inv ≫ (F.mapBiprod A B).inv) ≫ F.map (biprod.desc tA (-tB)) := by
   have key : ∀ {P : D} {RP : C} (e : F.obj P ≅ RP) (t : P ⟶ W) (d : RP ⟶ RW),
-      F.map t ≫ eW.hom = e.hom ≫ d → e.inv ≫ F.map t = d ≫ eW.inv := fun e t d h => by
+      F.map t ≫ eW.hom = e.hom ≫ d → e.inv ≫ F.map t = d ≫ eW.inv := fun e t d h ↦ by
     rw [Iso.inv_comp_eq, ← Category.assoc, ← h, Category.assoc, eW.hom_inv_id, Category.comp_id]
   have hA' := key eA tA dA hA
   have hB' := key eB tB dB hB
@@ -676,19 +706,22 @@ open RingedSpaceModuleAdjunction
 variable {X : Scheme.{u}} (U V : X.Opens)
 
 /-- The transition from `U` to `U ∩ V`. -/
-abbrev transitionFst : restrictPush (incl U) ⟶ restrictPush (incl (U ⊓ V)) :=
-  transition (inclLE (inf_le_left : U ⊓ V ≤ U)) (incl U) (incl (U ⊓ V)) (inclLE_comp _)
+abbrev transitionFst : restrictPush (openInclusion U) ⟶ restrictPush (openInclusion (U ⊓ V)) :=
+  transition (openInclusionOfLE (inf_le_left : U ⊓ V ≤ U)) (openInclusion U) (openInclusion (U ⊓ V))
+    (openInclusionOfLE_comp _)
 
 /-- The transition from `V` to `U ∩ V`. -/
-abbrev transitionSnd : restrictPush (incl V) ⟶ restrictPush (incl (U ⊓ V)) :=
-  transition (inclLE (inf_le_right : U ⊓ V ≤ V)) (incl V) (incl (U ⊓ V)) (inclLE_comp _)
+abbrev transitionSnd : restrictPush (openInclusion V) ⟶ restrictPush (openInclusion (U ⊓ V)) :=
+  transition (openInclusionOfLE (inf_le_right : U ⊓ V ≤ V)) (openInclusion V)
+    (openInclusion (U ⊓ V)) (openInclusionOfLE_comp _)
 
 /-- **The Mayer–Vietoris triangle of a cover by two opens**, with the units of the derived
 adjunctions as the first map and the difference of the two transitions as the second. -/
-abbrev mvTriangle (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toSheafedSpace)))
-    (δ : (restrictPush (incl (U ⊓ V))).obj K ⟶ K⟦(1 : ℤ)⟧) :
+abbrev mayerVietorisTriangle (K : DerivedCategory (SheafOfModules.{u}
+    (structureSheafRing X.toSheafedSpace)))
+    (δ : (restrictPush (openInclusion (U ⊓ V))).obj K ⟶ K⟦(1 : ℤ)⟧) :
     Triangle (DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toSheafedSpace))) :=
-  Triangle.mk (biprod.lift ((unit (incl U)).app K) ((unit (incl V)).app K))
+  Triangle.mk (biprod.lift ((unit (openInclusion U)).app K) ((unit (openInclusion V)).app K))
     (biprod.desc ((transitionFst U V).app K) (-(transitionSnd U V).app K)) δ
 
 attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
@@ -696,22 +729,23 @@ attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
 /-- The binary biproduct of `Rj_{U*}Lj_U^*K` and `Rj_{V*}Lj_V^*K` exists. -/
 instance hasBinaryBiproduct_restrictPush
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toSheafedSpace))) :
-    HasBinaryBiproduct ((restrictPush (incl U)).obj K) ((restrictPush (incl V)).obj K) :=
+    HasBinaryBiproduct ((restrictPush (openInclusion U)).obj K)
+      ((restrictPush (openInclusion V)).obj K) :=
   inferInstance
 
 /-- The binary biproduct of `j_{U*}j_U^*I` and `j_{V*}j_V^*I` exists. -/
-instance hasBinaryBiproduct_pushPull (I : CochainComplex (Mods X) ℤ) :
-    HasBinaryBiproduct (((pushPullM U).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
-      (((pushPullM V).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
+instance hasBinaryBiproduct_pushPull (I : CochainComplex (RingedModules X) ℤ) :
+    HasBinaryBiproduct (((ringedPushPull U).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
+      (((ringedPushPull V).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
   inferInstance
 
 /-- For a K-injective complex `I` of injective modules, the Mayer–Vietoris triangle of the class
 of `I` in the derived category is distinguished for some connecting map. -/
-theorem exists_distinguished_mvTriangle_Q (hUV : U ⊔ V = ⊤)
-    (I : CochainComplex (Mods X) ℤ)
+theorem exists_distinguished_mayerVietorisTriangle_Q_obj (hUV : U ⊔ V = ⊤)
+    (I : CochainComplex (RingedModules X) ℤ)
     [I.IsKInjective] (hinj : ∀ n, Injective (C := SheafOfModules.{u} X.ringCatSheaf) (I.X n)) :
-    ∃ δ, mvTriangle U V (DerivedCategory.Q.obj I) δ ∈ distTriang _ := by
-  have hS := mvComplexSequence_shortExact U V hUV I hinj
+    ∃ δ, mayerVietorisTriangle U V (DerivedCategory.Q.obj I) δ ∈ distTriang _ := by
+  have hS := mayerVietorisComplexSequence_shortExact U V hUV I hinj
   refine ⟨(pushPullDerivedIso (U ⊓ V) I).inv ≫
       DerivedCategory.triangleOfSESδ
         (C := SheafOfModules.{u} (structureSheafRing X.toSheafedSpace)) hS,
@@ -720,49 +754,39 @@ theorem exists_distinguished_mvTriangle_Q (hUV : U ⊔ V = ⊤)
   refine Triangle.isoMk _ _ (Iso.refl _)
     ((biprod.mapIso (pushPullDerivedIso U I) (pushPullDerivedIso V I)).symm ≪≫
       (DerivedCategory.Q.mapBiprod _ _).symm) (pushPullDerivedIso (U ⊓ V) I).symm ?_ ?_ ?_
-  · exact (lift_comp_biprod_inv DerivedCategory.Q (unitChain U I) (unitChain V I)
+  · exact (biprod_lift_comp_mapIso_inv DerivedCategory.Q (unitChain U I) (unitChain V I)
       (pushPullDerivedIso U I) (pushPullDerivedIso V I) _ _
       (Q_map_unitChain_comp_pushPullDerivedIso U I)
       (Q_map_unitChain_comp_pushPullDerivedIso V I)).trans (Category.id_comp _).symm
-  · exact desc_comp_inv DerivedCategory.Q _ _ (pushPullDerivedIso U I) (pushPullDerivedIso V I)
-      (pushPullDerivedIso (U ⊓ V) I) _ _
+  · exact biprod_desc_neg_comp_inv DerivedCategory.Q _ _ (pushPullDerivedIso U I)
+      (pushPullDerivedIso V I) (pushPullDerivedIso (U ⊓ V) I) _ _
       (Q_map_transitionChain_comp_pushPullDerivedIso (inf_le_left : U ⊓ V ≤ U) I)
       (Q_map_transitionChain_comp_pushPullDerivedIso (inf_le_right : U ⊓ V ≤ V) I)
-  · exact (Category.assoc _ _ _).trans ((congrArg (fun k => (pushPullDerivedIso (U ⊓ V) I).inv ≫
+  · exact (Category.assoc _ _ _).trans ((congrArg (fun k ↦ (pushPullDerivedIso (U ⊓ V) I).inv ≫
       DerivedCategory.triangleOfSESδ (C := SheafOfModules.{u} (structureSheafRing X.toSheafedSpace))
         hS ≫ k) (CategoryTheory.Functor.map_id _ _)).trans
-      (congrArg (fun k => (pushPullDerivedIso (U ⊓ V) I).inv ≫ k) (Category.comp_id _)))
+      (congrArg (fun k ↦ (pushPullDerivedIso (U ⊓ V) I).inv ≫ k) (Category.comp_id _)))
 
-/-- **The Mayer–Vietoris triangle of a cover by two opens** ([Stacks, Tag 08BV]), with the units
-of the derived adjunctions as first map and the difference of the two transitions as second
-map. -/
-theorem exists_distinguished_mvTriangle (hUV : U ⊔ V = ⊤)
-    (K : DerivedCategory (Mods X)) :
-    ∃ δ, mvTriangle U V K δ ∈ distTriang _ := by
-  let M := DerivedCategory.Q.objPreimage K
-  let I := (DCAG.Injectives.kInjectiveResolutionFunctor (Mods X)).obj M
-  have : IsIso (DerivedCategory.Q.map
-      ((DCAG.Injectives.kInjectiveResolutionInclusion (Mods X)).app M)) := by
-    rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-    infer_instance
-  let e : DerivedCategory.Q.obj I ≅ K :=
-    (asIso (DerivedCategory.Q.map
-      ((DCAG.Injectives.kInjectiveResolutionInclusion (Mods X)).app M))).symm ≪≫
-      DerivedCategory.Q.objObjPreimageIso K
-  obtain ⟨δ, hδ⟩ := exists_distinguished_mvTriangle_Q U V hUV I
-    (fun n => DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ M n)
-  refine ⟨(restrictPush (incl (U ⊓ V))).map e.inv ≫ δ ≫ e.hom⟦(1 : ℤ)⟧',
+/-- If the Mayer–Vietoris triangle of `K` is distinguished for some connecting map, then so is that
+of an object isomorphic to `K`. -/
+private theorem exists_distinguished_mayerVietorisTriangle_of_iso
+    {K L : DerivedCategory (RingedModules X)} (e : K ≅ L)
+    {δ : (restrictPush (openInclusion (U ⊓ V))).obj K ⟶ K⟦(1 : ℤ)⟧}
+    (hδ : mayerVietorisTriangle U V K δ ∈ distTriang _) :
+    ∃ δ', mayerVietorisTriangle U V L δ' ∈ distTriang _ := by
+  refine ⟨(restrictPush (openInclusion (U ⊓ V))).map e.inv ≫ δ ≫ e.hom⟦(1 : ℤ)⟧',
     isomorphic_distinguished _ hδ _ ?_⟩
   refine Triangle.isoMk _ _ e.symm
-    (biprod.mapIso ((restrictPush (incl U)).mapIso e.symm) ((restrictPush (incl V)).mapIso e.symm))
-    ((restrictPush (incl (U ⊓ V))).mapIso e.symm) ?_ ?_ ?_
+    (biprod.mapIso ((restrictPush (openInclusion U)).mapIso e.symm)
+      ((restrictPush (openInclusion V)).mapIso e.symm))
+    ((restrictPush (openInclusion (U ⊓ V))).mapIso e.symm) ?_ ?_ ?_
   · apply biprod.hom_ext
     · simp only [Triangle.mk_mor₁, Iso.symm_hom, biprod.mapIso_hom, Functor.mapIso_hom,
         Category.assoc, biprod.lift_map, biprod.lift_fst]
-      exact ((unit (incl U)).naturality e.inv).symm
+      exact ((unit (openInclusion U)).naturality e.inv).symm
     · simp only [Triangle.mk_mor₁, Iso.symm_hom, biprod.mapIso_hom, Functor.mapIso_hom,
         Category.assoc, biprod.lift_map, biprod.lift_snd]
-      exact ((unit (incl V)).naturality e.inv).symm
+      exact ((unit (openInclusion V)).naturality e.inv).symm
   · apply biprod.hom_ext'
     · simp only [Triangle.mk_mor₂, Iso.symm_hom, biprod.mapIso_hom, Functor.mapIso_hom,
         biprod.inl_desc, biprod.inl_map_assoc]
@@ -774,6 +798,25 @@ theorem exists_distinguished_mvTriangle (hUV : U ⊔ V = ⊤)
       exact congrArg Neg.neg ((transitionSnd U V).naturality e.inv).symm
   · simp only [Triangle.mk_mor₃, Iso.symm_hom, Functor.mapIso_hom, Category.assoc,
       ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- **The Mayer–Vietoris triangle of a cover by two opens** ([Stacks, Tag 08BV]): it is
+distinguished for some connecting map. -/
+theorem exists_distinguished_mayerVietorisTriangle (hUV : U ⊔ V = ⊤)
+    (K : DerivedCategory (RingedModules X)) :
+    ∃ δ, mayerVietorisTriangle U V K δ ∈ distTriang _ := by
+  let M := DerivedCategory.Q.objPreimage K
+  let I := (DCAG.Injectives.kInjectiveResolutionFunctor (RingedModules X)).obj M
+  have : IsIso (DerivedCategory.Q.map
+      ((DCAG.Injectives.kInjectiveResolutionInclusion (RingedModules X)).app M)) := by
+    rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
+    infer_instance
+  let e : DerivedCategory.Q.obj I ≅ K :=
+    (asIso (DerivedCategory.Q.map
+      ((DCAG.Injectives.kInjectiveResolutionInclusion (RingedModules X)).app M))).symm ≪≫
+      DerivedCategory.Q.objObjPreimageIso K
+  obtain ⟨δ, hδ⟩ := exists_distinguished_mayerVietorisTriangle_Q_obj U V hUV I
+    (fun n ↦ DCAG.Injectives.kInjectiveResolutionFunctor_obj_X_injective _ M n)
+  exact exists_distinguished_mayerVietorisTriangle_of_iso U V e hδ
 
 end DistinguishedTriangle
 

@@ -1,186 +1,60 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/PullbackTensorComplex.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/PullbackTensorComplex.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorTransport.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/PullbackTensorTotalNaturality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; joined; the total complexes by the
+general comparison for an additive functor; docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensor
-public import Preliminaries.DerivedCategories.MapTotalComplex
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedPullback.ExactnessOfPullback
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.DerivedPullback.KFlatPullbackOfToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensorNaturality
+public import Preliminaries.MoreOnAlgebra.TotalComplexTransport
 
-/-! # Pullback commutes with the total tensor complex
+/-!
+# The pull-back of a total tensor complex
 
-Let `f : (Sh(C), O) ⟶ (Sh(D), O')` be a morphism of ringed topoi and let `K`, `L` be cochain
-complexes of `O'`-modules. The total complex of the tensor double complex of `K` and `L` has a
-canonical comparison with the one formed from the pullbacks,
-
-`f^*Tot(K ⊗_{O'} L) ≅ Tot(f^*K ⊗_O f^*L)`,
-
-whose component on the summand of bidegree `(p, q)` is the comparison
-`f^*(K^p ⊗_{O'} L^q) ≅ f^*K^p ⊗_O f^*L^q` of **Stacks 03EL**. No boundedness or finiteness
-hypothesis is made on `K` or `L`.
+Let `f : (Sh(C), O) ⟶ (Sh(D), O')` be a morphism of ringed topoi and `K`, `L` complexes of
+`O'`-modules. The isomorphisms `f^*(K^p ⊗ L^q) ≅ f^*K^p ⊗ f^*L^q` give an isomorphism
+`f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)`. It is natural in `K` and `L`, and compatible
+with isomorphisms `φ^* ≅ ψ^*`.
 
 ## Main definitions
 
-* `DCAG.Sheaves.DerivedPullback.pullbackTensorBicomplexIso`: the comparison of the two
-  bicomplexes `(p, q) ↦ f^*(K^p ⊗ L^q)` and `(p, q) ↦ f^*K^p ⊗ f^*L^q`, given by Stacks 03EL in
-  each bidegree.
-* `DCAG.Sheaves.DerivedPullback.pullbackTensorTotalIso`: the comparison
-  `f^*Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)` of total complexes.
+* `DCAG.Sheaves.DerivedPullback.pullbackTensorTotalIso`: `f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.pullbackTensorIso_hom_naturality_fst`,
-  `DCAG.SheafOfModules.pullbackTensorIso_hom_naturality_snd` and
-  `DCAG.SheafOfModules.pullbackTensorIso_hom_naturality_map`: the naturality of Stacks 03EL,
-  stated with the curried tensor bifunctor `DCAG.SheafOfModules.Tensor.sheafTensor`.
-* `DCAG.Sheaves.DerivedPullback.ι_pullbackTensorTotalIso_hom`: the comparison of total
-  complexes acts on the summand of bidegree `(p, q)` by the comparison of Stacks 03EL.
-* `DCAG.Sheaves.DerivedPullback.hom_ext_pullbackTotal`: two morphisms out of
-  `f^*Tot(K ⊗ L)` in one degree agree as soon as they agree on each `f^*`-image of a summand.
-
-## Implementation notes
-
-Stacks 03EL is stated with the uncurried tensor bifunctor, which spells the action on morphisms
-`𝟙 A ⊗ₘ b`, while `HomologicalComplex.mapBifunctor` uses the curried
-`DCAG.SheafOfModules.Tensor.sheafTensor`, which spells it `A ◁ b`. Identifying the two by `rfl`
-unfolds the monoidal structure on presheaves of modules and exhausts the heartbeat budget; the
-lemmas `DCAG.SheafOfModules.tensorSheafBifunctor_map_id_fst`,
-`DCAG.SheafOfModules.tensorSheafBifunctor_map_id_snd` and
-`DCAG.SheafOfModules.tensorSheafBifunctor_map_eq` are to be used instead.
+* `DCAG.Sheaves.DerivedPullback.pullbackTensorTotalIso_hom_naturality`
+* `DCAG.Sheaves.DerivedPullback.pullbackTensorTotalIso_transport`
 
 ## References
 
-* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 * [Stacks Project, Tag 03EL](https://stacks.math.columbia.edu/tag/03EL)
-* [Stacks Project, Tag 06YM](https://stacks.math.columbia.edu/tag/06YM)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.Sheaves.RingedToposModules
+open DCAG.SheafOfModules.Tensor (ringSheaf sheafTensor)
 
 universe w w' v u v' u'
 
-namespace DCAG.SheafOfModules
-
-/-! ## The curried and the uncurried tensor bifunctor -/
-
-section Bridge
-
-variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  (O : Sheaf J CommRingCat.{w})
-
-/-- Tensoring on the right by a morphism, read off the uncurried tensor bifunctor, is the
-action of the curried tensor bifunctor of Tag 06YM on that morphism. -/
-lemma tensorSheafBifunctor_map_id_fst
-    (A : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} O))
-    {B B' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} O)} (b : B ⟶ B') :
-    (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor O)).map
-        ((𝟙 A, b) : ((A, B) : _ × _) ⟶ (A, B')) =
-      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).obj A).map b :=
-  DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map O (𝟙 A) b
-
-/-- Tensoring on the left by a morphism, read off the uncurried tensor bifunctor, is the action
-of the curried tensor bifunctor of Tag 06YM on that morphism. -/
-lemma tensorSheafBifunctor_map_id_snd
-    {A A' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} O)} (a : A ⟶ A')
-    (B : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} O)) :
-    (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor O)).map
-        ((a, 𝟙 B) : ((A, B) : _ × _) ⟶ (A', B)) =
-      ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} O).map a).app B :=
-  DCAG.SheafOfModules.Tensor.sheafTensor_uncurry_map O a (𝟙 B)
-
-end Bridge
-
-/-! ## Stacks 03EL at the curried tensor bifunctor -/
-
-section Curried
-
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
-  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
-  [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
-  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
-  [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
-  [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
-  (f : RingedToposHom X Y)
-
-/-- The comparison `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of Stacks 03EL commutes with tensoring by a
-morphism of second factors, for the curried tensor bifunctor of Tag 06YM. -/
-lemma pullbackTensorIso_hom_naturality_snd
-    (A : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
-    {B B' : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)} (b : B ⟶ B') :
-    (f.pullbackModules).map
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).obj A).map b) ≫
-        (pullbackTensorIso f).hom.app (A, B') =
-      (pullbackTensorIso f).hom.app (A, B) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj
-            ((f.pullbackModules).obj A)).map
-          ((f.pullbackModules).map b) := by
-  have h :=
-    (pullbackTensorIso f).hom.naturality ((𝟙 A, b) : ((A, B) : _ × _) ⟶ (A, B'))
-  simp only [Functor.comp_map, Functor.prod_map] at h
-  rw [(f.pullbackModules).map_id, tensorSheafBifunctor_map_id_fst,
-    tensorSheafBifunctor_map_id_fst] at h
-  exact h
-
-/-- The comparison `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of Stacks 03EL commutes with tensoring by a
-morphism of first factors, for the curried tensor bifunctor of Tag 06YM. -/
-lemma pullbackTensorIso_hom_naturality_fst
-    {A A' : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)} (a : A ⟶ A')
-    (B : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) :
-    (f.pullbackModules).map
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).map a).app B) ≫
-        (pullbackTensorIso f).hom.app (A', B) =
-      (pullbackTensorIso f).hom.app (A, B) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).map
-            ((f.pullbackModules).map a)).app
-          ((f.pullbackModules).obj B) := by
-  have h :=
-    (pullbackTensorIso f).hom.naturality ((a, 𝟙 B) : ((A, B) : _ × _) ⟶ (A', B))
-  simp only [Functor.comp_map, Functor.prod_map] at h
-  rw [(f.pullbackModules).map_id, tensorSheafBifunctor_map_id_snd,
-    tensorSheafBifunctor_map_id_snd] at h
-  exact h
-
-/-- The comparison `f^*(A ⊗ B) ≅ f^*A ⊗ f^*B` of Stacks 03EL commutes with the tensor product
-of a pair of morphisms, for the curried tensor bifunctor of Tag 06YM. -/
-lemma pullbackTensorIso_hom_naturality_map
-    {A A' B B' : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)}
-    (a : A ⟶ A') (b : B ⟶ B') :
-    (f.pullbackModules).map
-          (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).map a).app B ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).obj A').map b) ≫
-        (pullbackTensorIso f).hom.app (A', B') =
-      (pullbackTensorIso f).hom.app (A, B) ≫
-        (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).map
-                ((f.pullbackModules).map a)).app
-            ((f.pullbackModules).obj B) ≫
-          ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj
-              ((f.pullbackModules).obj A')).map
-            ((f.pullbackModules).map b)) :=
-  (pullbackTensorIso f).hom.naturality ((a, b) : ((A, B) : _ × _) ⟶ (A', B'))
-
-end Curried
-
-end DCAG.SheafOfModules
-
 namespace DCAG.Sheaves.DerivedPullback
 
-open HomologicalComplex₂.TotalMap DCAG.SheafOfModules
+open DCAG.SheafOfModules
 
-/-! ## The comparison of total tensor complexes -/
+/-- Five commuting squares give `ι ≫ θT ≫ tψ = ι ≫ tφ ≫ m`. -/
+private lemma transport_summand {C : Type*} [Category* C] {P₁ P₂ P₃ Q₁ Q₂ R₁ S₁ S₂ : C}
+    {ι : P₁ ⟶ P₂} {θT : P₂ ⟶ P₃} {θs : P₁ ⟶ Q₁} {ιψ : Q₁ ⟶ P₃} {tψ : P₃ ⟶ R₁} {δψ : Q₁ ⟶ Q₂}
+    {ι' : Q₂ ⟶ R₁} {tφ : P₂ ⟶ S₁} {δφ : P₁ ⟶ S₂} {ι'' : S₂ ⟶ S₁} {m : S₁ ⟶ R₁} {θθ : S₂ ⟶ Q₂}
+    (hnat : ι ≫ θT = θs ≫ ιψ) (hψ : ιψ ≫ tψ = δψ ≫ ι') (hφ : ι ≫ tφ = δφ ≫ ι'')
+    (hm : ι'' ≫ m = θθ ≫ ι') (hθ : θs ≫ δψ = δφ ≫ θθ) : ι ≫ θT ≫ tψ = ι ≫ tφ ≫ m := by
+  rw [reassoc_of% hnat, hψ, reassoc_of% hθ, reassoc_of% hφ, hm]
 
 section Complexes
 
@@ -193,168 +67,161 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify X.J AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w'}]
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
-  (f : RingedToposHom X Y)
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).Additive]
-  [∀ M : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O),
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).obj M :
-      SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
-        SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).Additive]
-  [(DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).Additive]
-  [∀ M : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O),
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).obj M :
-      SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) ⥤
-        SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).Additive]
+  (f : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
 
-/-- Degreewise pullback of cochain complexes of sheaves of modules along a morphism of ringed
-topoi. -/
+/-- The functor `f^*` on complexes of modules. -/
 abbrev pullbackComplexFunctor :
-    CochainComplex (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ ⥤
-      CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ :=
-  (f.pullbackModules).mapHomologicalComplex (ComplexShape.up ℤ)
+    CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ ⥤
+      CochainComplex (SheafOfModules.{w} (ringSheaf X.O)) ℤ :=
+  f.pullbackModules.mapHomologicalComplex (ComplexShape.up ℤ)
 
-variable (K L : CochainComplex (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
+/-- The double complex `f^*(K^p ⊗ L^q)` has a total complex. -/
+instance hasTotal_mapBicomplex_pullbackModules
+    (K L : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ) :
+    (HomologicalComplex₂.mapBicomplex f.pullbackModules
+      ((((sheafTensor.{u', v', w', w', w'} Y.O).mapBifunctorHomologicalComplex
+        (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)).HasTotal (ComplexShape.up ℤ) :=
+  HomologicalComplex₂.hasTotal_of_iso (Functor.mapBifunctorBicomplexIso (sheafTensor Y.O)
+    (sheafTensor X.O) f.pullbackModules f.pullbackModules f.pullbackModules
+    (fun a b ↦ (pullbackTensorIso f).app (a, b)) _ _ (pullbackTensorIso_hom_naturality_fst f)
+    (pullbackTensorIso_hom_naturality_snd f) K L).symm _
 
-/-- The bicomplex `(p, q) ↦ f^*(K^p ⊗_{O'} L^q)`, i.e. the pullback of the tensor double
-complex of `K` and `L`. -/
-abbrev tensorBicomplexPullback : HomologicalComplex₂
-    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)
-    (ComplexShape.up ℤ) :=
-  mapBicomplex (f.pullbackModules)
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-        Y.O).mapBifunctorHomologicalComplex
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)
-
-/-- The bicomplex `(p, q) ↦ f^*K^p ⊗_O f^*L^q`, i.e. the tensor double complex of the
-pullbacks. -/
-abbrev tensorBicomplexOfPullbacks : HomologicalComplex₂
-    (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) (ComplexShape.up ℤ)
-    (ComplexShape.up ℤ) :=
-  (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O).mapBifunctorHomologicalComplex
-    (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj
-      ((pullbackComplexFunctor f).obj K)).obj ((pullbackComplexFunctor f).obj L)
-
-/-- The pullback of the tensor double complex of `K` and `L` is the tensor double complex of
-their pullbacks: in bidegree `(p, q)` this is the comparison
-`f^*(K^p ⊗_{O'} L^q) ≅ f^*K^p ⊗_O f^*L^q` of Stacks 03EL. -/
-def pullbackTensorBicomplexIso :
-    tensorBicomplexPullback f K L ≅ tensorBicomplexOfPullbacks f K L :=
-  HomologicalComplex.Hom.isoOfComponents
-    (fun p => HomologicalComplex.Hom.isoOfComponents
-      (fun q => (pullbackTensorIso f).app (K.X p, L.X q))
-      (fun q q' _ => (pullbackTensorIso_hom_naturality_snd f (K.X p) (L.d q q')).symm))
-    (fun p p' _ => by
-      ext q : 1
-      exact (pullbackTensorIso_hom_naturality_fst f (K.d p p') (L.X q)).symm)
-
-variable {K L}
-
-variable (K L)
-variable [∀ (A B :
-      CochainComplex (SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O) (ComplexShape.up ℤ)]
-
-/-- The pullback of the tensor double complex has a total complex. -/
-instance hasTotal_tensorBicomplexPullback :
-    (tensorBicomplexPullback f K L).HasTotal (ComplexShape.up ℤ) :=
-  HomologicalComplex₂.hasTotal_of_iso (pullbackTensorBicomplexIso f K L).symm _
-
-variable [∀ (A B :
-      CochainComplex (SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
-    HomologicalComplex.HasMapBifunctor A B
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)]
-
-/-- The comparison `f^*Tot(K ⊗_{O'} L) ≅ Tot(f^*K ⊗_O f^*L)`, for a morphism of ringed topoi
-`f` and unbounded cochain complexes `K`, `L` of `O'`-modules: the inverse of the comparison of
-pullback with the total complex, `HomologicalComplex₂.TotalMap.totalIso`, followed by the total
-complex of `DCAG.Sheaves.DerivedPullback.pullbackTensorBicomplexIso`. -/
-def pullbackTensorTotalIso :
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)`. -/
+def pullbackTensorTotalIso (K L : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ) :
     (pullbackComplexFunctor f).obj (HomologicalComplex.mapBifunctor K L
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)) ≅
+        (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)) ≅
       HomologicalComplex.mapBifunctor ((pullbackComplexFunctor f).obj K)
-        ((pullbackComplexFunctor f).obj L)
-        (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O) (ComplexShape.up ℤ) :=
-  (totalIso (f.pullbackModules) _).symm ≪≫
-    HomologicalComplex₂.total.mapIso (pullbackTensorBicomplexIso f K L) (ComplexShape.up ℤ)
+        ((pullbackComplexFunctor f).obj L) (sheafTensor.{u, v, w, w, w} X.O)
+        (ComplexShape.up ℤ) :=
+  Functor.mapBifunctorTotalIso (sheafTensor Y.O) (sheafTensor X.O) f.pullbackModules
+    f.pullbackModules f.pullbackModules (fun a b ↦ (pullbackTensorIso f).app (a, b)) _ _ _
+    (pullbackTensorIso_hom_naturality_fst f) (pullbackTensorIso_hom_naturality_snd f) K L
 
-/-- On the summand of bidegree `(p, q)` of total degree `n`, the comparison of total tensor
-complexes is the comparison `f^*(K^p ⊗_{O'} L^q) ≅ f^*K^p ⊗_O f^*L^q` of Stacks 03EL. -/
+variable (K L : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ)
+
+/-- On `f^*(K^p ⊗ L^q)`, the isomorphism of total complexes is that of modules. -/
 lemma ι_pullbackTensorTotalIso_hom (p q n : ℤ) (hpq : p + q = n) :
-    (f.pullbackModules).map (HomologicalComplex.ιMapBifunctor K L
-          (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)
-          p q n hpq) ≫
+    f.pullbackModules.map (HomologicalComplex.ιMapBifunctor K L
+          (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ) p q n hpq) ≫
         (pullbackTensorTotalIso f K L).hom.f n =
       (pullbackTensorIso f).hom.app (K.X p, L.X q) ≫
         HomologicalComplex.ιMapBifunctor ((pullbackComplexFunctor f).obj K)
-          ((pullbackComplexFunctor f).obj L)
-          (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} X.O)
-          (ComplexShape.up ℤ) p q n hpq := by
-  have hι := ι_totalMapf (c₁₂ := ComplexShape.up ℤ) (f.pullbackModules)
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-        Y.O).mapBifunctorHomologicalComplex
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L) n p q hpq
-  have h1 : (f.pullbackModules).map
-        ((((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-            Y.O).mapBifunctorHomologicalComplex
-          (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)).ιTotal
-            (ComplexShape.up ℤ) p q n hpq) ≫
-      (totalIso (f.pullbackModules)
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-            Y.O).mapBifunctorHomologicalComplex
-          (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)).inv.f n =
-        (tensorBicomplexPullback f K L).ιTotal (ComplexShape.up ℤ) p q n hpq := by
-    rw [← hι, Category.assoc,
-      show totalMapf (c₁₂ := ComplexShape.up ℤ) (f.pullbackModules)
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-                Y.O).mapBifunctorHomologicalComplex
-              (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L) n ≫
-          (totalIso (f.pullbackModules)
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-                Y.O).mapBifunctorHomologicalComplex
-              (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)).inv.f n = 𝟙 _ from
-        congrArg (fun φ => HomologicalComplex.Hom.f φ n)
-          (totalIso (c₁₂ := ComplexShape.up ℤ) (f.pullbackModules)
-            ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-                Y.O).mapBifunctorHomologicalComplex
-              (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)).hom_inv_id,
-      Category.comp_id]
-  have h2 := HomologicalComplex₂.ιTotal_map (tensorBicomplexPullback f K L)
-    (tensorBicomplexOfPullbacks f K L) (pullbackTensorBicomplexIso f K L).hom
-    (ComplexShape.up ℤ) p q n hpq
-  exact ((Category.assoc _ _ _).symm.trans
-    (congrArg (fun z => z ≫ (HomologicalComplex₂.total.mapIso
-      (pullbackTensorBicomplexIso f K L) (ComplexShape.up ℤ)).hom.f n) h1)).trans h2
+          ((pullbackComplexFunctor f).obj L) (sheafTensor.{u, v, w, w, w} X.O)
+          (ComplexShape.up ℤ) p q n hpq :=
+  Functor.ι_mapBifunctorTotalIso_hom _ _ _ _ _ _ _ _ _ _ K L p q n hpq
 
-/-- Two morphisms out of `f^*Tot(K ⊗_{O'} L)` in a given total degree agree as soon as they
-agree after the `f^*`-image of each summand inclusion. -/
-lemma hom_ext_pullbackTotal (n : ℤ)
-    {A : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
+/-- On `f^*K^p ⊗ f^*L^q`, the inverse isomorphism of total complexes is that of modules. -/
+lemma ι_pullbackTensorTotalIso_inv (p q n : ℤ) (hpq : p + q = n) :
+    HomologicalComplex.ιMapBifunctor ((pullbackComplexFunctor f).obj K)
+          ((pullbackComplexFunctor f).obj L) (sheafTensor.{u, v, w, w, w} X.O)
+          (ComplexShape.up ℤ) p q n hpq ≫ (pullbackTensorTotalIso f K L).inv.f n =
+      (pullbackTensorIso f).inv.app (K.X p, L.X q) ≫
+        f.pullbackModules.map (HomologicalComplex.ιMapBifunctor K L
+          (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ) p q n hpq) :=
+  Functor.ι_mapBifunctorTotalIso_inv _ _ _ _ _ _ _ _ _ _ K L p q n hpq
+
+/-- Two morphisms on `f^* Tot(K ⊗ L)^n` are equal if they are equal on every `f^*(K^p ⊗ L^q)`. -/
+lemma hom_ext_pullbackTotal (n : ℤ) {A : SheafOfModules.{w} (ringSheaf X.O)}
     {u v : ((pullbackComplexFunctor f).obj (HomologicalComplex.mapBifunctor K L
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O)
-      (ComplexShape.up ℤ))).X n ⟶ A}
+      (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ))).X n ⟶ A}
     (h : ∀ (p q : ℤ) (hpq : p + q = n),
-      (f.pullbackModules).map (HomologicalComplex.ιMapBifunctor K L
-          (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)
-          p q n hpq) ≫ u =
-        (f.pullbackModules).map (HomologicalComplex.ιMapBifunctor K L
-          (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)
-          p q n hpq) ≫ v) :
+      f.pullbackModules.map (HomologicalComplex.ιMapBifunctor K L
+          (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ) p q n hpq) ≫ u =
+        f.pullbackModules.map (HomologicalComplex.ιMapBifunctor K L
+          (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ) p q n hpq) ≫ v) :
     u = v := by
-  have : IsIso (totalMapf (c₁₂ := ComplexShape.up ℤ) (f.pullbackModules)
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-          Y.O).mapBifunctorHomologicalComplex
-        (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L) n) :=
-    isIso_totalMapf _ _ _
-  rw [← cancel_epi (totalMapf (c₁₂ := ComplexShape.up ℤ) (f.pullbackModules)
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
-        Y.O).mapBifunctorHomologicalComplex
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L) n)]
-  refine HomologicalComplex₂.total.hom_ext (ComplexShape.up ℤ) (fun p q hpq => ?_)
-  rw [← Category.assoc, ← Category.assoc, ι_totalMapf]
-  exact h p q hpq
+  rw [← cancel_epi (((HomologicalComplex.eval _ _ n).mapIso (pullbackTensorTotalIso f K L)).inv)]
+  refine HomologicalComplex.mapBifunctor.hom_ext fun p q hpq ↦ ?_
+  have hι := ι_pullbackTensorTotalIso_inv f K L p q n hpq
+  rw [← Category.assoc, ← Category.assoc]
+  refine (congrArg (· ≫ u) hι).trans (.trans ?_ (congrArg (· ≫ v) hι).symm)
+  simpa only [Category.assoc] using congrArg _ (h p q hpq)
+
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)` is natural in `K` and `L`. -/
+lemma pullbackTensorTotalIso_hom_naturality
+    {K K' L L' : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ}
+    (a : K ⟶ K') (b : L ⟶ L') :
+    (pullbackComplexFunctor f).map (HomologicalComplex.mapBifunctorMap a b
+          (sheafTensor.{u', v', w', w', w'} Y.O) (ComplexShape.up ℤ)) ≫
+        (pullbackTensorTotalIso f K' L').hom =
+      (pullbackTensorTotalIso f K L).hom ≫
+        HomologicalComplex.mapBifunctorMap ((pullbackComplexFunctor f).map a)
+          ((pullbackComplexFunctor f).map b) (sheafTensor.{u, v, w, w, w} X.O)
+          (ComplexShape.up ℤ) :=
+  Functor.mapBifunctorTotalIso_hom_naturality _ _ _ _ _ _ _ _ _ _ K K' L L' a b
+
+variable (φ ψ : DCAG.Sheaves.RingedToposModules.RingedToposHom X Y)
+    (θ : φ.pullbackModules ≅ ψ.pullbackModules)
+
+/-- Let `θ : φ^* ≅ ψ^*` be compatible with the isomorphisms `h^*(A ⊗ B) ≅ h^*A ⊗ h^*B`. Then `θ` is
+compatible with the isomorphisms `h^* Tot(K ⊗ L) ≅ Tot(h^*K ⊗ h^*L)`. -/
+lemma pullbackTensorTotalIso_transport
+    (hθ : ∀ A B : SheafOfModules.{w'} (ringSheaf Y.O),
+      θ.hom.app ((Functor.uncurry.obj (sheafTensor Y.O)).obj (A, B)) ≫
+          (pullbackTensorIso ψ).hom.app (A, B) =
+        (pullbackTensorIso φ).hom.app (A, B) ≫
+          ((sheafTensor X.O).map (θ.hom.app A)).app (φ.pullbackModules.obj B) ≫
+            ((sheafTensor X.O).obj (ψ.pullbackModules.obj A)).map (θ.hom.app B))
+    (K L : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ) :
+    (NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app
+          (HomologicalComplex.mapBifunctor K L (sheafTensor Y.O) (ComplexShape.up ℤ)) ≫
+        (pullbackTensorTotalIso ψ K L).hom =
+      (pullbackTensorTotalIso φ K L).hom ≫
+        HomologicalComplex.mapBifunctorMap
+          ((NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app K)
+          ((NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app L)
+          (sheafTensor X.O) (ComplexShape.up ℤ) := by
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ hom_ext_pullbackTotal φ K L n fun p q hpq ↦ ?_
+  simp only [HomologicalComplex.comp_f, NatTrans.mapHomologicalComplex_app_f]
+  have hm := HomologicalComplex.ι_mapBifunctorMap
+    ((NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app K)
+    ((NatTrans.mapHomologicalComplex θ.hom (ComplexShape.up ℤ)).app L)
+    (sheafTensor X.O) (ComplexShape.up ℤ) p q n hpq
+  simp only [NatTrans.mapHomologicalComplex_app_f] at hm
+  exact transport_summand (θ.hom.naturality _) (ι_pullbackTensorTotalIso_hom ψ K L p q n hpq)
+    (ι_pullbackTensorTotalIso_hom φ K L p q n hpq) (hm.trans (Category.assoc _ _ _).symm)
+    (hθ (K.X p) (L.X q))
 
 end Complexes
 
 end DCAG.Sheaves.DerivedPullback
+
+namespace DCAG.Cohomology.DerivedPullbackOfToposHom
+
+open DCAG.Sheaves.DerivedPullback
+open DCAG.Sheaves.DerivedPullback.KFlatPullbackOfToposHom (pullbackComplex)
+
+variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
+  [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
+  [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
+  [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})]
+  [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
+  (f : AlgebraicGeometry.RingedToposHom X Y)
+
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)` for the functor `f^*` on complexes. -/
+def pullbackTensorTotalComplexIso
+    (K L : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ) :
+    (pullbackComplex f).obj
+        (HomologicalComplex.mapBifunctor K L (sheafTensor Y.O) (ComplexShape.up ℤ)) ≅
+      HomologicalComplex.mapBifunctor ((pullbackComplex f).obj K) ((pullbackComplex f).obj L)
+        (sheafTensor X.O) (ComplexShape.up ℤ) :=
+  pullbackTensorTotalIso f.toModulesHom K L
+
+/-- The isomorphism `f^* Tot(K ⊗ L) ≅ Tot(f^*K ⊗ f^*L)` is natural in `K` and `L`. -/
+lemma pullbackTensorTotalComplexIso_hom_naturality
+    {K K' L L' : CochainComplex (SheafOfModules.{w'} (ringSheaf Y.O)) ℤ}
+    (a : K ⟶ K') (b : L ⟶ L') :
+    (pullbackComplex f).map
+          (HomologicalComplex.mapBifunctorMap a b (sheafTensor Y.O) (ComplexShape.up ℤ)) ≫
+        (pullbackTensorTotalComplexIso f K' L').hom =
+      (pullbackTensorTotalComplexIso f K L).hom ≫
+        HomologicalComplex.mapBifunctorMap ((pullbackComplex f).map a) ((pullbackComplex f).map b)
+          (sheafTensor X.O) (ComplexShape.up ℤ) :=
+  pullbackTensorTotalIso_hom_naturality f.toModulesHom a b
+
+end DCAG.Cohomology.DerivedPullbackOfToposHom
 
 end

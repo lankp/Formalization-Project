@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/CoefficientTopDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,9 +12,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpa
 # The canonical twist of projective space with coefficients
 
 For `T(M) = 𝒪(-n-1) ⊗ p^*M~` on `ℙⁿ_R`, the cohomology `Hᑫ(ℙⁿ_R, T(M))` vanishes for `q ≠ n`,
-and `Hⁿ(ℙⁿ_R, T(-))` carries injections to injections. Below the top degree this is dimension
-shifting along a free presentation; the degree `n - 1` step uses that the top-degree functor is
-tensoring with a free module of rank one.
+and `Hⁿ(ℙⁿ_R, T(-))` carries injections to injections.
 
 ## Main results
 
@@ -37,7 +35,7 @@ namespace DCAG.Duality.ProjCoeff
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
-/-- **`Hⁿ(ℙⁿ_R, 𝒪(-n-1) ⊗ p^*(-))` preserves injections.** It is tensoring with a free module
+/-- `Hⁿ(ℙⁿ_R, 𝒪(-n-1) ⊗ p^*(-))` preserves injections. It is tensoring with a free module
 of rank one. -/
 theorem injective_H_T_map {L L' : ModuleCat.{u} R} (f : L ⟶ L') (hf : Function.Injective f.hom) :
     Function.Injective ((H R n n).map ((T R n (-(n : ℤ) - 1)).map f)).hom := by
@@ -81,7 +79,7 @@ theorem isZero_H_T_canonical_pred (q : ℕ) (hq : q + 1 = n) (L : ModuleCat.{u} 
   have hS : ((freeCoverShortComplex L).map (T R n (-(n : ℤ) - 1))).ShortExact :=
     (freeCoverShortComplex_shortExact L).map_of_exact _
   have hfree : IsZero ((H R n q).obj ((T R n (-(n : ℤ) - 1)).obj (freeCover L))) :=
-    isZero_H_T_canonical_freeCover R n q (by omega) L
+    isZero_H_T_canonical_freeCover R n q (by lia) L
   have hinj : Function.Injective ((H R n n).map
       ((T R n (-(n : ℤ) - 1)).map (kernel.ι (freeCoverπ L)))).hom :=
     injective_H_T_map R n _ ((ModuleCat.mono_iff_injective _).1 inferInstance)
@@ -91,27 +89,27 @@ theorem isZero_H_T_canonical_pred (q : ℕ) (hq : q + 1 = n) (L : ModuleCat.{u} 
     apply (show Function.Injective ((E.functor (q + 1)).map
       ((freeCoverShortComplex L).map (T R n (-(n : ℤ) - 1))).f).hom by
         subst hq; exact hinj)
-    have := congrArg (fun φ => φ.hom x) hz
+    have := congrArg (fun φ ↦ φ.hom x) hz
     simpa using this
   exact (E.exact_δ₁ hS q).isZero_X₂ (hfree.eq_of_src _ _) hδ
 
-/-- **The canonical twist with coefficients has no cohomology below the top degree.** -/
+/-- The canonical twist with coefficients has no cohomology below the top degree. -/
 theorem isZero_H_T_canonical_of_lt (q : ℕ) (hq : q < n) (L : ModuleCat.{u} R) :
     IsZero ((H R n q).obj ((T R n (-(n : ℤ) - 1)).obj L)) := by
   have key : ∀ m q : ℕ, q + 1 + m = n → ∀ L : ModuleCat.{u} R,
       IsZero ((H R n q).obj ((T R n (-(n : ℤ) - 1)).obj L)) := by
     intro m
     induction m with
-    | zero => intro q hq L; exact isZero_H_T_canonical_pred R n q (by omega) L
+    | zero => intro q hq L; exact isZero_H_T_canonical_pred R n q (by lia) L
     | succ m ih =>
       intro q hq L
       exact isZero_of_isZero_free_of_isZero_succ
         (DCAG.Cohomology.FormalFunctions.cohomologyDeltaFunctor (P R n)) _ q
-        (fun L' => isZero_H_T_canonical_freeCover R n q (by omega) L')
-        (fun L' => ih (q + 1) (by omega) L') L
-  exact key (n - 1 - q) q (by omega) L
+        (fun L' ↦ isZero_H_T_canonical_freeCover R n q (by lia) L')
+        (fun L' ↦ ih (q + 1) (by lia) L') L
+  exact key (n - 1 - q) q (by lia) L
 
-/-- **The canonical twist with coefficients has no cohomology above the top degree**, the
+/-- The canonical twist with coefficients has no cohomology above the top degree, the
 quasi-coherent cohomology of `ℙⁿ_R` vanishing above degree `n`. -/
 theorem isZero_H_T_canonical_of_gt (q : ℕ) (hq : n < q) (L : ModuleCat.{u} R) :
     IsZero ((H R n q).obj ((T R n (-(n : ℤ) - 1)).obj L)) := by

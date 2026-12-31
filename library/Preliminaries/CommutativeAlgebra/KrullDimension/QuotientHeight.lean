@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/QuotientHeight.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -35,5 +35,3 @@ lemma ringKrullDim_quotient_eq_height_map_maximalIdeal {S : Type*} [CommRing S]
     maximalIdeal_height_eq_ringKrullDim]
 
 end IsLocalRing
-
-end

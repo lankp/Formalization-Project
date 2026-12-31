@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Birational/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,37 +14,14 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Birational morphisms of schemes
 
-A morphism of schemes is *birational* when it induces a bijection between the generic points
-of the irreducible components of its source and those of its target, and an isomorphism on the
-local ring at each of those points of the source.
-
-Birationality of two *schemes*, rather than of a morphism, is the subject of
-`StacksFrontier.AlgebraicGeometry.Birational.IrreducibleDominantRat`, which defines it as Stacks
-does (Tag 0A20), by isomorphism in the category of irreducible schemes and dominant rational
-maps, and proves it equivalent to the library's `AlgebraicGeometry.Scheme.Birational` and
-`AlgebraicGeometry.Scheme.BirationalOver` (an isomorphism between dense open subschemes,
-compatible with the structure morphisms over a base).
+A morphism of schemes is *birational* if it induces a bijection from the generic points of the
+irreducible components of its source to those of its target, and an isomorphism on the local ring at
+each of these points of the source. The definition of the Stacks Project assumes that both schemes
+have finitely many irreducible components.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsBirational`: birationality of a morphism of schemes.
-
-## Main results
-
-* `AlgebraicGeometry.isBirational_iff`, `AlgebraicGeometry.IsBirational.bijOn`,
-  `AlgebraicGeometry.IsBirational.isIso_stalkMap` and
-  `AlgebraicGeometry.isBirational_of_bijOn_of_isIso_stalkMap` unfold the definition in both
-  directions.
-
-## Implementation notes
-
-The generic points of the irreducible components of a space form the set `genericPoints`, so
-the bijection in the definition is `Set.BijOn` for the underlying map of points. The condition
-on local rings is `CategoryTheory.IsIso` for the induced map of stalks.
-
-The source assumes that both schemes have finitely many irreducible components. Neither
-condition in the definition uses that finiteness, so the predicate is defined for arbitrary
-schemes; under the source's hypotheses it is exactly the stated notion.
+* `AlgebraicGeometry.IsBirational`: a morphism of schemes is birational.
 
 ## References
 
@@ -59,11 +37,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is **birational** if it induces a bijection on the generic points of
-irreducible components and an isomorphism on the local rings at every such point of its source.
-
-This definition is meaningful without the finiteness hypotheses on the sets of irreducible
-components imposed in [Stacks Project, Tag 01RO]. -/
+/-- A morphism of schemes is birational if it induces a bijection on the generic points of the
+irreducible components and an isomorphism on the local ring at each such point of the source. The
+Stacks Project assumes that both schemes have finitely many irreducible components. -/
 @[stacks 01RO, ega "I 2.2.9", ega "IV 6.15.4" "finitely many comps", ega "I 6.5.5"]
 def IsBirational {X Y : Scheme.{u}} (f : X ⟶ Y) : Prop :=
   Set.BijOn f (genericPoints X) (genericPoints Y) ∧

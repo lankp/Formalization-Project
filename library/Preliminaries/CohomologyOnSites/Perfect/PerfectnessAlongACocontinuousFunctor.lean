@@ -2,11 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/PerfectnessAlongACocontinuousFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.BoundedLocalApproximationsGeneral
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureAnySite
 public import Preliminaries.CohomologyOnSites.Perfect.LocalNatureGeneral
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectnessAlongAnExactFunctor
@@ -121,7 +122,7 @@ theorem hasStrictlyPerfectDerivedModel_of_hom
       oV.mapDerivedCategory.obj E :=
     (oV.mapDerivedCategoryFactors.app K).symm ≪≫ oV.mapDerivedCategory.mapIso eK
   refine ⟨(Om.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
-    DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general R k hP, ⟨?_⟩⟩
+    SheafOfModules.isStrictlyPerfect_overMap R k hP, ⟨?_⟩⟩
   exact (Om.mapDerivedCategoryFactors.app P).symm ≪≫ Om.mapDerivedCategory.mapIso (e ≪≫ rA.symm) ≪≫
     Om.mapDerivedCategoryFactors.app _ ≪≫
     DerivedCategory.Q.mapIso ((DCAG.SheafOfModules.overFunctorMapComplexIso R k).app K) ≪≫ rV

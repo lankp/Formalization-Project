@@ -2,84 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/ReasonableEtaleCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
-public import Mathlib.AlgebraicGeometry.Artinian
-public import Mathlib.AlgebraicGeometry.Cover.Open
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import Mathlib.RingTheory.Localization.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFiniteUniversallyBounded
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBounded
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.UniversallyBoundedBaseChange
-public import SchemeTheory.ConstructionsOfSchemes.SigmaPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
+public import Preliminaries.SitesAndSheaves.UliftYonedaCoproduct
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteCoproduct
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.UniversallyBoundedFibresDescent
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.UniversallyBoundedFibresOpenCover
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FiniteCoproduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineAtlas
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Glueing.FppfCovering
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
-public import Preliminaries.SitesAndSheaves.Representable.CoproductYonedaDesc
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSiteObject
+public import SchemeTheory.ConstructionsOfSchemes.SigmaPoints
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFiniteUniversallyBounded
 
 /-!
-# Reasonableness and jointly surjective bounded étale covers
+# Reasonable algebraic spaces and étale covers with bounded fibres
 
-Stacks 03JT says that two conditions on an algebraic space `X` over a scheme `S` are
-equivalent: `(1)` there is a jointly surjective family of étale scheme charts of `X`, each with
-universally bounded fibres, and `(2)` every étale chart of `X` by an affine scheme has
-universally bounded fibres. Condition `(2)` is
-`AlgebraicGeometry.Space.IsReasonableSpace`, the formulation of reasonableness the library
-carries. This file proves both implications and records the equivalence.
-
-For `(2) ⇒ (1)`: an algebraic space has an étale chart whose source is a disjoint union of
-affine schemes, by Stacks 03FX; the affine summands then form a jointly surjective family of
-affine étale charts, and `(2)` bounds the fibres of each of them.
-
-For `(1) ⇒ (2)`: let `ψ : U ⟶ X` be an étale chart with `U` affine. Each fibre product
-`U ×_X U_i` is represented by an object of the site whose two projections are étale, and the
-projections to `U` are jointly surjective on points because the family is. An affine open `W`
-of `U ×_X U_i` is quasi-compact, so the fibres of `W ⟶ U_i` are universally bounded by
-Stacks 03JA, and Stacks 03JM composes that bound with the one for `U_i ⟶ X`. Finitely many
-such `W` cover `U` because `U` is quasi-compact; the fibres of their coproduct over `X` are
-bounded because bounded fibres are detected on the summands of a coproduct, and the coproduct
-maps onto `U` by a surjective flat morphism, so the bound descends by Stacks 03JP.
+An algebraic space `X` over a scheme `S` is reasonable if every étale morphism `U ⟶ X` from an
+affine scheme has universally bounded fibres. It suffices that there is one jointly surjective
+family of étale morphisms from schemes with universally bounded fibres.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.exists_boundedEtaleCover_of_isReasonableSpace` and
-  `AlgebraicGeometry.Space.isReasonableSpace_of_boundedEtaleCover`: its two implications. The
-  first produces a family of charts by *affine* schemes, which is more than condition `(1)`
-  asks for and is what a client needing an affine chart uses.
+  `AlgebraicGeometry.Space.isReasonableSpace_of_boundedEtaleCover`: the two implications
+* `AlgebraicGeometry.Space.hasUniversallyBoundedFibers_yoneda_map_of_etale`: an étale morphism from
+  a quasi-compact scheme to a scheme has universally bounded fibres
+* `AlgebraicGeometry.Space.isLocallySurjective_sigmaDesc_yoneda_map_comp`: a locally surjective
+  morphism from a scheme stays jointly locally surjective on an open cover of the scheme
 
 ## Implementation notes
 
-Joint surjectivity is local surjectivity of the induced morphism out of the coproduct of the
-representable presheaves, as in `AlgebraicGeometry.Space.IsVeryReasonableSpace`. In `(2) ⇒ (1)`
-the coproduct morphism of the family factors as the coproduct morphism of the summand
-inclusions followed by the chart, and local surjectivity holds for each factor: for the summand
-inclusions because a jointly surjective family of open immersions is a Zariski, hence fppf,
-covering (Stacks 00WT), and for the chart because it is surjective and étale after every
-representable base change.
-
-In `(1) ⇒ (2)` the two notions of universally bounded fibres have to be interchanged, since
-Stacks 03JA concludes in the form of Stacks 03J4 for a morphism of schemes while Stacks 03JM
-consumes the form of Stacks 03JL for a morphism to a presheaf; they agree for a morphism of
-the site by `AlgebraicGeometry.Space.hasUniversallyBoundedFibers_yoneda_map_iff`.
+A family `U_i ⟶ X` is jointly surjective if `∐ U_i ⟶ X` is locally surjective for the fppf topology.
 
 ## References
 
 * [Stacks Project, Tag 00WT](https://stacks.math.columbia.edu/tag/00WT)
 * [Stacks Project, Tag 03FX](https://stacks.math.columbia.edu/tag/03FX)
 * [Stacks Project, Tag 03JA](https://stacks.math.columbia.edu/tag/03JA)
-* [Stacks Project, Tag 03JL](https://stacks.math.columbia.edu/tag/03JL)
-* [Stacks Project, Tag 03JM](https://stacks.math.columbia.edu/tag/03JM)
-* [Stacks Project, Tag 03JP](https://stacks.math.columbia.edu/tag/03JP)
 * [Stacks Project, Tag 03JT](https://stacks.math.columbia.edu/tag/03JT)
 -/
 @[expose] public section
@@ -92,12 +58,28 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The implication (2) ⇒ (1) of Stacks 03JT. A reasonable algebraic space over `S` — one all
-of whose étale charts by affine schemes have universally bounded fibres — has a jointly
-surjective family of étale charts by affine schemes with universally bounded fibres.
+/-- Let `f : h_U ⟶ X` be locally surjective and `W_i` an open cover of the scheme `U`. Then the
+family of the morphisms `h_{W_i} ⟶ X` is jointly locally surjective. -/
+theorem isLocallySurjective_sigmaDesc_yoneda_map_comp {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {U : BigFppfOver B S hS}
+    {I : Type u} (W : I → BigFppfOver B S hS) (j : ∀ i, W i ⟶ U)
+    (hopen : ∀ i, _root_.AlgebraicGeometry.IsOpenImmersion
+      ((BigFppfOver.toScheme B S hS).map (j i)))
+    (hsurj : ∀ x : (BigFppfOver.toScheme B S hS).obj U, ∃ (i : I)
+      (y : (BigFppfOver.toScheme B S hS).obj (W i)),
+      (BigFppfOver.toScheme B S hS).map (j i) y = x)
+    {f : yoneda.obj U ⟶ X} (hf : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f) :
+    Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
+      (Sigma.desc fun i ↦ yoneda.map (j i) ≫ f) := by
+  have := isLocallySurjective_coprodYonedaDesc _ W U j
+    (generate_ofArrows_mem_topology_of_openCover B S hS W j hopen hsurj)
+  have h : (Sigma.desc fun i ↦ yoneda.map (j i) ≫ f) = coprodYonedaDesc W U j ≫ f :=
+    Sigma.hom_ext _ _ fun i ↦ by simp [coprodYonedaDesc]
+  rw [h]
+  exact Presheaf.isLocallySurjective_comp _ _ _
 
-The family is the one of Stacks 03FX: an étale chart of the space whose source is a disjoint
-union of affine schemes, taken summand by summand. -/
+/-- A reasonable algebraic space has a jointly surjective family of étale morphisms from affine
+schemes with universally bounded fibres: (2) implies (1) in [Stacks, Tag 03JT]. -/
 theorem exists_boundedEtaleCover_of_isReasonableSpace
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     (h : IsReasonableSpace B S hS X) :
@@ -110,43 +92,108 @@ theorem exists_boundedEtaleCover_of_isReasonableSpace
         HasUniversallyBoundedFibers B S hS (U i) (φ i) := by
   obtain ⟨U, f, I, W, j, e, hfS, hfE, hWaff, hje, hjimm, hjetale, -⟩ :=
     IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X hX
-  refine ⟨I, W, fun i ↦ yoneda.map (j i) ≫ f, ?_, fun i ↦ ⟨hWaff i, hjetale i,
-    h (W i) (hWaff i) _ (hjetale i)⟩⟩
-  have hsurj : ∀ x : (BigFppfOver.toScheme B S hS).obj U,
-      ∃ (i : I) (y : (BigFppfOver.toScheme B S hS).obj (W i)),
-        ((BigFppfOver.toScheme B S hS).map (j i)).base y = x := by
-    intro x
-    obtain ⟨i, y, hy⟩ :=
-      exists_sigmaι_eq (fun i ↦ (BigFppfOver.toScheme B S hS).obj (W i)) (e.inv.base x)
-    refine ⟨i, y, ?_⟩
-    rw [← hje i, Scheme.Hom.comp_apply, hy, ← Scheme.Hom.comp_apply, e.inv_hom_id]
-    rfl
-  have hcover : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
-      (coprodYonedaDesc W U j) :=
-    isLocallySurjective_coprodYonedaDesc _ W U j
-      (generate_ofArrows_mem_topology_of_openCover B S hS W j hjimm hsurj)
-  have hchart : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f :=
-    isLocallySurjective_of_surjective_etale B S hS f hfS hfE
-  have hdesc : (Sigma.desc fun i ↦ yoneda.map (j i) ≫ f) = coprodYonedaDesc W U j ≫ f := by
-    refine Sigma.hom_ext _ _ fun i ↦ ?_
-    rw [Sigma.ι_comp_desc, coprodYonedaDesc, ← Category.assoc, Sigma.ι_comp_desc]
-  rw [hdesc]
-  exact Presheaf.isLocallySurjective_comp _ _ _
+  refine ⟨I, W, fun i ↦ yoneda.map (j i) ≫ f,
+    isLocallySurjective_sigmaDesc_yoneda_map_comp B S hS W j hjimm (fun x ↦ ?_)
+      (isLocallySurjective_of_surjective_etale B S hS f hfS hfE),
+    fun i ↦ ⟨hWaff i, hjetale i, h (W i) (hWaff i) _ (hjetale i)⟩⟩
+  obtain ⟨i, y, hy⟩ :=
+    exists_sigmaι_eq (fun i ↦ (BigFppfOver.toScheme B S hS).obj (W i)) (e.inv x)
+  exact ⟨i, y, by rw [← hje i, Scheme.Hom.comp_apply, hy, Scheme.inv_hom_apply]⟩
 
-/-- **Stacks 03JT, the implication (1) ⇒ (2).** If an algebraic space over `S` carries a jointly
-surjective family of étale charts by schemes whose fibres are universally bounded, then every
-étale chart of it by an affine scheme has universally bounded fibres.
+/-- An étale morphism of schemes `W ⟶ V` over `S` with `W` quasi-compact has universally bounded
+fibres. -/
+theorem hasUniversallyBoundedFibers_yoneda_map_of_etale {W V : BigFppfOver B S hS} (f : W ⟶ V)
+    [Etale ((BigFppfOver.toScheme B S hS).map f)]
+    [CompactSpace ((BigFppfOver.toScheme B S hS).obj W)] :
+    HasUniversallyBoundedFibers B S hS W (yoneda.map f) := by
+  obtain ⟨_, _⟩ := locallyQuasiFinite_of_etale ((BigFppfOver.toScheme B S hS).map f)
+  obtain ⟨N, hN⟩ :=
+    hasUniversallyBoundedFibers_of_locallyQuasiFinite ((BigFppfOver.toScheme B S hS).map f)
+  exact hasUniversallyBoundedFibers_yoneda_map_of_boundsFiberDegrees B S hS _ N hN
 
-Let `ψ : U ⟶ X` be an étale chart with `U` affine. Each fibre product `U ×_X U_i` is
-represented by an object of the site whose two projections are étale, and the projections to
-`U` are jointly surjective on points because the family is. Around a point of `U ×_X U_i` over
-a given point of `U` choose an affine open `W`; then `W ⟶ U_i` is locally quasi-finite and of
-finite type with quasi-compact source, so its fibres are universally bounded by Stacks 03JA,
-and Stacks 03JM composes that bound with the bound for `U_i ⟶ X` to bound the fibres of
-`W ⟶ X`. Finitely many such `W` suffice because `U` is quasi-compact; the fibres of their
-coproduct over `X` are bounded because bounded fibres are detected on the summands, and the
-coproduct maps onto `U` by a surjective flat morphism, so the bound descends to `ψ` by
-Stacks 03JP. -/
+/-- Let `U_i ⟶ X` be a jointly surjective family of étale morphisms with universally bounded fibres
+and `ψ : U ⟶ X` an étale morphism from a scheme. Every point of `U` is in the image of an étale
+morphism `W ⟶ U` such that the fibres of `W ⟶ X` are universally bounded. -/
+private theorem exists_etale_mem_range_hasUniversallyBoundedFibers
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {I : Type u} {Ui : I → BigFppfOver B S hS}
+    {φ : ∀ i, yoneda.obj (Ui i) ⟶ X}
+    (hloc : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (Sigma.desc φ))
+    (hetale : ∀ i,
+      (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf (φ i))
+    (hbnd : ∀ i, HasUniversallyBoundedFibers B S hS (Ui i) (φ i))
+    {U : BigFppfOver B S hS} {ψ : yoneda.obj U ⟶ X}
+    (hψ : (MorphismProperty.inverseImage
+      (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf ψ) (y : (BigFppfOver.toScheme B S hS).obj U) :
+    ∃ (W : BigFppfOver B S hS) (ρ : W ⟶ U), Etale ((BigFppfOver.toScheme B S hS).map ρ) ∧
+      y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ρ) ∧
+      HasUniversallyBoundedFibers B S hS W (yoneda.map ρ ≫ ψ) := by
+  obtain ⟨i, z, hz⟩ := exists_point_factor_of_cover B S hS _ _
+    (pullback_family_sieve_cover B S hS ψ Ui φ hloc hψ.rep) y
+  obtain ⟨O, hO, hzO, -⟩ := exists_isAffineOpen_mem_and_subset (x := z) (U := ⊤) trivial
+  have hsq := hψ.rep.isPullback' (φ i)
+  let ι := openSiteObjectHom B S hS (hψ.rep.pullback (φ i)) O
+  have : Etale ((BigFppfOver.toScheme B S hS).map ι) := inferInstanceAs (Etale O.ι)
+  have : Etale ((BigFppfOver.toScheme B S hS).map (hψ.rep.fst' (φ i))) :=
+    (hetale i).property ψ _ _ hsq.flip
+  have : Etale ((BigFppfOver.toScheme B S hS).map (hψ.rep.snd (φ i))) := hψ.property_snd (φ i)
+  refine ⟨_, ι ≫ hψ.rep.fst' (φ i), ?_, ?_, ?_⟩
+  · rw [Functor.map_comp]
+    infer_instance
+  · rw [Functor.map_comp, map_openSiteObjectHom]
+    exact ⟨⟨z, hzO⟩, hz⟩
+  · have : Etale ((BigFppfOver.toScheme B S hS).map (ι ≫ hψ.rep.snd (φ i))) := by
+      rw [Functor.map_comp]
+      infer_instance
+    have : IsAffine O.toScheme := hO
+    have : CompactSpace ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS _ O)) :=
+      inferInstanceAs (CompactSpace O.toScheme)
+    have h := hasUniversallyBoundedFibers_comp B S hS (ι ≫ hψ.rep.snd (φ i)) (φ i)
+      (hasUniversallyBoundedFibers_yoneda_map_of_etale B S hS _) (hbnd i)
+    rwa [Functor.map_comp, Category.assoc, ← hsq.w, ← Category.assoc, ← Functor.map_comp] at h
+
+/-- Let `W_l ⟶ U` be a finite jointly surjective family of étale morphisms of schemes and
+`ψ : U ⟶ X` a morphism to an algebraic space. If the fibres of `W_l ⟶ X` are universally bounded for
+every `l`, then so are the fibres of `ψ`. -/
+private theorem hasUniversallyBoundedFibers_of_finite_etale_cover
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X) {U : BigFppfOver B S hS}
+    {L : Type u} [Finite L] (W : L → BigFppfOver B S hS) (ρ : ∀ l, W l ⟶ U)
+    (hρ : ∀ l, Etale ((BigFppfOver.toScheme B S hS).map (ρ l)))
+    (hsurj : ∀ y, ∃ l, y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (ρ l)))
+    (ψ : yoneda.obj U ⟶ X)
+    (hbnd : ∀ l, HasUniversallyBoundedFibers B S hS (W l) (yoneda.map (ρ l) ≫ ψ)) :
+    HasUniversallyBoundedFibers B S hS U ψ := by
+  let F := BigFppfOver.toScheme B S hS
+  let j := BigFppfOver.sigmaIncl B S hS W
+  let p : BigFppfOver.sigmaObj B S hS W ⟶ U :=
+    Cofan.IsColimit.desc (BigFppfOver.isColimitSigmaCofan B S hS W) ρ
+  have hp (l : L) : j l ≫ p = ρ l :=
+    Cofan.IsColimit.fac (BigFppfOver.isColimitSigmaCofan B S hS W) ρ l
+  have hjopen (l : L) : _root_.AlgebraicGeometry.IsOpenImmersion (F.map (j l)) := by
+    rw [BigFppfOver.toScheme_map_sigmaIncl]
+    exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
+      (Sigma.ι (fun i ↦ F.obj (W i)) l))
+  have hjsurj (w : F.obj (BigFppfOver.sigmaObj B S hS W)) : ∃ l z, F.map (j l) z = w := by
+    obtain ⟨l, z, hz⟩ := exists_sigmaι_eq (fun l ↦ F.obj (W l)) w
+    exact ⟨l, z, by rwa [BigFppfOver.toScheme_map_sigmaIncl]⟩
+  have : IsZariskiLocalAtSource @Etale :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
+  have : Etale (F.map p) := by
+    refine IsZariskiLocalAtSource.of_openCover (P := @Etale)
+      (Scheme.Cover.mkOfCovers _ _ (fun l ↦ F.map (j l)) hjsurj hjopen) fun l ↦ ?_
+    exact (F.map_comp _ _).symm.trans (congrArg F.map (hp l)) ▸ hρ l
+  have : Surjective (F.map p) := ⟨fun y ↦ by
+    obtain ⟨l, x, hx⟩ := hsurj y
+    exact ⟨F.map (j l) x, by rwa [← Scheme.Hom.comp_apply, ← Functor.map_comp, hp]⟩⟩
+  refine hasUniversallyBoundedFibers_of_comp_of_surjective_flat B S hS hX p ψ
+    (hasUniversallyBoundedFibers_of_finite_openCover B S hS _
+      (hX.diagonal_representable.of_diag _) W j hjopen hjsurj fun l ↦ ?_)
+  rw [← Category.assoc, ← Functor.map_comp, hp]
+  exact hbnd l
+
+/-- An algebraic space with a jointly surjective family of étale morphisms from schemes with
+universally bounded fibres is reasonable: (1) implies (2) in [Stacks, Tag 03JT]. -/
 theorem isReasonableSpace_of_boundedEtaleCover
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X)
     {I : Type u} (Ui : I → BigFppfOver B S hS) (φ : ∀ i, yoneda.obj (Ui i) ⟶ X)
@@ -156,117 +203,16 @@ theorem isReasonableSpace_of_boundedEtaleCover
       (BigFppfOver.toScheme B S hS))) (φ i))
     (hbnd : ∀ i, HasUniversallyBoundedFibers B S hS (Ui i) (φ i)) :
     IsReasonableSpace B S hS X := by
-  classical
-  have hlas : IsZariskiLocalAtSource (@AlgebraicGeometry.Etale.{u}) :=
-    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
-  have hec : MorphismProperty.IsStableUnderComposition (@AlgebraicGeometry.Etale.{u}) :=
-    etale_isStableUnderComposition
-  intro U hUaff ψ hψ
-  have hsq : ∀ i, IsPullback (yoneda.map (hψ.rep.fst' (φ i)))
-      (yoneda.map (hψ.rep.snd (φ i))) ψ (φ i) := fun i ↦ hψ.rep.isPullback' (φ i)
-  -- Around every point of the chart, an affine open of a fibre product with a bound over `X`.
-  have key : ∀ y : (BigFppfOver.toScheme B S hS).obj U,
-      ∃ (W : BigFppfOver B S hS) (ρ : W ⟶ U),
-        Etale ((BigFppfOver.toScheme B S hS).map ρ) ∧
-        y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ρ).base ∧
-        HasUniversallyBoundedFibers B S hS W (yoneda.map ρ ≫ ψ) := by
-    intro y
-    obtain ⟨i, z, hz⟩ := exists_point_factor_of_cover B S hS
-      (fun i ↦ hψ.rep.pullback (φ i)) (fun i ↦ hψ.rep.fst' (φ i))
-      (pullback_family_sieve_cover B S hS ψ Ui φ hloc hψ.rep) y
-    obtain ⟨O, hOaff, hzO, -⟩ := exists_isAffineOpen_mem_and_subset
-      (X := (BigFppfOver.toScheme B S hS).obj (hψ.rep.pullback (φ i))) (x := z) (U := ⊤)
-      trivial
-    have hOa : IsAffine O.toScheme := hOaff
-    refine ⟨openObj B S hS (hψ.rep.pullback (φ i)) O,
-      openIncl B S hS (hψ.rep.pullback (φ i)) O ≫ hψ.rep.fst' (φ i), ?_, ?_, ?_⟩
-    · rw [Functor.map_comp, toScheme_map_openIncl]
-      exact MorphismProperty.comp_mem _ _ _ (inferInstanceAs (Etale O.ι))
-        ((hetale i).property ψ (yoneda.map (hψ.rep.snd (φ i))) (hψ.rep.fst' (φ i)) (hsq i).flip)
-    · rw [Functor.map_comp, toScheme_map_openIncl]
-      exact ⟨⟨z, hzO⟩, hz⟩
-    · have hWEt : Etale ((BigFppfOver.toScheme B S hS).map
-          (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫ hψ.rep.snd (φ i))) := by
-        rw [Functor.map_comp, toScheme_map_openIncl]
-        exact MorphismProperty.comp_mem _ _ _ (inferInstanceAs (Etale O.ι))
-          (hψ.property_snd (φ i))
-      obtain ⟨hft, hqf⟩ := locallyQuasiFinite_of_etale ((BigFppfOver.toScheme B S hS).map
-        (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫ hψ.rep.snd (φ i)))
-      have hcs : CompactSpace ((BigFppfOver.toScheme B S hS).obj
-          (openObj B S hS (hψ.rep.pullback (φ i)) O)) := by
-        rw [toScheme_obj_openObj]
-        infer_instance
-      obtain ⟨N, hN⟩ := hasUniversallyBoundedFibers_of_locallyQuasiFinite
-        ((BigFppfOver.toScheme B S hS).map
-          (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫ hψ.rep.snd (φ i)))
-      have h3 := hasUniversallyBoundedFibers_comp B S hS
-        (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫ hψ.rep.snd (φ i)) (φ i)
-        (hasUniversallyBoundedFibers_yoneda_map_of_boundsFiberDegrees B S hS _ N hN) (hbnd i)
-      have heq : yoneda.map (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫
-            hψ.rep.snd (φ i)) ≫ φ i =
-          yoneda.map (openIncl B S hS (hψ.rep.pullback (φ i)) O ≫
-            hψ.rep.fst' (φ i)) ≫ ψ := by
-        rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, (hsq i).w]
-      rwa [heq] at h3
-  choose W ρ hρEt hρmem hρbnd using key
-  -- Finitely many of them cover the affine, hence quasi-compact, chart.
-  have hUcs : CompactSpace ((BigFppfOver.toScheme B S hS).obj U) := by
-    have := hUaff
-    infer_instance
-  have hopen : ∀ y, IsOpen (Set.range ((BigFppfOver.toScheme B S hS).map (ρ y)).base) :=
-    fun y ↦ have := hρEt y
-      ((BigFppfOver.toScheme B S hS).map (ρ y)).isOpenMap.isOpen_range
-  obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover
-    (fun y ↦ Set.range ((BigFppfOver.toScheme B S hS).map (ρ y)).base)
-    fun y ↦ (hopen y).mem_nhds (hρmem y)
-  -- Their coproduct maps onto the chart by a surjective flat morphism.
-  set Wf : {y : (BigFppfOver.toScheme B S hS).obj U // y ∈ t} → BigFppfOver B S hS :=
-    fun l ↦ W l.1
-  set ρsig : BigFppfOver.sigmaObj B S hS Wf ⟶ U :=
-    Cofan.IsColimit.desc (BigFppfOver.isColimit_sigmaCofan B S hS Wf) fun l ↦ ρ l.1
-  have hfac : ∀ l, BigFppfOver.sigmaIncl B S hS Wf l ≫ ρsig = ρ l.1 := fun l ↦
-    Cofan.IsColimit.fac (BigFppfOver.isColimit_sigmaCofan B S hS Wf) (fun l ↦ ρ l.1) l
-  have hincopen : ∀ l, _root_.AlgebraicGeometry.IsOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l)) := by
-    intro l
-    rw [BigFppfOver.toScheme_map_sigmaIncl]
-    exact inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion
-      (Sigma.ι (fun i ↦ (BigFppfOver.toScheme B S hS).obj (Wf i)) l))
-  have hincsurj : ∀ w : (BigFppfOver.toScheme B S hS).obj (BigFppfOver.sigmaObj B S hS Wf),
-      ∃ (l : {y : (BigFppfOver.toScheme B S hS).obj U // y ∈ t})
-        (z : (BigFppfOver.toScheme B S hS).obj (Wf l)),
-        (BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l) z = w := by
-    intro w
-    obtain ⟨l, z, hzw⟩ :=
-      exists_sigmaι_eq (fun l ↦ (BigFppfOver.toScheme B S hS).obj (Wf l)) w
-    exact ⟨l, z, by rwa [BigFppfOver.toScheme_map_sigmaIncl]⟩
-  have hsigbnd : HasUniversallyBoundedFibers B S hS (BigFppfOver.sigmaObj B S hS Wf)
-      (yoneda.map ρsig ≫ ψ) := by
-    refine hasUniversallyBoundedFibers_of_finite_openCover B S hS _
-      (MorphismProperty.comp_mem _ _ _
-        (Functor.relativelyRepresentable.map yoneda ρsig) hψ.rep)
-      Wf (BigFppfOver.sigmaIncl B S hS Wf) hincopen hincsurj fun l ↦ ?_
-    rw [← Category.assoc, ← Functor.map_comp, hfac l]
-    exact hρbnd l.1
-  -- The coproduct maps onto the chart, étale and hence flat, so the bound descends.
-  let 𝒲 : ((BigFppfOver.toScheme B S hS).obj
-      (BigFppfOver.sigmaObj B S hS Wf)).OpenCover :=
-    Scheme.Cover.mkOfCovers _ (fun l ↦ (BigFppfOver.toScheme B S hS).obj (Wf l))
-      (fun l ↦ (BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l))
-      hincsurj fun l ↦ hincopen l
-  have hsigEt : Etale ((BigFppfOver.toScheme B S hS).map ρsig) := by
-    refine IsZariskiLocalAtSource.of_openCover (𝒰 := 𝒲) fun l ↦ ?_
-    change Etale ((BigFppfOver.toScheme B S hS).map (BigFppfOver.sigmaIncl B S hS Wf l) ≫
-      (BigFppfOver.toScheme B S hS).map ρsig)
-    rw [← Functor.map_comp, hfac l]
-    exact hρEt l.1
-  have hsigSurj : Surjective ((BigFppfOver.toScheme B S hS).map ρsig) := by
-    refine ⟨fun y ↦ ?_⟩
-    obtain ⟨l, hl, x, hx⟩ := Set.mem_iUnion₂.mp (ht.ge (Set.mem_univ y))
-    refine ⟨(BigFppfOver.toScheme B S hS).map
-      (BigFppfOver.sigmaIncl B S hS Wf ⟨l, hl⟩) x, ?_⟩
-    rwa [← Scheme.Hom.comp_apply, ← Functor.map_comp, hfac ⟨l, hl⟩]
-  exact hasUniversallyBoundedFibers_of_comp_of_surjective_flat B S hS hX ρsig ψ hsigbnd
+  intro U _ ψ hψ
+  choose W ρ hρ hmem hbdd using
+    exists_etale_mem_range_hasUniversallyBoundedFibers B S hS hloc hetale hbnd hψ
+  have hopen y : IsOpen (Set.range ((BigFppfOver.toScheme B S hS).map (ρ y))) :=
+    ((BigFppfOver.toScheme B S hS).map (ρ y)).isOpenMap.isOpen_range
+  obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover _ fun y ↦ (hopen y).mem_nhds (hmem y)
+  refine hasUniversallyBoundedFibers_of_finite_etale_cover B S hS hX (fun l : t ↦ W l)
+    (fun l ↦ ρ l) (fun l ↦ hρ l) (fun y ↦ ?_) ψ fun l ↦ hbdd l
+  obtain ⟨l, hl, hy⟩ := Set.mem_iUnion₂.1 (ht.ge (Set.mem_univ y))
+  exact ⟨⟨l, hl⟩, hy⟩
 
 end AlgebraicGeometry.Space
 

@@ -2,73 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Coherent/HomColimit/TensorSheafHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.Coherent.HomColimit.IdealPowTensorSmul
-public import SchemeTheory.PropertiesOfSchemes.Coherent.SheafHomQuasicoherent
+public import Mathlib.Algebra.Category.ModuleCat.Subobject
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
+public import SchemeTheory.CohomologyOfSchemes.ResolutionsAndBounds.IdealProductTensor
+public import SchemeTheory.PropertiesOfSchemes.Coherent.SheafHomQuasicoherent
 
 /-!
 # Morphisms out of a tensor product from morphisms into a sheaf Hom
 
-Let `X` be a scheme and let `A`, `G`, `F` be `𝒪_X`-modules.  A morphism
-`ψ : A ⟶ SheafHom_{𝒪_X}(G, F)` gives a morphism
-
-`A ⊗_{𝒪_X} G ⟶ F`
-
-sending a local pure tensor `a ⊗ g` to `ψ(a)(g)`. This file constructs that morphism and computes
-it on local pure tensors.
-
-The evaluation `SheafHom_{𝒪_X}(G, F) ⊗_{𝒪_X} G ⟶ F` of the tensor product of [Stacks, Tag 01CA] is
-the sheafification of the evaluation pairing `DCAG.SheafOfModules.evalPresheaf` of presheaves of
-modules, composed with the counit of the sheafification adjunction. Precomposing it with `ψ ⊗ 𝟙`
-gives the morphism out of `A ⊗_{𝒪_X} G`.
+A morphism `ψ : A ⟶ SheafHom(G, F)` of modules on a scheme `X` gives the morphism
+`A ⊗ G ⟶ F`, `a ⊗ g ↦ ψ(a)(g)`.
 
 ## Main definitions
 
-* `evalTensorPresheaf`: the evaluation pairing `SheafHom_{𝒪_X}(G, F) ⊗^{pre} G ⟶ F` of
-  presheaves of modules, at the spelling of the presheaf tensor product of [Stacks, Tag 01CB].
-* `evalTensorModules`: **the evaluation `SheafHom_{𝒪_X}(G, F) ⊗_{𝒪_X} G ⟶ F`** of
-  `𝒪_X`-modules.
-* `tensorHomToModule`: **the morphism `A ⊗_{𝒪_X} G ⟶ F` attached to a morphism
-  `ψ : A ⟶ SheafHom_{𝒪_X}(G, F)`.**
+* `DCAG.AlgebraicGeometry.InternalHomModules.evalTensorModules`: the evaluation
+  `SheafHom(G, F) ⊗ G ⟶ F`.
+* `DCAG.AlgebraicGeometry.InternalHomModules.tensorHomToModule`: the morphism `A ⊗ G ⟶ F` attached
+  to `ψ`.
 
 ## Main results
 
-* `evalTensorModules_app_toTensorSheafSection`: the evaluation on a local pure tensor,
-  `α ⊗ g ↦ α(g)`.
-* `tensorHomToModule_app_toTensorSheafSection`: **the morphism `A ⊗_{𝒪_X} G ⟶ F` on a local pure
-  tensor**, `a ⊗ g ↦ ψ(a)(g)`.
-
-## Implementation notes
-
-For `𝒪 = X.sheaf.obj` on the site of opens of a scheme, the source of
-`DCAG.SheafOfModules.evalPresheaf` agrees definitionally with
-`DCAG.SheafOfModules.TensorStalkRingedSpace.presheafTensor`.
-
-`evalTensorModules` is the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafification`
-(the one `sheafTensor` is built from) of the presheaf pairing, followed by
-`DCAG.SheafOfModules.sheafificationCounitIso`, the counit of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`; its action on sections is the
-naturality of the unit `DCAG.SheafOfModules.Tensor.unit_naturality_apply` followed by the right
-triangle identity.
+* `DCAG.AlgebraicGeometry.InternalHomModules.tensorHomToModule_app_toTensorSheafSection`: its value
+  on a local section `a ⊗ g`.
 
 ## References
 
 * [Stacks Project, Tag 01CN](https://stacks.math.columbia.edu/tag/01CN)
 * [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 03EM](https://stacks.math.columbia.edu/tag/03EM)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory Opposite AlgebraicGeometry TopologicalSpace
 open DCAG.AlgebraicGeometry.IdealProduct
 open DCAG.SheafOfModules
-
-noncomputable section
 
 universe u
 
@@ -76,25 +47,21 @@ namespace DCAG.AlgebraicGeometry.InternalHomModules
 
 variable {X : Scheme.{u}}
 
-/-- The evaluation pairing `SheafHom_{𝒪_X}(G, F) ⊗^{pre} G ⟶ F` of presheaves of modules, the
-tensor product being the pointwise one of [Stacks, Tag 01CB].  On sections it sends `α ⊗ g` to
-the value of `α` at `g`. -/
-public noncomputable def evalTensorPresheaf (G F : X.Modules) :
+/-- The evaluation `α ⊗ g ↦ α(g)` from the presheaf tensor product of `SheafHom(G, F)` and `G` to
+`F`. -/
+def evalTensorPresheaf (G F : X.Modules) :
     (PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) ((sheafHomModules G F).val)
       (G.val)) ⟶ F.val :=
   evalPresheaf X.sheaf.obj (structureSheafRing X.toRingedSpace).property G F
 
-/-- **The evaluation pairing `SheafHom_{𝒪_X}(G, F) ⊗_{𝒪_X} G ⟶ F`** of `𝒪_X`-modules on a
-scheme: the sheafification of the presheaf pairing followed by the counit of the sheafification
-adjunction. -/
-public noncomputable def evalTensorModules (G F : X.Modules) :
+/-- The evaluation `SheafHom(G, F) ⊗ G ⟶ F`. -/
+def evalTensorModules (G F : X.Modules) :
     tensorModules (sheafHomModules G F) G ⟶ F :=
   (Tensor.sheafification X.sheaf).map (evalTensorPresheaf G F) ≫
     (DCAG.SheafOfModules.sheafificationCounitIso X.sheaf F).hom
 
-/-- The counit of the sealed sheafification at an `𝒪_X`-module `F` undoes the sheafification unit
-on local sections of `F`: the right triangle identity of
-`DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction`. -/
+/-- The isomorphism of a sheaf of modules with its sheafification sends the image of a section to
+the section. -/
 private theorem sheafificationCounitIso_hom_unit_apply (F : X.Modules) (V : X.Opens)
     (x : F.val.obj (op V)) :
     (DCAG.SheafOfModules.sheafificationCounitIso X.sheaf F).hom.val.app (op V)
@@ -103,32 +70,27 @@ private theorem sheafificationCounitIso_hom_unit_apply (F : X.Modules) (V : X.Op
     x)).symm.trans (congrArg (fun k ↦ PresheafOfModules.Hom.app k (op V) x)
       ((Tensor.sheafificationForgetAdjunction X.sheaf).right_triangle_components F))
 
-/-- **The evaluation pairing on a local pure tensor**: `α ⊗ g` goes to the value of `α` at `g`,
-that is to the component of `α : G|_V ⟶ F|_V` at the terminal object of the slice site over `V`
-applied to `g`. -/
-public theorem evalTensorModules_app_toTensorSheafSection (G F : X.Modules) (V : X.Opens)
+/-- The evaluation sends a local section `α ⊗ g` to `α(g)`. -/
+theorem evalTensorModules_app_toTensorSheafSection (G F : X.Modules) (V : X.Opens)
     (α : Γ(sheafHomModules G F, V)) (g : Γ(G, V)) :
     (evalTensorModules G F).app V (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
-    X.toRingedSpace
-        (sheafHomModules G F) G (op V) (α ⊗ₜ[X.presheaf.obj (op V)] g))
+        X.toRingedSpace (sheafHomModules G F) G (op V) (α ⊗ₜ[X.presheaf.obj (op V)] g))
       = evalSection X.sheaf.obj G.val F.val (op V) α g :=
   (congrArg _ (Tensor.unit_naturality_apply (evalTensorPresheaf G F) (op V)
     (α ⊗ₜ[X.presheaf.obj (op V)] g))).trans (sheafificationCounitIso_hom_unit_apply F V _)
 
-/-- **The morphism `A ⊗_{𝒪_X} G ⟶ F` attached to a morphism `ψ : A ⟶ SheafHom_{𝒪_X}(G, F)`**,
-sending a local pure tensor `a ⊗ g` to `ψ(a)(g)`. -/
-public noncomputable def tensorHomToModule {A G F : X.Modules}
+/-- The morphism `A ⊗ G ⟶ F`, `a ⊗ g ↦ ψ(a)(g)`, attached to `ψ : A ⟶ SheafHom(G, F)`. -/
+def tensorHomToModule {A G F : X.Modules}
     (ψ : A ⟶ sheafHomModules G F) : tensorModules A G ⟶ F :=
   (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)).map
     (X := (A, G)) (Y := (sheafHomModules G F, G)) (ψ, 𝟙 G) ≫
     evalTensorModules G F
 
-/-- **The morphism `A ⊗_{𝒪_X} G ⟶ F` on a local pure tensor**: `a ⊗ g` goes to `ψ(a)(g)`. -/
-public theorem tensorHomToModule_app_toTensorSheafSection {A G F : X.Modules}
+/-- The morphism `A ⊗ G ⟶ F` attached to `ψ` sends a local section `a ⊗ g` to `ψ(a)(g)`. -/
+theorem tensorHomToModule_app_toTensorSheafSection {A G F : X.Modules}
     (ψ : A ⟶ sheafHomModules G F) (V : X.Opens) (a : Γ(A, V)) (g : Γ(G, V)) :
     (tensorHomToModule ψ).app V (DCAG.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
-    X.toRingedSpace A G (op V)
-        (a ⊗ₜ[X.presheaf.obj (op V)] g))
+        X.toRingedSpace A G (op V) (a ⊗ₜ[X.presheaf.obj (op V)] g))
       = evalSection X.sheaf.obj G.val F.val (op V) (ψ.app V a) g :=
   (congrArg (ConcreteCategory.hom ((evalTensorModules G F).app V))
     (DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap_app_toTensorSheafSection
@@ -136,7 +98,3 @@ public theorem tensorHomToModule_app_toTensorSheafSection {A G F : X.Modules}
     (evalTensorModules_app_toTensorSheafSection G F V (ψ.app V a) g)
 
 end DCAG.AlgebraicGeometry.InternalHomModules
-
-end
-
-end

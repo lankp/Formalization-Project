@@ -2,52 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ElementaryDistinguishedSquareCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ChartBranchCodimension
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsOfPullback
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineRefinement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModuleShriekSupport
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareLiftCounts
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductPullback
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductSheaf
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationSizeBounds
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.CoveringAlgebraic
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.Representable.Bootstrap.FlatRelationQuotient
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.EtaleChartGeneralizations
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquareSndLifts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.PointsOfFiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatOpenOnPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ValuativeCriteria
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasMorphismDescent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartPointLifts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Presentation.Points
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectEtaleLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleModuleShriekSupport
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SitesAndSheaves.GlobalSections
+public import Preliminaries.SitesAndSheaves.Localization.RelocalizeRestrictProduct
+public import Preliminaries.Topology.Noetherian.Image
+public import SchemeTheory.Divisors.ZeroSchemeExactSequence
+public import SchemeTheory.GroupoidSchemes.Modules.CoherentPullbackPushforward
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Chow.RelativeDimension
+public import SchemeTheory.Schemes.ClopenIdempotent
 
 /-!
 # The two members of an elementary distinguished square cover the space
 
-Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
-`S`.  Every point of `|X|` lies in `|U|` or in the image of `|V|`, and the étale charts of `U` and
-of `V`, composed into `X`, cover the final object of the small étale site of `X`.  Consequently
-perfectness of an object of `D(𝒪_X)` can be tested on `U` and on `V`.
+Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic spaces.  Then `|X|` is
+the union of `|U|` and the image of `|V|`, and an object of `D(𝒪_X)` is perfect if its restrictions
+to `U` and `V` are.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.SmallEtale.coversTop_of_jointlySurjective`: a family of étale charts
-  of an algebraic space whose images cover its points covers the final object of its small étale
-  site.
-* `AlgebraicGeometry.Space.mem_range_edsOpenHom_or_mem_range_edsEtaleHom`: the points of the two
-  members of an elementary distinguished square cover the points of the space.
-* `AlgebraicGeometry.Space.isPerfect_of_isPerfect_edsRestrict`: **an object of `D(𝒪_X)` whose
-  restrictions to `U` and to `V` are perfect is perfect.**
-
-## Implementation notes
-
-The covering is built exactly as in
-`AlgebraicGeometry.Space.SmallEtale.coversTop_of_isSurjective`, chart by chart: for an étale
-chart `W` of `X` and each member `c` of the family, the fibre product `c ×_X W` is representable,
-and its projection to `W` is étale.  Joint surjectivity of those projections is Stacks 03H4,
-`AlgebraicGeometry.Space.exists_point_of_isPullback_presheaf`, read through the comparison of the
-points of a representable presheaf with the points of its scheme,
-`AlgebraicGeometry.Space.pointsEquivScheme`.
+* `AlgebraicGeometry.Space.mem_range_edsOpenHom_or_mem_range_edsEtaleHom`
+* `AlgebraicGeometry.Space.isPerfect_of_isPerfect_edsRestrict`
 
 ## References
 
-* [Stacks Project, Tag 08GM](https://stacks.math.columbia.edu/tag/08GM)
 * [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
+* [Stacks Project, Tag 08GM](https://stacks.math.columbia.edu/tag/08GM)
 -/
 
 @[expose] public noncomputable section
@@ -60,46 +71,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A family of étale charts covering the points of an algebraic space covers the final object
-of its small étale site.**  For an étale chart `W` the fibre products of `W` with the members of
-the family are étale charts over `W` which map to members of the family; their projections to
-`W` are étale, and jointly surjective by Stacks 03H4. -/
-theorem SmallEtale.coversTop_of_jointlySurjective (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    {K : Type*} (c : K → SmallEtale B S hS F)
-    (hc : ∀ x : points B S hS F, ∃ k,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj (c k).1.left) (c k).1.hom)) :
-    (SmallEtale.topology B S hS F).CoversTop c := by
-  intro W
-  have hrep : ∀ k, yoneda.relativelyRepresentable (c k).1.hom := fun k => (c k).property.rep
-  let g := W.1.hom
-  let q : ∀ k, (hrep k).pullback g ⟶ W.1.left := fun k => (hrep k).snd g
-  let p : ∀ k, (hrep k).pullback g ⟶ (c k).1.left := fun k => (hrep k).fst' g
-  have hw : ∀ k, yoneda.map (p k) ≫ (c k).1.hom = yoneda.map (q k) ≫ g := by
-    intro k
-    simp only [p, q, Functor.relativelyRepresentable.map_fst']
-    exact (hrep k).w g
-  have hqEtale : ∀ k, Etale ((BigFppfOver.toScheme B S hS).map (q k)) := fun k =>
-    (c k).property.property g ((hrep k).fst g) ((hrep k).snd g) ((hrep k).isPullback g)
-  let Vc : K → SmallEtale B S hS F := fun k =>
-    ⟨CostructuredArrow.mk (yoneda.map (q k) ≫ W.1.hom),
-      etale_comp_of_scheme B S hS (q k) W.1.hom (hqEtale k) W.property⟩
-  let a : ∀ k, Vc k ⟶ W := fun k => ObjectProperty.homMk (CostructuredArrow.homMk (q k) rfl)
-  let b : ∀ k, Vc k ⟶ c k := fun k =>
-    ObjectProperty.homMk (CostructuredArrow.homMk (p k) (hw k))
-  have hcov : Sieve.ofArrows Vc a ∈ SmallEtale.topology B S hS F W := by
-    refine SmallEtale.ofArrows_mem_topology B S hS F Vc a ?_
-    refine (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).2 ⟨fun w => ?_, hqEtale⟩
-    obtain ⟨k, z, hz⟩ := hc (pointsMap B S hS (yoneda.obj W.1.left) g
-      ((pointsEquivScheme B S hS W.1.left).symm w))
-    obtain ⟨v, -, hv⟩ := exists_point_of_isPullback_presheaf B S hS ((hrep k).isPullback g) z
-      ((pointsEquivScheme B S hS W.1.left).symm w) hz
-    refine ⟨k, pointsEquivScheme B S hS _ v, ?_⟩
-    apply (pointsEquivScheme B S hS W.1.left).symm.injective
-    rw [← hv, ← ChartBranch.pointsEquivScheme_symm_pointsMap, Equiv.symm_apply_apply]
-    rfl
-  refine (SmallEtale.topology B S hS F).superset_covering ?_ hcov
-  rintro Z f ⟨T, h, _, ⟨k⟩, rfl⟩
-  exact ⟨k, ⟨h ≫ b k⟩⟩
 
 section Square
 
@@ -107,9 +78,7 @@ variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **The points of the two members of an elementary distinguished square cover the points of the
-space.**  A point outside `|U|` is the image of a geometric point which, lying over the closed
-complement, lifts along the étale morphism of the square. -/
+/-- Each point of `X` lies in the image of `|U|` or of `|V|`. -/
 theorem mem_range_edsOpenHom_or_mem_range_edsEtaleHom (x : points B S hS W.1) :
     x ∈ Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom) ∨
       x ∈ Set.range (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom) := by
@@ -118,12 +87,12 @@ theorem mem_range_edsOpenHom_or_mem_range_edsEtaleHom (x : points B S hS W.1) :
   · right
     obtain ⟨xb, rfl⟩ := exists_geometricRepresentative B S hS W.1 x
     let t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom xb :=
-      (unique_geometricPointLift_edsEtaleHom_of_notMem B S hS hsq xb hx).default
+      (uniqueGeometricPointLiftEdsEtaleHom B S hS hsq xb hx).default
     refine ⟨(liftGeometricPoint B S hS (edsEtaleHom B S hS hsq) t).image, ?_⟩
     rw [← geometricPointMap_image, geometricPointMap_liftGeometricPoint]
 
-/-- The étale chart of the ambient space obtained by composing a chart of one member of an
-elementary distinguished square into the space. -/
+/-- The étale charts of `X` that come from charts of the members `U` (`true`) and `V` (`false`) of
+an elementary distinguished square. -/
 abbrev edsChart (b : Bool) : SmallEtale B S hS W.1 :=
   match b with
   | true => (smallEtalePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)).obj
@@ -134,12 +103,10 @@ abbrev edsChart (b : Bool) : SmallEtale B S hS W.1 :=
       (exists_surjective_smallEtale_chart B S hS (edsEtale B S hS hsq).1
         (edsEtale B S hS hsq).2).choose
 
-/-- **Two charts of the members of an elementary distinguished square cover the space**: a chart
-of the open subspace surjective on points and a chart of the étale space surjective on points,
-both composed into the space. -/
+/-- The charts `edsChart` cover the final object of the small étale site of `X`. -/
 theorem coversTop_edsChart :
     (SmallEtale.topology B S hS W.1).CoversTop (edsChart B S hS hsq) := by
-  refine SmallEtale.coversTop_of_jointlySurjective B S hS W.1 _ fun x => ?_
+  refine SmallEtale.coversTop_of_forall_mem_range B S hS fun x ↦ ?_
   rcases mem_range_edsOpenHom_or_mem_range_edsEtaleHom B S hS hsq x with ⟨y, rfl⟩ | ⟨y, rfl⟩
   · obtain ⟨z, rfl⟩ := (exists_surjective_smallEtale_chart B S hS (edsOpen B S hS hsq).1
       (edsOpen B S hS hsq).2).choose_spec y
@@ -148,19 +115,18 @@ theorem coversTop_edsChart :
       (edsEtale B S hS hsq).2).choose_spec y
     exact ⟨false, z, congrFun (pointsMap_comp B S hS _ _ (edsEtaleHom B S hS hsq).hom) z⟩
 
-/-- The two members of an elementary distinguished square, the open subspace at `true` and the
-étale space at `false`. -/
+/-- The members of an elementary distinguished square: the open subspace at `true`, the étale space
+at `false`. -/
 abbrev edsCoverMember : Bool → AlgebraicSpaces B S hS
   | true => edsOpen B S hS hsq
   | false => edsEtale B S hS hsq
 
-/-- The morphisms from the two members of an elementary distinguished square to the space. -/
+/-- The morphisms from the members of an elementary distinguished square to the space. -/
 abbrev edsCoverMemberHom : (b : Bool) → edsCoverMember B S hS hsq b ⟶ W
   | true => edsOpenHom B S hS hsq
   | false => edsEtaleHom B S hS hsq
 
-/-- The morphisms from the two members of an elementary distinguished square to the space are
-étale. -/
+/-- The morphisms from the members of an elementary distinguished square to the space are étale. -/
 theorem isEtale_edsCoverMemberHom : (b : Bool) → IsEtale B S hS (edsCoverMemberHom B S hS hsq b).hom
   | true => isEtale_edsOpenHom B S hS hsq
   | false => isEtale_edsEtaleHom B S hS hsq
@@ -169,12 +135,7 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
   smallEtaleRingedSite_hasSheafify smallEtaleRingedSite_wEqualsLocallyBijective
 
-/-- **Perfectness on an elementary distinguished square is tested on its two members.**  An
-object `E` of `D(𝒪_X)` whose restrictions to `U` and to `V` are perfect is perfect.
-
-This is `AlgebraicGeometry.Space.isPerfect_of_forall_isPerfect_etaleModulePullback` for the
-family of the two members, whose charts cover the space by
-`AlgebraicGeometry.Space.coversTop_edsChart`. -/
+/-- An object of `D(𝒪_X)` whose restrictions to `U` and to `V` are perfect is perfect. -/
 theorem isPerfect_of_isPerfect_edsRestrict (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
     (hU : (smallEtaleRingedSite B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2).IsPerfect
       ((etaleModulePullback B S hS (edsOpenHom B S hS hsq)
@@ -196,5 +157,3 @@ theorem isPerfect_of_isPerfect_edsRestrict (E : DerivedCategory (Modules.{u, u} 
 end Square
 
 end AlgebraicGeometry.Space
-
-end

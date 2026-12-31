@@ -2,117 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/ExtensionByZeroBaseChangeDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatResolvingDatum
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
-public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackFromTheStalkCriterion
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.KFlat.Iso
+public import Preliminaries.CohomologyOfSheaves.KFlat.PullbackOnRingedSpaces
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact
 
 /-!
 # Derived base change of extension by zero along a morphism of ringed spaces
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` be a morphism of ringed spaces, let `U` be an open subspace of
-`Y` and let `U' = f^{-1}U`.  Write `G_Y = j_{U,!}j_U^*` and `G_X = j_{U',!}j_{U'}^*` for the
-functors which cut a sheaf of modules down to the open subspace and extend it back by zero.
-Both are exact, so each induces a functor on derived categories, and the underived base change
-isomorphism `G_Y ⋙ f^* ≅ f^* ⋙ G_X` of
-`DCAG.Cohomology.ExtensionByZeroBaseChange.modulePullbackExtensionRestrictionIso` descends to
-an isomorphism
+Let `f : X ⟶ Y` be a morphism of ringed spaces, `U` an open subspace of `Y` and `U' = f^{-1} U`. The
+functors `j_{U,!} j_U^*` and `j_{U',!} j_{U'}^*` are exact and preserve K-flat complexes. Hence they
+commute with the derived pullback `Lf^*`.
 
-`D(G_Y) ⋙ Lf^* ≅ Lf^* ⋙ D(G_X)`
+## Main definitions
 
-of functors `D(𝒪_Y) ⟶ D(𝒪_X)`, with no flatness hypothesis on `f`.
-
-The single mathematical input is that `G_Y` preserves K-flatness, which is what makes
-`D(G_Y) ⋙ Lf^*` a left derived functor of `K(G_Y) ⋙ K(f^*)`: K-flatness is stalkwise
-(Stacks 06YB), the stalk complex of `G_Y K` agrees with that of `K` inside `U` and vanishes
-outside it, so stalkwise K-flatness transfers.
-
-## Derived-category model
-
-Every statement below mentioning a derived category sits at
-`CategoryTheory.HasDerivedCategory.standard`, seated as a local instance, which is the model
-the Stacks 0DI7 development uses.  It is *not* the locally small model
-`DCAG.Duality.derivedPullback` / `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` of
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`: the two models give equivalent but
-unequal categories, so nothing here says anything about that one.  The statements of part one
-(`kFlatComplex_extensionRestriction`, `isKFlat_extensionRestriction`) mention no derived
-category and are model-independent.
+* `DCAG.Cohomology.ExtensionByZeroBaseChangeDerived.derivedPullbackExtensionRestrictionIso`: the
+  isomorphism `D(j_{U,!} j_U^*) ⋙ Lf^* ≅ Lf^* ⋙ D(j_{U',!} j_{U'}^*)`.
 
 ## Main results
 
-* `DCAG.Cohomology.ExtensionByZeroBaseChangeDerived.kFlatComplex_extensionRestriction` and
-  `DCAG.Cohomology.ExtensionByZeroBaseChangeDerived.isKFlat_extensionRestriction`:
-  **`j_{U,!}j_U^*` preserves K-flat complexes**, on cochain complexes and on the unbounded
-  homotopy category respectively.
-* `DCAG.Cohomology.ExtensionByZeroBaseChangeDerived.derivedPullbackExtensionRestrictionIso`:
-  the derived base change isomorphism `D(G_Y) ⋙ Lf^* ≅ Lf^* ⋙ D(G_X)`.
-
-## Implementation notes
-
-*Where the two sides come from.*  `Lf^* ⋙ D(G_X)` is a left derived functor of
-`K(f^*) ⋙ D(G_X)` for formal reasons, by
-`CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_postcomp_of_resolutions`
-(`library/Preliminaries/Categories/Localization/LeftDerivedByResolutions.lean`, not Mathlib): a
-functor derived by resolutions stays derived after postcomposition.  `D(G_Y) ⋙ Lf^*` is a left
-derived functor of `K(G_Y) ⋙ K(f^*)` by
-`CategoryTheory.LeftDerivedByResolutions.isLeftDerivedFunctor_of_isIso_on_resolutions` in the
-same file, taken at the K-flat class, and *that* is where K-flatness of `G_Y K` is consumed:
-both its hypotheses — that the underived composite inverts the quasi-isomorphisms between
-K-flat complexes, and that its comparison is invertible on them — need `G_Y K` to be K-flat
-when `K` is.  The isomorphism is then `CategoryTheory.Functor.leftDerivedNatIso` at the
-underived base change, and its characterisation is
-`CategoryTheory.Functor.leftDerivedNatTrans_fac`.
-
-*What the compatibility says.*  The underived statement
-`DCAG.Cohomology.ExtensionByZeroBaseChange.modulePullbackExtensionRestrictionIso_hom_counit`
-pins the underived isomorphism down by the counits `j_!j^* ⟶ 𝟭`.  At the derived level the
-counits are replaced by the canonical comparisons `Q ⋙ L? ⟶ K(?)` of the two left derived
-functors, and `derivedPullbackExtensionRestrictionIso_hom_comparison` is the resulting
-characterisation: it pins the derived isomorphism down relative to the underived one, which is
-itself pinned down by the counits.  A statement about an induced counit
-`D(j_{U',!}j_{U'}^*) ⟶ 𝟭` is *not* proved here: no such transformation is constructed in this
-file.  This is not because `CategoryTheory.Functor.mapDerivedCategory` lacks an action on
-natural transformations; it has one — `CategoryTheory.NatTrans.mapDerivedCategory`
-(`Scheme/DerivedCategoriesOfSchemes/Approximation/OpenSubscheme.lean`, with its API in
-`library/Preliminaries/Categories/Localization/NatTransMapDerivedCategory.lean`).  Whoever wants the
-induced counit here has that action available; it is only the construction at this particular
-adjunction that is absent.
-
-*Exactness of restriction.*  `j^*` has adjoints on both sides — `j_! ⊣ j^* ⊣ j_*`
-(`ExtensionByZeroModules.openImmersionTriple`) — so it preserves all limits and all colimits.
-The two resulting instances are seated here because they are otherwise available only as a
-`private lemma`.
-
-*K-flatness spellings.*  `DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex` is
-`CochainComplex.KFlatBifunctor.KFlat` at the tensor product of sheaves of modules, while the
-stalk criterion `DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise` is stated for
-`DCAG.SheafOfModules.KFlat`; the two are the same proposition
-(`DCAG.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor` is `Iff.rfl`), and likewise
-`structureSheafRing Y` and `DCAG.SheafOfModules.Tensor.ringSheaf Y.sheaf`
-are equal by `rfl` but invisibly so.  Every crossing below therefore happens in term position,
-where the conversion check runs at default transparency, and never by `rw`.
-
-*No Stacks tag.*  There is no Stacks numbering for base change of `j_!` on a ringed space.
-Tag 03S6 is the small-étale-site statement and already sits on
-`AlgebraicGeometry.moduleExtensionByZeroBaseChangeIso`, Tag 08HA on
-`AlgebraicGeometry.Space.isIso_restrictExtensionByZeroMap` and Tag 00AB on
-`ExtensionByZeroModules.full_and_faithful_and_essImage_jShriek`.
+* `DCAG.Cohomology.ExtensionByZeroBaseChangeDerived.kFlatComplex_extensionRestriction`: the functor
+  `j_{U,!} j_U^*` preserves K-flat complexes.
 
 ## References
 
-* [Stacks Project, Tag 00AB](https://stacks.math.columbia.edu/tag/00AB)
-* [Stacks Project, Tag 064K](https://stacks.math.columbia.edu/tag/064K)
-* [Stacks Project, Tag 06XZ](https://stacks.math.columbia.edu/tag/06XZ)
 * [Stacks Project, Tag 06YB](https://stacks.math.columbia.edu/tag/06YB)
 * [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
 -/
@@ -126,25 +44,15 @@ open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
 universe u
 
--- `ExtensionByZeroModules.jStar_preservesFiniteLimits` and `jStar_preservesFiniteColimits`
--- used to be declared here. They are general facts about the adjoint triple `j_! ⊣ j^* ⊣ j_*`
--- that have nothing to do with base change, and they are now hosted once, at the same fully
--- qualified names, in the common ancestor
--- `Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact` (publicly imported
--- above), next to the corresponding `jShriek` instances.
 
 namespace DCAG.Cohomology.ExtensionByZeroBaseChangeDerived
 
-/-! ### A recognition principle for K-flatness of a complex of modules
+/-! ### K-flatness -/
 
-Transport of K-flatness along an isomorphism of complexes is the general fact
-`CochainComplex.KFlat.of_iso`, kept with `CochainComplex.KFlat` itself. -/
-
-/-- A cochain complex of modules all of whose terms are zero objects is K-flat: it is bounded
-above and its terms, being subsingletons, are free and hence flat, so Stacks 064K applies. -/
+/-- A complex of modules whose terms are zero is K-flat. -/
 theorem kFlat_of_forall_isZero {R : Type u} [CommRing R]
     (K : CochainComplex (ModuleCat.{u} R) ℤ) (h : ∀ i, IsZero (K.X i)) : K.KFlat := by
-  have hLE : K.IsStrictlyLE 0 := ⟨fun i _ => h i⟩
+  have hLE : K.IsStrictlyLE 0 := ⟨fun i _ ↦ h i⟩
   have hflat : ∀ n : ℤ, Module.Flat R (K.X n) := by
     intro n
     have : Subsingleton (K.X n) := by
@@ -167,8 +75,7 @@ def extensionRestrictionComplexCounit
   f i := (jShriekAdjunction W (structureSheafRing Y)).counit.app (K.X i)
   comm' i j _ := ((jShriekAdjunction W (structureSheafRing Y)).counit.naturality (K.d i j)).symm
 
-/-- Inside `W` the degreewise counit `j_{W,!}j_W^*K ⟶ K` is invertible on module stalks: the
-counit becomes invertible after `j_W^*`, hence on every stalk inside `W`. -/
+/-- The stalks of the counit `j_{W,!} j_W^* K ⟶ K` at the points of `W` are isomorphisms. -/
 lemma isIso_stalkMap_extensionRestrictionComplexCounit
     (K : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ)
     (x : Y.carrier) (hx : x ∈ W) (i : ℤ) :
@@ -187,14 +94,13 @@ def stalkComplexExtensionRestrictionIso
           (ComplexShape.up ℤ)).obj K) ≅
       AlgebraicGeometry.SheafOfModules.stalkComplex Y.sheaf x K :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun i => @asIso _ _ _ _ _ (isIso_stalkMap_extensionRestrictionComplexCounit W K x hx i))
-    (fun i j hij =>
+    (fun i ↦ @asIso _ _ _ _ _ (isIso_stalkMap_extensionRestrictionComplexCounit W K x hx i))
+    (fun i j hij ↦
       (((AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y)
         x).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (extensionRestrictionComplexCounit W K)).comm' i j hij)
 
-/-- Outside `W` every term of the stalk complex of `j_{W,!}j_W^*K` is a zero object, by
-Stacks 00AB. -/
+/-- Outside `W`, each term of the stalk complex of `j_{W,!} j_W^* K` is zero. -/
 lemma isZero_stalkObj_extensionRestriction
     (K : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ) (x : Y.carrier) (hx : x ∉ W)
     (i : ℤ) :
@@ -205,11 +111,7 @@ lemma isZero_stalkObj_extensionRestriction
     (isZero_stalk_jShriek W (structureSheafRing Y) ((jStar W (structureSheafRing Y)).obj (K.X i))
       x hx)
 
-/-- **Extension by zero of a restriction preserves K-flatness.**  If `K` is a K-flat complex
-of `𝒪_Y`-modules then so is `j_{W,!}j_W^*K`.
-
-K-flatness is stalkwise (Stacks 06YB), the stalk complex of `j_{W,!}j_W^*K` is that of `K` at a
-point of `W` and is degreewise zero elsewhere, and a degreewise zero complex is K-flat. -/
+/-- If `K` is a K-flat complex of `O_Y`-modules, then so is `j_{W,!} j_W^* K`. -/
 theorem kFlatComplex_extensionRestriction
     (K : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ)
     (hK : DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex Y K) :
@@ -220,14 +122,13 @@ theorem kFlatComplex_extensionRestriction
     (DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise Y.sheaf K).1 hK
   refine (DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise Y.sheaf _).2 ?_
   intro x
-  let := DCAG.StalkTensor.commRing_stalk_ringSheaf Y.sheaf x
+  let := DCAG.StalkTensor.commRingStalkRingSheaf Y.sheaf x
   by_cases hx : x ∈ W
   · exact CochainComplex.KFlat.of_iso (stalkComplexExtensionRestrictionIso W K x hx).symm (hst x)
-  · exact kFlat_of_forall_isZero _ fun i => isZero_stalkObj_extensionRestriction W K x hx i
+  · exact kFlat_of_forall_isZero _ fun i ↦ isZero_stalkObj_extensionRestriction W K x hx i
 
-/-- `kFlatComplex_extensionRestriction` as a statement about the K-flat class on the unbounded
-homotopy category: `K(j_{W,!}j_W^*)` preserves `DCAG.Cohomology.KFlatDerivedPullback.IsKFlat`.
-This is the form the resolving-class criterion for a left derived functor consumes. -/
+/-- The functor that `j_{W,!} j_W^*` induces on the unbounded homotopy category preserves K-flat
+objects. -/
 theorem isKFlat_extensionRestriction
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
     (hK : DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y K) :
@@ -271,10 +172,8 @@ lemma quasiIso_mapHomotopyCategory_extensionRestriction {Y : RingedSpace.{u, u}}
     (jStar U (structureSheafRing Y) ⋙
       jShriek U (structureSheafRing Y)).mapDerivedCategoryFactorsh s).1 h2
 
-/-- The underived base change isomorphism read on the homotopy category of `𝒪_Y`-modules:
-`K(j_{U,!}j_U^*) ⋙ K(f^*) ≅ K(f^*) ⋙ D(j_{U',!}j_{U'}^*)`, the target of the second factor
-being pushed past the localization `Q` by
-`CategoryTheory.Functor.mapDerivedCategoryFactorsh`. -/
+/-- The isomorphism of `K(j_{U,!} j_U^*) ⋙ K(f^*)` and `K(f^*) ⋙ D(j_{U',!} j_{U'}^*)` on the
+homotopy category of `O_Y`-modules, for the open subset `U' = f⁻¹(U)`. -/
 def extensionRestrictionHomotopyPullbackIso :
     (jStar U (structureSheafRing Y) ⋙ jShriek U (structureSheafRing Y)).mapHomotopyCategory
           (ComplexShape.up ℤ) ⋙
@@ -327,13 +226,8 @@ theorem derivedExtensionRestrictionPullbackComparison_app
             (ComplexShape.up ℤ)).obj K) := by
   simp [derivedExtensionRestrictionPullbackComparison]
 
-/-- **`D(j_{U,!}j_U^*) ⋙ Lf^*` is a left derived functor of `K(j_{U,!}j_U^*) ⋙ K(f^*)`.**
-
-This is the step that consumes preservation of K-flatness by `j_{U,!}j_U^*`, in both
-hypotheses of the resolving-class criterion: the underived composite inverts a
-quasi-isomorphism between K-flat complexes because `j_{U,!}j_U^*` carries it to a
-quasi-isomorphism between K-flat complexes, and the comparison is invertible on a K-flat
-complex because a K-flat complex computes `Lf^*`. -/
+/-- The composite `D(j_{U,!} j_U^*) ⋙ Lf^*` is a left derived functor of the composite of
+`j_{U,!} j_U^*` and `f^*` on homotopy categories. -/
 instance isLeftDerivedFunctor_derivedExtensionRestrictionPullback :
     ((jStar U (structureSheafRing Y) ⋙ jShriek U (structureSheafRing Y)).mapDerivedCategory ⋙
         derivedPullback f).IsLeftDerivedFunctor
@@ -343,12 +237,12 @@ instance isLeftDerivedFunctor_derivedExtensionRestrictionPullback :
   refine LeftDerivedByResolutions.isLeftDerivedFunctor_of_isIso_on_resolutions
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
     (DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y)
-    (fun N => by
+    (fun N ↦ by
       obtain ⟨K, hK, s, hs⟩ :=
         DCAG.Cohomology.KFlatDerivedPullback.hasResolutions_isKFlat Y N
       exact ⟨K, hK, s, hs⟩)
-    _ (fun {K M} s hs hK hM => ?_) DerivedCategory.Qh _
-    (derivedExtensionRestrictionPullbackComparison f U) (fun K hK => ?_)
+    _ (fun {K M} s hs hK hM ↦ ?_) DerivedCategory.Qh _
+    (derivedExtensionRestrictionPullbackComparison f U) (fun K hK ↦ ?_)
   · exact pullbackInvertsQuasiIso_isKFlat f _
       (quasiIso_mapHomotopyCategory_extensionRestriction U s hs)
       (isKFlat_extensionRestriction U K hK) (isKFlat_extensionRestriction U M hM)
@@ -375,10 +269,8 @@ def derivedPullbackExtensionRestrictionComparison :
   (Functor.associator DerivedCategory.Qh (derivedPullback f) _).inv ≫
     Functor.whiskerRight (derivedPullbackComparison f) _
 
-/-- **`Lf^* ⋙ D(j_{U',!}j_{U'}^*)` is a left derived functor of
-`K(f^*) ⋙ D(j_{U',!}j_{U'}^*)`.**  No new input: a functor derived by resolutions stays a
-derived functor after postcomposition with an arbitrary functor, and the K-flat complexes are
-a resolving datum for `f^*`. -/
+/-- The composite `Lf^* ⋙ D(j_{U',!} j_{U'}^*)` is a left derived functor of the composite of `f^*`
+and `j_{U',!} j_{U'}^*` on homotopy categories. -/
 instance isLeftDerivedFunctor_derivedPullbackExtensionRestriction :
     (derivedPullback f ⋙
         (jStar ((Opens.map f.hom.base).obj U) (structureSheafRing X) ⋙
@@ -389,21 +281,16 @@ instance isLeftDerivedFunctor_derivedPullbackExtensionRestriction :
   LeftDerivedByResolutions.isLeftDerivedFunctor_postcomp_of_resolutions
     (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing Y)) (ComplexShape.up ℤ))
     (DCAG.Cohomology.KFlatDerivedPullback.IsKFlat Y)
-    (fun N => by
+    (fun N ↦ by
       obtain ⟨K, hK, s, hs⟩ :=
         DCAG.Cohomology.KFlatDerivedPullback.hasResolutions_isKFlat Y N
       exact ⟨K, hK, s, hs⟩)
-    (pullbackOnHomotopy f) (fun s hs hK hM => pullbackInvertsQuasiIso_isKFlat f s hs hK hM)
+    (pullbackOnHomotopy f) (fun s hs hK hM ↦ pullbackInvertsQuasiIso_isKFlat f s hs hK hM)
     DerivedCategory.Qh (derivedPullback f) (derivedPullbackComparison f) _
 
-/-- **Derived base change for extension by zero of a restriction.**  For `f : X ⟶ Y` a
-morphism of ringed spaces, `U` an open subspace of `Y` and `U' = f^{-1}U`, there is an
-isomorphism of functors `D(𝒪_Y) ⟶ D(𝒪_X)`
-
-`D(j_{U,!}j_U^*) ⋙ Lf^* ≅ Lf^* ⋙ D(j_{U',!}j_{U'}^*)`,
-
-needing no flatness of `f`.  Both sides are left derived functors of the two sides of the
-underived base change isomorphism, so the universal property produces the isomorphism. -/
+/-- Let `f : X ⟶ Y` be a morphism of ringed spaces, `U` an open subspace of `Y` and `U' = f^{-1} U`.
+This is the isomorphism `D(j_{U,!} j_U^*) ⋙ Lf^* ≅ Lf^* ⋙ D(j_{U',!} j_{U'}^*)` of functors
+`D(O_Y) ⥤ D(O_X)`. -/
 def derivedPullbackExtensionRestrictionIso :
     (jStar U (structureSheafRing Y) ⋙ jShriek U (structureSheafRing Y)).mapDerivedCategory ⋙
         derivedPullback f ≅

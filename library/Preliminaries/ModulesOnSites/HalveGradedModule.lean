@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Algebra.Homology.HomologicalComplex
+public import Mathlib.Algebra.Ring.NegOnePow
 public import Preliminaries.ModulesOnSites.DoubleDegrees
 public import Preliminaries.ModulesOnSites.Sheaf.GradedFiniteType
 
@@ -182,6 +184,11 @@ def halve : GradedModule.{t, a, m} A where
     exact M.halveSMul_halveSMul_heq e rfl (add_assoc n i j) x y z
   smul_one n U x := by
     exact M.halveSMul_one_heq e rfl x
+
+/-- The piece of degree $n$ of `SheafOfModules.GradedModule.halve` is equal to
+$\mathcal{M}_{2n + e}$. -/
+@[simp]
+theorem halve_piece (n : ℤ) : (M.halve e).piece n = M.piece (2 * n + e) := rfl
 
 /-- The piece of degree $m$ of `SheafOfModules.GradedModule.halve` is $\mathcal{M}_{2m + e}$. -/
 def halvePieceIso (n : ℤ) : (M.halve e).piece n ≅ M.piece (2 * n + e) := Iso.refl _

@@ -2,34 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/FibrePowerValuativeLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ValuativeCriterion
-public import SchemeTheory.ChowHomologyAndChernClasses.Degrees.ProductOfPuncturedSchemes
+public import Mathlib.AlgebraicGeometry.Birational.Dominant
+public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
+public import Mathlib.Data.ENat.BigOperators
+public import Mathlib.FieldTheory.RatFunc.Degree
+public import Mathlib.NumberTheory.RamificationInertia.Inertia
+public import Mathlib.Tactic
+public import Preliminaries.Topology.Dimension.Codimension
+public import SchemeTheory.ChowHomologyAndChernClasses.ClopenDecomposition
+public import SchemeTheory.ChowHomologyAndChernClasses.CohenMacaulay
+public import SchemeTheory.ChowHomologyAndChernClasses.ComponentMultiplicity
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.ChowHomologyAndChernClasses.FieldSituation
+public import SchemeTheory.ChowHomologyAndChernClasses.GenericFibre
+public import SchemeTheory.ChowHomologyAndChernClasses.JacobsonDimension
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.ProductOverBase
+public import SchemeTheory.ChowHomologyAndChernClasses.SchemeTheoreticImage
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.ChowHomologyAndChernClasses.ZeroScheme.Pullback
+public import SchemeTheory.CohomologyOfSchemes.AffineBaseChangeIso.Reduction
+public import SchemeTheory.CohomologyOfSchemes.Variety.EulerChar.BaseChange
+public import SchemeTheory.Descent.EffectiveEpi.QuasicoherentSectionsEqualizer.GlobalSections
+public import SchemeTheory.Divisors.IdealOfClosedSubscheme.Basic
+public import SchemeTheory.Divisors.Meromorphic.MeromorphicSections
+public import SchemeTheory.Divisors.MeromorphicStalk.ModuleStalk
+public import SchemeTheory.EtaleMorphismsOfSchemes.NeighborhoodStalkFiber
+public import SchemeTheory.MoreOnMorphisms.BaseChangeFiberMap
+public import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.ResidueFieldMap
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.AffineAmbientMinimalPrimes.Basic
+public import SchemeTheory.MorphismsOfSchemes.AffinePushforwardStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.ConstructibleAssociatedPointsLocus
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
+public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.Basic
 public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
+public import SchemeTheory.MorphismsOfSchemes.RecoveryCatenary.Local
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.Schemes.Glueing.ProjectiveLinePoints
+public import SchemeTheory.Schemes.IdealSheafEqToHom
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Projections of a finite fibre power, and the valuative lift through them
-
-Each projection `DCAG.Chow.overProdπ` of a finite fibre product `DCAG.Chow.overProd` over a
-base of proper morphisms is proper, and a valuative square over a proper or H-projective
-morphism of schemes has a lift.
+# Finite fibre products of proper morphisms
 
 ## Main results
 
-* `AlgebraicGeometry.isProper_overProdπ`: each projection of a finite fibre product over a base
-  of proper morphisms is proper.
-* `AlgebraicGeometry.exists_valuativeLift_of_isProper`: a valuative square over a proper
-  morphism of schemes has a lift.
+* `AlgebraicGeometry.isProper_overProdπ`: the projections of a finite fibre product of proper
+  schemes are proper.
+* `AlgebraicGeometry.exists_valuativeLift_of_isProper`: the existence part of the valuative
+  criterion for a proper morphism.
 
 ## References
 
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 * [Stacks Project, Tag 01KF](https://stacks.math.columbia.edu/tag/01KF)
-* [Stacks Project, Tag 01WC](https://stacks.math.columbia.edu/tag/01WC)
 -/
 
 @[expose] public section
@@ -40,7 +76,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Each projection of a finite fibre product over a base of proper morphisms is proper. -/
+/-- The projections of a finite fibre product of proper schemes over `S` are proper. -/
 theorem isProper_overProdπ {S : Scheme.{u}} {n : ℕ} {Y : Fin n → Scheme.{u}}
     (g : ∀ i, Y i ⟶ S) [∀ i, IsProper (g i)] (i : Fin n) :
     IsProper (DCAG.Chow.overProdπ g i) := by
@@ -50,9 +86,8 @@ theorem isProper_overProdπ {S : Scheme.{u}} {n : ℕ} {Y : Fin n → Scheme.{u}
   have := hcomp
   exact IsProper.of_comp (DCAG.Chow.overProdπ g i) (g i)
 
-/-- A valuative square over a proper morphism of schemes has a lift. Let `R` be a valuation ring
-with fraction field `K`, and let a point `Spec K ⟶ X` and a point `Spec R ⟶ S` agree in `S`. If
-`f : X ⟶ S` is proper then the first point extends to `Spec R ⟶ X` over `S`. -/
+/-- Let `f : X ⟶ S` be proper and `R` a valuation ring with field of fractions `K`. A morphism `Spec
+K ⟶ X` over `Spec R ⟶ S` extends to `Spec R ⟶ X`. -/
 @[sga "7 X 1.12" "Direction"]
 theorem exists_valuativeLift_of_isProper {X S : Scheme.{u}} (f : X ⟶ S) [IsProper f]
     (R : Type u) [CommRing R] [IsDomain R] [ValuationRing R]

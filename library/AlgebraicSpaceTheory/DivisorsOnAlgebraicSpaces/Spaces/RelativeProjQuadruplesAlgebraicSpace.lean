@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjQuadruplesAlgebraicSpace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
@@ -12,79 +13,31 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 /-!
 # The functor of quadruples is an algebraic space
 
-In Situation 0849 let `X` be an algebraic space over a scheme `S`, `𝒜` a quasi-coherent graded
-`𝒪_X`-algebra and `F` the functor of quadruples of Stacks 084A.  Stacks 084B asserts that `F` is
-an algebraic space, that for every morphism `g : Z ⟶ X` from a scheme there is a canonical
-isomorphism `Proj_Z(g^*𝒜) = Z ×_X F`, and that it is compatible with further base change.
-
-This file deduces the three assertions from the restriction datum of the functor of quadruples,
-taken as an argument: given
-
-* the restrictions `f^*𝒜` of the graded algebra to the scheme points `f` of `X`, as graded algebra
-  data `Â` of Situation 01NN on the schemes of the test objects,
-* a restriction datum `ρ` over them (`AlgebraicGeometry.Space.GradedAlgebraRestriction`), and
-* the statement `hc` that each relative Proj `Proj_T(f^*𝒜)` is a scheme of the site,
-
-the functor `F` of Stacks 084A — on every test object the limit, over the quasi-compact test
-objects over it, of the unions of the classes of quadruples — takes values in `u`-small sets
-(`AlgebraicGeometry.Space.GradedAlgebraRestriction.small_limPoint`), its structure morphism to `X`
-is the base change of the relative Proj over every scheme point
-(`AlgebraicGeometry.Space.GradedAlgebraRestriction.relativeProjPoints`), and so it is an
-algebraic space (`AlgebraicGeometry.Space.GradedAlgebraRestriction.isAlgebraicSpace`).
+Let the relative Proj of `f^*𝒜` lie in the site for each point `f : T ⟶ X`.  Then the functor `F` of
+quadruples has values of the size of the site, `F ×_X Z` is the relative Proj of `g^*𝒜` for each
+point `g : Z ⟶ X`, and `F` is an algebraic space if `X` is one (Stacks 084B).
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleSpace`: **the functor `F` of
-  quadruples of Stacks 084A**, with values in `Type u`: the shrinking of
-  `AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleFunctor`, whose value on a test object
-  `T` is the limit over the quasi-compact test objects `W ⟶ T` of the unions
-  `AlgebraicGeometry.Space.GradedAlgebraPoints.F` and on a quasi-compact `T` is `F(T)` itself
-  (`AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleSpaceEquivF`); and
-  `AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleSpaceπ`, its morphism to `X`.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.relativeProjFunctor`: the functor `F` of
-  Stacks 084A, with values in `Type u`.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.relativeProjπ`: its morphism to `X`, sending
-  a quadruple `(d, f, ℒ, ψ)` to `f`.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.relativeProjPoints`: the second assertion of
-  Stacks 084B, as the datum `AlgebraicGeometry.Space.RelativeProjPoints`.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.relativeProjFunctor`: the functor `F`, by its
+  elements with their points of `X`.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleSpace`: the functor `F`, as a limit
+  over quasi-compact schemes.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleRelativeProjPoints`: the relative Proj
+  at each scheme point.
 
 ## Main results
 
-For the functor of quadruples of Stacks 084A, with `X` a sheaf:
-
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isPullback_projToQuadrupleSpace`: the second
-  assertion, `Proj_Z(g^*𝒜) = Z ×_X F`.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isAlgebraicSpace_quadrupleSpace`: the first
-  assertion.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.projToQuadrupleSpace_comp`, with
-  `...isPullback_projComparison`: the third assertion.
-
-For the auxiliary presentation `relativeProjFunctor`, which needs no sheaf condition on `X`:
-
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isPullback_projHom`: **the second assertion**,
-  `Proj_Z(g^*𝒜) = Z ×_X F`, as a cartesian square of presheaves.
-* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isPullback_projComparison`: **the third
-  assertion**: for `h : Z' ⟶ Z` the square comparing `Proj_{Z'}((g ∘ h)^*𝒜)` with
-  `Proj_Z(g^*𝒜)` is cartesian, i.e. `Proj_{Z'}((g ∘ h)^*𝒜) = Z' ×_Z Proj_Z(g^*𝒜)` compatibly
-  with the isomorphisms of the second assertion.
-
-## Implementation notes
-
-The functor of quadruples takes values in `Type (u + 1)`, a quadruple carrying a sheaf of modules,
-and the algebraic spaces of the site take values in `Type u`.  The second assertion makes its
-values `u`-small — over a `T`-point of `X` they are the sections of `Proj_T(f^*𝒜) ⟶ T` — so it is
-shrunk to `Type u` with `CategoryTheory.FunctorToTypes.shrink`.
-
-The source's proof of the first assertion is the reduction `084B(2) ⟹ 084B(1)` of Stacks 02WY,
-which is `AlgebraicGeometry.Space.RelativeProjPoints.isAlgebraicSpace`, and its third assertion is
-pullback pasting, `AlgebraicGeometry.Space.RelativeProjPoints.isPullback_fibreComparison`; both
-are applied here to the datum the second assertion produces.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isPullback_projHom`: `Proj_Z(g^*𝒜) = Z ×_X F`.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isPullback_projComparison`: compatibility with
+  base change.
+* `AlgebraicGeometry.Space.GradedAlgebraRestriction.isAlgebraicSpace_quadrupleSpace`: `F` is an
+  algebraic space.
 
 ## References
 
-* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 * [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
-* [Stacks Project, Tag 02WY](https://stacks.math.columbia.edu/tag/02WY)
+* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
 -/
 
 @[expose] public noncomputable section
@@ -110,47 +63,43 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     (hc : ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X),
       B.Contains (relativeProj (Â T f)).scheme)
 
-/-! ### Smallness -/
+/-! ### The size of the values -/
 
-/-- A point of `F(T)` over `f`, as a `T`-point of `Proj_T(f^*𝒜)`: the inverse of the bijection of
-the second assertion at the identity of `T`. -/
+/-- The morphism `T ⟶ Proj_T(f^*𝒜)` over `T` that belongs to an element of `F(T)` over `f`. -/
 def limPointToProj {T : BigFppfOver B S hS} (ξ : LimPoint ρ T) :
     Σ f : yoneda.obj T ⟶ X, (T ⟶ projObj Â f (hc T f)) :=
   ⟨ξ.point, (ρ.projEquiv ξ.point (hc T ξ.point) T).symm ⟨(𝟙 T, ξ), by
     rw [CategoryTheory.Functor.map_id, Category.id_comp]⟩⟩
 
-/-- The map `limPointToProj` from the points of `F(T)` to the `T`-points of the relative Proj is
-injective. -/
+/-- The map `limPointToProj` is injective. -/
 theorem limPointToProj_injective (T : BigFppfOver B S hS) :
     Function.Injective (ρ.limPointToProj hc (T := T)) := by
   intro ξ η h
   have h1 : ∀ ζ : LimPoint ρ T, (ρ.projEquiv (ρ.limPointToProj hc ζ).1 (hc T _) T
-      (ρ.limPointToProj hc ζ).2).1.2 = ζ := fun ζ =>
-    congrArg (fun p => p.1.2) (Equiv.apply_symm_apply (ρ.projEquiv ζ.point (hc T ζ.point) T) _)
+      (ρ.limPointToProj hc ζ).2).1.2 = ζ := fun ζ ↦
+    congrArg (fun p ↦ p.1.2) (Equiv.apply_symm_apply (ρ.projEquiv ζ.point (hc T ζ.point) T) _)
   rw [← h1 ξ, ← h1 η, h]
 
 include hc in
-/-- **The values of the functor of quadruples are `u`-small**: a point of `F(T)` over a `T`-point
-`f` of `X` is a `T`-point of `Proj_T(f^*𝒜)`, by the second assertion. -/
+/-- The values of the functor of quadruples are `u`-small. -/
 theorem small_limPoint (T : BigFppfOver B S hS) : Small.{u} (LimPoint ρ T) := by
   have : Small.{u} (yoneda.obj T ⟶ X) := small_of_injective yonedaEquiv.injective
   exact small_of_injective (ρ.limPointToProj_injective hc T)
 
-/-! ### The functor of quadruples as a presheaf of `u`-small sets -/
+/-! ### The functor with values in `Type u` -/
 
-/-- **Stacks 084A: the functor of quadruples**, with values in `Type u`. -/
+/-- The functor of quadruples with values in `Type u`. -/
 def relativeProjFunctor : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u :=
-  haveI : FunctorToTypes.Small.{u} ρ.limFunctor := fun T => ρ.small_limPoint hc T.unop
+  haveI : FunctorToTypes.Small.{u} ρ.limFunctor := fun T ↦ ρ.small_limPoint hc T.unop
   FunctorToTypes.shrink.{u} ρ.limFunctor
 
-/-- The identification of the values of `relativeProjFunctor` with the points of the limit. -/
+/-- The elements of `relativeProjFunctor` over `T`. -/
 def relativeProjFunctorEquiv (T : BigFppfOver B S hS) :
     (ρ.relativeProjFunctor hc).obj (op T) ≃ LimPoint ρ T :=
   haveI := ρ.small_limPoint hc T
   (equivShrink.{u} (LimPoint ρ T)).symm
 
-/-- The identification `relativeProjFunctorEquiv` carries restriction along `τ : T' ⟶ T` in
-`relativeProjFunctor` to restriction of points of the limit. -/
+/-- The bijection `relativeProjFunctorEquiv` commutes with restriction. -/
 theorem relativeProjFunctorEquiv_map {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
     (x : (ρ.relativeProjFunctor hc).obj (op T)) :
     ρ.relativeProjFunctorEquiv hc T' ((ρ.relativeProjFunctor hc).map τ.op x) =
@@ -159,9 +108,9 @@ theorem relativeProjFunctorEquiv_map {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
   have := ρ.small_limPoint hc T'
   exact (equivShrink _).symm_apply_apply _
 
-/-- **The morphism `F ⟶ X` of Stacks 084A**, sending a quadruple `(d, f, ℒ, ψ)` to `f`. -/
+/-- The morphism `F ⟶ X`, which maps `(d, f, ℒ, ψ)` to `f`. -/
 def relativeProjπ : ρ.relativeProjFunctor hc ⟶ X where
-  app T := TypeCat.ofHom fun x => yonedaEquiv (ρ.relativeProjFunctorEquiv hc T.unop x).point
+  app T := TypeCat.ofHom fun x ↦ yonedaEquiv (ρ.relativeProjFunctorEquiv hc T.unop x).point
   naturality T T' τ := by
     ext x
     change yonedaEquiv (ρ.relativeProjFunctorEquiv hc T'.unop
@@ -169,32 +118,27 @@ def relativeProjπ : ρ.relativeProjFunctor hc ⟶ X where
     rw [relativeProjFunctorEquiv_map, LimPoint.restrict_point]
     exact (yonedaEquiv_naturality' _ τ).symm
 
-/-- The morphism `relativeProjπ` sends a point of `F(T)` to the `T`-point of `X` it lies over. -/
+/-- The value of `relativeProjπ`. -/
 theorem relativeProjπ_app {T : BigFppfOver B S hS} (x : (ρ.relativeProjFunctor hc).obj (op T)) :
     (ρ.relativeProjπ hc).app (op T) x = yonedaEquiv (ρ.relativeProjFunctorEquiv hc T x).point :=
   rfl
 
-/-! ### The second assertion -/
+/-! ### The base change to a scheme -/
 
-/-- The morphism `Proj_Z(g^*𝒜) ⟶ F` of the second assertion: the point of `F` over
-`Proj_Z(g^*𝒜)` corresponding to its identity, so that a `T`-point of the relative Proj is sent to
-the corresponding point of `F(T)`. -/
+/-- The morphism `Proj_Z(g^*𝒜) ⟶ F`. -/
 def projToFunctor {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     yoneda.obj (projObj Â g (hc Z g)) ⟶ ρ.relativeProjFunctor hc :=
   yonedaEquiv.symm ((ρ.relativeProjFunctorEquiv hc _).symm (ρ.projPoint g _ (𝟙 _)))
 
-/-- The image of a `T`-point `s` of `Proj_Z(g^*𝒜)` under `projToFunctor` is the point
-`projPoint g s` of `F(T)`. -/
+/-- The morphism `projToFunctor` maps `s` to `projPoint g s`. -/
 theorem relativeProjFunctorEquiv_projToFunctor {Z T : BigFppfOver B S hS}
     (g : yoneda.obj Z ⟶ X) (s : T ⟶ projObj Â g (hc Z g)) :
     ρ.relativeProjFunctorEquiv hc T ((ρ.projToFunctor hc g).app (op T) s) =
       ρ.projPoint g _ s := by
   refine (ρ.relativeProjFunctorEquiv_map hc s _).trans ?_
-  rw [Equiv.apply_symm_apply, ← projPoint_comp]
-  rfl
+  rw [Equiv.apply_symm_apply, ← projPoint_comp, Category.comp_id]
 
-/-- The composite `Proj_Z(g^*𝒜) ⟶ F ⟶ X` equals the composite of the structure morphism
-`Proj_Z(g^*𝒜) ⟶ Z` with `g`. -/
+/-- The square of `Proj_Z(g^*𝒜) ⟶ F` over `g : Z ⟶ X` commutes. -/
 theorem projToFunctor_comp_relativeProjπ {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     ρ.projToFunctor hc g ≫ ρ.relativeProjπ hc = yoneda.map (projHom Â g (hc Z g)) ≫ g := by
   apply yonedaEquiv.injective
@@ -202,15 +146,13 @@ theorem projToFunctor_comp_relativeProjπ {Z : BigFppfOver B S hS} (g : yoneda.o
     Equiv.apply_symm_apply]
   rfl
 
-/-- **The second assertion of Stacks 084B: `Proj_Z(g^*𝒜) = Z ×_X F`.** For every scheme point
-`g : Z ⟶ X` of `X` the square formed by the structure morphism `Proj_Z(g^*𝒜) ⟶ Z`, the morphism
-`Proj_Z(g^*𝒜) ⟶ F`, the morphism `F ⟶ X` and `g` is cartesian. -/
+/-- The relative Proj of `g^*𝒜` is `Z ×_X F` (Stacks 084B, second assertion). -/
 theorem isPullback_projHom {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     IsPullback (ρ.projToFunctor hc g) (yoneda.map (projHom Â g (hc Z g))) (ρ.relativeProjπ hc)
       g := by
-  refine IsPullback.of_forall_isPullback_app fun T => ?_
+  refine IsPullback.of_forall_isPullback_app fun T ↦ ?_
   rw [Types.isPullback_iff]
-  refine ⟨congrArg (fun α => α.app T) (ρ.projToFunctor_comp_relativeProjπ hc g), ?_, ?_⟩
+  refine ⟨congrArg (fun α ↦ α.app T) (ρ.projToFunctor_comp_relativeProjπ hc g), ?_, ?_⟩
   · rintro s s' ⟨h1, h2⟩
     apply (ρ.projEquiv g (hc Z g) T.unop).injective
     refine Subtype.ext (Prod.ext h2 ?_)
@@ -224,11 +166,8 @@ theorem isPullback_projHom {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     rw [relativeProjFunctorEquiv_projToFunctor]
     exact ρ.projPoint_projHomOf g (hc Z g) t _ hξ
 
-/-- **The relative Proj of the restrictions `f^*𝒜` as the datum
-`AlgebraicGeometry.Space.RelativeProjPoints`**, for a morphism `π : F ⟶ X` and, over every scheme
-point `f : T ⟶ X`, a morphism `Proj_T(f^*𝒜) ⟶ F` making the square with the structure morphism
-`Proj_T(f^*𝒜) ⟶ T`, `π` and `f` cartesian: the fibre over `f` is `Proj_T(f^*𝒜)` itself, as the
-object `projObj` of the site. -/
+/-- The presentation of `π : F ⟶ X` as a relative Proj over the scheme points that belongs to
+cartesian squares `Proj_T(f^*𝒜) = T ×_X F`. -/
 def relativeProjPointsOfIsPullback {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : F ⟶ X}
     (φ : ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X),
       yoneda.obj (projObj Â f (hc T f)) ⟶ F)
@@ -243,30 +182,25 @@ def relativeProjPointsOfIsPullback {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {
   fibreToSpace := φ
   isPullback := hφ
 
-/-- **The second assertion of Stacks 084B as the datum
-`AlgebraicGeometry.Space.RelativeProjPoints`**: over every scheme point `f : T ⟶ X` the relative
-Proj `Proj_T(f^*𝒜)` of the restricted algebra is the base change `T ×_X F`. -/
+/-- The functor of quadruples, presented as a relative Proj over the scheme points of `X`. -/
 def relativeProjPoints : RelativeProjPoints B S hS (ρ.relativeProjπ hc) :=
-  relativeProjPointsOfIsPullback hc (fun _ f => ρ.projToFunctor hc f)
-    (fun _ f => ρ.isPullback_projHom hc f)
+  relativeProjPointsOfIsPullback hc (fun _ f ↦ ρ.projToFunctor hc f)
+    (fun _ f ↦ ρ.isPullback_projHom hc f)
 
-/-- The graded algebra of the second assertion at a scheme point `f` is the family's `Â T f`. -/
+/-- The graded algebra of `relativeProjPoints` at `f`. -/
 @[simp] theorem relativeProjPoints_algebra (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X) :
     (ρ.relativeProjPoints hc).algebra T f = Â T f :=
   rfl
 
-/-! ### The first and third assertions -/
+/-! ### Compatibility with base change -/
 
-/-- The comparison morphism `Proj_{Z'}((g ∘ h)^*𝒜) ⟶ Proj_Z(g^*𝒜)` over a morphism `h : Z' ⟶ Z`
-of test objects, induced by the cartesian square of the second assertion over `g`. -/
+/-- The morphism `Proj_{Z'}((g ∘ h)^*𝒜) ⟶ Proj_Z(g^*𝒜)` over `h : Z' ⟶ Z`. -/
 def projComparison {Z Z' : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) (h : Z' ⟶ Z) :
     projObj Â (yoneda.map h ≫ g) (hc Z' _) ⟶ projObj Â g (hc Z g) :=
   (ρ.relativeProjPoints hc).fibreComparison Z g h
 
-/-- **The third assertion of Stacks 084B: compatibility with further base change.** For a
-morphism `h : Z' ⟶ Z` of test objects the comparison morphism exhibits
-`Proj_{Z'}((g ∘ h)^*𝒜)` as `Z' ×_Z Proj_Z(g^*𝒜)`, and it lies over the morphisms to `F` of the
-second assertion. -/
+/-- The relative Proj over `Z'` is the base change of that over `Z`, compatibly with the morphisms
+to `F` (Stacks 084B, third assertion). -/
 theorem isPullback_projComparison {Z Z' : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (h : Z' ⟶ Z) :
     IsPullback (ρ.projComparison hc g h) (projHom Â (yoneda.map h ≫ g) (hc Z' _))
@@ -276,36 +210,32 @@ theorem isPullback_projComparison {Z Z' : BigFppfOver B S hS} (g : yoneda.obj Z 
   ⟨(ρ.relativeProjPoints hc).isPullback_fibreComparison_site Z g h,
     (ρ.relativeProjPoints hc).map_fibreComparison_comp_fibreToSpace Z g h⟩
 
-/-! ### The three assertions for the functor of quadruples of Stacks 084A -/
+/-! ### The limit over quasi-compact schemes -/
 
 section Quadruple
 
 variable (hX : Presheaf.IsSheaf (BigFppfOver.topology B S hS) X)
 
 include hc hX in
-/-- **The values of the functor of quadruples of Stacks 084A are `u`-small.** -/
+/-- The values of `quadrupleFunctor` are `u`-small. -/
 theorem small_quadrupleFunctor (T : BigFppfOver B S hS) :
     Small.{u} (SiteQcExtension ρ.functor T) := by
   have := ρ.small_limPoint hc T
   exact small_of_injective (ρ.limPointEquiv hX T).symm.injective
 
-/-- **Stacks 084A: the functor of quadruples**, `ρ.quadrupleFunctor`, with values in `Type u`:
-on every test object `T` the limit over the quasi-compact test objects `W ⟶ T` of the unions
-`F(W)` of the classes of quadruples, and on a quasi-compact `T` the union `F(T)` itself
-(`AlgebraicGeometry.Space.GradedAlgebraRestriction.quadrupleSpaceEquivF`). -/
+/-- **Stacks 084A.**  The functor `quadrupleFunctor` with values in `Type u`. -/
 def quadrupleSpace : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u :=
-  haveI : FunctorToTypes.Small.{u} ρ.quadrupleFunctor := fun T =>
+  haveI : FunctorToTypes.Small.{u} ρ.quadrupleFunctor := fun T ↦
     ρ.small_quadrupleFunctor hc hX T.unop
   FunctorToTypes.shrink.{u} ρ.quadrupleFunctor
 
-/-- The values of `quadrupleSpace` are the limits of the unions of the classes of quadruples. -/
+/-- The elements of `quadrupleSpace` over `T`. -/
 def quadrupleSpaceEquiv (T : BigFppfOver B S hS) :
     (ρ.quadrupleSpace hc hX).obj (op T) ≃ SiteQcExtension ρ.functor T :=
   haveI := ρ.small_quadrupleFunctor hc hX T
   (equivShrink.{u} (SiteQcExtension ρ.functor T)).symm
 
-/-- The identification `quadrupleSpaceEquiv` carries restriction along `τ : T' ⟶ T` in
-`quadrupleSpace` to pullback along `τ` of points of the limit. -/
+/-- The bijection `quadrupleSpaceEquiv` commutes with restriction. -/
 theorem quadrupleSpaceEquiv_map {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
     (x : (ρ.quadrupleSpace hc hX).obj (op T)) :
     ρ.quadrupleSpaceEquiv hc hX T' ((ρ.quadrupleSpace hc hX).map τ.op x) =
@@ -314,23 +244,20 @@ theorem quadrupleSpaceEquiv_map {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
   have := ρ.small_quadrupleFunctor hc hX T'
   exact (equivShrink _).symm_apply_apply _
 
-/-- The identification of the values of `relativeProjFunctor` with those of the functor of
-quadruples. -/
+/-- The bijection between the values of `relativeProjFunctor` and `quadrupleSpace`. -/
 def relativeProjFunctorEquivQuadruple (T : BigFppfOver B S hS) :
     (ρ.relativeProjFunctor hc).obj (op T) ≃ (ρ.quadrupleSpace hc hX).obj (op T) :=
   (ρ.relativeProjFunctorEquiv hc T).trans
     ((ρ.limPointEquiv hX T).trans (ρ.quadrupleSpaceEquiv hc hX T).symm)
 
-/-- Under `quadrupleSpaceEquiv`, the image of a point by `relativeProjFunctorEquivQuadruple` is the
-image by `limPointEquiv` of the corresponding point of the limit. -/
+/-- The bijection `relativeProjFunctorEquivQuadruple` is induced by `limPointEquiv`. -/
 theorem quadrupleSpaceEquiv_relativeProjFunctorEquivQuadruple (T : BigFppfOver B S hS)
     (x : (ρ.relativeProjFunctor hc).obj (op T)) :
     ρ.quadrupleSpaceEquiv hc hX T (ρ.relativeProjFunctorEquivQuadruple hc hX T x) =
       ρ.limPointEquiv hX T (ρ.relativeProjFunctorEquiv hc T x) :=
   Equiv.apply_symm_apply _ _
 
-/-- The identification `relativeProjFunctorEquivQuadruple` commutes with restriction along
-`τ : T' ⟶ T`. -/
+/-- The bijection `relativeProjFunctorEquivQuadruple` commutes with restriction. -/
 theorem relativeProjFunctorEquivQuadruple_map {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
     (x : (ρ.relativeProjFunctor hc).obj (op T)) :
     ρ.relativeProjFunctorEquivQuadruple hc hX T' ((ρ.relativeProjFunctor hc).map τ.op x) =
@@ -340,25 +267,23 @@ theorem relativeProjFunctorEquivQuadruple_map {T T' : BigFppfOver B S hS} (τ : 
     quadrupleSpaceEquiv_relativeProjFunctorEquivQuadruple, relativeProjFunctorEquiv_map]
   rfl
 
-/-- The functor of quadruples is isomorphic to the presheaf `relativeProjFunctor` the second
-assertion was proved for. -/
+/-- The functors `relativeProjFunctor` and `quadrupleSpace` are isomorphic. -/
 def quadrupleSpaceIso : ρ.relativeProjFunctor hc ≅ ρ.quadrupleSpace hc hX :=
-  NatIso.ofComponents (fun T => (ρ.relativeProjFunctorEquivQuadruple hc hX T.unop).toIso)
-    (fun {_ _} τ => by
+  NatIso.ofComponents (fun T ↦ (ρ.relativeProjFunctorEquivQuadruple hc hX T.unop).toIso)
+    (fun {_ _} τ ↦ by
       ext x
       exact ρ.relativeProjFunctorEquivQuadruple_map hc hX τ.unop x)
 
-/-- **The morphism `F ⟶ X` of Stacks 084A**, sending a quadruple `(d, f, ℒ, ψ)` to `f`. -/
+/-- The morphism `F ⟶ X`, which maps `(d, f, ℒ, ψ)` to `f`. -/
 def quadrupleSpaceπ : ρ.quadrupleSpace hc hX ⟶ X :=
   (ρ.quadrupleSpaceIso hc hX).inv ≫ ρ.relativeProjπ hc
 
-/-- The morphism `Proj_Z(g^*𝒜) ⟶ F` of the second assertion, into the functor of quadruples. -/
+/-- The morphism `Proj_Z(g^*𝒜) ⟶ F`. -/
 def projToQuadrupleSpace {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     yoneda.obj (projObj Â g (hc Z g)) ⟶ ρ.quadrupleSpace hc hX :=
   ρ.projToFunctor hc g ≫ (ρ.quadrupleSpaceIso hc hX).hom
 
-/-- **The second assertion of Stacks 084B: `Proj_Z(g^*𝒜) = Z ×_X F`** for the functor `F` of
-quadruples of Stacks 084A and every scheme point `g : Z ⟶ X`. -/
+/-- The relative Proj of `g^*𝒜` is `Z ×_X F` (Stacks 084B, second assertion). -/
 theorem isPullback_projToQuadrupleSpace {Z : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X) :
     IsPullback (ρ.projToQuadrupleSpace hc hX g) (yoneda.map (projHom Â g (hc Z g)))
       (ρ.quadrupleSpaceπ hc hX) g :=
@@ -366,26 +291,23 @@ theorem isPullback_projToQuadrupleSpace {Z : BigFppfOver B S hS} (g : yoneda.obj
     (Iso.refl _) (by simp [projToQuadrupleSpace]) (by simp) (by simp [quadrupleSpaceπ])
     (by simp)
 
-/-- The second assertion of Stacks 084B for the functor of quadruples, as the datum
-`AlgebraicGeometry.Space.RelativeProjPoints`. -/
+/-- The functor `quadrupleSpace`, presented as a relative Proj over the scheme points of `X`. -/
 def quadrupleRelativeProjPoints : RelativeProjPoints B S hS (ρ.quadrupleSpaceπ hc hX) :=
-  relativeProjPointsOfIsPullback hc (fun _ f => ρ.projToQuadrupleSpace hc hX f)
-    (fun _ f => ρ.isPullback_projToQuadrupleSpace hc hX f)
+  relativeProjPointsOfIsPullback hc (fun _ f ↦ ρ.projToQuadrupleSpace hc hX f)
+    (fun _ f ↦ ρ.isPullback_projToQuadrupleSpace hc hX f)
 
-/-- The graded algebra of the second assertion for the functor of quadruples at a scheme point `f`
-is the family's `Â T f`. -/
+/-- The graded algebra of `quadrupleRelativeProjPoints` at `f`. -/
 @[simp] theorem quadrupleRelativeProjPoints_algebra (T : BigFppfOver B S hS)
     (f : yoneda.obj T ⟶ X) : (ρ.quadrupleRelativeProjPoints hc hX).algebra T f = Â T f :=
   rfl
 
-/-- **The first assertion of Stacks 084B: the functor of quadruples of Stacks 084A is an
-algebraic space**. -/
+/-- If `X` is an algebraic space, then so is the functor of quadruples (Stacks 084B, first
+assertion). -/
 theorem isAlgebraicSpace_quadrupleSpace (hXa : IsAlgebraicSpace B S hS X) :
     IsAlgebraicSpace B S hS (ρ.quadrupleSpace hc hXa.isSheaf) :=
   (ρ.quadrupleRelativeProjPoints hc hXa.isSheaf).isAlgebraicSpace hXa
 
-/-- For `h : Z' ⟶ Z`, composing the comparison morphism `Proj_{Z'}((g ∘ h)^*𝒜) ⟶ Proj_Z(g^*𝒜)`
-with `Proj_Z(g^*𝒜) ⟶ F` gives the morphism `Proj_{Z'}((g ∘ h)^*𝒜) ⟶ F`. -/
+/-- The morphisms `Proj_Z(g^*𝒜) ⟶ F` are compatible with base change along `h : Z' ⟶ Z`. -/
 theorem projToQuadrupleSpace_comp {Z Z' : BigFppfOver B S hS} (g : yoneda.obj Z ⟶ X)
     (h : Z' ⟶ Z) :
     yoneda.map (ρ.projComparison hc g h) ≫ ρ.projToQuadrupleSpace hc hX g =

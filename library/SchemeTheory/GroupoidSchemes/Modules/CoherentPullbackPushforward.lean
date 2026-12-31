@@ -2,28 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Modules/CoherentPullbackPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.PropertiesOfSchemes.AlgebraFibreProductQcoh.Basic
-public import Mathlib.Algebra.Category.Grp.EpiMono
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypePullbackScheme
 public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
-public import SchemeTheory.CohomologyOfSchemes.LocallyNoetherian.Coherent
-public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.PropertiesOfSchemes.AlgebraFibreProductQcoh.Basic
 public import SchemeTheory.Descent.ModuleFiniteness.FiniteType
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentPullbackScheme
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.SliceRestriction
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.PresentationDescent
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.BasicOpenLocalization
-public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.Basic.Pushforward
-public import SchemeTheory.Schemes.QcohLimits.Basic
-public import Preliminaries.SheavesOfModules.ResolutionsAndBounds.BiproductQuasicoherent
+public import SchemeTheory.Descent.FlatBaseChange.Descent
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import Preliminaries.Topology.OpensMapFinal
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
-public import Preliminaries.SheavesOfModules.Quasicoherent
+public import Mathlib.CategoryTheory.Limits.SmallComplete
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.SheavesOnSpaces.RingedSpace.FlatModulePullback
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
 
 /-!
 # Coherence of a fibre product of a module with the pushforward of a coherent submodule
@@ -69,7 +71,7 @@ it is the module pullback of a flat morphism of ringed spaces. -/
 theorem preservesFiniteLimits_modulesPullback_of_flat {X Y : Scheme.{u}} (f : X ⟶ Y) [Flat f] :
     PreservesFiniteLimits (Scheme.Modules.pullback f) :=
   preservesFiniteLimits_modulePullback_of_isFlat f.toLRSHom.toShHom
-    fun x => Flat.stalkMap f x
+    fun x ↦ Flat.stalkMap f x
 
 end AlgebraicGeometry
 

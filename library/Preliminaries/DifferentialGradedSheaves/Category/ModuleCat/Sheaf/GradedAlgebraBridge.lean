@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraBridge.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,97 +11,35 @@ public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.E
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Homomorphisms of sheaves of graded algebras, and universal graded algebras
+# Homomorphisms and universal properties of sheaves of graded algebras
 
-Let `R` be a sheaf of rings on a site. A sheaf of `ℤ`-graded `R`-algebras is a
-`SheafOfModules.GradedAlgebra R`: a family of homogeneous pieces with a sectionwise bilinear,
-restriction-compatible multiplication and a global degree-zero unit. This file adds two layers
-on top of that structure.
-
-The first is the category of such algebras. A homomorphism acts degreewise and preserves
-products of homogeneous local sections; it is *not* required to preserve the distinguished
-unit, matching the source. The unital homomorphisms of
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback` are the
-subclass that
-does, and `UnitalHom.toHom` is the forgetful map.
-
-The second is the tensor and symmetric instances of the universal property `IsUniversal` of
-`Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.ExteriorAlgebraPullback`. All
-three universal
-properties of Section 17.21 have the same shape: fix a property `P` of a degree-one generator
-`M ⟶ B.piece 1`, and ask for an algebra which has `P` and is initial among those that do.
-`IsUniversal P` is that shape, with the `desc`/`desc_unique`/`pieceIso` API proved once; the
-instances are `P = fun _ _ => True` (tensor), `P = SquareZero` (exterior, which is
-`IsExteriorAlgebra`) and `P = PairwiseCommutes` (symmetric), and the first and third are
-defined here.
-
-That second layer is what makes a statement about *the* exterior or symmetric algebra of `M`
-expressible without constructing one. A consumer takes `(A, ι, hA : IsUniversal P A ι)` as
-hypotheses instead of a term, which is strictly stronger than a statement about one chosen
-algebra, and `IsUniversal.pieceIso` and `IsUniversal.descIsIso` say the hypotheses pin the
-algebra down up to a unique isomorphism, so nothing is lost by not naming it.
+Let `R` be a sheaf of rings on a site. A homomorphism of sheaves of graded `R`-algebras is a family
+of morphisms between the pieces that preserves products; it is unital if it preserves the unit. The
+tensor algebra, the exterior algebra and the symmetric algebra of a sheaf of modules `M` are
+universal for the morphisms `M ⟶ B¹` without condition, those whose values have square zero, and
+those whose values commute.
 
 ## Main definitions
 
-* `SheafOfModules.GradedAlgebra.Hom` is a homomorphism of sheaves of graded algebras, with
-  `Hom.id`, `Hom.comp` and the resulting `Category` instance.
-* `SheafOfModules.GradedAlgebra.homOfPieceIso`, `invOfPieceIso` and `isoOfPieceIso` assemble a
-  degreewise family of isomorphisms of the homogeneous pieces into an isomorphism of sheaves of
-  graded algebras.
-* `SheafOfModules.GradedAlgebra.UnitalHom.toHom` forgets preservation of the unit, and
-  `UnitalHom.ofHom` recovers it from the global form of the unit law.
-* `SheafOfModules.GradedAlgebra.UnitalHom.inverse` is the inverse of a unital homomorphism which
-  is an isomorphism in every degree: the degreewise inverses are again multiplicative and
-  unital, so a degreewise isomorphism of sheaves of graded algebras is an isomorphism.
-* `SheafOfModules.GradedAlgebra.PairwiseCommutes` says any two degree-one local sections in the
-  image of a generator commute.
-* `SheafOfModules.GradedAlgebra.IsTensorAlgebra` and `IsSymmetricAlgebra` are the tensor and
-  symmetric instances of `IsUniversal`.
+* `SheafOfModules.GradedAlgebra.Hom`: homomorphisms of sheaves of graded algebras, which form a
+  category
+* `SheafOfModules.GradedAlgebra.isoOfPieceIso`: the isomorphism given by isomorphisms of the pieces
+* `SheafOfModules.GradedAlgebra.UnitalHom.inverse`: the inverse of a unital homomorphism that is an
+  isomorphism in every degree
+* `SheafOfModules.GradedAlgebra.IsTensorAlgebra`, `SheafOfModules.GradedAlgebra.IsSymmetricAlgebra`:
+  the universal properties of the tensor and the symmetric algebra
 
 ## Main results
 
-* `SheafOfModules.GradedAlgebra.UnitalHom.sectionsMap_one` and `UnitalHom.map_one_iff` identify
-  the sectionwise unit law with the single global equation
-  `sectionsMap (g.app 0) A.one = B.one`.
-* `SheafOfModules.GradedAlgebra.IsTensorAlgebra.isUniversal`,
-  `IsExteriorAlgebra.isUniversal` and `IsSymmetricAlgebra.isUniversal` exhibit the three
-  universal properties as instances of `IsUniversal`, so the `desc`/`desc_unique`/`pieceIso`
-  API of `ExteriorAlgebraPullback` applies to each of them.
-* `SheafOfModules.GradedAlgebra.IsUniversal.ofDegreewiseIso`: a universal property of a sheaf of
-  graded algebras transports along a unital homomorphism that is invertible in every degree, and
-  `SheafOfModules.GradedAlgebra.SquareZero.compUnitalHom` supplies the square-zero hypothesis
-  that transport needs for the exterior case.
-* `SheafOfModules.GradedAlgebra.eq_smul_one_of_isoUnit`: if degree zero of `A` is isomorphic to
-  the structure sheaf by an isomorphism carrying the algebra unit to `1`, then every degree-zero
-  local section is its own image times the unit.
-
-## Implementation notes
-
-The base is an arbitrary sheaf of rings on an arbitrary site, with the universes of the site,
-the ring and the homogeneous pieces independent, exactly as in `GradedAlgebra` itself. The sole
-exception is `eq_smul_one_of_isoUnit`, where the target `SheafOfModules.unit R` has its sections
-in the ring universe and so forces the piece universe to equal the ring universe. That is not a
-restriction of the statement being formalized: the source's degree-zero identification is with
-the structure sheaf, whose sections are the ring's.
-
-`IsTensorAlgebra` and `IsSymmetricAlgebra` are defined as instances of `IsUniversal` rather
-than spelled out, so that the universal-property API applies to them without a bridge; the
-`isUniversal` theorems of their namespaces are the identity, and exist only to let dot
-notation find that API.
-
-`isoOfPieceIso` asks multiplicativity only of the forward maps: the inverse family is
-multiplicative automatically, which is `invOfPieceIso`. Without it every consumer that has a
-degreewise comparison has to prove the same equation twice, once in each direction.
-
-`Hom` does not require preservation of the unit, so `Hom` and `UnitalHom` are genuinely
-different notions and neither is a sub-bundle of the other as a structure; `UnitalHom.toHom`
-and `UnitalHom.ofHom` relate them. The category instance is on `Hom`, because that is the
-category the source forms.
+* `SheafOfModules.GradedAlgebra.IsUniversal.ofDegreewiseIso`: a universal property is preserved by
+  isomorphisms
+* `SheafOfModules.GradedAlgebra.eq_smul_one_of_isoUnit`: if `A⁰` is isomorphic to the structure
+  sheaf, then its sections are the multiples of the unit
 
 ## References
 
+* [Stacks Project, Tag 01CF](https://stacks.math.columbia.edu/tag/01CF)
 * [Stacks Project, Tag 0FQW](https://stacks.math.columbia.edu/tag/0FQW)
-* [Stacks Project, Section 17.21](https://stacks.math.columbia.edu/tag/01CF)
 -/
 
 @[expose] public section
@@ -115,9 +54,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
 
 /-! ### Homomorphisms and the category of sheaves of graded algebras -/
 
-/-- A homomorphism of sheaves of graded algebras: a morphism of sheaves of modules in each
-degree, preserving products of homogeneous local sections. The distinguished degree-zero unit
-need not be preserved; the homomorphisms that preserve it are `UnitalHom`. -/
+/-- A homomorphism of sheaves of graded algebras: morphisms between the pieces that preserve
+products. The unit need not be preserved. -/
 @[stacks 0FQW "homomorphisms of sheaves of graded algebras, and the category they form"]
 structure Hom (A B : GradedAlgebra.{t, a} R) where
   /-- The morphism of sheaves of modules in each degree. -/
@@ -147,8 +85,8 @@ def comp (f : Hom A B) (g : Hom B D) : Hom A D where
   app n := f.app n ≫ g.app n
   map_mul i j U x y := by
     change (g.app (i + j)).val.app U ((f.app (i + j)).val.app U ((A.mul i j).app U x y)) = _
-    rw [f.map_mul, g.map_mul]
-    rfl
+    rw [f.map_mul]
+    exact g.map_mul ..
 
 /-- Each homogeneous component of the identity homomorphism is the identity. -/
 @[simp] theorem id_app (A : GradedAlgebra.{t, a} R) (n : ℤ) : (id A).app n = 𝟙 _ := rfl
@@ -159,10 +97,7 @@ def comp (f : Hom A B) (g : Hom B D) : Hom A D where
 
 end Hom
 
-/-- Sheaves of graded algebras over a fixed sheaf of rings form a category.
-
-The `Hom.congr_app`/`isoOfPieceIso` assembly below is stated after this instance because an
-isomorphism is a datum of this category. -/
+/-- The category of sheaves of graded algebras over a sheaf of rings. -/
 instance : Category (GradedAlgebra.{t, a} R) where
   Hom := Hom
   id := Hom.id
@@ -183,7 +118,7 @@ components. -/
 /-- Local sections are returned by `f` followed by `g` when `f ≫ g` is the identity. -/
 private theorem app_comp_apply_of_comp_eq_id {X Y : SheafOfModules.{a} R} (f : X ⟶ Y) (g : Y ⟶ X)
     (h : f ≫ g = 𝟙 X) (U : Cᵒᵖ) (z : X.val.obj U) : g.val.app U (f.val.app U z) = z :=
-  congrArg (fun k : X ⟶ X => k.val.app U z) h
+  congrArg (fun k : X ⟶ X ↦ k.val.app U z) h
 
 /-! ### Assembling an isomorphism out of degreewise isomorphisms
 
@@ -214,16 +149,16 @@ def invOfPieceIso
   map_mul i j U x y := by
     have hhi (n : ℤ) (z : (A.piece n).val.obj U) :
         (e n).inv.val.app U ((e n).hom.val.app U z) = z :=
-      congrArg (fun f : A.piece n ⟶ A.piece n => f.val.app U z) (e n).hom_inv_id
+      congrArg (fun f : A.piece n ⟶ A.piece n ↦ f.val.app U z) (e n).hom_inv_id
     have hih (n : ℤ) (z : (B.piece n).val.obj U) :
         (e n).hom.val.app U ((e n).inv.val.app U z) = z :=
-      congrArg (fun f : B.piece n ⟶ B.piece n => f.val.app U z) (e n).inv_hom_id
+      congrArg (fun f : B.piece n ⟶ B.piece n ↦ f.val.app U z) (e n).inv_hom_id
     have hkey := he i j U ((e i).inv.val.app U x) ((e j).inv.val.app U y)
     rw [hih i x, hih j y] at hkey
     rw [← hkey, hhi (i + j)]
 
-/-- **A multiplicative family of degreewise isomorphisms is an isomorphism of sheaves of graded
-algebras.** The multiplicativity is required only of the forward maps. -/
+/-- The isomorphism of sheaves of graded algebras given by isomorphisms of the pieces that preserve
+products. -/
 def isoOfPieceIso
     (he : ∀ (i j : ℤ) (U : Cᵒᵖ) (x : (A.piece i).val.obj U) (y : (A.piece j).val.obj U),
       (e (i + j)).hom.val.app U ((A.mul i j).app U x y) =
@@ -232,11 +167,11 @@ def isoOfPieceIso
   hom := homOfPieceIso e he
   inv := invOfPieceIso e he
   hom_inv_id := by
-    refine Hom.ext fun n => ?_
+    refine Hom.ext fun n ↦ ?_
     change (e n).hom ≫ (e n).inv = 𝟙 _
     exact (e n).hom_inv_id
   inv_hom_id := by
-    refine Hom.ext fun n => ?_
+    refine Hom.ext fun n ↦ ?_
     change (e n).inv ≫ (e n).hom = 𝟙 _
     exact (e n).inv_hom_id
 
@@ -277,20 +212,18 @@ def toHom (g : UnitalHom A B) : Hom A B where
 @[simp] theorem toHom_comp (g : UnitalHom A B) {D : GradedAlgebra.{t, a} R}
     (h : UnitalHom B D) : (g.comp h).toHom = g.toHom.comp h.toHom := rfl
 
-/-- The sectionwise unit law of a unital homomorphism, as a single equation between global
-sections of the degree-zero pieces. This is the form in which the condition is stated when the
-unit is regarded as a global section rather than sectionwise. -/
+/-- A unital homomorphism maps the unit, as a global section, to the unit. -/
 theorem sectionsMap_one (g : UnitalHom A B) :
     SheafOfModules.sectionsMap (g.app 0) A.one = B.one :=
-  PresheafOfModules.sections_ext _ _ fun U => g.map_one U
+  PresheafOfModules.sections_ext _ _ fun U ↦ g.map_one U
 
 /-- The two forms of the unit law for a degreewise multiplicative family are equivalent: the
 sectionwise equations and the single equation between global sections. -/
 theorem map_one_iff (f : Hom A B) :
     (∀ U : Cᵒᵖ, (f.app 0).val.app U (A.one.eval U) = B.one.eval U) ↔
       SheafOfModules.sectionsMap (f.app 0) A.one = B.one :=
-  ⟨fun h => PresheafOfModules.sections_ext _ _ h,
-    fun h U => congrArg (fun s : (B.piece 0).sections => s.eval U) h⟩
+  ⟨fun h ↦ PresheafOfModules.sections_ext _ _ h,
+    fun h U ↦ congrArg (fun s : (B.piece 0).sections ↦ s.eval U) h⟩
 
 /-- A homomorphism of sheaves of graded algebras which carries the global unit to the global
 unit is a unital homomorphism. -/
@@ -328,8 +261,8 @@ instance UnitalHom.isIso_comp_app (f : UnitalHom A B) (g : UnitalHom B D) (n : �
   rw [UnitalHom.comp_app]
   infer_instance
 
-/-- A homogeneous component of a homomorphism of sheaves of graded algebras which is an
-isomorphism undoes its inverse on local sections. -/
+/-- The map on sections of a piece of a homomorphism followed by that of its inverse is the
+identity. -/
 theorem app_inv_app_apply (φ : UnitalHom A B) (n : ℤ) [IsIso (φ.app n)] (U : Cᵒᵖ)
     (x : (B.piece n).val.obj U) :
     (φ.app n).val.app U ((inv (φ.app n)).val.app U x) = x :=
@@ -345,12 +278,11 @@ theorem inv_app_app_apply (φ : UnitalHom A B) (n : ℤ) [IsIso (φ.app n)] (U :
 /-- An invertible homogeneous component of a homomorphism of sheaves of graded algebras is
 injective on local sections. -/
 theorem app_apply_injective (φ : UnitalHom A B) (n : ℤ) [IsIso (φ.app n)] (U : Cᵒᵖ) :
-    Function.Injective fun x : (A.piece n).val.obj U => (φ.app n).val.app U x :=
-  Function.LeftInverse.injective (g := fun y => (inv (φ.app n)).val.app U y)
+    Function.Injective fun x : (A.piece n).val.obj U ↦ (φ.app n).val.app U x :=
+  Function.LeftInverse.injective (g := fun y ↦ (inv (φ.app n)).val.app U y)
     (inv_app_app_apply φ n U)
 
-/-- The inverse of a homomorphism of sheaves of graded algebras which is an isomorphism in every
-degree: the degreewise inverses are again multiplicative and unital. -/
+/-- The inverse of a unital homomorphism that is an isomorphism in every degree. -/
 noncomputable def UnitalHom.inverse (φ : UnitalHom A B) [inst : ∀ n, IsIso (φ.app n)] :
     UnitalHom B A where
   app n := inv (φ.app n)
@@ -372,20 +304,19 @@ variable {M : SheafOfModules.{a} R}
 /-- Postcomposing a square-zero degree-one generator with a unital homomorphism of sheaves of
 graded algebras leaves it square-zero: the square of the image is the image of the square. -/
 theorem SquareZero.compUnitalHom {κ : M ⟶ A.piece 1} (hκ : SquareZero κ) (Φ : UnitalHom A B) :
-    SquareZero (κ ≫ Φ.app 1) := fun U s =>
+    SquareZero (κ ≫ Φ.app 1) := fun U s ↦
   ((Φ.map_mul 1 1 U (κ.val.app U s) (κ.val.app U s)).symm.trans
-      (congrArg (fun z => (Φ.app (1 + 1)).val.app U z) (hκ U s))).trans (map_zero _)
+      (congrArg (fun z ↦ (Φ.app (1 + 1)).val.app U z) (hκ U s))).trans (map_zero _)
 
-/-- **A universal property transports along a degreewise invertible homomorphism.** If `A` with
-the degree-one generator `ι` is universal for `P` and `φ : A ⟶ B` is a unital homomorphism which
-is an isomorphism in every degree, then `B` with the generator `ι ≫ φ` is universal for `P` as
-soon as that generator has `P`. -/
+/-- Let `A` with `ι` be universal for `P`, and let `φ : A ⟶ B` be a unital homomorphism that is an
+isomorphism in every degree. If `ι ≫ φ` satisfies `P`, then `B` with `ι ≫ φ` is universal for `P`.
+-/
 theorem IsUniversal.ofDegreewiseIso
     {P : ∀ D : GradedAlgebra.{t, a} R, (M ⟶ D.piece 1) → Prop} {ι : M ⟶ A.piece 1}
     (hA : IsUniversal P A ι) (φ : UnitalHom A B) [∀ n, IsIso (φ.app n)]
     (hP : P B (ι ≫ φ.app 1)) : IsUniversal P B (ι ≫ φ.app 1) := by
-  refine ⟨hP, fun D κ hκ => ?_⟩
-  refine ⟨φ.inverse.comp (hA.desc D κ hκ), ?_, fun g hg => ?_⟩
+  refine ⟨hP, fun D κ hκ ↦ ?_⟩
+  refine ⟨φ.inverse.comp (hA.desc D κ hκ), ?_, fun g hg ↦ ?_⟩
   · dsimp only
     have h : (ι ≫ φ.app 1) ≫ (φ.inverse.comp (hA.desc D κ hκ)).app 1 =
         ι ≫ (φ.app 1 ≫ φ.inverse.app 1) ≫ (hA.desc D κ hκ).app 1 := by
@@ -394,7 +325,7 @@ theorem IsUniversal.ofDegreewiseIso
   · dsimp only at hg
     have hdesc : φ.comp g = hA.desc D κ hκ :=
       hA.desc_unique D κ hκ (by rw [UnitalHom.comp_app, ← Category.assoc]; exact hg)
-    refine (UnitalHom.ext fun n => ?_).symm
+    refine (UnitalHom.ext fun n ↦ ?_).symm
     rw [UnitalHom.comp_app, ← hdesc, UnitalHom.comp_app, ← Category.assoc,
       UnitalHom.inverse_app, IsIso.inv_hom_id, Category.id_comp]
 
@@ -414,22 +345,21 @@ def PairwiseCommutes {A : GradedAlgebra.{t, a} R} (ι : M ⟶ A.piece 1) : Prop 
 /-- The universal property of the tensor algebra on `M`: every degree-one generator of every
 sheaf of graded algebras is obtained by a unique unital homomorphism. -/
 def IsTensorAlgebra (A : GradedAlgebra.{t, a} R) (ι : M ⟶ A.piece 1) : Prop :=
-  IsUniversal (fun _ _ => True) A ι
+  IsUniversal (fun _ _ ↦ True) A ι
 
 /-- The universal property of the symmetric algebra on `M`: the quotient of the tensor algebra
 by the commutators of degree-one local sections, presented by its universal property. -/
 @[sga "6 VI 2.2"]
 def IsSymmetricAlgebra (A : GradedAlgebra.{t, a} R) (ι : M ⟶ A.piece 1) : Prop :=
-  IsUniversal (fun _ κ => PairwiseCommutes κ) A ι
+  IsUniversal (fun _ κ ↦ PairwiseCommutes κ) A ι
 
 namespace IsExteriorAlgebra
 
 variable {A : GradedAlgebra.{t, a} R} {ι : M ⟶ A.piece 1}
 
-/-- An exterior algebra is universal for `SquareZero`: `IsExteriorAlgebra` is by definition the
-`P = SquareZero` instance of `IsUniversal`, and this is that identification as a term. -/
+/-- An exterior algebra is universal for the morphisms whose values have square zero. -/
 theorem isUniversal (hA : IsExteriorAlgebra A ι) :
-    IsUniversal (fun _ κ => SquareZero κ) A ι := hA
+    IsUniversal (fun _ κ ↦ SquareZero κ) A ι := hA
 
 end IsExteriorAlgebra
 
@@ -437,9 +367,9 @@ namespace IsSymmetricAlgebra
 
 variable {A B : GradedAlgebra.{t, a} R} {ι : M ⟶ A.piece 1} {κ : M ⟶ B.piece 1}
 
-/-- A symmetric algebra is universal for `PairwiseCommutes`. -/
+/-- A symmetric algebra is universal for the morphisms whose values commute. -/
 theorem isUniversal (hA : IsSymmetricAlgebra A ι) :
-    IsUniversal (fun _ κ => PairwiseCommutes κ) A ι := hA
+    IsUniversal (fun _ κ ↦ PairwiseCommutes κ) A ι := hA
 
 /-- Two symmetric algebras of the same sheaf of modules are canonically isomorphic in every
 degree: the symmetric powers of `M` are well defined up to canonical isomorphism. -/
@@ -453,8 +383,8 @@ namespace IsTensorAlgebra
 
 variable {A B : GradedAlgebra.{t, a} R} {ι : M ⟶ A.piece 1} {κ : M ⟶ B.piece 1}
 
-/-- A tensor algebra is universal for the empty condition. -/
-theorem isUniversal (hA : IsTensorAlgebra A ι) : IsUniversal (fun _ _ => True) A ι := hA
+/-- A tensor algebra is universal for all morphisms. -/
+theorem isUniversal (hA : IsTensorAlgebra A ι) : IsUniversal (fun _ _ ↦ True) A ι := hA
 
 /-- Two tensor algebras of the same sheaf of modules are canonically isomorphic in every
 degree: the tensor powers of `M` are well defined up to canonical isomorphism. -/
@@ -476,15 +406,8 @@ end IsTensorAlgebra
 
 /-! ### Degree zero -/
 
-/-- If degree zero of a sheaf of graded algebras is isomorphic to the structure sheaf by an
-isomorphism carrying the algebra unit to `1`, then every degree-zero local section is its own
-image times the unit: degree zero is free of rank one on the unit.
-
-The scalar is taken as a separate argument `r` together with `hr`, rather than written as
-`e.hom.val.app U x` in the conclusion, so that the scalar action is the one of
-`R.obj.obj U` on `(A.piece 0).val.obj U` as stated. Written the other way the left-hand
-factor has type `(unit R).val.obj U`, which is the ring of sections only up to unfolding
-`SheafOfModules.unit`, and instance search for the action does not unfold it. -/
+/-- Let `A⁰` be isomorphic to the structure sheaf by an isomorphism that maps the unit to `1`. Then
+every section of `A⁰` is its image times the unit. -/
 theorem eq_smul_one_of_isoUnit (A : GradedAlgebra.{t, t} R)
     (e : A.piece 0 ≅ SheafOfModules.unit R)
     (he : ∀ U : Cᵒᵖ, e.hom.val.app U (A.one.eval U) = (1 : R.obj.obj U))
@@ -492,7 +415,7 @@ theorem eq_smul_one_of_isoUnit (A : GradedAlgebra.{t, t} R)
     (hr : e.hom.val.app U x = r) :
     r • A.one.eval U = x := by
   refine Function.LeftInverse.injective
-    (fun y => app_comp_apply_of_comp_eq_id _ _ e.hom_inv_id U y) ?_
+    (fun y ↦ app_comp_apply_of_comp_eq_id _ _ e.hom_inv_id U y) ?_
   rw [map_smul, he, hr]
   exact _root_.mul_one r
 

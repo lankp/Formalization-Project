@@ -1,52 +1,44 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/FourierMukai/ClosedImmersionKernel.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Composition
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.Basic
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.LeftTensorNotation
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbeddingProjectionFormulaDerived
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.CompositionAssociativity
-public import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated.Basic
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatCokernel
+public import Preliminaries.ModulesOnSites.Sheaf.FlatTwoOutOfThree
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import Preliminaries.SheavesOfModules.TensorExactness
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated
 
 /-!
-# The Fourier-Mukai functor of a kernel pushed forward from a closed subscheme
+# The kernel of a closed subscheme
 
-Let `f : X ⟶ S` and `g : Y ⟶ S` be morphisms of schemes and let
-
-`s : Z ⟶ X ×_S Y`
-
-be a closed immersion.  The Fourier-Mukai functor of [Stacks, Tag 0FYQ] attached to the kernel
-`Rs_*𝒪_Z` is the composite of the derived pullback along `s ≫ pr₁` with the derived direct image
-along `s ≫ pr₂`:
-
-`Φ_{Rs_*𝒪_Z} ≅ L(s ∘ pr_1)^* ⋙ R(s ∘ pr_2)_*`.
-
-When `Z = Y` and `s` is a *section* of the second projection this reads
-`Φ_{Rs_*𝒪_Y} ≅ L(pr_1 ∘ s)^*`.
+Let `s : Z ⟶ X ×_S Y` be a closed immersion. The Fourier-Mukai functor of the kernel `Rs_*𝒪_Z` is
+`L(pr₁ ∘ s)^* ⋙ R(pr₂ ∘ s)_*`. If `s` is a section of `pr₂`, it is `L(pr₁ ∘ s)^*`. This is the
+general form of the computation for the diagonal in [Stacks, Tag 0FYV].
 
 ## Main definitions
 
-* `AlgebraicGeometry.fourierMukaiDerivedPushforwardUnitIso`: the displayed isomorphism, for an
-  arbitrary closed immersion `s` into `X ×_S Y`.
-* `AlgebraicGeometry.fourierMukaiIsoDerivedPullback_of_isSection`: its form at a section of the
-  second projection, `Φ_{Rs_*𝒪_Y} ≅ L(pr_1 ∘ s)^*`.
-* `AlgebraicGeometry.fourierMukaiIsoDerivedPullback_of_comp_snd_eq_id`: the same for a section
-  of the second projection when `f` is separated.
+* `AlgebraicGeometry.dtenLeftUnitIso`: `𝒪_W ⊗^𝐋 - ≅ 𝟭`.
+* `AlgebraicGeometry.dpushIdIso`, `AlgebraicGeometry.dpullIdIso`: `R(𝟙_W)_* ≅ 𝟭` and
+  `L(𝟙_W)^* ≅ 𝟭`.
+* `AlgebraicGeometry.dtenDerivedPushforwardUnitIso`: `- ⊗^𝐋 Rs_*𝒪_Z ≅ Ls^* ⋙ Rs_*`.
+* `AlgebraicGeometry.fourierMukaiDerivedPushforwardUnitIso`: the functor of the kernel `Rs_*𝒪_Z`.
+* `AlgebraicGeometry.fourierMukaiIsoDerivedPullbackOfIsSection`,
+  `AlgebraicGeometry.fourierMukaiIsoDerivedPullbackOfCompSndEqId`: the case of a section of
+  `pr₂`, for a closed immersion and for `X` separated over `S`.
 
 ## References
 
-* [Stacks Project, Tag 0FYQ](https://stacks.math.columbia.edu/tag/0FYQ)
 * [Stacks Project, Tag 0FYV](https://stacks.math.columbia.edu/tag/0FYV)
-* [Stacks Project, Tag 0G0E](https://stacks.math.columbia.edu/tag/0G0E)
-* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
-* [Stacks Project, Tag 0B55](https://stacks.math.columbia.edu/tag/0B55)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0FPB](https://stacks.math.columbia.edu/tag/0FPB)
 -/
 
 @[expose] public noncomputable section
@@ -64,7 +56,7 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 /-! ### The structure sheaf in degree zero as the monoidal unit -/
 
-/-- Tensoring with `𝒪_W` in degree zero is the identity: `𝒪_W ⊗^𝐋 - ≅ 𝟭`. -/
+/-- `𝒪_W ⊗^𝐋 - ≅ 𝟭`, for `𝒪_W` in degree zero. -/
 def dtenLeftUnitIso (W : Scheme.{u}) :
     dtenLeft W (derivedUnitObject W) ≅ 𝟭 (DerivedCategory W.Modules) :=
   letI : MonoidalCategory (DerivedCategory W.Modules) :=
@@ -75,34 +67,32 @@ def dtenLeftUnitIso (W : Scheme.{u}) :
 
 /-! ### Derived functors along identities and composites -/
 
-/-- `R(𝟙_W)_*` is the derived direct image along the identity of the underlying ringed space. -/
+/-- `R(𝟙_W)_*` is the derived direct image along the identity of the ringed space `W`. -/
 theorem dpush_id_eq (W : Scheme.{u}) :
     dpush (𝟙 W) = derivedPushforward (𝟙 W.toRingedSpace) :=
   rfl
 
-/-- `L(𝟙_W)^*` is the derived pullback along the identity of the underlying ringed space. -/
+/-- `L(𝟙_W)^*` is the derived pullback along the identity of the ringed space `W`. -/
 theorem dpull_id_eq (W : Scheme.{u}) :
     dpull (𝟙 W) = derivedPullback (𝟙 W.toRingedSpace) :=
   rfl
 
-/-- The derived pullback along a composite of morphisms of schemes, read on the underlying
-morphisms of ringed spaces. -/
+/-- The derived pullback along a composition of morphisms of schemes, on ringed spaces. -/
 theorem dpull_comp_eq {U V W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) :
     derivedPullback (p.toLRSHom.toShHom ≫ q.toLRSHom.toShHom) = dpull (p ≫ q) :=
-  congrArg (fun m => derivedPullback m) (shHom_comp p q).symm
+  congrArg (fun m : U.toRingedSpace ⟶ W.toRingedSpace ↦ derivedPullback m) (shHom_comp p q).symm
 
-/-- The derived direct image along a composite of morphisms of schemes, read on the underlying
-morphisms of ringed spaces. -/
+/-- The derived direct image along a composition of morphisms of schemes, on ringed spaces. -/
 theorem dpush_comp_eq {U V W : Scheme.{u}} (p : U ⟶ V) (q : V ⟶ W) :
     derivedPushforward (p.toLRSHom.toShHom ≫ q.toLRSHom.toShHom) = dpush (p ≫ q) :=
-  congrArg (fun m => derivedPushforward m) (shHom_comp p q).symm
+  congrArg (fun m : U.toRingedSpace ⟶ W.toRingedSpace ↦ derivedPushforward m) (shHom_comp p q).symm
 
-/-- The isomorphism `R(𝟙_W)_* ≅ 𝟭`. -/
+/-- `R(𝟙_W)_* ≅ 𝟭`. -/
 def dpushIdIso (W : Scheme.{u}) : dpush (𝟙 W) ≅ 𝟭 (DerivedCategory W.Modules) :=
   eqToIso (dpush_id_eq W) ≪≫
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPushforwardIdIso W.toRingedSpace
 
-/-- The isomorphism `L(𝟙_W)^* ≅ 𝟭`. -/
+/-- `L(𝟙_W)^* ≅ 𝟭`. -/
 def dpullIdIso (W : Scheme.{u}) : dpull (𝟙 W) ≅ 𝟭 (DerivedCategory W.Modules) :=
   eqToIso (dpull_id_eq W) ≪≫
     DCAG.Cohomology.DerivedPushforwardAssociativity.derivedPullbackIdIso W.toRingedSpace
@@ -113,14 +103,14 @@ section Product
 
 variable {S X Y Z : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (s : Z ⟶ Limits.pullback f g)
 
-/-- The isomorphism `L pr_1^* ⋙ Ls^* ≅ L(s ∘ pr_1)^*`. -/
+/-- `L pr_1^* ⋙ Ls^* ≅ L(pr₁ ∘ s)^*`. -/
 def dpullCompFstIso :
     dpull (Limits.pullback.fst f g) ⋙ dpull s ≅ dpull (s ≫ Limits.pullback.fst f g) :=
   DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical
       s.toLRSHom.toShHom (Limits.pullback.fst f g).toLRSHom.toShHom ≪≫
     eqToIso (dpull_comp_eq s (Limits.pullback.fst f g))
 
-/-- The isomorphism `Rs_* ⋙ R pr_{2,*} ≅ R(s ∘ pr_2)_*`. -/
+/-- `Rs_* ⋙ R pr_{2,*} ≅ R(pr₂ ∘ s)_*`. -/
 def dpushCompSndIso :
     dpush s ⋙ dpush (Limits.pullback.snd f g) ≅ dpush (s ≫ Limits.pullback.snd f g) :=
   derivedPushforwardCompIso s.toLRSHom.toShHom (Limits.pullback.snd f g).toLRSHom.toShHom ≪≫
@@ -128,11 +118,8 @@ def dpushCompSndIso :
 
 /-! ### The projection formula at a closed immersion into the product -/
 
-/-- For a closed immersion `s : Z ⟶ X ×_S Y`, the projection-formula map
-
-`Rs_*𝒪_Z ⊗^𝐋_{𝒪_{X ×_S Y}} A ⟶ Rs_*(𝒪_Z ⊗^𝐋_{𝒪_Z} Ls^*A)`
-
-is an isomorphism for every `A` in `D(𝒪_{X ×_S Y})`. -/
+/-- For a closed immersion `s : Z ⟶ X ×_S Y`, the map `Rs_*𝒪_Z ⊗^𝐋 A ⟶ Rs_*(𝒪_Z ⊗^𝐋 Ls^*A)` of the
+projection formula is an isomorphism for every `A`. -/
 theorem isIso_projectionFormulaMap_of_isClosedImmersion [IsClosedImmersion s]
     (A : DerivedCategory (Limits.pullback f g).Modules) :
     IsIso (DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap
@@ -140,7 +127,7 @@ theorem isIso_projectionFormulaMap_of_isClosedImmersion [IsClosedImmersion s]
   DCAG.Cohomology.DerivedProjectionFormula.isIso_projectionFormulaMap_of_isClosedEmbedding
     s.toLRSHom.toShHom (IsClosedImmersion.isClosedEmbedding s) (derivedUnitObject Z) A
 
-/-- The projection formula at a closed immersion `s`, as an isomorphism of functors
+/-- The projection formula for a closed immersion `s`, as an isomorphism of functors
 `Rs_*𝒪_Z ⊗^𝐋 - ≅ Ls^* ⋙ (𝒪_Z ⊗^𝐋 -) ⋙ Rs_*`. -/
 def dprojectionClosedImmersionIso [IsClosedImmersion s] :
     dtenLeft (Limits.pullback f g) ((dpush s).obj (derivedUnitObject Z)) ≅
@@ -150,7 +137,7 @@ def dprojectionClosedImmersionIso [IsClosedImmersion s] :
   letI inst : IsIso (dprojectionFormulaRight s (derivedUnitObject Z)) := NatIso.isIso_of_isIso_app _
   @asIso _ _ _ _ (dprojectionFormulaRight s (derivedUnitObject Z)) inst
 
-/-- The isomorphism `- ⊗^𝐋 Rs_*𝒪_Z ≅ Ls^* ⋙ Rs_*` for a closed immersion `s`. -/
+/-- `- ⊗^𝐋 Rs_*𝒪_Z ≅ Ls^* ⋙ Rs_*` for a closed immersion `s`. -/
 def dtenDerivedPushforwardUnitIso [IsClosedImmersion s] :
     dtenR (Limits.pullback f g) ((dpush s).obj (derivedUnitObject Z)) ≅ dpull s ⋙ dpush s :=
   dtenRSwapIso (Limits.pullback f g) ((dpush s).obj (derivedUnitObject Z)) ≪≫
@@ -160,11 +147,8 @@ def dtenDerivedPushforwardUnitIso [IsClosedImmersion s] :
 
 /-! ### The Fourier-Mukai functor of the kernel `Rs_*𝒪_Z` -/
 
-/-- The Fourier-Mukai functor of a kernel pushed forward from a closed subscheme of the
-product. For a closed immersion `s : Z ⟶ X ×_S Y`,
-
-`Φ_{Rs_*𝒪_Z} = R pr_{2,*}(L pr_1^*(-) ⊗^𝐋_{𝒪_{X ×_S Y}} Rs_*𝒪_Z) ≅ L(s ∘ pr_1)^* ⋙ R(s ∘ pr_2)_*`.
--/
+/-- For a closed immersion `s : Z ⟶ X ×_S Y`, the Fourier-Mukai functor of the kernel `Rs_*𝒪_Z` is
+`L(pr₁ ∘ s)^* ⋙ R(pr₂ ∘ s)_*`. -/
 def fourierMukaiDerivedPushforwardUnitIso [IsClosedImmersion s] :
     fourierMukai f g ((dpush s).obj (derivedUnitObject Z)) ≅
       dpull (s ≫ Limits.pullback.fst f g) ⋙ dpush (s ≫ Limits.pullback.snd f g) :=
@@ -183,11 +167,9 @@ section SectionOfSecondProjection
 
 variable {S X Y : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S) (s : Y ⟶ Limits.pullback f g)
 
-/-- The Fourier-Mukai functor of the kernel `Rs_*𝒪_Y` at a section `s` of the second
-projection which is a closed immersion is the derived pullback along `pr_1 ∘ s`:
-
-`Φ_{Rs_*𝒪_Y} ≅ L(pr_1 ∘ s)^*`. -/
-def fourierMukaiIsoDerivedPullback_of_isSection [IsClosedImmersion s]
+/-- For a closed immersion `s` that is a section of `pr₂`, the Fourier-Mukai functor of the kernel
+`Rs_*𝒪_Y` is `L(pr₁ ∘ s)^*`. -/
+def fourierMukaiIsoDerivedPullbackOfIsSection [IsClosedImmersion s]
     (hsnd : s ≫ Limits.pullback.snd f g = 𝟙 Y) :
     fourierMukai f g ((dpush s).obj (derivedUnitObject Y)) ≅
       dpull (s ≫ Limits.pullback.fst f g) :=
@@ -196,19 +178,17 @@ def fourierMukaiIsoDerivedPullback_of_isSection [IsClosedImmersion s]
       (eqToIso (congrArg dpush hsnd) ≪≫ dpushIdIso Y) ≪≫
     (dpull (s ≫ Limits.pullback.fst f g)).rightUnitor
 
-/-- For `f` separated, the Fourier-Mukai functor of the kernel `Rs_*𝒪_Y` at a section `s` of the
-second projection is the derived pullback along `pr_1 ∘ s`: `Φ_{Rs_*𝒪_Y} ≅ L(pr_1 ∘ s)^*`. -/
-def fourierMukaiIsoDerivedPullback_of_comp_snd_eq_id [IsSeparated f]
+/-- For `f` separated and a section `s` of `pr₂`, the Fourier-Mukai functor of the kernel `Rs_*𝒪_Y`
+is `L(pr₁ ∘ s)^*`. -/
+def fourierMukaiIsoDerivedPullbackOfCompSndEqId [IsSeparated f]
     (hsnd : s ≫ Limits.pullback.snd f g = 𝟙 Y) :
     fourierMukai f g ((dpush s).obj (derivedUnitObject Y)) ≅
       dpull (s ≫ Limits.pullback.fst f g) :=
   letI : IsClosedImmersion s :=
     DCAG.AlgebraicGeometry.RelativeProjSeparated.isClosedImmersion_of_section
       (Limits.pullback.snd f g) s hsnd
-  fourierMukaiIsoDerivedPullback_of_isSection f g s hsnd
+  fourierMukaiIsoDerivedPullbackOfIsSection f g s hsnd
 
 end SectionOfSecondProjection
 
 end AlgebraicGeometry
-
-end

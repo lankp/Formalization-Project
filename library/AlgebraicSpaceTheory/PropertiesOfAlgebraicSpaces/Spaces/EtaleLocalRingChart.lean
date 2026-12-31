@@ -2,87 +2,64 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleLocalRingChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSitePoint
 public import Preliminaries.CommutativeAlgebra.Category.Ring.FilteredColimitComparison
-public import Mathlib.Algebra.Category.Ring.Colimits
-public import Mathlib.Algebra.Category.Ring.FinitePresentation
-public import Mathlib.FieldTheory.IsSepClosed
-public import Mathlib.RingTheory.Etale.Field
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import SchemeTheory.EtaleCohomology.GeometricPointFiber
-public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
 public import SchemeTheory.EtaleCohomology.HenselianRings.EtaleLocalRing
 public import SchemeTheory.EtaleCohomology.HenselianRings.SchemeLocalRings
-public import Preliminaries.SetTheory.FiniteType
-public import Preliminaries.SetTheory.Monomorphism
-public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
-public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselizationColimit
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.HenselianRetraction
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.Finite
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.Unramified.LocalStructure
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSitePoint
+public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Fibers
 
 /-!
-# The étale local ring of an algebraic space at a scheme chart
-
-Let `x` be a geometric point of an algebraic space `F` over a scheme `S` and let `V` be a small
-étale neighbourhood of `x`, that is, a scheme chart of `F` carrying a lift of `x`.  The étale
-local ring of `F` at `x` (Stacks 04KG) is canonically the étale local ring of the scheme
-underlying `V` at the induced geometric point (Stacks 03PS), and hence, by Stacks 04HX, the
-strict henselization of the ordinary local ring of that scheme.
+# The étale local ring of an algebraic space and of a chart
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.neighborhoodChartScheme` and
-  `AlgebraicGeometry.Space.chartGeometricPoint` extract the scheme and the geometric point from
-  a small étale neighbourhood, and `AlgebraicGeometry.Space.neighborhoodChartMap` the morphism
-  of schemes underlying a morphism of neighbourhoods.
-* `AlgebraicGeometry.Space.etaleLocalRingEquivChart` is the comparison of the two étale local
-  rings, and `AlgebraicGeometry.Space.strictHenselizationEquivEtaleLocalRing` its composite
-  with the strict-henselization comparison of Stacks 04HX.
+* `AlgebraicGeometry.Space.neighborhoodChartScheme`: the scheme of the chart of an étale
+  neighbourhood.
+* `AlgebraicGeometry.Space.chartGeometricPoint`: the geometric point of the chart of an étale
+  neighbourhood.
+* `AlgebraicGeometry.Space.neighborhoodChartMap`: the morphism of schemes of a morphism of étale
+  neighbourhoods.
+* `AlgebraicGeometry.Space.chartRefinement`: an étale morphism to the chart with a lift of the
+  geometric point, as an étale neighbourhood over the given one.
+* `AlgebraicGeometry.Space.schemeNeighborhoods`: the étale neighbourhoods of the geometric point of
+  the chart, in a big étale site.
+* `AlgebraicGeometry.Space.commonNeighborhoodProperty`: the property that the scheme of an étale
+  neighbourhood of the chart lies in the big fppf site.
+* `AlgebraicGeometry.Space.commonToChart`: the functor from the étale neighbourhoods of the chart in
+  both sites to the étale neighbourhoods of the algebraic space.
+* `AlgebraicGeometry.Space.spaceSections`: the sections of the structure sheaf of the algebraic
+  space over the étale neighbourhoods.
+* `AlgebraicGeometry.Space.schemeSections`: the regular functions on the étale neighbourhoods of the
+  chart.
+* `AlgebraicGeometry.Space.schemeGerm`: the homomorphism from the regular functions on an étale
+  neighbourhood to the étale local ring of the chart.
+* `AlgebraicGeometry.Space.etaleLocalRingEquivOnCommonNeighborhoods`: the isomorphism of the two
+  étale local rings that is compatible with the germs on the étale neighbourhoods in both sites.
+* `AlgebraicGeometry.Space.etaleLocalRingEquivChart`: the étale local ring of an algebraic space is
+  that of the chart of an étale neighbourhood, compatibly with germs.
+* `AlgebraicGeometry.Space.strictHenselizationEquivEtaleLocalRing`: the étale local ring of an
+  algebraic space is the strict henselization of the local ring of a chart.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.etaleLocalRingEquivChart`: the two stalks agree by a ring
-  equivalence which matches the germ of a chart section with its ordinary germ and, more
-  precisely, matches germs at every pointed étale refinement common to the two sites.
-* `AlgebraicGeometry.Space.strictHenselizationEquivEtaleLocalRing_germ` records what that
-  composite does to an ordinary germ of a chart section.
-* `AlgebraicGeometry.Space.commonToChart_initial` and
-  `AlgebraicGeometry.Space.commonInclusion_initial` are the two cofinality statements the
-  comparison rests on.
-
-## Implementation notes
-
-Both étale local rings are filtered colimits, but over different index categories: on the
-space side the small étale neighbourhoods of `x`, on the scheme side the étale neighbourhoods
-of the induced geometric point of the chart inside a chosen big étale site.  The comparison is
-made by exhibiting a third category which is initial in both — the scheme étale neighbourhoods
-whose scheme lies in both size cutoffs — and transporting the two colimit presentations to it
-with `CommRingCat.ringEquivOfIsColimit`.  The chosen big étale site only selects a
-size-bounded model of the small étale site of the chart;
-`AlgebraicGeometry.Space.commonInclusion_initial` is what makes the comparison independent of
-that choice, since affine neighbourhoods are small enough for any cutoff containing the chart.
-
-The first comparison states the agreement of the two stalks on actual pointed étale germs
-rather than only on global chart sections or their evaluations in the geometric field, which is
-why its conclusion carries the refinement clause as well as the chart clause.  Its existence is
-proved first and the comparison is then chosen from it, since the underlying bijection is only
-determined up to the data of the two colimit presentations.
+* `AlgebraicGeometry.Space.commonToChart_faithful`: the functor `commonToChart` is faithful.
+* `AlgebraicGeometry.Space.commonToChart_full`: the functor `commonToChart` is full.
+* `AlgebraicGeometry.Space.commonInclusion_initial`: the étale neighbourhoods of the chart in both
+  sites are initial in those of the big étale site.
+* `AlgebraicGeometry.Space.commonToChart_initial`: the functor `commonToChart` is initial.
+* `AlgebraicGeometry.Space.spaceGerms_isColimit`: the étale local ring of the algebraic space is the
+  colimit of the sections over the étale neighbourhoods.
+* `AlgebraicGeometry.Space.schemeGerms_isColimit`: the étale local ring of the chart is the colimit
+  of the regular functions on the étale neighbourhoods.
+* `AlgebraicGeometry.Space.commonNeighborhoods_cofiltered`: the étale neighbourhoods of the chart in
+  both sites are cofiltered.
+* `AlgebraicGeometry.Space.strictHenselizationEquivEtaleLocalRing_germ`: the isomorphism
+  `strictHenselizationEquivEtaleLocalRing` is compatible with germs.
 
 ## References
 
@@ -100,12 +77,11 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {x : GeometricPoint B S hS F}
 
-/-- The scheme underlying the chart of a small étale neighbourhood of a geometric point of an
-algebraic space. -/
+/-- The scheme of the chart of an étale neighbourhood. -/
 abbrev neighborhoodChartScheme (V : SmallEtaleNeighborhood x) : Scheme.{u} :=
   (BigFppfOver.toScheme B S hS).obj V.chart.obj.left
 
-/-- The geometric point of the chart selected by an étale neighborhood. -/
+/-- The geometric point of the chart of an étale neighbourhood. -/
 @[implicit_reducible]
 noncomputable def chartGeometricPoint
     (V : SmallEtaleNeighborhood x) :
@@ -115,15 +91,14 @@ noncomputable def chartGeometricPoint
   isAlgClosed_residueField := x.property
   hom := (BigFppfOver.toScheme B S hS).map V.point
 
-/-- The scheme morphism underlying a morphism of pointed étale charts. -/
+/-- The morphism of schemes of a morphism of étale neighbourhoods. -/
 abbrev neighborhoodChartMap {W V : SmallEtaleNeighborhood x}
     (f : W ⟶ V) : neighborhoodChartScheme W ⟶ neighborhoodChartScheme V :=
   (BigFppfOver.toScheme B S hS).map
     ((SmallEtale.toOver B S hS F).map f.hom)
 
-/-- An étale refinement of a chart of the algebraic space by a scheme which the ambient big
-fppf site contains, together with a lift of the geometric point, read as an object over that
-chart in the small étale neighbourhoods of the point. -/
+/-- An étale morphism to the chart with a lift of the geometric point, as an étale neighbourhood
+over the given one. -/
 @[implicit_reducible]
 def chartRefinement
     (V : SmallEtaleNeighborhood x)
@@ -158,16 +133,15 @@ def chartRefinement
   exact Over.mk (show N ⟶ V from
     ⟨ObjectProperty.homMk (CostructuredArrow.homMk f' rfl), hpf⟩)
 
-/-- The étale neighbourhoods, inside a chosen big étale site, of the geometric point selected
-on the scheme underlying a chart of the algebraic space. -/
+/-- The étale neighbourhoods of the geometric point of the chart, in a big étale site. -/
 abbrev schemeNeighborhoods
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :=
   (geometricPointFiber E (neighborhoodChartScheme V) hV
     (chartGeometricPoint V)).Elements
 
-/-- The property of such a scheme étale neighbourhood that its scheme is contained in the
-ambient big fppf site as well, so that it is simultaneously a chart of the algebraic space. -/
+/-- The property that the scheme of an étale neighbourhood of the chart lies in the big fppf site.
+-/
 abbrev commonNeighborhoodProperty
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -175,50 +149,61 @@ abbrev commonNeighborhoodProperty
   fun U ↦ B.Contains ((_root_.AlgebraicGeometry.SmallEtale.toScheme E
     (neighborhoodChartScheme V) hV).obj U.1)
 
-/-- A scheme étale neighbourhood of the selected point whose scheme both sites contain, read
-as a refinement of the chart among the small étale neighbourhoods of the geometric point. -/
+/-- The étale neighbourhood of the algebraic space given by one of the chart in both sites. -/
+@[implicit_reducible]
+def commonToChartObj (V : SmallEtaleNeighborhood x) (E : BigEtaleSite.{u})
+    (hV : E.Contains (neighborhoodChartScheme V))
+    (U : (commonNeighborhoodProperty V E hV).FullSubcategory) : Over V :=
+  chartRefinement V U.property (E.inclusion.map U.obj.1.obj.hom)
+    U.obj.1.property U.obj.2.1 U.obj.2.2
+
+/-- The morphism of étale neighbourhoods of the algebraic space given by one of the chart. -/
+@[implicit_reducible]
+def commonToChartMap (V : SmallEtaleNeighborhood x) (E : BigEtaleSite.{u})
+    (hV : E.Contains (neighborhoodChartScheme V))
+    {U T : (commonNeighborhoodProperty V E hV).FullSubcategory} (a : U ⟶ T) :
+    (commonToChartObj V E hV U).left ⟶ (commonToChartObj V E hV T).left :=
+  ⟨ObjectProperty.homMk (CostructuredArrow.homMk
+    (Over.homMk (ObjectProperty.homMk
+      ((_root_.AlgebraicGeometry.SmallEtale.toScheme E (neighborhoodChartScheme V) hV).map
+        a.hom.1))
+      (by
+        apply ObjectProperty.hom_ext
+        change _ ≫ (_ ≫ _) = _ ≫ _
+        rw [← Category.assoc]
+        exact congrArg (fun f ↦ f ≫ B.inclusion.map V.chart.obj.left.hom)
+          (congrArg E.inclusion.map (Over.w a.hom.1.hom))))
+    (by
+      change yoneda.map _ ≫ (yoneda.map _ ≫ V.chart.obj.hom) = yoneda.map _ ≫ V.chart.obj.hom
+      rw [← Category.assoc, ← Functor.map_comp]
+      congr 2
+      apply Over.OverMorphism.ext
+      apply ObjectProperty.hom_ext
+      exact congrArg E.inclusion.map (Over.w a.hom.1.hom))),
+    by
+      apply Over.OverMorphism.ext
+      apply ObjectProperty.hom_ext
+      exact congrArg Subtype.val a.hom.2⟩
+
+/-- The functor from the étale neighbourhoods of the chart in both sites to the étale neighbourhoods
+of the algebraic space. -/
 @[implicit_reducible]
 def commonToChart
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
     (commonNeighborhoodProperty V E hV).FullSubcategory ⥤ Over V where
-  obj U := chartRefinement V U.property (E.inclusion.map U.obj.1.obj.hom)
-    U.obj.1.property U.obj.2.1 U.obj.2.2
-  map {U T} a := Over.homMk
-    ⟨ObjectProperty.homMk (CostructuredArrow.homMk
-      (Over.homMk (ObjectProperty.homMk
-        ((_root_.AlgebraicGeometry.SmallEtale.toScheme E (neighborhoodChartScheme V) hV).map
-          a.hom.1))
-        (by
-          apply ObjectProperty.hom_ext
-          change _ ≫ (_ ≫ _) = _ ≫ _
-          rw [← Category.assoc]
-          exact congrArg (fun f ↦ f ≫ B.inclusion.map V.chart.obj.left.hom)
-            (congrArg E.inclusion.map (Over.w a.hom.1.hom))))
-      (by
-        change yoneda.map _ ≫ (yoneda.map _ ≫ V.chart.obj.hom) =
-          yoneda.map _ ≫ V.chart.obj.hom
-        rw [← Category.assoc, ← Functor.map_comp]
-        congr 2
-        apply Over.OverMorphism.ext
-        apply ObjectProperty.hom_ext
-        exact congrArg E.inclusion.map (Over.w a.hom.1.hom))),
-      by
-        apply Over.OverMorphism.ext
-        apply ObjectProperty.hom_ext
-        exact congrArg Subtype.val a.hom.2⟩
-    (by
-      apply SmallEtaleNeighborhood.Hom.ext
-      apply ObjectProperty.hom_ext
-      apply CostructuredArrow.hom_ext
-      apply Over.OverMorphism.ext
-      apply ObjectProperty.hom_ext
-      exact congrArg E.inclusion.map (Over.w a.hom.1.hom))
+  obj U := commonToChartObj V E hV U
+  map {U T} a := Over.homMk (commonToChartMap V E hV a) (by
+    apply SmallEtaleNeighborhood.Hom.ext
+    apply ObjectProperty.hom_ext
+    apply CostructuredArrow.hom_ext
+    apply Over.OverMorphism.ext
+    apply ObjectProperty.hom_ext
+    exact congrArg E.inclusion.map (Over.w a.hom.1.hom))
   map_id _ := rfl
   map_comp _ _ := rfl
 
-/-- `AlgebraicGeometry.Space.commonToChart` is faithful: a morphism of scheme étale
-neighbourhoods is determined by the morphism of schemes underlying it. -/
+/-- The functor `commonToChart` is faithful. -/
 instance commonToChart_faithful
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -231,8 +216,7 @@ instance commonToChart_faithful
     apply ObjectProperty.hom_ext
     exact congrArg (fun f ↦ neighborhoodChartMap f.left) h
 
-/-- `AlgebraicGeometry.Space.commonToChart` is full: a refinement of charts between two
-neighbourhoods lying in both sites is itself a morphism of scheme étale neighbourhoods. -/
+/-- The functor `commonToChart` is full. -/
 instance commonToChart_full
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -256,8 +240,7 @@ instance commonToChart_full
       apply ObjectProperty.hom_ext
       rfl
 
-/-- A morphism from the spectrum of the residue field of a geometric point to a scheme
-factors through an affine open neighbourhood of the image point. -/
+/-- A geometric point of a scheme factors through an affine open. -/
 lemma exists_affine_point_refinement {A W : Scheme.{u}}
     (s : _root_.AlgebraicGeometry.GeometricPoint A) (p : s.source ⟶ W) :
     ∃ (R : CommRingCat.{u}) (j : Spec R ⟶ W) (_ : _root_.AlgebraicGeometry.IsOpenImmersion j)
@@ -268,15 +251,14 @@ lemma exists_affine_point_refinement {A W : Scheme.{u}}
   rintro _ ⟨a, rfl⟩
   rwa [Subsingleton.elim a default]
 
-/-- A morphism of small étale neighbourhoods is étale on the underlying schemes. -/
+/-- A morphism of étale neighbourhoods is étale on the charts. -/
 private theorem etale_neighborhoodChartMap {W V : SmallEtaleNeighborhood x} (f : W ⟶ V) :
     Etale (neighborhoodChartMap f) :=
   etale_of_etale_charts B S hS W.chart.obj.hom V.chart.obj.hom W.chart.property V.chart.property
     f.hom.hom.left (CostructuredArrow.w f.hom.hom)
 
-/-- The scheme étale neighbourhoods lying in both sites are initial among all the scheme
-étale neighbourhoods of the selected point: every one of the latter is refined by an affine
-one, which is small enough for both size cutoffs. -/
+/-- The étale neighbourhoods of the chart in both sites are initial in those of the big étale site.
+-/
 instance commonInclusion_initial
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -286,10 +268,9 @@ instance commonInclusion_initial
   obtain ⟨R, j, hj, q, hq⟩ :=
     exists_affine_point_refinement (chartGeometricPoint V) U.2.1
   let f := E.inclusion.map U.1.obj.hom
-  have hE : E.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ f)).trans_lt hV
-  have hB : B.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ f)).trans_lt V.chart.obj.left.left.property
+  have hsize := Scheme.size_le_of_locallyOfFiniteType (j ≫ f)
+  have hE : E.Contains (Spec R) := hsize.trans_lt hV
+  have hB : B.Contains (Spec R) := hsize.trans_lt V.chart.obj.left.left.property
   let T : _root_.AlgebraicGeometry.SmallEtale E (neighborhoodChartScheme V) hV :=
     ⟨Over.mk (ObjectProperty.homMk (j ≫ f) : E.obj (Spec R) hE ⟶
       E.obj (neighborhoodChartScheme V) hV), (show Etale (j ≫ f) from inferInstance)⟩
@@ -299,8 +280,22 @@ instance commonInclusion_initial
   exact ⟨⟨Functor.elementsMk _ T ⟨q, hqf⟩, hB⟩, ⟨Functor.Elements.homMk (ObjectProperty.homMk
     (Over.homMk (ObjectProperty.homMk j) rfl)) (Subtype.ext hq)⟩⟩
 
-/-- `AlgebraicGeometry.Space.commonToChart` is initial: every small étale neighbourhood
-refining the chart is itself refined by a scheme étale neighbourhood lying in both sites. -/
+/-- A morphism of charts over `V` that respects the lifts of the point is a morphism of étale
+neighbourhoods over `V`. -/
+private theorem nonempty_over_hom {V : SmallEtaleNeighborhood x} {U W : Over V}
+    (j : U.left.chart.obj.left ⟶ W.left.chart.obj.left)
+    (hj : j ≫ W.hom.hom.hom.left = U.hom.hom.hom.left) (hp : U.left.point ≫ j = W.left.point) :
+    Nonempty (U ⟶ W) := by
+  have hW : yoneda.map W.hom.hom.hom.left ≫ V.chart.obj.hom = W.left.chart.obj.hom := by simp
+  have hU : yoneda.map U.hom.hom.hom.left ≫ V.chart.obj.hom = U.left.chart.obj.hom := by simp
+  refine ⟨Over.homMk ⟨ObjectProperty.homMk (CostructuredArrow.homMk j ?_), hp⟩ ?_⟩
+  · rw [← hW, ← hU, ← Category.assoc, ← Functor.map_comp, hj]
+  · apply SmallEtaleNeighborhood.Hom.ext
+    apply ObjectProperty.hom_ext
+    apply CostructuredArrow.hom_ext
+    exact hj
+
+/-- The functor `commonToChart` is initial. -/
 theorem commonToChart_initial
     (hF : IsAlgebraicSpace B S hS F)
     (V : SmallEtaleNeighborhood x)
@@ -317,49 +312,29 @@ theorem commonToChart_initial
   have hqf : q ≫ j ≫ f = (chartGeometricPoint V).hom := by
     rw [← Category.assoc, hq]
     exact congrArg (BigFppfOver.toScheme B S hS).map W.hom.point_comp
-  have hE : E.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ f)).trans_lt hV
-  have hB : B.Contains (Spec R) :=
-    (Scheme.size_le_of_locallyOfFiniteType (j ≫ f)).trans_lt V.chart.obj.left.left.property
+  have hsize := Scheme.size_le_of_locallyOfFiniteType (j ≫ f)
+  have hE : E.Contains (Spec R) := hsize.trans_lt hV
+  have hB : B.Contains (Spec R) := hsize.trans_lt V.chart.obj.left.left.property
   let T : _root_.AlgebraicGeometry.SmallEtale E (neighborhoodChartScheme V) hV :=
     ⟨Over.mk (ObjectProperty.homMk (j ≫ f) : E.obj (Spec R) hE ⟶
       E.obj (neighborhoodChartScheme V) hV), (show Etale (j ≫ f) from inferInstance)⟩
   let U : (commonNeighborhoodProperty V E hV).FullSubcategory :=
     ⟨Functor.elementsMk _ T ⟨q, hqf⟩, hB⟩
-  let j' : ((commonToChart V E hV).obj U).left.chart.obj.left ⟶
-      W.left.chart.obj.left := Over.homMk (ObjectProperty.homMk j) (by
-        apply ObjectProperty.hom_ext
-        change j ≫ _ = (j ≫ f) ≫ _
-        rw [Category.assoc]
-        congr 1
-        exact (congrArg B.inclusion.map (Over.w W.hom.hom.hom.left)).symm)
-  have hjf : j' ≫ W.hom.hom.hom.left =
-      ((commonToChart V E hV).obj U).hom.hom.hom.left := by
-    apply Over.OverMorphism.ext
-    apply ObjectProperty.hom_ext
-    rfl
-  refine ⟨U, ⟨Over.homMk ⟨ObjectProperty.homMk
-    (CostructuredArrow.homMk j' ?_), ?_⟩ ?_⟩⟩
-  · have hw : yoneda.map W.hom.hom.hom.left ≫ V.chart.obj.hom =
-        W.left.chart.obj.hom := by simp
-    rw [← hw, ← Category.assoc, ← Functor.map_comp, hjf]
-    rfl
-  · apply Over.OverMorphism.ext
-    apply ObjectProperty.hom_ext
-    exact hq
-  · apply SmallEtaleNeighborhood.Hom.ext
-    apply ObjectProperty.hom_ext
-    apply CostructuredArrow.hom_ext
-    exact hjf
+  refine ⟨U, nonempty_over_hom (Over.homMk (ObjectProperty.homMk j) ?_) ?_ ?_⟩
+  · apply ObjectProperty.hom_ext
+    change j ≫ _ = (j ≫ f) ≫ _
+    rw [Category.assoc]
+    congr 1
+    exact (congrArg B.inclusion.map (Over.w W.hom.hom.hom.left)).symm
+  · exact Over.OverMorphism.ext (ObjectProperty.hom_ext _ rfl)
+  · exact Over.OverMorphism.ext (ObjectProperty.hom_ext _ hq)
 
-/-- The sections of the structure presheaf of the algebraic space over the small étale
-neighbourhoods of the geometric point. -/
+/-- The sections of the structure sheaf of the algebraic space over the étale neighbourhoods. -/
 abbrev spaceSections :
     (SmallEtaleNeighborhood x)ᵒᵖ ⥤ CommRingCat.{u} :=
   SmallEtaleNeighborhood.sections (structurePresheaf B S hS F)
 
-/-- The germ maps into the étale local ring of the algebraic space are compatible with
-restriction of sections to a refinement. -/
+/-- The germs of the algebraic space are compatible with restriction. -/
 lemma spaceGerm_naturality
     {U W : (SmallEtaleNeighborhood x)ᵒᵖ} (f : U ⟶ W) :
     (etaleLocalRingGerm B S hS F x W).comp (spaceSections.map f).hom =
@@ -369,8 +344,8 @@ lemma spaceGerm_naturality
     (colimit.w (SmallEtaleNeighborhood.sections
       (liftedStructurePresheaf B S hS F)) f)
 
-/-- The germ maps exhibit the étale local ring of the algebraic space as the colimit of the
-sections of its structure presheaf over the small étale neighbourhoods of the point. -/
+/-- The étale local ring of the algebraic space is the colimit of the sections over the étale
+neighbourhoods. -/
 theorem spaceGerms_isColimit
     (hF : IsAlgebraicSpace B S hS F) :
     (CommRingCat.coconeTypesOfRingHoms spaceSections (etaleLocalRingGerm B S hS F x)
@@ -387,8 +362,7 @@ theorem spaceGerms_isColimit
     ⟨isColimitOfPreserves (forget CommRingCat.{u + 1}) (colimit.isColimit D)⟩).precompose
     (G := spaceSections ⋙ forget CommRingCat.{u}) (fun _ ↦ Equiv.ulift.symm) (fun _ ↦ rfl)
 
-/-- The global regular functions on the scheme étale neighbourhoods of the point selected on
-a chart. -/
+/-- The regular functions on the étale neighbourhoods of the chart. -/
 abbrev schemeSections
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -397,8 +371,8 @@ abbrev schemeSections
     (chartGeometricPoint V))).op ⋙
     (_root_.AlgebraicGeometry.SmallEtale.toScheme E (neighborhoodChartScheme V) hV).op ⋙ Scheme.Γ
 
-/-- The germ map from the global regular functions on a scheme étale neighbourhood into the
-étale local ring of the chart. -/
+/-- The homomorphism from the regular functions on an étale neighbourhood to the étale local ring of
+the chart. -/
 abbrev schemeGerm
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V))
@@ -411,8 +385,7 @@ abbrev schemeGerm
       (_root_.AlgebraicGeometry.SmallEtale.structureSheaf E
         (neighborhoodChartScheme V) hV).obj) U).hom
 
-/-- The germ maps into the étale local ring of the chart are compatible with restriction of
-functions to a refinement. -/
+/-- The germs of the chart are compatible with restriction. -/
 lemma schemeGerm_naturality
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V))
@@ -425,8 +398,8 @@ lemma schemeGerm_naturality
       (neighborhoodChartScheme V) hV (chartGeometricPoint V))).op ⋙
       (_root_.AlgebraicGeometry.SmallEtale.structureSheaf E (neighborhoodChartScheme V) hV).obj) f)
 
-/-- The germ maps exhibit the étale local ring of the chart as the colimit of the global
-regular functions over the scheme étale neighbourhoods of the selected point. -/
+/-- The étale local ring of the chart is the colimit of the regular functions on the étale
+neighbourhoods. -/
 theorem schemeGerms_isColimit
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -440,8 +413,7 @@ theorem schemeGerms_isColimit
   exact (Types.isColimit_iff_coconeTypesIsColimit _).mp
     ⟨isColimitOfPreserves (forget RingCat.{u}) (colimit.isColimit D)⟩
 
-/-- The scheme étale neighbourhoods lying in both sites are cofiltered, being initial in the
-cofiltered category of all of them. -/
+/-- The étale neighbourhoods of the chart in both sites are cofiltered. -/
 instance commonNeighborhoods_cofiltered
     (V : SmallEtaleNeighborhood x)
     (E : BigEtaleSite.{u}) (hV : E.Contains (neighborhoodChartScheme V)) :
@@ -453,9 +425,8 @@ instance commonNeighborhoods_cofiltered
   obtain ⟨T⟩ := (inferInstance : Nonempty (CostructuredArrow L U))
   exact ⟨T.left, ⟨T.hom⟩⟩
 
-/-- Comparing the two colimit presentations over the neighbourhoods common to both sites
-gives a ring equivalence between the two étale local rings which respects the germ maps of
-those common neighbourhoods. -/
+/-- The isomorphism of the two étale local rings that is compatible with the germs on the étale
+neighbourhoods in both sites. -/
 def etaleLocalRingEquivOnCommonNeighborhoods
     (hF : IsAlgebraicSpace B S hS F)
     (V : SmallEtaleNeighborhood x)
@@ -481,8 +452,7 @@ def etaleLocalRingEquivOnCommonNeighborhoods
     ((spaceGerms_isColimit hF).comp_final L)
     ((schemeGerms_isColimit V E hV).comp_final K)
 
-/-- A scheme étale neighbourhood of a geometric point is determined by its scheme, its
-structure morphism and its lift of the point. -/
+/-- An étale neighbourhood is determined by its scheme, its morphism and its point. -/
 lemma boundedNeighborhood_eq
     (E : BigEtaleSite.{u}) (A : Scheme.{u}) (hA : E.Contains A)
     (s : _root_.AlgebraicGeometry.GeometricPoint A)
@@ -501,8 +471,7 @@ lemma boundedNeighborhood_eq
   obtain rfl : p = p' := eq_of_heq hp
   rfl
 
-/-- Refining a chart along a morphism of small étale neighbourhoods does not change the germ
-of a section: the refinement carries the same chart, read through the identity. -/
+/-- The germ of a section does not change under `chartRefinement`. -/
 lemma chartRefinement_germ
     (W V : SmallEtaleNeighborhood x) (f : W ⟶ V) (hf : Etale (neighborhoodChartMap f))
     (a : Γ(neighborhoodChartScheme W, ⊤)) :
@@ -537,8 +506,8 @@ lemma chartRefinement_germ
     simp
   rwa [hid] at h
 
-/-- The comparison equivalence sends the germ of a section on any small étale neighbourhood
-refining the chart to its germ on the corresponding scheme étale neighbourhood. -/
+/-- The isomorphism `etaleLocalRingEquivOnCommonNeighborhoods` is compatible with the germs on the
+étale neighbourhoods over the given one. -/
 lemma etaleLocalRingEquivOnCommonNeighborhoods_germ
     (hF : IsAlgebraicSpace B S hS F)
     (V : SmallEtaleNeighborhood x)
@@ -574,8 +543,7 @@ lemma etaleLocalRingEquivOnCommonNeighborhoods_germ
       schemeGerm V E hV (Opposite.op T) a at h
   rwa [chartRefinement_germ W V f hf'] at h
 
-/-- A comparison equivalence with the two germ compatibilities of
-`AlgebraicGeometry.Space.etaleLocalRingEquivChart` exists. -/
+/-- There is an isomorphism as in `etaleLocalRingEquivChart`. -/
 lemma etaleLocalRingEquivChart_nonempty
     (hF : IsAlgebraicSpace B S hS F)
     (V : SmallEtaleNeighborhood x)
@@ -621,13 +589,13 @@ lemma etaleLocalRingEquivChart_nonempty
   symm
   apply structureSheafStalkFromLocalRing_germ E (neighborhoodChartScheme V) hV
     (chartGeometricPoint V) (Opposite.op U)
-  simp [U]
-  rfl
+  simp only [Functor.comp_obj, Over.forget_obj, ObjectProperty.ι_obj, Over.mk_left, Over.mk_hom,
+    ObjectProperty.ι_map, ObjectProperty.FullSubcategory.id_hom, Scheme.Hom.id_base, TopCat.hom_id,
+    ContinuousMap.id_apply, Scheme.Hom.stalkMap_id, CommRingCat.hom_id, U]
+  exact RingHom.id_apply _
 
-/-- The stalk of the structure sheaf of an algebraic space is canonically
-the étale local ring of a scheme étale neighborhood. The comparison sends
-ordinary chart germs and all common pointed étale-refinement germs to their
-scheme-side germs. -/
+/-- The étale local ring of an algebraic space is that of the chart of an étale neighbourhood,
+compatibly with germs. -/
 @[stacks 04KF "identification of the two étale stalks"]
 noncomputable def etaleLocalRingEquivChart
     (hF : IsAlgebraicSpace B S hS F)
@@ -664,8 +632,8 @@ noncomputable def etaleLocalRingEquivChart
               (neighborhoodChartScheme V) hV).obj U.unop.1, ⊤) from hs ▸ a)) } :=
   Classical.choice (etaleLocalRingEquivChart_nonempty hF V E hV)
 
-/-- The étale local ring of the algebraic space is the strict henselization
-of the local ring of a scheme étale neighborhood at the selected point. -/
+/-- The étale local ring of an algebraic space is the strict henselization of the local ring of a
+chart. -/
 @[stacks 04KF "strict-henselization identification"]
 noncomputable def strictHenselizationEquivEtaleLocalRing
     (hF : IsAlgebraicSpace B S hS F)
@@ -681,12 +649,11 @@ noncomputable def strictHenselizationEquivEtaleLocalRing
             (closedPoint (chartGeometricPoint V).residueField))))
         (chartGeometricPoint V).residueField)) :
     T.strictHenselization ≃+* etaleLocalRing B S hS F x :=
-  (etaleLocalRing_strictHenselization_canonical E
+  (strictHenselizationEquivEtaleStalk E
     (neighborhoodChartScheme V) hV (chartGeometricPoint V) T).val.trans
     (etaleLocalRingEquivChart hF V E hV).val.symm
 
-/-- The strict-henselization comparison sends the ordinary germ of a chart
-section to its germ in the algebraic-space structure sheaf. -/
+/-- The isomorphism `strictHenselizationEquivEtaleLocalRing` is compatible with germs. -/
 @[stacks 04KF "compatibility with chart germs"]
 theorem strictHenselizationEquivEtaleLocalRing_germ
     (hF : IsAlgebraicSpace B S hS F)
@@ -709,7 +676,7 @@ theorem strictHenselizationEquivEtaleLocalRing_germ
             (closedPoint (chartGeometricPoint V).residueField)) trivial a)) =
       etaleLocalRingGerm B S hS F x (Opposite.op V) a := by
   let e := etaleLocalRingEquivChart hF V E hV
-  let c := etaleLocalRing_strictHenselization_canonical E
+  let c := strictHenselizationEquivEtaleStalk E
     (neighborhoodChartScheme V) hV (chartGeometricPoint V) T
   change (c.val.trans e.val.symm)
     (algebraMap _ T.strictHenselization

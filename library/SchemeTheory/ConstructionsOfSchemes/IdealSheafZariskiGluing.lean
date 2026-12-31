@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/IdealSheafZariskiGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
@@ -12,18 +13,16 @@ public import SchemeTheory.ConstructionsOfSchemes.IdealSheafFromAffineFamily
 /-!
 # Gluing ideal sheaves along an open cover
 
-Let `W` be a scheme and `{q i : V i ⟶ W}` a jointly surjective family of open immersions. Ideal
-sheaves on the `V i` whose pullbacks to the overlaps `V i ×_W V j` agree glue to an ideal sheaf
-on `W`, and an ideal sheaf on `W` is determined by its pullbacks to the `V i`. In other words,
-quasi-coherent sheaves of ideals form a sheaf for the Zariski topology.
+Let `q i : V i ⟶ W` be a jointly surjective family of open immersions of schemes. Ideal sheaves on
+the `V i` whose pullbacks to the fibre products `V i ×_W V j` agree glue to an ideal sheaf on `W`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.IdealSheafData.ideal_comap_preimage_of_le_opensRange`: for an open
-  immersion `p` and an affine open `A` inside its range, the ideal of the pullback of `I` over
-  `p ⁻¹ A` is the image of the ideal of `I` over `A` under the isomorphism `p.app A`.
-* `AlgebraicGeometry.Scheme.IdealSheafData.exists_comap_eq_of_isOpenImmersion`: ideal sheaves on
-  the members of such a family which agree on the overlaps glue.
+* `AlgebraicGeometry.Scheme.IdealSheafData.ideal_comap_preimage_of_le_opensRange`: the ideal of the
+  pullback of an ideal sheaf along an open immersion, over the preimage of an affine open contained
+  in the image.
+* `AlgebraicGeometry.Scheme.IdealSheafData.exists_comap_eq_of_isOpenImmersion`: the gluing of ideal
+  sheaves.
 -/
 
 @[expose] public noncomputable section
@@ -34,8 +33,8 @@ universe u
 
 namespace AlgebraicGeometry.Scheme.IdealSheafData
 
-/-- Pulling an ideal back along the inverse of an isomorphism of commutative rings is pushing it
-forward along the isomorphism. -/
+/-- For an isomorphism of commutative rings, the preimage of an ideal under the inverse is its
+image. -/
 private lemma comap_inv_eq_map {R S : CommRingCat.{u}} (e : R ≅ S) (K : Ideal R) :
     K.comap e.inv.hom = K.map e.hom.hom :=
   Ideal.comap_symm (I := K) e.commRingCatIsoToRingEquiv
@@ -47,9 +46,9 @@ private lemma bijective_app_of_le_opensRange {X Y : Scheme.{u}} (p : X ⟶ Y) [I
   have := p.isIso_app A hA
   exact ConcreteCategory.bijective_of_isIso _
 
-/-- For an open immersion `p` and an affine open `A` of the target contained in the range of `p`,
-the ideal of the pullback `I.comap p` over `p ⁻¹ A` is the image of the ideal of `I` over `A`
-under the isomorphism `p.app A`. -/
+/-- Let `p` be an open immersion and `A` an affine open of the target contained in its image. The
+ideal of `I.comap p` over `p⁻¹(A)` is the image of the ideal of `I` over `A` under the isomorphism
+`p.app A`. -/
 theorem ideal_comap_preimage_of_le_opensRange {X Y : Scheme.{u}} (I : Y.IdealSheafData)
     (p : X ⟶ Y) [IsOpenImmersion p] (A : Y.affineOpens) (hA : A.1 ≤ p.opensRange)
     (hA' : IsAffineOpen (p ⁻¹ᵁ A.1) := A.2.preimage_of_isOpenImmersion p hA) :
@@ -64,8 +63,8 @@ theorem ideal_comap_preimage_of_le_opensRange {X Y : Scheme.{u}} (I : Y.IdealShe
   rw [Ideal.map_map, ← CommRingCat.hom_comp, Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE,
     Scheme.Hom.app_eq_appLE]
 
-/-- Every point of `W` lying in the range of an open immersion `q` lies in an affine open of `W`
-contained in that range. -/
+/-- Every point in the image of an open immersion `q` lies in an affine open contained in this
+image. -/
 private lemma exists_affineOpens_le_opensRange {W V : Scheme.{u}} (q : V ⟶ W)
     [IsOpenImmersion q] (v : V) :
     ∃ U : W.affineOpens, U.1 ≤ q.opensRange ∧ q v ∈ U.1 := by
@@ -78,21 +77,21 @@ section Gluing
 variable {W : Scheme.{u}} {ι : Type*} {V : ι → Scheme.{u}} (q : ∀ i, V i ⟶ W)
   [∀ i, IsOpenImmersion (q i)] (I : ∀ i, (V i).IdealSheafData)
 
-/-- The candidate ideal over an affine open `U` of `W` contained in the range of `q i`: the
-preimage of the ideal of `I i` over `q i ⁻¹ U` under the isomorphism `(q i).app U`. -/
+/-- For an affine open `U` contained in the image of `q i`, the ideal of `Γ(W, U)` that corresponds
+to the ideal of `I i` over the preimage of `U`. -/
 private def localIdeal (i : ι) (U : W.affineOpens) (hU : U.1 ≤ (q i).opensRange) :
     Ideal Γ(W, U) :=
   ((I i).ideal ⟨q i ⁻¹ᵁ U.1, U.2.preimage_of_isOpenImmersion (q i) hU⟩).comap
     ((q i).app U.1).hom
 
-/-- Pushing the candidate ideal forward along `(q i).app U` recovers the ideal of `I i`. -/
+/-- The image of `localIdeal q I i U hU` under `(q i).app U` is the ideal of `I i`. -/
 private lemma map_localIdeal (i : ι) (U : W.affineOpens) (hU : U.1 ≤ (q i).opensRange) :
     (localIdeal q I i U hU).map ((q i).app U.1).hom =
       (I i).ideal ⟨q i ⁻¹ᵁ U.1, U.2.preimage_of_isOpenImmersion (q i) hU⟩ := by
   exact Ideal.map_comap_of_surjective _ (bijective_app_of_le_opensRange (q i) U.1 hU).2 _
 
-/-- The candidate ideal computed through a composite open immersion `r = p ≫ q'` and the pullback
-of the ideal sheaf along `p` agrees with the one computed through `q'`. -/
+/-- For a composite of open immersions `r = p ≫ q'`, the ideal over `U` computed through `r` from
+the pullback of `K` along `p` is the one computed through `q'` from `K`. -/
 private lemma comap_ideal_comap_eq {P X : Scheme.{u}} (p : P ⟶ X) (q' : X ⟶ W) (r : P ⟶ W)
     [IsOpenImmersion p] [IsOpenImmersion q'] [IsOpenImmersion r] (hr : p ≫ q' = r)
     (K : X.IdealSheafData) (U : W.affineOpens) (hU : U.1 ≤ r.opensRange)
@@ -113,8 +112,8 @@ private lemma comap_ideal_comap_eq {P X : Scheme.{u}} (p : P ⟶ X) (q' : X ⟶ 
     Ideal.comap_map_of_bijective _ (bijective_app_of_le_opensRange p _ hle)]
 
 variable {q I} in
-/-- Under the compatibility on overlaps, the candidate ideal does not depend on the member of the
-cover used to compute it. -/
+/-- If the pullbacks of the `I i` to the fibre products agree, `localIdeal` does not depend on the
+member of the cover. -/
 private lemma localIdeal_eq
     (h : ∀ i j, (I i).comap (pullback.fst (q i) (q j)) =
       (I j).comap (pullback.snd (q i) (q j)))
@@ -132,14 +131,14 @@ private lemma localIdeal_eq
     ← comap_ideal_comap_eq (pullback.snd (q i) (q j)) (q j) _ pullback.condition.symm (I j) U hr
       hj, h i j]
 
-/-- The ideal over an affine open `U` of the glued ideal sheaf: the infimum of the candidate
-ideals over all members of the cover whose range contains `U`. -/
+/-- The ideal over an affine open `U` of the glued ideal sheaf: the intersection of the ideals
+`localIdeal q I i U` over all `i` such that `U` lies in the image of `q i`. -/
 private def gluedIdeal (U : W.affineOpens) : Ideal Γ(W, U) :=
   ⨅ (i : ι) (hU : U.1 ≤ (q i).opensRange), localIdeal q I i U hU
 
 variable {q I} in
-/-- Under the compatibility on overlaps, the glued ideal over `U` is the candidate ideal computed
-through any member of the cover whose range contains `U`. -/
+/-- If the pullbacks of the `I i` to the fibre products agree, the glued ideal over `U` is
+`localIdeal q I i U` for each `i` such that `U` lies in the image of `q i`. -/
 private lemma gluedIdeal_eq
     (h : ∀ i j, (I i).comap (pullback.fst (q i) (q j)) =
       (I j).comap (pullback.snd (q i) (q j)))
@@ -148,8 +147,7 @@ private lemma gluedIdeal_eq
   le_antisymm (iInf₂_le i hU)
     (le_iInf₂ fun j hj ↦ (localIdeal_eq h i j U hU hj).le)
 
-/-- The candidate ideals computed through a fixed member of the cover are compatible with
-restriction. -/
+/-- The ideals `localIdeal q I i U` are compatible with restriction. -/
 private lemma map_localIdeal_restrict (i : ι) (U U' : W.affineOpens) (hU'U : U' ≤ U)
     (hU : U.1 ≤ (q i).opensRange) :
     (localIdeal q I i U hU).map (W.presheaf.map (homOfLE hU'U).op).hom =
@@ -170,10 +168,9 @@ private def IsSmall (U : W.affineOpens) : Prop := ∃ i, U.1 ≤ (q i).opensRang
 
 end Gluing
 
-/-- **Ideal sheaves glue along an open cover.** Let `{q i : V i ⟶ W}` be a jointly surjective
-family of open immersions and `I i` an ideal sheaf on `V i` for each `i`, such that the pullbacks
-of `I i` and `I j` to `V i ×_W V j` agree. Then there is an ideal sheaf on `W` whose pullback to
-each `V i` is `I i`. -/
+/-- Let `q i : V i ⟶ W` be a jointly surjective family of open immersions and `I i` ideal sheaves on
+the `V i` whose pullbacks to `V i ×_W V j` agree. Then there is an ideal sheaf on `W` whose pullback
+to each `V i` is `I i`. -/
 theorem exists_comap_eq_of_isOpenImmersion {W : Scheme.{u}} {ι : Type*} {V : ι → Scheme.{u}}
     (q : ∀ i, V i ⟶ W) [∀ i, IsOpenImmersion (q i)]
     (hq : ∀ w : W, ∃ i, ∃ v : V i, q i v = w)

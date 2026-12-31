@@ -2,58 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteLocalRing/CohenStructureTheorem/PowerSeriesRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.AdicCompletion.Noetherian
-import Mathlib.RingTheory.AdicCompletion.Topology
-public import Mathlib.RingTheory.PowerSeries.Ideal
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.Topology.Sheaves.Presheaf
-import Preliminaries.CommutativeAlgebra.Matrix.CommSemiring
-
-import Preliminaries.CommutativeAlgebra.Etale.ModuloPowers
-public import Preliminaries.CommutativeAlgebra.CompleteLocalRing.CoefficientRing
-public import Preliminaries.CommutativeAlgebra.CohenRing
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.Finiteness
+public import Preliminaries.Topology.Dimension.Equidimensional
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.Support
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.Basic
-public import Preliminaries.CommutativeAlgebra.KrullDimension.GoingUpGoingDown
-public import Preliminaries.CommutativeAlgebra.HilbertSamuel.DimensionTheorem
-import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.CommutativeAlgebra.Kaehler.SmoothRingMapsInTheNoetherianCase
-public import Mathlib.RingTheory.MvPowerSeries.Ideal
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.LiftToComplete
-import Preliminaries.CommutativeAlgebra.LocalRing.AdicCompleteRingEquiv
-
-@[expose] public section
-
-universe v
+public import Preliminaries.CommutativeAlgebra.MvPowerSeries.RegularLocal
+public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
+public import Preliminaries.Tags.EgaSgaAttribute
+import Mathlib.RingTheory.AdicCompletion.Topology
 
 /-!
 # The power series ring over a complete local ring
 
-Generalities used in the proof of Stacks 032D (that a Noetherian complete local domain is finite
-over a regular power series subring): the Krull dimension of a quotient by a nonzerodivisor,
-ideals of definition and completeness for them, the maximal ideal of `Λ[[X_1, …, X_d]]` over a
-local ring `Λ` and the bound on its number of generators, the completeness of
-`Λ[[X_1, …, X_d]]` for its maximal ideal when `Λ` is a complete Noetherian local ring, and
-substitution of elements of an ideal `I` into power series when the target is `I`-adically
-complete.
+Let `Λ` be a complete Noetherian local ring. This file treats the maximal ideal of
+`Λ[[X_1, …, X_d]]`, ideals of definition, and power series evaluated in
+an `I`-adically complete ring.
 
 ## Main results
 
-* `DCAG.CompleteLocalRing.RegularSubring.maximalIdeal_mvPowerSeries`
-* `DCAG.CompleteLocalRing.RegularSubring.spanFinrank_maximalIdeal_mvPowerSeries_le`
-* `DCAG.CompleteLocalRing.RegularSubring.isAdicComplete_maximalIdeal_powerSeries`
-* `DCAG.CompleteLocalRing.RegularSubring.isAdicComplete_maximalIdeal_mvPowerSeries`
-* `DCAG.CompleteLocalRing.RegularSubring.exists_eval₂Hom`
+In the namespace `DCAG.CompleteLocalRing.RegularSubring`:
+
+* `maximalIdeal_mvPowerSeries`, `spanFinrank_maximalIdeal_mvPowerSeries_le`: the maximal ideal and
+  its number of generators.
+* `exists_eval₂Hom`: evaluation at elements of `I`.
 
 ## References
 
 * [StacksProject 032D](https://stacks.math.columbia.edu/tag/032D), Lemma 10.160.11
 -/
+
+@[expose] public section
 
 namespace DCAG.CompleteLocalRing.RegularSubring
 
@@ -71,9 +53,8 @@ theorem mk_mem_maximalIdeal_iff {A : Type*} [CommRing A] [IsLocalRing A] {J : Id
 
 /-! ### Krull dimension of a Noetherian local ring -/
 
-/-- **Quotienting a Noetherian local ring by a nonzerodivisor in the maximal ideal drops the Krull
-dimension strictly.** By Stacks 00KW the dimension drops by exactly one, and the dimension of a
-Noetherian local ring is a natural number, so the drop is strict. -/
+/-- The quotient of a Noetherian local ring by a nonzerodivisor in the maximal ideal has smaller
+Krull dimension. -/
 theorem ringKrullDim_quotient_span_singleton_lt {A : Type*} [CommRing A]
     [IsNoetherianRing A] [IsLocalRing A] {a : A} (ha : a ∈ nonZeroDivisors A)
     (ham : a ∈ maximalIdeal A) : ringKrullDim (A ⧸ Ideal.span {a}) < ringKrullDim A := by
@@ -95,7 +76,7 @@ theorem exists_pow_maximalIdeal_le {R : Type*} [CommRing R] [IsNoetherianRing R]
     (h0 : Ring.KrullDimLE 0 (R ⧸ I)) :
     ∃ k : ℕ, 0 < k ∧ (maximalIdeal R) ^ k ≤ I := by
   have := isLocalRing_quotient (ne_top_of_le_ne_top (maximalIdeal.isMaximal R).ne_top hIle)
-  have hrad : maximalIdeal R ≤ I.radical := fun y hy => by
+  have hrad : maximalIdeal R ≤ I.radical := fun y hy ↦ by
     obtain ⟨m, hm⟩ : IsNilpotent (Ideal.Quotient.mk I y) := by
       rw [← mem_nilradical, Ring.KrullDimLE.nilradical_eq_maximalIdeal]
       exact mk_mem_maximalIdeal_iff.2 hy
@@ -108,63 +89,10 @@ have comparable powers. -/
 theorem isAdicComplete_of_pow_maximalIdeal_le {R : Type*} [CommRing R] [IsLocalRing R]
     [IsAdicComplete (maximalIdeal R) R] (I : Ideal R) (hIle : I ≤ maximalIdeal R) {k : ℕ}
     (hk0 : 0 < k) (hk : (maximalIdeal R) ^ k ≤ I) : IsAdicComplete I R :=
-  (completeness_preserved (maximalIdeal R) I hk0 one_pos hk (by simpa using hIle) R).1
+  (isAdicComplete_iff_of_pow_le (maximalIdeal R) I hk0 one_pos hk (by simpa using hIle) R).1
     inferInstance
 
 /-! ### The power series ring over a complete local ring -/
-
-/-- A multivariate power series in finitely many variables whose constant coefficient vanishes
-lies in the ideal generated by the variables. -/
-public theorem mem_span_range_X {A : Type*} [CommRing A] :
-    ∀ (n : ℕ) (φ : MvPowerSeries (Fin n) A), MvPowerSeries.constantCoeff φ = 0 →
-      φ ∈ Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) A)) := by
-  intro n
-  induction n with
-  | zero =>
-    intro φ h
-    have hφ : φ = 0 := by
-      ext m
-      rw [Subsingleton.elim m 0]
-      simpa using h
-    simp [hφ]
-  | succ n ih =>
-    intro φ h
-    set e := MvPowerSeries.finSuccEquiv A n with he
-    set a : MvPowerSeries (Fin n) A := PowerSeries.coeff 0 (e φ) with hadef
-    have ha : MvPowerSeries.constantCoeff a = 0 := by
-      have h1 := MvPowerSeries.coeff_coeff_finSuccEquiv (R := A) (n := n) φ (k := 0) (x := 0)
-      rw [Finsupp.cons_zero_zero] at h1
-      rw [← MvPowerSeries.coeff_zero_eq_constantCoeff]
-      simpa [hadef] using
-        h1.trans (by rwa [MvPowerSeries.coeff_zero_eq_constantCoeff])
-    obtain ⟨q, hq⟩ : PowerSeries.X ∣ (e φ - PowerSeries.C a) := by
-      rw [PowerSeries.X_dvd_iff]
-      simp [hadef, ← PowerSeries.coeff_zero_eq_constantCoeff]
-    have hφ : φ = e.symm (PowerSeries.C a) + MvPowerSeries.X 0 * e.symm q := by
-      have h2 : e φ = PowerSeries.C a + PowerSeries.X * q := by rw [← hq]; ring
-      have h3 : φ = e.symm (PowerSeries.C a + PowerSeries.X * q) := by
-        rw [← h2, AlgEquiv.symm_apply_apply]
-      rw [h3, map_add, map_mul]
-      congr 1
-      rw [he, ← MvPowerSeries.finSuccEquiv_X_zero (R := A) (n := n), AlgEquiv.symm_apply_apply]
-    set T : MvPowerSeries (Fin n) A →+* MvPowerSeries (Fin (n + 1)) A :=
-      ((e.symm : _ →ₐ[A] _).toRingHom).comp PowerSeries.C with hT
-    have hTX : ∀ j : Fin n, T (MvPowerSeries.X j) = MvPowerSeries.X j.succ := by
-      intro j
-      simp only [hT, RingHom.coe_comp, Function.comp_apply, AlgHom.toRingHom_eq_coe,
-        AlgHom.coe_toRingHom, AlgEquiv.coe_toAlgHom]
-      rw [he, ← MvPowerSeries.finSuccEquiv_X_succ (R := A) j, AlgEquiv.symm_apply_apply]
-    have hle : Ideal.map T
-        (Ideal.span (Set.range (MvPowerSeries.X : Fin n → MvPowerSeries (Fin n) A)))
-        ≤ Ideal.span
-          (Set.range (MvPowerSeries.X : Fin (n + 1) → MvPowerSeries (Fin (n + 1)) A)) := by
-      rw [Ideal.map_span]
-      refine Ideal.span_le.2 ?_
-      rintro y ⟨z, ⟨j, rfl⟩, rfl⟩
-      exact hTX j ▸ Ideal.subset_span ⟨j.succ, rfl⟩
-    rw [hφ]
-    refine Ideal.add_mem _ ?_ (Ideal.mul_mem_right _ _ (Ideal.subset_span ⟨0, rfl⟩))
-    exact hle (Ideal.mem_map_of_mem _ (ih a ha))
 
 /-- A multivariate power series lies in the maximal ideal exactly when its constant coefficient
 does. -/
@@ -181,14 +109,14 @@ theorem maximalIdeal_mvPowerSeries (Λ : Type*) [CommRing Λ] [IsLocalRing Λ] (
     maximalIdeal (MvPowerSeries (Fin d) Λ) =
       (maximalIdeal Λ).map (MvPowerSeries.C (σ := Fin d)) ⊔
         Ideal.span (Set.range (MvPowerSeries.X : Fin d → MvPowerSeries (Fin d) Λ)) := by
-  refine le_antisymm (fun φ hφ => ?_) (sup_le ?_ (Ideal.span_le.2 ?_))
+  refine le_antisymm (fun φ hφ ↦ ?_) (sup_le ?_ (Ideal.span_le.2 ?_))
   · have hc := mem_maximalIdeal_mvPowerSeries_iff.1 hφ
     have hsplit : φ = MvPowerSeries.C (MvPowerSeries.constantCoeff φ) +
         (φ - MvPowerSeries.C (MvPowerSeries.constantCoeff φ)) := by ring
     rw [hsplit]
     exact Submodule.add_mem_sup (Ideal.mem_map_of_mem _ hc)
-      (mem_span_range_X d _ (by simp))
-  · refine Ideal.map_le_iff_le_comap.2 fun a ha => ?_
+      (by rw [MvPowerSeries.span_X_eq_ker_constantCoeff]; simp [RingHom.mem_ker])
+  · refine Ideal.map_le_iff_le_comap.2 fun a ha ↦ ?_
     rw [Ideal.mem_comap, mem_maximalIdeal_mvPowerSeries_iff]
     simpa using ha
   · rintro _ ⟨i, rfl⟩
@@ -221,162 +149,11 @@ theorem ringKrullDim_mvPowerSeries_le (Λ : Type*) [CommRing Λ] [IsNoetherianRi
   refine (ringKrullDim_le_spanFinrank_maximalIdeal _).trans ?_
   exact_mod_cast spanFinrank_maximalIdeal_mvPowerSeries_le Λ d s hs
 
-section PowerSeries
-
-open PowerSeries
-
-/-- **A power series lies in `a·A⟦X⟧ + (X ^ n)` exactly when its coefficients below degree `n` lie
-in `a`.** This describes the ideals of the second filtration of `A⟦X⟧` coefficientwise. -/
-theorem mem_map_C_sup_span_X_pow_iff {A : Type*} [CommRing A] (a : Ideal A) :
-    ∀ (n : ℕ) (φ : PowerSeries A),
-      φ ∈ a.map (PowerSeries.C : A →+* PowerSeries A) ⊔ Ideal.span {(X : PowerSeries A) ^ n} ↔
-        ∀ j < n, coeff j φ ∈ a := by
-  intro n
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    intro φ
-    refine ⟨fun h j hj => ?_, fun h => ?_⟩
-    · obtain ⟨α, hα, β, hβ, rfl⟩ := Submodule.mem_sup.1 h
-      have hβj : coeff j β = 0 := (X_pow_dvd_iff.1 (Ideal.mem_span_singleton.1 hβ)) j hj
-      simpa [hβj] using MvPowerSeries.coeff_mem_of_mem_map_C hα (Finsupp.single () j)
-    · obtain ⟨ρ, hρ⟩ : (X : PowerSeries A) ∣ (φ - PowerSeries.C (coeff 0 φ)) := by
-        rw [X_dvd_iff]; simp
-      have hφ : φ = PowerSeries.C (coeff 0 φ) + X * ρ := by rw [← hρ]; ring
-      have hρc : ∀ j < n, coeff j ρ ∈ a := fun j hj => by
-        have hc : coeff (j + 1) φ = coeff j ρ := by rw [hφ]; simp [coeff_succ_X_mul]
-        exact hc ▸ h (j + 1) (by omega)
-      obtain ⟨α, hα, β, hβ, hαβ⟩ := Submodule.mem_sup.1 ((ih ρ).2 hρc)
-      obtain ⟨γ, hγ⟩ := Ideal.mem_span_singleton.1 hβ
-      rw [hφ, ← hαβ, mul_add, ← add_assoc]
-      refine Submodule.add_mem_sup (Ideal.add_mem _
-        (Ideal.mem_map_of_mem (PowerSeries.C : A →+* PowerSeries A) (h 0 n.succ_pos))
-        (Ideal.mul_mem_left _ _ hα)) (Ideal.mem_span_singleton.2 ⟨γ, ?_⟩)
-      rw [hγ, pow_succ]; ring
-
-/-- The maximal ideal of a power series ring over a local ring is generated by the maximal ideal
-of the base together with the variable. This is `PowerSeries.maximalIdeal_eq_span_X` over a local
-rather than a field base. -/
-theorem maximalIdeal_powerSeries (A : Type*) [CommRing A] [IsLocalRing A] :
-    maximalIdeal (PowerSeries A) =
-      (maximalIdeal A).map (PowerSeries.C : A →+* PowerSeries A) ⊔
-        Ideal.span {(X : PowerSeries A)} := by
-  refine le_antisymm (fun φ hφ => ?_) (sup_le ?_ ?_)
-  · have hc : constantCoeff φ ∈ maximalIdeal A :=
-      mem_maximalIdeal_mvPowerSeries_iff.1 hφ
-    have h1 : φ - PowerSeries.C (constantCoeff φ) ∈ Ideal.span {(X : PowerSeries A)} :=
-      Ideal.mem_span_singleton.2 (X_dvd_iff.2 (by simp))
-    simpa using Submodule.add_mem_sup
-      (Ideal.mem_map_of_mem (PowerSeries.C : A →+* PowerSeries A) hc) h1
-  · rw [Ideal.map_le_iff_le_comap]
-    intro a ha
-    rw [Ideal.mem_comap, PowerSeries.C, mem_maximalIdeal_mvPowerSeries_iff]
-    simpa using ha
-  · rw [Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
-      mem_maximalIdeal_mvPowerSeries_iff]
-    exact (PowerSeries.constantCoeff_X (R := A)).symm ▸ zero_mem _
-
-/-- The ideals `𝔪 ^ n·A⟦X⟧ + (X ^ n)` are contained in the `n`-th power of the maximal ideal. -/
-theorem le_pow_maximalIdeal_powerSeries (A : Type*) [CommRing A] [IsLocalRing A] (n : ℕ) :
-    (maximalIdeal A ^ n).map (PowerSeries.C : A →+* PowerSeries A) ⊔
-        Ideal.span {(X : PowerSeries A) ^ n} ≤ maximalIdeal (PowerSeries A) ^ n := by
-  rw [maximalIdeal_powerSeries A, Ideal.map_pow, ← Ideal.span_singleton_pow]
-  exact sup_le (Ideal.pow_right_mono le_sup_left n) (Ideal.pow_right_mono le_sup_right n)
-
-/-- **A coefficient below degree `n` of an element of `𝔐 ^ (n + n)` lies in `𝔪 ^ m` for `m ≤ n`.**
-Since `𝔐 ^ (n + n) ≤ 𝔪 ^ n·A⟦X⟧ + (X ^ n)`, a sequence that is Cauchy for the maximal ideal of
-`A⟦X⟧` is Cauchy in each coefficient. -/
-private theorem coeff_mem_pow_maximalIdeal (A : Type*) [CommRing A] [IsLocalRing A] {m n j : ℕ}
-    (hj : j < n) (hmn : m ≤ n) {φ : PowerSeries A}
-    (hφ : φ ∈ maximalIdeal (PowerSeries A) ^ (n + n)) : coeff j φ ∈ maximalIdeal A ^ m := by
-  have hle : maximalIdeal (PowerSeries A) ^ (n + n) ≤
-      (maximalIdeal A ^ n).map (PowerSeries.C : A →+* PowerSeries A) ⊔
-        Ideal.span {(X : PowerSeries A) ^ n} := by
-    rw [maximalIdeal_powerSeries A, Ideal.map_pow, ← Ideal.span_singleton_pow]
-    exact Ideal.sup_pow_add_le_pow_sup_pow
-  exact Ideal.pow_le_pow_right hmn ((mem_map_C_sup_span_X_pow_iff _ n φ).1 (hle hφ) j hj)
-
-/-- **The coefficientwise limit of a Cauchy sequence of power series.** If `A` is `𝔪`-adically
-precomplete and `f` is Cauchy for the maximal ideal of `A⟦X⟧`, then for each `j` the `j`-th
-coefficients converge: there is `L` with `coeff j (f (n + n)) ≡ L` modulo `𝔪 ^ n` for `n > j`. -/
-private theorem exists_coeff_sub_mem_pow (A : Type*) [CommRing A] [IsLocalRing A]
-    [IsPrecomplete (maximalIdeal A) A] {f : ℕ → PowerSeries A}
-    (hf : ∀ m n, m ≤ n → f m - f n ∈ maximalIdeal (PowerSeries A) ^ m) (j : ℕ) :
-    ∃ L : A, ∀ n, j < n → coeff j (f (n + n)) - L ∈ maximalIdeal A ^ n := by
-  have hcau : ∀ {p q : ℕ}, p ≤ q →
-      coeff j (f ((p + j + 1) + (p + j + 1))) ≡ coeff j (f ((q + j + 1) + (q + j + 1)))
-        [SMOD (maximalIdeal A ^ p • ⊤ : Submodule A A)] := fun {p q} hpq => by
-    rw [SModEq.sub_mem]
-    simpa using coeff_mem_pow_maximalIdeal A (m := p) (n := p + j + 1) (j := j) (by omega)
-      (by omega) (hf _ _ (by omega))
-  obtain ⟨L, hL⟩ := IsPrecomplete.prec (I := maximalIdeal A) (M := A) inferInstance
-    (f := fun k => coeff j (f ((k + j + 1) + (k + j + 1)))) hcau
-  refine ⟨L, fun n hjn => ?_⟩
-  have h1 : coeff j (f ((n + j + 1) + (n + j + 1))) - L ∈ maximalIdeal A ^ n := by
-    simpa [SModEq.sub_mem] using hL n
-  have h2 : coeff j (f (n + n)) - coeff j (f ((n + j + 1) + (n + j + 1)))
-      ∈ maximalIdeal A ^ n := by
-    simpa using coeff_mem_pow_maximalIdeal A (m := n) (n := n) (j := j) hjn le_rfl
-      (hf _ _ (by omega))
-  simpa using Ideal.add_mem _ h2 h1
-
-/-- **A power series ring over a Noetherian complete local ring is complete for its maximal
-ideal.** A Cauchy sequence for the maximal ideal has a coefficientwise limit, and that limit is a
-limit in `A⟦X⟧` because the two filtrations are comparable.
-
-Not `private`: it is the completeness of the equal-characteristic Cohen interposition `Λ = κ⟦X⟧`,
-needed at a field base by the callers of
-`DCAG.EppTheorem.exists_isExtension_powerSeries_of_equalCharacteristic`. -/
-theorem isAdicComplete_maximalIdeal_powerSeries (A : Type*) [CommRing A]
-    [IsNoetherianRing A] [IsLocalRing A] [IsAdicComplete (maximalIdeal A) A] :
-    IsAdicComplete (maximalIdeal (PowerSeries A)) (PowerSeries A) := by
-  have hprec : IsPrecomplete (maximalIdeal (PowerSeries A)) (PowerSeries A) := by
-    refine ⟨fun f hf => ?_⟩
-    have hf' : ∀ m n, m ≤ n → f m - f n ∈ maximalIdeal (PowerSeries A) ^ m := fun m n hmn => by
-      simpa [SModEq.sub_mem] using hf hmn
-    choose L hL using exists_coeff_sub_mem_pow A hf'
-    refine ⟨PowerSeries.mk L, fun n => ?_⟩
-    rw [SModEq.sub_mem]
-    have hB : f (n + n) - PowerSeries.mk L ∈ maximalIdeal (PowerSeries A) ^ n :=
-      le_pow_maximalIdeal_powerSeries A n
-        ((mem_map_C_sup_span_X_pow_iff _ n _).2 fun j hj => by simpa using hL j n hj)
-    simpa using Ideal.add_mem _ (hf' n (n + n) (by omega)) hB
-  exact ⟨⟩
-
-/-- The induction on the number of variables behind `isAdicComplete_maximalIdeal_mvPowerSeries`:
-`Λ⟦X_0, …, X_d⟧ = (Λ⟦X_0, …, X_{d-1}⟧)⟦X_d⟧`, and each stage is again Noetherian complete local. -/
-private theorem isAdicComplete_maximalIdeal_mvPowerSeries_aux :
-    ∀ (d : ℕ) (Λ : Type v) [CommRing Λ] [IsNoetherianRing Λ] [IsLocalRing Λ],
-      IsAdicComplete (maximalIdeal Λ) Λ →
-      IsAdicComplete (maximalIdeal (MvPowerSeries (Fin d) Λ)) (MvPowerSeries (Fin d) Λ) := by
-  intro d
-  induction d with
-  | zero =>
-    intro Λ _ _ _ h
-    have := h
-    exact isAdicComplete_maximalIdeal_of_ringEquiv
-      (MvPowerSeries.isEmptyEquiv (σ := Fin 0) (R := Λ)).symm.toRingEquiv
-  | succ d ih =>
-    intro Λ _ _ _ h
-    have := ih Λ h
-    have := isAdicComplete_maximalIdeal_powerSeries (MvPowerSeries (Fin d) Λ)
-    exact isAdicComplete_maximalIdeal_of_ringEquiv
-      (MvPowerSeries.finSuccEquiv Λ d).symm.toRingEquiv
-
-end PowerSeries
-
-/-- A power series ring in finitely many variables over a complete local ring is complete for its
-maximal ideal. -/
-theorem isAdicComplete_maximalIdeal_mvPowerSeries (Λ : Type*) [CommRing Λ]
-    [IsNoetherianRing Λ] [IsLocalRing Λ] [IsAdicComplete (maximalIdeal Λ) Λ] (d : ℕ) :
-    IsAdicComplete (maximalIdeal (MvPowerSeries (Fin d) Λ)) (MvPowerSeries (Fin d) Λ) :=
-  isAdicComplete_maximalIdeal_mvPowerSeries_aux d Λ inferInstance
-
 /-! ### Substitution into power series -/
 
 /-- Substitution of topologically nilpotent elements: if `R` is `I`-adically complete and
-`y_1, …, y_n ∈ I`, then for every ring map `f : Λ → R` there is a ring map
-`Λ[[X_1, …, X_n]] → R` sending `X_i` to `y_i` and `C c` to `f c`. -/
+`y_1, …, y_n ∈ I`, then for every ring map `f : Λ → R` there is a ring map `Λ[[X_1, …, X_n]] → R`
+sending `X_i` to `y_i` and `C c` to `f c`. -/
 theorem exists_eval₂Hom {Λ R : Type*} [CommRing Λ] [CommRing R] (I : Ideal R)
     [IsAdicComplete I R] {n : ℕ} (y : Fin n → R) (hy : ∀ i, y i ∈ I) (f : Λ →+* R) :
     ∃ F : MvPowerSeries (Fin n) Λ →+* R,
@@ -388,12 +165,12 @@ theorem exists_eval₂Hom {Λ R : Type*} [CommRing Λ] [CommRing R] (I : Ideal R
   have := hcs
   have := ht2
   have ha : MvPowerSeries.HasEval y :=
-    { hpow := fun i => WithIdeal.isTopologicallyNilpotent_of_mem (hy i)
+    { hpow := fun i ↦ WithIdeal.isTopologicallyNilpotent_of_mem (hy i)
       tendsto_zero := by simp [Filter.cofinite_eq_bot] }
   set F : MvPowerSeries (Fin n) Λ →+* R :=
     MvPowerSeries.eval₂Hom (φ := f) continuous_of_discreteTopology ha with hFdef
   have hFc : ⇑F = MvPowerSeries.eval₂ f y := MvPowerSeries.coe_eval₂Hom _ _
-  refine ⟨F, fun i => ?_, fun c => ?_⟩
+  refine ⟨F, fun i ↦ ?_, fun c ↦ ?_⟩
   · rw [hFc]; exact MvPowerSeries.eval₂_X f y i
   · rw [hFc]; exact MvPowerSeries.eval₂_C f y c
 

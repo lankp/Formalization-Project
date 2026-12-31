@@ -2,45 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/AssociatedPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Stalk
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.RingTheory.Ideal.Colon
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.Tags.StacksAttribute
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Defs
 public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# Associated points of a sheaf of modules on a scheme
+# Associated points of a sheaf of modules
 
-Let `X` be a scheme and let `F` be an `𝒪_X`-module. A point `x : X` is *associated* to `F`
-when the maximal ideal `𝔪_x` of the local ring `𝒪_{X, x}` is an associated prime of the
-`𝒪_{X, x}`-module `F_x`, that is, when some element of the stalk `F_x` has annihilator
-exactly `𝔪_x`. The associated points of the scheme `X` itself are the associated points of
-its structure sheaf.
+A point `x` of a scheme `X` is associated to an `𝒪_X`-module `F` if the maximal ideal of `𝒪_{X, x}`
+is an associated prime of `F_x`.
 
 ## Main definitions
 
-* `DCAG.Divisors.IsAssociatedPoint` is the predicate that a point of a scheme is associated
-  to a sheaf of modules on it.
-* `DCAG.Divisors.associatedPoints` is the set `Ass(F)` of associated points of a sheaf of
-  modules.
-* `DCAG.Divisors.schemeAssociatedPoints` is the set `Ass(X)` of associated points of a
-  scheme.
+* `DCAG.Divisors.IsAssociatedPoint`: the predicate.
+* `DCAG.Divisors.associatedPoints`: the set `Ass(F)`.
+* `DCAG.Divisors.schemeAssociatedPoints`: the set `Ass(X)`, for the structure sheaf.
 
 ## Main results
 
-* `DCAG.Divisors.mem_associatedPoints_iff` and
-  `DCAG.Divisors.mem_schemeAssociatedPoints_iff` identify membership in the two sets with
-  the corresponding associated point predicate.
-* `DCAG.Divisors.isAssociatedPoint_iff`,
-  `DCAG.Divisors.isAssociatedPoint_iff_annihilator_span_eq` and
-  `DCAG.Divisors.isAssociatedPoint_iff_forall_smul_eq_zero_iff` describe the predicate
-  in terms of the stalk: some element of `F_x` has colon ideal, equivalently annihilator, the
-  maximal ideal, or is killed by exactly the elements of the maximal ideal.
-* `DCAG.Divisors.IsAssociatedPoint.nontrivial`: an associated point has nonzero stalk.
+* `DCAG.Divisors.isAssociatedPoint_iff`, `DCAG.Divisors.isAssociatedPoint_iff_annihilator_span_eq`:
+  some element of the stalk has the maximal ideal as annihilator.
+* `DCAG.Divisors.IsAssociatedPoint.nontrivial`: the stalk at an associated point is nonzero.
 
 ## References
 
@@ -61,7 +79,7 @@ variable {X : Scheme.{u}}
 `𝒪_{X, x}` is an associated prime of the stalk `F_x`. -/
 @[stacks 02OJ "part (1)"]
 abbrev IsAssociatedPoint (F : X.Modules) (x : X) : Prop :=
-  IsAssociatedPrimeStacks (X.presheaf.stalk x)
+  IsStrictlyAssociatedPrime (X.presheaf.stalk x)
     (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x))
 
@@ -99,7 +117,7 @@ theorem isAssociatedPoint_iff {F : X.Modules} {x : X} :
               (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x)).colon
             (Submodule.span (X.presheaf.stalk x) {m}) =
           IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
-  ⟨And.right, fun h => ⟨inferInstance, h⟩⟩
+  ⟨And.right, fun h ↦ ⟨inferInstance, h⟩⟩
 
 /-- A point is associated to `F` exactly when some element of the stalk `F_x` generates a
 submodule whose annihilator is the maximal ideal. -/
@@ -114,7 +132,7 @@ theorem isAssociatedPoint_iff_annihilator_span_eq {F : X.Modules} {x : X} :
 theorem IsAssociatedPoint.nontrivial {F : X.Modules} {x : X} (h : IsAssociatedPoint F x) :
     Nontrivial (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf x) := by
   obtain ⟨m, hm⟩ := isAssociatedPoint_iff.mp h
-  refine ⟨m, 0, fun hm0 => (IsLocalRing.maximalIdeal.isMaximal (X.presheaf.stalk x)).ne_top ?_⟩
+  refine ⟨m, 0, fun hm0 ↦ (IsLocalRing.maximalIdeal.isMaximal (X.presheaf.stalk x)).ne_top ?_⟩
   rw [← hm, hm0, Submodule.span_zero_singleton, Submodule.colon_bot]
 
 end DCAG.Divisors

@@ -2,62 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekStructureSheafCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.AffineRightAdjointDerivedHom
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.Composition
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.AffineChart
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpace.AffineChartPullbackComparison
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.PullbackComparisonAffine
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.AffineRightAdjointDerivedHom
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.SeparatedFiniteTypeOpens
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.ClosureCompactification
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.OpenRestriction
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekStructureSheafChartsPredicate
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.ProperRestriction
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelow
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.BoundedBelowPlus
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulRegularRightAdjoint.SheafHom
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
-public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransportModels
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.FibreDimensionBound
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStructureSheaf
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePullbackComparison
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.TorIndependentBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Composition
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekChartModels
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalizationTransport
 
 /-!
-# The affine chart description of `f^!E`
+# The upper shriek functor on affine opens
 
-[Stacks, Tag 0BV2] computes `f^!` on affine charts: over affine opens `U ⊆ f⁻¹(V)` with
-`V = Spec R`, `U = Spec A`, a presentation `A = P/I` with `P = R[x_1, …, x_n]`, and `E|_V ≅ K~`,
+Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.
+Let `U = Spec A` and `V = Spec R` be affine opens with `U ⊆ f⁻¹(V)`, let `A = P/I` with `P = R[x_1,
+…, x_n]`, and let `ω` over `R` give the bounded below complex `E` on `V`.  Then `RHom_P(A, ω ⊗
+P)[n]` gives `f^! E` on `U`.  The proof uses the closure of `U` in `Pⁿ_V` as compactification.
 
-  `(f^!E)|_U ≅ (RHom_P(A, K ⊗ᴸ_R P)[n])~`.
+## Main definitions
 
-This file assembles that description for the upper shriek functor
-`DCAG.Duality.schemeShriek f j` of every compactification `j`, through the compactification of
-the chart `U ⟶ V` by its closure in `Pⁿ_V`.
+* `DCAG.Duality.chartImmersion`: the closed immersion `U ⟶ Spec P`.
+* `DCAG.Duality.ChartCompactification.compactification`: the closure of `U` in `Pⁿ_V`.
 
 ## Main results
 
-* `DCAG.Duality.nonempty_twistedInverseImage_specMap_derivedTilde_iso` — the twisted inverse
-  image of `Spec φ` is `RHom_R(S, -)` on associated sheaves ([Stacks, Tag 0A9F]).
-* `DCAG.Duality.nonempty_twistedInverseImage_chartImmersion_iso` — for a presentation
-  `P ⟶ Γ(X, U)` in `n` variables, the twisted inverse image of `U ⟶ Spec P` carries `N~[n]` to
-  the associated sheaf of `RHom_P(Γ(X, U), N)[n]`.
-* `DCAG.Duality.upperShriekCharts` — the chart description of `f^!E` for `E ∈ D⁺_QCoh(𝒪_Y)`
-  ([Stacks, Tag 0BV2], second assertion).
-* `DCAG.Duality.upperShriekStructureSheafCharts` — the chart description of `f^!𝒪_Y`.
+* `DCAG.Duality.nonempty_twistedInverseImage_specMap_derivedTilde_iso`: the twisted inverse image
+  along `Spec S ⟶ Spec R` is `RHom_R(S, -)`, [Stacks, Tag 0A9F].
+* `DCAG.Duality.upperShriekCharts`: the statement for bounded below `E`, [Stacks, Tag 0BV2].
+* `DCAG.Duality.upperShriekStructureSheafCharts`: the case of the structure sheaf.
+
+## References
+
+* [Stacks Project, Tag 08DW](https://stacks.math.columbia.edu/tag/08DW)
+* [Stacks Project, Tag 0A9F](https://stacks.math.columbia.edu/tag/0A9F)
+* [Stacks Project, Tag 0A9L](https://stacks.math.columbia.edu/tag/0A9L)
+* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
--- `D(𝒪_X)` for a scheme.
+-- The locally small derived categories, which are not global instances.
 attribute [local instance] ModuleCat.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -69,24 +59,19 @@ universe u
 
 namespace DCAG.Duality
 
-/-! ### The affine step -/
+/-! ### Affine schemes -/
 
-/-- **The twisted inverse image of `Spec φ` on an associated sheaf**: for `φ : R ⟶ S` and
-`M ∈ D(R)`, `a_{Spec φ}(M̃) ≅ RHom_R(S, M)~`. This is [Stacks, Tag 0A9F] read at the twisted
-inverse image `DCAG.Duality.twistedInverseImage`. -/
+/-- The twisted inverse image along `Spec φ`, for `φ : R ⟶ S`, of the complex of sheaves of `M` is
+that of `RHom_R(S, M)` ([Stacks, Tag 0A9F]). -/
 theorem nonempty_twistedInverseImage_specMap_derivedTilde_iso {R S : CommRingCat.{u}} (φ : R ⟶ S)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     Nonempty ((twistedInverseImage (Spec.map φ)
         (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj ((derivedTilde R).obj M) ≅
       (derivedTilde S).obj ((Dualizing.AnyModel.derivedHom.{u, u, u, u, u} φ.hom).obj M)) :=
-  let ⟨e⟩ := derivedTilde_comp_rightAdjoint_derivedQuasicoherentPushforwardIsoDerivedHom φ
+  let ⟨e⟩ := nonempty_derivedTilde_comp_rightAdjoint_iso_derivedHom φ
     (twistedInverseImageAdjunction (Spec.map φ)
       (isQuasicoherent_homology_derivedPushforward_of_qcqs _))
   ⟨e.app M⟩
-
-end DCAG.Duality
-
-namespace DCAG.Duality
 
 /-! ### The twisted inverse image of an isomorphism is restriction -/
 
@@ -95,9 +80,7 @@ section Iso
 variable {X Y : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] [CompactSpace Y]
   [QuasiSeparatedSpace Y] (e : X ⟶ Y) [IsIso e] [IsOpenImmersion e]
 
-/-- **The twisted inverse image of an isomorphism `e` is restriction along `e`**: restriction
-along `e` is left adjoint to `Re_*`, which is an equivalence with quasi-inverse `R(e⁻¹)_*`, and
-`a_e` is right adjoint to `Re_*`; both are therefore `R(e⁻¹)_*`. -/
+/-- The twisted inverse image along an isomorphism is the restriction along it. -/
 def twistedInverseImageIsoRestrictOfIsIso :
     twistedInverseImage e (isQuasicoherent_homology_derivedPushforward_of_qcqs e) ≅
       OpenImmersion.restrictedDerivedRestrict e :=
@@ -114,19 +97,13 @@ def twistedInverseImageIsoRestrictOfIsIso :
 
 end Iso
 
-end DCAG.Duality
-
-namespace DCAG.Duality
-
-/-! ### Derived Hom at the two models -/
+/-! ### Derived Hom at the two models of the derived category -/
 
 section DerivedHomModel
 
 variable {A B : Type u} [CommRing A] [CommRing B] (φ : A →+* B)
 
-/-- **`RHom_A(B, -)` at the standard and the locally small model agree on objects**: both are
-total right derived functors of coextension of scalars, matched by the comparison equivalences of
-the two models, which are the identity on objects. -/
+/-- `RHom_A(B, M)` at the standard and at the locally small derived category are isomorphic. -/
 def derivedHomStandardIsoLocallySmall
     (M : @DerivedCategory (ModuleCat.{u} A) _ _ (HasDerivedCategory.standard _)) :
     @Functor.obj _ _ _ _
@@ -147,9 +124,17 @@ def derivedHomStandardIsoLocallySmall
 
 end DerivedHomModel
 
-end DCAG.Duality
-
-namespace DCAG.Duality
+/-- The derived pullback along an open immersion of a bounded below complex is bounded below. -/
+theorem isBoundedBelow_quasiCoherentDerivedPullback_obj {Z W : Scheme.{u}} (e : Z ⟶ W)
+    [IsOpenImmersion e] (K : quasiCoherentDerivedCategory W)
+    (hK : DerivedCategoryB.IsBoundedBelow K.obj) :
+    DerivedCategoryB.IsBoundedBelow ((quasiCoherentDerivedPullback' e).obj K).obj :=
+  let ⟨n₀, hn₀⟩ := hK
+  ⟨n₀, fun m hm ↦ ((Scheme.Modules.restrictFunctor e).map_isZero (hn₀ m hm)).of_iso
+    ((DerivedCategory.homologyFunctor Z.Modules m).mapIso
+        ((derivedRestrictIsoDerivedPullback e).app K.obj).symm ≪≫
+      (CategoryTheory.Functor.mapDerivedCategoryHomologyIso
+        (Scheme.Modules.restrictFunctor e) m).app K.obj)⟩
 
 /-! ### The affine chart -/
 
@@ -158,14 +143,38 @@ section AffineChart
 variable {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U) {R : CommRingCat.{u}}
   {φ : R →+* Γ(X, U)} (p : Dualizing.PolynomialPresentation φ)
 
-/-- The closed immersion `U ≅ Spec Γ(X, U) ⟶ Spec P` of a polynomial presentation `P ⟶ Γ(X, U)`
-of the chart ring. -/
+/-- The closed immersion `U ≅ Spec Γ(X, U) ⟶ Spec P` of a polynomial presentation `P → Γ(X, U)`. -/
 abbrev chartImmersion : U.toScheme ⟶ Spec (CommRingCat.of p.Poly) :=
   hU.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom p.toRingHom)
 
-/-- **The affine chart computation.** For a polynomial presentation `P ⟶ A = Γ(X, U)` of
-`R ⟶ A` in `n` variables and `N ∈ D(P)`, the twisted inverse image of `U ⟶ Spec P` carries
-`Ñ[n]` to the associated sheaf of `RHom_P(A, N)[n]`. -/
+/-- For an isomorphism `e`, the twisted inverse image along `e ≫ q` of `O⟦n⟧` is the shift by `n` of
+the restriction along `e` of `q^× O`. -/
+private def twistedInverseImageCompObjShiftIso {A B C : Scheme.{u}} [CompactSpace A]
+    [QuasiSeparatedSpace A] [CompactSpace B] [QuasiSeparatedSpace B] [CompactSpace C]
+    [QuasiSeparatedSpace C] (e : A ⟶ B) [IsIso e] [IsOpenImmersion e] (q : B ⟶ C)
+    (O : quasiCoherentDerivedCategory C) (n : ℤ) :
+    ((twistedInverseImage (e ≫ q)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj (O⟦n⟧)).obj ≅
+      ((Scheme.Modules.restrictFunctor e).mapDerivedCategory.obj ((twistedInverseImage q
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs q)).obj O).obj)⟦n⟧ :=
+  let aq := twistedInverseImage q (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
+  letI := (twistedInverseImageAdjunction q
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs q)).rightAdjointCommShift ℤ
+  let ιQ := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := B.Modules)
+    (SheafOfModules.isQuasicoherent B.ringCatSheaf))
+  let R := (Scheme.Modules.restrictFunctor e).mapDerivedCategory
+  let i₁ := (ObjectProperty.ι _).mapIso
+    ((twistedInverseImageCompIso e q _ _
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (O⟦n⟧) ≪≫
+      (twistedInverseImageIsoRestrictOfIsIso e).app (aq.obj (O⟦n⟧)))
+  let i₂ : R.obj (aq.obj (O⟦n⟧)).obj ≅ (R.obj (aq.obj O).obj)⟦n⟧ :=
+    R.mapIso (ιQ.mapIso ((aq.commShiftIso n).app O) ≪≫ (ιQ.commShiftIso n).app _) ≪≫
+      (R.commShiftIso n).app _
+  i₁ ≪≫ i₂
+
+/-- Let `P → A = Γ(X, U)` be a polynomial presentation in `n` variables and `N` a complex over `P`.
+The twisted inverse image along `U ⟶ Spec P` of the complex of sheaves of `N`, shifted by `n`, is
+the complex of sheaves of `RHom_P(A, N)[n]`. -/
 theorem nonempty_twistedInverseImage_chartImmersion_iso
     (N : @DerivedCategory (ModuleCat.{u} p.Poly) _ _ (HasDerivedCategory.standard _)) :
     letI : IsAffine U.toScheme := hU
@@ -184,22 +193,12 @@ theorem nonempty_twistedInverseImage_chartImmersion_iso
   let n : ℤ := p.variableCount
   let aψ := twistedInverseImage (Spec.map ψ)
     (isQuasicoherent_homology_derivedPushforward_of_qcqs (Spec.map ψ))
-  let := (twistedInverseImageAdjunction (Spec.map ψ)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs (Spec.map ψ))).rightAdjointCommShift ℤ
   let N' := (DCAG.Injectives.grothendieckModelEquiv (ModuleCat.{u} p.Poly)).functor.obj N
   obtain ⟨e₁⟩ := nonempty_twistedInverseImage_specMap_derivedTilde_iso ψ N'
   let O := (derivedTilde P).obj N'
-  let ιQ := ObjectProperty.ι (DerivedCategoryB.derivedCategoryB (A := (Spec Γ(X, U)).Modules)
-    (SheafOfModules.isQuasicoherent (Spec Γ(X, U)).ringCatSheaf))
   let Rs := (Scheme.Modules.restrictFunctor e).mapDerivedCategory
   let T := (tilde.functor Γ(X, U)).mapDerivedCategory
-  let i₁ := (ObjectProperty.ι _).mapIso
-    ((twistedInverseImageCompIso e (Spec.map ψ) _ _
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app (O⟦n⟧) ≪≫
-      (twistedInverseImageIsoRestrictOfIsIso e).app (aψ.obj (O⟦n⟧)))
-  let i₂ : Rs.obj (aψ.obj (O⟦n⟧)).obj ≅ (Rs.obj (aψ.obj O).obj)⟦n⟧ :=
-    Rs.mapIso (ιQ.mapIso ((aψ.commShiftIso n).app O) ≪≫ (ιQ.commShiftIso n).app _) ≪≫
-      (Rs.commShiftIso n).app _
+  let i₁ := twistedInverseImageCompObjShiftIso e (Spec.map ψ) O n
   let i₃ : Rs.obj (aψ.obj O).obj ≅ (T ⋙ Rs).obj _ :=
     Rs.mapIso ((ObjectProperty.ι _).mapIso e₁)
   let F := tilde.functor Γ(X, U) ⋙ Scheme.Modules.restrictFunctor e
@@ -213,19 +212,13 @@ theorem nonempty_twistedInverseImage_chartImmersion_iso
   let i₆ := (DCAG.Injectives.mapDerivedCategoryObjIso (ModuleCat.{u} Γ(X, U)) F Z₀).symm
   let i₇ := ((@Functor.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _) _ _ _ _ F _ _ _
     ).commShiftIso n).app Z₀
-  exact ⟨i₁ ≪≫ i₂ ≪≫ (shiftFunctor _ n).mapIso (i₃ ≪≫ i₄ ≪≫ i₆) ≪≫ i₇.symm⟩
+  exact ⟨i₁ ≪≫ (shiftFunctor _ n).mapIso (i₃ ≪≫ i₄ ≪≫ i₆) ≪≫ i₇.symm⟩
 
 end AffineChart
 
-end DCAG.Duality
-
-namespace DCAG.Duality
-
 /-! ### The chart immersion lies over the restriction of `f` -/
 
-/-- For affine opens `U ⊆ f⁻¹(V)` and a polynomial presentation `P ⟶ Γ(X, U)` of the chart ring
-map `Γ(Y, V) ⟶ Γ(X, U)`, the chart immersion `U ⟶ Spec P` followed by `Spec P ⟶ Spec Γ(Y, V) ≅ V`
-is the restriction `U ⟶ V` of `f`. -/
+/-- The composite `U ⟶ Spec P ⟶ Spec Γ(Y, V) ≅ V` is the restriction of `f`. -/
 theorem chartImmersion_comp_specMap_C_comp_isoSpec_inv {X Y : Scheme.{u}} (f : X ⟶ Y)
     {U : X.Opens} (hU : IsAffineOpen U) {V : Y.Opens} (hV : IsAffineOpen V)
     (hUV : U ≤ f ⁻¹ᵁ V) (p : Dualizing.PolynomialPresentation (f.appLE V U hUV).hom) :
@@ -240,17 +233,11 @@ theorem chartImmersion_comp_specMap_C_comp_isoSpec_inv {X Y : Scheme.{u}} (f : X
   rw [hcomp, IsAffineOpen.SpecMap_appLE_fromSpec f hV hU hUV, ← Category.assoc,
     IsAffineOpen.isoSpec_hom_fromSpec]
 
-end DCAG.Duality
-
-namespace DCAG.Duality
-
-/-! ### Transport of tilde models -/
+/-! ### Complexes of sheaves of complexes of modules -/
 
 section TildeTransport
 
-/-- **A tilde model, read at the locally small model of `D(𝒪_U)`.** `IsTildeModelOnAnyModel` reads
-`D(𝒪_U)` at the standard model; the comparison equivalence of the two models carries its
-isomorphism to the same isomorphism at the locally small model. -/
+/-- If `ω` over `Γ(X, U)` gives `K` on `U`, it does so at the locally small derived category. -/
 theorem nonempty_restrict_iso_of_isTildeModelOn {X : Scheme.{u}} [IsLocallyNoetherian X]
     {K : DerivedCategory X.Modules} {U : X.Opens} {hU : IsAffineOpen U}
     {ω : @DerivedCategory (ModuleCat.{u} Γ(X, U)) _ _ (HasDerivedCategory.standard _)}
@@ -266,9 +253,8 @@ theorem nonempty_restrict_iso_of_isTildeModelOn {X : Scheme.{u}} [IsLocallyNoeth
       (hd₁ := HasDerivedCategory.standard (ModuleCat.{u} Γ(X, U)))
       (tilde.functor Γ(X, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom)).app ω⟩
 
-/-- **A tilde model on `Z ≅ Spec R` is the associated sheaf after restriction back to `Spec R`.**
-If `K|_Z` is the associated sheaf of `ω ∈ D(R)` transported along `eZ : Z ≅ Spec R`, then
-restricting `K` along `eZ⁻¹` gives `ω~`. -/
+/-- If `K` on `Z ≅ Spec R` is given by `ω` over `R`, its restriction along `Spec R ≅ Z` is the
+complex of sheaves of `ω`. -/
 def restrictedDerivedRestrictInvIsoDerivedTilde {Z : Scheme.{u}} {R : CommRingCat.{u}}
     (eZ : Z ≅ Spec R) (K : quasiCoherentDerivedCategory Z)
     (ω : @DerivedCategory (ModuleCat.{u} R) _ _ (HasDerivedCategory.standard _))
@@ -289,9 +275,8 @@ def restrictedDerivedRestrictInvIsoDerivedTilde {Z : Scheme.{u}} {R : CommRingCa
     (quasiCoherentDerivedPullbackCongr eZ.inv_hom_id).app T ≪≫
     (quasiCoherentDerivedPullbackIdIso _ _).app T
 
-/-- **Derived pullback along the polynomial algebra of a presentation, on associated sheaves**:
-`L(Spec C)^*(ω~) ≅ (ω ⊗_R P)~` for the flat `C : R ⟶ P`, the affine comparison square of
-[Stacks, Tag 08DW] part (2) with the derivation removed by flatness. -/
+/-- For a polynomial presentation `P → A` of an `R`-algebra, the derived pullback to `Spec P` of
+the complex of sheaves of `ω` over `R` is that of `ω ⊗_R P` ([Stacks, Tag 08DW]). -/
 def quasiCoherentDerivedPullbackSpecMapDerivedTildeIso {R : CommRingCat.{u}} {A : Type u}
     [CommRing A] {φ : R →+* A} (p : Dualizing.PolynomialPresentation φ)
     (ω : @DerivedCategory (ModuleCat.{u} R) _ _ (HasDerivedCategory.standard _)) :
@@ -303,7 +288,7 @@ def quasiCoherentDerivedPullbackSpecMapDerivedTildeIso {R : CommRingCat.{u}} {A 
           (p.derivedExtension.{u, u}.obj ω)) :=
   letI : Limits.PreservesFiniteLimits
       (ModuleCat.extendScalars.{u, u, u} (MvPolynomial.C : R →+* p.Poly)) :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ p.flat_C
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, u} _ p.flat_C
   ObjectProperty.isoMk _
     ((affinePullbackComparison R (CommRingCat.of p.Poly)
         (CommRingCat.ofHom MvPolynomial.C)).app _ ≪≫
@@ -369,7 +354,7 @@ theorem ι_comp : ι f hU hUV p ≫ chartι Γ(Y.left, V) p.variableCount ≫ π
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   exact chartImmersion_comp_specMap_C_comp_isoSpec_inv f.left hU hV hUV p
 
-/-- **The compactification of the chart `U ⟶ V` by closure in `Pⁿ_V`.** -/
+/-- The compactification of `U ⟶ V` by the closure of `U` in `Pⁿ_V`. -/
 abbrev compactification :
     CompactificationOf (Over.mk (FTS.homOfAffineOpens f hU hV hUV).left) :=
   CompactificationOf.ofClosedInOpen (FTS.homOfAffineOpens f hU hV hUV) (π f hV hUV p)
@@ -379,15 +364,15 @@ abbrev compactification :
 instance (R : CommRingCat.{u}) (n : ℕ) : IsAffine (chartOpen R n).toScheme :=
   IsAffine.of_isIso (chartIsoAffineSpace R n).hom
 
-/-- Restriction along an open immersion carries the structure sheaf to the structure sheaf. -/
+/-- The restriction of the structure sheaf along an open immersion is the structure sheaf. -/
 def restrictDerivedStructureSheafIso {Z W : Scheme.{u}} (e : Z ⟶ W) [IsOpenImmersion e] :
     (OpenImmersion.restrictedDerivedRestrict e).obj (DerivedPushforward.derivedStructureSheaf W) ≅
       DerivedPushforward.derivedStructureSheaf Z :=
   (restrictedDerivedRestrictIsoQuasiCoherentDerivedPullback e).app _ ≪≫
     ObjectProperty.isoMk _ (derivedPullbackStructureSheafIso e)
 
-/-- Restriction along an open immersion carries a shift of the structure sheaf to the same shift
-of the structure sheaf. -/
+/-- The restriction along an open immersion of a shift of the structure sheaf is this shift of the
+structure sheaf. -/
 def restrictDerivedStructureSheafShiftIso {Z W : Scheme.{u}} (e : Z ⟶ W) [IsOpenImmersion e]
     (n : ℤ) :
     ((OpenImmersion.restrictedDerivedRestrict e).obj
@@ -400,8 +385,8 @@ def restrictDerivedStructureSheafShiftIso {Z W : Scheme.{u}} (e : Z ⟶ W) [IsOp
     (shiftFunctor _ n).mapIso ((ObjectProperty.ι _).mapIso (restrictDerivedStructureSheafIso e)) ≪≫
     (((ObjectProperty.ι _).commShiftIso n).app (DerivedPushforward.derivedStructureSheaf Z)).symm
 
-/-- The tilde model on `U` of the algebraic upper shriek along `p` of a complex `ω` over
-`Γ(Y, V)`. -/
+/-- The complex of sheaves on `U` of `φ^! ω`, for `φ : Γ(Y, V) → Γ(X, U)` with the polynomial
+presentation `p`. -/
 abbrev tildeModel
     (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _)) :
     DerivedCategory U.toScheme.Modules :=
@@ -409,9 +394,8 @@ abbrev tildeModel
     (tilde.functor Γ(X.left, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) _ _ _).obj
       (p.upperShriekFunctor.{u, u}.obj ω)
 
-/-- **`a_π(𝒪)` on the chart `D₊(T₀) ≅ 𝔸ⁿ_R`** is `𝒪[n]`, read as the restriction of
-`a_π((R[0])~)` to `𝔸ⁿ_R` against the pullback of `(R[0])~` along `𝔸ⁿ_R ⟶ Spec R`, shifted by
-`n`. -/
+/-- On `D₊(T₀) ≅ 𝔸ⁿ_R` in `Pⁿ_R`, the twisted inverse image of the structure sheaf of `Spec R` is
+its pullback, shifted by `n`. -/
 theorem nonempty_chart_twistedInverseImage_derivedTilde_unit_iso (R : CommRingCat.{u}) (n : ℕ) :
     Nonempty ((OpenImmersion.restrictedDerivedRestrict (chartIsoAffineSpace R n).inv).obj
       ((quasiCoherentDerivedPullback' (chartι R n)).obj
@@ -445,9 +429,55 @@ theorem nonempty_chart_twistedInverseImage_derivedTilde_unit_iso (R : CommRingCa
             (DerivedPushforward.derivedStructureSheaf (Spec R))) ≪≫
         (quasiCoherentDerivedPullback' C).mapIso t.symm)⟩
 
-/-- **`g^!K` on the chart compactification is the tilde model** of the algebraic upper shriek
-of a model `ω` of `K`, wherever the map of [Stacks, Tag 0A9L] for `U ⟶ Ū` over `D₊(T₀) ⟶ Pⁿ_V`
-is invertible at `a_π(K)` and `h0A9U` computes `La^*(a_π(ω~))` on the chart `D₊(T₀)`. -/
+/-- If `ω` over `Γ(Y, V)` gives `K` on `V`, the twisted inverse image of `K` on `Pⁿ_V` is that of
+the complex of sheaves of `ω` on `Spec Γ(Y, V)`. -/
+private def twistedInverseImageProjIso
+    (K : quasiCoherentDerivedCategory (FTS.ofAffineOpen Y V hV).left)
+    (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _))
+    (e : K.obj ≅ (@Functor.mapDerivedCategory _ _ _ (HasDerivedCategory.standard _)
+      _ _ _ _ (tilde.functor Γ(Y.left, V) ⋙ Scheme.Modules.restrictFunctor hV.isoSpec.hom)
+        _ _ _).obj ω) :
+    (twistedInverseImage (π f hV hUV p)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K ≅
+      (twistedInverseImage (projToSpecCoeff Γ(Y.left, V) p.variableCount)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj
+        ((derivedTilde Γ(Y.left, V)).obj
+          ((DCAG.Injectives.grothendieckModelEquiv _).functor.obj ω)) :=
+  letI : IsAffine V.toScheme := hV
+  let q := projToSpecCoeff Γ(Y.left, V) p.variableCount
+  (twistedInverseImageCompIso q hV.isoSpec.inv
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs q)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs hV.isoSpec.inv)
+    (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app K ≪≫
+    (twistedInverseImage q (isQuasicoherent_homology_derivedPushforward_of_qcqs q)).mapIso
+      ((twistedInverseImageIsoRestrictOfIsIso hV.isoSpec.inv).app K ≪≫
+        restrictedDerivedRestrictInvIsoDerivedTilde hV.isoSpec K ω e)
+
+/-- The twisted inverse image along the closed immersion `U ⟶ D₊(T₀)` is that along
+`𝔸ⁿ ≅ D₊(T₀)` followed by that along `U ⟶ 𝔸ⁿ`. -/
+private def twistedInverseImageιIso
+    (Z : quasiCoherentDerivedCategory (chartOpen Γ(Y.left, V) p.variableCount).toScheme) :
+    letI : IsAffine U.toScheme := hU
+    (twistedInverseImage (ι f hU hUV p)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs (ι f hU hUV p))).obj Z ≅
+      (twistedInverseImage (chartImmersion U hU p)
+        (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj
+        ((twistedInverseImage (chartIsoAffineSpace Γ(Y.left, V) p.variableCount).inv
+          (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj Z) :=
+  letI : IsAffine U.toScheme := hU
+  let c := chartImmersion U hU p
+  let e := (chartIsoAffineSpace Γ(Y.left, V) p.variableCount).inv
+  (twistedInverseImageCongr (Category.assoc _ _ _).symm
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs (c ≫ e))).app Z ≪≫
+    (twistedInverseImageCompIso c e
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs c)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs e)
+      (isQuasicoherent_homology_derivedPushforward_of_qcqs (c ≫ e))).app Z
+
+/-- Let `ω` over `Γ(Y, V)` give `K` on `V`.  Then `g^! K`, for `g : U ⟶ V` and the closure of `U`
+in `Pⁿ_V`, is the complex of sheaves of `φ^! ω`, if the map of [Stacks, Tag 0A9L] for the closure
+is an isomorphism and `h0A9U` computes the twisted inverse image to `D₊(T₀)`. -/
 theorem nonempty_upperShriek_compactification_iso
     (K : quasiCoherentDerivedCategory (FTS.ofAffineOpen Y V hV).left)
     (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _))
@@ -491,36 +521,20 @@ theorem nonempty_upperShriek_compactification_iso
   obtain ⟨e₃⟩ := h0A9U
   let e₁ := upperShriekOfClosedInOpenObjIsoOfIsIso (FTS.homOfAffineOpens f hU hV hUV)
     (π f hV hUV p) a (ι f hU hUV p) (ι_comp f hU hV hUV p) K
-  let e₂ : (twistedInverseImage (π f hV hUV p)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).obj K ≅ aproj.obj M :=
-    (twistedInverseImageCompIso proj eV.inv
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs proj)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs eV.inv)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)).app K ≪≫
-      aproj.mapIso ((twistedInverseImageIsoRestrictOfIsIso eV.inv).app K ≪≫
-        restrictedDerivedRestrictInvIsoDerivedTilde eV K ω eK)
-  let e₄ : aι ≅ twistedInverseImage (c ≫ eA.inv)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _) :=
-    twistedInverseImageCongr (Category.assoc _ _ _).symm
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs _)
-      (isQuasicoherent_homology_derivedPushforward_of_qcqs (c ≫ eA.inv))
+  let e₂ := twistedInverseImageProjIso f hV hUV p K ω eK
   let Z := (quasiCoherentDerivedPullback' a).obj (aproj.obj M)
-  let e₅ := (twistedInverseImageCompIso c eA.inv
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs c)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs eA.inv)
-    (isQuasicoherent_homology_derivedPushforward_of_qcqs (c ≫ eA.inv))).app Z
+  let e₄ := twistedInverseImageιIso f hU hUV p Z
   let e₆ := (twistedInverseImageIsoRestrictOfIsIso eA.inv).app Z ≪≫ e₃ ≪≫
     (shiftFunctor _ (n : ℤ)).mapIso (quasiCoherentDerivedPullbackSpecMapDerivedTildeIso p ω)
   obtain ⟨e₇⟩ := nonempty_twistedInverseImage_chartImmersion_iso U hU p
     (p.derivedExtension.{u, u}.obj ω)
   exact ⟨(ObjectProperty.ι _).mapIso (e₁ ≪≫
-    aι.mapIso ((quasiCoherentDerivedPullback' a).mapIso e₂) ≪≫ e₄.app _ ≪≫ e₅ ≪≫
+    aι.mapIso ((quasiCoherentDerivedPullback' a).mapIso e₂) ≪≫ e₄ ≪≫
       ac.mapIso e₆) ≪≫ e₇⟩
 
-/-- **The chart description of `f^!E` at one chart, for any compactification `j`**, wherever
-the maps of [Stacks, Tag 0A9L] used along the way are invertible and `h0A9U` computes
-`La^*(a_π(ω~))` on the chart `D₊(T₀)` of `Pⁿ_V`: restriction of `j` to the chart, independence
-of the compactification, and the chart computation. -/
+/-- Let `ω` over `Γ(Y, V)` give `E` on `V`.  Then `φ^! ω` gives `f^! E` on `U`, for every
+compactification of `f`, if the four maps of [Stacks, Tag 0A9L] that occur are isomorphisms and
+`h0A9U` computes the twisted inverse image to `D₊(T₀)`. -/
 theorem nonempty_restrict_upperShriek_iso_tildeModel [AlgebraicGeometry.IsNoetherian S]
     (j : CompactificationOf (Over.mk f.left)) (E : quasiCoherentDerivedCategory Y.left)
     (ω : @DerivedCategory (ModuleCat.{u} Γ(Y.left, V)) _ _ (HasDerivedCategory.standard _))
@@ -587,8 +601,9 @@ theorem nonempty_restrict_upperShriek_iso_tildeModel [AlgebraicGeometry.IsNoethe
     ⟨((derivedRestrictIsoDerivedPullback V.ι).app E.obj).symm ≪≫ eE⟩ h0A9U
   exact ⟨i₀ ≪≫ (ObjectProperty.ι _).mapIso (i₁ ≪≫ i₂) ≪≫ i₄⟩
 
-/-- The chart description of `f^!E` at one chart, for `E` bounded below: the four maps of
-[Stacks, Tag 0A9L] are invertible by properness of the compactifications involved. -/
+/-- Let `ω` over `Γ(Y, V)` give the bounded below complex `E` on `V`.  Then `φ^! ω` gives `f^! E`
+on `U`, for every compactification of `f`, if `h0A9U` computes the twisted inverse image to
+`D₊(T₀)`. -/
 private theorem nonempty_restrict_upperShriek_iso_tildeModel_of_isBoundedBelow
     (hS : AlgebraicGeometry.IsNoetherian S)
     (j : CompactificationOf (Over.mk f.left)) (E : quasiCoherentDerivedCategory Y.left)
@@ -617,14 +632,7 @@ private theorem nonempty_restrict_upperShriek_iso_tildeModel_of_isBoundedBelow
   have : AlgebraicGeometry.IsNoetherian (FTS.ofAffineOpen Y V hV).left :=
     inferInstanceAs (AlgebraicGeometry.IsNoetherian V.toScheme)
   have : IsNoetherianRing Γ(Y.left, V) := IsLocallyNoetherian.component_noetherian ⟨V, hV⟩
-  have hEV : DerivedCategoryB.IsBoundedBelow
-      ((quasiCoherentDerivedPullback' (FTS.ofAffineOpenι Y V hV).left).obj E).obj :=
-    let ⟨n₀, hn₀⟩ := hE
-    ⟨n₀, fun m hm => ((Scheme.Modules.restrictFunctor V.ι).map_isZero (hn₀ m hm)).of_iso
-      ((DerivedCategory.homologyFunctor V.toScheme.Modules m).mapIso
-          ((derivedRestrictIsoDerivedPullback V.ι).app E.obj).symm ≪≫
-        (DerivedCategoryB.mapDerivedCategoryHomologyIso
-          (Scheme.Modules.restrictFunctor V.ι) m).app E.obj)⟩
+  have hEV := isBoundedBelow_quasiCoherentDerivedPullback_obj (FTS.ofAffineOpenι Y V hV).left E hE
   let g := FTS.homOfAffineOpens f hU hV hUV
   let c₁ := j.restrictOpenPullback f g _ _ (FTS.ofAffineOpenι_comp f hU hV hUV)
   let c₀ := compactification f hU hV hUV p
@@ -650,11 +658,9 @@ namespace DCAG.Duality
 
 open ChartCompactification
 
-/-- **[Stacks, Tag 0BV2] for `𝒪_Y`: the affine chart description of `f^!𝒪_Y`.** Let `S` be
-Noetherian and `f : X ⟶ Y` a morphism of `FTS S`, with any compactification `j`. For affine opens
-`U ⊆ f⁻¹(V)` and any polynomial presentation `P ⟶ Γ(X, U)` of `Γ(Y, V) ⟶ Γ(X, U)` in `n`
-variables, the restriction of `f^!𝒪_Y` to `U` is the associated sheaf of
-`φ^!(Γ(Y, V)) = RHom_P(Γ(X, U), P)[n]`. -/
+/-- Let `S` be Noetherian and `f : X ⟶ Y` a morphism of `FTS S`.  For affine opens `U ⊆ f⁻¹(V)` and
+a polynomial presentation `P → Γ(X, U)` of `φ : Γ(Y, V) → Γ(X, U)` in `n` variables, `φ^! Γ(Y, V) =
+RHom_P(Γ(X, U), P)[n]` gives `f^! 𝒪_Y` on `U`. -/
 theorem upperShriekStructureSheafCharts {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S]
     {X Y : FTS S} (f : X ⟶ Y) (j : CompactificationOf (Over.mk f.left)) :
     UpperShriekStructureSheafCharts f j := by
@@ -665,23 +671,16 @@ theorem upperShriekStructureSheafCharts {S : Scheme.{u}} [AlgebraicGeometry.IsNo
     (isTildeModelOnAnyModel_unit V hV)
     (nonempty_chart_twistedInverseImage_derivedTilde_unit_iso Γ(Y.left, V) p.variableCount)
 
-end DCAG.Duality
-
-namespace DCAG.Duality
-
 open ChartCompactification _root_.DCAG.Duality.ProjectiveSpace
   _root_.AlgebraicGeometry.ProjectiveSpace DCAG.AlgebraicGeometry.ProjPolyChart
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **Stacks Project, Tag 0BV2 (Remark 48.17.5), second assertion.** In Situation 48.16.1 let
-`f : X ⟶ Y` be a morphism of `FTS S`, `j` any compactification computing `f^!`, and
-`E ∈ D⁺_QCoh(𝒪_Y)`. For affine opens `U = Spec A ⊆ f⁻¹(V)`, `V = Spec R`, every presentation
-`A = P/I` with `P = R[x_1, …, x_n]` and every `K ∈ D(R)` with `E|_V ≅ K~`, the restriction
-`(f^!E)|_U` is the sheaf associated to `φ^!(K) = RHom_P(A, K ⊗ᴸ_R P)[n]`. -/
-@[stacks 0BV2 "part (b): (f^!E)|_U corresponds to phi^!(K) = RHom(A, K (x)^L_R P)[n] for every \
-  pair of affine opens U, V with f(U) in V, every presentation A = P/I and every K in D(R) with \
-  E|_V = K~, E in D^+_QCoh, every compactification"]
+/-- **Stacks Project, Tag 0BV2, second assertion.** Let `S` be Noetherian, `f : X ⟶ Y` a morphism of
+`FTS S` and `E` in `D⁺_QCoh(𝒪_Y)`.  Let `U = Spec A` and `V = Spec R` be affine opens with
+`U ⊆ f⁻¹(V)`, let `A = P/I` with `P = R[x_1, …, x_n]`, and let `ω` over `R` give `E` on `V`.  Then
+`φ^! ω = RHom_P(A, ω ⊗ P)[n]` gives `f^! E` on `U`, for every compactification of `f`. -/
+@[stacks 0BV2 "the second assertion"]
 theorem upperShriekCharts
     {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S]
     {X Y : FTS S} (f : X ⟶ Y) (j : CompactificationOf (Over.mk f.left))

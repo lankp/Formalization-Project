@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LocalNatureGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
 public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
-public import Preliminaries.CohomologyOnSites.BoundedLocalApproximationsGeneral
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
 
 /-!
 # Perfectness of a derived object is local on the site, at any module universe
@@ -23,7 +23,7 @@ This is `AlgebraicGeometry.RingedSite.isPerfect_of_locally` of
 that statement is at `RingedSite.{u, u, 0}`, and nothing in its proof uses the `0`. It is
 restated here, at `RingedSite.{u, u, w}`, rather than generalized in place because the statement
 of a declaration of the base library is not changed; the proof is the same, with the restriction
-comparison read from `DCAG.SheafOfModules.restrictComplexAlongOverIsoGeneral`. It is what the
+comparison read from `DCAG.SheafOfModules.overFunctorMapComplexIso`. It is what the
 perfectness criterion of Stacks 08G8 needs on the diagonal `RingedSite.{u, u, u}`, the seat of
 the monoidal development of Stacks 0FPT and of Stacks 0FPY.
 
@@ -84,8 +84,6 @@ variable [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 variable [∀ (U : X.C) (W : Over U), HasSheafify ((X.J.over U).over W) AddCommGrpCat.{w}]
 variable [∀ (U : X.C) (W : Over U),
   ((X.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{w}]
-
-attribute [local instance] sliceHasSheafify sliceWEqualsLocallyBijective
 
 /-- On the localized site `C/U`, every slice `(C/U)/W` admits sheafification of abelian-group
 presheaves. -/
@@ -168,12 +166,12 @@ theorem exists_covering_strictlyPerfect_of_isPerfect_over
       (C := SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over Z.left)) β).2
       inferInstance
   exact ⟨Sbc.obj P,
-    DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex _
-      (DCAG.SheafOfModules.sliceBackwardUnitIso.{w} Z.hom) hP,
+    SheafOfModules.isStrictlyPerfect_map _
+      (DCAG.SheafOfModules.sliceBackwardUnitIso.{w} Z.hom).symm hP,
     ⟨asIso (DerivedCategory.Q.map β) ≪≫ (Om.mapDerivedCategoryFactors.app _).symm ≪≫
       Om.mapDerivedCategory.mapIso eE' ≪≫ Om.mapDerivedCategoryFactors.app _ ≪≫
-      DerivedCategory.Q.mapIso (DCAG.SheafOfModules.restrictComplexAlongOverIsoGeneral
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) Z.hom K) ≪≫ hrepr Z.left⟩⟩
+      DerivedCategory.Q.mapIso ((DCAG.SheafOfModules.overFunctorMapComplexIso
+        (DCAG.SheafOfModules.Tensor.ringSheaf X.O) Z.hom).app K) ≪≫ hrepr Z.left⟩⟩
 
 /-- **Perfectness descends along a covering**, at any module universe. Let `E` be an object of
 `D(O)` and suppose that every object `U` of `C` admits a covering `{V → U}` over each member of

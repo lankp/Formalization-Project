@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AffinePushforward/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,63 +11,19 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Quasi-coherence of the direct image along an affine morphism
+# Direct images along affine morphisms
 
-Let `f : X ⟶ S` be an affine morphism of schemes and let `F` be a quasi-coherent
-`𝒪_X`-module.  This file proves that `f_* F` is a quasi-coherent `𝒪_S`-module, which is the
-first assertion of Stacks Tag 02KG.
+## Main definitions
+
+* `DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso`: the direct image commutes with
+  restriction to an open of the target.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom`
-  is the statement of the tag: the direct image of a quasi-coherent module along an affine
-  morphism is quasi-coherent.
-* `DCAG.AlgebraicGeometry.AffinePushforward.restrictPushforwardIso` is the base-change
-  isomorphism for the square obtained by restricting `f` over an open of `S`: restriction to
-  `V` of the direct image along `f` agrees with the direct image along `f ∣_ V` of the
-  restriction to `f ⁻¹ᵁ V`.
-* `DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_pushforward_of_isAffine`
-  is the affine case, and
-  `DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations` is the
-  local-to-global step.
-
-## Implementation notes
-
-Mathlib has the affine case over `Spec` already: `isIso_fromTildeΓ_pushforward` says that the
-direct image along `Spec.map φ` of a module whose comparison map `fromTildeΓ` is invertible
-again has invertible comparison map, and `isQuasicoherent_iff_isIso_fromTildeΓ` identifies
-invertibility of that map with quasi-coherence.  What is missing, and what this file supplies,
-is everything needed to pass from that statement to a statement about an arbitrary affine
-morphism of schemes:
-
-* `isQuasicoherent_pushforward_of_isIso`: the direct image along an isomorphism of schemes
-  preserves quasi-coherence.  It is deduced from Mathlib's
-  `Scheme.Modules.isQuasicoherent_restrictFunctor` by exhibiting `(pushforward e.hom).obj N`
-  as `(restrictFunctor e.inv).obj N`, using that restriction is a retraction of the direct
-  image along an open immersion (`restrictFunctorAdjCounitIso`).
-* `isQuasicoherent_pushforward_of_isAffine`: for a morphism of affine schemes, conjugating by
-  the canonical isomorphisms `Scheme.isoSpec` reduces to the `Spec` case.
-* `restrictPushforwardIso`: both `pushforward f ⋙ restrictFunctor V.ι` and
-  `restrictFunctor (f ⁻¹ᵁ V).ι ⋙ pushforward (f ∣_ V)` are, by definition, direct images of
-  sheaves of modules along the two site functors `W ↦ f ⁻¹ᵁ (V.ι ''ᵁ W)` and
-  `W ↦ (f ⁻¹ᵁ V).ι ''ᵁ ((f ∣_ V) ⁻¹ᵁ W)` on opens of `V`.  These two functors agree by
-  `image_morphismRestrict_preimage`, and the two morphisms of sheaves of rings agree by
-  `morphismRestrict_app`, so the comparison is assembled from
-  `SheafOfModules.pushforwardNatIso` and `SheafOfModules.pushforwardCongr`.
-* `isQuasicoherent_of_presentations`: quasi-coherence is local.  Mathlib's
-  `SheafOfModules.QuasicoherentData` asks for a presentation of `M.over V` for `V` in a
-  covering family, whereas the geometric input is a presentation of `M.restrict V.ι`;
-  `presentationOver` transports one to the other along `Scheme.Modules.overEquiv`.
-* `nonempty_presentation_of_isoSpec`: on a scheme isomorphic to a spectrum, a quasi-coherent
-  module has a global presentation, obtained from `presentationTilde` after transporting along
-  the isomorphism with `Scheme.Modules.presentationRestrict`.
-
-In `presentationOver` the instance `PreservesColimitsOfSize` required by
-`SheafOfModules.Presentation.map` is passed as an explicit argument.  It cannot be found by
-instance search, because the category structure on `AlgebraicGeometry.Scheme.Modules` is a
-separate instance from the one on `SheafOfModules` and the two are only equal after unfolding
-a non-reducible definition; supplying the argument positionally makes the comparison happen at
-the default transparency of term elaboration instead.
+* `DCAG.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom`: the direct
+  image of a quasi-coherent module along an affine morphism is quasi-coherent.
+* `DCAG.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations`: a module that has a
+  presentation on every member of an open covering is quasi-coherent.
 
 ## References
 
@@ -89,15 +45,15 @@ section Restrict
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
 
-/-- The two site functors on opens of `V` computing the restriction to `V` of a direct image
-along `f` agree: `(f ⁻¹ᵁ V).ι ''ᵁ ((f ∣_ V) ⁻¹ᵁ W) = f ⁻¹ᵁ (V.ι ''ᵁ W)`. -/
+/-- For an open `W` of `V`, the preimage of `W` under `f ∣_ V`, as an open of `X`, is the preimage
+of `W` under `f`. -/
 noncomputable def opensFunctorRestrictIso :
     (Opens.map (f ∣_ V).base ⋙ (f ⁻¹ᵁ V).ι.opensFunctor) ≅
       (V.ι.opensFunctor ⋙ Opens.map f.base) :=
   NatIso.ofComponents (fun W ↦ eqToIso (image_morphismRestrict_preimage f V W))
 
-/-- Restriction to an open `V` of the target commutes with the direct image: the restriction
-to `V` of `f_* M` is the direct image along `f ∣_ V` of the restriction of `M` to `f ⁻¹ᵁ V`. -/
+/-- The restriction of `f_* M` to an open `V` of the target is the direct image along `f ∣_ V` of
+the restriction of `M` to `f ⁻¹ᵁ V`. -/
 noncomputable def restrictPushforwardIso :
     Scheme.Modules.pushforward f ⋙ Scheme.Modules.restrictFunctor V.ι ≅
       Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V).ι ⋙ Scheme.Modules.pushforward (f ∣_ V) :=
@@ -171,16 +127,14 @@ section Local
 
 variable {X : Scheme.{u}}
 
-/-- The isomorphism between `M.over V` and the image of the restriction `M.restrict V.ι` under
-the inverse of the equivalence `Scheme.Modules.overEquiv V`, used to transport a presentation
-of `M.restrict V.ι` into a presentation of `M.over V`. -/
+/-- The module `M.over V` is the image of `M.restrict V.ι` under the inverse of
+`Scheme.Modules.overEquiv V`. -/
 noncomputable def overInverseIso (V : X.Opens) (M : X.Modules) :
     M.over V ≅ (Scheme.Modules.overEquiv V).inverse.obj (M.restrict V.ι) :=
   ((Scheme.Modules.overEquiv V).unitIso.app (M.over V)) ≪≫
     (Scheme.Modules.overEquiv V).inverse.mapIso ((Scheme.Modules.overFunctorEquiv V).app M)
 
-/-- The equivalence `Scheme.Modules.overEquiv` carries the structure sheaf to the structure
-sheaf. -/
+/-- The inverse of `Scheme.Modules.overEquiv V` sends the structure sheaf to the structure sheaf. -/
 noncomputable def overInverseUnitIso (V : X.Opens) :
     SheafOfModules.unit.{u} (Sheaf.over X.ringCatSheaf V) ≅
       (Scheme.Modules.overEquiv V).inverse.obj
@@ -193,8 +147,7 @@ noncomputable instance isLeftAdjointOverEquivInverse (V : X.Opens) :
     Functor.IsLeftAdjoint (Scheme.Modules.overEquiv V).inverse :=
   (Scheme.Modules.overEquiv V).symm.toAdjunction.isLeftAdjoint
 
-/-- A presentation of the restriction of `M` to an open `V` gives a presentation of
-`M.over V`. -/
+/-- A presentation of the restriction of `M` to an open `V` gives one of `M.over V`. -/
 noncomputable def presentationOver (V : X.Opens) (M : X.Modules)
     (P : (M.restrict V.ι).Presentation) : (M.over V).Presentation :=
   SheafOfModules.Presentation.ofIsIso (overInverseIso V M).inv
@@ -203,8 +156,8 @@ noncomputable def presentationOver (V : X.Opens) (M : X.Modules)
       (inferInstance : PreservesColimitsOfSize.{u, u} (Scheme.Modules.overEquiv V).inverse)
       (overInverseUnitIso V))
 
-/-- Quasi-coherent data for `M` obtained from presentations of the restrictions of `M` to the
-members of an open covering. -/
+/-- The quasi-coherent data of `M` given by presentations of `M` on the members of an open covering.
+-/
 noncomputable def quasicoherentDataOfPresentations (M : X.Modules) {I : Type u}
     (U : I → X.Opens) (hU : IsOpenCover U)
     (P : ∀ i, (M.restrict (U i).ι).Presentation) : M.QuasicoherentData where
@@ -213,26 +166,21 @@ noncomputable def quasicoherentDataOfPresentations (M : X.Modules) {I : Type u}
   coversTop := (Opens.coversTop_iff _ U).mpr hU
   presentation i := presentationOver (U i) M (P i)
 
-/-- Quasi-coherence is local: a module whose restriction to each member of an open covering
-has a presentation is quasi-coherent. -/
+/-- A module that has a presentation on every member of an open covering is quasi-coherent. -/
 theorem isQuasicoherent_of_presentations (M : X.Modules) {I : Type u} (U : I → X.Opens)
     (hU : IsOpenCover U) (P : ∀ i, (M.restrict (U i).ι).Presentation) : M.IsQuasicoherent :=
   (quasicoherentDataOfPresentations M U hU P).isQuasicoherent
 
 end Local
 
-/-- Transport of a presentation along an isomorphism.  This repackages
-`SheafOfModules.Presentation.ofIsIso` so that the isomorphism is supplied as an
-`CategoryTheory.Iso`, which avoids an instance search for `IsIso` that the two category
-structures on sheaves of modules over a scheme would defeat. -/
+/-- A presentation of a module gives one of every isomorphic module. -/
 noncomputable def presentationOfIso {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [HasSheafify J AddCommGrpCat.{u}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}] {M N : SheafOfModules.{u} R} (e : M ≅ N)
     (P : M.Presentation) : N.Presentation :=
   SheafOfModules.Presentation.ofIsIso e.hom P
 
-/-- On a scheme isomorphic to a spectrum, a quasi-coherent module has a global
-presentation. -/
+/-- A quasi-coherent module on a scheme isomorphic to a spectrum has a presentation. -/
 theorem nonempty_presentation_of_isoSpec {Y : Scheme.{u}} {R : CommRingCat.{u}} (e : Y ≅ Spec R)
     (N : Y.Modules) [N.IsQuasicoherent] : Nonempty N.Presentation := by
   have hqc : (N.restrict e.inv).IsQuasicoherent := inferInstance
@@ -251,8 +199,8 @@ theorem nonempty_presentation_of_isoSpec {Y : Scheme.{u}} {R : CommRingCat.{u}} 
 
 /-! ### The theorem -/
 
-/-- **Stacks Project, Tag 02KG.** The direct image of a quasi-coherent module along an affine
-morphism is quasi-coherent. -/
+/-- **Stacks 02KG.** The direct image of a quasi-coherent module along an affine morphism is
+quasi-coherent. -/
 @[stacks 02KG "quasi-coherence of the direct image"]
 instance pushforward_isQuasicoherent_of_isAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
     (F : X.Modules) [IsAffineHom f] [F.IsQuasicoherent] :

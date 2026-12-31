@@ -2,61 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AffineBlowup/ChartEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Ideal.Maps
-public import Mathlib.RingTheory.Localization.Away.Basic
 public import Preliminaries.CommutativeAlgebra.AffineBlowup.Valuation
 public import Preliminaries.CommutativeAlgebra.Blowup.Basic
 
 /-!
-# Reconciling the two models of the affine blowup chart `R[I/a]`
+# Two constructions of the affine blowup algebra
 
-For a commutative ring `R`, an ideal `I ⊆ R` and an element `a ∈ I`, the repository
-carries several models of the affine blowup chart `R[I/a]` of Stacks 052Q:
-
-* the **quotient model** `Blowup I a` of `Preliminaries.CommutativeAlgebra.Blowup.Basic`, a
-  quotient of the type `BlowupRepr I` of formal fractions `x / aⁿ` with `x ∈ Iⁿ` by the
-  relation `x/aⁿ = y/aᵐ ↔ ∃ k, aᵏ (aᵐ x - aⁿ y) = 0`;
-* the **subalgebra model** `DCAG.AffineBlowup.affineBlowupAlgebra I a ha` of
-  `Preliminaries.CommutativeAlgebra.AffineBlowup.Valuation`, the `R`-subalgebra
-  `{ y ∈ R_a | ∃ n x, x ∈ Iⁿ ∧ y aⁿ = x }` of the localization `R_a = Localization.Away a`;
-* the **image model** `DCAG.AffineBlowup.affineBlowupImage I a ha`, the subring
-  `{ x/aⁿ ∈ K | x ∈ Iⁿ }` of the fraction field `K` of a domain `R`, which is the model
-  used in the statement of Stacks 052M.
-
-This module reconciles the quotient model with the other two. The point is that the
-relation defining `Blowup I a` is *literally* the equality relation of
-`Localization.Away a` on the fractions `x / aⁿ`, so the comparison map is injective with
-no integrality or domain hypothesis whatsoever, and its range is exactly the subalgebra
-model.
-
-The statement of Stacks 053I needs this bridge: clauses (1)–(3) of that lemma are phrased
-through `DCAG.AffineBlowup.IsAdmissiblePair`, hence through `affineBlowupAlgebra` and
-`affineBlowupImage`, whereas clause (4) speaks about the strict transform, which is built
-over the quotient model `Blowup I a` in
-`StacksFrontier.RingTheory.Blowup.StrictTransform`. The Lean statement of 053I deviates from its
-source in two ways: it adds the hypothesis `𝔪 ≠ 0`, without which the conclusion is
-unsatisfiable, and it reads clause (4) over `R[I/a]` rather than over `R`.
+Let `a ∈ I ⊆ R`. The affine blowup algebra is constructed as the quotient `Blowup I a` of the formal
+fractions `x / aⁿ`, and as a subalgebra of `Localization.Away a`.  This file identifies the two.
 
 ## Main definitions
 
 * `DCAG.AffineBlowup.awayDiv a n x`: the element `x / aⁿ` of `Localization.Away a`.
-* `DCAG.AffineBlowup.blowupToAway`: the comparison `R`-algebra map `Blowup I a →
-  Localization.Away a`,
-  `x/aⁿ ↦ x/aⁿ`.
-* `DCAG.AffineBlowup.blowupEquivAffineBlowupAlgebra`: the bridge
-  `Blowup I a ≃ₐ[R] affineBlowupAlgebra I a ha`.
+* `DCAG.AffineBlowup.blowupToAway`: the map `Blowup I a → Localization.Away a`.
+* `DCAG.AffineBlowup.blowupEquivAffineBlowupAlgebra`: the isomorphism of `Blowup I a` with the
+  subalgebra.
 
 ## Main results
 
-* `DCAG.AffineBlowup.awayDiv_eq_awayDiv_iff`: equality of `x/aⁿ` and `y/aᵐ` in `Localization.Away
-  a`
-  is the relation defining `Blowup I a`.
-* `DCAG.AffineBlowup.blowupToAway_injective`: the comparison map is injective.
-* `DCAG.AffineBlowup.range_blowupToAway`: its range is the subalgebra model.
+* `DCAG.AffineBlowup.awayDiv_eq_awayDiv_iff`: equality of fractions.
+* `DCAG.AffineBlowup.blowupToAway_injective`, `DCAG.AffineBlowup.range_blowupToAway`: the map is
+  injective, and its image is the subalgebra.
 
 ## References
 
@@ -78,8 +49,8 @@ section AwayDiv
 
 variable (a : R)
 
-/-- The power `aⁿ` belongs to the submonoid `Submonoid.powers a` at which
-`Localization.Away a` is the localization. -/
+/-- The power `aⁿ` belongs to the submonoid `Submonoid.powers a` at which `Localization.Away a` is
+the localization. -/
 theorem pow_mem_powers (n : ℕ) : a ^ n ∈ Submonoid.powers a :=
   (Submonoid.mem_powers_iff _ _).mpr ⟨n, rfl⟩
 
@@ -109,9 +80,8 @@ theorem eq_awayDiv_iff {n : ℕ} {x : R} {z : Localization.Away a} :
     awayDiv a 0 x = algebraMap R (Localization.Away a) x :=
   ((eq_awayDiv_iff a).mpr (by simp)).symm
 
-/-- **The two relations coincide.** Two fractions `x / aⁿ` and `y / aᵐ` are equal in
-`Localization.Away a` exactly when `aᵏ (aᵐ x - aⁿ y) = 0` for some `k`, which is the
-relation `BlowupRepr.rel` defining the quotient model `Blowup I a`. -/
+/-- The fractions `x / aⁿ` and `y / aᵐ` are equal in `Localization.Away a` if and only if
+`aᵏ (aᵐ x - aⁿ y) = 0` for some `k`. -/
 theorem awayDiv_eq_awayDiv_iff (n m : ℕ) (x y : R) :
     awayDiv a n x = awayDiv a m y ↔ ∃ k : ℕ, a ^ k * (a ^ m * x - a ^ n * y) = 0 := by
   have hmk : awayDiv a n x = awayDiv a m y ↔
@@ -143,13 +113,13 @@ theorem mem_affineBlowupAlgebra (ha : a ∈ I) {y : Localization.Away a} :
 `⟨n, x, _⟩` of `Blowup I a` to the fraction `x / aⁿ` of `Localization.Away a`. It is
 well defined by `awayDiv_eq_awayDiv_iff`. -/
 noncomputable def blowupToAwayFun : Blowup I a → Localization.Away a :=
-  Quotient.lift (fun p : BlowupRepr I => awayDiv a p.deg p.num)
-    fun p q h => (awayDiv_eq_awayDiv_iff a p.deg q.deg p.num q.num).mpr h
+  Quotient.lift (fun p : BlowupRepr I ↦ awayDiv a p.deg p.num)
+    fun p q h ↦ (awayDiv_eq_awayDiv_iff a p.deg q.deg p.num q.num).mpr h
 
 variable [ha : Fact (a ∈ I)]
 
-/-- **The comparison map.** The `R`-algebra map from the quotient model `Blowup I a` to the
-localization `R_a = Localization.Away a` sending the class of `⟨n, x, _⟩` to `x / aⁿ`. -/
+/-- The `R`-algebra map from the quotient model `Blowup I a` to the localization
+`R_a = Localization.Away a` sending the class of `⟨n, x, _⟩` to `x / aⁿ`. -/
 noncomputable def blowupToAway : Blowup I a →ₐ[R] Localization.Away a where
   toFun := blowupToAwayFun
   map_one' := (awayDiv_zero a (1 : R)).trans (map_one _)
@@ -179,9 +149,7 @@ noncomputable def blowupToAway : Blowup I a →ₐ[R] Localization.Away a where
 @[simp] theorem blowupToAway_mk (p : BlowupRepr I) :
     blowupToAway (Blowup.mk p : Blowup I a) = awayDiv a p.deg p.num := rfl
 
-/-- **The comparison map is injective**, with no integrality or domain hypothesis: by
-`awayDiv_eq_awayDiv_iff` the relation defining `Blowup I a` is exactly the equality relation
-of `Localization.Away a` on the fractions `x / aⁿ`. -/
+/-- The comparison map is injective. -/
 theorem blowupToAway_injective :
     Function.Injective (blowupToAway (I := I) (a := a)) := by
   intro u v huv
@@ -189,10 +157,7 @@ theorem blowupToAway_injective :
   induction v using Quotient.inductionOn with | _ q =>
   exact Blowup.mk_eq_mk.mpr ((awayDiv_eq_awayDiv_iff a p.deg q.deg p.num q.num).mp huv)
 
-/-- **The range of the comparison map is the subalgebra model.** The image of the class of
-`⟨n, x, _⟩` satisfies the defining condition of `affineBlowupAlgebra I a ha` with the same
-`n` and `x`; conversely an element `y` of `R_a` with `y aⁿ = x` and `x ∈ Iⁿ` is the image of
-the class of `⟨n, x, _⟩`. -/
+/-- The image of `Blowup I a` in `Localization.Away a` is `affineBlowupAlgebra I a`. -/
 theorem range_blowupToAway :
     (blowupToAway (I := I) (a := a)).range = affineBlowupAlgebra I a ha.out := by
   refine le_antisymm ?_ ?_
@@ -204,9 +169,8 @@ theorem range_blowupToAway :
     obtain ⟨n, x, hx, hyx⟩ := (mem_affineBlowupAlgebra ha.out).mp hy
     exact ⟨Blowup.mk ⟨n, x, hx⟩, ((eq_awayDiv_iff a).mpr hyx).symm⟩
 
-/-- **The bridge between the two models.** The quotient model `Blowup I a` is isomorphic, as
-an `R`-algebra, to the subalgebra model `affineBlowupAlgebra I a ha`: the comparison map
-`blowupToAway` is injective with range exactly that subalgebra. -/
+/-- The quotient model `Blowup I a` is isomorphic, as an `R`-algebra, to the subalgebra model
+`affineBlowupAlgebra I a ha`. -/
 noncomputable def blowupEquivAffineBlowupAlgebra :
     Blowup I a ≃ₐ[R] affineBlowupAlgebra I a ha.out :=
   (AlgEquiv.ofInjective _ blowupToAway_injective).trans
@@ -218,13 +182,6 @@ end Comparison
 ### Transfer of the nonzero-fibre condition
 -/
 
-/-!
-### The comparison map into the fraction field
-
-For `R` a domain with fraction field `K` and `a ≠ 0`, the localization `R_a` embeds in `K`,
-and the quotient model is carried onto the image model `affineBlowupImage I a ha` used in
-the statement of Stacks 052M — hence clause (2) of Stacks 053I, `A` has center on `R[I/a]`,
-can be read off the quotient model as well.
--/
+/-! ### The map into the field of fractions -/
 
 end DCAG.AffineBlowup

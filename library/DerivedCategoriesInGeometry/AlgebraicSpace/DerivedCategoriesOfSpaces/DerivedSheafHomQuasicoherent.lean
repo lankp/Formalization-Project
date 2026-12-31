@@ -2,18 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/DerivedSheafHomQuasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationQcqsPseudoCoherent
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PerfectRetract
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedTensorClosed
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomChart
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomApproximation
-import Preliminaries.Tags.StacksAttribute
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomChart
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBoundedBelow
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomApproximation
+public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
+public import Preliminaries.SitesAndSheaves.QuasiCompact.FiniteCoproducts
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The derived internal Hom of an algebraic space preserves quasi-coherence
@@ -21,17 +23,6 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 Let `X` be an algebraic space and `K`, `L` objects of `D(𝒪_X)`. Stacks 0A8A says that
 `R𝓗om(K, L)` lies in `D_QCoh(𝒪_X)` if either `K` is perfect and `L` lies in `D_QCoh(𝒪_X)`, or
 `K` is pseudo-coherent and `L` lies in `D^+_QCoh(𝒪_X)`.
-
-For `K` perfect, `R𝓗om(K, L) ≅ K^∨ ⊗^L L` (Stacks 08JJ), the dual `K^∨` is perfect, perfect
-objects lie in `D_QCoh`, and `D_QCoh` is closed under the derived tensor product (Stacks 08F5).
-
-For `K` pseudo-coherent and `L` with no cohomology below `b`, fix a degree `n`. Pseudo-coherence
-gives, on a family of étale charts covering `X`, a bounded complex `P` of retracts of finite free
-modules with a map `P ⟶ K|_U` that is an isomorphism on cohomology above `m = b - n - 1` and
-surjective in degree `m`. The derived internal Hom commutes with restriction to a chart, and the
-map `R𝓗om(K|_U, L|_U) ⟶ R𝓗om(P, L|_U)` is an isomorphism on cohomology in degree `n`, so the
-`n`-th cohomology sheaf of `R𝓗om(K, L)` restricted to `U` is that of `R𝓗om(P, L|_U)`, which is
-quasi-coherent by the perfect case. Quasi-coherence is local (Stacks 03DN).
 
 ## Main results
 
@@ -54,9 +45,6 @@ quasi-coherent by the perfect case. Quasi-coherence is local (Stacks 03DN).
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
@@ -75,8 +63,8 @@ theorem isDirectSummandOfFiniteFree_of_isRetractOfFiniteFree {Y : AlgebraicSpace
   obtain ⟨n, i, r, hir⟩ := hM
   let O₁ := SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y)
   let eb : SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS Y) (ULift.{u} (Fin n)) ≅
-      ⨁ fun _ : Fin n => O₁ :=
-    (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) => O₁)).symm ≪≫
+      ⨁ fun _ : Fin n ↦ O₁ :=
+    (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) ↦ O₁)).symm ≪≫
       (biproduct.isoCoproduct _).symm
   exact (isDirectSummandOfFiniteFree_iff_free _ _).2
     ⟨n, i ≫ eb.inv, eb.hom ≫ r, by simp [hir]⟩
@@ -88,15 +76,15 @@ theorem HasStrictlyPerfectModel.isPerfect {Y : AlgebraicSpaces B S hS}
     RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E := by
   obtain ⟨P, hP, ⟨a, b, hGE, hLE⟩, ⟨e⟩⟩ := hE
   have hSP : IsStrictlyPerfect (ringedToposStructureRingSheaf B S hS Y) P := by
-    refine ⟨(Set.finite_Icc a b).subset fun j hj => ?_, fun j =>
+    refine ⟨(Set.finite_Icc a b).subset fun j hj ↦ ?_, fun j ↦
       isDirectSummandOfFiniteFree_of_isRetractOfFiniteFree _ (hP j)⟩
     simp only [Set.mem_ofPred_eq] at hj
     simp only [Set.mem_Icc]
     by_contra hne
     apply hj
     rcases not_and_or.mp hne with h | h
-    · exact P.isZero_of_isStrictlyGE a j (by omega)
-    · exact P.isZero_of_isStrictlyLE b j (by omega)
+    · exact P.isZero_of_isStrictlyGE a j (by lia)
+    · exact P.isZero_of_isStrictlyLE b j (by lia)
   exact RingedSite.IsPerfect.of_iso _
     (RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) P hSP)
     e.symm
@@ -121,7 +109,7 @@ theorem isIso_homologyFunctor_map_mapDerivedCategory_map_iff_of_equivalence
     IsIso ((DerivedCategory.homologyFunctor C₂ n).map (E.functor.mapDerivedCategory.map φ)) ↔
       IsIso ((DerivedCategory.homologyFunctor C₁ n).map φ) := by
   rw [Functor.isIso_homologyFunctor_map_mapDerivedCategory_map_iff]
-  exact ⟨fun _ => isIso_of_reflects_iso _ E.functor, fun _ => inferInstance⟩
+  exact ⟨fun _ ↦ isIso_of_reflects_iso _ E.functor, fun _ ↦ inferInstance⟩
 
 /-- An exact equivalence carries a morphism surjective on cohomology in degree `n` to one. -/
 theorem epi_homologyFunctor_map_mapDerivedCategory_map_of_equivalence
@@ -143,7 +131,7 @@ private theorem isGE_of_iso_map_homology {C₁ C₂ : Type*} [Category C₁] [Ca
     (hL : ∀ i < b, IsZero ((DerivedCategory.homologyFunctor C₁ i).obj L))
     (e : ∀ i, (DerivedCategory.homologyFunctor C₂ i).obj L' ≅
       F.obj ((DerivedCategory.homologyFunctor C₁ i).obj L)) : L'.IsGE b :=
-  (DerivedCategory.isGE_iff _ b).2 fun i hi =>
+  (DerivedCategory.isGE_iff _ b).2 fun i hi ↦
     (F.map_isZero (hL i hi)).of_iso (e i)
 
 /-- An exact equivalence carries an object with no cohomology below `b` to one. -/
@@ -152,7 +140,7 @@ theorem isGE_mapDerivedCategory_obj_of_equivalence
     [HasDerivedCategory C₁] [HasDerivedCategory C₂] (E : C₁ ≌ C₂) [E.functor.Additive]
     (L : DerivedCategory C₁) (b : ℤ) (hL : L.IsGE b) :
     (E.functor.mapDerivedCategory.obj L).IsGE b :=
-  isGE_of_iso_map_homology E.functor ((DerivedCategory.isGE_iff _ b).1 hL) fun i =>
+  isGE_of_iso_map_homology E.functor ((DerivedCategory.isGE_iff _ b).1 hL) fun i ↦
     (E.functor.mapDerivedCategoryHomologyIso i).app L
 
 /-- **The derived internal Hom of an algebraic space out of an approximation.** If `α : P ⟶ M`
@@ -180,10 +168,43 @@ theorem isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation
   rw [h]
   exact (isIso_homologyFunctor_map_mapDerivedCategory_map_iff_of_equivalence E.symm _ n).2
     (RingedSite.isIso_homologyMap_derivedSheafHom_map_of_approximation _ _ m
-      (fun i hi =>
+      (fun i hi ↦
         (isIso_homologyFunctor_map_mapDerivedCategory_map_iff_of_equivalence E α i).2 (hiso i hi))
       (epi_homologyFunctor_map_mapDerivedCategory_map_of_equivalence E α m hepi) _ b n
       (isGE_mapDerivedCategory_obj_of_equivalence E L b hL) hn)
+
+/-- Let `P` be a strictly perfect complex with a map `P ⟶ M` which is an isomorphism on cohomology
+in degrees `> m` and surjective in degree `m`, and let `L ∈ D_QCoh(𝒪_Y)` have no cohomology below
+`b`. Then `Hⁿ(R𝓗om(M, L))` is quasi-coherent for `n < b - m`. -/
+theorem isQuasicoherentOnSite_homology_smallEtaleDerivedSheafHom_of_approximation
+    (Y : AlgebraicSpaces B S hS)
+    (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ)
+    (hP : HasStrictlyPerfectModel B S hS (DerivedCategory.Q.obj P))
+    {M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
+    (φ : DerivedCategory.Q.obj P ⟶ M) (m : ℤ)
+    (hiso : ∀ i : ℤ, m < i → IsIso ((DerivedCategory.homologyFunctor _ i).map φ))
+    (hepi : Epi ((DerivedCategory.homologyFunctor _ m).map φ))
+    (L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
+    (hLq : QcohDerived B S hS Y L) (b n : ℤ) (hL : L.IsGE b) (hn : n < b - m) :
+    ((DerivedCategory.homologyFunctor _ n).obj
+      (((smallEtaleDerivedSheafHom B S hS Y).obj (op M)).obj L)).IsQuasicoherentOnSite :=
+  have := isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation Y φ m hiso hepi L b n hL
+    hn
+  SheafOfModules.IsQuasicoherentOnSite.of_iso (asIso ((DerivedCategory.homologyFunctor _ n).map
+      (((smallEtaleDerivedSheafHom B S hS Y).map φ.op).app L))).symm
+    (qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect Y _ L hP.isPerfect hLq n)
+
+/-- The cohomology of the derived restriction to a chart is the restriction of the cohomology. -/
+def homologySmallEtaleDerivedModulePullbackChartIso {X : AlgebraicSpaces B S hS}
+    (V : SmallEtale B S hS X.1) (n : ℤ)
+    (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
+    (DerivedCategory.homologyFunctor _ n).obj
+        ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj K) ≅
+      (chartModules B S hS X V).obj ((DerivedCategory.homologyFunctor _ n).obj K) :=
+  (DerivedCategory.homologyFunctor _ n).mapIso
+      ((smallEtaleDerivedModulePullbackIsoEtale B S hS (chartToSpace B S hS X V)
+        (isEtale_chartToSpace B S hS X V)).app K) ≪≫
+    ((chartModules B S hS X V).mapDerivedCategoryHomologyIso n).app K
 
 /-- **Stacks 0A8A, pseudo-coherent case.** For `K` pseudo-coherent and `L` in
 `D^+_QCoh(𝒪_X)`, `R𝓗om(K, L)` lies in `D_QCoh(𝒪_X)`. -/
@@ -200,41 +221,27 @@ theorem qcohDerived_smallEtaleDerivedSheafHom_of_isPseudoCoherent (X : Algebraic
     obtain ⟨E, hE, e⟩ := hK
     exact ⟨E, hE (b - n - 1), e⟩
   choose R hR hdata using exists_chart_approximation_of_isPseudoCoherentFrom B S hS K _ hKm
+  have hn : n < b - (b - n - 1) := by lia
   refine (DCAG.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite
     _).2 ⟨Σ W : SmallEtale B S hS X.1, Σ V : SmallEtale B S hS X.1, {g : V ⟶ W // R W g},
-      fun k => k.2.1, fun W => ?_, fun k => ?_⟩
+      fun k ↦ k.2.1, fun W ↦ ?_, fun k ↦ ?_⟩
   · refine (SmallEtale.topology B S hS X.1).superset_covering ?_ (hR W)
     rintro Z g ⟨V, a, f, hf, rfl⟩
     exact ⟨⟨W, V, f, hf⟩, ⟨a⟩⟩
   obtain ⟨P, hP, hbd, φ, hφi, hφe⟩ := hdata k.1 k.2.2.1 k.2.2.2
-  let hom : ∀ (j : ℤ) (Z : DerivedCategory (SheafOfModules.{u}
-      (ringedToposStructureRingSheaf B S hS X))),
-      (DerivedCategory.homologyFunctor _ j).obj
-          ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X k.2.1)).obj Z) ≅
-        (chartModules B S hS X k.2.1).obj ((DerivedCategory.homologyFunctor _ j).obj Z) :=
-    fun j Z => (DerivedCategory.homologyFunctor _ j).mapIso
-        ((smallEtaleDerivedModulePullbackIsoEtale B S hS (chartToSpace B S hS X k.2.1)
-          (isEtale_chartToSpace B S hS X k.2.1)).app Z) ≪≫
-      ((chartModules B S hS X k.2.1).mapDerivedCategoryHomologyIso j).app Z
   have hL' : ((smallEtaleDerivedModulePullback B S hS
       (chartToSpace B S hS X k.2.1)).obj L).IsGE b :=
-    isGE_of_iso_map_homology (chartModules B S hS X k.2.1) hb fun i => hom i L
-  have hiso := isIso_homologyMap_smallEtaleDerivedSheafHom_map_of_approximation
-    (chartSpace B S hS X k.2.1) φ (b - n - 1) hφi hφe
-    ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X k.2.1)).obj L) b n hL'
-    (by omega)
-  have hQ := qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect (chartSpace B S hS X k.2.1) _
-    ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X k.2.1)).obj L)
-    (HasStrictlyPerfectModel.isPerfect ⟨P, hP, hbd, ⟨Iso.refl _⟩⟩)
-    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
-      (chartToSpace B S hS X k.2.1) L hLq) n
+    isGE_of_iso_map_homology (chartModules B S hS X k.2.1) hb fun i ↦
+      homologySmallEtaleDerivedModulePullbackChartIso k.2.1 i L
   refine (isQuasicoherentOnSite_etaleModulePullback_chartToSpace_iff B S hS X _ k.2.1).1 ?_
-  refine SheafOfModules.IsQuasicoherentOnSite.of_iso ?_ hQ
-  exact (asIso ((DerivedCategory.homologyFunctor _ n).map
-      (((smallEtaleDerivedSheafHom B S hS (chartSpace B S hS X k.2.1)).map φ.op).app
-        ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X k.2.1)).obj L)))).symm ≪≫
-    (DerivedCategory.homologyFunctor _ n).mapIso
-      (smallEtaleDerivedSheafHomChartIso B S hS X k.2.1 K L).symm ≪≫ hom n _
+  exact SheafOfModules.IsQuasicoherentOnSite.of_iso
+    ((DerivedCategory.homologyFunctor _ n).mapIso
+      (smallEtaleDerivedSheafHomChartIso B S hS X k.2.1 K L).symm ≪≫
+      homologySmallEtaleDerivedModulePullbackChartIso k.2.1 n _)
+    (isQuasicoherentOnSite_homology_smallEtaleDerivedSheafHom_of_approximation
+      (chartSpace B S hS X k.2.1) P ⟨P, hP, hbd, ⟨Iso.refl _⟩⟩ φ (b - n - 1) hφi hφe _
+      (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
+        (chartToSpace B S hS X k.2.1) L hLq) b n hL' hn)
 
 /-- **Stacks 0A8A.** Let `X` be an algebraic space and `K`, `L` objects of `D(𝒪_X)`. If either
 `L` lies in `D^+_QCoh(𝒪_X)` and `K` is pseudo-coherent, or `L` lies in `D_QCoh(𝒪_X)` and `K` is

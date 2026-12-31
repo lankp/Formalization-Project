@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Topos/ToposMorphismComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,13 +11,9 @@ public import Mathlib.CategoryTheory.Sites.DenseSubsite.Basic
 /-!
 # Special cocontinuous functors
 
-A functor between sites is special cocontinuous if it is cocontinuous and makes its source a dense
-subsite of its target.
-
 ## Main definitions
 
-* `IsSpecialCocontinuous`: the property of a functor `u : C ⥤ D` between sites of being a *special
-  cocontinuous functor*.
+* `IsSpecialCocontinuous`: a functor between sites is special cocontinuous.
 
 ## References
 
@@ -28,8 +24,8 @@ subsite of its target.
 
 open CategoryTheory
 
-/-- A functor `u : C ⥤ D` from a site `(C, J)` to a site `(D, K)` is a *special cocontinuous
-functor* if it is cocontinuous and makes `(C, J)` a dense subsite of `(D, K)`. -/
+/-- A functor between sites is special cocontinuous if it is cocontinuous and makes its source a
+dense subsite of its target. -/
 @[stacks 03CG]
 def IsSpecialCocontinuous {C : Type*} [Category C] {D : Type*} [Category D]
     (J : GrothendieckTopology C) (K : GrothendieckTopology D)

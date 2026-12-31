@@ -2,86 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LimitApprox/DescendOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.CompatibleOpens
-public import SchemeTheory.LimitsOfSchemes.NoetherianApproximation.Comp
+public import SchemeTheory.LimitsOfSchemes.Reindex
 
 /-!
 # Descending a quasi-compact open to a finite stage of an affine-transition limit
 
-Let `D : Iᵒᵈ ⥤ Scheme` be a directed inverse system of schemes with affine transition
-morphisms, let `S` be a quasi-separated scheme, let `U ⊆ S` be a quasi-compact open realized
-as the inverse limit of `D`, and let `W ⊆ S` be a further quasi-compact open.  The first step
-of the one-affine-open induction proving Noetherian approximation relative to `U` (Tag 07RN)
-asks for `U ⊓ W`, read inside `U`, to be the inverse image of an open at a *finite stage* of
-`D`, together with the resulting compatible family of opens at the later stages and the
-identification of `U ⊓ W` as its inverse limit.
-
-This file supplies exactly that, and the one general limit statement it needs.
+Let `D : Iᵒᵈ ⥤ Scheme` be a directed inverse system of schemes with affine transition morphisms, let
+`S` be a quasi-separated scheme, let `U ⊆ S` be a quasi-compact open realized as the inverse limit
+of `D`, and let `W ⊆ S` be a further quasi-compact open.
 
 ## Main results
 
-* `AlgebraicGeometry.isLimitCompatibleOpensCone` is the general statement: the restriction of
-  a *limiting* cone over a cofiltered diagram of schemes to a transition-compatible family of
-  opens is again limiting.  Proved by `CategoryTheory.Limits.isLimitOfIsPullbackOfIsConnected`
-  from the fact that each square cut out by an open immersion is cartesian, exactly as
-  Mathlib's `AlgebraicGeometry.isLimitOpensCone` is proved for its own `opensCone`.
-  It supplies the `IsLimit (compatibleOpensCone ..)` hypotheses of the results in
-  `FiniteTypeApproximation.CompatibleOpens`.
-
-* `AlgebraicGeometry.exists_stage_preimage_eq_inf` is the descent step itself.  It is
-  `AlgebraicGeometry.exists_preimage_eq`, Mathlib's form of Tag
-  01Z4 (1), applied to the cone `Cone.mk U p` and to the open `U.ι ⁻¹ᵁ W` of `U`.  The remaining
-  point is that this open is quasi-compact, which is where the quasi-separatedness
-  of `S` is spent: `U ⊓ W` is an intersection of two quasi-compact opens of `S`, and `U.ι` is
-  an open embedding.
-
+* `AlgebraicGeometry.isLimitCompatibleOpensCone` is the general statement: the restriction of a
+  *limiting* cone over a cofiltered diagram of schemes to a transition-compatible family of opens is
+  again limiting.
+* `AlgebraicGeometry.exists_stage_preimage_eq_inf` is the descent step itself.
 * `AlgebraicGeometry.laterStages`, `AlgebraicGeometry.laterDiagram`,
   `AlgebraicGeometry.laterPreimage` reindex onto the stages above the one produced, and
-  `AlgebraicGeometry.isLimitLaterCompatibleOpensCone` identifies `U ⊓ W` as the inverse limit
-  of the resulting system of opens.  `AlgebraicGeometry.exists_le_laterStages` is the
-  cofinality of the reindexing, which is what
-  `AlgebraicGeometry.Scheme.FiniteTypeApproximation.comp` asks of an index map.
-
-* `AlgebraicGeometry.isLocallyNoetherian_of_locallyOfFiniteType_terminal` records that a
-  scheme locally of finite type over the terminal scheme is locally Noetherian, hence
-  quasi-separated.  Every stage of a finite-type system is of this kind, and the Mathlib
-  limit machinery for affine-transition systems asks for quasi-separatedness of the stages at
-  almost every step, so this is the instance that unlocks it.
-
-## Implementation notes
-
-The reindexing is onto `↥(Set.Ici i₀)`, a *preorder* in `Type u`, rather than onto
-`CategoryTheory.Over i₀`.  This is deliberate and is the reason Mathlib's `opensDiagram` and
-`opensCone` are not used directly: `AlgebraicGeometry.Scheme.FiniteTypeApproximation` requires
-its `indexType` to be a `Preorder` in the scheme universe, and `Over i₀` is a category whose
-objects carry a proof field.  The index universe stays tied to the scheme universe throughout,
-as it must: `CommRingCat` in one universe has no colimits over a larger index universe, so
-freeing the index universe breaks the colimit synthesis the affine-transition limit results
-rest on.
-
-Transparency gotchas:
-
-* `compatibleOpensDiagram` and `compatibleOpensCone` are `@[reducible]`, and that is
-  load-bearing here: the cartesian squares fed to `isLimitOfIsPullbackOfIsConnected` are
-  recognized only because the cone's legs unfold to `Scheme.Hom.resLE` applications.  This
-  avoids the backward-compatibility transparency option that Mathlib's own
-  file switches off for the same purpose.
-
-* The homs of a preorder category are a subsingleton, so every triangle over `i₀` commutes by
-  `Subsingleton.elim`; no coherence data is carried by `laterPreimage`.
-
-* `IsCofiltered.isConnected` and the directedness of `↥(Set.Ici i₀)` are introduced as
-  section-local instances; neither is a global instance in Mathlib.
-
-## References
-
-* [Stacks Project, Tag 07RN](https://stacks.math.columbia.edu/tag/07RN)
-* [Stacks Project, Tag 01Z4](https://stacks.math.columbia.edu/tag/01Z4)
+  `AlgebraicGeometry.isLimitLaterCompatibleOpensCone` identifies `U ⊓ W` as the inverse limit of the
+  resulting system of opens.
+* `AlgebraicGeometry.isLocallyNoetherian_of_locallyOfFiniteType_terminal` records that a scheme
+  locally of finite type over the terminal scheme is locally Noetherian, hence quasi-separated.
 -/
 
 @[expose] public section
@@ -90,25 +38,9 @@ open CategoryTheory CategoryTheory.Limits
 
 universe v w u
 
-namespace DCAG.Order
-
-variable {I : Type u} [Preorder I]
-
-/-- The stages of a preorder above a given one form a nonempty type. -/
-lemma nonempty_Ici (i₀ : I) : Nonempty ↥(Set.Ici i₀) := ⟨⟨i₀, le_rfl⟩⟩
-
-/-- An upper set of a directed preorder is directed. -/
-lemma isDirected_Ici [IsDirected I (· ≤ ·)] (i₀ : I) : IsDirected ↥(Set.Ici i₀) (· ≤ ·) := by
-  refine ⟨fun a b ↦ ?_⟩
-  obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-  exact ⟨⟨c, le_trans a.2 hac⟩, hac, hbc⟩
-
-end DCAG.Order
-
 namespace AlgebraicGeometry
 
-attribute [local instance] IsCofiltered.isConnected DCAG.Order.nonempty_Ici
-  DCAG.Order.isDirected_Ici
+attribute [local instance] IsCofiltered.isConnected DCAG.Order.isDirected_Ici
 
 /-! ### Limiting restricted cones -/
 
@@ -116,13 +48,8 @@ section CompatibleOpens
 
 variable {J : Type w} [Category.{v} J] {D : J ⥤ Scheme.{u}} {c : Cone D}
 
-/-- **The restriction of a limiting cone to a compatible family of opens is limiting.**
-Let `c` be a limiting cone over a cofiltered diagram of schemes `D`, let `V j ≤ D.obj j` be a
-transition-compatible family of opens, and let `U` be an open of the vertex with
-`c.π.app j ⁻¹ᵁ V j = U` for every `j`.  Then `U` is the inverse limit of the `V j`.
-
-This is the converse direction to `AlgebraicGeometry.isLimitOfCompatibleOpensCover`, and the
-result which supplies that lemma's hypotheses. -/
+/-- The restriction of a limiting cone over a cofiltered diagram to a compatible family of opens
+`V j` cutting `U` out of the vertex is limiting: `U` is the inverse limit of the `V j`. -/
 noncomputable def isLimitCompatibleOpensCone [IsCofiltered J] (hc : IsLimit c)
     (V : ∀ j, (D.obj j).Opens) (hV : ∀ ⦃j k : J⦄ (f : j ⟶ k), D.map f ⁻¹ᵁ V k = V j)
     (U : c.pt.Opens) (hU : ∀ j, c.π.app j ⁻¹ᵁ V j = U) :
@@ -142,10 +69,7 @@ end CompatibleOpens
 
 /-! ### Stages of a finite-type system -/
 
-/-- A scheme locally of finite type over the terminal scheme is locally Noetherian.  Together
-with `AlgebraicGeometry.IsLocallyNoetherian.quasiSeparatedSpace` this makes every stage of a
-finite-type inverse system quasi-separated, which is what the Mathlib results on
-affine-transition limits ask of the stages. -/
+/-- A scheme locally of finite type over the terminal scheme is locally Noetherian. -/
 lemma isLocallyNoetherian_of_locallyOfFiniteType_terminal (X : Scheme.{u})
     [LocallyOfFiniteType (terminal.from X)] : IsLocallyNoetherian X := by
   let e := specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal
@@ -164,14 +88,9 @@ section Descend
 
 variable {I : Type u} [Preorder I] (D : Iᵒᵈ ⥤ Scheme.{u})
 
-/-- **Step (i) of the one-affine-open step of Tag 07RN.**  Let `U ⊆ S` be a quasi-compact open
-of a quasi-separated scheme, realized by `p` as the inverse limit of a directed system `D` with
-affine transition morphisms, and let `W ⊆ S` be a further quasi-compact open.  Then `U ⊓ W`,
-read as an open of `U`, is the inverse image of a quasi-compact open at a finite stage of `D`.
-
-This is `AlgebraicGeometry.exists_preimage_eq` — Mathlib's form of Tag 01Z4 (1) — applied to
-the cone `Cone.mk U p`.  The quasi-separatedness of `S` is spent on the quasi-compactness of
-`U.ι ⁻¹ᵁ W`, which is that result's one hypothesis beyond the system. -/
+/-- Let a quasi-compact open `U ⊆ S` of a quasi-separated scheme be the inverse limit of a directed
+system with affine transition morphisms, and let `W ⊆ S` be a quasi-compact open. Then `U ⊓ W` is
+the inverse image of a quasi-compact open of some stage. -/
 theorem exists_stage_preimage_eq_inf [Nonempty I] [IsDirected I (· ≤ ·)]
     [∀ {i j : Iᵒᵈ} (f : i ⟶ j), IsAffineHom (D.map f)]
     {S : Scheme.{u}} [QuasiSeparatedSpace S] (U : S.Opens)
@@ -191,12 +110,11 @@ theorem exists_stage_preimage_eq_inf [Nonempty I] [IsDirected I (· ≤ ·)]
   obtain ⟨i, V, hVc, hV⟩ := exists_preimage_eq D (Cone.mk (U : Scheme.{u}) p) hp _ hpre
   exact ⟨OrderDual.ofDual i, V, hVc, hV⟩
 
-/-- The stages of a directed system which lie above a given stage `i₀`, as an index preorder
-in the universe of the schemes.  The one-affine-open step of Tag 07RN reindexes onto these. -/
+/-- The stages of a directed system above a given stage `i₀`, with the inclusion as a monotone
+map. -/
 def laterStages (i₀ : I) : ↥(Set.Ici i₀) →o I := ⟨Subtype.val, fun _ _ h ↦ h⟩
 
-/-- The reindexing onto the stages above `i₀` is cofinal.  This is the hypothesis
-`AlgebraicGeometry.Scheme.FiniteTypeApproximation.comp` asks of an index map. -/
+/-- The reindexing onto the stages above `i₀` is cofinal. -/
 lemma exists_le_laterStages [IsDirected I (· ≤ ·)] (i₀ : I) (i : I) :
     ∃ k, i ≤ laterStages i₀ k := by
   obtain ⟨c, hic, h0c⟩ := directed_of (· ≤ ·) i i₀
@@ -216,8 +134,7 @@ noncomputable def laterPreimage {i₀ : I} (V₀ : (D.obj (OrderDual.toDual i₀
     (k : (↥(Set.Ici i₀))ᵒᵈ) : ((laterDiagram D i₀).obj k).Opens :=
   D.map (laterStageHom k) ⁻¹ᵁ V₀
 
-/-- The family `AlgebraicGeometry.laterPreimage` is compatible with the transition
-morphisms. -/
+/-- The family `AlgebraicGeometry.laterPreimage` is compatible with the transition morphisms. -/
 lemma laterPreimage_compatible {i₀ : I} (V₀ : (D.obj (OrderDual.toDual i₀)).Opens)
     ⦃k l : (↥(Set.Ici i₀))ᵒᵈ⦄ (f : k ⟶ l) :
     (laterDiagram D i₀).map f ⁻¹ᵁ laterPreimage D V₀ l = laterPreimage D V₀ k := by
@@ -250,10 +167,8 @@ lemma laterPreimage_preimage_eq {S : Scheme.{u}} (U : S.Opens)
     (D.map (laterStageHom k) ⁻¹ᵁ V₀) = T
   rw [← Scheme.Hom.comp_preimage, hn, hT]
 
-/-- **`U ⊓ W` is the inverse limit of its models at the later stages.**  With `V₀` the open at
-the stage `i₀` produced by `AlgebraicGeometry.exists_stage_preimage_eq_inf`, the open
-`T = U.ι ⁻¹ᵁ W` of `U` is the inverse limit of the family
-`AlgebraicGeometry.laterPreimage D V₀`. -/
+/-- If an open `V₀` of the stage `i₀` cuts the open `T` out of the limit `U`, then `T` is the
+inverse limit of the family `AlgebraicGeometry.laterPreimage D V₀`. -/
 noncomputable def isLimitLaterCompatibleOpensCone [IsDirected I (· ≤ ·)]
     {S : Scheme.{u}} (U : S.Opens)
     (p : (Functor.const Iᵒᵈ).obj (U : Scheme.{u}) ⟶ D)

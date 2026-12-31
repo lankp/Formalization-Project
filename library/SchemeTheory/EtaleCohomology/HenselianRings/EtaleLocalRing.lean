@@ -2,72 +2,109 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/HenselianRings/EtaleLocalRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Colimits
-public import Mathlib.Algebra.Category.Ring.FinitePresentation
-public import Mathlib.FieldTheory.IsSepClosed
-public import Mathlib.RingTheory.Etale.Field
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import SchemeTheory.EtaleCohomology.GeometricPointFiber
-import all SchemeTheory.EtaleCohomology.GeometricPointFiber
+public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
+public import Preliminaries.CommutativeAlgebra.Etale.FinitelyPresentable
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.AugmentedEtale
 public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
-public import Preliminaries.SetTheory.FiniteType
-public import Preliminaries.SetTheory.Monomorphism
 public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
-public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselizationColimit
-import all Preliminaries.CommutativeAlgebra.Henselian.StrictHenselizationColimit
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.HenselianRetraction
-public import Preliminaries.CommutativeAlgebra.Henselian.EtaleLifting.IndEtale
-public import Mathlib.Algebra.Lie.OfAssociative
-public import Mathlib.CategoryTheory.ObjectProperty.Ind
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Order.CompletePartialOrder
-public import Mathlib.RingTheory.Etale.Finite
-public import Mathlib.RingTheory.Etale.Weakly
-public import Mathlib.RingTheory.Henselian
-public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Mathlib.RingTheory.SimpleRing.Principal
-public import Mathlib.RingTheory.Unramified.LocalStructure
-public import Preliminaries.Tags.StacksAttribute
-import Preliminaries.CommutativeAlgebra.Henselization
+public import SchemeTheory.EtaleCohomology.GaloisActionStalks.Basic
+public import SchemeTheory.EtaleCohomology.GeometricPointFiber
+import Mathlib.Algebra.Category.Grp.Adjunctions
+import Mathlib.Algebra.Category.Grp.Ulift
+import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+import Mathlib.Algebra.Homology.AlternatingConst
+import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
+import Mathlib.Algebra.Homology.ShortComplex.Linear
+import Mathlib.Algebra.Order.Star.Int
+import Mathlib.AlgebraicTopology.DoldKan.PInfty
+import Mathlib.AlgebraicTopology.SimplexCategory.GeneratorsRelations.EpiMono
+import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
+import Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne
+import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
+import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
+import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
+import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+import Mathlib.CategoryTheory.Abelian.Pseudoelements
+import Mathlib.CategoryTheory.Abelian.RightDerived
+import Mathlib.CategoryTheory.Adjunction.Evaluation
+import Mathlib.CategoryTheory.Functor.Derived.Adjunction
+import Mathlib.CategoryTheory.Generator.Presheaf
+import Mathlib.CategoryTheory.Linear.FunctorCategory
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+import Mathlib.CategoryTheory.Presentable.Directed
+import Mathlib.CategoryTheory.Sites.Adjunction
+import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+import Mathlib.CategoryTheory.Sites.CoversTop.Over
+import Mathlib.CategoryTheory.Sites.EpiMono
+import Mathlib.CategoryTheory.Sites.Point.Presheaf
+import Mathlib.Tactic.ENatToNat
+import Preliminaries.Categories.Abelian.Projective.ResolutionLift
+import Preliminaries.Categories.Abelian.RightDerivedPostcompose
+import Preliminaries.CommutativeAlgebra.Category.CommAlgCat.FilteredColimits
+import Preliminaries.CommutativeAlgebra.Kaehler.BaseChange
+import Preliminaries.CommutativeAlgebra.Tor.TorOneBaseChange
+import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+import Preliminaries.DerivedCategories.DistinguishedOfIso
+import Preliminaries.DerivedCategories.Elementary
+import Preliminaries.DerivedCategories.Embedding.ExtendMap
+import Preliminaries.DerivedCategories.HomotopyCategory.DegreewiseSplit
+import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
+import Preliminaries.DerivedCategories.MapTotalComplex
+import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.BoundedAbove
+import Preliminaries.DerivedCategories.Resolution.ProjectiveResolution.KProjective
+import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+import Preliminaries.HomologicalAlgebra.Homology.TotalComplexFlip
+import Preliminaries.HomologicalAlgebra.Homology.TotalComplexHomotopy
+import Preliminaries.HomologicalAlgebra.Homology.TotalComplexQuasiIso
+import Preliminaries.ModulesOnSites.RingedToposHom
+import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
+import Preliminaries.ModulesOnSites.Sheaf.PullbackContinuousUnivLE
+import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+import Preliminaries.ModulesOnSites.Sheaf.PushforwardRightExact
+import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
+import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
+import Preliminaries.ModulesOnSites.Sheaf.ToposCommRingForget
+import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+import Preliminaries.ModulesOnSites.Sheaf.ToposRingImageComposition
+import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+import Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend
+import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTotalComp
+import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+import Preliminaries.MoreOnAlgebra.Tor.Flat
+import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+import Preliminaries.SetTheory.FiniteType
+import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
 
 /-!
 # The étale local ring at a geometric point
 
-The stalk of the structure sheaf on the small étale site at a geometric point
-is the strict henselization of the ordinary local ring at its image.
+The stalk of the étale structure sheaf at a geometric point is the strict henselization of the local
+ring at the image of the point.
 
 ## Main definitions
 
-* `AlgebraicGeometry.structureSheafStalkFromLocalRing` and
-  `AlgebraicGeometry.structureSheafStalkToGeometricField` are the canonical maps on
-  the ring-valued stalk of the structure sheaf.
-* `AlgebraicGeometry.zariskiNeighborhood` and `AlgebraicGeometry.zariskiNeighborhoodMap` read
-  an ordinary open neighborhood of the image point, and an inclusion between two of them, as an
-  étale neighborhood of the geometric point and a morphism of such.
+* `AlgebraicGeometry.structureSheafStalkFromLocalRing`: the map from the local ring to the stalk.
+* `AlgebraicGeometry.structureSheafStalkToGeometricField`: the map from the stalk to the field of
+  the geometric point.
+* `AlgebraicGeometry.strictHenselizationEquivEtaleStalk`: the isomorphism with the strict
+  henselization.
 
 ## Main results
 
-* `AlgebraicGeometry.structureSheafStalkFromLocalRing_germ` characterizes the map from
-  the ordinary local ring on germs of sections.
-* `AlgebraicGeometry.structureSheafStalkToGeometricField_ι` characterizes evaluation
-  on every étale neighborhood.
-* `AlgebraicGeometry.etaleLocalRing_strictHenselization_canonical` is the comparison
-  of the structure-sheaf stalk with the strict henselization formed using the
-  relative separable closure inside the geometric point's field.
-
-## Implementation notes
-
-The comparison and both canonical maps are stated directly for the ring-valued
-stalk of the structure sheaf of Tag 04HS. The germ and evaluation compatibility
-lemmas specify the two maps; the comparison respects both of them, and the
-uniqueness lemma expresses its canonicity.
-The separable closure is the relative separable closure *inside* the geometric
-point's field, rather than an abstract copy thereof.
+* `AlgebraicGeometry.structureSheafStalkFromLocalRing_germ`,
+  `AlgebraicGeometry.structureSheafStalkToGeometricField_ι`: the two maps on germs.
 
 ## References
 
@@ -84,11 +121,11 @@ open scoped TensorProduct
 
 namespace AlgebraicGeometry
 
-/-- An open neighborhood of the image of a geometric point, regarded as an étale
-neighborhood inside the chosen site. -/
-public noncomputable def zariskiNeighborhood
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
+
+/-- An open neighbourhood `U` of the image of a geometric point, as an étale neighbourhood of the
+geometric point. -/
+noncomputable def zariskiNeighborhood
     (x : S) (hx : s.hom (closedPoint s.residueField) = x)
     (U : TopologicalSpace.OpenNhds x) :
     (geometricPointFiber B S hS s).Elements := by
@@ -111,11 +148,8 @@ public noncomputable def zariskiNeighborhood
   change p ≫ Scheme.Opens.ι (X := S) U.1 = s.hom
   exact IsOpenImmersion.lift_fac (Scheme.Opens.ι (X := S) U.1) s.hom _
 
-/-- Shrinking an open neighborhood of the image of a geometric point is a morphism of
-étale neighborhoods. -/
-public noncomputable def zariskiNeighborhoodMap
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+/-- The morphism of étale neighbourhoods that an inclusion of open neighbourhoods defines. -/
+noncomputable def zariskiNeighborhoodMap
     (x : S) (hx : s.hom (closedPoint s.residueField) = x)
     {U V : TopologicalSpace.OpenNhds x} (i : U ⟶ V) :
     zariskiNeighborhood B S hS s x hx U ⟶ zariskiNeighborhood B S hS s x hx V := by
@@ -136,9 +170,9 @@ public noncomputable def zariskiNeighborhoodMap
   apply (cancel_mono (Scheme.Opens.ι (X := S) V.1)).1
   rw [Category.assoc, hf, IsOpenImmersion.lift_fac, IsOpenImmersion.lift_fac]
 
-/-- Restriction of sections commutes with the identification of sections over an open
-subscheme with sections of the ambient scheme. -/
-public theorem opens_topIso_homOfLE (S : Scheme.{u})
+/-- Restriction from `U` to `V` is the pullback of functions along the inclusion of open subschemes
+`V ⟶ U`. -/
+theorem opens_topIso_homOfLE (S : Scheme.{u})
     {U V : S.Opens} (h : V ≤ U) :
     S.presheaf.map (homOfLE h).op ≫ V.topIso.inv =
       U.topIso.inv ≫ (S.homOfLE h).appTop := by
@@ -147,73 +181,33 @@ public theorem opens_topIso_homOfLE (S : Scheme.{u})
     U.topIso.hom ≫ S.presheaf.map (homOfLE h).op at hn
   rw [Iso.comp_inv_eq, Category.assoc, hn, Iso.inv_hom_id_assoc]
 
-/-- The cocone of étale germs of Zariski sections, over the diagram of ordinary open
-neighborhoods of the image of a geometric point. -/
-public noncomputable def zariskiGermCocone
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S) :
+/-- The étale germs of the sections of `𝒪_S` over open neighbourhoods of the image of a geometric
+point, as a cocone. -/
+noncomputable def zariskiGermCocone :
     Cocone (((TopologicalSpace.OpenNhds.inclusion
       (s.hom (closedPoint s.residueField))).op ⋙ S.presheaf) ⋙
-        forget₂ CommRingCat RingCat) := by
-  let x := s.hom (closedPoint s.residueField)
-  let G := geometricPointFiber B S hS s
-  let F := (Functor.Elements.π G).op ⋙
-    (SmallEtale.structureSheaf B S hS).obj
-  let Q := forget₂ CommRingCat RingCat
-  let D := ((TopologicalSpace.OpenNhds.inclusion x).op ⋙ S.presheaf) ⋙ Q
-  let stage : TopologicalSpace.OpenNhds x → G.Elements := fun V =>
-    zariskiNeighborhood B S hS s x rfl V
-  let stageMap : {V W : TopologicalSpace.OpenNhds x} → (i : V ⟶ W) →
-      stage V ⟶ stage W := fun {V W} i =>
-    zariskiNeighborhoodMap B S hS s x rfl i
-  let eStage (V : TopologicalSpace.OpenNhds x) :
-      D.obj (Opposite.op V) ≅ F.obj (Opposite.op (stage V)) :=
-    (Q.mapIso (Scheme.Opens.topIso (X := S) V.1)).symm
-  exact {
-    pt := etaleStalk B S hS s
-      (SmallEtale.structureSheaf B S hS).obj
-    ι := {
-      app := fun V => (eStage (unop V)).hom ≫
-        colimit.ι F (Opposite.op (stage (unop V)))
-      naturality := by
-        intro V W f
-        let i : (unop W) ⟶ (unop V) := f.unop
-        have hle := (TopologicalSpace.OpenNhds.le_def (unop W) (unop V)).mp i.le
-        have hFmap : F.map (Opposite.op (stageMap i)) =
-            Q.map ((S.homOfLE hle).appTop) := by
-          dsimp [F, G, SmallEtale.structureSheaf_obj,
-            DCAG.Sites.structurePresheaf, stageMap, zariskiNeighborhoodMap]
-          rfl
-        have hnat : D.map f ≫ (eStage (unop W)).hom =
-            (eStage (unop V)).hom ≫ F.map (Opposite.op (stageMap i)) := by
-          change Q.map (S.presheaf.map (homOfLE hle).op) ≫
-              Q.map ((Scheme.Opens.topIso (X := S) (unop W).1).inv) =
-            Q.map ((Scheme.Opens.topIso (X := S) (unop V).1).inv) ≫
-              F.map (Opposite.op (stageMap i))
-          rw [hFmap]
-          exact congrArg Q.map (opens_topIso_homOfLE S hle)
-        calc
-          D.map f ≫ ((eStage (unop W)).hom ≫
-              colimit.ι F (Opposite.op (stage (unop W)))) =
-              ((eStage (unop V)).hom ≫ F.map (Opposite.op (stageMap i))) ≫
-                colimit.ι F (Opposite.op (stage (unop W))) := by
-              rw [← Category.assoc, hnat]
-              rfl
-          _ = (eStage (unop V)).hom ≫
-              (F.map (Opposite.op (stageMap i)) ≫
-                colimit.ι F (Opposite.op (stage (unop W)))) := Category.assoc _ _ _
-          _ = (eStage (unop V)).hom ≫
-              colimit.ι F (Opposite.op (stage (unop V))) :=
-            congrArg ((eStage (unop V)).hom ≫ ·) (colimit.w F (Opposite.op (stageMap i)))
-    }
-  }
+        forget₂ CommRingCat RingCat) where
+  pt := etaleStalk B S hS s (SmallEtale.structureSheaf B S hS).obj
+  ι :=
+    { app := fun V ↦ (forget₂ CommRingCat RingCat).map (Scheme.Opens.topIso V.unop.1).inv ≫
+        colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+          (SmallEtale.structureSheaf B S hS).obj)
+          (op (zariskiNeighborhood B S hS s _ rfl V.unop))
+      naturality := fun V W f ↦ by
+        let Q := forget₂ CommRingCat RingCat
+        have h := (Q.map_comp _ _).symm.trans ((congrArg Q.map (opens_topIso_homOfLE S
+          ((TopologicalSpace.OpenNhds.le_def W.unop V.unop).mp f.unop.le))).trans (Q.map_comp _ _))
+        refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans
+          ((Category.assoc _ _ _).trans ?_))
+        exact (congrArg (Q.map (Scheme.Opens.topIso V.unop.1).inv ≫ ·) (colimit.w
+          ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+            (SmallEtale.structureSheaf B S hS).obj)
+          (zariskiNeighborhoodMap B S hS s _ rfl f.unop).op)).trans (Category.comp_id _).symm }
 
-/-- The canonical map from the ordinary local ring to the stalk of the
-ring-valued étale structure sheaf. -/
+/-- The map from the local ring of `S` at the image of a geometric point to the stalk of the étale
+structure sheaf. -/
 @[stacks 04HX "the ordinary-to-étale germ map"]
-public noncomputable def structureSheafStalkFromLocalRing
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S) :
+noncomputable def structureSheafStalkFromLocalRing :
     S.presheaf.stalk (s.hom (closedPoint s.residueField)) →+*
       ↥(etaleStalk B S hS s
         (SmallEtale.structureSheaf B S hS).obj) := by
@@ -225,11 +219,9 @@ public noncomputable def structureSheafStalkFromLocalRing
   exact ((isColimitOfPreserves Q (colimit.isColimit D₀)).desc
     (zariskiGermCocone B S hS s)).hom
 
-/-- The canonical map from the ordinary local ring sends the germ of a section over a
-Zariski open to its class in the étale stalk. -/
-private theorem structureSheafStalkFromLocalRing_open_germ
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S) (U : S.Opens)
+/-- `structureSheafStalkFromLocalRing` maps the germ of a section over an open `U` to its germ on
+the étale neighbourhood `U`. -/
+theorem structureSheafStalkFromLocalRing_open_germ (U : S.Opens)
     (hx : s.hom (closedPoint s.residueField) ∈ U)
     (a : Γ(S, U)) :
     structureSheafStalkFromLocalRing B S hS s
@@ -250,16 +242,13 @@ private theorem structureSheafStalkFromLocalRing_open_germ
       (c.ι.app (Opposite.op ⟨U, hx⟩)).hom a
   exact ConcreteCategory.congr_hom (hc.fac c (Opposite.op ⟨U, hx⟩)) a
 
-/-- The cocone of values at the chosen geometric lifts, over the diagram of étale
-neighborhoods of a geometric point. -/
-public noncomputable def geometricFieldCocone
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S) :
+/-- The values of functions on étale neighbourhoods at a geometric point, as a cocone. -/
+noncomputable def geometricFieldCocone :
     Cocone ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) where
   pt := RingCat.of s.residueField
   ι := {
-    app := fun U => RingCat.ofHom
+    app := fun U ↦ RingCat.ofHom
       (((U.unop.2.1).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
     naturality := by
       intro U V f
@@ -277,51 +266,23 @@ public noncomputable def geometricFieldCocone
         simpa [geometricPointFiber, g] using congrArg Subtype.val f.unop.2
       rw [← Scheme.Hom.comp_appTop, hp] }
 
-/-- Evaluation of a structure-sheaf stalk germ in the geometric residue field. -/
+/-- The value at the geometric point `s`, as a map from the stalk of the étale structure sheaf to
+the field of `s`. -/
 @[stacks 04HX "the geometric evaluation map"]
-public noncomputable def structureSheafStalkToGeometricField
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S) :
+noncomputable def structureSheafStalkToGeometricField :
     ↥(etaleStalk B S hS s
       (SmallEtale.structureSheaf B S hS).obj) →+* s.residueField :=
   (colimit.desc _ (geometricFieldCocone B S hS s)).hom
 
-/-- The canonical algebra structure on the field of a geometric point. -/
-public noncomputable instance geometricResidueAlgebra
+/-- The field of a geometric point is an algebra over the residue field at its image. -/
+noncomputable instance geometricResidueAlgebra
     (S : Scheme.{u}) (s : GeometricPoint S) :
     Algebra (ResidueField (S.presheaf.stalk (s.hom (closedPoint s.residueField))))
       s.residueField :=
   (S.descResidueField (Scheme.stalkClosedPointTo s.hom)).hom.toAlgebra
 
-/-- A morphism of étale neighborhoods from a morphism of the underlying schemes over `S`
-compatible with the chosen lifts. -/
-private def neighborhoodHom
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
-    (U V : (geometricPointFiber B S hS s).Elements)
-    (f : (SmallEtale.toScheme B S hS).obj U.1 ⟶
-      (SmallEtale.toScheme B S hS).obj V.1)
-    (hf : f ≫ B.inclusion.map V.1.obj.hom = B.inclusion.map U.1.obj.hom)
-    (hp : U.2.1 ≫ f = V.2.1) : U ⟶ V :=
-  ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk f) (ObjectProperty.hom_ext _ hf)),
-    Subtype.ext hp⟩
-
-/-- Morphisms of étale neighborhoods are equal when their underlying scheme maps are. -/
-private lemma neighborhoodHom_ext
-    {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {s : GeometricPoint S}
-    {U V : (geometricPointFiber B S hS s).Elements} {f g : U ⟶ V}
-    (h : (SmallEtale.toScheme B S hS).map f.1 = (SmallEtale.toScheme B S hS).map g.1) :
-    f = g := by
-  apply Functor.Elements.hom_ext
-  apply ObjectProperty.hom_ext
-  apply Over.OverMorphism.ext
-  apply ObjectProperty.hom_ext
-  exact h
-
-/-- Germs along a morphism of étale neighborhoods agree. -/
-private lemma colimit_ι_neighborhoodHom
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+/-- A function on an étale neighbourhood and its pullback to another one have the same germ. -/
+private lemma colimit_ι_etaleNeighborhoodHom
     (U V : (geometricPointFiber B S hS s).Elements)
     (f : (SmallEtale.toScheme B S hS).obj U.1 ⟶
       (SmallEtale.toScheme B S hS).obj V.1)
@@ -335,13 +296,11 @@ private lemma colimit_ι_neighborhoodHom
   ConcreteCategory.congr_hom
     (colimit.w ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj)
-      (neighborhoodHom B S hS s U V f hf hp).op) a
+      (etaleNeighborhoodHom B S hS s U V f hf hp).op) a
 
-/-- An open subscheme of an étale neighborhood containing the chosen lift, as an étale
-neighborhood. -/
+/-- An open subscheme of an étale neighbourhood that contains the lift of the geometric point, as an
+étale neighbourhood. -/
 private def openNeighborhood
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elements)
     (W : ((SmallEtale.toScheme B S hS).obj U.1).Opens)
     (hx : U.2.1 (closedPoint s.residueField) ∈ W) :
@@ -359,12 +318,10 @@ private def openNeighborhood
       change Etale (W.ι ≫ f)
       infer_instance⟩
     ⟨q, (Category.assoc q W.ι f).symm.trans
-      ((congrArg (fun z => z ≫ f) (IsOpenImmersion.lift_fac W.ι U.2.1 _)).trans U.2.2)⟩
+      ((congrArg (fun z ↦ z ≫ f) (IsOpenImmersion.lift_fac W.ι U.2.1 _)).trans U.2.2)⟩
 
-/-- The lift chosen on an open subneighborhood is the given one. -/
+/-- The lift of the geometric point to `openNeighborhood` is the given one. -/
 private lemma openNeighborhood_point
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (U : (geometricPointFiber B S hS s).Elements)
     (W : ((SmallEtale.toScheme B S hS).obj U.1).Opens)
     (hx : U.2.1 (closedPoint s.residueField) ∈ W) :
@@ -372,19 +329,17 @@ private lemma openNeighborhood_point
   change IsOpenImmersion.lift W.ι U.2.1 _ ≫ W.ι = U.2.1
   exact IsOpenImmersion.lift_fac W.ι U.2.1 _
 
-/-- Sections along an open immersion of an open subscheme are restriction followed by the
-identification of its global sections. -/
+/-- The pullback of functions along the inclusion of an open subscheme is restriction. -/
 private lemma opens_ι_appTop (Y : Scheme.{u}) (W : Y.Opens) :
     W.ι.appTop = Y.presheaf.map (homOfLE (show W ≤ ⊤ from le_top)).op ≫
       W.topIso.inv := by
   change Y.presheaf.map _ = Y.presheaf.map _ ≫ Y.presheaf.map _
   exact (congrArg Y.presheaf.map (Subsingleton.elim _ _)).trans (Y.presheaf.map_comp _ _)
 
-/-- The base change of an open affine of the base along an étale augmented algebra, as an
-étale neighborhood. -/
+/-- Let `Spec A ⟶ S` be an open immersion through which the geometric point factors. An étale
+`A`-algebra `C` with an `A`-homomorphism to the field of the point is an étale neighbourhood `Spec
+C`. -/
 private def augmentedNeighborhood
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom)
@@ -407,18 +362,16 @@ private def augmentedNeighborhood
   convert hj using 2
   exact congrArg Spec.map (CommRingCat.hom_ext C.hom.hom.comp_algebraMap)
 
-/-- The diagram of étale neighborhoods indexed by augmented étale algebras over an open
-affine of the base. -/
+/-- The functor `C ↦ Spec C` from étale `A`-algebras with a homomorphism to the field of the
+geometric point to étale neighbourhoods. -/
 private def augmentedNeighborhoodFunctor
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
     (CommAlgCat.AugmentedEtale A s.residueField)ᵒᵖ ⥤
       (geometricPointFiber B S hS s).Elements where
   obj C := augmentedNeighborhood B S hS s A j hj C.unop
-  map {C D} f := neighborhoodHom B S hS s _ _
+  map {C D} f := etaleNeighborhoodHom B S hS s _ _
     (Spec.map (CommRingCat.ofHom (CommAlgCat.AugmentedEtale.map f.unop).toRingHom))
     (by
       change Spec.map _ ≫ (Spec.map _ ≫ j) = Spec.map _ ≫ j
@@ -432,11 +385,11 @@ private def augmentedNeighborhoodFunctor
       ext x
       exact CommAlgCat.AugmentedEtale.hom_map f.unop x)
   map_id C := by
-    apply neighborhoodHom_ext
-    simp only [neighborhoodHom]
+    apply etaleNeighborhoodHom_ext
+    simp only [etaleNeighborhoodHom]
     exact Spec.map_id _
   map_comp f g := by
-    apply neighborhoodHom_ext
+    apply etaleNeighborhoodHom_ext
     change Spec.map (CommRingCat.ofHom
       (CommAlgCat.AugmentedEtale.map (g.unop ≫ f.unop)).toRingHom) =
       Spec.map (CommRingCat.ofHom (CommAlgCat.AugmentedEtale.map f.unop).toRingHom) ≫
@@ -444,10 +397,8 @@ private def augmentedNeighborhoodFunctor
     rw [CommAlgCat.AugmentedEtale.map_comp, ← Spec.map_comp]
     congr 1
 
-/-- The diagram of augmented étale neighborhoods is full. -/
+/-- The functor `C ↦ Spec C` to étale neighbourhoods is full. -/
 private theorem augmentedNeighborhoodFunctor_full
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
@@ -461,7 +412,7 @@ private theorem augmentedNeighborhoodFunctor_full
         ((B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map (Over.w f.1.hom)))
     let g : D.unop.left.obj →ₐ[A] C.unop.left.obj :=
       { toRingHom := (Spec.preimage ff).hom
-        commutes' := fun a => by
+        commutes' := fun a ↦ by
           have h := congrArg Spec.preimage hf
           simp only [Spec.preimage_comp, Spec.preimage_map] at h
           exact ConcreteCategory.congr_hom h a }
@@ -478,19 +429,17 @@ private theorem augmentedNeighborhoodFunctor_full
         ext x
         exact ConcreteCategory.congr_hom he x)
     refine ⟨t.op, ?_⟩
-    apply neighborhoodHom_ext
+    apply etaleNeighborhoodHom_ext
     exact hg
 
-/-- The diagram of augmented étale neighborhoods is faithful. -/
+/-- The functor `C ↦ Spec C` to étale neighbourhoods is faithful. -/
 private theorem augmentedNeighborhoodFunctor_faithful
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
     (augmentedNeighborhoodFunctor B S hS s A j hj).Faithful where
   map_injective {C D} f g h := by
-    have he := congrArg (fun k => (SmallEtale.toScheme B S hS).map k.1) h
+    have he := congrArg (fun k ↦ (SmallEtale.toScheme B S hS).map k.1) h
     have he' : CommAlgCat.AugmentedEtale.map f.unop =
         CommAlgCat.AugmentedEtale.map g.unop :=
       AlgHom.toRingHom_injective (CommRingCat.hom_ext_iff.mp (Spec.map_injective he))
@@ -499,67 +448,36 @@ private theorem augmentedNeighborhoodFunctor_faithful
     apply ObjectProperty.hom_ext
     exact CommAlgCat.hom_ext he'
 
-/-- Every étale neighborhood is refined by one of the augmented étale neighborhoods. -/
+/-- Every étale neighbourhood has a refinement by some `Spec C`. -/
 private lemma exists_augmentedNeighborhood_refinement
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom)
     (U : (geometricPointFiber B S hS s).Elements) :
     ∃ C, Nonempty ((augmentedNeighborhoodFunctor B S hS s A j hj).obj C ⟶ U) := by
-  let Y := (SmallEtale.toScheme B S hS).obj U.1
-  let f : Y ⟶ S := B.inclusion.map U.1.obj.hom
+  let f : (SmallEtale.toScheme B S hS).obj U.1 ⟶ S := B.inclusion.map U.1.obj.hom
   have : Etale f := U.1.property
-  let p : s.source ⟶ Y := U.2.1
-  let x := p (closedPoint s.residueField)
-  have hx : x ∈ f ⁻¹ᵁ j.opensRange := by
-    change f x ∈ Set.range j
-    refine ⟨Spec.map (CommRingCat.ofHom (algebraMap A s.residueField))
-      (closedPoint s.residueField), ?_⟩
-    exact (Scheme.Hom.comp_apply _ _ _).symm.trans
-      ((congrArg (fun q : s.source ⟶ S => q (closedPoint s.residueField))
-        (hj.trans U.2.2.symm)).trans (Scheme.Hom.comp_apply _ _ _))
-  obtain ⟨C, i, hi, hxC, hC⟩ := Scheme.exists_affine_mem_range_and_range_subset hx
-  let g : Spec C ⟶ Spec (.of A) := IsOpenImmersion.lift j (i ≫ f) (by
-    rintro _ ⟨z, rfl⟩
-    exact hC ⟨z, rfl⟩)
-  have hg : g ≫ j = i ≫ f := IsOpenImmersion.lift_fac _ _ _
+  obtain ⟨C, i, _, g, q, hg, hq, hqg⟩ :=
+    Scheme.exists_affine_factorization j f U.2.1 _ (hj.trans U.2.2.symm)
   have : Etale (g ≫ j) := hg ▸ inferInstance
   have : Etale g := Etale.of_comp g j
   let : Algebra A C := (Spec.preimage g).hom.toAlgebra
   have hga : Spec.map (CommRingCat.ofHom (algebraMap A C)) = g := Spec.map_preimage g
-  have : Algebra.Etale A C := by
-    apply RingHom.etale_algebraMap.mp
-    apply (HasRingHomProperty.Spec_iff (P := @Etale)).mp
-    exact hga.symm ▸ inferInstance
-  let q : s.source ⟶ Spec C := IsOpenImmersion.lift i p (by
-    rintro _ ⟨z, rfl⟩
-    obtain rfl : z = closedPoint s.residueField := Subsingleton.elim _ _
-    exact hxC)
-  have hq : q ≫ i = p := IsOpenImmersion.lift_fac _ _ _
-  have hqg : q ≫ g = Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) := by
-    apply (cancel_mono j).1
-    rw [Category.assoc, hg, ← Category.assoc, hq]
-    exact U.2.2.trans hj.symm
+  have : Algebra.Etale A C := RingHom.etale_algebraMap.mp
+    ((HasRingHomProperty.Spec_iff (P := @Etale)).mp (hga.symm ▸ inferInstance))
   let a : C →ₐ[A] s.residueField :=
     { toRingHom := (Spec.preimage q).hom
-      commutes' := fun r => by
+      commutes' := fun r ↦ by
         have he := congrArg Spec.preimage hqg
         simp only [Spec.preimage_comp, Spec.preimage_map] at he
         exact ConcreteCategory.congr_hom he r }
   let D : CommAlgCat.AugmentedEtale A s.residueField :=
     CostructuredArrow.mk (Y := ⟨CommAlgCat.of A C, inferInstance⟩) (CommAlgCat.ofHom a)
-  refine ⟨op D, ⟨neighborhoodHom B S hS s _ U i ?_ ?_⟩⟩
-  · change i ≫ f = Spec.map (CommRingCat.ofHom (algebraMap A C)) ≫ j
-    rw [hga, hg]
-  · change Spec.map (Spec.preimage q) ≫ i = p
-    rw [Spec.map_preimage, hq]
+  exact ⟨op D, ⟨etaleNeighborhoodHom B S hS s _ U i ((congrArg (· ≫ j) hga).trans hg).symm
+    ((congrArg (· ≫ i) (Spec.map_preimage q)).trans hq)⟩⟩
 
-/-- The diagram of augmented étale neighborhoods is initial. -/
+/-- The functor `C ↦ Spec C` to étale neighbourhoods is initial. -/
 private theorem augmentedNeighborhoodFunctor_initial
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
@@ -569,10 +487,8 @@ private theorem augmentedNeighborhoodFunctor_initial
   exact Functor.initial_of_exists_of_isCofiltered_of_fullyFaithful _
     (exists_augmentedNeighborhood_refinement B S hS s A j hj)
 
-/-- Global sections of an augmented étale neighborhood are the underlying algebra. -/
+/-- The ring of functions on `Spec C` is `C`, naturally in `C`. -/
 private def augmentedNeighborhoodSectionsIso
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A : Type u) [CommRing A] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom) :
@@ -581,14 +497,14 @@ private def augmentedNeighborhoodSectionsIso
         (SmallEtale.structureSheaf B S hS).obj) ≅
     CommAlgCat.AugmentedEtale.forget A s.residueField ⋙
       forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat :=
-  NatIso.ofComponents (fun C => (forget₂ CommRingCat RingCat).mapIso
+  NatIso.ofComponents (fun C ↦ (forget₂ CommRingCat RingCat).mapIso
     (Scheme.ΓSpecIso (.of C.left.obj))) (by
       intro C D f
-      exact congrArg (fun t => (forget₂ CommRingCat RingCat).map t)
+      exact congrArg (fun t ↦ (forget₂ CommRingCat RingCat).map t)
         (Scheme.ΓSpecIso_naturality
           (CommRingCat.ofHom (CommAlgCat.AugmentedEtale.map f).toRingHom)))
 
-/-- Transporting a germ along an equality of base points. -/
+/-- The germ of a section at two equal points. -/
 private lemma germ_transport (S : Scheme.{u}) (V : S.Opens)
     {x y : S} (h : x = y) (hy : y ∈ V) (a : Γ(S, V)) :
     (h.symm ▸ S.presheaf.germ V y hy a) =
@@ -596,12 +512,25 @@ private lemma germ_transport (S : Scheme.{u}) (V : S.Opens)
   cases h
   rfl
 
-/-- The canonical ordinary-to-étale germ map is characterized at every
-étale neighborhood by ordinary restriction of sections. -/
+/-- Let `f(W) ⊆ V` for opens `W ⊆ Y` and `V ⊆ S`. If the pullback of a function `b` on `V` agrees on
+`W` with a function `a` on `Y`, then its pullback to the scheme `W` is the restriction of `a`. -/
+private lemma resLE_appTop_topIso_inv {S Y : Scheme.{u}} (f : Y ⟶ S) {V : S.Opens} {W : Y.Opens}
+    (e : W ≤ f ⁻¹ᵁ V) (b : Γ(S, V)) (a : Γ(Y, ⊤))
+    (h : Y.presheaf.map (homOfLE e).op (f.app V b) = Y.presheaf.map (homOfLE le_top).op a) :
+    (f.resLE V W e).appTop (V.topIso.inv b) = W.ι.appTop a := by
+  have happ : (f.resLE V W e).appTop = V.topIso.hom ≫ f.appLE V W e ≫ W.topIso.inv := by
+    simpa only [Scheme.Hom.appTop, Scheme.Hom.resLE_preimage,
+      Scheme.Hom.preimage_top, Scheme.Opens.ι_image_top] using
+      Scheme.Hom.resLE_app_top (f := f) (e := e)
+  rw [happ, opens_ι_appTop]
+  exact (congrArg (fun z ↦ W.topIso.inv (f.appLE V W e z))
+    (ConcreteCategory.congr_hom V.topIso.inv_hom_id b)).trans (congrArg W.topIso.inv h)
+
+/-- Let `f : U ⟶ S` be an étale neighbourhood with point `x`, and let `r` be an element of the local
+ring of `S` at `f x`. If the image of `r` in `𝒪_{U, x}` is the germ of a function `a` on `U`, then
+`structureSheafStalkFromLocalRing` maps `r` to the germ of `a`. -/
 @[stacks 04HX "compatibility with ordinary germs"]
-public theorem structureSheafStalkFromLocalRing_germ
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+theorem structureSheafStalkFromLocalRing_germ
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ)
     (r : S.presheaf.stalk (s.hom (closedPoint s.residueField)))
     (a : Γ((SmallEtale.toScheme B S hS).obj U.unop.1, ⊤)) :
@@ -611,66 +540,42 @@ public theorem structureSheafStalkFromLocalRing_germ
     let x := p (closedPoint s.residueField)
     let h : f x = s.hom (closedPoint s.residueField) :=
       (Scheme.Hom.comp_apply p f (closedPoint s.residueField)).symm.trans
-        (congrArg (fun q : s.source ⟶ S => q (closedPoint s.residueField)) U.unop.2.2)
+        (congrArg (fun q : s.source ⟶ S ↦ q (closedPoint s.residueField)) U.unop.2.2)
     (f.stalkMap x).hom (h.symm ▸ r) =
         ((SmallEtale.toScheme B S hS).obj U.unop.1).presheaf.germ
           ⊤ x trivial a →
       structureSheafStalkFromLocalRing B S hS s r = (colimit.ι
         ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
           (SmallEtale.structureSheaf B S hS).obj) U).hom a := by
-  classical
   intro f p x hx ha
   let Y := (SmallEtale.toScheme B S hS).obj U.unop.1
-  obtain ⟨V, hV, b, hb⟩ := S.presheaf.exists_germ_eq r
+  obtain ⟨V, hV, b, rfl⟩ := S.presheaf.exists_germ_eq r
   have hV' : f x ∈ V := hx.symm ▸ hV
-  change (f.stalkMap x).hom (hx.symm ▸ r) = Y.presheaf.germ ⊤ x trivial a at ha
   have hg : Y.presheaf.germ (f ⁻¹ᵁ V) x hV' (f.app V b) =
       Y.presheaf.germ ⊤ x trivial a := by
-    rw [← hb, germ_transport S V hx hV b] at ha
-    simpa only [Scheme.Hom.germ_stalkMap_apply] using ha
+    rw [germ_transport S V hx hV b] at ha
+    exact (Scheme.Hom.germ_stalkMap_apply f V x _ b).symm.trans ha
   obtain ⟨W, hW, iV, iTop, heq⟩ := Y.presheaf.germ_eq
     (U := f ⁻¹ᵁ V) (V := ⊤) x hV' trivial _ _ hg
   let N := openNeighborhood B S hS s U.unop W hW
-  let Z := zariskiNeighborhood B S hS s (s.hom (closedPoint s.residueField))
-    rfl ⟨V, hV⟩
-  have hNU : N.2.1 ≫ Scheme.Opens.ι (X := Y) W = p :=
-    openNeighborhood_point B S hS s U.unop W hW
+  let Z := zariskiNeighborhood B S hS s (s.hom (closedPoint s.residueField)) rfl ⟨V, hV⟩
+  have hNU : N.2.1 ≫ Scheme.Opens.ι (X := Y) W = p := openNeighborhood_point B S hS s U.unop W hW
   have hNZ : N.2.1 ≫ f.resLE V W iV.le = Z.2.1 := by
     refine (cancel_mono (Scheme.Opens.ι (X := S) V)).1 ?_
     refine (Category.assoc _ _ _).trans
-      ((congrArg (fun z => N.2.1 ≫ z) (Scheme.Hom.resLE_comp_ι f iV.le)).trans
+      ((congrArg (fun z ↦ N.2.1 ≫ z) (Scheme.Hom.resLE_comp_ι f iV.le)).trans
         ((Category.assoc _ _ _).symm.trans
-          ((congrArg (fun z => z ≫ f) hNU).trans (U.unop.2.2.trans Z.2.2.symm))))
-  have hleft := colimit_ι_neighborhoodHom B S hS s N Z (f.resLE V W iV.le)
-    (Scheme.Hom.resLE_comp_ι f iV.le) hNZ ((Scheme.Opens.topIso (X := S) V).inv b)
-  have hright :=
-    colimit_ι_neighborhoodHom B S hS s N U.unop (Scheme.Opens.ι (X := Y) W) rfl hNU a
-  rw [← hb, structureSheafStalkFromLocalRing_open_germ]
-  rw [← hleft, ← hright]
-  congr 1
-  change (f.resLE V W iV.le).appTop ((Scheme.Opens.topIso (X := S) V).inv b) =
-    (Scheme.Opens.ι (X := Y) W).appTop a
-  have happ : (f.resLE V W iV.le).appTop =
-      (Scheme.Opens.topIso (X := S) V).hom ≫ f.appLE V W iV.le ≫
-        (Scheme.Opens.topIso (X := Y) W).inv := by
-    simpa only [Scheme.Hom.appTop, Scheme.Hom.resLE_preimage,
-      Scheme.Hom.preimage_top, Scheme.Opens.ι_image_top] using
-      Scheme.Hom.resLE_app_top (f := f) (e := iV.le)
-  rw [happ, opens_ι_appTop]
-  change (Scheme.Opens.topIso (X := Y) W).inv
-      (f.appLE V W iV.le ((Scheme.Opens.topIso (X := S) V).hom
-        ((Scheme.Opens.topIso (X := S) V).inv b))) = _
-  rw [show (Scheme.Opens.topIso (X := S) V).hom
-      ((Scheme.Opens.topIso (X := S) V).inv b) = b from
-    ConcreteCategory.congr_hom (Scheme.Opens.topIso (X := S) V).inv_hom_id b]
-  exact congrArg (Scheme.Opens.topIso (X := Y) W).inv heq
+          ((congrArg (fun z ↦ z ≫ f) hNU).trans (U.unop.2.2.trans Z.2.2.symm))))
+  rw [structureSheafStalkFromLocalRing_open_germ, ← colimit_ι_etaleNeighborhoodHom B S hS s N Z
+      (f.resLE V W iV.le) (Scheme.Hom.resLE_comp_ι f iV.le) hNZ
+      ((Scheme.Opens.topIso (X := S) V).inv b),
+    ← colimit_ι_etaleNeighborhoodHom B S hS s N U.unop (Scheme.Opens.ι (X := Y) W) rfl hNU a]
+  exact congrArg _ (resLE_appTop_topIso_inv f iV.le b a heq)
 
-/-- Evaluation of a germ of the structure sheaf is its value at the chosen
-geometric lift on every étale neighborhood. -/
+/-- `structureSheafStalkToGeometricField` maps the germ of a function on an étale neighbourhood to
+its value at the lift of the geometric point. -/
 @[stacks 04HX "geometric evaluation of germs"]
-public theorem structureSheafStalkToGeometricField_ι
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+theorem structureSheafStalkToGeometricField_ι
     (U : (geometricPointFiber B S hS s).Elementsᵒᵖ) :
     (structureSheafStalkToGeometricField B S hS s).comp ((colimit.ι
       ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
@@ -680,11 +585,11 @@ public theorem structureSheafStalkToGeometricField_ι
     ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) U).hom) =
     (((U.unop.2.1).appTop ≫ (Scheme.ΓSpecIso (.of s.residueField)).hom).hom)
-  rw [← RingCat.hom_comp, colimit.ι_desc]
-  rfl
+  rw [← RingCat.hom_comp]
+  exact congrArg RingCat.Hom.hom (colimit.ι_desc _ _)
 
-/-- Values of an augmentation of an étale algebra are separable over any intermediate
-field. -/
+/-- Let `C` be an étale `A`-algebra and `f : C ⟶ K` a homomorphism to a field, and let `A ⟶ k ⟶ K`
+be homomorphisms with `k` a field. Then the elements of `f(C)` are separable over `k`. -/
 private lemma etale_augmentation_isSeparable
     {A C k K : Type u} [CommRing A] [CommRing C] [Field k] [Field K]
     [Algebra A C] [Algebra.Etale A C] [Algebra A k] [Algebra A K]
@@ -694,20 +599,78 @@ private lemma etale_augmentation_isSeparable
   let g : D →ₐ[k] K := AlgHom.liftEquiv A k C K f
   let p := RingHom.ker g
   have : p.IsPrime := RingHom.ker_isPrime g
-  let t : D ⧸ p →ₐ[k] K := Ideal.Quotient.liftₐ p g (fun a ha => ha)
+  let t : D ⧸ p →ₐ[k] K := Ideal.Quotient.liftₐ p g (fun a ha ↦ ha)
   have ht : Function.Injective t := RingHom.kerLift_injective g.toRingHom
   have h := IsSeparable.map t ht (Algebra.IsSeparable.isSeparable k
     (Ideal.Quotient.mk p (Algebra.TensorProduct.includeRight x)))
   change IsSeparable k (g (1 ⊗ₜ[A] x)) at h
   exact (AlgHom.liftEquiv_tmul f 1 x).trans (one_smul k (f x)) ▸ h
 
-/-- The forgetful functor to rings preserves filtered colimits of algebras. -/
-private alias preservesColimitsOfShape_forgetCommAlg :=
-  CommAlgCat.preservesColimitsOfShape_forget₂CommRingCat
+/-- The stage `H j` of a presentation of an ind-étale `A`-algebra `H`, with the homomorphism to `K`
+that `π : H ⟶ K` defines. -/
+private def augmentedStage {A H K : Type u} [CommRing A] [CommRing H] [Field K]
+    [Algebra A H] [Algebra A K] (π : H →ₐ[A] K) {J : Type u} [SmallCategory J]
+    (P : ColimitPresentation J (CommAlgCat.of A H))
+    (hP : ∀ j, CommAlgCat.etale.{u} A (P.diag.obj j))
+    (j : J) : CommAlgCat.AugmentedEtale A K :=
+  CostructuredArrow.mk (Y := ⟨P.diag.obj j, hP j⟩) (CommAlgCat.ofHom (π.comp (P.ι.app j).hom))
 
-/-- A ring presented as an ind-étale algebra with a compatible augmentation is the colimit of
-the augmented étale algebras. -/
-public lemma exists_isColimit_augmentedEtale_of_ind_etale
+/-- An étale `A`-algebra `C ⟶ K` whose homomorphism to `K` lifts to `H` maps to a stage of `H`. -/
+private lemma exists_hom_augmentedStage {A H K : Type u} [CommRing A] [CommRing H] [Field K]
+    [Algebra A H] [Algebra A K] (π : H →ₐ[A] K) {J : Type u} [SmallCategory J] [IsFiltered J]
+    (P : ColimitPresentation J (CommAlgCat.of A H))
+    (hP : ∀ j, CommAlgCat.etale.{u} A (P.diag.obj j))
+    (C : CommAlgCat.AugmentedEtale A K) (l : C.left.obj →ₐ[A] H) (hl : π.comp l = C.hom.hom) :
+    ∃ (j : J) (a : C ⟶ augmentedStage π P hP j), a.left.hom ≫ P.ι.app j = CommAlgCat.ofHom l := by
+  have : Algebra.Etale A C.left.obj := C.left.property
+  have : IsFinitelyPresentable.{u} C.left.obj :=
+    CommAlgCat.isFinitelyPresentable_of_etale C.left.obj
+  obtain ⟨j, g, hg⟩ := IsFinitelyPresentable.exists_hom_of_isColimit P.isColimit
+    (CommAlgCat.ofHom l)
+  exact ⟨j, CostructuredArrow.homMk (ObjectProperty.homMk g) (CommAlgCat.hom_ext (AlgHom.ext
+    fun x ↦ (congrArg π (ConcreteCategory.congr_hom hg x)).trans (AlgHom.congr_fun hl x))), hg⟩
+
+/-- Let `H` be a filtered colimit of étale `A`-algebras with a homomorphism `π` to a field `K`, and
+`l C : C ⟶ H` the unique lifts of the homomorphisms `C ⟶ K` from étale `A`-algebras. Then `H` is the
+colimit of the `C`. -/
+private lemma nonempty_isColimit_of_ind_etale
+    {A H K : Type u} [CommRing A] [CommRing H] [Field K]
+    [Algebra A H] [Algebra A K] (π : H →ₐ[A] K)
+    (hind : (CommAlgCat.etale.{u} A).ind.{u} (CommAlgCat.of A H))
+    (l : ∀ C : CommAlgCat.AugmentedEtale A K, C.left.obj →ₐ[A] H)
+    (hl : ∀ C, π.comp (l C) = C.hom.hom)
+    (hu : ∀ C (f : C.left.obj →ₐ[A] H), π.comp f = C.hom.hom → f = l C)
+    (ι : (CommAlgCat.AugmentedEtale.forget A K ⋙
+        forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat) ⟶
+          (Functor.const _).obj (RingCat.of H))
+    (hι : ∀ C, ι.app C = RingCat.ofHom (l C).toRingHom) : Nonempty (IsColimit (Cocone.mk _ ι)) := by
+  obtain ⟨J, _, _, P, hP⟩ := hind
+  let Q := forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat
+  have : PreservesColimitsOfShape J (forget₂ (CommAlgCat A) CommRingCat) :=
+    CommAlgCat.preservesColimitsOfShape_forget₂CommRingCat A J
+  let hc := isColimitOfPreserves Q P.isColimit
+  let m {i j : J} (f : i ⟶ j) : augmentedStage π P hP i ⟶ augmentedStage π P hP j :=
+    CostructuredArrow.homMk (ObjectProperty.homMk (P.diag.map f)) (CommAlgCat.hom_ext
+      (AlgHom.ext fun x ↦ congrArg π (ConcreteCategory.congr_hom (P.w f) x)))
+  let d (s : Cocone (CommAlgCat.AugmentedEtale.forget A K ⋙ Q)) : Cocone (P.diag ⋙ Q) :=
+    { pt := s.pt
+      ι := { app j := s.ι.app (augmentedStage π P hP j), naturality i j f := s.w (m f) } }
+  have hstage (j : J) : ι.app (augmentedStage π P hP j) = Q.map (P.ι.app j) :=
+    (hι _).trans (RingCat.hom_ext (congrArg AlgHom.toRingHom
+      (hu (augmentedStage π P hP j) (P.ι.app j).hom rfl).symm))
+  refine ⟨{ desc s := hc.desc (d s), fac s C := ?_, uniq s f hf := hc.hom_ext fun j ↦ ?_ }⟩
+  · obtain ⟨j, a, ha⟩ := exists_hom_augmentedStage π P hP C (l C) (hl C)
+    have ha' : Q.map a.left.hom ≫ Q.map (P.ι.app j) = ι.app C :=
+      (Q.map_comp _ _).symm.trans ((congrArg Q.map ha).trans (hι C).symm)
+    exact (congrArg (· ≫ _) ha').symm.trans ((Category.assoc _ _ _).trans
+      ((congrArg (_ ≫ ·) (hc.fac (d s) j)).trans (s.w a)))
+  · rw [hc.fac]
+    exact (congrArg (· ≫ f) (hstage j)).symm.trans (hf _)
+
+/-- Let `H` be a filtered colimit of étale `A`-algebras with a homomorphism `π` to a field `K`. If
+every homomorphism `C ⟶ K` from an étale `A`-algebra lifts uniquely to `H`, then `H` is the colimit
+of the étale `A`-algebras `C` with a homomorphism to `K`. -/
+lemma exists_isColimit_augmentedEtale_of_ind_etale
     {A H K : Type u} [CommRing A] [CommRing H] [Field K]
     [Algebra A H] [Algebra A K] (π : H →ₐ[A] K)
     (hind : (CommAlgCat.etale.{u} A).ind.{u} (CommAlgCat.of A H))
@@ -719,66 +682,22 @@ public lemma exists_isColimit_augmentedEtale_of_ind_etale
       (∀ C x, π ((ι.app C).hom x) = C.hom.hom x) ∧
       (∀ C a, (ι.app C).hom (algebraMap A C.left.obj a) = algebraMap A H a) ∧
       Nonempty (IsColimit (Cocone.mk _ ι)) := by
-  classical
-  choose leg hleg huniq using hlift
+  choose l hl hu using hlift
   have hcomp {C D : CommAlgCat.AugmentedEtale A K} (f : C ⟶ D) :
-      (leg D).comp (CommAlgCat.AugmentedEtale.map f) = leg C := by
-    apply huniq C
-    ext x
-    change π (leg D (CommAlgCat.AugmentedEtale.map f x)) = C.hom.hom x
-    rw [← AlgHom.comp_apply, hleg]
-    exact CommAlgCat.AugmentedEtale.hom_map f x
+      (l D).comp (CommAlgCat.AugmentedEtale.map f) = l C := by
+    refine hu C _ (AlgHom.ext fun x ↦ ?_)
+    exact (AlgHom.congr_fun (hl D) _).trans (CommAlgCat.AugmentedEtale.hom_map f x)
   let ι : (CommAlgCat.AugmentedEtale.forget A K ⋙
       forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat) ⟶
       (Functor.const _).obj (RingCat.of H) := {
-    app C := RingCat.ofHom (leg C).toRingHom
+    app C := RingCat.ofHom (l C).toRingHom
     naturality C D f := RingCat.hom_ext (congrArg AlgHom.toRingHom (hcomp f)) }
-  refine ⟨ι, fun C => AlgHom.congr_fun (hleg C),
-    fun C a => (leg C).commutes a, ?_⟩
-  obtain ⟨J, _, _, pres, hpres⟩ := hind
-  let Q := forget₂ (CommAlgCat A) CommRingCat ⋙ forget₂ CommRingCat RingCat
-  have : PreservesColimitsOfShape J (forget₂ (CommAlgCat A) CommRingCat) :=
-    preservesColimitsOfShape_forgetCommAlg A J
-  let hc := isColimitOfPreserves Q pres.isColimit
-  let obj (j : J) : CommAlgCat.AugmentedEtale A K :=
-    CostructuredArrow.mk (Y := ⟨pres.diag.obj j, hpres j⟩)
-      (CommAlgCat.ofHom (π.comp (pres.ι.app j).hom))
-  have hstage (j : J) : ι.app (obj j) = Q.map (pres.ι.app j) :=
-    RingCat.hom_ext (congrArg AlgHom.toRingHom (huniq (obj j) (pres.ι.app j).hom rfl).symm)
-  let mapj {i j : J} (f : i ⟶ j) : obj i ⟶ obj j :=
-    CostructuredArrow.homMk (ObjectProperty.homMk (pres.diag.map f))
-      (CommAlgCat.hom_ext (AlgHom.ext fun x =>
-        congrArg π (ConcreteCategory.congr_hom (pres.w f) x)))
-  let d (s : Cocone (CommAlgCat.AugmentedEtale.forget A K ⋙ Q)) :
-      Cocone (pres.diag ⋙ Q) :=
-    { pt := s.pt
-      ι := { app j := s.ι.app (obj j), naturality i j f := s.w (mapj f) } }
-  refine ⟨{ desc s := hc.desc (d s), fac s C := ?_, uniq s m hm := ?_ }⟩
-  · have : IsFinitelyPresentable.{u} C.left.obj :=
-      CommAlgCat.isFinitelyPresentable_of_etale C.left.obj
-    obtain ⟨j, g, hg⟩ := IsFinitelyPresentable.exists_hom_of_isColimit pres.isColimit
-      (CommAlgCat.ofHom (leg C))
-    let a : C ⟶ obj j := CostructuredArrow.homMk (ObjectProperty.homMk g) (by
-      ext x
-      change π ((pres.ι.app j).hom (g.hom x)) = C.hom.hom x
-      exact (congrArg π (ConcreteCategory.congr_hom hg x)).trans
-        (AlgHom.congr_fun (hleg C) x))
-    have hg' : Q.map g ≫ Q.map (pres.ι.app j) = ι.app C := by
-      rw [← Q.map_comp, hg]
-      rfl
-    rw [← hg', Category.assoc]
-    have hfac : Q.map (pres.ι.app j) ≫ hc.desc (d s) = s.ι.app (obj j) := hc.fac (d s) j
-    rw [hfac]
-    exact s.w a
-  · refine hc.hom_ext fun j => ?_
-    rw [hc.fac]
-    change Q.map (pres.ι.app j) ≫ m = s.ι.app (obj j)
-    rw [← hstage]
-    exact hm (obj j)
+  exact ⟨ι, fun C ↦ AlgHom.congr_fun (hl C), fun C a ↦ (l C).commutes a,
+    nonempty_isColimit_of_ind_etale π hind l hl hu ι fun _ ↦ rfl⟩
 
-/-- An augmented étale algebra lifts uniquely to a henselian local ring whose residue field is
-identified with the separable closure. -/
-public theorem existsUnique_lift_augmentedEtale
+/-- Let `H` be a henselian local `A`-algebra whose residue field is the separable closure of `k` in
+`K`. Then every homomorphism `C ⟶ K` from an étale `A`-algebra lifts uniquely to `H`. -/
+theorem existsUnique_lift_augmentedEtale
     {A H k K : Type u} [CommRing A] [CommRing H] [HenselianLocalRing H]
     [Field k] [Field K] [Algebra A H] [Algebra A k] [Algebra A K]
     [Algebra k K] [IsScalarTower A k K]
@@ -790,7 +709,7 @@ public theorem existsUnique_lift_augmentedEtale
   have : Algebra.Etale A C.left.obj := C.left.property
   let L := separableClosure k K
   let fL : C.left.obj →+* L := C.hom.hom.toRingHom.codRestrict L.toSubring
-    (fun x => mem_separableClosure_iff.mpr
+    (fun x ↦ mem_separableClosure_iff.mpr
       (etale_augmentation_isSeparable (C := C.left.obj) C.hom.hom x))
   let η : ResidueField H →+* K := L.subtype.comp e.symm.toRingHom
   let ρ : C.left.obj →ₐ[A] ResidueField H :=
@@ -812,16 +731,33 @@ public theorem existsUnique_lift_augmentedEtale
     change π (f x) = C.hom.hom x
     rw [hπ, hf]
     exact congrArg Subtype.val (e.symm_apply_apply (fL x))
-  · refine fun g hg => hu g fun x => η.injective ?_
+  · refine fun g hg ↦ hu g fun x ↦ η.injective ?_
     change (e.symm (residue H (g x)) : K) = (e.symm (e (fL x)) : K)
     rw [e.symm_apply_apply, ← hπ]
     exact AlgHom.congr_fun hg x
 
-/-- The étale stalk is the ring presented by the augmented étale algebras over an open affine
-of the base. -/
+/-- The value at the geometric point of the germ of `x ∈ C` on the étale neighbourhood `Spec C`. -/
+private lemma structureSheafStalkToGeometricField_augmentedNeighborhood
+    (A : Type u) [CommRing A] [Algebra A s.residueField]
+    (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
+    (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom)
+    (C : CommAlgCat.AugmentedEtale A s.residueField) (x : C.left.obj) :
+    structureSheafStalkToGeometricField B S hS s
+      ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+        (SmallEtale.structureSheaf B S hS).obj)
+        (op (augmentedNeighborhood B S hS s A j hj C))).hom
+          ((Scheme.ΓSpecIso (.of C.left.obj)).inv x)) = C.hom.hom x := by
+  refine (RingHom.congr_fun (structureSheafStalkToGeometricField_ι B S hS s
+    (op (augmentedNeighborhood B S hS s A j hj C))) _).trans ?_
+  change ((Spec.map (CommRingCat.ofHom C.hom.hom.toRingHom)).appTop ≫
+    (Scheme.ΓSpecIso (.of s.residueField)).hom) ((Scheme.ΓSpecIso (.of C.left.obj)).inv x) = _
+  rw [Scheme.ΓSpecIso_naturality]
+  simp
+
+/-- Under the assumptions of `exists_isColimit_augmentedEtale_of_ind_etale`, for the field `K` of a
+geometric point that factors through an open immersion `Spec A ⟶ S`, the ring `H` is the stalk of
+the étale structure sheaf. -/
 private theorem exists_stalk_equiv_of_augmentedEtale
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
     (A H : Type u) [CommRing A] [CommRing H] [Algebra A H] [Algebra A s.residueField]
     (j : Spec (.of A) ⟶ S) [IsOpenImmersion j]
     (hj : Spec.map (CommRingCat.ofHom (algebraMap A s.residueField)) ≫ j = s.hom)
@@ -837,62 +773,33 @@ private theorem exists_stalk_equiv_of_augmentedEtale
           (op (augmentedNeighborhood B S hS s A j hj C))).hom
             ((Scheme.ΓSpecIso (.of C.left.obj)).inv (algebraMap A C.left.obj a))) ∧
       (∀ x, structureSheafStalkToGeometricField B S hS s (e x) = π x) := by
-  classical
-  dsimp only
-  obtain ⟨ι, hι, hbase, ⟨hc⟩⟩ :=
-    exists_isColimit_augmentedEtale_of_ind_etale π hind hlift
+  obtain ⟨ι, hι, hbase, ⟨hc⟩⟩ := exists_isColimit_augmentedEtale_of_ind_etale π hind hlift
   let F := (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
     (SmallEtale.structureSheaf B S hS).obj
   let G := augmentedNeighborhoodFunctor B S hS s A j hj
   have : G.Initial := augmentedNeighborhoodFunctor_initial B S hS s A j hj
   let α := augmentedNeighborhoodSectionsIso B S hS s A j hj
-  let c : Cocone (G.rightOp ⋙ F) := (Cocone.precompose α.hom).obj (Cocone.mk _ ι)
-  let hc' : IsColimit c := (IsColimit.precomposeHomEquiv α _).symm hc
+  let hc' : IsColimit ((Cocone.precompose α.hom).obj (Cocone.mk _ ι)) :=
+    (IsColimit.precomposeHomEquiv α _).symm hc
   let hd : IsColimit ((colimit.cocone F).whisker G.rightOp) :=
     (Functor.Final.isColimitWhiskerEquiv G.rightOp _).symm (colimit.isColimit F)
   let i := hc'.coconePointUniqueUpToIso hd
-  let e : H ≃+* ↥(etaleStalk B S hS s
-      (SmallEtale.structureSheaf B S hS).obj) := i.ringCatIsoToRingEquiv
   have he (C : CommAlgCat.AugmentedEtale A s.residueField) (x : C.left.obj) :
-      e ((ι.app C).hom x) = (colimit.ι F (op (augmentedNeighborhood B S hS s A j hj C))).hom
-        ((Scheme.ΓSpecIso (.of C.left.obj)).inv x) := by
-    have h := ConcreteCategory.congr_hom
-      (hc'.comp_coconePointUniqueUpToIso_hom hd C)
-      ((Scheme.ΓSpecIso (.of C.left.obj)).inv x)
-    change e ((ι.app C).hom ((Scheme.ΓSpecIso (.of C.left.obj)).hom
-      ((Scheme.ΓSpecIso (.of C.left.obj)).inv x))) =
-        (colimit.ι F (op (augmentedNeighborhood B S hS s A j hj C))).hom
-          ((Scheme.ΓSpecIso (.of C.left.obj)).inv x) at h
-    simpa only [Iso.inv_hom_id_apply] using h
-  refine ⟨e, ?_, ?_⟩
-  · intro C a
-    rw [← hbase C a]
-    exact he C (algebraMap A C.left.obj a)
-  · have hmaps : i.hom ≫ RingCat.ofHom (structureSheafStalkToGeometricField B S hS s) =
-        RingCat.ofHom π.toRingHom := by
-      apply hc.hom_ext
-      intro C
-      ext x
-      change structureSheafStalkToGeometricField B S hS s (e ((ι.app C).hom x)) =
-        π ((ι.app C).hom x)
-      rw [he, hι]
-      have heval := RingHom.congr_fun
-        (structureSheafStalkToGeometricField_ι B S hS s
-          (op (augmentedNeighborhood B S hS s A j hj C)))
-          ((Scheme.ΓSpecIso (.of C.left.obj)).inv x)
-      change structureSheafStalkToGeometricField B S hS s
-        ((colimit.ι F (op (augmentedNeighborhood B S hS s A j hj C))).hom
-          ((Scheme.ΓSpecIso (.of C.left.obj)).inv x)) = _ at heval
-      rw [heval]
-      change ((Spec.map (CommRingCat.ofHom C.hom.hom.toRingHom)).appTop ≫
-        (Scheme.ΓSpecIso (.of s.residueField)).hom)
-          ((Scheme.ΓSpecIso (.of C.left.obj)).inv x) = C.hom.hom x
-      rw [Scheme.ΓSpecIso_naturality]
-      simp
-    exact ConcreteCategory.congr_hom hmaps
+      i.hom ((ι.app C).hom x) = (colimit.ι F (op (augmentedNeighborhood B S hS s A j hj C))).hom
+        ((Scheme.ΓSpecIso (.of C.left.obj)).inv x) :=
+    (congrArg (fun y ↦ i.hom ((ι.app C).hom y)) (Iso.inv_hom_id_apply
+      (Scheme.ΓSpecIso (.of C.left.obj)) x)).symm.trans (ConcreteCategory.congr_hom
+        (hc'.comp_coconePointUniqueUpToIso_hom hd C) ((Scheme.ΓSpecIso (.of C.left.obj)).inv x))
+  refine ⟨i.ringCatIsoToRingEquiv, fun C a ↦ (congrArg i.hom (hbase C a)).symm.trans (he C _), ?_⟩
+  have hmaps : i.hom ≫ RingCat.ofHom (structureSheafStalkToGeometricField B S hS s) =
+      RingCat.ofHom π.toRingHom := hc.hom_ext fun C ↦ RingCat.hom_ext (RingHom.ext fun x ↦
+    (congrArg (structureSheafStalkToGeometricField B S hS s) (he C x)).trans
+      ((structureSheafStalkToGeometricField_augmentedNeighborhood B S hS s A j hj C x).trans
+        (hι C x).symm))
+  exact ConcreteCategory.congr_hom hmaps
 
-/-- The `R`-algebra map to a field factoring through the residue field of a henselian local
-`R`-algebra whose residue field is identified with the relative separable closure. -/
+/-- The homomorphism from a local `R`-algebra `H`, whose residue field is the separable closure of
+that of `R` in `K`, to `K`. -/
 private def henselianResidueLift {R H K : Type u} [CommRing R] [IsLocalRing R]
     [CommRing H] [IsLocalRing H] [Field K]
     [Algebra R H] [Algebra (ResidueField R) K] [Algebra R K]
@@ -907,8 +814,8 @@ private def henselianResidueLift {R H K : Type u} [CommRing R] [IsLocalRing R]
   commutes' r := by
     change ((e.symm (residue H (algebraMap R H r)) :
       separableClosure (ResidueField R) K) : K) = algebraMap R K r
-    rw [← he r, e.symm_apply_apply, hRK r]
-    rfl
+    rw [← he r, e.symm_apply_apply]
+    exact (hRK r).symm
 
 /-- Every point of a scheme lies in an affine open. -/
 private theorem exists_isAffineOpen_containing (X : Scheme.{u}) (z : X) :
@@ -917,11 +824,9 @@ private theorem exists_isAffineOpen_containing (X : Scheme.{u}) (z : X) :
     (X := X) (x := z) (U := ⊤) (by trivial)
   exact ⟨U, hU, hz⟩
 
-/-- The canonical map from the ordinary local ring sends the germ at the geometric point of a
-section over an affine open to the class of that section on the augmented étale neighborhood
-given by the affine open itself. -/
+/-- `structureSheafStalkFromLocalRing` maps the germ of a section over an affine open `U` to its
+germ on the étale neighbourhood `Spec Γ(S, U)`. -/
 private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : GeometricPoint S)
     (U : S.Opens) (hU : IsAffineOpen U)
     (hx : s.hom (closedPoint s.residueField) ∈ U)
     [Algebra Γ(S, U) s.residueField]
@@ -954,9 +859,9 @@ private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
     exact hU.isoSpec_inv_ι
   have hp : N.2.1 ≫ hU.isoSpec.inv = W.2.1 :=
     (cancel_mono U.ι).1 <| (Category.assoc _ _ _).trans
-      ((congrArg (fun z => N.2.1 ≫ z) hU.isoSpec_inv_ι).trans
+      ((congrArg (fun z ↦ N.2.1 ≫ z) hU.isoSpec_inv_ι).trans
         (hj.trans W.2.2.symm))
-  have hw := colimit_ι_neighborhoodHom B S hS s N W hU.isoSpec.inv hf hp
+  have hw := colimit_ι_etaleNeighborhoodHom B S hS s N W hU.isoSpec.inv hf hp
     (U.topIso.inv a)
   have hv : hU.isoSpec.inv.appTop (U.topIso.inv a) =
       (Scheme.ΓSpecIso (.of A)).inv a := by
@@ -967,6 +872,7 @@ private theorem structureSheafStalkFromLocalRing_germ_augmentedNeighborhood
     ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (SmallEtale.structureSheaf B S hS).obj) (op N)).hom) hv)
 
+/-- A geometric point factors through every affine open that contains its image. -/
 private theorem Spec_map_germ_stalkClosedPointTo_fromSpec (S : Scheme.{u})
     (s : GeometricPoint S) {U : S.Opens} (hU : IsAffineOpen U)
     (hx : s.hom (closedPoint s.residueField) ∈ U) :
@@ -977,13 +883,96 @@ private theorem Spec_map_germ_stalkClosedPointTo_fromSpec (S : Scheme.{u})
   rw [hU.fromSpecStalk_eq_fromSpecStalk hx]
   exact Scheme.Spec_stalkClosedPointTo_fromSpecStalk s.hom
 
-/-- The étale stalk is canonically the strict henselization of the ordinary
-local ring, with its residue field identified with the separable subextension
-of the geometric point's field. -/
+/-- Let `U = Spec A` be an affine open neighbourhood of the image of `s`, `R` the local ring of `S`
+there and `H` an `R`-algebra with a homomorphism `π` to the field `K` of `s`. If `H` is ind-étale
+over `A` and every homomorphism `C ⟶ K` from an étale `A`-algebra lifts uniquely to `H`, then `H` is
+the stalk of the étale structure sheaf. -/
+private theorem exists_stalk_equiv_of_isAffineOpen {U : S.Opens} (hU : IsAffineOpen U)
+    (hx : s.hom (closedPoint s.residueField) ∈ U) {H : Type u} [CommRing H]
+    [Algebra (S.presheaf.stalk (s.hom (closedPoint s.residueField))) H]
+    [Algebra Γ(S, U) H] [Algebra Γ(S, U) s.residueField]
+    (hAH : algebraMap Γ(S, U) H = (algebraMap _ H).comp (S.presheaf.germ U _ hx).hom)
+    (hAK : CommRingCat.ofHom (algebraMap Γ(S, U) s.residueField) =
+      S.presheaf.germ U _ hx ≫ Scheme.stalkClosedPointTo s.hom)
+    (π : H →ₐ[Γ(S, U)] s.residueField)
+    (hind : (CommAlgCat.etale.{u} Γ(S, U)).ind.{u} (CommAlgCat.of Γ(S, U) H))
+    (hlift : ∀ C : CommAlgCat.AugmentedEtale Γ(S, U) s.residueField,
+      ∃! f : C.left.obj →ₐ[Γ(S, U)] H, π.comp f = C.hom.hom) :
+    ∃ e : H ≃+* ↥(etaleStalk B S hS s (SmallEtale.structureSheaf B S hS).obj),
+      (∀ r, e (algebraMap _ H r) = structureSheafStalkFromLocalRing B S hS s r) ∧
+      ∀ a, structureSheafStalkToGeometricField B S hS s (e a) = π a := by
+  let x := s.hom (closedPoint s.residueField)
+  let : Algebra Γ(S, U) (S.presheaf.stalk x) :=
+    TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x, hx⟩
+  let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
+  have : IsLocalization.AtPrime (S.presheaf.stalk x) p := hU.isLocalization_stalk ⟨x, hx⟩
+  have hj : Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U) s.residueField)) ≫ hU.fromSpec =
+      s.hom := by
+    rw [hAK]
+    exact Spec_map_germ_stalkClosedPointTo_fromSpec S s hU hx
+  obtain ⟨e, he, hπ⟩ :=
+    exists_stalk_equiv_of_augmentedEtale B S hS s Γ(S, U) H hU.fromSpec hj π hind hlift
+  have hbase : e.toRingHom.comp (algebraMap (S.presheaf.stalk x) H) =
+      structureSheafStalkFromLocalRing B S hS s :=
+    IsLocalization.ringHom_ext p.primeCompl <| RingHom.ext fun a ↦
+      ((congrArg e (RingHom.congr_fun hAH a)).symm.trans (he _ a)).trans
+        (structureSheafStalkFromLocalRing_germ_augmentedNeighborhood B S hS s U hU hx hj a).symm
+  exact ⟨e, RingHom.congr_fun hbase, hπ⟩
+
+/-- There is an isomorphism as in `strictHenselizationEquivEtaleStalk`. -/
+theorem nonempty_strictHenselizationEquivEtaleStalk
+    (T : IsLocalRing.HenselizationTower
+        (S.presheaf.stalk (s.hom (closedPoint s.residueField)))
+        (separableClosure (ResidueField
+          (S.presheaf.stalk (s.hom (closedPoint s.residueField))))
+          s.residueField)) :
+    Nonempty { e : T.strictHenselization ≃+*
+        ↥(etaleStalk B S hS s
+          (SmallEtale.structureSheaf B S hS).obj) //
+      (∀ r, e (algebraMap
+        (S.presheaf.stalk (s.hom (closedPoint s.residueField)))
+        T.strictHenselization r) = structureSheafStalkFromLocalRing B S hS s r) ∧
+      (∀ a, structureSheafStalkToGeometricField B S hS s (e a) =
+        ((T.strictHenselizationResidueEquiv.symm
+          (residue T.strictHenselization a) :
+            separableClosure (ResidueField
+              (S.presheaf.stalk (s.hom (closedPoint s.residueField))))
+              s.residueField) : s.residueField)) } := by
+  let x := s.hom (closedPoint s.residueField)
+  let U := (exists_isAffineOpen_containing S x).choose
+  have hU : IsAffineOpen U := (exists_isAffineOpen_containing S x).choose_spec.1
+  have hx : x ∈ U := (exists_isAffineOpen_containing S x).choose_spec.2
+  let R := S.presheaf.stalk x
+  let k := ResidueField R
+  let K := s.residueField
+  let H := T.strictHenselization
+  let e : separableClosure k K ≃+* ResidueField H := T.strictHenselizationResidueEquiv
+  let : Algebra R K := ((algebraMap k K).comp (residue R)).toAlgebra
+  let A := Γ(S, U)
+  let : Algebra A R := TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x, hx⟩
+  let : Algebra A k := ((residue R).comp (algebraMap A R)).toAlgebra
+  let : Algebra A H := ((algebraMap R H).comp (algebraMap A R)).toAlgebra
+  let : Algebra A K := ((algebraMap R K).comp (algebraMap A R)).toAlgebra
+  have : IsScalarTower A R H := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A R K := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower A k K := .of_algebraMap_eq fun _ ↦ rfl
+  let π : H →ₐ[A] K := (henselianResidueLift e (fun _ ↦ rfl)
+    T.strictHenselizationResidueEquiv_residue).restrictScalars A
+  let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
+  have : IsLocalization.AtPrime R p := hU.isLocalization_stalk ⟨x, hx⟩
+  have h := exists_stalk_equiv_of_isAffineOpen B S hS s hU hx (H := H) rfl
+    (congrArg (S.presheaf.germ U x hx ≫ ·)
+      (S.residue_descResidueField (Scheme.stalkClosedPointTo s.hom))) π
+    (CommAlgCat.ind_etale_comp (CommAlgCat.ind_etale_atPrime A R p)
+      (IsHenselization.ind_etale_of_universe_le (separableClosure k K)))
+    (existsUnique_lift_augmentedEtale e π fun _ ↦ rfl)
+  exact ⟨⟨h.choose, h.choose_spec⟩⟩
+
+/-- The stalk of the étale structure sheaf at a geometric point is the strict henselization of the
+local ring at its image, for the separable closure of the residue field in the field of the point.
+The isomorphism respects the maps from the local ring and to the field. -/
 @[stacks 04HX "the strict-henselization identification"]
-public noncomputable def etaleLocalRing_strictHenselization_canonical
-    (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (s : GeometricPoint S)
+noncomputable def strictHenselizationEquivEtaleStalk
     (T : IsLocalRing.HenselizationTower
         (S.presheaf.stalk (s.hom (closedPoint s.residueField)))
         (separableClosure (ResidueField
@@ -1000,59 +989,7 @@ public noncomputable def etaleLocalRing_strictHenselization_canonical
           (residue T.strictHenselization a) :
             separableClosure (ResidueField
               (S.presheaf.stalk (s.hom (closedPoint s.residueField))))
-              s.residueField) : s.residueField)) } := by
-  classical
-  exact Classical.choice (by
-    let x := s.hom (closedPoint s.residueField)
-    let hUex := exists_isAffineOpen_containing S x
-    let U := hUex.choose
-    have hU : IsAffineOpen U := hUex.choose_spec.1
-    have hx : x ∈ U := hUex.choose_spec.2
-    let R := S.presheaf.stalk x
-    let k := ResidueField R
-    let K := s.residueField
-    let L := separableClosure k K
-    let H := T.strictHenselization
-    let eL : L ≃+* ResidueField H := T.strictHenselizationResidueEquiv
-    let : Algebra R K := ((algebraMap k K).comp (residue R)).toAlgebra
-    let πR : H →ₐ[R] K := henselianResidueLift eL (fun _ => rfl)
-      T.strictHenselizationResidueEquiv_residue
-    let A := Γ(S, U)
-    let : Algebra A R := TopCat.Presheaf.algebra_section_stalk S.presheaf ⟨x, hx⟩
-    let : Algebra A k := ((residue R).comp (algebraMap A R)).toAlgebra
-    let : Algebra A H := ((algebraMap R H).comp (algebraMap A R)).toAlgebra
-    let : Algebra A K := ((algebraMap R K).comp (algebraMap A R)).toAlgebra
-    have : IsScalarTower A R H := .of_algebraMap_eq fun _ => rfl
-    have : IsScalarTower A R K := .of_algebraMap_eq fun _ => rfl
-    have : IsScalarTower A k K := .of_algebraMap_eq fun _ => rfl
-    let p := (hU.primeIdealOf ⟨x, hx⟩).asIdeal
-    have : IsLocalization.AtPrime R p := hU.isLocalization_stalk ⟨x, hx⟩
-    let j : Spec (.of A) ⟶ S := hU.fromSpec
-    have hj : Spec.map (CommRingCat.ofHom (algebraMap A K)) ≫ j = s.hom := by
-      rw [show CommRingCat.ofHom (algebraMap A K) =
-          S.presheaf.germ U x hx ≫ Scheme.stalkClosedPointTo s.hom by
-        rw [← S.residue_descResidueField (Scheme.stalkClosedPointTo s.hom)]
-        rfl]
-      exact Spec_map_germ_stalkClosedPointTo_fromSpec S s hU hx
-    let π : H →ₐ[A] K := πR.restrictScalars A
-    have hind : (CommAlgCat.etale.{u} A).ind.{u} (CommAlgCat.of A H) :=
-      CommAlgCat.ind_etale_comp (CommAlgCat.ind_etale_atPrime A R p)
-        (IsHenselization.ind_etale_of_universe_le L)
-    obtain ⟨e, he, hπ⟩ := exists_stalk_equiv_of_augmentedEtale B S hS s A H j hj π hind
-      (existsUnique_lift_augmentedEtale eL π fun _ => rfl)
-    let C₀ : CommAlgCat.AugmentedEtale A K :=
-      CostructuredArrow.mk (Y := ⟨CommAlgCat.of A A, inferInstance⟩)
-        (CommAlgCat.ofHom (Algebra.ofId A K))
-    have hbase : e.toRingHom.comp (algebraMap R H) =
-        structureSheafStalkFromLocalRing B S hS s := by
-      apply IsLocalization.ringHom_ext p.primeCompl
-      ext a
-      change e (algebraMap R H (algebraMap A R a)) =
-        structureSheafStalkFromLocalRing B S hS s (algebraMap A R a)
-      rw [← IsScalarTower.algebraMap_apply A R H, he C₀]
-      exact (structureSheafStalkFromLocalRing_germ_augmentedNeighborhood B S hS s U hU hx hj a).symm
-    exact ⟨⟨e, RingHom.congr_fun hbase, hπ⟩⟩)
+              s.residueField) : s.residueField)) } :=
+  Classical.choice (nonempty_strictHenselizationEquivEtaleStalk B S hS s T)
 
 end AlgebraicGeometry
-
-end

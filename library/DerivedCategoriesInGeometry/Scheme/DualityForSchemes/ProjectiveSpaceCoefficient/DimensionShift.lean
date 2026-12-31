@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/DimensionShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Basic
 
 /-!
 # Dimension shifting for a `δ`-functor precomposed with an exact functor out of modules
@@ -65,7 +63,8 @@ theorem freeCoverShortComplex_shortExact (L : ModuleCat.{u} R) :
 
 variable {𝒜 : Type v} [Category.{w} 𝒜] [Abelian 𝒜] {ℬ : Type*} [Category ℬ] [Abelian ℬ]
 
-/-- **Dimension shifting.** -/
+/-- Let `E` be a `δ`-functor from `𝒜` and `Φ` an exact functor from `R`-modules to `𝒜`. If `Eᑫ ∘ Φ`
+vanishes on free modules and `Eᑫ⁺¹ ∘ Φ` on all modules, then `Eᑫ ∘ Φ` vanishes on all modules. -/
 theorem isZero_of_isZero_free_of_isZero_succ (E : CategoryTheory.DeltaFunctor 𝒜 ℬ)
     (Φ : ModuleCat.{u} R ⥤ 𝒜) [PreservesFiniteLimits Φ] [PreservesFiniteColimits Φ] (q : ℕ)
     (hfree : ∀ L : ModuleCat.{u} R, IsZero ((E.functor q).obj (Φ.obj (freeCover L))))

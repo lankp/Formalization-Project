@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsChainPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.MapsInverseUpToHomotopy
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsLocalPairing
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsClauseThreeToTwo
 public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
@@ -226,8 +228,8 @@ theorem pairedPresieve_mem (P P' : CochainComplex (Mod Z.O) ℤ)
       (HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj (SheafOfModules.unit _) :=
     restrictComplexOverIso f O0 ≪≫
       (HomologicalComplex.singleMapHomologicalComplex (ovF Z W) (ComplexShape.up ℤ) 0).app _
-  obtain ⟨a, b, hz⟩ := DCAG.Cohomology.InvertibleDerived.exists_bounds P hP.bounded
-  obtain ⟨a', b', hz'⟩ := DCAG.Cohomology.InvertibleDerived.exists_bounds P' hP'.bounded
+  obtain ⟨a, b, hz⟩ := CochainComplex.exists_forall_isZero_X P hP.bounded
+  obtain ⟨a', b', hz'⟩ := CochainComplex.exists_forall_isZero_X P' hP'.bounded
   exact nonempty_pairedSplitting_of_homotopyEquiv P P' W
     (fun i => SheafOfModules.isDirectSummandOfFiniteFree_map (ovF Z W) (Iso.refl _) _
       (hP.termDirectSummand i))

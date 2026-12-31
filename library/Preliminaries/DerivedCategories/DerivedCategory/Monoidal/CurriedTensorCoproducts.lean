@@ -2,59 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/CurriedTensorCoproducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Sites.Continuous.PullbackOfRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.Categories.Monoidal.InvertibleObjectShift
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorCoproducts
+public import Preliminaries.ModulesOnSites.LocallyRingedSites.Morphisms
+public import Preliminaries.ModulesOnSites.RingedToposSiteHomOfRingedSite
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+public import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.CurriedTensorCommShift
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.MeromorphicQuasicoherent.Product
 
 /-!
-# `K ⊗ -` on cochain complexes commutes with direct sums
+# Tensor products of complexes and direct sums
 
-Let `A` be a monoidal category with the hypotheses under which `CochainComplex A ℤ` is monoidal.
-If direct sums indexed by `J` exist in `A` and `M ⊗ -` preserves them for every object `M`, then
-`K ⊗ -` preserves them for every *complex* `K`.
-
-This is the hypothesis
-`[∀ P : CochainComplex A ℤ, PreservesColimitsOfShape (Discrete J) (tensorLeft P)]` that
-`CochainComplex.KFlatMonoidal.preservesColimitsOfShape_tensorLeft` takes, and the point of this
-file is to discharge it from a condition on `A` alone. The existing route to that hypothesis goes
-through `CochainComplex.internalHomAdjunction`, i.e. through `[MonoidalClosed A]`; a category of
-diagrams `Cᵒᵖ ⥤ Mod R` with the pointwise tensor product is *not* monoidal closed — its internal
-hom is an end over the slice, not the pointwise one — so for such coefficients that route is
-unavailable and this one is the only one.
+Let `A` be an abelian monoidal category such that `M ⊗ -` preserves direct sums for every object `M`
+of `A`. Then `K ⊗ -` preserves direct sums for every complex `K`, and `K ⊗ᴸ -` does for every object
+`K` of `D(A)`.
 
 ## Main results
 
 * `CochainComplex.KFlatMonoidal.preservesColimitsOfShape_discrete_tensorLeft_cochainComplex`:
-  **`K ⊗ -` on `Comp(A)` preserves direct sums**, from the same statement for the objects of `A`.
-* `CochainComplex.KFlatMonoidal.preservesColimitsOfShape_discrete_derivedMonoidal_tensorLeft`
-  and `…_tensorRight`: **the derived tensor product of Tag 0FPT preserves direct sums in each
-  variable**, with the complex-level hypothesis of
-  `CochainComplex.KFlatMonoidal.preservesColimitsOfShape_tensorLeft` discharged, so that the
-  only conditions left are on `A`. The `tensorRight` form is what a dévissage of Stacks 08QB in
-  the first variable asks of the two functors it compares; it is obtained from the `tensorLeft`
-  form along the commutativity constraint `CochainComplex.KFlatMonoidal.derivedSymmetric`, which
-  is why the symmetry of `Comp(A)` -- and not merely its braiding -- is assumed there.
+  the tensor product of complexes.
+* `CochainComplex.KFlatMonoidal.preservesColimitsOfShape_discrete_derivedMonoidal_tensorLeft`:
+  the derived tensor product.
 
-## Implementation notes
+## References
 
-The tensor product of complexes is `HomologicalComplex.Monoidal.tensorObj`, which is
-`HomologicalComplex.mapBifunctor` for `CategoryTheory.MonoidalCategory.curriedTensor`, and
-`tensorLeft K` is therefore the same functor as
-`(curriedTensor A).map₂HomologicalComplex _ _ _` evaluated at `K` — on objects because both are
-`mapBifunctor K - (curriedTensor A) _`, and on morphisms because `K ◁ g` is
-`HomologicalComplex.Monoidal.tensorHom (𝟙 K) g`, which is `mapBifunctorMap (𝟙 K) g`, the action
-of `map₂HomologicalComplex`. So the content is the lemma
-`preservesColimitsOfShape_map₂HomologicalComplex_obj` of the namespace
-`DCAG.Cohomology.ProjectionFormulaQCohCoproducts`: the double complex preserves the colimit
-degreewise, and so does totalisation.
-
-`HasCoproducts.{0} A` is asked for because the total complex of a bicomplex is assembled from
-coproducts over the fibres of `ComplexShape.up ℤ`'s addition, which are types in `Type 0`.
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -75,24 +60,15 @@ variable (A : Type u) [Category.{v} A] [Abelian A] [MonoidalCategory A]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensor₁₂Tensor X₁ X₂ X₃]
   [∀ X₁ X₂ X₃ : GradedObject ℤ A, GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
-/-- **`K ⊗ -` on `Comp(A)` is the total complex of the tensor bifunctor in its second
-variable.** Both sides send `L` to `HomologicalComplex.mapBifunctor K L (curriedTensor A) _` and
-`g` to `HomologicalComplex.mapBifunctorMap (𝟙 K) g`, so the two functors are equal. -/
+/-- The functor `K ⊗ -` on complexes is the total complex of the tensor bifunctor at `K`. -/
 theorem tensorLeft_eq_map₂HomologicalComplex_obj (K : CochainComplex A ℤ) :
     tensorLeft K =
       ((curriedTensor A).map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
         (ComplexShape.up ℤ)).obj K :=
   rfl
 
-/-- **`K ⊗ -` on cochain complexes of `A` preserves direct sums** as soon as `M ⊗ -` does for
-every object `M` of `A`. The tensor product of complexes is the total complex of the tensor
-bifunctor applied degreewise, and both of those steps preserve the colimit:
-`preservesColimitsOfShape_map₂HomologicalComplex_obj` of the namespace
-`DCAG.Cohomology.ProjectionFormulaQCohCoproducts`.
-
-This discharges the one hypothesis of
-`CochainComplex.KFlatMonoidal.preservesColimitsOfShape_tensorLeft` which is not about `A` alone,
-for coefficients where `A` is not monoidal closed. -/
+/-- If `M ⊗ -` preserves direct sums for every object `M` of `A`, then `K ⊗ -` does for every
+complex `K`. -/
 theorem preservesColimitsOfShape_discrete_tensorLeft_cochainComplex
     (J : Type*) [HasCoproducts.{0} A] [HasColimitsOfShape (Discrete J) A]
     [∀ M : A, PreservesColimitsOfShape (Discrete J) (tensorLeft M)]
@@ -114,12 +90,8 @@ variable [HasDerivedCategory.{w} A] [SymmetricCategory (CochainComplex A ℤ)]
   [PreservesColimitsOfShape (Discrete J) (DerivedCategory.Q (C := A))]
 
 include hres in
-/-- **`K ⊗^L -` on `D(A)` preserves direct sums**, for the monoidal structure of Tag 0FPT, under
-a condition on `A` alone: that `M ⊗ -` preserves them for each object `M`.
-
-`CochainComplex.KFlatMonoidal.preservesColimitsOfShape_tensorLeft` is the statement with the
-complex-level preservation as a hypothesis; the hypothesis is discharged here by
-`preservesColimitsOfShape_discrete_tensorLeft_cochainComplex`. -/
+/-- If `M ⊗ -` preserves direct sums for every object `M` of `A`, then `K ⊗ᴸ -` does for every
+object `K` of `D(A)`. -/
 theorem preservesColimitsOfShape_discrete_derivedMonoidal_tensorLeft
     (K : DerivedCategory A) :
     letI := kFlatQ_isLocalization (curriedTensor A) hres

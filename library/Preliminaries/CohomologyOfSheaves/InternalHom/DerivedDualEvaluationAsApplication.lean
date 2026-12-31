@@ -2,39 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedDualEvaluationAsApplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsTargetNaturality
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationUnitLaw
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorDual
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorInternalHom
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationCompositionReduction
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationRightUnitLaw
-public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedDualPairing
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedApplicationUnitLaw
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNaturality
 
-/-! # The application morphism at target the structure sheaf is the evaluation of the dual
+/-!
+# The evaluation of the derived dual
 
-Let `(X, O_X)` be a ringed space and let `L` be an object of `D(O_X)`. Two morphisms
-
-`L^∨ ⊗^L_{O_X} L ⟶ O_X`
-
-are available. One is `DCAG.SheafOfModules.derivedSheafHomCounit Rc L O_X`, the application
-morphism of Stacks 08J8 — the bijection of Stacks 08DI applied to the identity of
-`RSheafHom(L, O_X)` — read at target the structure sheaf. The other is
-`AlgebraicGeometry.RingedSite.derivedDualEvaluation (ringedSite Rc) L`, the evaluation `ε` of
-Tag 0FPU, the bijection of Stacks 08J8 applied to the identity of `L^∨`. They are equal, since
-`DCAG.SheafOfModules.derivedDual Rc L` is `RSheafHom(L, O_X)` and both constructions are the
-same bijection at the identity of that object.
+Let `L` be an object of the derived category of a ringed space `(X, O_X)`. The evaluation morphism
+`RSheafHom(L, O_X) ⊗^L L ⟶ O_X` of the derived internal Hom is the evaluation of the dual `L^∨`.
 
 ## Main results
 
-Both results are in the namespace `DCAG.SheafOfModules`.
-
-* `derivedSheafHomCounit_structureSheaf_eq_derivedDualEvaluation`: the application morphism of
-  Stacks 08J8 at target the structure sheaf is the evaluation of Tag 0FPU.
+* `DCAG.SheafOfModules.derivedSheafHomCounit_structureSheaf_eq_derivedDualEvaluation`: the statement
+  above.
 
 ## References
 
@@ -57,17 +44,6 @@ namespace DCAG.SheafOfModules
 attribute [local instance 100000] HasDerivedCategory.standard
 attribute [local instance] derivedMonoidalStructure
 
--- The statement below crosses the two spellings of the sheaf of rings of the space:
--- `derivedSheafHomCounit Rc` is stated over `StructureSheafModules Rc`, i.e. over
--- `(sheafCompose _ (forget₂ CommRingCat RingCat)).obj Rc`, while
--- `RingedSite.derivedDualEvaluation (ringedSite Rc)` is stated over
--- `DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Rc).O`. The two are the same sheaf of
--- rings, but seeing it needs `TopCat.Sheaf`, `CategoryTheory.sheafCompose` and
--- `Tensor.ringSheaf` unfolded; without that the `Abelian` instances on the two sides are
--- different terms at the transparency the keyed matching of `rw` works at, and the first step
--- of the proof below does not fire. Same attribute, for the same reason, as in the neighbour
--- that defines `ringedSite`, `DCAG.Topology.Sheaves.Cohomology`
--- `.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso`.
 attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose Tensor.ringSheaf
 
 variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
@@ -78,10 +54,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor Rc) (ComplexShape.up ℤ)]
 
-/-- **The application morphism of Stacks 08J8 at target the structure sheaf is the evaluation of
-Tag 0FPU.** Both are the bijection of Stacks 08DI applied to the identity of
-`RSheafHom(L, O_X) = L^∨`, the first written through `DCAG.SheafOfModules.derivedSheafHom` and
-the second through `AlgebraicGeometry.RingedSite.derivedDual`. -/
+/-- The evaluation morphism `RSheafHom(L, M) ⊗^L L ⟶ M` at `M = O_X` is the evaluation of the dual
+`L^∨`. -/
 theorem derivedSheafHomCounit_structureSheaf_eq_derivedDualEvaluation
     (L : DerivedCategory (StructureSheafModules Rc)) :
     derivedSheafHomCounit Rc L (RingedSite.derivedStructureSheaf (ringedSite Rc)) =

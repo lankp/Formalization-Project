@@ -106,8 +106,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -128,6 +126,7 @@ theorem pullQcPushQcAdj_homEquiv_hom (hfqc : IsQuasiCompact B S hS f.hom)
     (ObjectProperty.liftCompιIso _ _ fun E ↦
       AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E.obj
       E.property).symm φ
+  rw [pullQcPushQcAdj_eq]
   refine (congrArg (fun ψ : A ⟶ (pushQc f hfqc hfqs).obj M ↦ ψ.hom) h).trans ?_
   refine Eq.trans ?_ (Adjunction.homEquiv_unit (pullPushAdj f) _ _ _).symm
   change (pullPushAdj f).unit.app A.obj ≫ (push f).map (𝟙 _) ≫ (push f).map φ.hom ≫ 𝟙 _ = _
@@ -148,6 +147,7 @@ theorem pullQcPushQcAdj_counit_app_hom (hfqc : IsQuasiCompact B S hS f.hom)
     (ObjectProperty.liftCompιIso _ _ fun E ↦
       AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E.obj
       E.property).symm M
+  rw [pullQcPushQcAdj_eq]
   refine h.trans ?_
   simp [ObjectProperty.liftCompιIso]
 
@@ -170,6 +170,7 @@ theorem projectionMapRight_hom (hfqc : IsQuasiCompact B S hS f.hom)
   let _ := (symmetricDqc X).toBraidedCategory
   let _ := (symmetricDqc Y).toBraidedCategory
   let _ := pullQcBraided f
+  rw [projectionMapRight_eq]
   refine (pullQcPushQcAdj_homEquiv_hom f hfqc hfqs _ _ _).trans ?_
   rw [BaseChange.smallEtaleProjectionFormulaMap_eq_homEquiv]
   congr 1

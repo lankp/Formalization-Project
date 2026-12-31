@@ -12,7 +12,7 @@ public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCo
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionCommShift
 public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
-public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorCommShiftTwoField
+public import Preliminaries.CohomologyOnSites.Monoidal.CanonicalDerivedTensorCommShiftTwo
 
 /-!
 # The derived functors of modules on schemes and their shifts
@@ -180,9 +180,9 @@ open DCAG.Cohomology.DerivedPullbackTensor in
 tensor products that are equal to AxiomMath's `canonicalTensor_commShift₂Int`. -/
 private lemma commShift_derivedPullbackTensorIso_hom (f : X ⟶ Y) (L : DerivedCategory (Sheaves Y))
     (dY : (derivedTensor Y).CommShift₂Int) (dX : (derivedTensor X).CommShift₂Int)
-    (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int
+    (hY : dY = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       Y.toRingedSpace.sheaf)
-    (hX : dX = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int
+    (hX : dX = DCAG.SheafOfModules.DerivedMonoidal.canonicalTensorCommShift₂Int
       X.toRingedSpace.sheaf) :
     letI := dY.commShiftFlipObj L
     letI := dX.commShiftFlipObj ((derivedPullback f).obj L)

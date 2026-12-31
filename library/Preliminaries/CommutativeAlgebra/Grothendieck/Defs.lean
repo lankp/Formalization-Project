@@ -2,74 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/KTheory/Grothendieck/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Module.StablyFree.Basic
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Algebra.Order.Ring.Star
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Algebra.Order.Star.Int
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.Order.Interval.Finset.Box
-public import Mathlib.RingTheory.PicardGroup
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.TotallySplit
-public import Mathlib.RingTheory.WittVector.IsPoly
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Tactic.Polynomial.Basic
-public import Mathlib.Tactic.ReduceModChar
-public import Mathlib.Topology.Sheaves.Init
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.Algebra.Module.Projective
+public import Mathlib.RingTheory.Finiteness.Prod
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The groups `K₀` and `K'₀` of a ring
 
-The Grothendieck group `K'_0(R)` of finitely generated `R`-modules is constructed as a quotient
-of the free abelian group on `R`-module presentations `(Fin n → R) ⧸ N`. If `R` is an Artinian
-local ring, the length function defines an abelian group homomorphism `K'_0(R) →+ ℤ`.
-
-The Grothendieck group `K_0(R)` of finitely generated projective `R`-modules is the quotient of
-the free abelian group on bundled such modules by direct-sum additivity and isomorphism
-invariance. Over a local ring every finitely generated projective module is free, and the rank
-map `K_0(R) → ℤ` is an isomorphism.
+The group `K'_0(R)` of finitely generated modules is a quotient of the free abelian group on the
+modules `(Fin n → R) ⧸ N`. For an Artinian local ring the length defines a map `K'_0(R) → ℤ`. The
+group `K_0(R)` of finitely generated projective modules is a quotient of the free abelian group on
+these. For a local ring the rank is an isomorphism `K_0(R) ≃ ℤ`.
 -/
 
 @[expose] public section
-
-universe u
-
-end
-
-@[expose] public section
-set_option linter.unusedVariables false
-set_option linter.style.show false
 
 universe u v
 
@@ -88,9 +39,8 @@ attribute [instance] FGProj.addCommGroup FGProj.module FGProj.finite FGProj.proj
 def FGProj.directSum {R : Type u} [CommRing R] (M N : FGProj R) : FGProj R where
   carrier := M.carrier × N.carrier
 
-/-- The defining relations of `K_0(R)`: direct-sum additivity and
-isomorphism-invariance, viewed as a subgroup of the free abelian group on
-`FGProj R`. -/
+/-- The defining relations of `K_0(R)`: direct-sum additivity and isomorphism-invariance, viewed as
+a subgroup of the free abelian group on `FGProj R`. -/
 def K0.rels (R : Type u) [CommRing R] : AddSubgroup (FreeAbelianGroup (FGProj R)) :=
   AddSubgroup.closure
     ({x | ∃ M N : FGProj R,
@@ -146,5 +96,3 @@ lemma K0.mk_eq_zero_of_subsingleton {R : Type u} [CommRing R] (M : FGProj R)
     rw [← K0.mk_directSum_eq M M]
     exact K0.mk_eq_of_iso _ _ (LinearEquiv.ofSubsingleton _ _)
   exact add_left_cancel (key.trans (add_zero _).symm)
-
-end

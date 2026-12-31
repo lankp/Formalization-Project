@@ -12,7 +12,7 @@ public import Preliminaries.Tags.Attribute
 /-!
 # The definitions of relatively perfect and quasi-perfect objects
 
-The vocabulary of the results of [GL26] stated in `Preprints/` from this subject: objects perfect
+The vocabulary of the results of [GL26] stated in `preprints/` from this subject: objects perfect
 and quasi-perfect relative to a morphism of algebraic spaces, quasi-perfect morphisms, and kernels
 relatively perfect over a factor.  It holds definitions only; their API is in
 `library/TopicsForDerivedCategoriesInGeometry/RelativelyPerfect/`, whose file `Basic.lean` imports

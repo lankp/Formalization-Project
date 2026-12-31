@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesSheafData.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,42 +11,41 @@ public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
 public import Preliminaries.CommutativeAlgebra.ReesBaseChange
 public import SchemeTheory.ConstructionsOfSchemes.Blowup.ProjBaseChangeGlobal
 public import SchemeTheory.Divisors.AffineOpenRestriction
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The blowup of a scheme in a quasi-coherent ideal sheaf
 
-Let `S` be a scheme and `ℐ` a quasi-coherent sheaf of ideals on `S`, given by Mathlib's
-`AlgebraicGeometry.Scheme.IdealSheafData`. The *blowup* of `S` in `ℐ` is the relative `Proj` of
-the Rees algebra `⨁_{n ≥ 0} ℐⁿ`. This file constructs it.
+Let `S` be a scheme and `ℐ` a quasi-coherent sheaf of ideals on `S`. The *blowup* of `S` in `ℐ` is
+the relative `Proj` of the Rees algebra `⨁_{n ≥ 0} ℐⁿ`.
 
 Over an affine open `U` the Rees algebra is the ordinary Rees algebra `Γ(S, U)[ℐ(U)t]`, and the
 restriction maps of the structure sheaf induce homomorphisms of graded rings between them. For
-affine opens `U ≤ V` the induced morphism `Proj (Γ(S, U)[ℐ(U)t]) ⟶ Proj (Γ(S, V)[ℐ(V)t])` is an
-open immersion with image the part lying over `U` (Stacks tag 01NO for the Rees algebra), and the
-blowup is glued from these charts.
+affine opens `U ≤ V` the induced morphism `Proj (Γ(S, U)[ℐ(U)t]) ⟶ Proj (Γ(S, V)[ℐ(V)t])` is an open
+immersion with image the part lying over `U`, and the blowup is glued from these charts.
 
 ## Main definitions
 
-* `DCAG.Blowup.reesRestrict` is the homomorphism of graded Rees algebras induced by the
-  restriction map of the structure sheaf.
-* `DCAG.Blowup.reesData` is the relative-`Proj` datum of the Rees algebra of `ℐ`.
-* `DCAG.Blowup.blowUp` is the blowup of `S` in `ℐ`.
-* `DCAG.Blowup.blowUpToBase` is its structure morphism to `S`.
-* `DCAG.Blowup.blowUpChart` is its chart over an affine open `U`, the ordinary `Proj` of
-  `Γ(S, U)[ℐ(U)t]`.
-* `DCAG.Blowup.exceptionalIdeal` is the inverse-image ideal sheaf of `ℐ` on the blowup, and
-  `DCAG.Blowup.exceptionalDivisor` the closed subscheme it cuts out.
+* `DCAG.Blowup.reesRestrict`: the homomorphism of graded Rees algebras induced by the restriction
+  map of the structure sheaf
+* `DCAG.Blowup.reesData`: the relative-`Proj` datum of the Rees algebra of a quasi-coherent ideal
+  sheaf
+* `DCAG.Blowup.blowUp`: the blowup of a scheme `S` in a quasi-coherent sheaf of ideals `ℐ`: the
+  relative `Proj` of the Rees algebra `⨁_{n ≥ 0} ℐⁿ`
+* `DCAG.Blowup.blowUpToBase`: the structure morphism of the blowup to its base
+* `DCAG.Blowup.blowUpChart`: the chart of the blowup over an affine open `U` of the base: the
+  ordinary `Proj` of the Rees algebra `Γ(S, U)[ℐ(U)t]`, as an open subscheme of the blowup
+* `DCAG.Blowup.exceptionalIdeal`: the ideal sheaf of the exceptional divisor: the inverse image of
+  `ℐ` under the blowup morphism
 
 ## Main results
 
-* `DCAG.Blowup.isOpenImmersion_proj_map_reesRestrict` and
-  `DCAG.Blowup.opensRange_proj_map_reesRestrict`: the comparison morphism of charts is an open
-  immersion with image the preimage of the smaller open. Together these say that
-  `Proj (Γ(S, U)[ℐ(U)t])` is the part of `Proj (Γ(S, V)[ℐ(V)t])` lying over `U`, which is Stacks
-  tag 01NO for the Rees algebra.
-* `DCAG.Blowup.isPullback_blowUpChart`: the chart over `U` is the preimage of `U` in the
-  blowup.
+* `DCAG.Blowup.isOpenImmersion_proj_map_reesRestrict`: for affine opens `U ≤ V`, the comparison
+  morphism of charts `Proj (Γ(S, U)[ℐ(U)t]) ⟶ Proj (Γ(S, V)[ℐ(V)t])` is an open immersion
+* `DCAG.Blowup.opensRange_proj_map_reesRestrict`: for affine opens `U ≤ V`, the image of the
+  comparison morphism of charts is the preimage of `U` in the chart over `V`
+* `DCAG.Blowup.isPullback_blowUpChart`: the blowup restricted to an affine open `U` of the base is
+  `Proj` of the Rees algebra of `ℐ(U)`: the chart over `U` is the preimage of `U` under the blowup
+  morphism
 
 ## References
 
@@ -209,10 +209,9 @@ theorem reesBase_restrict {U V : S.affineOpens} (h : U ≤ V) :
     Polynomial.map (sheafRestrict h).hom (Polynomial.C a)
   rw [Polynomial.map_C]
 
-/-- **The relative-`Proj` datum of the Rees algebra of a quasi-coherent ideal sheaf.** Its graded
-ring over an affine open `U` is the Rees algebra `Γ(S, U)[ℐ(U)t]`, its degree-zero
-identification is the structure map of that algebra, and its restriction maps are
-`DCAG.Blowup.reesRestrict`. -/
+/-- The relative-`Proj` datum of the Rees algebra of a quasi-coherent ideal sheaf. Its graded ring
+over an affine open `U` is the Rees algebra `Γ(S, U)[ℐ(U)t]`, its degree-zero identification is the
+structure map of that algebra, and its restriction maps are `DCAG.Blowup.reesRestrict`. -/
 def reesData : DCAG.RelativeProj.Data (fun U : S.affineOpens ↦ reesGrading (ℐ.ideal U)) where
   base U := reesBase ℐ U
   restrict h := reesRestrict ℐ h
@@ -227,8 +226,8 @@ def reesData : DCAG.RelativeProj.Data (fun U : S.affineOpens ↦ reesGrading (�
     refine GradedRingHom.ext fun f ↦ Subtype.ext ?_
     rw [coe_reesRestrict]
     change _ = Polynomial.map _ (Polynomial.map _ _)
-    rw [Polynomial.map_map, ← CommRingCat.hom_comp, ← S.presheaf.map_comp]
-    rfl
+    rw [Polynomial.map_map]
+    exact congrArg (Polynomial.map · _) (congrArg CommRingCat.Hom.hom (S.presheaf.map_comp _ _))
   base_restrict h := reesBase_restrict ℐ h
   isOpenImmersion_map h := isOpenImmersion_proj_map_reesRestrict ℐ h
   opensRange_map h := opensRange_proj_map_reesRestrict ℐ h

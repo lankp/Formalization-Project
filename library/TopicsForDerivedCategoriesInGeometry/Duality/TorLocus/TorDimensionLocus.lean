@@ -46,7 +46,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -55,7 +54,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 over an étale cover by an affine scheme. -/
 theorem IsEtaleLocallyProjective.of_isProjectiveOverAffine {X Z : AlgebraicSpaces B S hS}
     {f : X ⟶ Z} (hf : IsProjectiveOverAffine f.hom) (hZN :
-      Space.IsNoetherian B S hS B.contains_terminal Z.1) :
+      Space.IsNoetherian B S hS Z.1) :
     IsEtaleLocallyProjective f := by
   obtain ⟨U, hs, _, -, -, -⟩ := exists_noetherian_chart Z hZN
   obtain ⟨P, π, t, sq, n, i, hi, hiπ⟩ := isProjectiveOverAffine_iff.1 hf U.1.left U.1.hom
@@ -64,7 +63,9 @@ theorem IsEtaleLocallyProjective.of_isProjectiveOverAffine {X Z : AlgebraicSpace
     exact (congrArg (· ≫ U.1.left.hom.hom) hiπ).trans
       (congrArg InducedCategory.Hom.hom (Over.w π)))
   have hj : j ≫ projectiveSpaceSiteHom n U.1.left = π :=
-    Over.OverMorphism.ext (ObjectProperty.hom_ext _ hiπ)
+    Over.OverMorphism.ext (ObjectProperty.hom_ext _ (by
+      rw [Over.comp_left, ObjectProperty.FullSubcategory.comp_hom, projectiveSpaceSiteHom_left_hom]
+      exact hiπ))
   refine isEtaleLocallyProjective_iff.2 ⟨n, U.1.left, inferInstance,
     ObjectProperty.homMk U.1.hom, representedSpace P, ObjectProperty.homMk t,
     representedSpaceMap B S hS j, isEtale_chartToSpace B S hS Z U, hs, ?_,
@@ -80,7 +81,7 @@ theorem IsEtaleLocallyProjective.of_isProjectiveOverAffine {X Z : AlgebraicSpace
 morphism `g' : X₂ ⟶ X₁` over `g` to a space `X₁` proper over `Z`, in which `V` is open with
 `g'⁻¹(V) = V`.  Both `q : X₁ ⟶ Z` and `q' : X₂ ⟶ X` are projective over étale covers. -/
 theorem exists_compactifiedChart {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
-    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1) :
+    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS Z.1) :
     ∃ (V X₂ X₁ : AlgebraicSpaces B S hS) (i₀ : V ⟶ X₂) (g' : X₂ ⟶ X₁) (q : X₁ ⟶ Z) (q' : X₂ ⟶ X),
       g' ≫ q = q' ≫ g ∧ IsPullback i₀ (𝟙 V) g' (i₀ ≫ g') ∧
       Space.IsOpenImmersion B S hS i₀.hom ∧ Space.IsOpenImmersion B S hS (i₀ ≫ g').hom ∧
@@ -94,7 +95,7 @@ theorem exists_compactifiedChart {X Z : AlgebraicSpaces B S hS} (g : X ⟶ Z)
   obtain ⟨X₂, X₁, q', g', q, i, hq', hg', hq, hc, hi, hiα, hig, sqV, hA', hA, -⟩ :=
     exists_compactifications hXN hZN g hgp U.1.left α
       ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ hα,
-        isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hUN.1 _⟩
+        isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXN.2.1 hUN.1 _⟩
   exact ⟨_, X₂, X₁, i, g', q, q', hc, sqV, hi, hig, by rwa [hiα], by rwa [hiα], hg', hq, hq',
     .of_isProjectiveOverAffine hA hZN, .of_isProjectiveOverAffine hA' hXN⟩
 
@@ -123,8 +124,8 @@ quasi-separated. -/
 @[paper Nee23 "6.10"]
 theorem baseChange_of_hasFiniteTorDimension {W X Y Z W₀ R : AlgebraicSpaces B S hS} {u : W ⟶ X}
     {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom g)
-    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1) (hvf : Space.IsFlat B S hS v.hom)
+    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS Z.1)
+    (hYN : Space.IsNoetherian B S hS Y.1) (hvf : Space.IsFlat B S hS v.hom)
     (ι : W₀ ⟶ W)
     (hι : Space.IsOpenImmersion B S hS ι.hom) (hιf : HasFiniteTorDimension (ι ≫ f)) (ρ : R ⟶ W₀)
     (hρ : IsQcqsHom ρ) :
@@ -141,8 +142,8 @@ to an isomorphism on every open subspace of `W` on which `f` has finite Tor-dime
 `Lu^*g^×` followed by the restriction respects coproducts. -/
 theorem baseChange_of_isOpenImmersion {W X Y Z W₀ : AlgebraicSpaces B S hS} {u : W ⟶ X}
     {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z} (sq : IsPullback u f g v) (hg : IsQcqsHom g)
-    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-    (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1) (hvf : Space.IsFlat B S hS v.hom)
+    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS Z.1)
+    (hYN : Space.IsNoetherian B S hS Y.1) (hvf : Space.IsFlat B S hS v.hom)
     (ι : W₀ ⟶ W)
     (hι : Space.IsOpenImmersion B S hS ι.hom) (hιf : HasFiniteTorDimension (ι ≫ f)) :
     (∀ E, IsIso ((pullQc ι).map ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E))) ∧
@@ -157,7 +158,7 @@ theorem baseChange_of_isOpenImmersion {W X Y Z W₀ : AlgebraicSpaces B S hS} {u
 open subspace `ι : W₀ ⟶ X` on which `g` has finite Tor-dimension, `Lι^*g^×` respects coproducts. -/
 theorem preservesCoproducts_upperTimes_comp_pullQc_of_isOpenImmersion
     {X Z W₀ : AlgebraicSpaces B S hS} {g : X ⟶ Z} (hg : IsQcqsHom g)
-    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
+    (hgp : Space.IsProper B S hS g.hom) (hZN : Space.IsNoetherian B S hS Z.1)
     (ι : W₀ ⟶ X)
     (hι : Space.IsOpenImmersion B S hS ι.hom) (hιg : HasFiniteTorDimension (ι ≫ g)) (J : Type u) :
     PreservesColimitsOfShape (Discrete J) (upperTimes g hg ⋙ pullQc ι) := by

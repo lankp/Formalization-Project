@@ -2,28 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistChartLocality/ChartQcoh.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
-public import SchemeTheory.Descent.FpqcQuasicoherent
-public import SchemeTheory.ConstructionsOfSchemes.TwistChartLocality.AwayChart
+public import SchemeTheory.CohomologyOfSchemes.AffinePushforward.Basic
+public import Preliminaries.SheavesOfModules.SectionsColimit.Basic
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
+public import SchemeTheory.ConstructionsOfSchemes.ProjGradedModuleQcoh.Quasicoherent
 
 /-!
 # The inverse image of a twisting sheaf along a chart spectrum is quasi-coherent
 
-The twisting sheaves `ProjectiveSpectrum.Proj.twistingSheaf 𝒜 n` on `AlgebraicGeometry.Proj 𝒜`
-are quasi-coherent as objects of `(AlgebraicGeometry.Proj 𝒜).Modules`, and so are their inverse
-images along the chart morphisms `AlgebraicGeometry.Proj.awayι`, which are open immersions.
+The twisting sheaves on `Proj 𝒜` are quasi-coherent, and so are their inverse images along the chart
+morphisms `AlgebraicGeometry.Proj.awayι`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistChartLocality.isQuasicoherent_twistingSheaf`: the twisting sheaf
-  is quasi-coherent as an object of `(AlgebraicGeometry.Proj 𝒜).Modules`.
-* `DCAG.AlgebraicGeometry.TwistChartLocality.isQuasicoherent_pullback_awayι_twistingSheaf`: the
-  inverse image of the twisting sheaf along a chart spectrum is quasi-coherent.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.isQuasicoherent_twistingSheaf`: The twisting sheaf
+  `𝒪(n)` on `Proj 𝒜` is quasi-coherent as an object of `(AlgebraicGeometry.Proj 𝒜).Modules`.
+* `DCAG.AlgebraicGeometry.TwistChartLocality.isQuasicoherent_pullback_awayι_twistingSheaf`: The
+  inverse image of the twisting sheaf `𝒪(n)` along the chart morphism `AlgebraicGeometry.Proj.awayι
+  𝒜 f hf hd` is quasi-coherent.
 
 ## References
 
@@ -45,7 +48,7 @@ variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClas
 
 /-- The twisting sheaf `𝒪(n)` on `Proj 𝒜` is quasi-coherent as an object of
 `(AlgebraicGeometry.Proj 𝒜).Modules`. -/
-public theorem isQuasicoherent_twistingSheaf (n : ℤ) :
+theorem isQuasicoherent_twistingSheaf (n : ℤ) :
     (show (AlgebraicGeometry.Proj 𝒜).Modules from
       ProjectiveSpectrum.Proj.twistingSheaf 𝒜 n).IsQuasicoherent :=
   inferInstanceAs (SheafOfModules.IsQuasicoherent.{u, u, u}
@@ -53,14 +56,12 @@ public theorem isQuasicoherent_twistingSheaf (n : ℤ) :
 
 /-- The inverse image of the twisting sheaf `𝒪(n)` along the chart morphism
 `AlgebraicGeometry.Proj.awayι 𝒜 f hf hd` is quasi-coherent. -/
-public theorem isQuasicoherent_pullback_awayι_twistingSheaf {d : ℕ} (hd : 0 < d) {f : A}
+theorem isQuasicoherent_pullback_awayι_twistingSheaf {d : ℕ} (hd : 0 < d) {f : A}
     (hf : f ∈ 𝒜 d) (n : ℤ) :
     ((Scheme.Modules.pullback (AlgebraicGeometry.Proj.awayι 𝒜 f hf hd)).obj
       (show (AlgebraicGeometry.Proj 𝒜).Modules from
         ProjectiveSpectrum.Proj.twistingSheaf 𝒜 n)).IsQuasicoherent := by
   have := isQuasicoherent_twistingSheaf 𝒜 n
-  exact DCAG.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback_of_isOpenImmersion _ _
+  exact AlgebraicGeometry.Scheme.Modules.isQuasicoherent_pullback _ _
 
 end DCAG.AlgebraicGeometry.TwistChartLocality
-
-end

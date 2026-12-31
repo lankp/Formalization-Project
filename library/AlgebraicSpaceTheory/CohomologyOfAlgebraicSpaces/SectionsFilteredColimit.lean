@@ -5,6 +5,19 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCoveringSet
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeAmple
@@ -134,15 +147,15 @@ theorem exists_unit_hom_comp_eq_of_isColimit
     hh).leftAdjoint_preservesColimits.preservesColimitsOfShape.preservesColimit
   have hqc : IsQuasiCompactSpace B S hS (chartSpace B S hS X U).1 :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hU
-  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (chartSpace B S hS X U).1 :=
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal _).2
+  have hqs : IsAbsolutelyQuasiSeparated B S hS (chartSpace B S hS X U).1 :=
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS _).2
       (have : IsAffine (chartScheme U) := hU
       (inferInstance : QuasiSeparatedSpace (chartScheme U)))
   let O : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
     SheafOfModules.unit _
   have hO : O.IsFinitePresentation := DCAG.SheafOfModules.Site.unit_isFinitePresentation
   have := preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS _
-    (chartSpace B S hS X U).2 B.contains_terminal hqc hqs O I
+    (chartSpace B S hS X U).2 hqc hqs O I
   exact Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (coyoneda.obj (op O)) (isColimitOfPreserves R hc)) f
 

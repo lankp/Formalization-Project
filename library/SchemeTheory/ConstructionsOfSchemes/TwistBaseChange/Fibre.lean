@@ -2,40 +2,76 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistBaseChange/Fibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.Twist
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjGlue.Basic
-public import SchemeTheory.Divisors.RelativeProj
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Module.LocalizedModule.Away
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompare.SectionValue
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Basic
 
 /-!
-# Pointwise base change for a graded localization away from a degree-zero element
+# Twists and fractions under localization at an element of degree zero
 
-Let `ψ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings which exhibits `B` as a
-localization of `A` away from an element `g` of degree `0`. This file proves the *pointwise*
-consequences: the comparison of a single fibre of the twisting sheaves, and the lifting of a
-single homogeneous fraction, together with the description of the induced morphism of `Proj` as
-an open immersion onto `D₊(g)`.
+Let `ψ : 𝒜 →+*ᵍ ℬ` be a homomorphism of nonnegatively graded rings which exhibits `B` as the
+localization of `A` at an element `g` of degree zero. The comparison maps on the fibres of the
+twisting sheaves are bijective, and homogeneous fractions of `ℬ` lift to homogeneous fractions of
+`𝒜`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistBaseChange.bijective_fibreMap` and
-  `bijective_twistFibreMap`: **the fibres agree.** The comparison map
-  `DCAG.AlgebraicGeometry.ProjTwistCompare.fibreMap` on the fibres of the associated-module
-  sheaves at a pair of homogeneous primes related by `ψ` is bijective — with no hypothesis on the
-  primes at all.
-* `DCAG.AlgebraicGeometry.TwistBaseChange.exists_mem_twistGrading_mul_pow`: a homogeneous
-  element for the `n`-th twist of `ℬ` becomes, after multiplication by a power of `ψ g`, the
-  image of one for the `n`-th twist of `𝒜` *of the same twisted degree*.
-* `DCAG.AlgebraicGeometry.TwistBaseChange.exists_fraction_lift`: **the fraction lifting.** A
-  homogeneous fraction `b / s` of twisted degree `K` over `ℬ` is the `ψ`-image of a homogeneous
-  fraction `β / c` of the same twisted degree `K` over `𝒜`, with `ψ c` a unit multiple of `s`.
-* `DCAG.AlgebraicGeometry.TwistBaseChange.notMem_of_isUnit_mul` and
-  `notMem_base_of_notMem`: non-membership in an ideal is preserved by multiplying by a unit, and
-  transfers from the image of a homogeneous element to the element itself.
+* `bijective_fibreMap`: if `B` is the localization of `A` at `g`, the comparison map on the fibres
+  of the twisting sheaves is bijective at every pair of homogeneous primes related by `ψ`.
+* `exists_mem_twistGrading_mul_pow`: every element of degree `i` in the `n`-th twist of `B` becomes,
+  after multiplication by a power of `ψ g`, the image of an element of degree `i` in the `n`-th
+  twist of `A`.
+* `exists_fraction_lift`: let `b` have degree `K` in the `n`-th twist of `ℬ` and let `s ∈ ℬ K`.
+  There are `β` of degree `K` in the `n`-th twist of `𝒜` and `c ∈ 𝒜 K` such that `ψ c` is `s` times
+  a power of `ψ g` and `s * ψ β = ψ c * b`.
+* `notMem_base_of_notMem`: if the prime at `y` does not contain `ψ c`, the prime at the image of `y`
+  does not contain `c`.
 
 ## References
 
@@ -66,10 +102,9 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 
 /-! ### The fibres -/
 
-/-- **The fibres of the twisting sheaves agree.** If `ψ` exhibits `B` as a localization of `A`
-away from `g`, then the comparison map on the fibres of the associated-module sheaves at a pair
-of homogeneous primes related by `ψ` is bijective. -/
-public theorem bijective_fibreMap (ψ : 𝒜 →+*ᵍ ℬ) (x : ProjectiveSpectrum 𝒜)
+/-- If `B` is the localization of `A` at `g`, the comparison map on the fibres of the twisting
+sheaves is bijective at every pair of homogeneous primes related by `ψ`. -/
+theorem bijective_fibreMap (ψ : 𝒜 →+*ᵍ ℬ) (x : ProjectiveSpectrum 𝒜)
     (y : ProjectiveSpectrum ℬ) (h : x.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ψ)
     (g : A) [Algebra A B] (halg : (algebraMap A B : A →+* B) = ψ.toRingHom)
     [IsLocalization.Away g B] :
@@ -78,29 +113,27 @@ public theorem bijective_fibreMap (ψ : 𝒜 →+*ᵍ ℬ) (x : ProjectiveSpectr
       (y.asHomogeneousIdeal.toIdeal).comap (algebraMap A B) := by
     rw [halg]
     exact congrArg HomogeneousIdeal.toIdeal h
-  have hloc : IsLocalization.AtPrime (Localization.AtPrime y.asHomogeneousIdeal.toIdeal)
-      ((y.asHomogeneousIdeal.toIdeal).comap (algebraMap A B)) :=
-    IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
-      (Submonoid.powers g) (Localization.AtPrime y.asHomogeneousIdeal.toIdeal)
-      y.asHomogeneousIdeal.toIdeal
   have hpc : (x.asHomogeneousIdeal.toIdeal).primeCompl =
       (Ideal.comap (algebraMap A B) y.asHomogeneousIdeal.toIdeal).primeCompl :=
-    Submonoid.ext fun a =>
+    Submonoid.ext fun a ↦
       show a ∉ x.asHomogeneousIdeal.toIdeal ↔
         a ∉ Ideal.comap (algebraMap A B) y.asHomogeneousIdeal.toIdeal by rw [hIJ]
   have : IsLocalization (x.asHomogeneousIdeal.toIdeal).primeCompl
-      (Localization.AtPrime y.asHomogeneousIdeal.toIdeal) := hpc ▸ hloc
+      (Localization.AtPrime y.asHomogeneousIdeal.toIdeal) :=
+    hpc ▸ IsLocalization.isLocalization_isLocalization_atPrime_isLocalization
+      (Submonoid.powers g) (Localization.AtPrime y.asHomogeneousIdeal.toIdeal)
+      y.asHomogeneousIdeal.toIdeal
   let e := IsLocalization.algEquiv (x.asHomogeneousIdeal.toIdeal).primeCompl
     (Localization.AtPrime x.asHomogeneousIdeal.toIdeal)
     (Localization.AtPrime y.asHomogeneousIdeal.toIdeal)
   have he : Localization.localRingHom x.asHomogeneousIdeal.toIdeal
       y.asHomogeneousIdeal.toIdeal (ψ : A →+* B)
       (congrArg HomogeneousIdeal.toIdeal h) = e.toRingHom :=
-    Localization.localRingHom_unique _ _ _ _ fun a => by
+    Localization.localRingHom_unique _ _ _ _ fun a ↦ by
       refine (e.commutes a).trans ?_
       rw [IsScalarTower.algebraMap_apply A B
         (Localization.AtPrime y.asHomogeneousIdeal.toIdeal)]
-      exact congrArg _ (congrArg (fun φ : A →+* B => φ a) halg)
+      exact congrArg _ (congrArg (fun φ : A →+* B ↦ φ a) halg)
   change Function.Bijective
     (Localization.localRingHom x.asHomogeneousIdeal.toIdeal y.asHomogeneousIdeal.toIdeal
       (ψ : A →+* B) (congrArg HomogeneousIdeal.toIdeal h))
@@ -109,9 +142,9 @@ public theorem bijective_fibreMap (ψ : 𝒜 →+*ᵍ ℬ) (x : ProjectiveSpectr
 
 /-! ### Non-vanishing transfers -/
 
-/-- A homogeneous element of `𝒜` whose `ψ`-image is omitted by the prime at `y` is omitted by the
-prime at the image point. -/
-public theorem notMem_base_of_notMem (ψ : 𝒜 →+*ᵍ ℬ) {k : ℕ} {c : A} (hc : c ∈ 𝒜 k)
+/-- If the prime at `y` does not contain `ψ c`, the prime at the image of `y` does not contain `c`.
+-/
+theorem notMem_base_of_notMem (ψ : 𝒜 →+*ᵍ ℬ) {k : ℕ} {c : A} (hc : c ∈ 𝒜 k)
     (y : (mapDomain 𝒜 ℬ ψ).toScheme)
     (h : ψ c ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal) :
     c ∉ (basePoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
@@ -119,8 +152,8 @@ public theorem notMem_base_of_notMem (ψ : 𝒜 →+*ᵍ ℬ) {k : ℕ} {c : A} 
 
 /-! ### Lifting a homogeneous fraction -/
 
-/-- In a nonnegative twisted degree, a twisted homogeneous piece is a homogeneous piece of the
-ring. -/
+/-- In a nonnegative twisted degree, a twisted homogeneous piece is a homogeneous piece of the ring.
+-/
 private theorem mem_twistGrading_iff_of_nonneg (ℛ : ℕ → σ) {n i : ℤ} (hi : 0 ≤ i + n) (x : A) :
     x ∈ twistGrading (S := A) ℛ n i ↔ x ∈ ℛ (i + n).toNat := by
   simp [integerGrading, hi]
@@ -130,10 +163,9 @@ private theorem eq_zero_of_mem_twistGrading_of_neg (ℛ : ℕ → σ) {n i : ℤ
     {x : A} (hx : x ∈ twistGrading (S := A) ℛ n i) : x = 0 := by
   simpa [integerGrading, hi] using hx
 
-/-- **Lifting a homogeneous element for a twist.** An element of `B` lying in the degree-`i` piece
-of the `n`-th twist becomes, after multiplication by a power of `ψ g`, the `ψ`-image of an element
-of `A` lying in the degree-`i` piece of the `n`-th twist — the *same* `i`. -/
-public theorem exists_mem_twistGrading_mul_pow (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0)
+/-- Every element of degree `i` in the `n`-th twist of `B` becomes, after multiplication by a power
+of `ψ g`, the image of an element of degree `i` in the `n`-th twist of `A`. -/
+theorem exists_mem_twistGrading_mul_pow (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0)
     [Algebra A B] (halg : (algebraMap A B : A →+* B) = ψ.toRingHom) [IsLocalization.Away g B]
     (n i : ℤ) {b : B} (hb : b ∈ twistGrading (S := B) ℬ n i) :
     ∃ (β : A) (k : ℕ), β ∈ twistGrading (S := A) 𝒜 n i ∧ ψ β = b * ψ g ^ k := by
@@ -145,8 +177,8 @@ public theorem exists_mem_twistGrading_mul_pow (ψ : 𝒜 →+*ᵍ ℬ) {g : A} 
     exact ⟨0, 0, zero_mem _, by rw [map_zero, hb0, zero_mul]⟩
 
 omit [GradedRing ℬ] in
-/-- Multiplying by a degree-zero element does not move the degree in a twisted grading. -/
-public theorem mul_mem_twistGrading {n i : ℤ} {a x : A} (ha : a ∈ 𝒜 0)
+/-- Multiplication by an element of degree zero preserves the degree in a twist. -/
+theorem mul_mem_twistGrading {n i : ℤ} {a x : A} (ha : a ∈ 𝒜 0)
     (hx : x ∈ twistGrading (S := A) 𝒜 n i) : a * x ∈ twistGrading (S := A) 𝒜 n i := by
   by_cases hi : 0 ≤ i + n
   · rw [mem_twistGrading_iff_of_nonneg 𝒜 hi] at hx ⊢
@@ -154,12 +186,10 @@ public theorem mul_mem_twistGrading {n i : ℤ} {a x : A} (ha : a ∈ 𝒜 0)
   · rw [eq_zero_of_mem_twistGrading_of_neg 𝒜 hi hx, mul_zero]
     exact zero_mem _
 
-/-- **The fraction lifting.** A homogeneous fraction `b / s` with numerator in the degree-`K`
-piece of the `n`-th twist of `ℬ` and denominator in `ℬ K` is the `ψ`-image of a homogeneous
-fraction `β / c` with numerator in the degree-`K` piece of the `n`-th twist of `𝒜` and
-denominator in `𝒜 K`, the two being related by `s * ψ β = ψ c * b`; and `ψ c` is `s` times a
-power of `ψ g`, hence a unit multiple of `s`. -/
-public theorem exists_fraction_lift (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0) [Algebra A B]
+/-- Let `b` have degree `K` in the `n`-th twist of `ℬ` and let `s ∈ ℬ K`. There are `β` of degree
+`K` in the `n`-th twist of `𝒜` and `c ∈ 𝒜 K` such that `ψ c` is `s` times a power of `ψ g` and `s *
+ψ β = ψ c * b`. -/
+theorem exists_fraction_lift (ψ : 𝒜 →+*ᵍ ℬ) {g : A} (hg : g ∈ 𝒜 0) [Algebra A B]
     (halg : (algebraMap A B : A →+* B) = ψ.toRingHom) [IsLocalization.Away g B]
     (n : ℤ) (K : ℕ) {b s : B} (hb : b ∈ twistGrading (S := B) ℬ n (K : ℤ)) (hs : s ∈ ℬ K) :
     ∃ (β c : A) (m : ℕ), β ∈ twistGrading (S := A) 𝒜 n (K : ℤ) ∧ c ∈ 𝒜 K ∧

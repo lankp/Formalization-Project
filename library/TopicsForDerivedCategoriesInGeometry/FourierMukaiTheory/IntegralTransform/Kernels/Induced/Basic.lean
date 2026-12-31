@@ -24,8 +24,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace DCAG
 
@@ -59,6 +57,15 @@ theorem spanTransformMap_comp {M N P : D B S hS W} (w : M ⟶ N) (w' : N ⟶ P) 
   ext A
   simp [spanTransformMap_app]; rfl
 
+/-- Isomorphic kernels on a span have isomorphic transforms. -/
+@[simps]
+def spanTransformMapIso {M N : D B S hS W} (e : M ≅ N) :
+    spanTransform p q M ≅ spanTransform p q N where
+  hom := spanTransformMap p q e.hom
+  inv := spanTransformMap p q e.inv
+  hom_inv_id := by rw [← spanTransformMap_comp, e.hom_inv_id, spanTransformMap_id]
+  inv_hom_id := by rw [← spanTransformMap_comp, e.inv_hom_id, spanTransformMap_id]
+
 end Span
 
 section Over
@@ -82,14 +89,14 @@ theorem transformOverMap_app {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N)
 @[simp]
 theorem transformOverMap_id (M : D B S hS (pullback g₁ g₂)) :
     transformOverMap g₁ g₂ (𝟙 M) = 𝟙 _ :=
-  spanTransformMap_id _ _ M
+  (transformOverMap_eq g₁ g₂ _).trans (spanTransformMap_id _ _ M)
 
 /-- The transformation induced by a morphism of kernels on `Y₁ ×_Z Y₂` is compatible with
 composition: `Φ_{w ≫ w'} = Φ_w ≫ Φ_{w'}`. -/
 @[simp]
 theorem transformOverMap_comp {M N P : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) (w' : N ⟶ P) :
-    transformOverMap g₁ g₂ (w ≫ w') = transformOverMap g₁ g₂ w ≫ transformOverMap g₁ g₂ w' :=
-  spanTransformMap_comp _ _ w w'
+    transformOverMap g₁ g₂ (w ≫ w') = transformOverMap g₁ g₂ w ≫ transformOverMap g₁ g₂ w' := by
+  simp only [transformOverMap_eq, spanTransformMap_comp]
 
 variable {g₁ g₂} in
 /-- `Φ_K` maps `D^b_coh(Y₁)` to `D^b_coh(Y₂)` if and only if `Φ_K(A)` is in `D^b_coh(Y₂)` for every
@@ -130,6 +137,13 @@ theorem sectionCounit_eq {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W �
 
 variable (f : Y ⟶ S')
 
+/-- The comparison `Φ_{RΔ_*𝒪_Y}(A) ⟶ A` is that of the section `Δ` of the two projections of
+`Y ×_{S'} Y`. -/
+theorem diagCounit_eq (A : D B S hS Y) :
+    diagCounit f A = sectionCounit (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+      (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f) A :=
+  rfl
+
 /-- The comparison for the kernel `RΔ_*𝒪_Y⟦n⟧` as the composite that defines it. -/
 theorem diagShiftCounit_eq (n : ℤ) (A : D B S hS Y) :
     diagShiftCounit f n A =
@@ -138,6 +152,31 @@ theorem diagShiftCounit_eq (n : ℤ) (A : D B S hS Y) :
       (((tensor (pullback f f)).obj ((pull (pullback.fst f f)).obj A) ⋙
           push (pullback.snd f f)).commShiftIso n).hom.app (diagKernel f) ≫ (diagCounit f A)⟦n⟧' :=
   rfl
+
+/-- An isomorphism `κ : Φ_N ≅ Φ_{K_m} Φ_{K_n}` is the identification of the composite if and only if
+its four components are those of the projections of the kernels, for every object of `D^b_coh`. -/
+theorem isDiagCompositeIso_iff {f : Y ⟶ S'} {n m : ℤ} (hnm : n + m = 0)
+    {hN : preservesDbCoh f f (diagCompositeKernel f n m)}
+    {hn : preservesDbCoh f f (diagSumKernel f n)} {hm : preservesDbCoh f f (diagSumKernel f m)}
+    (κ : transformDb hN ≅ transformDb hn ⋙ transformDb hm) :
+    IsDiagCompositeIso f hnm κ ↔
+    ∀ A : (DbCoh Y).FullSubcategory,
+      let C : D B S hS Y := (transformOver f f (diagSumKernel f n)).obj A.obj
+      let k : (transformOver f f (diagCompositeKernel f n m)).obj A.obj ⟶
+        (transformOver f f (diagSumKernel f m)).obj C := (κ.hom.app A).hom
+      let a : C ⟶ A.obj := (transformOverMap f f biprod.fst).app A.obj ≫ diagCounit f A.obj
+      let b : C ⟶ A.obj⟦n⟧ :=
+        (transformOverMap f f biprod.snd).app A.obj ≫ diagShiftCounit f n A.obj
+      k ≫ (transformOverMap f f biprod.fst).app C ≫ diagCounit f C ≫ a =
+          (transformOverMap f f (biprod.fst ≫ biprod.fst)).app A.obj ≫ diagCounit f A.obj ∧
+        k ≫ (transformOverMap f f biprod.fst).app C ≫ diagCounit f C ≫ b =
+          (transformOverMap f f (biprod.fst ≫ biprod.snd)).app A.obj ≫ diagShiftCounit f n A.obj ∧
+        k ≫ (transformOverMap f f biprod.snd).app C ≫ diagShiftCounit f m C ≫ a⟦m⟧' =
+          (transformOverMap f f (biprod.snd ≫ biprod.fst)).app A.obj ≫ diagShiftCounit f m A.obj ∧
+        k ≫ (transformOverMap f f biprod.snd).app C ≫ diagShiftCounit f m C ≫ b⟦m⟧' ≫
+            (shiftFunctorCompIsoId (D B S hS Y) n m hnm).hom.app A.obj =
+          (transformOverMap f f (biprod.snd ≫ biprod.snd)).app A.obj ≫ diagCounit f A.obj :=
+  .rfl
 
 end Diagonal
 

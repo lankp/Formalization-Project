@@ -2,29 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SpaceDerivedCategory.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedCoheratorGlobalSections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelianSmallEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSeparator
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerreUnconditional
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleGlobalSections
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
+public import Preliminaries.DerivedCategories.DerivedCategory.PostcomposedTotalRightDerived
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!
 # The derived category of `𝒪_X`-modules on an algebraic space, at the standard model
 
-For an algebraic space `X` over a scheme `S` of a big fppf site `B`, this module names the
-unbounded derived category `D(𝒪_X)` of the `𝒪_X`-modules on the small étale site of `X`, at the
-module universe `u` of the structure rings, **at the standard model**
-`CategoryTheory.HasDerivedCategory.standard` (morphisms in `Type (u + 1)`), together with its
-localization, cohomology and single-degree functors and the subcategory `D_QCoh(𝒪_X)`.
+For an algebraic space `X` over a scheme `S` of a big fppf site `B`, the unbounded derived category
+`D(𝒪_X)` of the `𝒪_X`-modules on the small étale site of `X`, at the module universe `u` of the
+structure rings, **at the standard model** `CategoryTheory.HasDerivedCategory.standard` (morphisms
+in `Type (u + 1)`), with its cohomology and single-degree functors and the subcategory
+`D_QCoh(𝒪_X)`.
 
 ## Main definitions
 
 * `AlgebraicGeometry.Space.spaceHasDerivedCategory X`: the standard model, as a term.
 * `AlgebraicGeometry.Space.spaceDerivedCategory X`: `D(𝒪_X)` at that model.
-* `AlgebraicGeometry.Space.spaceDerivedQ`, `…spaceDerivedHomology`, `…spaceDerivedSingle`: the
-  localization functor, the cohomology functors and the single-degree functors at that model.
+* `AlgebraicGeometry.Space.spaceDerivedHomology` and `AlgebraicGeometry.Space.spaceDerivedSingle`:
+  the cohomology functors and the single-degree functors at that model.
 * `AlgebraicGeometry.Space.spaceQuasicoherentProp X`: `D_QCoh(𝒪_X)` as a property of the objects
   of `spaceDerivedCategory X`, with its triangulated structure
   `AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp`.
@@ -85,7 +98,7 @@ instance additive_shiftFunctor_spaceDerivedCategory (X : AlgebraicSpaces B S hS)
     (spaceHasDerivedCategory B S hS X) n
 
 /-- `D(𝒪_X)` is pretriangulated. -/
-instance pretriangulated_spaceDerivedCategory (X : AlgebraicSpaces B S hS) :
+instance pretriangulatedSpaceDerivedCategory (X : AlgebraicSpaces B S hS) :
     Pretriangulated (spaceDerivedCategory B S hS X) :=
   @DerivedCategory.instPretriangulated _ _ (modulesAbelianSmallEtale B S hS X.1 X.2)
     (spaceHasDerivedCategory B S hS X)
@@ -99,11 +112,10 @@ instance isTriangulated_spaceDerivedCategory (X : AlgebraicSpaces B S hS) :
 /-- `D_QCoh(𝒪_X)` is closed under isomorphisms in `D(𝒪_X)`. -/
 instance isClosedUnderIsomorphisms_spaceQuasicoherentProp (X : AlgebraicSpaces B S hS) :
     (spaceQuasicoherentProp B S hS X).IsClosedUnderIsomorphisms :=
-  ⟨fun e h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
+  ⟨fun e h n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((spaceDerivedHomology B S hS X n).mapIso e) (h n)⟩
 
-/-- `D_QCoh(𝒪_X)` is a triangulated subcategory of `D(𝒪_X)`: quasi-coherence is a weak Serre
-class. -/
+/-- `D_QCoh(𝒪_X)` is a triangulated subcategory of `D(𝒪_X)`. -/
 instance isTriangulated_spaceQuasicoherentProp (X : AlgebraicSpaces B S hS) :
     (spaceQuasicoherentProp B S hS X).IsTriangulated :=
   @DerivedCategoryB.derivedCategoryB_isTriangulated _ _

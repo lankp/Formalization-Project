@@ -2,52 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Compactification/NagataInputs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Topology.Constructible
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.ConstructionsOfSchemes.RestrictIso
+public import SchemeTheory.Descent.Etale.FpqcDescentApplication.OpenImmersion
+public import SchemeTheory.Divisors.AdmissibleDominating
+public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
 public import SchemeTheory.MoreOnFlatness.Blowup.DominatedByBlowup
-public import SchemeTheory.Divisors.IsomorphismOffCenter.Basic
-public import SchemeTheory.Divisors.ReesAlgebra.Proper
-public import SchemeTheory.MoreOnFlatness.BlowingUp.FiniteTypeIdealSheaf
 public import SchemeTheory.MoreOnFlatness.MoreMorphisms.AlmostBlowUp.IsomorphismAwayFromCenter
 public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.SectionGraphClosure
-public import SchemeTheory.Divisors.AlgebraicGeometry.StrictTransform.Basic
-public import SchemeTheory.ConstructionsOfSchemes.RestrictIso
 
 /-!
-# Inputs for the construction of compactifications
-
-Small facts shared by the steps of Nagata's compactification theorem: that a morphism which is
-an isomorphism over an open stays one after base change and over the inverse image of that
-open, that an admissible blowup is proper and an isomorphism over the open it is admissible
-for, and two separation statements in a spectral space.
+# Admissible blowups and isomorphisms over an open
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_morphismRestrict_pullback_snd_preimage`: base change preserves being
-  an isomorphism over an open.
-* `AlgebraicGeometry.isProper_of_isAdmissibleBlowup` and
-  `AlgebraicGeometry.isIso_morphismRestrict_of_isAdmissibleBlowup`: an admissible blowup is
-  proper, and an isomorphism over the open it is admissible for.
-* `AlgebraicGeometry.isCompact_preimage_of_isIso_morphismRestrict`: the inverse image of a
-  quasi-compact open under a morphism which is an isomorphism over it is quasi-compact.
-* `AlgebraicGeometry.supportedSectionsIdeal_eq_ker` and
-  `AlgebraicGeometry.strictTransform_ideal_eq_ker`: the ideal of sections supported on a closed
-  set, and the defining ideal of a strict transform, as kernel ideals of open inclusions.
-* `DCAG.Compactification.exists_isOpen_isCompact_between`: in a prespectral quasi-separated
-  space a compact set inside an open set is inside a quasi-compact open subset of it.
-* `DCAG.Compactification.exists_disjoint_isClosed_isConstructible_superset`: two disjoint
-  closed subsets of a quasi-compact prespectral quasi-separated space are separated by disjoint
-  closed constructible sets with quasi-compact open complements.
-
-## Implementation notes
-
-The properness of an admissible blowup goes through
-`AlgebraicGeometry.isProper_blowUpToBase_of_fg`, which needs the centre to be of finite type;
-the centre of an admissible blowup is finitely presented as a closed subscheme, and
-`AlgebraicGeometry.finitePresentation_subschemeι_iff_isFiniteType` converts.
+* `AlgebraicGeometry.isProper_of_isAdmissibleBlowup`,
+  `AlgebraicGeometry.isIso_morphismRestrict_of_isAdmissibleBlowup`: a `U`-admissible blowup is
+  proper and an isomorphism over `U`.
+* `AlgebraicGeometry.isOpenImmersion_lift_admissibleBlowup`: an open immersion to `X` with image in
+  `U` lifts to open immersions to the `U`-admissible blowups of `X`.
+* `AlgebraicGeometry.strictTransform_ideal_eq_ker`: the ideal of a strict transform is the kernel of
+  the inclusion of the complement of the exceptional divisor.
+* `DCAG.Compactification.exists_disjoint_isClosed_isConstructible_superset`: disjoint closed subsets
+  of a quasi-compact and quasi-separated scheme lie in disjoint closed constructible subsets.
 
 ## References
 
@@ -63,36 +46,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The second projection of an iterated pullback is an isomorphism iff the second projection of
-the pullback along the composite is. -/
-private theorem isIso_pullback_snd_pullback_snd_iff {A T U Y : Scheme.{u}} (q : A ⟶ Y)
-    (g : T ⟶ U) (h : U ⟶ Y) :
-    IsIso (pullback.snd (pullback.snd q h) g) ↔ IsIso (pullback.snd q (g ≫ h)) := by
-  rw [← isIso_comp_left_iff (pullbackLeftPullbackSndIso q h g).hom,
-    pullbackLeftPullbackSndIso_hom_snd]
-
-/-- The base change of a morphism which is an isomorphism over an open of its target is an
-isomorphism over the inverse image of that open. -/
-theorem isIso_morphismRestrict_pullback_snd_preimage {A T Y : Scheme.{u}} (q : A ⟶ Y)
-    (b : T ⟶ Y) (W : Y.Opens) [IsIso (q ∣_ W)] :
-    IsIso (pullback.snd q b ∣_ (b ⁻¹ᵁ W)) := by
-  have hq : IsIso (pullback.snd q W.ι) :=
-    (isIso_morphismRestrict_iff_isIso_pullback_snd q W).1 inferInstance
-  have htarget := (isIso_pullback_snd_pullback_snd_iff q (b ∣_ W) W.ι).1 inferInstance
-  rw [morphismRestrict_ι b W] at htarget
-  exact (isIso_morphismRestrict_iff_isIso_pullback_snd (pullback.snd q b) (b ⁻¹ᵁ W)).2
-    ((isIso_pullback_snd_pullback_snd_iff q (b ⁻¹ᵁ W).ι b).2 htarget)
-
-/-- An admissible blowup is proper: its centre is finitely presented as a closed subscheme,
-hence of finite type, and the blowup in a centre of finite type is proper. -/
+/-- An admissible blowup is proper. -/
 theorem isProper_of_isAdmissibleBlowup {X X' : Scheme.{u}} (U : X.Opens) (b : X' ⟶ X)
     (hb : DCAG.Blowup.IsAdmissibleBlowup U b) : IsProper b := by
   obtain ⟨I, hI, -, e, he⟩ := hb
   exact DCAG.Blowup.IsAdmissibleBlowup.isProper_of_fg e he
     ((finitePresentation_subschemeι_iff_isFiniteType I).mp hI)
 
-/-- An admissible blowup is an isomorphism over the open it is admissible for: its centre is
-supported away from that open, and a blowup is an isomorphism off the support of its centre. -/
+/-- A `U`-admissible blowup is an isomorphism over `U`. -/
 theorem isIso_morphismRestrict_of_isAdmissibleBlowup {X X' : Scheme.{u}} (U : X.Opens)
     (b : X' ⟶ X) (hb : DCAG.Blowup.IsAdmissibleBlowup U b) : IsIso (b ∣_ U) := by
   obtain ⟨I, -, hdisj, e, he⟩ := hb
@@ -103,8 +64,8 @@ theorem isIso_morphismRestrict_of_isAdmissibleBlowup {X X' : Scheme.{u}} (U : X.
   rw [← he, morphismRestrict_comp]
   exact IsIso.comp_isIso' h' h
 
-/-- The inverse image of a quasi-compact open under a morphism which is an isomorphism over it
-is quasi-compact. -/
+/-- If `b` is an isomorphism over the quasi-compact open `U`, then the inverse image of `U` is
+quasi-compact. -/
 theorem isCompact_preimage_of_isIso_morphismRestrict {X Y : Scheme.{u}} (b : X ⟶ Y)
     (U : Y.Opens) (hU : IsCompact (U : Set Y)) [IsIso (b ∣_ U)] :
     IsCompact ((b ⁻¹ᵁ U : X.Opens) : Set X) := by
@@ -112,8 +73,27 @@ theorem isCompact_preimage_of_isIso_morphismRestrict {X Y : Scheme.{u}} (b : X �
   have : CompactSpace (b ⁻¹ᵁ U).toScheme := (b ∣_ U).homeomorph.symm.compactSpace
   exact isCompact_iff_compactSpace.mpr this
 
-/-- The ideal of sections supported on a closed set is the kernel ideal of the inclusion of its
-open complement. -/
+/-- An open immersion `u : U ⟶ X` lifts to open immersions to the blowups of `X` that are admissible
+for the image of `u`. -/
+theorem isOpenImmersion_lift_admissibleBlowup {U X X' : Scheme.{u}} (u : U ⟶ X)
+    [IsOpenImmersion u] (b : X' ⟶ X) (v : U ⟶ X')
+    (hb : DCAG.Blowup.IsAdmissibleBlowup u.opensRange b) (hvb : v ≫ b = u) :
+    IsOpenImmersion v := by
+  have hrange : Set.range v.base ⊆ Set.range (b ⁻¹ᵁ u.opensRange).ι.base := by
+    rintro _ ⟨x, rfl⟩
+    exact ⟨⟨v x, x, (congrArg (fun k : U ⟶ X ↦ k x) hvb).symm⟩, rfl⟩
+  let l : U ⟶ (b ⁻¹ᵁ u.opensRange).toScheme := IsOpenImmersion.lift _ v hrange
+  have hl : l ≫ (b ⁻¹ᵁ u.opensRange).ι = v := IsOpenImmersion.lift_fac _ _ _
+  have := isIso_morphismRestrict_of_isAdmissibleBlowup u.opensRange b hb
+  have h : IsOpenImmersion ((l ≫ (b ∣_ u.opensRange)) ≫ u.opensRange.ι) := by
+    rwa [Category.assoc, morphismRestrict_ι, ← Category.assoc, hl, hvb]
+  have := IsOpenImmersion.of_comp (l ≫ (b ∣_ u.opensRange)) u.opensRange.ι
+  have := IsOpenImmersion.of_comp l (b ∣_ u.opensRange)
+  rw [← hl]
+  infer_instance
+
+/-- The ideal of the functions supported on a closed set is the kernel of the inclusion of the
+complement. -/
 theorem supportedSectionsIdeal_eq_ker {X : Scheme.{u}} (Z : Set X) (hZ : IsClosed Z) :
     supportedSectionsIdeal Z =
       (Scheme.Opens.ι (⟨Zᶜ, hZ.isOpen_compl⟩ : X.Opens)).ker := by
@@ -126,8 +106,8 @@ theorem supportedSectionsIdeal_eq_ker {X : Scheme.{u}} (Z : Set X) (hZ : IsClose
     rw [restrict_isIso_iff_comap_bot, ← le_bot_iff,
       ← Scheme.IdealSheafData.le_map_iff_comap_le, Scheme.IdealSheafData.map_bot]
 
-/-- The defining ideal of the strict transform is the kernel ideal of the inclusion of the
-complement of the inverse image of the exceptional divisor. -/
+/-- The ideal of the strict transform is the kernel of the inclusion of the complement of the
+inverse image of the exceptional divisor. -/
 theorem strictTransform_ideal_eq_ker {X S : Scheme.{u}} (f : X ⟶ S)
     (I : S.IdealSheafData) :
     DCAG.StrictTransform.ideal f (blowUpToBase I) (exceptionalIdeal I) =
@@ -144,17 +124,8 @@ end AlgebraicGeometry
 
 namespace DCAG.Compactification
 
-/-- A quasi-compact open subset of a quasi-separated space is constructible. -/
-theorem isConstructible_of_isOpen_of_isCompact {Z : Type u} [TopologicalSpace Z]
-    [QuasiSeparatedSpace Z] {A : Set Z} (hAopen : IsOpen A) (hAcompact : IsCompact A) :
-    Topology.IsConstructible A := by
-  have hAretro : IsRetrocompact A :=
-    fun _ hUcompact hUopen ↦ hAcompact.inter_of_isOpen hUcompact hAopen hUopen
-  exact hAretro.isConstructible hAopen
-
-/-- In a prespectral space a compact subset of an open subset is contained in a quasi-compact
-open subset of it: cover the compact set by basic quasi-compact opens inside the open set and
-take a finite subcover. -/
+/-- In a prespectral space a compact subset of an open `O` lies in a quasi-compact open subset of
+`O`. -/
 theorem exists_isOpen_isCompact_between {Z : Type u} [TopologicalSpace Z] [PrespectralSpace Z]
     {A O : Set Z} (hAcompact : IsCompact A) (hOopen : IsOpen O) (hAO : A ⊆ O) :
     ∃ K : Set Z, IsOpen K ∧ IsCompact K ∧ A ⊆ K ∧ K ⊆ O := by
@@ -165,10 +136,8 @@ theorem exists_isOpen_isCompact_between {Z : Type u} [TopologicalSpace Z] [Presp
   exact ⟨⋃ a ∈ s, B a, isOpen_biUnion fun a _ ↦ (hB a).1,
     s.isCompact_biUnion fun a _ ↦ (hB a).2, hs, Set.iUnion₂_subset fun a _ ↦ hBO a⟩
 
-/-- Two disjoint closed subsets of a quasi-compact prespectral quasi-separated space are
-contained in disjoint closed constructible subsets whose complements are quasi-compact open:
-thicken the second to a quasi-compact open avoiding the first, and then the complement of that
-open to a quasi-compact open avoiding the second. -/
+/-- Disjoint closed subsets of a quasi-compact, quasi-separated and prespectral space lie in
+disjoint closed constructible subsets. -/
 theorem exists_disjoint_isClosed_isConstructible_superset {Z : Type u} [TopologicalSpace Z]
     [CompactSpace Z] [PrespectralSpace Z] [QuasiSeparatedSpace Z]
     (A B : Set Z) (hAclosed : IsClosed A) (hBclosed : IsClosed B) (hdisj : Disjoint A B) :
@@ -185,10 +154,8 @@ theorem exists_disjoint_isClosed_isConstructible_superset {Z : Type u} [Topologi
     exists_isOpen_isCompact_between hA'closed.isCompact hBclosed.isOpen_compl hA'inBcomp
   exact ⟨Uᶜ, U'ᶜ, hA'A, fun x hxB hxU' => hU'Bcomp hxU' hxB, hA'closed,
     hU'open.isClosed_compl,
-    (isConstructible_of_isOpen_of_isCompact hUopen hUcompact).compl,
-    (isConstructible_of_isOpen_of_isCompact hU'open hU'compact).compl,
+    (hUcompact.isConstructible hUopen).compl,
+    (hU'compact.isConstructible hU'open).compl,
     Set.disjoint_left.mpr fun x hxA' hxB' => hxB' (hA'U' hxA')⟩
 
 end DCAG.Compactification
-
-end

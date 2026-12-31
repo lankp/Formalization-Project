@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeModulePushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -11,28 +12,20 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Relocalize
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackModuleRestrictionSquare
 
 /-!
-# Direct images of modules on algebraic spaces under relocalization
+# Direct images of modules and change of the base scheme
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `f : X ⟶ Y` a morphism of algebraic spaces
-over `T`, with lower-shriek extension `Λ f : Λ X ⟶ Λ Y` over `S`. Through the equivalences of
-module categories `E_X`, `E_Y` of `AlgebraicGeometry.Space.relocalizeModulesEquivalence`, the
-direct image of modules along `Λ f` is the direct image along `f`.
+Let $T \to S$ be a morphism of schemes and $f \colon X \to Y$ a morphism of algebraic spaces over
+$T$, with $\Lambda f$ the same morphism over $S$. Under the equivalences of the modules on $X$ and
+on $\Lambda X$, the direct images of modules along $f$ and $\Lambda f$ agree.
 
-The direct images of sheaves of sets correspond by
-`AlgebraicGeometry.Space.relocalizeDirectImageRanIso`; what remains is that the structure maps
-`f♯` and `(Λ f)♯` of Stacks 03G8 correspond. Both are computed chart by chart: a regular function
-on a chart `V` of `Y` goes to its pullbacks along the morphisms of schemes from the charts of `X`
-above `X ×_Y V`, and the relocalized charts of `Λ X` above `Λ X ×_{Λ Y} V` have the same
-underlying morphisms of schemes.
+## Main definitions
 
-## Main results
+* `AlgebraicGeometry.Space.relocalizeModulePushforwardIso`: this isomorphism.
 
-* `AlgebraicGeometry.Space.chartBaseChangeMap_relocalizeChartIndex`: the chart morphisms of
-  `Λ f` are those of `f`.
-* `AlgebraicGeometry.Space.relocalizeDirectImageRanIso_structureSharpRan`: the structure maps
-  correspond.
-* `AlgebraicGeometry.Space.relocalizeModulePushforwardIso`:
-  `(Λ f)_* ⋙ E_Y⁻¹ ≅ E_X⁻¹ ⋙ f_*`.
+## References
+
+* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
+* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
 @[expose] public noncomputable section
@@ -46,10 +39,10 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS) {X Y : AlgebraicSpaces B T hT} (f : X ⟶ Y)
 
-/-! ### Chart projections of the relocalized direct image -/
+/-! ### Sections over étale charts -/
 
-/-- An étale chart of `X` above `X ×_Y V` gives an étale chart of `Λ X` above
-`Λ X ×_{Λ Y} V`, where `V` is read as a chart of `Λ Y`. -/
+/-- An étale chart of $X$ over $X \times_Y V$ as an étale chart of $\Lambda X$ over $\Lambda X
+\times_{\Lambda Y} V$. -/
 abbrev relocalizeChartIndex (V : SmallEtale B T hT Y.1)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op) :
     StructuredArrow (op (chartBaseChange B S hS (relocalizeHom B hT hS g f)
@@ -58,9 +51,8 @@ abbrev relocalizeChartIndex (V : SmallEtale B T hT Y.1)
   (StructuredArrow.map ((NatIso.op (relocalizeChartBaseChangeIso B hT hS g f)).symm.hom.app
       (op V))).obj ((relocalizeRanIndex B hT hS g X (chartBaseChange B T hT f V)).obj j)
 
-/-- The chart projections of the relocalized direct image: projecting the comparison
-`AlgebraicGeometry.Space.relocalizeDirectImageRanIso` to a chart of `X` above `X ×_Y V` is
-projecting to the corresponding chart of `Λ X`. -/
+/-- The isomorphism of the direct images along $f$ and $\Lambda f$ commutes with the restrictions to
+the étale charts over $X \times_Y V$. -/
 theorem relocalizeDirectImageRanIso_hom_π
     (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u))
     (V : SmallEtale B T hT Y.1)
@@ -84,8 +76,8 @@ theorem relocalizeDirectImageRanIso_hom_π
   rw [h₁, ranChartCone_π_apply]
   refine (congrArg (((comparisonFunctor B T hT X).op.ranCounit.app
     ((SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙ G.obj)).app j.right)
-      (typeHom_congr_apply hnat _).symm).trans ?_
-  refine (typeHom_congr_apply hfac _).trans ?_
+      (CategoryTheory.types_congr_hom hnat _).symm).trans ?_
+  refine (CategoryTheory.types_congr_hom hfac _).trans ?_
   simp only [relocalizeRanCounit, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
     types_comp_apply, types_id_apply, Functor.comp_map]
@@ -96,14 +88,15 @@ theorem relocalizeDirectImageRanIso_hom_π
       (NatIso.op (relocalizeChartBaseChangeIso B hT hS g f)).symm.hom.app (op V) ≫
         (relocalizeSpacesEtale B hT hS g X).op.map j.hom ≫
           (relocalizeComparisonOpIso B hT hS g X).hom.app j.right := rfl
-  rw [hm]
+  refine Eq.trans ?_ (congrArg (fun k ↦ ((comparisonFunctor B S hS
+    (relocalizeSpace B hT hS g X)).op.ran.obj G.obj).map k a) hm.symm)
   simp only [Functor.map_comp]
-  rfl
+  exact (types_comp_apply _ _ _).symm
 
-/-! ### The chart morphisms under relocalization -/
+/-! ### Structure maps -/
 
-/-- The Beck–Chevalley comparison of base changes commutes with the cartesian projections:
-`Λ (X ×_Y W) ≅ Λ X ×_{Λ Y} Λ W` followed by the projection to `Λ W` is `Λ` of the projection. -/
+/-- The isomorphism $\Lambda(X \times_Y W) \cong \Lambda X \times_{\Lambda Y} \Lambda W$ commutes
+with the projections to $\Lambda W$. -/
 theorem relocalizeSpacesEtaleBaseChangeIso_hom_projection (W : SpacesEtale B T hT Y) :
     (SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeSpacesEtaleBaseChangeIso B hT hS g f).hom.app W) ≫
@@ -113,9 +106,8 @@ theorem relocalizeSpacesEtaleBaseChangeIso_hom_projection (W : SpacesEtale B T h
         ((spacesBaseChange B T hT f).projection.app W) :=
   PreservesPullback.iso_hom_fst (relocalizeSpacesFunctor B hT hS g) W.1.hom f
 
-/-- The inverse of `AlgebraicGeometry.Space.relocalizeChartBaseChangeIso` followed by the
-cartesian projection to the chart of `Λ Y` is `Λ` of the cartesian projection, read through the
-comparison of representable presheaves. -/
+/-- For an étale chart $V$ of $Y$, the isomorphism $\Lambda(X \times_Y V) \cong \Lambda X
+\times_{\Lambda Y} V$ commutes with the projections to $V$. -/
 theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.1) :
     ((SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map
         ((relocalizeChartBaseChangeIso B hT hS g f).inv.app V)).hom ≫
@@ -150,11 +142,10 @@ theorem relocalizeChartBaseChangeIso_inv_projection (V : SmallEtale B T hT Y.1) 
     ((spacesBaseChange B S hS (relocalizeHom B hT hS g f)).functor ⋙
       SpacesEtale.toSpaces B S hS (relocalizeSpace B hT hS g X)).map _ ≫ _).hom = _
   rw [h₂, ← Category.assoc, relocalizeSpacesEtaleBaseChangeIso_hom_projection]
-  rfl
+  exact ObjectProperty.FullSubcategory.comp_hom (P := IsAlgebraicSpace B S hS) _ _
 
-/-- **The chart morphisms of `Λ f` are those of `f`**: the morphism from a relocalized chart of
-`X` to the chart `V` of `Λ Y` induced through `Λ X ×_{Λ Y} V` is `Λ` of the morphism induced
-through `X ×_Y V`. -/
+/-- The morphism to $V$ from an étale chart of $\Lambda X$ over $\Lambda X \times_{\Lambda Y} V$ is
+that for $X \times_Y V$, over $S$. -/
 theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op) :
     chartBaseChangeMap B S hS (relocalizeHom B hT hS g f)
@@ -180,8 +171,8 @@ theorem chartBaseChangeMap_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
     (OverShriek.relocalizePresheafFunctor g) ((SpacesEtale.toSpaces B T hT X).map j.hom.unop).hom
     ((spacesBaseChange B T hT f).projection.app ((comparisonFunctor B T hT Y).obj V)).hom).symm)
 
-/-- Pullback of regular functions from a chart of `Λ Y` to a relocalized chart of `Λ X` is the
-pullback for `f`: the chart morphisms are the same morphisms of schemes. -/
+/-- The pullbacks of functions from $V$ to an étale chart of $X$ over $X \times_Y V$ for $f$ and
+$\Lambda f$ agree. -/
 theorem chartPullback_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
     (j : StructuredArrow (op (chartBaseChange B T hT f V)) (comparisonFunctor B T hT X).op)
     (x : ToType ((structureRingSheaf B T hT Y).obj.obj (op V))) :
@@ -189,13 +180,11 @@ theorem chartPullback_relocalizeChartIndex (V : SmallEtale B T hT Y.1)
         ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V)
         (relocalizeChartIndex B hT hS g f V j) x =
       chartPullback B T hT f V j x := by
-  unfold chartPullback
-  rw [chartBaseChangeMap_relocalizeChartIndex]
-  rfl
+  exact ConcreteCategory.congr_hom (congrArg (fun k ↦ (forget CommRingCat.{u}).map
+    (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op))
+    (chartBaseChangeMap_relocalizeChartIndex B hT hS g f V j)) x
 
-/-- **The structure maps of `f` and `Λ f` agree under relocalization**: restricted along `e_Y`
-and read through the comparison of direct images, the structure map `(Λ f)♯` is `f♯`, both in
-their right Kan extension form and on underlying sheaves of sets. -/
+/-- The structure maps of $f$ and $\Lambda f$ agree, on sheaves of sets. -/
 theorem relocalizeDirectImageRanIso_structureSharpRan :
     (relocalizeSheafRestriction B hT hS g Y).map
         ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
@@ -206,7 +195,7 @@ theorem relocalizeDirectImageRanIso_structureSharpRan :
       (structureSharpRan B T hT f) := by
   apply Sheaf.hom_ext
   ext V x
-  refine chartProjection_ext B T hT f V.unop (fun j => ?_)
+  refine chartProjection_ext B T hT f V.unop (fun j ↦ ?_)
   refine Eq.trans ?_ (chartProjection_structureMapApp B T hT f V.unop j x).symm
   refine (chartProjection_app_apply B T hT f V.unop j _).trans ?_
   refine (relocalizeDirectImageRanIso_hom_π B hT hS g f
@@ -219,19 +208,18 @@ theorem relocalizeDirectImageRanIso_structureSharpRan :
 
 /-! ### The direct image of modules -/
 
-/-- The direct image of small étale sheaves of sets along `Λ f` preserves finite products. -/
+/-- The direct image of sheaves of sets along $\Lambda f$ preserves finite products. -/
 instance preservesFiniteProducts_smallEtaleDirectImage_relocalizeHom :
     PreservesFiniteProducts (smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f)) :=
   smallEtaleDirectImage_preservesFiniteProducts B S hS _
 
-/-- The right Kan extension form of the direct image of small étale sheaves of sets along `Λ f`
-preserves finite products. -/
+/-- The direct image of sheaves of sets along $\Lambda f$, defined by right Kan extension, preserves
+finite products. -/
 instance preservesFiniteProducts_smallEtaleDirectImageRan_relocalizeHom :
     PreservesFiniteProducts (smallEtaleDirectImageRan B S hS (relocalizeHom B hT hS g f)) :=
   smallEtaleDirectImageRan_preservesFiniteProducts B S hS _
 
-/-- **Direct images of sheaves of sets commute with relocalization**, for the direct image
-`AlgebraicGeometry.Space.smallEtaleDirectImage` itself: `e_Y^* ∘ (Λ f)_* ≅ f_* ∘ e_X^*`. -/
+/-- The direct images of sheaves of sets along $f$ and $\Lambda f$ agree. -/
 def relocalizeDirectImageIso :
     smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f) ⋙
         relocalizeSheafRestriction B hT hS g Y ≅
@@ -241,8 +229,8 @@ def relocalizeDirectImageIso :
     Functor.isoWhiskerLeft _ (smallEtaleDirectImageRanIso B T hT f).symm
 
 open DCAG.Sheaves.ToposPullback in
-/-- The comparison of the transported structure sheaves of rings induced by
-`AlgebraicGeometry.Space.relocalizeDirectImageIso`. -/
+/-- The isomorphism of the direct images of the structure sheaf along $f$ and $\Lambda f$, as a
+morphism of sheaves of rings. -/
 abbrev relocalizeDirectImageRingMap :
     pullbackRingSheaf (SmallEtale.topology B T hT Y.1)
         (smallEtaleDirectImage B S hS (relocalizeHom B hT hS g f) ⋙
@@ -256,9 +244,8 @@ abbrev relocalizeDirectImageRingMap :
     (relocalizeDirectImageIso B hT hS g f).hom
 
 open DCAG.Sheaves.ToposPullback in
-/-- The structure map `f♯` read with source the restricted structure sheaf of `Λ Y` and target
-the direct image of the restricted structure sheaf of `Λ X`; these are the structure sheaves of
-`Y` and `X` on the nose. -/
+/-- The structure map of $f$ as a morphism of the restricted structure sheaves of $\Lambda Y$ and
+$\Lambda X$. -/
 abbrev relocalizeStructureSharp :
     ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.sheafPushforwardContinuous RingCat.{u}
         (SmallEtale.topology B T hT Y.1)
@@ -272,8 +259,7 @@ abbrev relocalizeStructureSharp :
   structureSharp B T hT f
 
 open DCAG.Sheaves.ToposPullback in
-/-- **The structure maps of `f` and `Λ f` correspond under relocalization**, as morphisms into
-the direct image of the structure sheaf of `Λ X` read on the small étale site of `Y`. -/
+/-- The structure maps of $f$ and $\Lambda f$ agree, as morphisms of sheaves of rings on $Y$. -/
 theorem squareRingMapLeft_structureSharp :
     squareRingMapLeft (SmallEtale.topology B T hT Y.1)
         (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1)
@@ -291,54 +277,32 @@ theorem squareRingMapLeft_structureSharp :
         (smallEtaleDirectImage B T hT f)
         (structureRingSheaf B S hS (relocalizeSpace B hT hS g X))
         (relocalizeStructureSharp B hT hS g f) := by
+  let G := structureSetSheaf B S hS (relocalizeSpace B hT hS g X)
+  let r := relocalizeSheafRestriction B hT hS g Y
   apply (sheafCompose (SmallEtale.topology B T hT Y.1) (forget RingCat.{u})).map_injective
   rw [Functor.map_comp, ringSheafMap_squareRingMapLeft, ringSheafMap_squareRingMapRight,
     ringSheafMap_pullbackRingSheafMapOfNatTrans]
-  change (relocalizeSheafRestriction B hT hS g Y).map
-      ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
+  change r.map ((sheafCompose (SmallEtale.topology B S hS (relocalizeSpace B hT hS g Y).1)
         (forget RingCat.{u})).map (structureSharpRan B S hS (relocalizeHom B hT hS g f))) ≫
-      (relocalizeSheafRestriction B hT hS g Y).map
-        ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).inv.app
-          (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) ≫
-      (relocalizeSheafRestriction B hT hS g Y).map
-          ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).hom.app
-            (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) ≫
-        (relocalizeDirectImageRanIso B hT hS g f).hom.app
-            (structureSetSheaf B S hS (relocalizeSpace B hT hS g X)) ≫
+      r.map ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).inv.app G) ≫
+        r.map ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).hom.app G) ≫
+        (relocalizeDirectImageRanIso B hT hS g f).hom.app G ≫
           (smallEtaleDirectImageRanIso B T hT f).inv.app
-            ((relocalizeSheafRestriction B hT hS g X).obj
-              (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) =
+            ((relocalizeSheafRestriction B hT hS g X).obj G) =
     (sheafCompose (SmallEtale.topology B T hT Y.1) (forget RingCat.{u})).map
         (structureSharpRan B T hT f) ≫
       (smallEtaleDirectImageRanIso B T hT f).inv.app
-        ((relocalizeSheafRestriction B hT hS g X).obj
-          (structureSetSheaf B S hS (relocalizeSpace B hT hS g X)))
-  have hcancel : (relocalizeSheafRestriction B hT hS g Y).map
-        ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).inv.app
-          (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) ≫
-      (relocalizeSheafRestriction B hT hS g Y).map
-          ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).hom.app
-            (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) ≫
-        (relocalizeDirectImageRanIso B hT hS g f).hom.app
-            (structureSetSheaf B S hS (relocalizeSpace B hT hS g X)) ≫
-          (smallEtaleDirectImageRanIso B T hT f).inv.app
-            ((relocalizeSheafRestriction B hT hS g X).obj
-              (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) =
-      (relocalizeDirectImageRanIso B hT hS g f).hom.app
-            (structureSetSheaf B S hS (relocalizeSpace B hT hS g X)) ≫
-          (smallEtaleDirectImageRanIso B T hT f).inv.app
-            ((relocalizeSheafRestriction B hT hS g X).obj
-              (structureSetSheaf B S hS (relocalizeSpace B hT hS g X))) := by
-    rw [← Functor.map_comp_assoc, Iso.inv_hom_id_app, CategoryTheory.Functor.map_id,
-      Category.id_comp]
+        ((relocalizeSheafRestriction B hT hS g X).obj G)
+  have hcancel := Iso.inv_hom_id_map_assoc
+    ((smallEtaleDirectImageRanIso B S hS (relocalizeHom B hT hS g f)).app G) r
+    ((relocalizeDirectImageRanIso B hT hS g f).hom.app G ≫
+      (smallEtaleDirectImageRanIso B T hT f).inv.app
+        ((relocalizeSheafRestriction B hT hS g X).obj G))
   exact (congrArg (_ ≫ ·) hcancel).trans ((Category.assoc _ _ _).symm.trans
     (congrArg (· ≫ _) (relocalizeDirectImageRanIso_structureSharpRan B hT hS g f)))
 
 open DCAG.Sheaves.ToposPullback in
-/-- **The direct image of modules commutes with relocalization** (Stacks 03LU read through the
-equivalences `E_X`, `E_Y` of `AlgebraicGeometry.Space.relocalizeModulesEquivalence`): for an
-arbitrary morphism `f : X ⟶ Y` of algebraic spaces over `T`,
-`E_Y⁻¹ ∘ (Λ f)_* ≅ f_* ∘ E_X⁻¹` as functors `Mod(𝒪_{Λ X}) ⥤ Mod(𝒪_Y)`. -/
+/-- The direct images of modules along $f$ and $\Lambda f$ agree. -/
 def relocalizeModulePushforwardIso :
     modulePushforward B S hS (relocalizeHom B hT hS g f) ⋙
         (relocalizeModulesEquivalence B hT hS g Y.1 Y.2).inverse ≅
@@ -357,5 +321,3 @@ def relocalizeModulePushforwardIso :
     (squareRingMapLeft_structureSharp B hT hS g f)
 
 end AlgebraicGeometry.Space
-
-end

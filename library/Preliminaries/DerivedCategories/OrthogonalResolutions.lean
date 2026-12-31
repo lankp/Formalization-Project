@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/OrthogonalResolutions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -14,51 +15,35 @@ public import Preliminaries.DerivedCategories.Computing
 /-!
 # Derived functors from resolutions by orthogonal objects
 
-Let `𝒞` be a triangulated category, let `𝒩` be a triangulated subcategory of `𝒞`, and let
-`W = 𝒩.trW` be the associated multiplicative system — the morphisms whose cone lies in `𝒩`.
-This file records the two standard criteria that produce the left, resp. right, derived functor
-of an *arbitrary* functor `F : 𝒞 ⥤ ℋ` out of a supply of resolutions:
+Let `𝒩` be a triangulated subcategory of a triangulated category `C`, and let `𝒩.trW` be the class
+of the morphisms with cone in `𝒩`. Let `F` be a functor on `C`.
 
-* if every object `X` receives a morphism `s : P ⟶ X` of `W` with `P` in the left orthogonal
-  `⊥𝒩` of `𝒩`, then `LF` exists;
-* dually, if every object `X` admits a morphism `s : X ⟶ I` of `W` with `I` in the right
-  orthogonal `𝒩⊥`, then `RF` exists.
+## Main definitions
 
-Both conclusions are drawn in two inequivalent senses: Deligne's everywhere-definedness
-(essential constancy of the pro-, resp. ind-object on `W/X`, resp. `X/W`), which is
-`CategoryTheory.Functor.IsLeftDerivable`, resp. `IsRightDerivable`; and Mathlib's Kan extension
-condition `Functor.HasLeftDerivedFunctor`, resp. `HasRightDerivedFunctor`.
+* `CategoryTheory.structuredArrowMkIdIsInitial`, `CategoryTheory.costructuredArrowMkIdIsTerminal`:
+  if a functor `L` is bijective on the morphisms from `P` (to `I`), then the identity of `L(P)` (of
+  `L(I)`) is an initial (terminal) object of the category of arrows from `L(P)` (to `L(I)`).
 
 ## Main results
 
-* `CategoryTheory.ObjectProperty.isIso_of_trW_of_leftOrthogonal`, and its dual
-  `isIso_of_trW_of_rightOrthogonal`: a morphism of `𝒩.trW` between two objects of `⊥𝒩` is
-  already an isomorphism of `𝒞`.
-* `ObjectProperty.isLeftDerivable_and_computesLeftDerived_of_leftOrthogonal_resolutions` and
-  `isRightDerivable_and_computesRightDerived_of_rightOrthogonal_resolutions`: the resolution
-  hypothesis gives everywhere-definedness in the sense of Stacks 05SV, and every orthogonal object
-  computes the derived functor in the sense of Stacks 05SX.
-* `CategoryTheory.ObjectProperty.hasPointwiseLeftDerivedFunctor_of_leftOrthogonal_resolutions`
-  and `hasPointwiseRightDerivedFunctor_of_rightOrthogonal_resolutions`, with the corollaries
-  `hasLeftDerivedFunctor_of_leftOrthogonal_resolutions` and
-  `hasRightDerivedFunctor_of_rightOrthogonal_resolutions`: the resolution hypothesis gives the
-  Kan extension along any localization functor for `𝒩.trW`.
-* `CategoryTheory.structuredArrowMkIdIsInitial` and `costructuredArrowMkIdIsTerminal`: if
-  `L` is bijective on the morphisms out of `P`, resp. into `I`, then the identity of `L.obj P`,
-  resp. `L.obj I`, is an initial, resp. terminal, object of the index category computing the
-  pointwise Kan extension there.
-
-## Implementation notes
-
-The saturation hypothesis `MorphismProperty.IsSaturatedMultiplicative` is taken as an explicit
-argument rather than derived from `𝒩`, since that is the form `DCAG.DerivedFunctor.Computing`
-consumes; for a saturated triangulated subcategory it is supplied by
-`MorphismProperty.IsSaturated.isSaturatedMultiplicative`.
+* `CategoryTheory.ObjectProperty.isIso_of_trW_of_leftOrthogonal`,
+  `CategoryTheory.ObjectProperty.isIso_of_trW_of_rightOrthogonal`: a morphism in `𝒩.trW` between two
+  objects orthogonal to `𝒩` is an isomorphism.
+* `CategoryTheory.ObjectProperty.hasLeftDerivedFunctor_of_leftOrthogonal_resolutions`: if every
+  object has a morphism in `𝒩.trW` from a left orthogonal object, then `F` has a left derived
+  functor.
+* `CategoryTheory.ObjectProperty.hasRightDerivedFunctor_of_rightOrthogonal_resolutions`: if every
+  object has a morphism in `𝒩.trW` to a right orthogonal object, then `F` has a right derived
+  functor.
+* `isRightDerivable_and_computesRightDerived_of_rightOrthogonal_resolutions`:
+  the right derived functor is then defined everywhere, and the right orthogonal objects compute it.
 
 ## References
 
-* [Stacks Project, Tag 06XN](https://stacks.math.columbia.edu/tag/06XN); everywhere-definedness
-  is Tag 05SV, "computes" is Tag 05SX, and the situation is Tag 05S8.
+* [Stacks Project, Tag 05S8](https://stacks.math.columbia.edu/tag/05S8)
+* [Stacks Project, Tag 05SV](https://stacks.math.columbia.edu/tag/05SV)
+* [Stacks Project, Tag 05SX](https://stacks.math.columbia.edu/tag/05SX)
+* [Stacks Project, Tag 06XN](https://stacks.math.columbia.edu/tag/06XN)
 -/
 
 @[expose] public section
@@ -72,43 +57,41 @@ namespace CategoryTheory
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {H : Type u₃} [Category.{v₃} H]
 
-/-- If the localization functor `L` is bijective on the morphisms out of `P`, then the identity
-of `L.obj P` is an initial object of the category `StructuredArrow (L.obj P) L` indexing the
-limit that computes a pointwise right Kan extension of any functor along `L` at `L.obj P`. -/
+/-- If `L` is bijective on the morphisms from `P`, then the identity of `L(P)` is an initial object
+of the category of arrows from `L(P)` to objects `L(Y)`. -/
 noncomputable def structuredArrowMkIdIsInitial (L : C ⥤ D) (P : C)
     (h : ∀ Y : C, Function.Bijective (L.map : (P ⟶ Y) → (L.obj P ⟶ L.obj Y))) :
     IsInitial (StructuredArrow.mk (𝟙 (L.obj P)) : StructuredArrow (L.obj P) L) :=
   IsInitial.ofUniqueHom
-    (fun g => StructuredArrow.homMk ((Equiv.ofBijective _ (h g.right)).symm g.hom) (by
+    (fun g ↦ StructuredArrow.homMk ((Equiv.ofBijective _ (h g.right)).symm g.hom) (by
       simpa using Equiv.ofBijective_apply_symm_apply _ (h g.right) g.hom))
-    (fun g m => StructuredArrow.hom_ext _ _ (by
+    (fun g m ↦ StructuredArrow.hom_ext _ _ (by
       change StructuredArrow.Hom.right m = (Equiv.ofBijective _ (h g.right)).symm g.hom
       rw [Equiv.eq_symm_apply]
       simpa using m.w))
 
-/-- Dually to `CategoryTheory.structuredArrowMkIdIsInitial`: if `L` is bijective on the
-morphisms into `I`, then the identity of `L.obj I` is a terminal object of
-`CostructuredArrow L (L.obj I)`. -/
+/-- If `L` is bijective on the morphisms to `I`, then the identity of `L(I)` is a terminal object of
+the category of arrows to `L(I)` from objects `L(Y)`. -/
 noncomputable def costructuredArrowMkIdIsTerminal (L : C ⥤ D) (I : C)
     (h : ∀ Y : C, Function.Bijective (L.map : (Y ⟶ I) → (L.obj Y ⟶ L.obj I))) :
     IsTerminal (CostructuredArrow.mk (𝟙 (L.obj I)) : CostructuredArrow L (L.obj I)) :=
   IsTerminal.ofUniqueHom
-    (fun g => CostructuredArrow.homMk ((Equiv.ofBijective _ (h g.left)).symm g.hom) (by
+    (fun g ↦ CostructuredArrow.homMk ((Equiv.ofBijective _ (h g.left)).symm g.hom) (by
       simpa using Equiv.ofBijective_apply_symm_apply _ (h g.left) g.hom))
-    (fun g m => CostructuredArrow.hom_ext _ _ (by
+    (fun g m ↦ CostructuredArrow.hom_ext _ _ (by
       change CostructuredArrow.Hom.left m = (Equiv.ofBijective _ (h g.left)).symm g.hom
       rw [Equiv.eq_symm_apply]
       simpa using m.w))
 
-/-- A functor has a pointwise right Kan extension along `L` at `L.obj P` as soon as `L` is
-bijective on the morphisms out of `P`. -/
+/-- If `L` is bijective on the morphisms from `P`, then every functor has a pointwise right Kan
+extension along `L` at `L(P)`. -/
 lemma hasPointwiseRightKanExtensionAt_of_bijective (L : C ⥤ D) (F : C ⥤ H) (P : C)
     (h : ∀ Y : C, Function.Bijective (L.map : (P ⟶ Y) → (L.obj P ⟶ L.obj Y))) :
     Functor.HasPointwiseRightKanExtensionAt L F (L.obj P) :=
   ⟨_, limitOfDiagramInitial (structuredArrowMkIdIsInitial L P h) _⟩
 
-/-- A functor has a pointwise left Kan extension along `L` at `L.obj I` as soon as `L` is
-bijective on the morphisms into `I`. -/
+/-- If `L` is bijective on the morphisms to `I`, then every functor has a pointwise left Kan
+extension along `L` at `L(I)`. -/
 lemma hasPointwiseLeftKanExtensionAt_of_bijective (L : C ⥤ D) (F : C ⥤ H) (I : C)
     (h : ∀ Y : C, Function.Bijective (L.map : (Y ⟶ I) → (L.obj Y ⟶ L.obj I))) :
     Functor.HasPointwiseLeftKanExtensionAt L F (L.obj I) :=
@@ -116,8 +99,8 @@ lemma hasPointwiseLeftKanExtensionAt_of_bijective (L : C ⥤ D) (F : C ⥤ H) (I
 
 namespace ObjectProperty
 
-/-- A morphism whose image under `L` is invertible is invertible, provided `L` is injective on the
-endomorphisms of its source and target and hits the inverse of its image. -/
+/-- A morphism `f : X ⟶ Y` is an isomorphism if `L(f)` is and `L` is surjective on the morphisms
+from `Y` to `X` and injective on the endomorphisms of `X` and `Y`. -/
 private theorem isIso_of_map_injective_of_surjective {L : C ⥤ D} {X Y : C} (f : X ⟶ Y)
     [IsIso (L.map f)] (hs : Function.Surjective (L.map : (Y ⟶ X) → _))
     (hX : Function.Injective (L.map : (X ⟶ X) → _))
@@ -129,8 +112,7 @@ variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
   (𝒩 : ObjectProperty C) [𝒩.IsTriangulated]
 
-/-- A morphism of `𝒩.trW` between two objects of the left orthogonal of `𝒩` is an isomorphism
-of `C`. -/
+/-- A morphism in `𝒩.trW` between two objects left orthogonal to `𝒩` is an isomorphism. -/
 lemma isIso_of_trW_of_leftOrthogonal {X Y : C} (f : X ⟶ Y) (hf : 𝒩.trW f)
     (hX : 𝒩.leftOrthogonal X) (hY : 𝒩.leftOrthogonal Y) : IsIso f :=
   have : IsIso (𝒩.trW.Q.map f) := Localization.inverts 𝒩.trW.Q 𝒩.trW f hf
@@ -139,8 +121,7 @@ lemma isIso_of_trW_of_leftOrthogonal {X Y : C} (f : X ⟶ Y) (hf : 𝒩.trW f)
     (leftOrthogonal.map_bijective_of_isTriangulated hX 𝒩.trW.Q X).injective
     (leftOrthogonal.map_bijective_of_isTriangulated hY 𝒩.trW.Q Y).injective
 
-/-- A morphism of `𝒩.trW` between two objects of the right orthogonal of `𝒩` is an isomorphism
-of `C`. -/
+/-- A morphism in `𝒩.trW` between two objects right orthogonal to `𝒩` is an isomorphism. -/
 lemma isIso_of_trW_of_rightOrthogonal {X Y : C} (f : X ⟶ Y) (hf : 𝒩.trW f)
     (hX : 𝒩.rightOrthogonal X) (hY : 𝒩.rightOrthogonal Y) : IsIso f :=
   have : IsIso (𝒩.trW.Q.map f) := Localization.inverts 𝒩.trW.Q 𝒩.trW f hf
@@ -156,8 +137,8 @@ variable (F : C ⥤ H)
 
 include hres
 
-/-- Any `F` has a pointwise left derived functor with respect to `𝒩.trW` as soon as the left
-orthogonal of `𝒩` is resolving. -/
+/-- If every object has a morphism in `𝒩.trW` from a left orthogonal object, then every functor has
+a pointwise left derived functor. -/
 lemma hasPointwiseLeftDerivedFunctor_of_leftOrthogonal_resolutions :
     F.HasPointwiseLeftDerivedFunctor 𝒩.trW := by
   intro X
@@ -167,8 +148,8 @@ lemma hasPointwiseLeftDerivedFunctor_of_leftOrthogonal_resolutions :
   exact hasPointwiseRightKanExtensionAt_of_bijective 𝒩.trW.Q F P
     (leftOrthogonal.map_bijective_of_isTriangulated hP 𝒩.trW.Q)
 
-/-- Any `F` has a left derived functor with respect to `𝒩.trW`, i.e. a right Kan extension
-along a localization functor, as soon as the left orthogonal of `𝒩` is resolving. -/
+/-- If every object has a morphism in `𝒩.trW` from a left orthogonal object, then every functor has
+a left derived functor. -/
 lemma hasLeftDerivedFunctor_of_leftOrthogonal_resolutions :
     F.HasLeftDerivedFunctor 𝒩.trW :=
   have := 𝒩.hasPointwiseLeftDerivedFunctor_of_leftOrthogonal_resolutions F hres
@@ -183,27 +164,25 @@ variable (F : C ⥤ H)
 
 include hres
 
-/-- **Stacks 06XN(1)** for a resolving right orthogonal. If every object of `C` admits a
-morphism of `𝒩.trW` into an object of the right orthogonal of `𝒩`, then the right derived
-functor of any `F` is everywhere defined, and every object of the right orthogonal computes
-it. -/
+/-- If every object has a morphism in `𝒩.trW` to a right orthogonal object, then the right derived
+functor of every functor is defined everywhere, and the right orthogonal objects compute it. -/
 lemma isRightDerivable_and_computesRightDerived_of_rightOrthogonal_resolutions
     (hSat : 𝒩.trW.IsSaturatedMultiplicative) :
     F.IsRightDerivable 𝒩.trW ∧
       ∀ I : C, 𝒩.rightOrthogonal I → F.ComputesRightDerived 𝒩.trW I :=
   DCAG.DerivedFunctor.Computing.rightDerived_everywhereDefined_and_computes F 𝒩.trW hSat
     {I | 𝒩.rightOrthogonal I} hres
-    (fun {_ _} s hs hX hX' =>
+    (fun {_ _} s hs hX hX' ↦
       have := 𝒩.isIso_of_trW_of_rightOrthogonal s hs hX hX'; inferInstance)
 
-/-- The right derived functor of any `F` is everywhere defined in the sense of Stacks 05SV as
-soon as the right orthogonal of `𝒩` is resolving. -/
+/-- If every object has a morphism in `𝒩.trW` to a right orthogonal object, then the right derived
+functor of every functor is defined everywhere. -/
 lemma isRightDerivable_of_rightOrthogonal_resolutions
     (hSat : 𝒩.trW.IsSaturatedMultiplicative) : F.IsRightDerivable 𝒩.trW :=
   (𝒩.isRightDerivable_and_computesRightDerived_of_rightOrthogonal_resolutions F hres hSat).1
 
-/-- Any `F` has a pointwise right derived functor with respect to `𝒩.trW` as soon as the right
-orthogonal of `𝒩` is resolving. -/
+/-- If every object has a morphism in `𝒩.trW` to a right orthogonal object, then every functor has a
+pointwise right derived functor. -/
 lemma hasPointwiseRightDerivedFunctor_of_rightOrthogonal_resolutions :
     F.HasPointwiseRightDerivedFunctor 𝒩.trW := by
   intro X
@@ -213,8 +192,8 @@ lemma hasPointwiseRightDerivedFunctor_of_rightOrthogonal_resolutions :
   exact hasPointwiseLeftKanExtensionAt_of_bijective 𝒩.trW.Q F I
     (rightOrthogonal.map_bijective_of_isTriangulated hI 𝒩.trW.Q)
 
-/-- Any `F` has a right derived functor with respect to `𝒩.trW`, i.e. a left Kan extension
-along a localization functor, as soon as the right orthogonal of `𝒩` is resolving. -/
+/-- If every object has a morphism in `𝒩.trW` to a right orthogonal object, then every functor has a
+right derived functor. -/
 lemma hasRightDerivedFunctor_of_rightOrthogonal_resolutions :
     F.HasRightDerivedFunctor 𝒩.trW :=
   have := 𝒩.hasPointwiseRightDerivedFunctor_of_rightOrthogonal_resolutions F hres

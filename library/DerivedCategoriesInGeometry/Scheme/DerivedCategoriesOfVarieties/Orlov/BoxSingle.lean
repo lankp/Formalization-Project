@@ -2,36 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/BoxSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.ExternalTensorBox
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxPairings
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.SingleKernel
-public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatHomologyComparison
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
-public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeDescent.FlatFinitePresentation
-public import SchemeTheory.ConstructionsOfSchemes.FiniteLocallyFree.Pullback
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDiagonalEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ComparisonAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.FppfDescent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukai.SingleKernel
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxPairings
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.FlatSingleIso
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.BoxPairing
+public import SchemeTheory.CohomologyOfSchemes.DerivedVarieties.ExternalTensor.Basic
+public import SchemeTheory.PropertiesOfSchemes.FiniteLocallyFreeDescent.FlatFinitePresentation
 
 /-!
 # The derived external product of two finite locally free modules
 
-Let `X` and `Y` be schemes over `S` whose two projections from `X ×_S Y` are flat, and let `ℰ`,
-`𝒢` be modules on `X` and `Y`, with `𝒢` finite locally free. Then the derived external product
-of `ℰ[0]` and `𝒢[0]` is the external tensor product placed in degree zero:
-
-`L pr_1^*(ℰ[0]) ⊗^𝐋 L pr_2^*(𝒢[0]) ≅ (pr_1^*ℰ ⊗ pr_2^*𝒢)[0] = (ℰ ⊠ 𝒢)[0]`,
-
-naturally in `ℰ` and `𝒢`. The derived pullbacks along the flat projections are the underived
-ones, and the derived tensor product with the flat module `pr_2^*𝒢` is the underived one: its
-cohomology is `Hⁱ(pr_1^*ℰ[0]) ⊗ pr_2^*𝒢`, which vanishes away from degree `0`, and in degree `0`
-the canonical comparison is an isomorphism ([Stacks, Tag 06YU]).
-
-This identifies the terms `ℰᵢ ⊠ 𝒢ᵢ` of a resolution of the diagonal, placed in degree zero,
-with the derived external products through which the integral transforms of
-[Stacks, Section 0G07] are computed.
+Let `X` and `Y` be schemes over `S` with flat projections from `X ×_S Y`, and let `ℰ`, `𝒢` be
+modules on `X` and `Y`, with `𝒢` finite locally free. Then `L pr_1^*(ℰ[0]) ⊗^𝐋 L pr_2^*(𝒢[0]) ≅
+(pr_1^*ℰ ⊗ pr_2^*𝒢)[0] = (ℰ ⊠ 𝒢)[0]`, naturally in `ℰ` and `𝒢`.
 
 ## Main definitions
 
@@ -40,10 +30,9 @@ with the derived external products through which the integral transforms of
 
 ## Main results
 
-* `AlgebraicGeometry.isIso_boxSingleHom`: it is an isomorphism for `𝒢` finite locally free
-  (the isomorphism itself is `AlgebraicGeometry.derivedBoxSingleIso`; the point here is the
-  naturality).
+* `AlgebraicGeometry.isIso_boxSingleHom`: it is an isomorphism for `𝒢` finite locally free.
 * `AlgebraicGeometry.boxSingleHom_naturality`: naturality in both factors.
+
 -/
 
 @[expose] public noncomputable section
@@ -117,7 +106,7 @@ theorem isZero_homology_tensor_single_of_isFlat (L : CochainComplex (Modules R) 
   IsZero.of_iso (Functor.map_isZero ((DCAG.SheafOfModules.Tensor.sheafTensor R).flip.obj N) hL)
     (homologyTensorFlatIso R N hN L i)
 
-/-- **For a flat `N`, the canonical map `A[0] ⊗^𝐋 N[0] ⟶ (A ⊗ N)[0]` is an isomorphism.** -/
+/-- For a flat `N`, the canonical map `A[0] ⊗^𝐋 N[0] ⟶ (A ⊗ N)[0]` is an isomorphism. -/
 theorem isIso_tensorSingleToSingle (A N : Modules R)
     (hN : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := R) N) :
     IsIso (tensorSingleToSingle R A N) := by
@@ -156,7 +145,8 @@ theorem four_sq {D : Type*} [Category D] {X₀ X₁ X₂ X₃ X₄ Y₀ Y₁ Y�
   simp only [Category.assoc]
   rw [reassoc_of% h₁, reassoc_of% h₂, reassoc_of% h₃, h₄]
 
-/-- The canonical map `A[0] ⊗^𝐋 N[0] ⟶ (A ⊗ N)[0]` in the spelling of `singleFunctor`. -/
+/-- The canonical map `A[0] ⊗^𝐋 N[0] ⟶ (A ⊗ N)[0]`, for Mathlib's functor to complexes in degree
+zero. -/
 def tensorSingleHom (A N : Modules R) :
     ((derivedTensorProductFunctor R).obj
         ((DerivedCategory.singleFunctor (Modules R) 0).obj A)).obj
@@ -245,7 +235,7 @@ def boxSingleHom (E : X.Modules) (G : Y.Modules) :
       ((Scheme.Modules.pullback (pullback.fst f g)).obj E)
       ((Scheme.Modules.pullback (pullback.snd f g)).obj G)
 
-/-- **`ℰ[0] ⊠ 𝒢[0] ≅ (ℰ ⊠ 𝒢)[0]`**, with forward map `boxSingleHom`, for `𝒢` finite locally
+/-- `ℰ[0] ⊠ 𝒢[0] ≅ (ℰ ⊠ 𝒢)[0]`, with forward map `boxSingleHom`, for `𝒢` finite locally
 free. -/
 def boxSingleIso (E : X.Modules) (G : Y.Modules)
     (hG : SheafOfModules.IsFiniteLocallyFree (R := Y.ringCatSheaf) G) :
@@ -271,7 +261,7 @@ theorem boxSingleIso_hom (E : X.Modules) (G : Y.Modules)
     (boxSingleIso f g E G hG).hom = boxSingleHom f g E G :=
   rfl
 
-/-- **`ℰ[0] ⊠ 𝒢[0] ⟶ (ℰ ⊠ 𝒢)[0]` is an isomorphism** for `𝒢` finite locally free. -/
+/-- `ℰ[0] ⊠ 𝒢[0] ⟶ (ℰ ⊠ 𝒢)[0]` is an isomorphism for `𝒢` finite locally free. -/
 theorem isIso_boxSingleHom (E : X.Modules) (G : Y.Modules)
     (hG : SheafOfModules.IsFiniteLocallyFree (R := Y.ringCatSheaf) G) :
     IsIso (boxSingleHom f g E G) := by
@@ -323,7 +313,7 @@ theorem boxSingleHom_naturality_right (E : X.Modules) {G G' : Y.Modules} (b : G 
       ((Scheme.Modules.pullback (pullback.fst f g)).obj E)
       ((Scheme.Modules.pullback (pullback.snd f g)).map b))
 
-/-- **Naturality of `ℰ[0] ⊠ 𝒢[0] ⟶ (ℰ ⊠ 𝒢)[0]` in both factors.** -/
+/-- Naturality of `ℰ[0] ⊠ 𝒢[0] ⟶ (ℰ ⊠ 𝒢)[0]` in both factors. -/
 theorem boxSingleHom_naturality {E E' : X.Modules} {G G' : Y.Modules} (a : E ⟶ E')
     (b : G ⟶ G') :
     derivedBoxMap f g ((DerivedCategory.singleFunctor X.Modules 0).map a)

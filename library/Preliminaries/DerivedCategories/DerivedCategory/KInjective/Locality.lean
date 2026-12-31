@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/KInjective/Locality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -57,25 +58,23 @@ public import Preliminaries.DerivedCategories.DefinedAt
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# K-injective complexes
+# K-injective complexes and localization
 
-Let `A` be an abelian category.
+Let `A` be an abelian category. A complex is K-injective if and only if its image in `K(A)` is local
+for the quasi-isomorphisms, and then `K(A)` and `D(A)` have the same morphisms to it. So K-injective
+complexes compute right derived functors.
 
 ## Main results
 
-* `CochainComplex.isKInjective_tfae`: a complex `I` is K-injective if and only if `Hom_{K(A)}(-, I)`
-  inverts quasi-isomorphisms, if and only if `Hom_{K(A)}(K, I) → Hom_{D(A)}(K, I)` is bijective for
-  all `K`.
+* `Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective`: if each
+  complex has a quasi-isomorphism to a K-injective complex, then each functor `F` on `K(A)` has a
+  pointwise right derived functor `RF`, and `F(I) ⟶ RF(I)` is an isomorphism for `I` K-injective.
+* `CochainComplex.isKInjective_tfae`: K-injectivity by locality, and by the morphisms in `D(A)`.
 * `CochainComplex.isKInjective_two_out_of_three_of_distTriang`: if two complexes of a distinguished
-  triangle of `K(A)` are K-injective, so is the third.
-* `CategoryTheory.Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective`:
-  if every complex has a quasi-isomorphism to a K-injective one, every functor on `K(A)` has a right
-  derived functor, computed by K-injective complexes.
+  triangle of `K(A)` are K-injective, then so is the third.
 
 ## References
 
-* [Stacks Project, Tag 05SV](https://stacks.math.columbia.edu/tag/05SV)
-* [Stacks Project, Tag 05SX](https://stacks.math.columbia.edu/tag/05SX)
 * [Stacks Project, Tag 070I](https://stacks.math.columbia.edu/tag/070I)
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 * [Stacks Project, Tag 090X](https://stacks.math.columbia.edu/tag/090X)
@@ -91,10 +90,8 @@ open Limits
 
 /-! ### Terminal indices and locality -/
 
-/-- If a functor `S : C ⥤ D` is bijective on morphisms into a fixed object `Y : C`, then
-`𝟙 (S.obj Y)` is a terminal object of `CostructuredArrow S (S.obj Y)`. This is
-`CategoryTheory.CostructuredArrow.mkIdTerminal` with the full-and-faithful hypothesis on `S`
-weakened to bijectivity at the single object `Y`. -/
+/-- If a functor `S` is bijective on the morphisms to `Y`, then `𝟙 (S.obj Y)` is a terminal object
+of `CostructuredArrow S (S.obj Y)`. -/
 private noncomputable def costructuredArrowMkIdTerminalOfBijective {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] (S : C ⥤ D) {Y : C}
     (hS : ∀ X : C, Function.Bijective (S.map : (X ⟶ Y) → (S.obj X ⟶ S.obj Y))) :
@@ -111,9 +108,8 @@ private noncomputable def costructuredArrowMkIdTerminalOfBijective {C : Type u�
 
 /-! ### K-injective complexes as local objects -/
 
-/-- A cochain complex is K-injective iff its image in the homotopy category is local for the
-quasi-isomorphisms, i.e. precomposition with a quasi-isomorphism of `K(A)` is bijective on
-morphisms into it. -/
+/-- A complex is K-injective if and only if its image in the homotopy category is local for the
+quasi-isomorphisms. -/
 private lemma isKInjective_iff_isLocal_quasiIso {A : Type u₁} [Category.{v₁} A] [Abelian A]
     (I : CochainComplex A ℤ) :
     I.IsKInjective ↔ (HomotopyCategory.quasiIso A (.up ℤ)).isLocal
@@ -121,12 +117,8 @@ private lemma isKInjective_iff_isLocal_quasiIso {A : Type u₁} [Category.{v₁}
   rw [CochainComplex.isKInjective_iff_rightOrthogonal,
     HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic, ObjectProperty.isLocal_trW]
 
-/-- **Stacks 070I**, condition (3), for an arbitrary localization functor. If `I` is a K-injective
-complex and `L : K(A) ⥤ D` is a localization functor for the quasi-isomorphisms of `K(A)`, then
-`L` is bijective on morphisms into the image of `I` in `K(A)`: being K-injective says that this
-image is right orthogonal to the acyclic complexes, and the class of morphisms attached to that
-triangulated subcategory is the quasi-isomorphisms. -/
-@[sga "4½ Etat_0 2.5.3" "(b), special case"]
+/-- A localization functor of `K(A)` at the quasi-isomorphisms is bijective on the morphisms to a
+K-injective complex. -/
 private lemma map_bijective_of_isKInjective {A : Type u₁} [Category.{v₁} A] [Abelian A]
     {D : Type u₃} [Category.{v₃} D] (L : HomotopyCategory A (ComplexShape.up ℤ) ⥤ D)
     [L.IsLocalization (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
@@ -138,8 +130,7 @@ private lemma map_bijective_of_isKInjective {A : Type u₁} [Category.{v₁} A] 
     rwa [← HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic]
   exact (CochainComplex.IsKInjective.rightOrthogonal I).map_bijective_of_isTriangulated L X
 
-/-- For `I` K-injective, `𝟙 (L I)` is a terminal object of the index category
-`CostructuredArrow L (L I)` computing the left Kan extension along `L` at `L I`. -/
+/-- For `I` K-injective, `𝟙 (L I)` is a terminal object of `CostructuredArrow L (L I)`. -/
 private noncomputable def isTerminalMkIdOfIsKInjective {A : Type u₁} [Category.{v₁} A] [Abelian A]
     {D : Type u₃} [Category.{v₃} D] (L : HomotopyCategory A (ComplexShape.up ℤ) ⥤ D)
     [L.IsLocalization (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))]
@@ -148,9 +139,7 @@ private noncomputable def isTerminalMkIdOfIsKInjective {A : Type u₁} [Category
       (𝟙 (L.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)))) :=
   costructuredArrowMkIdTerminalOfBijective L (map_bijective_of_isKInjective L hI)
 
-/-- Every functor on `K(A)` has a pointwise right derived functor at a K-injective complex: the
-colimit computing the pointwise left Kan extension there is a colimit over an index category with
-a terminal object. -/
+/-- Every functor on `K(A)` has a pointwise right derived functor at a K-injective complex. -/
 private lemma hasPointwiseRightDerivedFunctorAt_of_isKInjective
     {A : Type u₁} [Category.{v₁} A] [Abelian A] {H : Type u₂} [Category.{v₂} H]
     (F : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H) {I : CochainComplex A ℤ}
@@ -165,22 +154,11 @@ private lemma hasPointwiseRightDerivedFunctorAt_of_isKInjective
 
 namespace Functor
 
-/-- Let `A` be an abelian category such that every complex admits a quasi-isomorphism towards a
-K-injective complex, and let `F : K(A) ⥤ D'` be a functor on the homotopy category of
-`ℤ`-indexed cochain complexes. Then, in Mathlib's language of Kan extensions:
-
-* `F` has a pointwise right derived functor with respect to the quasi-isomorphisms `Qis(A)` of
-  `K(A)`; in particular `F.HasRightDerivedFunctor Qis(A)` holds, i.e. `F` has a right derived
-  functor `RF : D(A) ⥤ D'`, a left Kan extension of `F` along the localization `K(A) ⥤ D(A)`;
-* every K-injective complex `I` computes `RF`: for any localization functor `L` for `Qis(A)` and
-  any right derived functor `RF` of `F` with unit `α : F ⟶ L ⋙ RF`, the canonical map
-  `α.app I : F(I) ⟶ RF(I)` is an isomorphism, which is the source's `RF(I) = F(I)`.
-
-These are the Mathlib-side conclusions of Stacks 070K; the statement in the source's own
-terms (Tags 05SV and 05SX) is
-`CategoryTheory.Functor.isRightDerivable_and_computesRightDerived_of_exists_quasiIso_isKInjective`,
-which carries them as well. -/
-public theorem hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
+/-- Let each complex over `A` have a quasi-isomorphism to a K-injective complex. Then every functor
+`F` on `K(A)` has a pointwise right derived functor for the quasi-isomorphisms, and for each right
+derived functor `RF` the canonical map `F(I) ⟶ RF(I)` is an isomorphism if `I` is K-injective
+([Stacks, Tag 070K]). -/
+theorem hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
     {A : Type u₁} [Category.{v₁} A] [Abelian A] {H : Type u₂} [Category.{v₂} H]
     (F : HomotopyCategory A (ComplexShape.up ℤ) ⥤ H)
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
@@ -212,16 +190,12 @@ end Functor
 
 end CategoryTheory
 
-end
-
-section
-
 universe w v u
 
 open CategoryTheory Limits Pretriangulated ZeroObject
 
-/-- An object of a pretriangulated category satisfying an object property `P` becomes a zero object
-in any localization at the class `P.trW` of morphisms whose cone satisfies `P`. -/
+/-- An object with the property `P` is zero in a localization at the morphisms whose cone has the
+property `P`. -/
 private lemma isZero_obj_of_isLocalization_trW {C : Type*} [Category C] {D : Type*} [Category D]
     [HasZeroMorphisms D] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] (P : ObjectProperty C)
@@ -233,12 +207,11 @@ private lemma isZero_obj_of_isLocalization_trW {C : Type*} [Category C] {D : Typ
 
 namespace CochainComplex
 
-/-- **Stacks 070I.** Let `A` be an abelian category and `I` a cochain complex in `A`. The
-following are equivalent: (1) `I` is K-injective; (2) for every quasi-isomorphism `M ⟶ N` in
-`K(A)`, precomposition `Hom_{K(A)}(N, I) → Hom_{K(A)}(M, I)` is bijective; (3) for every `N` in
-`K(A)`, the localization map `Hom_{K(A)}(N, I) → Hom_{D(A)}(N, I)` is bijective. -/
+/-- **Characterization of K-injective complexes.** For a complex `I` over an abelian category these
+are equivalent: `I` is K-injective; precomposition with each quasi-isomorphism of `K(A)` is
+bijective on the morphisms to `I`; the morphisms to `I` in `K(A)` and in `D(A)` are the same. -/
 @[stacks 070I]
-public theorem isKInjective_tfae {A : Type u} [Category.{v} A] [Abelian A]
+theorem isKInjective_tfae {A : Type u} [Category.{v} A] [Abelian A]
     [HasDerivedCategory.{w} A] (I : CochainComplex A ℤ) :
     List.TFAE
       [I.IsKInjective,
@@ -253,12 +226,9 @@ public theorem isKInjective_tfae {A : Type u} [Category.{v} A] [Abelian A]
     (h _).injective ((isZero_obj_of_isLocalization_trW _ _ hM).eq_of_src _ _)
   tfae_finish
 
-/-- **Stacks 090X.** Let `A` be an abelian category and let `(K, L, M, f, g, h)` be a
-distinguished triangle of the homotopy category `K(A)` of cochain complexes in `A`, where `K`,
-`L`, `M` are cochain complexes. If two out of `K`, `L`, `M` are K-injective, then so is the
-third. -/
+/-- If two complexes of a distinguished triangle of `K(A)` are K-injective, then so is the third. -/
 @[stacks 090X]
-public theorem isKInjective_two_out_of_three_of_distTriang
+theorem isKInjective_two_out_of_three_of_distTriang
     {A : Type u} [Category.{v} A] [Abelian A] {K L M : CochainComplex A ℤ}
     (f : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj K ⟶
       (HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L)

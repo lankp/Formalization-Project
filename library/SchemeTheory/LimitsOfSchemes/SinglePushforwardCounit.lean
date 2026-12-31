@@ -2,52 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/SinglePushforwardCounit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.LimitsOfSchemes.SingleComparisonComposition
 
 /-!
-# The derived counit at a single complex is the ordinary counit
+# The derived counit at a single complex
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and `M` a sheaf of `𝒪_X`-modules.  There is a
-canonical comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])`, and this file proves that the counit of the
-derived adjunction `Lf^* ⊣ Rf_*` of [Stacks, Tag 079W], read through it and through the
-comparison `Lf^*(N[-d]) ⟶ (f^*N)[-d]` of
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle`, is the ordinary
-counit `f^*f_*M ⟶ M` of [Stacks, Tag 0096] placed in degree `d`.
+Let `f : X ⟶ Y` be a morphism of ringed spaces and `M` a sheaf of `𝒪_X`-modules. The derived counit
+at `M[-d]`, preceded by the comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])`, is the ordinary counit.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.singlePushforwardComparison`: the canonical
-  comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])`, built from
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit` and the two
-  identifications of the single functors.
-* `DCAG.SingleComparison.singleRightComparison`: the same comparison for abstract functors.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.singlePushforwardComparison`: the comparison
+  `(f_*M)[-d] ⟶ Rf_*(M[-d])`.
+* `DCAG.SingleComparison.singleRightComparison`: the comparison for abstract functors.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.singleMapHomologicalComplex_counit`: for an
-  adjunction `G ⊣ F` of additive functors, the counit of the induced adjunction on complexes,
-  read through the two single-functor identifications, is the original counit in degree `j`.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.mapHomotopyCategorySingleFunctor_counit`: the
-  same in the homotopy category.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.mapHomotopyCategorySingleFunctor_inv_app_eq`:
-  the inverse of `Functor.mapHomotopyCategorySingleFunctor` at `M` is the image of the inverse
-  of `singleMapHomologicalComplex`.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedCounit_singlePushforwardComparison`:
-  `Lf^*` of the comparison, followed by the derived counit, is
-  `derivedToOrdinaryPullbackSingle` followed by the ordinary counit in degree `d`.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.isIso_singlePushforwardComparison`: the
-  comparison is invertible as soon as `f_* ⟶ Rf_*` is invertible at the single complex on `M`.
-* `DCAG.SingleComparison.singleComparison_counit`: the counit statement for abstract functors.
-
-## References
-
-* [Stacks Project, Tag 0096](https://stacks.math.columbia.edu/tag/0096)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0FP1](https://stacks.math.columbia.edu/tag/0FP1)
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedCounit_singlePushforwardComparison`: the
+  statement above.
+* `DCAG.SingleComparison.singleComparison_counit`: the statement for abstract functors.
 -/
 
 @[expose] public noncomputable section
@@ -56,7 +33,7 @@ open CategoryTheory CategoryTheory.Limits Category AlgebraicGeometry
 open RingedSpaceModuleAdjunction HomologicalComplex
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces
 
-/-! ### The formal core of the counit identification -/
+/-! ### Abstract functors -/
 
 namespace DCAG.SingleComparison
 
@@ -75,9 +52,7 @@ variable {AY AX KY KX DY DX : Type*} [Category AY] [Category AX] [Category KY] [
   (eL : QY ⋙ L ⟶ kl ⋙ QX) (nR : kr ⋙ QY ⟶ QX ⋙ R)
   (ml : HY ⋙ kl ≅ l ⋙ HX) (mr : HX ⋙ kr ≅ r ⋙ HY)
 
-/-- The canonical comparison `(r M)[-d] ⟶ R(M[-d])`, abstractly: the comparison `nR` of `R`
-with the "homotopy" level at the single complex on `M`, read through the two identifications of
-the single functors. -/
+/-- The comparison `(r M)[-d] ⟶ R(M[-d])` for abstract functors. -/
 def singleRightComparison (M : AX) : PY.obj (r.obj M) ⟶ R.obj (PX.obj M) :=
   sY.hom.app (r.obj M) ≫ QY.map (mr.inv.app M) ≫ nR.app (HX.obj M) ≫ R.map (sX.inv.app M)
 
@@ -88,15 +63,9 @@ theorem singleRightComparison_eq (M : AX) :
         R.map (sX.inv.app M) :=
   rfl
 
-/-- The counit at a single complex, abstractly.  Given
-
-* `hfac`, the compatibility of the counit of `L ⊣ R` with the two comparisons and the counit of
-  the "homotopy"-level adjunction, and
-* `hcounit`, that the "homotopy"-level counit at a single complex is the "abelian"-level counit,
-
-the composite `L(singleRightComparison M) ≫ counit` is the single-complex comparison
-`DCAG.SingleComparison.singleComparison` at `r M` followed by the counit of `l ⊣ r` in the
-degree the object sits in. -/
+/-- The counit at a single complex for abstract functors: the image under `L` of
+`singleRightComparison`, followed by the counit of `L ⊣ R`, is `singleComparison` followed by the
+counit of `l ⊣ r`. -/
 theorem singleComparison_counit
     (hfac : ∀ K : KX, L.map (nR.app K) ≫ adj.counit.app (QX.obj K) =
       eL.app (kr.obj K) ≫ QX.map (adjK.counit.app K))
@@ -128,11 +97,10 @@ open DerivedCategory
 
 universe u
 
-/-! ### The formal core on cochain complexes -/
+/-! ### Cochain complexes -/
 
-/-- For an adjunction `G ⊣ F` of additive functors, the counit of
-`CategoryTheory.Adjunction.mapHomologicalComplexAdjunction` at a single complex, read through
-the two single-functor identifications, is `G(F(M)) ⟶ M` placed in degree `j`. -/
+/-- For an adjunction `G ⊣ F` of additive functors, the counit of the adjunction on complexes at a
+single complex is `G(F(M)) ⟶ M` in degree `j`. -/
 theorem singleMapHomologicalComplex_counit {A B : Type*} [Category A] [Category B]
     [Preadditive A] [Preadditive B] [HasZeroObject A] [HasZeroObject B]
     {F : A ⥤ B} {G : B ⥤ A} [F.Additive] [G.Additive] (adj : G ⊣ F)
@@ -142,7 +110,7 @@ theorem singleMapHomologicalComplex_counit {A B : Type*} [Category A] [Category 
           ((single A c j).obj M) =
       (singleMapHomologicalComplex G c j).hom.app (F.obj M) ≫
         (single A c j).map (adj.counit.app M) := by
-  refine HomologicalComplex.hom_ext _ _ fun i => ?_
+  refine HomologicalComplex.hom_ext _ _ fun i ↦ ?_
   by_cases h : i = j
   · subst h
     have hnat : G.map (F.map (singleObjXSelf c i M).inv) ≫
@@ -158,7 +126,7 @@ theorem singleMapHomologicalComplex_counit {A B : Type*} [Category A] [Category 
     rw [hnat]
   · exact (isZero_single_obj_X c j M i h).eq_of_tgt _ _
 
-/-! ### The same in the homotopy category -/
+/-! ### The homotopy category -/
 
 /-- The inverse of `T.mapHomotopyCategorySingleFunctor n` at `M` is the image under
 `HomotopyCategory.quotient` of the inverse of `singleMapHomologicalComplex T _ n` at `M`. -/
@@ -184,10 +152,8 @@ theorem mapHomotopyCategorySingleFunctor_inv_app_eq {C₁ C₂ : Type*} [Categor
 
 variable {X Y : RingedSpace.{u, u}}
 
-/-- The degreewise adjunction `K(f^*) ⊣ K(f_*)` of
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.homotopyPullbackPushforwardAdjunction`, read
-through `CategoryTheory.Functor.mapHomotopyCategorySingleFunctor`, has the ordinary counit
-`f^*f_*M ⟶ M` as its component at a single complex. -/
+/-- The counit of the degreewise adjunction `f^* ⊣ f_*` on the homotopy categories at a single
+complex is `f^*f_*M ⟶ M` in its degree. -/
 theorem mapHomotopyCategorySingleFunctor_counit (f : X ⟶ Y) (d : ℤ)
     (M : SheafOfModules.{u} (structureSheafRing X)) :
     ((modulePullback f).mapHomotopyCategory (ComplexShape.up ℤ)).map
@@ -214,11 +180,7 @@ section
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The canonical comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])` of a morphism of ringed spaces: the
-comparison `f_* ⟶ Rf_*` of
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit` at the single
-complex on `M`, read through the identifications of the single functors with their
-homotopy-category forms. -/
+/-- The comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])` for a morphism of ringed spaces. -/
 abbrev singlePushforwardComparison
     (f : X ⟶ Y) (M : SheafOfModules.{u} (structureSheafRing X)) (d : ℤ) :
     (singleFunctor (SheafOfModules.{u} (structureSheafRing Y)) d).obj
@@ -231,8 +193,8 @@ abbrev singlePushforwardComparison
     (derivedPushforwardUnit f)
     (Functor.mapHomotopyCategorySingleFunctor (modulePushforward f) d) M
 
-/-- The comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])` is invertible as soon as the comparison
-`f_* ⟶ Rf_*` is invertible at the single complex on `M`. -/
+/-- The comparison `(f_*M)[-d] ⟶ Rf_*(M[-d])` is an isomorphism if `f_* ⟶ Rf_*` is one at the single
+complex on `M`. -/
 theorem isIso_singlePushforwardComparison (f : X ⟶ Y)
     (M : SheafOfModules.{u} (structureSheafRing X)) (d : ℤ)
     (h : IsIso ((derivedPushforwardUnit f).app
@@ -243,12 +205,8 @@ theorem isIso_singlePushforwardComparison (f : X ⟶ Y)
   simp only [singlePushforwardComparison, DCAG.SingleComparison.singleRightComparison_eq]
   infer_instance
 
-/-- The derived counit at a single complex is the ordinary counit: for a morphism of ringed
-spaces `f : X ⟶ Y` and a sheaf of `𝒪_X`-modules `M`, the derived pullback of the comparison
-`(f_*M)[-d] ⟶ Rf_*(M[-d])` followed by the counit of `Lf^* ⊣ Rf_*` is the comparison
-`Lf^*((f_*M)[-d]) ⟶ (f^*f_*M)[-d]` of
-`DCAG.AlgebraicGeometry.TopDegreeBaseChange.derivedToOrdinaryPullbackSingle` followed by the
-ordinary counit `f^*f_*M ⟶ M` in degree `d`. -/
+/-- The derived pullback of `(f_*M)[-d] ⟶ Rf_*(M[-d])` followed by the counit of `Lf^* ⊣ Rf_*` is
+`Lf^*((f_*M)[-d]) ⟶ (f^*f_*M)[-d]` followed by the counit `f^*f_*M ⟶ M` in degree `d`. -/
 theorem derivedCounit_singlePushforwardComparison (f : X ⟶ Y) (d : ℤ)
     (M : SheafOfModules.{u} (structureSheafRing X)) :
     (derivedPullback f).map (singlePushforwardComparison f M d) ≫
@@ -273,5 +231,3 @@ theorem derivedCounit_singlePushforwardComparison (f : X ⟶ Y) (d : ℤ)
 end
 
 end DCAG.AlgebraicGeometry.TopDegreeBaseChange
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/GlobalDerivedHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -11,85 +12,34 @@ public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The global derived hom on a ringed site
+# The derived Hom complex on a ringed site
 
-Let `(C, O)` be a ringed site and let `K`, `L` be objects of `D(O)`. Taking derived global
-sections of the derived internal Hom produces the *global derived hom*
-
-`RHom_O(K, L) = RΓ(C, RSheafHom(K, L))`,
-
-an object of the derived category `D(Γ(C, O))` of modules over the ring of global sections of the
-structure sheaf, whose degree-zero cohomology is the group of morphisms `K ⟶ L` in `D(O)`. It is
-the object of the derived category through which the morphism and `Ext` groups of `D(O)` are
-computed.
-
-Forgetting the `Γ(C, O)`-action gives the same construction read in abelian groups, which is the
-form in which the global derived hom receives the canonical map out of an ordinary Hom complex.
+Let `(C, O)` be a ringed site and `K`, `L ∈ D(O)`. The derived Hom complex is
+`RHom(K, L) = RΓ(C, RSheafHom(K, L))`, an object of `D(Γ(C, O))`. For complexes `F` and `G` there is
+a canonical morphism `Hom(F, G) ⟶ RHom(F, G)` in the derived category of abelian groups.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.globalDerivedHomModules`: the bifunctor `RHom_O(-, -)` with
-  values in `D(Γ(C, O))`.
-* `AlgebraicGeometry.RingedSite.derivedGlobalSectionsModules`: derived global sections
+* `AlgebraicGeometry.RingedSite.globalDerivedHomModules`: the functor `RHom` with values in
+  `D(Γ(C, O))`.
+* `AlgebraicGeometry.RingedSite.globalDerivedHom`: the functor `RHom` with values in the derived
+  category of abelian groups.
+* `AlgebraicGeometry.RingedSite.derivedGlobalSectionsModules`: the functor
   `RΓ(C, -) : D(O) ⥤ D(Γ(C, O))`.
-* `AlgebraicGeometry.RingedSite.globalDerivedHom`: the same bifunctor with its scalars
-  forgotten.
-* `AlgebraicGeometry.RingedSite.globalSectionsDerivedUnit`: the comparison from the global
-  sections of a complex to its derived global sections.
-* `AlgebraicGeometry.RingedSite.sheafHomComplexUnit`: the comparison from the internal Hom
-  complex of two complexes to the derived internal Hom of their classes.
-* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom`: the canonical map from the Hom
-  complex of two complexes of `O`-modules to their global derived hom.
-
-## Main results
-
-* `AlgebraicGeometry.RingedSite.derivedGlobalSectionsModulesForget` and
-  `AlgebraicGeometry.RingedSite.globalDerivedHomForget`: forgetting the scalars identifies the
-  two readings of `RΓ(C, -)` and of `RHom_O(-, -)`.
-
-## Implementation notes
-
-Global sections valued in `Γ(C, O)`-modules are
-`DCAG.Cohomology.SiteModules.globalSectionsFunctor` of Stacks 071H, and `Γ(C, O)` is its
-`DCAG.Cohomology.SiteModules.GlobalSectionRing`, the compatible families of sections of the
-structure sheaf. Its composition with the forgetful functor to abelian groups is the
-abelian-group-valued global sections of Stacks 0D6I *on the nose*
-(`globalSectionsModules_comp_forget₂`, an equality of functors), which is
-`DCAG.Cohomology.SiteModules.globalSectionsFunctorForget` read in abelian groups rather than in
-types. The two derived functors are therefore identified by the universal property: the forgetful
-functor is exact, so module-valued derived global sections followed by it is again a right
-derived functor of the abelian-group-valued global sections, which is
-`isRightDerivedFunctor_globalSectionsModulesForgetUnit`, proved by the K-injective criterion of
-Stacks 07A5.
-
-Both readings are kept because they are used for different things. The `D(Γ(C, O))`-valued one is
-the object the source constructs. The abelian-group-valued one is what carries the canonical map
-out of an ordinary Hom complex, because the identification of the global sections of the internal
-Hom complex with the Hom complex (Stacks 0A8Z) is a statement about complexes of abelian groups.
-
-The canonical map `Hom^•(F, G) ⟶ RHom_O(F, G)` of `homComplexToGlobalDerivedHom` is the composite
-of three comparisons: the global sections of the internal Hom complex are the Hom complex
-(Stacks 0A8Z, the `globalSectionsIso` of
-`AlgebraicGeometry.RingedSite.SheafHomComplex`), global sections map to derived global sections
-(the unit of Stacks 0D6I), and the internal Hom complex maps to the derived internal Hom (the
-augmentation of the target into its K-injective resolution, Stacks 0A97). The universe lift that
-Stacks 0A8Z carries is undone by `AddEquiv.ulift`, which loses nothing.
-
-The functoriality of the global derived hom along a morphism of ringed topoi, which the source
-obtains from Remark 21.35.11, is in `GlobalDerivedHomPullback.lean`
-(`AlgebraicGeometry.RingedToposHom.globalDerivedHomPullbackMap`): it is the global sections of
-the canonical map `Lh^* RSheafHom(K, L) ⟶ RSheafHom(Lh^* K, Lh^* L)` of Stacks 08JF
-(`AlgebraicGeometry.RingedToposHom.derivedPullbackSheafHomMap`), read through the identification
-`RΓ(C, Rh_* N) = RΓ(C', N)` of Stacks 0D6H on the unbounded derived category with its scalars
-kept (`DCAG.Cohomology.LerayOfToposHom.derivedGlobalSectionsPushforwardIso`).
+* `AlgebraicGeometry.RingedSite.globalSectionsDerivedUnit`: the morphism `Γ(C, H) ⟶ RΓ(C, H)`.
+* `AlgebraicGeometry.RingedSite.sheafHomComplexUnit`: the morphism
+  `SheafHom(F, G) ⟶ RSheafHom(F, G)`.
+* `AlgebraicGeometry.RingedSite.homComplexToGlobalDerivedHom`: the morphism
+  `Hom(F, G) ⟶ RHom(F, G)`.
+* `AlgebraicGeometry.RingedSite.derivedGlobalSectionsModulesForget`,
+  `AlgebraicGeometry.RingedSite.globalDerivedHomForget`: the two versions of `RΓ(C, -)` and of
+  `RHom` agree.
 
 ## References
 
 * [Stacks Project, Tag 0B6E](https://stacks.math.columbia.edu/tag/0B6E)
 * [Stacks Project, Tag 071H](https://stacks.math.columbia.edu/tag/071H)
-* [Stacks Project, Tag 08JA](https://stacks.math.columbia.edu/tag/08JA)
 * [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 0A97](https://stacks.math.columbia.edu/tag/0A97)
 * [Stacks Project, Tag 0D6I](https://stacks.math.columbia.edu/tag/0D6I)
 -/
 @[expose] public noncomputable section
@@ -97,6 +47,7 @@ kept (`DCAG.Cohomology.LerayOfToposHom.derivedGlobalSectionsPushforwardIso`).
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.Cohomology.ModuleSections
 open DCAG.Cohomology.SiteModules
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -106,41 +57,31 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (X : RingedSite.{u, u, u})
 
-/-! ### The global derived hom -/
-
-/-- The global derived hom with its scalars forgotten: `RΓ(C, RSheafHom(K, L))` read with the
-abelian-group-valued derived global sections of Stacks 0D6I. It is
-`AlgebraicGeometry.RingedSite.globalDerivedHomModules` composed with the forgetful functor, by
-`AlgebraicGeometry.RingedSite.globalDerivedHomForget`, and it is the form in which the global
-derived hom is a `D(ℤ)`-valued bifunctor. -/
+/-- The functor `(K, L) ↦ RHom(K, L) = RΓ(C, RSheafHom(K, L))` with values in the derived category
+of abelian groups. -/
 def globalDerivedHom :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
+    (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))ᵒᵖ ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
         DerivedCategory AddCommGrpCat.{u} :=
   derivedSheafHomBifunctor X ⋙
     (Functor.whiskeringRight _ _ _).obj (derivedModuleGlobalSections X)
 
 /-! ### The canonical map from the Hom complex -/
 
-/-- A complex of abelian groups is isomorphic to its degreewise universe lift inside the same
-universe. -/
+/-- A complex of abelian groups is isomorphic to its universe lift to the same universe. -/
 def uliftComplexSelfIso (D : CochainComplex AddCommGrpCat.{u} ℤ) :
     (AddCommGrpCat.uliftFunctor.{u}.mapHomologicalComplex (ComplexShape.up ℤ)).obj D ≅ D :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun n => addEquivIsoAddCommGroupIso.hom (AddEquiv.ulift (α := D.X n))) (by
+    (fun n ↦ addEquivIsoAddCommGroupIso.hom (AddEquiv.ulift (α := D.X n))) (by
       intro i j _
       apply AddCommGrpCat.hom_ext
       apply AddMonoidHom.ext
       intro x
       rfl)
 
-/-- **The comparison from global sections to derived global sections.** The class of the complex
-of global sections of a complex of `O`-modules maps canonically to its derived global sections;
-this is the unit of the derived functor of Stacks 0D6I, read through the identifications of the
-localization with `Functor.mapHomologicalComplex`. It is invertible on a K-injective complex,
-which is `DCAG.Cohomology.ModuleSections.globalSectionsKInjectiveIso`. -/
+/-- The morphism `Γ(C, H) ⟶ RΓ(C, H)` for a complex `H`. -/
 def globalSectionsDerivedUnit
-    (H : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (H : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     DerivedCategory.Q.obj (globalSectionsComplex X H) ⟶
       (derivedModuleGlobalSections X).obj (DerivedCategory.Q.obj H) :=
   ((DerivedCategory.quotientCompQhIso AddCommGrpCat.{u}).app
@@ -149,30 +90,64 @@ def globalSectionsDerivedUnit
         (((moduleGlobalSections X).mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app H).inv ≫
       (derivedModuleGlobalSectionsUnit X).app
           ((HomotopyCategory.quotient
-              (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+              (SheafOfModules.{u} (ringSheaf X.O))
             (ComplexShape.up ℤ)).obj H) ≫
         (derivedModuleGlobalSections X).map
           ((DerivedCategory.quotientCompQhIso
-            (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))).app H).hom
+            (SheafOfModules.{u} (ringSheaf X.O))).app H).hom
 
-/-- **The comparison from the internal Hom complex to the derived internal Hom.** The class of
-`SheafHom(F, G)` maps canonically to `RSheafHom(Q F, Q G)`: the internal Hom complex of the
-augmentation of `G` into its chosen K-injective resolution, followed by the inverse of the
-comparison of Stacks 0A97 with that resolution. -/
+/-- The morphisms `Γ(C, H) ⟶ RΓ(C, H)` as a natural transformation. -/
+def globalSectionsDerivedUnitNatTrans :
+    (moduleGlobalSections X).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
+        DerivedCategory.Q ⟶
+      DerivedCategory.Q ⋙ derivedModuleGlobalSections X :=
+  Functor.whiskerLeft ((moduleGlobalSections X).mapHomologicalComplex (ComplexShape.up ℤ))
+      (DerivedCategory.quotientCompQhIso AddCommGrpCat.{u}).inv ≫
+    Functor.whiskerRight
+        (((moduleGlobalSections X).mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv)
+        DerivedCategory.Qh ≫
+      Functor.whiskerLeft
+          (HomotopyCategory.quotient
+            (SheafOfModules.{u} (ringSheaf X.O)) (ComplexShape.up ℤ))
+          (derivedModuleGlobalSectionsUnit X) ≫
+        Functor.whiskerRight
+          (DerivedCategory.quotientCompQhIso
+            (SheafOfModules.{u} (ringSheaf X.O))).hom
+          (derivedModuleGlobalSections X)
+
+/-- The components of `globalSectionsDerivedUnitNatTrans` are the `globalSectionsDerivedUnit`. -/
+theorem globalSectionsDerivedUnitNatTrans_app
+    (H : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
+    (globalSectionsDerivedUnitNatTrans X).app H = globalSectionsDerivedUnit X H := rfl
+
+/-- The morphism `Γ(C, H) ⟶ RΓ(C, H)` is natural in the complex `H`. -/
+theorem globalSectionsDerivedUnit_naturality
+    {H H' : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+    (φ : H ⟶ H') :
+    DerivedCategory.Q.map (globalSectionsComplexMap X φ) ≫ globalSectionsDerivedUnit X H' =
+      globalSectionsDerivedUnit X H ≫
+        (derivedModuleGlobalSections X).map (DerivedCategory.Q.map φ) :=
+  (globalSectionsDerivedUnitNatTrans X).naturality φ
+
+/-- The morphism `SheafHom(F, G) ⟶ RSheafHom(F, G)` for complexes `F` and `G`. -/
 def sheafHomComplexUnit
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     DerivedCategory.Q.obj (sheafHomComplex X F G).obj ⟶
       ((derivedSheafHomBifunctor X).obj (op (DerivedCategory.Q.obj F))).obj
         (DerivedCategory.Q.obj G) :=
   DerivedCategory.Q.map (homMap X (𝟙 F) ((kInjectiveAugmentation X).app G)) ≫
     (derivedSheafHomResolutionComparison X F G).inv
 
-/-- **The canonical map `Hom^•(F, G) ⟶ RHom_O(F, G)`.** The Hom complex of two complexes of
-`O`-modules is the complex of global sections of their internal Hom complex (Stacks 0A8Z), which
-maps to the global derived hom of their classes through the unit of derived global sections and
-the comparison with the derived internal Hom. -/
+/-- For `G` K-injective the morphism `SheafHom(F, G) ⟶ RSheafHom(F, G)` is the inverse of
+`derivedSheafHomComparison`. -/
+theorem sheafHomComplexUnit_eq_derivedSheafHomComparison_inv
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    [G.IsKInjective] :
+    sheafHomComplexUnit X F G = (derivedSheafHomComparison X F G).inv := rfl
+
+/-- The morphism `Hom(F, G) ⟶ RHom(F, G)` for complexes `F` and `G`. -/
 def homComplexToGlobalDerivedHom
-    (F G : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    (F G : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) :
     DerivedCategory.Q.obj (F.HomComplex G) ⟶
       ((globalDerivedHom X).obj (op (DerivedCategory.Q.obj F))).obj
         (DerivedCategory.Q.obj G) :=
@@ -183,146 +158,129 @@ def homComplexToGlobalDerivedHom
 
 /-! ### Derived global sections valued in modules over the ring of global sections -/
 
-/-- Global sections of a sheaf of `O`-modules as a module over the ring `Γ(C, O)` of global
-sections of the structure sheaf, which is
-`DCAG.Cohomology.SiteModules.globalSectionsFunctor` of Stacks 071H. -/
+/-- The functor `Γ(C, -)` from `O`-modules to `Γ(C, O)`-modules. -/
 abbrev globalSectionsModules :
-    SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
-      ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  globalSectionsFunctor (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    SheafOfModules.{u} (ringSheaf X.O) ⥤
+      ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O)) :=
+  globalSectionsFunctor (ringSheaf X.O)
 
-/-- **Forgetting the scalars gives the abelian-group-valued global sections on the nose.** The
-`Γ(C, O)`-module of compatible global sections of a sheaf of `O`-modules has as underlying
-abelian group the compatible global sections of Stacks 0A8Z, by definition; this is the
-`AddCommGrpCat`-valued form of `DCAG.Cohomology.SiteModules.globalSectionsFunctorForget`. -/
+/-- The abelian group of `globalSectionsModules` is `moduleGlobalSections`. -/
 theorem globalSectionsModules_comp_forget₂ :
     globalSectionsModules X ⋙
-        forget₂ (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+        forget₂ (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O)))
           AddCommGrpCat.{u} =
       moduleGlobalSections X :=
   rfl
 
-/-- Global sections of complexes of `O`-modules, valued in `Γ(C, O)`-modules, followed by
-localization at the quasi-isomorphisms. -/
+/-- The functor `Γ(C, -)` from `K(O)` to `D(Γ(C, O))`. -/
 abbrev homotopyGlobalSectionsModules :
-    HomotopyCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    HomotopyCategory (SheafOfModules.{u} (ringSheaf X.O))
         (ComplexShape.up ℤ) ⥤
       DerivedCategory
-        (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :=
+        (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O))) :=
   haveI : (globalSectionsModules X).Additive :=
-    globalSectionsFunctor_additive.{u, u, u, u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    globalSectionsFunctor_additive.{u, u, u, u} (ringSheaf X.O)
   (globalSectionsModules X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- **Derived global sections `RΓ(C, -) : D(O) ⥤ D(Γ(C, O))`**, valued in modules over the ring
-of global sections of the structure sheaf. -/
+/-- The functor `RΓ(C, -) : D(O) ⥤ D(Γ(C, O))`. -/
 abbrev derivedGlobalSectionsModules :
-    DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
+    DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
       DerivedCategory
-        (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :=
+        (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O))) :=
   (homotopyGlobalSectionsModules X).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf X.O))
       (ComplexShape.up ℤ))
 
-/-- The unit comparing the `Γ(C, O)`-module of global sections of a complex with its derived
-global sections. -/
+/-- The natural transformation `Γ(C, -) ⟶ RΓ(C, -)` with values in `D(Γ(C, O))`. -/
 abbrev derivedGlobalSectionsModulesUnit :
     homotopyGlobalSectionsModules X ⟶
       DerivedCategory.Qh ⋙ derivedGlobalSectionsModules X :=
   (homotopyGlobalSectionsModules X).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf X.O))
       (ComplexShape.up ℤ))
 
-/-- Forgetting the `Γ(C, O)`-action, on derived categories. It is exact, being the forgetful
-functor of modules over a ring. -/
+/-- The forgetful functor from `D(Γ(C, O))` to the derived category of abelian groups. -/
 abbrev underlyingDerivedGroup :
     DerivedCategory
-        (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) ⥤
+        (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O))) ⥤
       DerivedCategory AddCommGrpCat.{u} :=
-  (forget₂ (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+  (forget₂ (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O)))
     AddCommGrpCat.{u}).mapDerivedCategory
 
-/-- The unit exhibiting module-valued derived global sections, followed by forgetting the
-scalars, as a right derived functor of abelian-group-valued global sections. -/
+/-- The natural transformation from `Γ(C, -)` to the underlying group of
+`RΓ(C, -) : D(O) ⥤ D(Γ(C, O))`. -/
 def globalSectionsModulesForgetUnit :
     homotopyModuleGlobalSections X ⟶
       DerivedCategory.Qh ⋙ (derivedGlobalSectionsModules X ⋙ underlyingDerivedGroup X) :=
   haveI : (globalSectionsModules X).Additive :=
-    globalSectionsFunctor_additive.{u, u, u, u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+    globalSectionsFunctor_additive.{u, u, u, u} (ringSheaf X.O)
   Functor.whiskerRight (Functor.mapHomotopyCategoryCompIso
       (F := globalSectionsModules X)
       (G := forget₂
-        (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+        (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O)))
         AddCommGrpCat.{u})
       (H := moduleGlobalSections X)
       (eqToIso (globalSectionsModules_comp_forget₂ X))
       (ComplexShape.up ℤ)).inv DerivedCategory.Qh ≫
     Functor.whiskerLeft ((globalSectionsModules X).mapHomotopyCategory (ComplexShape.up ℤ))
         (Functor.mapDerivedCategoryFactorsh
-          (forget₂ (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))
+          (forget₂ (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O)))
             AddCommGrpCat.{u})).inv ≫
       Functor.whiskerRight (derivedGlobalSectionsModulesUnit X) (underlyingDerivedGroup X)
 
-/-- **Module-valued derived global sections, with the scalars forgotten, is a right derived
-functor of abelian-group-valued global sections.** Both the comparison coming from the exact
-forgetful functor and the unit of the module-valued derived functor are invertible on a
-K-injective complex, so the criterion of Stacks 07A5 applies. -/
+/-- The underlying group of `RΓ(C, -) : D(O) ⥤ D(Γ(C, O))` is a right derived functor of `Γ(C, -)`
+with values in abelian groups. -/
 theorem isRightDerivedFunctor_globalSectionsModulesForgetUnit :
     (derivedGlobalSectionsModules X ⋙ underlyingDerivedGroup X).IsRightDerivedFunctor
       (globalSectionsModulesForgetUnit X)
-      (HomotopyCategory.quasiIso (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+      (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf X.O))
         (ComplexShape.up ℤ)) := by
   apply DCAG.Cohomology.Localization.rightDerived_of_kInjectives
   intro I _
   have h : IsIso ((derivedGlobalSectionsModulesUnit X).app
-      ((HomotopyCategory.quotient (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+      ((HomotopyCategory.quotient (SheafOfModules.{u} (ringSheaf X.O))
         (ComplexShape.up ℤ)).obj I)) :=
     DCAG.Cohomology.Localization.derivedUnit_isIsoOnKInjective
       (homotopyGlobalSectionsModules X) (derivedGlobalSectionsModules X)
       (derivedGlobalSectionsModulesUnit X) I
-  have _ := h
   dsimp only [globalSectionsModulesForgetUnit, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app]
   infer_instance
 
-/-- **`RΓ(C, -)` with its scalars forgotten is the abelian-group-valued `RΓ(C, -)`.** Both are
-right derived functors of the same functor on `K(O)`, the underived ones agreeing on the nose by
-`AlgebraicGeometry.RingedSite.globalSectionsModules_comp_forget₂`, so they agree by the universal
-property. -/
+/-- The underlying group of `RΓ(C, -) : D(O) ⥤ D(Γ(C, O))` is `RΓ(C, -)` with values in the derived
+category of abelian groups. -/
 def derivedGlobalSectionsModulesForget :
     derivedGlobalSectionsModules X ⋙ underlyingDerivedGroup X ≅ derivedModuleGlobalSections X :=
   haveI := isRightDerivedFunctor_globalSectionsModulesForgetUnit X
   Functor.rightDerivedUnique _ _ (globalSectionsModulesForgetUnit X)
     (derivedModuleGlobalSectionsUnit X)
-    (HomotopyCategory.quasiIso (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
+    (HomotopyCategory.quasiIso (SheafOfModules.{u} (ringSheaf X.O))
       (ComplexShape.up ℤ))
 
-/-! ### The global derived hom in `D(Γ(C, O))` -/
+/-! ### `RHom` with values in `D(Γ(C, O))` -/
 
-/-- **Stacks 0B6E.** *Applying the construction of the internal hom in the derived category we
-get the object* `RHom_O(K, L) = RΓ(C, RHom(K, L))` *in* `D(Γ(C, O))`: the derived internal Hom of
-two objects of `D(O)`, followed by derived global sections valued in modules over the ring of
-global sections of the structure sheaf. -/
+/-- The functor `(K, L) ↦ RHom(K, L) = RΓ(C, RSheafHom(K, L))` with values in `D(Γ(C, O))`. -/
 @[stacks 0B6E "the global derived hom RHom_O(K, L) = RΓ(C, RHom(K, L)) in D(Γ(C, O))"]
 def globalDerivedHomModules :
-    (DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ⥤
-      DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ⥤
+    (DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)))ᵒᵖ ⥤
+      DerivedCategory (SheafOfModules.{u} (ringSheaf X.O)) ⥤
         DerivedCategory
-          (ModuleCat.{u} (GlobalSectionRing (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :=
+          (ModuleCat.{u} (GlobalSectionRing (ringSheaf X.O))) :=
   derivedSheafHomBifunctor X ⋙
     (Functor.whiskeringRight _ _ _).obj (derivedGlobalSectionsModules X)
 
-/-- **The global derived hom of `D(Γ(C, O))`, with its scalars forgotten, is the
-`AddCommGrpCat`-valued one**, naturally in the covariant variable. -/
+/-- The underlying group of `RHom(K, -)` with values in `D(Γ(C, O))` is `RHom(K, -)` with values in
+the derived category of abelian groups. -/
 def globalDerivedHomForget
-    (K : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (K : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     (globalDerivedHomModules X).obj (op K) ⋙ underlyingDerivedGroup X ≅
       (globalDerivedHom X).obj (op K) :=
   Functor.isoWhiskerLeft ((derivedSheafHomBifunctor X).obj (op K))
     (derivedGlobalSectionsModulesForget X)
 
-/-- The global derived hom of `D(Γ(C, O))` at a pair of objects, with its scalars forgotten. -/
+/-- The underlying group of `RHom(K, L) ∈ D(Γ(C, O))` is `globalDerivedHom`. -/
 def globalDerivedHomForgetApp
-    (K L : DerivedCategory (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))) :
+    (K L : DerivedCategory (SheafOfModules.{u} (ringSheaf X.O))) :
     (underlyingDerivedGroup X).obj (((globalDerivedHomModules X).obj (op K)).obj L) ≅
       ((globalDerivedHom X).obj (op K)).obj L :=
   (globalDerivedHomForget X K).app L

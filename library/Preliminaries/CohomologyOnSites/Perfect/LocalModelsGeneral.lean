@@ -2,13 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LocalModelsGeneral.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOfADerivedMapGeneral
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
 import Preliminaries.Tags.StacksAttribute
 
 /-!
@@ -86,12 +87,12 @@ private theorem exists_coveringSieve_quasiIso_models_general (V : X.C)
             (SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O).over W)) ℤ,
           IsStrictlyPerfect ((DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O).over W) Q' ∧
             ∃ q : Q' ⟶ X.restrictComplex K W, QuasiIso q := by
-  obtain ⟨S', hS', hquasi⟩ := exists_coveringSieve_quasiIso_of_derivedIso_general X V hP α
+  obtain ⟨S', hS', hquasi⟩ := SheafOfModules.exists_coveringSieve_quasiIso hP α
   refine ⟨S', hS', fun W g hg => ?_⟩
   obtain ⟨β, hβ⟩ := hquasi g hg
   let c := (DCAG.SheafOfModules.overFunctorMapComplexIso
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O) g).app K
-  refine ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+  refine ⟨_, SheafOfModules.isStrictlyPerfect_overMap
     (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O) g hP,
     β ≫ c.hom, inferInstance⟩
 
@@ -192,7 +193,7 @@ theorem exists_localModel_restrictComplex_of_hom
   have : G.PreservesHomology := Functor.preservesHomologyOfExact G
   let c := (DCAG.SheafOfModules.overFunctorMapComplexIso
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app K
-  refine ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+  refine ⟨_, SheafOfModules.isStrictlyPerfect_overMap
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP,
     (G.mapHomologicalComplex (ComplexShape.up ℤ)).map q ≫ c.hom, ?_⟩
   have : IsIso c.hom := c.isIso_hom
@@ -228,13 +229,13 @@ theorem isPerfectComplex_of_isPerfect
     obtain ⟨P, hP, q, hq⟩ := hmodels f hf
     have : IsIso (DerivedCategory.Q.map q) :=
       (DerivedCategory.isIso_Q_map_iff_quasiIso _ q).2 hq
-    obtain ⟨S', hS', hquasi⟩ := exists_coveringSieve_quasiIso_of_derivedIso_general X V hP
+    obtain ⟨S', hS', hquasi⟩ := SheafOfModules.exists_coveringSieve_quasiIso hP
       (asIso (DerivedCategory.Q.map q) ≪≫ hrepr V)
     refine ⟨S', hS', fun W g hg => ?_⟩
     obtain ⟨β, hβ⟩ := hquasi g hg
     let c := (DCAG.SheafOfModules.overFunctorMapComplexIso
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g).app K
-    refine ⟨_, DCAG.SheafOfModules.isStrictlyPerfect_restrictComplexAlong_general
+    refine ⟨_, SheafOfModules.isStrictlyPerfect_overMap
       (DCAG.SheafOfModules.Tensor.ringSheaf X.O) g hP, β ≫ c.hom, inferInstance⟩
   choose Sv hSv hmodel using hlocal
   refine ⟨fun {W} p => ∃ (V : X.C) (f : V ⟶ U) (hf : S f) (g : W ⟶ V),

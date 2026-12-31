@@ -2,49 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/DerivedCountableCoproducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.ModulesOnSites.Colimits
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
+public import Preliminaries.DerivedCategories.Abelian.GrothendieckAxioms.CountableCoproducts
 public import Preliminaries.DerivedCategories.DerivedCategory.Coproducts
 public import Preliminaries.ModulesOnSites.GrothendieckAbelian
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Countable direct sums in the derived category of presheaves of modules
-
-A Grothendieck abelian category has exact countable direct sums: coproducts of every size exist,
-and exactness of a countable direct sum follows from AB5 after shrinking the index universe.
-Consequently, for a presheaf of rings `O` on a category `C`, the localization
-`Q : C(Mod(O)) ⥤ D(Mod(O))` preserves countable coproducts, so a countable direct sum in
-`D(Mod(O))` is computed by the termwise direct sum of representing complexes.
+# Countable coproducts in the derived category of presheaves of modules
 
 ## Main results
 
-* `hasExactCountableDirectSums_of_isGrothendieckAbelian`: a Grothendieck abelian category has
-  exact countable direct sums.
-* `DCAG.SheafOfModules.presheafOfModules_hasExactCountableDirectSums`: presheaves of modules
-  have exact countable direct sums, at independent site, ring and module universes.
-* `DCAG.SheafOfModules.derivedCategoryQ_preservesCountableCoproducts`: `DerivedCategory.Q` on
-  complexes of presheaves of modules preserves coproducts indexed by a countable type.
+* `DCAG.SheafOfModules.derivedCategoryQ_preservesCountableCoproducts`: the localization from
+  complexes of presheaves of modules to the derived category preserves countable coproducts.
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
-universe w v u
-
-/-- A Grothendieck abelian category has exact countable direct sums. -/
-theorem hasExactCountableDirectSums_of_isGrothendieckAbelian (A : Type u) [Category.{v} A]
-    [Abelian A] [IsGrothendieckAbelian.{w} A] :
-    HasExactCountableDirectSums A := by
-  let : HasCoproducts.{0} A := hasCoproducts_shrink
-  let : AB4OfSize.{0} A := AB4OfSize_shrink A
-  refine ⟨inferInstance, fun J hJ => ?_⟩
-  let : Countable J := hJ
-  let : HasExactColimitsOfShape (Discrete J) A := CountableAB4.ofShape J
-  exact ⟨inferInstance, inferInstance⟩
+universe v u
 
 namespace DCAG.SheafOfModules
 
@@ -52,23 +37,18 @@ universe r t
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ RingCat.{r})
 
-/-- Presheaves of modules have exact countable direct sums, with the site, ring and module
-universes independent. -/
-@[sga "3 I 3.1.1" "partial"]
-theorem presheafOfModules_hasExactCountableDirectSums :
-    HasExactCountableDirectSums (PresheafOfModules.{max u v r t} O) :=
-  let : IsGrothendieckAbelian.{max u v r t} (PresheafOfModules.{max u v r t} O) :=
-    presheafModulesGrothendieck.{u, v, r, t} O
-  hasExactCountableDirectSums_of_isGrothendieckAbelian _
-
-/-- The localization `Q : C(Mod(O)) ⥤ D(Mod(O))` preserves countable coproducts. -/
+/-- The localization from complexes of presheaves of modules to the derived category preserves
+countable coproducts. -/
 theorem derivedCategoryQ_preservesCountableCoproducts
     [HasDerivedCategory.{max u v r t} (PresheafOfModules.{max u v r t} O)]
     (J : Type) [Countable J] :
     PreservesColimitsOfShape (Discrete J)
       (DerivedCategory.Q (C := PresheafOfModules.{max u v r t} O)) :=
-  derivedCategory_Q_preservesCoproductsOfShape (PresheafOfModules.{max u v r t} O)
-    (presheafOfModules_hasExactCountableDirectSums.{v, u, r, t} O) J
+  have : IsGrothendieckAbelian.{max u v r t} (PresheafOfModules.{max u v r t} O) :=
+    presheafModulesGrothendieck.{u, v, r, t} O
+  have := countableAB4_of_isGrothendieckAbelian.{max u v r t}
+    (PresheafOfModules.{max u v r t} O)
+  DerivedCategory.preservesColimitsOfShape_discrete_Q (PresheafOfModules.{max u v r t} O) J
 
 end DCAG.SheafOfModules
 

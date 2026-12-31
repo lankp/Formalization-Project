@@ -3,6 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
 import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquare
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SubspaceImage
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Recollement.OpenImmersion
@@ -33,7 +39,6 @@ subsets where `2`, respectively `3`, is invertible, neither open subspace is `X`
 -/
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open AlgebraicGeometry.BigFppfOver (terminalObj)
 open DCAG.AlgebraicSpace
 
 namespace DCAG.Examples
@@ -75,11 +80,11 @@ theorem isElementaryDistinguishedSquare_of_union_eq_univ {B : BigFppfSite.{u}} {
 `W` with `V ∪ W` everything, `V ∩ W` not empty, and neither `V` nor `W` everything. -/
 theorem exists_isOpen_union_eq_univ_specInt (B : BigFppfSite.{0})
     (hS : B.Contains (Spec (.of ℤ))) :
-    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS))),
+    ∃ V W : Set (Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS))),
       IsOpen V ∧ IsOpen W ∧ V ∪ W = Set.univ ∧ (V ∩ W).Nonempty ∧ V ≠ Set.univ ∧
         W ≠ Set.univ := by
-  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (terminalObj B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
-    schemePointsHomeomorph B _ hS (terminalObj B _ hS)
+  let e : Pts (AlgebraicGeometry.yonedaSpace B _ hS (baseObject B _ hS)) ≃ₜ PrimeSpectrum ℤ :=
+    schemePointsHomeomorph B _ hS (baseObject B _ hS)
   have key (p : ℤ) (hp : Prime p) :
       e ⁻¹' (PrimeSpectrum.basicOpen p : Set (PrimeSpectrum ℤ)) ≠ Set.univ := fun h ↦ by
     have : e.symm ⟨_, (Ideal.span_singleton_prime hp.ne_zero).2 hp⟩ ∈

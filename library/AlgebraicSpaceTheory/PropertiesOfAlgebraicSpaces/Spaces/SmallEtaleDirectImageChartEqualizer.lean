@@ -2,51 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDirectImageChartEqualizer.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModuleGlobalSectionsFork
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackComp
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleCounitFork
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
-# The direct image on the small étale sites, on sections over a chart, as an equalizer
+# Sections of the direct image of a sheaf of sets as an equalizer
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`, and let `P` be a sheaf of sets on the small étale site of `X`.  Let `V` be an étale
-scheme chart of `Y`.  This file presents the sections of the direct image
-`f_{small,*}P` over `V` as an equalizer of sections of `P` itself (Tag 03H7, Remark 66.18.4):
-for a scheme `W` étale and surjective over `X ×_Y V` and a scheme `W'` presenting
-`W ×_{X ×_Y V} W`, with projections `a, b : W' ⟶ W`,
-
-`(f_{small,*}P)(V) ≃ {y : P(W) // a^*y = b^*y}`.
-
-The sections of `f_{small,*}P` over `V` are the sections over `X ×_Y V` of the sheaf `P'` on the
-spaces-étale site of `X` that restricts to `P` (Stacks 03G1, 03G2), and the presentation
-isomorphism identifies the sections of `P'` over a chart with those of `P`.
+Let $f \colon X \to Y$ be a morphism of algebraic spaces, $P$ a sheaf of sets on the small étale
+site of $X$ and $V$ an étale chart of $Y$. For an étale chart $W$ of $X$ which covers $X \times_Y
+V$, the set $(f_*P)(V)$ is the equalizer of the two maps from $P(W)$ to $P(W \times_{X \times_Y V}
+W)$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDirectImagePresentationIso`: the presentation
-  isomorphism — the identification of the restriction to the scheme charts of the spaces-étale
-  sheaf produced by the quasi-inverse of Stacks 03G1 with the original small étale sheaf, the
-  counit of that equivalence.
-* `AlgebraicGeometry.Space.smallEtaleDirectImageChartEqualizerEquiv`: the equalizer
-  presentation itself, as a bijection, given a chart `W` covering `X ×_Y V` and a chart `W'`
-  presenting the self-fibre product of `W` over it.
+* `CategoryTheory.Functor.equalizerSubtypeEquivOfIso`: isomorphic functors have the same equalizers.
+* `AlgebraicGeometry.Space.smallEtaleDirectImageChartEqualizerEquiv`: the description of $(f_*P)(V)$
+  as an equalizer.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_smallEtaleDirectImageChartEqualizerEquiv`: **Tag 03H7 for the
-  small étale direct image.**  For every sheaf and every chart of the target, charts `W`, `W'`
-  of the source and the bijection exist.
+* `AlgebraicGeometry.Space.exists_smallEtaleDirectImageChartEqualizerEquiv`: there are charts for
+  which $(f_*P)(V)$ is such an equalizer.
 
 ## References
 
-* [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
 * [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
 * [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
+* [Stacks Project, Tag 03H7](https://stacks.math.columbia.edu/tag/03H7)
 * [Stacks Project, Tag 075M](https://stacks.math.columbia.edu/tag/075M)
 -/
 
@@ -54,20 +45,30 @@ isomorphism identifies the sections of `P'` over a chart with those of `P`.
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-universe w v₁ u₁ v u
+universe v v' w u
+
+namespace CategoryTheory.Functor
+
+variable {J : Type v} [Category.{v'} J] {F G : J ⥤ Type w}
+
+/-- An isomorphism of functors to sets identifies the equalizers of the images of two parallel
+arrows. -/
+def equalizerSubtypeEquivOfIso (e : F ≅ G) {a b : J} (f g : a ⟶ b) :
+    {x : F.obj a // F.map f x = F.map g x} ≃ {y : G.obj a // G.map f y = G.map g y} :=
+  Equiv.subtypeEquiv (e.app a).toEquiv fun x ↦ by
+    rw [show (e.app a).toEquiv x = e.hom.app a x from rfl, ← NatTrans.naturality_apply,
+      ← NatTrans.naturality_apply]
+    exact ((e.app b).toEquiv.apply_eq_iff_eq).symm
+
+end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
-/-! ### The presentation isomorphism -/
-
-/-- **The presentation isomorphism of a sheaf on the small étale site.**  The quasi-inverse of
-the comparison equivalence of Stacks 03G1 produces, from a sheaf `P` on the small étale site of
-`X`, a sheaf on the spaces-étale site of `X`; this is the identification of the restriction of
-that sheaf to the scheme charts with `P` itself: the counit of the equivalence, read on
-underlying presheaves. -/
+/-- The restriction to the small étale site of the sheaf on the spaces-étale site which corresponds
+to $P$ is $P$. -/
 noncomputable def smallEtaleDirectImagePresentationIso
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
     (comparisonFunctor B S hS X).op ⋙
@@ -75,11 +76,8 @@ noncomputable def smallEtaleDirectImagePresentationIso
   (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type u)).mapIso
     ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.app P)
 
-/-! ### The equalizer presentation at a chart -/
-
-/-- The commutation of the two arrows of the equalizer diagram of Tag 03H7: when `W'` is the
-self-fibre product of `g`, restricting along `g` and then along `a` is restricting along `g` and
-then along `b`. -/
+/-- For $W' = W \times_U W$ with projections $a$ and $b$ to an étale chart $W \to U$, the two
+restrictions of a section over $U$ to $W'$ agree. -/
 theorem smallEtaleDirectImageChartEqualizer_fork_comm
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
     {U : SpacesEtale B S hS X} {W W' : SmallEtale B S hS X.1} {a b : W' ⟶ W}
@@ -101,11 +99,8 @@ theorem smallEtaleDirectImageChartEqualizer_fork_comm
           ((comparisonFunctor B S hS X).map b).op
   rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp, hpb.w]
 
-/-- **The equalizer presentation of the sections of the direct image over a chart.**  Let `V`
-be an étale scheme chart of `Y`, let `W` be an étale scheme chart of `X` whose comparison image
-covers `X ×_Y V` through `g`, and let `W'` be an étale scheme chart of `X` presenting the
-self-fibre product of `g`.  Then the sections of `f_{small,*}P` over `V` are in bijection with
-the sections of `P` over `W` on which restriction along `a` and along `b` agree. -/
+/-- If an étale chart $W$ covers $X \times_Y V$ and $W' = W \times_{X \times_Y V} W$, then
+$(f_*P)(V)$ is the equalizer of the two maps from $P(W)$ to $P(W')$. -/
 noncomputable def smallEtaleDirectImageChartEqualizerEquiv (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
     {W W' : SmallEtale B S hS X.1} {a b : W' ⟶ W}
@@ -123,11 +118,8 @@ noncomputable def smallEtaleDirectImageChartEqualizerEquiv (f : X ⟶ Y)
     (Functor.equalizerSubtypeEquivOfIso
       (smallEtaleDirectImagePresentationIso B S hS P) a.op b.op)
 
-/-- **The equalizer presentation of the sections of the direct image over a chart, from a
-covering chart of the base change.**  Given an étale scheme chart `W` of `X` whose comparison
-image covers `X ×_Y V` through `g`, there are an étale scheme chart `W'` of `X` and morphisms
-`a, b : W' ⟶ W` such that the sections of `f_{small,*}P` over `V` are in bijection with the
-sections of `P` over `W` on which restriction along `a` and along `b` agree. -/
+/-- If an étale chart $W$ of $X$ covers $X \times_Y V$, then $(f_*P)(V)$ is the equalizer of two
+maps from $P(W)$ to $P(W')$ for an étale chart $W'$. -/
 theorem exists_smallEtaleDirectImageChartEqualizerEquiv_of_presentation (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1)
     {W : SmallEtale B S hS X.1}
@@ -141,19 +133,9 @@ theorem exists_smallEtaleDirectImageChartEqualizerEquiv_of_presentation (f : X �
     exists_etaleChart_isPullback_self B S hS X (chartBaseChange B S hS f V) W g
   exact ⟨W', a, b, ⟨smallEtaleDirectImageChartEqualizerEquiv B S hS f P V hg hpb⟩⟩
 
-/-- **Tag 03H7 for the direct image on the small étale sites.**  Let `f : X ⟶ Y` be a morphism
-of algebraic spaces, let `P` be a sheaf of sets on the small étale site of `X`, and let `V` be
-an étale scheme chart of `Y`.  Then there are étale scheme charts `W`, `W'` of `X` and two
-morphisms `a, b : W' ⟶ W` such that
-
-`(f_{small,*}P)(V) ⟶ P(W) ⇉ P(W')`
-
-is an equalizer: the sections of the direct image over `V` are in bijection with the sections of
-`P` over `W` on which restriction along `a` and restriction along `b` agree. -/
-@[stacks 03H7 "the equalizer diagram, for the direct image on the small etale sites: the \
-sections of f_{small,*}P over an etale scheme chart V of Y are the equalizer of the sections \
-of P over an etale scheme chart W covering X x_Y V and over a chart W' presenting the \
-self-fibre product of W over X x_Y V"]
+/-- For an étale chart $V$ of $Y$, the set $(f_*P)(V)$ is the equalizer of two maps from $P(W)$ to
+$P(W')$ for étale charts $W$ and $W'$ of $X$ ([Stacks, Tag 03H7]). -/
+@[stacks 03H7 "for the direct image on the small étale sites"]
 theorem exists_smallEtaleDirectImageChartEqualizerEquiv (f : X ⟶ Y)
     (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1) :
     ∃ (W W' : SmallEtale B S hS X.1) (a b : W' ⟶ W),
@@ -164,5 +146,3 @@ theorem exists_smallEtaleDirectImageChartEqualizerEquiv (f : X ⟶ Y)
   exact ⟨W, exists_smallEtaleDirectImageChartEqualizerEquiv_of_presentation B S hS f P V g hg⟩
 
 end AlgebraicGeometry.Space
-
-end

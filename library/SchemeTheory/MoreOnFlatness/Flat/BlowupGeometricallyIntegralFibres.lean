@@ -2,85 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/BlowupGeometricallyIntegralFibres.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
-public import Mathlib.Algebra.Module.LocalizedModule.Submodule
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.Ideal.Colon
-public import Mathlib.RingTheory.TensorProduct.Quotient
-public import Preliminaries.CommutativeAlgebra.Blowup.Basic
-public import Preliminaries.CommutativeAlgebra.Flat.MittagLeffler
+public import Mathlib.Algebra.GroupWithZero.Action.Regular
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Preliminaries.CommutativeAlgebra.Ideal.SymbolicPower
 public import Preliminaries.MoreOnAlgebra.ContentIdeal
 public import Preliminaries.MoreOnAlgebra.Flat.Blowup
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import SchemeTheory.MoreOnFlatness.FinitelyPresented.FreeMapAtGenericFibre
+public import SchemeTheory.MoreOnMorphisms.IrreducibleLocus
 public import SchemeTheory.MoreOnMorphisms.SpreadOut
 
 /-!
-# Flattening a finite module on an affine blowup, over an algebra with integral fibres
+# Free strict transforms on an affine blowup
 
-Let `R → S` be flat and of finite presentation with geometrically integral fibres, let `f ∈ R`,
-and let `M` be a finite `S`-module which is finitely presented after inverting `f` and free of
-rank `r` at every extended prime `pS` with `f ∉ p`.  Stacks Tag 0810 produces a finitely generated
-ideal `I ⊆ R` with `V(I) = V(f)` such that on *every* affine blowup chart `R' = R[I/a]`, `a ∈ I`,
-the strict transform `M' = (M ⊗[R] R')/a`-power torsion is free of rank `r` on a principal
-neighbourhood of each extended prime `p'S'` of `S' = S ⊗[R] R'`.
-
-This generalizes `exists_fg_ideal_strictTransform_isFiniteLocallyFreeOfRank` (Stacks Tag 0BBJ),
-which is the case `S = R`, and the proof below follows it closely.  The new ingredient is the
-*ideal of coefficients*: geometric integrality of the fibres makes `S` a projective `R`-module
-(Stacks Tag 05FT), so an element of `S` has a content ideal in `R`
-(`exists_isContentIdeal_of_projective`), and the ideal of coefficients of the `r`th Fitting ideal
-`J = Fit_r(M)` is a finitely generated ideal `I' ⊆ R` detecting, prime by prime, when `J` is
-swallowed by an extended ideal.  The ideal `I = fI'` is the one the source produces.
+Let $R → S$ be flat and of finite presentation with geometrically integral fibres and let $f ∈ R$.
+Let $M$ be a finite $S$-module that is of finite presentation away from $f$ and free of rank $r$ at
+the primes $\mathfrak pS$ with $f ∉ \mathfrak p$. If $S$ is projective over $R$, then there is a
+finitely generated ideal $I$ with $V(I) = V(f)$ such that on every chart of the blowup of $I$ the
+strict transform of $M$ is free of rank $r$ near the generic points of the fibres.
 
 ## Main results
 
-* `Module.Projective.injective_lsmul_localizedModule`: an element of `S` outside the extended
-  prime `pS` acts injectively on the localization of `S` at `p`.  This is the one consequence of
-  Stacks Tags 05FR/05I3 that the main theorem needs, and it is proved here directly from Stacks
-  Tag 05FQ.
-* `Algebra.ker_includeRight_fiber`: the kernel of `S → κ(p) ⊗[R] S` is the extension `pS`.
-* `exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_projective`: the conclusion of Stacks
-  Tag 0810, with projectivity of `S` over `R` assumed rather than deduced.
-
-## Implementation notes
-
-**Stacks Tag 0810 is not tagged here.**  Its proof uses Stacks Tag 05FT — a flat algebra of finite
-presentation with geometrically integral fibres is projective over its base — and that tag is not
-available in this library: the strongest form proved is
-`Algebra.projective_of_geometricallyIntegral_fibres_of_good_halves`, which still assumes the
-affine cases of Stacks Tags 0578 and 055A at the generic point (equivalently, by
-`StacksFrontier.RingTheory.GeometricallyIntegral.GoodReduced` and
-`SchemeTheory.MoreOnMorphisms.GoodIrreducible`, the affine cases of Stacks Tags
-0579 and 055B).  Accordingly the content of Tag 0810 is proved twice: once with
-`[Module.Projective R S]` as a hypothesis, which is unconditional, and once with those two
-statements as hypotheses, which is Tag 0810 verbatim apart from them.  The moment Stacks Tag 05FT
-lands, `@[stacks 0810]` belongs on a corollary of the first obtained by supplying the instance.
-
-The source's `α : S^{⊕r} → N` and the equivalence of six conditions of Stacks Tag 05IA do not
-appear.  The only consequence of that equivalence used in the source's argument is that elements
-of `S ∖ pS` are nonzerodivisors on `S` localized at `p`, which
-`Module.Projective.injective_lsmul_localizedModule` obtains from Stacks Tag 05FQ applied to the
-projective module `S_p` over the local ring `R_p`, whose closed fibre `κ(p) ⊗[R] S` is a domain.
-
-The affine blowup chart `R[I/a]` is `Blowup I a`; the base change of `M` is written as
-`(S ⊗[R] R') ⊗[S] M`; the strict transform is the quotient by the submodule killed by a power of
-the image of `a`.  The equality `V(f) = V(I)` is expressed pointwise on prime ideals, and freeness
-of rank `r` by a linear equivalence with the free module on `Fin r`.
+* `Algebra.ker_includeRight_fiber`: the kernel of $S → κ(\mathfrak p) ⊗_R S$ is $\mathfrak pS$
+* `Module.Projective.injective_lsmul_localizedModule`: an element outside $\mathfrak pS$ is regular
+  on $S_{\mathfrak p}$
+* `exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_projective`: the statement above
 
 ## References
 
+* [Stacks Project, Tag 05FQ](https://stacks.math.columbia.edu/tag/05FQ)
 * [Stacks Project, Tag 0810](https://stacks.math.columbia.edu/tag/0810)
 * [Stacks Project, Tag 0BBJ](https://stacks.math.columbia.edu/tag/0BBJ)
-* [Stacks Project, Tag 05FQ](https://stacks.math.columbia.edu/tag/05FQ)
-* [Stacks Project, Tag 05FT](https://stacks.math.columbia.edu/tag/05FT)
 -/
 
 @[expose] public section
@@ -89,10 +47,8 @@ open scoped TensorProduct
 
 universe u v w
 
-/-! ### The generic point of a fibre -/
-
-/-- **The kernel of the map to the fibre.** For a flat `R`-algebra `S` and a prime `p ⊆ R`, the
-kernel of `S → κ(p) ⊗[R] S` is the extension `pS`. -/
+/-- Let `S` be a flat `R`-algebra and let `p` be a prime of `R`. The kernel of `S → κ(p) ⊗[R] S` is
+`pS`. -/
 theorem Algebra.ker_includeRight_fiber {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Module.Flat R S] (p : Ideal R) [p.IsPrime] :
     RingHom.ker (Algebra.TensorProduct.includeRight : S →ₐ[R] p.Fiber S).toRingHom =
@@ -110,131 +66,97 @@ theorem Algebra.ker_includeRight_fiber {R S : Type*} [CommRing R] [CommRing S] [
     refine e.injective ?_
     simpa [e] using hx
 
-/-- **The generic point of an integral fibre.** If `R → S` is flat and the fibre of `S` over a
-prime `p` of `R` is a domain, the extension `pS` is a prime ideal of `S`.
-
-This is `Ideal.isPrime_map_of_flat_of_isGeometricallyIntegral` with geometric integrality of the
-fibre weakened to integrality, which is all that the extension being prime needs.
-
-`Ideal.isPrime_map_of_flat_of_isDomain_fiber` is the same conclusion under the additional
-hypotheses that `R` is a domain and that `R` and `S` lie in the same universe; this statement
-asks neither, so it carries the primed name. -/
-theorem Ideal.isPrime_map_of_flat_of_isDomain_fiber' {R S : Type*} [CommRing R] [CommRing S]
+/-- Let `S` be a flat `R`-algebra and let `p` be a prime of `R` with integral fibre. Then `pS` is a
+prime of `S`. -/
+theorem Ideal.isPrime_map_of_flat_of_isDomain_fiber {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Module.Flat R S] (p : Ideal R) [p.IsPrime] (hdom : IsDomain (p.Fiber S)) :
     (Ideal.map (algebraMap R S) p).IsPrime := by
-  have _ : IsDomain (p.Fiber S) := hdom
   exact Algebra.ker_includeRight_fiber (S := S) p ▸ RingHom.ker_isPrime _
 
-/-! ### Elements outside the generic point of the fibre are nonzerodivisors
+/-- A linear equivalence `M ≃ₗ[A] B` identifies `I • M` with the extension of `I` to `B`. -/
+private theorem LinearEquiv.mem_smul_top_iff {A B M : Type*} [CommRing A] [CommRing B]
+    [Algebra A B] [AddCommGroup M] [Module A M] (e : M ≃ₗ[A] B) (I : Ideal A) (x : M) :
+    x ∈ I • (⊤ : Submodule A M) ↔ e x ∈ I.map (algebraMap A B) := by
+  have h : (I • (⊤ : Submodule A M)).map (e : M →ₗ[A] B) =
+      (I.map (algebraMap A B)).restrictScalars A := by
+    rw [Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.mpr e.surjective,
+      ← Ideal.smul_top_eq_map]
+  change _ ↔ e x ∈ (I.map (algebraMap A B)).restrictScalars A
+  rw [← h]
+  exact ⟨Submodule.mem_map_of_mem, fun ⟨_, hy, hxy⟩ ↦ e.injective hxy ▸ hy⟩
 
-Stacks Tag 05I3 derives, from Stacks Tags 05FR and 05FT, that the elements of `S ∖ pS` are
-nonzerodivisors on `S`.  For the localization at `p` this is a direct application of Stacks
-Tag 05FQ: over the local ring `R_p` the module `S_p` is projective, its closed fibre is the domain
-`κ(p) ⊗[R] S`, and multiplication by an element outside `pS` is injective there. -/
+/-- An element of `S` outside `pS` is not in the extension of the maximal ideal of `R_p` to
+`R_p ⊗[R] S`. -/
+private theorem one_tmul_notMem_map_maximalIdeal {R S : Type u} [CommRing R] [CommRing S]
+    [Algebra R S] [Module.Flat R S] (p : Ideal R) [p.IsPrime] {s : S}
+    (hs : s ∉ Ideal.map (algebraMap R S) p) :
+    (1 : Localization.AtPrime p) ⊗ₜ[R] s ∉
+      Ideal.map (algebraMap (Localization.AtPrime p) (Localization.AtPrime p ⊗[R] S))
+        (IsLocalRing.maximalIdeal (Localization.AtPrime p)) := by
+  let A := Localization.AtPrime p
+  let 𝔪 := IsLocalRing.maximalIdeal A
+  intro hmem
+  apply hs
+  rw [← Algebra.ker_includeRight_fiber (S := S) p, RingHom.mem_ker]
+  have h : (Algebra.TensorProduct.quotientTensorEquiv (R := R) A S A 𝔪)
+      ((Ideal.Quotient.mk 𝔪 (1 : A)) ⊗ₜ[R] s) = 0 :=
+    (Algebra.TensorProduct.quotientTensorEquiv_apply_tmul (R := R) (S := A)
+      (T := S) (A := A) 𝔪 (1 : A) s).trans (Ideal.Quotient.eq_zero_iff_mem.mpr hmem)
+  have h' : (Ideal.Quotient.mk 𝔪 (1 : A)) ⊗ₜ[R] s = 0 :=
+    (map_eq_zero_iff _ (AlgEquiv.injective _)).mp h
+  rw [map_one] at h'
+  exact h'
 
-/-- **Elements outside the generic point of the fibre act injectively after localizing at the
-base prime.**  Let `S` be a flat, projective `R`-algebra, let `p ⊆ R` be a prime with integral
-fibre `κ(p) ⊗[R] S`, and let `s ∈ S ∖ pS`.  Then multiplication by `s` is injective on the
-localization of `S` at `p`.
+/-- The equivalence `S_p ≃ R_p ⊗[R] S` carries multiplication by `s` to multiplication by `1 ⊗ s`.
+-/
+private theorem equivTensorProduct_map_lsmul {R S : Type u} [CommRing R] [CommRing S]
+    [Algebra R S] (T : Submonoid R) (s : S) (x : LocalizedModule T S) :
+    LocalizedModule.equivTensorProduct T S
+        (LocalizedModule.map T ((LinearMap.lsmul S S s).restrictScalars R) x) =
+      ((1 : Localization T) ⊗ₜ[R] s) * LocalizedModule.equivTensorProduct T S x := by
+  induction x using LocalizedModule.induction_on with
+  | _ m t =>
+    have h : (LocalizedModule.map T ((LinearMap.lsmul S S s).restrictScalars R))
+        (LocalizedModule.mk m t) = LocalizedModule.mk (s * m) t := by
+      exact LocalizedModule.map_mk (S := T) ((LinearMap.lsmul S S s).restrictScalars R) m t
+    rw [h, LocalizedModule.equivTensorProduct_apply_mk,
+      LocalizedModule.equivTensorProduct_apply_mk, Algebra.TensorProduct.tmul_mul_tmul, one_mul]
 
-Over the local ring `R_p` the module `S_p` is projective, hence flat, and the quotient of `S_p`
-by the extended maximal ideal is `κ(p) ⊗[R] S`, a domain in which the image of `s` is nonzero.
-So Stacks Tag 05FQ makes multiplication by `s` universally injective, in particular injective. -/
+/-- Let `S` be a flat `R`-algebra that is projective as an `R`-module and let `p` be a prime of `R`
+with integral fibre. Then multiplication by an element outside `pS` is injective on the localization
+of `S` at `p`. -/
 theorem Module.Projective.injective_lsmul_localizedModule {R S : Type u} [CommRing R]
     [CommRing S] [Algebra R S] [Module.Flat R S] [Module.Projective R S] (p : Ideal R)
     [p.IsPrime] (hdom : IsDomain (p.Fiber S)) {s : S}
     (hs : s ∉ Ideal.map (algebraMap R S) p) :
     Function.Injective
       (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)) := by
-  set A := Localization.AtPrime p with hA
-  set B := A ⊗[R] S with hB
-  set 𝔪 := IsLocalRing.maximalIdeal A with h𝔪
-  set 𝔫 : Ideal B := Ideal.map (algebraMap A B) 𝔪 with h𝔫
-  have _ : IsDomain ((A ⧸ 𝔪) ⊗[R] S) := hdom
+  let A := Localization.AtPrime p
+  let 𝔪 := IsLocalRing.maximalIdeal A
+  let 𝔫 : Ideal (A ⊗[R] S) := Ideal.map (algebraMap A (A ⊗[R] S)) 𝔪
+  let e := LocalizedModule.equivTensorProduct p.primeCompl S
+  let μ := LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)
+  have : IsDomain ((A ⧸ 𝔪) ⊗[R] S) := hdom
   have hprime : 𝔫.IsPrime :=
     (Ideal.Quotient.isDomain_iff_prime _).mp
       ((Algebra.TensorProduct.quotientTensorEquiv (R := R) A S A
         𝔪).toRingEquiv.symm.injective.isDomain _)
-  have hsn : (1 : A) ⊗ₜ[R] s ∉ 𝔫 := by
-    intro hmem
-    apply hs
-    rw [← Algebra.ker_includeRight_fiber (S := S) p, RingHom.mem_ker]
-    have h1 : Ideal.Quotient.mk 𝔫 ((1 : A) ⊗ₜ[R] s) = 0 :=
-      Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-    have h2 : (Algebra.TensorProduct.quotientTensorEquiv (R := R) A S A 𝔪)
-        ((Ideal.Quotient.mk 𝔪 (1 : A)) ⊗ₜ[R] s) = 0 :=
-      (Algebra.TensorProduct.quotientTensorEquiv_apply_tmul (R := R) (S := A)
-        (T := S) (A := A) 𝔪 (1 : A) s).trans h1
-    have h3 : (Ideal.Quotient.mk 𝔪 (1 : A)) ⊗ₜ[R] s = 0 :=
-      (map_eq_zero_iff _ (AlgEquiv.injective _)).mp h2
-    rw [map_one] at h3
-    exact h3
-  set e := LocalizedModule.equivTensorProduct p.primeCompl S with he
-  have hmem : ∀ x : LocalizedModule p.primeCompl S,
-      x ∈ 𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S)) ↔ e x ∈ 𝔫 := by
-    intro x
-    have hmap : Submodule.map (e : LocalizedModule p.primeCompl S →ₗ[A] B)
-        (𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S))) =
-          (𝔫).restrictScalars A := by
-      rw [Submodule.map_smul'', Submodule.map_top, LinearMap.range_eq_top.mpr e.surjective,
-        ← Ideal.smul_top_eq_map]
-    refine ⟨fun hx ↦ ?_, fun hx ↦ ?_⟩
-    · have hx' : e x ∈ Submodule.map (e : LocalizedModule p.primeCompl S →ₗ[A] B) _ :=
-        Submodule.mem_map_of_mem hx
-      rwa [hmap] at hx'
-    · have hx' : e x ∈ Submodule.map (e : LocalizedModule p.primeCompl S →ₗ[A] B)
-          (𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S))) := by
-        rw [hmap]; exact hx
-      obtain ⟨y, hy, hxy⟩ := hx'
-      rwa [e.injective hxy] at hy
-  have hcomm : ∀ x : LocalizedModule p.primeCompl S,
-      e (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R) x) =
-        ((1 : A) ⊗ₜ[R] s) * e x := by
-    intro x
-    induction x using LocalizedModule.induction_on with
-    | _ m t =>
-      rw [he]
-      rw [show (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R))
-          (LocalizedModule.mk m t) = LocalizedModule.mk (s * m) t from ?_]
-      · rw [LocalizedModule.equivTensorProduct_apply_mk,
-          LocalizedModule.equivTensorProduct_apply_mk, Algebra.TensorProduct.tmul_mul_tmul,
-          one_mul]
-      · rw [LocalizedModule.map_mk]
-        rfl
-  have hu : ∀ x : LocalizedModule p.primeCompl S,
-      (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)) x ∈
-        𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S)) →
+  have hu (x : LocalizedModule p.primeCompl S)
+      (hx : μ x ∈ 𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S))) :
       x ∈ 𝔪 • (⊤ : Submodule A (LocalizedModule p.primeCompl S)) := by
-    intro x hx
-    rw [hmem] at hx ⊢
-    rw [hcomm] at hx
-    exact (hprime.mem_or_mem hx).resolve_left hsn
+    rw [e.mem_smul_top_iff] at hx ⊢
+    rw [equivTensorProduct_map_lsmul] at hx
+    exact (hprime.mem_or_mem hx).resolve_left (one_tmul_notMem_map_maximalIdeal p hs)
   have hinj := Module.Flat.rTensor_injective_of_projective_of_mem_maximalIdeal_smul_top
-    (R := A) (M := LocalizedModule p.primeCompl S) (N := LocalizedModule p.primeCompl S)
-    (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)) hu A
+    (R := A) (M := LocalizedModule p.primeCompl S) (N := LocalizedModule p.primeCompl S) μ hu A
   intro x y hxy
-  have h1 : (LinearMap.rTensor A
-        (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)))
-        (x ⊗ₜ[A] (1 : A)) =
-      (LinearMap.rTensor A
-        (LocalizedModule.map p.primeCompl ((LinearMap.lsmul S S s).restrictScalars R)))
-        (y ⊗ₜ[A] (1 : A)) :=
+  have h : LinearMap.rTensor A μ (x ⊗ₜ[A] (1 : A)) = LinearMap.rTensor A μ (y ⊗ₜ[A] (1 : A)) :=
     congrArg (fun z : LocalizedModule p.primeCompl S ↦ z ⊗ₜ[A] (1 : A)) hxy
-  simpa using congrArg (TensorProduct.rid A (LocalizedModule p.primeCompl S)) (hinj h1)
+  simpa using congrArg (TensorProduct.rid A (LocalizedModule p.primeCompl S)) (hinj h)
 
-/-! ### The ideal of coefficients
-
-For `S` projective over `R` the content ideal of an element of `S` is the ideal generated by its
-coefficients in a decomposition `⨁ R = S ⊕ C`.  The ideal of coefficients of a finitely generated
-ideal `J ⊆ S` is the supremum of the content ideals of a finite generating set; it is finitely
-generated, and it detects prime by prime when `J` is swallowed by an extended ideal. -/
-
-/-- **The ideal of coefficients of a finitely generated ideal.**  If `S` is a projective
-`R`-module and `J ⊆ S` is a finitely generated ideal, there is a finitely generated ideal
-`I ⊆ R` such that for every ideal `K ⊆ R` one has `J ⊆ KS` if and only if `I ⊆ K`.
-
-`I` is the supremum of the content ideals of a finite generating set of `J`, which is finitely
-generated by `exists_isContentIdeal_of_projective`. -/
+/-- Let `S` be an `R`-algebra that is projective as an `R`-module and let `J` be a finitely
+generated ideal of `S`. There is a finitely generated ideal `I` of `R` such that `J ⊆ KS` if and
+only if `I ⊆ K` for every ideal `K` of `R`. -/
 private theorem exists_fg_coefficientIdeal_of_projective {R S : Type u} [CommRing R] [CommRing S]
     [Algebra R S] [Module.Projective R S] (J : Ideal S) (hJ : J.FG) :
     ∃ I : Ideal R, I.FG ∧ ∀ K : Ideal R, J ≤ Ideal.map (algebraMap R S) K ↔ I ≤ K := by
@@ -258,70 +180,55 @@ private theorem exists_fg_coefficientIdeal_of_projective {R S : Type u} [CommRin
         (hC ⟨x, hx⟩).mem_smul_top
     exact Ideal.map_mono ((le_iSup C ⟨x, hx⟩).trans hIK) hgi
 
-/-- **The ideal of coefficients after base change.**  Let `I ⊆ R` be the ideal of coefficients of
-`J ⊆ S` as in `exists_fg_coefficientIdeal_of_projective`, let `A` be any `R`-algebra and let
-`K ⊆ A` be an ideal.  If the extension of `J` to `S ⊗[R] A` is contained in the extension of `K`,
-then the extension of `I` to `A` is contained in `K`.
+/-- Let `φ : S →ₗ[R] R` and let `K` be an ideal of an `R`-algebra `A`. If the image of `j` in
+`S ⊗[R] A` is in the extension of `K`, then the image of `φ j` in `A` is in `K`. -/
+private theorem algebraMap_apply_mem_of_mem_map {R S A : Type u} [CommRing R] [CommRing S]
+    [CommRing A] [Algebra R S] [Algebra R A] (φ : S →ₗ[R] R) (K : Ideal A) {j : S}
+    (hj : algebraMap S (S ⊗[R] A) j ∈ Ideal.map Algebra.TensorProduct.includeRight K) :
+    algebraMap R A (φ j) ∈ K := by
+  let B := S ⊗[R] A
+  let : Algebra A B := Algebra.TensorProduct.rightAlgebra
+  let eAB : (A ⊗[R] S) ≃ₐ[A] B :=
+    AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm R A S).toRingEquiv) fun _ ↦ rfl
+  let Φ : B →ₗ[A] A :=
+    (TensorProduct.AlgebraTensorModule.rid R A A).toLinearMap.comp
+      ((φ.baseChange A).comp eAB.symm.toLinearMap)
+  have hΦK (y : B) (hy : y ∈ Ideal.map (algebraMap A B) K) : Φ y ∈ K := by
+    have hy' : y ∈ K • (⊤ : Submodule A B) := by
+      simpa only [Ideal.smul_top_eq_map, Submodule.restrictScalars_mem] using hy
+    refine Submodule.smul_induction_on hy' (fun a ha y _ ↦ ?_) fun y z hy hz ↦ ?_
+    · simpa only [map_smul, smul_eq_mul] using K.mul_mem_right (Φ y) ha
+    · simpa only [map_add] using K.add_mem hy hz
+  have hΦj : Φ (algebraMap S B j) = algebraMap R A (φ j) := by
+    change (TensorProduct.AlgebraTensorModule.rid R A A)
+      ((φ.baseChange A) ((1 : A) ⊗ₜ[R] j)) = _
+    rw [LinearMap.baseChange_tmul]
+    simp [Algebra.smul_def]
+  exact hΦj ▸ hΦK _ hj
 
-The coefficient functionals of the decomposition of `S` are `R`-linear, so they base change to
-`A`-linear functionals on `S ⊗[R] A` carrying the extension of `K` into `K`; applied to a
-generator of `J` they exhibit each of its coefficients in the contraction of `K` to `R`. -/
+/-- Let `I` be the ideal of coefficients of `J ⊆ S` and let `K` be an ideal of an `R`-algebra `A`.
+If the extension of `J` to `S ⊗[R] A` is contained in the extension of `K`, then the extension of
+`I` to `A` is contained in `K`. -/
 private theorem coefficientIdeal_baseChange_le {R S A : Type u} [CommRing R] [CommRing S]
     [CommRing A] [Algebra R S] [Algebra R A] [Module.Projective R S] (J : Ideal S) (I : Ideal R)
     (hcontent : ∀ K : Ideal R, J ≤ Ideal.map (algebraMap R S) K ↔ I ≤ K) (K : Ideal A)
     (hJ : Ideal.map (algebraMap S (S ⊗[R] A)) J ≤
       Ideal.map Algebra.TensorProduct.includeRight K) :
     Ideal.map (algebraMap R A) I ≤ K := by
-  classical
-  let B := S ⊗[R] A
-  let _ : Algebra A B := Algebra.TensorProduct.rightAlgebra
-  let eAB : (A ⊗[R] S) ≃ₐ[A] B :=
-    AlgEquiv.ofRingEquiv
-      (f := (Algebra.TensorProduct.comm R A S).toRingEquiv) (by
-        intro x
-        rfl)
   obtain ⟨s, hs⟩ := Module.Projective.out (R := R) (P := S)
   let K₀ : Ideal R := Ideal.comap (algebraMap R A) K
   refine Ideal.map_le_iff_le_comap.mpr ((hcontent K₀).1 fun j hj ↦ ?_)
-  have hcoeff (i) : (s j) i ∈ K₀ := by
-    let φ : S →ₗ[R] R := (Finsupp.lapply i).comp s
-    let Φ : B →ₗ[A] A :=
-      (TensorProduct.AlgebraTensorModule.rid R A A).toLinearMap.comp
-        ((φ.baseChange A).comp eAB.symm.toLinearMap)
-    have hΦK (y : B) (hy : y ∈ Ideal.map (algebraMap A B) K) : Φ y ∈ K := by
-      have hy' : y ∈ K • (⊤ : Submodule A B) := by
-        simpa only [Ideal.smul_top_eq_map, Submodule.restrictScalars_mem] using hy
-      refine Submodule.smul_induction_on hy' ?_ ?_
-      · intro a ha y _
-        simpa only [map_smul, smul_eq_mul] using K.mul_mem_right (Φ y) ha
-      · intro y z hy hz
-        simpa only [map_add] using K.add_mem hy hz
-    have hjB : algebraMap S B j ∈ Ideal.map (algebraMap A B) K :=
-      hJ (Ideal.mem_map_of_mem (algebraMap S B) hj)
-    have hΦj : Φ (algebraMap S B j) = algebraMap R A ((s j) i) := by
-      have he : eAB.symm (algebraMap S B j) = (1 : A) ⊗ₜ[R] j := rfl
-      change (TensorProduct.AlgebraTensorModule.rid R A A)
-        ((φ.baseChange A) (eAB.symm (algebraMap S B j))) = _
-      rw [he, LinearMap.baseChange_tmul]
-      simp [φ, Finsupp.lapply_apply, Algebra.smul_def]
-    change algebraMap R A ((s j) i) ∈ K
-    rw [← hΦj]
-    exact hΦK _ hjB
+  have hcoeff (i) : (s j) i ∈ K₀ :=
+    algebraMap_apply_mem_of_mem_map ((Finsupp.lapply i).comp s) K
+      (hJ (Ideal.mem_map_of_mem (algebraMap S (S ⊗[R] A)) hj))
   have hjK : j ∈ K₀ • (⊤ : Submodule R S) := by
     have hx := (Submodule.mem_ideal_smul_span_iff_exists_sum K₀ (id : S → S) j).2
       ⟨s j, hcoeff, hs j⟩
     simpa only [Set.range_id, Submodule.span_univ] using hx
   simpa only [Ideal.smul_top_eq_map, Submodule.restrictScalars_mem] using hjK
 
-/-! ### Approximating a module that is finitely presented after inverting `f`
-
-A finite module `M` whose localization away from `f` is finitely presented is the target of a
-surjection from a finitely presented module which becomes an isomorphism after inverting `f`:
-take any finite free presentation of `M` and keep only finitely many of its relations, enough to
-generate the kernel after inverting `f`. -/
-
-/-- A module whose localization at `T` is finite over `Localization T` has a finitely generated
-submodule whose localization is everything. -/
+/-- If the localization of `M` is finite, then `M` has a finitely generated submodule with the same
+localization. -/
 private theorem exists_fg_localized_eq_top {R M : Type u} [CommRing R] [AddCommGroup M]
     [Module R M] (T : Submonoid R) [Module.Finite (Localization T) (LocalizedModule T M)] :
     ∃ K : Submodule R M, K.FG ∧ K.localized T = ⊤ := by
@@ -342,28 +249,36 @@ private theorem exists_fg_localized_eq_top {R M : Type u} [CommRing R] [AddCommG
   rw [Submodule.mem_localized']
   exact ⟨(w i).1, Submodule.subset_span ⟨i, rfl⟩, (w i).2, hw i⟩
 
-/-- If the localization of `M` at `T` is finitely presented and `F` is finite over `R`, the
-localization of the kernel of a surjection `F → M` is finite. -/
+/-- Localization preserves surjective linear maps. -/
+private theorem localizedModule_map_surjective {A : Type u} {X : Type v} {Y : Type w}
+    [CommRing A] [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] (T : Submonoid A)
+    (g : X →ₗ[A] Y) (hg : Function.Surjective g) :
+    Function.Surjective (LocalizedModule.map T g) :=
+  IsLocalizedModule.map_surjective T (LocalizedModule.mkLinearMap T X)
+    (LocalizedModule.mkLinearMap T Y) g hg
+
+/-- The kernel of a localized linear map is the localization of the kernel. -/
+private theorem ker_localizedModule_map {A : Type u} {X : Type v} {Y : Type w} [CommRing A]
+    [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] (T : Submonoid A)
+    (g : X →ₗ[A] Y) : (LocalizedModule.map T g).ker = g.ker.localized T :=
+  (LinearMap.localized'_ker_eq_ker_localizedMap (Localization T) T
+    (LocalizedModule.mkLinearMap T X) (LocalizedModule.mkLinearMap T Y) g).symm
+
+/-- If the localization of `M` at `T` is of finite presentation, then the localization of the kernel
+of a surjective linear map from a finite module to `M` is finite. -/
 private theorem finite_localizedModule_ker {A F : Type u} {M : Type v} [CommRing A]
     [AddCommGroup F] [Module A F] [Module.Finite A F] [AddCommGroup M] [Module A M]
     (T : Submonoid A) [Module.FinitePresentation (Localization T) (LocalizedModule T M)]
     (q : F →ₗ[A] M) (hq : Function.Surjective q) :
     Module.Finite (Localization T) (LocalizedModule T q.ker) := by
-  have hqL : Function.Surjective (LocalizedModule.map T q) :=
-    IsLocalizedModule.map_surjective T (LocalizedModule.mkLinearMap T F)
-      (LocalizedModule.mkLinearMap T M) q hq
-  have hfinKer : Module.Finite (Localization T) (LocalizedModule.map T q).ker :=
-    Module.Finite.of_fg (Module.FinitePresentation.fg_ker (LocalizedModule.map T q) hqL)
-  have hker : q.ker.localized T = (LocalizedModule.map T q).ker :=
-    LinearMap.localized'_ker_eq_ker_localizedMap (Localization T) T
-      (LocalizedModule.mkLinearMap T F) (LocalizedModule.mkLinearMap T M) q
-  have hfinLocal : Module.Finite (Localization T) (q.ker.localized T) := by
-    rw [hker]
-    exact hfinKer
+  have : Module.Finite (Localization T) (LocalizedModule.map T q).ker :=
+    Module.Finite.of_fg (Module.FinitePresentation.fg_ker (LocalizedModule.map T q)
+      (localizedModule_map_surjective T q hq))
+  have : Module.Finite (Localization T) (q.ker.localized T) := by
+    rwa [← ker_localizedModule_map]
   exact Module.Finite.equiv (Submodule.localizedEquiv T q.ker)
 
-/-- Pushing a submodule of a submodule `N` forward along the inclusion does not change its
-localization when it already localizes to all of `N`. -/
+/-- If a submodule of `N` has the localization of `N`, then so has its image in `F`. -/
 private theorem localized_map_subtype_eq {A F : Type u} [CommRing A] [AddCommGroup F]
     [Module A F] (T : Submonoid A) (N : Submodule A F) (K₀ : Submodule A N)
     (hK₀ : K₀.localized T = ⊤) :
@@ -388,25 +303,15 @@ private theorem localized_map_subtype_eq {A F : Type u} [CommRing A] [AddCommGro
     change (LocalizedModule.mkLinearMap T F) z ∈
       (K₀.map N.subtype).localized' (Localization T) T (LocalizedModule.mkLinearMap T F)
     rw [Submodule.mem_localized']
-    refine ⟨(k : F), ⟨k, hk, rfl⟩, t, ?_⟩
-    calc
-      IsLocalizedModule.mk' (LocalizedModule.mkLinearMap T F) (k : F) t =
-          (LocalizedModule.map T N.subtype)
-            (IsLocalizedModule.mk' (LocalizedModule.mkLinearMap T N) k t) := by
-              simp [LocalizedModule.map]
-      _ = (LocalizedModule.map T N.subtype)
-            ((LocalizedModule.mkLinearMap T N) ⟨z, hz⟩) :=
-        congrArg (LocalizedModule.map T N.subtype) hkt
-      _ = (LocalizedModule.mkLinearMap T F) z := by
-        change ((IsLocalizedModule.map T (LocalizedModule.mkLinearMap T N)
-          (LocalizedModule.mkLinearMap T F)) N.subtype)
-            ((LocalizedModule.mkLinearMap T N) ⟨z, hz⟩) =
-          (LocalizedModule.mkLinearMap T F) z
-        simp only [IsLocalizedModule.map_apply]
-        rfl
+    refine ⟨(k : F), ⟨k, hk, rfl⟩, t, IsLocalizedModule.mk'_eq_iff.mpr ?_⟩
+    have h := congrArg (IsLocalizedModule.map T (LocalizedModule.mkLinearMap T N)
+      (LocalizedModule.mkLinearMap T F) N.subtype) (IsLocalizedModule.mk'_eq_iff.mp hkt)
+    simpa only [Submonoid.smul_def, map_smul, IsLocalizedModule.map_apply,
+      Submodule.subtype_apply] using h
 
-/-- A finite free presentation of `M` with finitely many relations which already generate the
-kernel after inverting `f`. -/
+/-- If the localization of `M` away from `f` is of finite presentation, then there are a surjective
+linear map `Aⁿ → M` and a finitely generated submodule of its kernel with the same localization away
+from `f`. -/
 private theorem exists_fg_relations_localized_ker_eq {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.Finite A M] (f : A)
     (hfp : Module.FinitePresentation (Localization.Away f)
@@ -426,50 +331,27 @@ private theorem exists_fg_relations_localized_ker_eq {A : Type u} {M : Type v} [
     Submodule.map_subtype_le q.ker K₀,
     localized_map_subtype_eq (Submonoid.powers f) q.ker K₀ hK₀top⟩
 
-/-- Dividing out relations that generate the kernel after localizing gives an isomorphism after
-localizing. -/
+/-- Let `q : F → M` be surjective and let `K` be a submodule of its kernel with the same
+localization. Then `F ⧸ K → M` is bijective after localization. -/
 private theorem bijective_localizedModule_map_liftQ {A F : Type u} {M : Type v} [CommRing A]
     [AddCommGroup F] [Module A F] [AddCommGroup M] [Module A M] (T : Submonoid A)
     (q : F →ₗ[A] M) (hq : Function.Surjective q) (K : Submodule A F) (hK : K ≤ q.ker)
     (hKloc : K.localized T = q.ker.localized T) :
     Function.Bijective (LocalizedModule.map T (K.liftQ q hK)) := by
-  have hcomp : LocalizedModule.map T q =
-      (LocalizedModule.map T (K.liftQ q hK)).comp (LocalizedModule.map T K.mkQ) := by
-    refine LinearMap.ext fun x ↦ ?_
+  have hcomp (x : LocalizedModule T F) : LocalizedModule.map T (K.liftQ q hK)
+      (LocalizedModule.map T K.mkQ x) = LocalizedModule.map T q x := by
     obtain ⟨⟨m, s⟩, rfl⟩ :=
       IsLocalizedModule.mk'_surjective T (LocalizedModule.mkLinearMap T F) x
     simp [LocalizedModule.map, IsLocalizedModule.map_mk']
-  have hkerπ : (LocalizedModule.map T K.mkQ).ker = K.localized T := by
-    change ((IsLocalizedModule.map T (LocalizedModule.mkLinearMap T F)
-      (LocalizedModule.mkLinearMap T (F ⧸ K)) K.mkQ).extendScalarsOfIsLocalization
-        T (Localization T)).ker = K.localized T
-    simpa only [Submodule.ker_mkQ] using
-      (LinearMap.localized'_ker_eq_ker_localizedMap (Localization T) T
-        (LocalizedModule.mkLinearMap T F)
-        (LocalizedModule.mkLinearMap T (F ⧸ K)) K.mkQ).symm
-  have hkerq : (LocalizedModule.map T q).ker = q.ker.localized T :=
-    (LinearMap.localized'_ker_eq_ker_localizedMap (Localization T) T
-      (LocalizedModule.mkLinearMap T F) (LocalizedModule.mkLinearMap T M) q).symm
-  have hπsurj : Function.Surjective (LocalizedModule.map T K.mkQ) :=
-    IsLocalizedModule.map_surjective T (LocalizedModule.mkLinearMap T F)
-      (LocalizedModule.mkLinearMap T (F ⧸ K)) K.mkQ K.mkQ_surjective
-  have hqKsurj : Function.Surjective (K.liftQ q hK) := fun m ↦ by
-    obtain ⟨x, rfl⟩ := hq m
-    exact ⟨Submodule.Quotient.mk x, rfl⟩
-  refine ⟨?_, IsLocalizedModule.map_surjective T (LocalizedModule.mkLinearMap T (F ⧸ K))
-    (LocalizedModule.mkLinearMap T M) (K.liftQ q hK) hqKsurj⟩
-  rw [← LinearMap.ker_eq_bot]
-  refine bot_unique fun y hy ↦ ?_
-  obtain ⟨x, rfl⟩ := hπsurj y
-  have hxq : x ∈ (LocalizedModule.map T q).ker := by
-    rw [LinearMap.mem_ker]
-    exact hcomp ▸ hy
-  have hxπ : x ∈ (LocalizedModule.map T K.mkQ).ker := by
-    rwa [hkerπ, hKloc, ← hkerq]
-  simpa only [Submodule.mem_bot] using LinearMap.mem_ker.mp hxπ
+  have hsurj : Function.Surjective (K.liftQ q hK) := fun m ↦
+    (hq m).imp' K.mkQ fun _ h ↦ h
+  refine ⟨(injective_iff_map_eq_zero _).mpr fun y hy ↦ ?_, localizedModule_map_surjective T _ hsurj⟩
+  obtain ⟨x, rfl⟩ := localizedModule_map_surjective T K.mkQ K.mkQ_surjective y
+  rw [hcomp, ← LinearMap.mem_ker, ker_localizedModule_map, ← hKloc] at hy
+  rwa [← LinearMap.mem_ker, ker_localizedModule_map, Submodule.ker_mkQ]
 
-/-- A bijection after localizing at `T` stays a bijection after localizing at a larger monoid,
-provided the map itself is surjective. -/
+/-- Let `T ≤ U` be submonoids. A surjective linear map that is bijective after localization at `T`
+is bijective after localization at `U`. -/
 private theorem bijective_localizedModule_map_of_le {A : Type u} {X : Type v} {Y : Type w}
     [CommRing A] [AddCommGroup X] [Module A X] [AddCommGroup Y] [Module A Y] (T U : Submonoid A)
     (hTU : T ≤ U) (q : X →ₗ[A] Y) (hq : Function.Surjective q)
@@ -503,9 +385,9 @@ private theorem bijective_localizedModule_map_of_le {A : Type u} {X : Type v} {Y
   refine (IsLocalizedModule.mk'_eq_zero' (LocalizedModule.mkLinearMap U X) t).mpr ?_
   exact ⟨⟨s, hTU s.property⟩ * w, by simpa only [mul_smul] using hsU⟩
 
-/-- **Approximation by a finitely presented module.**  A finite module `M` whose localization away
-from `f` is finitely presented receives a surjection from a finitely presented module which is an
-isomorphism after inverting `f`. -/
+/-- If the localization of `M` away from `f` is of finite presentation, then there is a surjective
+linear map from a module of finite presentation to `M` that is bijective after localization away
+from `f`. -/
 private theorem exists_finitePresentation_bijective_away {A : Type u} {M : Type v} [CommRing A]
     [AddCommGroup M] [Module A M] [Module.Finite A M] (f : A)
     (hfp : Module.FinitePresentation (Localization.Away f)
@@ -520,26 +402,26 @@ private theorem exists_finitePresentation_bijective_away {A : Type u} {M : Type 
   obtain ⟨x, rfl⟩ := hq m
   exact ⟨Submodule.Quotient.mk x, rfl⟩
 
-/-- The Fitting ideals of a base change are the extensions of the Fitting ideals, at any integer
-index. -/
+/-- The Fitting ideals of a base change are the extensions of the Fitting ideals. -/
 private theorem fittingIdeal_tensor_eq_map {R : Type u} {M : Type v} {S : Type w} [CommRing R]
     [AddCommGroup M] [Module R M] [Module.Finite R M] [CommRing S] [Algebra R S] (k : ℤ) :
-    fittingIdeal (R := S) (M := S ⊗[R] M) k =
-      Ideal.map (algebraMap R S) (fittingIdeal (R := R) (M := M) k) := by
+    Module.fittingIdeal (R := S) (M := S ⊗[R] M) k =
+      Ideal.map (algebraMap R S) (Module.fittingIdeal (R := R) (M := M) k) := by
   rcases lt_or_ge k 0 with hk | hk
-  · rw [fittingIdeal_eq_bot_of_lt_zero hk, fittingIdeal_eq_bot_of_lt_zero hk, Ideal.map_bot]
+  · rw [Module.fittingIdeal_eq_bot_of_lt_zero hk, Module.fittingIdeal_eq_bot_of_lt_zero hk,
+    Ideal.map_bot]
   · obtain ⟨j, rfl⟩ := Int.eq_ofNat_of_zero_le hk
-    exact (fittingIdeal_basic_properties.{u, v, u, w} (R := R) (M := M)).2.2.1 S j
+    exact (Module.fittingIdeal_basic_properties.{u, v, u, w} (R := R) (M := M)).2.2.1 S j
 
-/-- The Fitting ideals of a localized module are the extensions of the Fitting ideals. -/
+/-- The Fitting ideals of a localization are the extensions of the Fitting ideals. -/
 private theorem fittingIdeal_localizedModule_eq_map {B : Type u} {P : Type v} [CommRing B]
     [AddCommGroup P] [Module B P] [Module.Finite B P] (T : Submonoid B) (k : ℤ) :
-    fittingIdeal (R := Localization T) (M := LocalizedModule T P) k =
-      Ideal.map (algebraMap B (Localization T)) (fittingIdeal (R := B) (M := P) k) := by
-  rw [fittingIdeal_eq_of_linearEquiv_int (LocalizedModule.equivTensorProduct T P),
+    Module.fittingIdeal (R := Localization T) (M := LocalizedModule T P) k =
+      Ideal.map (algebraMap B (Localization T)) (Module.fittingIdeal (R := B) (M := P) k) := by
+  rw [Module.fittingIdeal_eq_of_linearEquiv_int (LocalizedModule.equivTensorProduct T P),
     fittingIdeal_tensor_eq_map]
 
-/-- An ideal which becomes the unit ideal in a localization at `T` is not contained in a set
+/-- An ideal that generates the unit ideal of the localization at `T` is not contained in an ideal
 disjoint from `T`. -/
 private theorem not_le_of_map_localization_eq_top {B : Type*} [CommRing B] (T : Submonoid B)
     (J q : Ideal B) (hdisj : Disjoint (T : Set B) q)
@@ -547,14 +429,7 @@ private theorem not_le_of_map_localization_eq_top {B : Type*} [CommRing B] (T : 
   (IsLocalization.map_algebraMap_ne_top_iff_disjoint T (Localization T) q).2 hdisj
     (top_unique (h ▸ Ideal.map_mono hle))
 
-/-! ### The lower Fitting ideal is `f`-power torsion
-
-Freeness of rank `r` at every extended prime `pS` with `f ∉ p` makes the `(r-1)`st Fitting ideal
-of `M` vanish in `S_q` for `q = pS`.  Because elements of `S ∖ pS` are nonzerodivisors on `S_p`,
-the vanishing descends to `S_p`; and a section of `S` vanishing in `S_p` for every `p` missing `f`
-vanishes in `S_f`. -/
-
-/-- The fibre of a geometrically integral fibre ring is a domain. -/
+/-- A geometrically integral fibre is a domain. -/
 private theorem isDomain_fiber_of_isGeometricallyIntegral {R S : Type u} [CommRing R]
     [CommRing S] [Algebra R S] (p : Ideal R) [p.IsPrime]
     (hgeom : Algebra.IsGeometricallyIntegral p.ResidueField (p.Fiber S)) :
@@ -565,9 +440,8 @@ private theorem isDomain_fiber_of_isGeometricallyIntegral {R S : Type u} [CommRi
   exact (Algebra.TensorProduct.rid p.ResidueField p.ResidueField
     (p.Fiber S)).symm.toRingEquiv.injective.isDomain _
 
-/-- **Vanishing at the generic point of the fibre descends to the base prime.**  If an element of
-`S` dies in the localization of `S` at the extended prime `pS`, it already dies in the
-localization of `S` at `p`, the fibre over `p` being integral and `S` projective over `R`. -/
+/-- Let `S` be flat and projective over `R` and let `p` be a prime with integral fibre. An element
+of `S` that vanishes in the localization at `pS` vanishes in the localization at `p`. -/
 private theorem mkLinearMap_atPrime_eq_zero_of_atExtended_eq_zero {R S : Type u} [CommRing R]
     [CommRing S] [Algebra R S] [Module.Flat R S] [Module.Projective R S] (p : Ideal R)
     [p.IsPrime] (hdom : IsDomain (p.Fiber S))
@@ -594,13 +468,8 @@ private theorem mkLinearMap_atPrime_eq_zero_of_atExtended_eq_zero {R S : Type u}
     simpa only [Submonoid.smul_def, smul_eq_mul] using hsx]
   simp
 
-/-- **A section vanishing at every prime missing `f` vanishes after inverting `f`.**  If an
-element `x` of a module dies in the localization at every prime `p` with `f ∉ p`, then it dies in
-the localization away from `f`.
-
-Otherwise the annihilator of `x` misses the powers of `f`, so it is contained in a prime `p`
-disjoint from them; the hypothesis at that `p` produces an annihilating element outside `p`,
-a contradiction. -/
+/-- An element of a module that vanishes in the localization at every prime `p` with `f ∉ p`
+vanishes in the localization away from `f`. -/
 private theorem mkLinearMap_away_eq_zero_of_atPrime_eq_zero {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] (f : R) (x : M)
     (h : ∀ (p : Ideal R) (_hp : p.IsPrime), f ∉ p →
@@ -622,8 +491,8 @@ private theorem mkLinearMap_away_eq_zero_of_atPrime_eq_zero {R M : Type*} [CommR
     (LocalizedModule.mkLinearMap p.primeCompl M)).mp (h p hp hf)
   exact s.2 (hIp ((Submodule.mem_annihilator_span_singleton x s.1).mpr hsx))
 
-/-- **The lower Fitting ideal of `M` is `f`-power torsion.**  Under the hypotheses of Stacks
-Tag 0810, every element of `Fit_{r-1}(M)` dies in the localization of `S` away from `f`. -/
+/-- Let `M` be free of rank `r` at every prime `pS` with `f ∉ p`. Then the elements of the Fitting
+ideal of `M` of index `r - 1` vanish away from `f`. -/
 private theorem fittingIdeal_pred_away_eq_zero {R S : Type u} {M : Type v} [CommRing R]
     [CommRing S] [Algebra R S] [Module.Flat R S] [Module.Projective R S] [AddCommGroup M]
     [Module S M] [Module.Finite S M] (f : R) (r : ℕ)
@@ -638,25 +507,26 @@ private theorem fittingIdeal_pred_away_eq_zero {R S : Type u} {M : Type v} [Comm
         Nonempty
           (LocalizedModule q.primeCompl M ≃ₗ[Localization q.primeCompl]
             (Fin r → Localization q.primeCompl)))
-    {x : S} (hx : x ∈ fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) :
+    {x : S} (hx : x ∈ Module.fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) :
     LocalizedModule.mkLinearMap (Submonoid.powers f) S x = 0 := by
   classical
   refine mkLinearMap_away_eq_zero_of_atPrime_eq_zero f x fun p hp hf ↦ ?_
   have _ : p.IsPrime := hp
   have hdom : IsDomain (p.Fiber S) := isDomain_fiber_of_isGeometricallyIntegral p (hfibre p hp)
   have hq : (Ideal.map (algebraMap R S) p).IsPrime :=
-    Ideal.isPrime_map_of_flat_of_isDomain_fiber' p hdom
+    Ideal.isPrime_map_of_flat_of_isDomain_fiber p hdom
   have _ : (Ideal.map (algebraMap R S) p).IsPrime := hq
   have hmap : Ideal.map
       (algebraMap S (Localization (Ideal.map (algebraMap R S) p).primeCompl))
-      (fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) = ⊥ := by
+      (Module.fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) = ⊥ := by
     rw [← fittingIdeal_localizedModule_eq_map,
-      fittingIdeal_eq_of_linearEquiv_int (hrank p hp hf hq).some, fittingIdeal_fin_eq_bot_or_top]
+      Module.fittingIdeal_eq_of_linearEquiv_int (hrank p hp hf hq).some,
+        Module.fittingIdeal_fin_eq_bot_or_top]
     simp
   refine mkLinearMap_atPrime_eq_zero_of_atExtended_eq_zero p hdom x ?_
   have hmem : (algebraMap S (Localization (Ideal.map (algebraMap R S) p).primeCompl)) x ∈
       Ideal.map (algebraMap S (Localization (Ideal.map (algebraMap R S) p).primeCompl))
-        (fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) :=
+        (Module.fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) :=
     Ideal.mem_map_of_mem _ hx
   rw [hmap] at hmem
   obtain ⟨t, ht⟩ := (IsLocalization.map_eq_zero_iff
@@ -666,10 +536,8 @@ private theorem fittingIdeal_pred_away_eq_zero {R S : Type u} {M : Type v} [Comm
     (LocalizedModule.mkLinearMap (Ideal.map (algebraMap R S) p).primeCompl S)).mpr ?_
   exact ⟨t, by simpa only [Submonoid.smul_def, smul_eq_mul] using ht⟩
 
-/-! ### From `f`-power torsion to vanishing on the chart -/
-
-/-- An ideal contained in `(b)` and containing `g ⬝ b` becomes the principal ideal generated by
-`b` after inverting `g`. -/
+/-- An ideal contained in `(b)` and containing `g * b` generates `(b)` in the localization away from
+`g`. -/
 private theorem map_ideal_eq_span_of_le_and_mul_mem {B T : Type*} [CommRing B] [CommRing T]
     [Algebra B T] (J : Ideal B) (b g : B) [IsLocalization.Away g T] (hJ : J ≤ Ideal.span {b})
     (hgb : g * b ∈ J) :
@@ -686,8 +554,8 @@ private theorem map_ideal_eq_span_of_le_and_mul_mem {B T : Type*} [CommRing B] [
     exact ((Ideal.map (algebraMap B T) J).mul_unit_mem_iff_mem
       (IsLocalization.Away.algebraMap_isUnit g)).mp hmul
 
-/-- An ideal all of whose elements are `f`-power torsion dies in any algebra where `f` becomes a
-unit. -/
+/-- An ideal whose elements vanish away from `f` generates the zero ideal of an algebra in which `f`
+is a unit. -/
 private theorem ideal_map_eq_bot_of_away_torsion {R S T : Type*} [CommRing R] [CommRing S]
     [CommRing T] [Algebra R S] [Algebra S T] [Algebra R T] [IsScalarTower R S T] (f : R)
     (J : Ideal S)
@@ -706,7 +574,7 @@ private theorem ideal_map_eq_bot_of_away_torsion {R S T : Type*} [CommRing R] [C
       congrArg (algebraMap S T) hfx
   exact (hunit.pow n).mul_right_eq_zero.mp hzero
 
-/-- An ideal dying after inverting a nonzerodivisor is zero. -/
+/-- An ideal that vanishes in the localization away from a nonzerodivisor is zero. -/
 private theorem ideal_eq_bot_of_map_away_eq_bot {R : Type*} [CommRing R] (a : R)
     (ha : a ∈ nonZeroDivisors R) (J : Ideal R)
     (hJ : Ideal.map (algebraMap R (Localization.Away a)) J = ⊥) :
@@ -726,13 +594,9 @@ private theorem ideal_eq_bot_of_map_away_eq_bot {R : Type*} [CommRing R] (a : R)
   exact Ideal.mem_bot.mpr (hinj (by simpa using hxmap))
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-/-- **Geometrically integral fibres survive base change of the base.**  If every fibre of `S` over
-`R` is geometrically integral, then for every prime `p'` of an `R`-algebra `A` the fibre of
-`S ⊗[R] A` over `p'` is a domain.
-
-The fibre over `p'` is the base change along `κ(p) → κ(p')` of the fibre over `p = p' ∩ R`, which
-is a domain precisely because the latter is *geometrically* integral. -/
-public theorem isDomain_fiber_baseChange {R S A : Type u} [CommRing R] [CommRing S] [CommRing A]
+/-- If the fibres of `S` over `R` are geometrically integral, then the fibres of `S ⊗[R] A` over an
+`R`-algebra `A` are domains. -/
+theorem isDomain_fiber_baseChange {R S A : Type u} [CommRing R] [CommRing S] [CommRing A]
     [Algebra R S] [Algebra R A]
     (hfibre : ∀ (p : Ideal R) (hp : p.IsPrime),
       letI := hp
@@ -766,25 +630,234 @@ public theorem isDomain_fiber_baseChange {R S A : Type u} [CommRing R] [CommRing
       (p.Fiber S)).toRingEquiv.injective.isDomain _
   exact e.symm.injective.isDomain _
 
-/-! ### Flattening on every affine blowup chart -/
+/-- Let `N → M` be surjective and bijective away from `f`, and let `p` be a prime of `R` with
+`f ∉ p` such that `pS` is prime. If `M` is free of rank `r` at `pS`, then `pS` does not contain the
+Fitting ideal of `N` of index `r`. -/
+private theorem not_fittingIdeal_le_map {R S N : Type u} {M : Type v} [CommRing R] [CommRing S]
+    [Algebra R S] [Module.Flat R S] [AddCommGroup M] [Module S M] [AddCommGroup N] [Module S N]
+    [Module.Finite S N] (f : R) (r : ℕ) (p : Ideal R) (hf : f ∉ p)
+    [hp : (Ideal.map (algebraMap R S) p).IsPrime] [p.IsPrime] (q : N →ₗ[S] M)
+    (hq : Function.Surjective q)
+    (hqf : Function.Bijective (LocalizedModule.map (Submonoid.powers (algebraMap R S f)) q))
+    (hfree : Nonempty
+      (LocalizedModule (Ideal.map (algebraMap R S) p).primeCompl M
+        ≃ₗ[Localization (Ideal.map (algebraMap R S) p).primeCompl]
+          (Fin r → Localization (Ideal.map (algebraMap R S) p).primeCompl))) :
+    ¬ Module.fittingIdeal (R := S) (M := N) (r : ℤ) ≤ Ideal.map (algebraMap R S) p := by
+  let 𝔮 := Ideal.map (algebraMap R S) p
+  have hcomap : 𝔮.comap (algebraMap R S) = p :=
+    comap_map_eq_of_flat_isPrime (algebraMap R S)
+      (RingHom.flat_algebraMap_iff.mpr inferInstance) p hp
+  have hf𝔮 : algebraMap R S f ∉ 𝔮 := fun h ↦ hf (by rwa [← hcomap])
+  have hbij : Function.Bijective (LocalizedModule.map 𝔮.primeCompl q) :=
+    bijective_localizedModule_map_of_le (Submonoid.powers (algebraMap R S f)) 𝔮.primeCompl
+      (Submonoid.powers_le.mpr hf𝔮) q hq hqf
+  refine not_le_of_map_localization_eq_top 𝔮.primeCompl _ 𝔮
+    (Set.disjoint_left.mpr fun _ hx hxq ↦ hx hxq) ?_
+  rw [← fittingIdeal_localizedModule_eq_map,
+    Module.fittingIdeal_eq_of_linearEquiv_int ((LinearEquiv.ofBijective _ hbij).trans hfree.some),
+    Module.fittingIdeal_fin_eq_bot_or_top]
+  simp
 
-/-- **The conclusion of Stacks Tag 0810, granted projectivity of `S` over `R`.**  Let `R → S` be
-flat and of finite presentation with geometrically integral fibres and projective as a module, let
-`f ∈ R`, and let `M` be a finite `S`-module which is finitely presented after inverting `f` and
-free of rank `r` at every extended prime `pS` with `f ∉ p`.  Then there is a finitely generated
-ideal `I ⊆ R` with `V(f) = V(I)` such that for every `a ∈ I`, writing `R' = R[I/a]` and
-`S' = S ⊗[R] R'`, the quotient `M'` of `S' ⊗[S] M` by its `a`-power torsion is free of rank `r`
-after inverting some `g ∈ S'` outside `p'S'`, for every prime `p'` of `R'`.
+/-- Let `C → P` be surjective and suppose that `b` is regular on `P`, that the Fitting ideal of `C`
+of index `r` is contained in `(b)` and that it contains `g * b`. Then a prime without `g` does not
+contain the Fitting ideal of `P` of index `r`. -/
+private theorem not_fittingIdeal_le_of_surjective {B : Type u} {C : Type v} {P : Type w}
+    [CommRing B] [AddCommGroup C] [Module B C] [AddCommGroup P] [Module B P] [Module.Finite B C]
+    [Module.Finite B P] (r : ℕ) (b g : B)
+    (hle : Module.fittingIdeal (R := B) (M := C) (r : ℤ) ≤ Ideal.span {b})
+    (hg : g * b ∈ Module.fittingIdeal (R := B) (M := C) (r : ℤ)) (q : C →ₗ[B] P)
+    (hq : Function.Surjective q) (hb : ∀ x : P, b • x = 0 → x = 0) (𝔮 : Ideal B) [𝔮.IsPrime]
+    (hg𝔮 : g ∉ 𝔮) : ¬ Module.fittingIdeal (R := B) (M := P) (r : ℤ) ≤ 𝔮 := by
+  let T := Localization.Away g
+  have hC : Module.fittingIdeal (R := T) (M := LocalizedModule.Away g C) (r : ℤ) =
+      Ideal.span {algebraMap B T b} := by
+    rw [fittingIdeal_localizedModule_eq_map]
+    exact map_ideal_eq_span_of_le_and_mul_mem _ b g hle hg
+  have hbP (x : LocalizedModule.Away g P) (hx : algebraMap B T b • x = 0) : x = 0 := by
+    refine smul_eq_zero_of_localizedModule (Submonoid.powers g) b hb x ?_
+    simpa only [IsScalarTower.algebraMap_smul] using hx
+  have hP : Module.fittingIdeal (R := T) (M := LocalizedModule.Away g P) (r : ℤ) = ⊤ :=
+    fittingIdeal_eq_top_of_surjective_of_regular (LocalizedModule.map (Submonoid.powers g) q)
+      (localizedModule_map_surjective (Submonoid.powers g) q hq) r (algebraMap B T b) hC hbP
+  have hdisj : Disjoint (Submonoid.powers g : Set B) (𝔮 : Set B) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨n, rfl⟩ hx
+    exact hg𝔮 (Ideal.IsPrime.mem_of_pow_mem inferInstance n hx)
+  refine not_le_of_map_localization_eq_top (Submonoid.powers g) _ 𝔮 hdisj ?_
+  rw [← fittingIdeal_localizedModule_eq_map]
+  exact hP
 
-Projectivity of `S` as an `R`-module is Stacks Tag 05FT, which is not available in this library;
-see the module documentation and
-`exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_good_halves`.
+/-- Let `B` be an `S`-algebra in which the image `c` of `f * b` is regular. If the elements of the
+Fitting ideal of `M` of index `r - 1` vanish away from `f`, then that Fitting ideal of `B ⊗[S] M`
+modulo `c`-power torsion is zero. -/
+private theorem fittingIdeal_pred_quotient_torsion_eq_bot {R S B : Type u} {M : Type v}
+    [CommRing R] [CommRing S] [CommRing B] [Algebra R S] [Algebra S B] [Algebra R B]
+    [IsScalarTower R S B] [AddCommGroup M] [Module S M] [Module.Finite S M] (f b : R) (r : ℕ)
+    (hlow : ∀ x ∈ Module.fittingIdeal (R := S) (M := M) ((r : ℤ) - 1),
+      LocalizedModule.mkLinearMap (Submonoid.powers f) S x = 0)
+    (hreg : algebraMap S B (algebraMap R S (f * b)) ∈ nonZeroDivisors B) :
+    Module.fittingIdeal (R := B) (M := (B ⊗[S] M) ⧸ Submodule.torsion' B (B ⊗[S] M)
+      (Submonoid.powers (algebraMap S B (algebraMap R S (f * b))))) ((r : ℤ) - 1) = ⊥ := by
+  let c := algebraMap S B (algebraMap R S (f * b))
+  let T := Localization.Away c
+  let U : Submodule B (B ⊗[S] M) := Submodule.torsion' B (B ⊗[S] M) (Submonoid.powers c)
+  let e : (T ⊗[B] ((B ⊗[S] M) ⧸ U)) ≃ₗ[T] (T ⊗[S] M) :=
+    baseChangeQuotEquiv (R := S) (A := B) (S := T) (M := M) c U le_rfl
+  have hf : IsUnit (algebraMap R T f) := by
+    have hc : IsUnit (algebraMap B T c) := IsLocalization.map_units T ⟨c, Submonoid.mem_powers c⟩
+    have hmul : algebraMap B T c = algebraMap R T f * algebraMap R T b := by
+      simp [c, map_mul, IsScalarTower.algebraMap_apply R S B, IsScalarTower.algebraMap_apply R B T]
+    exact isUnit_of_mul_isUnit_left (hmul ▸ hc)
+  refine ideal_eq_bot_of_map_away_eq_bot c hreg _ ?_
+  rw [← fittingIdeal_tensor_eq_map, Module.fittingIdeal_eq_of_linearEquiv_int e,
+    fittingIdeal_tensor_eq_map]
+  exact ideal_map_eq_bot_of_away_torsion f _ hlow hf
 
-The ideal is `I = fI'` with `I'` the ideal of coefficients of `J = Fit_r(M₁)` for a finitely
-presented approximation `M₁` of `M`; on the chart `R[I/a]`, `a = fb`, the ideal `I'` becomes
-principal, generated by the image of `b`, which is a nonzerodivisor, so `Fit_r` of the strict
-transform becomes the unit ideal near each extended prime and `Fit_{r-1}` of the strict transform
-vanishes, these being the two conditions for freeness of rank `r`. -/
+attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+/-- Let `I` be the ideal of coefficients of `J ⊆ S`. If `I` generates `(b)` in an `R`-algebra `A`,
+then the extension of `J` to `S ⊗[R] A` is contained in `(b)`. -/
+private theorem map_le_span_of_coefficientIdeal {R S A : Type u} [CommRing R] [CommRing S]
+    [CommRing A] [Algebra R S] [Algebra R A] (J : Ideal S) (I : Ideal R)
+    (hJ : J ≤ Ideal.map (algebraMap R S) I) (b : A)
+    (hI : Ideal.map (algebraMap R A) I = Ideal.span {b}) :
+    Ideal.map (algebraMap S (S ⊗[R] A)) J ≤ Ideal.span {algebraMap A (S ⊗[R] A) b} := by
+  have hcomm : (algebraMap S (S ⊗[R] A)).comp (algebraMap R S) =
+      (algebraMap A (S ⊗[R] A)).comp (algebraMap R A) :=
+    Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
+  refine (Ideal.map_mono hJ).trans (le_of_eq ?_)
+  rw [Ideal.map_map, hcomm, ← Ideal.map_map, hI, Ideal.map_span, Set.image_singleton]
+
+attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+/-- Let `I` be the ideal of coefficients of `J ⊆ S`. Suppose that `I` generates `(b)` in an
+`R`-algebra `A` and that `b` is regular. For every proper ideal `p'` of `A` there is an element `g`
+outside the extension of `p'` such that `g * b` is in the extension of `J`. -/
+private theorem exists_notMem_map_mul_mem_map {R S A : Type u} [CommRing R] [CommRing S]
+    [CommRing A] [Algebra R S] [Algebra R A] [Module.Projective R S] (J : Ideal S) (I : Ideal R)
+    (hcontent : ∀ K : Ideal R, J ≤ Ideal.map (algebraMap R S) K ↔ I ≤ K) (b : A)
+    (hb : b ∈ nonZeroDivisors A) (hI : Ideal.map (algebraMap R A) I = Ideal.span {b})
+    (p' : Ideal A) (hp' : p' ≠ ⊤) :
+    ∃ g : S ⊗[R] A, g ∉ Ideal.map (algebraMap A (S ⊗[R] A)) p' ∧
+      g * algebraMap A (S ⊗[R] A) b ∈ Ideal.map (algebraMap S (S ⊗[R] A)) J := by
+  by_contra hcon
+  push Not at hcon
+  have hJ : Ideal.map (algebraMap S (S ⊗[R] A)) J ≤
+      Ideal.map (algebraMap A (S ⊗[R] A)) (Ideal.span {b} * p') := by
+    intro y hy
+    obtain ⟨z, rfl⟩ := Ideal.mem_span_singleton.mp
+      (map_le_span_of_coefficientIdeal J I ((hcontent I).2 le_rfl) b hI hy)
+    rw [Ideal.map_mul, Ideal.map_span, Set.image_singleton]
+    refine Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _) (not_not.mp fun hz ↦ ?_)
+    exact hcon z hz (mul_comm z _ ▸ hy)
+  obtain ⟨z, hz, hzb⟩ := Ideal.mem_span_singleton_mul.mp
+    (coefficientIdeal_baseChange_le J I hcontent _ hJ (hI ▸ Ideal.mem_span_singleton_self b))
+  have hz1 : z = 1 := by
+    refine sub_eq_zero.mp ((mem_nonZeroDivisors_iff_left.mp hb) (z - 1) ?_)
+    rw [mul_sub, mul_one, hzb, sub_self]
+  exact hp' (p'.eq_top_iff_one.mpr (hz1 ▸ hz))
+
+/-- If `S` is flat over `R`, then `S ⊗[R] A` is flat over an `R`-algebra `A`. -/
+private theorem flat_tensorProduct_rightAlgebra {R S A : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [Module.Flat R S] [CommRing A] [Algebra R A] :
+    letI : Algebra A (S ⊗[R] A) := Algebra.TensorProduct.rightAlgebra
+    Module.Flat A (S ⊗[R] A) :=
+  let : Algebra A (S ⊗[R] A) := Algebra.TensorProduct.rightAlgebra
+  let e : (A ⊗[R] S) ≃ₐ[A] S ⊗[R] A :=
+    AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm R A S).toRingEquiv) fun _ ↦ rfl
+  Module.Flat.of_linearEquiv e.symm.toLinearEquiv
+
+/-- If `S` is flat over `R`, then a nonzerodivisor of an `R`-algebra `A` is one of `S ⊗[R] A`. -/
+private theorem algebraMap_mem_nonZeroDivisors_tensorProduct {R S A : Type*} [CommRing R]
+    [CommRing S] [Algebra R S] [Module.Flat R S] [CommRing A] [Algebra R A] {a : A}
+    (ha : a ∈ nonZeroDivisors A) :
+    letI : Algebra A (S ⊗[R] A) := Algebra.TensorProduct.rightAlgebra
+    algebraMap A (S ⊗[R] A) a ∈ nonZeroDivisors (S ⊗[R] A) := by
+  let : Algebra A (S ⊗[R] A) := Algebra.TensorProduct.rightAlgebra
+  have : Module.Flat A (S ⊗[R] A) := flat_tensorProduct_rightAlgebra
+  have hreg : IsSMulRegular (S ⊗[R] A) (algebraMap A (S ⊗[R] A) a) :=
+    IsSMulRegular.of_flat (S := S ⊗[R] A) (isRegular_iff_mem_nonZeroDivisors.mpr ha).left
+  exact mem_nonZeroDivisors_iff_left.mpr fun x hx ↦
+    (isSMulRegular_iff_right_eq_zero_of_smul.mp hreg) x hx
+
+/-- If the Fitting ideal of a finite module `M` of index `r` is not contained in a prime `q` and
+that of index `r - 1` is zero, then `M` is free of rank `r` away from some `h ∉ q`. -/
+private theorem exists_away_linearEquiv_of_fittingIdeal {R : Type u} {M : Type*} [CommRing R]
+    [AddCommGroup M] [Module R M] [Module.Finite R M] (r : ℕ) (q : Ideal R) [q.IsPrime]
+    (hr : ¬ Module.fittingIdeal (R := R) (M := M) (r : ℤ) ≤ q)
+    (h0 : Module.fittingIdeal (R := R) (M := M) ((r : ℤ) - 1) = ⊥) :
+    ∃ h : R, h ∉ q ∧ Nonempty (LocalizedModule (Submonoid.powers h) M ≃ₗ[Localization.Away h]
+      (Fin r → Localization.Away h)) := by
+  obtain ⟨h, hh, v, hv⟩ :=
+    ((Module.fittingIdeal_local_generation_tfae (R := R) (M := M) r q).out 1 4).mp hr
+  have h0' : Module.fittingIdeal (R := Localization.Away h)
+      (M := LocalizedModule.Away h M) ((r : ℤ) - 1) = ⊥ := by
+    rw [fittingIdeal_localizedModule_eq_map, h0, Ideal.map_bot]
+  obtain ⟨basis⟩ := Module.basis_of_span_eq_top_of_fittingIdeal_eq_bot r v hv h0'
+  exact ⟨h, hh, ⟨basis.repr.trans
+    (Finsupp.linearEquivFunOnFinite (Localization.Away h) (Localization.Away h) (Fin r))⟩⟩
+
+/-- Let `N → M` be surjective, let `I'` be the ideal of coefficients of the Fitting ideal of `N` of
+index `r` and let `b ∈ I'`. Suppose that the elements of the Fitting ideal of `M` of index `r - 1`
+vanish away from `f`. On the chart of the blowup of `f I'` at `f * b`, the strict transform of `M`
+is free of rank `r` near the generic points of the fibres. -/
+private theorem exists_away_basis_strictTransform {R S N : Type u} {M : Type v} [CommRing R]
+    [CommRing S] [Algebra R S] [Module.Flat R S] [Module.Projective R S] [AddCommGroup M]
+    [Module S M] [Module.Finite S M] [AddCommGroup N] [Module S N] [Module.Finite S N]
+    (hfibre : ∀ (p : Ideal R) (hp : p.IsPrime),
+      letI := hp
+      Algebra.IsGeometricallyIntegral p.ResidueField (p.Fiber S))
+    (I' : Ideal R) (f b : R) (r : ℕ) (hb : b ∈ I') (ha : f * b ∈ Ideal.span {f} * I')
+    (hcontent : ∀ K : Ideal R, Module.fittingIdeal (R := S) (M := N) (r : ℤ) ≤
+      Ideal.map (algebraMap R S) K ↔ I' ≤ K)
+    (hlow : ∀ x ∈ Module.fittingIdeal (R := S) (M := M) ((r : ℤ) - 1),
+      LocalizedModule.mkLinearMap (Submonoid.powers f) S x = 0)
+    (q : N →ₗ[S] M) (hq : Function.Surjective q) :
+    letI : Fact (f * b ∈ Ideal.span {f} * I') := ⟨ha⟩
+    let R' := Blowup (Ideal.span {f} * I') (f * b)
+    let S' := S ⊗[R] R'
+    let M' := (S' ⊗[S] M) ⧸ Submodule.torsion' S' (S' ⊗[S] M)
+      (Submonoid.powers (algebraMap S S' (algebraMap R S (f * b))))
+    ∀ (p' : Ideal R') (_hp' : p'.IsPrime), ∃ g : S',
+      g ∉ Ideal.map Algebra.TensorProduct.includeRight p' ∧
+      Nonempty (LocalizedModule (Submonoid.powers g) M' ≃ₗ[Localization.Away g]
+        (Fin r → Localization.Away g)) := by
+  let : Fact (f * b ∈ Ideal.span {f} * I') := ⟨ha⟩
+  intro A B P p' hp'
+  let : Algebra A B := Algebra.TensorProduct.rightAlgebra
+  have : Module.Flat A B := flat_tensorProduct_rightAlgebra
+  let c := algebraMap S B (algebraMap R S (f * b))
+  have hI' : Ideal.map (algebraMap R A) I' = Ideal.span {algebraMap R A b} :=
+    blowup_map_eq_span_of_mul I' f b hb
+  have hfb : algebraMap R A (f * b) ∈ nonZeroDivisors A :=
+    blowup_image_a_mem_nonZeroDivisors _ (f * b) ha
+  have hbreg : algebraMap R A b ∈ nonZeroDivisors A :=
+    (mul_mem_nonZeroDivisors.mp (map_mul (algebraMap R A) f b ▸ hfb)).2
+  have hc : c = algebraMap A B (algebraMap R A (f * b)) :=
+    congrArg (fun h : R →+* B ↦ h (f * b))
+      Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
+  have hcreg : c ∈ nonZeroDivisors B := hc ▸ algebraMap_mem_nonZeroDivisors_tensorProduct hfb
+  have hbP (x : P) (hx : algebraMap A B (algebraMap R A b) • x = 0) : x = 0 := by
+    refine smul_eq_zero_of_quotient_torsion' (Submonoid.powers c) ⟨c, Submonoid.mem_powers _⟩ x ?_
+    change c • x = 0
+    rw [hc, map_mul (algebraMap R A), map_mul (algebraMap A B), mul_smul, hx, smul_zero]
+  let 𝔮 : Ideal B := Ideal.map (algebraMap A B) p'
+  have : 𝔮.IsPrime :=
+    Ideal.isPrime_map_of_flat_of_isDomain_fiber p' (isDomain_fiber_baseChange hfibre p')
+  obtain ⟨g, hg𝔮, hg⟩ := exists_notMem_map_mul_mem_map _ I' hcontent _ hbreg hI' p' hp'.ne_top
+  have hle := map_le_span_of_coefficientIdeal _ I' ((hcontent I').2 le_rfl) _ hI'
+  rw [← fittingIdeal_tensor_eq_map] at hg hle
+  have hfit : ¬ Module.fittingIdeal (R := B) (M := P) (r : ℤ) ≤ 𝔮 :=
+    not_fittingIdeal_le_of_surjective r _ g hle hg ((Submodule.mkQ _).comp (q.baseChange B))
+      ((Submodule.mkQ_surjective _).comp (LinearMap.baseChange_surjective B hq)) hbP 𝔮 hg𝔮
+  exact exists_away_linearEquiv_of_fittingIdeal r 𝔮 hfit
+    (fittingIdeal_pred_quotient_torsion_eq_bot f b r hlow hcreg)
+
+/-- Let `R → S` be flat and of finite presentation with geometrically integral fibres, let `S` be
+projective over `R` and let `f : R`. Let `M` be a finite `S`-module that is of finite presentation
+away from `f` and free of rank `r` at every prime `pS` with `f ∉ p`. Then there is a finitely
+generated ideal `I` of `R` with `V(I) = V(f)` such that, for every `a ∈ I` with chart `R' = R[I/a]`
+and `S' = S ⊗[R] R'`, the quotient of `S' ⊗[S] M` by its `a`-power torsion is free of rank `r` away
+from some `g : S'` outside `p'S'`, for every prime `p'` of `R'`. -/
 theorem exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_projective
     (R S : Type u) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FinitePresentation R S] [Module.Flat R S] [Module.Projective R S]
@@ -817,218 +890,31 @@ theorem exists_fg_ideal_forall_blowup_chart_exists_away_basis_of_projective
           Nonempty
             (LocalizedModule (Submonoid.powers g) M' ≃ₗ[Localization.Away g]
               (Fin r → Localization.Away g)) := by
-  classical
   obtain ⟨n, K, hKfg, q, hq, hqf⟩ :=
     exists_finitePresentation_bijective_away (algebraMap R S f) hfp
-  let N := (Fin n → S) ⧸ K
-  let : Module.FinitePresentation S N :=
-    Module.finitePresentation_of_free_of_surjective K.mkQ K.mkQ_surjective (by
-      change (LinearMap.ker (Submodule.mkQ K)).FG
-      rw [Submodule.ker_mkQ]
-      exact hKfg)
-  let J := fittingIdeal (R := S) (M := N) (r : ℤ)
-  have hJfg : J.FG :=
-    (fittingIdeal_basic_properties.{u, u, u, u} (R := S) (M := N)).2.2.2.1 inferInstance r
-  obtain ⟨I', hI'fg, hI'content⟩ :=
-    exists_fg_coefficientIdeal_of_projective (R := R) (S := S) J hJfg
-  let I : Ideal R := Ideal.span {f} * I'
-  have hIfg : I.FG := (Submodule.fg_span (Set.finite_singleton f)).mul hI'fg
-  refine ⟨I, hIfg, ?_, ?_⟩
-  · intro p hp
-    refine ⟨fun hfp ↦ ?_, fun hIp ↦ ?_⟩
-    · exact (Ideal.mul_le_left : I ≤ Ideal.span {f}).trans
-        (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hfp))
-    · by_contra hfn
-      have _ : p.IsPrime := hp
-      have hI'p : I' ≤ p :=
-        (hp.mul_le.mp hIp).resolve_left fun h ↦ hfn (h (Ideal.mem_span_singleton_self f))
-      have hJq : J ≤ Ideal.map (algebraMap R S) p := (hI'content p).2 hI'p
-      have hdom : IsDomain (p.Fiber S) := isDomain_fiber_of_isGeometricallyIntegral p (hfibre p hp)
-      have hqprime : (Ideal.map (algebraMap R S) p).IsPrime :=
-        Ideal.isPrime_map_of_flat_of_isDomain_fiber' p hdom
-      have hqcontract : (Ideal.map (algebraMap R S) p).comap (algebraMap R S) = p :=
-        comap_map_eq_of_flat_isPrime (algebraMap R S)
-          (RingHom.flat_algebraMap_iff.mpr inferInstance) p hqprime
-      have hfq : algebraMap R S f ∉ Ideal.map (algebraMap R S) p := fun hfq ↦ hfn (by
-        rwa [← hqcontract])
-      have hfree := hrank p hp hfn hqprime
-      let qS := Ideal.map (algebraMap R S) p
-      let : qS.IsPrime := hqprime
-      have hpow : Submonoid.powers (algebraMap R S f) ≤ qS.primeCompl :=
-        Submonoid.powers_le.mpr hfq
-      have hqprimeiso : Function.Bijective (LocalizedModule.map qS.primeCompl q) :=
-        bijective_localizedModule_map_of_le
-          (Submonoid.powers (algebraMap R S f)) qS.primeCompl hpow q hq hqf
-      let e : LocalizedModule qS.primeCompl N ≃ₗ[Localization qS.primeCompl]
-          (Fin r → Localization qS.primeCompl) :=
-        (LinearEquiv.ofBijective (LocalizedModule.map qS.primeCompl q) hqprimeiso).trans
-          hfree.some
-      have hmaptop : Ideal.map (algebraMap S (Localization qS.primeCompl)) J = ⊤ := by
-        rw [← fittingIdeal_localizedModule_eq_map, fittingIdeal_eq_of_linearEquiv_int e,
-          fittingIdeal_fin_eq_bot_or_top]
-        simp
-      exact not_le_of_map_localization_eq_top qS.primeCompl J qS
-        (Set.disjoint_left.mpr fun _ hx hxq ↦ hx hxq) hmaptop hJq
-  · intro a ha
-    obtain ⟨b, hb, rfl⟩ := Ideal.mem_span_singleton_mul.mp ha
-    let : Fact (f * b ∈ I) := ⟨ha⟩
-    let A := Blowup I (f * b)
-    let B := S ⊗[R] A
-    let : Algebra A B := Algebra.TensorProduct.rightAlgebra
-    let eAB : (A ⊗[R] S) ≃ₐ[A] B :=
-      AlgEquiv.ofRingEquiv (f := (Algebra.TensorProduct.comm R A S).toRingEquiv) (fun x ↦ rfl)
-    let : Module.Flat A B := Module.Flat.of_linearEquiv eAB.symm.toLinearEquiv
-    have hI'chart : Ideal.map (algebraMap R A) I' = Ideal.span {algebraMap R A b} :=
-      blowup_map_eq_span_of_mul I' f b hb
-    have hfbreg : algebraMap R A (f * b) ∈ nonZeroDivisors A :=
-      blowup_image_a_mem_nonZeroDivisors I (f * b) ha
-    have hbreg : algebraMap R A b ∈ nonZeroDivisors A := by
-      refine mem_nonZeroDivisors_iff_left.mpr fun x hx ↦ ?_
-      refine (mem_nonZeroDivisors_iff_left.mp hfbreg) x ?_
-      rw [map_mul, mul_assoc, hx, mul_zero]
-    have hcomm : (algebraMap S B).comp (algebraMap R S) = (algebraMap A B).comp (algebraMap R A) :=
-      Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
-    have hJBle : Ideal.map (algebraMap S B) J ≤
-        Ideal.span {algebraMap A B (algebraMap R A b)} := by
-      calc
-        Ideal.map (algebraMap S B) J ≤
-            Ideal.map (algebraMap S B) (Ideal.map (algebraMap R S) I') :=
-          Ideal.map_mono ((hI'content I').2 le_rfl)
-        _ = Ideal.map (algebraMap A B) (Ideal.map (algebraMap R A) I') := by
-          rw [Ideal.map_map, Ideal.map_map, hcomm]
-        _ = Ideal.span {algebraMap A B (algebraMap R A b)} := by
-          rw [hI'chart, Ideal.map_span]
-          simp
-    let C := B ⊗[S] N
-    let D := B ⊗[S] M
-    let P := D ⧸ Submodule.torsion' B D
-      (Submonoid.powers (algebraMap S B (algebraMap R S (f * b))))
-    have hCfinite : Module.Finite B C := inferInstance
-    have hPfinite : Module.Finite B P := inferInstance
-    have hfitC : fittingIdeal (R := B) (M := C) (r : ℤ) = Ideal.map (algebraMap S B) J :=
-      fittingIdeal_tensor_eq_map (r : ℤ)
-    have hfbEq : algebraMap S B (algebraMap R S (f * b)) =
-        algebraMap A B (algebraMap R A (f * b)) :=
-      congrArg (fun h : R →+* B ↦ h (f * b)) hcomm
-    have hfbregB : algebraMap S B (algebraMap R S (f * b)) ∈ nonZeroDivisors B := by
-      have hregA : IsSMulRegular A (algebraMap R A (f * b)) :=
-        (isRegular_iff_mem_nonZeroDivisors.mpr hfbreg).left
-      have hregB : IsSMulRegular B (algebraMap A B (algebraMap R A (f * b))) := hregA.of_flat
-      refine hfbEq ▸ mem_nonZeroDivisors_iff_left.mpr fun x hx ↦ ?_
-      exact (isSMulRegular_iff_right_eq_zero_of_smul.mp hregB) x (by
-        simpa only [smul_eq_mul] using hx)
-    have hbP : ∀ x : P, algebraMap A B (algebraMap R A b) • x = 0 → x = 0 := by
-      intro x hx
-      refine smul_eq_zero_of_quotient_torsion'
-        (Submonoid.powers (algebraMap S B (algebraMap R S (f * b))))
-        ⟨algebraMap S B (algebraMap R S (f * b)), Submonoid.mem_powers _⟩ x ?_
-      change algebraMap S B (algebraMap R S (f * b)) • x = 0
-      calc
-        algebraMap S B (algebraMap R S (f * b)) • x =
-            algebraMap A B (algebraMap R A (f * b)) • x :=
-          congrArg (fun z : B ↦ z • x) hfbEq
-        _ = 0 := by rw [map_mul (algebraMap R A), map_mul (algebraMap A B), mul_smul, hx, smul_zero]
-    let qB : C →ₗ[B] D := q.baseChange B
-    have hqB : Function.Surjective qB := LinearMap.baseChange_surjective B hq
-    let qP : C →ₗ[B] P := (Submodule.mkQ _).comp qB
-    have hqP : Function.Surjective qP := (Submodule.mkQ_surjective _).comp hqB
-    dsimp only
-    intro p' hp'
-    let bB := algebraMap A B (algebraMap R A b)
-    let q' : Ideal B := Ideal.map (algebraMap A B) p'
-    let L : Ideal B := (Ideal.map (algebraMap S B) J).colon (Ideal.span {bB})
-    have hJBL : Ideal.map (algebraMap S B) J ≤ Ideal.span {bB} * L := by
-      intro y hy
-      obtain ⟨z, hz⟩ := Ideal.mem_span_singleton.mp (hJBle hy)
-      have hzL : z ∈ L := by
-        rw [Ideal.mem_colon_span_singleton]
-        exact ((mul_comm z bB).trans hz.symm) ▸ hy
-      exact Ideal.mem_span_singleton_mul.mpr ⟨z, hzL, hz.symm⟩
-    have hLnot : ¬ L ≤ q' := by
-      intro hLq
-      have hJq : Ideal.map (algebraMap S B) J ≤ Ideal.span {bB} * q' :=
-        hJBL.trans (Ideal.mul_mono_right hLq)
-      have hmapmul : Ideal.map (algebraMap A B) (Ideal.span {algebraMap R A b} * p') =
-          Ideal.span {bB} * q' := by
-        rw [Ideal.map_mul, Ideal.map_span]
-        simp [bB, q']
-      have hIle : Ideal.map (algebraMap R A) I' ≤ Ideal.span {algebraMap R A b} * p' :=
-        coefficientIdeal_baseChange_le J I' hI'content _ (hmapmul.symm ▸ hJq)
-      obtain ⟨z, hz, hzb⟩ := Ideal.mem_span_singleton_mul.mp
-        (hIle (hI'chart.symm ▸ Ideal.mem_span_singleton_self (algebraMap R A b)))
-      have hz1 : z = 1 := by
-        refine sub_eq_zero.mp ((mem_nonZeroDivisors_iff_left.mp hbreg) (z - 1) ?_)
-        rw [mul_sub, mul_one, hzb, sub_self]
-      exact hp'.ne_top (p'.eq_top_iff_one.mpr (hz1 ▸ hz))
-    obtain ⟨g, hgL, hgq⟩ := Set.not_subset.mp hLnot
-    have hgb : g * bB ∈ Ideal.map (algebraMap S B) J := Ideal.mem_colon_span_singleton.mp hgL
-    let T := Localization.Away g
-    let E := LocalizedModule.Away g C
-    let F := LocalizedModule.Away g P
-    let : Module.Finite B C := hCfinite
-    let : Module.Finite B P := hPfinite
-    have hJg : Ideal.map (algebraMap B T) (Ideal.map (algebraMap S B) J) =
-        Ideal.span {algebraMap B T bB} :=
-      map_ideal_eq_span_of_le_and_mul_mem _ bB g hJBle hgb
-    have hfitE : fittingIdeal (R := T) (M := E) (r : ℤ) = Ideal.span {algebraMap B T bB} := by
-      rwa [fittingIdeal_localizedModule_eq_map, hfitC]
-    have hqPg : Function.Surjective (LocalizedModule.map (Submonoid.powers g) qP) :=
-      IsLocalizedModule.map_surjective (Submonoid.powers g)
-        (LocalizedModule.mkLinearMap (Submonoid.powers g) C)
-        (LocalizedModule.mkLinearMap (Submonoid.powers g) P) qP hqP
-    have hbF : ∀ x : F, algebraMap B T bB • x = 0 → x = 0 := by
-      intro x hx
-      refine smul_eq_zero_of_localizedModule (Submonoid.powers g) bB hbP x ?_
-      simpa only [IsScalarTower.algebraMap_smul] using hx
-    have hfitF : fittingIdeal (R := T) (M := F) (r : ℤ) = ⊤ :=
-      fittingIdeal_eq_top_of_surjective_of_regular
-        (LocalizedModule.map (Submonoid.powers g) qP) hqPg r (algebraMap B T bB) hfitE hbF
-    let aB := algebraMap S B (algebraMap R S (f * b))
-    let Ta := Localization.Away aB
-    let U : Submodule B D := Submodule.torsion' B D (Submonoid.powers aB)
-    let ePa : (Ta ⊗[B] P) ≃ₗ[Ta] (Ta ⊗[S] M) :=
-      baseChangeQuotEquiv (R := S) (A := B) (S := Ta) (M := M) aB U le_rfl
-    have hfTa : IsUnit (algebraMap R Ta f) := by
-      have haunit : IsUnit (algebraMap B Ta aB) :=
-        IsLocalization.map_units Ta ⟨aB, Submonoid.mem_powers aB⟩
-      have hmul : algebraMap B Ta aB = algebraMap R Ta f * algebraMap R Ta b := by
-        simp [aB, map_mul, IsScalarTower.algebraMap_apply R S B,
-          IsScalarTower.algebraMap_apply R B Ta]
-      rw [hmul] at haunit
-      exact isUnit_of_mul_isUnit_left haunit
-    have hJlowTa : Ideal.map (algebraMap S Ta)
-        (fittingIdeal (R := S) (M := M) ((r : ℤ) - 1)) = ⊥ :=
-      ideal_map_eq_bot_of_away_torsion f _
-        (fun x hx ↦ fittingIdeal_pred_away_eq_zero f r hfibre hrank hx) hfTa
-    have hfitP : fittingIdeal (R := B) (M := P) ((r : ℤ) - 1) = ⊥ :=
-      ideal_eq_bot_of_map_away_eq_bot aB hfbregB _ (by
-        rw [← fittingIdeal_tensor_eq_map, fittingIdeal_eq_of_linearEquiv_int ePa,
-          fittingIdeal_tensor_eq_map]
-        exact hJlowTa)
-    have hqprime : q'.IsPrime := by
-      have _ : p'.IsPrime := hp'
-      exact Ideal.isPrime_map_of_flat_of_isDomain_fiber' p' (isDomain_fiber_baseChange hfibre p')
-    have hdisj : Disjoint (Submonoid.powers g : Set B) (q' : Set B) := by
-      rw [Set.disjoint_left]
-      intro x hx hxq
-      obtain ⟨n, rfl⟩ := hx
-      exact hgq (hqprime.mem_of_pow_mem n hxq)
-    have hfitNot : ¬ fittingIdeal (R := B) (M := P) (r : ℤ) ≤ q' :=
-      not_le_of_map_localization_eq_top (Submonoid.powers g) _ q' hdisj (by
-        rw [← fittingIdeal_localizedModule_eq_map]
-        exact hfitF)
-    obtain ⟨h, hhq, v, hv⟩ :=
-      ((fittingIdeal_local_generation_tfae (R := B) (M := P) r q').out 1 4).mp hfitNot
-    have hfitPh : fittingIdeal (R := Localization.Away h)
-        (M := LocalizedModule.Away h P) ((r : ℤ) - 1) = ⊥ := by
-      rw [fittingIdeal_localizedModule_eq_map, hfitP, Ideal.map_bot]
-    obtain ⟨basis⟩ := basis_of_span_eq_top_of_fittingIdeal_eq_bot r v hv hfitPh
-    exact ⟨h, hhq, ⟨basis.repr.trans
-      (Finsupp.linearEquivFunOnFinite (Localization.Away h) (Localization.Away h) (Fin r))⟩⟩
+  have : Module.FinitePresentation S ((Fin n → S) ⧸ K) :=
+    Module.finitePresentation_of_free_of_surjective K.mkQ K.mkQ_surjective
+      (K.ker_mkQ.symm ▸ hKfg)
+  obtain ⟨I', hI'fg, hI'content⟩ := exists_fg_coefficientIdeal_of_projective (R := R) (S := S)
+    (Module.fittingIdeal (R := S) (M := (Fin n → S) ⧸ K) (r : ℤ))
+    ((Module.fittingIdeal_basic_properties.{u, u, u, u} (R := S)
+      (M := (Fin n → S) ⧸ K)).2.2.2.1 inferInstance r)
+  refine ⟨Ideal.span {f} * I', (Submodule.fg_span (Set.finite_singleton f)).mul hI'fg,
+    fun p hp ↦ ⟨fun hfp ↦ Ideal.mul_le_left.trans
+      (Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hfp)), fun hIp ↦ ?_⟩, fun a ha ↦ ?_⟩
+  · by_contra hfn
+    have hI'p : I' ≤ p :=
+      (hp.mul_le.mp hIp).resolve_left fun h ↦ hfn (h (Ideal.mem_span_singleton_self f))
+    have hqprime : (Ideal.map (algebraMap R S) p).IsPrime :=
+      Ideal.isPrime_map_of_flat_of_isDomain_fiber p
+        (isDomain_fiber_of_isGeometricallyIntegral p (hfibre p hp))
+    exact not_fittingIdeal_le_map f r p hfn q hq hqf (hrank p hp hfn hqprime)
+      ((hI'content p).2 hI'p)
+  · obtain ⟨b, hb, rfl⟩ := Ideal.mem_span_singleton_mul.mp ha
+    exact exists_away_basis_strictTransform hfibre I' f b r hb ha hI'content
+      (fun _ hx ↦ fittingIdeal_pred_away_eq_zero f r hfibre hrank hx) q hq
 
-/-! ### Stacks Tag 0810 from the good halves of the generic-fibre dichotomy -/
-
-/-- Geometric integrality transports along an algebra isomorphism. -/
+/-- Geometric integrality is invariant under isomorphisms of algebras. -/
 theorem Algebra.IsGeometricallyIntegral.of_algEquiv {k A B : Type u} [Field k] [CommRing A]
     [CommRing B] [Algebra k A] [Algebra k B] (e : A ≃ₐ[k] B)
     (h : Algebra.IsGeometricallyIntegral k A) :

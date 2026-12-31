@@ -2,49 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeScalarLiftEvaluationPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ScalarTransport
 public import Preliminaries.MoreOnAlgebra.HomRestrictScalarsTransposeSplit
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangeScalarLiftEvaluation
 
 /-!
-# The split presentation the keystone asks for, at the keystone's K-flat pair
-
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` reduces the [stacks 068I]
-identification to an equation of morphisms out of `E X ⊗ᴸ E Y` with no [stacks 0A63] transpose on
-either side, but only given a presentation `hb` of the uncurried inverse component of
-[stacks 0E1W] in a particular split shape: a prefix, one fixed-universe transpose, and a tail
-which is the internal-Hom bifunctor at a pair.
-
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_tensorKFlat_split`
-produces exactly that value at the keystone's K-flat pair, with the two counits it mentions passed
-as data.  This file supplies them and so wires the two together: the presentation the keystone
-asks for exists at every pair of K-flat complexes and every choice of the two K-injective
-resolutions the chain-level map of [stacks 0E1W] is read at.
-
-The only step is the identification of the trailing counit.  The split lemma states it as the
-counit of `DCAG.DerivedHom.derivedScalarEquivalence`, the equivalence
-`Dualizing.derivedHomAdjunctionOverRing` is transported along, while the keystone states it as the
-inverse unit of `DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence`, the
-equivalence [stacks 0E1W] is stated with.  The two agree by
-`DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_counit_app`, and the
-leading one likewise by `…derivedScalarEquivalence_symm_counit_app`.
-
-**What is not done here.**  No tag is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.  What this file changes is that the
-hypothesis `hb` of the keystone no longer has to be carried by a consumer: it is discharged, and
-the whole remaining content of the [stacks 068I] identification at a K-flat pair is the one
-equation of `Dualizing.tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation`.
+# The transposed inverse of [stacks 0E1W]: existence of the split presentation
 
 ## Main results
 
 * `Dualizing.exists_scalarLiftEvaluationPresentation` -- the split presentation
-  `Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` asks for always exists at a K-flat
-  pair, so that reduction is unconditional there.
+  `Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` asks for exists at every K-flat
+  pair.
 * `Dualizing.tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation` -- the [stacks 068I]
   identification at a K-flat pair holds exactly when there is such a presentation whose
   no-transpose equation holds.
@@ -82,21 +55,7 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **The split presentation the keystone asks for exists at a K-flat pair.**
-
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` takes the uncurried inverse component
-of [stacks 0E1W] presented as a prefix, one fixed-universe [stacks 0A63] transpose and a tail
-which is the internal-Hom bifunctor at a pair.
-`DCAG.DerivedHom.BaseChange.homEquiv_derivedHomRestrictScalarsNatIso_inv_app_tensorKFlat_split`
-is that value at the keystone's K-flat pair, once the two counits it carries as data are supplied:
-the leading one is the counit isomorphism of
-`DCAG.DerivedHom.ScalarTransportedInternalHom.scalarEquivalence` and the trailing one its
-inverse unit, by
-`DCAG.DerivedHom.ScalarTransportedInternalHom.derivedScalarEquivalence_symm_counit_app` and
-`…derivedScalarEquivalence_counit_app`.
-
-So the reduction of `Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` is unconditional
-at a K-flat pair: no consumer has to carry `hb`. -/
+/-- The split presentation of the transposed inverse of [stacks 0E1W] exists at a K-flat pair. -/
 theorem exists_scalarLiftEvaluationPresentation
     (K L : CochainComplex (ModuleCat.{max uR uA uM} R) ℤ)
     (hK : IsKFlat.{uR, max uR uA uM} K) (hL : IsKFlat.{uR, max uR uA uM} L) :
@@ -169,21 +128,9 @@ theorem exists_scalarLiftEvaluationPresentation
       (derivedScalarEquivalence_counit_app.{uR, max uR uA uM, max uR uA uM + 1} R _)⟩
 
 include hF in
-/-- **The [stacks 068I] identification at a K-flat pair, with the presentation discharged.**
-
-`Dualizing.tensorBaseChangeMor_eq_iff_scalarLiftEvaluation` with its hypothesis `hb` folded into
-the right-hand side as an existential, which
-`Dualizing.exists_scalarLiftEvaluationPresentation` makes harmless: a presentation always exists at
-a K-flat pair, so the forward direction loses nothing, and the backward direction is the keystone
-applied to the presentation the witness carries.
-
-This is the whole remaining content of the [stacks 068I] identification at a K-flat pair -- which
-by `Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` is the hypothesis `hmu` of the
-chapter's keystone -- as **one equation of morphisms out of `E (Q K) ⊗ᴸ E (Q L)`** with no
-[stacks 0A63] transpose on either side and no side condition.
-
-The companion hypothesis `h` of that reduction is untouched and remains open; its frontier is
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`. -/
+/-- At a pair of K-flat complexes, `Dualizing.tensorBaseChangeMor` is the structure map of derived
+base change if and only if an equation holds for some presentation of the inverse of [stacks 0E1W].
+-/
 theorem tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation
     (D : TotalDerivedExtensionScalars.{uR, max uR uA uM, uA, max uR uA uM + 1,
       max uR uA uM + 1} f)
@@ -253,7 +200,7 @@ theorem tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation
   intro E U dR dA W HR TR
   have key := tensorBaseChangeMor_eq_iff_scalarLiftEvaluation.{uR, uA, uM} f F comparison D
     (DerivedCategory.Q.obj K) (DerivedCategory.Q.obj L)
-  refine ⟨fun heq => ?_, fun ⟨_, _, _, _, _, _, _, _, _, hb, hev⟩ =>
+  refine ⟨fun heq ↦ ?_, fun ⟨_, _, _, _, _, _, _, _, _, hb, hev⟩ ↦
     (key _ _ _ _ _ _ _ _ _ hb).mpr hev⟩
   obtain ⟨J, n, hn, hJ⟩ := CochainComplex.exists_quasiIso_isKInjective
     (((ModuleCat.restrictScalars.{max uR uA uM}
@@ -269,5 +216,3 @@ theorem tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation
   exact ⟨P, P', L', M', v, p, lam, rho, c, hb, (key _ _ _ _ _ _ _ _ _ hb).mp heq⟩
 
 end Dualizing
-
-end

@@ -2,13 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/LeftDualBoundedAboveOnASite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.Perfect.LeftDualLocalRetractOnASite
 public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
-public import Preliminaries.CohomologyOnSites.KFlat.ResolutionWithFlatTermsSurjective
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.LeftDualBoundedAbove
 
 /-!
@@ -118,7 +117,7 @@ theorem exists_presieve_isLE (V : X.C)
   have hmono : Mono ((Mc.ιTruncLE (c + 1) ▷ Nc).f 1) :=
     DCAG.Cohomology.LeftDualPerfect.mono_mapBifunctorMap_f_general (Mc.ιTruncLE (c + 1)) hNflat 1
   have hiso : ∀ i : κ, IsIso ((Mc.ιTruncLE (c + 1)).f (deg i)) := fun i =>
-    CochainComplex.isIso_ιTruncLE_f Mc (c + 1) _ (by have := hc i; lia)
+    CochainComplex.isIso_ιTruncLE_f_of_lt Mc (c + 1) _ (by have := hc i; lia)
   obtain ⟨r⟩ := hR (Mc.truncLE (c + 1)) (Mc.ιTruncLE (c + 1)) hmono fun i =>
     ⟨(@inv _ _ _ _ ((Mc.ιTruncLE (c + 1)).f (deg i)) (hiso i)).val.app (op W) (a i),
       congrArg (fun ψ => ψ.val.app (op W) (a i))

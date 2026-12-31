@@ -2,57 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPushforwardModules/HasSheafComposeForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Monoidal
 public import Mathlib.Algebra.Category.Ring.Adjunctions
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.CategoryTheory.Sites.Whiskering
 
 /-!
-# Forgetting commutativity preserves the sheaf condition, on any site
+# The sheaf of rings of a sheaf of commutative rings
 
-`CategoryTheory.GrothendieckTopology.HasSheafCompose (forget₂ CommRingCat RingCat)` is assumed
-as a hypothesis throughout this development's topos-level ring theory —
-`DCAG.forgetCommRingSheaf`, `DCAG.Sheaves.ToposPullback.pullbackCommRingSheaf`,
-`AlgebraicGeometry.RingedToposHom` and `AlgebraicGeometry.ClosedRingedImmersion` all carry it.
-The implementation notes of
-`library/Preliminaries/ModulesOnSites/Sheaf/ToposPushforward.lean` say it is assumed because
-deriving it would need a size hypothesis relating the site's hom universe to the universe of
-sections.
+## Main definitions
 
-That is not so, and the repository already contains the reason why:
-`AlgebraicGeometry.preservesLimitsOfSize_forget₂_commRingCat_ringCat` proves that
-`forget₂ CommRingCat RingCat` preserves limits of *every* size, because it creates them and a
-limit of commutative rings exists exactly when the limit of the underlying types does. Feeding
-that to `CategoryTheory.hasSheafCompose_of_preservesLimitsOfSize` discharges the hypothesis for
-an arbitrary site with no size condition at all.
-
-The existing universe-general limit-preservation proof and canonical
-`DCAG.SheafOfModules.Tensor.ringSheaf` constructor also live here. This keeps their
-single implementations below ringed sites and derived tensor products in the import graph.
+* `DCAG.SheafOfModules.Tensor.ringSheaf`: the sheaf of rings of a sheaf of commutative rings.
 
 ## Main results
 
-* `DCAG.hasSheafCompose_forget₂_commRingCat`: on any site, and for any universe of sections,
-  `forget₂ CommRingCat RingCat` preserves the sheaf condition.
-
-## Implementation notes
-
-This is deliberately a `theorem` and **not** an `instance`. Several structures in this
-development — `AlgebraicGeometry.RingedToposHom`, `AlgebraicGeometry.ClosedRingedImmersion`,
-`AlgebraicGeometry.RingedSite` — carry their own witness of this class, as a field or as a
-theorem (`AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat`, which this
-generalizes). Registering a second, globally applicable instance would put two distinct terms
-of one class in scope at every use site in that stack, which is the standard source of
-`synthesized instance is not definitionally equal to expression inferred by typing rules`. Use
-it with `letI`/`haveI` where a witness is wanted and none is to hand.
-
-It is the general form of `AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat`: that
-theorem is this one at `J := X.J` for a ringed site `X`.
+* `DCAG.hasSheafCompose_forget₂_commRingCat`: a sheaf of commutative rings on an arbitrary site is a
+  sheaf of rings.
 
 ## References
 
@@ -67,9 +36,7 @@ namespace AlgebraicGeometry
 
 universe t s u v w
 
-/-- The forgetful functor from commutative rings to rings preserves limits of every size: it
-creates limits, and a limit of commutative rings exists exactly when the limit of the
-underlying types does. -/
+/-- The forgetful functor from commutative rings to rings preserves limits of every size. -/
 theorem preservesLimitsOfSize_forget₂_commRingCat_ringCat :
     PreservesLimitsOfSize.{t, s} (forget₂ CommRingCat.{w} RingCat.{w}) :=
   { preservesLimitsOfShape := fun {J} _ ↦
@@ -92,13 +59,7 @@ namespace DCAG
 
 universe w v u
 
-/-- On any site, and for any universe of sections, the sheaf condition for `CommRingCat`-valued
-presheaves is preserved by `forget₂ CommRingCat RingCat`. No size hypothesis relating the site
-to the universe of sections is needed: the forgetful functor creates limits and preserves them
-in every size.
-
-This is a `theorem` rather than an `instance` on purpose; see the module's implementation
-notes. -/
+/-- A sheaf of commutative rings on an arbitrary site is a sheaf of rings. -/
 theorem hasSheafCompose_forget₂_commRingCat {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) :
     J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w}) :=
@@ -115,14 +76,8 @@ universe u v w
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (R : Sheaf J CommRingCat.{w})
 
-/-- The underlying sheaf of (not necessarily commutative) rings of the ringed
-site, obtained from the sheaf of commutative rings `O = R`.  `Mod(O)` is
-`SheafOfModules (ringSheaf R)`.
-
-The universe `w` of the sections is independent of the two site universes `u` and
-`v`: supplying `HasSheafCompose` from `DCAG.hasSheafCompose_forget₂_commRingCat` in the local
-context, rather than letting instance search find Mathlib's size-restricted
-`hasSheafCompose_of_preservesMulticospan`, is what keeps `w` free. -/
+/-- The underlying sheaf of (not necessarily commutative) rings of the ringed site, obtained from
+the sheaf of commutative rings `O = R`. -/
 def ringSheaf : Sheaf J RingCat.{w} :=
   letI := DCAG.hasSheafCompose_forget₂_commRingCat.{w, v, u} J
   ⟨R.obj ⋙ forget₂ CommRingCat RingCat,

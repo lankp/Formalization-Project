@@ -68,6 +68,25 @@ section Chart
 variable {R : Type u} [CommRing R] [Algebra k R] (j : Spec (.of R) ⟶ X) [IsOpenImmersion j]
   (hj : j ≫ f = Spec.map (CommRingCat.ofHom (algebraMap k R)))
 
+/-- The endomorphism of $\bigoplus_n \operatorname{Hom}(M, N[n])$ given by a class $\xi$ is the
+operator of $\xi$ for the bilinear maps `diagonalExtSMul M N n`. -/
+theorem diagonalExtEnd_eq_operatorEnd (M N : DerivedCategory (ModuleCat.{u} R))
+    (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) :
+    diagonalExtEnd M N ξ = SymmetricAlgebra.operatorEnd (diagonalExtSMul M N) ξ :=
+  (diagonalExtEnd_apply M N ξ).trans
+    (SymmetricAlgebra.operatorEnd_apply (d := 2) (diagonalExtSMul M N) ξ).symm
+
+/-- The module structure on $\bigoplus_n \operatorname{Hom}(M, N[n])$ over $R[t_i]$ given by
+classes $\chi_i$ is the one whose variables act by the operators of the $\chi_i$. -/
+theorem extModuleOfClasses_eq {ι : Type*}
+    (χ : ι → Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
+    (M N : DerivedCategory (ModuleCat.{u} R)) :
+    extModuleOfClasses χ M N = MvPolynomial.moduleOfCommute
+      (fun i ↦ SymmetricAlgebra.operatorEnd (diagonalExtSMul M N) (χ i))
+      (fun i i' ↦ SymmetricAlgebra.commute_operatorEnd (diagonalExtSMul M N)
+        (diagonalExtSMul_comm M N) (χ i) (χ i')) := by
+  simp only [extModuleOfClasses, diagonalExtEnd_eq_operatorEnd]
+
 /-- Let $U = \operatorname{Spec}(R)$ be open in $X$, with $R \cong B / (f_1, …, f_c)$ for a regular
 $k$-algebra $B$ of finite type and a weakly regular sequence, and let $H \cong \Gamma(U,
 \mathcal{V})$ and $W_n \cong \Gamma(U, \mathcal{E}xt^n(E, F))$ be isomorphisms of $R$-modules under
@@ -91,6 +110,10 @@ theorem exists_finite_mvPolynomial_of_sheafExtChartSMul
       Module.Finite (MvPolynomial (Fin fs.length) R) (⨁ n, W n) := by
   have := LocallyOfFiniteType.isLocallyNoetherian f
   obtain ⟨χ, hχ⟩ := exists_finite_mvPolynomial_ext hfs φ hφ hker
+  have h := hχ ((derivedSectionsChart j).obj E) ((derivedSectionsChart j).obj F)
+    (derivedCategoryBBounded_finite_derivedGlobalSections_restrict E hE _ j)
+    (derivedCategoryBBounded_finite_derivedGlobalSections_restrict F hF _ j)
+  rw [extModuleOfClasses_eq] at h
   refine ⟨fun i ↦ a.symm ((sectionsHochschildSheafEquiv f j hj).symm (χ i)),
     SymmetricAlgebra.finite_mvPolynomial_operatorEnd_of_linearEquiv b hb
       (V := fun n ↦ ((derivedSectionsChart j).obj E ⟶ ((derivedSectionsChart j).obj F)⟦n⟧))
@@ -99,9 +122,7 @@ theorem exists_finite_mvPolynomial_of_sheafExtChartSMul
       (diagonalExtSMul_comm (k := k) (R := R) _ _) _ χ
       (fun n ↦ (c n).trans (globalSectionsDerivedSheafExtLinearEquiv E F hE hF (.of R) j n))
       (fun n i σ ↦ ?_)
-      (hχ ((derivedSectionsChart j).obj E) ((derivedSectionsChart j).obj F)
-        (derivedCategoryBBounded_finite_derivedGlobalSections_restrict E hE _ j)
-        (derivedCategoryBBounded_finite_derivedGlobalSections_restrict F hF _ j))⟩
+      h⟩
   rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hc, LinearEquiv.apply_symm_apply,
     equiv_sheafExtChartSMul, LinearEquiv.apply_symm_apply]
 
@@ -139,13 +160,20 @@ theorem finite_sections_sheafExtModule [IsLocallyNoetherian X] {U : X.Opens} (hU
   have := isCoherent_derivedSheafExt E F hE hF q
   moduleFinite_sections (sheafExtModule E F q) ⟨U, hU⟩
 
+/-- The piece of degree $q$ of `sheafExtGradedModule`, as a module on $X$, is
+$\mathcal{E}xt^q(E, F)$. -/
+@[simp]
+theorem sheafExtGradedModule_pieceModules (q : ℤ) :
+    (sheafExtGradedModule f E F hE hF).pieceModules q = sheafExtModule E F q :=
+  (SheafOfModules.GradedModule.pieceModules_eq _ q).trans (sheafExtGradedModule_piece f E F hE hF q)
+
 /-- The pieces of the graded module $\bigoplus_q \mathcal{E}xt^q(E, F)$ are quasi-coherent. -/
 theorem isQuasicoherent_sheafExtGradedModule_piece (q : ℤ) :
     ((sheafExtGradedModule f E F hE hF).piece q).IsQuasicoherent := by
   have := LocallyOfFiniteType.isLocallyNoetherian f
   have := isCoherent_derivedSheafExt E F hE hF q
   rw [sheafExtGradedModule_piece]
-  exact isQuasicoherent_of_isCoherent (sheafExtModule E F q)
+  exact SheafOfModules.isQuasicoherent_of_isCoherent (sheafExtModule E F q)
 
 include hE hF in
 /-- The sheaves $\mathcal{E}xt^q(E, F)$ have no nonzero sections over an open subset disjoint from
@@ -195,19 +223,25 @@ theorem isFiniteType_sheafExtGradedModule [QuasiCompact f]
     let := Scheme.sectionsAlgebra k f U
     obtain ⟨v, hv⟩ := exists_finite_mvPolynomial_sheafExt f E F hE hF hU hfs.toIsWeaklyRegular
       { φ with commutes' := RingHom.congr_fun hφ } hφ' hker.symm
-    exact ⟨U, hU, hyx.mem_open U.2 hxU,
+    refine ⟨U, hU, hyx.mem_open U.2 hxU, ?_⟩
+    rw [sheafExtGradedModule_eq]
+    exact
       Scheme.Modules.exists_generates_gradedModuleOfSectionOperators (hochschildSheaf f)
         (M := sheafExtModule E F) (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
         (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s))
-        (isQuasicoherent_sheafExtGradedModule_piece f E F hE hF) hU
-        (finite_sections_sheafExtModule E F hE hF hU) v hv⟩
+        (fun q ↦ sheafExtGradedModule_piece f E F hE hF q ▸
+          isQuasicoherent_sheafExtGradedModule_piece f E F hE hF q) hU
+        (finite_sections_sheafExtModule E F hE hF hU) v hv
   · obtain ⟨V, hV, hyV, hVS⟩ := Opens.isBasis_iff_nbhd.1 X.isBasis_affineOpens
       (U := ⟨_, hS.isOpen_compl⟩) hy
     refine ⟨V, hV, hyV, 0, Fin.elim0, fun i ↦ i.elim0, generates_of_combinationHom_surjective
       (isQuasicoherent_sheafExtGradedModule_piece f E F hE hF) hV
-      (finite_sections_sheafExtModule E F hE hF hV) fun q ↦ ?_⟩
+      (fun q ↦ by
+        rw [sheafExtGradedModule_pieceModules]
+        exact finite_sections_sheafExtModule E F hE hF hV q) fun q ↦ ?_⟩
     have := subsingleton_sections_sheafExtModule E F hE hF
       (Set.disjoint_left.2 fun _ hx ↦ hVS hx) q
-    exact fun z ↦ ⟨0, Subsingleton.elim (α := Γ(sheafExtModule E F q, V)) _ _⟩
+    rw [← sheafExtGradedModule_pieceModules f E F hE hF] at this
+    exact fun z ↦ ⟨0, Subsingleton.elim _ _⟩
 
 end DCAG.CompleteIntersection

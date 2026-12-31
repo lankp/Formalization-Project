@@ -2,45 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/Etale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Monomorphism
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Unramified
 public import SchemeTheory.MorphismsOfSchemes.Limits.DescendingMorphisms.EtaleUnramified
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Étale morphisms and open immersions descend to a finite stage
+# Étale morphisms descend to a finite stage
 
-Let a scheme be the limit of a cofiltered diagram of quasi-compact and quasi-separated schemes
-with affine transition morphisms. A morphism over one stage which is locally of finite
-presentation and becomes étale, respectively an open immersion, over the limit is already étale,
-respectively an open immersion, after passing to some later stage.
+Let a scheme be the limit of a cofiltered diagram of quasi-compact and quasi-separated schemes with
+affine transition morphisms. A morphism over one stage which is locally of finite presentation and
+becomes étale over the limit is étale at some later stage.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_etale_pullback_of_isLimit`: étaleness descends to a finite stage.
-
-## Implementation notes
-
-Schemes over the chosen stage are objects of its over category, and their base changes are
-expressed by `CategoryTheory.Over.pullback`. An object of `Over i₀` packages both a later index
-and its transition morphism to `i₀`.
-
-Étaleness is smoothness together with formal unramifiedness, so it descends by combining the
-descent of smoothness with the descent of unramifiedness and taking a common later stage. An open
-immersion is a flat monomorphism which is locally of finite presentation, so it descends by
-combining the étale and monomorphism statements.
-
-The source assumes a directed preorder. The results are stated for an arbitrary cofiltered
-category, which is the natural categorical generality of the same argument.
+* `AlgebraicGeometry.exists_etale_pullback_of_isLimit`: the statement above.
 
 ## References
 
 * [Stacks Project, Tag 07RP](https://stacks.math.columbia.edu/tag/07RP)
-* [Stacks Project, Tag 0EUU](https://stacks.math.columbia.edu/tag/0EUU)
 -/
 
 @[expose] public section
@@ -51,8 +34,8 @@ open CategoryTheory Limits
 
 namespace AlgebraicGeometry
 
-/-- A property of morphisms stable under base change, holding for the base change of a morphism
-to one stage of a diagram, holds for its base change to every later stage. -/
+/-- A property of morphisms stable under base change, holding for the base change of a morphism to
+one stage of a diagram, holds for its base change to every later stage. -/
 private lemma prop_overPullback_map_of_comp {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u})
     {i₀ : I} {X₀ Y₀ : Over (D.obj i₀)} (f₀ : X₀ ⟶ Y₀) (P : MorphismProperty Scheme.{u})
     [P.IsStableUnderBaseChange] {a b : I} (v : a ⟶ b) (w : b ⟶ i₀)
@@ -61,8 +44,8 @@ private lemma prop_overPullback_map_of_comp {I : Type u} [Category.{u} I] (D : I
   have h := overPullback_map_comp P (D.map w) (D.map v) f₀ hp
   rwa [← D.map_comp] at h
 
-/-- **Stacks 07RP.** If a locally finitely presented morphism at one stage of a cofiltered
-inverse system becomes étale over the limit, then it is étale at some later stage. -/
+/-- A morphism locally of finite presentation at one stage of a cofiltered inverse system which
+becomes étale over the limit is étale at some later stage. -/
 @[stacks 07RP, ega "IV 17.7.8" "(ii) étale"]
 theorem exists_etale_pullback_of_isLimit
     {I : Type u} [Category.{u} I] [IsCofiltered I]

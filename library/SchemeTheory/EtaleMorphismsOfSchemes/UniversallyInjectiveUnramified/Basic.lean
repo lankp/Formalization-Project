@@ -2,38 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/UniversallyInjectiveUnramified/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Limits
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyInjective
-public import Mathlib.AlgebraicGeometry.Pullbacks
-public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
-public import Preliminaries.CommutativeAlgebra.Category.Ring.Epi.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Mathlib.RingTheory.RegularLocalRing.Defs
+public import Mathlib.RingTheory.SimpleRing.Principal
 public import SchemeTheory.MorphismsOfSchemes.Unramified.Diagonal
 public import SchemeTheory.MorphismsOfSchemes.Unramified.FiberCriterion
 
 /-!
 # Universally injective unramified morphisms
 
-For a morphism of schemes, being unramified and a monomorphism is equivalent to being unramified
-and universally injective. These conditions also admit characterizations in terms of local finite
-type and formal unramifiedness, or in terms of the scheme-theoretic fibres.
+For a morphism of schemes, being unramified and a monomorphism is equivalent to being unramified and
+universally injective. These conditions also admit characterizations in terms of local finite type
+and formal unramifiedness, or in terms of the scheme-theoretic fibres.
 
 ## Main results
 
-* `AlgebraicGeometry.universallyInjective_unramified_tfae` gives the five equivalent
-  characterizations.
-
-## Implementation notes
-
-The five entries of the `List.TFAE` are the five numbered conditions of the source, in order.
-A fibre being empty is expressed by `IsEmpty`; when it is nonempty, the canonical morphism from
-the fibre to the spectrum of the residue field is required to be an isomorphism.
+* `AlgebraicGeometry.universallyInjective_unramified_tfae`: the equivalent characterizations of an
+  unramified universally injective morphism of schemes.
 
 ## References
 
@@ -55,10 +48,10 @@ private theorem isEmpty_or_isIso_of_mono_to_spec_field {K : Type u} [Field K]
   · exact Or.inr (isIso_of_mono_to_spec_field g)
 
 private noncomputable def unitSigmaSpecIso (K : Type u) [Field K] :
-    (∐ fun _ : ULift.{u} PUnit => Spec (.of K)) ≅ Spec (.of K) := by
+    (∐ fun _ : ULift.{u} PUnit ↦ Spec (.of K)) ≅ Spec (.of K) := by
   let i : ULift.{u} PUnit := ⟨PUnit.unit⟩
-  refine ⟨Sigma.desc (fun _ => 𝟙 (Spec (.of K))),
-    Sigma.ι (fun _ : ULift.{u} PUnit => Spec (.of K)) i, ?_, ?_⟩
+  refine ⟨Limits.Sigma.desc (fun _ ↦ 𝟙 (Spec (.of K))),
+    Sigma.ι (fun _ : ULift.{u} PUnit ↦ Spec (.of K)) i, ?_, ?_⟩
   · exact Sigma.hom_ext _ _ fun _ ↦ by simp [i]
   · simp [i]
 
@@ -87,10 +80,41 @@ private theorem universallyInjective_of_fibers {X S : Scheme.{u}} (f : X ⟶ S)
         (hq₁.trans hq₂.symm)
   rw [← hg₁, ← hg₂, hq']
 
-/-- The equivalent characterizations of an unramified universally injective morphism of
-schemes. -/
+/-- A morphism locally of finite type is unramified if each of its fibres is empty or is the
+spectrum of the residue field of its base point. -/
+private theorem unramified_of_isEmpty_or_isIso_fiber {X S : Scheme.{u}} (f : X ⟶ S)
+    [LocallyOfFiniteType f]
+    (hfib : ∀ s : S, IsEmpty (f.fiber s) ∨ IsIso (f.fiberToSpecResidueField s)) : Unramified f :=
+  unramified_of_fibres f fun s ↦ by
+    rcases hfib s with hempty | hiso
+    · let : IsEmpty (ULift.{u} PEmpty) := ⟨fun i ↦ PEmpty.elim i.down⟩
+      let K : ULift.{u} PEmpty → Type u := fun _ ↦ S.residueField s
+      let hK : ∀ i, Field (K i) := fun i ↦ PEmpty.elim i.down
+      let F : ULift.{u} PEmpty → Scheme := fun i ↦ Spec (@CommRingCat.of (K i) (hK i).toCommRing)
+      let : IsEmpty (↑(∐ F)) :=
+        ⟨fun z ↦ ‹IsEmpty (ULift.{u} PEmpty)›.false ((AlgebraicGeometry.sigmaMk F).symm z).1⟩
+      refine ⟨ULift.{u} PEmpty, K, hK, ?_, ?_, ?_, ?_, ?_⟩
+      all_goals try (intro i; exact PEmpty.elim i.down)
+      · exact (isInitialOfIsEmpty : IsInitial (f.fiber s)).uniqueUpToIso
+          (isInitialOfIsEmpty : IsInitial (∐ F))
+      · exact (isInitialOfIsEmpty : IsInitial (f.fiber s)).hom_ext _ _
+    · refine ⟨ULift.{u} PUnit, fun _ ↦ S.residueField s, ?_, ?_, ?_, ?_, ?_, ?_⟩
+      all_goals try (intro i; infer_instance)
+      · exact asIso (f.fiberToSpecResidueField s) ≪≫ (unitSigmaSpecIso (S.residueField s)).symm
+      · have hdesc : Limits.Sigma.desc (fun _ ↦ Spec.map (CommRingCat.ofHom
+            (algebraMap (S.residueField s) (S.residueField s)))) =
+            (unitSigmaSpecIso (S.residueField s)).hom := by
+          apply Sigma.hom_ext
+          intro i
+          simp [unitSigmaSpecIso]
+        change (asIso (f.fiberToSpecResidueField s) ≪≫
+          (unitSigmaSpecIso (S.residueField s)).symm).hom ≫ Limits.Sigma.desc _ = _
+        rw [hdesc]
+        simp
+
+/-- The equivalent characterizations of an unramified universally injective morphism of schemes. -/
 @[stacks 05VH, ega "IV 17.2.6", ega "IV 8.11.5.1" "loc. finite type case"]
-public theorem universallyInjective_unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
+theorem universallyInjective_unramified_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
     List.TFAE
       [ Unramified f ∧ Mono f,
         Unramified f ∧ UniversallyInjective f,
@@ -124,42 +148,9 @@ public theorem universallyInjective_unramified_tfae {X S : Scheme.{u}} (f : X �
       (f.fiber s) (f.fiberToSpecResidueField s) hmonoFiber
   tfae_have 5 → 4 := by
     rintro ⟨hft, hfib⟩
-    have hunr : Unramified f :=
-      unramified_of_fibres f fun s ↦ by
-        rcases hfib s with hempty | hiso
-        · let : IsEmpty (ULift.{u} PEmpty) := ⟨fun i => PEmpty.elim i.down⟩
-          let K : ULift.{u} PEmpty → Type u := fun _ => S.residueField s
-          let hK : ∀ i, Field (K i) := fun i => PEmpty.elim i.down
-          let F : ULift.{u} PEmpty → Scheme := fun i =>
-            Spec (@CommRingCat.of (K i) (hK i).toCommRing)
-          let : IsEmpty (↑(∐ F)) :=
-            ⟨fun z => ‹IsEmpty (ULift.{u} PEmpty)›.false ((AlgebraicGeometry.sigmaMk F).symm z).1⟩
-          refine ⟨ULift.{u} PEmpty, K, hK, ?_, ?_, ?_, ?_, ?_⟩
-          all_goals try (intro i; exact PEmpty.elim i.down)
-          · exact (isInitialOfIsEmpty : IsInitial (f.fiber s)).uniqueUpToIso
-              (isInitialOfIsEmpty : IsInitial (∐ F))
-          · exact (isInitialOfIsEmpty : IsInitial (f.fiber s)).hom_ext _ _
-        · refine ⟨ULift.{u} PUnit, fun _ => S.residueField s, ?_, ?_, ?_, ?_, ?_, ?_⟩
-          all_goals try (intro i; infer_instance)
-          · exact asIso (f.fiberToSpecResidueField s) ≪≫
-              (unitSigmaSpecIso (S.residueField s)).symm
-          · change (asIso (f.fiberToSpecResidueField s) ≪≫
-              (unitSigmaSpecIso (S.residueField s)).symm).hom ≫
-              Sigma.desc (fun _ => Spec.map (CommRingCat.ofHom
-                (algebraMap (S.residueField s) (S.residueField s)))) =
-              f.fiberToSpecResidueField s
-            have hdesc : Sigma.desc (fun _ => Spec.map (CommRingCat.ofHom
-                (algebraMap (S.residueField s) (S.residueField s)))) =
-                (unitSigmaSpecIso (S.residueField s)).hom := by
-              apply Sigma.hom_ext
-              intro i
-              simp [unitSigmaSpecIso]
-            rw [hdesc]
-            simp
+    have hunr := unramified_of_isEmpty_or_isIso_fiber f hfib
     exact ⟨universallyInjective_of_fibers f hfib, hft,
       ((unramified_iff_locallyOfFiniteType_and_formallyUnramified f).mp hunr).2⟩
   tfae_finish
 
 end AlgebraicGeometry
-
-end

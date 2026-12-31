@@ -2,63 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Dimension.Krull
-public import Preliminaries.Topology.Dimension.LocalKrullDim
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.MoreOnMorphisms.Basic
 public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 
 /-!
-# The dimension-of-fibres function of a morphism of schemes
+# The dimension of the fibres of a morphism of schemes
 
-A morphism of schemes `f : X ⟶ Y` has, at every point `y` of its target, a scheme-theoretic
-fibre `f.fiber y`; its dimension is a function on `Y`. This file introduces that function and
-proves that it is unchanged by base change: the dimension of the fibre of a base change
-`X ×_Y Y' ⟶ Y'` at `y'` is the dimension of the fibre of `f` at the image of `y'`.
-
-The function takes values in `WithBot ℕ∞`, the codomain of `TopologicalSpace.topologicalKrullDim`,
-so that the empty fibres — the points outside the image of `f` — have dimension `⊥`.
+The dimension of the fibre of a morphism `f : X ⟶ Y` over a point is a function on `Y` with values
+in `WithBot ℕ∞`; its value is `⊥` outside the image of `f`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.Hom.fiberDimension` is the function assigning to a point of the
-  target the dimension of the fibre over it.
+* `AlgebraicGeometry.Scheme.Hom.fiberDimension`
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.Hom.fiberDimension_eq_of_isPullback` is the base-change formula: the
-  dimension-of-fibres function of a base change of a morphism locally of finite type is the
-  composite of the original function with the morphism of bases.
-* `AlgebraicGeometry.Scheme.Hom.fiberDimension_pullback_snd` is the same statement for the
-  chosen pullback.
-* `AlgebraicGeometry.Scheme.Hom.fiberDimension_le_iff` compares the dimension of a fibre with the
-  local dimensions of the fibres at the points of the source lying over the given point.
-
-## Implementation notes
-
-The dimension of the fibre at a point of the source — the quantity written `dim_x(X_{f(x)})` in
-the source — is `topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)`, as in
-`AlgebraicGeometry.isOpen_setOf_fiberDimensionAt_le` and
-`AlgebraicGeometry.RelativeDimensionLEAt`. Since the dimension of a space is the supremum of its
-local dimensions, `fiberDimension` is determined by those local dimensions; the comparison is
-`AlgebraicGeometry.Scheme.Hom.fiberDimension_le_iff`, which also avoids the dependent-type
-bookkeeping of the point of `f.fiber y` attached to a point of the source.
-
-The base-change formula is stated for an arbitrary pullback square rather than only for the
-chosen pullback, and is deduced from the pointwise invariance of the local dimension of the
-fibre, `AlgebraicGeometry.topologicalKrullDimAt_fiber_eq_of_isPullback`, together with the
-surjectivity of a pullback of schemes onto the pairs of points with a common image.
+* `AlgebraicGeometry.Scheme.Hom.fiberDimension_eq_of_isPullback`: for a morphism locally of finite
+  type, the function of a base change is the composition with the morphism of bases.
+* `AlgebraicGeometry.Scheme.Hom.fiberDimension_le_iff`: the dimension of a fibre is at most `d` if
+  and only if its local dimensions are.
 
 ## References
 
-* [Stacks Project, Tag 05F8](https://stacks.math.columbia.edu/tag/05F8)
-* [Stacks Project, Tag 02FY](https://stacks.math.columbia.edu/tag/02FY)
+* [Stacks Project, Lemma 37.30.2 (Tag 05F8)](https://stacks.math.columbia.edu/tag/05F8)
+* [Stacks Project, Lemma 29.29.3 (Tag 02FY)](https://stacks.math.columbia.edu/tag/02FY)
 -/
 
 @[expose] public section
@@ -73,48 +47,47 @@ namespace Scheme.Hom
 
 variable {X Y : Scheme.{u}}
 
-/-- The dimension-of-fibres function of a morphism of schemes assigns to a point of the target
-the dimension of the scheme-theoretic fibre over it. Points outside the image of the morphism
-have empty fibre, hence dimension `⊥`. -/
-@[stacks 05F8 "the function `n_{X/Y}`", ega "IV 14.2.4"]
-public noncomputable def fiberDimension (f : X ⟶ Y) : Y → WithBot ℕ∞ :=
+/-- The dimension-of-fibres function of a morphism of schemes assigns to a point of the target the
+dimension of the scheme-theoretic fibre over it. Points outside the image of the morphism have empty
+fibre, hence dimension `⊥`. -/
+@[stacks 05F8, ega "IV 14.2.4"]
+noncomputable def fiberDimension (f : X ⟶ Y) : Y → WithBot ℕ∞ :=
   fun y ↦ topologicalKrullDim (f.fiber y)
 
 /-- The dimension of a fibre is `⊥` exactly when that fibre is empty. -/
-public lemma fiberDimension_eq_bot_iff_isEmpty (f : X ⟶ Y) (y : Y) :
+lemma fiberDimension_eq_bot_iff_isEmpty (f : X ⟶ Y) (y : Y) :
     f.fiberDimension y = ⊥ ↔ IsEmpty (f.fiber y) :=
   topologicalKrullDim_eq_bot_iff_isEmpty _
 
-/-- Transporting a point of a fibre along an equality of base points commutes with the inclusion
-of the fibre into the source. -/
-public lemma fiberι_cast (f : X ⟶ Y) {x : X} {y : Y} (h : f x = y) (z : f.fiber (f x)) :
+/-- Transporting a point of a fibre along an equality of base points commutes with the inclusion of
+the fibre into the source. -/
+lemma fiberι_cast (f : X ⟶ Y) {x : X} {y : Y} (h : f x = y) (z : f.fiber (f x)) :
     f.fiberι y (h ▸ z) = f.fiberι (f x) z := by cases h; rfl
 
 /-- The point of the fibre over `y` determined by a point of the source lying over `y` is, after
 transport along the equality of base points, the point one started from. -/
-public lemma cast_asFiber_fiberι (f : X ⟶ Y) (y : Y) (z : f.fiber y)
+lemma cast_asFiber_fiberι (f : X ⟶ Y) (y : Y) (z : f.fiber y)
     (h : f (f.fiberι y z) = y) : h ▸ f.asFiber (f.fiberι y z) = z := by
   apply (f.fiberHomeo y).injective
   apply Subtype.ext
   simp only [Scheme.Hom.fiberHomeo_apply, fiberι_cast, Scheme.Hom.fiberι_asFiber]
 
-/-- The local dimension of a fibre is unchanged by transporting its base point along an
-equality. -/
+/-- The local dimension of a fibre is unchanged by transporting its base point along an equality. -/
 private lemma topologicalKrullDimAt_fiber_cast (f : X ⟶ Y) (x : X) (y : Y) (h : f x = y) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
       topologicalKrullDimAt (f.fiber y) (h ▸ f.asFiber x) := by cases h; rfl
 
-/-- The local dimension of the fibre through a point of the source, computed at a point of the
-fibre over a given base point, is the local dimension of that fibre at that point. -/
-public lemma topologicalKrullDimAt_fiber_fiberι (f : X ⟶ Y) (y : Y) (z : f.fiber y) :
+/-- The local dimension of the fibre through a point of the source, computed at a point of the fibre
+over a given base point, is the local dimension of that fibre at that point. -/
+lemma topologicalKrullDimAt_fiber_fiberι (f : X ⟶ Y) (y : Y) (z : f.fiber y) :
     topologicalKrullDimAt (f.fiber (f (f.fiberι y z))) (f.asFiber (f.fiberι y z)) =
       topologicalKrullDimAt (f.fiber y) z := by
   rw [topologicalKrullDimAt_fiber_cast f _ y (apply_fiberι f y z),
     cast_asFiber_fiberι f y z (apply_fiberι f y z)]
 
-/-- The dimension of a fibre is bounded by `d` exactly when the local dimension of the fibre
-through every point of the source lying over the base point is. -/
-public lemma fiberDimension_le_iff (f : X ⟶ Y) (y : Y) (d : WithBot ℕ∞) :
+/-- The dimension of a fibre is bounded by `d` exactly when the local dimension of the fibre through
+every point of the source lying over the base point is. -/
+lemma fiberDimension_le_iff (f : X ⟶ Y) (y : Y) (d : WithBot ℕ∞) :
     f.fiberDimension y ≤ d ↔
       ∀ x : X, f x = y → topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ d := by
   rw [fiberDimension, topologicalKrullDim_eq_iSup_topologicalKrullDimAt, iSup_le_iff]
@@ -126,27 +99,26 @@ public lemma fiberDimension_le_iff (f : X ⟶ Y) (y : Y) (d : WithBot ℕ∞) :
     have hz := h (f.fiberι y z) (apply_fiberι f y z)
     rwa [topologicalKrullDimAt_fiber_fiberι] at hz
 
-/-- The local dimension of the fibre through a point of the source is at most the dimension of
-that fibre. -/
-public lemma topologicalKrullDimAt_fiber_le_fiberDimension (f : X ⟶ Y) {x : X} {y : Y}
+/-- The local dimension of the fibre through a point of the source is at most the dimension of that
+fibre. -/
+lemma topologicalKrullDimAt_fiber_le_fiberDimension (f : X ⟶ Y) {x : X} {y : Y}
     (h : f x = y) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) ≤ f.fiberDimension y :=
   (fiberDimension_le_iff f y _).mp le_rfl x h
 
 /-- A lower bound for the local dimension of the fibre through a point of the source is a lower
 bound for the dimension of that fibre. -/
-public lemma le_fiberDimension_of_le_topologicalKrullDimAt_fiber (f : X ⟶ Y) {x : X} {y : Y}
+lemma le_fiberDimension_of_le_topologicalKrullDimAt_fiber (f : X ⟶ Y) {x : X} {y : Y}
     {d : WithBot ℕ∞} (h : f x = y)
     (hd : d ≤ topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x)) :
     d ≤ f.fiberDimension y :=
   hd.trans (topologicalKrullDimAt_fiber_le_fiberDimension f h)
 
-/-- **Stacks Project, Tag 05F8.** The dimension-of-fibres function of a morphism locally of
-finite type is unchanged by base change: for a pullback square with `f` locally of finite type,
-the dimension-of-fibres function of the base change is the composite of that of `f` with the
-morphism of bases. -/
-@[stacks 05F8 "the base-change formula `n_{X'/Y'} = n_{X/Y} ∘ g`"]
-public lemma fiberDimension_eq_of_isPullback {X' Y' : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
+/-- The dimension-of-fibres function of a morphism locally of finite type is unchanged by base
+change: for a pullback square with `f` locally of finite type, the dimension-of-fibres function of
+the base change is the composite of that of `f` with the morphism of bases. -/
+@[stacks 05F8]
+lemma fiberDimension_eq_of_isPullback {X' Y' : Scheme.{u}} {g' : X' ⟶ X} {f' : X' ⟶ Y'}
     {f : X ⟶ Y} {g : Y' ⟶ Y} (hsq : IsPullback g' f' f g) [LocallyOfFiniteType f] :
     f'.fiberDimension = f.fiberDimension ∘ g := by
   funext y'
@@ -164,10 +136,9 @@ public lemma fiberDimension_eq_of_isPullback {X' Y' : Scheme.{u}} {g' : X' ⟶ X
     rw [← hz, ← topologicalKrullDimAt_fiber_eq_of_isPullback hsq z]
     exact le_fiberDimension_of_le_topologicalKrullDimAt_fiber f' hzf le_rfl
 
-/-- **Stacks Project, Tag 05F8** for the chosen pullback: the dimension-of-fibres function of
-the base change of a morphism locally of finite type along `g` is the composite of its own with
-`g`. -/
-public lemma fiberDimension_pullback_snd {Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y)
+/-- For the chosen pullback: the dimension-of-fibres function of the base change of a morphism
+locally of finite type along `g` is the composite of its own with `g`. -/
+lemma fiberDimension_pullback_snd {Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y)
     [LocallyOfFiniteType f] :
     (pullback.snd f g).fiberDimension = f.fiberDimension ∘ g :=
   fiberDimension_eq_of_isPullback (IsPullback.of_hasPullback f g)
@@ -175,5 +146,3 @@ public lemma fiberDimension_pullback_snd {Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y'
 end Scheme.Hom
 
 end AlgebraicGeometry
-
-end

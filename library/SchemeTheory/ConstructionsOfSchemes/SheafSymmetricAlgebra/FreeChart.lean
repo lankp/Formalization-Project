@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SheafSymmetricAlgebra/FreeChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,62 +10,31 @@ public import Preliminaries.CommutativeAlgebra.DirectSum.GradedRingEquiv
 public import SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Free
 
 /-!
-# The graded ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over an open is a polynomial ring
+# The sections of `Sym(𝒪_X^{n+1})` form a polynomial ring
 
-`SchemeTheory.ConstructionsOfSchemes.SheafSymmetricAlgebra.Free` identifies the sections of the
-degree-`k` piece of `Sym(𝒪_X^ι)` over an open `U` with `Sym^k_{Γ(X, U)}(Γ(𝒪_X^ι, U))`, with the
-unit and multiplication laws. **This file assembles those degreewise comparisons into an
-isomorphism of graded rings onto the graded ring of homogeneous sections**, for `ι` a copy of
-`Fin (n + 1)`, so that the source is a polynomial ring in `n + 1` variables graded by total
-degree — the form the comparison with projective space consumes.
+For an open `U` of a scheme `X`, the graded ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over
+`U` is the polynomial ring in `n + 1` variables over `Γ(X, U)`, graded by degree. The isomorphisms
+are compatible with restriction and with the constants.
 
 ## Main definitions
 
-* `DCAG.SymGraded.siteRing`: the structure-sheaf sections at an open, in the one spelling
-  typeclass search accepts for everything involved. See the implementation notes.
-* `DCAG.SymGraded.coordIndex`: `Fin (n + 1)` lifted into the module universe, which is where
-  `SheafOfModules.free` needs its index.
-* `DCAG.SymGraded.chartBasis`: the standard basis of `Γ(𝒪_X^{n+1}, U)`.
-* `DCAG.SymGraded.chartPieceEquiv`: the degreewise comparison
-  `Γ(X, U)[T]ₖ ≃+ Γ(Sym(𝒪_X^{n+1})ₖ, U)`.
-* `DCAG.SymGraded.chartSectionsRingEquiv`: **`Γ(X, U)[T₀, …, Tₙ] ≃+* Γ(Sym(𝒪_X^{n+1}), U)`.**
+* `siteRing`: the ring `Γ(X, U)` of functions, as a value of the presheaf of rings over which
+  `PresheafOfModules.symPow` is defined.
+* `coordIndex`: the set `{0, …, n}` in the universe `u`.
+* `chartBasis`: the standard basis of the sections of `𝒪_X^{n+1}` over an open.
+* `chartPieceEquiv`: the isomorphism from the homogeneous polynomials of degree `k` over `Γ(X, U)`
+  to the sections of `Sym^k(𝒪_X^{n+1})` over `U`.
+* `chartSectionsRingEquiv`: the isomorphism from the polynomial ring in `n + 1` variables over `Γ(X,
+  U)` to the ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over `U`.
 
 ## Main results
 
-* `DCAG.SymGraded.resPiece_chartPieceEquiv`: **the degreewise comparison is natural in the
-  open** on the monomial basis.
-* `DCAG.SymGraded.resRingHom_chartSectionsRingEquiv_X`: **the homogeneous coordinates `Tⱼ` are
-  natural in the open**, which is the naturality the comparison with projective space consumes,
-  the integral polynomial ring being generated over `ℤ` by its variables.
-* `DCAG.SymGraded.chartSectionsRingEquiv_C`: **the comparison carries a constant to the
-  structure map**, so it is an isomorphism of `Γ(X, U)`-algebras. This is the degree-zero half,
-  which identifies the `fst` leg of the chart comparison with projective space.
-
-## Implementation notes
-
-**The grading is taken on the polynomial ring, not on the symmetric algebra, and that is not a
-matter of taste.** Assembling the degreewise comparisons with `SymPow.symmetricPower` as the
-source grading makes `DirectSum.gradedCongrRingEquiv` diverge: its `DirectSum.GSemiring`
-instance for the symmetric powers unfolds `SymmetricAlgebra`, which is a `RingCon` quotient of a
-tensor algebra, and the unification does not terminate inside ten times the default heartbeat
-budget. With `MvPolynomial.homogeneousSubmodule` as the source grading the same
-application elaborates in seconds. The symmetric algebra is still present — it is what the
-degreewise comparison goes through — but only inside proofs, never as the index of an instance
-search.
-
-**One spelling of the structure-sheaf sections, fixed once.** The same ring reaches this file in
-three definitionally equal but not syntactically interchangeable spellings, and typeclass search
-does not bridge them, because `CategoryTheory.Sheaf.toRingCat` is a plain `def`:
-`PresheafOfModules.symPow` puts its sections over
-`((sheafToPresheaf _ CommRingCat).obj X.sheaf ⋙ forget₂ CommRingCat RingCat).obj U`,
-`(SheafOfModules.free ι).val` over `X.ringCatSheaf.obj.obj U`, and `sectionPieces` over
-`Γ(X, U)`. `DCAG.SymGraded.siteRing` is the first, which is `Γ(X, U)` on the nose — same
-carrier and same `CommRing` instance, both by `rfl` — and
-`DCAG.SymGraded.module_sections_siteRing` bridges the second once and for all, and
-`DCAG.SymGraded.module_moduleSections_siteRing` the third — the sections of an `𝒪_X`-module,
-which Mathlib records as a module over the `CommRingCat`-valued `Γ(X, U)`. Both bridges carry
-Mathlib's own instance bodies, so they are the same terms as the instances they bridge to and no
-transport is needed when an equation crosses spellings.
+* `resPiece_chartPieceEquiv`: restriction carries the section of a monomial over `V` to the section
+  of the same monomial over `U`.
+* `resRingHom_chartSectionsRingEquiv_X`: restriction carries the section `Tⱼ` over `V` to the
+  section `Tⱼ` over `U`.
+* `chartSectionsRingEquiv_C`: the isomorphism with the ring of sections carries the constant
+  polynomial `C r` to the image of `r` under the structure homomorphism.
 
 ## References
 
@@ -88,41 +57,25 @@ universe u
 
 variable {X : Scheme.{u}} (n : ℕ)
 
-/-! ### The vocabulary, fixed once -/
+/-! ### The standard basis -/
 
-/-- The sections of the structure sheaf at an open, in the spelling that
-`PresheafOfModules.symPow` forces. Same carrier and same `CommRing` instance as `Γ(X, U.unop)`,
-both by `rfl`. -/
+/-- The ring `Γ(X, U)` of functions, as a value of the presheaf of rings over which
+`PresheafOfModules.symPow` is defined. -/
 abbrev siteRing (X : Scheme.{u}) (U : (Opens X.carrier)ᵒᵖ) : RingCat.{u} :=
   ((sheafToPresheaf (Opens.grothendieckTopology X.carrier) CommRingCat.{u}).obj X.sheaf ⋙
     forget₂ CommRingCat.{u} RingCat.{u}).obj U
 
-/-- `Fin (n + 1)` in the module universe, which is where `SheafOfModules.free` needs its
-index. -/
+/-- The set `{0, …, n}` in the universe `u`. -/
 abbrev coordIndex (n : ℕ) : Type u := ULift.{u} (Fin (n + 1))
 
-/-- **The one bridge.** The sections of `𝒪_X^{n+1}` over an open are a module over
-`DCAG.SymGraded.siteRing`, which is the same ring as the one
-`(SheafOfModules.free _).val` records them over, in a spelling typeclass search does not reach by
-itself. -/
-instance module_sections_siteRing (U : (Opens X.carrier)ᵒᵖ) :
+/-- The sections of `𝒪_X^{n+1}` over `U` form a module over `siteRing X U`. -/
+instance moduleSectionsSiteRing (U : (Opens X.carrier)ᵒᵖ) :
     Module ↥(siteRing X U) ↥((freeModule (X := X) (coordIndex n)).val.obj U) :=
   inferInstanceAs (Module ↥(X.ringCatSheaf.obj.obj U)
     ↥((freeModule (X := X) (coordIndex n)).val.obj U))
 
-/-- **The second bridge.** The sections of an `𝒪_X`-module over an open are a module over
-`DCAG.SymGraded.siteRing`, which is the same ring as the `CommRingCat`-valued `Γ(X, U)` that
-Mathlib's instance records them over.
-
-The body is Mathlib's own — `(E.val.obj (op U)).isModule`, exactly the body of
-`AlgebraicGeometry.Scheme.Modules.instModule` — so the two instances are the same term and an
-equation proved in one spelling is accepted in the other. Without this bridge an expression as
-simple as `r • A.one U`, with `r` a coefficient of the polynomial ring on the chart, does not
-elaborate: `DCAG.SymGraded.siteRing` is the `RingCat`-valued forgetful image of `Γ(X, U)`, and
-`CategoryTheory.sheafToPresheaf` and `CategoryTheory.sheafCompose` are plain `def`s, so instance
-search — which unfolds only `@[reducible]` definitions — does not bridge the spellings on its
-own. -/
-instance module_moduleSections_siteRing (E : X.Modules) (U : X.Opens) :
+/-- The sections of an `𝒪_X`-module over `U` form a module over `siteRing X U`. -/
+instance moduleModuleSectionsSiteRing (E : X.Modules) (U : X.Opens) :
     Module ↥(siteRing X (op U)) ↥Γ(E, U) := (E.val.obj (op U)).isModule
 
 /-- The standard basis of the sections of `𝒪_X^{n+1}` over an open. -/
@@ -131,9 +84,10 @@ def chartBasis (U : (Opens X.carrier)ᵒᵖ) :
       ↥((freeModule (X := X) (coordIndex n)).val.obj U) :=
   DCAG.SheafOfModules.freeCoordBasis X.ringCatSheaf.property U
 
-/-! ### The degreewise comparison -/
+/-! ### The homogeneous parts -/
 
-/-- The underlying element of the inverse degreewise comparison with a polynomial ring. -/
+/-- The isomorphism from the homogeneous polynomials of degree `k` to the `k`-th symmetric power is
+the restriction of the isomorphism of the polynomial ring with the symmetric algebra. -/
 theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm (U : (Opens X.carrier)ᵒᵖ) (k : ℕ)
     (z : MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X U) k) :
     (((SymPow.symmetricPowerEquivHomogeneousSubmodule (chartBasis n U) k).symm z :
@@ -148,7 +102,9 @@ theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm (U : (Opens X.carrier)�
   rw [LinearEquiv.apply_symm_apply] at h
   rw [h, AlgEquiv.symm_apply_apply]
 
-/-- The same, with the additive-equivalence coercion that the assembled comparison applies. -/
+/-- The isomorphism from the homogeneous polynomials of degree `k` to the `k`-th symmetric power, as
+an equivalence of additive groups, is the restriction of the isomorphism of the polynomial ring with
+the symmetric algebra. -/
 theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv
     (U : (Opens X.carrier)ᵒᵖ) (k : ℕ)
     (z : MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X U) k) :
@@ -162,8 +118,8 @@ theorem coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv
         (z : MvPolynomial (coordIndex n) ↥(siteRing X U)) :=
   coe_symmetricPowerEquivHomogeneousSubmodule_symm n U k z
 
-/-- **The degreewise comparison.** The degree-`k` homogeneous polynomials over `Γ(X, U)` are the
-sections of the degree-`k` piece of `Sym(𝒪_X^{n+1})` over `U`. -/
+/-- The isomorphism from the homogeneous polynomials of degree `k` over `Γ(X, U)` to the sections of
+`Sym^k(𝒪_X^{n+1})` over `U`. -/
 abbrev chartPieceEquiv (U : X.Opens) (k : ℕ) :
     ↥(MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k) ≃+
       (freeSymGradedAlgebra (X := X) (coordIndex n)).sectionPieces U k :=
@@ -172,12 +128,13 @@ abbrev chartPieceEquiv (U : X.Opens) (k : ℕ) :
 
 /-! ### The graded ring of homogeneous sections -/
 
-/-- The degreewise comparisons, assembled into a ring isomorphism of the direct sums. -/
+/-- The isomorphism of graded rings from the direct sum of the homogeneous polynomials to the ring
+of homogeneous sections. -/
 def chartPieceRingEquiv (U : X.Opens) :
     (⨁ k : ℕ, ↥(MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k)) ≃+*
       (freeSymGradedAlgebra (X := X) (coordIndex n)).sectionRing U :=
-  DirectSum.gradedCongrRingEquiv (fun k : ℕ => chartPieceEquiv n U k)
-    (fun i j x y => by
+  DirectSum.gradedCongrRingEquiv (fun k : ℕ ↦ chartPieceEquiv n U k)
+    (fun i j x y ↦ by
       refine Eq.trans (congrArg (freePieceEquiv (coordIndex n) (i + j) (op U)) ?_)
         (freePieceEquiv_mul (coordIndex n) i j (op U) _ _)
       refine Subtype.ext ?_
@@ -187,8 +144,8 @@ def chartPieceRingEquiv (U : X.Opens) :
         coe_symmetricPowerEquivHomogeneousSubmodule_symm_toEquiv, SetLike.coe_gMul, map_mul]
       rfl)
 
-/-- **The graded ring of homogeneous sections of `Sym(𝒪_X^{n+1})` over an open is the polynomial
-ring in `n + 1` variables over the sections of the structure sheaf.** -/
+/-- The isomorphism from the polynomial ring in `n + 1` variables over `Γ(X, U)` to the ring of
+homogeneous sections of `Sym(𝒪_X^{n+1})` over `U`. -/
 def chartSectionsRingEquiv (U : X.Opens) :
     MvPolynomial (coordIndex n) ↥(siteRing X (op U)) ≃+*
       (freeSymGradedAlgebra (X := X) (coordIndex n)).sectionRing U :=
@@ -196,16 +153,15 @@ def chartSectionsRingEquiv (U : X.Opens) :
       (MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)))).trans
     (chartPieceRingEquiv n U)
 
-/-- On the degree-`k` summand, `chartPieceRingEquiv` is the degreewise comparison
-`chartPieceEquiv`. -/
+/-- On homogeneous elements of degree `k`, `chartPieceRingEquiv` is `chartPieceEquiv`. -/
 theorem chartPieceRingEquiv_of (U : X.Opens) (k : ℕ)
     (z : MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k) :
     chartPieceRingEquiv n U (DirectSum.of _ k z) =
       DirectSum.of _ k (chartPieceEquiv n U k z) :=
-  DirectSum.gradedCongr_of (fun k : ℕ => chartPieceEquiv n U k) k z
+  DirectSum.gradedCongr_of (fun k : ℕ ↦ chartPieceEquiv n U k) k z
 
-/-- `chartSectionsRingEquiv` sends a polynomial to the image under `chartPieceRingEquiv` of its
-decomposition into homogeneous components. -/
+/-- The isomorphism `chartSectionsRingEquiv` is `chartPieceRingEquiv` on the homogeneous components
+of a polynomial. -/
 theorem chartSectionsRingEquiv_apply (U : X.Opens)
     (x : MvPolynomial (coordIndex n) ↥(siteRing X (op U))) :
     chartSectionsRingEquiv n U x =
@@ -214,8 +170,7 @@ theorem chartSectionsRingEquiv_apply (U : X.Opens)
           (MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U))) x) :=
   rfl
 
-/-- The comparison carries the degree-`k` homogeneous polynomials into the degree-`k` part of the
-graded ring of homogeneous sections. -/
+/-- The isomorphism with the ring of sections preserves degrees. -/
 theorem chartSectionsRingEquiv_mem_grading (U : X.Opens) {k : ℕ}
     {x : MvPolynomial (coordIndex n) ↥(siteRing X (op U))}
     (hx : x ∈ MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k) :
@@ -224,9 +179,8 @@ theorem chartSectionsRingEquiv_mem_grading (U : X.Opens) {k : ℕ}
   rw [chartSectionsRingEquiv_apply, DirectSum.decompose_of_mem _ hx, chartPieceRingEquiv_of]
   exact SheafGradedAlgebra.of_mem_grading _ _ _
 
-/-- The comparison on a homogeneous polynomial is the degreewise comparison, placed in its
-degree. -/
-private theorem chartSectionsRingEquiv_coe_aux (U : X.Opens) (k : ℕ)
+/-- On a homogeneous polynomial of degree `k`, `chartSectionsRingEquiv` is `chartPieceEquiv`. -/
+theorem chartSectionsRingEquiv_coe (U : X.Opens) (k : ℕ)
     (z : MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k) :
     chartSectionsRingEquiv n U (z : MvPolynomial (coordIndex n) ↥(siteRing X (op U))) =
       DirectSum.of _ k (chartPieceEquiv n U k z) := by
@@ -235,8 +189,7 @@ private theorem chartSectionsRingEquiv_coe_aux (U : X.Opens) (k : ℕ)
       (MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U))) z,
     chartPieceRingEquiv_of]
 
-/-- The inverse comparison carries the degree-`k` part of the graded ring of homogeneous sections
-into the degree-`k` homogeneous polynomials. -/
+/-- The inverse of the isomorphism with the ring of sections preserves degrees. -/
 theorem chartSectionsRingEquiv_symm_mem (U : X.Opens) {k : ℕ}
     {z : (freeSymGradedAlgebra (X := X) (coordIndex n)).sectionRing U}
     (hz : z ∈ (freeSymGradedAlgebra (X := X) (coordIndex n)).grading U k) :
@@ -246,52 +199,45 @@ theorem chartSectionsRingEquiv_symm_mem (U : X.Opens) {k : ℕ}
   have h : chartSectionsRingEquiv n U
       ((chartPieceEquiv n U k).symm y : MvPolynomial (coordIndex n) ↥(siteRing X (op U))) =
       DirectSum.of _ k y := by
-    rw [chartSectionsRingEquiv_coe_aux]
+    rw [chartSectionsRingEquiv_coe]
     exact congrArg (DirectSum.of _ k) ((chartPieceEquiv n U k).apply_symm_apply y)
   rw [← h, (chartSectionsRingEquiv n U).symm_apply_apply]
   exact ((chartPieceEquiv n U k).symm y).2
 
-/-- **The chart comparison as a homomorphism of graded rings.** -/
+/-- The isomorphism from the polynomial ring to the ring of sections, as a homomorphism of graded
+rings. -/
 def chartGradedHom (U : X.Opens) :
     MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) →+*ᵍ
       (freeSymGradedAlgebra (X := X) (coordIndex n)).grading U where
   toRingHom := (chartSectionsRingEquiv n U).toRingHom
   map_mem hx := chartSectionsRingEquiv_mem_grading n U hx
 
-/-- The inverse of `DCAG.SymGraded.chartGradedHom`. -/
+/-- The inverse of `chartGradedHom`, as a homomorphism of graded rings. -/
 def chartGradedInv (U : X.Opens) :
     (freeSymGradedAlgebra (X := X) (coordIndex n)).grading U →+*ᵍ
       MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) where
   toRingHom := (chartSectionsRingEquiv n U).symm.toRingHom
   map_mem hz := chartSectionsRingEquiv_symm_mem n U hz
 
-/-- `chartGradedHom` composed after `chartGradedInv` is the identity of the graded ring of
-homogeneous sections. -/
+/-- The composite of `chartGradedInv` and `chartGradedHom` is the identity of the ring of sections.
+-/
 theorem chartGradedHom_comp_inv (U : X.Opens) :
     (chartGradedHom n U).comp (chartGradedInv n U) =
       GradedRingHom.id ((freeSymGradedAlgebra (X := X) (coordIndex n)).grading U) :=
-  GradedRingHom.ext fun z => (chartSectionsRingEquiv n U).apply_symm_apply z
+  GradedRingHom.ext fun z ↦ (chartSectionsRingEquiv n U).apply_symm_apply z
 
-/-- `chartGradedInv` composed after `chartGradedHom` is the identity of the graded polynomial
-ring. -/
+/-- The composite of `chartGradedHom` and `chartGradedInv` is the identity of the polynomial ring.
+-/
 theorem chartGradedInv_comp_hom (U : X.Opens) :
     (chartGradedInv n U).comp (chartGradedHom n U) =
       GradedRingHom.id
         (MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U))) :=
-  GradedRingHom.ext fun x => (chartSectionsRingEquiv n U).symm_apply_apply x
+  GradedRingHom.ext fun x ↦ (chartSectionsRingEquiv n U).symm_apply_apply x
 
-/-! ### Naturality in the open -/
+/-! ### Compatibility with restriction -/
 
-/-- The comparison on a homogeneous polynomial is the degreewise comparison, placed in its
-degree. -/
-theorem chartSectionsRingEquiv_coe (U : X.Opens) (k : ℕ)
-    (z : MvPolynomial.homogeneousSubmodule (coordIndex n) ↥(siteRing X (op U)) k) :
-    chartSectionsRingEquiv n U (z : MvPolynomial (coordIndex n) ↥(siteRing X (op U))) =
-      DirectSum.of _ k (chartPieceEquiv n U k z) :=
-  chartSectionsRingEquiv_coe_aux n U k z
-
-/-- The degreewise comparison carries the monomial basis of the degree-`k` homogeneous
-polynomials to the monomial basis of the sections of the degree-`k` symmetric power. -/
+/-- The isomorphism `chartPieceEquiv` carries the basis of monomials of degree `k` to the basis of
+monomials of the `k`-th symmetric power. -/
 theorem chartPieceEquiv_basisHomogeneousSubmodule (k : ℕ) (U : X.Opens)
     (d : {d : coordIndex n →₀ ℕ | d.degree = k}) :
     chartPieceEquiv n U k
@@ -300,13 +246,8 @@ theorem chartPieceEquiv_basisHomogeneousSubmodule (k : ℕ) (U : X.Opens)
         (DCAG.SheafOfModules.basisSymPowSections X.ringCatSheaf.property k (op U) d) :=
   rfl
 
-/-- **The degreewise comparison is natural in the open on the monomial basis**: restriction of
-homogeneous sections carries the section attached to a monomial over `V` to the one attached to
-the same monomial over `U`.
-
-Both inputs are already available: `DCAG.SymGraded.resPiece_freePieceEquiv` moves restriction
-across the sheafification unit, and `DCAG.SheafOfModules.basisSymPowSections_map` says the
-monomial basis of the sectionwise symmetric power is natural. -/
+/-- Restriction carries the section of a monomial over `V` to the section of the same monomial over
+`U`. -/
 theorem resPiece_chartPieceEquiv (k : ℕ) {U V : X.Opens} (h : U ≤ V)
     (d : {d : coordIndex n →₀ ℕ | d.degree = k}) :
     (freeSymGradedAlgebra (X := X) (coordIndex n)).resPiece h k
@@ -321,12 +262,7 @@ theorem resPiece_chartPieceEquiv (k : ℕ) {U V : X.Opens} (h : U ≤ V)
         (DCAG.SheafOfModules.basisSymPowSections_map X.ringCatSheaf.property k
           (homOfLE h).op d)).trans (chartPieceEquiv_basisHomogeneousSubmodule n k U d).symm)
 
-/-- **The homogeneous coordinates are natural in the open.** Restriction of homogeneous sections
-carries the section `Tⱼ` of `Sym(𝒪_X^{n+1})` over `V` to the section `Tⱼ` over `U`.
-
-This is the whole naturality content the comparison with projective space needs: the integral
-polynomial ring is generated over `ℤ` by its variables, so a homomorphism out of it is pinned by
-its values on them. -/
+/-- Restriction carries the section `Tⱼ` over `V` to the section `Tⱼ` over `U`. -/
 theorem resRingHom_chartSectionsRingEquiv_X {U V : X.Opens} (h : U ≤ V) (j : coordIndex n) :
     (freeSymGradedAlgebra (X := X) (coordIndex n)).resRingHom h
         (chartSectionsRingEquiv n V (MvPolynomial.X j)) =
@@ -335,17 +271,16 @@ theorem resRingHom_chartSectionsRingEquiv_X {U V : X.Opens} (h : U ≤ V) (j : c
   have key : ∀ W : X.Opens,
       (MvPolynomial.basisHomogeneousSubmodule (coordIndex n) ↥(siteRing X (op W)) 1
         ⟨Finsupp.single j 1, hj⟩ : MvPolynomial (coordIndex n) ↥(siteRing X (op W))) =
-        MvPolynomial.X j := fun W => by
+        MvPolynomial.X j := fun W ↦ by
     rw [MvPolynomial.coe_basisHomogeneousSubmodule_apply]
     simp [MvPolynomial.X]
   rw [← key V, ← key U, chartSectionsRingEquiv_coe, chartSectionsRingEquiv_coe,
     SheafGradedAlgebra.resRingHom_of, resPiece_chartPieceEquiv]
 
-/-! ### The degree-zero part: the structure map -/
+/-! ### Constants -/
 
-/-- **The sectionwise comparison takes a constant to the corresponding multiple of the unit.**
-The inverse degreewise comparison in degree `0` carries the constant polynomial `C r` to
-`r • 1`, and `1` is the sectionwise unit of `Sym(𝒪_X^{n+1})` over `U`. -/
+/-- In degree zero, the constant polynomial `C r` corresponds to `r` times the unit of the symmetric
+algebra. -/
 theorem symmetricPowerEquivHomogeneousSubmodule_symm_C (U : X.Opens)
     (r : ↥(siteRing X (op U))) :
     (SymPow.symmetricPowerEquivHomogeneousSubmodule (chartBasis n (op U)) 0).symm
@@ -355,8 +290,8 @@ theorem symmetricPowerEquivHomogeneousSubmodule_symm_C (U : X.Opens)
   Subtype.ext
     (by rw [SymPow.coe_symmetricPowerEquivHomogeneousSubmodule_symm_C (chartBasis n (op U)) r]; rfl)
 
-/-- **The degreewise comparison in degree `0` takes a constant to the corresponding multiple of
-the unit of `Sym(𝒪_X^{n+1})`.** -/
+/-- In degree zero, `chartPieceEquiv` carries the constant polynomial `C r` to `r` times the unit of
+`Sym(𝒪_X^{n+1})`. -/
 theorem chartPieceEquiv_zero_C (U : X.Opens) (r : ↥(siteRing X (op U))) :
     chartPieceEquiv n U 0
         ⟨MvPolynomial.C r,
@@ -366,14 +301,8 @@ theorem chartPieceEquiv_zero_C (U : X.Opens) (r : ↥(siteRing X (op U))) :
       (symmetricPowerEquivHomogeneousSubmodule_symm_C n U r)).trans
     ((freePieceEquiv (coordIndex n) 0 (op U)).map_smul r _)
 
-/-- **The degree-`0` half of the chart comparison: it is the structure map.** The comparison
-`Γ(X, U)[T₀, …, Tₙ] ≃+* Γ(Sym(𝒪_X^{n+1}), U)` carries the constant polynomial `C r` to
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.strHom` of `r`, so it is an
-isomorphism of `Γ(X, U)`-algebras and not merely of graded rings.
-
-This is what identifies the degree-zero structure map of the projective bundle with the
-coefficient map of `DCAG.AlgebraicGeometry.ProjPolyChart.projCompare`, hence the `fst` leg of
-that comparison. -/
+/-- The isomorphism with the ring of sections carries the constant polynomial `C r` to the image of
+`r` under the structure homomorphism. -/
 theorem chartSectionsRingEquiv_C (U : X.Opens) (r : ↥(siteRing X (op U))) :
     chartSectionsRingEquiv n U (MvPolynomial.C r) =
       (freeSymGradedAlgebra (X := X) (coordIndex n)).strHom U r :=

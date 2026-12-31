@@ -2,40 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/PerfectMorphism/FppfDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 public import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Flat
-public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.SyntomicDescent
+public import SchemeTheory.MoreOnMorphisms.PerfectMorphism.Composition
 public import SchemeTheory.MoreOnMorphisms.PseudoCoherentMorphism.FppfDescent
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
 
 /-!
 # Perfectness is local on the source for the fppf topology
 
-Perfectness of morphisms of schemes is local on the source for the fppf topology. The affine
-case is descent of perfectness along a surjective flat morphism locally of finite presentation of
-affine schemes.
-
 ## Main results
 
-* `AlgebraicGeometry.Perfect.respectsLeft_flat_inf_locallyOfFinitePresentation`: precomposition
-  with a flat morphism locally of finite presentation preserves perfectness.
-* `AlgebraicGeometry.perfect_of_comp_surjective_flat_of_isAffine`: the affine case, that a
-  perfect composite `g ≫ f` with `g` a surjective flat morphism locally of finite presentation
-  of affine schemes forces `f` perfect.
-* `AlgebraicGeometry.Perfect.isLocalAtSource_fppfPrecoverage`: perfectness is local on the source
-  for the fppf topology.
+* `RingHom.Perfect.of_comp_of_faithfullyFlat`: a pseudo-coherent ring map is perfect if its
+  composition with a faithfully flat ring map is.
+* `AlgebraicGeometry.Perfect.respectsLeft_flat_inf_locallyOfFinitePresentation`: precomposition with
+  a flat morphism locally of finite presentation preserves perfectness.
+* `AlgebraicGeometry.perfect_of_comp_surjective_flat_of_isAffine`: for affine schemes, `f` is
+  perfect if `g ≫ f` is, where `g` is surjective, flat and locally of finite presentation.
+* `AlgebraicGeometry.Perfect.isLocalAtSource_fppfPrecoverage`, and the same for the syntomic and the
+  étale topology
 
 ## References
 
-* [The Stacks Project, Lemma 37.61.14 (069D)](https://stacks.math.columbia.edu/tag/069D)
-* [The Stacks Project, Lemma 35.26.4 (036H)](https://stacks.math.columbia.edu/tag/036H)
-* [The Stacks Project, Lemma 37.60.14 (0699)](https://stacks.math.columbia.edu/tag/0699)
-* [The Stacks Project, Lemma 37.61.4 (068A)](https://stacks.math.columbia.edu/tag/068A)
-* [The Stacks Project, Lemma 37.61.3 (0689)](https://stacks.math.columbia.edu/tag/0689)
+* [Stacks Project, Lemma 37.61.14 (Tag 069D)](https://stacks.math.columbia.edu/tag/069D)
+* [Stacks Project, Lemma 35.26.4 (Tag 036H)](https://stacks.math.columbia.edu/tag/036H)
+* [Stacks Project, Lemma 37.60.13 (Tag 0699)](https://stacks.math.columbia.edu/tag/0699)
+* [Stacks Project, Lemma 37.61.5 (Tag 068A)](https://stacks.math.columbia.edu/tag/068A)
+* [Stacks Project, Lemma 37.61.4 (Tag 0689)](https://stacks.math.columbia.edu/tag/0689)
 -/
 
 @[expose] public section
@@ -45,6 +46,14 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry
+
+/-- Let `f : R →+* A` and `g : A →+* B` be ring maps with `g` faithfully flat. If `f` is
+pseudo-coherent and the composite `g.comp f` is perfect, then `f` is perfect. -/
+theorem _root_.RingHom.Perfect.of_comp_of_faithfullyFlat {R A B : Type u} [CommRing R]
+    [CommRing A] [CommRing B] (f : R →+* A) (g : A →+* B) (hg : g.FaithfullyFlat)
+    (hf : f.PseudoCoherent) (h : (g.comp f).Perfect) : f.Perfect := by
+  rw [RingHom.perfect_iff_pseudoCoherent_and_hasFiniteTorDimension] at h ⊢
+  exact ⟨hf, finiteTorDimensionRingHom_of_faithfullyFlat f g hg h.2⟩
 
 /-- Precomposition with a flat morphism locally of finite presentation preserves perfectness of
 morphisms of schemes. -/
@@ -57,8 +66,8 @@ theorem Perfect.respectsLeft_flat_inf_locallyOfFinitePresentation :
     have : Perfect f := hf
     infer_instance
 
-/-- If `g : X' ⟶ X` is a surjective flat morphism locally of finite presentation of affine
-schemes and `g ≫ f : X' ⟶ Y` is perfect, then `f : X ⟶ Y` is perfect. -/
+/-- If `g : X' ⟶ X` is a surjective flat morphism locally of finite presentation of affine schemes
+and `g ≫ f : X' ⟶ Y` is perfect, then `f : X ⟶ Y` is perfect. -/
 @[ega "IV 17.7.5" "special case"]
 theorem perfect_of_comp_surjective_flat_of_isAffine {X' X Y : Scheme.{u}}
     [IsAffine X'] [IsAffine X] [IsAffine Y] (g : X' ⟶ X) (f : X ⟶ Y)
@@ -82,8 +91,8 @@ theorem perfect_of_comp_surjective_flat_of_isAffine {X' X Y : Scheme.{u}}
   exact .of_comp_of_faithfullyFlat _ _ hff (HasRingHomProperty.appTop (P := @PseudoCoherent) f hpc)
     hcomp'
 
-/-- Perfectness of morphisms of schemes is local on the source for the fppf topology: a morphism
-is perfect exactly when its composites with the members of an fppf covering of its source are. -/
+/-- Perfectness of morphisms of schemes is local on the source for the fppf topology: a morphism is
+perfect exactly when its composites with the members of an fppf covering of its source are. -/
 @[stacks 069D]
 instance Perfect.isLocalAtSource_fppfPrecoverage :
     MorphismProperty.IsLocalAtSource (@Perfect.{u} : MorphismProperty Scheme.{u})
@@ -91,6 +100,17 @@ instance Perfect.isLocalAtSource_fppfPrecoverage :
   let := Perfect.respectsLeft_flat_inf_locallyOfFinitePresentation.{u}
   isLocalAtSource_fppf_of_affine_descent (@Perfect.{u}) perfect_of_comp_surjective_flat_of_isAffine
 
-end AlgebraicGeometry
+/-- Perfectness of morphisms of schemes is local on the source for the syntomic topology. -/
+instance Perfect.isLocalAtSource_syntomicPrecoverage :
+    MorphismProperty.IsLocalAtSource (@Perfect.{u} : MorphismProperty Scheme.{u})
+      (Scheme.precoverage (@Syntomic.{u})) :=
+  .of_le (L := Scheme.fppfPrecoverage) <| Scheme.precoverage_mono fun _ _ _ hf ↦
+    ⟨flat hf, locallyOfFinitePresentation hf⟩
 
-end
+/-- Perfectness of morphisms of schemes is local on the source for the étale topology. -/
+instance Perfect.isLocalAtSource_etalePrecoverage :
+    MorphismProperty.IsLocalAtSource (@Perfect.{u} : MorphismProperty Scheme.{u})
+      Scheme.etalePrecoverage :=
+  .of_le Scheme.etalePrecoverage_le_fppfPrecoverage
+
+end AlgebraicGeometry

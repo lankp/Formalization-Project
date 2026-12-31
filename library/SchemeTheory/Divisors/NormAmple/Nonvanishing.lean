@@ -2,57 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NormAmple/Nonvanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
-public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
-public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
-public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
 public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
+public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.ModulesOnSites.Colimits
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.CohomologyOfSheaves.NormInvertible.Generators
+public import SchemeTheory.PropertiesOfSchemes.QuasiAffineNonvanishing.Basic
 
 /-!
-# The nonvanishing locus of a global section, read in a local frame
+# The nonvanishing locus of a section and local generators
 
-Let `(X, 𝒪_X)` be a ringed space with local stalks and let `L` be an invertible sheaf of
-`𝒪_X`-modules. Over an open `U` carrying a generator `t` of `L` a global section `s` is a unique
-multiple `a · t`, and this file proves that `s` is nonvanishing at a point of `U` exactly when
-`a` is: the nonvanishing locus of Tag 01CY is computed by the frame calculus of
-[Stacks, Tag 0BCZ](https://stacks.math.columbia.edu/tag/0BCZ).
-
-That identification is what connects the two ways this repository records "vanishing at a
-point". `DCAG.SheafOfModules.nonvanishingLocus` is about a *global section* of an invertible
-module and is what ampleness (Tag 01PS) is defined with; `DCAG.SheafOfModules.zeroAt` is about
-a *map* of invertible modules and is what the norm of a map (Tag 0BCZ) is characterized by. For
-a map `φ` out of a module carrying a nowhere-vanishing global section `g`, the last result below
-says the two agree: the nonvanishing locus of `φ(g)` is the complement of the vanishing locus of
-`φ`. Taking `g` to be the unit section of the structure sheaf turns a global section of `L` into
-a map `𝒪_X ⟶ L` with the same locus, which is how Tag 0BD0 feeds a section into Tag 0BCZ.
+Let `L` be an invertible module on a space with local rings as stalks, and `t` a generator of `L`
+over an open.
 
 ## Main results
 
-* `DCAG.SheafOfModules.exists_smul_grpGerm_eq_of_generator`: a local generator generates every
-  stalk over its open.
-* `DCAG.SheafOfModules.notMem_maximalIdeal_smul_top_of_generator`: **the germ of a local
-  generator lies outside `𝔪_x L_x`**, that is, a generator is nonvanishing.
-* `DCAG.SheafOfModules.mem_nonvanishingLocus_iff_isUnit_ringGerm`: **the nonvanishing locus of
-  a global section, read off a local frame.**
-
-## Implementation notes
-
-The germ of a generator is shown to be a unit under *some* identification `L_x ≃ₗ 𝒪_{X,x}`
-rather than by exhibiting a basis: the stalk of an invertible module over a local ring is free
-of rank one (`DCAG.SheafOfModules.Invertible.nonempty_linearEquiv_of_module_invertible`,
-through `DCAG.SheafOfModules.stalkPairing`), and a cyclic generator of a free rank-one module
-has unit image. No finiteness of the stalk is used, which is the same route as the converse half
-of Tag 0B8M in `library/Preliminaries/SheavesOfModules/InvertibleTrivialization/Basic.lean`.
-
-The frame-independence of the answer is not reproved here: both sides of the last result are
-computed in *one* frame, chosen at the point, and the two existing frame-independence
-statements — `DCAG.SheafOfModules.zeroAt_iff_evaluation_eq_zero` for a map and the frame
-calculus behind it — do the rest.
+* `DCAG.SheafOfModules.exists_smul_grpGerm_eq_of_generator`: the germs of `t` generate the stalks.
+* `DCAG.SheafOfModules.notMem_maximalIdeal_smul_top_of_generator`: `t` vanishes nowhere.
+* `DCAG.SheafOfModules.mem_nonvanishingLocus_iff_isUnit_ringGerm`: a global section `a t` is
+  nonzero at a point if and only if the germ of `a` is a unit.
 
 ## References
 
@@ -101,7 +92,7 @@ theorem exists_smul_grpGerm_eq_of_generator
 
 variable [∀ x : X.carrier, IsLocalRing (ringStalk X x)]
 
-/-- **The germ of a local generator is nonvanishing.** -/
+/-- The germ of a local generator is nonvanishing. -/
 theorem notMem_maximalIdeal_smul_top_of_generator
     (L : _root_.SheafOfModules.{u} (structureSheafRing X))
     [IsInvertible X.presheaf (structureSheafRing X).property L]
@@ -121,7 +112,8 @@ theorem notMem_maximalIdeal_smul_top_of_generator
   rw [map_smul, e.apply_symm_apply] at h
   simpa [mul_comm] using h
 
-/-- **The nonvanishing locus read off a local frame.** -/
+/-- If `s = a • t` on `U` for a generator `t` of `L` over `U`, then `s` does not vanish at a point
+of `U` exactly when the germ of `a` there is a unit. -/
 theorem mem_nonvanishingLocus_iff_isUnit_ringGerm
     (L : _root_.SheafOfModules.{u} (structureSheafRing X))
     [IsInvertible X.presheaf (structureSheafRing X).property L]

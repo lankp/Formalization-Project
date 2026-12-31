@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartLimitContainment
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationModuleColimitTheorem
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Quot.CoherentStackLimitSystem
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.StagesColimitRingCocone
@@ -93,9 +94,8 @@ private noncomputable def spaceToAffine :
   naturality _ _ h := congrArg (·.hom) (isPullback_baseChangeSystem_transition f T h.unop.le).w
 
 omit [IsDirectedOrder J] [Nonempty J] hT₂ in
-private theorem isPullback_spaceToAffine {j k : Jᵒᵖ} (h : j ⟶ k) :
-    IsPullback ((spaceFunctor T hT₀ f).map h) ((spaceToAffine T hT₀ f).app j)
-      ((spaceToAffine T hT₀ f).app k) ((affineFunctor T hT₀ ⋙ affineYoneda B S hS).map h) :=
+private theorem equifibered_spaceToAffine :
+    NatTrans.Equifibered (spaceToAffine T hT₀ f) := fun _ _ h ↦
   AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeSystem_transition f T h.unop.le)
 
 /-- The algebraic space `Y_∞` is the limit of the `Y_j`. -/
@@ -105,8 +105,8 @@ private theorem nonempty_isLimit_spaceCone (hT : DCAG.IsStagesColimit
     Nonempty (IsLimit (spaceCone T hT₀ f)) := by
   obtain ⟨hc⟩ := nonempty_isLimit_toScheme T hT₀ hT
   let j₀ : J := Classical.arbitrary J
-  exact ⟨isLimitOfCartesian (spaceToAffine T hT₀ f) (isPullback_spaceToAffine T hT₀ f)
-    (isLimit_affineYoneda_mapCone_of_isLimit_toScheme _ _ hc) (spaceCone T hT₀ f)
+  exact ⟨isLimitOfIsPullbackAtStage (equifibered_spaceToAffine T hT₀ f)
+    (isLimitAffineYonedaMapCone _ _ hc) (spaceCone T hT₀ f)
     (baseChangeSystemLimitSnd f T).hom
     (fun j ↦ congrArg (·.hom) (isPullback_baseChangeSystem_proj f T j.unop).w) (.op j₀)
     (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeSystem_proj f T j₀))⟩
@@ -147,19 +147,19 @@ theorem exists_iso_modulePullback_baseChangeSystem_proj [IsAffine ((toScheme B S
   obtain ⟨hc⟩ := nonempty_isLimit_toScheme T hT₀ hT
   obtain ⟨hl⟩ := nonempty_isLimit_spaceCone T hT₀ f hT
   have haff {i j : Jᵒᵖ} (h : i ⟶ j) : IsAffineHom B S hS ((spaceFunctor T hT₀ f).map h) :=
-    IsAffineHom.of_isPullback (isPullback_spaceToAffine T hT₀ f h).flip
+    IsAffineHom.of_isPullback (equifibered_spaceToAffine T hT₀ f h).flip
       (isAffineHom_yoneda_map B S hS (T.transition h.unop.le))
   rw [coh_eq_isCoherent] at hF
-  obtain ⟨j, G, hG, e⟩ := (finitePresentationModule_isColimit_of_isLimit B S hS
-    B.contains_terminal (spaceFunctor T hT₀ f) (fun j ↦ ((baseChangeSystem f T).stage j.unop).2)
-    (spaceCone T hT₀ f) (baseChangeSystem f T).limit.2 haff (fun j ↦ (hN j.unop).1)
-    (fun j ↦ (hN j.unop).2.1) hl (siteContainsBaseChangeLimits_of_cartesian
-      (spaceToAffine T hT₀ f) (isPullback_spaceToAffine T hT₀ f)
-      (siteContainsBaseChangeLimits_affineYoneda _ _ hc))).2.2 F
-      ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
+  obtain ⟨j, G, hG, e⟩ := exists_iso_modulePullback
+    (D := (baseChangeSystem f T).functor (baseChangeSystem_transition_self f T hT₀))
+    (c := (baseChangeSystem f T).cone (baseChangeSystem_transition_self f T hT₀)) haff hl
+    ((SiteContainsBaseChangeLimits.of_isLimit_toScheme
+      (affineFunctor T hT₀ ⋙ BigAffineFppf.inclusion B S hS)
+      (c := (BigAffineFppf.inclusion B S hS).mapCone (affineCone T hT₀)) hc).of_equifibered
+        (equifibered_spaceToAffine T hT₀ f)) (fun j ↦ (hN j.unop).1)
+    (fun j ↦ (hN j.unop).2.1) F ((isCoherent_iff_isFinitePresentationOnSite B S hS _ _ F).1 hF)
   have : Fact (HasEtaleLocalProperty B S hS
-      (stageAlgebraicSpace B S hS (spaceFunctor T hT₀ f)
-        (fun j ↦ ((baseChangeSystem f T).stage j.unop).2) j).obj
+      (((baseChangeSystem f T).functor (baseChangeSystem_transition_self f T hT₀)).obj j).1
       fun V : Scheme.{u} ↦ IsLocallyNoetherian V) := ⟨(hN j.unop).2.2⟩
   refine ⟨j.unop, G, ?_, e⟩
   rw [coh_eq_isCoherent]

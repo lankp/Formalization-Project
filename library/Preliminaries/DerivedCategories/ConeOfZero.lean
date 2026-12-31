@@ -2,35 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/ConeOfZero.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.Elementary
 
 /-!
-# The cone of a zero morphism and the cone of a partial identity
-
-Let `C` be a pre-triangulated category with binary biproducts.
-
-If `X --0--> Y --g--> Z --h--> X⟦1⟧` is a distinguished triangle whose first morphism is zero,
-then `h` admits a right inverse `s` and `g ⊕ s : Y ⊞ X⟦1⟧ ⟶ Z` is an isomorphism: the cone of a
-zero morphism is `Y ⊞ X⟦1⟧`.
-
-If instead the first morphism is the *partial identity*
-`biprod.map (𝟙 A) 0 : A ⊞ B ⟶ A ⊞ B` — the identity on one summand and zero on the other — then
-its cone is `B ⊞ B⟦1⟧`: the summand on which the map is the identity is annihilated, and the
-summand on which it is zero contributes a cone of a zero morphism.
+# The cone of a zero morphism
 
 ## Main results
 
-* `CategoryTheory.Pretriangulated.exists_isIso_biprod_desc_of_mor₁_eq_zero`: for a `Triangle`
-  whose `mor₁` vanishes, `mor₃` has a right inverse `s` and `biprod.desc mor₂ s` is an
-  isomorphism.
-* `CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_mor₁_eq_zero`: the same
-  isomorphism, as `Nonempty (T.obj₂ ⊞ T.obj₁⟦1⟧ ≅ T.obj₃)`.
-* `CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_cone_biprod_map_id_zero`: the
-  cone of `biprod.map (𝟙 A) (0 : B ⟶ B)` is `B ⊞ B⟦1⟧`.
+* `CategoryTheory.Pretriangulated.exists_isIso_biprod_desc_of_mor₁_eq_zero`,
+  `CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_mor₁_eq_zero`: if the first morphism
+  of a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` is zero, then `Z ≅ Y ⊞ X⟦1⟧`.
+* `CategoryTheory.Pretriangulated.nonempty_iso_biprod_shift_of_cone_biprod_map_id_zero`: the cone of
+  `𝟙 ⊕ 0 : A ⊞ B ⟶ A ⊞ B` is `B ⊞ B⟦1⟧`.
 
 ## References
 
@@ -46,9 +34,8 @@ namespace CategoryTheory.Pretriangulated
 variable {C : Type*} [Category C] [HasZeroObject C] [Preadditive C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [HasBinaryBiproducts C]
 
-/-- **The cone of a zero morphism splits.** Let `T = (X, Y, Z, f, g, h)` be a distinguished
-triangle in a pre-triangulated category with `f = 0`. Then `h : Z ⟶ X⟦1⟧` admits a right
-inverse `s : X⟦1⟧ ⟶ Z`, and for that `s` the map `g ⊕ s : Y ⊞ X⟦1⟧ ⟶ Z` is an isomorphism. -/
+/-- Let `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` be a distinguished triangle whose first morphism is zero. Then the third
+has a right inverse `s : X⟦1⟧ ⟶ Z`, and `Y ⊞ X⟦1⟧ ⟶ Z` is an isomorphism. -/
 theorem exists_isIso_biprod_desc_of_mor₁_eq_zero (T : Triangle C) (hT : T ∈ distTriang C)
     (hf : T.mor₁ = 0) :
     ∃ s : T.obj₁⟦(1 : ℤ)⟧ ⟶ T.obj₃, s ≫ T.mor₃ = 𝟙 (T.obj₁⟦(1 : ℤ)⟧) ∧
@@ -56,20 +43,15 @@ theorem exists_isIso_biprod_desc_of_mor₁_eq_zero (T : Triangle C) (hT : T ∈ 
   splits_of_mor₃_eq_zero T.rotate (rot_of_distTriang T hT)
     (by rw [Triangle.rotate_mor₃, hf, Functor.map_zero]; exact neg_zero)
 
-/-- **The cone of a zero morphism is the biproduct of the target with the shifted source.**
-For a distinguished triangle `T = (X, Y, Z, 0, g, h)` there is an isomorphism
-`Y ⊞ X⟦1⟧ ≅ Z`, namely `g ⊕ s` for a right inverse `s` of `h`. -/
+/-- If the first morphism of a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` is zero, then
+`Y ⊞ X⟦1⟧ ≅ Z`. -/
 theorem nonempty_iso_biprod_shift_of_mor₁_eq_zero (T : Triangle C) (hT : T ∈ distTriang C)
     (hf : T.mor₁ = 0) :
     Nonempty (T.obj₂ ⊞ T.obj₁⟦(1 : ℤ)⟧ ≅ T.obj₃) :=
   let ⟨s, _, _⟩ := exists_isIso_biprod_desc_of_mor₁_eq_zero T hT hf
   ⟨asIso (biprod.desc T.mor₂ s)⟩
 
-/-- **The cone of a partial identity.** Let `A`, `B` be objects of a pre-triangulated category
-with binary biproducts and let
-`A ⊞ B --diag(𝟙_A, 0)--> A ⊞ B --g--> Z --h--> (A ⊞ B)⟦1⟧` be a distinguished triangle. Then
-`Z ≅ B ⊞ B⟦1⟧`: the summand carrying the identity is annihilated and the summand carrying the
-zero morphism contributes the cone of a zero morphism. -/
+/-- The cone of `𝟙 ⊕ 0 : A ⊞ B ⟶ A ⊞ B` is isomorphic to `B ⊞ B⟦1⟧`. -/
 theorem nonempty_iso_biprod_shift_of_cone_biprod_map_id_zero {A B Z : C} (g : A ⊞ B ⟶ Z)
     (h : Z ⟶ (A ⊞ B)⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (biprod.map (𝟙 A) (0 : B ⟶ B)) g h ∈ distTriang C) :

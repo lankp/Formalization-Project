@@ -65,8 +65,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify
   SmallEtale.instWEqualsLocallyBijective
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
@@ -108,7 +106,8 @@ theorem pullDualHom_evaluation (f : Y ⟶ X) (E : D B S hS X) :
       (AlgebraicSpace.pullTensorIso f (sheafHomObj E (structureObj X)) E).inv ≫
         (pull f).map (Reflexivity.evalMap E (structureObj X)) :=
     (Reflexivity.homEquiv_symm_eq _).symm.trans
-      (Reflexivity.transpose_sheafHomPullbackMap f E (structureObj X))
+      ((Reflexivity.transpose_eq_homEquiv_symm _).symm.trans
+        (Reflexivity.transpose_sheafHomPullbackMap f E (structureObj X)))
   have h₁ : ((tensor Y).map (sheafHomPullbackMap f E (structureObj X) ≫
       ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj E))).map e)).app ((pull f).obj E) ≫
         Reflexivity.evalMap ((pull f).obj E) (𝟙_ (D B S hS Y)) =

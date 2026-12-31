@@ -2,10 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FlatMorphisms/PointwiseBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.Composition
+public import Preliminaries.CohomologyOfSheaves.Sheaves.Functors.Module.FlatPullback
+public import Preliminaries.CohomologyOfSheaves.SupportedComplexes.RestrictionToComplement
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.Descent.Finite
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.ColimitPresentation.FinitePresentation
+public import Preliminaries.CommutativeAlgebra.IntegralClosure.AlmostIntegral
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.IrreducibleFibres
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryHomology
+public import Preliminaries.DividedPowerAlgebra.Ring.Basic
+public import Preliminaries.ModulesOnSites.IdealSubsheaf
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.SheavesOfModules.Sheaves.ClosedImmersion.SupportedSectionsOnClosed
+public import Preliminaries.SheavesOfModules.StalkFreeBridge.StalkFree
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.AbelianPushforwardExact
+public import Preliminaries.Topology.Constructible.MeetConstructible
+public import Preliminaries.Topology.OpensMapFinal
+public import Preliminaries.Topology.Spectral.ConstructibleProfinite
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux1
+public import SchemeTheory.ConstructionsOfSchemes.LimitDescentGlueing.GlueingAux4
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
+public import SchemeTheory.Descent.ModuleFiniteness.FiniteType
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Flat
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Isomorphism
+public import SchemeTheory.LimitsOfSchemes.FlatImageSystem
+public import SchemeTheory.LimitsOfSchemes.ImageSystemComparison
+public import SchemeTheory.LimitsOfSchemes.IntegralFamily
+public import SchemeTheory.LimitsOfSchemes.KerDetected.RingColimit
+public import SchemeTheory.LimitsOfSchemes.LocalSchemesFpqcCover.Basic
+public import SchemeTheory.LimitsOfSchemes.Perfect.Limits
+public import SchemeTheory.MoreOnMorphisms.EtaleLocalizationQuasiFinite.FiniteNeighborhood
+public import SchemeTheory.MoreOnMorphisms.Morphisms.Flat.FibrewiseFiber
+public import SchemeTheory.MoreOnMorphisms.Thickenings
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Comp
+public import SchemeTheory.MorphismsOfSchemes.Flat.SchemeTheoreticImage
+public import SchemeTheory.MorphismsOfSchemes.GeometricComponents
+public import SchemeTheory.PropertiesOfSchemes.AlgebraFibreProductQcoh.Basic
+public import SchemeTheory.PropertiesOfSchemes.SectionExtension.FiniteSet
 public import SchemeTheory.MoreOnFlatness.Morphisms.Flat.PointwiseOpenLocus
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FlatMorphisms.FlatLocusBaseChange
 public import Preliminaries.CommutativeAlgebra.Flat.FibrewiseCriterion
@@ -14,35 +58,12 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Flatness at a point under base change
 
-Flatness of a morphism of schemes at a point is preserved by an arbitrary base change, and it
-descends along a base change of a flat morphism.  Together the two say that for a cartesian
-square whose horizontal base morphism is flat, a point of the fibre product is a point of
-flatness of the base-changed morphism exactly when its image is a point of flatness of the
-original one.  This is the pointwise half of the flat locus of
-[Stacks, Tag 047C] for the structure sheaf.
-
-## Main definitions
-
-This file introduces no definitions.
-
-## Main results
-
-* `AlgebraicGeometry.isFlatAt_of_isPullback`: preservation under an arbitrary base change.
-
-## Implementation notes
-
-Preservation is `AlgebraicGeometry.isFlatAt_pullback_fst_of_isFlatAt`, which is stated for the
-canonical fibre product, transported along the comparison isomorphism of an arbitrary cartesian
-square; the transport is `AlgebraicGeometry.isFlatAt_comp_of_isIso`.
-
-Descent is flat permanence: the stalk of the fibre product is flat over the stalk of the base
-and faithfully flat over the stalk of the original source, a flat local homomorphism of local
-rings being faithfully flat.  No finiteness hypothesis is used anywhere.
+* `AlgebraicGeometry.isFlatAt_of_isPullback`: flatness of a morphism of schemes at a point is stable
+  under base change.
 
 ## References
 
 * [Stacks Project, Tag 047C](https://stacks.math.columbia.edu/tag/047C)
-* [Stacks Project, Tag 039V](https://stacks.math.columbia.edu/tag/039V)
 -/
 
 @[expose] public section
@@ -65,9 +86,8 @@ public theorem isFlatAt_comp_of_isIso {P Q A : Scheme.{u}} (e : P ⟶ Q) [IsIso 
   change ((e ≫ q).stalkMap t).hom.Flat
   exact heq ▸ hcomp
 
-/-- **Base change of flatness at a point.**  In a cartesian square the projection to the new
-base is flat at a point as soon as the morphism it is a base change of is flat at the image
-point. -/
+/-- In a cartesian square with projections `p : P ⟶ A` and `q : P ⟶ X'`, the morphism `p` is flat at
+`t` if `f : X' ⟶ Y'` is flat at `q t`. -/
 public theorem isFlatAt_of_isPullback {P A X' Y' : Scheme.{u}} {p : P ⟶ A} {q : P ⟶ X'}
     {w : A ⟶ Y'} {f : X' ⟶ Y'} (hsq : IsPullback p q w f) (t : P)
     (hflat : IsFlatAt f.toLRSHom.toShHom (q t)) :

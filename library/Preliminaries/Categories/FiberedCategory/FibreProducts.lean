@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/FiberedCategory/FibreProducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -53,9 +53,8 @@ lemma Functor.IsStronglyCartesian.isStronglyCartesian_map
   cases (Functor.IsStronglyCartesian.toIsHomLift : p.IsHomLift f φ)
   assumption
 
-/-- The lift `w = pr₂^* z` of the fibre product of the images, together with the two
-projections `b : w ⟶ x`, `a : w ⟶ z` and the proof that they exhibit `w` as `x ×_y z`.
-Fibredness supplies `a`, and Stacks 06N4 supplies `b` and the limit property. -/
+/-- The pullback `w` of `z` along the second projection of the fibre product of the images, with
+morphisms `b : w ⟶ x` and `a : w ⟶ z`, is the fibre product `x ×_y z`. -/
 private lemma exists_isLimit_pullbackCone_of_isFibered
     (p : 𝒮 ⥤ 𝒞) [p.IsFibered] {x y z : 𝒮} (φ : x ⟶ y) (g : z ⟶ y)
     [Functor.IsStronglyCartesian p (p.map φ) φ]
@@ -94,10 +93,8 @@ private lemma exists_iso_pullback_comp_eq {x y z w : 𝒮} {φ : x ⟶ y} {g : z
     Limits.IsLimit.conePointUniqueUpToIso_hom_comp
       (Limits.pullback.isLimit φ g) hlim Limits.WalkingCospan.right⟩
 
-/-- **Stacks 06N5, existence half.**
-In a fibred category `p : 𝒮 ⥤ 𝒞`, if `φ : x ⟶ y` is strongly cartesian over `p` and
-the fibre product of `p φ` and `p g` exists in `𝒞`, then the fibre product of `φ` and
-`g` exists in `𝒮`. -/
+/-- Let `p : 𝒮 ⥤ 𝒞` be a fibred category and let `φ : x ⟶ y` be strongly cartesian. If the fibre
+product of `p φ` and `p g` exists in `𝒞`, then the fibre product of `φ` and `g` exists in `𝒮`. -/
 @[stacks 06N5]
 theorem Functor.IsFibered.hasPullback_of_isStronglyCartesian
     (p : 𝒮 ⥤ 𝒞) [p.IsFibered]
@@ -109,10 +106,9 @@ theorem Functor.IsFibered.hasPullback_of_isStronglyCartesian
     exists_isLimit_pullbackCone_of_isFibered p φ g
   exact ⟨⟨⟨_, hlim⟩⟩⟩
 
-/-- **Stacks 06N5, second projection strongly cartesian.**
-Under the same hypotheses the second projection `Limits.pullback.snd φ g : x ×_y z ⟶ z`
-is strongly cartesian over `p`, since it is the canonical isomorphism `x ×_y z ≅ w`
-followed by the strongly cartesian morphism `a`. -/
+/-- Let `p : 𝒮 ⥤ 𝒞` be a fibred category and let `φ : x ⟶ y` be strongly cartesian. If the fibre
+product of `p φ` and `p g` exists in `𝒞`, then the projection `x ×_y z ⟶ z` is strongly cartesian.
+-/
 @[stacks 06N5]
 theorem Functor.IsFibered.snd_isStronglyCartesian
     (p : 𝒮 ⥤ 𝒞) [p.IsFibered]
@@ -129,10 +125,9 @@ theorem Functor.IsFibered.snd_isStronglyCartesian
   rw [← he, p.map_comp]
   infer_instance
 
-/-- **Stacks 06N5, image square is a fibre product square.**
-Under the same hypotheses `p` sends the fibre product square of `φ, g` in `𝒮` to a
-fibre product square in `𝒞`: the image `p (x ×_y z)`, with the images of the two
-projections, is the fibre product of `p φ` and `p g`. -/
+/-- Let `p : 𝒮 ⥤ 𝒞` be a fibred category and let `φ : x ⟶ y` be strongly cartesian. If the fibre
+product of `p φ` and `p g` exists in `𝒞`, then the image of the fibre product of `φ` and `g` is a
+fibre product of `p φ` and `p g`. -/
 @[stacks 06N5]
 theorem Functor.IsFibered.map_isPullback_of_isStronglyCartesian
     (p : 𝒮 ⥤ 𝒞) [p.IsFibered]

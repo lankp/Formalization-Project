@@ -2,23 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FieldToResidue.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.ResidueField
 
 /-!
-# The structural maps from the ground field to a stalk and to a residue field
+# The ground field in the stalks and residue fields
 
-A scheme `X` over a field `k` has, at each point `x`, a structural map from `k` to the local ring
-`𝒪_{X,x}` — the germ at `x` of the structure morphism — and, composing with the residue map, one
-from `k` to the residue field `κ(x)`. These present `𝒪_{X,x}` and `κ(x)` as `k`-algebras.
+Let `X` be a scheme over a field `k` and `x` a point. The structure morphism makes the local ring
+`𝒪_{X,x}` and the residue field `κ(x)` algebras over `k`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.fieldToStalk` is the map from the ground field to the local ring at a point.
-* `AlgebraicGeometry.fieldToResidue` is the map from the ground field to the residue field.
+* `AlgebraicGeometry.fieldToStalk`: the ring homomorphism `k → 𝒪_{X,x}`.
+* `AlgebraicGeometry.fieldToResidue`: the ring homomorphism `k → κ(x)`.
 -/
 
 @[expose] public noncomputable section
@@ -29,13 +28,14 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The map from the ground field to the local ring at a point of a scheme over that field. -/
+/-- The ring homomorphism from the ground field `k` to the local ring of a `k`-scheme at a point. -/
 public def fieldToStalk {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X) :
     CommRingCat.of k ⟶ X.presheaf.stalk x :=
   (Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial
 
-/-- The map from the ground field to the residue field at a point of a scheme over it. -/
+/-- The ring homomorphism from the ground field `k` to the residue field of a `k`-scheme at a
+point. -/
 public def fieldToResidue {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (x : X) : CommRingCat.of k ⟶ X.residueField x :=
   fieldToStalk f x ≫ X.residue x

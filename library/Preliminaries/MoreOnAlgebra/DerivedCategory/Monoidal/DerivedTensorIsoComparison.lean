@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/DerivedTensorIsoComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
@@ -10,12 +10,26 @@ public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatDerivedB
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedComparison
 
 /-!
-# The comparison isomorphisms of the derived tensor product on K-flat complexes
+# The derived tensor product on K-flat complexes
 
-On a pair of K-flat complexes the comparison
-`CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso` between the tensor product of the monoidal
-derived category and the derived tensor bifunctor is `derivedTensorIso` followed by the inverse of
-`comparisonRight`.
+The tensor product of the monoidal derived category is isomorphic to the derived tensor bifunctor by
+`CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso`. This file computes the isomorphism on a
+pair of K-flat complexes, on which both are the class of the tensor product of the complexes.
+
+## Main definitions
+
+* `CochainComplex.KFlatMonoidal.derivedTensorCompare`: the isomorphism on a pair of objects.
+
+## Main results
+
+* `CochainComplex.KFlatMonoidal.derivedTensorCompare_comp_comparison`,
+  `CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso_hom_app_app_comp_comparisonRight`: the
+  isomorphism on K-flat complexes.
+
+## References
+
+* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -47,9 +61,8 @@ variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
 
 attribute [local instance] derivedLocalizedTensorLifting derivedBifunctorLiftingKFlatQ
 
-/-- `derivedLocalizedTensorIso` at a pair of K-flat objects: the tensorator
-`Localization.Monoidal.μ` of the K-flat localization, followed by the inverse of the lifting
-isomorphism of `derivedBifunctor`. -/
+/-- On a pair of K-flat objects of the homotopy category, `derivedLocalizedTensorIso` is the
+tensorator of the localization, followed by the inverse of `derivedBifunctorComparisonIso`. -/
 private theorem derivedLocalizedTensorIso_hom_app_app
     (X Y : (kFlatObjects (curriedTensor A)).FullSubcategory) :
     ((derivedLocalizedTensorIso A).hom.app ((kFlatQ (curriedTensor A)).obj X)).app
@@ -62,12 +75,11 @@ private theorem derivedLocalizedTensorIso_hom_app_app
     (kFlatQuasiIso (curriedTensor A)) (kFlatQuasiIso (curriedTensor A))
     (derivedTensorSource A) (derivedTensorSource A) (derivedLocalizedTensor A)
     (derivedBifunctor (curriedTensor A)) (Iso.refl _).hom X Y).trans ?_
-  simp only [Iso.refl_hom, NatTrans.id_app, Category.id_comp]
-  rfl
+  exact congrArg (_ ≫ ·) (Category.id_comp _)
 
-/-- `derivedLocalizedTensorIso` followed by the two-sided K-flat comparison, on a pair of K-flat
-complexes: the `Q` versus `Qh ∘ quotient` bridges, the tensorator of the K-flat localization and
-the tensorator `homotopyMu` of the homotopy localization. -/
+/-- On a pair of K-flat complexes, `derivedLocalizedTensorIso` followed by `comparison` is the
+composite of the tensorators of the two localizations, up to the isomorphism of `Q` with the
+composite through the homotopy category. -/
 theorem derivedLocalizedTensorIso_hom_app_app_comp_comparison {K L : CochainComplex A ℤ}
     (hK : KFlat (curriedTensor A) K) (hL : KFlat (curriedTensor A) L) :
     ((derivedLocalizedTensorIso A).hom.app (DerivedCategory.Q.obj K)).app
@@ -113,8 +125,8 @@ theorem derivedLocalizedTensorIso_hom_app_app_comp_comparison {K L : CochainComp
         (kFlatObjects (curriedTensor A)).FullSubcategory))).trans
       ((Category.assoc _ _ _).trans ((congrArg _ (((derivedBifunctorComparisonIso
         (curriedTensor A)).app _).app _).inv_hom_id).trans (Category.comp_id _)))
-  rw [← reassoc_of% n1, ← reassoc_of% n2, reassoc_of% r']
-  rfl
+  rw [← reassoc_of% n1, ← reassoc_of% n2]
+  exact congrArg (fun x ↦ _ ≫ _ ≫ x) ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) r'))
 
 end Comparison
 
@@ -125,9 +137,49 @@ variable [HasDerivedCategory.{w} A] [BraidedCategory (CochainComplex A ℤ)]
     KFlat (curriedTensor A) P ∧ QuasiIso f)
 
 include hres in
-/-- **On a pair of K-flat complexes, the comparison of the tensor product of the monoidal derived
-category with the derived tensor bifunctor is `derivedTensorIso` followed by the inverse of the
-K-flat comparison `comparisonRight`.** -/
+/-- The isomorphism `derivedMonoidalTensorIso` is `derivedLocalizedTensorIso`. -/
+theorem derivedMonoidalTensorIso_hom :
+    letI := kFlatQ_isLocalization (curriedTensor A) hres
+    letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+    (derivedMonoidalTensorIso A hres).hom = (derivedLocalizedTensorIso A).hom :=
+  let := kFlatQ_isLocalization (curriedTensor A) hres
+  let := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+  (congrArg (fun m : @curriedTensor (DerivedCategory A) _ (derivedMonoidal A hres) ⟶
+        derivedLocalizedTensor A ↦ m ≫ (derivedLocalizedTensorIso A).hom)
+      (eqToHom_refl _ (curriedTensor_derivedMonoidal A hres))).trans (Category.id_comp _)
+
+include hres in
+/-- The map from the tensor product of two objects in the monoidal derived category to the value of
+the derived tensor bifunctor. -/
+def derivedTensorCompare (X Y : DerivedCategory A) :
+    letI := kFlatQ_isLocalization (curriedTensor A) hres
+    letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+    letI := derivedMonoidal A hres
+    X ⊗ Y ⟶ ((derivedBifunctor (curriedTensor A)).obj X).obj Y :=
+  letI := kFlatQ_isLocalization (curriedTensor A) hres
+  letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+  ((derivedLocalizedTensorIso A).hom.app X).app Y
+
+include hres in
+/-- On a pair of K-flat complexes, `derivedTensorCompare` followed by `comparison` is
+`derivedTensorIso`. -/
+theorem derivedTensorCompare_comp_comparison {K L : CochainComplex A ℤ}
+    (hK : KFlat (curriedTensor A) K) (hL : KFlat (curriedTensor A) L) :
+    letI := kFlatQ_isLocalization (curriedTensor A) hres
+    letI := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+    derivedTensorCompare A hres (DerivedCategory.Q.obj K) (DerivedCategory.Q.obj L) ≫
+        (comparison (curriedTensor A) K L (kFlatLeft_of_kFlat A hK) hL).hom =
+      (derivedTensorIso A hres hK hL).hom := by
+  let := kFlatQ_isLocalization (curriedTensor A) hres
+  let := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
+  let := derivedMonoidal A hres
+  exact (derivedLocalizedTensorIso_hom_app_app_comp_comparison A hK hL).trans
+    ((Category.assoc _ _ _).symm.trans
+      (congrArg (· ≫ _) (MonoidalCategory.tensorHom_def _ _).symm))
+
+include hres in
+/-- On a pair of K-flat complexes, `derivedMonoidalTensorIso` followed by `comparisonRight` is
+`derivedTensorIso`. -/
 theorem derivedMonoidalTensorIso_hom_app_app_comp_comparisonRight {K L : CochainComplex A ℤ}
     (hK : KFlat (curriedTensor A) K) (hL : KFlat (curriedTensor A) L) :
     letI := kFlatQ_isLocalization (curriedTensor A) hres
@@ -140,11 +192,8 @@ theorem derivedMonoidalTensorIso_hom_app_app_comp_comparisonRight {K L : Cochain
   let := kFlatQ_isLocalization (curriedTensor A) hres
   let := kFlatQLeft_isLocalization (curriedTensor A) (exists_kFlatLeft_quasiIso A hres)
   rw [comparisonRight_eq_comparison _ K L (kFlatLeft_of_kFlat A hK) hL]
-  refine (Category.assoc _ _ _).trans ((Category.id_comp _).trans
-    ((derivedLocalizedTensorIso_hom_app_app_comp_comparison A hK hL).trans ?_))
-  simp only [derivedTensorIso, Iso.trans_hom, tensorIso_hom, MonoidalCategory.tensorHom_def,
-    Iso.symm_hom, Category.assoc]
-  rfl
+  exact (Category.assoc _ _ _).trans ((Category.id_comp _).trans
+    (derivedTensorCompare_comp_comparison A hres hK hL))
 
 end Monoidal
 

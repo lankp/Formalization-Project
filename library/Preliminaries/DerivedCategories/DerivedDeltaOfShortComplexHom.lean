@@ -2,59 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedDeltaOfShortComplexHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.DerivedFunctorLongExact
 
 /-!
-# Naturality of the connecting morphism in the short complex of functors
+# Naturality of the connecting morphism in the functors
 
-Let `A` and `B` be abelian categories with enough injectives in `A`, and let
-
-`F ⟶ G ⟶ H`,  `F' ⟶ G' ⟶ H'`
-
-be two complexes of additive functors `A ⥤ B` which are short exact at every injective object of
-`A`. Each of them has a long exact sequence of right derived functors, with connecting morphism
-`CategoryTheory.rightDerivedDelta`. This file proves that a morphism of the two complexes --
-natural transformations `α : F ⟶ F'`, `β : G ⟶ G'`, `γ : H ⟶ H'` with `i ≫ β = α ≫ i'` and
-`q ≫ γ = β ≫ q'` -- induces a commuting square
-
-`Rⁿ H ⟶ Rⁿ H' ⟶ Rⁿ⁺¹ F'  =  Rⁿ H ⟶ Rⁿ⁺¹ F ⟶ Rⁿ⁺¹ F'`
-
-between the two connecting morphisms.
-
-`CategoryTheory.InjectiveResolution.rightDerivedDelta_naturality` is the naturality of the
-connecting morphism in the *object*; the statement here is the naturality in the *sequence*, which
-is what compares the long exact sequences of two different short complexes of functors. The
-Mayer--Vietoris sequence of a pair of opens covering an ambient open is built from such a short
-complex of sections functors, and restricting the cover to a smaller ambient open is exactly a
-morphism of short complexes, so this is what identifies the two Mayer--Vietoris connecting
-morphisms.
+Let `F ⟶ G ⟶ H` and `F' ⟶ G' ⟶ H'` be complexes of additive functors between abelian categories that
+are short exact on injective objects. They have long exact sequences of right derived functors with
+the connecting morphisms `CategoryTheory.rightDerivedDelta`.
 
 ## Main definitions
 
 * `CategoryTheory.NatTrans.mapHomologicalComplexShortComplexHom`: the morphism of short complexes
-  of homological complexes obtained by applying `α`, `β`, `γ` degreewise.
+  `F(K) ⟶ G(K) ⟶ H(K)` given by a morphism of complexes of functors.
 
 ## Main results
 
-* `CategoryTheory.InjectiveResolution.rightDerivedDelta_comp_of_hom`: the commuting square at one
-  injective resolution.
-* `CategoryTheory.rightDerivedDelta_comp_of_hom`: the commuting square of natural
-  transformations.
-
-## Implementation notes
-
-Both connecting morphisms are computed from **the same** injective resolution `P` of the object,
-so the comparison is the naturality of the snake-lemma connecting morphism of
-`HomologicalComplex.HomologySequence.δ_naturality` for the morphism of short exact sequences of
-complexes which `α`, `β`, `γ` induce on `P.cocomplex`. The identification of
-`CategoryTheory.NatTrans.rightDerived` with the map on homology of the resolved complex is
-`CategoryTheory.homologyMap_comp_isoRightDerivedObj'_inv`; it is used in the solved-for form
-`Rⁿ γ = iso.hom ≫ homologyMap ≫ iso.inv`, so that the two isomorphisms cancel against the ones
-inside `CategoryTheory.InjectiveResolution.rightDerivedDelta`.
+* `CategoryTheory.rightDerivedDelta_comp_of_hom`: a morphism `(α, β, γ)` of the complexes of
+  functors commutes with the connecting morphisms, `Rⁿγ ≫ δ' = δ ≫ Rⁿ⁺¹α`.
+* `CategoryTheory.InjectiveResolution.rightDerivedDelta_comp_of_hom`: the same for the connecting
+  morphisms given by an injective resolution.
 -/
 
 @[expose] public section
@@ -78,7 +49,8 @@ variable [F.Additive] [G.Additive] [H.Additive] [F'.Additive] [G'.Additive] [H'.
 
 include h₁ h₂
 
-/-- **A morphism of complexes of functors, applied degreewise to a homological complex.** -/
+/-- The morphism of short complexes from `F(K) ⟶ G(K) ⟶ H(K)` to `F'(K) ⟶ G'(K) ⟶ H'(K)` given by a
+morphism of complexes of functors, for a complex `K`. -/
 def NatTrans.mapHomologicalComplexShortComplexHom {ι : Type*} (c : ComplexShape ι)
     (K : HomologicalComplex A c) :
     NatTrans.mapHomologicalComplexShortComplex i q hiq c K ⟶
@@ -106,9 +78,8 @@ variable [HasInjectiveResolutions A]
   (α : F ⟶ F') (β : G ⟶ G') (γ : H ⟶ H')
   (h₁ : i ≫ β = α ≫ i') (h₂ : q ≫ γ = β ≫ q')
 
-/-- The derived map of a natural transformation, read through the homology of a resolved
-complex.  This is `CategoryTheory.homologyMap_comp_isoRightDerivedObj'_inv` solved for the
-derived map. -/
+/-- The derived natural transformation at `X` is the map on cohomology of the complexes `F(P)` and
+`F'(P)`, for an injective resolution `P` of `X`. -/
 theorem rightDerived_app_eq_conj (a : F ⟶ F') {X : A} (P : InjectiveResolution X) (n : ℕ) :
     (NatTrans.rightDerived a n).app X =
       (P.isoRightDerivedObj' F n).hom ≫
@@ -119,10 +90,8 @@ theorem rightDerived_app_eq_conj (a : F ⟶ F') {X : A} (P : InjectiveResolution
 
 include hinj hinj' h₁ h₂
 
-/-- **The two connecting morphisms of a morphism of short complexes of functors agree**, at one
-injective resolution.  Both are computed from the same resolution, so this is the naturality of
-the snake-lemma connecting morphism for the induced morphism of short exact sequences of
-complexes. -/
+/-- A morphism `(α, β, γ)` of complexes of functors commutes with the connecting morphisms given by
+an injective resolution, `Rⁿγ ≫ δ' = δ ≫ Rⁿ⁺¹α`. -/
 theorem InjectiveResolution.rightDerivedDelta_comp_of_hom {X : A} (P : InjectiveResolution X)
     (n : ℕ) :
     (NatTrans.rightDerived γ n).app X ≫
@@ -141,12 +110,8 @@ theorem InjectiveResolution.rightDerivedDelta_comp_of_hom {X : A} (P : Injective
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [reassoc_of% hnat]
 
-/-- **The two connecting morphisms of a morphism of short complexes of functors agree.**  A
-morphism `(α, β, γ)` from `F ⟶ G ⟶ H` to `F' ⟶ G' ⟶ H'` makes the square
-
-`Rⁿ H ⟶ Rⁿ H' ⟶ Rⁿ⁺¹ F'`,  `Rⁿ H ⟶ Rⁿ⁺¹ F ⟶ Rⁿ⁺¹ F'`
-
-of connecting morphisms commute. -/
+/-- A morphism `(α, β, γ)` from `F ⟶ G ⟶ H` to `F' ⟶ G' ⟶ H'` commutes with the connecting
+morphisms, `Rⁿγ ≫ δ' = δ ≫ Rⁿ⁺¹α`. -/
 theorem rightDerivedDelta_comp_of_hom (n : ℕ) :
     NatTrans.rightDerived γ n ≫ rightDerivedDelta i' q' hiq' hinj' n =
       rightDerivedDelta i q hiq hinj n ≫ NatTrans.rightDerived α (n + 1) := by

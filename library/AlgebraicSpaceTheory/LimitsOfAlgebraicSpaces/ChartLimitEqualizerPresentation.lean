@@ -2,19 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/ChartLimitEqualizerPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartLimitEtaleChart
 
 /-!
-# The equalizer presentation of Stacks 07SI at the limit
+# The limit of a chart system as an étale chart
 
-Let `X` be the limit of a limit situation and let `U = lim Uᵢ` be the limit of a chart system of
-the chosen stage, with relation system `R = lim Rᵢ`. Then `U` is an étale chart of `X`, `R` is
-`U ×_X U`, and the global sections of the structure sheaf of `X` are the global functions on `U`
-equalized by the two maps `R ⟶ U` (Stacks 03M8).
+Let `X` be the limit in a limit situation and `U = lim Uᵢ` the limit of a chart system of the chosen
+stage. Then `U` is an étale chart of `X`; it is surjective if the chart of the stage is.
 
 ## Main definitions
 
@@ -25,8 +24,6 @@ equalized by the two maps `R ⟶ U` (Stacks 03M8).
 
 * [Stacks Project, Tag 07SI](https://stacks.math.columbia.edu/tag/07SI)
 * [Stacks Project, Tag 07SF](https://stacks.math.columbia.edu/tag/07SF)
-* [Stacks Project, Tag 07SG](https://stacks.math.columbia.edu/tag/07SG)
-* [Stacks Project, Tag 03M8](https://stacks.math.columbia.edu/tag/03M8)
 -/
 
 @[expose] public section
@@ -38,8 +35,8 @@ universe u
 namespace AlgebraicGeometry.Space.LimitSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {hZ : B.Contains (⊤_ Scheme.{u})} {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  (A : LimitSituation B S hS hZ X)
+  {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+  (A : LimitSituation B S hS X)
 
 /-! ### The limit of a chart system in the small étale site of the limit -/
 
@@ -51,12 +48,12 @@ variable {U₀ : BigAffineFppf B S hS}
   (L : AffineChartSystem.LimitBridge C)
   (hf₀ : IsEtaleChart B S hS (A.system.obj (op A.base)) (CostructuredArrow.mk f₀))
 
-/-- The limit of a chart system, as an object of the small étale site of the limit algebraic
-space. -/
+/-- The limit of a chart system, as an object of the small étale site of the limit algebraic space.
+-/
 noncomputable def limitEtaleChart : SmallEtale B S hS X :=
   ⟨CostructuredArrow.mk (A.limitChartToSpace C L), A.isEtaleChart_limitChartToSpace C L hf₀⟩
 
-/-- The limit chart is surjective on points as soon as the chart of the chosen stage is. -/
+/-- The limit chart is surjective on points if the chart of the chosen stage is. -/
 theorem isSurjective_limitEtaleChart (hsurj : IsSurjective B S hS f₀) :
     IsSurjective B S hS (A.limitEtaleChart C L hf₀).1.hom :=
   A.isSurjective_limitChartToSpace C L hsurj

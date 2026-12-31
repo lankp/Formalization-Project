@@ -2,32 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackLocallyFree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackKFlat
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackStructureSheaf
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackUnit
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
 public import Preliminaries.ModulesOnSites.FlatLocallyFree
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
+public import Preliminaries.SheavesOfModules.LocallyFree
 
 /-!
-# The derived pullback of flat complexes and of locally free modules on algebraic spaces
+# The derived pullback of complexes of flat modules
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces. A bounded above complex of flat
-`𝒪_Y`-modules is K-flat, so the derived pullback `Lf^*` is computed on it by degreewise
-pullback. In particular this applies to a finite locally free module placed in one degree, to a
-retract of a finite free module placed in one degree, and to a bounded complex of retracts of
-finite free modules.
+## Main definitions
+
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackObjQIso`: the derived pullback of a
+  bounded above complex of flat modules is its pullback.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackSingleIsoOfFlat`: the case of a flat
+  module in one degree.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackUnitIso`: the isomorphism
+  `Lf^* 𝒪_Y ≅ 𝒪_X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFlat_of_isFiniteLocallyFreeOfIntRank` and
-  `AlgebraicGeometry.Space.isFlat_of_isRetractOfFiniteFree`: finite locally free `𝒪_Y`-modules
-  and retracts of finite free ones are flat.
-* `AlgebraicGeometry.Space.nonempty_smallEtaleDerivedModulePullback_obj_Q_iso`: `Lf^*` of a
-  bounded above complex of flat modules is its degreewise pullback.
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackUnitIso`: `Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`.
+* `AlgebraicGeometry.Space.isFlat_of_isRetractOfFiniteFree`: a direct summand of a finite free
+  module is flat.
+
+## References
+
+* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
 @[expose] public noncomputable section
@@ -42,7 +50,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **A retract of a finite free `𝒪_Y`-module is flat.** -/
+/-- A direct summand of a finite free `𝒪_Y`-module is flat. -/
 theorem isFlat_of_isRetractOfFiniteFree {Y : AlgebraicSpaces B S hS}
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
     (hM : IsRetractOfFiniteFree (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y)) M) :
@@ -58,18 +66,16 @@ theorem isFlat_of_isZero {Y : AlgebraicSpaces B S hS}
       (O := (smallEtaleRingedTopos B S hS Y).O) M :=
   DCAG.SheafOfModules.FlatRetract.isFlat_of_retract _ (hM.to_ _ : M ⟶ SheafOfModules.unit _)
     (0 : SheafOfModules.unit _ ⟶ M) (hM.eq_of_src _ _)
-    (DCAG.SheafOfModules.DerivedTensorProduct.isFlat_unit
-      (Y := smallEtaleRingedSite B S hS Y.1 Y.2))
+    (DCAG.SheafOfModules.isFlat_unit (smallEtaleRingedSite B S hS Y.1 Y.2).O)
 
 variable {B S hS} {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- Pullback of modules along a morphism of algebraic spaces is additive. -/
+/-- The pullback of modules along a morphism of algebraic spaces is additive. -/
 instance pullbackModules_smallEtale_additive {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') :
     ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules).Additive :=
   RingedToposHom.pullbackModules_additive (smallEtaleRingedToposHom B S hS g)
 
-/-- **The derived pullback of a bounded above complex of flat modules is its degreewise
-pullback**, as an isomorphism. -/
+/-- For a bounded above complex `K` of flat modules, the isomorphism `Lf^* K ≅ f^* K`. -/
 def smallEtaleDerivedModulePullbackObjQIso
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (n : ℤ)
     [K.IsStrictlyLE n]
@@ -87,8 +93,7 @@ def smallEtaleDerivedModulePullbackObjQIso
       ((HomotopyCategory.quotient _ _).obj K)) ≪≫
     (DerivedCategory.quotientCompQhIso _).app _
 
-/-- **The derived pullback of a bounded above complex of flat modules is its degreewise
-pullback.** -/
+/-- For a bounded above complex `K` of flat modules, `Lf^* K` is isomorphic to `f^* K`. -/
 theorem nonempty_smallEtaleDerivedModulePullback_obj_Q_iso
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) ℤ) (n : ℤ)
     [K.IsStrictlyLE n]
@@ -100,7 +105,7 @@ theorem nonempty_smallEtaleDerivedModulePullback_obj_Q_iso
           (ComplexShape.up ℤ)).obj K)) :=
   ⟨smallEtaleDerivedModulePullbackObjQIso f K n hflat⟩
 
-/-- **`Lf^*(M[-i]) ≅ (f^*M)[-i]` for a flat module `M`**, as an isomorphism. -/
+/-- For a flat module `M`, the isomorphism `Lf^*(M[-i]) ≅ (f^* M)[-i]`. -/
 def smallEtaleDerivedModulePullbackSingleIsoOfFlat
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
@@ -114,7 +119,7 @@ def smallEtaleDerivedModulePullbackSingleIsoOfFlat
   let K := (HomologicalComplex.single
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ) i).obj M
   have hflat : ∀ j : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
-      (O := (smallEtaleRingedTopos B S hS Y).O) (K.X j) := fun j => by
+      (O := (smallEtaleRingedTopos B S hS Y).O) (K.X j) := fun j ↦ by
     by_cases hj : j = i
     · subst hj
       exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso _
@@ -132,8 +137,7 @@ def smallEtaleDerivedModulePullbackSingleIsoOfFlat
       ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) i).app M) ≪≫
     ((DerivedCategory.singleFunctorIsoCompQ _ i).app _).symm
 
-/-- **The derived pullback of the structure sheaf is the structure sheaf**:
-`Lf^*(𝒪_Y[0]) ≅ 𝒪_X[0]`. -/
+/-- The isomorphism `Lf^* 𝒪_Y ≅ 𝒪_X`. -/
 def smallEtaleDerivedModulePullbackUnitIso :
     (smallEtaleDerivedModulePullback B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -144,5 +148,3 @@ def smallEtaleDerivedModulePullbackUnitIso :
     (smallEtaleRingedToposHom B S hS f)
 
 end AlgebraicGeometry.Space
-
-end

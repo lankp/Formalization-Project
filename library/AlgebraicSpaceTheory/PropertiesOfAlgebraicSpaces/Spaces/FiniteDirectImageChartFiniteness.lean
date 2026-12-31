@@ -2,35 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteDirectImageChartFiniteness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FiniteDirectImageChartSections
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormAmple.Nonvanishing
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SheavesOfModules.InvertiblePullbackFlat.SectionGenerator
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.CommRingModuleData
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardChartComparison
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseChangeChart
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineBaseChangeChart
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleLocalRingFibreProduct
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineHigherPushforwardVanishing
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentChartSectionsFinite
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.IntegralFinite
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardReduction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModuleHigherPushforwardEtaleBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBaseChangeRestriction
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
 
 /-!
 # Finiteness of the sections of a direct image along a finite morphism
 
-Let `f : X ⟶ Y` be a finite morphism of algebraic spaces over a scheme `S` contained in a big
-fppf site `B`, let `𝓕` be a coherent `𝒪_X`-module on the small étale site of `X`, and let `A` be
-an étale scheme chart of `Y` whose underlying scheme is affine. The sections `(f_*𝓕)(A)` form a
-finite module over the ring `𝒪_Y(A)` of regular functions on that chart. This is the étale-site
-form of [Stacks, Tag 01Y6].
+For a finite morphism `f : X ⟶ Y` of algebraic spaces and an affine étale chart `A` of `Y`, the
+ring `𝒪_X(A ×_Y X)` is a finite `𝒪_Y(A)`-module.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallBaseChangeChartRingHom`: the ring homomorphism
-  `𝒪_Y(A) ⟶ 𝒪_X(A ×_Y X)` given by pullback of regular functions along the cartesian
-  projection.
+* `AlgebraicGeometry.Space.smallBaseChangeChartRingHom`: the pullback of regular functions
+  `𝒪_Y(A) ⟶ 𝒪_X(A ×_Y X)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.finite_smallBaseChangeChartRingHom`: for a finite `f` and an affine
-  chart `A` of `Y`, the chart-level structure map `𝒪_Y(A) ⟶ 𝒪_X(A ×_Y X)` is module-finite.
+* `AlgebraicGeometry.Space.finite_smallBaseChangeChartRingHom`: it is finite when `f` is finite and
+  `A` is affine.
 
 ## References
 
@@ -52,27 +73,25 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- The structure map of small-chart base change on sections over an étale chart `A` of `Y`:
-the ring homomorphism `𝒪_Y(A) ⟶ 𝒪_X(A ×_Y X)` given by pullback of regular functions along
-the cartesian projection. -/
+/-- The pullback of regular functions `𝒪_Y(A) ⟶ 𝒪_X(A ×_Y X)` along the projection, for an étale
+chart `A` of `Y`. -/
 noncomputable abbrev smallBaseChangeChartRingHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (A : SmallEtale B S hS Y.1) :
     chartRing B S hS Y.1 Y.2 A →+*
       chartRing B S hS X.1 X.2 ((smallBaseChange B S hS f hrep).obj A) :=
   ((smallBaseChangeSharp B S hS f hrep).hom.app (op A)).hom
 
-/-- The chart-level structure map is pullback of regular functions along the cartesian
-projection of the representing square. -/
+/-- The map `smallBaseChangeChartRingHom` is the map on global functions of the projection
+`A ×_Y X ⟶ A`. -/
 theorem smallBaseChangeChartRingHom_eq (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (A : SmallEtale B S hS Y.1) :
     smallBaseChangeChartRingHom B S hS f hrep A =
-      ((BigFppfOver.toScheme B S hS).map (hrep.snd A.1.hom)).appTop.hom := by
-  rw [← Scheme.Γ_map_op]
-  rfl
+      ((BigFppfOver.toScheme B S hS).map (hrep.snd A.1.hom)).appTop.hom :=
+  congrArg CommRingCat.Hom.hom
+    (Scheme.Γ_map_op ((BigFppfOver.toScheme B S hS).map (hrep.snd A.1.hom)))
 
-/-- The chart-level structure map of a finite morphism is module-finite: for a finite morphism
-`f : X ⟶ Y` of algebraic spaces and an étale chart `A` of `Y` whose underlying scheme is affine,
-the ring `𝒪_X(A ×_Y X)` is a finite `𝒪_Y(A)`-module. -/
+/-- For a finite morphism `f : X ⟶ Y` of algebraic spaces and an affine étale chart `A` of `Y`, the
+ring `𝒪_X(A ×_Y X)` is a finite `𝒪_Y(A)`-module. -/
 theorem finite_smallBaseChangeChartRingHom (f : X ⟶ Y) (hf : IsFinite B S hS f.hom)
     (hrep : yoneda.relativelyRepresentable f.hom) (A : SmallEtale B S hS Y.1)
     (hA : IsAffine (chartScheme A)) :
@@ -86,5 +105,3 @@ theorem finite_smallBaseChangeChartRingHom (f : X ⟶ Y) (hf : IsFinite B S hS f
   exact Scheme.Hom.finite_appTop ((BigFppfOver.toScheme B S hS).map (hrep.snd A.1.hom))
 
 end AlgebraicGeometry.Space
-
-end

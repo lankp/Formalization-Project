@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/SpectralSequence/SpectralObjectConvergence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,60 +12,20 @@ public import Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.PageInf
 /-!
 # Convergence of the spectral sequence of a bounded spectral object
 
-Mathlib builds, from a spectral object `X : CategoryTheory.Abelian.SpectralObject C EInt`, an
-`E₂`-cohomological spectral sequence `X.spectralSequence coreE₂Cohomological` whose page `r` at
-`(p, q)` is `E^{p+q}(q - r + 2 ≤ q ≤ q + 1 ≤ q + r - 1)`, and stops there: it proves nothing
-about the infinity page, and there is no notion of a *bounded* spectral object.
-
-This file supplies both.  `IsBounded` says that in each cohomological degree `n` the objects
-`H^n(i ≤ j)` vanish once the window `[i, j]` lies entirely below some integer or entirely above
-some integer.  For such an `X`:
-
-* the differentials into and out of each `(p, q)` vanish on every sufficiently late page, so the
-  spectral sequence has an infinity page everywhere;
-* the late pages at `(p, q)` are all `E^{p+q}(⊥ ≤ q ≤ q + 1 ≤ ⊤)`, the *full window* at `q`,
-  because widening the two outer indices is an isomorphism once the outer `H`'s vanish;
-* the images of `H^n(⊥ ≤ j) ⟶ H^n(⊥ ≤ ⊤)` form a finite filtration of the abutment
-  `H^n(⊥ ≤ ⊤)`, whose graded pieces are exactly those full windows.
-
-Together these give `CategoryTheory.SpectralSequence.AbutsTo` for the spectral sequence of `X`,
-for the family `n ↦ H^n(⊥ ≤ ⊤)`.
+A spectral object indexed by `EInt` gives objects `H^n(i ≤ j)` for `i ≤ j` in `ℤ ∪ {±∞}`.
 
 ## Main definitions
 
-* `CategoryTheory.Abelian.SpectralObject.IsBounded`: boundedness of a spectral object indexed
-  by `EInt`.
-* `CategoryTheory.Abelian.SpectralObject.EFull`: the full window `E^{p+q}(⊥ ≤ q ≤ q+1 ≤ ⊤)`.
-* `CategoryTheory.Abelian.SpectralObject.abutment` and
-  `CategoryTheory.Abelian.SpectralObject.abutmentFiltration`: the abutment `H^n(⊥ ≤ ⊤)` and its
-  filtration by the images of `H^n(⊥ ≤ j)`.
+* `CategoryTheory.Abelian.SpectralObject.IsBounded`: in each degree `n`, `H^n(i ≤ j)` is zero for
+  small `j` and for large `i`.
+* `CategoryTheory.Abelian.SpectralObject.abutment`: the object `H^n(-∞ ≤ ∞)`.
+* `CategoryTheory.Abelian.SpectralObject.abutmentFiltration`: its filtration by the images of
+  `H^n(-∞ ≤ j)`.
 
 ## Main results
 
-* `CategoryTheory.Abelian.SpectralObject.EIsoCokernelOfLE`: for any spectral object and any
-  three composable arrows, `E^n(f₁, f₂, f₃)` is the quotient of the image of `H^n(f₁ ≫ f₂)` by
-  the image of `H^n(f₁)` inside `H^n(f₁ ≫ f₂ ≫ f₃)`.
-* `CategoryTheory.Abelian.SpectralObject.pageXIsoEFull`: identification of a late page with the
-  full window.
-* `CategoryTheory.Abelian.SpectralObject.pageInfinityIsoEFull`: identification of the infinity
-  page with the full window.
-* `CategoryTheory.Abelian.SpectralObject.abutsTo_spectralSequence`: the convergence theorem --
-  the spectral sequence of a bounded spectral object abuts to `n ↦ H^n(⊥ ≤ ⊤)`.
-
-## Implementation notes
-
-* The graded-piece identification `EIsoCokernelOfLE` is Mathlib's
-  `Abelian.SpectralObject.cokernelSequenceOpcyclesE_exact`, which presents `E^n(f₁, f₂, f₃)` as
-  the cokernel of `H^n(f₁) ⟶ opZ^n(f₁ ≫ f₂, f₃)`, composed with
-  `cokernelIsoCokernelOfLE`: the elementary fact that an epi-mono presentation of a map
-  identifies a cokernel with a quotient of image subobjects.  No new homological algebra is
-  needed, and in particular no comparison between two spectral sequences.
-* The abutment filtration is a family of **images of honest morphisms**, not a greatest lower
-  bound of a family of subobjects, so none of the subobject-functoriality obstructions of the
-  filtered-complex route arise here.
-* Boundedness is stated as two existentials rather than with named bounds, so that
-  `IsFirstQuadrant` -- Mathlib's first quadrant condition, whose bounds depend on the degree --
-  is an instance of it.
+* `CategoryTheory.Abelian.SpectralObject.abutsTo_spectralSequence`: the spectral sequence of a
+  bounded spectral object converges to its abutment.
 -/
 
 @[expose] public section
@@ -82,10 +42,9 @@ section ImageQuotient
 
 variable {U V T O : C}
 
-/-- **An epi-mono presentation identifies a cokernel with a quotient of image subobjects.**
-If `b : V ⟶ T` factors as an epi `e : V ⟶ O` followed by a mono `m : O ⟶ T`, and `a : U ⟶ T`
-factors through `m` as `f : U ⟶ O`, then `cokernel f` is the quotient of `imageSubobject b` by
-`imageSubobject a`. -/
+/-- Let `b : V ⟶ T` be the composition of an epimorphism `V ⟶ O` and a monomorphism `m : O ⟶ T`,
+and `a = f ≫ m`. Then the cokernel of `f` is the quotient of the image of `b` by the image of `a`.
+-/
 noncomputable def cokernelIsoCokernelOfLE (a : U ⟶ T) (b : V ⟶ T)
     (h : imageSubobject a ≤ imageSubobject b)
     (e : V ⟶ O) [Epi e] (m : O ⟶ T) [Mono m] (he : e ≫ m = b)
@@ -102,17 +61,14 @@ noncomputable def cokernelIsoCokernelOfLE (a : U ⟶ T) (b : V ⟶ T)
   exact cokernel.mapIso f _ (Iso.refl _) i (by simpa using hfi) ≪≫
     cokernelEpiComp (factorThruImageSubobject a) (Subobject.ofLE _ _ h)
 
-/-- **Equal subobjects have the same quotient.**  A congruence lemma for
-`cokernel (Subobject.ofLE _ _ _)` in its two subobject arguments; the inclusion proofs are
-irrelevant. -/
+/-- The quotients of equal pairs of nested subobjects are isomorphic. -/
 noncomputable def cokernelOfLECongr {Z : C} {A B A' B' : Subobject Z} (hA : A = A') (hB : B = B')
     (h : A ≤ B) (h' : A' ≤ B') :
     cokernel (Subobject.ofLE A B h) ≅ cokernel (Subobject.ofLE A' B' h') := by
   subst hA hB
   exact Iso.refl _
 
-/-- **Equal morphisms have equal image subobjects.**  Stated separately because `rw` cannot
-rewrite under `imageSubobject`: the `HasImage` instance argument mentions the morphism. -/
+/-- Equal morphisms have equal images. -/
 lemma imageSubobject_congr {A B : C} {f g : A ⟶ B} (h : f = g) :
     imageSubobject f = imageSubobject g := by
   subst h
@@ -124,14 +80,8 @@ section GradedPiece
 
 variable {ι : Type*} [Category* ι] (X : SpectralObject C ι)
 
-/-- **`E^n(f₁, f₂, f₃)` is a graded piece of the image filtration of `H^n(f₁ ≫ f₂ ≫ f₃)`.**
-The image of `H^n(f₁)` inside `H^n(f₁ ≫ f₂ ≫ f₃)` is contained in the image of
-`H^n(f₁ ≫ f₂)`, and the quotient is `E^n(f₁, f₂, f₃)`.
-
-This is the graded-piece statement for an arbitrary spectral object, with no boundedness: it is
-Mathlib's presentation of `E` as the cokernel of `H^n(f₁) ⟶ opZ^n(f₁ ≫ f₂, f₃)` rewritten
-through the epi-mono factorisation `opZ^n(f₁ ≫ f₂, f₃) ⟶ H^n(f₁ ≫ f₂ ≫ f₃)` of
-`H^n(f₁ ≫ f₂) ⟶ H^n(f₁ ≫ f₂ ≫ f₃)`. -/
+/-- The object `E^n(f₁, f₂, f₃)` is the quotient of the image of `H^n(f₁ ≫ f₂)` in
+`H^n(f₁ ≫ f₂ ≫ f₃)` by the image of `H^n(f₁)`. -/
 noncomputable def EIsoCokernelOfLE {i j k l : ι}
     (f₁ : i ⟶ j) (f₂ : j ⟶ k) (f₃ : k ⟶ l) (f₁₂ : i ⟶ k) (h₁₂ : f₁ ≫ f₂ = f₁₂)
     (f₁₂₃ : i ⟶ l) (h₁₂₃ : f₁₂ ≫ f₃ = f₁₂₃) (n : ℤ) :
@@ -154,22 +104,17 @@ end GradedPiece
 
 section Bounded
 
-/-- **A bounded spectral object indexed by `EInt`.**  In each cohomological degree `n`, the
-objects `H^n(i ≤ j)` vanish once the window `[i, j]` lies entirely below some integer `a`
-(`j ≤ a`) or entirely above some integer `b` (`b ≤ i`).
-
-The bounds are allowed to depend on `n`, which is what makes `IsFirstQuadrant` an instance. -/
+/-- A spectral object indexed by `EInt` is bounded if for each `n` there are integers `a` and `b`
+such that `H^n(i ≤ j)` is zero for `j ≤ a` and for `b ≤ i`. -/
 class IsBounded (X : SpectralObject C EInt) : Prop where
-  /-- in each degree, `H^n` vanishes on windows lying below some integer -/
+  /-- For each `n`, there is an integer `a` such that `H^n(i ≤ j)` is zero for `j ≤ a`. -/
   exists_isZero_of_le (n : ℤ) : ∃ a : ℤ, ∀ (i j : EInt) (hij : i ≤ j), j ≤ (a : EInt) →
       IsZero ((X.H n).obj (mk₁ (homOfLE hij)))
-  /-- in each degree, `H^n` vanishes on windows lying above some integer -/
+  /-- For each `n`, there is an integer `b` such that `H^n(i ≤ j)` is zero for `b ≤ i`. -/
   exists_isZero_of_ge (n : ℤ) : ∃ b : ℤ, ∀ (i j : EInt) (hij : i ≤ j), (b : EInt) ≤ i →
       IsZero ((X.H n).obj (mk₁ (homOfLE hij)))
 
-/-- **A first quadrant spectral object is bounded.**  Mathlib's `IsFirstQuadrant` says that
-`H^n(i ≤ j)` vanishes when `j ≤ 0` and when `n < i`; these are the two bounds, the second
-depending on `n`. -/
+/-- A first quadrant spectral object is bounded. -/
 instance (X : SpectralObject C EInt) [X.IsFirstQuadrant] : X.IsBounded where
   exists_isZero_of_le n := ⟨0, fun i j hij hj ↦ X.isZero₁_of_isFirstQuadrant i j hij hj n⟩
   exists_isZero_of_ge n := ⟨n + 1, fun i j hij hi ↦
@@ -178,9 +123,8 @@ instance (X : SpectralObject C EInt) [X.IsFirstQuadrant] : X.IsBounded where
 
 variable (X : SpectralObject C EInt)
 
-/-- **The differentials into `(p, q)` vanish on the page `r`** as soon as `H^{p+q-1}` vanishes
-on windows above `q + r - 1`: the source `E_r^{p-r, q+r-1}` of the only differential into
-`(p, q)` is then zero. -/
+/-- The differentials into `(p, q)` on the page `r` are zero if `H^{p+q-1}(i ≤ j)` is zero for
+`i ≥ q + r - 1`. -/
 lemma hasEdgeMonoAt (p q r b : ℤ) (hr : 2 ≤ r)
     (hb : ∀ (i j : EInt) (hij : i ≤ j), (b : EInt) ≤ i →
       IsZero ((X.H (p + q - 1)).obj (mk₁ (homOfLE hij))))
@@ -201,9 +145,8 @@ lemma hasEdgeMonoAt (p q r b : ℤ) (hr : 2 ≤ r)
       exact hb _ _ _ (WithBotTop.coe_le_coe.2 hrb)
     · exact HomologicalComplex.shape _ _ _ hrel
 
-/-- **The differentials out of `(p, q)` vanish on the page `r`** as soon as `H^{p+q+1}` vanishes
-on windows below `q + 2 - r`: the target `E_r^{p+r, q+1-r}` of the only differential out of
-`(p, q)` is then zero. -/
+/-- The differentials from `(p, q)` on the page `r` are zero if `H^{p+q+1}(i ≤ j)` is zero for
+`j ≤ q + 2 - r`. -/
 lemma hasEdgeEpiAt (p q r a : ℤ) (hr : 2 ≤ r)
     (ha : ∀ (i j : EInt) (hij : i ≤ j), j ≤ (a : EInt) →
       IsZero ((X.H (p + q + 1)).obj (mk₁ (homOfLE hij))))
@@ -224,7 +167,7 @@ lemma hasEdgeEpiAt (p q r a : ℤ) (hr : 2 ≤ r)
       exact ha _ _ _ (WithBotTop.coe_le_coe.2 hra)
     · exact HomologicalComplex.shape _ _ _ hrel
 
-/-- **The spectral sequence of a bounded spectral object has an infinity page everywhere.** -/
+/-- The spectral sequence of a bounded spectral object has an infinity page. -/
 instance hasPageInfinityAt [X.IsBounded] (pq : ℤ × ℤ) :
     (X.spectralSequence coreE₂Cohomological).HasPageInfinityAt pq := by
   obtain ⟨p, q⟩ := pq
@@ -238,19 +181,15 @@ instance hasPageInfinityAt [X.IsBounded] (pq : ℤ × ℤ) :
         X.hasEdgeEpiAt p q r a ((le_max_left _ _).trans hr) ha
           (by have := (le_max_right 2 (q + 2 - a)).trans hr; lia)⟩ }
 
-/-- **The full window at `q`:** `E^{p+q}(⊥ ≤ q ≤ q + 1 ≤ ⊤)`.  This is the value of every
-sufficiently late page of `X.spectralSequence coreE₂Cohomological` at `(p, q)` when `X` is
-bounded, hence of the infinity page. -/
+/-- The object `E^{p+q}(-∞ ≤ q ≤ q + 1 ≤ ∞)`. -/
 noncomputable def EFull (p q : ℤ) : C :=
   X.E (homOfLE (bot_le : (⊥ : EInt) ≤ (q : EInt)))
     (homOfLE (WithBotTop.coe_le_coe.2 (show q ≤ q + 1 by lia)))
     (homOfLE (le_top : ((q + 1 : ℤ) : EInt) ≤ (⊤ : EInt)))
     (p + q - 1) (p + q) (p + q + 1)
 
-/-- **A late page is the full window.**  Widening `i₀` from `q - r + 2` down to `⊥` and `i₃` from
-`q + r - 1` up to `⊤` are isomorphisms once `H^{p+q+1}(⊥ ≤ q - r + 2)` and
-`H^{p+q-1}(q + r - 1 ≤ ⊤)` vanish, which is Mathlib's `isoMapFourδ₁Toδ₀'` and
-`isoMapFourδ₄Toδ₃'`. -/
+/-- The term `(p, q)` on the page `r` is `E^{p+q}(-∞ ≤ q ≤ q + 1 ≤ ∞)` if
+`H^{p+q+1}(-∞ ≤ q - r + 2)` and `H^{p+q-1}(q + r - 1 ≤ ∞)` are zero. -/
 noncomputable def pageXIsoEFull (p q r : ℤ) (hr : 2 ≤ r)
     (h₁ : IsZero ((X.H (p + q + 1)).obj
       (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ ((q - r + 2 : ℤ) : EInt))))))
@@ -272,9 +211,7 @@ noncomputable def pageXIsoEFull (p q r : ℤ) (hr : 2 ≤ r)
       (WithBotTop.coe_le_coe.2 (show q + 1 ≤ q + r - 1 by lia)) le_top
       (p + q - 1) (p + q) (p + q + 1) h₂
 
-/-- **The infinity page is the full window.**  For a bounded spectral object, the page `r` at
-`(p, q)` is `X.EFull p q` for every `r` large enough that all the differentials into and out of
-`(p, q)` have already vanished, so the infinity page is too. -/
+/-- For a bounded spectral object, `E_∞^{p,q}` is isomorphic to `E^{p+q}(-∞ ≤ q ≤ q + 1 ≤ ∞)`. -/
 lemma nonempty_pageInfinityIsoEFull [X.IsBounded] (p q : ℤ) :
     Nonempty ((X.spectralSequence coreE₂Cohomological).pageInfinity (p, q) ≅ X.EFull p q) := by
   obtain ⟨a, ha⟩ := IsBounded.exists_isZero_of_le (X := X) (p + q + 1)
@@ -292,52 +229,48 @@ lemma nonempty_pageInfinityIsoEFull [X.IsBounded] (p q : ℤ) :
     X.pageXIsoEFull p q r hr₂ (ha _ _ _ (WithBotTop.coe_le_coe.2 (by lia)))
       (hb _ _ _ (WithBotTop.coe_le_coe.2 (by lia)))⟩
 
-/-- **The infinity page is the full window**, as data; see `nonempty_pageInfinityIsoEFull`. -/
+/-- For a bounded spectral object, a chosen isomorphism of `E_∞^{p,q}` with
+`E^{p+q}(-∞ ≤ q ≤ q + 1 ≤ ∞)`. -/
 noncomputable def pageInfinityIsoEFull [X.IsBounded] (p q : ℤ) :
     (X.spectralSequence coreE₂Cohomological).pageInfinity (p, q) ≅ X.EFull p q :=
   (X.nonempty_pageInfinityIsoEFull p q).some
 
-/-- **The abutment of a spectral object in degree `n`:** `H^n(⊥ ≤ ⊤)`. -/
+/-- The abutment `H^n(-∞ ≤ ∞)` of a spectral object in degree `n`. -/
 noncomputable def abutment (n : ℤ) : C :=
   (X.H n).obj (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ (⊤ : EInt))))
 
-/-- **The canonical map `H^n(⊥ ≤ j) ⟶ H^n(⊥ ≤ ⊤)`**, induced by the inclusion of the window
-`[⊥, j]` into `[⊥, ⊤]`. -/
+/-- The morphism `H^n(-∞ ≤ j) ⟶ H^n(-∞ ≤ ∞)`. -/
 noncomputable def toAbutment (n : ℤ) (j : EInt) :
     (X.H n).obj (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ j))) ⟶ X.abutment n :=
   (X.H n).map (twoδ₂Toδ₁' (⊥ : EInt) j ⊤ bot_le le_top)
 
-/-- **`toAbutment` factors through any intermediate window.** -/
+/-- The morphism from `H^n(-∞ ≤ j)` to the abutment factors through `H^n(-∞ ≤ j')` for `j ≤ j'`. -/
 lemma toAbutment_eq (n : ℤ) (j j' : EInt) (hjj' : j ≤ j') :
     X.toAbutment n j =
       (X.H n).map (twoδ₂Toδ₁' (⊥ : EInt) j j' bot_le hjj') ≫ X.toAbutment n j' :=
   (X.H n).map_comp _ _
 
-/-- **The filtration of the abutment** by the images of the windows `[⊥, j]`. -/
+/-- The filtration of the abutment by the images of `H^n(-∞ ≤ j)`. -/
 noncomputable def abutmentFiltration (n : ℤ) (j : EInt) : Subobject (X.abutment n) :=
   imageSubobject (X.toAbutment n j)
 
-/-- **The abutment filtration is increasing in the window.**  Immediate from `toAbutment_eq`
-and `imageSubobject_comp_le`: the image of a composite is contained in the image of its second
-factor. -/
+/-- The filtration of the abutment is increasing. -/
 lemma abutmentFiltration_monotone (n : ℤ) : Monotone (X.abutmentFiltration n) :=
   fun j j' hjj' ↦ (imageSubobject_congr (X.toAbutment_eq n j j' hjj')).le.trans
     (imageSubobject_comp_le _ _)
 
-/-- A rewriting helper: the filtration at two equal integer windows agrees. -/
+/-- The steps of the filtration of the abutment for equal integers agree. -/
 lemma abutmentFiltration_congr (n : ℤ) {j j' : ℤ} (h : j = j') :
     X.abutmentFiltration n (j : EInt) = X.abutmentFiltration n (j' : EInt) := by
   rw [h]
 
-/-- **The filtration is `⊥` where the window has no cohomology.** -/
+/-- The step `j` of the filtration of the abutment is zero if `H^n(-∞ ≤ j)` is zero. -/
 lemma abutmentFiltration_eq_bot (n : ℤ) (j : EInt)
     (h : IsZero ((X.H n).obj (mk₁ (homOfLE (bot_le : (⊥ : EInt) ≤ j))))) :
     X.abutmentFiltration n j = ⊥ :=
   (imageSubobject_congr (h.eq_of_src (X.toAbutment n j) 0)).trans imageSubobject_zero
 
-/-- **The filtration is `⊤` where the complementary window has no cohomology.**  The long exact
-sequence of the triple `⊥ ≤ j ≤ ⊤` makes `toAbutment` an epimorphism as soon as `H^n(j ≤ ⊤)`
-vanishes, and the image of an epimorphism is the whole object. -/
+/-- The step `j` of the filtration of the abutment is everything if `H^n(j ≤ ∞)` is zero. -/
 lemma abutmentFiltration_eq_top (n : ℤ) (j : EInt)
     (h : IsZero ((X.H n).obj (mk₁ (homOfLE (le_top : j ≤ (⊤ : EInt)))))) :
     X.abutmentFiltration n j = ⊤ := by
@@ -348,11 +281,8 @@ lemma abutmentFiltration_eq_top (n : ℤ) (j : EInt)
   have := isIso_of_mono_of_epi (imageSubobject (X.toAbutment n j)).arrow
   exact Subobject.eq_top_of_isIso_arrow (imageSubobject (X.toAbutment n j))
 
-/-- **The graded pieces of the abutment filtration are the full windows.**  The step from `q` to
-`q + 1` of the filtration of `H^{p+q}(⊥ ≤ ⊤)` has quotient `E^{p+q}(⊥ ≤ q ≤ q+1 ≤ ⊤)`.
-
-This is `EIsoCokernelOfLE` for the four arrows `⊥ ≤ q ≤ q + 1 ≤ ⊤`; it holds with no
-boundedness hypothesis. -/
+/-- The object `E^{p+q}(-∞ ≤ q ≤ q + 1 ≤ ∞)` is the graded piece of the filtration of
+`H^{p+q}(-∞ ≤ ∞)` between the steps `q` and `q + 1`. -/
 noncomputable def EFullIsoCokernelOfLE (p q : ℤ) :
     X.EFull p q ≅ cokernel (Subobject.ofLE (X.abutmentFiltration (p + q) (q : EInt))
       (X.abutmentFiltration (p + q) ((q + 1 : ℤ) : EInt))
@@ -364,16 +294,9 @@ noncomputable def EFullIsoCokernelOfLE (p q : ℤ) :
       (imageSubobject_congr (X.toAbutment_eq (p + q) (q : EInt) ((q + 1 : ℤ) : EInt)
         (WithBotTop.coe_le_coe.2 (show q ≤ q + 1 by lia))).symm) rfl _ _
 
-/-- **Convergence of the spectral sequence of a bounded spectral object.**  For a bounded
-spectral object `X` indexed by `EInt`, the `E₂`-cohomological spectral sequence
-`X.spectralSequence coreE₂Cohomological` has an infinity page at every bidegree, and the images
-of `H^n(⊥ ≤ j) ⟶ H^n(⊥ ≤ ⊤)` form a finite decreasing filtration of the abutment
-`H^n(⊥ ≤ ⊤)` -- indexed by `p ↦ H^n(⊥ ≤ n - p + 1)` -- whose graded pieces are the terms
-`E_∞^{p, n-p}`.
-
-This is `CategoryTheory.SpectralSequence.AbutsTo` for the spectral sequence of `X` and the
-abutment family `n ↦ H^n(⊥ ≤ ⊤)`, spelled out so that this file does not have to import the
-definition. -/
+/-- The spectral sequence of a bounded spectral object converges to its abutment: it has an
+infinity page, and `H^n(-∞ ≤ ∞)` has a finite decreasing filtration whose graded pieces are the
+terms `E_∞^{p,n-p}`. -/
 theorem abutsTo_spectralSequence [X.IsBounded] :
     (∀ p q : ℤ, (X.spectralSequence coreE₂Cohomological).HasPageInfinityAt (p, q)) ∧
       ∃ (F : ∀ n : ℤ, ℤ → Subobject (X.abutment n)) (hF : ∀ n : ℤ, Antitone (F n)),
@@ -401,5 +324,3 @@ theorem abutsTo_spectralSequence [X.IsBounded] :
 end Bounded
 
 end CategoryTheory.Abelian.SpectralObject
-
-end

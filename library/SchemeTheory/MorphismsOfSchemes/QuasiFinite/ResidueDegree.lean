@@ -2,10 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/ResidueDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Topology.Sheaves.Init
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.RingTheory.LocalRing.ResidueField.Ideal
@@ -14,36 +45,15 @@ public import Preliminaries.CommutativeAlgebra.Artinian.Basic
 /-!
 # Residue degrees of a finite-dimensional algebra
 
-For a finite-dimensional commutative algebra over a field, the sum of the residue degrees at any
-finite family of distinct maximal ideals is at most the dimension of the algebra. The reason is
-that distinct maximal ideals are pairwise coprime, so the algebra surjects onto the product of
-the corresponding residue fields, and a surjection cannot increase dimension.
-
-This is the algebraic input to the bound on the number of points of a fibre of a morphism whose
-degree is bounded: each point contributes at least one to the sum of residue degrees.
-
-## Main results
-
-* `Algebra.sum_finrank_residueField_le_finrank`: the sum of the residue degrees at distinct
-  maximal ideals is bounded by the dimension of the algebra.
-
-## Implementation notes
-
-The maximal ideals are indexed by `Fin t`; injectivity expresses that the displayed ideals are
-distinct. The result is stated for any such family, rather than requiring it to enumerate every
-maximal ideal.
-
-## References
-
-* [Stacks Project, Tag 03J5](https://stacks.math.columbia.edu/tag/03J5)
--/
+* `Algebra.sum_finrank_residueField_le_finrank`: the sum of the residue degrees at distinct maximal
+  ideals of a finite-dimensional algebra over a field is at most the dimension of the algebra. -/
 
 @[expose] public section
 
 namespace Algebra
 
-/-- The sum of the residue degrees at finitely many distinct maximal ideals of a
-finite-dimensional commutative algebra is at most the dimension of the algebra. -/
+/-- The sum of the residue degrees at finitely many distinct maximal ideals of a finite-dimensional
+commutative algebra over a field is at most the dimension of the algebra. -/
 public lemma sum_finrank_residueField_le_finrank
     (k A : Type*) [Field k] [CommRing A] [Algebra k A] [Module.Finite k A]
     {t : ℕ} (𝔪 : Fin t → MaximalSpectrum A) (h𝔪 : Function.Injective 𝔪) :

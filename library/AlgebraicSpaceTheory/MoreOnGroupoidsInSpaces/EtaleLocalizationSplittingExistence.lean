@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/EtaleLocalizationSplittingExistence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -16,6 +17,7 @@ public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.Group
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.GroupoidAssembly.TargetIdentities
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.More.FinitePart.GroupoidAssembly.SectionGroupoid
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubspace
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Finite
 
 /-!
 # The étale neighbourhood and the point of Stacks 03FM
@@ -142,13 +144,9 @@ no statement of this file mentions them.
 
 ### Restated private declarations
 
-The following is `private` in the module which proves it, so it is restated here, with its
-statement unchanged and its proof transcribed; only the name differs, by a prime, to keep the
-two copies distinguishable.  It comes from
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`:
-`isFinite_of_presheaf_isFinite`.  Finiteness being Zariski local on the base and invariant
-under isomorphism are taken from `DCAG.Morphisms` instead.  Two further private declarations
-of that file are restated as definitions rather than as the existence statements they are
+Two private declarations of
+`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`
+are restated as definitions rather than as the existence statements they are
 there, so that the data they produce is available on the nose:
 `AlgebraicGeometry.Space.finiteOpenSubspaceOfRange'` for
 `exists_finiteOpenSubspace_of_represented_open`, and
@@ -273,25 +271,6 @@ attribute [local instance] AlgebraicGeometry.schemeSizeBelow_isClosedUnderIsomor
   DCAG.Morphisms.isFinite_isZariskiLocalAtTarget
   DCAG.Morphisms.isFinite_respectsIso
 
-/-- A relatively representable morphism of presheaves whose base changes to schemes are finite
-is a finite morphism of algebraic spaces.  Restated from the private declaration of the same
-statement in
-`StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/More/FinitePart/EtaleCover.lean`. -/
-theorem isFinite_of_presheaf_isFinite'
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
-    (hf : (MorphismProperty.inverseImage
-      (@AlgebraicGeometry.IsFinite.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf f) :
-    IsFinite B S hS f := by
-  intro U hU ξ
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) := hU
-  have hp : AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map (hf.rep.snd ξ)) :=
-    hf.property_snd ξ
-  exact ⟨_, hf.rep.snd ξ, hf.rep.fst ξ,
-    isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hf.rep.snd ξ)), hp,
-    hf.rep.isPullback ξ⟩
-
 /-- **Stacks 04PC** from a represented open: the range of a monomorphism of presheaves out of
 a representable, which is an open immersion into the ambient fibre product and whose projection
 to the base is finite, is a finite open subspace of that fibre product.  This is the content of
@@ -329,7 +308,7 @@ def finiteOpenSubspaceOfRange'
       (P := (MorphismProperty.inverseImage (@AlgebraicGeometry.IsFinite.{u})
         (BigFppfOver.toScheme B S hS)).presheaf) (Subfunctor.toRange j)]
     simpa [← Category.assoc, Z] using hfin
-  exact ⟨a, Z, ⟨hZ, hopen⟩, isFinite_of_presheaf_isFinite' B S hS _ hfinite⟩
+  exact ⟨a, Z, ⟨hZ, hopen⟩, isFinite_of_presheaf_isFinite _ hfinite⟩
 
 /-- An open subscheme of the underlying scheme of an object of the site, as an object of the
 site: it lies in the site because an open immersion is a monomorphism locally of finite

@@ -2,45 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PseudoCoherent/RepresentedZariski.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.SiteEquivalence
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedModules
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleEtalePullback
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Descent.AssociatedModule.SmallEtalePseudoCoherentDescent
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparisonConverse
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.RestrictionIsPullback
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparison
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.SiteEquivalence
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PushforwardStructureSheaf
+public import SchemeTheory.Divisors.Meromorphic.RegularSections
+public import SchemeTheory.EtaleCohomology.PullbackStalk.ElementsColimit
+public import SchemeTheory.Varieties.Geometrically.Reduced
 
 /-!
 # Pseudo-coherence on a represented algebraic space and on its scheme
 
-Let `T` be an object of the big fppf site over `S`, with underlying scheme `T`, and let `h_T` be
-the algebraic space it represents. The small étale site of `h_T` is the small étale site of the
-scheme `T`, and the associated-module functor
-`ε^* : Mod(𝒪_T) ⥤ Mod(𝒪_{h_T})` of Stacks 03DU (4) is
-`AlgebraicGeometry.Space.representedAssociatedModule`. This file proves that a complex `K` of
-`𝒪_T`-modules is `m`-pseudo-coherent in the sense of Stacks 08CB on the scheme `T` exactly when
-`ε^*K` is `m`-pseudo-coherent in the sense of Stacks 08FT on the small étale site of `h_T`.
+Let `T` be an object of the big fppf site over `S`, with underlying scheme `T`, and let `h_T` be the
+algebraic space it represents. The small étale site of `h_T` is the small étale site of the scheme
+`T`, and the associated-module functor `ε^* : Mod(𝒪_T) ⥤ Mod(𝒪_{h_T})` of Stacks 03DU (4) is
+`AlgebraicGeometry.Space.representedAssociatedModule`. A complex `K` of `𝒪_T`-modules is
+`m`-pseudo-coherent in the sense of Stacks 08CB on the scheme `T` exactly when `ε^*K` is
+`m`-pseudo-coherent in the sense of Stacks 08FT on the small étale site of `h_T`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.isPseudoCoherentComplexFrom_representedAssociatedModule_iff`: the
   complex-level equivalence.
-
-## The argument
-
-Three identifications are composed:
-
-* on the scheme `T`, pseudo-coherence on the ringed space and on its site of opens agree
-  (`AlgebraicGeometry.RingedSpace.PseudoCoherence.isPseudoCoherentComplexFrom_ringedSite_iff`);
-* the small Zariski and the small étale site of the scheme `T` see the same pseudo-coherent
-  objects, by Stacks 08HE (`AlgebraicGeometry.SmallEtale.pseudoCoherentIffAssociatedModule`),
-  read on complexes through Stacks 08FU (2), that every representative of a pseudo-coherent
-  object is pseudo-coherent;
-* the small étale ringed site of `h_T` is, definitionally, the reindexing of the small étale
-  ringed site of the scheme `T` along the comparison equivalence of the two sites, and
-  `ε^*` on `h_T` is the reindexing of `ε^*` on `T`; pseudo-coherence is invariant under this
-  reindexing (`AlgebraicGeometry.RingedSite.isPseudoCoherentComplexFrom_reindex_iff`).
 
 ## References
 
@@ -56,8 +55,6 @@ Three identifications are composed:
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 
@@ -80,14 +77,14 @@ theorem isPseudoCoherentComplexFrom_associatedModule_iff
     HasDerivedCategory.standard _
   let : HasDerivedCategory.{u + 1} (SheafOfModules.{u}
       (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O)) := iE
-  have h08HE := pseudoCoherentIffAssociatedModule B S hS (DerivedCategory.Q.obj K) m
-  refine ⟨fun hK => ?_, fun hK => ?_⟩
-  · exact RingedSite.isPseudoCoherentComplexFrom_of_iso_general.{u, u, u, u + 1}
+  have h08HE := isPseudoCoherentFromZariski_iff B S hS (DerivedCategory.Q.obj K) m
+  refine ⟨fun hK ↦ ?_, fun hK ↦ ?_⟩
+  · exact RingedSite.isPseudoCoherentComplexFrom_of_iso.{u, u, u, u + 1}
       S.zariskiRingedSite (DerivedCategory.Q.obj K) m
       (h08HE.2 ⟨_, hK, ⟨((associatedModuleOfSheaf B S hS).mapDerivedCategoryFactors.app K).symm⟩⟩)
       K (Iso.refl (DerivedCategory.Q.obj K))
   · have hE : IsPseudoCoherentFromZariski S (DerivedCategory.Q.obj K) m := ⟨K, hK, ⟨Iso.refl _⟩⟩
-    exact RingedSite.isPseudoCoherentComplexFrom_of_iso_general.{u + 1, u, u, u + 1}
+    exact RingedSite.isPseudoCoherentComplexFrom_of_iso.{u + 1, u, u, u + 1}
       (smallEtaleRingedSite B S hS) _ m (h08HE.1 hE) _
       ((associatedModuleOfSheaf B S hS).mapDerivedCategoryFactors.app K).symm
 
@@ -107,7 +104,7 @@ theorem isPseudoCoherentComplexFrom_representedAssociatedModule_iff (T : BigFppf
         (smallEtaleRingedSite B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
         (((representedAssociatedModule B S hS T
           (isAlgebraicSpace_yoneda B S hS T)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) m ↔
-      RingedSpace.PseudoCoherence.IsPseudoCoherentComplexFrom
+      RingedSpace.IsPseudoCoherentComplexFrom
         (X := ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace) K m :=
   (RingedSite.isPseudoCoherentComplexFrom_reindex_iff
     (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B)
@@ -118,7 +115,7 @@ theorem isPseudoCoherentComplexFrom_representedAssociatedModule_iff (T : BigFppf
         (ComplexShape.up ℤ)).obj K) m).trans
     ((_root_.AlgebraicGeometry.SmallEtale.isPseudoCoherentComplexFrom_associatedModule_iff
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj T) T.left.property K m).trans
-      (RingedSpace.PseudoCoherence.isPseudoCoherentComplexFrom_ringedSite_iff
+      (RingedSpace.isPseudoCoherentComplexFrom_ringedSite_iff
         ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace K m))
 
 end AlgebraicGeometry.Space

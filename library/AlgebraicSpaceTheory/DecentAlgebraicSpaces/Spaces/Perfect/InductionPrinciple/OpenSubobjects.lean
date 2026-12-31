@@ -2,322 +2,174 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/InductionPrinciple/OpenSubobjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticImageSiteOpen
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
-public import Preliminaries.SetTheory.OpenCover
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.FiberPower
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.ActionGroupoid
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.ActionRelationDescent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.DegreeFiltration
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.BoundedPointFibres
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FiniteSchemeFiltration.Strata
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleOpenOnPoints
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ImmersionPointEmbedding
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Immersions
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingMorphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SeparationAxioms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeDecency
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.ElementaryDistinguishedSquare
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Points
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopologyUnique
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactTopology
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedClosedSubspace
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallZariskiSite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SurjectiveOnPoints
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.SpacesEtaleSite
-public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonablePermanence
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingMorphisms
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactAffineMorphism
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSurjection
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCriteria
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Unramified
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartFinitePoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientCharts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteFlatQuotientSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ZariskiLocallyQuasiSeparatedTfae
+public import Mathlib.CategoryTheory.Limits.Types.Pushouts
+public import Mathlib.RingTheory.Coalgebra.IsFrobenius
+public import Mathlib.RingTheory.HopfAlgebra.Basic
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SetTheory.Coverings
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.InductionPrinciple.Basic
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
+public import SchemeTheory.MoreOnMorphisms.LocusOpen
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.EtaleUniversallyBounded
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.Proper.QuasiSeparated
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.Dimension
+import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 
 /-!
-# Open subobjects and elementary distinguished squares
+# Open subspaces and elementary distinguished squares
 
-Auxiliary material for the induction principle on quasi-compact quasi-separated algebraic
-spaces, `StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple`: the preimage of a
-subfunctor along a fibre product, the elementary distinguished square attached to a reduced
-closed complement, the open subspace attached to an open subscheme of a site object, the square
-formed by the union of two open subspaces, and the open subobjects of a representable
-presheaf cut out by open subschemes, with their quasi-compactness.
+This module collects what the induction principle for quasi-compact and quasi-separated algebraic
+spaces (Stacks 08GP) needs on open subspaces: the subspaces of a representable space given by open
+subschemes, and the elementary distinguished square of the union of two open subspaces.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.representableOpenSubobject`: the subspace given by an open subscheme.
+* `AlgebraicGeometry.Space.siteObjectOfEtaleMap`: an étale morphism, as an object of the étale site.
+
+## Main results
+
+* `AlgebraicGeometry.Space.mem_representableOpenSubobject_iff`: the sections of this subspace.
+* `AlgebraicGeometry.Space.openSubspace_eq_of_pointsMap_range_eq`: open subspaces with the same
+  points are equal.
+* `AlgebraicGeometry.Space.open_union_square`: the square of the union of two open subspaces.
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-universe u v w
+universe w v u' u
+
+/-- The intersection `E` of two subfunctors is the fibre product of their inclusions. -/
+theorem CategoryTheory.Subfunctor.isPullback_homOfLe {C : Type u'} [Category.{v} C] {F : C ⥤ Type w}
+    {A D E : Subfunctor F} (h : E = A ⊓ D) :
+    IsPullback (Subfunctor.homOfLe (h.trans_le inf_le_left : E ≤ A))
+      (Subfunctor.homOfLe (h.trans_le inf_le_right : E ≤ D)) A.ι D.ι := by
+  subst h
+  have hw : Subfunctor.homOfLe (inf_le_left : A ⊓ D ≤ A) ≫ A.ι =
+      Subfunctor.homOfLe (inf_le_right : A ⊓ D ≤ D) ≫ D.ι := by
+    rw [Subfunctor.homOfLe_ι, Subfunctor.homOfLe_ι]
+  let l (s : PullbackCone A.ι D.ι) : s.pt ⟶ (A ⊓ D).toFunctor := (A ⊓ D).lift (s.fst ≫ A.ι) <| by
+    rintro c _ ⟨x, rfl⟩
+    have h : (s.fst.app c x).1 = (s.snd.app c x).1 :=
+      congrArg (fun φ : s.pt ⟶ F ↦ φ.app c x) s.condition
+    exact ⟨(s.fst.app c x).2, (h ▸ (s.snd.app c x).2 : (s.fst.app c x).1 ∈ D.obj c)⟩
+  have hl (s : PullbackCone A.ι D.ι) : l s ≫ (A ⊓ D).ι = s.fst ≫ A.ι := Subfunctor.lift_ι _ _
+  refine .of_isLimit (c := PullbackCone.mk _ _ hw) (PullbackCone.IsLimit.mk hw l (fun s ↦ ?_)
+    (fun s ↦ ?_) fun s m h _ ↦ ?_)
+  · rw [← cancel_mono A.ι, Category.assoc, Subfunctor.homOfLe_ι, hl]
+  · rw [← cancel_mono D.ι, Category.assoc, Subfunctor.homOfLe_ι, hl, s.condition]
+  · rw [← cancel_mono (A ⊓ D).ι, hl, ← h, Category.assoc, Subfunctor.homOfLe_ι]
+
+/-- For subfunctors `U ⊆ W`, the identification of `U` with its image in `W` is compatible with
+the inclusions. -/
+theorem CategoryTheory.Subfunctor.inv_toRange_homOfLe_ι {C : Type u'} [Category.{v} C]
+    {F : C ⥤ Type w} {U W : Subfunctor F} (h : U ≤ W) :
+    inv (Subfunctor.toRange (Subfunctor.homOfLe h)) ≫ U.ι =
+      (Subfunctor.range (Subfunctor.homOfLe h)).ι ≫ W.ι := by
+  rw [IsIso.inv_comp_eq, ← Category.assoc, Subfunctor.toRange_ι, Subfunctor.homOfLe_ι]
 
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/-- The second projection of the fibre product of a subfunctor inclusion along a morphism
-lands in the preimage subfunctor. -/
-private theorem subfunctorPreimagePullback_range_le
-    {C : Type v} [Category.{w} C] {F G : Cᵒᵖ ⥤ Type u}
-    (U : Subfunctor F) (f : G ⟶ F) :
-    Subfunctor.range (pullback.snd U.ι f) ≤ U.preimage f := by
-  rintro T x ⟨y, rfl⟩
-  change f.app T ((pullback.snd U.ι f).app T y) ∈ U.obj T
-  have heq : U.ι.app T ((pullback.fst U.ι f).app T y) =
-      f.app T ((pullback.snd U.ι f).app T y) :=
-    congrArg (fun k => k.app T y) (pullback.condition (f := U.ι) (g := f))
-  rw [← heq]
-  exact ((pullback.fst U.ι f).app T y).property
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The canonical morphism from the fibre product of a subfunctor inclusion along a morphism
-to the preimage subfunctor. -/
-private noncomputable def subfunctorPreimagePullbackMap
-    {C : Type v} [Category.{w} C] {F G : Cᵒᵖ ⥤ Type u}
-    (U : Subfunctor F) (f : G ⟶ F) :
-    pullback U.ι f ⟶ (U.preimage f).toFunctor :=
-  Subfunctor.lift (pullback.snd U.ι f) (subfunctorPreimagePullback_range_le U f)
+/-! ### Points of open subspaces -/
 
-/-- That canonical morphism, followed by the inclusion of the preimage, is the second
-projection. -/
-private theorem subfunctorPreimagePullbackMap_ι
-    {C : Type v} [Category.{w} C] {F G : Cᵒᵖ ⥤ Type u}
-    (U : Subfunctor F) (f : G ⟶ F) :
-    subfunctorPreimagePullbackMap U f ≫ (U.preimage f).ι =
-      pullback.snd U.ι f :=
-  Subfunctor.lift_ι _ _
-
-/-- The fibre product of a subfunctor inclusion along a morphism is the preimage subfunctor. -/
-private noncomputable def subfunctorPreimagePullbackIso
-    {C : Type v} [Category.{w} C] {F G : Cᵒᵖ ⥤ Type u}
-    (U : Subfunctor F) (f : G ⟶ F) :
-    pullback U.ι f ≅ (U.preimage f).toFunctor := by
-  let P := pullback U.ι f
-  let Q := U.preimage f
-  let h : P ⟶ Q.toFunctor := subfunctorPreimagePullbackMap U f
-  have hcomm : U.fromPreimage f ≫ U.ι = Q.ι ≫ f := by
-    rw [Subfunctor.fromPreimage_ι]
-  let k : Q.toFunctor ⟶ P := pullback.lift (U.fromPreimage f) Q.ι hcomm
-  have hh : h ≫ Q.ι = pullback.snd U.ι f :=
-    subfunctorPreimagePullbackMap_ι U f
-  have hk : k ≫ pullback.snd U.ι f = Q.ι :=
-    pullback.lift_snd (U.fromPreimage f) Q.ι hcomm
-  refine ⟨h, k, ?_, ?_⟩
-  · apply pullback.hom_ext
-    · apply (cancel_mono U.ι).1
-      calc
-        h ≫ k ≫ pullback.fst U.ι f ≫ U.ι = h ≫ U.fromPreimage f ≫ U.ι := by
-          simp only [k, pullback.lift_fst_assoc]
-        _ = h ≫ Q.ι ≫ f := by rw [Subfunctor.fromPreimage_ι]
-        _ = pullback.snd U.ι f ≫ f := by rw [← Category.assoc, hh]
-        _ = pullback.fst U.ι f ≫ U.ι := pullback.condition.symm
-    · simp only [Category.assoc, Category.id_comp, hk, hh]
-  · apply (cancel_mono Q.ι).1
-    simp only [Category.assoc, Category.id_comp, hh, hk]
-
-/-- The isomorphism with the preimage subfunctor is compatible with the inclusion of the
-preimage. -/
-private theorem subfunctorPreimagePullbackIso_hom_snd
-    {C : Type v} [Category.{w} C] {F G : Cᵒᵖ ⥤ Type u}
-    (U : Subfunctor F) (f : G ⟶ F) :
-    (subfunctorPreimagePullbackIso U f).hom ≫ (U.preimage f).ι =
-      pullback.snd U.ι f :=
-  subfunctorPreimagePullbackMap_ι U f
-
-/-- The complement of the set of points of an open subspace is closed. -/
-private theorem isClosed_compl_range_pointsMap_of_isOpenSubspace
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (U : Subfunctor F) (hU : IsOpenSubspace B S hS U) :
-    IsClosed (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ := by
-  rw [isClosed_compl_iff, ← openSubspacesOrderIso_apply B S hS F hF ⟨U, hU⟩]
-  exact (openSubspacesOrderIso B S hS F hF ⟨U, hU⟩).2
-
-/-- A reduced closed subspace supported on the complement of an open subspace, over which an
-étale morphism restricts to an isomorphism, exhibits an elementary distinguished square. -/
-theorem elementarySquare_of_reduced_closed_complement
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {W V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hW : IsAlgebraicSpace B S hS W)
-    (hV : IsAlgebraicSpace B S hS V)
-    (U : Subfunctor W) (hU : IsOpenSubspace B S hS U)
-    (T : Subfunctor W) (hT : IsClosedSubspace B S hS T)
-    (hTred : HasEtaleLocalProperty B S hS T.toFunctor
-      (fun Y : Scheme.{u} => IsReduced Y))
-    (hTsupport : Set.range (pointsMap B S hS T.toFunctor T.ι) =
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ)
-    (f : V ⟶ W) (hf : IsEtale B S hS f)
-    (hpb : IsIso (pullback.fst T.ι f)) :
-    IsElementaryDistinguishedSquare B S hS hW U f := by
-  have hclosed := isClosed_compl_range_pointsMap_of_isOpenSubspace B S hS hW U hU
-  have hDT : T = reducedClosedSubspace B S hS W hW
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hclosed :=
-    eq_reducedClosedSubspace B S hS W hW
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hclosed T hT hTsupport hTred
-  have hTpre : IsIso (T.fromPreimage f) := by
-    let e : pullback T.ι f ≅ (T.preimage f).toFunctor :=
-      subfunctorPreimagePullbackIso T f
-    have hcomp : e.hom ≫ T.fromPreimage f = pullback.fst T.ι f := by
-      apply (cancel_mono T.ι).1
-      calc
-        e.hom ≫ T.fromPreimage f ≫ T.ι = e.hom ≫ (T.preimage f).ι ≫ f := by
-          rw [Subfunctor.fromPreimage_ι]
-        _ = pullback.snd T.ι f ≫ f := by
-          rw [← Category.assoc, subfunctorPreimagePullbackIso_hom_snd]
-        _ = pullback.fst T.ι f ≫ T.ι := pullback.condition.symm
-    have : IsIso (e.hom ≫ T.fromPreimage f) := by rwa [hcomp]
-    exact IsIso.of_isIso_comp_left e.hom (T.fromPreimage f)
-  subst hDT
-  exact ⟨hV, hU, hf, hclosed, hTpre⟩
-
-/-- The inclusion of an open of an object of the site into that object. -/
-noncomputable def siteOpenObjectInclusion (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    siteOpenObject B S hS T W ⟶ T := by
-  let Vbase : B.Schemes := ⟨(↑W : Scheme),
-    lt_of_le_of_lt (Scheme.size_coe_opens_le _ W) T.left.2⟩
-  let fscheme : B.inclusion.obj Vbase ⟶ B.inclusion.obj T.left := W.ι
-  let fbase : Vbase ⟶ T.left := B.inclusion.preimage fscheme
-  exact Over.homMk fbase
-
-/-- The underlying morphism of schemes of that inclusion is the open immersion of the open. -/
-private theorem siteOpenObjectInclusion_map (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    (BigFppfOver.toScheme B S hS).map
-      (siteOpenObjectInclusion B S hS T W) = W.ι := by
-  dsimp [siteOpenObjectInclusion, siteOpenObject]
-  exact B.inclusion.map_preimage _
-
-/-- A morphism of the site whose image lies in an open factors through that open. -/
-private theorem siteOpenObject_factor
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (A T : BigFppfOver B S hS) (f : A ⟶ T)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens)
-    (hRange : Set.range ((BigFppfOver.toScheme B S hS).map f) ⊆ W) :
-    ∃ f' : A ⟶ siteOpenObject B S hS T W,
-      f' ≫ siteOpenObjectInclusion B S hS T W = f := by
-  let q := BigFppfOver.toScheme B S hS
-  have hRange' : Set.range (q.map f) ⊆ Set.range W.ι := by rwa [Scheme.Opens.range_ι]
-  let l : q.obj A ⟶ W.toScheme := IsOpenImmersion.lift W.ι (q.map f) hRange'
-  let fl : A.left ⟶ (siteOpenObject B S hS T W).left := B.inclusion.preimage l
-  have hfl : fl ≫ (siteOpenObjectInclusion B S hS T W).left = f.left := by
-    apply B.inclusion.map_injective
-    change B.inclusion.map fl ≫ q.map (siteOpenObjectInclusion B S hS T W) = q.map f
-    rw [show B.inclusion.map fl = l from
-      B.inclusion.map_preimage (X := A.left) (Y := (siteOpenObject B S hS T W).left) l,
-      siteOpenObjectInclusion_map]
-    exact IsOpenImmersion.lift_fac W.ι (q.map f) hRange'
-  refine ⟨Over.homMk fl ?_, Over.OverMorphism.ext hfl⟩
-  change fl ≫ (siteOpenObjectInclusion B S hS T W).left ≫ T.hom = A.hom
-  rw [← Category.assoc, hfl, f.w]
+/-- The set of points of a subspace is monotone in the subspace. -/
+theorem pointsRange_mono {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U V : Subfunctor F} (h : U ≤ V) :
+    Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆
+      Set.range (pointsMap B S hS V.toFunctor V.ι) := by
+  rintro _ ⟨y, rfl⟩
+  exact ⟨pointsMap B S hS _ (Subfunctor.homOfLe h) y,
+    by rw [← pointsMap_comp_apply, Subfunctor.homOfLe_ι]⟩
 
 /-- Two open subspaces of an algebraic space with the same set of points are equal. -/
-theorem openSubspace_eq_of_pointsMap_range_eq
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (U V : Subfunctor F)
-    (hU : IsOpenSubspace B S hS U)
+theorem openSubspace_eq_of_pointsMap_range_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) (U V : Subfunctor F) (hU : IsOpenSubspace B S hS U)
     (hV : IsOpenSubspace B S hS V)
     (h : Set.range (pointsMap B S hS U.toFunctor U.ι) =
       Set.range (pointsMap B S hS V.toFunctor V.ι)) : U = V := by
-  have hEq :
-      openSubspacesOrderIso B S hS F hF ⟨U, hU⟩ =
-    openSubspacesOrderIso B S hS F hF ⟨V, hV⟩ := by
-    apply SetLike.ext
-    intro x
-    change x ∈ (openSubspacesOrderIso B S hS F hF
-      ⟨U, hU⟩).1 ↔
-      x ∈ (openSubspacesOrderIso B S hS F hF
-        ⟨V, hV⟩).1
-    rw [openSubspacesOrderIso_apply, openSubspacesOrderIso_apply]
-    exact Set.ext_iff.mp h x
-  exact congrArg Subtype.val ((openSubspacesOrderIso B S hS F hF).injective hEq)
+  refine congrArg Subtype.val ((openSubspacesOrderIso B S hS F hF).injective
+    (a₁ := ⟨U, hU⟩) (a₂ := ⟨V, hV⟩) (TopologicalSpace.Opens.ext ?_))
+  exact (openSubspacesOrderIso_apply B S hS F hF ⟨U, hU⟩).trans
+    (h.trans (openSubspacesOrderIso_apply B S hS F hF ⟨V, hV⟩).symm)
 
-/-- An étale morphism to `X` from an algebraic space, as an object of the spaces-étale site
-of `X`. -/
-def siteObjectOfEtaleMap (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS)
-    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B S hS F)
-    (g : F ⟶ X.1) (hg : IsEtale B S hS g) :
-    SpacesEtale B S hS X := by
-  let Fobj : AlgebraicSpaces B S hS := ⟨F, hF⟩
-  exact ⟨Over.mk (ObjectProperty.homMk g : Fobj ⟶ X), hg⟩
+/-- An étale morphism from an algebraic space to `X`, as an object of the étale site of `X`. -/
+def siteObjectOfEtaleMap (X : AlgebraicSpaces B S hS) (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B S hS F) (g : F ⟶ X.1) (hg : IsEtale B S hS g) :
+    SpacesEtale B S hS X :=
+  ⟨Over.mk (ObjectProperty.homMk g : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ X), hg⟩
 
-/-- An open immersion of algebraic spaces is étale. -/
-theorem etale_of_openImmersion (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (f : F ⟶ G) (hf : IsOpenImmersion B S hS f) :
-    IsEtale B S hS f := by
-  let T := BigFppfOver.toScheme B S hS
-  let P := MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u}) T
-  let Q := MorphismProperty.inverseImage
-    (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) T
-  have hQP : Q ≤ P := by
-    intro A A' g (_ : AlgebraicGeometry.IsOpenImmersion (T.map g))
-    exact (inferInstance : Etale (T.map g))
-  have hfe : P.presheaf f := MorphismProperty.relative_monotone hQP _ hf
-  have : P.IsStableUnderComposition := ⟨by
-    intro A A' A'' g₁ g₂ (_ : Etale (T.map g₁)) (_ : Etale (T.map g₂))
-    change Etale (T.map (g₁ ≫ g₂))
-    rw [Functor.map_comp]
-    infer_instance⟩
-  intro U φ hφ
-  exact MorphismProperty.IsStableUnderComposition.comp_mem φ f hφ hfe
+/-- An open subspace and the identity form an elementary distinguished square. -/
+private theorem isElementaryDistinguishedSquare_id {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B S hS F) (U : Subfunctor F) (hU : IsOpenSubspace B S hS U) :
+    IsElementaryDistinguishedSquare B S hS hF U (𝟙 F) :=
+  ⟨hF, hU, isEtale_of_isOpenImmersion B S hS (isOpenImmersion_of_isIso B S hS (𝟙 F)),
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.ι hU.2).isClosed_compl,
+    (Subfunctor.isIso_fromPreimage_iff _ _).2 fun _ b _ ↦ ⟨b, rfl, fun _ h ↦ h⟩⟩
 
-/-- An open subspace together with the identity morphism is an elementary distinguished
-square. -/
-private theorem open_identity_isElementaryDistinguishedSquare
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (U : Subfunctor F) (hU : IsOpenSubspace B S hS U) :
-    IsElementaryDistinguishedSquare B S hS hF U (𝟙 F) := by
-  have hclosed := isClosed_compl_range_pointsMap_of_isOpenSubspace B S hS hF U hU
-  refine ⟨hF, hU, ?_, hclosed, ?_⟩
-  · exact etale_of_openImmersion B S hS (𝟙 F) (by
-      change (MorphismProperty.presheaf
-        (MorphismProperty.inverseImage
-          (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-          (BigFppfOver.toScheme B S hS))) (𝟙 F)
-      refine ⟨Functor.relativelyRepresentable.of_isIso yoneda (𝟙 F), ?_⟩
-      intro A A' g f f' hpb
-      have : IsIso (yoneda.map f') := hpb.isIso_snd_of_isIso
-      have : IsIso f' := Yoneda.fullyFaithful.isIso_of_isIso_map f'
-      change AlgebraicGeometry.IsOpenImmersion
-        ((BigFppfOver.toScheme B S hS).map f')
-      infer_instance)
-  · let D := reducedClosedSubspace B S hS F hF
-      (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ hclosed
-    have (T : BigFppfOver B S hS) : IsIso ((D.fromPreimage (𝟙 F)).app (Opposite.op T)) :=
-      (isIso_iff_bijective _).2 ⟨fun x y hxy => Subtype.ext (congrArg Subtype.val hxy),
-        fun y => ⟨⟨y.val, by simp⟩, Subtype.ext rfl⟩⟩
-    exact NatIso.isIso_of_isIso_app (D.fromPreimage (𝟙 F))
-
-/-- Two open subspaces lie in an open subspace whose set of points is their union, inside
-which the first sits in an elementary distinguished square with the second. -/
-theorem open_union_square
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B S hS F)
-    (U V : Subfunctor F)
-    (hU : IsOpenSubspace B S hS U)
-    (hV : IsOpenSubspace B S hS V) :
+/-- The union `W` of two open subspaces `U` and `V` is an open subspace, and `U ⊆ W` and `V ⟶ W`
+form an elementary distinguished square. -/
+theorem open_union_square {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
+    (U V : Subfunctor F) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V) :
     ∃ (W : Subfunctor F) (hW : IsOpenSubspace B S hS W)
       (hUW : U ≤ W) (f : V.toFunctor ⟶ W.toFunctor),
       Set.range (pointsMap B S hS W.toFunctor W.ι) =
@@ -326,243 +178,109 @@ theorem open_union_square
       f ≫ W.ι = V.ι ∧
       IsElementaryDistinguishedSquare B S hS hW.1
         (Subfunctor.range (Subfunctor.homOfLe hUW)) f :=
-  isElementaryDistinguishedSquare_openRestriction
-    B S hS hF U (𝟙 F) (open_identity_isElementaryDistinguishedSquare B S hS hF U hU)
-    V hV U hU le_rfl
+  isElementaryDistinguishedSquare_openRestriction B S hS hF U (𝟙 F)
+    (isElementaryDistinguishedSquare_id B S hS hF U hU) V hV U hU le_rfl
 
-/-- The subfunctor of a represented presheaf cut out by an open of the representing scheme. -/
-noncomputable def representableOpenSubobject
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
+/-! ### Open subschemes of a representable space -/
+
+variable (T : BigFppfOver B S hS)
+
+/-- The inclusion of an open subscheme is a monomorphism of the site. -/
+instance instMonoSiteOpenObjectInclusion (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
+    Mono (openSiteObjectHom B S hS T W) :=
+  (BigFppfOver.toScheme B S hS).mono_of_mono_map (inferInstanceAs (Mono W.ι))
+
+/-- The subspace of the representable space `T` given by an open subscheme. -/
+noncomputable def representableOpenSubobject (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
     Subfunctor (yoneda.obj T) :=
-  Subfunctor.range (yoneda.map (siteOpenObjectInclusion B S hS T W))
+  Subfunctor.range (yoneda.map (openSiteObjectHom B S hS T W))
 
-/-- The Yoneda image of the inclusion of an open is an open immersion of algebraic spaces. -/
-theorem siteOpenObjectInclusion_isOpenImmersion
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    IsOpenImmersion B S hS
-      (yoneda.map (siteOpenObjectInclusion B S hS T W)) := by
-  let q := BigFppfOver.toScheme B S hS
-  let Q := MorphismProperty.inverseImage
-    (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u}) q
-  let : Q.IsStableUnderBaseChange := ⟨by
-    intro A A' A'' X' f g f' g' hs hg
-    exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
-      (P := @AlgebraicGeometry.IsOpenImmersion.{u}) (hs.map q) hg⟩
-  change Q.relative yoneda (yoneda.map (siteOpenObjectInclusion B S hS T W))
-  rw [MorphismProperty.relative_map_iff (F := yoneda) (P := Q)]
-  change AlgebraicGeometry.IsOpenImmersion (q.map (siteOpenObjectInclusion B S hS T W))
-  rw [siteOpenObjectInclusion_map]
-  infer_instance
+/-- An open subscheme represents the subspace that it gives. -/
+noncomputable def representableOpenSubobjectIso (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
+    yoneda.obj (openSiteObject B S hS T W) ≅ (representableOpenSubobject B S hS T W).toFunctor :=
+  let e : yoneda.obj (openSiteObject B S hS T W) ≅
+      (Subfunctor.range (yoneda.map (openSiteObjectHom B S hS T W))).toFunctor :=
+    asIso (Subfunctor.toRange (yoneda.map (openSiteObjectHom B S hS T W)))
+  e
 
-/-- The Yoneda image of a morphism of the site is a monomorphism as soon as it is an open
-immersion of algebraic spaces. -/
-theorem mono_yoneda_map_of_isOpenImmersion
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {A T : BigFppfOver B S hS} (f : A ⟶ T)
-    (hf : IsOpenImmersion B S hS (yoneda.map f)) :
-    Mono (yoneda.map f) := by
-  have hQmono :
-      MorphismProperty.inverseImage
-          (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-          (BigFppfOver.toScheme B S hS) ≤
-        MorphismProperty.monomorphisms (BigFppfOver B S hS) := by
-    intro A A' g (_ : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map g))
-    constructor
-    intro A₀ f₁ f₂ hcomp
-    apply (BigFppfOver.toScheme B S hS).map_injective
-    apply (cancel_mono
-      ((BigFppfOver.toScheme B S hS).map g)).1
-    simpa only [Functor.map_comp] using
-      congrArg (fun k => (BigFppfOver.toScheme B S hS).map k) hcomp
-  exact MorphismProperty.presheaf_mono_of_le hQmono hf
+/-- The subspace given by an open subscheme is an open subspace. -/
+theorem representableOpenSubobject_isOpen (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
+    IsOpenSubspace B S hS (representableOpenSubobject B S hS T W) :=
+  isOpenSubspace_subfunctorRange B S hS (isAlgebraicSpace_yoneda B S hS _)
+    (isOpenImmersion_yoneda_map B S hS _
+      (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion W.ι)))
 
-/-- The presheaf represented by an open of an object of the site is the subfunctor that open
-cuts out. -/
-noncomputable def representableOpenSubobjectIso
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    yoneda.obj (siteOpenObject B S hS T W) ≅
-      (representableOpenSubobject B S hS T W).toFunctor := by
-  let j := siteOpenObjectInclusion B S hS T W
-  let f := yoneda.map j
-  let R : Subfunctor (yoneda.obj T) := Subfunctor.range f
-  have hf : IsOpenImmersion B S hS f :=
-    siteOpenObjectInclusion_isOpenImmersion B S hS T W
-  have hmono : Mono f :=
-    mono_yoneda_map_of_isOpenImmersion B S hS j hf
-  letI : Mono f := hmono
-  let e : yoneda.obj (siteOpenObject B S hS T W) ≅ R.toFunctor :=
-    asIso (Subfunctor.toRange f)
-  exact e
-
-/-- The subfunctor cut out by an open of the representing scheme is an open subspace. -/
-theorem representableOpenSubobject_isOpen
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    IsOpenSubspace B S hS (representableOpenSubobject B S hS T W) := by
-  let j := siteOpenObjectInclusion B S hS T W
-  let f := yoneda.map j
-  let R : Subfunctor (yoneda.obj T) := Subfunctor.range f
-  have hf : IsOpenImmersion B S hS f :=
-    siteOpenObjectInclusion_isOpenImmersion B S hS T W
-  have : Mono f := mono_yoneda_map_of_isOpenImmersion B S hS j hf
-  let e : yoneda.obj (siteOpenObject B S hS T W) ≅ R.toFunctor := asIso (Subfunctor.toRange f)
-  have hRalg : IsAlgebraicSpace B S hS R.toFunctor :=
-    IsAlgebraicSpace.of_iso (isAlgebraicSpace_yoneda B S hS (siteOpenObject B S hS T W)) e
-  have he : Arrow.mk f ≅ Arrow.mk R.ι :=
-    Arrow.isoMk e (Iso.refl _) (by
-      simp [e, R, Subfunctor.toRange_ι])
-  have hRopen : IsOpenImmersion B S hS R.ι :=
-    (MorphismProperty.arrow_iso_iff
-    (MorphismProperty.presheaf
-      (MorphismProperty.inverseImage
-        (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS))) he).mp hf
-  exact ⟨hRalg, hRopen⟩
-
-/-- A morphism of the site lies in the subfunctor cut out by an open exactly when the image of
-its underlying morphism of schemes is contained in that open. -/
-theorem mem_representableOpenSubobject_iff
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T A : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens)
-    (f : A ⟶ T) :
+/-- A morphism `f : A ⟶ T` lies in the subspace given by the open subscheme `W` if and only if its
+image lies in `W`. -/
+theorem mem_representableOpenSubobject_iff (T A : BigFppfOver B S hS)
+    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) (f : A ⟶ T) :
     f ∈ (representableOpenSubobject B S hS T W).obj (Opposite.op A) ↔
       Set.range ((BigFppfOver.toScheme B S hS).map f) ⊆ W := by
-  change (∃ g, g ≫ siteOpenObjectInclusion B S hS T W = f) ↔ _
-  refine ⟨?_, siteOpenObject_factor B S hS A T f W⟩
-  rintro ⟨g, rfl⟩
-  rw [Functor.map_comp, siteOpenObjectInclusion_map]
-  rintro x ⟨y, rfl⟩
-  exact ((BigFppfOver.toScheme B S hS).map g y).property
-
-/-- The subfunctor cut out by an open is monotone in the open. -/
-private theorem representableOpenSubobject_mono
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    {U V : ((BigFppfOver.toScheme B S hS).obj T).Opens} (h : U ≤ V) :
-    representableOpenSubobject B S hS T U ≤ representableOpenSubobject B S hS T V := by
-  intro A f hf
-  rw [mem_representableOpenSubobject_iff] at hf ⊢
-  exact hf.trans h
-
-/-- The set of points of a subfunctor is monotone in the subfunctor. -/
-theorem pointsRange_mono
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {U V : Subfunctor F} (h : U ≤ V) :
-    Set.range (pointsMap B S hS U.toFunctor U.ι) ⊆
-      Set.range (pointsMap B S hS V.toFunctor V.ι) := by
-  rintro x ⟨y, rfl⟩
-  refine ⟨pointsMap B S hS U.toFunctor (Subfunctor.homOfLe h) y, ?_⟩
-  rw [← Function.comp_apply (f := pointsMap B S hS V.toFunctor V.ι),
-    ← pointsMap_comp, Subfunctor.homOfLe_ι]
-
-/-- The subfunctor cut out by a union of two opens has the union of their sets of points. -/
-theorem representableOpenSubobject_sup_pointsRange
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (U V : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    Set.range (pointsMap B S hS
-      (representableOpenSubobject B S hS T (U ⊔ V)).toFunctor
-      (representableOpenSubobject B S hS T (U ⊔ V)).ι) =
-    Set.range (pointsMap B S hS
-      (representableOpenSubobject B S hS T U).toFunctor
-      (representableOpenSubobject B S hS T U).ι) ∪
-    Set.range (pointsMap B S hS
-      (representableOpenSubobject B S hS T V).toFunctor
-      (representableOpenSubobject B S hS T V).ι) := by
-  apply le_antisymm
-  · rintro x ⟨y, rfl⟩
-    induction y using Quot.inductionOn with | h p =>
-      let q := BigFppfOver.toScheme B S hS
-      have hp := (mem_representableOpenSubobject_iff B S hS T p.siteObject
-        (U ⊔ V) p.value.val).mp p.value.property
-      have hpt := hp ⟨IsLocalRing.closedPoint p.carrier, rfl⟩
-      have liftPoint (A : ((BigFppfOver.toScheme B S hS).obj T).Opens)
-          (hA : q.map p.value.val (IsLocalRing.closedPoint p.carrier) ∈ A) :
-          pointsMap B S hS _
-            (representableOpenSubobject B S hS T (U ⊔ V)).ι p.class ∈
-          Set.range (pointsMap B S hS
-            (representableOpenSubobject B S hS T A).toFunctor
-            (representableOpenSubobject B S hS T A).ι) := by
-        have hmem : p.value.val ∈ (representableOpenSubobject B S hS T A).obj
-            (Opposite.op p.siteObject) := by
-          rw [mem_representableOpenSubobject_iff]
-          rintro z ⟨t, rfl⟩
-          have ht : t = IsLocalRing.closedPoint p.carrier :=
-            (inferInstance : Subsingleton (PrimeSpectrum p.carrier)).elim _ _
-          rw [ht]
-          exact hA
-        let p' : FieldValuedPoint B S hS
-            (representableOpenSubobject B S hS T A).toFunctor :=
-          { carrier := p.carrier, contained := p.contained, toBase := p.toBase,
-            value := ⟨p.value.val, hmem⟩ }
-        exact ⟨p'.class, rfl⟩
-      exact hpt.imp (liftPoint U) (liftPoint V)
-  · exact Set.union_subset
-      (pointsRange_mono B S hS (representableOpenSubobject_mono B S hS T le_sup_left))
-      (pointsRange_mono B S hS (representableOpenSubobject_mono B S hS T le_sup_right))
-
-/-- An object of the site whose represented presheaf is quasi-compact has quasi-compact
-underlying scheme. -/
-theorem compactSpace_of_isQuasiCompactSpace_yonedaObj
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (hT : IsQuasiCompactSpace B S hS (yoneda.obj T)) :
-    CompactSpace ((BigFppfOver.toScheme B S hS).obj T) := by
-  rcases hT with ⟨U, p, hcompact, hsurj, hetale⟩
   let q := BigFppfOver.toScheme B S hS
-  let m : U ⟶ T := yoneda.preimage p
-  have hpm : yoneda.map m = p := yoneda.map_preimage p
-  have hm : Surjective (q.map m) :=
-    hsurj.property (𝟙 (yoneda.obj T)) (𝟙 (yoneda.obj U)) m (by
-      simpa [hpm] using (IsPullback.of_id_fst : IsPullback (𝟙 (yoneda.obj U))
-        (yoneda.map m) (yoneda.map m) (𝟙 (yoneda.obj T))))
-  refine ⟨?_⟩
-  rw [← Set.range_eq_univ.mpr hm.surj, ← Set.image_univ]
-  exact isCompact_univ.image (by fun_prop : Continuous (q.map m).base)
+  refine ⟨?_, fun h ↦ ?_⟩
+  · rintro ⟨g, rfl⟩ _ ⟨y, rfl⟩
+    have hy : q.map (g ≫ openSiteObjectHom B S hS T W) y = W.ι (q.map g y) := by
+      rw [Functor.map_comp, map_openSiteObjectHom]
+      exact Scheme.Hom.comp_apply _ _ _
+    exact hy ▸ (q.map g y : W).2
+  · have hf : Set.range (q.map f) ⊆ Set.range W.ι := by rwa [Scheme.Opens.range_ι]
+    let l : q.obj A ⟶ q.obj (openSiteObject B S hS T W) :=
+      IsOpenImmersion.lift (X := W.toScheme) W.ι (q.map f) hf
+    have hl : B.inclusion.preimage l ≫ (openSiteObjectHom B S hS T W).left = f.left :=
+      B.inclusion.map_injective (by
+        rw [Functor.map_comp, Functor.map_preimage]
+        exact (congrArg (l ≫ ·) (map_openSiteObjectHom B S hS T W)).trans
+          (IsOpenImmersion.lift_fac (X := W.toScheme) W.ι (q.map f) hf))
+    exact ⟨Over.homMk (B.inclusion.preimage l) (by
+      rw [← Over.w (openSiteObjectHom B S hS T W), reassoc_of% hl, Over.w f]),
+      Over.OverMorphism.ext hl⟩
 
-/-- The presheaf represented by an object of the site with quasi-compact underlying scheme is
-quasi-compact. -/
-alias isQuasiCompactSpace_yonedaObj_of_compactSpace := isQuasiCompact_yoneda_of_compact
+/-- The subspace given by the intersection of two open subschemes is the intersection of the
+subspaces. -/
+theorem representableOpenSubobject_inf (U V : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
+    representableOpenSubobject B S hS T (U ⊓ V) =
+      representableOpenSubobject B S hS T U ⊓ representableOpenSubobject B S hS T V := by
+  ext A f
+  exact (mem_representableOpenSubobject_iff B S hS T A.unop (U ⊓ V) f).trans
+    (Set.subset_inter_iff.trans ((mem_representableOpenSubobject_iff B S hS T A.unop U f).and
+      (mem_representableOpenSubobject_iff B S hS T A.unop V f)).symm)
 
-/-- The subfunctor cut out by an open with quasi-compact underlying scheme is quasi-compact. -/
+/-- The subspace given by the whole scheme is the whole space. -/
+theorem representableOpenSubobject_top : representableOpenSubobject B S hS T ⊤ = ⊤ :=
+  top_unique fun A f _ ↦
+    (mem_representableOpenSubobject_iff B S hS T A.unop ⊤ f).2 (Set.subset_univ _)
+
+/-- A point of the space `T` lies in the subspace given by the open subscheme `W` if and only if
+its image in the scheme `T` lies in `W`. -/
+theorem mem_range_pointsMap_representableOpenSubobject_iff
+    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) (x : points B S hS (yoneda.obj T)) :
+    x ∈ Set.range (pointsMap B S hS _ (representableOpenSubobject B S hS T W).ι) ↔
+      pointsToScheme B S hS T x ∈ W := by
+  constructor
+  · rintro ⟨y, rfl⟩
+    induction y using Quot.inductionOn with | h p =>
+    exact (mem_representableOpenSubobject_iff B S hS T p.siteObject W p.value.1).1 p.value.2
+      ⟨IsLocalRing.closedPoint p.carrier, rfl⟩
+  · induction x using Quot.inductionOn with | h p =>
+    intro hx
+    refine ⟨FieldValuedPoint.class B S hS _ ⟨p.carrier, p.contained, p.toBase, ⟨p.value,
+      (mem_representableOpenSubobject_iff B S hS T p.siteObject W p.value).2 ?_⟩⟩, rfl⟩
+    rintro _ ⟨z, rfl⟩
+    rwa [Subsingleton.elim (α := PrimeSpectrum p.carrier) z (IsLocalRing.closedPoint p.carrier)]
+
+/-- The subspace given by a quasi-compact open subscheme is quasi-compact. -/
 theorem representableOpenSubobject_isQuasiCompact
-    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (T : BigFppfOver B S hS)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens)
-    (hW : CompactSpace W.toScheme) :
-    IsQuasiCompactSpace B S hS
-      (representableOpenSubobject B S hS T W).toFunctor :=
+    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) (hW : CompactSpace W.toScheme) :
+    IsQuasiCompactSpace B S hS (representableOpenSubobject B S hS T W).toFunctor :=
   IsQuasiCompactSpace.of_iso B S hS
-    (isQuasiCompactSpace_yonedaObj_of_compactSpace B S hS (siteOpenObject B S hS T W) hW)
+    (isQuasiCompact_yoneda_of_compact B S hS (openSiteObject B S hS T W) hW)
     (representableOpenSubobjectIso B S hS T W)
 
-/-- An open of an étale object of the site over `X`, as an object of the spaces-étale site
-of `X`. -/
-noncomputable def openEtaleObject (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS)
-    (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.1) (hg : IsEtale B S hS g)
-    (W : ((BigFppfOver.toScheme B S hS).obj T).Opens) :
-    SpacesEtale B S hS X := by
-  let j := siteOpenObjectInclusion B S hS T W
-  let F := yoneda.obj (siteOpenObject B S hS T W)
-  have hj : IsOpenImmersion B S hS (yoneda.map j) :=
-    siteOpenObjectInclusion_isOpenImmersion B S hS T W
-  exact siteObjectOfEtaleMap B S hS X F
-    (isAlgebraicSpace_yoneda B S hS (siteOpenObject B S hS T W))
-    (yoneda.map j ≫ g)
-    (isEtale_comp B S hS
-      (etale_of_openImmersion B S hS (yoneda.map j) hj) hg)
+/-- The subspace given by an affine open subscheme is an affine space. -/
+theorem isAffineSpace_representableOpenSubobject {W : ((BigFppfOver.toScheme B S hS).obj T).Opens}
+    (hW : IsAffineOpen W) :
+    IsAffineSpace B S hS (representableOpenSubobject B S hS T W).toFunctor :=
+  ⟨openSiteObject B S hS T W, hW, ⟨(representableOpenSubobjectIso B S hS T W).symm⟩⟩
 
 end AlgebraicGeometry.Space
 

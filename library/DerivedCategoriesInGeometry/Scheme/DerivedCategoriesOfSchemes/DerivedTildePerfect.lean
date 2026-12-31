@@ -2,97 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedTildePerfect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.RestrictionToAnOpen
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfApproximations
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.PullbackOfQuasiIsomorphisms
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Pushforward
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.PullbackOnRingedSpaces
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfectRestriction.RestrictPushforward
+public import Preliminaries.CohomologyOnSites.KFlat.ResolutionsOnARingedSite
+public import Preliminaries.DerivedCategories.DerivableOfInverts
+public import Preliminaries.DerivedCategories.DerivedCategory.RightDerivedFunctorInjective.AcyclicResolutions
+public import Preliminaries.DerivedCategories.DerivedCategory.TriangleApproximation
+public import Preliminaries.DerivedCategories.MappingConeDegreewiseIso
+public import Preliminaries.DerivedCategories.StrictlyPerfectRestrictionOfLE
+public import Preliminaries.ModulesOnSites.Sheaf.FlatOpenRestriction
+public import Preliminaries.MoreOnAlgebra.HomotopyCategoryFiveLemma
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Module
+public import Preliminaries.MoreOnAlgebra.PseudoCoherentRelative.TildeConverse
+public import Preliminaries.SheavesOfModules.ExtensionByZero.Flat
+public import Preliminaries.SheavesOnSpaces.RingedSpace.ModuleFunctors
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.KoszulPushforward
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.PseudoCoherentTfae
+public import SchemeTheory.Schemes.QuasiCoherent.AffineTilde
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTildeTorAmplitude
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherentFrom.Affine
 public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PseudoCoherentAndFiniteTorDimension
-public import Preliminaries.MoreOnAlgebra.Perfect.Basic
 public import Preliminaries.MoreOnAlgebra.Perfect.ModelIndependence
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Perfect objects on an affine scheme
+# Perfect and pseudo-coherent objects on an affine scheme
 
-Let `X = Spec R` and let `M` be an object of `D(R)`. Its image `M̃` under derived sheafification,
-an object of `D(𝒪_X)`, is a perfect object of `D(𝒪_X)` exactly when `M` is a perfect object of
-`D(R)`.
+Let `R` be a commutative ring. An object of `D(R)` is pseudo-coherent, respectively perfect, if and
+only if the associated object of `D(𝒪_{Spec R})` is.
 
 ## Main results
 
-* `AlgebraicGeometry.isPerfect_tilde_iff` is **Stacks 08EB**: perfectness agrees on the two sides.
-* `AlgebraicGeometry.isPerfect_tildeComplex_iff` is the same statement read on a complex of
-  `R`-modules, which is the form the source states.
-* `AlgebraicGeometry.isPerfect_tilde_iff_of_model` is **Stacks 08EB again, at an arbitrary pair of
-  chosen derived categories** rather than at the standard model.
-
-## Implementation notes
-
-The proof is the composite the source describes: perfectness on a ringed space is
-pseudo-coherence together with locally finite Tor dimension (Stacks 08CQ,
-`DCAG.Cohomology.TorAmplitude.isPerfect_iff_isPseudoCoherent_and_locallyHasFiniteTorDimension`),
-perfectness over a ring is pseudo-coherence together with finite Tor dimension (Stacks 0658,
-`DCAG.Perfect.isPerfect_iff_pseudoCoherent_and_finiteTorDimension`), and the two halves
-match across derived sheafification by Stacks 08E7
-(`AlgebraicGeometry.RingedSpace.isPseudoCoherent_tilde_iff`) and Stacks 08E9
-(`AlgebraicGeometry.hasFiniteTorDimension_tilde_iff`).
-
-One step is not in the source's list of citations and is needed because the two sides quantify
-the Tor-amplitude interval differently. Stacks 08CQ asks for *locally* finite Tor dimension — a
-cover of the space together with an interval on each member — while Stacks 08E9 compares *finite*
-Tor dimension, one interval on the whole space. On `Spec R` the two agree, the space being
-quasi-compact: that is `locallyHasFiniteTorDimension_iff_hasFiniteTorDimension` of the namespace
-`AlgebraicGeometry.AffineRelativeTorAmplitude`.
-
-Stacks 08E7 is stated on a complex of `R`-modules, so
-`AlgebraicGeometry.isPseudoCoherent_mapDerivedCategory_tilde_iff` reads it on an object of `D(R)`
-by choosing a representing complex; both pseudo-coherence predicates are the existence of a
-representative of a prescribed shape, hence invariant under isomorphism, so nothing is lost.
-
-The proof is written in term mode rather than with `rw`. The category of `𝒪_{Spec R}`-modules has
-two spellings, `StrictlyPerfect.OXMod (Spec R).toRingedSpace` and `(Spec R).Modules`, which are
-equal only by `rfl`; instance search returns the `HasDerivedCategory` instance at the second while
-the statements of Stacks 08CQ and Stacks 08CI are at the first, and `rw` compares the two at
-`implicit` transparency and fails. Term-mode application checks them at default transparency,
-where they agree.
-
-The derived categories of the first three statements are the standard ones, as they already are for
-the Stacks 08E9 statements this composes; `HasDerivedCategory.standard` is seated as a local
-instance for that reason.
-
-**Why the tag is stated twice.** `HasDerivedCategory` carries the localization as data, so a
-statement at the standard model says nothing at any other model, and the standard model's morphisms
-live in `Type (u + 1)`. The direct sums that [Derived Categories, Tag 09SR] needs are indexed by
-the category's own morphism universe, and in `𝒪_X`-modules those do not exist at `u + 1`; so the
-compact-generation results of this chapter are stated at the locally small
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` instead, and Stacks 08EB as proved above is
-unusable there. `AlgebraicGeometry.isPerfect_tilde_iff_of_model` removes the pin by transport,
-using that both perfectness predicates are a condition on a representing *complex* — which mentions
-no derived category — together with an isomorphism, which is the only thing that has to travel
-(`Preliminaries.MoreOnAlgebra.Perfect.ModelIndependence`). It is placed in a second
-`AlgebraicGeometry`
-block so that the local attribute above does not capture it.
-
-Its sheaf-side instance is written into the statement with `@` rather than left to instance
-search. The two spellings `StrictlyPerfect.OXMod (Spec R).toRingedSpace` and `(Spec R).Modules` of
-the category of `𝒪_{Spec R}`-modules are definitionally equal, but
-`AlgebraicGeometry.Scheme.Modules` is a `def` rather than an abbreviation, so a single
-`[HasDerivedCategory (Spec R).Modules]` binder is found for
-`CategoryTheory.Functor.mapDerivedCategory` and *not* found for
-`DCAG.Cohomology.PerfectComplexes.IsPerfect`, whose binder is at the first spelling. Supplying
-the one binder to both uses makes a single model, rather than two unrelated ones, appear on the
-two sides of the equivalence.
+* `AlgebraicGeometry.isPseudoCoherent_mapDerivedCategory_tilde_iff`: pseudo-coherent objects.
+* `AlgebraicGeometry.isPerfect_tilde_iff`: perfect objects.
+* `AlgebraicGeometry.isPerfect_tilde_iff_of_model`: perfect objects, for any choice of the derived
+  categories.
 
 ## References
 
-* [Stacks Project, Lemma 36.10.7 (Tag 08EB)](https://stacks.math.columbia.edu/tag/08EB)
-* [Stacks Project, Lemma 36.10.2 (Tag 08E7)](https://stacks.math.columbia.edu/tag/08E7)
-* [Stacks Project, Lemma 36.10.4 (Tag 08E9)](https://stacks.math.columbia.edu/tag/08E9)
-* [Stacks Project, Lemma 20.49.5 (Tag 08CQ)](https://stacks.math.columbia.edu/tag/08CQ)
-* [Stacks Project, Lemma 15.76.2 (Tag 0658)](https://stacks.math.columbia.edu/tag/0658)
+* [Stacks Project, Tag 08EB](https://stacks.math.columbia.edu/tag/08EB)
+* [Stacks Project, Tag 08E7](https://stacks.math.columbia.edu/tag/08E7)
+* [Stacks Project, Tag 08E9](https://stacks.math.columbia.edu/tag/08E9)
 -/
 
 @[expose] public noncomputable section
@@ -110,16 +69,16 @@ variable {R : CommRingCat.{u}}
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Every object of a derived category of modules is isomorphic to a complex of modules. -/
+/-- Every object of `D(R)` is the class of a complex. -/
 private theorem exists_complex_iso [HasDerivedCategory.{_} (ModuleCat.{u} R)]
     (M : DerivedCategory (ModuleCat.{u} R)) :
     ∃ K : CochainComplex (ModuleCat.{u} R) ℤ, Nonempty (DerivedCategory.Q.obj K ≅ M) :=
   ⟨DerivedCategory.Q.objPreimage M, ⟨DerivedCategory.Q.objObjPreimageIso M⟩⟩
 
-/-- **Stacks 08E7 read on an object of `D(R)`.** An object `M` of `D(R)` is pseudo-coherent if and
-only if the object `M̃` of `D(𝒪_{Spec R})` is pseudo-coherent. -/
+/-- An object of `D(R)` is pseudo-coherent if and only if the associated object of `D(𝒪_{Spec R})`
+is ([Stacks, Tag 08E7]). -/
 theorem isPseudoCoherent_mapDerivedCategory_tilde_iff (M : DerivedCategory (ModuleCat.{u} R)) :
-    AlgebraicGeometry.RingedSpace.PseudoCoherence.IsPseudoCoherent
+    AlgebraicGeometry.RingedSpace.IsPseudoCoherent
         (X := (Spec R).toRingedSpace) ((tilde.functor R).mapDerivedCategory.obj M) ↔
       DCAG.PseudoCoherence.IsPseudoCoherent M := by
   obtain ⟨K, ⟨eK⟩⟩ := exists_complex_iso M
@@ -127,16 +86,11 @@ theorem isPseudoCoherent_mapDerivedCategory_tilde_iff (M : DerivedCategory (Modu
       DerivedCategory.Q.obj (tildeComplexMod K) :=
     (tilde.functor R).mapDerivedCategory.mapIso eK.symm ≪≫
       (tilde.functor R).mapDerivedCategoryFactors.app K
-  refine Iff.trans (DCAG.Cohomology.TorAmplitude.isPseudoCoherent_iff_isPseudoCoherent'
-      (X := (Spec R).toRingedSpace) ((tilde.functor R).mapDerivedCategory.obj M))
-    (Iff.trans ⟨fun h => h.of_iso eT, fun h => h.of_iso eT.symm⟩
-      (Iff.trans (AlgebraicGeometry.RingedSpace.isPseudoCoherent_tilde_iff (A := (R : Type u)) K)
-        ?_))
-  exact ⟨fun ⟨E, hE, ⟨e⟩⟩ => ⟨E, hE, ⟨e ≪≫ eK⟩⟩, fun ⟨E, hE, ⟨e⟩⟩ => ⟨E, hE, ⟨e ≪≫ eK.symm⟩⟩⟩
+  refine Iff.trans ⟨fun h ↦ h.of_iso eT, fun h ↦ h.of_iso eT.symm⟩
+    (Iff.trans (AlgebraicGeometry.RingedSpace.isPseudoCoherent_tilde_iff (A := (R : Type u)) K) ?_)
+  exact ⟨fun ⟨E, hE, ⟨e⟩⟩ ↦ ⟨E, hE, ⟨e ≪≫ eK⟩⟩, fun ⟨E, hE, ⟨e⟩⟩ ↦ ⟨E, hE, ⟨e ≪≫ eK.symm⟩⟩⟩
 
-/-- **Stacks 08EB.** Let `X = Spec R` be an affine scheme and let `M` be an object of `D(R)`. Then
-the associated object `M̃` of `D(𝒪_X)` is a perfect object of `D(𝒪_X)` if and only if `M` is a
-perfect object of `D(R)`. -/
+/-- An object of `D(R)` is perfect if and only if the associated object of `D(𝒪_{Spec R})` is. -/
 @[stacks 08EB]
 theorem isPerfect_tilde_iff (M : DerivedCategory (ModuleCat.{u} R)) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect
@@ -153,29 +107,25 @@ theorem isPerfect_tilde_iff (M : DerivedCategory (ModuleCat.{u} R)) :
           (Iff.trans (hasFiniteTorDimension_tilde_iff M)
             (Iff.trans
               (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ M)
-              (exists_congr fun a => exists_congr fun b =>
+              (exists_congr fun a ↦ exists_congr fun b ↦
                 hasTorAmplitudeCanonical_iff_hasFlatRepresentative _ M a b)))))
       (DCAG.Perfect.isPerfect_iff_pseudoCoherent_and_finiteTorDimension M).1.symm)
 
-/-- **Stacks 08EB on a complex of modules**, which is the form the source states: for a complex
-`M^•` of `R`-modules, the complex `M̃^•` of `𝒪_{Spec R}`-modules is a perfect object of
-`D(𝒪_{Spec R})` if and only if `M^•` is a perfect object of `D(R)`. -/
+/-- The class of a complex of `R`-modules is perfect if and only if that of the associated complex
+is. -/
 theorem isPerfect_tildeComplex_iff (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     DCAG.Cohomology.PerfectComplexes.IsPerfect
         (X := (Spec R).toRingedSpace) (DerivedCategory.Q.obj (tildeComplexMod M)) ↔
       DCAG.Perfect.IsPerfect (DerivedCategory.Q.obj M) := by
   have e := (tilde.functor R).mapDerivedCategoryFactors.app M
-  exact Iff.trans ⟨fun h => DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+  exact Iff.trans ⟨fun h ↦ DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
       (X := (Spec R).toRingedSpace) e.symm h,
-    fun h => DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
+    fun h ↦ DCAG.Cohomology.PerfectComplexTriangles.isPerfect_of_iso
       (X := (Spec R).toRingedSpace) e h⟩ (isPerfect_tilde_iff (DerivedCategory.Q.obj M))
 
 end AlgebraicGeometry
 
-/-! ### Stacks 08EB at an arbitrary pair of chosen derived categories
-
-The declarations above speak only about the standard model, whose morphisms live in
-`Type (u + 1)`. The statement below takes both models as free binders instead. -/
+/-! ### Any choice of the derived categories -/
 
 namespace AlgebraicGeometry
 
@@ -183,10 +133,8 @@ universe w w'
 
 variable {R : CommRingCat.{u}}
 
-/-- **Stacks 08EB at an arbitrary pair of chosen derived categories.** Let `X = Spec R` be an
-affine scheme and let `M` be an object of `D(R)`, for any chosen model of `D(R)` and any chosen
-model of `D(𝒪_X)`, with the two morphism universes unrelated. Then the associated object `M̃` of
-`D(𝒪_X)` is a perfect object of `D(𝒪_X)` if and only if `M` is a perfect object of `D(R)`. -/
+/-- For any choice of the derived categories, an object of `D(R)` is perfect if and only if the
+associated object of `D(𝒪_{Spec R})` is. -/
 @[stacks 08EB]
 theorem isPerfect_tilde_iff_of_model [HasDerivedCategory.{w} (ModuleCat.{u} R)]
     [hS : HasDerivedCategory.{w'} (Spec R).Modules] (M : DerivedCategory (ModuleCat.{u} R)) :

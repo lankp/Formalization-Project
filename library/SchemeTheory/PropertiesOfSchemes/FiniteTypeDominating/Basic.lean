@@ -2,49 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteTypeDominating/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import SchemeTheory.ConstructionsOfSchemes.RelativeSpecEssSurj.Basic
-public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence2.Full
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Full
 public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubalgebraJoin.Directedness
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Two finite type quasi-coherent algebra sheaves are dominated by a third
+# Two subalgebras of finite type lie in a third
 
-Let `X` be a scheme and let `A` be a quasi-coherent sheaf of commutative `𝒪_X`-algebras. Any two
-quasi-coherent algebra sheaves of finite type mapping to `A` both map compatibly to a single
-quasi-coherent algebra sheaf of finite type mapping to `A`, namely the pushed-forward structure
-sheaf of the fibre product of their relative spectra. Consequently the finite type quasi-coherent
-subalgebras of `A` form a filtered category, given the hypotheses `ImageIsQuasicoherent X` and
-`ImageIsLocallySurjective X`.
+Let `A` be a quasi-coherent sheaf of algebras on a scheme `X`.
 
 ## Main definitions
 
-* `relativeSpecOver` and `relativeSpecOverIso`: the relative spectrum of a quasi-coherent
-  algebra sheaf as an object over `X`, together with the identification of its pushed-forward
-  structure sheaf with the algebra sheaf itself.
-* `overHomOfSheafHom`: the morphism of schemes over `X` attached to a morphism of quasi-coherent
-  algebra sheaves.
-* `joinOver`, `joinProj₁`, `joinProj₂`, `joinLift`: the fibre product of two relative spectra
-  over `X`, its two projections, and the morphism into it induced by a pair of morphisms of
-  algebra sheaves into a common target.
+* `DCAG.AlgebraicGeometry.FiniteTypeDominating.relativeSpecOver`: the relative spectrum of `A`, over
+  `X`.
+* `DCAG.AlgebraicGeometry.FiniteTypeDominating.overHomOfSheafHom`: the morphism of relative spectra
+  given by a morphism of sheaves of algebras.
+* `DCAG.AlgebraicGeometry.FiniteTypeDominating.joinOver`: the fibre product of two relative spectra.
 
 ## Main results
 
-* `exists_dominating`: two quasi-coherent algebra sheaves of finite type mapping to a
-  quasi-coherent `A` are dominated by a quasi-coherent algebra sheaf of finite type mapping to `A`.
-* `exists_join`, `isFilteredOrEmpty`, `isFiltered`: any two finite type quasi-coherent
-  subalgebras of `A` are contained in a third, and these subalgebras form a filtered category.
+* `DCAG.AlgebraicGeometry.FiniteTypeDominating.exists_dominating`: two morphisms to `A` from
+  quasi-coherent sheaves of algebras of finite type factor through one from such a sheaf.
+* `DCAG.AlgebraicGeometry.FiniteTypeDominating.exists_join`: two quasi-coherent subalgebras of
+  finite type of `A` lie in a third.
 
 ## References
 
 * [Stacks Project, Tag 05JT](https://stacks.math.columbia.edu/tag/05JT)
-* [Stacks Project, Tag 01SA](https://stacks.math.columbia.edu/tag/01SA)
 -/
 
 @[expose] public noncomputable section
@@ -56,10 +46,7 @@ universe u
 
 namespace DCAG.AlgebraicGeometry.FiniteTypeDominating
 
-/-! ### Finite type algebra sheaves and `LocallyOfFiniteType` -/
-
-/-- If `g` is affine and locally of finite type, then the algebra sheaf `pushforwardAlgebra g` is
-of finite type. -/
+/-- The sheaf of algebras of an affine morphism that is locally of finite type is of finite type. -/
 @[ega "I 6.3.3" "more general", ega "IV 1.3.6" "more general"]
 theorem isFiniteType_pushforwardAlgebra {W X : Scheme.{u}} (g : W ⟶ X) [IsAffineHom g]
     [LocallyOfFiniteType g] : AlgebraSheaf.IsFiniteType (pushforwardAlgebra g) := by
@@ -69,7 +56,7 @@ theorem isFiniteType_pushforwardAlgebra {W X : Scheme.{u}} (g : W ⟶ X) [IsAffi
       ⟨g ⁻¹ᵁ U, hU.preimage g⟩ le_rfl
   rwa [Scheme.Hom.appLE_eq_app] at h
 
-/-- A restriction map between affine opens of a scheme is of finite type. -/
+/-- The restriction map between two affine opens of a scheme is of finite type. -/
 theorem finiteType_presheaf_map {W : Scheme.{u}} {U V : W.Opens} (hU : IsAffineOpen U)
     (hV : IsAffineOpen V) (e : V ≤ U) :
     RingHom.FiniteType (W.presheaf.map (homOfLE e).op).hom := by
@@ -79,8 +66,7 @@ theorem finiteType_presheaf_map {W : Scheme.{u}} {U V : W.Opens} (hU : IsAffineO
     Category.id_comp _
   rwa [h2] at h
 
-/-- An affine morphism `g` whose algebra sheaf `pushforwardAlgebra g` is of finite type is locally
-of finite type. -/
+/-- An affine morphism whose sheaf of algebras is of finite type is locally of finite type. -/
 theorem locallyOfFiniteType_of_isFiniteType_pushforwardAlgebra {W X : Scheme.{u}} (g : W ⟶ X)
     [IsAffineHom g] (h : AlgebraSheaf.IsFiniteType (pushforwardAlgebra g)) :
     LocallyOfFiniteType g := by
@@ -88,50 +74,42 @@ theorem locallyOfFiniteType_of_isFiniteType_pushforwardAlgebra {W X : Scheme.{u}
   intro U V e
   exact (finiteType_presheaf_map (U.2.preimage g) V.2 e).comp (h U.1 U.2)
 
-/-! ### The relative spectrum as an object over the base -/
-
 variable {X : Scheme.{u}}
 
-/-- The relative spectrum of a quasi-coherent algebra sheaf, as an object over `X`. -/
+/-- The relative spectrum of a quasi-coherent sheaf of algebras, as an object over `X`. -/
 @[sga "3 I 4.2" "partial"]
 def relativeSpecOver (A : AlgebraSheaf X) [AlgebraSheaf.IsQuasicoherent A] : Over X :=
   Over.mk (relativeSpecToBase A)
 
-/-- The structure morphism of `relativeSpecOver A` is affine. -/
+/-- The structure morphism of the relative spectrum is affine. -/
 instance isAffineHom_relativeSpecOver (A : AlgebraSheaf X)
     [AlgebraSheaf.IsQuasicoherent A] : IsAffineHom (relativeSpecOver A).hom :=
   isAffineHom_relativeSpecToBase A
 
-/-- The pushed-forward structure sheaf of the relative spectrum `relativeSpecOver A` is
-isomorphic to the algebra sheaf `A`. -/
+/-- The sheaf of algebras of the relative spectrum of `A` is isomorphic to `A`. -/
 def relativeSpecOverIso (A : AlgebraSheaf X) [AlgebraSheaf.IsQuasicoherent A] :
     pushforwardAlgebra (relativeSpecOver A).hom ≅ A :=
   pushforwardAlgebraIso A
 
-/-- **The relative spectrum of a finite type quasi-coherent algebra sheaf is locally of finite
-type over the base.** -/
+/-- The relative spectrum of a sheaf of algebras of finite type is locally of finite type. -/
 theorem locallyOfFiniteType_relativeSpecOver (A : AlgebraSheaf X)
     [AlgebraSheaf.IsQuasicoherent A] (hA : AlgebraSheaf.IsFiniteType A) :
     LocallyOfFiniteType (relativeSpecOver A).hom :=
   locallyOfFiniteType_of_isFiniteType_pushforwardAlgebra _
     (FiniteTypeSubalgebras.isFiniteType_of_iso (relativeSpecOverIso A).symm hA)
 
-/-- The morphism `relativeSpecOver A ⟶ relativeSpecOver S` of schemes over `X` attached to a
-morphism `s : S ⟶ A` of quasi-coherent algebra sheaves: the morphism over `X` inducing `s` on
-pushed-forward structure sheaves, up to `relativeSpecOverIso`. -/
+/-- The morphism of relative spectra given by a morphism of quasi-coherent sheaves of algebras. -/
 def overHomOfSheafHom {A S : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A]
     [AlgebraSheaf.IsQuasicoherent S] (s : S ⟶ A) :
     relativeSpecOver A ⟶ relativeSpecOver S :=
   overHomOfAlgebraHom ((relativeSpecOverIso S).hom ≫ s ≫ (relativeSpecOverIso A).inv)
 
-/-- `overHomOfSheafHom s` induces `s` back, up to the two identifications. -/
+/-- The morphism `overHomOfSheafHom s` gives back `s` on sheaves of algebras. -/
 theorem pushforwardAlgebraMap_overHomOfSheafHom {A S : AlgebraSheaf X}
     [AlgebraSheaf.IsQuasicoherent A] [AlgebraSheaf.IsQuasicoherent S] (s : S ⟶ A) :
     pushforwardAlgebraMap (overHomOfSheafHom s)
       = (relativeSpecOverIso S).hom ≫ s ≫ (relativeSpecOverIso A).inv :=
   pushforwardAlgebraMap_overHomOfAlgebraHom _
-
-/-! ### The fibre product of two relative spectra -/
 
 variable (S T : AlgebraSheaf X) [AlgebraSheaf.IsQuasicoherent S] [AlgebraSheaf.IsQuasicoherent T]
 
@@ -140,7 +118,7 @@ def joinOver : Over X :=
   Over.mk (pullback.fst (relativeSpecOver S).hom (relativeSpecOver T).hom ≫
     (relativeSpecOver S).hom)
 
-/-- The structure morphism of the fibre product `joinOver S T` is affine. -/
+/-- The structure morphism of `joinOver S T` is affine. -/
 instance isAffineHom_joinOver : IsAffineHom (joinOver S T).hom :=
   haveI : IsAffineHom (pullback.fst (relativeSpecOver S).hom (relativeSpecOver T).hom) :=
     isAffineHom_isStableUnderBaseChange.of_isPullback
@@ -149,8 +127,7 @@ instance isAffineHom_joinOver : IsAffineHom (joinOver S T).hom :=
   inferInstanceAs (IsAffineHom (pullback.fst (relativeSpecOver S).hom (relativeSpecOver T).hom ≫
     (relativeSpecOver S).hom))
 
-/-- If `S` and `T` are of finite type, the structure morphism of the fibre product
-`joinOver S T` is locally of finite type. -/
+/-- If `S` and `T` are of finite type, then `joinOver S T` is locally of finite type. -/
 theorem locallyOfFiniteType_joinOver (hS : AlgebraSheaf.IsFiniteType S)
     (hT : AlgebraSheaf.IsFiniteType T) : LocallyOfFiniteType (joinOver S T).hom :=
   have := locallyOfFiniteType_relativeSpecOver S hS
@@ -158,18 +135,18 @@ theorem locallyOfFiniteType_joinOver (hS : AlgebraSheaf.IsFiniteType S)
   inferInstanceAs (LocallyOfFiniteType
     (pullback.fst (relativeSpecOver S).hom (relativeSpecOver T).hom ≫ (relativeSpecOver S).hom))
 
-/-- The first projection of the fibre product, as a morphism over `X`. -/
+/-- The first projection of `joinOver S T`. -/
 def joinProj₁ : joinOver S T ⟶ relativeSpecOver S :=
   Over.homMk (pullback.fst _ _) rfl
 
-/-- The second projection of the fibre product, as a morphism over `X`. -/
+/-- The second projection of `joinOver S T`. -/
 def joinProj₂ : joinOver S T ⟶ relativeSpecOver T :=
   Over.homMk (pullback.snd _ _) pullback.condition.symm
 
 variable {S T}
 
-/-- **The morphism into the fibre product induced by a pair of morphisms of algebra sheaves into
-a common quasi-coherent target.** -/
+/-- The morphism from the relative spectrum of `A` to `joinOver S T` given by morphisms `S ⟶ A` and
+`T ⟶ A`. -/
 def joinLift {A : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A] (s : S ⟶ A) (t : T ⟶ A) :
     relativeSpecOver A ⟶ joinOver S T :=
   Over.homMk
@@ -182,24 +159,20 @@ def joinLift {A : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A] (s : S ⟶ A)
       rw [← Category.assoc, pullback.lift_fst]
       exact Over.w (overHomOfSheafHom s))
 
-/-- `joinLift` followed by the first projection is the morphism attached to `s`. -/
+/-- The composite of `joinLift s t` and the first projection is the morphism given by `s`. -/
 theorem joinLift_proj₁ {A : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A] (s : S ⟶ A)
     (t : T ⟶ A) : joinLift s t ≫ joinProj₁ S T = overHomOfSheafHom s := by
   ext
   exact pullback.lift_fst _ _ _
 
-/-- `joinLift` followed by the second projection is the morphism attached to `t`. -/
+/-- The composite of `joinLift s t` and the second projection is the morphism given by `t`. -/
 theorem joinLift_proj₂ {A : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A] (s : S ⟶ A)
     (t : T ⟶ A) : joinLift s t ≫ joinProj₂ S T = overHomOfSheafHom t := by
   ext
   exact pullback.lift_snd _ _ _
 
-/-! ### The domination -/
-
-/-- **The factorisation, one side at a time.**  If a morphism `q` out of an object `OW` over `X`
-is cut out of `overHomOfSheafHom s` by a morphism `lam` into `OW`, then the morphism of algebra
-sheaves `S ⟶ pushforwardAlgebra OW.hom` attached to `q` composed with the one attached to `lam`
-recovers `s`. -/
+/-- If the morphism of relative spectra given by `s : S ⟶ A` factors through `OW` over `X`, then `s`
+factors through the sheaf of algebras of `OW`. -/
 theorem comp_eq_of_factor {A S : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A]
     [AlgebraSheaf.IsQuasicoherent S] (s : S ⟶ A) {OW : Over X} (q : OW ⟶ relativeSpecOver S)
     (lam : relativeSpecOver A ⟶ OW) (hl : lam ≫ q = overHomOfSheafHom s) :
@@ -211,8 +184,8 @@ theorem comp_eq_of_factor {A S : AlgebraSheaf X} [AlgebraSheaf.IsQuasicoherent A
   rw [Category.assoc, ← Category.assoc (pushforwardAlgebraMap q), key]
   simp
 
-/-- The pushed-forward structure sheaf of `joinOver S T` is quasi-coherent, and of finite type if
-`S` and `T` are. -/
+/-- The sheaf of algebras of `joinOver S T` is quasi-coherent and of finite type if `S` and `T` are
+of finite type. -/
 private theorem isQuasicoherent_and_isFiniteType_pushforwardAlgebra_joinOver
     (hS : AlgebraSheaf.IsFiniteType S) (hT : AlgebraSheaf.IsFiniteType T) :
     AlgebraSheaf.IsQuasicoherent (pushforwardAlgebra (joinOver S T).hom) ∧
@@ -220,10 +193,8 @@ private theorem isQuasicoherent_and_isFiniteType_pushforwardAlgebra_joinOver
   have := locallyOfFiniteType_joinOver S T hS hT
   ⟨isQuasicoherent_pushforwardAlgebra _, isFiniteType_pushforwardAlgebra _⟩
 
-/-- **Two quasi-coherent algebra sheaves of finite type mapping to a quasi-coherent algebra sheaf
-`A` are dominated by a quasi-coherent algebra sheaf of finite type mapping to `A`.** The
-dominating object is the pushed-forward structure sheaf of the fibre product of the relative
-spectra of `S` and `T`. -/
+/-- Two morphisms `S ⟶ A` and `T ⟶ A` of quasi-coherent sheaves of algebras, with `S` and `T` of
+finite type, factor through a morphism `C ⟶ A` with `C` quasi-coherent of finite type. -/
 theorem exists_dominating (A S T : AlgebraSheaf X) (s : S ⟶ A) (t : T ⟶ A)
     (hA : AlgebraSheaf.IsQuasicoherent A)
     (hS : AlgebraSheaf.IsQuasicoherent S) (hSft : AlgebraSheaf.IsFiniteType S)
@@ -236,34 +207,19 @@ theorem exists_dominating (A S T : AlgebraSheaf X) (s : S ⟶ A) (t : T ⟶ A)
   · exact ⟨_, comp_eq_of_factor s _ _ (joinLift_proj₁ s t)⟩
   · exact ⟨_, comp_eq_of_factor t _ _ (joinLift_proj₂ s t)⟩
 
-/-! ### Directedness -/
-
-/-- **Any two finite type quasi-coherent subalgebras of a quasi-coherent algebra sheaf `A` are
-contained in a third**, given the hypotheses `ImageIsQuasicoherent X` and
-`ImageIsLocallySurjective X`. -/
-theorem exists_join (h₁ : FiniteTypeSubalgebras.ImageIsQuasicoherent X)
-    (h₂ : FiniteTypeSubalgebras.ImageIsLocallySurjective X) (A : AlgebraSheaf X)
+/-- Two quasi-coherent subalgebras of finite type of a quasi-coherent sheaf of algebras lie in a
+third. -/
+theorem exists_join (A : AlgebraSheaf X)
     (hA : AlgebraSheaf.IsQuasicoherent A)
     (B C : FiniteTypeSubalgebras.FiniteTypeSubalgebra A) :
     ∃ D : FiniteTypeSubalgebras.FiniteTypeSubalgebra A, B.obj ≤ D.obj ∧ C.obj ≤ D.obj := by
   obtain ⟨E, c, hEqc, hEft, ⟨u, hu⟩, ⟨v, hv⟩⟩ :=
     exists_dominating A _ _ B.obj.arrow C.obj.arrow hA B.property.1 B.property.2
       C.property.1 C.property.2
-  refine ⟨FiniteTypeSubalgebras.ofImage h₁ h₂ c hEqc hA hEft, ?_, ?_⟩
+  refine ⟨FiniteTypeSubalgebras.ofImage c hEqc hA hEft, ?_, ?_⟩
   · exact Subobject.le_mk_of_comm (u ≫ factorThruImage c)
       (by rw [Category.assoc, image.fac, hu])
   · exact Subobject.le_mk_of_comm (v ≫ factorThruImage c)
       (by rw [Category.assoc, image.fac, hv])
 
-/-- **The finite type quasi-coherent subalgebras of a quasi-coherent algebra sheaf form a filtered
-category**, given the hypotheses `ImageIsQuasicoherent X` and `ImageIsLocallySurjective X`. -/
-theorem isFiltered (h₁ : FiniteTypeSubalgebras.ImageIsQuasicoherent X)
-    (h₂ : FiniteTypeSubalgebras.ImageIsLocallySurjective X) (A : AlgebraSheaf X)
-    (hA : AlgebraSheaf.IsQuasicoherent A) :
-    IsFiltered (FiniteTypeSubalgebras.FiniteTypeSubalgebra A) :=
-  FiniteTypeSubalgebras.isFiltered_of_exists_join A
-    (FiniteTypeSubalgebras.nonempty_finiteTypeSubalgebra h₁ h₂ A hA) (exists_join h₁ h₂ A hA)
-
 end DCAG.AlgebraicGeometry.FiniteTypeDominating
-
-end

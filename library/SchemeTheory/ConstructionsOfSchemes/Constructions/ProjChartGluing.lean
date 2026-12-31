@@ -2,46 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjChartGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.MorphismToProjRatios
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjSectionsUniqueness
 public import SchemeTheory.PropertiesOfSchemes.SectionExtension.Basic
 public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
 # The preimages of the standard opens under the glued morphism into `Proj`
 
-Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, `d > 0`, and let
-`U_d = ⋃_{f ∈ 𝒜 d} D₊(f) ⊆ X`. Let `Y` be a scheme, `L` an invertible `𝒪_Y`-module and
-`ψ : A^{(d)} → Γ_*(Y, L)` a graded map, given as
-`DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections`. For `f ∈ 𝒜 d` with `s = ψ(f)`
-there is a chart `Y_s ⟶ D₊(f) ⊆ U_d`. This file proves that a morphism `φ : Y ⟶ U_d` that
-restricts to these charts on a family of opens covering `Y` satisfies
-
-  `φ ⁻¹ᵁ D₊(e) = Y_{ψ(e)}` for every `e ∈ 𝒜 d`,
-
-and computes the effect on sections of a morphism that restricts to a chart.
+Let `A = ⨁_{n ≥ 0} 𝒜 n` be a graded ring, `X = Proj(A)`, `d > 0`, and let `U_d = ⋃_{f ∈ 𝒜 d} D₊(f) ⊆
+X`. Let `Y` be a scheme, `L` an invertible `𝒪_Y`-module and `ψ : A^{(d)} → Γ_*(Y, L)` a graded map.
+A morphism `φ : Y ⟶ U_d` that restricts to the charts `Y_{ψ(f)} ⟶ D₊(f)` on a family of opens
+covering `Y` satisfies `φ ⁻¹ᵁ D₊(e) = Y_{ψ(e)}` for every `e ∈ 𝒜 d`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjChartGluing.chartToProj_preimage_basicOpen`: the preimage of
-  `D₊(g)` under a chart is the basic open of the value of the chart's ring map on the fraction
-  `g^d/f^d`, Mathlib's `HomogeneousLocalization.Away.isLocalizationElem`.
-* `DCAG.AlgebraicGeometry.ProjChartGluing.lift_isLocalizationElem`: that value, read off the
-  degreewise data as `c_d(g^d)`.
+* `DCAG.AlgebraicGeometry.ProjChartGluing.chartToProj_preimage_basicOpen`: Let `f` and `g` be
+  homogeneous of the same positive degree `d`. The inverse image of `D₊(g)` under the chart `U ⟶
+  Proj A` of a family of homogeneous ratios for `f` is the basic open of the value of the induced
+  ring map on `g^d/f^d`.
+* `DCAG.AlgebraicGeometry.ProjChartGluing.lift_isLocalizationElem`: The value of the induced ring
+  map on the fraction `g^d/f^d` is `c_d (g^d)`.
 * `DCAG.AlgebraicGeometry.ProjChartGluing.appLE_eq_lift` and
-  `DCAG.AlgebraicGeometry.ProjChartGluing.appLE_awayToSection`: a morphism that restricts to the
-  chart induces, on `Γ(Proj A, D₊(f))`, the chart's ring map `A_{(f)} →+* Γ(X, U)`, read through
-  `AlgebraicGeometry.Proj.basicOpenIsoAway`; evaluated on the section of a fraction `a/f^n` it is
-  the value of that ring map there.
-* `DCAG.AlgebraicGeometry.ProjChartGluing.nonvanishingOpen_pow_eq`: `Y_{s^n} = Y_s` for `n > 0`.
-* `DCAG.AlgebraicGeometry.ProjChartGluing.chartToProj_preimage_basicOpen_eq_inf`: the preimage
-  of `D₊(g)` under the chart of `f` over `W` is `Y_{ψ(g)} ⊓ W`.
-* `DCAG.AlgebraicGeometry.ProjChartGluing.preimage_basicOpen_eq_nonvanishingOpen`:
-  `φ ⁻¹ᵁ D₊(e) = Y_{ψ(e)}`.
+  `DCAG.AlgebraicGeometry.ProjChartGluing.appLE_awayToSection`: a morphism that restricts to a chart
+  induces the ring map `A_{(f)} →+* Γ(X, U)` of the chart.
+* `DCAG.AlgebraicGeometry.ProjChartGluing.nonvanishingOpen_pow_eq`: The nonvanishing open of a
+  positive power `ψ(f^n)` of the section `ψ(f)` is that of `ψ(f)` itself.
+* `DCAG.AlgebraicGeometry.ProjChartGluing.chartToProj_preimage_basicOpen_eq_inf`: The inverse image
+  of the standard open `D₊(g)` under the chart of `f` over `W` is `Y_{ψ(g)} ⊓ W`.
+* `DCAG.AlgebraicGeometry.ProjChartGluing.preimage_basicOpen_eq_nonvanishingOpen`: Let `φ : Y ⟶ U_d`
+  restrict, on each member `W g` of a family of opens covering `Y` with `W g ⊆ Y_{ψ(g)}`, to the
+  chart of `g` there. Then `φ ⁻¹ᵁ D₊(e) = Y_{ψ(e)}` for every `e ∈ 𝒜 d`.
 
 ## References
 
@@ -81,9 +76,9 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
   {𝒜 : ℕ → σ} [GradedRing 𝒜] {d : ℕ} {f : A} {hf : f ∈ 𝒜 d}
   {X : Scheme.{u}} {U : X.Opens}
 
-/-- For `f` and `g` homogeneous of the same positive degree `d`, the preimage of the standard open
-`D₊(g)` under the chart `U ⟶ Proj A` attached to a family of homogeneous ratios for `f` is the
-basic open of the value of the induced ring map on the fraction `g^d/f^d`. -/
+/-- Let `f` and `g` be homogeneous of the same positive degree `d`. The inverse image of `D₊(g)`
+under the chart `U ⟶ Proj A` of a family of homogeneous ratios for `f` is the basic open of the
+value of the induced ring map on `g^d/f^d`. -/
 theorem chartToProj_preimage_basicOpen (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d)
     {g : A} (hg : g ∈ 𝒜 d) :
     R.chartToProj hd ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 g =
@@ -95,18 +90,16 @@ theorem chartToProj_preimage_basicOpen (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U
   exact (Scheme.Hom.comp_preimage _ _ _).trans
     (Scheme.Opens.toSpecΓ_preimage_basicOpen U (R.lift hd (Away.isLocalizationElem hf hg)))
 
-/-- The value of the induced ring map on the fraction `g^d/f^d` is the degreewise datum `c_d`
-evaluated on `g^d`. -/
+/-- The value of the induced ring map on the fraction `g^d/f^d` is `c_d (g^d)`. -/
 theorem lift_isLocalizationElem (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d)
     {g : A} (hg : g ∈ 𝒜 d) :
     R.lift hd (Away.isLocalizationElem hf hg) =
       R.toFun d ⟨g ^ d, HomogeneousRatios.pow_mem hg d⟩ :=
   R.lift_mk hd d (g ^ d) _ _ rfl
 
-/-- If a morphism `Φ : X ⟶ Proj A` restricts on `U` to the chart attached to a family of
-homogeneous ratios, then the ring map `Γ(Proj A, D₊(f)) ⟶ Γ(X, U)` it induces is the chart's ring
-map `A_{(f)} →+* Γ(X, U)`, read through the identification
-`AlgebraicGeometry.Proj.basicOpenIsoAway` of `A_{(f)}` with `Γ(Proj A, D₊(f))`. -/
+/-- If a morphism `Φ : X ⟶ Proj A` restricts on `U` to the chart of a family of homogeneous ratios,
+then the ring map `Γ(Proj A, D₊(f)) ⟶ Γ(X, U)` is that of the chart, under
+`AlgebraicGeometry.Proj.basicOpenIsoAway`. -/
 theorem appLE_eq_lift (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d) {Φ : X ⟶ Proj 𝒜}
     (hΦ : U.ι ≫ Φ = R.chartToProj hd) (hle : U ≤ Φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f) :
     Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 f) U hle =
@@ -137,18 +130,11 @@ theorem appLE_eq_lift (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d) {
       (AlgebraicGeometry.Proj.basicOpenIsoAway 𝒜 f hf hd).inv ≫
         CommRingCat.ofHom (R.lift hd) ≫ U.topIso.inv :=
     (Iso.eq_inv_comp _).mpr (by rwa [AlgebraicGeometry.Proj.basicOpenIsoAway_hom])
-  have h5 : Φ.appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 f) U hle =
-      (AlgebraicGeometry.Proj.basicOpen 𝒜 f).topIso.inv ≫ (R.chart hd).appTop ≫
-        U.topIso.hom := by
-    rw [h2]
-    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-  rw [h5, ← Category.assoc, h4]
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  rw [← cancel_mono U.topIso.inv, Category.assoc, ← h4, h2, Iso.inv_hom_id_assoc]
 
-/-- If a morphism `Φ : X ⟶ Proj A` restricts on `U` to the chart attached to a family of
-homogeneous ratios, then the value of the induced ring map `Γ(Proj A, D₊(f)) ⟶ Γ(X, U)` on the
-section `AlgebraicGeometry.Proj.awayToSection` of a fraction `a/f^n` is the value of the chart's
-ring map on that fraction. -/
+/-- If a morphism `Φ : X ⟶ Proj A` restricts on `U` to the chart of a family of homogeneous ratios,
+then it sends the section of a fraction `a/f^n` to the value of the ring map of the chart on this
+fraction. -/
 theorem appLE_awayToSection (R : HomogeneousRatios 𝒜 hf ↥Γ(X, U)) (hd : 0 < d) {Φ : X ⟶ Proj 𝒜}
     (hΦ : U.ι ≫ Φ = R.chartToProj hd) (hle : U ≤ Φ ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 f)
     (u : Away 𝒜 f) :
@@ -194,8 +180,8 @@ theorem lift_isLocalizationElem_eq_ratio {g : A} (hg : g ∈ 𝒜 d) :
   rw [lift_isLocalizationElem _ hd hg]
   exact congrArg (ψ.ratio hf hW d) (ψ.toFun_eq_pow hg d _ rfl)
 
-/-- The preimage of the standard open `D₊(g)` under the chart of `f` over `W` is
-`Y_{ψ(g)} ⊓ W`. -/
+/-- The inverse image of the standard open `D₊(g)` under the chart of `f` over `W` is `Y_{ψ(g)} ⊓
+W`. -/
 theorem chartToProj_preimage_basicOpen_eq_inf {g : A} (hg : g ∈ 𝒜 d) :
     (ψ.homogeneousRatios hf hW).chartToProj hd ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 g =
       W.ι ⁻¹ᵁ (nonvanishingOpen Y (tensorPow L 1) (ψ.pow hg 1) ⊓ W) := by
@@ -254,5 +240,3 @@ theorem preimage_basicOpen_eq_nonvanishingOpen (hd : 0 < d) (ψ : VeroneseSectio
 end Glued
 
 end DCAG.AlgebraicGeometry.ProjChartGluing
-
-end

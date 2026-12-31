@@ -2,69 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/MateOfUnitSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
-# Recognising a mate from the square it makes with the two units
+# Recognising a mate by the units
 
-Let `adj₁ : L₁ ⊣ R₁` and `adj₂ : L₂ ⊣ R₂` be adjunctions and let
-
-```
-      L₁                  R₁
-   C --→ D             C ←-- D
- G ↓  ↗  ↓ H         G ↓  ↘  ↓ H
-   E --→ F             E ←-- F
-      L₂                  R₂
-```
-
-be a 2-square `α : G ⋙ L₂ ⟶ L₁ ⋙ H` together with a candidate `β : R₁ ⋙ G ⟶ H ⋙ R₂` for its
-mate.  `CategoryTheory.mateEquiv` identifies the two kinds of square, and
-`CategoryTheory.mateEquiv_counit` computes the adjoint transpose of a mate; a candidate is
-therefore recognised as the mate as soon as the *counit* identity holds.
-
-This file provides the recognition criterion in terms of the two **units** instead: if
-
-`adj₂.unit.app (G.obj c) ≫ R₂.map (α.app c) = G.map (adj₁.unit.app c) ≫ β.app (L₁.obj c)`
-
-for every object `c`, then `β` is the mate of `α`.  Granting that, the counit identity comes out
-as a conclusion rather than as a hypothesis.
-
-## Main results
-
-* `CategoryTheory.mateEquiv_eq_of_unit` and `CategoryTheory.mateEquiv_symm_eq_of_unit`: the
-  recognition criterion, in both directions of `CategoryTheory.mateEquiv`.
-* `CategoryTheory.map_counit_comp_of_unit`: **the counit identity, deduced from the unit
-  identity.**  The transpose `L₂.map (β.app d) ≫ adj₂.counit.app _` of a component of `β` is the
-  component `α.app (R₁.obj d)` of `α` followed by the image `H.map (adj₁.counit.app d)` of the
-  counit of `adj₁`.
-* `CategoryTheory.unit_square_iff_transpose`: **the unit identity with the unit of `adj₂`
-  removed.**  Transposing both sides across `adj₂` leaves `α.app c` on the left, so the identity
-  is equivalent to one mentioning only `α`, the unit of `adj₁`, `β` and the *counit* of `adj₂`.
-* `CategoryTheory.unit_square_of_iso` and `CategoryTheory.unit_square_of_representatives`:
-  **the unit identity transports along an isomorphism of the object it is stated at**, and
-  therefore holds everywhere as soon as it holds at a family of objects every object is
-  isomorphic to one of.  Both of its sides are components of a natural transformation
-  `G ⟶ L₁ ⋙ H ⋙ R₂`, so this is naturality on both sides together with the transfer of an
-  equation along an isomorphism.
-
-## Implementation notes
-
-The units of two adjunctions are often computable where the counits are not: a left adjoint
-built as a composite of a sectionwise construction with a sheafification has a unit which is
-read off on sections, while its counit is only characterised by a universal property.  The
-criterion here is what lets such an adjunction be fed to the mates correspondence.
-
-The proof is the triangle identity of `adj₁` together with the naturality of `β`: the adjoint
-transpose of `α.app (R₁.obj d) ≫ H.map (adj₁.counit.app d)` is `adj₂.unit` followed by `R₂` of
-that composite, which the unit identity rewrites into `G.map (adj₁.unit.app (R₁.obj d))`
-followed by `β.app (L₁.obj (R₁.obj d)) ≫ R₂.map (H.map (adj₁.counit.app d))`; naturality of `β`
-turns the latter into `G.map (R₁.map (adj₁.counit.app d)) ≫ β.app d`, and the triangle identity
-collapses the two images under `G` to the identity.
--/
+For adjunctions `L₁ ⊣ R₁` and `L₂ ⊣ R₂`, a 2-cell `β : R₁ ⋙ G ⟶ H ⋙ R₂` is the mate of
+`α : G ⋙ L₂ ⟶ L₁ ⋙ H` if `α` and `β` make the square of the two units commute. -/
 
 @[expose] public section
 
@@ -79,14 +28,14 @@ variable [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E] [Category.{
 variable {G G' : C ⥤ E} {H H' : D ⥤ F} {L₁ : C ⥤ D} {R₁ : D ⥤ C} {L₂ : E ⥤ F} {R₂ : F ⥤ E}
 variable (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
 
-/-- **A 2-square whose unit square commutes is the mate.**  If `α : G ⋙ L₂ ⟶ L₁ ⋙ H` and
+/-- If `α : G ⋙ L₂ ⟶ L₁ ⋙ H` and
 `β : R₁ ⋙ G ⟶ H ⋙ R₂` satisfy the square made by the units of the two adjunctions, then `β` is
 the mate of `α`. -/
 theorem mateEquiv_eq_of_unit (α : TwoSquare G L₁ L₂ H) (β : TwoSquare R₁ H G R₂)
     (h : ∀ c : C, adj₂.unit.app (G.obj c) ≫ R₂.map (α.app c) =
       G.map (adj₁.unit.app c) ≫ β.app (L₁.obj c)) :
     mateEquiv adj₁ adj₂ α = β := by
-  refine NatTrans.ext (funext fun d => ?_)
+  refine NatTrans.ext (funext fun d ↦ ?_)
   have key : adj₂.unit.app (G.obj (R₁.obj d)) ≫
       R₂.map (α.app (R₁.obj d) ≫ H.map (adj₁.counit.app d)) = β.app d := by
     rw [Functor.map_comp, ← assoc, h (R₁.obj d), assoc]

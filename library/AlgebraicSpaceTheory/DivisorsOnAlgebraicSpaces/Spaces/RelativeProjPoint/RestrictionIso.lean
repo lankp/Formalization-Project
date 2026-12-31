@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/RestrictionIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
@@ -10,20 +10,15 @@ public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProj
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeProjPoint.ZariskiReadingAdjunction
 
 /-!
-# The comparison of restricted algebras is an isomorphism
+# The comparison of the algebras at scheme points is an isomorphism
 
-In Situation 0849, for a morphism `τ : T' ⟶ T` of test objects and scheme points `f` of `X` at `T`
-and `f' = f ∘ τ` at `T'`, the comparison `τ^*(f^*𝒜) ⟶ f'^*𝒜` of
-`AlgebraicGeometry.Space.pointComparison` is an isomorphism in every degree as soon as the pieces
-of `𝒜` are quasi-coherent.
+Let `𝒜` be a quasi-coherent graded algebra on an algebraic space `X`, `f : T ⟶ X` a point and
+`τ : T' ⟶ T` a morphism of schemes.  Then `τ^*(f^*𝒜) ⟶ (f ∘ τ)^*𝒜` is an isomorphism.
 
-The comparison is the transpose along `τ^* ⊣ τ_*` of the restriction map, which is the Zariski
-reading of the étale restriction map followed by the identification of the Zariski reading of a
-direct image.  By `CategoryTheory.Adjunction.isIso_homEquiv_symm_map_comp` such a transpose is an
-isomorphism once the transpose of the étale restriction map is — it is the comparison of inverse
-images, `AlgebraicGeometry.Space.isIso_homEquiv_symm_gradedPullRestrictionApp` — and the unit and
-counit of the adjunction between the Zariski reading and the associated-module functor of
-Stacks 03DU are invertible at the quasi-coherent modules involved.
+## Main definitions
+
+* `AlgebraicGeometry.Space.zariskiDirectImageNatTrans`: direct images commute with the restriction
+  to the Zariski opens.
 
 ## Main results
 
@@ -31,8 +26,7 @@ Stacks 03DU are invertible at the quasi-coherent modules involved.
 
 ## References
 
-* [Stacks Project, Tag 03DU](https://stacks.math.columbia.edu/tag/03DU)
-* [Stacks Project, Tag 084B](https://stacks.math.columbia.edu/tag/084B)
+* [Stacks Project, Tag 084A](https://stacks.math.columbia.edu/tag/084A)
 -/
 
 @[expose] public noncomputable section
@@ -47,8 +41,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 open DCAG.AlgebraicGeometry.RelativeProjQcohSheaf (ringedSpaceHom)
 
-/-- The identification of sections of a direct image over Zariski opens, as a natural
-transformation of functors of sheaves of modules. -/
+/-- The direct image of modules along `τ` commutes with the restriction to the Zariski opens. -/
 def zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
     (testToposHom τ).pushforwardModules ⋙
         SheafOfModules.pushforward (selfOpensStructureMap B S hS T) ⟶
@@ -56,16 +49,16 @@ def zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
         DCAG.RingedSpace.pushforwardFunctor
             (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ)) where
   app M := zariskiDirectImageModuleHom τ M
-  naturality _ _ g := SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun O =>
-    ModuleCat.hom_ext (LinearMap.ext fun x =>
+  naturality _ _ g := SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun O ↦
+    ModuleCat.hom_ext (LinearMap.ext fun x ↦
       directImageSelfOpensSection_map τ O.unop ((Sheaf.moduleSheafFunctor (testRing T')).map g) x))
 
-/-- The identification of sections is a natural isomorphism. -/
+/-- The transformation `zariskiDirectImageNatTrans` is an isomorphism. -/
 instance isIso_zariskiDirectImageNatTrans {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) :
     IsIso (zariskiDirectImageNatTrans τ) :=
-  @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun M => isIso_zariskiDirectImageModuleHom τ M
+  @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun M ↦ isIso_zariskiDirectImageModuleHom τ M
 
-/-- The pieces of a pulled-back quasi-coherent algebra are quasi-coherent. -/
+/-- The pieces of the pullback of a quasi-coherent graded algebra are quasi-coherent. -/
 theorem isQuasicoherentOnSite_etalePointAlgebra_piece
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite) {T : BigFppfOver B S hS}
@@ -73,7 +66,7 @@ theorem isQuasicoherentOnSite_etalePointAlgebra_piece
     ((etalePointAlgebra A T f).piece n).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (pointHom f) _ (hA n)
 
-/-- The transpose along `τ^* ⊣ τ_*` of the restriction map is invertible in every degree. -/
+/-- The transpose of the restriction map along `τ^* ⊣ τ_*` is an isomorphism in each degree. -/
 theorem isIso_pointRestriction_transpose
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
@@ -108,7 +101,7 @@ theorem isIso_pointRestriction_transpose
     (gradedPullRestrictionApp (representedSpaceMap B S hS τ) (pointHom f) (pointHom f')
         (pointHom_comp τ hf) A n) hc hu hθ
 
-/-- **The comparison of restricted algebras is an isomorphism in every degree.** -/
+/-- The comparison `τ^*(f^*𝒜) ⟶ f'^*𝒜` is an isomorphism in each degree. -/
 theorem isIso_pointComparison_app
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
@@ -123,6 +116,5 @@ theorem isIso_pointComparison_app
             (pointHom_comp τ hf) A n) ≫
         (zariskiDirectImageNatTrans τ).app ((etalePointAlgebra A T' f').piece n)) := rfl
   exact (congrArg IsIso h6).mpr (isIso_pointRestriction_transpose A hA τ f f' hf n)
-
 
 end AlgebraicGeometry.Space

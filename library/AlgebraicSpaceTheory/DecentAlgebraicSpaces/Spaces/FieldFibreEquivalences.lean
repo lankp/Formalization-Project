@@ -2,89 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FieldFibreEquivalences.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DimensionZeroOverFieldDecent
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreQuasiFinite
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteBaseChange
 
 /-!
-# Two more of the equivalences of Stacks 0ACK
+# Finite fibers of a decent morphism are discrete
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
-type, let `p` be a field-valued point of `Y` with field of definition `k`, let `y` be the point
-of `|Y|` it represents, and let `X_k = X ×_Y Spec(k)` be the field fibre. Stacks 0ACK compares
-eight conditions on this data;
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FieldFibreConditions.lean`
-states them, and that file together with
-`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FieldFibreQuasiFinite.lean` proves the
-implications which
-need no input beyond the point topology and Lemma 0ACA in its library form.
-
-This file adds two statements of the tag. The first is the arrow the source draws from decency
-of `f`: condition (4) implies condition (5). The second packages the two proved implications
-between conditions (7) and (8) as the equivalence the tag asserts.
-
-## Main definitions
-
-No new definitions are introduced.
+Let `f : X ⟶ Y` be a decent morphism locally of finite type and `X_k` its fiber over a field-valued
+point.  If `|X_k|` is finite, then it is discrete.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.discreteTopology_points_fieldFibre_of_finite_of_isDecent` is
-  Stacks 0ACK, condition (4) implies condition (5) for a decent morphism.
-* `AlgebraicGeometry.Space.bijective_pointsMap_of_isIso` and
-  `AlgebraicGeometry.Space.discreteTopology_points_of_isIso` transport the point set and its
-  topology along an isomorphism of presheaves.
-
-## Implementation notes
-
-The decent arrow is Lemma 0ACA, condition (1) implies condition (2), applied to the field fibre
-over `Spec(k)`: that is
-`AlgebraicGeometry.Space.discreteTopology_points_of_finite_of_isDecentSpace`, whose hypotheses
-are an algebraic space locally of finite type over a one-point base, decent, with finite point
-set. Three of the four are immediate for the field fibre — `Spec(k)` has one point, the
-structure morphism is a base change of `f` by Tag 03XH, and condition (4) *is* the finiteness.
-The fourth is where decency of `f` is used, and it is why the proof runs on the **flipped**
-pullback. Stacks 03KZ asks every base change `T ×_Y X` along a morphism out of a representable
-presheaf to be a decent algebraic space, and for `T = Spec(k)` that is
-`CategoryTheory.Limits.pullback (fieldMorphism B S hS Y p) f`, whereas the field fibre is
-`CategoryTheory.Limits.pullback f (fieldMorphism B S hS Y p)`. The two are interchanged by
-`CategoryTheory.Limits.pullbackSymmetry`, and the hypothesis and the conclusion are carried
-across it by `AlgebraicGeometry.Space.bijective_pointsMap_of_isIso` and
-`AlgebraicGeometry.Space.discreteTopology_points_of_isIso`; both rest on functoriality of the
-point set (Tag 03BU) and, for the topology, on continuity of the induced map, which is clause
-(2) of Tag 03BX.
-
-Conditions (7) and (8) are stated as the source states them, with the algebraic-space structure
-of the field fibre supplied by `AlgebraicGeometry.Space.isAlgebraicSpace_pullback` inside the
-statement rather than hypothesised, so that condition (7) reads as the plain equation
-`dim(X_k) = 0`. The nonemptiness hypothesis is used only in the direction (8) implies (7): the
-dimension of Tag 04N6 is a supremum in `WithBot ℕ∞`, so the empty space has dimension `⊥` and
-not `0`, and a nonempty set-theoretic fibre is what gives the field fibre a point, by Tag 03H4.
-
-**What is not proved.** The equivalence of conditions (5) and (6), that of conditions (6) and
-(7), and the two statements conditioned on `Y` being decent — conditions (2) and (3) equivalent,
-and conditions (2) and (5) equivalent — all turn on the one arrow of Lemma 0ACA that is missing,
-from the topological conditions (2), (3), (5), (6) back to the dimension condition (7). Without
-it discreteness of `|X_k|` cannot be compared across two field-valued representatives of the
-same point of `|Y|`, since the only representative-free condition in the chain is condition (8).
-The remaining statement, "condition (1) implies condition (4) for decent spaces", needs more
-than that arrow: it needs the fibres of `|X_k| → F` to be finite, which is the residue-field
-description of the points of a field fibre. Stacks 0AC8 is proved in full
-(`library/AlgebraicSpaceTheory/DecentAlgebraicSpaces/Spaces/FieldFibreInducing.lean`) and is *not*
-what any of them
-lacks.
+* `AlgebraicGeometry.Space.bijective_pointsMap_of_isIso`,
+  `AlgebraicGeometry.Space.discreteTopology_points_of_isIso`: the points under an isomorphism.
+* `AlgebraicGeometry.Space.discreteTopology_points_fieldFibre_of_finite_of_isDecent`: the statement
+  above (Stacks 0ACK, (4) implies (5)).
 
 ## References
 
-* [Stacks Project, Tag 03BU](https://stacks.math.columbia.edu/tag/03BU)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 03KZ](https://stacks.math.columbia.edu/tag/03KZ)
-* [Stacks Project, Tag 03XH](https://stacks.math.columbia.edu/tag/03XH)
-* [Stacks Project, Tag 04N6](https://stacks.math.columbia.edu/tag/04N6)
 * [Stacks Project, Tag 0ACA](https://stacks.math.columbia.edu/tag/0ACA)
 * [Stacks Project, Tag 0ACK](https://stacks.math.columbia.edu/tag/0ACK)
 -/
@@ -101,14 +41,11 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Transport of the point set along an isomorphism -/
-
 section Transfer
 
 variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- An isomorphism of presheaves on the big fppf site of `S` is bijective on the points of
-Tag 03BU: the point set is functorial, so the inverse morphism induces a two-sided inverse. -/
+/-- An isomorphism is bijective on points. -/
 theorem bijective_pointsMap_of_isIso (α : F ⟶ G) [IsIso α] :
     Function.Bijective (pointsMap B S hS F α) := by
   have h1 : pointsMap B S hS G (inv α) ∘ pointsMap B S hS F α = id := by
@@ -117,36 +54,19 @@ theorem bijective_pointsMap_of_isIso (α : F ⟶ G) [IsIso α] :
     rw [← pointsMap_comp, IsIso.inv_hom_id, pointsMap_id]
   exact Function.bijective_iff_has_inverse.mpr ⟨_, congrFun h1, congrFun h2⟩
 
-/-- Discreteness of the point space of Tag 03BX transports along an isomorphism of presheaves:
-the inverse morphism is injective on points and continuous, so the preimage of a singleton is
-the singleton of its image. -/
+/-- If `F` and `G` are isomorphic and `|F|` is discrete, then `|G|` is discrete. -/
 theorem discreteTopology_points_of_isIso (α : F ⟶ G) [IsIso α]
-    (h : DiscreteTopology (points B S hS F)) : DiscreteTopology (points B S hS G) := by
-  rw [discreteTopology_iff_isOpen_singleton]
-  intro y
-  have hinj := (bijective_pointsMap_of_isIso B S hS (inv α)).1
-  have hpre : pointsMap B S hS G (inv α) ⁻¹' {pointsMap B S hS G (inv α) y} = {y} := by
-    ext z
-    exact ⟨fun hz ↦ hinj hz, fun hz ↦ by rw [hz]; rfl⟩
-  rw [← hpre]
-  have := h
-  exact (isOpen_discrete _).preimage (continuous_pointsMap B S hS (inv α))
+    (h : DiscreteTopology (points B S hS F)) : DiscreteTopology (points B S hS G) :=
+  .of_continuous_injective (continuous_pointsMap B S hS (inv α))
+    (bijective_pointsMap_of_isIso B S hS (inv α)).1
 
 end Transfer
 
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-! ### Condition (4) implies condition (5) for a decent morphism -/
-
-/-- **Stacks 0ACK, condition (4) implies condition (5) for a decent morphism.** If `f` is a
-decent morphism locally of finite type and the point set of the field fibre `X_k` is finite,
-then that point set is discrete.
-
-The field fibre is an algebraic space locally of finite type over the one-point scheme `Spec(k)`
-and, `f` being decent, a decent one; so Lemma 0ACA, condition (1) implies condition (2), applies
-to it. Decency is available for the flipped pullback `Spec(k) ×_Y X`, which is the shape
-Stacks 03KZ quantifies over, and the hypothesis and conclusion are carried across the symmetry
-isomorphism. -/
+/-- **Stacks 0ACK**, (4) implies (5) for a decent morphism.  Let `f` be a decent morphism locally of
+finite type and `X_k` its fiber over a field-valued point.  If `|X_k|` is finite, then it is
+discrete. -/
 @[stacks 0ACK "condition (4) implies condition (5) for a decent morphism"]
 theorem discreteTopology_points_fieldFibre_of_finite_of_isDecent
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)

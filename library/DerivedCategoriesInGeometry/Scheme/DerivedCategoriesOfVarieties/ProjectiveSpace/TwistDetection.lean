@@ -5,8 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.BeilinsonTwistProbes
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeAmple.TwistedPushforward
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StructureSheafSpelling
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.Basic
 public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
 public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleAffineBase.Basic
 public import SchemeTheory.Varieties.GlobalSectionsOverField

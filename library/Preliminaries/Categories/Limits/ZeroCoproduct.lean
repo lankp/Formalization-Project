@@ -8,7 +8,6 @@ module
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 public import Preliminaries.Categories.Limits.CoproductSingleSupport
-public import Preliminaries.DerivedCategories.DerivedCategory.ShiftedSumIsProduct
 
 /-!
 # Additive functors on a sum with one surviving summand
@@ -36,13 +35,18 @@ variable {C D : Type*} [Category C] [Category D] [Preadditive C] [Preadditive D]
   (X : C) (f : ι → C) [HasCoproduct f] [HasCoproduct fun i ↦ F.obj (f i)]
   [PreservesColimit (Discrete.functor f) F]
 
+/-- A coproduct of zero objects is zero. -/
+private lemma isZero_sigmaObj {E : Type*} [Category* E] [HasZeroMorphisms E] (g : ι → E)
+    [HasCoproduct g] (hg : ∀ i, IsZero (g i)) : IsZero (∐ g) :=
+  (IsZero.iff_id_eq_zero _).2 (Sigma.hom_ext _ _ fun i ↦ (hg i).eq_of_src _ _)
+
 /-- An additive functor `F` that preserves the coproduct of `f` and kills every `f i` sends
 `X ⊞ ∐ f` to `F(X)`. -/
 theorem nonempty_obj_biprod_sigma_iso_of_isZero (h : ∀ i, IsZero (F.obj (f i))) :
     Nonempty (F.obj (X ⊞ ∐ f) ≅ F.obj X) :=
   have := preservesBinaryBiproduct_of_preservesBiproduct F X (∐ f)
   have h₀ : IsZero (F.obj (∐ f)) :=
-    (DCAG.ShiftedSum.isZero_coproduct _ h).of_iso (PreservesCoproduct.iso F f)
+    (isZero_sigmaObj _ h).of_iso (PreservesCoproduct.iso F f)
   have : IsIso (biprod.inl : F.obj X ⟶ F.obj X ⊞ F.obj (∐ f)) :=
     ⟨biprod.fst, by simp, biprod.hom_ext _ _ (by simp) (h₀.eq_of_tgt _ _)⟩
   ⟨F.mapBiprod _ _ ≪≫ (asIso biprod.inl).symm⟩

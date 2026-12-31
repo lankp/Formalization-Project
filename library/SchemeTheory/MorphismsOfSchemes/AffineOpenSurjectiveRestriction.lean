@@ -2,33 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/AffineOpenSurjectiveRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.Basic
 
 /-!
-# An affine open of the base inside a prescribed neighbourhood, surjected onto by an open
+# Affine opens of the base contained in the image of an open
 
-Let `f : X ⟶ S` be an open map of schemes, `V` an open of `X`, `x` a point of `V` and `A` an
-open neighbourhood of `f x`. The image `f '' V` is open and contains `f x`, so `f '' V ⊓ A` is
-an open neighbourhood of `f x`; since the affine opens of a scheme form a basis of its topology,
-some affine open `W` of `S` satisfies `f x ∈ W ≤ f '' V ⊓ A`. Being below `f '' V` says exactly
-that every point of `W` is the image of a point of `V`, which is the surjectivity below.
-
-## Main results
-
-* `DCAG.Morphisms.exists_affineOpen_le_surjective_on_restriction`: an affine open `W ≤ A` of
-  the base containing `f x` over which `V` surjects, in the form of surjectivity of
-  `(f ⁻¹ᵁ W).ι ⁻¹ᵁ V).ι ≫ (f ∣_ W)`.
-
-## Implementation notes
-
-The conclusion is stated for `f ∣_ W` rather than for `f` itself, so that it can be used as the
-surjectivity hypothesis of a statement about the restricted morphism. The reduction to `f` is
-`AlgebraicGeometry.morphismRestrict_ι`.
--/
+* `DCAG.Morphisms.exists_affineOpen_le_surjective_on_restriction`: for an open map `f : X ⟶ S` of
+  schemes, a point `x` of an open `V` of `X` and an open neighbourhood `A` of `f x`, there is an
+  affine open `W ≤ A` containing `f x` onto which `V ∩ f⁻¹(W)` surjects. -/
 
 @[expose] public section
 
@@ -38,8 +23,7 @@ universe u
 
 namespace DCAG.Morphisms
 
-/-- **An affine open of the base, inside a prescribed neighbourhood, surjected onto by an open
-of the source.** For `f` an open map, a point `x` of an open `V` of the source and an open
+/-- For `f` an open map, a point `x` of an open `V` of the source and an open
 neighbourhood `A` of `f x`, there is an affine open `W ≤ A` of the base containing `f x` such
 that `V ∩ f ⁻¹ᵁ W` surjects onto `W`. -/
 theorem exists_affineOpen_le_surjective_on_restriction

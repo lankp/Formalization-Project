@@ -2,25 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/NormalSheafEvaluation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Divisors.ConormalAlgebra.ReesPullback
 public import SchemeTheory.Divisors.NormalSheaf
 
 /-!
-# The evaluation formula for the normal sheaf of an effective Cartier divisor
+# The evaluation of the dual of a sheaf of modules
 
-Let `D ⊆ X` be an effective Cartier divisor. The normal sheaf of `D` is identified with the
-restriction `𝒪_X(D)|_D` of its associated invertible sheaf, and the identification is
-determined by its value on sections: a functional `φ` on the ideal sheaf `ℐ_D`, restricted to
-`D` and read on the conormal sheaf through the identification, sends the restriction of a section
-`x` of `ℐ_D` to the restriction of `φ(x)`.
+The evaluation `F^∨ ⊗ F ⟶ 𝒪` of a sheaf of modules maps the section given by `λ ⊗ x` to `λ x`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.evaluation_toSheafify`: the evaluation pairing `F^∨ ⊗ F ⟶ 𝒪`, on the
-  sheafification-unit image of a pure tensor, is `DCAG.SheafOfModules.evalSection`.
+* `DCAG.SheafOfModules.evaluation_toSheafify`
 
 ## References
 
@@ -56,8 +56,7 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{max u v}]
   [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})] in
-/-- The evaluation pairing, on the sheafification-unit image of a pure tensor, is
-`evalSection`. -/
+/-- The evaluation `F^∨ ⊗ F ⟶ 𝒪` maps the image of `λ ⊗ x` under sheafification to `λ x`. -/
 theorem evaluation_toSheafify
     (F : SheafOfModules.{max u v} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
       (U : Cᵒᵖ)
@@ -69,7 +68,7 @@ theorem evaluation_toSheafify
           (lam ⊗ₜ[(ringPresheaf 𝒪).obj U] x)) =
       evalSection 𝒪 F.val (SheafOfModules.unit
         (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)).val U lam x :=
-  congrArg (fun φ => φ.app U (lam ⊗ₜ x))
+  congrArg (fun φ ↦ φ.app U (lam ⊗ₜ x))
     (((Tensor.sheafificationAdjunction
       ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp _ 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩).homEquiv
       (PresheafOfModules.tensorObj (O := 𝒪) (dualSheaf 𝒪 h𝒪 F).val F.val)

@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.BaseLocus
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.Defs
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Gorenstein.EtaleCharts
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Smooth
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartAtPointIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InvertibleDerivedPerfect
 public import Preliminaries.Tags.Attribute
 public import TopicsForDerivedCategoriesInGeometry.Duality.Gorenstein
@@ -58,8 +59,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -67,7 +66,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 AxiomMath: `AlgebraicGeometry.Space.isFlat_of_isGorenstein`. -/
 theorem isFlatHom_of_isGorensteinHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hg : IsGorensteinHom f) : IsFlatHom f :=
-  isFlat_of_isGorenstein B S hS Y.2 X.2 f.hom hg
+  isFlat_of_isGorenstein B S hS f.hom hg
 
 /-- A proper morphism to a Noetherian algebraic space is of finite presentation. -/
 theorem isFinitePresentation_of_isProperHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -82,7 +81,7 @@ theorem isGorensteinHom_snd {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : 
     IsGorensteinHom (pullback.snd f t) :=
   isGorenstein_of_isPullback B S hS f t
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f t))
-    (isFlatHom_of_isGorensteinHom f hg) (isFinitePresentation_of_isProperHom f hX hf).1 hg
+    (isFinitePresentation_of_isProperHom f hX hf).1 hg
 
 /-- Let `g : Y ⟶ X` be proper and Gorenstein with `X` Noetherian.  Then `g^!𝒪_X` is perfect: it is
 invertible ([GL26b, Lemma 4.3]), hence perfect ([Stacks, Tag 0FPY]).  Here `g^!` is the right
@@ -176,8 +175,9 @@ theorem isRelPerfOverSnd_of_perf (hfl₁ : IsFlatHom f₁) {Q : D B S hS (pullba
     (RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom _
       (BaseChange.isFlatHom_snd f₁ f₂ hfl₁))
   exact (isRelativelyPerfect_iff_transformOver_preserves f₁ f₂ hS' hf₁ hf₂ Q
-    (BaseChange.dminusCoh_of_isPseudoCoherent hW hQ'.dqc hQ'.isPseudoCoherent)).2.2 fun A hA ↦
-      hp.perf_push
+    (BaseChange.dminusCoh_of_isPseudoCoherent hW hQ'.dqc hQ'.isPseudoCoherent)).2.2 fun A hA ↦ by
+      rw [spanTransform_obj]
+      exact hp.perf_push
         (RelativelyQuasiPerfect.perf_tensorObj (DCAG.Perfectness.perf_pull _ hA) hQ)
 
 include hS' hf₁ hf₂ in

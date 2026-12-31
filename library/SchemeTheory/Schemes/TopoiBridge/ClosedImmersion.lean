@@ -2,63 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersion/TopoiBridge/ClosedImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.Schemes.TopoiBridge.Basic
-public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
+public import Preliminaries.ModulesOnSites.Sheaf.EpiLocallySurjective
 public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
 public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.RingedSpaceComorphism
 import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Schemes.TopoiBridge.Basic
 
 /-!
-# Pushforward of modules along a closed immersion is fully faithful
-
-Let `i : Z ⟶ X` be a morphism of ringed spaces whose underlying continuous map is inducing and
-whose comorphism `𝒪_X ⟶ i_* 𝒪_Z` of structure sheaves is locally surjective — for instance the
-morphism of ringed spaces underlying a closed immersion of schemes. This file feeds that
-situation into the ringed-topoi half of Stacks 08M3 through
-`SchemeTheory.Schemes.TopoiBridge.Basic`, and reads the conclusion back
-as a statement about `RingedSpaceModuleAdjunction.modulePushforward`, hence about
-`AlgebraicGeometry.Scheme.Modules.pushforward`.
-
-Only the *full faithfulness* half of Stacks 08M3 comes out this way, and that is the point: full
-faithfulness uses nothing about the morphism of topoi beyond its direct image on sheaves of sets
-being fully faithful, which holds for an inducing map of spaces, together with local surjectivity
-of the structure map. The essential-image half needs the underlying morphism of topoi to be a
-*closed immersion of topoi* in the sense of Stacks 08M0 — the essential image of the direct image
-on sheaves of sets must be a closed subtopos — and that statement is not available here for a
-closed embedding of topological spaces.
+# The direct image of modules along a closed immersion is fully faithful
 
 ## Main definitions
 
-* `DCAG.ToposBridge.fullyFaithfulPushforwardModules`: the full-faithfulness half of Stacks 08M3
-  for a morphism of topoi with fully faithful direct image together with a locally surjective map
-  of structure sheaves of rings. This is the content of
-  `AlgebraicGeometry.ClosedRingedImmersion.pushforwardModules_fullyFaithful` without the
-  `AlgebraicGeometry.ClosedRingedImmersion` structure, whose closed-subtopos field that proof does
-  not use.
-* `DCAG.ToposBridge.fullyFaithfulModulePushforward`: pushforward of sheaves of modules along a
-  morphism of ringed spaces with inducing base and locally surjective comorphism is fully
-  faithful.
-* `DCAG.ToposBridge.fullyFaithfulSchemeModulesPushforward`: pushforward of sheaves of modules
-  along a closed immersion of schemes is fully faithful.
-
-## Main results
-
-* `DCAG.ToposBridge.toposStructureRingMap_isLocallySurjective`: the topos-level structure map is
-  locally surjective as soon as the comorphism of structure sheaves is.
-
-## Implementation notes
-
-`fullyFaithfulPushforwardModules` takes the full faithfulness of the direct image and the local
-surjectivity of the structure map as *explicit* arguments rather than as instances, and is stated
-for an abstract site. Both are needed to make it usable at a concrete site: at a concrete site the
-universe levels of `CategoryTheory.SheafOfModules` are numerals, while
-`CategoryTheory.SheafOfModules.instCategory` carries them inside a `max`, so instance search for
-`Category (SheafOfModules R)` does not fire there. Stating the lemma over an abstract site keeps
-the levels generic, where it does fire; the lemma is then instantiated.
+* `DCAG.ToposBridge.fullyFaithfulPushforwardModules`: the direct image of modules along a morphism
+  of topoi is fully faithful if that of sheaves of sets is and the map of sheaves of rings is
+  locally surjective.
+* `DCAG.ToposBridge.fullyFaithfulModulePushforward`: the same for a morphism of ringed spaces with
+  inducing continuous map.
+* `DCAG.ToposBridge.fullyFaithfulSchemeModulesPushforward`: the same for a closed immersion of
+  schemes.
 
 ## References
 
@@ -75,8 +42,6 @@ universe ww vv uu vv' uu' u
 
 namespace DCAG.ToposBridge
 
-/-! ### The full-faithfulness half of Stacks 08M3 without a closed-subtopos hypothesis -/
-
 section General
 
 variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
@@ -85,19 +50,9 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   [J.HasSheafCompose (forget AddCommGrpCat.{ww})]
   [K.HasSheafCompose (forget AddCommGrpCat.{ww})]
 
-/-- **The full-faithfulness half of Stacks 08M3.** Let `f` be a morphism of topoi whose direct
-image on sheaves of sets is fully faithful, `O` a sheaf of rings on the source, and
-`α : O' ⟶ f_*O` a locally surjective map of sheaves of rings on the target. Then the direct image
-`Mod(O) ⥤ Mod(O')` determined by `α` is fully faithful.
-
-The direct image on sheaves of modules is the Stacks 03D1 direct image followed by restriction of
-scalars along `α`. The first factor is fully faithful because the direct image of sheaves of sets
-is; the second is fully faithful by Stacks 0930, `α` being locally surjective.
-
-No closed-immersion hypothesis enters: this is
-`AlgebraicGeometry.ClosedRingedImmersion.pushforwardModules_fullyFaithful` with the
-closed-subtopos field of `AlgebraicGeometry.ClosedRingedImmersion` dropped, which that proof does
-not use either. -/
+/-- Let `f` be a morphism of topoi whose direct image of sheaves of sets is fully faithful, and
+`α : O' ⟶ f_* O` a locally surjective map of sheaves of rings.  The direct image
+`Mod(O) ⥤ Mod(O')` is fully faithful. -/
 def fullyFaithfulPushforwardModules
     (f : MorphismOfTopoi (Sheaf J (Type ww)) (Sheaf K (Type ww)))
     (O : Sheaf J RingCat.{ww}) {O' : Sheaf K RingCat.{ww}}
@@ -112,14 +67,10 @@ def fullyFaithfulPushforwardModules
 
 end General
 
-/-! ### Local surjectivity of the structure map of a morphism of ringed spaces -/
-
 variable {Z X : RingedSpace.{u, u}} (i : Z ⟶ X)
 
-/-- The structure map of a morphism of ringed spaces, read at the level of sheaves of rings, is
-locally surjective as soon as the comorphism `𝒪_X ⟶ i_* 𝒪_Z` of structure sheaves is: local
-surjectivity of a morphism of sheaves valued in a concrete category is that of the underlying
-morphism of sheaves of sets, and forgetting commutativity does not change the latter. -/
+/-- If `𝒪_X ⟶ i_* 𝒪_Z` is locally surjective as a morphism of presheaves of commutative rings, it is
+so as a morphism of sheaves of rings. -/
 theorem structureSheafHom_isLocallySurjective
     (hi : TopCat.Presheaf.IsLocallySurjective i.hom.c) :
     Sheaf.IsLocallySurjective (RingedSpaceModuleAdjunction.structureSheafHom i) := by
@@ -129,10 +80,8 @@ theorem structureSheafHom_isLocallySurjective
   rw [Presheaf.isLocallySurjective_iff_whisker_forget]
   exact h
 
-/-- The topos-level structure map of a morphism of ringed spaces is locally surjective as soon as
-the comorphism of structure sheaves is: the two differ by the comparison of the topos-level direct
-image of the structure sheaf of rings with its restriction along the continuous functor
-`V ↦ i⁻¹ V`, which is an isomorphism. -/
+/-- If `𝒪_X ⟶ i_* 𝒪_Z` is locally surjective, so is the map to the direct image along the morphism
+of topoi. -/
 theorem toposStructureRingMap_isLocallySurjective
     (hi : TopCat.Presheaf.IsLocallySurjective i.hom.c) :
     Sheaf.IsLocallySurjective (toposStructureRingMap i) := by
@@ -146,16 +95,8 @@ theorem toposStructureRingMap_isLocallySurjective
       (Opens.grothendieckTopology Z.carrier) (Opens.map i.hom.base)
       (structureSheafRing Z)).inv
 
-/-! ### Full faithfulness for ringed spaces and for schemes -/
-
-/-- **The full-faithfulness half of Stacks 08M3 for a morphism of ringed spaces.** Pushforward of
-sheaves of modules along a morphism of ringed spaces whose underlying continuous map is inducing
-and whose comorphism of structure sheaves is locally surjective is fully faithful.
-
-The hypotheses give exactly the two inputs of
-`DCAG.ToposBridge.fullyFaithfulPushforwardModules` at the morphism of topoi presented by `i`,
-and `DCAG.ToposBridge.pushforwardModulesIso` carries the conclusion over to the ordinary
-pushforward. -/
+/-- The direct image of modules along a morphism of ringed spaces with inducing continuous map and
+locally surjective `𝒪_X ⟶ i_* 𝒪_Z` is fully faithful. -/
 def fullyFaithfulModulePushforward (hemb : Topology.IsInducing i.hom.base)
     (hsurj : TopCat.Presheaf.IsLocallySurjective i.hom.c) :
     (RingedSpaceModuleAdjunction.modulePushforward i).FullyFaithful := by
@@ -164,12 +105,7 @@ def fullyFaithfulModulePushforward (hemb : Topology.IsInducing i.hom.base)
     (structureSheafRing Z) (toposStructureRingMap i)
     (fullyFaithfulPushforward i hemb) (toposStructureRingMap_isLocallySurjective i hsurj)
 
-/-- **The full-faithfulness half of Stacks 08M3 for a closed immersion of schemes.** Pushforward
-of sheaves of modules along a closed immersion of schemes is fully faithful.
-
-The underlying map of spaces is a closed embedding, hence inducing, and the comorphism of
-structure sheaves is locally surjective by
-`DCAG.ClosedImmersion.isLocallySurjective_c_toShHom`. -/
+/-- The direct image of modules along a closed immersion of schemes is fully faithful. -/
 def fullyFaithfulSchemeModulesPushforward {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] :
     (Scheme.Modules.pushforward i).FullyFaithful :=
@@ -177,16 +113,14 @@ def fullyFaithfulSchemeModulesPushforward {Z X : Scheme.{u}} (i : Z ⟶ X)
     (AlgebraicGeometry.IsClosedImmersion.isClosedEmbedding i).isInducing
     (DCAG.ClosedImmersion.isLocallySurjective_c_toShHom i)
 
-/-- Pushforward of sheaves of modules along a closed immersion of schemes is full. -/
+/-- The direct image of modules along a closed immersion of schemes is full. -/
 instance full_schemeModulesPushforward {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] : (Scheme.Modules.pushforward i).Full :=
   (fullyFaithfulSchemeModulesPushforward i).full
 
-/-- Pushforward of sheaves of modules along a closed immersion of schemes is faithful. -/
+/-- The direct image of modules along a closed immersion of schemes is faithful. -/
 instance faithful_schemeModulesPushforward {Z X : Scheme.{u}} (i : Z ⟶ X)
     [AlgebraicGeometry.IsClosedImmersion i] : (Scheme.Modules.pushforward i).Faithful :=
   (fullyFaithfulSchemeModulesPushforward i).faithful
 
 end DCAG.ToposBridge
-
-end

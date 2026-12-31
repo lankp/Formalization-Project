@@ -2,56 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/PairChartConnect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Canonical
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.MemberSitePresheaf
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
-# A chart of a pairwise fibre product as the test space of an arrow of the member site
+# The two charts of `X` given by a chart of a fibre product
 
-Let `X` be an algebraic space over a scheme `S` and let `(f i : Y i ⟶ X)` be a family of
-algebraic spaces étale over `X`.  A chart `Z` of the pairwise fibre product `Y i ×_X Y j`
-induces two charts of `X`: push `Z` to a chart of `Y i` along the first projection and then to
-`X` along `f i`, or push it to a chart of `Y j` along the second projection and then to `X`
-along `f j`.  The two have the same underlying object of the big fppf site of `S`, and their
-structure morphisms to `X` agree because the two projections of the fibre product do, so the
-identity of that object is a morphism of charts of `X` from the second to the first.
-
-That morphism is `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect`, and the test
-space attached to it by `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartPair` is the
-chart space of `Z` with its own structure morphism to `Y i ×_X Y j`.
+Let `fᵢ : Yᵢ ⟶ X` be étale morphisms and `Z` an étale chart of `Yᵢ ×_X Yⱼ`. The two projections
+give charts of `Yᵢ` and `Yⱼ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect` is the morphism of charts of
-  `X` relating the two charts a chart of the pairwise fibre product induces, carrying the
-  identity of the underlying object of the big fppf site of `S`.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect`: the morphism between the two
+  charts of `X` that these give.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.eq_id_comp`: a morphism equal to an identity is a
-  left unit for composition.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.chartToSpace_smallEtalePostcomp`: the structure
-  morphism of a chart pushed forward along an étale morphism is the structure morphism of the
-  chart followed by that morphism.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect_hom_left` and
-  `.chartMap_pairChartConnect`: the morphism of the big fppf site of `S` underlying the
-  connecting morphism of charts is the identity, and so is the morphism of represented
-  algebraic spaces it induces.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.chartToSpace_comp_pairFst` and
-  `.chartToSpace_comp_pairSnd`: the two projections of the structure morphism of a chart of the
-  pairwise fibre product, read as the two legs of the test space of the connecting morphism.
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartPair_pairChartConnect`: the test space
-  of the connecting morphism is the chart space of the chart of the pairwise fibre product, with
-  its own structure morphism.
-
-## References
-
-* [Stacks Project, Tag 04W3](https://stacks.math.columbia.edu/tag/04W3)
-* [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
-* [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartPair_pairChartConnect`: the morphism to
+  `Yᵢ ×_X Yⱼ` given by it is the structure morphism of `Z`.
 -/
 
 @[expose] public noncomputable section
@@ -66,12 +42,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
 
-/-! ### Two pieces of elementary algebra -/
-
-/-- A morphism of a category equal to an identity is a left unit for composition. -/
-theorem eq_id_comp {C₀ : Type*} [Category C₀] {A T : C₀} {m : A ⟶ A} (hm : m = 𝟙 A)
+/-- The composition of an endomorphism that is an identity with a morphism `c` is `c`. -/
+theorem id_comp_of_eq_id {C₀ : Type*} [Category C₀] {A T : C₀} {m : A ⟶ A} (hm : m = 𝟙 A)
     (c : A ⟶ T) : m ≫ c = c :=
-  (congrArg (fun q => q ≫ c) hm).trans (Category.id_comp c)
+  (congrArg (fun q ↦ q ≫ c) hm).trans (Category.id_comp c)
 
 /-- The structure morphism of a chart pushed forward along an étale morphism is the structure
 morphism of the chart followed by that morphism. -/
@@ -81,12 +55,8 @@ theorem chartToSpace_smallEtalePostcomp {Z' Y : AlgebraicSpaces B S hS} (g : Z' 
       chartToSpace B S hS Z' V ≫ g :=
   ObjectProperty.hom_ext _ rfl
 
-/-! ### The connecting morphism of charts of a chart of a pairwise fibre product -/
-
-/-- The morphism of charts of `X` relating the two charts that a chart of the pairwise fibre
-product `Y i ×_X Y j` induces. Both have the underlying object of the big fppf site of `S`
-of the given chart, and their structure morphisms to `X` agree because the two projections of
-the fibre product do; the morphism carries the identity of that object. -/
+/-- The morphism between the charts of `X` given by the two projections of a chart of `Yᵢ ×_X Yⱼ`.
+-/
 def pairChartConnect {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     (smallEtalePostcomp B S hS (f j) (hf j)).obj
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
@@ -97,31 +67,27 @@ def pairChartConnect {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) 
   ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
     ((SmallEtale.map_id_comp_eq yoneda _).trans
       ((Category.assoc Z.1.hom _ _).trans
-        ((congrArg (fun q => Z.1.hom ≫ q)
-            (congrArg (fun m => m.hom) (pair_condition B S hS Yi f i j))).trans
+        ((congrArg (fun q ↦ Z.1.hom ≫ q)
+            (congrArg (fun m ↦ m.hom) (pair_condition B S hS Yi f i j))).trans
           (Category.assoc Z.1.hom _ _).symm))))
 
-/-- The morphism of the big fppf site of `S` underlying the connecting morphism is the
-identity. -/
+/-- The morphism of schemes of `pairChartConnect` is the identity. -/
 theorem pairChartConnect_hom_left {i j : I}
     (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     (pairChartConnect B S hS Yi f hf Z).hom.left = 𝟙 _ :=
   rfl
 
-/-- The morphism of represented algebraic spaces induced by the connecting morphism is the
-identity of the chart space of the chart of the pairwise fibre product. -/
+/-- The morphism of algebraic spaces of `pairChartConnect` is the identity. -/
 theorem chartMap_pairChartConnect {i j : I}
     (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     chartMap B S hS X (pairChartConnect B S hS Yi f hf Z) =
       𝟙 (chartSpace B S hS (pair B S hS Yi f i j) Z) :=
   ObjectProperty.hom_ext _
-    ((congrArg (fun m => yoneda.map m) (pairChartConnect_hom_left B S hS Yi f hf Z)).trans
+    ((congrArg (fun m ↦ yoneda.map m) (pairChartConnect_hom_left B S hS Yi f hf Z)).trans
       (yoneda.map_id _))
 
-/-! ### The test space of the connecting morphism -/
-
-/-- The structure morphism of a chart of the pairwise fibre product followed by the first
-projection is the morphism to the target member of the test space of the connecting morphism. -/
+/-- The first projection of the structure morphism of a chart of `Yᵢ ×_X Yⱼ` is the morphism to
+`Yᵢ` given by `pairChartConnect`. -/
 theorem chartToSpace_comp_pairFst {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     chartToSpace B S hS (pair B S hS Yi f i j) Z ≫ pairFst B S hS Yi f i j =
       memberChartMap B S hS Yi f hf
@@ -132,11 +98,10 @@ theorem chartToSpace_comp_pairFst {i j : I} (Z : SmallEtale B S hS (pair B S hS 
         (pairChartConnect B S hS Yi f hf Z) :=
   (chartToSpace_smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j) Z).symm.trans
-    (eq_id_comp (chartMap_pairChartConnect B S hS Yi f hf Z) _).symm
+    (id_comp_of_eq_id (chartMap_pairChartConnect B S hS Yi f hf Z) _).symm
 
-/-- The structure morphism of a chart of the pairwise fibre product followed by the second
-projection is the morphism to the target member of the test space of an identity morphism of the
-site of the charts of the members. -/
+/-- The second projection of the structure morphism of a chart of `Yᵢ ×_X Yⱼ` is the morphism to
+`Yⱼ` given by an identity. -/
 theorem chartToSpace_comp_pairSnd {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     chartToSpace B S hS (pair B S hS Yi f i j) Z ≫ pairSnd B S hS Yi f i j =
       memberChartMap B S hS Yi f hf
@@ -153,8 +118,8 @@ theorem chartToSpace_comp_pairSnd {i j : I} (Z : SmallEtale B S hS (pair B S hS 
       ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
         (isEtale_pairSnd B S hS Yi f hf i j)).obj Z) _ rfl)
 
-/-- The test space of the connecting morphism of a chart of the pairwise fibre product is that
-chart's own chart space, with its own structure morphism to `Y i ×_X Y j`. -/
+/-- The morphism to `Yᵢ ×_X Yⱼ` given by `pairChartConnect` is the structure morphism of the chart.
+-/
 theorem memberChartPair_pairChartConnect {i j : I}
     (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
     memberChartPair B S hS Yi f hf

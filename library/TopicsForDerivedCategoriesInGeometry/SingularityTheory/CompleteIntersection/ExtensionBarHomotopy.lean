@@ -69,7 +69,7 @@ def barRightTensorIso :
     restrictScalars.{u, u, u} ι₂ ⋙ extendScalars.{u, u, u} (algebraMap P.Ring R) ≅
       extendScalars.{u, u, u} (extensionTensorRight P) ⋙ restrictScalars.{u, u, u} j₂ :=
   extendScalarsBaseChangeIso ι₂ (algebraMap P.Ring R) (extensionTensorRight P) j₂
-    (CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R))
+    (isPushout_extensionTensorRight P)
 
 /-- The isomorphism from the extension of scalars to `R` of a bimodule `X` over `A`, for its right
 action, to the extension of scalars of `X` along `A ⊗[k] A → A ⊗[k] R` sends `r ⊗ x` to
@@ -110,12 +110,15 @@ lemma extensionBarHomotopy_mk (n : ℕ) (r : R)
       ExtendScalars.mk (extensionTensorRight P) ((1 : P.Ring) ⊗ₜ[k] r) (ExtendScalars.mk
         (M := (restrictScalars.{u, u, u} ι₂).obj (barResolutionObj ι₂ (diagonalModule k P.Ring) n))
           ι₂ 1 x) := by
+  refine (ConcreteCategory.congr_hom (Adjunction.mapBarUnit_eq _ _ _ n) _).trans ?_
   refine (congrArg (fun z ↦ (barRightTensorIso P).hom.app _
     ((extendScalars.{u, u, u} (algebraMap P.Ring R)).map
       ((extendRestrictScalarsAdj.{u, u, u} ι₂).barUnit (diagonalModule k P.Ring) n) z))
         (barRightTensorIso_inv_app_mk P _ r x)).trans ?_
-  exact (congrArg ((barRightTensorIso P).hom.app _).hom (ExtendScalars.map_mk _ _ r _)).trans
-    (barRightTensorIso_hom_app_mk P _ r _)
+  refine (congrArg ((barRightTensorIso P).hom.app _).hom (ExtendScalars.map_mk _ _ r _)).trans
+    ((barRightTensorIso_hom_app_mk P _ r _).trans ?_)
+  exact congrArg (ExtendScalars.mk (extensionTensorRight P) ((1 : P.Ring) ⊗ₜ[k] r))
+    (extendRestrictScalarsAdj_barUnit_apply ι₂ _ n x)
 
 /-- The homotopy is a section of the augmentation. -/
 lemma extensionBarHomotopy_comp_d_zero :

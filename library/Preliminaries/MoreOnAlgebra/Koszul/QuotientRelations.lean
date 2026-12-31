@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.LinearAlgebra.ExteriorPower.Basis
 public import Mathlib.RingTheory.LocalRing.RingHom.Basic
 public import Preliminaries.MoreOnAlgebra.Relations
 

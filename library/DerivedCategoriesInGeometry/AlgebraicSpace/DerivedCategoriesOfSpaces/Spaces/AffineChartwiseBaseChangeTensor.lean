@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineChartwiseBaseChangeTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorTransfer
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTensorComp
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedTensorClosed
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedModulePullback
-public import Preliminaries.HomologicalAlgebra.HEqCongr
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPullbackTensorTransfer
 
 /-!
 # Condition (2) of Stacks 0DKG for derived tensor products
@@ -37,9 +35,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace DCAG.Generic
@@ -65,8 +60,8 @@ theorem natTrans_uncurry_naturality_right {C₁ C₂ D₁ D₂ : Type*} {_ : Cat
   have h := α.naturality (X := (X, Y)) (Y := (X, Y')) (𝟙 X, f)
   simpa using h
 
-/-- The bookkeeping of the chartwise tensor step, for arbitrary morphisms: the compatibility
-`compat` of the four comparisons around a square, moved past `φk`. -/
+/-- The compatibility `compat` of the four comparisons around a square, moved past `φk`, for
+arbitrary morphisms. -/
 theorem chartTensor_chain_eq {C : Type*} {_ : Category C} (Fy : C ⥤ C)
     {o₀ o₁ p₀ p₁ p₂ p₃ p₄ n₁ n₂ n₃ n₄ n₅ q₁ q₂ : C}
     (A : o₀ ⟶ o₁) (Bm : o₁ ⟶ Fy.obj n₁) (k₁ : n₁ ⟶ n₂) (k₂ : n₂ ⟶ n₃) (k₃ : n₃ ⟶ n₄)
@@ -137,7 +132,6 @@ theorem chartTensor_eq_of_compatible {S T S' T' : Type*} [Category S] [Category 
     (natTrans_uncurry_naturality_right αf' _ φ)
 
 end DCAG.Generic
-
 
 namespace AlgebraicGeometry.Space
 
@@ -218,10 +212,8 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullback_tensor_iff {U V V' U' : B
             (smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g₀')).obj
               ((smallEtaleDerivedModulePullback B S hS a).obj K) ⟶
               (smallEtaleDerivedModulePullback B S hS a').obj K'))) := by
-  refine isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS (representedSpaceMap B S hS f₀)
-    (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
-    (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ _ _ _
-    _
+  refine isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS _ _ _ _
+    (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ _ _ _ _
     ((smallEtaleDerivedPullbackTensorIso a).app (E, K) :
       (smallEtaleDerivedModulePullback B S hS a).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj K) ≅
@@ -315,7 +307,7 @@ theorem affineChartwiseBaseChange_tensor (w : g' ≫ f = f' ≫ g)
       ((smallEtaleDerivedPullbackTensorIso g').hom.app (E, K) ≫
         ((smallEtaleDerivedTensor B S hS X').obj
           ((smallEtaleDerivedModulePullback B S hS g').obj E)).map φ) := by
-  refine ⟨fun U V V' U' _ _ _ _ a b c a' f₀ g₀ f₀' g₀' w₀ ha hb hc hpb h₁ h₂ h₃ ha' => ?_⟩
+  refine ⟨fun U V V' U' _ _ _ _ a b c a' f₀ g₀ f₀' g₀' w₀ ha hb hc hpb h₁ h₂ h₃ ha' ↦ ?_⟩
   exact (isIso_smallEtaleDerivedBaseChangeComp_representedAffine_iff B S hS f₀ g₀ f₀' g₀' w₀ _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a _
       (qcohDerived_smallEtaleDerivedTensor_obj B S hS X E K hE hK)) _

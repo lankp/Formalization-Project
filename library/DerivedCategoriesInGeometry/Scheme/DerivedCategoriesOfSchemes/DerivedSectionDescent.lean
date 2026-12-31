@@ -11,7 +11,7 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Supp
 public import Preliminaries.DerivedCategories.SingleHomology
 public import SchemeTheory.Schemes.Modules.SectionDescent
 import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Affine
-import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated.Basic
+import SchemeTheory.EtaleMorphismsOfSchemes.RelativeProjSeparated
 
 /-!
 # Descent of complexes supported on a section
@@ -109,11 +109,11 @@ theorem exists_section_iso_derivedPushforward_of_isPullback {t' : P' ⟶ P} {p' 
     (hq : ∀ i, ((DerivedCategory.homologyFunctor P.Modules i).obj E).IsQuasicoherent)
     (hE : ∀ i, ((DerivedCategory.homologyFunctor P.Modules i).obj E).IsFiniteType)
     (s' : Z' ⟶ P') (hs' : s' ≫ p' = 𝟙 Z') (L' : Z'.Modules)
-    (hL' : SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L') (m : ℤ)
+    (hL' : DCAG.SheafOfModules.IsInvertible Z'.presheaf Z'.ringCatSheaf.property L') (m : ℤ)
     (e : (derivedPullbackModules t').obj E ≅ (derivedPushforwardModules s').obj
       (((DerivedCategory.singleFunctor Z'.Modules 0).obj L')⟦m⟧)) :
     ∃ (s : Z ⟶ P) (L : Z.Modules), s ≫ p = 𝟙 Z ∧ t ≫ s = s' ≫ t' ∧
-      SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property L ∧
       Nonempty (E ≅ (derivedPushforwardModules s).obj
         (((DerivedCategory.singleFunctor Z.Modules 0).obj L)⟦m⟧)) := by
   have : Flat t' := MorphismProperty.of_isPullback h.flip inferInstance

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.DualNumberSpectrum
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonSmoothCubic
@@ -53,9 +54,6 @@ namespace DCAG.Examples
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
@@ -88,8 +86,9 @@ theorem not_perf_diagKernel_dualNumber :
     ¬ Perf _ (IntegralTransform.diagKernel (overFieldHom hS hk σ (dualNumberHom k))) := by
   have hT : IsNoetherianSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
     isNoetherianSpace_fieldSpace
-  have het : IsEtale B S hS (AlgebraicSpace.tautological hS hk σ).hom.hom :=
-    isEtale_of_isIso B S hS (𝟙 (AlgebraicSpace.fieldSpace hS hk σ).1)
+  have het : IsEtale B S hS (AlgebraicSpace.tautological hS hk σ).hom.hom := by
+    rw [hom_tautological]
+    exact isEtale_of_isIso B S hS (𝟙 (AlgebraicSpace.fieldSpace hS hk σ).1)
   have hreg : IsRegularSpace (AlgebraicSpace.fieldSpace hS hk σ) :=
     AlgebraicSpace.isRegularSpace_of_isSmoothHom (AlgebraicSpace.tautological hS hk σ).hom
       (isSmooth_of_isEtale B S hS (AlgebraicSpace.fieldSpace hS hk σ).2 het)

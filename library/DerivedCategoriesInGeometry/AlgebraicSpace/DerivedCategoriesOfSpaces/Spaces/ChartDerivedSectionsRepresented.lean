@@ -2,32 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartDerivedSectionsRepresented.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativeDefinition
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkAffineHenselization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartEquivalenceClosure
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.Existence
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedChartSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackGeometricStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleModuleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineGlobalFunctions
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafGeometricStalk
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedSectionsHomology
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedDerivedPullbackQuasicoherent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DualityForSpaces.Spaces.DualityPullbackComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
+public import Preliminaries.ModulesOnSites.Sheaf.StalkSemilinearComparison
 
 /-!
 # Derived sections over an affine étale chart are derived sections of the restriction
 
 Let `U` be an affine étale chart of an algebraic space `X`, with ring of functions `R`, and let
-`u : h_U ⟶ X` be the represented chart morphism. The derived sections `RΓ(U, K)` of
-`K ∈ D(𝒪_X)` over the chart, the complex Tag 0CSX (3) is about, are the derived sections over
-the affine algebraic space `h_U` of the restriction `u^*K`:
+`u : h_U ⟶ X` be the represented chart morphism. The derived sections `RΓ(U, K)` of `K ∈ D(𝒪_X)`
+over the chart (compare Stacks 0CSX (3)) are the derived sections over the affine algebraic space
+`h_U` of the restriction `u^*K`:
 
 `RΓ(U, K) ≅ RΓ(h_U, u^*K)` in `D(R)`.
 
 On modules, the sections of a module `F` on `h_U` over the self chart are its sections
 `Γ(h_U, F)` over the top chart, `R`-linearly (the self chart and the top chart are isomorphic),
-and the sections over the self chart of `u^*G` are the sections of `G` over `U`. On derived
-categories both sides are computed on a K-injective complex `I`, because restriction along the
-étale `u` has the exact left adjoint `u_!` and so preserves K-injective complexes.
+and the sections over the self chart of `u^*G` are the sections of `G` over `U`.
 
 ## Main results
 
@@ -38,9 +43,6 @@ categories both sides are computed on a K-injective complex `I`, because restric
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -81,9 +83,10 @@ theorem smul_representedAffineSections
     (y : (representedAffineSections B S hS T).obj F) :
     r • y = sheafSectionSmul
       (R := smallEtaleRingSheaf B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
-        F (representedAffineTopChart B S hS T) (representedAffineTopChartSection B S hS T r) y := by
-  rw [← structureMap_app_top_eq]
-  rfl
+        F (representedAffineTopChart B S hS T) (representedAffineTopChartSection B S hS T r) y :=
+  congrArg (fun s ↦ sheafSectionSmul
+    (R := smallEtaleRingSheaf B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
+      F (representedAffineTopChart B S hS T) s y) (structureMap_app_top_eq B S hS T r)
 
 /-- Sections over the self chart of `h_T`, as modules over `Γ(T, 𝒪_T)`. -/
 abbrev selfChartEvaluation :
@@ -122,8 +125,7 @@ def selfChartToSections
         r x).trans ?_
       exact (smul_representedAffineSections B S hS T F r _).symm }
 
-/-- Restriction from the self chart to the top chart is an isomorphism, the two charts being
-isomorphic. -/
+/-- Restriction from the self chart to the top chart is an isomorphism. -/
 instance isIso_selfChartToSections
     (F : Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)) :
     IsIso (selfChartToSections B S hS T F) := by
@@ -135,7 +137,7 @@ instance isIso_selfChartToSections
 /-- **The sections over the self chart are the sections over `h_T`**, naturally and linearly
 over `Γ(T, 𝒪_T)`. -/
 def selfChartSectionsIso : selfChartEvaluation B S hS T ≅ representedAffineSections B S hS T :=
-  NatIso.ofComponents (fun F => asIso (selfChartToSections B S hS T F)) fun {F G} φ => by
+  NatIso.ofComponents (fun F ↦ asIso (selfChartToSections B S hS T F)) fun {F G} φ ↦ by
     ext x
     exact (PresheafOfModules.naturality_apply φ.val
       (toSelfChart B S hS T (representedAffineTopChart B S hS T)).op x).symm

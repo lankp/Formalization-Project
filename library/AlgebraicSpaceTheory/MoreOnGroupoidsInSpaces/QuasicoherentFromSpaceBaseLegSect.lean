@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/QuasicoherentFromSpaceBaseLegSect.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -57,10 +58,6 @@ The calculus is carried out at an abstract morphism of inverse images,
 inverse image with a section over the composite chart makes the elaborator unfold the
 `CategoryTheory.eqToHom` factors of `AlgebraicGeometry.Space.legTransition`, and the reduction
 does not terminate.
-
-Naturality in the test space assumes
-`AlgebraicGeometry.Space.QuasiCoherentDescent.EtaleRestrictionComp`, the compatibility of the
-comparison of Stacks 03LU with étale restriction.
 
 The module universe is the universe of the structure rings, because
 `AlgebraicGeometry.Space.modulePullback` exists only there.
@@ -174,20 +171,18 @@ theorem transitionSect_restrict (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶
 
 /-- **The reading of a morphism of inverse images is natural in the test space.**  Its
 reindexing along an étale morphism `q` of test spaces, read over a chart `Y`, is the morphism
-itself read over the chart that `q` induces, provided the comparisons of Stacks 03LU along `q`
-followed by `a` and by `b` are compatible with étale restriction. -/
+itself read over the chart that `q` induces. -/
 theorem transitionSect_transitionReindex (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (q : W ⟶ V)
     (hq : IsEtale B S hS q.hom) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (hqa : IsEtale B S hS (q ≫ a).hom) (hqb : IsEtale B S hS (q ≫ b).hom)
-    (hca : EtaleRestrictionComp B S hS q a hq ha hqa)
-    (hcb : EtaleRestrictionComp B S hS q b hq hb hqb) (Y : SmallEtale B S hS W.1)
+    (Y : SmallEtale B S hS W.1)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS (q ≫ a) hqa).obj Y))) :
     transitionSect B S hS F (transitionReindex B S hS F ψ q) hqa hqb Y m =
       transitionSect B S hS F ψ ha hb ((smallEtalePostcomp B S hS q hq).obj Y) m := by
   have hB := transitionReindex_val_app B S hS F ψ q Y
     (etaleSectInv B S hS (q ≫ a) hqa F Y m)
-  have hC := hcb.comp_app F Y
+  have hC := (etaleRestrictionComp B S hS q b hq hb hqb).comp_app F Y
     (((modulePullback B S hS q).map ψ).val.app (.op Y)
       (((modulePullbackCompIso B S hS q a).inv.app F).val.app (.op Y)
         (etaleSectInv B S hS (q ≫ a) hqa F Y m)))
@@ -198,7 +193,7 @@ theorem transitionSect_transitionReindex (F : Modules.{u, u} B S hS U.1 U.2) {a 
       (((modulePullbackCompIso B S hS q a).inv.app F).val.app (.op Y)
         (etaleSectInv B S hS (q ≫ a) hqa F Y m)) =
       etaleSectInv B S hS a ha F ((smallEtalePostcomp B S hS q hq).obj Y) m := by
-    have h := (etaleSect_comp_inv B S hS q a hq ha hqa hca F Y
+    have h := (etaleSect_comp_inv B S hS q a hq ha hqa F Y
         (etaleSectInv B S hS (q ≫ a) hqa F Y m)).trans
       (etaleSect_etaleSectInv B S hS (q ≫ a) hqa F Y m)
     exact (etaleSectInv_etaleSect B S hS a ha F
@@ -272,14 +267,11 @@ theorem legSect_restrict (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
 
 /-- **The reading is natural in the test space.**  For an étale morphism `q : Q ⟶ P` of test
 spaces, the reading of the precomposed pair over a chart `Y` of `Q` is the reading of the
-original pair over the chart of `P` that `q` induces, provided the comparisons of Stacks 03LU
-along `q` followed by `a` and by `b` are compatible with étale restriction. -/
+original pair over the chart of `P` that `q` induces. -/
 theorem legSect_comp_left (q : Q ⟶ P) (hq : IsEtale B S hS q.hom) (a b : P ⟶ G.objects)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ)
     (hqa : IsEtale B S hS (q ≫ a).hom) (hqb : IsEtale B S hS (q ≫ b).hom)
     (hab' : (q ≫ a) ≫ φ = (q ≫ b) ≫ φ)
-    (hca : QuasiCoherentDescent.EtaleRestrictionComp B S hS q a hq ha hqa)
-    (hcb : QuasiCoherentDescent.EtaleRestrictionComp B S hS q b hq hb hqb)
     (Y : SmallEtale B S hS Q.1)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS (q ≫ a) hqa).obj Y))) :
     legSect B S hS G φ hpb Z (q ≫ a) (q ≫ b) hqa hqb hab' Y m =
@@ -287,7 +279,7 @@ theorem legSect_comp_left (q : Q ⟶ P) (hq : IsEtale B S hS q.hom) (a b : P ⟶
   (congrArg (fun ψ => transitionSect B S hS Z.F.obj ψ hqa hqb Y m)
       (transitionReindex_legTransition B S hS G φ hpb Z q a b hab hab').symm).trans
     (transitionSect_transitionReindex B S hS Z.F.obj
-      (legTransition B S hS G φ hpb Z a b hab) q hq ha hb hqa hqb hca hcb Y m)
+      (legTransition B S hS G φ hpb Z a b hab) q hq ha hb hqa hqb Y m)
 
 end AlgebraicGeometry.Space
 

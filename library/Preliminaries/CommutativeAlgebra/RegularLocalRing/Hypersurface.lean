@@ -6,10 +6,19 @@ Authors: Pat Lank
 module
 
 public import Mathlib.RingTheory.Localization.Ideal
+public import Preliminaries.CommutativeAlgebra.Blowup.Defs
+public import Preliminaries.CommutativeAlgebra.DiscreteValuationRing.RegularLocalRing
 public import Preliminaries.CommutativeAlgebra.NodalChart.QuotientLocalization
 public import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Colimit
+public import Preliminaries.MoreOnAlgebra.Grothendieck.Determinant
+public import Preliminaries.MoreOnAlgebra.Grothendieck.PerfectComplex
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import Preliminaries.MoreOnAlgebra.RegularLocalRing.UniqueFactorization
 public import Preliminaries.Tags.Attribute
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Smooth
+public import SchemeTheory.PicardSchemesOfCurves.RelativeDivisor.SmoothCurve
+public import SchemeTheory.PropertiesOfSchemes.RegularStalk
 
 /-!
 # Hypersurfaces in regular local rings
@@ -37,14 +46,11 @@ universe u
 
 open IsLocalRing
 
-/-- **Lemma 8.4** (`lem:hypersurface_regular`).  Let `A` be a regular local ring with maximal ideal
-$\mathfrak{m}$ and `h` a nonzero element of $\mathfrak{m}$.  Then `A ⧸ (h)` is regular if and only
-if $h \notin \mathfrak{m}^2$.  The two implications are AxiomMath's
+/-- Lemma 8.4 (`lem:hypersurface_regular`). Let `A` be a regular local ring with maximal ideal
+$\mathfrak{m}$ and `h` a nonzero element of $\mathfrak{m}$. Then `A ⧸ (h)` is regular if and only if
+$h \notin \mathfrak{m}^2$. The two implications are AxiomMath's
 `DCAG.not_isRegularLocalRing_quotient_span_singleton_of_mem_sq` and
-`DCAG.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton`.
-
-Source statement: Let $(A,\mathfrak{m})$ be a regular local ring. Suppose $h\in\mathfrak{m}$ is
-nonzero. Then $A/(h)$ is regular if, and only if, $h\notin\mathfrak{m}^2$. -/
+`DCAG.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton`. -/
 @[paper Lan26g "lem:hypersurface_regular"]
 theorem IsRegularLocalRing.quotient_span_singleton_iff {A : Type u} [CommRing A]
     [IsRegularLocalRing A] {h : A} (hm : h ∈ maximalIdeal A) (h0 : h ≠ 0) :
@@ -54,9 +60,7 @@ theorem IsRegularLocalRing.quotient_span_singleton_iff {A : Type u} [CommRing A]
     (mem_nonZeroDivisors_of_ne_zero h0) h2 H,
     DCAG.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton hm⟩
 
-/-- **The localizations of a quotient by one element.**  Let `Q` be a prime ideal of `A` containing
-`f`.  It is the preimage of a prime ideal `q` of `A ⧸ (f)`, and the localization of `A ⧸ (f)` at `q`
-is `A_Q ⧸ (f)`. -/
+/-- Let `Q` be a prime ideal of `A` containing `f`. -/
 theorem Ideal.exists_localization_quotient_ringEquiv {A : Type u} [CommRing A] {f : A}
     (Q : Ideal A) [Q.IsPrime] (hf : f ∈ Q) :
     ∃ (q : Ideal (A ⧸ Ideal.span {f})) (_ : q.IsPrime),
@@ -82,9 +86,9 @@ variable {A : Type u} [CommRing A] [IsRegularRing A] [IsDomain A] {f : A} (hf : 
   {q : Ideal (A ⧸ Ideal.span {f})} [q.IsPrime]
 
 include hf in
-/-- **The localizations of a hypersurface.**  Let `A` be a regular domain, `f` a nonzero element and
-`q` a prime ideal of `A ⧸ (f)` with preimage `p` in `A`.  Then the localization of `A ⧸ (f)` at `q`
-is regular if and only if the image of `f` in `A_p` is not in the square of the maximal ideal. -/
+/-- Let `A` be a regular domain, `f` a nonzero element and `q` a prime ideal of `A ⧸ (f)` with
+preimage `p` in `A`. Then the localization of `A ⧸ (f)` at `q` is regular if and only if the image
+of `f` in `A_p` is not in the square of the maximal ideal. -/
 theorem isRegularLocalRing_atPrime_quotient_iff [p.IsPrime]
     (hpq : ∀ r : A, Ideal.Quotient.mk (Ideal.span {f}) r ∈ q ↔ r ∈ p) :
     IsRegularLocalRing (Localization.AtPrime q) ↔

@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjMapTwistDegreeSection/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Blowup.ProjBaseChangeGlobal
 public import SchemeTheory.ConstructionsOfSchemes.Limits.ProjGradedSurjection01N0
 public import SchemeTheory.ConstructionsOfSchemes.ProjInclusionDegreeSection.Basic
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistMono.Assembly
@@ -15,73 +17,32 @@ public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Local
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualSurjective
 
 /-!
-# Tag 01N1 part (3)'s twist comparison on homogeneous global sections, for a graded surjection
+# The pullback of the twisting sheaves along a morphism of `Proj`
 
-`DCAG.ProjectiveSpace.nonempty_pullbackTwist_projMap` identifies the pullback of `𝒪_{Proj 𝒮}(n)`
-along `Proj ψ`, for a graded ring homomorphism `ψ : 𝒮 →+*ᵍ ℬ` everywhere defined
-(`mapDomain 𝒮 ℬ ψ = ⊤`) and invertible on twists, with `𝒪_{Proj ℬ}(n)` — but only as a
-`Nonempty`, so no fact proved about the *specific* comparison its proof builds can be transported
-to whatever witness `Nonempty.some` returns. This file supplies a named replacement,
-`pullbackTwistCompositeIso`, built from the same five structural factors and the same comparison
-`DCAG.AlgebraicGeometry.ProjTwistCompare.twistMap`, and computes its action on a homogeneous
-global section attached to a homogeneous element.
-
-The route mirrors
-`library/SchemeTheory/ConstructionsOfSchemes/ProjInclusionDegreeSection/Basic.lean`, which
-performs the analogous computation for Tag 01NO's comparison in the chart-inclusion case: every
-factor other than the one built from `twistMap` is a structural isomorphism of the inverse image,
-and `DCAG.AlgebraicGeometry.PullbackUnit` (the companion file
-`ProjInclusionDegreeSection/Unit.lean`) says what each of those does to a pulled-back global
-section, generically, with no reference to `Proj` at all. The present file's factors differ from
-that precedent's only in using `AlgebraicGeometry.Scheme.Modules.pullbackCongr` for both
-congruences, in place of one `pullbackCongr` and one raw `CategoryTheory.eqToIso`; the two are
-the same isomorphism (`DCAG.AlgebraicGeometry.PullbackUnit`'s module docstring: `pullbackCongr`
-*is* `eqToIso` of the induced equality of objects, after `subst`), so writing the comparison with
-`pullbackCongr` throughout lets the existing pointwise lemmas apply with no new machinery.
+Let `ψ : 𝒮 → ℬ` be a homomorphism of graded rings that induces a morphism
+`Proj ψ : Proj ℬ ⟶ Proj 𝒮`. If the maps of the twists over its domain are isomorphisms, for instance
+if `ψ` is surjective and `𝒮` is generated in degree one, then `(Proj ψ)^* 𝒪(n) ≅ 𝒪(n)`. This file
+constructs the isomorphism and computes it on the global section of `𝒪(n)` given by an element `a`
+of degree `n`: the pullback of this section goes to the section given by `ψ a`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.baseChange`: the section
-  `Proj ℬ ⟶ U(ψ)` of the inclusion, present once `U(ψ) = ⊤`.
-* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistCompositeIso`: the
-  degree-`n` comparison `(Proj ψ)^*𝒪_{Proj 𝒮}(n) ≅ 𝒪_{Proj ℬ}(n)`, as a named isomorphism rather
-  than a `Nonempty` witness.
-* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso`: the same comparison from
-  `nonempty_pullbackTwist_projMap`'s own hypotheses (eventual surjectivity, generation in degree
-  one), a direct drop-in replacement for `nonempty_pullbackTwist_projMap (...).some`.
+* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.baseChange`: the isomorphism of `Proj ℬ` with
+  the domain of `ψ`, if this is all of `Proj ℬ`.
+* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistCompositeIso`: the isomorphism
+  `(Proj ψ)^* 𝒪(n) ≅ 𝒪(n)`.
+* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso`: the same for `ψ` surjective
+  and `𝒮` generated in degree one.
 
-## What this does not give
+## Main results
 
-Only the action on one homogeneous global section at a time is computed, not abstract
-multiplicativity of the comparison as an endomorphism family in the sense of
-`DCAG.AlgebraicGeometry.TwistRigidity.IsMultiplicative` — which is not needed here, because
-`smul_homogeneous`-compatibility is a statement about one section at a time, not about a product
-of two. Nothing is said about invertibility of `pullbackTwistCompositeIso`'s underlying morphism:
-that is exactly `DCAG.AlgebraicGeometry.ProjTwistMono.isIso_projMapData_twistMap`, supplied here
-as the hypothesis `htw` rather than re-derived.
-
-A consumer that needs more than one section at a time (for instance, the degreewise-finiteness
-transport in `StacksFrontier/AlgebraicGeometry/Blowup/ProjectivePushforwardGradedSections.lean`)
-runs into exactly this limit.
-`pullbackTwistCompositeIso_degreeSection`/`pullbackTwistIso_degreeSection`
-give the comparison's action *elementwise*: one degree-one generator `a`, one section built from
-it by `degreeSection d a`. Additivity of `degreeSection`
-extends this across *sums of ring elements acting* — `degreeSection d a + degreeSection d a' =
-degreeSection d (a + a')` — but not across arbitrary sections of the target sheaf, which need not
-be a `degreeSection` image of any single ring element; closing that remaining gap by reduction to
-this elementwise fact would need `degreeSection` to be surjective at the relevant degree, which is
-not available for every sheaf this comparison is applied to. Bridging it in general would need the
-composite-multiplicativity that
-`library/SchemeTheory/ConstructionsOfSchemes/ThetaMultiplicative/Basic.lean`'s
-module docstring records as unavailable for a composite of [Stacks, Tag 01NO] comparisons wrapped
-in the same five structural factors this file's `pullbackTwistCompositeIso` is built from; that
-claim was checked against the present composite and found accurate.
+* `DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection.composite_degreeSection`: the value on the
+  section given by a homogeneous element.
 
 ## References
 
 * [Stacks Project, Tag 01N1](https://stacks.math.columbia.edu/tag/01N1)
 * [Stacks Project, Tag 01MY](https://stacks.math.columbia.edu/tag/01MY)
-* [Stacks Project, Tag 03GK](https://stacks.math.columbia.edu/tag/03GK)
 -/
 
 @[expose] public noncomputable section
@@ -92,7 +53,6 @@ open DCAG.AlgebraicGeometry.ProjShared DCAG.AlgebraicGeometry.ProjTwistChain
 open DCAG.AlgebraicGeometry.ProjTwistCompare DCAG.AlgebraicGeometry.ProjTwistSections
 open DCAG.AlgebraicGeometry.ProjTwistTheta
 open DCAG.AlgebraicGeometry.PullbackUnit
-open DCAG.AlgebraicGeometry.ProjInclusionDegreeSection (comp_app_of)
 
 namespace DCAG.AlgebraicGeometry.ProjMapTwistDegreeSection
 
@@ -103,16 +63,14 @@ variable {S B σ τ : Type u}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒮 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒮] [GradedRing ℬ]
 
-/-- **The section of the inclusion.** For a graded ring homomorphism everywhere defined
-(`mapDomain 𝒮 ℬ ψ = ⊤`), the induced identification of `Proj ℬ` with `U(ψ)`, composed with the
-inclusion of `U(ψ)` into `(mapDomain 𝒮 ℬ ψ).toScheme`. This is the morphism named `e` in the
-proof of `DCAG.ProjectiveSpace.nonempty_pullbackTwist_projMap`. -/
-@[irreducible] public def baseChange (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) :
+/-- The isomorphism of `Proj ℬ` with the domain of the morphism induced by `ψ`, if this domain is
+all of `Proj ℬ`. -/
+@[irreducible] def baseChange (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) :
     AlgebraicGeometry.Proj ℬ ⟶ (mapDomain 𝒮 ℬ ψ).toScheme :=
   (Scheme.topIso _).inv ≫ ((AlgebraicGeometry.Proj ℬ).isoOfEq hdom.symm).hom
 
-/-- **`baseChange` followed by the induced morphism is `Proj ψ`.** -/
-public theorem baseChange_comp_mapHom (ψ : 𝒮 →+*ᵍ ℬ)
+/-- The morphism `baseChange` followed by the morphism induced by `ψ` on its domain is `Proj ψ`. -/
+theorem baseChange_comp_mapHom (ψ : 𝒮 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map ψ)
     (hdom : mapDomain 𝒮 ℬ ψ = ⊤) :
     baseChange 𝒮 ℬ ψ hdom ≫ mapHom 𝒮 ℬ ψ = AlgebraicGeometry.Proj.map ψ hψ := by
@@ -120,20 +78,17 @@ public theorem baseChange_comp_mapHom (ψ : 𝒮 →+*ᵍ ℬ)
     DCAG.AlgebraicGeometry.RelativeProj.mapHomOfTop, baseChange, Category.assoc]
 
 omit [AddSubgroupClass σ S] [GradedRing 𝒮] in
-/-- **`baseChange` is a section of the inclusion of `U(ψ)`.** -/
-public theorem baseChange_comp_ι (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) :
+/-- The morphism `baseChange` is a section of the inclusion of the domain of `ψ`. -/
+theorem baseChange_comp_ι (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) :
     baseChange 𝒮 ℬ ψ hdom ≫ (mapDomain 𝒮 ℬ ψ).ι = 𝟙 (AlgebraicGeometry.Proj ℬ) := by
   rw [baseChange, Category.assoc]
   exact DCAG.AlgebraicGeometry.RelativeProj.topIso_inv_isoOfEq_hom_ι 𝒮 ℬ ψ hdom
 
 variable {𝒮 ℬ}
 
-/-- **The degree-`n` comparison, as a named isomorphism.** The same five structural factors as
-`DCAG.ProjectiveSpace.nonempty_pullbackTwist_projMap`, with both congruence factors written
-through `AlgebraicGeometry.Scheme.Modules.pullbackCongr` rather than raw `CategoryTheory.eqToIso`
-— the same isomorphism, by `DCAG.AlgebraicGeometry.PullbackUnit`'s own account of what
-`pullbackCongr` is. -/
-public def pullbackTwistCompositeIso (ψ : 𝒮 →+*ᵍ ℬ)
+/-- The isomorphism `(Proj ψ)^* 𝒪(n) ≅ 𝒪(n)`, for `ψ` defined everywhere such that `twistMap` is an
+isomorphism in degree `n`. -/
+def pullbackTwistCompositeIso (ψ : 𝒮 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map ψ)
     (hdom : mapDomain 𝒮 ℬ ψ = ⊤) (n : ℤ) (htw : IsIso (twistMap 𝒮 ℬ ψ n)) :
     (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map ψ hψ)).obj (twistingSheaf 𝒮 n) ≅
@@ -149,18 +104,18 @@ public def pullbackTwistCompositeIso (ψ : 𝒮 →+*ᵍ ℬ)
       (Scheme.Modules.pullbackCongr (baseChange_comp_ι 𝒮 ℬ ψ hdom)).app (twistingSheaf ℬ n) ≪≫
       (Scheme.Modules.pullbackId (AlgebraicGeometry.Proj ℬ)).app (twistingSheaf ℬ n))
 
-/-- A composite of three module morphisms, evaluated on a global section, is computed stepwise. -/
+/-- The value of a composite of three morphisms of modules on a section, computed step by step. -/
 private theorem comp_comp_app_of {W : Scheme.{u}} {M₀ M₁ M₂ M₃ : W.Modules} (a : M₀ ⟶ M₁)
     (b : M₁ ⟶ M₂) (c : M₂ ⟶ M₃) (V : W.Opens) {x : M₀.val.obj (op V)} {y : M₁.val.obj (op V)}
     {z : M₂.val.obj (op V)} {w : M₃.val.obj (op V)} (ha : a.val.app (op V) x = y)
     (hb : b.val.app (op V) y = z) (hc : c.val.app (op V) z = w) :
     (a ≫ b ≫ c).val.app (op V) x = w :=
-  (comp_app_of _ _ V ha).trans ((comp_app_of _ _ V hb).trans hc)
+  (DCAG.AlgebraicGeometry.PullbackUnit.comp_app_of _ _ V ha).trans
+    ((DCAG.AlgebraicGeometry.PullbackUnit.comp_app_of _ _ V hb).trans hc)
 
-/-- **The first three factors on a homogeneous global section.** The congruence undoing
-`baseChange_comp_mapHom`, the pseudofunctoriality isomorphism for the factorisation of the
-induced morphism through `baseChange`, and the functor image of `twistMap`. -/
-public theorem head_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
+/-- The first three factors of `pullbackTwistCompositeIso` on the pullback of the section given by
+an element `a` of degree `n`: the value is the pullback of the section given by `ψ a`. -/
+theorem head_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map ψ)
     (hdom : mapDomain 𝒮 ℬ ψ = ⊤) (n : ℕ) (a : 𝒮 n) :
     (((Scheme.Modules.pullbackCongr (baseChange_comp_mapHom 𝒮 ℬ ψ hψ hdom)).inv.app
@@ -185,10 +140,9 @@ public theorem head_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
         (twistMap_degreeSection 𝒮 ℬ ψ n a)))
 
 omit [AddSubgroupClass σ S] [GradedRing 𝒮] in
-/-- **The last two factors on a homogeneous global section.** The pseudofunctoriality
-isomorphism undoing the factorisation of `baseChange_comp_ι`, the congruence collapsing the
-composite to the identity, and the pullback along the identity. -/
-public theorem tail_degreeSection (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) (n : ℕ) (b : ℬ n) :
+/-- The last three factors of `pullbackTwistCompositeIso` carry the iterated pullback of the section
+given by an element `b` of degree `n` to this section. -/
+theorem tail_degreeSection (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain 𝒮 ℬ ψ = ⊤) (n : ℕ) (b : ℬ n) :
     (((Scheme.Modules.pullbackComp (baseChange 𝒮 ℬ ψ hdom) (mapDomain 𝒮 ℬ ψ).ι).hom.app
           (twistingSheaf ℬ (n : ℤ)) ≫
         (Scheme.Modules.pullbackCongr (baseChange_comp_ι 𝒮 ℬ ψ hdom)).hom.app
@@ -207,8 +161,9 @@ public theorem tail_degreeSection (ψ : 𝒮 →+*ᵍ ℬ) (hdom : mapDomain �
     (pullbackId_hom_pullbackSection (AlgebraicGeometry.Proj ℬ) (twistingSheaf ℬ (n : ℤ))
       (degreeSection ℬ n b))
 
-/-- **The whole six-factor composite on a homogeneous global section.** -/
-public theorem composite_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
+/-- The composite of the six factors of `pullbackTwistCompositeIso` carries the pullback of the
+section given by an element `a` of degree `n` to the section given by `ψ a`. -/
+theorem composite_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map ψ)
     (hdom : mapDomain 𝒮 ℬ ψ = ⊤) (n : ℕ) (a : 𝒮 n) :
     ((((Scheme.Modules.pullbackCongr (baseChange_comp_mapHom 𝒮 ℬ ψ hψ hdom)).inv.app
@@ -226,25 +181,20 @@ public theorem composite_degreeSection (ψ : 𝒮 →+*ᵍ ℬ)
         (pullbackSection (AlgebraicGeometry.Proj.map ψ hψ)
           (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n a)) =
       degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩ :=
-  (comp_app_of _ _ ⊤ (head_degreeSection ψ hψ hdom n a)).trans
+  (DCAG.AlgebraicGeometry.PullbackUnit.comp_app_of _ _ ⊤
+    (head_degreeSection ψ hψ hdom n a)).trans
     (tail_degreeSection ψ hdom n ⟨ψ a, ψ.map_mem a.2⟩)
 
-/-- **The named comparison, from the same hypotheses as
-`DCAG.ProjectiveSpace.nonempty_pullbackTwist_projMap`.** A drop-in replacement for that
-theorem's `Nonempty` witness: everywhere-surjective on the graded pieces eventually
-(`hsurj`) and generated in degree one (`hgen`) derive `mapDomain 𝒮 ℬ ψ = ⊤` and invertibility of
-`twistMap 𝒮 ℬ ψ n`, the same way `nonempty_pullbackTwist_projMap`'s proof does, and
-`pullbackTwistCompositeIso` is applied to the result — so anything proved about
-`pullbackTwistCompositeIso` (in particular `pullbackTwistCompositeIso_degreeSection`) is proved
-about this comparison too, unlike `nonempty_pullbackTwist_projMap.some`. -/
-public def pullbackTwistIso (ψ : 𝒮 →+*ᵍ ℬ)
+/-- The isomorphism `(Proj ψ)^* 𝒪(n) ≅ 𝒪(n)` for a surjective homomorphism `ψ : 𝒮 → ℬ` of graded
+rings, with `𝒮` generated in degree one. -/
+def pullbackTwistIso (ψ : 𝒮 →+*ᵍ ℬ)
     (hψ : HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒮).map ψ)
     (hsurj : Function.Surjective (ψ : S → B))
     (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S) = ⊤) (n : ℤ) :
     (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map ψ hψ)).obj (twistingSheaf 𝒮 n) ≅
       twistingSheaf ℬ n :=
   have hev : ∀ᶠ d : ℕ in atTop, Function.Surjective (GradedRingHom.gradedAddHom ψ d) :=
-    Eventually.of_forall fun d => Proj.gradedAddHom_surjective_of_surjective ψ hsurj d
+    Eventually.of_forall fun d ↦ Proj.gradedAddHom_surjective_of_surjective ψ hsurj d
   have hdom : mapDomain 𝒮 ℬ ψ = ⊤ :=
     DCAG.AlgebraicGeometry.RelativeProjChain.mapDomain_eq_top_of_eventually_surjective 𝒮 ℬ ψ hev
   have htw : IsIso (twistMap 𝒮 ℬ ψ n) :=

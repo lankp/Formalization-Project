@@ -2,49 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/TensorProduct/Connected.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
-public import Preliminaries.CommutativeAlgebra.GeometricallyConnected.Defs
-import Mathlib.Algebra.Lie.OfAssociative
-import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.PicardGroup
-import Mathlib.RingTheory.RingHom.Flat
-import Mathlib.RingTheory.SimpleRing.Principal
-import Mathlib.RingTheory.WittVector.IsPoly
-import Mathlib.Tactic.ENatToNat
-import Mathlib.Tactic.Polynomial.Basic
-import Mathlib.Tactic.ReduceModChar
-import Mathlib.Topology.Sheaves.Presheaf
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
-
-universe u v w
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.FieldTheory.PurelyInseparable.Basic
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.Henselian
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.Spectrum.Prime.Noetherian
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Connectedness of the spectrum of a tensor product over a separably closed field
-
-Let `k` be a separably algebraically closed field and let `R` and `S` be `k`-algebras whose
-spectra are connected. Then `Spec (R ⊗[k] S)` is connected as well. Some hypothesis on `k` is
-needed: `Spec ℂ` is a point, yet `ℂ ⊗[ℝ] ℂ ≅ ℂ × ℂ` has a two-point spectrum.
-
-Let `k` be a field, let `S` be a geometrically connected `k`-algebra and let `R` be an arbitrary
-`k`-algebra. Then the structure map `R → R ⊗[k] S`, `r ↦ r ⊗ 1`, carries the idempotents of `R`
-bijectively onto the idempotents of `R ⊗[k] S`, and the induced map of spectra
-`Spec (R ⊗[k] S) → Spec R` is a bijection on connected components.
+# Connectedness of the spectrum of a tensor product
 
 ## Main results
 
-* `Algebra.TensorProduct.connectedSpace_primeSpectrum`: for `k` a separably closed field and `R`,
-  `S` two `k`-algebras with `Spec R` and `Spec S` connected, `Spec (R ⊗[k] S)` is connected.
-* `Algebra.TensorProduct.connectedSpace_primeSpectrum`: the same statement, as an instance.
+* `Algebra.TensorProduct.connectedSpace_primeSpectrum`: let `R` and `S` be algebras over a separably
+  closed field `k`. If `Spec R` and `Spec S` are connected, then so is `Spec (R ⊗[k] S)`.
 * `DCAG.TensorProduct.IdempotentBijection.tensorProduct_map_injective`: over a field, the tensor
   product of two injective algebra maps is injective.
+
+The file also proves that, for a geometrically connected `k`-algebra `S` and any `k`-algebra `R`,
+the map `R → R ⊗[k] S` is bijective on idempotents and on connected components of the spectra.
 
 ## References
 
@@ -53,6 +38,8 @@ bijectively onto the idempotents of `R ⊗[k] S`, and the induced map of spectra
 -/
 
 @[expose] public section
+
+universe u v w
 
 open scoped TensorProduct
 
@@ -69,8 +56,7 @@ private theorem isIdempotentElem_map_iff (hf : Function.Injective f) {a : A} :
     IsIdempotentElem (f a) ↔ IsIdempotentElem a :=
   ⟨fun h ↦ hf (by rw [map_mul]; exact h), fun h ↦ h.map f⟩
 
-/-- Having no idempotents besides `0` and `1` passes along an injective ring map from the target to
-the source; in particular it passes to a subring. -/
+/-- If `B` has no idempotents besides `0` and `1`, then neither has a ring that embeds into `B`. -/
 theorem eq_zero_or_one_of_injective (hf : Function.Injective f)
     (h : ∀ z : B, IsIdempotentElem z → z = 0 ∨ z = 1) {a : A} (ha : IsIdempotentElem a) :
     a = 0 ∨ a = 1 :=
@@ -87,33 +73,6 @@ private theorem eq_zero_or_one_of_map_eq (hf : Function.Injective f)
     fun h ↦ by rw [h, map_one]
 
 end Injective
-
-/-! ### Connectedness of a spectrum and idempotents -/
-
-section Idempotents
-
-variable {T : Type*} [CommRing T]
-
-/-- An idempotent of a commutative ring is determined by the basic open set it cuts out in the
-spectrum: idempotents and clopen subsets correspond. -/
-private theorem eq_of_basicOpen_eq {e f : T} (he : IsIdempotentElem e) (hf : IsIdempotentElem f)
-    (h : (PrimeSpectrum.basicOpen e : Set (PrimeSpectrum T)) = PrimeSpectrum.basicOpen f) :
-    e = f :=
-  congrArg Subtype.val (PrimeSpectrum.isIdempotentElemEquivClopens.injective
-    (a₁ := ⟨e, he⟩) (a₂ := ⟨f, hf⟩) (SetLike.coe_injective h))
-
-/-- The spectrum of a nontrivial commutative ring is connected exactly when the
-ring has no idempotents besides `0` and `1`. -/
-private theorem connectedSpace_primeSpectrum_iff (T : Type*) [CommRing T] [Nontrivial T] :
-    ConnectedSpace (PrimeSpectrum T) ↔ ∀ e : T, IsIdempotentElem e → e = 0 ∨ e = 1 := by
-  rw [connectedSpace_iff_clopen, and_iff_right (inferInstance : Nonempty (PrimeSpectrum T))]
-  refine ⟨fun H e he ↦ (H _ (PrimeSpectrum.isClopen_iff.mpr ⟨e, he, rfl⟩)).imp
-    (fun h ↦ eq_of_basicOpen_eq he .zero (by simp [h]))
-    (fun h ↦ eq_of_basicOpen_eq he .one (by simp [h])), fun H s hs ↦ ?_⟩
-  obtain ⟨e, he, rfl⟩ := PrimeSpectrum.isClopen_iff.mp hs
-  exact (H e he).imp (fun h ↦ by simp [h]) fun h ↦ by simp [h]
-
-end Idempotents
 
 /-! ### A partition of the spectrum of a Jacobson ring -/
 
@@ -226,6 +185,27 @@ section FiniteType
 
 variable {k : Type u} {R : Type v} [Field k] [CommRing R] [Algebra k R]
 
+private theorem coordIdeal_le_or_coordIdeal_sub_one_le (S : Type w) [CommRing S] [Algebra k S]
+    [IsSepClosed k] [Algebra.FiniteType k S]
+    (hR : ∀ y : R, IsIdempotentElem y → y = 0 ∨ y = 1) {x : S ⊗[k] R} (hx : IsIdempotentElem x)
+    (b : Module.Basis (↑(Module.Basis.ofVectorSpaceIndex k R)) k R) :
+    ∀ m : Ideal S, m.IsMaximal → coordIdeal b x ≤ m ∨ coordIdeal b (x - 1) ≤ m := by
+  classical
+  intro m hm
+  let _ : Field (S ⧸ m) := Ideal.Quotient.field m
+  have : Algebra.FiniteType k (S ⧸ m) := Algebra.FiniteType.quotient k m
+  have : Module.Finite k (S ⧸ m) := finite_of_finite_type_of_isJacobsonRing k (S ⧸ m)
+  have : Algebra.IsAlgebraic k (S ⧸ m) := Algebra.IsAlgebraic.of_finite k (S ⧸ m)
+  have hmem : ∀ y : S ⊗[k] R,
+      Algebra.TensorProduct.rTensor R (Ideal.Quotient.mkₐ k m) y = 0 → coordIdeal b y ≤ m :=
+    fun y hy ↦ (coordIdeal_le_iff b y m).mpr fun i ↦
+      (Submodule.Quotient.mk_eq_zero m).mp ((rTensor_eq_zero_iff b _ y).mp hy i)
+  have hxm : IsIdempotentElem (Algebra.TensorProduct.rTensor R (Ideal.Quotient.mkₐ k m) x) :=
+    hx.map _
+  rcases eq_zero_or_one_of_isPurelyInseparable hR hxm with h | h
+  · exact Or.inl (hmem x h)
+  · exact Or.inr (hmem (x - 1) (by rw [map_sub, h, map_one, sub_self]))
+
 /-- For `k` separably closed, `R` a `k`-algebra with no nontrivial idempotents and `S` of finite
 type over `k` with connected spectrum, `S ⊗[k] R` has no nontrivial idempotents. -/
 private theorem eq_zero_or_one_of_finiteType (S : Type w) [CommRing S] [Algebra k S]
@@ -247,21 +227,8 @@ private theorem eq_zero_or_one_of_finiteType (S : Type w) [CommRing S] [Algebra 
     exact sub_mem (Ideal.mem_sup_left (repr_mem_coordIdeal b x i))
       (Ideal.mem_sup_right (repr_mem_coordIdeal b (x - 1) i))
   have hmax : ∀ m : Ideal S, m.IsMaximal →
-      coordIdeal b x ≤ m ∨ coordIdeal b (x - 1) ≤ m := by
-    intro m hm
-    let _ : Field (S ⧸ m) := Ideal.Quotient.field m
-    have : Algebra.FiniteType k (S ⧸ m) := Algebra.FiniteType.quotient k m
-    have : Module.Finite k (S ⧸ m) := finite_of_finite_type_of_isJacobsonRing k (S ⧸ m)
-    have : Algebra.IsAlgebraic k (S ⧸ m) := Algebra.IsAlgebraic.of_finite k (S ⧸ m)
-    have hmem : ∀ y : S ⊗[k] R,
-        Algebra.TensorProduct.rTensor R (Ideal.Quotient.mkₐ k m) y = 0 → coordIdeal b y ≤ m :=
-      fun y hy ↦ (coordIdeal_le_iff b y m).mpr fun i ↦
-        (Submodule.Quotient.mk_eq_zero m).mp ((rTensor_eq_zero_iff b _ y).mp hy i)
-    have hxm : IsIdempotentElem (Algebra.TensorProduct.rTensor R (Ideal.Quotient.mkₐ k m) x) :=
-      hx.map _
-    rcases eq_zero_or_one_of_isPurelyInseparable hR hxm with h | h
-    · exact Or.inl (hmem x h)
-    · exact Or.inr (hmem (x - 1) (by rw [map_sub, h, map_one, sub_self]))
+      coordIdeal b x ≤ m ∨ coordIdeal b (x - 1) ≤ m :=
+    coordIdeal_le_or_coordIdeal_sub_one_le S hR hx b
   rcases le_nilradical_or_le_nilradical hsup hmax with h | h
   · exact Or.inl (hx.eq_zero_of_isNilpotent (isNilpotent_of_coordIdeal_le_nilradical b h))
   · refine Or.inr (sub_eq_zero.mp (hx.one_sub.eq_zero_of_isNilpotent ?_)).symm
@@ -288,34 +255,30 @@ private theorem baseChange_val_injective {k : Type u} (R : Type v) {S : Type w} 
 
 /-! ### The theorem -/
 
-/-- **Connectedness of the spectrum of a tensor product over a separably closed field.** Let `k`
-be a separably algebraically closed field and let `R` and `S` be `k`-algebras. If `Spec R` and
-`Spec S` are connected, then so is `Spec (R ⊗[k] S)`. -/
-@[stacks 037R "Connectedness of the spectra of two `k`-algebras over a separably closed field `k`
-  is inherited by the spectrum of their tensor product over `k`. Stated as an instance, with
-  `Spec` read as `PrimeSpectrum` and `connected` as `ConnectedSpace`, which includes
-  nonemptiness as the source's notion of a connected space does.",
+/-- Let `k` be a separably algebraically closed field and let `R` and `S` be `k`-algebras. If
+`Spec R` and `Spec S` are connected, then so is `Spec (R ⊗[k] S)`. -/
+@[stacks 037R,
   sga "3 X 9.7.2" "affine case",
   sga "3 X 9.7.1" "affine case, i = 1"]
-public instance _root_.Algebra.TensorProduct.connectedSpace_primeSpectrum (k : Type u) (R : Type v)
+instance _root_.Algebra.TensorProduct.connectedSpace_primeSpectrum (k : Type u) (R : Type v)
     (S : Type w) [Field k]
     [IsSepClosed k] [CommRing R] [Algebra k R] [CommRing S] [Algebra k S]
     [ConnectedSpace (PrimeSpectrum R)] [ConnectedSpace (PrimeSpectrum S)] :
     ConnectedSpace (PrimeSpectrum (R ⊗[k] S)) := by
   have hRn : Nontrivial R := PrimeSpectrum.nonempty_iff_nontrivial.mp inferInstance
   have hSn : Nontrivial S := PrimeSpectrum.nonempty_iff_nontrivial.mp inferInstance
-  have hRi := (connectedSpace_primeSpectrum_iff R).mp inferInstance
-  have hSi := (connectedSpace_primeSpectrum_iff S).mp inferInstance
+  have hRi := (PrimeSpectrum.connectedSpace_iff_isIdempotentElem (R := R)).mp inferInstance
+  have hSi := (PrimeSpectrum.connectedSpace_iff_isIdempotentElem (R := S)).mp inferInstance
   have : Nontrivial (R ⊗[k] S) :=
     (Module.FaithfullyFlat.nontrivial_tensorProduct_iff_right k R).mpr hSn
-  rw [connectedSpace_primeSpectrum_iff]
+  rw [PrimeSpectrum.connectedSpace_iff_isIdempotentElem]
   intro e he
   obtain ⟨S', hfg, y, hy⟩ : ∃ (S' : Subalgebra k S) (_ : S'.FG) (y : R ⊗[k] S'),
       Algebra.TensorProduct.map (AlgHom.id R R) S'.val y = e := by
     obtain ⟨S', hfg, y, hy⟩ := exists_fg_and_mem_baseChange e
     exact ⟨S', hfg, y, hy⟩
   have : Algebra.FiniteType k S' := (Subalgebra.fg_iff_finiteType S').mp hfg
-  have : ConnectedSpace (PrimeSpectrum S') := (connectedSpace_primeSpectrum_iff S').mpr
+  have : ConnectedSpace (PrimeSpectrum S') := PrimeSpectrum.connectedSpace_iff_isIdempotentElem.mpr
     fun _ hz ↦ eq_zero_or_one_of_injective (f := S'.val) Subtype.val_injective hSi hz
   exact eq_zero_or_one_of_map_eq (baseChange_val_injective R S')
     (fun _ hz ↦ eq_zero_or_one_of_injective (Algebra.TensorProduct.comm k R S').injective
@@ -323,15 +286,7 @@ public instance _root_.Algebra.TensorProduct.connectedSpace_primeSpectrum (k : T
 
 end DCAG.TensorProduct.ConnectedSpectrum
 
-@[expose] public section
-
 open scoped TensorProduct
-
-namespace Algebra.TensorProduct
-
-end Algebra.TensorProduct
-
-@[expose] public section
 
 open scoped TensorProduct
 
@@ -340,7 +295,7 @@ namespace DCAG.TensorProduct.IdempotentBijection
 /-! ### Geometric connectedness for a field extension in an arbitrary universe -/
 
 /-- Over a field, the tensor product of two injective algebra maps is injective. -/
-public theorem tensorProduct_map_injective {k A B C D : Type*} [Field k] [CommRing A]
+theorem tensorProduct_map_injective {k A B C D : Type*} [Field k] [CommRing A]
     [CommRing B] [CommRing C] [CommRing D] [Algebra k A] [Algebra k B] [Algebra k C] [Algebra k D]
     (f : A →ₐ[k] B) (g : C →ₐ[k] D) (hf : Function.Injective f) (hg : Function.Injective g) :
     Function.Injective (Algebra.TensorProduct.map f g) := by
@@ -350,11 +305,3 @@ public theorem tensorProduct_map_injective {k A B C D : Type*} [Field k] [CommRi
   rwa [← hcoe] at h
 
 end DCAG.TensorProduct.IdempotentBijection
-
-end
-
-@[expose] public section
-
-open scoped TensorProduct
-
-end

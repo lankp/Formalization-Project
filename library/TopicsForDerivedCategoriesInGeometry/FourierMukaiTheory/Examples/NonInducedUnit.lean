@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.EtaleSplitQuasiFiniteReduction
-public import SchemeTheory.AlgebraicCurves.GenusOne.WeierstrassCurveExists
+public import SchemeTheory.AlgebraicCurves.PlaneCubic.Elliptic
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.NonInducedUnit
 
 /-!
@@ -21,7 +21,7 @@ satisfiable.
 
 * `DCAG.Examples.exists_isCurve_smooth_isProper_over_fieldObject`: a smooth proper curve
   over `Spec k` in the big fppf site: a smooth plane cubic (AxiomMath's
-  `AlgebraicGeometry.ModuliEllipticCurves.Weierstrass.isCurve_projectionOf`), which lies in the
+  `WeierstrassCurve.isCurve_planeCubicToSpec`), which lies in the
   site as it is of finite type over `Spec k`.
 
 ## References
@@ -32,16 +32,16 @@ satisfiable.
 public section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
-open AlgebraicGeometry.ModuliEllipticCurves.Weierstrass DCAG.AlgebraicSpace
+open WeierstrassCurve DCAG.AlgebraicSpace
 
 namespace DCAG.Examples
 
 universe u
 
 /-- **A smooth proper curve over `Spec k` in the big fppf site**: the plane cubic of an elliptic
-curve over `k` (AxiomMath's `isCurve_projectionOf`,
-`smoothOfRelativeDimension_projectionOf_of_isElliptic` and `isProper_projectionOf`), which lies in
-the site as it is of finite type over `Spec k`. -/
+curve over `k` (AxiomMath's `isCurve_planeCubicToSpec`,
+`smoothOfRelativeDimension_planeCubicToSpec_of_isElliptic` and `isProper_planeCubicToSpec`), which
+lies in the site as it is of finite type over `Spec k`. -/
 theorem exists_isCurve_smooth_isProper_over_fieldObject {B : BigFppfSite.{u}} {S : Scheme.{u}}
     (hS : B.Contains S) {k : Type u} [Field k] (hk : B.Contains (Spec (.of k)))
     (σ : Spec (.of k) ⟶ S) :
@@ -52,13 +52,13 @@ theorem exists_isCurve_smooth_isProper_over_fieldObject {B : BigFppfSite.{u}} {S
             ((BigFppfOver.toScheme B S hS).map q ≫ 𝟙 (Spec (.of k))) := by
   classical
   let C := WeierstrassCurve.ofJ (0 : k)
-  let f := projectionOf C
-  have hf : IsCurve k f := isCurve_projectionOf C
+  let f := planeCubicToSpec C
+  have hf : IsCurve k f := isCurve_planeCubicToSpec C
   have hs : Smooth f :=
-    have := smoothOfRelativeDimension_projectionOf_of_isElliptic C
+    have := smoothOfRelativeDimension_planeCubicToSpec_of_isElliptic C
     SmoothOfRelativeDimension.smooth 1 _
-  have : _root_.AlgebraicGeometry.IsProper f := inferInstanceAs (IsProper (projectionOf C))
-  have hZ : B.Contains (projOf C) :=
+  have : _root_.AlgebraicGeometry.IsProper f := inferInstanceAs (IsProper (planeCubicToSpec C))
+  have hZ : B.Contains (planeCubic C) :=
     contains_of_locallyOfFiniteType_of_quasiCompact B S hS
       (Y₀ := AlgebraicSpace.fieldObject hS hk σ) f
   obtain ⟨T, q, e, he⟩ :=

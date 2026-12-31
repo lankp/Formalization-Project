@@ -84,8 +84,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -109,7 +107,7 @@ theorem exists_representative_isPseudoCoherent_push_structureDerived
   have hi := Perfectness.isAffineHom_representative hN.2.1 x
   exact AlgebraicSpace.isPseudoCoherent_of_iso
     (derivedModulePushforwardStructureModuleIso B S hS _ hi).symm
-    (isPseudoCoherent_single_structureSheafPushforward B S hS B.contains_terminal hN x.hom hci)
+    (isPseudoCoherent_single_structureSheafPushforward B S hS hN x.hom hci)
 
 /-- An object of the site over `S` whose scheme is isomorphic to `Spec k` is isomorphic to
 `Spec k` with a structure morphism. -/
@@ -154,7 +152,7 @@ theorem exists_representative_isFiniteTypeHom_of_isClosedPt
       (isLocallyOfFiniteType_comp B S hS (isAlgebraicSpace_yoneda B S hS T) hZalg X.2 f i
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf)
         (isFiniteType_of_isClosedImmersion B S hS i hi).1), ?_⟩
-    exact isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hN.2.1
+    exact isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hN.2.1
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine (Spec _)))) _
   refine ⟨AlgebraicSpace.ofHom t, AlgebraicSpace.ofHom_represents_of_mem_range t ?_, ?_⟩
   · obtain ⟨q, -⟩ : (AlgebraicSpace.ofHom t).point ∈ Set.range (ptsMap t) := by

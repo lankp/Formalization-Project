@@ -3,6 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibrationBaseChange
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.Kernels.ZeroKernel
 import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Locus.OpenSubspace
@@ -52,8 +58,6 @@ namespace DCAG.Examples.ArithmeticConic
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] pointTopology
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u})
 
@@ -92,6 +96,14 @@ theorem equivalenceLocus_baseChange_openPointsSubspace (hqe : IsQuasiExcellentSp
   rw [Set.mem_preimage, h]
   exact (Openness.range_ptsMap_openPointsSubspaceHom _ hV).subset ⟨x, rfl⟩
 
+private theorem isEquivalenceOnDsg_transformOver_idealSheaf {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace X) (hf : IsProperHom f)
+    (hfl : IsFlatHom f) (hreg : IsRegularSpace X) :
+    IsEquivalenceOnDsg (transformOver f f (idealSheaf f)) :=
+  have hI := isRelativelyPerfect_fst_snd_idealSheaf f hf hfl
+  (isEquivalenceOnDsg_transformOver_iff _ _ hX hf hf (dbCoh_idealSheaf _ hX hf) hI.1 hI.2).2
+    (isEquivalence_transformSg_idealSheaf _ hX hf _ _ _ hfl hreg)
+
 /-- Let `T` be the spectrum of the local ring of an étale germ of `Spec R` at `(5)`, and `g` the
 base change of the conic to `T`.  Then `T` is regular, `g` is proper and Gorenstein, and the
 category `D_sg` of its source is not zero. -/
@@ -110,11 +122,7 @@ theorem isRegularSpace_and_exists_not_isZero_dsg (s : EtaleGerm (base hR) (point
   have hp := BaseChange.isProperHom_snd (f₂ := s.localHom) hf
   have hg := isGorensteinHom_of_isPullback (IsPullback.of_hasPullback _ s.localHom) hS' hf
     (isGorensteinHom_conic B)
-  have hfl := isFlatHom_of_isGorensteinHom _ hg
-  have hI := isRelativelyPerfect_fst_snd_idealSheaf (pullback.snd (conic hR) s.localHom) hp hfl
-  exact ⟨hreg, hp, hg, (isEquivalenceOnDsg_transformOver_iff _ _ hT hp hp
-      (dbCoh_idealSheaf _ hT hp) hI.1 hI.2).2
-        (isEquivalence_transformSg_idealSheaf _ hT hp _ _ _ hfl hreg),
-    exists_not_isZero_dsg_conic B s⟩
+  exact ⟨hreg, hp, hg, isEquivalenceOnDsg_transformOver_idealSheaf B _ hT hp
+    (isFlatHom_of_isGorensteinHom _ hg) hreg, exists_not_isZero_dsg_conic B s⟩
 
 end DCAG.Examples.ArithmeticConic

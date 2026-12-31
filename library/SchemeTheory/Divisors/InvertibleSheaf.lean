@@ -2,100 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/InvertibleSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Divisors.EffectiveCartier
-public import Preliminaries.SheavesOfModules.InvertibleBridge.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.InvertibleDual.Evaluation
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.Divisors.EffectiveCartier
 public import SchemeTheory.Divisors.InvertibleQuotient.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHom
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The invertible sheaf of an effective Cartier divisor
 
-Let `S` be a scheme and `D ⊆ S` an effective Cartier divisor, with ideal sheaf `ℐ_D`. Tag 01WX
-defines the invertible sheaf
-
-`𝒪_S(D) = SheafHom(ℐ_D, 𝒪_S) = ℐ_D^{⊗ -1}`,
-
-its canonical global section `1_D` — the one corresponding to the inclusion `ℐ_D ⟶ 𝒪_S` — the
-negative twist `𝒪_S(-D) = 𝒪_S(D)^{⊗ -1} = ℐ_D`, and the difference twist
-`𝒪_S(D - D') = 𝒪_S(D) ⊗_{𝒪_S} 𝒪_S(-D')`.
-
-Every one of these objects was already formable from existing machinery, and the expression
-`SheafHom(ℐ_D, 𝒪_S)` is used **unconditionally** inside
-`DCAG.Divisors.normalSheafIsoInvertibleSheaf` and
-`DCAG.Divisors.normalSheafIsoInvertibleSheaf_eval`, the two declarations carrying Tag 0B3P's
-normal-sheaf clauses, written out there because this tag had no formalization. What this file
-adds is the name, the two tensor-power identifications that the tag's chain of equalities
-asserts, the canonical section with the characterisation that pins it to the ideal inclusion,
-and the invertibility that the tag's own wording ("the invertible sheaf `𝒪_S(D)`") claims.
+Let `D` be an effective Cartier divisor on a scheme `X`. The sheaf `𝒪_X(-D)` is the ideal sheaf of
+`D`, and `𝒪_X(D)` is its dual. It is invertible, and the inclusion of the ideal sheaf in `𝒪_X` is
+its canonical section.
 
 ## Main definitions
 
-* `DCAG.Divisors.negativeTwist`: `𝒪_S(-D)`, which *is* the ideal sheaf `ℐ_D`.
-* `DCAG.Divisors.idealInclusion`: the inclusion `ℐ_D ⟶ 𝒪_S`, the kernel inclusion of the
-  surjection `𝒪_S ⟶ 𝒪_D`.
-* `DCAG.Divisors.invertibleSheaf`: `𝒪_S(D) = SheafHom(ℐ_D, 𝒪_S)`.
-* `DCAG.Divisors.canonicalSection`: the canonical global section `1_D` of `𝒪_S(D)`.
-* `DCAG.Divisors.invertibleSheafPairing` and `DCAG.Divisors.invertibleSheafPairing'`: the
-  evaluation pairings `𝒪_S(D) ⊗ ℐ_D ≅ 𝒪_S` and `ℐ_D ⊗ 𝒪_S(D) ≅ 𝒪_S`. They are what normalizes
-  the two identifications below, and they are the input a statement about addition of divisors
-  in the Picard group (Tag 02OP) consumes.
+* `DCAG.Divisors.negativeTwist`: the sheaf `𝒪_X(-D)`.
+* `DCAG.Divisors.invertibleSheaf`: the sheaf `𝒪_X(D)`.
+* `DCAG.Divisors.canonicalSection`: the canonical section of `𝒪_X(D)`.
+* `DCAG.Divisors.invertibleSheafPairing`: the isomorphism `𝒪_X(D) ⊗ 𝒪_X(-D) ≅ 𝒪_X`.
 
 ## Main results
 
-* `DCAG.Divisors.isInvertible_invertibleSheaf`: `𝒪_S(D)` is invertible.
-* `DCAG.Divisors.evalSection_canonicalSection`: the canonical section, evaluated on a section
-  of `ℐ_D` over the whole of `S`, is that section's image under the inclusion `ℐ_D ⟶ 𝒪_S`. This
-  is what "the global section corresponding to the inclusion mapping" asserts; without it the
-  correspondence would live only in a docstring.
-
-## Implementation notes
-
-**The definitions carry no divisor hypothesis; the identifications do.** `SheafHom(ℐ_D, 𝒪_S)`,
-the ideal inclusion and the canonical section are formable for an arbitrary closed subscheme,
-and the existing uses of the expression form them that way, so they are defined here with no
-`IsEffectiveCartierDivisor` binder — a generalization of the tag, not a weakening of it. The
-hypothesis appears exactly where the source needs it: in the invertibility of `𝒪_S(D)` and in
-the two identifications with tensor powers, which are meaningless without it since the powers
-are indexed by the autoequivalence that invertibility provides.
-
-**Invertibility of the dual needs no trivializing cover as a hypothesis.**
-`DCAG.SheafOfModules.Invertible.isInvertible_dualSheaf_of_dualBasisOne` proves it from a
-rank-one dual basis on a covering family, and that was for a while the only form available; the
-missing step, the converse half of Tag 0B8M, has since been proved and joined, so
-`DCAG.SheafOfModules.Scheme.isIso_evaluation_of_isInvertible` gives the evaluation pairing of
-*any* invertible module sheaf on a scheme. With that pairing in hand, invertibility of
-`𝒪_S(D)` is Tag 0B8K (2) ⟹ (1) — `DCAG.SheafOfModules.isInvertible_of_tensorIsoUnit` — and no
-dual basis is constructed anywhere here.
-
-**Which `IsInvertible`.** `DCAG.Divisors.IsEffectiveCartierDivisor` is stated with
-`AlgebraicGeometry.SheafOfModules.IsInvertible`, and so is the tensor-power development of Tag
-01CU; the evaluation pairing is stated with `DCAG.SheafOfModules.IsInvertible`. Both
-directions are crossed with `DCAG.InvertibleBridge`, the canonical interface, and nothing is
-restated on either side. `isInvertible_invertibleSheaf` is declared for the
-`AlgebraicGeometry` copy, because that is the one the tensor powers in the statements below
-need at elaboration time; the other copy follows from it by the same bridge.
-
-**Why the spellings are crossed by `have`.** The structure sheaf of a scheme is written
-`X.sheaf.obj` by `IsEffectiveCartierDivisor` and `X.presheaf` by the evaluation pairing, and
-the sheaf of rings `structureSheafRing X.toRingedSpace` by the former and
-`structureSheafRing X.toRingedSpace` by the latter.
-  Each pair is equal by `rfl`,
-but instance search is syntactic, so the witness is moved between the spellings by a `have`
-ascribed at the shape the consumer wants. The public statements here all use the
-`X.sheaf.obj` / `structureSheafRing` spelling, which is the one the other occurrences of this
-expression already use.
-
-**The canonical section is a section over `⊤`.** A section of `SheafHom(ℐ_D, 𝒪_S)` over an open
-`U` is, by Tag 03EM, a morphism `ℐ_D|_U ⟶ 𝒪_S|_U` of presheaves of modules on the slice site,
-so the global section corresponding to the inclusion is the restriction of that inclusion to
-the slice site over `⊤`, and `DCAG.SheafOfModules.evalSection` evaluates it. The
-characterisation is a `rfl`.
+* `DCAG.Divisors.isInvertible_invertibleSheaf`
 
 ## References
 
@@ -118,21 +59,18 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}} (D D' : X.IdealSheafData)
 
-/-- **Stacks Project, Tag 01WX (3).** The sheaf `𝒪_S(-D)` *is* the ideal sheaf `ℐ_D` of the
-closed subscheme `D ⊆ S`. -/
+/-- The sheaf `𝒪_X(-D)`: the ideal sheaf of `D`. -/
 @[stacks 01WX "(3): O_S(-D) = I_D"]
 noncomputable abbrev negativeTwist : SheafOfModules.{u} (structureSheafRing X.toRingedSpace) :=
   DCAG.ClosedImmersion.idealSheaf D.subschemeι.toLRSHom.toShHom
 
-/-- The inclusion `ℐ_D ⟶ 𝒪_S` of the ideal sheaf of a closed subscheme into the structure
-sheaf: the kernel inclusion of the surjection `𝒪_S ⟶ i_* 𝒪_D` that defines `ℐ_D`. -/
+/-- The inclusion of the ideal sheaf of `D` in the structure sheaf. -/
 noncomputable abbrev idealInclusion :
     negativeTwist D ⟶ SheafOfModules.unit (structureSheafRing X.toRingedSpace) :=
   kernel.ι (SheafOfModules.unitToPushforwardObjUnit
     (structureSheafHom D.subschemeι.toLRSHom.toShHom))
 
-/-- **Stacks Project, Tag 01WX (1).** The sheaf `𝒪_S(D) = SheafHom_{𝒪_S}(ℐ_D, 𝒪_S)` associated
-to a closed subscheme `D ⊆ S`: the dual of its ideal sheaf. -/
+/-- The sheaf `𝒪_X(D)`: the dual of the ideal sheaf of `D`. -/
 @[stacks 01WX "(1): O_S(D) = SheafHom(I_D, O_S)"]
 noncomputable abbrev invertibleSheaf : SheafOfModules.{u} (structureSheafRing X.toRingedSpace) :=
   DCAG.SheafOfModules.dualSheaf X.sheaf.obj (structureSheafRing X.toRingedSpace).property
@@ -142,21 +80,13 @@ section EffectiveCartier
 
 variable [hD : IsEffectiveCartierDivisor D]
 
-/-- The ideal sheaf of an effective Cartier divisor is invertible in the spelling the
-evaluation pairing is stated for. `IsEffectiveCartierDivisor` is stated with
-`AlgebraicGeometry.SheafOfModules.IsInvertible` and with the structure sheaf written
-`X.sheaf.obj` over `structureSheafRing`; the pairing wants
-`DCAG.SheafOfModules.IsInvertible` with `X.presheaf` over `structureSheafRing`. Each pair is
-equal by `rfl`, but instance search is syntactic, so the crossing is made once here. -/
+/-- The ideal sheaf of an effective Cartier divisor is invertible over the structure presheaf. -/
 theorem stacksIsInvertible_negativeTwist :
     DCAG.SheafOfModules.IsInvertible X.presheaf
       (structureSheafRing X.toRingedSpace).property (negativeTwist D) :=
-  have _ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-    (structureSheafRing X.toRingedSpace).property (negativeTwist D) := hD
-  DCAG.InvertibleBridge.stacksIsInvertible_of_algebraicGeometryIsInvertible
+  hD
 
-/-- **The evaluation pairing `𝒪_S(D) ⊗_{𝒪_S} ℐ_D ≅ 𝒪_S`.** This is what identifies `𝒪_S(D)` as
-*the* tensor inverse of `ℐ_D`, and it is the normalization of the two identifications below. -/
+/-- The isomorphism `𝒪_X(D) ⊗ 𝒪_X(-D) ≅ 𝒪_X` given by evaluation. -/
 noncomputable def invertibleSheafPairing :
     (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.sheaf.obj,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.sheaf.obj) (forget₂ CommRingCat RingCat)
@@ -167,7 +97,7 @@ noncomputable def invertibleSheafPairing :
   have := stacksIsInvertible_negativeTwist D
   DCAG.SheafOfModules.Scheme.evaluationIso X (negativeTwist D)
 
-/-- **The evaluation pairing `ℐ_D ⊗_{𝒪_S} 𝒪_S(D) ≅ 𝒪_S`**, the other factor order. -/
+/-- The isomorphism `𝒪_X(-D) ⊗ 𝒪_X(D) ≅ 𝒪_X` given by evaluation. -/
 noncomputable def invertibleSheafPairing' :
     (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.sheaf.obj,
         Presheaf.isSheaf_of_isSheaf_comp _ (X.sheaf.obj) (forget₂ CommRingCat RingCat)
@@ -179,37 +109,24 @@ noncomputable def invertibleSheafPairing' :
     (structureSheafRing X.toRingedSpace).property (negativeTwist D) (invertibleSheaf D) ≪≫
       invertibleSheafPairing D
 
-/-- **Stacks Project, Tag 01WX (1).** The sheaf `𝒪_S(D)` of an effective Cartier divisor is
-invertible, which is what the tag's wording "the invertible sheaf `𝒪_S(D)`" asserts.
-
-This is Tag 0B8K (2) ⟹ (1) applied to the evaluation pairing: no trivializing cover is
-constructed, and no rank-one dual basis is assumed. -/
+/-- The sheaf `𝒪_X(D)` of an effective Cartier divisor is invertible. -/
 @[stacks 01WX "(1): O_S(D) is invertible"]
 instance isInvertible_invertibleSheaf :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj
+    DCAG.SheafOfModules.IsInvertible X.sheaf.obj
       (structureSheafRing X.toRingedSpace).property (invertibleSheaf D) :=
-  have : DCAG.SheafOfModules.IsInvertible X.sheaf.obj
-      (structureSheafRing X.toRingedSpace).property (invertibleSheaf D) :=
-    DCAG.SheafOfModules.isInvertible_of_tensorIsoUnit X.sheaf.obj
-      (structureSheafRing X.toRingedSpace).property (invertibleSheaf D) (negativeTwist D)
-      (invertibleSheafPairing' D)
-  DCAG.InvertibleBridge.algebraicGeometryIsInvertible_of_stacksIsInvertible
+  DCAG.SheafOfModules.isInvertible_of_tensorIsoUnit X.sheaf.obj
+    (structureSheafRing X.toRingedSpace).property (invertibleSheaf D) (negativeTwist D)
+    (invertibleSheafPairing' D)
 
 end EffectiveCartier
 
-/-- **Stacks Project, Tag 01WX (2).** The canonical section `1 = 1_D`: the global section of
-`𝒪_S(D)` corresponding to the inclusion mapping `ℐ_D ⟶ 𝒪_S`.
-
-A section of `SheafHom(ℐ_D, 𝒪_S)` over an open `U` is a morphism `ℐ_D|_U ⟶ 𝒪_S|_U` of
-presheaves of modules on the slice site over `U` (Tag 03EM), so the global section in question
-is the restriction of `idealInclusion` to the slice site over `⊤`. -/
+/-- The canonical section of `𝒪_X(D)`: the inclusion of the ideal sheaf in the structure sheaf. -/
 @[stacks 01WX "(2): the canonical section"]
 noncomputable def canonicalSection : (invertibleSheaf D).val.obj (op (⊤ : Opens X)) :=
   (restrFun X.sheaf.obj ⊤).map (idealInclusion D).val
 
-/-- **The canonical section is the one corresponding to the ideal inclusion**: evaluated on a
-section of `ℐ_D` over the whole of `S`, it returns that section's image under
-`idealInclusion`. -/
+/-- The value of the canonical section on a section of the ideal sheaf is the function that it
+gives. -/
 @[simp]
 theorem evalSection_canonicalSection (x : (negativeTwist D).val.obj (op (⊤ : Opens X))) :
     DCAG.SheafOfModules.evalSection X.sheaf.obj (negativeTwist D).val

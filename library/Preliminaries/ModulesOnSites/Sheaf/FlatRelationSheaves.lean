@@ -2,121 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatRelationSheaves.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
-public import Preliminaries.ModulesOnSites.Sheaf.FlatSheafification
-public import Mathlib.LinearAlgebra.DirectSum.Finsupp
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.ModulesOnSites.Sheaf.FlatRelations
 
 /-!
-# The local equational criterion for flatness as local surjectivity of a map of presheaves of sets
+# Factorizations of relations as a morphism of presheaves of sets
 
-Let `(C, J, O)` be a ringed site and `F` a sheaf of `O`-modules.  Part (2) of Stacks 08FC is the
-statement that every single relation `∑ᵢ aᵢ • sᵢ = 0` among sections of `F` over an object `U`
-admits, locally on `U`, a factorisation of the `sᵢ` through a finite free module by a matrix
-annihilating the relation.  As stated in
-`library/Preliminaries/ModulesOnSites/Sheaf/FlatRelations.lean` that is a quantifier string
-over objects, coverings, ranks and matrices.
-
-This file re-expresses it as a single property of a **map of presheaves of sets** built from `O`
-and `F`: local surjectivity of
-
-`relationOfFactorization O F n : factorizationPresheaf O F n ⟶ relationPresheaf O F n`,
-
-whose source has as sections over `U` the finite-free factorisations of `n` sections of `F` over
-`U`, and whose target has as sections over `U` the `n`-term relations among sections of `F` over
-`U`.
+Let `F` be a sheaf of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.RelationData`: the sections of the relation presheaf — `n` sections of
-  `O`, `n` sections of `F`, and the vanishing of the contraction.
-* `DCAG.SheafOfModules.FactorizationData`: the sections of the factorization presheaf at a
-  fixed rank — `n` sections of `O`, `l` sections of `F`, and an `l × n` matrix over `O`
-  annihilating the coefficient vector.
-* `DCAG.SheafOfModules.relationPresheaf`, `DCAG.SheafOfModules.factorizationPresheaf`: the
-  two presheaves of sets, and `DCAG.SheafOfModules.relationOfFactorization`, the map reading a
-  factorization as the relation it factors.
+* `DCAG.SheafOfModules.relationPresheaf`: the presheaf of relations between `n` sections of `F`.
+* `DCAG.SheafOfModules.factorizationPresheaf`: the presheaf of factorizations of `n` sections
+  through finite free modules.
+* `DCAG.SheafOfModules.relationOfFactorization`: the morphism from the second to the first.
 
 ## Main results
 
-* `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_isLocallySurjective`: part (2)
-  of Stacks 08FC holds for `F` **iff** `relationOfFactorization O F n` is locally surjective for
-  every `n`.
-
-## Why this shape
-
-The one route to Stacks 05VD that does not pass through Stacks 03CR needs the criterion in a
-form the inverse image of a morphism of sites can be applied to.  What Stacks 00X1
-(`CategoryTheory.Functor.IsMorphismOfSites`) supplies is exactness of `f⁻¹` on sheaves of
-**sets**; what the source's own argument uses instead is filteredness of
-`(StructuredArrow V f.u)ᵒᵖ`, which in the tree
-(`StacksFrontier/CategoryTheory/Sites/Presheaf/Functoriality/StructuredArrowFiltered.lean`) needs a
-terminal object and pullbacks in the source site — the situation the source reaches only after
-Stacks 03CR.
-
-Filteredness is used in the source for exactly one thing: finding a single stage of the colimit
-computing `(f⁻¹G)(U)` at which finitely many sections **and** a relation among them are all
-visible.  Packaging the coefficients, the sections and the relation as **one** section of a
-single presheaf removes that need, because an element of a colimit of sets over an arbitrary
-index category is already represented at some one stage.  Left exactness of `f⁻¹` is then what
-identifies the relation presheaf of the inverse images with the inverse image of the relation
-presheaf, since `relationPresheaf` is cut out of a finite product by one equation.
-
-Both presheaves here are presheaves of **sets**, not of modules, and nothing in this file is
-conditional on anything.  `factorizationPresheaf` is deliberately *not* a sheaf: its sections
-over `U` are a disjoint union over the rank, a coproduct that sheafification does not compute
-sectionwise.  Local surjectivity is a property of a map of presheaves
-(`CategoryTheory.Presheaf.IsLocallySurjective`), so no sheaf condition is needed to state the
-characterisation or to use it.
-
-## Implementation notes
-
-**The map `relationOfFactorization` needs commutativity of the sections of `O`.** The
-factorization's matrix condition is `∑ᵢ Bₖᵢ aᵢ = 0`, with the matrix on the left, which is the
-spelling `LocallyFactorsRelations` uses; the relation it has to produce contracts in the other
-order.  `DCAG.SheafOfModules.ringSheaf_mul_comm` is the bridge and
-`DCAG.SheafOfModules.sum_sum_mul_smul` does the reassociation, both from `FlatRelations`.
-
-**The coefficient vector is part of the factorization data.** Without it
-`relationOfFactorization` would not be a map into `relationPresheaf`, since a relation records
-its coefficients; with it, the coefficient component of the map is the identity and the whole
-content of the map is the second component.
-
-**The rank is a parameter of `FactorizationData`, not a field of it.** With the rank as a field,
-`gens` and `matrix` depend on it and the generated extensionality lemma is heterogeneous;
-with the rank as a parameter and the disjoint union taken in `factorizationPresheaf.obj`,
-every extensionality step below is between structures with no dependent fields.
-
-**`PresheafOfModules` has no pointwise `map_id`.** `PresheafOfModules.map_comp_apply` exists but
-its identity counterpart does not, because `map_id` is stated through
-`ModuleCat.restrictScalarsId'`.  `val_map_id_apply` below routes around it through the
-underlying abelian presheaf `PresheafOfModules.presheaf`, where `map_id` is a plain functor
-identity.
-
-**`Type w` is not a category of bare functions.** `CategoryTheory.types` has
-`Hom := TypeCat.Hom`, a structure, so the functor fields below are written with `↾`, and a
-morphism equation is reduced to a function equation by `TypeCat.homEquiv.injective` rather than
-by `funext`.  The `ext` tactic is *not* used for those: it keeps going past the function
-equation into `RelationData.ext` and then `funext` again, leaving per-field goals in place of
-the one structure equation the restriction lemmas below state.
-
-**Universes are not narrowed here.**  The site keeps independent object and morphism universes
-`u` and `v` and the sections of `O` and `F` live in an independent `w`, exactly as in
-`FlatRelations`; the two presheaves of sets are `Cᵒᵖ ⥤ Type w`.  The flatness corollary inherits
-the `max v w` of `FlatCriterionConverse`, where the free presheaf on the index set `V ⟶ U`
-forces it; that narrowing is not chosen here.
-
-**No tag is placed in this file.**  Stacks 08FC's parts are already tagged in `FlatRelations`
-and `FlatCriterionConverse`, and nothing here is a further assertion of 08FC.  Nothing here is
-an assertion of Stacks 05VD either: both of its clauses concern the unconditional pullback
-statement.
+* `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_isLocallySurjective`: every relation
+  factors locally if and only if these morphisms are locally surjective.
 
 ## References
 
@@ -148,20 +57,14 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 /-- Restricting a section of the structure sheaf along the identity does nothing. -/
 lemma ringSheaf_map_id_apply {U : Cᵒᵖ} (x : (commRingSheafToRingSheaf O).obj.obj U) :
     ((commRingSheafToRingSheaf O).obj.map (𝟙 U)).hom x = x := by
-  rw [(commRingSheafToRingSheaf O).obj.map_id]
-  rfl
+  simp
 
-/-- Restricting a section of `F` along the identity does nothing.  `PresheafOfModules` states
-`map_id` through `ModuleCat.restrictScalarsId'`, so the pointwise statement is read off the
-underlying abelian presheaf instead. -/
+/-- Restricting a section of `F` along the identity does nothing. -/
 lemma val_map_id_apply {U : Cᵒᵖ} (x : F.val.obj U) : (F.val.map (𝟙 U)).hom x = x := by
-  rw [← PresheafOfModules.presheaf_map_apply_coe, F.val.presheaf.map_id]
-  rfl
+  exact ConcreteCategory.congr_hom (F.val.map_id U) x
 
-/-- Restriction along an arbitrary morphism of `Cᵒᵖ` of a vanishing relation between sections of
-`F` is the corresponding vanishing relation between the restricted sections.  This is
-`DCAG.SheafOfModules.sum_smul_restrict_eq_zero` with the morphism not presented as an
-opposite. -/
+/-- Restriction along an arbitrary morphism of `Cᵒᵖ` of a vanishing relation between sections of `F`
+is the corresponding vanishing relation between the restricted sections. -/
 lemma sum_smul_map_eq_zero {U V : Cᵒᵖ} (g : U ⟶ V) {n : ℕ}
     (a : Fin n → (commRingSheafToRingSheaf O).obj.obj U) (s : Fin n → F.val.obj U)
     (h : ∑ i : Fin n, a i • s i = 0) :
@@ -190,10 +93,9 @@ structure RelationData (U : Cᵒᵖ) (n : ℕ) : Type w where
   /-- The relation. -/
   relation : ∑ i : Fin n, coeffs i • elts i = 0
 
-/-- A rank-`l` finite-free factorization of `n` sections of `F` over `U` annihilating a
-coefficient vector: sections `t : Fin l → F(U)` and a matrix `B : Fin l → Fin n → O(U)` with
-`∑ᵢ Bₖᵢ aᵢ = 0` for every `k`.  The factored sections are not part of the data: they are
-recovered as `∑ₖ Bₖᵢ • tₖ`, which is what `relationOfFactorization` computes. -/
+/-- A factorization of `n` sections of `F` over `U` through a free module of rank `l`: coefficients
+`aᵢ`, sections `tₖ` and a matrix `B` with `∑ᵢ Bₖᵢ aᵢ = 0` for every `k`. The factored sections are
+`∑ₖ Bₖᵢ • tₖ`. -/
 @[ext]
 structure FactorizationData (U : Cᵒᵖ) (n l : ℕ) : Type w where
   /-- The coefficient vector the matrix annihilates. -/
@@ -283,9 +185,8 @@ lemma factorizationPresheaf_map_apply {n : ℕ} {U V : Cᵒᵖ} (g : U ⟶ V)
     (x : Σ l : ℕ, FactorizationData O F U n l) :
     ((factorizationPresheaf O F n).map g) x = ⟨x.1, factorizationRestrict O F g x.2⟩ := rfl
 
-/-- The relation a factorization factors: the coefficients are kept and the sections are
-recovered as `∑ₖ Bₖᵢ • tₖ`.  That this is a relation is the matrix condition, reassociated by
-`sum_sum_mul_smul`. -/
+/-- The relation a factorization factors: the coefficients are kept and the sections are recovered
+as `∑ₖ Bₖᵢ • tₖ`. -/
 def relationOfFactorizationApp {U : Cᵒᵖ} {n : ℕ} (x : Σ l : ℕ, FactorizationData O F U n l) :
     RelationData O F U n where
   coeffs := x.2.coeffs
@@ -317,14 +218,8 @@ lemma relationOfFactorization_app_apply {n : ℕ} {U : Cᵒᵖ}
 
 /-! ### The characterisation -/
 
-/-- **Stacks 08FC part (2) as local surjectivity of a map of presheaves of sets.**  A sheaf of
-modules on a ringed site satisfies the single-relation form of the local equational criterion
-for flatness exactly when, for every `n`, the map from the presheaf of finite-free
-factorizations of `n` sections to the presheaf of `n`-term relations is locally surjective.
-
-The two statements are the same quantifier string: the image sieve of a relation at `U` consists
-of the `V ⟶ U` on which the restricted relation admits a factorization, and a sieve containing a
-covering sieve is covering. -/
+/-- Every relation between sections of `F` factors locally through a finite free module if and only
+if the morphism from factorizations to relations is locally surjective for every `n`. -/
 theorem hasLocalSingleRelationFactorizations_iff_isLocallySurjective :
     HasLocalSingleRelationFactorizations O F ↔
       ∀ n : ℕ, Presheaf.IsLocallySurjective J (relationOfFactorization O F n) := by

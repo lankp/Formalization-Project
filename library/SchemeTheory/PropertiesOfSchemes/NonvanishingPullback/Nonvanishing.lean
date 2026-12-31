@@ -2,75 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/NonvanishingPullback/Nonvanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.SheavesOfModules.NonvanishingPullback.Algebra
 public import Preliminaries.SheavesOfModules.NonvanishingPullback.StalkBridge
 public import SchemeTheory.PropertiesOfSchemes.AmpleLocallyClosed.Basic
 
 /-!
-# Stacks Tag 0H78: the inverse image of a nonvanishing locus
+# The nonvanishing locus of a pulled back section
 
-For a morphism of schemes `i : X' ⟶ X`, an `𝒪_X`-module `M` and a global section `s` of `M`, the
-inverse image of the nonvanishing locus `X_s` is the nonvanishing locus `X'_{i^* s}` of the
-pulled-back section.
-
-`library/SchemeTheory/PropertiesOfSchemes/AmpleLocallyClosed/Basic.lean` carries this statement as
-the
-unproved premise `DCAG.AmpleLocallyClosed.SectionPullbackCompatible`, and gives as its reason
-that "the comparison of `DCAG.ModuleStalk.maximalSmul` across that identification is not
-proved". **That is what is proved here**, and it needs no invertibility, no quasi-coherence and no
-hypothesis on `i` whatsoever: the statement is about one arbitrary module and one arbitrary
-morphism of schemes.
+For a morphism of schemes `i : X' ⟶ X` and a global section `s` of a module `M` on `X`, the preimage
+of the nonvanishing locus of `s` is that of `i^* s`.  Nothing is asked of `M` or `i`.
 
 ## Main definitions
 
-* `DCAG.NonvanishingPullback.pullbackGlobalSection`: `i^* s`, the image of a global section
-  under the unit of the module-pullback adjunction. No restriction map is interposed: the inverse
-  image of `⊤` is `⊤` on the nose.
+* `DCAG.NonvanishingPullback.pullbackGlobalSection`: the section `i^* s`
 
 ## Main results
 
-* `DCAG.NonvanishingPullback.mem_nonvanishingLocus_pullback_iff`: the pointwise form.
-* `DCAG.NonvanishingPullback.preimage_nonvanishingLocus`: **Stacks Tag 0H78.**
-
-## The route
-
-Three inputs, each already in the repository or in the two sibling files:
-
-* **Stacks Tag 0098**, `DCAG.PullbackTensorIso.pullbackStalkEquiv`: the stalk of `i^* M` at `x'`
-  is `𝒪_{X',x'} ⊗_{𝒪_{X,i x'}} M_{i x'}`, and
-  `DCAG.PullbackTensorIso.pullbackStalkEquiv_one_tmul` says that identification carries
-  `1 ⊗ germ s` to the germ of `i^* s`.
-* **the algebra**, `DCAG.NonvanishingPullback.mem_maximalIdeal_smul_iff_one_tmul`: base change
-  along a local homomorphism detects `𝔪 · M`.
-* **the two bridges** of
-  `library/Preliminaries/SheavesOfModules/NonvanishingPullback/StalkBridge.lean`:
-  the module structure Tag 0098 is stated over is the one ampleness is stated over, and the ring
-  homomorphism Tag 0098 is taken along is the stalk map of `i`, hence local.
+* `DCAG.NonvanishingPullback.preimage_nonvanishingLocus`
 
 ## Implementation notes
 
-**The instance arguments of the algebraic lemma are passed by name.** The stalk of `M` carries two
-equal but distinct `𝒪_{X,i x'}`-module structures, and the tensor product in the statement of
-Stacks Tag 0098 is formed over the one from Stacks Tag 01CB; instance search would supply the
-other, and the two tensor products would then not be the same type. So
-`DCAG.NonvanishingPullback.mem_maximalIdeal_smul_iff_one_tmul` is applied with
-`(instMod := …)` and `(instAlg := …)` rather than by counting `@` positions.
-
-**The algebra structure on the stalks is the one `DCAG.PullbackTensorIso.pullbackStalkEquiv` is
-stated over**, `DCAG.PullbackTensorIso.commStalkAlgebra`, which is a `local instance` in its own
-file and therefore has to be named here. `DCAG.PullbackTensorIso.commStalkModule` is *not*
-interchangeable with it: `RingHom.toModule` and the `Module` derived from `RingHom.toAlgebra` are
-different terms, and only the latter is what the equivalence's tensor product uses.
+A stalk of `M` has two equal module structures, one of them from [Stacks, Tag 01CB], over which the
+tensor product in [Stacks, Tag 0098] is formed.  So the instances are named where the algebraic
+lemma is applied.
 
 ## References
 
 * [Stacks Project, Tag 0H78](https://stacks.math.columbia.edu/tag/0H78)
 * [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
 -/
 
 @[expose] public noncomputable section
@@ -85,14 +50,13 @@ namespace DCAG.NonvanishingPullback
 
 variable {X' X : Scheme.{u}} (i : X' ⟶ X) (M : X.Modules)
 
-/-- **The pullback of a global section** along a morphism of schemes: the image of `s` under the
-unit of the module-pullback adjunction, over the inverse image of `⊤`, which is `⊤` itself. -/
+/-- The pullback `i^* s` of a global section: its image under the unit of `i^* ⊣ i_*`. -/
 def pullbackGlobalSection (s : Γ(M, ⊤)) :
     Γ((modulePullback i.toLRSHom.toShHom).obj M, ⊤) :=
   DCAG.RingedSpace.pullbackUnit i.toLRSHom.toShHom M (op ⊤) s
 
-/-- **Stacks Tag 0H78, pointwise**: a point of `X'` lies in the nonvanishing locus of `i^* s`
-exactly when its image lies in the nonvanishing locus of `s`. -/
+/-- A point `x'` lies in the nonvanishing locus of `i^* s` if and only if `i x'` lies in that of
+`s`. -/
 theorem mem_nonvanishingLocus_pullback_iff (s : Γ(M, ⊤)) (x' : X') :
     x' ∈ DCAG.Ample.nonvanishingLocus ((modulePullback i.toLRSHom.toShHom).obj M)
         (pullbackGlobalSection i M s) ↔
@@ -110,19 +74,17 @@ theorem mem_nonvanishingLocus_pullback_iff (s : Γ(M, ⊤)) (x' : X') :
   refine Iff.trans
     (mem_ideal_smul_top_iff_of_linearEquiv _
       (DCAG.PullbackTensorIso.pullbackStalkEquiv i.toLRSHom.toShHom x' M) _) ?_
-  exact Iff.of_eq (congrArg (fun z => z ∈
+  exact Iff.of_eq (congrArg (fun z ↦ z ∈
     IsLocalRing.maximalIdeal (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk
       X'.toRingedSpace x') • ⊤)
     (DCAG.PullbackTensorIso.pullbackStalkEquiv_one_tmul i.toLRSHom.toShHom x' M ⊤ trivial s))
 
-/-- **Stacks Tag 0H78.** The inverse image of the nonvanishing locus of `s` is the nonvanishing
-locus of `i^* s`. -/
+/-- The preimage of the nonvanishing locus of `s` is the nonvanishing locus of `i^* s` ([Stacks, Tag
+0H78]). -/
 theorem preimage_nonvanishingLocus (s : Γ(M, ⊤)) :
     i.base ⁻¹' DCAG.Ample.nonvanishingLocus M s =
       DCAG.Ample.nonvanishingLocus ((modulePullback i.toLRSHom.toShHom).obj M)
         (pullbackGlobalSection i M s) :=
-  Set.ext fun x' => (mem_nonvanishingLocus_pullback_iff i M s x').symm
+  Set.ext fun x' ↦ (mem_nonvanishingLocus_pullback_iff i M s x').symm
 
 end DCAG.NonvanishingPullback
-
-end

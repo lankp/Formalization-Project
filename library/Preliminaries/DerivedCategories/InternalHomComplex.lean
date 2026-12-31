@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/InternalHomComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -16,68 +17,37 @@ public import Preliminaries.DerivedCategories.KoszulSymmetric
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The internal Hom complex, and the closed structure on cochain complexes
+# The internal Hom complex
 
 Let `A` be a monoidal closed preadditive category whose tensor product is additive in both
-variables, and which has products indexed by `ℤ`. For cochain complexes `K` and `L` in `A`
-this file constructs the **internal Hom complex** `Hom•(K, L)`, whose degree-`n` term is the
-product
-`∏_{p : ℤ} (ihom (K.X p)).obj (L.X (p + n))`
-and whose differential is the Koszul differential of a Hom complex, and shows that
-`Hom•(K, -)` is right adjoint to `K ⊗ -` for Mathlib's monoidal structure on
-`CochainComplex A ℤ` (the total complex of the degreewise tensor product). Consequently
-`CochainComplex A ℤ` is monoidal closed.
+variables, and which has products indexed by `ℤ`. The internal Hom complex `Hom•(K, L)` of cochain
+complexes `K` and `L` in `A` has the product of the `(ihom (K.X p)).obj (L.X (p + n))` over `p : ℤ`
+in degree `n`, and the differential `f ↦ d_L ∘ f + (-1)^(n+1) f ∘ d_K`. The functor `Hom•(K, -)` is
+right adjoint to `K ⊗ -`, so `CochainComplex A ℤ` is monoidal closed.
 
 ## Main definitions
 
 * `CochainComplex.internalHomComplex`: the complex `Hom•(K, L)`.
-* `CochainComplex.internalHomEquiv`: the transposition `(K ⊗ L ⟶ M) ≃ (L ⟶ Hom•(K, M))`.
-* `CochainComplex.internalHomAdjunction`: the adjunction `K ⊗ - ⊣ Hom•(K, -)`.
-* `CochainComplex.monoidalClosed`: the resulting closed structure on `CochainComplex A ℤ`.
+* `CochainComplex.internalHomEquiv`: the bijection `(K ⊗ L ⟶ M) ≃ (L ⟶ Hom•(K, M))`.
+* `CochainComplex.internalHomAdjunction`: the adjunction of `K ⊗ -` and `Hom•(K, -)`.
+* `CochainComplex.monoidalClosed`: the closed structure on `CochainComplex A ℤ`.
 
 ## Main results
 
-* `CochainComplex.internalHomComplex_d_π`: the factorwise description of the differential,
-  which pins it down completely.
-* `CochainComplex.uncurryComp_comm`: the transposed form of the statement that a morphism
-  `L ⟶ Hom•(K, M)` commutes with the differentials. This is the heart of the file: it is the
-  identity that the Koszul signs of the Hom differential and of the total tensor differential
-  are chosen to match.
+* `CochainComplex.internalHomComplex_d_π`: the components of the differential.
+* `CochainComplex.uncurryComp_comm`: the compatibility of a morphism `L ⟶ Hom•(K, M)` with the
+  differentials, in terms of the morphisms `K.X p ⊗ L.X q ⟶ M.X (p + q)`.
 
 ## Implementation notes
 
-The product defining degree `n` is indexed by the *source* degree `p`, the factor at `p` being
-`ihom (K.X p) (L.X (p + n))`. The `L`-half of the differential stays in the factor `p` and is
-`ihom (K.X p)` applied to `L.d (p + n) (p + m)`, which needs no reindexing because
-`HomologicalComplex.d` accepts an arbitrary pair of degrees. The `K`-half moves from the factor
-`p + 1` to the factor `p`, and there the two spellings `p + 1 + n` and `p + m` of one degree of
-`L` differ, so a single `HomologicalComplex.XIsoOfEq` appears in `internalHomD₂`; it is absorbed
-by `XIsoOfEq_hom_comp_d` and `d_comp_XIsoOfEq_hom` in every proof. For the same reason the
-transposed family attached to a morphism is indexed so that its target is `M.X (p + q)`, with
-one `XIsoOfEq` relating `p + 1 + q`, `p + (q + 1)` and the degree it is inserted into.
-
-Following the pattern of `library/Preliminaries/DerivedCategories/KoszulSymmetric.lean`, the Mathlib
-fact `MonoidalClosed.pre_map` is restated here as the `@[reassoc]` lemma
-`CategoryTheory.MonoidalClosed.pre_app_comp`, and `MonoidalClosed.pre_comm_ihom_map` is used
-through `reassoc_of%`, so that every rewrite in a right-associated composite is syntactic: in a
-general `A` the associativity of composition does not hold by `rfl`.
-`CochainComplex.internalHomComplexπ` exists for the same reason: it is
-`CochainComplex.internalHomπ` with its source retyped as a term of the complex, which keeps
-composites with a morphism *into* `Hom•(K, L)` type-correct under the `implicit` transparency
-level that `rw` works at.
-
-The closed structure is deliberately *not* an instance, for the reason recorded in
-`KoszulSymmetric.lean`: `CochainComplex A ℤ` carries several monoidal and closed structures
-(`library/Preliminaries/MoreOnAlgebra/HomComplex/Currying.lean` already supplies one for `A =
-ModuleCat R`),
-and making this one an instance would silently fix the choice of right adjoint -- which, as
-Mathlib's `CategoryTheory.Closed` notes, is data and not merely a property. Consumers take the
-named datum `monoidalClosed`, or the adjunction `internalHomAdjunction`.
+The degrees `p + 1 + n` and `p + (n + 1)` are equal, but not by definition;
+`HomologicalComplex.XIsoOfEq` relates the objects. The closed structure is not an instance, since
+`CochainComplex A ℤ` has several.
 
 ## References
 
-* [The Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [The Stacks Project, Tag 0A5Y](https://stacks.math.columbia.edu/tag/0A5Y)
+* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
+* [Stacks Project, Tag 0A5Y](https://stacks.math.columbia.edu/tag/0A5Y)
 -/
 
 @[expose] public section
@@ -94,20 +64,17 @@ variable {A : Type u} [Category.{v} A] [MonoidalCategory A] [MonoidalClosed A]
 
 /-! ## A reassociated form of `MonoidalClosed.pre_map` -/
 
-/-- `MonoidalClosed.pre_map`, restated componentwise with a `@[reassoc]` variant: precomposing
-successively with `g` and then `f` is precomposing with `f ≫ g`. -/
+/-- Precomposition with `g` and then with `f` is precomposition with `f ≫ g`. -/
 @[reassoc]
 lemma pre_app_comp {X Y Z : A} (f : X ⟶ Y) (g : Y ⟶ Z) (M : A) :
     (pre g).app M ≫ (pre f).app M = (pre (f ≫ g)).app M := by
-  rw [pre_map]
-  rfl
+  rw [pre_map, NatTrans.comp_app]
 
 /-! ## Additivity of the internal hom, of currying and of uncurrying -/
 
 variable [Preadditive A] [MonoidalPreadditive A]
 
-/-- The internal Hom functor out of a fixed object of an additive monoidal closed category is
-additive, being right adjoint to the additive functor `X ⊗ -`. -/
+/-- The functor `ihom X` is additive. -/
 instance ihom_additive (X : A) : (ihom X).Additive :=
   (ihom.adjunction X).right_adjoint_additive
 
@@ -123,7 +90,7 @@ lemma uncurry_add {X Y Z : A} (f g : Y ⟶ (ihom X).obj Z) :
     uncurry (f + g) = uncurry f + uncurry g := by
   simp only [uncurry_eq, MonoidalPreadditive.whiskerLeft_add, Preadditive.add_comp]
 
-/-- Uncurrying commutes with an integral scalar, hence with a Koszul sign. -/
+/-- Uncurrying commutes with signs. -/
 lemma uncurry_units_smul {X Y Z : A} (u : ℤˣ) (f : Y ⟶ (ihom X).obj Z) :
     uncurry (u • f) = u • uncurry f := by
   rw [uncurry_eq, uncurry_eq, Units.smul_def, Units.smul_def,
@@ -143,58 +110,56 @@ variable {A : Type u} [Category.{v} A] [MonoidalCategory A] [MonoidalClosed A] [
 
 /-! ## The internal Hom complex: the underlying graded object and the differential -/
 
-/-- The degree-`n` term of the internal Hom complex `Hom•(K, L)`: the product over `p : ℤ` of
-the internal homs `ihom (K.X p) (L.X (p + n))`. -/
+/-- The product of the `(ihom (K.X p)).obj (L.X (p + n))` over `p : ℤ`. -/
 abbrev internalHomX (K L : CochainComplex A ℤ) (n : ℤ) : A :=
-  ∏ᶜ fun p : ℤ => (ihom (K.X p)).obj (L.X (p + n))
+  ∏ᶜ fun p : ℤ ↦ (ihom (K.X p)).obj (L.X (p + n))
 
-/-- The projection of the degree-`n` term of `Hom•(K, L)` onto its factor at `p`. -/
+/-- The projection of `internalHomX K L n` to the factor at `p`. -/
 abbrev internalHomπ (K L : CochainComplex A ℤ) (n p : ℤ) :
     internalHomX K L n ⟶ (ihom (K.X p)).obj (L.X (p + n)) :=
-  Pi.π (fun p : ℤ => (ihom (K.X p)).obj (L.X (p + n))) p
+  Pi.π (fun p : ℤ ↦ (ihom (K.X p)).obj (L.X (p + n))) p
 
-/-- The half of the Koszul differential coming from the differential of `L`: it stays in the
-factor `p`, where it is `ihom (K.X p)` applied to `L.d (p + n) (p + m)`. -/
+/-- The component at `p` of the part of the differential given by the differential of `L`. -/
 def internalHomD₁ (K L : CochainComplex A ℤ) (n m p : ℤ) :
     internalHomX K L n ⟶ (ihom (K.X p)).obj (L.X (p + m)) :=
   internalHomπ K L n p ≫ (ihom (K.X p)).map (L.d (p + n) (p + m))
 
-/-- The half of the Koszul differential coming from the differential of `K`: it reads the factor
-at `p + 1` and precomposes with `K.d p (p + 1)`, landing in the factor at `p`. -/
+/-- The component at `p` of the part of the differential given by the differential of `K`. It
+factors through the projection to the factor at `p + 1`. -/
 def internalHomD₂ (K L : CochainComplex A ℤ) (n m p : ℤ) (h : n + 1 = m) :
     internalHomX K L n ⟶ (ihom (K.X p)).obj (L.X (p + m)) :=
   internalHomπ K L n (p + 1) ≫
-    (ihom (K.X (p + 1))).map (L.XIsoOfEq (show p + 1 + n = p + m by omega)).hom ≫
+    (ihom (K.X (p + 1))).map (L.XIsoOfEq (show p + 1 + n = p + m by lia)).hom ≫
     (pre (K.d p (p + 1))).app (L.X (p + m))
 
-/-- The Koszul differential of the internal Hom complex: in degree `n` it is
-`f ↦ d_L ∘ f + (-1)^(n+1) f ∘ d_K`, written as a map into a product. It is zero unless the two
-degrees are consecutive. -/
+/-- The morphism `f ↦ d_L ∘ f + (-1)^(n+1) f ∘ d_K` from degree `n` to degree `m = n + 1`, and zero
+if `m ≠ n + 1`. -/
 @[sga "4 XVII 1.1.10" "more general"]
 def internalHomd (K L : CochainComplex A ℤ) (n m : ℤ) :
     internalHomX K L n ⟶ internalHomX K L m :=
   if h : n + 1 = m then
-    Pi.lift fun p => internalHomD₁ K L n m p + (m.negOnePow : ℤˣ) • internalHomD₂ K L n m p h
+    Pi.lift fun p ↦ internalHomD₁ K L n m p + (m.negOnePow : ℤˣ) • internalHomD₂ K L n m p h
   else 0
 
-/-- The factorwise description of the differential of the internal Hom complex. -/
+/-- The components of `internalHomd`. -/
 @[reassoc]
 lemma internalHomd_π (K L : CochainComplex A ℤ) (n m : ℤ) (h : n + 1 = m) (p : ℤ) :
     internalHomd K L n m ≫ internalHomπ K L m p =
       internalHomD₁ K L n m p + (m.negOnePow : ℤˣ) • internalHomD₂ K L n m p h := by
   rw [internalHomd, dite_eq_left h, Pi.lift_comp_π]
 
-/-- The differential of the internal Hom complex vanishes between non-consecutive degrees. -/
+/-- The morphism `internalHomd K L n m` is zero if `m ≠ n + 1`. -/
 lemma internalHomd_eq_zero (K L : CochainComplex A ℤ) (n m : ℤ) (h : ¬ n + 1 = m) :
     internalHomd K L n m = 0 := by
   rw [internalHomd, dite_eq_right h]
 
-/-- Two morphisms into a degree of `Hom•(K, L)` agree as soon as their uncurried factors do. -/
+/-- Two morphisms to `internalHomX K L n` are equal if their components are equal after
+uncurrying. -/
 lemma internalHomX_hom_ext {Y : A} {K L : CochainComplex A ℤ} {n : ℤ}
     (f g : Y ⟶ internalHomX K L n)
     (h : ∀ p, uncurry (f ≫ internalHomπ K L n p) = uncurry (g ≫ internalHomπ K L n p)) :
     f = g :=
-  Pi.hom_ext _ _ fun p => uncurry_injective (h p)
+  Pi.hom_ext _ _ fun p ↦ uncurry_injective (h p)
 
 /-! ## The differential squares to zero
 
@@ -202,25 +167,22 @@ Of the four composites in `d ≫ d`, two vanish -- the one that applies the diff
 twice, and the one that precomposes with the differential of `K` twice -- while the remaining
 two are both equal to `internalHomDD`, with opposite Koszul signs. -/
 
-/-- The only composite surviving in `d ≫ d`: the differential of `K` precomposed after the
-differential of `L`, read off the factor at `p + 1` and landing in the factor at `p`. -/
+/-- The component at `p` of the composite of the differentials of `K` and of `L`. -/
 def internalHomDD (K L : CochainComplex A ℤ) (i k p : ℤ) :
     internalHomX K L i ⟶ (ihom (K.X p)).obj (L.X (p + k)) :=
   internalHomπ K L i (p + 1) ≫ (ihom (K.X (p + 1))).map (L.d (p + 1 + i) (p + k)) ≫
     (pre (K.d p (p + 1))).app (L.X (p + k))
 
-/-- Precomposing with the differential of `K` and then applying the differential of `L` gives
-`internalHomDD`. -/
+/-- The composite of `internalHomD₂` and the differential of `L` is `internalHomDD`. -/
 lemma internalHomD₂_comp_ihom_map_d (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij : i + 1 = j) :
     internalHomD₂ K L i j p hij ≫ (ihom (K.X p)).map (L.d (p + j) (p + k)) =
       internalHomDD K L i k p := by
   rw [internalHomD₂, internalHomDD]
   simp only [Category.assoc]
   rw [pre_comm_ihom_map, ← Functor.map_comp_assoc,
-    HomologicalComplex.XIsoOfEq_hom_comp_d L (show p + 1 + i = p + j by omega) (p + k)]
+    HomologicalComplex.XIsoOfEq_hom_comp_d L (show p + 1 + i = p + j by lia) (p + k)]
 
-/-- Applying the differential of `L` and then precomposing with the differential of `K` gives
-the same term `internalHomDD`. -/
+/-- The composite of `internalHomD₁` and the differential of `K` is `internalHomDD`. -/
 lemma internalHomD₁_comp_pre (K L : CochainComplex A ℤ) (i j k p : ℤ)
     (h : p + 1 + j = p + k) :
     internalHomD₁ K L i j (p + 1) ≫
@@ -233,14 +195,13 @@ lemma internalHomD₁_comp_pre (K L : CochainComplex A ℤ) (i j k p : ℤ)
 
 variable [MonoidalPreadditive A]
 
-/-- Applying the differential of `L` twice gives zero. -/
+/-- The composite of `internalHomD₁` and the differential of `L` is zero. -/
 lemma internalHomD₁_comp_ihom_map_d (K L : CochainComplex A ℤ) (i j k p : ℤ) :
     internalHomD₁ K L i j p ≫ (ihom (K.X p)).map (L.d (p + j) (p + k)) = 0 := by
   rw [internalHomD₁, Category.assoc, ← Functor.map_comp,
     HomologicalComplex.d_comp_d L (p + i) (p + j) (p + k), Functor.map_zero, comp_zero]
 
-/-- Precomposing twice with the differential of `K` gives zero, because `pre` sends
-`d ≫ d = 0` to zero. -/
+/-- The composite of `internalHomD₂` and the differential of `K` is zero. -/
 lemma internalHomD₂_comp_pre (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij : i + 1 = j)
     (h : p + 1 + j = p + k) :
     internalHomD₂ K L i j (p + 1) hij ≫
@@ -252,7 +213,7 @@ lemma internalHomD₂_comp_pre (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij
     HomologicalComplex.d_comp_d K p (p + 1) (p + 1 + 1), pre_app_zero, comp_zero, comp_zero,
     comp_zero]
 
-/-- The differential followed by the `L`-half of the next differential. -/
+/-- The composite of `internalHomd` and `internalHomD₁` is `internalHomDD` up to a sign. -/
 lemma internalHomd_comp_D₁ (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij : i + 1 = j) :
     internalHomd K L i j ≫ internalHomD₁ K L j k p =
       (j.negOnePow : ℤˣ) • internalHomDD K L i k p := by
@@ -260,7 +221,7 @@ lemma internalHomd_comp_D₁ (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij :
     Linear.units_smul_comp, internalHomD₁_comp_ihom_map_d,
     internalHomD₂_comp_ihom_map_d K L i j k p hij, zero_add]
 
-/-- The differential followed by the `K`-half of the next differential. -/
+/-- The composite of `internalHomd` and `internalHomD₂` is `internalHomDD`. -/
 lemma internalHomd_comp_D₂ (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij : i + 1 = j)
     (hjk : j + 1 = k) :
     internalHomd K L i j ≫ internalHomD₂ K L j k p hjk = internalHomDD K L i k p := by
@@ -268,9 +229,9 @@ lemma internalHomd_comp_D₂ (K L : CochainComplex A ℤ) (i j k p : ℤ) (hij :
     Linear.units_smul_comp, internalHomD₁_comp_pre K L i j k p,
     internalHomD₂_comp_pre K L i j k p hij, smul_zero, add_zero]
 
-/-- **The internal Hom complex** `Hom•(K, L)` of two cochain complexes in a monoidal closed
-additive category: its degree-`n` term is the product `∏_p ihom (K.X p) (L.X (p + n))` and its
-differential is the Koszul differential `f ↦ d_L ∘ f + (-1)^(n+1) f ∘ d_K`. -/
+/-- The internal Hom complex `Hom•(K, L)`. In degree `n` it is the product of the
+`(ihom (K.X p)).obj (L.X (p + n))` over `p : ℤ`, and its differential is
+`f ↦ d_L ∘ f + (-1)^(n+1) f ∘ d_K`. -/
 @[sga "4 XVII 1.1.10" "(ii)"]
 def internalHomComplex (K L : CochainComplex A ℤ) : CochainComplex A ℤ where
   X n := internalHomX K L n
@@ -281,20 +242,19 @@ def internalHomComplex (K L : CochainComplex A ℤ) : CochainComplex A ℤ where
     have hjk' : j + 1 = k := hjk
     have hsign : (k.negOnePow : ℤˣ) = -(j.negOnePow : ℤˣ) := by
       rw [← hjk', Int.negOnePow_succ]
-    refine Pi.hom_ext _ _ fun p => ?_
+    refine Pi.hom_ext _ _ fun p ↦ ?_
     rw [zero_comp, Category.assoc, internalHomd_π K L j k hjk' p, Preadditive.comp_add,
       Linear.comp_units_smul, internalHomd_comp_D₁ K L i j k p hij',
       internalHomd_comp_D₂ K L i j k p hij' hjk', hsign, Units.smul_def, Units.smul_def,
       Units.val_neg, neg_smul, add_neg_cancel]
 
-/-- The projection of the degree-`n` term of the complex `Hom•(K, L)` onto its factor at `p`.
-This is `internalHomπ` with its source retyped as a term of the complex. -/
+/-- The projection of `Hom•(K, L)` in degree `n` to the factor at `p`. -/
 abbrev internalHomComplexπ (K L : CochainComplex A ℤ) (n p : ℤ) :
     (internalHomComplex K L).X n ⟶ (ihom (K.X p)).obj (L.X (p + n)) :=
   internalHomπ K L n p
 
-/-- Two morphisms into a degree of the complex `Hom•(K, L)` agree as soon as their uncurried
-factors do. -/
+/-- Two morphisms to `Hom•(K, L)` in degree `n` are equal if their components are equal after
+uncurrying. -/
 lemma internalHomComplex_hom_ext {Y : A} {K L : CochainComplex A ℤ} {n : ℤ}
     (f g : Y ⟶ (internalHomComplex K L).X n)
     (h : ∀ p, uncurry (f ≫ internalHomComplexπ K L n p) =
@@ -302,16 +262,14 @@ lemma internalHomComplex_hom_ext {Y : A} {K L : CochainComplex A ℤ} {n : ℤ}
     f = g :=
   internalHomX_hom_ext f g h
 
-/-- The differential of `Hom•(K, L)`, factor by factor: on the factor at `p` it is `ihom (K.X p)`
-applied to the differential of `L`, plus `(-1)^m` times precomposition with the differential of
-`K` read off the factor at `p + 1`. This determines the differential, since the projections are
-jointly monomorphic. -/
+/-- The component at `p` of the differential of `Hom•(K, L)` is given by the differential of `L`,
+and `(-1)^m` times the differential of `K` on the factor at `p + 1`. -/
 @[reassoc, sga "4 XVII 1.1.10" "more general"]
 lemma internalHomComplex_d_π (K L : CochainComplex A ℤ) (n m : ℤ) (h : n + 1 = m) (p : ℤ) :
     (internalHomComplex K L).d n m ≫ internalHomComplexπ K L m p =
       internalHomComplexπ K L n p ≫ (ihom (K.X p)).map (L.d (p + n) (p + m)) +
         (m.negOnePow : ℤˣ) • (internalHomComplexπ K L n (p + 1) ≫
-          (ihom (K.X (p + 1))).map (L.XIsoOfEq (show p + 1 + n = p + m by omega)).hom ≫
+          (ihom (K.X (p + 1))).map (L.XIsoOfEq (show p + 1 + n = p + m by lia)).hom ≫
           (pre (K.d p (p + 1))).app (L.X (p + m))) :=
   internalHomd_π K L n m h p
 
@@ -323,15 +281,15 @@ content of `uncurryComp_comm` is the transposed form of the condition that `g` c
 differentials; the Koszul signs of the Hom differential and of the total tensor differential are
 exactly matched to make it equivalent to the corresponding condition on `K ⊗ L ⟶ M`. -/
 
-/-- Uncurrying the factor at `p` of a morphism into `Hom•(K, M)` followed by the differential,
-in terms of the factors of the morphism at `p` and `p + 1`. -/
+/-- The component at `p` of the composite of a morphism `y` and the differential of `Hom•(K, M)`,
+after uncurrying, in terms of the components of `y` at `p` and `p + 1`. -/
 private lemma uncurry_comp_d_comp_π {K M : CochainComplex A ℤ} {Y : A} {q : ℤ}
     (y : Y ⟶ (internalHomComplex K M).X q) (p : ℤ) :
     uncurry ((y ≫ (internalHomComplex K M).d q (q + 1)) ≫ internalHomComplexπ K M (q + 1) p) =
       uncurry (y ≫ internalHomComplexπ K M q p) ≫ M.d (p + q) (p + (q + 1)) +
         ((q + 1).negOnePow : ℤˣ) • (K.d p (p + 1) ▷ Y ≫
           uncurry (y ≫ internalHomComplexπ K M q (p + 1)) ≫
-          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by omega)).hom) := by
+          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by lia)).hom) := by
   rw [Category.assoc, internalHomComplex_d_π K M q (q + 1) rfl p,
     Preadditive.comp_add, Linear.comp_units_smul, uncurry_add, uncurry_units_smul,
     ← Category.assoc y (internalHomComplexπ K M q p), uncurry_natural_right,
@@ -339,19 +297,17 @@ private lemma uncurry_comp_d_comp_π {K M : CochainComplex A ℤ} {Y : A} {q : �
     ← Category.assoc (y ≫ internalHomComplexπ K M q (p + 1)),
     uncurry_pre_app, uncurry_natural_right]
 
-/-- The `(p, q)` component of the uncurrying of `g : L ⟶ Hom•(K, M)`: project the degree-`q`
-component of `g` onto the factor at `p`, then uncurry. -/
+/-- The morphism `K.X p ⊗ L.X q ⟶ M.X (p + q)` given by a morphism `g : L ⟶ Hom•(K, M)`. -/
 def uncurryComp (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M) (p q : ℤ) :
     K.X p ⊗ L.X q ⟶ M.X (p + q) :=
   uncurry (g.f q ≫ internalHomComplexπ K M q p)
 
-/-- The transposed form of the statement that `g : L ⟶ Hom•(K, M)` commutes with the
-differentials: the degree-`q` component of the Koszul differential becomes the differential of
-`M` applied after `g`, plus a sign times `g` precomposed with the differential of `K`. -/
+/-- The compatibility of `g : L ⟶ Hom•(K, M)` with the differentials, in terms of the morphisms
+`uncurryComp`. -/
 lemma uncurryComp_comm (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M) (p q : ℤ) :
     uncurryComp K L M g p q ≫ M.d (p + q) (p + (q + 1)) +
         ((q + 1).negOnePow : ℤˣ) • (K.d p (p + 1) ▷ L.X q ≫ uncurryComp K L M g (p + 1) q ≫
-          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by omega)).hom) =
+          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by lia)).hom) =
       K.X p ◁ L.d q (q + 1) ≫ uncurryComp K L M g p (q + 1) := by
   have key : uncurry ((g.f q ≫ (internalHomComplex K M).d q (q + 1)) ≫
       internalHomComplexπ K M (q + 1) p) =
@@ -397,39 +353,37 @@ variable [HasZeroObject A]
   [∀ (X₁ X₂ X₃ : GradedObject ℤ A), GradedObject.HasGoodTensorTensor₂₃ X₁ X₂ X₃]
 
 omit [MonoidalClosed A] [HasProductsOfShape ℤ A] in
-/-- On the summand `K^p ⊗ L^q` of `(K ⊗ L)^n`, the total differential is
-`d_K ▷ L^q + (-1)^p (K^p ◁ d_L)`, the first term landing in the summand of bidegree
-`(p + 1, q)` and the second in the summand of bidegree `(p, q + 1)`. -/
+/-- The differential of `K ⊗ L` on the summand `K.X p ⊗ L.X q` is
+`d_K ▷ L.X q + (-1)^p (K.X p ◁ d_L)`. -/
 @[reassoc]
 lemma ιTensorObj_comp_d (K L : CochainComplex A ℤ) (p q n n' : ℤ) (h : p + q = n)
     (hn : n + 1 = n') :
     HomologicalComplex.ιTensorObj K L p q n h ≫ (K ⊗ L).d n n' =
-      K.d p (p + 1) ▷ L.X q ≫ HomologicalComplex.ιTensorObj K L (p + 1) q n' (by omega) +
+      K.d p (p + 1) ▷ L.X q ≫ HomologicalComplex.ιTensorObj K L (p + 1) q n' (by lia) +
         (p.negOnePow : ℤˣ) • (K.X p ◁ L.d q (q + 1) ≫
-          HomologicalComplex.ιTensorObj K L p (q + 1) n' (by omega)) := by
+          HomologicalComplex.ιTensorObj K L p (q + 1) n' (by lia)) := by
   change HomologicalComplex.ιMapBifunctor K L (curriedTensor A) (ComplexShape.up ℤ) p q n h ≫
     (HomologicalComplex.mapBifunctor K L (curriedTensor A) (ComplexShape.up ℤ)).d n n' = _
   rw [HomologicalComplex.mapBifunctor.d_eq, Preadditive.comp_add,
     HomologicalComplex.mapBifunctor.ι_D₁, HomologicalComplex.mapBifunctor.ι_D₂,
     HomologicalComplex.mapBifunctor.d₁_eq K L _ _
-      (show (ComplexShape.up ℤ).Rel p (p + 1) from rfl) q n' (by change p + 1 + q = n'; omega),
+      (show (ComplexShape.up ℤ).Rel p (p + 1) from rfl) q n' (by change p + 1 + q = n'; lia),
     HomologicalComplex.mapBifunctor.d₂_eq K L _ _ p
-      (show (ComplexShape.up ℤ).Rel q (q + 1) from rfl) n' (by change p + (q + 1) = n'; omega)]
+      (show (ComplexShape.up ℤ).Rel q (q + 1) from rfl) n' (by change p + (q + 1) = n'; lia)]
   simp only [ComplexShape.ε₁_def, ComplexShape.ε₂_def, ComplexShape.ε_up_ℤ, one_smul,
     curriedTensor_map_app, curriedTensor_obj_map]
 
 /-! ### Uncurrying a morphism into the internal Hom complex -/
 
-/-- The degree-`n` component of the uncurried morphism `K ⊗ L ⟶ M` attached to
-`g : L ⟶ Hom•(K, M)`: on the summand of bidegree `(p, q)` it is the Koszul sign `(-1)^(pq)`
-times the `(p, q)` component of `g`. -/
+/-- The morphism `(K ⊗ L).X n ⟶ M.X n` given by `g : L ⟶ Hom•(K, M)`. On the summand of bidegree
+`(p, q)` it is `(-1)^(pq)` times `uncurryComp`. -/
 def uncurryHomX (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M) (n : ℤ) :
     (K ⊗ L).X n ⟶ M.X n :=
-  HomologicalComplex.mapBifunctorDesc fun p q h =>
+  HomologicalComplex.mapBifunctorDesc fun p q h ↦
     ((p * q).negOnePow : ℤˣ) • (uncurryComp K L M g p q ≫
       (M.XIsoOfEq (show p + q = n from h)).hom)
 
-/-- `uncurryHomX` on the summand of bidegree `(p, q)`. -/
+/-- The morphism `uncurryHomX` on the summand of bidegree `(p, q)`. -/
 @[reassoc]
 lemma ι_uncurryHomX (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M)
     (p q n : ℤ) (h : p + q = n) :
@@ -437,8 +391,7 @@ lemma ι_uncurryHomX (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComple
       ((p * q).negOnePow : ℤˣ) • (uncurryComp K L M g p q ≫ (M.XIsoOfEq h).hom) :=
   HomologicalComplex.ι_mapBifunctorDesc _ p q h
 
-/-- The uncurried family of a morphism into `Hom•(K, M)` commutes with the differentials: this
-is `uncurryComp_comm` read on the summands of the total tensor complex. -/
+/-- The morphisms `uncurryHomX` commute with the differentials. -/
 lemma uncurryHomX_comm (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M)
     (n n' : ℤ) (hn : n + 1 = n') :
     uncurryHomX K L M g n ≫ M.d n n' = (K ⊗ L).d n n' ≫ uncurryHomX K L M g n' := by
@@ -447,11 +400,11 @@ lemma uncurryHomX_comm (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComp
   have hpq : p + q = n := h
   rw [ι_uncurryHomX_assoc K L M g p q n hpq, ιTensorObj_comp_d_assoc K L p q n n' hpq hn]
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc]
-  rw [ι_uncurryHomX K L M g (p + 1) q n' (by omega),
-    ι_uncurryHomX K L M g p (q + 1) n' (by omega)]
+  rw [ι_uncurryHomX K L M g (p + 1) q n' (by lia),
+    ι_uncurryHomX K L M g p (q + 1) n' (by lia)]
   simp only [Linear.comp_units_smul]
   rw [HomologicalComplex.XIsoOfEq_hom_comp_d M hpq n']
-  have h1 := congrArg (fun z => z ≫ (M.XIsoOfEq (show p + (q + 1) = n' by omega)).hom)
+  have h1 := congrArg (fun z ↦ z ≫ (M.XIsoOfEq (show p + (q + 1) = n' by lia)).hom)
     (uncurryComp_comm K L M g p q)
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc,
     HomologicalComplex.d_comp_XIsoOfEq_hom,
@@ -460,22 +413,20 @@ lemma uncurryHomX_comm (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComp
   simp only [Units.smul_def, Units.val_neg, neg_smul]
   abel
 
-/-- The morphism `K ⊗ L ⟶ M` attached to `g : L ⟶ Hom•(K, M)` by uncurrying. -/
+/-- The morphism `K ⊗ L ⟶ M` given by `g : L ⟶ Hom•(K, M)`. -/
 def uncurryHom (K L M : CochainComplex A ℤ) (g : L ⟶ internalHomComplex K M) : K ⊗ L ⟶ M where
   f n := uncurryHomX K L M g n
   comm' n n' hnn' := uncurryHomX_comm K L M g n n' hnn'
 
 /-! ### Currying a morphism out of the tensor product -/
 
-/-- The `(p, q)` component of a morphism `f : K ⊗ L ⟶ M`: restrict to the summand of bidegree
-`(p, q)` of the degree-`(p+q)` term. -/
+/-- The morphism `K.X p ⊗ L.X q ⟶ M.X (p + q)` given by `f : K ⊗ L ⟶ M`. -/
 def curryComp (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q : ℤ) :
     K.X p ⊗ L.X q ⟶ M.X (p + q) :=
   HomologicalComplex.ιTensorObj K L p q (p + q) rfl ≫ f.f (p + q)
 
 omit [MonoidalClosed A] [HasProductsOfShape ℤ A] in
-/-- The restriction of `f` to the summand of bidegree `(p, q)` of any degree is its `(p, q)`
-component, reindexed. -/
+/-- The morphism `f` on the summand of bidegree `(p, q)` is `curryComp`. -/
 @[reassoc]
 lemma ιTensorObj_comp_f (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q n : ℤ) (h : p + q = n) :
     HomologicalComplex.ιTensorObj K L p q n h ≫ f.f n =
@@ -484,45 +435,43 @@ lemma ιTensorObj_comp_f (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q
   simp [curryComp]
 
 omit [MonoidalClosed A] [HasProductsOfShape ℤ A] in
-/-- The transposed differential condition for the family attached to `f : K ⊗ L ⟶ M`, obtained
-from `ιTensorObj_comp_d` by restricting `f.comm` to a summand. -/
+/-- The compatibility of `f : K ⊗ L ⟶ M` with the differentials, in terms of the morphisms
+`curryComp`. -/
 lemma curryComp_comm (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q : ℤ) :
     curryComp K L M f p q ≫ M.d (p + q) (p + (q + 1)) =
       K.d p (p + 1) ▷ L.X q ≫ curryComp K L M f (p + 1) q ≫
-          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by omega)).hom +
+          (M.XIsoOfEq (show p + 1 + q = p + (q + 1) by lia)).hom +
         (p.negOnePow : ℤˣ) • (K.X p ◁ L.d q (q + 1) ≫ curryComp K L M f p (q + 1)) := by
-  have key := congrArg (fun z => HomologicalComplex.ιTensorObj K L p q (p + q) rfl ≫ z)
+  have key := congrArg (fun z ↦ HomologicalComplex.ιTensorObj K L p q (p + q) rfl ≫ z)
     (f.comm (p + q) (p + (q + 1)))
   rw [← Category.assoc,
-    ιTensorObj_comp_d_assoc K L p q (p + q) (p + (q + 1)) rfl (by omega)] at key
+    ιTensorObj_comp_d_assoc K L p q (p + q) (p + (q + 1)) rfl (by lia)] at key
   simp only [Preadditive.add_comp, Linear.units_smul_comp, Category.assoc] at key
-  rw [ιTensorObj_comp_f K L M f (p + 1) q (p + (q + 1)) (by omega),
-    ιTensorObj_comp_f K L M f p (q + 1) (p + (q + 1)) (by omega)] at key
+  rw [ιTensorObj_comp_f K L M f (p + 1) q (p + (q + 1)) (by lia),
+    ιTensorObj_comp_f K L M f p (q + 1) (p + (q + 1)) (by lia)] at key
   simpa [curryComp] using key
 
-/-- The degree-`q` component of the curried morphism `L ⟶ Hom•(K, M)` attached to
-`f : K ⊗ L ⟶ M`: the factor at `p` is the Koszul sign `(-1)^(pq)` times the curried `(p, q)`
-component of `f`. -/
+/-- The morphism `L.X q ⟶ Hom•(K, M).X q` given by `f : K ⊗ L ⟶ M`. Its component at `p` is
+`(-1)^(pq)` times `curryComp` after currying. -/
 def curryHomX (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (q : ℤ) :
     L.X q ⟶ (internalHomComplex K M).X q :=
-  Pi.lift fun p => ((p * q).negOnePow : ℤˣ) • curry (curryComp K L M f p q)
+  Pi.lift fun p ↦ ((p * q).negOnePow : ℤˣ) • curry (curryComp K L M f p q)
 
-/-- The uncurried factors of `curryHomX` are the components of `f`, up to the Koszul sign. -/
+/-- The component of `curryHomX` at `p` after uncurrying is `(-1)^(pq)` times `curryComp`. -/
 lemma uncurry_curryHomX_π (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q : ℤ) :
     uncurry (curryHomX K L M f q ≫ internalHomComplexπ K M q p) =
       ((p * q).negOnePow : ℤˣ) • curryComp K L M f p q := by
   have hπ : curryHomX K L M f q ≫ internalHomComplexπ K M q p =
       ((p * q).negOnePow : ℤˣ) • curry (curryComp K L M f p q) :=
-    Pi.lift_comp_π (fun p => ((p * q).negOnePow : ℤˣ) • curry (curryComp K L M f p q)) p
+    Pi.lift_comp_π (fun p ↦ ((p * q).negOnePow : ℤˣ) • curry (curryComp K L M f p q)) p
   rw [hπ, uncurry_units_smul, uncurry_curry]
 
-/-- The curried family of a morphism out of `K ⊗ L` commutes with the Koszul differential: this
-is `curryComp_comm` read on the factors of the internal Hom complex. -/
+/-- The morphisms `curryHomX` commute with the differentials. -/
 lemma curryHomX_comm (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (q q' : ℤ) (hq : q + 1 = q') :
     curryHomX K L M f q ≫ (internalHomComplex K M).d q q' =
       L.d q q' ≫ curryHomX K L M f q' := by
   subst hq
-  refine internalHomComplex_hom_ext _ _ fun p => ?_
+  refine internalHomComplex_hom_ext _ _ fun p ↦ ?_
   rw [uncurry_comp_d_comp_π, Category.assoc (L.d q (q + 1)) (curryHomX K L M f (q + 1)),
     uncurry_natural_left (L.d q (q + 1))
       (curryHomX K L M f (q + 1) ≫ internalHomComplexπ K M (q + 1) p),
@@ -532,12 +481,12 @@ lemma curryHomX_comm (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (q q' : 
   simp only [Units.smul_def, Units.val_neg, neg_smul]
   abel
 
-/-- The morphism `L ⟶ Hom•(K, M)` attached to `f : K ⊗ L ⟶ M` by currying. -/
+/-- The morphism `L ⟶ Hom•(K, M)` given by `f : K ⊗ L ⟶ M`. -/
 def curryHom (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) : L ⟶ internalHomComplex K M where
   f q := curryHomX K L M f q
   comm' q q' hqq' := curryHomX_comm K L M f q q' hqq'
 
-/-- The uncurried components of `curryHom f` are those of `f`, up to the Koszul sign. -/
+/-- The morphism `uncurryComp` of `curryHom f` is `(-1)^(pq)` times `curryComp` of `f`. -/
 lemma uncurryComp_curryHom (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p q : ℤ) :
     uncurryComp K L M (curryHom K L M f) p q =
       ((p * q).negOnePow : ℤˣ) • curryComp K L M f p q :=
@@ -545,15 +494,15 @@ lemma uncurryComp_curryHom (K L M : CochainComplex A ℤ) (f : K ⊗ L ⟶ M) (p
 
 /-! ### The adjunction -/
 
-/-- **The tensor-Hom transposition** `(K ⊗ L ⟶ M) ≃ (L ⟶ Hom•(K, M))`: on the summand of
-bidegree `(p, q)` it is the transposition of `A`, twisted by the Koszul sign `(-1)^(pq)`. -/
+/-- The bijection `(K ⊗ L ⟶ M) ≃ (L ⟶ Hom•(K, M))`. In bidegree `(p, q)` it is `(-1)^(pq)` times the
+bijection given by the closed structure of `A`. -/
 def internalHomEquiv (K L M : CochainComplex A ℤ) :
     (K ⊗ L ⟶ M) ≃ (L ⟶ internalHomComplex K M) where
   toFun f := curryHom K L M f
   invFun g := uncurryHom K L M g
   left_inv f := by
     ext n
-    refine HomologicalComplex.mapBifunctor.hom_ext fun p q h => ?_
+    refine HomologicalComplex.mapBifunctor.hom_ext fun p q h ↦ ?_
     have hpq : p + q = n := h
     rw [show (uncurryHom K L M (curryHom K L M f)).f n = uncurryHomX K L M (curryHom K L M f) n
         from rfl, ι_uncurryHomX K L M (curryHom K L M f) p q n hpq,
@@ -561,7 +510,7 @@ def internalHomEquiv (K L M : CochainComplex A ℤ) :
       smul_smul, Int.units_mul_self, one_smul]
   right_inv g := by
     ext q
-    refine internalHomComplex_hom_ext _ _ fun p => ?_
+    refine internalHomComplex_hom_ext _ _ fun p ↦ ?_
     rw [show (curryHom K L M (uncurryHom K L M g)).f q = curryHomX K L M (uncurryHom K L M g) q
         from rfl, uncurry_curryHomX_π, curryComp,
       show (uncurryHom K L M g).f (p + q) = uncurryHomX K L M g (p + q) from rfl,
@@ -569,12 +518,12 @@ def internalHomEquiv (K L M : CochainComplex A ℤ) :
       Category.comp_id, smul_smul, Int.units_mul_self, one_smul]
     rfl
 
-/-- Currying is natural in the second variable of the tensor product. -/
+/-- The morphism `curryHom` is natural in `L`. -/
 lemma curryHom_naturality (K : CochainComplex A ℤ) {L L' M : CochainComplex A ℤ}
     (φ : L' ⟶ L) (g : K ⊗ L ⟶ M) :
     curryHom K L' M (K ◁ φ ≫ g) = φ ≫ curryHom K L M g := by
   ext q
-  refine internalHomComplex_hom_ext _ _ fun p => ?_
+  refine internalHomComplex_hom_ext _ _ fun p ↦ ?_
   rw [show (curryHom K L' M (K ◁ φ ≫ g)).f q = curryHomX K L' M (K ◁ φ ≫ g) q from rfl,
     uncurry_curryHomX_π,
     show (φ ≫ curryHom K L M g).f q = φ.f q ≫ curryHomX K L M g q from rfl, Category.assoc,
@@ -582,7 +531,7 @@ lemma curryHom_naturality (K : CochainComplex A ℤ) {L L' M : CochainComplex A 
     ← Category.assoc, ιTensorObj_whiskerLeft K φ p q (p + q) rfl, Category.assoc,
     Linear.comp_units_smul]
 
-/-- The transposition is natural in the second variable of the tensor product. -/
+/-- The bijection `internalHomEquiv` is natural in `L`. -/
 lemma internalHomEquiv_naturality (K : CochainComplex A ℤ) {L L' M : CochainComplex A ℤ}
     (φ : L' ⟶ L) (g : K ⊗ L ⟶ M) :
     internalHomEquiv K L' M (K ◁ φ ≫ g) = φ ≫ internalHomEquiv K L M g :=
@@ -592,23 +541,21 @@ section Closed
 
 variable [∀ (X₁ X₂ X₃ X₄ : GradedObject ℤ A), GradedObject.HasTensor₄ObjExt X₁ X₂ X₃ X₄]
 
-/-- **`Hom•(K, -)` is right adjoint to `K ⊗ -`.** -/
+/-- The functor `Hom•(K, -)` is right adjoint to `K ⊗ -`. -/
 @[instance_reducible]
 def internalHomClosed (K : CochainComplex A ℤ) : Closed K where
   rightAdj := Adjunction.rightAdjointOfEquiv (F := tensorLeft K)
-    (G_obj := fun M => internalHomComplex K M) (fun L M => internalHomEquiv K L M)
-    (fun _ _ _ φ g => internalHomEquiv_naturality K φ g)
+    (G_obj := fun M ↦ internalHomComplex K M) (fun L M ↦ internalHomEquiv K L M)
+    (fun _ _ _ φ g ↦ internalHomEquiv_naturality K φ g)
   adj := Adjunction.adjunctionOfEquivRight _ _
 
-/-- The adjunction `K ⊗ - ⊣ Hom•(K, -)` on cochain complexes. -/
+/-- The adjunction of `K ⊗ -` and `Hom•(K, -)` on cochain complexes. -/
 def internalHomAdjunction (K : CochainComplex A ℤ) :
     tensorLeft K ⊣ (internalHomClosed K).rightAdj :=
   (internalHomClosed K).adj
 
-/-- **Cochain complexes in a monoidal closed additive category are monoidal closed**, with
-internal hom the internal Hom complex `Hom•(K, -)`.
-
-This is deliberately not an instance: see the module documentation. -/
+/-- The closed structure on cochain complexes in `A` that is given by the internal Hom complexes. It
+is not an instance, since `CochainComplex A ℤ` has several closed structures. -/
 @[instance_reducible]
 def monoidalClosed : MonoidalClosed (CochainComplex A ℤ) where
   closed K := internalHomClosed K

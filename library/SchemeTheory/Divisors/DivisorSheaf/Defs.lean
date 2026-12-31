@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.AlgebraicGeometry.RegularImmersion.Basic
 public import SchemeTheory.Divisors.GenericFunctions.Sections
 public import SchemeTheory.Divisors.GenericFunctions.Sheaf
 public import SchemeTheory.Divisors.WeilDivisor.Basic

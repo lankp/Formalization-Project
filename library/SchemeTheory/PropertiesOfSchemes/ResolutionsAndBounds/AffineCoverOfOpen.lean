@@ -2,40 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/AffineCoverOfOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.AffineScheme
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiSeparated
+public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Covering a quasi-compact scheme by an open together with finitely many affine opens
-
-On a quasi-compact scheme every open `U` is part of a cover of the whole scheme by `U` together
-with finitely many affine opens, and all the partial unions so formed are quasi-compact as soon
-as `U` is. These are the inputs to the induction in the proof of [Stacks, Tag 01PF]: the source
-picks a minimal number of affine opens `U_1, …, U_n` with `X = U ∪ ⋃ U_i` and extends the given
-submodule one affine open at a time. Phrased with a `Finset` of affine opens the induction is
-`Finset.induction_on` rather than an induction on a natural number, and no minimality is needed.
-
-An open immersion with quasi-compact source into a quasi-separated scheme is quasi-compact, which
-is what makes the extension result [Stacks, Tag 01PE] applicable at each stage of the induction.
+# Covers by an open and finitely many affine opens
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finset_affineOpens_sup_eq_top`: a quasi-compact scheme is covered by
-  any open together with finitely many affine opens.
-* `AlgebraicGeometry.isCompact_sup_biSup_affineOpens`: such a partial union is quasi-compact.
+* `AlgebraicGeometry.exists_finset_affineOpens_sup_eq_top`: a quasi-compact scheme is the union of a
+  given open and finitely many affine opens.
+* `AlgebraicGeometry.isCompact_sup_biSup_affineOpens`: the union of a quasi-compact open and
+  finitely many affine opens is quasi-compact.
 * `AlgebraicGeometry.quasiCompact_opens_ι`: the inclusion of a quasi-compact open of a
-  quasi-separated scheme is a quasi-compact morphism.
-
-## Implementation notes
-
-The cover is extracted from `AlgebraicGeometry.iSup_affineOpens_eq_top` by
-`IsCompact.elim_finite_subcover` on the whole space, so the resulting `Finset` is a `Finset` of
-`X.affineOpens` rather than of `X.Opens`; each member therefore carries its affineness, and in
-particular its quasi-compactness, with it.
+  quasi-separated scheme is quasi-compact.
 
 ## References
 
@@ -53,14 +38,13 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- The underlying set of an open together with finitely many affine opens is the union. -/
+/-- The set underlying the union of an open and finitely many affine opens. -/
 private theorem coe_sup_biSup_affineOpens (U : X.Opens) (s : Finset X.affineOpens) :
     (U ⊔ ⨆ V ∈ s, (V : X.Opens) : X.Opens).1
       = U.1 ∪ ⋃ V ∈ s, ((V : X.Opens) : Set X) := by
   simp
 
-/-- On a quasi-compact scheme, any open together with finitely many affine opens covers the whole
-scheme. -/
+/-- A quasi-compact scheme is the union of a given open and finitely many affine opens. -/
 theorem exists_finset_affineOpens_sup_eq_top [CompactSpace X] (U : X.Opens) :
     ∃ s : Finset X.affineOpens, U ⊔ (⨆ V ∈ s, (V : X.Opens)) = ⊤ := by
   classical
@@ -70,21 +54,22 @@ theorem exists_finset_affineOpens_sup_eq_top [CompactSpace X] (U : X.Opens) :
     have hx : x ∈ (⨆ V : X.affineOpens, (V : X.Opens)) := by rw [hcover]; trivial
     simpa using hx
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.affineOpens => ((V : X.Opens) : Set X)) (fun V => (V : X.Opens).2) hsub
+    (fun V : X.affineOpens ↦ ((V : X.Opens) : Set X)) (fun V ↦ (V : X.Opens).2) hsub
   refine ⟨s, Opens.ext ?_⟩
   exact (coe_sup_biSup_affineOpens U s).trans
     (Set.univ_subset_iff.mp (hs.trans Set.subset_union_right))
 
-/-- A quasi-compact open together with finitely many affine opens is quasi-compact. -/
+/-- The union of a quasi-compact open and finitely many affine opens is quasi-compact. -/
 theorem isCompact_sup_biSup_affineOpens {U : X.Opens} (hU : IsCompact U.1)
     (s : Finset X.affineOpens) :
     IsCompact ((U ⊔ ⨆ V ∈ s, (V : X.Opens)) : X.Opens).1 := by
   classical
   rw [coe_sup_biSup_affineOpens]
-  exact hU.union (s.isCompact_biUnion fun V _ => V.2.isCompact)
+  exact hU.union (s.isCompact_biUnion fun V _ ↦ V.2.isCompact)
 
-/-- The inclusion of a quasi-compact open of a quasi-separated scheme is a quasi-compact
-morphism. -/
+/-- The inclusion of a quasi-compact open of a quasi-separated scheme is quasi-compact ([EGA, IV
+1.2.7]). -/
+@[ega "IV 1.2.7" "b′ ⇒ b"]
 theorem quasiCompact_opens_ι [QuasiSeparatedSpace X] {U : X.Opens} (hU : IsCompact U.1) :
     QuasiCompact U.ι :=
   quasiCompact_iff_isSpectralMap.mpr

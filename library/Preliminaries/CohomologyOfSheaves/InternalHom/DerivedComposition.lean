@@ -2,68 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.TensorTotalComplex
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.PresheafTensorAdditive
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedInternalHom
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCompositionConstruction
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedComposition
 
 /-!
-# Composition for the derived internal hom on a ringed space
+# Composition for the derived internal Hom on a ringed space
 
-Let `(X, O_X)` be a ringed space and let `K`, `L`, `M` be objects of `D(O_X)`. Composing a map
-`L ⟶ M` with a map `K ⟶ L` gives a canonical morphism
-
-`RSheafHom(L, M) ⊗^L_{O_X} RSheafHom(K, L) ⟶ RSheafHom(K, M)`
-
-in `D(O_X)`, functorial in all three objects. This is Stacks 0A8V.
-
-A topological space with a sheaf of commutative rings *is* a ringed site, namely the site of its
-opens with the open-cover topology, so the ringed-site derived composition of Stacks 0A98
-applies verbatim. The declarations below read it off along `DCAG.SheafOfModules.ringedSite`,
-for the derived internal hom of `DCAG.SheafOfModules.derivedInternalHom`.
+Let `K`, `L`, `M` be objects of the derived category of a ringed space `(X, O_X)`. The composition
+of morphisms gives a morphism `RSheafHom(L, M) ⊗^L RSheafHom(K, L) ⟶ RSheafHom(K, M)`, functorial in
+all three objects.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedSheafHomComposition` (Stacks 0A8V): the canonical composition
-  morphism.
-
-## Main results
-
-* `DCAG.SheafOfModules.derivedSheafHomComposition_natural_source`,
-  `DCAG.SheafOfModules.derivedSheafHomComposition_natural_target` and
-  `DCAG.SheafOfModules.derivedSheafHomComposition_dinatural_middle` (Stacks 0A8V): composition
-  is contravariant in the source, covariant in the target, and dinatural in the intermediate
-  object.
-
-## Implementation notes
-
-Variance in the intermediate object `L` is dinaturality rather than naturality: `L` occurs
-covariantly in the left tensor factor `RSheafHom(L, M)` and contravariantly in the right one
-`RSheafHom(K, L)`, so a morphism `L ⟶ L'` may be absorbed into either factor, and the two
-absorptions agree after composing.
-
-The K-flat model computation needs no quasi-isomorphism hypothesis on the map
-`H ⟶ SheafHom^•(K, L)`: the identity holds for every such map, and K-flatness of `H` enters only
-to make the source comparison an isomorphism. The complex-level composition morphism appearing
-there is `AlgebraicGeometry.RingedSite.compositionMap`, which is the declaration carrying
-Stacks 0A91 and 0A8N.
-
-`CategoryTheory.sheafCompose` is made `implicit_reducible` for this file, as in the module
-`InternalHomComplexQuasiIso` of
-`DCAG.Topology.Sheaves.Cohomology.HomComplexAndStrictPerfection`,
-where `ringedSite` is defined. `_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)` is
-`SheafOfModules (Tensor.ringSheaf.{u, u, u} Rc)`, i.e. modules over
-`(sheafCompose _ (forget₂ CommRingCat RingCat)).obj Rc`, whereas
-`SheafOfModules (Tensor.ringSheaf.{u, u, u} Rc)` — the category the ringed-site declarations are
-stated over — is modules over `DCAG.SheafOfModules.Tensor.ringSheaf Rc`, which pairs the
-composite presheaf with the sheaf condition directly. The two sheaves of rings are equal, but only
-after unfolding `sheafCompose`, so without this the K-injectivity hypotheses of
-`derivedSheafHomComposition_kFlatModel` are carried at the first spelling and are not found at the
-second.
+* `DCAG.SheafOfModules.derivedSheafHomComposition`: the composition morphism.
 
 ## References
 
@@ -93,13 +50,9 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
     HomologicalComplex.HasMapBifunctor K₁ K₂ (Tensor.sheafTensor.{u, u, u, u, u} Rc)
       (ComplexShape.up ℤ)]
 
-/-- For objects `K`, `L`, `M` of `D(O_X)` on a ringed space, the canonical composition morphism
-
-`RSheafHom(L, M) ⊗^L_{O_X} RSheafHom(K, L) ⟶ RSheafHom(K, M)`
-
-in `D(O_X)`, obtained from the composition morphism of internal Hom complexes after passing to
-K-injective representatives of `L` and `M` and a K-flat model of the internal Hom complex into
-the representative of `L`. -/
+/-- The composition morphism `RSheafHom(L, M) ⊗^L RSheafHom(K, L) ⟶ RSheafHom(K, M)` for objects
+`K`, `L`, `M` of `D(O_X)`. It is the one of internal Hom complexes on K-injective representatives of
+`L` and `M`. -/
 @[stacks 0A8V "the canonical composition morphism"]
 def derivedSheafHomComposition
     (K L M : DerivedCategory (_root_.SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc))) :

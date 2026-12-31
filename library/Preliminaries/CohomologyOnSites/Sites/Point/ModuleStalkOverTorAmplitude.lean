@@ -2,34 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Point/ModuleStalkOverTorAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.EtaleCohomology.ConstructibleComplexes.StalkwiseFiniteTor
+public import Preliminaries.Categories.Comma.Over.EssentiallySmall
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.TorAmplitude.LocallyFiniteTorDimension
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Stalks
+public import Preliminaries.CommutativeAlgebra.Unramified.Properties
+public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
+public import Preliminaries.ModulesOnSites.Sheaf.ULiftFiniteColimits
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ExactEquivalence
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChangeTorAmplitude
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.RingIso
+public import Preliminaries.SetTheory.Cutoff
+public import Preliminaries.SetTheory.EssentiallySmall
+public import Preliminaries.SheavesOfModules.RingedSpace.Flat
+public import Preliminaries.SheavesOnSpaces.Functors.Module.RingedSpace
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
+public import Preliminaries.SitesAndSheaves.Continuous
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Density
+public import Preliminaries.SitesAndSheaves.LocallyBijectiveUniverse
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismCriteria
+public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
 public import Preliminaries.SitesAndSheaves.Point.ModuleStalkOver
+public import Preliminaries.SitesAndSheaves.Point.UniverseChange
+public import Preliminaries.SitesAndSheaves.Presheaf.Functoriality.StructuredArrowCompletion
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
+public import Preliminaries.SitesAndSheaves.SheafSectionEssentiallySmall
+public import Preliminaries.SitesAndSheaves.SlicePost.Continuous
+public import SchemeTheory.MoreOnMorphisms.Perfect.TorIndependence
+public import SchemeTheory.Schemes.Perfect.BaseChangeStalk
 
 /-!
-# Tor amplitude of a derived stalk at a point of a localized site
+# Tor amplitude of a stalk at a point of a localized site
 
-Let `(C, J, O)` be a ringed site, `Φ` a point of it, `V` an object of `C` and `q ∈ Φ.fiber.obj V`,
-so that `Φ.over q` is a point of the localized site `C/V` (Stacks 04H2).  The stalk at `Φ.over q`
-of the restriction to `C/V` of a sheaf of `O`-modules is its stalk at `Φ`, semilinearly over the
-identification of the two stalks of the structure sheaf.  Tor amplitude is insensitive to
-restriction of scalars along a ring isomorphism, so the derived stalk at `Φ.over q` of the
-restriction to `C/V` of a complex has Tor amplitude in `[a, b]` over the stalk of `O|_V` exactly
-when the stalk of the complex at `Φ` has Tor amplitude in `[a, b]` over `O_Φ`.  This is the form in
-which Stacks 0DJJ, applied on a slice, is compared with the stalks of the site itself.
+Let `(C, O)` be a ringed site, `Φ` a point of it, `V` an object of `C` and `q` an element of the
+fibre `Φ(V)`. Then `q` defines a point `Φ.over q` of the localized site `C/V`. A complex of
+`O`-modules has Tor amplitude in `[a, b]` at `Φ` if and only if its restriction to `C/V` has it at
+`Φ.over q`.
 
 ## Main results
 
-* `DCAG.TorAmplitude.hasTorAmplitudeCanonical_iff_of_iso`: Tor amplitude depends only on
-  the isomorphism class of an object of `D(R)`.
-* `DCAG.TorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff`: Tor
-  amplitude of a complex is unchanged by restriction of scalars along a ring isomorphism.
-* `DCAG.hasTorAmplitudeCanonical_sheafModuleFiber_over_iff`: Tor amplitude of the stalk at
-  `Φ.over q` of the restriction of a complex to `C/V` is Tor amplitude of its stalk at `Φ`.
+* `DCAG.TorAmplitude.hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff`: restriction of scalars
+  along an isomorphism of rings does not change the Tor amplitude.
+* `DCAG.hasTorAmplitudeCanonical_sheafModuleFiber_over_iff`: the statement on stalks.
 
 ## References
 
@@ -45,7 +69,7 @@ universe u v w d
 
 namespace DCAG.TorAmplitude
 
-/-- Canonical Tor amplitude depends only on the isomorphism class of an object of `D(R)`. -/
+/-- Isomorphic objects of `D(R)` have the same Tor amplitude. -/
 theorem hasTorAmplitudeCanonical_iff_of_iso {R : Type u} [CommRing R]
     {E F : letI := HasDerivedCategory.standard (ModuleCat.{u} R); DerivedCategory (ModuleCat.{u} R)}
     (e : letI := HasDerivedCategory.standard (ModuleCat.{u} R); E ≅ F) (a b : ℤ) :
@@ -54,8 +78,8 @@ theorem hasTorAmplitudeCanonical_iff_of_iso {R : Type u} [CommRing R]
   ⟨BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e a b,
     BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso e.symm a b⟩
 
-/-- Restriction of scalars along the identity of `Λ`, read on `D(Λ)` at the image of a complex,
-is isomorphic to the identity. -/
+/-- Restriction of scalars along the identity of `Λ` does not change the class of a complex in
+`D(Λ)`. -/
 def restrictScalarsReflMapDerivedCategoryObjIso {Λ : Type u} [CommRing Λ]
     (N : CochainComplex (ModuleCat.{u} Λ) ℤ) :
     letI := HasDerivedCategory.standard (ModuleCat.{u} Λ)
@@ -64,16 +88,12 @@ def restrictScalarsReflMapDerivedCategoryObjIso {Λ : Type u} [CommRing Λ]
   letI := HasDerivedCategory.standard (ModuleCat.{u} Λ)
   (ModuleCat.restrictScalars.{u} (RingEquiv.refl Λ).toRingHom).mapDerivedCategoryFactors.app N ≪≫
     DerivedCategory.Q.mapIso (HomologicalComplex.Hom.isoOfComponents
-      (fun i => ModuleCat.restrictScalarsId'App (RingEquiv.refl Λ).toRingHom rfl (N.X i))
-      (fun i j _ => (ModuleCat.restrictScalarsId'App_hom_naturality
+      (fun i ↦ ModuleCat.restrictScalarsId'App (RingEquiv.refl Λ).toRingHom rfl (N.X i))
+      (fun i j _ ↦ (ModuleCat.restrictScalarsId'App_hom_naturality
         (RingEquiv.refl Λ).toRingHom rfl (N.d i j)).symm))
 
-/-- **Tor amplitude is unchanged by restriction of scalars along a ring isomorphism.** For a
-ring isomorphism `e : Λ ≃ R` and a complex `N` of `R`-modules, `N` has Tor amplitude in `[a, b]`
-over `R` exactly when its restriction of scalars along `e` has Tor amplitude in `[a, b]` over
-`Λ`.  Both directions are
-`DCAG.TorAmplitude.hasTorAmplitudeCanonical_of_restrictScalars_iso`, with the identity of
-`Λ` as the second identification. -/
+/-- Let `e : Λ ≃ R` be an isomorphism of rings. A complex of `R`-modules has Tor amplitude in
+`[a, b]` over `R` if and only if it has it over `Λ`. -/
 theorem hasTorAmplitudeCanonical_restrictScalars_ringEquiv_iff {Λ R : Type u} [CommRing Λ]
     [CommRing R] (e : Λ ≃+* R) (N : CochainComplex (ModuleCat.{u} R) ℤ) (a b : ℤ) :
     letI := HasDerivedCategory.standard (ModuleCat.{u} R)
@@ -106,9 +126,8 @@ variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C] {J : GrothendieckTop
   [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasSheafify (J.over V) AddCommGrpCat.{w}] [(J.over V).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Stacks 04H2 for the stalks of a complex.** The stalk at `Φ.over q` of the restriction of a
-complex of `O`-modules to the localized site `C/V`, viewed over `O_Φ` through
-`DCAG.ringStalkOverEquiv`, is the stalk of the complex at `Φ`. -/
+/-- The stalk at `Φ.over q` of the restriction to `C/V` of a complex of `O`-modules, as a complex
+over the stalk of `O` at `Φ`, is the stalk of the complex at `Φ`. -/
 def sheafModuleFiberOverComplexIso
     (M : CochainComplex (SheafOfModules.{w} (commRingSheafToRingSheaf O)) ℤ) :
     ((ModuleCat.restrictScalars.{w} (ringStalkOverEquiv Φ q O).toRingHom).mapHomologicalComplex
@@ -119,12 +138,11 @@ def sheafModuleFiberOverComplexIso
           (ComplexShape.up ℤ)).obj M)) ≅
       ((sheafModuleFiberOfCommRing Φ O).mapHomologicalComplex (ComplexShape.up ℤ)).obj M :=
   HomologicalComplex.Hom.isoOfComponents
-    (fun i => (sheafModuleFiberOverIso Φ q O).app (M.X i))
-    (fun i j _ => ((sheafModuleFiberOverIso Φ q O).hom.naturality (M.d i j)).symm)
+    (fun i ↦ (sheafModuleFiberOverIso Φ q O).app (M.X i))
+    (fun i j _ ↦ ((sheafModuleFiberOverIso Φ q O).hom.naturality (M.d i j)).symm)
 
-/-- **Tor amplitude of a stalk at a point of a localized site.** The stalk at `Φ.over q` of the
-restriction of a complex of `O`-modules to `C/V` has Tor amplitude in `[a, b]` over the stalk of
-`O|_V` exactly when the stalk of the complex at `Φ` has Tor amplitude in `[a, b]` over `O_Φ`. -/
+/-- The stalk at `Φ.over q` of the restriction to `C/V` of a complex of `O`-modules has Tor
+amplitude in `[a, b]` if and only if the stalk of the complex at `Φ` has it. -/
 theorem hasTorAmplitudeCanonical_sheafModuleFiber_over_iff
     (M : CochainComplex (SheafOfModules.{w} (commRingSheafToRingSheaf O)) ℤ) (a b : ℤ) :
     letI := HasDerivedCategory.standard

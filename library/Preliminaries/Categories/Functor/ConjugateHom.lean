@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/ConjugateHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,33 +13,9 @@ public import Mathlib.CategoryTheory.Iso
 /-!
 # Conjugating a morphism by a comparison of a functor with a composite
 
-Let `P₁ : C ⥤ D₁` and `P₂ : C ⥤ D₂` be functors and let `e : P₂ ≅ P₁ ⋙ L` compare `P₂` with
-`P₁` followed by a further functor `L : D₁ ⥤ D₂`.  A morphism `α : P₁ M ⟶ P₁ N` between two
-values of `P₁` then has a *conjugate* `P₂ M ⟶ P₂ N`: the image of `α` under `L`, read through
-`e` at both ends.
-
-This is the shape of every "base change of a morphism" construction indexed by a category of
-test objects, where `P₂` is the pullback to the base change at `U`, `P₁` the pullback at `T`,
-and `L` the pullback along the induced map of base changes.  The two results below are what
-make such a construction functorial in the test object: the conjugate by a comparison that is
-whiskering with an isomorphism `𝟭 ≅ L` is the morphism itself, and the conjugate by a
-comparison factoring through two others is the composite of the two conjugates.
-
-## Main definitions
-
-* `CategoryTheory.Functor.conjHom`: the conjugate of a morphism by a comparison.
-
-## Main results
-
-* `CategoryTheory.Functor.conjHom_comp`: the composition law.
-
-## Implementation notes
-
-Both results take the factorisation of the comparison as a hypothesis rather than rewriting
-with it, so that a consumer applies them to a comparison it has already named: the conclusion
-then matches the consumer's goal with no unfolding, which matters when the categories involved
-are expensive to compare.
--/
+Let `P₁ : C ⥤ D₁`, `P₂ : C ⥤ D₂` and `L : D₁ ⥤ D₂` be functors and `e : P₂ ≅ P₁ ⋙ L`. The conjugate
+of a morphism `α : P₁ M ⟶ P₁ N` is the morphism `P₂ M ⟶ P₂ N` that corresponds to `L α` under `e`.
+An example is the base change of a morphism of modules. -/
 
 @[expose] public section
 
@@ -53,9 +30,9 @@ def conjHom {P₁ : C ⥤ D₁} {P₂ : C ⥤ D₂} {L : D₁ ⥤ D₂} (e : P�
     (α : P₁.obj M ⟶ P₁.obj N) : P₂.obj M ⟶ P₂.obj N :=
   e.hom.app M ≫ L.map α ≫ e.inv.app N
 
-/-- **The composition law for conjugation.**  If the comparison `c : P₂ ≅ P₀ ⋙ L` factors
-through comparisons `c₁ : P₁ ≅ P₀ ⋙ L₁` and `c₂ : P₂ ≅ P₁ ⋙ L₂` and an identification
-`τ : L ≅ L₁ ⋙ L₂`, then conjugating by `c` is conjugating by `c₁` and then by `c₂`. -/
+/-- If the comparison `c : P₂ ≅ P₀ ⋙ L` factors through comparisons `c₁ : P₁ ≅ P₀ ⋙ L₁` and
+`c₂ : P₂ ≅ P₁ ⋙ L₂` and an identification `τ : L ≅ L₁ ⋙ L₂`, then conjugating by `c` is conjugating
+by `c₁` and then by `c₂`. -/
 theorem conjHom_comp {P₀ : C ⥤ D₀} {P₁ : C ⥤ D₁} {P₂ : C ⥤ D₂}
     {L₁ : D₀ ⥤ D₁} {L₂ : D₁ ⥤ D₂} {L : D₀ ⥤ D₂}
     (c₁ : P₁ ≅ P₀ ⋙ L₁) (c₂ : P₂ ≅ P₁ ⋙ L₂) (c : P₂ ≅ P₀ ⋙ L) (τ : L ≅ L₁ ⋙ L₂)

@@ -2,87 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InvertiblePullbackFlat/SectionGenerator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.SheavesOfModules.InvertibleTrivialization.Basic
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# From a generator of a stalk to a generator of the sections on a neighbourhood
-
-The penultimate paragraph of [Stacks, Tag 0BD7] produces, at a point `x`, a meromorphic
-function `g/r` on the base with the property that `φ^*(g/r) s` generates the stalk `ℒ_x`, and
-then asserts that `φ^*(g/r) s` therefore "generates `ℒ` in a neighbourhood `U` of `x`". This
-file supplies that passage, for an invertible sheaf of modules on a ringed space whose stalks
-are local rings: a section whose germ at `x` generates the stalk generates the sections over
-every open inside a suitable neighbourhood of `x`.
-
-"Generates" is spelled as in
-`library/Preliminaries/SheavesOfModules/InvertibleTrivialization/Basic.lean`, where the converse
-half
-of [Stacks, Tag 0B8M] is recorded: `c ↦ c • t|_V` is a bijection `𝒪_X(V) → ℒ(V)`. The
-hypothesis at the stalk is the non-membership `germ_x t ∉ 𝔪_x ℒ_x`, which for a *global* section
-is membership of the nonvanishing locus
-`DCAG.SheafOfModules.nonvanishingLocus`; that locus is open by
-`DCAG.SheafOfModules.isOpen_nonvanishingLocus` (Tag 01CY) and is compatible with pullback by
-`DCAG.SheafOfModules.preimage_nonvanishingLocus` (Tag 0H78), so the topology of the paragraph
-is already available and what is added here is only the passage from the stalk to the sections.
+# Sections that generate an invertible module
 
 ## Main results
 
-* `DCAG.SheafOfModules.bijective_smul_of_forall_exists_bijective_smul`: **generating the
-  sections is a local property of an open.** For an arbitrary sheaf of modules and an arbitrary
-  section `u` over `V`, if `c ↦ c • u|_K` is bijective for every `K` small enough around each
-  point of `V`, then `c ↦ c • u` is bijective over `V` itself. Neither invertibility nor
-  locality of the stalks enters; this is the sheaf condition alone.
-* `DCAG.SheafOfModules.exists_le_tensorPairing_eq_unitSection`: a section whose germ at `x`
-  generates the stalk pairs to the unit section, against a trivialization `ψ : ℒ ⊗ 𝒩 ≅ 𝒪_X`, on
-  some neighbourhood of `x` inside its own domain.
-* `DCAG.SheafOfModules.exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top`: **the
-  passage asked for**. A section `t` of an invertible `ℒ` over `U`, whose germ at `x ∈ U`
-  does not lie in `𝔪_x ℒ_x`, generates `ℒ(V)` for every open `V` inside some neighbourhood
-  `W ⊆ U` of `x`.
-* `DCAG.SheafOfModules.bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top`: a section
-  over `U` generates over *every* open `V ≤ U` at all of whose points its germ generates, not
-  only near each such point — the form in which the last paragraph of Tag 0BD7 uses the
-  generator, where `φ^*(g_y) s` is regular only on a neighbourhood of the fibre and what is
-  wanted is a generator on an open neighbourhood of the whole fibre.
-* `DCAG.SheafOfModules.bijective_smul_of_subset_nonvanishingLocus`: its `U = ⊤` case, with the
-  hypothesis in the form of the nonvanishing locus of a global section.
-
-## Implementation notes
-
-The proof of `exists_le_tensorPairing_eq_unitSection` is the proof of
-`DCAG.SheafOfModules.exists_tensorPairing_eq_unitSection` with the generator of the stalk
-*given* rather than produced from freeness: there the section of `ℒ` is built from a chosen
-isomorphism `ℒ_x ≃ₗ 𝒪_{X,x}`, here it is the restriction of the section supplied, and the
-conclusion therefore records that the neighbourhood lies inside the section's own domain. Once
-the pairing with the unit section is available,
-`DCAG.SheafOfModules.bijective_smul_of_tensorPairing_eq_unitSection` gives bijectivity over
-every smaller open with no further work, which is why the statement quantifies over all
-`V ≤ W` rather than only over `W`.
-
-Restrictions are composed by `PresheafOfModules.map_comp_apply` together with uniqueness of
-morphisms in the category of opens, so the generator produced is literally a restriction of `t`
-and not merely a section with the same germ.
-
-The local-to-global statement is phrased with `PresheafOfModules.restrictₛₗ`, not with
-`PresheafOfModules.map`, and that is forced rather than cosmetic. `L.val.map i` lands in
-`(ModuleCat.restrictScalars _).obj (L.val.obj (op K))`, so in `d • L.val.map i u` the scalar
-action is found at that type and the result cannot then be fed to another restriction: the
-composite is rejected as not type-correct at `implicit` transparency even though it is
-well-typed at `default`. `restrictₛₗ` is the same function with `L.val.obj (op K)` as its
-*declared* codomain, which is what instance search and the rewrite motives see. The two
-spellings are interchangeable by `exact` — `PresheafOfModules.restrictₛₗ_apply` is `rfl` — so
-the corollaries below are stated at the `map` spelling of their siblings and cross by defeq.
+* `DCAG.SheafOfModules.bijective_smul_of_subset_nonvanishingLocus`: a global section of `L` is a
+  basis of `L` over the open sets where it does not vanish.
+* `DCAG.SheafOfModules.exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top`: Let the stalks
+  of the structure sheaf be local rings and the germ of `t` at `x` lie outside `𝔪_x L_x`.  Then `t`
+  is a basis of `L` over the small neighbourhoods of `x`.
+* `DCAG.SheafOfModules.restrictₛₗ_smul_presheafMap`: the restriction of `d • w` is the product of
+  the restrictions.
+* `DCAG.SheafOfModules.injective_smul_of_forall_exists_injective_smul`: if `c ↦ c • u` is injective
+  near every point of `V`, then it is injective over `V`.
+* `DCAG.SheafOfModules.bijective_smul_of_forall_exists_bijective_smul`: if `c ↦ c • u` is bijective
+  over the small neighbourhoods of every point of `V`, then it is bijective over `V`.
+* `DCAG.SheafOfModules.exists_le_tensorPairing_eq_unitSection`: Let `ψ : L ⊗ N ≅ 𝒪`. If the germ of
+  `t` at `x` generates the stalk of `L`, then `t` has pairing `1` with a section of `N` near `x`.
 
 ## References
 
-* [Stacks Project, Tag 0BD7](https://stacks.math.columbia.edu/tag/0BD7)
 * [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
 -/
 
 @[expose] public section
@@ -98,14 +46,13 @@ section LocalToGlobal
 
 variable {X : RingedSpace.{u, u}} {L : SheafOfModules.{u} (structureSheafRing X)}
 
-/-- Restricting a scalar multiple of a section restricts the scalar and the section. -/
+/-- The restriction of `d • w` is the product of the restrictions. -/
 theorem restrictₛₗ_smul_presheafMap {K K' : Opens X.carrier} (i : K ⟶ K')
     (d : X.presheaf.obj (op K')) (w : L.val.obj (op K')) :
-    L.val.restrictₛₗ i.op (d • w) = (X.presheaf.map i.op d) • L.val.restrictₛₗ i.op w := by
-  rw [PresheafOfModules.restrictₛₗ_apply, L.val.map_smul]
-  rfl
+    L.val.restrictₛₗ i.op (d • w) = (X.presheaf.map i.op d) • L.val.restrictₛₗ i.op w :=
+  L.val.map_smul i.op d w
 
-/-- Restricting a restriction of a section is restricting along the composite. -/
+/-- Two restrictions of a section are the restriction to the smaller open set. -/
 private theorem restrictₛₗ_restrictₛₗ_eq {K K' K'' : Opens X.carrier} (i : K ⟶ K') (j : K' ⟶ K'')
     (k : K ⟶ K'') (w : L.val.obj (op K'')) :
     L.val.restrictₛₗ i.op (L.val.restrictₛₗ j.op w) = L.val.restrictₛₗ k.op w := by
@@ -113,17 +60,16 @@ private theorem restrictₛₗ_restrictₛₗ_eq {K K' K'' : Opens X.carrier} (i
   rw [← L.val.map_comp_apply]
   congr 1
 
-/-- If every point of `V` has a neighbourhood `W ⊆ V` on which `c ↦ c • u|_W` is injective, then
-`c ↦ c • u` is injective on `V`. -/
+/-- If `c ↦ c • u` is injective near every point of `V`, then it is injective over `V`. -/
 theorem injective_smul_of_forall_exists_injective_smul
     {V : Opens X.carrier} (u : L.val.obj (op V))
     (h : ∀ y ∈ V, ∃ (W : Opens X.carrier) (_ : y ∈ W) (hWV : W ≤ V),
-      Function.Injective fun c : X.presheaf.obj (op W) =>
+      Function.Injective fun c : X.presheaf.obj (op W) ↦
         c • L.val.restrictₛₗ (homOfLE hWV).op u) :
-    Function.Injective fun c : X.presheaf.obj (op V) => c • u := by
+    Function.Injective fun c : X.presheaf.obj (op V) ↦ c • u := by
   intro c c' hcc
   refine TopCat.Presheaf.section_ext (C := CommRingCat.{u}) ⟨X.presheaf, X.IsSheaf⟩ V c c'
-    fun z hz => ?_
+    fun z hz ↦ ?_
   obtain ⟨W, hzW, hWV, hinj⟩ := h z hz
   have key : (X.presheaf.map (homOfLE hWV).op c) • L.val.restrictₛₗ (homOfLE hWV).op u
       = (X.presheaf.map (homOfLE hWV).op c') • L.val.restrictₛₗ (homOfLE hWV).op u := by
@@ -133,28 +79,31 @@ theorem injective_smul_of_forall_exists_injective_smul
   rw [← X.presheaf.germ_res_apply (homOfLE hWV) z hzW c,
     ← X.presheaf.germ_res_apply (homOfLE hWV) z hzW c', hinj key]
 
-/-- **Generating the sections is a local property of an open.** Let `u` be a section of a sheaf
-of modules `ℒ` over an open `V`. If every point of `V` has a neighbourhood `W ⊆ V` such that
-`c ↦ c • u|_K` is a bijection `𝒪_X(K) → ℒ(K)` for every open `K ≤ W`, then `c ↦ c • u` is already
-a bijection `𝒪_X(V) → ℒ(V)`.
+/-- Two sections of `L` are equal if their restrictions to a neighbourhood of every point are. -/
+private theorem eq_of_forall_exists_restrictₛₗ_eq {V : Opens X.carrier} (s m : L.val.obj (op V))
+    (h : ∀ z ∈ V, ∃ (W : Opens X.carrier) (_ : z ∈ W) (i : W ⟶ V),
+      L.val.restrictₛₗ i.op s = L.val.restrictₛₗ i.op m) : s = m := by
+  refine TopCat.Presheaf.section_ext (C := AddCommGrpCat.{u}) ⟨L.val.presheaf, L.isSheaf⟩ V s m
+    fun z hz ↦ ?_
+  obtain ⟨W, hzW, i, hi⟩ := h z hz
+  rw [← TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u}) L.val.presheaf i z hzW s,
+    ← TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u}) L.val.presheaf i z hzW m]
+  exact congrArg _ hi
 
-Both halves are the sheaf condition: injectivity because a section of `𝒪_X` is determined by its
-germs, surjectivity because the local preimages are unique, hence agree on overlaps, hence glue.
-Neither invertibility of `ℒ` nor locality of the stalks is used — this is the local-to-global step
-on its own, with the hypotheses that produce the local bijections left to the caller. -/
+/-- If `c ↦ c • u` is bijective over the small neighbourhoods of every point of `V`, then it is
+bijective over `V`. -/
 theorem bijective_smul_of_forall_exists_bijective_smul
     {V : Opens X.carrier} (u : L.val.obj (op V))
     (h : ∀ y ∈ V, ∃ (W : Opens X.carrier) (_ : y ∈ W) (hWV : W ≤ V),
       ∀ (K : Opens X.carrier) (hKW : K ≤ W),
-        Function.Bijective fun c : X.presheaf.obj (op K) =>
+        Function.Bijective fun c : X.presheaf.obj (op K) ↦
           c • L.val.restrictₛₗ (homOfLE (hKW.trans hWV)).op u) :
-    Function.Bijective fun c : X.presheaf.obj (op V) => c • u := by
-  classical
-  refine ⟨injective_smul_of_forall_exists_injective_smul u fun y hy => ?_, fun m => ?_⟩
+    Function.Bijective fun c : X.presheaf.obj (op V) ↦ c • u := by
+  refine ⟨injective_smul_of_forall_exists_injective_smul u fun y hy ↦ ?_, fun m ↦ ?_⟩
   · obtain ⟨W, hyW, hWV, hb⟩ := h y hy
     exact ⟨W, hyW, hWV, (hb W le_rfl).1⟩
-  choose W hmemW hWV hb using fun y : V => h y.1 y.2
-  choose c hc using fun y : V => (hb y (W y) le_rfl).2
+  choose W hmemW hWV hb using fun y : V ↦ h y.1 y.2
+  choose c hc using fun y : V ↦ (hb y (W y) le_rfl).2
     (L.val.restrictₛₗ (homOfLE (hWV y)).op m)
   have hc' : ∀ y : V, (c y) • L.val.restrictₛₗ (homOfLE (hWV y)).op u
       = L.val.restrictₛₗ (homOfLE (hWV y)).op m := hc
@@ -165,44 +114,30 @@ theorem bijective_smul_of_forall_exists_bijective_smul
     rw [← restrictₛₗ_restrictₛₗ_eq i (homOfLE (hWV y₀)) k u,
       ← restrictₛₗ_smul_presheafMap i (c y₀) (L.val.restrictₛₗ (homOfLE (hWV y₀)).op u),
       hc' y₀, restrictₛₗ_restrictₛₗ_eq i (homOfLE (hWV y₀)) k m]
-  have hcompat : TopCat.Presheaf.IsCompatible X.presheaf (fun y : V => W y) c := by
+  have hcompat : TopCat.Presheaf.IsCompatible X.presheaf (fun y : V ↦ W y) c := by
     intro y y'
     refine (hb y (W y ⊓ W y') inf_le_left).1 ?_
     dsimp only
     exact (step y _ _).trans (step y' _ _).symm
-  obtain ⟨d, hd, -⟩ := X.sheaf.existsUnique_gluing' (fun y : V => W y) V
-    (fun y => homOfLE (hWV y))
-    (fun z hz => Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hmemW ⟨z, hz⟩⟩) c hcompat
+  obtain ⟨d, hd, -⟩ := X.sheaf.existsUnique_gluing' (fun y : V ↦ W y) V
+    (fun y ↦ homOfLE (hWV y))
+    (fun z hz ↦ Opens.mem_iSup.mpr ⟨⟨z, hz⟩, hmemW ⟨z, hz⟩⟩) c hcompat
   have hd' : ∀ y : V, X.presheaf.map (homOfLE (hWV y)).op
       (show X.presheaf.obj (op V) from d) = c y := hd
   refine ⟨show X.presheaf.obj (op V) from d, ?_⟩
-  refine TopCat.Presheaf.section_ext (C := AddCommGrpCat.{u}) ⟨L.val.presheaf, L.isSheaf⟩ V _ m
-    fun z hz => ?_
-  have hkey : L.val.restrictₛₗ (homOfLE (hWV ⟨z, hz⟩)).op
-        ((show X.presheaf.obj (op V) from d) • u)
-      = L.val.restrictₛₗ (homOfLE (hWV ⟨z, hz⟩)).op m := by
-    rw [restrictₛₗ_smul_presheafMap (homOfLE (hWV ⟨z, hz⟩)) (show X.presheaf.obj (op V) from d) u,
-      hd' ⟨z, hz⟩, hc' ⟨z, hz⟩]
-  rw [← TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u}) L.val.presheaf
-      (homOfLE (hWV ⟨z, hz⟩)) z (hmemW ⟨z, hz⟩)
-      ((show X.presheaf.obj (op V) from d) • u),
-    ← TopCat.Presheaf.germ_res_apply (C := AddCommGrpCat.{u}) L.val.presheaf
-      (homOfLE (hWV ⟨z, hz⟩)) z (hmemW ⟨z, hz⟩) m]
-  exact congrArg _ hkey
+  refine eq_of_forall_exists_restrictₛₗ_eq _ _ fun z hz ↦
+    ⟨_, hmemW ⟨z, hz⟩, homOfLE (hWV ⟨z, hz⟩), ?_⟩
+  rw [restrictₛₗ_smul_presheafMap (homOfLE (hWV ⟨z, hz⟩)) (show X.presheaf.obj (op V) from d) u,
+    hd' ⟨z, hz⟩, hc' ⟨z, hz⟩]
+
 
 end LocalToGlobal
 
 variable {X : RingedSpace.{u, u}} [∀ x : X.carrier, IsLocalRing (ringStalk X x)]
   {L N : SheafOfModules.{u} (structureSheafRing X)}
 
-/-- **A section generating a stalk pairs to the unit section near that point.** Given a
-trivialization `ψ : ℒ ⊗_{𝒪_X} 𝒩 ≅ 𝒪_X` and a section `t` of `ℒ` over `U` whose germ at `x ∈ U`
-does not lie in `𝔪_x ℒ_x`, there is an open `W` with `x ∈ W ⊆ U` and a section of `𝒩` over `W`
-pairing with `t|_W` to the unit section.
-
-The germ of `t` pairs to `1` with some element of the stalk of `𝒩`, because an element outside
-`𝔪_x ℒ_x` has unit image under the stalk pairing; that element is the germ of a section on a
-neighbourhood, and two sections with equal germs agree on a smaller neighbourhood. -/
+/-- Let `ψ : L ⊗ N ≅ 𝒪`.  If the germ of `t` at `x` generates the stalk of `L`, then `t` has pairing
+`1` with a section of `N` near `x`. -/
 theorem exists_le_tensorPairing_eq_unitSection
     (ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (L)).obj
       (N)) ≅ SheafOfModules.unit (structureSheafRing X))
@@ -241,14 +176,8 @@ theorem exists_le_tensorPairing_eq_unitSection
   exact hW.trans (map_one ((structureSheafRing X).obj.map jW.op).hom)
 
 variable (L) in
-/-- **A generator of a stalk generates the sections on a neighbourhood.** Let `ℒ` be an
-invertible sheaf of modules on a ringed space whose stalks are local rings, and let `t` be a
-section of `ℒ` over `U` whose germ at `x ∈ U` does not lie in `𝔪_x ℒ_x`. Then there is an open
-`W` with `x ∈ W ⊆ U` such that `c ↦ c • t|_V` is a bijection `𝒪_X(V) → ℒ(V)` for *every* open
-`V ≤ W`.
-
-This is the step "`φ^*(g) s` generates `ℒ_x`, hence `φ^*(g) s` generates `ℒ` in a neighbourhood
-`U` of `x`" of the penultimate paragraph of Stacks Tag 0BD7. -/
+/-- Let the stalks of the structure sheaf be local rings and the germ of `t` at `x` lie outside `𝔪_x
+L_x`.  Then `t` is a basis of `L` over the small neighbourhoods of `x`. -/
 theorem exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top
     [IsInvertible X.presheaf (structureSheafRing X).property L]
     {U : Opens X.carrier} (t : L.val.obj (op U)) (x : X.carrier) (hxU : x ∈ U)
@@ -256,12 +185,12 @@ theorem exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top
       maximalIdeal (ringStalk X x) • (⊤ : Submodule (ringStalk X x) (grpStalk X L.val x))) :
     ∃ (W : Opens X.carrier) (_ : x ∈ W) (hWU : W ≤ U),
       ∀ (V : Opens X.carrier) (hVW : V ≤ W),
-        Function.Bijective fun c : X.presheaf.obj (op V) =>
+        Function.Bijective fun c : X.presheaf.obj (op V) ↦
           c • (L.val.map (homOfLE (hVW.trans hWU)).op t) := by
   obtain ⟨N, ⟨ψ⟩⟩ := (isInvertible_iff_exists_tensor_iso_unit
     (O := X.presheaf) (hO := (structureSheafRing X).property) L).mp ‹_›
   obtain ⟨W, hxW, hWU, b, hab⟩ := exists_le_tensorPairing_eq_unitSection ψ t x hxU ht
-  refine ⟨W, hxW, hWU, fun V hVW => ?_⟩
+  refine ⟨W, hxW, hWU, fun V hVW ↦ ?_⟩
   have h := bijective_smul_of_tensorPairing_eq_unitSection ψ W
     (L.val.map (homOfLE hWU).op t) b hab V hVW
   have hres : L.val.map (homOfLE hVW).op (L.val.map (homOfLE hWU).op t)
@@ -270,28 +199,21 @@ theorem exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top
   rwa [hres] at h
 
 variable (L) in
-/-- **A section over `U` generates on the whole of the part of `U` where its germ generates.**
-Let `t` be a section of an invertible `ℒ` over an open `U` and let `V ≤ U` be an open at every
-point of which the germ of `t` does not lie in `𝔪_y ℒ_y`. Then `c ↦ c • t|_V` is a bijection
-`𝒪_X(V) → ℒ(V)` — on the whole of `V`, not merely on a neighbourhood of each of its points.
-
-This is the form the last paragraph of Stacks Tag 0BD7 uses. There the generator is `φ^*(g_y) s`,
-which is regular only on a neighbourhood `U` of the fibre and is *never* a global section, and
-what is wanted is that it generates on an open neighbourhood `V` of the whole fibre. -/
+/-- If no germ of `u` over `V` lies in `𝔪_x L_x`, then `u` is a basis of `L` over `V`. -/
 theorem bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top
     [IsInvertible X.presheaf (structureSheafRing X).property L]
     {U : Opens X.carrier} (t : L.val.obj (op U)) (V : Opens X.carrier) (hVU : V ≤ U)
     (ht : ∀ (y : X.carrier) (hy : y ∈ V), grpGerm X L.val y U (hVU hy) t ∉
       maximalIdeal (ringStalk X y) • (⊤ : Submodule (ringStalk X y) (grpStalk X L.val y))) :
-    Function.Bijective fun c : X.presheaf.obj (op V) =>
+    Function.Bijective fun c : X.presheaf.obj (op V) ↦
       c • L.val.map (homOfLE hVU).op t := by
-  have main : Function.Bijective fun c : X.presheaf.obj (op V) =>
+  have main : Function.Bijective fun c : X.presheaf.obj (op V) ↦
       c • L.val.restrictₛₗ (homOfLE hVU).op t := by
     refine bijective_smul_of_forall_exists_bijective_smul
-      (L.val.restrictₛₗ (homOfLE hVU).op t) fun y hy => ?_
+      (L.val.restrictₛₗ (homOfLE hVU).op t) fun y hy ↦ ?_
     obtain ⟨W, hyW, hWU, hbij⟩ :=
       exists_bijective_smul_of_germ_notMem_maximalIdeal_smul_top L t y (hVU hy) (ht y hy)
-    refine ⟨W ⊓ V, ⟨hyW, hy⟩, inf_le_right, fun K hKW => ?_⟩
+    refine ⟨W ⊓ V, ⟨hyW, hy⟩, inf_le_right, fun K hKW ↦ ?_⟩
     have e : L.val.restrictₛₗ (homOfLE (hKW.trans (inf_le_right : W ⊓ V ≤ V))).op
           (L.val.restrictₛₗ (homOfLE hVU).op t)
         = L.val.restrictₛₗ (homOfLE ((hKW.trans (inf_le_left : W ⊓ V ≤ W)).trans hWU)).op t :=
@@ -300,21 +222,13 @@ theorem bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top
   exact main
 
 variable (L) in
-/-- **A global section generates on the whole of its nonvanishing locus.** If every point of an
-open `V` lies in the nonvanishing locus of a global section `s` of an invertible `ℒ`, then
-`c ↦ c • s|_V` is a bijection `𝒪_X(V) → ℒ(V)` — not merely on a neighbourhood of each point of
-`V`.
-
-The special case `U = ⊤` of
-`DCAG.SheafOfModules.bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top`, kept because
-the hypothesis in the form of the nonvanishing locus is what `DCAG.SheafOfModules.sections`
-consumers have to hand. -/
+/-- A global section of `L` is a basis of `L` over the open sets where it does not vanish. -/
 theorem bijective_smul_of_subset_nonvanishingLocus
     [IsInvertible X.presheaf (structureSheafRing X).property L] (s : L.sections)
     (V : Opens X.carrier) (hV : (V : Set X.carrier) ⊆ nonvanishingLocus L s) :
-    Function.Bijective fun c : X.presheaf.obj (op V) => c • s.eval (op V) := by
+    Function.Bijective fun c : X.presheaf.obj (op V) ↦ c • s.eval (op V) := by
   have h := bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top L (s.eval (op ⊤)) V le_top
-    fun y hy => hV hy
+    fun y hy ↦ hV hy
   rwa [show L.val.map (homOfLE (le_top : V ≤ ⊤)).op (s.eval (op ⊤)) = s.eval (op V) from
     PresheafOfModules.sections_property s (homOfLE (le_top : V ≤ ⊤)).op] at h
 

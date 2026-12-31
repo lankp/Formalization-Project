@@ -1,91 +1,65 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Tor/DerivedTensorComparisonLeft.lean
+StacksFrontier/Homology/Tor/KFlatResolutionSingleTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names of modules. It was changed by Pat Lank in 2026.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Defs
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
 public import Preliminaries.MoreOnAlgebra.KFlat.AcyclicModule
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorLocalization
 public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSided
-public import Preliminaries.MoreOnAlgebra.Tor.KFlatResolutionSingleTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.MoreOnAlgebra.Tor.ModuleKFlatResolutions
 
 /-!
-# A K-flat left factor computes the derived tensor product of complexes of modules
+# The derived tensor product with a K-flat complex, for one pair
 
-Let `R` be a commutative ring.  The derived tensor product of complexes of `R`-modules is
-computed by the ordinary total tensor product `Tot(K ⊗_R L)` as soon as **one** of the two
-complexes is K-flat; the two-sided comparison, which asks both of them to be K-flat, is the
-form in which it is usually recorded.  This file supplies the one-sided comparison in the left
-variable for complexes of modules, together with its naturality in the arbitrary right
-complex.
+For a commutative ring `R`, a derived tensor product `K ⊗ᴸ_R L` is `K ⊗_R L` as soon as one of the
+two complexes is K-flat. The comparison of `CochainComplex.DerivedTensor.DerivedTensorProduct` asks
+for both; a K-flat resolution of the other one reduces to it.
 
 ## Main results
 
-* `CochainComplex.DerivedTensor.OneSided.nonempty_comparisonLeft_of_kFlat` — the same
-  statement for the derived tensor product packaged as
-  `CochainComplex.DerivedTensor.DerivedTensorProduct`, whose recorded comparison is the
-  two-sided one.
-
-## Implementation notes
-
-The derived tensor product appears here as
-`CochainComplex.KFlatBifunctor.derivedBifunctor` of the curried tensor product, which is the
-form in which the one-sided comparison and its naturality are available; it is the tensor
-product of the monoidal structure of `D(R)` by
-`CochainComplex.KFlatMonoidal.derivedMonoidalTensorIso`.  Its two localization hypotheses are
-the statements that the complexes which are K-flat in one or the other variable localize onto
-`D(R)`, and both follow from the K-flat resolutions of Stacks 06Y4 — in the left variable
-after `CochainComplex.KFlat.kFlatLeft_of_kFlat`, the symmetry of the tensor product of
-modules.  They are supplied as instances, so that the bifunctor and its comparison are the
-same terms at every use site: the resolutions are the instances
-`CochainComplex.DerivedTensor.OneSided.moduleKFlatLocalizer_hasLeftResolutions` and
-`moduleKFlatLocalizerLeft_hasLeftResolutions`, from which
-`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` and
-`kFlatQLeft_isLocalization_of_hasLeftResolutions` give the two localizations.
-
-For `DerivedTensorProduct` the comparison is obtained from a K-flat resolution `P ⟶ L` of the
-right factor: the two-sided comparison applies to `(K, P)`, the derived tensor product carries
-a quasi-isomorphism to an isomorphism, and `Tot(K ⊗_R P) ⟶ Tot(K ⊗_R L)` is a
-quasi-isomorphism because `K` is K-flat.  The choice of resolution is not visible in the
-statement, which is why it is recorded as the non-emptiness of the type of such
-isomorphisms.
+* `CochainComplex.DerivedTensor.OneSided.nonempty_comparisonLeft_of_kFlat`: the case of a K-flat
+  left factor.
 
 ## References
 
-* [The Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [The Stacks Project, Tag 06Y4](https://stacks.math.columbia.edu/tag/06Y4)
-* [The Stacks Project, Tag 064M](https://stacks.math.columbia.edu/tag/064M)
+* [Stacks Project, Tag 06Y4](https://stacks.math.columbia.edu/tag/06Y4)
+* [Stacks Project, Tag 064M](https://stacks.math.columbia.edu/tag/064M)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
 
-universe u w
+universe u
 
-namespace CochainComplex.DerivedTensor.OneSided
+namespace CochainComplex.DerivedTensor
 
-variable (R : Type u) [CommRing R]
+/-- Tensoring with a K-flat complex on the left preserves quasi-isomorphisms. -/
+theorem quasiIso_tleftCochain_map_of_kFlat {R : Type u} [CommRing R]
+    (P : CochainComplex (ModuleCat.{u} R) ℤ)
+    (hP : CochainComplex.KFlat.{u, u} P) {X Y : CochainComplex (ModuleCat.{u} R) ℤ}
+    (f : X ⟶ Y) (hf : QuasiIso f) :
+    QuasiIso ((CochainComplex.tleftCochain P).map f) :=
+  CochainComplex.KFlatBifunctor.quasiIso_of_kFlatLeft (curriedTensor (ModuleCat.{u} R)) P
+    (CochainComplex.KFlat.kFlatLeft_of_kFlat.{u, u} hP) f hf
 
-variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
-
-variable {R}
-
-/-! ### The comparison for a packaged derived tensor product -/
-
-section Packaged
+namespace OneSided
 
 attribute [local instance] HasDerivedCategory.standard
 
 variable {R : Type u} [CommRing R]
 
-/-- **A K-flat left factor computes a packaged derived tensor product against an arbitrary
-right factor.**  The recorded comparison of `DerivedTensorProduct` asks both complexes to be
-K-flat; here the right-hand hypothesis is dropped, at the cost of the isomorphism depending on
-a choice of K-flat resolution of the right factor. -/
+/-- If `K` is K-flat, then a derived tensor product `K ⊗ᴸ_R L` is isomorphic to `K ⊗_R L`. -/
 theorem nonempty_comparisonLeft_of_kFlat (T : DerivedTensorProduct R)
     (K L : CochainComplex (ModuleCat.{u} R) ℤ) (hK : CochainComplex.KFlat.{u, u} K) :
     Nonempty ((T.tensor.obj (DerivedCategory.Q.obj K)).obj (DerivedCategory.Q.obj L) ≅
@@ -93,15 +67,13 @@ theorem nonempty_comparisonLeft_of_kFlat (T : DerivedTensorProduct R)
   obtain ⟨P, p, hP, -, hp, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u} L
   have h₁ : IsIso (DerivedCategory.Q.map p) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ p).2 hp
-  have h₂ : IsIso (DerivedCategory.Q.map ((TleftCochain K).map p)) :=
+  have h₂ : IsIso (DerivedCategory.Q.map ((CochainComplex.tleftCochain K).map p)) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 (quasiIso_tleftCochain_map_of_kFlat K hK p hp)
   exact ⟨((T.tensor.obj (DerivedCategory.Q.obj K)).mapIso
       (@asIso _ _ _ _ (DerivedCategory.Q.map p) h₁)).symm ≪≫
     T.comparison K P hK hP ≪≫
-    @asIso _ _ _ _ (DerivedCategory.Q.map ((TleftCochain K).map p)) h₂⟩
+    @asIso _ _ _ _ (DerivedCategory.Q.map ((CochainComplex.tleftCochain K).map p)) h₂⟩
 
-end Packaged
+end OneSided
 
-end CochainComplex.DerivedTensor.OneSided
-
-end
+end CochainComplex.DerivedTensor

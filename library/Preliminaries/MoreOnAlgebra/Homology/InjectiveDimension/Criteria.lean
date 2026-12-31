@@ -2,62 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/InjectiveDimension/Criteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension
+public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
+public import Mathlib.Basic.Finite.Sum
+public import Mathlib.CategoryTheory.Abelian.Refinements
 public import Mathlib.Algebra.Category.ModuleCat.Ext.Baer
 public import Mathlib.Algebra.Homology.DerivedCategory.DerivabilityStructureInjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.KInjective
 public import Mathlib.CategoryTheory.Abelian.Injective.Dimension
-import Preliminaries.DerivedCategories.OperationsOnFullSubcategories
-import Mathlib.CategoryTheory.Triangulated.Yoneda
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.CategoryTheory.ObjectProperty.OrthogonalLimits
+public import Mathlib.CategoryTheory.Triangulated.Orthogonal
+public import Preliminaries.DerivedCategories.DerivedCategory.HomToInjectiveSingle
+public import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
+public import Preliminaries.DerivedCategories.OperationsOnFullSubcategories
+public import Preliminaries.MoreOnAlgebra.Homology.InjectiveDimension
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Detecting injective amplitude and finite injective dimension
 
-For an object of the derived category of modules over a commutative ring, having injective
-amplitude in an interval is equivalent to the vanishing of all Ext groups outside that interval,
-and it is enough to test this vanishing on quotient modules by ideals. A bounded object has
-finite injective dimension as soon as each of its cohomology modules does, and likewise as soon
-as some bounded representative has terms of finite injective dimension.
-
-The Stacks Project convention that rings are commutative accounts for the `CommRing` assumption.
-
-## Main definitions
-
-This file introduces no new definitions.
+An object of the derived category of modules has injective amplitude in `[a, b]` if and only if
+its `Ext` groups vanish in the degrees outside `[a, b]`, and it is enough to test this on the
+modules `R/I`. A bounded object has finite injective dimension if its cohomology modules have, or
+the terms of a bounded complex that represents it.
 
 ## Main results
 
-* `DCAG.InjectiveDimension.hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing`:
-  the equivalent characterizations of injective amplitude by Ext vanishing against all modules
-  and against cyclic quotient modules.
-* `DCAG.InjectiveDimension.hasFiniteInjectiveDimension_of_bounded`: the cohomology and
-  representative criteria for finite injective dimension.
+* `DerivedCategory.exists_injective_iso_Q_obj_of_isGE`: injective representatives.
+* `DCAG.InjectiveDimension.hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing`: the
+  criterion for injective amplitude.
+* `DCAG.InjectiveDimension.hasFiniteInjectiveDimension_of_bounded`: the criteria for finite
+  injective dimension.
 
 ## Implementation notes
 
-An Ext group vanishes when its underlying type is a subsingleton. Quotient modules are shrunk
-into the universe containing the target module. The three-way equivalence of Stacks 0A5T is
-expressed by the equivalence of the first and second conditions together with that of the second
-and third conditions.
-
-Baer's criterion in the form "injectivity is the vanishing of first Ext from quotients by ideals"
-is taken from Mathlib as `ModuleCat.injective_iff_subsingleton_ext_quotient_one`. That statement
-is the content of Stacks 0AVF, which belongs to another cluster; whichever module ends up
-registering that tag should cite the same Mathlib lemma rather than reprove it.
-
-Membership in the bounded derived category is expressed by simultaneous cohomological lower and
-upper bounds. A complex represents a derived object through an isomorphism from its image under
-the localization functor. Finite injective dimension of an individual module is expressed by the
-existence of a natural-number upper bound on its injective dimension.
+The vanishing of `Ext` outside `[a, b]` is a right orthogonal, so it passes to extensions, finite
+products and direct summands.
 
 ## References
 
@@ -65,49 +48,81 @@ existence of a natural-number upper bound on its injective dimension.
 * [Stacks Project, Tag 0A5V](https://stacks.math.columbia.edu/tag/0A5V)
 -/
 
-open CategoryTheory
+@[expose] public section
+
+open CategoryTheory Limits HomologicalComplex
+
+namespace DerivedCategory
+
+universe w v u
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
+
+/-- An object of `D(C)` without cohomology below `a` is represented by a complex of injective
+objects in degrees `≥ a`, if `C` has enough injectives. -/
+theorem exists_injective_iso_Q_obj_of_isGE [EnoughInjectives C] (K : DerivedCategory C) (a : ℤ)
+    [K.IsGE a] :
+    ∃ (I : CochainComplex C ℤ) (_ : I.IsStrictlyGE a),
+      (∀ n, Injective (I.X n)) ∧ Nonempty (K ≅ Q.obj I) := by
+  obtain ⟨L, _, ⟨e⟩⟩ := exists_iso_Q_obj_of_isGE K a
+  obtain ⟨I, _, f, hf⟩ := CochainComplex.Plus.exists_quasiIso_injective ⟨L, a, inferInstance⟩ a
+  have : QuasiIso f.hom := hf
+  exact ⟨((InjectiveObject.ι C).mapHomologicalComplex (.up ℤ)).obj I.obj, inferInstance,
+    fun n ↦ (I.obj.X n).property, ⟨e ≪≫ asIso (Q.map f.hom)⟩⟩
+
+end DerivedCategory
 
 namespace DCAG.InjectiveDimension
 
-universe w u v
-
-section ExtCriterion
-
-open Limits HomologicalComplex
+universe w v u
 
 section
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
 
-private lemma single_hom_eq_zero_iff (N : C) (K : DerivedCategory C) (i : ℤ) :
-    (∀ f : (DerivedCategory.singleFunctor C i).obj N ⟶ K, f = 0) ↔
-      (∀ f : DerivedCategory.Ext ((DerivedCategory.singleFunctor C 0).obj N) K i,
-        f = 0) := by
-  let e := ((DerivedCategory.singleFunctors C).shiftIso i 0 i (by omega)).app N
-  constructor
-  · intro h f
-    have hf : e.hom ≫ f = 0 := by
-      obtain ⟨g, hg⟩ := (shiftFunctor (DerivedCategory C) i).map_surjective (e.hom ≫ f)
-      rw [← hg, h g, Functor.map_zero]
-    simpa using congrArg (fun g => e.inv ≫ g) hf
-  · intro h f
-    apply (shiftFunctor (DerivedCategory C) i).map_injective
-    rw [Functor.map_zero]
-    simpa using congrArg (fun g => e.hom ≫ g) (h (e.inv ≫ f⟦i⟧'))
+/-- The objects of `C`, placed in the degrees outside `[a, b]`. -/
+private def outside (C : Type u) [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C] (a b : ℤ) :
+    ObjectProperty (DerivedCategory C) :=
+  fun X ↦ ∃ (N : C) (i : ℤ), (i < a ∨ b < i) ∧ X = (DerivedCategory.singleFunctor C i).obj N
 
-private lemma Q_map_surjective_of_isKInjective (A B : CochainComplex C ℤ)
-    [B.IsKInjective] : Function.Surjective (DerivedCategory.Q.map : (A ⟶ B) → _) := by
-  intro f
-  obtain ⟨g, hg⟩ := (CochainComplex.IsKInjective.Qh_map_bijective
-    ((HomotopyCategory.quotient _ _).obj A) B).surjective
-      ((DerivedCategory.quotientCompQhIso C).hom.app A ≫ f ≫
-        (DerivedCategory.quotientCompQhIso C).inv.app B)
-  obtain ⟨g, rfl⟩ := (HomotopyCategory.quotient _ _).map_surjective g
-  refine ⟨g, ?_⟩
-  rw [← cancel_epi ((DerivedCategory.quotientCompQhIso C).hom.app A)]
-  simp only [← DerivedCategory.quotientCompQhIso_hom_naturality,
-    hg, Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+/-- `Extⁱ(N, K) = 0` if and only if every morphism to `K` from `N`, placed in degree `i`, is zero.
+-/
+private lemma subsingleton_ext_iff (N : C) (K : DerivedCategory C) (i : ℤ) :
+    Subsingleton (DerivedCategory.Ext ((DerivedCategory.singleFunctor C 0).obj N) K i) ↔
+      ∀ f : (DerivedCategory.singleFunctor C i).obj N ⟶ K, f = 0 := by
+  let e := ((DerivedCategory.singleFunctors C).shiftIso i 0 i (by lia)).app N
+  let E : ((DerivedCategory.singleFunctor C i).obj N ⟶ K) ≃
+      ((DerivedCategory.singleFunctor C 0).obj N ⟶ K⟦i⟧) :=
+    (Functor.FullyFaithful.ofFullyFaithful (shiftFunctor (DerivedCategory C) i)).homEquiv.trans
+      (e.homCongr (Iso.refl _))
+  exact E.subsingleton_congr.symm.trans
+    ⟨fun _ f ↦ Subsingleton.elim f 0, fun h ↦ ⟨fun f g ↦ (h f).trans (h g).symm⟩⟩
 
+/-- `K` is right orthogonal to the objects placed outside `[a, b]` if and only if `Extⁱ(N, K) = 0`
+for all `N` and all `i ∉ [a, b]`. -/
+private lemma rightOrthogonal_outside_iff (K : DerivedCategory C) (a b : ℤ) :
+    (outside C a b).rightOrthogonal K ↔ ∀ (N : C) (i : ℤ), i < a ∨ b < i →
+      Subsingleton (DerivedCategory.Ext ((DerivedCategory.singleFunctor C 0).obj N) K i) := by
+  simp only [subsingleton_ext_iff]
+  exact ⟨fun h N i hi f ↦ h f ⟨N, i, hi, rfl⟩, by
+    rintro h _ f ⟨N, i, hi, rfl⟩
+    exact h N i hi f⟩
+
+/-- If `K` has injective amplitude in `[a, b]`, then `Extⁱ(N, K) = 0` for all `N` and all `i ∉ [a,
+b]`. -/
+private lemma rightOrthogonal_outside_of_hasInjectiveAmplitude {K : DerivedCategory C} {a b : ℤ}
+    (hK : HasInjectiveAmplitude K a b) : (outside C a b).rightOrthogonal K := by
+  obtain ⟨I, _, _, hI, ⟨e⟩⟩ := hK
+  have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
+  rintro _ f ⟨N, i, hi, rfl⟩
+  obtain ⟨g, hg⟩ := DerivedCategory.Q_map_surjective_of_isKInjective
+    ((CochainComplex.singleFunctor C i).obj N) I (f ≫ e.hom)
+  have hg₀ : g = 0 := from_single_hom_ext (IsZero.eq_of_tgt
+    (hi.elim (I.isZero_of_isStrictlyGE a i ·) (I.isZero_of_isStrictlyLE b i ·)) _ _)
+  rw [← cancel_mono e.hom, zero_comp, ← hg, hg₀, Functor.map_zero]
+
+/-- A morphism to a K-injective complex is homotopic to zero if it is zero in the derived category.
+-/
 private lemma homotopy_zero_of_Q_map_eq_zero {A B : CochainComplex C ℤ}
     [B.IsKInjective] (f : A ⟶ B) (hf : DerivedCategory.Q.map f = 0) :
     Nonempty (Homotopy f 0) := by
@@ -117,6 +132,8 @@ private lemma homotopy_zero_of_Q_map_eq_zero {A B : CochainComplex C ℤ}
   simp only [DerivedCategory.quotientCompQhIso_hom_naturality,
     hf, comp_zero, zero_comp]
 
+/-- If every morphism `N[-n] ⟶ I` in the derived category is zero, then every morphism from `N` to
+the cocycles of `I` in degree `n` lifts along the differential. -/
 private lemma exists_eq_comp_d_of_single_hom_eq_zero (I : CochainComplex C ℤ)
     [I.IsKInjective] (N : C) (n : ℤ)
     (h : ∀ f : (DerivedCategory.singleFunctor C n).obj N ⟶ DerivedCategory.Q.obj I,
@@ -156,39 +173,9 @@ private lemma hom_homology_eq_zero_of_single_hom_eq_zero (I : CochainComplex C �
   change g ≫ I.homologyπ n = 0
   rw [← hc, Category.assoc, ← homologyπ_naturality, hφ, comp_zero, comp_zero]
 
-/-- A map between objects isomorphic to `Q A` and `Q I`, with `I` K-injective, vanishes when
-every map of complexes `A ⟶ I` does. -/
-private lemma eq_zero_of_forall_hom_eq_zero_of_isKInjective {X K : DerivedCategory C}
-    {A I : CochainComplex C ℤ} [I.IsKInjective] (eA : X ≅ DerivedCategory.Q.obj A)
-    (e : K ≅ DerivedCategory.Q.obj I) (h : ∀ g : A ⟶ I, g = 0) (f : X ⟶ K) : f = 0 := by
-  obtain ⟨g, hg⟩ := Q_map_surjective_of_isKInjective A I (eA.inv ≫ f ≫ e.hom)
-  rw [h g, Functor.map_zero] at hg
-  simpa using congrArg (fun u => eA.hom ≫ u ≫ e.inv) hg.symm
-
-/-- An object of the derived category with injective amplitude in `[a, b]` has no cohomology
-below the degree `a`. -/
-public lemma isGE_of_hasInjectiveAmplitude (K : DerivedCategory C) (a b : ℤ)
-    (hK : HasInjectiveAmplitude K a b) : K.IsGE a := by
-  obtain ⟨I, _, _, _, ⟨e⟩⟩ := hK
-  exact DerivedCategory.TStructure.t.isGE_of_iso e.symm a
-
-private lemma ext_eq_zero_of_injective_amplitude (K : DerivedCategory C) (a b : ℤ)
-    (hK : HasInjectiveAmplitude K a b) (N : C) (i : ℤ)
-    (hi : i < a ∨ b < i) :
-    ∀ f : DerivedCategory.Ext ((DerivedCategory.singleFunctor C 0).obj N) K i,
-      f = 0 := by
-  obtain ⟨I, ha, hb, hI, ⟨e⟩⟩ := hK
-  let := hI
-  have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
-  apply (single_hom_eq_zero_iff N K i).1
-  intro f
-  refine eq_zero_of_forall_hom_eq_zero_of_isKInjective (Iso.refl _) e (fun g => ?_) f
-  apply from_single_hom_ext
-  apply (show IsZero (I.X i) from hi.elim
-    (fun h => I.isZero_of_isStrictlyGE a i h)
-    (fun h => I.isZero_of_isStrictlyLE b i h)).eq_of_tgt
-
 omit [HasDerivedCategory C] in
+/-- In a short exact sequence with injective middle term, `Ext¹(N, X₁) = 0` if every morphism `N ⟶
+X₃` lifts to `X₂`. -/
 private lemma ext_one_eq_zero_of_surjective (S : ShortComplex C) (hS : S.ShortExact)
     [HasExt C] [Injective S.X₂] (N : C)
     (h : ∀ f : N ⟶ S.X₃, ∃ g : N ⟶ S.X₂, g ≫ S.g = f)
@@ -199,6 +186,8 @@ private lemma ext_one_eq_zero_of_surjective (S : ShortComplex C) (hS : S.ShortEx
   rw [← Abelian.Ext.mk₀_addEquiv₀_apply y, ← hg, ← Abelian.Ext.mk₀_comp_mk₀,
     Abelian.Ext.comp_assoc_of_second_deg_zero, hS.comp_extClass, Abelian.Ext.comp_zero]
 
+/-- If every morphism from `N`, placed in degree `b + 1`, to `I` is zero, then every morphism from
+`N` to `Iᵇ/Zᵇ` lifts to `Iᵇ`. -/
 private lemma exists_lift_cokernel_cycles (I : CochainComplex C ℤ) [I.IsKInjective]
     (N : C) (b : ℤ)
     (h : ∀ f : (DerivedCategory.singleFunctor C (b + 1)).obj N ⟶ DerivedCategory.Q.obj I,
@@ -220,20 +209,8 @@ private lemma exists_lift_cokernel_cycles (I : CochainComplex C ℤ) [I.IsKInjec
   rw [← cancel_mono c, Category.assoc, Category.assoc, hc]
   simpa using hg
 
-set_option backward.isDefEq.respectTransparency false in
-private lemma exists_injective_representative [EnoughInjectives C]
-    (K : DerivedCategory C) (a : ℤ) [K.IsGE a] :
-    ∃ (I : CochainComplex C ℤ) (_ : I.IsStrictlyGE a),
-      (∀ n, Injective (I.X n)) ∧ Nonempty (K ≅ DerivedCategory.Q.obj I) := by
-  obtain ⟨L, hL, ⟨e⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isGE K a
-  obtain ⟨I, hI, f, hf⟩ := CochainComplex.Plus.exists_quasiIso_injective
-    ⟨L, a, hL⟩ a
-  have : QuasiIso f.hom := hf
-  refine ⟨((InjectiveObject.ι C).mapHomologicalComplex (.up ℤ)).obj I.obj,
-    inferInstance, ?_, ⟨e ≪≫ asIso (DerivedCategory.Q.map f.hom)⟩⟩
-  intro n
-  exact inferInstanceAs (Injective ((InjectiveObject.ι C).obj (I.obj.X n)))
-
+/-- A complex of injective objects in degrees `≥ a`, exact above `b`, has injective amplitude in
+`[a, b]` if its cocycles in degree `b` are injective. -/
 private lemma hasInjectiveAmplitude_of_injective_cycles (I : CochainComplex C ℤ)
     (a b : ℤ) [I.IsStrictlyGE a] [I.IsLE b] [∀ n, Injective (I.X n)]
     [Injective (I.cycles b)] :
@@ -246,87 +223,116 @@ private lemma hasInjectiveAmplitude_of_injective_cycles (I : CochainComplex C �
   · exact Injective.of_iso (I.truncLEXIsoCycles n).symm inferInstance
   · exact ((I.truncLE b).isZero_of_isStrictlyLE b n hn).injective
 
+
+/-- If `M` has injective dimension at most `d` and is placed in a degree of `[a, b]`, then its `Ext`
+groups vanish outside `[a, b + d]`. -/
+private lemma rightOrthogonal_outside_singleFunctor_obj (M : C) (d : ℕ)
+    [HasInjectiveDimensionLE M d] {i a b : ℤ}
+    (hi : i ∈ Set.Icc a b) :
+    (outside C a (b + d)).rightOrthogonal ((DerivedCategory.singleFunctor C i).obj M) := by
+  obtain ⟨hai, hib⟩ := hi
+  rintro _ f ⟨N, j, hj, rfl⟩
+  rcases hj with hj | hj
+  · exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE f j i (by lia) inferInstance
+      inferInstance
+  · have : HasExt C := HasExt.standard C
+    obtain ⟨n, hn⟩ := Int.eq_ofNat_of_zero_le (a := j - i) (by lia)
+    have := HasInjectiveDimensionLT.subsingleton M (d + 1) n (by lia) N
+    let F := DerivedCategory.singleFunctors C
+    let e : ((F.functor i).obj M)⟦j⟧ ≅ ((F.functor 0).obj M)⟦(n : ℤ)⟧ :=
+      (F.shiftIso j (i - j) i (by lia)).app M ≪≫ ((F.shiftIso n (i - j) 0 (by lia)).app M).symm
+    exact (subsingleton_ext_iff N _ j).1 (((Iso.refl _).homCongr e).subsingleton_congr.2
+      (Abelian.Ext.homEquiv (X := N) (Y := M)).symm.subsingleton) f
+
+/-- The vanishing of `Ext` outside `[a, b]` passes to finite products, extensions and direct
+summands. -/
+private lemma rightOrthogonal_outside_of_extension
+    {P : ObjectProperty (DerivedCategory C)} {a b : ℤ}
+    (hP : P ≤ (outside C a b).rightOrthogonal) (n : ℕ) :
+    (P.binaryProductsClosure.extensionProductIter n).retractClosure ≤
+      (outside C a b).rightOrthogonal := by
+  have : (outside C a b).rightOrthogonal.IsClosedUnderBinaryProducts :=
+    ObjectProperty.isClosedUnderBinaryProducts_of_prop_prod _ fun X Y hX hY Z f hZ ↦
+      prod.hom_ext (by simp [hX (f ≫ prod.fst) hZ]) (by simp [hY (f ≫ prod.snd) hZ])
+  have : (outside C a b).rightOrthogonal.IsStableUnderRetracts :=
+    ⟨fun r hY Z f hZ ↦ by
+      rw [← Category.comp_id f, ← r.retract, ← Category.assoc, hY (f ≫ r.i) hZ, zero_comp]⟩
+  exact (ObjectProperty.retractClosure_le_iff _ _).2
+    (ObjectProperty.extensionProductIter_le_of_isTriangulatedClosed₂ _
+      ((ObjectProperty.binaryProductsClosure_le_iff ..).2 hP) n)
+
+/-- An object of injective amplitude in `[a, b]` has no cohomology below `a`. -/
+lemma isGE_of_hasInjectiveAmplitude (K : DerivedCategory C) (a b : ℤ)
+    (hK : HasInjectiveAmplitude K a b) : K.IsGE a := by
+  obtain ⟨I, _, _, _, ⟨e⟩⟩ := hK
+  exact DerivedCategory.TStructure.t.isGE_of_iso e.symm a
+
 end
 
 section Modules
 
-variable {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)]
+variable {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory.{w} (ModuleCat.{v} R)]
 
-private lemma isZero_homology_of_quotient_hom_eq_zero
-    (I : CochainComplex (ModuleCat.{v} R) ℤ) (n : ℤ)
-    (h : ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{v} R) n).obj
-      (ModuleCat.of R (Shrink.{v} (R ⧸ (⊥ : Ideal R)))) ⟶ DerivedCategory.Q.obj I,
-      f = 0) : IsZero (I.homology n) := by
-  let e := (Shrink.linearEquiv R (R ⧸ (⊥ : Ideal R))).trans
-    (Submodule.quotEquivOfEqBot _ rfl)
-  have : Module.Projective R (Shrink.{v} (R ⧸ (⊥ : Ideal R))) :=
-    Module.Projective.of_equiv e.symm
+/-- If every morphism from `R`, placed in degree `n`, to `K` is zero, then `Hⁿ(K) = 0`. -/
+private lemma isZero_homology_of_quotient_hom_eq_zero (K : DerivedCategory (ModuleCat.{v} R))
+    (n : ℤ) (h : ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{v} R) n).obj
+      (ModuleCat.of R (Shrink.{v} (R ⧸ (⊥ : Ideal R)))) ⟶ K, f = 0) :
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K) := by
+  let e := (Shrink.linearEquiv R (R ⧸ (⊥ : Ideal R))).trans (Submodule.quotEquivOfEqBot _ rfl)
+  have : Module.Projective R (Shrink.{v} (R ⧸ (⊥ : Ideal R))) := .of_equiv e.symm
   rw [ModuleCat.isZero_iff_subsingleton]
-  refine subsingleton_of_forall_eq 0 fun x => ?_
-  have hx := hom_homology_eq_zero_of_single_hom_eq_zero I _ n h
-    (ModuleCat.ofHom ((LinearMap.toSpanSingleton R (I.homology n) x).comp e.toLinearMap))
-  have hx' := LinearMap.congr_fun (ModuleCat.hom_ext_iff.mp hx) (e.symm 1)
-  change e (e.symm 1) • x = 0 at hx'
-  simpa using hx'
+  refine subsingleton_of_forall_eq 0 fun x ↦ ?_
+  let g := ModuleCat.ofHom ((LinearMap.toSpanSingleton R _ x).comp e.toLinearMap)
+  have hg : g = 0 := (DerivedCategory.homologyFromSingleAddEquiv _ K n).symm.injective
+    ((h _).trans (map_zero _).symm)
+  simpa [g] using congr($hg (e.symm 1))
 
+/-- Let `I` be a K-injective complex with `Iᵇ` injective. The cocycles in degree `b` are injective
+if `Extᵇ⁺¹(R/J, I) = 0` for all ideals `J`. -/
 private lemma injective_cycles_of_quotient_hom_eq_zero
-    (I : CochainComplex (ModuleCat.{v} R) ℤ) [I.IsKInjective] (b : ℤ)
-    [Injective (I.X b)]
-    (h : ∀ (J : Ideal R)
-      (f : (DerivedCategory.singleFunctor (ModuleCat.{v} R) (b + 1)).obj
+    (I : CochainComplex (ModuleCat.{v} R) ℤ) [I.IsKInjective] (b : ℤ) [Injective (I.X b)]
+    (h : ∀ (J : Ideal R) (f : (DerivedCategory.singleFunctor (ModuleCat.{v} R) (b + 1)).obj
         (ModuleCat.of R (Shrink.{v} (R ⧸ J))) ⟶ DerivedCategory.Q.obj I), f = 0) :
     Injective (I.cycles b) := by
   let S := ShortComplex.mk (I.iCycles b) (cokernel.π (I.iCycles b)) (cokernel.condition _)
   have hS : S.ShortExact :=
     { exact := ShortComplex.exact_of_g_is_cokernel S (cokernelIsCokernel _) }
-  exact (ModuleCat.injective_iff_subsingleton_ext_quotient_one _).2 fun J =>
+  exact (ModuleCat.injective_iff_subsingleton_ext_quotient_one _).2 fun J ↦
     subsingleton_of_forall_eq 0
       (ext_one_eq_zero_of_surjective S hS _ (exists_lift_cokernel_cycles I _ b (h J)))
 
-private lemma hasInjectiveAmplitude_of_quotient_ext_vanishing
-    (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ)
-    (h : ∀ (J : Ideal R) (n : ℤ), n < a ∨ b < n →
-      Subsingleton (DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
-          (ModuleCat.of R (Shrink.{v} (R ⧸ J)))) K n)) :
-    HasInjectiveAmplitude K a b := by
-  have hs (J : Ideal R) (n : ℤ) (hn : n < a ∨ b < n) :
+/-- If `Extⁿ(R/J, K) = 0` for all ideals `J` and all `n ∉ [a, b]`, then `K` has injective amplitude
+in `[a, b]`. -/
+private lemma hasInjectiveAmplitude_of_quotient_hom_eq_zero (K : DerivedCategory (ModuleCat.{v} R))
+    (a b : ℤ) (h : ∀ (J : Ideal R) (n : ℤ), n < a ∨ b < n →
       ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{v} R) n).obj
-        (ModuleCat.of R (Shrink.{v} (R ⧸ J))) ⟶ K, f = 0 :=
-    (single_hom_eq_zero_iff _ K n).2 (fun f => @Subsingleton.elim _ (h J n hn) f 0)
-  have hz (n : ℤ) (hn : n < a ∨ b < n) :
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).obj K) := by
-    let L := DerivedCategory.Q.objPreimage K
-    let e := DerivedCategory.Q.objObjPreimageIso K
-    have hL : IsZero (L.homology n) :=
-      isZero_homology_of_quotient_hom_eq_zero L n (fun f => by
-        rw [← cancel_mono e.hom, zero_comp]
-        exact hs ⊥ n hn (f ≫ e.hom))
-    exact hL.of_iso (((DerivedCategory.homologyFunctor _ n).mapIso e).symm ≪≫
-      (DerivedCategory.homologyFunctorFactors _ n).app L)
-  have : K.IsGE a := (DerivedCategory.isGE_iff K a).2 (fun n hn => hz n (Or.inl hn))
-  have : K.IsLE b := (DerivedCategory.isLE_iff K b).2 (fun n hn => hz n (Or.inr hn))
-  obtain ⟨I, ha, hI, ⟨e⟩⟩ := exists_injective_representative K a
-  let := hI
+        (ModuleCat.of R (Shrink.{v} (R ⧸ J))) ⟶ K, f = 0) :
+    HasInjectiveAmplitude K a b := by
+  have hz (n : ℤ) (hn : n < a ∨ b < n) := isZero_homology_of_quotient_hom_eq_zero K n (h ⊥ n hn)
+  have : K.IsGE a := (K.isGE_iff a).2 fun n hn ↦ hz n (.inl hn)
+  have : K.IsLE b := (K.isLE_iff b).2 fun n hn ↦ hz n (.inr hn)
+  obtain ⟨I, _, hI, ⟨e⟩⟩ := K.exists_injective_iso_Q_obj_of_isGE a
   have : I.IsKInjective := CochainComplex.isKInjective_of_injective I a
-  have : I.IsLE b := by
-    rw [← DerivedCategory.isLE_Q_obj_iff]
-    exact DerivedCategory.TStructure.t.isLE_of_iso e b
-  have : Injective (I.cycles b) := injective_cycles_of_quotient_hom_eq_zero I b
-    (fun J f => by
-      rw [← cancel_mono e.inv, zero_comp]
-      exact hs J (b + 1) (Or.inr (by omega)) (f ≫ e.inv))
+  have : I.IsLE b := (DerivedCategory.isLE_Q_obj_iff ..).1
+    (DerivedCategory.TStructure.t.isLE_of_iso e b)
+  have : Injective (I.cycles b) := injective_cycles_of_quotient_hom_eq_zero I b fun J f ↦ by
+    rw [← cancel_mono e.inv, zero_comp]
+    exact h J (b + 1) (.inr (by lia)) _
   obtain ⟨T, hTa, hTb, hT, ⟨eT⟩⟩ := hasInjectiveAmplitude_of_injective_cycles I a b
   exact ⟨T, hTa, hTb, hT, ⟨e ≪≫ eT⟩⟩
 
-end Modules
+/-- `K` has injective amplitude in `[a, b]` if and only if its `Ext` groups vanish outside `[a, b]`.
+-/
+private lemma hasInjectiveAmplitude_iff_rightOrthogonal (K : DerivedCategory (ModuleCat.{v} R))
+    (a b : ℤ) :
+    HasInjectiveAmplitude K a b ↔ (outside (ModuleCat.{v} R) a b).rightOrthogonal K :=
+  ⟨rightOrthogonal_outside_of_hasInjectiveAmplitude, fun h ↦
+    hasInjectiveAmplitude_of_quotient_hom_eq_zero K a b fun _ n hn f ↦ h f ⟨_, n, hn, rfl⟩⟩
 
-/-- **Stacks 0A5T.** An object of the derived category of modules has injective amplitude in
-`[a, b]` if and only if its Ext groups from all modules vanish in degrees outside `[a, b]`; this
-is in turn equivalent to testing the same vanishing only on quotients by ideals. -/
+/-- The following are equivalent for `K` in `D(R)`: `K` has injective amplitude in `[a, b]`;
+`Extⁱ(N, K) = 0` for all modules `N` and all `i ∉ [a, b]`; the same for all `N = R/I`. -/
 @[stacks 0A5T, ega "0 17.2.1" "partial"]
-public lemma hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
-    {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)]
+theorem hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
     (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ) :
     (HasInjectiveAmplitude K a b ↔
       ∀ (N : ModuleCat.{v} R) (i : ℤ), i < a ∨ b < i →
@@ -342,135 +348,42 @@ public lemma hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
           (DerivedCategory.Ext
             ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
               (ModuleCat.of R (Shrink.{v} (R ⧸ I)))) K i)) := by
-  have forward := ext_eq_zero_of_injective_amplitude K a b
-  have backward := hasInjectiveAmplitude_of_quotient_ext_vanishing K a b
-  have restrict :
-      (∀ (N : ModuleCat.{v} R) (i : ℤ), i < a ∨ b < i →
-        Subsingleton (DerivedCategory.Ext
-          ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj N) K i)) →
-      (∀ (I : Ideal R) (i : ℤ), i < a ∨ b < i →
-        Subsingleton (DerivedCategory.Ext
-          ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj
-            (ModuleCat.of R (Shrink.{v} (R ⧸ I)))) K i)) :=
-    fun h I => h (ModuleCat.of R (Shrink.{v} (R ⧸ I)))
-  exact ⟨⟨fun h N i hi => subsingleton_of_forall_eq 0 (forward h N i hi),
-    fun h => backward (restrict h)⟩,
-    ⟨restrict, fun h N i hi => subsingleton_of_forall_eq 0 (forward (backward h) N i hi)⟩⟩
+  rw [← rightOrthogonal_outside_iff, ← hasInjectiveAmplitude_iff_rightOrthogonal]
+  refine ⟨Iff.rfl, fun h I ↦ (rightOrthogonal_outside_iff K a b).1
+    ((hasInjectiveAmplitude_iff_rightOrthogonal K a b).1 h) _, fun h ↦ ?_⟩
+  exact hasInjectiveAmplitude_of_quotient_hom_eq_zero K a b fun J n hn ↦
+    (subsingleton_ext_iff _ K n).1 (h J n hn)
 
-end ExtCriterion
-
-section BoundedCriterion
-
-private lemma exists_uniform_injective_dimension_bound
-    {R : Type u} [CommRing R] [Small.{v} R]
-    (X : ℤ → ModuleCat.{v} R) (a b : ℤ)
-    (hX : ∀ i : ℤ, ∃ n : ℕ, HasInjectiveDimensionLE (X i) n) :
-    ∃ d : ℕ, ∀ i ∈ Set.Icc a b,
-      (CategoryTheory.ObjectProperty.binaryProductsClosure
-        fun M : ModuleCat.{v} R => HasInjectiveDimensionLE M d).retractClosure (X i) := by
+omit [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)] in
+/-- Finitely many modules of finite injective dimension have a common bound for it. -/
+private lemma exists_injectiveDimensionLE_retractClosure (X : ℤ → ModuleCat.{v} R) (a b : ℤ)
+    (hX : ∀ i, ∃ n : ℕ, HasInjectiveDimensionLE (X i) n) :
+    ∃ d : ℕ, ∀ i ∈ Set.Icc a b, (ObjectProperty.binaryProductsClosure
+      fun M : ModuleCat.{v} R ↦ HasInjectiveDimensionLE M d).retractClosure (X i) := by
   choose n hn using hX
-  let d := (Finset.Icc a b).sup n
-  refine ⟨d, fun i hi => ?_⟩
-  have hid : n i ≤ d := Finset.le_sup (by simpa using hi)
+  refine ⟨(Finset.Icc a b).sup n, fun i hi ↦ ObjectProperty.le_retractClosure _ _
+    (ObjectProperty.le_limitsClosure _ _ _ ?_)⟩
   have := hn i
-  apply CategoryTheory.ObjectProperty.le_retractClosure _
-  apply CategoryTheory.ObjectProperty.le_limitsClosure _ _
-  exact hasInjectiveDimensionLT_of_ge (X i) (n i + 1) (d + 1) (by omega)
+  exact hasInjectiveDimensionLT_of_ge (X i) (n i + 1) _
+    (Nat.succ_le_succ (Finset.le_sup (f := n) (Finset.mem_Icc.2 hi)))
 
-private lemma iSup_map_singleFunctor_le_iSup_shift
-    {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C]
-    (E : CategoryTheory.ObjectProperty C) (a b : ℤ) :
-    (⨆ i ∈ Set.Icc a b, E.map (DerivedCategory.singleFunctor C i)) ≤
-      ⨆ i ∈ Set.Icc a b, (E.map (DerivedCategory.singleFunctor C 0)).isoClosure.shift i := by
-  intro X hX
-  obtain ⟨i, hXi⟩ := (CategoryTheory.ObjectProperty.prop_iSup_iff _ _).1 hX
-  obtain ⟨hi, M, hM, ⟨e⟩⟩ := (CategoryTheory.ObjectProperty.prop_iSup_iff _ _).1 hXi
-  refine (CategoryTheory.ObjectProperty.prop_iSup_iff _ _).2
-    ⟨i, (CategoryTheory.ObjectProperty.prop_iSup_iff _ _).2 ⟨hi, ?_⟩⟩
-  exact ⟨(DerivedCategory.singleFunctor C 0).obj M, ⟨M, hM, ⟨Iso.refl _⟩⟩,
-    ⟨((shiftFunctor (DerivedCategory C) i).mapIso e.symm) ≪≫
-      ((DerivedCategory.singleFunctors C).shiftIso i 0 i (by omega)).app M⟩⟩
-
-private lemma subsingleton_single_hom_shift_of_hasInjectiveDimensionLE
-    {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)]
-    (N M : ModuleCat.{v} R) (d : ℕ)
-    (hM : HasInjectiveDimensionLE M d) (j : ℤ) (hj : j < 0 ∨ (d : ℤ) < j) :
-    Subsingleton ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj N ⟶
-      ((DerivedCategory.singleFunctor (ModuleCat.{v} R) 0).obj M)⟦j⟧) := by
-  refine subsingleton_of_forall_eq 0 fun f => ?_
-  rcases hj with hj | hj
-  · apply DerivedCategory.TStructure.t.zero_of_isLE_of_isGE f 0 (-j) (by omega)
-    · infer_instance
-    · exact (DerivedCategory.TStructure.t.isGE_shift_iff _ 0 j (-j) (by omega)).2
-        inferInstance
-  · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le (by omega : (0 : ℤ) ≤ j)
-    have := HasInjectiveDimensionLT.subsingleton M (d + 1) n (by omega) N
-    exact @Subsingleton.elim _ Abelian.Ext.homEquiv.symm.subsingleton f 0
-
--- closures by instance search exceeds the default synthesis budget.
-private lemma hasInjectiveAmplitude_of_filtration
-    {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)]
-    (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ) (d : ℕ) (_hab : a ≤ b)
-    (hK : let E : CategoryTheory.ObjectProperty (ModuleCat.{v} R) :=
-          fun M => HasInjectiveDimensionLE M d
-        (CategoryTheory.ObjectProperty.extensionProductIter
-          ((⨆ i ∈ Set.Icc a b,
-            E.map (DerivedCategory.singleFunctor (ModuleCat.{v} R) i)).binaryProductsClosure)
-          (b - a).toNat).retractClosure K) :
+/-- An iterated extension of modules of injective dimension at most `d`, placed in the degrees `[a,
+b]`, has injective amplitude in `[a, b + d]`. -/
+private lemma hasInjectiveAmplitude_of_extension {K : DerivedCategory (ModuleCat.{v} R)}
+    {a b : ℤ} {d n : ℕ}
+    (hK : ((⨆ i ∈ Set.Icc a b, (ObjectProperty.map
+      (fun M : ModuleCat.{v} R ↦ HasInjectiveDimensionLE M d) (DerivedCategory.singleFunctor
+        (ModuleCat.{v} R) i))).binaryProductsClosure.extensionProductIter n).retractClosure K) :
     HasInjectiveAmplitude K a (b + d) := by
-  let C := ModuleCat.{v} R
-  let E : CategoryTheory.ObjectProperty C := fun M => HasInjectiveDimensionLE M d
-  let G : CategoryTheory.ObjectProperty (DerivedCategory C) :=
-    E.map (DerivedCategory.singleFunctor C 0)
-  have hbase :
-      (⨆ i ∈ Set.Icc a b, E.map (DerivedCategory.singleFunctor C i)) ≤
-        ⨆ i ∈ Set.Icc a b, G.isoClosure.shift i :=
-    iSup_map_singleFunctor_le_iSup_shift E a b
-  have hK' :
-      (CategoryTheory.ObjectProperty.extensionProductIter
-        ((⨆ i ∈ Set.Icc a b, G.isoClosure.shift i).binaryProductsClosure)
-        (b - a).toNat).retractClosure K := by
-    apply CategoryTheory.ObjectProperty.monotone_retractClosure
-      (CategoryTheory.ObjectProperty.monotone_extensionProductIter
-        (CategoryTheory.ObjectProperty.limitsClosure_monotone _ hbase) _)
-    exact hK
-  have hvanish (N : C) (i : ℤ) (hi : i ∉ Set.Icc (a + 0) (d + b)) :
-      Subsingleton (DerivedCategory.Ext
-        ((DerivedCategory.singleFunctor C 0).obj N) K i) := by
-    let H := preadditiveCoyoneda.obj
-      (Opposite.op ((DerivedCategory.singleFunctor C 0).obj N))
-    have hE : ∀ ⦃Y : DerivedCategory C⦄, G Y →
-        ∀ j ∉ Set.Icc (0 : ℤ) d, Limits.IsZero (H.obj (Y⟦j⟧)) := by
-      rintro Y ⟨M, hM, ⟨eM⟩⟩ j hj
-      have hs := subsingleton_single_hom_shift_of_hasInjectiveDimensionLE N M d hM j
-        (by simpa only [Set.mem_Icc, not_and_or, not_le] using hj)
-      have hzero : Limits.IsZero
-          (H.obj (((DerivedCategory.singleFunctor C 0).obj M)⟦j⟧)) := by
-        rw [Limits.IsZero.iff_id_eq_zero]
-        apply AddCommGrpCat.hom_ext
-        ext x
-        exact hs.elim x 0
-      exact hzero.of_iso (H.mapIso ((shiftFunctor (DerivedCategory C) j).mapIso eM.symm))
-    have hz := CategoryTheory.Functor.isZero_obj_shift_of_retractClosure_extensionProductIter
-      H G hE a b (b - a).toNat hK' (by simpa [add_comm] using hi)
-    exact ⟨fun x y => by
-      have hzid := hz.eq_of_src (𝟙 _) 0
-      have hxy := congrArg (fun f => f.hom (x - y)) hzid
-      change x - y = 0 at hxy
-      exact sub_eq_zero.mp hxy⟩
-  refine (hasInjectiveAmplitude_iff_ext_vanishing_iff_quotient_vanishing
-    K a (b + d)).1.mpr fun N i hi => hvanish N i ?_
-  simp only [Set.mem_Icc]
-  omega
+  refine (hasInjectiveAmplitude_iff_rightOrthogonal K a _).2
+    (rightOrthogonal_outside_of_extension (iSup₂_le fun i hi ↦ ?_) n _ hK)
+  rintro X ⟨M, hM, ⟨e⟩⟩
+  exact ObjectProperty.prop_of_iso _ e (rightOrthogonal_outside_singleFunctor_obj M d hi)
 
-/-- **Stacks 0A5V.** A bounded object of the derived category of modules has finite injective
-dimension if all its cohomology modules have finite injective dimension. Likewise, a derived
-object represented by a bounded complex whose terms all have finite injective dimension has
-finite injective dimension. -/
+/-- A bounded `K` in `D(R)` has finite injective dimension if each `Hⁱ(K)` has, or if `K` is
+represented by a bounded complex whose terms have. -/
 @[stacks 0A5V]
-public theorem hasFiniteInjectiveDimension_of_bounded
-    {R : Type u} [CommRing R] [Small.{v} R] [HasDerivedCategory (ModuleCat.{v} R)]
-    (K : DerivedCategory (ModuleCat.{v} R)) :
+theorem hasFiniteInjectiveDimension_of_bounded (K : DerivedCategory (ModuleCat.{v} R)) :
     ((∃ a b : ℤ, K.IsGE a ∧ K.IsLE b) →
       (∀ i : ℤ, ∃ n : ℕ,
         HasInjectiveDimensionLE
@@ -482,32 +395,21 @@ public theorem hasFiniteInjectiveDimension_of_bounded
       (∀ i : ℤ, ∃ n : ℕ, HasInjectiveDimensionLE (L.X i) n) →
       HasFiniteInjectiveDimension K) := by
   constructor
-  · rintro ⟨a, b, hge, hle⟩ hH
-    let b' := max a b
-    have hab' : a ≤ b' := le_max_left _ _
-    obtain ⟨d, hd⟩ := exists_uniform_injective_dimension_bound
-      (fun i => (DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj K) a b' hH
-    let : K.IsGE a := hge
-    let : K.IsLE b := hle
-    let : K.IsLE b' := DerivedCategory.TStructure.t.isLE_of_le K b b' (le_max_right _ _)
-    refine ⟨a, b' + d, hasInjectiveAmplitude_of_filtration K a b' d hab' ?_⟩
-    exact (DerivedCategory.prop_retractClosure_extensionProductIter_of_prop_homology_and_of_prop_X
-      (fun M : ModuleCat.{v} R => HasInjectiveDimensionLE M d) hab').1 K hd
-  · intro L ⟨e⟩
-    rintro ⟨a, b, hge, hle⟩ hL
-    let b' := max a b
-    have hab' : a ≤ b' := le_max_left _ _
-    obtain ⟨d, hd⟩ := exists_uniform_injective_dimension_bound L.X a b' hL
-    let : L.IsStrictlyGE a := hge
-    let : L.IsStrictlyLE b := hle
-    let : L.IsStrictlyLE b' := L.isStrictlyLE_of_le b b' (le_max_right _ _)
-    have hamp : HasInjectiveAmplitude (DerivedCategory.Q.obj L) a (b' + d) := by
-      apply hasInjectiveAmplitude_of_filtration _ a b' d hab'
-      exact (DerivedCategory.prop_retractClosure_extensionProductIter_of_prop_homology_and_of_prop_X
-        (fun M : ModuleCat.{v} R => HasInjectiveDimensionLE M d) hab').2 L hd
-    obtain ⟨I, hIa, hIb, hI, ⟨eI⟩⟩ := hamp
-    exact ⟨a, b' + d, I, hIa, hIb, hI, ⟨e.symm ≪≫ eI⟩⟩
+  · rintro ⟨a, b, _, _⟩ hH
+    have : K.IsLE (max a b) :=
+      DerivedCategory.TStructure.t.isLE_of_le K b _ (le_max_right _ _)
+    obtain ⟨d, hd⟩ := exists_injectiveDimensionLE_retractClosure _ a (max a b) hH
+    exact ⟨a, _, hasInjectiveAmplitude_of_extension
+      ((DerivedCategory.prop_retractClosure_extensionProductIter_of_prop_homology_and_of_prop_X
+        _ (le_max_left a b)).1 K hd)⟩
+  · rintro L ⟨e⟩ ⟨a, b, _, _⟩ hL
+    have : L.IsStrictlyLE (max a b) := L.isStrictlyLE_of_le b _ (le_max_right _ _)
+    obtain ⟨d, hd⟩ := exists_injectiveDimensionLE_retractClosure _ a (max a b) hL
+    obtain ⟨I, hIa, hIb, hI, ⟨eI⟩⟩ := hasInjectiveAmplitude_of_extension
+      ((DerivedCategory.prop_retractClosure_extensionProductIter_of_prop_homology_and_of_prop_X
+        _ (le_max_left a b)).2 L hd)
+    exact ⟨a, _, I, hIa, hIb, hI, ⟨e.symm ≪≫ eI⟩⟩
 
-end BoundedCriterion
+end Modules
 
 end DCAG.InjectiveDimension

@@ -2,38 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/BaseChangeSquareGlobalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.ProperBaseChangeAtAPoint
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeCriteria
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.BasePasting.DerivedTransport
+public import SchemeTheory.EtaleCohomology.BaseChangeHigher.ConnectingMapCompatibility
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
 public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianDerivedBaseChangeResolution
 public import Preliminaries.DerivedCategories.RightDerivedCoEdgeAdjunction
 
 /-!
-# The base change map on cohomology, read on global sections
+# The base change morphism on global sections
 
-This file is the homological algebra behind the identification, over affine bases, of the base
-change map of higher direct images of **Stacks 073K**, part (1), with the comparison map of part
-(2). Everything is stated for abstract abelian categories, so that the geometric statement is a
-single instance of it.
+This file relates the base change morphism of higher direct images to the pullback of cohomology of
+global sections. It is stated for functors of abelian categories.
 
-The data is a commutative square of "spaces", recorded by its four direct image functors
-`f_*, g_*, f'_*, g'_*`, the left adjoints `g^*` and `(g')^*` of the two horizontal ones, a
-comparison `κ : g'_* ⋙ f_* ≅ f'_* ⋙ g_*` of the two composite direct images, four "global
-sections" functors `Γ` with values in categories of modules, four restriction functors `r` between
-those, the comparisons `Γ_Y ∘ k_* ≅ r_k ∘ Γ_X` of **Stacks 0732**, and a comparison `σ` of the two
-composite restrictions.  The one hypothesis tying them together is that **Stacks 0732** is
-compatible with `κ` and `σ` around the square.
+A commutative square of spaces is given by the direct images `f_*`, `g_*`, `f'_*`, `g'_*`, the left
+adjoints `g^*` and `(g')^*`, an isomorphism `κ : g'_* ⋙ f_* ≅ f'_* ⋙ g_*`, four functors `Γ` of
+global sections, four functors `r` of restriction of scalars, isomorphisms `k_* ⋙ Γ_Y ≅ Γ_X ⋙ r_k`,
+and an isomorphism `σ` of the two composites of restrictions. The isomorphisms are compatible with
+each other.
 
 ## Main results
 
-* `DCAG.Cohomology.RightDerivedCoEdge.baseChange_square_component`: in each degree, the
-  degree-zero base change map (the mate of `κ`), read on global sections, is the pullback along
-  `g'`.
-* `DCAG.Cohomology.RightDerivedCoEdge.baseChange_homology_globalSections`: the morphism of
-  cohomology objects induced by the base change map on complexes, transposed and read on global
-  sections, is the pullback map `c` on cohomology, up to isomorphisms on both sides.
+* `DCAG.Cohomology.RightDerivedCoEdge.baseChange_square_component`: on global sections the base
+  change morphism in degree zero is the pullback along `g'`.
+* `DCAG.Cohomology.RightDerivedCoEdge.baseChange_homology_globalSections`: the same for the morphism
+  on cohomology.
+* `DCAG.Cohomology.RightDerivedCoEdge.isIso_globalSections_baseChange_homology`: the base change
+  morphism on cohomology is an isomorphism on global sections if the pullback on cohomology is one.
+
+## References
+
+* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
+* [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
 @[expose] public noncomputable section
@@ -55,10 +60,9 @@ variable {MX MY MX' MY' EA EA' EX EX' : Type*} [Category* MX] [Category* MY] [Ca
 
 omit [Abelian MX] [Abelian MY] [Abelian MX'] [Abelian MY'] [Abelian EA] [Abelian EA'] [Abelian EX]
   [Abelian EX'] in
-/-- **The degreewise square.**  If **Stacks 0732** is compatible with `κ` and `σ` around the
-square, then for `ψ : (g')^*K ⟶ L`, reading on global sections of `Y'` the unit of `g^* ⊣ g_*` at
-`f_*K` followed by the mate of `κ` and `f'_*ψ`, and then reading the result on `X'`, is reading on
-`X` the unit of `(g')^* ⊣ g'_*` followed by `g'_*ψ`, and then reading the result on `X'`. -/
+/-- Let `ψ : (g')^*(K) ⟶ L` be a morphism. On global sections the composite
+`f_*(K) ⟶ g_*(g^*(f_*(K))) ⟶ g_*(f'_*(L))` of the unit, the base change morphism and `f'_*(ψ)` is
+the composite `K ⟶ g'_*((g')^*(K)) ⟶ g'_*(L)` of the unit and `g'_*(ψ)`. -/
 theorem baseChange_square_component
     (hD0 : ∀ N : MX', ΓY.map (κ.hom.app N) ≫ eG.hom.app (fs'.obj N) ≫ rg.map (eF'.hom.app N) =
       eF.hom.app (gs'.obj N) ≫ rf.map (eG'.hom.app N) ≫ σ.hom.app (ΓX'.obj N))
@@ -89,8 +93,8 @@ variable {c : ComplexShape ℕ}
 
 omit [Abelian MX] [Abelian MY] [Abelian MX'] [Abelian EA] [Abelian EA'] [Abelian EX]
   [Abelian EX'] in
-/-- The base change map on complexes: the degree-zero base change map (the mate of `κ`) on `I`,
-followed by `f'_*ψ`. -/
+/-- The morphism `g^*(f_*(I)) ⟶ f'_*((g')^*(I)) ⟶ f'_*(J)` of complexes given by the base change
+morphism and a morphism `ψ : (g')^*(I) ⟶ J`. -/
 def baseChangeComplexMap (I : HomologicalComplex MX c) {J : HomologicalComplex MX' c}
     (ψ : (gu'.mapHomologicalComplex c).obj I ⟶ J) :
     (gu.mapHomologicalComplex c).obj ((fs.mapHomologicalComplex c).obj I) ⟶
@@ -98,8 +102,7 @@ def baseChangeComplexMap (I : HomologicalComplex MX c) {J : HomologicalComplex M
   (NatTrans.mapHomologicalComplex (DCAG.Cohomology.BaseChange.mate adj adj' fs fs' κ) c).app I ≫
     (fs'.mapHomologicalComplex c).map ψ
 
-/-- **The chain identity.**  The degreewise square
-`DCAG.Cohomology.RightDerivedCoEdge.baseChange_square_component` on complexes. -/
+/-- The equality of `baseChange_square_component` for complexes. -/
 theorem baseChange_square_complex
     (hD0 : ∀ N : MX', ΓY.map (κ.hom.app N) ≫ eG.hom.app (fs'.obj N) ≫ rg.map (eF'.hom.app N) =
       eF.hom.app (gs'.obj N) ≫ rf.map (eG'.hom.app N) ≫ σ.hom.app (ΓX'.obj N))
@@ -124,15 +127,10 @@ theorem baseChange_square_complex
   simp only [unitHomologicalComplex, Category.assoc, Functor.map_comp] at h ⊢
   exact h
 
-/-- **The base change map on cohomology, transposed and read on global sections.**
-
-Let `I` be a complex on `X`, `J` one on `X'`, `ψ : (g')^*I ⟶ J`, and let
-`Q : g^*f_*I ⟶ f'_*J` be the degree-zero base change map on `I` followed by `f'_*ψ`.  In degree
-`n`, the morphism `θ : g^*Hⁿ(f_*I) ⟶ Hⁿ(f'_*J)` that `Q` induces, transposed across `g^* ⊣ g_*`
-and read on global sections of `Y` and `Y'`, is identified — through isomorphisms on both sides
-— with a morphism `p₀ : R ⟶ r_{g'}(R')` that computes, on cohomology of the complexes of global
-sections, the pullback along `γ = (unit) ≫ g'_*ψ : I ⟶ g'_*J` followed by **Stacks 0732** for
-`g'`, read through `σ`. -/
+/-- Let `ψ : (g')^*(I) ⟶ J` be a morphism of complexes. The adjoint of the morphism
+`g^*(Hⁿ(f_*(I))) ⟶ Hⁿ(f'_*(J))` given by `baseChangeComplexMap` is on global sections, up to
+isomorphisms, the morphism `p₀` on the cohomology of the complexes of global sections given by
+`I ⟶ g'_*((g')^*(I)) ⟶ g'_*(J)`. -/
 theorem baseChange_homology_globalSections
     [PreservesFiniteLimits gu] [PreservesFiniteColimits gu] [PreservesFiniteLimits gs]
     [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY'] [PreservesFiniteLimits ΓX]
@@ -180,9 +178,8 @@ theorem baseChange_homology_globalSections
 
 end Homology
 
-/-- **Invertibility read through transposes.**  For an adjunction `L ⊣ R`, if
-`u ≫ R(θ) = x ≫ p ≫ R(y)` with `x` and `y` invertible and the transposes of `u` and `p`
-invertible, then `θ` is invertible. -/
+/-- Let `L ⊣ R` be an adjunction and `u ≫ R(θ) = x ≫ p ≫ R(y)`, where `x` and `y` are isomorphisms.
+If the adjoints of `u` and `p` are isomorphisms, then so is `θ`. -/
 theorem isIso_of_transpose_eq {A B : Type*} [Category* A] [Category* B] {L : A ⥤ B} {R : B ⥤ A}
     (adj : L ⊣ R) {M N : A} {P P' Q : B} (u : M ⟶ R.obj P) (θ : P ⟶ P') (x : M ⟶ N)
     (p : N ⟶ R.obj Q) (y : Q ⟶ P') [IsIso ((adj.homEquiv _ _).symm u)] [IsIso x]
@@ -196,8 +193,8 @@ theorem isIso_of_transpose_eq {A B : Type*} [Category* A] [Category* B] {L : A �
     infer_instance
   exact IsIso.of_isIso_comp_left ((adj.homEquiv _ _).symm u) θ
 
-/-- `DCAG.Cohomology.RightDerivedCoEdge.isIso_of_transpose_eq` with an invertible morphism
-precomposed on the left and the transposed morphism written as a composite. -/
+/-- The case of `isIso_of_transpose_eq` in which the morphism on the left is a composite with an
+isomorphism. -/
 theorem isIso_of_comp_transpose_eq {A B : Type*} [Category* A] [Category* B] {L : A ⥤ B}
     {R : B ⥤ A} (adj : L ⊣ R) {M₀ M M' N : A} {P P' Q : B} (E : M₀ ⟶ M) (a : M ⟶ M')
     (b : M' ⟶ R.obj P) (θ : P ⟶ P') (e : M₀ ⟶ N) (p : N ⟶ R.obj Q) (y : Q ⟶ P') [IsIso E]
@@ -207,8 +204,8 @@ theorem isIso_of_comp_transpose_eq {A B : Type*} [Category* A] [Category* B] {L 
     rw [← cancel_epi E]
     simpa only [Category.assoc, IsIso.hom_inv_id_assoc] using h)
 
-/-- `DCAG.Cohomology.RightDerivedCoEdge.isIso_of_comp_transpose_eq`, with the composite whose
-transpose is invertible named. -/
+/-- The form of `isIso_of_comp_transpose_eq` in which the morphisms with an invertible adjoint are
+given by equalities. -/
 theorem isIso_of_comp_transpose_eq_of_eq {A B : Type*} [Category* A] [Category* B] {L : A ⥤ B}
     {R : B ⥤ A} (adj : L ⊣ R) {M₀ M M' N : A} {P P' Q : B} (E : M₀ ⟶ M) (a : M ⟶ M')
     (b : M' ⟶ R.obj P) (v : M ⟶ R.obj P) (hv : a ≫ b = v) (θ : P ⟶ P') (e : M₀ ⟶ N)
@@ -226,10 +223,10 @@ variable {c : ComplexShape ℕ}
   [ΓY.Additive] [ΓY'.Additive] [ΓX.Additive] [ΓX'.Additive] [rf.Additive] [rg.Additive]
   [rg'.Additive] [rf'.Additive]
 
-/-- **The base change map on cohomology is invertible on global sections**, as soon as the
-transposes of the inverse image of global sections and of the pullback map `p'` are: this is
-`DCAG.Cohomology.RightDerivedCoEdge.baseChange_homology_globalSections` read through
-`DCAG.Cohomology.RightDerivedCoEdge.isIso_of_comp_transpose_eq_of_eq`. -/
+/-- In the situation of `baseChange_homology_globalSections`, the morphism
+`g^*(Hⁿ(f_*(I))) ⟶ Hⁿ(f'_*(J))` is an isomorphism on global sections if the adjoint of the pullback
+on the cohomology of global sections is one, and if global sections commute with `g^*` and with
+cohomology. -/
 theorem isIso_globalSections_baseChange_homology
     [PreservesFiniteLimits gu] [PreservesFiniteColimits gu] [PreservesFiniteLimits gs]
     [PreservesFiniteLimits ΓY] [PreservesFiniteLimits ΓY'] [PreservesFiniteLimits ΓX]
@@ -279,13 +276,10 @@ variable {A B C D : Type*} [Category* A] [Category* B] [Category* C] [Category* 
   {P : D ⥤ B} {P' : C ⥤ A} {Fm : A ⥤ B} {F'm : C ⥤ D}
   [Fm.Additive] [F'm.Additive]
 
-/-- **The descended base change comparison at `X[0]`, from the base change map on complexes of a
-transported square.**  Let `τ : F ⋙ G ⟶ G' ⋙ F'` be the base change mate of a comparison
-`κ : P' ⋙ Fm ≅ F'm ⋙ P` across adjunctions `G ⊣ P` and `G' ⊣ P'`, read through isomorphisms
-`α : F ≅ Fm` and `β : F' ≅ F'm`.  If the base change map on complexes
-`DCAG.Cohomology.RightDerivedCoEdge.baseChangeComplexMap` at the chosen injective resolution of
-`X` and a quasi-isomorphism `ψ : G'(I) ⟶ J` onto an injective resolution of `G'(X)` is a
-quasi-isomorphism, then the descended comparison is invertible at `X` placed in degree zero. -/
+/-- Let `τ : F ⋙ G ⟶ G' ⋙ F'` be the base change morphism of an isomorphism `κ`. If the morphism
+`baseChangeComplexMap` is a quasi-isomorphism for an injective resolution `I` of `X` and a
+quasi-isomorphism `ψ : G'(I) ⟶ J` to an injective resolution of `G'(X)`, then the base change
+morphism of the derived functors is an isomorphism at `X` in degree zero. -/
 theorem isIso_derived_app_single_of_quasiIso_baseChangeComplexMap (adj : G ⊣ P) (adj' : G' ⊣ P')
     (κ : P' ⋙ Fm ≅ F'm ⋙ P) (α : F ≅ Fm) (β : F' ≅ F'm)
     (hτ : τ = Functor.whiskerRight α.hom G ≫

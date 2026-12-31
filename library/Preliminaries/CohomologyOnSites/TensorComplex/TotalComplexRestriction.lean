@@ -2,133 +2,96 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/TensorComplex/TotalComplexRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationOfPresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentClosure
+public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
 public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
 public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparison
 public import Preliminaries.SitesAndSheaves.Localization.RingedSiteLocalization
 
 /-!
-# The total tensor-product complex and restriction to a localized ringed site
+# The restriction of `tensorTotal` to a localized ringed site
 
-Let `X` be a ringed site, `U` an object of its underlying category and `A`, `B` complexes of
-`O`-modules. This file records
-
-`(Tot(A ⊗_O B))|_U ≅ Tot(A|_U ⊗_{O|_U} B|_U)`,
-
-the compatibility of `AlgebraicGeometry.RingedSite.tensorTotal` with restriction to the
-localized ringed site `AlgebraicGeometry.RingedSite.over` of Stacks 04IX.
-
-Nothing of the mathematics is new. The same statement for the other construction of the total
-tensor complex, `DCAG.SheafOfModules.Tensor.tensorComplex`, is
-`AlgebraicGeometry.RingedSite.tensorComplexOverIso`; the two constructions are identified by
-`AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex`; and this is the conjugate of the
-one by the other. It is stated because every consumer of the total tensor complex in this
-development is phrased in terms of `tensorTotal`, and because the restriction compatibility of
-the interchange morphism of Stacks 0BYR — which the reduction of Stacks 0ATN to a local
-statement needs — cannot even be *stated* without it.
+Let `(C, O)` be a ringed site, `U` an object of `C`, and let `A`, `B` be complexes of `O`-modules.
+The isomorphism `Tot(A ⊗_O B)|_U ≅ Tot(A|_U ⊗_{O|_U} B|_U)` for the total tensor product
+`AlgebraicGeometry.RingedSite.tensorTotal`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedSite.tensorTotalOverIso`: the isomorphism above.
-
-## What this file does not contain
-
-**A description of the isomorphism on the local pure tensors.** Every identity in this
-development between morphisms out of a total tensor complex is proved by testing on the
-homogeneous local pure tensors, so a consumer needs to know that this isomorphism carries the
-pure tensor of `a` and `b` to the pure tensor of their restrictions. That is true and is
-reachable — `ι_totalMapf` describes the comparison of a functor with a total complex on a
-summand, `HomologicalComplex₂.ιTotal_map` describes the map of total complexes induced by a map
-of bicomplexes, and `AlgebraicGeometry.RingedSite.sheafTensorOverIso` is built by
-`AlgebraicGeometry.RingedSite.isoOfUnits`, whose characterisation on a presheaf-level section is
-`AlgebraicGeometry.RingedSite.comp_liftOfUnit` — but it is four such steps and it is not done
-here. Until it is, this isomorphism can be composed with others but nothing can be computed
-through it.
-
-## Implementation notes
-
-Sheaves of modules on the localized site are indexed by `(X.over U).ringSheaf` here and by
-`X.ringSheaf.over U` in `AlgebraicGeometry.RingedSite.restrictComplex`; the two are the same
-object but not reducibly so. The tensor comparisons therefore receive the existing slice
-sheafification, additivity, and totalization dictionaries explicitly rather than introducing
-another instance at the alternate coefficient spelling.
+* `AlgebraicGeometry.RingedSite.tensorTotalOverIso`: the isomorphism.
 
 ## References
 
 * [Stacks Project, Tag 04IX](https://stacks.math.columbia.edu/tag/04IX)
 * [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Lemma 36.10.11 (Tag 0ATN)](https://stacks.math.columbia.edu/tag/0ATN)
+* [Stacks Project, Tag 0ATN](https://stacks.math.columbia.edu/tag/0ATN)
 -/
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Limits Opposite
-open DCAG.SheafOfModules.Tensor
+open CategoryTheory CategoryTheory.Limits Opposite DCAG.SheafOfModules.Tensor
 
 universe u
 
 namespace AlgebraicGeometry.RingedSite
 
-attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
-  ModuleCat.restrictScalars
-  ModuleCat.RestrictScalars.obj'
-  PresheafOfModules.pushforward
-  PresheafOfModules.pushforward₀
-  PresheafOfModules.pushforward₀Obj
-  PresheafOfModules.presheaf
-  PresheafOfModules.toPresheaf
-  PresheafOfModules.restrictScalars
-  PresheafOfModules.restrictScalarsObj
-  SheafOfModules.pushforward
-  SheafOfModules.overFunctor
-  SheafOfModules.toSheaf
-  SheafOfModules.forget
+section
 
-attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
-  curriedTensorPreservesZeroMorphisms curriedTensorObjPreservesZeroMorphisms
+variable (X : RingedSite.{u, u, u}) (U : X.C)
+  [HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
+  [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+
+/-- The functor `M ⊗_{O|_U} -` is additive on the localized ringed site. -/
+instance additive_sheafTensor_obj_over
+    [h : ∀ M : SheafOfModules.{u} (ringSheaf (X.O.over U)),
+      ((sheafTensor.{u, u, u, u, u} (X.O.over U)).obj M).Additive]
+    (M : SheafOfModules.{u} (ringSheaf (X.over U).O)) :
+    ((sheafTensor.{u, u, u, u, u} (X.over U).O).obj M).Additive :=
+  h M
+
+/-- The total tensor product of two complexes exists on the localized ringed site. -/
+instance hasMapBifunctor_sheafTensor_over [(sheafTensor.{u, u, u, u, u} (X.O.over U)).Additive]
+    [∀ M : SheafOfModules.{u} (ringSheaf (X.O.over U)),
+      ((sheafTensor.{u, u, u, u, u} (X.O.over U)).obj M).Additive]
+    [h : ∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (ringSheaf (X.O.over U))) ℤ),
+      HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} (X.O.over U))
+        (ComplexShape.up ℤ)]
+    (K₁ K₂ : CochainComplex (SheafOfModules.{u} (ringSheaf (X.over U).O)) ℤ) :
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} (X.over U).O)
+      (ComplexShape.up ℤ) :=
+  h K₁ K₂
+
+end
 
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [sliceSheafify : HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
-  [sliceLocallyBijective : (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasWeakSheafify (X.J.over U) AddCommGrpCat.{u}]
+  [(X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [(sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O),
-    ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ (K₁ K₂ : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ),
+  [∀ M : SheafOfModules.{u} (ringSheaf X.O), ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
+  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
-  [sliceTensorAdditive : (sheafTensor.{u, u, u, u, u} (X.O.over U)).Additive]
-  [sliceTensorObjAdditive :
-    ∀ M : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (X.O.over U)),
+  [(sheafTensor.{u, u, u, u, u} (X.O.over U)).Additive]
+  [∀ M : SheafOfModules.{u} (ringSheaf (X.O.over U)),
     ((sheafTensor.{u, u, u, u, u} (X.O.over U)).obj M).Additive]
-  [sliceTensorHasMap : ∀ (K₁ K₂ : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (X.O.over U))) ℤ),
+  [∀ (K₁ K₂ : CochainComplex (SheafOfModules.{u} (ringSheaf (X.O.over U))) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} (X.O.over U))
       (ComplexShape.up ℤ)]
-  (A B : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
+  (A B : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
 
-/-- **The total tensor-product complex commutes with restriction to a localized ringed site.**
-The restriction of `Tot(A ⊗_O B)` to the site over `U` is the total tensor-product complex,
-formed there, of the restrictions of `A` and `B`.
-
-This is `AlgebraicGeometry.RingedSite.tensorComplexOverIso` — the same statement for the other
-construction of the total tensor complex — conjugated on both sides by
-`AlgebraicGeometry.RingedSite.tensorTotalIsoTensorComplex`. -/
+/-- The isomorphism `Tot(A ⊗_O B)|_U ≅ Tot(A|_U ⊗_{O|_U} B|_U)`. -/
 def tensorTotalOverIso :
     restrictComplex X (tensorTotal X A B) U ≅
       tensorTotal (X.over U) (restrictComplex X A U) (restrictComplex X B U) :=
-  ((SheafOfModules.overFunctor.{u}
-     (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).mapHomologicalComplex
+  ((SheafOfModules.overFunctor.{u} (ringSheaf X.O) U).mapHomologicalComplex
       (ComplexShape.up ℤ)).mapIso (tensorTotalIsoTensorComplex X A B) ≪≫
     tensorComplexOverIso X U A B ≪≫
-    (@tensorTotalIsoTensorComplex.{u} (X.over U) sliceSheafify sliceLocallyBijective
-      sliceTensorAdditive sliceTensorObjAdditive sliceTensorHasMap (restrictComplex X A U)
-      (restrictComplex X B U)).symm
+    (tensorTotalIsoTensorComplex (X.over U) (restrictComplex X A U) (restrictComplex X B U)).symm
 
 end AlgebraicGeometry.RingedSite
 

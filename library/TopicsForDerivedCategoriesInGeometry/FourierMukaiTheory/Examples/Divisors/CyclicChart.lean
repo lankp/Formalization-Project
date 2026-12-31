@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import SchemeTheory.Divisors.GenericFunctions.Basic
 import SchemeTheory.MoreOnMorphisms.FiniteOverSmooth.NormalFibre

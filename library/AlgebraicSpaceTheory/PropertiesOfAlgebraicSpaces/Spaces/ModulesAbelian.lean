@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulesAbelian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -11,17 +11,12 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RingedSite
 /-!
 # Sheafification on the small étale ringed site of an algebraic space
 
-Presheaves of abelian groups on the small étale ringed site of an algebraic space have
-sheafifications, and the local equivalences among them are exactly the locally bijective
-morphisms.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify`: presheaves of abelian groups on
-  the small étale ringed site have sheafifications.
-* `AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective`: on the small étale
-  ringed site, the local equivalences of presheaves of abelian groups are the locally bijective
-  morphisms.
+* `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify`: presheaves of abelian groups on the
+  small étale ringed site have sheafifications.
+* `AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective`: their local equivalences
+  are the locally bijective morphisms.
 
 ## References
 
@@ -40,14 +35,14 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
 
-/-- Presheaves of abelian groups on the small étale ringed site of the algebraic space `F`
-have sheafifications. -/
+/-- Presheaves of abelian groups on the small étale ringed site of the algebraic space `F` have
+sheafifications. -/
 instance smallEtaleRingedSite_hasSheafify (hF : IsAlgebraicSpace B S hS F) :
     HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u} :=
   inferInstanceAs (HasSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u})
 
-/-- On the small étale ringed site of the algebraic space `F`, the local equivalences of
-presheaves of abelian groups are exactly the locally bijective morphisms. -/
+/-- The local equivalences of presheaves of abelian groups on the small étale ringed site of the
+algebraic space `F` are the locally bijective morphisms. -/
 instance smallEtaleRingedSite_wEqualsLocallyBijective (hF : IsAlgebraicSpace B S hS F) :
     ((smallEtaleRingedSite B S hS F hF).J).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstanceAs ((SmallEtale.topology B S hS F).WEqualsLocallyBijective AddCommGrpCat.{u})

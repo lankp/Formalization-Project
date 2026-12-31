@@ -67,7 +67,7 @@ theorem perf_le_triangEnvelope_structureObj {X : AlgebraicSpaces B S hS}
     (hX : IsAffineSpace B S hS X.1) :
     Perf X ≤ (singleton (IntegralTransform.structureObj X)).triangEnvelope :=
   perf_le_triangEnvelope_of_isWeakTriangulatedGenerator hX.isQuasiCompactSpace
-    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hX)
+    (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hX)
     (unitQuasicoherent X.2) (RelativelyQuasiPerfect.perf_structureObj X)
     (isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (hX := X.2) hX).2
 

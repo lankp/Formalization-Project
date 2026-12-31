@@ -2,71 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageFlatBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageBaseChangeAffineDerived
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeAffineChartwise
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeEtaleSquare
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartFactorizationEnoughObjects
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatComposition
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeAmple
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.FlatLocalAtSource
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeHigher
+public import AlgebraicSpaceTheory.GroupoidsInAlgebraicSpaces.Spaces.Groupoids.QuasicoherentAbelian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartwiseDerivedIsomorphismDetection
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentSheavesAbelian
+public import Preliminaries.Injectives.DerivedCategory.ArbitraryModel
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineChartFactorizationEnoughObjects
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageBaseChangeAffineDerived
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeAffineChartwise
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ToposModuleDerivedBaseChangeEtaleSquare
 
 /-!
-# Flat base change for higher direct images of quasi-coherent modules (Stacks 073K, part (1))
+# Flat base change for higher direct images
 
-Let
-
-```
-  X' ———→ X
-   | f'    | f
-   v       v
-  Y' ———→ Y
-      g
-```
-
-be a cartesian square of algebraic spaces over a scheme `S`, with `g` flat and `f`
-quasi-compact and quasi-separated, and let `𝓕` be a quasi-coherent `𝒪_X`-module.  For every
-`i ≥ 0` the base change map of **Stacks 0736**
-
-`g^*R^if_*𝓕 ⟶ R^if'_*(g')^*𝓕`
-
-is an isomorphism.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isIso_toposModuleDerivedBaseChangeMap_app_single_of_isFlat`: the base
-  change map `g^*Rf_* ⟶ Rf'_*(g')^*` of **Stacks 0736** on bounded below derived categories is
-  invertible at `𝓕` placed in degree zero.
-* `AlgebraicGeometry.Space.isIso_higherDirectImageBaseChangeMap_of_isFlat`: **Stacks 073K,
-  part (1)**.
-
-## Proof
-
-The question is étale local on `Y'`: by
-`Space.isIso_toposModuleDerivedBaseChangeMap_app_of_forall_chart_of_hasEnoughObjects` it suffices
-to treat, for every affine étale chart `V ⟶ Y'` whose composite to `Y` factors as `V ⟶ W ⟶ Y`
-through an affine étale chart `W` of `Y` — these are enough objects of the small étale site of `Y'`
-(`AlgebraicGeometry.Space.hasEnoughObjects_isAffineChartFactorsThroughAffineChart`) — the base
-change map of the rectangle obtained by pasting the cartesian square of `V ⟶ Y'` onto the given
-square, and the base change map of the cartesian square of `V ⟶ Y'` itself.  The latter is an étale
-square (`AlgebraicGeometry.Space.isIso_toposModuleDerivedBaseChangeMap_app_of_isEtale`).  The
-rectangle is also the pasting of the étale square of `W ⟶ Y` and of a cartesian square over the
-morphism `V ⟶ W` of affine schemes, which is flat since `V ⟶ Y` is flat and `W ⟶ Y` is étale
-(`AlgebraicGeometry.Space.isFlat_yoneda_map_of_comp_eq`); over affine bases the base change map is
-invertible by `Space.BaseChangeDiagram.isIso_toposModuleDerivedBaseChangeMap_app_single_of_affine`,
-and the pasting law of **Stacks 0E47**
-(`AlgebraicGeometry.Space.isIso_toposModuleDerivedBaseChangeMap_app_paste`) concludes.  Finally
-`AlgebraicGeometry.Space.isIso_higherDirectImageBaseChangeMap_app` passes from `D⁺` to each degree.
+For a cartesian square with `g : Y' ⟶ Y` flat and `f : X ⟶ Y` quasi-compact and quasi-separated, and
+a quasi-coherent module `𝓕` on `X`, the morphisms `g^* R^i f_* 𝓕 ⟶ R^i f'_* 𝓕'` are isomorphisms.
+The question is local on `Y` and `Y'`, which reduces it to affine bases.
 
 ## References
 
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
-* [Stacks Project, Tag 0736](https://stacks.math.columbia.edu/tag/0736)
-* [Stacks Project, Tag 0E47](https://stacks.math.columbia.edu/tag/0E47)
 -/
 
 @[expose] public noncomputable section
@@ -86,10 +45,7 @@ section Flatness
 
 variable (B S hS)
 
-/-- **A morphism of étale charts over a flat morphism is flat.**  If `g : Y' ⟶ Y` is flat, `V` is
-an étale chart of `Y'`, `W` one of `Y` and `m : V ⟶ W` lies over `g`, then `m` is flat: a commuting
-square of étale charts for `m` is, after composing its chart of `W` with the étale `W ⟶ Y`, a
-commuting square of étale charts for the flat composite `V ⟶ Y' ⟶ Y`. -/
+/-- A morphism of charts over a flat morphism is flat. -/
 theorem isFlat_yoneda_map_of_comp_eq {Y' Y : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
     (hg : IsFlat B S hS g.hom) {V : SmallEtale B S hS Y'.obj} {W : SmallEtale B S hS Y.obj}
     (m : V.obj.left ⟶ W.obj.left) (hm : yoneda.map m ≫ W.obj.hom = V.obj.hom ≫ g.hom) :
@@ -107,8 +63,8 @@ section Reduction
 
 variable {X X' Y Y' : AlgebraicSpaces B S hS}
 
-/-- Invertibility of the base change map of **Stacks 0736** at an object depends on the two
-horizontal morphisms of the square only through the morphisms themselves. -/
+/-- Whether the base change map is an isomorphism does not change when `g` and `g'` are replaced by
+equal morphisms. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_congr (f : X ⟶ Y) (f' : X' ⟶ Y')
     {g₁ g₂ : Y' ⟶ Y} {g'₁ g'₂ : X' ⟶ X} (hg : g₁ = g₂) (hg' : g'₁ = g'₂)
     [PreservesFiniteLimits (modulePullback B S hS g₁)]
@@ -122,16 +78,13 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_congr (f : X ⟶ Y) (f' : X' �
   subst hg hg'
   rfl
 
-/-- The inverse image along an étale morphism of algebraic spaces is left exact: an étale
-morphism is flat (**Stacks 0467**), and **Stacks 04JC** applies. -/
+/-- The inverse image of modules along an étale morphism preserves finite limits. -/
 theorem preservesFiniteLimits_modulePullback_of_isEtale_hom {Z W : AlgebraicSpaces B S hS}
     (k : Z ⟶ W) (hk : IsEtale B S hS k.hom) : PreservesFiniteLimits (modulePullback B S hS k) :=
   preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS k (isFlat_of_isEtale B S hS hk)
 
-/-- **The base change map of Stacks 0736 for a flat base change, in `D⁺`.**  For a cartesian
-square of algebraic spaces with `g` flat and `f` quasi-compact and quasi-separated, the base
-change map `g^*Rf_* ⟶ Rf'_*(g')^*` is invertible at every quasi-coherent `𝓕` placed in degree
-zero. -/
+/-- For a flat `g`, a quasi-compact and quasi-separated `f` and a quasi-coherent `𝓕`, the morphism
+`g^* Rf_* 𝓕 ⟶ Rf'_* (g')^* 𝓕` is an isomorphism. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_isFlat {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -182,7 +135,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_single_of_isFlat {f : X ⟶ Y}
   have : PreservesFiniteLimits (modulePullback B S hS (mA ≫ w)) := by rw [hmA]; infer_instance
   have : ∀ {Z T : AlgebraicSpaces B S hS} (k : Z ⟶ T),
       PreservesFiniteColimits (modulePullback B S hS k) :=
-    fun k => preservesFiniteColimits_modulePullback_smallEtale B S hS k
+    fun k ↦ preservesFiniteColimits_modulePullback_smallEtale B S hS k
   refine ⟨pullback f' v, f'', g'', sqV.w, inferInstance, inferInstance, inferInstance,
     inferInstance, ?_, isIso_toposModuleDerivedBaseChangeMap_app_of_isEtale sqV hvet _⟩
   have hqcW : IsQuasiCompact B S hS fW.hom :=
@@ -226,29 +179,10 @@ section Registration
 
 variable {X X' Y Y' : AlgebraicSpaces B S hS}
 
-/-- **Stacks 073K, part (1): flat base change for higher direct images.**  Let
-
-```
-  X' ———→ X
-   | f'    | f
-   v       v
-  Y' ———→ Y
-      g
-```
-
-be a cartesian square of algebraic spaces over `S` with `g` flat and `f` quasi-compact and
-quasi-separated, and let `𝓕` be a quasi-coherent `𝒪_X`-module with pullback `𝓕' = (g')^*𝓕`.  For
-every `i ≥ 0` the base change map of **Stacks 0736**
-
-`g^*R^if_*𝓕 ⟶ R^if'_*𝓕'`
-
-(`AlgebraicGeometry.Space.higherDirectImageBaseChangeMap`) is an isomorphism.
-
-The exactness of the two inverse images `g^*` and `(g')^*` that the base change map is constructed
-against is **Stacks 04JC** for the flat `g` and, `g'` being flat by **Stacks 03MO**, for `g'`. -/
-@[stacks 073K "part (1): for a cartesian square of algebraic spaces with g flat and f
-  quasi-compact and quasi-separated, the base change map g^*R^if_*F ⟶ R^if'_*F' of Tag 0736 is an
-  isomorphism for every quasi-coherent F and every i ≥ 0"]
+/-- For a cartesian square of algebraic spaces with `g : Y' ⟶ Y` flat and `f : X ⟶ Y` quasi-compact
+and quasi-separated, and a quasi-coherent `𝓕` on `X` with inverse image `𝓕'` on `X'`, the morphism
+`g^* R^i f_* 𝓕 ⟶ R^i f'_* 𝓕'` is an isomorphism for all `i`. -/
+@[stacks 073K "part (1)"]
 theorem isIso_higherDirectImageBaseChangeMap_of_isFlat {f : X ⟶ Y} {g : Y' ⟶ Y}
     {f' : X' ⟶ Y'} {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (hg : IsFlat B S hS g.hom)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -266,5 +200,3 @@ theorem isIso_higherDirectImageBaseChangeMap_of_isFlat {f : X ⟶ Y} {g : Y' ⟶
 end Registration
 
 end AlgebraicGeometry.Space
-
-end

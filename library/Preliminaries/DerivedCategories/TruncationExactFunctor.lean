@@ -45,10 +45,10 @@ theorem isIso_truncLE_map_mapDerivedCategory_map_truncLEι (X : DerivedCategory 
   refine (DerivedCategory.isIso_iff _ _).2 fun i ↦ ?_
   by_cases hi : i ≤ n
   · have :=
-      DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi (F.mapDerivedCategory.obj X)
-    have := DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi
+      DerivedCategory.isIso_homologyMap_truncLEι_app n i hi (F.mapDerivedCategory.obj X)
+    have := DerivedCategory.isIso_homologyMap_truncLEι_app n i hi
       (F.mapDerivedCategory.obj ((t.truncLE n).obj X))
-    have := DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app n i hi X
+    have := DerivedCategory.isIso_homologyMap_truncLEι_app n i hi X
     have := (F.isIso_homologyFunctor_map_mapDerivedCategory_map_iff _ i).2
       (F.map_isIso ((homologyFunctor C i).map ((t.truncLEι n).app X)))
     exact IsIso.of_isIso_fac_right (homologyTruncLEIso_hom_naturality

@@ -2,58 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TopDegreeBaseChange/EilenbergWattsHypotheses.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
+public import Preliminaries.Categories.Abelian.DeltaFunctor.FilteredColimit
+public import Preliminaries.CohomologyOfSheaves.FilteredColimits.SectionsOverAQuasiCompactOpen
+public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
+public import Preliminaries.Topology.Bases.QuasiCompactOpens
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.AffineBase
 public import SchemeTheory.CohomologyOfSchemes.TopDegreeBaseChange.CohomologyDirectSums
-public import SchemeTheory.LimitsOfSchemes.CohomologyLinear
+public import SchemeTheory.FunctorsAndMorphisms.IntegralTransformQcoh.Basic
 public import SchemeTheory.LimitsOfSchemes.BaseChangeVanishing
+public import SchemeTheory.LimitsOfSchemes.CohomologyLinear
+public import SchemeTheory.LimitsOfSchemes.DerivedFunctorAdditive
 public import SchemeTheory.LimitsOfSchemes.TopDegreeRightExact
-public import SchemeTheory.PropertiesOfSchemes.GabberResult.Abelian
-public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
-public import SchemeTheory.Schemes.QcohLimits.ClosedUnderKernels
+public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
+public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 public import SchemeTheory.Schemes.QcohLimits.ClosedUnderCokernels
+public import SchemeTheory.Schemes.QcohLimits.ClosedUnderKernels
 
 /-!
-# Right exactness and direct sums for the top-degree cohomology functor
+# Exactness and direct sums for cohomology of quasi-coherent modules in top degree
 
-For a scheme `X` and `d : ℕ`, this file studies the degree-`d` cohomology functor
-`(DCAG.Cohomology.AffineBase.moduleGlobalSections X).rightDerived d`, valued in
-`Γ(X, ⊤)`-modules. Restricted to the quasi-coherent modules, which form an abelian category
-(`AlgebraicGeometry.quasicoherentModules_abelian`), it is right exact as soon as
-`H^{d+1}(X, F) = 0` for every quasi-coherent `F`. On a quasi-compact quasi-separated scheme it
-commutes with arbitrary direct sums. These are the right exactness and direct-sum hypotheses of
-`DCAG.EilenbergWatts.iso` for the cohomological factor of the functor in the proof of
-[Stacks, Tag 0EX3] (b).
+On a quasi-compact quasi-separated scheme `X`, cohomology of quasi-coherent modules commutes with
+direct sums, and `H^d` is right exact if `H^{d+1}` vanishes.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.qcohCohomology`: the degree-`d` cohomology of a
-  scheme, restricted to quasi-coherent modules and valued in `Γ(X, ⊤)`-modules.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.qcohCohomology`: cohomology in degree `d`, from
+  quasi-coherent modules to `Γ(X, ⊤)`-modules.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.exact_and_epi_map_rightDerived_of_isZero`: if
-  `R^{d+1} F(X₁)` vanishes, then `R^d F` sends a short exact sequence `0 → X₁ → X₂ → X₃ → 0` to an
-  exact sequence `R^d F(X₁) → R^d F(X₂) → R^d F(X₃) → 0`, for Mathlib's `ℕ`-indexed
-  `CategoryTheory.Functor.rightDerived`.
-* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.preservesFiniteColimits_qcohCohomology`:
-  `qcohCohomology X d` is right exact when `H^{d+1}(X, -)` vanishes on quasi-coherent modules.
-* `preservesColimitsOfShape_discrete_rightDerived_moduleGlobalSections` and
-  `preservesColimitsOfShape_discrete_qcohCohomology`, both in the same namespace: on a
-  quasi-compact quasi-separated scheme, cohomology commutes with arbitrary direct sums.
-* `preservesFiniteColimits_qcohCohomology_X'` and
-  `preservesColimitsOfShape_discrete_qcohCohomology_X'`, in the nested
-  `TopDegreeBaseChangeSituation` namespace: the same two statements for the base-changed source of
-  a top-degree base-change situation over an affine base, with no further hypotheses.
-
-## References
-
-* [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
-* [Stacks Project, Tag 01XK](https://stacks.math.columbia.edu/tag/01XK)
-* [Stacks Project, Tag 01FF](https://stacks.math.columbia.edu/tag/01FF)
-* [Stacks Project, Tag 01LB](https://stacks.math.columbia.edu/tag/01LB)
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.preservesFiniteColimits_qcohCohomology`: right
+  exactness.
+* `DCAG.AlgebraicGeometry.TopDegreeBaseChange.preservesColimitsOfShape_discrete_qcohCohomology`:
+  direct sums.
 -/
 
 @[expose] public section
@@ -69,36 +56,34 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-! ### The quasi-coherent subcategory and the exactness of its inclusion -/
 
-/-- The inclusion of the quasi-coherent modules is additive: it is the identity on morphisms. -/
+/-- The inclusion of the quasi-coherent modules is additive. -/
 instance additive_ι_isQuasicoherent (X : Scheme.{u}) :
     (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)).Additive :=
   ⟨by intros; rfl⟩
 
-/-- The inclusion of the quasi-coherent modules is left exact, because quasi-coherence is closed
-under kernels. -/
+/-- The inclusion of the quasi-coherent modules is left exact. -/
 noncomputable instance preservesFiniteLimits_ι_isQuasicoherent (X : Scheme.{u}) :
     PreservesFiniteLimits (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)) :=
   have : ∀ {A B : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory} (f : A ⟶ B),
       PreservesLimit (parallelPair f 0)
         (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)) :=
-    fun f => ObjectProperty.preservesKernels_ι _ f
+    fun f ↦ ObjectProperty.preservesKernels_ι _ f
   Functor.preservesFiniteLimits_of_preservesKernels _
 
-/-- The inclusion of the quasi-coherent modules is right exact, because quasi-coherence is
-closed under cokernels. -/
+/-- The inclusion of the quasi-coherent modules is right exact. -/
 noncomputable instance preservesFiniteColimits_ι_isQuasicoherent (X : Scheme.{u}) :
     PreservesFiniteColimits (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)) :=
   have : ∀ {A B : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory} (f : A ⟶ B),
       PreservesColimit (parallelPair f 0)
         (ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf)) :=
-    fun f => ObjectProperty.preservesCokernels_ι _ f
+    fun f ↦ ObjectProperty.preservesCokernels_ι _ f
   have : HasFiniteCoproducts (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory :=
-    have := @Abelian.hasFiniteBiproducts _ _ (quasicoherentModules_abelian X)
+    have := @Abelian.hasFiniteBiproducts _ _ (instAbelianQuasicoherentModules X)
     hasFiniteCoproducts_of_hasFiniteBiproducts _
   Functor.preservesFiniteColimits_of_preservesCokernels _
 
-/-- **A short exact sequence of quasi-coherent modules is a short exact sequence of module
-sheaves.** The inclusion of the quasi-coherent modules is exact. -/
+/-- A short exact sequence of quasi-coherent modules is a short exact sequence of sheaves of
+modules. -/
 theorem shortExact_map_ι_isQuasicoherent (X : Scheme.{u})
     {S : ShortComplex (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory}
     (hS : S.ShortExact) :
@@ -111,20 +96,15 @@ theorem shortExact_map_ι_isQuasicoherent (X : Scheme.{u})
         (And.intro (preservesFiniteLimits_ι_isQuasicoherent X)
           (preservesFiniteColimits_ι_isQuasicoherent X))) S hS
 
-/-! ### The right-exactness step in the `rightDerived` indexing -/
+/-! ### Right exactness -/
 
 section General
 
 variable {C D : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   [HasDerivedCategory C] [HasDerivedCategory D] [EnoughInjectives C]
 
-attribute [local instance] DCAG.DerivedIndexing.natTransCommShiftRightDerivedFunctorPlusUnit
-  DCAG.DerivedIndexing.isTriangulated_rightDerivedFunctorPlus
-
-/-- **One degree of right exactness from one degree of vanishing, for `rightDerived`.** For an
-additive functor `F` between abelian categories, with enough injectives in the source, and a short
-exact sequence `S`, if `R^{d+1} F(X₁)` vanishes then the image of `S` under `R^d F` is exact and
-`R^d F(X₂) ⟶ R^d F(X₃)` is an epimorphism. -/
+/-- For an additive functor `F` and a short exact sequence, `R^d F(X₁) ⟶ R^d F(X₂) ⟶ R^d F(X₃) ⟶ 0`
+is exact if `R^{d+1} F(X₁)` vanishes. -/
 theorem exact_and_epi_map_rightDerived_of_isZero (F : C ⥤ D) [F.Additive]
     {S : ShortComplex C} (hS : S.ShortExact) (d : ℕ)
     (h₁ : IsZero ((F.rightDerivedPlus ((d : ℤ) + 1)).obj S.X₁)) :
@@ -146,33 +126,23 @@ theorem exact_and_epi_map_rightDerived_of_isZero (F : C ⥤ D) [F.Additive]
 
 end General
 
-/-! ### The two topological hypotheses of Tag 01FF, for a scheme -/
+/-! ### Quasi-compact opens of a scheme -/
 
-/-- **A scheme has a basis of quasi-compact opens**, namely its affine opens; that is, it is a
-`PrespectralSpace`. -/
-theorem hasBasisOfCompactOpens_scheme (X : Scheme.{u}) : PrespectralSpace (X : Type u) := by
-  refine PrespectralSpace.of_isTopologicalBasis
-    (B := (fun U : Opens (X : Type u) => (U : Set X)) ''
-      {U : Opens (X : Type u) | IsAffineOpen U}) X.isBasis_affineOpens ?_
-  rintro U ⟨V, hV, rfl⟩
-  exact hV.isCompact
-
-/-- **On a quasi-separated space two quasi-compact opens meet in a quasi-compact open.** This is
-the definition of `QuasiSeparatedSpace`, read as hypothesis (H2) of [Stacks, Tag 0069]. -/
+/-- On a quasi-separated scheme two quasi-compact opens meet in a quasi-compact open. -/
 theorem interCompactOpenIsCompact_scheme (X : Scheme.{u}) [QuasiSeparatedSpace (X : Type u)] :
     QuasiSeparatedSpace (X : Type u) :=
-  ⟨fun U V hU hUc hV hVc => QuasiSeparatedSpace.inter_isCompact U V hU hUc hV hVc⟩
+  ⟨fun U V hU hUc hV hVc ↦ QuasiSeparatedSpace.inter_isCompact U V hU hUc hV hVc⟩
 
 /-! ### Direct sums -/
 
-/-- **Cohomology of a quasi-compact quasi-separated scheme commutes with arbitrary direct
-sums**, as a functor valued in `Γ(X, ⊤)`-modules. -/
+/-- Cohomology of a quasi-compact quasi-separated scheme commutes with arbitrary direct sums, as a
+functor valued in `Γ(X, ⊤)`-modules. -/
 theorem preservesColimitsOfShape_discrete_rightDerived_moduleGlobalSections (X : Scheme.{u})
     [CompactSpace (X : Type u)] [QuasiSeparatedSpace (X : Type u)] (q : ℕ) (J : Type u) :
     PreservesColimitsOfShape (Discrete J) ((moduleGlobalSections X).rightDerived q) := by
   have h1 : PreservesColimitsOfShape (Discrete J) (Hfunctor X.ringCatSheaf ⊤ q) :=
     DCAG.Cohomology.DirectSum.preservesColimitsOfShape_discrete_Hfunctor X.ringCatSheaf
-      (hasBasisOfCompactOpens_scheme X) (interCompactOpenIsCompact_scheme X) ⊤
+      inferInstance (interCompactOpenIsCompact_scheme X) ⊤
       (by simpa using CompactSpace.isCompact_univ) q J
   have h2 : PreservesColimitsOfShape (Discrete J)
       ((moduleGlobalSections X).rightDerived q ⋙
@@ -183,21 +153,20 @@ theorem preservesColimitsOfShape_discrete_rightDerived_moduleGlobalSections (X :
   exact preservesColimitsOfShape_of_reflects_of_preserves _
     (forget₂ (ModuleCat.{u} Γ(X, ⊤)) AddCommGrpCat.{u})
 
-/-! ### The cohomological factor of the Eilenberg-Watts functor -/
+/-! ### Cohomology of quasi-coherent modules -/
 
-/-- **The degree-`d` cohomology of a scheme, restricted to quasi-coherent modules**, as a functor
-from the quasi-coherent modules on `X` to `Γ(X, ⊤)`-modules. -/
+/-- The degree-`d` cohomology of a scheme, restricted to quasi-coherent modules, as a functor from
+the quasi-coherent modules on `X` to `Γ(X, ⊤)`-modules. -/
 noncomputable def qcohCohomology (X : Scheme.{u}) (d : ℕ) :
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ⥤ ModuleCat.{u} Γ(X, ⊤) :=
   ObjectProperty.ι (SheafOfModules.isQuasicoherent X.ringCatSheaf) ⋙
     (moduleGlobalSections X).rightDerived d
 
-/-- `qcohCohomology` is additive: both factors are. -/
+/-- `qcohCohomology` is additive. -/
 instance additive_qcohCohomology (X : Scheme.{u}) (d : ℕ) : (qcohCohomology X d).Additive where
   map_add := ((moduleGlobalSections X).rightDerived d).map_add
 
-/-- **In the top degree, cohomology is right exact on quasi-coherent modules**: if
-`H^{d+1}(X, F) = 0` for every quasi-coherent `F`, then `qcohCohomology X d` preserves finite
+/-- If `H^{d+1}(X, F) = 0` for every quasi-coherent `F`, then `qcohCohomology X d` preserves finite
 colimits. -/
 theorem preservesFiniteColimits_qcohCohomology (X : Scheme.{u}) (d : ℕ)
     (hvan : ∀ F : X.Modules, F.IsQuasicoherent →
@@ -208,8 +177,8 @@ theorem preservesFiniteColimits_qcohCohomology (X : Scheme.{u}) (d : ℕ)
   exact exact_and_epi_map_rightDerived_of_isZero (moduleGlobalSections X)
     (shortExact_map_ι_isQuasicoherent X hS) d (hvan _ S.X₁.property)
 
-/-- **On a quasi-compact quasi-separated scheme, cohomology restricted to quasi-coherent modules
-commutes with arbitrary direct sums.** -/
+/-- On a quasi-compact quasi-separated scheme, cohomology of quasi-coherent modules commutes with
+direct sums. -/
 theorem preservesColimitsOfShape_discrete_qcohCohomology (X : Scheme.{u})
     [CompactSpace (X : Type u)] [QuasiSeparatedSpace (X : Type u)] (d : ℕ) (J : Type u) :
     PreservesColimitsOfShape (Discrete J) (qcohCohomology X d) := by
@@ -229,5 +198,3 @@ theorem preservesColimitsOfShape_discrete_qcohCohomology (X : Scheme.{u})
   exact inferInstanceAs (PreservesColimitsOfShape (Discrete J) (iotaP ⋙ H))
 
 end DCAG.AlgebraicGeometry.TopDegreeBaseChange
-
-end

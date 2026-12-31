@@ -50,8 +50,6 @@ namespace DCAG.DirectImageLocalization
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U : BigFppfOver B S hS}
@@ -66,13 +64,13 @@ def pullAffineTensor (C : D B S hS Y) :
 /-- The functor `Lf^*(-) ⊗^L C` commutes with shifts. -/
 instance instCommShiftPullAffineTensor (C : D B S hS Y) : (pullAffineTensor f C).CommShift ℤ :=
   letI := Mates.monoidalD Y
-  letI := commShift_smallEtaleDerivedModulePullback B S hS f
+  letI := instCommShiftSmallEtaleDerivedModulePullback B S hS f
   inferInstanceAs (((Affine.derivedAssociated U ⋙ pull f) ⋙ tensorRight C).CommShift ℤ)
 
 /-- The functor `Lf^*(-) ⊗^L C` is exact. -/
 instance isTriangulated_pullAffineTensor (C : D B S hS Y) : (pullAffineTensor f C).IsTriangulated :=
   letI := Mates.monoidalD Y
-  letI := commShift_smallEtaleDerivedModulePullback B S hS f
+  letI := instCommShiftSmallEtaleDerivedModulePullback B S hS f
   haveI := isTriangulated_smallEtaleDerivedModulePullback B S hS f
   inferInstanceAs (((Affine.derivedAssociated U ⋙ pull f) ⋙ tensorRight C).IsTriangulated)
 

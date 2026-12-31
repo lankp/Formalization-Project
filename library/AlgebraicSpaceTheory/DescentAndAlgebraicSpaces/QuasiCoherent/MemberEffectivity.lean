@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberEffectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -10,54 +11,17 @@ public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.Membe
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.PairCompatFromReading
 
 /-!
-# Effectivity of a descent datum from a reading of its members
-
-Let `X` be an algebraic space over a scheme `S` and let `(f i : Y i ⟶ X)` be a family of
-algebraic spaces étale over `X`.  A **member-by-member reading** of a descent datum `D` relative
-to that family — an `𝒪_X`-module `M`, its quasi-coherence, and for each `i` an isomorphism
-`τ i : (f i)^*M ≅ D.F i` of the étale restriction of `M` with the `i`-th component of `D`,
-compatible over the charts of the pairwise fibre products — gives the **effectivity** of `D`,
-which is the effectivity clause of Stacks 04W6, and then the statement that the canonical
-descent functor of a Zariski covering is an equivalence.
-
-Two halves are joined here:
-`AlgebraicGeometry.Space.QuasiCoherentDescent.transition_naturality_of_pairReading` turns the
-compatibility of the readings over the charts of the pairwise fibre products into the pairwise
-condition, in the form of the canonical comparisons of Stacks 04W5, and
-`.isEtaleEffective_of_forall_iso` turns a family of isomorphisms satisfying that condition into
-an isomorphism of `D` with the canonical descent datum of `M`, hence into effectivity.
+# A criterion for effective descent data
 
 ## Main results
 
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.isEtaleEffective_of_forall_iso_canonicalComparison`:
-  **effectivity from a family of isomorphisms of the component modules with the inverse images of
-  one quasi-coherent module, with the pairwise condition stated at the canonical comparisons of
-  Stacks 04W5.**
-* `AlgebraicGeometry.Space.QuasiCoherentDescent.isEtaleEffective_of_memberReading`: **a descent
-  datum of an étale family is effective as soon as its components have been read, member by
-  member, as the étale restrictions of one quasi-coherent `𝒪_X`-module, compatibly over the
-  charts of the pairwise fibre products.**
-
-## Implementation notes
-
-The reconciliation of the two halves is definitional.  The `i`-th component module of the
-canonical descent datum of `M` is the inverse image `(f i)^*M` and its pairwise isomorphism is
-the canonical comparison, both by
-`AlgebraicGeometry.Space.QuasiCoherentDescent.etaleCanonicalDescentDatum_F` and
-`.etaleCanonicalDescentDatum_transition`, which hold by `rfl`, so no transport is needed.
-
-The isomorphism `θ i : D.F i ≅ (f i)^*M` the reading induces is the inverse of `τ i` followed by
-the inverse of the comparison of Stacks 03LW, so its forward map is that composite by `rfl`;
-that is exactly the hypothesis `hθ` of
-`AlgebraicGeometry.Space.QuasiCoherentDescent.transition_naturality_of_pairReading`.
+* `AlgebraicGeometry.Space.QuasiCoherentDescent.isEtaleEffective_of_memberReading`: a descent datum
+  is effective if its modules are the restrictions of a quasi-coherent module, compatibly with the
+  transition isomorphisms on sections.
 
 ## References
 
-* [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
-* [Stacks Project, Tag 04W5](https://stacks.math.columbia.edu/tag/04W5)
-* [Stacks Project, Tag 04W3](https://stacks.math.columbia.edu/tag/04W3)
-* [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
+* [Stacks, Tag 04W6]
 -/
 
 @[expose] public noncomputable section
@@ -72,45 +36,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B S hS)
   (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
 
-/-! ### Effectivity, with the pairwise condition at the canonical comparisons -/
-
-/-- **A DESCENT DATUM OF AN ÉTALE FAMILY IS EFFECTIVE AS SOON AS ITS COMPONENT MODULES ARE THE
-INVERSE IMAGES OF ONE QUASI-COHERENT MODULE COMPATIBLY WITH THE CANONICAL COMPARISONS.**  This is
-`AlgebraicGeometry.Space.QuasiCoherentDescent.isEtaleEffective_of_forall_iso` with the canonical
-descent datum of `M` replaced by what it is: its `i`-th component module is the inverse image of
-`M` along `f i` and its pairwise isomorphism is the canonical comparison of Stacks 04W5 of the
-two inverse images of `M`, both definitionally. -/
-theorem isEtaleEffective_of_forall_iso_canonicalComparison (D : DescentDatum B S hS Yi f)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (θ : ∀ i, D.F i ≅ (modulePullback B S hS (f i)).obj M)
-    (hθ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).map (θ i).hom ≫
-        (canonicalComparison (pairFst B S hS Yi f i j) (pairSnd B S hS Yi f i j) (f i) (f j)
-          (pair_condition B S hS Yi f i j) M).hom =
-      (D.transition i j).hom ≫
-        (modulePullback B S hS (pairSnd B S hS Yi f i j)).map (θ j).hom) :
-    IsEtaleEffective B S hS Yi f hf D :=
-  isEtaleEffective_of_forall_iso B S hS Yi f hf D M hM θ hθ
-
-/-! ### Effectivity from a reading of the members -/
-
-/-- **STACKS 04W6, THE EFFECTIVITY CLAUSE, FROM A READING OF THE MEMBERS: a descent datum of an
-étale family is effective as soon as its component modules have been identified with the étale
-restrictions of one quasi-coherent `𝒪_X`-module, compatibly over the charts of the pairwise fibre
-products.**
-
-The reading is the family `τ`, an isomorphism `τ i : (f i)^*M ≅ D.F i` of the étale restriction
-of `M` to the `i`-th member with the `i`-th component module of `D`.  Its compatibility `hT` is a
-statement about sections alone: restricting a section of `M` along the connecting morphism
-`AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect` of a chart of `Y i ×_X Y j` and
-reading it through `τ j` is reading it through `τ i` and transporting it by the pairwise
-isomorphism of `D`.
-
-Through the comparison of Stacks 03LW the reading becomes a family of isomorphisms of `D.F i`
-with the inverse image `(f i)^*M` of Stacks 03LU; the compatibility makes that family commute
-with the canonical comparisons, by
-`AlgebraicGeometry.Space.QuasiCoherentDescent.transition_naturality_of_pairReading`; and
-`.isEtaleEffective_of_forall_iso_canonicalComparison` then identifies `D` with the canonical
-descent datum of `M`. -/
+/-- A descent datum is effective if its modules are isomorphic to the restrictions of a
+quasi-coherent module `M`, compatibly with the transition isomorphisms on sections over the charts
+of the `Yᵢ ×_X Yⱼ` ([Stacks, Tag 04W6]). -/
 theorem isEtaleEffective_of_memberReading (D : DescentDatum B S hS Yi f)
     (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
     (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
@@ -131,10 +59,10 @@ theorem isEtaleEffective_of_memberReading (D : DescentDatum B S hS Yi f)
                 (.op ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
                   (isEtale_pairFst B S hS Yi f hf i j)).obj Z)) σ)))) :
     IsEtaleEffective B S hS Yi f hf D :=
-  let θ := fun i => (τ i).symm ≪≫
+  let θ := fun i ↦ (τ i).symm ≪≫
     ((modulePullbackIsoEtaleModulePullback B S hS (f i) (hf i)).app M).symm
-  isEtaleEffective_of_forall_iso_canonicalComparison B S hS Yi f hf D M hM θ
-    (transition_naturality_of_pairReading B S hS Yi f hf D M τ θ (fun _ => rfl) hT)
+  isEtaleEffective_of_forall_iso B S hS Yi f hf D M hM θ
+    (transition_naturality_of_pairReading B S hS Yi f hf D M τ θ (fun _ ↦ rfl) hT)
 
 end AlgebraicGeometry.Space.QuasiCoherentDescent
 

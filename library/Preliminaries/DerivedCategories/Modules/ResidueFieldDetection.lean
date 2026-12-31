@@ -97,7 +97,7 @@ theorem isZero_of_forall_hom_singleFunctor_eq_zero {M : DerivedCategory (ModuleC
   let S := singleFunctor (ModuleCat.{u} R) n
   let τ : M ⟶ S.obj ((homologyFunctor (ModuleCat.{u} R) n).obj M) :=
     (TStructure.t.truncGEπ n).app M ≫ (truncGEIsoSingleHomologyOfIsLE M n).hom
-  have := isIso_homologyMap_truncGEπ_app (C := ModuleCat.{u} R) n n le_rfl M
+  have := DerivedCategory.isIso_homologyMap_truncGEπ_app (C := ModuleCat.{u} R) n n le_rfl M
   have : IsIso ((homologyFunctor (ModuleCat.{u} R) n).map τ) := by
     rw [Functor.map_comp]
     infer_instance

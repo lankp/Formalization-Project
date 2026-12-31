@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedCategory.Bounded
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.Properness.PreservesPerfect
 
@@ -64,8 +66,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -74,7 +74,7 @@ pseudo-coherent. -/
 theorem isPseudoCoherent_of_dminusCoh
     {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace Y)
     {E : D B S hS Y} (hE : DminusCoh Y E) : AlgebraicSpace.IsPseudoCoherent Y E :=
-  (Space.isPseudoCoherent_iff_isCoherent_homology B.contains_terminal Y hY
+  (Space.isPseudoCoherent_iff_isCoherent_homology Y hY
     ⟨E, dqc_of_dminusCoh hE⟩).2
     ⟨hE.1, fun i ↦
       { toIsQuasicoherentOnSite := (hE.2 i).1, toIsCoherentOnSite := (hE.2 i).2 }⟩

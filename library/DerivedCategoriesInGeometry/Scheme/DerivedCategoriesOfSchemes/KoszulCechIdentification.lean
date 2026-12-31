@@ -2,21 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Perfect/KoszulCechIdentification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Ulift
-public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingComplexFunctor
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.AlternatingDerivedGlobalSections
 public import Preliminaries.CohomologyOfSheaves.DerivedCategory.CohomologyOnAnOpenSubspace
-public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Preliminaries.SheavesOfModules.Exactness
 
 /-!
 # Morphism diagrams, K-injective models and transport of the alternating Čech complex
 
-Machinery used in the identification of the colimit of the morphism groups out of a Koszul
-system with Čech cohomology over a union of basic opens.
+Lemmas for the identification of the colimit of the morphism groups out of a Koszul system with Čech
+cohomology over a union of principal opens.
 
 ## Main results
 
@@ -51,7 +51,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 abbrev homDiagramFunctor (I : ℕᵒᵖ ⥤ C) : C ⥤ (ℕ ⥤ AddCommGrpCat.{v}) :=
   preadditiveYoneda ⋙ (Functor.whiskeringLeft ℕ Cᵒᵖ AddCommGrpCat.{v}).obj I.rightOp
 
-/-- **A fully faithful additive functor identifies the diagrams of morphism groups.** -/
+/-- A fully faithful additive functor identifies the diagrams of morphism groups. -/
 def homDiagramMapIso (F : C ⥤ D) [F.Full] [F.Faithful] [F.Additive]
     (I : ℕᵒᵖ ⥤ C) : homDiagramFunctor I ≅ F ⋙ homDiagramFunctor (I ⋙ F) :=
   NatIso.ofComponents (fun X ↦ NatIso.ofComponents
@@ -101,7 +101,7 @@ theorem derivedComplexComparison_isIso (I : CochainComplex C ℤ) [I.IsKInjectiv
   dsimp [derivedComplexComparison]
   infer_instance
 
-/-- **On a functorial K-injective resolution the degreewise image of `F` computes `RF`.** -/
+/-- On a functorial K-injective resolution the degreewise image of `F` computes `RF`. -/
 def resolutionDerivedIso :
     DCAG.Injectives.kInjectiveResolutionFunctor C ⋙
       F.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q ≅
@@ -134,8 +134,6 @@ section CechRestriction
 
 open TopologicalSpace CechCochains
 
--- (no transparency relaxation needed)
-
 /-- Two morphisms of opens with the same source and target agree, so a presheaf cannot tell
 them apart. -/
 theorem presheaf_map_eq_of_thin {X : TopCat.{u}} (F : TopCat.Presheaf AddCommGrpCat.{t} X)
@@ -155,41 +153,48 @@ variable {X : TopCat.{u}} {Y : TopCat.{v}} {I : Type w}
     (e : ∀ p (i : Fin (p + 1) → I), T.obj (inter V i) ≅ inter U i)
     (F : TopCat.Presheaf AddCommGrpCat.{t} X)
 
+private theorem map_hom_mem_alternatingSubgroup {p : ℕ} (s : alternatingSubgroup U F p) :
+    (fun i ↦ F.map (e p i).hom.op (s.1 i)) ∈ alternatingSubgroup V (T.op ⋙ F) p := by
+  refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
+  · change F.map (e p i).hom.op (s.1 i) = 0
+    rw [s.2.1 i hi, map_zero]
+  · change F.map (e p (i ∘ Equiv.swap j k)).hom.op
+        (s.1 (i ∘ Equiv.swap j k)) =
+      - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.1 i))
+    rw [s.2.2 i j k hjk, map_neg]
+    congr 1
+    exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)
+
+private theorem map_inv_mem_alternatingSubgroup {p : ℕ}
+    (s : alternatingSubgroup V (T.op ⋙ F) p) :
+    (fun i ↦ F.map (e p i).inv.op (s.1 i)) ∈ alternatingSubgroup U F p := by
+  refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
+  · change F.map (e p i).inv.op (s.1 i) = 0
+    rw [s.2.1 i hi, map_zero]
+  · change F.map (e p (i ∘ Equiv.swap j k)).inv.op
+        (s.1 (i ∘ Equiv.swap j k)) =
+      - F.map _ (F.map (e p i).inv.op (s.1 i))
+    rw [s.2.2 i j k hjk, map_neg]
+    congr 1
+    exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)
+
 /-- Restriction along the identifications of the intersections, on alternating cochains. -/
 def alternatingCechIntersectionsEquiv (p : ℕ) :
     alternatingSubgroup U F p ≃+ alternatingSubgroup V (T.op ⋙ F) p where
-  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.1 i), by
-    refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p i).hom.op (s.1 i) = 0
-      rw [s.2.1 i hi, map_zero]
-    · change F.map (e p (i ∘ Equiv.swap j k)).hom.op
-          (s.1 (i ∘ Equiv.swap j k)) =
-        - (T.op ⋙ F).map _ (F.map (e p i).hom.op (s.1 i))
-      rw [s.2.2 i j k hjk, map_neg]
-      congr 1
-      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)⟩
-  invFun s := ⟨fun i ↦ F.map (e p i).inv.op (s.1 i), by
-    refine ⟨fun i hi ↦ ?_, fun i j k hjk ↦ ?_⟩
-    · change F.map (e p i).inv.op (s.1 i) = 0
-      rw [s.2.1 i hi, map_zero]
-    · change F.map (e p (i ∘ Equiv.swap j k)).inv.op
-          (s.1 (i ∘ Equiv.swap j k)) =
-        - F.map _ (F.map (e p i).inv.op (s.1 i))
-      rw [s.2.2 i j k hjk, map_neg]
-      congr 1
-      exact presheaf_map_two_eq_of_thin F _ _ _ _ (s.1 i)⟩
+  toFun s := ⟨fun i ↦ F.map (e p i).hom.op (s.1 i),
+    by exact map_hom_mem_alternatingSubgroup U V T e F s⟩
+  invFun s := ⟨fun i ↦ F.map (e p i).inv.op (s.1 i),
+    by exact map_inv_mem_alternatingSubgroup U V T e F s⟩
   left_inv s := by
     apply Subtype.ext
     funext i
     change (F.map (e p i).hom.op ≫ F.map (e p i).inv.op) (s.1 i) = s.1 i
-    rw [← F.map_comp, ← op_comp, Iso.inv_hom_id, op_id, F.map_id]
-    rfl
+    rw [← F.map_comp, ← op_comp, Iso.inv_hom_id, op_id, F.map_id, ConcreteCategory.id_apply]
   right_inv s := by
     apply Subtype.ext
     funext i
     change (F.map (e p i).inv.op ≫ F.map (e p i).hom.op) (s.1 i) = s.1 i
-    rw [← F.map_comp, ← op_comp, Iso.hom_inv_id, op_id, F.map_id]
-    rfl
+    rw [← F.map_comp, ← op_comp, Iso.hom_inv_id, op_id, F.map_id, ConcreteCategory.id_apply]
   map_add' s s' := Subtype.ext <| funext fun _ ↦ map_add _ _ _
 
 /-- The alternating Čech complexes of a family of opens and of a family identified with it
@@ -227,14 +232,7 @@ def alternatingCechIntersectionsNatIso :
     exact Subtype.ext <| funext fun i ↦
       ConcreteCategory.congr_hom (a.naturality (e p i).hom.op).symm (s.1 i))
 
-/-- Presheaves of abelian groups on `X` form a preadditive category. -/
-local instance : Preadditive (TopCat.Presheaf AddCommGrpCat.{t} X) :=
-  inferInstanceAs (Preadditive ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{t}))
-/-- Presheaves of abelian groups on `Y` form a preadditive category. -/
-local instance : Preadditive (TopCat.Presheaf AddCommGrpCat.{t} Y) :=
-  inferInstanceAs (Preadditive ((Opens Y)ᵒᵖ ⥤ AddCommGrpCat.{t}))
-
-/-- **The total alternating Čech complexes agree**, naturally in the complex of coefficient
+/-- The total alternating Čech complexes agree, naturally in the complex of coefficient
 presheaves. -/
 def alternatingCechTotalIntersectionsNatIso :
     DCAG.Cech.alternatingCechTotalComplexFunctor U ≅
@@ -261,8 +259,6 @@ end CechRestriction
 section CechReindex
 
 open TopologicalSpace CechCochains
-
--- (no transparency relaxation needed)
 
 variable {X : TopCat.{u}} {I : Type w} (U : I → Opens X)
     (F : TopCat.Presheaf AddCommGrpCat.{t} X)
@@ -303,11 +299,7 @@ def alternatingCechUliftNatIso :
     ext p s
     rfl)
 
-/-- Presheaves of abelian groups on `X` form a preadditive category. -/
-local instance : Preadditive (TopCat.Presheaf AddCommGrpCat.{t} X) :=
-  inferInstanceAs (Preadditive ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{t}))
-
-/-- **The total alternating Čech complex is unchanged by lifting the index type.** -/
+/-- The total alternating Čech complex is unchanged by lifting the index type. -/
 def alternatingCechTotalUliftNatIso :
     DCAG.Cech.alternatingCechTotalComplexFunctor.{u, w, t} U ≅
       DCAG.Cech.alternatingCechTotalComplexFunctor.{u, max t w, t}
@@ -341,8 +333,8 @@ variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
   [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The complex of global sections of a complex of sheaves of modules, in the two spellings used
-by the Čech comparison and by derived sections over an open. -/
+/-- The complex of global sections of a complex of sheaves of modules is the complex of its sections
+over the whole space. -/
 def ordinaryGlobalSectionsIso :
     DCAG.Cech.underlyingPresheafComplexFunctor X O ⋙
         DCAG.Cech.globalSectionsUliftComplexFunctor.{u, u, u} X ≅
@@ -354,8 +346,8 @@ def ordinaryGlobalSectionsIso :
         (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{u}).obj (op ⊤)) uliftSelfIso ≪≫
       Functor.rightUnitor _) (ComplexShape.up ℤ)
 
-/-- **Derived global sections computed on a functorial K-injective resolution is derived
-sections over the whole space.** -/
+/-- Derived global sections computed on a functorial K-injective resolution is derived
+sections over the whole space. -/
 def globalSectionsResolutionIso
     [(DCAG.Cohomology.OpenSubspace.homotopySectionsOnOpen O ⊤).HasRightDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} O) (ComplexShape.up ℤ))] :
@@ -371,5 +363,3 @@ def globalSectionsResolutionIso
 end GlobalSections
 
 end DCAG.Koszul.Cech
-
-end

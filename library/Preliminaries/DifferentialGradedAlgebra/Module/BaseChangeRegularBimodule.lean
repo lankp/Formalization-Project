@@ -2,71 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Module/BaseChangeRegularBimodule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.DifferentialGradedAlgebra.Module.BaseChangeRestriction
 public import Preliminaries.DifferentialGradedAlgebra.Module.BimoduleTensorBimoduleVariable
 
-/-! # The regular module of `Bᵒᵖ ⊗_R C` as a differential graded bimodule
+/-!
+# The regular module of `Bᵒᵖ ⊗_R C` as a differential graded bimodule
 
 Let `(B, d)` and `(C, d)` be differential graded algebras over a commutative ring `R`. A
-differential graded `(B, C)`-bimodule is the same thing as a right differential graded module
-over `Bᵒᵖ ⊗_R C` (Tag 0FQJ), and `DifferentialGraded.Bimodule.baseChangeRegularIso` identifies
-the right `C`-module underlying the regular module of `Bᵒᵖ ⊗_R C` with the base-change module
-`(B ⊗_R C)_C` of Tag 0BZ4. This file upgrades that identification to an isomorphism of
-differential graded `(B, C)`-bimodules: the regular module of `Bᵒᵖ ⊗_R C`, read as a bimodule,
-is `{}_B(B ⊗_R C)_C`.
+differential graded `(B, C)`-bimodule is a right differential graded module over `Bᵒᵖ ⊗_R C`. Under
+this identification the regular module of `Bᵒᵖ ⊗_R C` is the bimodule `{}_B(B ⊗_R C)_C`.
+
+On `βᵒᵖ ⊗ c` with `β` of degree `p` and `c` of degree `r`, right multiplication by `bᵒᵖ ⊗ 1` with
+`b` of degree `n` has the sign `(-1)^{(p+r)n}`, which the sign in the definition of the left action
+of `B` cancels.
 
 ## Main definitions
 
-* `DifferentialGraded.Bimodule.oppGradingElem`: a homogeneous element of `B`, read as a
-  homogeneous element of the graded opposite of `B`.
-* `DifferentialGraded.Bimodule.baseChangeRegularBimoduleIso`: the regular module of `Bᵒᵖ ⊗_R C`,
-  read as a differential graded `(B, C)`-bimodule, is `{}_B(B ⊗_R C)_C`.
-
-## Main results
-
-* `DifferentialGraded.Bimodule.oppGradingElem_equiv`: the canonical identification carries
-  `DifferentialGraded.Bimodule.oppGradingElem` back to the element it came from.
-* `DifferentialGraded.Bimodule.oppTensorEquiv_tmul_mul_oppIncludeLeft` and
-  `DifferentialGraded.Bimodule.oppTensorEquiv_mul_oppIncludeLeft`: the comparison of carriers
-  turns right multiplication by `bᵒᵖ ⊗ 1` into left multiplication by `b ⊗ 1`, up to the Koszul
-  sign, first on a pure tensor and then on an arbitrary homogeneous element.
-* `DifferentialGraded.Bimodule.baseChangeBimodule_leftActionTotal`: the totalized left
-  `B`-action on `{}_B(B ⊗_R C)_C` is left multiplication by `b ⊗ 1`.
-* `DifferentialGraded.Bimodule.oppTensorEquiv_leftActionTotal_homogeneous` and
-  `DifferentialGraded.Bimodule.oppTensorEquiv_leftActionTotal`: the comparison of carriers
-  intertwines the two totalized left `B`-actions.
-
-## Implementation notes
-
-*Why the signs cancel.* On the pure tensor `βᵒᵖ ⊗ c` with `β` of degree `p` and `c` of degree
-`r`, right multiplication by `bᵒᵖ ⊗ 1` with `b` of degree `n` produces the Koszul sign `(-1)^{rn}`
-from the graded tensor product and a further `(-1)^{pn}` from the graded opposite, for a total
-`(-1)^{(p+r)n}`. The left action of `b` on the bimodule attached to a right module over
-`Bᵒᵖ ⊗_R C` carries the prefactor `(-1)^{n(p+r)}`, which cancels it; and on the other side
-`(1 : C.A)` has degree zero, so left multiplication by `b ⊗ 1` in `B ⊗_R C` contributes no sign
-at all.
-
-*Why only the left action has content.* The comparison of underlying right `C`-modules is
-already `DifferentialGraded.Bimodule.baseChangeRegularIso`, so by
-`DifferentialGraded.Bimodule.isoOfRightIso` the only thing left to check is compatibility with
-the left `B`-actions.
-
-*Why so many type ascriptions.* The carrier of the differential graded algebra `X ⊗_R Y` and the
-graded tensor product `X.grading ᵍ⊗[R] Y.grading` of its gradings are the same type but not the
-same expression, and the multiplication is only found by instance search for the second spelling;
-`show ... from ...` moves between them.
+* `DifferentialGraded.Bimodule.baseChangeRegularBimoduleIso`: the isomorphism with `{}_B(B ⊗_R C)_C`
 
 ## References
 
-* [Stacks Project, Tag 0FQJ](https://stacks.math.columbia.edu/tag/0FQJ), bimodules as modules over
-  the graded tensor product.
-* [Stacks Project, Tag 0BZ4](https://stacks.math.columbia.edu/tag/0BZ4), the base-change module.
-* [Stacks Project, Tag 065W](https://stacks.math.columbia.edu/tag/065W), the graded tensor product
-  of differential graded algebras.
+* [Stacks Project, Tag 0FQJ](https://stacks.math.columbia.edu/tag/0FQJ)
+* [Stacks Project, Tag 0BZ4](https://stacks.math.columbia.edu/tag/0BZ4)
 -/
 
 @[expose] public noncomputable section
@@ -81,8 +42,6 @@ namespace DifferentialGraded.Bimodule
 open DifferentialGradedModule DifferentialGradedAlgebra
 
 variable {R : Type u} [CommRing R] (B C : DifferentialGradedAlgebra.{u, u} R)
-
-/-! ### Homogeneous elements of the graded opposite -/
 
 /-- A homogeneous element of `B` of degree `n`, read as a homogeneous element of degree `n` of the
 graded opposite of `B` through the canonical identification of carriers. -/
@@ -99,10 +58,8 @@ theorem oppGradingElem_equiv {n : ℤ} (b : B.grading n) :
       (b : B.A) :=
   (DifferentialGradedAlgebra.opposite R B).equiv.apply_symm_apply (b : B.A)
 
-/-! ### The comparison of carriers and the left action -/
-
-/-- **On a pure tensor, the comparison of the carriers of `Bᵒᵖ ⊗_R C` and `B ⊗_R C` turns right
-multiplication by `bᵒᵖ ⊗ 1` into left multiplication by `b ⊗ 1`, up to the Koszul sign.** -/
+/-- On a pure tensor, `Bᵒᵖ ⊗_R C → B ⊗_R C` turns right multiplication by `bᵒᵖ ⊗ 1` into left
+multiplication by `b ⊗ 1`, up to the Koszul sign. -/
 theorem oppTensorEquiv_tmul_mul_oppIncludeLeft {n p r : ℤ} (b : B.grading n)
     (β : (oppAlgebra B).grading p) (c : C.grading r) :
     oppTensorEquiv B C
@@ -125,8 +82,8 @@ theorem oppTensorEquiv_tmul_mul_oppIncludeLeft {n p r : ℤ} (b : B.grading n)
     tmul_one_mul_tmul B C (b : B.A) _ (c : C.A), smul_smul, Units.smul_def, ← Units.val_mul,
     ← Int.negOnePow_add, harith]
 
-/-- **On a homogeneous element, the comparison of the carriers of `Bᵒᵖ ⊗_R C` and `B ⊗_R C` turns
-right multiplication by `bᵒᵖ ⊗ 1` into left multiplication by `b ⊗ 1`, up to the Koszul sign.** -/
+/-- On a homogeneous element, `Bᵒᵖ ⊗_R C → B ⊗_R C` turns right multiplication by `bᵒᵖ ⊗ 1` into
+left multiplication by `b ⊗ 1`, up to the Koszul sign. -/
 theorem oppTensorEquiv_mul_oppIncludeLeft {n q : ℤ} (b : B.grading n) (x : (tensorAlgebra B C).A)
     (hx : x ∈ (tensorAlgebra B C).grading q) :
     oppTensorEquiv B C
@@ -136,7 +93,7 @@ theorem oppTensorEquiv_mul_oppIncludeLeft {n q : ℤ} (b : B.grading n) (x : (te
         (((b : B.A) ᵍ⊗ₜ[R] (1 : C.A) : B.grading ᵍ⊗[R] C.grading) *
           (show B.grading ᵍ⊗[R] C.grading from oppTensorEquiv B C x)) := by
   refine tensorProductGrading_induction (oppAlgebra B) C q
-    (motive := fun z => oppTensorEquiv B C
+    (motive := fun z ↦ oppTensorEquiv B C
         (z * ((oppGradingElem B b : (oppAlgebra B).A) ᵍ⊗ₜ[R] (1 : C.A))) =
       (n * q).negOnePow •
         (((b : B.A) ᵍ⊗ₜ[R] (1 : C.A) : B.grading ᵍ⊗[R] C.grading) *
@@ -152,9 +109,7 @@ theorem oppTensorEquiv_mul_oppIncludeLeft {n q : ℤ} (b : B.grading n) (x : (te
     rw [← hpr]
     exact oppTensorEquiv_tmul_mul_oppIncludeLeft B C b ⟨a, ha⟩ ⟨c, hc⟩
 
-/-- **The totalized left `B`-action on `{}_B(B ⊗_R C)_C` is left multiplication by `b ⊗ 1`.**
-This is `DifferentialGraded.baseChangeBimodule_leftAction`, read through
-`DifferentialGraded.Bimodule.leftAction_val`. -/
+/-- The left action of `b ∈ B` on `{}_B(B ⊗_R C)_C` is left multiplication by `b ⊗ 1`. -/
 theorem baseChangeBimodule_leftActionTotal {n q : ℤ} (b : B.grading n)
     (y : (baseChangeBimodule B C).rightModule.grading q) :
     leftActionTotal B C (baseChangeBimodule B C).rightModule
@@ -162,12 +117,11 @@ theorem baseChangeBimodule_leftActionTotal {n q : ℤ} (b : B.grading n)
         (y : (baseChangeBimodule B C).rightModule.M) =
       ((b : B.A) ᵍ⊗ₜ[R] (1 : C.A) : B.grading ᵍ⊗[R] C.grading) *
         (show B.grading ᵍ⊗[R] C.grading from (y : (baseChangeBimodule B C).rightModule.M)) :=
-  (leftAction_val B C (baseChangeBimodule B C) n q b y).symm.trans
+  (leftActionTotal_apply_coe B C (baseChangeBimodule B C).rightModule
+    (baseChangeBimodule B C).leftAction.1 b y).trans
     (baseChangeBimodule_leftAction B C n q b y)
 
-/-- **On homogeneous elements, the comparison of carriers intertwines the two totalized left
-`B`-actions**: the one on the bimodule attached to the regular module of `Bᵒᵖ ⊗_R C`, and the one
-on `{}_B(B ⊗_R C)_C`. -/
+/-- The map `Bᵒᵖ ⊗_R C → B ⊗_R C` commutes with the left actions of `B`, on homogeneous elements. -/
 theorem oppTensorEquiv_leftActionTotal_homogeneous {n q : ℤ} (b : B.grading n)
     (y : (tensorAlgebra B C).A) (hy : y ∈ (tensorAlgebra B C).grading q) :
     oppTensorEquiv B C
@@ -193,8 +147,7 @@ theorem oppTensorEquiv_leftActionTotal_homogeneous {n q : ℤ} (b : B.grading n)
     oppTensorEquiv_mul_oppIncludeLeft B C b y hy, Units.smul_def, smul_smul, ← Units.val_mul,
     Int.units_mul_self, Units.val_one, one_smul]
 
-/-- **The comparison of carriers intertwines the two totalized left `B`-actions**, for an
-arbitrary element of `B` and an arbitrary element of the carrier. -/
+/-- The map `Bᵒᵖ ⊗_R C → B ⊗_R C` commutes with the left actions of `B`. -/
 theorem oppTensorEquiv_leftActionTotal (b : B.A)
     (y : (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule.M) :
     oppTensorEquiv B C
@@ -206,10 +159,11 @@ theorem oppTensorEquiv_leftActionTotal (b : B.A)
   induction b using DirectSum.Decomposition.inductionOn B.grading with
   | zero =>
     simp only [map_zero, LinearMap.zero_apply]
-    rfl
+    exact map_zero (oppTensorEquiv B C)
   | add b b' hb hb' =>
     simp only [map_add, LinearMap.add_apply, hb, hb']
-    rfl
+    exact (LinearMap.add_apply (leftActionTotal B C (baseChangeBimodule B C).rightModule
+      (baseChangeBimodule B C).leftAction.1 b) _ _).symm
   | @homogeneous n b =>
     induction y using DirectSum.Decomposition.inductionOn
         (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule.grading with
@@ -223,10 +177,8 @@ theorem oppTensorEquiv_leftActionTotal (b : B.A)
       exact oppTensorEquiv_leftActionTotal_homogeneous B C b
         (y : (ofTensorModule B C (regularModule (tensorAlgebra B C))).rightModule.M) y.property
 
-/-! ### The base-change bimodule -/
-
-/-- **The regular module of `Bᵒᵖ ⊗_R C`, read as a differential graded `(B, C)`-bimodule, is
-`{}_B(B ⊗_R C)_C`.** -/
+/-- The regular module of `Bᵒᵖ ⊗_R C`, as a differential graded `(B, C)`-bimodule, is
+`{}_B(B ⊗_R C)_C`. -/
 def baseChangeRegularBimoduleIso :
     ofTensorModule B C (DifferentialGradedModule.regularModule (tensorAlgebra B C)) ≅
       baseChangeBimodule B C :=

@@ -2,31 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleLocal/ZariskiToEtale.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.EtaleLocal.Criterion
+public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
+public import Mathlib.AlgebraicGeometry.Sites.Etale
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
 
 /-!
-# Upgrading Zariski locality to étale locality
-
-A property of morphisms of schemes which is Zariski local on the source becomes étale local on the
-source as soon as it is preserved by precomposition with an étale morphism and descends along a
-surjective étale morphism of sources. Dually, a property which is Zariski local on the target,
-stable under base change and preserved by postcomposition with an étale morphism becomes étale
-local on the target, using the same descent along a surjective étale morphism of sources. Together
-with the criterion of Tag 04R2 the two upgrades give
-`AlgebraicGeometry.IsEtaleLocalOnSourceAndTarget`.
+# From Zariski local to étale local properties
 
 ## Main results
 
-* `AlgebraicGeometry.exists_surjective_etale_onto_openImage`: an étale morphism factors as a
-  surjective étale morphism onto its open image followed by the inclusion of that image.
-* `AlgebraicGeometry.isLocalAtSource_etalePrecoverage_of_zariski_of_descent`: the upgrade from
-  Zariski to étale locality on the source.
-* `AlgebraicGeometry.isLocalAtTarget_etalePrecoverage_of_zariski_of_descent`: the upgrade from
-  Zariski to étale locality on the target.
+* `AlgebraicGeometry.exists_surjective_etale_onto_openImage`: an étale morphism is a surjective
+  étale morphism to its open image followed by the inclusion.
+* `AlgebraicGeometry.isLocalAtSource_etalePrecoverage_of_zariski_of_descent`: a criterion for a
+  property that is Zariski local on the source to be étale local on the source.
+* `AlgebraicGeometry.isLocalAtTarget_etalePrecoverage_of_zariski_of_descent`: the same for the
+  target.
 
 ## References
 
@@ -41,15 +36,15 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-/-- An étale morphism factors as a surjective étale morphism onto the open subscheme which is its
-image, followed by the inclusion of that open subscheme. -/
+/-- An étale morphism is a surjective étale morphism to its open image followed by the inclusion of
+the image. -/
 theorem exists_surjective_etale_onto_openImage
     {V X : Scheme.{u}} (g : V ⟶ X) [Etale g] :
     ∃ (O : X.Opens) (gO : V ⟶ O.toScheme),
       (∀ x : X, x ∈ Set.range g.base → x ∈ O) ∧
         Surjective gO ∧ Etale gO ∧ gO ≫ O.ι = g := by
   let O : X.Opens := ⟨Set.range g.base, g.isOpenMap.isOpen_range⟩
-  have hgRange : (⊤ : V.Opens) ≤ g ⁻¹ᵁ O := fun y _ => ⟨y, rfl⟩
+  have hgRange : (⊤ : V.Opens) ≤ g ⁻¹ᵁ O := fun y _ ↦ ⟨y, rfl⟩
   let gO : V ⟶ O.toScheme := V.topIso.inv ≫ g.resLE O ⊤ hgRange
   have hgOι : gO ≫ O.ι = g := by
     change V.topIso.inv ≫ (g.resLE O ⊤ hgRange ≫ O.ι) = g
@@ -60,11 +55,11 @@ theorem exists_surjective_etale_onto_openImage
     infer_instance
   have hsurj : Surjective gO := ⟨fun z ↦ by
     obtain ⟨y, hy⟩ := z.2
-    exact ⟨y, Subtype.ext ((congrArg (fun a : V ⟶ X => a y) hgOι).trans hy)⟩⟩
-  exact ⟨O, gO, fun _ hx => hx, hsurj, hEt, hgOι⟩
+    exact ⟨y, Subtype.ext ((congrArg (fun a : V ⟶ X ↦ a y) hgOι).trans hy)⟩⟩
+  exact ⟨O, gO, fun _ hx ↦ hx, hsurj, hEt, hgOι⟩
 
-/-- Every point of the base of an étale covering sieve is in the open image of a member of the
-covering, which factors through that open image by a surjective étale morphism. -/
+/-- Every point of a scheme with an étale covering lies in the open image of a member of the
+covering. -/
 private theorem exists_surjective_etale_of_mem_etalePrecoverage
     {X : Scheme.{u}} {R : Presieve X} (hR : R ∈ Scheme.etalePrecoverage X) (x : X) :
     ∃ (O : X.Opens) (V : Scheme.{u}) (gO : V ⟶ O.toScheme) (g : V ⟶ X),
@@ -77,9 +72,8 @@ private theorem exists_surjective_etale_of_mem_etalePrecoverage
   obtain ⟨O, gO, hmem, hsurjO, hEtO, hfac⟩ := exists_surjective_etale_onto_openImage (fam j)
   exact ⟨O, _, gO, _, ⟨j⟩, hmem x hj, hsurjO, hEtO, hfac⟩
 
-/-- A property of morphisms of schemes which is Zariski local on the source, is preserved by
-precomposition with an étale morphism and descends along a surjective étale morphism of sources is
-étale local on the source. -/
+/-- Let `P` be Zariski local on the source and preserved by precomposition with étale morphisms. If
+`P (α ≫ k)` implies `P k` for `α` surjective and étale, then `P` is étale local on the source. -/
 theorem isLocalAtSource_etalePrecoverage_of_zariski_of_descent
     (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtSource P]
     (hpre : ∀ {X Y Z : Scheme.{u}} (g : X ⟶ Y) (f : Y ⟶ Z), Etale g → P f → P (g ≫ f))
@@ -103,12 +97,11 @@ theorem isLocalAtSource_etalePrecoverage_of_zariski_of_descent
     exact IsZariskiLocalAtSource.of_iSup_eq_top (P := P) O
       (eq_top_iff.mpr fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxO x⟩) hO
 
-/-- A property of morphisms of schemes which is stable under base change, preserved by
-postcomposition with an étale morphism and descends along a surjective étale morphism of sources
-descends along a surjective étale base change: for a cartesian square `IsPullback p q f g` with `g`
-surjective and étale, `P q` implies `P f`. -/
+/-- Let `P` be preserved by postcomposition with étale morphisms, and let `P (α ≫ k)` imply `P k`
+for `α` surjective and étale. Then a morphism has `P` if its base change along a surjective étale
+morphism has `P`. -/
 private theorem of_isPullback_of_surjective_etale
-    {P : MorphismProperty Scheme.{u}} [P.IsStableUnderBaseChange]
+    {P : MorphismProperty Scheme.{u}}
     (hpost : ∀ {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z), P f → Etale g → P (f ≫ g))
     (hdesc : ∀ {X Y Z : Scheme.{u}} (α : X ⟶ Y) (k : Y ⟶ Z), Surjective α → Etale α →
       P (α ≫ k) → P k)
@@ -122,9 +115,9 @@ private theorem of_isPullback_of_surjective_etale
       (P := (@Etale.{u} : MorphismProperty Scheme.{u})) sq.flip het
   exact hdesc p f hpS hpE (by rw [sq.w]; exact hpost q g hq het)
 
-/-- A property of morphisms of schemes which is Zariski local on the target, stable under base
-change, preserved by postcomposition with an étale morphism and descends along a surjective étale
-morphism of sources is étale local on the target. -/
+/-- Let `P` be Zariski local on the target, stable under base change and preserved by
+postcomposition with étale morphisms. If `P (α ≫ k)` implies `P k` for `α` surjective and étale,
+then `P` is étale local on the target. -/
 theorem isLocalAtTarget_etalePrecoverage_of_zariski_of_descent
     (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget P] [P.IsStableUnderBaseChange]
     (hpost : ∀ {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z), P f → Etale g → P (f ≫ g))
@@ -138,7 +131,7 @@ theorem isLocalAtTarget_etalePrecoverage_of_zariski_of_descent
     exact MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (IsPullback.of_hasPullback f g) hf
   · intro h
-    refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict (P := P) fun y => ?_
+    refine IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict (P := P) fun y ↦ ?_
     obtain ⟨O, V, gO, g, hg, hmem, hsurjO, hEtO, hfac⟩ :=
       exists_surjective_etale_of_mem_etalePrecoverage hR y
     refine ⟨O, hmem, ?_⟩
@@ -155,5 +148,3 @@ theorem isLocalAtTarget_etalePrecoverage_of_zariski_of_descent
     rwa [Scheme.Opens.opensRange_ι] at hres
 
 end AlgebraicGeometry
-
-end

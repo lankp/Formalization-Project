@@ -2,88 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PowerPresentationSequences.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.ShortComplex.Basic
 public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.GradedAlgebraBridge
 public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Presenting symmetric and exterior powers of a sheaf of modules
+# Powers of a cokernel of sheaves of modules
 
-Let `O` be a sheaf of commutative rings on a site and let `M₂ ⟶ M₁ ⟶ M ⟶ 0` be a presentation
-of a sheaf of `O`-modules. Stacks Tag 01CJ asserts that in every degree `n ≥ 1` there are exact
-sequences
-
-* `M₂ ⊗ Sym^{n-1}(M₁) ⟶ Symⁿ(M₁) ⟶ Symⁿ(M) ⟶ 0`,
-* `M₂ ⊗ ⋀^{n-1}(M₁) ⟶ ⋀ⁿ(M₁) ⟶ ⋀ⁿ(M) ⟶ 0`.
-
-This file builds the two maps of those sequences and shows that they compose to zero. The
-symmetric and exterior algebras enter as a sheaf of graded algebras together with a degree-one
-generator satisfying the universal property `SheafOfModules.GradedAlgebra.IsUniversal`, which
-determines them up to a unique isomorphism of graded algebras (`IsUniversal.pieceIso`,
-`IsUniversal.descIsIso`). Both sequences are instances of one construction, differing only in
-the property `P` of the universal property: `SquareZero` for exterior powers,
-`PairwiseCommutes` for symmetric ones. Exactness at the middle term and epimorphy of the second
-map are not proved here.
+Let `M₂ ⟶ M₁ ⟶ M ⟶ 0` be a presentation of a sheaf of modules `M`.
 
 ## Main definitions
 
-* `PresheafOfModules.tensorSheafUnit`: the unit of
-  `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` at the objectwise tensor product of two
-  sheaves of modules.
-* `PresheafOfModules.tensorSheafDesc`: a morphism out of the objectwise tensor product of two
-  presheaves of modules descended to the tensor product of the two sheaves.
-* `SheafOfModules.GradedAlgebra.IsUniversal.descComp`: the homomorphism of graded algebras
-  induced by a morphism `p : M₁ ⟶ M` of sheaves of modules, the unique unital homomorphism out
-  of a universal graded algebra on `M₁` extending `p` followed by a generator of a graded
-  algebra on `M`.
-* `SheafOfModules.GradedAlgebra.generatorMulPresheaf` and
-  `SheafOfModules.GradedAlgebra.generatorMul`: multiplication by a degree-one generator,
-  `M ⊗ A_k ⟶ A_{1+k}`, `s ⊗ y ↦ ι s · y`, on objectwise tensor products and on the tensor
-  product of sheaves.
-* `SheafOfModules.GradedAlgebra.presentationShortComplex`: the resulting three-term complex,
-  with `exteriorPresentationShortComplex` and `symmetricPresentationShortComplex` its two
-  instances.
-
-## Main results
-
-* `SheafOfModules.GradedAlgebra.squareZero_comp` and
-  `SheafOfModules.GradedAlgebra.pairwiseCommutes_comp`: both conditions on a degree-one
-  generator are inherited by its composite with a morphism of sheaves of modules.
-* `SheafOfModules.GradedAlgebra.IsExteriorAlgebra.comp_iso`: an exterior algebra of `N` is an
-  exterior algebra of every sheaf of modules isomorphic to `N`.
-* `PresheafOfModules.tensorSheafDesc_unit` computes the descended morphism on the image of a
-  pure tensor, and `PresheafOfModules.tensorSheaf_hom_ext` says that those images determine a
-  morphism out of a tensor product of sheaves.
-* `SheafOfModules.GradedAlgebra.generatorMul_unit`: the pure-tensor formula for the first map
-  of the sequence.
-* `SheafOfModules.GradedAlgebra.generatorMul_comp_descComp_eq_zero`: the two maps compose to
-  zero as soon as `M₂ ⟶ M₁ ⟶ M` does.
-* `SheafOfModules.GradedAlgebra.presentationShortComplex_X₁`, `_X₂`, `_X₃`, `_g` and
-  `_f_unit` identify the terms and the two maps of the complex.
-* `SheafOfModules.zero_val_app_apply` and `SheafOfModules.comp_val_app_apply` evaluate the zero
-  morphism and a composite of morphisms of sheaves of modules on a local section.
-
-## Implementation notes
-
-The site universes `u`, `v`, the universe `w` of the sheaf of rings and the universe `a` of the
-homogeneous pieces are independent.
-
-`A.mul 1 k` lands in `A.piece (1 + k)`, while indexing by natural numbers gives
-`A.piece ((k + 1 : ℕ) : ℤ)`; these are equal but not definitionally so.
-`presentationShortComplex` therefore takes the target degree `n` and a proof `1 + k = n`, and
-transports along `eqToHom`.
-
-The tensor product of sheaves of modules sheafifies with the sealed
-`DCAG.SheafOfModules.Tensor.sheafification`, so the unit and the hom-equivalence used here are
-those of its adjunction `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`, not Mathlib's
-`PresheafOfModules.sheafificationAdjunction`. The source of the component of its unit is
-`(𝟭 _).obj (tensorObj F.val G.val)`; `tensorSheafUnit` spells it as `tensorObj F.val G.val`, so
-that a pure tensor typechecks against it at the transparency `rw` uses.
+* `SheafOfModules.GradedAlgebra.exteriorPresentationShortComplex`: the complex `M₂ ⊗
+  ⋀^{n-1}(M₁) ⟶ ⋀ⁿ(M₁) ⟶ ⋀ⁿ(M)`.
+* `SheafOfModules.GradedAlgebra.symmetricPresentationShortComplex`: the complex `M₂ ⊗
+  Sym^{n-1}(M₁) ⟶ Symⁿ(M₁) ⟶ Symⁿ(M)`.
 
 ## References
 
@@ -122,11 +59,7 @@ end SheafOfModules
 
 namespace PresheafOfModules
 
-/-! ### Morphisms out of the tensor product of two sheaves of modules
-
-The tensor product of two sheaves of modules is the sheafification of the objectwise tensor
-product of the underlying presheaves, so a morphism out of it is the same thing as a morphism
-out of that presheaf, and is determined by its values on the images of pure tensors. -/
+/-! ### Morphisms out of a tensor product -/
 
 section TensorDesc
 
@@ -189,7 +122,7 @@ end PresheafOfModules
 
 namespace SheafOfModules.GradedAlgebra
 
-/-! ### Transporting a degree-one generator along a morphism of sheaves of modules -/
+/-! ### Composition of a generator with a morphism of sheaves of modules -/
 
 section Generators
 
@@ -227,9 +160,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J
   {M N : SheafOfModules.{a} R} {A B : GradedAlgebra.{t, a} R}
   {P : ∀ B : GradedAlgebra.{t, a} R, (M ⟶ B.piece 1) → Prop} {ι : M ⟶ A.piece 1}
 
-/-- The homomorphism of graded algebras induced by a morphism `p : M ⟶ N` of sheaves of modules:
-the unique unital homomorphism out of a graded algebra universal for `P` on `M` whose
-restriction to the generator is `p` followed by a generator of a graded algebra on `N`. -/
+/-- The homomorphism from the universal graded algebra on `M` to a graded algebra on `N` of a
+morphism `M ⟶ N`. -/
 noncomputable def descComp (hA : IsUniversal P A ι) (p : M ⟶ N) (κ : N ⟶ B.piece 1)
     (hP : P B (p ≫ κ)) : UnitalHom A B :=
   hA.desc B (p ≫ κ) hP
@@ -307,7 +239,7 @@ private theorem generatorMul_comp_unit {X : SheafOfModules.{a} (toRingCat J Osha
 
 end Tensor
 
-/-! ### The complex of Tag 01CJ -/
+/-! ### The complex -/
 
 section Presentation
 
@@ -334,13 +266,11 @@ theorem generatorMul_comp_descComp_eq_zero (hA : IsUniversal Pr A ι) (q : M₂ 
       ((hA.descComp p κ hPr).app 1).val.app U ((q ≫ ι).val.app U s) = 0 := fun U s =>
     congrArg (fun m : M₂ ⟶ B.piece 1 => m.val.app U s) hz
   refine tensorSheaf_hom_ext fun U s y => ?_
-  rw [generatorMul_comp_unit, (hA.descComp p κ hPr).map_mul 1 k U, hz0 U s, map_zero,
-    AddMonoidHom.zero_apply]
-  rfl
+  rw [generatorMul_comp_unit, (hA.descComp p κ hPr).map_mul 1 k U, hz0 U s, map_zero]
+  exact (AddMonoidHom.zero_apply ..)
 
-/-- The three-term complex of Tag 01CJ in degree `n = 1 + k`:
-`M₂ ⊗ A_k ⟶ A_n ⟶ B_n`, where `A` is a graded algebra universal for `Pr` on `M₁` and `B` carries
-a generator `κ` of `M`. -/
+/-- The complex `M₂ ⊗ A_k ⟶ A_n ⟶ B_n` with `n = 1 + k`, for a universal graded algebra `A` on `M₁`
+and a graded algebra `B` with a generator from `M`. -/
 noncomputable def presentationShortComplex (hA : IsUniversal Pr A ι) (q : M₂ ⟶ M₁) (p : M₁ ⟶ M)
     (hPr : Pr B (p ≫ κ)) (hqp : q ≫ p = 0) (k n : ℤ) (hn : 1 + k = n) :
     ShortComplex (SheafOfModules.{a} (toRingCat J Osharp)) where
@@ -383,8 +313,8 @@ theorem presentationShortComplex_g (hA : IsUniversal Pr A ι) (q : M₂ ⟶ M₁
     (hPr : Pr B (p ≫ κ)) (hqp : q ≫ p = 0) (k n : ℤ) (hn : 1 + k = n) :
     (presentationShortComplex hA q p hPr hqp k n hn).g = (hA.descComp p κ hPr).app n := rfl
 
-/-- The first map of the complex of Tag 01CJ on the image of a pure tensor: `s ⊗ y` goes to the
-product of the degree-one image of `s` with `y`, reindexed from degree `1 + k` to degree `n`. -/
+/-- The first map of the complex sends `s ⊗ y` to the product of the image of `s` in degree one with
+`y`. -/
 theorem presentationShortComplex_f_unit (hA : IsUniversal Pr A ι) (q : M₂ ⟶ M₁) (p : M₁ ⟶ M)
     (hPr : Pr B (p ≫ κ)) (hqp : q ≫ p = 0) (k n : ℤ) (hn : 1 + k = n) (U : Cᵒᵖ)
     (s : M₂.val.obj U) (y : (A.piece k).val.obj U) :
@@ -394,15 +324,13 @@ theorem presentationShortComplex_f_unit (hA : IsUniversal Pr A ι) (q : M₂ ⟶
         ((A.mul 1 k).app U (ι.val.app U (q.val.app U s)) y) :=
   generatorMul_comp_unit (q ≫ ι) k (eqToHom (congrArg A.piece hn)) U s y
 
-/-- The exterior half of the complex of Tag 01CJ:
-`M₂ ⊗ ⋀^k(M₁) ⟶ ⋀ⁿ(M₁) ⟶ ⋀ⁿ(M)` for `n = 1 + k`. -/
+/-- The complex `M₂ ⊗ ⋀^k(M₁) ⟶ ⋀ⁿ(M₁) ⟶ ⋀ⁿ(M)` with `n = 1 + k`. -/
 noncomputable abbrev exteriorPresentationShortComplex (hA : IsExteriorAlgebra A ι)
     (hκ : SquareZero κ) (q : M₂ ⟶ M₁) (p : M₁ ⟶ M) (hqp : q ≫ p = 0) (k n : ℤ)
     (hn : 1 + k = n) : ShortComplex (SheafOfModules.{a} (toRingCat J Osharp)) :=
   presentationShortComplex hA.isUniversal q p (squareZero_comp p hκ) hqp k n hn
 
-/-- The symmetric half of the complex of Tag 01CJ:
-`M₂ ⊗ Sym^k(M₁) ⟶ Symⁿ(M₁) ⟶ Symⁿ(M)` for `n = 1 + k`. -/
+/-- The complex `M₂ ⊗ Sym^k(M₁) ⟶ Symⁿ(M₁) ⟶ Symⁿ(M)` with `n = 1 + k`. -/
 noncomputable abbrev symmetricPresentationShortComplex (hA : IsSymmetricAlgebra A ι)
     (hκ : PairwiseCommutes κ) (q : M₂ ⟶ M₁) (p : M₁ ⟶ M) (hqp : q ≫ p = 0) (k n : ℤ)
     (hn : 1 + k = n) : ShortComplex (SheafOfModules.{a} (toRingCat J Osharp)) :=

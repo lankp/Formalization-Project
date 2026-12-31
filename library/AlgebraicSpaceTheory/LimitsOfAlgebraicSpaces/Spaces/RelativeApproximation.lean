@@ -1,119 +1,64 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/RelativeApproximation.lean
+StacksFrontier/AlgebraicGeometry/Spaces/RelativeApproximation.lean and
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/RelativeApproximationOfSmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; merged and revised.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Unique
-public import Mathlib.CategoryTheory.Filtered.Final
-public import Mathlib.CategoryTheory.Limits.Comma
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.AbsolutelyQuasiSeparatedAffine
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.LimitPreservingOfFinitePresentation
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.RelativeLimitApproximation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.NoetherianApproximation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SeparatedDescent
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.AffineLimitExistence
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.NoetherianApproximation
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartRespectsIso
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedPermanence
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.UniversallyClosed
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+import SchemeTheory.LimitsOfSchemes.FiniteTypeApproximation.MapToFiniteType
 
 /-!
-# Relative approximation for morphisms of algebraic spaces
+# Approximation of a morphism of algebraic spaces by morphisms of finite type over `ℤ`
 
-A morphism `f : X ⟶ Y` of quasi-compact and quasi-separated algebraic spaces over `Spec ℤ` is
-the inverse limit of a directed inverse system of *morphisms* `f_i : X_i ⟶ Y_i` in which both
-families of transition morphisms are affine and every `X_i` and every `Y_i` is quasi-separated
-and of finite type over `Spec ℤ`. This is Stacks 0GS3, proved as
-`AlgebraicGeometry.Space.hasRelativeApproximation_of_isQuasiCompactSpace`; the system is produced
-by aligning an approximation of `X` with an approximation of `Y`, and this file builds that
-alignment.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces over `Spec ℤ`, where `X = lim X_i` and
+`Y = lim Y_j` are directed limits of quasi-separated algebraic spaces of finite type over `Spec ℤ`
+with affine transition morphisms.  Then `f` is the limit of a system of morphisms `X_i ⟶ Y_j`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.RelativeApproximation` is the conclusion of the proposition as data:
-  a directed set, an inverse system of *arrows* of algebraic spaces over it whose transition
-  morphisms are affine on the source side and on the target side, whose sources and targets are
-  all quasi-separated and of finite type over `Spec ℤ`, and a limiting cone whose vertex is the
-  given morphism.
-* `AlgebraicGeometry.Space.HasRelativeApproximation` is the corresponding proposition,
-  `Nonempty` of the above.
-* `AlgebraicGeometry.Space.HasSmallNoetherianApproximation` is the conclusion of Stacks 07SU
-  with the size of the index set retained: a `AlgebraicGeometry.Space.NoetherianApproximation`
-  whose index set is small for the site.
-* `AlgebraicGeometry.Space.CLOConstructionOutput` is the hypothesis
-  `AlgebraicGeometry.Space.hasSmallNoetherianApproximation_of_cloConstructionOutput` carries,
-  verbatim the hypothesis `hCLO` of
-  `AlgebraicGeometry.Space.hasNoetherianApproximation_of_isomorphicPresentation_limit`. See the
-  implementation notes.
+* `AlgebraicGeometry.Space.HasSmallNoetherianApproximation`: a space is such a limit, with an index
+  set that is small for the site.
+* `AlgebraicGeometry.Space.RelativeApproximation`: a morphism as the limit of such a system.
+
+## Main results
+
+* `AlgebraicGeometry.Space.hasRelativeApproximation_of_hasSmallNoetherianApproximation`
 
 ## Implementation notes
 
-*The index set of the relative system.* An index is a triple consisting of a stage `a` of the
-approximation of `X`, a stage `b` of the approximation of `Y`, and a morphism `X_a ⟶ Y_b`
-compatible with `f` and the two projections; one triple refines another when both of its stages
-are later and the two morphisms agree over the transition morphisms. Such a triple exists over
-every stage `b`, and any two triples are refined by a third, so the triples form a nonempty
-directed set; this is where the whole content of the proposition lies. Because a morphism of
-presheaves on the big fppf site of `S` lives one universe above the values of the presheaves,
-the index set of the relative system lies in `Type (u + 1)` while the index sets of the two
-approximations lie in `Type u`.
-
-*Why the two approximations can be aligned.* The existence of the triple over a stage `b`, and
-the refinement of two triples by a third, are the two halves of Stacks 0CP4: the structure
-morphism `Y_b ⟶ Spec ℤ` is locally of finite presentation, being locally of finite type over
-the Noetherian base `Spec ℤ`, so a morphism `X ⟶ Y_b` out of the limit is already defined over
-a stage `X_a`, and two morphisms `X_a ⟶ Y_b` which agree over `X` agree after one transition
-morphism. These are
-`AlgebraicGeometry.Space.exists_stage_map_of_relativelyLimitPreserving` and
-`AlgebraicGeometry.Space.exists_stage_eq_of_relativelyLimitPreserving`.
-
-*The limit.* The projections from the set of triples to the two index sets are initial, so a
-limiting cone for either approximation stays limiting after restriction along them; the arrow
-category is a comma category of two identity functors, and limits in it are detected by the two
-projections to the ambient category, so the restricted cones assemble to a limiting cone with
-vertex `f`.
-
-*The hypothesis carried.* Absolute Noetherian approximation for algebraic spaces, Stacks 07SU,
-is proved in this development, over `Spec ℤ`, as
-`AlgebraicGeometry.Space.hasNoetherianApproximation_of_isQuasiCompactSpace`; its conclusion does
-not record the size of the index set. The hypothesis carried here is the output of the
-Conrad–Lieblich–Olsson construction *with* that size recorded, the hypothesis `hCLO` of
-`AlgebraicGeometry.Space.hasNoetherianApproximation_of_isomorphicPresentation_limit`. That same
-hypothesis, named `AlgebraicGeometry.Space.CLOConstructionOutput`, is what
-`AlgebraicGeometry.Space.hasSmallNoetherianApproximation_of_cloConstructionOutput` carries, and
-nothing further is assumed. It is quantified over its own algebraic space, so one instance of it
-serves both `X` and `Y`.
-
-*Why the approximation is rebuilt from the construction's output rather than taken from the
-library's Stacks 07SU.* Both halves of Stacks 0CP4 used above require the index set of the system
-to be small for the site, below the cofinality of `AlgebraicGeometry.BigFppfSite.cutoff`; that
-bound is an antecedent of `AlgebraicGeometry.Space.QcqsLimitSquare` and traces back to Stacks
-07SF, by which a limit of such a system is recognized as an algebraic space at all. The
-construction's output supplies the bound, but
-`AlgebraicGeometry.Space.HasNoetherianApproximation`, the conclusion of the library's Stacks 07SU,
-does not record it. Since
-`AlgebraicGeometry.Space.NoetherianApproximation.ofIso` leaves the index set alone, the bound
-survives the passage from the system's limit to the given space, and
-`AlgebraicGeometry.Space.hasSmallNoetherianApproximation_of_cloConstructionOutput` records the
-conclusion of Stacks 07SU with the bound retained.
-
-*Finite type over `Spec ℤ`.* As in `AlgebraicGeometry.Space.NoetherianApproximation`, a stage is
-viewed over the terminal scheme with `AlgebraicGeometry.Space.viewOverIntegers` and the
-condition is `AlgebraicGeometry.Space.IsFiniteType` of the resulting structure morphism. Over
-the terminal base that view is isomorphic to the identity, since the structure morphism of the
-terminal scheme is its own identity; the isomorphism is what turns the finite-type condition on
-a stage into local finite presentation of its structure morphism and into quasi-compactness of
-the stage itself.
+The system is indexed by the morphisms `X_i ⟶ Y_j` that are compatible with `f`, ordered by their
+squares with the transition morphisms.  By Stacks 0CP4 they form a directed set, and each `X_i` and
+each `Y_j` is refined by one of them.  A morphism of presheaves lives in `Type (u + 1)`, and so does
+the index set.
 
 ## References
 
 * [Stacks Project, Tag 0GS3](https://stacks.math.columbia.edu/tag/0GS3)
 * [Stacks Project, Tag 07SU](https://stacks.math.columbia.edu/tag/07SU)
 * [Stacks Project, Tag 0CP4](https://stacks.math.columbia.edu/tag/0CP4)
-* [Stacks Project, Tag 002R](https://stacks.math.columbia.edu/tag/002R)
 -/
 
 @[expose] public section
@@ -124,179 +69,92 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### Relocalization along the identity -/
-
-/-- Restriction of presheaves along the identity of the base is the identity functor: the
-functor `CategoryTheory.Over.map` of an identity is isomorphic to the identity. -/
-private noncomputable def relocalizeRestrictIdIso {C : Type (u + 1)} [Category.{u} C] (U : C) :
-    OverShriek.relocalizeRestrict (𝟙 U) ≅ 𝟭 ((Over U)ᵒᵖ ⥤ Type u) :=
-  (Functor.whiskeringLeft (Over U)ᵒᵖ (Over U)ᵒᵖ (Type u)).mapIso
-    (NatIso.op (Over.mapId U)).symm
-
-/-- Relocalization along the identity of the base is the identity functor: it is left adjoint
-to restriction along the identity, which is the identity functor, and a left adjoint of the
-identity functor is the identity functor. -/
-private noncomputable def relocalizeIdIso {C : Type (u + 1)} [Category.{u} C] (U : C) :
-    OverShriek.relocalizePresheafFunctor (𝟙 U) ≅ 𝟭 ((Over U)ᵒᵖ ⥤ Type u) :=
-  Adjunction.leftAdjointUniq (OverShriek.relocalizeAdjunction (𝟙 U))
-    (Adjunction.id.ofNatIsoRight (relocalizeRestrictIdIso U).symm)
+/-! ### The spaces of finite type over `Spec ℤ` -/
 
 section Terminal
 
-variable (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
+variable (B : BigFppfSite.{u})
 
-/-- The structure morphism of the terminal scheme is its identity. -/
-private theorem integersMap_terminal_eq_id :
-    integersMap B (⊤_ Scheme.{u}) hZ hZ = 𝟙 (B.obj hZ) := by
-  ext
-  exact terminal.hom_ext _ _
-
-/-- **The view over `Spec ℤ` of a presheaf already over `Spec ℤ` is that presheaf.** The view is
-relocalization along the structure morphism of the base, which over the terminal scheme is the
-identity. -/
+/-- The view over `Spec ℤ` of a presheaf on the site over `Spec ℤ` is that presheaf. -/
 private noncomputable def viewOverIntegersTerminalIso
-    (F : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) :
-    viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F ≅ F :=
-  eqToIso (congrArg (fun m => (OverShriek.relocalizePresheafFunctor m).obj F)
-      (integersMap_terminal_eq_id B hZ)) ≪≫ (relocalizeIdIso (B.obj hZ)).app F
+    (F : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :
+    viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F ≅ F :=
+  have h : integersMap B (⊤_ Scheme.{u}) B.contains_terminal = 𝟙 (B.obj B.contains_terminal) :=
+    ObjectProperty.hom_ext _ (terminal.hom_ext _ _)
+  let e : OverShriek.relocalizeRestrict (𝟙 (B.obj B.contains_terminal)) ≅ 𝟭
+    ((Over (B.obj B.contains_terminal))ᵒᵖ ⥤ Type u) :=
+    (Functor.whiskeringLeft _ _ _).mapIso (NatIso.op (Over.mapId (B.obj B.contains_terminal))).symm
+  eqToIso (congrArg (fun m ↦ (OverShriek.relocalizePresheafFunctor m).obj F) h) ≪≫
+    (Adjunction.leftAdjointUniq (OverShriek.relocalizeAdjunction (𝟙 (B.obj B.contains_terminal)))
+      (Adjunction.id.ofNatIsoRight e.symm)).app F
 
-/-! ### The terminal presheaf over `Spec ℤ` -/
+/-- The presheaf represented by `Spec ℤ` is terminal. -/
+private noncomputable def yonedaTerminalIso :
+    yoneda.obj (Over.mk (𝟙 (B.obj B.contains_terminal))) ≅ ⊤_
+      ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) :=
+  ((Over.mkIdTerminal (X := B.obj B.contains_terminal)).isTerminalObj yoneda _).uniqueUpToIso
+    terminalIsTerminal
 
-/-- The presheaf represented by the identity of the base is terminal: the identity is a terminal
-object of the slice category, and the Yoneda embedding preserves terminal objects. -/
-private noncomputable def terminalObjIso (S : Scheme.{u}) (hS : B.Contains S) :
-    yoneda.obj (Over.mk (𝟙 (B.obj hS))) ≅ ⊤_ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  ((Over.mkIdTerminal (X := B.obj hS)).isTerminalObj yoneda _).uniqueUpToIso terminalIsTerminal
-
-/-- The terminal scheme is affine: it is isomorphic to the spectrum of the integers. -/
-private theorem isAffine_terminalScheme : IsAffine (⊤_ Scheme.{u}) :=
-  IsAffine.of_isIso (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).inv
-
-/-- The terminal scheme is locally Noetherian: the integers form a Noetherian ring. -/
-private theorem isLocallyNoetherian_terminalScheme : IsLocallyNoetherian (⊤_ Scheme.{u}) := by
-  have e : (⊤_ Scheme.{u}) ≅ Spec (CommRingCat.of (ULift.{u} ℤ)) :=
-    (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).symm
-  have : IsNoetherianRing (ULift.{u} ℤ) :=
-    isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
-  exact LocallyOfFiniteType.isLocallyNoetherian e.hom
-
-/-- The terminal presheaf on the big fppf site of `Spec ℤ` is a quasi-compact algebraic space:
-it is represented by the identity of the base, whose underlying scheme is affine. -/
-private theorem isQuasiCompactSpace_terminalPresheaf :
-    IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ
-      (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)) :=
-  isQuasiCompactSpace_of_iso B _ hZ (terminalObjIso B (⊤_ Scheme.{u}) hZ)
-    (isQuasiCompactSpace_yoneda_of_isAffine B _ hZ (Over.mk (𝟙 (B.obj hZ)))
-      isAffine_terminalScheme)
-
-/-- An isomorphism of presheaves on the big fppf site has every relative morphism property
-pulled back from a property of schemes which contains the identities and respects
-isomorphisms. -/
-private theorem presheaf_inverseImage_of_isIso (S : Scheme.{u}) (hS : B.Contains S)
-    (P : MorphismProperty Scheme.{u}) [P.ContainsIdentities] [P.RespectsIso]
-    {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ G) [IsIso e] :
-    (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf e :=
-  presheaf_of_isIso B S hS (MorphismProperty.RespectsIso.inverseImage _ _)
-    (fun U => by
-      simpa using MorphismProperty.id_mem P ((BigFppfOver.toScheme B S hS).obj U)) e
-
-/-- The terminal presheaf on the big fppf site of `Spec ℤ` is locally Noetherian in the
-étale-local sense of Stacks 03E6: it is represented by the identity of the base, whose
-underlying scheme is the terminal scheme. -/
-private theorem hasEtaleLocalProperty_isLocallyNoetherian_terminalPresheaf :
-    HasEtaleLocalProperty B (⊤_ Scheme.{u}) hZ
-      (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u))
-      (fun T : Scheme.{u} => IsLocallyNoetherian T) := by
-  have _ : MorphismProperty.ContainsIdentities
-      (@Surjective.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsMultiplicative.toContainsIdentities
-  have _ : MorphismProperty.RespectsIso
-      (@Surjective.{u} : MorphismProperty Scheme.{u}) :=
+/-- The terminal presheaf is locally Noetherian, as `ℤ` is a Noetherian ring. -/
+private theorem isLocallyNoetherian_terminalPresheaf :
+    HasEtaleLocalProperty B (⊤_ Scheme.{u}) B.contains_terminal
+      (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u))
+      (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) := by
+  have key (P : MorphismProperty Scheme.{u}) [P.IsMultiplicative] [P.RespectsIso] :
+      (P.inverseImage (BigFppfOver.toScheme B _ B.contains_terminal)).presheaf
+      (yonedaTerminalIso B).hom :=
+    presheaf_of_isIso B _ B.contains_terminal (MorphismProperty.RespectsIso.inverseImage _ _)
+      (fun U ↦ by simpa using P.id_mem ((BigFppfOver.toScheme B _ B.contains_terminal).obj U)) _
+  have : MorphismProperty.RespectsIso (@Etale.{u}) :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have _ : MorphismProperty.ContainsIdentities
-      (@Etale.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsMultiplicative.toContainsIdentities
-  have _ : MorphismProperty.RespectsIso
-      (@Etale.{u} : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  exact ⟨Over.mk (𝟙 (B.obj hZ)), (terminalObjIso B (⊤_ Scheme.{u}) hZ).hom,
-    presheaf_inverseImage_of_isIso B (⊤_ Scheme.{u}) hZ _ _,
-    presheaf_inverseImage_of_isIso B (⊤_ Scheme.{u}) hZ _ _,
-    isLocallyNoetherian_terminalScheme⟩
+  exact ⟨Over.mk (𝟙 (B.obj B.contains_terminal)), _, key @Surjective, key @Etale,
+    isLocallyNoetherian_terminal⟩
 
-/-! ### Consequences of finite type over `Spec ℤ` -/
+variable {B} {F : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
 
-variable {F : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
-
-/-- An algebraic space of finite type over `Spec ℤ` is quasi-compact: the structure morphism is
-quasi-compact, and the base change of it along the identity of the terminal presheaf, which is
-quasi-compact, is the space itself. -/
+/-- An algebraic space of finite type over `Spec ℤ` is quasi-compact. -/
 private theorem isQuasiCompactSpace_of_isFiniteTypeOverIntegers
-    (h : IsFiniteType B (⊤_ Scheme.{u}) hZ
-      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F))) :
-    IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ F := by
-  have hpb := h.2 (⊤_ ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u))
-    (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) hZ)
-    (isQuasiCompactSpace_terminalPresheaf B hZ) (𝟙 _)
-  exact isQuasiCompactSpace_of_iso B _ hZ (viewOverIntegersTerminalIso B hZ F)
-    (isQuasiCompactSpace_of_iso B _ hZ (asIso (pullback.snd (𝟙 _) _)) hpb)
+    (h : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal
+      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F))) :
+    IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal F := by
+  have hT : IsAffine (⊤_ Scheme.{u}) :=
+    IsAffine.of_isIso (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).inv
+  exact isQuasiCompactSpace_of_iso B _ B.contains_terminal (viewOverIntegersTerminalIso B F)
+    (isQuasiCompactSpace_of_iso B _ B.contains_terminal (asIso (pullback.snd (𝟙 _) _))
+      (h.2 _ (isAlgebraicSpace_terminal B _ B.contains_terminal)
+        (isQuasiCompactSpace_of_iso B _ B.contains_terminal
+        (yonedaTerminalIso B) (isQuasiCompactSpace_yoneda_of_isAffine B _ B.contains_terminal _ hT))
+          (𝟙 _)))
 
-/-- The structure morphism of an algebraic space of finite type over `Spec ℤ` is locally of
-finite presentation: it is locally of finite type, and the terminal presheaf over `Spec ℤ` is
-locally Noetherian, so Stacks 06G4 applies. -/
-private theorem isLocallyOfFinitePresentation_terminal_of_isFiniteTypeOverIntegers
-    (hF : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ F)
-    (h : IsFiniteType B (⊤_ Scheme.{u}) hZ
-      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ F))) :
-    IsLocallyOfFinitePresentation B (⊤_ Scheme.{u}) hZ (terminal.from F) :=
-  isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B (⊤_ Scheme.{u}) hZ hF
-    (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) hZ) (terminal.from F)
-    (hasEtaleLocalProperty_isLocallyNoetherian_terminalPresheaf B hZ)
-    ((isLocallyOfFiniteType_terminal_iff_of_iso B _ hZ
-      (viewOverIntegersTerminalIso B hZ F)).mp h.1)
+/-- An algebraic space of finite type over `Spec ℤ` is locally of finite presentation over
+`Spec ℤ`. -/
+private theorem isLocallyOfFinitePresentation_of_isFiniteTypeOverIntegers
+    (hF : IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal F)
+    (h : IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal
+      (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal F))) :
+    IsLocallyOfFinitePresentation B (⊤_ Scheme.{u}) B.contains_terminal (terminal.from F) :=
+  isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B _ B.contains_terminal hF
+    (isAlgebraicSpace_terminal B _ B.contains_terminal) (terminal.from F)
+      (isLocallyNoetherian_terminalPresheaf B)
+    ((isLocallyOfFiniteType_terminal_iff_of_iso B _ B.contains_terminal
+      (viewOverIntegersTerminalIso B F)).mp h.1)
 
 end Terminal
 
-/-! ### The hypothesis of absolute Noetherian approximation -/
+/-! ### Approximations -/
 
-/-- **The conclusion of Stacks 07SU, in the form its consumers need.** A presheaf on the big
-fppf site of `S` *has a small Noetherian approximation* when it has a
-`AlgebraicGeometry.Space.NoetherianApproximation` whose index set is below the cofinality of the
-size cutoff of the site.
-
-Stacks 07SU asserts that every quasi-compact quasi-separated algebraic space over `Spec ℤ` has
-one; the system it produces is indexed by a set of that size, which is the size the descent
-results for such systems are stated for. That assertion is not proved in this development, and
-a client carries this proposition as a hypothesis. -/
+/-- The presheaf `X` is the limit of a directed system of quasi-separated algebraic spaces of finite
+type over `Spec ℤ` with affine transition morphisms, whose index set is small for the site. -/
 abbrev HasSmallNoetherianApproximation (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hS : B.Contains S)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : Prop :=
-  ∃ A : NoetherianApproximation B S hS hZ X, #A.I < B.cutoff.ord.cof
+  ∃ A : NoetherianApproximation B S hS X, #A.I < B.cutoff.ord.cof
 
-/-- The opposite of a small index set is small: the two are in bijection. -/
-private theorem mk_op_lt (B : BigFppfSite.{u}) {I : Type u} (h : #I < B.cutoff.ord.cof) :
-    #Iᵒᵖ < B.cutoff.ord.cof := by
-  rw [Cardinal.mk_congr (show Iᵒᵖ ≃ I from ⟨unop, op, fun _ => rfl, fun _ => rfl⟩)]
-  exact h
-
-/-- The morphism types of the opposite of a preorder are subsingletons, hence small for the
-site. -/
-private theorem mk_hom_op_lt (B : BigFppfSite.{u}) {I : Type u} [Preorder I] (a b : Iᵒᵖ) :
-    #(a ⟶ b) < B.cutoff.ord.cof :=
-  (Cardinal.le_one_iff_subsingleton.mpr inferInstance).trans_lt
-    (Cardinal.one_lt_aleph0.trans B.aleph0_lt_cutoff_cof)
-
-/-! ### The conclusion of relative approximation -/
-
-/-- A *relative approximation* of a morphism `f : X ⟶ Y` of presheaves on the big fppf site of
-`Spec ℤ`: a nonempty directed set `I`, an inverse system of arrows of algebraic spaces indexed
-by `I` whose transition morphisms are affine on both sides and whose sources and targets are
-quasi-separated and of finite type over `Spec ℤ`, and an identification of `f` with the limit
-of that system in the arrow category.
-
-This is the conclusion of Stacks 0GS3. -/
-structure RelativeApproximation (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) where
+/-- An approximation of a morphism `f : X ⟶ Y` over `Spec ℤ`: a directed system of morphisms of
+quasi-separated algebraic spaces of finite type over `Spec ℤ`, with affine transition morphisms on
+both sides, whose limit is `f`. -/
+structure RelativeApproximation (B : BigFppfSite.{u})
+    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) where
   /-- The directed set indexing the system. -/
   I : Type (u + 1)
   /-- Its order. -/
@@ -307,437 +165,235 @@ structure RelativeApproximation (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Sch
   [isDirected : IsDirected I (· ≤ ·)]
   /-- The inverse system of morphisms, a functor into the arrow category out of the opposite of
   the index set. -/
-  diagram : Iᵒᵖ ⥤ Arrow ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)
+  diagram : Iᵒᵖ ⥤ Arrow ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u)
   /-- The source of every stage is an algebraic space over `Spec ℤ`. -/
   isAlgebraicSpace_left (j : Iᵒᵖ) :
-    IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (diagram.obj j).left
+    IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).left
   /-- The target of every stage is an algebraic space over `Spec ℤ`. -/
   isAlgebraicSpace_right (j : Iᵒᵖ) :
-    IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (diagram.obj j).right
+    IsAlgebraicSpace B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).right
   /-- The transition morphisms of the sources are affine. -/
   isAffineHom_left {j j' : Iᵒᵖ} (g : j ⟶ j') :
-    IsAffineHom B (⊤_ Scheme.{u}) hZ (diagram.map g).left
+    IsAffineHom B (⊤_ Scheme.{u}) B.contains_terminal (diagram.map g).left
   /-- The transition morphisms of the targets are affine. -/
   isAffineHom_right {j j' : Iᵒᵖ} (g : j ⟶ j') :
-    IsAffineHom B (⊤_ Scheme.{u}) hZ (diagram.map g).right
+    IsAffineHom B (⊤_ Scheme.{u}) B.contains_terminal (diagram.map g).right
   /-- The source of every stage is quasi-separated. -/
   isAbsolutelyQuasiSeparated_left (j : Iᵒᵖ) :
-    IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j).left
+    IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).left
   /-- The target of every stage is quasi-separated. -/
   isAbsolutelyQuasiSeparated_right (j : Iᵒᵖ) :
-    IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j).right
+    IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).right
   /-- The source of every stage is of finite type over `Spec ℤ`. -/
   isFiniteTypeOverIntegers_left (j : Iᵒᵖ) :
-    IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from
-      (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j).left))
+    IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal (terminal.from
+      (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).left))
   /-- The target of every stage is of finite type over `Spec ℤ`. -/
   isFiniteTypeOverIntegers_right (j : Iᵒᵖ) :
-    IsFiniteType B (⊤_ Scheme.{u}) hZ (terminal.from
-      (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j).right))
+    IsFiniteType B (⊤_ Scheme.{u}) B.contains_terminal (terminal.from
+      (viewOverIntegers B (⊤_ Scheme.{u}) B.contains_terminal (diagram.obj j).right))
   /-- The projections from `f` to the stages, a cone in the arrow category. -/
   π : (Functor.const Iᵒᵖ).obj (Arrow.mk f) ⟶ diagram
   /-- They exhibit `f` as the limit of the system. -/
   isLimit : IsLimit (Cone.mk (Arrow.mk f) π)
 
-/-- **The conclusion of Stacks 0GS3.** A morphism of presheaves on the big fppf site of
-`Spec ℤ` *has a relative approximation* when it is the limit of a directed inverse system of
-morphisms of algebraic spaces with affine transition morphisms on both sides whose sources and
-targets are quasi-separated and of finite type over `Spec ℤ`. -/
-abbrev HasRelativeApproximation (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) : Prop :=
-  Nonempty (RelativeApproximation B hZ f)
+/-- The morphism `f` has a relative approximation. -/
+abbrev HasRelativeApproximation (B : BigFppfSite.{u})
+    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) : Prop :=
+  Nonempty (RelativeApproximation B f)
 
-/-! ### Approximations with the index set bundled -/
+/-! ### The system of a morphism -/
 
-/-- An approximation of `X` by quasi-separated algebraic spaces of finite type over `Spec ℤ`
-with affine transition morphisms, over a directed index set, carrying alongside the two
-consequences of the finite-type condition and the limits in the site of its base changes along
-affine points, which is what the descent results of Stacks 0CP4 consume. -/
-private structure StageSystem (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) where
-  /-- The directed set indexing the system. -/
-  I : Type u
-  /-- Its order. -/
-  [preorder : Preorder I]
-  /-- A directed set is nonempty. -/
-  [nonempty : Nonempty I]
-  /-- A directed set is directed. -/
-  [isDirected : IsDirected I (· ≤ ·)]
-  /-- The inverse system. -/
-  diagram : Iᵒᵖ ⥤ (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u
-  /-- Every stage is an algebraic space over `Spec ℤ`. -/
-  isAlgebraicSpace (j : Iᵒᵖ) : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (diagram.obj j)
-  /-- Every stage is quasi-compact. -/
-  isQuasiCompactSpace (j : Iᵒᵖ) : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ (diagram.obj j)
-  /-- Every stage is quasi-separated. -/
-  isAbsolutelyQuasiSeparated (j : Iᵒᵖ) :
-    IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j)
-  /-- The transition morphisms are affine. -/
-  isAffineHom_map {j j' : Iᵒᵖ} (g : j ⟶ j') : IsAffineHom B (⊤_ Scheme.{u}) hZ (diagram.map g)
-  /-- Every stage is of finite type over `Spec ℤ`. -/
-  isFiniteTypeOverIntegers (j : Iᵒᵖ) : IsFiniteType B (⊤_ Scheme.{u}) hZ
-    (terminal.from (viewOverIntegers B (⊤_ Scheme.{u}) hZ hZ (diagram.obj j)))
-  /-- The structure morphism of every stage is locally of finite presentation. -/
-  finitePresentation (j : Iᵒᵖ) :
-    IsLocallyOfFinitePresentation B (⊤_ Scheme.{u}) hZ (terminal.from (diagram.obj j))
-  /-- The projections from `X` to the stages. -/
-  π : (Functor.const Iᵒᵖ).obj X ⟶ diagram
-  /-- They exhibit `X` as the limit of the system. -/
-  isLimit : IsLimit (Cone.mk X π)
-  /-- The limits of its base changes along affine points lie in the site, as the descent
-  results require. -/
-  siteContainsBaseChangeLimits : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) hZ diagram
+attribute [local instance] NoetherianApproximation.preorder NoetherianApproximation.nonempty
+  NoetherianApproximation.isDirected
 
-attribute [instance] StageSystem.preorder StageSystem.nonempty StageSystem.isDirected
+section System
 
-/-- A small Noetherian approximation, repackaged with the two consequences of the finite-type
-condition supplied by the lemmas above. -/
-private noncomputable def stageSystem (B : BigFppfSite.{u}) (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
-    (A : NoetherianApproximation B (⊤_ Scheme.{u}) hZ hZ X)
-    (hA : #A.I < B.cutoff.ord.cof) :
-    StageSystem B hZ X :=
-  letI := A.preorder
-  letI := A.nonempty
-  letI := A.isDirected
-  { I := A.I
-    diagram := A.diagram
-    isAlgebraicSpace := A.isAlgebraicSpace
-    isQuasiCompactSpace := fun j =>
-      isQuasiCompactSpace_of_isFiniteTypeOverIntegers B hZ (A.isFiniteTypeOverIntegers j)
-    isAbsolutelyQuasiSeparated := A.isAbsolutelyQuasiSeparated
-    isAffineHom_map := A.isAffineHom_map
-    isFiniteTypeOverIntegers := A.isFiniteTypeOverIntegers
-    finitePresentation := fun j =>
-      isLocallyOfFinitePresentation_terminal_of_isFiniteTypeOverIntegers B hZ
-        (A.isAlgebraicSpace j) (A.isFiniteTypeOverIntegers j)
-    π := A.π
-    isLimit := A.isLimit
-    siteContainsBaseChangeLimits := IsSiteSmall.siteContainsBaseChangeLimits B _ hZ A.diagram
-      (IsSiteSmall.of_lt_cof (mk_op_lt B hA) (mk_hom_op_lt B)) }
+variable {B : BigFppfSite.{u}}
+  {X Y : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
+  (P : NoetherianApproximation B (⊤_ Scheme.{u}) B.contains_terminal X)
+  (Q : NoetherianApproximation B (⊤_ Scheme.{u}) B.contains_terminal Y)
 
-/-! ### Aligning two approximations -/
+/-- Let `X = lim P_i` and `Y = lim Q_j`.  A morphism `P_i ⟶ Q_j` that is compatible with
+`f : X ⟶ Y`. -/
+private structure CompatibleHom where
+  /-- The index `i`. -/
+  source : P.I
+  /-- The index `j`. -/
+  target : Q.I
+  /-- The morphism `P_i ⟶ Q_j`. -/
+  hom : P.diagram.obj (op source) ⟶ Q.diagram.obj (op target)
+  /-- The square with `f` commutes. -/
+  w : P.π.app (op source) ≫ hom = f ≫ Q.π.app (op target)
 
-section Compatible
+variable {f P Q}
 
-variable {B : BigFppfSite.{u}} {hZ : B.Contains (⊤_ Scheme.{u})}
-  {X Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
+namespace CompatibleHom
 
-/-- The projections of a stage system are compatible with its transition morphisms. -/
-private theorem StageSystem.π_app_map {B : BigFppfSite.{u}} {hZ : B.Contains (⊤_ Scheme.{u})}
-    {X : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u} (S : StageSystem B hZ X)
-    {i j : S.Iᵒᵖ} (h : i ⟶ j) : S.π.app i ≫ S.diagram.map h = S.π.app j :=
-  (Cone.mk X S.π).w h
+/-- A morphism `P_i' ⟶ Q_j'` is above `P_i ⟶ Q_j` if `i ≤ i'`, `j ≤ j'` and the square of the
+transition morphisms commutes. -/
+private instance : Preorder (CompatibleHom f P Q) where
+  le a b := ∃ (h : a.source ≤ b.source) (h' : a.target ≤ b.target),
+    P.diagram.map (homOfLE h).op ≫ a.hom = b.hom ≫ Q.diagram.map (homOfLE h').op
+  le_refl a := ⟨le_rfl, le_rfl, by simp⟩
+  le_trans a b c := fun ⟨h₁, h₁', h⟩ ⟨h₂, h₂', h'⟩ ↦ ⟨h₁.trans h₂, h₁'.trans h₂', by
+    rw [← homOfLE_comp h₁ h₂, ← homOfLE_comp h₁' h₂', op_comp, op_comp, Functor.map_comp,
+      Functor.map_comp, Category.assoc, h, reassoc_of% h']⟩
 
-/-- **Stacks 0CP4, the surjectivity half, over a stage of the target.** Over every stage `Y_j`
-of an approximation of `Y`, the composite of `f` with the projection to `Y_j` factors through
-some stage of an approximation of `X`: the structure morphism of `Y_j` is locally of finite
-presentation, and the composite lies over the structure morphism of any stage of `X` because
-there is only one morphism to the terminal presheaf. -/
-private theorem exists_compatible_hom (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) (j : (SY.I)ᵒᵖ) :
-    ∃ (i : (SX.I)ᵒᵖ) (g : SX.diagram.obj i ⟶ SY.diagram.obj j),
-      SX.π.app i ≫ g = f ≫ SY.π.app j := by
-  classical
-  obtain ⟨_, t, k, a, _, h₁, _⟩ :=
-    exists_stage_map_of_relativelyLimitPreserving_of_siteContainsBaseChangeLimits B
-      (⊤_ Scheme.{u}) hZ hZ SX.diagram (Cone.mk X SX.π) SX.isLimit SX.siteContainsBaseChangeLimits
-      SX.isAlgebraicSpace SX.isQuasiCompactSpace SX.isAbsolutelyQuasiSeparated
-      SX.isAffineHom_map hX (SY.isAlgebraicSpace j)
-      (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) hZ)
-      (terminal.from (SY.diagram.obj j)) (SY.finitePresentation j)
-      (f ≫ SY.π.app j) (op (Classical.arbitrary SX.I))
-      (terminal.from (SX.diagram.obj (op (Classical.arbitrary SX.I))))
-      (terminal.hom_ext _ _)
-  exact ⟨k, SX.diagram.map a ≫ t, h₁⟩
+private theorem monotone_source : Monotone (source (f := f) (P := P) (Q := Q)) :=
+  fun _ _ ⟨h, _⟩ ↦ h
 
-/-- **Stacks 0CP4, the injectivity half, over a stage of the target.** Two morphisms from a
-stage of an approximation of `X` to a stage of an approximation of `Y` which agree over `X`
-agree after one transition morphism: they agree over the terminal presheaf for free. -/
-private theorem exists_eq_after_transition
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) {i : (SX.I)ᵒᵖ} {j : (SY.I)ᵒᵖ}
-    (r s : SX.diagram.obj i ⟶ SY.diagram.obj j)
-    (hlim : SX.π.app i ≫ r = SX.π.app i ≫ s) :
-    ∃ (k : (SX.I)ᵒᵖ) (a : k ⟶ i), SX.diagram.map a ≫ r = SX.diagram.map a ≫ s :=
-  exists_stage_eq_of_relativelyLimitPreserving_of_siteContainsBaseChangeLimits B (⊤_ Scheme.{u})
-    hZ hZ SX.diagram (Cone.mk X SX.π) SX.isLimit SX.siteContainsBaseChangeLimits
-    SX.isAlgebraicSpace SX.isQuasiCompactSpace SX.isAbsolutelyQuasiSeparated
-    SX.isAffineHom_map hX (SY.isAlgebraicSpace j)
-    (isAlgebraicSpace_terminal B (⊤_ Scheme.{u}) hZ)
-    (terminal.from (SY.diagram.obj j)) (SY.finitePresentation j) i r s hlim
-    (terminal.hom_ext _ _)
+private theorem monotone_target : Monotone (target (f := f) (P := P) (Q := Q)) :=
+  fun _ _ ⟨_, h, _⟩ ↦ h
 
-/-- A stage of the relative system: a stage of the approximation of `X`, a stage of the
-approximation of `Y`, and a morphism between them compatible with `f` and the two
-projections. -/
-private structure CompatibleStage {X Y : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u}
-    (f : X ⟶ Y) (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) where
-  /-- The stage of the approximation of the source. -/
-  source : (SX.I)ᵒᵖ
-  /-- The stage of the approximation of the target. -/
-  target : (SY.I)ᵒᵖ
-  /-- The morphism between the two stages. -/
-  hom : SX.diagram.obj source ⟶ SY.diagram.obj target
-  /-- It is compatible with `f` and the two projections. -/
-  compatible : SX.π.app source ≫ hom = f ≫ SY.π.app target
+/-- The composite of a compatible morphism with a transition morphism `P_i ⟶ P_a`. -/
+private noncomputable def restrict (a : CompatibleHom f P Q) {i : P.I} (h : a.source ≤ i) :
+    CompatibleHom f P Q where
+  source := i
+  target := a.target
+  hom := P.diagram.map (homOfLE h).op ≫ a.hom
+  w := by rw [← a.w, ← Category.assoc, (Cone.mk X P.π).w]
 
-variable {f : X ⟶ Y}
+private theorem le_restrict (a : CompatibleHom f P Q) {i : P.I} (h : a.source ≤ i) :
+    a ≤ a.restrict h :=
+  ⟨h, le_rfl, by simp [restrict]⟩
 
-/-- One stage of the relative system refines another when both of its stages are later and the
-two morphisms agree over the transition morphisms. -/
-private def CompatibleStage.Refines {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y}
-    (a b : CompatibleStage f SX SY) : Prop :=
-  ∃ (hi : b.source ⟶ a.source) (hj : b.target ⟶ a.target),
-    SX.diagram.map hi ≫ a.hom = b.hom ≫ SY.diagram.map hj
+/-- Over each `Q_j` there is a compatible morphism `P_i ⟶ Q_j`. -/
+private theorem exists_target_eq
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram)
+    (j : Q.I) : ∃ a : CompatibleHom f P Q, a.target = j := by
+  obtain ⟨k, -, t, ht, -⟩ := exists_stage_map_of_siteContainsBaseChangeLimits P.isLimit hP
+    P.isAlgebraicSpace (fun i ↦ isQuasiCompactSpace_of_isFiniteTypeOverIntegers
+      (P.isFiniteTypeOverIntegers i)) P.isAffineHom_map
+    (Q.isAlgebraicSpace (op j)) (isAlgebraicSpace_terminal B _ B.contains_terminal)
+      (terminal.from _)
+    (isLocallyOfFinitePresentation_of_isFiniteTypeOverIntegers (Q.isAlgebraicSpace (op j))
+      (Q.isFiniteTypeOverIntegers (op j))) P.isAbsolutelyQuasiSeparated (f ≫ Q.π.app (op j))
+    (i := op (Classical.arbitrary P.I)) (terminal.from _) (terminal.hom_ext _ _)
+  exact ⟨⟨k.unop, j, t, ht⟩, rfl⟩
 
-private instance {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y} :
-    Preorder (CompatibleStage f SX SY) where
-  le a b := a.Refines b
-  le_refl a := ⟨𝟙 _, 𝟙 _, by simp⟩
-  le_trans a b c hab hbc := by
-    obtain ⟨hab₁, hab₂, hab⟩ := hab
-    obtain ⟨hbc₁, hbc₂, hbc⟩ := hbc
-    refine ⟨hbc₁ ≫ hab₁, hbc₂ ≫ hab₂, ?_⟩
-    calc SX.diagram.map (hbc₁ ≫ hab₁) ≫ a.hom
-        = SX.diagram.map hbc₁ ≫ SX.diagram.map hab₁ ≫ a.hom := by
-          simp only [Functor.map_comp, Category.assoc]
-      _ = SX.diagram.map hbc₁ ≫ b.hom ≫ SY.diagram.map hab₂ := by rw [hab]
-      _ = (SX.diagram.map hbc₁ ≫ b.hom) ≫ SY.diagram.map hab₂ := by
-          simp only [Category.assoc]
-      _ = (c.hom ≫ SY.diagram.map hbc₂) ≫ SY.diagram.map hab₂ := by rw [hbc]
-      _ = c.hom ≫ SY.diagram.map (hbc₂ ≫ hab₂) := by
-          simp only [Functor.map_comp, Category.assoc]
+/-- If the target of `c` is above that of `a`, then some restriction of `c` is above `a`. -/
+private theorem exists_le_restrict
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram)
+    (a c : CompatibleHom f P Q)
+    (h : a.target ≤ c.target) : ∃ (i : P.I) (hi : c.source ≤ i), a ≤ c.restrict hi := by
+  obtain ⟨i, hai, hci⟩ := exists_ge_ge a.source c.source
+  have heq : P.π.app (op i) ≫ P.diagram.map (homOfLE hai).op ≫ a.hom =
+      P.π.app (op i) ≫ P.diagram.map (homOfLE hci).op ≫ c.hom ≫ Q.diagram.map (homOfLE h).op := by
+    have hQ : Q.π.app (op c.target) ≫ Q.diagram.map (homOfLE h).op = Q.π.app (op a.target) :=
+      (Cone.mk Y Q.π).w (homOfLE h).op
+    have h₁ : _ = f ≫ Q.π.app (op a.target) := (a.restrict hai).w
+    have h₂ : _ = f ≫ Q.π.app (op c.target) := (c.restrict hci).w
+    refine h₁.trans ?_
+    rw [← hQ, ← Category.assoc f, ← h₂]
+    simp [restrict]
+  obtain ⟨k, m, hk⟩ := exists_stage_eq_of_siteContainsBaseChangeLimits P.isLimit hP
+    P.isAlgebraicSpace (fun i ↦ isQuasiCompactSpace_of_isFiniteTypeOverIntegers
+      (P.isFiniteTypeOverIntegers i)) P.isAffineHom_map
+    (Q.isAlgebraicSpace (op a.target)) (isAlgebraicSpace_terminal B _ B.contains_terminal)
+      (terminal.from _)
+    (isLocallyOfFinitePresentation_of_isFiniteTypeOverIntegers (Q.isAlgebraicSpace _)
+      (Q.isFiniteTypeOverIntegers _)) (i := op i) (P.diagram.map (homOfLE hai).op ≫ a.hom)
+    (P.diagram.map (homOfLE hci).op ≫ c.hom ≫ Q.diagram.map (homOfLE h).op)
+    (terminal.hom_ext _ _) heq
+  refine ⟨k.unop, hci.trans (leOfHom m.unop), hai.trans (leOfHom m.unop), h, ?_⟩
+  rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc] at hk
+  exact hk.trans (Category.assoc _ _ _).symm
 
-/-- Every stage of the approximation of `Y` carries a stage of the relative system, so the
-relative system has at least one stage. -/
-private theorem compatibleStage_nonempty (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) :
-    Nonempty (CompatibleStage f SX SY) := by
-  classical
-  obtain ⟨i, g, hg⟩ := exists_compatible_hom f hX SX SY (op (Classical.arbitrary SY.I))
-  exact ⟨⟨i, _, g, hg⟩⟩
+private theorem isDirected
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram) :
+    IsDirected (CompatibleHom f P Q) (· ≤ ·) where
+  directed a b := by
+    obtain ⟨j, hj, hj'⟩ := exists_ge_ge a.target b.target
+    obtain ⟨c, rfl⟩ := exists_target_eq (f := f) hP j
+    obtain ⟨i, hi, h⟩ := exists_le_restrict hP a c hj
+    obtain ⟨i', hi', h'⟩ := exists_le_restrict hP b (c.restrict hi) hj'
+    exact ⟨_, h.trans (le_restrict _ hi'), h'⟩
 
-/-- **Any two stages of the relative system are refined by a third.** Take a stage of the
-approximation of `Y` below both targets and a stage of the relative system over it, and refine
-its source below both sources. The two resulting morphisms into each of the given targets agree
-over `X`, hence after a transition morphism, and a common refinement of the two witnesses
-refines both given stages. -/
-private theorem compatibleStage_commonRefinement
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y} (a b : CompatibleStage f SX SY) :
-    ∃ c : CompatibleStage f SX SY, a ≤ c ∧ b ≤ c := by
-  classical
-  have _ : IsCofiltered (SX.I)ᵒᵖ := inferInstance
-  have _ : IsCofiltered (SY.I)ᵒᵖ := inferInstance
-  obtain ⟨i₀, g₀, hg₀⟩ :=
-    exists_compatible_hom f hX SX SY (IsCofiltered.min a.target b.target)
-  let ja := IsCofiltered.minToLeft a.target b.target
-  let jb := IsCofiltered.minToRight a.target b.target
-  let im := IsCofiltered.minToRight i₀ (IsCofiltered.min a.source b.source)
-  let ii₀ := IsCofiltered.minToLeft i₀ (IsCofiltered.min a.source b.source)
-  let iia := im ≫ IsCofiltered.minToLeft a.source b.source
-  let iib := im ≫ IsCofiltered.minToRight a.source b.source
-  have key (c : CompatibleStage f SX SY)
-      (jc : IsCofiltered.min a.target b.target ⟶ c.target)
-      (ic : IsCofiltered.min i₀ (IsCofiltered.min a.source b.source) ⟶ c.source) :
-      SX.π.app (IsCofiltered.min i₀ (IsCofiltered.min a.source b.source)) ≫
-          (SX.diagram.map ii₀ ≫ g₀ ≫ SY.diagram.map jc) =
-        SX.π.app (IsCofiltered.min i₀ (IsCofiltered.min a.source b.source)) ≫
-          (SX.diagram.map ic ≫ c.hom) := by
-    rw [reassoc_of% (SX.π_app_map ii₀), reassoc_of% hg₀, SY.π_app_map jc,
-      reassoc_of% (SX.π_app_map ic), c.compatible]
-  obtain ⟨ka, hka, eqa⟩ := exists_eq_after_transition hX SX SY
-    (SX.diagram.map ii₀ ≫ g₀ ≫ SY.diagram.map ja) (SX.diagram.map iia ≫ a.hom) (key a ja iia)
-  obtain ⟨kb, hkb, eqb⟩ := exists_eq_after_transition hX SX SY
-    (SX.diagram.map ii₀ ≫ g₀ ≫ SY.diagram.map jb) (SX.diagram.map iib ≫ b.hom) (key b jb iib)
-  let hka' := IsCofiltered.minToLeft ka kb
-  let hkb' := IsCofiltered.minToRight ka kb
-  -- the common refinement refines `c` once its source map is any of the (equal) composites
-  have refines (c : CompatibleStage f SX SY) (jc : IsCofiltered.min a.target b.target ⟶ c.target)
-      (ic : IsCofiltered.min i₀ (IsCofiltered.min a.source b.source) ⟶ c.source) {k : (SX.I)ᵒᵖ}
-      (hk : k ⟶ IsCofiltered.min i₀ (IsCofiltered.min a.source b.source))
-      (h : SX.diagram.map hk ≫ SX.diagram.map ii₀ ≫ g₀ ≫ SY.diagram.map jc =
-        SX.diagram.map hk ≫ SX.diagram.map ic ≫ c.hom)
-      (q : IsCofiltered.min ka kb ⟶ k) (hq : q ≫ hk ≫ ii₀ = hka' ≫ hka ≫ ii₀) :
-      SX.diagram.map (q ≫ hk ≫ ic) ≫ c.hom =
-        (SX.diagram.map (hka' ≫ hka ≫ ii₀) ≫ g₀) ≫ SY.diagram.map jc := by
-    rw [← hq]
-    simp only [Functor.map_comp, Category.assoc]
-    rw [← h]
-  refine ⟨⟨IsCofiltered.min ka kb, IsCofiltered.min a.target b.target,
-    SX.diagram.map (hka' ≫ hka ≫ ii₀) ≫ g₀, ?_⟩, ⟨hka' ≫ hka ≫ iia, ja, ?_⟩,
-    ⟨hkb' ≫ hkb ≫ iib, jb, ?_⟩⟩
-  · rw [reassoc_of% (SX.π_app_map (hka' ≫ hka ≫ ii₀)), hg₀]
-  · exact refines a ja iia hka eqa hka' rfl
-  · exact refines b jb iib hkb eqb hkb' (Subsingleton.elim _ _)
+variable (f P Q) in
+/-- The system of the compatible morphisms. -/
+private noncomputable def diagram :
+    (CompatibleHom f P Q)ᵒᵖ ⥤ Arrow
+      ((BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u) where
+  obj a := Arrow.mk a.unop.hom
+  map h := Arrow.homMk (P.diagram.map (monotone_source.functor.op.map h))
+    (Q.diagram.map (monotone_target.functor.op.map h)) (leOfHom h.unop).choose_spec.choose_spec
+  map_id _ := Arrow.hom_ext _ _
+    ((congrArg _ (CategoryTheory.Functor.map_id _ _)).trans (P.diagram.map_id _))
+    ((congrArg _ (CategoryTheory.Functor.map_id _ _)).trans (Q.diagram.map_id _))
+  map_comp _ _ := Arrow.hom_ext _ _
+    ((congrArg _ (CategoryTheory.Functor.map_comp _ _ _)).trans (P.diagram.map_comp _ _))
+    ((congrArg _ (CategoryTheory.Functor.map_comp _ _ _)).trans (Q.diagram.map_comp _ _))
 
-/-- The chosen transition morphism of the sources underlying a refinement. -/
-private noncomputable def refinesSourceMap {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y}
-    {a b : CompatibleStage f SX SY} (h : b ≤ a) :
-    a.source ⟶ b.source :=
-  Classical.choose h
+/-- The projection of the system to the index set of `P` is final. -/
+private theorem final_source
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram) :
+    (monotone_source (f := f) (P := P) (Q := Q)).functor.Final := by
+  have := isDirected (f := f) (Q := Q) hP
+  refine monotone_source.final_functor_iff.2 fun i ↦ ?_
+  obtain ⟨a, -⟩ := exists_target_eq (f := f) hP (Classical.arbitrary Q.I)
+  obtain ⟨k, hk, hk'⟩ := exists_ge_ge a.source i
+  exact ⟨a.restrict hk, hk'⟩
 
-/-- The chosen transition morphism of the targets underlying a refinement. -/
-private noncomputable def refinesTargetMap {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y}
-    {a b : CompatibleStage f SX SY} (h : b ≤ a) :
-    a.target ⟶ b.target :=
-  Classical.choose (Classical.choose_spec h)
+/-- The projection of the system to the index set of `Q` is final. -/
+private theorem final_target
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram) :
+    (monotone_target (f := f) (P := P) (Q := Q)).functor.Final := by
+  have := isDirected (f := f) (Q := Q) hP
+  refine monotone_target.final_functor_iff.2 fun j ↦ ?_
+  obtain ⟨a, ha⟩ := exists_target_eq (f := f) hP j
+  exact ⟨a, ha.ge⟩
 
-/-- The commuting square of a refinement, for the two chosen transition morphisms. -/
-private theorem refinesSquare {SX : StageSystem B hZ X} {SY : StageSystem B hZ Y}
-    {a b : CompatibleStage f SX SY} (h : b ≤ a) :
-    SX.diagram.map (refinesSourceMap h) ≫ b.hom =
-      a.hom ≫ SY.diagram.map (refinesTargetMap h) :=
-  Classical.choose_spec (Classical.choose_spec h)
+variable (f P Q) in
+/-- The morphism `f` as a cone over the system. -/
+private noncomputable def cone : Cone (diagram f P Q) where
+  pt := Arrow.mk f
+  π :=
+    { app a := Arrow.homMk (P.π.app (op a.unop.source)) (Q.π.app (op a.unop.target)) a.unop.w
+      naturality _ _ h := Arrow.hom_ext _ _ (P.π.naturality (monotone_source.functor.op.map h))
+        (Q.π.naturality (monotone_target.functor.op.map h)) }
 
-/-! ### The relative system and its limit -/
+/-- The morphism `f` is the limit of the system. -/
+private noncomputable def isLimitCone
+    (hP : SiteContainsBaseChangeLimits B (⊤_ Scheme.{u}) B.contains_terminal P.diagram) :
+      IsLimit (cone f P Q) :=
+  have := final_source (f := f) (Q := Q) hP
+  have := final_target (f := f) (Q := Q) hP
+  Comma.fstSndJointlyReflectLimit
+    ((Functor.Initial.isLimitWhiskerEquiv monotone_source.functor.op _).symm P.isLimit)
+    ((Functor.Initial.isLimitWhiskerEquiv monotone_target.functor.op _).symm Q.isLimit)
 
-/-- The inverse system of arrows indexed by the stages of the relative system. -/
-private noncomputable def compatibleDiagram (f : X ⟶ Y)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) :
-    (CompatibleStage f SX SY)ᵒᵖ ⥤ Arrow ((BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u) where
-  obj i := Arrow.mk i.unop.hom
-  map {i j} h := Arrow.homMk' (SX.diagram.map (refinesSourceMap (leOfHom h.unop)))
-    (SY.diagram.map (refinesTargetMap (leOfHom h.unop))) (refinesSquare (leOfHom h.unop))
-  map_id i := by
-    refine Arrow.hom_ext _ _ ?_ ?_
-    · exact (congrArg SX.diagram.map (Subsingleton.elim _ (𝟙 _))).trans
-        (SX.diagram.map_id _)
-    · exact (congrArg SY.diagram.map (Subsingleton.elim _ (𝟙 _))).trans
-        (SY.diagram.map_id _)
-  map_comp {i j k} g h := by
-    refine Arrow.hom_ext _ _ ?_ ?_
-    · exact (congrArg SX.diagram.map (Subsingleton.elim _
-        (refinesSourceMap (leOfHom g.unop) ≫ refinesSourceMap (leOfHom h.unop)))).trans
-        (SX.diagram.map_comp _ _)
-    · exact (congrArg SY.diagram.map (Subsingleton.elim _
-        (refinesTargetMap (leOfHom g.unop) ≫ refinesTargetMap (leOfHom h.unop)))).trans
-        (SY.diagram.map_comp _ _)
+end CompatibleHom
 
-/-- The projection from the stages of the relative system to the stages of the approximation of
-the source. -/
-private noncomputable def compatibleSourceProjection (f : X ⟶ Y)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) :
-    (CompatibleStage f SX SY)ᵒᵖ ⥤ (SX.I)ᵒᵖ where
-  obj i := i.unop.source
-  map h := refinesSourceMap (leOfHom h.unop)
-  map_id _ := Subsingleton.elim _ _
-  map_comp _ _ := Subsingleton.elim _ _
+end System
 
-/-- The projection from the stages of the relative system to the stages of the approximation of
-the target. -/
-private noncomputable def compatibleTargetProjection (f : X ⟶ Y)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) :
-    (CompatibleStage f SX SY)ᵒᵖ ⥤ (SY.I)ᵒᵖ where
-  obj i := i.unop.target
-  map h := refinesTargetMap (leOfHom h.unop)
-  map_id _ := Subsingleton.elim _ _
-  map_comp _ _ := Subsingleton.elim _ _
-
-/-- The projection to the stages of the approximation of the source is initial: every stage of
-the source is refined by the source of some stage of the relative system, and the morphism
-types of the index sets are subsingletons. -/
-private theorem compatibleSourceProjection_initial (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y)
-    [Nonempty (CompatibleStage f SX SY)] [IsDirected (CompatibleStage f SX SY) (· ≤ ·)] :
-    (compatibleSourceProjection f SX SY).Initial := by
-  classical
-  have _ : IsCofiltered (SX.I)ᵒᵖ := inferInstance
-  apply Functor.initial_of_exists_of_isCofiltered
-  · intro d
-    obtain ⟨i, g, hg⟩ := exists_compatible_hom f hX SX SY (op (Classical.arbitrary SY.I))
-    have hgk : SX.π.app (IsCofiltered.min i d) ≫
-        (SX.diagram.map (IsCofiltered.minToLeft i d) ≫ g) =
-          f ≫ SY.π.app (op (Classical.arbitrary SY.I)) := by
-      rw [reassoc_of% (SX.π_app_map (IsCofiltered.minToLeft i d)), hg]
-    exact ⟨op ⟨IsCofiltered.min i d, _, _, hgk⟩, ⟨IsCofiltered.minToRight i d⟩⟩
-  · intro d c s s'
-    exact ⟨c, 𝟙 c, Subsingleton.elim _ _⟩
-
-/-- The projection to the stages of the approximation of the target is initial: every stage of
-the target carries a stage of the relative system, and the morphism types of the index sets are
-subsingletons. -/
-private theorem compatibleTargetProjection_initial (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y)
-    [Nonempty (CompatibleStage f SX SY)] [IsDirected (CompatibleStage f SX SY) (· ≤ ·)] :
-    (compatibleTargetProjection f SX SY).Initial := by
-  classical
-  have _ : IsCofiltered (SY.I)ᵒᵖ := inferInstance
-  apply Functor.initial_of_exists_of_isCofiltered
-  · intro d
-    obtain ⟨i, g, hg⟩ := exists_compatible_hom f hX SX SY
-      (IsCofiltered.min (op (Classical.arbitrary SY.I)) d)
-    exact ⟨op ⟨i, _, g, hg⟩,
-      ⟨IsCofiltered.minToRight (op (Classical.arbitrary SY.I)) d⟩⟩
-  · intro d c s s'
-    exact ⟨c, 𝟙 c, Subsingleton.elim _ _⟩
-
-/-- **The relative system of two aligned approximations, with its limiting cone.** The stages of
-the relative system form a nonempty directed set, the two projections to the index sets of the
-approximations are initial, and the cone in the arrow category whose components are the two
-families of projections is limiting because its images under the two projections of the arrow
-category are the restrictions of the two limiting cones along initial functors. -/
-private noncomputable def relativeApproximationOfStageSystems (f : X ⟶ Y)
-    (hX : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ X)
-    (SX : StageSystem B hZ X) (SY : StageSystem B hZ Y) :
-    RelativeApproximation B hZ f := by
-  classical
-  letI hne : Nonempty (CompatibleStage f SX SY) := compatibleStage_nonempty f hX SX SY
-  letI hdir : IsDirected (CompatibleStage f SX SY) (· ≤ ·) :=
-    ⟨fun a b => compatibleStage_commonRefinement hX a b⟩
-  letI : (compatibleSourceProjection f SX SY).Initial :=
-    compatibleSourceProjection_initial f hX SX SY
-  letI : (compatibleTargetProjection f SX SY).Initial :=
-    compatibleTargetProjection_initial f hX SX SY
-  refine
-    { I := CompatibleStage f SX SY
-      diagram := compatibleDiagram f SX SY
-      isAlgebraicSpace_left := fun j =>
-        SX.isAlgebraicSpace ((compatibleSourceProjection f SX SY).obj j)
-      isAlgebraicSpace_right := fun j =>
-        SY.isAlgebraicSpace ((compatibleTargetProjection f SX SY).obj j)
-      isAffineHom_left := fun g =>
-        SX.isAffineHom_map ((compatibleSourceProjection f SX SY).map g)
-      isAffineHom_right := fun g =>
-        SY.isAffineHom_map ((compatibleTargetProjection f SX SY).map g)
-      isAbsolutelyQuasiSeparated_left := fun j =>
-        SX.isAbsolutelyQuasiSeparated ((compatibleSourceProjection f SX SY).obj j)
-      isAbsolutelyQuasiSeparated_right := fun j =>
-        SY.isAbsolutelyQuasiSeparated ((compatibleTargetProjection f SX SY).obj j)
-      isFiniteTypeOverIntegers_left := fun j =>
-        SX.isFiniteTypeOverIntegers ((compatibleSourceProjection f SX SY).obj j)
-      isFiniteTypeOverIntegers_right := fun j =>
-        SY.isFiniteTypeOverIntegers ((compatibleTargetProjection f SX SY).obj j)
-      π :=
-        { app := fun i => Arrow.homMk'
-            (SX.π.app ((compatibleSourceProjection f SX SY).obj i))
-            (SY.π.app ((compatibleTargetProjection f SX SY).obj i)) i.unop.compatible
-          naturality := fun i j g => by
-            refine Arrow.hom_ext _ _ ?_ ?_
-            · change SX.π.app ((compatibleSourceProjection f SX SY).obj j) =
-                SX.π.app ((compatibleSourceProjection f SX SY).obj i) ≫
-                  SX.diagram.map ((compatibleSourceProjection f SX SY).map g)
-              exact (Category.id_comp _).symm.trans
-                (SX.π.naturality ((compatibleSourceProjection f SX SY).map g))
-            · change SY.π.app ((compatibleTargetProjection f SX SY).obj j) =
-                SY.π.app ((compatibleTargetProjection f SX SY).obj i) ≫
-                  SY.diagram.map ((compatibleTargetProjection f SX SY).map g)
-              exact (Category.id_comp _).symm.trans
-                (SY.π.naturality ((compatibleTargetProjection f SX SY).map g)) }
-      isLimit := ?_ }
-  exact Comma.fstSndJointlyReflectLimit
-    ((Functor.Initial.isLimitWhiskerEquiv (compatibleSourceProjection f SX SY)
-      (Cone.mk X SX.π)).symm SX.isLimit)
-    ((Functor.Initial.isLimitWhiskerEquiv (compatibleTargetProjection f SX SY)
-      (Cone.mk Y SY.π)).symm SY.isLimit)
-
-end Compatible
+/-- Let `X` and `Y` be limits of directed systems, small for the site, of quasi-separated algebraic
+spaces of finite type over `Spec ℤ` with affine transition morphisms.  Then a morphism `f : X ⟶ Y`
+is the limit of a directed system of morphisms of such spaces. -/
+theorem hasRelativeApproximation_of_hasSmallNoetherianApproximation (B : BigFppfSite.{u})
+    {X Y : (BigFppfOver B (⊤_ Scheme.{u}) B.contains_terminal)ᵒᵖ ⥤ Type u}
+    (f : X ⟶ Y) (hX : HasSmallNoetherianApproximation B (⊤_ Scheme.{u}) B.contains_terminal X)
+    (hY : HasSmallNoetherianApproximation B (⊤_ Scheme.{u}) B.contains_terminal Y) :
+    HasRelativeApproximation B f := by
+  obtain ⟨P, hPI⟩ := hX
+  obtain ⟨Q, -⟩ := hY
+  have hP := IsSiteSmall.siteContainsBaseChangeLimits B _ B.contains_terminal P.diagram
+    (.of_lt_cof_op hPI)
+  obtain ⟨a, -⟩ := CompatibleHom.exists_target_eq (f := f) (Q := Q) hP (Classical.arbitrary Q.I)
+  exact ⟨{
+    I := CompatibleHom f P Q
+    nonempty := ⟨a⟩
+    isDirected := CompatibleHom.isDirected hP
+    diagram := CompatibleHom.diagram f P Q
+    isAlgebraicSpace_left _ := P.isAlgebraicSpace _
+    isAlgebraicSpace_right _ := Q.isAlgebraicSpace _
+    isAffineHom_left _ := P.isAffineHom_map _
+    isAffineHom_right _ := Q.isAffineHom_map _
+    isAbsolutelyQuasiSeparated_left _ := P.isAbsolutelyQuasiSeparated _
+    isAbsolutelyQuasiSeparated_right _ := Q.isAbsolutelyQuasiSeparated _
+    isFiniteTypeOverIntegers_left _ := P.isFiniteTypeOverIntegers _
+    isFiniteTypeOverIntegers_right _ := Q.isFiniteTypeOverIntegers _
+    π := (CompatibleHom.cone f P Q).π
+    isLimit := CompatibleHom.isLimitCone hP }⟩
 
 end AlgebraicGeometry.Space
-
-end

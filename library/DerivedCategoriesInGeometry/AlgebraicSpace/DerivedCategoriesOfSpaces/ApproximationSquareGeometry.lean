@@ -2,42 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/ApproximationSquareGeometry.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedLiftTransport
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationIso
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiCompactPointSpace
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.MapDescent
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceOfRepresentable
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationIso
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedLiftTransport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedOnComplement
 
 /-!
 # The geometry of an elementary distinguished square with affine étale member
 
-Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic spaces over a scheme
-`S` with `V` affine and `U ×_X V` quasi-compact, and let `T ⊆ |X|` be closed with
-quasi-compact open complement.  This file records the facts about this configuration used by
-the step of the proof of Stacks 08HN:
+Let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of algebraic spaces with `V` affine
+and `U ×_X V` quasi-compact, and let `T ⊆ |X|` be closed with quasi-compact open complement.  Then
+`V` and `U ×_X V` are represented by an affine scheme and an open subscheme of it, and the
+projection `U ×_X V ⟶ V` has the supported lifting property at `j^{-1}T`.
 
-* the inverse image in `|V|` of the complement of `T` is quasi-compact
-  (`AlgebraicGeometry.Space.isCompact_preimage_range_of_isQuasiCompact`);
-* `V ≅ h_{V₀}` for an affine `V₀`, and under it `U ×_X V ≅ h_O` for a quasi-compact open `O` of
-  `V₀`, compatibly with the projection to `V` (`AlgebraicGeometry.Space.exists_eds_represented`);
-* hence the supported lifting property of the projection `U ×_X V ⟶ V` at the inverse image of
-  `T` (`AlgebraicGeometry.Space.supportedLiftProperty_edsSnd`), which is the use the source makes
-  of Stacks 08EK and Stacks 08EH: "we will use the equivalence of Lemma 071Q for the
-  representable algebraic spaces `V` and `U ×_X V`".
+## Main results
+
+* `AlgebraicGeometry.Space.isCompact_preimage_range_of_isQuasiCompact`
+* `AlgebraicGeometry.Space.exists_eds_represented`
+* `AlgebraicGeometry.Space.supportedLiftProperty_edsSnd`
 
 ## References
 
-* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 * [Stacks Project, Tag 03E4](https://stacks.math.columbia.edu/tag/03E4)
 * [Stacks Project, Tag 03HF](https://stacks.math.columbia.edu/tag/03HF)
+* [Stacks Project, Tag 08HN](https://stacks.math.columbia.edu/tag/08HN)
 -/
 
 @[expose] public noncomputable section
@@ -52,10 +46,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
 
-/-- **The inverse image of a quasi-compact open subspace along a map from a quasi-compact
-algebraic space is quasi-compact**, read on points: it is the point set of the fibre product,
-which is quasi-compact by the definition of a quasi-compact morphism, and its points form a
-compact space by Stacks 03E4. -/
+/-- Let `f : Y ⟶ X` be a morphism of algebraic spaces with `Y` quasi-compact, and let `G` be an open
+subspace of `X` with quasi-compact inclusion.  The preimage of `|G|` in `|Y|` is quasi-compact. -/
 theorem isCompact_preimage_range_of_isQuasiCompact {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hYqc : IsQuasiCompactSpace B S hS Y) (f : Y ⟶ X) (G : Subfunctor X)
@@ -106,8 +98,8 @@ theorem openSubspacesOrderIso_symm_preimage_of_hom {X Y : (BigFppfOver B S hS)�
     rw [range_pointsMap_preimage_ι, hGr]
   rw [this]
 
-/-- **The complement of the inverse image of a closed set with quasi-compact complement is again
-an open subspace with quasi-compact inclusion** (Stacks 03HF, base change). -/
+/-- The complement of the inverse image of a closed set with quasi-compact complement is again
+an open subspace with quasi-compact inclusion. -/
 theorem isQuasiCompact_openSubspacesOrderIso_symm_preimage
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : Y ⟶ X)
@@ -130,7 +122,40 @@ variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
   {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- **The affine member of the square and its overlap are represented.**  If `V` is affine and
+/-- An open immersion `j : V' ⟶ V₀` of the big fppf site is isomorphic to the inclusion of its open
+range. -/
+private theorem exists_iso_openObj_opensRange {V' V₀ : BigFppfOver B S hS} (j : V' ⟶ V₀)
+    [_root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j)] :
+    ∃ e : V' ≅ openSiteObject B S hS V₀ ((BigFppfOver.toScheme B S hS).map j).opensRange,
+      e.hom ≫ openSiteObjectHom B S hS V₀ _ = j := by
+  let O := ((BigFppfOver.toScheme B S hS).map j).opensRange
+  let isoS := ((BigFppfOver.toScheme B S hS).map j).isoOpensRange
+  have hS₁ : isoS.hom ≫ O.ι = (BigFppfOver.toScheme B S hS).map j :=
+    Scheme.Hom.isoOpensRange_hom_ι _
+  let isoB : (BigFppfOver.forget B S hS).obj V' ≅
+      (BigFppfOver.forget B S hS).obj (openSiteObject B S hS V₀ O) :=
+    ObjectProperty.isoMk _ isoS
+  refine ⟨Over.isoMk isoB ?_, ?_⟩
+  · apply ObjectProperty.hom_ext
+    change isoS.hom ≫ O.ι ≫ V₀.hom.hom = V'.hom.hom
+    rw [← Category.assoc, hS₁]
+    exact congrArg (fun φ ↦ φ.hom) (Over.w j)
+  · ext
+    exact hS₁
+
+/-- The fiber product `U ×_X V` is the preimage of `U` under `V₀ ≅ V ⟶ X`. -/
+private theorem exists_iso_preimage {F V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (Uo : Subfunctor F)
+    (fV : Ve ⟶ F) (e : Ve ≅ V₀) :
+    ∃ i : pullback Uo.ι fV ≅ (Uo.preimage (e.inv ≫ fV)).toFunctor,
+      i.hom ≫ (Uo.preimage (e.inv ≫ fV)).ι = pullback.snd Uo.ι fV ≫ e.hom := by
+  have hsqI : IsPullback (pullback.fst Uo.ι fV) (pullback.snd Uo.ι fV ≫ e.hom) Uo.ι
+      (e.inv ≫ fV) :=
+    IsPullback.of_iso (IsPullback.of_hasPullback Uo.ι fV) (Iso.refl _) (Iso.refl _) e
+      (Iso.refl _) (by simp) (by simp) (by simp) (by simp)
+  exact ⟨hsqI.isoIsPullback _ _ (Subfunctor.isPullback_preimage (e.inv ≫ fV) Uo),
+    hsqI.isoIsPullback_hom_snd _ _ _⟩
+
+/-- If `V` is affine and
 `U ×_X V` is quasi-compact, then `V ≅ h_{V₀}` for an affine `V₀`, and `U ×_X V ≅ h_O` for a
 quasi-compact open `O` of `V₀`, compatibly with the projection `U ×_X V ⟶ V` and the inclusion of
 `O`. -/
@@ -141,8 +166,9 @@ theorem exists_eds_represented (hVaff : IsAffineSpace B S hS Ve)
       (_ : IsCompact (O : Set ((BigFppfOver.toScheme B S hS).obj V₀)))
       (eV : edsEtale B S hS hsq ≅ ⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩)
       (eI : edsInter B S hS hsq ≅
-        ⟨yoneda.obj (openObj B S hS V₀ O), isAlgebraicSpace_yoneda B S hS _⟩),
-      eI.hom ≫ representedSpaceMap B S hS (openIncl B S hS V₀ O) = edsSnd B S hS hsq ≫ eV.hom := by
+        ⟨yoneda.obj (openSiteObject B S hS V₀ O), isAlgebraicSpace_yoneda B S hS _⟩),
+      eI.hom ≫ representedSpaceMap B S hS (openSiteObjectHom B S hS V₀ O) = edsSnd B S hS hsq ≫
+        eV.hom := by
   obtain ⟨V₀, hV₀, ⟨e₀⟩⟩ := hVaff
   let eV : edsEtale B S hS hsq ≅ ⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩ :=
     ObjectProperty.isoMk _ e₀
@@ -151,29 +177,10 @@ theorem exists_eds_represented (hVaff : IsAffineSpace B S hS Ve)
     (isAlgebraicSpace_yoneda B S hS V₀) hsq.isOpenSubspace
   obtain ⟨V', j, e, hj, he⟩ := exists_openImmersion_of_isOpenSubspace B S hS V₀ G hG
   let O := ((BigFppfOver.toScheme B S hS).map j).opensRange
-  let isoS := ((BigFppfOver.toScheme B S hS).map j).isoOpensRange
-  have hS₁ : isoS.hom ≫ O.ι = (BigFppfOver.toScheme B S hS).map j :=
-    Scheme.Hom.isoOpensRange_hom_ι _
-  let isoB : (BigFppfOver.forget B S hS).obj V' ≅
-      (BigFppfOver.forget B S hS).obj (openObj B S hS V₀ O) :=
-    ObjectProperty.isoMk _ isoS
-  let isoBig : V' ≅ openObj B S hS V₀ O := Over.isoMk isoB (by
-    apply ObjectProperty.hom_ext
-    change isoS.hom ≫ O.ι ≫ V₀.hom.hom = V'.hom.hom
-    rw [← Category.assoc, hS₁]
-    exact congrArg (fun φ => φ.hom) (Over.w j))
-  have hisoBig : isoBig.hom ≫ openIncl B S hS V₀ O = j := by
-    ext
-    exact hS₁
-  have hsqG := Subfunctor.isPullback_preimage (e₀.inv ≫ fV) Uo
-  have hsqI : IsPullback (pullback.fst Uo.ι fV) (pullback.snd Uo.ι fV ≫ e₀.hom) Uo.ι
-      (e₀.inv ≫ fV) :=
-    IsPullback.of_iso (IsPullback.of_hasPullback Uo.ι fV) (Iso.refl _) (Iso.refl _) e₀
-      (Iso.refl _) (by simp) (by simp) (by simp) (by simp)
-  let isoP : pullback Uo.ι fV ≅ G.toFunctor := hsqI.isoIsPullback _ _ hsqG
-  have hP : isoP.hom ≫ G.ι = pullback.snd Uo.ι fV ≫ e₀.hom := hsqI.isoIsPullback_hom_snd _ _ hsqG
+  obtain ⟨isoBig, hisoBig⟩ := exists_iso_openObj_opensRange B S hS j
+  obtain ⟨isoP, hP⟩ := exists_iso_preimage B S hS Uo fV e₀
   let eI : edsInter B S hS hsq ≅
-      ⟨yoneda.obj (openObj B S hS V₀ O), isAlgebraicSpace_yoneda B S hS _⟩ :=
+      ⟨yoneda.obj (openSiteObject B S hS V₀ O), isAlgebraicSpace_yoneda B S hS _⟩ :=
     ObjectProperty.isoMk _ (isoP ≪≫ e.symm ≪≫ yoneda.mapIso isoBig)
   have := compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS
     (isQuasiCompactSpace_of_iso B S hS (isoP ≪≫ e.symm) hUVqc)
@@ -181,15 +188,29 @@ theorem exists_eds_represented (hVaff : IsAffineSpace B S hS Ve)
   · change IsCompact (Set.range ((BigFppfOver.toScheme B S hS).map j).base)
     exact isCompact_range ((BigFppfOver.toScheme B S hS).map j).base.hom.continuous
   · apply ObjectProperty.hom_ext
-    change (isoP.hom ≫ e.inv ≫ yoneda.map isoBig.hom) ≫ yoneda.map (openIncl B S hS V₀ O) =
+    change (isoP.hom ≫ e.inv ≫ yoneda.map isoBig.hom) ≫ yoneda.map (openSiteObjectHom B S hS V₀ O) =
       pullback.snd Uo.ι fV ≫ e₀.hom
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, hisoBig, ← he, Iso.inv_hom_id_assoc,
       hP]
 
-/-- **The supported lifting property of the projection `U ×_X V ⟶ V`** at the inverse image of
-a closed `T ⊆ |X|` with quasi-compact open complement, for `V` affine and `U ×_X V`
-quasi-compact.  Under `V ≅ h_{V₀}` and `U ×_X V ≅ h_O` this is
-`AlgebraicGeometry.Space.supportedLiftProperty_representedOpen`, i.e. Stacks 08EK and 08EH. -/
+/-- Let the inclusion of the complement of a closed subset `T` of `|X|` be quasi-compact.  Under a
+morphism from an affine scheme to `X`, the preimage of the complement is quasi-compact. -/
+theorem isCompact_preimage_compl_of_isAffine {X : AlgebraicSpaces B S hS}
+    (T : Set (points B S hS X.1)) (hT : IsClosed T)
+    (hTqc : IsQuasiCompact B S hS
+      ((openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι)
+    (V₀ : BigFppfOver B S hS) (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀))
+    (f : yoneda.obj V₀ ⟶ X.1) :
+    IsCompact (pointsMap B S hS (yoneda.obj V₀) f ⁻¹' Tᶜ) := by
+  let G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
+  have h := isCompact_preimage_range_of_isQuasiCompact B S hS X.2
+    (isAlgebraicSpace_yoneda B S hS V₀) (isQuasiCompactSpace_yoneda_of_isAffine B S hS V₀ hV₀)
+    f G.1 G.2 hTqc
+  rwa [range_openSubspacesOrderIso_symm B S hS X.1 X.2 T hT] at h
+
+/-- Let `V` be affine, `U ×_X V` quasi-compact and `T ⊆ |X|` closed with quasi-compact open
+complement. Then the projection `U ×_X V ⟶ V` has the supported lifting property at the preimage of
+`T`. -/
 theorem supportedLiftProperty_edsSnd (hVaff : IsAffineSpace B S hS Ve)
     (hUVqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1)
     (T : Set (points B S hS W.1)) (hT : IsClosed T)
@@ -209,30 +230,18 @@ theorem supportedLiftProperty_edsSnd (hVaff : IsAffineSpace B S hS Ve)
     (hT.preimage (continuous_pointsMap B S hS _)).preimage (continuous_pointsMap B S hS _)
   have hZc : IsClosed Z := hZs'c.preimage (schemePointsHomeomorph B S hS V₀).symm.continuous
   have hZcpt : IsCompact Zᶜ := by
-    let G := (openSubspacesOrderIso B S hS W.1 W.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
-    have h₁ := isCompact_preimage_range_of_isQuasiCompact B S hS W.2
-      (isAlgebraicSpace_yoneda B S hS V₀) (isQuasiCompactSpace_yoneda_of_isAffine B S hS V₀ hV₀)
-      (eV.inv.hom ≫ (edsEtaleHom B S hS hsq).hom) G.1 G.2 hTqc
-    rw [range_openSubspacesOrderIso_symm B S hS W.1 W.2 T hT, pointsMap_comp,
-      Set.preimage_comp] at h₁
-    have h₂ := h₁.image (schemePointsHomeomorph B S hS V₀).continuous
-    convert h₂ using 1
-    ext x
-    simp only [Z, Zs', Set.mem_compl_iff, Set.mem_preimage, Set.mem_image]
-    refine ⟨fun hx => ⟨(pointsEquivScheme B S hS V₀).symm x, hx, Equiv.apply_symm_apply _ _⟩, ?_⟩
-    rintro ⟨p, hp, rfl⟩
-    have hp' : (pointsEquivScheme B S hS V₀).symm ((schemePointsHomeomorph B S hS V₀) p) = p :=
-      (pointsEquivScheme B S hS V₀).symm_apply_apply p
-    rw [hp']
-    simpa only [pointsMap_comp, Function.comp_apply] using hp
+    have h₁ := isCompact_preimage_compl_of_isAffine B S hS T hT hTqc V₀ hV₀
+      (eV.inv.hom ≫ (edsEtaleHom B S hS hsq).hom)
+    rw [pointsMap_comp, Set.preimage_comp] at h₁
+    exact (schemePointsHomeomorph B S hS V₀).symm.isCompact_preimage.2 h₁
   have h := supportedLiftProperty_of_iso B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)
-    (representedSpaceMap B S hS (openIncl B S hS V₀ O))
+    (representedSpaceMap B S hS (openSiteObjectHom B S hS V₀ O))
     (isEtale_representedSpaceMap_openIncl B S hS V₀ O) eI eV hcomm _
     (supportedLiftProperty_representedOpen B S hS V₀ O hO Z hZc hZcpt)
   have hset : pointsMap B S hS (edsEtale B S hS hsq).1 eV.hom.hom ⁻¹' Zs' =
       pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹' T := by
     have : eV.hom.hom ≫ eV.inv.hom = 𝟙 (edsEtale B S hS hsq).1 :=
-      congrArg (fun φ => φ.hom) eV.hom_inv_id
+      congrArg (fun φ ↦ φ.hom) eV.hom_inv_id
     simp only [Zs']
     rw [← Set.preimage_comp, ← pointsMap_comp, this, pointsMap_id, Set.preimage_id]
   rwa [hZ', hset] at h

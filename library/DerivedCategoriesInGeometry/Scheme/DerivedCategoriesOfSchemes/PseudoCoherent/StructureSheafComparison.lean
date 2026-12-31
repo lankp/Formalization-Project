@@ -2,97 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PseudoCoherent/StructureSheafComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.BaseLocalization
-public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.AffinePairStructureSheaf
-public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.AffinePairs
 import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.AffinePairStructureSheaf
 
 /-!
-# Relative pseudo-coherence of the structure sheaf on every compatible pair of affine opens
+# Relative pseudo-coherence of the structure sheaf
 
-Let `f : X ⟶ S` be a morphism of schemes locally of finite type and let `m` be an integer. The
-local condition of Stacks 09UI for `𝒪_X` at a compatible pair of affine opens `U ⊆ f ⁻¹ᵁ V` is
-equivalent, by `AlgebraicGeometry.affinePairStructureSheafComparison`, to `Γ(X, U)`
-being `m`-pseudo-coherent as a module over itself relative to `Γ(S, V)`. This module proves that
-*that* condition holds at **every** compatible pair as soon as it holds on **some** pair of affine
-open covers — the implication (1) ⟹ (2) of Stacks 09UJ at the structure sheaf — and with it
-discharges `AlgebraicGeometry.RelativeStructureSheafComparison`, so that Stacks 067Y holds
-unconditionally.
+Let `f : X ⟶ S` be locally of finite type. The sheaf `𝒪_X` is `m`-pseudo-coherent relative to `S` if
+and only if, for all affine opens `U ⊆ f⁻¹(V)`, the ring `Γ(X, U)` is `m`-pseudo-coherent relative
+to `Γ(S, V)`; and this holds as soon as it holds for some affine open coverings. So `f` is
+pseudo-coherent if and only if it is locally of finite type and `𝒪_X` is pseudo-coherent relative to
+`S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SectionsRelativelyPseudoCoherentFrom`: at a compatible pair of affine opens
-  `U ⊆ f ⁻¹ᵁ V`, the condition that `Γ(X, U)` is `m`-pseudo-coherent as a module over itself
-  relative to `Γ(S, V)` for the algebra structure given by `f.appLE V U e`.
+* `AlgebraicGeometry.SectionsRelativelyPseudoCoherentFrom`
 
 ## Main results
 
-* `AlgebraicGeometry.affinePairComparison_structureSheaf`: **Stacks 09UJ at the structure
-  sheaf**, i.e. `AlgebraicGeometry.AffinePairComparison` for the object of the derived category
-  concentrated in degree zero on `𝒪_X`.
-* `AlgebraicGeometry.relativeStructureSheafComparison`:
-  `AlgebraicGeometry.RelativeStructureSheafComparison`, with no hypotheses.
-* `AlgebraicGeometry.pseudoCoherent_iff_isModulePseudoCoherent`: the equivalence of conditions
-  (2) and (3) of Stacks 067Y, unconditionally.
-
-## Implementation notes
-
-**The argument is entirely algebraic.** Neither Stacks 09VD nor Stacks 09VE is used, and no
-closed immersion into an affine space appears: once
-`AlgebraicGeometry.affinePairStructureSheafComparison` has replaced the local condition of
-Stacks 09UI by a statement about the rings of sections, both sides of Stacks 09UJ are conditions
-on rings, and the passage from some covers to all pairs is the locality of relative
-pseudo-coherence in the base and in the source. Concretely, for a point `u` of an affine open
-`U ⊆ f ⁻¹ᵁ V` with the condition known at a pair `(U₀, V₀)` of the given covers with `u ∈ U₀` and
-`f u ∈ V₀`:
-
-1. a standard open `V'` of **both** `V` and `V₀` containing `f u`
-   (`AlgebraicGeometry.exists_basicOpen_le_affine_inter`);
-2. `W := U₀ ⊓ f ⁻¹ᵁ V'`, which is the standard open of `U₀` cut out by the image of the equation
-   of `V'` in `Γ(S, V₀)` (`AlgebraicGeometry.Scheme.basicOpen_appLE`), so tag 0679 with a trivial
-   localization of the base moves the condition from `(U₀, V₀)` to `(W, V₀)`;
-3. tag 067D, in the form
-   `PseudoCoherence.moduleRelativelyPseudoCoherent_iff_baseLocalizationAway`, moves it from
-   `(W, V₀)` to `(W, V')`;
-4. a standard open `U'` of **both** `W` and `U` containing `u`, and tag 0679 again — this time
-   with the base localization `Γ(S, V) → Γ(S, V')` and the source localization
-   `Γ(X, W) → Γ(X, U')` — moves it to `(U', V)`;
-5. the `U'` so produced cover `U`, finitely many of them suffice, and tag 067E in the form
-   `PseudoCoherence.moduleRelativelyPseudoCoherentFrom_of_span_eq_top` assembles the condition at
-   `(U, V)` from the conditions at the `(U', V)`.
-
-Step 5 is stated at the concrete localization `Localization.Away a` while what is available is
-the abstract one `Γ(X, X.basicOpen a)`; the two are crossed by
-`PseudoCoherence.isModuleRelativelyPseudoCoherentFrom_of_algEquiv`, which is why that lemma is
-needed in a single fixed degree rather than in all degrees at once.
-
-**Why the opens are taken together with equations.** Each of the three transport lemmas below
-takes the new open as an implicit variable together with an equation identifying it with a
-standard open, rather than as the standard open itself. This is what lets the two descriptions of
-`V'` — as `S.basicOpen b` with `b : Γ(S, V)` and as `S.basicOpen c` with `c : Γ(S, V₀)` — be used
-interchangeably, and likewise for `U'`; the equation is discharged by `subst` inside the proof,
-so no transport of a module along an isomorphism of rings ever takes place.
-
-**What this does not prove.** Stacks 09UJ is stated for an arbitrary object `E` of `D(𝒪_X)` and
-has a final assertion about restriction to open subschemes; only the case `E = 𝒪_X` in degree
-zero is proved here, so no declaration in this module carries a `stacks 09UJ` attribute — the tag
-sits on `AlgebraicGeometry.Scheme.Hom.isPseudoCoherentFrom_iff_forall_affinePair` in
-`Scheme/DerivedCategoriesOfSchemes/PseudoCoherent/AffinePairLocality.lean`. The same
-applies to Stacks 09VF, which is about `RΓ(U, E)` for an arbitrary object of `D_QCoh(𝒪_X)`.
-Stacks 067Y, on the other hand, is about the structure sheaf only, and
-`AlgebraicGeometry.pseudoCoherent_tfae_three` is its full statement.
+* `AlgebraicGeometry.affinePairComparison_structureSheaf`
+* `AlgebraicGeometry.relativeStructureSheafComparison`
+* `AlgebraicGeometry.pseudoCoherent_iff_isModulePseudoCoherent`
 
 ## References
 
-* [The Stacks Project, Lemma 36.60.1 (067Y)](https://stacks.math.columbia.edu/tag/067Y)
-* [The Stacks Project, Lemma 36.61.5 (09UJ)](https://stacks.math.columbia.edu/tag/09UJ)
-* [The Stacks Project, Lemma 15.82.8 (0679)](https://stacks.math.columbia.edu/tag/0679)
-* [The Stacks Project, Lemma 15.82.11 (067D)](https://stacks.math.columbia.edu/tag/067D)
-* [The Stacks Project, Lemma 15.82.9 (067E)](https://stacks.math.columbia.edu/tag/067E)
+* [Stacks Project, Tag 0679](https://stacks.math.columbia.edu/tag/0679)
+* [Stacks Project, Tag 067D](https://stacks.math.columbia.edu/tag/067D)
+* [Stacks Project, Tag 067Y](https://stacks.math.columbia.edu/tag/067Y)
+* [Stacks Project, Tag 09UI](https://stacks.math.columbia.edu/tag/09UI)
+* [Stacks Project, Tag 09UJ](https://stacks.math.columbia.edu/tag/09UJ)
 -/
 
 @[expose] public noncomputable section
@@ -108,14 +52,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 
-/-- At a compatible pair of affine opens `U ⊆ f ⁻¹ᵁ V` of a morphism locally of finite type,
-`Γ(X, U)` is `m`-pseudo-coherent as a module over itself relative to `Γ(S, V)`, the algebra
-structure being the one given by `f.appLE V U e`.
-
-This is the right-hand side of `AlgebraicGeometry.RelativeStructureSheafComparisonAt` at one pair,
-and by `AlgebraicGeometry.affinePairStructureSheafComparison` it is equivalent to the local
-condition `AlgebraicGeometry.Scheme.Hom.IsPseudoCoherentFromOnAffinePair` of Stacks 09UI for
-`𝒪_X` at that pair. -/
+/-- For affine opens `U ⊆ f⁻¹(V)`, the ring `Γ(X, U)` is `m`-pseudo-coherent relative to `Γ(S, V)`.
+-/
 public abbrev SectionsRelativelyPseudoCoherentFrom [LocallyOfFiniteType f] (m : ℤ)
     (U : X.Opens) (hU : IsAffineOpen U) (V : S.Opens) (hV : IsAffineOpen V)
     (e : U ≤ f ⁻¹ᵁ V) : Prop :=
@@ -128,7 +66,7 @@ public abbrev SectionsRelativelyPseudoCoherentFrom [LocallyOfFiniteType f] (m : 
 The affineness hypothesis and the compatibility of the pair are propositions, so replacing one of
 the two opens by an equal one changes nothing. -/
 
-/-- The condition at a pair depends on the open of the target only through the open itself. -/
+/-- The condition for `(U, V)` depends on `V` only as an open. -/
 public theorem sectionsRelativelyPseudoCoherentFrom_congr_target [LocallyOfFiniteType f] (m : ℤ)
     {U : X.Opens} (hU : IsAffineOpen U)
     {V₁ V₂ : S.Opens} (hV : V₁ = V₂) (hV₁ : IsAffineOpen V₁) (hV₂ : IsAffineOpen V₂)
@@ -152,13 +90,8 @@ private theorem isScalarTower_toAlgebra {R A B : CommRingCat} (g : R ⟶ A) (h :
   let := k.hom.toAlgebra
   exact IsScalarTower.of_algebraMap_eq' (by subst H; rfl)
 
-/-- **The condition at a pair passes to a standard open of the source cut out by a section coming
-from the target.** The ring of sections on `X_{f^♯c}` is a localization of `Γ(X, U)` away from
-`f.appLE V U e c`, so this is tag 0679 with a trivial localization of the base.
-
-Taking the standard open to be cut out by a section of `Γ(S, V)` rather than of `Γ(X, U)` is no
-restriction for the use made of it below, where the open in question is `U ⊓ f ⁻¹ᵁ V'` for a
-standard open `V'` of `V`. -/
+/-- The condition for `(U, V)` passes to the standard open of `U` given by an element of `Γ(S, V)`.
+-/
 public theorem sectionsRelativelyPseudoCoherentFrom_basicOpen_appLE [LocallyOfFiniteType f]
     (m : ℤ) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     (e : U ≤ f ⁻¹ᵁ V) (c : Γ(S, V))
@@ -183,10 +116,7 @@ public theorem sectionsRelativelyPseudoCoherentFrom_basicOpen_appLE [LocallyOfFi
 
 /-! ### Shrinking the target to a standard open -/
 
-/-- **The condition at a pair passes to a standard open of the target.** `Γ(S, S_c)` is a
-localization of `Γ(S, V)` away from `c`, and relative pseudo-coherence does not see a principal
-localization of the base; this is tag 067D in the form
-`PseudoCoherence.moduleRelativelyPseudoCoherent_iff_baseLocalizationAway`. -/
+/-- The condition for `(U, V)` passes to a standard open of `V` that contains the image of `U`. -/
 public theorem sectionsRelativelyPseudoCoherentFrom_basicOpen_target [LocallyOfFiniteType f]
     (m : ℤ) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     (e : U ≤ f ⁻¹ᵁ V) (c : Γ(S, V))
@@ -207,11 +137,8 @@ public theorem sectionsRelativelyPseudoCoherentFrom_basicOpen_target [LocallyOfF
 
 /-! ### Growing the target back and shrinking the source -/
 
-/-- **Tag 0679 at a pair of affine opens.** If the condition holds at `(W, V')` with `V'` a
-standard open of `V`, then it holds at `(U', V)` for every standard open `U'` of `W`. This is the
-step that recovers the original target: `Γ(S, V')` is a localization of `Γ(S, V)` away from `b`
-and `Γ(X, U')` is a localization of `Γ(X, W)` away from `p`, which is exactly the shape of
-tag 0679. -/
+/-- If the condition holds for `(W, V')`, where `V'` is a standard open of `V`, then it holds for
+`(U', V)` for every standard open `U'` of `W`. -/
 public theorem sectionsRelativelyPseudoCoherentFrom_of_basicOpen_target [LocallyOfFiniteType f]
     (m : ℤ) {W : X.Opens} (hW : IsAffineOpen W) {V : S.Opens} (hV : IsAffineOpen V) (b : Γ(S, V))
     {V' : S.Opens} (hV'eq : V' = S.basicOpen b) (hV' : IsAffineOpen V')
@@ -238,15 +165,8 @@ public theorem sectionsRelativelyPseudoCoherentFrom_of_basicOpen_target [Locally
 
 /-! ### From one pair of the covers to a standard open neighbourhood of a point -/
 
-/-- **The condition at one pair of affine opens of the covers gives it at a standard open
-neighbourhood of each point.** Let the condition hold at `(U₀, V₀)` and let `u` be a point of an
-affine open `U ⊆ f ⁻¹ᵁ V` which also lies in `U₀`. Then some standard open `X_q` of `U`
-containing `u` satisfies the condition against `V`.
-
-This is the composite of the three transport lemmas above: a standard open `V'` of both `V` and
-`V₀` containing `f u`, the standard open `W = U₀ ⊓ f ⁻¹ᵁ V'` of `U₀`, and a standard open of both
-`W` and `U` containing `u`. The two "standard open of both" steps are
-`AlgebraicGeometry.exists_basicOpen_le_affine_inter`. -/
+/-- Let the condition hold for `(U₀, V₀)`, and let `U ⊆ f⁻¹(V)` be affine opens. Every point of
+`U ∩ U₀` has a standard open neighbourhood in `U` for which the condition holds over `V`. -/
 public theorem exists_basicOpen_sectionsRelativelyPseudoCoherentFrom [LocallyOfFiniteType f]
     (m : ℤ) {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V)
     (e : U ≤ f ⁻¹ᵁ V)
@@ -280,18 +200,8 @@ public theorem exists_basicOpen_sectionsRelativelyPseudoCoherentFrom [LocallyOfF
 
 /-! ### Gluing along a finite standard cover of the source -/
 
-/-- **The condition at a pair is local on the source.** If every point of the affine open `U` has
-a standard open neighbourhood in `U` at which the condition holds against `V`, then it holds at
-`(U, V)`.
-
-The sections cutting out those standard opens span the unit ideal of `Γ(X, U)`
-(`AlgebraicGeometry.IsAffineOpen.self_le_iSup_basicOpen_iff`), hence finitely many of them do
-(`Ideal.span_eq_top_iff_finite`), and tag 067E in the form
-`PseudoCoherence.moduleRelativelyPseudoCoherentFrom_of_span_eq_top` assembles the conclusion. That
-lemma speaks about `Localization.Away a` while the sections on `X_a` are only an abstract
-localization away from `a`; the two are identified by `IsLocalization.algEquiv` and the condition
-is carried across by
-`PseudoCoherence.isModuleRelativelyPseudoCoherentFrom_of_algEquiv`. -/
+/-- The condition holds for `(U, V)` if every point of `U` has a standard open neighbourhood in `U`
+for which it holds over `V`. -/
 public theorem sectionsRelativelyPseudoCoherentFrom_of_forall_mem [LocallyOfFiniteType f] (m : ℤ)
     {U : X.Opens} (hU : IsAffineOpen U) {V : S.Opens} (hV : IsAffineOpen V) (e : U ≤ f ⁻¹ᵁ V)
     (h : ∀ u ∈ U, ∃ q : Γ(X, U), u ∈ X.basicOpen q ∧
@@ -330,14 +240,8 @@ public theorem sectionsRelativelyPseudoCoherentFrom_of_forall_mem [LocallyOfFini
 
 /-! ### From some covers to every compatible pair -/
 
-/-- **From some pair of affine open covers to every compatible pair of affine opens.** If there
-are an affine open cover `V` of `S` and, over each of its members, an affine open cover `U` of
-its inverse image on which the condition holds, then the condition holds at every compatible pair
-of affine opens.
-
-This is the implication (1) ⟹ (2) of Stacks 09UJ, read through
-`AlgebraicGeometry.affinePairStructureSheafComparison` so that both sides are conditions on rings
-of sections. -/
+/-- If the condition holds for some affine open coverings of `S` and of the inverse images, then it
+holds for all affine opens `U ⊆ f⁻¹(V)`. -/
 public theorem forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover
     [LocallyOfFiniteType f] (m : ℤ)
     (hcov : ∃ (ι : Type u) (Vc : ι → S.affineOpens), (⨆ i, (Vc i : S.Opens)) = ⊤ ∧
@@ -363,21 +267,10 @@ public theorem forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover
   exact exists_basicOpen_sectionsRelativelyPseudoCoherentFrom f m hU hV e (Uc j).2 (Vc i).2 hle
     hpc u hu hj
 
-/-! ### Stacks 09UJ at the structure sheaf, and Stacks 067Y -/
+/-! ### The results for the structure sheaf -/
 
-/-- **Stacks 09UJ at the structure sheaf.** For `f : X ⟶ S` locally of finite type and `m` an
-integer, `𝒪_X` is relatively `m`-pseudo-coherent in the sense of Stacks 09UI if and only if the
-local condition of Stacks 09UI holds at every compatible pair of affine opens.
-
-The implication (2) ⟹ (1) is
-`AlgebraicGeometry.Scheme.Hom.isPseudoCoherentFrom_of_forall_affinePair`
-and is the choice of cover. For (1) ⟹ (2), `AlgebraicGeometry.affinePairStructureSheafComparison`
-turns the local condition on the given covers into a condition on the rings of sections,
-`AlgebraicGeometry.forall_sectionsRelativelyPseudoCoherentFrom_of_exists_cover` propagates it to
-every compatible pair, and the same comparison turns it back.
-
-This is only the case `E = 𝒪_X` in degree zero of the source's lemma, which is stated for an
-arbitrary object of `D(𝒪_X)`, so it carries no `stacks` attribute. -/
+/-- The sheaf `𝒪_X` is `m`-pseudo-coherent relative to `S` if and only if the local condition of
+[Stacks, Tag 09UI] holds for all affine opens `U ⊆ f⁻¹(V)`. -/
 public theorem affinePairComparison_structureSheaf (hft : LocallyOfFiniteType f) (m : ℤ) :
     letI := hft
     AffinePairComparison f ((DerivedCategory.singleFunctor X.Modules 0).obj
@@ -394,26 +287,15 @@ public theorem affinePairComparison_structureSheaf (hft : LocallyOfFiniteType f)
   obtain ⟨hle, hpc⟩ := hUloc j
   exact ⟨hle, (affinePairStructureSheafComparison f hft m _ (Uc j).2 _ (Vc i).2 hle).1 hpc⟩
 
-/-- **The comparison of Stacks 09VF and Stacks 09UJ at the structure sheaf, with no
-hypotheses.** For `f : X ⟶ S` locally of finite type and `m` an integer, `𝒪_X` is relatively
-`m`-pseudo-coherent over `S` exactly when, at every compatible pair of affine opens
-`U ⊆ f ⁻¹ᵁ V`, the ring `Γ(X, U)` is `m`-pseudo-coherent as a module over itself relative to
-`Γ(S, V)`.
-
-This is `AlgebraicGeometry.relativeStructureSheafComparison_of_affinePair` fed its two arguments:
-Stacks 09UJ at the structure sheaf, which is
-`AlgebraicGeometry.affinePairComparison_structureSheaf`, and the per-pair content of Stacks 09VF
-at the structure sheaf, which is `AlgebraicGeometry.affinePairStructureSheafComparison`. -/
+/-- The sheaf `𝒪_X` is `m`-pseudo-coherent relative to `S` if and only if, for all affine opens
+`U ⊆ f⁻¹(V)`, the ring `Γ(X, U)` is `m`-pseudo-coherent relative to `Γ(S, V)`. -/
 public theorem relativeStructureSheafComparison : RelativeStructureSheafComparison f :=
   relativeStructureSheafComparison_of_affinePair f
     (fun hft m ↦ affinePairComparison_structureSheaf f hft m)
     (affinePairStructureSheafComparison f)
 
-/-- **Stacks 067Y, the equivalence of (2) and (3).** A morphism of schemes is pseudo-coherent if
-and only if it is locally of finite type and `𝒪_X` is pseudo-coherent relative to `S`.
-
-This is `AlgebraicGeometry.pseudoCoherent_iff_isModulePseudoCoherent_of_relativeComparison` with
-its hypothesis discharged by `AlgebraicGeometry.relativeStructureSheafComparison`. -/
+/-- A morphism of schemes is pseudo-coherent if and only if it is locally of finite type and `𝒪_X`
+is pseudo-coherent relative to `S` ([Stacks, Tag 067Y], (2) ⟺ (3)). -/
 @[sga "6 III 1.2"]
 public theorem pseudoCoherent_iff_isModulePseudoCoherent :
     PseudoCoherent f ↔

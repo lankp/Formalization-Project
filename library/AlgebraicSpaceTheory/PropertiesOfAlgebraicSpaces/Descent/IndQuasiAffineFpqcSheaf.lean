@@ -2,107 +2,90 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/IndQuasiAffineFpqcSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; statements and proofs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineFpqcLocalFromDescentData
-public import SchemeTheory.Descent.DescentDatumCocycleDiagram
-public import SchemeTheory.Descent.DescentDatumLegsPreimage
-public import SchemeTheory.Descent.RestrictOpenDescended
-import Preliminaries.Tags.EgaSgaAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.DescentDataBridge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SeparatedAtlas
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafConditionDisjointUnion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafConditionMiddle
+public import SchemeTheory.MoreOnGroupoidSchemes.Descent.IndQuasiAffineFpqcEffective
+public import SchemeTheory.MoreOnMorphisms.IndQuasiAffineSeparated
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Algebraic spaces are fpqc sheaves, and affineness is fpqc local on the base
-
-`AlgebraicGeometry.Space.isAffineHom_isLocalAtTarget_fpqc_of_legs_of_restrictOpen` and
-`AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc_of_legs_of_restrictOpen` reduce
-[Stacks, Tag 041Z](https://stacks.math.columbia.edu/tag/041Z) and
-[Stacks, Tag 0APL](https://stacks.math.columbia.edu/tag/0APL) to the three obligations `hlegs`,
-`hrestrict` and `hglueing` of
-`AlgebraicGeometry.DescentDatum.isEffective_of_legs_of_restrictOpen`, quantified over every
-surjective flat quasi-compact morphism of **affine** schemes. All three are now available:
-
-* `hlegs` is `AlgebraicGeometry.DescentDatum.preimage_specMap_legs_subsetΓSpecImage`;
-* `hrestrict` is `AlgebraicGeometry.DescentDatum.isEffective_restrictOpen_descentInvariants`;
-* `hglueing` is `AlgebraicGeometry.DescentDatum.isEffective_of_forall_exists_restrictOpen`, which
-  is [Stacks, Tag 0AP4](https://stacks.math.columbia.edu/tag/0AP4).
-
-So both conclusions hold outright, for an arbitrary base scheme `S`: the reduction asks for the
-effectivity of ind-quasi-affine descent data only along morphisms of affine schemes, which is the
-case of [Stacks, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK) that
-`AlgebraicGeometry.DescentDatum.isEffective_of_isIndQuasiAffineHom` proves.
+# Algebraic spaces are sheaves for the fpqc topology
 
 ## Main results
 
-* `AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc`: **Stacks 0APL** — an algebraic space is a
-  sheaf for the fpqc topology.
-
-## Implementation notes
-
-*The named hypothesis is discharged here.*
-`AlgebraicGeometry.Space.IsEffectiveAffineDescentAlongFpqc` of
-`AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineHomFpqcLocal` is carried as an
-undischarged
-hypothesis in several places in this development.
-`AlgebraicGeometry.Space.isEffectiveAffineDescentAlongFpqc_of_isSheaf_fpqc` of
-`StacksFrontier.AlgebraicGeometry.Descent.AffineFpqcChartDescent` reduces it to Stacks 0APL, whose
-statement is exactly that file's hypothesis `hAPL`; and
-`AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc` above *is* Stacks 0APL, at the same universe
-and in the same spelling, so no transport is needed and the composition is immediate. It is
-recorded here rather than in `AffineFpqcChartDescent` because this is the file where 0APL
-becomes available: the import goes that way round.
-
-No `@[stacks 0245]` attribute is attached. The source statement quantifies over an arbitrary
-fpqc covering of a scheme and an arbitrary descent datum for it, whereas what is obtained here
-is the one special shape its consumers in this development use — a *finite* covering of an
-*affine* object of the site by affine objects, with the conclusion read as representability of a
-base change by an affine object. That shape does not imply the tag.
-
-*Why no affineness of the base appears.* The reduction
-`AlgebraicGeometry.Space.isAffineHom_isLocalAtTarget_fpqc_of_isEffective_affine_indQuasiAffine`
-quantifies its hypothesis over surjective flat quasi-compact morphisms of affine schemes only, so
-the affine-base case of Stacks 0APK suffices; the restriction recorded in
-`SchemeTheory.MoreOnGroupoidSchemes.Descent.IndQuasiAffineFpqcEffective` does not propagate here.
+* `AlgebraicGeometry.IsAlgebraicSpace.isSheafFor_singleton_of_isAffine`: an algebraic space
+  satisfies the sheaf condition for a surjective flat morphism of affine schemes.
+* `AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc`: an algebraic space is a sheaf for the fpqc
+  topology.
 
 ## References
 
-* [Stacks Project, Tag 041Z](https://stacks.math.columbia.edu/tag/041Z)
 * [Stacks Project, Tag 0APL](https://stacks.math.columbia.edu/tag/0APL)
-* [Stacks Project, Tag 0APK](https://stacks.math.columbia.edu/tag/0APK)
-* [Stacks Project, Tag 0AP4](https://stacks.math.columbia.edu/tag/0AP4)
 -/
 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
-universe u v
+universe u
 
-namespace AlgebraicGeometry
-
-namespace IsAlgebraicSpace
+namespace AlgebraicGeometry.IsAlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}}
 variable {hS : B.Contains S} {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **An algebraic space is a sheaf for the fpqc topology**, which is
-[Stacks, Tag 0APL](https://stacks.math.columbia.edu/tag/0APL). -/
+/-- An algebraic space over $S$ satisfies the sheaf condition for a surjective flat morphism of
+affine schemes of the big fppf site of $S$. -/
+theorem isSheafFor_singleton_of_isAffine (hF : IsAlgebraicSpace B S hS F)
+    {T T' : BigFppfOver B S hS} (f : T' ⟶ T) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj T')]
+    [Surjective ((BigFppfOver.toScheme B S hS).map f)]
+    [Flat ((BigFppfOver.toScheme B S hS).map f)] :
+    Presieve.IsSheafFor F (Presieve.singleton f) := by
+  obtain ⟨U, u, hUsep, hus, hue⟩ := hF.exists_isSeparated_etale_surjective_atlas
+  have hR : Presieve.singleton f ∈
+      Scheme.fpqcPrecoverage.comap (BigFppfOver.toScheme B S hS) T := by
+    rw [Precoverage.mem_comap_iff, ← Presieve.ofArrows_pUnit.{0}, Presieve.map_ofArrows,
+      Presieve.ofArrows_pUnit]
+    exact Scheme.Hom.singleton_mem_fpqcPrecoverage _
+  refine hF.isSheafFor_fpqc_of_exists_compatible_section hR fun x hx ↦ ?_
+  let c : yoneda.obj T' ⟶ F := yonedaEquiv.symm (x f (Presieve.singleton_self f))
+  have hc : yonedaEquiv c = x f (Presieve.singleton_self f) := Equiv.apply_symm_apply _ _
+  have sq := hue.rep.isPullback' c
+  have hps := hus.property c _ _ sq
+  have hpe := Space.etale_of_isPullback_yoneda hue sq
+  have := Space.isSeparated_of_isPullback_yoneda hUsep sq
+  obtain ⟨_, _⟩ := locallyQuasiFinite_of_etale
+    ((BigFppfOver.toScheme B S hS).map (hue.rep.snd c))
+  have := isIndQuasiAffineHom_of_isSeparated_of_locallyQuasiFinite
+    ((BigFppfOver.toScheme B S hS).map (hue.rep.snd c))
+  have hcc : yoneda.map (pullback.fst f f) ≫ c = yoneda.map (pullback.snd f f) ≫ c := by
+    refine yonedaEquiv.injective ?_
+    rw [← yonedaEquiv_naturality, ← yonedaEquiv_naturality, hc]
+    exact hx _ _ _ _ pullback.condition
+  obtain ⟨W, w, k, hk, hinv⟩ := BigFppfOver.exists_isPullback_of_isIndQuasiAffineHom sq hcc
+  obtain ⟨hw, a, ha⟩ := exists_compatible_section_of_isPullback inferInstance inferInstance
+    inferInstance sq hps hpe hk hinv
+  refine ⟨W, w, hw, a, fun Y Z y g hg v h ↦ ?_⟩
+  cases hg
+  exact (ha y v h).trans (congrArg _ hc)
+
+/-- An algebraic space is a sheaf for the fpqc topology. -/
 @[stacks 0APL]
 theorem isSheaf_fpqc (hF : IsAlgebraicSpace B S hS F) :
     Presheaf.IsSheaf
-      ((Scheme.fpqcPrecoverage.comap (BigFppfOver.toScheme B S hS)).toGrothendieck) F := by
-  refine isSheaf_fpqc_of_legs_of_restrictOpen hF ?_ ?_ ?_
-  · intro T T' g D _ _ _ _ _ _ E I _ U hU hE hEinv W hWinv hWE
-    exact DescentDatum.preimage_specMap_legs_subsetΓSpecImage D E U hU hE hEinv W hWinv hWE
-  · intro T T' g D _ _ _ _ _ _ E _ _ _ _ hRA hRC hAC _ I _ U hU hE h₁ h₂ W hWinv hWE W₀ hW₀
-    exact DescentDatum.isEffective_restrictOpen_descentInvariants D E W hWinv hWE h₁ h₂ U hU hE
-      hRC hRA hAC W₀ hW₀
-  · intro T T' g D _ _ _ _ _ _ h
-    exact DescentDatum.isEffective_of_forall_exists_restrictOpen D h
+      ((Scheme.fpqcPrecoverage.comap (BigFppfOver.toScheme B S hS)).toGrothendieck) F :=
+  hF.isSheaf_fpqc_of_isSheafFor_singleton_affine
+    fun _ _ f _ _ _ _ _ ↦ hF.isSheafFor_singleton_of_isAffine f
 
-end IsAlgebraicSpace
-
-end AlgebraicGeometry
+end AlgebraicGeometry.IsAlgebraicSpace
 
 end

@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Module/FinitePresentation/Locus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -38,43 +38,25 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 
-@[expose] public section
-
 /-!
-# The open locus where a map of modules becomes an isomorphism
-
-Let `R` be a ring and let `φ : M →ₗ[R] N` be a map of `R`-modules with `M` finite and `N`
-finitely presented. The set of primes `p` of `R` at which the localized map `φ_p : M_p → N_p` is
-bijective is open in `Spec(R)`.
+# The open locus where a map of modules is an isomorphism
 
 ## Main results
 
-* `LinearMap.isOpen_setOf_localizedMap_atPrime_bijective` and
-  `LinearMap.isOpen_setOf_localizedMap_atPrime_bijective`: for `φ : M →ₗ[R] N` with `M` finite
-  and `N` finitely presented, the set of primes `p` at which the localized map
-  `φ_p : M_p → N_p` is bijective is open in `Spec(R)`.
-
-## Implementation notes
-
-"`φ_p` is an isomorphism" is `Function.Bijective` of the `Localization.AtPrime p`-linear map
-`LocalizedModule.map p.asIdeal.primeCompl φ`, the concrete model of the localization of `φ` at `p`
-that Mathlib uses for loci of primes (`Module.mem_freeLocus`, `Module.mem_support_iff`).
+* `LinearMap.isOpen_setOf_localizedMap_atPrime_bijective`: let `φ : M → N` be a map from a finite to
+  a finitely presented module. The set of primes `p` such that `φ_p` is bijective is open in
+  `Spec R`.
 
 ## References
 
-* [StacksProject 05GF](https://stacks.math.columbia.edu/tag/05GF)
-
-## Tags
-
-isomorphism locus, localization, finitely presented module, Zariski topology
+* [Stacks Project, Tag 05GF](https://stacks.math.columbia.edu/tag/05GF)
 -/
 
 @[expose] public section
 
 namespace DCAG.FinitePresentation.BijectiveLocus
 
-/-- Let `S ≤ T` be submonoids of `R` and let `φ : M →ₗ[R] N`. Localizing `φ_S : M_S → N_S` at `T`
-along the natural maps `M_S → M_T` and `N_S → N_T` gives `φ_T : M_T → N_T`. -/
+/-- For submonoids `S ≤ T` the localization at `T` of `φ_S : M_S → N_S` is `φ_T`. -/
 private lemma map_liftOfLE_map {R : Type*} [CommSemiring R] {M N : Type*} [AddCommMonoid M]
     [Module R M] [AddCommMonoid N] [Module R N] {S T : Submonoid R} (hST : S ≤ T)
     (φ : M →ₗ[R] N) :
@@ -93,8 +75,8 @@ private lemma map_liftOfLE_map {R : Type*} [CommSemiring R] {M N : Type*} [AddCo
   rw [IsLocalizedModule.map_apply, IsLocalizedModule.map_apply, LinearMap.comp_apply,
     IsLocalizedModule.map_apply, IsLocalizedModule.liftOfLE_apply]
 
-/-- If the localization of `φ : M →ₗ[R] N` at a submonoid `S` of `R` is bijective, then so is its
-localization at any larger submonoid `T`. -/
+/-- If the localization of `φ` at a submonoid `S` is bijective, so is its localization at every
+larger submonoid. -/
 private lemma map_bijective_of_le {R : Type*} [CommSemiring R] {M N : Type*} [AddCommMonoid M]
     [Module R M] [AddCommMonoid N] [Module R N] {S T : Submonoid R} (hST : S ≤ T)
     (φ : M →ₗ[R] N) (h : Function.Bijective (LocalizedModule.map S φ)) :
@@ -108,11 +90,10 @@ private lemma map_bijective_of_le {R : Type*} [CommSemiring R] {M N : Type*} [Ad
   exact ⟨IsLocalizedModule.map_injective T _ _ _ hφ.1,
     IsLocalizedModule.map_surjective T _ _ _ hφ.2⟩
 
-/-- Let `R` be a ring and let `φ : M →ₗ[R] N` be a map of `R`-modules with `M` a finite
-`R`-module and `N` a finitely presented `R`-module. Then the set of primes `p` of `R` such that
-the localized map `φ_p : M_p → N_p` is an isomorphism is an open subset of `Spec(R)`. -/
+/-- **Stacks 05GF.** Let `φ : M → N` be a map from a finite to a finitely presented module. The set
+of primes `p` such that `φ_p : M_p → N_p` is bijective is open in `Spec R`. -/
 @[stacks 05GF]
-public theorem _root_.LinearMap.isOpen_setOf_localizedMap_atPrime_bijective
+theorem _root_.LinearMap.isOpen_setOf_localizedMap_atPrime_bijective
     {R M N : Type*} [CommRing R] [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
     (φ : M →ₗ[R] N) [Module.Finite R M] [Module.FinitePresentation R N] :
     IsOpen {p : PrimeSpectrum R |
@@ -127,9 +108,3 @@ public theorem _root_.LinearMap.isOpen_setOf_localizedMap_atPrime_bijective
     (PrimeSpectrum.basicOpen g).2, (PrimeSpectrum.mem_basicOpen g p).mpr hg⟩
 
 end DCAG.FinitePresentation.BijectiveLocus
-
-end
-
-@[expose] public section
-
-end

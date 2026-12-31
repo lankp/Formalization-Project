@@ -63,7 +63,7 @@ In the source, `X` is the spectrum of a local ring and $\rho$ is projective; it 
 -/
 @[paper Lan26m "rem:klt-models-divisors" "(relative ampleness)"]
 theorem isRelativelyAmple_iff_isAmple_of_isAffine [IsAffine X] (h : V ⟶ X) (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     DCAG.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L :=
   (DCAG.RelativeAmpleAffineBase.isRelativelyAmple_iff_isAmple h L).trans
     (DCAG.AmpleBridge.isAmple_iff_isAmple V L)
@@ -95,8 +95,8 @@ theorem IsRatAmple.isRatCartier {D : AlgebraicCycle V ℚ} (hD : IsRatAmple D) :
 and only if $\mathcal{O}_V(E)$ is ample ([Stacks, Tag 01PT]). -/
 theorem AlgebraicCycle.IsLocallyPrincipal.isAmple_divisorSheaf_nsmul_iff {E : AlgebraicCycle V ℤ}
     (hE : E.IsLocallyPrincipal) {k : ℕ} (hk : 0 < k)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (k • E))] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (k • E))] :
     Scheme.Modules.IsAmple V (divisorSheaf (k • E)) ↔
       Scheme.Modules.IsAmple V (divisorSheaf E) := by
   obtain ⟨e⟩ := hE.nonempty_tensorPower_iso k
@@ -111,7 +111,7 @@ Source statement: "Whether $D$ is $\rho$-ample does not depend on the integer $r
 @[paper Lan26m "rem:klt-models-divisors" "(independence of r)"]
 theorem isRatAmple_iff_isAmple_divisorSheaf {D : AlgebraicCycle V ℚ} {E : AlgebraicCycle V ℤ}
     {r : ℕ} (hr : 0 < r) (hE : E.toRat = r • D) (hl : E.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
     IsRatAmple D ↔ Scheme.Modules.IsAmple V (divisorSheaf E) := by
   refine ⟨?_, fun h ↦ ⟨r, E, hr, hE, hl, ‹_›, h⟩⟩
   rintro ⟨r', E', hr', hE', hl', hi', h⟩
@@ -141,7 +141,7 @@ For an invertible module on the fibre this is
 `AlgebraicGeometry.intersectionNumber_one_eq_invertibleCurveDegree` of AxiomMath. -/
 @[paper Lan26m "rem:klt-models-divisors" "(intersection numbers)"]
 theorem invertibleCurveDegree_pullback_eq_intersectionNumber (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     invertibleCurveDegree (X.residueField w) (i ≫ h.fiberToSpecResidueField w) hC
         ((Scheme.Modules.pullback (i ≫ h.fiberι w)).obj L) =
       intersectionNumber (X.residueField w) (h.fiberToSpecResidueField w) i 1 hC
@@ -153,7 +153,7 @@ theorem invertibleCurveDegree_pullback_eq_intersectionNumber (L : V.Modules)
 /-- The degree of `D` on `C` is $\frac{1}{r}$ times the intersection number of $\mathcal{O}_V(rD)$
 with `C` on the fibre. -/
 theorem relativeCurveDegree_eq_intersectionNumber (r : ℕ)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
     relativeCurveDegree h E r i hC =
       (intersectionNumber (X.residueField w) (h.fiberToSpecResidueField w) i 1 hC
         (fun _ ↦ (Scheme.Modules.pullback (h.fiberι w)).obj (divisorSheaf E)) : ℚ) / r := by
@@ -163,9 +163,10 @@ theorem relativeCurveDegree_eq_intersectionNumber (r : ℕ)
 ([Stacks, Tag 0AYX]). -/
 theorem invertibleCurveDegree_divisorSheaf_add (k : Type u) [Field k] (p : C ⟶ Spec (.of k))
     [IsProper p] (g : C ⟶ V) (hE : E.IsLocallyPrincipal) (hE' : E'.IsLocallyPrincipal)
-    (hF : E + E' = F) [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf F)] :
+    (hF : E + E' = F)
+      [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf F)] :
     invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf F)) =
       invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf E)) +
         invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf E')) := by
@@ -173,17 +174,16 @@ theorem invertibleCurveDegree_divisorSheaf_add (k : Type u) [Field k] (p : C ⟶
   obtain ⟨a⟩ := nonempty_tensor_divisorSheaf_iso hE hE'
   let e := (Scheme.Modules.pullback g).mapIso a.symm ≪≫
     pullbackTensorObjIso g (divisorSheaf E) (divisorSheaf E')
-  have : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 _ :=
-    DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry C.presheaf C.ringCatSheaf.2 _ |>.1 <|
-      DCAG.SheafOfModules.Invertible.isInvertible_of_iso C.presheaf C.ringCatSheaf.2 e
+  have : DCAG.SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 _ :=
+    DCAG.SheafOfModules.isInvertible_of_iso C.presheaf C.ringCatSheaf.2 e
   exact (invertibleCurveDegree_eq_of_iso k p hC e).trans
-    (invertibleCurveDegree_tensorSheaf_eq_add k p hC _ _)
+    (invertibleCurveDegree_tensorSheaf_eq_add_of_topologicalKrullDim_le_one k p hC _ _)
 
 /-- The degree of $\mathcal{O}_V(-E)$ on a curve is the negative of that of $\mathcal{O}_V(E)$. -/
 theorem invertibleCurveDegree_divisorSheaf_neg (k : Type u) [Field k] (p : C ⟶ Spec (.of k))
     [IsProper p] (g : C ⟶ V) (hE : E.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (-E))] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (-E))] :
     invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf (-E))) =
       -invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf E)) := by
   have h0 := AlgebraicCycle.IsLocallyPrincipal.zero (W := V)
@@ -195,8 +195,8 @@ theorem invertibleCurveDegree_divisorSheaf_neg (k : Type u) [Field k] (p : C ⟶
 /-- The degree of $\mathcal{O}_V(nE)$ on a curve is `n` times that of $\mathcal{O}_V(E)$. -/
 theorem invertibleCurveDegree_divisorSheaf_nsmul (k : Type u) [Field k] (p : C ⟶ Spec (.of k))
     [IsProper p] (g : C ⟶ V) (hE : E.IsLocallyPrincipal) (n : ℕ)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [hn : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (n • E))] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [hn : DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf (n • E))] :
     invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf (n • E))) =
       n * invertibleCurveDegree k p hC ((Scheme.Modules.pullback g).obj (divisorSheaf E)) := by
   revert hn
@@ -218,8 +218,8 @@ $\frac{1}{r}\deg(\mathcal{O}_V(E)|_C) = \frac{1}{r'}\deg(\mathcal{O}_V(E')|_C)$.
 theorem relativeCurveDegree_eq_of_toRat_eq {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r')
     (hE : E.toRat = r • D) (hE' : E'.toRat = r' • D) (hl : E.IsLocallyPrincipal)
     (hl' : E'.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')] :
     relativeCurveDegree h E r i hC = relativeCurveDegree h E' r' i hC := by
   have := (hl.nsmul r').isInvertible_divisorSheaf
   have := (hl'.nsmul r).isInvertible_divisorSheaf
@@ -241,9 +241,9 @@ theorem relativeCurveDegree_eq_of_toRat_eq {r r' : ℕ} (hr : 0 < r) (hr' : 0 < 
 degree of $D + D' = \frac{1}{rr'}F$ on `C` is the sum of the degrees of `D` and `D'`. -/
 theorem relativeCurveDegree_add {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') (hl : E.IsLocallyPrincipal)
     (hl' : E'.IsLocallyPrincipal) (hF : r' • E + r • E' = F)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')]
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf F)] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E')]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf F)] :
     relativeCurveDegree h F (r * r') i hC =
       relativeCurveDegree h E r i hC + relativeCurveDegree h E' r' i hC := by
   have := (hl.nsmul r').isInvertible_divisorSheaf
@@ -262,7 +262,7 @@ theorem relativeCurveDegree_add {r r' : ℕ} (hr : 0 < r) (hr' : 0 < r') (hl : E
 restriction of an ample invertible module to the fibre is ample, and its intersection number with
 `C` is positive ([Stacks, Tag 0BEV]). -/
 theorem relativeCurveDegree_pos {r : ℕ} (hr : 0 < r) (hC' : topologicalKrullDim C = 1)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)]
     (hE : Scheme.Modules.IsAmple V (divisorSheaf E)) : 0 < relativeCurveDegree h E r i hC := by
   rw [relativeCurveDegree_eq_intersectionNumber]
   have : IsAffineHom (h.fiberι w) := DCAG.AlgebraicGeometry.isAffineHom_fiberι h w

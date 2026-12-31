@@ -2,37 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/TorAmplitudeQuasiCoherentLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherPushforwardQuasicoherentUnconditional
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SeparatedEtaleDiagonalSplitEpi
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardQcqs
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasicoherentPushforwardReduction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartSeparated
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SingleDegreeFreeLocality
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedPushforwardDirectSums
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorAmplitudeQuasiCoherentTests
-public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DirectSummands
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.Triangles
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
 
 /-!
 # Tor amplitude on an algebraic space is local on the affine étale charts
 
-Let `X` be an algebraic space and `E` an object of `D(𝒪_X)`.  This file proves the two
-reduction steps of the source's proof of Stacks 08IL:
+Let `X` be an algebraic space and `E` an object of `D(𝒪_X)`. Two reductions used in Stacks 08IL:
 
 * Tor amplitude in `[a, b]` holds on `X` as soon as it holds for the derived pullback of `E` to
-  every affine étale chart `j : U ⟶ X`: the cohomology sheaves of `E ⊗^L 𝓜` pull back to those
-  of `Lj^*E ⊗^L j^*𝓜` (Stacks 07A4, with `j^*` exact), and a module vanishing on every affine
-  chart vanishes;
-* if `X` is quasi-separated, condition (2) of Stacks 08IL passes from `E` to `Lj^*E`: a
-  quasi-coherent `𝒪_U`-module `𝓖` is a retract of `j^*j_*𝓖` (Stacks 0HAP, `j` being separated
-  and étale), and `j_*𝓖` is quasi-coherent (Stacks 03M9, `j` being quasi-compact and
-  quasi-separated).
+  every affine étale chart `j : U ⟶ X`;
+* if `X` is quasi-separated, condition (2) of Stacks 08IL passes from `E` to `Lj^*E`.
 
 ## Main results
 
@@ -97,18 +92,16 @@ theorem hasTorAmplitude_of_forall_isAffineChart (X : AlgebraicSpaces B S hS)
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X A)).obj E) a b) :
     DerivedTensorProduct.HasTorAmplitude (smallEtaleDerivedTensorProduct B S hS X) E a b := by
   intro M i hi
-  refine isZero_of_forall_isAffineChart B S hS X _ fun A hA => ?_
+  refine isZero_of_forall_isAffineChart B S hS X _ fun A hA ↦ ?_
   have hj := isEtale_chartToSpace B S hS X A
   exact (h A hA ((modulePullback B S hS (chartToSpace B S hS X A)).obj M) i hi).of_iso
     ((modulePullbackIsoEtaleModulePullback B S hS _ hj).symm.app _ ≪≫
       (etaleTensorHomologyIso B S hS (chartToSpace B S hS X A) hj E M i).symm)
 
-/-- **Condition (2) of Stacks 08IL passes to the affine étale charts of a quasi-separated
-algebraic space.**  For `j : U ⟶ X` an affine étale chart and `𝓖` a quasi-coherent
-`𝒪_U`-module, `𝓖` is a retract of `j^*j_*𝓖` (Stacks 0HAP) and `j_*𝓖` is quasi-coherent
-(Stacks 03M9), so the vanishing for `E` and `j_*𝓖` gives the vanishing for `Lj^*E` and `𝓖`. -/
-theorem hasTorAmplitudeOnQuasicoherent_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+/-- **Condition (2) of Stacks 08IL passes to the affine étale charts of a quasi-separated algebraic
+space.** -/
+theorem hasTorAmplitudeOnQuasicoherent_chart
+    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a b : ℤ)
     (hE : HasTorAmplitudeOnQuasicoherent B S hS X.2 (smallEtaleDerivedTensorProduct B S hS X)
       E a b)
@@ -122,7 +115,7 @@ theorem hasTorAmplitudeOnQuasicoherent_chart (hZ : B.Contains (⊤_ Scheme.{u}))
   have hjsep : IsSeparated B S hS j.hom :=
     isSeparated_of_isEtale_of_isAffine B S hS X.2 _ hA j.hom hj
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
+    isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXqs
       (isQuasiCompactSpace_chart B S hS A hA) j.hom
   have : G.IsQuasicoherentOnSite := hG
   have hjG := isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS j hjqc

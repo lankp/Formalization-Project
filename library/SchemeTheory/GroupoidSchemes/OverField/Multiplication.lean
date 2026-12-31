@@ -2,35 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/OverField/Multiplication.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Multiplication on a group scheme over a field is open
 
-Multiplication on a group scheme over a field is an open map on underlying topological
-spaces, and so is multiplication by a family of translations parametrized by an auxiliary
-scheme.  Both statements come from the shear automorphism of `G ⊗ G` which turns
-multiplication into a projection, and projections of a fibre product of schemes are open.
+Multiplication on a group scheme `G` over a field is an open map on underlying topological spaces,
+and so is multiplication by a family of translations parametrized by a scheme.
 
 ## Main results
 
 * `AlgebraicGeometry.isOpenMap_mul`: multiplication on a group scheme over a field is open.
 * `AlgebraicGeometry.isOpen_image_mul_of_open`: the image of the parametrized translates of
   an open subset of a group scheme is open.
-
-## Implementation notes
-
-A group scheme over `Spec K` is represented by a group object in the category of schemes over
-`Spec K`. Its monoidal product is the fibre product over `Spec K`, so the underlying morphism
-of `μ[G]` is exactly the multiplication morphism in the source, and the open subscheme `T × U`
-is represented by the inverse image of `U` under the second projection from `T ⊗ G`.
 
 ## References
 

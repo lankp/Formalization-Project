@@ -55,29 +55,28 @@ variable {X : Scheme.{u}}
 
 /-- A module over a scheme is invertible if and only if it has a tensor inverse. -/
 theorem isInvertible_iff_nonempty_hasInverse (M : X.Modules) :
-    SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M ↔
+    DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M ↔
       Nonempty (HasInverse M) := by
   constructor
   · intro _
     have := isEquivalence_tensorLeft X M
-    exact ⟨hasInverse_of_tensorLeft_isEquivalence⟩
+    exact ⟨hasInverseOfTensorLeftIsEquivalence⟩
   · rintro ⟨h⟩
-    exact (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-      ((DCAG.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ _).mpr
-        h.tensorLeftEquivalence.isEquivalence_functor)
+    exact (DCAG.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ _).mpr
+        h.tensorLeftEquivalence.isEquivalence_functor
 
 variable {N L : X.Modules} (h : HasInverse N) (τ : N ⟶ L)
 
 /-- The tensor inverse of a module is invertible. -/
 theorem isInvertible_hasInverse_inv (h : HasInverse N) :
-    SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property h.inv :=
+    DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property h.inv :=
   (isInvertible_iff_nonempty_hasInverse _).mpr ⟨⟨N, h.isoRight, h.isoLeft⟩⟩
 
 /-- The tensor product of two invertible modules is invertible. -/
 theorem isInvertible_tensor (M L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
-    SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property (M ⊗ L : X.Modules) := by
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
+    DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property (M ⊗ L : X.Modules) := by
   refine (isInvertible_iff_nonempty_hasInverse _).mpr
     (((invertible_tfae (M ⊗ L : X.Modules)).out 1 3).mp ?_)
   have := isEquivalence_tensorLeft X M
@@ -170,11 +169,11 @@ invertible modules on an integral scheme, and let `i : V ⟶ X` be a monomorphis
 exactly the morphisms $f$ with $f^*\tau = 0$ factor.  Then for each invertible $A$ there is an exact
 sequence $0 \to A \to A \otimes N^{-1} \otimes L \to i_*i^*(A \otimes N^{-1} \otimes L) \to 0$. -/
 theorem exists_shortExact_of_factors_iff [IsIntegral X]
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (hτ : τ ≠ 0)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (hτ : τ ≠ 0)
     {V : Scheme.{u}} (i : V ⟶ X) [Mono i]
     (H : ∀ {T : Scheme.{u}} (f : T ⟶ X),
       (Scheme.Modules.pullback f).map τ = 0 ↔ ∃ g : T ⟶ V, g ≫ i = f)
-    (A : X.Modules) [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property A] :
+    (A : X.Modules) [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property A] :
     ∃ (f : A ⟶ A ⊗ (h.inv ⊗ L)) (g : A ⊗ (h.inv ⊗ L) ⟶ (Scheme.Modules.pushforward i).obj
         ((Scheme.Modules.pullback i).obj (A ⊗ (h.inv ⊗ L)))) (w : f ≫ g = 0),
       (ShortComplex.mk f g w).ShortExact := by

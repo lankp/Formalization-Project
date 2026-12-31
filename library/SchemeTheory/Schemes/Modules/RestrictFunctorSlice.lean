@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeOpenComplexModel
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeIsoModel
-public import Preliminaries.CohomologyOnSites.DerivedSheafHomModel
 public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSliceTransport
 
 /-!
@@ -140,6 +140,33 @@ theorem restrictTransport_eq : restrictTransport j =
     RingedSite.sliceEquivTransport (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
       j.opensRange (siteEquivalenceOver j) (siteEquivalenceOverRingHom j) := rfl
 
+/-- Taking images along an open immersion, as a functor between the ringed sites. -/
+abbrev siteFunctor : (ringedSite U.sheaf).C ⥤ (ringedSite X.sheaf).C := j.opensFunctor
+
+/-- Taking images along an open immersion is continuous. -/
+instance instIsContinuousSiteFunctor :
+    (siteFunctor j).IsContinuous (ringedSite U.sheaf).J (ringedSite X.sheaf).J :=
+  inferInstanceAs (j.opensFunctor.IsContinuous (Opens.grothendieckTopology U)
+    (Opens.grothendieckTopology X))
+
+/-- Taking images along an open immersion induces equivalences of slices. -/
+instance instIsEquivalencePostSiteFunctor (W : (ringedSite U.sheaf).C) :
+    (Over.post (X := W) (siteFunctor j)).IsEquivalence :=
+  have : (Over.post (X := (opensEquivalenceOver j).functor.obj W)
+      (Over.forget j.opensRange)).IsEquivalence := Over.isEquivalence_post_forget _ _
+  Over.isEquivalence_post_comp (opensEquivalenceOver j).functor (Over.forget j.opensRange) W
+
+/-- The isomorphism from the structure sheaf of $U$ to the restriction of that of $X$, which defines
+`AlgebraicGeometry.Scheme.Modules.restrictFunctor`. -/
+abbrev siteRingHom : ringSheaf (ringedSite U.sheaf).O ⟶
+    ((siteFunctor j).sheafPushforwardContinuous RingCat.{u} (ringedSite U.sheaf).J
+      (ringedSite X.sheaf).J).obj (ringSheaf (ringedSite X.sheaf).O) :=
+  siteEquivalenceOverRingHom j
+
+/-- The comparison of the structure sheaf of $U$ with the restriction of that of $X$ is an
+isomorphism. -/
+instance instIsIsoSiteRingHom : IsIso (siteRingHom j) := instIsIsoSiteEquivalenceOverRingHom j
+
 /-- Restriction along an open immersion is additive. -/
 instance instAdditiveRestrictTransport : (restrictTransport j).Additive :=
   inferInstanceAs (Scheme.Modules.restrictFunctor j).Additive
@@ -154,9 +181,18 @@ instance instPreservesFiniteColimitsRestrictTransport :
     PreservesFiniteColimits (restrictTransport j) :=
   inferInstanceAs (PreservesFiniteColimits (Scheme.Modules.restrictFunctor j))
 
+/-- The restriction of a K-injective complex along an open immersion is K-injective
+([Stacks, Tag 08FI]). -/
+theorem isKInjective_restrictTransport
+    (I : CochainComplex (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O)) ℤ)
+    [I.IsKInjective] : CochainComplex.IsKInjective
+      ((j.restrictTransport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
+  RingedSite.isKInjective_sliceEquivTransport (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
+    j.opensRange (siteEquivalenceOver j) (siteEquivalenceOverRingHom j) I
+
 /-- For an open immersion $j \colon U \to X$, the isomorphism $R\mathcal{H}om(E, F)|_U \cong
 R\mathcal{H}om(E|_U, F|_U)$ ([Stacks, Tag 08DL]):
-`AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso` for the slice at $j(U)$. -/
+`AlgebraicGeometry.RingedSite.pushforwardDerivedSheafHomIso` for the functor that takes images. -/
 def restrictTransportDerivedSheafHomIso
     (E F : DerivedCategory (SheafOfModules.{u} (ringSheaf (ringedSite X.sheaf).O))) :
     (restrictTransport j).mapDerivedCategory.obj
@@ -164,12 +200,11 @@ def restrictTransportDerivedSheafHomIso
       ((RingedSite.derivedSheafHomBifunctor (ringedSite U.sheaf)).obj
         (op ((restrictTransport j).mapDerivedCategory.obj E))).obj
           ((restrictTransport j).mapDerivedCategory.obj F) :=
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  have := DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-    (R := ringSheaf (ringedSite X.sheaf).O) j.opensRange
-  RingedSite.transportDerivedSheafHomIsoOfEq (X := ringedSite X.sheaf)
-    (Y := ringedSite U.sheaf) j.opensRange (siteEquivalenceOver j)
-    (siteEquivalenceOverRingHom j) j.restrictTransport j.restrictTransport_eq E F
+  have : PreservesFiniteLimits (SheafOfModules.pushforward.{u} (siteRingHom j)) :=
+    instPreservesFiniteLimitsRestrictTransport j
+  have : PreservesFiniteColimits (SheafOfModules.pushforward.{u} (siteRingHom j)) :=
+    instPreservesFiniteColimitsRestrictTransport j
+  RingedSite.pushforwardDerivedSheafHomIso (X := ringedSite X.sheaf) (Y := ringedSite U.sheaf)
+    (siteFunctor j) (siteRingHom j) (fun I _ ↦ isKInjective_restrictTransport j I) E F
 
 end AlgebraicGeometry.Scheme.Hom

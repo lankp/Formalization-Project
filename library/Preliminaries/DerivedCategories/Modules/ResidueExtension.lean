@@ -114,6 +114,14 @@ theorem shortExact_residueShortComplex (ht : t ∈ nonZeroDivisors R) :
   mono_f := (ModuleCat.mono_iff_injective _).2 (mulPow_injective 1 ht)
   epi_g := (ModuleCat.epi_iff_surjective _).2 (quotPow_surjective t 1)
 
+/-- An endomorphism of `R ⧸ (t ^ n)` is the multiplication by an element of `R`. -/
+theorem exists_eq_smul_id {n : ℕ} (f : quotientPow R t n ⟶ quotientPow R t n) :
+    ∃ r : R, f = r • 𝟙 _ := by
+  obtain ⟨r, hr⟩ := Submodule.Quotient.mk_surjective _ (f.hom (Submodule.Quotient.mk 1))
+  refine ⟨r, ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext_ring ?_))⟩
+  refine hr.symm.trans ((congr_arg Submodule.Quotient.mk (mul_one r).symm).trans ?_)
+  exact Submodule.Quotient.mk_smul _ r (1 : R)
+
 /-- The endomorphism of `R ⧸ (t) ⟶ R ⧸ (t ^ 2) ⟶ R ⧸ (t)` given by the multiplication by `r`. -/
 def residueShortComplexSmul (r : R) : residueShortComplex R t ⟶ residueShortComplex R t :=
   ShortComplex.homMk (r • 𝟙 _) (r • 𝟙 _) (r • 𝟙 _)
@@ -221,6 +229,19 @@ theorem residueExtension_comp_map :
 
 variable [Sk.Full]
 
+omit [PreservesFiniteLimits Sk] [PreservesFiniteColimits Sk] in
+/-- The endomorphisms of `Sk (R ⧸ (t))` commute, for a full functor `Sk`: they are the
+multiplications by the elements of `R`. -/
+theorem comp_comm_quotientPow_one (f g : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
+    (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1))) : f ≫ g = g ≫ f := by
+  obtain ⟨f, rfl⟩ := (singleFunctor A 0).map_surjective f
+  obtain ⟨f, rfl⟩ := Sk.map_surjective f
+  obtain ⟨g, rfl⟩ := (singleFunctor A 0).map_surjective g
+  obtain ⟨g, rfl⟩ := Sk.map_surjective g
+  obtain ⟨r, hr⟩ := exists_eq_smul_id f
+  rw [← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, hr,
+    Linear.smul_comp, Linear.comp_smul, Category.id_comp, Category.comp_id]
+
 /-- The extension commutes with the endomorphisms of `Sk (R ⧸ (t))`. -/
 theorem comp_residueExtension
     (f : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
@@ -228,16 +249,20 @@ theorem comp_residueExtension
     f ≫ residueExtension Sk ht = residueExtension Sk ht ≫ f⟦(1 : ℤ)⟧' := by
   obtain ⟨f, rfl⟩ := (singleFunctor A 0).map_surjective f
   obtain ⟨f, rfl⟩ := Sk.map_surjective f
-  obtain ⟨r, hr⟩ := Submodule.Quotient.mk_surjective _ (f.hom (Submodule.Quotient.mk 1))
-  have hf : f = (residueShortComplexSmul r).τ₁ := by
-    refine ModuleCat.hom_ext (Submodule.linearMap_qext _ (LinearMap.ext_ring ?_))
-    refine hr.symm.trans ((congr_arg Submodule.Quotient.mk (mul_one r).symm).trans ?_)
-    exact Submodule.Quotient.mk_smul _ r (1 : R)
+  obtain ⟨r, hf⟩ : ∃ r : R, f = (residueShortComplexSmul r).τ₁ := exists_eq_smul_id f
   have hS := (shortExact_residueShortComplex ht).map_of_exact Sk
   have h := (ShortComplex.ShortExact.singleTriangle.map hS hS
     (Sk.mapShortComplex.map (residueShortComplexSmul r))).comm₃
   rw [hf]
   exact h.symm
+
+/-- Every multiple of the extension commutes with the endomorphisms of `Sk (R ⧸ (t))`. -/
+theorem comp_comp_residueExtension
+    (a f : (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1)) ⟶
+      (singleFunctor A 0).obj (Sk.obj (quotientPow R t 1))) :
+    f ≫ a ≫ residueExtension Sk ht = (a ≫ residueExtension Sk ht) ≫ f⟦(1 : ℤ)⟧' := by
+  rw [← Category.assoc, comp_comm_quotientPow_one, Category.assoc, comp_residueExtension,
+    Category.assoc]
 
 end
 

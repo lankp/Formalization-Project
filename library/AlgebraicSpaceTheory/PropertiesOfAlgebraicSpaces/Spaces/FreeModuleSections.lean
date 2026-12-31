@@ -2,90 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FreeModuleSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ChartSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteAffineRefinement
 public import Preliminaries.ModulesOnSites.Sites.QuasiCompact.ModuleSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelian
 
 /-!
-# Sections of a free module over a quasi-compact object, and over an affine étale chart
+# Sections of a free module over a quasi-compact object
 
-Let `R` be a sheaf of rings on a site and let `I` be a type.  Mathlib's
-`SheafOfModules.free I` is the coproduct, taken in sheaves of `R`-modules, of `I` copies of the
-unit module `R`.  Being a coproduct of *sheaves* it is the sheafification of the objectwise
-direct sum, so its sections over an object `W` of the site are in general strictly larger than
-`I →₀ R(W)`: a section is only *locally* a finite sum of the tautological sections.  Over a
-**quasi-compact** object of the site the two agree, because a covering witnessing local
-finiteness of the support can be refined by a finite one and the finitely many finite supports
-have a finite union.
-
-This file writes down the comparison map `I →₀ R(W) ⟶ (free I)(W)` and proves it bijective when
-`W` is quasi-compact as an object of the site, and then specialises to the small étale site of
-an algebraic space `F`, where the affine étale charts are quasi-compact objects.
+Let `R` be a sheaf of rings on a site.  The free module on a set `I` is the sheafification of the
+direct sum of copies of `R`.  Over a quasi-compact object `W` of the site its sections are the
+finitely supported families of sections of `R`.  This applies to the affine étale charts of an
+algebraic space.
 
 ## Main definitions
 
-* `DCAG.Sites.freeSectionsMap` is the comparison `R(W)`-linear map
-  `I →₀ R(W) ⟶ (free I)(W)` sending `Finsupp.single i x` to the image of `x` under the `i`-th
-  coproduct injection `SheafOfModules.ιFree i`.
+* `DCAG.Sites.freeSectionsMap`: the map from finitely supported families of sections of `R` to the
+  sections of the free module.
 
 ## Main results
 
-* `DCAG.Sites.bijective_freeSectionsMap` and `DCAG.Sites.isIso_freeSectionsMap`: over a
-  quasi-compact object of the site the comparison map is bijective, so the sections of
-  `SheafOfModules.free I` over it are the finitely supported `I`-indexed families of sections of
-  the structure sheaf.
-* `AlgebraicGeometry.Space.isQuasiCompactObject_of_isAffine`: an étale chart of `F` whose
-  underlying scheme is affine is a quasi-compact object of the small étale site of `F`.
-* `AlgebraicGeometry.Space.bijective_freeSectionsMap_of_isAffine`: the comparison map is
-  bijective over an affine étale chart.
-
-## Implementation notes
-
-The quasi-compactness input is `AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_refinement`
-and the colimit input is `DCAG.Sites.sheafOfModules_sections_preserves_coproducts`, the
-module-coefficient half of Stacks 0935.  The latter is stated as preservation of coproducts by
-the composite of `SheafOfModules.toSheaf` with the sections functor at the object, i.e. at the
-level of the underlying *abelian groups* of the sections.  That is enough: the comparison map is
-`R(W)`-linear by construction, so bijectivity may be checked after forgetting the module
-structure, and it is checked by exhibiting the inverse as the map out of the colimiting cofan of
-abelian groups whose `i`-th leg is `Finsupp.singleAddHom i`.
-
-Affineness of `W` is necessary and not a convenience.  The objects of the small étale site of an
-algebraic space include infinite disjoint unions of affine charts, over which a coproduct of
-sheaves has strictly more sections than the direct sum of the sections: a section may have
-infinite support, with a different finite support on each member of the disjoint union.  The
-same phenomenon over the non-affine chart `Spec k[x, y] ∖ {(x, y)}` is what forces the
-affineness hypotheses of `AlgebraicGeometry.Space.IsCartesianOnAffineCharts`; see the
-implementation notes of
-`library/AlgebraicSpaceTheory/DivisorsOnAlgebraicSpaces/Spaces/ChartSections.lean`.
-
-The module universe is pinned to the universe `u` of the schemes, and this is forced by Mathlib
-rather than by this repository's sheafification instances: `SheafOfModules.free` is declared only
-for `I : Type u` and `R : Sheaf J RingCat.{u}`, with value in `SheafOfModules.{u} R`, so a free
-module at an unrelated module universe does not exist to be talked about.
-
-The two instances `AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat`
-and
-`AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective` exist for the reason
-recorded in `library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/RingedSite.lean`: the
-projections `.J` and `.C`
-of `AlgebraicGeometry.Space.smallEtaleRingedSite` are not unfolded by instance search, so the
-instances of `AlgebraicGeometry.Space.SmallEtale` do not fire at a goal phrased in terms of the
-ringed site.  Their proofs are `change` followed by `infer_instance`.  They are the unsliced
-companions of the two `..._over` instances already in that file, which `SheafOfModules.free`
-needs in order to exist.
+* `DCAG.Sites.bijective_freeSectionsMap`: it is bijective over a quasi-compact object.
+* `AlgebraicGeometry.Space.isQuasiCompactObject_of_isAffine`: an affine étale chart is a
+  quasi-compact object of the small étale site.
+* `AlgebraicGeometry.Space.bijective_freeSectionsMap_of_isAffine`: the map is bijective over an
+  affine étale chart.
 
 ## References
 
 * [Stacks Project, Tag 0935](https://stacks.math.columbia.edu/tag/0935)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public section
@@ -99,68 +51,47 @@ namespace DCAG.Sites
 variable {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{u}}
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The comparison map from the finitely supported `I`-indexed families of sections of `R` over
-an object `X` to the sections of the free module `SheafOfModules.free I` over `X`: the
-`R(X)`-linear map carrying `Finsupp.single i x` to the image of `x` under the `i`-th coproduct
-injection `SheafOfModules.ιFree i`.
-
-It is an isomorphism over a quasi-compact object of the site, by
-`DCAG.Sites.isIso_freeSectionsMap`, but not in general. -/
+/-- The linear map from the finitely supported families `I →₀ R(X)` to the sections over `X` of the
+free module on `I`. -/
 noncomputable def freeSectionsMap (I : Type u) (X : Cᵒᵖ) :
     ModuleCat.of (R.obj.obj X) (I →₀ (R.obj.obj X)) ⟶ (free (R := R) I).val.obj X :=
-  ModuleCat.ofHom (Finsupp.lsum ℕ (fun i => ((ιFree (R := R) i).val.app X).hom))
+  ModuleCat.ofHom (Finsupp.lsum ℕ (fun i ↦ ((ιFree (R := R) i).val.app X).hom))
 
-/-- The comparison map sends `Finsupp.single i x` to the image of `x` under the `i`-th
-coproduct injection. -/
+/-- The map `freeSectionsMap` sends `Finsupp.single i x` to the image of `x` under the `i`-th
+inclusion. -/
 theorem freeSectionsMap_single (I : Type u) (X : Cᵒᵖ) (i : I) (x : R.obj.obj X) :
     (freeSectionsMap (R := R) I X).hom (Finsupp.single i x) =
       ((ιFree (R := R) i).val.app X).hom x :=
   Finsupp.lsum_single ℕ _ i x
 
-/-- **The sections of a free module over a quasi-compact object of the site are the finitely
-supported families of sections of the structure sheaf.**
+/-- Let `G` be a coproduct of copies of an abelian group `A`. A homomorphism from `I →₀ A` to `G`
+which is the `i`-th inclusion on the `i`-th summand is bijective. -/
+private theorem bijective_of_isColimit_cofan {I : Type u} {A G : AddCommGrpCat.{u}}
+    (j : I → (A ⟶ G)) (h : IsColimit (Cofan.mk G j)) (φ : (I →₀ A) →+ G)
+    (hφ : ∀ i x, φ (Finsupp.single i x) = j i x) : Function.Bijective φ := by
+  let ψ : G ⟶ AddCommGrpCat.of (I →₀ A) :=
+    Cofan.IsColimit.desc h fun i ↦ AddCommGrpCat.ofHom (Finsupp.singleAddHom i)
+  have hψ (i : I) (x : A) : ψ (j i x) = Finsupp.single i x :=
+    ConcreteCategory.congr_hom (Cofan.IsColimit.fac h _ i) x
+  have h₁ : ψ ≫ AddCommGrpCat.ofHom φ = 𝟙 G := Cofan.IsColimit.hom_ext h _ _ fun i ↦ by
+    ext x
+    exact (congrArg φ (hψ i x)).trans (hφ i x)
+  have h₂ : ψ.hom.comp φ = AddMonoidHom.id (I →₀ A) := Finsupp.addHom_ext fun i x ↦
+    (congrArg ψ (hφ i x)).trans (hψ i x)
+  exact Function.bijective_iff_has_inverse.mpr
+    ⟨ψ, DFunLike.congr_fun h₂, ConcreteCategory.congr_hom h₁⟩
 
-A coproduct of sheaves of modules is the sheafification of the objectwise direct sum, so a
-section of `SheafOfModules.free I` is only locally a finite sum of tautological sections; over a
-quasi-compact object the covering witnessing that can be refined by a finite one, and the
-finitely many finite supports have a finite union. -/
+/-- The sections of a free module over a quasi-compact object are the finitely supported families of
+sections of `R`. -/
 theorem bijective_freeSectionsMap (I : Type u) (W : C) (hW : J.IsQuasiCompactObject W) :
     Function.Bijective (freeSectionsMap (R := R) I (op W)).hom := by
-  classical
-  have hpres := sheafOfModules_sections_preserves_coproducts J R W hW I
-  set G := SheafOfModules.toSheaf.{u} R ⋙ (sheafSections J AddCommGrpCat.{u}).obj (op W)
-  have hcof : IsColimit (Cofan.mk (G.obj (free (R := R) I))
-      (fun i => G.map (ιFree (R := R) i))) :=
-    Cofan.isColimitMapCoconeEquiv G _ (freeCofan (R := R) I)
-      (isColimitOfPreserves G (isColimitFreeCofan (R := R) I))
-  let T : AddCommGrpCat.{u} := AddCommGrpCat.of (I →₀ (R.obj.obj (op W)))
-  let ψ : G.obj (free (R := R) I) ⟶ T := Cofan.IsColimit.desc hcof
-    (fun i => AddCommGrpCat.ofHom (Finsupp.singleAddHom (M := R.obj.obj (op W)) i))
-  let φa : T ⟶ G.obj (free (R := R) I) :=
-    AddCommGrpCat.ofHom ((freeSectionsMap (R := R) I (op W)).hom.toAddMonoidHom)
-  have hfac (i : I) : G.map (ιFree (R := R) i) ≫ ψ =
-      AddCommGrpCat.ofHom (Finsupp.singleAddHom (M := R.obj.obj (op W)) i) :=
-    Cofan.IsColimit.fac hcof _ i
-  have key (i : I) (x : R.obj.obj (op W)) :
-      (G.map (ιFree (R := R) i)).hom x =
-        (freeSectionsMap (R := R) I (op W)).hom (Finsupp.single i x) :=
-    (freeSectionsMap_single I (op W) i x).symm
-  have key2 (i : I) :
-      AddCommGrpCat.ofHom (Finsupp.singleAddHom (M := R.obj.obj (op W)) i) ≫ φa
-        = G.map (ιFree (R := R) i) := by
-    ext x
-    exact (key i x).symm
-  have h1 : ψ ≫ φa = 𝟙 _ := by
-    refine Cofan.IsColimit.hom_ext hcof _ _ (fun i => ?_)
-    have hi : (Cofan.mk (G.obj (free (R := R) I))
-        (fun i => G.map (ιFree (R := R) i))).inj i = G.map (ιFree (R := R) i) := rfl
-    rw [hi, ← Category.assoc, hfac i]
-    exact (key2 i).trans (Category.comp_id _).symm
-  have h2 : φa ≫ ψ = 𝟙 T := AddCommGrpCat.hom_ext <| Finsupp.addHom_ext fun i x =>
-    (congrArg ψ.hom (key i x).symm).trans
-      (ConcreteCategory.congr_hom (hfac i) x)
-  exact Function.bijective_iff_has_inverse.mpr
-    ⟨ψ.hom, ConcreteCategory.congr_hom h2, ConcreteCategory.congr_hom h1⟩
+  have := sheafOfModules_sections_preserves_coproducts J R W hW I
+  let G := SheafOfModules.toSheaf.{u} R ⋙ (sheafSections J AddCommGrpCat.{u}).obj (op W)
+  exact bijective_of_isColimit_cofan (fun i ↦ G.map (ιFree (R := R) i))
+    (Cofan.isColimitMapCoconeEquiv G _ (freeCofan (R := R) I)
+      (isColimitOfPreserves G (isColimitFreeCofan (R := R) I)))
+    (freeSectionsMap (R := R) I (op W)).hom.toAddMonoidHom
+    fun i x ↦ freeSectionsMap_single I (op W) i x
 
 end DCAG.Sites
 
@@ -169,24 +100,13 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
-/-- Presheaves of abelian groups on the small étale ringed site of `F` have sheafification.
-
-The content is `AlgebraicGeometry.Space.SmallEtale.instHasSheafify`; this restates it for the
-projection `.J` of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search does not
-unfold.  It is the unsliced companion of
-`AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over`. -/
+/-- Presheaves of abelian groups on the small étale ringed site have sheafifications. -/
 instance smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat :
     HasWeakSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u} := by
   change HasWeakSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u}
   infer_instance
 
-/-- **An étale chart of an algebraic space whose underlying scheme is affine is a quasi-compact
-object of the small étale site.**
-
-Quasi-compactness of an object of a site is Stacks 090H: every covering family of it is refined
-by a covering family factoring through only finitely many of the original's members.  Here the
-refinement is the finite affine one of
-`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_refinement`. -/
+/-- An affine étale chart is a quasi-compact object of the small étale site. -/
 theorem isQuasiCompactObject_of_isAffine (W : SmallEtale B S hS F)
     (hW : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj W)) :
     (SmallEtale.topology B S hS F).IsQuasiCompactObject W := by
@@ -199,23 +119,15 @@ theorem isQuasiCompactObject_of_isAffine (W : SmallEtale B S hS F)
     E₀.restrictIndex (Equiv.ulift.{u + 1, 0} (α := ι))
   have hsieve : 𝒱.sieve₀ = Sieve.ofArrows V f :=
     congrArg Sieve.generate (E₀.presieve₀_restrictIndex_equiv (Equiv.ulift.{u + 1, 0} (α := ι)))
-  choose s α hα using fun i : 𝒱.I₀ =>
+  choose s α hα using fun i : 𝒱.I₀ ↦
     (Sieve.mem_ofArrows_iff _ _ _).1 (hle _ (Sieve.ofArrows_mk V f i.down))
-  refine ⟨𝒱, ⟨s, α, fun i => (hα i).symm⟩, ?_, ?_⟩
+  refine ⟨𝒱, ⟨s, α, fun i ↦ (hα i).symm⟩, ?_, ?_⟩
   · rwa [hsieve]
   · have : Finite 𝒱.I₀ := inferInstanceAs (Finite (ULift.{u + 1} ι))
     exact Set.toFinite _
 
-/-- **The sections of a free `𝒪_F`-module over an affine étale chart of an algebraic space are
-the finitely supported families of regular functions on the chart.**
-
-This is the computation of `SheafOfModules.free I` on affine charts.  Mathlib characterises
-`SheafOfModules.free` only by its universal property, and over a general étale chart of `F` the
-statement is false: a coproduct of sheaves of modules is the sheafification of the objectwise
-direct sum, and the objects of the small étale site of `F` include infinite disjoint unions of
-affine charts, over which the two differ.  Affineness enters only through quasi-compactness of
-the chart as an object of the site,
-`AlgebraicGeometry.Space.isQuasiCompactObject_of_isAffine`. -/
+/-- The sections of a free `𝒪_F`-module over an affine étale chart are the finitely supported
+families of functions on the chart. -/
 theorem bijective_freeSectionsMap_of_isAffine (I : Type u)
     (W : (smallEtaleRingedSite B S hS F hF).C)
     (hW : IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj W)) :

@@ -2,59 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Properties/NormalCodimensionOne.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.OrderOfVanishing
-public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
-public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.Morphisms.Flat
-public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.FieldTheory.CardinalEmb
+public import Mathlib.RingTheory.Etale.QuasiFinite
+public import Mathlib.RingTheory.Ideal.HasGoingUp
+public import Mathlib.RingTheory.Spectrum.Prime.Homeomorph
+public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
 public import SchemeTheory.MorphismsOfSchemes.Dominant.IntegralSchemes
 public import SchemeTheory.MorphismsOfSchemes.Normalization.Affine
-public import SchemeTheory.Varieties.ProperGeomConnected.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import SchemeTheory.Varieties.Defs.Basic
-public import Preliminaries.CommutativeAlgebra.UnitsNormalProper.Hartogs
+public import SchemeTheory.Varieties.ProperGeomConnected.Basic
 
 /-!
-# Local rings of an integral scheme inside its function field, and codimension one
+# Local rings in the function field and codimension one
 
-Let `X` be an integral scheme with function field `K`. Every local ring `𝒪_{X, x}` is a subring
-of `K`, and when `x` specializes to `y` the subring `𝒪_{X, y}` is contained in `𝒪_{X, x}`. This
-file records that, and then proves the pointwise form of algebraic Hartogs for a normal
-locally Noetherian integral scheme: an element of `K` lies in `𝒪_{X, x}` as soon as it lies in
-`𝒪_{X, y}` for every point `y` of codimension one that specializes to `x`. At such a `y` the local
-ring is a discrete valuation ring, and membership in it means that the order of vanishing
-`AlgebraicGeometry.Scheme.ord` is nonnegative.
-
-It also records that the global sections of an integral scheme proper over a field form a
-field. This is the form in which a proper integral curve has no nonconstant functions.
+Let `X` be an integral scheme with function field `K`.
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.algebraMap_stalkSpecializes`: the specialization map
-  `𝒪_{X, y} ⟶ 𝒪_{X, x}` is compatible with the maps to the function field.
-* `AlgebraicGeometry.Scheme.stalkSpecializes_injective`: it is injective.
-* `AlgebraicGeometry.Scheme.range_algebraMap_stalk_le_of_specializes`: the subring `𝒪_{X, y}` of
-  `K` is contained in `𝒪_{X, x}`.
-* `AlgebraicGeometry.Scheme.exists_globalSection_of_forall_mem_range_stalk`: an element of the
-  function field lying in every local ring is a global function.
-* `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord`: at a point of
-  codimension one of a normal locally Noetherian integral scheme, a nonzero element of `K` lies
-  in the local ring exactly when its order of vanishing there is nonnegative.
-* `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_of_forall_coheight_eq_one`: **algebraic
-  Hartogs at a point.** An element of `K` lying in `𝒪_{X, y}` for every codimension-one
-  generization `y` of `x` lies in `𝒪_{X, x}`.
-* `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord`: the same, with
-  the hypothesis read as nonnegativity of the order of vanishing.
+* `AlgebraicGeometry.Scheme.exists_globalSection_of_forall_mem_range_stalk`: an element of `K` in
+  every local ring is a global function.
+* `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_iff_zero_le_ord`: for `X` normal and locally
+  Noetherian, a nonzero element of `K` lies in the local ring at a point of codimension one if and
+  only if its order of vanishing there is nonnegative.
+* `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_of_forall_coheight_eq_one`: Hartogs' theorem
+  at a point; `AlgebraicGeometry.Scheme.mem_range_algebraMap_stalk_of_forall_zero_le_ord` with
+  orders of vanishing.
 
 ## References
 
 * [Stacks Project, Tag 031T](https://stacks.math.columbia.edu/tag/031T)
 * [Stacks Project, Tag 00PD](https://stacks.math.columbia.edu/tag/00PD)
-* [Stacks Project, Tag 0BUG](https://stacks.math.columbia.edu/tag/0BUG)
 -/
 
 @[expose] public section
@@ -67,8 +51,6 @@ universe u
 namespace AlgebraicGeometry.Scheme
 
 variable {X : Scheme.{u}}
-
-/-! ### Local rings as subrings of the function field -/
 
 /-- The specialization map `𝒪_{X, y} ⟶ 𝒪_{X, x}`, for `x` specializing to `y`, is compatible with
 the maps of the two local rings to the function field. -/
@@ -87,8 +69,8 @@ theorem range_algebraMap_stalk_le_of_specializes [IrreducibleSpace X] {x y : X} 
   rintro _ ⟨a, rfl⟩
   exact ⟨X.presheaf.stalkSpecializes h a, algebraMap_stalkSpecializes h a⟩
 
-/-- On an integral scheme an element of the function field lying in every local ring is the image
-of a global function. -/
+/-- On an integral scheme, an element of the function field in every local ring is a global
+function. -/
 theorem exists_globalSection_of_forall_mem_range_stalk [IsIntegral X] {z : X.functionField}
     (h : ∀ x : X, z ∈ (algebraMap (X.presheaf.stalk x) X.functionField).range) :
     ∃ a : Γ(X, ⊤), X.presheaf.germ ⊤ (genericPoint X) trivial a = z := by
@@ -96,9 +78,9 @@ theorem exists_globalSection_of_forall_mem_range_stalk [IsIntegral X] {z : X.fun
   have hgen (W : X.Opens) (hW : Nonempty W) : genericPoint X ∈ W :=
     ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr (by simpa using hW)
   choose c hc using h
-  choose V hxV r hr using fun x => X.presheaf.exists_germ_eq (x := x) (c x)
+  choose V hxV r hr using fun x ↦ X.presheaf.exists_germ_eq (x := x) (c x)
   have hne (x : X) : Nonempty (V x) := ⟨⟨x, hxV x⟩⟩
-  have hs : ∀ x : X, X.germToFunctionField (V x) (r x) = z := fun x => by
+  have hs : ∀ x : X, X.germToFunctionField (V x) (r x) = z := fun x ↦ by
     have := hne x
     rw [← Scheme.algebraMap_germ_eq_germToFunctionField X (hxV x), hr x, hc x]
   have hcompat : TopCat.Presheaf.IsCompatible X.presheaf V r := by
@@ -108,8 +90,8 @@ theorem exists_globalSection_of_forall_mem_range_stalk [IsIntegral X] {z : X.fun
     rw [X.presheaf.germ_res_apply, X.presheaf.germ_res_apply]
     exact (hs x).trans (hs y).symm
   obtain ⟨t, ht, -⟩ :=
-    X.sheaf.existsUnique_gluing' V ⊤ (fun _ => homOfLE le_top)
-      (fun x _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxV x⟩) r hcompat
+    X.sheaf.existsUnique_gluing' V ⊤ (fun _ ↦ homOfLE le_top)
+      (fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxV x⟩) r hcompat
   refine ⟨t, ?_⟩
   obtain ⟨x⟩ := (inferInstance : Nonempty X)
   have hres : X.presheaf.map (homOfLE (le_top : V x ≤ ⊤)).op t = r x := ht x
@@ -117,10 +99,8 @@ theorem exists_globalSection_of_forall_mem_range_stalk [IsIntegral X] {z : X.fun
     (hgen _ (hne x)) t, hres]
   exact hs x
 
-/-! ### Codimension one -/
-
-/-- Over a discrete valuation ring `R` with fraction field `K`, an element of `K` lies in `R`
-exactly when its valuation is at most `1`. -/
+/-- An element of the fraction field of a discrete valuation ring `R` lies in `R` if and only if its
+valuation is at most `1`. -/
 private theorem mem_range_algebraMap_iff_valuation_le_one {R K : Type*} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] [Field K] [Algebra R K] [IsFractionRing R K] (z : K) :
     z ∈ (algebraMap R K).range ↔
@@ -128,8 +108,8 @@ private theorem mem_range_algebraMap_iff_valuation_le_one {R K : Type*} [CommRin
   ⟨by rintro ⟨a, rfl⟩; exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one _ a,
     IsDiscreteValuationRing.exists_lift_of_le_one⟩
 
-/-- At a point of codimension one of a normal locally Noetherian integral scheme, a nonzero
-element of the function field lies in the local ring exactly when its order of vanishing there is
+/-- On a normal locally Noetherian integral scheme, a nonzero element of the function field lies in
+the local ring at a point of codimension one if and only if its order of vanishing there is
 nonnegative. -/
 theorem mem_range_algebraMap_stalk_iff_zero_le_ord [IsIntegral X] [IsLocallyNoetherian X]
     [IsNormal X] {y : X} (hy : coheight y = 1) {z : X.functionField} (hz : z ≠ 0) :
@@ -142,9 +122,44 @@ theorem mem_range_algebraMap_stalk_iff_zero_le_ord [IsIntegral X] [IsLocallyNoet
   rw [one_le_inv₀ (zero_lt_iff.mpr ((Valuation.ne_zero_iff _).mpr hz))]
   exact mem_range_algebraMap_iff_valuation_le_one z
 
-/-- **Algebraic Hartogs at a point.** On a normal locally Noetherian integral scheme, an element of
-the function field lying in the local ring at every point of codimension one that specializes to
-`x` lies in the local ring at `x`. -/
+/-- Every prime ideal of the functions on an affine open `U` is that of a point of `U`, whose
+codimension is the height of the ideal. -/
+private theorem exists_primeIdealOf_eq {U : X.Opens} (hU : IsAffineOpen U)
+    (q : PrimeSpectrum Γ(X, U)) :
+    ∃ u : U, hU.primeIdealOf u = q ∧ coheight (u : X) = q.asIdeal.height := by
+  let q' : ↥(Spec Γ(X, U)) := q
+  have h : hU.isoSpec.hom.base (hU.isoSpec.inv.base q') = q :=
+    congrArg (fun f ↦ f.base q') hU.isoSpec.inv_hom_id
+  obtain ⟨u, hu⟩ : ∃ u : U, hU.primeIdealOf u = q := ⟨hU.isoSpec.inv.base q', h⟩
+  refine ⟨u, hu, ?_⟩
+  rw [show (u : X) = U.ι.base u from rfl,
+    AlgebraicGeometry.coheight_eq_of_isOpenImmersion U.ι (x := u),
+    ← AlgebraicGeometry.coheight_eq_of_isOpenImmersion hU.isoSpec.hom (x := u),
+    ← AlgebraicGeometry.idealHeight_eq_coheight, show hU.isoSpec.hom.base u = q from hu]
+
+/-- If the prime ideal of `u` lies in that of `v`, then `u` specializes to `v`. -/
+private theorem specializes_of_primeIdealOf_le {U : X.Opens} (hU : IsAffineOpen U) {u v : U}
+    (h : hU.primeIdealOf u ≤ hU.primeIdealOf v) : (u : X) ⤳ v := by
+  have h' := ((PrimeSpectrum.le_iff_specializes _ _).mp h).map hU.fromSpec.continuous
+  rwa [hU.fromSpec_primeIdealOf u, hU.fromSpec_primeIdealOf v] at h'
+
+/-- An element of the local ring at a point `u` of an affine open is a fraction of functions whose
+denominator does not vanish at `u`. -/
+private theorem exists_mul_algebraMap_eq [IsIntegral X] {U : X.Opens} [Nonempty U]
+    (hU : IsAffineOpen U) (u : U) (a : X.presheaf.stalk (u : X)) :
+    ∃ b s : Γ(X, U), s ∉ (hU.primeIdealOf u).asIdeal ∧
+      algebraMap (X.presheaf.stalk (u : X)) X.functionField a *
+        algebraMap Γ(X, U) X.functionField s = algebraMap Γ(X, U) X.functionField b := by
+  have := hU.isLocalization_stalk u
+  obtain ⟨⟨b, s⟩, rfl⟩ := IsLocalization.mk'_surjective (hU.primeIdealOf u).asIdeal.primeCompl a
+  refine ⟨b, s, s.2, ?_⟩
+  rw [IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField s,
+    IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField b, ← map_mul]
+  exact congrArg _ (IsLocalization.mk'_spec _ b s)
+
+/-- On a normal locally Noetherian integral scheme, an element of the function field lies in the
+local ring at `x` if it lies in the local rings at all points of codimension one that specialize to
+`x`. -/
 theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
     [IsLocallyNoetherian X] [IsNormal X] (x : X) {z : X.functionField}
     (h : ∀ y : X, coheight y = 1 → y ⤳ x →
@@ -159,7 +174,7 @@ theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
   have : IsIntegrallyClosed (X.presheaf.stalk xU) := IsNormal.stalk_normal _
   refine Set.mem_range.mpr
     (DCAG.AlgebraicGeometry.UnitsNormalProper.exists_algebraMap_eq_of_forall_height_eq_one
-      (R := X.presheaf.stalk xU) X.functionField fun Q hQ => ?_)
+      (R := X.presheaf.stalk xU) X.functionField fun Q hQ ↦ ?_)
   let q : PrimeSpectrum Γ(X, U) :=
     ⟨Q.asIdeal.comap (algebraMap Γ(X, U) (X.presheaf.stalk xU)), Ideal.comap_isPrime _ _⟩
   have hqh : q.asIdeal.height = 1 :=
@@ -168,48 +183,22 @@ theorem mem_range_algebraMap_stalk_of_forall_coheight_eq_one [IsIntegral X]
     change Q.asIdeal.comap _ ≤ p.asIdeal
     rw [← IsLocalization.AtPrime.under_maximalIdeal (X.presheaf.stalk xU) p.asIdeal]
     exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal Q.2.ne_top)
-  let q' : ↥(Spec Γ(X, U)) := q
-  have hround : hU.isoSpec.hom.base (hU.isoSpec.inv.base q') = q := by
-    rw [← Scheme.Hom.comp_apply, hU.isoSpec.inv_hom_id]
-    rfl
-  obtain ⟨u, hpq⟩ : ∃ u : U, hU.primeIdealOf u = q := ⟨hU.isoSpec.inv.base q', hround⟩
-  have hch : coheight (u : X) = 1 := by
-    rw [show (u : X) = U.ι.base u from rfl,
-      AlgebraicGeometry.coheight_eq_of_isOpenImmersion U.ι (x := u),
-      ← AlgebraicGeometry.coheight_eq_of_isOpenImmersion hU.isoSpec.hom (x := u),
-      ← AlgebraicGeometry.idealHeight_eq_coheight, show hU.isoSpec.hom.base u = q from hpq, hqh]
-  have hsp : (u : X) ⤳ xU := by
-    have h1 : hU.primeIdealOf u ⤳ hU.primeIdealOf xU :=
-      hpq ▸ (PrimeSpectrum.le_iff_specializes q p).mp hqp
-    have h2 := h1.map hU.fromSpec.continuous
-    rwa [hU.fromSpec_primeIdealOf u, hU.fromSpec_primeIdealOf xU] at h2
-  obtain ⟨a, hae⟩ := h u hch hsp
-  have hloc := hU.isLocalization_stalk u
-  obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.mk'_surjective (hU.primeIdealOf u).asIdeal.primeCompl a
-  have hs : s.1 ∉ q.asIdeal := hpq ▸ s.2
+  obtain ⟨u, hu, hcu⟩ := exists_primeIdealOf_eq hU q
+  obtain ⟨a, rfl⟩ := h u (hcu.trans hqh) (specializes_of_primeIdealOf_le hU (hu ▸ hqp))
+  obtain ⟨b, s, hs, hbs⟩ := exists_mul_algebraMap_eq hU u a
   refine ⟨algebraMap Γ(X, U) (X.presheaf.stalk xU) b,
-    algebraMap Γ(X, U) (X.presheaf.stalk xU) s.1, hs, ?_⟩
-  have hbs' : IsLocalization.mk' (X.presheaf.stalk (u : X)) b s = a := hbs
-  have hspec := IsLocalization.mk'_spec (X.presheaf.stalk (u : X)) b s
-  rw [hbs'] at hspec
-  have hcg := congrArg (algebraMap (X.presheaf.stalk (u : X)) X.functionField) hspec
-  rw [map_mul, hae] at hcg
+    algebraMap Γ(X, U) (X.presheaf.stalk xU) s, (hu ▸ hs : s ∉ q.asIdeal), ?_⟩
   rwa [← IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk xU) X.functionField,
-    ← IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk xU) X.functionField,
-    IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField s.1,
-    IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk (u : X)) X.functionField b]
+    ← IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk xU) X.functionField]
 
-/-- **Algebraic Hartogs at a point**, read through orders of vanishing. On a normal locally
-Noetherian integral scheme, a nonzero element of the function field whose order of vanishing is
-nonnegative at every point of codimension one specializing to `x` lies in the local ring at
-`x`. -/
+/-- On a normal locally Noetherian integral scheme, a nonzero element of the function field lies in
+the local ring at `x` if its order of vanishing is nonnegative at all points of codimension one that
+specialize to `x`. -/
 theorem mem_range_algebraMap_stalk_of_forall_zero_le_ord [IsIntegral X] [IsLocallyNoetherian X]
     [IsNormal X] (x : X) {z : X.functionField} (hz : z ≠ 0)
     (h : ∀ y : X, coheight y = 1 → y ⤳ x → 0 ≤ ord z y) :
     z ∈ (algebraMap (X.presheaf.stalk x) X.functionField).range :=
-  mem_range_algebraMap_stalk_of_forall_coheight_eq_one x fun y hy hyx =>
+  mem_range_algebraMap_stalk_of_forall_coheight_eq_one x fun y hy hyx ↦
     (mem_range_algebraMap_stalk_iff_zero_le_ord hy hz).mpr (h y hy hyx)
 
 end AlgebraicGeometry.Scheme
-
-end

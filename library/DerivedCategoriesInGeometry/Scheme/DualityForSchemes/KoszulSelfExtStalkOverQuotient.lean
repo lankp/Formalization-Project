@@ -2,113 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularSequence/KoszulSelfExtStalkOverQuotient.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.LinearityOverASurjection
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulExtStalk
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulQuotientStalk
-public import Preliminaries.CommutativeAlgebra.ExteriorPower.HomBaseChange
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulQuotientStructureStalk
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulIteratedContractionClass
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulQuotientStalk
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.KoszulSelfExtAlgebraDescent
+public import Mathlib.LinearAlgebra.Alternating.DomCoprod
+public import Preliminaries.CommutativeAlgebra.ExteriorPower.HomBaseChange
+public import Preliminaries.MoreOnAlgebra.LinearityOverASurjection
 public import Preliminaries.SheavesOfModules.ConormalSheafStalk
+public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Sheafify
 
 /-!
-# The self-Ext algebra at a stalk, linearly over the stalk of the quotient
+# The stalks of the self-Ext algebra over the stalk of the quotient
 
-Let `O♯` be a sheaf of commutative rings on a space, let `φ : (O♯)ʳ ⟶ O♯` generate a sheaf of
-ideals, write `O_X = O♯/𝓘`, and let `K` be a Koszul complex resolving the quotient. The self-Ext
-sheaves carry a graded `O♯`-algebra structure under composition and descend to a graded
-`O_X`-algebra `DCAG.RegularSequence.KoszulChainData.extSelfAlgebra`. This file identifies the
-stalk of its degree-`m` piece **linearly over the stalk `(O_X)_x`**:
-
-`((extSelfAlgebra).piece m)_x  ≃ₗ[(O_X)_x]  Hom_{(O_X)_x}(⋀ᵐ_{(O_X)_x}(((O_X)_x)ʳ), (O_X)_x)`.
-
-Every identification of this stalk available until now was linear over the stalk `O_x` of `O♯`
-only — `DCAG.RegularSequence.KoszulChainData.extStalkEquiv` is, and
-`DCAG.RegularSequence.KoszulChainData.extStructureStalkDualEquiv` is in consequence a bijection
-of types rather than a linear equivalence. That is what this file repairs, and it is what makes
-the recognition route `Koszul.bijective_of_listContractionDual` applicable: that theorem consumes
-a map linear over the ring of the exterior power, and the exterior power in question is formed
-over `(O_X)_x`.
+Let `O♯` be a sheaf of commutative rings on a space and `K` a Koszul complex of `φ : (O♯)ʳ ⟶ O♯`
+that resolves the quotient `O_X`. At a point `x` with `S = (O_X)_x` the stalk of the degree-`m`
+piece of the self-Ext algebra is `Hom_S(⋀ᵐ_S(Sʳ), S)`, linearly over `S`.
 
 ## Main definitions
 
-* `DCAG.RegularSequence.KoszulChainData.descendSectionAddEquiv` and
-  `DCAG.RegularSequence.KoszulChainData.descendStalkAddEquiv`: the sections, respectively the
-  stalk, of a piece of the descended algebra, identified with those of the original piece.
-* `DCAG.RegularSequence.KoszulChainData.homologyPieceIsoExt`: the piece of the self-Ext algebra
-  before descent, identified with the Ext sheaf.
-* `DCAG.RegularSequence.KoszulChainData.homologyPieceStalkEquiv` and
-  `DCAG.RegularSequence.KoszulChainData.homologyPieceStalkStructureEquiv`: its stalk as
-  `O_x`-linear maps out of an exterior power, which is `extStalkEquiv` transported, and the same
-  with the coefficients read as the stalk of `O_X`.
-* `DCAG.RegularSequence.KoszulChainData.quotientStalkHom`: the stalk of the quotient map, with
-  its codomain spelled so that its values act on stalks of sheaves of `O_X`-modules.
-* `DCAG.RegularSequence.KoszulChainData.extSelfAlgebraStalkDualEquiv`: **the identification
-  displayed above**, an honest `(O_X)_x`-linear equivalence.
+* `DCAG.RegularSequence.KoszulChainData.descendSectionAddEquiv`,
+  `DCAG.RegularSequence.KoszulChainData.descendStalkAddEquiv`: the sections and the stalk of a piece
+  of the algebra over `O_X` are those of the piece over `O♯`.
+* `DCAG.RegularSequence.KoszulChainData.homologyPieceStalkEquiv`: the stalk of a piece as
+  `O_x`-linear maps from an exterior power.
+* `DCAG.RegularSequence.KoszulChainData.extSelfAlgebraStalkDualEquiv`: the isomorphism over `S`.
 
 ## Main results
 
-* `DCAG.RegularSequence.KoszulChainData.descendSectionAddEquiv_smul` and
-  `DCAG.RegularSequence.KoszulChainData.descendStalkAddEquiv_smul`: **the identification is
-  semilinear**, carrying the action of a scalar of `O♯` to the action of its image in `O_X`.
-* `DCAG.RegularSequence.KoszulChainData.descendPieceAddEquiv_homogeneousProd`: **the ordered
-  product of degree-one local sections is unchanged by descent**, which is what joins the cocycle
-  half of the local computation to the comparison map of the tag.
-* `DCAG.RegularSequence.KoszulChainData.surjective_quotientStalkRingHom`: the stalk of the
-  quotient map is surjective.
+* `DCAG.RegularSequence.KoszulChainData.descendStalkAddEquiv_smul`: the identification of stalks is
+  semilinear.
+* `DCAG.RegularSequence.KoszulChainData.descendPieceAddEquiv_homogeneousProd`: it respects products
+  of degree-one sections.
 
 ## Implementation notes
 
-**Descent leaves the underlying presheaf of abelian groups untouched, so the two stalks are the
-same type.** `SheafOfModules.GradedAlgebra.descend` takes the piece to
-`DCAG.SheafOfModules.ChangeOfRings.liftedSheaf`, whose underlying presheaf is literally the
-original one by `PresheafOfModules.ofPresheaf_presheaf`. The identifications here are therefore
-`AddEquiv.refl`, and all the content is in the `_smul` lemmas.
-
-**They cannot be stated as linear or semilinear maps, and that is why `AddEquiv` appears.** The
-`O_x`-action is an instance at the spelling of the original piece and the `(O_X)_x`-action at the
-spelling of the descended one; neither action is an instance at the other spelling, so a single
-`•` cannot be written for both and instance search fails on any attempt to mix them. Writing the
-identity as a *bundled* `AddEquiv` between the two spellings pins each `•` to its own side, which
-is what makes the statements elaborate at all. An ascription `(s : other spelling)` does not
-work: it is not a coercion, so instance search still sees the original type.
-
-**The upgrade to `(O_X)_x`-linearity is `DCAG.Module.LinearEquiv.ofSemilinearAddEquiv`**, and it
-needs the stalk of the quotient map to be surjective — which it is, local surjectivity having been
-spent in passing to the stalk. Mathlib's `LinearMap.extendScalarsOfSurjective` does not apply, for
-the reason in the previous note: it asks for both actions as instances on one module.
-
-**The target of the `O_x`-linear identification already carries both actions.** It is a module of
-`O_x`-linear maps into `(O_X)_x`, on which a scalar of `(O_X)_x` acts through the target; the two
-actions are compatible and `IsScalarTower` is found by instance search, so it is an admissible
-target for the upgrade without any new structure.
-
-**What is still missing, and where it would go.** The identification here is not yet matched with
-the stalk of the comparison map, so the tag does not follow. What remains is one chain, of which
-every link but the first has its ingredients in place. First, the value of
-`DCAG.RegularSequence.KoszulChainData.homIso` on the class of the iterated-contraction cocycle,
-as an explicit local homomorphism out of an exterior power: `homIso_hom` reduces this to the
-degree-`n` component of a pushforward, and
-`AlgebraicGeometry.RingedSite.applyHomSectionOver_homMap` together with
-`DCAG.RegularSequence.KoszulChainData.applyHomSectionOver_iteratedContractionSection` compute
-that component, but the degree transports relating the two spellings of the intermediate degree
-have to be discharged. Then that homomorphism, paired against a basis wedge at a stalk, is the
-iterated contraction, which is
-`SheafOfModules.TensorExteriorSymmetricAlgebras.listContractionDual_exteriorKoszulStalkEquiv` —
-stated over `O_x`, so it must be carried across `exteriorPower.homFreeBaseChangeEquiv` to the
-stalk of `O_X`. Finally `Koszul.bijective_of_listContractionDual` asks for the contraction formula
-at *every* family of functionals on the free module, not only at the coordinate projections; both
-sides are alternating and multilinear in the family, so a basis suffices, but that multilinearity
-is not recorded anywhere and is the one genuinely new ingredient.
+The identifications between the algebras over `O♯` and over `O_X` are identities of abelian groups.
+They are stated as `AddEquiv`, since each of the two scalar actions is an instance on one side only.
+They become linear over `S` because `O_x → S` is surjective.
 
 ## References
 
 * [Stacks Project, Tag 0BQY](https://stacks.math.columbia.edu/tag/0BQY)
-* [Stacks Project, Tag 08M3](https://stacks.math.columbia.edu/tag/08M3)
 -/
 
 @[expose] public noncomputable section
@@ -137,26 +76,14 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
 /-! ### The sections and the stalk of a descended piece -/
 
-/-- **The sections of a piece of the descended self-Ext algebra are the sections of the piece
-before descent.** Descent along the quotient of the ring sheaf leaves the underlying presheaf of
-abelian groups untouched, so this is the identity; it is bundled as an additive equivalence so
-that each of the two scalar actions can be written on its own side. -/
+/-- The sections of a piece of the self-Ext algebra over `O_X` are those of the piece over `O♯`. -/
 def descendSectionAddEquiv (n : ℤ) (U : (Opens ↥X)ᵒᵖ) :
     (commVal (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece n)).obj U ≃+
       (commVal (Rc := quotientStructureSheaf Rc φ) ((extSelfAlgebra Rc K).piece n)).obj U :=
   AddEquiv.refl _
 
-/-- **The identification of sections is semilinear**: it carries the action of a section `a` of
-`O♯` to the action of the image of `a` in `O_X`. This is the defining property of the lifted
-action, `DCAG.SheafOfModules.ChangeOfRings.liftedSMul_app`: the lifted action of the image of a
-scalar is the original action of that scalar.
-
-The scalar on the right names the spelling `quotientStructureSheaf Rc φ` of the quotient sheaf of
-rings, which is the one the module structure on sections of the descended piece is indexed by:
-`DCAG.Sites.toQuotientRingSheaf` lands in `DCAG.Sites.quotientRingSheaf` of the sheaf of
-ideals, and the two are the same sheaf of rings by `rfl`, but `quotientStructureSheaf` is a plain
-definition, so instance search does not identify them and the action on sections is not found at
-the unpinned spelling. -/
+/-- The identification of sections takes the action of a section of `O♯` to that of its image in
+`O_X`. -/
 theorem descendSectionAddEquiv_smul (n : ℤ) (U : (Opens ↥X)ᵒᵖ) (a : Rc.obj.obj U)
     (s : (commVal (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece n)).obj U) :
     descendSectionAddEquiv Rc K n U (a • s) =
@@ -170,9 +97,7 @@ theorem descendSectionAddEquiv_smul (n : ℤ) (U : (Opens ↥X)ᵒᵖ) (a : Rc.o
     ((homologyGradedAlgebra Rc (cochain Rc K)).piece n)
     (smul_homologyPiece_eq_zero Rc K n) a s).symm
 
-/-- **The stalk of a piece of the descended self-Ext algebra is the stalk of the piece before
-descent.** As for sections, this is the identity, bundled so that the two actions of scalars —
-of `O_x` on the one side, of `(O_X)_x` on the other — can each be written. -/
+/-- The stalk of a piece of the self-Ext algebra over `O_X` is that of the piece over `O♯`. -/
 def descendStalkAddEquiv (n : ℤ) (x : ↥X) :
     modStalk (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece n) x ≃+
       modStalk (Rc := quotientStructureSheaf Rc φ) ((extSelfAlgebra Rc K).piece n) x :=
@@ -180,9 +105,7 @@ def descendStalkAddEquiv (n : ℤ) (x : ↥X) :
 
 omit [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **The stalk of the quotient map is surjective.** A locally surjective morphism of presheaves
-of commutative rings is surjective on stalks, and the quotient map onto a quotient by a sheaf of
-ideals is locally surjective. -/
+/-- The stalk of the quotient map is surjective. -/
 theorem surjective_quotientStalkRingHom (x : ↥X) :
     Function.Surjective (quotientStalkRingHom Rc φ x).hom := by
   have : Presheaf.IsLocallySurjective (Opens.grothendieckTopology ↥X)
@@ -193,21 +116,15 @@ theorem surjective_quotientStalkRingHom (x : ↥X) :
 
 omit [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **The stalk of the quotient map, with its codomain spelled as the stalk of the quotient sheaf
-of rings.** `DCAG.RegularSequence.quotientStalkRingHom` is built as the image of the quotient map
-under the stalk functor, so its codomain reads as a functor application; the module structures on
-stalks are stated at `TopCat.Presheaf.stalk`. The two are definitionally equal but not
-syntactically so, and instance search for the scalar action fails at the former. A definition with
-the result type ascribed pins the spelling, which is what lets a scalar of the stalk of `O_X` act
-on the stalk of a sheaf of `O_X`-modules at all. -/
+/-- The stalk of the quotient map, as a ring homomorphism to `TopCat.Presheaf.stalk`, for which the
+actions on stalks of modules are found. -/
 def quotientStalkHom (x : ↥X) :
     ↑(ringStalk Rc x) →+* ↑(quotientStructureStalk Rc φ x) :=
   (quotientStalkRingHom Rc φ x).hom
 
 omit [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- Germwise description of `quotientStalkHom`: the image of the germ of a section is the germ of
-its image. -/
+/-- The stalk of the quotient map takes the germ of a section to the germ of its image. -/
 theorem quotientStalkHom_germ (x : ↥X) (W : Opens ↥X) (hx : x ∈ W) (a : Rc.obj.obj (op W)) :
     quotientStalkHom Rc (φ := φ) x (TopCat.Presheaf.germ Rc.obj W x hx a) =
       TopCat.Presheaf.germ (quotientStructureSheaf Rc φ).obj W x hx
@@ -217,13 +134,12 @@ theorem quotientStalkHom_germ (x : ↥X) (W : Opens ↥X) (hx : x ∈ W) (a : Rc
 
 omit [HasSheafify (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}]
   [(Opens.grothendieckTopology ↥X).WEqualsLocallyBijective AddCommGrpCat.{u}] in
-/-- **The stalk of the quotient map is surjective**, in the spelling of `quotientStalkHom`. -/
+/-- The map `quotientStalkHom` is surjective. -/
 theorem surjective_quotientStalkHom (x : ↥X) :
     Function.Surjective (quotientStalkHom Rc (φ := φ) x) :=
   surjective_quotientStalkRingHom Rc (φ := φ) x
 
-/-- The stalk identification on germs: it is the identity, so it carries the germ of a section to
-the germ of the same section read on the descended piece. -/
+/-- The identification of stalks takes the germ of a section to the germ of the same section. -/
 theorem descendStalkAddEquiv_germAt (n : ℤ) (x : ↥X) (W : Opens ↥X) (hx : x ∈ W)
     (t : (commVal (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece n)).obj (op W)) :
     descendStalkAddEquiv Rc K n x
@@ -231,14 +147,8 @@ theorem descendStalkAddEquiv_germAt (n : ℤ) (x : ↥X) (W : Opens ↥X) (hx : 
       germAt (Rc := quotientStructureSheaf Rc φ) ((extSelfAlgebra Rc K).piece n) W x hx
         (descendSectionAddEquiv Rc K n (op W) t) := rfl
 
-/-- **The stalk identification is semilinear**: it carries the action of a germ `a` of `O♯` to the
-action of the image of `a` in the stalk of `O_X`.
-
-Proved on germs. A germ of `O♯` and a germ of the piece are brought onto a common open, the scalar
-is moved inside the germ by `germAt_smul`, the identification of germs is the identity, and the
-image of the germ of the scalar is the germ of its image by
-`TopCat.Presheaf.stalkFunctor_map_germ_apply`; what is left is the section-level statement
-`descendSectionAddEquiv_smul`. -/
+/-- The identification of stalks takes the action of a germ of `O♯` to that of its image in the
+stalk of `O_X`. -/
 theorem descendStalkAddEquiv_smul (n : ℤ) (x : ↥X) (a : ↑(ringStalk Rc x))
     (m : modStalk (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece n) x) :
     descendStalkAddEquiv Rc K n x (a • m) =
@@ -258,49 +168,34 @@ theorem descendStalkAddEquiv_smul (n : ℤ) (x : ↥X) (a : ↑(ringStalk Rc x))
 
 /-! ### The ordered product of degree-one sections survives descent -/
 
-/-- **The sections of a piece of the descended algebra are the sections of the original piece**, in
-the spelling `(piece n).val.obj U` that the graded multiplication uses. As
-`descendSectionAddEquiv`, this is the identity bundled so that each side keeps its own scalars. -/
+/-- The sections of a piece of the self-Ext algebra over `O_X` are those of the piece over `O♯`, for
+the form of the sections in which the graded multiplication is stated. -/
 def descendPieceAddEquiv (n : ℤ) (U : (Opens ↥X)ᵒᵖ) :
     ((homologyGradedAlgebra Rc (cochain Rc K)).piece n).val.obj U ≃+
       ((extSelfAlgebra Rc K).piece n).val.obj U :=
   AddEquiv.refl _
 
-/-- **The ordered product of degree-one local sections is unchanged by descent.** The descended
-algebra has the same multiplication and the same unit on sections as the original —
-`SheafOfModules.GradedAlgebra.descend_mul_app` and
-`SheafOfModules.GradedAlgebra.descend_one_eval` are both `rfl` — so the two ordered products
-agree, by the induction that defines them.
-
-This is what joins the two halves of the local computation. The cocycle half,
-`DCAG.RegularSequence.KoszulChainData.homogeneousProd_contractionClassOn`, is stated for the
-ordered product of the algebra **before** descent; the comparison map of the tag,
-`DCAG.RegularSequence.KoszulChainData.extComparison_app_homogeneousProd`, is stated for the
-ordered product **after** descent. The two cannot be identified by unfolding: the pieces are
-modules over different rings, so the statement does not even typecheck without transporting one
-side, and for a variable number of factors it is not a definitional equality either. -/
+/-- The product of degree-one local sections is the same in the self-Ext algebras over `O♯` and over
+`O_X`. -/
 theorem descendPieceAddEquiv_homogeneousProd (n : ℕ) (U : (Opens ↥X)ᵒᵖ)
     (z : Fin n → ((homologyGradedAlgebra Rc (cochain Rc K)).piece 1).val.obj U) :
     descendPieceAddEquiv Rc K (n : ℤ) U
         ((homologyGradedAlgebra Rc (cochain Rc K)).toPresheafGradedAlgebra.homogeneousProd
           U n z) =
       (extSelfAlgebra Rc K).toPresheafGradedAlgebra.homogeneousProd U n
-        (fun i => descendPieceAddEquiv Rc K 1 U (z i)) := by
+        (fun i ↦ descendPieceAddEquiv Rc K 1 U (z i)) := by
   induction n with
   | zero => rfl
   | succ k ih =>
       rw [homogeneousProd_succ_right
           (homologyGradedAlgebra Rc (cochain Rc K)).toPresheafGradedAlgebra U k,
         homogeneousProd_succ_right (extSelfAlgebra Rc K).toPresheafGradedAlgebra U k,
-        ← ih (fun i => z i.castSucc)]
+        ← ih (fun i ↦ z i.castSucc)]
       rfl
 
 /-! ### The stalk of a piece, linearly over the stalk of the quotient -/
 
-/-- **The piece of the self-Ext algebra before descent, identified with the Ext sheaf.** These are
-the first two factors of `DCAG.RegularSequence.KoszulChainData.homIso`: the cochain-level
-identification of the Ext sheaf with the cohomology of the internal endomorphism complex,
-inverted, followed by the transport of the target along the augmentation. -/
+/-- The piece `H^n(SheafHom(K, K))` of the self-Ext algebra is the Ext sheaf `Ext^n(O_X, O_X)`. -/
 def homologyPieceIsoExt (n : ℤ) :
     (homologyGradedAlgebra Rc (cochain Rc K)).piece n ≅
       derivedSheafExt Rc
@@ -316,19 +211,14 @@ def homologyPieceIsoExt (n : ℤ) :
         DerivedCategory.Q.mapIso (quotientSingleIso Rc (φ := φ)))
 
 omit [HasWeakSheafify (Opens.grothendieckTopology ↥X) CommRingCat.{u}] in
-/-- **`homIso` factors through `homologyPieceIsoExt`.** The identification of a piece of the
-self-Ext algebra with an internal Hom sheaf is the identification with the Ext sheaf followed by
-the computation of the Ext sheaf, which is how the formula of
-`DCAG.RegularSequence.KoszulChainData.homIso_hom` meets the stalk description below: the first
-factor of `homologyPieceStalkEquiv` is the first factor of `homIso`, and the remaining factors of
-`extStalkEquiv` begin with the second. -/
+/-- The isomorphism of a piece of the self-Ext algebra with an internal Hom sheaf factors through
+the Ext sheaf. -/
 theorem homIso_eq (n : ℤ) :
     homIso Rc K n = homologyPieceIsoExt Rc K n ≪≫ extIsoInternalHom Rc K n :=
   (Iso.trans_assoc _ _ _).symm
 
-/-- **The stalk of a piece of the self-Ext algebra before descent, as `O_x`-linear maps out of an
-exterior power.** This is `DCAG.RegularSequence.KoszulChainData.extStalkEquiv` transported along
-`homologyPieceIsoExt`; like it, it is linear over the stalk of `O♯` only. -/
+/-- The stalk of the degree-`m` piece of the self-Ext algebra is the module of `O_x`-linear maps
+from `⋀ᵐ((O_x)ʳ)` to the stalk of the quotient module. -/
 def homologyPieceStalkEquiv (m : ℕ) (x : ↥X) :
     modStalk (Rc := Rc) ((homologyGradedAlgebra Rc (cochain Rc K)).piece ((m : ℕ) : ℤ)) x ≃ₗ[
         ringStalk Rc x]
@@ -336,12 +226,8 @@ def homologyPieceStalkEquiv (m : ℕ) (x : ↥X) :
         ringStalk Rc x] modStalk (quotient Rc (φ := φ)) x) :=
   modStalkEquivOfIso Rc (homologyPieceIsoExt Rc K ((m : ℕ) : ℤ)) x ≪≫ₗ extStalkEquiv Rc K m x
 
-/-- **The stalk of a piece of the self-Ext algebra, as `O_x`-linear maps into the stalk of
-`O_X`.** The coefficient module of `homologyPieceStalkEquiv` is replaced by the stalk of the
-quotient sheaf of rings, which is the `O_x`-linear identification
-`DCAG.RegularSequence.cokernelStalkLinearEquivStructureStalk`. The target is a module of
-`O_x`-linear maps into an `O_x`-algebra, so it carries an action of that algebra as well, and the
-two are compatible — which is what makes it an admissible target for the upgrade below. -/
+/-- The stalk of the degree-`m` piece of the self-Ext algebra is the module of `O_x`-linear maps
+from `⋀ᵐ((O_x)ʳ)` to the stalk of the sheaf of rings `O_X`. -/
 def homologyPieceStalkStructureEquiv (m : ℕ) (x : ↥X) :=
   letI := quotientStalkAlgebra Rc φ x
   (homologyPieceStalkEquiv Rc K m x ≪≫ₗ
@@ -352,25 +238,8 @@ def homologyPieceStalkStructureEquiv (m : ℕ) (x : ↥X) :=
       (⋀[↑(TopCat.Presheaf.stalk Rc.obj x)]^m (Fin r → ↑(TopCat.Presheaf.stalk Rc.obj x)) →ₗ[
         ringStalk Rc x] ↑(quotientStructureStalk Rc φ x)))
 
-/-- **The stalk of a piece of the self-Ext algebra is the dual of an exterior power of a free
-module, linearly over the stalk of `O_X`.** At a point `x`, writing `S` for the stalk of `O_X`,
-
-`((extSelfAlgebra).piece m)_x  ≃ₗ[S]  Hom_S(⋀ᵐ_S(Sʳ), S)`.
-
-This is the statement that
-`DCAG.RegularSequence.KoszulChainData.extStructureStalkDualEquiv` makes only as a bijection of
-types, now **linear over `S`** — which is what the recognition route
-`Koszul.bijective_of_listContractionDual` consumes, that theorem asking for a map linear over the
-ring of the exterior power.
-
-Two things make the upgrade possible. The stalk of the descended piece is the stalk of the piece
-before descent, semilinearly over the quotient map
-(`descendStalkAddEquiv`, `descendStalkAddEquiv_smul`), so an identification proved over `O_x` can
-be read on it; and the stalk of the quotient map is surjective
-(`surjective_quotientStalkHom`), so semilinearity plus `O_x`-linearity give `S`-linearity, by
-`DCAG.Module.LinearEquiv.ofSemilinearAddEquiv`. The final factor
-`exteriorPower.homFreeBaseChangeEquiv` is already `S`-linear and turns `O_x`-linear maps into `S`
-into `S`-linear functionals on the exterior power formed over `S`. -/
+/-- At a point `x` with `S = (O_X)_x`, the stalk of the degree-`m` piece of the self-Ext algebra
+over `O_X` is `Hom_S(⋀ᵐ_S(Sʳ), S)`, linearly over `S`. -/
 def extSelfAlgebraStalkDualEquiv (m : ℕ) (x : ↥X) :=
   letI := quotientStalkAlgebra Rc φ x
   (DCAG.Module.LinearEquiv.ofSemilinearAddEquiv (surjective_quotientStalkHom Rc (φ := φ) x)
@@ -386,5 +255,3 @@ def extSelfAlgebraStalkDualEquiv (m : ℕ) (x : ↥X) :=
         (⋀[↑(quotientStructureStalk Rc φ x)]^m (Fin r → ↑(quotientStructureStalk Rc φ x))))
 
 end DCAG.RegularSequence.KoszulChainData
-
-end

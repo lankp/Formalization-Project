@@ -5,11 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Categories.Shift.CommShiftTwoDataTransport
 public import Preliminaries.Categories.Shift.DetectingCommShift
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftAssemblyFlip
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.PullbackTensorCommShiftFlipApp
 public import Preliminaries.CohomologyOfSheaves.DerivedQCoh.StructureSheafAsADerivedUnit
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.HomologyMap
 public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitFlatSingle
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftUnitorNaturality
 public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
+public import Preliminaries.SheavesOfModules.TensorExactness
 
 /-!
 # The left unit of the derived tensor product and the shifts
@@ -172,22 +179,21 @@ private lemma essSurj_kFlat_comp_Q :
 shifts of `L`. -/
 theorem commShift_leftUnitTrans :
     letI := derivedTensorCommShift₂Int Z
-    NatTrans.CommShift (DerivedTensorProduct.leftUnitTrans (toRingedSite Z)
+    NatTrans.CommShift (DerivedTensorProduct.leftUnitTrans (RingedSpace.toRingedSite Z)
       (canonicalDerivedTensorProduct Z.sheaf)) ℤ := by
   let := derivedTensorCommShift₂Int Z
-  let := curriedComplexesDerivedTensor_commShift₂Int Z
-  let := curriedComplexesTotal_commShift₂Int Z
+  let := curriedComplexesDerivedTensorCommShift₂Int Z
+  let := curriedComplexesTotalCommShift₂Int Z
   have := essSurj_kFlat_comp_Q Z
-  have h := derivedToTensorPinnedApp_commShift Z (unitComplex (toRingedSite Z))
-    (derivedToTensorCommShift₂ Z)
+  have h := derivedToTensorPinnedApp_commShift Z (unitComplex (RingedSpace.toRingedSite Z))
   exact commShift_of_comparison (kFlatComplexesOn Z).ι DerivedCategory.Q
-    (derivedToTensorPinnedApp Z (unitComplex (toRingedSite Z)))
-    (leftUnitComplexNatTrans (toRingedSite Z)) _ h
-    (instCommShiftLeftUnitComplexNatTrans (toRingedSite Z)) fun L ↦ by
-      refine (DerivedTensorProduct.leftUnitTrans_app_Q (toRingedSite Z)
+    (derivedToTensorPinnedApp Z (unitComplex (RingedSpace.toRingedSite Z)))
+    (leftUnitComplexNatTrans (RingedSpace.toRingedSite Z)) _ h
+    (instCommShiftLeftUnitComplexNatTrans (RingedSpace.toRingedSite Z)) fun L ↦ by
+      refine (DerivedTensorProduct.leftUnitTrans_app_Q (RingedSpace.toRingedSite Z)
         (canonicalDerivedTensorProduct Z.sheaf) L.obj L.property).trans ?_
       rw [derivedToTensorPinnedApp_app, leftUnitComplexNatTrans_app]
       exact congrArg (· ≫ _) ((canonicalDerivedTensorProduct Z.sheaf).toTensor_eq_comparison
-        (unitComplex (toRingedSite Z)) L.obj _ L.property).symm
+        (unitComplex (RingedSpace.toRingedSite Z)) L.obj _ L.property).symm
 
 end DCAG.Cohomology.DerivedPullbackTensor

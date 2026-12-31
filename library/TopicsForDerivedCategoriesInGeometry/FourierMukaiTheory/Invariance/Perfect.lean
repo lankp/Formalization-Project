@@ -60,9 +60,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Noetherian
@@ -146,7 +143,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace X) (E : (Dqc X).Full
   have hAb : Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
     dbqc_push_representative_structureDerived hX.2.1 x
   let A : (Dqc X).FullSubcategory := ⟨(push x.hom).obj (structureDerived x.space), hAb.2⟩
-  obtain ⟨i, hi⟩ := homologicallyFinite_iff_forall.1 h A ⟨hAb, hpc⟩
+  obtain ⟨i, hi⟩ := homologicallyFinite_iff_forall.1 h A (dbCoh_iff.2 ⟨hAb, hpc⟩)
   have hi' : ∀ t : ℤ, t ≤ i → ∀ g : (E.obj)⟦t⟧ ⟶ (push x.hom).obj (structureDerived x.space),
       g = 0 :=
     fun t ht ↦ (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι E A t).1 (hi t ht)

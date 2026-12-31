@@ -2,21 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Etale/LocalStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-import Mathlib.FieldTheory.Normal.Closure
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.RingTheory.PiTensorProduct
-import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
-import Mathlib.RingTheory.Etale.QuasiFinite
-import Mathlib.Tactic.ENatToNat
-import Std.Tactic.BVDecide.Normalize.Prop
-
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 public import Preliminaries.CommutativeAlgebra.Etale.ResidueFieldExtension
 public import Preliminaries.CommutativeAlgebra.QuasiFinite.BaseChange
-import Preliminaries.Tags.EgaSgaAttribute
+import Mathlib.FieldTheory.PurelyInseparable.PerfectClosure
+import Mathlib.RingTheory.Etale.QuasiFinite
 
 /-!
 # Étale-local structure of an algebra of finite type
@@ -231,8 +225,7 @@ private lemma finite_away_rTensor {R R' R'' S : Type*} [CommRing R] [CommRing R'
 
 end Away
 
-/-- Bijectivity of the residue field extension is transitive in a tower: this is Stacks 00UK's
-`κ(p) = κ(p')` propagating along a composite of étale base changes. -/
+/-- Bijectivity of the map of residue fields is transitive in a tower. -/
 private lemma bijective_residueFieldMapₐ_trans {R A B : Type*} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B] (p : Ideal R)
     (P : Ideal A) (Q : Ideal B) [p.IsPrime] [P.IsPrime] [Q.IsPrime] [P.LiesOver p] [Q.LiesOver P]
@@ -242,19 +235,6 @@ private lemma bijective_residueFieldMapₐ_trans {R A B : Type*} [CommRing R] [C
     Function.Bijective (Ideal.ResidueField.mapₐ p Q (Algebra.ofId R B) (Q.over_def p)) := by
   convert h₂.comp h₁
   rw [← @AlgHom.coe_restrictScalars' R A, ← AlgHom.coe_comp]; congr 1; ext
-
-/-- A prime avoiding an element `x` that the kernel generator `ε` annihilates descends along a
-surjection `ψ` with kernel `(ε)`: it is the contraction of a prime over the same base prime, still
-avoiding the image of `x`. -/
-private lemma exists_isPrime_liesOver_comap_eq_of_notMem {R A B : Type*} [CommRing R] [CommRing A]
-    [CommRing B] [Algebra R A] [Algebra R B] (Q : Ideal R) {ψ : A →ₐ[R] B}
-    (hψ : Function.Surjective ψ) {ε : A} (hker : RingHom.ker ψ.toRingHom = Ideal.span {ε})
-    (q : Ideal A) [hq : q.IsPrime] [q.LiesOver Q] {x : A} (hx : ε * x = 0) (hxq : x ∉ q) :
-    ∃ (q' : Ideal B) (_ : q'.IsPrime) (_ : q'.LiesOver Q), q = q'.comap ψ ∧ ψ x ∉ q' := by
-  obtain ⟨q', _, _, hq'⟩ := exists_isPrime_liesOver_comap_eq_of_ker_le Q hψ q (by
-    rw [hker, Ideal.span_le, Set.singleton_subset_iff]
-    exact (hq.mem_or_mem (hx ▸ q.zero_mem)).resolve_right hxq)
-  exact ⟨q', inferInstance, inferInstance, hq', fun h ↦ hxq (hq' ▸ h)⟩
 
 /-- Re-index a family of complete orthogonal idempotents over `Option (Fin (n + 1))` as one over
 `Fin (n + 2)`, the distinguished idempotent first. -/
@@ -270,20 +250,90 @@ private lemma completeOrthogonalIdempotents_fin_cons {A : Type*} [CommRing A] {n
     | succ j => simp
   hE ▸ (CompleteOrthogonalIdempotents.equiv (finSuccEquiv (n + 1))).mpr h
 
-/-- The conclusion of Stacks 00UK, as a predicate on `R`, `S` and `p`. -/
+/-- The factor of `A` cut out by `a` is finite over `R` and has `r` as its only prime over `p`. -/
+private def IsLocalFactor {R A : Type*} [CommRing R] [CommRing A] [Algebra R A] (p : Ideal R)
+    (a : A) (r : Ideal A) : Prop :=
+  r.IsPrime ∧ r.LiesOver p ∧ Module.Finite R (Localization.Away a) ∧ a ∉ r ∧
+    ∀ q : Ideal A, q.IsPrime → q.LiesOver p → a ∉ q → q = r
+
+/-- `A` is a product of finitely many finite `R`-algebras with exactly one prime over `p`, and one
+that is quasi-finite at no prime over `p`. -/
+private def HasDecomposition {R : Type*} (A : Type*) [CommRing R] [CommRing A] [Algebra R A]
+    (p : Ideal R) : Prop :=
+  ∃ (n : ℕ) (e : Fin (n + 1) → A) (_ : CompleteOrthogonalIdempotents e) (r : Fin n → Ideal A),
+    (∀ i, IsLocalFactor p (e i.castSucc) (r i)) ∧
+      ∀ (q : Ideal A) [q.IsPrime], q.LiesOver p → e (Fin.last n) ∉ q → ¬ Algebra.QuasiFiniteAt R q
+
+private lemma IsLocalFactor.comap_algEquiv {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] {p : Ideal R} (f : A ≃ₐ[R] B) {b : B} (hb : IsIdempotentElem b)
+    {r : Ideal B} (h : IsLocalFactor p b r) :
+    IsLocalFactor p (f.symm b) (r.comap f.toAlgHom) := by
+  obtain ⟨_, _, _, hr, H⟩ := h
+  refine ⟨inferInstance, inferInstance, finite_away_of_algEquiv f.symm hb, by simpa,
+    fun q _ _ hq ↦ ?_⟩
+  have := H (q.comap f.symm.toAlgHom) inferInstance inferInstance (by simpa using hq)
+  simp [← this, Ideal.comap_comapₐ]
+
+private lemma HasDecomposition.of_algEquiv {R A B : Type*} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] {p : Ideal R} (f : A ≃ₐ[R] B) (h : HasDecomposition B p) :
+    HasDecomposition A p := by
+  obtain ⟨n, e, he, r, hr, H⟩ := h
+  exact ⟨n, f.symm ∘ e, he.map f.symm.toRingHom, fun i ↦ (r i).comap f.toAlgHom,
+    fun i ↦ (hr i).comap_algEquiv f (he.idem _), fun q _ _ hq hqf ↦
+      H (q.comap f.symm.toAlgHom) inferInstance (by simpa using hq)
+        (Algebra.QuasiFiniteAt.comap_algEquiv (R := R) q f.symm)⟩
+
+/-- If `ε a = 0`, then a prime that does not contain `a` comes from `A ⧸ (ε)`. -/
+private lemma exists_comap_mkₐ_eq {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    (p : Ideal R) {ε a : A} (h : ε * a = 0) (q : Ideal A) [hq : q.IsPrime] [q.LiesOver p]
+    (haq : a ∉ q) :
+    ∃ (q' : Ideal (A ⧸ Ideal.span {ε})) (_ : q'.IsPrime) (_ : q'.LiesOver p),
+      q = q'.comap (Ideal.Quotient.mkₐ R (Ideal.span {ε})) ∧ Ideal.Quotient.mk _ a ∉ q' := by
+  obtain ⟨q', _, _, hq'⟩ := exists_isPrime_liesOver_comap_eq_of_ker_le p
+    (Ideal.Quotient.mkₐ_surjective R (Ideal.span {ε})) q (by
+      rw [AlgHom.toRingHom_eq_coe, Ideal.Quotient.mkₐ_ker, Ideal.span_le, Set.singleton_subset_iff]
+      exact (hq.mem_or_mem (h ▸ q.zero_mem)).resolve_right haq)
+  exact ⟨q', inferInstance, inferInstance, hq', fun h ↦ haq (hq' ▸ h)⟩
+
+private lemma IsLocalFactor.comap_mk {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    {p : Ideal R} {ε a : A} (ha : IsIdempotentElem a) (h : ε * a = 0)
+    {r : Ideal (A ⧸ Ideal.span {ε})} (hr : IsLocalFactor p (Ideal.Quotient.mk _ a) r) :
+    IsLocalFactor p a (r.comap (Ideal.Quotient.mkₐ R (Ideal.span {ε}))) := by
+  obtain ⟨_, _, hfin, har, H⟩ := hr
+  refine ⟨inferInstance, inferInstance, finite_away_of_finite_away_quotient ha h hfin, har,
+    fun q _ _ hq ↦ ?_⟩
+  obtain ⟨q', hq', hq'p, rfl, haq'⟩ := exists_comap_mkₐ_eq p h q hq
+  rw [H q' hq' hq'p haq']
+
+/-- If the idempotent `ε` cuts out a finite factor of `A` with exactly one prime over `p`, then a
+decomposition of `A ⧸ (ε)` gives one of `A`. -/
+private lemma HasDecomposition.of_quotient {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+    {p : Ideal R} {ε : A} (hε : IsIdempotentElem ε) {P : Ideal A} (hP : IsLocalFactor p ε P)
+    (h : HasDecomposition (A ⧸ Ideal.span {ε}) p) : HasDecomposition A p := by
+  obtain ⟨n, e', he', r, hr, H⟩ := h
+  obtain ⟨e, he, hee'⟩ := CompleteOrthogonalIdempotents.exists_eq_comp_of_ker_eq_span
+    (Ideal.Quotient.mk (Ideal.span {ε})) ε hε (by simp) e' he'
+    fun _ ↦ Ideal.Quotient.mk_surjective _
+  have hortho (i) : ε * e i = 0 := he.ortho (i := none) (j := some i) (by simp)
+  subst hee'
+  refine ⟨n + 1, Fin.cons ε e, completeOrthogonalIdempotents_fin_cons he,
+    Fin.cons P fun j ↦ (r j).comap (Ideal.Quotient.mkₐ R _), ?_, fun q _ _ hq hqf ↦ ?_⟩
+  · refine Fin.cases (by simpa using hP) fun j ↦ ?_
+    simpa only [← Fin.succ_castSucc, Fin.cons_succ] using
+      (hr j).comap_mk (he.idem (some _)) (hortho _)
+  · rw [← Fin.succ_last, Fin.cons_succ] at hq
+    obtain ⟨q', _, hq'p, hqq', hq'⟩ := exists_comap_mkₐ_eq p (hortho _) q hq
+    exact H q' hq'p hq' (Algebra.QuasiFiniteAt.of_surjectiveOnStalks q (Ideal.Quotient.mkₐ R _)
+      (RingHom.surjectiveOnStalks_of_surjective Ideal.Quotient.mk_surjective) q' hqq')
+
+/-- There is an étale `R`-algebra `R'` with a prime `p'` over `p` such that `κ(p) = κ(p')` and
+`R' ⊗[R] S` has a decomposition. -/
 private def Conclusion (R : Type u) (S : Type w) [CommRing R] [CommRing S] [Algebra R S]
     (p : Ideal R) [p.IsPrime] : Prop :=
   ∃ (R' : Type u) (_ : CommRing R') (_ : Algebra R R') (_ : Algebra.Etale R R') (p' : Ideal R')
-      (_ : p'.IsPrime) (_ : p'.LiesOver p) (n : ℕ) (e : Fin (n + 1) → R' ⊗[R] S)
-      (_ : CompleteOrthogonalIdempotents e) (r : Fin n → Ideal (R' ⊗[R] S))
-      (_ : ∀ i, (r i).IsPrime) (_ : ∀ i, (r i).LiesOver p'),
+      (_ : p'.IsPrime) (_ : p'.LiesOver p),
       Function.Bijective (Ideal.ResidueField.mapₐ p p' (Algebra.ofId _ _) (p'.over_def p)) ∧
-      (∀ i : Fin n, Module.Finite R' (Localization.Away (e i.castSucc))) ∧
-      (∀ i : Fin n, e i.castSucc ∉ r i) ∧
-      (∀ (i : Fin n) (q : Ideal (R' ⊗[R] S)), q.IsPrime → q.LiesOver p' →
-        e i.castSucc ∉ q → q = r i) ∧
-      ∀ (q : Ideal (R' ⊗[R] S)) [q.IsPrime], q.LiesOver p' → e (Fin.last n) ∉ q →
-        ¬ Algebra.QuasiFiniteAt R' q
+      HasDecomposition (R' ⊗[R] S) p'
 
 /-- If `R → S` is quasi-finite at no prime over `p`, then `R' = R` and the trivial decomposition
 already solve the problem. -/
@@ -291,127 +341,80 @@ private lemma base {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra 
     (p : Ideal R) [p.IsPrime]
     (h : ∀ (q : Ideal S) (_ : q.IsPrime), q.LiesOver p → ¬ Algebra.QuasiFiniteAt R q) :
     Conclusion R S p := by
-  refine ⟨R, inferInstance, inferInstance, inferInstance, p, inferInstance, ⟨rfl⟩, 0, 1,
-    ⟨⟨by simp [IsIdempotentElem], by
-      simp only [Nat.reduceAdd, Pi.one_apply, mul_one, Subsingleton.pairwise]⟩, by simp⟩,
-    nofun, nofun, nofun, ?_, nofun, nofun, nofun, ?_⟩
-  · rw! [Algebra.ofId_self, Ideal.ResidueField.mapₐ_id]; exact Function.bijective_id
-  · intro q _ hover _ hqf
-    have := hover
-    have := hqf
-    exact h (q.comap (Algebra.TensorProduct.lid R S).symm.toAlgHom) inferInstance inferInstance
-      (Algebra.QuasiFiniteAt.comap_algEquiv (R := R) q (Algebra.TensorProduct.lid R S).symm)
+  refine ⟨R, inferInstance, inferInstance, inferInstance, p, inferInstance, ⟨rfl⟩, ?_,
+    .of_algEquiv (Algebra.TensorProduct.lid R S) ⟨0, 1, ⟨⟨by simp [IsIdempotentElem], by
+      simp only [Nat.reduceAdd, Pi.one_apply, mul_one, Subsingleton.pairwise]⟩, by simp⟩, nofun,
+      nofun, fun q _ hq _ ↦ h q inferInstance hq⟩⟩
+  rw! [Algebra.ofId_self, Ideal.ResidueField.mapₐ_id]
+  exact Function.bijective_id
 
-/-- The inductive step: having split off one quasi-finite prime by Stacks 00UJ, a solution for the
-complementary factor gives a solution for `S`. -/
-private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra R S]
-    (p : Ideal R) [p.IsPrime]
-    (R' : Type u) [CommRing R'] [Algebra R R'] [Algebra.Etale R R'] (P : Ideal R')
-    [P.IsPrime] [P.LiesOver p] (e : R' ⊗[R] S) (he : IsIdempotentElem e)
-    (P' : Ideal (R' ⊗[R] S)) [P'.IsPrime] [P'.LiesOver P] (heP' : e ∉ P')
+/-- Let `R' → R''` induce an isomorphism of the residue fields of `Q` and `P`, and these the one of
+`p`. If `P'` is the only prime of `R' ⊗[R] S` over `P` that does not contain `e`, then there is
+exactly one prime of `R'' ⊗[R] S` over `Q` that does not contain the image of `e`. -/
+private lemma isLocalFactor_rTensor {R : Type u} {S : Type w} [CommRing R] [CommRing S]
+    [Algebra R S] {p : Ideal R} [p.IsPrime] {R' R'' : Type u} [CommRing R'] [Algebra R R']
+    [CommRing R''] [Algebra R' R''] [Algebra R R''] [IsScalarTower R R' R''] {P : Ideal R'}
+    [P.IsPrime] [P.LiesOver p] {Q : Ideal R''} [Q.IsPrime] [Q.LiesOver P] [Q.LiesOver p]
     (hpP : Function.Bijective (Ideal.ResidueField.mapₐ p P (Algebra.ofId _ _) (P.over_def p)))
-    (hfinE : Module.Finite R' (Localization.Away e))
-    (H : ∀ P'' : Ideal (R' ⊗[R] S), P''.IsPrime → P''.LiesOver P → e ∉ P'' → P'' = P')
-    (IH : Conclusion R' (R' ⊗[R] S ⧸ Ideal.span {e}) P) :
-    Conclusion R S p := by
-  obtain ⟨R'', _, _, _, Q, _, _, n, e', he', r, hrp, hrQ, hPQ, hfin', hr', Huniq, Hlast⟩ := IH
-  let _ : Algebra R R'' := .compHom _ (algebraMap R R')
-  have : IsScalarTower R R' R'' := .of_algebraMap_eq' rfl
-  have : Q.LiesOver p := .trans _ P _
-  have hpQ := bijective_residueFieldMapₐ_trans p P Q hpP hPQ
+    (hpQ : Function.Bijective (Ideal.ResidueField.mapₐ p Q (Algebra.ofId _ _) (Q.over_def p)))
+    {e : R' ⊗[R] S} (he : IsIdempotentElem e) {P' : Ideal (R' ⊗[R] S)}
+    (h : IsLocalFactor P e P') :
+    ∃ Q', IsLocalFactor Q (Algebra.TensorProduct.rTensor S (Algebra.ofId R' R'') e) Q' := by
+  obtain ⟨_, _, _, heP', H⟩ := h
   let φ : R' ⊗[R] S →ₐ[R'] R'' ⊗[R] S := Algebra.TensorProduct.rTensor S (Algebra.ofId R' R'')
-  let e₁ : R'' ⊗[R'] (R' ⊗[R] S ⧸ Ideal.span {e}) ≃ₐ[R''] R'' ⊗[R] S ⧸ Ideal.span {φ e} :=
-    Algebra.tensorQuotientTensorEquiv R'' e
-  obtain ⟨e'', he'', he''e'⟩ := CompleteOrthogonalIdempotents.exists_eq_comp_of_ker_eq_span
-    (Ideal.Quotient.mk (Ideal.span {φ e})) (φ e) (he.map φ) (by simp) (e₁ ∘ e')
-    (he'.map e₁.toRingHom) fun _ ↦ Ideal.Quotient.mk_surjective _
-  let ψ : R'' ⊗[R] S →ₐ[R''] R'' ⊗[R'] (R' ⊗[R] S ⧸ Ideal.span {e}) :=
-    e₁.symm.toAlgHom.comp (Ideal.Quotient.mkₐ R'' (Ideal.span {φ e}))
-  have hψs : Function.Surjective ψ := e₁.symm.surjective.comp Ideal.Quotient.mk_surjective
-  have hmk : ∀ i, Ideal.Quotient.mk (Ideal.span {φ e}) (e'' i) = e₁ (e' i) :=
-    fun i ↦ (congr_fun he''e' i).symm
-  have hψe : ∀ i, ψ (e'' i) = e' i := fun i ↦ by
-    change e₁.symm (Ideal.Quotient.mk (Ideal.span {φ e}) (e'' i)) = e' i
-    rw [hmk, e₁.symm_apply_apply]
-  have hker : RingHom.ker ψ.toRingHom = Ideal.span {φ e} := by
-    ext x
-    have hx : ψ x = e₁.symm (Ideal.Quotient.mk (Ideal.span {φ e}) x) := rfl
-    rw [RingHom.mem_ker]
-    simp [hx, map_eq_zero_iff _ e₁.symm.injective, Ideal.Quotient.eq_zero_iff_mem]
-  have he''idem : ∀ i, IsIdempotentElem (e'' i) := fun i ↦ he''.idem (some i)
-  have hortho : ∀ i, φ e * e'' i = 0 := fun k ↦ he''.ortho (i := none) (j := some k) (by simp)
-  let P'φ := (Ideal.fiberIsoOfBijectiveResidueField hpQ).symm
+  let Q' := (Ideal.fiberIsoOfBijectiveResidueField hpQ).symm
     (Ideal.fiberIsoOfBijectiveResidueField hpP ⟨P', ‹_›, ‹_›⟩)
-  have : P'φ.1.IsPrime := P'φ.2.1
-  have : P'φ.1.LiesOver Q := P'φ.2.2
-  have : P'φ.1.LiesOver P := .trans _ Q _
-  have : (P'φ.1.comap φ.toRingHom).LiesOver P := inferInstanceAs ((P'φ.1.comap φ).LiesOver P)
-  have hP'φ : P'φ.1.comap φ.toRingHom = P' := by
-    apply Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpP
-    rw [Ideal.comap_comap]
-    convert Ideal.comap_fiberIsoOfBijectiveResidueField_symm hpQ _
-    · ext; simp [φ]
-    · simp; rfl
-  have hcomap : ∀ J : Ideal (R'' ⊗[R] S),
-      (J.comap φ.toRingHom).comap
-        (Algebra.TensorProduct.includeRight (R := R) (A := R') (B := S)).toRingHom =
+  have : Q'.1.IsPrime := Q'.2.1
+  have : Q'.1.LiesOver Q := Q'.2.2
+  have hliesOver (q : Ideal (R'' ⊗[R] S)) (_ : q.LiesOver Q) : (q.comap φ).LiesOver P :=
+    have : q.LiesOver P := .trans _ Q _
+    inferInstance
+  have hcomap (J : Ideal (R'' ⊗[R] S)) : (J.comap φ.toRingHom).comap
+      (Algebra.TensorProduct.includeRight (R := R) (A := R') (B := S)).toRingHom =
       J.comap (Algebra.TensorProduct.includeRight (R := R) (A := R'') (B := S)).toRingHom := by
-    intro J
     rw [Ideal.comap_comap]
     congr 1
     ext x
     simp [φ]
-  refine ⟨R'', inferInstance, inferInstance, .comp R R' R'', Q, inferInstance, inferInstance,
-    n + 1, Fin.cons (φ e) e'', completeOrthogonalIdempotents_fin_cons he'',
-    Fin.cons P'φ.1 fun j ↦ (r j).comap ψ, ?_, ?_, hpQ, ?_, ?_, ?_, ?_⟩
-  · refine Fin.cases ?_ fun j ↦ ?_
-    · simpa only [Fin.cons_zero] using P'φ.2.1
-    · simp only [Fin.cons_succ]; infer_instance
-  · refine Fin.cases ?_ fun j ↦ ?_
-    · simpa only [Fin.cons_zero] using P'φ.2.2
-    · simp only [Fin.cons_succ]; infer_instance
-  · refine Fin.cases ?_ fun j ↦ ?_
-    · rw [Fin.castSucc_zero, Fin.cons_zero]
-      exact finite_away_rTensor (R'' := R'') he
-    · rw [← Fin.succ_castSucc, Fin.cons_succ]
-      have := hfin' j
-      have h₁ : Module.Finite R'' (Localization.Away (e₁ (e' j.castSucc))) :=
-        finite_away_of_algEquiv e₁ (he'.idem _)
-      rw [← hmk] at h₁
-      exact finite_away_of_finite_away_quotient (he''idem _) (hortho _) h₁
-  · refine Fin.cases ?_ fun j ↦ ?_
-    · simp only [Fin.castSucc_zero, Fin.cons_zero]
-      exact fun hmem ↦ heP' (hP'φ ▸ (show e ∈ P'φ.1.comap φ.toRingHom from hmem))
-    · simpa only [← Fin.succ_castSucc, Fin.cons_succ, Ideal.mem_comap, hψe] using hr' j
-  · refine Fin.cases ?_ fun j ↦ ?_
-    · intro q hq hqQ hmem
-      simp only [Fin.castSucc_zero, Fin.cons_zero] at hmem ⊢
-      have : q.LiesOver P := .trans _ Q _
-      have : (q.comap φ.toRingHom).LiesOver P := inferInstanceAs ((q.comap φ).LiesOver P)
-      have hqφ : q.comap φ.toRingHom = P' := H _ inferInstance inferInstance hmem
-      refine Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpQ _ _ ?_
-      rw [← hcomap q, ← hcomap P'φ.1, hqφ, hP'φ]
-    · intro q hq hqQ hmem
-      simp only [← Fin.succ_castSucc, Fin.cons_succ] at hmem ⊢
-      obtain ⟨q', hq'p, hq'Q, hqq', hnot⟩ :=
-        exists_isPrime_liesOver_comap_eq_of_notMem Q hψs hker q (hortho _) hmem
-      rw [hqq', Huniq j q' hq'p hq'Q (by rw [← hψe]; exact hnot)]
-  · intro q hq hqQ hmem hqf
-    rw [← Fin.succ_last, Fin.cons_succ] at hmem
-    obtain ⟨q', hq'p, hq'Q, hqq', hnot⟩ :=
-      exists_isPrime_liesOver_comap_eq_of_notMem Q hψs hker q (hortho _) hmem
-    exact Hlast q' hq'Q (by rw [← hψe]; exact hnot)
-      (Algebra.QuasiFiniteAt.of_surjectiveOnStalks q ψ
-        (RingHom.surjectiveOnStalks_of_surjective hψs) q' hqq')
+  have : (Q'.1.comap φ.toRingHom).LiesOver P := hliesOver _ inferInstance
+  have hQ'φ : Q'.1.comap φ.toRingHom = P' := by
+    apply Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpP
+    exact (hcomap Q'.1).trans ((Ideal.comap_fiberIsoOfBijectiveResidueField_symm hpQ _).trans
+      (Ideal.comap_fiberIsoOfBijectiveResidueField_apply (S := S) hpP ⟨P', ‹_›, ‹_›⟩))
+  refine ⟨Q'.1, inferInstance, inferInstance, finite_away_rTensor (R'' := R'') he,
+    fun h ↦ heP' (hQ'φ ▸ (show e ∈ Q'.1.comap φ.toRingHom from h)), fun q _ hq hqe ↦ ?_⟩
+  have hqφ : q.comap φ.toRingHom = P' := H _ inferInstance (hliesOver q hq) hqe
+  refine Ideal.eq_of_comap_eq_comap_of_bijective_residueFieldMap hpQ _ _ ?_
+  rw [← hcomap q, ← hcomap Q'.1, hqφ, hQ'φ]
 
-private lemma key : ∀ (n : ℕ) {R : Type u} {S : Type max u v} [CommRing R] [CommRing S]
-    [Algebra R S] [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime],
+/-- The inductive step: if `e` cuts out a finite factor of `R' ⊗[R] S` with exactly one prime over
+`P`, then the conclusion for the complementary factor gives the one for `S`. -/
+private lemma step {R : Type u} {S : Type w} [CommRing R] [CommRing S] [Algebra R S]
+    (p : Ideal R) [p.IsPrime]
+    (R' : Type u) [CommRing R'] [Algebra R R'] [Algebra.Etale R R'] (P : Ideal R')
+    [P.IsPrime] [P.LiesOver p] (e : R' ⊗[R] S) (he : IsIdempotentElem e)
+    (P' : Ideal (R' ⊗[R] S)) (hP' : IsLocalFactor P e P')
+    (hpP : Function.Bijective (Ideal.ResidueField.mapₐ p P (Algebra.ofId _ _) (P.over_def p)))
+    (IH : Conclusion R' (R' ⊗[R] S ⧸ Ideal.span {e}) P) :
+    Conclusion R S p := by
+  obtain ⟨R'', _, _, _, Q, _, _, hPQ, h⟩ := IH
+  let _ : Algebra R R'' := .compHom _ (algebraMap R R')
+  have : IsScalarTower R R' R'' := .of_algebraMap_eq' rfl
+  have : Q.LiesOver p := .trans _ P _
+  have hpQ := bijective_residueFieldMapₐ_trans p P Q hpP hPQ
+  obtain ⟨Q', hQ'⟩ := isLocalFactor_rTensor hpP hpQ he hP'
+  exact ⟨R'', inferInstance, inferInstance, .comp R R' R'', Q, inferInstance, inferInstance, hpQ,
+    .of_quotient (he.map _) hQ' (.of_algEquiv (Algebra.tensorQuotientTensorEquiv R'' e).symm h)⟩
+
+/-- `Conclusion R S p`, by induction on the number of minimal primes of `S` over `p`. -/
+private lemma conclusion_of_ncard_le : ∀ (n : ℕ) {R : Type u} {S : Type max u v} [CommRing R]
+    [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime],
     (minPrimesOver p S).ncard ≤ n → Conclusion R S p := by
   intro n
   induction n with
   | zero =>
     intro R S _ _ _ _ p _ hn
-    refine base p fun q hq hover hqf => ?_
+    refine base p fun q hq hover hqf ↦ ?_
     obtain ⟨M, hM, -⟩ := exists_mem_minPrimesOver_le p ⟨q, hq, hover⟩
     rw [(Set.ncard_eq_zero (finite_minPrimesOver p)).mp (Nat.le_zero.mp hn)] at hM
     simp at hM
@@ -421,26 +424,21 @@ private lemma key : ∀ (n : ℕ) {R : Type u} {S : Type max u v} [CommRing R] [
     · obtain ⟨q, hq, hover, hqf⟩ := hex
       obtain ⟨R', _, _, _, P, _, _, e, he, P', _, _, hP'q, heP', hpP, hfinE, H⟩ :=
         Algebra.exists_etale_isIdempotentElem_forall_liesOver_eq p q
-      refine step p R' P e he P' heP' hpP hfinE H (IH P ?_)
+      refine step p R' P e he P' ⟨‹_›, ‹_›, hfinE, heP', H⟩ hpP (IH P ?_)
       have h1 : (minPrimesOver P (R' ⊗[R] S ⧸ Ideal.span {e})).ncard
           < (minPrimesOver P (R' ⊗[R] S)).ncard :=
         ncard_minPrimesOver_quotient_lt P he P' heP' (finite_minPrimesOver P)
       have h2 : (minPrimesOver P (R' ⊗[R] S)).ncard = (minPrimesOver p S).ncard :=
         ncard_minPrimesOver_congr P p (Ideal.fiberIsoOfBijectiveResidueField hpP)
-      omega
-    · exact base p fun q hq hover hqf => hex ⟨q, hq, hover, hqf⟩
+      lia
+    · exact base p fun q hq hover hqf ↦ hex ⟨q, hq, hover, hqf⟩
 
-/-- **Étale local structure of a finite type algebra along a fibre** (Stacks 00UK). Let `S` be a
-finite type `R`-algebra and `p` a prime of `R`. There are an étale `R`-algebra `R'`, a prime `p'`
-of `R'` lying over `p` with `κ(p) = κ(p')`, and a decomposition
-`R' ⊗[R] S = A₁ × ⋯ × Aₙ × B` — given by complete orthogonal idempotents `e 0, …, e n`, with
-`Aᵢ = (R' ⊗[R] S)[1/e i]` and `B = (R' ⊗[R] S)[1/e n]` — such that each `Aᵢ` is finite over `R'`
-and has exactly one prime `r i` lying over `p'`, while `R' → B` is quasi-finite at no prime lying
-over `p'`. -/
-@[stacks 00UK "The product decomposition is given by complete orthogonal idempotents
-`e : Fin (n + 1) → R' ⊗[R] S`, the factors being `(R' ⊗[R] S)[1/e i]`, and the primes of a factor
-are named by the primes of `R' ⊗[R] S` avoiding the corresponding idempotent."]
-public theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_not_quasiFiniteAt
+/-- Let `S` be an `R`-algebra of finite type and `p` a prime of `R`. There are an étale `R`-algebra
+`R'`, a prime `p'` of `R'` over `p` with `κ(p) = κ(p')`, and a decomposition
+`R' ⊗[R] S = A₁ × ⋯ × Aₙ × B`, given by idempotents, such that each `Aᵢ` is finite over `R'` with
+exactly one prime over `p'`, and `B` is quasi-finite over `R'` at no prime over `p'`. -/
+@[stacks 00UK]
+theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_not_quasiFiniteAt
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
     (p : Ideal R) [p.IsPrime] :
     ∃ (R' : Type u) (_ : CommRing R') (_ : Algebra R R') (_ : Algebra.Etale R R') (p' : Ideal R')
@@ -457,29 +455,17 @@ public theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_
   have : Algebra.FiniteType R (ULift.{u} S) :=
     .of_surjective (ULift.algEquiv (R := R) (A := S)).symm.toAlgHom
       (ULift.algEquiv (R := R) (A := S)).symm.surjective
-  obtain ⟨R', _, _, _, P, _, _, n, e, he, P', _, _, hP, hfin, hP', H, Hlast⟩ :=
-    key (minPrimesOver p (ULift.{u} S)).ncard (R := R) (S := ULift.{u} S) p le_rfl
-  let e₁ : R' ⊗[R] S ≃ₐ[R'] R' ⊗[R] ULift.{u} S :=
-    Algebra.TensorProduct.congr .refl ULift.algEquiv.symm
-  refine ⟨R', _, _, ‹_›, P, ‹_›, ‹_›, n, e₁.symm ∘ e, he.map _,
-    fun i => (P' i).comap e₁.toAlgHom, inferInstance, inferInstance, hP, ?_, by simpa,
-    fun i q _ _ hq => ?_, fun q _ _ hq => ?_⟩
-  · intro i
-    have := hfin i
-    exact finite_away_of_algEquiv (e₁.symm.restrictScalars R') (he.idem _)
-  · have := H i (q.comap e₁.symm.toAlgHom) inferInstance inferInstance (by simpa using hq)
-    simp [← this, Ideal.comap_comapₐ]
-  · intro hqf
-    exact Hlast (q.comap e₁.symm.toAlgHom) inferInstance (by simpa using hq)
-      (Algebra.QuasiFiniteAt.comap_algEquiv (R := R') q e₁.symm)
+  obtain ⟨R', _, _, _, P, _, _, hP, h⟩ :=
+    conclusion_of_ncard_le (minPrimesOver p (ULift.{u} S)).ncard (R := R) (S := ULift.{u} S) p
+      le_rfl
+  obtain ⟨n, e, he, r, hr, H⟩ := h.of_algEquiv
+    (Algebra.TensorProduct.congr .refl ULift.algEquiv.symm : R' ⊗[R] S ≃ₐ[R'] R' ⊗[R] ULift.{u} S)
+  exact ⟨R', _, _, ‹_›, P, ‹_›, ‹_›, n, e, he, r, fun i ↦ (hr i).1, fun i ↦ (hr i).2.1, hP,
+    fun i ↦ (hr i).2.2.1, fun i ↦ (hr i).2.2.2.1, fun i ↦ (hr i).2.2.2.2, H⟩
 
 end DCAG.Etale.FibreSplitting
 
-@[expose] public section
-
 open TensorProduct
-
-end
 
 namespace DCAG.Etale.InseparableFibreSplitting
 
@@ -491,11 +477,11 @@ attribute [local instance] Localization.AtPrime.algebraOfLiesOver
 
 /-- A prime over `p` at which `R → S` is quasi-finite is minimal over `p`
 (`Algebra.QuasiFiniteAt.eq_of_le_of_under_eq`), so a finite type algebra has only finitely many
-of them. These are the primes `q₁, …, qₙ` of the source's proof of Stacks 00UL. -/
+of them. -/
 private lemma finite_quasiFinitePrimesOver {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime] :
     {q : ↥(p.primesOver S) | haveI := q.2.1; Algebra.QuasiFiniteAt R q.1}.Finite := by
-  refine (DCAG.Etale.FibreSplitting.finite_minPrimesOver (A := S) p).subset fun q hq => ?_
+  refine (DCAG.Etale.FibreSplitting.finite_minPrimesOver (A := S) p).subset fun q hq ↦ ?_
   have := q.2.1
   have := q.2.2
   have : Algebra.QuasiFiniteAt R q.1 := hq
@@ -527,7 +513,6 @@ private lemma algebraMap_residueField_eq {A B : Type*} [CommRing A] [CommRing B]
 
 /-- The exponential characteristic of `κ(p')` is that of `κ(p)`, for a prime `p'` lying over
 `p`. -/
-@[ega "0 21.1.3" "more general"]
 private lemma expChar_residueField (p : Ideal R) [p.IsPrime] (p' : Ideal R') [p'.IsPrime]
     [p'.LiesOver p] (e : ℕ) [ExpChar p.ResidueField e] : ExpChar p'.ResidueField e :=
   expChar_of_injective_ringHom
@@ -557,14 +542,13 @@ private lemma mem_of_forall_algebraMap_mem {B : Type*} [CommRing B] (𝔮 : Idea
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
   simpa using E.div_mem (h a) (h b)
 
-/-- **The residue field at a prime of `R' ⊗[R] S` is generated by the images of `R'` and `S`.** A
-subfield of `κ(𝔮)` containing both images is everything. -/
+/-- The residue field at a prime of `R' ⊗[R] S` is generated by the images of `R'` and `S`. -/
 private lemma eq_top_of_forall_mem (𝔮 : Ideal (R' ⊗[R] S)) [𝔮.IsPrime]
     (E : Subfield 𝔮.ResidueField)
     (hleft : ∀ r : R', algebraMap (R' ⊗[R] S) 𝔮.ResidueField (algebraMap R' _ r) ∈ E)
     (hright : ∀ s : S, algebraMap (R' ⊗[R] S) 𝔮.ResidueField
       (Algebra.TensorProduct.includeRight s) ∈ E) : E = ⊤ := by
-  refine top_unique fun x _ => mem_of_forall_algebraMap_mem 𝔮 E (fun b => ?_) x
+  refine top_unique fun x _ ↦ mem_of_forall_algebraMap_mem 𝔮 E (fun b ↦ ?_) x
   induction b with
   | tmul r s =>
     rw [show (r ⊗ₜ[R] s : R' ⊗[R] S) =
@@ -573,10 +557,9 @@ private lemma eq_top_of_forall_mem (𝔮 : Ideal (R' ⊗[R] S)) [𝔮.IsPrime]
     exact mul_mem (hleft r) (hright s)
   | add a b ha hb => rw [map_add]; exact add_mem ha hb
 
-/-- **Criterion for the residue field of a prime of a base change to be purely inseparable.** Let
-`𝔮` be a prime of `R' ⊗[R] S` lying over a prime `p'` of `R'` and over a prime `q` of `S`. If every
-element of `κ(q)` has an `e`-th power root in the image of `κ(p')` in `κ(𝔮)`, where `e` is the
-exponential characteristic, then `κ(𝔮)/κ(p')` is purely inseparable. -/
+/-- Let `𝔮` be a prime of `R' ⊗[R] S` over `p'` in `R'` and `q` in `S`. If every element of `κ(q)`
+has some `e ^ n`-th power in the image of `κ(p')` in `κ(𝔮)`, where `e` is the exponential
+characteristic, then `κ(𝔮)/κ(p')` is purely inseparable. -/
 private lemma isPurelyInseparable_residueField_of_forall_pow_mem (p' : Ideal R') [p'.IsPrime]
     (𝔮 : Ideal (R' ⊗[R] S)) [𝔮.IsPrime] [𝔮.LiesOver p'] (e : ℕ) [ExpChar p'.ResidueField e]
     {q : Ideal S} [q.IsPrime]
@@ -589,7 +572,7 @@ private lemma isPurelyInseparable_residueField_of_forall_pow_mem (p' : Ideal R')
   intro x
   rw [← mem_perfectClosure_iff_pow_mem e]
   have h : (perfectClosure p'.ResidueField 𝔮.ResidueField).toSubfield = ⊤ := by
-    refine eq_top_of_forall_mem 𝔮 _ (fun r => ?_) (fun s => ?_)
+    refine eq_top_of_forall_mem 𝔮 _ (fun r ↦ ?_) (fun s ↦ ?_)
     · rw [IntermediateField.mem_toSubfield, mem_perfectClosure_iff_pow_mem e]
       refine ⟨0, algebraMap R' p'.ResidueField r, ?_⟩
       rw [pow_zero, pow_one, algebraMap_residueField_eq p' 𝔮]
@@ -601,8 +584,8 @@ private lemma isPurelyInseparable_residueField_of_forall_pow_mem (p' : Ideal R')
   rw [← IntermediateField.mem_toSubfield, h]
   trivial
 
-/-- **The residue field square of a base change**: the square of residue fields at `p`, `p'`, `q`
-and a prime `𝔮` of `R' ⊗[R] S` over `p'` and over `q` commutes. -/
+/-- The square of residue fields at `p`, `p'`, `q` and a prime `𝔮` of `R' ⊗[R] S` over `p'` and `q`
+commutes. -/
 private lemma residueFieldMap_comp_algebraMap (p : Ideal R) [p.IsPrime] (p' : Ideal R')
     [p'.IsPrime] [p'.LiesOver p] (𝔮 : Ideal (R' ⊗[R] S)) [𝔮.IsPrime] [𝔮.LiesOver p']
     {q : Ideal S} [q.IsPrime] [q.LiesOver p]
@@ -615,10 +598,8 @@ private lemma residueFieldMap_comp_algebraMap (p : Ideal R) [p.IsPrime] (p' : Id
   rw [algebraMap_residueField_eq p q, algebraMap_residueField_eq p' 𝔮]
   simp [IsScalarTower.algebraMap_apply R R' (R' ⊗[R] S)]
 
-/-- **Pure inseparability of a residue field extension in a fibre passes to a base change.** If `𝔮`
-is a prime of `R' ⊗[R] S` lying over `p'` in `R'` and over `q` in `S`, and if `κ(q)/κ(p)` is purely
-inseparable, then so is `κ(𝔮)/κ(p')`. This is the residue field content of the second étale
-extension in the source's proof of Stacks 00UL. -/
+/-- Let `𝔮` be a prime of `R' ⊗[R] S` over `p'` in `R'` and `q` in `S`. If `κ(q)/κ(p)` is purely
+inseparable, then so is `κ(𝔮)/κ(p')`. -/
 private lemma isPurelyInseparable_residueField_baseChange (p : Ideal R) [p.IsPrime]
     (p' : Ideal R') [p'.IsPrime] [p'.LiesOver p] (𝔮 : Ideal (R' ⊗[R] S)) [𝔮.IsPrime]
     [𝔮.LiesOver p'] {q : Ideal S} [q.IsPrime] [q.LiesOver p]
@@ -628,7 +609,7 @@ private lemma isPurelyInseparable_residueField_baseChange (p : Ideal R) [p.IsPri
   have : ExpChar p.ResidueField (ringExpChar p.ResidueField) := ringExpChar.expChar _
   have := expChar_residueField p p' (ringExpChar p.ResidueField)
   refine isPurelyInseparable_residueField_of_forall_pow_mem p' 𝔮
-    (ringExpChar p.ResidueField) hq fun x => ?_
+    (ringExpChar p.ResidueField) hq fun x ↦ ?_
   obtain ⟨m, y, hy⟩ :=
     (isPurelyInseparable_iff_pow_mem p.ResidueField (ringExpChar p.ResidueField)).mp
       inferInstance x
@@ -672,13 +653,11 @@ private lemma quasiFiniteAt_of_finite_away {R' T : Type*} [CommRing R'] [CommRin
     IsLocalization.algEquiv 𝔮.primeCompl _ _
   exact (Algebra.QuasiFinite.iff_of_algEquiv (R := R') (e.restrictScalars R')).mpr inferInstance
 
-/-! ### The decomposition, and the two halves of the source's proof -/
+/-! ### The decomposition -/
 
-/-- **The decomposition of Stacks 00UL for an `R'`-algebra `T` along a prime `p'` of `R'`:** `T`
-splits as `A₁ × ⋯ × Aₙ × B`, recorded by complete orthogonal idempotents `e` with
-`Aᵢ = T[1/e i]`, with each `Aᵢ` finite over `R'` carrying a single prime `r i` over `p'` whose
-residue field is finite purely inseparable over `κ(p')`, and with `R' → B` quasi-finite at no prime
-over `p'`. -/
+/-- The `R'`-algebra `T` is a product `A₁ × ⋯ × Aₙ × B`, given by idempotents, such that each `Aᵢ`
+is finite over `R'` with exactly one prime over `p'`, whose residue field is finite purely
+inseparable over `κ(p')`, and `B` is quasi-finite over `R'` at no prime over `p'`. -/
 private def IsSplitFibre (R' : Type*) (T : Type*) [CommRing R'] [CommRing T] [Algebra R' T]
     (p' : Ideal R') [p'.IsPrime] : Prop :=
   ∃ (n : ℕ) (e : Fin (n + 1) → T) (_ : CompleteOrthogonalIdempotents e) (r : Fin n → Ideal T)
@@ -692,13 +671,13 @@ private def IsSplitFibre (R' : Type*) (T : Type*) [CommRing R'] [CommRing T] [Al
       ∀ (q : Ideal T) [q.IsPrime], q.LiesOver p' → e (Fin.last n) ∉ q →
         ¬ Algebra.QuasiFiniteAt R' q
 
-/-- **The decomposition depends only on the `R'`-algebra `T` up to isomorphism.** -/
+/-- The decomposition depends only on the `R'`-algebra `T` up to isomorphism. -/
 private lemma IsSplitFibre.of_algEquiv {R' T T' : Type*} [CommRing R'] [CommRing T] [CommRing T']
     [Algebra R' T] [Algebra R' T'] {p' : Ideal R'} [p'.IsPrime] (f : T ≃ₐ[R'] T')
     (h : IsSplitFibre R' T p') : IsSplitFibre R' T' p' := by
   obtain ⟨n, e, he, r, hrp, hro, hfin, hnot, huniq, hres, hlast⟩ := h
-  refine ⟨n, ⇑f ∘ e, he.map (f : T →+* T'), fun i => (r i).comap f.symm.toAlgHom,
-    fun i => inferInstance, fun i => inferInstance, fun i => ?_, fun i => ?_, ?_, fun i => ?_, ?_⟩
+  refine ⟨n, ⇑f ∘ e, he.map (f : T →+* T'), fun i ↦ (r i).comap f.symm.toAlgHom,
+    fun i ↦ inferInstance, fun i ↦ inferInstance, fun i ↦ ?_, fun i ↦ ?_, ?_, fun i ↦ ?_, ?_⟩
   · -- each factor stays finite over `R'`
     have := hfin i
     exact DCAG.Etale.FibreSplitting.finite_away_of_algEquiv f (he.idem _)
@@ -741,23 +720,19 @@ private def PurelyInseparableFibre (R : Type*) (S : Type*) [CommRing R] [CommRin
     letI := Localization.AtPrime.algebraOfLiesOver p q
     IsPurelyInseparable p.ResidueField q.ResidueField
 
-/-- **The first étale extension.** After an étale base change the residue field extensions at the
-quasi-finite primes of the fibre are purely inseparable. This is the first half of the source's
-proof of Stacks 00UL: one applies Stacks 00UD to a finite Galois extension of `κ(p)` containing
-the separable part of each of the finitely many quasi-finite `κ(q)`. -/
+/-- After an étale base change the residue field extensions at the quasi-finite primes of the fibre
+over `p` are purely inseparable. -/
 private lemma exists_etale_purelyInseparableFibre {R : Type u} {S : Type v} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime] :
     ∃ (R₁ : Type u) (_ : CommRing R₁) (_ : Algebra R R₁) (_ : Algebra.Etale R R₁) (p₁ : Ideal R₁)
       (_ : p₁.IsPrime) (_ : p₁.LiesOver p), PurelyInseparableFibre R₁ (R₁ ⊗[R] S) p₁ := by
-  classical
   have : Finite {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1} :=
     (finite_quasiFinitePrimesOver p).to_subtype
-  have : ∀ i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1},
-      Algebra.QuasiFiniteAt R (i.1.1) := fun i => i.2
-  -- the field `L` of the source's proof
+  have (i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1}) := i.2
+  -- a field that splits all residue fields
   obtain ⟨L, _, _, _, _, hL⟩ :=
     DCAG.Etale.ResidueFieldRealization.exists_finite_isSeparable_splits (K := p.ResidueField)
-      (fun i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1} => (i.1.1).ResidueField)
+      (fun i : {q : ↥(p.primesOver S) // Algebra.QuasiFiniteAt R q.1} ↦ (i.1.1).ResidueField)
   obtain ⟨R₁, _, _, _, p₁, _, _, ε, hε⟩ :=
     Algebra.exists_etale_liesOver_residueFieldRingEquiv p L
   refine ⟨R₁, inferInstance, inferInstance, inferInstance, p₁, inferInstance, inferInstance, ?_⟩
@@ -772,22 +747,18 @@ private lemma exists_etale_purelyInseparableFibre {R : Type u} {S : Type v} [Com
     (algebraMap p₁.ResidueField 𝔮.ResidueField).comp (ε.symm : L →+* p₁.ResidueField) with hχdef
   have hχ : χ.comp (algebraMap p.ResidueField L) =
       (Ideal.ResidueField.map q 𝔮 _ hqdef).comp (algebraMap p.ResidueField q.ResidueField) := by
-    rw [residueFieldMap_comp_algebraMap p p₁ 𝔮 hqdef, hχdef, RingHom.comp_assoc]
-    congr 1
-    refine RingHom.ext fun z => ?_
-    have hz := RingHom.congr_fun hε z
-    simp only [RingHom.coe_comp, Function.comp_apply] at hz
-    rw [RingHom.comp_apply, ← hz]
+    rw [residueFieldMap_comp_algebraMap p p₁ 𝔮 hqdef, hχdef, RingHom.comp_assoc, ← hε]
+    ext
     simp
   refine isPurelyInseparable_residueField_of_forall_pow_mem p₁ 𝔮
-    (ringExpChar p.ResidueField) hqdef fun x => ?_
+    (ringExpChar p.ResidueField) hqdef fun x ↦ ?_
   obtain ⟨n, y, hy⟩ :=
     DCAG.Etale.ResidueFieldRealization.exists_pow_mem_range_of_splits
       (ringExpChar p.ResidueField) _ χ hχ (hL ⟨⟨q, hqp, hqo⟩, hqqf⟩) x
   exact ⟨n, ε.symm y, by simpa [hχdef] using hy⟩
 
-/-- **The second étale extension.** Stacks 00UK, together with the observation that it does not
-change the residue field extensions in the fibre. -/
+/-- If the residue field extensions at the quasi-finite primes over `p` are purely inseparable, then
+the fibre splits after an étale base change. -/
 private lemma conclusion_of_purelyInseparableFibre {R : Type u} {S : Type w} [CommRing R]
     [CommRing S] [Algebra R S] [Algebra.FiniteType R S] (p : Ideal R) [p.IsPrime]
     (H : PurelyInseparableFibre R S p) : Conclusion R S p := by
@@ -796,7 +767,7 @@ private lemma conclusion_of_purelyInseparableFibre {R : Type u} {S : Type w} [Co
     Algebra.exists_etale_completeOrthogonalIdempotents_finite_not_quasiFiniteAt
       (R := R) (S := S) p
   refine ⟨R', hcr, halg, het, p', hpp, hpo, n, e, he, r, hrp, hro, hfin, hnot, huniq,
-    fun i => ?_, hlast⟩
+    fun i ↦ ?_, hlast⟩
   have hrpi : (r i).IsPrime := hrp i
   have hroi : (r i).LiesOver p' := hro i
   have hrop : (r i).LiesOver p := Ideal.LiesOver.trans (P := p') (r i) p
@@ -821,19 +792,13 @@ private lemma conclusion_of_baseChange {R : Type u} {S : Type w} [CommRing R] [C
   exact ⟨R₂, inferInstance, inferInstance, inferInstance, p₂, inferInstance, inferInstance,
     h.of_algEquiv (Algebra.TensorProduct.cancelBaseChange R R₁ R₂ R₂ S)⟩
 
-/-- **Étale local structure of a finite type algebra along a fibre** (Stacks 00UL). Let `S` be a
-finite type `R`-algebra and `p` a prime of `R`. There are an étale `R`-algebra `R'`, a prime `p'`
-of `R'` lying over `p`, and a decomposition `R' ⊗[R] S = A₁ × ⋯ × Aₙ × B` — given by complete
-orthogonal idempotents `e 0, …, e n`, with `Aᵢ = (R' ⊗[R] S)[1/e i]` and `B = (R' ⊗[R] S)[1/e n]`
-— such that each `Aᵢ` is finite over `R'` and has exactly one prime `r i` lying over `p'`, each
-residue field extension `κ(r i)/κ(p')` is finite purely inseparable, and `R' → B` is quasi-finite
-at no prime lying over `p'`. -/
-@[stacks 00UL "The product decomposition is given by complete orthogonal idempotents
-`e : Fin (n + 1) → R' ⊗[R] S`, the factors being `(R' ⊗[R] S)[1/e i]`, and the primes of a factor
-are named by the primes of `R' ⊗[R] S` avoiding the corresponding idempotent. Unlike Tag 00UK
-this does not assert `κ(p) = κ(p')`, which the source's proof gives up in order to control the
-residue fields."]
-public theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_isPurelyInseparable
+/-- Let `S` be an `R`-algebra of finite type and `p` a prime of `R`. There are an étale `R`-algebra
+`R'`, a prime `p'` of `R'` over `p`, and a decomposition `R' ⊗[R] S = A₁ × ⋯ × Aₙ × B`, given by
+idempotents, such that each `Aᵢ` is finite over `R'` with exactly one prime over `p'`, whose residue
+field is finite purely inseparable over `κ(p')`, and `B` is quasi-finite over `R'` at no prime over
+`p'`. -/
+@[stacks 00UL]
+theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_isPurelyInseparable
     {R : Type u} {S : Type v} [CommRing R] [CommRing S] [Algebra R S] [Algebra.FiniteType R S]
     (p : Ideal R) [p.IsPrime] :
     ∃ (R' : Type u) (_ : CommRing R') (_ : Algebra R R') (_ : Algebra.Etale R R') (p' : Ideal R')
@@ -854,9 +819,3 @@ public theorem _root_.Algebra.exists_etale_completeOrthogonalIdempotents_finite_
   exact conclusion_of_baseChange p R₁ p₁ (conclusion_of_purelyInseparableFibre p₁ H)
 
 end DCAG.Etale.InseparableFibreSplitting
-
-@[expose] public section
-
-open TensorProduct
-
-end

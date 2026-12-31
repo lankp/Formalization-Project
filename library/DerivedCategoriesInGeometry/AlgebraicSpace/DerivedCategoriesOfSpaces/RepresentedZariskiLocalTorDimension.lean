@@ -2,19 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/RepresentedZariskiLocalTorDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelocalizeChartRestriction
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.RepresentedZariskiTorAmplitude
+public import Preliminaries.Categories.Abelian.InjectiveResolutionLift
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 
 /-!
-# Locally finite relative Tor dimension across `ε : X_étale ⟶ X_Zar` (Stacks 0DK7 (2))
+# Locally finite Tor dimension on a scheme and on its small étale site
 
-Tor amplitude of `ε^*E` over `h⁻¹𝒪` on a slice of the small étale site of `yoneda.obj T` is read
-at the points of the scheme in the image of the slice, and part (2) of Stacks 0DK7 follows from
-part (1) by covering arguments.
+Let `X ⟶ Y` be a morphism of schemes. The Tor amplitude over `Y` of `ε^* E` over an étale chart of
+`X` is read at the points of `X` in the image of the chart.
+
+## Main results
+
+* `AlgebraicGeometry.Space.hasTorAmplitude_derivedRestriction_representedZariski_iff`: the Tor
+  amplitude over an étale chart.
+* `locallyHasFiniteTorDimension_derivedScalarRestriction_iff_representedZariskiDerivedPullback`: a
+  complex on `X` has locally finite Tor dimension over `Y` if and only if its pullback to the small
+  étale site has.
+
+## References
+
+* [Stacks Project, Tag 0DK7](https://stacks.math.columbia.edu/tag/0DK7)
 -/
 
 @[expose] public noncomputable section
@@ -25,9 +39,6 @@ open CategoryTheory CategoryTheory.Limits Opposite DCAG.TorAmplitude
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -36,10 +47,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T T' : BigF
   (g : T ⟶ T')
 
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
-  RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
-/-- **Tor amplitude on a slice of the small étale site, read at the geometric points lifting to
-it.** -/
+/-- A complex has Tor amplitude in an interval on a slice of the small étale site if and only if its
+stalks have it at every geometric point that lifts to the slice. -/
 theorem hasTorAmplitude_derivedRestriction_iff_forall_relativeStalk
     (V : (inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).C)
     (TV : DCAG.SheafOfModules.DerivedTensorProduct
@@ -70,14 +80,14 @@ theorem hasTorAmplitude_derivedRestriction_iff_forall_relativeStalk
     exact (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_derivedRestriction_iff
       (inverseImageRingedSite B S hS (representedSpaceMap B S hS g)) _ ψ.2 F a b).2 (h ψ.1 ψ.2)
 
-/-- **Tor amplitude on a slice, read on the scheme.**  On the slice over an étale chart `V` of
-`yoneda.obj T`, `ε^*E` read over `h⁻¹𝒪` has Tor amplitude in `[a, b]` exactly when `E_z` has Tor
-amplitude in `[a, b]` over `𝒪_{Y, g₀ z}` at every point `z` of `X` in the image of `V`. -/
+/-- Let `V` be an étale chart of `X`. The pullback `ε^* E`, over the functions on `Y`, has Tor
+amplitude in `[a, b]` over `V` if and only if the stalk `E_z` has it over the local ring of `Y` at
+the image of `z`, for every point `z` of `X` in the image of `V`. -/
 theorem hasTorAmplitude_derivedRestriction_representedZariski_iff
     (V : (inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).C)
     (TV : DCAG.SheafOfModules.DerivedTensorProduct
       ((inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).over V))
-    (E : DerivedCategory (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules)
+    (E : DerivedCategory (representedScheme B S hS T).Modules)
     (a b : ℤ) :
     DCAG.SheafOfModules.DerivedTensorProduct.HasTorAmplitude TV
         ((RingedSite.derivedRestriction
@@ -89,20 +99,20 @@ theorem hasTorAmplitude_derivedRestriction_representedZariski_iff
   rw [hasTorAmplitude_derivedRestriction_iff_forall_relativeStalk]
   refine ⟨fun h v => ?_, fun h x p => ?_⟩
   · obtain ⟨x, p, hp⟩ := exists_geometricFiber_chartPoint_eq V v
-    have hx := (hasTorAmplitudeCanonical_relativeStalk_representedZariski_iff' g x E a b).1 (h x p)
+    have hx := (hasTorAmplitudeCanonical_relativeStalk_representedZariski_iff g x E a b).1 (h x p)
     rwa [representedPoint_eq_of_geometricFiber x p, hp] at hx
-  · refine (hasTorAmplitudeCanonical_relativeStalk_representedZariski_iff' g x E a b).2 ?_
+  · refine (hasTorAmplitudeCanonical_relativeStalk_representedZariski_iff g x E a b).2 ?_
     rw [representedPoint_eq_of_geometricFiber x p]
     exact h _
 
-/-- The structure morphism of an étale chart of `yoneda.obj T` is étale on schemes. -/
+/-- The structure morphism of an étale chart of a scheme is étale. -/
 theorem etale_representedChartSchemeMap (V : SmallEtale B S hS (yoneda.obj T)) :
     Etale (representedChartSchemeMap V) :=
   etale_of_comp_etale_chart B S hS V.property (idEtaleChart B S hS T).property
     (by change yoneda.map (yoneda.preimage V.obj.hom) ≫ 𝟙 _ = V.obj.hom
         rw [Category.comp_id, Functor.map_preimage])
 
-/-- The structure morphism of a Zariski open of an étale chart is the inclusion followed by the
+/-- The structure morphism of an open subscheme of an étale chart is its inclusion followed by the
 structure morphism of the chart. -/
 theorem representedChartSchemeMap_chartOpens (W : SmallEtale B S hS (yoneda.obj T))
     (O : (chartScheme W).Opens) :
@@ -118,8 +128,8 @@ theorem representedChartSchemeMap_chartOpens (W : SmallEtale B S hS (yoneda.obj 
   exact (congrArg (BigFppfOver.toScheme B S hS).map h).trans
     ((BigFppfOver.toScheme B S hS).map_comp _ _)
 
-/-- The structure morphism of a chart over the identity chart is the underlying morphism of
-schemes of the morphism of charts. -/
+/-- The structure morphism of a chart is the morphism of schemes of a morphism to the identity
+chart. -/
 theorem representedChartSchemeMap_eq_of_hom {V : SmallEtale B S hS (yoneda.obj T)}
     (k : V ⟶ idEtaleChart B S hS T) :
     representedChartSchemeMap V =
@@ -133,25 +143,45 @@ theorem representedChartSchemeMap_eq_of_hom {V : SmallEtale B S hS (yoneda.obj T
     exact hw.symm
   exact congrArg (BigFppfOver.toScheme B S hS).map h
 
-/-- **Stacks 0DK7, part (2).**  Let `g₀ : X ⟶ Y` be the morphism of schemes underlying a
-morphism `g` of the big fppf site and `E ∈ D(𝒪_X)`.  Then `E` read in `D(g₀⁻¹𝒪_Y)` locally has
-finite Tor dimension if and only if `ε^*E` read in `D(g_{small}⁻¹𝒪_{Y_étale})` locally has
-finite Tor dimension, for any family of derived tensor products on the slices.
+/-- If `ε^* E` has locally finite Tor dimension over `Y`, then every point of `X` is in the image of
+an étale chart such that `E` has Tor amplitude in one interval at all points of this image. -/
+private theorem exists_chart_hasTorAmplitudeAtPoint_of_locallyHasFiniteTorDimension
+    (Tfam : ∀ U : (inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).C,
+      DCAG.SheafOfModules.DerivedTensorProduct
+        ((inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).over U))
+    (E : DerivedCategory (representedScheme B S hS T).Modules)
+    (h : DCAG.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension
+      (X := inverseImageRingedSite B S hS (representedSpaceMap B S hS g)) Tfam
+      ((derivedScalarRestriction B S hS (representedSpaceMap B S hS g)).obj
+        ((representedZariskiDerivedPullback B S hS T).obj E)))
+    (y : representedScheme B S hS T) :
+    ∃ (V : SmallEtale B S hS (yoneda.obj T)) (a b : ℤ),
+      y ∈ Set.range (representedChartSchemeMap V).base ∧
+      ∀ v : chartScheme V, Scheme.Hom.HasTorAmplitudeAtPoint
+        ((BigFppfOver.toScheme B S hS).map g) E ((representedChartSchemeMap V).base v) a b := by
+  obtain ⟨R, hR, hfin⟩ := h (idEtaleChart B S hS T)
+  have hcov := (SmallEtale.mem_topology_iff_exists_mem_range B S hS (yoneda.obj T) _).1 hR
+  obtain ⟨V, k, ⟨V', l, k', hk', rfl⟩, ⟨z, hz⟩⟩ := hcov y
+  obtain ⟨a, b, hab⟩ := hfin k' hk'
+  refine ⟨V', a, b, ⟨((BigFppfOver.toScheme B S hS).map
+    ((SmallEtale.toOver B S hS (yoneda.obj T)).map l)).base z, ?_⟩,
+    (hasTorAmplitude_derivedRestriction_representedZariski_iff g V' (Tfam V') E a b).1 hab⟩
+  rw [representedChartSchemeMap_eq_of_hom k', ← hz]
+  exact (congrArg (fun φ => φ.base z) ((BigFppfOver.toScheme B S hS).map_comp _ _ ▸
+    congrArg (BigFppfOver.toScheme B S hS).map
+      ((SmallEtale.toOver B S hS (yoneda.obj T)).map_comp l k'))).symm
 
-As in part (1), `g_{small}⁻¹𝒪_{Y_étale}` is the inverse image of the structure sheaf of
-`yoneda.obj T'` on the small étale site of `yoneda.obj T`, which is that of `X` by Stacks 04M0.
-Both conditions are read at the points: an open cover of `X` with a Tor-amplitude interval on
-each member gives the étale covers by the charts mapping into the members, and an étale cover of
-the identity chart gives the open cover of `X` by the images of its members. -/
+/-- Let `X ⟶ Y` be a morphism of schemes and `E` in `D(𝒪_X)`. Then `E` has locally finite Tor
+dimension over `Y` if and only if `ε^* E` on the small étale site has. -/
 @[stacks 0DK7 "part (2)"]
 theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff_representedZariskiDerivedPullback
     (Tfam : ∀ U : (inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).C,
       DCAG.SheafOfModules.DerivedTensorProduct
         ((inverseImageRingedSite B S hS (representedSpaceMap B S hS g)).over U))
-    (E : DerivedCategory (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules) :
+    (E : DerivedCategory (representedScheme B S hS T).Modules) :
     DCAG.Cohomology.TorAmplitude.LocallyHasFiniteTorDimension
         (RingedSpace.inverseImage
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T').toRingedSpace
+          (representedScheme B S hS T').toRingedSpace
           ((BigFppfOver.toScheme B S hS).map g).base)
         ((Scheme.Hom.derivedScalarRestriction ((BigFppfOver.toScheme B S hS).map g)).obj E) ↔
       DCAG.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension Tfam
@@ -174,28 +204,12 @@ theorem locallyHasFiniteTorDimension_derivedScalarRestriction_iff_representedZar
       Sieve.le_generate R _ _ ⟨i, fun v => ?_⟩, ⟨⟨z, hi⟩, rfl⟩⟩
     have hv := congrArg (fun φ => φ.base v) (representedChartSchemeMap_chartOpens (T := T) W O)
     exact (congrArg (· ∈ U i) hv).mpr v.2
-  · obtain ⟨R, hR, hfin⟩ := h (idEtaleChart B S hS T)
-    have hcov := (SmallEtale.mem_topology_iff_exists_mem_range B S hS (yoneda.obj T) _).1 hR
-    have key : ∀ y : representedSchemeRepresentedZariskiRingedToposHom B S hS T,
-        ∃ (V : SmallEtale B S hS (yoneda.obj T)) (a b : ℤ),
-          y ∈ Set.range (representedChartSchemeMap V).base ∧
-          ∀ v : chartScheme V, Scheme.Hom.HasTorAmplitudeAtPoint
-            ((BigFppfOver.toScheme B S hS).map g) E ((representedChartSchemeMap V).base v) a b := by
-      intro y
-      obtain ⟨V, k, ⟨V', l, k', hk', rfl⟩, ⟨z, hz⟩⟩ := hcov y
-      obtain ⟨a, b, hab⟩ := hfin k' hk'
-      refine ⟨V', a, b, ⟨((BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (yoneda.obj T)).map l)).base z, ?_⟩,
-        (hasTorAmplitude_derivedRestriction_representedZariski_iff g V' (Tfam V') E a b).1 hab⟩
-      rw [representedChartSchemeMap_eq_of_hom k', ← hz]
-      exact (congrArg (fun φ => φ.base z) ((BigFppfOver.toScheme B S hS).map_comp _ _ ▸
-        congrArg (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS (yoneda.obj T)).map_comp l k'))).symm
-    choose V a b hy hb using key
+  · choose V a b hy hb using exists_chart_hasTorAmplitudeAtPoint_of_locallyHasFiniteTorDimension g
+      Tfam E h
     have hopen : ∀ y, IsOpen (Set.range (representedChartSchemeMap (V y)).base) := fun y =>
       have := etale_representedChartSchemeMap (V y)
       (representedChartSchemeMap (V y)).isOpenMap.isOpen_range
-    refine ⟨representedSchemeRepresentedZariskiRingedToposHom B S hS T, fun y => ⟨_, hopen y⟩, ?_,
+    refine ⟨representedScheme B S hS T, fun y => ⟨_, hopen y⟩, ?_,
       fun y => ⟨a y, b y, ?_⟩⟩
     · exact top_unique fun y _ => TopologicalSpace.Opens.mem_iSup.2 ⟨y, hy y⟩
     · rintro _ ⟨v, rfl⟩

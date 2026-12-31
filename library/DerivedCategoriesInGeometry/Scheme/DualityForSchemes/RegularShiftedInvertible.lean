@@ -5,6 +5,20 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnit
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.MoreOnAlgebra.BaseChange
+import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexes.FaithfullyFlatDescent
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.UpperShriek.GorensteinFibres
+import Preliminaries.DerivedCategories.DerivedCategory.QuasiIsoFromDerivedIso
+import Preliminaries.MoreOnAlgebra.HomComplex.DerivedHomTriangle
+import Preliminaries.MoreOnAlgebra.Homology.ExtIso
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
 public import Preliminaries.Tags.Attribute
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SingleDegreeRankOpenUniversal
@@ -12,7 +26,7 @@ import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingModuleInver
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.DualizingInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexSyntomicDescent
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageDuality
-import Preliminaries.CohomologyOfSheaves.InvertibleDerivedConnected
+import Preliminaries.CohomologyOfSheaves.InvertibleDerived.Connected
 import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
 import SchemeTheory.PropertiesOfSchemes.Duality.GorensteinSchemes.Regular
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
@@ -74,7 +88,7 @@ theorem IsDualizingComplex.exists_isInvertible_iso_singleFunctor {X : Scheme.{u}
     [IsLocallyNoetherian X] [ConnectedSpace X] {K : DerivedCategory X.Modules}
     (hK : IsDualizingComplex K) (hX : IsRegular X) :
     ∃ (m : ℤ) (L : X.Modules),
-      SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L ∧
       Nonempty (K ≅ (DerivedCategory.singleFunctor X.Modules m).obj L) :=
   have : ConnectedSpace X.toRingedSpace.carrier := inferInstanceAs (ConnectedSpace X)
   have : AlgebraicGeometry.IsGorenstein X := isGorenstein_of_isRegular X hX
@@ -130,7 +144,7 @@ theorem IsDualizingComplex.exists_isInvertible_iso_shift_restrict [HasDerivedCat
     {K : DerivedCategory Z.Modules} (hK : IsDualizingComplex K) (hZ : IsRegular Z) (U : Z.Opens)
     [ConnectedSpace U.toScheme] [HasDerivedCategory.{w'} U.toScheme.Modules] :
     ∃ (L : U.toScheme.Modules) (m : ℤ),
-      SheafOfModules.IsInvertible U.toScheme.sheaf.obj U.toScheme.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible U.toScheme.sheaf.obj U.toScheme.ringCatSheaf.property L ∧
       Nonempty ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj K ≅
         ((DerivedCategory.singleFunctor U.toScheme.Modules 0).obj L)⟦m⟧) := by
   let E := DerivedCategory.Q.objPreimage K
@@ -170,7 +184,7 @@ theorem exists_isInvertible_iso_shift_restrict_upperShriek {S Z : Scheme.{u}}
     (K : quasiCoherentDerivedCategory S) (hK : IsDualizingComplex K.obj)
     (Z₀ : Z.Opens) (z : Z) (hZ₀ : (Z₀ : Set Z) = connectedComponent z) :
     ∃ (L : Z₀.toScheme.Modules) (m : ℤ),
-      SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
+      DCAG.SheafOfModules.IsInvertible Z₀.toScheme.sheaf.obj Z₀.toScheme.ringCatSheaf.property L ∧
       Nonempty ((Scheme.Modules.restrictFunctor Z₀.ι).mapDerivedCategory.obj
         ((schemeShriek (ftsHomToBase g) j).obj K).obj ≅
           ((DerivedCategory.singleFunctor Z₀.toScheme.Modules 0).obj L)⟦m⟧) := by

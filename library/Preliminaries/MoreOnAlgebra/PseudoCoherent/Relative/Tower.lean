@@ -2,23 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Tower.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
-public import Mathlib.RingTheory.RingHom.FiniteType
-public import Mathlib.RingTheory.TensorProduct.MvPolynomial
-public import Preliminaries.DerivedCategories.OperationsOnFullSubcategories
-public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Module
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Locality
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorFunctorLargeUniverse
-import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
 
 /-!
 # Relative pseudo-coherence after derived extension of scalars along a tower
@@ -39,10 +31,12 @@ lives moves up the tower.
 * [The Stacks Project, Lemma 15.82.8 (067B)](https://stacks.math.columbia.edu/tag/067B)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
 open CochainComplex.DerivedExtensionScalars
-open RingTheory.TorIndependence
+
 open DCAG.PseudoCoherence
 
 namespace PseudoCoherence
@@ -52,7 +46,7 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 /-- Derived extension of scalars for rings and modules in one universe. -/
-public noncomputable def derivedExtensionScalars {A B : Type u}
+noncomputable def derivedExtensionScalars {A B : Type u}
     [CommRing A] [CommRing B] [Algebra A B] [Algebra.FiniteType A B]
     (_hB : IsModuleRelativelyPseudoCoherent (R := A) (A := B) B) :
     DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (ModuleCat.{u} B) :=

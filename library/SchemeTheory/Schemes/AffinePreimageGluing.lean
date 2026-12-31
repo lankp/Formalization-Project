@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Scheme/AffinePreimageGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
@@ -12,34 +13,14 @@ public import Mathlib.AlgebraicGeometry.Cover.Directed
 /-!
 # Gluing morphisms over the preimages of the affine opens of the target
 
-Let `f : T ⟶ S` be a morphism of schemes. The preimages `f⁻¹(U)`, for `U` an affine open of
-`S`, cover `T`, and they are directed: if `U ≤ V` then `f⁻¹(U) ≤ f⁻¹(V)`. Consequently a
-morphism out of `T` may be assembled from morphisms on the `f⁻¹(U)` which are compatible with
-these inclusions, with no condition on overlaps, and two morphisms out of `T` agreeing on every
-`f⁻¹(U)` are equal.
+Let `f : T ⟶ S` be a morphism of schemes.  Morphisms on the preimages `f⁻¹(U)` of the affine opens
+of `S` that are compatible with the inclusions glue to a morphism on `T`; there is no condition on
+intersections, since the affine opens are directed.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.preimageIsoPullback` identifies `f⁻¹(U)` with the fibre product
-  `T ×_S U`.
-* `AlgebraicGeometry.Scheme.glueOverAffinePullbacks` and
-  `AlgebraicGeometry.Scheme.glueOverAffinePreimages` assemble a morphism out of `T` from
-  compatible morphisms on the fibre products `T ×_S U`, respectively on the preimages
-  `f⁻¹(U)`.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.fst_comp_glueOverAffinePullbacks` and
-  `AlgebraicGeometry.Scheme.ι_glueOverAffinePreimages` compute the restriction of the glued
-  morphism to each piece.
-
-## Implementation notes
-
-The directedness is Mathlib's `AlgebraicGeometry.Scheme.Cover.locallyDirectedPullbackCover` for
-the cover of `S` by all its affine opens, whose pieces are the fibre products `T ×_S U`. The
-fibre-product form of the statements is therefore the primitive one, and the form phrased in
-terms of the open subschemes `f⁻¹(U)` is deduced from it through
-`AlgebraicGeometry.isPullback_morphismRestrict`.
+* `AlgebraicGeometry.Scheme.glueOverAffinePullbacks`: gluing over the fibre products `T ×_S U`
+* `AlgebraicGeometry.Scheme.glueOverAffinePreimages`: gluing over the preimages `f⁻¹(U)`
 -/
 
 @[expose] public section
@@ -54,35 +35,15 @@ variable {S T Y : Scheme.{u}}
 
 /-! ### The preimage of an open as a fibre product -/
 
-/-- The preimage of an open `U` of `S` along `f : T ⟶ S`, as the fibre product `T ×_S U`. -/
-noncomputable def preimageIsoPullback (f : T ⟶ S) (U : S.Opens) :
-    (f ⁻¹ᵁ U).toScheme ≅ pullback f U.ι :=
-  (isPullback_morphismRestrict f U).flip.isoPullback
-
-/-- Composed with the first projection `T ×_S U ⟶ T`, the identification `f⁻¹(U) ≅ T ×_S U` is
-the inclusion of `f⁻¹(U)` in `T`. -/
-@[reassoc]
-lemma preimageIsoPullback_hom_fst (f : T ⟶ S) (U : S.Opens) :
-    (preimageIsoPullback f U).hom ≫ pullback.fst f U.ι = (f ⁻¹ᵁ U).ι :=
-  (isPullback_morphismRestrict f U).flip.isoPullback_hom_fst
-
-/-- Composed with the inclusion of `f⁻¹(U)` in `T`, the inverse of the identification
-`f⁻¹(U) ≅ T ×_S U` is the first projection `T ×_S U ⟶ T`. -/
-@[reassoc]
-lemma preimageIsoPullback_inv_comp_ι (f : T ⟶ S) (U : S.Opens) :
-    (preimageIsoPullback f U).inv ≫ (f ⁻¹ᵁ U).ι = pullback.fst f U.ι := by
-  rw [← preimageIsoPullback_hom_fst, Iso.inv_hom_id_assoc]
-
 /-- The identification of the preimages with the fibre products carries the inclusion
 `f⁻¹(U) ⟶ f⁻¹(V)` attached to `U ≤ V` to the canonical map of fibre products. -/
 @[reassoc]
-lemma map_comp_preimageIsoPullback_inv (f : T ⟶ S) {U V : S.Opens} (h : U ≤ V) :
+lemma map_comp_pullbackRestrictIsoRestrict_hom (f : T ⟶ S) {U V : S.Opens} (h : U ≤ V) :
     pullback.map f U.ι f V.ι (𝟙 T) (S.homOfLE h) (𝟙 S) (by simp) (by simp) ≫
-        (preimageIsoPullback f V).inv =
-      (preimageIsoPullback f U).inv ≫ T.homOfLE (f.preimage_mono h) := by
+        (pullbackRestrictIsoRestrict f V).hom =
+      (pullbackRestrictIsoRestrict f U).hom ≫ T.homOfLE (f.preimage_mono h) := by
   apply (cancel_mono (f ⁻¹ᵁ V).ι).mp
-  simp only [Category.assoc, preimageIsoPullback_inv_comp_ι, Scheme.homOfLE_ι]
-  rw [pullback.lift_fst, Category.comp_id]
+  simp [pullback.map]
 
 /-! ### Gluing over the fibre products -/
 
@@ -99,7 +60,7 @@ affine open of `S`, that are compatible with the canonical maps between them. -/
 noncomputable def glueOverAffinePullbacks : T ⟶ Y :=
   Scheme.OpenCover.glueMorphismsOfLocallyDirected
     (S.directedAffineCover.pullback₁ f : T.OpenCover) g
-    fun {i j} hij => hg i j (leOfHom hij)
+    fun {i j} hij ↦ hg i j (leOfHom hij)
 
 /-- The restriction of `glueOverAffinePullbacks f g hg` to the fibre product `T ×_S U` is
 `g U`. -/
@@ -108,7 +69,7 @@ lemma fst_comp_glueOverAffinePullbacks (U : S.affineOpens) :
     pullback.fst f U.1.ι ≫ glueOverAffinePullbacks f g hg = g U :=
   Scheme.OpenCover.map_glueMorphismsOfLocallyDirected
     (S.directedAffineCover.pullback₁ f : T.OpenCover) g
-    (fun {i j} hij => hg i j (leOfHom hij)) U
+    (fun {i j} hij ↦ hg i j (leOfHom hij)) U
 
 end
 
@@ -124,19 +85,17 @@ include hg
 /-- A morphism out of `T` assembled from morphisms on the preimages of the affine opens of `S`
 that are compatible with the inclusions between those preimages. -/
 noncomputable def glueOverAffinePreimages : T ⟶ Y :=
-  glueOverAffinePullbacks f (fun U => (preimageIsoPullback f U.1).inv ≫ g U) <| by
+  glueOverAffinePullbacks f (fun U ↦ (pullbackRestrictIsoRestrict f U.1).hom ≫ g U) <| by
     intro U V h
-    rw [← Category.assoc, map_comp_preimageIsoPullback_inv, Category.assoc, hg U V h]
+    rw [← Category.assoc, map_comp_pullbackRestrictIsoRestrict_hom, Category.assoc, hg U V h]
 
 /-- The restriction of `glueOverAffinePreimages f g hg` to the preimage `f⁻¹(U)` is `g U`. -/
 @[reassoc]
 lemma ι_glueOverAffinePreimages (U : S.affineOpens) :
     (f ⁻¹ᵁ U.1).ι ≫ glueOverAffinePreimages f g hg = g U := by
-  rw [← preimageIsoPullback_hom_fst, Category.assoc, glueOverAffinePreimages,
-    fst_comp_glueOverAffinePullbacks, Iso.hom_inv_id_assoc]
+  rw [← pullbackRestrictIsoRestrict_inv_fst, Category.assoc, glueOverAffinePreimages,
+    fst_comp_glueOverAffinePullbacks, Iso.inv_hom_id_assoc]
 
 end
 
 end AlgebraicGeometry.Scheme
-
-end

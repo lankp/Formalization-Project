@@ -2,37 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/LocalProperties/Nagata.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CommutativeAlgebra.Nagata.SmoothDescent
 public import SchemeTheory.Descent.LocalProperties.Criterion
 public import SchemeTheory.MorphismsOfSchemes.NagataNormalization.FiniteType
-public import SchemeTheory.PropertiesOfSchemes.NagataNormalization.LocalProperty
 
 /-!
 # Being Nagata is local in the smooth topology
 
-A scheme is Nagata if and only if the members of a jointly surjective family of smooth
-morphisms onto it are Nagata.
-
 ## Main results
 
-* `AlgebraicGeometry.isLocally_isLocal_zariski` records that a scheme locally satisfying a
-  local property of rings is a Zariski-local condition.
-* `AlgebraicGeometry.isNagataScheme_isLocal_smooth` states that being Nagata is local in
-  the smooth topology.
-* `AlgebraicGeometry.isNagataScheme_isLocal_etale` is the same for the étale precoverage,
-  which follows because every étale morphism is smooth.
-
-## Implementation notes
-
-Ascent is the Nagata property of a scheme of locally finite type over a Nagata base, and
-descent is the ring-theoretic descent of the Nagata property along a smooth ring map which
-is surjective on spectra. Both halves are applied to the global sections of the affine
-schemes involved, which are reached from the scheme-level condition through the
-characterizations of `AlgebraicGeometry.isLocally_iff_forall_affineOpens`.
+* `AlgebraicGeometry.isLocally_isLocal_zariski`: to satisfy locally a local property of rings is
+  Zariski local.
+* `AlgebraicGeometry.isNagataScheme_isLocal_smooth`,
+  `AlgebraicGeometry.isNagataScheme_isLocal_etale`: being Nagata is local in the smooth and in the
+  étale topology.
 
 ## References
 
@@ -60,22 +47,22 @@ theorem IsLocally.of_iso (hP : CommRing.PropertyIsLocal P) {X Y : Scheme.{u}} (e
 /-- Locally satisfying a local property of rings is a Zariski-local condition on
 schemes. -/
 theorem isLocally_isLocal_zariski (hP : CommRing.PropertyIsLocal P) :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => IsLocally P X)
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ IsLocally P X)
       Scheme.zariskiPrecoverage :=
-  have : ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} => IsLocally P X) :=
-    ⟨fun e hX => IsLocally.of_iso hP e hX⟩
-  isLocal_zariskiPrecoverage_of_openCover _ (fun U hX => isLocally_open hP _ hX U)
-    fun U hU h => (isLocally_iff_exists_openCover hP _).mpr ⟨_, U, hU, h⟩
+  have : ObjectProperty.IsClosedUnderIsomorphisms (fun X : Scheme.{u} ↦ IsLocally P X) :=
+    ⟨fun e hX ↦ IsLocally.of_iso hP e hX⟩
+  isLocal_zariskiPrecoverage_of_openCover _ (fun U hX ↦ isLocally_open hP _ hX U)
+    fun U hU h ↦ (isLocally_iff_exists_openCover hP _).mpr ⟨_, U, hU, h⟩
 
-/-- **Stacks Project, Tag 036E.** Being Nagata is local for the smooth precoverage on
+/-- Being Nagata is local for the smooth precoverage on
 schemes. -/
 @[stacks 036E]
 instance isNagataScheme_isLocal_smooth :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => IsNagataScheme X)
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ IsNagataScheme X)
       (Scheme.precoverage @Smooth) := by
-  have : ObjectProperty.IsLocal (fun X : Scheme.{u} => IsNagataScheme X)
+  have : ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ IsNagataScheme X)
       Scheme.zariskiPrecoverage := isLocally_isLocal_zariski CommRing.isNagataRing_propertyIsLocal
-  refine isLocal_smoothPrecoverage_of_affine (fun X : Scheme.{u} => IsNagataScheme X) ?_ ?_
+  refine isLocal_smoothPrecoverage_of_affine (fun X : Scheme.{u} ↦ IsNagataScheme X) ?_ ?_
   · intro X S hX hS f hsm hSprop
     let : IsAffine X := hX
     let : IsAffine S := hS
@@ -96,18 +83,13 @@ instance isNagataScheme_isLocal_smooth :
       (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mp hff).2
     have hTR : IsNagataRing Γ(X, ⊤) :=
       hXprop.isNagataRing_sections ⟨⊤, isAffineOpen_top X⟩
-    exact fun s => ⟨⟨⊤, isAffineOpen_top S⟩, Set.mem_univ s,
+    exact fun s ↦ ⟨⟨⊤, isAffineOpen_top S⟩, Set.mem_univ s,
       IsNagataRing.of_smooth_of_comap_surjective hspec hTR⟩
 
-/-- Being Nagata is local for the étale precoverage on schemes: it is smooth local by
-**Stacks 036E**, and every étale morphism is smooth. -/
+/-- Being Nagata is local for the étale precoverage on schemes. -/
 instance isNagataScheme_isLocal_etale :
-    ObjectProperty.IsLocal (fun X : Scheme.{u} => IsNagataScheme X) Scheme.etalePrecoverage :=
+    ObjectProperty.IsLocal (fun X : Scheme.{u} ↦ IsNagataScheme X) Scheme.etalePrecoverage :=
   ObjectProperty.IsLocal.of_le
-    (Scheme.precoverage_mono (P := (@AlgebraicGeometry.Etale : MorphismProperty Scheme.{u}))
-      (Q := (@AlgebraicGeometry.Smooth : MorphismProperty Scheme.{u}))
-      fun _ _ f hf => by
-        let _ : AlgebraicGeometry.Etale f := hf
-        infer_instance)
+    (Scheme.precoverage_mono etale_le_smooth)
 
 end AlgebraicGeometry

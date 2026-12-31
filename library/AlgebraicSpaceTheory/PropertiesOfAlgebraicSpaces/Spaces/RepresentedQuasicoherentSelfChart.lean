@@ -2,56 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedQuasicoherentSelfChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartZariskiStalkOrdinary
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionReadingsFunctor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartRestrictionSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeRestrictionBaseChange
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeRestrictionQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartStalkTensorIsomorphism
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestriction
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.FlatTensorProduct
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.EtalePullback
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
 
 /-!
-# The Zariski restriction to the self chart inverts the represented transport
+# Restriction of modules on a representable algebraic space to the scheme
 
-Let `U` be an object of the big fppf site over `S` with underlying scheme `T`, and let `M` be a
-quasi-coherent `AlgebraicGeometry.Scheme.Modules` on `T`.  Descent, Proposition 03DX (2) followed
-by the comparison of the small étale site of `T` with the small étale site of the algebraic space
-`yoneda.obj U` — that is, `AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence` —
-carries `M` to a quasi-coherent `𝒪`-module on the small étale site of `yoneda.obj U`.  Restricting
-that module back to the Zariski site of `T` along the identity chart
-`AlgebraicGeometry.Space.selfChart` recovers `M`.
+Let $U$ be a scheme. The restriction of a module on the algebraic space $h_U$ to the Zariski site of
+$U$ is right adjoint to the functor of associated modules, and for a quasi-coherent module $M$ on
+$U$ the restriction of the associated module is $M$.
 
-## Main results
+## Main definitions
 
-* `AlgebraicGeometry.Space.restrictToChartSelfChartIsoRestrictModule`: the restriction of an
-  `𝒪`-module on `yoneda.obj U` to the self chart is the right adjoint
-  `AlgebraicGeometry.SmallEtale.restrictModule` of the associated-module functor, applied to the
-  module read on the small étale site of `T`.
-* `AlgebraicGeometry.Space.restrictToChart_selfChart_representedQuasicoherentIso`: **the Zariski
-  restriction to the self chart of the transport of a quasi-coherent module on `T` is isomorphic
-  to the module one started from.**
+* `AlgebraicGeometry.Space.restrictToChartSelfChartIsoRestrictModule`: the restriction as the right
+  adjoint.
+* `AlgebraicGeometry.Space.representedZariskiRestrictionRepresentedQuasicoherentIso`: the
+  restriction of the associated module.
 
-## Implementation notes
+## References
 
-Everything about the *self* chart is definitional and nothing new had to be proved about it: the
-chart's object of the big fppf site is `U` on the nose, so `AlgebraicGeometry.Space.selfChart` and
-`AlgebraicGeometry.Space.idEtaleChart` are the same term up to proof irrelevance, and the
-transported module is, by `rfl`, the image under
-`AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence` of
-`AlgebraicGeometry.SmallEtale.associatedModule` applied to `M`.  The three inputs are therefore all
-available and general:
-
-* `AlgebraicGeometry.Space.restrictToChartIsoRestrictToChartScheme`, which identifies the two
-  readings of the chart restriction;
-* `AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartIso`, which identifies the restriction
-  to the identity chart with `AlgebraicGeometry.SmallEtale.restrictModule` of the module read on
-  the small étale site of `T`;
-* `AlgebraicGeometry.SmallEtale.unitIsoOnQuasicoherent`, Stacks 0GN7 on the small étale site of a
-  scheme, which makes the unit of the associated-module adjunction an isomorphism at `M`.
-
-The composite is the inverse of that unit, transported across the unit isomorphism of the
-comparison equivalence of the two small étale sites.
+* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
 @[expose] public section
@@ -64,14 +56,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-/-- **The restriction of an `𝒪`-module on `yoneda.obj U` to the self chart is the right adjoint
-of the associated-module functor of Stacks 03DU**, applied to the module read on the small étale
-site of the scheme underlying `U`.
-
-The self chart is `AlgebraicGeometry.Space.idEtaleChart` up to proof irrelevance, so this is
-`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartIso` read through the comparison
-`AlgebraicGeometry.Space.restrictToChartIsoRestrictToChartScheme` of the two readings of the
-chart restriction. -/
+/-- The restriction of a module $N$ on $h_U$ to the chart $U$ is the restriction to the Zariski site
+of the module on the small étale site of $U$ which corresponds to $N$. -/
 noncomputable def restrictToChartSelfChartIsoRestrictModule
     (N : Modules.{u, u} B S hS (yoneda.obj U)
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)) :
@@ -84,21 +70,9 @@ noncomputable def restrictToChartSelfChartIsoRestrictModule
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U) N (selfChart B S hS U) ≪≫
     restrictToChartSchemeIdEtaleChartIso B S hS U N
 
-/-- **The Zariski restriction to the self chart inverts the represented transport of a
-quasi-coherent module.**  Let `U` be an object of the big fppf site over `S` and let `M` be a
-quasi-coherent `AlgebraicGeometry.Scheme.Modules` on the scheme underlying `U`.  Transport `M` to
-a quasi-coherent `𝒪`-module on the small étale site of the represented algebraic space
-`yoneda.obj U` by Descent, Proposition 03DX (2) and the comparison of the two small étale sites,
-and restrict the result to the Zariski site of the scheme underlying `U` along the identity chart:
-the outcome is isomorphic to `M`.
-
-The restriction to the self chart is the right adjoint of the associated-module functor applied to
-the module read on the small étale site of the scheme
-(`AlgebraicGeometry.Space.restrictToChartSelfChartIsoRestrictModule`), the comparison of the two
-small étale sites is undone by its own unit, and what is left is the unit of the associated-module
-adjunction at `M`, an isomorphism by Stacks 0GN7
-(`AlgebraicGeometry.SmallEtale.unitIsoOnQuasicoherent`) since `M` is quasi-coherent. -/
-noncomputable def restrictToChart_selfChart_representedQuasicoherentIso
+/-- For a quasi-coherent module $M$ on $U$, the restriction to the chart $U$ of the associated
+module on $h_U$ is $M$. -/
+noncomputable def restrictToChartSelfChartRepresentedQuasicoherentIso
     (M : SheafOfModules.{u} ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf)
     (hM : SheafOfModules.IsQuasicoherent M) :
     restrictToChart B S hS (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)
@@ -117,20 +91,15 @@ noncomputable def restrictToChart_selfChart_representedQuasicoherentIso
       (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj U)
       U.left.property).unit.app M)).symm
 
-/-- `AlgebraicGeometry.Space.restrictToChart_selfChart_representedQuasicoherentIso` in the
-`AlgebraicGeometry.Space.representedZariskiRestriction` phrasing: **the comparison of the modules
-of a represented algebraic space with the modules of the representing scheme undoes the transport
-of a quasi-coherent module.**  The two statements are the same by definition, the comparison being
-the restriction to the self chart. -/
-noncomputable def representedZariskiRestriction_representedQuasicoherentIso
+/-- For a quasi-coherent module $M$ on $U$, the restriction to the Zariski site of the associated
+module on $h_U$ is $M$. -/
+noncomputable def representedZariskiRestrictionRepresentedQuasicoherentIso
     (M : SheafOfModules.{u} ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf)
     (hM : SheafOfModules.IsQuasicoherent M) :
     representedZariskiRestriction B S hS U
         (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U)
         ((representedQuasicoherentSchemeEquivalence B S hS U).functor.obj ⟨M, hM⟩).obj
       ≅ M :=
-  restrictToChart_selfChart_representedQuasicoherentIso B S hS U M hM
+  restrictToChartSelfChartRepresentedQuasicoherentIso B S hS U M hM
 
 end AlgebraicGeometry.Space
-
-end

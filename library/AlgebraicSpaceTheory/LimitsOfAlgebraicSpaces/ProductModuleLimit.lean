@@ -1,32 +1,38 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/AlgebraicGeometry/Spaces/Limits/ProductModuleLimit.lean
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/ProductModuleLimit.lean and
+StacksFrontier/AlgebraicGeometry/Spaces/Limits/ProductModuleObjects.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; merged and revised, with a new
+proof.
 -/
 module
 
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.QuasiCoherent.HomTransport
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartModuleLimit
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductChartSystem
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmoothAtlas
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.CoherentStackPullbackStability
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductFlatDescent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.FinitePresentationModuleColimitTheorem
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ProductLimitSituation
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Quot.CoherentStackLimitSystem
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Quot.ModulePullbackFinitePresentation
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ChartLimitContainment
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
+import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Separated
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
 
 /-!
-# Morphisms of modules along a limit of base changes of an algebraic space
+# Modules on the products of an algebraic space with a system of affine schemes
 
-Let `X₀` be an algebraic space over `S` and `T : I ⥤ (Sch/S)` a cofiltered system of affine
-schemes whose underlying schemes have a limit `c`. For quasi-coherent modules `𝒢`, `ℋ` of finite
-presentation on a quasi-compact base change `Y₀ = h_{T i₀} ⨯ X₀`, two morphisms `𝒢 ⟶ ℋ` whose
-inverse images to `h_{c.pt} ⨯ X₀` agree have equal inverse images to some `h_{T j} ⨯ X₀`; if
-`Y₀` is moreover quasi-separated, a morphism between the inverse images to `h_{c.pt} ⨯ X₀` is,
-at some stage `j`, the inverse image of a morphism between the inverse images to
-`h_{T j} ⨯ X₀`. These are the morphism clauses of Stacks 07V7 for the limit situation
-`h_{T j} ⨯ X₀`.
+Let `X₀` be an algebraic space over `S` and `T` a cofiltered system of affine schemes over `S` with
+limit `c`.  Then `X₀ ×_S c.pt` is the limit of the `X₀ ×_S T j`, and a finitely presented module on
+it comes from some `X₀ ×_S T j`.
+
+## Main definitions
+
+* `AlgebraicGeometry.Space.productSpaceSystem`: the system of the algebraic spaces `X₀ ×_S T j`.
+* `AlgebraicGeometry.Space.productSpaceCone`: the space `X₀ ×_S c.pt` over the system.
+
+## Main results
+
+* `AlgebraicGeometry.Space.isLimitProductSpaceCone`
+* `AlgebraicGeometry.Space.exists_modulePullback_productSpaceConeMap_iso`
 
 ## References
 
@@ -41,173 +47,94 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-open QuasiCoherentDescent
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X₀ : AlgebraicSpaces B S hS)
-  {I : Type u} [Category.{u} I] (T : I ⥤ BigFppfOver B S hS) (i₀ : I)
-  {U₀ : BigFppfOver B S hS} (a₀ : yoneda.obj U₀ ⟶ (productSpace X₀ (T.obj i₀)).1)
+  {I : Type u} [Category.{u} I] (T : I ⥤ BigFppfOver B S hS) (c : Cone T)
 
-/-! ### The charts as morphisms of algebraic spaces -/
-
-/-- The chart `U₀ ×_{T i₀} T j ⟶ h_{T j} ⨯ X₀`, as a morphism of algebraic spaces. -/
-noncomputable def productChartSpaceMap (k : Over i₀) :
-    schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k) ⟶ productSpace X₀ (T.obj k.left) :=
-  ObjectProperty.homMk (productChartMap X₀ a₀ (T.map k.hom))
-
-/-- The chart `U₀ ×_{T i₀} T j ⟶ h_{T j} ⨯ X₀` is étale. -/
-theorem isEtale_productChartSpaceMap
-    (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a₀) (k : Over i₀) :
-    IsEtale B S hS (productChartSpaceMap X₀ T i₀ a₀ k).hom :=
-  (isEtale_iff_presheaf_of_yoneda B S hS _).2 (productChartMap_etale X₀ ha₀ (T.map k.hom))
-
-/-- The chart `U₀ ×_{T i₀} T j ⟶ h_{T j} ⨯ X₀` is an étale covering. -/
-theorem isEtaleCovering_productChartSpaceMap
-    (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a₀)
-    (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a₀) (k : Over i₀) :
-    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k)).1)
-      (fun _ => (productChartSpaceMap X₀ T i₀ a₀ k).hom) :=
-  isEtaleCovering_atlas B S hS (productSpace X₀ (T.obj k.left)).2
-    (productChartMap_surjective X₀ hs₀ (T.map k.hom)) (productChartMap_etale X₀ ha₀ (T.map k.hom))
-
-variable (c : Cone T)
-
-/-- The projection of the base change to the cone point to the base change to a stage. -/
+/-- The projection `X₀ ×_S c.pt ⟶ X₀ ×_S T k` for a cone `c`. -/
 noncomputable abbrev productSpaceConeMap (k : I) :
     productSpace X₀ c.pt ⟶ productSpace X₀ (T.obj k) :=
   productSpaceMap X₀ (V := c.pt) (c.π.app k)
 
-/-- The projection of the chart of the cone point to the chart of a stage. -/
-noncomputable abbrev productChartConeπ (k : Over i₀) :
-    schemeSpace (productChartCone X₀ T i₀ a₀ c).pt ⟶
-      schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k) :=
-  schemeSpaceMap (U := (productChartCone X₀ T i₀ a₀ c).pt) ((productChartCone X₀ T i₀ a₀ c).π.app k)
+/-- The inverse system of the algebraic spaces `X₀ ×_S T j`. -/
+noncomputable def productSpaceSystem : I ⥤ AlgebraicSpaces B S hS where
+  obj j := productSpace X₀ (T.obj j)
+  map e := productSpaceMap X₀ (T.map e)
+  map_id j := ObjectProperty.hom_ext _ (by simp [productSpaceMap_hom, productSpace])
+  map_comp e e' := by rw [T.map_comp, productSpaceMap_comp]
 
-/-- The chart `U₀ ×_{T i₀} c.pt ⟶ h_{c.pt} ⨯ X₀`, as a morphism of algebraic spaces. -/
-noncomputable def productChartConeSpaceMap :
-    schemeSpace (productChartCone X₀ T i₀ a₀ c).pt ⟶ productSpace X₀ c.pt :=
-  ObjectProperty.homMk (productChartMap X₀ a₀ (V := c.pt) (c.π.app i₀))
+/-- The algebraic space `X₀ ×_S c.pt` as a cone over the system of the `X₀ ×_S T j`. -/
+noncomputable def productSpaceCone : Cone (productSpaceSystem X₀ T) where
+  pt := productSpace X₀ c.pt
+  π :=
+    { app := productSpaceConeMap X₀ T c
+      naturality _ _ e := (Category.id_comp _).trans <|
+        (congrArg (productSpaceMap X₀) (c.w e)).symm.trans (productSpaceMap_comp X₀ _ _) }
 
-/-- The chart `U₀ ×_{T i₀} c.pt ⟶ h_{c.pt} ⨯ X₀` is an étale covering. -/
-theorem isEtaleCovering_productChartConeSpaceMap
-    (ha₀ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a₀)
-    (hs₀ : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf a₀) :
-    IsEtaleCovering B S hS (fun _ : Unit => (schemeSpace (productChartCone X₀ T i₀ a₀ c).pt).1)
-      (fun _ => (productChartConeSpaceMap X₀ T i₀ a₀ c).hom) :=
-  isEtaleCovering_atlas B S hS (productSpace X₀ c.pt).2
-    (productChartMap_surjective X₀ hs₀ (V := c.pt) (c.π.app i₀))
-    (productChartMap_etale X₀ ha₀ (V := c.pt) (c.π.app i₀))
+/-- The projections of the system of the `X₀ ×_S T j` to the system `T`. -/
+noncomputable def productSpaceSystemFst :
+    productSpaceSystem X₀ T ⋙ ObjectProperty.ι _ ⟶ T ⋙ yoneda where
+  app j := (productSpaceFst X₀ (T.obj j)).hom
+  naturality _ _ e := (isPullback_productSpaceMap X₀ (T.map e)).w
 
-/-- The chart of the limit lies over the chart of a stage. -/
-theorem productChartConeSpaceMap_comp_productSpaceMap (k : Over i₀) :
-    productChartConeSpaceMap X₀ T i₀ a₀ c ≫
-        productSpaceConeMap X₀ T c k.left =
-      productChartConeπ X₀ T i₀ a₀ c k ≫
-        productChartSpaceMap X₀ T i₀ a₀ k :=
-  ObjectProperty.hom_ext _ (productChartMap_comp_productSpaceMap X₀ a₀ (T.map k.hom)
-    (c.π.app i₀) (c.π.app k.left) (c.w k.hom))
+/-- The squares of the projections of the `X₀ ×_S T j` to the `T j` are cartesian. -/
+theorem equifibered_productSpaceSystemFst :
+    NatTrans.Equifibered (productSpaceSystemFst X₀ T) :=
+  fun _ _ e ↦ isPullback_productSpaceMap X₀ (T.map e)
 
-/-! ### Morphisms of charts -/
+variable {T c} [IsCofiltered I]
 
-section PairMap
+/-- The algebraic space `X₀ ×_S c.pt` is the limit of the `X₀ ×_S T j` if `c.pt` is the limit of the
+`T j` in schemes. -/
+noncomputable def isLimitProductSpaceCone
+    (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) :
+    IsLimit ((ObjectProperty.ι _).mapCone (productSpaceCone X₀ T c)) :=
+  have : IsConnected I := IsCofiltered.isConnected I
+  isLimitOfIsPullbackAtStage (equifibered_productSpaceSystemFst X₀ T)
+    (isLimitOfPreserves yoneda (isLimitOfReflects (BigFppfOver.toScheme B S hS) hc)) _
+    (productSpaceFst X₀ c.pt).hom (fun j ↦ (isPullback_productSpaceMap X₀ (c.π.app j)).w)
+    (IsCofiltered.nonempty (C := I)).some (isPullback_productSpaceMap X₀ (c.π.app _))
 
-variable {R₀ : BigFppfOver B S hS} (g : R₀ ⟶ U₀)
-  (a₁ : yoneda.obj R₀ ⟶ (productSpace X₀ (T.obj i₀)).1) (hg : yoneda.map g ≫ a₀ = a₁)
+variable [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
 
-/-- The morphism of charts `R₀ ×_{T i₀} T j ⟶ U₀ ×_{T i₀} T j` induced by `g : R₀ ⟶ U₀`. -/
-noncomputable def productChartSpacePairMap (k : Over i₀) :
-    schemeSpace ((productChartSystem X₀ T i₀ a₁).obj k) ⟶
-      schemeSpace ((productChartSystem X₀ T i₀ a₀).obj k) :=
-  schemeSpaceMap (productChartPairMap X₀ a₀ g a₁ hg (T.map k.hom))
+omit [IsCofiltered I] in
+variable (T) in
+/-- The transition morphisms of the system of the `X₀ ×_S T j` are affine if the `T j` are. -/
+theorem isAffineHom_productSpaceSystem_map {i j : I} (e : i ⟶ j) :
+    IsAffineHom B S hS ((productSpaceSystem X₀ T).map e).hom :=
+  isAffineHom_of_isPullback (isPullback_productSpaceMap X₀ (T.map e)).flip
+    (isAffineHom_yoneda_map B S hS (T.map e))
 
-/-- The morphisms of charts induced by `g` commute with the transition maps of the charts. -/
-theorem productChartSystem_map_comp_productChartPairMap {k k' : Over i₀} (f : k ⟶ k') :
-    (productChartSystem X₀ T i₀ a₁).map f ≫ productChartPairMap X₀ a₀ g a₁ hg (T.map k'.hom) =
-      productChartPairMap X₀ a₀ g a₁ hg (T.map k.hom) ≫ (productChartSystem X₀ T i₀ a₀).map f :=
-  pullback.hom_ext
-    (((Category.assoc _ _ _).trans <|
-      (congrArg (_ ≫ ·) (productChartPairMap_fst X₀ a₀ g a₁ hg _)).trans <|
-      (Category.assoc _ _ _).symm.trans
-        (congrArg (· ≫ g) (productChartSystem_map_fst X₀ T i₀ a₁ f))).trans
-      ((Category.assoc _ _ _).trans <|
-        (congrArg (_ ≫ ·) (productChartSystem_map_fst X₀ T i₀ a₀ f)).trans
-          (productChartPairMap_fst X₀ a₀ g a₁ hg _)).symm)
-    (((Category.assoc _ _ _).trans <|
-      (congrArg (_ ≫ ·) (productChartPairMap_snd X₀ a₀ g a₁ hg _)).trans
-        (productChartSystem_map_snd X₀ T i₀ a₁ f)).trans
-      ((Category.assoc _ _ _).trans <|
-        (congrArg (_ ≫ ·) (productChartSystem_map_snd X₀ T i₀ a₀ f)).trans <|
-        (Category.assoc _ _ _).symm.trans
-          (congrArg (· ≫ _) (productChartPairMap_snd X₀ a₀ g a₁ hg _))).symm)
-
-/-- The morphisms of charts induced by `g`, as morphisms of algebraic spaces, commute with the
-transition maps of the charts. -/
-theorem schemeSpaceMap_comp_productChartSpacePairMap {k k' : Over i₀} (f : k ⟶ k') :
-    schemeSpaceMap ((productChartSystem X₀ T i₀ a₁).map f) ≫
-        productChartSpacePairMap X₀ T i₀ a₀ g a₁ hg k' =
-      productChartSpacePairMap X₀ T i₀ a₀ g a₁ hg k ≫
-        schemeSpaceMap ((productChartSystem X₀ T i₀ a₀).map f) :=
-  ObjectProperty.hom_ext _ ((yoneda.map_comp _ _).symm.trans
-    ((congrArg yoneda.map
-      (productChartSystem_map_comp_productChartPairMap X₀ T i₀ a₀ g a₁ hg f)).trans
-      (yoneda.map_comp _ _)))
-
-/-- **The kernel pair of the chart of a stage**, from a kernel pair of `a₀`. -/
-theorem isPullback_productChartSpacePairMap {s₀ t₀ : R₀ ⟶ U₀}
-    (hk : IsPullback (yoneda.map s₀) (yoneda.map t₀) a₀ a₀) (hs : yoneda.map s₀ ≫ a₀ = a₁)
-    (ht : yoneda.map t₀ ≫ a₀ = a₁) (k : Over i₀) :
-    IsPullback (productChartSpacePairMap X₀ T i₀ a₀ s₀ a₁ hs k).hom
-      (productChartSpacePairMap X₀ T i₀ a₀ t₀ a₁ ht k).hom
-      (productChartSpaceMap X₀ T i₀ a₀ k).hom (productChartSpaceMap X₀ T i₀ a₀ k).hom :=
-  isPullback_productChartKernelPair X₀ a₀ hk a₁ hs ht (T.map k.hom)
-
-variable (c : Cone T)
-
-/-- The morphism of the charts of the cone point induced by `g`. -/
-noncomputable def productChartConeSpacePairMap :
-    schemeSpace (productChartCone X₀ T i₀ a₁ c).pt ⟶
-      schemeSpace (productChartCone X₀ T i₀ a₀ c).pt :=
-  schemeSpaceMap (productChartPairMap X₀ a₀ g a₁ hg (c.π.app i₀))
-
-/-- The morphisms of charts induced by `g` commute with the projections from the charts of the cone
-point. -/
-theorem productChartCone_π_app_comp_productChartPairMap (k : Over i₀) :
-    (productChartCone X₀ T i₀ a₁ c).π.app k ≫ productChartPairMap X₀ a₀ g a₁ hg (T.map k.hom) =
-      productChartPairMap X₀ a₀ g a₁ hg (c.π.app i₀) ≫ (productChartCone X₀ T i₀ a₀ c).π.app k :=
-  pullback.hom_ext
-    (((Category.assoc _ _ _).trans <|
-      (congrArg (_ ≫ ·) (productChartPairMap_fst X₀ a₀ g a₁ hg _)).trans <|
-      (Category.assoc _ _ _).symm.trans
-        (congrArg (· ≫ g) (productChartCone_π_app_fst X₀ T i₀ a₁ c k))).trans
-      ((Category.assoc _ _ _).trans <|
-        (congrArg (_ ≫ ·) (productChartCone_π_app_fst X₀ T i₀ a₀ c k)).trans
-          (productChartPairMap_fst X₀ a₀ g a₁ hg _)).symm)
-    (((Category.assoc _ _ _).trans <|
-      (congrArg (_ ≫ ·) (productChartPairMap_snd X₀ a₀ g a₁ hg _)).trans
-        (productChartCone_π_app_snd X₀ T i₀ a₁ c k)).trans
-      ((Category.assoc _ _ _).trans <|
-        (congrArg (_ ≫ ·) (productChartCone_π_app_snd X₀ T i₀ a₀ c k)).trans <|
-        (Category.assoc _ _ _).symm.trans
-          (congrArg (· ≫ _) (productChartPairMap_snd X₀ a₀ g a₁ hg _))).symm)
-
-/-- The morphisms of charts induced by `g`, as morphisms of algebraic spaces, commute with the
-projections from the charts of the cone point. -/
-theorem productChartConeπ_comp_productChartSpacePairMap (k : Over i₀) :
-    productChartConeπ X₀ T i₀ a₁ c k ≫ productChartSpacePairMap X₀ T i₀ a₀ g a₁ hg k =
-      productChartConeSpacePairMap X₀ T i₀ a₀ g a₁ hg c ≫ productChartConeπ X₀ T i₀ a₀ c k :=
-  ObjectProperty.hom_ext _ ((yoneda.map_comp _ _).symm.trans
-    ((congrArg yoneda.map
-      (productChartCone_π_app_comp_productChartPairMap X₀ T i₀ a₀ g a₁ hg c k)).trans
-      (yoneda.map_comp _ _)))
-
-end PairMap
-
-/-! ### Fullness -/
+/-- Let `c` be a limit in schemes of the affine schemes `T j`, and let `X₀ ×_S T i₀` be
+quasi-compact and quasi-separated.  A finitely presented module on `X₀ ×_S c.pt` is the inverse
+image of a finitely presented module on some `X₀ ×_S T j` with `j ⟶ i₀`. -/
+theorem exists_modulePullback_productSpaceConeMap_iso (X₀ : AlgebraicSpaces B S hS)
+    (c : Cone T) (hc : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c)) (i₀ : I)
+    (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj i₀)).1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS (productSpace X₀ (T.obj i₀)).1)
+    (G : Modules.{u, u} B S hS (productSpace X₀ c.pt).1 (productSpace X₀ c.pt).2)
+    (hG : G.IsFinitePresentationOnSite) :
+    ∃ (j : I) (_ : j ⟶ i₀) (N : Modules.{u, u} B S hS (productSpace X₀ (T.obj j)).1
+        (productSpace X₀ (T.obj j)).2),
+      N.IsFinitePresentationOnSite ∧
+        Nonempty ((modulePullback B S hS (productSpaceConeMap X₀ T c j)).obj N ≅ G) := by
+  let T' : Over i₀ ⥤ BigFppfOver B S hS := Over.forget i₀ ⋙ T
+  have : ∀ k, IsAffine ((BigFppfOver.toScheme B S hS).obj (T'.obj k)) := fun k ↦
+    inferInstanceAs (IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj k.left)))
+  have hc' : IsLimit ((BigFppfOver.toScheme B S hS).mapCone (c.whisker (Over.forget i₀))) :=
+    (Functor.Initial.isLimitWhiskerEquiv (Over.forget i₀) _).symm hc
+  have hA (k : Over i₀) : IsAffineHom B S hS (productSpaceMap X₀ (T.map k.hom)).hom :=
+    isAffineHom_productSpaceSystem_map X₀ T k.hom
+  have hspace (V : BigFppfOver B S hS) := (productSpace X₀ V).2
+  obtain ⟨k, N, hN, ⟨e⟩⟩ := exists_iso_modulePullback (D := productSpaceSystem X₀ T')
+    (c := productSpaceCone X₀ T' (c.whisker (Over.forget i₀)))
+    (isAffineHom_productSpaceSystem_map X₀ T') (isLimitProductSpaceCone X₀ hc')
+    ((SiteContainsBaseChangeLimits.of_isLimit_toScheme T' hc').of_equifibered
+      (equifibered_productSpaceSystemFst X₀ T'))
+    (fun k ↦ isQuasiCompactSpace_source_of_isQuasiCompact B S hS (hspace _) hqc
+      (isQuasiCompact_of_isAffineHom B S hS _ (hspace _) (hspace _) (hA k)))
+    (fun k ↦ isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS (hspace _) hqs
+      (isQuasiSeparated_of_isSeparated B S hS
+        (isSeparated_of_isAffineHom B S hS _ (hspace _) (hspace _) (hA k)))) G hG
+  exact ⟨k.left, k.hom, N, hN, ⟨e.symm⟩⟩
 
 end AlgebraicGeometry.Space
-
-end

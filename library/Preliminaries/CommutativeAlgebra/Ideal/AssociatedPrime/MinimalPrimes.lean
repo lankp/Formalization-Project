@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/AssociatedPrime/MinimalPrimes.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.RingTheory.Filtration
 public import Preliminaries.CommutativeAlgebra.Ideal.AssociatedPrime.Support
 
 /-!
@@ -30,8 +31,8 @@ open Submodule
 
 open scoped Pointwise
 
-/-- **Artin–Rees, in the form used by Stacks 0CN5.** For a finite module `M` over a Noetherian
-ring, an element `x : R` and a submodule `N ⊆ M`, there is an `n > 0` with `xⁿM ∩ N ⊆ xN`. -/
+/-- For a finite module `M` over a Noetherian ring, an element `x : R` and a submodule `N ⊆ M`,
+there is an `n > 0` with `xⁿM ∩ N ⊆ xN`. -/
 private theorem exists_pos_smul_pow_top_inf_le_smul {R M : Type*} [CommRing R]
     [IsNoetherianRing R] [AddCommGroup M] [Module R M] [Module.Finite R M] (x : R)
     (N : Submodule R M) :
@@ -46,9 +47,8 @@ private theorem exists_pos_smul_pow_top_inf_le_smul {R M : Type*} [CommRing R]
     _ ≤ Ideal.span {x} • N := Submodule.smul_mono le_rfl inf_le_right
     _ = x • N := Submodule.ideal_span_singleton_smul x N
 
-/-- If `Ann(m) ⊆ 𝔭` and `N' ∩ R·m ⊆ x·(R·m)`, then the annihilator of the image of `m` in `M/N'`
-is contained in `𝔭 + (x)`: an `a` killing that image has `a • m ∈ N' ∩ R·m`, hence
-`a • m = x • (c • m)`, and then `a - xc` kills `m`. -/
+/-- If `Ann(m) ⊆ 𝔭` and `N' ∩ R·m ⊆ x·(R·m)`, then the annihilator of the image of `m` in `M/N'` is
+contained in `𝔭 + (x)`. -/
 private theorem annihilator_span_singleton_mkQ_le_sup {R M : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] {p : Ideal R} {x : R} {m : M} {N' : Submodule R M}
     (hpm : (Submodule.span R {m}).annihilator ≤ p)
@@ -67,11 +67,8 @@ private theorem annihilator_span_singleton_mkQ_le_sup {R M : Type*} [CommRing R]
   have hx : x * c ∈ Ideal.span {x} := Ideal.mem_span_singleton'.mpr ⟨c, mul_comm c x⟩
   simpa [Ideal.add_eq_sup] using Submodule.add_mem_sup hsub hx
 
-/-- If the annihilator of a single element `y` of an `R`-module `N` lies between `𝔭 + (xⁿ)` and
-`𝔭 + (x)`, then every minimal prime `𝔮` over `𝔭 + (x)` is an associated prime of `N`.
-
-Indeed `R·y` is finite, so its support is `V(Ann(y))`, and the two bounds say precisely that `𝔮`
-is minimal in that support: Stacks 05BV then puts `𝔮` in `Ass(R·y) ⊆ Ass(N)`. -/
+/-- If `𝔭 + (xⁿ) ⊆ Ann(y) ⊆ 𝔭 + (x)`, then every minimal prime over `𝔭 + (x)` is an associated prime
+of `N`. -/
 private theorem mem_associatedPrimes_of_annihilator_span_singleton_squeeze {R N : Type*}
     [CommRing R] [IsNoetherianRing R] [AddCommGroup N] [Module R N] {p q : Ideal R} {x : R}
     {n : ℕ} (y : N) (hq : q ∈ (p + Ideal.span {x}).minimalPrimes)
@@ -83,7 +80,7 @@ private theorem mem_associatedPrimes_of_annihilator_span_singleton_squeeze {R N 
     Module.Finite.iff_fg.mpr (Submodule.fg_span_singleton y)
   have hmin : Minimal (· ∈ Module.support R ↥(Submodule.span R {y}))
       (⟨q, hq.isPrime⟩ : PrimeSpectrum R) := by
-    refine ⟨Module.mem_support_iff_of_finite.mpr (hle.trans hq.le), fun P hP hPq => ?_⟩
+    refine ⟨Module.mem_support_iff_of_finite.mpr (hle.trans hq.le), fun P hP hPq ↦ ?_⟩
     have hPJ := Module.mem_support_iff_of_finite.mp hP
     refine hq.2 ⟨P.2, ?_⟩ hPq
     rw [Ideal.add_eq_sup, sup_le_iff]
@@ -92,17 +89,10 @@ private theorem mem_associatedPrimes_of_annihilator_span_singleton_squeeze {R N 
   exact associatedPrimes.subset_of_injective (f := (Submodule.span R {y}).subtype)
     (Submodule.injective_subtype _) (Module.mem_associatedPrimes_of_minimal_mem_support hmin)
 
-/-- **A minimal prime over `𝔭 + (x)` is an associated prime of `M/xⁿM`.** Let `R` be a
-Noetherian ring, `M` a finite `R`-module and `x ∈ R`. If `𝔭` is an associated prime of `M` and
-`𝔮` is a minimal prime over `𝔭 + (x)`, then `𝔮` is an associated prime of `M/xⁿM` for some
-`n ≥ 1`.
-
-The source states this for `x` in the maximal ideal of a Noetherian local ring; neither
-restriction is used, and `x ∉ 𝔪` makes `𝔭 + (x) = ⊤`, which has no minimal primes. -/
-@[stacks 0CN5 "Stated over an arbitrary Noetherian ring for an arbitrary `x`: the source's \
-  locality is unused, and `x ∈ 𝔪` is implied to the extent it matters by `𝔮` being a minimal \
-  prime over `𝔭 + (x)`."]
-public theorem _root_.exists_mem_associatedPrimes_quotSMulTop_pow_of_mem_minimalPrimes {R : Type*}
+/-- Let `M` be a finite module over a Noetherian ring, `𝔭` an associated prime of `M`, and `𝔮` a
+minimal prime over `𝔭 + (x)`. Then `𝔮` is an associated prime of `M ⧸ xⁿM` for some `n ≥ 1`. -/
+@[stacks 0CN5]
+theorem _root_.exists_mem_associatedPrimes_quotSMulTop_pow_of_mem_minimalPrimes {R : Type*}
     [CommRing R] [IsNoetherianRing R] {M : Type*} [AddCommGroup M] [Module R M]
     [Module.Finite R M] (x : R) {p q : Ideal R} (hp : p ∈ associatedPrimes R M)
     (hq : q ∈ (p + Ideal.span {x}).minimalPrimes) :
@@ -121,7 +111,3 @@ public theorem _root_.exists_mem_associatedPrimes_quotSMulTop_pow_of_mem_minimal
     exact Submodule.smul_mem_pointwise_smul m (x ^ n) ⊤ Submodule.mem_top
 
 end DCAG.AssociatedPrimes.PowerQuotient
-
-@[expose] public section
-
-end

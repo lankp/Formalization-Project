@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/UnboundedComplexes/TruncGEResolutions.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.Algebra.Category.Grp.AB
 import Preliminaries.MoreOnAlgebra.HomologyColimit
 public import Mathlib.Algebra.Homology.CochainComplexOpposite
@@ -60,14 +62,23 @@ public import Preliminaries.Categories.Localization.LeftDerivedByResolutions
 public import Preliminaries.HomologicalAlgebra.FilteredComplex.CanonicalTruncation
 import Preliminaries.Tags.EgaSgaAttribute
 public import Preliminaries.DerivedCategories.DerivedCategory.UnboundedComplexes.TruncLEResolutions
+import Preliminaries.DerivedCategories.ChainComplexAsCochainComplex
 
 /-!
-# Resolving the truncations `τ_{≥ -n}` of an unbounded complex compatibly
+# Compatible right resolutions of the truncations of a complex
 
-Replacing the terms of a complex by isomorphic objects, the duality between cochain complexes of
-`A` and of `Aᵒᵖ` used to dualise the ladder of `CochainComplex.exists_sequence_quasiIso_truncLE`,
-and the dual ladder of resolutions of the canonical truncations `τ_{≥ -n} K` (Stacks 070F,
-`CochainComplex.exists_sequence_quasiIso_truncGE`).
+Let `P` be a class of objects of an abelian category such that every object embeds in an object of
+`P`. The truncations `τ_{≥ -n} K` of a complex have compatible right resolutions with terms in `P`,
+whose transition morphisms are split epimorphisms in each degree. This is dual to
+`CochainComplex.exists_sequence_quasiIso_truncLE`.
+
+## Main results
+
+* `CochainComplex.exists_sequence_quasiIso_truncGE`: the sequence of resolutions.
+
+## References
+
+* [Stacks Project, Tag 070F](https://stacks.math.columbia.edu/tag/070F)
 -/
 
 @[expose] public section
@@ -86,8 +97,7 @@ open Opposite ComplexShape HomologicalComplex
 
 variable {ι : Type*} {c : ComplexShape ι} {A : Type u} [Category.{v} A] [HasZeroMorphisms A]
 
-/-- The complex with terms `Y i` obtained from `K` by conjugating the differentials by a
-family of isomorphisms `K.X i ≅ Y i`. -/
+/-- The complex with terms `Y i` obtained from `K` along isomorphisms `K.X i ≅ Y i`. -/
 private noncomputable def replaceTerms (K : HomologicalComplex A c) (Y : ι → A)
     (e : ∀ i, K.X i ≅ Y i) : HomologicalComplex A c where
   X := Y
@@ -102,7 +112,7 @@ private lemma replaceTerms_X (K : HomologicalComplex A c) (Y : ι → A) (e : �
 
 attribute [local simp] replaceTerms_X
 
-/-- The isomorphism between `K` and `replaceTerms K Y e`. -/
+/-- The isomorphism of `K` with `replaceTerms K Y e`. -/
 private noncomputable def replaceTermsIso (K : HomologicalComplex A c) (Y : ι → A)
     (e : ∀ i, K.X i ≅ Y i) : K ≅ replaceTerms K Y e where
   hom := { f := fun i ↦ (e i).hom, comm' := fun i j _ ↦ by simp [replaceTerms] }
@@ -118,7 +128,7 @@ private lemma replaceTermsIso_inv_f (K : HomologicalComplex A c) (Y : ι → A)
 
 end ReplaceTerms
 
-/-! ### The dual: resolving the truncations `τ_{≥ -n} K` compatibly -/
+/-! ### Duality -/
 
 section TruncGE
 
@@ -143,13 +153,15 @@ private lemma biprodUnopIso_inv_unop_inl (X Y : Aᵒᵖ) :
   ext <;> simp [biprodUnopIso, ← unop_comp]
 
 omit [Abelian A] in
-/-- The isomorphism closure of `P.op` contains a zero object as soon as `P` does. -/
+/-- The objects of `Aᵒᵖ` isomorphic to the opposite of an object of `P` include a zero object if `P`
+does. -/
 private lemma containsZero_op_isoClosure (P : ObjectProperty A) [P.ContainsZero] :
     (P.op.isoClosure).ContainsZero := by
   obtain ⟨Z, hZ, hPZ⟩ := P.exists_prop_of_containsZero
   exact ⟨op Z, hZ.op, P.op.le_isoClosure _ hPZ⟩
 
-/-- The isomorphism closure of `P.op` is closed under binary biproducts as soon as `P` is. -/
+/-- The objects of `Aᵒᵖ` isomorphic to the opposite of an object of `P` are closed under binary
+direct sums if `P` is. -/
 private lemma biprod_op_isoClosure (P : ObjectProperty A)
     (hprod : ∀ X Y : A, P X → P Y → P (X ⊞ Y)) (X Y : Aᵒᵖ)
     (hX : P.op.isoClosure X) (hY : P.op.isoClosure Y) : P.op.isoClosure (X ⊞ Y) := by
@@ -159,8 +171,8 @@ private lemma biprod_op_isoClosure (P : ObjectProperty A)
     ⟨biprod.mapIso εX εY ≪≫ (biprodUnopIso X' Y').op.symm⟩⟩
 
 omit [Abelian A] in
-/-- Every object of `Aᵒᵖ` is a quotient of an object satisfying the isomorphism closure of
-`P.op`, as soon as every object of `A` is a subobject of an object satisfying `P`. -/
+/-- If every object of `A` embeds in an object of `P`, then every object of `Aᵒᵖ` is a quotient of
+the opposite of one. -/
 private lemma exists_epi_op_isoClosure (P : ObjectProperty A)
     (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (i : X ⟶ Y), Mono i) (X : Aᵒᵖ) :
     ∃ (Y : Aᵒᵖ) (_ : P.op.isoClosure Y) (p : Y ⟶ X), Epi p := by
@@ -177,8 +189,7 @@ private noncomputable abbrev opCCMap {K L : CochainComplex A ℤ} (φ : K ⟶ L)
 /-- The chain complex of `A` opposite to a cochain complex `Q` of `Aᵒᵖ`. -/
 private noncomputable abbrev unopCC (Q : CochainComplex Aᵒᵖ ℤ) : ChainComplex A ℤ := Q.unop
 
-/-- The morphism of chain complexes of `A` opposite to a morphism `φ` of cochain complexes
-of `Aᵒᵖ`. -/
+/-- The morphism of chain complexes of `A` opposite to `φ`. -/
 private noncomputable abbrev unopCCMap {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') :
     unopCC Q' ⟶ unopCC Q := (unopFunctor A (ComplexShape.up ℤ)).map φ.op
 
@@ -195,8 +206,7 @@ private noncomputable abbrev opCxMap {K L : CochainComplex A ℤ} (φ : K ⟶ L)
 private noncomputable abbrev unopCx (Q : CochainComplex Aᵒᵖ ℤ) : CochainComplex A ℤ :=
   (unopCC Q).restriction embeddingUpIntDownInt
 
-/-- The morphism of cochain complexes of `A` opposite to a morphism `φ` of cochain complexes
-of `Aᵒᵖ`. -/
+/-- The morphism of cochain complexes of `A` opposite to `φ`. -/
 private noncomputable abbrev unopCxMap {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') :
     unopCx Q' ⟶ unopCx Q := restrictionMap (unopCCMap φ) embeddingUpIntDownInt
 
@@ -206,44 +216,14 @@ private lemma unopCxMap_f {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') (n
 private lemma unopCxMap_comp {Q Q' Q'' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') (ψ : Q' ⟶ Q'') :
     unopCxMap (φ ≫ ψ) = unopCxMap ψ ≫ unopCxMap φ := rfl
 
-/-- The comparison isomorphisms of a restriction of complexes are natural. -/
-private lemma restrictionXIso_hom_naturality {ι ι' : Type*} {c : ComplexShape ι}
-    {c' : ComplexShape ι'} {C : Type*} [Category C] [HasZeroMorphisms C]
-    {K L : HomologicalComplex C c'} (φ : K ⟶ L) (e : c.Embedding c') [e.IsRelIff]
-    {i : ι} {i' : ι'} (h : e.f i = i') :
-    (K.restrictionXIso e h).hom ≫ φ.f i' =
-      (restrictionMap φ e).f i ≫ (L.restrictionXIso e h).hom := by
-  subst h
-  rw [show (K.restrictionXIso e (rfl : e.f i = e.f i)).hom = 𝟙 _ from rfl,
-    show (L.restrictionXIso e (rfl : e.f i = e.f i)).hom = 𝟙 _ from rfl]
-  exact (Category.id_comp _).trans (Category.comp_id _).symm
-
-/-- A morphism of complexes is a quasi-isomorphism in a degree `j'` in the image of an embedding
-`e` of complex shapes if and only if its restriction along `e` is one in the corresponding
-degree, provided the neighbouring degrees correspond as well. -/
-private lemma quasiIsoAt_restrictionMap_iff {ι ι' : Type*} {c : ComplexShape ι}
-    {c' : ComplexShape ι'} {C : Type*} [Category C] [Abelian C]
-    {K L : HomologicalComplex C c'} (φ : K ⟶ L) (e : c.Embedding c') [e.IsRelIff]
-    (i j k : ι) {i' j' k' : ι'} (hi : c.prev j = i) (hk : c.next j = k)
-    (hi' : e.f i = i') (hj' : e.f j = j') (hk' : e.f k = k')
-    (hi'' : c'.prev j' = i') (hk'' : c'.next j' = k') :
-    QuasiIsoAt (restrictionMap φ e) j ↔ QuasiIsoAt φ j' := by
-  rw [quasiIsoAt_iff' _ i j k hi hk, quasiIsoAt_iff' φ i' j' k' hi'' hk'']
-  exact ShortComplex.quasiIso_iff_of_arrow_mk_iso _ _
-    (Arrow.isoMk (restriction.sc'Iso K e i j k hi' hj' hk' hi'' hk'')
-      (restriction.sc'Iso L e i j k hi' hj' hk' hi'' hk'')
-      (by
-        ext
-        · exact restrictionXIso_hom_naturality φ e hi'
-        · exact restrictionXIso_hom_naturality φ e hj'
-        · exact restrictionXIso_hom_naturality φ e hk'))
-
-/-- Quasi-isomorphisms are reflected by passing to the opposite cochain complexes. -/
+/-- A morphism of complexes of `Aᵒᵖ` is a quasi-isomorphism in degree `-i` if and only if its
+opposite is one in degree `i`. -/
 private lemma quasiIsoAt_unopCxMap_iff {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') (i : ℤ) :
     QuasiIsoAt (unopCxMap φ) i ↔ QuasiIsoAt φ (-i) :=
-  (quasiIsoAt_restrictionMap_iff (unopCCMap φ) embeddingUpIntDownInt (i - 1) i (i + 1)
-    (by simp) (by simp) (i' := -i + 1) (j' := -i) (k' := -i - 1) (by simp; omega) (by simp)
-    (by simp; omega) (by simp) (by simp)).trans (quasiIsoAt_unopFunctor_map_iff φ (-i))
+  (DCAG.ChainComplex.quasiIsoAt_restrictionMap_iff (unopCCMap φ) embeddingUpIntDownInt
+    (i - 1) i (i + 1)
+    (by simp) (by simp) (i' := -i + 1) (j' := -i) (k' := -i - 1) (by simp; lia) (by simp)
+    (by simp; lia) (by simp) (by simp)).trans (quasiIsoAt_unopFunctor_map_iff φ (-i))
 
 private lemma quasiIso_unopCxMap {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') [QuasiIso φ] :
     QuasiIso (unopCxMap φ) := by
@@ -261,7 +241,7 @@ private lemma isStrictlyGE_unopCx (Q : CochainComplex Aᵒᵖ ℤ) (n : ℤ) [Q.
     (unopCx Q).IsStrictlyGE (-n) := by
   rw [CochainComplex.isStrictlyGE_iff]
   intro i hi
-  exact (Q.isZero_of_isStrictlyLE n (-i) (by omega)).unop
+  exact (Q.isZero_of_isStrictlyLE n (-i) (by lia)).unop
 
 /-- Two comparison isomorphisms of the terms of a complex are compatible with the
 differentials. -/
@@ -272,8 +252,7 @@ private lemma XIsoOfEq_hom_comp_d {B : Type*} [Category B] [HasZeroMorphisms B] 
   subst hj
   simp
 
-/-- Passing twice to the opposite cochain complex returns the complex itself, up to the
-reindexing `i ↦ - -i`. -/
+/-- A complex is isomorphic to its double opposite. -/
 private noncomputable def doubleOpIso (M : CochainComplex A ℤ) : M ≅ unopCx (opCx M) :=
   Hom.isoOfComponents (fun i ↦ M.XIsoOfEq (neg_neg i).symm)
     (fun i j _ ↦ XIsoOfEq_hom_comp_d M (neg_neg i).symm (neg_neg j).symm)
@@ -287,7 +266,7 @@ private lemma isStrictlyLE_opCx (M : CochainComplex A ℤ) (b : ℤ) [M.IsStrict
     (opCx M).IsStrictlyLE b := by
   rw [CochainComplex.isStrictlyLE_iff]
   intro i hi
-  exact (M.isZero_of_isStrictlyGE (-b) (-i) (by omega)).op
+  exact (M.isZero_of_isStrictlyGE (-b) (-i) (by lia)).op
 
 private lemma epi_unopCxMap_f {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q') (i : ℤ)
     (h : Mono (φ.f (-i))) : Epi ((unopCxMap φ).f i) := by
@@ -295,15 +274,15 @@ private lemma epi_unopCxMap_f {Q Q' : CochainComplex Aᵒᵖ ℤ} (φ : Q ⟶ Q'
   exact unop_epi_of_mono _
 
 omit [Abelian A] in
-/-- If an object of `Aᵒᵖ` is isomorphic to the opposite of an object satisfying `P`, then its
-opposite is isomorphic to an object satisfying `P`. -/
+/-- An object of `Aᵒᵖ` isomorphic to the opposite of an object of `P` is opposite to an object
+isomorphic to one of `P`. -/
 private lemma isoClosure_unop_of_op_isoClosure (P : ObjectProperty A) {X : Aᵒᵖ}
     (hX : P.op.isoClosure X) : P.isoClosure X.unop := by
   obtain ⟨Y, hY, ⟨e⟩⟩ := hX
   exact ⟨Y.unop, hY, ⟨e.symm.unop⟩⟩
 
-/-- The factorisation of a morphism to a complex which is strictly `≥ a` through the canonical
-truncation `M ⟶ M.truncGE a`; this is the universal property of `CochainComplex.πTruncGE`. -/
+/-- The factorization of a morphism to a complex zero in degrees `< a` through the truncation
+`M ⟶ τ_{≥ a} M`. -/
 private noncomputable def descTruncGE {B : Type*} [Category B] [Abelian B]
     {M N : CochainComplex B ℤ} (u : M ⟶ N) (a : ℤ) [N.IsStrictlyGE a] : M.truncGE a ⟶ N :=
   CochainComplex.truncGEMap u a ≫ inv (N.πTruncGE a)
@@ -315,9 +294,7 @@ private lemma πTruncGE_comp_descTruncGE {B : Type*} [Category B] [Abelian B]
     ← Category.assoc, CochainComplex.πTruncGE_naturality, Category.assoc, IsIso.hom_inv_id,
     Category.comp_id]
 
-/-- The dual of a canonical truncation is a canonical truncation: the complex opposite to
-`τ_{≤ n}` of the opposite complex is `τ_{≥ -n}`, compatibly with the canonical morphisms out
-of `K`. -/
+/-- The truncation `τ_{≥ -n} K` is opposite to the truncation `τ_{≤ n}` of the opposite of `K`. -/
 private lemma exists_truncGE_iso (K : CochainComplex A ℤ) (n : ℤ) :
     ∃ ε : K.truncGE (-n) ≅ unopCx ((opCx K).truncLE n),
       K.πTruncGE (-n) ≫ ε.hom = (doubleOpIso K).hom ≫ unopCxMap ((opCx K).ιTruncLE n) := by
@@ -352,118 +329,85 @@ private lemma exists_truncGE_iso (K : CochainComplex A ℤ) (n : ℤ) :
 
 end Duality
 
-/-- The ladder of Stacks 070F, with the terms of its complexes and the kernels of its
-transition maps only known to be isomorphic to objects satisfying `P`. -/
-private lemma exists_ladder_isoClosure (P : ObjectProperty A) [P.ContainsZero]
+/-! ### The resolutions -/
+
+/-- A compatible sequence of right resolutions `f n : τ_{≥ -n} K ⟶ I n` with terms in `P`, with
+transition morphisms that are split epimorphisms in each degree with kernel in `P`. -/
+private structure IsResolution (P : ObjectProperty A) (K : CochainComplex A ℤ)
+    (I : ℕ → CochainComplex A ℤ) (f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n)
+    (g : ∀ n : ℕ, I (n + 1) ⟶ I n) : Prop where
+  quasiIso (n : ℕ) : QuasiIso (f n)
+  mono (n : ℕ) (i : ℤ) : Mono ((f n).f i)
+  isStrictlyGE (n : ℕ) : (I n).IsStrictlyGE (-(n : ℤ))
+  prop (n : ℕ) (i : ℤ) : P ((I n).X i)
+  split (n : ℕ) (i : ℤ) : ∃ (C : A) (_ : P C) (e : (I (n + 1)).X i ≅ (I n).X i ⊞ C),
+    e.inv ≫ (g n).f i = biprod.fst
+  comm (n : ℕ) : K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ f (n + 1) ≫ g n = K.πTruncGE (-(n : ℤ)) ≫ f n
+
+private lemma exists_isResolution_isoClosure (P : ObjectProperty A) [P.ContainsZero]
     (hprod : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
     (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (i : X ⟶ Y), Mono i) (K : CochainComplex A ℤ) :
-    ∃ (I : ℕ → CochainComplex A ℤ) (f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n)
-      (g : ∀ n : ℕ, I (n + 1) ⟶ I n),
-      (∀ n, QuasiIso (f n)) ∧ (∀ (n : ℕ) (i : ℤ), Mono ((f n).f i)) ∧
-        (∀ n : ℕ, (I n).IsStrictlyGE (-(n : ℤ))) ∧
-        (∀ (n : ℕ) (i : ℤ), P.isoClosure ((I n).X i)) ∧
-        (∀ (n : ℕ) (i : ℤ), ∃ (C : A) (_ : P.isoClosure C)
-          (e : (I (n + 1)).X i ≅ (I n).X i ⊞ C), e.inv ≫ (g n).f i = biprod.fst) ∧
-        (∀ n : ℕ, K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ f (n + 1) ≫ g n
-          = K.πTruncGE (-(n : ℤ)) ≫ f n) := by
-  have hZ := containsZero_op_isoClosure P
-  obtain ⟨Q, F, G, hQ1, hQ2, hQ3, hQ4, hQ5, hQ6⟩ :=
+    ∃ I f g, IsResolution P.isoClosure K I f g := by
+  have := containsZero_op_isoClosure P
+  obtain ⟨Q, F, G, hF, hepi, hQ, hQP, hsplit, hcomm⟩ :=
     CochainComplex.exists_sequence_quasiIso_truncLE P.op.isoClosure
       (biprod_op_isoClosure P hprod) (exists_epi_op_isoClosure P hP) (opCx K)
   choose ε hε using fun n : ℕ ↦ exists_truncGE_iso K (n : ℤ)
-  have key : ∀ m : ℕ, K.πTruncGE (-(m : ℤ)) ≫ (ε m).hom ≫ unopCxMap (F m)
-      = (doubleOpIso K).hom ≫ unopCxMap (F m ≫ (opCx K).ιTruncLE (m : ℤ)) := fun m ↦ by
+  have key (m : ℕ) : K.πTruncGE (-(m : ℤ)) ≫ (ε m).hom ≫ unopCxMap (F m) =
+      (doubleOpIso K).hom ≫ unopCxMap (F m ≫ (opCx K).ιTruncLE (m : ℤ)) := by
     rw [← Category.assoc, hε m, unopCxMap_comp, Category.assoc]
-  refine ⟨fun n ↦ unopCx (Q n), fun n ↦ (ε n).hom ≫ unopCxMap (F n),
-    fun n ↦ unopCxMap (G n), fun n ↦ ?_, fun n i ↦ ?_, fun n ↦ ?_, fun n i ↦ ?_,
-    fun n i ↦ ?_, fun n ↦ ?_⟩
-  · have := hQ1 n
+  refine ⟨fun n ↦ unopCx (Q n), fun n ↦ (ε n).hom ≫ unopCxMap (F n), fun n ↦ unopCxMap (G n),
+    fun n ↦ ?_, fun n i ↦ ?_, fun n ↦ ?_, fun n i ↦ ?_, fun n i ↦ ?_, fun n ↦ ?_⟩
+  · have := hF n
     have : QuasiIso (unopCxMap (F n)) := quasiIso_unopCxMap _
     infer_instance
-  · rw [comp_f]
-    have : IsIso (ε n).hom := inferInstance
-    have := mono_unopCxMap_f (F n) i (hQ2 n (-i))
-    infer_instance
-  · have := hQ3 n
-    exact isStrictlyGE_unopCx (Q n) (n : ℤ)
-  · exact isoClosure_unop_of_op_isoClosure P (hQ4 n (-i))
-  · obtain ⟨C, hC, e', he'⟩ := hQ5 n (-i)
-    refine ⟨C.unop, isoClosure_unop_of_op_isoClosure P hC,
-      e'.symm.unop ≪≫ biprodUnopIso ((Q n).X (-i)) C, ?_⟩
-    change ((biprodUnopIso ((Q n).X (-i)) C).inv ≫ e'.hom.unop) ≫ ((G n).f (-i)).unop
-      = biprod.fst
-    rw [Category.assoc, ← unop_comp, he']
-    exact biprodUnopIso_inv_unop_inl _ _
-  · have e1 : K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ ((ε (n + 1)).hom ≫ unopCxMap (F (n + 1)))
-        ≫ unopCxMap (G n)
-        = ((doubleOpIso K).hom ≫ unopCxMap (F (n + 1) ≫ (opCx K).ιTruncLE ((n + 1 : ℕ) : ℤ)))
-          ≫ unopCxMap (G n) := by
-      rw [← key (n + 1)]
-      simp only [Category.assoc]
-    rw [e1, Category.assoc, ← unopCxMap_comp, hQ6 n, key n]
-
-/-- Passage from the isomorphism closure of `P` to `P` itself: each term of each complex of the
-ladder is replaced by an isomorphic object satisfying `P`. -/
-private lemma exists_ladder_of_isoClosure (P : ObjectProperty A) (K : CochainComplex A ℤ)
-    (I : ℕ → CochainComplex A ℤ) (f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n)
-    (g : ∀ n : ℕ, I (n + 1) ⟶ I n) (hqi : ∀ n, QuasiIso (f n))
-    (hmono : ∀ (n : ℕ) (i : ℤ), Mono ((f n).f i))
-    (hGE : ∀ n : ℕ, (I n).IsStrictlyGE (-(n : ℤ)))
-    (hterm : ∀ (n : ℕ) (i : ℤ), P.isoClosure ((I n).X i))
-    (hker : ∀ (n : ℕ) (i : ℤ), ∃ (C : A) (_ : P.isoClosure C)
-      (e : (I (n + 1)).X i ≅ (I n).X i ⊞ C), e.inv ≫ (g n).f i = biprod.fst)
-    (hcomm : ∀ n : ℕ, K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ f (n + 1) ≫ g n
-      = K.πTruncGE (-(n : ℤ)) ≫ f n) :
-    ∃ (I : ℕ → CochainComplex A ℤ) (f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n)
-      (g : ∀ n : ℕ, I (n + 1) ⟶ I n),
-      (∀ n, QuasiIso (f n)) ∧ (∀ (n : ℕ) (i : ℤ), Mono ((f n).f i)) ∧
-        (∀ n : ℕ, (I n).IsStrictlyGE (-(n : ℤ))) ∧ (∀ (n : ℕ) (i : ℤ), P ((I n).X i)) ∧
-        (∀ (n : ℕ) (i : ℤ), ∃ (C : A) (_ : P C) (e : (I (n + 1)).X i ≅ (I n).X i ⊞ C),
-          e.inv ≫ (g n).f i = biprod.fst) ∧
-        (∀ n : ℕ, K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ f (n + 1) ≫ g n
-          = K.πTruncGE (-(n : ℤ)) ≫ f n) := by
-  choose Z hZ he using hterm
-  set e : ∀ (n : ℕ) (i : ℤ), (I n).X i ≅ Z n i := fun n i ↦ (he n i).some with hedef
-  -- the replacements of the complexes `I n` and the isomorphisms with them
-  set I' : ℕ → CochainComplex A ℤ := fun n ↦ replaceTerms (I n) (Z n) (e n) with hI'
-  set ρ : ∀ n : ℕ, I n ≅ I' n := fun n ↦ replaceTermsIso (I n) (Z n) (e n) with hρ
-  have hρf : ∀ (n : ℕ) (i : ℤ), (ρ n).hom.f i = (e n i).hom := fun n i ↦ rfl
-  have hρinv : ∀ (n : ℕ) (i : ℤ), (ρ n).inv.f i = (e n i).inv := fun n i ↦ rfl
-  refine ⟨I', fun n ↦ f n ≫ (ρ n).hom, fun n ↦ (ρ (n + 1)).inv ≫ g n ≫ (ρ n).hom,
-    fun n ↦ ?_, fun n i ↦ ?_, fun n ↦ ?_, fun n i ↦ hZ n i, fun n i ↦ ?_, fun n ↦ ?_⟩
-  · have := hqi n
-    infer_instance
-  · have := hmono n i
+  · have := mono_unopCxMap_f (F n) i (hepi n (-i))
     rw [comp_f]
     infer_instance
-  · have := hGE n
+  · have := hQ n
+    exact isStrictlyGE_unopCx (Q n) n
+  · exact isoClosure_unop_of_op_isoClosure P (hQP n (-i))
+  · obtain ⟨C, hC, e, he⟩ := hsplit n (-i)
+    refine ⟨C.unop, isoClosure_unop_of_op_isoClosure P hC,
+      e.symm.unop ≪≫ biprodUnopIso ((Q n).X (-i)) C, ?_⟩
+    exact (Category.assoc _ _ _).trans (congr(_ ≫ ($he).unop).trans
+      (biprodUnopIso_inv_unop_inl _ _))
+  · refine (Category.assoc _ _ _).symm.trans ?_
+    rw [key, Category.assoc, ← unopCxMap_comp, hcomm n, key]
+
+/-- Resolutions with terms isomorphic to objects of `P` can be replaced by resolutions with terms in
+`P`. -/
+private lemma IsResolution.of_isoClosure {P : ObjectProperty A} {K : CochainComplex A ℤ}
+    {I : ℕ → CochainComplex A ℤ} {f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n}
+    {g : ∀ n : ℕ, I (n + 1) ⟶ I n} (h : IsResolution P.isoClosure K I f g) :
+    ∃ I f g, IsResolution P K I f g := by
+  choose Z hZ he using h.prop
+  let e (n : ℕ) (i : ℤ) : (I n).X i ≅ Z n i := (he n i).some
+  let ρ (n : ℕ) := replaceTermsIso (I n) (Z n) (e n)
+  refine ⟨fun n ↦ replaceTerms (I n) (Z n) (e n), fun n ↦ f n ≫ (ρ n).hom,
+    fun n ↦ (ρ (n + 1)).inv ≫ g n ≫ (ρ n).hom, fun n ↦ ?_, fun n i ↦ ?_, fun n ↦ ?_, hZ,
+    fun n i ↦ ?_, fun n ↦ ?_⟩
+  · have := h.quasiIso n
+    infer_instance
+  · have := h.mono n i
+    rw [comp_f]
+    infer_instance
+  · have := h.isStrictlyGE n
     exact CochainComplex.isStrictlyGE_of_iso (ρ n) _
-  · obtain ⟨C, hC, ε, hε⟩ := hker n i
-    obtain ⟨C', hC', ⟨δ⟩⟩ := hC
-    change ∃ (D : A) (_ : P D) (ee : Z (n + 1) i ≅ Z n i ⊞ D),
-      ee.inv ≫ ((ρ (n + 1)).inv ≫ g n ≫ (ρ n).hom).f i = biprod.fst
+  · obtain ⟨C, ⟨C', hC', ⟨δ⟩⟩, ε, hε⟩ := h.split n i
     refine ⟨C', hC', (e (n + 1) i).symm ≪≫ ε ≪≫ biprod.mapIso (e n i) δ, ?_⟩
     change ((biprod.map (e n i).inv δ.inv ≫ ε.inv) ≫ (e (n + 1) i).hom) ≫
-        (e (n + 1) i).inv ≫ (g n).f i ≫ (e n i).hom = biprod.fst
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← Category.assoc ε.inv, hε, biprod.map_fst_assoc]
-    simp
-  · change K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ (f (n + 1) ≫ (ρ (n + 1)).hom) ≫
-      ((ρ (n + 1)).inv ≫ g n ≫ (ρ n).hom) = K.πTruncGE (-(n : ℤ)) ≫ f n ≫ (ρ n).hom
-    simp only [Category.assoc, Iso.hom_inv_id_assoc]
-    rw [← Category.assoc (f (n + 1)) (g n), ← Category.assoc (K.πTruncGE _) (f (n + 1) ≫ g n),
-      hcomm n, Category.assoc]
+      (e (n + 1) i).inv ≫ (g n).f i ≫ (e n i).hom = biprod.fst
+    simp [reassoc_of% hε]
+  · simpa using congr($(h.comm n) ≫ (ρ n).hom)
 
-/-- **Stacks 070F.** Let `A` be an abelian category and let `P` be a class of objects of `A`
-which contains a zero object, is closed under finite products, and is such that every object of
-`A` is a subobject of an object satisfying `P`. Let `K` be a cochain complex. Then there are
-complexes `I n`, quasi-isomorphisms `f n : τ_{≥ -n} K ⟶ I n` and morphisms
-`g n : I (n + 1) ⟶ I n` forming a commutative ladder under the canonical truncations of `K`,
-such that (1) each `f n` is degreewise monomorphic, (2) each `I n` is bounded below with all
-terms satisfying `P`, and (3) each `g n` is degreewise a split surjection whose kernel satisfies
-`P`. This is the dual of Stacks 06XX. -/
+/-- Let `P` be a class of objects that contains a zero object, is closed under binary direct sums,
+and is such that every object of `A` embeds in one of its members. For every complex `K` there are
+quasi-isomorphisms `f n : τ_{≥ -n} K ⟶ I n` and compatible morphisms `g n : I (n + 1) ⟶ I n`. The
+morphisms `f n` are monomorphisms in each degree, `I n` has terms in `P` and is zero in degrees
+`< -n`, and `g n` is in each degree a split epimorphism with kernel in `P`. -/
 @[stacks 070F]
-public theorem exists_sequence_quasiIso_truncGE (P : ObjectProperty A) [P.ContainsZero]
+theorem exists_sequence_quasiIso_truncGE (P : ObjectProperty A) [P.ContainsZero]
     (hprod : ∀ X Y : A, P X → P Y → P (X ⊞ Y))
     (hP : ∀ X : A, ∃ (Y : A) (_ : P Y) (i : X ⟶ Y), Mono i) (K : CochainComplex A ℤ) :
     ∃ (I : ℕ → CochainComplex A ℤ) (f : ∀ n : ℕ, K.truncGE (-(n : ℤ)) ⟶ I n)
@@ -474,8 +418,9 @@ public theorem exists_sequence_quasiIso_truncGE (P : ObjectProperty A) [P.Contai
           e.inv ≫ (g n).f i = biprod.fst) ∧
         (∀ n : ℕ, K.πTruncGE (-((n + 1 : ℕ) : ℤ)) ≫ f (n + 1) ≫ g n
           = K.πTruncGE (-(n : ℤ)) ≫ f n) := by
-  obtain ⟨I, f, g, h1, h2, h3, h4, h5, h6⟩ := exists_ladder_isoClosure P hprod hP K
-  exact exists_ladder_of_isoClosure P K I f g h1 h2 h3 h4 h5 h6
+  obtain ⟨_, _, _, h⟩ := exists_isResolution_isoClosure P hprod hP K
+  obtain ⟨I, f, g, h⟩ := h.of_isoClosure
+  exact ⟨I, f, g, h.quasiIso, h.mono, h.isStrictlyGE, h.prop, h.split, h.comm⟩
 
 end TruncGE
 

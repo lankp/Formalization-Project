@@ -2,14 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/Degree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Varieties.EulerChar.EulerCharacteristic
-public import Preliminaries.SheavesOfModules.Invertible
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.LocallyFree
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Varieties.EulerChar.EulerCharacteristic
 
 /-!
 # Degree of a locally free sheaf on a proper curve
@@ -20,54 +21,18 @@ characteristic of the structure sheaf. For an invertible sheaf the rank is one.
 
 ## Main definitions
 
-* `AlgebraicGeometry.curveDegree` is the degree of a finite locally free sheaf of constant
-  rank.
-* `AlgebraicGeometry.invertibleCurveDegree` is the degree of an invertible sheaf.
+The elided prefix is `AlgebraicGeometry`.
+
+* `curveDegree`: the degree of a finite locally free sheaf of constant rank.
+* `invertibleCurveDegree`: the degree of an invertible sheaf.
 
 ## Main results
 
-* `AlgebraicGeometry.curveDegree_eq_eulerCharacteristic_sub` identifies the degree with the
-  difference of Euler characteristics when coherence instances are available.
-* `AlgebraicGeometry.invertibleCurveDegree_eq_curveDegree` identifies the invertible
-  specialization with the degree at rank one whenever the locally free rank-one instance is
-  available.
-* `AlgebraicGeometry.invertibleCurveDegree_eq_eulerCharacteristic_sub` gives the
-  Euler-characteristic formula for an invertible sheaf.
-
-## Implementation notes
-
-The alternating sum is written directly in the definition, rather than requiring a coherence
-instance in its signature. Properness over a field makes the structure sheaf and finite locally
-free sheaves coherent; the comparison with `AlgebraicGeometry.eulerCharacteristic` is
-definitionally true once these instances are supplied. This keeps the degree available to
-statements about locally free sheaves without adding a coherence hypothesis.
-
-The rank is an explicit argument so that later additivity and pullback statements can use the
-same degree function at their respective ranks. The invertible case fixes that rank to one, but
-takes invertibility rather than local freeness of rank one as its hypothesis, so the two degrees
-are separate definitions and `invertibleCurveDegree_eq_curveDegree` compares them where both
-hypotheses hold.
-
-The implication from an invertible sheaf on a scheme to a locally free sheaf of rank one is
-clause (2) of Tag 0B8M, not Tag 01CS — Tag 01CS is the
-*definition* of invertibility — and it is available, as the instance
-`AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_one_of_isInvertible` of
-`library/SchemeTheory/PropertiesOfSchemes/InvertibleClasses/Basic.lean`, at exactly the spelling of
-invertibility used below. Consequently `invertibleCurveDegree_eq_curveDegree` applies to every
-invertible sheaf with no further hypothesis, which is
-`AlgebraicGeometry.invertibleCurveDegree_eq_curveDegree_one` of that same file.
-
-Neither comparison is needed to pass between the two degrees in a statement about Euler
-characteristics: `curveDegree_eq_eulerCharacteristic_sub` and
-`invertibleCurveDegree_eq_eulerCharacteristic_sub` below both hold by `rfl`, so a computation
-that writes every term as an Euler characteristic never has to match the rank index. That is how
-`AlgebraicGeometry.invertibleCurveDegree_tensorSheaf_eq_add_of_devissage` of
-`library/SchemeTheory/Varieties/CurveDegreeTensor/Basic.lean` derives the invertible case of
-Tag 0AYX from the rank-one case of Tag 0AYV.
-
-Invertibility is `AlgebraicGeometry.SheafOfModules.IsInvertible`, the predicate that the
-left-tensor functor of the sheaf is an equivalence, which is also what
-`AlgebraicGeometry.Scheme.Modules.IsAmple` takes.
+* `curveDegree_eq_eulerCharacteristic_sub`: `deg(ℰ) = χ(X, ℰ) - n · χ(X, 𝒪_X)` for `ℰ` of rank `n`.
+* `invertibleCurveDegree_eq_curveDegree`: the degree of an invertible sheaf is its degree as a
+  finite locally free sheaf of rank one.
+* `invertibleCurveDegree_eq_eulerCharacteristic_sub`: `deg(ℒ) = χ(X, ℒ) - χ(X, 𝒪_X)` for `ℒ`
+  invertible.
 
 ## References
 
@@ -82,10 +47,11 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The degree of a finite locally free sheaf of constant rank on a proper scheme of
-dimension at most one over a field. -/
+/-- **[Stacks, Tag 0AYR]** The degree of a finite locally free sheaf `ℰ` of constant rank `n` on a
+proper scheme `X` of dimension at most one over a field: its Euler characteristic minus `n` times
+the Euler characteristic of `𝒪_X`. -/
 @[stacks 0AYR "finite locally free case", stacks 0BRX "the degree formula"]
-public noncomputable def curveDegree (k : Type u) [Field k]
+noncomputable def curveDegree (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (_hdim : topologicalKrullDim X ≤ 1) (E : X.Modules) (rank : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E rank] : ℤ :=
@@ -95,9 +61,9 @@ public noncomputable def curveDegree (k : Type u) [Field k]
       (Module.finrank k
         (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) n) : ℤ))
 
-/-- The defining Euler-characteristic formula for degree when the coherence needed for
-`eulerCharacteristic` is available. -/
-public theorem curveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
+/-- Let `ℰ` be a finite locally free sheaf of constant rank `n` on a proper scheme `X` of dimension
+at most one over a field. If `ℰ` and `𝒪_X` are coherent, then `deg(ℰ) = χ(X, ℰ) - n · χ(X, 𝒪_X)`. -/
+theorem curveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (E : X.Modules) (rank : ℕ)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E rank]
@@ -109,32 +75,31 @@ public theorem curveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
 /-- The degree of an invertible sheaf on a proper scheme of dimension at most one over a
 field: its Euler characteristic minus the Euler characteristic of the structure sheaf. -/
 @[stacks 0AYR "invertible case"]
-public noncomputable def invertibleCurveDegree (k : Type u) [Field k]
+noncomputable def invertibleCurveDegree (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (_hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : ℤ :=
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : ℤ :=
   (∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
     (Module.finrank k (cohomologyOverField k f L n) : ℤ)) -
     (∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
       (Module.finrank k
         (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) n) : ℤ))
 
-/-- The degree of an invertible sheaf agrees with the rank-one specialization of the degree
-of a finite locally free sheaf. -/
-@[simp] public theorem invertibleCurveDegree_eq_curveDegree (k : Type u) [Field k]
+/-- The degree of an invertible sheaf is its degree as a finite locally free sheaf of rank one. -/
+@[simp] theorem invertibleCurveDegree_eq_curveDegree (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1] :
     invertibleCurveDegree k f hdim L = curveDegree k f hdim L 1 := by
   simp [invertibleCurveDegree, curveDegree]
 
-/-- The defining Euler-characteristic formula for the degree of an invertible sheaf when the
-coherence needed for `eulerCharacteristic` is available. -/
-public theorem invertibleCurveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
+/-- Let `ℒ` be an invertible sheaf on a proper scheme `X` of dimension at most one over a field. If
+`ℒ` and `𝒪_X` are coherent, then `deg(ℒ) = χ(X, ℒ) - χ(X, 𝒪_X)`. -/
+theorem invertibleCurveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
     [L.IsCoherent] [(SheafOfModules.unit X.ringCatSheaf).IsCoherent] :
     invertibleCurveDegree k f hdim L =
       eulerCharacteristic k f L -

@@ -9,18 +9,35 @@ public import Mathlib.RingTheory.RegularLocalRing.Defs
 public import Preliminaries.CommutativeAlgebra.KrullDimension.SystemOfParameters.Regular
 public import Preliminaries.CommutativeAlgebra.KummerAlgebra.Defs
 public import SchemeTheory.Divisors.FittingIdeals.Basic
+public import SchemeTheory.Divisors.Meromorphic.FittingIdeals
 public import SchemeTheory.Divisors.StrictNormalCrossings.Defs
 public import SchemeTheory.PropertiesOfSchemes.Regular
 public import SchemeTheory.Schemes.SpecStalk
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChartStalkRings
+import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+import Preliminaries.CommutativeAlgebra.Blowup.Defs
 import Preliminaries.CommutativeAlgebra.NodalChart.Regularity
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.ParameterProduct
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.ParameterTransfer
 import Preliminaries.CommutativeAlgebra.RegularLocalRing.PrimeOfParameter
+import Preliminaries.DerivedCategories.AdjointsForExactFunctors
+import Preliminaries.DerivedCategories.DerivableOfInverts
+import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
+import Preliminaries.DerivedCategories.RightDerivedCoEdge
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
+import Preliminaries.MoreOnAlgebra.Tor.Independence
+import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex
+import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
+import SchemeTheory.Divisors.AssociatedPointPrime.Basic
+import SchemeTheory.Divisors.EffectiveCartierStalk.Stalkwise
 import SchemeTheory.Divisors.EffectiveCartierStalk.VanishingIdealStalk
 import SchemeTheory.Divisors.StrictNormalCrossings.Basic
 import SchemeTheory.Divisors.StrictNormalCrossings.StalkIdeal
+import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+import SchemeTheory.PropertiesOfSchemes.QuasiCoherent.Coherator.Grothendieck
 import SchemeTheory.PropertiesOfSchemes.RegularCharacterization
+import SchemeTheory.Schemes.Pullback.StalkFromSpecStalk
 
 /-!
 # Strict normal crossings divisors on affine schemes

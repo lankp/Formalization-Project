@@ -2,33 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleRestrictModuleVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.CompactSubset.RestrictionUnivLE
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.PushforwardVanishingOnACover
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExactness
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAffineAcyclic
 public import SchemeTheory.EtaleCohomology.CechComparison.SmallEtaleHigherDirectImageVanishing
-
 public import SchemeTheory.EtaleCohomology.FppfEtaleComparison.ModuleHigherVanishing
-
-public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExactness
-public import Preliminaries.MoreOnAlgebra.CompositeCollapse
+public import SchemeTheory.MoreOnGroupoidSchemes.SectionsOnIntersection
 
 /-!
-# The higher direct images along `ε : S_étale ⟶ S_Zar` vanish at quasi-coherent coefficients
+# Higher direct images from the small étale site to the small Zariski site
 
-Let `S` be a scheme of a big étale site and let `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` be the
-morphism of ringed sites of [Stacks, Tag 070R], whose direct image on sheaves of modules is
-`AlgebraicGeometry.SmallEtale.restrictModule`. Then
-
-`R ᵖ ε_*(𝓜) = 0` for every `p > 0`
-
-whenever the `𝒪`-module `𝓜` on the small étale site is **quasi-coherent on the site**. The
-hypothesis cannot be dropped: `ε_*` is *not* exact at arbitrary coefficients.
+Let `ε : (S_étale, 𝒪) ⟶ (S_Zar, 𝒪_S)` be the morphism of ringed sites of a scheme `S`. If `𝓜` is a
+quasi-coherent module on the small étale site, then `Rᵖ ε_* 𝓜 = 0` for `p > 0`.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.isZero_rightDerived_restrictModule`: **the vanishing.**
+* `AlgebraicGeometry.SmallEtale.isZero_rightDerived_restrictModule`: the vanishing.
 
 ## References
 
@@ -43,28 +38,23 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The direct image of sheaves of modules along the structure-sheaf comparison of `ε` is
-additive. -/
-public instance pushforward_structureMap_additive :
+/-- The direct image of sheaves of modules along `ε` is additive. -/
+instance pushforward_structureMap_additive :
     (SheafOfModules.pushforward.{u} (structureMap B S hS)).Additive :=
   DCAG.SheafOfModules.pushforward_additive _
 
-/-- Restriction to the small Zariski site is additive. -/
-public instance restrictModule_additive :
-    (AlgebraicGeometry.SmallEtale.restrictModule B S hS).Additive :=
+/-- The restriction of sheaves of modules to the small Zariski site is additive. -/
+instance restrictModule_additive :
+    (restrictModule B S hS).Additive :=
   DCAG.SheafOfModules.pushforward_additive _
 
-/-- **The higher direct images along `ε : S_étale ⟶ S_Zar` vanish at a module quasi-coherent on
-the site.**  For an `𝒪`-module `𝓜` on the small étale site of `S` which is quasi-coherent on the
-site, `R ᵖ ε_*(𝓜) = 0` for every `p > 0`, where `ε_*` is
-`AlgebraicGeometry.SmallEtale.restrictModule`. -/
-public theorem isZero_rightDerived_restrictModule
+/-- If `𝓜` is a quasi-coherent module on the small étale site of `S`, then `Rᵖ ε_* 𝓜 = 0` for
+`p > 0`. -/
+theorem isZero_rightDerived_restrictModule
     (𝓜 : SheafOfModules.{u} (structureSheaf B S hS)) (h𝓜 : 𝓜.IsQuasicoherentOnSite)
     (p : ℕ) (hp : 0 < p) :
     IsZero (((restrictModule B S hS).rightDerived p).obj 𝓜) := by

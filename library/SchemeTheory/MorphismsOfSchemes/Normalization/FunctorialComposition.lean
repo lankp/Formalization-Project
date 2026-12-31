@@ -2,29 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Normalization/FunctorialComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MorphismsOfSchemes.Normalization.RelativeSmoothBaseChange
 
 /-!
-# The relative normalization is a functor on commutative squares
+# Functoriality of the relative normalization
 
-For a commutative square of quasi-compact quasi-separated morphisms of schemes,
-`AlgebraicGeometry.Scheme.Hom.normalizationMap` is the canonical morphism of their relative
-normalizations. The canonical morphism of two squares stacked vertically is the composite of the
-canonical morphisms of the two squares.
-
-## Main results
-
-* `AlgebraicGeometry.Scheme.Hom.normalizationMap_comp`: the canonical morphism of a vertical
-  composite of squares is the composite of the canonical morphisms.
+* `AlgebraicGeometry.Scheme.Hom.normalizationMap_comp`: the morphism of relative normalizations of a
+  composite of commutative squares is the composite of the morphisms.
 
 ## References
 
 * [Stacks Project, Tag 035J](https://stacks.math.columbia.edu/tag/035J)
-* [Stacks Project, Tag 035E](https://stacks.math.columbia.edu/tag/035E)
 -/
 
 @[expose] public noncomputable section
@@ -37,9 +30,8 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {Y₁ Y₂ Y₃ X₁ X₂ X₃ : Scheme.{u}}
 
-/-- **Functoriality of the canonical morphism of relative normalizations.** Two commutative
-squares stacked vertically compose to a commutative square, and the canonical morphism of the
-composite square is the composite of the canonical morphisms. -/
+/-- The morphism of relative normalizations of a composite of commutative squares is the composite
+of the morphisms. -/
 theorem normalizationMap_comp (f₁ : Y₁ ⟶ X₁) (f₂ : Y₂ ⟶ X₂) (f₃ : Y₃ ⟶ X₃)
     [QuasiCompact f₁] [QuasiSeparated f₁] [QuasiCompact f₂] [QuasiSeparated f₂]
     [QuasiCompact f₃] [QuasiSeparated f₃]

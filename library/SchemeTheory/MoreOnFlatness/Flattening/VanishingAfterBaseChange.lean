@@ -2,39 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/VanishingAfterBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import Mathlib.Algebra.Module.Projective
-public import Mathlib.LinearAlgebra.DirectSum.Finsupp
-public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Ideal.Maps
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Flattening a module map
-
-Let `A` be a commutative ring and let `u : M →ₗ[A] N` be a map of `A`-modules. The base
-changes of `A` along which `u` becomes zero, respectively along which a surjective `u`
-becomes an isomorphism, are cut out by a single ideal of `A`: the base change `A → B` has
-the stated property exactly when the ideal maps to `⊥` in `B`.
+# Base changes on which a linear map is zero or an isomorphism
 
 ## Main results
 
-* `Module.exists_ideal_rTensor_eq_zero_iff_map_eq_bot`: when the target of `u` is projective,
-  an ideal of `A` detects the base changes on which `u` vanishes.
-* `Module.exists_ideal_bijective_rTensor_iff_map_eq_bot`: when `u` is surjective and its
-  source is projective, an ideal of `A` detects the base changes on which `u` becomes an
-  isomorphism.
-
-## Implementation notes
-
-The base change of `u` along `A → B` is `LinearMap.rTensor B u`. A ring map out of the base
-ring is presented as an algebra structure, and the assertion that an ideal has zero image
-under it is expressed by its mapped ideal being `⊥`. An isomorphism of modules is recorded
-by bijectivity of the underlying linear map.
+* `Module.exists_ideal_rTensor_eq_zero_iff_map_eq_bot`: let `u : M → N` be a linear map with `N`
+  projective. There is an ideal `I` of `A` such that `u ⊗ B` is zero if and only if `I B = 0`.
+* `Module.exists_ideal_bijective_rTensor_iff_map_eq_bot`: let `u : M → N` be surjective with `M`
+  projective. There is an ideal `I` of `A` such that `u ⊗ B` is an isomorphism if and only if
+  `I B = 0`.
 
 ## References
 
@@ -48,8 +32,8 @@ namespace Module
 
 universe u v w x
 
-/-- **Stacks Project, Tag 083L.** If the target of a linear map is projective, the base
-changes on which the map vanishes are cut out by an ideal of the base ring. -/
+/-- Let `f : M → N` be a linear map to a projective module.  There is an ideal `I` of `A` such that
+for every `A`-algebra `B` the map `f ⊗ B` is zero if and only if `I B = 0`. -/
 @[stacks 083L]
 theorem exists_ideal_rTensor_eq_zero_iff_map_eq_bot
     {A : Type u} [CommRing A]
@@ -90,9 +74,8 @@ variable (A : Type u) [CommRing A]
 variable (M : Type v) [AddCommGroup M] [Module A M]
 variable (N : Type w) [AddCommGroup N] [Module A N]
 
-/-- **Stacks Project, Tag 05PE.** A surjection from a projective module has a
-flattening ideal: after every base change, the map is an isomorphism exactly
-when the image of this ideal vanishes. -/
+/-- Let `u : M → N` be a surjective linear map from a projective module.  There is an ideal `I` of
+`A` such that for every `A`-algebra `B` the map `u ⊗ B` is bijective if and only if `I B = 0`. -/
 @[stacks 05PE]
 theorem exists_ideal_bijective_rTensor_iff_map_eq_bot
     (u : M →ₗ[A] N) (hu : Function.Surjective u) [Module.Projective A M] :

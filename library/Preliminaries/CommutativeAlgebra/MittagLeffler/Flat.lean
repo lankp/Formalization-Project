@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/MittagLeffler/Flat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -62,8 +62,7 @@ private lemma eq_zero_of_forall_rTensor_proj_eq_zero
     {t : (∀ α, Q α) ⊗[R] M} (ht : ∀ α, (LinearMap.proj α).rTensor M t = 0) : t = 0 := by
   have h : TensorProduct.piRightHom R R M Q (TensorProduct.comm R (∀ α, Q α) M t) = 0 := by
     funext α
-    rw [piRightHom_comm_apply, ht α, map_zero]
-    rfl
+    simp [piRightHom_comm_apply, ht α, map_zero]
   simpa using hinj A Q (h.trans (map_zero _).symm)
 
 /-! ### The infimum of the submodules carrying an element -/
@@ -74,13 +73,13 @@ variable {F : Type v} [AddCommGroup F] [Module R F]
 family. The one-submodule case is `Submodule.ker_mkQ`, the ideal-theoretic analogue
 `Ideal.ker_Pi_Quotient_mk`. -/
 private lemma ker_pi_mkQ {ι : Type*} (N : ι → Submodule R F) :
-    LinearMap.ker (LinearMap.pi fun i => (N i).mkQ) = ⨅ i, N i := by
+    LinearMap.ker (LinearMap.pi fun i ↦ (N i).mkQ) = ⨅ i, N i := by
   simp [LinearMap.ker_pi]
 
 /-- A family of submodules and the product of the quotient maps form an exact sequence
 `⨅ i, N i → F → ∀ i, F ⧸ N i`. The one-submodule case is `LinearMap.exact_subtype_mkQ`. -/
 private lemma exact_subtype_iInf_pi_mkQ {ι : Type*} (N : ι → Submodule R F) :
-    Function.Exact (⨅ i, N i).subtype (LinearMap.pi fun i => (N i).mkQ) := by
+    Function.Exact (⨅ i, N i).subtype (LinearMap.pi fun i ↦ (N i).mkQ) := by
   rw [LinearMap.exact_iff, ker_pi_mkQ, Submodule.range_subtype]
 
 /-- An element of `F ⊗[R] M` carried by a submodule `N` dies in `(F ⧸ N) ⊗[R] M`. -/
@@ -100,8 +99,8 @@ private lemma mem_range_rTensor_subtype_iInf [Module.Flat R M]
     {ι : Type v} {N : ι → Submodule R F} {x : F ⊗[R] M}
     (hN : ∀ i, x ∈ LinearMap.range ((N i).subtype.rTensor M)) :
     x ∈ LinearMap.range ((⨅ i, N i).subtype.rTensor M) := by
-  have hx0 : (LinearMap.pi fun i => (N i).mkQ).rTensor M x = 0 := by
-    refine eq_zero_of_forall_rTensor_proj_eq_zero hinj fun i => ?_
+  have hx0 : (LinearMap.pi fun i ↦ (N i).mkQ).rTensor M x = 0 := by
+    refine eq_zero_of_forall_rTensor_proj_eq_zero hinj fun i ↦ ?_
     rw [← LinearMap.rTensor_comp_apply, LinearMap.proj_pi]
     exact rTensor_mkQ_eq_zero_of_mem_range (hN i)
   obtain ⟨y, hy⟩ := (Module.Flat.rTensor_exact M (exact_subtype_iInf_pi_mkQ N) x).mp hx0
@@ -125,19 +124,10 @@ end
 
 /-! ### The main result -/
 
-/-- Let `R` be a commutative ring, let `M` be a flat Mittag-Leffler `R`-module, let `F` be an
-`R`-module and let `x ∈ F ⊗[R] M`. Then among the submodules `N ⊆ F` with `x ∈ N ⊗[R] M` — that is,
-with `x` in the range of `N ⊗[R] M → F ⊗[R] M` — there is a smallest one, and it is a finite
-`R`-module.
-
-Being Mittag-Leffler is spelled out inline as condition (1) of Proposition 059E: every map
-`f : P → M` from a finitely presented `R`-module dominates and is dominated by a map `g : P → Q`
-into a finitely presented `R`-module, that is `Ker(f ⊗ id_N) = Ker(g ⊗ id_N)` for every
-`R`-module `N`. -/
-@[stacks 0AS6 "Mittag-Leffler is spelled out inline as condition (1) of 059E, as in 059M and 05CQ;
-`x ∈ N ⊗_R M` is membership in the range of `N.subtype.rTensor M`, and `smallest` is `IsLeast`.
-Test data in the universe of `M` and `F`, whence `Small.{v} R`."]
-public theorem _root_.Submodule.exists_fg_isLeast_mem_range_rTensor_subtype_of_mittagLeffler
+/-- **Stacks 0AS6.** Let `M` be a flat Mittag-Leffler module and `x ∈ F ⊗ M`. Among the submodules
+`N` of `F` with `x ∈ N ⊗ M` there is a smallest one, and it is finite. -/
+@[stacks 0AS6]
+theorem _root_.Submodule.exists_fg_isLeast_mem_range_rTensor_subtype_of_mittagLeffler
     {R : Type u} [CommRing R] [Small.{v} R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Flat R M]
     (hML : ∀ (P : Type v) [AddCommGroup P] [Module R P] [Module.FinitePresentation R P]
@@ -150,18 +140,14 @@ public theorem _root_.Submodule.exists_fg_isLeast_mem_range_rTensor_subtype_of_m
   have hinj := (Module.mittagLeffler_iff_piRightHom_injective R M).mp hML
   have h : IsLeast {N : Submodule R F | x ∈ LinearMap.range (N.subtype.rTensor M)}
       (sInf {N : Submodule R F | x ∈ LinearMap.range (N.subtype.rTensor M)}) := by
-    refine ⟨?_, fun N hN => sInf_le hN⟩
+    refine ⟨?_, fun N hN ↦ sInf_le hN⟩
     rw [sInf_eq_iInf']
-    exact mem_range_rTensor_subtype_iInf hinj fun i => i.2
+    exact mem_range_rTensor_subtype_iInf hinj fun i ↦ i.2
   exact ⟨_, fg_of_isLeast_mem_range_rTensor_subtype h, h⟩
 
 end DCAG.MittagLeffler.SmallestSubmodule
 
 open TensorProduct
-
-@[expose] public section
-
-end
 
 namespace DCAG.MittagLeffler.FlatCharacterization
 
@@ -174,27 +160,23 @@ section Basis
 variable {ι ν F M T : Type*} [Fintype ι] [Fintype ν] [AddCommGroup F] [Module R F]
   [AddCommGroup M] [Module R M] [AddCommGroup T] [Module R T] (b : Module.Basis ι R F)
 
-/-- A sum `∑ i, b i ⊗ t i` over a finite basis of `F` vanishes exactly when every `t i` does.
-This is `TensorProduct.sum_tmul_basis_left_eq_zero` for a `Fintype` index. -/
+/-- For a finite basis `b`, the sum `∑ i, b i ⊗ₜ t i` is zero if and only if every `t i` is. -/
 private theorem sum_tmul_eq_zero_iff (t : ι → T) :
     ∑ i, b i ⊗ₜ[R] t i = 0 ↔ ∀ i, t i = 0 := by
-  refine ⟨fun h i => ?_, fun h => by simp [h]⟩
-  have h0 : ((Finsupp.equivFunOnFinite.symm t).sum fun i n => b i ⊗ₜ[R] n) = 0 := by
-    rwa [Finsupp.sum_fintype _ _ fun i => TensorProduct.tmul_zero T (b i)]
-  simpa using congrArg (fun c : ι →₀ T => c i)
+  refine ⟨fun h i ↦ ?_, fun h ↦ by simp [h]⟩
+  have h0 : ((Finsupp.equivFunOnFinite.symm t).sum fun i n ↦ b i ⊗ₜ[R] n) = 0 := by
+    rwa [Finsupp.sum_fintype _ _ fun i ↦ TensorProduct.tmul_zero T (b i)]
+  simpa using congrArg (fun c : ι →₀ T ↦ c i)
     (TensorProduct.sum_tmul_basis_left_eq_zero b _ h0)
 
-/-- An element of `F ⊗[R] T`, for `F` free with a finite basis `b`, is `∑ i, b i ⊗ t i` for a
-family `t`, unique by `sum_tmul_eq_zero_iff`; only existence is needed here. -/
+/-- For a finite basis `b` of `F`, every element of `F ⊗ T` has the form `∑ i, b i ⊗ₜ t i`. -/
 private theorem exists_sum_tmul (y : F ⊗[R] T) : ∃ t : ι → T, y = ∑ i, b i ⊗ₜ[R] t i := by
   obtain ⟨c, rfl⟩ := TensorProduct.eq_repr_basis_left b y
-  exact ⟨c, Finsupp.sum_fintype _ _ fun i => TensorProduct.tmul_zero T (b i)⟩
+  exact ⟨c, Finsupp.sum_fintype _ _ fun i ↦ TensorProduct.tmul_zero T (b i)⟩
 
-/-- **The pairing `Hom_R(F, M) × Hom_R(F, T) → M ⊗[R] T` is symmetric.** Under the two
-identifications `F ⊗[R] T = Hom_R(F, T)` and `F ⊗[R] M = Hom_R(F, M)` afforded by a finite basis
-`b` of `F`, applying `f ⊗ id_T` to the element `∑ i, b i ⊗ t i` of `F ⊗[R] T` and applying
-`b.constr t ⊗ id_M` to the element `∑ i, b i ⊗ f (b i)` of `F ⊗[R] M` give the same answer,
-`∑ i, f (b i) ⊗ t i`, up to the commutativity `T ⊗[R] M ≅ M ⊗[R] T`. -/
+/-- Let `b` be a finite basis of `F`, let `f : F → M` be linear and let `g : F → T` be the linear
+map with `g (b i) = t i`. Then `f ⊗ T` maps `∑ i, b i ⊗ₜ t i`, and `g ⊗ M` maps
+`∑ i, b i ⊗ₜ f (b i)`, to `∑ i, f (b i) ⊗ₜ t i`, up to the exchange of the factors. -/
 private theorem rTensor_sum_tmul_comm (f : F →ₗ[R] M) (t : ι → T) :
     (f.rTensor T) (∑ i, b i ⊗ₜ[R] t i)
       = TensorProduct.comm R T M (((b.constr R t).rTensor M) (∑ i, b i ⊗ₜ[R] f (b i))) := by
@@ -204,15 +186,15 @@ private theorem rTensor_sum_tmul_comm (f : F →ₗ[R] M) (t : ι → T) :
 functionals through the dual basis of `b`, computes the values on `φ` of the map
 `u = b.constr t : F → T` that `∑ i, b i ⊗ t i` corresponds to. -/
 private theorem rTensor_pi_toDual_sum_tmul [DecidableEq ι] (t : ι → T) (φ : ν → F) :
-    (LinearMap.rTensor T (LinearMap.pi fun a => b.toDual (φ a))) (∑ i, b i ⊗ₜ[R] t i)
+    (LinearMap.rTensor T (LinearMap.pi fun a ↦ b.toDual (φ a))) (∑ i, b i ⊗ₜ[R] t i)
       = ∑ a, Pi.basisFun R ν a ⊗ₜ[R] (b.constr R t) (φ a) := by
   classical
   simp only [map_sum, LinearMap.rTensor_tmul, Module.Basis.constr_apply_fintype,
     Module.Basis.equivFun_apply, TensorProduct.tmul_sum, Pi.basisFun_apply]
   rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   have hterm : ∀ a : ν, Pi.single a (1 : R) ⊗ₜ[R] (b.repr (φ a) i • t i)
-      = (Pi.single a (b.repr (φ a) i) : ν → R) ⊗ₜ[R] t i := fun a => by
+      = (Pi.single a (b.repr (φ a) i) : ν → R) ⊗ₜ[R] t i := fun a ↦ by
     rw [← TensorProduct.smul_tmul, ← Pi.single_smul, smul_eq_mul, mul_one]
   simp only [hterm, ← TensorProduct.sum_tmul, Finset.univ_sum_single]
   congr 1
@@ -226,16 +208,14 @@ section LeastCarrier
 variable {M G : Type*} [AddCommGroup M] [Module R M] [AddCommGroup G] [Module R G]
   {x : G ⊗[R] M} {N₀ : Submodule R G}
 
-/-- **The mechanism of Stacks 059S.** For `M` flat and `x ∈ G ⊗[R] M` with a least carrier `N₀`,
-a map `u : G → T` kills `x` after tensoring with `M` exactly when `N₀ ⊆ Ker u`. Flatness enters
-through `Ker(u ⊗ id_M) = (Ker u) ⊗[R] M`, which turns the left-hand side into the statement that
-`Ker u` carries `x`. -/
+/-- Let `M` be flat and let `N₀` be the smallest submodule of `G` with `x ∈ N₀ ⊗ M`. A map
+`u : G → T` satisfies `(u ⊗ M) x = 0` if and only if `N₀ ⊆ Ker u`. -/
 private theorem rTensor_eq_zero_iff_le_ker [Module.Flat R M]
     (hN₀ : IsLeast {N : Submodule R G | x ∈ LinearMap.range (N.subtype.rTensor M)} N₀)
     {T : Type*} [AddCommGroup T] [Module R T] (u : G →ₗ[R] T) :
     u.rTensor M x = 0 ↔ N₀ ≤ LinearMap.ker u := by
-  refine ⟨fun hx => hN₀.2 ((Module.Flat.rTensor_exact M
-    (LinearMap.exact_subtype_ker_map u) x).mp hx), fun h => ?_⟩
+  refine ⟨fun hx ↦ hN₀.2 ((Module.Flat.rTensor_exact M
+    (LinearMap.exact_subtype_ker_map u) x).mp hx), fun h ↦ ?_⟩
   obtain ⟨z, hz⟩ := hN₀.1
   rw [← hz, ← LinearMap.comp_apply, ← LinearMap.rTensor_comp,
     show u ∘ₗ N₀.subtype = 0 from by ext w; exact h w.2]
@@ -276,8 +256,8 @@ private theorem exists_finitePresentation_ker_rTensor_eq [Small.{v} R] {M : Type
   have hfin : Module.Finite R (Shrink.{v} R) := Module.Finite.equiv (Shrink.linearEquiv R R).symm
   refine ⟨Fin k → Shrink.{v} R, inferInstance, inferInstance,
     Module.finitePresentation_of_projective R _,
-    (LinearEquiv.piCongrRight fun _ => Shrink.linearEquiv R R).symm.toLinearMap ∘ₗ
-      LinearMap.pi fun a => b.toDual (φ a), ?_⟩
+    (LinearEquiv.piCongrRight fun _ ↦ Shrink.linearEquiv R R).symm.toLinearMap ∘ₗ
+      LinearMap.pi fun a ↦ b.toDual (φ a), ?_⟩
   intro T _ _
   rw [ker_rTensor_equiv_comp]
   ext y
@@ -290,24 +270,14 @@ private theorem exists_finitePresentation_ker_rTensor_eq [Small.{v} R] {M : Type
     _ ↔ N₀ ≤ LinearMap.ker (b.constr R t) := rTensor_eq_zero_iff_le_ker hN₀ _
     _ ↔ ∀ a, (b.constr R t) (φ a) = 0 := by
         rw [← hφ, Submodule.span_le]; simp [Set.subset_def, SetLike.mem_coe]
-    _ ↔ (LinearMap.rTensor T (LinearMap.pi fun a => b.toDual (φ a)))
+    _ ↔ (LinearMap.rTensor T (LinearMap.pi fun a ↦ b.toDual (φ a)))
           (∑ i, b i ⊗ₜ[R] t i) = 0 := by
         rw [rTensor_pi_toDual_sum_tmul, sum_tmul_eq_zero_iff]
 
-/-- Let `R` be a commutative ring and let `M` be a flat `R`-module. Then `M` is Mittag-Leffler if
-and only if for every finite free `R`-module `F` and every `x ∈ F ⊗[R] M` there is a smallest
-submodule `F'` of `F` with `x ∈ F' ⊗[R] M` — that is, with `x` in the range of
-`F' ⊗[R] M → F ⊗[R] M`.
-
-Being Mittag-Leffler is spelled out inline as condition (1) of Proposition 059E: every map
-`f : P → M` from a finitely presented `R`-module dominates and is dominated by a map `g : P → Q`
-into a finitely presented `R`-module, that is `Ker(f ⊗ id_N) = Ker(g ⊗ id_N)` for every
-`R`-module `N`. This is Definition 059F, `IsMittagLeffler`, by `isMittagLeffler_def_iff`. -/
-@[stacks 059S "Mittag-Leffler is spelled out inline as condition (1) of 059E, as in 059M and
-0AS6; `finite free` is `Module.Free` and `Module.Finite`, `x ∈ F' ⊗_R M` is membership in the
-range of `F'.subtype.rTensor M`, and `smallest` is `IsLeast`. Test data in the universe of `M`,
-whence `Small.{v} R`."]
-public theorem _root_.Module.mittagLeffler_iff_exists_isLeast_mem_range_rTensor_subtype (R : Type u)
+/-- **Stacks 059S.** A flat module `M` is Mittag-Leffler if and only if for every finite free module
+`F` and every `x ∈ F ⊗ M` there is a smallest submodule `F'` of `F` with `x ∈ F' ⊗ M`. -/
+@[stacks 059S]
+theorem _root_.Module.mittagLeffler_iff_exists_isLeast_mem_range_rTensor_subtype (R : Type u)
     [CommRing R] [Small.{v} R] (M : Type v) [AddCommGroup M] [Module R M] [Module.Flat R M] :
     (∀ (P : Type v) [AddCommGroup P] [Module R P] [Module.FinitePresentation R P]
         (f : P →ₗ[R] M), ∃ (Q : Type v) (_ : AddCommGroup Q) (_ : Module R Q)
@@ -316,17 +286,13 @@ public theorem _root_.Module.mittagLeffler_iff_exists_isLeast_mem_range_rTensor_
       ∀ (F : Type v) [AddCommGroup F] [Module R F] [Module.Free R F] [Module.Finite R F]
         (x : F ⊗[R] M), ∃ F' : Submodule R F,
           IsLeast {N : Submodule R F | x ∈ LinearMap.range (N.subtype.rTensor M)} F' := by
-  refine ⟨fun hML F _ _ _ _ x => ?_, fun h₂ => ?_⟩
+  refine ⟨fun hML F _ _ _ _ x ↦ ?_, fun h₂ ↦ ?_⟩
   · obtain ⟨F', -, hF'⟩ :=
       Submodule.exists_fg_isLeast_mem_range_rTensor_subtype_of_mittagLeffler hML x
     exact ⟨F', hF'⟩
   · rw [Module.mittagLeffler_iff_forall_finite_free]
-    exact fun F _ _ _ _ f => exists_finitePresentation_ker_rTensor_eq h₂ F f
+    exact fun F _ _ _ _ f ↦ exists_finitePresentation_ker_rTensor_eq h₂ F f
 
 end DCAG.MittagLeffler.FlatCharacterization
 
 open TensorProduct
-
-@[expose] public section
-
-end

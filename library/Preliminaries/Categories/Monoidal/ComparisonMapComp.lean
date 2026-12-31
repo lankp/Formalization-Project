@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/ComparisonMapComp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -48,7 +49,7 @@ variable {A B C : Type*} [Category A] [Category B] [Category C] [MonoidalCategor
   [MonoidalCategory B] [MonoidalCategory C] {F₁ : A ⥤ B} {G₁ : B ⥤ A} {F₂ : B ⥤ C}
   {G₂ : C ⥤ B} (adj₁ : F₁ ⊣ G₁) (adj₂ : F₂ ⊣ G₂) [F₁.OplaxMonoidal] [F₂.OplaxMonoidal]
 
-/-- **The projection map of a composite adjunction** is the projection map of `F₁ ⊣ G₁` at
+/-- The projection map of a composite adjunction is the projection map of `F₁ ⊣ G₁` at
 `(K, G₂ M)` followed by `G₁` of the projection map of `F₂ ⊣ G₂` at `(F₁ K, M)`. -/
 lemma projectionMap_comp (K : A) (M : C) :
     (adj₁.comp adj₂).projectionMap K M =
@@ -85,7 +86,7 @@ private theorem map_whiskerLeft_comp_inv_projectionMap_aux (K : A) {M M' : B} (g
       inv (adj₁.projectionMap K M) ≫ K ◁ G₁.map g := by
   rw [IsIso.comp_inv_eq, Category.assoc, adj₁.whiskerLeft_projectionMap, IsIso.inv_hom_id_assoc]
 
-/-- **The comparison map of a composite** ([Stacks, Tag 0B6R] in two variables): the comparison
+/-- The comparison map of a composite ([Stacks, Tag 0B6R] in two variables): the comparison
 map of `(F₂ ⊣ G₂, G₂ ⊣ a₂)` at `(F₁ K, a₁ L)` followed by `a₂` of the comparison map of
 `(F₁ ⊣ G₁, G₁ ⊣ a₁)` at `(K, L)`. -/
 lemma comparisonMap_comp (K L : A) :
@@ -116,7 +117,7 @@ variable {C D : Type*} [Category C] [Category D] [MonoidalCategory C] [MonoidalC
   (hi : ∀ M : D, F'.map (i.hom.app M) ≫ adj'.counit.app M = e.inv.app (G.obj M) ≫ adj.counit.app M)
 
 include he hi in
-/-- **Invariance of the projection map** under isomorphisms `F ≅ F'` of oplax monoidal functors
+/-- Invariance of the projection map under isomorphisms `F ≅ F'` of oplax monoidal functors
 and `G ≅ G'` compatible with the counits. -/
 lemma projectionMap_of_iso (K : C) (M : D) :
     adj'.projectionMap K M =
@@ -155,7 +156,7 @@ variable [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)]
   (hj : ∀ L : C, G'.map (j.hom.app L) ≫ b'.counit.app L = i.inv.app (a.obj L) ≫ b.counit.app L)
 
 include he hi hj in
-/-- **Invariance of the comparison map** under isomorphisms `F ≅ F'` of oplax monoidal functors,
+/-- Invariance of the comparison map under isomorphisms `F ≅ F'` of oplax monoidal functors,
 `G ≅ G'` and `a ≅ a'` compatible with the counits. -/
 lemma comparisonMap_of_iso (K L : C) :
     adj'.comparisonMap b' K L =
@@ -191,7 +192,7 @@ lemma comparisonMap_of_iso (K L : C) :
 omit [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)]
   [∀ (K : C) (M : D), IsIso (adj'.projectionMap K M)] in
 include he in
-/-- **Invertibility of the comparison map does not depend on the adjunctions**: for an
+/-- Invertibility of the comparison map does not depend on the adjunctions: for an
 isomorphism `F ≅ F'` of oplax monoidal functors, any adjunctions `F ⊣ G`, `F' ⊣ G'`, `G ⊣ a`,
 `G' ⊣ a'` and any functor `H`, `H` inverts the comparison map of `(F' ⊣ G', G' ⊣ a')` at `(K, L)`
 exactly when it inverts that of `(F ⊣ G, G ⊣ a)` at `(K, L)`, conjugated by the comparisons of
@@ -206,15 +207,15 @@ lemma isIso_map_comparisonMap_iff_of_iso [∀ (K : C) (M : D), IsIso (adj.projec
   set i := Adjunction.rightAdjointUniq (adj.ofNatIsoLeft e) adj'
   set j := Adjunction.rightAdjointUniq (b.ofNatIsoLeft i) b'
   have hi : ∀ M : D, F'.map (i.hom.app M) ≫ adj'.counit.app M =
-      e.inv.app (G.obj M) ≫ adj.counit.app M := fun M => by
-    rw [Adjunction.rightAdjointUniq_hom_app_counit]; rfl
+      e.inv.app (G.obj M) ≫ adj.counit.app M := fun M ↦
+    Adjunction.rightAdjointUniq_hom_app_counit ..
   have hj : ∀ L : C, G'.map (j.hom.app L) ≫ b'.counit.app L =
-      i.inv.app (a.obj L) ≫ b.counit.app L := fun L => by
-    rw [Adjunction.rightAdjointUniq_hom_app_counit]; rfl
+      i.inv.app (a.obj L) ≫ b.counit.app L := fun L ↦
+    Adjunction.rightAdjointUniq_hom_app_counit ..
   rw [comparisonMap_of_iso adj adj' e i he hi b b' j hj K L, H.map_comp, isIso_comp_left_iff]
 
 omit [F'.OplaxMonoidal] [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)] in
-/-- **The comparison map is invertible when the pushforward is an equivalence**: then the unit
+/-- The comparison map is invertible when the pushforward is an equivalence: then the unit
 and the counit of `G ⊣ a` are invertible. -/
 lemma isIso_comparisonMap_of_isEquivalence [∀ (K : C) (M : D), IsIso (adj.projectionMap K M)]
     [G.IsEquivalence] {a : C ⥤ D} (b : G ⊣ a) (K L : C) :
@@ -252,7 +253,7 @@ variable {R : Type*} {S : Type*} {T : Type*} {S' : Type*} {T' : Type*} [Category
   [IsIso (twoSquare adjf adjf' eg ef)]
 
 include hsq in
-/-- **Invertibility of the comparison map of a composite under base change.** In a base change
+/-- In a base change
 square along which `α` is invertible at `a₀ L` and at `a₀ (K ⊗ L)`, whose oplax structure of `Lg`
 is invertible and whose base change has invertible comparison maps, `Lg'` inverts the comparison
 map of the composite adjunction `F₀ ⋙ Lf ⊣ Rf ⋙ G₀` at `(K, L)` exactly when `a' ∘ Lg` inverts
@@ -280,7 +281,7 @@ theorem isIso_map_comparisonMap_comp_iff [∀ K N : S, IsIso (δ Lg K N)]
           a'.map (inv (δ Lg E M) ≫ Lg.map (adj₀.comparisonMap b₀ K L)) := by
     rw [Adjunction.comparisonMap_comp, Functor.map_comp, Category.assoc, hn, ← hbc]
     simp only [Category.assoc, Functor.map_comp, Functor.map_inv, IsIso.hom_inv_id_assoc]
-    rfl
+    dsimp
   rw [← isIso_comp_right_iff _ (α.app (a₀.obj (K ⊗ L))), key, isIso_comp_left_iff,
     Functor.map_comp, isIso_comp_left_iff]
 

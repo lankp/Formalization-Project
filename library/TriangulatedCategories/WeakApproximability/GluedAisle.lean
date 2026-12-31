@@ -151,14 +151,15 @@ lemma coprod_le_gluedLe (tZ : TStructure DZ) (tU : TStructure DU) (G : D) (GU : 
   have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jStar := fun _ ↦
     R.jStarAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   intro X hX
-  refine ⟨?_, ?_⟩
+  refine gluedLe_iff.mpr ⟨?_, ?_⟩
   · rw [htZ]
     refine Coprod.map_obj R.iStar (fun Y hY ↦ ?_) hX
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY
-    exact .of_mem _ ⟨n, hn, ⟨R.iStar.mapIso e ≪≫ (R.iStar.commShiftIso n).app G⟩⟩
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hY
+    exact .of_mem _ (shiftTail_iff.mpr
+      ⟨n, hn, ⟨R.iStar.mapIso e ≪≫ (R.iStar.commShiftIso n).app G⟩⟩)
   · rw [htU]
     refine Coprod.map_obj R.jStar (fun Y hY ↦ ?_) hX
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hY
     exact (Coprod.{w} (shiftTail GU 0)).prop_of_iso
       (R.jStar.mapIso e ≪≫ (R.jStar.commShiftIso n).app G).symm
       (coprod_shiftTail_shift hn hjG)
@@ -179,27 +180,27 @@ lemma gluedLe_le_coprod (tZ : TStructure DZ) (tU : TStructure DU) (G : D) (GU : 
   have hJ : ∀ Y, Coprod.{w} (shiftTail GU 0) Y →
       Coprod.{w} (shiftTail G 0) (R.jShriek.obj Y) := fun Y hY ↦ by
     refine Coprod.map_obj R.jShriek (fun Y' hY' ↦ ?_) hY
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY'
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hY'
     exact (Coprod.{w} (shiftTail G 0)).prop_of_iso
       (R.jShriek.mapIso e ≪≫ (R.jShriek.commShiftIso n).app GU).symm
       (coprod_shiftTail_shift hn hjS)
   -- `i_* i^* G ∈ ⟨G⟩^{(-∞,0]}`, from the triangle `j_!j^*G → G → i_*i^*G →`
   have hiG : Coprod.{w} (shiftTail G 0) (R.iLower.obj (R.iStar.obj G)) :=
-    .of_extension (R.firstTriangle G).rotate (rot_of_distTriang _ (R.first_distinguished G))
+    .of_extension _ (rot_of_distTriang _ (R.first_distinguished G))
       (coprod_shiftTail_self G) (coprod_shiftTail_shift (by norm_num) (hJ _ hjG))
   -- `i_*` maps `D_Z^{≤ 0}` into `⟨G⟩^{(-∞,0]}`
   have hI : ∀ Y, Coprod.{w} (shiftTail (R.iStar.obj G) 0) Y →
       Coprod.{w} (shiftTail G 0) (R.iLower.obj Y) := fun Y hY ↦ by
     refine Coprod.map_obj R.iLower (fun Y' hY' ↦ ?_) hY
-    obtain ⟨n, hn, ⟨e⟩⟩ := hY'
+    obtain ⟨n, hn, ⟨e⟩⟩ := shiftTail_iff.mp hY'
     exact (Coprod.{w} (shiftTail G 0)).prop_of_iso
       (R.iLower.mapIso e ≪≫ (R.iLower.commShiftIso n).app _).symm
       (coprod_shiftTail_shift hn hiG)
   intro E hE
-  obtain ⟨hEZ, hEU⟩ := hE
+  obtain ⟨hEZ, hEU⟩ := gluedLe_iff.mp hE
   rw [htZ] at hEZ
   rw [htU] at hEU
-  exact .of_extension (R.firstTriangle E) (R.first_distinguished E) (hJ _ hEU) (hI _ hEZ)
+  exact .of_extension _ (R.first_distinguished E) (hJ _ hEU) (hI _ hEZ)
 
 end GluedAisle
 

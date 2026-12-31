@@ -2,28 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Dimension/Equidimensional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Topology.KrullDimension
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Equidimensional topological spaces
 
-A topological space is *equidimensional* if all of its irreducible components have the same
-dimension, that is, any two irreducible components have equal `topologicalKrullDim` as subspaces.
-
 ## Main definitions
 
 * `TopologicalSpace.Equidimensional`: all irreducible components have the same dimension.
-
-## Main results
-
-* `TopologicalSpace.Equidimensional.of_preirreducibleSpace`: a preirreducible space is
-  equidimensional, having at most one irreducible component.
-* `TopologicalSpace.Equidimensional.of_homeomorph`: equidimensionality is a topological invariant.
 
 ## References
 
@@ -32,8 +24,8 @@ dimension, that is, any two irreducible components have equal `topologicalKrullD
 
 @[expose] public section
 
-/-- A topological space `X` is *equidimensional* if every irreducible component of `X` has the same
-dimension, i.e. the same topological Krull dimension as a subspace. -/
+/-- A topological space is *equidimensional* if all its irreducible components have the same Krull
+dimension. -/
 @[stacks 0058, ega "0 14.1.3"]
 def TopologicalSpace.Equidimensional (X : Type*) [TopologicalSpace X] : Prop :=
   ∀ Z ∈ irreducibleComponents X, ∀ W ∈ irreducibleComponents X,
@@ -55,7 +47,7 @@ theorem TopologicalSpace.Equidimensional.of_homeomorph
   have himage (Z : Set X) (hZ : Z ∈ irreducibleComponents X) :
       e '' Z ∈ irreducibleComponents Y :=
     image_mem_irreducibleComponents_of_isPreirreducible_fiber e e.continuous e.isOpenMap
-      (fun y => (Set.subsingleton_singleton.preimage e.injective).isPreirreducible)
+      (fun y ↦ (Set.subsingleton_singleton.preimage e.injective).isPreirreducible)
       e.surjective hZ
   intro Z hZ W hW
   rw [IsHomeomorph.topologicalKrullDim_eq _ (e.image Z).isHomeomorph,

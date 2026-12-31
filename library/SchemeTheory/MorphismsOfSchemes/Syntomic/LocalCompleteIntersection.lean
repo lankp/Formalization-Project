@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/LocalCompleteIntersection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Defs
 public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 public import Mathlib.Data.List.TFAE
@@ -17,34 +20,13 @@ public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldExtensi
 public import Preliminaries.CommutativeAlgebra.Syntomic.BaseChange
 public import Preliminaries.CommutativeAlgebra.Smooth.Syntomic
 public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
-public import Preliminaries.Topology.Dimension.CounterexampleCodimension
 
 /-!
 # Local complete intersections over a field
 
-For a scheme locally of finite type over a field, being a local complete intersection is
-equivalent to having affine global-complete-intersection neighbourhoods at every point and to
-having complete-intersection local rings at every point.
-
-## Main results
-
-* `AlgebraicGeometry.localCompleteIntersection_tfae` gives the three equivalent conditions.
-
-## Implementation notes
-
-The structure morphism supplies the algebra structures on rings of sections and on stalks. The
-affine-neighbourhood condition uses the coordinate ring of the affine open itself, with its
-induced algebra structure, rather than choosing a separate isomorphic presentation.
-
-All three branches of the equivalence need the same comparison between `k` and the global
-sections `Γ(Spec k, ⊤)` of its spectrum, which is a field isomorphic to `k` but not equal to it.
-That comparison is isolated in
-`AlgebraicGeometry.syntomic_sections_iff_isLocalCompleteIntersection`, which is what lets each
-branch be short enough to elaborate within the default budget.
-
-The condition on a scheme over a field from `AlgebraicGeometry.Morphisms.Syntomic.Defs` is
-`AlgebraicGeometry.IsLocalCompleteIntersectionOverField`; the ring-theoretic predicate of Stacks
-00S9 is `_root_.IsLocalCompleteIntersection`.
+* `AlgebraicGeometry.localCompleteIntersection_tfae`: a scheme locally of finite type over a field
+  is a local complete intersection if and only if it has affine neighbourhoods that are global
+  complete intersections, and if and only if its local rings are complete intersections.
 
 ## References
 
@@ -63,7 +45,7 @@ section Aux
 
 universe w v
 
-/-- Over a field, being syntomic and being a local complete intersection agree. -/
+/-- An algebra over a field is syntomic if and only if it is a local complete intersection. -/
 private theorem syntomic_iff_lci_over_field (k : Type w) [Field k] (A : Type v)
     [CommRing A] [Algebra k A] :
     Algebra.Syntomic k A ↔ _root_.IsLocalCompleteIntersection k A := by
@@ -83,8 +65,8 @@ private theorem syntomic_iff_lci_over_field (k : Type w) [Field k] (A : Type v)
     obtain rfl : p = ⊥ := Ideal.eq_bot_of_prime p
     exact key.mpr ⟨s, hs, hg⟩
 
-/-- Along a bijective map of fields, syntomicity over the target agrees with being a local
-complete intersection over the source. -/
+/-- For an isomorphism of fields `k ≅ K`, a `K`-algebra is syntomic over `K` if and only if it is a
+local complete intersection over `k`. -/
 private theorem syntomic_iff_lci_of_fieldEquiv {k K : Type w} [Field k] [Field K]
     [Algebra k K] (hbij : Function.Bijective (algebraMap k K)) (A : Type v) [CommRing A]
     [Algebra k A] [Algebra K A] [IsScalarTower k K A] :
@@ -98,7 +80,7 @@ private theorem syntomic_iff_lci_of_fieldEquiv {k K : Type w} [Field k] [Field K
 
 end Aux
 
-/-- The global sections of the spectrum of a field form a field, canonically isomorphic to it. -/
+/-- A field is the ring of global sections of its spectrum. -/
 private lemma bijective_algebraMap_specGlobalSections (k : Type u) [Field k] :
     Function.Bijective
       (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom := by
@@ -106,12 +88,8 @@ private lemma bijective_algebraMap_specGlobalSections (k : Type u) [Field k] :
   change Function.Bijective (((Scheme.ΓSpecIso (.of k)).inv).hom.comp (RingHom.id k))
   exact hinv.comp Function.bijective_id
 
-/-- On an affine open of a scheme over a field, syntomicity of the ring map from the global
-sections of `Spec k` agrees with being a local complete intersection over `k`.
-
-This is the comparison between `k` and `Γ(Spec k, ⊤)` that each branch of
-`localCompleteIntersection_tfae` needs. The two algebra structures are supplied by the caller,
-together with the equations identifying their structure maps. -/
+/-- For an open `U` of a scheme over a field `k`, the ring `Γ(X, U)` is syntomic over the global
+sections of `Spec k` if and only if it is a local complete intersection over `k`. -/
 private theorem syntomic_sections_iff_isLocalCompleteIntersection
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) (U : X.Opens)
     (hU : U ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens))
@@ -134,14 +112,13 @@ private theorem syntomic_sections_iff_isLocalCompleteIntersection
     rw [hk, hK]
     change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U hU).hom a =
       (f.appLE ⊤ U hU).hom (eK.hom a)
-    simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
-    rfl
+    exact CommRingCat.comp_apply (Scheme.ΓSpecIso (.of k)).inv _ a
   have hbij : Function.Bijective (algebraMap k K) :=
     bijective_algebraMap_specGlobalSections k
   exact syntomic_iff_lci_of_fieldEquiv (k := k) (K := K) hbij Γ(X, U)
 
-/-- The algebra structures on sections over `U` and on the stalk at `x ∈ U` form a scalar tower
-over `k`. -/
+/-- The structures of `k`-algebra on `Γ(X, U)` and on the local ring at a point of `U` are
+compatible. -/
 private theorem isScalarTower_sections_stalk (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (.of k)) (U : X.Opens) (x : X) (hx : x ∈ U)
     [Algebra k Γ(X, U)] [Algebra k (X.presheaf.stalk x)] [Algebra Γ(X, U) (X.presheaf.stalk x)]
@@ -161,7 +138,7 @@ private theorem isScalarTower_sections_stalk (k : Type u) [Field k] (X : Scheme.
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
   rw [← X.presheaf.germ_res_apply (homOfLE le_top) x hx]
 
-/-- A local complete intersection over a field has complete-intersection local rings. -/
+/-- The local rings of a local complete intersection over a field are complete intersections. -/
 private theorem stalk_completeIntersection_of_lci (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (U : X.affineOpens) (x : X)
     (hx : x ∈ U.1) :
@@ -192,10 +169,105 @@ private theorem stalk_completeIntersection_of_lci (k : Type u) [Field k] (X : Sc
   have hci := ((_root_.IsLocalCompleteIntersection.tfae k Γ(X, U.1)).out 1 2).mp h
   exact hci q (X.presheaf.stalk x)
 
-/-- **Stacks Project, Tag 01UG.** For a scheme locally of finite type over a field, being a
-local complete intersection is equivalent to the existence of affine neighbourhoods with
-global-complete-intersection coordinate rings, and to all local rings being complete
-intersections over the field. -/
+/-- A nonempty open subset of the spectrum of a field is the whole spectrum. -/
+private lemma eq_top_of_mem_spec_field (k : Type u) [Field k] {V : (Spec (.of k)).Opens}
+    {y : Spec (.of k)} (hy : y ∈ V) : V = ⊤ :=
+  have : Subsingleton (Spec (.of k)) := inferInstanceAs (Subsingleton (PrimeSpectrum k))
+  top_unique fun z _ ↦ Subsingleton.elim y z ▸ hy
+
+/-- The local rings of a local complete intersection over a field are complete intersections. -/
+private theorem isCompleteIntersection_stalk (k : Type u) [Field k] (X : Scheme.{u})
+    (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (hf : IsLocalCompleteIntersectionOverField f)
+    (x : X) :
+    letI : Algebra k (X.presheaf.stalk x) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
+    IsCompleteIntersection k (X.presheaf.stalk x) := by
+  obtain ⟨U, hxU, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp (hf x)
+  obtain rfl : V = ⟨(⊤ : (Spec (.of k)).Opens), isAffineOpen_top _⟩ :=
+    Subtype.ext (eq_top_of_mem_spec_field k (hUV hxU))
+  let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+  let : Algebra k Γ(X, U.1) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+  exact stalk_completeIntersection_of_lci k X f U x hxU
+    ((syntomic_sections_iff_isLocalCompleteIntersection k X f U.1 (by simp)
+      (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)).mp hsyn)
+
+/-- The ring of an affine open of a scheme locally of finite type over a field `k` is a `k`-algebra
+of finite type. -/
+private lemma finiteType_sections (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
+    [LocallyOfFiniteType f] (U : X.affineOpens) :
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.FiniteType :=
+  (f.finiteType_appLE (isAffineOpen_top _) U.2 (by simp)).comp
+    (.of_surjective _ (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv).2)
+
+/-- For an affine open `U` of a scheme over a field `k`, the `k`-algebra `Γ(X, D(g))` is the
+localization of `Γ(X, U)` away from `g`. -/
+private lemma nonempty_localizationAway_algEquiv (k : Type u) [Field k] (X : Scheme.{u})
+    (f : X ⟶ Spec (.of k)) (U : X.affineOpens) (g : Γ(X, U.1)) :
+    letI : Algebra k Γ(X, U.1) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    letI : Algebra k Γ(X, X.basicOpen g) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ (X.basicOpen g) (by simp)).hom.toAlgebra
+    Nonempty (Localization.Away g ≃ₐ[k] Γ(X, X.basicOpen g)) := by
+  let : Algebra k Γ(X, U.1) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+  let : Algebra k Γ(X, X.basicOpen g) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ (X.basicOpen g) (by simp)).hom.toAlgebra
+  let : Algebra Γ(X, U.1) Γ(X, X.basicOpen g) :=
+    (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom.toAlgebra
+  have hcomp : ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)) ≫
+      X.presheaf.map (homOfLE (X.basicOpen_le g)).op =
+        (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ (X.basicOpen g) (by simp) := by
+    rw [Category.assoc, f.appLE_map (by simp) (homOfLE (X.basicOpen_le g)).op]
+  have : IsScalarTower k Γ(X, U.1) Γ(X, X.basicOpen g) :=
+    IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom hcomp).symm
+  have : IsLocalization.Away g Γ(X, X.basicOpen g) := U.2.isLocalization_basicOpen g
+  exact ⟨(IsLocalization.algEquiv (.powers g) (Localization.Away g)
+    Γ(X, X.basicOpen g)).restrictScalars k⟩
+
+/-- A point of a scheme locally of finite type over a field whose local ring is a complete
+intersection has an affine open neighbourhood whose ring is a global complete intersection. -/
+private theorem exists_affine_isGlobalCompleteIntersection (k : Type u) [Field k] (X : Scheme.{u})
+    (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (x : X)
+    (h : letI : Algebra k (X.presheaf.stalk x) :=
+        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
+      IsCompleteIntersection k (X.presheaf.stalk x)) :
+    ∃ U : X.affineOpens, x ∈ U.1 ∧
+      letI : Algebra k Γ(X, U.1) :=
+        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+      IsGlobalCompleteIntersection k Γ(X, U.1) := by
+  obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
+  let U : X.affineOpens := ⟨U₀, hU₀⟩
+  let : Algebra k Γ(X, U.1) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+  let : Algebra k (X.presheaf.stalk x) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
+      X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
+  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.1 x hxU).hom.toAlgebra
+  have := isScalarTower_sections_stalk k X f U.1 x hxU
+    (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)
+    (RingHom.algebraMap_toAlgebra _)
+  let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+  have : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.2.isLocalization_stalk ⟨x, hxU⟩
+  have : Algebra.FiniteType k Γ(X, U.1) := finiteType_sections k X f U
+  have htfae := (IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
+    (X.presheaf.stalk x)).out 1 3
+  obtain ⟨g, hgq, hgci⟩ := htfae.mp h
+  obtain ⟨e⟩ := nonempty_localizationAway_algEquiv k X f U g
+  let : Algebra k Γ(X, X.basicOpen g) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ (X.basicOpen g) (by simp)).hom.toAlgebra
+  refine ⟨⟨X.basicOpen g, U.2.basicOpen g⟩, ?_, gci_transport k e hgci⟩
+  change x ∈ X.basicOpen g
+  rw [← U.2.fromSpec_image_basicOpen]
+  exact ⟨U.2.primeIdealOf ⟨x, hxU⟩, (PrimeSpectrum.mem_basicOpen g _).2 hgq,
+    U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
+
+/-- **Stacks 01UG.** For a scheme locally of finite type over a field, the following are equivalent:
+it is a local complete intersection; every point has an affine open neighbourhood whose ring is a
+global complete intersection; every local ring is a complete intersection over the field. -/
 @[stacks 01UG]
 theorem localCompleteIntersection_tfae (k : Type u) [Field k]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] :
@@ -212,98 +284,8 @@ theorem localCompleteIntersection_tfae (k : Type u) [Field k]
       IsLocalCompleteIntersectionOverField f,
       ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ globalCI U.1,
       ∀ x : X, localCI x] := by
-  tfae_have 1 → 3 := by
-    intro hf x
-    obtain ⟨U, hxU, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp (hf x)
-    have hfxV : f x ∈ V.1 := hUV hxU
-    have hVtop : V.1 = ⊤ := by
-      apply le_antisymm le_top
-      intro y _
-      have hy : y = f x := by
-        apply PrimeSpectrum.ext
-        have : y.asIdeal.IsPrime := y.isPrime
-        have : (f x).asIdeal.IsPrime := (f x).isPrime
-        exact (Ideal.eq_bot_of_prime y.asIdeal).trans
-          (Ideal.eq_bot_of_prime (f x).asIdeal).symm
-      rw [hy]
-      exact hfxV
-    have hV : V = ⟨(⊤ : (Spec (.of k)).Opens), isAffineOpen_top _⟩ := Subtype.ext hVtop
-    subst V
-    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    exact stalk_completeIntersection_of_lci k X f U x hxU
-      ((syntomic_sections_iff_isLocalCompleteIntersection k X f U.1 (by simp)
-        (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)).mp hsyn)
-  tfae_have 3 → 2 := by
-    intro h x
-    obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-    let U : X.affineOpens := ⟨U₀, hU₀⟩
-    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k (X.presheaf.stalk x) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
-        X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
-    let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-      (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-    have := isScalarTower_sections_stalk k X f U.1 x hxU
-      (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)
-      (RingHom.algebraMap_toAlgebra _)
-    let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-    have : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
-    have : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
-      U.2.isLocalization_stalk ⟨x, hxU⟩
-    have : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
-      f.finiteType_appLE (isAffineOpen_top _) U.2 (by simp)
-    let : Algebra k Γ(Spec (.of k), ⊤) :=
-      (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom.toAlgebra
-    have : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.1) := by
-      apply IsScalarTower.of_algebraMap_eq
-      intro a
-      simp only [RingHom.algebraMap_toAlgebra]
-      change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom a =
-        (f.appLE ⊤ U.1 (by simp)).hom
-          ((CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom a)
-      simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
-      rfl
-    have : Algebra.FiniteType k Γ(Spec (.of k), ⊤) := RingHom.finiteType_algebraMap.mp
-      (.of_surjective _ (bijective_algebraMap_specGlobalSections k).2)
-    have : Algebra.FiniteType k Γ(X, U.1) :=
-      Algebra.FiniteType.trans (inferInstance : Algebra.FiniteType k Γ(Spec (.of k), ⊤))
-        (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1))
-    obtain ⟨g, hgq, hgci⟩ :=
-      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
-        (X.presheaf.stalk x)).out 1 3).mp (h x)
-    let V : X.affineOpens := X.affineBasicOpen g
-    have hxV : x ∈ V.1 := by
-      change x ∈ X.basicOpen g
-      rw [← U.2.fromSpec_image_basicOpen]
-      exact ⟨U.2.primeIdealOf ⟨x, hxU⟩, (PrimeSpectrum.mem_basicOpen g _).2 hgq,
-        U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
-    let : Algebra Γ(X, U.1) Γ(X, V.1) :=
-      (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom.toAlgebra
-    let : Algebra k Γ(X, V.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.1 (by simp)).hom.toAlgebra
-    have : IsScalarTower k Γ(X, U.1) Γ(X, V.1) := by
-      apply IsScalarTower.of_algebraMap_eq
-      intro a
-      simp only [RingHom.algebraMap_toAlgebra]
-      have hUtop : U.1 ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
-      have hVtop : V.1 ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
-      have hcomp :
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 hUtop) ≫
-              X.presheaf.map (homOfLE (X.basicOpen_le g)).op =
-            (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.1 hVtop := by
-        rw [Category.assoc, f.appLE_map hUtop (homOfLE (X.basicOpen_le g)).op]
-        rfl
-      exact (congrArg (fun φ : CommRingCat.of k ⟶ CommRingCat.of Γ(X, V.1) => φ.hom a)
-        hcomp).symm
-    have : IsLocalization.Away g Γ(X, V.1) := U.2.isLocalization_basicOpen g
-    let e : Localization.Away g ≃ₐ[Γ(X, U.1)] Γ(X, V.1) :=
-      IsLocalization.algEquiv (.powers g) (Localization.Away g) Γ(X, V.1)
-    exact ⟨V, hxV, gci_transport k (e.restrictScalars k) hgci⟩
+  tfae_have 1 → 3 := isCompleteIntersection_stalk k X f
+  tfae_have 3 → 2 := fun h x ↦ exists_affine_isGlobalCompleteIntersection k X f x (h x)
   tfae_have 2 → 1 := by
     intro h x
     obtain ⟨U, hxU, hgci⟩ := h x

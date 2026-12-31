@@ -2,38 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/FibreProductClosure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.DenseOpenProperExtension
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionDenseOpenInSchemeTheoreticImage
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.DenseOpenProperExtension
+public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.OffDiagonalBoundary
 
 /-!
 # The closure of a fibre product of two proper extensions
 
-Let `π₁ : X₁ ⟶ Y` be proper and `π₂ : X₂ ⟶ Y` separated, let `ιᵢ : Vᵢ ⟶ Xᵢ` be open immersions,
-and let `ψᵢ : Vᵢ ⟶ U` be proper morphisms to an algebraic space `U` separated over `Y`, with
-`ψᵢ ≫ q = ιᵢ ≫ πᵢ`. The fibre product `V₁₂ = V₁ ×_U V₂` maps to `X₁ ×_Y X₂` by an immersion: a
-closed immersion into `V₁ ×_Y V₂` (a base change of the diagonal of `U ⟶ Y`, Stacks 03KN)
-followed by an open immersion. Let `X₁₂` be its scheme-theoretic image. Then
-
-* `V₁₂ ⟶ X₁₂` is an open immersion with dense image (Stacks 088G),
-* the projection `p₂ : X₁₂ ⟶ X₂` is proper, and
-* `p₂⁻¹(V₂) = V₁₂`, at the level of points: `V₁₂ ⟶ V₂` is proper, so `V₁₂` is closed in the open
-  set `p₂⁻¹(V₂)`, in which it is dense (the footnote to the proof of Stacks 0F4B).
-
-This is the space `X₁₂` of the proof of Stacks 0F4B.
+Let `π₁ : X₁ ⟶ Y` be proper and `π₂ : X₂ ⟶ Y` separated, let `ιᵢ : Vᵢ ⟶ Xᵢ` be open immersions, and
+let `ψᵢ : Vᵢ ⟶ U` be proper morphisms over `Y` to an algebraic space `U` separated over `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenImmersion_pullbackMap_of_isOpenImmersion_of_isOpenImmersion`:
-  `V₁ ×_Y V₂ ⟶ X₁ ×_Y X₂` is an open immersion.
+* `AlgebraicGeometry.Space.isOpenImmersion_pullbackMap_of_isOpenImmersion_of_isOpenImmersion`: `V₁
+  ×_Y V₂ ⟶ X₁ ×_Y X₂` is an open immersion
 * `AlgebraicGeometry.Space.isImmersion_pullbackMap_of_isSeparated`: `V₁ ×_U V₂ ⟶ X₁ ×_Y X₂` is an
-  immersion.
-* `AlgebraicGeometry.Space.exists_isOpenImmersion_denseRange_closure_pullback`: the space `X₁₂`
-  and its properties.
+  immersion
+* `AlgebraicGeometry.Space.exists_isOpenImmersion_denseRange_closure_pullback`: the closure `P` of
+  `V₁ ×_U V₂` in `X₁ ×_Y X₂` is proper over `X₂`, and its part over `V₂` is `V₁ ×_U V₂`
 
 ## References
 
@@ -56,16 +47,16 @@ attribute [local instance] pointTopology
 
 variable {Y U V₁ V₂ X₁ X₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- The square exhibiting `V ×_Y Z ⟶ X ×_Y Z` as the base change of `ι : V ⟶ X` along the first
-projection. -/
+/-- The morphism `V ×_Y Z ⟶ X ×_Y Z` is the base change of `ι : V ⟶ X` along the first projection.
+-/
 theorem isPullback_pullbackMap_fst_of_comp (ι : V₁ ⟶ X₁) (π : X₁ ⟶ Y) (g : X₂ ⟶ Y) :
     IsPullback (pullback.map (ι ≫ π) g π g ι (𝟙 X₂) (𝟙 Y) (by simp) (by simp))
       (pullback.fst (ι ≫ π) g) (pullback.fst π g) ι :=
   IsPullback.of_right (by simpa using (IsPullback.of_hasPullback (ι ≫ π) g).flip) (by simp)
     (IsPullback.of_hasPullback π g).flip
 
-/-- **A product of open immersions is an open immersion.** For open immersions `ιᵢ : Vᵢ ⟶ Xᵢ`
-over `Y`, the morphism `V₁ ×_Y V₂ ⟶ X₁ ×_Y X₂` is an open immersion. -/
+/-- For open immersions `ιᵢ : Vᵢ ⟶ Xᵢ` over `Y`, the morphism `V₁ ×_Y V₂ ⟶ X₁ ×_Y X₂` is an open
+immersion. -/
 theorem isOpenImmersion_pullbackMap_of_isOpenImmersion_of_isOpenImmersion {ι₁ : V₁ ⟶ X₁}
     {ι₂ : V₂ ⟶ X₂} (hι₁ : IsOpenImmersion B S hS ι₁) (hι₂ : IsOpenImmersion B S hS ι₂)
     (π₁ : X₁ ⟶ Y) (π₂ : X₂ ⟶ Y) {f₁ : V₁ ⟶ Y} {f₂ : V₂ ⟶ Y} (e₁ : f₁ = ι₁ ≫ π₁)
@@ -86,10 +77,8 @@ theorem isOpenImmersion_pullbackMap_of_isOpenImmersion_of_isOpenImmersion {ι₁
   rw [← he]
   exact isOpenImmersion_comp B S hS _ _ hA hB
 
-/-- **The graph of a pair of extensions is an immersion** (Stacks 03KN). For `q : U ⟶ Y`
-separated and open immersions `ιᵢ : Vᵢ ⟶ Xᵢ` with `ψᵢ ≫ q = ιᵢ ≫ πᵢ`, the morphism
-`V₁ ×_U V₂ ⟶ X₁ ×_Y X₂` is an immersion: a base change of the diagonal of `q` followed by an
-open immersion. -/
+/-- For `q : U ⟶ Y` separated and open immersions `ιᵢ : Vᵢ ⟶ Xᵢ` with `ψᵢ ≫ q = ιᵢ ≫ πᵢ`, the
+morphism `V₁ ×_U V₂ ⟶ X₁ ×_Y X₂` is an immersion. -/
 theorem isImmersion_pullbackMap_of_isSeparated {ψ₁ : V₁ ⟶ U} {ψ₂ : V₂ ⟶ U} {q : U ⟶ Y}
     {π₁ : X₁ ⟶ Y} {π₂ : X₂ ⟶ Y} {ι₁ : V₁ ⟶ X₁} {ι₂ : V₂ ⟶ X₂} (hq : IsSeparated B S hS q)
     (hι₁ : IsOpenImmersion B S hS ι₁) (hι₂ : IsOpenImmersion B S hS ι₂)
@@ -122,12 +111,11 @@ private theorem isProper_pullback_snd {f : X₁ ⟶ Y} {g : X₂ ⟶ Y} (hX₁ :
     (isAlgebraicSpace_pullback B S hS g f hX₂ hX₁ hY) hX₂ _ _ (isProper_of_isIso B S hS _)
     (isProper_pullback_fst B S hS hX₁ hY hX₂ f g hf)
 
-/-- **The closure `X₁₂` of `V₁ ×_U V₂` in `X₁ ×_Y X₂`.** Let `π₁ : X₁ ⟶ Y` be proper and
-`π₂ : X₂ ⟶ Y` separated, `ιᵢ : Vᵢ ⟶ Xᵢ` open immersions, `ψᵢ : Vᵢ ⟶ U` proper and
-`q : U ⟶ Y` separated and quasi-compact, with `ψᵢ ≫ q = ιᵢ ≫ πᵢ`. Then there are an algebraic
-space `X₁₂` (the scheme-theoretic image of `V₁ ×_U V₂` in `X₁ ×_Y X₂`), a dense open immersion
-`k : V₁ ×_U V₂ ⟶ X₁₂` and projections `pᵢ : X₁₂ ⟶ Xᵢ` over `Y` restricting to `ιᵢ` on
-`V₁ ×_U V₂`, such that `p₂` is proper and every point of `X₁₂` over `V₂` lies in `V₁ ×_U V₂`. -/
+/-- Let `π₁ : X₁ ⟶ Y` be proper and `π₂ : X₂ ⟶ Y` separated, `ιᵢ : Vᵢ ⟶ Xᵢ` open immersions, `ψᵢ :
+Vᵢ ⟶ U` proper and `q : U ⟶ Y` separated and quasi-compact, with `ψᵢ ≫ q = ιᵢ ≫ πᵢ`.  Then there are
+an algebraic space `P`, a dense open immersion `k : V₁ ×_U V₂ ⟶ P` and projections `pᵢ : P ⟶ Xᵢ`
+over `Y` extending `V₁ ×_U V₂ ⟶ Vᵢ ⟶ Xᵢ`, such that `p₂` is proper and every point of `P` over `V₂`
+lies in `V₁ ×_U V₂`. -/
 theorem exists_isOpenImmersion_denseRange_closure_pullback (hY : IsAlgebraicSpace B S hS Y)
     (hU : IsAlgebraicSpace B S hS U) (hV₁ : IsAlgebraicSpace B S hS V₁)
     (hV₂ : IsAlgebraicSpace B S hS V₂) (hX₁ : IsAlgebraicSpace B S hS X₁)
@@ -145,34 +133,24 @@ theorem exists_isOpenImmersion_denseRange_closure_pullback (hY : IsAlgebraicSpac
       p₁ ≫ π₁ = p₂ ≫ π₂ ∧ IsProper B S hS p₂ ∧
       pointsMap B S hS P p₂ ⁻¹' Set.range (pointsMap B S hS V₂ ι₂) ⊆
         Set.range (pointsMap B S hS _ k) := by
-  have hV₁₂ : IsAlgebraicSpace B S hS (pullback ψ₁ ψ₂) :=
-    isAlgebraicSpace_pullback B S hS ψ₁ ψ₂ hV₁ hV₂ hU
-  have hX₁₂ : IsAlgebraicSpace B S hS (pullback π₁ π₂) :=
-    isAlgebraicSpace_pullback B S hS π₁ π₂ hX₁ hX₂ hY
+  have hV₁₂ := isAlgebraicSpace_pullback B S hS ψ₁ ψ₂ hV₁ hV₂ hU
+  have hX₁₂ := isAlgebraicSpace_pullback B S hS π₁ π₂ hX₁ hX₂ hY
   set k₀ := pullback.map ψ₁ ψ₂ π₁ π₂ ι₁ ι₂ q h₁ h₂ with hk₀
   have himm : IsImmersion B S hS k₀ := isImmersion_pullbackMap_of_isSeparated hq hι₁ hι₂ h₁ h₂
-  -- the two projections of `V₁ ×_U V₂` are proper
-  have hfst : IsProper B S hS (pullback.fst ψ₁ ψ₂) :=
-    isProper_pullback_fst B S hS hV₂ hU hV₁ ψ₂ ψ₁ hψ₂
-  have hsnd : IsProper B S hS (pullback.snd ψ₁ ψ₂) :=
-    isProper_pullback_snd hV₁ hV₂ hU hψ₁
+  have hsnd : IsProper B S hS (pullback.snd ψ₁ ψ₂) := isProper_pullback_snd hV₁ hV₂ hU hψ₁
   have hP₂ : IsProper B S hS (pullback.snd π₁ π₂) := isProper_pullback_snd hX₁ hX₂ hY hπ₁
-  -- `k₀` is quasi-compact
   have hqc₀ : IsQuasiCompact B S hS k₀ := by
     refine isQuasiCompact_of_comp_of_isQuasiSeparated B S hS k₀ (pullback.snd π₁ π₂ ≫ π₂) hV₁₂ hY ?_
       (isQuasiSeparated_of_isSeparated B S hS (isSeparated_comp B S hS _ _ hP₂.1 hπ₂))
-    have : k₀ ≫ pullback.snd π₁ π₂ ≫ π₂ = pullback.snd ψ₁ ψ₂ ≫ ψ₂ ≫ q := by
-      rw [hk₀, pullback.lift_snd_assoc, Category.assoc, h₂]
-    rw [this]
+    rw [hk₀, pullback.lift_snd_assoc, Category.assoc, ← h₂]
     exact isQuasiCompact_comp B S hS hV₂ hY _ _ hsnd.2.1.2
       (isQuasiCompact_comp B S hS hU hY _ _ hψ₂.2.1.2 hqc)
   obtain ⟨hopen, -, -, -, hdense⟩ :=
     isOpenImmersion_and_dense_toSchemeTheoreticImage_of_qc_or_reduced B S hS hV₁₂ hX₁₂ k₀ himm
       (Or.inl hqc₀)
-  set I := schemeTheoreticImageSubfunctor B S hS k₀ with hI
-  have hIc : IsClosedSubspace B S hS I :=
-    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS k₀ hX₁₂
-  set k := toSchemeTheoreticImage B S hS k₀ with hk
+  have hIc := isClosedSubspace_schemeTheoreticImageSubfunctor B S hS k₀ hX₁₂
+  set I := schemeTheoreticImageSubfunctor B S hS k₀
+  set k := toSchemeTheoreticImage B S hS k₀
   have hkι : k ≫ I.ι = k₀ := toSchemeTheoreticImage_ι B S hS k₀
   have hp₂ : IsProper B S hS (I.ι ≫ pullback.snd π₁ π₂) :=
     isProper_comp B S hS hIc.1 hX₁₂ hX₂ _ _
@@ -185,5 +163,3 @@ theorem exists_isOpenImmersion_denseRange_closure_pullback (hY : IsAlgebraicSpac
   · exact preimage_range_subset_range_of_denseRange hX₂ hIc.1 hV₂ hV₁₂ hp₂.1 hι₂ hsnd hkp₂ hdense
 
 end AlgebraicGeometry.Space
-
-end

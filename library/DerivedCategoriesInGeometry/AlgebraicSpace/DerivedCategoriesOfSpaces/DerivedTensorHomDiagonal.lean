@@ -2,22 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/DerivedTensorHomDiagonal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackProperties
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleBinaryProducts
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleEquiUniverseModel
 public import Preliminaries.CohomologyOnSites.PseudoCoherent.PseudoCoherentObjects
 public import Preliminaries.CohomologyOnSites.TorAmplitude.Defs
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalPerfect
 public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeQuasiIso
-public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeUnitTensorFactor
+public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchange
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.StrictlyPerfectHomQuasiIso
 public import Preliminaries.CohomologyOnSites.InternalHom.TensorHomInterchangeStrictlyPerfect
 public import Preliminaries.CohomologyOnSites.DerivedTensor.TensorSymmetry
 public import Preliminaries.CohomologyOnSites.TensorComplex.TotalComplexComparison
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.InternalHomTermwiseSplit
+public import Preliminaries.CohomologyOnSites.InternalHom.TermwiseSplitShortExact
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplexTerms
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Preliminaries.DerivedCategories.ReindexCochainComplex
@@ -30,64 +36,28 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Shea
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Moving a derived tensor factor inside a derived internal Hom on an algebraic space
+# Derived tensor products and derived internal Homs of algebraic spaces
 
-Let `X` be an algebraic space over a scheme `S` and let `K`, `L`, `M` be objects of `D(𝒪_X)`.
-**Stacks 0E4Q** asserts that the canonical morphism of Stacks 0BYU
-
-`K ⊗^L_{𝒪_X} RSheafHom(M, L) ⟶ RSheafHom(M, K ⊗^L_{𝒪_X} L)`
-
-is an isomorphism when (1) `M` is perfect, (2) `K` is perfect, or (3) `M` is pseudo-coherent,
-`L` is cohomologically bounded below and `K` has finite Tor dimension.
-
-All three cases are proved here with no hypothesis on the remaining objects beyond the ones
-the source states, by specialising the ringed-site statements of Stacks 0ATN.
+For complexes `K`, `L` and `M` on an algebraic space there is a map
+`K ⊗ RHom(M, L) ⟶ RHom(M, K ⊗ L)`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isIso_derivedTensorHomDiagonal_of_isPerfect`: **Stacks 0E4Q case
-  (1)**, the internal-Hom source perfect.
-* `AlgebraicGeometry.Space.isIso_derivedTensorHomDiagonal_of_isPseudoCoherent`: **Stacks 0E4Q
-  case (3)**, the internal-Hom source pseudo-coherent, its target cohomologically bounded below
-  and the tensor factor of finite Tor dimension.
+* `AlgebraicGeometry.Space.isIso_derivedTensorHomDiagonal_of_isPerfect`: it is an isomorphism if `M`
+  is perfect.
+* `AlgebraicGeometry.Space.isIso_derivedTensorHomDiagonal_of_isPseudoCoherent`: it is an isomorphism
+  if `M` is pseudo-coherent, `L` bounded below and `K` of finite Tor dimension.
 
 ## Implementation notes
 
-The statements are made on `AlgebraicGeometry.Space.smallEtaleModelRingedSite`, the
-equi-universe model of the small étale ringed site of `X`, and not on
-`AlgebraicGeometry.Space.smallEtaleRingedSite` itself. The reason is that the morphism of
-Stacks 0BYU, hence the statement of Stacks 0E4Q, does not exist at the universes of the small
-étale site: it is built from `AlgebraicGeometry.RingedSite.derivedSheafHomBifunctor`, which is
-pinned to a ringed site whose objects, morphisms and sections lie in one universe — the
-internal Hom complex of Stacks 0A8Z raises the module universe of a site with objects in
-`Type (u + 1)`, so an iterated internal Hom forces the three site universes together, as the
-implementation notes of
-`Preliminaries.CohomologyOnSites.InternalHom.DerivedInternalHom` record — whereas
-the small étale ringed site of an algebraic space is an
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`. The model is the device the development already
-uses for exactly this gap, its `𝒪_X`-modules being those of `X` by
-`AlgebraicGeometry.Space.modulesEquivModelModules`, and this is the pattern of
-`AlgebraicGeometry.Space.preservesColimitsOfShape_coyoneda_of_isFinitePresentation_model`.
-
-The three objects range over all of `D(𝒪_X)` rather than over `D_QCoh(𝒪_X)`: none of the three
-cases uses quasi-coherence, so the objects of
-`AlgebraicGeometry.Space.QuasicoherentDerivedCategory` named by the source are covered by the
-statements below through the inclusion of that full subcategory.
-
-The instances in the variable block are setup and not hypotheses: sheafification on the model
-site and on its slices, and additivity and totalisability of the tensor product of sheaves of
-modules, are what it takes for the derived tensor product, the derived internal Hom and the
-restrictions to slices appearing in perfection and pseudo-coherence to exist at all. This is
-the variable block in which Stacks 0ATN is stated, read at the model site.
+The statements are on the model of the small étale site, `smallEtaleModelRingedSite`, since the
+derived internal Hom needs a site whose objects, morphisms and sections lie in one universe.
 
 ## References
 
-* [Stacks Project, Lemma 75.13.11 (Tag 0E4Q)](https://stacks.math.columbia.edu/tag/0E4Q)
-* [Stacks Project, Lemma 36.10.11 (Tag 0ATN)](https://stacks.math.columbia.edu/tag/0ATN)
-* [Stacks Project, Lemma 21.35.7 (Tag 0BYU)](https://stacks.math.columbia.edu/tag/0BYU)
-* [Stacks Project, Definition 20.48.1 (Tag 08G5)](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Definition 20.47.1 (Tag 08FT)](https://stacks.math.columbia.edu/tag/08FT)
-* [Stacks Project, Definition 20.48.2 (Tag 08FZ)](https://stacks.math.columbia.edu/tag/08FZ)
+* [Stacks Project, Tag 0E4Q](https://stacks.math.columbia.edu/tag/0E4Q)
+* [Stacks Project, Tag 0ATN](https://stacks.math.columbia.edu/tag/0ATN)
+* [Stacks Project, Tag 0BYU](https://stacks.math.columbia.edu/tag/0BYU)
 -/
 
 @[expose] public noncomputable section
@@ -114,12 +84,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   [∀ V : (smallEtaleModelRingedSite B S hS F hF).C,
     ((smallEtaleModelRingedSite B S hS F hF).J.over V).WEqualsLocallyBijective
       AddCommGrpCat.{u}]
-  [∀ V : (smallEtaleModelRingedSite B S hS F hF).C,
-    ((smallEtaleModelRingedSite B S hS F hF).J.over V).HasSheafCompose
-      (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-  [∀ V : (smallEtaleModelRingedSite B S hS F hF).C,
-    ((smallEtaleModelRingedSite B S hS F hF).J.over V).HasSheafCompose
-      (forget₂ CommRingCat.{u} RingCat.{u})]
   [(sheafTensor.{u, u, u} (smallEtaleModelRingedSite B S hS F hF).O).Additive]
   [∀ A, ((sheafTensor.{u, u, u} (smallEtaleModelRingedSite B S hS F hF).O).obj A).Additive]
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
@@ -128,16 +92,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     HomologicalComplex.HasMapBifunctor K₁ K₂
       (sheafTensor (smallEtaleModelRingedSite B S hS F hF).O) (ComplexShape.up ℤ)]
 
-omit [∀ V : (smallEtaleModelRingedSite B S hS F hF).C,
-  ((smallEtaleModelRingedSite B S hS F hF).J.over V).HasSheafCompose
-    (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **Stacks 0E4Q case (1).** For objects `K`, `L`, `M` of `D(𝒪_X)` on an algebraic space `X`
-with `M` perfect, the canonical morphism of Stacks 0BYU
-
-`K ⊗^L_{𝒪_X} RSheafHom(M, L) ⟶ RSheafHom(M, K ⊗^L_{𝒪_X} L)`
-
-is an isomorphism. Nothing is assumed of `K` or `L`; in particular quasi-coherence of the
-cohomology sheaves is not used. -/
+/-- Let `K`, `L` and `M` be complexes on an algebraic space with `M` perfect. Then `K ⊗ RHom(M, L) ⟶
+RHom(M, K ⊗ L)` is an isomorphism. -/
 @[stacks 0E4Q "case (1): M perfect"]
 theorem isIso_derivedTensorHomDiagonal_of_isPerfect
     (K L M : DerivedCategory
@@ -149,22 +105,8 @@ theorem isIso_derivedTensorHomDiagonal_of_isPerfect
   RingedSite.isIso_derivedTensorHomDiagonal_of_isPerfect
     (smallEtaleModelRingedSite B S hS F hF) K L M hM
 
-omit [∀ V : (smallEtaleModelRingedSite B S hS F hF).C,
-  ((smallEtaleModelRingedSite B S hS F hF).J.over V).HasSheafCompose
-    (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
-/-- **Stacks 0E4Q case (3).** For objects `K`, `L`, `M` of `D(𝒪_X)` on an algebraic space `X`
-with `M` pseudo-coherent, `L` cohomologically bounded below and `K` of finite Tor dimension,
-the canonical morphism of Stacks 0BYU
-
-`K ⊗^L_{𝒪_X} RSheafHom(M, L) ⟶ RSheafHom(M, K ⊗^L_{𝒪_X} L)`
-
-is an isomorphism.
-
-Nothing is assumed beyond the three conditions the source states; in particular
-quasi-coherence of the cohomology sheaves is not used. Like the two cases above, this
-specialises the corresponding part of Stacks 0ATN for an arbitrary ringed site —
-`AlgebraicGeometry.RingedSite.isIso_derivedTensorHomDiagonal_of_isPseudoCoherent` — to the
-model of the small étale ringed site of `X`. -/
+/-- Let `K`, `L` and `M` be complexes on an algebraic space with `M` pseudo-coherent, `L` bounded
+below and `K` of finite Tor dimension. Then `K ⊗ RHom(M, L) ⟶ RHom(M, K ⊗ L)` is an isomorphism. -/
 @[stacks 0E4Q "case (3): M pseudo-coherent, L bounded below, K of finite Tor dimension"]
 theorem isIso_derivedTensorHomDiagonal_of_isPseudoCoherent
     (K L M : DerivedCategory

@@ -2,40 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Decent/SchemeStratification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.BoundedPointFibres
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Reasonable
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EmptyOpenSubspace
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopology
 
 /-!
-# Stratifying an algebraic space by schemes
+# Stratifications of an algebraic space by schemes
 
-A stratification of an algebraic space `X` over a scheme `S` is a descending chain of open
-subspaces `X = U₀ ⊇ U₁ ⊇ U₂ ⊇ …` whose reduced strata `Tₚ`, supported on the difference of the
-point sets of `Uₚ` and `Uₚ₊₁`, each receive an isomorphism from the part of a separated scheme `Vₚ`
-lying over them, with `Vₚ → Uₚ` surjective and étale. Both the chain and the strata are indexed
-from zero. Each stratum is a scheme; for a reasonable `X` such a chain reaches the empty subspace
-after finitely many steps; and a terminating chain with quasi-compact charts is a finite filtration
-of `X` whose strata have quasi-compact separated schemes as surjective étale neighbourhoods.
+A stratification of an algebraic space `X` over a scheme `S` is a chain of open subspaces
+`X = U₀ ⊇ U₁ ⊇ U₂ ⊇ …` with separated schemes `Vₚ` and surjective étale morphisms `Vₚ ⟶ Uₚ` that are
+isomorphisms over the reduced closed subspace `Tₚ` of `Uₚ` with the points `|Uₚ| \ |Uₚ₊₁|`. In
+particular every `Tₚ` is a scheme.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.SchemeStratification`: the stratification data of `X`.
+* `AlgebraicGeometry.Space.SchemeStratification`: a stratification of `X` by schemes
 
 ## References
 
-* [Stacks Project, Tag 0BBN](https://stacks.math.columbia.edu/tag/0BBN)
 * [Stacks Project, Tag 07S9](https://stacks.math.columbia.edu/tag/07S9)
-* [Stacks Project, Tag 07SA](https://stacks.math.columbia.edu/tag/07SA)
 * [Stacks Project, Tag 07ST](https://stacks.math.columbia.edu/tag/07ST)
-* [Stacks Project, Tag 03JL](https://stacks.math.columbia.edu/tag/03JL)
-* [Stacks Project, Tag 03I8](https://stacks.math.columbia.edu/tag/03I8)
+* [Stacks Project, Tag 0BBN](https://stacks.math.columbia.edu/tag/0BBN)
 -/
 
 @[expose] public noncomputable section
@@ -50,13 +42,9 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The stratification data -/
-
-/-- Stratification data of `X`: a descending chain of open subspaces of `X` beginning at `X`
-itself, together with, for each `p`, a reduced closed subspace `stratum p` of `openPart p`
-supported on the points of `openPart p` which are not points of `openPart (p + 1)`, a separated
-scheme `chart p`, and a surjective étale morphism from it to `openPart p` whose restriction over
-`stratum p` is an isomorphism. -/
+/-- A stratification of `X` by schemes: a chain of open subspaces `X = U₀ ⊇ U₁ ⊇ …` and, for every
+`p`, a surjective étale morphism `Vₚ ⟶ Uₚ` from a separated scheme that is an isomorphism over the
+reduced closed subspace of `Uₚ` with the points `|Uₚ| \ |Uₚ₊₁|`. -/
 structure SchemeStratification (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
   /-- The descending chain of open subspaces. -/
   openPart : ℕ → Subfunctor X

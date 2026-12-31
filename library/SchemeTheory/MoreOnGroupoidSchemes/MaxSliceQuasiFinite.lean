@@ -2,53 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Slicing/MaxSliceQuasiFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
-public import Mathlib.AlgebraicGeometry.ZariskisMainTheorem
-public import SchemeTheory.MoreOnGroupoidSchemes.RelativeDimensionLocus
-public import SchemeTheory.MoreOnGroupoidSchemes.RestrictionProperties
-public import SchemeTheory.MoreOnGroupoidSchemes.QuasiFiniteSlice
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Grp
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import SchemeTheory.GroupoidSchemes.Stabilizer.Basic
+public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
 public import SchemeTheory.MoreOnMorphisms.Defs
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.QuasiFinite
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.MorphismsOfSchemes.FiniteTypePoint
+import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
+import SchemeTheory.MoreOnGroupoidSchemes.QuasiFiniteSlice
+import SchemeTheory.MoreOnGroupoidSchemes.RestrictionProperties
 
 /-!
-# A locally quasi-finite slice of a groupoid scheme
-
-Let `(U, R, s, t, c, e, i)` be a groupoid scheme with `s` and `t` Cohen--Macaulay and locally of
-finite presentation, let `u` be a finite type point of `U`, and assume the stabilizer group
-scheme is locally quasi-finite.  Then `u` admits an affine slice `g : U' ⟶ U` which is an
-immersion locally of finite presentation and for which `h : U' ×_{g, U, t} R ⟶ U` and the source
-and target maps of the restriction of the groupoid to `U'` are flat, locally of finite
-presentation and locally quasi-finite.
-
-## Main definitions
-
-This file introduces no definitions.
+# Quasi-finite slices of groupoid schemes
 
 ## Main results
 
-* `AlgebraicGeometry.exists_affine_slice_locallyQuasiFinite`: the locally quasi-finite slice.
-
-## Implementation notes
-
-The slice is the one of
-`AlgebraicGeometry.exists_affine_slice_locallyQuasiFinite_of_isFiniteTypePoint`, restated with
-the fibre products of schemes rather than those of `Over S`: the structure maps of the groupoid
-live in `Over S`, so the fibre product of the slice is formed twice, once in each category.  The
-comparison is an isomorphism by `AlgebraicGeometry.overFibreProduct_isPullback` and all three
-properties respect isomorphisms, which is what the two transfer lemmas record; the source and
-target maps of the restricted groupoid are base changes of `h`, so they inherit the three
-properties from it.
+* `AlgebraicGeometry.exists_affine_slice_locallyQuasiFinite`: a groupoid scheme with Cohen–Macaulay
+  source and target maps and locally quasi-finite stabilizer has quasi-finite slices through its
+  finite type points.
 
 ## References
 
 * [Stacks Project, Tag 04N0](https://stacks.math.columbia.edu/tag/04N0)
-* [Stacks Project, Tag 047W](https://stacks.math.columbia.edu/tag/047W)
 -/
 
 @[expose] public section
@@ -59,9 +41,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A property of morphisms of schemes which respects isomorphisms and holds for the morphism
-`h : U' ×_{g, U, t} R ⟶ U` formed with the fibre product of schemes also holds for the one
-formed with the fibre product in `Over S`, the two being canonically isomorphic. -/
+/-- A property of `h : U' ×_{g, U, t} R ⟶ U` does not depend on whether the fibre product is that of
+schemes or of schemes over `S`. -/
 private lemma slice_sourceMap_mem {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange]
     {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Scheme.{u}} (g : U' ⟶ G.objects.left)
@@ -73,9 +54,8 @@ private lemma slice_sourceMap_mem {P : MorphismProperty Scheme.{u}}
     Category.assoc]
   exact (P.cancel_left_of_respectsIso _ _).mpr hP
 
-/-- A property stable under base change which holds for `h : U' ×_{g, U, t} R ⟶ U` formed in
-`Over S` holds for `h` formed with schemes and for the source and target maps of the restricted
-groupoid. -/
+/-- Let `P` be a property of morphisms that is stable under base change. If `h : U' ×_{g, U, t} R ⟶
+U` has `P`, then so do the source and target maps of the restriction along `g`. -/
 private lemma slice_mem_of_over {P : MorphismProperty Scheme.{u}}
     [P.IsStableUnderBaseChange]
     {S : Scheme.{u}} (G : GroupoidScheme S) {U' : Over S} (g : U' ⟶ G.objects)
@@ -92,14 +72,13 @@ private lemma slice_mem_of_over {P : MorphismProperty Scheme.{u}}
   exact ⟨h, restriction_source_mem G _ _ P (slice_sourceMap_mem G _ h),
     restriction_target_mem G _ _ P (slice_sourceMap_mem G _ h)⟩
 
-/-- **Stacks Project, Tag 04N0.** A finite type point of a groupoid scheme whose source and
-target maps are Cohen--Macaulay and locally of finite presentation and whose stabilizer group
-scheme is locally quasi-finite has an affine slice `g : U' ⟶ U`, an immersion locally of finite
-presentation, for which `h : U' ×_{g, U, t} R ⟶ U` and the source and target maps of the
-restricted groupoid are flat, locally of finite presentation and locally quasi-finite. -/
-@[stacks 04N0 "conclusions (1)-(5) with the fibre products of schemes: `g` an affine immersion \
-locally of finite presentation, `h`, `s'`, `t'` flat, locally finitely presented, quasi-finite"]
-public theorem exists_affine_slice_locallyQuasiFinite {S : Scheme.{u}}
+/-- Let `(U, R, s, t, c)` be a groupoid scheme with `s` and `t` Cohen–Macaulay and locally of finite
+presentation and locally quasi-finite stabilizer, and `u` a finite type point of `U`. Then there is
+an immersion `g : U' ⟶ U` locally of finite presentation with `U'` affine and `u` in its image, such
+that `h : U' ×_{g, U, t} R ⟶ U` and the source and target maps of the restriction along `g` are
+flat, locally of finite presentation and locally quasi-finite. -/
+@[stacks 04N0]
+theorem exists_affine_slice_locallyQuasiFinite {S : Scheme.{u}}
     (G : GroupoidScheme S) (u : G.objects.left)
     (hu : AlgebraicGeometry.IsFiniteTypePoint u)
     [LocallyOfFinitePresentation G.source.left]

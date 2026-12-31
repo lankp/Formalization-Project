@@ -2,75 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjIdealSheaf/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.RingTheory.MvPolynomial.Homogeneous
-public import SchemeTheory.Divisors.ProjClosedSubschemeKernel
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwistSectionRing
 public import SchemeTheory.Divisors.ProjTwistCommonMultiple.Basic
 public import SchemeTheory.Divisors.TwistDegreeOne
 public import SchemeTheory.Divisors.ZeroSchemeFactorization
-public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The ideal of a closed subscheme of `Proj`, read on affine charts
-
-Let `S = ⨁_{n ≥ 0} 𝒮 n` be a nonnegatively graded ring generated in degree one over `𝒮 0`, let
-`X = Proj 𝒮`, and let `i : Z ⟶ X` be a closed immersion. The ideal
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.idealOfClosedSubscheme` is defined by the vanishing of
-pulled-back twisted global sections, which is a condition on the scheme `Z` as a whole. This file
-converts that condition into one on affine charts of `X`.
-
-The route is the zero scheme. Over a ring generated in degree one every twisting sheaf `𝒪_X(n)` is
-invertible — and over an arbitrary graded ring, `𝒪_X(n · D)` is invertible for `D` the common
-degree of a covering family — so a global section of such a twist has a zero scheme, and a morphism
-kills the section exactly when it factors through that zero scheme. Factoring through a closed
-subscheme is an inequality of ideal sheaves, and an inequality of ideal sheaves is checked on
-affine opens. So membership in the ideal of `Z` becomes, degree by degree and chart by chart, an
-inclusion of ideals of sections of the structure sheaf — a statement about rings, where prime
-ideals and associated primes can be spoken of.
+# Twisting sheaves and closed subschemes of `Proj`
 
 ## Main results
 
-* `MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top`: a polynomial ring is generated in degree
-  one over its degree-zero part, so all of the degree-one machinery applies to projective space.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.algebraicGeometry_isInvertible_twistingSheaf`: the
-  twisting sheaves of a ring generated in degree one are invertible, in the spelling the zero
-  scheme demands.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.projectiveSpace_isInvertible_twistingSheaf`: the same
-  on projective space, as an instance.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj`
-  `.algebraicGeometry_isInvertible_twistingSheaf_of_cover`: the twists `𝒪(n · D)` are invertible,
-  in the same spelling, whenever the standard opens of a family of homogeneous elements of one
-  degree `D` cover `Proj 𝒮` — with **no** hypothesis on the grading. This is the form the proof of
-  Stacks Tag 0801 uses.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj`
-  `.pullbackGlobalSections_degreeSection_eq_zero_iff_zeroScheme_le_ker`: the twisted section of a
-  homogeneous element pulls back to zero on `Z` exactly when its zero scheme contains `Z`.
-
-## Implementation notes
-
-Two spellings have to be crossed, and the crossing is made once for each of the two sources of
-invertibility — degree-one generation, and a common-degree cover. The invertibility of the
-twisting sheaves, `DCAG.AlgebraicGeometry.ProjDegreeOne.isInvertible_twistingSheaf`, concludes in
-`DCAG.SheafOfModules.IsInvertible`, whereas `AlgebraicGeometry.zeroScheme` consumes
-`AlgebraicGeometry.SheafOfModules.IsInvertible`; these are distinct constants with identical
-definitions and neither discharges the other by instance search, so the crossing is made once,
-through `DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry`.
-
-The per-degree bridge is assembled in term mode. A `rw` with
-`AlgebraicGeometry.pullbackSection_eq_zero_iff_factorsThrough_zeroScheme` fails, because
-`twistingSheaf 𝒮 n` is a `SheafOfModules` over
-`sheafCompose … (ProjectiveSpectrum.Proj.structureSheaf 𝒮)` while the lemma is stated over
-`(Proj 𝒮).Modules`; the two agree only up to unfolding, which `rw`'s matching does not do.
-Applying the equivalence directly and chaining with `Eq.trans` needs no transparency adjustment.
-
-Degree-one generation of a polynomial ring is obtained from Mathlib's
-`MvPolynomial.adjoin_range_X` by moving the base up the scalar tower from `R` to the degree-zero
-part, which is `DCAG.Algebra.adjoin_eq_top_of_isScalarTower`; the variables are homogeneous of
-degree one, so the generating set only has to be enlarged.
+* `MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top`: the linear forms generate a polynomial
+  ring over its part of degree zero.
+* `AlgebraicGeometry.ProjectiveSpectrum.Proj.isInvertible_twistingSheaf`: the
+  twisting sheaves of a ring generated in degree one are invertible.
+* `AlgebraicGeometry.ProjectiveSpectrum.Proj.isInvertible_twistingSheaf_of_cover`:
+  `𝒪(n D)` is invertible if the standard opens of elements of degree `D` cover `Proj 𝒮`.
+* `pullbackGlobalSections_degreeSection_eq_zero_iff_zeroScheme_le_ker`:
+  the section of a homogeneous element vanishes on a closed subscheme if and only if its zero
+  scheme contains the subscheme.
 
 ## References
 
@@ -87,9 +43,7 @@ namespace MvPolynomial
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
-/-- **A polynomial ring is generated in degree one over its degree-zero part.** The variables are
-homogeneous of degree one and generate the ring over the constants, hence a fortiori over the
-larger base of all degree-zero elements. -/
+/-- A polynomial ring is generated in degree one over its degree-zero part. -/
 theorem adjoin_homogeneousSubmodule_one_eq_top (ι R : Type*) [CommRing R] :
     Algebra.adjoin (homogeneousSubmodule ι R 0)
       ((homogeneousSubmodule ι R 1 : Submodule R (MvPolynomial ι R)) :
@@ -109,43 +63,28 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-/-- The twisting sheaves of a graded ring generated in degree one are invertible, in the class
-`AlgebraicGeometry.zeroScheme` consumes. This is
-`DCAG.AlgebraicGeometry.ProjDegreeOne.isInvertible_twistingSheaf` crossed once over the two
-coinciding `IsInvertible` classes. -/
+/-- The twisting sheaves of a graded ring generated in degree one are invertible. -/
 @[ega "II 8.6.4" "partial"]
-theorem algebraicGeometry_isInvertible_twistingSheaf
+theorem isInvertible_twistingSheaf
     (hgen : Algebra.adjoin (𝒮 0) ((𝒮 1 : Set S)) = ⊤) (n : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
+    DCAG.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
       (Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 n) :=
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    (DCAG.AlgebraicGeometry.ProjDegreeOne.isInvertible_twistingSheaf 𝒮 hgen n)
+  DCAG.AlgebraicGeometry.ProjDegreeOne.isInvertible_twistingSheaf 𝒮 hgen n
 
-/-- **The twists at the multiples of the common degree of a covering family are invertible**, in
-the class `AlgebraicGeometry.zeroScheme` consumes.
-
-The standard opens of homogeneous `g k` of one degree `D` cover `Proj 𝒮`, and `𝒪(n · D)` is
-trivialized on `D₊(g k)` by `g k ^ n`. **No generation in degree one and no Noetherian hypothesis
-is used**: this is the form in which the proof of Stacks Tag 0801 uses invertibility of the
-twists, namely
-`DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.isInvertible_twistingSheaf_of_cover` crossed
-once over the two coinciding `IsInvertible` classes, exactly as
-`algebraicGeometry_isInvertible_twistingSheaf` crosses its degree-one counterpart. -/
-theorem algebraicGeometry_isInvertible_twistingSheaf_of_cover {ι : Type*} (g : ι → S) (D : ℕ)
+/-- If the standard opens of homogeneous elements of one degree `D` cover `Proj 𝒮`, then `𝒪(n D)` is
+invertible. -/
+theorem isInvertible_twistingSheaf_of_cover {ι : Type*} (g : ι → S) (D : ℕ)
     (hg : ∀ k, g k ∈ 𝒮 D) (hcov : ⨆ k, Proj.basicOpen 𝒮 (g k) = ⊤) (n : ℕ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
+    DCAG.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
       (Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 ((n • D : ℕ) : ℤ)) :=
-  (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    (DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.isInvertible_twistingSheaf_of_cover
-      𝒮 g (fun _ => D) hg hcov (fun _ => (n : ℤ)) fun _ => by push_cast [smul_eq_mul]; ring)
+  DCAG.AlgebraicGeometry.ProjTwistCommonMultiple.isInvertible_twistingSheaf_of_cover
+      𝒮 g (fun _ ↦ D) hg hcov (fun _ ↦ (n : ℤ)) fun _ ↦ by push_cast [smul_eq_mul]; ring
 
-/-- **The canonical twisted section of a homogeneous element pulls back to zero on `Z` exactly
-when the zero scheme of that section contains `Z`.** Vanishing of the pullback is factorization
-through the zero scheme (Tag 02OR), and factorization through a closed subscheme is an inequality
-of ideal sheaves. -/
+/-- The canonical twisted section of a homogeneous element pulls back to zero on `Z` exactly when
+the zero scheme of that section contains `Z`. -/
 theorem pullbackGlobalSections_degreeSection_eq_zero_iff_zeroScheme_le_ker
     {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) {n : ℕ} (b : 𝒮 n)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
+    [DCAG.SheafOfModules.IsInvertible (Proj 𝒮).sheaf.obj
       (Proj 𝒮).ringCatSheaf.property (twistingSheaf 𝒮 (n : ℤ))] :
     pullbackGlobalSections i (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n b) = 0 ↔
       zeroScheme (Proj 𝒮) (twistingSheaf 𝒮 (n : ℤ)) (degreeSection 𝒮 n b) ≤ i.ker :=
@@ -162,11 +101,11 @@ variable (R : Type u) [CommRing R] (d : ℕ)
 /-- Every twisting sheaf on projective space is invertible: a polynomial ring is generated in
 degree one. -/
 instance projectiveSpace_isInvertible_twistingSheaf (n : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible
+    DCAG.SheafOfModules.IsInvertible
       (Proj (MvPolynomial.homogeneousSubmodule (Fin d) R)).sheaf.obj
       (Proj (MvPolynomial.homogeneousSubmodule (Fin d) R)).ringCatSheaf.property
       (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin d) R) n) :=
-  algebraicGeometry_isInvertible_twistingSheaf _
+  isInvertible_twistingSheaf _
     (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin d) R) n
 
 end ProjectiveSpace

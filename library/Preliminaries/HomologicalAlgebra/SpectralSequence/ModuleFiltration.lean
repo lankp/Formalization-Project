@@ -455,8 +455,7 @@ open FilteredComplexSpectralSequence in
 /-- The comparison $E_r^{p,q}\cong\operatorname{gr}^pH^{p+q}$ of AxiomMath's
 `CochainComplex.Filtered.canonicalPageIsoGr` (Stacks, Tag 012W) on elements. -/
 theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R))
-    (hK : K.filtration.IsDegreewiseFinite) {p q r : ℤ}
-    (hr : Filtered.IsStableFrom K (filtrationSubobject K) p q r)
+    {p q r : ℤ} (hr : Filtered.IsStableFrom K (filtrationSubobject K) p q r)
     (x : ((cycles K.X (filtrationSubobject K) r p (p + q) : Subobject (K.X.X (p + q))) :
       ModuleCat.{w} R)) :
     (cycles K.X (filtrationSubobject K) r p (p + q)).arrow x ∈
@@ -472,8 +471,7 @@ theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R)
   let ι : L ⟶ K.X := K.filtration.ι.app (op (p + 1))
   obtain ⟨t, β, ht, hβ⟩ := Filtered.exists_liftCycles_toInducedFiltrationStep K (p + q) p
     (filtrationSubobject K) (fun _ _ ↦ rfl) Z inf_le_left
-    (Filtered.arrow_comp_d_eq_zero_of_isStableFrom (Z := cycles K.X (filtrationSubobject K))
-      (fun _ _ _ ↦ rfl) hr)
+    (Filtered.arrow_comp_d_eq_zero_of_isStableFrom hr)
   have h₁ : Z.arrow x ∈ ModuleCat.subobjectModule _
       (boundaries K.X (filtrationSubobject K) r p (p + q)) ↔
       cokernel.π (den K.X (filtrationSubobject K) r p (p + q)) x = 0 :=
@@ -483,9 +481,9 @@ theorem arrow_mem_boundaries_iff_of_isStableFrom (K : Filtered (ModuleCat.{w} R)
         (K.inducedFiltrationStep (p + q) p) (K.inducedFiltrationStep_succ_le (p + q) p)) (β x) =
           0 := by
     have h := ConcreteCategory.congr_hom
-      (Filtered.π_canonicalPageIsoGr K hK p q r hr t ht β hβ) x
+      (Filtered.π_canonicalPageIsoGr K p q r hr t ht β hβ) x
     have hi := (ConcreteCategory.bijective_of_isIso
-      (Filtered.canonicalPageIsoGr K hK p q r hr).hom).1
+      (Filtered.canonicalPageIsoGr K p q r hr).hom).1
     rw [← map_eq_zero_iff _ hi]
     exact Eq.congr_left h
   rw [h₁, h₂, ModuleCat.cokernel_π_ofLE_eq_zero_iff, ModuleCat.mem_subobjectModule_imageSubobject]
@@ -507,8 +505,7 @@ on a page $E_r$ from which on no differential reaches or leaves the position $(p
 $E_r^{p,q}$ is $\operatorname{gr}^pH^{p+q}$. On elements: a cycle in $\Phi^p\cap X^n$ is zero in
 $E_r^{p,n-p}$ if and only if it differs by a boundary from a cycle in $\Phi^{p+1}\cap X^n$. -/
 theorem mem_pageBoundaries_iff_of_isStableFrom
-    (hfin : (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ).filtration.IsDegreewiseFinite) {p q r : ℤ}
-    (hr : Filtered.IsStableFrom (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ)
+    {p q r : ℤ} (hr : Filtered.IsStableFrom (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ)
       (filtrationSubobject (filteredOfSubmodules E X hE hE' Φ hΦ hEΦ)) p q r) {x : M}
     (hx : x ∈ pageCycles E X Φ r p (p + q)) :
     x ∈ pageBoundaries E X Φ r p (p + q) ↔
@@ -525,7 +522,7 @@ theorem mem_pageBoundaries_iff_of_isStableFrom
   have hι := d_f_apply ι (p + q) (p + q + 1)
   refine (mem_boundaries_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ r p (p + q)
     ⟨x, hx.1.2⟩).symm.trans ((iff_of_eq (congrArg (· ∈ _) hx'.symm)).trans
-      ((arrow_mem_boundaries_iff_of_isStableFrom K hfin hr x').trans ⟨?_, ?_⟩))
+      ((arrow_mem_boundaries_iff_of_isStableFrom K hr x').trans ⟨?_, ?_⟩))
   · rintro ⟨y, z, hy, hyz⟩
     let y' : X (p + q) := ι.f (p + q) y
     let z' : X (p + q - 1) := z
@@ -584,8 +581,7 @@ theorem exists_add_eq_of_pageCycles_le (hfin : ∀ n, ∃ a b, X n ≤ Φ a ∧ 
   obtain ⟨r', hrr', hr'⟩ := exists_isStableFrom_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ hfin p q r
   have hx' : x ∈ pageCycles E X Φ r' p (p + q) :=
     mem_pageCycles.2 ⟨⟨hx, hxn⟩, hEx ▸ zero_mem _⟩
-  exact (mem_pageBoundaries_iff_of_isStableFrom E X hE hE' Φ hΦ hEΦ
-    (isDegreewiseFinite_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ hfin) hr' hx').1
+  exact (mem_pageBoundaries_iff_of_isStableFrom E X hE hE' Φ hΦ hEΦ hr' hx').1
       (pageCycles_le_pageBoundaries_of_le E X hE hE' Φ hΦ hEΦ hr hrr' h hx')
 
 include hE hE' hΦ hEΦ in
@@ -653,8 +649,7 @@ theorem mem_pageBoundaries_of_forall_le (hfin : ∀ n, ∃ a b, X n ≤ Φ a ∧
   have hx : E z ∈ pageCycles E X Φ r' p (p + q) := mem_pageCycles.2
     ⟨⟨hEz, sub_add_cancel (p + q) 1 ▸ hE _ z hz⟩, hE' _ z hz ▸ zero_mem _⟩
   exact (mem_pageBoundaries_iff_of_forall_le hE' hΦ hrr' h hx).1
-    ((mem_pageBoundaries_iff_of_isStableFrom E X hE hE' Φ hΦ hEΦ
-      (isDegreewiseFinite_filteredOfSubmodules E X hE hE' Φ hΦ hEΦ hfin) hr' hx).2
+    ((mem_pageBoundaries_iff_of_isStableFrom E X hE hE' Φ hΦ hEΦ hr' hx).2
         ⟨0, zero_mem _, zero_mem _, map_zero _, z, hz, zero_add _⟩)
 
 /-- Two pages have isomorphic terms in the position $(p,q)$, if the submodules $Z^{p,q}$ agree and

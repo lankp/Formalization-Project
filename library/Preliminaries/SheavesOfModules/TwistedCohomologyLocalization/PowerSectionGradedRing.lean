@@ -2,46 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedCohomologyLocalization/PowerSectionGradedRing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
 public import Preliminaries.ModulesOnSites.Sheaf.SectionPowerSections
-public import SchemeTheory.PropertiesOfSchemes.Category.ModuleCat.Sheaf.NonvanishingSections.DegreeZeroLocalizationLift
-public import Preliminaries.ModulesOnSites.Sheaf.NonvanishingSections.TensorRestriction
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import SchemeTheory.PropertiesOfSchemes.Category.ModuleCat.Sheaf.NonvanishingSections.LocalizationMap
 
 /-!
-# The morphism representing `sⁿ` and the `n`-th power in the graded section ring
-
-Let `X` be a scheme, `ℒ` an invertible `𝒪_X`-module and `s` a global section of `ℒ`. The morphism
-`DCAG.SheafOfModules.sectionPowerHom : 𝒪_X ⟶ ℒ^{⊗ n}` is defined by the recursion `s⁰ = 𝟙`,
-`sⁿ⁺¹ = sⁿ ⊗ s` of [Stacks, Tag 01CU], and `DCAG.SheafOfModules.homogeneousSection X ℒ s ^ n`
-is the `n`-th power of `s` in the graded section ring `Γ_*(X, ℒ) = ⨁_{n ≥ 0} Γ(X, ℒ^{⊗ n})` of
-[Stacks, Tag 01CV]. This file shows that the value of the morphism on the unit global section is
-the degree-`n` homogeneous component of the ring-theoretic power.
+# The powers of a section in the section ring
 
 ## Main definitions
 
-* `DCAG.Cohomology.PowerSection.powerSectionValue`: the value on the unit global section of the
-  morphism representing `sⁿ`, a global section of `ℒ^{⊗ n}`.
+* `DCAG.Cohomology.PowerSection.powerSectionValue`: the global section `sⁿ` of `L^{⊗ n}`.
 
 ## Main results
 
-* `DCAG.Cohomology.PowerSection.powerSectionValue_one`: in degree one it is `s` itself, read
-  through the comparison `ℒ^{⊗ 1} ≅ ℒ`.
-* `DCAG.Cohomology.PowerSection.powerSectionValue_succ`: it satisfies the recursion of the
-  graded section ring.
-* `DCAG.Cohomology.PowerSection.of_powerSectionValue`: the degree-`n` homogeneous element it
-  determines is the `n`-th power of `DCAG.SheafOfModules.homogeneousSection` in `Γ_*(X, ℒ)`.
-* `DCAG.Cohomology.PowerSection.powerSectionValue_add`: it is multiplicative in `n`.
+* `DCAG.Cohomology.PowerSection.of_powerSectionValue`: the section `sⁿ` is the `n`-th power of `s`
+  in the section ring.
+* `DCAG.Cohomology.PowerSection.powerSectionValue_add`: the section `s^{k + m}` is the product of
+  `s^k` and `s^m`.
 
 ## References
 
-* [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
-* [Stacks Project, Tag 09MR](https://stacks.math.columbia.edu/tag/09MR)
 -/
 
 @[expose] public noncomputable section
@@ -65,30 +53,27 @@ variable (X : Scheme.{u})
 
 attribute [local instance] DCAG.SheafOfModules.tensorRightEquiv
 
-/-- The terminal open of `X`, at which global sections are taken. -/
+/-- The open set `X`, as an object of the opposite category. -/
 abbrev terminalOpen := op (⊤_ (TopologicalSpace.Opens X.toRingedSpace.toPresheafedSpace))
 
-/-- The degree-`n` homogeneous component `Γ(X, ℒ^{⊗ n})` of the graded section ring. -/
+/-- The group `Γ(X, L^{⊗ n})`. -/
 abbrev piece (n : ℕ) : Type u :=
   (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L
     (n : ℤ)).val.obj (terminalOpen X)
 
-/-- The value on the unit global section of the morphism `sectionPowerHom` representing `sⁿ`, a
-global section of `ℒ^{⊗ n}`. -/
+/-- The global section `sⁿ` of `L^{⊗ n}`. -/
 def powerSectionValue (s : L.sections) (n : ℕ) : piece X L n :=
   (sectionPowerHom (sectionSiteRing X) (sectionSiteSheaf X) L s n).val.app (terminalOpen X)
     (1 : (sectionSiteRing X).obj (terminalOpen X))
 
-/-- The graded unit of the section ring, as a homogeneous element of degree zero, is the unit of
-the ring. -/
+/-- The unit of the section ring has degree zero. -/
 theorem of_zero_one :
     (DirectSum.of _ 0 (1 : (sectionSiteRing X).obj (terminalOpen X)) :
-      sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) = 1 := by
-  rw [← sectionRingGradedOne_eq (sectionSiteRing X) (sectionSiteSheaf X) L]
-  rfl
+      sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) = 1 :=
+  congrArg (DirectSum.of (piece X L) 0)
+    (sectionRingGradedOne_eq (sectionSiteRing X) (sectionSiteSheaf X) L).symm
 
-/-- The product of two homogeneous elements `a`, `b` of the section ring is the homogeneous
-element `sectionRingMul … n m a b` of degree `n + m`. -/
+/-- The product of two homogeneous elements of the section ring. -/
 theorem of_mul_of (n m : ℕ) (a : piece X L n) (b : piece X L m) :
     (DirectSum.of _ n a : sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) *
         DirectSum.of _ m b =
@@ -98,8 +83,7 @@ theorem of_mul_of (n m : ℕ) (a : piece X L n) (b : piece X L m) :
   exact congrArg (DirectSum.of _ (n + m))
     ((chosenRingStructure (sectionSiteRing X) (sectionSiteSheaf X) L).mul_eq n m a b)
 
-/-- Multiplying a section `b` of `ℒ^{⊗ m}` on the left by the unit section gives `b` back, up to
-the reindexing comparison `ℒ^{⊗ (0 + m)} ≅ ℒ^{⊗ m}`. -/
+/-- The product of `1` with a section `b` is `b`, along `L^{⊗ (0 + m)} ≅ L^{⊗ m}`. -/
 theorem reindex_mulSectionAt_zero_left (m : ℤ)
     (b : (TensorPower.tensorPower (sectionSiteRing X) (sectionSiteSheaf X) L m).val.obj
       (terminalOpen X)) :
@@ -113,15 +97,14 @@ theorem reindex_mulSectionAt_zero_left (m : ℤ)
   rw [← he] at h
   exact h
 
-/-- Multiplying a section of `ℒ^{⊗ 1}` on the left by the unit section gives it back. -/
+/-- In degree one, the product of `1` with a section `b` is `b`. -/
 theorem mulSectionAt_zero_left_one (b : piece X L 1) :
     tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (terminalOpen X) L 0 1
       (1 : (sectionSiteRing X).obj (terminalOpen X)) b = b := by
   have h := reindex_mulSectionAt_zero_left X L 1 b
   rwa [reindexAt_self] at h
 
-/-- The value of the morphism representing `sⁿ⁺¹` is the product of the value in degree `n` with
-`s`, read through the comparison `ℒ^{⊗ 1} ≅ ℒ`. -/
+/-- The section `sⁿ⁺¹` is the product of `sⁿ` with `s`, along `L^{⊗ 1} ≅ L`. -/
 private theorem powerSectionValue_succ_eq_mulSectionAt (s : L.sections) (n : ℕ) :
     powerSectionValue X L s (n + 1) =
       tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (terminalOpen X) L
@@ -131,32 +114,29 @@ private theorem powerSectionValue_succ_eq_mulSectionAt (s : L.sections) (n : ℕ
   SectionPower.sectionPowerSucc_app_one (sectionSiteRing X) (sectionSiteSheaf X) L s (n : ℤ)
     (sectionPowerHom (sectionSiteRing X) (sectionSiteSheaf X) L s n) (terminalOpen X)
 
-/-- In degree one, the value of the morphism representing `s¹` is `s`, read through the
-comparison `ℒ^{⊗ 1} ≅ ℒ`. -/
+/-- The section `s¹` is `s`, along `L^{⊗ 1} ≅ L`. -/
 theorem powerSectionValue_one (s : L.sections) :
     powerSectionValue X L s 1 = (TensorPower.tensorPowerOneIso (sectionSiteRing X)
       (sectionSiteSheaf X) L).inv.val.app (terminalOpen X) (s.eval (terminalOpen X)) := by
   exact (powerSectionValue_succ_eq_mulSectionAt X L s 0).trans (mulSectionAt_zero_left_one X L _)
 
-/-- The degree-one homogeneous element determined by the morphism representing `s¹` is
-`DCAG.SheafOfModules.homogeneousSection`. -/
+/-- The section `s¹` is `DCAG.SheafOfModules.homogeneousSection` in the section ring. -/
 theorem of_powerSectionValue_one (s : L.sections) :
     (DirectSum.of _ 1 (powerSectionValue X L s 1) :
       sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) = homogeneousSection X L s :=
   congrArg (DirectSum.of _ 1) (powerSectionValue_one X L s)
 
-/-- The value of the morphism representing `sⁿ⁺¹` is the product `sectionRingMul` of the values in
-degrees `n` and `1`. -/
+/-- The section `sⁿ⁺¹` is the product of `sⁿ` and `s¹`. -/
 theorem powerSectionValue_succ (s : L.sections) (n : ℕ) :
     powerSectionValue X L s (n + 1) =
       sectionRingMul (sectionSiteRing X) (sectionSiteSheaf X) L n 1
         (powerSectionValue X L s n) (powerSectionValue X L s 1) := by
   rw [sectionRingMul_eq, reindexAt_self]
-  rw [powerSectionValue_succ_eq_mulSectionAt, ← powerSectionValue_one]
-  rfl
+  exact (powerSectionValue_succ_eq_mulSectionAt X L s n).trans (congrArg
+    (tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (terminalOpen X) L
+      (n : ℤ) 1 (powerSectionValue X L s n)) (powerSectionValue_one X L s).symm)
 
-/-- The degree-`n` homogeneous element determined by the value of the morphism representing `sⁿ`
-is the `n`-th power of `DCAG.SheafOfModules.homogeneousSection` in `Γ_*(X, ℒ)`. -/
+/-- The section `sⁿ` is the `n`-th power of `s` in the section ring. -/
 theorem of_powerSectionValue (s : L.sections) (n : ℕ) :
     (DirectSum.of _ n (powerSectionValue X L s n) :
       sectionRing (sectionSiteRing X) (sectionSiteSheaf X) L) =
@@ -168,8 +148,7 @@ theorem of_powerSectionValue (s : L.sections) (n : ℕ) :
   | succ n ih =>
       rw [pow_succ, ← ih, ← of_powerSectionValue_one X L s, of_mul_of, ← powerSectionValue_succ]
 
-/-- The values of the morphisms representing the powers of `s` are multiplicative: the value at
-`k + m` is the product of the values at `k` and at `m`. -/
+/-- The section `s^{k + m}` is the product of `s^k` and `s^m`. -/
 theorem powerSectionValue_add (s : L.sections) (k m : ℕ) :
     powerSectionValue X L s (k + m) =
       tensorPowerMulSectionAt (sectionSiteRing X) (sectionSiteSheaf X) (terminalOpen X) L
@@ -180,7 +159,7 @@ theorem powerSectionValue_add (s : L.sections) (k m : ℕ) :
       DirectSum.of _ (k + m) (sectionRingMul (sectionSiteRing X) (sectionSiteSheaf X) L k m
         (powerSectionValue X L s k) (powerSectionValue X L s m)) := by
     rw [← of_mul_of, of_powerSectionValue, of_powerSectionValue, of_powerSectionValue, pow_add]
-  rw [DirectSum.of_injective (β := fun n : ℕ => piece X L n) (k + m) h, sectionRingMul_eq,
+  rw [DirectSum.of_injective (β := fun n : ℕ ↦ piece X L n) (k + m) h, sectionRingMul_eq,
     reindexAt_self]
 
 end DCAG.Cohomology.PowerSection

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/TransportBifunctorComparisonCommShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -80,15 +81,14 @@ private theorem commShift_flip_of_conj {C D : Type*} [Category C] [Category D] [
   exact NatTrans.commShift_of_eq_conj (isoWhiskerRight (T.flip.mapIso e) F)
     (isoWhiskerLeft F (T'.flip.mapIso (F.mapIso e))) σ' (by ext K; exact h K)
 
-/-- **The first-variable component of a comparison of bifunctors only depends on the fixed second
-argument up to isomorphism**: the components at isomorphic objects are conjugate by the images of
-the isomorphism under the two bifunctors, which commute with the shift. -/
+/-- Let `Y ≅ Y'`. If the comparison of two bifunctors with second argument `Y` commutes with the
+shifts, then so does that with second argument `Y'`. -/
 theorem commShift_bifunctorComparisonFlip_of_iso
     [∀ {L L' : Cs} (g : L ⟶ L'), NatTrans.CommShift (Ts.flip.map g) A]
     [∀ {L L' : Ds} (g : L ⟶ L'), NatTrans.CommShift (Ts'.flip.map g) A] {L L' : Cs} (e : L ≅ L')
     (h : NatTrans.CommShift (bifunctorComparisonFlip δs L') A) :
     NatTrans.CommShift (bifunctorComparisonFlip δs L) A := by
-  refine commShift_flip_of_conj e _ (bifunctorComparisonFlip δs L') (fun K => ?_)
+  refine commShift_flip_of_conj e _ (bifunctorComparisonFlip δs L') (fun K ↦ ?_)
   have := δs.naturality (𝟙 K ×ₘ e.hom)
   simp only [Functor.comp_map, uncurry_obj_map, Functor.map_id, NatTrans.id_app,
     Category.id_comp, Functor.prod_map] at this

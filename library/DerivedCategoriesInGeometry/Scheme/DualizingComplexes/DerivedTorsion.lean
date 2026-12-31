@@ -7,8 +7,14 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.LongExactSequence.Triangulated
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RingTheory.Dualizing.DerivedTorsion
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
+public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
 public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowSerreImage
 public import Preliminaries.DerivedCategories.DerivedCategory.SerreSubcategory
+public import Preliminaries.MoreOnAlgebra.ExtendMap
+public import SchemeTheory.LocalCohomology.LowDegree
+public import SchemeTheory.LocalCohomology.LowDegree.ExactSequence
+public import SchemeTheory.MorphismsOfSchemes.UniversalHomeomorphism.Defs.Integral
 
 /-!
 # `D_{V(I)}(A)` is a thick subcategory of `D(A)`
@@ -65,7 +71,8 @@ theorem derivedPowerTorsionProperty_eq_derivedCategoryB :
 torsion. -/
 theorem derivedPowerTorsionProperty_iff (X : DerivedCategory (ModuleCat.{v} A)) :
     derivedPowerTorsionProperty.{u, v} A I hI X ↔
-      ∀ i : ℤ, IsIPowerTorsion A ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) i).obj X) I :=
+      ∀ i : ℤ, Module.IsIPowerTorsion A
+        ((DerivedCategory.homologyFunctor (ModuleCat.{v} A) i).obj X) I :=
   Iff.rfl
 
 /-- `D_{V(I)}(A)` is stable under retracts. -/

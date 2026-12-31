@@ -5,11 +5,22 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.DerivedAdjunction
+public import Preliminaries.CommutativeAlgebra.Cech.Substrate
+public import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.IdealPowerTorsion
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
+public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 public import Preliminaries.MoreOnAlgebra.Duality.KoszulOrthogonality.AffineDetection
+public import Preliminaries.MoreOnAlgebra.ExtendMap
 public import Preliminaries.MoreOnAlgebra.Functoriality
 public import Preliminaries.MoreOnAlgebra.Homotopy
 public import Preliminaries.MoreOnAlgebra.HomotopyCofiber
-public import Preliminaries.MoreOnAlgebra.LocalCohomology.LocalizationTriangle.CechExact
+public import Preliminaries.MoreOnAlgebra.IPowerTorsion.Resolution
+public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
+public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleAdjunction
 
 /-!
 # Finite Koszul objects in the derived category of a ring
@@ -64,7 +75,7 @@ lemma smul_id_derivedKoszul (f : Fin r → A) (i : Fin r) : f i • 𝟙 (derive
   obtain ⟨h⟩ := (Koszul.koszulSeq_smul_nullHomotopic_and_span_le_annihilator f).1 i
   have hmap : HomologicalComplex.extendMap (f i • 𝟙 (Koszul.seqComplex f))
       ComplexShape.embeddingDownNat = f i • 𝟙 _ := by
-    rw [DCAG.LocalCohomology.extendMap_smul, HomologicalComplex.extendMap_id]
+    rw [HomologicalComplex.extendMap_smul, HomologicalComplex.extendMap_id]
   have hE := DerivedCategory.Q_map_eq_of_homotopy (C := ModuleCat.{u} A)
     (h.extend ComplexShape.embeddingDownNat)
   rwa [hmap, HomologicalComplex.extendMap_zero, Functor.map_zero, Functor.Linear.map_smul,
@@ -83,7 +94,8 @@ lemma span_range_le_annihilator_homology_derivedKoszul (f : Fin r → A) (n : �
 
 /-- The cohomology of `K(f₁, …, f_r)` is power torsion for the ideal `(f₁, …, f_r)`. -/
 lemma isIPowerTorsion_homology_derivedKoszul (f : Fin r → A) (n : ℤ) :
-    IsIPowerTorsion A ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj (derivedKoszul f))
+    Module.IsIPowerTorsion A
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj (derivedKoszul f))
       (Ideal.span (Set.range f)) :=
   fun x ↦ ⟨1, one_pos, fun _ ha ↦ Module.mem_annihilator.1
     (span_range_le_annihilator_homology_derivedKoszul f n (by rwa [pow_one] at ha)) x⟩

@@ -2,58 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/CohomologyOverBaseFilteredColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Sites.GlobalSections.ModuleCohomologyFilteredColimits
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FlatAffineCohomologyPullback
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModuleCohomologyFilteredColimitsSpaceTypeU
-public import Mathlib.CategoryTheory.Adjunction.Limits
-
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModelCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleModuleCohomologyFilteredColimits
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineChartBaseChangePresieve
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SliceAssociatedModuleEssSurjFromChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleAffineHypercoverRefinement
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.CohomologyOnSites.FilteredColimits.CohomologyOverAnObject
+public import Preliminaries.CohomologyOnSites.Sites.LeftKanExtensionOfFlatFunctors
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackUnitGenerators
+public import Preliminaries.SheavesOfModules.PicardGroup.Descent
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+public import SchemeTheory.Divisors.FiniteTrivialize.TargetCover
+public import SchemeTheory.Divisors.NormInvertible.Cocycle
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.Divisors.NormInvertible.TensorGenerator
 
 /-!
-# Cohomology read over a base commutes with filtered colimits
-
-On a quasi-compact and absolutely quasi-separated algebraic space `X` over a scheme `S`, the
-cohomology of `𝒪_X`-modules at module universe `u` commutes with filtered colimits
-(**Stacks 073E**, available as
-`AlgebraicGeometry.Space.preservesColimit_smallEtaleModuleCohomology_typeU`).  Reading that
-cohomology as a module over the global functions of a base `Y` through a morphism
-`f : X ⟶ Y` — which is what `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyOverBase`
-does for **Stacks 073K**, part (2) — is restriction of scalars along the ring map of
-**Stacks 0732**, and that does not disturb the colimit: restriction of scalars is a *left*
-adjoint, to coextension of scalars, so it preserves all colimits.
-
-## Main results
-
-* `AlgebraicGeometry.Space.preservesColimitsOfSize_globalSectionsRestrictScalars`: restriction of
-  scalars along the comparison of global function rings preserves colimits.
-* `AlgebraicGeometry.Space.preservesColimit_cohomologyOverBase`: **cohomology read over a base
-  preserves filtered colimits of `𝒪_X`-modules at module universe `u`.**
-
-## Implementation notes
-
-Restriction of scalars has adjoints on both sides — extension of scalars on the left and
-coextension of scalars on the right — so it is exact and preserves all limits and colimits.  The
-exactness is already recorded, at this very seating, as
-`AlgebraicGeometry.Space.preservesHomology_globalSectionsRestrictScalars`; what is needed here is
-the colimit half, and it comes from `CategoryTheory.ModuleCat.restrictCoextendScalarsAdj`, the
-adjunction in which restriction of scalars is the *left* adjoint.
-
-The two hypotheses of Stacks 073E are absolute conditions on `X` rather than conditions on `f`:
-quasi-compactness of the space and quasi-separatedness in the absolute sense.  For the `f` of
-Stacks 073K they follow from `f` being quasi-compact and quasi-separated over an affine base, by
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace` and
-`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace`.
+# Cohomology over a base commutes with filtered colimits
 
 ## References
 
 * [Stacks Project, Tag 073E](https://stacks.math.columbia.edu/tag/073E)
-* [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
-* [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open DCAG.SheafOfModules.Tensor (ringSheaf)
@@ -61,34 +48,25 @@ open DCAG.Cohomology.SiteModules
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-noncomputable section
-
 universe u
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Restriction of scalars along the comparison of global function rings preserves colimits.**
-It is the left adjoint of coextension of scalars. -/
+/-- Restriction of scalars along `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)` preserves colimits. -/
 theorem preservesColimitsOfSize_globalSectionsRestrictScalars {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) :
     PreservesColimitsOfSize.{u + 1, u + 1} (globalSectionsRestrictScalars B S hS f) :=
   (ModuleCat.restrictCoextendScalarsAdj.{u + 1, u + 1, u + 1}
     (globalSectionsRingHomSite B S hS f)).leftAdjoint_preservesColimits
 
-/-- **Stacks 073E for cohomology read over a base.**  On a quasi-compact and absolutely
-quasi-separated algebraic space `X`, the degree-`p` cohomology of `𝒪_X`-modules at module
-universe `u`, read as a module over the global functions of a base `Y` through `f : X ⟶ Y`,
-preserves filtered colimits.
-
-This is the form in which the proof of **Stacks 073K**, part (2) uses Stacks 073E: the left hand
-side of part (2) is cohomology on `X` read over `Γ(Y, 𝒪_Y)`, and the dévissage along Lazard's
-theorem needs that functor to commute with the filtered colimit of free finite modules. -/
-theorem preservesColimit_cohomologyOverBase (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- If `X` is quasi-compact and quasi-separated, then the functor `H^p(X, -)` to `Γ(Y, 𝒪_Y)`-modules
+preserves filtered colimits. -/
+theorem preservesColimit_cohomologyOverBase
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS X.1)
     (p : ℕ) {I : Type u} [SmallCategory I] [IsFiltered I]
     (D : I ⥤ Modules.{u, u} B S hS X.1 X.2) :
     have := hasInjectiveResolutions_modules B S hS X.1 X.2
@@ -97,12 +75,8 @@ theorem preservesColimit_cohomologyOverBase (hZ : B.Contains (⊤_ Scheme.{u}))
           (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p ⋙
         globalSectionsRestrictScalars B S hS f) := by
   have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := preservesColimit_smallEtaleModuleCohomology_typeU B S hS hZ X.1 X.2 hqc hqs p D
+  have := preservesColimit_smallEtaleModuleCohomology_typeU B S hS X.1 X.2 hqc hqs p D
   have := preservesColimitsOfSize_globalSectionsRestrictScalars B S hS f
   infer_instance
 
 end AlgebraicGeometry.Space
-
-end
-
-end

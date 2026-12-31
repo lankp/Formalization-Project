@@ -2,10 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Module/Projective/Determinant/Basic/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
+public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
 public import Preliminaries.MoreOnAlgebra.Projective.Determinant.Basic.Det
 
 /-!
@@ -29,13 +31,15 @@ the two factors of a composite are switched.
 * [Stacks Project, Tag 0FJF](https://stacks.math.columbia.edu/tag/0FJF)
 -/
 
+@[expose] public section
+
 namespace ProjectiveDeterminant
 
 section
 
 universe u v w
 
-@[expose] public section
+section
 
 open scoped BigOperators
 
@@ -49,6 +53,7 @@ section LocalExterior
 variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
   (S : Submonoid R) (A : Type u) [CommRing A] [Algebra R A] [IsLocalization S A]
 
+/-- The map from the exterior algebra of `M` to that of `A ⊗[R] M` given by `e`. -/
 private def localExteriorMap
     (e : ExteriorAlgebra A (A ⊗[R] M) ≃ₐ[A] A ⊗[R] ExteriorAlgebra R M) :
     ExteriorAlgebra R M →ₗ[R] ExteriorAlgebra A (A ⊗[R] M) :=
@@ -79,7 +84,7 @@ private lemma localExteriorMap_ιMulti
       1 ⊗ₜ[R] ExteriorAlgebra.ι R m) (n : ℕ) (v : Fin n → M) :
     localExteriorMap (R := R) (M := M) (A := A) e
       (ExteriorAlgebra.ιMulti R n v) =
-      ExteriorAlgebra.ιMulti A n (fun i => 1 ⊗ₜ[R] v i) := by
+      ExteriorAlgebra.ιMulti A n (fun i ↦ 1 ⊗ₜ[R] v i) := by
   induction n with
   | zero =>
       simp [localExteriorMap, ExteriorAlgebra.ιMulti_zero_apply, Algebra.TensorProduct.one_def]
@@ -91,7 +96,7 @@ private lemma localExteriorMap_ιMulti
       rfl
 
 private lemma pureTensor_span_eq_top :
-    Submodule.span A (Set.range (fun m : M => (1 : A) ⊗ₜ[R] m)) = ⊤ := by
+    Submodule.span A (Set.range (fun m : M ↦ (1 : A) ⊗ₜ[R] m)) = ⊤ := by
   apply top_unique
   intro x hx
   clear hx
@@ -115,11 +120,11 @@ private lemma localExteriorMap_exteriorPower
   have hset : F '' Set.range (ExteriorAlgebra.ιMulti R n) =
       ExteriorAlgebra.ιMulti A n ''
         {v : Fin n → A ⊗[R] M | Set.range v ⊆
-          Set.range (fun m : M => (1 : A) ⊗ₜ[R] m)} := by
+          Set.range (fun m : M ↦ (1 : A) ⊗ₜ[R] m)} := by
     ext x
     constructor
     · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
-      refine ⟨fun i => (1 : A) ⊗ₜ[R] v i, ?_, ?_⟩
+      refine ⟨fun i ↦ (1 : A) ⊗ₜ[R] v i, ?_, ?_⟩
       · intro y hy
         obtain ⟨i, rfl⟩ := hy
         exact ⟨v i, rfl⟩
@@ -195,6 +200,7 @@ private lemma rankIdempotent_map_atPrime
     rcases idempotent_eq_zero_or_one_of_isLocalRing hmap with hz | ho
     · exact hz
     · exact (hnu (ho ▸ isUnit_one)).elim
+
 private lemma localized_map_smul_id_eq
     {R : Type u} [CommRing R] (S : Submonoid R) (A : Type u)
     [CommRing A] [Algebra R A] [IsLocalization S A]
@@ -234,6 +240,7 @@ private lemma localized_map_smul_id_eq_bot
     simp only [LinearMap.smul_apply, LinearMap.id_apply]
     rw [map_smul, ← algebraMap_smul A, hr, zero_smul]
   · exact bot_le
+
 private lemma localExteriorMap_component_atPrime
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M]
@@ -265,6 +272,7 @@ private lemma localExteriorMap_component_atPrime
   · simp only [ite_eq_right h]
     exact localized_map_smul_id_eq_bot P.primeCompl A F _ _
       (by simpa [h] using rankIdempotent_map_atPrime (M := M) P k)
+
 private lemma localExteriorMap_determinant_atPrime
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M]
@@ -296,7 +304,7 @@ private lemma localExteriorMap_determinant_atPrime
     · simp [h]
     · exact bot_le
   · have hle := le_iSup
-      (fun k : ℕ => Submodule.localized' A P.primeCompl F
+      (fun k : ℕ ↦ Submodule.localized' A P.primeCompl F
         (ProjectiveDeterminant.component (R := R) (M := M) k)) n
     rw [localExteriorMap_component_atPrime P e he n, ite_eq_left rfl] at hle
     exact hle
@@ -333,8 +341,9 @@ private lemma localExteriorMap_map
       simp [localExteriorMap_mul, hx, hy]
   | add x y hx hy =>
       simp [hx, hy]
+
 /-- The scalar determinant commutes with base change to the local ring at a prime. -/
-public theorem det_baseChange_atPrime
+theorem det_baseChange_atPrime
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M]
     (P : Ideal R) [P.IsPrime] (f : M →ₗ[R] M) :
@@ -352,34 +361,27 @@ public theorem det_baseChange_atPrime
       submodule_eq_exteriorPower_of_free]
     congr 1
     exact (LocalizedModule.equivTensorProduct P.primeCompl M).finrank_eq
-  apply (Classical.choose_spec (existsUnique_scalar
-    (M := Q) (map (fun _ => rfl) (f.baseChange A)))).2
-  apply LinearMap.ext
-  intro x
-  apply Subtype.ext
-  change ExteriorAlgebra.map (f.baseChange A) x.val =
-    (algebraMap R A) (det f) • x.val
+  refine (Classical.choose_spec (existsUnique_scalar
+    (M := Q) (map (fun _ ↦ rfl) (f.baseChange A)))).2 _ (LinearMap.ext fun x ↦ Subtype.ext ?_)
+  change ExteriorAlgebra.map (f.baseChange A) x.val = (algebraMap R A) (det f) • x.val
   have hx : x.val ∈ Submodule.span A (F '' submodule (R := R) (M := M)) := by
     rw [← Submodule.localized'_eq_span A P.primeCompl F, hsub]
     exact x.property
-  refine Submodule.span_induction (p := fun y _ =>
-    ExteriorAlgebra.map (f.baseChange A) y = (algebraMap R A) (det f) • y)
-    ?_ ?_ ?_ ?_ hx
-  · rintro y ⟨z, hz, rfl⟩
-    have hdet := LinearMap.congr_fun
-      (Classical.choose_spec (existsUnique_scalar
-        (M := M) (map (fun _ => rfl) f))).1 ⟨z, hz⟩
-    have hz' : ExteriorAlgebra.map f z = det f • z := congrArg Subtype.val hdet
+  generalize x.val = y at hx
+  induction hx using Submodule.span_induction with
+  | mem y hy =>
+    obtain ⟨z, hz, rfl⟩ := hy
+    have hz' : ExteriorAlgebra.map f z = det f • z := congrArg Subtype.val
+      (LinearMap.congr_fun (Classical.choose_spec (existsUnique_scalar
+        (M := M) (map (fun _ ↦ rfl) f))).1 ⟨z, hz⟩)
     rw [← localExteriorMap_map e he f z, hz', map_smul, algebraMap_smul]
-  · simp
-  · intro x y hx hy ihx ihy
-    simp [ihx, ihy, smul_add]
-  · intro a x hx ih
-    rw [map_smul, ih, smul_comm]
+  | zero => simp
+  | add x y _ _ hx hy => simp [hx, hy, smul_add]
+  | smul a x _ hx => rw [map_smul, hx, smul_comm]
 
 /-- Localizing an endomorphism of a finite projective module localizes its scalar determinant.
 The localized module is finite free since the localization ring is local. -/
-public theorem det_localization
+theorem det_localization
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M]
     (P : Ideal R) [P.IsPrime] (f : M →ₗ[R] M) :
@@ -425,171 +427,86 @@ universe u v
 
 open scoped ExteriorAlgebra TensorProduct
 
+/-- The exterior powers above the rank of a free module vanish. -/
+private theorem exteriorPower_eq_bot_of_lt {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
+    [Module R M] {n k : ℕ} (b : Module.Basis (Fin n) R M) (hk : n < k) : (⋀[R]^k M) = ⊥ := by
+  have : Subsingleton (⋀[R]^k M) :=
+    exteriorPower.subsingleton_of_span_eq_top_of_card_lt b b.span_eq k (by simpa using hk)
+  exact (Submodule.eq_bot_iff _).2 fun x hx ↦
+    congrArg Subtype.val (Subsingleton.elim (⟨x, hx⟩ : ⋀[R]^k M) 0)
+
+/-- The left factor of an element killed by `m`, by contraction with a form that is `1` at `m`. -/
+private theorem eq_ι_mul_contractLeft {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
+    [Module R M] (d : Module.Dual R M) (m : M) (x : ExteriorAlgebra R M)
+    (hx : ExteriorAlgebra.ι R m * x = 0) :
+    d m • x = ExteriorAlgebra.ι R m * CliffordAlgebra.contractLeft d x := by
+  have h := congrArg (CliffordAlgebra.contractLeft d) hx
+  rw [CliffordAlgebra.contractLeft_ι_mul, map_zero] at h
+  exact sub_eq_zero.mp h
+
+/-- If `g` has a dual family, an element killed by all `g i` is a multiple of their product. -/
+private theorem mem_span_pow_mul_top {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
+    [Module R M] : ∀ (k : ℕ) (g : Fin k → M) (d : Fin k → Module.Dual R M),
+      (∀ i j, d i (g j) = if i = j then 1 else 0) → ∀ x : ExteriorAlgebra R M,
+        (∀ i, ExteriorAlgebra.ι R (g i) * x = 0) →
+          x ∈ (Submodule.span R (Set.range fun i ↦ ExteriorAlgebra.ι R (g i))) ^ k * ⊤
+  | 0, _, _, _, x, _ => by simp
+  | k + 1, g, d, hd, x, hx => by
+    have hxy := eq_ι_mul_contractLeft (d 0) (g 0) x (hx 0)
+    rw [hd, ite_eq_left rfl, one_smul] at hxy
+    have hy (i : Fin k) : ExteriorAlgebra.ι R (g i.succ) * CliffordAlgebra.contractLeft (d 0) x =
+        0 := by
+      rw [← eq_ι_mul_contractLeft (d 0) _ x (hx i.succ), hd, ite_eq_right (Fin.succ_ne_zero i).symm,
+        zero_smul]
+    have hle : Submodule.span R (Set.range fun i : Fin k ↦ ExteriorAlgebra.ι R (g i.succ)) ≤
+        Submodule.span R (Set.range fun i ↦ ExteriorAlgebra.ι R (g i)) :=
+      Submodule.span_mono (Set.range_comp_subset_range Fin.succ fun i ↦ ExteriorAlgebra.ι R (g i))
+    have hyk := mem_span_pow_mul_top k (fun i ↦ g i.succ) (fun i ↦ d i.succ)
+      (fun i j ↦ by simpa using hd i.succ j.succ) _ hy
+    rw [hxy, pow_succ', mul_assoc]
+    exact Submodule.mul_mem_mul (Submodule.subset_span ⟨0, rfl⟩)
+      (mul_le_mul' (pow_le_pow_left' hle k) le_rfl hyk)
+
+/-- For a free module of rank `n`, every multiple of an element of degree `n` has degree `n`. -/
+private theorem range_ι_pow_mul_top_le {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M]
+    [Module R M] {n : ℕ} (b : Module.Basis (Fin n) R M) :
+    (LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M)) ^ n * ⊤ ≤ ⋀[R]^n M := by
+  rw [← ExteriorAlgebra.ιMulti_span (R := R) (M := M)]
+  refine Submodule.mul_le.2 fun a ha z hz ↦ ?_
+  induction hz using Submodule.span_induction with
+  | mem z hz =>
+    obtain ⟨⟨k, v⟩, rfl⟩ := hz
+    have hmem : a * ExteriorAlgebra.ιMulti R k v ∈ ⋀[R]^(n + k) M := by
+      rw [ExteriorAlgebra.exteriorPower, pow_add]
+      exact Submodule.mul_mem_mul ha (ExteriorAlgebra.ιMulti_range R k ⟨v, rfl⟩)
+    rcases Nat.eq_zero_or_pos k with rfl | hk
+    · simpa using hmem
+    · rw [exteriorPower_eq_bot_of_lt b (by lia), Submodule.mem_bot] at hmem
+      exact hmem ▸ zero_mem _
+  | zero => simp
+  | add x y _ _ hx hy => simpa [mul_add] using add_mem hx hy
+  | smul r x _ hx => simpa [mul_smul_comm] using Submodule.smul_mem _ r hx
+
+/-- The top exterior power of a free module is the common annihilator of a basis. -/
 private theorem exteriorPower_eq_common_kernel_of_finBasis {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] {n : ℕ}
     (b : Module.Basis (Fin n) R M) :
     (⋀[R]^n M) = ⨅ i : Fin n,
       LinearMap.ker (LinearMap.mulLeft R (ExteriorAlgebra.ι R (b i))) := by
-  classical
-  let B := b.ExteriorAlgebra
-  have hvanish (k : ℕ) (hk : n < k) : (⋀[R]^k M) = ⊥ := by
-    let : Subsingleton (⋀[R]^k M) :=
-      exteriorPower.subsingleton_of_span_eq_top_of_card_lt b b.span_eq k (by simpa using hk)
-    ext x
-    constructor
-    · intro hx
-      have hz : (⟨x, hx⟩ : ⋀[R]^k M) = 0 := Subsingleton.elim _ _
-      exact congrArg Subtype.val hz
-    · intro hx
-      rw [Submodule.mem_bot] at hx
-      subst x
-      exact zero_mem _
-  have haux : ∀ k : ℕ, ∀ (g : Fin k → M) (d : Fin k → Module.Dual R M),
-      (∀ i j, d i (g j) = if i = j then 1 else 0) →
-      ∀ x : ExteriorAlgebra R M, (∀ i : Fin k, ExteriorAlgebra.ι R (g i) * x = 0) →
-        x ∈ (Submodule.span R (Set.range fun i : Fin k => ExteriorAlgebra.ι R (g i))) ^ k * ⊤ := by
-    intro k
-    induction k with
-    | zero =>
-        intro g d hdual x hx
-        simp
-    | succ k ih =>
-        intro g d hdual x hx
-        let d0 : Module.Dual R M := d 0
-        let y : ExteriorAlgebra R M := CliffordAlgebra.contractLeft d0 x
-        have hx0 : ExteriorAlgebra.ι R (g 0) * x = 0 := hx 0
-        have hcontract0 := congrArg (CliffordAlgebra.contractLeft d0) hx0
-        rw [CliffordAlgebra.contractLeft_ι_mul] at hcontract0
-        have hxy : x = ExteriorAlgebra.ι R (g 0) * y := by
-          have hsub : x - ExteriorAlgebra.ι R (g 0) * y = 0 := by
-            simpa [y, d0, hdual 0 0] using hcontract0
-          exact sub_eq_zero.mp hsub
-        have hy : ∀ i : Fin k,
-            ExteriorAlgebra.ι R (g i.succ) * y = 0 := by
-          intro i
-          have hxi : ExteriorAlgebra.ι R (g i.succ) * x = 0 := hx (Fin.succ i)
-          have hcontracti := congrArg (CliffordAlgebra.contractLeft d0) hxi
-          rw [CliffordAlgebra.contractLeft_ι_mul] at hcontracti
-          have hne : (0 : Fin (k + 1)) ≠ i.succ := by
-            intro h
-            exact Fin.succ_ne_zero i h.symm
-          have hcoord : d0 (g i.succ) = 0 := by
-            simpa [d0, hne] using hdual 0 i.succ
-          have hneg : -(ExteriorAlgebra.ι R (g i.succ) * y) = 0 := by
-            simpa [y, d0, hcoord] using hcontracti
-          exact neg_eq_zero.mp hneg
-        have hydual : ∀ i j : Fin k, d i.succ (g j.succ) = if i = j then 1 else 0 := by
-          intro i j
-          simpa using hdual i.succ j.succ
-        have hyk := ih (fun i => g i.succ) (fun i => d i.succ) hydual y hy
-        let A := Submodule.span R (Set.range fun i : Fin (k + 1) => ExteriorAlgebra.ι R (g i))
-        have htail :
-            Submodule.span R (Set.range fun i : Fin k => ExteriorAlgebra.ι R (g i.succ)) ≤ A := by
-          apply Submodule.span_mono
-          rintro _ ⟨i, rfl⟩
-          exact ⟨i.succ, rfl⟩
-        have hpow :
-            (Submodule.span R (Set.range fun i : Fin k => ExteriorAlgebra.ι R (g i.succ))) ^ k ≤ A ^
-              k := by
-          let C := Submodule.span R
-            (Set.range fun i : Fin k => ExteriorAlgebra.ι R (g i.succ))
-          have hp : ∀ j : ℕ, C ^ j ≤ A ^ j := by
-            intro j
-            induction j with
-            | zero => exact le_rfl
-            | succ j ihpow =>
-              rw [Submodule.pow_succ, Submodule.pow_succ]
-              apply Submodule.mul_le.2
-              intro a ha b hb
-              exact Submodule.mul_mem_mul (ihpow ha) (htail hb)
-          exact hp k
-        have hprodmono :
-            (Submodule.span R (Set.range fun i : Fin k => ExteriorAlgebra.ι R (g i.succ))) ^ k * ⊤ ≤
-              A ^ k * ⊤ := by
-          apply Submodule.mul_le.2
-          intro a ha b hb
-          exact Submodule.mul_mem_mul (hpow ha) hb
-        have hy' : y ∈ A ^ k * (⊤ : Submodule R (ExteriorAlgebra R M)) :=
-          hprodmono hyk
-        have hgen : ExteriorAlgebra.ι R (g 0) ∈ A :=
-          Submodule.subset_span ⟨0, rfl⟩
-        have hmem : ExteriorAlgebra.ι R (g 0) * y ∈ A * (A ^ k * ⊤) :=
-          Submodule.mul_mem_mul hgen hy'
-        have hmem' : ExteriorAlgebra.ι R (g 0) * y ∈ A ^ (k + 1) * ⊤ := by
-          rw [pow_succ']
-          rw [mul_assoc]
-          exact hmem
-        rw [hxy]
-        exact hmem'
   ext x
-  constructor
-  · intro hx
-    apply (Submodule.mem_iInf _).2
-    intro i
-    apply LinearMap.mem_ker.mpr
-    change ExteriorAlgebra.ι R (b i) * x = 0
-    have hmul : ExteriorAlgebra.ι R (b i) * x ∈ ⋀[R]^(n + 1) M := by
-      rw [show (⋀[R]^(n + 1) M) =
-        (LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M)) *
-          (⋀[R]^n M) from pow_succ' _ _]
+  simp only [Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.mulLeft_apply]
+  refine ⟨fun hx i ↦ ?_, fun hx ↦ range_ι_pow_mul_top_le b ?_⟩
+  · have hmul : ExteriorAlgebra.ι R (b i) * x ∈ ⋀[R]^(n + 1) M := by
+      rw [ExteriorAlgebra.exteriorPower, pow_succ']
       exact Submodule.mul_mem_mul (LinearMap.mem_range_self _ _) hx
-    rw [hvanish (n + 1) (by omega)] at hmul
-    exact hmul
-  · intro hx
-    have hx' : ∀ i : Fin n, ExteriorAlgebra.ι R (b i) * x = 0 := by
-      intro i
-      have hi := (Submodule.mem_iInf _).1 hx i
-      simpa only [LinearMap.mem_ker, LinearMap.mulLeft_apply] using hi
-    have hdual : ∀ i j : Fin n, b.coord i (b j) = if i = j then 1 else 0 := by
-      intro i j
-      rw [Module.Basis.coord_apply]
-      simp [Module.Basis.repr_self, Finsupp.single_apply, eq_comm]
-    have hspan :
-        Submodule.span R (Set.range fun i : Fin n => ExteriorAlgebra.ι R (b i)) =
-          LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M) := by
-      apply le_antisymm
-      · rw [Submodule.span_le]
-        rintro _ ⟨i, rfl⟩
-        exact LinearMap.mem_range_self _ _
-      · rintro _ ⟨m, rfl⟩
-        rw [← b.sum_repr m, map_sum]
-        exact Submodule.sum_mem _ fun i _ => by
-          rw [map_smul]
-          exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-    have hprod := haux n b b.coord hdual x hx'
-    have hprod_le :
-        (LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M)) ^ n * ⊤ ≤
-          ⋀[R]^n M := by
-      rw [← ExteriorAlgebra.ιMulti_span (R := R) (M := M)]
-      apply Submodule.mul_le.2
-      intro a ha z hz
-      refine Submodule.span_induction (p := fun z _ => a * z ∈ ⋀[R]^n M) ?_ ?_ ?_ ?_ hz
-      · rintro _ ⟨⟨k, v⟩, rfl⟩
-        have hmem : a * ExteriorAlgebra.ιMulti R k v ∈ ⋀[R]^(n + k) M := by
-          rw [ExteriorAlgebra.exteriorPower, pow_add]
-          exact Submodule.mul_mem_mul ha (ExteriorAlgebra.ιMulti_range R k ⟨v, rfl⟩)
-        by_cases hk : k = 0
-        · simpa [hk] using hmem
-        · have hvan := hvanish (n + k) (by omega)
-          rw [hvan, Submodule.mem_bot] at hmem
-          rw [hmem]
-          exact zero_mem _
-      · simp
-      · intro x y _ _ hx hy
-        simpa [mul_add] using add_mem hx hy
-      · intro r x _ hx
-        simpa [smul_mul_assoc] using Submodule.smul_mem _ r hx
-    have hxpower :
-        x ∈ (LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M)) ^ n * ⊤ := by
-      simpa [hspan] using hprod
-    exact hprod_le hxpower
-
-section LocalExterior
-
-variable {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
-  (S : Submonoid R) (A : Type u) [CommRing A] [Algebra R A] [IsLocalization S A]
-
-end LocalExterior
+    rwa [exteriorPower_eq_bot_of_lt b n.lt_succ_self, Submodule.mem_bot] at hmul
+  · have hspan : Submodule.span R (Set.range fun i ↦ ExteriorAlgebra.ι R (b i)) =
+        LinearMap.range (ExteriorAlgebra.ι R : M →ₗ[R] ExteriorAlgebra R M) := by
+      rw [show (fun i ↦ ExteriorAlgebra.ι R (b i)) = ExteriorAlgebra.ι R ∘ b from rfl,
+        Set.range_comp, Submodule.span_image, b.span_eq, Submodule.map_top]
+    rw [← hspan]
+    exact mem_span_pow_mul_top n b b.coord
+      (fun i j ↦ by simp [Finsupp.single_apply, eq_comm]) x hx
 
 attribute [local instance] localExteriorMap_isLocalized
 
@@ -605,13 +522,14 @@ private lemma localized_iInf_fin
   classical
   have h : ∀ s : Finset (Fin n),
       Submodule.localized' A S f (s.inf g) =
-        s.inf (fun i => Submodule.localized' A S f (g i)) := by
+        s.inf (fun i ↦ Submodule.localized' A S f (g i)) := by
     intro s
     induction s using Finset.induction_on with
     | empty => simp [Submodule.localized'_top]
     | @insert i s his ih =>
         simp only [Finset.inf_insert, Submodule.localized'_inf, ih]
   simpa only [Finset.inf_univ_eq_iInf] using h Finset.univ
+
 private lemma localExteriorMap_ker_mulLeft
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     (S : Submonoid R) (A : Type u) [CommRing A] [Algebra R A] [IsLocalization S A]
@@ -640,6 +558,7 @@ private lemma localExteriorMap_ker_mulLeft
   apply LinearMap.ext
   intro x
   exact DFunLike.congr_fun hR x
+
 private lemma commonKernel_eq_basisKernel
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     {n : ℕ} (g : Fin n → M) (hg : Submodule.span R (Set.range g) = ⊤) :
@@ -648,7 +567,7 @@ private lemma commonKernel_eq_basisKernel
   let K (x : ExteriorAlgebra R M) : Submodule R M :=
     LinearMap.ker ((LinearMap.mulRight R x).comp (ExteriorAlgebra.ι R))
   apply le_antisymm
-  · exact le_iInf fun i => iInf_le _ (g i)
+  · exact le_iInf fun i ↦ iInf_le _ (g i)
   · intro x hx
     apply (Submodule.mem_iInf _).2
     intro m
@@ -659,12 +578,13 @@ private lemma commonKernel_eq_basisKernel
       simpa [K, LinearMap.mem_ker] using hi
     have hm : m ∈ K x := hgen (by rw [hg]; trivial)
     simpa [K, LinearMap.mem_ker] using hm
+
 private lemma pureTensor_span_generators
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     (S : Submonoid R) (A : Type u) [CommRing A] [Algebra R A]
     [IsLocalization S A] {n : ℕ} (g : Fin n → M)
     (hg : Submodule.span R (Set.range g) = ⊤) :
-    Submodule.span A (Set.range (fun i : Fin n => (1 : A) ⊗ₜ[R] g i)) = ⊤ := by
+    Submodule.span A (Set.range (fun i : Fin n ↦ (1 : A) ⊗ₜ[R] g i)) = ⊤ := by
   let f : M →ₗ[R] A ⊗[R] M := TensorProduct.mk R A M 1
   have : IsLocalizedModule S f := IsLocalization.tensorProduct_isLocalizedModule S A
   have hh := congrArg (Submodule.localized' A S f) hg
@@ -688,11 +608,12 @@ private lemma localExteriorMap_commonKernel
   rw [commonKernel_eq_basisKernel g hg,
     localized_iInf_fin S A (localExteriorMap (R := R) (M := M) (A := A) e),
     commonKernel_eq_basisKernel
-      (fun i : Fin n => (1 : A) ⊗ₜ[R] g i)
+      (fun i : Fin n ↦ (1 : A) ⊗ₜ[R] g i)
       (pureTensor_span_generators S A g hg)]
   congr 1
   funext i
   exact localExteriorMap_ker_mulLeft S A e he (g i)
+
 private lemma localExteriorMap_main_atPrime
     {R : Type u} [CommRing R] {M : Type v} [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M]
@@ -727,15 +648,15 @@ private lemma localExteriorMap_main_atPrime
     localExteriorMap_commonKernel P.primeCompl A e he, hn]
   exact (exteriorPower_eq_common_kernel_of_finBasis b).trans
     (commonKernel_eq_basisKernel b b.span_eq).symm
-/-- **Stacks 0FJA.** The determinant line of a finite projective module is the
+
+/-- Stacks 0FJA. The determinant line of a finite projective module is the
 annihilator of the degree-one elements in its exterior algebra. -/
 @[stacks 0FJA]
-public theorem determinant_submodule_eq_annihilator (R : Type u) (M : Type v)
+theorem determinant_submodule_eq_annihilator (R : Type u) (M : Type v)
     [CommRing R] [AddCommGroup M] [Module R M]
     [Module.Finite R M] [Module.Projective R M] :
     ProjectiveDeterminant.submodule (R := R) (M := M) =
-      ⨅ m : M, LinearMap.ker (LinearMap.mulLeft R (ExteriorAlgebra.ι R m))
-    := by
+      ⨅ m : M, LinearMap.ker (LinearMap.mulLeft R (ExteriorAlgebra.ι R m)) := by
   classical
   let A (P : Ideal R) [P.IsMaximal] := Localization.AtPrime P
   let E (P : Ideal R) [P.IsMaximal] :
@@ -750,9 +671,9 @@ public theorem determinant_submodule_eq_annihilator (R : Type u) (M : Type v)
       ExteriorAlgebra R M →ₗ[R] ExteriorAlgebra (A P) ((A P) ⊗[R] M) :=
     localExteriorMap (R := R) (M := M) (A := A P) (E P)
   let : ∀ (P : Ideal R) [P.IsMaximal], IsLocalizedModule P.primeCompl (F P) :=
-    fun P _ => localExteriorMap_isLocalized P.primeCompl (A P) (E P)
+    fun P _ ↦ localExteriorMap_isLocalized P.primeCompl (A P) (E P)
   apply Submodule.eq_of_localization_maximal A
-    (fun P [P.IsMaximal] => ExteriorAlgebra (A P) ((A P) ⊗[R] M)) F
+    (fun P [P.IsMaximal] ↦ ExteriorAlgebra (A P) ((A P) ⊗[R] M)) F
   intro P hP
   exact localExteriorMap_main_atPrime P (E P) (hE P)
 
@@ -771,7 +692,7 @@ private theorem localizedModule_map_id_add_comp {R : Type u} [CommRing R] (S : S
     LocalizedModule.map S (LinearMap.id + a.comp b) =
       LinearMap.id + (LocalizedModule.map S a).comp (LocalizedModule.map S b) := by
   simp only [map_add, LocalizedModule.map_id]
-  apply congrArg (fun f => LinearMap.id + f)
+  apply congrArg (fun f ↦ LinearMap.id + f)
   apply LinearMap.ext
   intro x
   induction x with
@@ -781,17 +702,16 @@ private theorem localizedModule_map_id_add_comp {R : Type u} [CommRing R] (S : S
       LocalizedModule.map_mk S b x s, LocalizedModule.map_mk S a (b x) s]
     rfl
 
-/-- **Stacks 0FJF.** For maps in opposite directions between finite projective modules, the
+/-- Stacks 0FJF. For maps in opposite directions between finite projective modules, the
 determinants of the identity plus the two possible composites agree. -/
 @[stacks 0FJF]
-public theorem det_one_add_comp_comm
+theorem det_one_add_comp_comm
     {R : Type u} [CommRing R]
     {M : Type v} [AddCommGroup M] [Module R M] [Module.Finite R M] [Module.Projective R M]
     {N : Type w} [AddCommGroup N] [Module R N] [Module.Finite R N] [Module.Projective R N]
     (a : M →ₗ[R] N) (b : N →ₗ[R] M) :
     ProjectiveDeterminant.det (LinearMap.id + a.comp b) =
-      ProjectiveDeterminant.det (LinearMap.id + b.comp a)
-    := by
+      ProjectiveDeterminant.det (LinearMap.id + b.comp a) := by
   apply sub_eq_zero.mp
   apply eq_zero_of_localization
   intro P hP

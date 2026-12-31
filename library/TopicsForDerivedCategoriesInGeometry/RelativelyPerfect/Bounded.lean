@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineComposition
@@ -140,9 +143,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### `D^b_qc` -/
@@ -232,6 +232,13 @@ def pullSquareIso {V U Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {p : U ⟶ X}
     (pull q).obj ((pull f).obj A) ≅ (pull g).obj ((pull p).obj A) :=
   ((BaseChange.pullComp B S hS q f).app A).symm ≪≫ eqToIso (by rw [w]) ≪≫
     (BaseChange.pullComp B S hS g p).app A
+
+/-- `pullSquareIso` is the composite of the comparisons for `q ≫ f` and `g ≫ p`. -/
+theorem pullSquareIso_eq {V U Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {p : U ⟶ X} {q : V ⟶ Y}
+    {g : V ⟶ U} (w : q ≫ f = g ≫ p) (A : D B S hS X) :
+    pullSquareIso w A = ((BaseChange.pullComp B S hS q f).app A).symm ≪≫ eqToIso (by rw [w]) ≪≫
+      (BaseChange.pullComp B S hS g p).app A :=
+  rfl
 
 /-- For a commutative square `q ≫ f = g ≫ p` of algebraic spaces,
 `Lq^*(E ⊗^L Lf^*A) ≅ Lq^*E ⊗^L Lg^*(Lp^*A)`. -/

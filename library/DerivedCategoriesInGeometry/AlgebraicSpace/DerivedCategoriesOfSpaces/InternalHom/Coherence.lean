@@ -54,9 +54,6 @@ universe u
 
 namespace DCAG.AlgebraicSpace
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -147,7 +144,7 @@ bounded above: its cohomology sheaves are coherent (Stacks 0D0S,
 bounded above object with coherent cohomology is pseudo-coherent on a Noetherian space
 (Stacks 08IK, `isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove`). -/
 theorem isPseudoCoherent_smallEtaleDerivedSheafHom
-    (X : AlgebraicSpaces B S hS) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
+    (X : AlgebraicSpaces B S hS) (hXN : IsNoetherian B S hS X.1)
     (K L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K) (b : ℤ) (hL : L.IsGE b)
     (hLc : ∀ i, SheafOfModules.IsCoherentOnSite
@@ -158,7 +155,7 @@ theorem isPseudoCoherent_smallEtaleDerivedSheafHom
       (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj L) := by
   obtain ⟨⟨d, hd⟩, hKc⟩ :=
     isCoherentOnSite_homology_and_isBoundedAbove_of_isPseudoCoherent_of_isNoetherian B S hS X.1 X.2
-      B.contains_terminal hXN K hK
+      hXN K hK
   have hKd : K.IsLE d := (DerivedCategory.isLE_iff K d).2 hd
   have hcoh := isCoherentOnSite_homology_smallEtaleDerivedSheafHom X hXN.2.2 K L d b hKd hL hKc hLc
   have hfrom : ∀ m, (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom
@@ -166,7 +163,7 @@ theorem isPseudoCoherent_smallEtaleDerivedSheafHom
     isPseudoCoherentFrom_of_isCoherentOnSite_homology_of_isBoundedAbove B S hS X.1 X.2 hXN.2.2 _ m
       (fun i _ ↦ hcoh i) hb
   obtain ⟨P, -, ⟨e⟩⟩ := hfrom 0
-  exact ⟨P, fun n ↦ RingedSite.isPseudoCoherentComplexFrom_of_iso_general _ _ n (hfrom n) P e,
+  exact ⟨P, fun n ↦ RingedSite.isPseudoCoherentComplexFrom_of_iso _ _ n (hfrom n) P e,
     ⟨e⟩⟩
 
 end DCAG.AlgebraicSpace

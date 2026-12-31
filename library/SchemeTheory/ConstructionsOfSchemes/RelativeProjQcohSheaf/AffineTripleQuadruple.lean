@@ -2,64 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RelativeProjQcohSheaf/AffineTripleQuadruple.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTriplePullback
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineTripleSections
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeronese
 public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.UniversalVeroneseSections
 
 /-!
-# From a triple over an affine base to a quadruple
+# The quadruple of a triple over an affine base
 
-Let `S` be an **affine** scheme, `𝒜` a quasi-coherent graded `𝒪_S`-algebra (Situation 01NN),
-`A = Γ(S, 𝒜)` its graded ring of global sections, `d ≥ 1`, `T` a test scheme and `L` an invertible
-`𝒪_T`-module. A *triple* of Section 01N4 over `T` is such an `L` together with a graded map
-`ψ : A^{(d)} ⟶ Γ_*(T, L)` whose degree-`d` values generate `L`; a *quadruple* of Section 01NS is
-a morphism `f : T ⟶ S`, an invertible `L` and a homomorphism of sheaves of graded algebras
-`f^*𝒜^{(d)} ⟶ ⨁_{n ∈ ℤ} L^{⊗ n}` whose degree-one component is surjective.
-
-The twisting `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.twisting`
-assembled from a triple, together with the generation condition of the triple re-indexed by the
-global sections of `𝒜_d`, is a quadruple: this is the triples-to-quadruples direction of
-[Stacks, Tag 01NU].
-
-A morphism `φ : T ⟶ U_d` into the open `U_d ⊆ Proj A` of Equation 27.12.0.1 pulls the universal
-family of [Stacks, Tag 01N9] back to a triple over `T`; composing with the above gives the map
-`Mor(T, U_d) → F_d(T)`.
+Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent pieces, `A` its graded
+ring of global sections and `U_d` the union of the opens `D₊(f)` of `Proj A` with `f` of degree
+`d`.  A triple over `T` is an invertible module `L` with a graded map `ψ` from `A^{(d)}` to its ring
+of sections whose values in degree one generate `L`.  It gives a quadruple with the same module, and
+the graded map that the quadruple induces is `ψ`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.quadruple`: the quadruple
-  of Section 01NS attached to a triple of Section 01N4 over an affine base.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.quadruple`: the quadruple of a
+  triple.
 * `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.quadrupleOfHom` and
-  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.fdOfHom`: the quadruple, and
-  its class in `F_d(T)`, attached to a morphism `T ⟶ U_d`.
+  `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.fdOfHom`: the quadruple of a
+  morphism `T ⟶ U_d`, and its class in `F_d(T)`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.veroneseSections_twisting`:
-  the graded map on sections that the twisting assembled from a triple induces is `ψ` again.
-* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.globalSectionHom_twisting`:
-  the degreewise maps on global sections of the assembled twisting are those of the triple.
-* `AffineTripleSections.iSup_nonvanishingOpen_degreeOneSectionHom_eq_top`: the degree-one sections
-  of the assembled twisting generate `L`.
-
-## Implementation notes
-
-`L` is bound at the spelling `SheafOfModules.{u} (DCAG.RingedSpace.structureRingSheaf
-T.toRingedSpace)` rather than `AlgebraicGeometry.Scheme.Modules T`. The two are the same type by
-`rfl`, but `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.laurent` is stated at the first and
-`DCAG.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections` at the second, and a statement
-mixing them is not type-correct at the transparency `rw` uses.
+* `DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.veroneseSections_twisting`: the
+  graded map induced by the quadruple of a triple is that of the triple.
 
 ## References
 
 * [Stacks Project, Tag 01NU](https://stacks.math.columbia.edu/tag/01NU)
-* [Stacks Project, Section 01N4](https://stacks.math.columbia.edu/tag/01N4)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
+* [Stacks Project, Tag 01N4](https://stacks.math.columbia.edu/tag/01N4)
+* [Stacks Project, Tag 01NS](https://stacks.math.columbia.edu/tag/01NS)
 * [Stacks Project, Tag 01NN](https://stacks.math.columbia.edu/tag/01NN)
 * [Stacks Project, Tag 01N9](https://stacks.math.columbia.edu/tag/01N9)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
@@ -100,9 +78,7 @@ variable {T S : Scheme.{u}} (B : SheafGradedAlgebra S) {d : ℕ}
   (hgen : (⨆ g : B.grading (⊤ : S.Opens) d,
     nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) ψ g)) = ⊤)
 
-/-! ### The degreewise maps of the assembled twisting -/
-
-/-- **Restricting a section of `L^{⊗ i}` along `f⁻¹⊤ = ⊤` does nothing.** -/
+/-- Restriction of a section along the equality `f⁻¹(S) = T` is the identity. -/
 theorem restrict_preimage_top (f : T ⟶ S) (i : ℤ)
     (z : Γ((laurent L).piece i,
       (RingedSpaceModuleAdjunction.opensMap (ringedSpaceHom f)).obj
@@ -113,11 +89,8 @@ theorem restrict_preimage_top (f : T ⟶ S) (i : ℤ)
     (ConcreteCategory.congr_hom
       (((laurent L).piece i).val.map_id (op (⊤ : Opens T.toRingedSpace.carrier))) z)
 
-/-- **The twisting assembled from a triple induces, on global sections, exactly the degreewise
-maps of the triple.** The degree-`i` component of the transposed map
-`A^{(d)} ⟶ Γ_*(T, L)` of Section 01N4 attached to
-`DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections.twisting` is the family
-`sectionsMapInt` that twisting was built from. -/
+/-- The graded map `f^*𝒜^{(d)} ⟶ ⨁ L^{⊗ n}` of a triple induces the given maps on global sections.
+-/
 theorem globalSectionHom_twisting [IsAffine S] (hd : 0 < d) (i : ℤ)
     (x : Γ(AffineTwisting.pieceMod (situationAlgebra B) (i * (d : ℤ)), ⊤)) :
     Twisting.globalSectionHom (twisting B ψ hgen hd) i x
@@ -131,11 +104,11 @@ theorem globalSectionHom_twisting [IsAffine S] (hd : 0 < d) (i : ℤ)
       (twisting_app_pullbackUnit B ψ hgen hd i x)).trans
     (restrict_preimage_top (structureHom B ψ hgen) i _)
 
-/-- **The Veronese family of the assembled twisting, degreewise, is the triple's own `ψ`.** -/
+/-- The graded map induced by the quadruple of a triple is `ψ` in each degree. -/
 theorem veroneseRaw_twisting [IsAffine S] (hd : 0 < d) (n : ℕ)
     (x : B.sectionPieces ⊤ (n * d)) :
     veroneseRaw (twisting B ψ hgen hd) n x = ψ.toFun n (B.ofGrading ⊤ (n * d) x) :=
-  (congrArg (fun z => (powCompare L n).inv.app ⊤ z)
+  (congrArg (fun z ↦ (powCompare L n).inv.app ⊤ z)
       (globalSectionHom_twisting B ψ hgen hd (n : ℤ) x)).trans
     (powCompare_inv_app_hom_app L n _)
 
@@ -151,69 +124,56 @@ private theorem veroneseSections_ext
       subst htx
       rfl
 
-/-- **Stacks Project, Tag 01NU: the passage from a triple to a twisting and back is the
-identity.** For an affine base the twisting assembled from a triple `(d, L, ψ)` of Section 01N4
-induces, on the graded ring `A = Γ(S, 𝒜)` of Situation 01NN, the very map `ψ` it was built from. -/
+/-- The graded map induced by the quadruple of a triple is `ψ`. -/
 theorem veroneseSections_twisting [IsAffine S] (hd : 0 < d) :
     veroneseSections (twisting B ψ hgen hd) = ψ :=
-  veroneseSections_ext B fun n => AddMonoidHom.ext fun a =>
+  veroneseSections_ext B fun n ↦ AddMonoidHom.ext fun a ↦
     (veroneseRaw_twisting B ψ hgen hd n ((a : B.sectionRing ⊤) (n * d))).trans
       (congrArg (ψ.toFun n) (Subtype.ext (B.of_component (⊤ : S.Opens) a)))
 
-/-! ### Generation, and the quadruple -/
-
-/-- **The nonvanishing open of a degree-one section of the assembled twisting is the nonvanishing
-open of the corresponding value of the triple.** -/
+/-- The sections of `L` given in degree one by the triple and by its quadruple do not vanish on the
+same open. -/
 theorem nonvanishingOpen_degreeOneSectionHom_twisting [IsAffine S] (hd : 0 < d)
     (b : B.sectionPieces ⊤ d) :
     nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) ψ (B.ofGrading ⊤ d b))
       = nonvanishingOpen T L (Twisting.degreeOneSectionHom (twisting B ψ hgen hd) b) :=
-  (congrArg (fun χ : VeroneseSections (B.grading (⊤ : S.Opens)) d L =>
+  (congrArg (fun χ : VeroneseSections (B.grading (⊤ : S.Opens)) d L ↦
       nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) χ (B.ofGrading ⊤ d b)))
     (veroneseSections_twisting B ψ hgen hd).symm).trans
     (nonvanishingOpen_psiSection_veroneseSections (twisting B ψ hgen hd) b)
 
-/-- **The degree-one sections of the assembled twisting generate `L`**: the nonvanishing opens of
-`Twisting.degreeOneSectionHom` at the global sections of `𝒜_d` cover `T`. -/
+/-- The opens on which the sections given in degree one do not vanish cover `T`. -/
 theorem iSup_nonvanishingOpen_degreeOneSectionHom_eq_top [IsAffine S] (hd : 0 < d) :
     (⨆ b : ((situationAlgebra B).piece ((d : ℕ) : ℤ)).val.obj
         (op (⊤ : Opens S.toRingedSpace.carrier)),
       nonvanishingOpen T L
         (Twisting.degreeOneSectionHom (twisting B ψ hgen hd) b)) = ⊤ :=
-  top_unique (le_of_eq_of_le hgen.symm (iSup_le fun g =>
+  top_unique (le_of_eq_of_le hgen.symm (iSup_le fun g ↦
     le_iSup_of_le ((g : B.sectionRing ⊤) d) (le_of_eq
       (Eq.trans
-        (congrArg (fun z => nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) ψ z))
+        (congrArg (fun z ↦ nonvanishingOpen T L (psiSection (B.grading (⊤ : S.Opens)) ψ z))
           (Subtype.ext (B.of_component (⊤ : S.Opens) g)).symm)
         (nonvanishingOpen_degreeOneSectionHom_twisting B ψ hgen hd
           ((g : B.sectionRing ⊤) d))))))
 
-/-- **Stacks Project, Tag 01NU: the quadruple of Section 01NS attached to a triple of Section
-01N4 over an affine base.** Let `S` be affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent
-homogeneous pieces (Situation 01NN), `d > 0`, and let `(d, L, ψ)` be a triple over a test scheme
-`T` for the graded ring `A = Γ(S, 𝒜)`. Then `T` acquires a morphism `f : T ⟶ S` — the one the
-degree-zero ring map of `ψ` determines — and `(d, f, L, ψ̃)` is a quadruple: the twisting `ψ̃` is
-`AffineTripleSections.twisting`, and its degree-one component is surjective because the sections
-`ψ(a)` generate `L`. -/
+/-- The quadruple of a triple over an affine base ([Stacks, Tag 01NU]). -/
 def quadruple [IsAffine S] (hd : 0 < d) :
     Quadruple (structureHom B ψ hgen) (situationAlgebra B) (d : ℤ) :=
   AffineTwisting.quadrupleOfTwisting (structureHom B ψ hgen) (situationAlgebra B) (d : ℤ) L
     (twisting B ψ hgen hd) (iSup_nonvanishingOpen_degreeOneSectionHom_eq_top B ψ hgen hd)
 
-/-- The invertible module of the quadruple of a triple is the triple's own `L`. -/
+/-- The invertible module of the quadruple of a triple is that of the triple. -/
 @[simp]
 theorem quadruple_L [IsAffine S] (hd : 0 < d) : (quadruple B ψ hgen hd).L = L := rfl
 
-/-- The twisting of the quadruple of a triple is the twisting assembled from the triple. -/
+/-- The graded map of the quadruple of a triple is `twisting`. -/
 @[simp]
 theorem quadruple_twisting [IsAffine S] (hd : 0 < d) :
     (quadruple B ψ hgen hd).twisting = twisting B ψ hgen hd := rfl
 
-/-! ### A quadruple out of a morphism into `U_d` -/
-
 section OfHom
 
-open AlgebraicGeometry.Proj (degreeOpen)
+open _root_.AlgebraicGeometry.Proj (degreeOpen)
 open DCAG.AlgebraicGeometry.ProjDegreeOpenRepresents (universalTwist)
 open DCAG.AlgebraicGeometry.ProjDegreeOpenUniversalTriple (universalVeroneseSections
   iSup_nonvanishingOpen_psiSection_universalVeroneseSections_eq_top)
@@ -222,16 +182,15 @@ open DCAG.AlgebraicGeometry.ProjTriplePullback (pullbackSections
 
 variable (φ : T ⟶ (degreeOpen (B.grading (⊤ : S.Opens)) d).toScheme)
 
-/-- **The triple a morphism `φ : T ⟶ U_d` induces**: the pullback along `φ` of the universal
-family `(d, 𝒪_{U_d}(d), ψ^d)` of [Stacks, Tag 01N9]. -/
+/-- The pullback along `φ : T ⟶ U_d` of the graded map of the universal family of
+[Stacks, Tag 01N9]. -/
 def pullbackUniversalSections :
     VeroneseSections (B.grading (⊤ : S.Opens)) d
       ((Scheme.Modules.pullback φ).obj (universalTwist (B.grading (⊤ : S.Opens)) d)) :=
   pullbackSections (B.grading (⊤ : S.Opens))
     (universalVeroneseSections (B.grading (⊤ : S.Opens)) d) φ
 
-/-- **The pulled-back universal family generates `φ^*𝒪_{U_d}(d)`**: the nonvanishing opens of its
-degree-`d` values cover `T`. -/
+/-- The pullback of the universal family is generated in degree one. -/
 theorem iSup_nonvanishingOpen_pullbackUniversalSections :
     (⨆ f : B.grading (⊤ : S.Opens) d,
       nonvanishingOpen T
@@ -242,25 +201,18 @@ theorem iSup_nonvanishingOpen_pullbackUniversalSections :
     (iSup_nonvanishingOpen_psiSection_universalVeroneseSections_eq_top
       (B.grading (⊤ : S.Opens)) d)
 
-/-- **Stacks Project, Tag 01NU: the quadruple a morphism `T ⟶ U_d` gives rise to.** Let `S` be
-affine, `𝒜` a graded `𝒪_S`-algebra with quasi-coherent homogeneous pieces (Situation 01NN),
-`d > 0`, `A = Γ(S, 𝒜)` and `U_d ⊆ Proj(A)` the open of Equation 27.12.0.1. A morphism
-`φ : T ⟶ U_d` pulls the universal family of [Stacks, Tag 01N9] back to a triple
-`(d, φ^*𝒪_{U_d}(d), φ^*ψ^d)` over `T`, and `quadruple` turns that triple into a quadruple of
-Section 01NS, over the morphism `T ⟶ S` the triple's own degree-zero ring map determines. -/
+/-- The quadruple of a morphism `T ⟶ U_d`: that of the pullback of the universal family. -/
 def quadrupleOfHom [IsAffine S] (hd : 0 < d) :
     Quadruple (structureHom B (pullbackUniversalSections B φ)
         (iSup_nonvanishingOpen_pullbackUniversalSections B φ)) (situationAlgebra B) (d : ℤ) :=
   quadruple B (pullbackUniversalSections B φ)
     (iSup_nonvanishingOpen_pullbackUniversalSections B φ) hd
 
-/-- **The class in `F_d(T)` of the quadruple a morphism `T ⟶ U_d` gives rise to**, i.e. the value
-at `φ` of the map `Mor(T, U_d) → F_d(T)`. -/
+/-- The class in `F_d(T)` of the quadruple of a morphism `T ⟶ U_d`. -/
 def fdOfHom [IsAffine S] (hd : 0 < d) : Fd (situationAlgebra B) (d : ℤ) T :=
   Fd.mk _ (quadrupleOfHom B φ hd)
 
-/-- The morphism to `S` recorded by the class of a morphism `T ⟶ U_d` is the one the pulled-back
-universal family's degree-zero ring map determines. -/
+/-- The structure morphism of the class of a morphism `T ⟶ U_d`. -/
 @[simp]
 theorem fdOfHom_fst [IsAffine S] (hd : 0 < d) :
     (fdOfHom B φ hd).1 = structureHom B (pullbackUniversalSections B φ)
@@ -269,5 +221,3 @@ theorem fdOfHom_fst [IsAffine S] (hd : 0 < d) :
 end OfHom
 
 end DCAG.AlgebraicGeometry.RelativeProjQcohSheaf.AffineTripleSections
-
-end

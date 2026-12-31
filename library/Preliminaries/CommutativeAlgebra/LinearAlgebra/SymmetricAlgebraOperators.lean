@@ -52,6 +52,10 @@ def operatorEnd : E →ₗ[R] Module.End R (⨁ n, W n) where
   map_add' v w := DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun x ↦ by simp
   map_smul' r v := DirectSum.linearMap_ext R fun n ↦ LinearMap.ext fun x ↦ by simp
 
+/-- The endomorphism `operatorEnd b v` is homogeneous of degree $d$, with the maps $b_n(v, -)$ as
+its components. -/
+theorem operatorEnd_apply (v : E) : operatorEnd b v = homogeneousEnd d fun n ↦ b n v := rfl
+
 /-- The value of `operatorEnd b v` on an element of degree $n$. -/
 theorem operatorEnd_of (v : E) (n : ℤ) (x : W n) :
     operatorEnd b v (of W n x) = of W (n + d) (b n v x) := homogeneousEnd_of d _ n x

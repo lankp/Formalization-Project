@@ -7,12 +7,12 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.DerivedStalkBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.StalkProduct.Defs
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedObjectProduct
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductBaseChange
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.PullbackClassSpecialization
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.StalkProductSpecialization
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.StalkSpecializationLocalization
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorBaseChange
 
 /-!
 # Derived base change of the stalks of a derived tensor product at a generalization
@@ -213,6 +213,28 @@ private theorem stalkProduct_smul_smul {Y : Scheme.{u}} (p : W ⟶ Y) (M : Y.Mod
   exact ((derivedStalkProduct x E _ n).map_smul₂ _ _ _).trans
     congr(r • $((derivedStalkProduct x E _ n e).map_smul _ _))
 
+/-- Units can be cancelled in `s' • s • X = c • s • s' • Y`. -/
+private theorem eq_smul_of_smul_smul_eq {A V : Type*} [CommRing A] [AddCommGroup V] [Module A V]
+    {s s' c : A} (hs : IsUnit (s * s')) {X Y : V} (h : s' • s • X = c • s • s' • Y) :
+    X = c • Y :=
+  hs.smul_left_cancel.mp <| by
+    rw [mul_smul, smul_comm s s', h, smul_comm c s, smul_comm c s', mul_smul]
+
+/-- The class of `e₀ ⊗ 1` over a generalization `v` of `x` is a multiple of the class that
+corresponds to `e ⊗ 1`, if the specialization of `e₀` is that multiple of `e`. -/
+private theorem extendClass_extendClass_eq_smul (F : DerivedCategory W.Modules)
+    [IsIso ((derivedStalkBaseChange h hρ).app F)] {q : ℤ} {a}
+    {e : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk x)) q).obj
+      ((derivedStalkFunctor x).obj F)}
+    {e₀ : (homologyFunctor (ModuleCat.{u} (W.presheaf.stalk v)) q).obj
+      ((derivedStalkFunctor v).obj F)} {r : W.presheaf.stalk x}
+    (ha : (homologyFunctor (ModuleCat.{u} K) q).map ((derivedStalkBaseChange h hρ).app F) a =
+      extendClass ρ' _ q e) (he₀ : derivedStalkSpecialization h F q e₀ = r • e) :
+    extendClass (algebraMap R K) _ q (extendClass ρ _ q e₀) = ρ' r • a := by
+  refine (ConcreteCategory.bijective_of_isIso ((homologyFunctor (ModuleCat.{u} K) q).map
+    ((derivedStalkBaseChange h hρ).app F))).1 ?_
+  rw [homologyMap_derivedStalkBaseChange_extendClass, he₀, map_smulₛₗ, map_smul, ha]
+
 /-- **Products under the base change at a generalization.**  There is a constant `c` in `K` such
 that the morphism `((E_v ⊗ᴸ R) ⊗ᴸ_R K) ⊗ᴸ_K (((Lp^*M)_v ⊗ᴸ R) ⊗ᴸ_R K) → (E ⊗ᴸ Lp^*M)_x ⊗ᴸ K`
 sends the product of the classes corresponding to `e ⊗ 1` and `m ⊗ 1`, for `e` in `Hⁿ(E_x)` and `m`
@@ -239,27 +261,20 @@ theorem exists_homologyMap_derivedStalkTensorBaseChange_product : ∃ c : K,
   let s := ρ' (W.presheaf.stalkSpecializes h r)
   let s' := ρ' (p.stalkMap x (Y.presheaf.stalkSpecializes (h.map p.continuous) r'))
   have hs : IsUnit (s * s') := (hr.map ρ').mul ((hr'.map (p.stalkMap x).hom).map ρ')
-  have ha' : extendClass (algebraMap R K) _ n (extendClass ρ _ n e₀) = s • a := by
-    refine (ConcreteCategory.bijective_of_isIso ((homologyFunctor (ModuleCat.{u} K) n).map
-      ((derivedStalkBaseChange h hρ).app E))).1 ?_
-    rw [homologyMap_derivedStalkBaseChange_extendClass, he₀, map_smulₛₗ, map_smul, ha]
+  have ha' : extendClass (algebraMap R K) _ n (extendClass ρ _ n e₀) = s • a :=
+    extendClass_extendClass_eq_smul h hρ E ha he₀
   have hb' : extendClass (algebraMap R K) _ 0 (extendClass ρ _ 0 (p.pullbackStalkClass v M m₀)) =
-      s' • b := by
-    refine (ConcreteCategory.bijective_of_isIso ((homologyFunctor (ModuleCat.{u} K) 0).map
-      ((derivedStalkBaseChange h hρ).app
-        ((dpull p).obj ((singleFunctor Y.Modules 0).obj M))))).1 ?_
-    rw [homologyMap_derivedStalkBaseChange_extendClass,
-      p.derivedStalkSpecialization_pullbackStalkClass, hm₀, map_smulₛₗ, map_smulₛₗ, map_smul, hb]
+      s' • b :=
+    extendClass_extendClass_eq_smul h hρ _ hb
+      ((p.derivedStalkSpecialization_pullbackStalkClass h M m₀).trans
+        ((congrArg _ hm₀).trans (map_smulₛₗ _ _ _)))
   have key := hc p M E e₀ m₀
   have hR : extendClass ρ' _ (n + 0) (p.stalkProduct x E M n (W.presheaf.stalkSpecializes h r • e)
       (Y.presheaf.stalkSpecializes (h.map p.continuous) r' • m)) =
         s • s' • extendClass ρ' _ (n + 0) (p.stalkProduct x E M n e m) := by
     rw [stalkProduct_smul_smul, map_smulₛₗ, map_smulₛₗ]
   rw [ha', hb', he₀, hm₀, hR, map_smul, map_smul, map_smul, LinearMap.smul_apply, map_smul] at key
-  refine hs.smul_left_cancel.mp (Eq.trans ?_ (key.trans ?_))
-  · exact (congrArg (· • _) (mul_comm s s')).trans (mul_smul _ _ _)
-  · exact (smul_comm c s _).trans ((congrArg (s • ·) (smul_comm c s' _)).trans
-      (mul_smul _ _ _).symm)
+  exact eq_smul_of_smul_smul_eq hs key
 
 end Product
 

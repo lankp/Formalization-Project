@@ -289,7 +289,7 @@ omit [AlgebraicGeometry.IsIntegral Y₁] [AlgebraicGeometry.IsProper f₁] [IsOp
 /-- The stalk of $E$ at the generic point of the graph has its highest cohomology in the degree
 $-s(\xi)$, where it is the residue field. -/
 private theorem nonempty_homology_linearEquiv_and_isZero
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s)) :
     let v := graphMap w (genericPoint U)
@@ -321,7 +321,7 @@ point, which is a module over $R$ through $k(Y_1)$. It is not needed that $Y_1$ 
 Cohen--Macaulay and equidimensional. -/
 @[paper Lan26n "lem:dvr"]
 theorem span_image_stalkImage_eq (hE : boundedCoherentDerived (pullback f₁ f₂) E)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
+    (hL : DCAG.SheafOfModules.IsInvertible U.presheaf U.ringCatSheaf.property L)
     (e : (dpull (baseChangeInclusion f₁ f₂ i)).obj E ≅
       (dpush (φ.graphSection f₂ w)).obj (locallyConstantShift L s))
     (θ : ((derivedTensorProductFunctor (pullback f₁ f₂).toRingedSpace.sheaf).obj E).obj
@@ -351,9 +351,11 @@ theorem span_image_stalkImage_eq (hE : boundedCoherentDerived (pullback f₁ f�
     inferInstanceAs (Module (Y₁.presheaf.stalk (genericPoint Y₁)) V)
   have : IsScalarTower R Y₁.functionField V := .of_algebraMap_smul fun _ _ ↦ rfl
   have ⟨_, _, _⟩ := isNoetherian_of_isProper f₁ f₂
-  have : (dualizingSheaf f₁).IsQuasicoherent := @isQuasicoherent_of_isCoherent _ _ _ _
+  have : (dualizingSheaf f₁).IsQuasicoherent :=
+    @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _
     (isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f₁) _)
-  have : (dualizingSheaf f₂).IsQuasicoherent := @isQuasicoherent_of_isCoherent _ _ _ _
+  have : (dualizingSheaf f₂).IsQuasicoherent :=
+    @SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _
     (isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f₂) _)
   obtain ⟨⟨t⟩, hn⟩ := nonempty_homology_linearEquiv_and_isZero w hL e
   have hρ := stalkSpecializes_comp_genericGraphResidue w hg h

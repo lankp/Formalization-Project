@@ -2,64 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PushforwardFullyFaithful/PullbackModuleFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
 
 /-!
-# Full faithfulness of the transport of sheaves of modules along a fully faithful functor
+# Fully faithful functors on sheaves of modules
 
-Let `Φ : Sh(D, K) ⥤ Sh(C, J)` be a finite-product-preserving functor between categories of
-sheaves of sets and let `O` be a sheaf of rings on `(D, K)`. Transport along `Φ` carries sheaves
-of `O`-modules to sheaves of modules over the transported sheaf of rings
-`DCAG.Sheaves.ToposPullback.pullbackRingSheaf J Φ O`, by
-`DCAG.Sheaves.ToposPullback.pullbackModuleFunctor`. This file shows that this transport
-inherits faithfulness and fullness from `Φ`.
-
-Both statements are formal consequences of the fact that the underlying sheaf of sets of a
-transported sheaf of modules is, on the nose, the `Φ`-image of the underlying sheaf of sets of
-the original. Faithfulness is then immediate. For fullness, a morphism `g` of transported
-modules is in particular a morphism of the underlying sheaves of sets, so it is `Φ` of a
-morphism `h` of the underlying sheaves of sets upstairs; the content is that `h` is again
-additive and `O`-linear, and that is proved by transporting the two commuting squares that
-express those properties back along `Φ`, which is legitimate because `Φ` is faithful and
-preserves the binary products the squares are stated with.
+Let `Φ` be a functor between categories of sheaves of sets that preserves finite products.
 
 ## Main results
 
-* `DCAG.Sheaves.ToposPullback.moduleAddHom_comp_of_map_eq` and
-  `DCAG.Sheaves.ToposPullback.moduleSMulHom_comp_of_map_eq`: a morphism of the underlying
-  sheaves of sets whose `Φ`-image is the underlying morphism of a morphism of transported
-  sheaves of modules is additive, respectively `O`-linear.
 * `DCAG.Sheaves.ToposPullback.faithful_pullbackModuleFunctor`,
-  `DCAG.Sheaves.ToposPullback.full_pullbackModuleFunctor` and
-  `DCAG.Sheaves.ToposPullback.fullyFaithfulPullbackModuleFunctor`: the transport of sheaves
-  of modules along a fully faithful `Φ` is fully faithful.
-* `DCAG.Sheaves.ToposPushforward.fullyFaithfulPushforwardModuleFunctor`: the special case of
-  the direct image along a morphism of topoi whose direct image on sheaves of sets is fully
-  faithful, which is the situation of a closed immersion of topoi.
-
-## Implementation notes
-
-The additivity and linearity of a morphism of the underlying sheaves of sets are expressed by
-the commuting squares against `CategoryTheory.Sheaf.moduleAddHom` and
-`CategoryTheory.Sheaf.moduleSMulHom` that `DCAG.Sheaves.RingedToposModules.homEquivSubtype`
-already isolates, so no new description of a morphism of sheaves of modules is introduced here:
-the reconstruction of the module morphism from the sheaf morphism is that equivalence.
-
-Transporting a square back along `Φ` is done with `Φ.map_injective` and the compatibility of
-`Φ` with the two operation maps, which main already records as
-`DCAG.Sheaves.ToposPullback.moduleAdd_map_aux'` and `moduleSMul_map_aux'`. The chains are
-written as `congrArg`/`Eq.trans` terms rather than with `rw`, because the goals mention the
-underlying sheaf of a transported module both as `Φ.obj (O.moduleSheaf G)` and as
-`(pullbackRingSheaf J Φ O).moduleSheaf (pullbackModuleObj J Φ O G)`; those agree definitionally
-but not at `implicit` transparency, so `rw` reports the target as not type-correct while `exact`
-checks the step at default transparency.
-
-The two sites and the two universes of sections are independent throughout, exactly as in the
-transport itself.
+  `DCAG.Sheaves.ToposPullback.full_pullbackModuleFunctor`: if `Φ` is faithful, or fully faithful,
+  then so is its action on sheaves of modules.
+* `DCAG.Sheaves.ToposPushforward.fullyFaithfulPushforwardModuleFunctor`: the direct image of sheaves
+  of modules along an embedding of topoi is fully faithful.
 
 ## References
 
@@ -95,12 +56,8 @@ private theorem comp_eq_of_map_comp_eq {A B : Type*} [Category A] [Category B] (
     Category.assoc]
 
 omit [J.HasSheafCompose (forget RingCat.{ww})] in
-/-- A morphism of the underlying sheaves of sets of two sheaves of `O`-modules whose `Φ`-image
-is the underlying morphism of a morphism of the transported sheaves of modules is additive.
-
-The square is transported back along `Φ`, which is faithful; the `Φ`-image of the addition map
-is the addition map of the transported module read through the product comparison, which is
-`moduleAdd_map_aux'`. -/
+/-- A morphism of the underlying sheaves of sets of two sheaves of `O`-modules whose `Φ`-image is
+the underlying morphism of a morphism of the transported sheaves of modules is additive. -/
 lemma moduleAddHom_comp_of_map_eq [Φ.Faithful]
     (g : (pullbackModuleFunctor J Φ O).obj G ⟶ (pullbackModuleFunctor J Φ O).obj G')
     (h : moduleSheaf O G ⟶ moduleSheaf O G')
@@ -114,13 +71,8 @@ lemma moduleAddHom_comp_of_map_eq [Φ.Faithful]
   exact comp_eq_of_map_comp_eq Φ (moduleAdd_map_aux' J Φ O G) (moduleAdd_map_aux' J Φ O G')
     (Limits.prodComparison_natural Φ h h) key
 
-/-- A morphism of the underlying sheaves of sets of two sheaves of `O`-modules whose `Φ`-image
-is the underlying morphism of a morphism of the transported sheaves of modules is compatible
-with scalar multiplication.
-
-The argument is that of `moduleAddHom_comp_of_map_eq`, with `moduleSMul_map_aux'` in place of
-`moduleAdd_map_aux'` and the identity of the sheaf of rings in the first factor of the
-product. -/
+/-- A morphism of sheaves of sets between sheaves of modules commutes with scalar multiplication if
+its image under `Φ` is a morphism of sheaves of modules. -/
 lemma moduleSMulHom_comp_of_map_eq [Φ.Faithful]
     (g : (pullbackModuleFunctor J Φ O).obj G ⟶ (pullbackModuleFunctor J Φ O).obj G')
     (h : moduleSheaf O G ⟶ moduleSheaf O G')
@@ -143,10 +95,7 @@ lemma moduleSMulHom_comp_of_map_eq [Φ.Faithful]
   exact comp_eq_of_map_comp_eq Φ (moduleSMul_map_aux' J Φ O G) (moduleSMul_map_aux' J Φ O G')
     nat key
 
-/-- Transport of sheaves of modules along a faithful functor is faithful: the underlying sheaf
-of sets of a transported sheaf of modules is the `Φ`-image of the underlying sheaf of sets of
-the original one, so the composite with the forgetful functor to sheaves of sets is
-`moduleSheafFunctor O ⋙ Φ`. -/
+/-- The action on sheaves of modules of a faithful functor is faithful. -/
 instance faithful_pullbackModuleFunctor [Φ.Faithful] :
     (pullbackModuleFunctor J Φ O).Faithful := by
   have h : (pullbackModuleFunctor J Φ O ⋙
@@ -157,11 +106,7 @@ instance faithful_pullbackModuleFunctor [Φ.Faithful] :
   exact Functor.Faithful.of_comp (pullbackModuleFunctor J Φ O)
     (moduleSheafFunctor (pullbackRingSheaf J Φ O))
 
-/-- Transport of sheaves of modules along a fully faithful functor is full. A morphism of
-transported sheaves of modules is a morphism of the `Φ`-images of the underlying sheaves of
-sets, hence `Φ` of a morphism `h` upstairs; `moduleAddHom_comp_of_map_eq` and
-`moduleSMulHom_comp_of_map_eq` say that `h` is additive and `O`-linear, so it is the underlying
-morphism of a morphism of sheaves of `O`-modules. -/
+/-- Transport of sheaves of modules along a fully faithful functor is full. -/
 instance full_pullbackModuleFunctor [Φ.Full] [Φ.Faithful] :
     (pullbackModuleFunctor J Φ O).Full where
   map_surjective {G G'} g := by
@@ -194,10 +139,8 @@ instance full_pushforwardModuleFunctor [f.pushforward.Full] [f.pushforward.Faith
     (pushforwardModuleFunctor f O).Full :=
   DCAG.Sheaves.ToposPullback.full_pullbackModuleFunctor f.pushforward O
 
-/-- **The Stacks 03D1 direct image is fully faithful for an embedding of topoi.** If the direct
-image of sheaves of sets along `f` is fully faithful, then so is the direct image of sheaves of
-modules. This is the half of Stacks 08M3 that concerns the direct image proper, before
-restriction of scalars along the structure map. -/
+/-- If the direct image of sheaves of sets is fully faithful, then so is the direct image of sheaves
+of modules. -/
 noncomputable def fullyFaithfulPushforwardModuleFunctor
     [f.pushforward.Full] [f.pushforward.Faithful] :
     (pushforwardModuleFunctor f O).FullyFaithful :=

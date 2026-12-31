@@ -2,90 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/AlgebraTranslationAt.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissagePointedChain
 public import SchemeTheory.AlgebraicAndFormalGeometry.Algebraization.CoherentTripleLength
-public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
-public import SchemeTheory.MoreOnFlatness.Devissage.Complete.AlgebraDictionary
-public import Mathlib.RingTheory.Smooth.StandardSmooth
-public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissage
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.FiberSupportDictionary
 public import SchemeTheory.MoreOnFlatness.Devissage.Complete.Transport
-public import Preliminaries.CommutativeAlgebra.Flat.CompleteDevissagePointedChain
+public import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.KernelGlue
 
 /-!
-# A scheme-theoretic complete dévissage at a point is an algebraic one
-
-Let `f : X ⟶ S` be locally of finite type between affine schemes, let `ℱ` be a quasi-coherent
-`𝒪_X`-module of finite type and let `x : X` correspond to the prime `q` of `Γ(X, ⊤)`. Writing
-`R = Γ(S, ⊤)`, `B = Γ(X, ⊤)` and `N = Γ(ℱ, ⊤)`, every complete dévissage of `ℱ/X/S` *at* `x` in
-the sense of Stacks 05HI translates into a complete dévissage of `N/B/R` at `q` in the sense of
-Stacks 05HZ. This is the direction of item (2) of Stacks 05I0 that the source
-uses; the converse, and with it the equivalence the source states, is
-`Module.nonempty_completeDevissageAt_iff` in
-`StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/SpecCompleteDevissageAt.lean`.
-
-The translation of a single stage is the pointed dictionary: six of the eight conditions that
-`Module.DevissageStageData.Pointed` records come from
-`library/SchemeTheory/MoreOnFlatness/Devissage/Complete/AlgebraDictionaryAt.lean` and the two
-that mention the fibre module from
-`library/SchemeTheory/MoreOnFlatness/Devissage/Complete/FiberSupportDictionary.lean`. All ten
-are stated for an `AlgebraicGeometry.OneStepDevissageAt`, while a stage of a chain carries its
-distinguished point as an `AlgebraicGeometry.PointedDevissageStage`, which relates the two by
-`HEq`; discharging those `HEq`s is what `AlgebraicGeometry.PointedDevissageStage.g_y`,
-`AlgebraicGeometry.PointedDevissageStage.exists_closedPoint` and
-`AlgebraicGeometry.PointedDevissageStage.exists_toPointed` do.
-
-The stages are then assembled by `Module.PointedCompleteDevissage.ofStage` and
-`Module.PointedCompleteDevissage.cons`, which match the two constructors of
-`AlgebraicGeometry.PointedDevissageChain`.
+# A complete dévissage at a point in terms of rings and modules
 
 ## Main definitions
 
-* `AlgebraicGeometry.PointedDevissageChain.toPointedCompleteDevissage`: **a chain of stages of a
-  complete dévissage of `ℱ/X/S` with compatible distinguished points is a complete dévissage of
-  `Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` over the prime of the base, pointed at the prime of `x`.**
+* `AlgebraicGeometry.PointedDevissageChain.toPointedCompleteDevissage`: the complete dévissage of
+  the module of global sections given by a chain of stages with distinguished points
 
 ## Main results
 
-* `AlgebraicGeometry.PointedDevissageStage.exists_toPointed`: **the pointed datum of the
-  algebraic stage attached to a pointed stage of a chain**, with its lower prime the prime of the
-  stage's distinguished point and its upper prime contracting to the prime of `x`.
-* `Module.nonempty_completeDevissageAt_of_nonemptyCompleteDevissageAt` and
-  `Module.nonempty_completeDevissageAt_of_completeDevissageAt`: **Stacks 05I0 (2).** A complete
-  dévissage of `ℱ/X/S` at `x` gives a complete dévissage of `Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` at the
-  prime corresponding to `x`.
-
-## Implementation notes
-
-The conclusion is stated for the rings of global sections `Γ(S, ⊤)`, `Γ(X, ⊤)` and `Γ(ℱ, ⊤)`,
-not for a pair of rings `A → B` with `X = Spec B`: the two are isomorphic and never equal, since
-`Γ(Spec B, ⊤)` and `B` are identified by `AlgebraicGeometry.Scheme.ΓSpecIso` and by nothing
-finer. A consumer that wants the statement about `A`, `B` and `N` composes
-`Module.nonempty_completeDevissageAt_ofRingEquiv` once, at the end; running the recursion in the
-`Γ` spelling and transporting afterwards costs nothing, whereas matching the two spellings at
-every stage would cost a transport per stage.
-
-The recursion is the structural one on `AlgebraicGeometry.PointedDevissageChain`, and it carries
-the base prime `r` of `Γ(S, ⊤)` as a parameter rather than computing it from the prime of `x`.
-That is why its value is a `Module.PointedCompleteDevissage` and not a
-`Module.NonemptyCompleteDevissageAt`: the latter computes its base prime as `q.under R`, which
-changes from stage to stage, and the identification of the two base primes is made once by
-`Module.PointedCompleteDevissage.toNonemptyCompleteDevissageAt`.
-
-Primes read off points are passed as variables together with an equation identifying them, and
-their primality is passed as an explicit argument rather than as an instance: the
-`Ideal.IsPrime` instance of `(X.isoSpec.hom x).asIdeal` is not found by instance synthesis, and
-the prime a consumer has in hand is one it built by contraction rather than in that syntactic
-form. In the recursive step the prime of the next stage is the lower prime of the pointed datum
-just constructed, whose primality is a field of that datum.
-
-The instance arguments of `Module.PointedCompleteDevissage.cons` that concern the module dévissed
-by the tail are passed positionally, as in the unpointed translation: they are stated over the
-lower algebra of the translated stage, which instance synthesis does not unfold to `Γ(Y, ⊤)`
-because `AlgebraicGeometry.OneStepDevissage.toDevissageStage` is not reducible.
+* `AlgebraicGeometry.PointedDevissageStage.exists_toPointed`: the prime ideals of the distinguished
+  points of a stage
+* `Module.nonempty_completeDevissageAt_of_completeDevissageAt`: a complete dévissage of `F/X/S` at
+  `x` gives one of the module of global sections at the prime ideal of `x`
 
 ## References
 
@@ -103,30 +44,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The distinguished points of a stage, read on rings -/
-
 namespace PointedDevissageStage
 
 variable {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules} {s : S} {x : X}
   [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType]
   {stage : DevissageStage f F s}
 
-/- `AlgebraicGeometry.PointedDevissageStage.g_y` was duplicated here. The original is in
-`Flatness/Devissage/Complete/Transport.lean`, imported above; the two statements were
-identical. Two exported declarations of one name in disjoint import cones break any module
-that pulls both, which is what blocked the 05I0 close. -/
-
-/-- **The pointed datum of the algebraic stage attached to a pointed stage of a chain.**
-
-For a stage of a complete dévissage of `ℱ/X/S` over `s` equipped with a distinguished point over
-`x`, the algebraic stage `AlgebraicGeometry.OneStepDevissage.toDevissageStage` builds carries the
-pointed data of Stacks 05HZ: its lower prime is the prime of the stage's distinguished point of
-the smooth scheme, and its upper prime contracts along the closed immersion to the prime of `x`.
-
-Eight of the ten fields come from the pointed dictionary for a one-step dévissage *at a point*;
-what this adds is that the one-step dévissage underlying the stage is such a dévissage, which
-`AlgebraicGeometry.PointedDevissageStage` records only up to `HEq`. -/
-public theorem exists_toPointed [IsAffine X] [IsAffine S]
+/-- The prime ideals of the distinguished points `y` and `z` of a stage are distinguished prime
+ideals of the algebraic stage; that of `z` contracts to the prime ideal of `x`. -/
+theorem exists_toPointed [IsAffine X] [IsAffine S]
     (P : PointedDevissageStage f F s x stage) (hfx : f x = s)
     (r : Ideal Γ(S, ⊤)) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r)
     (q : Ideal Γ(X, ⊤)) (hqp : q.IsPrime) (hqx : (X.isoSpec.hom x).asIdeal = q) :
@@ -138,10 +64,8 @@ public theorem exists_toPointed [IsAffine X] [IsAffine S]
   obtain ⟨oneStep, rank, alpha, gp, gps, giso⟩ := stage
   obtain ⟨atPoint, hsame, y, hsameY⟩ := P
   subst hfx
-  have h1 : atPoint.toOneStepDevissage = oneStep := eq_of_heq hsame
-  subst h1
-  have h2 : atPoint.y = y := eq_of_heq hsameY
-  subst h2
+  obtain rfl : atPoint.toOneStepDevissage = oneStep := eq_of_heq hsame
+  obtain rfl : atPoint.y = y := eq_of_heq hsameY
   let _ := atPoint.toOneStepDevissage.affine_Y
   let _ := atPoint.toOneStepDevissage.affine_Z
   let _ := atPoint.toOneStepDevissage.algebraSmooth
@@ -168,23 +92,89 @@ public theorem exists_toPointed [IsAffine X] [IsAffine S]
   exact comap_asIdeal_isoSpec_hom atPoint.toOneStepDevissage.i atPoint.z x atPoint.i_z
     (atPoint.toOneStepDevissage.Z.isoSpec.hom atPoint.z).asIdeal rfl q hqx
 
+/-- The complete dévissage of `Γ(F, ⊤)` with one stage given by a stage with cokernel zero and with
+distinguished points. -/
+def toPointedCompleteDevissageOfIsZero [IsAffine X] [IsAffine S]
+    (P : PointedDevissageStage f F s x stage) (hzero : IsZero stage.coker) (hfx : f x = s)
+    (r : Ideal Γ(S, ⊤)) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r)
+    (q : Ideal Γ(X, ⊤)) (hqp : q.IsPrime) (hqx : (X.isoSpec.hom x).asIdeal = q) :
+    letI := f.appTop.hom.toAlgebra
+    letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
+      HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance
+    letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
+      DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
+    letI := hqp
+    Module.PointedCompleteDevissage Γ(S, ⊤) Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) r q :=
+  letI := f.appTop.hom.toAlgebra
+  letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
+    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance
+  letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
+  letI := hqp
+  Module.PointedCompleteDevissage.ofStage
+    (stage.oneStep.toDevissageStage r stage.rank stage.sectionsAlpha
+      (stage.fiber_bijective_sectionsAlpha r hr))
+    (P.exists_toPointed hfx r hr q hqp hqx).choose
+    stage.oneStep.closedAlgHom stage.oneStep.surjective_i_appTop
+    stage.oneStep.finitePresentation_i_appTop stage.oneStep.closedSectionsLinearEquiv
+    (stage.surjective_sectionsAlpha_of_isZero hzero)
+    (P.exists_toPointed hfx r hr q hqp hqx).choose_spec.2
+
 end PointedDevissageStage
 
-/-! ### The recursion -/
+/-- The complete dévissage of `Γ(F, ⊤)` given by a stage, distinguished primes of its algebraic
+stage and a complete dévissage of the global sections of its cokernel at the lower prime. -/
+def DevissageStage.consPointedCompleteDevissage {X S : Scheme.{u}} {f : X ⟶ S} {F : X.Modules}
+    {s : S} [LocallyOfFiniteType f] [F.IsQuasicoherent] [F.IsFiniteType] [IsAffine X] [IsAffine S]
+    (stage : DevissageStage f F s) (hqc : stage.coker.IsQuasicoherent)
+    (hft : stage.coker.IsFiniteType)
+    (r : Ideal Γ(S, ⊤)) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r)
+    (q : Ideal Γ(X, ⊤)) (hqp : q.IsPrime)
+    (P : (stage.oneStep.toDevissageStage r stage.rank stage.sectionsAlpha
+      (stage.fiber_bijective_sectionsAlpha r hr)).Pointed)
+    (hP : P.upperPrime.comap stage.oneStep.i.appTop.hom = q)
+    (p : Ideal Γ(stage.oneStep.Y, ⊤)) (hpp : p.IsPrime) (hp : P.lowerPrime = p)
+    (tail : letI := stage.oneStep.affine_Y
+      letI : Algebra Γ(S, ⊤) Γ(stage.oneStep.Y, ⊤) := stage.oneStep.g.appTop.hom.toAlgebra
+      letI : Algebra.FiniteType Γ(S, ⊤) Γ(stage.oneStep.Y, ⊤) :=
+        HasRingHomProperty.appTop (P := @LocallyOfFiniteType) stage.oneStep.g
+          (have := stage.oneStep.smooth; inferInstance)
+      letI : Module.Finite Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) :=
+        DCAG.AlgebraicGeometry.CoherentFinite.finite_sections stage.coker
+          (isAffineOpen_top stage.oneStep.Y)
+      Module.PointedCompleteDevissage Γ(S, ⊤) Γ(stage.oneStep.Y, ⊤)
+        Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) r p) :
+    letI := f.appTop.hom.toAlgebra
+    letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
+      HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance
+    letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
+      DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
+    letI := hqp
+    Module.PointedCompleteDevissage Γ(S, ⊤) Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) r q :=
+  letI := f.appTop.hom.toAlgebra
+  letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
+    HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f inferInstance
+  letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
+  letI := hqp
+  letI := stage.oneStep.affine_Y
+  letI : Module.Finite Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) :=
+    DCAG.AlgebraicGeometry.CoherentFinite.finite_sections stage.coker
+      (isAffineOpen_top stage.oneStep.Y)
+  @Module.PointedCompleteDevissage.cons _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    (stage.oneStep.toDevissageStage r stage.rank stage.sectionsAlpha
+      (stage.fiber_bijective_sectionsAlpha r hr))
+    P stage.oneStep.closedAlgHom stage.oneStep.surjective_i_appTop
+    stage.oneStep.finitePresentation_i_appTop stage.oneStep.closedSectionsLinearEquiv
+    Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) inferInstance
+    (inferInstanceAs (Module Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens))))
+    (inferInstanceAs
+      (Module.Finite Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens))))
+    stage.cokerSectionsEquiv (hp ▸ tail) hP
 
-/-- **A chain of stages of a scheme-theoretic complete dévissage with compatible distinguished
-points is a pointed algebraic complete dévissage.**
-
-For `f : X ⟶ S` locally of finite type between affine schemes and `ℱ` quasi-coherent of finite
-type, a chain of stages of a complete dévissage of `ℱ/X/S` over `s` together with compatible
-distinguished points above `x` gives a complete dévissage of `Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` over the
-prime `r` of `Γ(S, ⊤)` corresponding to `s`, pointed at the prime `q` of `Γ(X, ⊤)` corresponding
-to `x`, in the sense of Stacks 05HZ.
-
-The final stage becomes a one-stage pointed dévissage and a nonfinal stage is prepended to the
-translation of the pointed dévissage of its cokernel, which is taken at the prime of the stage's
-distinguished point of the smooth scheme. -/
-public def PointedDevissageChain.toPointedCompleteDevissage {S : Scheme.{u}} [IsAffine S] {s : S}
+/-- The complete dévissage of `Γ(F, ⊤)` over the prime ideal `r` of `s`, pointed at the prime ideal
+`q` of `x`, given by a chain of stages with distinguished points ([Stacks, Tag 05HZ]). -/
+def PointedDevissageChain.toPointedCompleteDevissage {S : Scheme.{u}} [IsAffine S] {s : S}
     (r : Ideal Γ(S, ⊤)) [r.IsPrime] (hr : (S.isoSpec.hom s).asIdeal = r) :
     {X : Scheme.{u}} → [IsAffine X] → {f : X ⟶ S} → {F : X.Modules} →
       {hl : LocallyOfFiniteType f} → {hq : F.IsQuasicoherent} → {ht : F.IsFiniteType} →
@@ -201,72 +191,23 @@ public def PointedDevissageChain.toPointedCompleteDevissage {S : Scheme.{u}} [Is
         DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
       letI := hqp
       Module.PointedCompleteDevissage Γ(S, ⊤) Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) r q
-  | X, _, f, F, hl, hq, ht, _x, q, hqp, hqx, hfx, _, .last _ stage hzero pointed =>
-      letI := f.appTop.hom.toAlgebra
-      letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
-        HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f hl
-      letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
-        letI := hq
-        letI := ht
-        DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
-      letI := hqp
-      Module.PointedCompleteDevissage.ofStage
-        (stage.oneStep.toDevissageStage r stage.rank stage.sectionsAlpha
-          (stage.fiber_bijective_sectionsAlpha r hr))
-        (pointed.exists_toPointed hfx r hr q hqp hqx).choose
-        stage.oneStep.closedAlgHom stage.oneStep.surjective_i_appTop
-        stage.oneStep.finitePresentation_i_appTop stage.oneStep.closedSectionsLinearEquiv
-        (stage.surjective_sectionsAlpha_of_isZero hzero)
-        (pointed.exists_toPointed hfx r hr q hqp hqx).choose_spec.2
-  | X, _, f, F, hl, hq, ht, _x, q, hqp, hqx, hfx, _,
-      .more _ stage hqc hft _hlft _chain pointed tail =>
-      letI := f.appTop.hom.toAlgebra
-      letI : Algebra.FiniteType Γ(S, ⊤) Γ(X, ⊤) :=
-        HasRingHomProperty.appTop (P := @LocallyOfFiniteType) f hl
-      letI : Module.Finite Γ(X, ⊤) Γ(F, (⊤ : X.Opens)) :=
-        letI := hq
-        letI := ht
-        DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
-      letI := hqp
+  | _, _, _, _, _, _, _, _, q, hqp, hqx, hfx, _, .last _ _ hzero pointed =>
+      pointed.toPointedCompleteDevissageOfIsZero hzero hfx r hr q hqp hqx
+  | _, _, _, _, _, _, _, _, q, hqp, hqx, hfx, _, .more _ stage hqc hft _ _ pointed tail =>
       letI := stage.oneStep.affine_Y
-      letI : Module.Finite Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) :=
-        letI := hqc
-        letI := hft
-        DCAG.AlgebraicGeometry.CoherentFinite.finite_sections stage.coker
-          (isAffineOpen_top stage.oneStep.Y)
-      @Module.PointedCompleteDevissage.cons _ _ _ _ _ _ _ _ _ _ _ _ _ _
-        (stage.oneStep.toDevissageStage r stage.rank stage.sectionsAlpha
-          (stage.fiber_bijective_sectionsAlpha r hr))
-        (pointed.exists_toPointed hfx r hr q hqp hqx).choose
-        stage.oneStep.closedAlgHom stage.oneStep.surjective_i_appTop
-        stage.oneStep.finitePresentation_i_appTop stage.oneStep.closedSectionsLinearEquiv
-        Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens)) inferInstance
-        (inferInstanceAs
-          (Module Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens))))
-        (inferInstanceAs
-          (Module.Finite Γ(stage.oneStep.Y, ⊤) Γ(stage.coker, (⊤ : stage.oneStep.Y.Opens))))
-        stage.cokerSectionsEquiv
-        (tail.toPointedCompleteDevissage r hr
-          (pointed.exists_toPointed hfx r hr q hqp hqx).choose.lowerPrime
-          (pointed.exists_toPointed hfx r hr q hqp hqx).choose.lowerPrime_isPrime
-          (pointed.exists_toPointed hfx r hr q hqp hqx).choose_spec.1.symm
-          (pointed.g_y hfx))
-        (pointed.exists_toPointed hfx r hr q hqp hqx).choose_spec.2
+      have hP := pointed.exists_toPointed hfx r hr q hqp hqx
+      stage.consPointedCompleteDevissage hqc hft r hr q hqp hP.choose hP.choose_spec.2 _
+        hP.choose.lowerPrime_isPrime rfl
+        (tail.toPointedCompleteDevissage r hr hP.choose.lowerPrime hP.choose.lowerPrime_isPrime
+          hP.choose_spec.1.symm (pointed.g_y hfx))
 
 end AlgebraicGeometry
 
 namespace Module
 
-/-- **Stacks Project, Tag 05I0, item (2)** for a nonempty dévissage.
-
-Let `f : X ⟶ S` be locally of finite type between affine schemes, let `ℱ` be a quasi-coherent
-`𝒪_X`-module of finite type and let `x : X` correspond to the prime `q` of `Γ(X, ⊤)`. A nonempty
-complete dévissage of `ℱ/X/S` at `x` gives a complete dévissage of
-`Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` at `q`.
-
-The base prime is the prime of `Γ(S, ⊤)` corresponding to `f x`, and that it is the contraction
-of `q` is `AlgebraicGeometry.comap_asIdeal_isoSpec_hom` for `f`. -/
-public theorem nonempty_completeDevissageAt_of_nonemptyCompleteDevissageAt {X S : Scheme.{u}}
+/-- A nonempty complete dévissage of `F/X/S` at `x` gives a nonempty one of `Γ(F, ⊤)` at the prime
+ideal of `x`. -/
+theorem nonempty_completeDevissageAt_of_nonemptyCompleteDevissageAt {X S : Scheme.{u}}
     [IsAffine X] [IsAffine S] {f : X ⟶ S} {F : X.Modules} {x : X}
     [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType]
     (q : Ideal Γ(X, ⊤)) (hqp : q.IsPrime) (hqx : (X.isoSpec.hom x).asIdeal = q)
@@ -290,22 +231,10 @@ public theorem nonempty_completeDevissageAt_of_nonemptyCompleteDevissageAt {X S 
     (AlgebraicGeometry.comap_asIdeal_isoSpec_hom f x (f x) rfl q hqx
       (S.isoSpec.hom (f x)).asIdeal rfl)⟩
 
-/-- **Stacks Project, Tag 05I0, item (2).**
-
-Let `f : X ⟶ S` be locally of finite type between affine schemes, let `ℱ` be a quasi-coherent
-`𝒪_X`-module of finite type and let `x : X` correspond to the prime `q` of `Γ(X, ⊤)`. If `ℱ/X/S`
-has a complete dévissage at `x` then `Γ(ℱ, ⊤)/Γ(X, ⊤)/Γ(S, ⊤)` has a complete dévissage at `q`.
-
-Taking `X = Spec B`, `S = Spec A` and `ℱ = Ñ` recovers the statement of the source, whose `N` is
-`Γ(ℱ, ⊤)`, after composing `Module.nonempty_completeDevissageAt_ofRingEquiv` with the three
-comparison isomorphisms `Γ(Spec A, ⊤) ≅ A`, `Γ(Spec B, ⊤) ≅ B` and `Γ(Ñ, ⊤) ≅ N`.
-
-The source states item (2) as an equivalence and uses only this direction; the equivalence is
-`Module.nonempty_completeDevissageAt_iff` in
-`StacksFrontier/AlgebraicGeometry/Flatness/Devissage/Complete/SpecCompleteDevissageAt.lean`, whose
-converse half builds the scheme-theoretic dévissage out of the algebraic one on `Spec`. -/
+/-- Let `X` and `S` be affine. A complete dévissage of `F/X/S` at `x` gives a complete dévissage of
+`Γ(F, ⊤)` at the prime ideal of `x` ([Stacks, Tag 05I0], (2)). -/
 @[stacks 05I0 "(2): a geometric complete dévissage at a point gives an algebraic one"]
-public theorem nonempty_completeDevissageAt_of_completeDevissageAt {X S : Scheme.{u}}
+theorem nonempty_completeDevissageAt_of_completeDevissageAt {X S : Scheme.{u}}
     [IsAffine X] [IsAffine S] {f : X ⟶ S} {F : X.Modules} {x : X}
     [hl : LocallyOfFiniteType f] [hq : F.IsQuasicoherent] [ht : F.IsFiniteType]
     (q : Ideal Γ(X, ⊤)) (hqp : q.IsPrime) (hqx : (X.isoSpec.hom x).asIdeal = q)
@@ -324,7 +253,8 @@ public theorem nonempty_completeDevissageAt_of_completeDevissageAt {X S : Scheme
     DCAG.AlgebraicGeometry.CoherentFinite.finite_sections F (isAffineOpen_top X)
   let _ := hqp
   cases D with
-  | empty hF => exact ⟨.empty (DCAG.Algebraization.subsingleton_sections_of_isZero hF ⊤)⟩
+  | empty hF => exact ⟨.empty
+    (DCAG.AlgebraicGeometry.FiniteTypeSubmodule.subsingleton_sections_of_isZero hF ⊤)⟩
   | nonempty data =>
       exact (nonempty_completeDevissageAt_of_nonemptyCompleteDevissageAt q hqp hqx data).elim
         fun E => ⟨.nonempty E⟩

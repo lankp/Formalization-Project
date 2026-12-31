@@ -2,14 +2,12 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/CompositionCanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.CanonicalCertificate
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Composition
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.FlatResolution
 
 /-!
 # Tor amplitude and derived tensor products, at the canonical derived tensor product
@@ -40,6 +38,8 @@ most `d` sends a complex of Tor amplitude in `[a, b]` to one of Tor amplitude in
 * [Stacks Project, Tag 0BYI](https://stacks.math.columbia.edu/tag/0BYI)
 -/
 
+@[expose] public section
+
 open CategoryTheory CategoryTheory.Limits CochainComplex.DerivedTensor
 
 namespace DCAG.TorAmplitude
@@ -48,19 +48,14 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
-@[expose] public section
-
 /-! ### Stacks 0B66 at the canonical derived tensor product -/
 
 /-- Let `A → B` be a map of commutative rings and let `K` and `L` be complexes of `B`-modules. If
 `K` has Tor amplitude in `[a, b]` as a complex of `B`-modules and `L`, after restriction of
 scalars, has Tor amplitude in `[c, d]` as a complex of `A`-modules, then `K ⊗_B^L L`, after
-restriction of scalars, has Tor amplitude in `[a + c, b + d]` as a complex of `A`-modules.
-
-All three Tor amplitudes are those of Stacks 0652 at the canonical derived tensor product of
-Stacks 0BYI, and `K ⊗_B^L L` is that canonical derived tensor product over `B`. -/
+restriction of scalars, has Tor amplitude in `[a + c, b + d]` as a complex of `A`-modules. -/
 @[stacks 0B66]
-public theorem hasTorAmplitudeCanonical_derivedTensorProduct
+theorem hasTorAmplitudeCanonical_derivedTensorProduct
     (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     (K L : CochainComplex (ModuleCat.{u} B) ℤ) (a b c d : ℤ)
     (hK : HasTorAmplitudeCanonical B (DerivedCategory.Q.obj K) a b)
@@ -82,18 +77,18 @@ public theorem hasTorAmplitudeCanonical_derivedTensorProduct
 
 /-- Lift a ring `R : Type u` and the carriers of its modules into the single universe
 `max u v w`, changing neither the ring nor the module structure. -/
-public noncomputable abbrev moduleLift (R : Type u) [CommRing R] :
+noncomputable abbrev moduleLift (R : Type u) [CommRing R] :
     ModuleCat.{v} R ⥤ ModuleCat.{max u v w} (ULift.{max v w} R) :=
   ModuleCat.uliftFunctor.{max u w, v} R ⋙
     ModuleCat.restrictScalars ULift.ringEquiv.toRingHom
 
 /-- `DCAG.TorAmplitude.moduleLift` preserves finite limits. -/
-public instance moduleLift_preservesFiniteLimits (R : Type u) [CommRing R] :
+instance moduleLift_preservesFiniteLimits (R : Type u) [CommRing R] :
     PreservesFiniteLimits (moduleLift.{u, v, w} R) :=
   comp_preservesFiniteLimits _ _
 
 /-- `DCAG.TorAmplitude.moduleLift` preserves finite colimits. -/
-public instance moduleLift_preservesFiniteColimits (R : Type u) [CommRing R] :
+instance moduleLift_preservesFiniteColimits (R : Type u) [CommRing R] :
     PreservesFiniteColimits (moduleLift.{u, v, w} R) :=
   comp_preservesFiniteColimits _ _
 
@@ -101,11 +96,9 @@ public instance moduleLift_preservesFiniteColimits (R : Type u) [CommRing R] :
 at the canonical derived tensor product of the lifted ring `ULift.{max v w} R` after transporting
 along `moduleLift`. Here `u` is the universe of the ring, `v` that of the module carriers and `w`
 an auxiliary ambient universe. -/
-public def HasTorAmplitudeCanonicalLift {R : Type u} [CommRing R]
+def HasTorAmplitudeCanonicalLift {R : Type u} [CommRing R]
     (K : DerivedCategory (ModuleCat.{v} R)) (a b : ℤ) : Prop :=
   HasTorAmplitudeCanonical (ULift.{max v w} R)
     ((moduleLift.{u, v, w} R).mapDerivedCategory.obj K) a b
-
-end
 
 end DCAG.TorAmplitude

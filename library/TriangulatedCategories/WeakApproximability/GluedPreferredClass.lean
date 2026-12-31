@@ -78,7 +78,7 @@ with `t₁^{≤ k} ⊆ t₂^{≤ k + N}` and `t₂^{≤ k} ⊆ t₁^{≤ k + N}`
 theorem exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStructure C}
     (h : TStructureEquivalent t₁ t₂) :
     ∃ N : ℤ, 0 ≤ N ∧ ∀ k : ℤ, t₁.le k ≤ t₂.le (k + N) ∧ t₂.le k ≤ t₁.le (k + N) := by
-  obtain ⟨n, hn, h₁, h₂⟩ := h
+  obtain ⟨n, hn, h₁, h₂⟩ := tStructureEquivalent_iff.mp h
   refine ⟨n, hn.le, fun k ↦ ⟨?_, ?_⟩⟩
   · have := shift_aisle_inclusion h₁ (-(k + n))
     rwa [show -n - -(k + n) = k by ring, show (0 : ℤ) - -(k + n) = k + n by ring] at this
@@ -89,8 +89,8 @@ theorem exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStructure C}
 theorem inPreferredClass_of_tStructureEquivalent {t t' : TStructure C}
     (h : InPreferredClass.{w} t) (h' : TStructureEquivalent t' t) :
     InPreferredClass.{w} t' := by
-  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := h
-  exact ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans h' heq⟩
+  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := inPreferredClass_iff.mp h
+  exact inPreferredClass_iff.mpr ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans h' heq⟩
 
 variable {D : Type u'} [Category.{v'} D] [Preadditive D] [HasZeroObject D]
   [HasShift D ℤ] [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -105,6 +105,7 @@ theorem inPreferredClass_of_transport {t : TStructure C}
   have heq : transportTStructure e.symm (transportTStructure e t) = t := by
     apply DCAG.WeakApproximability.TStructure.ext_le_zero
     funext Y
+    rw [transportTStructure_le, transportTStructure_le]
     exact propext ⟨fun h ↦ (t.le 0).prop_of_iso (e.unitIso.app Y).symm h,
       fun h ↦ (t.le 0).prop_of_iso (e.unitIso.app Y) h⟩
   exact heq ▸ inPreferredClass_transport_symm e h
@@ -115,12 +116,14 @@ equivalent. -/
 theorem tStructureEquivalent_of_transport {t₁ t₂ : TStructure C}
     (h : TStructureEquivalent (transportTStructure e t₁)
       (transportTStructure e t₂)) : TStructureEquivalent t₁ t₂ := by
-  obtain ⟨n, hn, hle, hge⟩ := h
-  exact ⟨n, hn,
-    fun X hX ↦ (t₂.le 0).prop_of_iso (e.unitIso.app X).symm
-      (hle (e.functor.obj X) ((t₁.le (-n)).prop_of_iso (e.unitIso.app X) hX)),
-    fun X hX ↦ (t₁.le n).prop_of_iso (e.unitIso.app X).symm
-      (hge (e.functor.obj X) ((t₂.le 0).prop_of_iso (e.unitIso.app X) hX))⟩
+  obtain ⟨n, hn, hle, hge⟩ := tStructureEquivalent_iff.mp h
+  refine tStructureEquivalent_iff.mpr ⟨n, hn,
+    fun X hX ↦ (t₂.le 0).prop_of_iso (e.unitIso.app X).symm ?_,
+    fun X hX ↦ (t₁.le n).prop_of_iso (e.unitIso.app X).symm ?_⟩
+  · exact (transportTStructure_le e t₂ _ _).mp (hle (e.functor.obj X)
+      ((transportTStructure_le e t₁ _ _).mpr ((t₁.le (-n)).prop_of_iso (e.unitIso.app X) hX)))
+  · exact (transportTStructure_le e t₁ _ _).mp (hge (e.functor.obj X)
+      ((transportTStructure_le e t₂ _ _).mpr ((t₂.le 0).prop_of_iso (e.unitIso.app X) hX)))
 
 end Single
 
@@ -141,7 +144,7 @@ theorem tStructureEquivalent_of_inPreferredClass_of_weakApproximationData {C : T
     (W : WeakApproximationData.{v} C) {t : TStructure C}
     (ht : InPreferredClass.{v} t) :
     TStructureEquivalent t W.t := by
-  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := ht
+  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := inPreferredClass_iff.mp ht
   have h₁ := tStructureEquivalent_compactlyGenerated W _
     (compactTStructure_le_zero W.G W.G_compact)
   have h₂ := tStructureEquivalent_of_isClassicalGeneratorOnCompacts _ _ W.G G
@@ -167,9 +170,10 @@ theorem tStructureEquivalent_of_inPreferredClass
     exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
   have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
-  exact tStructureEquivalent_of_transport eD
-    (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData
-      (W.transport eD) (inPreferredClass_transport eD ht))
+  have h := tStructureEquivalent_of_inPreferredClass_of_weakApproximationData
+    (W.transport eD) (inPreferredClass_transport eD ht)
+  rw [WeakApproximationData.transport_t] at h
+  exact tStructureEquivalent_of_transport eD h
 
 /-- **The `t`-structure of weak approximation data is in the preferred class**
 ([Nee26, Facts 1.26(i)]), for a coproduct universe `w`. -/
@@ -179,26 +183,29 @@ theorem inPreferredClass_of_weakApproximationData_univ (W : WeakApproximationDat
     exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
   have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
-  exact inPreferredClass_of_transport eD (inPreferredClass_of_weakApproximationData
-    (W.transport eD))
+  have h := inPreferredClass_of_weakApproximationData (W.transport eD)
+  rw [WeakApproximationData.transport_t] at h
+  exact inPreferredClass_of_transport eD h
 
 /-- **Every `t`-structure of the preferred class of a weakly approximable category is part of weak
 approximation data** [BNP23, Lemma 3.7]. -/
 theorem exists_weakApproximationData_of_inPreferredClass (h : IsWeaklyApproximable.{w} C)
     {t : TStructure C} (ht : InPreferredClass.{w} t) :
     ∃ W : WeakApproximationData.{w} C, W.t = t := by
-  obtain ⟨W⟩ := h
+  obtain ⟨W⟩ := (isWeaklyApproximable_iff C).mp h
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
   let W' := (W.transport eD).rebaseTStructure
-    (transportTStructure eD t) (tStructureEquivalent_symm
-      (tStructureEquivalent_transport eD
-        (tStructureEquivalent_of_inPreferredClass W ht)))
+    (transportTStructure eD t) (tStructureEquivalent_symm (by
+      rw [WeakApproximationData.transport_t]
+      exact tStructureEquivalent_transport eD (tStructureEquivalent_of_inPreferredClass W ht)))
   -- back along `eD⁻¹`
   refine ⟨W'.transport eD.symm, ?_⟩
   apply DCAG.WeakApproximability.TStructure.ext_le_zero
   funext Y
+  rw [WeakApproximationData.transport_t, transportTStructure_le,
+    WeakApproximationData.rebaseTStructure_t, transportTStructure_le]
   exact propext ⟨fun h ↦ (t.le 0).prop_of_iso (eD.unitIso.app Y).symm h,
     fun h ↦ (t.le 0).prop_of_iso (eD.unitIso.app Y) h⟩
 
@@ -227,9 +234,10 @@ theorem tStructureEquivalent_gluedTStructure (R : Recollement DZ D DU) {tZ tZ' :
     {tU tU' : TStructure DU} (hZ : TStructureEquivalent tZ tZ')
     (hU : TStructureEquivalent tU tU') :
     TStructureEquivalent (R.gluedTStructure tZ tU) (R.gluedTStructure tZ' tU') := by
-  obtain ⟨n, hn, h₁, h₂⟩ := hZ
-  obtain ⟨m, hm, h₃, h₄⟩ := hU
-  refine ⟨max n m, by lia, fun E hE ↦ ?_, fun E hE ↦ ?_⟩
+  obtain ⟨n, hn, h₁, h₂⟩ := tStructureEquivalent_iff.mp hZ
+  obtain ⟨m, hm, h₃, h₄⟩ := tStructureEquivalent_iff.mp hU
+  refine tStructureEquivalent_iff.mpr ⟨max n m, by lia, fun E hE ↦ ?_, fun E hE ↦ ?_⟩ <;>
+    rw [Recollement.gluedTStructure_le, gluedLe_iff] at hE ⊢
   · exact ⟨h₁ _ (tZ.le_monotone (by lia) _ hE.1), h₃ _ (tU.le_monotone (by lia) _ hE.2)⟩
   · exact ⟨tZ.le_monotone (le_max_left _ _) _ (h₂ _ hE.1),
       tU.le_monotone (le_max_right _ _) _ (h₄ _ hE.2)⟩
@@ -256,17 +264,21 @@ theorem inPreferredClass_gluedTStructure_of_hom {DZ : Type uZ} {D : Type uD} {DU
     (hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0)
     {tZ : TStructure DZ} {tU : TStructure DU} (htZ : InPreferredClass.{v} tZ)
     (htU : InPreferredClass.{v} tU) : InPreferredClass.{v} (R.gluedTStructure tZ tU) := by
-  have ⟨WU⟩ := hU
+  have ⟨WU⟩ := (isWeaklyApproximable_iff DU).mp hU
   obtain ⟨S, rfl, -, -⟩ := exists_gluingSetup R hZ hU G' hG'c hG'g hG'
     WU.G WU.G_compact WU.G_isZeroDetecting
   obtain ⟨W, hW, -, -⟩ := exists_weakApproximationData_of_setup S
   have hD : S.tD = S.R.gluedTStructure S.tZ S.tU :=
-    DCAG.WeakApproximability.TStructure.ext_le_zero S.tD_glued
-  obtain ⟨G, tG, hGc, hGg, htG, h⟩ := inPreferredClass_of_weakApproximationData W
-  exact ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans
-    (tStructureEquivalent_gluedTStructure S.R
-      (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataZ htZ)
-      (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataU htU))
+    DCAG.WeakApproximability.TStructure.ext_le_zero
+      (S.tD_glued.trans (S.R.gluedTStructure_le S.tZ S.tU 0).symm)
+  obtain ⟨G, tG, hGc, hGg, htG, h⟩ :=
+    inPreferredClass_iff.mp (inPreferredClass_of_weakApproximationData W)
+  have hZ' := tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataZ htZ
+  have hU' := tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataU htU
+  rw [S.dataZ_t] at hZ'
+  rw [S.dataU_t] at hU'
+  exact inPreferredClass_iff.mpr ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans
+    (tStructureEquivalent_gluedTStructure S.R hZ' hU')
     (hD ▸ hW ▸ h)⟩
 
 /-- Let `R` be a recollement `D_Z → D → D_U` with `t`-structures on its three categories.  Suppose
@@ -281,7 +293,8 @@ theorem tStructureEquivalent_gluedTStructure_of_le (R : Recollement DZ D DU) (tZ
     TStructureEquivalent (R.gluedTStructure tZ tU) tD := by
   -- the glued aisle lies in `D^{≤ r}`
   have h₁ : (R.gluedTStructure tZ tU).le 0 ≤ tD.le r := by
-    rintro E ⟨hi, hj⟩
+    intro E hE
+    obtain ⟨hi, hj⟩ := gluedLe_iff.mp (R.gluedTStructure_le tZ tU 0 ▸ hE)
     have h1 : tD.le r (R.jShriek.obj (R.jStar.obj E)) := tD.le_monotone hr _ ((hJ _ 0).2 hj)
     exact (tD.le_iff_isLE _ _).2 (tD.isLE₂ _ (R.first_distinguished E) _
       ((tD.le_iff_isLE _ _).1 h1) ((tD.le_iff_isLE _ _).1 (hL _ hi)))
@@ -289,6 +302,7 @@ theorem tStructureEquivalent_gluedTStructure_of_le (R : Recollement DZ D DU) (tZ
   have h₂ : tD.le 0 ≤ (R.gluedTStructure tZ tU).le (r + 1) := by
     intro E hE
     have hi := hI E hE
+    rw [Recollement.gluedTStructure_le, gluedLe_iff]
     refine ⟨tZ.le_monotone (by lia) _ hi, ?_⟩
     have h3 : tD.le (r + 1) ((R.iLower.obj (R.iStar.obj E))⟦(-1 : ℤ)⟧) :=
       tD.le_shift r (-1) (r + 1) (by lia) (R.iLower.obj (R.iStar.obj E)) (hL _ hi)
@@ -296,7 +310,7 @@ theorem tStructureEquivalent_gluedTStructure_of_le (R : Recollement DZ D DU) (tZ
       (r + 1) ((tD.le_iff_isLE _ _).1 h3)
       ((tD.le_iff_isLE _ _).1 (tD.le_monotone (by lia) _ hE))
     exact (hJ _ _).1 ((tD.le_iff_isLE _ _).2 h2)
-  exact ⟨r + 1, by lia, fun E hE ↦ by
+  exact tStructureEquivalent_iff.mpr ⟨r + 1, by lia, fun E hE ↦ by
     have h := shift_aisle_inclusion h₁ (r + 1)
     exact tD.le_monotone (by lia) _ (h E (by simpa using hE)), h₂⟩
 
@@ -327,6 +341,9 @@ theorem transportTStructure_gluedTStructure
         (transportTStructure eZ tZ) (transportTStructure eU tU) := by
   apply DCAG.WeakApproximability.TStructure.ext_le_zero
   funext Y
+  rw [transportTStructure_le, Recollement.gluedTStructure_le, Recollement.gluedTStructure_le,
+    gluedLe_iff, gluedLe_iff, transportTStructure_le, transportTStructure_le,
+    Recollement.transport_iStar, Recollement.transport_jStar]
   exact propext
     ⟨fun h ↦ ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _) h.1,
       (tU.le 0).prop_of_iso (eU.unitIso.app _) h.2⟩,
@@ -386,12 +403,14 @@ theorem exists_weakApproximationData_of_recollement_of_le (R : Recollement DZ D 
     (hI : ∀ E : D, tD.le 0 E → WZ.t.le 0 (R.iStar.obj E))
     (hL : ∀ M : DZ, WZ.t.le 0 M → tD.le r (R.iLower.obj M))
     (hJ : ∀ (M : DU) (n : ℤ), tD.le n (R.jShriek.obj M) ↔ WU.t.le n M) :
-    ∃ W : WeakApproximationData.{w} D, W.t = tD :=
-  exists_weakApproximationData_of_inPreferredClass
-    ((isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ.{w} R ⟨WZ⟩ ⟨WU⟩ G' hG'c
+    ∃ W : WeakApproximationData.{w} D, W.t = tD := by
+  have hZ := (isWeaklyApproximable_iff.{w} DZ).mpr ⟨WZ⟩
+  have hU := (isWeaklyApproximable_iff.{w} DU).mpr ⟨WU⟩
+  exact exists_weakApproximationData_of_inPreferredClass
+    ((isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ.{w} R hZ hU G' hG'c
       hG'g).2 hG')
     (inPreferredClass_of_tStructureEquivalent
-      (inPreferredClass_gluedTStructure.{w} R ⟨WZ⟩ ⟨WU⟩ G' hG'c hG'g hG'
+      (inPreferredClass_gluedTStructure.{w} R hZ hU G' hG'c hG'g hG'
         (inPreferredClass_of_weakApproximationData_univ WZ)
         (inPreferredClass_of_weakApproximationData_univ WU))
       (tStructureEquivalent_symm

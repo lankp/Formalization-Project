@@ -2,64 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedModulePullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.Categories.FiberedInGroupoids.TwoCategory
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
 public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackOfToposHom
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
-# The derived pullback of modules along a morphism of algebraic spaces
+# The derived inverse image of modules along a morphism of algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` contained in a big fppf
-site `B`.  Stacks 03G8 attaches to it a morphism of the small étale *ringed* topoi of `X` and
-`Y`, `AlgebraicGeometry.Space.smallEtaleRingedToposHom`, and
-`library/Preliminaries/CohomologyOnSites/DerivedPullback/DerivedPullbackOfToposHom.lean`
-constructs the derived pullback of Tag 06YY for a morphism of ringed topoi with all six
-universes free.  This file puts the two together: `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` for a morphism of
-algebraic spaces.
-
-That composite was previously unavailable, and the obstruction was recorded in
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/DerivedModulePushforward.lean`: the
-ringed-topos
-construction of Tag 06YY was stated at `AlgebraicGeometry.RingedTopos.{w, w, w}` for an
-`AlgebraicGeometry.RingedToposSiteHom`, whereas the small étale ringed topos of an algebraic
-space is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` and its morphisms carry no functor
-between the underlying sites.  Both halves of that obstruction are dissolved by the generalized
-construction, which asks for neither.
+A morphism `f : X ⟶ Y` of algebraic spaces gives a morphism of small étale ringed topoi (Stacks
+03G8). Its derived inverse image (Stacks 06YY) is the functor `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` is `Lf^*`, and
-  `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackComparison` its canonical comparison
-  with degreewise pullback.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`: the functor `Lf^*`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackComparison`: the morphism `Lf^* ⟶ f^*`.
 
 ## Implementation notes
 
-*What is and is not supplied here.*  The two definitions carry the `Prop`-valued class
-`Functor.HasLeftDerivedFunctor` as an instance argument, exactly as the ringed-topos clauses of
-Tag 06YY tagged in
-`library/Preliminaries/CohomologyOnSites/DerivedPullback/DerivedPullbackOfToposHom.lean`
-do, and exactly as the derived direct image of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/DerivedModulePushforward.lean`
-carries its own existence
-premise.  What discharges it is a resolving datum for `f^*`, through
-`DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy_hasLeftDerivedFunctor`;
-the resolving half at the K-flat class is Tag 06YS, which is stated in this tree only for a
-site which is `CategoryTheory.SmallCategory`, and the small étale site is only *essentially*
-small.  See the implementation notes of the ringed-topos file for why that is a property of the
-06YS resolution and not of `Lf^*`.
-
-*Why the universes are what they are.*  `AlgebraicGeometry.Space.smallEtaleRingedTopos` has its
-objects in `Type (u + 1)` — they are the étale scheme charts, which are morphisms of presheaves
-on the big fppf site — while its morphisms and the sections of its structure sheaf are in
-`Type u`.  The derived categories here are therefore `DerivedCategory (SheafOfModules.{u} …)`
-over a site of that shape, and the derived category model is
-`CategoryTheory.HasDerivedCategory.standard`, the one the ringed-topos file is stated at.  That
-local attribute is file-scoped there, so it is repeated here.
+The structure sheaf is `ringedToposStructureRingSheaf`, that of the ringed topos.  It equals
+`structureRingSheaf` by definition, but instances are found only for this form.
 
 ## References
 
@@ -81,30 +47,15 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The sheaf of rings over which the sheaves of modules of the small étale *ringed topos* of an
-algebraic space are taken: the structure sheaf of the small étale site with the commutativity of
-its rings forgotten, in the spelling
-`DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules` resolves against.
-
-`AlgebraicGeometry.Space.structureRingSheaf` is the same sheaf of rings reached through
-`AlgebraicGeometry.RingedSite.ringSheaf` of `AlgebraicGeometry.Space.smallEtaleRingedSite`. The
-two spellings *are* definitionally equal — `example : @ringedToposStructureRingSheaf =
-@structureRingSheaf := rfl` elaborates — so this abbreviation is not needed to state anything.
-What it is needed for is instance resolution, which matches up to reducible transparency and so
-does not see that equality: with the uses below rewritten to `structureRingSheaf`, the
-`Functor.HasLeftDerivedFunctor` instance arguments of
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback` and of its comparison fail to
-synthesize. The spelling the ringed-topos pullback is stated at is therefore the one used
-throughout here. -/
+/-- The structure sheaf of rings of the small étale ringed topos of an algebraic space. -/
 abbrev ringedToposStructureRingSheaf (X : AlgebraicSpaces B S hS) :
     Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
   DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- Degreewise pullback of `𝒪_Y`-modules along a morphism of algebraic spaces, followed by
-localization to the derived category of `𝒪_X`-modules.  A left derived functor of this functor
-is the derived pullback `Lf^*`. -/
+/-- The functor from the homotopy category of `𝒪_Y`-modules to `D(𝒪_X)` given by the inverse image
+in each degree. Its left derived functor is `Lf^*`. -/
 abbrev smallEtaleModulePullbackOnHomotopy (f : X ⟶ Y) :
     HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
         (ComplexShape.up ℤ) ⥤
@@ -112,8 +63,7 @@ abbrev smallEtaleModulePullbackOnHomotopy (f : X ⟶ Y) :
   pullbackOnHomotopy (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- The quasi-isomorphisms of complexes of `𝒪_Y`-modules, the class the derived pullback is the
-total left derived functor along. -/
+/-- The quasi-isomorphisms of complexes of `𝒪_Y`-modules. -/
 abbrev smallEtaleModuleQuasiIso (Y : AlgebraicSpaces B S hS) :
     MorphismProperty
       (HomotopyCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
@@ -121,12 +71,8 @@ abbrev smallEtaleModuleQuasiIso (Y : AlgebraicSpaces B S hS) :
   HomotopyCategory.quasiIso (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
     (ComplexShape.up ℤ)
 
-/-- **The derived pullback of modules along a morphism of algebraic spaces**, `Lf^*`.
-
-This is Tag 06YY for the morphism of small étale ringed topoi of Stacks 03G8, which the
-construction of `DCAG.Cohomology.DerivedPullbackOfToposHom.derivedPullback` accepts
-because it fixes neither the universes of the two ringed topoi nor the presentation of the
-geometric morphism by a functor of sites. -/
+/-- The derived inverse image `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` along a morphism of algebraic spaces (Stacks
+06YY). -/
 abbrev smallEtaleDerivedModulePullback (f : X ⟶ Y)
     [(smallEtaleModulePullbackOnHomotopy B S hS f).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS Y)] :
@@ -135,7 +81,7 @@ abbrev smallEtaleDerivedModulePullback (f : X ⟶ Y)
   derivedPullback (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f)
 
-/-- The canonical comparison `Lf^* ⟶ f^*` for a morphism of algebraic spaces. -/
+/-- The canonical morphism `Lf^* ⟶ f^*` for a morphism of algebraic spaces. -/
 abbrev smallEtaleDerivedModulePullbackComparison (f : X ⟶ Y)
     [(smallEtaleModulePullbackOnHomotopy B S hS f).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS Y)] :

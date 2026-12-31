@@ -8,7 +8,8 @@ needs; names of modules.
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.TensorSwap
-public import SchemeTheory.ChowHomologyAndChernClasses.BivariantLemmas.DualBaseChangeCompatibility
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.DualPullback
+public import SchemeTheory.Schemes.PullbackSections.Affine
 
 /-!
 # The dual of a pullback along a composition

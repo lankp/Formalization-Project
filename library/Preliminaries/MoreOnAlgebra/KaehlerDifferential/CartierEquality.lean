@@ -2,130 +2,67 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/FieldTheory/KaehlerDifferential/CartierEquality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Mathlib.Algebra.Module.LinearMap.Index
 public import Mathlib.FieldTheory.FinTrdeg
 public import Mathlib.RingTheory.Extension.Cotangent.Basic
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Mathlib.RingTheory.RegularLocalRing.Polynomial
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.RelativeConormal
 public import Preliminaries.CommutativeAlgebra.FormallySmooth.Field
 public import Preliminaries.CommutativeAlgebra.Kaehler.JacobiZariski
 public import Preliminaries.CommutativeAlgebra.KrullDimension.FiniteTypeOverField
 public import Preliminaries.Tags.StacksAttribute
 
-@[expose] public section
-
 /-!
 # Cartier's equality for field extensions
 
-Stacks Project, Chapter 15 "More on Algebra". The tags treated here are
+Let `K/k` be a finitely generated extension of fields.  The Kähler differentials and the first
+homology of the naive cotangent complex of `K` over `k` are finite-dimensional, and the difference
+of their dimensions is the transcendence degree of `K/k`.  For a commutative square of fields the
+kernels and cokernels of the maps between these spaces satisfy a similar equality.  It follows from
+the Jacobi--Zariski sequences of the two towers in the square, which are exact on the left as well.
 
-07E1, 07E2, 07E3.
+## Main results
 
-## Tag 07E1 — Cartier's equality
+* `trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent`: Cartier's equality.
+* `jacobiZariski_exact_of_fieldExtensions`: the six-term exact Jacobi--Zariski sequence of a tower
+  of fields.
+* `finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map`: the equality for a
+  commutative square of fields.
 
-For a finitely generated extension of fields, the module of Kähler differentials and the
-first homology of the naive cotangent complex are finite-dimensional. Their dimensions satisfy
-Cartier's equality.
+## Implementation notes
 
-### Main definitions
+A finitely generated extension of fields is one with `Algebra.EssFiniteType`
+(`IntermediateField.fg_top_iff`).  Its transcendence degree is finite and written as
+`Cardinal.toNat (Algebra.trdeg k K)`.  Differences of dimensions are taken in the integers.
 
-The Kähler differentials and first cotangent homology are represented by
-`KaehlerDifferential` and `Algebra.H1Cotangent`, respectively.
-
-### Main results
-
-* `trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent`: Cartier's
-  dimension formula for a finitely generated field extension.
-
-### Implementation notes
-
-Since finite generation makes the transcendence degree finite, its natural-number value is
-written as `Cardinal.toNat (Algebra.trdeg k K)`. The dimension identity is stated in the
-integers, so subtraction has its usual meaning.
-
-### References
+## References
 
 * [Stacks Project, Tag 07E1](https://stacks.math.columbia.edu/tag/07E1)
-* [Matsumura, *Commutative Algebra*, Section 39][MatCA]
-
-## Tag 07E2 — The Jacobi--Zariski sequence for field extensions
-
-For a tower of field extensions `K → L → M`, the Jacobi--Zariski sequence from the first
-homology of the naive cotangent complex through the modules of Kähler differentials is exact,
-including at both ends.
-
-### Main definitions
-
-There are no new definitions.
-
-### Main results
-
-* `jacobiZariski_exact_of_fieldExtensions` gives the exact seven-term
-  Jacobi--Zariski sequence for a tower of fields.
-
-### Implementation notes
-
-Exactness of a sequence of modules is expressed by injectivity of its first map, a
-`Function.Exact` assertion for each adjacent pair of maps, and surjectivity of its last map.
-The maps are Mathlib's canonical maps on first cotangent homology and Kähler differentials,
-together with the canonical connecting homomorphism. Mathlib writes extension of scalars with
-the new scalar ring as the left tensor factor, so the source's `H₁(L_{L/K}) ⊗[L] M` appears as
-`M ⊗[L] H₁(L_{L/K})`.
-
-### References
-
 * [Stacks Project, Tag 07E2](https://stacks.math.columbia.edu/tag/07E2)
-* [Matsumura, *Commutative Algebra*, Section 39][MatCA]
-
-## Tag 07E3 — Change of fields and the naive cotangent complex
-
-For a commutative square of fields whose horizontal extensions are finitely generated, the
-canonical maps on Kähler differentials and first cotangent homology have finite-dimensional
-kernels and cokernels. Their Euler characteristics differ by the corresponding transcendence
-degrees.
-
-### Main definitions
-
-The canonical maps are obtained from `KaehlerDifferential.map` and
-`Algebra.H1Cotangent.map` by extension of scalars to the upper-right field.
-
-### Main results
-
-* `finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map_of_essFiniteType`:
-  the finiteness and dimension formula for the two canonical maps, for finitely generated
-  field extensions (`Algebra.EssFiniteType`).
-* `finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map`: the special
-  case of algebras of finite type, where both extensions are finite.
-
-### Implementation notes
-
-A finitely generated field extension is expressed by `Algebra.EssFiniteType`, which is
-equivalent to `(⊤ : IntermediateField k k').FG` by `IntermediateField.fg_top_iff`.
-A cokernel is represented as the quotient of the codomain by the range. The alternating
-dimension identity is stated in the integers, so subtraction has its usual mathematical
-meaning rather than truncated natural-number subtraction.
-
-### References
-
 * [Stacks Project, Tag 07E3](https://stacks.math.columbia.edu/tag/07E3)
 * [Matsumura, *Commutative Algebra*, Section 39][MatCA]
-
 -/
 
-/-! ### Stacks Tag 07E1 -/
+@[expose] public section
 
-section
+/-! ### Cartier's equality -/
 
-section
+section Cartier
 
 open TensorProduct
 
 universe u v
 
+/-- The first cotangent homology of an algebra of finite type over a Noetherian ring is finite. -/
 private lemma finite_h1_of_finiteType
     (k : Type u) (A : Type v) [CommRing k] [IsNoetherianRing k] [CommRing A] [Algebra k A]
     [Algebra.FiniteType k A] : Module.Finite A (Algebra.H1Cotangent k A) := by
@@ -141,12 +78,7 @@ private lemma finite_h1_of_finiteType
   exact Module.Finite.of_surjective P.equivH1Cotangent.toLinearMap
     P.equivH1Cotangent.surjective
 
-@[ega "0 21.7.1" "finite rank of Ω¹_{L/K}"]
-private lemma finite_differentials_of_essFiniteType
-    (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K]
-    [Algebra.EssFiniteType k K] : FiniteDimensional K Ω[K⁄k] := by
-  infer_instance
-
+/-- The first cotangent homology of a finitely generated extension of fields is finite. -/
 @[ega "0 21.7.1" "finite rank of Υ_{L/K}"]
 private lemma finite_h1_of_essFiniteType
     (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K]
@@ -160,86 +92,47 @@ private lemma finite_h1_of_essFiniteType
     (Algebra.tensorH1CotangentOfIsLocalization k K M).toLinearMap
     (Algebra.tensorH1CotangentOfIsLocalization k K M).surjective
 
-private lemma finrank_sub_finrank_ker_of_exact
-    (F : Type*) [Field F] (C V W : Type*) [AddCommGroup C] [Module F C]
-    [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
-    [FiniteDimensional F C] [FiniteDimensional F V] [FiniteDimensional F W]
-    (f : C →ₗ[F] V) (g : V →ₗ[F] W)
+/-- The Euler characteristic of an exact sequence `0 → ker f → C → V → W → 0`. -/
+private lemma finrank_sub_finrank_ker_of_exact {F C V W : Type*} [Field F]
+    [AddCommGroup C] [Module F C] [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    [FiniteDimensional F C] [FiniteDimensional F V] (f : C →ₗ[F] V) (g : V →ₗ[F] W)
     (hex : Function.Exact f g) (hsurj : Function.Surjective g) :
     (Module.finrank F W : ℤ) - Module.finrank F (LinearMap.ker f) =
-      (Module.finrank F V : ℤ) - Module.finrank F C := by
+      Module.finrank F V - Module.finrank F C := by
   have h₁ := f.finrank_range_add_finrank_ker
   have h₂ := g.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top] at h₂
-  rw [LinearMap.exact_iff.mp hex] at h₂
-  omega
+  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, hex.linearMap_ker_eq] at h₂
+  lia
 
-private lemma cartier_rank_identity_of_model
-    (k : Type u) (K : Type v) (A : Type*)
+/-- For a localization `K` of a relative global complete intersection `A` with `n` variables and `c`
+equations, the difference of the two dimensions is `n - c`. -/
+private lemma finrank_sub_finrank_h1Cotangent_of_presentation (k : Type u) (K : Type v) (A : Type*)
     [Field k] [Field K] [CommRing A] [Algebra k A] [Algebra A K] [Algebra k K]
-    [IsScalarTower k A K] [Algebra.EssFiniteType k K]
-    (M : Submonoid A) [IsLocalization M K]
-    {ι : Type*} [Fintype ι] (P : Algebra.Generators k A ι)
-    [FiniteDimensional K (K ⊗[A] P.toExtension.Cotangent)]
-    (hcon : (Cardinal.toNat (Algebra.trdeg k K) : ℤ) =
-      (Fintype.card ι : ℤ) - Module.finrank K (K ⊗[A] P.toExtension.Cotangent)) :
-    (Cardinal.toNat (Algebra.trdeg k K) : ℤ) =
-      (Module.finrank K Ω[K⁄k] : ℤ) - Module.finrank K (Algebra.H1Cotangent k K) := by
-  let : FiniteDimensional K Ω[K⁄k] := finite_differentials_of_essFiniteType k K
-  let : FiniteDimensional K (Algebra.H1Cotangent k K) := finite_h1_of_essFiniteType k K
-  let : Algebra.FormallyEtale A K := Algebra.FormallyEtale.of_isLocalization M
+    [IsScalarTower k A K] (M : Submonoid A) [IsLocalization M K]
+    {n c : ℕ} (P : Algebra.Presentation k A (Fin n) (Fin c))
+    [P.IsRelativeGlobalCompleteIntersection] :
+    (Module.finrank K Ω[K⁄k] : ℤ) - Module.finrank K (Algebra.H1Cotangent k K) = n - c := by
+  let : Algebra.FormallyEtale A K := .of_isLocalization M
   let : Module.Flat A K := IsLocalization.flat K M
   let f := P.toExtension.cotangentComplex
   let g := P.toExtension.toKaehler
-  have : FiniteDimensional K (K ⊗[A] P.toExtension.CotangentSpace) := by
-    let : Module.Finite A P.toExtension.CotangentSpace :=
-      Module.Finite.of_basis P.cotangentSpaceBasis
-    infer_instance
-  have : FiniteDimensional K (K ⊗[A] Ω[A⁄k]) := by
-    exact Module.Finite.of_surjective
-      (g.baseChange K) (g.baseChange_surjective K P.toExtension.toKaehler_surjective)
-  have hEuler := finrank_sub_finrank_ker_of_exact K
-    (K ⊗[A] P.toExtension.Cotangent)
-    (K ⊗[A] P.toExtension.CotangentSpace) (K ⊗[A] Ω[A⁄k])
-    (f.baseChange K) (g.baseChange K)
+  obtain ⟨b, _⟩ := P.exists_basis_cotangent_relation
+  have : Module.Finite A P.toExtension.Cotangent := .of_basis b
+  have : Module.Finite A P.toExtension.CotangentSpace := .of_basis P.cotangentSpaceBasis
+  have hEuler := finrank_sub_finrank_ker_of_exact (f.baseChange K) (g.baseChange K)
     (by simpa [LinearMap.baseChange_eq_lTensor] using
       Module.Flat.lTensor_exact K P.toExtension.exact_cotangentComplex_toKaehler)
     (g.baseChange_surjective K P.toExtension.toKaehler_surjective)
   have hker : Module.finrank K (LinearMap.ker (f.baseChange K)) =
-      Module.finrank K (Algebra.H1Cotangent k K) := by
-    calc
-      _ = Module.finrank K (K ⊗[A] P.toExtension.H1Cotangent) := by
-        exact (LinearMap.tensorKerEquiv K K f).finrank_eq.symm
-      _ = Module.finrank K (K ⊗[A] Algebra.H1Cotangent k A) := by
-        exact (P.equivH1Cotangent.baseChange A K).finrank_eq
-      _ = _ := (Algebra.tensorH1CotangentOfIsLocalization k K M).finrank_eq
-  have hdiff : Module.finrank K (K ⊗[A] Ω[A⁄k]) = Module.finrank K Ω[K⁄k] :=
-    (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale k A K).finrank_eq
-  have hfree : Module.finrank K (K ⊗[A] P.toExtension.CotangentSpace) =
-      Fintype.card ι := Module.finrank_eq_card_basis (P.cotangentSpaceBasis.baseChange K)
-  rw [hker, hdiff, hfree] at hEuler
-  omega
+      Module.finrank K (Algebra.H1Cotangent k K) :=
+    ((LinearMap.tensorKerEquiv K K f).symm.trans ((P.equivH1Cotangent.baseChange A K).trans
+      (Algebra.tensorH1CotangentOfIsLocalization k K M))).finrank_eq
+  rwa [hker, (KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale k A K).finrank_eq,
+    Module.finrank_eq_card_basis (P.cotangentSpaceBasis.baseChange K),
+    Module.finrank_eq_card_basis (b.baseChange K), Fintype.card_fin, Fintype.card_fin] at hEuler
 
-private lemma cartier_rank_identity_of_complete_intersection_model
-    (k : Type u) (K : Type v) (A : Type*)
-    [Field k] [Field K] [CommRing A] [Algebra k A] [Algebra A K] [Algebra k K]
-    [IsScalarTower k A K] [Algebra.EssFiniteType k K]
-    (M : Submonoid A) [IsLocalization M K]
-    {n c : ℕ} (P : Algebra.Presentation k A (Fin n) (Fin c))
-    [P.IsRelativeGlobalCompleteIntersection]
-    (hnum : c + Cardinal.toNat (Algebra.trdeg k K) = n) :
-    (Cardinal.toNat (Algebra.trdeg k K) : ℤ) =
-      (Module.finrank K Ω[K⁄k] : ℤ) - Module.finrank K (Algebra.H1Cotangent k K) := by
-  obtain ⟨b, _⟩ := P.exists_basis_cotangent_relation
-  have : Module.Finite A P.toExtension.Cotangent := Module.Finite.of_basis b
-  have : FiniteDimensional K (K ⊗[A] P.toExtension.Cotangent) := inferInstance
-  have hcon : (Cardinal.toNat (Algebra.trdeg k K) : ℤ) =
-      (Fintype.card (Fin n) : ℤ) -
-        Module.finrank K (K ⊗[A] P.toExtension.Cotangent) := by
-    rw [Module.finrank_eq_card_basis (b.baseChange K), Fintype.card_fin, Fintype.card_fin]
-    omega
-  exact cartier_rank_identity_of_model k K A M P.toGenerators hcon
-
+/-- A domain of finite type over a field is a global complete intersection after inverting one
+nonzero element. -/
 private lemma exists_globalCompleteIntersection_away
     (k A : Type*) [Field k] [CommRing A] [IsDomain A] [Algebra k A]
     [Algebra.FiniteType k A] :
@@ -264,6 +157,8 @@ private lemma exists_globalCompleteIntersection_away
         rw [IsLocalization.AtPrime.map_eq_maximalIdeal p R])
   exact ⟨g, hg, hG⟩
 
+/-- A nonzero global complete intersection over a field has a presentation as a relative one, whose
+numbers of variables and equations give the dimension. -/
 private lemma exists_relativePresentation_of_isGlobalCompleteIntersection
     (k A : Type*) [Field k] [CommRing A] [Nontrivial A] [Algebra k A]
     (h : IsGlobalCompleteIntersection k A) :
@@ -282,6 +177,7 @@ private lemma exists_relativePresentation_of_isGlobalCompleteIntersection
       (AlgEquiv.refl (R := k) (A₁ := A))).trans (Algebra.TensorProduct.lid k A)
   simpa only [Nat.card_fin, e'.toRingEquiv.ringKrullDim] using hd
 
+/-- A field that is a localization of `A`, with `A` inside, is the fraction field of `A`. -/
 private lemma isFractionRing_of_field_localization
     (A K : Type*) [CommRing A] [Field K] [Algebra A K] [FaithfulSMul A K]
     (M : Submonoid A) [IsLocalization M K] : IsFractionRing A K := by
@@ -290,6 +186,8 @@ private lemma isFractionRing_of_field_localization
   obtain ⟨⟨x, y⟩, h⟩ := IsLocalization.surj M z
   exact ⟨x, y, (eq_div_iff (IsLocalization.map_units K y).ne_zero).mpr h⟩
 
+/-- A finitely generated extension of `k` is the fraction field of a global complete intersection.
+-/
 private lemma exists_globalCompleteIntersection_fractionRing
     (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K] [Algebra.EssFiniteType k K] :
     ∃ (A : Type v) (_ : CommRing A) (_ : IsDomain A) (_ : Algebra k A)
@@ -314,7 +212,7 @@ private lemma exists_globalCompleteIntersection_fractionRing
   exact ⟨B, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, hG⟩
 
-@[ega "0 21.7.1"]
+/-- Cartier's equality without the finiteness. -/
 private lemma cartier_rank_identity
     (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K]
     [Algebra.EssFiniteType k K] :
@@ -331,40 +229,31 @@ private lemma cartier_rank_identity
   have hdim := (ringKrullDim_eq_trdeg_and_ringKrullDim_localization_eq_trdeg.{u, v, v, 0}
     k A K).1
   have htr : Cardinal.toENat (Algebra.trdeg k K) =
-      (Cardinal.toNat (Algebra.trdeg k K) : ℕ∞) := by
-    apply Cardinal.toENat_eq_natCast.mpr
-    exact (Cardinal.cast_toNat_of_lt_aleph0 (trdeg_lt_aleph0 k K)).symm
+      (Cardinal.toNat (Algebra.trdeg k K) : ℕ∞) :=
+    Cardinal.toENat_eq_natCast.mpr (Cardinal.cast_toNat_of_lt_aleph0 (trdeg_lt_aleph0 k K)).symm
   rw [hdim, htr] at hd
-  have hnum : c + Cardinal.toNat (Algebra.trdeg k K) = n := by
-    have h : Cardinal.toNat (Algebra.trdeg k K) + c = n := by exact_mod_cast hd
-    omega
-  exact cartier_rank_identity_of_complete_intersection_model k K A
-    (nonZeroDivisors A) P hnum
+  have h : Cardinal.toNat (Algebra.trdeg k K) + c = n := by exact_mod_cast hd
+  rw [finrank_sub_finrank_h1Cotangent_of_presentation k K A (nonZeroDivisors A) P]
+  lia
 
-/-- **Cartier's equality.** For a finitely generated extension of fields `K/k`, the module of
-Kähler differentials and the first homology of the naive cotangent complex are
-finite-dimensional, and their dimensions differ by the transcendence degree. -/
+/-- Cartier's equality.  For a finitely generated extension of fields `K/k`, the module of Kähler
+differentials and the first homology of the naive cotangent complex are finite-dimensional, and the
+difference of their dimensions is the transcendence degree. -/
 @[stacks 07E1, ega "0 21.7.1", ega "0 21.7.2" "special case"]
-public theorem trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent
+theorem trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent
     (k : Type u) (K : Type v) [Field k] [Field K] [Algebra k K]
     [Algebra.EssFiniteType k K] :
     FiniteDimensional K Ω[K⁄k] ∧
       FiniteDimensional K (Algebra.H1Cotangent k K) ∧
         (Cardinal.toNat (Algebra.trdeg k K) : ℤ) =
           (Module.finrank K Ω[K⁄k] : ℤ) - Module.finrank K (Algebra.H1Cotangent k K) := by
-  let := finite_differentials_of_essFiniteType k K
-  let := finite_h1_of_essFiniteType k K
-  exact ⟨inferInstance, inferInstance, cartier_rank_identity k K⟩
+  exact ⟨inferInstance, finite_h1_of_essFiniteType k K, cartier_rank_identity k K⟩
 
-end
+end Cartier
 
-end
+/-! ### The Jacobi--Zariski sequence of a tower of fields -/
 
-/-! ### Stacks Tag 07E2 -/
-
-section
-
-section
+section JacobiZariski
 
 open Algebra MvPolynomial TensorProduct
 
@@ -387,7 +276,6 @@ private lemma defaultHom_toAlgHom_self (x : MvPolynomial T S) :
   simp [Generators.Hom.toAlgHom_X, Generators.defaultHom, Generators.self,
     Generators.σ]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The coefficient differential commutes with renaming along the algebra map. -/
 private lemma δAux_rename (x : MvPolynomial T S) :
     Generators.H1Cotangent.δAux R (Generators.self S U) (rename (algebraMap T U) x) =
@@ -404,7 +292,6 @@ private lemma δAux_rename (x : MvPolynomial T S) :
     simp only [Generators.algebraMap_apply, aeval_X, Generators.self_val, id_eq]
     rw [@IsScalarTower.algebraMap_smul T U, map_smul]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Naturality of the connecting map in the last algebra of a tower. -/
 private lemma δ_map_baseChange (x : H1Cotangent S T) :
     H1Cotangent.δ R S U (H1Cotangent.map S S T U x) =
@@ -412,17 +299,14 @@ private lemma δ_map_baseChange (x : H1Cotangent S T) :
         (H1Cotangent.δ R S T x) := by
   obtain ⟨x, hx⟩ := x
   obtain ⟨x, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ _ _ ⟨_, _⟩ = _
-  simp only [LinearMap.domRestrict_apply, Extension.Cotangent.map_mk, H1Cotangent.δ,
-    Generators.H1Cotangent.δ_eq_δAux]
-  change Generators.H1Cotangent.δAux R (Generators.self S U)
-    ((Generators.defaultHom (Generators.self S T) (Generators.self S U)).toAlgHom x.1) = _
-  rw [defaultHom_toAlgHom_self S T U]
+  refine (Generators.H1Cotangent.δ_eq_δAux (Generators.self S U) (Generators.self R S)
+    ⟨_, _⟩ _).trans (.trans ?_ (congrArg _
+    (Generators.H1Cotangent.δ_eq_δAux (Generators.self S T) (Generators.self R S) x hx).symm))
+  refine (congrArg _ (defaultHom_toAlgHom_self S T U _)).trans ?_
   exact δAux_rename R S T U x.1
 
-set_option backward.isDefEq.respectTransparency false in
-/-- Vanishing of absolute first cotangent homology makes relative first homology inject
-under a flat extension of the last algebra. -/
+/-- If the first cotangent homology of `T` over `R` vanishes and `U` is flat over `T`, then that of
+`T` over `S`, extended to `U`, injects into that of `U` over `S`. -/
 private theorem liftBaseChange_injective_of_subsingleton_h1Cotangent
     [Module.Flat T U] [Subsingleton (H1Cotangent R T)] :
     Function.Injective ((H1Cotangent.map S S T U).liftBaseChange U) := by
@@ -454,7 +338,8 @@ private theorem liftBaseChange_injective_of_subsingleton_h1Cotangent
 
 end Naturality
 
-/-- Apply naturality over the prime field, over which every field is formally smooth. -/
+/-- For a tower of fields the first map of the Jacobi--Zariski sequence is injective: every field is
+formally smooth over its prime field. -/
 private theorem liftBaseChange_injective_of_fields
     (K L M : Type*) [Field K] [Field L] [Field M]
     [Algebra K L] [Algebra L M] [Algebra K M] [IsScalarTower K L M] :
@@ -476,14 +361,13 @@ private theorem liftBaseChange_injective_of_fields
     have : Algebra.FormallySmooth ℚ L := Algebra.formallySmooth_of_perfectField _ _
     exact liftBaseChange_injective_of_subsingleton_h1Cotangent ℚ K L M
 
-/-- Let `M/L/K` be a tower of field extensions. Then the canonical Jacobi--Zariski sequence
+/-- For a tower of fields `M/L/K` the Jacobi--Zariski sequence
 
-`0 → H₁(L_{L/K}) ⊗[L] M → H₁(L_{M/K}) → H₁(L_{M/L}) →`
-`M ⊗[L] Ω[L⁄K] → Ω[M⁄K] → Ω[M⁄L] → 0`
+`0 → H₁(L_{L/K}) ⊗[L] M → H₁(L_{M/K}) → H₁(L_{M/L}) → M ⊗[L] Ω[L⁄K] → Ω[M⁄K] → Ω[M⁄L] → 0`
 
 is exact. -/
 @[stacks 07E2]
-public theorem jacobiZariski_exact_of_fieldExtensions
+theorem jacobiZariski_exact_of_fieldExtensions
     (K : Type u₁) (L : Type u₂) (M : Type u₃)
     [Field K] [Field L] [Field M]
     [Algebra K L] [Algebra L M] [Algebra K M] [IsScalarTower K L M] :
@@ -506,15 +390,11 @@ public theorem jacobiZariski_exact_of_fieldExtensions
     KaehlerDifferential.exact_mapBaseChange_map K L M,
     KaehlerDifferential.map_surjective K L M⟩
 
-end
+end JacobiZariski
 
-end
+/-! ### Commutative squares of fields -/
 
-/-! ### Stacks Tag 07E3 -/
-
-section
-
-section
+section Square
 
 attribute [local instance] SMulCommClass.of_commMonoid
 
@@ -522,16 +402,7 @@ open scoped TensorProduct
 
 universe u₁ u₂ u₃ u₄
 
-end
-
-section
-
-attribute [local instance] SMulCommClass.of_commMonoid
-
-open scoped TensorProduct
-
-universe u₁ u₂ u₃ u₄
-
+/-- In an exact sequence the kernel of the map after a finite-dimensional space is so. -/
 private lemma finiteDimensional_ker_of_exact_left
     {F M N P : Type*} [DivisionRing F] [AddCommGroup M] [Module F M]
     [AddCommGroup N] [Module F N] [AddCommGroup P] [Module F P]
@@ -540,6 +411,7 @@ private lemma finiteDimensional_ker_of_exact_left
   rw [h.linearMap_ker_eq]
   infer_instance
 
+/-- In an exact sequence the cokernel of the map before a finite-dimensional space is so. -/
 private lemma finiteDimensional_coker_of_exact_right
     {F M N P : Type*} [DivisionRing F] [AddCommGroup M] [Module F M]
     [AddCommGroup N] [Module F N] [AddCommGroup P] [Module F P]
@@ -558,6 +430,7 @@ private lemma finrank_quotient_range_eq_of_exact
   rw [← hex.linearMap_ker_eq]
   exact g.quotKerEquivRange.finrank_eq
 
+/-- The indices of the second and the last map of a six-term exact sequence. -/
 private lemma index_right_sub_left_of_exact_six
     {F A X B C Y D : Type*} [DivisionRing F]
     [AddCommGroup A] [Module F A] [AddCommGroup X] [Module F X]
@@ -571,14 +444,15 @@ private lemma index_right_sub_left_of_exact_six
     (hdc : Function.Exact d c) (hco : Function.Exact c o) :
     o.index - g.index = Module.finrank F C - Module.finrank F A := by
   rw [LinearMap.index_of_surjective ho, LinearMap.index_eq_finrank_sub]
-  have hra : Module.finrank F a.range = Module.finrank F A := by
-    exact (LinearEquiv.ofInjective a ha).finrank_eq.symm
+  have hra : Module.finrank F a.range = Module.finrank F A :=
+    (LinearEquiv.ofInjective a ha).finrank_eq.symm
   have hqd := finrank_quotient_range_eq_of_exact hgd
   have hrc := Submodule.finrank_quotient_add_finrank d.range
   rw [finrank_quotient_range_eq_of_exact hdc] at hrc
   rw [hco.linearMap_ker_eq, hag.linearMap_ker_eq, hra, hqd]
-  omega
+  lia
 
+/-- The indices of the first and the fourth map of a six-term exact sequence. -/
 private lemma index_middle_sub_first_of_exact_six
     {F A X B C Y D : Type*} [DivisionRing F]
     [AddCommGroup A] [Module F A] [AddCommGroup X] [Module F X]
@@ -598,7 +472,59 @@ private lemma index_middle_sub_first_of_exact_six
     (LinearEquiv.ofTop o.range (LinearMap.range_eq_top.mpr ho)).finrank_eq
   rw [hdc.linearMap_ker_eq, finrank_quotient_range_eq_of_exact hag,
     finrank_quotient_range_eq_of_exact hco, hD]
-  omega
+  lia
+
+/-- The kernel and the cokernel of a composition of maps with finite-dimensional kernels and
+cokernels are finite-dimensional. -/
+private lemma finiteDimensional_ker_coker_comp {F U V W : Type*} [DivisionRing F]
+    [AddCommGroup U] [Module F U] [AddCommGroup V] [Module F V] [AddCommGroup W] [Module F W]
+    (f : U →ₗ[F] V) (g : V →ₗ[F] W)
+    [FiniteDimensional F f.ker] [FiniteDimensional F (V ⧸ f.range)]
+    [FiniteDimensional F g.ker] [FiniteDimensional F (W ⧸ g.range)] :
+    FiniteDimensional F (g ∘ₗ f).ker ∧ FiniteDimensional F (W ⧸ (g ∘ₗ f).range) := by
+  rw [LinearMap.ker_comp, LinearMap.range_comp]
+  exact ⟨inferInstance, inferInstance⟩
+
+/-- The linear algebra of a commutative square.  Two six-term exact sequences
+
+`0 → A → X → B → C → Y → D → 0` and `0 → A' → X → B' → C' → Y → D' → 0`
+
+have the same second and fifth terms.  Then the compositions `A' → X → B` and `C' → Y → D` have
+finite-dimensional kernels and cokernels, and the difference of their indices is given by the other
+terms. -/
+private lemma index_comp_sub_index_comp {F A X B C Y D A' B' C' D' : Type*} [DivisionRing F]
+    [AddCommGroup A] [Module F A] [AddCommGroup X] [Module F X] [AddCommGroup B] [Module F B]
+    [AddCommGroup C] [Module F C] [AddCommGroup Y] [Module F Y] [AddCommGroup D] [Module F D]
+    [AddCommGroup A'] [Module F A'] [AddCommGroup B'] [Module F B']
+    [AddCommGroup C'] [Module F C'] [AddCommGroup D'] [Module F D']
+    [FiniteDimensional F A] [FiniteDimensional F C] [FiniteDimensional F B']
+    [FiniteDimensional F D']
+    {a : A →ₗ[F] X} {g : X →ₗ[F] B} {d : B →ₗ[F] C} {c : C →ₗ[F] Y} {o : Y →ₗ[F] D}
+    {a' : A' →ₗ[F] X} {g' : X →ₗ[F] B'} {d' : B' →ₗ[F] C'} {c' : C' →ₗ[F] Y} {o' : Y →ₗ[F] D'}
+    (h : Function.Injective a ∧ Function.Exact a g ∧ Function.Exact g d ∧ Function.Exact d c ∧
+      Function.Exact c o ∧ Function.Surjective o)
+    (h' : Function.Injective a' ∧ Function.Exact a' g' ∧ Function.Exact g' d' ∧
+      Function.Exact d' c' ∧ Function.Exact c' o' ∧ Function.Surjective o') :
+    (FiniteDimensional F (o ∘ₗ c').ker ∧ FiniteDimensional F (D ⧸ (o ∘ₗ c').range)) ∧
+      (FiniteDimensional F (g ∘ₗ a').ker ∧ FiniteDimensional F (B ⧸ (g ∘ₗ a').range)) ∧
+      (o ∘ₗ c').index - (g ∘ₗ a').index = (Module.finrank F C - Module.finrank F A : ℤ) +
+        (Module.finrank F B' - Module.finrank F D') := by
+  obtain ⟨ha, hag, hgd, hdc, hco, ho⟩ := h
+  obtain ⟨ha', hag', hgd', hdc', hco', ho'⟩ := h'
+  have : FiniteDimensional F a'.ker := by rw [LinearMap.ker_eq_bot.mpr ha']; infer_instance
+  have : FiniteDimensional F (D ⧸ o.range) := by
+    rw [LinearMap.range_eq_top.mpr ho]; infer_instance
+  have := finiteDimensional_coker_of_exact_right a' g' hag'
+  have := finiteDimensional_ker_of_exact_left a g hag
+  have := finiteDimensional_coker_of_exact_right g d hgd
+  have := finiteDimensional_ker_of_exact_left d' c' hdc'
+  have := finiteDimensional_coker_of_exact_right c' o' hco'
+  have := finiteDimensional_ker_of_exact_left c o hco
+  refine ⟨finiteDimensional_ker_coker_comp c' o, finiteDimensional_ker_coker_comp a' g, ?_⟩
+  rw [LinearMap.index_comp, LinearMap.index_comp]
+  have h₁ := index_right_sub_left_of_exact_six a g d c o ha ho hag hgd hdc hco
+  have h₂ := index_middle_sub_first_of_exact_six a' g' d' c' o' ha' ho' hag' hgd' hdc' hco'
+  lia
 
 /-- Given a commutative square of fields
 ```
@@ -606,18 +532,12 @@ K  → K'
 ↑    ↑
 k  → k'
 ```
-whose horizontal extensions `k'/k` and `K'/K` are finitely generated field extensions (possibly
-transcendental), the kernels and cokernels of the canonical maps
-`α : K' ⊗[K] Ω[K⁄k] → Ω[K'⁄k']` and `β : K' ⊗[K] H₁(L_{K/k}) → H₁(L_{K'/k'})` are
-finite-dimensional. The alternating sum of their dimensions is the difference of the
-transcendence degrees of the horizontal extensions.
-
-A finitely generated field extension is expressed by `Algebra.EssFiniteType`, following Mathlib;
-it is equivalent to `(⊤ : IntermediateField k k').FG` by `IntermediateField.fg_top_iff`. Both
-transcendence degrees are finite, so they are written as `Cardinal.toNat` of `Algebra.trdeg`. -/
+whose horizontal extensions `k'/k` and `K'/K` are finitely generated, the maps
+`α : K' ⊗[K] Ω[K⁄k] → Ω[K'⁄k']` and `β : K' ⊗[K] H₁(L_{K/k}) → H₁(L_{K'/k'})` have
+finite-dimensional kernels and cokernels.  The alternating sum of the dimensions is the difference
+of the transcendence degrees of the horizontal extensions. -/
 @[stacks 07E3, ega "0 21.7.1"]
-public theorem
-    finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map_of_essFiniteType
+theorem finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map
     (k : Type u₁) (K : Type u₂) (k' : Type u₃) (K' : Type u₄)
     [Field k] [Field K] [Field k'] [Field K']
     [Algebra k K] [Algebra k k'] [Algebra K K'] [Algebra k' K'] [Algebra k K']
@@ -635,134 +555,26 @@ public theorem
           Module.finrank K' (Algebra.H1Cotangent k' K' ⧸ LinearMap.range β) =
       (Cardinal.toNat (Algebra.trdeg k k') : ℤ) -
           Cardinal.toNat (Algebra.trdeg K K') := by
-  dsimp
-  let a := (Algebra.H1Cotangent.map k k k' K').liftBaseChange K'
-  let g := Algebra.H1Cotangent.map k k' K' K'
-  let d := Algebra.H1Cotangent.δ k k' K'
-  let c := KaehlerDifferential.mapBaseChange k k' K'
-  let o := KaehlerDifferential.map k k' K' K'
-  let a' := (Algebra.H1Cotangent.map k k K K').liftBaseChange K'
-  let g' := Algebra.H1Cotangent.map k K K' K'
-  let d' := Algebra.H1Cotangent.δ k K K'
-  let c' := KaehlerDifferential.mapBaseChange k K K'
-  let o' := KaehlerDifferential.map k K K' K'
-  have hk := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent k k'
-  have hK := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent K K'
-  let : FiniteDimensional k' Ω[k'⁄k] := hk.1
-  let : FiniteDimensional k' (Algebra.H1Cotangent k k') := hk.2.1
-  let : FiniteDimensional K' Ω[K'⁄K] := hK.1
-  let : FiniteDimensional K' (Algebra.H1Cotangent K K') := hK.2.1
-  let : FiniteDimensional K' (K' ⊗[k'] Ω[k'⁄k]) :=
-    Module.Finite.base_change k' K' Ω[k'⁄k]
-  let : FiniteDimensional K' (K' ⊗[k'] Algebra.H1Cotangent k k') :=
-    Module.Finite.base_change k' K' (Algebra.H1Cotangent k k')
-  have hag : Function.Exact a g := Algebra.H1Cotangent.exact_liftBaseChange_map_of_flat k k' K'
-  have hgd : Function.Exact g d := Algebra.H1Cotangent.exact_map_δ k k' K'
-  have hdc : Function.Exact d c := Algebra.H1Cotangent.exact_δ_mapBaseChange k k' K'
-  have hco : Function.Exact c o := KaehlerDifferential.exact_mapBaseChange_map k k' K'
-  have hag' : Function.Exact a' g' := Algebra.H1Cotangent.exact_liftBaseChange_map_of_flat k K K'
-  have hgd' : Function.Exact g' d' := Algebra.H1Cotangent.exact_map_δ k K K'
-  have hdc' : Function.Exact d' c' := Algebra.H1Cotangent.exact_δ_mapBaseChange k K K'
-  have hco' : Function.Exact c' o' := KaehlerDifferential.exact_mapBaseChange_map k K K'
-  have ha : Function.Injective a :=
-    (jacobiZariski_exact_of_fieldExtensions k k' K').1
-  have ho : Function.Surjective o := KaehlerDifferential.map_surjective k k' K'
-  have ha' : Function.Injective a' :=
-    (jacobiZariski_exact_of_fieldExtensions k K K').1
-  have ho' : Function.Surjective o' := KaehlerDifferential.map_surjective k K K'
-  have hLower := index_right_sub_left_of_exact_six a g d c o ha ho hag hgd hdc hco
-  have hUpper := index_middle_sub_first_of_exact_six a' g' d' c' o' ha' ho'
-    hag' hgd' hdc' hco'
-  have hβ : (Algebra.H1Cotangent.map k k' K K').liftBaseChange K' = g ∘ₗ a' := by
-    dsimp only [g, a']
+  intro α β
+  obtain ⟨_, _, hk⟩ := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent k k'
+  obtain ⟨_, _, hK⟩ := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent K K'
+  have hβ : β = Algebra.H1Cotangent.map k k' K' K' ∘ₗ
+      (Algebra.H1Cotangent.map k k K K').liftBaseChange K' := by
     rw [LinearMap.liftBaseChange_comp]
-    apply congrArg (LinearMap.liftBaseChange K')
+    refine congrArg (LinearMap.liftBaseChange K') ?_
     simp only [Algebra.H1Cotangent.map]
     rw [← Algebra.Extension.H1Cotangent.map_comp]
     exact Algebra.Extension.H1Cotangent.map_eq _ _
-  have hα : (KaehlerDifferential.map k k' K K').liftBaseChange K' = o ∘ₗ c' := by
+  have hα : α = KaehlerDifferential.map k k' K' K' ∘ₗ
+      KaehlerDifferential.mapBaseChange k K K' := by
     ext x
-    simp [o, c', KaehlerDifferential.mapBaseChange_tmul, KaehlerDifferential.map_D]
-  have : FiniteDimensional K' (LinearMap.ker a') := by
-    rw [LinearMap.ker_eq_bot.mpr ha']
-    infer_instance
-  have : FiniteDimensional K' (Algebra.H1Cotangent k K' ⧸ LinearMap.range a') :=
-    finiteDimensional_coker_of_exact_right a' g' hag'
-  have : FiniteDimensional K' (LinearMap.ker g) :=
-    finiteDimensional_ker_of_exact_left a g hag
-  have : FiniteDimensional K' (Algebra.H1Cotangent k' K' ⧸ LinearMap.range g) :=
-    finiteDimensional_coker_of_exact_right g d hgd
-  have : FiniteDimensional K' (LinearMap.ker c') :=
-    finiteDimensional_ker_of_exact_left d' c' hdc'
-  have : FiniteDimensional K' (Ω[K'⁄k] ⧸ LinearMap.range c') :=
-    finiteDimensional_coker_of_exact_right c' o' hco'
-  have : FiniteDimensional K' (LinearMap.ker o) :=
-    finiteDimensional_ker_of_exact_left c o hco
-  have : FiniteDimensional K' (Ω[K'⁄k'] ⧸ LinearMap.range o) := by
-    rw [LinearMap.range_eq_top.mpr ho]
-    infer_instance
-  rw [hα, hβ]
-  have hindexα := LinearMap.index_comp o c'
-  have hindexβ := LinearMap.index_comp g a'
-  have hfinαker : FiniteDimensional K' (LinearMap.ker (o ∘ₗ c')) := by
-    rw [LinearMap.ker_comp]
-    infer_instance
-  have hfinαcoker : FiniteDimensional K' (Ω[K'⁄k'] ⧸ LinearMap.range (o ∘ₗ c')) := by
-    rw [LinearMap.range_comp]
-    infer_instance
-  have hfinβker : FiniteDimensional K' (LinearMap.ker (g ∘ₗ a')) := by
-    rw [LinearMap.ker_comp]
-    infer_instance
-  have hfinβcoker :
-      FiniteDimensional K' (Algebra.H1Cotangent k' K' ⧸ LinearMap.range (g ∘ₗ a')) := by
-    rw [LinearMap.range_comp]
-    infer_instance
-  refine ⟨hfinαker, hfinαcoker, hfinβker, hfinβcoker, ?_⟩
-  rw [← LinearMap.index_eq_finrank_sub (f := o ∘ₗ c')]
-  rw [hindexα]
-  rw [LinearMap.index_eq_finrank_sub] at hindexβ
-  simp only [Module.finrank_tensorProduct, Module.finrank_self, one_mul] at hLower
-  linarith [hk.2.2, hK.2.2]
+    simp [α, KaehlerDifferential.mapBaseChange_tmul, KaehlerDifferential.map_D]
+  obtain ⟨⟨h₁, h₂⟩, ⟨h₃, h₄⟩, h⟩ := index_comp_sub_index_comp
+    (jacobiZariski_exact_of_fieldExtensions k k' K') (jacobiZariski_exact_of_fieldExtensions k K K')
+  rw [← hα] at h₁ h₂ h
+  rw [← hβ] at h₃ h₄ h
+  refine ⟨h₁, h₂, h₃, h₄, ?_⟩
+  simp only [LinearMap.index_eq_finrank_sub, Module.finrank_baseChange] at h
+  lia
 
-/-- The special case of
-`finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map_of_essFiniteType`
-in which `k'` and `K'` are of finite type as algebras over `k` and `K`. By Zariski's lemma these
-hypotheses force `k'/k` and `K'/K` to be finite extensions, so both transcendence degrees vanish
-here; the Stacks statement (Tag 07E3), for arbitrary finitely generated field extensions, is the
-`_of_essFiniteType` version. -/
-public theorem finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map
-    (k : Type u₁) (K : Type u₂) (k' : Type u₃) (K' : Type u₄)
-    [Field k] [Field K] [Field k'] [Field K']
-    [Algebra k K] [Algebra k k'] [Algebra K K'] [Algebra k' K'] [Algebra k K']
-    [IsScalarTower k K K'] [IsScalarTower k k' K']
-    [Algebra.FiniteType k k'] [Algebra.FiniteType K K'] :
-    let α := (KaehlerDifferential.map k k' K K').liftBaseChange K'
-    let β := (Algebra.H1Cotangent.map k k' K K').liftBaseChange K'
-    FiniteDimensional K' (LinearMap.ker α) ∧
-      FiniteDimensional K' (Ω[K'⁄k'] ⧸ LinearMap.range α) ∧
-      FiniteDimensional K' (LinearMap.ker β) ∧
-      FiniteDimensional K' (Algebra.H1Cotangent k' K' ⧸ LinearMap.range β) ∧
-      (Module.finrank K' (LinearMap.ker α) : ℤ) -
-          Module.finrank K' (Ω[K'⁄k'] ⧸ LinearMap.range α) -
-          Module.finrank K' (LinearMap.ker β) +
-          Module.finrank K' (Algebra.H1Cotangent k' K' ⧸ LinearMap.range β) =
-      (Cardinal.toNat (Algebra.trdeg k k') : ℤ) -
-          Cardinal.toNat (Algebra.trdeg K K') :=
-  finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map_of_essFiniteType
-    k K k' K'
-
-end
-
-section
-
-attribute [local instance] SMulCommClass.of_commMonoid
-
-open scoped TensorProduct
-
-universe u₁ u₂ u₃ u₄
-
-end
-
-end
-
-end
+end Square

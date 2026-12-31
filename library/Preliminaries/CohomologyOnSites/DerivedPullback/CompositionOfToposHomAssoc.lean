@@ -2,70 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/CompositionOfToposHomAssoc.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; docstrings.
 -/
 module
 
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
 public import Preliminaries.CohomologyOnSites.DerivedPullback.CompositionOfToposHom
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.BaseChangeCompositionOnRingedTopoi
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackExistence
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesCompAssoc
 
 /-!
-# Associativity lemmas for the composition comparison of derived pullbacks
+# Associativity of the derived pull-back along composites
 
-Let `f : (Sh(C), 𝒪_C) ⟶ (Sh(D), 𝒪_D)`, `g : (Sh(D), 𝒪_D) ⟶ (Sh(E), 𝒪_E)` and
-`h : (Sh(E), 𝒪_E) ⟶ (Sh(F), 𝒪_F)` be morphisms of ringed topoi in the sense of Stacks 01D3,
-part (2). The composition formula of Stacks 0D6D compares `Lg^* ⋙ Lf^*` with `L(g ∘ f)^*`. This
-file proves the cocycle identity for the underived compositor of Stacks 03D6 on the unbounded
-homotopy categories, with both bracketings `h ∘ (g ∘ f)` and `(h ∘ g) ∘ f` identified with a
-third morphism `t`, together with the componentwise form of the universal-property argument for
-left derived functors and the characterization of the Stacks 0D6D comparison transported along an
-identification of `g ∘ f` with a third morphism.
-
-## Main definitions
-
-* `derivedPullbackComparison'`: the canonical comparison of Stacks 06YY with its target written
-  as a composite `f^* ⋙ Qh`.
+This file has the statements by which the two isomorphisms `Lf^* Lg^* Lh^* ≅ L(hgf)^*` are compared
+on complexes.
 
 ## Main results
 
-* `leftDerived_comparison_assoc_app`: the cocycle identity for comparisons of left derived
-  functors, read at an object, with the two transports carried by separate transformations.
-* `derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app_of_eq`: the
-  characterization of the Stacks 0D6D comparison transported along an identification of the
-  composite with a third morphism.
+* `DCAG.Cohomology.DerivedPullbackCompositionOfToposHom.leftDerived_comparison_assoc_app`
 
 ## References
 
-* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
-* [Stacks Project, Tag 03D6](https://stacks.math.columbia.edu/tag/03D6)
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open DCAG.Cohomology.DerivedPullbackOfToposHom
 open DCAG.Cohomology.DerivedBaseChangeComposition
   (mapHomotopyCategoryCompIso_assoc leftDerived_comparison_assoc)
-
-namespace DCAG.Cohomology.DerivedPullbackCompositionOfToposHom
+open DCAG.SheafOfModules.Tensor (ringSheaf)
 
 universe v u w v' u' w' v'' u'' w'' v₃ u₃ w₃
+
+namespace DCAG.Cohomology.DerivedPullbackCompositionOfToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance]
   DCAG.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-noncomputable section
-
-/-! ### Comparisons of abstract left derived functors -/
-
-/-- `DCAG.Cohomology.DerivedBaseChangeComposition.leftDerived_comparison_assoc` read at an
-object, with the two transports that identify the codomains of the two routes supplied as
-separate transformations `τ` and `σ` out of separate functors `L₀₃'` and `L₀₃''`. -/
+/-- The associativity of the comparisons of composites of left derived functors, on an object. -/
 theorem leftDerived_comparison_assoc_app
     {C₀ C₁ C₂ C₃ D₀ D₁ D₂ D₃ : Type*}
     [Category* C₀] [Category* C₁] [Category* C₂] [Category* C₃]
@@ -99,8 +78,8 @@ theorem leftDerived_comparison_assoc_app
       L₂₃.map (d₀₁₂.app M) ≫ d₀₂₃.app M ≫ σ.app M := by
   have hn := leftDerived_comparison_assoc α₀₁ α₁₂ α₂₃ α₀₂ α₁₃ α₀₃ W
     c₀₁₂ c₁₂₃ c₀₁₃ c₀₂₃ d₀₁₂ d₁₂₃ (d₀₁₃ ≫ τ) (d₀₂₃ ≫ σ) fac₀₁₂ fac₁₂₃
-    (fun P => by simpa only [NatTrans.comp_app, Category.assoc] using fac₀₁₃ P)
-    (fun P => by simpa only [NatTrans.comp_app, Category.assoc] using fac₀₂₃ P)
+    (fun P ↦ by simpa only [NatTrans.comp_app, Category.assoc] using fac₀₁₃ P)
+    (fun P ↦ by simpa only [NatTrans.comp_app, Category.assoc] using fac₀₂₃ P)
     hc
   simpa only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.associator_inv_app, Category.id_comp, Category.assoc] using
@@ -123,22 +102,19 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
   [HasSheafify Z.J AddCommGrpCat.{w''}] [Z.J.WEqualsLocallyBijective AddCommGrpCat.{w''}]
   [HasSheafify X.J (Type w)] [HasSheafify Y.J (Type w')] [HasSheafify Z.J (Type w'')]
 
-/-- The canonical comparison of Stacks 06YY with its target written out as the composite
-`f^* ⋙ Qh` instead of through the abbreviation
-`DCAG.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy`. -/
+/-- The comparison `Lt^* ⟶ t^*`, with its target written as a composite of functors. -/
 noncomputable abbrev derivedPullbackComparison' (t : RingedToposHom X Z) :
     DerivedCategory.Qh ⋙ derivedPullback t ⟶
       t.toModulesHom.pullbackModules.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh :=
   derivedPullbackComparison t
 
-/-- `derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app` with the underived
-compositor written out as `CategoryTheory.Functor.mapHomotopyCategoryCompIso` of the Stacks 03D6
-comparison. -/
+/-- The defining property of the comparison `Lf^* Lg^* ⟶ L(gf)^*`, for the comparison `Lt^* ⟶ t^*`
+above. -/
 theorem derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app'
     (f : RingedToposHom X Y) (g : RingedToposHom Y Z)
     (K : HomotopyCategory (SheafOfModules.{w''}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O)) (ComplexShape.up ℤ)) :
+      (ringSheaf Z.O)) (ComplexShape.up ℤ)) :
     (derivedPullbackCompComparison f g).app (DerivedCategory.Qh.obj K) ≫
         (derivedPullbackComparison' (g.comp f)).app K =
       (derivedPullback f).map ((derivedPullbackComparison' g).app K) ≫
@@ -149,15 +125,14 @@ theorem derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app'
   simp only [pullbackMapHomotopyCompIso] at h0
   exact h0
 
-/-- The characterization of the Stacks 0D6D comparison, transported along an identification of
-the composite `g ∘ f` with a third morphism `t`. -/
+/-- The same statement for a morphism `t` that is equal to `gf`. -/
 theorem derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app_of_eq
     (f : RingedToposHom X Y) (g : RingedToposHom Y Z) (t : RingedToposHom X Z)
     (e : g.comp f = t)
     (K : HomotopyCategory (SheafOfModules.{w''}
-      ((DCAG.SheafOfModules.Tensor.ringSheaf (J := Z.J)) Z.O)) (ComplexShape.up ℤ)) :
+      (ringSheaf Z.O)) (ComplexShape.up ℤ)) :
     (derivedPullbackCompComparison f g).app (DerivedCategory.Qh.obj K) ≫
-        (eqToHom (congrArg (fun m : RingedToposHom X Z => derivedPullback m) e)).app
+        (eqToHom (congrArg (fun m : RingedToposHom X Z ↦ derivedPullback m) e)).app
           (DerivedCategory.Qh.obj K) ≫
         (derivedPullbackComparison' t).app K =
       (derivedPullback f).map ((derivedPullbackComparison' g).app K) ≫
@@ -165,7 +140,7 @@ theorem derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app_of_
         DerivedCategory.Qh.map ((Functor.mapHomotopyCategoryCompIso
           ((RingedToposHom.pullbackModulesCompIso f g).symm ≪≫
             eqToIso (congrArg
-              (fun m : RingedToposHom X Z => m.toModulesHom.pullbackModules) e))
+              (fun m : RingedToposHom X Z ↦ m.toModulesHom.pullbackModules) e))
           (ComplexShape.up ℤ)).hom.app K) := by
   subst t
   simpa only [eqToIso_refl, Iso.trans_refl, eqToHom_refl, NatTrans.id_app, Category.id_comp,
@@ -173,8 +148,6 @@ theorem derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app_of_
     derivedPullbackCompComparison_app_comp_derivedPullbackComparison_app' f g K
 
 end Fac
-
-end
 
 end DCAG.Cohomology.DerivedPullbackCompositionOfToposHom
 

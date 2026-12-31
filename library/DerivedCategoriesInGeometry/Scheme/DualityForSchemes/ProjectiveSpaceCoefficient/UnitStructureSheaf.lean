@@ -2,32 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/ProjectiveSpaceCoefficient/UnitStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.CoefficientCohomology
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.TwistedInverseImage.QuasiCoherentPullback
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Exactness
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleAcyclic
-public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ProjectiveSpaceCoefficient.CoefficientCohomology
 public import Preliminaries.Categories.Localization.MapHomotopyCategoryAdjunctionCounit
-public import SchemeTheory.CohomologyOfSchemes.StructureSheafPushforward
-public import Preliminaries.CohomologyOfSheaves.Perfect.ProperFlatFamily.UniversalDirectImage
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.UnitComparison
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.StructureSheaf
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorSingleAcyclic
+public import Preliminaries.SheavesOfModules.TensorAndDuals.FlatPullback
 public import SchemeTheory.CohomologyOfSchemes.ProjCoherentCohomologyFinite.ProjectiveMorphism
-public import SchemeTheory.LimitsOfSchemes.AffineBaseCohomology
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardAnyModel
-public import Preliminaries.Injectives.DerivedCategory.DerivedLimit
+public import SchemeTheory.CohomologyOfSchemes.StructureSheafPushforward
 
 /-!
 # The derived direct image of the structure sheaf of projective space
 
-Let `R` be a commutative ring, `n ≥ 0` and `p : ℙⁿ_R ⟶ Spec R` the structure morphism. This file
-proves, in the locally small model of the derived categories, that `Lp^*(𝒪[0]) ≅ 𝒪[0]` and that
-the unit `𝒪_{Spec R}[0] ⟶ Rp_*Lp^*(𝒪_{Spec R}[0])` of the derived adjunction is an isomorphism, so
+Let `R` be a commutative ring, `n ≥ 0` and `p : ℙⁿ_R ⟶ Spec R` the structure morphism. In the
+locally small model of the derived categories, `Lp^*(𝒪[0]) ≅ 𝒪[0]` and the unit
+`𝒪_{Spec R}[0] ⟶ Rp_*Lp^*(𝒪_{Spec R}[0])` of the derived adjunction is an isomorphism, so
 `Rp_*𝒪_{ℙⁿ_R} = 𝒪_{Spec R}`.
 
 ## Main definitions
@@ -42,15 +36,6 @@ the unit `𝒪_{Spec R}[0] ⟶ Rp_*Lp^*(𝒪_{Spec R}[0])` of the derived adjunc
   `q > 0`.
 * `DCAG.Duality.ProjCoeff.isIso_c_projToSpecCoeff`: `𝒪_{Spec R} = p_*𝒪_{ℙⁿ_R}`.
 
-## Implementation notes
-
-The derived categories are the locally small ones of
-`library/Preliminaries/MoreOnAlgebra/DerivedCategory/LocallySmall.lean`, found by instance search;
-the twisted
-inverse image of `p` exists only there. The base identifications of the derived pullback of the
-structure sheaf are stated at `HasDerivedCategory.standard`, so the argument is repeated here
-from its model-free inputs.
-
 ## References
 
 * [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
@@ -58,14 +43,11 @@ from its model-free inputs.
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+@[expose] public noncomputable section
+
+-- The locally small models of the derived categories, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
-@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 open DCAG.AlgebraicGeometry.ProjPolyChart
@@ -143,7 +125,7 @@ def pullbackOnHomotopyUnitIso :
       (SheafOfModules.{u} (structureSheafRing (P R n).toRingedSpace)) 0).mapIso
       (modulePullbackObjUnitIso (unitStructPR R n))
 
-/-- **`Lp^*(𝒪_{Spec R}[0]) ≅ 𝒪_{ℙⁿ_R}[0]`**, in the locally small model. The complex `𝒪[0]` is
+/-- `Lp^*(𝒪_{Spec R}[0]) ≅ 𝒪_{ℙⁿ_R}[0]`, in the locally small model. The complex `𝒪[0]` is
 K-flat because `𝒪` is flat over itself, so the derived pullback is the degreewise pullback, and
 `p^*𝒪_{Spec R} ≅ 𝒪_{ℙⁿ_R}`. -/
 def derivedPullbackStructureSheafIso :
@@ -163,12 +145,12 @@ def derivedPullbackStructureSheafIso :
 /-- The structure morphism of `ℙⁿ_R`, as a morphism of schemes. -/
 abbrev unitStructP : P R n ⟶ Spec (CommRingCat.of R) := projToSpecCoeff R n
 
-/-- **`H^q(ℙⁿ_R, 𝒪) = 0` for `q > 0`** ([Stacks, Tag 01XT]). -/
+/-- `H^q(ℙⁿ_R, 𝒪) = 0` for `q > 0` ([Stacks, Tag 01XT]). -/
 theorem isZero_H_unit (q : ℕ) (hq : 0 < q) :
     IsZero ((H R n q).obj (SheafOfModules.unit (P R n).ringCatSheaf)) := by
   have h : IsZero ((H R n q).obj (O R n 0)) :=
     (isZero_H_O_iff R n 0 q).2 (DCAG.ProjectiveSpace.Cohomology.isZero_twistCohomology R n 0 q
-      (by omega))
+      (by lia))
   exact h.of_iso ((H R n q).mapIso
     (DCAG.AlgebraicGeometry.ProjEulerSequence.twistingSheafZeroIsoUnit (polyGrading R n))).symm
 
@@ -176,7 +158,7 @@ section Standard
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **`R^q p_*𝒪_{ℙⁿ_R} = 0` for `q > 0`**: the base is affine, so the higher direct images of a
+/-- `R^q p_*𝒪_{ℙⁿ_R} = 0` for `q > 0`: the base is affine, so the higher direct images of a
 quasi-coherent module are the sheaves associated to its cohomology, which vanishes. -/
 theorem isZero_rightDerived_pushforward_unit (q : ℕ) (hq : 0 < q) :
     IsZero (((Scheme.Modules.pushforward (unitStructP R n)).rightDerived q).obj
@@ -195,7 +177,7 @@ theorem isZero_rightDerived_pushforward_unit (q : ℕ) (hq : 0 < q) :
 
 end Standard
 
-/-- **`𝒪_{Spec R} = p_*𝒪_{ℙⁿ_R}`** as sheaves of rings: the comparison with the base-change model
+/-- `𝒪_{Spec R} = p_*𝒪_{ℙⁿ_R}` as sheaves of rings: the comparison with the base-change model
 `ℙⁿ_{Spec R}` of projective space is an isomorphism over `Spec R`, and for that model the
 statement is [Stacks, Tag 01XW]. -/
 theorem isIso_c_projToSpecCoeff : IsIso (unitStructP R n).c := by
@@ -206,11 +188,11 @@ theorem isIso_c_projToSpecCoeff : IsIso (unitStructP R n).c := by
       (projectiveSpaceOver n (Spec (CommRingCat.of R)) ↘ Spec (CommRingCat.of R)) := by
     rw [← DCAG.ProjCoherentCohomologyFinite.projCompare_inv_comp_projToSpecCoeff R n]
     simp
-  refine (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_app (unitStructP R n)).2
-    fun U => ?_
-  have h := (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_app _).1 hq U
+  refine (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_app (unitStructP R n)).2
+    fun U ↦ ?_
+  have h := (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_app _).1 hq U
   have hc : IsIso (projCompare R n).c := PresheafedSpace.c_isIso_of_iso (projCompare R n).toPshHom
-  have h' := (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_app _).1 hc
+  have h' := (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_app _).1 hc
     ((projectiveSpaceOver n (Spec (CommRingCat.of R)) ↘ Spec (CommRingCat.of R)) ⁻¹ᵁ U)
   rw [he, Scheme.Hom.comp_app]
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h h'
@@ -221,7 +203,7 @@ theorem isIso_adjunction_unit_unit :
       (SheafOfModules.unit (structureSheafRing (Spec (CommRingCat.of R)).toRingedSpace))) := by
   have hc := isIso_c_projToSpecCoeff R n
   have hu : IsIso (SheafOfModules.unitToPushforwardObjUnit (unitStructP R n).toRingCatSheafHom) :=
-    (DCAG.AlgebraicGeometry.ProperFlatFamilyUnit.isIso_c_iff_isIso_unitToPushforwardObjUnit
+    (AlgebraicGeometry.Scheme.Hom.isIso_c_iff_isIso_unitToPushforwardObjUnit
       (unitStructP R n)).1 hc
   have heq : (modulePullbackPushforwardAdjunction (unitStructPR R n)).homEquiv _ _
       (modulePullbackObjUnitIso (unitStructPR R n)).hom =
@@ -272,14 +254,14 @@ theorem isIso_Qh_map_homotopyUnit :
           (unitComplex R))) := @Functor.map_isIso _ _ _ _ _ _ _ _ hK
   exact @Functor.map_isIso _ _ _ _ _ _ DerivedCategory.Qh _ hQ
 
-/-- The derived direct image along `p`, on the ringed-space spelling of the module categories. -/
+/-- The derived direct image along `p`. -/
 abbrev derivedPushforwardP :
     DerivedCategory (SheafOfModules.{u} (structureSheafRing (P R n).toRingedSpace)) ⥤
     DerivedCategory (SheafOfModules.{u}
       (structureSheafRing (Spec (CommRingCat.of R)).toRingedSpace)) :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward (unitStructPR R n)
 
-/-- The comparison `p_* ⟶ Rp_*`, on the ringed-space spelling. -/
+/-- The comparison `p_* ⟶ Rp_*`. -/
 abbrev derivedPushforwardUnitP :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardUnit (unitStructPR R n)
 
@@ -312,11 +294,11 @@ theorem isIso_singleUnit_unit :
     inferInstance
   exact DCAG.DerivedFunctor.isIso_singleUnit_app (modulePushforward (unitStructPR R n))
     (derivedPushforwardP R n) (derivedPushforwardUnitP R n)
-    (fun X => DCAG.DerivedFunctor.isGE_totalRightDerived_obj
+    (fun X ↦ DCAG.DerivedFunctor.isGE_totalRightDerived_obj
       (modulePushforward (unitStructPR R n))
       ((DerivedCategory.singleFunctor _ 0).obj X) 0)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective _) _
-    (fun q hq => isZero_rightDerived_pushforward_unit R n q hq)
+    (fun q hq ↦ isZero_rightDerived_pushforward_unit R n q hq)
 
 /-- The comparison `p_* ⟶ Rp_*` is invertible at `𝒪_{ℙⁿ_R}[0]` in the homotopy category. -/
 theorem isIso_αp_app_single :
@@ -343,15 +325,9 @@ def pullbackHomotopyUnitIso :
         (CochainComplex.singleFunctor _ 0).mapIso (modulePullbackObjUnitIso (unitStructPR R n))) ≪≫
     ((HomotopyCategory.singleFunctorPostcompQuotientIso _ 0).app _).symm
 
-/-- **`Rp_*𝒪_{ℙⁿ_R} = 𝒪_{Spec R}`, through the unit.** For `p : ℙⁿ_R ⟶ Spec R`, the unit
+/-- `Rp_*𝒪_{ℙⁿ_R} = 𝒪_{Spec R}`, through the unit. For `p : ℙⁿ_R ⟶ Spec R`, the unit
 `𝒪_{Spec R}[0] ⟶ Rp_*Lp^*(𝒪_{Spec R}[0])` of the derived adjunction `Lp^* ⊣ Rp_*` is an
-isomorphism, in the locally small model.
-
-`𝒪_{Spec R}[0]` is K-flat, so `Lp^*` is computed degreewise and the derived unit factors as the
-class of the degreewise unit followed by the comparison `p_* ⟶ Rp_*` at `𝒪_{ℙⁿ_R}[0]`
-(`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_unit_fac`). The degreewise
-unit is invertible because `p_*𝒪_{ℙⁿ_R} = 𝒪_{Spec R}`, and the comparison because
-`R^q p_*𝒪_{ℙⁿ_R} = 0` for `q > 0` ([Stacks, Tag 01XT]) while `R⁰p_* = p_*`. -/
+isomorphism, in the locally small model. -/
 theorem isIso_derivedAdjunction_unit_structureSheaf :
     IsIso ((DCAG.Duality.derivedAdjunction (projToSpecCoeff R n)).unit.app
       ((DerivedCategory.singleFunctor (Spec (.of R)).Modules 0).obj
@@ -378,5 +354,3 @@ theorem isIso_derivedAdjunction_unit_structureSheaf :
     (@Functor.map_isIso _ _ _ _ _ _ (derivedPushforwardP R n) _ h3) h4
 
 end DCAG.Duality.ProjCoeff
-
-end

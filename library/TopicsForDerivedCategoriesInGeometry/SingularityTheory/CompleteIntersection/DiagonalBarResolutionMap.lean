@@ -83,13 +83,13 @@ the augmented resolutions. -/
 @[simp]
 lemma diagonalBarResolutionMap_f (n : ℕ) :
     (diagonalBarResolutionMap g).f n = diagonalBarObjMap g (n + 1) :=
-  rfl
+  barResolutionMap_f _ _ _ _ _ _ n
 
 /-- On the term of index zero of the augmented bar resolutions, the diagonal bimodule, the map
 induced by a homomorphism `g : A → B` of `k`-algebras is `g`. -/
 @[simp]
 lemma diagonalBarObjMap_zero : diagonalBarObjMap g 0 = diagonalModuleMap g :=
-  rfl
+  barResolutionObjMap_zero _ _ _ _ _ _
 
 /-- The maps between the terms of the two-sided bar resolutions commute with the
 differentials. -/
@@ -109,7 +109,9 @@ lemma diagonalBarObjMap_barZero (x : A ⊗[k] A) :
     diagonalBarObjMap g 1 (barZero k A x) = barZero k B (Algebra.TensorProduct.map g g x) :=
   (barResolutionObjMap_succ_mk _ _ g.toRingHom (Algebra.TensorProduct.map g g).toRingHom
     (map_comp_includeRight g) (diagonalModuleMap g) 0 x _).trans
-      (congrArg (ExtendScalars.mk _ _) (congrArg (diagonalModuleEquiv k B).symm (map_one g)))
+      (congrArg (ExtendScalars.mk _ _) ((diagonalModuleMap_apply g _).trans
+        (congrArg (diagonalModuleEquiv k B).symm
+          ((congrArg g (AddEquiv.apply_symm_apply _ _)).trans (map_one g)))))
 
 /-- In degree one, the morphism of two-sided bar resolutions is `g ⊗ g ⊗ g`. -/
 lemma diagonalBarObjMap_barOne (x y : A ⊗[k] A) :

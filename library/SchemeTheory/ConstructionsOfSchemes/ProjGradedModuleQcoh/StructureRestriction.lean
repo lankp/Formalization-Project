@@ -2,34 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjGradedModuleQcoh/StructureRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjLocalizedRingMap
 
 /-!
-# Restriction of the structure sheaf of Proj between standard opens
+# Restriction of the structure sheaf of Proj and the maps `A₍f₎ → A₍g₎`
 
-Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f`, `g` be homogeneous of positive degree
-with `D₊(g) ⊆ D₊(f)`. Mathlib's `AlgebraicGeometry.Proj.awayToSection` identifies the
-degree-zero localization `A₍f₎` with the sections of the structure sheaf over `D₊(f)`. This
-file checks that under those identifications the restriction map of the structure sheaf is
-the canonical degree-zero ring map `A₍f₎ → A₍g₎`.
-
-The square is checked pointwise: a section over `D₊(f)` is the family of its images in the
-degree-zero localizations at the points, so both routes become two maps out of `A_f` into a
-localization of `A` at a homogeneous prime, and these agree because both are `A`-algebra maps
-and `f` is already invertible in the target.
+Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring and let `f`, `g` be homogeneous of positive degree with
+`D₊(g) ⊆ D₊(f)`. The maps `AlgebraicGeometry.Proj.awayToSection` of the degree-zero localizations to
+the sections over the standard opens are compatible with the canonical map `A₍f₎ → A₍g₎` and the
+restriction of sections.
 
 ## Main results
 
-* `ProjectiveSpectrum.awayToSection_degreeZeroRingMap`: the restriction square commutes.
-* `ProjectiveSpectrum.val_mapId`: enlarging the denominator submonoid of a degree-zero
-  fraction is the canonical localization map on the underlying localizations.
-* `ProjectiveSpectrum.map_localizedRingMap`: the two canonical maps from `A_f` into a common
-  further localization agree.
+* `ProjectiveSpectrum.awayToSection_degreeZeroRingMap`: Restriction of the structure sheaf of `Proj`
+  from `D₊(f)` to `D₊(g)` is, under the canonical maps from the degree-zero localizations, the
+  degree-zero ring map of Tag 01M4.
+* `ProjectiveSpectrum.val_mapId`: Enlarging the denominator submonoid of a degree-zero fraction is,
+  on the underlying localizations, the canonical localization map.
+* `ProjectiveSpectrum.map_localizedRingMap`: Both canonical maps into a common further localization
+  agree: the one through `S_g` after the restriction `S_f → S_g`, and the one directly out of `S_f`.
 
 ## References
 
@@ -47,7 +43,7 @@ variable {S σ : Type*} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
 
 /-- Enlarging the denominator submonoid of a degree-zero fraction is, on the underlying
 localizations, the canonical localization map. -/
-public lemma val_mapId {P Q : Submonoid S} (h : P ≤ Q)
+lemma val_mapId {P Q : Submonoid S} (h : P ≤ Q)
     (z : HomogeneousLocalization 𝒜 P) :
     HomogeneousLocalization.val (HomogeneousLocalization.mapId 𝒜 h z) =
       IsLocalization.map (M := P) (S := Localization P) (T := Q) (Localization Q)
@@ -63,7 +59,7 @@ public lemma val_mapId {P Q : Submonoid S} (h : P ≤ Q)
 
 /-- Both canonical maps into a common further localization agree: the one through `S_g` after
 the restriction `S_f → S_g`, and the one directly out of `S_f`. -/
-public lemma map_localizedRingMap (f g : S)
+lemma map_localizedRingMap (f g : S)
     (hf : ∃ d : ℕ, 0 < d ∧ f ∈ 𝒜 d) (hg : ∃ d : ℕ, 0 < d ∧ g ∈ 𝒜 d)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f)
     {T : Submonoid S} (h₁ : Submonoid.powers g ≤ T.comap (RingHom.id S))
@@ -86,7 +82,7 @@ public lemma map_localizedRingMap (f g : S)
 
 /-- Restriction of the structure sheaf of `Proj` from `D₊(f)` to `D₊(g)` is, under the canonical
 maps from the degree-zero localizations, the degree-zero ring map of Tag 01M4. -/
-public theorem awayToSection_degreeZeroRingMap (f g : S)
+theorem awayToSection_degreeZeroRingMap (f g : S)
     (hf : ∃ d : ℕ, 0 < d ∧ f ∈ 𝒜 d) (hg : ∃ d : ℕ, 0 < d ∧ g ∈ 𝒜 d)
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) :
     CommRingCat.ofHom (degreeZeroRingMap 𝒜 f g hf hg hfg).toRingHom ≫

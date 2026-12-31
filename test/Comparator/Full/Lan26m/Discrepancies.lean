@@ -58,7 +58,7 @@ import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
 import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.ShriekComposition
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FiniteTwistedInverseImage
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
@@ -74,7 +74,7 @@ import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAnd
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
@@ -85,7 +85,7 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
 import SchemeTheory.Varieties.NumericalIntersection
 import Preliminaries.DerivedCategories.Quotient
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
@@ -236,10 +236,10 @@ theorem lem_vanishing_discrepancies_local (h : Y ⟶ W) [IsProper h] (hh : IsBir
     ∃ (hh₁ : IsBirational (h ∣_ W₁)) (hK : IsRatCartier (logCanonicalDivisor hω₁ s₁ Δ₁)),
       ∀ y : (h ⁻¹ᵁ W₁).toScheme,
         discrepancy (h ∣_ W₁) hh₁ hω₁ s₁ hK y = discrepancy h hh hω s hΔ ((h ⁻¹ᵁ W₁).ι y) :=
-  ⟨hh.restrict W₁, isRatCartier_logCanonicalDivisor _ hω₁ _ s₁
+  ⟨hh.morphismRestrict W₁, isRatCartier_logCanonicalDivisor _ hω₁ _ s₁
     (isRatCartier_logCanonicalDivisor_pullback W₁.ι hω
       (isDualizingComplex_pullbackQCoh_of_isOpenImmersion W₁.ι hω) s hΔ₁ hΔ), fun y ↦
-      (discrepancy_eq (h ∣_ W₁) (hh.restrict W₁) hω₁ _ s₁ _ _ _ y).trans
+      (discrepancy_eq (h ∣_ W₁) (hh.morphismRestrict W₁) hω₁ _ s₁ _ _ _ y).trans
         (discrepancy_morphismRestrict h hh W₁ hω s hΔ₁ hΔ y)⟩
 
 end Discrepancies

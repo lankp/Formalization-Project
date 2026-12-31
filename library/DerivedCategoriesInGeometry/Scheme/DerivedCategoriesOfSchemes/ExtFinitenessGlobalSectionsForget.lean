@@ -2,124 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProperSupportCoherent/ExtFinitenessGlobalSectionsForget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplexQuasiIso
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
+public import Preliminaries.CohomologyOfSheaves.HomComplexAndStrictPerfection.InternalHomComplex
 public import Preliminaries.CohomologyOfSheaves.ModuleComparison.SectionsOverAnOpen
 public import Preliminaries.CohomologyOnSites.DerivedSections.DerivedGlobalSectionsOfModules
 public import Preliminaries.CohomologyOnSites.DerivedSections.SheafificationOfTheCohomologyPresheaf
+public import Preliminaries.DerivedCategories.ComponentIso
 public import Preliminaries.DerivedCategories.DerivedGlobalSections
 public import Preliminaries.DerivedCategories.HomotopyCategory.ExactFunctorHomology
+public import Preliminaries.HomologicalAlgebra.Homology.QuasiIso
+public import Preliminaries.SitesAndSheaves.GlobalSections
 
 /-!
-# `A`-linear derived global sections of a scheme, with the scalars forgotten
+# Derived global sections over a base ring as abelian groups
 
-Let `A` be a commutative ring and let `f : X ⟶ Spec A` be a scheme over `A`. Two derived
-global-sections functors on `D(𝒪_X)` with values in abelian groups are in play:
-
-* `AlgebraicGeometry.derivedGlobalSectionsOver f : D(𝒪_X) ⥤ D(A)`, the `A`-linear one of
-  [Stacks, Tag 0D5W], composed with the functor that forgetting the `A`-action induces on derived
-  categories;
-* `DCAG.Cohomology.ModuleSections.derivedModuleGlobalSections` of the ringed *site* of `X` —
-  the site of opens with the open-cover topology — which is the functor the identifications of
-  [Stacks, Tag 08DK] are phrased with.
-
-They agree. Both are right derived functors of the same functor on `K(𝒪_X)`: forgetting the
-`A`-action of the global sections of a sheaf of `𝒪_X`-modules gives the abelian group of
-compatible families of sections of the underlying abelian sheaf, because `⊤` is a terminal open
-and a compatible family is therefore determined by its value there. Uniqueness of right derived
-functors turns that into `derivedGlobalSectionsOverForgetIso`, and exactness of the forgetful
-functor lets the identification be read on homology, which is `homologyZeroForgetNatIso` — the
-form a consumer of [Stacks, Tag 08DK] over a base ring uses.
+Let `f : X ⟶ Spec A` be a scheme over a commutative ring `A`. The derived global sections functor
+`D(𝒪_X) ⥤ D(A)`, followed by the forgetful functor to `D(Ab)`, is the derived global sections
+functor of the ringed site of opens of `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.abelianGlobalSectionsTopIso`: compatible
-  families of sections of an abelian sheaf on a space are its sections over `⊤`.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.homotopyLinearSections`,
-  `derivedLinearSections`, `derivedLinearSectionsUnit`: an `R`-linear sections functor on a
-  ringed site read on the homotopy category, its total right derived functor and the unit, for
-  an arbitrary ringed site and an arbitrary such functor.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.linearSectionsForgetUnit`: the comparison
-  exhibiting that derived functor, with the scalars forgotten, as a candidate right derived
-  functor of the abelian-group-valued global sections of the site.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.siteSections`: `A`-linear global sections of
-  a scheme over `A`, written in the ringed-site spelling and with no derived category in its
-  signature.
-
-## Main results
-
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.isRightDerivedFunctor_linearSectionsForgetUnit`
-  and `derivedLinearSectionsForgetIso`: on an arbitrary ringed site, an `R`-linear derived
-  sections functor with the scalars forgotten is derived global sections, as soon as the underived
-  functors agree.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.siteSectionsForgetIso`: the underived
-  comparison, `A`-linear global sections with the scalars forgotten are the abelian-group-valued
-  global sections of the ringed site.
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.derivedGlobalSectionsOverForgetIso`:
-  **`A`-linear derived global sections, with the scalars forgotten, are the abelian-group-valued
-  derived global sections of the ringed site of the space.**
-* `DCAG.AlgebraicGeometry.ProperSupportCoherent.homologyZeroForgetNatIso` and
-  `homologyZeroForgetIso`: the same identification in degree zero, naturally in the object and
-  objectwise.
-
-## Implementation notes
-
-The derived category is the standard model, activated as a local instance at a priority high
-enough to displace the locally small model that arrives with the imports: the two sides of every
-statement below are then functors between the same categories rather than between two models of
-them. That priority has a cost which shapes the proofs: for a goal `HasDerivedCategory ?C` with
-`?C` still a metavariable, `CategoryTheory.HasDerivedCategory.standard` is now tried first, and
-it asks for `Abelian ?C`, which sends instance search through the colimit and sheafification
-instances of every category in scope. So the two lemmas of
-`DCAG.Cohomology.Localization` used in
-`isRightDerivedFunctor_linearSectionsForgetUnit` are applied with their category arguments
-`(C := …)` and `(H := …)` given by name; without that the elaboration of that proof does not
-terminate inside the heartbeat budget, which is what the `(C := …)` annotations there are for.
-
-The derived half of the comparison is carried out once, for an arbitrary ringed site `Z` and an
-arbitrary `R`-linear sections functor on it, and only then instantiated at the scheme. That is
-not merely for reuse: with `Z` a variable, the instances of
-`SheafOfModules Z.ringSheaf` — Grothendieck abelianness above all — are synthesized generically
-and once, whereas at the concrete `DCAG.SheafOfModules.ringedSite X.sheaf` each occurrence
-re-runs a search through `CategoryTheory.sheafCompose` that the budget does not cover.
-
-`AlgebraicGeometry.globalSectionsOver`, the `A`-linear global sections of
-`Preliminaries.DerivedCategories.DerivedGlobalSections`, is declared under binders
-`[HasDerivedCategory.{w₁} X.Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} A)]` which its body
-does not use, so `globalSectionsOver f` carries two universe metavariables and two pending
-instance goals and `(globalSectionsOver f).Additive` is not synthesizable — which is exactly what
-`CategoryTheory.Functor.mapHomotopyCategoryCompIso` asks for below. Hence `siteSections`, the
-same functor with no derived category in its signature. This is the situation already described
-in the implementation notes of
-`DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.HypercohomologyOverABase`, whose
-assembly this file
-repeats with the forgetful functor in place of restriction of scalars.
-
-`X.Modules`, `SheafOfModules X.ringCatSheaf` and
-`SheafOfModules (DCAG.SheafOfModules.ringedSite X.sheaf).ringSheaf` are definitionally equal
-but carry separately declared instances which instance search does not cross. Every declaration
-below therefore stays in the ringed-site spelling, which is the one
-`DCAG.Cohomology.ModuleSections.derivedModuleGlobalSections` is stated at, and the crossing to
-`AlgebraicGeometry.derivedGlobalSectionsOver` happens only in the declared type of
-`derivedGlobalSectionsOverForgetIso`, where it is a definitional unfolding — `siteSections f` is
-`AlgebraicGeometry.globalSectionsOver f` by `rfl`, hence so are the homotopy-category functor and
-the total right derived functor built from it — and not an instance search.
-
-The underived comparison needs no sheaf condition: global sections on a ringed site are taken as
-`AlgebraicGeometry.RingedSite.abelianGlobalSectionsFunctor`, the compatible families of
-[Stacks, Tag 0A8Z], and on the site of opens of a space a compatible family is determined by its
-value at the terminal open `⊤`, every arrow of `(Opens X)ᵒᵖ` out of `op ⊤` being the unique one.
+* `DCAG.AlgebraicGeometry.ProperSupportCoherent.abelianGlobalSectionsTopIso`: global sections of an
+  abelian sheaf on the site of opens of a space are its sections over the space.
+* `DCAG.AlgebraicGeometry.ProperSupportCoherent.derivedLinearSectionsForgetIso`: the comparison for
+  a linear sections functor on a ringed site.
+* `DCAG.AlgebraicGeometry.ProperSupportCoherent.derivedGlobalSectionsOverForgetIso`: the comparison
+  for `X`.
+* `DCAG.AlgebraicGeometry.ProperSupportCoherent.homologyZeroForgetNatIso`: the comparison on `H⁰`.
 
 ## References
 
 * [Stacks Project, Tag 0D5W](https://stacks.math.columbia.edu/tag/0D5W)
-* [Stacks Project, Tag 0D6I](https://stacks.math.columbia.edu/tag/0D6I)
-* [Stacks Project, Tag 0A8Z](https://stacks.math.columbia.edu/tag/0A8Z)
-* [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 * [Stacks Project, Tag 08DK](https://stacks.math.columbia.edu/tag/08DK)
+* [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 -/
 
 @[expose] public noncomputable section
@@ -139,24 +58,21 @@ section Terminal
 
 variable {Y : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} Y)
 
-/-- **Compatible families of sections of an abelian sheaf on a space are its sections over the
-whole space.** Global sections on a ringed site are the compatible families of
-[Stacks, Tag 0A8Z]; on the site of opens the open `⊤` is terminal, so a compatible family is its
-value at `op ⊤`, and conversely a section over `⊤` restricts to a compatible family because every
-arrow of `(Opens X)ᵒᵖ` out of `op ⊤` is the unique one. -/
+/-- The compatible families of sections of an abelian sheaf on a space `Y` are its sections over
+`Y`. -/
 def abelianGlobalSectionsTopIso :
     _root_.AlgebraicGeometry.RingedSite.abelianGlobalSectionsFunctor
         (DCAG.SheafOfModules.ringedSite Rc) ≅
       (sheafSections (Opens.grothendieckTopology Y) AddCommGrpCat.{u}).obj (op ⊤) :=
   NatIso.ofComponents
-    (fun F =>
+    (fun F ↦
       { hom := AddCommGrpCat.ofHom
-          { toFun := fun s => s.val (op ⊤)
+          { toFun := fun s ↦ s.val (op ⊤)
             map_zero' := rfl
-            map_add' := fun _ _ => rfl }
+            map_add' := fun _ _ ↦ rfl }
         inv := AddCommGrpCat.ofHom
-          { toFun := fun x =>
-              ⟨fun U => F.obj.map (homOfLE (le_top : U.unop ≤ ⊤)).op x, by
+          { toFun := fun x ↦
+              ⟨fun U ↦ F.obj.map (homOfLE (le_top : U.unop ≤ ⊤)).op x, by
                 intro U V g
                 calc (F.obj.map g) ((F.obj.map (homOfLE (le_top : U.unop ≤ ⊤)).op) x)
                     = (F.obj.map ((homOfLE (le_top : U.unop ≤ ⊤)).op ≫ g)) x := by
@@ -168,7 +84,7 @@ def abelianGlobalSectionsTopIso :
             map_add' := by intros; ext U; exact map_add _ _ _ }
         hom_inv_id := by
           ext s
-          refine Subtype.ext (funext fun U => ?_)
+          refine Subtype.ext (funext fun U ↦ ?_)
           exact s.property (homOfLE (le_top : U.unop ≤ ⊤)).op
         inv_hom_id := by
           ext x
@@ -176,7 +92,7 @@ def abelianGlobalSectionsTopIso :
           rw [show (homOfLE (le_top : (⊤ : Opens Y) ≤ ⊤)).op = 𝟙 (op (⊤ : Opens Y)) from
             Quiver.Hom.unop_inj (Subsingleton.elim _ _), CategoryTheory.Functor.map_id]
           rfl })
-    (fun _ => by ext s; rfl)
+    (fun _ ↦ by ext s; rfl)
 
 end Terminal
 
@@ -188,15 +104,15 @@ variable {Z : _root_.AlgebraicGeometry.RingedSite.{u, u, u}} {R : Type u} [CommR
   (S : _root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) ⥤ ModuleCat.{u} R)
   [S.Additive]
 
-/-- An `R`-linear sections functor read on the homotopy category of cochain complexes of
-`O`-modules, with values in `D(R)`. -/
+/-- An `R`-linear sections functor, from the homotopy category of complexes of `𝒪`-modules to
+`D(R)`. -/
 abbrev homotopyLinearSections :
     HomotopyCategory (_root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O))
         (ComplexShape.up ℤ) ⥤
       DerivedCategory (ModuleCat.{u} R) :=
   S.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh
 
-/-- The unbounded total right derived functor of an `R`-linear sections functor. -/
+/-- The total right derived functor of an `R`-linear sections functor. -/
 abbrev derivedLinearSections :
     DerivedCategory (_root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O)) ⥤
       DerivedCategory (ModuleCat.{u} R) :=
@@ -204,7 +120,7 @@ abbrev derivedLinearSections :
     (HomotopyCategory.quasiIso
       (_root_.SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O)) (ComplexShape.up ℤ))
 
-/-- The unit comparing the `R`-module of sections of a complex with its derived sections. -/
+/-- The map from the sections of a complex to its derived sections. -/
 abbrev derivedLinearSectionsUnit :
     homotopyLinearSections S ⟶ DerivedCategory.Qh ⋙ derivedLinearSections S :=
   (homotopyLinearSections S).totalRightDerivedUnit DerivedCategory.Qh
@@ -213,10 +129,8 @@ abbrev derivedLinearSectionsUnit :
 
 variable (e : S ⋙ forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u} ≅ moduleGlobalSections Z)
 
-/-- The comparison exhibiting an `R`-linear derived sections functor, with the scalars
-forgotten, as a candidate right derived functor of the abelian-group-valued global sections of
-the site: the underived comparison `e` read degreewise, the comparison of the exact forgetful
-functor with the localization, and the unit of the `R`-linear derived functor. -/
+/-- The map from the sections of a complex, as abelian groups, to its `R`-linear derived sections
+with the scalars forgotten. -/
 def linearSectionsForgetUnit :
     homotopyModuleGlobalSections Z ⟶
       DerivedCategory.Qh ⋙ (derivedLinearSections S ⋙
@@ -230,10 +144,8 @@ def linearSectionsForgetUnit :
       Functor.whiskerRight (derivedLinearSectionsUnit S)
         (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).mapDerivedCategory
 
-/-- **An `R`-linear derived sections functor, with the scalars forgotten, is a right derived
-functor of the abelian-group-valued global sections of the site.** Both the comparison coming
-from the exact forgetful functor and the unit of the `R`-linear derived functor are invertible on
-a K-injective complex, so the recognition criterion of [Stacks, Tag 070K] applies. -/
+/-- An `R`-linear derived sections functor, with the scalars forgotten, is a right derived functor
+of the global sections functor with values in abelian groups. -/
 theorem isRightDerivedFunctor_linearSectionsForgetUnit :
     (derivedLinearSections S ⋙
         (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).mapDerivedCategory).IsRightDerivedFunctor
@@ -257,10 +169,8 @@ theorem isRightDerivedFunctor_linearSectionsForgetUnit :
     Functor.whiskerLeft_app]
   infer_instance
 
-/-- **An `R`-linear derived sections functor, with the scalars forgotten, is derived global
-sections of the ringed site**, as soon as the underived functors agree. Both are right derived
-functors of the abelian-group-valued global sections, so they agree by the universal property of
-a right derived functor. -/
+/-- Let the `R`-linear sections functor `S`, with the scalars forgotten, be the global sections
+functor of the ringed site. Then the same holds for the derived functors. -/
 def derivedLinearSectionsForgetIso :
     derivedLinearSections S ⋙
         (forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}).mapDerivedCategory ≅
@@ -277,10 +187,8 @@ end Generic
 
 variable {A : Type u} [CommRing A] {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of A))
 
-/-- **`A`-linear global sections of a scheme over `A`**, in the spelling of the ringed site of
-its space: sections over `⊤` of a sheaf of `𝒪_X`-modules, regarded as an `A`-module by
-restriction of scalars along `A ≅ Γ(Spec A, 𝒪) ⟶ Γ(X, 𝒪_X)`. It is
-`AlgebraicGeometry.globalSectionsOver f`, with no derived category in its signature. -/
+/-- The global sections of a sheaf of modules on a scheme over `A`, as an `A`-module, for the ringed
+site of opens. -/
 abbrev siteSections :
     _root_.SheafOfModules.{u}
         (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O) ⥤
@@ -289,17 +197,12 @@ abbrev siteSections :
       (DCAG.SheafOfModules.Tensor.ringSheaf (DCAG.SheafOfModules.ringedSite X.sheaf).O) (op ⊤) ⋙
     ModuleCat.restrictScalars (((Scheme.ΓSpecIso (CommRingCat.of A)).inv ≫ f.appTop).hom)
 
-/-- `A`-linear global sections is an additive functor; addition of sections of a sheaf of
-modules is computed open by open. -/
+/-- The functor of global sections over `A` is additive. -/
 instance siteSections_additive : (siteSections f).Additive where
   map_add := rfl
 
-/-- **The underived comparison.** Forgetting the `A`-action of the `A`-linear global sections of
-a sheaf of `𝒪_X`-modules gives the abelian-group-valued global sections of the ringed site of
-`X`: restriction of scalars does not change the underlying abelian group, sections over an open
-of a sheaf of modules are the sections of the underlying abelian sheaf
-(`DCAG.Cohomology.ModuleComparison.evaluationCompForgetIso`), and sections over `⊤` are the
-compatible families (`abelianGlobalSectionsTopIso`). -/
+/-- The global sections over `A`, with the scalars forgotten, are the global sections of the ringed
+site of `X`. -/
 def siteSectionsForgetIso :
     siteSections f ⋙ forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u} ≅
       moduleGlobalSections (DCAG.SheafOfModules.ringedSite X.sheaf) :=
@@ -312,11 +215,8 @@ def siteSectionsForgetIso :
 
 /-! ### The derived comparison -/
 
-/-- **`A`-linear derived global sections, with the scalars forgotten, are the
-abelian-group-valued derived global sections of the ringed site of the space.** This is
-`derivedLinearSectionsForgetIso` at the `A`-linear global sections of `X`, read at
-`AlgebraicGeometry.derivedGlobalSectionsOver`, which is the total right derived functor of the
-same underived functor in the scheme API's spelling of sheaves of `𝒪_X`-modules. -/
+/-- The derived global sections over `A`, with the scalars forgotten, are the derived global
+sections of the ringed site of `X`. -/
 def derivedGlobalSectionsOverForgetIso :
     derivedGlobalSectionsOver f ⋙
         (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapDerivedCategory ≅
@@ -325,12 +225,8 @@ def derivedGlobalSectionsOverForgetIso :
 
 /-! ### Degree zero -/
 
-/-- **The identification in degree zero, naturally in the object.** The forgetful functor is
-exact, so it commutes with homology on the derived category
-(`DCAG.Homology.derivedHomologyIso`); composing that with
-`derivedGlobalSectionsOverForgetIso` identifies the degree-zero cohomology `A`-module of
-`A`-linear derived global sections, with its scalars forgotten, with the degree-zero
-hypercohomology group of the ringed site. -/
+/-- The group underlying the `A`-module `H⁰(RΓ(X, E))` is `H⁰` of the derived global sections of `E`
+on the ringed site of `X`, naturally in `E`. -/
 def homologyZeroForgetNatIso :
     derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0 ⋙
         forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u} ≅
@@ -343,8 +239,7 @@ def homologyZeroForgetNatIso :
     Functor.isoWhiskerRight (derivedGlobalSectionsOverForgetIso f)
       (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0)
 
-/-- **The identification in degree zero at an object**, which is the form a consumer holding a
-hypercohomology group of the ringed site uses. -/
+/-- The isomorphism `homologyZeroForgetNatIso` at an object. -/
 def homologyZeroForgetIso (E : DerivedCategory X.Modules) :
     (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).obj
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj
@@ -354,5 +249,3 @@ def homologyZeroForgetIso (E : DerivedCategory X.Modules) :
   (homologyZeroForgetNatIso f).app E
 
 end DCAG.AlgebraicGeometry.ProperSupportCoherent
-
-end

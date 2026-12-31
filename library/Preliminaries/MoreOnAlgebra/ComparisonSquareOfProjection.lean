@@ -2,60 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ComparisonSquareOfProjection.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.AlgebraActionReduction
-public import Preliminaries.MoreOnAlgebra.ComparisonSquare
+public import Preliminaries.MoreOnAlgebra.AlgebraActionTensorComparison
+public import Preliminaries.MoreOnAlgebra.ComparisonMateDualizing
+public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+public import Preliminaries.MoreOnAlgebra.ExtensionSquareMateUnitSquare
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeBridge
+public import Preliminaries.MoreOnAlgebra.TensorBaseChangeIdentification
 public import Preliminaries.MoreOnAlgebra.TensorComparisonReduction
 
 /-!
-# The comparison square of [stacks 0E2A] at an arbitrary pair of projection formulas
+# The base change of derived Hom along a finite algebra, by two projection formulas
 
-The reduction of the comparison square of [stacks 0E2A] to the tensor-comparison obligation runs
-through `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility`,
-`Dualizing.projectionFormulaCompatibility_of_algebraActionSquare`,
-`Dualizing.projectionFormulaCompatibility_of_algebraAction`,
-`Dualizing.algebraAction_app_eq_of_tensorComparisonCompatibility` and
-`Dualizing.tensorComparisonCompatibility_of_kFlat`.  Every one of those steps is an instance of a
-statement about an arbitrary square of adjunctions with projection formulas on two of its edges,
-and the particular projection formula `Dualizing.derivedExtendRestrictScalarsTensorIso` is used
-nowhere except as the argument passed to those statements.
+Let `R → A` and `R → R'` be homomorphisms of commutative rings with `A` and `R'` Tor independent
+over `R`. The base change morphism of `RHom_R(A, K)` to `R'`, read over `R'`, is the base change
+morphism of the internal Hom from `A` to `K`. This is a square of morphisms in the derived category
+of `R'`-modules. Its sides use projection formulas `(M ⊗ᴸ_R A)|_R ≅ M ⊗ᴸ_R A` along `R → A` and
+along `R' → A ⊗_R R'`.
 
-This file runs the same chain with the two projection formulas, at `R → A` and at
-`R' → A ⊗_R R'`, replaced by arbitrary isomorphisms `pf` and `pf'` of the same functors, and the
-bridges `Dualizing.derivedHomRestrictScalarsInternalHomIsoOfModel` by
-`Dualizing.derivedHomRestrictScalarsInternalHomIso` at `pf` and `pf'`.
+Here the projection formulas are arbitrary isomorphisms `pf` and `pf'`. The square commutes if they
+are compatible with the base change of tensor products at every K-flat complex.
 
 ## Main definitions
 
-* `Dualizing.ProjectionFormulaCompatibilityOf` — the equality of the two transposes of the
-  comparison square, at `pf` and `pf'`.
-* `Dualizing.algebraActionLeftOf`, `Dualizing.algebraActionRightOf` — the two algebra actions at
-  `pf'` and at `pf`.
-* `Dualizing.TensorComparisonCompatibilityOf` — the tensor-comparison obligation at `pf` and
-  `pf'`.
+* `Dualizing.algebraActionLeftOf`, `Dualizing.algebraActionRightOf`: the two actions of the base
+  change of `A` on a restricted complex.
+* `Dualizing.TensorComparisonCompatibilityOf`: the compatibility of `pf` and `pf'` with base change.
 
 ## Main results
 
-* `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility_of_pf` —
-  the comparison square, from the equality of the two transposes.
-* `Dualizing.algebraAction_app_eq_of_tensorComparisonCompatibilityOf` — the two algebra actions
-  agree at `W` as soon as the obligation holds at `W|_R`.
-* `Dualizing.tensorComparisonCompatibilityOf_of_kFlat` — the obligation has only to be checked at
-  K-flat complexes.
-* `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_pf` — **the comparison square of
-  [stacks 0E2A], with the bridges at `pf` and `pf'`, from the obligation at K-flat complexes.**
-
-## Implementation notes
-
-The proofs are those of the canonical chain with `pf` and `pf'` passed to the abstract lemmas in
-place of the two instances of `Dualizing.derivedExtendRestrictScalarsTensorIso`.  As there, the
-steps are chained with `Eq.trans` and `congrArg` rather than `rw`, because several sources and
-targets are definitionally but not syntactically equal.
-
-No `@[stacks]` attribute is placed here: the obligation is still open.
+* `Dualizing.algebraAction_app_eq_of_tensorComparisonCompatibilityOf`: the two actions agree at `W`
+  if the compatibility holds at `W|_R`.
+* `Dualizing.tensorComparisonCompatibilityOf_of_kFlat`: K-flat complexes are enough.
+* `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_pf`: the square commutes.
 
 ## References
 
@@ -78,6 +62,10 @@ universe uR uA uRp v
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 attribute [local instance] extendScalarsAdditiveOfRingHom
+
+/-- The homomorphism `R' → A ⊗_R R'`. -/
+local notation "ι[" R ", " A ", " R' "]" =>
+  AlgHom.toRingHom (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R')
 
 variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
   [Algebra R A] [Algebra R R']
@@ -106,8 +94,7 @@ variable {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [
     DerivedCategory (ModuleCat.{max v uR uA uRp} (TensorProduct R A R')))
   (alphai : DerivedCategory.Q ⋙ Fi ⟶
     (ModuleCat.extendScalars.{uRp, max uA uRp, max v uR uA uRp}
-      (Algebra.TensorProduct.includeRight :
-        R' →ₐ[R] TensorProduct R A R').toRingHom).mapHomologicalComplex
+      ι[R, A, R']).mapHomologicalComplex
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
 
 variable [hf : Ff.IsLeftDerivedFunctor alphaf
@@ -122,23 +109,18 @@ variable [hf : Ff.IsLeftDerivedFunctor alphaf
 variable
   (pf : Ff ⋙ (ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapDerivedCategory ≅
     derivedExtendRestrictScalarsTensorFunctor.{uR, uA, max v uRp} (algebraMap R A))
-  (pf' : Fi ⋙ (ModuleCat.restrictScalars.{max v uR uA uRp}
-      (Algebra.TensorProduct.includeRight :
-        R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory ≅
+  (pf' : Fi ⋙ (ModuleCat.restrictScalars.{max v uR uA uRp} ι[R, A, R']).mapDerivedCategory ≅
     derivedExtendRestrictScalarsTensorFunctor.{uRp, max uA uRp, max v uR}
-      (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom)
+      ι[R, A, R'])
 
 section Transposes
 
-/-- **The transpose of the right-hand side of the comparison square, at `pf`.**
-`Dualizing.homEquiv_sourceIso_comp_derivedHomBaseChange` with the bridge over `R → A` built from
-an arbitrary projection formula `pf`. -/
+/-- The transpose of the side of the square that passes through the base change of the internal Hom.
+-/
 theorem homEquiv_sourceIso_comp_derivedHomBaseChange_of_pf
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').homEquiv
-        ((ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+        ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
           (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)))
         (baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
         (baseChangeR.obj K)
@@ -155,9 +137,7 @@ theorem homEquiv_sourceIso_comp_derivedHomBaseChange_of_pf
                 comparisonA hA).hom.app K,
               𝟙 (baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
               baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
@@ -194,26 +174,20 @@ theorem homEquiv_sourceIso_comp_derivedHomBaseChange_of_pf
     (derivedHomAdjunction.{uR, uA, max v uRp} (algebraMap R A))
     pf K _
 
-/-- **The transpose of the left-hand side of the comparison square, at `pf'`.**
-`Dualizing.homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso` with the bridge over
-`R' → A ⊗_R R'` built from an arbitrary projection formula `pf'`. -/
+/-- The transpose of the side of the square that passes through the base change of `RHom_R(A, K)`.
+-/
 theorem homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
     (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').homEquiv
-        ((ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+        ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
           (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)))
         (baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
         (baseChangeR.obj K)
-        ((ModuleCat.restrictScalars
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
+        ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.map
             ((derivedHomBaseChange.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
               baseChangeA comparisonA hA).app K) ≫
           ((derivedHomRestrictScalarsInternalHomIso.{uRp, max uA uRp, max v uR}
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai pf').hom.app
+                ι[R, A, R'] Fi alphai pf').hom.app
               (baseChangeR.obj K) ≫
             (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
                 max v uR uA uRp + 1} R').hom.map
@@ -221,44 +195,31 @@ theorem homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf
                       baseChangeA comparisonA hA).hom.op,
                   𝟙 (baseChangeR.obj K)) :
                 (Opposite.op (derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-                    (Algebra.TensorProduct.includeRight :
-                      R' →ₐ[R] TensorProduct R A R').toRingHom),
+                    ι[R, A, R']),
                   baseChangeR.obj K) ⟶
                   (Opposite.op (baseChangeR.obj
                       (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))),
                     baseChangeR.obj K)))) =
       (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          ((𝟙 ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+          ((𝟙 ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj
                   ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))),
               (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
                 baseChangeA comparisonA hA).hom) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
               baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+              ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                   (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
                 derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom)) ≫
+                  ι[R, A, R'])) ≫
         pf'.inv.app
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
               (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-          (ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
+          (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.map
               ((derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit.app
+                  ι[R, A, R'] Fi alphai).counit.app
                 (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
             ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
                   comparisonA hA).hom.app K ≫
@@ -268,9 +229,9 @@ theorem homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf
   DerivedHomAdjunction.homEquiv_map_comp_rightAdjointUniq_comp_hom_map
     (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R')
     (derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-      (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai)
+      ι[R, A, R'] Fi alphai)
     (derivedHomAdjunction.{uRp, max uA uRp, max v uR}
-      (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom)
+      ι[R, A, R'])
     pf'
     ((derivedHomBaseChange.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
       baseChangeA comparisonA hA).app K)
@@ -279,120 +240,12 @@ theorem homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf
     (restrictScalars_map_derivedHomBaseChange_app_comp_counit hTor baseChangeR comparisonR
       hR baseChangeA comparisonA hA K)
 
-/-- **The comparison square of [stacks 0E2A], from the equality of the two transposes, at `pf` and
-`pf'`.** `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility`
-with the two bridges built from arbitrary projection formulas. -/
-theorem restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility_of_pf
-    (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R))
-    (hProj :
-      (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          ((𝟙 ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))),
-              (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
-                baseChangeA comparisonA hA).hom) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-              baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                  (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-                derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom)) ≫
-        pf'.inv.app
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-          (ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
-              ((derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit.app
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-            ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-                  comparisonA hA).hom.app K ≫
-              baseChangeR.map
-                ((derivedHomAdjunction.{uR, uA, max v uRp}
-                  (algebraMap R A)).counit.app K)) =
-      (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          (((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-                comparisonA hA).hom.app K,
-              𝟙 (baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-              baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              (baseChangeR.obj
-                  ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                      (algebraMap R A)).mapDerivedCategory.obj
-                    ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-                baseChangeR.obj
-                  (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) ≫
-        derivedTensorBaseChange.{uR, uRp, max v uA} (algebraMap R R') baseChangeR comparisonR
-            ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj
-              ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) ≫
-          baseChangeR.map
-            (pf.inv.app
-                ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                    (algebraMap R A)).mapDerivedCategory.obj
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) ≫
-              (ModuleCat.restrictScalars.{max v uR uA uRp}
-                  (algebraMap R A)).mapDerivedCategory.map
-                ((derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} (algebraMap R A) Ff
-                  alphaf).counit.app
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) ≫
-              (derivedHomAdjunction.{uR, uA, max v uRp} (algebraMap R A)).counit.app K)) :
-    (ModuleCat.restrictScalars
-          (Algebra.TensorProduct.includeRight :
-            R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
-        ((derivedHomBaseChange.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
-          baseChangeA comparisonA hA).app K) =
-      ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-              comparisonA hA).app K ≪≫
-          baseChangeR.mapIso
-            ((derivedHomRestrictScalarsInternalHomIso.{uR, uA, max v uRp}
-              (algebraMap R A) Ff alphaf pf).app K)).hom ≫
-        DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{uR, uRp, max v uA}
-            (algebraMap R R') baseChangeR comparisonR
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) K ≫
-          ((derivedHomRestrictScalarsInternalHomIso.{uRp, max uA uRp, max v uR}
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai pf').app
-              (baseChangeR.obj K) ≪≫
-            (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
-                max v uR uA uRp + 1} R').hom.mapIso
-              (Iso.prod
-                (Iso.op (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
-                  baseChangeA comparisonA hA))
-                (Iso.refl (baseChangeR.obj K)))).inv := by
-  have h := ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
-      max v uR uA uRp + 1} R').homEquiv _ _ _).injective
-    ((homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf hTor baseChangeR
-        comparisonR baseChangeA comparisonA Fi alphai pf' K).trans
-      (hProj.trans (homEquiv_sourceIso_comp_derivedHomBaseChange_of_pf hTor baseChangeR
-        comparisonR baseChangeA comparisonA Ff alphaf pf K).symm))
-  exact ((Iso.eq_comp_inv _).2 h).trans (Category.assoc _ _ _)
-
 end Transposes
 
 section AlgebraAction
 
-/-- Two composites of pairs of morphisms have equal images under a bifunctor as soon as the two
-components are equal. -/
+/-- A functor of two variables takes the same value on two compositions of pairs with equal
+components. -/
 private theorem map_prod_comp_eq_of_comp_eq {C : Type*} [Category C] (T : C × C ⥤ C)
     {A B E F B' D' C₁ D : C} (f : A ⟶ B) (g : C₁ ⟶ D) (h : B ⟶ E) (k : D ⟶ F)
     (f' : A ⟶ B') (g' : C₁ ⟶ D') (h' : B' ⟶ E) (k' : D' ⟶ F)
@@ -402,186 +255,24 @@ private theorem map_prod_comp_eq_of_comp_eq {C : Type*} [Category C] (T : C × C
         T.map (show (B', D') ⟶ (E, F) from (h', k')) :=
   (T.map_comp _ _).symm.trans ((congrArg T.map (Prod.ext hfh hgk)).trans (T.map_comp _ _))
 
-/-- **The equality of the two transposes of the comparison square, at `pf` and `pf'`.**
-`Dualizing.ProjectionFormulaCompatibility` with the two instances of
-`Dualizing.derivedExtendRestrictScalarsTensorIso` replaced by `pf` and `pf'`; it is the hypothesis
-of `Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility_of_pf`. -/
-def ProjectionFormulaCompatibilityOf
-    (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) : Prop :=
-  (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-      ((𝟙 ((ModuleCat.restrictScalars
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-            (baseChangeA.obj
-              ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))),
-          (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
-            baseChangeA comparisonA hA).hom) :
-        ((ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-            (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-          baseChangeR.obj
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-          ((ModuleCat.restrictScalars
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-            derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom)) ≫
-    pf'.inv.app
-        ((ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-          (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-      (ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
-          ((derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit.app
-            (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-        ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-              comparisonA hA).hom.app K ≫
-          baseChangeR.map
-            ((derivedHomAdjunction.{uR, uA, max v uRp}
-              (algebraMap R A)).counit.app K)) =
-  (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-      (((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-            comparisonA hA).hom.app K,
-          𝟙 (baseChangeR.obj
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-        ((ModuleCat.restrictScalars
-            (Algebra.TensorProduct.includeRight :
-              R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-            (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-          baseChangeR.obj
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-          (baseChangeR.obj
-              ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                  (algebraMap R A)).mapDerivedCategory.obj
-                ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-            baseChangeR.obj
-              (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) ≫
-    derivedTensorBaseChange.{uR, uRp, max v uA} (algebraMap R R') baseChangeR comparisonR
-        ((ModuleCat.restrictScalars.{max v uR uA uRp}
-            (algebraMap R A)).mapDerivedCategory.obj
-          ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))
-        (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) ≫
-      baseChangeR.map
-        (pf.inv.app
-            ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj
-              ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) ≫
-          (ModuleCat.restrictScalars.{max v uR uA uRp}
-              (algebraMap R A)).mapDerivedCategory.map
-            ((derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} (algebraMap R A) Ff
-              alphaf).counit.app
-              ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) ≫
-          (derivedHomAdjunction.{uR, uA, max v uRp} (algebraMap R A)).counit.app K)
+/-- If `a ≫ b ≫ c ≫ d = a' ≫ b' ≫ F (p ≫ q)`, then
+`a ≫ b ≫ c ≫ d ≫ F e = a' ≫ b' ≫ F (p ≫ q ≫ e)`. -/
+private theorem comp_map_comp_eq_of_eq {C D : Type*} [Category* C] [Category* D] (F : C ⥤ D)
+    {W X Y Z X' : D} {P Q S T : C} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) (d : Z ⟶ F.obj S)
+    (a' : W ⟶ X') (b' : X' ⟶ F.obj P) (p : P ⟶ Q) (q : Q ⟶ S) (e : S ⟶ T)
+    (h : a ≫ b ≫ c ≫ d = a' ≫ b' ≫ F.map (p ≫ q)) :
+    a ≫ b ≫ c ≫ d ≫ F.map e = a' ≫ b' ≫ F.map (p ≫ q ≫ e) := by
+  simpa only [Category.assoc, Functor.map_comp] using congrArg (· ≫ F.map e) h
 
-/-- **The algebra-action square implies the projection-formula compatibility, at `pf` and
-`pf'`.** `Dualizing.projectionFormulaCompatibility_of_algebraActionSquare` with arbitrary
-projection formulas: post-composing the square with the derived base change of the evaluation
-counit of [stacks 0A70] is the compatibility. -/
-theorem projectionFormulaCompatibilityOf_of_algebraActionSquare
-    (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R))
-    (hAct :
-      (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          ((𝟙 ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))),
-              (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
-                baseChangeA comparisonA hA).hom) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-              baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                  (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-                derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom)) ≫
-        pf'.inv.app
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-          (ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
-              ((derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit.app
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))) ≫
-            (restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-              comparisonA hA).hom.app K =
-      (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          (((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
-                comparisonA hA).hom.app K,
-              𝟙 (baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-                (baseChangeA.obj ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-              baseChangeR.obj
-                (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              (baseChangeR.obj
-                  ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                      (algebraMap R A)).mapDerivedCategory.obj
-                    ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)),
-                baseChangeR.obj
-                  (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) ≫
-        derivedTensorBaseChange.{uR, uRp, max v uA} (algebraMap R R') baseChangeR comparisonR
-            ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj
-              ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K))
-            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) ≫
-          baseChangeR.map
-            (pf.inv.app
-                ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                    (algebraMap R A)).mapDerivedCategory.obj
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) ≫
-              (ModuleCat.restrictScalars.{max v uR uA uRp}
-                  (algebraMap R A)).mapDerivedCategory.map
-                ((derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} (algebraMap R A) Ff
-                  alphaf).counit.app
-                  ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)))) :
-    ProjectionFormulaCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
-      Ff alphaf Fi alphai pf pf' K := by
-  have reassoc : ∀ {W X Y Z T U : DerivedCategory (ModuleCat.{max v uR uA uRp} R')}
-      (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) (d : Z ⟶ T) (e : T ⟶ U),
-      a ≫ b ≫ c ≫ (d ≫ e) = (a ≫ b ≫ c ≫ d) ≫ e := by
-    intros
-    simp only [Category.assoc]
-  refine Eq.trans (reassoc _ _ _ _ _) ?_
-  refine Eq.trans (congrArg (fun z => z ≫ baseChangeR.map
-    ((derivedHomAdjunction.{uR, uA, max v uRp} (algebraMap R A)).counit.app K)) hAct) ?_
-  refine Eq.trans (Category.assoc _ _ _) ?_
-  refine Eq.trans (congrArg (fun z => _ ≫ z) (Category.assoc _ _ _)) ?_
-  exact congrArg (fun z => _ ≫ _ ≫ z)
-    ((baseChangeR.map_comp _ _).symm.trans
-      (congrArg baseChangeR.map (Category.assoc _ _ _)))
-
-/-- The `A ⊗_R R'`-action at the projection formula `pf'`, transported by the comparison of
-[stacks 0661]: `Dualizing.algebraActionLeft` with `pf'` in place of
-`Dualizing.derivedExtendRestrictScalarsTensorIso`. -/
+/-- The action of `A ⊗_R R'` on the base change of a complex of `A`-modules, by the projection
+formula `pf'`, read in the base change of the restricted complex. -/
 def algebraActionLeftOf :
     algebraActionSource baseChangeR baseChangeA ⟶
       (ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapDerivedCategory ⋙
         baseChangeR :=
   Functor.whiskerLeft
       (baseChangeA ⋙
-        (ModuleCat.restrictScalars
-          (Algebra.TensorProduct.includeRight :
-            R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory)
+        (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory)
       ((Functor.curry.obj
         (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
           max v uR uA uRp + 1} R').tensor).flip.map
@@ -589,24 +280,18 @@ def algebraActionLeftOf :
           comparisonA hA).hom) ≫
     Functor.whiskerLeft
       (baseChangeA ⋙
-        (ModuleCat.restrictScalars
-          (Algebra.TensorProduct.includeRight :
-            R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory)
+        (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory)
       pf'.inv ≫
     Functor.whiskerRight
       (Functor.whiskerLeft baseChangeA
         (derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-          (Algebra.TensorProduct.includeRight :
-            R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit)
-      (ModuleCat.restrictScalars
-        (Algebra.TensorProduct.includeRight :
-          R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory ≫
+          ι[R, A, R'] Fi alphai).counit)
+      (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory ≫
     (restrictionBaseChangeIsoGeneral hTor baseChangeR comparisonR hR baseChangeA
       comparisonA hA).hom
 
-/-- The derived base change of the `A`-action at the projection formula `pf`, preceded by the
-comparison of [stacks 0661]: `Dualizing.algebraActionRight` with `pf` in place of
-`Dualizing.derivedExtendRestrictScalarsTensorIso`. -/
+/-- The base change of the action of `A` on a complex of `A`-modules, by the projection formula
+`pf`. -/
 def algebraActionRightOf :
     algebraActionSource baseChangeR baseChangeA ⟶
       (ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapDerivedCategory ⋙
@@ -630,46 +315,34 @@ def algebraActionRightOf :
             ((ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapDerivedCategory))
         baseChangeR
 
-/-- **The component of `Dualizing.algebraActionLeftOf`.** -/
+/-- The components of `algebraActionLeftOf`. -/
 theorem algebraActionLeftOf_app (W : DerivedCategory (ModuleCat.{max v uR uA uRp} A)) :
     (algebraActionLeftOf hTor baseChangeR comparisonR baseChangeA comparisonA Fi alphai pf').app W =
       (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-          ((𝟙 ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+          ((𝟙 ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj W)),
               (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
                 baseChangeA comparisonA hA).hom) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj W),
               baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-              ((ModuleCat.restrictScalars
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+              ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                   (baseChangeA.obj W),
                 derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom)) ≫
+                  ι[R, A, R'])) ≫
         pf'.inv.app
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
               (baseChangeA.obj W)) ≫
-          (ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
+          (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.map
               ((derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-                  (Algebra.TensorProduct.includeRight :
-                    R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai).counit.app
+                  ι[R, A, R'] Fi alphai).counit.app
                 (baseChangeA.obj W)) ≫
             (restrictionBaseChangeIsoGeneral hTor baseChangeR comparisonR hR
               baseChangeA comparisonA hA).hom.app W :=
   rfl
 
-/-- **The component of `Dualizing.algebraActionRightOf`.** -/
+/-- The components of `algebraActionRightOf`. -/
 theorem algebraActionRightOf_app (W : DerivedCategory (ModuleCat.{max v uR uA uRp} A)) :
     (algebraActionRightOf hTor baseChangeR comparisonR baseChangeA comparisonA Ff alphaf pf).app W =
       (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
@@ -677,9 +350,7 @@ theorem algebraActionRightOf_app (W : DerivedCategory (ModuleCat.{max v uR uA uR
                 baseChangeA comparisonA hA).hom.app W,
               𝟙 (baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-            ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
+            ((ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.obj
                 (baseChangeA.obj W),
               baseChangeR.obj
                 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
@@ -702,33 +373,54 @@ theorem algebraActionRightOf_app (W : DerivedCategory (ModuleCat.{max v uR uA uR
                   alphaf).counit.app W)) :=
   rfl
 
-/-- **The compatibility at every object, from the equality of the two algebra actions, at `pf`
-and `pf'`.** -/
-theorem projectionFormulaCompatibilityOf_of_algebraAction
-    (h : algebraActionLeftOf hTor baseChangeR comparisonR baseChangeA comparisonA Fi alphai pf' =
-      algebraActionRightOf hTor baseChangeR comparisonR baseChangeA comparisonA Ff alphaf pf)
-    (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
-    ProjectionFormulaCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
-      Ff alphaf Fi alphai pf pf' K := by
-  refine projectionFormulaCompatibilityOf_of_algebraActionSquare hTor baseChangeR comparisonR
-    baseChangeA comparisonA Ff alphaf Fi alphai pf pf' K ?_
-  rw [restrictionBaseChangeIso_hom_app hTor baseChangeR comparisonR hR baseChangeA
-    comparisonA hA K]
-  exact congrArg (fun z => NatTrans.app z
-    ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) h
+/-- If the two actions of the algebra agree at `RHom_R(A, K)`, then the comparison square commutes
+at `K`. -/
+theorem restrictScalars_map_derivedHomBaseChange_app_eq_of_algebraAction_app
+    (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R))
+    (h : (algebraActionLeftOf hTor baseChangeR comparisonR baseChangeA comparisonA Fi alphai
+        pf').app ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K) =
+      (algebraActionRightOf hTor baseChangeR comparisonR baseChangeA comparisonA Ff alphaf pf).app
+        ((derivedHom.{uR, max v uRp, uA} (algebraMap R A)).obj K)) :
+    (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.map
+        ((derivedHomBaseChange.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
+          baseChangeA comparisonA hA).app K) =
+      ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
+              comparisonA hA).app K ≪≫
+          baseChangeR.mapIso
+            ((derivedHomRestrictScalarsInternalHomIso.{uR, uA, max v uRp}
+              (algebraMap R A) Ff alphaf pf).app K)).hom ≫
+        DCAG.DerivedHom.ExtensionOfScalars.derivedHomBaseChange.{uR, uRp, max v uA}
+            (algebraMap R R') baseChangeR comparisonR
+            (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) K ≫
+          ((derivedHomRestrictScalarsInternalHomIso.{uRp, max uA uRp, max v uR}
+                ι[R, A, R'] Fi alphai pf').app
+              (baseChangeR.obj K) ≪≫
+            (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
+                max v uR uA uRp + 1} R').hom.mapIso
+              (Iso.prod
+                (Iso.op (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
+                  baseChangeA comparisonA hA))
+                (Iso.refl (baseChangeR.obj K)))).inv := by
+  rw [algebraActionLeftOf_app, algebraActionRightOf_app,
+    ← restrictionBaseChangeIso_hom_app hTor baseChangeR comparisonR hR baseChangeA comparisonA hA K]
+    at h
+  have h' := ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
+      max v uR uA uRp + 1} R').homEquiv _ _ _).injective
+    ((homEquiv_restrictScalars_derivedHomBaseChange_comp_targetIso_of_pf hTor baseChangeR
+        comparisonR baseChangeA comparisonA Fi alphai pf' K).trans
+      ((comp_map_comp_eq_of_eq baseChangeR _ _ _ _ _ _ _ _ _ h).trans
+        (homEquiv_sourceIso_comp_derivedHomBaseChange_of_pf hTor baseChangeR
+          comparisonR baseChangeA comparisonA Ff alphaf pf K).symm))
+  exact ((Iso.eq_comp_inv _).2 h').trans (Category.assoc _ _ _)
 
 end AlgebraAction
 
 section TensorComparison
 
 include hf hA hR hi in
-/-- **The tensor-comparison obligation at `pf` and `pf'`.**
-`Dualizing.TensorComparisonCompatibility` with the two instances of
-`Dualizing.derivedExtendRestrictScalarsTensorIso` replaced by `pf` and `pf'`: at an object `X` of
-`D(R)`, the lax monoidal structure map of derived base change at `(X, A)`, followed by the
-comparison `DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso` built from `pf`, `pf'`, the
-square isomorphism and the comparison of [stacks 0661], is tensoring the identity with the base
-change of the algebra. -/
+/-- The compatibility of `pf` and `pf'` with base change at an object `X` of the derived category of
+`R`: the base change of `X ⊗ᴸ A`, followed by the comparison built from `pf` and `pf'`, is the
+tensor product of the identity with the base change of `A`. -/
 def TensorComparisonCompatibilityOf
     (X : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) : Prop :=
   derivedTensorBaseChange.{uR, uRp, max v uA} (algebraMap R R') baseChangeR comparisonR X
@@ -748,13 +440,10 @@ def TensorComparisonCompatibilityOf
               (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
           (baseChangeR.obj X,
             derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom))
+              ι[R, A, R']))
 
-/-- **The two algebra actions at `pf` and `pf'` agree at an object, granted
-`Dualizing.TensorComparisonCompatibilityOf` at its restriction.**
-`Dualizing.algebraAction_app_eq_of_tensorComparisonCompatibility` with arbitrary projection
-formulas. -/
+/-- The two actions agree at `W` if `pf` and `pf'` are compatible with base change at the
+restriction of `W` to `R`. -/
 theorem algebraAction_app_eq_of_tensorComparisonCompatibilityOf
     (W : DerivedCategory (ModuleCat.{max v uR uA uRp} A))
     (h : TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
@@ -770,65 +459,14 @@ theorem algebraAction_app_eq_of_tensorComparisonCompatibilityOf
   exact DCAG.CategoryTheory.BaseChange.comp_counit_eq_of_tensorComparisonOfIso
     (derivedExtensionScalarsAdjunction.{uR, uA, max v uRp} (algebraMap R A) Ff alphaf)
     (derivedExtensionScalarsAdjunction.{uRp, max uA uRp, max v uR}
-      (Algebra.TensorProduct.includeRight : R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai)
+      ι[R, A, R'] Fi alphai)
     pf pf'
     (derivedBaseChangeSquareIso Ff alphaf baseChangeA comparisonA baseChangeR comparisonR
       Fi alphai)
     (restrictionBaseChangeIsoGeneral hTor baseChangeR comparisonR hR baseChangeA comparisonA hA)
-    (derivedBaseChangeSquareIso_mate_eq' hTor baseChangeR comparisonR baseChangeA comparisonA
+    (derivedBaseChangeSquareIso_mate_eq hTor baseChangeR comparisonR baseChangeA comparisonA
       Ff alphaf Fi alphai)
-    W
-    ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-      (((restrictionBaseChangeIsoGeneral hTor baseChangeR comparisonR hR baseChangeA
-              comparisonA hA).hom.app W,
-          𝟙 (baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) :
-        ((ModuleCat.restrictScalars
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj W),
-            baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-          (baseChangeR.obj
-              ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj W),
-            baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))))
-    ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-      ((𝟙 (baseChangeR.obj
-              ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj W)),
-          (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR baseChangeA
-            comparisonA hA).hom) :
-        (baseChangeR.obj
-              ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj W),
-            baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-          (baseChangeR.obj
-              ((ModuleCat.restrictScalars.{max v uR uA uRp}
-                (algebraMap R A)).mapDerivedCategory.obj W),
-            derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom)))
-    ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.map
-      ((𝟙 ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj W)),
-          (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR baseChangeA
-            comparisonA hA).hom) :
-        ((ModuleCat.restrictScalars
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj W),
-            baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))) ⟶
-          ((ModuleCat.restrictScalars
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.obj
-              (baseChangeA.obj W),
-            derivedAlgebraSingle.{uRp, max uA uRp, max v uR}
-              (Algebra.TensorProduct.includeRight :
-                R' →ₐ[R] TensorProduct R A R').toRingHom)))
-    (derivedTensorBaseChange.{uR, uRp, max v uA} (algebraMap R R') baseChangeR comparisonR
-      ((ModuleCat.restrictScalars.{max v uR uA uRp} (algebraMap R A)).mapDerivedCategory.obj W)
-      (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
+    W _ _ _ _
     (by
       rw [derivedExtendRestrictScalarsTensorFunctor_map]
       exact map_prod_comp_eq_of_comp_eq _ _ _ _ _ _ _ _ _
@@ -836,10 +474,7 @@ theorem algebraAction_app_eq_of_tensorComparisonCompatibilityOf
         ((Category.id_comp _).trans (Category.comp_id _).symm))
     h
 
-/-- **The tensor-comparison obligation at `pf` and `pf'` transfers along an isomorphism.**
-`Dualizing.tensorComparisonCompatibility_of_iso` with arbitrary projection formulas: both sides
-are natural in the object, by `Dualizing.derivedTensorBaseChange_naturality` and
-`DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso_naturality`. -/
+/-- The compatibility with base change passes along an isomorphism. -/
 theorem tensorComparisonCompatibilityOf_of_iso
     {X Y : DerivedCategory (ModuleCat.{max v uR uA uRp} R)} (e : X ≅ Y)
     (h : TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
@@ -848,12 +483,9 @@ theorem tensorComparisonCompatibilityOf_of_iso
       Ff alphaf Fi alphai pf pf' Y := by
   replace h : _ = _ := h
   change _ = _
-  -- naturality of the lax structure map in its first variable
-  have hmu := derivedTensorBaseChange_naturality.{uR, uRp, max v uA}
-    (algebraMap R R') baseChangeR comparisonR e.hom
-    (𝟙 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
+  have hmu := derivedTensorBaseChange_naturality.{uR, uRp, max v uA} (algebraMap R R') baseChangeR
+    comparisonR e.hom (𝟙 (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))
   rw [baseChangeR.map_id] at hmu
-  -- naturality of the comparison
   have hcomp := DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso_naturality pf pf'
     (derivedBaseChangeSquareIso Ff alphaf baseChangeA comparisonA baseChangeR comparisonR
       Fi alphai)
@@ -861,33 +493,18 @@ theorem tensorComparisonCompatibilityOf_of_iso
       comparisonA hA) e.hom
   rw [derivedExtendRestrictScalarsTensorFunctor_map,
     derivedExtendRestrictScalarsTensorFunctor_map] at hcomp
-  -- cancel the bifunctor applied to the isomorphism
   refine (Iso.cancel_iso_hom_left
-    ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
-        max v uR uA uRp + 1} R').tensor.mapIso
+    ((derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp, max v uR uA uRp + 1} R').tensor.mapIso
       ((baseChangeR.mapIso e).prod (Iso.refl (baseChangeR.obj
         (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))))) _ _).mp ?_
-  have hpair : ((baseChangeR.mapIso e).prod (Iso.refl (baseChangeR.obj
-        (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A))))).hom =
-      (baseChangeR.map e.hom,
-        𝟙 (baseChangeR.obj (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)))) := rfl
-  dsimp only [CategoryTheory.Functor.mapIso_hom]
-  rw [hpair]
-  refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (congrArg (· ≫ _) hmu) ?_
-  refine Eq.trans (Category.assoc _ _ _) ?_
-  refine Eq.trans (congrArg (_ ≫ ·) hcomp) ?_
-  refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (congrArg (· ≫ _) h) ?_
-  -- both sides are the bifunctor at `(baseChangeR.map e.hom, derivedBaseChangeAlgebraIso.hom)`
+  refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hmu).trans
+    ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) hcomp).trans
+      ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h).trans ?_)))))
   exact map_prod_comp_eq_of_comp_eq _ _ _ _ _ _ _ _ _
     ((Category.id_comp _).trans (Category.comp_id _).symm)
     ((Category.comp_id _).trans (Category.id_comp _).symm)
 
-/-- **The tensor-comparison obligation at `pf` and `pf'` has only to be checked at K-flat
-complexes.** Every object of `D(R)` is isomorphic to the class of a K-flat complex
-(`Dualizing.exists_kFlat_iso`), and `Dualizing.tensorComparisonCompatibilityOf_of_iso` transfers
-the obligation along that isomorphism. -/
+/-- The compatibility with base change holds everywhere if it holds at K-flat complexes. -/
 theorem tensorComparisonCompatibilityOf_of_kFlat
     (h : ∀ K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ,
       CochainComplex.KFlat.{uR, max v uA uRp} K →
@@ -904,28 +521,16 @@ end TensorComparison
 
 section Square
 
-/-- **The comparison square of [stacks 0E2A], with the bridges at `pf` and `pf'`, from the
-tensor-comparison obligation at K-flat complexes.** The restriction along `R' → A ⊗_R R'` of the
-base-change morphism of [stacks 0E29] is, under the source and target identifications built from
-the bridges `Dualizing.derivedHomRestrictScalarsInternalHomIso` at `pf` and at `pf'`, the
-derived-Hom base-change morphism of [stacks 0E1X], as soon as
-`Dualizing.TensorComparisonCompatibilityOf` holds at the classes of K-flat complexes of
-`R`-modules.
-
-The chain: the obligation at every object (`Dualizing.tensorComparisonCompatibilityOf_of_kFlat`),
-hence the equality of the two algebra actions
-(`Dualizing.algebraAction_app_eq_of_tensorComparisonCompatibilityOf`), hence the equality of the
-two transposes (`Dualizing.projectionFormulaCompatibilityOf_of_algebraAction`), hence the square
-(`Dualizing.restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility_of_pf`). -/
+/-- Let `pf` and `pf'` be compatible with base change at K-flat complexes. The restriction to `R'`
+of the base change morphism of `RHom_R(A, K)` is the base change morphism of the internal Hom from
+`A` to `K`. -/
 theorem restrictScalars_map_derivedHomBaseChange_app_eq_of_pf
     (h : ∀ K : CochainComplex (ModuleCat.{max v uR uA uRp} R) ℤ,
       CochainComplex.KFlat.{uR, max v uA uRp} K →
       TensorComparisonCompatibilityOf hTor baseChangeR comparisonR baseChangeA comparisonA
         Ff alphaf Fi alphai pf pf' (DerivedCategory.Q.obj K))
     (K : DerivedCategory (ModuleCat.{max v uR uA uRp} R)) :
-    (ModuleCat.restrictScalars
-          (Algebra.TensorProduct.includeRight :
-            R' →ₐ[R] TensorProduct R A R').toRingHom).mapDerivedCategory.map
+    (ModuleCat.restrictScalars ι[R, A, R']).mapDerivedCategory.map
         ((derivedHomBaseChange.{uR, uA, uRp, v} hTor baseChangeR comparisonR hR
           baseChangeA comparisonA hA).app K) =
       ((restrictionBaseChangeIso hTor baseChangeR comparisonR hR baseChangeA
@@ -937,8 +542,7 @@ theorem restrictScalars_map_derivedHomBaseChange_app_eq_of_pf
             (algebraMap R R') baseChangeR comparisonR
             (derivedAlgebraSingle.{uR, uA, max v uRp} (algebraMap R A)) K ≫
           ((derivedHomRestrictScalarsInternalHomIso.{uRp, max uA uRp, max v uR}
-                (Algebra.TensorProduct.includeRight :
-                  R' →ₐ[R] TensorProduct R A R').toRingHom Fi alphai pf').app
+                ι[R, A, R'] Fi alphai pf').app
               (baseChangeR.obj K) ≪≫
             (derivedHomAdjunctionOverRing.{uRp, max v uR uA uRp,
                 max v uR uA uRp + 1} R').hom.mapIso
@@ -946,19 +550,13 @@ theorem restrictScalars_map_derivedHomBaseChange_app_eq_of_pf
                 (Iso.op (derivedBaseChangeAlgebraIso hTor baseChangeR comparisonR hR
                   baseChangeA comparisonA hA))
                 (Iso.refl (baseChangeR.obj K)))).inv :=
-  restrictScalars_map_derivedHomBaseChange_app_eq_of_projectionCompatibility_of_pf hTor
-    baseChangeR comparisonR baseChangeA comparisonA Ff alphaf Fi alphai pf pf' K
-    (projectionFormulaCompatibilityOf_of_algebraAction hTor baseChangeR comparisonR baseChangeA
-      comparisonA Ff alphaf Fi alphai pf pf'
-      (NatTrans.ext (funext fun W =>
-        algebraAction_app_eq_of_tensorComparisonCompatibilityOf hTor baseChangeR comparisonR
-          baseChangeA comparisonA Ff alphaf Fi alphai pf pf' W
-          (tensorComparisonCompatibilityOf_of_kFlat hTor baseChangeR comparisonR baseChangeA
-            comparisonA Ff alphaf Fi alphai pf pf' h _)))
-      K)
+  restrictScalars_map_derivedHomBaseChange_app_eq_of_algebraAction_app hTor baseChangeR comparisonR
+    baseChangeA comparisonA Ff alphaf Fi alphai pf pf' K
+    (algebraAction_app_eq_of_tensorComparisonCompatibilityOf hTor baseChangeR comparisonR
+      baseChangeA comparisonA Ff alphaf Fi alphai pf pf' _
+      (tensorComparisonCompatibilityOf_of_kFlat hTor baseChangeR comparisonR baseChangeA
+        comparisonA Ff alphaf Fi alphai pf pf' h _))
 
 end Square
 
 end Dualizing
-
-end

@@ -2,63 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/LinearAlgebra/TensorProduct/BaseChangeCancellation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
-public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import Mathlib.RingTheory.IsTensorProduct
-public import Mathlib.RingTheory.TensorProduct.Basic
 
 /-!
-# Cancelling both base changes to a tensor product of algebras
+# Cancelling base changes to a tensor product of algebras
 
-Let `A` and `B` be commutative algebras over a commutative ring `R`, let `M` be an `A`-module and
-`N` a `B`-module, and write `T = A ⊗_R B`. Base changing `M` and `N` to `T` and tensoring the
-results over `T` recovers the tensor product of `M` and `N` over `R`:
-`(T ⊗_A M) ⊗_T (T ⊗_B N) ≅ M ⊗_R N`.
+Let `M` be a module over the `R`-algebra `A`, `N` a module over the `R`-algebra `B`, and
+`T = A ⊗_R B`.
 
 ## Main definitions
 
-* `DCAG.TensorProductPushout.cancelBaseChange`: the `R`-linear equivalence
-  `(T ⊗_A M) ⊗_T (T ⊗_B N) ≃ M ⊗_R N`.
-* `DCAG.TensorProductPushout.extendScalarsObjIso`: the base change of a module along
-  `algebraMap R S`, as `ModuleCat.extendScalars` computes it, is the tensor product `S ⊗_R M`
-  formed with the `Algebra` instance.
+* `DCAG.TensorProductPushout.cancelBaseChange`: the isomorphism `(T ⊗_A M) ⊗_T (T ⊗_B N) ≃ M ⊗_R N`.
+* `DCAG.TensorProductPushout.extendScalarsObjIso`: the isomorphism of `ModuleCat.extendScalars` with
+  `S ⊗_R M`.
 
 ## Main results
 
-* `DCAG.TensorProductPushout.cancelBaseChange_one_tmul`,
-  `DCAG.TensorProductPushout.cancelBaseChange_symm_tmul` and
-  `DCAG.TensorProductPushout.cancelBaseChange_tmul_tmul` evaluate the equivalence and its
-  inverse on pure tensors: `(1 ⊗ m) ⊗ (1 ⊗ n) ↦ m ⊗ n`, and more generally
+* `DCAG.TensorProductPushout.cancelBaseChange_tmul_tmul`:
   `((a ⊗ b) ⊗ m) ⊗ ((a' ⊗ b') ⊗ n) ↦ (a a' • m) ⊗ (b b' • n)`.
 
 ## Implementation notes
 
-The equivalence is `R`-linear and no more: its middle steps are `B`-linear and the final
-commutation of `N ⊗_R M` into `M ⊗_R N` is only `R`-linear.
-
-Two Mathlib instances are deliberately not global, because they would make the action of `S` on
-`S ⊗_R S` ambiguous, and are introduced here as local instances: the `B`-algebra structure
-`Algebra.TensorProduct.rightAlgebra` on `A ⊗_R B`, and the `IsScalarTower R B (A ⊗_R B)` and
-`SMulCommClass` instances it carries with it come from the same section of Mathlib.
-
-`ModuleCat.extendScalars` and `ModuleCat.restrictScalars` give a module over the source ring of a
-ring map through `Module.compHom`, not through an `Algebra` instance, and the two structures are
-equal but not definitionally equal. `DCAG.TensorProductPushout.extendScalarsObjIso'` is the
-device that crosses between them for `extendScalars`: for a ring map `f` whose induced algebra
-structure is *the* algebra structure, substituting that equation makes `Module.compHom _ f` and
-`Algebra.toModule` definitionally equal, so the comparison is the identity and its value on pure
-tensors is `rfl`.
-
-For `restrictScalars` no such substitution is used. `AddEquiv.toLinearEquiv` builds the `R`-linear
-equivalence out of the underlying additive equivalence, whose type mentions no `Module R`
-structure, together with the compatibility `f r • x = r • x`; so the two structures are compared
-once, inside a proof, instead of being transported, and the resulting equivalence reduces on a
-pure tensor without the kernel having an `Eq.mpr` to unfold.
+The `B`-algebra structure on `A ⊗_R B` is a local instance, since it would give two actions of `S`
+on `S ⊗_R S`. `ModuleCat.extendScalars` uses `Module.compHom` and not an `Algebra` instance;
+`extendScalarsObjIso'` compares the two.
 -/
 
 @[expose] public noncomputable section
@@ -110,23 +83,22 @@ theorem cancelBaseChange_symm_tmul (m : M) (n : N) :
 theorem cancelBaseChange_tmul_tmul (a a' : A) (b b' : B) (m : M) (n : N) :
     cancelBaseChange R A B M N (((a ⊗ₜ b) ⊗ₜ m) ⊗ₜ ((a' ⊗ₜ b') ⊗ₜ n)) =
       ((a * a') • m) ⊗ₜ ((b * b') • n) := by
-  have htmul : ∀ (a : A) (b : B), (a ⊗ₜ[R] b : A ⊗[R] B) = a • (1 ⊗ₜ[R] b) := fun a b => by
+  have htmul : ∀ (a : A) (b : B), (a ⊗ₜ[R] b : A ⊗[R] B) = a • (1 ⊗ₜ[R] b) := fun a b ↦ by
     rw [Algebra.smul_def, Algebra.TensorProduct.algebraMap_apply,
       Algebra.TensorProduct.tmul_mul_tmul]
     simp
-  have hsmul : ∀ b : B, b • (1 : A ⊗[R] B) = 1 ⊗ₜ[R] b := fun b => by
+  have hsmul : ∀ b : B, b • (1 : A ⊗[R] B) = 1 ⊗ₜ[R] b := fun b ↦ by
     rw [Algebra.smul_def, Algebra.TensorProduct.right_algebraMap_apply, mul_one]
-  rw [show ((a' ⊗ₜ[R] b') ⊗ₜ[B] n : (A ⊗[R] B) ⊗[B] N)
-        = (a' ⊗ₜ[R] b' : A ⊗[R] B) • ((1 : A ⊗[R] B) ⊗ₜ[B] n) by
-      rw [TensorProduct.smul_tmul' (R := B), smul_eq_mul, mul_one],
-    ← TensorProduct.smul_tmul,
-    show ((a' ⊗ₜ[R] b' : A ⊗[R] B) • ((a ⊗ₜ[R] b) ⊗ₜ[A] m) : (A ⊗[R] B) ⊗[A] M)
-        = (b * b') • ((1 : A ⊗[R] B) ⊗ₜ[A] ((a * a') • m)) by
-      rw [TensorProduct.smul_tmul' (R := A), smul_eq_mul, Algebra.TensorProduct.tmul_mul_tmul,
-        TensorProduct.smul_tmul' (R := A), hsmul, htmul, TensorProduct.smul_tmul, mul_comm a' a,
-        mul_comm b' b],
-    TensorProduct.smul_tmul, TensorProduct.smul_tmul' (R := B), TensorProduct.smul_tmul,
-    cancelBaseChange_one_tmul]
+  have h₁ : ((a' ⊗ₜ[R] b') ⊗ₜ[B] n : (A ⊗[R] B) ⊗[B] N) =
+      (a' ⊗ₜ[R] b' : A ⊗[R] B) • ((1 : A ⊗[R] B) ⊗ₜ[B] n) := by
+    rw [TensorProduct.smul_tmul' (R := B), smul_eq_mul, mul_one]
+  have h₂ : ((a' ⊗ₜ[R] b' : A ⊗[R] B) • ((a ⊗ₜ[R] b) ⊗ₜ[A] m) : (A ⊗[R] B) ⊗[A] M) =
+      (b * b') • ((1 : A ⊗[R] B) ⊗ₜ[A] ((a * a') • m)) := by
+    rw [TensorProduct.smul_tmul' (R := A), smul_eq_mul, Algebra.TensorProduct.tmul_mul_tmul,
+      TensorProduct.smul_tmul' (R := A), hsmul, htmul, TensorProduct.smul_tmul, mul_comm a' a,
+      mul_comm b' b]
+  rw [h₁, ← TensorProduct.smul_tmul, h₂, TensorProduct.smul_tmul,
+    TensorProduct.smul_tmul' (R := B), TensorProduct.smul_tmul, cancelBaseChange_one_tmul]
 
 end LinearEquivVersion
 
@@ -170,5 +142,3 @@ theorem extendScalarsObjIso_hom_tmul (M : ModuleCat.{u} R) (s : S) (m : M) :
 end ModuleCatVersion
 
 end DCAG.TensorProductPushout
-
-end

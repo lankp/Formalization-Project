@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+public import Preliminaries.CommutativeAlgebra.Catenary.Basic
 public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
 
 /-!
@@ -28,9 +31,9 @@ universe u
 
 namespace IsLocalization.AtPrime
 
-/-- **A localization of a regular local ring at a prime is a regular local ring** (Stacks 0AFS):
-a regular local ring is a regular ring (AxiomMath's `IsLocalRing.isRegularRing_tfae`), whose
-localizations at primes are regular local rings by definition. -/
+/-- A localization of a regular local ring at a prime is a regular local ring a regular local ring
+is a regular ring (AxiomMath's `IsLocalRing.isRegularRing_tfae`), whose localizations at primes are
+regular local rings by definition. -/
 theorem isRegularLocalRing {R T : Type u} [CommRing R] [CommRing T] [hR : IsRegularLocalRing R]
     [Algebra R T] (p : Ideal R) [p.IsPrime] [IsLocalization.AtPrime T p] :
     IsRegularLocalRing T := by

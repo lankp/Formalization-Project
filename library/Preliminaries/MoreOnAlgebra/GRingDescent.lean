@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.GRing.Henselization
 public import Mathlib.FieldTheory.IsSepClosed
 public import Mathlib.RingTheory.AdicCompletion.LocalRing
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
@@ -16,11 +17,10 @@ public import Mathlib.RingTheory.RingHom.Unramified
 public import Mathlib.RingTheory.Unramified.LocalRing
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.CompleteNoetherian
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.NoetherianRing.PowerSeriesSurjection
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.QuotEquivMapPow
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.SmulTopPow
 public import Preliminaries.CommutativeAlgebra.GRing.FormallySmoothCompletion
-public import Preliminaries.CommutativeAlgebra.Rig.AdicCompletionMap
+public import Preliminaries.CommutativeAlgebra.AdicCompletion.CompletionMap
 public import Preliminaries.MoreOnAlgebra.AdicCompletion.PermanenceOfProperties
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.EtaleLocalHom
@@ -65,7 +65,7 @@ private theorem isNoetherianRing_of_faithfullyFlat (A : Type u) (B : Type v) [Co
 G-ring, then `A` is a G-ring. -/
 theorem IsGRing.of_faithfullyFlat_of_isRegularRingHom {A : Type u} {B : Type v} [CommRing A]
     [CommRing B] [Algebra A B] [Module.FaithfullyFlat A B]
-    (hAB : IsRegularRingHom (algebraMap A B)) (hB : IsGRing B) : IsGRing A := by
+    (hAB : RingHom.IsRegular (algebraMap A B)) (hB : IsGRing B) : IsGRing A := by
   have := hB.1
   have := isNoetherianRing_of_faithfullyFlat A B
   refine ⟨inferInstance, fun p _ ↦ ?_⟩
@@ -75,17 +75,17 @@ theorem IsGRing.of_faithfullyFlat_of_isRegularRingHom {A : Type u} {B : Type v} 
   let Bq := Localization.AtPrime q.asIdeal
   let f : Ap →+* Bq := Localization.localRingHom p q.asIdeal (algebraMap A B) hpq
   let fc := adicCompletionMap f (maximalIdeal Ap) (maximalIdeal Bq) (map_maximalIdeal_le f)
-  have hloc := (isRegularRingHom_tfae_localizations (algebraMap A B)).out 1 2
-  have hf : IsRegularRingHom f := hloc.1 hAB p q.asIdeal hpq
+  have hloc := (RingHom.isRegular_tfae_localizations (algebraMap A B)).out 1 2
+  have hf : RingHom.IsRegular f := hloc.1 hAB p q.asIdeal hpq
   have hcomm : fc.comp (algebraMap Ap (AdicCompletion (maximalIdeal Ap) Ap)) =
       (algebraMap Bq (AdicCompletion (maximalIdeal Bq) Bq)).comp f :=
     adicCompletionMap_comp_algebraMap f _ _ _
   have : IsLocalHom fc := DCAG.FormalFibres.adicCompletionMap_isLocalHom f
   have hfc : fc.Flat := (adicCompletionMap_flat_iff f).2 hf.1
-  refine isRegularRingHom_of_comp_of_flat_of_surjectiveOnSpec _ fc ?_ hfc ?_
+  refine RingHom.isRegular_of_comp_of_flat_of_surjectiveOnSpec _ fc ?_ hfc ?_
   · rw [hcomm]
     let := ((algebraMap Bq (AdicCompletion (maximalIdeal Bq) Bq)).comp f).toAlgebra
-    exact isRegularRingHom_comp f _ hf (hB.2 q.asIdeal) fun r _ ↦ r.isNoetherianRing_fiber _
+    exact RingHom.IsRegular.comp f _ hf (hB.2 q.asIdeal) fun r _ ↦ r.isNoetherianRing_fiber _
   · let := fc.toAlgebra
     have : Module.Flat (AdicCompletion (maximalIdeal Ap) Ap)
       (AdicCompletion (maximalIdeal Bq) Bq) := hfc

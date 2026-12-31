@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.DerivedEquivalence
@@ -30,6 +33,7 @@ import Preliminaries.MoreOnAlgebra.TorAmplitude.GlobalDimension
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.FiniteTorDimension
 import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Isomorphism
 import TopicsForDerivedCategoriesInGeometry.Perfectness.Regular
+import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SmallerBaseCohomology
 
 /-!
 # Morphisms to a regular algebraic space
@@ -68,8 +72,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

@@ -8,8 +8,8 @@ module
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BoundedCoherentScheme
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.FiniteHom
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.ClosedPointTransformations
 public import Preliminaries.DerivedCategories.Shift.ConjugateByEquivalence
+public import TopicsForDerivedCategoriesInGeometry.Duality.SelfExtensionOfPoints
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.Coherence
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.IntegralTransform.Kernels.DiagonalSum
 public import TopicsForDerivedCategoriesInGeometry.RelativelyPerfect.SmoothProduct
@@ -69,8 +69,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- The zero morphisms of `D^b_coh` are those of its preadditive structure, as in the lemmas on
 -- additive functors.
 attribute [-instance] ObjectProperty.instHasZeroMorphismsFullSubcategory
@@ -90,9 +88,10 @@ theorem transformDbMap_smul {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Conta
   let _ := modulesLinearOver k p h
   let _ := modulesLinearOver k p (pullback.snd g₁ g₂ ≫ h)
   ext A
-  exact (transformDbMap_app_hom hK hL (a • w) A).trans
-    ((spanTransformMap_smul_app k p _ _ h a w A.obj).trans
-      (congr_arg (a • ·) (transformDbMap_app_hom hK hL w A).symm))
+  refine (transformDbMap_app_hom hK hL (a • w) A).trans
+    (Eq.trans ?_ (congr_arg (a • ·) (transformDbMap_app_hom hK hL w A).symm))
+  simp only [transformOverMap_eq]
+  exact spanTransformMap_smul_app k p _ _ h a w A.obj
 
 /-! ### Infinitely many transformations -/
 
@@ -126,7 +125,7 @@ theorem exists_natTrans_shift_one_notMem_dbCoh :
   let _ : E.functor.CommShift ℤ := instCommShiftBoundedCoherentAssociated T
   have : E.functor.IsTriangulated := isTriangulated_boundedCoherentAssociated T
   have : E.functor.Linear k := linear_boundedCoherentAssociated T k p q
-  exact E.exists_natTrans_shift_notMem (k := k) 1 (exists_natTrans_shift_one_notMem X) V
+  exact E.exists_natTrans_shift_notMem (k := k) 1 (Duality.exists_natTrans_shift_one_notMem X) V
 
 /-- A morphism `q : T ⟶ P` of schemes that is proper over `Spec k`, with `P ≅ Spec k`, is proper as
 a morphism of algebraic spaces. -/
@@ -265,6 +264,12 @@ theorem transformHomAut_inv_τ : (transformHomAut hf ζ).inv.τ = (diagSumAut hf
 def transformHomAdjunction : Bicategory.Adjunction (transformHom (preservesDbCoh_diagSum hf 1))
     (transformHom (preservesDbCoh_diagSum hf (-1))) :=
   Bicategorical.twist (transformHomBaseAdjunction hf) (transformHomAut hf ζ)
+
+/-- `transformHomAdjunction hf ζ` is `transformHomBaseAdjunction hf` twisted by
+`transformHomAut hf ζ`. -/
+theorem transformHomAdjunction_eq : transformHomAdjunction hf ζ =
+    Bicategorical.twist (transformHomBaseAdjunction hf) (transformHomAut hf ζ) :=
+  rfl
 
 /-- For a proper morphism `f : Y ⟶ Z` and a natural transformation `ζ : 𝟭 ⟶ ⟦1⟧` on `D^b_coh(Y)`
 that commutes with the shifts, the natural transformation underlying the unit of the adjunction

@@ -57,7 +57,7 @@ theorem not_isCompact_of_hasZeroObject {C : Type u} [Category.{v} C] [HasZeroMor
   intro h
   let J : Type w := ULift.{w} Bool
   let K : Discrete J ⥤ C := Discrete.functor (fun _ ↦ (0 : C))
-  have hK := h J K
+  have hK := isCompact_iff.1 h J K
   let c : Cocone K := ⟨0, Discrete.natTrans (fun _ ↦ 0)⟩
   have hc : IsColimit c := by
     refine ⟨fun s ↦ 0, fun s j ↦ ?_, fun s m _ ↦ ?_⟩

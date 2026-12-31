@@ -2,63 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SymAlgebraQcohPieces/Restrict.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Preliminaries.SitesAndSheaves.SheafSymmetricAlgebra.SheafifyRestrict
-public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
-# Restriction along an open immersion commutes with sheafification
+# Restriction along an open immersion and sheafification
 
-`Preliminaries.SitesAndSheaves.SheafSymmetricAlgebra.SheafifyRestrict` identifies the
-restriction to an open *subscheme* of the sheafification of a presheaf of modules with the
-sheafification of its restriction. **This file is that statement for an arbitrary open
-immersion of schemes**, which is what a reduction to an affine base needs: the affine model of
-an affine open `V` of `X` is `Spec Γ(X, V)`, and the morphism exhibiting it is
-`AlgebraicGeometry.IsAffineOpen.fromSpec`, not the inclusion of an open.
-
-It also records the transport of quasi-coherence between the two, from `fromSpec` to the
-inclusion `V.ι`.
+The restriction of presheaves of modules along an open immersion of schemes commutes with
+sheafification.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ImmersionRestrict.presheafRestrict`: **restriction of a presheaf of
-  modules along an open immersion**, the presheaf-level form of
-  `AlgebraicGeometry.Scheme.Modules.restrictFunctor`.
-* `DCAG.AlgebraicGeometry.ImmersionRestrict.restrictSheafificationIso`: **the comparison**
-  `(P|_f)^# ≅ (P^#)|_f`.
+* `DCAG.AlgebraicGeometry.ImmersionRestrict.presheafRestrict`: the restriction of presheaves of
+  modules.
+* `DCAG.AlgebraicGeometry.ImmersionRestrict.restrictSheafificationIso`: the isomorphism
+  `(P|_Y)^# ≅ (P^#)|_Y`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ImmersionRestrict.isQuasicoherent_restrict_ι_of_fromSpec`:
-  **quasi-coherence of the restriction to `Spec Γ(X, V)` gives it for the restriction to `V`**,
-  for `V` an affine open. The two differ by the isomorphism `V ≅ Spec Γ(X, V)`.
-
-## Implementation notes
-
-Everything here is the corresponding declaration of
-`DCAG.AlgebraicGeometry.SheafifyRestrict` with the inclusion `U.ι` of an open subscheme
-replaced by an arbitrary open immersion `f`. That generalization costs nothing: Mathlib's
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` is *defined* for an arbitrary open immersion
-by the comparison `U ↦ (f.appIso U).inv` of structure presheaves, so
-`restrictFunctor_obj_val` below is still `rfl`, and the cocontinuity of `f.opensFunctor` that
-carries local surjectivity and local injectivity across is an instance for an arbitrary open
-immersion of schemes. The specialization to `U.ι` was not a simplification, only a choice.
-
-## References
-
-* [Stacks Project, Tag 00WY](https://stacks.math.columbia.edu/tag/00WY)
-
-## Not done here
-
-**No tag is claimed.** Tag 00WY is sheafification against pushforward along a continuous and
-cocontinuous functor for presheaves valued in an arbitrary category, recorded elsewhere as
-`DCAG.nonempty_pushforwardContinuousSheafificationCompatibility`; nothing here asserts it.
-
-Nothing is said about the restriction of the *multiplication* of a graded algebra, nor about
-the comparison for a morphism that is not an open immersion.
+* `DCAG.AlgebraicGeometry.ImmersionRestrict.isQuasicoherent_restrict_ι_of_fromSpec`: for an affine
+  open `V` of `X`, a sheaf of modules is quasi-coherent on `V` if its restriction along
+  `Spec Γ(X, V) ⟶ X` is.
 -/
 
 @[expose] public noncomputable section
@@ -71,31 +40,25 @@ universe u
 
 variable {Y X : Scheme.{u}} (f : Y ⟶ X) [IsOpenImmersion f]
 
-/-! ### Restriction of a presheaf of modules along an open immersion -/
-
-/-- The comparison of structure presheaves along an open immersion, in the shape
-`AlgebraicGeometry.Scheme.Modules.restrictFunctor` uses, so that the two restrictions agree on
-the nose. -/
+/-- The morphism `𝒪_Y ⟶ 𝒪_X|_Y` of presheaves of rings of an open immersion `f : Y ⟶ X`. -/
 def opensComparison : Y.presheaf ⟶ f.opensFunctor.op ⋙ X.presheaf where
   app W := (f.appIso W.unop).inv
 
-/-- The comparison of structure *sheaves* along an open immersion. -/
+/-- The morphism `𝒪_Y ⟶ 𝒪_X|_Y` of sheaves of rings of an open immersion `f : Y ⟶ X`. -/
 def ringComparison : Y.ringCatSheaf ⟶
     (f.opensFunctor.sheafPushforwardContinuous RingCat.{u}
       (Opens.grothendieckTopology Y) (Opens.grothendieckTopology X)).obj X.ringCatSheaf :=
   ⟨Functor.whiskerRight (opensComparison f) (forget₂ CommRingCat RingCat)⟩
 
-/-- **Restriction of a presheaf of modules along an open immersion.** -/
+/-- The restriction of presheaves of modules along an open immersion. -/
 def presheafRestrict :
     PresheafOfModules.{u} X.ringCatSheaf.obj ⥤ PresheafOfModules.{u} Y.ringCatSheaf.obj :=
   PresheafOfModules.pushforward (ringComparison f).hom
 
-/-! ### Restriction preserves local bijectivity -/
-
 variable {P Q : PresheafOfModules.{u} X.ringCatSheaf.obj} (v : P ⟶ Q)
 
-/-- **Restriction along an open immersion preserves local surjectivity**: an open immersion is
-cocontinuous, so a covering sieve of an open of the source is obtained from one of its image. -/
+/-- The restriction along an open immersion of a locally surjective morphism is locally surjective.
+-/
 instance isLocallySurjective_presheafRestrict_map
     [PresheafOfModules.IsLocallySurjective (Opens.grothendieckTopology X) v] :
     PresheafOfModules.IsLocallySurjective
@@ -103,7 +66,7 @@ instance isLocallySurjective_presheafRestrict_map
   Presheaf.isLocallySurjective_whisker _ (Opens.grothendieckTopology X) f.opensFunctor
     ((PresheafOfModules.toPresheaf _).map v)
 
-/-- **Restriction along an open immersion preserves local injectivity.** -/
+/-- The restriction along an open immersion of a locally injective morphism is locally injective. -/
 instance isLocallyInjective_presheafRestrict_map
     [PresheafOfModules.IsLocallyInjective (Opens.grothendieckTopology X) v] :
     PresheafOfModules.IsLocallyInjective
@@ -111,11 +74,8 @@ instance isLocallyInjective_presheafRestrict_map
   Presheaf.isLocallyInjective_whisker _ (Opens.grothendieckTopology X) f.opensFunctor
     ((PresheafOfModules.toPresheaf _).map v)
 
-/-! ### The comparison -/
-
-/-- **Restriction along an open immersion commutes with sheafification, for presheaves of
-modules**: the sheafification of the restriction of `P` along `f` is the restriction along `f`
-of the sheafification of `P`. -/
+/-- The sheafification of the restriction of `P` along an open immersion is the restriction of the
+sheafification of `P`. -/
 def restrictSheafificationIso (P : PresheafOfModules.{u} X.ringCatSheaf.obj) :
     (PresheafOfModules.sheafification (𝟙 Y.ringCatSheaf.obj)).obj ((presheafRestrict f).obj P) ≅
       (Scheme.Modules.restrictFunctor f).obj
@@ -129,11 +89,8 @@ def restrictSheafificationIso (P : PresheafOfModules.{u} X.ringCatSheaf.obj) :
     (isLocallySurjective_presheafRestrict_map f
       (PresheafOfModules.sheafifyUnit (𝟙 X.ringCatSheaf.obj) P))
 
-/-! ### Transport of quasi-coherence from the affine model to the open -/
-
-/-- **Quasi-coherence of the restriction to `Spec Γ(X, V)` gives it for the restriction to the
-affine open `V`.** The two restrictions differ by the isomorphism
-`AlgebraicGeometry.IsAffineOpen.isoSpec`. -/
+/-- For an affine open `V` of `X`, a sheaf of modules on `X` has a quasi-coherent restriction to `V`
+if its restriction along `Spec Γ(X, V) ⟶ X` is quasi-coherent. -/
 theorem isQuasicoherent_restrict_ι_of_fromSpec {X : Scheme.{u}} {V : X.Opens}
     (hV : IsAffineOpen V) (M : X.Modules) (h : (M.restrict hV.fromSpec).IsQuasicoherent) :
     (M.restrict V.ι).IsQuasicoherent := by
@@ -145,5 +102,3 @@ theorem isQuasicoherent_restrict_ι_of_fromSpec {X : Scheme.{u}} {V : X.Opens}
   exact (SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf).prop_of_iso iso h2
 
 end DCAG.AlgebraicGeometry.ImmersionRestrict
-
-end

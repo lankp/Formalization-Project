@@ -2,98 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/GorensteinSchemes/FiniteTypeOverFieldDualizing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.StructureSheafDualizing
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FormalGeometry.PuncturedConeDepthDimension
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomBaseChange.Conservative
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.FiniteTypeOverField
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.LocalCohomology.LongExactSequence.Triangulated
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedUniqueness
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.AtPrime.Criterion
+public import Preliminaries.DerivedCategories.DerivedHomologyLinear
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedLocalization
+public import Preliminaries.MoreOnAlgebra.Dualizing.LocalCohomology.LocalDualityExt
+public import SchemeTheory.ChowHomologyAndChernClasses.ChowSituation
+public import SchemeTheory.LocalCohomology.BaseChangeGeneralSupport.ComparisonMap
 
 /-!
-# The structure sheaf of a Gorenstein scheme of finite type over a field is a dualizing complex
+# The structure sheaf of a Gorenstein scheme over a field
 
-Let `k` be a field and `f : X ⟶ Spec k` a morphism locally of finite type with `X` Gorenstein.
-Then `𝒪_X`, placed in degree zero, is a dualizing complex on `X` in the sense of
-[Stacks, Tag 0A87] — that is, `DCAG.Duality.IsDualizingComplex` holds for it, with nothing
-carried.
-
-[Stacks, Tag 0BFQ] clause (2), formalized as `DCAG.Duality.exists_isDualizingComplex_iff_unit`,
-says that on a Gorenstein scheme the structure sheaf is a dualizing complex as soon as *some*
-dualizing complex exists; what is added here is the existence, which over a field comes from the
-ring-level ubiquity of [Stacks, Tag 0BFR] clause (5).
+Let `X` be a Gorenstein scheme locally of finite type over a field.  Then `𝒪_X`, in degree zero, is
+a dualizing complex on `X`: the ring of sections over an affine open is of finite type over the
+field, so it has a dualizing complex, and a Gorenstein ring with a dualizing complex is one itself.
 
 ## Main results
 
-The elided prefix is `DCAG.Duality`.
-
-* `exists_isDualizingComplex_sections_overField`: the ring of sections at an affine open of a
-  scheme locally of finite type over a field has a dualizing complex.
-* `isDualizingComplex_unit_overField`: **`𝒪_X` in degree zero is a dualizing complex** on a
-  Gorenstein scheme locally of finite type over a field.
-
-## Why this is not an instance of Tag 0BFQ, and carries no attribute
-
-Clause (2) of [Stacks, Tag 0BFQ] has exactly two hypotheses, that `X` be Gorenstein and that `X`
-have a dualizing complex, and it is already registered unconditionally, as an equivalence, in
-`Scheme/DualityForSchemes/GorensteinSchemes/StructureSheafDualizing.lean`. The
-statement below replaces the second of those hypotheses by a different one — that `X` be locally
-of finite type over a field — which is not part of that tag's setup, so it is neither an
-instance of the tag nor a strengthening of it, and no `@[stacks 0BFQ]` attribute belongs on it.
-The ring-level existence it consumes is [Stacks, Tag 0BFR] clause (5), whose attribute sits on
-the ring-level statements in
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/Ubiquity.lean` and
-`library/DerivedCategoriesInGeometry/Scheme/DualizingComplexes/UbiquityCompleteLocal.lean`; the
-composite of a scheme
-statement with a ring statement is not an assertion of a tag of its own. Accordingly
-nothing below is tagged.
-
-## What this does and does not settle
-
-It settles that `DCAG.Duality.IsDualizingComplex` holds of a concrete complex. Until now it
-held of none: the comment at
-`Scheme/DualityForSchemes/Curves/VanishingResults/DualizingComplex.lean` recording that
-"`IsDualizingComplex` is proved for no concrete complex in this development" was accurate, and
-`DCAG.Duality.isDualizingComplex_upperShriek_of_fts` — the only general producer — carries the
-affine-chart description of `f^!` as a hypothesis.
-
-It does **not** settle that the canonical complex `ω_X^• = f^×(𝒪_{Spec k})` of
-[Stacks, Tag 0BS2], `DCAG.Duality.dualizingComplexOverField`, is a dualizing complex. That is
-a statement about a *particular* complex and needs the affine-chart description of the twisted
-inverse image, namely [Stacks, Tag 0AA1] together with clause (b) of [Stacks, Tag 0BV2], neither
-of which this development has; `DCAG.Duality.IsDualizingComplex` of the structure sheaf is
-about a different complex, and the two are identified only by the uniqueness of dualizing
-complexes *after* both are known to be dualizing. In particular nothing here gives
-[Stacks, Tag 0BS3] or clauses (1) and (2) of [Stacks, Tag 0BS6].
-
-## Implementation notes
-
-*The affine chart is a finite type `k`-algebra.* For an affine open `U ⊆ X` the ring map
-`Γ(Spec k, ⊤) ⟶ Γ(X, U)` is `f.appLE ⊤ U` and is of finite type by
-`AlgebraicGeometry.LocallyOfFiniteType.finiteType_appLE`; composing with the inverse of
-`AlgebraicGeometry.Scheme.ΓSpecIso`, which is surjective, makes `Γ(X, U)` a finite type
-`k`-algebra. This is the idiom of
-`library/SchemeTheory/PicardSchemesOfCurves/SmoothCurveLocalDimension.lean`.
-
-*The derived categories.* `DCAG.Duality.HasDualizingModelOn` seals the derived categories of
-`U.toScheme.Modules` and of `ModuleCat Γ(X, U)` inside its body at
-`CategoryTheory.HasDerivedCategory.standard`, so that instance is installed here with priority
-`10000` — the import closure reaches the global locally small instance, against which an
-unprioritised local attribute does not win. The derived category of `X.Modules` stays an
-instance *argument*, matching `DCAG.Duality.IsDualizingComplex`.
-
-*The model isomorphism.* The two sides of the required isomorphism are the structure sheaf of
-`U` in degree zero read two ways, and the chain of identifications that compares them is the one
-in the proof of `DCAG.Duality.exists_isDualizingComplex_iff_unit`; it is repeated below
-because that proof reaches it only through its own existence hypothesis, which is the hypothesis
-being discharged here, and the chain is a step inside a proof rather than a declaration that
-could be reused.
+* `DCAG.Duality.exists_isDualizingComplex_sections_overField`: the ring of sections over an affine
+  open of a scheme locally of finite type over a field has a dualizing complex.
+* `DCAG.Duality.isDualizingComplex_unit_overField`: `𝒪_X` in degree zero is a dualizing complex.
 
 ## References
 
-* [Stacks Project, Tag 0A87](https://stacks.math.columbia.edu/tag/0A87)
 * [Stacks Project, Tag 0BFQ](https://stacks.math.columbia.edu/tag/0BFQ)
 * [Stacks Project, Tag 0BFR](https://stacks.math.columbia.edu/tag/0BFR)
-* [Stacks Project, Tag 0DW9](https://stacks.math.columbia.edu/tag/0DW9)
 -/
 
 @[expose] public noncomputable section
@@ -108,10 +52,9 @@ namespace DCAG.Duality
 
 variable {k : Type u} [Field k] {X : Scheme.{u}}
 
-/-- **The chart ring of a scheme locally of finite type over a field has a dualizing complex.**
-The sections over an affine open form a finite type `k`-algebra, and a finite type algebra over a
-field has a dualizing complex by [Stacks, Tag 0BFR] clause (5). -/
-public theorem exists_isDualizingComplex_sections_overField
+/-- **The ring of sections over an affine open of a scheme locally of finite type over a field has a
+dualizing complex.** See also [Stacks, Tag 0BFR (5)]. -/
+theorem exists_isDualizingComplex_sections_overField
     (f : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType f]
     (U : X.Opens) (hU : IsAffineOpen U) [IsNoetherianRing Γ(X, U)] :
     ∃ ω : DerivedCategory (ModuleCat.{u} Γ(X, U)), Dualizing.IsDualizingComplex ω := by
@@ -126,14 +69,9 @@ public theorem exists_isDualizingComplex_sections_overField
   let : Algebra.FiniteType k Γ(X, U) := (RingHom.finiteType_algebraMap).mp hftA
   exact DCAG.Algebraization.exists_isDualizingComplex_of_finiteType_field k Γ(X, U)
 
-/-- **The structure sheaf of a Gorenstein scheme locally of finite type over a field, placed in
-degree zero, is a dualizing complex.** At an affine open `U` the model is `Γ(X, U)` itself in
-degree zero: that ring is Gorenstein by `DCAG.Duality.isGorensteinRing_sections`, it has a
-dualizing complex by `DCAG.Duality.exists_isDualizingComplex_sections_overField`, and
-[Stacks, Tag 0DW9] clause (2) then makes the ring itself one. The two sides of the comparison are
-the structure sheaf of `U` in degree zero read through the inclusion `U ⊆ X` and through
-`U ≅ Spec Γ(X, U)`. -/
-public theorem isDualizingComplex_unit_overField
+/-- **The structure sheaf of a Gorenstein scheme locally of finite type over a field, in degree
+zero, is a dualizing complex.** See also [Stacks, Tag 0BFQ (2)]. -/
+theorem isDualizingComplex_unit_overField
     (f : X ⟶ Spec (CommRingCat.of k)) [LocallyOfFiniteType f]
     [AlgebraicGeometry.IsGorenstein X] [HasDerivedCategory.{w} X.Modules] :
     IsDualizingComplex ((DerivedCategory.singleFunctor X.Modules 0).obj

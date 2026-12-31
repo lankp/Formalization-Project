@@ -44,11 +44,11 @@ theorem nonempty_iso_unit_of_stalk_iso (N : (Spec (.of K)).Modules) [N.IsCoheren
     (h : ∀ p : Spec (.of K), Nonempty ((DCAG.ModuleSkyscraper.modulesStalkFunctor _ p).obj N ≅
       ModuleCat.of ((Spec (.of K)).presheaf.stalk p) ((Spec (.of K)).presheaf.stalk p))) :
     Nonempty (N ≅ SheafOfModules.unit (Spec (.of K)).ringCatSheaf) := by
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible (Spec (.of K)).presheaf
+  have : DCAG.SheafOfModules.IsInvertible (Spec (.of K)).presheaf
       (Spec (.of K)).ringCatSheaf.2 N :=
     DCAG.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one _ N
     (AffineOfModuleCategory.isFiniteLocallyFreeOfRank_of_closedPoint_stalks N
-      (isFinitePresentation_of_isCoherent N) 1 fun p _ ↦
+      (SheafOfModules.isFinitePresentation_of_isCoherent N) 1 fun p _ ↦
         ⟨AffineOfModuleCategory.stalkLinearEquivOverRingCatStalk N p
           ((h p).some.toLinearEquiv.trans
             (Finsupp.uniqueLinearEquiv _ _ (default : ULift.{u} (Fin 1))).symm)⟩)
@@ -67,9 +67,10 @@ theorem nonempty_derivedPullback_Spec_iso_unit_shift {Y : Scheme.{u}}
     Nonempty ((dpull h).obj ω ≅ ((DerivedCategory.singleFunctor _ 0).obj
       (SheafOfModules.unit (Spec (.of K)).ringCatSheaf))⟦n⟧) := by
   let M := (dpull h).obj ω
+  have hp : RingedSpace.IsPseudoCoherent (X := (Spec (.of K)).toRingedSpace) M :=
+    RingedSpace.KFlatDerivedPullback.isPseudoCoherent_derivedPullback h.toLRSHom.toShHom _ hω
   have hM := (isPseudoCoherent_iff_boundedAbove_coherent_homology _
-    ⟨M, isQuasicoherentDerived_of_isPseudoCoherent _ M (h.isPseudoCoherent_derivedPullback _ hω)⟩).1
-      (h.isPseudoCoherent_derivedPullback _ hω)
+    ⟨M, isQuasicoherentDerived_of_isPseudoCoherent _ M hp⟩).1 hp
   have hs (p : Spec (.of K)) := (Dualizing.exists_iso_single_iff_homology
     ((derivedStalkFunctor p).obj M) (ModuleCat.of ((Spec (.of K)).presheaf.stalk p)
       ((Spec (.of K)).presheaf.stalk p)) (-n)).1 (by

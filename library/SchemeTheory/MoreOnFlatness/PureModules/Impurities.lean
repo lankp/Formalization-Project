@@ -2,49 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/PureModules/Impurities.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Generators
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.AlgebraicGeometry.Pullbacks
 public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Impurities of a finite type quasi-coherent module along a fibre
+# Impurities of a module along a fibre
 
-The notion of purity of a module along a fibre is phrased in terms of *impurities*. The data
-these are defined from is a finite type morphism of schemes, a finite type quasi-coherent
-module on its source and a point of its target — a *pre-pure situation* — together with a base
-change of the morphism, a specialization over the chosen point and a point of the base change
-above the generalization. Such a diagram is an impurity when its chosen point is in the
-relative assassin of the pulled-back module and its closure misses the fibre over the
-specialized point.
+Let `ℱ` be a quasi-coherent module of finite type on a scheme `X` of finite type over `S`,
+and `s` a point of `S`.  An impurity of `ℱ` above `s` is a point `ξ` of a base change `X_T` in the
+relative assassin of `ℱ_T`, over the generic point of a specialization `t' ⤳ t` with `t` over `s`,
+whose closure does not meet the fibre over `t`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.PrePureSituation` bundles the morphism, the module, the finiteness and
-  quasi-coherence hypotheses, and the chosen point of the base.
-* `AlgebraicGeometry.ImpurityDiagram` is the diagram used to define an impurity.
-* `AlgebraicGeometry.ImpurityDiagram.pulledBack` is the module `ℱ_T` of the source.
-* `AlgebraicGeometry.IsImpurity` says that an impurity diagram defines an impurity.
-
-## Implementation notes
-
-Following Mathlib, a morphism of finite type is represented by the two properties
-`AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.QuasiCompact`, and finiteness
-and quasi-coherence of the module by the corresponding `SheafOfModules` typeclasses.
-
-The base change `X_T` is recorded as an arbitrary cartesian square rather than a chosen
-categorical pullback: that retains exactly the data and the cartesian property of the displayed
-diagram while avoiding dependence on a particular choice of pullback object. The fibre `X_t` is
-the range of its canonical morphism into `X_T`, and `IsImpurity` is an abbreviation so that
-clients can use the APIs for the relative assassin, the closure and the fibres directly.
+* `AlgebraicGeometry.PrePureSituation`: the data `X ⟶ S`, `ℱ` and `s`.
+* `AlgebraicGeometry.ImpurityDiagram`: the data `T ⟶ S`, `t' ⤳ t` and `ξ`.
+* `AlgebraicGeometry.IsImpurity`: such data are an impurity.
 
 ## References
 
@@ -61,8 +38,8 @@ namespace AlgebraicGeometry
 
 universe u
 
-/-- **Stacks Project, Tag 05FW.** The standing pre-pure situation: a finite type morphism
-`X ⟶ S`, a finite type quasi-coherent module on `X`, and a point of `S`. -/
+/-- A morphism `X ⟶ S` of finite type, a quasi-coherent module of finite type on `X` and a point of
+`S`. -/
 @[stacks 05FW] structure PrePureSituation where
   /-- The base scheme. -/
   S : Scheme.{u}
@@ -86,8 +63,8 @@ universe u
 attribute [instance] PrePureSituation.locallyOfFiniteType PrePureSituation.quasiCompact
   PrePureSituation.isFiniteType PrePureSituation.isQuasicoherent
 
-/-- **Stacks Project, Tag 05IX.** A base-change diagram together with a specialization over the
-chosen point of a pre-pure situation and a point above its generalization. -/
+/-- A base change `X_T` of `X ⟶ S`, a specialization `t' ⤳ t` in `T` with `t` over the chosen point
+of `S`, and a point of `X_T` over `t'`. -/
 @[stacks 05IX] structure ImpurityDiagram (P : PrePureSituation.{u}) where
   /-- The scheme used to change the base. -/
   T : Scheme.{u}
@@ -114,13 +91,12 @@ chosen point of a pre-pure situation and a point above its generalization. -/
   /-- The chosen point lies above `t'`. -/
   xi_liesOver : toT.base xi = t'
 
-/-- The pullback `ℱ_T` of the module `ℱ` to the base change `X_T`. -/
+/-- The inverse image `ℱ_T` of the module `ℱ` on `X_T`. -/
 noncomputable abbrev ImpurityDiagram.pulledBack (P : PrePureSituation.{u})
     (D : ImpurityDiagram P) : D.X_T.Modules := (Scheme.Modules.pullback D.toX).obj P.F
 
-/-- **Stacks Project, Tag 05IY.** An impurity diagram defines an impurity when its chosen point
-belongs to the relative assassin of the pulled-back module and its closure is disjoint from the
-fibre over the specialized point. -/
+/-- The chosen point of `X_T` belongs to the relative assassin of `ℱ_T`, and its closure does not
+meet the fibre over `t`. -/
 @[stacks 05IY] abbrev IsImpurity (P : PrePureSituation.{u}) (D : ImpurityDiagram P) : Prop :=
   D.xi ∈ DCAG.Divisors.relativeAssassin D.toT (D.pulledBack P) ∧
     closure {D.xi} ∩ Set.range (D.toT.fiberι D.t) = ∅

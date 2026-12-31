@@ -2,107 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/TensorComplex/MorphismsOnASlice.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
-public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.TotalComplexDescent
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.LeftFactorTriangulated
-public import Preliminaries.CohomologyOnSites.DerivedTensor.BifunctorReductionMachinery.RightFactorTriangulated
 public import Preliminaries.CohomologyOnSites.TensorComplex.MonoidalStructureOnPresheaves
-public import Preliminaries.CohomologyOnSites.Slice.MorphismsOutOfASheafifiedPresheaf
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.TensorComplex.Restriction
 
-/-! # Morphisms on a slice out of the total tensor complex
+/-!
+# Morphisms out of the restriction of a total tensor product to a slice site
 
-Let `(C, O)` be a ringed site, let `K` and `L` be complexes of `O`-modules and let `U` be an
-object of `C`. The degree-`c` term of the total tensor complex `Tot(K ⊗_O L)` of Stacks 06YM is
-the coproduct, over the pairs `t + r = c`, of the sheaf tensor products `K^t ⊗_O L^r`, and each
-of those is the sheafification of the objectwise tensor product of the underlying presheaves.
-This file assembles the two universal properties into one: a morphism of sheaves of
-`O|_U`-modules out of `(Tot(K ⊗_O L)^c)|_U` is the same thing as a family, indexed by the pairs
-`t + r = c`, of morphisms of presheaves of `O|_U`-modules out of `(K^t ⊗ L^r)|_U`, and such a
-morphism is determined by its values on the restricted pure tensors.
-
-This is what a *cochain* out of the total tensor complex on a slice site is built from, and so
-it is the missing half of the currying isomorphism of Stacks 0A90: the sections of the internal
-Hom complex `SheafHom(Tot(K ⊗_O L), M)` over `U` are the degree-`n` cochains from
-`Tot(K ⊗_O L)|_U` to `M|_U`, whose components are exactly the morphisms described here.
+Let `(C, O)` be a ringed site, `U` an object of `C`, and let `K`, `L` be complexes of `O`-modules.
+A morphism of `O|_U`-modules out of `Tot(K ⊗_O L)^c|_U` is the same as a family of morphisms of
+presheaves of modules out of `(K^t ⊗ L^r)|_U` for `t + r = c`. It is determined by its values on the
+sections `k ⊗ l`.
 
 ## Main definitions
 
-* `CategoryTheory.GradedObject.descMapObjOfPreserves`: a morphism out of the image of
-  `GradedObject.mapObj` under a functor preserving the relevant coproducts, from a family of
-  morphisms out of the images of the summands.
-* `AlgebraicGeometry.RingedSite.overSheafTensorHomEquiv` and
-  `AlgebraicGeometry.RingedSite.overSheafTensorLift`: a morphism of sheaves of `O|_U`-modules out
-  of the restriction `(A ⊗_O B)|_U` of a sheaf tensor product is the same thing as a morphism of
-  presheaves of `O|_U`-modules out of the restricted objectwise tensor product `(A ⊗ B)|_U`.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverι`: the restriction to the site over `U` of
-  the inclusion of the `(t, r)` summand.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverDesc`: a morphism out of
-  `(Tot(K ⊗_O L)^c)|_U` from a family of morphisms out of the restricted summands.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverMk`: the same, starting one level lower from
-  presheaf-level morphisms out of the restricted objectwise tensor products.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverSection`: the restricted pure tensor of a
-  section of `K^t` and a section of `L^r` over an object of the slice site.
+* `CategoryTheory.GradedObject.descMapObjOfPreserves`: morphisms out of the image of a coproduct
+  under a functor that preserves it.
+* `AlgebraicGeometry.RingedSite.overSheafTensorLift`: the morphism `(A ⊗_O B)|_U ⟶ N` induced by a
+  morphism of presheaves `(A ⊗ B)|_U ⟶ N`.
+* `AlgebraicGeometry.RingedSite.tensorComplexOverMk`: the morphism `Tot(K ⊗_O L)^c|_U ⟶ N` induced
+  by a family of morphisms of presheaves `(K^t ⊗ L^r)|_U ⟶ N`.
+* `AlgebraicGeometry.RingedSite.tensorComplexOverSection`: the section `k ⊗ l` of
+  `Tot(K ⊗_O L)^c|_U`.
 
 ## Main results
 
-* `CategoryTheory.GradedObject.ι_descMapObjOfPreserves` and
-  `CategoryTheory.GradedObject.mapObj_ext_of_preserves`: the universal property.
-* `AlgebraicGeometry.RingedSite.overSheafTensorUnit_comp_overSheafTensorLift` and
-  `AlgebraicGeometry.RingedSite.overSheafTensor_hom_ext`: the universal property of a sheaf
-  tensor product on a slice.
-* `AlgebraicGeometry.RingedSite.ι_tensorComplexOverDesc` and
-  `AlgebraicGeometry.RingedSite.tensorComplexOver_hom_ext`: the universal property of the
-  restricted coproduct.
-* `AlgebraicGeometry.RingedSite.ι_tensorComplexOverMk` and
-  `AlgebraicGeometry.RingedSite.tensorComplexOverMk_section`: `tensorComplexOverMk f` restricts on
-  each summand to the morphism determined by `f`, and takes the restricted pure tensor to the
-  value of `f` on it.
-* `AlgebraicGeometry.RingedSite.tensorComplexOverSection_hom_ext`: a morphism out of
-  `(Tot(K ⊗_O L)^c)|_U` is determined by its values on the restricted pure tensors.
-
-## Implementation notes
-
-Two facts make this cheap, and both are already in the tree. Restriction of sheaves of modules
-to a slice preserves colimits — which is *not* formal, since that functor is a right adjoint and
-is known to be a left adjoint only over a site with pullbacks — and is
-`DCAG.SheafOfModules.pushforward_preservesColimits`. And a morphism on a slice out of a
-sheafification is a morphism out of the presheaf, which is
-`AlgebraicGeometry.RingedSite.overSheafifyLift`. The coproduct of `GradedObject.mapObj` is
-transported across the restriction by `Limits.isColimitCofanMkObjOfIsColimit`, which is the
-only step that needs the index type to be shrunk into the module universe.
-
-Tag 03EM's restriction functor `restrFun` and
-`AlgebraicGeometry.RingedSite.overPresheaf` are the same term, so the
-retyping vocabulary of `DCAG.Ch18.Sec27.TensorInternalHomCurrying` —
-`restrTensorHom`, `restrTmul`, `restrSection` — applies verbatim to the presheaf-level
-morphisms this file consumes, and is the intended way to produce them from bilinear maps on
-sections. Nothing is re-derived here.
-
-The monoidal structure on presheaves of modules is the one of
-`DCAG.Ch21.Sec34.RingedSiteMonoidalInstances`, switched on file-locally exactly as in
-`DCAG.Ch21.Sec34.TensorTotalComplex`; `sheafTensor_eq_sheafifyModules` records that
-Section 17's sheaf tensor product is the sheafification of that objectwise tensor product.
-
-By definition, Section 17's sheaf tensor product ends with the sealed sheafification
-`DCAG.SheafOfModules.Tensor.sheafification`, whereas `overSheafifyHomEquiv` is stated for
-Mathlib's sheafification `sheafifyModules`. Both are left adjoint to the forgetful functor, so
-`DCAG.SheafOfModules.Tensor.sheafificationIso` identifies them compatibly with the units,
-and `overSheafTensorHomEquiv` is `overSheafifyHomEquiv` transported along that identification;
-no equation between the two functors is used. It is stated for `((sheafTensor X.O).obj A).obj B`
-itself rather than for `(sheafification X.O).obj (A.val ⊗ B.val)`: the two spellings agree only
-after unfolding `sheafTensor`, and this way only the definitions of `overSheafTensorUnit` and
-`overSheafTensorHomEquiv` cross between them, never the proofs below. For the same reason
-`overSheafTensorLift` is a definition of its own, as `overSheafifyLift` is, rather than
-`overSheafTensorHomEquiv.symm`: the bodies of the definitions here carry the instance
-`IsRightCancelAdd ℤ` as an auxiliary lemma, so an unfolded body differs from a statement by
-proof irrelevance, and unification resolves that cheaply under a definition but only after
-unfolding the equivalence under the reducible head `DFunLike.coe`.
+* `AlgebraicGeometry.RingedSite.tensorComplexOverMk_section`: the value of `tensorComplexOverMk f`
+  at `k ⊗ l`.
+* `AlgebraicGeometry.RingedSite.tensorComplexOverSection_hom_ext`: morphisms that agree on the
+  sections `k ⊗ l` are equal.
 
 ## References
 
@@ -114,6 +46,7 @@ unfolding the equivalence under the reducible head `DFunLike.coe`.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
+open DCAG.SheafOfModules.Tensor DCAG.SheafOfModules.TensorLocalProperties
 
 namespace CategoryTheory.GradedObject
 
@@ -121,33 +54,32 @@ variable {I J : Type*} {C D : Type*} [Category C] [Category D]
   (G : C ⥤ D) (Z : GradedObject I C) (p : I → J) [Z.HasMap p] (j : J)
   [PreservesColimit (Discrete.functor (Z.mapObjFun p j)) G]
 
-/-- A functor preserving the coproduct of the `j`-th summands carries the coproduct
-decomposition of `Z.mapObj p j` to a coproduct decomposition of its image. -/
+/-- A functor that preserves the coproduct of the objects `Z i` with `p i = j` sends it to a
+coproduct. -/
 def isColimitMapCofanMapObj :
     IsColimit (Cofan.mk (G.obj (Z.mapObj p j))
-      (fun i : p ⁻¹' {j} => G.map (Z.ιMapObj p i.1 j i.2))) :=
+      (fun i : p ⁻¹' {j} ↦ G.map (Z.ιMapObj p i.1 j i.2))) :=
   Limits.isColimitCofanMkObjOfIsColimit G _ _ (Z.isColimitCofanMapObj p j)
 
 variable {A : D}
 
-/-- The morphism `G.obj (Z.mapObj p j) ⟶ A` determined by a family of morphisms
-`G.obj (Z i) ⟶ A` for the `i` with `p i = j`. -/
+/-- The morphism `G(∐ Z i) ⟶ A` induced by a family of morphisms `G(Z i) ⟶ A`, where `i` runs
+through the indices with `p i = j`. -/
 def descMapObjOfPreserves (φ : ∀ (i : I) (_ : p i = j), G.obj (Z i) ⟶ A) :
     G.obj (Z.mapObj p j) ⟶ A :=
-  Cofan.IsColimit.desc (isColimitMapCofanMapObj G Z p j) (fun ⟨i, hi⟩ => φ i hi)
+  Cofan.IsColimit.desc (isColimitMapCofanMapObj G Z p j) (fun ⟨i, hi⟩ ↦ φ i hi)
 
-/-- `descMapObjOfPreserves φ` restricts to `φ i` on the image of the `i`-th summand. -/
+/-- The morphism `descMapObjOfPreserves φ` is `φ i` on `G(Z i)`. -/
 lemma ι_descMapObjOfPreserves (φ : ∀ (i : I) (_ : p i = j), G.obj (Z i) ⟶ A)
     (i : I) (hi : p i = j) :
     G.map (Z.ιMapObj p i j hi) ≫ descMapObjOfPreserves G Z p j φ = φ i hi :=
   Cofan.IsColimit.fac (isColimitMapCofanMapObj G Z p j) _ ⟨i, hi⟩
 
-/-- Two morphisms out of `G.obj (Z.mapObj p j)` which agree on the image of every summand are
-equal. -/
+/-- Two morphisms out of `G(∐ Z i)` that agree on every `G(Z i)` are equal. -/
 lemma mapObj_ext_of_preserves {f g : G.obj (Z.mapObj p j) ⟶ A}
     (h : ∀ (i : I) (hi : p i = j),
       G.map (Z.ιMapObj p i j hi) ≫ f = G.map (Z.ιMapObj p i j hi) ≫ g) : f = g :=
-  Cofan.IsColimit.hom_ext (isColimitMapCofanMapObj G Z p j) _ _ (fun ⟨i, hi⟩ => h i hi)
+  Cofan.IsColimit.hom_ext (isColimitMapCofanMapObj G Z p j) _ _ (fun ⟨i, hi⟩ ↦ h i hi)
 
 end CategoryTheory.GradedObject
 
@@ -156,195 +88,121 @@ namespace AlgebraicGeometry.RingedSite
 universe u
 
 attribute [local instance] ringSheafSectionsCommRing presheafOfModulesMonoidalCategory
+  ringSheafOverSectionsCommRing
 
 variable (X : RingedSite.{u, u, u}) (U : X.C)
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-attribute [local instance] ringSheafOverSectionsCommRing
+/-! ### The tensor product of two modules -/
 
-/-! ### Morphisms on a slice out of a sheaf tensor product -/
-
-/-- The restriction to the site over `U` of the sheafification unit from the objectwise tensor
-product of `A` and `B` to their sheaf tensor product. -/
-def overSheafTensorUnit (A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
+/-- The restriction `(A ⊗ B)|_U ⟶ (A ⊗_O B)|_U` to `C/U` of the unit of sheafification. -/
+def overSheafTensorUnit (A B : SheafOfModules.{u} (ringSheaf X.O)) :
     overPresheaf X U (A.val ⊗ B.val) ⟶
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U).val :=
-  (overPresheafMap X U
-      ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction X.O).unit.app (A.val ⊗ B.val)) :
-    overPresheaf X U (A.val ⊗ B.val) ⟶
-      (((DCAG.SheafOfModules.Tensor.sheafification X.O).obj (A.val ⊗ B.val)).over U).val)
+      ((((sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U).val :=
+  (overPresheafMap X U ((sheafificationAdjunction X.O).unit.app (A.val ⊗ B.val)) :
+    overPresheaf X U (A.val ⊗ B.val) ⟶ (((sheafification X.O).obj (A.val ⊗ B.val)).over U).val)
 
-/-- The restricted unit of Mathlib's sheafification, followed by the restriction of
-`DCAG.SheafOfModules.Tensor.sheafificationIso`, is `overSheafTensorUnit`. -/
-private lemma overSheafifyUnit_comp_sheafificationIso_hom
-    (A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
-    overSheafifyUnit X U (A.val ⊗ B.val) ≫
-        (((DCAG.SheafOfModules.Tensor.sheafificationIso X.O).hom.app
-          (A.val ⊗ B.val)).over U).val =
-      overSheafTensorUnit X U A B :=
-  ((PresheafOfModules.pushforward _).map_comp _ _).symm.trans
-    (congrArg (PresheafOfModules.pushforward _).map
-      (DCAG.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app X.O _))
+/-- The morphism `(A ⊗ B)|_U ⟶ (A ⊗_O B)|_U` is locally injective. -/
+instance isLocallyInjective_overSheafTensorUnit (A B : SheafOfModules.{u} (ringSheaf X.O)) :
+    PresheafOfModules.IsLocallyInjective (X.J.over U) (overSheafTensorUnit X U A B) :=
+  Presheaf.isLocallyInjective_whisker (X.J.over U) X.J (Over.forget U)
+    ((PresheafOfModules.toPresheaf _).map ((sheafificationAdjunction X.O).unit.app _))
+
+/-- The morphism `(A ⊗ B)|_U ⟶ (A ⊗_O B)|_U` is locally surjective. -/
+instance isLocallySurjective_overSheafTensorUnit (A B : SheafOfModules.{u} (ringSheaf X.O)) :
+    PresheafOfModules.IsLocallySurjective (X.J.over U) (overSheafTensorUnit X U A B) :=
+  Presheaf.isLocallySurjective_whisker (X.J.over U) X.J (Over.forget U)
+    ((PresheafOfModules.toPresheaf _).map ((sheafificationAdjunction X.O).unit.app _))
+
+variable {X U}
 
 section
 
-variable {X U} {A B : SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)}
-  {N : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)}
+variable {A B : SheafOfModules.{u} (ringSheaf X.O)}
+  {N : SheafOfModules.{u} ((ringSheaf X.O).over U)}
 
-/-- **Morphisms on a slice out of a sheaf tensor product.** Composing with `overSheafTensorUnit`
-is a bijection from the morphisms of sheaves of `O|_U`-modules `(A ⊗_O B)|_U ⟶ N` to the
-morphisms of presheaves of `O|_U`-modules `(A ⊗ B)|_U ⟶ N`. It is `overSheafifyHomEquiv`,
-transported along `DCAG.SheafOfModules.Tensor.sheafificationIso`. -/
-def overSheafTensorHomEquiv :
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U ⟶ N) ≃
-      (overPresheaf X U (A.val ⊗ B.val) ⟶ N.val) :=
-  ((SheafOfModules.overFunctor _ U).mapIso
-    ((DCAG.SheafOfModules.Tensor.sheafificationIso X.O).app
-      (A.val ⊗ B.val))).homFromEquiv.symm.trans (overSheafifyHomEquiv X U)
-
-/-- `overSheafTensorHomEquiv` is composition with `overSheafTensorUnit`. -/
-lemma overSheafTensorHomEquiv_apply
-    (φ : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U ⟶
-      N) :
-    overSheafTensorHomEquiv φ = overSheafTensorUnit X U A B ≫ φ.val :=
-  (Category.assoc _ _ _).symm.trans
-    (congrArg (· ≫ φ.val) (overSheafifyUnit_comp_sheafificationIso_hom X U A B))
-
-/-- The morphism of sheaves of `O|_U`-modules out of `(A ⊗_O B)|_U` determined by a morphism of
-presheaves of `O|_U`-modules out of `(A ⊗ B)|_U`. -/
+/-- The morphism of sheaves `(A ⊗_O B)|_U ⟶ N` induced by a morphism of presheaves
+`(A ⊗ B)|_U ⟶ N`. -/
 def overSheafTensorLift (f : overPresheaf X U (A.val ⊗ B.val) ⟶ N.val) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U ⟶ N :=
-  overSheafTensorHomEquiv.symm f
+    (((sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U ⟶ N :=
+  ⟨(moduleHomEquivOfLocallyBijective (overSheafTensorUnit X U A B) N.isSheaf).symm f⟩
 
-/-- `overSheafTensorLift f` restricts along `overSheafTensorUnit` to `f`. -/
+/-- The composite of `(A ⊗ B)|_U ⟶ (A ⊗_O B)|_U` and `overSheafTensorLift f` is `f`. -/
 lemma overSheafTensorUnit_comp_overSheafTensorLift
     (f : overPresheaf X U (A.val ⊗ B.val) ⟶ N.val) :
     overSheafTensorUnit X U A B ≫ (overSheafTensorLift f).val = f :=
-  (overSheafTensorHomEquiv_apply _).symm.trans (overSheafTensorHomEquiv.apply_symm_apply f)
-
-/-- Two morphisms of sheaves of `O|_U`-modules out of `(A ⊗_O B)|_U` which agree after
-`overSheafTensorUnit` are equal. -/
-lemma overSheafTensor_hom_ext
-    {φ ψ : (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).obj B).over U ⟶
-      N}
-    (h : overSheafTensorUnit X U A B ≫ φ.val = overSheafTensorUnit X U A B ≫ ψ.val) : φ = ψ :=
-  overSheafTensorHomEquiv.injective
-    ((overSheafTensorHomEquiv_apply φ).trans (h.trans (overSheafTensorHomEquiv_apply ψ).symm))
+  (moduleHomEquivOfLocallyBijective (overSheafTensorUnit X U A B)
+    N.isSheaf).apply_symm_apply f
 
 end
 
-variable [(DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
+/-! ### The total tensor product of two complexes -/
+
+variable [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ A, ((sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} X.O))
       (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂
-      (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)]
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor.{u, u, u, u, u} X.O)
+      (ComplexShape.up ℤ)]
 
-variable (K L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
-
-/-- The bicomplex of sheaf tensor products of the terms of `K` and `L`, whose total complex is
-the total tensor complex of Stacks 06YM. It is an abbreviation, so that the coproduct
-decomposition of its total complex is matched by instance search. -/
-abbrev tensorBicomplex :
-    HomologicalComplex₂ (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ) (ComplexShape.up ℤ) :=
-  (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).mapBifunctorHomologicalComplex
-    (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L
-
-/-- The map from bidegrees to total degrees. -/
-abbrev tensorTotalShape : ℤ × ℤ → ℤ :=
-  ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-
-omit [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf.{u,
-  u, u} X.O))
-    (ComplexShape.up ℤ)),
-  HomologicalComplex.HasMapBifunctor K₁ K₂
-    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ)] in
-/-- Restriction of sheaves of modules to the site over `U` preserves the coproducts whose
-summands are indexed by the bidegrees of a fixed total degree. This is
-`DCAG.SheafOfModules.pushforward_preservesColimits` for `Over.forget U`, shrunk to the
-universe of the bidegrees. -/
-lemma preservesColimit_overFunctor_tensorBicomplex (c : ℤ) :
-    PreservesColimit
-      (Discrete.functor ((tensorBicomplex X K L).toGradedObject.mapObjFun tensorTotalShape c))
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U) := by
-  have h : PreservesColimitsOfSize.{u, u}
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U) :=
-    DCAG.SheafOfModules.pushforward_preservesColimits (J := X.J.over U) (K := X.J)
-      (Over.forget U) (𝟙 ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U))
-  have h0 : PreservesColimitsOfSize.{0, 0}
-      (SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U) :=
-    preservesColimitsOfSize_shrink _
-  exact h0.preservesColimitsOfShape.preservesColimit
-
-attribute [local instance] preservesColimit_overFunctor_tensorBicomplex
-
-/-- The restriction to the site over `U` of the inclusion of the `(t, r)` summand into the
-degree-`c` term of the total tensor complex. -/
-abbrev tensorComplexOverι (t r c : ℤ) (htr : t + r = c) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj
-        (L.X r)).over U ⟶
-      ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U :=
+variable (X U) in
+/-- The restriction to `C/U` of the inclusion of `K^t ⊗_O L^r` into `Tot(K ⊗_O L)^c`. -/
+abbrev tensorComplexOverι (K L : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ)
+    (t r c : ℤ) (htr : t + r = c) :
+    (((sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj (L.X r)).over U ⟶
+      ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U :=
   (HomologicalComplex.ιMapBifunctor
-    (show CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ from K)
-    (show CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ from L)
-    (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O)
-    (ComplexShape.up ℤ)
-    t r c (by simpa using htr)).over U
+    (show CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ from K)
+    (show CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ from L)
+    (sheafTensor.{u, u, u, u, u} X.O) (ComplexShape.up ℤ) t r c (by simpa using htr)).over U
 
-variable {X U K L}
-variable {N : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U)} {c : ℤ}
+variable {K L : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
+  {N : SheafOfModules.{u} ((ringSheaf X.O).over U)} {c : ℤ}
 
-/-- The morphism out of the restriction to the site over `U` of the degree-`c` term of the
-total tensor complex determined by a family of morphisms out of the restricted summands. -/
+/-- The morphism `Tot(K ⊗_O L)^c|_U ⟶ N` induced by a family of morphisms
+`(K^t ⊗_O L^r)|_U ⟶ N`. -/
 def tensorComplexOverDesc
     (f : ∀ (t r : ℤ) (_ : t + r = c),
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj
-        (L.X r)).over U ⟶ N) :
-    ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N :=
+      (((sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj (L.X r)).over U ⟶ N) :
+    ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N :=
   GradedObject.descMapObjOfPreserves
-    (show SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) ⥤
-      SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O).over U) from
-      SheafOfModules.overFunctor.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U)
-    (tensorBicomplex X K L).toGradedObject tensorTotalShape c
-    (fun i hi => f i.1 i.2 (by simpa using hi))
+    (show SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} ((ringSheaf X.O).over U) from
+      SheafOfModules.overFunctor.{u} (ringSheaf X.O) U)
+    (sheafTensorBicomplex X K L).toGradedObject
+    (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) c
+    (fun i hi ↦ f i.1 i.2 (by simpa using hi))
 
-/-- `tensorComplexOverDesc f` restricts to `f t r` on the `(t, r)` summand. -/
+/-- The morphism `tensorComplexOverDesc f` is `f t r` on `(K^t ⊗_O L^r)|_U`. -/
 lemma ι_tensorComplexOverDesc
     (f : ∀ (t r : ℤ) (_ : t + r = c),
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj
-        (L.X r)).over U ⟶ N)
+      (((sheafTensor.{u, u, u, u, u} X.O).obj (K.X t)).obj (L.X r)).over U ⟶ N)
     (t r : ℤ) (htr : t + r = c) :
     tensorComplexOverι X U K L t r c htr ≫ tensorComplexOverDesc f = f t r htr :=
   GradedObject.ι_descMapObjOfPreserves
-    _
-    (tensorBicomplex X K L).toGradedObject tensorTotalShape c _ (t, r) (by simpa using htr)
+    (show SheafOfModules.{u} (ringSheaf X.O) ⥤ SheafOfModules.{u} ((ringSheaf X.O).over U) from
+      SheafOfModules.overFunctor.{u} (ringSheaf X.O) U) (sheafTensorBicomplex X K L).toGradedObject
+    (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) c _ (t, r)
+    (by simpa using htr)
 
-/-- Two morphisms out of the restriction to the site over `U` of the degree-`c` term of the
-total tensor complex which agree on every summand are equal. -/
+/-- Two morphisms out of `Tot(K ⊗_O L)^c|_U` that agree on every `(K^t ⊗_O L^r)|_U` are equal. -/
 lemma tensorComplexOver_hom_ext
-    {φ ψ :
-      ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N}
+    {φ ψ : ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N}
     (h : ∀ (t r : ℤ) (htr : t + r = c),
       tensorComplexOverι X U K L t r c htr ≫ φ = tensorComplexOverι X U K L t r c htr ≫ ψ) :
     φ = ψ :=
-  GradedObject.mapObj_ext_of_preserves
-    _
-    (tensorBicomplex X K L).toGradedObject tensorTotalShape c
-    (fun i hi => h i.1 i.2 (by simpa using hi))
+  GradedObject.mapObj_ext_of_preserves _ (sheafTensorBicomplex X K L).toGradedObject
+    (ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ)) c
+    (fun i hi ↦ h i.1 i.2 (by simpa using hi))
 
-/-- The morphism out of the restriction to the site over `U` of the degree-`c` term of the total
-tensor complex determined by a family of *presheaf-level* morphisms out of the restricted
-objectwise tensor products of the underlying presheaves. -/
+/-- The morphism `Tot(K ⊗_O L)^c|_U ⟶ N` induced by a family of morphisms of presheaves
+`(K^t ⊗ L^r)|_U ⟶ N`. -/
 def tensorComplexOverMk
     (f : ∀ (t r : ℤ) (_ : t + r = c),
       overPresheaf X U ((K.X t).val ⊗ (L.X r).val) ⟶ N.val) :
-    ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N :=
-  tensorComplexOverDesc (fun t r htr => overSheafTensorLift (f t r htr))
+    ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N :=
+  tensorComplexOverDesc (fun t r htr ↦ overSheafTensorLift (f t r htr))
 
-/-- `tensorComplexOverMk f` restricts on the `(t, r)` summand to the morphism determined by
-`f t r`. -/
+/-- The morphism `tensorComplexOverMk f` is induced by `f t r` on `(K^t ⊗_O L^r)|_U`. -/
 lemma ι_tensorComplexOverMk
     (f : ∀ (t r : ℤ) (_ : t + r = c),
       overPresheaf X U ((K.X t).val ⊗ (L.X r).val) ⟶ N.val)
@@ -353,19 +211,16 @@ lemma ι_tensorComplexOverMk
       overSheafTensorLift (f t r htr) :=
   ι_tensorComplexOverDesc _ t r htr
 
-/-- The restricted pure tensor of a section of `K^t` and a section of `L^r` over an object
-`g : W ⟶ U` of the site over `U`, as a section of the degree-`c` term of the total tensor
-complex restricted to that site. -/
+/-- The section `k ⊗ l` of `Tot(K ⊗_O L)^c|_U` over an object `g : W ⟶ U` of `C/U`, for sections `k`
+of `K^t` and `l` of `L^r` over `W`. -/
 def tensorComplexOverSection (t r c : ℤ) (htr : t + r = c) {W : X.C} (g : W ⟶ U)
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
-    ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U
-      |>.val.obj (op (Over.mk g)) :=
+    ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U |>.val.obj (op (Over.mk g)) :=
   (tensorComplexOverι X U K L t r c htr).val.app (op (Over.mk g))
     ((overSheafTensorUnit X U (K.X t) (L.X r)).app (op (Over.mk g))
-      (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l))
+      (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l))
 
-/-- `tensorComplexOverMk f` takes the restricted pure tensor of `k` and `l` to the value of
-`f t r` on their tensor. -/
+/-- The morphism `tensorComplexOverMk f` sends the section `k ⊗ l` to `f t r (k ⊗ l)`. -/
 lemma tensorComplexOverMk_section
     (f : ∀ (t r : ℤ) (_ : t + r = c),
       overPresheaf X U ((K.X t).val ⊗ (L.X r).val) ⟶ N.val)
@@ -373,30 +228,26 @@ lemma tensorComplexOverMk_section
     (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)) :
     (tensorComplexOverMk f).val.app (op (Over.mk g))
         (tensorComplexOverSection t r c htr g k l) =
-      (f t r htr).app (op (Over.mk g))
-        (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l) := by
-  have h := congrArg (fun z => z.app (op (Over.mk g))
-    (k ⊗ₜ[(DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] l))
+      (f t r htr).app (op (Over.mk g)) (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l) := by
+  have h := congrArg (fun z ↦ z.app (op (Over.mk g))
+    (k ⊗ₜ[(ringSheaf X.O).obj.obj (op W)] l))
     (overSheafTensorUnit_comp_overSheafTensorLift (f t r htr))
   rw [← ι_tensorComplexOverMk] at h
   simp only [SheafOfModules.comp_val, PresheafOfModules.comp_app] at h
   exact h
 
-/-- A morphism out of the restriction to the site over `U` of the degree-`c` term of the total
-tensor complex is determined by its values on the restricted pure tensors. -/
+/-- Two morphisms out of `Tot(K ⊗_O L)^c|_U` that agree on the sections `k ⊗ l` are equal. -/
 lemma tensorComplexOverSection_hom_ext
-    {φ ψ :
-      ((((DCAG.SheafOfModules.Tensor.tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N}
+    {φ ψ : ((((tensorComplex.{u, u, u} X.O).obj K).obj L).X c).over U ⟶ N}
     (h : ∀ (t r : ℤ) (htr : t + r = c) (W : X.C) (g : W ⟶ U)
       (k : (K.X t).val.obj (op W)) (l : (L.X r).val.obj (op W)),
       φ.val.app (op (Over.mk g)) (tensorComplexOverSection t r c htr g k l) =
         ψ.val.app (op (Over.mk g)) (tensorComplexOverSection t r c htr g k l)) :
-    φ = ψ := by
-  refine tensorComplexOver_hom_ext fun t r htr => ?_
-  refine overSheafTensor_hom_ext ?_
-  refine PresheafOfModules.hom_ext fun V => ?_
-  refine ModuleCat.MonoidalCategory.tensor_ext fun k l => ?_
-  exact h t r htr V.unop.left V.unop.hom k l
+    φ = ψ :=
+  tensorComplexOver_hom_ext fun t r htr ↦
+    hom_ext_of_locallyBijective (overSheafTensorUnit X U (K.X t) (L.X r)) <|
+      PresheafOfModules.hom_ext fun V ↦
+        ModuleCat.MonoidalCategory.tensor_ext fun k l ↦ h t r htr V.unop.left V.unop.hom k l
 
 end AlgebraicGeometry.RingedSite
 

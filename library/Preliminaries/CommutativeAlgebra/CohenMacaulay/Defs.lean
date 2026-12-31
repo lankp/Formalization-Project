@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CohenMacaulay/Defs.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -26,7 +27,6 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.KrullDimension.Module
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.Tactic.Echelon.Zsqrtd
 public import Mathlib.Tactic.NormNum.Irrational
 public import Mathlib.Tactic.NormNum.IsCoprime
@@ -41,54 +41,32 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
-public import Preliminaries.CommutativeAlgebra.Depth.Defs.Defs
 import Preliminaries.Tags.EgaSgaAttribute
-
-@[expose] public section
+public import Mathlib.RingTheory.KrullDimension.Field
+public import Preliminaries.CommutativeAlgebra.Depth.RingEquiv
 
 /-!
 # Cohen–Macaulay modules and rings
 
-Let `(R, 𝔪)` be a local ring and let `M` be an `R`-module. Then `M` is *maximal Cohen–Macaulay*
-when `depth_𝔪(M) = dim(R)`, and *Cohen–Macaulay* when `depth_𝔪(M) = dim(Supp(M))`. Over a
-commutative ring `R` that need not be local, `M` is *Cohen–Macaulay* when `M_𝔭` is a
-Cohen–Macaulay `R_𝔭`-module for every prime `𝔭` in the support of `M`. A Noetherian local ring is
-*Cohen–Macaulay* when it is Cohen–Macaulay as a module over itself, and a Noetherian ring is
-*Cohen–Macaulay* when all its local rings are.
-
-Depth takes values in `ℕ∞`, while `ringKrullDim` and `Module.supportDim` take values in
-`WithBot ℕ∞`, the value `⊥` being reserved for the empty spectrum and the empty support; the
-equations are therefore read in `WithBot ℕ∞`.
-
 ## Main definitions
 
-* `Module.IsMaximalCohenMacaulay`: the property `depth_𝔪(M) = dim(R)` of a module `M` over a
-  local ring `R`.
-* `Module.IsCohenMacaulay`: the property of an `R`-module `M` that `M_𝔭` is a Cohen–Macaulay
-  `R_𝔭`-module for every prime `𝔭` in the support of `M`.
-* `Module.IsCohenMacaulayAtMaximalIdeal`: the property `depth_𝔪(M) = dim(Supp(M))` of a module
-  `M` over a local ring `(R, 𝔪)`.
-* `IsCohenMacaulayModule`: a finite module over a Noetherian local ring whose depth equals the
-  Krull dimension of its support.
-* `IsCohenMacaulayLocalRing`: a Noetherian local ring that is Cohen–Macaulay as a module over
-  itself.
+* `Module.IsMaximalCohenMacaulay`: `depth_𝔪(M) = dim(R)`, for a module `M` over a local ring `R`.
+* `Module.IsCohenMacaulayAtMaximalIdeal`: `depth_𝔪(M) = dim(Supp(M))`, for a module `M` over a local
+  ring `R`.
+* `Module.IsCohenMacaulay`: `M_𝔭` is a Cohen–Macaulay `R_𝔭`-module for every prime `𝔭` in the
+  support of `M`.
+* `IsCohenMacaulayModule`: `depth_𝔪(M) = dim(Supp(M))`, for a finite module over a Noetherian local
+  ring.
+* `IsCohenMacaulayLocalRing`: a Noetherian local ring that is Cohen–Macaulay over itself.
 * `localRingDepth`: the depth of a local ring along its maximal ideal.
-* `IsCohenMacaulayLocalRingPropForm`: a Noetherian local ring whose depth equals its Krull
-  dimension.
-* `IsCohenMacaulayRing`: a Noetherian ring all of whose localisations at primes are
-  Cohen–Macaulay local rings.
+* `IsCohenMacaulayLocalRingPropForm`: a Noetherian local ring whose depth is its dimension.
+* `IsCohenMacaulayRing`: a Noetherian ring all of whose localizations at primes are Cohen–Macaulay.
 
 ## Implementation notes
 
-The definitions are stated without the Noetherian and finiteness hypotheses of the Stacks
-Project: the equations are meaningful without them, and the lemmas that need them assume them.
-`Module.IsCohenMacaulay` imposes its condition at the primes of `Supp(M)` only, so the zero module
-is Cohen–Macaulay; read at all primes, with `depth(0) = ∞` and `dim(∅) = -∞`, the condition of
-Tag 0AAH would hold for no module whose support is a proper subset of `Spec(R)`. Cohen–Macaulayness
-at a prime is spelled out as the equation of Tag 00N3 over `R_𝔭`, and the localisations are
-`Localization.AtPrime 𝔭` and `LocalizedModule 𝔭.primeCompl M`.
-`Module.IsCohenMacaulayAtMaximalIdeal` is written `depth_𝔪(M) = dim(Supp(M))`, the mirror image of
-the equation of Tag 00N3.
+Depths lie in `ℕ∞` and dimensions in `WithBot ℕ∞`; the equations are read in `WithBot ℕ∞`. The first
+three definitions assume neither that `R` is Noetherian nor that `M` is finite. The zero module is
+Cohen–Macaulay but not maximal Cohen–Macaulay.
 
 ## References
 
@@ -106,45 +84,40 @@ dimension of support, local ring, localization
 
 @[expose] public section
 
-/-- **Maximal Cohen–Macaulay module.** A module `M` over a local ring `(R, 𝔪)` is *maximal
-Cohen–Macaulay* if its depth along `𝔪` equals the Krull dimension of `R`,
-`depth_𝔪(M) = dim(R)`, which for `R` Noetherian is the largest value the depth of a nonzero
-finite `R`-module can take. The
-source states this for `R` Noetherian and `M` finite; neither hypothesis is needed to state the
-condition, so both are left to the lemmas, and under them this is the source's condition. The
-depth is that of Tag 00LI, so the zero module has depth `∞` and, `dim(R)` being finite for a
-Noetherian local ring, is not maximal Cohen–Macaulay, as in the source. -/
-@[stacks 00NF "Stated without the Noetherian and finiteness hypotheses, which the lemmas assume \
-  where needed; under them this is the source's condition, with the depth of Tag 00LI. See the \
-  module docstring.",
+section
+
+/-- A module `M` over a local ring `(R, 𝔪)` is *maximal Cohen–Macaulay* if `depth_𝔪(M) = dim(R)`. -/
+@[stacks 00NF,
   ega "IV 7.5.3"]
-public def Module.IsMaximalCohenMacaulay (R : Type*) [CommRing R] [IsLocalRing R] (M : Type*)
+def Module.IsMaximalCohenMacaulay (R : Type*) [CommRing R] [IsLocalRing R] (M : Type*)
     [AddCommGroup M] [Module R M] : Prop :=
   (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) = ringKrullDim R
 
-end
+/-- Whether a local ring is Cohen–Macaulay depends only on its isomorphism class. -/
+theorem Module.isMaximalCohenMacaulay_self_iff_of_ringEquiv {A B : Type*} [CommRing A] [CommRing B]
+    [IsLocalRing A] [IsLocalRing B] (e : A ≃+* B) :
+    Module.IsMaximalCohenMacaulay A A ↔ Module.IsMaximalCohenMacaulay B B := by
+  simp only [Module.IsMaximalCohenMacaulay, Module.depth_self_eq_of_ringEquiv e,
+    ringKrullDim_eq_of_ringEquiv e]
 
-
+/-- A field is a maximal Cohen–Macaulay module over itself. -/
+theorem isMaximalCohenMacaulay_self_of_isField (A : Type*) [CommRing A] [IsLocalRing A]
+    (h : IsField A) : Module.IsMaximalCohenMacaulay A A := by
+  rw [Module.IsMaximalCohenMacaulay, IsLocalRing.isField_iff_maximalIdeal_eq.mp h,
+    Module.depth_bot_eq_zero A, ringKrullDim_eq_zero_of_isField h]
+  rfl
 
 /-! ## Cohen–Macaulay modules over a not necessarily local ring -/
 
-@[expose] public section
-
 namespace Module
 
-/-- **Cohen–Macaulay module.** An `R`-module `M` is *Cohen–Macaulay* if for every prime `𝔭` in
-the support of `M` the localisation `M_𝔭` is a Cohen–Macaulay module over the local ring `R_𝔭`,
-that is `depth_{𝔭R_𝔭}(M_𝔭) = dim Supp(M_𝔭)`, the equation being read in `WithBot ℕ∞`. -/
-@[stacks 0AAH "The condition is imposed at the primes of `Supp(M)` rather than at all primes of \
-  `R`, the literal reading being vacuous for the source's own conventions on the zero module; \
-  Cohen–Macaulayness at a prime is spelled out as the equation `depth_{𝔭R_𝔭}(M_𝔭) = \
-  dim Supp(M_𝔭)` of Definition 00N3, there being no predicate for it in this library; the \
-  localisations are the canonical models; and the Noetherian and finiteness hypotheses are \
-  dropped, as in tags 00LI and 00NF. See the module docstring.",
+/-- An `R`-module `M` is *Cohen–Macaulay* if `depth_{𝔭R_𝔭}(M_𝔭) = dim Supp(M_𝔭)` for every prime `𝔭`
+in the support of `M`. -/
+@[stacks 0AAH,
   ega "0 16.5.13",
   ega "IV 5.7.1" "special case",
   ega "IV 7.5.3"]
-public def IsCohenMacaulay (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
+def IsCohenMacaulay (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
     [Module R M] : Prop :=
   ∀ p ∈ support R M,
     (depth (Localization.AtPrime p.asIdeal)
@@ -154,46 +127,19 @@ public def IsCohenMacaulay (R : Type*) [CommRing R] (M : Type*) [AddCommGroup M]
 
 end Module
 
-end
+/-! ## Cohen–Macaulay modules over a local ring -/
 
-
-
-/-!
-## Cohen–Macaulay modules over a local ring
-
-For `M` finite with `𝔪 • M ≠ M` one always has `depth_𝔪(M) ≤ dim(Supp(M))`
-(`Module.depth_le_supportDim`), so the condition says that the depth is as large as the support
-allows.
--/
-
-@[expose] public section
-
-/-- **Cohen–Macaulay module over a local ring.** A module `M` over a local ring `(R, 𝔪)` is
-*Cohen–Macaulay* if the dimension of its support equals its depth,
-`dim(Supp(M)) = depth_𝔪(M)`, the equality being read in `WithBot ℕ∞` where `Module.supportDim`
-lives. -/
-@[stacks 00N3 "Stated without the Noetherian and finiteness hypotheses, as in tags 00LI, 00NF \
-  and 0AAH; the equation is oriented `depth_𝔪(M) = dim Supp(M)`, the spelling of \
-  Cohen–Macaulayness already used by tags 00LK, 00NF, 0AAG, 0AAH and 0C6G. The name records \
-  that the depth is taken at the maximal ideal, `Module.IsCohenMacaulay` being Definition 0AAH \
-  for a not necessarily local ring. See the module docstring.",
+/-- A module `M` over a local ring `(R, 𝔪)` is *Cohen–Macaulay* if `depth_𝔪(M) = dim(Supp(M))`. -/
+@[stacks 00N3,
   ega "0 16.5.1" "CM module def",
   ega "IV 7.5.3"]
-public def Module.IsCohenMacaulayAtMaximalIdeal (R : Type*) [CommRing R] [IsLocalRing R]
+def Module.IsCohenMacaulayAtMaximalIdeal (R : Type*) [CommRing R] [IsLocalRing R]
     (M : Type*) [AddCommGroup M] [Module R M] : Prop :=
   (Module.depth R (IsLocalRing.maximalIdeal R) M : WithBot ℕ∞) = Module.supportDim R M
 
-end
+/-! ## Cohen–Macaulay local rings -/
 
-/-!
-## Cohen–Macaulay local rings
-
-A Noetherian local ring `R` is called *Cohen–Macaulay* if it is Cohen–Macaulay as a module over
-itself. The underlying notion of a Cohen–Macaulay module is that its depth (with respect to the
-maximal ideal) equals the Krull dimension of its support.
--/
-
-@[expose] public section
+section
 
 open Order
 
@@ -224,13 +170,7 @@ end
 
 end
 
-/-!
-## Cohen–Macaulay rings
-
-A Noetherian ring `R` is called *Cohen–Macaulay* if all its local rings are Cohen–Macaulay.
--/
-
-@[expose] public section
+/-! ## Cohen–Macaulay rings -/
 
 /-- The depth of a (Noetherian local) commutative ring `R` is the supremum,
 taken in `ℕ∞`, of the lengths of `R`-regular sequences whose entries all lie
@@ -261,5 +201,3 @@ theorem isCohenMacaulayRing_iff (R : Type*) [CommRing R] [IsNoetherianRing R] :
     IsCohenMacaulayRing R ↔
       ∀ (P : Ideal R) [P.IsPrime],
         IsCohenMacaulayLocalRingPropForm (Localization.AtPrime P) := Iff.rfl
-
-end

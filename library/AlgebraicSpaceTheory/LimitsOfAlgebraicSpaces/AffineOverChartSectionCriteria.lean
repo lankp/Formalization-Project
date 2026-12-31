@@ -2,37 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Limits/AffineOverChartSectionCriteria.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.ImageSystemProperties
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.ClosedImmersionLocalCriterion
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartLocality
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineOpenImmersionAffineOver
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SmallBaseChangeOverMapPushforward
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.SpecialCoverings
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DirectImageRepresentable
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.MorphismsOfSchemes.AmplePullback.Restriction
+public import SchemeTheory.MorphismsOfSchemes.RelativeAmpleAffineBase.Basic
+public import SchemeTheory.PropertiesOfSchemes.AmpleLocalGeneration.FromExtension
+public import SchemeTheory.PropertiesOfSchemes.ResolutionsAndBounds.FiniteLocallyFreeBiprod
 
 /-!
-# Closed immersions and finite presentation of spaces affine over a base, read on chart sections
+# Finite presentation of a space affine over a base, read on chart sections
 
-Let `X` be a quasi-compact algebraic space and let `Y`, `Z` be algebraic spaces affine over `X`.
-
-* A morphism `g : Y ⟶ Z` over `X` whose map of direct-image algebras `Z_* 𝒪_Z ⟶ Y_* 𝒪_Y` is
-  surjective on the sections over every affine étale chart of `X` is a closed immersion.
-* `Z ⟶ X` is of finite presentation as soon as its direct-image algebra `Z_* 𝒪_Z` is of finite
-  presentation over `𝒪_X` on every affine étale chart.
-
-Both are checked on one affine surjective étale chart `U` of `X` (Stacks 03H6), where the base
-changes are morphisms of affine schemes and the maps on global functions are the chart values of
-the direct-image algebras, by `AlgebraicGeometry.Space.pushforwardRingMap_app_eq` and
-`AlgebraicGeometry.Space.fSharp_app_comp_pushforwardAlgebraSectionsIso`.
+Let `X` be a quasi-compact algebraic space and `Z` an algebraic space affine over `X`. Then `Z ⟶ X`
+is of finite presentation if its direct-image algebra is of finite presentation over `𝒪_X` on every
+affine étale chart of `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra`.
+* `AlgebraicGeometry.Space.isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra`: a space
+  affine over a quasi-compact algebraic space is of finite presentation over it if its direct-image
+  algebra is of finite presentation on the affine étale charts.
 -/
 
 @[expose] public section
@@ -45,8 +48,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- An affine surjective étale chart of a quasi-compact algebraic space, as an object of its small
-étale site. -/
+/-- A quasi-compact algebraic space has a surjective étale chart that is an affine scheme. -/
 theorem exists_smallEtale_isAffine_surjective {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ U : SmallEtale B S hS X.1, IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) ∧
@@ -65,8 +67,31 @@ theorem exists_smallEtale_isAffine_surjective {X : AlgebraicSpaces B S hS}
     rwa [CategoryTheory.Functor.map_id, Category.id_comp] at h
   exact ⟨⟨CostructuredArrow.mk u, huet'⟩, hUaff, husurj⟩
 
-/-- **A space affine over a quasi-compact base whose direct-image algebra is of finite
-presentation on the affine étale charts is of finite presentation over the base.** -/
+/-- If the direct image of the structure sheaf of `Z` is an algebra of finite presentation, then the
+map on global functions of the base change of `Z ⟶ X` to an affine étale chart is of finite
+presentation. -/
+private theorem finitePresentation_appTop_of_isFinitePresentation_pushforwardAlgebra
+    {X : AlgebraicSpaces B S hS} (Z : Over X)
+    (hfp : (pushforwardAlgebra B S hS Z).IsFinitePresentation)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (U : SmallEtale B S hS X.1)
+    (hU : IsAffine (chartScheme U)) :
+    RingHom.FinitePresentation
+      ((BigFppfOver.toScheme B S hS).map (hZ.snd U.1.hom)).appTop.hom := by
+  rw [← fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS Z hZ U]
+  have h₁ : RingHom.FinitePresentation
+      ((smallEtaleRingedToposHom B S hS Z.hom).fSharp.hom.app (op U)).hom := hfp U hU
+  have hbij : Function.Bijective
+      (CommRingCat.Hom.hom (pushforwardAlgebraSectionsIso B S hS Z hZ U).hom) :=
+    ConcreteCategory.bijective_of_isIso _
+  have h₂ : RingHom.FinitePresentation
+      (CommRingCat.Hom.hom (pushforwardAlgebraSectionsIso B S hS Z hZ U).hom) := by
+    refine RingHom.FinitePresentation.of_surjective _ hbij.2 ?_
+    rw [(RingHom.injective_iff_ker_eq_bot _).1 hbij.1]
+    exact Submodule.fg_bot
+  exact h₂.comp h₁
+
+/-- A space affine over a quasi-compact algebraic space is of finite presentation over it if its
+direct-image algebra is of finite presentation on the affine étale charts. -/
 theorem isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1) (Z : AffineOver B S hS X)
     (hfp : (pushforwardAlgebra B S hS Z.obj).IsFinitePresentation) :
@@ -80,23 +105,12 @@ theorem isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra
     @isAffine_of_isAffineHom _ _ (T.map (hZ.snd U.1.hom))
       (hZaff.2.property U.1.hom (hZ.fst U.1.hom) (hZ.snd U.1.hom) (hZ.isPullback U.1.hom)) hUaff
   have hq₀ := hZ.isPullback U.1.hom
-  refine ⟨?_, isQuasiCompact_of_isAffineHom' B S hS Z.obj.hom.hom Z.obj.left.2 X.2 Z.property,
+  refine ⟨?_, isQuasiCompact_of_isAffineHom B S hS Z.obj.hom.hom Z.obj.left.2 X.2 Z.property,
     isQuasiSeparated_of_isAffineHom B S hS Z.obj.hom.hom Z.obj.left.2 X.2 Z.property⟩
-  have happ : RingHom.FinitePresentation (T.map (hZ.snd U.1.hom)).appTop.hom := by
-    rw [← fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS Z.obj hZ U]
-    have h1 : RingHom.FinitePresentation
-        ((smallEtaleRingedToposHom B S hS Z.obj.hom).fSharp.hom.app (op U)).hom := hfp U hUaff
-    have hbij : Function.Bijective
-        (CommRingCat.Hom.hom (pushforwardAlgebraSectionsIso B S hS Z.obj hZ U).hom) :=
-      ConcreteCategory.bijective_of_isIso _
-    have h2 : RingHom.FinitePresentation
-        (CommRingCat.Hom.hom (pushforwardAlgebraSectionsIso B S hS Z.obj hZ U).hom) := by
-      refine RingHom.FinitePresentation.of_surjective _ hbij.2 ?_
-      rw [(RingHom.injective_iff_ker_eq_bot _).1 hbij.1]
-      exact Submodule.fg_bot
-    exact h2.comp h1
   have hlfp : LocallyOfFinitePresentation (T.map (hZ.snd U.1.hom)) :=
-    (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)).mpr happ
+    (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation)).mpr
+      (finitePresentation_appTop_of_isFinitePresentation_pushforwardAlgebra B S hS Z.obj hfp hZ U
+        hUaff)
   have : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))).IsStableUnderBaseChange :=

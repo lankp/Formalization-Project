@@ -96,12 +96,32 @@ def cocycleComponent {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j
       (Scheme.Modules.restrictFunctor j).obj (I.X p') :=
   (cocycleOfCycle R j q A I c : Cochain (restrictComplex j A) (restrictComplex j I) q).v p p' hp
 
+omit hI in
+/-- `cocycleComponent q j c p p' hp` is the component from degree $p$ to degree $p'$ of the cocycle
+`cocycleOfCycle R j q A I c`. -/
+theorem cocycleComponent_eq {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
+    (c : (sectionsComplex R j (homComplex A I)).cycles q) (p p' : ℤ) (hp : p + q = p') :
+    cocycleComponent q j c p p' hp =
+      (cocycleOfCycle R j q A I c : Cochain (restrictComplex j A) (restrictComplex j I) q).v
+        p p' hp :=
+  rfl
+
 /-- The value $s(x) \in I^{p'}(V)$ of a section $s$ over $W$ of $\mathcal{H}om^q(A, I)$ at a section
 $x \in A^p(V)$, for $V \subseteq W$. -/
 def localHom (W : X.Opens) (s : ((homComplex A I).X q).val.obj (op W)) (p p' : ℤ) (hp : p + q = p')
     {V : X.Opens} (g : V ⟶ W) (x : (A.X p).val.obj (op V)) : (I.X p').val.obj (op V) :=
   ((AddCommGrpCat.Hom.hom (((RingedSite.sheafHomComplex (ringedSite X.sheaf) A I).sectionsIso
       W).hom.f q) s).v p p' hp).val.app (op (Over.mk g)) x
+
+omit hI in
+/-- The value `localHom q W s p p' hp g x` is the value at $x$ of the component $A^p \to I^{p'}$
+over $V$ of the cochain over $W$ that corresponds to $s$. -/
+theorem localHom_eq (W : X.Opens) (s : ((homComplex A I).X q).val.obj (op W)) (p p' : ℤ)
+    (hp : p + q = p') {V : X.Opens} (g : V ⟶ W) (x : (A.X p).val.obj (op V)) :
+    localHom q W s p p' hp g x =
+      ((AddCommGrpCat.Hom.hom (((RingedSite.sheafHomComplex (ringedSite X.sheaf) A I).sectionsIso
+        W).hom.f q) s).v p p' hp).val.app (op (Over.mk g)) x :=
+  rfl
 
 omit hI in
 /-- The values of a section of $\mathcal{H}om^q(A, I)$ commute with restriction. -/
@@ -184,6 +204,7 @@ theorem restrictFunctor_map_homRestrictOfCocycle
       homRestrictOfCocycle eA eI R' j' q
         ((sectionsComplex R' j' (homComplex A I)).homologyπ q c') := by
   rw [homRestrictOfCocycle_homologyπ, homRestrictOfCocycle_homologyπ]
+  simp only [restrictComplexIso_eq]
   refine Functor.mapDerivedCategory_map_classHom (restrictFunctorChartHom j j' a ha) eA eI q
     (Cocycle.equivHomShift.symm (cocycleOfCycle R j q A I c))
     (Cocycle.equivHomShift.symm (cocycleOfCycle R' j' q A I c')) fun i ↦ ?_

@@ -2,43 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPullback/PullbackSingleTorVanishing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.ExtendScalarsSingleTor
-public import Preliminaries.CohomologyOfSheaves.KFlat.StalkCriterion
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatResolvingDatum
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Unconditional
-public import Preliminaries.SheavesOnSpaces.RingedSpace.StalkModulePullback
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.Tor.ExtendScalarsSingleTor
 
 /-!
-# Pullback of a module in degree zero computes its derived pullback, under Tor vanishing
+# The derived pullback of a module with vanishing Tor
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and `ℳ` a sheaf of `𝒪_Y`-modules such that at
-every point `x` of `X` the positive Tor modules `Tor_n^{𝒪_{Y,f(x)}}(𝒪_{X,x}, ℳ_{f(x)})` vanish.
-Then the degreewise pullback along `f` of *any* quasi-isomorphism from a K-flat complex to
-`ℳ[0]` is again a quasi-isomorphism.
+Let `f : X ⟶ Y` be a morphism of ringed spaces and `M` a sheaf of `O_Y`-modules. Suppose that
+`Tor_n(O_{X,x}, M_{f(x)}) = 0` over `O_{Y,f(x)}` for each point `x` of `X` and each `n > 0`. Then
+the derived pullback of `M` is `f^* M`.
 
 ## Main definitions
 
-All names below are in the namespace `DCAG.Cohomology.PullbackSingleTor`.
-
-* `StalkTorVanishing`: the vanishing of the positive Tor modules of the stalks.
+* `DCAG.Cohomology.PullbackSingleTor.StalkTorVanishing`: the condition on the stalks.
 
 ## Main results
 
-* `quasiIso_modulePullback_map_of_stalkTorVanishing`: the statement above.
-* `isIso_derivedPullbackComparison_app_single_of_stalkTorVanishing`: the consequence for the
-  derived pullback, at an arbitrary model of the two derived categories: the canonical comparison
-  `Lf^*(Qℳ[0]) ⟶ Q(f^*ℳ[0])` of [Stacks, Tag 06YJ] is invertible.
+* `DCAG.Cohomology.PullbackSingleTor.quasiIso_modulePullback_map_of_stalkTorVanishing`: the pullback
+  of a K-flat resolution of `M` is a quasi-isomorphism.
+* `isIso_derivedPullbackComparison_app_single_of_stalkTorVanishing`:
+  the comparison `Lf^* M ⟶ f^* M` is an isomorphism.
 
 ## References
 
-* [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
 * [Stacks Project, Tag 06YB](https://stacks.math.columbia.edu/tag/06YB)
-* [Stacks Project, Tag 08TL](https://stacks.math.columbia.edu/tag/08TL)
-* [Stacks Project, Tag 08IB](https://stacks.math.columbia.edu/tag/08IB)
 -/
 
 @[expose] public noncomputable section
@@ -53,10 +53,8 @@ namespace DCAG.Cohomology.PullbackSingleTor
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (f : X ⟶ Y)
 
-/-- **Tor vanishing at the stalks.** At every point `x` of `X`, the positive Tor modules of the
-stalk `𝒪_{X,x}` and the stalk `ℳ_{f(x)}` over the stalk `𝒪_{Y,f(x)}` vanish. The first argument
-of `CategoryTheory.Tor` is `𝒪_{X,x}` read as an `𝒪_{Y,f(x)}`-module along the germ map, and the
-second is the stalk of `ℳ`. -/
+/-- The condition that `Tor_n(O_{X,x}, M_{f(x)}) = 0` over `O_{Y,f(x)}` for each point `x` of `X`
+and each `n > 0`. -/
 def StalkTorVanishing (ℳ : SheafOfModules.{u} (structureSheafRing Y)) : Prop :=
   ∀ (x : X.carrier) (n : ℕ), 0 < n →
     letI := DCAG.RingedSpace.structureStalkCommRing Y (f.hom.base x)
@@ -67,8 +65,8 @@ def StalkTorVanishing (ℳ : SheafOfModules.{u} (structureSheafRing Y)) : Prop :
         (DCAG.RingedSpace.stalkRingMap f x).hom)).obj
       ((stalkFunctor (structureSheafRing Y) (f.hom.base x)).obj ℳ))
 
-/-- **The degreewise pullback of a K-flat resolution of `ℳ[0]` is a quasi-isomorphism, under Tor
-vanishing at the stalks.** -/
+/-- If the positive Tor modules of the stalks vanish, then the pullback of a quasi-isomorphism from
+a K-flat complex to `M` is a quasi-isomorphism. -/
 theorem quasiIso_modulePullback_map_of_stalkTorVanishing
     {ℳ : SheafOfModules.{u} (structureSheafRing Y)} (hTor : StalkTorVanishing f ℳ)
     {P : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ}
@@ -76,7 +74,7 @@ theorem quasiIso_modulePullback_map_of_stalkTorVanishing
     (π : P ⟶ (HomologicalComplex.single (SheafOfModules.{u} (structureSheafRing Y))
       (ComplexShape.up ℤ) 0).obj ℳ) [QuasiIso π] :
     QuasiIso (((modulePullback f).mapHomologicalComplex (ComplexShape.up ℤ)).map π) := by
-  refine AlgebraicGeometry.SheafOfModules.quasiIso_of_forall_stalk_quasiIso _ _ fun x => ?_
+  refine AlgebraicGeometry.SheafOfModules.quasiIso_of_forall_stalk_quasiIso _ _ fun x ↦ ?_
   let := DCAG.RingedSpace.structureStalkCommRing Y (f.hom.base x)
   let := DCAG.RingedSpace.structureStalkCommRing X x
   set φ := (DCAG.RingedSpace.stalkRingMap f x).hom
@@ -90,7 +88,7 @@ theorem quasiIso_modulePullback_map_of_stalkTorVanishing
     (DCAG.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise Y.sheaf P).1 hP (f.hom.base x)
   have key : QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map (Sf.map π ≫ e.hom)) :=
     CochainComplex.DerivedExtensionScalars.quasiIso_extendScalars_map_single_of_isZero_tor
-      φ _ (fun n hn => hTor x n hn) hkf (Sf.map π ≫ e.hom)
+      φ _ (fun n hn ↦ hTor x n hn) hkf (Sf.map π ≫ e.hom)
   have key' : QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map (Sf.map π)) := by
     rw [Functor.map_comp] at key
     have : QuasiIso ((CochainComplex.extendScalarsLarge.{u, u, u} φ).map e.hom) :=
@@ -111,8 +109,8 @@ private theorem isIso_Qh_map_quotient_map_of_quasiIso {C : Type*} [Category C] [
     ((HomotopyCategory.quotient_map_mem_quasiIso_iff p).2
       ((HomologicalComplex.mem_quasiIso_iff p).2 ‹_›))
 
-/-- **The canonical comparison `Lf^*(QM) ⟶ Q(f^*M)` is invertible at a module placed in degree
-zero, under Tor vanishing at the stalks.** -/
+/-- If the positive Tor modules of the stalks vanish, then the comparison `Lf^* M ⟶ f^* M` is an
+isomorphism for the module `M` placed in degree zero. -/
 theorem isIso_derivedPullbackComparison_app_single_of_stalkTorVanishing
     [HasDerivedCategory.{w₁} (SheafOfModules.{u} (structureSheafRing X))]
     [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheafRing Y))]
@@ -132,9 +130,7 @@ theorem isIso_derivedPullbackComparison_app_single_of_stalkTorVanishing
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).map s) :=
     inferInstanceAs (IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
       f).map (DerivedCategory.Qh.map s)))
-  have h2 : IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison
-      f).app ((HomotopyCategory.quotient (SheafOfModules.{u} (structureSheafRing Y))
-        (ComplexShape.up ℤ)).obj P)) :=
+  have h2 :=
     DCAG.Cohomology.KFlatDerivedPullback.isIso_derivedPullbackComparison_app_of_kFlat f P hP
   have h3 : IsIso ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.pullbackOnHomotopy f).map
       s) := by

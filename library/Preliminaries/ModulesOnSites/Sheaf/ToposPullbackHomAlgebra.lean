@@ -2,100 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackHomAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.RingTransport
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.ModuleTransport
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullback.InverseImage
 
-/-! # Generalized elements of a sheaf of rings, and their inverse images
+/-!
+# Morphisms to a sheaf of rings and to a sheaf of modules
 
-Let `(C, J)` be a site, `R` a sheaf of rings on it and `M` a sheaf of `R`-modules.  For a sheaf
-of sets `Z` on `C`, a *generalized element* of `R` of shape `Z` is a morphism of sheaves of sets
-`Z ⟶ ringSheaf R`, and a generalized element of `M` of shape `Z` is a morphism
-`Z ⟶ moduleSheaf R M`.  Because the ring and module operations of `R` and `M` are morphisms of
-sheaves of sets (`CategoryTheory.Sheaf.ringAddHom`, `moduleSMulHom`, …), the generalized elements
-of shape `Z` form a ring, respectively a module over it: this is the structure already
-constructed in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ToposPullback` for an arbitrary
-finite-product-preserving functor to types, applied to `coyoneda.obj (op Z)`.
-
-This file records that structure as an instance, identifies its operations with the evident
-composites, and proves the two transport statements the file exists for:
-
-* **evaluation**: applying any finite-product-preserving functor `Q` to types and evaluating at a
-  fixed element of `Q.obj Z` is a ring homomorphism, respectively semilinear, onto the structures
-  transported along `Q`;
-* **inverse image**: for a finite-product-preserving `Φ` between categories of sheaves of sets,
-  `Φ.map` followed by precomposition with any morphism is a ring homomorphism, respectively
-  semilinear, onto the generalized elements of the *inverse-image* sheaf of rings and module of
-  Stacks 03D2.
-
-Together these say that a polynomial identity between generalized elements of `R` and `M`
-survives the inverse image, which is what lets a first-order condition on sections — a relation
-among sections, a factorization of sections through a finite free module — be transported along a
-morphism of topoi, where no description of `f⁻¹` on sections is available.
-
-An auxiliary half of the file extends the binary element calculus of
-`CategoryTheory.Functor.prodObjMk` to products indexed by an arbitrary finite type, which is what
-a relation or a factorization of a *fixed finite number* of sections is cut out of.
+Let `R` be a sheaf of rings, `M` a sheaf of `R`-modules and `Z` a sheaf of sets. The morphisms `Z ⟶
+R` form a ring and the morphisms `Z ⟶ M` a module over it.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.piObjEquiv` and `CategoryTheory.Functor.piObjMk`: for a functor `P` to
-  types preserving finite products, the elements of `P (∏ᵢ Aᵢ)` are the families of elements of
-  the `P Aᵢ`.
-* `CategoryTheory.Sheaf.homRing`, `homAddCommGroup`, `homModule`: the ring of generalized elements
-  of a sheaf of rings and the module of generalized elements of a sheaf of modules.
-* `CategoryTheory.Sheaf.evalAddHom`: evaluation of a generalized element of a sheaf of modules
-  along a finite-product-preserving functor to types, as an additive map.
-* `DCAG.Sheaves.ToposPullback.inverseImageAddHom`: the inverse image of a generalized element of
-  a sheaf of modules, precomposed with a fixed morphism, as an additive map.
-
-## Main results
-
-* `CategoryTheory.Sheaf.map_hom_add`, `map_hom_mul`, `map_hom_one`, `map_hom_ringZero`,
-  `map_hom_moduleAdd`, `map_hom_moduleZero`, `map_hom_smul`: the evaluation statements.
-* `CategoryTheory.Sheaf.hom_mul_comm`: generalized elements of a sheaf of rings with commuting
-  sections commute; `ringMulHom_comm` and `ringMulObj_comm`: the same commutativity read as an
-  identity of morphisms and then transported along a finite-product-preserving functor.
-* `CategoryTheory.Sheaf.comp_hom_add`, `comp_hom_mul`, `comp_hom_ringZero`,
-  `comp_hom_moduleAdd`, `comp_hom_moduleZero`, `comp_hom_smul`, `comp_hom_sum`: the same for
-  precomposition with a fixed morphism, which is the evaluation statement at
-  `Q = coyoneda.obj (op Z')`.
-* `DCAG.Sheaves.ToposPullback.inverseImageRingElt_add`, `inverseImageRingElt_mul`,
-  `inverseImageRingElt_one`, `inverseImageRingElt_zero`, `inverseImageModuleElt_add`,
-  `inverseImageModuleElt_zero`, `inverseImageModuleElt_smul`: the inverse-image statements.
-* `DCAG.Sheaves.ToposPullback.inverseImageModuleElt_sum` and
-  `CategoryTheory.Sheaf.map_hom_sum`: the
-  corresponding statements for a finite sum, which is the form a contraction `∑ᵢ aᵢ • sᵢ` is used
-  in.
-
-## Implementation notes
-
-**The ring and module structures are instances here, and are `def`s upstream.**
-`CategoryTheory.Sheaf.ringObjRing` and `moduleObjModule` are deliberately `def`s, because they
-are stated for an arbitrary `P` and as instances would slow down instance search everywhere.
-At the specific
-`P = coyoneda.obj (op Z)` the carrier is a `Hom` type of a category of sheaves of sets, which no
-other instance in the tree claims, so registering them is safe and removes a `letI` from every
-statement below.
-
-**Every operation lemma is proved by unfolding, not by rewriting.**  `ringAddObj` and its
-companions are *defined* as `P.map (op) (prodObjMk x y)`, and for `P = coyoneda.obj (op Z)` the
-functor acts by postcomposition, so `coyoneda_prodObjMk` turns the definition into the composite
-with `Limits.prod.lift` on the nose.  The statements below are therefore `rfl` after that single
-rewrite, and no transparency lever is needed anywhere in this file.
-
-**The inverse-image statements are stated with a precomposition built in.**  The use site needs
-`c ≫ Φ.map h` for `c` a comparison isomorphism out of a product of inverse images, never
-`Φ.map h` alone, and the combined statement is no harder: precomposition is handled by
-`Limits.prod.comp_lift`, which is also what makes the proofs uniform.  The inverse-image
-structure sheaf is spelled `ringSheaf (pullbackRingSheaf J Φ R)` rather than
-`Φ.obj (ringSheaf R)`; the two are equal by `rfl` (this was checked before anything here was
-written), and only the first spelling lets instance search find the generalized-element ring of
-the inverse image.
+* `CategoryTheory.Sheaf.homRing`, `CategoryTheory.Sheaf.homModule`: these structures.
+* `DCAG.Sheaves.ToposPullback.inverseImageRingElt`,
+  `DCAG.Sheaves.ToposPullback.inverseImageModuleElt`: the inverse images of such morphisms.
 
 ## References
 
@@ -118,8 +42,7 @@ section
 variable (P : D ⥤ Type t) [PreservesFiniteProducts P]
 
 /-- For a functor `P` to types preserving finite products, an element of `P (∏ᵢ Aᵢ)` is the same
-thing as a family of elements of the `P Aᵢ`.  This is the finitely-indexed analogue of
-`CategoryTheory.Functor.prodObjEquiv`. -/
+thing as a family of elements of the `P Aᵢ`. -/
 def piObjEquiv {ι : Type} [Finite ι] (A : ι → D) :
     P.obj (∏ᶜ A) ≃ (∀ i, P.obj (A i)) :=
   (PreservesProduct.iso P A).toEquiv.trans (Types.productIso (fun i => P.obj (A i))).toEquiv
@@ -210,9 +133,7 @@ section Structures
 
 variable [J.HasSheafCompose (forget RingCat.{w})] [J.HasSheafCompose (forget AddCommGrpCat.{w})]
 
-/-- The generalized elements of a sheaf of rings of a fixed shape form a ring: the ring
-operations of `R` are morphisms of sheaves of sets, so they act on morphisms into the underlying
-sheaf of sets of `R`. -/
+/-- The ring of morphisms from a sheaf of sets to a sheaf of rings. -/
 instance homRing (R : Sheaf J RingCat.{w}) (Z : Sheaf J (Type w)) : Ring (Z ⟶ ringSheaf R) :=
   ringObjRing R (coyoneda.obj (op Z))
 
@@ -233,50 +154,44 @@ variable {R : Sheaf J RingCat.{w}} {M : SheafOfModules.{w} R} {Z : Sheaf J (Type
 omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The sum of two generalized elements of a sheaf of rings is their lift composed with the
 addition morphism. -/
-lemma hom_add_eq (a b : Z ⟶ ringSheaf R) : a + b = Limits.prod.lift a b ≫ ringAddHom R := by
-  rw [← coyoneda_prodObjMk]
-  rfl
+lemma hom_add_eq (a b : Z ⟶ ringSheaf R) : a + b = Limits.prod.lift a b ≫ ringAddHom R :=
+  congrArg (· ≫ ringAddHom R) (coyoneda_prodObjMk ..)
 
 omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The product of two generalized elements of a sheaf of rings is their lift composed with the
 multiplication morphism. -/
-lemma hom_mul_eq (a b : Z ⟶ ringSheaf R) : a * b = Limits.prod.lift a b ≫ ringMulHom R := by
-  rw [← coyoneda_prodObjMk]
-  rfl
+lemma hom_mul_eq (a b : Z ⟶ ringSheaf R) : a * b = Limits.prod.lift a b ≫ ringMulHom R :=
+  congrArg (· ≫ ringMulHom R) (coyoneda_prodObjMk ..)
 
 omit [J.HasSheafCompose (forget AddCommGrpCat.{w})] in
 /-- The zero generalized element of a sheaf of rings factors through the terminal sheaf via the
 zero morphism. -/
-lemma hom_ringZero_eq : (0 : Z ⟶ ringSheaf R) = Limits.terminal.from Z ≫ ringZeroHom R := by
-  rw [← coyoneda_default]
+lemma hom_ringZero_eq : (0 : Z ⟶ ringSheaf R) = Limits.terminal.from Z ≫ ringZeroHom R :=
   rfl
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- The sum of two generalized elements of a sheaf of modules is their lift composed with the
 addition morphism. -/
 lemma hom_moduleAdd_eq (x y : Z ⟶ moduleSheaf R M) :
-    x + y = Limits.prod.lift x y ≫ moduleAddHom R M := by
-  rw [← coyoneda_prodObjMk]
-  rfl
+    x + y = Limits.prod.lift x y ≫ moduleAddHom R M :=
+  congrArg (· ≫ moduleAddHom R M) (coyoneda_prodObjMk ..)
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
 /-- The zero generalized element of a sheaf of modules factors through the terminal sheaf via
 the zero morphism. -/
 lemma hom_moduleZero_eq :
-    (0 : Z ⟶ moduleSheaf R M) = Limits.terminal.from Z ≫ moduleZeroHom R M := by
-  rw [← coyoneda_default]
+    (0 : Z ⟶ moduleSheaf R M) = Limits.terminal.from Z ≫ moduleZeroHom R M :=
   rfl
 
 /-- The scalar multiple of a generalized element of a sheaf of modules is the lift of the pair
 composed with the scalar multiplication morphism. -/
 lemma hom_smul_eq (r : Z ⟶ ringSheaf R) (x : Z ⟶ moduleSheaf R M) :
-    r • x = Limits.prod.lift r x ≫ moduleSMulHom R M := by
-  rw [← coyoneda_prodObjMk]
-  rfl
+    r • x = Limits.prod.lift r x ≫ moduleSMulHom R M :=
+  congrArg (· ≫ moduleSMulHom R M) (coyoneda_prodObjMk ..)
 
 end Structures
 
-/-! ### Evaluating a generalized element along a finite-product-preserving functor -/
+/-! ### The image under a functor that preserves finite products -/
 
 section Evaluation
 
@@ -385,10 +300,8 @@ lemma comp_hom_ringZero (g : Z' ⟶ Z) : g ≫ (0 : Z ⟶ ringSheaf R) = 0 :=
   map_hom_ringZero (coyoneda.obj (op Z')) g
 
 omit [J.HasSheafCompose (forget RingCat.{w})] in
-/-- Precomposition with a fixed morphism kills the zero generalized element of a sheaf of
-modules.  This is the form in which the zero morphism of the equalizer presentation of the sheaf
-of relations is manipulated: `Sheaf J (Type w)` has no zero morphisms, so
-`CategoryTheory.Limits.comp_zero` does not apply to this zero. -/
+/-- Precomposition with a fixed morphism kills the zero generalized element of a sheaf of modules.
+-/
 lemma comp_hom_moduleZero (g : Z' ⟶ Z) : g ≫ (0 : Z ⟶ moduleSheaf R M) = 0 :=
   map_hom_moduleZero (coyoneda.obj (op Z')) g
 
@@ -512,21 +425,15 @@ variable [J.HasSheafCompose (forget RingCat.{w})] {R : Sheaf J RingCat.{w}}
   {Z : Sheaf J (Type w)}
 
 /-- If the sections of a sheaf of rings commute — as they do when it is the underlying sheaf of
-rings of a sheaf of *commutative* rings — then so do its generalized elements of any shape.
-
-Commutativity is a hypothesis rather than an instance for the reason recorded in
-`Preliminaries.ModulesOnSites.Sheaf.FlatRelations`: a `CommRing` instance on the
-sections of `R` competes with the `Ring` instance that `RingCat` carries and makes the scalar
-action fail to elaborate. -/
+rings of a sheaf of *commutative* rings — then so do its generalized elements of any shape. -/
 lemma hom_mul_comm (hc : ∀ (X : Cᵒᵖ) (x y : (sectionsFunctor J X).obj (ringSheaf R)),
     x * y = y * x) (a b : Z ⟶ ringSheaf R) : a * b = b * a := by
   refine hom_ext_sections fun X z => ?_
   rw [sectionsFunctor_map_hom_mul, sectionsFunctor_map_hom_mul]
   exact hc X _ _
 
-/-- Commutativity of the sections of a sheaf of rings, as an identity between morphisms out of
-the square of its underlying sheaf of sets.  This is the form in which commutativity transports
-along any finite-product-preserving functor. -/
+/-- Commutativity of the sections of a sheaf of rings, as an identity between morphisms out of the
+square of its underlying sheaf of sets. -/
 lemma ringMulHom_comm (hc : ∀ (X : Cᵒᵖ) (x y : (sectionsFunctor J X).obj (ringSheaf R)),
     x * y = y * x) :
     Limits.prod.lift (Limits.prod.snd : ringSheaf R ⨯ ringSheaf R ⟶ ringSheaf R)
@@ -539,9 +446,8 @@ lemma ringMulHom_comm (hc : ∀ (X : Cᵒᵖ) (x y : (sectionsFunctor J X).obj (
     sectionsFunctor_map_ringMulHom]
   exact hc X _ _
 
-/-- The multiplication transported along a finite-product-preserving functor to types is
-commutative as soon as the multiplication of the sections of the sheaf of rings is.  This is what
-lets the commutativity hypothesis be discharged for an inverse-image sheaf of rings. -/
+/-- The multiplication on the image of a sheaf of rings under a functor that preserves finite
+products is commutative if that of the sections is. -/
 lemma ringMulObj_comm (hc : ∀ (X : Cᵒᵖ) (x y : (sectionsFunctor J X).obj (ringSheaf R)),
     x * y = y * x) (Q : Sheaf J (Type w) ⥤ Type t)
     [PreservesFiniteProducts Q] (x y : Q.obj (ringSheaf R)) :
@@ -573,17 +479,13 @@ variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   {R : Sheaf K RingCat.{ww'}} {M : SheafOfModules.{ww'} R}
   {Z : Sheaf K (Type ww')} {W : Sheaf J (Type ww)}
 
-/-- `Φ` applied to a generalized element of a sheaf of rings, precomposed with a fixed morphism
-and read as a generalized element of the inverse-image sheaf of rings.  This is the identity
-function: the underlying sheaf of sets of `pullbackRingSheaf J Φ R` is `Φ.obj (ringSheaf R)` on
-the nose.  It exists only so that the statements below can be elaborated with the ring structure
-of the inverse image in scope. -/
+/-- `Φ` applied to a generalized element of a sheaf of rings, precomposed with a fixed morphism and
+read as a generalized element of the inverse-image sheaf of rings. -/
 def inverseImageRingElt (c : W ⟶ Φ.obj Z) (a : Z ⟶ ringSheaf R) :
     W ⟶ ringSheaf (pullbackRingSheaf J Φ R) := c ≫ Φ.map a
 
 /-- `Φ` applied to a generalized element of a sheaf of modules, precomposed with a fixed morphism
-and read as a generalized element of the inverse-image module.  As for
-`DCAG.Sheaves.ToposPullback.inverseImageRingElt`, this is the identity function. -/
+and read as a generalized element of the inverse-image module. -/
 def inverseImageModuleElt (c : W ⟶ Φ.obj Z) (x : Z ⟶ moduleSheaf R M) :
     W ⟶ moduleSheaf (pullbackRingSheaf J Φ R) (pullbackModuleObj J Φ R M) := c ≫ Φ.map x
 
@@ -645,9 +547,7 @@ lemma inverseImageModuleElt_smul (c : W ⟶ Φ.obj Z) (r : Z ⟶ ringSheaf R)
 
 omit [J.HasSheafCompose (forget AddCommGrpCat.{ww})]
   [K.HasSheafCompose (forget AddCommGrpCat.{ww'})] in
-/-- **The sections of an inverse-image sheaf of rings commute if those of the original do.**
-Multiplication on the sections of `pullbackRingSheaf J Φ R` over an object is the multiplication
-transported along `Φ ⋙ sectionsFunctor J X`, so this is `ringMulObj_comm`. -/
+/-- The sections of an inverse-image sheaf of rings commute if those of the original do. -/
 lemma pullback_sections_mul_comm
     (hc : ∀ (Y : Dᵒᵖ) (x y : (sectionsFunctor K Y).obj (ringSheaf R)), x * y = y * x)
     (X : Cᵒᵖ) (x y : (sectionsFunctor J X).obj (ringSheaf (pullbackRingSheaf J Φ R))) :

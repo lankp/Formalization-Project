@@ -5,12 +5,16 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.Flat
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedPushforward
 public import Preliminaries.DerivedCategories.Modules.SurjectionHomVanishing
 public import TopicsForDerivedCategoriesInGeometry.Duality.FlatPerfectBaseChange
 public import TopicsForDerivedCategoriesInGeometry.Duality.ShriekCoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentExtension
 
 /-!
 # The two adjoints of the direct image along a closed immersion have the same kernel
@@ -53,8 +57,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -153,7 +155,7 @@ surjective base change `θ : T ⟶ V` with `T` affine and Noetherian, a closed i
 schemes. -/
 theorem exists_isPullback_representedSpaceMap_of_isClosedImmersion {U V : AlgebraicSpaces B S hS}
     (i : U ⟶ V) (hi : IsClosedImmersion B S hS i.hom) (hVN :
-      IsNoetherian B S hS B.contains_terminal V.1) :
+      IsNoetherian B S hS V.1) :
     ∃ (T' T : BigFppfOver B S hS) (g : T' ⟶ T) (σ : representedSpace T' ⟶ U)
       (θ : representedSpace T ⟶ V), IsPullback σ (representedSpaceMap B S hS g) i θ ∧
         IsEtale B S hS θ.hom ∧ IsSurjective B S hS θ.hom ∧
@@ -173,14 +175,14 @@ Tor-dimension, `V` a Noetherian algebraic space: `Li^*H = 0` if and only if `i^�
 `H ∈ D_qc(V)` ([ILN15, Proposition A.3 (i)] for the structure sheaf of `U`). -/
 theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : AlgebraicSpaces B S hS}
     (i : U ⟶ V) (hi : IsClosedImmersion B S hS i.hom) (hip : Space.IsPerfect B S hS i.hom)
-    (hiq : IsQcqsHom i) (hVN : IsNoetherian B S hS B.contains_terminal V.1)
+    (hiq : IsQcqsHom i) (hVN : IsNoetherian B S hS V.1)
     (H : (AlgebraicSpace.Dqc V).FullSubcategory) :
     IsZero ((pullQc i).obj H) ↔ IsZero ((upperTimes i hiq).obj H) := by
   obtain ⟨T', T, g, σ, θ, sq, hθ, hθs, haff, hN, hg⟩ :=
     exists_isPullback_representedSpaceMap_of_isClosedImmersion i hi hVN
   have hip' := isProper_of_isClosedImmersion B S hS U.2 V.2 i.hom hi
   have hUN := BaseChange.isNoetherianSpace_of_isProperHom i hVN hip'
-  have hTN : IsNoetherian B S hS B.contains_terminal (representedSpace T).1 :=
+  have hTN : IsNoetherian B S hS (representedSpace T).1 :=
     isNoetherian_yoneda_of_isNoetherian T
   have hθf := isFlat_of_isEtale B S hS hθ
   have hσf : IsFlat B S hS σ.hom := isFlat_of_isPullback_of_isAlgebraicSpace B S hS
@@ -202,7 +204,7 @@ theorem isZero_pullQc_iff_isZero_upperTimes_of_isClosedImmersion {U V : Algebrai
       eqToIso (congrArg (fun k ↦ (pullQc k).obj H) sq.w) ≪≫
         (quasicoherentDerivedModulePullbackCompIso (representedSpaceMap B S hS g) θ).symm.app H
   have := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hiq hip' hUN hVN hTN hθf
-    (isPerfect_of_isPullback_of_isFlat B S hS inferInstance sq hθf hip) H
+    (isPerfect_of_isPullback_of_isFlat B S hS sq hθf hip) H
   let e₂ : (pullQc σ).obj ((upperTimes i hiq).obj H) ≅
       (upperTimes (representedSpaceMap B S hS g) hgq).obj ((pullQc θ).obj H) :=
     @asIso _ _ _ _ _ this

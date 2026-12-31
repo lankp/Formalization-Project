@@ -103,17 +103,17 @@ private lemma whiskerLeft_bifunctorComparisonRight_eq (M₁ :
 private lemma commShift_whiskerLeft_bifunctorComparisonRight (M₁ :
     (CochainComplex.KFlatBifunctor.kFlatObjects
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory) :
-    letI := curriedModelsPullbackOfTensor_commShift₂Int f
-    letI := curriedModelsTensorOfPullbacks_commShift₂Int f
+    letI := curriedModelsPullbackOfTensorCommShift₂Int f
+    letI := curriedModelsTensorOfPullbacksCommShift₂Int f
     NatTrans.CommShift (show (curriedModelsPullbackOfTensor f).obj M₁ ⟶
       (curriedModelsTensorOfPullbacks f).obj M₁ from
         Functor.whiskerLeft (kFlatQY (Y := Y))
           (Functor.bifunctorComparisonRight (derivedPullbackTensorIso f).hom
             ((kFlatQY (Y := Y)).obj M₁))) ℤ := by
-  let := curriedModelsPullbackOfTensor_commShift₂Int f
-  let := curriedModelsTensorOfPullbacks_commShift₂Int f
-  let := curryModelsPullbackOfTensor_commShift₂Int f
-  let := curryModelsTensorOfPullbacks_commShift₂Int f
+  let := curriedModelsPullbackOfTensorCommShift₂Int f
+  let := curriedModelsTensorOfPullbacksCommShift₂Int f
+  let := curryModelsPullbackOfTensorCommShift₂Int f
+  let := curryModelsTensorOfPullbacksCommShift₂Int f
   have hθ := (modelsComparisonCommShift₂ f).commShift_app M₁
   have := Functor.CommShift.ofIso_compatibility ((curryModelsPullbackOfTensorIso f).app M₁) ℤ
   have := Functor.CommShift.ofIso_compatibility ((curryModelsTensorOfPullbacksIso f).app M₁) ℤ

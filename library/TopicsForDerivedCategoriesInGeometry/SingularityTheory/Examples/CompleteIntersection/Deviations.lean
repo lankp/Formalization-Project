@@ -101,6 +101,7 @@ theorem deviation_three_of_sq_eq_bot {R : Type u} [CommRing R] [IsNoetherianRing
     simp only [e, one_mul, zero_add, Units.val_mul]
     norm_num
     rw [← h3, ← h1]
+  rw [deviation_eq_productExponent]
   refine productExponent_eq_of_X_pow_dvd (e := e) (N := 3) ?_ three_ne_zero le_rfl
   rw [hprod]
   set P := poincareSeries R (ResidueField R)

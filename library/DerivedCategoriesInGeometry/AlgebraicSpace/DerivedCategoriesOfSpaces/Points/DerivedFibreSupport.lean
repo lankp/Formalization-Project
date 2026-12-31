@@ -5,11 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Conservative.NonVacuity
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.DerivedNakayama
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Points.Support
 public import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Coherence
 import Preliminaries.ModulesOnSites.Sheaf.ConstantSheafHom
+public import AlgebraicSpaceTheory.AlgebraizationOfFormalSpaces.FormalSpace.IsoSpecGlobalSections
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.ChartDerivedSectionsComparison
 
 /-!
 # GL26 Lemma 2.9 over algebraic spaces
@@ -62,8 +65,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -226,7 +227,7 @@ theorem chartResidueMap_appTop :
     (chartResidueMap U z).appTop =
       CommRingCat.ofHom (algebraMap Γ(chartScheme U, ⊤) (chartResidueField U z)) ≫
         (Scheme.ΓSpecIso (.of (chartResidueField U z))).inv :=
-  AlgebraicGeometry.FormalSpace.appTop_SpecMap_comp_isoSpec_inv _
+  AlgebraicGeometry.Scheme.appTop_SpecMap_comp_isoSpec_inv _
 
 /-- The residue field point of `z`, as a representative of a point of `X`. -/
 def chartRepresentative : DCAG.AlgebraicSpace.Representative X :=

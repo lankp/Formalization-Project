@@ -2,50 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/More/RelativeDimensionLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings,
+proofs.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
 public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidSituation
 public import SchemeTheory.MoreOnGroupoidSchemes.MaximalLocus
-public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Comparison
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 public import SchemeTheory.MorphismsOfSchemes.FibreDimension.RelativeDimension
-public import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
+import SchemeTheory.MorphismsOfSchemes.FibreDimensionBaseChange.Basic
 
 /-!
-# The maximal relative-dimension locus in a groupoid slice
+# The relative dimension of `U' ×_U R ⟶ U`
 
-Work in the groupoid situation of a scheme `U'` mapping to the object scheme of a groupoid
-whose structure maps are locally of finite type, and let
-`h : U' ×_{g, U, t} R ⟶ U` be the composite of the projection to the arrow scheme with the
-source map.  The locus of the fibre product on which `h` has relative dimension at most `d`
-is open, and it is the inverse image along the projection to `U'` of an open of `U'`.
-
-That the locus is open is the pointwise openness of the fibre-dimension function.  That it
-descends to `U'` is the general transfer principle for maximal loci of a groupoid
-presentation, applied to the property "locally of finite type and of relative dimension at
-most `d`": the property admits maximal open loci for locally-of-finite-type morphisms, and
-those loci are stable under base change because the fibres of a morphism and of its base
-change have the same local dimension.
-
-## Main definitions
-
-This file introduces no definitions.
+Let `(U, R, s, t, c)` be a groupoid scheme and `g : U' ⟶ U`, with `s`, `t` and `g` locally of finite
+type.
 
 ## Main results
 
-* `AlgebraicGeometry.exists_open_with_preimage_maximal_relativeDimensionLE`: the greatest open
-  of `U' ×_{g, U, t} R` on which `h` has relative dimension at most `d` is the inverse image of
-  an open of `U'`.
-
-## Implementation notes
-
-The maximality assertion is phrased with `IsGreatest` on the lattice of opens, matching the
-Cohen–Macaulay locus of the same situation.  The relative-dimension bound is applied to the
-restriction `V.ι ≫ h` of `h` to an open `V`, so the transfer principle can be invoked with the
-property taken on composites; the local lemma that an open immersion does not change the local
-dimension of a fibre is what identifies the restricted bound with the pointwise one.
+* `AlgebraicGeometry.exists_open_with_preimage_maximal_relativeDimensionLE`: the greatest open on
+  which `h : U' ×_{g, U, t} R ⟶ U` has relative dimension at most `d` is the inverse image of an
+  open of `U'`.
 
 ## References
 
@@ -60,8 +39,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- On an open `W` where `f` has relative dimension at most `d`, every fibre through a point of
-`W` has local dimension at most `d`. -/
+/-- If `f` has relative dimension at most `d` on `W`, then its fibres have local dimension at most
+`d` at the points of `W`. -/
 private lemma topologicalKrullDimAt_fiber_le_of_relativeDimensionLE
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] {d : ℕ} {W : X.Opens}
     (hW : RelativeDimensionLE (W.ι ≫ f) d) {x : X} (hx : x ∈ W) :
@@ -70,7 +49,8 @@ private lemma topologicalKrullDimAt_fiber_le_of_relativeDimensionLE
   unfold RelativeDimensionLEAt at h
   rwa [fiberDimensionAt_comp_openImmersion W.ι f ⟨x, hx⟩] at h
 
-/-- The open where the fibre dimension of `f` is at most `d` has relative dimension at most `d`. -/
+/-- On the open where its fibres have local dimension at most `d`, `f` has relative dimension at
+most `d`. -/
 private lemma relativeDimensionLE_fiberDimensionAt_le_opens
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (d : ℕ) :
     RelativeDimensionLE
@@ -79,16 +59,16 @@ private lemma relativeDimensionLE_fiberDimensionAt_le_opens
   rw [relativeDimensionLEAt_iff, fiberDimensionAt_comp_openImmersion _ f x]
   exact x.property
 
-/-- The relative-dimension-at-most-`d` locus of a locally finite type morphism is its greatest
-open of relative dimension at most `d`. -/
+/-- A morphism locally of finite type has a greatest open on which its relative dimension is at most
+`d`. -/
 private lemma exists_greatest_relativeDimensionLE_locus
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (d : ℕ) :
     ∃ V : X.Opens, IsGreatest {W : X.Opens | RelativeDimensionLE (W.ι ≫ f) d} V :=
   ⟨_, relativeDimensionLE_fiberDimensionAt_le_opens f d, fun _ hW _ hx ↦
     topologicalKrullDimAt_fiber_le_of_relativeDimensionLE f hW hx⟩
 
-/-- A point lies in the greatest relative-dimension-at-most-`d` open exactly when the fibre
-through it has local dimension at most `d`. -/
+/-- The greatest open on which `f` has relative dimension at most `d` consists of the points at
+which the fibre has local dimension at most `d`. -/
 private lemma greatest_relativeDimensionLE_locus_mem_iff
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFiniteType f] (d : ℕ) (V : X.Opens)
     (hV : IsGreatest {W : X.Opens | RelativeDimensionLE (W.ι ≫ f) d} V) (x : X) :
@@ -96,13 +76,26 @@ private lemma greatest_relativeDimensionLE_locus_mem_iff
   ⟨topologicalKrullDimAt_fiber_le_of_relativeDimensionLE f hV.1,
     fun hx ↦ hV.2 (relativeDimensionLE_fiberDimensionAt_le_opens f d) hx⟩
 
-/-- In the locally finite type groupoid situation, the relative-dimension-at-most-`d` locus of
-`h : U' ×_{g, U, t} R ⟶ U` is the inverse image of an open of `U'`, and it is the greatest open
-on which the restriction of `h` has that dimension bound.
+/-- The greatest open on which a morphism has relative dimension at most `d` is compatible with base
+change. -/
+private lemma isGreatest_relativeDimensionLE_of_isPullback {X Y X' Y' : Scheme.{u}} {f : X ⟶ Y}
+    {f' : X' ⟶ Y'} {p : X' ⟶ X} {q : Y' ⟶ Y} [LocallyOfFiniteType f] [LocallyOfFiniteType f']
+    (hp : IsPullback p f' f q) (d : ℕ) {V : X.Opens}
+    (hV : IsGreatest {W : X.Opens | RelativeDimensionLE (W.ι ≫ f) d} V) :
+    IsGreatest {W : X'.Opens | RelativeDimensionLE (W.ι ≫ f') d} (p ⁻¹ᵁ V) := by
+  refine ⟨fun x ↦ ?_, fun W hW x hx ↦ ?_⟩
+  · rw [relativeDimensionLEAt_iff, fiberDimensionAt_comp_openImmersion (p ⁻¹ᵁ V).ι f' x]
+    change topologicalKrullDimAt (f'.fiber (f' x.1)) (f'.asFiber x.1) ≤ (d : WithBot ℕ∞)
+    rw [topologicalKrullDimAt_fiber_eq_of_isPullback hp x.1]
+    exact (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x.1)).mp x.property
+  · refine (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x)).mpr ?_
+    rw [← topologicalKrullDimAt_fiber_eq_of_isPullback hp x]
+    exact topologicalKrullDimAt_fiber_le_of_relativeDimensionLE f' hW hx
 
-This is **Stacks Project, Tag 047W, case (1)**. -/
+/-- The greatest open on which `h : U' ×_{g, U, t} R ⟶ U` has relative dimension at most `d` is the
+inverse image of an open of `U'`. -/
 @[stacks 047W "relative dimension at most d"]
-public theorem exists_open_with_preimage_maximal_relativeDimensionLE
+theorem exists_open_with_preimage_maximal_relativeDimensionLE
     (D : LocallyOfFiniteTypeGroupoidSituation) (d : ℕ) :
     let _ : LocallyOfFiniteType
         (pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left) := inferInstance
@@ -112,39 +105,21 @@ public theorem exists_open_with_preimage_maximal_relativeDimensionLE
           RelativeDimensionLE
             (V.ι ≫ pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left) d}
         ((pullback.fst D.g D.groupoid.target.left) ⁻¹ᵁ W) := by
-  let P : MorphismProperty Scheme := fun X Y f ↦
+  let P : MorphismProperty Scheme := fun _ _ f ↦
     ∃ (_ : LocallyOfFiniteType f), RelativeDimensionLE f d
   let Q : MorphismProperty Scheme := @LocallyOfFiniteType
   have hPQ {X Y : Scheme} (f : X ⟶ Y) [LocallyOfFiniteType f] :
-      P f ↔ RelativeDimensionLE f d := by
-    refine ⟨fun ⟨h, hd⟩ ↦ ?_, fun hd ↦ ⟨inferInstance, hd⟩⟩
-    simpa only [Subsingleton.elim h (inferInstance : LocallyOfFiniteType f)] using hd
-  have hmax : ∀ {X Y : Scheme} (f : X ⟶ Y), Q f →
-      ∃ V : X.Opens, IsGreatest {W : X.Opens | P (W.ι ≫ f)} V := by
-    intro X Y f hf
-    let _ : LocallyOfFiniteType f := hf
-    simpa only [hPQ] using exists_greatest_relativeDimensionLE_locus f d
-  have hbase : ∀ {X Y X' Y' : Scheme} {f : X ⟶ Y} {f' : X' ⟶ Y'}
-      {p : X' ⟶ X} {q : Y' ⟶ Y}, Q f → Q q → IsPullback p f' f q →
-      ∀ {V : X.Opens}, IsGreatest {W : X.Opens | P (W.ι ≫ f)} V →
-        IsGreatest {W' : X'.Opens | P (W'.ι ≫ f')} (p ⁻¹ᵁ V) := by
-    intro X Y X' Y' f f' p q hf hq hp V hV
-    let _ : LocallyOfFiniteType f := hf
-    let _ : LocallyOfFiniteType f' :=
-      MorphismProperty.of_isPullback hp (P := @LocallyOfFiniteType) inferInstance
-    simp only [hPQ] at hV ⊢
-    constructor
-    · intro x
-      rw [relativeDimensionLEAt_iff, fiberDimensionAt_comp_openImmersion (p ⁻¹ᵁ V).ι f' x]
-      change topologicalKrullDimAt (f'.fiber (f' x.1)) (f'.asFiber x.1) ≤ (d : WithBot ℕ∞)
-      rw [topologicalKrullDimAt_fiber_eq_of_isPullback hp x.1]
-      exact (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x.1)).mp x.property
-    · intro W hW x hx
-      apply (greatest_relativeDimensionLE_locus_mem_iff f d V hV (p x)).mpr
-      rw [← topologicalKrullDimAt_fiber_eq_of_isPullback hp x]
-      exact topologicalKrullDimAt_fiber_le_of_relativeDimensionLE f' hW hx
+      P f ↔ RelativeDimensionLE f d := ⟨fun ⟨_, hd⟩ ↦ hd, fun hd ↦ ⟨inferInstance, hd⟩⟩
   have h := exists_open_with_preimage_maximal_locus P Q Q (fun {_ _} _ h ↦ h)
-    hmax hbase D.groupoid D.g inferInstance inferInstance inferInstance
+    (fun f hf ↦ by
+      have : LocallyOfFiniteType f := hf
+      simpa only [hPQ] using exists_greatest_relativeDimensionLE_locus f d)
+    (fun {_ _ _ _ f f' _ _} hf hq hp V hV ↦ by
+      have : LocallyOfFiniteType f := hf
+      have : LocallyOfFiniteType f' := MorphismProperty.of_isPullback hp (P := Q) hf
+      simp only [hPQ] at hV ⊢
+      exact isGreatest_relativeDimensionLE_of_isPullback hp d hV)
+    D.groupoid D.g inferInstance inferInstance inferInstance
   simpa only [hPQ] using h
 
 end AlgebraicGeometry

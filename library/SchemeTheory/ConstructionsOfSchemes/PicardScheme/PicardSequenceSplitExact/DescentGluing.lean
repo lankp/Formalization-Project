@@ -2,35 +2,75 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PicardScheme/PicardSequenceSplitExact/DescentGluing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.Descent.DescentDataPrime
-public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import Preliminaries.CommutativeAlgebra.Depth.Localization
+public import Preliminaries.CommutativeAlgebra.Ideal.WeaklyAssociatedPrime.LinearEquiv
+public import Preliminaries.CommutativeAlgebra.Serre.Criterion
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleBraidingSelf
+public import Preliminaries.ModulesOnSites.Sheaf.SliceRestrictionColimits
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.DirectSumToPi
+public import Preliminaries.MoreOnAlgebra.AdicCompletion.Flat.FlatCompletion
+public import Preliminaries.MoreOnAlgebra.TorsionFree
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RankDecomposition
-public import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
 public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Sheaf
 public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
-public import SchemeTheory.Descent.QuasiCoherent.FpqcEffectiveUnconditional
-public import SchemeTheory.Descent.QuasiCoherent.StandardAffineFamily
-public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
-public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.BaseChangePullback
+public import Preliminaries.SheavesOfModules.Morphisms.Support.Defs
 public import Preliminaries.SheavesOfModules.PicardScheme.PicardLocallyTrivial
-public import SchemeTheory.PicardSchemesOfCurves.PicardScheme.PicardSequenceLeftExactness
 public import Preliminaries.SheavesOfModules.PicardScheme.SectionPullbackInvertible
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import Preliminaries.Topology.OpensMapFinal
+public import SchemeTheory.AlgebraicCurves.GlueingSquishing.GlueingPicardSequence
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChange.Sections
+public import SchemeTheory.Descent.FpqcHomSheafRefinement
+public import SchemeTheory.Descent.Modules.FiniteLocallyFreeDescent.Fpqc
+public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
+public import SchemeTheory.Descent.QuasiCoherent.FpqcEffective
+public import SchemeTheory.Descent.QuasiCoherent.StandardAffineFamily
+public import SchemeTheory.Descent.QuasiCoherent.TopologyComparison
+public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
+public import SchemeTheory.Divisors.AssociatedPoints.Depth
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.AssociatedPoints.WeaklyAssociated
+public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
+public import SchemeTheory.EtaleCohomology.Topologies.Fpqc.FinerTopologies
+public import SchemeTheory.LimitsOfSchemes.ModuleDescent.InvertibleInput
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FreeOnAffineOpen
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.BaseChange
+public import SchemeTheory.PicardSchemesOfCurves.PicardFunctor.Basic
+public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
+public import SchemeTheory.Schemes.FunctorialityQuasiCoherent.BasicOpen
 public import SchemeTheory.TopologiesOnSchemes.Fppf.SieveToFamily
 public import SchemeTheory.TopologiesOnSchemes.Fppf.StandardCoverings
-public import SchemeTheory.Descent.PullbackSectionsSheaf.UnitComparison
 
 /-!
-# Gluing and fpqc descent tools for the split Picard sequence
+# Descent data and invertible sheaves for the fpqc topology
 
-The general tools behind the split exact Picard sequence of a morphism with a section: algebra
-of `pullHom`, gluing of isomorphisms of pullbacks along a family, normalised descent data built
-from a family of objects, effectivity of fpqc descent read on representatives, and descent of
-invertibility along an fpqc covering (`DCAG.Picard.isInvertible_of_pullback_fpqcCover`).
+Tools for the split exact sequence of Picard groups of a morphism with a section.
+
+## Main definitions
+
+* `DCAG.Picard.normalizedHom`: let `s : P ⟶ Q` be a natural transformation, `L i` objects over
+  `Q(U i)` and `N` an object over `P(T)` with isomorphisms of the inverse images of `L i` and `N`
+  over `P(U i)`. If restriction along `s` is bijective on morphisms, there are unique morphisms
+  between the inverse images of the `L i` that restrict to those given by `N`.
+* `DCAG.Picard.diagramDescentData`: the descent datum given by such morphisms.
+
+## Main results
+
+* `DCAG.Picard.nonempty_iso_of_pullHom_hom_eq`: isomorphisms on the members of a family that agree
+  on the overlaps give an isomorphism.
+* `DCAG.Picard.exists_isQuasicoherent_nonempty_iso_component`: descent for quasi-coherent sheaves is
+  effective for an fpqc cover.
+* `DCAG.Picard.isInvertible_of_pullback_fpqcCover`: a quasi-coherent sheaf is invertible if its
+  inverse images on an fpqc cover are.
 -/
 
 @[expose] public noncomputable section
@@ -42,8 +82,8 @@ universe u v w z u' v'
 
 namespace DCAG.Limits
 
-/-- A chosen pullback of the two projections `h₁₂.pullback ⟶ X₂` and `h₂₃.pullback ⟶ X₂` is a
-chosen wide pullback of three morphisms `f₁`, `f₂`, `f₃` with common target. -/
+/-- A chosen fibre product of `X₁ ×_Y X₂` and `X₂ ×_Y X₃` over `X₂` is a chosen fibre product of
+`X₁`, `X₂` and `X₃` over `Y`. -/
 def chosenPullback₃OfChosenPullback {C : Type*} [Category C]
     {X₁ X₂ X₃ Y : C} {f₁ : X₁ ⟶ Y} {f₂ : X₂ ⟶ Y} {f₃ : X₃ ⟶ Y}
     (h₁₂ : ChosenPullback f₁ f₂) (h₂₃ : ChosenPullback f₂ f₃) (h₁₃ : ChosenPullback f₁ f₃)
@@ -60,10 +100,9 @@ end DCAG.Limits
 
 namespace DCAG.Picard
 
-/-! ### generic pullHom algebra -/
+/-! ### Restriction of morphisms between inverse images -/
 
-/-- Restricting a composite of two restrictions-compatible homomorphisms is the composite of
-their restrictions. -/
+/-- The restriction of a composite is the composite of the restrictions. -/
 theorem pullHom_comp'
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {X₁ X₂ X₃ Y Z : C}
@@ -77,7 +116,7 @@ theorem pullHom_comp'
       pullHom a g gf₁ gf₂ h₁ h₂ ≫ pullHom b g gf₂ gf₃ h₂ h₃ := by
   simp [pullHom, Functor.map_comp, Category.assoc, ← reassoc_of% Cat.Hom₂.comp_app]
 
-/-- Restricting an identity gives an identity. -/
+/-- The restriction of an identity is an identity. -/
 theorem pullHom_id'
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {X Y Z : C} (M : F.obj (.mk (op X)))
@@ -85,8 +124,7 @@ theorem pullHom_id'
     pullHom (𝟙 ((F.map f.op.toLoc).toFunctor.obj M)) g gf gf h h = 𝟙 _ := by
   simp [pullHom, ← Cat.Hom₂.comp_app]
 
-/-- Restricting a restriction along two morphisms is restricting along a morphism equal to
-their composite. -/
+/-- The restriction of a restriction is the restriction along the composite. -/
 theorem pullHom_pullHom_of_eq {C : Type*} [Category C]
     {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat} {X₁ X₂ Y Z Z' : C}
     {M₁ : F.obj (.mk (op X₁))} {M₂ : F.obj (.mk (op X₂))} {f₁ : Y ⟶ X₁} {f₂ : Y ⟶ X₂}
@@ -98,8 +136,7 @@ theorem pullHom_pullHom_of_eq {C : Type*} [Category C]
   subst hk
   exact pullHom_pullHom φ g gf₁ gf₂ g' kf₁ kf₂ hgf₁ hgf₂ h₁ h₂
 
-/-- The restriction of the forward direction of an isomorphism is a left inverse of the
-restriction of its inverse. -/
+/-- The restriction of an isomorphism followed by the restriction of its inverse is the identity. -/
 theorem pullHom_hom_comp_pullHom_inv
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {X₁ X₂ Y Z : C} {M₁ : F.obj (.mk (op X₁))} {M₂ : F.obj (.mk (op X₂))}
@@ -109,8 +146,8 @@ theorem pullHom_hom_comp_pullHom_inv
     pullHom e.hom g gf₁ gf₂ h₁ h₂ ≫ pullHom e.inv g gf₂ gf₁ h₂ h₁ = 𝟙 _ := by
   rw [← pullHom_comp' e.hom e.inv g gf₁ gf₂ gf₁ h₁ h₂ h₁, e.hom_inv_id, pullHom_id']
 
-/-- The restriction of the inverse of an isomorphism is a left inverse of the restriction of
-its forward direction. -/
+/-- The restriction of the inverse of an isomorphism followed by the restriction of the isomorphism
+is the identity. -/
 theorem pullHom_inv_comp_pullHom_hom
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {X₁ X₂ Y Z : C} {M₁ : F.obj (.mk (op X₁))} {M₂ : F.obj (.mk (op X₂))}
@@ -120,11 +157,11 @@ theorem pullHom_inv_comp_pullHom_hom
     pullHom e.inv g gf₂ gf₁ h₂ h₁ ≫ pullHom e.hom g gf₁ gf₂ h₁ h₂ = 𝟙 _ := by
   exact pullHom_hom_comp_pullHom_inv e.symm g gf₂ gf₁ h₂ h₁
 
-/-! ### gluing homomorphisms along a family -/
+/-! ### Gluing of morphisms -/
 
-/-- A family of morphisms between the pullbacks of `M` and `N` along a family `u i : Z i ⟶ T`
-that agree after every further pullback is the pullback of a morphism `M ⟶ N`, as soon as
-pulling morphisms back to the family is bijective. -/
+/-- Let morphisms from `M` to `N` be the same as morphisms of the descent data on the family
+`u i : Z i ⟶ T`. Then morphisms of the inverse images on the `Z i` that agree on the overlaps are
+the inverse images of a morphism `M ⟶ N`. -/
 theorem exists_map_eq_of_pullHom_eq
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {ι : Type*} {T : C} {Z : ι → C} (u : ∀ i, Z i ⟶ T) {M N : F.obj (.mk (op T))}
@@ -137,11 +174,11 @@ theorem exists_map_eq_of_pullHom_eq
   obtain ⟨φ, hφ⟩ := hb.surjective
     (Pseudofunctor.DescentData.subtypeCompatibleHomEquiv F u
       ⟨ψ, DCAG.Descent.compatible_presheafHom u ψ h⟩)
-  exact ⟨φ, fun i => congrFun (congrArg Pseudofunctor.DescentData.Hom.hom hφ) i⟩
+  exact ⟨φ, fun i ↦ congrFun (congrArg Pseudofunctor.DescentData.Hom.hom hφ) i⟩
 
-/-- A family of isomorphisms between the pullbacks of `M` and `N` along a family `u i : Z i ⟶ T`
-whose members agree after every further pullback exhibits `M` and `N` as isomorphic, as soon as
-pulling morphisms back to the family is bijective on the four relevant hom-sets. -/
+/-- Let morphisms between `M` and `N` be the same as morphisms of the descent data on the family
+`u i : Z i ⟶ T`. If there are isomorphisms of the inverse images on the `Z i` that agree on the
+overlaps, then `M` and `N` are isomorphic. -/
 theorem nonempty_iso_of_pullHom_hom_eq
     {C : Type*} [Category C] {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat}
     {ι : Type*} {T : C} {Z : ι → C} (u : ∀ i, Z i ⟶ T) {M N : F.obj (.mk (op T))}
@@ -167,37 +204,34 @@ theorem nonempty_iso_of_pullHom_hom_eq
           rw [Category.assoc, h q a₂ a₁ ha₂ ha₁]
       _ = pullHom (ψ i₂).inv a₂ q q ha₂ ha₂ := by
           rw [pullHom_inv_comp_pullHom_hom (ψ i₁) a₁ q q ha₁ ha₁, Category.id_comp]
-  obtain ⟨φ, hφ⟩ := exists_map_eq_of_pullHom_eq u hMN (fun i => (ψ i).hom) h
-  obtain ⟨φ', hφ'⟩ := exists_map_eq_of_pullHom_eq u hNM (fun i => (ψ i).inv) hinv
+  obtain ⟨φ, hφ⟩ := exists_map_eq_of_pullHom_eq u hMN (fun i ↦ (ψ i).hom) h
+  obtain ⟨φ', hφ'⟩ := exists_map_eq_of_pullHom_eq u hNM (fun i ↦ (ψ i).inv) hinv
   refine ⟨⟨φ, φ', hMM.injective ?_, hNN.injective ?_⟩⟩
-  · refine Pseudofunctor.DescentData.hom_ext fun i => ?_
+  · refine Pseudofunctor.DescentData.hom_ext fun i ↦ ?_
     change (F.map (u i).op.toLoc).toFunctor.map (φ ≫ φ') =
       (F.map (u i).op.toLoc).toFunctor.map (𝟙 M)
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id, hφ i, hφ' i,
       Iso.hom_inv_id]
-  · refine Pseudofunctor.DescentData.hom_ext fun i => ?_
+  · refine Pseudofunctor.DescentData.hom_ext fun i ↦ ?_
     change (F.map (u i).op.toLoc).toFunctor.map (φ' ≫ φ) =
       (F.map (u i).op.toLoc).toFunctor.map (𝟙 N)
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id, hφ i, hφ' i,
       Iso.inv_hom_id]
 
 
-/-- An invertible module on a scheme is finite locally free of rank one. -/
+/-- An invertible sheaf on a scheme is finite locally free of rank one. -/
 private theorem isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible {Z : Scheme.{u}}
     (L : Z.Modules) (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
-  DCAG.ModuleDescent.isFiniteLocallyFreeOfRank_one_of_isInvertible Z L
-    ((DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-      Z.presheaf _ _).mp hL)
+  DCAG.ModuleDescent.isFiniteLocallyFreeOfRank_one_of_isInvertible Z L hL
 
-/-- A module on a scheme that is finite locally free of rank one is invertible. -/
+/-- A finite locally free sheaf of rank one on a scheme is invertible. -/
 private theorem stacksIsInvertible_of_isFiniteLocallyFreeOfRank_one {Z : Scheme.{u}}
     (L : Z.Modules) (hL : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1) :
     DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L :=
-  (DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    Z.presheaf _ _).mpr (DCAG.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one Z L hL)
+  DCAG.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one Z L hL
 
-/-- An invertible module on a scheme is quasi-coherent: it is finite locally free of rank one. -/
+/-- An invertible sheaf on a scheme is quasi-coherent. -/
 theorem isQuasicoherent_of_isInvertible {Z : Scheme.{u}} (L : Z.Modules)
     (hL : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 L) :
     L.IsQuasicoherent := by
@@ -209,8 +243,8 @@ theorem isQuasicoherent_of_isInvertible {Z : Scheme.{u}} (L : Z.Modules)
   have : c.IsLocallyFreeData := hc
   exact c.quasiCoherentData.isQuasicoherent
 
-/-- Pulling morphisms of quasi-coherent modules back to an fpqc covering family is bijective
-onto the morphisms of the associated descent data. -/
+/-- For quasi-coherent sheaves and an fpqc cover, morphisms are the same as morphisms of the descent
+data. -/
 theorem bijective_toDescentData_map_of_fpqc {Z : Scheme.{u}} {ι : Type*} {Y : ι → Scheme.{u}}
     (u : ∀ i, Y i ⟶ Z) (hu : Presieve.ofArrows Y u ∈ Scheme.fpqcPrecoverage.{u} Z)
     (M N : Z.Modules) (hM : M.IsQuasicoherent) (hN : N.IsQuasicoherent) :
@@ -218,9 +252,8 @@ theorem bijective_toDescentData_map_of_fpqc {Z : Scheme.{u}} {ι : Type*} {Y : �
   (Pseudofunctor.bijective_toDescentData_map_iff (F := modulePullbackPseudofunctor) u M N).mpr
     (@isSheafFor_presheafHom_fpqc Z M N hM hN ι Y u hu)
 
-/-- A Picard class whose pullback along `g` vanishes has a representative whose pullback along
-`g` is isomorphic to the pullback of the structure sheaf, in the spelling of the pullback
-pseudofunctor. -/
+/-- If the inverse image of an element of the Picard group under `g` is trivial, then the inverse
+image of the invertible sheaf that represents it is isomorphic to that of the structure sheaf. -/
 theorem nonempty_pullHomIso_of_schemePullbackClass_eq_zero {Y Z : Scheme.{u}} (g : Y ⟶ Z)
     (x : ofScheme Z) (hx : schemePullbackClass g x = 0) :
     Nonempty ((modulePullbackPseudofunctor.map g.op.toLoc).toFunctor.obj
@@ -228,12 +261,12 @@ theorem nonempty_pullHomIso_of_schemePullbackClass_eq_zero {Y Z : Scheme.{u}} (g
       (modulePullbackPseudofunctor.map g.op.toLoc).toFunctor.obj
         (SheafOfModules.unit Z.ringCatSheaf)) :=
   ((schemePullbackClass_eq_zero_iff_nonempty_iso_unit g x).1 hx).map
-    (fun e => e ≪≫ (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso g).symm)
+    (fun e ↦ e ≪≫ (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso g).symm)
 
 open Pseudofunctor.LocallyDiscreteOpToCat in
-/-- Restriction along a section of a morphism with invariant structure sheaf is bijective on the
-homomorphisms between the pullbacks of two invertible modules, in the spelling of the pullback
-pseudofunctor and with the composites with the section named. -/
+/-- Let `s` be a section of `f' : Y ⟶ V` with `𝒪_V ≅ f'_* 𝒪_Y`. Let `L₁` and `L₂` be invertible
+sheaves whose inverse images on `Y` are isomorphic. Then restriction along `s` is bijective on the
+morphisms between these inverse images. -/
 theorem bijective_pullHom_section' {Y Z₁ Z₂ V : Scheme.{u}} (p : Y ⟶ Z₁) (q : Y ⟶ Z₂)
     (f' : Y ⟶ V) (s : V ⟶ Y) (hs : s ≫ f' = 𝟙 V) (hc : IsIso f'.toLRSHom.toHom.c)
     (L₁ : Z₁.Modules) (L₂ : Z₂.Modules)
@@ -270,9 +303,8 @@ variable {D : Type w} [Category.{z} D]
   (α : ∀ i, (F.map (s.app (U i)).op.toLoc).toFunctor.obj (L i) ≅
     (F.map (P.map (g i)).op.toLoc).toFunctor.obj N)
 
-/-- The comparison, over an object `V` mapping to two members of the family, of the pullbacks
-of their objects after restriction along the natural transformation `s`: the two trivialisations
-`α` are composed through the common object `N`. -/
+/-- For `V` over `U i` and `U j`, the morphism between the inverse images of `L i` and `L j` on
+`P(V)` given by their isomorphisms with the inverse image of `N`. -/
 def normalizedHomOnBase {V : D} (q : V ⟶ T) {i j : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
     (F.map (s.app V ≫ Q.map a).op.toLoc).toFunctor.obj (L i) ⟶
@@ -282,14 +314,14 @@ def normalizedHomOnBase {V : D} (q : V ⟶ T) {i j : I}
   pullHom (α j).inv (P.map b) (P.map q) (s.app V ≫ Q.map b)
     (by rw [← P.map_comp, hb]) (s.naturality b)
 
-/-- The comparison of a member with itself is the identity. -/
+/-- For `i = j` this morphism is the identity. -/
 theorem normalizedHomOnBase_self {V : D} (q : V ⟶ T) {i : I}
     (a : V ⟶ U i) (ha : a ≫ g i = q) :
     normalizedHomOnBase P Q s g L N α q a a ha ha = 𝟙 _ := by
   unfold normalizedHomOnBase
   rw [← pullHom_comp', Iso.hom_inv_id, pullHom_id']
 
-/-- The comparisons compose. -/
+/-- These morphisms satisfy the cocycle condition. -/
 theorem normalizedHomOnBase_comp {V : D} (q : V ⟶ T) {i j k : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (c : V ⟶ U k)
     (ha : a ≫ g i = q) (hb : b ≫ g j = q) (hc : c ≫ g k = q) :
@@ -301,7 +333,7 @@ theorem normalizedHomOnBase_comp {V : D} (q : V ⟶ T) {i j k : I}
   rw [← Category.assoc (pullHom (α j).inv _ _ _ _ _), ← pullHom_comp',
     Iso.inv_hom_id, pullHom_id', Category.id_comp]
 
-/-- The comparisons are compatible with further restriction. -/
+/-- These morphisms commute with restriction. -/
 theorem normalizedHomOnBase_pull {V W : D} (r : W ⟶ V)
     (q : V ⟶ T) {i j : I} (a : V ⟶ U i) (b : V ⟶ U j)
     (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
@@ -322,9 +354,8 @@ variable (β : ∀ {V : D} (q : V ⟶ T) {i j : I}
       (F.map (Q.map b).op.toLoc).toFunctor.obj (L j) =>
     pullHom φ (s.app V) (s.app V ≫ Q.map a) (s.app V ≫ Q.map b) rfl rfl))
 
-/-- **The normalised comparison upstairs.** The unique homomorphism of the pullbacks of the
-objects of two members of the family whose restriction along `s` is the comparison
-`DCAG.Picard.normalizedHomOnBase` built from the trivialisations `α`. -/
+/-- For `V` over `U i` and `U j`, the morphism between the inverse images of `L i` and `L j` on
+`Q(V)` that restricts along `s` to `normalizedHomOnBase`. -/
 noncomputable def normalizedHom {V : D} (q : V ⟶ T) {i j : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
     (F.map (Q.map a).op.toLoc).toFunctor.obj (L i) ⟶
@@ -332,7 +363,7 @@ noncomputable def normalizedHom {V : D} (q : V ⟶ T) {i j : I}
   (β q a b ha hb).surjective (normalizedHomOnBase P Q s g L N α q a b ha hb)
     |>.choose
 
-/-- The normalised comparison restricts along `s` to the comparison it was normalised by. -/
+/-- The morphism `normalizedHom` restricts along `s` to `normalizedHomOnBase`. -/
 theorem normalizedHom_spec {V : D} (q : V ⟶ T) {i j : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
     pullHom (normalizedHom P Q s g L N α β q a b ha hb)
@@ -341,7 +372,7 @@ theorem normalizedHom_spec {V : D} (q : V ⟶ T) {i j : I}
   (β q a b ha hb).surjective (normalizedHomOnBase P Q s g L N α q a b ha hb)
     |>.choose_spec
 
-/-- The normalised comparison of a member with itself is the identity. -/
+/-- For `i = j` the morphism `normalizedHom` is the identity. -/
 theorem normalizedHom_self {V : D} (q : V ⟶ T) {i : I}
     (a : V ⟶ U i) (ha : a ≫ g i = q) :
     normalizedHom P Q s g L N α β q a a ha ha = 𝟙 _ := by
@@ -349,7 +380,7 @@ theorem normalizedHom_self {V : D} (q : V ⟶ T) {i : I}
   dsimp only
   rw [normalizedHom_spec, normalizedHomOnBase_self, pullHom_id']
 
-/-- The normalised comparisons compose. -/
+/-- The morphisms `normalizedHom` satisfy the cocycle condition. -/
 theorem normalizedHom_comp {V : D} (q : V ⟶ T) {i j k : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (c : V ⟶ U k)
     (ha : a ≫ g i = q) (hb : b ≫ g j = q) (hc : c ≫ g k = q) :
@@ -361,8 +392,7 @@ theorem normalizedHom_comp {V : D} (q : V ⟶ T) {i j k : I}
   rw [pullHom_comp' _ _ _ _ (s.app V ≫ Q.map b) _ rfl rfl rfl]
   simp only [normalizedHom_spec, normalizedHomOnBase_comp]
 
-/-- The normalised comparisons are compatible with further restriction, so they are the
-transition morphisms of a descent datum. -/
+/-- The morphisms `normalizedHom` commute with restriction. -/
 theorem normalizedHom_pull {V W : D} (r : W ⟶ V)
     (q : V ⟶ T) {i j : I} (a : V ⟶ U i) (b : V ⟶ U j)
     (ha : a ≫ g i = q) (hb : b ≫ g j = q) :
@@ -385,8 +415,7 @@ section
 variable {C : Type u} [Category.{v} C] {D : Type w} [Category.{z} D]
   (Q : D ⥤ C)
 
-/-- The image under a functor of a chosen fibre product, when the functor carries the square to
-a fibre-product square. -/
+/-- The image under a functor of a chosen fibre product, if the image of the square is cartesian. -/
 @[reducible] noncomputable def mapChosenPullback {U V T : D} {a : U ⟶ T} {b : V ⟶ T}
     (c : ChosenPullback a b)
     (h : IsPullback (Q.map c.p₁) (Q.map c.p₂) (Q.map a) (Q.map b)) :
@@ -407,7 +436,8 @@ variable {I : Type*} {T : D} {U : I → D} {g : ∀ i, U i ⟶ T}
   (h₃ : ∀ i j k, IsPullback (Q.map (sq₃ i j k).p₁₂) (Q.map (sq₃ i j k).p₂₃)
     (Q.map (sq i j).p₂) (Q.map (sq j k).p₁))
 
-/-- The image under a functor of a chosen wide fibre product of three morphisms. -/
+/-- The image under a functor of a chosen fibre product of three objects, if the images of the
+squares are cartesian. -/
 @[reducible] noncomputable def mapChosenPullback₃ (i j k : I) :
     ChosenPullback₃ (mapChosenPullback Q (sq i j) (h i j))
       (mapChosenPullback Q (sq j k) (h j k))
@@ -465,8 +495,7 @@ variable {F : Pseudofunctor (LocallyDiscrete Cᵒᵖ) Cat.{v', u'}}
         (by rw [Category.assoc, hb]))
 
 include hpull in
-/-- Compatibility of the comparisons with further restriction, with the composites named by
-equations. -/
+/-- The morphisms commute with restriction, with the composites given by equations. -/
 theorem diagramHom_pull {V W : D} (r : W ⟶ V)
     (q : V ⟶ T) (q' : W ⟶ T) {i j : I}
     (a : V ⟶ U i) (b : V ⟶ U j) (a' : W ⟶ U i) (b' : W ⟶ U j)
@@ -479,33 +508,40 @@ theorem diagramHom_pull {V W : D} (r : W ⟶ V)
   subst hq har hbr
   exact hpull r q a b ha hb
 
-/-- **A descent datum from a compatible family of comparisons.** Objects over the members of a
-family of a category `D`, together with comparisons of their pullbacks over every object mapping
-to two members, which are the identity on the diagonal, compose, and are compatible with further
-restriction, form a descent datum for the image family in `C`. -/
+include hself hpull in
+/-- The restriction to the diagonal of the morphism on `U i ×_T U i` is the identity. -/
+private theorem pullHom'_diagramHom_self (i : I) :
+    Pseudofunctor.DescentData'.pullHom'
+      (sq := fun i j ↦ mapChosenPullback Q (sq i j) (h i j)) (obj := L)
+      (fun i j ↦ hom (sq i j).p (sq i j).p₁ (sq i j).p₂ (sq i j).hp₁ (sq i j).hp₂)
+      (Q.map (g i)) (𝟙 (Q.obj (U i))) (𝟙 (Q.obj (U i))) = 𝟙 _ := by
+  let c := sq i i
+  let r := c.isPullback.lift (𝟙 _) (𝟙 _) (by simp)
+  have hr₁ : r ≫ c.p₁ = 𝟙 _ := c.isPullback.lift_fst _ _ _
+  have hr₂ : r ≫ c.p₂ = 𝟙 _ := c.isPullback.lift_snd _ _ _
+  rw [Pseudofunctor.DescentData'.pullHom'_eq_pullHom _ _ _ _ (Q.map r)
+    (hp₁ := by change Q.map r ≫ Q.map c.p₁ = _; rw [← Q.map_comp, hr₁, Q.map_id])
+    (hp₂ := by change Q.map r ≫ Q.map c.p₂ = _; rw [← Q.map_comp, hr₂, Q.map_id])]
+  have hr : r ≫ c.p = g i := by rw [← c.hp₁, ← Category.assoc, hr₁, Category.id_comp]
+  have hh :=
+    (diagramHom_pull Q L hom hpull r c.p (g i) c.p₁ c.p₂ (𝟙 _) (𝟙 _)
+      c.hp₁ c.hp₂ hr hr₁ hr₂).trans (hself (g i) (𝟙 _) (by simp))
+  have aux (a : Q.obj (U i) ⟶ Q.obj (U i)) (he : a = Q.map (𝟙 (U i)))
+      (h₁ : Q.map r ≫ Q.map c.p₁ = a) (h₂ : Q.map r ≫ Q.map c.p₂ = a) :
+      pullHom (hom c.p c.p₁ c.p₂ c.hp₁ c.hp₂) (Q.map r) a a h₁ h₂ = 𝟙 _ := by
+    subst a
+    exact hh
+  exact aux _ (Q.map_id _).symm _ _
+
+/-- The descent datum given by objects `L i` over `Q(U i)` and morphisms between their inverse
+images on `Q(V)`, for `V` over `U i` and `U j`, that are the identity for `i = j`, satisfy the
+cocycle condition and commute with restriction. -/
 noncomputable def diagramDescentData :
-    F.DescentData' (fun i j => mapChosenPullback Q (sq i j) (h i j))
+    F.DescentData' (fun i j ↦ mapChosenPullback Q (sq i j) (h i j))
       (mapChosenPullback₃ Q sq sq₃ h h₃) where
   obj := L
   hom i j := hom (sq i j).p (sq i j).p₁ (sq i j).p₂ (sq i j).hp₁ (sq i j).hp₂
-  pullHom'_hom_self i := by
-    let c := sq i i
-    let r := c.isPullback.lift (𝟙 _) (𝟙 _) (by simp)
-    have hr₁ : r ≫ c.p₁ = 𝟙 _ := c.isPullback.lift_fst _ _ _
-    have hr₂ : r ≫ c.p₂ = 𝟙 _ := c.isPullback.lift_snd _ _ _
-    rw [Pseudofunctor.DescentData'.pullHom'_eq_pullHom _ _ _ _ (Q.map r)
-      (hp₁ := by change Q.map r ≫ Q.map c.p₁ = _; rw [← Q.map_comp, hr₁, Q.map_id])
-      (hp₂ := by change Q.map r ≫ Q.map c.p₂ = _; rw [← Q.map_comp, hr₂, Q.map_id])]
-    have hr : r ≫ c.p = g i := by rw [← c.hp₁, ← Category.assoc, hr₁, Category.id_comp]
-    have hh :=
-      (diagramHom_pull Q L hom hpull r c.p (g i) c.p₁ c.p₂ (𝟙 _) (𝟙 _)
-        c.hp₁ c.hp₂ hr hr₁ hr₂).trans (hself (g i) (𝟙 _) (by simp))
-    have aux (a : Q.obj (U i) ⟶ Q.obj (U i)) (he : a = Q.map (𝟙 (U i)))
-        (h₁ : Q.map r ≫ Q.map c.p₁ = a) (h₂ : Q.map r ≫ Q.map c.p₂ = a) :
-        pullHom (hom c.p c.p₁ c.p₂ c.hp₁ c.hp₂) (Q.map r) a a h₁ h₂ = 𝟙 _ := by
-      subst a
-      exact hh
-    exact aux _ (Q.map_id _).symm _ _
+  pullHom'_hom_self i := by exact pullHom'_diagramHom_self Q sq h L hom hself hpull i
   pullHom'_hom_comp i j k := by
     rw [Pseudofunctor.DescentData'.pullHom'₁₂_eq_pullHom_of_chosenPullback₃,
       Pseudofunctor.DescentData'.pullHom'₂₃_eq_pullHom_of_chosenPullback₃,
@@ -526,9 +562,9 @@ noncomputable def diagramDescentData :
 
 end
 
-/-! ### Effectivity of fpqc descent, read on representatives -/
+/-! ### Effective descent for the fpqc topology -/
 
-/-- Invertibility depends only on the isomorphism class of a sheaf of modules. -/
+/-- A sheaf of modules isomorphic to an invertible sheaf is invertible. -/
 theorem isInvertible_of_iso {Z : Scheme.{u}} {M N : Z.Modules} (e : M ≅ N)
     (hM : DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M) :
     DCAG.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N := by
@@ -538,26 +574,25 @@ theorem isInvertible_of_iso {Z : Scheme.{u}} {M N : Z.Modules} (e : M ≅ N)
       ((Scheme.Modules.isFiniteLocallyFreeOfRank_iff M 1).mpr
         (isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible M hM)))
 
-/-- Reading off one component of a quasi-coherent descent datum, as a functor. -/
+/-- The functor that sends a descent datum to its component for the index `i`. -/
 private def descentComponentFunctor {Z : Scheme.{u}} {ι : Type*} {Y : ι → Scheme.{u}}
     (u : ∀ i, Y i ⟶ Z) (i : ι) : QuasicoherentDescentData u ⥤ (Y i).Modules where
   obj D := D.component i
   map φ := φ.hom.hom i
 
-/-- **A quasi-coherent descent datum for an fpqc covering comes from a quasi-coherent module on
-the base**, whose pullbacks are isomorphic to the components of the datum. -/
+/-- Every quasi-coherent descent datum for an fpqc cover of `Z` comes from a quasi-coherent sheaf on
+`Z`. -/
 theorem exists_isQuasicoherent_nonempty_iso_component {Z : Scheme.{u}}
     (𝒰 : PreZeroHypercover.{u + 1} Z)
     (h𝒰 : 𝒰.presieve₀ ∈ Scheme.fpqcPrecoverage.{u} Z) (D : QuasicoherentDescentData 𝒰.f) :
     ∃ M : Z.Modules, M.IsQuasicoherent ∧
       ∀ i, Nonempty ((Scheme.Modules.pullback (𝒰.f i)).obj M ≅ D.component i) := by
   obtain ⟨M, ⟨e⟩⟩ := QuasicoherentDescentData.isEffective_fpqcPrecoverage 𝒰 h𝒰 D
-  exact ⟨M.obj, M.property, fun i => ⟨(descentComponentFunctor 𝒰.f i).mapIso e⟩⟩
+  exact ⟨M.obj, M.property, fun i ↦ ⟨(descentComponentFunctor 𝒰.f i).mapIso e⟩⟩
 
 /-! ### Descent of invertibility along an fpqc covering -/
 
-/-- The pullback of a free sheaf of modules along a morphism of schemes is free on the same
-index type. -/
+/-- The inverse image of a free sheaf of modules is free with the same index set. -/
 private def pullbackFreeIso {V Y : Scheme.{u}} (g : V ⟶ Y) (I : Type u) :
     (Scheme.Modules.pullback g).obj (SheafOfModules.free.{u} I) ≅ SheafOfModules.free.{u} I :=
   haveI : (SheafOfModules.pushforward g.toRingCatSheafHom).IsRightAdjoint :=
@@ -567,8 +602,8 @@ private def pullbackFreeIso {V Y : Scheme.{u}} (g : V ⟶ Y) (I : Type u) :
     (SheafOfModules.pullback g.toRingCatSheafHom).obj (SheafOfModules.free.{u} I) ≅
       SheafOfModules.free.{u} I)
 
-/-- A free presentation of a sheaf of modules over an open `U` of the target pulls back to a
-free presentation, on the same index type, of the pullback module over the preimage of `U`. -/
+/-- If `M` is free over `U` with index set `I`, then the inverse image of `M` is free over the
+inverse image of `U` with index set `I`. -/
 private def restrictPullbackFreeIso {V Y : Scheme.{u}} (g : V ⟶ Y)
     (M : Y.Modules) (U : Y.Opens) (I : Type u)
     (e : M.restrict U.ι ≅ SheafOfModules.free.{u} I) :
@@ -581,8 +616,8 @@ private def restrictPullbackFreeIso {V Y : Scheme.{u}} (g : V ⟶ Y)
       (((Scheme.Modules.restrictFunctorIsoPullback U.ι).app M).symm ≪≫ e) ≪≫
     pullbackFreeIso (g ∣_ U) I
 
-/-- An isomorphism of the restriction of a sheaf of modules to an open with the free sheaf on
-`I` gives generating sections over that open, indexed by `I`, with invertible evaluation. -/
+/-- If the restriction of `M` to `V` is free with index set `I`, then `M` has over `V` a basis
+indexed by `I`. -/
 private theorem exists_generatingSections_of_restrict_iso {X : Scheme.{u}} (M : X.Modules)
     (V : X.Opens) (I : Type u) (e : M.restrict V.ι ≅ SheafOfModules.free.{u} I) :
     ∃ σ : (M.over V).GeneratingSections, IsIso σ.π ∧ Nonempty (σ.I ≃ I) := by
@@ -602,8 +637,8 @@ private theorem exists_generatingSections_of_restrict_iso {X : Scheme.{u}} (M : 
   rw [SheafOfModules.GeneratingSections.ofEpi_π]
   exact @IsIso.comp_isIso _ _ _ _ _ _ _ h₀ inferInstance
 
-/-- The rank of a finite locally free sheaf of modules at a point of an open over which it is
-free on an index type `I` is the cardinality of `I`. -/
+/-- If a finite locally free sheaf is free with index set `I` over a neighbourhood of `x`, then its
+rank at `x` is the cardinality of `I`. -/
 private theorem finiteLocallyFreeRank_eq_card' {X : Scheme.{u}} (M : X.Modules)
     [hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (R := LocallyFreeRank.toRingSheaf X.toTopCat X.sheaf) M]
@@ -615,18 +650,18 @@ private theorem finiteLocallyFreeRank_eq_card' {X : Scheme.{u}} (M : X.Modules)
   obtain ⟨σ, hσ, ⟨eσ⟩⟩ := exists_generatingSections_of_restrict_iso M U I e
   let q : SheafOfModules.LocalGeneratorsData.{u} M :=
     { I := Option q₀.I
-      X := fun i => match i with
+      X := fun i ↦ match i with
         | none => U
         | some j => q₀.X j
       coversTop := by
-        refine (Opens.coversTop_iff _ _).2 (eq_top_iff.mpr fun y _ => ?_)
+        refine (Opens.coversTop_iff _ _).2 (eq_top_iff.mpr fun y _ ↦ ?_)
         have h : (⨆ j, q₀.X j) = ⊤ := (Opens.coversTop_iff _ q₀.X).1 q₀.coversTop
         have hy : y ∈ (⨆ j, q₀.X j) := h ▸ trivial
         rw [TopologicalSpace.Opens.mem_iSup] at hy
         obtain ⟨j, hj⟩ := hy
         rw [TopologicalSpace.Opens.mem_iSup]
         exact ⟨some j, hj⟩
-      generators := fun i => match i with
+      generators := fun i ↦ match i with
         | none => σ
         | some j => q₀.generators j }
   have hq : q.IsLocallyFreeData := ⟨fun | none => hσ | some j => hq₀.isIso j⟩
@@ -634,8 +669,30 @@ private theorem finiteLocallyFreeRank_eq_card' {X : Scheme.{u}} (M : X.Modules)
     (LocallyFreeRank.scheme_stalksNontrivial X) q hq none x hx]
   exact Nat.card_congr eσ
 
-/-- **Invertibility descends along an fpqc covering.** A quasi-coherent module on a scheme whose
-pullback to every member of an fpqc covering is invertible is itself invertible. -/
+/-- Let the inverse image of `M` under `g` be finite locally free of rank one, and let `M` be free
+with finite index set `I` over a neighbourhood of `g z`. Then `I` has one element. -/
+private theorem natCard_eq_one_of_pullback {V Y : Scheme.{u}} (g : V ⟶ Y) (M : Y.Modules)
+    (hg : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
+      ((Scheme.Modules.pullback g).obj M) 1)
+    (U : Y.Opens) (I : Type u) (e : M.restrict U.ι ≅ SheafOfModules.free.{u} I)
+    (z : V) (hz : z ∈ g ⁻¹ᵁ U) : Nat.card I = 1 := by
+  have hflf : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
+      ((Scheme.Modules.pullback g).obj M) :=
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u}
+      ((Scheme.Modules.pullback g).obj M) 1
+  have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
+      (R := LocallyFreeRank.toRingSheaf V.toTopCat V.sheaf)
+      ((Scheme.Modules.pullback g).obj M) := hflf
+  have h₁ := finiteLocallyFreeRank_eq_card' ((Scheme.Modules.pullback g).obj M)
+    (g ⁻¹ᵁ U) I (restrictPullbackFreeIso g M U I e) z hz
+  obtain ⟨U', hzU', ⟨e'⟩⟩ := (Scheme.Modules.isFiniteLocallyFreeOfRank_iff
+    ((Scheme.Modules.pullback g).obj M) 1).2 hg z
+  have h₂ := finiteLocallyFreeRank_eq_card' ((Scheme.Modules.pullback g).obj M)
+    U' (ULift.{u, 0} (Fin 1)) e' z hzU'
+  rw [h₁.symm.trans h₂, Nat.card_congr Equiv.ulift, Nat.card_fin]
+
+/-- A quasi-coherent sheaf on a scheme is invertible if its inverse images on the members of an fpqc
+cover are. -/
 theorem isInvertible_of_pullback_fpqcCover {Y : Scheme.{u}} (M : Y.Modules)
     (hM : M.IsQuasicoherent) (𝒰 : Y.Cover.{v} Scheme.fpqcPrecoverage)
     (h : ∀ i, DCAG.SheafOfModules.IsInvertible (𝒰.X i).presheaf (𝒰.X i).ringCatSheaf.2
@@ -643,10 +700,10 @@ theorem isInvertible_of_pullback_fpqcCover {Y : Scheme.{u}} (M : Y.Modules)
     DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M := by
   have : M.IsQuasicoherent := hM
   have hrank : ∀ i, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback (𝒰.f i)).obj M) 1 := fun i =>
+      ((Scheme.Modules.pullback (𝒰.f i)).obj M) 1 := fun i ↦
     isFiniteLocallyFreeOfRank_one_of_stacksIsInvertible _ (h i)
   have hflfi : ∀ i, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Scheme.Modules.pullback (𝒰.f i)).obj M) := fun i =>
+      ((Scheme.Modules.pullback (𝒰.f i)).obj M) := fun i ↦
     have := hrank i
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u}
       ((Scheme.Modules.pullback (𝒰.f i)).obj M) 1
@@ -658,26 +715,11 @@ theorem isInvertible_of_pullback_fpqcCover {Y : Scheme.{u}} (M : Y.Modules)
   obtain ⟨U, hyU, I, hIfin, ⟨e⟩⟩ := (Scheme.Modules.isFiniteLocallyFree_iff M).2 hflf y
   have := Scheme.instJointlySurjectivePrecoverage (P := @Flat)
   obtain ⟨i, z, hz⟩ := 𝒰.forgetQc.exists_eq y
-  have := hrank i
-  have hflf' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      ((Scheme.Modules.pullback (𝒰.f i)).obj M) := hflfi i
-  have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
-      (R := LocallyFreeRank.toRingSheaf (𝒰.X i).toTopCat (𝒰.X i).sheaf)
-      ((Scheme.Modules.pullback (𝒰.f i)).obj M) := hflf'
   have hzU : z ∈ (𝒰.f i) ⁻¹ᵁ U := by
     change (𝒰.f i).base z ∈ U
-    rw [hz]
-    exact hyU
-  have h₁ := finiteLocallyFreeRank_eq_card' ((Scheme.Modules.pullback (𝒰.f i)).obj M)
-    ((𝒰.f i) ⁻¹ᵁ U) I (restrictPullbackFreeIso (𝒰.f i) M U I e) z hzU
-  obtain ⟨U', hzU', ⟨e'⟩⟩ :=
-    (Scheme.Modules.isFiniteLocallyFreeOfRank_iff
-      ((Scheme.Modules.pullback (𝒰.f i)).obj M) 1).2 (hrank i) z
-  have h₂ := finiteLocallyFreeRank_eq_card' ((Scheme.Modules.pullback (𝒰.f i)).obj M)
-    U' (ULift.{u, 0} (Fin 1)) e' z hzU'
+    rwa [hz]
   have : Finite I := hIfin
-  have hcard : Nat.card I = 1 := by
-    rw [h₁.symm.trans h₂, Nat.card_congr Equiv.ulift, Nat.card_fin]
+  have hcard := natCard_eq_one_of_pullback (𝒰.f i) M (hrank i) U I e z hzU
   exact ⟨U, hyU, ⟨e ≪≫ (SheafOfModules.freeFunctor.mapIso
     ((Finite.equivFinOfCardEq hcard).trans Equiv.ulift.symm).toIso :
       SheafOfModules.free.{u} I ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin 1)))⟩⟩

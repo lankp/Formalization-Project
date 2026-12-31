@@ -7,14 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.ModulesOnSites.Sheaf.Abelian
-public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsCoextension
-public import Preliminaries.SheavesOfModules.Sheaves.Functors.Module.HomSheaf
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasicoherentEquivalenceOverPushforwardRing
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PushforwardOverRingEquivalence
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SchemeSheafPseudoCoherentHomQuasicoherent
 
@@ -209,7 +202,7 @@ def sheafCoextendScalarsIsoHomSheaf :
     DCAG.SheafOfModules.CoextendScalars.coextendScalars.{u} (coeffHomPushforward f) ≅
       RingedSpaceModuleAdjunction.homSheaf (coeffHomPushforward f) :=
   Adjunction.rightAdjointUniq
-    (DCAG.SheafOfModules.CoextendScalars.restrictScalars_coextendScalars_adjunction
+    (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction
       (coeffHomPushforward f))
     (RingedSpaceModuleAdjunction.restrictScalarsHomAdjunction (coeffHomPushforward f))
 
@@ -236,7 +229,7 @@ def derivedSheafHomObjIsoDerivedInternalHomPushforward
         (pushforwardStructureSheafCommRingHom f))
       (RingedSite.coeffRestrict (ringedSite X.sheaf) (pushforwardStructureSheafCommRing f)
         (pushforwardStructureSheafCommRingHom f))
-      (DCAG.SheafOfModules.CoextendScalars.restrictScalars_coextendScalars_adjunction
+      (DCAG.SheafOfModules.CoextendScalars.restrictScalarsCoextendScalarsAdjunction
         (coeffHomPushforward f)) I
   RingedSite.derivedSheafHomComparison (ringedSite X.sheaf) (pushforwardStructureComplex f) I ≪≫
     RingedSite.derivedSheafHom_coextendScalarsIso (ringedSite X.sheaf)

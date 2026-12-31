@@ -2,49 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/MateComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
-# Mates commute with comparisons from models
+# Mates and comparisons with a model
 
-Consider two squares of categories of the same shape: a *model* square, of categories `H_•`,
-and a square of categories `C_•` receiving functors `Q_• : H_• ⥤ C_•` from the model square.
-In each square there are two horizontal left adjoints `E ⊣ Lu`, `E' ⊣ Lu'`, and two vertical
-functors `Lt'`, `Lt`, together with a 2-cell `σ : Lu ⋙ Lt' ⟶ Lt ⋙ Lu'`, and the mate
-`β : Lt' ⋙ E' ⟶ E ⋙ Lt` of `σ`.  The typical example is a square of derived categories, modelled
-on a square of homotopy categories by the localization functors, the vertical functors of the
-first being left derived functors of those of the second.
-
-Suppose that the functors of the two squares are compared by natural transformations
-`c : Q ⋙ L ⟶ h ⋙ Q`, invertible for the right adjoint `Lu'`, and by natural isomorphisms
-`e : Q ⋙ E ≅ hE ⋙ Q` for the left adjoints; that the units of the adjunctions are compatible with
-these comparisons; and that the 2-cells `σ` and `hσ` are compatible with them.  Then the mates
-`β` and `hβ` are compatible with them too: `CategoryTheory.Adjunction.mateEquiv_symm_app_comp`.
-
-The statement is pure adjunction calculus; it is what reduces a base change map of derived
-functors, evaluated at an object coming from the model, to the base change map of the model.
-
-## Main results
-
-* `CategoryTheory.Adjunction.mateEquiv_symm_app_comp`: the compatibility of the two mates with
-  the comparisons.
-* `CategoryTheory.Adjunction.mateEquiv_symm_app_comp_of_eq`: the same, for natural
-  transformations given together with equations identifying them with the two mates.
-* `CategoryTheory.Iso.hom_inv_app_comp_eq_of_comparisons`: the compatibility hypothesis on the
-  2-cells, for a 2-cell `α ≫ β⁻¹` built from two identifications `α`, `β` of composites with a
-  third functor, from the compatibilities of `α` and `β`.
-
-## Implementation notes
-
-The variants taking natural transformations and equations let a consumer whose mates, 2-cells or
-adjunctions are named definitions discharge the identifications by `rfl` once, at the level of
-natural transformations, and receive a statement mentioning its definitions rather than their
-unfolded bodies.
--/
+Consider a square of categories `C_•` with horizontal adjunctions `E ⊣ Lu`, `E' ⊣ Lu'` and a 2-cell
+`σ`, a second such square of categories `H_•`, and functors `Q_• : H_• ⥤ C_•`; for instance a square
+of derived categories over one of homotopy categories. If comparisons between the functors of the
+two squares are compatible with the units and the 2-cells, they are compatible with the mates of the
+2-cells: `CategoryTheory.Adjunction.mateEquiv_symm_app_comp`. -/
 
 @[expose] public section
 
@@ -74,7 +45,7 @@ private theorem comp_comp_eq_comp_inv {X Y Z W : CU} {a : X ⟶ Y} {b : Y ⟶ Z}
   rw [← h]
   simp
 
-/-- **Mates commute with comparisons from models.**  If the units of `E ⊣ Lu` and `E' ⊣ Lu'`
+/-- If the units of `E ⊣ Lu` and `E' ⊣ Lu'`
 read through the comparisons are the units of the model adjunctions (`hunit`, `hunit'`), and the
 2-cell `σ` read through the comparisons is the model 2-cell `hσ` (`hS`), then the mate of `σ`
 read through the comparisons is the mate of `hσ`. -/
@@ -90,42 +61,34 @@ theorem mateEquiv_symm_app_comp
         Lt.map (e.hom.app M) ≫ ct.app (hE.obj M) =
       E'.map (ct'.app M) ≫ e'.hom.app (ht'.obj M) ≫
         QT.map (((mateEquiv hadj hadj').symm (TwoSquare.mk _ _ _ _ hσ)).app M) := by
-  set β := ((mateEquiv adj adj').symm (TwoSquare.mk _ _ _ _ σ)) with hβdef
-  set hβ := ((mateEquiv hadj hadj').symm (TwoSquare.mk _ _ _ _ hσ)) with hhβdef
+  set β := ((mateEquiv adj adj').symm (TwoSquare.mk _ _ _ _ σ))
+  set hβ := ((mateEquiv hadj hadj').symm (TwoSquare.mk _ _ _ _ hσ))
   apply (adj'.homEquiv _ _).injective
   simp only [homEquiv_unit, Functor.map_comp]
-  -- the two mates, transposed
   have h₁ : Lt'.map (adj.unit.app (QU.obj M)) ≫ σ.app (E.obj (QU.obj M)) =
       adj'.unit.app (Lt'.obj (QU.obj M)) ≫ Lu'.map (β.app (QU.obj M)) :=
     unit_mateEquiv_symm adj adj' (TwoSquare.mk _ _ _ _ σ) (QU.obj M)
   have h₂ : ht'.map (hadj.unit.app M) ≫ hσ.app (hE.obj M) =
       hadj'.unit.app (ht'.obj M) ≫ hu'.map (hβ.app M) :=
     unit_mateEquiv_symm hadj hadj' (TwoSquare.mk _ _ _ _ hσ) M
-  rw [← reassoc_of% h₁]
-  -- naturality of `σ` along `e`
   have hnat : Lt'.map (Lu.map (e.hom.app M)) ≫ σ.app (QZ.obj (hE.obj M)) =
       σ.app (E.obj (QU.obj M)) ≫ Lu'.map (Lt.map (e.hom.app M)) :=
     σ.naturality (e.hom.app M)
-  rw [← reassoc_of% hnat]
-  -- the compatibility of `σ`, solved for `σ ≫ Lu'.map ct`
+  rw [← reassoc_of% h₁, ← reassoc_of% hnat]
   rw [comp_comp_eq_comp_inv (hS (hE.obj M)), assoc, assoc, ← Functor.map_comp_assoc,
     ← Functor.map_comp_assoc, assoc, hunit M]
-  have hct : Lt'.map (QU.map (hadj.unit.app M)) ≫ ct'.app (hu.obj (hE.obj M)) =
-      ct'.app M ≫ QT'.map (ht'.map (hadj.unit.app M)) :=
-    ct'.naturality (hadj.unit.app M)
+  have hct : Lt'.map (QU.map (hadj.unit.app M)) ≫ ct'.app _ =
+      ct'.app M ≫ QT'.map (ht'.map (hadj.unit.app M)) := ct'.naturality _
   rw [reassoc_of% hct]
-  -- the right-hand side
   have hu₁ : adj'.unit.app (Lt'.obj (QU.obj M)) ≫ Lu'.map (E'.map (ct'.app M)) =
       ct'.app M ≫ adj'.unit.app (QT'.obj (ht'.obj M)) :=
     (adj'.unit.naturality (ct'.app M)).symm
   rw [reassoc_of% hu₁]
   congr 1
-  have hcu : Lu'.map (QT.map (hβ.app M)) ≫ cu'.app (hE.obj M |> ht.obj) =
-      cu'.app (hE'.obj (ht'.obj M)) ≫ QT'.map (hu'.map (hβ.app M)) :=
-    cu'.naturality (hβ.app M)
   have hcu' : inv (cu'.app (hE'.obj (ht'.obj M))) ≫ Lu'.map (QT.map (hβ.app M)) =
       QT'.map (hu'.map (hβ.app M)) ≫ inv (cu'.app (ht.obj (hE.obj M))) := by
-    rw [IsIso.inv_comp_eq, ← reassoc_of% hcu, IsIso.hom_inv_id, comp_id]
+    rw [IsIso.inv_comp_eq, ← assoc, IsIso.eq_comp_inv]
+    exact cu'.naturality (hβ.app M)
   rw [reassoc_of% (comp_comp_eq_comp_inv (hunit' (ht'.obj M))), hcu', ← Functor.map_comp_assoc,
     h₂, Functor.map_comp, assoc]
 
@@ -160,7 +123,7 @@ variable {CZ : Type u₁} {CU : Type u₂} {CT : Type u₃} {CT' : Type u₄}
   {HZ : Type u₅} {HU : Type u₆} {HT : Type u₇} {HT' : Type u₈}
   [Category.{v₅} HZ] [Category.{v₆} HU] [Category.{v₇} HT] [Category.{v₈} HT']
 
-/-- **The 2-cell of a square built from two factorisations, read through comparisons.**  Let
+/-- Let
 `α : Lu ⋙ Lt' ≅ Lk` and `β : Lt ⋙ Lu' ≅ Lk` identify the two composites around a square with a
 third functor, and let `φ₁`, `φ₂` be the corresponding identifications in a model.  If `α` and `β`
 read through comparisons `c` are `φ₁` and `φ₂` (`h₁`, `h₂`), then the 2-cell `α ≫ β⁻¹` read

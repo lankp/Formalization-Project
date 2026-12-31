@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DerivedGlobalSectionsAtModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineDerivedCoheratorGlobalSections
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedModulePushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesAbelianSmallEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleGlobalSections
+public import Mathlib.CategoryTheory.Localization.FiniteProducts
+public import Mathlib.RingTheory.Etale.Finite
+public import Preliminaries.CohomologyOnSites.Localization.RestrictionOfModules
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall
 
 /-!
-# Derived global sections on the small étale site at any model of the derived category
-
-`RΓ(X, -) : D(𝒪_X) ⥤ D(Γ(X, 𝒪_X))` for an algebraic space `X`, the total right derived functor
-of global sections of `𝒪_X`-modules on the whole unbounded derived category, at any model of
-`D(𝒪_X)`.  It exists with no hypothesis: the `𝒪_X`-modules are Grothendieck abelian at `u`, so
-every cochain complex of them has a K-injective resolution.
+# Derived global sections on an algebraic space
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.derivedModuleGlobalSectionsSmallEtaleAtModel`: `RΓ(X, -)` at any
-  model of `D(𝒪_X)`; `AlgebraicGeometry.Space.derivedModuleGlobalSectionsSmallEtale` is the same
-  functor at the model `AlgebraicGeometry.Space.modulesHasDerivedCategorySmallEtale`.
+* `AlgebraicGeometry.Space.derivedModuleGlobalSectionsSmallEtaleAtModel`: the functor $R\Gamma(X, -)
+  \colon D(X) \to D(\Gamma(X, \mathcal O_X))$ for any model of $D(X)$.
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for `R`-modules.
 attribute [local instance] ModuleCat.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -39,9 +37,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- `RΓ(X, -) : D(𝒪_X) ⥤ D(Γ(X, 𝒪_X))`, the total right derived functor of global sections of
-`𝒪_X`-modules, at any model of `D(𝒪_X)`; `derivedModuleGlobalSectionsSmallEtale` is the same
-functor at the model `modulesHasDerivedCategorySmallEtale`. -/
+/-- The derived global sections $R\Gamma(X, -) \colon D(X) \to D(\Gamma(X, \mathcal O_X))$ of an
+algebraic space, for any model of $D(X)$. -/
 abbrev derivedModuleGlobalSectionsSmallEtaleAtModel (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F)
     [@HasDerivedCategory.{w} (Modules.{u, u} B S hS F hF) _
@@ -57,5 +54,3 @@ abbrev derivedModuleGlobalSectionsSmallEtaleAtModel (F : (BigFppfOver B S hS)ᵒ
       (HomotopyCategory.quasiIso (Modules.{u, u} B S hS F hF) (ComplexShape.up ℤ))
 
 end AlgebraicGeometry.Space
-
-end

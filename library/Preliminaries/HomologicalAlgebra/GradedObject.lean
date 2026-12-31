@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/CategoryTheory/GradedObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,25 +10,18 @@ public import Mathlib.CategoryTheory.GradedObject
 public import Preliminaries.HomologicalAlgebra.Limits.Shapes.FiniteProducts
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Graded objects
+/-!
+# Graded objects
 
-Stacks 0125 defines the category `Gr(𝒜)` of graded objects of an additive category `𝒜`:
-objects are `ℤ`-indexed families of objects of `𝒜` and morphisms are families of morphisms.
-Mathlib's `CategoryTheory.GradedObject β C` is this for an arbitrary index type `β` and an
-arbitrary category `C`, with the pointwise category structure: a morphism *is* a family
-`∀ i, X i ⟶ Y i`.
+## Main results
 
-Stacks 09MG defines the `k`-th shift of a graded object by `A[k]^i = A^{k + i}`. Mathlib has
-this as `CategoryTheory.GradedObject.hasShift`, generalized to translation by any element `s`
-of an `AddCommGroup` grading: shifting by `n : ℤ` reindexes along `b ↦ b + n • s`, so at
-`β := ℤ`, `s := 1` the computation rule `shiftFunctor_obj_apply` reads `(A⟦k⟧)^i = A^{i + k}`,
-the tag's definition up to `add_comm`. The instance lives on the type synonym
-`GradedObjectWithShift s C` rather than on `GradedObject ℤ C` itself, because `s` does not
-occur in the underlying type, so instance search could never recover it from the bare type.
+* `CategoryTheory.GradedObject.hasMap_of_finite`: a graded object with finitely many nonzero terms
+  over every index `j` has the coproducts over the fibres of `p : I → J`.
 
-`hasMap_of_finite` is the graded-object reading of the existence remark after Stacks 012Z: the
-coproducts `X.mapObj p` needs exist when finite coproducts do and each fibre of `p` carries only
-finitely many nonzero terms.
+## References
+
+* [Stacks Project, Tag 0125](https://stacks.math.columbia.edu/tag/0125)
+* [Stacks Project, Tag 09MG](https://stacks.math.columbia.edu/tag/09MG)
 -/
 
 @[expose] public section
@@ -37,9 +30,9 @@ add_to_stacks 0125 "for an arbitrary index type and an arbitrary category"
   CategoryTheory.GradedObject
 add_to_stacks 0125 "the category structure" CategoryTheory.GradedObject.categoryOfGradedObjects
 
-add_to_stacks 09MG "for translation by any `s` in an `AddCommGroup` grading; the tag is `s := 1`"
+add_to_stacks 09MG "for the shift by `s` in an additive group; the tag is `s = 1`"
   CategoryTheory.GradedObject.hasShift
-add_to_stacks 09MG "the computation rule: at `s := 1` it is the tag's `A[k]^i = A^{k + i}`"
+add_to_stacks 09MG "the terms of the shift"
   CategoryTheory.GradedObject.shiftFunctor_obj_apply
 add_to_stacks 09MG "the shift on morphisms" CategoryTheory.GradedObject.shiftFunctor_map_apply
 
@@ -47,11 +40,11 @@ namespace CategoryTheory.GradedObject
 
 variable {C : Type*} [Category* C]
 
-/-- A graded object with finitely many nonzero terms over each fibre of `p` has the coproducts
-that `X.mapObj p` needs, as soon as finite coproducts exist. -/
+/-- In a category with finite coproducts, a graded object `X` with finitely many nonzero terms
+over every `j` has the coproducts over the fibres of `p : I → J`. -/
 theorem hasMap_of_finite {I J : Type*} [Limits.HasFiniteCoproducts C] (X : GradedObject I C)
-    (p : I → J) (h : ∀ j, {i | p i = j ∧ ¬ Limits.IsZero (X i)}.Finite) : X.HasMap p := fun j =>
+    (p : I → J) (h : ∀ j, {i | p i = j ∧ ¬ Limits.IsZero (X i)}.Finite) : X.HasMap p := fun j ↦
   Limits.hasCoproduct_of_finite_not_isZero _
-    (((h j).preimage Subtype.val_injective.injOn).subset fun i hi => ⟨i.2, hi⟩)
+    (((h j).preimage Subtype.val_injective.injOn).subset fun i hi ↦ ⟨i.2, hi⟩)
 
 end CategoryTheory.GradedObject

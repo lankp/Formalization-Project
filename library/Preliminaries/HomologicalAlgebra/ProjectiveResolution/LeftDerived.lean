@@ -112,6 +112,13 @@ noncomputable def mapHomologyIsoLeftDerivedObj (n : ℕ) :
   ((K.sc n).mapHomologyIso F).symm ≪≫ (HomologicalComplex.homologyMapIso e n).symm ≪≫
     (P.isoLeftDerivedObj T n).symm
 
+/-- The isomorphism `F (Hₙ K) ≅ Lₙ T (X)` is the composite of `F (Hₙ K) ≅ Hₙ (F K)`, the inverse of
+`Hₙ (e)` and `Hₙ (T P) ≅ Lₙ T (X)`. -/
+lemma mapHomologyIsoLeftDerivedObj_hom (n : ℕ) : (P.mapHomologyIsoLeftDerivedObj e n).hom =
+    ((K.sc n).mapHomologyIso F).inv ≫ HomologicalComplex.homologyMap e.inv n ≫
+      (P.isoLeftDerivedObj T n).inv :=
+  rfl
+
 variable {e}
 
 /-- The diagram chase in the proof of

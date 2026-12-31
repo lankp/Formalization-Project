@@ -2,43 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleChartPointLifts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LargeEnoughFields
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricPointEtaleLift
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentEtaleMorphism
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleStalkExactness
+public import Mathlib.AlgebraicGeometry.Sites.Proetale
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.RingTheory.Etale.Finite
 
 /-!
-# Points of an algebraic space through its étale charts
-
-Let `F` be an algebraic space over `S`. Every point of `|F|` lies in the image of some étale
-chart of `F`, and for a morphism `f : F ⟶ G` and an étale chart `V` of `G` whose image contains
-`f(y)`, the point `y` lies in the image of an étale chart of `F` mapping to `V` over `f`.
-
-This gives the point-set description of the coverings of the small étale site of `F`
-(Stacks 03ED): a family of étale charts covers the final object exactly when the images of
-its members cover `|F|`; moreover every geometric point of `F` lifts, over the same field,
-through some member of a covering family.
+# Points of an algebraic space and its étale charts
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_smallEtale_mem_range`: every point of `|F|` is in the
-  image of an étale chart.
-* `AlgebraicGeometry.Space.exists_smallEtale_chart_lift`: lifting an étale chart of `G`
-  through a point of `F` along `f : F ⟶ G`.
+* `AlgebraicGeometry.Space.exists_smallEtale_mem_range`: every point lies in the image of an étale
+  chart.
+* `AlgebraicGeometry.Space.exists_smallEtale_chart_lift`: for a morphism $F \to G$, a point of $F$
+  over the image of an étale chart $V$ of $G$ lies in the image of an étale chart of $F$ which maps
+  to $V$.
 * `AlgebraicGeometry.Space.SmallEtale.coversTop_of_forall_mem_range`,
-  `AlgebraicGeometry.Space.SmallEtale.exists_mem_range_of_coversTop` and
-  `AlgebraicGeometry.Space.SmallEtale.coversTop_iff_forall_mem_range`: a family of étale
-  charts covers the final object if and only if its images cover `|F|`.
-* `AlgebraicGeometry.Space.SmallEtale.exists_geometricPoint_lift_of_coversTop`: a geometric
-  point lifts through a member of a covering family, without extending its field.
+  `AlgebraicGeometry.Space.SmallEtale.exists_mem_range_of_coversTop`: a family of étale charts
+  covers the final object of the small étale site if and only if its images cover the points.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -53,10 +43,10 @@ theorem exists_smallEtale_mem_range {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (x : points B S hS F) :
     ∃ A : SmallEtale B S hS F,
       x ∈ Set.range (pointsMap B S hS (yoneda.obj A.1.left) A.1.hom) :=
-  (exists_surjective_smallEtale_chart B S hS F hF).imp fun _ hA => hA x
+  (exists_surjective_smallEtale_chart B S hS F hF).imp fun _ hA ↦ hA x
 
-/-- Pulling back an étale chart `V` of `G` along a map from a representable gives a pullback square
-of representables whose projection to the representable is étale. -/
+/-- The pullback of an étale chart of $G$ along a morphism from a scheme to $G$ is a scheme, étale
+over the latter. -/
 private theorem exists_isPullback_etale_snd {G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (V : SmallEtale B S hS G) {X : BigFppfOver B S hS} (g : yoneda.obj X ⟶ G) :
     ∃ (P : BigFppfOver B S hS) (p : P ⟶ V.1.left) (q : P ⟶ X),
@@ -68,9 +58,9 @@ private theorem exists_isPullback_etale_snd {G : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   rw [Functor.relativelyRepresentable.map_fst']
   exact hrep.isPullback g
 
-/-- Let `f : F ⟶ G` be a morphism from an algebraic space, `V` an étale chart of `G` and `y` a
-point of `F` with `f(y)` in the image of `V`. Then `y` lies in the image of an étale chart `T`
-of `F` together with a morphism `T ⟶ V` of schemes over `f`. -/
+/-- Let $f \colon F \to G$ be a morphism of algebraic spaces and $V$ an étale chart of $G$. A point
+$y$ of $F$ whose image lies in the image of $V$ lies in the image of an étale chart $T$ of $F$ with
+a morphism $T \to V$ over $f$. -/
 theorem exists_smallEtale_chart_lift {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (f : F ⟶ G) (V : SmallEtale B S hS G)
     (y : points B S hS F)
@@ -93,15 +83,15 @@ theorem exists_smallEtale_chart_lift {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
 
 namespace SmallEtale
 
-/-- A family of étale charts of an algebraic space whose images cover the points of the space
-covers the final object of the small étale site. -/
+/-- A family of étale charts whose images cover the points of an algebraic space covers the final
+object of its small étale site. -/
 theorem coversTop_of_forall_mem_range {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {ι : Type*} {V : ι → SmallEtale B S hS F}
     (hV : ∀ x : points B S hS F, ∃ i,
       x ∈ Set.range (pointsMap B S hS (yoneda.obj (V i).1.left) (V i).1.hom)) :
     (SmallEtale.topology B S hS F).CoversTop V := by
   intro W
-  refine smallEtale_sieve_of_pointwise_covering B S hS F W _ fun z => ?_
+  refine smallEtale_sieve_of_pointwise_covering B S hS F W _ fun z ↦ ?_
   set w := (pointsEquivScheme B S hS W.1.left).symm z
   obtain ⟨i, v, hv⟩ := hV (pointsMap B S hS _ W.1.hom w)
   obtain ⟨P, p, q, hqEtale, hsq⟩ := exists_isPullback_etale_snd B S hS (V i) W.1.hom
@@ -116,9 +106,8 @@ theorem coversTop_of_forall_mem_range {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   rw [← pointsToScheme_pointsMap_yoneda, hr₂]
   exact (pointsEquivScheme B S hS W.1.left).apply_symm_apply z
 
-/-- A geometric point of an algebraic space lifts, over the same algebraically closed field,
-through some member of any family of étale charts covering the final object of the small
-étale site. -/
+/-- A geometric point of an algebraic space lifts to a member of each family of étale charts which
+covers the final object of the small étale site. -/
 theorem exists_geometricPoint_lift_of_coversTop {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) {ι : Type*} {V : ι → SmallEtale B S hS F}
     (hV : (SmallEtale.topology B S hS F).CoversTop V) (t : GeometricPoint B S hS F) :
@@ -144,8 +133,8 @@ theorem exists_geometricPoint_lift_of_coversTop {F : (BigFppfOver B S hS)ᵒᵖ 
   congr 1
   exact Eq.trans (by rw [← hk]; rfl) hy
 
-/-- The images of the members of a family of étale charts covering the final object of the small
-étale site of an algebraic space cover the points of the space. -/
+/-- The images of a family of étale charts which covers the final object of the small étale site
+cover the points of the algebraic space. -/
 theorem exists_mem_range_of_coversTop {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) {ι : Type*} {V : ι → SmallEtale B S hS F}
     (hV : (SmallEtale.topology B S hS F).CoversTop V) (x : points B S hS F) :
@@ -157,5 +146,3 @@ theorem exists_mem_range_of_coversTop {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 end SmallEtale
 
 end AlgebraicGeometry.Space
-
-end

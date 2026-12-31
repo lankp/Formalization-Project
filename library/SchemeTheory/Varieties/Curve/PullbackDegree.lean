@@ -2,39 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Curve/PullbackDegree.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentAlgebras
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasicoherentGradedCoprod
+public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.Sheaf
+public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.ShortExact
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.AffineMorphismEuler.Basic
+public import SchemeTheory.CohomologyOfSchemes.CurveTensorEulerUnit.IntegralDevissage
+public import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaLocal
+public import SchemeTheory.MoreOnMorphisms.FiniteSingletonFibre
+public import SchemeTheory.MorphismsOfSchemes.AlgebraicGeometry.Morphisms.Birational.Basic
+public import SchemeTheory.MorphismsOfSchemes.FiberRank.ConstantRank
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FunctionFieldDegree
 public import SchemeTheory.Varieties.BirationalCurveFinite.Basic
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
+public import SchemeTheory.Varieties.ComponentMultiplicity.Basic
 public import SchemeTheory.Varieties.ComponentMultiplicity.Reduced
 public import SchemeTheory.Varieties.CurveEulerBridge.Basic
-public import SchemeTheory.CohomologyOfSchemes.CurveTensorEulerUnit.IntegralDevissage
-public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
-public import Preliminaries.SheavesOfModules.Divisors.Reflexive.ConstantRank
-public import SchemeTheory.Divisors.RegularSectionAssociatedPoints
-public import SchemeTheory.FunctorsAndMorphisms.Duality.ProjectionFormulaLocal
-public import SchemeTheory.Varieties.EulerCharIso.Basic
-public import SchemeTheory.PropertiesOfSchemes.FiberRank.Basic
-public import SchemeTheory.CohomologyOfSchemes.FiniteDirectImageCoherent.Basic
-public import SchemeTheory.MoreOnMorphisms.FiniteSingletonFibre
-public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FunctionFieldDegree
-public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.OverFieldProper
-public import SchemeTheory.Schemes.QuasiCoherent.PushforwardAffine
-public import SchemeTheory.Varieties.Curve.Degree
-public import Preliminaries.SheavesOfModules.FiniteLocallyFreeRank.ShortExact
-public import SchemeTheory.Varieties.TwistedSheaf.EmptySupport
 public import SchemeTheory.Varieties.EulerChar.ProperVanishing
-public import Preliminaries.ModulesOnSites.Sheaf.TensorUnitSections
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # The degree of a pullback along a nonconstant morphism of proper curves
 
-Let `k` be a field, let `f : X ⟶ Y` be a nonconstant morphism of proper curves over `k` and let
-`ℰ` be a finite locally free `𝒪_Y`-module. Then
+Let `f : X ⟶ Y` be a nonconstant morphism of proper curves over a field `k`, and let `ℰ` be a
+finite locally free `𝒪_Y`-module of constant rank. Then `f` is finite and dominant, and
 
 `deg(f^*ℰ) = deg(X/Y) · deg(ℰ)`,
 
@@ -43,22 +39,17 @@ of a module is its Euler characteristic minus its rank times that of the structu
 
 ## Main results
 
-The elided prefix throughout is `AlgebraicGeometry`.
-
-* `isDominant_of_not_constant`: a nonconstant morphism of curves over a field is dominant; it
-  carries the generic point to the generic point.
-* `preimage_genericPoint_of_not_constant`: the fibre of such a morphism over the generic point of
-  the target is the generic point of the source.
-* `isFinite_of_not_constant`: a nonconstant morphism of proper curves is finite.
-* `fiberRank_pushforward_unit_genericPoint_eq_degreeOver`: the rank of `f_*𝒪_X` at the generic
-  point of `Y` is `deg(X/Y)`.
-* `curveDegree_pullback_eq_degreeOver_mul`: [Stacks, Tag 0AYZ] at a prescribed constant rank.
-
-## Implementation notes
-
-Several applications are written with `@` and explicit coherence arguments: `Scheme.Modules` is
-a `def` for a category of sheaves of modules, so instance search does not reliably cross between
-the two spellings of `SheafOfModules.IsCoherent`.
+* `AlgebraicGeometry.map_genericPoint_of_not_constant`: a nonconstant morphism of curves maps the
+  generic point to the generic point.
+* `AlgebraicGeometry.isDominant_of_not_constant`: a nonconstant morphism of curves is dominant.
+* `AlgebraicGeometry.preimage_genericPoint_of_not_constant`: the fiber of a nonconstant morphism of
+  proper curves over the generic point is the generic point.
+* `AlgebraicGeometry.isFinite_of_not_constant`: a nonconstant morphism of proper curves is finite.
+* `AlgebraicGeometry.finrank_stalk_genericPoint_eq_degreeOver`: the degree `deg(X/Y)` as a
+  dimension of stalks at the generic points.
+* `AlgebraicGeometry.fiberRank_pushforward_unit_genericPoint_eq_degreeOver`: the rank of `f_*𝒪_X`
+  at the generic point of `Y` is `deg(X/Y)`.
+* `AlgebraicGeometry.curveDegree_pullback_eq_degreeOver_mul`: the degree of a pullback.
 
 ## References
 
@@ -66,12 +57,8 @@ the two spellings of `SheafOfModules.IsCoherent`.
 * [Stacks Project, Tag 02NY](https://stacks.math.columbia.edu/tag/02NY)
 * [Stacks Project, Tag 0AYR](https://stacks.math.columbia.edu/tag/0AYR)
 * [Stacks Project, Tag 0AYV](https://stacks.math.columbia.edu/tag/0AYV)
-* [Stacks Project, Tag 089W](https://stacks.math.columbia.edu/tag/089W)
-* [Stacks Project, Tag 01E8](https://stacks.math.columbia.edu/tag/01E8)
 * [Stacks Project, Tag 0FZE](https://stacks.math.columbia.edu/tag/0FZE)
-* [Stacks Project, Tag 05B8](https://stacks.math.columbia.edu/tag/05B8)
 * [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
-* [Stacks Project, Tag 05P2](https://stacks.math.columbia.edu/tag/05P2)
 -/
 
 @[expose] public noncomputable section
@@ -83,6 +70,12 @@ open DCAG.SheafOfModules.TensorStalkRingedSpace
 open scoped TensorProduct
 
 universe u
+
+/-- The tensor product of two sheaves of modules on the scheme `X`. -/
+local macro:70 E:term:70 " ⊗ₘ[" X:term "] " F:term:71 : term =>
+  `(((DCAG.SheafOfModules.Tensor.sheafTensor
+    ⟨(AlgebraicGeometry.Scheme.toLocallyRingedSpace $X).toRingedSpace.presheaf,
+      (AlgebraicGeometry.Scheme.toLocallyRingedSpace $X).toRingedSpace.IsSheaf⟩).obj $E).obj $F)
 
 namespace AlgebraicGeometry
 
@@ -105,8 +98,7 @@ private theorem isClosed_singleton_of_ne_genericPoint (k : Type u) [Field k] {X 
       rw [genericPointsOne_eq_singleton X (IsCurve.topologicalKrullDim_eq_one (f := πX))]
       simpa using hx)
 
-/-- **A nonconstant morphism of curves over a field carries the generic point to the generic
-point.** -/
+/-- A nonconstant morphism of curves over a field carries the generic point to the generic point. -/
 theorem map_genericPoint_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
     (f : X ⟶ Y) (hnc : ¬ ∃ y : Y, ∀ x : X, f.base x = y) :
@@ -114,11 +106,11 @@ theorem map_genericPoint_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u
   by_contra hne
   have hclosed : IsClosed ({f.base (genericPoint (X : Type u))} : Set Y) :=
     isClosed_singleton_of_ne_genericPoint k πY hne
-  refine hnc ⟨f.base (genericPoint (X : Type u)), fun z => ?_⟩
+  refine hnc ⟨f.base (genericPoint (X : Type u)), fun z ↦ ?_⟩
   exact Set.mem_singleton_iff.mp
     (((genericPoint_specializes z).map f.continuous).mem_closed hclosed rfl)
 
-/-- **A nonconstant morphism of curves over a field is dominant.** -/
+/-- A nonconstant morphism of curves over a field is dominant. -/
 theorem isDominant_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
     (f : X ⟶ Y) (hnc : ¬ ∃ y : Y, ∀ x : X, f.base x = y) : IsDominant f := by
@@ -129,22 +121,22 @@ theorem isDominant_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
   exact ⟨dense_iff_closure_eq.mpr (Set.eq_univ_of_subset (closure_mono hsub)
     (genericPoint_closure (α := (Y : Type u))))⟩
 
-/-- **The fibre of a nonconstant morphism of proper curves over the generic point of the target
-is the generic point of the source.** -/
+/-- The fiber of a nonconstant morphism of proper curves over the generic point of the target is the
+generic point of the source. -/
 theorem preimage_genericPoint_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
     [IsProper πX] [IsProper πY] (f : X ⟶ Y) (hf : f ≫ πY = πX)
     (hnc : ¬ ∃ y : Y, ∀ x : X, f.base x = y) :
     f.base ⁻¹' ({genericPoint (Y : Type u)} : Set Y) = {genericPoint (X : Type u)} := by
   have : IsProper f := isProper_of_comp_eq hf
-  refine Set.Subset.antisymm (fun z hz => ?_) ?_
+  refine Set.Subset.antisymm (fun z hz ↦ ?_) ?_
   · by_contra hzne
     have hzclosed : IsClosed ({z} : Set X) := isClosed_singleton_of_ne_genericPoint k πX hzne
     have himage : IsClosed ({genericPoint (Y : Type u)} : Set Y) := by
       have h := f.isClosedMap _ hzclosed
       rwa [Set.image_singleton, Set.mem_singleton_iff.mp hz] at h
     have hone : topologicalKrullDim (closure ({genericPoint (Y : Type u)} : Set Y)) = 1 :=
-      (mem_genericPointsOne_iff.mp (genericPoint_self_mem_genericPointsOne Y
+      (mem_genericPointsOne_iff.mp (genericPoint_mem_genericPointsOne Y
         (IsCurve.topologicalKrullDim_eq_one (f := πY)))).2
     rw [himage.closure_eq] at hone
     have hzero : topologicalKrullDim ({genericPoint (Y : Type u)} : Set Y) ≤ 0 :=
@@ -153,7 +145,7 @@ theorem preimage_genericPoint_of_not_constant (k : Type u) [Field k] {X Y : Sche
     norm_num at hzero
   · simpa using map_genericPoint_of_not_constant k πX πY f hnc
 
-/-- **A nonconstant morphism of proper curves over a field is finite.** -/
+/-- A nonconstant morphism of proper curves over a field is finite. -/
 theorem isFinite_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k)) [IsCurve k πX] [IsCurve k πY]
     [IsProper πX] [IsProper πY] (f : X ⟶ Y) (hf : f ≫ πY = πX)
@@ -168,8 +160,8 @@ theorem isFinite_of_not_constant (k : Type u) [Field k] {X Y : Scheme.{u}}
 
 /-! ### The rank of `f_*𝒪_X` at the generic point -/
 
-/-- **At a point whose local ring is a field the fibre rank is the dimension of the stalk** over
-that local ring. -/
+/-- Let `F` be a module on a scheme `Z` and let `z` be a point whose local ring is a field. The rank
+of the fiber of `F` at `z` is the dimension of the stalk of `F` at `z` over the local ring. -/
 theorem fiberRank_eq_finrank_stalk_of_isField {Z : Scheme.{u}} (F : Z.Modules) (z : Z)
     (h : IsField (Z.presheaf.stalk z)) :
     let : Module (Z.presheaf.stalk z) (TopCat.Presheaf.stalk (C := Ab.{u}) F.val.presheaf z) :=
@@ -215,8 +207,9 @@ private theorem finrank_compHom_transport {Z W : Scheme.{u}} (g : Z ⟶ W) (z : 
   cases h
   rfl
 
-/-- **The degree `[R(X) : R(Y)]` is the dimension of the stalk at the generic point of the source
-over the stalk at its image.** -/
+/-- Let `g : Z ⟶ W` be a dominant morphism locally of finite type of integral schemes that maps the
+generic point of `Z` to the generic point of `W`. The dimension of the stalk of `𝒪_Z` at the generic
+point over the stalk of `𝒪_W` at its image is the degree `[R(Z) : R(W)]`. -/
 theorem finrank_stalk_genericPoint_eq_degreeOver {Z W : Scheme.{u}} (g : Z ⟶ W)
     [IsIntegral Z] [IsIntegral W] [LocallyOfFiniteType g] [IsDominant g]
     (hgen : g.base (genericPoint (Z : Type u)) = genericPoint (W : Type u)) :
@@ -230,9 +223,72 @@ theorem finrank_stalk_genericPoint_eq_degreeOver {Z W : Scheme.{u}} (g : Z ⟶ W
   rw [degreeOver_eq_finrank g rfl]
   exact finrank_compHom_transport g (genericPoint (Z : Type u)) hgen
 
-/-- **The rank of `f_*𝒪_X` at the generic point of `Y` is the degree `[R(X) : R(Y)]`** for a
-finite dominant morphism `f : X ⟶ Y` of integral schemes whose fibre over the generic point of
-`Y` is the generic point of `X`. -/
+/-- The stalk of the module `𝒪_X` at `x` and the local ring of `X` at `x` have the same dimension
+over the local ring at the image of `x`. -/
+private theorem finrank_stalk_unit_eq_finrank_stalk {X Y : Scheme.{u}} (f : X ⟶ Y) (x : X) :
+    let : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u})
+        (SheafOfModules.unit X.ringCatSheaf).val.presheaf x) :=
+      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+        (R := X.presheaf) (SheafOfModules.unit X.ringCatSheaf).val x
+    let : Module (Y.presheaf.stalk (f.base x)) (TopCat.Presheaf.stalk (C := Ab.{u})
+        (SheafOfModules.unit X.ringCatSheaf).val.presheaf x) :=
+      Module.compHom _ (f.stalkMap x).hom
+    let : Module (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
+      Module.compHom _ (f.stalkMap x).hom
+    Module.finrank (Y.presheaf.stalk (f.base x)) (TopCat.Presheaf.stalk (C := Ab.{u})
+        (SheafOfModules.unit X.ringCatSheaf).val.presheaf x) =
+      Module.finrank (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) := by
+  intro _ _ _
+  let : Module (X.presheaf.stalk x) ((DCAG.Divisors.structureModule X).presheaf.stalk x) :=
+    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+      (R := X.presheaf) (DCAG.Divisors.structureModule X).val x
+  let : Module (Y.presheaf.stalk (f.base x))
+      ((DCAG.Divisors.structureModule X).presheaf.stalk x) :=
+    Module.compHom _ (f.stalkMap x).hom
+  let e := (DCAG.Divisors.unitStalkLinearEquiv (X := X) x).symm
+  exact LinearEquiv.finrank_eq
+    { toFun := e
+      map_add' := e.map_add
+      map_smul' := fun a m ↦ e.map_smul ((f.stalkMap x).hom a) m
+      invFun := e.symm
+      left_inv := e.left_inv
+      right_inv := e.right_inv }
+
+/-- Let `f : X ⟶ Y` be finite with `x` the only point over `f(x)`, and let the local ring at `f(x)`
+be a field. Then the rank of `f_*𝒪_X` at `f(x)` is the dimension of the local ring at `x` over the
+local ring at `f(x)`. -/
+private theorem fiberRank_pushforward_unit_eq_finrank_stalk {X Y : Scheme.{u}} (f : X ⟶ Y)
+    [IsFinite f] (x : X) (hx : f.base ⁻¹' ({f.base x} : Set Y) = {x})
+    (hY : IsField (Y.presheaf.stalk (f.base x))) :
+    let : Module (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) :=
+      Module.compHom _ (f.stalkMap x).hom
+    Scheme.Modules.fiberRank
+        ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) (f.base x) =
+      Module.finrank (Y.presheaf.stalk (f.base x)) (X.presheaf.stalk x) := by
+  intro _
+  let : Module (X.presheaf.stalk x) (TopCat.Presheaf.stalk (C := Ab.{u})
+      (SheafOfModules.unit X.ringCatSheaf).val.presheaf x) :=
+    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+      (R := X.presheaf) (SheafOfModules.unit X.ringCatSheaf).val x
+  let : Module (Y.presheaf.stalk (f.base x)) (TopCat.Presheaf.stalk (C := Ab.{u})
+      (SheafOfModules.unit X.ringCatSheaf).val.presheaf x) :=
+    Module.compHom _ (f.stalkMap x).hom
+  let : Module (Y.presheaf.stalk (f.base x)) (TopCat.Presheaf.stalk (C := Ab.{u})
+      ((Scheme.Modules.pushforward f).obj
+        (SheafOfModules.unit X.ringCatSheaf)).val.presheaf (f.base x)) :=
+    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
+      (R := Y.presheaf)
+      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)).val (f.base x)
+  obtain ⟨e⟩ := AlgebraicGeometry.stalk_isomorphic_pushforward_of_finite_singleton_fiber f x hx
+    (SheafOfModules.unit X.ringCatSheaf)
+  have h := fiberRank_eq_finrank_stalk_of_isField
+    ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) (f.base x) hY
+  exact h.trans ((LinearEquiv.finrank_eq e.toLinearEquiv).symm.trans
+    (finrank_stalk_unit_eq_finrank_stalk f x))
+
+/-- The rank of `f_*𝒪_X` at the generic point of `Y` is the degree `[R(X) : R(Y)]` for a finite
+dominant morphism `f : X ⟶ Y` of integral schemes whose fiber over the generic point of `Y` is the
+generic point of `X`. -/
 theorem fiberRank_pushforward_unit_genericPoint_eq_degreeOver_of_isFinite {X Y : Scheme.{u}}
     [IsIntegral X] [IsIntegral Y] (f : X ⟶ Y) [IsFinite f] [LocallyOfFiniteType f]
     [IsDominant f] (hgen : f.base (genericPoint (X : Type u)) = genericPoint (Y : Type u))
@@ -240,75 +296,16 @@ theorem fiberRank_pushforward_unit_genericPoint_eq_degreeOver_of_isFinite {X Y :
     Scheme.Modules.fiberRank
         ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))
         (genericPoint (Y : Type u)) = degreeOver f := by
-  have hfiber : f.base ⁻¹' ({f.base (genericPoint (X : Type u))} : Set Y) =
-      {genericPoint (X : Type u)} := by
-    rwa [hgen]
-  let : Module (X.presheaf.stalk (genericPoint (X : Type u)))
-      (TopCat.Presheaf.stalk (C := Ab.{u})
-        (SheafOfModules.unit X.ringCatSheaf).val.presheaf (genericPoint (X : Type u))) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := X.presheaf) (SheafOfModules.unit X.ringCatSheaf).val (genericPoint (X : Type u))
-  let : Module (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-      (TopCat.Presheaf.stalk (C := Ab.{u})
-        (SheafOfModules.unit X.ringCatSheaf).val.presheaf (genericPoint (X : Type u))) :=
-    Module.compHom _ (f.stalkMap (genericPoint (X : Type u))).hom
-  let : Module (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-      (X.presheaf.stalk (genericPoint (X : Type u))) :=
-    Module.compHom _ (f.stalkMap (genericPoint (X : Type u))).hom
-  let : Module (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-      (TopCat.Presheaf.stalk (C := Ab.{u})
-        ((Scheme.Modules.pushforward f).obj
-          (SheafOfModules.unit X.ringCatSheaf)).val.presheaf
-        (f.base (genericPoint (X : Type u)))) :=
-    PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (R := Y.presheaf)
-      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)).val
-      (f.base (genericPoint (X : Type u)))
-  have hfieldY : IsField (Y.presheaf.stalk (f.base (genericPoint (X : Type u)))) := by
+  have hY : IsField (Y.presheaf.stalk (f.base (genericPoint (X : Type u)))) := by
     rw [hgen]
-    exact isField_stalk_genericPoint Y
-  obtain ⟨e05⟩ :=
-    AlgebraicGeometry.stalk_isomorphic_pushforward_of_finite_singleton_fiber f
-      (genericPoint (X : Type u)) hfiber (SheafOfModules.unit X.ringCatSheaf)
-  have h1 := fiberRank_eq_finrank_stalk_of_isField
-    ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))
-    (f.base (genericPoint (X : Type u))) hfieldY
-  have h2 : Module.finrank (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-        (TopCat.Presheaf.stalk (C := Ab.{u})
-          (SheafOfModules.unit X.ringCatSheaf).val.presheaf (genericPoint (X : Type u))) =
-      Module.finrank (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-        (TopCat.Presheaf.stalk (C := Ab.{u})
-          ((Scheme.Modules.pushforward f).obj
-            (SheafOfModules.unit X.ringCatSheaf)).val.presheaf
-          (f.base (genericPoint (X : Type u)))) :=
-    LinearEquiv.finrank_eq e05.toLinearEquiv
-  have h3 : Module.finrank (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-        (TopCat.Presheaf.stalk (C := Ab.{u})
-          (SheafOfModules.unit X.ringCatSheaf).val.presheaf (genericPoint (X : Type u))) =
-      Module.finrank (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-        (X.presheaf.stalk (genericPoint (X : Type u))) := by
-    let : Module (X.presheaf.stalk (genericPoint (X : Type u)))
-        ((DCAG.Divisors.structureModule X).presheaf.stalk (genericPoint (X : Type u))) :=
-      PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-        (R := X.presheaf) (DCAG.Divisors.structureModule X).val (genericPoint (X : Type u))
-    let : Module (Y.presheaf.stalk (f.base (genericPoint (X : Type u))))
-        ((DCAG.Divisors.structureModule X).presheaf.stalk (genericPoint (X : Type u))) :=
-      Module.compHom _ (f.stalkMap (genericPoint (X : Type u))).hom
-    refine LinearEquiv.finrank_eq ?_
-    let e := (DCAG.Divisors.unitStalkLinearEquiv (X := X) (genericPoint (X : Type u))).symm
-    exact
-      { toFun := e
-        map_add' := e.map_add
-        map_smul' := fun a m =>
-          e.map_smul ((f.stalkMap (genericPoint (X : Type u))).hom a) m
-        invFun := e.symm
-        left_inv := e.left_inv
-        right_inv := e.right_inv }
+    exact isField_stalk_of_closure_mem_irreducibleComponents Y _
+      (by simp [irreducibleComponents_eq_singleton])
   rw [← hgen]
-  exact h1.trans (h2.symm.trans (h3.trans (finrank_stalk_genericPoint_eq_degreeOver f hgen)))
+  exact (fiberRank_pushforward_unit_eq_finrank_stalk f _ (by rwa [hgen]) hY).trans
+    (finrank_stalk_genericPoint_eq_degreeOver f hgen)
 
-/-- **The rank of `f_*𝒪_X` at the generic point of `Y` is the degree `[R(X) : R(Y)]`** for a
-nonconstant morphism `f : X ⟶ Y` of proper curves over a field. -/
+/-- The rank of `f_*𝒪_X` at the generic point of `Y` is the degree `[R(X) : R(Y)]` for a nonconstant
+morphism `f : X ⟶ Y` of proper curves over a field. -/
 theorem fiberRank_pushforward_unit_genericPoint_eq_degreeOver (k : Type u) [Field k]
     {X Y : Scheme.{u}} (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k))
     [IsCurve k πX] [IsCurve k πY] [IsProper πX] [IsProper πY]
@@ -327,13 +324,69 @@ theorem fiberRank_pushforward_unit_genericPoint_eq_degreeOver (k : Type u) [Fiel
 
 /-! ### The degree formula -/
 
-/-- Let `k` be a field, let `f : X ⟶ Y` be a nonconstant morphism of proper curves over `k` and
-let `ℰ` be a finite locally free `𝒪_Y`-module of constant rank `n`. Then
+/-- For a finite morphism `f : X ⟶ Y` of schemes proper over a field and `ℰ` finite locally free,
+`χ(Y, ℰ ⊗ f_*𝒪_X) = χ(X, f^*ℰ)`. -/
+private theorem eulerCharacteristic_tensorSheaf_pushforward_unit (k : Type u) [Field k]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (πY : Y ⟶ Spec (.of k)) [IsProper πY]
+    [IsProper (f ≫ πY)] [IsLocallyNoetherian Y] (E : Y.Modules)
+    (hE : SheafOfModules.IsCoherent E)
+    (hQ : SheafOfModules.IsCoherent ((Scheme.Modules.pullback f).obj E))
+    (hP : SheafOfModules.IsCoherent
+      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)))
+    (hT : SheafOfModules.IsCoherent
+      (E ⊗ₘ[Y] ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)))) :
+    @eulerCharacteristic k _ Y πY _
+        (E ⊗ₘ[Y] ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))) hT =
+      eulerCharacteristic k (f ≫ πY) ((Scheme.Modules.pullback f).obj E) := by
+  have hUqc : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent := inferInstance
+  have hEqc : E.IsQuasicoherent := @_root_.SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ E hE
+  have hQqc : ((Scheme.Modules.pullback f).obj E).IsQuasicoherent :=
+    @_root_.SheafOfModules.isQuasicoherent_of_isCoherent _ _ _ _ hQ
+  have hPQ : SheafOfModules.IsCoherent
+      ((Scheme.Modules.pushforward f).obj ((Scheme.Modules.pullback f).obj E)) :=
+    DCAG.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite f _
+  have hPE := @SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace _ E hP hE
+  have e := DCAG.AlgebraicGeometry.ProjectionFormula.projectionFormulaIsoOfQuasicoherent f
+      (SheafOfModules.unit X.ringCatSheaf) E hUqc hEqc ≪≫
+    (Scheme.Modules.pushforward f).mapIso
+      (SheafOfModules.tensorSheafUnitLeftIso X.toRingedSpace ((Scheme.Modules.pullback f).obj E))
+  exact (eulerCharacteristic_tensorSheaf_comm k πY E _).trans
+    ((@eulerCharacteristic_eq_of_iso k _ Y πY _ _ _ hPE hPQ e).trans
+      (eulerCharacteristic_pushforward_of_isAffineHom k f πY _ hQ hPQ))
 
-`deg(f^*ℰ) = deg(X/Y)·deg(ℰ)`,
+/-- For a finite morphism `f : X ⟶ Y` to a proper curve over a field, `X` proper over the field, and
+`ℰ` finite locally free of constant rank `n`, `χ(X, f^*ℰ) = r · deg(ℰ) + n · χ(X, 𝒪_X)`, with `r`
+the rank of `f_*𝒪_X` at the generic point. -/
+private theorem eulerCharacteristic_pullback_eq (k : Type u) [Field k]
+    {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFinite f] (πY : Y ⟶ Spec (.of k)) [IsCurve k πY]
+    [IsProper πY] [IsProper (f ≫ πY)] (E : Y.Modules) (n : ℕ)
+    [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E n]
+    (hQ : SheafOfModules.IsCoherent ((Scheme.Modules.pullback f).obj E))
+    (hOX : SheafOfModules.IsCoherent (SheafOfModules.unit X.ringCatSheaf)) :
+    eulerCharacteristic k (f ≫ πY) ((Scheme.Modules.pullback f).obj E) =
+      (Scheme.Modules.fiberRank
+          ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))
+          (genericPoint (Y : Type u)) : ℤ) *
+          curveDegree k πY (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := πY))) E n +
+        (n : ℤ) * eulerCharacteristic k (f ≫ πY) (SheafOfModules.unit X.ringCatSheaf) := by
+  have : IsLocallyNoetherian Y :=
+    LocallyOfFiniteType.isLocallyNoetherian πY
+  have hE : SheafOfModules.IsCoherent E :=
+    DCAG.AlgebraicGeometry.CurveEulerBridge.isCoherent_of_isFiniteLocallyFreeOfRank k πY E n
+  have hP : SheafOfModules.IsCoherent
+      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) :=
+    DCAG.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite f _
+  have : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent := inferInstance
+  obtain ⟨hT, h⟩ :=
+    exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add
+      k πY E n
+      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))
+  rw [← eulerCharacteristic_tensorSheaf_pushforward_unit k f πY E hE hQ hP hT, h,
+    eulerCharacteristic_pushforward_of_isAffineHom k f πY _ hOX hP]
 
-where `deg(X/Y) = [R(X) : R(Y)]` is `AlgebraicGeometry.degreeOver` ([Stacks, Tag 02NY]) and `deg`
-is `AlgebraicGeometry.curveDegree` ([Stacks, Tag 0AYR]). -/
+/-- **[Stacks, Tag 0AYZ]** Let `f : X ⟶ Y` be a nonconstant morphism of proper curves over a field
+`k`, and let `ℰ` be a finite locally free `𝒪_Y`-module of constant rank `n`. Then `deg(f^*ℰ) =
+deg(X/Y) · deg(ℰ)`. -/
 @[stacks 0AYZ]
 theorem curveDegree_pullback_eq_degreeOver_mul (k : Type u) [Field k] {X Y : Scheme.{u}}
     (πX : X ⟶ Spec (.of k)) (πY : Y ⟶ Spec (.of k))
@@ -347,75 +400,14 @@ theorem curveDegree_pullback_eq_degreeOver_mul (k : Type u) [Field k] {X Y : Sch
         curveDegree k πY (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := πY))) E n := by
   subst hf
   have : IsFinite f := isFinite_of_not_constant k (f ≫ πY) πY f rfl hnc
-  have : IsLocallyNoetherian Y :=
-    DCAG.AlgebraicGeometry.CurveEulerBridge.isLocallyNoetherian_of_isProper_over_field k πY
-  let : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
-      ((Scheme.Modules.pullback f).obj E) n := isFiniteLocallyFreeOfRank_pullback f E n
+  have := isFiniteLocallyFreeOfRank_pullback f E n
   have hOX : SheafOfModules.IsCoherent (SheafOfModules.unit X.ringCatSheaf) :=
     DCAG.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k (f ≫ πY)
-  have hOY : SheafOfModules.IsCoherent (SheafOfModules.unit Y.ringCatSheaf) :=
-    DCAG.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k πY
-  have hE : SheafOfModules.IsCoherent E :=
-    DCAG.AlgebraicGeometry.CurveEulerBridge.isCoherent_of_isFiniteLocallyFreeOfRank k πY E n
   have hQ : SheafOfModules.IsCoherent ((Scheme.Modules.pullback f).obj E) :=
     DCAG.AlgebraicGeometry.CurveEulerBridge.isCoherent_of_isFiniteLocallyFreeOfRank k (f ≫ πY)
       ((Scheme.Modules.pullback f).obj E) n
-  have hP : SheafOfModules.IsCoherent
-      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) :=
-    @DCAG.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite
-      X Y f _ _ _ hOX
-  have hPQ : SheafOfModules.IsCoherent
-      ((Scheme.Modules.pushforward f).obj ((Scheme.Modules.pullback f).obj E)) :=
-    @DCAG.AlgebraicGeometry.FiniteDirectImageCoherent.isCoherent_pushforward_of_isFinite
-      X Y f _ _ _ hQ
-  have hUqc : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent := inferInstance
-  have hEqc : E.IsQuasicoherent := @_root_.isQuasicoherent_of_isCoherent _ _ _ E hE
-  have hQqc : ((Scheme.Modules.pullback f).obj E).IsQuasicoherent :=
-    @_root_.isQuasicoherent_of_isCoherent _ _ _ _ hQ
-  obtain ⟨hT, hAYV⟩ :=
-    @exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_finiteDimensional
-      k _ Y πY _ _ E n _
-      (fun G _ _ _ _ hG m =>
-        forall_finiteDimensional_cohomologyOverField_of_isProper k πY G hG m)
-      (fun m => forall_finiteDimensional_cohomologyOverField_of_isProper k πY _ hOY m)
-      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) hP
-  have hproj : ((((DCAG.SheafOfModules.Tensor.sheafTensor
-        ⟨Y.toRingedSpace.presheaf, Y.toRingedSpace.IsSheaf⟩).obj
-          ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))).obj E) :
-          Y.Modules) ≅
-      (Scheme.Modules.pushforward f).obj ((Scheme.Modules.pullback f).obj E) :=
-    DCAG.AlgebraicGeometry.ProjectionFormula.projectionFormulaIsoOfQuasicoherent f
-        (SheafOfModules.unit X.ringCatSheaf) E hUqc hEqc ≪≫
-      (Scheme.Modules.pushforward f).mapIso
-        (SheafOfModules.tensorSheafUnitLeftIso X.toRingedSpace
-          ((Scheme.Modules.pullback f).obj E))
-  have hPEcoh : SheafOfModules.IsCoherent (((DCAG.SheafOfModules.Tensor.sheafTensor
-      ⟨Y.toRingedSpace.presheaf, Y.toRingedSpace.IsSheaf⟩).obj
-        ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))).obj E) :=
-    @SheafOfModules.tensorSheaf_isCoherent Y.toRingedSpace _ E hP hE
-  have htens : @eulerCharacteristic k _ Y πY _
-        (((DCAG.SheafOfModules.Tensor.sheafTensor
-          ⟨Y.toRingedSpace.presheaf, Y.toRingedSpace.IsSheaf⟩).obj E).obj
-            ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf))) hT =
-      @eulerCharacteristic k _ X (f ≫ πY) _ ((Scheme.Modules.pullback f).obj E) hQ := by
-    have h1 := @eulerCharacteristic_tensorSheaf_comm k _ Y πY _ E
-      ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) hE hP
-    have h2 := @eulerCharacteristic_eq_of_iso k _ Y πY _ _ _ hPEcoh hPQ hproj
-    have h3 := @eulerCharacteristic_pushforward_of_isAffineHom k _ X Y f _ πY _ _
-      ((Scheme.Modules.pullback f).obj E) hQqc hQ hPQ
-    exact h1.trans (h2.trans h3)
-  have hbase : @eulerCharacteristic k _ Y πY _
-        ((Scheme.Modules.pushforward f).obj (SheafOfModules.unit X.ringCatSheaf)) hP =
-      @eulerCharacteristic k _ X (f ≫ πY) _ (SheafOfModules.unit X.ringCatSheaf) hOX :=
-    @eulerCharacteristic_pushforward_of_isAffineHom k _ X Y f _ πY _ _
-      (SheafOfModules.unit X.ringCatSheaf) hUqc hOX hP
-  rw [@curveDegree_eq_eulerCharacteristic_sub k _ X (f ≫ πY) _
-    (le_of_eq (IsCurve.topologicalKrullDim_eq_one (f := (f ≫ πY))))
-    ((Scheme.Modules.pullback f).obj E) n _ hQ hOX,
-    ← htens, hAYV, hbase,
+  rw [curveDegree_eq_eulerCharacteristic_sub, eulerCharacteristic_pullback_eq k f πY E n hQ hOX,
     fiberRank_pushforward_unit_genericPoint_eq_degreeOver k (f ≫ πY) πY f rfl hnc]
   ring
 
 end AlgebraicGeometry
-
-end

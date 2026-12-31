@@ -2,22 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Ideal/FinitePrimeAvoidance.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Ideal.Operations
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Prime avoidance in element form
-
-An ideal contained in none of finitely many prime ideals has an element lying outside all of
-them. This is the contrapositive, in element form, of `Ideal.subset_union_prime_finite`.
+# Prime avoidance for elements
 
 ## Main results
 
-* `exists_mem_forall_notMem_of_forall_not_le`: prime avoidance in element form.
+* `exists_mem_forall_notMem_of_forall_not_le`: an ideal that is contained in none of finitely many
+  primes has an element outside all of them.
 -/
 
 @[expose] public section
@@ -28,9 +26,8 @@ of a family `s` has an element lying outside every member of `s`. -/
 theorem exists_mem_forall_notMem_of_forall_not_le {R : Type*} [CommRing R]
     {s : Set (Ideal R)} (hs : s.Finite) (hp : ∀ q ∈ s, q.IsPrime) {I : Ideal R}
     (h : ∀ q ∈ s, ¬I ≤ q) : ∃ x ∈ I, ∀ q ∈ s, x ∉ q := by
-  by_contra! H
-  obtain ⟨q, hq, hle⟩ := (Ideal.subset_union_prime_finite hs (f := fun q : Ideal R => q) I I
-    fun q hq _ _ => hp q hq).mp fun x hx => by simpa using H x hx
+  by_contra H
+  push Not at H
+  obtain ⟨q, hq, hle⟩ := (Ideal.subset_union_prime_finite hs (f := fun q : Ideal R ↦ q) I I
+    fun q hq _ _ ↦ hp q hq).mp fun x hx ↦ by simpa using H x hx
   exact h q hq hle
-
-end

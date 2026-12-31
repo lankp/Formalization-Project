@@ -2,68 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyRegular/PurelyInseparableCriterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
-import Mathlib.Algebra.Algebra.Subalgebra.Lattice
-import Mathlib.Algebra.Algebra.Tower
-import Mathlib.Algebra.Order.Floor.Extended
-import Mathlib.Algebra.Order.Interval.Basic
-import Mathlib.Algebra.Order.Ring.Nat
-import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-import Mathlib.Analysis.SpecialFunctions.Bernstein
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-import Mathlib.Combinatorics.Enumerative.DyckWord
-import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-import Mathlib.Data.NNRat.Floor
-import Mathlib.Data.Nat.Choose.Multinomial
-import Mathlib.Order.SuccPred.Nat
-import Mathlib.Geometry.Euclidean.Altitude
-import Mathlib.NumberTheory.Chebyshev
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.Height.Projectivization
-import Mathlib.NumberTheory.LucasLehmer
-import Mathlib.NumberTheory.SelbergSieve
-import Mathlib.RingTheory.Radical.NatInt
-import Mathlib.Tactic.Abel
-import Mathlib.Tactic.Echelon.Zsqrtd
-import Mathlib.Tactic.NormNum.Irrational
-import Mathlib.Tactic.NormNum.IsCoprime
-import Mathlib.Tactic.NormNum.IsSquare
-import Mathlib.Tactic.NormNum.LegendreSymbol
-import Mathlib.Tactic.NormNum.ModEq
-import Mathlib.Tactic.NormNum.NatFib
-import Mathlib.Tactic.NormNum.NatLog
-import Mathlib.Tactic.NormNum.NatSqrt
-import Mathlib.Tactic.NormNum.Ordinal
-import Mathlib.Tactic.NormNum.Parity
-import Mathlib.Tactic.NormNum.Prime
-import Mathlib.Tactic.NormNum.RealSqrt
-import Mathlib.Topology.Sheaves.Init
-import Preliminaries.Tags.StacksAttribute
-import Mathlib.RingTheory.RingHom.Etale
-import Preliminaries.CommutativeAlgebra.TensorProduct.IsBaseChangeSpan
 public import Mathlib
-public import Mathlib.Algebra.Algebra.ZMod
-public import Mathlib.FieldTheory.PerfectClosure
-public import Mathlib.FieldTheory.PurelyInseparable.Basic
-public import Mathlib.RingTheory.Kaehler.JacobiZariski
-public import Mathlib.RingTheory.RegularLocalRing.Defs
-public import Preliminaries.MoreOnAlgebra.KaehlerDifferential.CartierEquality
 public import Preliminaries.CommutativeAlgebra.Flat.RegularSequence
-public import Preliminaries.CommutativeAlgebra.FormallySmooth.Field
-public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs
 public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.FieldExtension
 public import Preliminaries.CommutativeAlgebra.NaiveCotangent.H1
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.MoreOnAlgebra.KaehlerDifferential.CartierEquality
 import Preliminaries.CommutativeAlgebra.Cotangent.H1BaseChange
-
-@[expose] public section
+import Preliminaries.CommutativeAlgebra.Etale.Basic.FirstProperties
 
 /-!
 # Geometric regularity over an imperfect base field
@@ -89,17 +41,19 @@ corresponding localized polynomial ring, with regular closed fibre.
   impliziert*][Faltings-einfacher]
 -/
 
+@[expose] public section
+
 /-! ### Characterizations of geometric regularity -/
 
 section
-
-set_option maxRecDepth 4096
 
 open scoped TensorProduct
 open Algebra KaehlerDifferential TensorProduct
 
 universe u v w
 
+/-- If `A ⊗[k] L` is regular for every finite extension `L` of `k` in `k^{1/p}`, then `A` is
+regular. -/
 private lemma isRegularLocalRing_of_first_root_baseChange
     (p : ℕ) [Fact p.Prime] (k : Type u) (A : Type v)
     [Field k] [CharP k p] [CommRing A] [Algebra k A] [IsLocalRing A]
@@ -119,6 +73,8 @@ private lemma isRegularLocalRing_of_first_root_baseChange
       (Algebra.TensorProduct.rid k k A)).toRingEquiv
   exact IsRegularLocalRing.of_isRegularRing_of_isLocalRing A
 
+/-- For a map from an exact sequence `0 → U → V → W` to a sequence `0 → U' → V' → W` that is the
+identity on `W`, the map `U → U'` is injective if and only if `V → V'` is. -/
 private lemma injective_iff_of_exact_commutative_square
     {R U V U' V' W : Type*} [Ring R]
     [AddCommGroup U] [Module R U] [AddCommGroup V] [Module R V]
@@ -142,56 +98,82 @@ private lemma injective_iff_of_exact_commutative_square
   · exact fun hg x y hxy ↦ hi (hg ((DFunLike.congr_fun hs x).trans
       ((congrArg j hxy).trans (DFunLike.congr_fun hs y).symm)))
 
+section Square
+
+variable (R S A T B : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing T] [CommRing B]
+  [Algebra R S] [Algebra R A] [Algebra R T] [Algebra R B]
+  [Algebra S A] [Algebra S T] [Algebra S B] [Algebra A B] [Algebra T B]
+  [IsScalarTower R S A] [IsScalarTower R S T] [IsScalarTower R A B]
+  [IsScalarTower S A B] [IsScalarTower S T B]
+
+/-- The map on polynomials that defines `H1Cotangent.δ` is natural in `S → T`. -/
+private lemma δAux_defaultHom (z : MvPolynomial T S) :
+    Generators.H1Cotangent.δAux R (Generators.self A B)
+        ((Generators.defaultHom (Generators.self S T) (Generators.self A B)).toAlgHom z) =
+      (mapBaseChange R S A).baseChange B
+        ((AlgebraTensorModule.cancelBaseChange S A B B Ω[S⁄R]).symm
+          (TensorProduct.map (IsScalarTower.toAlgHom S T B).toLinearMap LinearMap.id
+            (Generators.H1Cotangent.δAux R (Generators.self S T) z))) := by
+  induction z using MvPolynomial.induction_on with
+  | C r =>
+    simp [Generators.H1Cotangent.δAux_C]
+  | add z w hz hw => simp only [map_add, hz, hw]
+  | mul_X z i hz =>
+    simp only [map_mul, Generators.H1Cotangent.δAux_mul, hz, Generators.Hom.toAlgHom_X,
+      Generators.defaultHom_val, Function.comp_apply, Generators.self_val, id_eq,
+      Generators.self_σ, Generators.H1Cotangent.δAux_X, smul_zero, zero_add]
+    generalize Generators.H1Cotangent.δAux R (Generators.self S T) z = y
+    induction y with
+    | add y y' hy hy' => simp only [smul_add, map_add, hy, hy']
+    | tmul t ω =>
+      rw [← @IsScalarTower.algebraMap_smul (Generators.self S T).Ring T, smul_tmul',
+        ← @IsScalarTower.algebraMap_smul (Generators.self A B).Ring B]
+      simp [smul_tmul', Algebra.smul_def]
+
+/-- For a commutative square `S → A → B`, `S → T → B` of `R`-algebras, the maps
+`H₁(L_{T/S}) → T ⊗ Ω[S⁄R]` and `H₁(L_{B/A}) → B ⊗ Ω[A⁄R]` commute with the base changes. -/
+private lemma h1Cotangent_delta_naturality_square (x : H1Cotangent S T) :
+    H1Cotangent.δ R A B (H1Cotangent.map S A T B x) =
+      ((mapBaseChange R S A).baseChange B)
+        ((AlgebraTensorModule.cancelBaseChange S A B B Ω[S⁄R]).symm
+          (TensorProduct.map (IsScalarTower.toAlgHom S T B).toLinearMap LinearMap.id
+            (H1Cotangent.δ R S T x))) := by
+  obtain ⟨x, hx⟩ := x
+  obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
+  exact (Generators.H1Cotangent.δ_eq_δAux _ _ _ _).trans ((δAux_defaultHom R S A T B y.val).trans
+    (congrArg (fun y ↦ (mapBaseChange R S A).baseChange B
+      ((AlgebraTensorModule.cancelBaseChange S A B B Ω[S⁄R]).symm
+        (TensorProduct.map (IsScalarTower.toAlgHom S T B).toLinearMap LinearMap.id y)))
+      (Generators.H1Cotangent.δ_eq_δAux _ _ _ _).symm))
+
+end Square
+
 section Naturality
+
 variable (R S A T : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing T]
   [Algebra R S] [Algebra R A] [Algebra R T] [Algebra S A] [Algebra S T] [Algebra A T]
   [IsScalarTower R S A] [IsScalarTower R S T] [IsScalarTower R A T]
   [IsScalarTower S A T]
 
-set_option backward.isDefEq.respectTransparency false in
+/-- For `R → S → A → T`, the map `H₁(L_{T/S}) → T ⊗ Ω[S⁄R]` commutes with the passage from `S` to
+`A`. -/
 private lemma h1Cotangent_delta_naturality (x : H1Cotangent S T) :
     H1Cotangent.δ R A T (H1Cotangent.map S A T T x) =
       ((mapBaseChange R S A).baseChange T)
         ((AlgebraTensorModule.cancelBaseChange S A T T Ω[S⁄R]).symm
           (H1Cotangent.δ R S T x)) := by
-  let P := Generators.self S T
-  let Q := Generators.self A T
-  let f : Generators.Hom P Q := Generators.defaultHom P Q
-  have hf : ∀ z : MvPolynomial T S,
-      f.toAlgHom z = MvPolynomial.map (algebraMap S A) z := by
-    intro z
-    have he : f.toAlgHom.toRingHom = MvPolynomial.map (algebraMap S A) := by
-      ext i <;> simp [f, P, Q, Generators.defaultHom, Generators.self,
-        Generators.σ]
-    exact DFunLike.congr_fun he z
-  let g := ((mapBaseChange R S A).baseChange T).comp
-    (AlgebraTensorModule.cancelBaseChange S A T T Ω[S⁄R]).symm.toLinearMap
-  have haux : ∀ z : MvPolynomial T S,
-      Generators.H1Cotangent.δAux R Q (f.toAlgHom z) =
-        g (Generators.H1Cotangent.δAux R P z) := by
-    intro z
-    rw [hf]
-    induction z using MvPolynomial.induction_on' with
-    | monomial n s =>
-      simp [MvPolynomial.map_monomial, Generators.H1Cotangent.δAux_monomial,
-        g, P, Q]
-    | add z w hz hw => simp only [RingHom.map_add, LinearMap.map_add, hz, hw]
-  obtain ⟨x, hx⟩ := x
-  obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ Q (Generators.self R A)
-    (Extension.H1Cotangent.map f.toExtensionHom ⟨Extension.Cotangent.mk y, hx⟩) =
-      g (Generators.H1Cotangent.δ P (Generators.self R S) ⟨Extension.Cotangent.mk y, hx⟩)
-  change Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
-  simp only [LinearMap.domRestrict_apply, Extension.Cotangent.map_mk,
-    Generators.H1Cotangent.δ_eq_δAux]
-  exact haux y.val
+  have h : (IsScalarTower.toAlgHom S T T).toLinearMap = LinearMap.id := rfl
+  rw [h1Cotangent_delta_naturality_square, h, TensorProduct.map_id, LinearMap.id_apply]
 
+/-- If `H₁(L_{T/R}) = 0`, then `H₁(L_{T/S}) → T ⊗ Ω[S⁄R]` is injective. -/
 private lemma h1Cotangent_delta_injective [Subsingleton (H1Cotangent R T)] :
     Function.Injective (H1Cotangent.δ R S T) := by
   refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun x hx ↦ ?_)
   obtain ⟨z, rfl⟩ := (H1Cotangent.exact_map_δ R S T x).mp hx
   rw [Subsingleton.elim z 0, map_zero]
 
+/-- If `H₁(L_{T/R}) = 0`, then `H₁(L_{T/S}) → H₁(L_{T/A})` is injective if and only if
+`T ⊗ Ω[S⁄R] → T ⊗ Ω[A⁄R]` is. -/
 private lemma h1Cotangent_map_injective_iff_baseChange_mapBaseChange
     [Subsingleton (H1Cotangent R T)] :
     Function.Injective (H1Cotangent.map S A T T) ↔
@@ -216,6 +198,7 @@ private lemma h1Cotangent_map_injective_iff_baseChange_mapBaseChange
 
 end Naturality
 
+/-- For an extension `T` of a perfect field `R`, `H₁(L_{T/R}) = 0`. -/
 private lemma subsingleton_h1Cotangent_of_perfectField
     (R T : Type*) [Field R] [PerfectField R] [Field T] [Algebra R T] :
     Subsingleton (H1Cotangent R T) := by
@@ -226,6 +209,8 @@ private lemma subsingleton_h1Cotangent_of_perfectField
   exact
     ((Algebra.isSeparableExtension_of_charZero_and_tfae R T).2.out 1 5).mp hsep
 
+/-- Over a perfect field `R` and for a field `T`, the map `H₁(L_{T/S}) → H₁(L_{T/A})` is injective
+if and only if `T ⊗ Ω[S⁄R] → T ⊗ Ω[A⁄R]` is. -/
 private lemma h1Cotangent_map_injective_iff_of_perfectField
     (R S A T : Type*) [Field R] [PerfectField R] [CommRing S] [CommRing A] [Field T]
     [Algebra R S] [Algebra R A] [Algebra R T] [Algebra S A] [Algebra S T] [Algebra A T]
@@ -262,6 +247,7 @@ lemma isLocalRing_tensorProduct_of_isPurelyInseparable
   isLocalRing_of_isIntegral_of_injective_comap A _
     (PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable k L A).injective
 
+/-- The base change along a purely inseparable field extension has the same Krull dimension. -/
 private lemma ringKrullDim_tensorProduct_of_isPurelyInseparable
     (k A L : Type*) [Field k] [CommRing A] [Field L]
     [Algebra k A] [Algebra k L] [IsPurelyInseparable k L] :
@@ -270,6 +256,7 @@ private lemma ringKrullDim_tensorProduct_of_isPurelyInseparable
     IsHomeomorph.topologicalKrullDim_eq _
       (PrimeSpectrum.isHomeomorph_comap_of_isPurelyInseparable k L A)
 
+/-- The dimension of the preimage of `p` is at most that of `p` and of the kernel together. -/
 private lemma finrank_comap_le
     {F V W : Type*} [DivisionRing F] [AddCommGroup V] [Module F V]
     [AddCommGroup W] [Module F W] (f : V →ₗ[F] W) (p : Submodule F W)
@@ -279,6 +266,8 @@ private lemma finrank_comap_le
   simpa only [← Module.finrank_eq_rank, Cardinal.lift_natCast, ← Nat.cast_add,
     Nat.cast_le] using h
 
+/-- Let `0 → C → V → W → X` and `C' → V' → W → X'` be exact, with `X → X'` compatible. If `dim C'`
+and the dimension of the kernel of `X → X'` add up to at most `dim C`, then `dim V' ≤ dim V`. -/
 private lemma finrank_le_of_exact_of_injective
     {F C V C' V' W X X' : Type*} [DivisionRing F]
     [AddCommGroup C] [Module F C] [AddCommGroup V] [Module F V]
@@ -308,8 +297,9 @@ private lemma finrank_le_of_exact_of_injective
   rw [← hdq'.linearMap_ker_eq, hid'.linearMap_ker_eq] at hd'
   have hi' := LinearMap.finrank_range_le i'
   have hiRank := LinearMap.finrank_range_of_inj hi
-  omega
+  lia
 
+/-- A bound on dimensions from a bound on an alternating sum. -/
 private lemma finrank_add_finrank_ker_le_of_index
     {F C C' X X' : Type*} [DivisionRing F]
     [AddCommGroup C] [Module F C] [AddCommGroup C'] [Module F C']
@@ -322,8 +312,11 @@ private lemma finrank_add_finrank_ker_le_of_index
   have : FiniteDimensional F C' := Module.Finite.of_submodule_quotient β.range
   have hβ := β.finrank_range_add_finrank_ker
   have hquot := Submodule.finrank_quotient_add_finrank β.range
-  omega
+  lia
 
+/-- A regular local algebra `A` over `k` is geometrically regular if the maximal ideal of `A ⊗[k] L`
+has at most as many generators as that of `A` for every finite purely inseparable extension `L` of
+`k`. -/
 private lemma geometricallyRegular_of_spanFinrank_tensorProduct_le
     (k : Type u) (A : Type v) [Field k] [CommRing A] [Algebra k A]
     [IsRegularLocalRing A]
@@ -349,11 +342,12 @@ private lemma geometricallyRegular_of_spanFinrank_tensorProduct_le
   have : IsRegularRing (A ⊗[k] L) := hiff.mp inferInstance
   exact IsRegularRing.of_ringEquiv (Algebra.TensorProduct.comm k A L).toRingEquiv
 
+/-- For the residue field `κ` of a local ring `A`, `H₁(L_{κ/A})` is the cotangent space of `A`. -/
 private noncomputable def h1CotangentResidueFieldEquiv
     (A : Type*) [CommRing A] [IsLocalRing A] :
     Algebra.H1Cotangent A (IsLocalRing.ResidueField A) ≃ₗ[IsLocalRing.ResidueField A]
       IsLocalRing.CotangentSpace A :=
-  ((h1Cotangent_equiv_cotangent_of_surjective A (IsLocalRing.ResidueField A)
+  ((h1CotangentEquivCotangentOfSurjective A (IsLocalRing.ResidueField A)
     IsLocalRing.residue_surjective).trans
     (Ideal.Cotangent.equivOfEq _ _ (IsLocalRing.ker_residue (R := A)))).extendScalarsOfSurjective
       IsLocalRing.residue_surjective
@@ -367,6 +361,7 @@ lemma finite_h1Cotangent_residueField
   Module.Finite.equiv (h1CotangentResidueFieldEquiv A).symm
 
 open IsLocalRing in
+/-- The dimension of `H₁(L_{κ/A})` is the number of generators of the maximal ideal of `A`. -/
 private lemma finrank_h1Cotangent_residueField
     (A : Type*) [CommRing A] [IsLocalRing A] [IsNoetherianRing A] :
     Module.finrank (ResidueField A) (Algebra.H1Cotangent A (ResidueField A)) =
@@ -374,7 +369,71 @@ private lemma finrank_h1Cotangent_residueField
   (h1CotangentResidueFieldEquiv A).finrank_eq.trans
     (spanFinrank_maximalIdeal_eq_finrank_cotangentSpace A).symm
 
+section BaseChange
+
+variable (k L A B K T : Type*) [CommRing k] [CommRing L] [CommRing A] [CommRing B] [CommRing K]
+  [CommRing T] [Algebra k L] [Algebra k A] [Algebra k B] [Algebra k K] [Algebra k T] [Algebra L B]
+  [Algebra L T] [Algebra A B] [Algebra A K] [Algebra A T] [Algebra B T] [Algebra K T]
+  [IsScalarTower k L B] [IsScalarTower k A B] [IsScalarTower k A K] [IsScalarTower k A T]
+  [IsScalarTower k K T] [IsScalarTower k L T] [IsScalarTower L B T] [IsScalarTower A B T]
+  [IsScalarTower A K T] [Algebra.IsPushout k L A B]
+
+/-- Let `B = A ⊗[k] L`. For `A → K → T` and `B → T`, the base change to `T` of `K ⊗ Ω[A⁄k]` is
+`T ⊗ Ω[B⁄L]`. -/
+private noncomputable def baseChangeKaehlerEquiv :
+    (T ⊗[K] (K ⊗[A] Ω[A⁄k])) ≃ₗ[T] (T ⊗[B] Ω[B⁄L]) :=
+  (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄k]).trans
+    ((AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄k]).symm.trans
+      ((tensorKaehlerEquiv k L A B).baseChange B T _ _))
+
+/-- The isomorphism `baseChangeKaehlerEquiv` is compatible with the maps to `Ω[T⁄L]`. -/
+private lemma mapBaseChange_comp_baseChangeKaehlerEquiv :
+    (mapBaseChange L B T).comp (baseChangeKaehlerEquiv k L A B K T).toLinearMap =
+      ((KaehlerDifferential.map k L K T).liftBaseChange T).comp
+        ((mapBaseChange k A K).baseChange T) := by
+  ext a
+  simp [baseChangeKaehlerEquiv, ← IsScalarTower.algebraMap_apply A K T,
+    ← IsScalarTower.algebraMap_apply A B T]
+
+include A in
+/-- If `B → T` is surjective, then `Ω[K⁄k]` generates `Ω[T⁄L]`. -/
+private lemma surjective_liftBaseChange_kaehlerMap (h : Function.Surjective (algebraMap B T)) :
+    Function.Surjective ((KaehlerDifferential.map k L K T).liftBaseChange T) := by
+  have h' : Function.Surjective ((mapBaseChange L B T).comp
+      (baseChangeKaehlerEquiv k L A B K T).toLinearMap) :=
+    (mapBaseChange_surjective L B T h).comp (baseChangeKaehlerEquiv k L A B K T).surjective
+  rw [mapBaseChange_comp_baseChangeKaehlerEquiv] at h'
+  exact Function.Surjective.of_comp h'
+
+end BaseChange
+
+/-- Let `L / k` and `T / K` be finite field extensions, with `k → K` and `L → T`, such that `Ω[T⁄L]`
+is generated by `Ω[K⁄k]`. Then `dim H₁(L_{T/L})` and the dimension of the kernel of
+`T ⊗ Ω[K⁄k] → Ω[T⁄L]` add up to at most `dim H₁(L_{K/k})`. -/
+private lemma finrank_h1Cotangent_add_finrank_ker_le
+    (k K L T : Type*) [Field k] [Field K] [Field L] [Field T] [Algebra k K] [Algebra k L]
+    [Algebra K T] [Algebra L T] [Algebra k T] [IsScalarTower k K T] [IsScalarTower k L T]
+    [Module.Finite k L] [Module.Finite K T] [FiniteDimensional K (H1Cotangent k K)]
+    (hsurj : Function.Surjective ((KaehlerDifferential.map k L K T).liftBaseChange T)) :
+    FiniteDimensional T (H1Cotangent L T) ∧
+      FiniteDimensional T ((KaehlerDifferential.map k L K T).liftBaseChange T).ker ∧
+      Module.finrank T (H1Cotangent L T) +
+        Module.finrank T ((KaehlerDifferential.map k L K T).liftBaseChange T).ker ≤
+          Module.finrank T (T ⊗[K] H1Cotangent k K) := by
+  let β := (H1Cotangent.map k L K T).liftBaseChange T
+  obtain ⟨hα, _, _, hβ, hnum⟩ :=
+    finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map k K L T
+  have : FiniteDimensional T (H1Cotangent L T ⧸ β.range) := hβ
+  have : FiniteDimensional T (H1Cotangent L T) := Module.Finite.of_submodule_quotient β.range
+  refine ⟨this, hα, finrank_add_finrank_ker_le_of_index β _ ?_⟩
+  rw [LinearMap.range_eq_top.mpr hsurj] at hnum
+  simpa only [Module.finrank_eq_zero_of_subsingleton, sub_zero, trdeg_eq_zero, map_zero,
+    Nat.cast_zero] using hnum.le
+
 open IsLocalRing in
+/-- Let `L / k` be finite and purely inseparable. If `H₁(L_{κ/k}) → 𝔪/𝔪²` is injective for the
+residue field `κ` of `A`, then the maximal ideal of `A ⊗[k] L` has at most as many generators as
+that of `A`. -/
 private lemma spanFinrank_tensorProduct_le_of_injective_h1Cotangent_map
     (k A L : Type*) [Field k] [CommRing A] [Algebra k A]
     [IsNoetherianRing A] [IsLocalRing A] [Field L] [Algebra k L]
@@ -391,61 +450,29 @@ private lemma spanFinrank_tensorProduct_le_of_injective_h1Cotangent_map
   let : Algebra L B := Algebra.TensorProduct.rightAlgebra
   have : IsScalarTower k L B := inferInstance
   have : Algebra.IsPushout k L A B := Algebra.IsPushout.symm inferInstance
-  let i := (H1Cotangent.map k A K K).baseChange T
-  let d := (H1Cotangent.δ k A K).baseChange T
-  let q := (mapBaseChange k A K).baseChange T
-  let i' := H1Cotangent.map L B T T
-  let d' := H1Cotangent.δ L B T
-  let q' := mapBaseChange L B T
-  let e : (T ⊗[K] (K ⊗[A] Ω[A⁄k])) ≃ₗ[T] (T ⊗[B] Ω[B⁄L]) :=
-    (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄k]).trans
-      ((AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄k]).symm.trans
-        ((tensorKaehlerEquiv k L A B).baseChange B T _ _))
+  let e := baseChangeKaehlerEquiv k L A B K T
   let α := (KaehlerDifferential.map k L K T).liftBaseChange T
-  let β := (H1Cotangent.map k L K T).liftBaseChange T
-  have hi : Function.Injective i :=
-    Module.Flat.lTensor_preserves_injective_linearMap (M := T) _ hinj
-  have hid : Function.Exact i d := Module.Flat.lTensor_exact T
-    (H1Cotangent.exact_map_δ k A K)
-  have hdq : Function.Exact d q := Module.Flat.lTensor_exact T
-    (H1Cotangent.exact_δ_mapBaseChange k A K)
-  have hid' : Function.Exact i' (e.symm.toLinearMap.comp d') :=
-    (H1Cotangent.exact_map_δ L B T).comp_injective e.symm e.symm.injective (map_zero _)
-  have hdq' : Function.Exact (e.symm.toLinearMap.comp d') (q'.comp e.toLinearMap) :=
-    (e.symm.conj_exact_iff_exact d' q').mpr (H1Cotangent.exact_δ_mapBaseChange L B T)
-  have hs : q'.comp e.toLinearMap = α.comp q := by
-    ext a
-    simp [q', q, e, α, ← IsScalarTower.algebraMap_apply A K T,
-      ← IsScalarTower.algebraMap_apply A B T]
-  have hsurj : Function.Surjective α := by
-    have h := (mapBaseChange_surjective L B T residue_surjective).comp e.surjective
-    change Function.Surjective (q'.comp e.toLinearMap) at h
-    rw [hs] at h
-    exact Function.Surjective.of_comp h
-  obtain ⟨hα, _, _, hβ, hnum⟩ :=
-    finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map k K L T
-  have : FiniteDimensional T α.ker := hα
-  have : FiniteDimensional T (H1Cotangent L T ⧸ β.range) := hβ
   have : FiniteDimensional K (H1Cotangent A K) := finite_h1Cotangent_residueField A
   have : FiniteDimensional K (H1Cotangent k K) := FiniteDimensional.of_injective _ hinj
   have : FiniteDimensional T (H1Cotangent B T) := finite_h1Cotangent_residueField B
-  have : FiniteDimensional T (H1Cotangent L T) := Module.Finite.of_submodule_quotient β.range
-  have hn : Module.finrank T (H1Cotangent L T) + Module.finrank T α.ker ≤
-      Module.finrank T (T ⊗[K] H1Cotangent k K) := by
-    apply finrank_add_finrank_ker_le_of_index β α
-    have hr : α.range = ⊤ := LinearMap.range_eq_top.mpr hsurj
-    change (Module.finrank T α.ker : ℤ) - Module.finrank T (Ω[T⁄L] ⧸ α.range) -
-      Module.finrank T β.ker + Module.finrank T (H1Cotangent L T ⧸ β.range) = _ at hnum
-    rw [hr] at hnum
-    simpa only [Module.finrank_eq_zero_of_subsingleton, sub_zero,
-      trdeg_eq_zero, map_zero, Nat.cast_zero] using hnum.le
-  have h := finrank_le_of_exact_of_injective i d q i' (e.symm.toLinearMap.comp d')
-    (q'.comp e.toLinearMap) α hi hid hdq hid' hdq' hs hn
+  obtain ⟨_, _, hn⟩ := finrank_h1Cotangent_add_finrank_ker_le k K L T
+    (surjective_liftBaseChange_kaehlerMap k L A B K T residue_surjective)
+  have h := finrank_le_of_exact_of_injective ((H1Cotangent.map k A K K).baseChange T)
+    ((H1Cotangent.δ k A K).baseChange T) ((mapBaseChange k A K).baseChange T)
+    (H1Cotangent.map L B T T) (e.symm.toLinearMap.comp (H1Cotangent.δ L B T))
+    ((mapBaseChange L B T).comp e.toLinearMap) α
+    (Module.Flat.lTensor_preserves_injective_linearMap (M := T) _ hinj)
+    (Module.Flat.lTensor_exact T (H1Cotangent.exact_map_δ k A K))
+    (Module.Flat.lTensor_exact T (H1Cotangent.exact_δ_mapBaseChange k A K))
+    ((H1Cotangent.exact_map_δ L B T).comp_injective e.symm e.symm.injective (map_zero _))
+    ((e.symm.conj_exact_iff_exact _ _).mpr (H1Cotangent.exact_δ_mapBaseChange L B T))
+    (mapBaseChange_comp_baseChangeKaehlerEquiv k L A B K T) hn
   rw [Module.finrank_baseChange] at h
-  change Module.finrank (ResidueField B) (H1Cotangent B (ResidueField B)) ≤
-    Module.finrank (ResidueField A) (H1Cotangent A (ResidueField A)) at h
-  simpa only [finrank_h1Cotangent_residueField] using h
+  exact (finrank_h1Cotangent_residueField B).symm.trans_le
+    (h.trans_eq (finrank_h1Cotangent_residueField A))
 
+/-- In a commutative square with surjective horizontal maps `q` and `q'`, the indices of the
+vertical maps differ by the difference of the dimensions of the kernels of `q` and `q'`. -/
 private lemma index_eq_of_surjective_square
     {F V V' W W' : Type*} [DivisionRing F]
     [AddCommGroup V] [Module F V] [AddCommGroup V'] [Module F V']
@@ -464,8 +491,10 @@ private lemma index_eq_of_surjective_square
   have h := congrArg LinearMap.index hcomm
   rw [LinearMap.index_comp, LinearMap.index_comp,
     LinearMap.index_of_surjective hq, LinearMap.index_of_surjective hq'] at h
-  omega
+  lia
 
+/-- In a commutative square, `V → V'` has a finite-dimensional kernel if `V → W` and `W → W'` have.
+-/
 private lemma finiteDimensional_ker_of_surjective_square
     {F V V' W W' : Type*} [DivisionRing F]
     [AddCommGroup V] [Module F V] [AddCommGroup V'] [Module F V']
@@ -479,6 +508,7 @@ private lemma finiteDimensional_ker_of_surjective_square
   exact Submodule.finiteDimensional_of_le (show β.ker ≤ (γ.comp q).ker by
     rw [← hcomm]; exact LinearMap.ker_le_ker_comp β q')
 
+/-- If `M → N → P → Q → 0` is exact and `Q` is flat, then `T ⊗ M → T ⊗ N → T ⊗ P` is exact. -/
 private lemma lTensor_exact_of_flat_cokernel
     {R M N P Q : Type*} [CommRing R]
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -502,64 +532,7 @@ private lemma lTensor_exact_of_flat_cokernel
   rw [hg, LinearMap.lTensor_comp]
   exact (lTensor_exact T hfg' g.surjective_rangeRestrict).comp_injective _ hj (map_zero _)
 
-set_option backward.isDefEq.respectTransparency false in
-private lemma h1Cotangent_delta_naturality_square
-    (R S A T B : Type*) [CommRing R] [CommRing S] [CommRing A] [CommRing T] [CommRing B]
-    [Algebra R S] [Algebra R A] [Algebra R T] [Algebra R B]
-    [Algebra S A] [Algebra S T] [Algebra S B] [Algebra A B] [Algebra T B]
-    [IsScalarTower R S A] [IsScalarTower R S T] [IsScalarTower R S B]
-    [IsScalarTower R A B] [IsScalarTower R T B] [IsScalarTower S A B] [IsScalarTower S T B]
-    (x : H1Cotangent S T) :
-    H1Cotangent.δ R A B (H1Cotangent.map S A T B x) =
-      ((mapBaseChange R S A).baseChange B)
-        ((AlgebraTensorModule.cancelBaseChange S A B B Ω[S⁄R]).symm
-          (TensorProduct.map (IsScalarTower.toAlgHom S T B).toLinearMap LinearMap.id
-            (H1Cotangent.δ R S T x))) := by
-  let P := Generators.self S T
-  let Q := Generators.self A B
-  let f : Generators.Hom P Q := Generators.defaultHom P Q
-  have hf : ∀ z : MvPolynomial T S,
-      f.toAlgHom z = MvPolynomial.map (algebraMap S A)
-        (MvPolynomial.rename (algebraMap T B) z) := by
-    intro z
-    have he : f.toAlgHom.toRingHom = (MvPolynomial.map (algebraMap S A)).comp
-        (MvPolynomial.rename (algebraMap T B)).toRingHom := by
-      ext i <;> simp [f, P, Q, Generators.defaultHom, Generators.self, Generators.σ]
-    exact DFunLike.congr_fun he z
-  let g := (((mapBaseChange R S A).baseChange B).comp
-    (AlgebraTensorModule.cancelBaseChange S A B B Ω[S⁄R]).symm.toLinearMap).restrictScalars S
-  let t := TensorProduct.map (IsScalarTower.toAlgHom S T B).toLinearMap
-    (LinearMap.id : Ω[S⁄R] →ₗ[S] Ω[S⁄R])
-  have haux : ∀ z : MvPolynomial T S,
-      Generators.H1Cotangent.δAux R Q (f.toAlgHom z) =
-        g (t (Generators.H1Cotangent.δAux R P z)) := by
-    intro z
-    rw [hf]
-    induction z using MvPolynomial.induction_on' with
-    | monomial n s =>
-      simp only [MvPolynomial.rename_monomial, MvPolynomial.map_monomial,
-        Generators.H1Cotangent.δAux_monomial, Generators.self_val, id_eq,
-        LinearMap.restrictScalars_comp, TensorProduct.map_tmul, AlgHom.toLinearMap_apply,
-        IsScalarTower.coe_toAlgHom', LinearMap.id_coe, LinearMap.coe_comp,
-        LinearMap.coe_restrictScalars, LinearEquiv.coe_coe, Function.comp_apply,
-        AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearMap.baseChange_tmul,
-        mapBaseChange_tmul, map_D, one_smul, Q, g, t, P]
-      congr 1
-      rw [Finsupp.prod_mapDomain_index (fun _ ↦ pow_zero _) (fun _ _ _ ↦ pow_add _ _ _)]
-      simp [Finsupp.prod, map_prod, map_pow]
-    | add z w hz hw =>
-      rw [map_add (MvPolynomial.rename (R := S) ⇑(algebraMap T B)) z w]
-      simp only [RingHom.map_add, LinearMap.map_add, hz, hw]
-  obtain ⟨x, hx⟩ := x
-  obtain ⟨y, rfl⟩ := Extension.Cotangent.mk_surjective x
-  change Generators.H1Cotangent.δ Q (Generators.self R A)
-    (Extension.H1Cotangent.map f.toExtensionHom ⟨Extension.Cotangent.mk y, hx⟩) =
-      g (t (Generators.H1Cotangent.δ P (Generators.self R S) ⟨Extension.Cotangent.mk y, hx⟩))
-  change Generators.H1Cotangent.δ Q (Generators.self R A) ⟨_, _⟩ = _
-  simp only [LinearMap.domRestrict_apply, Extension.Cotangent.map_mk,
-    Generators.H1Cotangent.δ_eq_δAux]
-  exact haux y.val
-
+/-- For `A` flat over `k`, `H₁(L_{B/A})` for `B = A ⊗[k] L` is the base change of `H₁(L_{L/k})`. -/
 private lemma isBaseChange_h1Cotangent_tensorProduct
     (k L A : Type*) [CommRing k] [CommRing L] [CommRing A] [Algebra k L] [Algebra k A]
     [Module.Flat k A] :
@@ -571,6 +544,7 @@ private lemma isBaseChange_h1Cotangent_tensorProduct
   exact IsBaseChange.of_equiv (Algebra.tensorH1CotangentOfFlat k L A)
     (by intro x; simp [Algebra.tensorH1CotangentOfFlat_tmul])
 
+/-- If `M → N → P` is exact and `P` is finite-dimensional, then so is the cokernel of `M → N`. -/
 private lemma finiteDimensional_coker_of_exact
     {F M N P : Type*} [DivisionRing F]
     [AddCommGroup M] [Module F M] [AddCommGroup N] [Module F N]
@@ -581,6 +555,7 @@ private lemma finiteDimensional_coker_of_exact
   exact FiniteDimensional.of_injective g.quotKerEquivRange.toLinearMap
     g.quotKerEquivRange.injective
 
+/-- If `M → N → P → 0` is exact, then the cokernel of `M → N` has the dimension of `P`. -/
 private lemma finrank_coker_of_exact_of_surjective
     {F M N P : Type*} [DivisionRing F]
     [AddCommGroup M] [Module F M] [AddCommGroup N] [Module F N]
@@ -591,6 +566,8 @@ private lemma finrank_coker_of_exact_of_surjective
   rw [← he.linearMap_ker_eq]
   exact (g.quotKerEquivOfSurjective hg).finrank_eq
 
+/-- If `M → N → P` is exact and the kernel of `N → P` has the dimension of `M`, then `M → N` is
+injective. -/
 private lemma injective_of_exact_of_finrank_eq
     {F M N P : Type*} [DivisionRing F]
     [AddCommGroup M] [Module F M] [AddCommGroup N] [Module F N]
@@ -601,9 +578,134 @@ private lemma injective_of_exact_of_finrank_eq
   apply Submodule.finrank_eq_zero.mp
   have h := f.finrank_range_add_finrank_ker
   rw [he.linearMap_ker_eq] at hd
-  omega
+  lia
+
+section PerfectBase
+
+open IsLocalRing
+
+variable (R : Type*) [Field R] [PerfectField R]
+
+/-- Let `A` be a Noetherian local algebra over a perfect field `R`, with residue field `κ`. The
+dimension of the kernel of `κ ⊗ Ω[A⁄R] → Ω[κ⁄R]` is the number of generators of the maximal ideal
+of `A`. -/
+private lemma finrank_ker_mapBaseChange_residueField (A : Type*) [CommRing A] [IsLocalRing A]
+    [IsNoetherianRing A] [Algebra R A] :
+    FiniteDimensional (ResidueField A) (mapBaseChange R A (ResidueField A)).ker ∧
+      Module.finrank (ResidueField A) (mapBaseChange R A (ResidueField A)).ker =
+        (maximalIdeal A).spanFinrank := by
+  have := subsingleton_h1Cotangent_of_perfectField R (ResidueField A)
+  have := finite_h1Cotangent_residueField A
+  rw [(H1Cotangent.exact_δ_mapBaseChange R A (ResidueField A)).linearMap_ker_eq]
+  exact ⟨inferInstance, (LinearMap.finrank_range_of_inj (h1Cotangent_delta_injective R A _)).trans
+    (finrank_h1Cotangent_residueField A)⟩
+
+/-- The same after an extension `T` of the residue field. -/
+private lemma finrank_ker_baseChange_mapBaseChange_residueField (A T : Type*) [CommRing A]
+    [IsLocalRing A] [IsNoetherianRing A] [Algebra R A] [Field T] [Algebra (ResidueField A) T] :
+    FiniteDimensional T ((mapBaseChange R A (ResidueField A)).baseChange T).ker ∧
+      Module.finrank T ((mapBaseChange R A (ResidueField A)).baseChange T).ker =
+        (maximalIdeal A).spanFinrank := by
+  have := subsingleton_h1Cotangent_of_perfectField R (ResidueField A)
+  have := finite_h1Cotangent_residueField A
+  have h : Function.Exact ((H1Cotangent.δ R A (ResidueField A)).baseChange T)
+      ((mapBaseChange R A (ResidueField A)).baseChange T) :=
+    Module.Flat.lTensor_exact T (H1Cotangent.exact_δ_mapBaseChange R A (ResidueField A))
+  have hinj : Function.Injective ((H1Cotangent.δ R A (ResidueField A)).baseChange T) :=
+    Module.Flat.lTensor_preserves_injective_linearMap (M := T) _ (h1Cotangent_delta_injective R A _)
+  rw [h.linearMap_ker_eq]
+  exact ⟨inferInstance, (LinearMap.finrank_range_of_inj hinj).trans
+    (Module.finrank_baseChange.trans (finrank_h1Cotangent_residueField A))⟩
+
+/-- For a finite extension `T / K` of fields over a perfect field `R`, the map
+`T ⊗ Ω[K⁄R] → Ω[T⁄R]` has index zero. -/
+private lemma index_liftBaseChange_map_eq_zero (K T : Type*) [Field K] [Field T] [Algebra R K]
+    [Algebra R T] [Algebra K T] [IsScalarTower R K T] [Module.Finite K T] :
+    FiniteDimensional T ((KaehlerDifferential.map R R K T).liftBaseChange T).ker ∧
+      FiniteDimensional T (Ω[T⁄R] ⧸ ((KaehlerDifferential.map R R K T).liftBaseChange T).range) ∧
+      ((KaehlerDifferential.map R R K T).liftBaseChange T).index = 0 := by
+  have := subsingleton_h1Cotangent_of_perfectField R K
+  have := subsingleton_h1Cotangent_of_perfectField R T
+  obtain ⟨h, h', _, _, hindex⟩ :=
+    finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map R K R T
+  refine ⟨h, h', ?_⟩
+  simpa only [LinearMap.index_eq_finrank_sub, Module.finrank_eq_zero_of_subsingleton,
+    trdeg_eq_zero, map_zero, Nat.cast_zero, sub_zero, add_zero] using hindex
+
+/-- Let `A → B` be a local homomorphism of Noetherian local algebras over a perfect field `R`, whose
+maximal ideals need the same number of generators and whose residue field extension is finite. If
+`T ⊗ Ω[A⁄R] → T ⊗ Ω[B⁄R]`, for the residue field `T` of `B`, has a finite-dimensional cokernel, then
+it has index zero. -/
+private lemma index_baseChange_mapBaseChange_eq_zero (A B : Type*) [CommRing A] [CommRing B]
+    [IsLocalRing A] [IsLocalRing B] [IsNoetherianRing A] [IsNoetherianRing B] [Algebra R A]
+    [Algebra R B] [Algebra A B] [IsScalarTower R A B] [IsLocalHom (algebraMap A B)]
+    [Module.Finite (ResidueField A) (ResidueField B)]
+    (h : (maximalIdeal A).spanFinrank = (maximalIdeal B).spanFinrank)
+    [FiniteDimensional (ResidueField B) (ResidueField B ⊗[B] Ω[B⁄R] ⧸
+      ((mapBaseChange R A B).baseChange (ResidueField B)).range)] :
+    FiniteDimensional (ResidueField B) ((mapBaseChange R A B).baseChange (ResidueField B)).ker ∧
+      ((mapBaseChange R A B).baseChange (ResidueField B)).index = 0 := by
+  let K := ResidueField A
+  let T := ResidueField B
+  let β := (mapBaseChange R A B).baseChange T
+  let γ := (KaehlerDifferential.map R R K T).liftBaseChange T
+  let e : (T ⊗[K] (K ⊗[A] Ω[A⁄R])) ≃ₗ[T] (T ⊗[B] (B ⊗[A] Ω[A⁄R])) :=
+    (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R]).trans
+      (AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄R]).symm
+  let q := ((mapBaseChange R A K).baseChange T).comp e.symm.toLinearMap
+  have hq : Function.Surjective q := (LinearMap.lTensor_surjective T
+    (mapBaseChange_surjective R A K residue_surjective)).comp e.symm.surjective
+  have hcomm : (mapBaseChange R B T).comp β = γ.comp q := by
+    ext a
+    simp [β, γ, q, e, ← IsScalarTower.algebraMap_apply A B T,
+      ← IsScalarTower.algebraMap_apply A K T]
+  obtain ⟨_, hA⟩ := finrank_ker_baseChange_mapBaseChange_residueField R A T
+  obtain ⟨_, hB⟩ := finrank_ker_mapBaseChange_residueField R B
+  let eq : q.ker ≃ₗ[T] ((mapBaseChange R A K).baseChange T).ker :=
+    (e.symm.submoduleMap q.ker).trans (LinearEquiv.ofEq _ _ (by
+      rw [LinearMap.ker_comp]
+      exact Submodule.map_comap_eq_of_surjective e.symm.surjective _))
+  have : FiniteDimensional T q.ker := Module.Finite.equiv eq.symm
+  obtain ⟨_, _, hγ⟩ := index_liftBaseChange_map_eq_zero R K T
+  have : FiniteDimensional T β.ker :=
+    finiteDimensional_ker_of_surjective_square q (mapBaseChange R B T) β γ hcomm
+  refine ⟨this, ?_⟩
+  rw [index_eq_of_surjective_square q (mapBaseChange R B T) β γ hq
+    (mapBaseChange_surjective R B T residue_surjective) hcomm, hγ, eq.finrank_eq, hA, hB, h]
+  lia
+
+end PerfectBase
+
+/-- For a finite purely inseparable extension `L / k` and `B = A ⊗[k] L`, the base changes of
+`H₁(L_{B/A})` and of `Ω[B⁄A]` to an extension `T` of `L` have the same dimension. -/
+private lemma finrank_baseChange_h1Cotangent_eq (k A L T : Type*) [Field k] [CommRing A] [Field L]
+    [Algebra k A] [Algebra k L] [Module.Finite k L] [IsPurelyInseparable k L] [Field T]
+    [Algebra (A ⊗[k] L) T] :
+    Module.Finite (A ⊗[k] L) (H1Cotangent A (A ⊗[k] L)) ∧
+      Module.Finite (A ⊗[k] L) Ω[A ⊗[k] L⁄A] ∧ Module.Flat (A ⊗[k] L) Ω[A ⊗[k] L⁄A] ∧
+      Module.finrank T (T ⊗[A ⊗[k] L] H1Cotangent A (A ⊗[k] L)) =
+        Module.finrank T (T ⊗[A ⊗[k] L] Ω[A ⊗[k] L⁄A]) := by
+  let B := A ⊗[k] L
+  let : Algebra L B := Algebra.TensorProduct.rightAlgebra
+  let : Algebra L T := ((algebraMap B T).comp (algebraMap L B)).toAlgebra
+  have : IsScalarTower L B T := .of_algebraMap_eq fun _ ↦ rfl
+  obtain ⟨_, _, hdim⟩ := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent k L
+  let eΩ := tensorKaehlerEquiv k A L B
+  let eH := (isBaseChange_h1Cotangent_tensorProduct k L A).equiv
+  refine ⟨Module.Finite.equiv eH, Module.Finite.equiv eΩ, Module.Flat.of_linearEquiv eΩ.symm, ?_⟩
+  have hΩ := (eΩ.baseChange B T _ _).finrank_eq
+  have hH := (eH.baseChange B T _ _).finrank_eq
+  rw [(AlgebraTensorModule.cancelBaseChange L B T T Ω[L⁄k]).finrank_eq,
+    Module.finrank_baseChange] at hΩ
+  rw [(AlgebraTensorModule.cancelBaseChange L B T T (H1Cotangent k L)).finrank_eq,
+    Module.finrank_baseChange] at hH
+  simp only [trdeg_eq_zero, map_zero, Nat.cast_zero] at hdim
+  exact hH.symm.trans (Eq.trans (by lia) hΩ)
 
 open IsLocalRing in
+/-- Let `A` be a regular local algebra over a perfect field `R`, and `L / k` finite and purely
+inseparable with `A ⊗[k] L` regular. Then `H₁(L_{B/A}) → B ⊗ Ω[A⁄R]`, for `B = A ⊗[k] L`, stays
+injective after the base change to the residue field of `B`. -/
 private lemma injective_delta_baseChange_of_regular_tensorProduct
     (R k A L : Type*) [Field R] [PerfectField R] [Field k] [CommRing A] [Field L]
     [Algebra R k] [Algebra R A] [Algebra k A] [IsScalarTower R k A]
@@ -615,100 +717,71 @@ private lemma injective_delta_baseChange_of_regular_tensorProduct
   have : IsLocalRing B := isLocalRing_tensorProduct_of_isPurelyInseparable k A L
   have : IsRegularLocalRing B := IsRegularLocalRing.of_isRegularRing_of_isLocalRing B
   have : IsLocalHom (algebraMap A B) := DCAG.LocalHom.isLocalHom_of_isIntegral A B
-  let K := ResidueField A
   let T := ResidueField B
-  let : Algebra L B := Algebra.TensorProduct.rightAlgebra
-  have : IsScalarTower k L B := inferInstance
-  have : Subsingleton (H1Cotangent R K) := subsingleton_h1Cotangent_of_perfectField R K
-  have : Subsingleton (H1Cotangent R T) := subsingleton_h1Cotangent_of_perfectField R T
-  have : FiniteDimensional K (H1Cotangent A K) := finite_h1Cotangent_residueField A
-  have : FiniteDimensional T (H1Cotangent B T) := finite_h1Cotangent_residueField B
-  obtain ⟨hΩ, hH, hdim⟩ := trdeg_eq_finrank_kaehlerDifferential_sub_finrank_h1Cotangent k L
-  have : FiniteDimensional L Ω[L⁄k] := hΩ
-  have : FiniteDimensional L (H1Cotangent k L) := hH
-  let eΩ := tensorKaehlerEquiv k A L B
-  have : Module.Finite B Ω[B⁄A] := Module.Finite.equiv eΩ
-  have : Module.Flat B Ω[B⁄A] := Module.Flat.of_linearEquiv eΩ.symm
-  let eH := (isBaseChange_h1Cotangent_tensorProduct k L A).equiv
-  have : Module.Finite B (H1Cotangent A B) := Module.Finite.equiv eH
-  let d := (H1Cotangent.δ R A B).baseChange T
-  let β := (mapBaseChange R A B).baseChange T
-  let r := (KaehlerDifferential.map R A B B).baseChange T
-  have hdr : Function.Exact d β := lTensor_exact_of_flat_cokernel
-    (H1Cotangent.δ R A B) (mapBaseChange R A B) (KaehlerDifferential.map R A B B)
-    (H1Cotangent.exact_δ_mapBaseChange R A B) (exact_mapBaseChange_map R A B)
-    (KaehlerDifferential.map_surjective R A B) T
-  have hβr : Function.Exact β r := lTensor_exact T (exact_mapBaseChange_map R A B)
-    (KaehlerDifferential.map_surjective R A B)
-  have hr : Function.Surjective r :=
-    LinearMap.lTensor_surjective T (KaehlerDifferential.map_surjective R A B)
-  have : FiniteDimensional T (T ⊗[B] Ω[B⁄R] ⧸ β.range) :=
-    finiteDimensional_coker_of_exact β r hβr
-  let e : (T ⊗[K] (K ⊗[A] Ω[A⁄R])) ≃ₗ[T] (T ⊗[B] (B ⊗[A] Ω[A⁄R])) :=
-    (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R]).trans
-      (AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄R]).symm
-  let q := ((mapBaseChange R A K).baseChange T).comp e.symm.toLinearMap
-  let q' := mapBaseChange R B T
-  let i := e.toLinearMap.comp ((H1Cotangent.δ R A K).baseChange T)
-  let i' := H1Cotangent.δ R B T
-  let γ := (KaehlerDifferential.map R R K T).liftBaseChange T
-  have hi : Function.Injective i := e.injective.comp
-    (Module.Flat.lTensor_preserves_injective_linearMap (M := T) _
-      (h1Cotangent_delta_injective R A K))
-  have hi' : Function.Injective i' := h1Cotangent_delta_injective R B T
-  have hiq : Function.Exact i q :=
-    (e.conj_exact_iff_exact _ _).mpr
-      (Module.Flat.lTensor_exact T (H1Cotangent.exact_δ_mapBaseChange R A K))
-  have hiq' : Function.Exact i' q' := H1Cotangent.exact_δ_mapBaseChange R B T
-  have hq : Function.Surjective q :=
-    (LinearMap.lTensor_surjective T
-      (mapBaseChange_surjective R A K residue_surjective)).comp e.symm.surjective
-  have hq' : Function.Surjective q' := mapBaseChange_surjective R B T residue_surjective
-  have hcomm : q'.comp β = γ.comp q := by
-    ext a
-    simp [q', β, γ, q, e, ← IsScalarTower.algebraMap_apply A B T,
-      ← IsScalarTower.algebraMap_apply A K T]
-  have : FiniteDimensional T q.ker := by rw [hiq.linearMap_ker_eq]; infer_instance
-  have : FiniteDimensional T q'.ker := by rw [hiq'.linearMap_ker_eq]; infer_instance
-  obtain ⟨hγ, hcγ, _, _, hindexγ⟩ :=
-    finrank_ker_sub_finrank_coker_kaehlerDifferential_map_sub_h1Cotangent_map R K R T
-  have : FiniteDimensional T γ.ker := hγ
-  have : FiniteDimensional T (Ω[T⁄R] ⧸ γ.range) := hcγ
-  have : FiniteDimensional T β.ker := finiteDimensional_ker_of_surjective_square q q' β γ hcomm
-  have hγzero : γ.index = 0 := by
-    simpa only [LinearMap.index_eq_finrank_sub, Module.finrank_eq_zero_of_subsingleton,
-      trdeg_eq_zero, map_zero, Nat.cast_zero, sub_zero, add_zero] using hindexγ
-  have hqrank : Module.finrank T q.ker = (maximalIdeal A).spanFinrank := by
-    rw [hiq.linearMap_ker_eq, LinearMap.finrank_range_of_inj hi, Module.finrank_baseChange]
-    exact finrank_h1Cotangent_residueField A
-  have hqrank' : Module.finrank T q'.ker = (maximalIdeal B).spanFinrank := by
-    rw [hiq'.linearMap_ker_eq, LinearMap.finrank_range_of_inj hi']
-    exact finrank_h1Cotangent_residueField B
   have hsame : (maximalIdeal A).spanFinrank = (maximalIdeal B).spanFinrank := by
     have h := ringKrullDim_tensorProduct_of_isPurelyInseparable k A L
     rw [← IsRegularLocalRing.spanFinrank_maximalIdeal (R := A),
       ← IsRegularLocalRing.spanFinrank_maximalIdeal (R := B)] at h
     exact_mod_cast h.symm
-  have hβzero : β.index = 0 := by
-    rw [index_eq_of_surjective_square q q' β γ hq hq' hcomm, hγzero, hqrank, hqrank', hsame]
-    omega
-  apply injective_of_exact_of_finrank_eq d β hdr
-  have hΩrank := (eΩ.baseChange B T _ _).finrank_eq
-  have hHrank := (eH.baseChange B T _ _).finrank_eq
-  rw [(AlgebraTensorModule.cancelBaseChange L B T T Ω[L⁄k]).finrank_eq,
-    Module.finrank_baseChange] at hΩrank
-  rw [(AlgebraTensorModule.cancelBaseChange L B T T (H1Cotangent k L)).finrank_eq,
-    Module.finrank_baseChange] at hHrank
-  rw [LinearMap.index_eq_finrank_sub, finrank_coker_of_exact_of_surjective β r hβr hr] at hβzero
-  simp only [trdeg_eq_zero, map_zero, Nat.cast_zero] at hdim
-  change Module.finrank L (H1Cotangent k L) = Module.finrank T (T ⊗[B] H1Cotangent A B) at hHrank
-  omega
+  obtain ⟨_, _, _, hrank⟩ := finrank_baseChange_h1Cotangent_eq k A L T
+  let β := (mapBaseChange R A B).baseChange T
+  have hβr : Function.Exact β ((KaehlerDifferential.map R A B B).baseChange T) :=
+    lTensor_exact T (exact_mapBaseChange_map R A B) (KaehlerDifferential.map_surjective R A B)
+  have : FiniteDimensional T (T ⊗[B] Ω[B⁄R] ⧸ β.range) := finiteDimensional_coker_of_exact _ _ hβr
+  obtain ⟨_, hβ⟩ := index_baseChange_mapBaseChange_eq_zero R A B hsame
+  refine injective_of_exact_of_finrank_eq _ β (lTensor_exact_of_flat_cokernel
+    (H1Cotangent.δ R A B) (mapBaseChange R A B) (KaehlerDifferential.map R A B B)
+    (H1Cotangent.exact_δ_mapBaseChange R A B) (exact_mapBaseChange_map R A B)
+    (KaehlerDifferential.map_surjective R A B) T) ?_
+  rw [LinearMap.index_eq_finrank_sub, finrank_coker_of_exact_of_surjective β _ hβr
+    (LinearMap.lTensor_surjective T (KaehlerDifferential.map_surjective R A B))] at hβ
+  exact (Nat.cast_injective (R := ℤ) (sub_eq_zero.mp hβ)).trans hrank.symm
 
-set_option maxHeartbeats 1000000 in
--- The `hcomm` square below elaborates a four-fold base-change composite, which exceeds the
--- default heartbeat budget.
-set_option backward.isDefEq.respectTransparency false in
+/-- Let `k → A → B → T` and `k → L → B` be `R`-algebra maps with `B ⊗ H₁(L_{L/k}) = H₁(L_{B/A})`
+after the base change to `T`, and let `T` be flat over `L`. If `T ⊗ H₁(L_{B/A}) → T ⊗ Ω[A⁄R]` is
+injective, then an element of `T ⊗ Ω[k⁄R]` that vanishes in `T ⊗ Ω[A⁄R]` and in `T ⊗ Ω[L⁄R]` is
+zero. -/
+private lemma eq_zero_of_mapBaseChange_eq_zero (R k A L B T : Type*) [CommRing R] [CommRing k]
+    [CommRing A] [CommRing L] [CommRing B] [CommRing T] [Algebra R k] [Algebra R A] [Algebra R L]
+    [Algebra R B] [Algebra k A] [Algebra k L] [Algebra k B] [Algebra k T] [Algebra A B]
+    [Algebra A T] [Algebra L B] [Algebra L T] [Algebra B T] [IsScalarTower R k A]
+    [IsScalarTower R k L] [IsScalarTower R A B] [IsScalarTower k A B] [IsScalarTower k L B]
+    [IsScalarTower k A T] [IsScalarTower k L T] [IsScalarTower A B T] [IsScalarTower L B T]
+    [Module.Flat L T] (e : T ⊗[L] H1Cotangent k L ≃ₗ[T] T ⊗[B] H1Cotangent A B)
+    (he : ∀ x, e (1 ⊗ₜ x) = 1 ⊗ₜ H1Cotangent.map k A L B x)
+    (hd : Function.Injective ((H1Cotangent.δ R A B).baseChange T)) (v : T ⊗[k] Ω[k⁄R])
+    (hv : (mapBaseChange R k A).baseChange T
+      ((AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm v) = 0)
+    (hw : (mapBaseChange R k L).baseChange T
+      ((AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]).symm v) = 0) : v = 0 := by
+  let c := AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]
+  let d := (AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄R]).toLinearMap.comp
+    ((H1Cotangent.δ R A B).baseChange T)
+  let f := ((mapBaseChange R k A).baseChange T).comp
+    (AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm.toLinearMap
+  have hcomm : d.comp e.toLinearMap =
+      f.comp (c.toLinearMap.comp ((H1Cotangent.δ R k L).baseChange T)) := by
+    ext x
+    change d (e (1 ⊗ₜ[L] x)) = f (c (1 ⊗ₜ[L] H1Cotangent.δ R k L x))
+    simp only [d, he, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.baseChange_tmul]
+    rw [h1Cotangent_delta_naturality_square R k A L B]
+    generalize H1Cotangent.δ R k L x = y
+    induction y with
+    | tmul a z => simp [c, f]
+    | add x y hx hy => simpa [tmul_add] using congrArg₂ (· + ·) hx hy
+  obtain ⟨x, hx⟩ := (Module.Flat.lTensor_exact T (H1Cotangent.exact_δ_mapBaseChange R k L)
+    (c.symm v)).mp hw
+  have hcx : c ((H1Cotangent.δ R k L).baseChange T x) = v :=
+    (congrArg c hx).trans (c.apply_symm_apply v)
+  have hdx : d (e x) = 0 := (DFunLike.congr_fun hcomm x).trans ((congrArg f hcx).trans hv)
+  have hx0 : x = 0 := e.injective ((hd ((AlgebraTensorModule.cancelBaseChange A B T T _).injective
+    (hdx.trans (map_zero _).symm |>.trans (congrArg _ (map_zero _).symm)))).trans (map_zero e).symm)
+  rw [← hcx, hx0, map_zero, map_zero]
+
 open IsLocalRing in
+/-- Let `A` be a regular local algebra over a perfect field `R`, and `L / k` finite and purely
+inseparable with `A ⊗[k] L` regular and residue field `T`. An element of `T ⊗ Ω[k⁄R]` that vanishes
+in `T ⊗ Ω[A⁄R]` and in `T ⊗ Ω[L⁄R]` is zero. -/
 private lemma eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct
     (R k A L : Type*) [Field R] [PerfectField R] [Field k] [CommRing A] [Field L]
     [Algebra R k] [Algebra R A] [Algebra k A] [IsScalarTower R k A]
@@ -723,55 +796,21 @@ private lemma eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct
         ((AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm v) = 0 →
       (mapBaseChange R k L).baseChange T
         ((AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]).symm v) = 0 → v = 0 := by
-  have : IsLocalRing (A ⊗[k] L) := isLocalRing_tensorProduct_of_isPurelyInseparable k A L
   let B := A ⊗[k] L
+  have : IsLocalRing B := isLocalRing_tensorProduct_of_isPurelyInseparable k A L
   let : Algebra L B := Algebra.TensorProduct.rightAlgebra
-  have : IsScalarTower k L B := inferInstance
   have : IsScalarTower R k B := IsScalarTower.to₁₂₄ R k A B
   have : IsScalarTower R L B := IsScalarTower.to₁₃₄ R k L B
-  let T := ResidueField B
-  let c := AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]
-  let f := ((mapBaseChange R k A).baseChange T).comp
-    (AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm.toLinearMap
-  let h := c.toLinearMap.comp ((H1Cotangent.δ R k L).baseChange T)
-  let eH : B ⊗[L] H1Cotangent k L ≃ₗ[B] H1Cotangent A B :=
-    (isBaseChange_h1Cotangent_tensorProduct k L A).equiv
-  let e := (AlgebraTensorModule.cancelBaseChange L B T T (H1Cotangent k L)).symm.trans
-    (eH.baseChange B T _ _)
-  let d := (AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄R]).toLinearMap.comp
-    ((H1Cotangent.δ R A B).baseChange T)
-  have hd : Function.Injective d :=
-    (AlgebraTensorModule.cancelBaseChange A B T T Ω[A⁄R]).injective.comp
-      (injective_delta_baseChange_of_regular_tensorProduct R k A L)
-  have heH (x : H1Cotangent k L) : eH (1 ⊗ₜ[L] x) = H1Cotangent.map k A L B x :=
-    (isBaseChange_h1Cotangent_tensorProduct k L A).equiv_tmul 1 x |>.trans (one_smul _ _)
-  have hcomm : d.comp e.toLinearMap = f.comp h := by
-    ext x
-    change d (e (1 ⊗ₜ[L] x)) = f (h (1 ⊗ₜ[L] x))
-    simp only [d, e, f, h, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
-      AlgebraTensorModule.cancelBaseChange_symm_tmul, LinearEquiv.baseChange_tmul,
-      LinearMap.baseChange_tmul]
-    rw [heH, h1Cotangent_delta_naturality_square R k A L B]
-    generalize H1Cotangent.δ R k L x = y
-    induction y with
-    | tmul a z => simp [c]
-    | add x y hx hy => simpa [f, h, c, tmul_add] using congrArg₂ (· + ·) hx hy
-  dsimp only
-  intro v hv hw
-  have hex : Function.Exact ((H1Cotangent.δ R k L).baseChange T)
-      ((mapBaseChange R k L).baseChange T) :=
-    Module.Flat.lTensor_exact T (H1Cotangent.exact_δ_mapBaseChange R k L)
-  obtain ⟨x, hx⟩ := (hex (c.symm v)).mp hw
-  have hh : h x = v := by dsimp [h]; rw [hx, c.apply_symm_apply]
-  have he : e x = 0 := hd (by
-    change d (e x) = d 0
-    rw [map_zero]
-    calc
-      d (e x) = f (h x) := DFunLike.congr_fun hcomm x
-      _ = 0 := by rw [hh]; exact hv)
-  have hx0 : x = 0 := e.injective (he.trans (map_zero e).symm)
-  rw [← hh, hx0, map_zero]
+  have hbc : IsBaseChange B (H1Cotangent.map k A L B) :=
+    isBaseChange_h1Cotangent_tensorProduct k L A
+  exact eq_zero_of_mapBaseChange_eq_zero R k A L B (ResidueField B)
+    ((AlgebraTensorModule.cancelBaseChange L B _ _ (H1Cotangent k L)).symm.trans
+      (hbc.equiv.baseChange B _ _ _))
+    (fun x ↦ by simp [hbc.equiv_tmul])
+    (injective_delta_baseChange_of_regular_tensorProduct R k A L)
 
+/-- For finitely many elements of `k` there is a finite extension of `k` in `k^{1/p}` that contains
+their `p`-th roots. -/
 private lemma exists_finite_first_root_extension
     (p : ℕ) [Fact p.Prime] (k : Type u) [Field k] [CharP k p]
     [Algebra k (PerfectClosure k p)] (s : Finset k) :
@@ -796,6 +835,7 @@ private lemma exists_finite_first_root_extension
   refine ⟨L, hfin, fun x ↦ hle x.2, fun a ha ↦ ?_⟩
   exact ⟨⟨b a, IntermediateField.subset_adjoin k _ ⟨a, ha, rfl⟩⟩, Subtype.val_injective (hb a)⟩
 
+/-- An extension of `k` whose elements have their `p`-th powers in `k` is purely inseparable. -/
 private lemma isPurelyInseparable_of_first_root_extension
     (p : ℕ) [Fact p.Prime] (k E : Type*) [Field k] [CharP k p] [Field E] [Algebra k E]
     (L : IntermediateField k E)
@@ -809,12 +849,84 @@ private lemma isPurelyInseparable_of_first_root_extension
   change algebraMap k E a = (x : E) ^ (p ^ 1)
   simpa only [pow_one] using ha
 
-set_option maxHeartbeats 1500000 in
--- The proof builds a tower of tensor-product base changes over the residue field of `A ⊗[k] L`,
--- whose elaboration exceeds the default heartbeat budget.
-set_option synthInstance.maxHeartbeats 100000 in
-set_option backward.isDefEq.respectTransparency false in
+/-- Every element of `K ⊗[k] Ω[k⁄R]` is a sum of elements `x_a ⊗ da`. -/
+private lemma exists_finsupp_sum_tmul_D_eq (R k K : Type*) [CommRing R] [CommRing k] [CommRing K]
+    [Algebra R k] [Algebra k K] (u : K ⊗[k] Ω[k⁄R]) :
+    ∃ c : k →₀ K, (c.sum fun a x ↦ x ⊗ₜ[k] D R k a) = u := by
+  have h : Submodule.span K (Set.range fun a : k ↦ (1 : K) ⊗ₜ[k] D R k a) = ⊤ := by
+    simpa only [Submodule.baseChange_span, Submodule.baseChange_top, ← Set.range_comp,
+      Function.comp_def, TensorProduct.mk_apply] using
+      congrArg (Submodule.baseChange K) (span_range_derivation R k)
+  obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp (h.ge (Submodule.mem_top (x := u)))
+  exact ⟨c, by simpa [smul_tmul'] using hc⟩
+
+/-- The differential of a `p`-th power is zero in characteristic `p`. -/
+private lemma D_pow_char_eq_zero (R L : Type*) [CommRing R] [CommRing L] [Algebra R L] (p : ℕ)
+    [CharP L p] (b : L) : D R L (b ^ p) = 0 := by
+  rw [Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul L, CharP.cast_eq_zero, zero_smul]
+
+/-- For `k → A → K → T`, the map `T ⊗ Ω[k⁄R] → T ⊗ Ω[A⁄R]` is the base change of
+`K ⊗ Ω[k⁄R] → K ⊗ Ω[A⁄R]`. -/
+private lemma mapBaseChange_baseChange_cancelBaseChange (R k A K T : Type*) [CommRing R]
+    [CommRing k] [CommRing A] [CommRing K] [CommRing T] [Algebra R k] [Algebra R A] [Algebra k A]
+    [Algebra k K] [Algebra k T] [Algebra A K] [Algebra A T] [Algebra K T] [IsScalarTower R k A]
+    [IsScalarTower k A K] [IsScalarTower k A T] [IsScalarTower k K T] [IsScalarTower A K T]
+    (x : K ⊗[k] Ω[k⁄R]) :
+    (mapBaseChange R k A).baseChange T ((AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm
+        (AlgebraTensorModule.cancelBaseChange k K T T Ω[k⁄R] (1 ⊗ₜ x))) =
+      AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R] (1 ⊗ₜ (mapBaseChange R k A).baseChange K
+        ((AlgebraTensorModule.cancelBaseChange k A K K Ω[k⁄R]).symm x)) := by
+  induction x with
+  | tmul a z => simp
+  | add x y hx hy => simpa [tmul_add] using congrArg₂ (· + ·) hx hy
+
+/-- The image in `T ⊗ Ω[L⁄R]` of a sum of elements `x_a ⊗ da`, for `a ∈ k`, is zero if `da = 0` in
+`Ω[L⁄R]` for these `a`. -/
+private lemma mapBaseChange_eq_zero_of_D_eq_zero (R k L K T : Type*) [CommRing R] [CommRing k]
+    [CommRing L] [CommRing K] [CommRing T] [Algebra R k] [Algebra R L] [Algebra k L] [Algebra k K]
+    [Algebra k T] [Algebra L T] [Algebra K T] [IsScalarTower R k L] [IsScalarTower k L T]
+    [IsScalarTower k K T] {c : k →₀ K} {u : K ⊗[k] Ω[k⁄R]}
+    (hc : (c.sum fun a x ↦ x ⊗ₜ[k] D R k a) = u)
+    (h : ∀ a ∈ c.support, D R L (algebraMap k L a) = 0) :
+    (mapBaseChange R k L).baseChange T ((AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]).symm
+      (AlgebraTensorModule.cancelBaseChange k K T T Ω[k⁄R] (1 ⊗ₜ u))) = 0 := by
+  rw [← hc, Finsupp.sum, tmul_sum, map_sum, map_sum, map_sum]
+  exact Finset.sum_eq_zero fun a ha ↦ by simp [h a ha]
+
 open IsLocalRing in
+/-- Let `A` be a regular local algebra over a perfect field `R`, with residue field `κ`, and `L / k`
+finite and purely inseparable with `A ⊗[k] L` regular. Let `u` be a sum of elements `x_a ⊗ da` of
+`κ ⊗ Ω[k⁄R]` with `da = 0` in `Ω[L⁄R]`. If `u` vanishes in `κ ⊗ Ω[A⁄R]`, then it is zero. -/
+private lemma eq_zero_of_mapBaseChange_eq_zero_of_D_eq_zero
+    (R k A L : Type*) [Field R] [PerfectField R] [Field k] [CommRing A] [Field L]
+    [Algebra R k] [Algebra R A] [Algebra k A] [IsScalarTower R k A]
+    [Algebra k L] [Algebra R L] [IsScalarTower R k L] [Module.Finite k L] [IsPurelyInseparable k L]
+    [IsRegularLocalRing A] [IsRegularRing (A ⊗[k] L)] {c : k →₀ ResidueField A}
+    {u : ResidueField A ⊗[k] Ω[k⁄R]} (hc : (c.sum fun a x ↦ x ⊗ₜ[k] D R k a) = u)
+    (h : ∀ a ∈ c.support, D R L (algebraMap k L a) = 0)
+    (hu : (mapBaseChange R k A).baseChange (ResidueField A)
+      ((AlgebraTensorModule.cancelBaseChange k A (ResidueField A) (ResidueField A)
+        Ω[k⁄R]).symm u) = 0) : u = 0 := by
+  let B := A ⊗[k] L
+  have : IsLocalRing B := isLocalRing_tensorProduct_of_isPurelyInseparable k A L
+  have : IsLocalHom (algebraMap A B) := DCAG.LocalHom.isLocalHom_of_isIntegral A B
+  let : Algebra L B := Algebra.TensorProduct.rightAlgebra
+  let K := ResidueField A
+  let T := ResidueField B
+  let e := AlgebraTensorModule.cancelBaseChange k K T T Ω[k⁄R]
+  have he : e (1 ⊗ₜ u) = 0 := by
+    refine eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct R k A L _ ?_
+      (mapBaseChange_eq_zero_of_D_eq_zero R k L K T hc h)
+    refine (mapBaseChange_baseChange_cancelBaseChange R k A K T u).trans ?_
+    exact (congrArg (fun z ↦ AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R] (1 ⊗ₜ z)) hu).trans
+      (by rw [tmul_zero, map_zero])
+  exact Module.Flat.tensorProduct_mk_injective K _ T
+    ((e.injective (he.trans (map_zero e).symm)).trans (tmul_zero _ _).symm)
+
+open IsLocalRing in
+/-- Let `A` be a local algebra over a field `k` of characteristic `p` such that `A ⊗[k] L` is
+regular for every finite extension `L` of `k` in `k^{1/p}`. Then `κ ⊗ Ω[k⁄𝔽_p] → κ ⊗ Ω[A⁄𝔽_p]` is
+injective for the residue field `κ` of `A`. -/
 private lemma injective_mapBaseChange_of_first_root_baseChange
     (p : ℕ) [Fact p.Prime] (k : Type u) (A : Type v)
     [Field k] [CharP k p] [CommRing A] [Algebra k A] [IsLocalRing A]
@@ -825,72 +937,23 @@ private lemma injective_mapBaseChange_of_first_root_baseChange
       (∀ x : L, (x : PerfectClosure k p) ^ p ∈ Set.range (algebraMap k (PerfectClosure k p))) →
       IsRegularRing (A ⊗[k] L)) :
     Function.Injective ((mapBaseChange (ZMod p) k A).baseChange (ResidueField A)) := by
-  classical
   have : IsRegularLocalRing A := isRegularLocalRing_of_first_root_baseChange p k A hreg
-  let R := ZMod p
   let K := ResidueField A
-  let cA := AlgebraTensorModule.cancelBaseChange k A K K Ω[k⁄R]
-  let f := ((mapBaseChange R k A).baseChange K).comp cA.symm.toLinearMap
-  have hf : Function.Injective f := by
-    apply LinearMap.ker_eq_bot.mp
-    apply LinearMap.ker_eq_bot'.mpr
-    intro u hu
-    have hspan : Submodule.span K (Set.range fun a : k ↦ (1 : K) ⊗ₜ[k] D R k a) = ⊤ := by
-      simpa only [Submodule.baseChange_span, Submodule.baseChange_top, ← Set.range_comp,
-        Function.comp_def, TensorProduct.mk_apply] using
-        congrArg (Submodule.baseChange K) (span_range_derivation R k)
-    obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp
-      (show u ∈ Submodule.span K (Set.range fun a : k ↦ (1 : K) ⊗ₜ[k] D R k a) by
-        rw [hspan]; trivial)
-    obtain ⟨L, hLfin, hLroot, hroots⟩ := exists_finite_first_root_extension p k c.support
-    have : FiniteDimensional k L := hLfin
-    have : IsPurelyInseparable k L := isPurelyInseparable_of_first_root_extension p k _ L hLroot
-    have : IsRegularRing (A ⊗[k] L) := hreg L hLfin hLroot
-    let B := A ⊗[k] L
-    have : IsLocalRing B := isLocalRing_tensorProduct_of_isPurelyInseparable k A L
-    have : IsLocalHom (algebraMap A B) := DCAG.LocalHom.isLocalHom_of_isIntegral A B
-    let : Algebra L B := Algebra.TensorProduct.rightAlgebra
-    let : Algebra R L := ((algebraMap k L).comp (algebraMap R k)).toAlgebra
-    have : IsScalarTower R k L := IsScalarTower.of_algebraMap_eq' rfl
-    have : CharP L p := charP_of_injective_algebraMap (algebraMap k L).injective p
-    let T := ResidueField B
-    have : FaithfulSMul K T :=
-      (faithfulSMul_iff_algebraMap_injective K T).mpr (algebraMap K T).injective
-    let t : (K ⊗[k] Ω[k⁄R]) →ₗ[K] T ⊗[k] Ω[k⁄R] :=
-      (AlgebraTensorModule.cancelBaseChange k K T T Ω[k⁄R]).toLinearMap.restrictScalars K ∘ₗ
-        TensorProduct.mk K T (K ⊗[k] Ω[k⁄R]) 1
-    have ht : Function.Injective t :=
-      (AlgebraTensorModule.cancelBaseChange k K T T Ω[k⁄R]).injective.comp
-        (Module.Flat.tensorProduct_mk_injective K (K ⊗[k] Ω[k⁄R]) T)
-    let fT := ((mapBaseChange R k A).baseChange T).comp
-      (AlgebraTensorModule.cancelBaseChange k A T T Ω[k⁄R]).symm.toLinearMap
-    let gT := ((mapBaseChange R k L).baseChange T).comp
-      (AlgebraTensorModule.cancelBaseChange k L T T Ω[k⁄R]).symm.toLinearMap
-    have hv : fT (t u) = 0 := by
-      have hcomm : ∀ x, fT (t x) =
-          (AlgebraTensorModule.cancelBaseChange A K T T Ω[A⁄R]) (1 ⊗ₜ[K] f x) := by
-        intro x
-        induction x with
-        | tmul a z => simp [t, fT, f, cA]
-        | add x y hx hy => simpa [tmul_add] using congrArg₂ (· + ·) hx hy
-      rw [hcomm, hu, tmul_zero, map_zero]
-    have hw : gT (t u) = 0 := by
-      rw [← hc]
-      simp only [Finsupp.sum, smul_tmul', smul_eq_mul, mul_one, map_sum]
-      apply Finset.sum_eq_zero
-      intro a ha
+  let c := AlgebraTensorModule.cancelBaseChange k A K K Ω[k⁄ZMod p]
+  refine LinearMap.ker_eq_bot.mp (LinearMap.ker_eq_bot'.mpr fun u hu ↦ ?_)
+  obtain ⟨x, hx⟩ := exists_finsupp_sum_tmul_D_eq (ZMod p) k K (c u)
+  obtain ⟨L, hLfin, hLroot, hroots⟩ := exists_finite_first_root_extension p k x.support
+  have : IsPurelyInseparable k L := isPurelyInseparable_of_first_root_extension p k _ L hLroot
+  have : IsRegularRing (A ⊗[k] L) := hreg L hLfin hLroot
+  let : Algebra (ZMod p) L := ((algebraMap k L).comp (algebraMap (ZMod p) k)).toAlgebra
+  have : IsScalarTower (ZMod p) k L := IsScalarTower.of_algebraMap_eq' rfl
+  have : CharP L p := charP_of_injective_algebraMap (algebraMap k L).injective p
+  have h := eq_zero_of_mapBaseChange_eq_zero_of_D_eq_zero (ZMod p) k A L hx
+    (fun a ha ↦ by
       obtain ⟨b, hb⟩ := hroots a ha
-      have hD : D R L (algebraMap k L a) = 0 := by
-        rw [← hb, Derivation.leibniz_pow, ← Nat.cast_smul_eq_nsmul L, CharP.cast_eq_zero,
-          zero_smul]
-      simp [t, gT, hD]
-    have hz : t u = 0 :=
-      eq_zero_of_mapBaseChange_eq_zero_of_regular_tensorProduct R k A L (t u) hv hw
-    exact ht (hz.trans (map_zero t).symm)
-  intro x y hxy
-  apply cA.injective
-  apply hf
-  simpa [f] using hxy
+      rw [← hb, D_pow_char_eq_zero])
+    (by rw [c.symm_apply_apply, hu])
+  exact c.injective (h.trans (map_zero c).symm)
 
 /-- Let `A` be a Noetherian local algebra over a field `k` of positive characteristic `p`.
 The following are equivalent:
@@ -903,7 +966,7 @@ The following are equivalent:
 
 where `K` is the residue field of `A`. -/
 @[stacks 07E5, ega "0 22.5.8" "b) ⇔ b'), char p"]
-public theorem geometricallyRegular_tfae
+theorem geometricallyRegular_tfae
     (p : ℕ) [Fact p.Prime] (k : Type u) (A : Type v)
     [Field k] [CharP k p] [CommRing A] [Algebra k A]
     [IsNoetherianRing A] [IsLocalRing A] :
@@ -930,7 +993,7 @@ public theorem geometricallyRegular_tfae
   let : Algebra (ZMod p) k := ZMod.algebra k p
   let : Algebra (ZMod p) A :=
     ((algebraMap k A).comp (algebraMap (ZMod p) k)).toAlgebra
-  let : IsScalarTower (ZMod p) k A := IsScalarTower.of_algebraMap_eq' rfl
+  have : IsScalarTower (ZMod p) k A := IsScalarTower.of_algebraMap_eq' rfl
   let : Algebra k (PerfectClosure k p) := (PerfectClosure.of k p).toAlgebra
   tfae_have 1 → 2 := by
     intro h L hfin _
@@ -950,7 +1013,5 @@ public theorem geometricallyRegular_tfae
   tfae_have 3 ↔ 4 := and_congr_right fun _ ↦
     h1Cotangent_map_injective_iff_of_perfectField (ZMod p) k A (IsLocalRing.ResidueField A)
   tfae_finish
-
-end
 
 end

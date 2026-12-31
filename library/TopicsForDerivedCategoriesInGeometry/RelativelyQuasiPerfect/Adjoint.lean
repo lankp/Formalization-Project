@@ -78,8 +78,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -111,13 +109,12 @@ theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
   have hP : Perf X (structureQcObj X).obj := perf_structureObj X
   have hplus : DplusQc Y (dualizingQc f hf).obj :=
     dualizingQc_eq f hf ▸ dplusQc_upperTimes_obj_of_perf f hf hXqc (structureQcObj X) hP
+  have h := isQuasiPerfect_sheafHomObj_upperTimes_of_perf f hf hXqc hE hEpc (structureQcObj X) hP
+  rw [← dualizingQc_eq] at h
   exact isQuasiPerfect_of_iso
     (tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adjY E
         (tensorQcRightQcHomAdj adjY E) hEpc
-      (dualizingQc f hf) hplus).symm
-    (isQuasiPerfect_sheafHomObj_upperTimes_of_perf
-        f hf hXqc
-      hE hEpc (structureQcObj X) hP)
+      (dualizingQc f hf) hplus).symm h
 
 /-! ### Theorem 5.18 -/
 

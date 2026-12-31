@@ -2,36 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/RegularLocalNormalizedShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DepthFromExt
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ExtDegreeBounds
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedShift
 public import Preliminaries.MoreOnAlgebra.AscentAlongRegularRingHom
 public import Preliminaries.MoreOnAlgebra.Dualizing.Gorenstein
 
 /-!
-# The normalizing shift of the regular module over a regular local ring
+# The normalized dualizing complex of a regular local ring
 
-Let `A` be a regular local ring of Krull dimension `d`. Then `A` is Gorenstein, so `A[0]` is a
-dualizing complex, and some shift of it is normalized. This file identifies that shift: the
-normalized dualizing complex is `A[d]`, that is `A[0]⟦d⟧`.
-
-The identification is a squeeze between the two halves of [stacks 0A7U] applied to the module
-`A` itself. Nonvanishing of `Ext^{-δ}(A, A[0]⟦-m⟧)` in the single degree `δ = -m` — which holds
-because that Ext group contains an isomorphism — forces `depth(A) ≤ -m` through the minimality
-half, while the degree bound half forces `-m ≤ dim(A)` through `dim supp(A) = dim(A)`. For a
-regular local ring `depth(A) = dim(A)`, so the two inequalities meet and `-m = dim(A)`.
+Let `A` be a regular local ring of dimension `d`. Then the shift of `A` in degree zero by `d` is a
+normalized dualizing complex.
 
 ## Main results
 
-* `Dualizing.nontrivial_ext_single_self_shift` — the degree `-n` self-Ext group of `A[0]` into
-  its own shift by `n` is nontrivial, because the shift comparison isomorphism lives in it.
-* `Dualizing.exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_self_shift` — over a
-  regular local ring the Krull dimension is a natural number `d` and `A[0]⟦d⟧` is a normalized
-  dualizing complex.
+* `Dualizing.exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_self_shift`: the shift
+  by the dimension is normalized.
 
 ## References
 
@@ -51,25 +41,8 @@ universe u
 
 namespace Dualizing
 
-/-- The identity of the regular module of a nonzero commutative ring, placed in degree zero, is
-a nonzero endomorphism in the derived category. -/
-private theorem id_single_self_ne_zero (A : Type u) [CommRing A] [Nontrivial A] :
-    (𝟙 ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))) ≠ 0 := by
-  have hmod : (𝟙 (ModuleCat.of A A) : ModuleCat.of A A ⟶ ModuleCat.of A A) ≠ 0 := by
-    intro h
-    have hh := congrArg (fun q : ModuleCat.of A A ⟶ ModuleCat.of A A => q.hom (1 : A)) h
-    simp only [ModuleCat.hom_zero, LinearMap.zero_apply] at hh
-    exact one_ne_zero hh
-  intro h
-  let F := DerivedCategory.singleFunctor (ModuleCat.{u} A) 0
-  apply hmod
-  have : F.FullyFaithful := Functor.FullyFaithful.ofFullyFaithful F
-  apply F.map_injective
-  simpa [F] using h
-
-/-- For a nonzero commutative ring, the self-Ext group of `A[0]` into its shift by `n`, in
-degree `-n`, is nontrivial: the isomorphism undoing the shift is a nonzero element of it. -/
-public theorem nontrivial_ext_single_self_shift (A : Type u) [CommRing A] [Nontrivial A]
+/-- For a nonzero ring `A` the group `Ext^{-n}(A, A[n])` is nonzero. -/
+theorem nontrivial_ext_single_self_shift (A : Type u) [CommRing A] [Nontrivial A]
     (n : ℤ) :
     Nontrivial (DerivedCategory.Ext
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
@@ -77,16 +50,16 @@ public theorem nontrivial_ext_single_self_shift (A : Type u) [CommRing A] [Nontr
       (-n)) := by
   let S := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
   let e : (S⟦n⟧)⟦-n⟧ ≅ S :=
-    (shiftFunctorCompIsoId (DerivedCategory (ModuleCat.{u} A)) n (-n) (by omega)).app S
-  refine ⟨⟨e.inv, 0, fun h => id_single_self_ne_zero A ?_⟩⟩
-  have hid : e.inv ≫ e.hom = 𝟙 S := e.inv_hom_id
-  rw [h, Limits.zero_comp] at hid
-  exact hid.symm
+    (shiftFunctorCompIsoId (DerivedCategory (ModuleCat.{u} A)) n (-n) (by lia)).app S
+  refine ⟨⟨e.inv, 0, fun h ↦ not_subsingleton A (ModuleCat.isZero_iff_subsingleton.mp
+    (Limits.IsZero.of_full_of_faithful_of_isZero
+      (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0) (ModuleCat.of A A)
+      ((Limits.IsZero.iff_id_eq_zero S).mpr ?_)))⟩⟩
+  exact e.inv_hom_id.symm.trans ((congrArg (· ≫ e.hom) h).trans Limits.zero_comp)
 
-/-- **Over a regular local ring the normalizing shift of the regular module is the Krull
-dimension.** The dimension is a natural number `d`, and `A[0]⟦d⟧` is a normalized dualizing
-complex. -/
-public theorem exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_self_shift
+/-- Let `A` be a regular local ring of dimension `d`. Then `A[d]` is a normalized dualizing complex.
+-/
+theorem exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_self_shift
     (A : Type u) [CommRing A] [IsRegularLocalRing A] :
     ∃ d : ℕ, ringKrullDim A = (d : ℕ∞) ∧
       IsNormalizedDualizingComplex.{u, 0}
@@ -99,9 +72,8 @@ public theorem exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_se
     depth_eq_least_nonzero_negative_ext.{u, 0} (A := A) (M := A) (S⟦-m⟧) hm inferInstance
   have hkrull : ringKrullDim A = ((delta : ℕ∞) : WithBot ℕ∞) := by
     rw [← depth_eq_ringKrullDim_of_isRegularLocalRing A, hdepth]
-  have hsupp : Module.supportDim A A = ((delta : ℕ) : WithBot ℕ∞) := by
-    rw [Module.supportDim_self_eq_ringKrullDim, hkrull]
-    rfl
+  have hsupp : Module.supportDim A A = ((delta : ℕ) : WithBot ℕ∞) :=
+    (Module.supportDim_self_eq_ringKrullDim (R := A)).trans hkrull
   have hnt : Nontrivial (DerivedCategory.Ext S (S⟦-m⟧) m) := by
     simpa using nontrivial_ext_single_self_shift A (-m)
   have hIcc := ext_degree_mem_Icc_of_nontrivial.{u, 0} (A := A) (M := A) (S⟦-m⟧) hm delta hsupp
@@ -109,10 +81,10 @@ public theorem exists_ringKrullDim_eq_and_isNormalizedDualizingComplex_single_se
   have hupper : m ≤ 0 := hIcc.2
   have hlower : -(delta : ℤ) ≤ m := hIcc.1
   have hmem : Nontrivial (DerivedCategory.Ext S (S⟦-m⟧) (-(((-m).toNat : ℕ) : ℤ))) := by
-    rwa [show -(((-m).toNat : ℕ) : ℤ) = m by omega]
+    rwa [show -(((-m).toNat : ℕ) : ℤ) = m by lia]
   have hd : ((delta : ℕ) : ℤ) = -m := by
     have := hleast.2 hmem
-    omega
+    lia
   exact ⟨delta, hkrull, by rwa [hd]⟩
 
 end Dualizing

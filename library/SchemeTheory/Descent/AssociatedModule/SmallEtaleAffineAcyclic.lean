@@ -2,41 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleAffineAcyclic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Cech.VanishingAlongAFunctor
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FiniteTypeQuasicoherentSubobjects
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentCokernelsOnSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentFiniteProducts
+public import Preliminaries.CohomologyOnSites.Cech.DegreeZeroAndSheafCondition
+public import Preliminaries.CohomologyOnSites.Cech.FirstVanishingAndSections
+public import Preliminaries.CohomologyOnSites.Cech.InjectivePresheafVanishing
+public import Preliminaries.CohomologyOnSites.Cech.IntegralComplexIsAResolution
 public import Preliminaries.CohomologyOnSites.ObjectSections.DerivedSectionsVanishing
-public import Preliminaries.SitesAndSheaves.WeaklyContractible
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.ModulesOnSites.Sheaf.FlatStalk
+public import Preliminaries.MoreOnAlgebra.Perfect.Defs
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleAssociatedSections
 public import SchemeTheory.Descent.AssociatedModule.SmallEtaleCounit
 public import SchemeTheory.Descent.Topologies.CechAmitsurSmallSites
 public import SchemeTheory.EtaleCohomology.CechComparison.QuasiCoherentAffineAcyclicity
+public import SchemeTheory.EtaleCohomology.ConstantCoefficients
 public import SchemeTheory.EtaleCohomology.SmallEtaleRingedSiteGrothendieck
 public import SchemeTheory.EtaleCohomology.Trace.StalkComparison
-public import SchemeTheory.TopologiesOnSchemes.SmallEtaleAbelian
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.TopologiesOnSchemes.SmallEtaleDenseSubsite
 
 /-!
-# A quasi-coherent module on the small étale site is acyclic on affine objects
+# Quasi-coherent modules on the small étale site are acyclic on affine objects
 
-Let `S` be a scheme contained in a big étale site `B`, and let `𝓗` be a quasi-coherent
-`𝒪`-module on the small étale site `S_étale`, `AlgebraicGeometry.SmallEtale B S hS`. This file
-proves that for every object `V` of `S_étale` whose underlying scheme is affine and every `p > 0`
+Let `S` be a scheme of a big étale site and `𝓗` a quasi-coherent sheaf of modules on the small étale
+site of `S`. For every object `V` whose underlying scheme is affine and every `p > 0` the cohomology
+`H^p(V, 𝓗)` is zero.
 
-```
-H^p(V, 𝓗) = 0,
-```
+## Main definitions
 
-as the vanishing of the `p`-th right derived functor of the module-valued sections over `V`.
+* `AlgebraicGeometry.SmallEtale.affineStandardCoverings`: the standard étale coverings of an affine
+  object.
 
 ## Main results
 
-* `AlgebraicGeometry.SmallEtale.isZero_sheafH'_restrict_fpqcOverAssociatedSheaf`: the higher
-  cohomology of the restriction of `𝓕ᵃ` vanishes on affine objects.
-* `AlgebraicGeometry.SmallEtale.isZero_rightDerived_evaluation_of_isAffine`: the higher
-  cohomology of a quasi-coherent `𝒪`-module vanishes on affine objects.
+* `AlgebraicGeometry.SmallEtale.affineStandardCoverings_cofinal`: every covering sieve of an affine
+  object contains the sieve of a standard étale covering.
+* `AlgebraicGeometry.SmallEtale.isZero_rightDerived_evaluation_of_isAffine`: the higher cohomology
+  of a quasi-coherent sheaf of modules vanishes on affine objects.
 
 ## References
 
@@ -44,9 +51,7 @@ as the vanishing of the `p`-th right derived functor of the module-valued sectio
 * [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
 * [Stacks Project, Tag 03F9](https://stacks.math.columbia.edu/tag/03F9)
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
-* [Stacks Project, Tag 03FJ](https://stacks.math.columbia.edu/tag/03FJ)
-* [Stacks Project, Tag 03XA](https://stacks.math.columbia.edu/tag/03XA)
-* [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
+* [Stacks Project, Tag 03X9](https://stacks.math.columbia.edu/tag/03X9)
 -/
 
 @[expose] public noncomputable section
@@ -60,21 +65,18 @@ namespace AlgebraicGeometry.SmallEtale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The data of the Čech criterion -/
-
 /-- The objects of the small étale site with affine underlying scheme. -/
-public def affineObjectSet : Set (SmallEtale B S hS) :=
+def affineObjectSet : Set (SmallEtale B S hS) :=
   {V | AlgebraicGeometry.IsAffine ((toScheme B S hS).obj V)}
 
-/-- The coverings of an object of the small étale site whose image in Mathlib's small étale site
-is a small-étale-standard covering, i.e. a standard étale covering of an affine in the sense of
-[Stacks, Tag 03X9]. -/
-public def affineStandardCoverings (U : SmallEtale B S hS) :
+/-- The coverings of an object of the small étale site that are standard étale coverings of an
+affine scheme in Mathlib's small étale site. -/
+def affineStandardCoverings (U : SmallEtale B S hS) :
     Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U } :=
   {E | IsSmallEtaleStandardCovering S (E.1.map (toEtaleSite B S hS))}
 
 /-- The iterated fibre products of a covering in `affineStandardCoverings` exist. -/
-public theorem affineStandardCoverings_hasProducts :
+theorem affineStandardCoverings_hasProducts :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U }),
       E ∈ affineStandardCoverings B S hS U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
@@ -83,7 +85,7 @@ public theorem affineStandardCoverings_hasProducts :
 
 /-- The iterated fibre products of the image in Mathlib's small étale site of a covering in
 `affineStandardCoverings` exist. -/
-public theorem affineStandardCoverings_hasImageProducts :
+theorem affineStandardCoverings_hasImageProducts :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U }),
       E ∈ affineStandardCoverings B S hS U → ∀ (p : ℕ)
@@ -102,7 +104,7 @@ private theorem preservesLimit_overPost_fibreProducts {C D : Type*} [Category C]
 
 /-- An iterated fibre product, in the small étale site, of objects with affine underlying scheme
 over an object with affine underlying scheme again has affine underlying scheme. -/
-public theorem isAffine_toScheme_piObj {U : SmallEtale B S hS}
+theorem isAffine_toScheme_piObj {U : SmallEtale B S hS}
     (hU : AlgebraicGeometry.IsAffine ((toScheme B S hS).obj U)) (E : PreZeroHypercover.{u} U)
     (hX : ∀ i, AlgebraicGeometry.IsAffine ((toScheme B S hS).obj (E.X i))) (p : ℕ)
     (i : Fin (p + 1) → E.I₀) :
@@ -127,7 +129,7 @@ public theorem isAffine_toScheme_piObj {U : SmallEtale B S hS}
 
 /-- The target of a covering in `affineStandardCoverings`, each of its members, and each of its
 iterated fibre products have affine underlying scheme. -/
-public theorem affineStandardCoverings_covObjects :
+theorem affineStandardCoverings_covObjects :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U })
       (hE : E ∈ affineStandardCoverings B S hS U),
@@ -141,10 +143,9 @@ public theorem affineStandardCoverings_covObjects :
   obtain ⟨hU, hX⟩ := IsSmallEtaleStandardCovering.isAffine S hE
   exact ⟨hU, hX, fun p i ↦ isAffine_toScheme_piObj B S hS hU E.1 hX p i⟩
 
-/-- For a covering in `affineStandardCoverings`, the comparison maps
-`DCAG.CechSite.cechProductMapOfFunctor` along the embedding into Mathlib's small étale site are
-isomorphisms. -/
-public theorem affineStandardCoverings_comparison :
+/-- The embedding into Mathlib's small étale site preserves the iterated fibre products of a
+covering in `affineStandardCoverings`: the comparison morphisms are isomorphisms. -/
+theorem affineStandardCoverings_comparison :
     ∀ {U : SmallEtale B S hS}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U })
       (hE : E ∈ affineStandardCoverings B S hS U) (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
@@ -162,7 +163,7 @@ public theorem affineStandardCoverings_comparison :
 
 /-- An object of Mathlib's small étale site with affine underlying scheme, as an object of the
 small étale site `AlgebraicGeometry.SmallEtale B S hS`. -/
-public def ofAffineEtale (T : S.Etale) (hT : AlgebraicGeometry.IsAffine T.left) :
+def ofAffineEtale (T : S.Etale) (hT : AlgebraicGeometry.IsAffine T.left) :
     SmallEtale B S hS :=
   have := hT
   have hR : B.Contains T.left :=
@@ -170,32 +171,26 @@ public def ofAffineEtale (T : S.Etale) (hT : AlgebraicGeometry.IsAffine T.left) 
   ⟨CategoryTheory.Over.mk
       (ObjectProperty.homMk T.hom : B.obj T.left hR ⟶ B.obj S hS), T.prop⟩
 
-/-- Every covering sieve of an object of the small étale site with affine underlying scheme
-contains the sieve of a covering in `affineStandardCoverings`. -/
-public theorem affineStandardCoverings_cofinal :
-    ∀ U ∈ affineObjectSet B S hS, ∀ R ∈ topology B S hS U,
-      ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U },
-        E ∈ affineStandardCoverings B S hS U ∧ E.1.sieve₀ ≤ R := by
-  intro U hU R hR
+/-- Every standard étale covering of an affine object in Mathlib's small étale site is the image of
+a family of morphisms of the small étale site. A sieve of the small étale site whose image contains
+the sieve of the covering contains the sieve of the family. -/
+private theorem exists_map_isSmallEtaleStandardCovering {U : SmallEtale B S hS}
+    (E' : PreZeroHypercover.{u} ((toEtaleSite B S hS).obj U))
+    (hE' : IsSmallEtaleStandardCovering S E') :
+    ∃ E : PreZeroHypercover.{u} U, IsSmallEtaleStandardCovering S (E.map (toEtaleSite B S hS)) ∧
+      ∀ R : Sieve U, E'.sieve₀ ≤ R.functorPushforward (toEtaleSite B S hS) → E.sieve₀ ≤ R := by
   let u := toEtaleSite B S hS
-  have hR' : R.functorPushforward u ∈ S.smallEtaleTopology (u.obj U) := by
-    have h := topology_le_restrictedTopology B S hS U hR
-    rwa [Functor.mem_restrictedTopology_iff] at h
-  have hU' : AlgebraicGeometry.IsAffine (u.obj U).left := hU
-  obtain ⟨E', hE', hle⟩ := exists_isSmallEtaleStandardCovering_sieve₀_le S hU' hR'
   have hX' := (IsSmallEtaleStandardCovering.isAffine S hE').2
   let X : E'.I₀ → SmallEtale B S hS := fun i ↦ ofAffineEtale B S hS (E'.X i) (hX' i)
   let f : ∀ i, X i ⟶ U := fun i ↦ u.preimage (E'.f i)
-  let E : PreZeroHypercover.{u} U := ⟨E'.I₀, X, f⟩
   have hmap : ∀ i, u.map (f i) = E'.f i := fun i ↦ u.map_preimage _
-  have hstd : IsSmallEtaleStandardCovering S (E.map u) := by
-    obtain ⟨h, hs⟩ := hE'
+  refine ⟨⟨E'.I₀, X, f⟩, ?_, fun R hle ↦ ?_⟩
+  · obtain ⟨h, hs⟩ := hE'
     refine ⟨h, ?_⟩
-    have : (fun i ↦ ((E.map u).f i).left) = fun i ↦ (E'.f i).left :=
+    have : (fun i ↦ (u.map (f i)).left) = fun i ↦ (E'.f i).left :=
       funext fun i ↦ congrArg (fun φ ↦ φ.left) (hmap i)
     convert hs using 1 <;> first | rfl | exact heq_of_eq this
-  have hsieve : E.sieve₀ ≤ R := by
-    rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff]
+  · rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff]
     rintro W g ⟨i⟩
     obtain ⟨Z, g', k, hg', hfac⟩ := hle _ (Sieve.ofArrows_mk _ _ i)
     have : f i = u.preimage (show u.obj (X i) ⟶ u.obj Z from k) ≫ g' :=
@@ -203,24 +198,40 @@ public theorem affineStandardCoverings_cofinal :
     change R.arrows (f i)
     rw [this]
     exact R.downward_closed hg' _
-  have hcov : E.sieve₀ ∈ topology B S hS U := by
-    rw [topology_eq_restrictedTopology B S hS, Functor.mem_restrictedTopology_iff]
-    refine S.smallEtaleTopology.superset_covering ?_
-      (IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology S _ hstd)
-    rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff]
-    rintro W g ⟨i⟩
-    exact Sieve.image_mem_functorPushforward u _ (Sieve.ofArrows_mk _ _ i)
-  exact ⟨⟨E, hcov⟩, hstd, hsieve⟩
 
-/-! ### The vanishing -/
+/-- A family of morphisms of the small étale site whose image in Mathlib's small étale site is a
+standard étale covering is a covering family. -/
+private theorem sieve₀_mem_topology_of_isSmallEtaleStandardCovering {U : SmallEtale B S hS}
+    (E : PreZeroHypercover.{u} U)
+    (hE : IsSmallEtaleStandardCovering S (E.map (toEtaleSite B S hS))) :
+    E.sieve₀ ∈ topology B S hS U := by
+  rw [topology_eq_restrictedTopology B S hS, Functor.mem_restrictedTopology_iff]
+  refine S.smallEtaleTopology.superset_covering ?_
+    (IsSmallEtaleStandardCovering.sieve₀_mem_smallEtaleTopology S _ hE)
+  rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff]
+  rintro W g ⟨i⟩
+  exact Sieve.image_mem_functorPushforward (toEtaleSite B S hS) _ (Sieve.ofArrows_mk _ _ i)
+
+/-- Every covering sieve of an object of the small étale site with affine underlying scheme
+contains the sieve of a covering in `affineStandardCoverings`. -/
+theorem affineStandardCoverings_cofinal :
+    ∀ U ∈ affineObjectSet B S hS, ∀ R ∈ topology B S hS U,
+      ∃ E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ topology B S hS U },
+        E ∈ affineStandardCoverings B S hS U ∧ E.1.sieve₀ ≤ R := by
+  intro U hU R hR
+  have hR' := topology_le_restrictedTopology B S hS U hR
+  rw [Functor.mem_restrictedTopology_iff] at hR'
+  have hU' : AlgebraicGeometry.IsAffine ((toEtaleSite B S hS).obj U).left := hU
+  obtain ⟨E', hE', hle⟩ := exists_isSmallEtaleStandardCovering_sieve₀_le S hU' hR'
+  obtain ⟨E, hE, h⟩ := exists_map_isSmallEtaleStandardCovering B S hS E' hE'
+  exact ⟨⟨E, sieve₀_mem_topology_of_isSmallEtaleStandardCovering B S hS E hE⟩, hE, h R hle⟩
 
 attribute [local instance] HasExt.standard
 
 /-- For a quasi-coherent `𝒪_S`-module `𝓕` and an object `V` of the small étale site with affine
-underlying scheme, `H^p(V, 𝓕ᵃ) = 0` for `p > 0`, for the cohomology `CategoryTheory.Sheaf.H'`
-of the restriction to the small étale site `AlgebraicGeometry.SmallEtale B S hS` of the sheaf
-`AlgebraicGeometry.fpqcOverAssociatedSheaf` on Mathlib's small étale site. -/
-public theorem isZero_sheafH'_restrict_fpqcOverAssociatedSheaf (F : S.Modules)
+underlying scheme, the cohomology `H^p(V, 𝓕ᵃ)` of the abelian sheaf `𝓕ᵃ` is zero for `p > 0`.
+Here `𝓕ᵃ` is the restriction of the sheaf `fpqcOverAssociatedSheaf` to the small étale site. -/
+theorem isZero_sheafH'_restrict_fpqcOverAssociatedSheaf (F : S.Modules)
     [F.IsQuasicoherent] (V : SmallEtale B S hS)
     (hV : AlgebraicGeometry.IsAffine ((toScheme B S hS).obj V)) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H'.{u + 1}
@@ -242,7 +253,7 @@ public theorem isZero_sheafH'_restrict_fpqcOverAssociatedSheaf (F : S.Modules)
 
 /-- The abelian sheaf underlying a quasi-coherent `𝒪`-module on the small étale site is
 isomorphic to the restriction of `𝓕ᵃ`, for `𝓕` its restriction to the small Zariski site. -/
-public def toSheafIsoRestrictFpqcOverAssociatedSheaf
+def toSheafIsoRestrictFpqcOverAssociatedSheaf
     (H : SheafOfModules.{u} (structureSheaf B S hS)) (hH : H.IsQuasicoherentOnSite) :
     letI : ((restrictModule B S hS).obj H).IsQuasicoherent :=
       isQuasicoherent_restrictModule B S hS H hH
@@ -261,15 +272,11 @@ public def toSheafIsoRestrictFpqcOverAssociatedSheaf
       associatedModuleIsoSectionsSheaf B S hS ((restrictModule B S hS).obj H)) ≪≫
     Iso.refl _
 
-/-- For a quasi-coherent `𝒪`-module `𝓗` on `S_étale`, an object `V` with affine
-underlying scheme and `p > 0`, the `p`-th right derived functor of the module-valued sections
-over `V` vanishes at `𝓗`:
-
-```
-H^p(V, 𝓗) = 0.
-``` -/
+/-- Let `𝓗` be a quasi-coherent sheaf of modules on the small étale site of `S` and `V` an object
+with affine underlying scheme. Then `H^p(V, 𝓗) = 0` for `p > 0`, as the `p`-th right derived
+functor of the sections over `V`. -/
 @[sga "4 VII 4.4" "more general"]
-public theorem isZero_rightDerived_evaluation_of_isAffine
+theorem isZero_rightDerived_evaluation_of_isAffine
     (H : SheafOfModules.{u} (structureSheaf B S hS)) (hH : H.IsQuasicoherentOnSite)
     (V : SmallEtale B S hS) (hV : AlgebraicGeometry.IsAffine ((toScheme B S hS).obj V)) (p : ℕ)
     (hp : 0 < p) :
@@ -277,7 +284,7 @@ public theorem isZero_rightDerived_evaluation_of_isAffine
       H) := by
   let : ((restrictModule B S hS).obj H).IsQuasicoherent :=
     isQuasicoherent_restrictModule B S hS H hH
-  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by omega⟩
+  obtain ⟨n, rfl⟩ : ∃ n, p = n + 1 := ⟨p - 1, by lia⟩
   have h1 : IsZero (Sheaf.H'.{u + 1}
       ((SheafOfModules.toSheaf (structureSheaf B S hS)).obj H) (n + 1) V) :=
     (isZero_sheafH'_restrict_fpqcOverAssociatedSheaf B S hS

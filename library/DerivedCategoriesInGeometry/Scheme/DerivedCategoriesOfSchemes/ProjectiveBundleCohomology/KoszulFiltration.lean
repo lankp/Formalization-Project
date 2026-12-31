@@ -84,8 +84,8 @@ public theorem exact_tautological :
 public theorem nonempty_basis_stalk_twistOne (x : bundle E hqc) :
     Nonempty (Module.Basis (Fin 1) ↑(TopCat.Presheaf.stalk (bundle E hqc).presheaf x)
       ↑(TopCat.Presheaf.stalk (D.algebra.piece ((1 : ℕ) : ℤ)).val.presheaf x)) :=
-  nonempty_basis_stalk_piece D (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra
-    E hqc) ((1 : ℕ) : ℤ) x
+  nonempty_basis_stalk_piece D (DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E)
+    ((1 : ℕ) : ℤ) x
 
 /-- The kernel sequence `0 → K → π^* E → 𝒪(1) → 0` of the tautological surjection. -/
 @[sga "5 VII 8.4.1" "partial", sga "5 VII 9.1" "Construction (9.1.0)"]

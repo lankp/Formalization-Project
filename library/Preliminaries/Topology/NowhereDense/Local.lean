@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Topology/NowhereDense/Local.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,16 +10,12 @@ public import Mathlib.Topology.Constructions
 public import Mathlib.Topology.GDelta.Basic
 
 /-!
-# Nowhere density is local on an open cover
-
-For the inclusion of an open subset, preimages commute with closure and interior. Any point
-in the interior of the global closure would therefore lie in the interior of the local
-closure in a member of the cover, contradicting local nowhere density.
+# Nowhere dense subsets and open coverings
 
 ## Main results
 
-* `nowhere_dense_local` (Stacks 03HP): a subset that is nowhere dense in each member of an open
-  cover is nowhere dense.
+* `isNowhereDense_of_forall_preimage_val`: a subset that is nowhere dense in each member of an open
+  covering is nowhere dense.
 
 ## References
 
@@ -28,11 +24,10 @@ closure in a member of the cover, contradicting local nowhere density.
 
 @[expose] public section
 
-/-- **Stacks 03HP.** Nowhere density is local on open covers: if `{U i}` is an open cover of `X`
-and `T ∩ U i` (encoded as the preimage of `T` under the inclusion `U i → X`) is nowhere dense in
-the subspace `U i` for every `i`, then `T` is nowhere dense in `X`. -/
+/-- A subset `T` of `X` is nowhere dense if `T ∩ U i` is nowhere dense in `U i` for each member
+`U i` of an open covering. -/
 @[stacks 03HP]
-theorem nowhere_dense_local
+theorem isNowhereDense_of_forall_preimage_val
     {X : Type*} [TopologicalSpace X]
     {ι : Type*} (U : ι → Set X)
     (hU_open : ∀ i, IsOpen (U i))

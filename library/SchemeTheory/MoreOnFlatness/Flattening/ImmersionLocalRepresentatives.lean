@@ -2,53 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/ImmersionLocalRepresentatives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Descent.AffineSourceEtaleDescent
 public import Mathlib.AlgebraicGeometry.Cover.MorphismProperty
 public import Mathlib.AlgebraicGeometry.Cover.QuasiCompact
 public import Mathlib.AlgebraicGeometry.Cover.Sigma
+public import Mathlib.AlgebraicGeometry.Group.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
 public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
 public import Mathlib.CategoryTheory.MorphismProperty.Descent
+public import Mathlib.CategoryTheory.Sites.SubcanonicalOver
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Preliminaries.Categories.TwoFibreProductOver
+public import Preliminaries.CommutativeAlgebra.Algebra.DirectLimit.IsDirectedColimit
+public import Preliminaries.CommutativeAlgebra.Category.Ring.FinitePresentation
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
 public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Descent.BigFppfStructureSheaf
 public import SchemeTheory.Descent.FpqcLocalAtTarget
 public import SchemeTheory.Descent.LocalOnSourceTopologies.AffineCriteria
+public import SchemeTheory.Descent.OpenSubsetFpqc
+public import SchemeTheory.Descent.QuasiCoherent.TopologyComparison
+public import SchemeTheory.Descent.Topologies.BigFppfStructureSheaf
+public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
+public import SchemeTheory.Descent.Topologies.StandardCoveringDisjointUnion
+public import SchemeTheory.EtaleCohomology.Topologies.Fpqc.FinerTopologies
+public import SchemeTheory.EtaleCohomology.Topologies.StandardRefinement
+public import SchemeTheory.LimitsOfSchemes.General.Approximation
+public import SchemeTheory.MoreOnFlatness.Flattening.SubterminalFunctors
 public import SchemeTheory.MoreOnMorphisms.Descent.SeparatedQuasiFiniteSchemeDescent
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Comp
+public import SchemeTheory.TopologiesOnSchemes.Smooth.StandardRefinement
+public import SchemeTheory.TopologiesOnSchemes.Zariski.StandardCovering
 
 /-!
-# Gluing local representatives by immersions
+# Subfunctors of the base on a covering
 
-Let `P` be a property of schemes over a base `B` which is stable under pulling back along
-morphisms over `B` and which descends along the base changes of a fixed fppf covering family
-`{q i : U i ⟶ B}`. If over each `U i` the property is represented by an immersion
-`W i ⟶ U i` — a scheme over `U i` has the property, viewed over `B`, exactly when it factors
-through `W i` — then the property is represented by an immersion `Z ⟶ B`.
-
-This is the descent step shared by the representability theorems of the flatness chapter. The
-local representatives carry a descent datum whose comparison isomorphisms are forced by
-subterminality, the datum is effective because an immersion is separated and locally
-quasi-finite (Stacks 02W8), the glued morphism is an immersion because being one is fppf local
-on the base (Stacks 02YM), and it represents `P` because both `P` and the functor of points of
-the glued scheme are sheaves for the covering, the latter by subcanonicality of the fpqc
-topology. In the language of Stacks 02W5 this is the equivalence between sheaves which are
-representable over every member of a covering and descent data of schemes, read off at
-subterminal sheaves.
+Lemmas on schemes over a base `S` whose structure morphism is a monomorphism, and on sheaves
+with at most one section over each object [Stacks, Tag 02W5].  They serve to glue immersions that
+represent a property on the members of a covering.
 
 ## Main results
 
-* `DCAG.Flatness.exists_immersion_of_openCover`: the same along an open cover of `B`, for a
-  property of morphisms into `B`, with local representatives given as immersions into `B`
-  whose image lies in the member of the cover.
+* `DCAG.Flatness.nonempty_iff_forall_of_subsingleton_sheaf`: a sheaf with at most one section over
+  each object has a section over `T` if and only if it has one over each member of a covering of
+  `T`.
+* `DCAG.Flatness.overBaseChangeProjection_covering`: the base changes of a covering of `S` to a
+  scheme over `S` cover it.
 
 ## References
 
 * [Stacks Project, Tag 02W5](https://stacks.math.columbia.edu/tag/02W5)
-* [Stacks Project, Tag 02W8](https://stacks.math.columbia.edu/tag/02W8)
-* [Stacks Project, Tag 02YM](https://stacks.math.columbia.edu/tag/02YM)
 -/
 
 @[expose] public section
@@ -59,27 +76,14 @@ universe u
 
 namespace DCAG.Flatness
 
-/-- Morphisms over the base into an object whose structure morphism is a monomorphism form a
-subsingleton. -/
-theorem subsingleton_overHom_of_mono {S : Scheme.{u}} (T W : Over S) [Mono W.hom] :
-    Subsingleton (T ⟶ W) :=
-  ⟨fun a b ↦ Over.OverMorphism.ext ((cancel_mono W.hom).mp ((Over.w a).trans (Over.w b).symm))⟩
-
-/-- The structure map of a local representative is a monomorphism when the representative's own
-structure morphism is. -/
+/-- If the structure morphism of a scheme `W'` over `U'` is a monomorphism, then so is that of `W'`
+as a scheme over `S`, as a morphism to `U'` over `S`. -/
 theorem mono_structureMap {S U' : Scheme.{u}} (q' : U' ⟶ S) (W' : Over U')
     [Mono W'.hom] : Mono (AlgebraicGeometry.structureMap q' W') :=
   (Over.forget S).mono_of_mono_map (inferInstanceAs (Mono W'.hom))
 
-section Family
-
-variable {B : Scheme.{u}} (P : Over B → Prop) (hP : ∀ {T T' : Over B}, (T' ⟶ T) → P T → P T')
-  {I : Type u} {U : I → Scheme.{u}} (q : ∀ i, U i ⟶ B) (W : ∀ i, Over (U i))
-
-attribute [local instance] mono_structureMap
-
-/-- A subterminal sheaf is inhabited over an object exactly when it is inhabited over every
-member of a covering family. -/
+/-- A sheaf with at most one section over each object has a section over `T` if and only if it has
+one over each member of a covering of `T`. -/
 theorem nonempty_iff_forall_of_subsingleton_sheaf {C : Type*} [Category C]
     {J : GrothendieckTopology C} (F : Cᵒᵖ ⥤ Type*) (hF : Presieve.IsSheaf J F)
     (hsub : ∀ T, Subsingleton (F.obj (op T))) {T : C} {I' : Type*} (U' : I' → C)
@@ -93,12 +97,12 @@ theorem nonempty_iff_forall_of_subsingleton_sheaf {C : Type*} [Category C]
   obtain ⟨s, _, _⟩ := (Presieve.isSheafFor_arrows_iff (π := f') (P := F)).mp hsheaf _ hc
   exact ⟨s⟩
 
-/-- The projection from the base change of a scheme over the base along a member of the family. -/
+/-- The projection to `T` of its base change to `U'`, as a morphism over `S`. -/
 noncomputable abbrev overBaseChangeProjection {S U' : Scheme.{u}} (q' : U' ⟶ S)
     (T : Over S) : (Over.map q').obj ((Over.pullback q').obj T) ⟶ T :=
   Over.homMk (pullback.fst T.hom q') pullback.condition
 
-/-- Base changing a covering family of the base along a scheme over it covers that scheme. -/
+/-- The base changes of a covering of `S` to a scheme `T` over `S` cover `T`. -/
 theorem overBaseChangeProjection_covering {S : Scheme.{u}} {I' : Type u}
     {U' : I' → Scheme.{u}} (q' : ∀ i, U' i ⟶ S)
     (hq : Presieve.ofArrows U' q' ∈ Scheme.fpqcPrecoverage S) (T : Over S) :
@@ -109,8 +113,4 @@ theorem overBaseChangeProjection_covering {S : Scheme.{u}} {I' : Type u}
     (({ I₀ := I', X := U', f := q', mem₀ := hq } :
       Scheme.fpqcPrecoverage.ZeroHypercover S).pullback₁ T.hom).mem₀
 
-end Family
-
 end DCAG.Flatness
-
-end

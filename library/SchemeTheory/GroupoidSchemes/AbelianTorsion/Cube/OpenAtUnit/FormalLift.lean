@@ -2,10 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GroupScheme/AbelianTorsion/Cube/OpenAtUnit/FormalLift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import SchemeTheory.Descent.NonvanishingSectionNearFibre
+public import SchemeTheory.Descent.TrivialModulePullback
+public import SchemeTheory.SemistableReduction.Curves.Models.PicardTorsionInjective
 public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.FormalNeighbourhood
 public import SchemeTheory.GroupoidSchemes.AbelianTorsion.Cube.OpenAtUnit.Induction
 public import SchemeTheory.AlgebraicAndFormalGeometry.CompletionFullyFaithful.SectionsComplete
@@ -55,8 +58,7 @@ theorem exists_forall_mem_nonvanishingLocus_of_lifts [IsNoetherianRing R] [IsPro
     ∃ s : Γ(L, ⊤), ∀ y, v.base y ∈ DCAG.Ample.nonvanishingLocus L s := by
   have : IsLocallyNoetherian P := LocallyOfFiniteType.isLocallyNoetherian f
   have hL' : DCAG.SheafOfModules.IsInvertible P.sheaf.obj P.ringCatSheaf.property L := hL
-  have hcoh : DCAG.SheafOfModules.IsCoherent L :=
-    AlgebraicGeometry.CoherentAbelian.stacksIsCoherent_of_isCoherent
+  have hcoh : SheafOfModules.IsCoherent L :=
       (DCAG.AlgebraicGeometry.CoherenceCriteria.isCoherent_of_isInvertible P L)
   obtain ⟨c, hc⟩ := exists_forall_exists_π_eq_drop f I L hcoh
   obtain ⟨t, ht⟩ := hlift c
@@ -94,9 +96,8 @@ theorem exists_isTrivial_of_lifts [IsNoetherianRing R] [IsProper f] (L : P.Modul
         ((RingedSpaceModuleAdjunction.modulePullback
           (pullback.fst f U.ι).toLRSHom.toShHom).obj L) := by
   obtain ⟨s, hs⟩ := exists_forall_mem_nonvanishingLocus_of_lifts f I L v hv t₀ ht₀ hlift
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf
-      (Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat) P.IsSheaf) L :=
-    DCAG.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL
+  have : DCAG.SheafOfModules.IsInvertible P.presheaf
+      (Presheaf.isSheaf_comp_of_isSheaf _ _ (forget₂ CommRingCat RingCat) P.IsSheaf) L := hL
   refine
     AlgebraicGeometry.SheafOfModules.exists_isTrivial_modulePullback_fst_ι_of_mem_nonvanishingLocus
       f L f.isClosedMap ((DCAG.NonvanishingSpelling.sectionsEquiv P L).symm s) x ?_

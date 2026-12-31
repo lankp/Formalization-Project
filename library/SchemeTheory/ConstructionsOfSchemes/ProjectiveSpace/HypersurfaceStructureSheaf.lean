@@ -5,107 +5,27 @@ Authors: Pat Lank
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Abelian
-public import Mathlib.Algebra.Category.Grp.Colimits
-public import Mathlib.Algebra.Category.Grp.Limits
-public import Mathlib.Algebra.Category.Grp.Preadditive
-public import Mathlib.Algebra.Category.Grp.Zero
-public import Mathlib.Algebra.Category.ModuleCat.Basic
-public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.Algebra.DualNumber
-public import Mathlib.Algebra.Homology.HomologicalComplex
-public import Mathlib.Algebra.Module.TransferInstance
-public import Mathlib.Algebra.Squarefree.Basic
-public import Mathlib.AlgebraicGeometry.Modules.Presheaf
-public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
-public import Mathlib.AlgebraicGeometry.Morphisms.Finite
-public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
-public import Mathlib.AlgebraicGeometry.Morphisms.Proper
-public import Mathlib.AlgebraicGeometry.Morphisms.QuasiCompact
-public import Mathlib.AlgebraicGeometry.ResidueField
-public import Mathlib.AlgebraicGeometry.Stalk
-public import Mathlib.CategoryTheory.Adjunction.Additive
-public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
-public import Mathlib.FieldTheory.Minpoly.Field
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import Mathlib.LinearAlgebra.StdBasis
-public import Mathlib.RingTheory.Derivation.Basic
-public import Mathlib.RingTheory.DualNumber
-public import Mathlib.RingTheory.Etale.Kaehler
-public import Mathlib.RingTheory.Jacobson.Ideal
-public import Mathlib.RingTheory.Kaehler.Polynomial
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.Module
-public import Mathlib.RingTheory.MvPolynomial.EulerIdentity
-public import Mathlib.Tactic.LinearCombination
-public import Mathlib.Topology.Sheaves.Abelian
-public import Mathlib.Topology.Sheaves.AddCommGrpCat
-public import Mathlib.Topology.Sheaves.Forget
-public import Mathlib.Topology.Sheaves.Limits
-public import Mathlib.Topology.Sheaves.LocallySurjective
-public import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
-public import Mathlib.Topology.Sheaves.Skyscraper
-public import Preliminaries.CohomologyOfSheaves.CechToCohomology.DegreeOneFlasqueVanishing
-public import Preliminaries.CohomologyOfSheaves.Torsors.GeneratorsOfARankOneModule
-public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.BaseAlgebra
 public import Preliminaries.CommutativeAlgebra.Kaehler.Basic
-public import Preliminaries.DerivedCategories.RightDerivedDelta
 public import Preliminaries.DividedPowerAlgebra.Crystalline.Differentials.Connection
-public import Preliminaries.Injectives.Sheaves.Cohomology.Leray.LowDegreeSequence
+public import Preliminaries.HomologicalAlgebra.Abelian.GrothendieckGroup
 public import Preliminaries.ModulesOnSites.Sheaf.ExteriorPowerShortExact
-public import Preliminaries.ModulesOnSites.Sheaf.HomogeneousProdLeft
-public import Preliminaries.ModulesOnSites.Sheaf.SectionwiseAlgebras
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.ModulesOnSites.Sheaf.SymmetricPowerSheafification
-public import Preliminaries.ModulesOnSites.Tensor
-public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.FaithfullyFlat
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AlgebraBundleStalk
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerComparison
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerFunctorial
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorPowerStalk
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.ExteriorStalkUngraded
-public import Preliminaries.SheavesOfModules.DeRham.Complex.DifferentialForms
-public import Preliminaries.SheavesOfModules.Differentials
-public import Preliminaries.SheavesOfModules.Differentials.Stalk
-public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
-public import Preliminaries.SheavesOfModules.StalkAcyclic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatShortExactSequence
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.AlgebraicCurves.GlueingSquishing.GlueingPicardSequence
-public import SchemeTheory.ChowHomologyAndChernClasses.Degrees.DimensionLayerStructureSheafClass
+public import SchemeTheory.ChowHomologyAndChernClasses.CoherentCycle.ClosedSubscheme
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.PushforwardUnit
 public import SchemeTheory.CohomologyOfSchemes.AmpleCohomologicalCriterion.IdealSubobject
 public import SchemeTheory.CohomologyOfSchemes.CanonicalTwist
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionSections
+public import SchemeTheory.CohomologyOfSchemes.FullSupport.Basic
 public import SchemeTheory.CohomologyOfSchemes.GlobalFunctions
 public import SchemeTheory.CohomologyOfSchemes.HypersurfaceCohomology
-public import SchemeTheory.CohomologyOfSchemes.SerreComputation
-public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.BiproductStalk
+public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.KoszulContractionStalk
 public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.TwistStalkModule
-public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.WedgeFiltrationArrow
-public import SchemeTheory.ConstructionsOfSchemes.ProjEulerSequence.ZeroTwist
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Away
-public import SchemeTheory.ConstructionsOfSchemes.ProjPolyChart.Comparison
-public import SchemeTheory.ConstructionsOfSchemes.ProjStalkGlobalSections.TwistTrivialization
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistDegreeOneCover.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.ExteriorPowerSum
-public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.Contraction
-public import SchemeTheory.DeRhamCohomology.ProjEulerSequence.StructureMorphism
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistRank.TensorProduct
 public import SchemeTheory.Divisors.NormInvertible.PullbackGenerator
 public import SchemeTheory.Divisors.RegularSectionIdealSequence
-public import SchemeTheory.MorphismsOfSchemes.Differentials.CotangentSheafComparison
-public import SchemeTheory.MorphismsOfSchemes.Differentials.DifferentialMap
-public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalk.Scheme
-public import SchemeTheory.MorphismsOfSchemes.RelativeDifferentialStalkMap.Scheme
-public import SchemeTheory.PicardSchemesOfCurves.GaloisDescent.Pullback
-public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
-public import SchemeTheory.PropertiesOfSchemes.ProjPolyChart.Cover
-public import SchemeTheory.Varieties.PicSurjectiveFinite.Basic
-public import SchemeTheory.Varieties.ProperGeomConnected.Basic
 
 /-!
 # The cohomology of the structure sheaf of a hypersurface of small degree
@@ -155,9 +75,9 @@ invertible modules on a scheme `X`, `s` a regular section of `L`, `α : M ⊗ L 
 `AlgebraicGeometry.shortExact_zeroScheme_ideal_of_tensorIsoUnit` [Stacks, Tag 0C6K] is the
 sequence for the zero scheme itself. -/
 theorem exists_shortExact_unit_of_ker_eq_zeroScheme (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] (s : L.sections)
     (hs : IsRegularSection X.sheaf.obj X.ringCatSheaf.property s) (M : X.Modules)
-    [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
+    [DCAG.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property M]
     (α : (M ⊗ L : X.Modules) ≅ SheafOfModules.unit X.ringCatSheaf)
     {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (hi : i.ker = zeroScheme X L (s.eval (op ⊤))) :

@@ -2,45 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/WeaklyEtale/RelativeFinitePresentation/FinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
-public import Mathlib.Algebra.Module.FinitePresentation
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Modules.Tilde
-public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.FinitePresentationRel.Basic
+public import Mathlib.RingTheory.Finiteness.Descent
 public import SchemeTheory.Descent.Modules.FpqcFinitePresentation
-public import SchemeTheory.PropertiesOfSchemes.TildeFiniteness
 public import SchemeTheory.MoreOnMorphisms.RelativeFinitePresentation.Affine
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FinitePresentationPullback
-public import Preliminaries.MoreOnAlgebra.FinitePresentation.Relative
 
 /-!
-# Relative finite presentation for a locally finitely presented morphism
-
-For a locally finitely presented morphism of schemes, a quasi-coherent sheaf of modules is
-finitely presented relative to the base exactly when it is finitely presented as a sheaf of
-modules.
+# Relative finite presentation over a morphism locally of finite presentation
 
 ## Main results
 
-* `AlgebraicGeometry.isFinitelyPresentedRelative_iff_isFinitePresentation`: relative finite
-  presentation agrees with finite presentation for quasi-coherent modules over a locally
-  finitely presented morphism.
-
-## Implementation notes
-
-Relative finite presentation is expressed by `AlgebraicGeometry.IsFinitelyPresentedRelative`,
-while finite presentation of a sheaf is Mathlib's `SheafOfModules.IsFinitePresentation`.
-
-One direction turns a finite presentation of the module of sections over an affine open into a
-finite presentation of the restricted sheaf, transports it across the slice-category
-equivalence, and glues over an affine open cover. The other reads off a finite presentation of
-the sections from one of the sheaf.
+* `AlgebraicGeometry.isFinitelyPresentedRelative_iff_isFinitePresentation`: for a morphism locally
+  of finite presentation, a quasi-coherent module is finitely presented relative to the base if and
+  only if it is finitely presented.
 
 ## References
 
@@ -56,8 +34,6 @@ universe u
 
 namespace AlgebraicGeometry
 
-
-
 private theorem finitePresentation_sections_of_openImmersion
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] [F.IsFinitePresentation]
     {R : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j] :
@@ -72,6 +48,28 @@ private theorem finitePresentation_sections_of_openImmersion
   have : G.IsQuasicoherent := Scheme.Modules.isQuasicoherent_restrictFunctor j F
   exact finitePresentation_sections_of_affine G
 
+/-- For the chart `j : Spec Γ(X, U) ⟶ X` of an affine open `U`, the identification of `Γ(X, U)` with
+the sections on the image of `j` is inverse to that by the global sections of `Spec Γ(X, U)`. -/
+private lemma presheafMap_appIso_inv_ΓSpecIso_inv {X : Scheme.{u}} {U : X.Opens}
+    (hU : IsAffineOpen U) (hImage : U = hU.fromSpec ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)) (a : Γ(X, U)) :
+    X.presheaf.map (eqToHom hImage).op
+      ((hU.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U)).inv a)) = a := by
+  have hAppLE : hU.fromSpec.appLE U ⊤ (by simp [hU.fromSpec_preimage_self]) =
+      (Scheme.ΓSpecIso Γ(X, U)).inv := by
+    simp only [Scheme.Hom.appLE, hU.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
+    simp
+  have h : X.presheaf.map (eqToHom hImage).op ≫ (Scheme.ΓSpecIso Γ(X, U)).inv =
+      (hU.fromSpec.appIso ⊤).hom := by
+    rw [Scheme.Hom.appIso_hom', ← hAppLE]
+    exact hU.fromSpec.map_appLE' (V := ⊤)
+      (by rw [← hImage]; exact hU.fromSpec_preimage_self.ge) hImage
+  have h' : X.presheaf.map (eqToHom hImage).op =
+      (hU.fromSpec.appIso ⊤).hom ≫ (Scheme.ΓSpecIso Γ(X, U)).hom := by
+    rw [← h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+  simp only [h', ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
+
+/-- For an affine open `U`, the global sections of `M` on the chart `Spec Γ(X, U) ⟶ X` are `Γ(M,
+U)`. -/
 private noncomputable def affineSectionEquiv
     {X : Scheme.{u}} (M : X.Modules) {U : X.Opens} (hU : IsAffineOpen U) :
     Γ(M.restrict hU.fromSpec, ⊤) ≃ₗ[Γ(X, U)] Γ(M, U) := by
@@ -82,26 +80,6 @@ private noncomputable def affineSectionEquiv
     rw [Scheme.Hom.image_top_eq_opensRange, hU.opensRange_fromSpec]
   let eTopAb : Γ(N, ⊤) ≅ Γ(M, U) :=
     M.restrictAppIso j ⊤ ≪≫ M.presheaf.mapIso (eqToIso hImage).op
-  let eRing : Γ(X, j ''ᵁ (⊤ : (Spec Γ(X, U)).Opens)) ≅ Γ(X, U) :=
-    X.presheaf.mapIso (eqToIso hImage).op
-  have hR (a : Γ(X, U)) :
-      eRing.hom ((j.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U)).inv a)) = a := by
-    have hAEq : eRing.hom ≫ (Scheme.ΓSpecIso Γ(X, U)).inv = (j.appIso ⊤).hom := by
-      simp only [eRing, Functor.mapIso_hom, Iso.op_hom, Scheme.Hom.appIso_hom']
-      have hAppLE : hU.fromSpec.appLE U ⊤ (by simp [hU.fromSpec_preimage_self]) =
-          (Scheme.ΓSpecIso Γ(X, U)).inv := by
-        simp only [Scheme.Hom.appLE, hU.fromSpec_app_self, Category.assoc,
-          ← Functor.map_comp]
-        simp
-      rw [← hAppLE]
-      simpa only [eqToIso.hom] using
-        (hU.fromSpec.map_appLE' (V := ⊤) (by
-          rw [← hImage]
-          exact hU.fromSpec_preimage_self.ge) hImage)
-    have hAEq' : eRing.hom =
-        (j.appIso ⊤).hom ≫ (Scheme.ΓSpecIso Γ(X, U)).hom := by
-      rw [← hAEq, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    simp only [hAEq', ConcreteCategory.comp_apply, Iso.inv_hom_id_apply]
   let eTop0 : Γ(N, ⊤) ≃+ Γ(M, U) := eTopAb.addCommGroupIsoToAddEquiv
   have htop (a : Γ(X, U)) (m : Γ(N, ⊤)) : eTop0 (a • m) = a • eTop0 m := by
     change eTopAb.hom (a • m) = a • eTopAb.hom m
@@ -111,7 +89,7 @@ private noncomputable def affineSectionEquiv
     simp only [Functor.mapIso_hom, Iso.op_hom]
     rw [M.map_smul]
     congr 1
-    exact hR a
+    exact presheafMap_appIso_inv_ΓSpecIso_inv hU hImage a
   exact { eTop0 with map_smul' := htop }
 
 private theorem affineSections_of_isFinitePresentation
@@ -133,7 +111,7 @@ private theorem finitePresentation_of_affineSections
     (M.over (hU.fromSpec).opensRange).IsFinitePresentation := by
   classical
   let j := hU.fromSpec
-  let : IsOpenImmersion j := hU.isOpenImmersion_fromSpec
+  have : IsOpenImmersion j := hU.isOpenImmersion_fromSpec
   let N := M.restrict j
   let A : ModuleCat Γ(X, U) := (modulesSpecToSheaf.obj N).presheaf.obj (.op ⊤)
   have : Module.FinitePresentation Γ(X, U) A :=
@@ -156,15 +134,13 @@ private theorem finitePresentation_of_affineSections
   let P' := Scheme.Modules.presentationRestrict fU.inv P
   have hP' : P'.IsFinite :=
     ⟨⟨hP.isFiniteType_generators.finite⟩, ⟨hP.isFiniteType_relations.finite⟩⟩
-  let P'' := @SheafOfModules.Presentation.ofIsIso _ _ _ _ _ _ _ _
-    eF.hom eF.isIso_hom P'
+  let P'' := @SheafOfModules.Presentation.ofIsIso _ _ _ _ _ _ _ _ eF.hom eF.isIso_hom P'
   have : P''.IsFinite :=
     ⟨⟨hP'.isFiniteType_generators.finite⟩, ⟨hP'.isFiniteType_relations.finite⟩⟩
   exact over_isFinitePresentation_of_finite_global (j.opensRange) M P''
 
-/-- **Stacks Project, Tag 09T8.** For a locally finitely presented morphism of schemes, a
-quasi-coherent sheaf of modules is finitely presented relative to the base if and only if it is
-finitely presented. -/
+/-- Let `f : X ⟶ S` be locally of finite presentation.  A quasi-coherent module on `X` is finitely
+presented relative to `S` if and only if it is finitely presented. -/
 @[stacks 09T8 "relative_iff_finite_presentation"]
 theorem isFinitelyPresentedRelative_iff_isFinitePresentation
     {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
@@ -179,14 +155,14 @@ theorem isFinitelyPresentedRelative_iff_isFinitePresentation
     have : Algebra.FinitePresentation Γ(S, V) Γ(X, U) :=
       RingHom.finitePresentation_algebraMap.mp (f.finitePresentation_appLE hV hU hUV)
     exact Module.finitePresentationRel_iff (R := Γ(S, V)) (A := Γ(X, U)) (M := Γ(M, U))
-  refine ⟨fun hrel => ?_, fun hM => (isFinitelyPresentedRelative_iff_affine f M).mpr
-    fun U hU V hV hUV => (key U V hU hV hUV).mpr (affineSections_of_isFinitePresentation M hU)⟩
+  refine ⟨fun hrel ↦ ?_, fun hM ↦ (isFinitelyPresentedRelative_iff_affine f M).mpr
+    fun U hU V hV hUV ↦ (key U V hU hV hUV).mpr (affineSections_of_isFinitePresentation M hU)⟩
   have hAff := (isFinitelyPresentedRelative_iff_affine f M).mp hrel
   let I : Type u :=
     { p : X.affineOpens × S.affineOpens // (p.1 : X.Opens) ≤ f ⁻¹ᵁ (p.2 : S.Opens) }
-  let W : I → X.Opens := fun i => affineOpenRange i.1.1
+  let W : I → X.Opens := fun i ↦ affineOpenRange i.1.1
   have hWopen : IsOpenCover W := by
-    refine eq_top_iff.mpr fun x _ => ?_
+    refine eq_top_iff.mpr fun x _ ↦ ?_
     obtain ⟨V, hV, hfxV, _⟩ :=
       exists_isAffineOpen_mem_and_subset (U := ⊤) (x := f x) (by simp)
     obtain ⟨U, hU, hxU, hUV⟩ :=

@@ -2,120 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/EtaleCohomology/Descent/FiniteCaseAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings, proofs.
 -/
 module
 
 public import Mathlib.FieldTheory.PurelyInseparable.Basic
-public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-public import Mathlib.RingTheory.Ideal.GoingUp
-public import Mathlib.RingTheory.Ideal.Over
-public import Mathlib.RingTheory.Ideal.Prod
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.Localization.Away.Lemmas
-public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.RingTheory.QuasiFinite.Basic
-public import Mathlib.RingTheory.Smooth.Flat
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.RingTheory.TensorProduct.Maps
 public import Mathlib.RingTheory.TensorProduct.Pi
-public import Mathlib.RingTheory.Unramified.LocalRing
+public import Mathlib.RingTheory.Unramified.Locus
+public import Mathlib.Tactic.Polynomial.Basic
 public import Preliminaries.CommutativeAlgebra.Etale.LocalStructure
 public import Preliminaries.MoreOnAlgebra.Localization.Idempotent
 
 /-!
-# Trivialising a finite unramified algebra after one localisation
-
-This file collects the ring-theoretic steps of the finite case of property (B) for the étale
-topology, [Stacks, Tag 04DQ]. The situation produced there by the étale local structure theorem
-[Stacks, Tag 00UL] is a base ring `A` with a prime `p`, a finite `A`-algebra `R` with a prime `t`
-over `p`, and an `R`-algebra `S` which is étale over `R` and finite over `A`, with a prime `s`
-over `t`. The local structure theorem supplies two further facts: `s` is the *only* prime of `S`
-over `t`, and both residue field extensions `κ(t)/κ(p)` and `κ(s)/κ(p)` are purely inseparable.
-The content of this file is that these facts force `R → S` to become an isomorphism after
-inverting a single element of `R` outside `t`, which is what produces the section of the étale
-covering that property (B) asks for.
+# Idempotents and étale localization of finite algebras
 
 ## Main results
 
-* `DCAG.EtaleCohomology.bijective_algebraMap_of_isSeparable_of_isPurelyInseparable`: a field
-  extension that is separable over an intermediate field and purely inseparable over the base is
-  equal to that intermediate field.
-* `DCAG.EtaleCohomology.bijective_algebraMap_residueField_of_isPurelyInseparable`: the residue
-  field extension `κ(s)/κ(t)` of an algebra unramified at `s` is trivial as soon as `κ(s)/κ(p)` is
-  purely inseparable, for any prime `p` of a base ring below `t`.
-* `DCAG.EtaleCohomology.exists_notMem_algebraMap_eq_zero_of_forall_not_liesOver`: an integral
-  algebra with no prime over `p` becomes the zero ring after inverting one element outside `p`.
-* `DCAG.EtaleCohomology.quasiFiniteAt_prod_top` and
-  `DCAG.EtaleCohomology.quasiFiniteAt_top_prod`: a prime of a product of two algebras coming from
-  a prime of a factor at which that factor is quasi-finite is quasi-finite over the base; in
-  particular this holds when the factor is module-finite.
-* `DCAG.EtaleCohomology.exists_notMem_mul_algebraMap_eq_zero_of_forall_mem`: if an idempotent
-  lies in every prime over `p` of an integral algebra, then it annihilates the image of some
-  element outside `p`.
-* `DCAG.EtaleCohomology.exists_notMem_basicOpen_subset_range_comap`: if `Spec S → Spec R` has
-  open image and hits a prime `t`, then it is surjective over a basic open neighbourhood of `t`.
-* `DCAG.EtaleCohomology.moduleFinite_away_of_surjective`: localizing away from the image of an
-  idempotent under a surjection preserves module-finiteness over the base.
-* `DCAG.EtaleCohomology.isPurelyInseparable_residueField_of_surjectiveOnStalks`: pure
-  inseparability of a residue field extension over `κ(p)` passes along a map surjective on stalks
-  to the contracted prime; `DCAG.EtaleCohomology.isPurelyInseparable_residueField_of_surjective`
-  is the case of a surjection.
-* `DCAG.EtaleCohomology.localStructure_image_of_surjective`: the conclusions of
-  [Stacks, Tag 00UL] transported along a surjection onto a factor.
-* `DCAG.EtaleCohomology.exists_notMem_forall_dvd_of_forall_exists`: finitely many shrinkings of
-  the base, each valid for every multiple of the element it produces, are performed at once by
-  taking the product of those elements.
-* `DCAG.EtaleCohomology.completeOrthogonalIdempotents_comp_of_eq_zero`: a complete orthogonal
-  family of idempotents stays complete when the members that vanish are dropped.
-* `DCAG.EtaleCohomology.exists_notMem_completeOrthogonalIdempotents_comp` and
-  `DCAG.EtaleCohomology.exists_notMem_forall_dvd_completeOrthogonalIdempotents_comp`: the
-  simultaneous shrinking of the base that discards the factors of a decomposition with no point
-  over `p`, at the element produced and at every multiple of it.
-* `DCAG.EtaleCohomology.exists_castSucc_notMem_of_quasiFiniteAt`: a prime at which an algebra is
-  quasi-finite lies in one of the finite factors of such a decomposition, not in the last one.
-* `DCAG.EtaleCohomology.exists_notMem_completeOrthogonalIdempotents_liesOver` and
-  `DCAG.EtaleCohomology.exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver`: after
-  one localisation of the base, such a decomposition of a module-finite algebra is indexed exactly
-  by the primes lying over `p`.
-* `DCAG.EtaleCohomology.exists_liesOver_notMem_castSucc`: every prime of the module-finite side
-  over `p'` is hit by a prime of the étale covering lying in one of the finite factors of the
-  covering's own decomposition.
-* `DCAG.EtaleCohomology.finiteType_prod_of_etale`: the product `B × C` of a module-finite
-  `A`-algebra `B` and an étale `B`-algebra `C` is of finite type over `A`.
-* `DCAG.EtaleCohomology.tensorCancelMid`: the canonical isomorphism
-  `(A' ⊗[A] B) ⊗[B] C ≃ₐ[A'] A' ⊗[A] C`.
-* `DCAG.EtaleCohomology.surjective_comap_tensorBaseChange`: an étale algebra surjective on
-  spectra stays so after base change of the base ring.
-* `DCAG.EtaleCohomology.exists_etale_completeOrthogonalIdempotents_tensorBaseChange`:
-  [Stacks, Tag 00UL] for the pair `(B, C)`, with both halves of the decomposition carried on
-  `A' ⊗[A] B` and on its base change `(A' ⊗[A] B) ⊗[B] C`.
-* `DCAG.EtaleCohomology.completeOrthogonalIdempotentsAlgEquivPi`: the decomposition of an algebra
-  as the product of the quotients cut out by a complete orthogonal family of idempotents.
-* `DCAG.EtaleCohomology.awayAlgEquiv`: localizing away from the image of an element of the base
-  agrees with localizing at the image of its powers.
-* `DCAG.EtaleCohomology.tensorLocalizationAwayEquiv`: inverting an element of the base commutes
-  with base change, `A'[1/a] ⊗[A] B ≃ₐ[A'[1/a]] (A' ⊗[A] B)[1/a]`.
-
-## Implementation notes
-
-The scalar towers between residue fields are threaded through the algebra instances
-`Localization.AtPrime.algebraOfLiesOver` and the `IsScalarTower` instances between the
-localizations, taken as instance arguments rather than installed with
-`letI` in the statements. This is Mathlib's own convention for such statements (see
-`Algebra.isUnramifiedAt_iff_map_eq`) and it is what lets the three residue fields `κ(p)`, `κ(t)`
-and `κ(s)` be recognised as a tower by instance search.
-
-The surjectivity of `Spec S → Spec R` is a hypothesis rather than a conclusion: it is what makes
-`R → S` faithfully flat, hence injective, and `exists_notMem_basicOpen_subset_range_comap` is the
-statement that it can always be arranged by shrinking the base, since an étale morphism has open
-image.
+* `DCAG.EtaleCohomology.exists_etale_completeOrthogonalIdempotents_tensorBaseChange`: the étale
+  local structure of a finite algebra and an étale algebra over it.
+* `DCAG.EtaleCohomology.exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver`: after a
+  localization of the base only the idempotents with a prime over the given one remain.
+* `DCAG.EtaleCohomology.isPurelyInseparable_residueField_of_surjectiveOnStalks`: purely inseparable
+  residue fields.
 
 ## References
 
-* [Stacks Project, Tag 04DQ](https://stacks.math.columbia.edu/tag/04DQ)
 * [Stacks Project, Tag 00UL](https://stacks.math.columbia.edu/tag/00UL)
+* [Stacks Project, Tag 04DQ](https://stacks.math.columbia.edu/tag/04DQ)
 -/
 
 @[expose] public section
@@ -124,10 +39,8 @@ universe u v w
 
 namespace DCAG.EtaleCohomology
 
-/-- A field extension `E / F` which is separable and which is purely inseparable over a subfield
-`K` of `F` has `F = E`. This is the mechanism by which the two purely inseparable residue field
-extensions supplied by [Stacks, Tag 00UL] force the residue field extension of an étale map
-between two of its factors to be trivial. -/
+/-- Let `K ⊆ F ⊆ E` be fields. If `E` is separable over `F` and purely inseparable over `K`, then `E
+= F`. -/
 theorem bijective_algebraMap_of_isSeparable_of_isPurelyInseparable
     (K : Type u) (F : Type v) (E : Type w) [Field K] [Field F] [Field E]
     [Algebra K F] [Algebra K E] [Algebra F E] [IsScalarTower K F E]
@@ -150,12 +63,8 @@ variable [Algebra A R] [Algebra A S] [Algebra R S] [IsScalarTower A R S]
   [Algebra (Localization.AtPrime p) (Localization.AtPrime s)]
   [IsScalarTower A (Localization.AtPrime p) (Localization.AtPrime s)]
 
-/-- If `S` is unramified over `R` at a prime `s`, and the residue field extension `κ(s)/κ(p)` is
-purely inseparable for some prime `p` of a base ring `A` below `s`, then the residue field
-extension `κ(s)/κ(t)` at the prime `t = s ∩ R` is trivial.
-
-Unramifiedness makes `κ(s)/κ(t)` separable, while `κ(s)/κ(p)` purely inseparable makes it purely
-inseparable; a separable purely inseparable extension is trivial. -/
+/-- Let `s` be a prime of `S` over the primes `t` of `R` and `p` of `A`. If `S` is unramified over
+`R` at `s` and `κ(s)` is purely inseparable over `κ(p)`, then `κ(s) = κ(t)`. -/
 theorem bijective_algebraMap_residueField_of_isPurelyInseparable
     [Algebra.EssFiniteType R S] [Algebra.IsUnramifiedAt R s]
     (h : IsPurelyInseparable p.ResidueField s.ResidueField) :
@@ -165,13 +74,7 @@ theorem bijective_algebraMap_residueField_of_isPurelyInseparable
 
 end ResidueField
 
-/-- An integral algebra with no prime lying over `p` dies after inverting a single element outside
-`p`: there is an `a ∉ p` whose image in the algebra is already zero.
-
-[Stacks, Tag 00UL] produces one factor of its decomposition that is quasi-finite at no prime over
-`p`; when that factor is in addition integral over the base — as the factors coming from the
-finite part of the decomposition are — every one of its primes *would* be quasi-finite, so it has
-no prime over `p` at all and this lemma removes it from the decomposition. -/
+/-- If an integral `A`-algebra has no prime over `p`, then some `a ∉ p` is zero in it. -/
 theorem exists_notMem_algebraMap_eq_zero_of_forall_not_liesOver
     {T : Type w} [CommRing T] [Algebra A T] [Algebra.IsIntegral A T]
     (p : Ideal A) [p.IsPrime] (h : ∀ q : Ideal T, q.IsPrime → ¬ q.LiesOver p) :
@@ -183,15 +86,12 @@ theorem exists_notMem_algebraMap_eq_zero_of_forall_not_liesOver
   · obtain ⟨a, ha, hap⟩ := IsConcreteLE.not_le_iff_exists.mp hker
     exact ⟨a, hap, ha⟩
 
-/-- **Swapping the two factors of a product of algebras.** The ring isomorphism
-`RingEquiv.prodComm` is an isomorphism of algebras over any common base, because the structure map
-of a product is the pair of the structure maps. -/
+/-- The isomorphism `R × S ≅ S × R` of algebras. -/
 def prodCommAlgEquiv (A R S : Type*) [CommSemiring A] [Semiring R] [Semiring S]
     [Algebra A R] [Algebra A S] : (R × S) ≃ₐ[A] (S × R) :=
-  { RingEquiv.prodComm with commutes' := fun _ => rfl }
+  { RingEquiv.prodComm with commutes' := fun _ ↦ rfl }
 
-/-- Quasi-finiteness at a prime only depends on the prime. This transports it along an equality of
-ideals, which `rw` cannot do because the predicate carries the primality instance. -/
+/-- Quasi-finiteness at equal primes. -/
 theorem quasiFiniteAt_congr [Algebra A R] {q q' : Ideal R} [q.IsPrime] [q'.IsPrime] (h : q = q')
     (H : Algebra.QuasiFiniteAt A q) : Algebra.QuasiFiniteAt A q' := by
   cases h
@@ -201,25 +101,16 @@ section Prod
 
 variable [Algebra A R] [Algebra A S]
 
-/-- **A prime of a product of algebras coming from a quasi-finite prime of a factor is
-quasi-finite.** Localizing `R × S` at the prime `q × S` inverts `(1, 0)`, which kills the second
-factor, so that local ring is the local ring of `R` at `q`; quasi-finiteness at `q × S` is
-therefore exactly quasi-finiteness at `q`.
-
-In particular this applies when `R` is module-finite over `A`, since a module-finite algebra is
-quasi-finite at every prime. That is the mechanism by which the factor of the decomposition of
-[Stacks, Tag 00UL] that is quasi-finite at no prime over `p` acquires no prime from the finite side
-of a product: see `forall_mem_of_forall_not_quasiFiniteAt_prod_top`. -/
+/-- If `R` is quasi-finite at `q`, then so is `R × S` at `q × S`. -/
 theorem quasiFiniteAt_prod_top (q : Ideal R) [q.IsPrime] [Algebra.QuasiFiniteAt A q]
     [(q.prod (⊤ : Ideal S)).IsPrime] :
     Algebra.QuasiFiniteAt A (q.prod (⊤ : Ideal S)) := by
   let : Algebra (R × S) (Localization.AtPrime q) :=
     ((algebraMap R (Localization.AtPrime q)).comp (RingHom.fst R S)).toAlgebra
   have hmap : ∀ x : R × S, algebraMap (R × S) (Localization.AtPrime q) x =
-      algebraMap R (Localization.AtPrime q) x.1 := fun _ => rfl
+      algebraMap R (Localization.AtPrime q) x.1 := fun _ ↦ rfl
   have hcompl : ∀ s : R × S,
       s ∈ (q.prod (⊤ : Ideal S)).primeCompl ↔ s.1 ∈ q.primeCompl := by
-    intro s
     simp [Ideal.primeCompl]
   have : IsLocalization (q.prod (⊤ : Ideal S)).primeCompl (Localization.AtPrime q) := by
     refine ⟨?_, ?_, ?_⟩
@@ -237,7 +128,7 @@ theorem quasiFiniteAt_prod_top (q : Ideal R) [q.IsPrime] [Algebra.QuasiFiniteAt 
       obtain ⟨c, hc⟩ := (IsLocalization.eq_iff_exists q.primeCompl _).mp h
       exact ⟨⟨((c : R), (0 : S)), (hcompl ((c : R), (0 : S))).mpr c.2⟩, Prod.ext hc (by simp)⟩
   let : IsScalarTower A (R × S) (Localization.AtPrime q) :=
-    IsScalarTower.of_algebraMap_eq fun a => by
+    IsScalarTower.of_algebraMap_eq fun a ↦ by
       rw [hmap]
       exact IsScalarTower.algebraMap_apply A R (Localization.AtPrime q) a
   exact (Algebra.QuasiFinite.iff_of_algEquiv
@@ -245,9 +136,7 @@ theorem quasiFiniteAt_prod_top (q : Ideal R) [q.IsPrime] [Algebra.QuasiFiniteAt 
       (Localization.AtPrime (q.prod (⊤ : Ideal S)))
       (Localization.AtPrime q)).restrictScalars A)).mpr inferInstance
 
-/-- **A prime of a product of algebras coming from a quasi-finite prime of the second factor is
-quasi-finite.** This is `quasiFiniteAt_prod_top` read through the isomorphism `prodCommAlgEquiv`
-that exchanges the two factors. -/
+/-- If `S` is quasi-finite at `q`, then so is `R × S` at `R × q`. -/
 theorem quasiFiniteAt_top_prod (q : Ideal S) [q.IsPrime]
     [Algebra.QuasiFiniteAt A q] [((⊤ : Ideal R).prod q).IsPrime] :
     Algebra.QuasiFiniteAt A ((⊤ : Ideal R).prod q) := by
@@ -262,14 +151,8 @@ theorem quasiFiniteAt_top_prod (q : Ideal S) [q.IsPrime]
 
 end Prod
 
-/-- **An idempotent in every prime over `p` of an integral algebra annihilates a unit of `κ(p)`.**
-If `b` is idempotent and lies in every prime of `R` over `p`, then `Spec R[1/b]` has no point over
-`p`, so by `exists_notMem_algebraMap_eq_zero_of_forall_not_liesOver` applied to the quotient
-`R ⧸ (1 - b)` — which is `R[1/b]` — there is an `a ∉ p` with `b · a = 0` in `R`.
-
-Together with `forall_mem_of_forall_not_quasiFiniteAt_prod_top` this removes the factor of
-[Stacks, Tag 00UL] that is quasi-finite at no prime over `p` from the finite half of the product
-it is applied to, at the cost of shrinking the base by inverting `a`. -/
+/-- Let `b` be an idempotent of an integral `A`-algebra that lies in every prime over `p`. Then `b ·
+a = 0` for some `a ∉ p`. -/
 theorem exists_notMem_mul_algebraMap_eq_zero_of_forall_mem [Algebra A R]
     [Algebra.IsIntegral A R] (p : Ideal A) [p.IsPrime] {b : R} (hb : IsIdempotentElem b)
     (h : ∀ q : Ideal R, q.IsPrime → q.LiesOver p → b ∈ q) :
@@ -278,7 +161,7 @@ theorem exists_notMem_mul_algebraMap_eq_zero_of_forall_mem [Algebra A R]
     intro Q hQ hQp
     have hqp : (Q.comap (Ideal.Quotient.mk (Ideal.span {(1 : R) - b}))).IsPrime := hQ.comap _
     have : (Q.comap (Ideal.Quotient.mk (Ideal.span {(1 : R) - b}))).LiesOver p := by
-      refine ⟨hQp.over.trans (Ideal.ext fun c => ?_)⟩
+      refine ⟨hQp.over.trans (Ideal.ext fun c ↦ ?_)⟩
       simp [Ideal.under, Ideal.mem_comap]
     have hb' : b ∈ Q.comap (Ideal.Quotient.mk (Ideal.span {(1 : R) - b})) :=
       h _ hqp inferInstance
@@ -297,12 +180,8 @@ theorem exists_notMem_mul_algebraMap_eq_zero_of_forall_mem [Algebra A R]
 
 variable [Algebra R S]
 
-/-- If `Spec S → Spec R` has open image and some prime `s` of `S` lies over `t`, then its image
-contains a basic open neighbourhood of `t`. Equivalently: after inverting a single element outside
-`t`, the map `Spec S → Spec R` becomes surjective.
-
-The image is open for instance when `R → S` is flat and of finite presentation, so in particular
-when it is étale. -/
+/-- If `Spec S ⟶ Spec R` has open image and a prime of `S` lies over `t`, then the image contains
+`D(a)` for some `a ∉ t`. -/
 theorem exists_notMem_basicOpen_subset_range_comap
     {t : Ideal R} [t.IsPrime] {s : Ideal S} [s.IsPrime] [s.LiesOver t]
     (h : IsOpen (Set.range (PrimeSpectrum.comap (algebraMap R S)))) :
@@ -321,20 +200,16 @@ section LocalStructureTransport
 
 open TensorProduct
 
-/-- **A ring homomorphism out of a residue field is determined by its restriction to the ring.**
-The residue field `κ(I)` is the fraction field of `R ⧸ I`, so a homomorphism out of it is
-determined by its restriction to `R ⧸ I`, and hence — `R → R ⧸ I` being surjective — by its
-restriction to `R`. -/
+/-- Two homomorphisms from `κ(I)` to a field are equal if they agree on `R`. -/
 theorem ringHom_ext_residueField {R F : Type*} [CommRing R] [Field F] (I : Ideal R) [I.IsPrime]
     {φ ψ : I.ResidueField →+* F}
     (h : ∀ x : R, φ (algebraMap R I.ResidueField x) = ψ (algebraMap R I.ResidueField x)) :
     φ = ψ := by
-  refine IsLocalization.ringHom_ext (M := nonZeroDivisors (R ⧸ I)) (RingHom.ext fun x => ?_)
+  refine IsLocalization.ringHom_ext (M := nonZeroDivisors (R ⧸ I)) (RingHom.ext fun x ↦ ?_)
   obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
   simpa [Ideal.algebraMap_quotient_residueField_mk] using h y
 
-/-- The contraction of a prime along a homomorphism of algebras lies over whatever the prime lies
-over, because the homomorphism commutes with the structure maps. -/
+/-- The preimage under a homomorphism of `A`-algebras of a prime over `p` lies over `p`. -/
 theorem liesOver_comap {A R S : Type*} [CommRing A] [CommRing R] [CommRing S]
     [Algebra A R] [Algebra A S] (f : R →ₐ[A] S) (p : Ideal A) (q : Ideal S) [q.LiesOver p] :
     (q.comap f.toRingHom).LiesOver p := by
@@ -344,14 +219,8 @@ theorem liesOver_comap {A R S : Type*} [CommRing A] [CommRing R] [CommRing S]
   rw [AlgHom.comp_algebraMap]
   exact q.over_def p
 
-/-- **Module-finiteness of a localization away from an idempotent passes to a quotient algebra.**
-If `f : R → S` is a surjection of `A`-algebras and `f x` is idempotent, then `S[1/f x]` is a
-quotient of `R[1/x]`, hence module-finite over `A` as soon as `R[1/x]` is.
-
-The map `R[1/x] → S[1/f x]` exists because `f x` becomes `1` in `S[1/f x]`, and it is surjective
-because `S → S[1/f x]` already is: inverting an idempotent is a quotient. This is how the
-module-finiteness of the factors of the decomposition of [Stacks, Tag 00UL] is read on the image of
-that decomposition under a projection. -/
+/-- Let `f : R ⟶ S` be a surjection of `A`-algebras and `f x` an idempotent. If `R[1/x]` is finite
+over `A`, then so is `S[1/f x]`. -/
 theorem moduleFinite_away_of_surjective
     {A R S : Type*} [CommRing A] [CommRing R] [CommRing S] [Algebra A R] [Algebra A S]
     (f : R →ₐ[A] S) (hf : Function.Surjective f) (x : R) {y : S} (hxy : f x = y)
@@ -360,32 +229,21 @@ theorem moduleFinite_away_of_surjective
   have hone : algebraMap S (Localization.Away y) y = 1 :=
     IsLocalization.Away.algebraMap_eq_one_of_isIdempotentElem hy
   let F : R →ₐ[A] Localization.Away y := (IsScalarTower.toAlgHom A S _).comp f
-  have hF : ∀ r, F r = algebraMap S (Localization.Away y) (f r) := fun _ => rfl
+  have hF : ∀ r, F r = algebraMap S (Localization.Away y) (f r) := fun _ ↦ rfl
   have hunit : ∀ z : Submonoid.powers x, IsUnit (F z) := by
     rintro ⟨-, n, rfl⟩
     rw [hF, map_pow, map_pow, hxy, hone, one_pow]
     exact isUnit_one
   let g : Localization.Away x →ₐ[A] Localization.Away y := IsLocalization.liftAlgHom hunit
-  refine Module.Finite.of_surjective g.toLinearMap fun z => ?_
+  refine Module.Finite.of_surjective g.toLinearMap fun z ↦ ?_
   obtain ⟨s, rfl⟩ := IsLocalization.Away.algebraMap_surjective_of_isIdempotentElem
     (S := Localization.Away y) y hy z
   obtain ⟨r, rfl⟩ := hf s
   exact ⟨algebraMap R _ r, IsLocalization.lift_eq hunit r⟩
 
-/-- **Pure inseparability of a residue field extension passes along a map surjective on stalks.**
-Let `f : R → S` be a homomorphism of `A`-algebras which is surjective on stalks, let `p` be a prime
-of `A`, let `q₂` be a prime of `S` over `p` and let `q₁ = f⁻¹(q₂)`. If `κ(q₁)/κ(p)` is purely
-inseparable then so is `κ(q₂)/κ(p)`.
-
-Surjectivity on stalks makes `κ(q₁) → κ(q₂)` bijective, and the resulting isomorphism is
-automatically one of `κ(p)`-algebras: it is a homomorphism of `A`-algebras, and by
-`ringHom_ext_residueField` a homomorphism out of `κ(p)` is determined by its restriction to `A`.
-
-Two kinds of map are surjective on stalks and both occur in the finite case of property (B),
-[Stacks, Tag 04DQ]: a surjection, which is
-`isPurelyInseparable_residueField_of_surjective` below, and a localisation, by
-`RingHom.surjectiveOnStalks_of_isLocalization` — the latter is what transports the residue field
-information of [Stacks, Tag 00UL] through the shrinkings of the base. -/
+/-- Let `f : R ⟶ S` be a homomorphism of `A`-algebras that is surjective on local rings, and let
+`q₂` be a prime of `S` over `p`. If `κ(f⁻¹(q₂))` is purely inseparable over `κ(p)`, then so is
+`κ(q₂)`. -/
 theorem isPurelyInseparable_residueField_of_surjectiveOnStalks
     {A R S : Type*} [CommRing A] [CommRing R] [CommRing S] [Algebra A R] [Algebra A S]
     (p : Ideal A) [p.IsPrime] (f : R →ₐ[A] S) (hf : (f : R →+* S).SurjectiveOnStalks)
@@ -403,7 +261,7 @@ theorem isPurelyInseparable_residueField_of_surjectiveOnStalks
   have key : (Ideal.ResidueField.map q₁ q₂ f.toRingHom hq).comp
       (algebraMap p.ResidueField q₁.ResidueField) =
       algebraMap p.ResidueField q₂.ResidueField := by
-    refine ringHom_ext_residueField p fun x => ?_
+    refine ringHom_ext_residueField p fun x ↦ ?_
     simp only [RingHom.comp_apply,
       ← IsScalarTower.algebraMap_apply A p.ResidueField q₁.ResidueField,
       ← IsScalarTower.algebraMap_apply A p.ResidueField q₂.ResidueField,
@@ -413,17 +271,10 @@ theorem isPurelyInseparable_residueField_of_surjectiveOnStalks
       AlgHom.commutes]
   exact AlgEquiv.isPurelyInseparable
     ({ RingEquiv.ofBijective _ hbij with
-        commutes' := fun x => RingHom.congr_fun key x } :
+        commutes' := fun x ↦ RingHom.congr_fun key x } :
       q₁.ResidueField ≃ₐ[p.ResidueField] q₂.ResidueField)
 
-/-- **Pure inseparability of a residue field extension passes along a surjection.** Let
-`f : R → S` be a surjection of `A`-algebras, let `p` be a prime of `A`, let `q₂` be a prime of `S`
-over `p` and let `q₁ = f⁻¹(q₂)`. If `κ(q₁)/κ(p)` is purely inseparable then so is `κ(q₂)/κ(p)`.
-
-Surjectivity makes `κ(q₁) → κ(q₂)` bijective, and the resulting isomorphism is automatically one of
-`κ(p)`-algebras: it is a homomorphism of `A`-algebras, and by `ringHom_ext_residueField` a
-homomorphism out of `κ(p)` is determined by its restriction to `A`. This is
-`isPurelyInseparable_residueField_of_surjectiveOnStalks` for a surjection. -/
+/-- `isPurelyInseparable_residueField_of_surjectiveOnStalks` for a surjection. -/
 theorem isPurelyInseparable_residueField_of_surjective
     {A R S : Type*} [CommRing A] [CommRing R] [CommRing S] [Algebra A R] [Algebra A S]
     (p : Ideal A) [p.IsPrime] (f : R →ₐ[A] S) (hf : Function.Surjective f)
@@ -437,24 +288,10 @@ theorem isPurelyInseparable_residueField_of_surjective
   isPurelyInseparable_residueField_of_surjectiveOnStalks p f
     (RingHom.surjectiveOnStalks_of_surjective hf) q₁ q₂ hq h
 
-/-- **The conclusions of [Stacks, Tag 00UL] transported along a surjection onto a factor.** Let
-`T` be an `A'`-algebra carrying the data the étale local structure theorem produces at a prime `p'`
-of `A'`: complete orthogonal idempotents `e 0, …, e n`, with the first `n` factors `T[1/e i]`
-module-finite over `A'` and carrying a unique prime `r i` over `p'` whose residue field is purely
-inseparable over `κ(p')`, and with the last factor quasi-finite at no prime over `p'`. Let
-`π : T → D` be a surjection of `A'`-algebras which carries quasi-finiteness at a prime of `D` to
-quasi-finiteness at its contraction. Then the images `π (e i)` have the same four properties on
-`D`:
-
-* each `D[1/π (e i)]` is module-finite over `A'`;
-* each has *at most* one prime over `p'`;
-* the residue field of such a prime is purely inseparable over `κ(p')`;
-* the last factor `D[1/π (e n)]` is quasi-finite at no prime over `p'`.
-
-Uniqueness becomes "at most one" because the unique prime `r i` of `T[1/e i]` over `p'` need not
-come from `D` at all; when it does not, `D[1/π (e i)]` simply has no prime over `p'`. The
-quasi-finiteness hypothesis on `π` is what rules out a prime of `D` over `p'` landing in the last
-factor; for a projection of a product it is `quasiFiniteAt_prod_top`. -/
+/-- Let `e 0, …, e n` be idempotents of an `A'`-algebra `T` such that, for `i < n`, `T[1/e i]` is
+finite over `A'` with one prime over `p'`, whose residue field is purely inseparable over `κ(p')`,
+and `T[1/e n]` is quasi-finite at no prime over `p'`. Their images in a quotient `D` have these
+properties, with at most one prime over `p'`. -/
 theorem localStructure_image_of_surjective
     {A' T D : Type*} [CommRing A'] [CommRing T] [CommRing D] [Algebra A' T] [Algebra A' D]
     (p' : Ideal A') [p'.IsPrime] {n : ℕ} (e : Fin (n + 1) → T)
@@ -478,8 +315,8 @@ theorem localStructure_image_of_surjective
       IsPurelyInseparable p'.ResidueField q.ResidueField) ∧
     (∀ q : Ideal D, ∀ _ : q.IsPrime, q.LiesOver p' → π (e (Fin.last n)) ∉ q →
       ¬ Algebra.QuasiFiniteAt A' q) := by
-  refine ⟨fun i => ?_, fun i q₁ q₂ h₁ h₂ ho₁ ho₂ hn₁ hn₂ => ?_, fun i q hq hqo hn => ?_,
-    fun q hq hqo hn hqfa => ?_⟩
+  refine ⟨fun i ↦ ?_, fun i q₁ q₂ h₁ h₂ ho₁ ho₂ hn₁ hn₂ ↦ ?_, fun i q hq hqo hn ↦ ?_,
+    fun q hq hqo hn hqfa ↦ ?_⟩
   · have := hfin i
     exact moduleFinite_away_of_surjective π hπ (e i.castSucc) rfl ((hidem _).map π.toRingHom)
   · have k₁ : q₁.comap π.toRingHom = r i :=
@@ -495,8 +332,8 @@ theorem localStructure_image_of_surjective
   · exact hlast (q.comap π.toRingHom) inferInstance (liesOver_comap π p' q)
       (by simpa using hn) (hqf q hq hqfa)
 
-/-- A quasi-finite prime of `X` contracts along the first projection of a decomposition
-`T ≃ₐ X × Y` to a quasi-finite prime. -/
+/-- If `T = X × Y` and `X` is quasi-finite at `q`, then `T` is quasi-finite at the preimage of `q`.
+-/
 private theorem quasiFiniteAt_comap_fst_comp {A' T X Y : Type*} [CommRing A'] [CommRing T]
     [CommRing X] [CommRing Y] [Algebra A' T] [Algebra A' X] [Algebra A' Y] (ι : T ≃ₐ[A'] X × Y)
     (q : Ideal X) [q.IsPrime] [Algebra.QuasiFiniteAt A' q] :
@@ -509,8 +346,8 @@ private theorem quasiFiniteAt_comap_fst_comp {A' T X Y : Type*} [CommRing A'] [C
     simp [Ideal.mem_comap]
   exact quasiFiniteAt_congr h.symm (Algebra.QuasiFiniteAt.comap_algEquiv _ ι)
 
-/-- A quasi-finite prime of `Y` contracts along the second projection of a decomposition
-`T ≃ₐ X × Y` to a quasi-finite prime. -/
+/-- If `T = X × Y` and `Y` is quasi-finite at `q`, then `T` is quasi-finite at the preimage of `q`.
+-/
 private theorem quasiFiniteAt_comap_snd_comp {A' T X Y : Type*} [CommRing A'] [CommRing T]
     [CommRing X] [CommRing Y] [Algebra A' T] [Algebra A' X] [Algebra A' Y] (ι : T ≃ₐ[A'] X × Y)
     (q : Ideal Y) [q.IsPrime] [Algebra.QuasiFiniteAt A' q] :
@@ -527,25 +364,15 @@ end LocalStructureTransport
 
 section Shrinking
 
-/-- An element annihilated by `x` becomes zero once `x` is inverted. -/
+/-- If `y · x = 0`, then `y = 0` in the localization at `x`. -/
 theorem algebraMap_eq_zero_of_mul_eq_zero {R T : Type*} [CommRing R] [CommRing T] [Algebra R T]
     (x : R) [IsLocalization.Away x T] {y : R} (h : y * x = 0) : algebraMap R T y = 0 := by
   have hu : IsUnit (algebraMap R T x) := IsLocalization.Away.algebraMap_isUnit x
   refine hu.mul_left_eq_zero.mp ?_
   rw [← map_mul, h, map_zero]
 
-/-- **Finitely many shrinkings of the base are performed at once.** Let `p` be a prime of `A` and
-let `Q i` be a property of elements of `A` which, for each of finitely many indices `i`, holds of
-every multiple of some element outside `p`. Then a single element outside `p` — and indeed every
-multiple of it — has all the properties `Q i` at once.
-
-The element is the product of the ones supplied for the individual indices, which stays outside
-`p` because `p` is prime and is a multiple of each factor. This is the mechanism by which the
-finite case of property (B), [Stacks, Tag 04DQ], performs the finitely many shrinkings of its base
-demanded by the finitely many pieces of its decomposition in one step: the étale neighbourhood it
-produces must be a single scheme. It is the reason the shrinking steps below are stated for every
-multiple of the element they produce rather than for that element alone — only in that form do
-they compose. -/
+/-- Let `Q i` be finitely many properties of elements of `A`, each true for all multiples of some
+element outside the prime `p`. Then all are true for the multiples of one element outside `p`. -/
 theorem exists_notMem_forall_dvd_of_forall_exists {A : Type*} [CommRing A] (p : Ideal A)
     [p.IsPrime] {ι : Type*} [Finite ι] (Q : ι → A → Prop)
     (h : ∀ i, ∃ a ∉ p, ∀ a' : A, a ∣ a' → Q i a') :
@@ -553,17 +380,11 @@ theorem exists_notMem_forall_dvd_of_forall_exists {A : Type*} [CommRing A] (p : 
   classical
   cases nonempty_fintype ι
   choose a hap ha using h
-  refine ⟨∏ i, a i, Submonoid.prod_mem p.primeCompl fun i _ => hap i, fun a' hdvd i => ?_⟩
+  refine ⟨∏ i, a i, Submonoid.prod_mem p.primeCompl fun i _ ↦ hap i, fun a' hdvd i ↦ ?_⟩
   exact ha i a' ((Finset.dvd_prod_of_mem a (Finset.mem_univ i)).trans hdvd)
 
-/-- **Finitely many empty factors are removed by a single localisation, stably under further
-shrinking.** If each of finitely many idempotents `b i` of an algebra `R` integral over `A` lies in
-every prime of `R` over `p` — that is, if `Spec R[1/b i]` has no point over `p` — then a single
-element `a ∉ p` annihilates all of them at once, and so does every multiple of `a`.
-
-Each index contributes one element by
-`exists_notMem_mul_algebraMap_eq_zero_of_forall_mem`, and annihilating is stable under passing to
-a multiple; `exists_notMem_forall_dvd_of_forall_exists` combines them. -/
+/-- Let `b i` be finitely many idempotents of an integral `A`-algebra that lie in every prime over
+`p`. Then some `a ∉ p` and its multiples annihilate all `b i`. -/
 theorem exists_notMem_forall_dvd_forall_mul_algebraMap_eq_zero
     {A R : Type*} [CommRing A] [CommRing R] [Algebra A R] [Algebra.IsIntegral A R]
     (p : Ideal A) [p.IsPrime] {ι : Type*} [Finite ι] (b : ι → R)
@@ -571,15 +392,13 @@ theorem exists_notMem_forall_dvd_forall_mul_algebraMap_eq_zero
     (h : ∀ (i : ι) (q : Ideal R), q.IsPrime → q.LiesOver p → b i ∈ q) :
     ∃ a ∉ p, ∀ a' : A, a ∣ a' → ∀ i, b i * algebraMap A R a' = 0 := by
   refine exists_notMem_forall_dvd_of_forall_exists p
-    (fun i a => b i * algebraMap A R a = 0) fun i => ?_
+    (fun i a ↦ b i * algebraMap A R a = 0) fun i ↦ ?_
   obtain ⟨a, hap, ha⟩ := exists_notMem_mul_algebraMap_eq_zero_of_forall_mem p (hb i) (h i)
-  refine ⟨a, hap, fun a' hdvd => ?_⟩
+  refine ⟨a, hap, fun a' hdvd ↦ ?_⟩
   obtain ⟨k, rfl⟩ := hdvd
   rw [map_mul, ← mul_assoc, ha, zero_mul]
 
-/-- **Dropping the vanishing members of a complete orthogonal family.** If every index outside the
-range of an embedding `f` carries a zero idempotent, then the subfamily indexed by `f` is still
-complete: the sum over the range of `f` is the sum over everything. -/
+/-- A complete family of orthogonal idempotents stays complete without members that are zero. -/
 theorem completeOrthogonalIdempotents_comp_of_eq_zero
     {R : Type*} [CommRing R] {I J : Type*} [Fintype I] [Fintype J]
     {e : I → R} (he : CompleteOrthogonalIdempotents e) (f : J ↪ I)
@@ -589,53 +408,35 @@ theorem completeOrthogonalIdempotents_comp_of_eq_zero
   refine ⟨he.1.embedding f, ?_⟩
   have h₁ : ∑ i ∈ Finset.univ.image f, e i = ∑ i : I, e i :=
     Finset.sum_subset (Finset.subset_univ _)
-      fun i _ hi => h i (by simpa [Finset.mem_image, Set.mem_range] using hi)
+      fun i _ hi ↦ h i (by simpa [Finset.mem_image, Set.mem_range] using hi)
   have h₂ : ∑ j : J, (e ∘ f) j = ∑ i ∈ Finset.univ.image f, e i :=
-    (Finset.sum_image fun x _ y _ hxy => f.injective hxy).symm
+    (Finset.sum_image fun x _ y _ hxy ↦ f.injective hxy).symm
   exact h₂.trans (h₁.trans he.complete)
 
-/-- **The simultaneous shrinking of the base in the finite case of property (B).** Let
-`e 0, …, e (n - 1)` be complete orthogonal idempotents of an algebra `R` integral over `A`, let `p`
-be a prime of `A`, and let an embedding `f` pick out a set of indices outside which the factor
-`R[1/e i]` has no prime over `p`. Then there is a single `a ∉ p` such that in `R[1/a]` the
-subfamily `e ∘ f` is *still* a complete orthogonal family of idempotents: all the discarded factors
-have become zero, so the decomposition of `R[1/a]` is indexed by the chosen set alone.
-
-This is the shrinking step of [Stacks, Tag 04DQ]: applied on the `B`-side of
-`exists_etale_completeOrthogonalIdempotents_prod`, with the chosen indices those whose factor does
-carry a prime over `p'`, it turns the decomposition of `A' ⊗[A] B` produced by the local structure
-theorem into one indexed exactly by the primes of `A' ⊗[A] B` over `p'`. The discarded indices
-include the last one, by
-`forall_mem_of_forall_not_quasiFiniteAt_prod_top`. -/
+/-- Let `e i` be complete orthogonal idempotents of an integral `A`-algebra `R`, and let those
+outside the image of `f` lie in every prime over `p`. Then the `e (f j)` are complete in `R[1/a]`
+for some `a ∉ p` and its multiples. -/
 theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_comp
     {A R : Type*} [CommRing A] [CommRing R] [Algebra A R] [Algebra.IsIntegral A R]
     (p : Ideal A) [p.IsPrime] {n : ℕ} {e : Fin n → R} (he : CompleteOrthogonalIdempotents e)
     {J : Type*} [Fintype J] (f : J ↪ Fin n)
     (hout : ∀ i, i ∉ Set.range f → ∀ q : Ideal R, q.IsPrime → q.LiesOver p → e i ∈ q) :
     ∃ a ∉ p, ∀ a' : A, a ∣ a' → CompleteOrthogonalIdempotents
-      (fun j : J => algebraMap R (Localization.Away (algebraMap A R a')) (e (f j))) := by
+      (fun j : J ↦ algebraMap R (Localization.Away (algebraMap A R a')) (e (f j))) := by
   classical
   obtain ⟨a, hap, ha⟩ := exists_notMem_forall_dvd_forall_mul_algebraMap_eq_zero p
-    (ι := {i : Fin n // i ∉ Set.range f}) (fun i => e i.1) (fun i => he.idem i.1)
-    (fun i => hout i.1 i.2)
-  refine ⟨a, hap, fun a' hdvd => ?_⟩
+    (ι := {i : Fin n // i ∉ Set.range f}) (fun i ↦ e i.1) (fun i ↦ he.idem i.1)
+    (fun i ↦ hout i.1 i.2)
+  refine ⟨a, hap, fun a' hdvd ↦ ?_⟩
   exact completeOrthogonalIdempotents_comp_of_eq_zero
     (he.map (algebraMap R (Localization.Away (algebraMap A R a')))) f
-    fun i hi => algebraMap_eq_zero_of_mul_eq_zero _ (ha a' hdvd ⟨i, hi⟩)
+    fun i hi ↦ algebraMap_eq_zero_of_mul_eq_zero _ (ha a' hdvd ⟨i, hi⟩)
 
-/-- **A quasi-finite prime lies in one of the finite factors of the decomposition.** Let
-`c 0, …, c n` be complete orthogonal idempotents of an algebra `D` over `A'` such that the last
-factor `D[1/c n]` is quasi-finite over `A'` at no prime over `p'`, and let `s` be a prime of `D`
-over `p'` at which `D` *is* quasi-finite over `A'`. Then `s` avoids one of the first `n`
-idempotents, that is, `s` is a prime of one of the factors `D[1/c i]` with `i < n`.
-
-Some idempotent is avoided because they sum to `1` and `s` is a proper ideal; it cannot be the last
-one, because `s` is quasi-finite. In the finite case of property (B), [Stacks, Tag 04DQ], this is
-what places a prime of the étale covering chosen over a point of the finite side into one of the
-*finite* factors of the decomposition of [Stacks, Tag 00UL], which is where the residue field
-information lives. -/
-theorem exists_castSucc_notMem_of_quasiFiniteAt
-    {A' D : Type*} [CommRing A'] [CommRing D] [Algebra A' D] (p' : Ideal A') [p'.IsPrime]
+/-- Let `c 0, …, c n` be complete orthogonal idempotents of `D` such that `D[1/c n]` is quasi-finite
+at no prime over `p'`. If `D` is quasi-finite at a prime `s` over `p'`, then `c i ∉ s` for some `i <
+n`. -/
+private theorem exists_castSucc_notMem_of_quasiFiniteAt
+    {A' D : Type*} [CommRing A'] [CommRing D] [Algebra A' D] (p' : Ideal A')
     {n : ℕ} {c : Fin (n + 1) → D} (hc : CompleteOrthogonalIdempotents c)
     (hlast : ∀ q : Ideal D, ∀ _ : q.IsPrime, q.LiesOver p' → c (Fin.last n) ∉ q →
       ¬ Algebra.QuasiFiniteAt A' q)
@@ -643,27 +444,18 @@ theorem exists_castSucc_notMem_of_quasiFiniteAt
     ∃ i : Fin n, c i.castSucc ∉ s := by
   by_contra hall
   simp only [not_exists, not_not] at hall
-  refine hlast s inferInstance inferInstance (fun hmem => ?_) inferInstance
+  refine hlast s inferInstance inferInstance (fun hmem ↦ ?_) inferInstance
   refine ‹s.IsPrime›.ne_top ((Ideal.eq_top_iff_one _).mpr ?_)
   have hsum : (∑ i : Fin n, c i.castSucc) + c (Fin.last n) = 1 := by
     rw [← Fin.sum_univ_castSucc]
     exact hc.complete
   rw [← hsum]
-  exact s.add_mem (Ideal.sum_mem _ fun i _ => hall i) hmem
+  exact s.add_mem (Ideal.sum_mem _ fun i _ ↦ hall i) hmem
 
 open Classical in
-/-- **Shrinking the base so that the decomposition is indexed by the primes over `p'`.** Let
-`b 0, …, b n` be complete orthogonal idempotents of a module-finite `A'`-algebra `P`, and suppose
-the last factor `P[1/b n]` is quasi-finite over `A'` at no prime over `p'`. Then there is a single
-`a ∉ p'` such that, in `P[1/a]`, the subfamily of those `b i` with `i < n` whose factor really does
-carry a prime over `p'` is *still* a complete orthogonal family: all the other factors have become
-zero.
-
-Since `P` is module-finite over `A'` it is quasi-finite at every prime, so the hypothesis forces
-`b n` itself to lie in every prime over `p'`; the remaining discarded indices are exactly those
-`i < n` for which `P[1/b i]` has no prime over `p'`. This is the step of [Stacks, Tag 04DQ] that
-turns the decomposition supplied by the étale local structure theorem into one indexed precisely by
-the primes of `P` over `p'`. -/
+/-- Let `b 0, …, b n` be complete orthogonal idempotents of a finite `A'`-algebra `P` such that
+`P[1/b n]` is quasi-finite at no prime over `p'`. Then the `b i`, `i < n`, for which `P[1/b i]` has
+a prime over `p'` are complete in `P[1/a]`, for some `a ∉ p'` and its multiples. -/
 theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver
     {A' P : Type*} [CommRing A'] [CommRing P] [Algebra A' P] [Module.Finite A' P]
     (p' : Ideal A') [p'.IsPrime] {n : ℕ} {b : Fin (n + 1) → P}
@@ -671,7 +463,7 @@ theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver
     (hlast : ∀ q : Ideal P, ∀ _ : q.IsPrime, q.LiesOver p' → b (Fin.last n) ∉ q →
       ¬ Algebra.QuasiFiniteAt A' q) :
     ∃ a ∉ p', ∀ a' : A', a ∣ a' → CompleteOrthogonalIdempotents
-      (fun l : {i : Fin n // ∃ q : Ideal P, ∃ _ : q.IsPrime, q.LiesOver p' ∧ b i.castSucc ∉ q} =>
+      (fun l : {i : Fin n // ∃ q : Ideal P, ∃ _ : q.IsPrime, q.LiesOver p' ∧ b i.castSucc ∉ q} ↦
         algebraMap P (Localization.Away (algebraMap A' P a')) (b l.1.castSucc)) := by
   refine exists_notMem_forall_dvd_completeOrthogonalIdempotents_comp p' hb
     ((Function.Embedding.subtype _).trans Fin.castSuccEmb) ?_
@@ -686,21 +478,14 @@ theorem exists_notMem_forall_dvd_completeOrthogonalIdempotents_liesOver
     by_contra hmem
     exact hi ⟨⟨k, q, hq, hqp, hmem⟩, rfl⟩
 
-/-- **Matching a prime of the finite side with a factor of the covering side.** Let `P` be
-module-finite over `A'` and let `E` be étale over `P` with `Spec E → Spec P` surjective, and let
-`c 0, …, c n` be complete orthogonal idempotents of `E` whose last factor `E[1/c n]` is
-quasi-finite over `A'` at no prime over `p'`. Then every prime `t` of `P` over `p'` is the
-contraction of a prime `s` of `E` avoiding one of the first `n` idempotents.
-
-Surjectivity produces the prime `s` over `t`; it is quasi-finite over `A'` because `E` is
-quasi-finite over `P` — being étale — and `P` is quasi-finite over `A'` — being module-finite — so
-`exists_castSucc_notMem_of_quasiFiniteAt` places it in one of the finite factors. This is the step
-of [Stacks, Tag 04DQ] that pairs each piece of the finite side with a piece of the étale covering,
-which is where the residue fields of the two sides are compared. -/
+/-- Let `P` be a finite `A'`-algebra, `E` an étale `P`-algebra with surjective `Spec E ⟶ Spec P`,
+and `c 0, …, c n` complete orthogonal idempotents of `E` such that `E[1/c n]` is quasi-finite at no
+prime over `p'`. Then every prime of `P` over `p'` has a prime of `E` over it that does not contain
+`c i` for some `i < n`. -/
 theorem exists_liesOver_notMem_castSucc
     {A' P E : Type*} [CommRing A'] [CommRing P] [CommRing E] [Algebra A' P] [Algebra A' E]
     [Algebra P E] [IsScalarTower A' P E] [Module.Finite A' P] [Algebra.Etale P E]
-    (p' : Ideal A') [p'.IsPrime] {n : ℕ} {c : Fin (n + 1) → E}
+    (p' : Ideal A') {n : ℕ} {c : Fin (n + 1) → E}
     (hc : CompleteOrthogonalIdempotents c)
     (hlast : ∀ q : Ideal E, ∀ _ : q.IsPrime, q.LiesOver p' → c (Fin.last n) ∉ q →
       ¬ Algebra.QuasiFiniteAt A' q)
@@ -723,13 +508,7 @@ open TensorProduct
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- **The pair the local structure theorem is applied to is of finite type.** If `B` is
-module-finite over `A` and `C` is étale over `B`, then `B × C` is of finite type over `A`.
-
-This is the hypothesis `Algebra.FiniteType A (B × C)` of
-`exists_etale_completeOrthogonalIdempotents_prod` in the situation of the finite case of
-property (B), [Stacks, Tag 04DQ]: `B` is the ring of the fibre product `X ×ₗᵧ V₀`, which is finite
-over the ring `A` of `V₀`, and `C` is the ring of a single affine étale surjection onto it. -/
+/-- If `B` is finite over `A` and `C` is étale over `B`, then `B × C` is of finite type over `A`. -/
 theorem finiteType_prod_of_etale {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C] [Algebra B C] [IsScalarTower A B C]
     [Module.Finite A B] [Algebra.Etale B C] :
@@ -737,9 +516,7 @@ theorem finiteType_prod_of_etale {A B C : Type u} [CommRing A] [CommRing B] [Com
   have : Algebra.FiniteType A C := .trans (S := B) inferInstance inferInstance
   infer_instance
 
-/-- **Cancelling the middle ring of a base change.** For an `A`-algebra `A'`, the ring
-`(A' ⊗[A] B) ⊗[B] C` — the base change of `C` along `B → A' ⊗[A] B` — is `A' ⊗[A] C`, as
-`A'`-algebras. -/
+/-- The isomorphism `(A' ⊗_A B) ⊗_B C ≅ A' ⊗_A C` of `A'`-algebras. -/
 noncomputable def tensorCancelMid (A B C A' : Type*) [CommRing A] [CommRing B] [CommRing C]
     [CommRing A'] [Algebra A B] [Algebra A C] [Algebra A A'] [Algebra B C]
     [IsScalarTower A B C] :
@@ -750,17 +527,10 @@ noncomputable def tensorCancelMid (A B C A' : Type*) [CommRing A] [CommRing B] [
           (Algebra.TensorProduct.commRight A B A').symm)).trans
       (Algebra.TensorProduct.cancelBaseChange A B B C A')).toRingEquiv).trans
       (Algebra.TensorProduct.commRight A A' C).symm.toRingEquiv)
-    (fun x => by simp)
+    (fun x ↦ by simp)
 
-/-- **An étale covering surjective on spectra stays surjective after base change of the base.**
-If `Spec C → Spec B` is surjective and `C` is étale over `B`, then `Spec ((A' ⊗[A] B) ⊗[B] C) →
-Spec (A' ⊗[A] B)` is surjective for every `A`-algebra `A'`.
-
-The mechanism is faithful flatness: a flat algebra surjective on spectra is faithfully flat,
-faithful flatness is stable under base change, and a faithfully flat algebra is surjective on
-spectra. This is what guarantees that every prime of `A' ⊗[A] B` over the chosen prime of `A'` is
-hit by a prime of the covering, which is where the pieces of the decomposition come from in the
-finite case of property (B), [Stacks, Tag 04DQ]. -/
+/-- Let `C` be étale over `B` with `Spec C ⟶ Spec B` surjective. Then `Spec ((A' ⊗_A B) ⊗_B C) ⟶
+Spec (A' ⊗_A B)` is surjective. -/
 theorem surjective_comap_tensorBaseChange {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra B C] [Algebra.Etale B C] (A' : Type u) [CommRing A'] [Algebra A A']
     (hsurj : Function.Surjective (PrimeSpectrum.comap (algebraMap B C))) :
@@ -769,16 +539,11 @@ theorem surjective_comap_tensorBaseChange {A B C : Type u} [CommRing A] [CommRin
   have : Module.FaithfullyFlat B C := Module.FaithfullyFlat.of_comap_surjective hsurj
   exact PrimeSpectrum.comap_surjective_of_faithfullyFlat
 
-/-- **[Stacks, Tag 00UL] for the pair `(B, C)` of the finite case, both sides on one ring.** This
-is `exists_etale_completeOrthogonalIdempotents_prod` with the `C`-side decomposition carried on
-`(A' ⊗[A] B) ⊗[B] C` instead of `A' ⊗[A] C`, the two being identified by `tensorCancelMid`.
-
-Stating the `C`-side on `(A' ⊗[A] B) ⊗[B] C` is what makes the two halves comparable: that ring is
-visibly étale over `A' ⊗[A] B`, and by `surjective_comap_tensorBaseChange` its spectrum surjects
-onto `Spec (A' ⊗[A] B)`. So every prime of `A' ⊗[A] B` over `p'` carried by one of the `b`-factors
-is hit by a prime carried by one of the `c`-factors, and the residue field information attached to
-the two factors can be compared. This is the single application of the étale local structure
-theorem on which the finite case of property (B), [Stacks, Tag 04DQ], rests. -/
+/-- Let `B` be finite over `A`, `C` étale over `B`, and `p` a prime of `A`. There are an étale
+`A`-algebra `A'`, a prime `p'` over `p`, and complete orthogonal idempotents `b i` of `P = A' ⊗_A B`
+and `c i` of `P ⊗_B C`, for `i ≤ n`, such that for `i < n` the localizations at `b i` and `c i` are
+finite over `A'` with at most one prime over `p'`, whose residue field is purely inseparable over
+`κ(p')`, and those at `b n` and `c n` are quasi-finite at no prime over `p'`. -/
 theorem exists_etale_completeOrthogonalIdempotents_tensorBaseChange
     {A B C : Type u} [CommRing A] [CommRing B] [CommRing C]
     [Algebra A B] [Algebra A C] [Algebra B C] [IsScalarTower A B C]
@@ -818,14 +583,14 @@ theorem exists_etale_completeOrthogonalIdempotents_tensorBaseChange
   have hBsurj : Function.Surjective πB := Prod.fst_surjective.comp ι.surjective
   have hCsurj : Function.Surjective πC :=
     ε.surjective.comp (Prod.snd_surjective.comp ι.surjective)
-  refine ⟨A', ‹_›, ‹_›, ‹_›, p', ‹_›, ‹_›, n, fun i => πB (e i), fun i => πC (e i),
+  refine ⟨A', ‹_›, ‹_›, ‹_›, p', ‹_›, ‹_›, n, fun i ↦ πB (e i), fun i ↦ πC (e i),
     hco.map πB.toRingHom, hco.map πC.toRingHom, ?_, ?_⟩
   · refine localStructure_image_of_surjective p' e hco.idem r hrp hro hfin huniq
-      (fun i => (hres i).2) hlast πB hBsurj ?_
+      (fun i ↦ (hres i).2) hlast πB hBsurj ?_
     intro q hq hqfa
     exact quasiFiniteAt_comap_fst_comp ι q
   · refine localStructure_image_of_surjective p' e hco.idem r hrp hro hfin huniq
-      (fun i => (hres i).2) hlast πC hCsurj ?_
+      (fun i ↦ (hres i).2) hlast πC hCsurj ?_
     intro q hq hqfa
     have : (q.comap ε.toRingHom).IsPrime := hq.comap _
     have : Algebra.QuasiFiniteAt A' (q.comap ε.toRingHom) :=
@@ -836,22 +601,15 @@ end BaseChange
 
 section Decomposition
 
-/-- **A complete orthogonal family of idempotents decomposes an algebra.** The quotients
-`R ⧸ (1 - e l)` cut out by a finite complete orthogonal family of idempotents of an `A`-algebra `R`
-have `R` as their product, as `A`-algebras.
-
-Each factor is the localization of `R` away from `e l`, by
-`IsLocalization.Away.quotient_of_isIdempotentElem`, so this is the ring-theoretic form of the
-decomposition of `Spec R` into the clopen pieces `Spec R[1/e l]` that the finite case of property
-(B), [Stacks, Tag 04DQ], produces. -/
+/-- An algebra with complete orthogonal idempotents `e l` is the product of the quotients `R / (1 -
+e l)`. -/
 noncomputable def completeOrthogonalIdempotentsAlgEquivPi {A R : Type*} [CommRing A] [CommRing R]
     [Algebra A R] {L : Type*} [Fintype L] {e : L → R} (he : CompleteOrthogonalIdempotents e) :
     R ≃ₐ[A] (∀ l, R ⧸ Ideal.span {1 - e l}) :=
-  AlgEquiv.ofBijective (AlgHom.pi fun l => Ideal.Quotient.mkₐ A (Ideal.span {1 - e l}))
+  AlgEquiv.ofBijective (AlgHom.pi fun l ↦ Ideal.Quotient.mkₐ A (Ideal.span {1 - e l}))
     he.bijective_pi
 
-/-- The decomposition of `completeOrthogonalIdempotentsAlgEquivPi` is given on each factor by the
-quotient map. -/
+/-- The components of `completeOrthogonalIdempotentsAlgEquivPi` are the quotient maps. -/
 @[simp]
 theorem completeOrthogonalIdempotentsAlgEquivPi_apply {A R : Type*} [CommRing A] [CommRing R]
     [Algebra A R] {L : Type*} [Fintype L] {e : L → R} (he : CompleteOrthogonalIdempotents e)
@@ -866,33 +624,31 @@ open TensorProduct
 
 variable (R S : Type*) [CommRing R] [CommRing S] [Algebra R S] (a : R)
 
-/-- Localizing `S` away from the image of `a : R` is localizing it at the image of the powers of
-`a`, because taking powers commutes with taking images. -/
+/-- The localization of `S` at the image of `a ∈ R` is that at the image of the powers of `a`. -/
 instance isLocalization_away_algebraMap :
     IsLocalization (Algebra.algebraMapSubmonoid S (Submonoid.powers a))
       (Localization.Away (algebraMap R S a)) := by
   rw [Algebra.algebraMapSubmonoid_powers]; infer_instance
 
-/-- `S` localized away from the image of `a : R` is an algebra over `R` localized away from `a`. -/
+/-- For `a ∈ R`, the ring `S[1/a]` is an algebra over `R[1/a]`. -/
 noncomputable instance awayAlgebra :
     Algebra (Localization.Away a) (Localization.Away (algebraMap R S a)) :=
   localizationAlgebra (Submonoid.powers a) S
 
-/-- The three rings `R`, `R[1/a]` and `S[1/a]` form a scalar tower. -/
+/-- The scalar tower `R`, `R[1/a]`, `S[1/a]`. -/
 instance isScalarTower_away :
     IsScalarTower R (Localization.Away a) (Localization.Away (algebraMap R S a)) :=
   isScalarTower_localizationAlgebra (Submonoid.powers a) S
 
-/-- **The two descriptions of `S[1/a]` for `a` in the base agree.** `Localization.Away` of the
-image of `a` and the localization of `S` at the image of the powers of `a` are the same
-localization of `S`, as algebras over `R[1/a]`. -/
+/-- The localizations of `S` at the image of the powers of `a` and at the image of `a` are
+isomorphic over `R[1/a]`. -/
 noncomputable def awayAlgEquiv :
     Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers a)) ≃ₐ[Localization.Away a]
       Localization.Away (algebraMap R S a) :=
   AlgEquiv.ofRingEquiv (f := (IsLocalization.algEquiv
       (Algebra.algebraMapSubmonoid S (Submonoid.powers a))
       (Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers a)))
-      (Localization.Away (algebraMap R S a))).toRingEquiv) <| fun x => by
+      (Localization.Away (algebraMap R S a))).toRingEquiv) <| fun x ↦ by
     refine RingHom.congr_fun (IsLocalization.ringHom_ext (Submonoid.powers a)
       (j := (IsLocalization.algEquiv (Algebra.algebraMapSubmonoid S (Submonoid.powers a))
           (Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers a)))
@@ -900,7 +656,7 @@ noncomputable def awayAlgEquiv :
         (algebraMap (Localization.Away a)
           (Localization (Algebra.algebraMapSubmonoid S (Submonoid.powers a)))))
       (k := algebraMap (Localization.Away a) (Localization.Away (algebraMap R S a)))
-      (RingHom.ext fun y => ?_)) x
+      (RingHom.ext fun y ↦ ?_)) x
     simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
       AlgEquiv.coe_toRingEquiv, RingHom.coe_coe]
     rw [← IsScalarTower.algebraMap_apply R (Localization.Away a)
@@ -912,15 +668,13 @@ noncomputable def awayAlgEquiv :
       AlgEquiv.commutes,
       ← IsScalarTower.algebraMap_apply R S (Localization.Away (algebraMap R S a))]
 
-/-- `awayAlgEquiv` is the identity on the image of `S`. -/
+/-- `awayAlgEquiv` is the identity on `S`. -/
 @[simp]
 theorem awayAlgEquiv_algebraMap (s : S) :
     awayAlgEquiv R S a (algebraMap S _ s) = algebraMap S (Localization.Away (algebraMap R S a)) s :=
   (IsLocalization.algEquiv (Algebra.algebraMapSubmonoid S (Submonoid.powers a)) _ _).commutes s
 
-/-- **Inverting an element of the base commutes with base change.** For an `A`-algebra `A'`, an
-`A`-algebra `B` and `a : A'`, the ring `A'[1/a] ⊗[A] B` is `(A' ⊗[A] B)[1/a]`, as
-`A'[1/a]`-algebras. -/
+/-- The isomorphism `A'[1/a] ⊗_A B ≅ (A' ⊗_A B)[1/a]` of `A'[1/a]`-algebras. -/
 noncomputable def tensorLocalizationAwayEquiv (A A' B : Type*) [CommRing A] [CommRing A']
     [CommRing B] [Algebra A A'] [Algebra A B] (a : A') :
     (Localization.Away a ⊗[A] B) ≃ₐ[Localization.Away a]
@@ -930,8 +684,7 @@ noncomputable def tensorLocalizationAwayEquiv (A A' B : Type*) [CommRing A] [Com
     ((Localization.tensorRightAlgEquiv (Submonoid.powers a) (A' ⊗[A] B)).trans
       (awayAlgEquiv A' (A' ⊗[A] B) a))
 
-/-- `tensorLocalizationAwayEquiv` carries `1 ⊗ x` to the image of `1 ⊗ x`. -/
-@[simp]
+/-- `tensorLocalizationAwayEquiv` maps `1 ⊗ x` to `1 ⊗ x`. -/
 theorem tensorLocalizationAwayEquiv_one_tmul (A A' B : Type*) [CommRing A] [CommRing A']
     [CommRing B] [Algebra A A'] [Algebra A B] (a : A') (x : B) :
     tensorLocalizationAwayEquiv A A' B a ((1 : Localization.Away a) ⊗ₜ[A] x) =
@@ -945,5 +698,3 @@ theorem tensorLocalizationAwayEquiv_one_tmul (A A' B : Type*) [CommRing A] [Comm
 end LocalizationBaseChange
 
 end DCAG.EtaleCohomology
-
-end

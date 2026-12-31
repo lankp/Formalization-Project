@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpaceYoneda
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.RelativeProperties
@@ -16,15 +17,12 @@ public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.P
 
 Let `A` be a scheme of finite type over a field `k` whose spectrum lies in the site. Then `A` lies
 in the site, and `A ×_k A` is represented by the fibre product of schemes. An invertible module on
-the scheme `A ×_k A` gives a complex on the algebraic space `A ×_k A`, compatible with the inverse
-images under the two projections and with the restriction along morphisms from schemes.
+the scheme `A ×_k A` gives a complex on the algebraic space `A ×_k A`, compatible with the
+restriction along morphisms from schemes.
 
 ## Main results
 
-* `DCAG.Examples.nonempty_squareModule_tensor_iso`,
-  `DCAG.Examples.nonempty_squareModule_fst_iso`,
-  `DCAG.Examples.nonempty_squareModule_snd_iso`,
-  `DCAG.Examples.nonempty_pull_squareModule_iso`: the compatibilities.
+* `DCAG.Examples.nonempty_pull_squareModule_iso`: the restriction along a morphism from `A`.
 
 ## Tags
 
@@ -43,8 +41,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
   Space.preservesLimitsOfShape_walkingCospan_toScheme
 
@@ -138,42 +134,6 @@ theorem squareSpaceIso_hom_snd :
       pullback.snd (schemeSpaceMap (overHom hS hk σ A)) (schemeSpaceMap (overHom hS hk σ A)) := by
   rw [squareSpaceIso_eq]
   exact IsPullback.isoPullback_inv_snd _
-
-/-- Isomorphic modules on `A ×_k A` give isomorphic complexes. -/
-def squareModuleMapIso {M N : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRingedSpace)}
-    (e : M ≅ N) : squareModule hS hk σ A M ≅ squareModule hS hk σ A N :=
-  schemeModuleMapIso _ _ e
-
-/-- The complex of `M ⊗ N`, for `N` invertible, is the derived tensor product. -/
-theorem nonempty_squareModule_tensor_iso
-    (M N : SheafOfModules.{u} (structureSheafRing (A ⊗ A).left.toRingedSpace))
-    (hN : DCAG.SheafOfModules.IsInvertible (A ⊗ A).left.presheaf (A ⊗ A).left.ringCatIsSheaf N) :
-    Nonempty (squareModule hS hk σ A (DCAG.SheafOfModules.schemeTensor (A ⊗ A).left M N) ≅
-      tensorObj (squareModule hS hk σ A M) (squareModule hS hk σ A N)) :=
-  nonempty_schemeModule_tensor_iso _ _ M N hN
-
-variable (L : SheafOfModules.{u} (structureSheafRing A.left.toRingedSpace))
-  (hL : DCAG.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf L)
-
-include hL in
-/-- The complex of `p₁^*L` is the derived inverse image of `L` along the first projection. -/
-theorem nonempty_squareModule_fst_iso :
-    Nonempty (squareModule hS hk σ A ((modulePullback (fst A A).left.toLRSHom.toShHom).obj L) ≅
-      (pull (pullback.fst (schemeSpaceMap (overHom hS hk σ A))
-        (schemeSpaceMap (overHom hS hk σ A)))).obj
-          (representedModuleSingle (overObject hS hk σ A) L)) :=
-  nonempty_schemeModule_pullback_iso _ _ (T := overObject hS hk σ A) _ (fst A A).left
-    (squareSchemeIso_hom_fst hS hk σ A) (squareSpaceIso_hom_fst hS hk σ A) L hL
-
-include hL in
-/-- The complex of `p₂^*L` is the derived inverse image of `L` along the second projection. -/
-theorem nonempty_squareModule_snd_iso :
-    Nonempty (squareModule hS hk σ A ((modulePullback (snd A A).left.toLRSHom.toShHom).obj L) ≅
-      (pull (pullback.snd (schemeSpaceMap (overHom hS hk σ A))
-        (schemeSpaceMap (overHom hS hk σ A)))).obj
-          (representedModuleSingle (overObject hS hk σ A) L)) :=
-  nonempty_schemeModule_pullback_iso _ _ (T := overObject hS hk σ A) _ (snd A A).left
-    (squareSchemeIso_hom_snd hS hk σ A) (squareSpaceIso_hom_snd hS hk σ A) L hL
 
 section Lift
 

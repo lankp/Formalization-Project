@@ -2,17 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Adjunction/BaseChangeSquare.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.CategoryTheory.Adjunction.Mates
 
 /-!
-# The base change 2-square of a square of adjunctions
+# The base change map of a square of adjunctions
 
-Consider a square of categories and functors
-
+Consider a square of functors
 ```
      Lf
   A ---→ B
@@ -21,38 +20,9 @@ Lg |     | Lg'
   A' --→ B'
      Lf'
 ```
-
-in which the two horizontal functors have right adjoints, `Lf ⊣ Rf` and `Lf' ⊣ Rf'`, and in which
-the two composites around the square are identified with one functor `Lc : A ⥤ B'` by
-isomorphisms `eg : Lg ⋙ Lf' ≅ Lc` and `ef : Lf ⋙ Lg' ≅ Lc`.  Then there is a canonical
-*base change* morphism of functors `Rf ⋙ Lg ⟶ Lg' ⋙ Rf'`: the mate, under the two adjunctions,
-of the comparison `Lg ⋙ Lf' ⟶ Lf ⋙ Lg'` of the two composites.
-
-## Main definitions
-
-* `DCAG.CategoryTheory.BaseChange.pullbackComparison` is the comparison of the two composites
-  around the square, read as a 2-square.
-* `DCAG.CategoryTheory.BaseChange.twoSquare` is the base change morphism of functors, as a
-  2-square.
-* `DCAG.CategoryTheory.BaseChange.map` is its component at an object, the base change map
-  `Lg (Rf K) ⟶ Rf' (Lg' K)`.
-
-## Main results
-
-* `DCAG.CategoryTheory.BaseChange.homEquiv_symm_map` identifies the adjunct of the base change
-  map under `Lf' ⊣ Rf'` with the comparison of the two composites followed by `Lg'` of the
-  counit of `Lf ⊣ Rf`.  Since the adjunct is a bijection, this determines the map.
-* `DCAG.CategoryTheory.BaseChange.map_eq` is the same equation read as a formula for the base
-  change map itself.
-* `DCAG.CategoryTheory.BaseChange.map_naturality`: naturality of the base change map in the
-  object.
-
-## Implementation notes
-
-The base change morphism is defined through `CategoryTheory.mateEquiv`, the bijection between
-2-squares across a pair of adjunctions, so it is a morphism of functors and its naturality is that
-of the 2-square.
--/
+with adjunctions `Lf ⊣ Rf` and `Lf' ⊣ Rf'` and isomorphisms `eg : Lg ⋙ Lf' ≅ Lc` and
+`ef : Lf ⋙ Lg' ≅ Lc`. The *base change* map `Rf ⋙ Lg ⟶ Lg' ⋙ Rf'` is the mate of
+`Lg ⋙ Lf' ⟶ Lf ⋙ Lg'`. -/
 
 @[expose] public section
 
@@ -68,22 +38,20 @@ variable {A : Type u₁} {B : Type u₂} {A' : Type u₃} {B' : Type u₄}
   {Lg : A ⥤ A'} {Lg' : B ⥤ B'} {Lc : A ⥤ B'}
   (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc)
 
-/-- The comparison `Lg ⋙ Lf' ⟶ Lf ⋙ Lg'` of the two composites around the square, read as a
-2-square.  Both are identified with `Lc`, and this is the resulting isomorphism. -/
+/-- The isomorphism `Lg ⋙ Lf' ≅ Lf ⋙ Lg'` through `Lc`, as a square. -/
 def pullbackComparison : TwoSquare Lg Lf Lf' Lg' :=
   TwoSquare.mk _ _ _ _ (eg.hom ≫ ef.inv)
 
-/-- The canonical base change morphism of functors `Rf ⋙ Lg ⟶ Lg' ⋙ Rf'`: the mate, under the
-two adjunctions, of the comparison of the two composites around the square. -/
+/-- The base change morphism of functors `Rf ⋙ Lg ⟶ Lg' ⋙ Rf'`, the mate of `pullbackComparison`. -/
 def twoSquare : TwoSquare Rf Lg' Lg Rf' :=
   mateEquiv adjf adjf' (pullbackComparison eg ef)
 
-/-- The canonical base change map `Lg (Rf K) ⟶ Rf' (Lg' K)` at an object `K`. -/
+/-- The base change map `Lg (Rf K) ⟶ Rf' (Lg' K)` at an object `K`. -/
 def map (K : B) : Lg.obj (Rf.obj K) ⟶ Rf'.obj (Lg'.obj K) :=
   (twoSquare adjf adjf' eg ef).app K
 
-/-- Under the adjunction `Lf' ⊣ Rf'`, the base change map is the comparison of the two composites
-around the square followed by `Lg'` of the counit of `Lf ⊣ Rf`. -/
+/-- The transpose of the base change map under `Lf' ⊣ Rf'` is `Lf' (Lg (Rf K)) ≅ Lg' (Lf (Rf K))`
+followed by `Lg'` of the counit of `Lf ⊣ Rf`. -/
 @[simp]
 theorem homEquiv_symm_map (K : B) :
     (adjf'.homEquiv (Lg.obj (Rf.obj K)) (Lg'.obj K)).symm (map adjf adjf' eg ef K) =
@@ -91,8 +59,8 @@ theorem homEquiv_symm_map (K : B) :
   rw [map, twoSquare, Adjunction.homEquiv_counit, mateEquiv_counit]
   simp only [pullbackComparison, NatTrans.comp_app, Category.assoc]
 
-/-- The base change map is the transpose, under `Lf' ⊣ Rf'`, of the comparison of the two
-composites around the square followed by `Lg'` of the counit of `Lf ⊣ Rf`. -/
+/-- The base change map is the transpose under `Lf' ⊣ Rf'` of `Lf' (Lg (Rf K)) ≅ Lg' (Lf (Rf K))`
+followed by `Lg'` of the counit of `Lf ⊣ Rf`. -/
 theorem map_eq (K : B) :
     map adjf adjf' eg ef K =
       adjf'.homEquiv (Lg.obj (Rf.obj K)) (Lg'.obj K)

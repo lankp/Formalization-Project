@@ -73,8 +73,8 @@ variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
 theorem liftableClass_strictFull :
     (liftableClass iStar P K).IsClosedUnderIsomorphisms where
   of_iso e hE := by
-    intro Y hY f'
-    obtain ⟨L⟩ := hE hY (e.hom ≫ f')
+    refine liftableClass_iff.mpr fun {Y} hY f' ↦ ?_
+    obtain ⟨L⟩ := liftableClass_iff.mp hE hY (e.hom ≫ f')
     exact e.inv_hom_id_assoc f' ▸ ⟨L.transportDomain e⟩
 
 /-- Coproducts of lifts assemble into a lift of the coproduct map. -/
@@ -84,8 +84,8 @@ theorem liftableClass_of_sigma [HasCoproducts.{w} DZ] [HasCoproducts.{w} D]
     {ι : Type w} (E' : ι → DZ)
     (hE : ∀ j, liftableClass iStar P K (E' j)) :
     liftableClass iStar P K (∐ E') := by
-  intro Y hY f'
-  let L (j : ι) : PLift iStar P (Sigma.ι E' j ≫ f') := (hE j hY _).some
+  refine liftableClass_iff.mpr fun {Y} hY f' ↦ ?_
+  let L (j : ι) : PLift iStar P (Sigma.ι E' j ≫ f') := (liftableClass_iff.mp (hE j) hY _).some
   let E : ι → D := fun j ↦ (L j).source
   let q : (∐ E) ⟶ Y := Sigma.desc fun j ↦ (L j).q
   let θ : iStar.obj (∐ E) ≅ ∐ E' :=
@@ -179,14 +179,15 @@ theorem liftableClass_extensions [P.IsClosedUnderIsomorphisms]
     (liftableClass iStar P K).IsTriangulatedClosed₂ := by
   let := liftableClass_strictFull iStar P K
   apply ObjectProperty.IsTriangulatedClosed₂.mk'
-  intro T hT hE₁ hE₂ Y hY f'
-  obtain ⟨L₁⟩ := hE₁ hY (T.mor₁ ≫ f')
+  intro T hT hE₁ hE₂
+  refine liftableClass_iff.mpr fun {Y} hY f' ↦ ?_
+  obtain ⟨L₁⟩ := liftableClass_iff.mp hE₁ hY (T.mor₁ ≫ f')
   obtain ⟨Y₁, r₁, s₁, hT₁⟩ := distinguished_cocone_triangle L₁.q
   have hY₁ : K Y₁ := K.ext_of_isTriangulatedClosed₂ (Triangle.mk L₁.q r₁ s₁).rotate
     (rot_of_distTriang _ hT₁) hY (hKshift (hPK _ L₁.source_mem))
   obtain ⟨R, p', z', m₁, m₃, m, hTR, hm, (ho : iStar.map r₁ ≫ m₃ = p')⟩ :=
     exists_distTriang_cones_comp_of_iso hT (iStar.map_distinguished _ hT₁) L₁.θ f' L₁.comm
-  obtain ⟨L₂⟩ := hE₂ hY₁ m₁
+  obtain ⟨L₂⟩ := liftableClass_iff.mp hE₂ hY₁ m₁
   obtain ⟨Y₂, r₂, s₂, hT₂⟩ := distinguished_cocone_triangle L₂.q
   let χ := isoTriangleOfIso₁₂ _ _ (iStar.map_distinguished _ hT₂) hm L₂.θ (Iso.refl _)
     ((Category.comp_id _).trans L₂.comm)
@@ -288,7 +289,8 @@ $\operatorname{smd}(\operatorname{Coprod}(H[a,b])) \subseteq \operatorname{Copro
 @[paper LP26 "lem:closures5"]
 theorem envelope_le_coprod_shiftInterval_succ [HasCoproducts.{vD} C] (H : C) (a b : ℤ) :
     envelope.{vD} H a b ≤ Coprod.{vD} (shiftInterval H a (b + 1)) := by
-  rintro X ⟨Y, hY, ⟨r⟩⟩
+  intro X hX
+  obtain ⟨Y, hY, ⟨r⟩⟩ := envelope_iff.mp hX
   obtain ⟨X', ⟨e⟩⟩ := r.exists_biprod_iso
   have hY' : Coprod.{vD} (shiftInterval H a b) (X ⊞ X') := .of_isoClosure e hY
   let Z : C := ∐ fun _ : ULift.{vD} ℕ ↦ X ⊞ X'
@@ -337,7 +339,7 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
     liftableClass_coproducts iStar P K J
   apply Coprod.le
   intro X hX
-  obtain ⟨k, hk_lower, hk_upper, ⟨e⟩⟩ := hX
+  obtain ⟨k, hk_lower, hk_upper, ⟨e⟩⟩ := shiftInterval_iff.mp hX
   rw [(liftableClass iStar P K).prop_iff_of_iso e]
   exact hshift (-k) (by lia) (by lia)
 

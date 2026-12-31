@@ -2,83 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InternalHomMapLeftConjugate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.TensorHomAdjunction
-public import Mathlib.CategoryTheory.Monoidal.Closed.InternalCurrying
-public import Preliminaries.DerivedCategories.InternalHomComplex
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomLeftExact
-public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorAdditiveOnOpens
-public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Balanced
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
 public import Preliminaries.ModulesOnSites.InternalHomAndFlatness.InternalHomFirstVariable
-public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
+public import Preliminaries.ModulesOnSites.Sheaf.TensorHomAdjunction
 
 /-!
-# Precomposition on the internal Hom sheaf is the conjugate of the tensor whiskering
+# The internal Hom sheaf as a functor of its first variable
 
-Let `O` be a sheaf of commutative rings on a site `(C, J)` and let `k : F' ⟶ F` be a morphism of
-sheaves of `O`-modules. Tensoring by `F` is left adjoint to the internal Hom functor
-`Hom_O(F, -)` of Stacks 03EM, and likewise for `F'` (the sheaf clause of Stacks 03EO,
-`DCAG.SheafOfModules.InternalHom.tensorLeftAdjunction`). Whiskering by `k` is a natural
-transformation `F' ⊗_O - ⟶ F ⊗_O -` of the two left adjoints, so it has a conjugate natural
-transformation `Hom_O(F, -) ⟶ Hom_O(F', -)` of the two right adjoints
-(`CategoryTheory.conjugateEquiv`). This file identifies that conjugate: it is precomposition by
-`k` on the internal Hom sheaf, the contravariant functoriality of Stacks 03EN in the first
-variable.
-
-Together with `DCAG.SheafOfModules.InternalHom.pre_comp_ihomIsoInternalHomSecondFunctor`,
-which carries `CategoryTheory.MonoidalClosed.pre k` across the internal-Hom bridge to exactly
-this conjugate, this says that `pre k` on the monoidal-closed internal hom of sheaves of
-`O`-modules is precomposition by `k` on Stacks 03EM's internal Hom sheaf.
+Let `k : F' ⟶ F` be a morphism of sheaves of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.InternalHom.internalHomMapLeftNatTrans`: precomposition in the first
-  variable of the internal Hom sheaf, assembled as a natural transformation
-  `Hom_O(F, -) ⟶ Hom_O(F', -)` of the internal-Hom functors of Stacks 03EN.
+* `DCAG.SheafOfModules.InternalHom.internalHomMapLeftNatTrans`: the morphism of functors `Hom(F, -)
+  ⟶ Hom(F', -)` of `k`.
 
 ## Main results
 
-* `DCAG.SheafOfModules.InternalHom.homEquiv_comp_sheafInternalHomMapLeft`: the content of the
-  identification, that precomposition by `k` commutes with the two currying bijections.
-* `DCAG.SheafOfModules.InternalHom.tensorLeftAdjunction_homEquiv_val`: the currying bijection
-  of the left-handed re-seated adjunction, on underlying presheaves of modules, in terms of the
-  presheaf-level currying of Stacks 03EO.
-* `CategoryTheory.conjugateEquiv_eq_of_homEquiv`: a conjugate natural transformation is pinned
-  down by its compatibility with the two hom-equivalences.
-* `DCAG.PresheafOfModules.InternalHom.curryGlobal_comp_internalHomMapLeft`: the presheaf
-  analogue, proved on sections.
-
-## Implementation notes
-
-A conjugate transformation `γ : R₁ ⟶ R₂` of right adjoints is characterised by
-`adj₁.homEquiv c X f ≫ γ.app X = adj₂.homEquiv c X (α.app c ≫ f)`
-(`CategoryTheory.conjugateEquiv_eq_of_homEquiv`), which involves only the units of the two
-adjunctions; the counit of `tensorLeftAdjunction` is built from sheafification and is not
-described on sections.
-
-Stacks 03EO is stated for `- ⊗_O G`, so its currying is right-handed, whereas
-`MonoidalClosed.ihom` and hence `tensorLeftAdjunction` are left-handed; the two differ by the
-symmetry of presheaves of modules,
-`DCAG.PresheafOfModules.InternalHom.tensoringRightIsoTensorLeft`.
-
-Two spellings of the underlying presheaf of rings are in play, `DCAG.ringPresheaf R.obj` and
-`(DCAG.SheafOfModules.Tensor.ringSheaf R).obj`, and with them two spellings of the monoidal
-structure on presheaves of modules. They agree definitionally but not syntactically, so where
-presheaf-level and sheaf-level terms meet the proofs use `Eq.trans` and `congrArg` rather than
-rewriting.
-
-**Universe narrowing, inherited from the chain and recorded rather than decided here.** The
-statements are at ring universe `max u v` and module universe `max u v` for a site with objects
-in `Type u` and morphisms in `Type v`, the narrowing already carried by
-`DCAG.SheafOfModules.InternalHom.tensorLeftAdjunction` and by
-`SheafOfModules.monoidalClosed`: the monoidal structure on sheaves of modules whose
-tensor product is `DCAG.SheafOfModules.Tensor.sheafTensor` exists only there.
-
-Nothing here is tagged: these statements belong to the covering set of a clause of Stacks 03EO,
-and the tag is placed once over a clause's whole covering set.
+* `DCAG.SheafOfModules.InternalHom.homEquiv_comp_sheafInternalHomMapLeft`: it corresponds to `k ⊗ -`
+  under the adjunction of tensor product and internal Hom.
 
 ## References
 
@@ -103,9 +51,7 @@ universe v₁ v₂ u₁ u₂
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 variable {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C}
 
-/-- **A conjugate transformation is compatible with the two hom-equivalences.** For
-`α : L₂ ⟶ L₁` between left adjoints, transposing a morphism `f` out of `L₁.obj c` and then
-applying the conjugate of `α` is transposing `α.app c ≫ f`. -/
+/-- A conjugate transformation is compatible with the two hom-equivalences. -/
 theorem homEquiv_comp_conjugateEquiv (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : L₂ ⟶ L₁)
     (c : C) (X : D) (f : L₁.obj c ⟶ X) :
     adj₁.homEquiv c X f ≫ (conjugateEquiv adj₁ adj₂ α).app X =
@@ -114,9 +60,8 @@ theorem homEquiv_comp_conjugateEquiv (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣
     (conjugateEquiv adj₁ adj₂ α).naturality f, ← Category.assoc,
     unit_conjugateEquiv adj₁ adj₂ α c, Category.assoc, ← Functor.map_comp]
 
-/-- **That compatibility pins the conjugate down.** A natural transformation `γ : R₁ ⟶ R₂` of
-right adjoints which is compatible with the two hom-equivalences, in the sense of
-`CategoryTheory.homEquiv_comp_conjugateEquiv`, is the conjugate of `α`. -/
+/-- A natural transformation of right adjoints that is compatible with the bijections of the
+adjunctions and with `α` is the conjugate of `α`. -/
 theorem conjugateEquiv_eq_of_homEquiv (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : L₂ ⟶ L₁)
     (γ : R₁ ⟶ R₂)
     (h : ∀ (c : C) (X : D) (f : L₁.obj c ⟶ X),
@@ -141,9 +86,7 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] (O : Cᵒᵖ ⥤ CommRingCat.{max u v})
 
-/-- **Presheaf currying is contravariantly natural in the internal-Hom source.** For
-`k : G' ⟶ G`, currying a morphism `b : F ⊗ G ⟶ H` and then precomposing by `k` on the internal
-Hom presheaf of Stacks 03EM is currying `(F ◁ k) ≫ b`. -/
+/-- Presheaf currying is contravariantly natural in the internal-Hom source. -/
 theorem curryGlobal_comp_internalHomMapLeft
     (F H : _root_.PresheafOfModules.{max u v} (ringPresheaf O))
     {G G' : _root_.PresheafOfModules.{max u v} (ringPresheaf O)} (k : G' ⟶ G)
@@ -155,9 +98,7 @@ theorem curryGlobal_comp_internalHomMapLeft
   exact (curryGlobalMap_apply O F G H b X.unop x V.unop.hom (k.app (op V.unop.left) y)).trans
     (curryGlobalMap_apply O F G' H ((F ◁ k) ≫ b) X.unop x V.unop.hom y).symm
 
-/-- **The braiding of presheaves of modules is natural in its fixed factor.** Whiskering by
-`k : M' ⟶ M` on the right of `N` and then braiding is braiding and then whiskering by `k` on
-the left of `N`. -/
+/-- The braiding of presheaves of modules is natural in its fixed factor. -/
 theorem whiskerLeft_comp_tensoringRightIsoTensorLeft
     (N : _root_.PresheafOfModules.{max u v} (ringPresheaf O))
     {M M' : _root_.PresheafOfModules.{max u v} (ringPresheaf O)} (k : M' ⟶ M) :
@@ -181,9 +122,8 @@ variable (R : Sheaf J CommRingCat.{max u v})
 attribute [local instance] _root_.SheafOfModules.monoidalCategory
   _root_.SheafOfModules.monoidalClosed
 
-/-- **The currying bijection of Stacks 03EO, left-handed, on underlying presheaves.** A
-morphism `f : F ⊗_O G ⟶ H` of sheaves of modules is sent to the presheaf-level currying of `f`,
-read through the braiding and the unit of module sheafification. -/
+/-- The morphism `G ⟶ Hom(F, H)` that corresponds to `f : F ⊗ G ⟶ H` is the one of presheaves of
+modules that corresponds to `f`, composed with the braiding and the unit of sheafification. -/
 theorem tensorLeftAdjunction_homEquiv_val
     (F G H : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R))
     (f : (tensorLeft F).obj G ⟶ H) :
@@ -194,9 +134,7 @@ theorem tensorLeftAdjunction_homEquiv_val
             ((_root_.SheafOfModules.sheafTensorIsoApp R F).inv.app G ≫ f)) :=
   rfl
 
-/-- **Currying commutes with precomposition on the internal Hom sheaf.** For `k : F' ⟶ F`,
-transposing `f : F ⊗_O G ⟶ H` across the adjunction for `F` and then precomposing by `k` on the
-internal Hom sheaf is transposing `(k ▷ G) ≫ f` across the adjunction for `F'`. -/
+/-- Currying commutes with precomposition on the internal Hom sheaf. -/
 theorem homEquiv_comp_sheafInternalHomMapLeft
     {F F' : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
     (k : F' ⟶ F)
@@ -229,10 +167,7 @@ theorem homEquiv_comp_sheafInternalHomMapLeft
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   exact Eq.trans (congrArg (fun z ↦ z ≫ f) h3) (Category.assoc _ _ _)
 
-/-- **Precomposition in the first variable of the internal Hom sheaf, as a natural
-transformation.** For `k : F' ⟶ F` the maps `sheafInternalHomMapLeft` are the components of a
-natural transformation `Hom_O(F, -) ⟶ Hom_O(F', -)` between the internal-Hom functors of
-Stacks 03EN. -/
+/-- Precomposition in the first variable of the internal Hom sheaf, as a natural transformation. -/
 def internalHomMapLeftNatTrans
     {F F' : _root_.SheafOfModules.{max u v} (DCAG.SheafOfModules.Tensor.ringSheaf R)}
     (k : F' ⟶ F) :

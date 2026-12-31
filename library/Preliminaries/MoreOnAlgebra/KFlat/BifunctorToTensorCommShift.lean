@@ -14,14 +14,8 @@ public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorToTotalComplex
 /-!
 # The canonical map to the total complex commutes with the shifts
 
-`CochainComplex.KFlatBifunctor.toTensor` is the canonical map
-`F^L(QK, QL) ⟶ Q(Tot(F(K, L)))` of [Stacks, Tag 06YU], from the derived bifunctor
-`CochainComplex.KFlatBifunctor.derivedBifunctor F` to the total complex, for arbitrary cochain
-complexes `K` and `L`.  Both sides commute with the shifts in each variable: the derived
-bifunctor by its structure `CochainComplex.KFlatBifunctor.derivedBifunctor_commShift₂Int`,
-descended from the total complex, and the total complex by Mathlib's
-`CategoryTheory.Functor.map₂CochainComplex`, with its signs.  This file proves that the
-canonical map is compatible with these shifts, in each variable.
+Let `F : A ⥤ B ⥤ D` be an additive bifunctor between abelian categories whose total complexes exist.
+The canonical map `F^L(QK, QL) ⟶ Q(Tot(F(K, L)))` commutes with the shift in each variable.
 
 ## Main definitions
 
@@ -32,27 +26,10 @@ canonical map is compatible with these shifts, in each variable.
 
 ## Main results
 
-* `CochainComplex.KFlatBifunctor.toTensorSecond_commShift`: **the canonical map commutes with
-  the shift in the second variable**, for every complex `K`.
-* `CochainComplex.KFlatBifunctor.toTensorFirst_commShift`: **the canonical map commutes with the
-  shift in the first variable**, for every complex `L`.
-
-## Implementation notes
-
-The proof reduces to the K-flat comparison, which is shift-compatible one variable at a time on
-(left) K-flat complexes (`CochainComplex.KFlatBifunctor.comparisonSecond_commShift`,
-`comparisonFirst_commShift`).  On a left K-flat `K` and a K-flat `L` the canonical map is that
-comparison (`toTensor_eq_comparisonRight`, `comparisonRight_eq_comparison`).  The variable that
-moves is then freed by `CategoryTheory.NatTrans.commShift_of_whiskerLeft_of_resolution`, with
-K-flat resolutions: the derived bifunctor inverts their augmentations.  The fixed variable is
-freed by a resolution `ρ` of it: the canonical map at the resolved complex is that at the
-resolution conjugated by the descents of `ρ`, which commute with the shifts because the two
-bifunctors' shift structures are natural in the other variable.
-
-Both reductions take K-flat resolutions as hypotheses: in the second variable (`hres`, as for
-`CochainComplex.KFlatBifunctor.toTensor` itself) and, for the first variable, left K-flat ones
-(`hresLeft`).  For the tensor product of sheaves of modules on a ringed site both exist (Stacks
-06YS, with the symmetry of the tensor product for the left ones).
+* `CochainComplex.KFlatBifunctor.toTensorSecond_commShift`: the canonical map commutes with
+  the shift in the second variable, for every complex `K`.
+* `CochainComplex.KFlatBifunctor.toTensorFirst_commShift`: the canonical map commutes with the
+  shift in the first variable, for every complex `L`.
 
 ## References
 
@@ -79,7 +56,7 @@ variable {A B D : Type*} [Category A] [Category B] [Category D]
   (hres : ∀ G : CochainComplex B ℤ, ∃ (P : CochainComplex B ℤ) (f : P ⟶ G),
     KFlat F P ∧ QuasiIso f)
 
-/-- **The canonical map of [Stacks, Tag 06YU] at a fixed first complex `K`**, as a natural
+/-- The canonical map of [Stacks, Tag 06YU] at a fixed first complex `K`, as a natural
 transformation in the second complex: its component at `L` is
 `CochainComplex.KFlatBifunctor.toTensor F hres K L : F^L(QK, QL) ⟶ Q(Tot(F(K, L)))`. -/
 def toTensorSecond (K : CochainComplex A ℤ) :
@@ -96,7 +73,7 @@ def toTensorSecond (K : CochainComplex A ℤ) :
 theorem toTensorSecond_app (K : CochainComplex A ℤ) (L : CochainComplex B ℤ) :
     (toTensorSecond F hres K).app L = toTensor F hres K L := rfl
 
-/-- **The canonical map of [Stacks, Tag 06YU] at a fixed second complex `L`**, as a natural
+/-- The canonical map of [Stacks, Tag 06YU] at a fixed second complex `L`, as a natural
 transformation in the first complex: its component at `K` is
 `CochainComplex.KFlatBifunctor.toTensor F hres K L`. -/
 def toTensorFirst (L : CochainComplex B ℤ) :
@@ -174,7 +151,7 @@ theorem toTensorFirst_commShift_of_kFlat (L : CochainComplex B ℤ) (hL : KFlat 
     (toTensorFirst_whiskerLeft_commShift F hres L hL)
 
 include hresLeft in
-/-- **The canonical map of [Stacks, Tag 06YU] commutes with the shift in the second variable**:
+/-- The canonical map of [Stacks, Tag 06YU] commutes with the shift in the second variable:
 for every complex `K`, the square
 `F^L(QK, Q(L[n])) ≅ F^L(QK, QL)[n] ⟶ Q(Tot(F(K, L)))[n]` versus
 `F^L(QK, Q(L[n])) ⟶ Q(Tot(F(K, L[n]))) ≅ Q(Tot(F(K, L)))[n]` commutes, with the shift
@@ -203,8 +180,8 @@ theorem toTensorSecond_commShift (K : CochainComplex A ℤ) :
   infer_instance
 
 include hresLeft in
-/-- **The canonical map of [Stacks, Tag 06YU] commutes with the shift in the first variable**:
-for every complex `L`, the mirror of `toTensorSecond_commShift`. -/
+/-- The canonical map of [stacks 06YU] commutes with the shift in the first variable, for every
+complex `L`. -/
 theorem toTensorFirst_commShift (L : CochainComplex B ℤ) :
     NatTrans.CommShift (toTensorFirst F hres L) ℤ := by
   obtain ⟨L', σ, hL', hσ⟩ := hres L
@@ -229,7 +206,5 @@ theorem toTensorFirst_commShift (L : CochainComplex B ℤ) :
   infer_instance
 
 end CochainComplex.KFlatBifunctor
-
-end
 
 end

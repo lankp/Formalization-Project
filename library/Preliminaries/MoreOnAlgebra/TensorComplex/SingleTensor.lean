@@ -2,23 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TensorComplex/SingleTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.RightMappingCone
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.LeftMappingCone
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Preadditive
 public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.Descent
-public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.LeftMappingCone
-public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.RightMappingCone
-public import Preliminaries.CohomologyOfSheaves.TensorComplex.ExactFunctor.IsTriangulated
+public import Preliminaries.MoreOnAlgebra.TensorComplex.ExactFunctor.IsTriangulated
 
 /-!
 # Tensoring with a complex concentrated in degree zero
 
 For an object `N` of a monoidal category and a cochain complex `D`, the total tensor complex
 `N[0] ⊗ D` has a single nonzero summand in each degree, so it is the complex obtained by applying
-`N ⊗ -` degreewise. This file records that identification and its naturality in `D`.
+`N ⊗ -` degreewise. The identification is natural in `D`.
 
 ## Main definitions
 
@@ -31,19 +31,6 @@ For an object `N` of a monoidal category and a cochain complex `D`, the total te
 
 * `TotalTensorComplex.SingleTensor.singleTensorIso_naturality`: `singleTensorIso` is natural in
   `D`.
-
-## Implementation notes
-
-`N[0] ⊗ D` is the total complex of the tensor-product double complex, so its degree-`i` term is a
-biproduct over the pairs `(a, b)` with `a + b = i`, of which only `(0, i)` contributes. The
-isomorphism is therefore the summand inclusion, with the projection onto that summand as its
-inverse; the two composites are computed from `mapBifunctorDesc` and the vanishing of the other
-summands.
-
-Everything is stated for an arbitrary preadditive monoidal category with additive tensor product,
-which is the generality the argument has. Complexes of modules are the case of interest, at any
-module universe: the instances hold for `ModuleCat.{max u v} R` with the lifted monoidal structure
-as well as for `ModuleCat.{u} R` with Mathlib's.
 
 ## References
 
@@ -65,16 +52,18 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
   [∀ (K₁ K₂ : CochainComplex C ℤ),
       HomologicalComplex.HasMapBifunctor K₁ K₂ (curriedTensor C) (ComplexShape.up ℤ)]
 
+-- The degree-zero term of `N[0]` is compared with `N`, which agree after unfolding.
 set_option backward.isDefEq.respectTransparency false
 
 /-- In degree `i`, the total tensor complex `N[0] ⊗ D` is the single summand `N ⊗ D^i`. -/
-public noncomputable def singleTensorTermIso (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
-    ((TleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).obj D).X i ≅ N ⊗ D.X i := by
+noncomputable def singleTensorTermIso (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
+    ((CochainComplex.tleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).obj D).X i ≅
+      N ⊗ D.X i := by
   let K : CochainComplex C ℤ := (single C (ComplexShape.up ℤ) 0).obj N
   let F := curriedTensor C
   let j := ιMapBifunctor K D F (ComplexShape.up ℤ) 0 i i (by simp)
   let p : (mapBifunctor K D F (ComplexShape.up ℤ)).X i ⟶ K.X 0 ⊗ D.X i :=
-    mapBifunctorDesc fun a b hab =>
+    mapBifunctorDesc fun a b hab ↦
       if h : a = 0 then by
         subst a
         have hb : b = i := by simpa using hab
@@ -82,7 +71,7 @@ public noncomputable def singleTensorTermIso (N : C) (D : CochainComplex C ℤ) 
         exact 𝟙 _
       else 0
   have hpj : p ≫ j = 𝟙 _ := by
-    refine mapBifunctor.hom_ext fun a b hab => ?_
+    refine mapBifunctor.hom_ext fun a b hab ↦ ?_
     rcases eq_or_ne a 0 with rfl | ha
     · obtain rfl : b = i := by simpa using hab
       simp [j, p]
@@ -93,7 +82,7 @@ public noncomputable def singleTensorTermIso (N : C) (D : CochainComplex C ℤ) 
 
 omit [MonoidalPreadditive C] [HasBinaryBiproducts C] in
 /-- The inverse of `singleTensorTermIso` is the inclusion of the `(0, i)` summand. -/
-public lemma singleTensorTermIso_inv (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
+lemma singleTensorTermIso_inv (N : C) (D : CochainComplex C ℤ) (i : ℤ) :
     (singleTensorTermIso N D i).inv =
       ιMapBifunctor ((single C (ComplexShape.up ℤ) 0).obj N) D
         (curriedTensor C) (ComplexShape.up ℤ) 0 i i (by simp) := by
@@ -103,10 +92,10 @@ public lemma singleTensorTermIso_inv (N : C) (D : CochainComplex C ℤ) (i : ℤ
   simp
 
 /-- Tensoring on the left with `N[0]` is tensoring degreewise with `N`. -/
-public noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
-    (TleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).obj D ≅
+noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
+    (CochainComplex.tleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).obj D ≅
       ((tensorLeft N).mapHomologicalComplex (ComplexShape.up ℤ)).obj D := by
-  refine HomologicalComplex.Hom.isoOfComponents (singleTensorTermIso N D) fun i j hij => ?_
+  refine HomologicalComplex.Hom.isoOfComponents (singleTensorTermIso N D) fun i j hij ↦ ?_
   change i + 1 = j at hij
   apply (cancel_epi (singleTensorTermIso N D i).inv).1
   simp only [Iso.inv_hom_id_assoc]
@@ -119,7 +108,7 @@ public noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
   rw [mapBifunctor.d_eq, Preadditive.comp_add,
     mapBifunctor.ι_D₁, mapBifunctor.ι_D₂,
     mapBifunctor.d₁_eq _ _ _ _ (show (ComplexShape.up ℤ).Rel 0 1 from rfl) i j
-      (by change 1 + i = j; omega),
+      (by change 1 + i = j; lia),
     mapBifunctor.d₂_eq _ _ _ _ 0 hij j (by simp)]
   simp only [K, single_obj_d, Functor.map_zero, Limits.zero_app,
     Limits.zero_comp, smul_zero, zero_add]
@@ -130,10 +119,10 @@ public noncomputable def singleTensorIso (N : C) (D : CochainComplex C ℤ) :
 
 omit [MonoidalPreadditive C] [HasBinaryBiproducts C] in
 /-- `singleTensorIso` is natural in the varying complex. -/
-public lemma singleTensorIso_naturality (N : C)
+lemma singleTensorIso_naturality (N : C)
     {D D' : CochainComplex C ℤ} (f : D ⟶ D') :
     (singleTensorIso N D).inv ≫
-        (TleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).map f =
+        (CochainComplex.tleftCochain ((single C (ComplexShape.up ℤ) 0).obj N)).map f =
       ((tensorLeft N).mapHomologicalComplex (ComplexShape.up ℤ)).map f ≫
         (singleTensorIso N D').inv := by
   ext i : 1
@@ -145,5 +134,3 @@ public lemma singleTensorIso_naturality (N : C)
   rfl
 
 end TotalTensorComplex.SingleTensor
-
-end

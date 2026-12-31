@@ -9,8 +9,7 @@ module
 public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
 public import SchemeTheory.CohomologyOfSchemes.Coherence
-public import Preliminaries.SheavesOfModules.ProperMapping.CoherenceClosure
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
 
 /-!
 # Higher direct images of coherent modules: the affine case, and the closure theory it needs
@@ -131,8 +130,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.AlgebraicGeometry.ProperMapping
 
-/-! ### Closure theory for modules on a scheme -/
-
 section Modules
 
 variable {X : Scheme.{u}}
@@ -141,81 +138,19 @@ variable {X : Scheme.{u}}
 theorem isCoherent_sigma_modules {J : Type*} [Finite J] (M : J → X.Modules)
     (hM : ∀ j, _root_.SheafOfModules.IsCoherent (M j)) :
     _root_.SheafOfModules.IsCoherent (∐ M) :=
-  isCoherent_sigma M hM
+  DCAG.SheafOfModules.isCoherent_sigma M hM
 
 end Modules
-
-/-! ### Higher direct images in non-positive degrees, for `Scheme.{u}` -/
 
 section NonPositive
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
 
-/-- **Higher direct images are coherent in negative degrees**, for the trivial reason that they
-vanish: this needs no hypothesis on the morphism `f` nor on the module `F`.
-
-This is `DCAG.AlgebraicGeometry.HigherDirectImageCoherent.isCoherent_higherDirectImage_of_neg`
-with the universe restriction to `Scheme.{0}` removed. -/
-theorem isCoherent_higherDirectImage_of_neg (p : ℤ) (hp : p < 0) :
-    _root_.SheafOfModules.IsCoherent
-      (((Scheme.Modules.pushforward f).rightDerivedPlus p).obj F) :=
-  CoherentDevissage.isCoherent_of_isZero (R := S.ringCatSheaf)
-    (HigherDirectImage.isZero_higherDirectImage_of_neg f F p hp)
-
-/-- **Coherence of `R ⁰ f_* F` is coherence of `f_* F`.** The pushforward functor on modules
-over schemes is a right adjoint, hence left exact, so it agrees with its own zeroth right
-derived functor; coherence then transports along that isomorphism.
-
-This reduces the degree-`0` case of [Stacks, Tag 02O5] to the assertion about ordinary direct
-images, with no hypothesis on `f`. It is
-`DCAG.AlgebraicGeometry.HigherDirectImageCoherent.isCoherent_higherDirectImage_zero_iff` with
-the universe restriction to `Scheme.{0}` removed. -/
-theorem isCoherent_higherDirectImage_zero_iff :
-    _root_.SheafOfModules.IsCoherent
-        (((Scheme.Modules.pushforward f).rightDerivedPlus 0).obj F) ↔
-      _root_.SheafOfModules.IsCoherent ((Scheme.Modules.pushforward f).obj F) :=
-  ⟨fun _ => CoherentDevissage.isCoherent_of_iso (R := S.ringCatSheaf)
-      (HigherDirectImage.higherDirectImageZeroIso f F).symm,
-    fun _ => CoherentDevissage.isCoherent_of_iso (R := S.ringCatSheaf)
-      (HigherDirectImage.higherDirectImageZeroIso f F)⟩
-
 end NonPositive
-
-/-! ### The affine case of the proper mapping theorem -/
 
 section Affine
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
-
-/-- **Higher direct images of a coherent module along an affine morphism are coherent in
-positive degrees**, because they vanish: a coherent module is quasi-coherent, so
-[Stacks, Tag 01XC] applies, and a zero module is coherent. -/
-theorem isCoherent_higherDirectImage_of_isAffineHom_of_pos [IsAffineHom f]
-    (hF : _root_.SheafOfModules.IsCoherent F) (p : ℤ) (hp : 0 < p) :
-    _root_.SheafOfModules.IsCoherent
-      (((Scheme.Modules.pushforward f).rightDerivedPlus p).obj F) :=
-  have := hF
-  have := isQuasicoherent_of_isCoherent F
-  CoherentDevissage.isCoherent_of_isZero (R := S.ringCatSheaf)
-    (DCAG.Cohomology.Affine.isZero_rightDerived_pushforward_of_isAffineHom f F p hp)
-
-/-- **[Stacks, Tag 02O5] for an affine morphism, reduced to its degree-zero assertion.** For an
-affine morphism `f` and a coherent module `F`, every higher direct image `R ⁱ f_* F` is coherent
-as soon as the ordinary direct image `f_* F` is: in negative degrees `R ⁱ f_* F` vanishes, in
-degree `0` it is `f_* F`, and in positive degrees it vanishes by [Stacks, Tag 01XC].
-
-No Noetherian hypothesis is used, and no properness: the whole of the proper mapping theorem
-for affine morphisms is reduced to the single remaining input, the hypothesis `h`. That
-hypothesis is not discharged anywhere in this repository; see the implementation notes. -/
-theorem isCoherent_higherDirectImage_of_isAffineHom [IsAffineHom f]
-    (hF : _root_.SheafOfModules.IsCoherent F)
-    (h : _root_.SheafOfModules.IsCoherent ((Scheme.Modules.pushforward f).obj F)) (p : ℤ) :
-    _root_.SheafOfModules.IsCoherent
-      (((Scheme.Modules.pushforward f).rightDerivedPlus p).obj F) := by
-  rcases lt_trichotomy p 0 with hp | rfl | hp
-  · exact isCoherent_higherDirectImage_of_neg f F p hp
-  · exact (isCoherent_higherDirectImage_zero_iff f F).2 h
-  · exact isCoherent_higherDirectImage_of_isAffineHom_of_pos f F hF p hp
 
 end Affine
 

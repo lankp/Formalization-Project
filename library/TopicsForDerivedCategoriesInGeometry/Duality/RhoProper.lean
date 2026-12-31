@@ -98,8 +98,8 @@ end Clopen
 section Rho
 
 variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoData f g)
-  (hXN : IsNoetherian B S hS B.contains_terminal X.1) (hYN :
-    IsNoetherian B S hS B.contains_terminal Y.1)
+  (hXN : IsNoetherian B S hS X.1) (hYN :
+    IsNoetherian B S hS Y.1)
 
 include hXN hYN in
 /-- **Lemma 2.21, case (2)** (`lem:neeman186`; [Nee23, Theorem 1.8.6]): for `g` proper,
@@ -118,7 +118,7 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (AlgebraicSp
   have hj₂f : IsFlat B S hS D.c₂.j.hom :=
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   have hj₂qc : IsQuasiCompact B S hS D.c₂.j.hom :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal D.c₂.space.2 hF.2.1.2.1 hYN.1
+    isQuasiCompact_of_isQuasiCompactSpace B S hS D.c₂.space.2 hF.2.1.2.1 hYN.1
       D.c₂.j.hom
   -- `j₂` is proper (Stacks 04NX), hence so is its base change `u'`; both have closed image
   have hj₂p : IsProper B S hS D.c₂.j.hom :=

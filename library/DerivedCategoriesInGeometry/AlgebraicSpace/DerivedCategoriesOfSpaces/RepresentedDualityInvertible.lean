@@ -32,9 +32,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -48,15 +45,15 @@ attribute [local instance]
 pullback `ε^*` to the small étale site. -/
 def representedDualityObjIso (T : BigFppfOver B S hS)
     (M : @DCAG.Duality.quasiCoherentDerivedCategory
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS T)
+      (representedScheme B S hS T)
       (Scheme.Modules.hasDerivedCategory _)) :
     ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj ≅
       (representedDerivedAssociatedModule B S hS T).obj
         ((DCAG.DerivedModel.schemeModulesComparison
-          (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).inverse.obj M.obj) :=
+          (representedScheme B S hS T)).inverse.obj M.obj) :=
   let F : ((BigFppfOver.toScheme B S hS).obj T).Modules ⥤
       Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T) :=
-    representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T
+    representedZariskiModulePullback B S hS T
   haveI : F.Additive := additive_representedZariskiModulePullback B S hS T
   haveI : PreservesFiniteLimits F := preservesFiniteLimits_representedZariskiModulePullback B S hS T
   haveI : PreservesFiniteColimits F :=
@@ -64,7 +61,7 @@ def representedDualityObjIso (T : BigFppfOver B S hS)
   let φ : F.mapDerivedCategory ≅ representedDerivedAssociatedModule B S hS T :=
     DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso F
       (representedAssociatedModule B S hS T (isAlgebraicSpace_yoneda B S hS T))
-      (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
+      (representedZariskiModulePullbackAssociatedModuleIso
         B S hS T)
   (representedQuasicoherentDerivedEquivalenceFunctorCompιIso T).app M ≪≫
     (representedZariskiDerivedPullbackIso B S hS T).app _ ≪≫ φ.app _
@@ -74,7 +71,7 @@ def representedDualityObjIso (T : BigFppfOver B S hS)
 theorem isInvertible_representedDualityEquivalence_obj_iff (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (M : @DCAG.Duality.quasiCoherentDerivedCategory
-      (representedSchemeRepresentedZariskiRingedToposHom B S hS T)
+      (representedScheme B S hS T)
       (Scheme.Modules.hasDerivedCategory _)) :
     (letI := (smallEtaleDerivedTensorProduct B S hS
       ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩).monoidal;
@@ -87,7 +84,7 @@ theorem isInvertible_representedDualityEquivalence_obj_iff (T : BigFppfOver B S 
   refine Iff.trans ⟨isInvertible_of_iso (representedDualityObjIso T M),
     isInvertible_of_iso (representedDualityObjIso T M).symm⟩ ?_
   let N := (DCAG.Duality.quasiCoherentDerivedCategoryModelEquiv
-    (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).inverse.obj M
+    (representedScheme B S hS T)).inverse.obj M
   refine (isInvertible_representedDerivedAssociatedModule_obj_iff T N.obj N.property).trans ?_
   let := Scheme.Modules.hasDerivedCategory ((BigFppfOver.toScheme B S hS).obj T)
   exact Scheme.Modules.isInvertible_standard_iff ((BigFppfOver.toScheme B S hS).obj T) M.obj

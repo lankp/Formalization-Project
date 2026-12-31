@@ -131,11 +131,11 @@ theorem canonicalDivisor_morphismRestrict (h : Y ⟶ W) [IsProper h] (hh : IsBir
     (hω : IsDualizingComplex ω.obj) (s : RationalSection ω.obj)
     (W₁ : W.Opens) [IsNoetherian W₁.toScheme] [IsNoetherian (h ⁻¹ᵁ W₁).toScheme]
     (y : (h ⁻¹ᵁ W₁).toScheme) :
-    canonicalDivisor (h ∣_ W₁) (hh.restrict W₁)
+    canonicalDivisor (h ∣_ W₁) (hh.morphismRestrict W₁)
       (isDualizingComplex_pullbackQCoh_of_isOpenImmersion W₁.ι hω) (s.pullback W₁.ι) y =
       canonicalDivisor h hh hω s y.1 := by
   have sq := (isPullback_morphismRestrict h W₁).flip
-  rw [canonicalDivisor_pullback sq hh (hh.restrict W₁) hω _ s]
+  rw [canonicalDivisor_pullback sq hh (hh.morphismRestrict W₁) hω _ s]
   exact RationalSection.divisor_pullback_apply _ (isDualizingComplex_properShriek h ω hω) _ _ y
 
 end AlgebraicGeometry

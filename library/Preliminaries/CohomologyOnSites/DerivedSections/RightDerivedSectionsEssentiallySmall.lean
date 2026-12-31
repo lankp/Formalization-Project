@@ -2,100 +2,70 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedSections/RightDerivedSectionsEssentiallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ColimitFunctor
+public import Mathlib.Algebra.Category.MonCat.Shrink
+public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Comma.LocallySmall
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
+public import Mathlib.CategoryTheory.Preadditive.Yoneda.Limits
+public import Mathlib.CategoryTheory.Sites.EpiMono
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
-public import Preliminaries.CohomologyOnSites.ChangeOfTopology.BigSiteObjectCohomology
-public import Preliminaries.CohomologyOnSites.DerivedSections.FreeYonedaRightDerivedUnivLE
+public import Preliminaries.CohomologyOnSites.ChangeOfTopology.RestrictionAlongAFunctorOfSites
+public import Preliminaries.CohomologyOnSites.DerivedSections.FreeYonedaSections
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.CohomologyOnSites.Sites.GlobalSections.ModuleCohomologyComparison
+public import Preliminaries.CommutativeAlgebra.CohomologyPresheaf.SiteSectionsComparison
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.DerivedCategory.SheafSectionsRightDerived
+public import Preliminaries.ModulesOnSites.InverseImage.AbelianSheaf
 public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SitesAndSheaves.CoverLifting
+public import Preliminaries.SitesAndSheaves.Pretopology.EquivalenceComparison
+public import Preliminaries.SitesAndSheaves.Pretopology.SmallSubsite
+public import Preliminaries.SitesAndSheaves.Topos.ToposMorphismDefs
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Derived sections on an essentially small site
+# Sheaf cohomology over an object is the right derived functor of the sections
 
-Let `C` be a site with `C : Type u` and `Category.{v} C`. Sheaf cohomology over an object of the
-site is the right derived functor of sections over that object; the identification is
-`DCAG.Cohomology.FreeYonedaUnivLE.cohomologyPresheafObjIsoRightDerivedSections`, which is
-stated with coefficients `AddCommGrpCat.{max u v t}`. The `u` there is not decoration: the
-comparison it is built from, `ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived`,
-takes its corepresentation in the form of an isomorphism onto
-`preadditiveCoyoneda.obj (op X)`, whose values lie in the universe of the *morphisms* of
-`Sheaf J AddCommGrpCat.{z}`, namely `max u z`. Demanding that this agree with the coefficient
-universe `z` forces `u ≤ z`: the coefficients must dominate the objects of the site.
-
-That condition fails exactly where it matters most. The big `τ`-site of schemes over `S` has its
-objects in `Type (u + 1)` and its morphisms in `Type u`, so its natural abelian coefficients are
-`AddCommGrpCat.{u}` and the condition asks for `u + 1 ≤ u`. Such a site is `EssentiallySmall.{u}`
-and is never `Small.{u}` nor a `SmallCategory`, so no hypothesis of smallness recovers it either.
-
-This file removes the condition. The corepresentation is replaced by its degree-zero `Ext` form,
-`Hom(L U, -) ≅ Ext⁰(L U, -)` being an isomorphism of groups across universes rather than an
-isomorphism of functors inside one; `ModuleSheafCohomology.extDeltaFunctor` is already universe
-general, so the Grothendieck universality argument of [Stacks, Tag 010U] goes through with the
-`Ext` universe free of the objects of the site. The coefficient universe becomes `max v t` with
-`t` free, and on a site whose objects and morphisms share a universe nothing changes.
-
-On an essentially small site the hypotheses that remain — enough injectives in the category of
-abelian sheaves, and `Ext`-groups in the morphism universe of the site — hold automatically,
-because abelian sheaves there form a Grothendieck abelian category
-(`DCAG.Cohomology.BiggerSite.isGrothendieckAbelian_sheaf`).
+Let `(C, J)` be a site whose objects may lie in a larger universe than its morphisms, `U` an object
+of `C` and `F` a sheaf of abelian groups. If the category of sheaves of abelian groups has enough
+injectives, then `H^p(U, F)` is the value at `F` of the `p`-th right derived functor of the sections
+over `U`. This holds on every essentially small site.
 
 ## Main definitions
 
-All in the namespace `DCAG.Cohomology.FreeYonedaUnivLE`.
-
-* `extZeroIsoSections`: degree-zero `Ext` out of the free abelian sheaf on `U` is the group of
-  sections over `U`.
-* `cohomologyPresheafObjIsoRightDerivedSectionsOfEnoughInjectives`: `H^p(U, F)` is the `p`-th
-  right derived functor of sections over `U`, with the coefficient universe independent of the
-  objects of the site.
-* `sheafCohomologyIsoRightDerivedSections`,
-  `rightDerivedSheafToPresheafEvaluationIsoSheafCohomology`: the same identification for
-  Mathlib's `CategoryTheory.Sheaf.H'`, in the two spellings of sections over an object.
+* `DCAG.Cohomology.FreeYonedaUnivLE.extZeroIsoSections`: the isomorphism `Ext^0(ℤ[U], -) ≅ Γ(U, -)`.
+* `DCAG.Cohomology.FreeYonedaUnivLE.sheafCohomologyIsoRightDerivedSections`: an isomorphism
+  `H^p(U, F) ≅ R^pΓ(U, F)`.
 
 ## Main results
 
 * `ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived_of_extZeroIso`: a left exact
-  additive functor to abelian groups whose values are the degree-zero `Ext`-groups out of an
-  object `X` has the `Ext`-functors out of `X` as its right derived functors. This is
-  `ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived` with the `Ext` universe no
-  longer tied to the morphisms of the category.
-* `nonempty_extFunctorObj_iso_rightDerived_sections_of_enoughInjectives`: the functor-level
-  comparison on an arbitrary site, with coefficients `AddCommGrpCat.{max v t}`.
-* `hasExt_essentiallySmallSite`, `enoughInjectives_essentiallySmallSite`: the two hypotheses on
-  an essentially small site.
+  functor isomorphic to `Ext^0(X, -)` has the right derived functors `Ext^p(X, -)`.
+* `DCAG.Cohomology.FreeYonedaUnivLE.enoughInjectives_essentiallySmallSite`,
+  `DCAG.Cohomology.FreeYonedaUnivLE.hasExt_essentiallySmallSite`: on an essentially small site there
+  are enough injective sheaves of abelian groups, and the groups `Ext` lie in the universe of the
+  morphisms of the site.
 
 ## Implementation notes
 
-The degree-zero input is an isomorphism `extFunctorObj X 0 ≅ G` rather than an isomorphism onto
-`preadditiveCoyoneda.obj (op X)`; the two are equivalent when the `Ext` universe is the morphism
-universe (`ModuleSheafCohomology.extZeroIsoCoyoneda`) and only the first is statable otherwise.
-Both sides of the comparison are universal `δ`-functors — `extDeltaFunctor (𝟭 A) X` and
-`DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives G` — so
-`CategoryTheory.DeltaFunctor.IsUniversal.isoOfIso` extends the degree-zero identification to all
-degrees. `EnoughInjectives` rather than `HasInjectiveResolutions` is what the universality of the
-two `δ`-functors needs, so the hypothesis is not the same as the one of
-`ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived`, and neither statement follows
-from the other.
-
-`hasExt_essentiallySmallSite` and `enoughInjectives_essentiallySmallSite` are theorems, not
-instances, following Mathlib's policy on `CategoryTheory.HasExt`: a category has in general
-several reasonable `Ext` universes, and two instances would make the universe of `Ext` ambiguous.
-A consumer that needs to write `CategoryTheory.Sheaf.H'` over an essentially small site declares
-them `local instance`, as the final section of this file does.
-
-Only existence is asserted by the `δ`-functor argument, so the definitions below are choices and
-no compatibility in degree zero with the canonical map to the right derived functor is claimed.
-For the degree-zero statement that is canonical, use
-`DCAG.Cohomology.FreeYonedaUnivLE.cohomologyPresheafIsoSections`.
+The isomorphism between `H^p(U, F)` and the right derived functor is chosen: its existence follows
+from the universal property of `δ`-functors.
 
 ## References
 
 * [Stacks Project, Tag 010U](https://stacks.math.columbia.edu/tag/010U)
 * [Stacks Project, Tag 03AY](https://stacks.math.columbia.edu/tag/03AY)
-* [Stacks Project, Tag 09V3](https://stacks.math.columbia.edu/tag/09V3)
 -/
 
 @[expose] public section
@@ -108,25 +78,8 @@ universe w v u
 
 noncomputable section
 
-/-- Postcomposing a degree-zero `Ext`-class with the class of a morphism is, under
-`CategoryTheory.Abelian.Ext.addEquiv₀`, composition of morphisms. -/
-theorem addEquiv₀_comp_mk₀ {A : Type u} [Category.{v} A] [Abelian A] [HasExt.{w} A]
-    {X Y Z : A} (e : Ext X Y 0) (f : Y ⟶ Z) :
-    Ext.addEquiv₀ (e.comp (Ext.mk₀ f) (add_zero 0)) = Ext.addEquiv₀ e ≫ f := by
-  apply Ext.addEquiv₀.symm.injective
-  simp only [AddEquiv.symm_apply_apply, Ext.addEquiv₀_symm_apply, ← Ext.mk₀_comp_mk₀,
-    Ext.mk₀_addEquiv₀_apply]
-
-/-- **The right derived functors of a corepresented left exact functor are the `Ext`-functors
-out of the corepresenting object**, with the `Ext` universe independent of the morphisms of the
-category. For an additive, left exact `G : A ⥤ AddCommGrpCat.{w}` whose values are the
-degree-zero `Ext`-groups out of `X : A`, the `p`-th right derived functor of `G` is
-`Extᵖ(X, -)`.
-
-This is `ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived` with the corepresentation
-read in degree-zero `Ext` instead of in `preadditiveCoyoneda`; both `extDeltaFunctor (𝟭 A) X` and
-the right derived `δ`-functor of `G` are universal, so [Stacks, Tag 010U] extends the degree-zero
-identification to every degree. -/
+/-- Let `G` be an additive left exact functor to abelian groups with `Ext^0(X, -) ≅ G`. Then
+`Ext^n(X, -)` is the `n`-th right derived functor of `G`. -/
 @[sga "3 XXIV 1.13" "more general"]
 theorem nonempty_extFunctorObj_iso_rightDerived_of_extZeroIso
     {A : Type u} [Category.{v} A] [Abelian A] [HasExt.{w} A] [EnoughInjectives A]
@@ -160,107 +113,60 @@ end ModuleSheafCohomology
 
 namespace DCAG.Cohomology.FreeYonedaUnivLE
 
-universe s t v u
+universe s v u
 
 noncomputable section
 
-/-- Sections over an object of the site are additive, at any coefficient universe. -/
-instance additive_sheafSections_obj {D : Type u} [Category.{v} D]
+/-- The functor of sections over an object, on sheaves of abelian groups, is left exact. -/
+@[sga "4 V 2.3.1" "left exactness of Γ(X"]
+instance preservesFiniteLimits_sheafSections_obj {D : Type u} [Category.{v} D]
     (K : GrothendieckTopology D) (U : D) :
-    ((sheafSections K AddCommGrpCat.{s}).obj (op U)).Additive where
-  map_add := by intros; rfl
-
-variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
-  [HasSheafify J AddCommGrpCat.{max v t}]
-  [HasExt.{max v t} (Sheaf J AddCommGrpCat.{max v t})]
-
-/-- **Degree-zero `Ext` out of the free abelian sheaf on `U` is the group of sections over
-`U`**, naturally in the sheaf. This is the corepresentation
-`DCAG.Cohomology.FreeYonedaUnivLE.evaluationRepresentation` read through
-`CategoryTheory.Abelian.Ext.addEquiv₀`, which makes it an identification of functors valued in
-the coefficients rather than in the morphisms of the sheaf category. -/
-def extZeroIsoSections (U : C) :
-    extFunctorObj.{max v t} ((freeYoneda.{t} J).obj U) 0 ≅
-      (sheafSections J AddCommGrpCat.{max v t}).obj (op U) :=
-  NatIso.ofComponents
-    (fun F ↦ (Ext.addEquiv₀.trans (sectionsAddEquiv.{t} U F)).toAddCommGrpIso) (by
-      intro F G f
-      ext e
-      exact (congrArg (sectionsEquiv.{t} U G)
-          (ModuleSheafCohomology.addEquiv₀_comp_mk₀ e f)).trans
-        (sectionsEquiv_naturality.{t} U _ f))
+    PreservesFiniteLimits ((sheafSections K AddCommGrpCat.{s}).obj (op U)) :=
+  preservesFiniteLimits_of_natIso (sheafSectionsNatIsoEvaluation K AddCommGrpCat.{s}).symm
 
 section EnoughInjectives
 
-variable [EnoughInjectives (Sheaf J AddCommGrpCat.{max v t})]
-
-/-- **The `Ext`-functors out of the free abelian sheaf on `U` are the right derived functors of
-sections over `U`**, at any coefficient universe dominating the morphisms of the site. This is
-`DCAG.Cohomology.FreeYonedaUnivLE.nonempty_extFunctorObj_iso_rightDerived_sections` without the
-requirement that the coefficients also dominate the objects of the site. -/
-@[sga "4 V 2.1.2" "Ext^q(A_X, special case"]
-theorem nonempty_extFunctorObj_iso_rightDerived_sections_of_enoughInjectives (U : C) (p : ℕ) :
-    Nonempty (extFunctorObj.{max v t} ((freeYoneda.{t} J).obj U) p ≅
-      ((sheafSections J AddCommGrpCat.{max v t}).obj (op U)).rightDerived p) :=
-  ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived_of_extZeroIso
-    ((sheafSections J AddCommGrpCat.{max v t}).obj (op U)) _ (extZeroIsoSections.{t} J U) p
-
-/-- **Sheaf cohomology over an object of the site is right-derived sections**, at any coefficient
-universe dominating the morphisms of the site.
-
-This is a choice: see `nonempty_extFunctorObj_iso_rightDerived_sections_of_enoughInjectives`. -/
-@[sga "4 V 2.1.2" "Ext^q(A_X"]
-def cohomologyPresheafObjIsoRightDerivedSectionsOfEnoughInjectives
-    (F : Sheaf J AddCommGrpCat.{max v t}) (p : ℕ) (U : C) :
-    (cohomologyPresheaf.{max v t, t} F p).obj (op U) ≅
-      (((sheafSections J AddCommGrpCat.{max v t}).obj (op U)).rightDerived p).obj F :=
-  (nonempty_extFunctorObj_iso_rightDerived_sections_of_enoughInjectives.{t} J U p).some.app F
-
-end EnoughInjectives
-
-section Pinned
-
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{v}] [HasExt.{v} (Sheaf J AddCommGrpCat.{v})]
-  [EnoughInjectives (Sheaf J AddCommGrpCat.{v})]
 
-/-- **Mathlib's sheaf cohomology over an object of the site is right-derived sections.** For an
-abelian sheaf `F` with coefficients in the morphism universe of the site,
-`CategoryTheory.Sheaf.H' F p T` is the `p`-th right derived functor of sections over `T`,
-evaluated at `F`.
+/-- The isomorphism `Ext^0(ℤ[U], -) ≅ Γ(U, -)` of functors on sheaves of abelian groups. -/
+def extZeroIsoSections (U : C) :
+    extFunctorObj.{v} ((FreeYoneda.freeYoneda J).obj U) 0 ≅
+      (sheafSections J AddCommGrpCat.{v}).obj (op U) :=
+  NatIso.ofComponents (fun F ↦ (FreeYoneda.extSectionsAddEquiv U F).toAddCommGrpIso) (by
+    intro F G f
+    ext e
+    exact (congrArg (FreeYoneda.sectionsEquiv U G)
+      (ModuleSheafCohomology.addEquiv₀_comp_mk₀ e f)).trans
+        (FreeYoneda.sectionsEquiv_naturality U _ f))
 
-This is `DCAG.Cohomology.SiteSections.cohomologyIsoRightDerivedSections` with `[SmallCategory C]`
-replaced by the two hypotheses that a site whose objects live above its morphisms can still
-satisfy; `freeYonedaIso` identifies the free abelian sheaf built on `uliftYoneda` with the one
-built on `yoneda`.
-
-This is a choice: see `nonempty_extFunctorObj_iso_rightDerived_sections_of_enoughInjectives`. -/
+/-- An isomorphism between the cohomology `H^p(T, F)` of a sheaf of abelian groups over an object
+`T` and the value at `F` of the `p`-th right derived functor of the sections over `T`. -/
 @[sga "4 V 2.1.2" "H^q(X"]
-def sheafCohomologyIsoRightDerivedSections (F : Sheaf J AddCommGrpCat.{v}) (p : ℕ) (T : C) :
+def sheafCohomologyIsoRightDerivedSections [EnoughInjectives (Sheaf J AddCommGrpCat.{v})]
+    (F : Sheaf J AddCommGrpCat.{v}) (p : ℕ) (T : C) :
     Sheaf.H' F p T ≅
       (((sheafSections J AddCommGrpCat.{v}).obj (op T)).rightDerived p).obj F :=
-  (cohomologyPresheafObjIsoPinned.{v} J F p T).symm ≪≫
-    cohomologyPresheafObjIsoRightDerivedSectionsOfEnoughInjectives.{v} J F p T
+  (ModuleSheafCohomology.nonempty_extFunctorObj_iso_rightDerived_of_extZeroIso _ _
+    (extZeroIsoSections J T) p).some.app F
 
-end Pinned
+end EnoughInjectives
 
 section EssentiallySmall
 
 variable {C : Type u} [Category.{v} C] [EssentiallySmall.{v} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{v}]
 
-/-- **Abelian sheaves on an essentially small site have enough injectives**, with coefficients in
-the morphism universe of the site: they form a Grothendieck abelian category. -/
+/-- The category of sheaves of abelian groups on an essentially small site has enough injectives. -/
 theorem enoughInjectives_essentiallySmallSite :
     EnoughInjectives (Sheaf J AddCommGrpCat.{v}) :=
-  have := DCAG.Cohomology.BiggerSite.isGrothendieckAbelian_sheaf.{v} J
+  have := Sheaf.isGrothendieckAbelian_of_essentiallySmall.{v} J AddCommGrpCat.{v}
   inferInstance
 
-/-- **`Ext`-groups of abelian sheaves on an essentially small site lie in the morphism universe
-of the site**, which is one universe below the morphisms of the sheaf category when the objects
-of the site do not. -/
+/-- The groups `Ext` of sheaves of abelian groups on an essentially small site lie in the universe
+of the morphisms of the site. -/
 theorem hasExt_essentiallySmallSite : HasExt.{v} (Sheaf J AddCommGrpCat.{v}) :=
-  have := DCAG.Cohomology.BiggerSite.isGrothendieckAbelian_sheaf.{v} J
+  have := Sheaf.isGrothendieckAbelian_of_essentiallySmall.{v} J AddCommGrpCat.{v}
   inferInstance
 
 end EssentiallySmall

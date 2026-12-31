@@ -2,36 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/TensorProduct/PushoutAction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.IsTensorProduct
 
 /-!
-# Modules over a pushout of rings as modules with a commuting action
+# Modules over a pushout of rings
 
-Let `T = S ⊗_A R` be a pushout of commutative rings and let `M` be an `S`-module together with
-a ring map `ρ : R → End_S(M)` which on `A` is the action of `A` through `S`.  The two actions of
-`S` and of `R` on `M` commute, so `M` is a `T`-module, and `M` is recovered from its base change
-`T ⊗_S M` as the quotient by the relations
-
-`t ⊗ ρ(r) m = (r t) ⊗ m`, for `r ∈ R`.
+Let `T = S ⊗_A R`, and let `M` be an `S`-module with a ring map `ρ : R → End_S(M)` that is on `A`
+the given action. Then `M` is a `T`-module, the quotient of `T ⊗_S M` by the relations
+`t ⊗ ρ(r) m = (r t) ⊗ m`.
 
 ## Main definitions
 
-* `Algebra.IsPushout.actionHom`: the action `T → End_S(M)` assembled from the actions of `S`
-  and `R`.
-* `Algebra.IsPushout.actionLift`: the action map `T ⊗_S M → M`, `t ⊗ m ↦ t • m`.
-* `Algebra.IsPushout.relationMap`: for `r ∈ R`, the `T`-linear endomorphism
-  `t ⊗ m ↦ t ⊗ ρ(r) m - (r t) ⊗ m` of `T ⊗_S M`, whose ranges are the relations.
+* `Algebra.IsPushout.actionHom`: the action `T → End_S(M)`.
+* `Algebra.IsPushout.actionLift`: the map `T ⊗_S M → M`, `t ⊗ m ↦ t • m`.
+* `Algebra.IsPushout.relationMap`: for `r ∈ R`, the endomorphism `t ⊗ m ↦ t ⊗ ρ(r) m - (r t) ⊗ m`.
 
 ## Main results
 
-* `Algebra.IsPushout.actionLift_tmul_one`: `actionLift (1 ⊗ m) = m`.
-* `Algebra.IsPushout.actionLift_relationMap`: the action map kills every relation.
-* `Algebra.IsPushout.sub_tmul_actionLift_mem`: every element `z` of `T ⊗_S M` differs from
-  `1 ⊗ actionLift z` by a sum of relations.
+* `Algebra.IsPushout.actionLift_tmul_one`, `Algebra.IsPushout.actionLift_relationMap`: `1 ⊗ m ↦ m`,
+  and the relations map to `0`.
+* `Algebra.IsPushout.sub_tmul_actionLift_mem`: `z - 1 ⊗ actionLift z` is a sum of relations.
 -/
 
 @[expose] public noncomputable section
@@ -49,7 +43,7 @@ variable {A S R T : Type*} [CommRing A] [CommRing S] [CommRing R] [CommRing T]
 
 /-- The `A`-algebra structure on `End_S(M)` through `S`. -/
 @[reducible] def endAlgebra : Algebra A (Module.End S M) :=
-  ((algebraMap S (Module.End S M)).comp (algebraMap A S)).toAlgebra' fun a f => by
+  ((algebraMap S (Module.End S M)).comp (algebraMap A S)).toAlgebra' fun a f ↦ by
     ext m
     exact (f.map_smul (algebraMap A S a) m).symm
 
@@ -58,7 +52,7 @@ def leftActionAlgHom :
     letI := endAlgebra (A := A) (S := S) (M := M)
     S →ₐ[A] Module.End S M :=
   letI := endAlgebra (A := A) (S := S) (M := M)
-  AlgHom.mk (algebraMap S (Module.End S M)) fun _ => rfl
+  AlgHom.mk (algebraMap S (Module.End S M)) fun _ ↦ rfl
 
 include hρ in
 /-- The action `ρ` of `R` on `M`, as a map of `A`-algebras. -/
@@ -66,7 +60,7 @@ def rightActionAlgHom :
     letI := endAlgebra (A := A) (S := S) (M := M)
     R →ₐ[A] Module.End S M :=
   letI := endAlgebra (A := A) (S := S) (M := M)
-  AlgHom.mk ρ fun a => hρ a
+  AlgHom.mk ρ fun a ↦ hρ a
 
 include hρ in
 /-- The action of `T = S ⊗_A R` on `M` assembled from the action of `S` and the commuting action
@@ -74,7 +68,7 @@ include hρ in
 def actionHom : T →+* Module.End S M :=
   letI := endAlgebra (A := A) (S := S) (M := M)
   (Algebra.pushoutDesc T (leftActionAlgHom (A := A)) (rightActionAlgHom ρ hρ)
-    (fun s r => by
+    (fun s r ↦ by
       ext m
       exact ((ρ r).map_smul s m).symm)).toRingHom
 
@@ -110,8 +104,7 @@ theorem actionLift_tmul (t : T) (m : M) : actionLift ρ hρ (t ⊗ₜ m) = actio
 
 /-- The action map sends `1 ⊗ m` to `m`. -/
 theorem actionLift_tmul_one (m : M) : actionLift ρ hρ ((1 : T) ⊗ₜ m) = m := by
-  rw [actionLift_tmul, map_one]
-  rfl
+  simp [actionLift_tmul, map_one]
 
 variable (T) in
 /-- For `r ∈ R`, the `T`-linear endomorphism `t ⊗ m ↦ t ⊗ ρ(r) m - (r t) ⊗ m` of `T ⊗_S M`; its
@@ -124,7 +117,7 @@ theorem relationMap_tmul (r : R) (t : T) (m : M) :
     relationMap T ρ r (t ⊗ₜ m) = t ⊗ₜ ρ r m - (algebraMap R T r * t) ⊗ₜ m := by
   simp [relationMap, LinearMap.baseChange_tmul, _root_.TensorProduct.smul_tmul', Algebra.smul_def]
 
-/-- **The action map kills every relation.** -/
+/-- The action map kills every relation. -/
 theorem actionLift_relationMap (r : R) (z : T ⊗[S] M) :
     actionLift ρ hρ (relationMap T ρ r z) = 0 := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -145,13 +138,13 @@ theorem relationMap_mem_relations (r : R) (z : T ⊗[S] M) :
     relationMap T ρ r z ∈ relations T ρ :=
   Submodule.mem_iSup_of_mem r ⟨z, rfl⟩
 
-/-- **The action map kills the relations.** -/
+/-- The action map kills the relations. -/
 theorem relations_le_ker_actionLift :
     (relations T ρ).restrictScalars S ≤ LinearMap.ker (actionLift ρ hρ) := by
   intro z hz
   change z ∈ relations T ρ at hz
-  refine Submodule.iSup_induction (motive := fun x => x ∈ LinearMap.ker (actionLift ρ hρ))
-    (fun r => LinearMap.range (relationMap T ρ r)) hz ?_ ?_ ?_
+  refine Submodule.iSup_induction (motive := fun x ↦ x ∈ LinearMap.ker (actionLift ρ hρ))
+    (fun r ↦ LinearMap.range (relationMap T ρ r)) hz ?_ ?_ ?_
   · rintro r _ ⟨w, rfl⟩
     exact actionLift_relationMap ρ hρ r w
   · exact (LinearMap.ker (actionLift ρ hρ)).zero_mem
@@ -191,7 +184,7 @@ theorem tmul_sub_one_tmul_mem (t : T) (m : M) :
       _root_.TensorProduct.tmul_add]
     exact add_sub_add_mem (N := (relations T ρ).toAddSubgroup) (hz m) (hw m)
 
-/-- **Every element of `T ⊗_S M` differs from `1 ⊗ (its action)` by a sum of relations.** -/
+/-- Every element of `T ⊗_S M` differs from `1 ⊗ (its action)` by a sum of relations. -/
 theorem sub_tmul_actionLift_mem (z : T ⊗[S] M) :
     z - (1 : T) ⊗ₜ actionLift ρ hρ z ∈ relations T ρ := by
   induction z using _root_.TensorProduct.inductionOn with
@@ -201,5 +194,3 @@ theorem sub_tmul_actionLift_mem (z : T ⊗[S] M) :
     exact add_sub_add_mem (N := (relations T ρ).toAddSubgroup) hz hw
 
 end Algebra.IsPushout
-
-end

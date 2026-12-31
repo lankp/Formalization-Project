@@ -79,8 +79,6 @@ namespace UnitSplitting
 
 variable {X : Scheme.{u}} {F G : X.Modules} {u : F ⟶ G} (S : UnitSplitting u)
 
-/-! ### The quotients `ρ_c` -/
-
 section Quotients
 
 variable {T : Scheme.{u}} {g : T ⟶ X}
@@ -119,8 +117,7 @@ instance isSplitEpi_splitQuotientMap
 def splitQuotient (c : (Scheme.Modules.pullback g).obj G ⟶ Scheme.unitModule T) :
     DCAG.Divisors.InvertibleQuotient T ((Scheme.Modules.pullback g).obj F) where
   L := Scheme.unitModule T
-  invertible := (DCAG.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
-    (DCAG.SheafOfModules.isInvertible_unit _ _)
+  invertible := DCAG.SheafOfModules.isInvertible_unit _ _
   q := S.splitQuotientMap c
   epi := inferInstance
 
@@ -130,8 +127,6 @@ def splitQuotient (c : (Scheme.Modules.pullback g).obj G ⟶ Scheme.unitModule T
   rfl
 
 end Quotients
-
-/-! ### The coordinates of a morphism into the complement -/
 
 section Coordinates
 
@@ -280,8 +275,6 @@ theorem eq_of_splitCoordMap_eq (f₁ f₂ : T ⟶ projectiveBundle X F)
 
 end Coordinates
 
-/-! ### Classifying `ρ_c` -/
-
 section Classifying
 
 variable [F.IsQuasicoherent] [G.IsQuasicoherent] [Epi u] {T : Scheme.{u}}
@@ -332,8 +325,6 @@ theorem splitCoordMap_splitClassifyingMorphism (g : T ⟶ X)
   exact S.splitCoordMap_eq_of_overQuotientMap_comp_eq _ _ _ c α hα
 
 end Classifying
-
-/-! ### Pulling back along a morphism of test schemes -/
 
 section Naturality
 
@@ -412,8 +403,6 @@ theorem splitCoordMap_comp (k : T' ⟶ T) (f : T ⟶ projectiveBundle X F)
     Iso.hom_inv_id_app_assoc, Functor.map_comp]
 
 end Naturality
-
-/-! ### Morphisms out of the pullback of a free module -/
 
 section Vectors
 
@@ -532,8 +521,6 @@ theorem coordVector_injective (g : T ⟶ X) :
 
 end Vectors
 
-/-! ### The coordinate vector of a morphism into the complement -/
-
 section CoordVector
 
 variable [F.IsQuasicoherent] [G.IsQuasicoherent] [Epi u] {ι : Type u}
@@ -590,8 +577,6 @@ theorem splitCoordVector_splitClassifyingMorphism (g : T ⟶ X) (v : ι → Γ(T
     splitCoordMap_splitClassifyingMorphism, coordVector_ofCoordVector]
 
 end CoordVector
-
-/-! ### The complement is an affine space -/
 
 section AffineSpace
 

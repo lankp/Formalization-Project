@@ -114,7 +114,7 @@ theorem fittingIdeal_ideal_eq_minorIdeal_of_unitPairMap [IsAffine X] {F : X.Modu
     (M : Matrix (Fin 2) (Fin 2) Γ(X, ⊤)) (w : unitPairMap M ≫ v = 0)
     (hv : IsColimit (CokernelCofork.ofπ v w)) (n : ℕ) :
     (AlgebraicGeometry.fittingIdeal F n).ideal ⟨⊤, isAffineOpen_top X⟩ =
-      minorIdeal M.transpose (2 - n) :=
+      Matrix.minorIdeal M.transpose (2 - n) :=
   fittingIdeal_ideal_eq_minorIdeal (unitPairMap M) v w (ShortComplex.exact_of_g_is_cokernel _ hv)
     ⟨⊤, isAffineOpen_top X⟩ (unitPairSectionsBasis ⊤) (unitPairSectionsBasis ⊤)
     (Module.Basis.span_eq _) M.transpose (unitPairMap_app_unitPairSectionsBasis M) n

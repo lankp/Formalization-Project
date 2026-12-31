@@ -2,39 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/UpperShriekStructureSheafChartsPredicate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingBaseChange.FibreDualizing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.Basic
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekChartModels
 
 /-!
-# The affine chart description of `f^!E` and of `f^!𝒪_Y`, as predicates
+# Upper shriek on affine opens
 
-For a morphism `f : X ⟶ Y` of `AlgebraicGeometry.FTS S`, a compactification `j` and
-`E ∈ D_QCoh(𝒪_Y)`, the predicate `DCAG.Duality.UpperShriekCharts f j E` is the affine chart
-description of `f^!E` of [Stacks, Tag 0BV2]: over affine opens `U ⊆ f⁻¹(V)`, every polynomial
-presentation of `Γ(Y, V) → Γ(X, U)` and every model `ω` of `E` on `V`, the restriction of `f^!E` to
-`U` is the associated sheaf of the algebraic upper shriek of `ω`.
+Let `f : X ⟶ Y` be a morphism of schemes separated and of finite type over a Noetherian scheme.  By
+[Stacks, Tag 0BV2], `f^! E` is on affine opens `U ⊆ f⁻¹(V)` given by the upper shriek along `Γ(Y,
+V) → Γ(X, U)` of a complex that gives `E` on `V`.  This file has the statement as a condition, for
+a chosen compactification of `f`.
 
-For a morphism `f : X ⟶ Y` of `AlgebraicGeometry.FTS S` and a compactification `j`, the predicate
-`DCAG.Duality.UpperShriekStructureSheafCharts f j` is the affine chart description of
-`f^!𝒪_Y` of [Stacks, Tag 0BV2]: over every pair of affine opens `U ⊆ f⁻¹(V)` and every polynomial
-presentation of `Γ(Y, V) → Γ(X, U)`, the restriction of `f^!𝒪_Y` to `U` is the associated sheaf of
-the algebraic upper shriek of `Γ(Y, V)`. It is proved in
-`library/DerivedCategoriesInGeometry/Scheme/DualityForSchemes/UpperShriekStructureSheafCharts.lean`
-and consumed, among
-others, by
-`Scheme/DualityForSchemes/GorensteinMorphisms/UpperShriekCriterion.lean`.
+## Main definitions
+
+* `DCAG.Duality.UpperShriekCharts`: the condition for an object `E` of `D_QCoh(𝒪_Y)`.
+* `DCAG.Duality.UpperShriekStructureSheafCharts`: the condition for the structure sheaf.
+
+## References
+
+* [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+-- The locally small derived categories, which are not global instances.
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory
 
@@ -45,10 +43,9 @@ namespace DCAG.Duality
 variable {S : Scheme.{u}} [AlgebraicGeometry.IsNoetherian S] {X Y : AlgebraicGeometry.FTS S}
   (f : X ⟶ Y) (j : AlgebraicGeometry.CompactificationOf (Over.mk f.left))
 
-/-- The affine chart description of `f^!E` over every affine pair, every polynomial presentation
-of the chart ring map and every model of `E`: over affine opens `U ⊆ f⁻¹(V)`, a presentation `p`
-of `Γ(Y, V) → Γ(X, U)` and `ω ∈ D(Γ(Y, V))` with `E|_V ≅ ω~`, the restriction of `f^!E` to `U` is
-the associated sheaf of the algebraic upper shriek `φ^!(ω) = RHom_P(Γ(X, U), ω ⊗_R P)[n]`. -/
+/-- For affine opens `V` of `Y` and `U ⊆ f⁻¹(V)` of `X`, every polynomial presentation of `φ : Γ(Y,
+V) → Γ(X, U)` and every complex `ω` that gives `E` on `V`, the complex `φ^! ω` gives `f^! E` on
+`U`. -/
 abbrev UpperShriekCharts (E : quasiCoherentDerivedCategory Y.left) : Prop :=
   ∀ (V : Y.left.Opens) (hV : IsAffineOpen V) (U : X.left.Opens) (hU : IsAffineOpen U)
     (hUV : U ≤ f.left ⁻¹ᵁ V) (p : Dualizing.PolynomialPresentation (f.left.appLE V U hUV).hom)
@@ -60,10 +57,8 @@ abbrev UpperShriekCharts (E : quasiCoherentDerivedCategory Y.left) : Prop :=
         (tilde.functor Γ(X.left, U) ⋙ Scheme.Modules.restrictFunctor hU.isoSpec.hom) _ _ _ |>.obj
           (p.upperShriekFunctor.{u, u}.obj ω))
 
-/-- The affine chart description of `f^!𝒪_Y` over every affine pair and every polynomial
-presentation of the chart ring map: over affine opens `U ⊆ f⁻¹(V)` and a presentation `p` of
-`Γ(Y, V) → Γ(X, U)`, the restriction of `f^!𝒪_Y` to `U` is the associated sheaf of the algebraic
-upper shriek along `p` of `Γ(Y, V)`. -/
+/-- For affine opens `V` of `Y` and `U ⊆ f⁻¹(V)` of `X`, and every polynomial presentation of `φ :
+Γ(Y, V) → Γ(X, U)`, the complex `φ^! Γ(Y, V)` gives `f^! 𝒪_Y` on `U`. -/
 abbrev UpperShriekStructureSheafCharts : Prop :=
   ∀ (V : Y.left.Opens) (_ : IsAffineOpen V) (U : X.left.Opens) (hU : IsAffineOpen U)
     (hUV : U ≤ f.left ⁻¹ᵁ V) (p : Dualizing.PolynomialPresentation (f.left.appLE V U hUV).hom),

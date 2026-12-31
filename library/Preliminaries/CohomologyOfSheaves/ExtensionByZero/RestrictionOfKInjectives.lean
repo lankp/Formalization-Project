@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/ExtensionByZero/RestrictionOfKInjectives.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Stalk
+public import Preliminaries.Tags.StacksAttribute
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughInjectives
+public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
+public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
 public import Preliminaries.SheavesOnSpaces.OpenImmersion.ModuleExtensionByZeroExact
+import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+import Preliminaries.HomologicalAlgebra.Preadditive.Injective.Adjunction
 import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Restriction of K-injective complexes to an open subspace
 
-Let `X` be a topological space, `O` a sheaf of rings on `X` and `U ⊆ X` an open subset, with
-`j_! ⊣ j^*` the extension-by-zero/restriction adjunction of `ExtensionByZeroModules` between
-sheaves of `O|_U`-modules on `U` and sheaves of `O`-modules on `X`. The restriction `j^* I` of
-a K-injective complex `I` of `O`-modules is again K-injective ([Stacks, Tag 08BS]), and the
-restriction of an injective `O`-module is injective.
-
-Both follow from `j_!` being exact: the right adjoint of an exact functor carries K-injective
-complexes to K-injective complexes ([Stacks, Tag 08BJ]), and injective objects to injective
-objects.
+Let `X` be a topological space, `O` a sheaf of rings on `X` and `U ⊆ X` an open subset. Restriction
+to `U` is right adjoint to the exact functor `j_!`, so it carries K-injective complexes of
+`O`-modules to K-injective complexes ([Stacks, Tag 08BS]) and injective `O`-modules to injective
+ones.
 
 ## Main results
 
@@ -33,12 +31,6 @@ objects.
   K-injective complexes of sheaves of modules.
 * `ExtensionByZeroModules.preservesInjectiveObjects_jStar`: restriction to an open subspace
   preserves injective objects.
-
-## Implementation notes
-
-The sheaf of rings is only required to be `RingCat`-valued. Restriction is
-`ExtensionByZeroModules.jStar`, whose target is the category of modules over the restricted sheaf
-of rings `ExtensionByZeroModules.resRing U O`.
 
 ## References
 
@@ -66,7 +58,7 @@ instance isKInjective_jStar
   CochainComplex.isKInjective_mapHomologicalComplex_of_exact
     (jStar U O) (jShriek U O) (jShriekAdjunction U O) I
 
-/-- **Restriction to an open subspace preserves injective objects.** -/
+/-- Restriction to an open subspace preserves injective objects. -/
 instance preservesInjectiveObjects_jStar : (jStar U O).PreservesInjectiveObjects :=
   preservesInjectiveObjects_of_isExact _ (jShriek U O) (jShriekAdjunction U O)
     ⟨jShriek_preservesFiniteLimits U O, inferInstance⟩

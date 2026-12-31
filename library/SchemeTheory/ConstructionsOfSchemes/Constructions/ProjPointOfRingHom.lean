@@ -2,40 +2,56 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjPointOfRingHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.Birational.Dominant
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Basic
 public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.ToProjectiveLine
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.Topology.Specialization.Lifting
+public import SchemeTheory.ChowHomologyAndChernClasses.DominantMorphisms
+public import SchemeTheory.MorphismsOfSchemes.Closure.ImmersionImage
+public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
+public import SchemeTheory.PropertiesOfSchemes.Ample.Defs
+public import SchemeTheory.PropertiesOfSchemes.Normal
+public import SchemeTheory.Schemes.Glueing.ProjectiveLine
+public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
+public import SchemeTheory.Varieties.AmpleDimensionOne.Basic
+public import SchemeTheory.Varieties.CurveLocalRing.Basic
+public import SchemeTheory.Varieties.NoetherianDimensionOne.GloballyGenerated
 
 /-!
-# Points of `Proj` with values in a ring, from ring homomorphisms
+# Points of `Proj` with values in a ring
 
-Let `A` be a graded ring and `φ : A →+* B` a ring homomorphism sending a homogeneous element `t`
-of positive degree to a unit. Then `φ` determines a `B`-valued point `Spec B ⟶ Proj A`, through
-the standard chart `D₊(t) = Spec A_{(t)}`: the induced map `A_{(t)} → B` sends `a / tⁿ` to
-`φ(a) φ(t)⁻ⁿ`.
+Let `A` be a graded ring, `φ : A →+* B` a ring map and `t` a homogeneous element of positive
+degree with `φ t` a unit.  Then `φ` induces `A_{(t)} → B`, `a / tⁿ ↦ φ(a) φ(t)⁻ⁿ`, and hence a
+morphism `Spec B ⟶ Proj A` through the chart `D₊(t) = Spec A_{(t)}`.
 
 ## Main definitions
 
 * `DCAG.ProjPoint.awayEval`: the map `A_{(t)} → B` induced by `φ`.
-* `DCAG.ProjPoint.point`: the resulting morphism `Spec B ⟶ Proj A`.
+* `DCAG.ProjPoint.point`: the morphism `Spec B ⟶ Proj A`.
 * `DCAG.ProjPoint.glue`: the morphism out of `Proj A` glued from compatible morphisms out of
-  the standard charts of a cover.
+  standard charts.
 
 ## Main results
 
-* `DCAG.ProjPoint.point_indep`: the point does not depend on the chart `t`.
+* `DCAG.ProjPoint.point_indep`: the point does not depend on `t`.
 * `DCAG.ProjPoint.SpecMap_comp_point`: points are natural in `B`.
-* `DCAG.ProjPoint.point_comp_toSpecZero`: the composite with `Proj A ⟶ Spec A₀` is `φ`
-  restricted to `A₀`.
-* `DCAG.ProjPoint.point_eq_of_scale`: rescaling `φ` in degree `n` by the `n`-th power of a unit
-  does not change the point.
-* `DCAG.ProjPoint.hom_ext_of_point`: two morphisms out of `Proj A` agree if they agree on a
-  point whose maps on the degree-zero localizations of a cover are injective into a domain, for
-  instance the generic point `A → Frac A` of a graded domain.
-* `DCAG.ProjPoint.point_comp_glue`: a point on a chart, followed by a glued morphism.
+* `DCAG.ProjPoint.point_comp_toSpecZero`: the composite with `Proj A ⟶ Spec A₀` is given by `φ` on
+  `A₀`.
+* `DCAG.ProjPoint.point_eq_of_scale`: the point does not change if `φ` is multiplied in degree `n`
+  by the `n`-th power of a unit.
+* `DCAG.ProjPoint.hom_ext_of_point`: morphisms out of `Proj A` are equal if they agree on a point
+  that is generic on the charts.
+* `DCAG.ProjPoint.point_comp_glue`: the composite of a point with a glued morphism.
+
+## References
+
+* [Stacks Project, Tag 01M3](https://stacks.math.columbia.edu/tag/01M3)
 -/
 
 @[expose] public noncomputable section
@@ -49,20 +65,19 @@ namespace DCAG.ProjPoint
 variable {A σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A] (𝒜 : ℕ → σ)
   [GradedRing 𝒜] {B : Type u} [CommRing B]
 
-/-- The inverse of the `n`-th power of a unit is characterized by its product with that power. -/
-theorem eq_val_inv_pow_of_mul_eq_one {C : Type u} [CommRing C] (v : Cˣ) (n : ℕ) {y : C}
+/-- An element `y` with `y * vⁿ = 1` is `v⁻¹ ^ n`. -/
+private theorem eq_val_inv_pow_of_mul_eq_one {C : Type u} [CommRing C] (v : Cˣ) (n : ℕ) {y : C}
     (h : y * (v : C) ^ n = 1) : y = ↑(v⁻¹ ^ n) := by
   rw [← Units.val_pow_eq_pow_val, mul_comm] at h
   rw [inv_pow]
   exact Units.eq_inv_of_mul_eq_one_left h
 
-/-- The inverse of the `n`-th power of a unit, times that power, is one. -/
-theorem val_inv_pow_mul_pow {C : Type u} [CommRing C] {x : C} (hx : IsUnit x) (n : ℕ) :
+/-- For a unit `x`, `x⁻¹ ^ n * x ^ n = 1`. -/
+private theorem val_inv_pow_mul_pow {C : Type u} [CommRing C] {x : C} (hx : IsUnit x) (n : ℕ) :
     (↑(hx.unit⁻¹ ^ n) : C) * x ^ n = 1 := by
   rw [show x ^ n = ↑(hx.unit ^ n) by simp, ← Units.val_mul, inv_pow, inv_mul_cancel, Units.val_one]
 
-/-- The ring homomorphism `A_{(t)} → B` induced by a ring homomorphism `φ : A →+* B` sending `t`
-to a unit. -/
+/-- The ring map `A_{(t)} → B` induced by a ring map `φ : A →+* B` with `φ t` a unit. -/
 def awayEval (φ : A →+* B) (t : A) (hu : IsUnit (φ t)) : Away 𝒜 t →+* B :=
   (IsLocalization.Away.lift t hu).comp (algebraMap (Away 𝒜 t) (Localization.Away t))
 
@@ -76,34 +91,33 @@ theorem awayEval_mk (φ : A →+* B) {t : A} (hu : IsUnit (φ t)) {d : ℕ} (htd
   change φ a = φ (t ^ n) * (φ a * ↑(hu.unit⁻¹ ^ n))
   rw [map_pow, mul_left_comm, mul_comm (φ t ^ n), val_inv_pow_mul_pow, mul_one]
 
-/-- The `B`-valued point of `Proj A` determined by `φ : A →+* B`, read on the chart `D₊(t)`. -/
+/-- The morphism `Spec B ⟶ Proj A` determined by `φ : A →+* B` through the chart `D₊(t)`. -/
 def point (φ : A →+* B) (t : A) {d : ℕ} (htd : t ∈ 𝒜 d) (hd : 0 < d) (hu : IsUnit (φ t)) :
     Spec (.of B) ⟶ Proj 𝒜 :=
   Spec.map (CommRingCat.ofHom (awayEval 𝒜 φ t hu)) ≫ Proj.awayι 𝒜 t htd hd
 
-/-- The point does not depend on how the chart element is written. -/
+/-- Equal elements `t` give equal points. -/
 theorem point_congr (φ : A →+* B) {t t' : A} (h : t = t') {d : ℕ} (htd : t ∈ 𝒜 d)
     (htd' : t' ∈ 𝒜 d) (hd : 0 < d) (hu : IsUnit (φ t)) (hu' : IsUnit (φ t')) :
     point 𝒜 φ t htd hd hu = point 𝒜 φ t' htd' hd hu' := by
   subst h
   rfl
 
-/-- Equal ring homomorphisms give equal points. -/
+/-- Equal ring maps give equal points. -/
 theorem point_congr_ringHom {φ φ' : A →+* B} (h : φ = φ') (t : A) {d : ℕ} (htd : t ∈ 𝒜 d)
     (hd : 0 < d) (hu : IsUnit (φ t)) (hu' : IsUnit (φ' t)) :
     point 𝒜 φ t htd hd hu = point 𝒜 φ' t htd hd hu' := by
   subst h
   rfl
 
-/-- The point does not depend on the degree in which the chart element is recorded. -/
-theorem point_congr_deg (φ : A →+* B) {t : A} {d d' : ℕ} (h : d = d') (htd : t ∈ 𝒜 d)
+/-- The point does not depend on the degree named for `t`. -/
+private theorem point_congr_deg (φ : A →+* B) {t : A} {d d' : ℕ} (h : d = d') (htd : t ∈ 𝒜 d)
     (htd' : t ∈ 𝒜 d') (hd : 0 < d) (hd' : 0 < d') (hu : IsUnit (φ t)) :
     point 𝒜 φ t htd hd hu = point 𝒜 φ t htd' hd' hu := by
   subst h
   rfl
 
-/-- Passing from the chart `D₊(t)` to the smaller chart `D₊(t t')` is compatible with the maps
-induced by `φ`. -/
+/-- The map `A_{(t)} → A_{(t t')}` is compatible with the maps to `B` induced by `φ`. -/
 theorem awayEval_comp_awayMap (φ : A →+* B) {t t' : A} {d d' : ℕ} (htd : t ∈ 𝒜 d)
     (htd' : t' ∈ 𝒜 d') (hu : IsUnit (φ t)) (hux : IsUnit (φ (t * t'))) :
     (awayEval 𝒜 φ (t * t') hux).comp (awayMap 𝒜 htd' (x := t * t') rfl) =
@@ -119,18 +133,17 @@ theorem awayEval_comp_awayMap (φ : A →+* B) {t t' : A} {d d' : ℕ} (htd : t 
   rw [IsUnit.unit_spec]
   linear_combination h1
 
-/-- The point read on `D₊(t)` is the point read on `D₊(t t')`. -/
+/-- The points through `D₊(t)` and through `D₊(t t')` are equal. -/
 theorem point_eq_point_mul (φ : A →+* B) {t t' : A} {d d' : ℕ} (htd : t ∈ 𝒜 d)
     (htd' : t' ∈ 𝒜 d') (hd : 0 < d) (hu : IsUnit (φ t)) (hu' : IsUnit (φ t')) :
     point 𝒜 φ t htd hd hu =
       point 𝒜 φ (t * t') (SetLike.mul_mem_graded htd htd') (hd.trans_le (d.le_add_right d'))
         (by rw [map_mul]; exact hu.mul hu') := by
   have hux : IsUnit (φ (t * t')) := by simpa only [map_mul] using hu.mul hu'
-  unfold point
-  rw [← awayEval_comp_awayMap 𝒜 φ htd htd' hu hux, CommRingCat.ofHom_comp,
+  rw [point, point, ← awayEval_comp_awayMap 𝒜 φ htd htd' hu hux, CommRingCat.ofHom_comp,
     Spec.map_comp, Category.assoc, Proj.SpecMap_awayMap_awayι]
 
-/-- **The point does not depend on the chart.** -/
+/-- The point does not depend on the chart. -/
 theorem point_indep (φ : A →+* B) {t t' : A} {d d' : ℕ} (htd : t ∈ 𝒜 d) (htd' : t' ∈ 𝒜 d')
     (hd : 0 < d) (hd' : 0 < d') (hu : IsUnit (φ t)) (hu' : IsUnit (φ t')) :
     point 𝒜 φ t htd hd hu = point 𝒜 φ t' htd' hd' hu' := by
@@ -141,7 +154,7 @@ theorem point_indep (φ : A →+* B) {t t' : A} {d d' : ℕ} (htd : t ∈ 𝒜 d
     (by rw [mul_comm]; exact hux)]
   exact point_congr_deg 𝒜 φ (add_comm d d') _ _ _ _ _
 
-/-- **Points are natural in the ring of values.** -/
+/-- Points are natural in the ring of values. -/
 theorem SpecMap_comp_point {C : Type u} [CommRing C] (g : B →+* C) (φ : A →+* B) (t : A)
     {d : ℕ} (htd : t ∈ 𝒜 d) (hd : 0 < d) (hu : IsUnit (φ t)) :
     Spec.map (CommRingCat.ofHom g) ≫ point 𝒜 φ t htd hd hu =
@@ -154,11 +167,10 @@ theorem SpecMap_comp_point {C : Type u} [CommRing C] (g : B →+* C) (φ : A →
     refine eq_val_inv_pow_of_mul_eq_one _ n ?_
     rw [IsUnit.unit_spec, RingHom.comp_apply, ← map_pow, ← map_mul, val_inv_pow_mul_pow,
       map_one]
-  unfold point
-  rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, key]
+  rw [point, point, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp, key]
 
-/-- The map on degree-zero localizations induced by a graded ring homomorphism `f` is
-compatible with the maps induced by `φ` and by `φ ∘ f`. -/
+/-- For a graded ring map `f`, the map `A_{(s)} → A'_{(f s)}` is compatible with the maps to `B`
+induced by `φ ∘ f` and by `φ`. -/
 theorem awayEval_comp_awayMapOfGraded {A' τ : Type u} [CommRing A'] [SetLike τ A']
     [AddSubgroupClass τ A'] {ℬ : ℕ → τ} [GradedRing ℬ] (f : 𝒜 →+*ᵍ ℬ)
     (φ : A' →+* B) {s : A} {d : ℕ} (hs : s ∈ 𝒜 d) (hu : IsUnit (φ (f s))) :
@@ -166,11 +178,10 @@ theorem awayEval_comp_awayMapOfGraded {A' τ : Type u} [CommRing A'] [SetLike τ
       awayEval 𝒜 (φ.comp (f : A →+* A')) s hu := by
   ext x
   obtain ⟨n, a, ha, rfl⟩ := Away.mk_surjective 𝒜 hs x
-  rw [RingHom.comp_apply, Away.map_mk, awayEval_mk,
-    awayEval_mk 𝒜 (φ.comp (f : A →+* A')) (t := s) hu hs]
-  rfl
+  rw [RingHom.comp_apply, Away.map_mk, awayEval_mk]
+  exact (awayEval_mk 𝒜 (φ.comp (f : A →+* A')) hu hs n a ha).symm
 
-/-- `awayEval` on the degree-zero elements is `φ`. -/
+/-- The map `awayEval` is `φ` on elements of degree zero. -/
 theorem awayEval_fromZeroRingHom (φ : A →+* B) (t : A) {d : ℕ} (htd : t ∈ 𝒜 d)
     (hu : IsUnit (φ t)) (a : 𝒜 0) :
     awayEval 𝒜 φ t hu (fromZeroRingHom 𝒜 (Submonoid.powers t) a) = φ (a : A) := by
@@ -184,20 +195,18 @@ theorem awayEval_fromZeroRingHom (φ : A →+* B) (t : A) {d : ℕ} (htd : t ∈
     simp
   rw [this, awayEval_mk, pow_zero, Units.val_one, mul_one]
 
-/-- The composite of a point with the morphism `Proj A ⟶ Spec A₀` is `φ` restricted to `A₀`. -/
+/-- The composite of a point with `Proj A ⟶ Spec A₀` is given by `φ` on `A₀`. -/
 theorem point_comp_toSpecZero (φ : A →+* B) (t : A) {d : ℕ} (htd : t ∈ 𝒜 d) (hd : 0 < d)
     (hu : IsUnit (φ t)) :
     point 𝒜 φ t htd hd hu ≫ Proj.toSpecZero 𝒜 =
       Spec.map (CommRingCat.ofHom (φ.comp (algebraMap (𝒜 0) A))) := by
   have key : (awayEval 𝒜 φ t hu).comp (fromZeroRingHom 𝒜 (Submonoid.powers t)) =
-      φ.comp (algebraMap (𝒜 0) A) := by
-    ext a
-    rw [RingHom.comp_apply, awayEval_fromZeroRingHom 𝒜 φ t htd hu]
-    rfl
-  unfold point
-  rw [Category.assoc, Proj.awayι_toSpecZero, ← Spec.map_comp, ← CommRingCat.ofHom_comp, key]
+      φ.comp (algebraMap (𝒜 0) A) :=
+    RingHom.ext (awayEval_fromZeroRingHom 𝒜 φ t htd hu)
+  rw [point, Category.assoc, Proj.awayι_toSpecZero, ← Spec.map_comp, ← CommRingCat.ofHom_comp, key]
 
-/-- The value in the localization of a fraction transported to a smaller chart. -/
+/-- The image of `a / fⁿ` under `A_{(f)} → A_{(x)}`, `x = f g`, is `a wⁿ` in `A_x`, for `w` the
+inverse of `f`. -/
 theorem val_awayMap_mk {f g x : A} {d m' : ℕ} (hf : f ∈ 𝒜 d) (hg : g ∈ 𝒜 m') (hx : x = f * g)
     (n : ℕ) (a : A) (ha : a ∈ 𝒜 (n • d)) (w : Localization.Away x)
     (hw : algebraMap A (Localization.Away x) f * w = 1) :
@@ -205,8 +214,7 @@ theorem val_awayMap_mk {f g x : A} {d m' : ℕ} (hf : f ∈ 𝒜 d) (hg : g ∈ 
   rw [val_awayMap]
   exact Localization.awayLift_mk _ _ _ _ hw n
 
-/-- **Rescaling.** If `φ' = λⁿ φ` on the degree-`n` part of `A` for a unit `λ`, then `φ` and `φ'`
-determine the same point. -/
+/-- If `φ' = μⁿ φ` in degree `n` for a unit `μ`, then `φ` and `φ'` determine the same point. -/
 theorem point_eq_of_scale {φ φ' : A →+* B} (μ : Bˣ)
     (hφ : ∀ (n : ℕ) (a : A), a ∈ 𝒜 n → φ' a = (μ : B) ^ n * φ a) (t : A) {d : ℕ}
     (htd : t ∈ 𝒜 d) (hd : 0 < d) (hu : IsUnit (φ t)) (hu' : IsUnit (φ' t)) :
@@ -222,11 +230,10 @@ theorem point_eq_of_scale {φ φ' : A →+* B} (μ : Bˣ)
       eq_val_inv_pow_of_mul_eq_one hu.unit n (by rw [IsUnit.unit_spec]; linear_combination h1)
     rw [← h2]
     ring
-  unfold point
-  rw [key]
+  rw [point, point, key]
 
-/-- `awayEval` of the map to the fraction field of a graded domain is injective. -/
-theorem injective_awayEval_algebraMap [IsDomain A] (t : A)
+/-- The map from `A_{(t)}` to the total ring of fractions of `A` is injective. -/
+theorem injective_awayEval_algebraMap (t : A)
     (hu : IsUnit (algebraMap A (FractionRing A) t)) :
     Function.Injective (awayEval 𝒜 (algebraMap A (FractionRing A)) t hu) := by
   rw [injective_iff_map_eq_zero]
@@ -240,10 +247,10 @@ theorem injective_awayEval_algebraMap [IsDomain A] (t : A)
   rw [(IsFractionRing.injective A (FractionRing A)) (hx'.trans (map_zero _).symm)]
   exact IsLocalization.mk'_zero s
 
-/-- **Morphisms out of `Proj A` are determined on a suitable point.** Let `φ : A →+* L` be a ring
-homomorphism to a domain sending each element `t i` of a family spanning the irrelevant ideal to a
-unit, with injective maps `A_{(t i)} → L`. Two morphisms `Proj A ⟶ Z` over a separated `Z ⟶ S`
-that agree on the points determined by `φ` on all the charts `D₊(t i)` are equal. -/
+/-- Let `φ : A →+* L` be a ring map to a domain that sends each `t i` of a family spanning the
+irrelevant ideal to a unit, with `A_{(t i)} → L` injective.  Two morphisms `Proj A ⟶ Z` over a
+separated `Z ⟶ S` are equal if they agree on the points determined by `φ` through all charts
+`D₊(t i)`. -/
 theorem hom_ext_of_point {Z S : Scheme.{u}} (s : Z ⟶ S) [IsSeparated s]
     {f g : Proj 𝒜 ⟶ Z} (hfg : f ≫ s = g ≫ s) {ι : Type*} (t : ι → A) {m : ι → ℕ}
     (ht : ∀ i, t i ∈ 𝒜 (m i)) (hm : ∀ i, 0 < m i)
@@ -253,7 +260,7 @@ theorem hom_ext_of_point {Z S : Scheme.{u}} (s : Z ⟶ S) [IsSeparated s]
     (h : ∀ i, point 𝒜 φ (t i) (ht i) (hm i) (hu i) ≫ f = point 𝒜 φ (t i) (ht i) (hm i) (hu i) ≫ g) :
     f = g := by
   refine (Proj.affineOpenCoverOfIrrelevantLESpan 𝒜 t ht hm hspan).openCover.hom_ext _ _
-    (fun (i : ι) => ?_)
+    (fun (i : ι) ↦ ?_)
   change Proj.awayι 𝒜 (t i) (ht i) (hm i) ≫ f = Proj.awayι 𝒜 (t i) (ht i) (hm i) ≫ g
   have : IsDomain (Away 𝒜 (t i)) := (hinj i).isDomain _
   have : IsDominant (Spec.map (CommRingCat.ofHom (awayEval 𝒜 φ (t i) (hu i)))) :=
@@ -271,12 +278,11 @@ variable {Z : Scheme.{u}} {ι : Type*} (t : ι → A) {m : ι → ℕ} (ht : ∀
   (hc : ∀ i j, Spec.map (CommRingCat.ofHom (awayMap 𝒜 (ht j) (rfl : t i * t j = t i * t j))) ≫
       c i = Spec.map (CommRingCat.ofHom (awayMap 𝒜 (ht i) (mul_comm (t i) (t j)))) ≫ c j)
 
-/-- **Gluing morphisms out of the standard charts.** Morphisms `Spec A_{(t i)} ⟶ Z` out of the
-charts of a family spanning the irrelevant ideal, which agree on the charts `Spec A_{(t i t j)}`
-of the overlaps, glue to a morphism `Proj A ⟶ Z`. -/
+/-- The morphism `Proj A ⟶ Z` glued from morphisms `Spec A_{(t i)} ⟶ Z`, for a family `t` spanning
+the irrelevant ideal, that agree on `Spec A_{(t i t j)}`. -/
 def glue : Proj 𝒜 ⟶ Z :=
   (Proj.affineOpenCoverOfIrrelevantLESpan 𝒜 t ht hm hspan).openCover.glueMorphisms c
-    (fun (i j : ι) => by
+    (fun (i j : ι) ↦ by
       change Limits.pullback.fst (Proj.awayι 𝒜 (t i) (ht i) (hm i))
           (Proj.awayι 𝒜 (t j) (ht j) (hm j)) ≫ c i =
         Limits.pullback.snd (Proj.awayι 𝒜 (t i) (ht i) (hm i))
@@ -294,15 +300,12 @@ theorem awayι_glue (i : ι) :
     Proj.awayι 𝒜 (t i) (ht i) (hm i) ≫ glue 𝒜 t ht hm hspan c hc = c i :=
   (Proj.affineOpenCoverOfIrrelevantLESpan 𝒜 t ht hm hspan).openCover.ι_glueMorphisms _ _ i
 
-/-- **A point on a chart, followed by a glued morphism.** -/
+/-- The composite of a point with a glued morphism is given by the morphism on its chart. -/
 theorem point_comp_glue (φ : A →+* B) (i : ι) (hu : IsUnit (φ (t i))) :
     point 𝒜 φ (t i) (ht i) (hm i) hu ≫ glue 𝒜 t ht hm hspan c hc =
       Spec.map (CommRingCat.ofHom (awayEval 𝒜 φ (t i) hu)) ≫ c i := by
-  unfold point
-  rw [Category.assoc, awayι_glue]
+  rw [point, Category.assoc, awayι_glue]
 
 end Glue
 
 end DCAG.ProjPoint
-
-end

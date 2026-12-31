@@ -143,7 +143,7 @@ public theorem epi_tautologicalMap : Epi (tautologicalMap E hqc D) := by
       ⊤ := by
     rw [D.chartData.chart_range V hVa]; exact hxV
   obtain ⟨x', -, rfl⟩ := hx
-  have hgen := DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc V hVa
+  have hgen := DCAG.SymGraded.isGeneratedInDegreeOne_schemeSheafGradedAlgebra E V hVa
   have hcov := DCAG.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top
     ((DCAG.SymGraded.schemeSheafGradedAlgebra E hqc).grading V) hgen
   have hx'top : x' ∈ (⊤ : (AlgebraicGeometry.Proj

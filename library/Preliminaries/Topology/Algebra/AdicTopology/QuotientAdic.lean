@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Algebra/AdicTopology/QuotientAdic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,12 +12,10 @@ public import Mathlib.Topology.Algebra.Ring.Ideal
 /-!
 # The adic topology of a quotient
 
-The image of an ideal defining the topology of `R` defines the topology of `R ⧸ J`: if `IsAdic I`
-then `IsAdic (I.map (Ideal.Quotient.mk J))`. Two modules proved this privately; it lives here once.
-
 ## Main results
 
-* `isAdic_map_quotient_mk`
+* `isAdic_map_quotient_mk`: if `I` defines the topology of `R`, its image defines the topology of
+  `R ⧸ J`.
 -/
 
 @[expose] public section
@@ -25,7 +23,7 @@ then `IsAdic (I.map (Ideal.Quotient.mk J))`. Two modules proved this privately; 
 open Topology
 
 /-- If `I` defines the topology of `R`, its image defines the topology of `R ⧸ J`. -/
-public theorem isAdic_map_quotient_mk {R : Type*} [CommRing R] [TopologicalSpace R]
+theorem isAdic_map_quotient_mk {R : Type*} [CommRing R] [TopologicalSpace R]
     [IsTopologicalRing R] (I J : Ideal R) (hI : IsAdic I) :
     IsAdic (I.map (Ideal.Quotient.mk J)) := by
   rw [isAdic_iff] at hI ⊢
@@ -41,5 +39,3 @@ public theorem isAdic_map_quotient_mk {R : Type*} [CommRing R] [TopologicalSpace
     obtain ⟨x, hx, rfl⟩ :=
       (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective (I := I ^ n)).mp hy
     exact hn hx
-
-end

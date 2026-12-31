@@ -2,16 +2,44 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/ReesAlgebra/AffineCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
-public import Mathlib.AlgebraicGeometry.Restrict
+public import Mathlib.Algebra.Lie.OfAssociative
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.CommutativeAlgebra.Blowup.Basic
 public import Preliminaries.CommutativeAlgebra.Blowup.Defs
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.Charts.Descent
 public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 
 /-!
@@ -19,29 +47,27 @@ public import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 
 Over an affine open `U` of the base, the blowup of `X` in a quasi-coherent ideal `I` is the
 projective spectrum of the graded ring `⨁_{n ≥ 0} (I.ideal U)ⁿ` of local sections of the Rees
-algebra. This file identifies the standard open of that spectrum attached to a section
-`a ∈ I.ideal U` with the spectrum of the affine blowup algebra `Γ(X, U)[I/a]`, as a scheme over
-`U`, and shows that those standard opens cover the part of the blowup lying over `U`.
+algebra. The standard open of that spectrum attached to a section `a ∈ I.ideal U` is, over
+`U`, the spectrum of the affine blowup algebra `Γ(X, U)[I/a]`, and these opens cover the part of the
+blowup lying over `U`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.reesDegreeOne` is a section of the ideal, viewed as a homogeneous element
-  of degree one in the graded ring of local sections.
-* `AlgebraicGeometry.reesToBase` is the ring map from that graded ring to the sections of the
-  structure sheaf, given on each homogeneous piece by the affine identification with a power of
-  the ideal.
-* `AlgebraicGeometry.reesToAffineBlowupEquiv` identifies the degree-zero homogeneous
-  localization away from `reesDegreeOne I U a` with the affine blowup algebra at `a`.
-* `AlgebraicGeometry.affineBlowupStandardOpenIso` is the resulting affine chart isomorphism.
+* `AlgebraicGeometry.reesDegreeOne`: an element of the ideal, viewed as a homogeneous element of
+  degree one in the local Rees algebra
+* `AlgebraicGeometry.reesToBase`
+* `AlgebraicGeometry.reesToAffineBlowupEquiv`: the standard affine chart of the Rees projective
+  spectrum at `a` has coordinate ring the affine blowup algebra of `I.ideal U` at `a`
+* `AlgebraicGeometry.affineBlowupStandardOpenIso`: the standard affine chart of the Rees projective
+  spectrum is canonically the spectrum of the affine blowup algebra
 
 ## Main results
 
-* `DCAG.RelativeProj.Situation.relativeProjChart_isPullback` identifies the inverse image of
-  an affine open of the base with the projective spectrum of the graded ring of sections there.
-* `AlgebraicGeometry.affineBlowupStandardOpenIso_over`: the chart's structure morphism to the
-  base is `Spec` of the canonical map from `Γ(X, U)` into its blowup algebra.
-* `AlgebraicGeometry.blownUpAffine_chart_cover`: these charts cover the inverse image of the
-  affine open.
+* `AlgebraicGeometry.affineBlowupStandardOpenIso_over`: the affine blowup chart is an isomorphism
+  over the affine base: its structure map is induced by the canonical inclusion of the ring into its
+  blowup algebra
+* `AlgebraicGeometry.blownUpAffine_chart_cover`: degree-one Rees elements give an affine open cover
+  of the inverse image of an affine open under the blowup morphism
 
 ## References
 
@@ -66,7 +92,7 @@ public noncomputable def reesDegreeOne {X : Scheme.{u}} (I : X.IdealSheafData)
     {f : (reesSituation I).sectionRing U.1 //
       f ∈ (reesSituation I).sectionRingGrading U.1 1} :=
   ⟨DirectSum.of ((reesSituation I).sectionPieces U.1) 1
-      (((reesAlgebraData I).pieceEquiv 1 (by omega) U).symm
+      (((reesAlgebraData I).pieceEquiv 1 zero_le_one U).symm
         ⟨(a : X.presheaf.obj (.op U.1)), by simp⟩),
     ⟨_, rfl⟩⟩
 
@@ -80,11 +106,11 @@ public noncomputable def reesToBaseComponent {X : Scheme.{u}}
     change ((reesAlgebraData I).algebra.piece (n : ℤ)).val.obj
         (Opposite.op U.1) →+ X.presheaf.obj (.op U.1)
     exact {
-      toFun := fun z => (reesAlgebraData I).pieceEquiv n (by omega) U z
+      toFun := fun z => (reesAlgebraData I).pieceEquiv n n.cast_nonneg U z
       map_zero' := by simp
       map_add' := by
         intro x y
-        have h := ((reesAlgebraData I).pieceEquiv n (by omega) U).map_add x y
+        have h := ((reesAlgebraData I).pieceEquiv n n.cast_nonneg U).map_add x y
         exact congrArg (fun z : ↥((I.ideal U) ^ n) =>
           (z : X.presheaf.obj (.op U.1))) h }
 
@@ -115,15 +141,15 @@ public noncomputable def reesToBase {X : Scheme.{u}} (I : X.IdealSheafData)
     change f (GradedMonoid.GMul.mul a b) = f a * f b
     have hm := eq_of_heq (data.mul_homogeneous U.1 n m a b)
     rw [hm]
-    change ((reesAlgebraData I).pieceEquiv (n + m) (by omega) U
+    change ((reesAlgebraData I).pieceEquiv (n + m) (add_nonneg n.cast_nonneg m.cast_nonneg) U
         (((reesAlgebraData I).algebra.mul (n : ℤ) (m : ℤ)).app
           (Opposite.op U.1) a b) : X.presheaf.obj (Opposite.op U.1)) =
-      ((reesAlgebraData I).pieceEquiv n (by omega) U a :
+      ((reesAlgebraData I).pieceEquiv n n.cast_nonneg U a :
         X.presheaf.obj (Opposite.op U.1)) *
-      ((reesAlgebraData I).pieceEquiv m (by omega) U b :
+      ((reesAlgebraData I).pieceEquiv m m.cast_nonneg U b :
         X.presheaf.obj (Opposite.op U.1))
     exact (reesAlgebraData I).pieceEquiv_mul (n : ℤ) (m : ℤ)
-      (by omega) (by omega) U a b
+      n.cast_nonneg m.cast_nonneg U a b
 
 /-- The affine blowup algebra of `J` at `a`, computed inside the localization away from `a`, is the
 affine blowup subalgebra generated by the fractions `x / a` for `x ∈ J`. -/
@@ -154,12 +180,12 @@ public lemma reesToBase_degreeOne {X : Scheme.{u}} (I : X.IdealSheafData)
   rw [reesToBase, DirectSum.liftRingHom_apply]
   dsimp only [reesDegreeOne]
   simp only [DirectSum.toSemiring_of]
-  change ((reesAlgebraData I).pieceEquiv 1 (by omega) U
-    (((reesAlgebraData I).pieceEquiv 1 (by omega) U).symm
+  change ((reesAlgebraData I).pieceEquiv 1 zero_le_one U
+    (((reesAlgebraData I).pieceEquiv 1 zero_le_one U).symm
       ⟨(a : X.presheaf.obj (.op U.1)), by simp⟩) :
         X.presheaf.obj (.op U.1)) = (a : X.presheaf.obj (.op U.1))
   exact congrArg Subtype.val <|
-    (reesAlgebraData I).pieceEquiv 1 (by omega) U |>.apply_symm_apply _
+    (reesAlgebraData I).pieceEquiv 1 zero_le_one U |>.apply_symm_apply _
 
 /-- The map to the base on a homogeneous element in the image of the degree `n` inclusion is the
 affine identification of the degree `n` piece with `Iⁿ`. -/
@@ -168,23 +194,22 @@ public lemma reesToBase_of {X : Scheme.{u}} (I : X.IdealSheafData)
     (x : (reesSituation I).sectionPieces U.1 n) :
     reesToBase I U (DirectSum.of ((reesSituation I).sectionPieces U.1)
       n x) =
-      ((reesAlgebraData I).pieceEquiv n (by omega) U x :
+      ((reesAlgebraData I).pieceEquiv n n.cast_nonneg U x :
         X.presheaf.obj (.op U.1)) := by
   let data := DCAG.RelativeProj.Situation.sectionRingStructure
     (reesSituation I)
   let := data.gradedRing U.1
   let := (reesSituation I).sectionRingGradingGradedRing U.1
-  rw [reesToBase, DirectSum.liftRingHom_apply, DirectSum.toSemiring_of]
-  rfl
+  exact DirectSum.toAddMonoid_of (β := (reesSituation I).sectionPieces U.1) _ n x
 
 /-- Every element of the `n`-th power of the ideal is the image of a homogeneous element of degree
 `n`. -/
-private lemma exists_mem_sectionRingGrading_reesToBase_eq {X : Scheme.{u}}
+public lemma reesToBase_surjective_on_grade {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) (n : ℕ)
     (x : X.presheaf.obj (.op U.1)) (hx : x ∈ I.ideal U ^ n) :
     ∃ y ∈ (reesSituation I).sectionRingGrading U.1 n,
       reesToBase I U y = x := by
-  let e := (reesAlgebraData I).pieceEquiv n (by omega) U
+  let e := (reesAlgebraData I).pieceEquiv n n.cast_nonneg U
   refine ⟨DirectSum.of ((reesSituation I).sectionPieces U.1) n
     (e.symm ⟨x, hx⟩), ⟨_, rfl⟩, ?_⟩
   rw [reesToBase_of]
@@ -203,7 +228,7 @@ public lemma reesToBase_mem_pow {X : Scheme.{u}} (I : X.IdealSheafData)
   change x ∈ Set.range (DirectSum.of (s.sectionPieces U.1) n) at hx
   obtain ⟨y, hy⟩ := hx
   rw [← hy, reesToBase_of]
-  exact ((reesAlgebraData I).pieceEquiv n (by omega) U y).property
+  exact ((reesAlgebraData I).pieceEquiv n n.cast_nonneg U y).property
 
 /-- The map to the base is injective on each homogeneous piece. -/
 public lemma reesToBase_injective_on_grade {X : Scheme.{u}}
@@ -218,9 +243,21 @@ public lemma reesToBase_injective_on_grade {X : Scheme.{u}}
   change x ∈ Set.range (DirectSum.of (s.sectionPieces U.1) n) at hx
   obtain ⟨y, rfl⟩ := hx
   rw [reesToBase_of] at h0
-  have hy0 : y = 0 := ((reesAlgebraData I).pieceEquiv n (by omega) U).injective
+  have hy0 : y = 0 := ((reesAlgebraData I).pieceEquiv n n.cast_nonneg U).injective
     ((Subtype.ext h0).trans (map_zero _).symm)
   simp [hy0]
+
+/-- The image of the degree-one element of `a` in the localization of `Γ(X, U)` away from `a` is
+invertible. -/
+public lemma algebraMap_reesToBase_degreeOne_mul_invSelf {X : Scheme.{u}} (I : X.IdealSheafData)
+    (U : X.affineOpens) (a : I.ideal U) :
+    ((algebraMap (X.presheaf.obj (.op U.1))
+      (Localization.Away (a : X.presheaf.obj (.op U.1)))).comp (reesToBase I U))
+        (reesDegreeOne I U a).1 *
+      IsLocalization.Away.invSelf (a : X.presheaf.obj (.op U.1)) = 1 := by
+  rw [RingHom.comp_apply, reesToBase_degreeOne]
+  exact IsLocalization.Away.mul_invSelf (R := X.presheaf.obj (.op U.1))
+    (S := Localization.Away (a : X.presheaf.obj (.op U.1))) a
 
 /-- The ring map from the degree-zero homogeneous localization of the local Rees algebra away
 from the degree-one element of `a` to the localization of `Γ(X, U)` away from `a`. -/
@@ -275,35 +312,14 @@ public lemma reesToLocalization_mk {X : Scheme.{u}}
     (reesSituation I)
   let := data.gradedRing U.1
   let := (reesSituation I).sectionRingGradingGradedRing U.1
-  let φ := (algebraMap (X.presheaf.obj (.op U.1))
-      (Localization.Away (a : X.presheaf.obj (.op U.1)))).comp (reesToBase I U)
-  have hφ : φ (reesDegreeOne I U a).1 =
-      algebraMap (X.presheaf.obj (.op U.1))
-        (Localization.Away (a : X.presheaf.obj (.op U.1))) a := by
-    change algebraMap _ _ (reesToBase I U (reesDegreeOne I U a).1) = _
-    rw [reesToBase_degreeOne]
-  have hmul : algebraMap (X.presheaf.obj (.op U.1))
-      (Localization.Away (a : X.presheaf.obj (.op U.1))) a *
-      IsLocalization.Away.invSelf (a : X.presheaf.obj (.op U.1)) = 1 :=
-    IsLocalization.Away.mul_invSelf (R := X.presheaf.obj (.op U.1))
-      (S := Localization.Away (a : X.presheaf.obj (.op U.1))) a
-  have hunit : IsUnit (φ (reesDegreeOne I U a).1) := isUnit_iff_exists_inv.mpr
-    ⟨IsLocalization.Away.invSelf (a : X.presheaf.obj (.op U.1)), by rw [hφ]; exact hmul⟩
+  have h := algebraMap_reesToBase_degreeOne_mul_invSelf I U a
   unfold reesToLocalization
-  change Localization.awayLift φ (reesDegreeOne I U a).1 hunit
+  change Localization.awayLift _ (reesDegreeOne I U a).1 (isUnit_iff_exists_inv.mpr ⟨_, h⟩)
       (Localization.mk x ⟨(reesDegreeOne I U a).1 ^ n, n, rfl⟩) = _
-  rw [Localization.awayLift_mk φ (reesDegreeOne I U a).1 x
-    (IsLocalization.Away.invSelf (a : X.presheaf.obj (.op U.1)))
-    (by rw [hφ]; exact hmul) n]
-  rw [Localization.mk_eq_mk', IsLocalization.mk'_eq_mul_mk'_one]
-  have hpow : IsLocalization.Away.invSelf (a : X.presheaf.obj (.op U.1)) ^ n =
-      IsLocalization.mk' (Localization.Away (a : X.presheaf.obj (.op U.1))) 1
-        (⟨(a : X.presheaf.obj (.op U.1)) ^ n,
-          ⟨n, rfl⟩⟩ : Submonoid.powers (a : X.presheaf.obj (.op U.1))) := by
-    rw [IsLocalization.Away.invSelf, ← IsLocalization.mk'_pow]
-    (congr 1; simp)
-  rw [← hpow]
-  rfl
+  rw [Localization.awayLift_mk _ _ x _ h n, Localization.mk_eq_mk',
+    IsLocalization.eq_mk'_iff_mul_eq, map_pow, mul_assoc, ← mul_pow,
+    mul_comm (IsLocalization.Away.invSelf _), IsLocalization.Away.mul_invSelf, one_pow, mul_one,
+    RingHom.comp_apply]
 
 /-- The ring map from the degree-zero homogeneous localization of the local Rees algebra away from
 the degree-one element of `a` to the affine blowup algebra of `I.ideal U` at `a`: the map to the
@@ -335,19 +351,18 @@ public noncomputable def reesToAffineBlowup {X : Scheme.{u}}
 /-- The map to the affine blowup algebra is the map to the localization, followed by the inclusion
 of the blowup subalgebra. -/
 private lemma reesToAffineBlowup_val {X : Scheme.{u}}
-    (I : X.IdealSheafData) (U : X.affineOpens) (a : I.ideal U)
-    : letI := (reesSituation I).sectionRingGradedRing U.1
-      letI := (reesSituation I).sectionRingGradingGradedRing U.1
-      ∀ z : HomogeneousLocalization.Away
+    (I : X.IdealSheafData) (U : X.affineOpens) (a : I.ideal U) :
+    letI := (reesSituation I).sectionRingGradedRing U.1
+    letI := (reesSituation I).sectionRingGradingGradedRing U.1
+    ∀ z : HomogeneousLocalization.Away
       ((reesSituation I).sectionRingGrading U.1)
       (reesDegreeOne I U a).1,
       ((reesToAffineBlowup I U a z : affineBlowupAlgebra (I.ideal U)
       (a : X.presheaf.obj (.op U.1))
       (Localization.Away (a : X.presheaf.obj (.op U.1)))) :
       Localization.Away (a : X.presheaf.obj (.op U.1))) =
-      reesToLocalization I U a z := by
-  intro z
-  rfl
+      reesToLocalization I U a z :=
+  fun _ ↦ rfl
 
 /-- That map is injective. -/
 public lemma reesToAffineBlowup_injective {X : Scheme.{u}}
@@ -360,57 +375,23 @@ public lemma reesToAffineBlowup_injective {X : Scheme.{u}}
   let := data.gradedRing U.1
   let := s.sectionRingGradingGradedRing U.1
   let f := (reesDegreeOne I U a).1
-  intro z w h
+  refine (injective_iff_map_eq_zero _).mpr fun z hz => ?_
   obtain ⟨n, x, hx, rfl⟩ := HomogeneousLocalization.Away.mk_surjective
     (s.sectionRingGrading U.1) (reesDegreeOne I U a).2 z
-  obtain ⟨m, y, hy, rfl⟩ := HomogeneousLocalization.Away.mk_surjective
-    (s.sectionRingGrading U.1) (reesDegreeOne I U a).2 w
-  have hloc : reesToLocalization I U a
-      (HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1)
-        (reesDegreeOne I U a).2 n x hx) =
-      reesToLocalization I U a
-      (HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1)
-        (reesDegreeOne I U a).2 m y hy) :=
-    congrArg Subtype.val h
-  rw [reesToLocalization_mk I U a n x hx,
-    reesToLocalization_mk I U a m y hy] at hloc
-  have hfrac : (Localization.mk (reesToBase I U x)
-        (⟨(a : X.presheaf.obj (.op U.1)) ^ n,
-          ⟨n, rfl⟩⟩ : Submonoid.powers (a : X.presheaf.obj (.op U.1))) :
-          Localization.Away (a : X.presheaf.obj (.op U.1))) =
-      Localization.mk (reesToBase I U y)
-        (⟨(a : X.presheaf.obj (.op U.1)) ^ m,
-          ⟨m, rfl⟩⟩ : Submonoid.powers (a : X.presheaf.obj (.op U.1))) := hloc
-  obtain ⟨k, hk⟩ := (affineBlowup_repr_eq_iff
-    (a : X.presheaf.obj (.op U.1)) n m
-    (reesToBase I U x) (reesToBase I U y)).mp hfrac
-  have hxg : x ∈ s.sectionRingGrading U.1 n := by simpa using hx
-  have hyg : y ∈ s.sectionRingGrading U.1 m := by simpa using hy
-  have hfpow : ∀ j, f ^ j ∈ s.sectionRingGrading U.1 j := fun j => by
-    simpa using SetLike.pow_mem_graded j (reesDegreeOne I U a).2
-  have h1 : f ^ m * x ∈ s.sectionRingGrading U.1 (m + n) :=
-    SetLike.mul_mem_graded (hfpow m) hxg
-  have h2 : f ^ n * y ∈ s.sectionRingGrading U.1 (m + n) := by
-    simpa [Nat.add_comm] using SetLike.mul_mem_graded (hfpow n) hyg
-  have hsub : f ^ m * x - f ^ n * y ∈ s.sectionRingGrading U.1 (m + n) :=
-    (s.sectionRingGrading U.1 (m + n)).sub_mem h1 h2
-  have ht : f ^ k * (f ^ m * x - f ^ n * y) ∈
-      s.sectionRingGrading U.1 (k + (m + n)) := by
-    simpa using SetLike.mul_mem_graded (hfpow k) hsub
-  have hzero : reesToBase I U (f ^ k * (f ^ m * x - f ^ n * y)) = 0 := by
-    simp only [map_mul, map_pow, map_sub]
-    have hfbase : reesToBase I U f = (a : X.presheaf.obj (.op U.1)) :=
-      reesToBase_degreeOne I U a
-    simpa [hfbase] using hk
-  have hprod : f ^ k * (f ^ m * x - f ^ n * y) = 0 :=
-    reesToBase_injective_on_grade I U (k + (m + n)) _ ht hzero
+  have hloc : reesToLocalization I U a (HomogeneousLocalization.Away.mk
+      (s.sectionRingGrading U.1) (reesDegreeOne I U a).2 n x hx) = 0 := congrArg Subtype.val hz
+  rw [reesToLocalization_mk I U a n x hx, Localization.mk_eq_mk',
+    IsLocalization.mk'_eq_zero_iff] at hloc
+  obtain ⟨⟨_, k, rfl⟩, hk⟩ := hloc
+  have hkx : f ^ k * x ∈ s.sectionRingGrading U.1 (k + n) := by
+    simpa using SetLike.mul_mem_graded (SetLike.pow_mem_graded k (reesDegreeOne I U a).2) hx
+  have hzero : f ^ k * x = 0 := reesToBase_injective_on_grade I U _ _ hkx <| by
+    rw [map_mul, map_pow, reesToBase_degreeOne]
+    exact hk
   apply HomogeneousLocalization.val_injective (Submonoid.powers f)
-  change (Localization.mk x (⟨f ^ n, ⟨n, rfl⟩⟩ : Submonoid.powers f) :
-      Localization.Away f) =
-    Localization.mk y (⟨f ^ m, ⟨m, rfl⟩⟩ : Submonoid.powers f)
-  rw [Localization.mk_eq_mk_iff, Localization.r_iff_exists]
-  refine ⟨(⟨f ^ k, ⟨k, rfl⟩⟩ : Submonoid.powers f), ?_⟩
-  linear_combination hprod
+  rw [HomogeneousLocalization.val_zero, HomogeneousLocalization.Away.val_mk,
+    Localization.mk_eq_mk', IsLocalization.mk'_eq_zero_iff]
+  exact ⟨⟨f ^ k, k, rfl⟩, hzero⟩
 
 /-- That map is surjective. -/
 public lemma reesToAffineBlowup_surjective {X : Scheme.{u}}
@@ -428,7 +409,7 @@ public lemma reesToAffineBlowup_surjective {X : Scheme.{u}}
     exact z.2
   obtain ⟨n, x, hx, hval⟩ := (affineBlowup_mem_iff (I.ideal U)
     (a : X.presheaf.obj (.op U.1)) a.property z.1).mp hz
-  obtain ⟨r, hr, hrx⟩ := exists_mem_sectionRingGrading_reesToBase_eq I U n x hx
+  obtain ⟨r, hr, hrx⟩ := reesToBase_surjective_on_grade I U n x hx
   have hr' : r ∈ s.sectionRingGrading U.1 (n • 1) := by simpa using hr
   refine ⟨HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1)
     (reesDegreeOne I U a).2 n r hr', ?_⟩
@@ -468,6 +449,18 @@ public lemma relativeProj_sectionRingBaseMap_apply
   change data.baseMap U r = _
   exact data.baseMap_apply U r
 
+/-- The composite `Γ(X, U) ⟶ Γ(X, U)` through the local Rees algebra is the identity. -/
+public lemma reesToBase_sectionRingBaseMap {X : Scheme.{u}} (I : X.IdealSheafData)
+    (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (Opposite.op U.1)) :
+    reesToBase I U ((reesSituation I).sectionRingBaseMap U.1 r) = r := by
+  let M := ((reesAlgebraData I).algebra.piece 0).val.obj (Opposite.op U.1)
+  let : Module (X.ringCatSheaf.obj.obj (Opposite.op U.1)) M := M.isModule
+  rw [relativeProj_sectionRingBaseMap_apply (reesSituation I) U.1 r, reesToBase_of]
+  change ((reesAlgebraData I).pieceEquiv (0 : ℤ) le_rfl U
+    (r • (reesAlgebraData I).algebra.one.eval (Opposite.op U.1)) : X.presheaf.obj (.op U.1)) = r
+  rw [(reesAlgebraData I).pieceEquiv_smul, (reesAlgebraData I).pieceEquiv_one]
+  exact mul_one (show X.presheaf.obj (.op U.1) from r)
+
 /-- The map to the affine blowup algebra carries the degree-zero part of the structure-sheaf map to
 the structure map of the blowup algebra. -/
 private lemma reesToAffineBlowup_baseMap {X : Scheme.{u}}
@@ -490,51 +483,17 @@ private lemma reesToAffineBlowup_baseMap {X : Scheme.{u}}
   let := data.gradedRing U.1
   let := s.sectionRingGradingGradedRing U.1
   let e := s.sectionRingBaseMap U.1 r
-  have he : e ∈ s.sectionRingGrading U.1 0 := by
-    change (reesSituation I).sectionRingBaseMap U.1 r ∈
-      Set.range (DirectSum.of ((reesSituation I).sectionPieces U.1) 0)
-    rw [relativeProj_sectionRingBaseMap_apply
-      (reesSituation I) U.1 r]
-    exact ⟨_, rfl⟩
-  let e0 : s.sectionRingGrading U.1 0 := ⟨e, he⟩
-  have he0' : e ∈ s.sectionRingGrading U.1 (0 • (1 : ℕ)) := by
-    simpa only [zero_smul] using he
-  have hp : GradedRing.projZeroRingHom' (s.sectionRingGrading U.1) e = e0 := by
-    simpa [e0] using
-      (GradedRing.projZeroRingHom'_apply_coe (s.sectionRingGrading U.1) e0)
+  have he : e ∈ s.sectionRingGrading U.1 0 :=
+    ⟨_, (relativeProj_sectionRingBaseMap_apply s U.1 r).symm⟩
+  have hp : GradedRing.projZeroRingHom' (s.sectionRingGrading U.1) e = ⟨e, he⟩ :=
+    GradedRing.projZeroRingHom'_apply_coe (s.sectionRingGrading U.1) ⟨e, he⟩
+  have he' : e ∈ s.sectionRingGrading U.1 (0 • (1 : ℕ)) := by simpa only [zero_smul] using he
   apply Subtype.ext
-  rw [reesToAffineBlowup_val]
-  change reesToLocalization I U a
-      (HomogeneousLocalization.fromZeroRingHom
-        (s.sectionRingGrading U.1)
-        (Submonoid.powers (reesDegreeOne I U a).1)
-        (GradedRing.projZeroRingHom' (s.sectionRingGrading U.1) e)) = _
-  rw [hp]
-  have hfrom : HomogeneousLocalization.fromZeroRingHom
-      (s.sectionRingGrading U.1) (Submonoid.powers (reesDegreeOne I U a).1) e0 =
-      HomogeneousLocalization.Away.mk (s.sectionRingGrading U.1)
-        (reesDegreeOne I U a).2 0 e he0' :=
-    rfl
-  rw [hfrom, reesToLocalization_mk I U a 0 e he0']
-  let r' : X.ringCatSheaf.obj.obj (Opposite.op U.1) := r
-  have hbase : reesToBase I U e = r := by
-    change reesToBase I U
-      ((reesSituation I).sectionRingBaseMap U.1 r') = r
-    let P := (reesAlgebraData I).algebra.piece 0
-    let M := P.val.obj (Opposite.op U.1)
-    let : Module (X.ringCatSheaf.obj.obj
-      (Opposite.op U.1)) M := M.isModule
-    rw [relativeProj_sectionRingBaseMap_apply
-      (reesSituation I) U.1 r', reesToBase_of]
-    change ((reesAlgebraData I).pieceEquiv (0 : ℤ) (by omega) U
-      (r' • (reesAlgebraData I).algebra.one.eval (Opposite.op U.1)) :
-      X.presheaf.obj (.op U.1)) = r
-    rw [(reesAlgebraData I).pieceEquiv_smul,
-      (reesAlgebraData I).pieceEquiv_one]
-    simp [r']
-  rw [hbase]
-  simp only [pow_zero, Subalgebra.coe_algebraMap]
-  rfl
+  rw [reesToAffineBlowup_val, hp]
+  refine (reesToLocalization_mk I U a 0 e he').trans ?_
+  rw [reesToBase_sectionRingBaseMap I U r]
+  exact (congrArg (Localization.mk r) (Subtype.ext (pow_zero _))).trans
+    (Localization.mk_one_eq_algebraMap r)
 
 /-- The standard affine chart of the Rees projective spectrum is canonically the
 spectrum of the affine blowup algebra. -/
@@ -582,15 +541,6 @@ public theorem affineBlowupStandardOpenIso_over {X : Scheme.{u}}
   congr 1
   exact congrArg Spec.map (CommRingCat.hom_ext (RingHom.ext (reesToAffineBlowup_baseMap I U a)))
 
-/-- Every element of the `n`-th power of the ideal is the image of a homogeneous element of degree
-`n`. -/
-public lemma reesToBase_surjective_on_grade {X : Scheme.{u}}
-    (I : X.IdealSheafData) (U : X.affineOpens) (n : ℕ)
-    (x : X.presheaf.obj (.op U.1)) (hx : x ∈ I.ideal U ^ n) :
-    ∃ y ∈ (reesSituation I).sectionRingGrading U.1 n,
-      reesToBase I U y = x := by
-  exact exists_mem_sectionRingGrading_reesToBase_eq I U n x hx
-
 /-- An ideal of the local Rees algebra containing every degree-one element contains every
 homogeneous element of positive degree. -/
 public lemma rees_homogeneous_mem_ideal {X : Scheme.{u}}
@@ -626,15 +576,14 @@ public lemma rees_homogeneous_mem_ideal {X : Scheme.{u}}
     ((s.sectionRingGrading U.1 (n + 1)).sub_mem hx hy) (by rw [map_sub, he, sub_self])
   exact sub_eq_zero.mp hxy ▸ hj
 
-/-- Every point of the Rees projective spectrum lies on the standard chart of some element of the
-ideal: its homogeneous prime cannot contain all the degree-one elements, since it does not
-contain the irrelevant ideal. -/
+/-- Every point of the `Proj` of the Rees algebra over an affine open lies on the standard open of
+some element of the ideal. -/
 private lemma exists_reesDegreeOne_not_mem {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens)
     (x : AlgebraicGeometry.Proj ((reesSituation I).sectionRingGrading U.1)) :
     ∃ a : I.ideal U, (reesDegreeOne I U a).1 ∉ x.asHomogeneousIdeal := by
-  classical
-  by_contra! h
+  by_contra h
+  push Not at h
   exact x.not_irrelevant_le <| (HomogeneousIdeal.irrelevant_le _).mpr
     (rees_homogeneous_mem_ideal I U x.asHomogeneousIdeal.toIdeal h)
 

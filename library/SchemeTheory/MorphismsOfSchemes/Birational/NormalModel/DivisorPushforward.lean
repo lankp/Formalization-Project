@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import SchemeTheory.Divisors.BirationalTransform.Basic
 public import SchemeTheory.Divisors.RatCartier.Support
 public import SchemeTheory.Divisors.RatLinearEquivalence.Basic

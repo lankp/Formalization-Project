@@ -2,62 +2,49 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RightAdjointPushforward/ProjectionFormulaLocallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonTransport
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineConservative
-public import Preliminaries.CohomologyOnSites.DerivedTensor.ModelComparison
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedTensor
-public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDevissage
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidalUnitors
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Sheaves.Cohomology.DerivedPushforward.ProjectionFormulaQCoh
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.InternalHom.LocallySmall
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekAffineComparison.OpenImmersion
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaQCohCoproducts
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaTriangles
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ModelComparison
 
 /-!
-# The projection formula at the locally small model
+# The projection formula in the locally small model
 
-[Stacks, Tag 08EU] — for `f : X ⟶ Y` quasi-compact and quasi-separated and `c`, `K` with
-quasi-coherent cohomology, `Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)` is invertible — is proved at the
-standard model of the derived categories as
-`DCAG.Cohomology.ProjectionFormulaQCoh.isIso_projectionFormulaMap_of_isDQCoh`. This file reads it
-at the locally small model, the model of `DCAG.Duality.quasiCoherentDerivedCategory`, by
-transporting along the comparison of the two models: `Rf_*` and `Lf^*` through
-`DCAG.DerivedModel.derivedPushforwardModelIso` and `derivedPullbackModelIso`, and `⊗ᴸ`
-through `DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorModelIso`.
+Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes.  The projection formula
+`Rf_*c ⊗ᴸ K ≅ Rf_*(c ⊗ᴸ Lf^*K)`, for `c` and `K` with quasi-coherent cohomology, is known for the
+derived categories of the model `HasDerivedCategory.standard`.  This file transports it to the
+locally small models by the equivalences of the two models.
 
 ## Main definitions
 
-* `DCAG.Duality.ProjectionFormulaLocallySmall.natTrans`: the projection-formula morphism
-  `Rf_*c ⊗ᴸ - ⟶ Rf_*(c ⊗ᴸ Lf^*-)` at the locally small model, as a natural transformation.
+* `DCAG.Duality.ProjectionFormulaLocallySmall.natTrans`: the map `Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)`,
+  natural in `K`.
 * `DCAG.Duality.ProjectionFormulaLocallySmall.tensorSwapIso`: the symmetry `A ⊗ᴸ - ≅ - ⊗ᴸ A`.
-* `DCAG.Duality.ProjectionFormulaLocallySmall.derivedTensorRightIso`: `- ⊗ᴸ P` is the left
-  adjoint `DCAG.Duality.InternalHom.derivedTensorRight P` of `R𝓗om(P, -)`.
+* `DCAG.Duality.ProjectionFormulaLocallySmall.derivedTensorRightIso`: the functor `- ⊗ᴸ P` is the
+  left adjoint of `R𝓗om(P, -)`.
 
 ## Main results
 
-* `DCAG.Duality.ProjectionFormulaLocallySmall.isIso_natTrans_app`: [Stacks, Tag 08EU] at the
-  locally small model.
-* `DCAG.Duality.ProjectionFormulaLocallySmall.isIso_derivedRestrict_tensor_pullback_map`: for a
-  cartesian square along an open immersion `j`, `c ⊗ᴸ Lf^*u` is invertible on the inverse image of
-  the open whenever `u` is invertible on it.
+* `DCAG.Duality.ProjectionFormulaLocallySmall.isIso_natTrans_app`: the projection formula.
+* `DCAG.Duality.ProjectionFormulaLocallySmall.isIso_derivedRestrict_tensor_pullback_map`: if `u` is
+  invertible on an open of `Y`, then `c ⊗ᴸ Lf^*u` is invertible on its inverse image.
 
-## Implementation notes
+## References
 
-`natTrans` is the projection-formula map of the standard model transported along the comparison
-of the two models, rather than `DCAG.Duality.projectionFormulaMap` at a comparison `α` of
-[Stacks, Tag 079U] at the locally small model. Likewise
-`isIso_derivedRestrict_tensor_pullback_map` is proved from the comparison of [Stacks, Tag 079U]
-at the standard model along the open immersion; no second pullback-tensor comparison is defined
-at the locally small model.
+* [Stacks Project, Tag 08EU](https://stacks.math.columbia.edu/tag/08EU)
+* [Stacks Project, Tag 0B53](https://stacks.math.columbia.edu/tag/0B53)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The derived categories in the locally small models, which are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -70,7 +57,7 @@ universe u
 
 namespace DCAG.Duality.ProjectionFormulaLocallySmall
 
-/-! ### Transporting a natural transformation along two equivalences -/
+/-! ### Natural transformations and equivalences -/
 
 section Transport
 
@@ -78,38 +65,41 @@ variable {C₁ C₂ D₁ D₂ : Type*} [Category C₁] [Category C₂] [Category
   (E₁ : C₁ ≌ D₁) (E₂ : C₂ ≌ D₂) {Fs Gs : C₁ ⥤ C₂} {Fl Gl : D₁ ⥤ D₂}
   (eF : Fs ⋙ E₂.functor ≅ E₁.functor ⋙ Fl) (eG : Gs ⋙ E₂.functor ≅ E₁.functor ⋙ Gl)
 
-/-- A comparison `F ⋙ E₂ ≅ E₁ ⋙ F'` read as `E₁⁻¹ ⋙ F ⋙ E₂ ≅ F'`. -/
+/-- An isomorphism `F ⋙ E₂ ≅ E₁ ⋙ F'` for equivalences `E₁` and `E₂`, as an isomorphism
+`E₁⁻¹ ⋙ F ⋙ E₂ ≅ F'`. -/
 def conjugateIso {F : C₁ ⥤ C₂} {F' : D₁ ⥤ D₂} (e : F ⋙ E₂.functor ≅ E₁.functor ⋙ F') :
     E₁.inverse ⋙ F ⋙ E₂.functor ≅ F' :=
   Functor.isoWhiskerLeft E₁.inverse e ≪≫ (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight E₁.counitIso F' ≪≫ F'.leftUnitor
 
-/-- A natural transformation `Fs ⟶ Gs` transported to `Fl ⟶ Gl` along equivalences `E₁`, `E₂`
-and comparisons `Fs ⋙ E₂ ≅ E₁ ⋙ Fl`, `Gs ⋙ E₂ ≅ E₁ ⋙ Gl`. -/
+/-- The natural transformation `Fl ⟶ Gl` given by a natural transformation `Fs ⟶ Gs`, equivalences
+`E₁` and `E₂`, and isomorphisms `Fs ⋙ E₂ ≅ E₁ ⋙ Fl` and `Gs ⋙ E₂ ≅ E₁ ⋙ Gl`. -/
 def transportNatTrans (π : Fs ⟶ Gs) : Fl ⟶ Gl :=
   (conjugateIso E₁ E₂ eF).inv ≫ Functor.whiskerLeft E₁.inverse (Functor.whiskerRight π E₂.functor) ≫
     (conjugateIso E₁ E₂ eG).hom
 
-/-- The component of `transportNatTrans E₁ E₂ eF eG π` at `K` is invertible if and only if the
-component of `π` at `E₁.inverse.obj K` is. -/
+/-- The component of `transportNatTrans E₁ E₂ eF eG π` at `K` is invertible if and only if that of
+`π` at `E₁⁻¹(K)` is. -/
 theorem isIso_transportNatTrans_app_iff (π : Fs ⟶ Gs) (K : D₁) :
     IsIso ((transportNatTrans E₁ E₂ eF eG π).app K) ↔ IsIso (π.app (E₁.inverse.obj K)) := by
   have e : (transportNatTrans E₁ E₂ eF eG π).app K = ((conjugateIso E₁ E₂ eF).app K).inv ≫
       E₂.functor.map (π.app (E₁.inverse.obj K)) ≫ ((conjugateIso E₁ E₂ eG).app K).hom := rfl
   rw [e, isIso_comp_left_iff, isIso_comp_right_iff]
-  exact ⟨fun _ => isIso_of_reflects_iso _ E₂.functor, fun _ => inferInstance⟩
+  exact ⟨fun _ ↦ isIso_of_reflects_iso _ E₂.functor, fun _ ↦ inferInstance⟩
 
-/-- **Invertibility of a map under a functor transports along equivalences.** -/
+/-- If `F ⋙ E₂ ≅ E₁ ⋙ F'` for equivalences `E₁` and `E₂`, then `F'(k)` is invertible if and only if
+`F(E₁⁻¹(k))` is. -/
 theorem isIso_map_iff_of_iso {F : C₁ ⥤ C₂} {F' : D₁ ⥤ D₂} (e : F ⋙ E₂.functor ≅ E₁.functor ⋙ F')
     {K K' : D₁} (k : K ⟶ K') :
     IsIso (F'.map k) ↔ IsIso (F.map (E₁.inverse.map k)) := by
   rw [← NatIso.isIso_map_iff (conjugateIso E₁ E₂ e) k]
-  exact ⟨fun (_ : IsIso (E₂.functor.map (F.map (E₁.inverse.map k)))) =>
+  exact ⟨fun (_ : IsIso (E₂.functor.map (F.map (E₁.inverse.map k)))) ↦
       isIso_of_reflects_iso _ E₂.functor,
-    fun _ => Functor.map_isIso E₂.functor (F.map (E₁.inverse.map k))⟩
+    fun _ ↦ Functor.map_isIso E₂.functor (F.map (E₁.inverse.map k))⟩
 
 end Transport
 
+/-! ### The standard models -/
 
 section Standard
 
@@ -120,50 +110,45 @@ attribute [local instance] DCAG.AssociatedSheaf.abelianModulesRingSheaf
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-
-/-- `Rf_*` at the standard model. -/
+/-- The functor `Rf_*` on the standard models. -/
 abbrev standardPushforward :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward f.toLRSHom.toShHom
 
-/-- `Rf_*c ⊗ᴸ -` at the standard model. -/
+/-- The functor `Rf_*c ⊗ᴸ -` on the standard model. -/
 abbrev standardSource
     (c : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :=
   (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).obj
     ((standardPushforward f).obj c)
 
-
-/-- `Lf^* ⋙ (c ⊗ᴸ -) ⋙ Rf_*` at the standard model. -/
+/-- The functor `Rf_*(c ⊗ᴸ Lf^*-)` on the standard models. -/
 abbrev standardTarget
     (c : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom ⋙
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj c ⋙
       standardPushforward f
 
-
-/-- `Lf^* ⋙ (c ⊗ᴸ -) ⋙ Lg^*` at the standard model. -/
+/-- The functor `Lg^*(c ⊗ᴸ Lf^*-)` on the standard models. -/
 abbrev standardPullbackTensorPullback {Z : Scheme.{u}} (g : Z ⟶ X)
     (c : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f.toLRSHom.toShHom ⋙
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj c ⋙
       DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback g.toLRSHom.toShHom
 
-
-/-- At the standard model, the derived tensor product of the ringed site of opens is that of the
-site of [Stacks, Tag 08J8] (`DCAG.Duality.InternalHom.standardTensor`). -/
+/-- On the standard model, the derived tensor product of the ringed site of opens is
+`DCAG.Duality.InternalHom.standardTensor`. -/
 def standardTensorIso (Z : Scheme.{u}) :
     DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Z.sheaf ≅
       DCAG.Duality.InternalHom.standardTensor Z :=
   DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
     (DCAG.SheafOfModules.ringedSite Z.sheaf)
 
-
-/-- `- ⊗ᴸ B` at the standard model. -/
+/-- The functor `- ⊗ᴸ B` on the standard model. -/
 abbrev standardTensorRight (Z : Scheme.{u})
     (B : DerivedCategory (SheafOfModules.{u} (structureSheafRing Z.toRingedSpace))) :=
   (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Z.sheaf).flip.obj B
 
-/-- The projection-formula morphism `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` at the standard model, as a
-natural transformation in `K`. -/
+/-- The projection formula map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` on the standard models, as a natural
+transformation of functors of `K`. -/
 def standardNatTrans
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace))) :
     (DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.sheaf).obj
@@ -178,8 +163,8 @@ def standardNatTrans
     DCAG.Cohomology.DerivedProjectionFormula.projectionFormulaMap_natural_right
       f.toLRSHom.toShHom E k
 
-/-- At the standard model, for `f` quasi-compact and quasi-separated and `E`, `K` with
-quasi-coherent cohomology, `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` is invertible. -/
+/-- **The projection formula on the standard models**: the map `Rf_*E ⊗ᴸ K ⟶ Rf_*(E ⊗ᴸ Lf^*K)` is
+invertible for `f` quasi-compact and quasi-separated and `E`, `K` with quasi-coherent cohomology. -/
 theorem isIso_standardNatTrans_app [QuasiCompact f] [QuasiSeparated f]
     (E : DerivedCategory (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)))
     (K : DerivedCategory (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)))
@@ -191,9 +176,8 @@ theorem isIso_standardNatTrans_app [QuasiCompact f] [QuasiSeparated f]
 attribute [local implicit_reducible] DCAG.KFlat.modulePullback
   CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
-/-- **Tensoring the derived pullback of a map invertible on an open gives a map invertible on its
-inverse image**, at the standard model: for a commutative square `j' ≫ f = f' ≫ j` of ringed
-spaces and `v` with `Lj^* v` invertible, `Lj'^*(c ⊗ᴸ Lf^* v)` is invertible. -/
+/-- For a commutative square `j' ≫ f = f' ≫ j` of ringed spaces and a map `v` with `Lj^*v`
+invertible, the map `Lj'^*(c ⊗ᴸ Lf^*v)` is invertible, on the standard models. -/
 theorem isIso_standard_pullback_tensor_pullback_map {U V X₀ Y₀ : RingedSpace.{u, u}}
     (j' : U ⟶ X₀) (f' : U ⟶ V) (f₀ : X₀ ⟶ Y₀) (j : V ⟶ Y₀) (sq : j' ≫ f₀ = f' ≫ j)
     (c : DerivedCategory (DCAG.DerivedTensor.RingedSite.Modules X₀.sheaf))
@@ -230,14 +214,13 @@ theorem isIso_standard_pullback_tensor_pullback_map {U V X₀ Y₀ : RingedSpace
 
 end Standard
 
-
-/-! ### The locally small model -/
+/-! ### The locally small models -/
 
 section LocallySmall
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- The comparison of the source `Rf_*c ⊗ᴸ -` of the projection formula at the two models. -/
+/-- The functors `Rf_*c ⊗ᴸ -` on the two models agree. -/
 def sourceModelIso (c : DerivedCategory X.Modules) :
     (standardSource f c) ⋙
         (DCAG.Injectives.grothendieckModelEquiv.{u}
@@ -250,8 +233,7 @@ def sourceModelIso (c : DerivedCategory X.Modules) :
     Functor.isoWhiskerLeft _ ((derivedTensor Y).mapIso
       ((DCAG.DerivedModel.derivedPushforwardModelIso f.toLRSHom.toShHom).app c))
 
-/-- The comparison of the target `Lf^* ⋙ (c ⊗ᴸ -) ⋙ Rf_*` of the projection formula at the two
-models. -/
+/-- The functors `Rf_*(c ⊗ᴸ Lf^*-)` on the two models agree. -/
 def targetModelIso (c : DerivedCategory X.Modules) :
     (standardTarget f c) ⋙
         (DCAG.Injectives.grothendieckModelEquiv.{u}
@@ -270,16 +252,16 @@ def targetModelIso (c : DerivedCategory X.Modules) :
     Functor.isoWhiskerRight (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom)
       _ ≪≫ Functor.associator _ _ _
 
-/-- **The projection-formula morphism at the locally small model**, natural in `K`:
-`Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)`, the morphism of [Stacks, Tag 0B53] at the standard model
-transported along the comparison of the two models. -/
+/-- **The projection formula map `Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)`** on the locally small models, as a
+natural transformation of functors of `K`.  See also [Stacks, Tag 0B53]. -/
 def natTrans (c : DerivedCategory X.Modules) :
     (derivedTensor Y).obj ((derivedPushforward f).obj c) ⟶
       derivedPullback f ⋙ (derivedTensor X).obj c ⋙ derivedPushforward f :=
   transportNatTrans _ _ (sourceModelIso f c) (targetModelIso f c) (standardNatTrans f c)
 
-/-- **[Stacks, Tag 08EU] at the locally small model**: for `f` quasi-compact and quasi-separated
-and `c`, `K` with quasi-coherent cohomology, `Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)` is invertible. -/
+/-- **The projection formula**: the map `Rf_*c ⊗ᴸ K ⟶ Rf_*(c ⊗ᴸ Lf^*K)` is invertible for `f`
+quasi-compact and quasi-separated and `c`, `K` with quasi-coherent cohomology.  See also
+[Stacks, Tag 08EU]. -/
 theorem isIso_natTrans_app [QuasiCompact f] [QuasiSeparated f] (c : DerivedCategory X.Modules)
     (K : DerivedCategory Y.Modules)
     (hc : ∀ i : ℤ, ((DerivedCategory.homologyFunctor X.Modules i).obj c).IsQuasicoherent)
@@ -287,14 +269,14 @@ theorem isIso_natTrans_app [QuasiCompact f] [QuasiSeparated f] (c : DerivedCateg
     IsIso ((natTrans f c).app K) :=
   (isIso_transportNatTrans_app_iff _ _ (sourceModelIso f c) (targetModelIso f c)
     (standardNatTrans f c) K).2 <| isIso_standardNatTrans_app f c K
-    (fun i => (SheafOfModules.isQuasicoherent (structureSheafRing X.toRingedSpace)).prop_of_iso
+    (fun i ↦ (SheafOfModules.isQuasicoherent (structureSheafRing X.toRingedSpace)).prop_of_iso
       ((homologyFunctorModelIso (SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) i).app c)
       (hc i))
-    (fun i => (SheafOfModules.isQuasicoherent (structureSheafRing Y.toRingedSpace)).prop_of_iso
+    (fun i ↦ (SheafOfModules.isQuasicoherent (structureSheafRing Y.toRingedSpace)).prop_of_iso
       ((homologyFunctorModelIso (SheafOfModules.{u} (structureSheafRing Y.toRingedSpace)) i).app K)
       (hK i))
 
-/-- The comparison of `Lf^* ⋙ (c ⊗ᴸ -) ⋙ Lg^*` at the two models. -/
+/-- The functors `Lg^*(c ⊗ᴸ Lf^*-)` on the two models agree. -/
 def pullbackTensorPullbackModelIso {Z : Scheme.{u}} (g : Z ⟶ X) (c : DerivedCategory X.Modules) :
     standardPullbackTensorPullback f g c ⋙
         (DCAG.Injectives.grothendieckModelEquiv.{u}
@@ -313,9 +295,9 @@ def pullbackTensorPullbackModelIso {Z : Scheme.{u}} (g : Z ⟶ X) (c : DerivedCa
     Functor.isoWhiskerRight (DCAG.DerivedModel.derivedPullbackModelIso f.toLRSHom.toShHom)
       _ ≪≫ Functor.associator _ _ _
 
-/-- **Tensoring the derived pullback of a map invertible on an open gives a map invertible on its
-inverse image**, at the locally small model: for a cartesian square `j' ≫ f = f' ≫ j` with `j`
-an open immersion and `u` invertible on `V`, the map `c ⊗ᴸ Lf^*u` is invertible on `U`. -/
+/-- **If `u` is invertible on an open, then `c ⊗ᴸ Lf^*u` is invertible on its inverse image**: for a
+cartesian square with `j' ≫ f = f' ≫ j` and `j` an open immersion, the restriction of `c ⊗ᴸ Lf^*u`
+along `j'` is invertible if that of `u` along `j` is. -/
 theorem isIso_derivedRestrict_tensor_pullback_map {U V : Scheme.{u}} {j' : U ⟶ X} {f' : U ⟶ V}
     {j : V ⟶ Y} (sq : IsPullback j' f' f j) [IsOpenImmersion j] (c : DerivedCategory X.Modules)
     {J I : DerivedCategory Y.Modules} (u : J ⟶ I)
@@ -327,7 +309,7 @@ theorem isIso_derivedRestrict_tensor_pullback_map {U V : Scheme.{u}} {j' : U ⟶
   have hs : j'.toLRSHom.toShHom ≫ f.toLRSHom.toShHom =
       f'.toLRSHom.toShHom ≫ j.toLRSHom.toShHom := by
     simpa only [Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom] using
-      congrArg (fun k : U ⟶ Y => k.toLRSHom.toShHom) sq.w
+      congrArg (fun k : U ⟶ Y ↦ k.toLRSHom.toShHom) sq.w
   rw [NatIso.isIso_map_iff (derivedRestrictIsoDerivedPullback j')]
   have hj : IsIso ((derivedPullback j).map u) :=
     (NatIso.isIso_map_iff (derivedRestrictIsoDerivedPullback j) u).1 hu
@@ -336,8 +318,8 @@ theorem isIso_derivedRestrict_tensor_pullback_map {U V : Scheme.{u}} {j' : U ⟶
   exact (isIso_map_iff_of_iso _ _ (pullbackTensorPullbackModelIso f j' c) u).2
     (isIso_standard_pullback_tensor_pullback_map _ f'.toLRSHom.toShHom _ _ hs c _ hj')
 
-/-- **The symmetry of `⊗ᴸ_{𝒪_Z}`** at the locally small model, as an isomorphism of functors
-`A ⊗ᴸ - ≅ - ⊗ᴸ A`: the braiding of the symmetric monoidal structure of [Stacks, Tag 0FPT]. -/
+/-- **The symmetry `A ⊗ᴸ - ≅ - ⊗ᴸ A`** of the derived tensor product.  See also
+[Stacks, Tag 0FPT]. -/
 def tensorSwapIso (Z : Scheme.{u}) (A : DerivedCategory Z.Modules) :
     (derivedTensor Z).obj A ≅ (derivedTensor Z).flip.obj A :=
   letI := Scheme.Modules.canonicalDerivedMonoidal Z
@@ -346,9 +328,8 @@ def tensorSwapIso (Z : Scheme.{u}) (A : DerivedCategory Z.Modules) :
   (derivedTensorIsoCurriedTensor Z).app A ≪≫ BraidedCategory.tensorLeftIsoTensorRight A ≪≫
     ((flipFunctor _ _ _).mapIso (derivedTensorIsoCurriedTensor Z)).symm.app A
 
-/-- **`- ⊗ᴸ P` at the locally small model is the tensor product of the derived internal Hom
-adjunction** `DCAG.Duality.InternalHom.derivedTensorSheafHomAdjunction`, which is transported
-from the standard model. -/
+/-- **The functor `- ⊗ᴸ P` is the left adjoint `DCAG.Duality.InternalHom.derivedTensorRight P` of
+`R𝓗om(P, -)`.** -/
 def derivedTensorRightIso (Z : Scheme.{u}) (P : DerivedCategory Z.Modules) :
     (derivedTensor Z).flip.obj P ≅ DCAG.Duality.InternalHom.derivedTensorRight P :=
   let e := DCAG.DerivedModel.schemeModulesComparison Z

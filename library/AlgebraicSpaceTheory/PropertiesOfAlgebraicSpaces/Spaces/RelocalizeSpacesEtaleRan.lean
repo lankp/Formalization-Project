@@ -2,32 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeSpacesEtaleRan.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelocalizeSpacesEtale
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureMapSharp
 
 /-!
-# Extension of sheaves to the spaces-étale site under relocalization
+# Extension to the spaces-étale site and change of the base scheme
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `X` an algebraic space over `T`. A presheaf
-on the small étale site of `X` extends to the spaces-étale site by the right Kan extension along
-the comparison functor of Stacks 03G1. This file shows that the extension commutes with the
-relocalization `Λ`: extending the restriction `e_X^* G` of a presheaf `G` on the small étale site
-of `Λ X` is the same as extending `G` and restricting along `Λ`.
-
-The extension along `cmp_{Λ X}` composed with `Λ` is a pointwise right Kan extension along
-`cmp_X`, because the charts of `Λ W` above which the limit is taken are exactly the relocalized
-charts of `W`: `Λ` is fully faithful on spaces-étale sites
-(`AlgebraicGeometry.Space.relocalizeSpacesEtaleFullyFaithful`) and the small étale sites are
-equivalent.
+Let $T \to S$ be a morphism of schemes and $X$ an algebraic space over $T$. The right Kan extension
+of a presheaf from the small étale site of $\Lambda X$ to its spaces-étale site restricts to that
+for $X$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.relocalizeRanIso`: `Λ ⋙ Ran_{cmp_{Λ X}} G ≅ Ran_{cmp_X} (e_X^* G)`.
+* `AlgebraicGeometry.Space.relocalizeRanIso`: this isomorphism.
+
+## References
+
+* [Stacks Project, Tag 03G1](https://stacks.math.columbia.edu/tag/03G1)
 -/
 
 @[expose] public noncomputable section
@@ -41,23 +37,21 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS) (X : AlgebraicSpaces B T hT)
 
-/-- Right Kan extensions along the comparison functor of `Λ X` exist; this is
-`AlgebraicGeometry.Space.hasPointwiseRightKanExtension_comparisonFunctor` at `Λ X`, which
-instance search cannot find through the projection of `relocalizeSpace`. -/
+/-- The right Kan extensions from the small étale site of $\Lambda X$ to its spaces-étale site
+exist. -/
 instance hasPointwiseRightKanExtension_comparisonFunctor_relocalize
     (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u) :
     (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.HasPointwiseRightKanExtension G :=
   hasPointwiseRightKanExtension_comparisonFunctor B S hS _ G
 
-/-- The comparison `cmp_X ⋙ Λ ≅ e_X ⋙ cmp_{Λ X}` on opposite categories. -/
+/-- The isomorphism `relocalizeComparisonIso` on opposite categories. -/
 abbrev relocalizeComparisonOpIso :
     (comparisonFunctor B T hT X).op ⋙ (relocalizeSpacesEtale B hT hS g X).op ≅
       (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op :=
   NatIso.op (relocalizeComparisonIso B hT hS g X)
 
-/-- The charts above `W` are the charts above `Λ W`: the functor between the indexing
-categories of the two right Kan extensions. -/
+/-- The étale charts of $X$ over $W$ as étale charts of $\Lambda X$ over $\Lambda W$. -/
 abbrev relocalizeRanIndex (W : SpacesEtale B T hT X) :
     StructuredArrow (op W) (comparisonFunctor B T hT X).op ⥤
       StructuredArrow (op ((relocalizeSpacesEtale B hT hS g X).obj W))
@@ -68,8 +62,7 @@ abbrev relocalizeRanIndex (W : SpacesEtale B T hT X) :
     StructuredArrow.pre _ (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op
 
-/-- The functor between the indexing categories is an equivalence: `Λ` is fully faithful on
-spaces-étale sites and the small étale sites are equivalent. -/
+/-- The étale charts of $X$ over $W$ are the étale charts of $\Lambda X$ over $\Lambda W$. -/
 instance isEquivalence_relocalizeRanIndex (W : SpacesEtale B T hT X) :
     (relocalizeRanIndex B hT hS g X W).IsEquivalence := by
   have : (relocalizeSpacesEtale B hT hS g X).op.Full := inferInstance
@@ -79,8 +72,8 @@ instance isEquivalence_relocalizeRanIndex (W : SpacesEtale B T hT X) :
 
 variable (G : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u)
 
-/-- The counit exhibiting `Λ ⋙ Ran_{cmp_{Λ X}} G` as a right extension of `e_X^* G` along
-`cmp_X`. -/
+/-- The restriction of the right Kan extension of $G$ to $X$ maps to the restriction of $G$ on étale
+charts. -/
 def relocalizeRanCounit :
     (comparisonFunctor B T hT X).op ⋙ ((relocalizeSpacesEtale B hT hS g X).op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G) ⟶
@@ -92,20 +85,21 @@ def relocalizeRanCounit :
     Functor.whiskerLeft (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op
       ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ranCounit.app G)
 
-/-- **`Λ ⋙ Ran_{cmp_{Λ X}} G` is a pointwise right Kan extension of `e_X^* G` along `cmp_X`.** -/
-def relocalizeRan_isPointwiseRightKanExtension :
+/-- The restriction to $X$ of the right Kan extension of $G$ is a pointwise right Kan extension of
+the restriction of $G$. -/
+def relocalizeRanIsPointwiseRightKanExtension :
     (Functor.RightExtension.mk _
       (relocalizeRanCounit B hT hS g X G)).IsPointwiseRightKanExtension :=
-  fun W => IsLimit.ofIsoLimit
+  fun W ↦ IsLimit.ofIsoLimit
     ((ranChartIsLimit B S hS (relocalizeSpace B hT hS g X) G
       ((relocalizeSpacesEtale B hT hS g X).obj W.unop)).whiskerEquivalence
         (relocalizeRanIndex B hT hS g X W.unop).asEquivalence)
-    (Cone.ext (Iso.refl _) (fun j => by
+    (Cone.ext (Iso.refl _) (fun j ↦ by
       dsimp [relocalizeRanCounit]
       simp only [Category.id_comp, Functor.map_comp, Category.assoc]))
 
-/-- **Extension to the spaces-étale site commutes with relocalization**:
-`Λ ⋙ Ran_{cmp_{Λ X}} G ≅ Ran_{cmp_X} (e_X^* G)`. -/
+/-- The restriction to $X$ of the right Kan extension of $G$ is the right Kan extension of the
+restriction of $G$. -/
 def relocalizeRanIso :
     (relocalizeSpacesEtale B hT hS g X).op ⋙
         (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G ≅
@@ -114,12 +108,11 @@ def relocalizeRanIso :
   have : ((relocalizeSpacesEtale B hT hS g X).op ⋙
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G).IsRightKanExtension
         (relocalizeRanCounit B hT hS g X G) :=
-    (relocalizeRan_isPointwiseRightKanExtension B hT hS g X G).isRightKanExtension
+    (relocalizeRanIsPointwiseRightKanExtension B hT hS g X G).isRightKanExtension
   Functor.rightKanExtensionUnique _ (relocalizeRanCounit B hT hS g X G) _
     ((comparisonFunctor B T hT X).op.ranCounit.app _)
 
-/-- The comparison `relocalizeRanIso` composed with the counit of `Ran_{cmp_X}` is the counit
-`relocalizeRanCounit`. -/
+/-- The isomorphism `relocalizeRanIso` commutes with the maps to the restriction of $G$. -/
 theorem relocalizeRanIso_hom_fac :
     Functor.whiskerLeft (comparisonFunctor B T hT X).op (relocalizeRanIso B hT hS g X G).hom ≫
         (comparisonFunctor B T hT X).op.ranCounit.app
@@ -128,10 +121,10 @@ theorem relocalizeRanIso_hom_fac :
   have : ((relocalizeSpacesEtale B hT hS g X).op ⋙
       (comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G).IsRightKanExtension
         (relocalizeRanCounit B hT hS g X G) :=
-    (relocalizeRan_isPointwiseRightKanExtension B hT hS g X G).isRightKanExtension
+    (relocalizeRanIsPointwiseRightKanExtension B hT hS g X G).isRightKanExtension
   simp [relocalizeRanIso]
 
-/-- The comparison `relocalizeRanIso` is natural in the presheaf. -/
+/-- The isomorphism `relocalizeRanIso` is natural in $G$. -/
 theorem relocalizeRanIso_hom_naturality
     {G G' : (SmallEtale B S hS ((relocalizeSpace B hT hS g X).1))ᵒᵖ ⥤ Type u} (φ : G ⟶ G') :
     Functor.whiskerLeft (relocalizeSpacesEtale B hT hS g X).op
@@ -151,7 +144,7 @@ theorem relocalizeRanIso_hom_naturality
   simp only [Functor.comp_map, Functor.whiskeringLeft_obj_map, Functor.id_map] at h₃ h₄
   rw [Functor.whiskerLeft_comp, Functor.whiskerLeft_comp, Category.assoc, Category.assoc, h₂, h₃,
     ← Category.assoc, h₁]
-  refine NatTrans.ext (funext fun U => ?_)
+  refine NatTrans.ext (funext fun U ↦ ?_)
   simp only [relocalizeRanCounit, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
     Category.id_comp, Category.assoc, Functor.comp_obj]
@@ -159,5 +152,3 @@ theorem relocalizeRanIso_hom_naturality
   exact congrArg (_ ≫ ·) (NatTrans.congr_app h₄ _)
 
 end AlgebraicGeometry.Space
-
-end

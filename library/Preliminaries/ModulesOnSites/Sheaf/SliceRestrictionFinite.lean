@@ -2,118 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SliceRestrictionFinite.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
-public import Mathlib.CategoryTheory.Sites.DenseSubsite.SheafEquiv
+public import Preliminaries.ModulesOnSites.Sheaf.CoherentSite
+public import Preliminaries.ModulesOnSites.Sheaf.FiniteTypeKernel
+public import Preliminaries.ModulesOnSites.Sheaf.OverFiniteFree
+import Preliminaries.ModulesOnSites.Sheaf.EpiOver
 
 /-!
-# Restriction of finite data to a slice site, with no products on the site
+# Finiteness conditions and restriction to a slice
 
-Let `R` be a sheaf of rings on a site `(C, J)` and let `x` be an object of `C`. Restriction
-`SheafOfModules.overFunctor R x` to the slice site over `x` is a left adjoint as soon as `C` has
-binary products, because the right adjoint is built from `CategoryTheory.Over.star`; that is how
-`SheafOfModules.Presentation.map`, `SheafOfModules.GeneratingSections.map` and
-`SheafOfModules.mapFreeIso` are usually fed the colimit preservation they ask for. A site in the
-sense of the Stacks project (Tag 00VH) is not assumed to have products, so every statement proved
-that way is weaker than its source.
-
-This file removes that hypothesis for **finite** data, which is all that finiteness statements
-about sheaves of modules ever need. Restriction is an additive functor between preadditive
-categories, so it preserves finite coproducts unconditionally; a finite presentation or a finite
-family of generating sections involves only finite coproducts and one cokernel, and the cokernel
-is handled by transporting the colimit along the finite free comparison rather than by asking the
-functor to preserve it. The net effect is products-free analogues of `Presentation.map`,
-`GeneratingSections.map` and `Presentation.quasicoherentData`, and a products-free form of Stacks
-Tag 01BP for a target with a local finite presentation.
-
-The file also records that the twice iterated slice hypotheses which Mathlib's
-`SheafOfModules.QuasicoherentData.bind` and this project's
-`DCAG.SheafOfModules.LocalKernel.isFiniteType_of_coversTop` carry are **not** extra hypotheses:
-they follow from the once sliced ones, because `CategoryTheory.Over.iteratedSliceEquiv` is an
-equivalence of sites.
+The site is not assumed to have products.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.SliceFinite.freeOverIso`: for a finite index type, the comparison
-  `free I ≅ (free I).over x`, built from additivity instead of from an adjunction.
-* `DCAG.SheafOfModules.SliceFinite.sliceGenerators`: the restriction to the slice site over `x`
-  of a finite family of generating sections.
-* `DCAG.SheafOfModules.SliceFinite.slicePresentation`: the restriction to the slice site over
-  `x` of a finite presentation, with `DCAG.SheafOfModules.SliceFinite.sliceKernelIso`
-  identifying the restricted kernel with the kernel of the restricted generating morphism.
-* `DCAG.SheafOfModules.SliceFinite.quasicoherentDataOfPresentation`: the quasi-coherent data on
-  the trivial cover attached to a finite global presentation. This is Mathlib's
-  `SheafOfModules.Presentation.quasicoherentData` without `HasBinaryProducts C`.
-* `DCAG.SheafOfModules.SliceFinite.localGeneratorsDataOfEpi`: local generators pushed forward
-  along an epimorphism.
-* `DCAG.SheafOfModules.SliceFinite.alphaOf` and `betaOf`: the two comparison morphisms of the
-  Stacks 01BP argument, as in
-  `DCAG.SheafOfModules.FiniteTypeKernel.alphaOf`/`betaOf` but with a finite index type and no
-  products.
+* `DCAG.SheafOfModules.SliceFinite.sliceGenerators`,
+  `DCAG.SheafOfModules.SliceFinite.slicePresentation`: the restrictions of generating sections and
+  of a presentation to a slice.
 
 ## Main results
 
-* `DCAG.SheafOfModules.SliceFinite.epi_overFunctor_map`: restriction to a slice site preserves
-  epimorphisms. This is local surjectivity restricted to a slice
-  (`DCAG.TensorCoherence.isLocallySurjective_overWhisker'`), not colimit preservation, so it
-  needs no products.
-* `DCAG.SheafOfModules.SliceFinite.preservesColimitsOfShape_discrete_overFunctor`: restriction
-  to a slice site preserves coproducts indexed by a finite type.
-* `DCAG.SheafOfModules.SliceFinite.isFinitePresentation_of_presentation`: a sheaf of modules
-  with a finite global presentation is of finite presentation.
-* `DCAG.SheafOfModules.SliceFinite.isFiniteType_of_epi`: a quotient of a sheaf of modules of
-  finite type is of finite type. This is `DCAG.SheafOfModules.isFiniteType_of_epi` without
-  `HasBinaryProducts C`.
-* `DCAG.SheafOfModules.SliceFinite.hasSheafify_iteratedSlice` and
-  `wEqualsLocallyBijective_iteratedSlice`: the twice iterated slice sheafification hypotheses
-  follow from the once sliced ones.
-* `DCAG.SheafOfModules.SliceFinite.isFiniteType_kernel_of_presentation`: Stacks Tag 01BP for a
-  target with a finite global presentation, with no products on the site.
-
-## Implementation notes
-
-**Why finite coproducts are free.** `SheafOfModules.pushforward` is additive on the nose: its
-action on morphisms is `PresheafOfModules.pushforward` applied to the underlying morphism of
-presheaves of modules, and that is precomposition with a functor followed by restriction of
-scalars, so `map (f + g) = map f + map g` holds by `rfl`. Mathlib's
-`CategoryTheory.Functor.preservesFiniteCoproductsOfAdditive` then gives preservation of
-coproducts indexed by a `Fin n`, and `preservesColimitsOfShape_of_equiv` transports that to an
-arbitrary finite index type. Nothing here is a size or smallness condition, and nothing uses the
-adjunction `SheafOfModules.overPushforwardOverAdj`.
-
-**Why the cokernel is free too.** `SheafOfModules.Presentation.map` asks for
-`PreservesColimitsOfSize`, which restriction to a slice site has only through that adjunction.
-The construction here never maps the cokernel: the restricted generating morphism is *defined* as
-`freeOverIso.hom ≫ overFunctor.map σ.π`, its epimorphy comes from `epi_overFunctor_map`, and the
-kernel of the restriction is identified with the restriction of the kernel by
-`DCAG.SheafOfModules.FiniteTypeKernel.preservesLimitPushforward`, which holds for any
-continuous functor. So only finite coproducts are ever mapped.
-
-**The iterated slice hypotheses.** For `Z : Over U` the equivalence
-`CategoryTheory.Over.iteratedSliceEquiv : Over Z ≌ Over Z.left` is an equivalence of sites
-between `(J.over U).over Z` and `J.over Z.left`; Mathlib records its inverse as an
-`IsDenseSubsite`. Transporting `HasSheafify` is then
-`CategoryTheory.Equivalence.hasSheafify`, and transporting `WEqualsLocallyBijective` is
-`CategoryTheory.GrothendieckTopology.WEqualsLocallyBijective.transport`, which additionally wants
-limits over the comma categories `StructuredArrow X G.op`. Those exist for a trivial reason:
-`G` is an equivalence, so each of those comma categories has an initial object, and a diagram
-whose source has an initial object has a limit. That is `hasInitial_structuredArrow`.
-
-**Duplication.** `alphaOf`, `betaOf`, `isFiniteType_kernel_of_presentation`,
-`localGeneratorsDataOfEpi` and `isFiniteType_of_epi` repeat
-`DCAG.SheafOfModules.FiniteTypeKernel.alphaOf`, `betaOf`,
-`isFiniteType_kernel_of_presentation`, `DCAG.SheafOfModules.localGeneratorsDataOfEpi` and
-`DCAG.SheafOfModules.isFiniteType_of_epi` with `HasBinaryProducts C` dropped and `Finite` added
-on the index types where the proof needs it.
-
-**Universes.** The site `C : Type u₁` has `Category.{v₁} C` and the sheaf of rings is
-`R : Sheaf J RingCat.{u}` with `u`, `u₁`, `v₁` unrelated, which is the generality in which
-Mathlib states `SheafOfModules.IsFiniteType` and `SheafOfModules.IsFinitePresentation`. Nothing
-is specialised.
+* `DCAG.SheafOfModules.SliceFinite.isFinitePresentation_of_presentation`: a sheaf of modules with a
+  finite presentation is of finite presentation.
+* `DCAG.SheafOfModules.SliceFinite.isFiniteType_kernel_of_presentation`: the kernel of an
+  epimorphism from a sheaf of modules with finitely many generators to one with a finite
+  presentation is of finite type.
 
 ## References
 
@@ -130,58 +46,41 @@ universe u v₁ u₁
 
 namespace DCAG.SheafOfModules.SliceFinite
 
-/-! ### Restriction to a slice site preserves epimorphisms and finite coproducts -/
+/-! ### Epimorphisms and finite coproducts -/
 
 section Basic
 
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {Rs : Sheaf J RingCat.{u}}
 
-/-- Restriction of sheaves of modules to a slice site is additive. -/
-instance additive_overFunctor (x : C) : (overFunctor.{u} Rs x).Additive where
-  map_add := by intros; rfl
-
 variable [HasSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Restriction to a slice site preserves epimorphisms.** An epimorphism of sheaves of modules
-is locally surjective, local surjectivity restricts to a slice site, and a locally surjective
-morphism of sheaves of modules is an epimorphism. No products on the site are needed. -/
+/-- The restriction of an epimorphism of sheaves of modules to a slice is an epimorphism. -/
 instance epi_overFunctor_map {M N : SheafOfModules.{u} Rs} (p : M ⟶ N) [Epi p] (x : C) :
     Epi ((overFunctor Rs x).map p) :=
-  DCAG.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
-    (DCAG.TensorCoherence.isLocallySurjective_overWhisker' J _ x
-      (DCAG.SheafOfModules.EpiMono.isLocallySurjective_of_epi p))
+  DCAG.SheafOfModules.EpiMono.epi_over p x
 
 variable [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
   [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **Restriction to a slice site preserves coproducts indexed by a finite type.** It is an
-additive functor between preadditive categories, hence preserves finite biproducts, and in a
-preadditive category a finite biproduct is a finite coproduct. -/
+/-- Restriction to a slice site preserves coproducts indexed by a finite type. -/
 instance preservesColimitsOfShape_discrete_overFunctor (x : C) (I : Type u) [Finite I] :
     PreservesColimitsOfShape (Discrete I) (overFunctor.{u} Rs x) := by
   obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin I
   have := (inferInstance : PreservesFiniteCoproducts (overFunctor.{u} Rs x)).preserves n
   exact preservesColimitsOfShape_of_equiv (Discrete.equivalence e.symm) _
 
-/-- Restriction to a slice site takes the unit sheaf of modules to the unit sheaf of modules, on
-the nose. The type must be ascribed: the two spellings are definitionally equal and are not
-interchangeable for `rw`. -/
-noncomputable def unitOverIso (x : C) :
-    unit (Rs.over x) ≅ (overFunctor.{u} Rs x).obj (unit Rs) :=
-  Iso.refl _
-
 /-- The restriction to the slice site over `x` of the free sheaf of modules on a finite index
 type, as a comparison isomorphism. -/
 noncomputable def freeOverIso (x : C) (I : Type u) [Finite I] :
     (free I : SheafOfModules.{u} (Rs.over x)) ≅ (overFunctor.{u} Rs x).obj (free I) :=
-  mapFreeIso (overFunctor.{u} Rs x) I (unitOverIso x)
+  mapFreeIso (overFunctor.{u} Rs x) I (FiniteTypeKernel.unitOverIso x)
 
 /-- The comparison `freeOverIso` sends the `i`-th basis section of the free sheaf of modules on the
 slice site to the restriction of the `i`-th basis section. -/
 @[reassoc (attr := simp)]
 lemma ιFree_freeOverIso_hom (x : C) (I : Type u) [Finite I] (i : I) :
     ιFree i ≫ (freeOverIso (Rs := Rs) x I).hom = (overFunctor Rs x).map (ιFree i) := by
-  change ιFree i ≫ (mapFreeIso (overFunctor.{u} Rs x) I (unitOverIso x)).hom = _
+  change ιFree i ≫ (mapFreeIso (overFunctor.{u} Rs x) I (FiniteTypeKernel.unitOverIso x)).hom = _
   rw [ιFree_mapFreeIso_hom]
   exact Category.id_comp _
 
@@ -232,26 +131,23 @@ instance localGeneratorsDataOfEpi_isFiniteType {N : SheafOfModules.{u} Rs}
     have := h.isFiniteType i
     inferInstanceAs ((σ.generators i).ofEpi ((overFunctor Rs (σ.X i)).map p)).IsFiniteType
 
-/-- A quotient of a sheaf of modules of finite type is of finite type. This is
-`DCAG.SheafOfModules.isFiniteType_of_epi` without `HasBinaryProducts C`. -/
+/-- A quotient of a sheaf of modules of finite type is of finite type. -/
 theorem isFiniteType_of_epi {N : SheafOfModules.{u} Rs} (p : M ⟶ N) [Epi p]
     (hM : M.IsFiniteType) : N.IsFiniteType := by
   obtain ⟨σ, hσ⟩ := hM.exists_localGeneratorsData
   exact { exists_localGeneratorsData :=
     Exists.intro (localGeneratorsDataOfEpi σ p) inferInstance }
 
-/-- The restriction to the slice site over `x` of the kernel of the generating morphism is the
-kernel of the restricted generating morphism: restriction preserves limits, and a kernel does not
-change under precomposition with an isomorphism. -/
+/-- The restriction to the slice of the kernel of the morphism of generating sections is the kernel
+of the restriction. -/
 noncomputable def sliceKernelIso (σ : M.GeneratingSections) [σ.IsFiniteType] (x : C) :
     (overFunctor Rs x).obj (kernel σ.π) ≅ kernel (sliceGenerators σ x).π :=
   PreservesKernel.iso (overFunctor Rs x) σ.π ≪≫
     (kernelIsIsoComp (freeOverIso x σ.I).hom ((overFunctor Rs x).map σ.π)).symm ≪≫
-      eqToIso (by rw [sliceGenerators_π]; rfl)
+      eqToIso (congrArg (fun φ : free (R := Rs.over x) σ.I ⟶ (overFunctor Rs x).obj M ↦
+        kernel φ) (sliceGenerators_π σ x)).symm
 
-/-- The restriction to the slice site over `x` of a finite presentation. This is Mathlib's
-`SheafOfModules.Presentation.map` along `SheafOfModules.overFunctor`, built without assuming
-that the site has binary products. -/
+/-- The restriction to the slice site over `x` of a finite presentation. -/
 noncomputable def slicePresentation (P : M.Presentation) [P.IsFinite] (x : C) :
     (M.over x).Presentation where
   generators := sliceGenerators P.generators x
@@ -263,8 +159,7 @@ instance slicePresentation_isFinite (P : M.Presentation) [P.IsFinite] (x : C) :
   isFiniteType_generators := ⟨inferInstanceAs (Finite P.generators.I)⟩
   isFiniteType_relations := ⟨inferInstanceAs (Finite P.relations.I)⟩
 
-/-- The quasi-coherent data on the trivial cover attached to a finite global presentation. This
-is Mathlib's `SheafOfModules.Presentation.quasicoherentData` without `HasBinaryProducts C`. -/
+/-- The quasi-coherent data on the trivial cover attached to a finite global presentation. -/
 noncomputable def quasicoherentDataOfPresentation (P : M.Presentation) [P.IsFinite] :
     M.QuasicoherentData where
   I := C
@@ -281,7 +176,7 @@ instance quasicoherentDataOfPresentation_isFinitePresentation (P : M.Presentatio
     (quasicoherentDataOfPresentation P).IsFinitePresentation where
   isFinite_presentation x := slicePresentation_isFinite P x
 
-/-- **A sheaf of modules with a finite global presentation is of finite presentation.** -/
+/-- A sheaf of modules with a finite global presentation is of finite presentation. -/
 theorem isFinitePresentation_of_presentation (P : M.Presentation) [P.IsFinite] :
     M.IsFinitePresentation :=
   ⟨⟨quasicoherentDataOfPresentation P, inferInstance⟩⟩
@@ -303,13 +198,14 @@ theorem hasInitial_structuredArrow {D E : Type*} [Category* D] [Category* E] (T 
 
 variable {C : Type u₁} [Category.{v₁} C] (J : GrothendieckTopology C)
 
-/-- **Sheafification on a twice iterated slice site.** `Over.iteratedSliceEquiv` identifies the
-site `((J.over U).over Z)` with the site `J.over Z.left`. -/
+/-- Sheafification on a twice iterated slice site. `Over.iteratedSliceEquiv` identifies the site
+`((J.over U).over Z)` with the site `J.over Z.left`. -/
 theorem hasSheafify_iteratedSlice [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}] (U : C)
     (Z : Over U) : HasSheafify ((J.over U).over Z) AddCommGrpCat.{u} :=
   Equivalence.hasSheafify ((J.over U).over Z) (J.over Z.left) Z.iteratedSliceEquiv _
 
-/-- **Local bijectivity on a twice iterated slice site.** -/
+/-- On a slice of a slice of a slice, the morphisms of abelian presheaves inverted by sheafification
+are the locally bijective ones. -/
 theorem wEqualsLocallyBijective_iteratedSlice
     [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
     [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}] (U : C) (Z : Over U) :
@@ -324,7 +220,7 @@ theorem wEqualsLocallyBijective_iteratedSlice
 
 end Iterated
 
-/-! ### Stacks Tag 01BP without products on the site -/
+/-! ### Kernels of epimorphisms -/
 
 section Kernel
 
@@ -333,8 +229,8 @@ variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} {Rs : 
   [∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{u}]
   [∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- The comparison morphism `α` of the Stacks 01BP argument, assembled over `V` from local lifts
-of the generators of the source through the presentation of the target. -/
+/-- The morphism `α` of local lifts of the images of the generators of the source to the free sheaf
+of modules on the generators of the target. -/
 noncomputable def alphaOf {n Iγ : Type u} [Finite n] (V : C)
     (τ : Iγ → (unit (Rs.over V) ⟶ (free (R := Rs) n).over V)) :
     free (R := Rs.over V) Iγ ⟶ free (R := Rs.over V) n :=
@@ -355,28 +251,22 @@ lemma alphaOf_spec {n Iγ : Type u} [Finite n] [Finite Iγ] {F G : SheafOfModule
   rw [hτ k]
   exact (overFunctor Rs V).map_comp _ _
 
-/-- The comparison morphism `β` of the Stacks 01BP argument, assembled over `V` from local lifts
-of the presentation generators of the target through `θ`. -/
-noncomputable def betaOf {n : Type u} {G : SheafOfModules.{u} Rs} (V : C)
-    (υ : n → (unit (Rs.over V) ⟶ G.over V)) :
-    free (R := Rs.over V) n ⟶ G.over V :=
-  (freeHomEquiv _).symm fun l => (G.over V).unitHomEquiv (υ l)
-
-/-- `betaOf` is a lift of the presentation of the target through `θ`. -/
+/-- `FiniteTypeKernel.betaOf` is a lift of the presentation of the target through `θ`. -/
 lemma betaOf_spec {n : Type u} [Finite n] {F G : SheafOfModules.{u} Rs} (θ : G ⟶ F) (V : C)
     (φ₀ : free (R := Rs) n ⟶ F) (υ : n → (unit (Rs.over V) ⟶ G.over V))
     (hυ : ∀ l, υ l ≫ θ.over V =
       (show unit (Rs.over V) ⟶ F.over V from (ιFree l ≫ φ₀).over V)) :
-    betaOf (Rs := Rs) V υ ≫ θ.over V = (freeOverIso V n).hom ≫ φ₀.over V := by
+    FiniteTypeKernel.betaOf (R := Rs) V υ ≫ θ.over V = (freeOverIso V n).hom ≫ φ₀.over V := by
   refine FiniteTypeKernel.free_hom_ext fun l => ?_
-  simp only [betaOf, FiniteTypeKernel.ιFree_freeHomEquiv_symm_assoc, Equiv.symm_apply_apply,
+  simp only [FiniteTypeKernel.betaOf, FiniteTypeKernel.ιFree_freeHomEquiv_symm_assoc,
+    Equiv.symm_apply_apply,
     ιFree_freeOverIso_hom_assoc]
   rw [hυ l]
   exact (overFunctor Rs V).map_comp _ _
 
-/-- Over an object `V` where the generators of `G` lift through the presentation of `F`, and the
-presentation generators of `F` lift through `θ`, the restriction of `kernel θ` to the slice site
-over `V` is generated by finitely many sections. -/
+/-- If the images of the generators of `G` lift over `V` to the free sheaf of modules on the
+generators of `F`, and these generators lift over `V` along `θ`, then finitely many sections
+generate the kernel of `θ` over `V`. -/
 lemma exists_generatingSections_over {F G : SheafOfModules.{u} Rs}
     (P : F.Presentation) [P.IsFinite] (gs : G.GeneratingSections) [gs.IsFiniteType]
     (θ : G ⟶ F) (V : C)
@@ -392,7 +282,7 @@ lemma exists_generatingSections_over {F G : SheafOfModules.{u} Rs}
   have hα : alphaOf (Rs := Rs) V τ ≫ PV.generators.π = gsV.π ≫ θ.over V := by
     simp only [PV, gsV, slicePresentation, sliceGenerators_π]
     exact alphaOf_spec θ V _ _ τ hτ
-  have hβ : betaOf (Rs := Rs) V υ ≫ θ.over V = PV.generators.π := by
+  have hβ : FiniteTypeKernel.betaOf (R := Rs) V υ ≫ θ.over V = PV.generators.π := by
     simp only [PV, slicePresentation, sliceGenerators_π]
     exact betaOf_spec θ V _ υ hυ
   have hχφ : ((freeHomEquiv _).symm PV.relations.s ≫ kernel.ι PV.generators.π) ≫
@@ -402,14 +292,12 @@ lemma exists_generatingSections_over {F G : SheafOfModules.{u} Rs}
   refine ⟨GeneratingSections.equivOfIso (PreservesKernel.iso (overFunctor Rs V) θ).symm
     (FiniteTypeKernel.generatingSectionsKernel
       ((freeHomEquiv _).symm PV.relations.s ≫ kernel.ι PV.generators.π) gsV.π
-      (alphaOf (Rs := Rs) V τ) (betaOf (Rs := Rs) V υ) PV.generators.π (θ.over V)
+      (alphaOf (Rs := Rs) V τ) (FiniteTypeKernel.betaOf (R := Rs) V υ) PV.generators.π (θ.over V)
       hχφ hα hβ PV.isColimit), ?_⟩
   exact inferInstanceAs (Finite (PV.relations.I ⊕ gsV.I))
 
-/-- **Stacks Tag 01BP for a target with a finite global presentation, with no products on the
-site.** If `F` admits a finite presentation by global sections and `θ : G ⟶ F` is an epimorphism
-from a sheaf of modules generated by finitely many global sections, then `Ker θ` is of finite
-type. -/
+/-- The kernel of an epimorphism `θ : G ⟶ F` is of finite type if `F` has a finite presentation and
+`G` is generated by finitely many global sections. -/
 theorem isFiniteType_kernel_of_presentation {F G : SheafOfModules.{u} Rs}
     (P : F.Presentation) [P.IsFinite] (gs : G.GeneratingSections) [gs.IsFiniteType]
     (θ : G ⟶ F) [Epi θ] : (kernel θ).IsFiniteType := by

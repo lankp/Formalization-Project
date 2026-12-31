@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DifferentialGradedAlgebra.Module.DirectSum
 public import Preliminaries.DifferentialGradedAlgebra.Module.DGCategory
 
 /-!

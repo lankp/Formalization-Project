@@ -2,233 +2,448 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteOverDenseOpenSubspace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FiniteOverDenseOpenSubspace.ZeroPointNeighbourhoods
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FiniteOverDenseOpenSubspace.QuasiCompactAndSeparatedCases
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FiniteOverDenseOpenSubspace.EtaleChartsAndAtlases
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.CodimensionZeroCriterion
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BirationalMorphism.SchematicLocus
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericallyFinite
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FpqcOpenSubspaceDescent
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.FiniteProperQuasiFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.SchemeTheoreticDensity.OpenSubspaceCharts
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosedAffineBase
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.QuasiSeparatedDiagonal
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.FpqcCoveringBaseChange
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.FiniteOverDenseOpen
 
 /-!
 # Finiteness over a dense open subspace of the target
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces over a scheme `S` which is locally of finite
-type, and write `X⁰ ⊂ |X|` and `Y⁰ ⊂ |Y|` for the sets of points of codimension zero. If `Y` is
-decent, `X⁰` and `Y⁰` are finite with `f^{-1}(Y⁰) = X⁰`, and `f` is quasi-compact or separated,
-then `f` is finite over a dense open subspace of `Y` (**Stacks 0BBC**). The auxiliary results are
-in `ZeroPointNeighbourhoods`, `QuasiCompactAndSeparatedCases` and `EtaleChartsAndAtlases`. Here
-points of a scheme are compared with the classes of their residue-field valued points, so that
-the points of codimension zero of a representable algebraic space are the generic points of the
-scheme, and with this the proof of **Stacks 0BBC** is completed.
+Let `f : X ⟶ Y` be a morphism of algebraic spaces, locally of finite type, with `Y` decent.  Let
+the sets `X⁰` and `Y⁰` of points of codimension zero be finite and `f⁻¹(Y⁰) = X⁰`.  If `f` is
+quasi-compact or separated, then `f` is finite over a dense open subspace of `Y`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_isDenseOpenSubspace_isFinite_pullback_snd`: **Stacks 0BBC**.
+* `AlgebraicGeometry.Space.exists_quasiCompact_openSubspace_covering_finite`: finitely many points
+  lie in a quasi-compact open subspace.
+* `AlgebraicGeometry.Space.exists_isDenseOpenSubspace_isFinite_pullback_snd`: the statement above
+  (Stacks 0BBC).
+
+## Implementation notes
+
+It is enough to find for each `y ∈ Y⁰` an open neighborhood over which `f` is finite.  Since `y`
+lies in the schematic locus of `Y`, the space `Y` may be replaced by an affine scheme `V` with
+finitely many generic points.
+
+* Let `X` be quasi-compact, `U ⟶ X` an affine atlas and `R = U ×_X U`.  Then `U` and `R` have
+  finitely many generic points, which are the points over the generic points of `V`.  Since `R` is
+  separated, `U ⟶ V` and `R ⟶ V` are finite over a dense open of `V` (Stacks 0BAI), and so is `X ⟶
+  V`.
+* Let `X` be separated over `V`.  A quasi-compact open `X' ⊆ X` with `X⁰ ⊆ X'` is finite over a
+  neighborhood of `y`, and there it is closed in `X` and dense.
+
+## References
+
+* [Stacks Project, Tag 0BBC](https://stacks.math.columbia.edu/tag/0BBC)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 
-universe u v w
+universe u
+
+namespace AlgebraicGeometry
+
+/-! ### Fibers of a self-product -/
+
+/-- Let `k : U ⟶ V` be quasi-compact, quasi-separated and locally of finite type, and `R ⟶ U ×_V
+U` a monomorphism.  If `k` is finite over an affine open neighborhood of a generic point `v` of
+`V`, then `R` has finitely many points over `v`. -/
+private theorem finite_preimage_of_mono_selfPullback {R P U V : Scheme.{u}}
+    {k : U ⟶ V} [LocallyOfFiniteType k] [QuasiCompact k] [QuasiSeparated k] {p q : P ⟶ U}
+    (sq : IsPullback p q k k) (d : R ⟶ P) [Mono d] {v : V} (hv : v ∈ genericPoints V)
+    (O : V.affineOpens) (hO : v ∈ O.1) [_root_.AlgebraicGeometry.IsFinite (k ∣_ O.1)] :
+    ((d ≫ q ≫ k) ⁻¹' {v}).Finite := by
+  have : LocallyOfFiniteType q := MorphismProperty.of_isPullback sq ‹_›
+  have : QuasiCompact q := MorphismProperty.of_isPullback sq ‹_›
+  have : QuasiSeparated q := MorphismProperty.of_isPullback sq ‹_›
+  have : _root_.AlgebraicGeometry.IsFinite (q ∣_ k ⁻¹ᵁ O.1) := by
+    have h := (isPullback_morphismRestrict q (k ⁻¹ᵁ O.1)).flip.paste_horiz sq
+    rw [← morphismRestrict_ι] at h
+    have hk := (isPullback_morphismRestrict k O.1).flip
+    rw [← hk.lift_fst _ _ (h.w.trans (Category.assoc _ _ _).symm)] at h
+    exact MorphismProperty.of_isPullback (P := @_root_.AlgebraicGeometry.IsFinite.{u})
+      (.of_right h (hk.lift_snd _ _ _) hk) ‹_›
+  have h : ((q ≫ k) ⁻¹' {v}).Finite :=
+    (AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict
+      (q ≫ k) v hv).2 ⟨O, hO, morphismRestrict_comp q k O.1 ▸
+        MorphismProperty.comp_mem @_root_.AlgebraicGeometry.IsFinite.{u} _ _ this ‹_›⟩
+  exact (h.preimage d.injective.injOn).subset fun r hr ↦ hr
+
+/-- Let `k : U ⟶ V` be quasi-compact, quasi-separated and locally of finite type.  If the points
+over the generic points of `V` are generic, then `k` is finite over an affine open neighborhood of
+each generic point of `V`. -/
+private theorem exists_affineOpens_isFinite_restrict_of_preimage_subset {U V : Scheme.{u}}
+    (k : U ⟶ V) [LocallyOfFiniteType k] [QuasiCompact k] [QuasiSeparated k]
+    (h : k ⁻¹' genericPoints V ⊆ genericPoints U) {v : V} (hv : v ∈ genericPoints V) :
+    ∃ O : V.affineOpens, v ∈ O.1 ∧ _root_.AlgebraicGeometry.IsFinite (k ∣_ O.1) := by
+  have hqf := ((AlgebraicGeometry.quasiFiniteAt_over_genericPoint_tfae k v hv).out 1 2).1
+    ((Set.preimage_mono (Set.singleton_subset_iff.2 hv)).trans h)
+  exact (AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict
+    k v hv).1 ((AlgebraicGeometry.finite_setOf_mapsTo_and_quasiFiniteAt k v).subset
+      fun x hx ↦ ⟨hx, hqf x hx⟩)
+
+/-- If a scheme has finitely many generic points, then a dense open contains them. -/
+private theorem mem_of_dense_of_finite_genericPoints {X : Scheme.{u}}
+    (hX : (genericPoints X).Finite) {U : X.Opens} (hU : Dense (U : Set X))
+    {x : X} (hx : x ∈ genericPoints X) : x ∈ U := by
+  have := hX.to_subtype
+  have : Finite (irreducibleComponents X) := .of_equiv _ genericPoints.equiv
+  exact Space.mem_of_mem_genericPoints_of_dense U.isOpen hU (Set.toFinite _) hx
+
+end AlgebraicGeometry
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] pointTopology
-attribute [local instance] CategoryTheory.MorphismProperty.relative_isStableUnderBaseChange
 
-set_option synthInstance.maxHeartbeats 400000 in
--- instance synthesis for these presheaf-category limit instances exceeds the default budget
-/-- Discrete limits of presheaves on the big fppf site (instance search times out without this
-shortcut). -/
-local instance (priority := high) hasLimitsOfShape_discrete_presheaf_finiteOverDenseOpenSubspace
-    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  inferInstance
+/-! ### Points of codimension zero -/
 
-open FiniteOverDense
+/-- Finitely many points of an algebraic space lie in a quasi-compact open subspace. -/
+theorem exists_quasiCompact_openSubspace_covering_finite
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hX : IsAlgebraicSpace B S hS X)
+    (A : Set (points B S hS X)) (hA : A.Finite) :
+    ∃ U : Subfunctor X,
+      IsOpenSubspace B S hS U ∧
+      IsQuasiCompactSpace B S hS U.toFunctor ∧
+      A ⊆ Set.range (pointsMap B S hS U.toFunctor U.ι) := by
+  choose N hN using fun x : points B S hS X ↦
+    (hasBasis_nhds_isOpen_isCompact B S hS X hX x).ex_mem
+  obtain ⟨U, hU, hr⟩ := exists_isOpenSubspace_range_pointsMap_eq B S hS hX (⋃ x ∈ A, N x)
+    (isOpen_biUnion fun x _ ↦ (hN x).1)
+  have : Mono U.ι := mono_of_presheaf_isOpenImmersion hU.2
+  refine ⟨U, hU, (isQuasiCompactSpace_iff_compactSpace_points B S hS _ hU.1).2 ⟨?_⟩,
+    hr ▸ fun x hx ↦ Set.mem_biUnion hx (hN x).2.2⟩
+  rw [(Topology.IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_pointsMap B S hS U.ι)
+    (pointsMap_injective_of_mono B S hS U.ι) (isOpenMap_pointsMap_of_isOpenImmersion B S hS U.ι
+      hU.2)).isInducing.isCompact_iff, Set.image_univ, hr]
+  exact hA.isCompact_biUnion fun x _ ↦ (hN x).2.1
 
-private theorem residueFieldValuedPoint_schemePoint
-    (U : BigFppfOver B S hS)
-    (z : (BigFppfOver.toScheme B S hS).obj U) :
-    schemePoint B S hS U (residueFieldValuedPoint B S hS U z) = z := by
-  let T := (BigFppfOver.toScheme B S hS).obj U
-  let kobj : B.Schemes := B.obj (B.residueField_spec_contains U.left.property z)
-  change (B.inclusion.map (B.inclusion.preimage (X := kobj) (Y := U.left)
-    (T.fromSpecResidueField z))) _ = z
-  rw [B.inclusion.map_preimage]
-  exact Scheme.fromSpecResidueField_apply z _
+/-- Let `Y` be a decent algebraic space with finitely many points of codimension zero.  Every such
+point lies in an open subspace that is an affine scheme. -/
+private theorem exists_affine_isOpenImmersion_of_localRingDimension_eq_zero
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
+    (hdecent : IsDecentSpace B S hS Y)
+    (hfin : {y : points B S hS Y | localRingDimension B S hS y = 0}.Finite)
+    {y : points B S hS Y} (hy : localRingDimension B S hS y = 0) :
+    ∃ (V : BigFppfOver B S hS) (j : yoneda.obj V ⟶ Y) (q : points B S hS (yoneda.obj V)),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧ IsOpenImmersion B S hS j ∧
+        pointsMap B S hS _ j q = y := by
+  have : T0Space (points B S hS Y) := t0Space_points_of_isDecentSpace B S hS hY hdecent
+  have : QuasiSober (points B S hS Y) := quasiSober_points_of_isDecentSpace B S hS hY hdecent
+  have hgen (x) := mem_genericPoints_iff_localRingDimension_eq_zero B S hS hY hdecent x
+  have : Finite (genericPoints (points B S hS Y)) :=
+    (hfin.subset fun x hx ↦ (hgen x).1 hx).to_subtype
+  have : Finite (irreducibleComponents (points B S hS Y)) := .of_equiv _ genericPoints.equiv
+  let c := schematicGenericChart B S hS hY
+    (exists_denseRange_isRepresentable_isOpenSubspace_of_isDecentSpace B S hS hY hdecent)
+    (Set.toFinite _) y ((hgen y).2 hy)
+  obtain ⟨_, ⟨A, hA, rfl⟩, hz, -⟩ :=
+    ((BigFppfOver.toScheme B S hS).obj c.U).isBasis_affineOpens.exists_subset_of_mem_open
+      (Set.mem_univ (pointsToScheme B S hS c.U c.point.class)) isOpen_univ
+  obtain ⟨V, i, hi, hr, hV⟩ := BigFppfOver.exists_affineOpen_restrict B S hS c.U ⟨A, hA⟩
+  obtain ⟨q, hq⟩ := exists_pointsMap_yonedaMap_eq_of_mem_range B S hS i c.point.class (hr.symm ▸ hz)
+  exact ⟨V, yoneda.map i ≫ c.immersion, q, hV, isOpenImmersion_comp B S hS _ _
+    ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
+      (P := @_root_.AlgebraicGeometry.IsOpenImmersion.{u}) i).2 hi) c.isOpen,
+    by rw [pointsMap_comp_apply, hq, c.mapsTo]⟩
 
-/-- The scheme point of a field valued point is carried along a morphism of the site. -/
-private theorem schemePoint_fieldValuedPoint_map
-    {U V : BigFppfOver B S hS} (f : U ⟶ V)
-    (p : FieldValuedPoint B S hS (yoneda.obj U)) :
-    schemePoint B S hS V (FieldValuedPoint.map B S hS (yoneda.obj U) (yoneda.map f) p) =
-      (BigFppfOver.toScheme B S hS).map f (schemePoint B S hS U p) := by
-  change (BigFppfOver.toScheme B S hS).map (p.value ≫ f) _ = _
-  rw [Functor.map_comp]
-  rfl
+/-- If `Y` has finitely many points of codimension zero, then a scheme that is an open subspace of
+`Y` has finitely many generic points. -/
+private theorem finite_genericPoints_of_isOpenImmersion {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hY : IsAlgebraicSpace B S hS Y)
+    (hfin : {y : points B S hS Y | localRingDimension B S hS y = 0}.Finite)
+    {V : BigFppfOver B S hS} {j : yoneda.obj V ⟶ Y} (hj : IsOpenImmersion B S hS j) :
+    (genericPoints ((BigFppfOver.toScheme B S hS).obj V)).Finite := by
+  have : Mono j := mono_of_presheaf_isOpenImmersion hj
+  refine ((hfin.preimage (pointsMap_injective_of_mono B S hS j).injOn).image
+    (pointsToScheme B S hS V)).subset fun z hz ↦ ?_
+  obtain ⟨p, rfl⟩ := surjective_pointsToScheme B S hS V z
+  exact ⟨p, (localRingDimension_pointsMap_eq_zero_iff B S hS hY
+    (presheaf_etale_of_isOpenImmersion B S hS hj) p).2 hz, rfl⟩
 
-private theorem residueFieldValuedPoint_class_schemePoint
-    (U : BigFppfOver B S hS)
-    (p : FieldValuedPoint B S hS (yoneda.obj U)) :
-    (residueFieldValuedPoint B S hS U (schemePoint B S hS U p)).class
-      B S hS (yoneda.obj U) = p.class B S hS (yoneda.obj U) := by
-  let F := BigFppfOver.toScheme B S hS
-  let m : Spec (.of p.carrier) ⟶ F.obj U := F.map p.value
-  have : IsLocalHom (Scheme.stalkClosedPointTo m).hom :=
-    Scheme.isLocalHom_stalkClosedPointTo' m
-  let z := schemePoint B S hS U p
-  let q := residueFieldValuedPoint B S hS U z
-  let a : Spec (.of p.carrier) ⟶ Spec ((F.obj U).residueField z) :=
-    Spec.map (@Scheme.descResidueField p.carrier p.field (F.obj U)
-      (m (IsLocalRing.closedPoint p.carrier)) (Scheme.stalkClosedPointTo m)
-      (Scheme.isLocalHom_stalkClosedPointTo' m))
-  have ha : a ≫ (F.obj U).fromSpecResidueField z = F.map p.value :=
-    Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField p.carrier (F.obj U) m
-  have hq : F.map q.value = (F.obj U).fromSpecResidueField z := by
-    let K := B.obj (B.residueField_spec_contains U.left.property z)
-    change B.inclusion.map (B.inclusion.preimage (X := K) (Y := U.left)
-      ((F.obj U).fromSpecResidueField z)) = _
-    exact B.inclusion.map_preimage _
-  let a₀ : (p.siteObject B S hS (yoneda.obj U)).left ⟶
-      (q.siteObject B S hS (yoneda.obj U)).left := B.inclusion.preimage a
-  have ha₀ : B.inclusion.map a₀ = a :=
-    B.inclusion.map_preimage (X := (p.siteObject B S hS (yoneda.obj U)).left)
-      (Y := (q.siteObject B S hS (yoneda.obj U)).left) a
-  have hleft : a₀ ≫ q.value.left = p.value.left := by
-    apply B.inclusion.map_injective
-    rw [Functor.map_comp]
-    change B.inclusion.map a₀ ≫ F.map q.value = F.map p.value
-    rw [hq]
-    exact (congrArg (fun g => g ≫ (F.obj U).fromSpecResidueField z) ha₀).trans ha
-  let a' : p.siteObject B S hS (yoneda.obj U) ⟶
-      q.siteObject B S hS (yoneda.obj U) := Over.homMk a₀ (by
-    calc
-      a₀ ≫ (q.siteObject B S hS (yoneda.obj U)).hom =
-          a₀ ≫ (q.value.left ≫ U.hom) := congrArg (fun j => a₀ ≫ j) q.value.w.symm
-      _ = p.value.left ≫ U.hom := by rw [← Category.assoc, hleft]
-      _ = _ := p.value.w)
-  have hav : a' ≫ q.value = p.value := (Over.forget _).map_injective hleft
-  apply FieldValuedPoint.class_eq_class_of_hasCommonExtension
-  exact ⟨p, ⟨a', hav⟩, FieldValuedPoint.dominates_refl B S hS _ p⟩
+/-! ### Finiteness over an affine scheme -/
 
-private theorem pointsMap_residueFieldValuedPoint
-    {U V : BigFppfOver B S hS} (f : U ⟶ V)
-    (z : (BigFppfOver.toScheme B S hS).obj U) :
-    pointsMap B S hS (yoneda.obj U) (yoneda.map f)
-      ((residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)) =
-    (residueFieldValuedPoint B S hS V
-      ((BigFppfOver.toScheme B S hS).map f z)).class
-        B S hS (yoneda.obj V) := by
-  let p := FieldValuedPoint.map B S hS (yoneda.obj U)
-    (yoneda.map f) (residueFieldValuedPoint B S hS U z)
-  have hp : schemePoint B S hS V p =
-      (BigFppfOver.toScheme B S hS).map f z := by
-    exact (schemePoint_fieldValuedPoint_map B S hS f _).trans
-      (congrArg _ (residueFieldValuedPoint_schemePoint B S hS U z))
-  change p.class B S hS (yoneda.obj V) = _
-  rw [← hp]
-  exact (residueFieldValuedPoint_class_schemePoint B S hS V p).symm
+section Affine
 
-private theorem residueFieldValuedPoint_class_surjective
-    (U : BigFppfOver B S hS) :
-    Function.Surjective (fun z : (BigFppfOver.toScheme B S hS).obj U =>
-      (residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)) := by
-  intro x
-  obtain ⟨p, rfl⟩ := Quot.exists_rep x
-  exact ⟨schemePoint B S hS U p,
-    residueFieldValuedPoint_class_schemePoint B S hS U p⟩
+variable {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hZ : IsAlgebraicSpace B S hS Z)
+  {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+  (hV : (genericPoints ((BigFppfOver.toScheme B S hS).obj V)).Finite) {f : Z ⟶ yoneda.obj V}
+  (hf : IsLocallyOfFiniteType B S hS f)
+  (hgen : ∀ z, localRingDimension B S hS z = 0 ↔
+    pointsToScheme B S hS V (pointsMap B S hS _ f z) ∈
+      genericPoints ((BigFppfOver.toScheme B S hS).obj V))
 
-private theorem residueFieldValuedPoint_class_injective
-    (U : BigFppfOver B S hS) :
-    Function.Injective (fun z : (BigFppfOver.toScheme B S hS).obj U =>
-      (residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)) := by
-  let X := (BigFppfOver.toScheme B S hS).obj U
-  let pt := fun z : X =>
-    (residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)
-  let inv : points B S hS (yoneda.obj U) → X := fun z =>
-    Quot.lift
-      (fun p : FieldValuedPoint B S hS (yoneda.obj U) =>
-        (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U p).point)
-      (by
-        intro p q hpq
-        obtain ⟨r, hpr, hqr⟩ := hpq
-        obtain ⟨f, hf⟩ := hpr
-        obtain ⟨g, hg⟩ := hqr
-        have hf' : f ≫ p.value = r.value := by
-          change (yoneda.obj U).map f.op p.value = r.value at hf
-          exact hf
-        have hg' : g ≫ q.value = r.value := by
-          change (yoneda.obj U).map g.op q.value = r.value at hg
-          exact hg
-        have hdom (s : FieldValuedPoint B S hS (yoneda.obj U))
-            (k : r.siteObject B S hS (yoneda.obj U) ⟶
-              s.siteObject B S hS (yoneda.obj U)) (hk : k ≫ s.value = r.value) :
-            (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U r).Dominates
-              (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U s) := by
-          refine ⟨B.inclusion.map k.left, ?_⟩
-          exact congrArg (fun t => B.inclusion.map t.left) hk
-        have hpq' : (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U p).HasCommonExtension
-            (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U q) :=
-          ⟨AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U r, hdom p f hf', hdom q g hg'⟩
-        exact (AlgebraicGeometry.FieldValuedPoint.hasCommonExtension_iff_point_eq _ _).mp hpq') z
-  have hinv (z : X) : inv (pt z) = z := by
-    change (AlgebraicGeometry.Space.toSchemeFieldValuedPoint B S hS U
-      (residueFieldValuedPoint B S hS U z)).point = z
-    exact residueFieldValuedPoint_schemePoint B S hS U z
-  intro x y h
-  exact (hinv x).symm.trans ((congrArg inv h).trans (hinv y))
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
+include hZ hgen in
+/-- Let the points of codimension zero of `Z` be the points over the generic points of `V`.  Then
+the same holds for each scheme that is étale over `Z`. -/
+private theorem preimage_genericPoints_eq_of_etale {A : BigFppfOver B S hS} {a : yoneda.obj A ⟶ Z}
+    (ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a) {m : A ⟶ V} (hm : yoneda.map m = a ≫ f) :
+    (BigFppfOver.toScheme B S hS).map m ⁻¹' genericPoints ((BigFppfOver.toScheme B S hS).obj V) =
+      genericPoints ((BigFppfOver.toScheme B S hS).obj A) := by
+  ext z
+  obtain ⟨p, rfl⟩ := surjective_pointsToScheme B S hS A z
+  rw [← localRingDimension_pointsMap_eq_zero_iff B S hS hZ ha, hgen, ← pointsMap_comp_apply, ← hm,
+    pointsToScheme_pointsMap_yoneda, Set.mem_preimage]
 
-private theorem localRingDimension_zero_of_schemeGeneric
-    (U : BigFppfOver B S hS)
-    (z : (BigFppfOver.toScheme B S hS).obj U)
-    (hz : z ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj U)) :
-    localRingDimension B S hS
-      ((residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)) = 0 := by
-  let p := residueFieldValuedPoint B S hS U z
-  apply (localRingDimension_eq_zero_iff_exists_etale_genericPoint
-    B S hS (isAlgebraicSpace_yoneda B S hS U)
-    (p.class B S hS (yoneda.obj U))).2
-  refine ⟨U, 𝟙 _, z, ?_, ?_, hz⟩
-  · intro V φ hφ
-    simpa only [Category.comp_id] using hφ
-  · refine ⟨p, ?_, ?_⟩
-    · exact residueFieldValuedPoint_schemePoint B S hS U z
-    · simp only [pointsMap_id', id_eq]
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] in
+include hV in
+/-- Let `U ⟶ Z ⟶ V` be morphisms with composite `k` and `R = U ×_Z U`, where `U` and `V` are
+schemes.  If `V` has finitely many generic points and the points of `U` and of `R` over these are
+the generic points, then `R` has finitely many generic points. -/
+private theorem finite_genericPoints_kernelPair {R U : BigFppfOver B S hS} {s t : R ⟶ U}
+    {g : yoneda.obj U ⟶ Z} (hR : IsPullback (yoneda.map s) (yoneda.map t) g g) {k : U ⟶ V}
+    (hst : s ≫ k = t ≫ k) [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map k)]
+    [QuasiCompact ((BigFppfOver.toScheme B S hS).map k)]
+    [QuasiSeparated ((BigFppfOver.toScheme B S hS).map k)]
+    (hU : (BigFppfOver.toScheme B S hS).map k ⁻¹'
+      genericPoints ((BigFppfOver.toScheme B S hS).obj V) ⊆
+        genericPoints ((BigFppfOver.toScheme B S hS).obj U))
+    (hgR : (BigFppfOver.toScheme B S hS).map (t ≫ k) ⁻¹'
+      genericPoints ((BigFppfOver.toScheme B S hS).obj V) =
+        genericPoints ((BigFppfOver.toScheme B S hS).obj R)) :
+    (genericPoints ((BigFppfOver.toScheme B S hS).obj R)).Finite := by
+  have : Mono (pullback.lift s t hst) := ⟨fun m n h ↦ by
+    have h₁ := h =≫ pullback.fst k k
+    have h₂ := h =≫ pullback.snd k k
+    simp only [Category.assoc, pullback.lift_fst, pullback.lift_snd] at h₁ h₂
+    exact yoneda.map_injective (hR.hom_ext (by rw [← Functor.map_comp, h₁, Functor.map_comp])
+      (by rw [← Functor.map_comp, h₂, Functor.map_comp]))⟩
+  rw [← hgR]
+  refine hV.preimage' fun η hη ↦ ?_
+  obtain ⟨O, hO, _⟩ := exists_affineOpens_isFinite_restrict_of_preimage_subset _ hU hη
+  have h := finite_preimage_of_mono_selfPullback
+    ((IsPullback.of_hasPullback k k).map (BigFppfOver.toScheme B S hS))
+    ((BigFppfOver.toScheme B S hS).map (pullback.lift s t hst)) hη O hO
+  rwa [← Functor.map_comp, ← Functor.map_comp, pullback.lift_snd_assoc] at h
 
-private theorem schemeGeneric_of_localRingDimension_zero
-    (U : BigFppfOver B S hS)
-    (z : (BigFppfOver.toScheme B S hS).obj U)
-    (hz : localRingDimension B S hS
-      ((residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)) = 0) :
-    z ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj U) := by
-  let p := residueFieldValuedPoint B S hS U z
-  have hall := (localRingDimension_eq_zero_iff_all_etale_genericPoints
-    B S hS (isAlgebraicSpace_yoneda B S hS U)
-    (p.class B S hS (yoneda.obj U))).mp hz
-  apply hall U (𝟙 _) z
-  · intro V φ hφ
-    simpa only [Category.comp_id] using hφ
-  · refine ⟨p, ?_, ?_⟩
-    · exact residueFieldValuedPoint_schemePoint B S hS U z
-    · simp only [pointsMap_id', id_eq]
+include hZ hV hf hgen in
+/-- Let `V` be an affine scheme with finitely many generic points and `f : Z ⟶ V` locally of
+finite type with `Z` quasi-compact.  Let the points of codimension zero of `Z` be the points over
+the generic points of `V`. Then `f` is finite over an affine open neighborhood of each generic
+point of `V`. -/
+private theorem exists_affineOpens_isFinite_of_isQuasiCompactSpace
+    (hqc : IsQuasiCompactSpace B S hS Z) {v : (BigFppfOver.toScheme B S hS).obj V}
+    (hv : v ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj V)) :
+    ∃ O : ((BigFppfOver.toScheme B S hS).obj V).affineOpens, v ∈ O.1 ∧
+      IsFinite B S hS (pullback.snd f (yoneda.map (openSiteObjectHom B S hS V O.1))) := by
+  let T := BigFppfOver.toScheme B S hS
+  obtain ⟨U, g, hU, hs, he⟩ :=
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS _ hZ).1 hqc
+  have hRsep := isSeparated_scheme_pullback B S hS Z hZ U inferInstance g he
+  rw [isEtale_iff_presheaf_of_yoneda] at he
+  obtain ⟨k, hk⟩ := yoneda.map_surjective (g ≫ f)
+  let t := he.1.snd g
+  have hR : IsPullback (yoneda.map (he.1.fst' g)) (yoneda.map t) g g := he.1.isPullback' g
+  have : LocallyOfFiniteType (T.map k) :=
+    hf U V g (𝟙 _) k he (presheaf_etale_id B S hS V) (by rw [Category.comp_id, hk])
+  have : Etale (T.map t) := he.2 g _ t hR
+  have : LocallyOfFiniteType (T.map (t ≫ k)) := T.map_comp t k ▸ inferInstance
+  have hgU := preimage_genericPoints_eq_of_etale B S hS hZ hgen he hk
+  have hgR := preimage_genericPoints_eq_of_etale B S hS hZ hgen
+    (etale_comp_of_scheme B S hS t g ‹_› he) (m := t ≫ k)
+    (by rw [Functor.map_comp, hk, Category.assoc])
+  have hRfin := finite_genericPoints_kernelPair B S hS hV hR (yoneda.map_injective (by
+    rw [Functor.map_comp, Functor.map_comp, hk, hR.w_assoc])) hgU.subset hgR
+  obtain ⟨D, hD, hDfin⟩ := AlgebraicGeometry.exists_dense_open_isFinite (T.map (t ≫ k)) hRfin hV hgR
+    (.inr inferInstance)
+  obtain ⟨O₁, hv₁, h₁⟩ :=
+    exists_affineOpens_isFinite_restrict_of_preimage_subset (T.map k) hgU.subset hv
+  obtain ⟨O, hO, hvO, hOD⟩ := exists_isAffineOpen_mem_and_subset (U := D ⊓ O₁.1)
+    ⟨mem_of_dense_of_finite_genericPoints hV hD hv, hv₁⟩
+  have : IsAffine (T.obj (openSiteObject B S hS V O)) := hO
+  exact ⟨⟨O, hO⟩, hvO, isFinite_pullback_snd_of_atlas B S hS hZ hs he hf hR hk
+    (isFinite_map_pullback_snd_opensSiteObjectInclusion B S hS k O
+      (AlgebraicGeometry.isFinite_morphismRestrict_of_le _ (hOD.trans inf_le_right) h₁))
+    (isFinite_map_pullback_snd_opensSiteObjectInclusion B S hS (t ≫ k) O
+      (AlgebraicGeometry.isFinite_morphismRestrict_of_le _ (hOD.trans inf_le_left) hDfin))⟩
 
-/-- **Stacks 0BBC.** Let `f : X ⟶ Y` be a morphism of algebraic spaces over `S` which is
-locally of finite type, and write `X⁰` and `Y⁰` for the sets of points of `|X|` and `|Y|`
-whose local rings have dimension zero. Assume that `Y` is decent, that `X⁰` and `Y⁰` are
-finite with `f^{-1}(Y⁰) = X⁰`, and that `f` is either quasi-compact or separated. Then there
-is an open subspace `V ⊂ Y` whose set of points is dense in `|Y|` and over which `f` becomes
-finite.
+end Affine
 
-The hypothesis `f^{-1}(Y⁰) = X⁰` makes the fibre of `f` over a point of codimension zero of
-`Y` finite, so over a suitable neighbourhood of such a point `f` is finite: if `f` is
-quasi-compact this is condition (3) of Stacks 0ACZ, and if `f` is separated it is condition
-(3) of Stacks 0AD0 together with the vanishing of the complementary open, which carries no
-point of codimension zero and is therefore empty by Stacks 0BAR. Since `Y⁰` is finite, finitely
-many such neighbourhoods are glued, and the result is dense because it contains `Y⁰`. -/
+/-- Let `p : P ⟶ V` be separated and `j : A ⟶ P` an open immersion whose image contains the points
+of codimension zero of `P`.  If `j ≫ p` is finite, then `p` is finite. -/
+private theorem isFinite_of_isOpenImmersion_comp {A P V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (hA : IsAlgebraicSpace B S hS A) (hP : IsAlgebraicSpace B S hS P)
+    (hV : IsAlgebraicSpace B S hS V) {j : A ⟶ P} (hj : IsOpenImmersion B S hS j) {p : P ⟶ V}
+    (hp : IsSeparated B S hS p) (hjp : IsFinite B S hS (j ≫ p))
+    (hzero : {x : points B S hS P | localRingDimension B S hS x = 0} ⊆
+      Set.range (pointsMap B S hS A j)) : IsFinite B S hS p := by
+  have hclosed := isClosed_range_of_comp_of_isSeparated B S hS hA hP hV j p
+    ((isFinite_iff_isAffineHom_and_isProper B S hS hA hV _).1 hjp).2.2.2 hp
+  have hsurj : Function.Surjective (pointsMap B S hS A j) := Set.range_eq_univ.1
+    (hclosed.closure_eq ▸ ((codimensionZeroPoints_dense B S hS hP).mono hzero).closure_eq)
+  have : IsIso j := isIso_of_presheaf_isOpenImmersion_of_presheafSurjective B S hS _ hj
+    (presheafSurjective_of_isSurjective B S hS _ hj.rep hsurj)
+  exact isFinite_of_isPullback B S hS (.of_horiz_isIso ⟨by simp⟩ :
+    IsPullback (inv j) p (j ≫ p) (𝟙 _)) hjp
+
+section Affine
+
+variable {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hZ : IsAlgebraicSpace B S hS Z)
+  {V : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+  (hV : (genericPoints ((BigFppfOver.toScheme B S hS).obj V)).Finite) {f : Z ⟶ yoneda.obj V}
+  (hf : IsLocallyOfFiniteType B S hS f)
+  (hgen : ∀ z, localRingDimension B S hS z = 0 ↔
+    pointsToScheme B S hS V (pointsMap B S hS _ f z) ∈
+      genericPoints ((BigFppfOver.toScheme B S hS).obj V))
+
+include hZ hV hf hgen in
+/-- Let `V` be an affine scheme with finitely many generic points and `f : Z ⟶ V` separated and
+locally of finite type.  Let `Z` have finitely many points of codimension zero, and let these be
+the points over the generic points of `V`.  Then `f` is finite over an affine open neighborhood of
+each generic point of `V`. -/
+private theorem exists_affineOpens_isFinite_of_isSeparated (hsep : IsSeparated B S hS f)
+    (hfin : {z : points B S hS Z | localRingDimension B S hS z = 0}.Finite)
+    {v : (BigFppfOver.toScheme B S hS).obj V}
+    (hv : v ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj V)) :
+    ∃ O : ((BigFppfOver.toScheme B S hS).obj V).affineOpens, v ∈ O.1 ∧
+      IsFinite B S hS (pullback.snd f (yoneda.map (openSiteObjectHom B S hS V O.1))) := by
+  obtain ⟨U, hU, hUqc, hzero⟩ := exists_quasiCompact_openSubspace_covering_finite B S hS hZ _ hfin
+  have hUe := isEtale_of_isOpenImmersion B S hS hU.2
+  have hYV := isAlgebraicSpace_yoneda B S hS V
+  obtain ⟨O, hvO, hO⟩ := exists_affineOpens_isFinite_of_isQuasiCompactSpace B S hS hU.1 hV
+    (isLocallyOfFiniteType_comp B S hS hU.1 hZ hYV U.ι f
+      (isLocallyOfFiniteType_of_isEtale B S hS hZ hUe) hf)
+    (fun z ↦ by rw [← localRingDimension_pointsMap_of_etale B S hS hU.1 hZ U.ι hUe, hgen,
+      pointsMap_comp_apply]) hUqc hv
+  refine ⟨O, hvO, ?_⟩
+  let i := yoneda.map (openSiteObjectHom B S hS V O.1)
+  have hW := isAlgebraicSpace_yoneda B S hS (openSiteObject B S hS V O.1)
+  have hP := isAlgebraicSpace_pullback B S hS f i hZ hW hYV
+  have sq := IsPullback.of_hasPullback U.ι (pullback.fst f i)
+  have := inverseImage_isStableUnderBaseChange B S hS (P := @Etale.{u}) inferInstance
+  have hfst : IsEtale B S hS (pullback.fst f i) := isEtale_of_presheaf_etale B S hS
+    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
+      (IsPullback.of_hasPullback f i).flip ((presheaf_yoneda_map_etale_iff B S hS _).2
+        (etale_map_opensSiteObjectInclusion B S hS O.1)))
+  refine isFinite_of_isOpenImmersion_comp B S hS
+    (isAlgebraicSpace_pullback B S hS _ _ hU.1 hP hZ) hP hW
+    ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sq hU.2)
+    (isSeparated_pullback B S hS f i hsep) (isFinite_of_isPullback_of_isPullback B S hS
+      (sq.paste_vert (.of_hasPullback f i)) (.of_hasPullback (U.ι ≫ f) i) hO) fun x hx ↦ ?_
+  obtain ⟨w, hw⟩ := hzero ((localRingDimension_pointsMap_of_etale B S hS hP hZ _ hfst x).trans hx)
+  obtain ⟨z, -, hz⟩ := exists_points_of_isPullback B S hS sq w x hw
+  exact ⟨z, hz⟩
+
+end Affine
+
+/-! ### Finiteness over a dense open subspace -/
+
+variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+
+/-- Let `V ⊆ Y` be an open subspace whose points are those of the open subspaces `U i ⊆ Y`.  If `f`
+is finite over each `U i`, then `f` is finite over `V`. -/
+private theorem isFinite_pullback_snd_of_iUnion (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {I : Type u} {U : I → Subfunctor Y}
+    (hU : ∀ i, IsOpenSubspace B S hS (U i)) (hfin : ∀ i, IsFinite B S hS (pullback.snd f (U i).ι))
+    {V : Subfunctor Y} (hV : IsOpenSubspace B S hS V)
+    (hr : Set.range (pointsMap B S hS _ V.ι) = ⋃ i, Set.range (pointsMap B S hS _ (U i).ι)) :
+    IsFinite B S hS (pullback.snd f V.ι) := by
+  have hT (i) : IsOpenSubspace B S hS ((U i).preimage V.ι) :=
+    isOpenSubspace_preimage B S hS V.ι (U i) hY hV.1 (hU i)
+  have sq (i) := Subfunctor.isPullback_fromPreimage (U i) V.ι
+  refine (isFinite_iff_zariskiCover B S hS _ (isAlgebraicSpace_pullback B S hS f V.ι hX hV.1 hY)
+    hV.1).2 ⟨I, fun i ↦ (U i).preimage V.ι,
+      (isZariskiCover_iff_iUnion_points B S hS _ hV.1 I _ hT).2 (Set.eq_univ_of_forall fun z ↦ ?_),
+      fun i ↦ isFinite_of_isPullback_of_isPullback B S hS
+        ((IsPullback.of_hasPullback (pullback.snd f V.ι) _).paste_horiz (.of_hasPullback f V.ι))
+        (by
+          rw [← (sq i).w]
+          exact (IsPullback.of_hasPullback (pullback.snd f (U i).ι) _).paste_horiz
+            (.of_hasPullback f (U i).ι))
+        (isFinite_pullback_snd B S hS _ _ (hfin i))⟩
+  obtain ⟨i, x, hx⟩ := Set.mem_iUnion.1 (hr.subset ⟨z, rfl⟩)
+  obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS (sq i) x z hx
+  exact Set.mem_iUnion.2 ⟨i, w, hw⟩
+
+/-- If `f : X ⟶ Y` is finite over an open neighborhood of each of finitely many points, then `f`
+is finite over one open subspace that contains these points. -/
+private theorem exists_isOpenSubspace_isFinite_of_finite (hX : IsAlgebraicSpace B S hS X)
+    (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) {A : Set (points B S hS Y)} (hA : A.Finite)
+    (h : ∀ y ∈ A, ∃ V : Subfunctor Y, IsOpenSubspace B S hS V ∧
+      y ∈ Set.range (pointsMap B S hS _ V.ι) ∧ IsFinite B S hS (pullback.snd f V.ι)) :
+    ∃ V : Subfunctor Y, IsOpenSubspace B S hS V ∧ A ⊆ Set.range (pointsMap B S hS _ V.ι) ∧
+      IsFinite B S hS (pullback.snd f V.ι) := by
+  choose U hU hmem hfin using h
+  have := hA.to_subtype
+  obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin A
+  let W (i : ULift.{u} (Fin n)) : Subfunctor Y := U _ (e.symm i.down).2
+  obtain ⟨V, hV, hr⟩ := exists_isOpenSubspace_range_pointsMap_eq B S hS hY
+    (⋃ i, Set.range (pointsMap B S hS _ (W i).ι))
+    (isOpen_iUnion fun i ↦ isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (hU _ _).2)
+  refine ⟨V, hV, fun y hy ↦ ?_,
+    isFinite_pullback_snd_of_iUnion B S hS hX hY f (fun i ↦ hU _ _) (fun i ↦ hfin _ _) hV hr⟩
+  obtain ⟨i, hi⟩ := e.symm.surjective ⟨y, hy⟩
+  obtain rfl : (e.symm i).1 = y := congrArg Subtype.val hi
+  exact hr ▸ Set.mem_iUnion.2 ⟨⟨i⟩, hmem _ (e.symm i).2⟩
+
+/-- Under the hypotheses of Stacks 0BBC, `f` is finite over an open neighborhood of each point of
+codimension zero of `Y`. -/
+private theorem exists_isOpenSubspace_isFinite_of_localRingDimension_eq_zero
+    (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y)
+    (hf : IsLocallyOfFiniteType B S hS f) (hdecent : IsDecentSpace B S hS Y)
+    (hXzero : {x : points B S hS X | localRingDimension B S hS x = 0}.Finite)
+    (hYzero : {y : points B S hS Y | localRingDimension B S hS y = 0}.Finite)
+    (hpre : ∀ x, localRingDimension B S hS (pointsMap B S hS X f x) = 0 ↔
+      localRingDimension B S hS x = 0)
+    (h : IsQuasiCompact B S hS f ∨ IsSeparated B S hS f) {y : points B S hS Y}
+    (hy : localRingDimension B S hS y = 0) :
+    ∃ V : Subfunctor Y, IsOpenSubspace B S hS V ∧ y ∈ Set.range (pointsMap B S hS _ V.ι) ∧
+      IsFinite B S hS (pullback.snd f V.ι) := by
+  obtain ⟨V, j, q, _, hj, rfl⟩ :=
+    exists_affine_isOpenImmersion_of_localRingDimension_eq_zero B S hS hY hdecent hYzero hy
+  have hV := isAlgebraicSpace_yoneda B S hS V
+  have hZ := isAlgebraicSpace_pullback B S hS f j hX hV hY
+  have sq := IsPullback.of_hasPullback f j
+  have hje := presheaf_etale_of_isOpenImmersion B S hS hj
+  have hdim := localRingDimension_pointsMap_eq_zero_iff B S hS hY hje
+  have hi : IsOpenImmersion B S hS (pullback.fst f j) :=
+    (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback sq.flip hj
+  have hfst := localRingDimension_pointsMap_of_etale B S hS hZ hX _
+    (isEtale_of_isOpenImmersion B S hS hi)
+  have : Mono (pullback.fst f j) := mono_of_presheaf_isOpenImmersion hi
+  have hVfin := finite_genericPoints_of_isOpenImmersion B S hS hY hYzero hj
+  have hgen (z) : localRingDimension B S hS z = 0 ↔ pointsToScheme B S hS V
+      (pointsMap B S hS _ (pullback.snd f j) z) ∈
+        genericPoints ((BigFppfOver.toScheme B S hS).obj V) := by
+    rw [← hdim, ← pointsMap_apply_comm B S hS pullback.condition z, hpre, hfst]
+  have hsnd := IsLocallyOfFiniteType.of_isPullback B S hS sq.flip hX hY hf
+  obtain ⟨O, hq, hO⟩ := h.elim
+    (fun h ↦ exists_affineOpens_isFinite_of_isQuasiCompactSpace B S hS hZ hVfin hsnd hgen
+      (isQuasiCompactSpace_of_iso B S hS (pullbackSymmetry j f)
+        (h _ hV (isQuasiCompact_yoneda_of_compact B S hS V inferInstance) j)) ((hdim q).1 hy))
+    (fun h ↦ exists_affineOpens_isFinite_of_isSeparated B S hS hZ hVfin hsnd hgen
+      (isSeparated_pullback B S hS f j h)
+      ((hXzero.preimage (pointsMap_injective_of_mono B S hS _).injOn).subset
+        fun z hz ↦ (hfst z).trans hz) ((hdim q).1 hy))
+  exact exists_isOpenSubspace_isFinite_of_etale_chart B S hS hX hY f hje hq hO
+
+/-- **Stacks 0BBC**.  Let `f : X ⟶ Y` be a morphism of algebraic spaces locally of finite type,
+`X⁰` and `Y⁰` the sets of points of `X` and `Y` whose local rings have dimension zero, and `Y`
+decent.  Let `X⁰` and `Y⁰` be finite with `f⁻¹(Y⁰) = X⁰`, and let `f` be quasi-compact or
+separated.  Then there is a dense open subspace `V ⊆ Y` such that `f⁻¹(V) ⟶ V` is finite. -/
 @[stacks 0BBC]
 theorem exists_isDenseOpenSubspace_isFinite_pullback_snd
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -255,462 +470,10 @@ theorem exists_isDenseOpenSubspace_isFinite_pullback_snd
       IsOpenSubspace B S hS V ∧
         Dense (Set.range (pointsMap B S hS V.toFunctor V.ι)) ∧
           IsFinite B S hS (pullback.snd f V.ι) := by
-  classical
-  have hfib := finite_fiber_over_zero_point B S hS f hXzero hpreimage
-  by_cases hqcqs : IsQuasiCompact B S hS f ∧
-      IsQuasiSeparated B S hS f
-  · exact exists_dense_open_isFinite_of_quasiSeparated_finiteType
-      B S hS hX hY f hqcqs.2 ⟨hlft, hqcqs.1⟩ hYdecent hYzero hfib
-  rcases hqc_or_sep with hqc | hsep
-  · have hnqs : ¬ IsQuasiSeparated B S hS f :=
-      fun hqs => hqcqs ⟨hqc, hqs⟩
-    apply exists_dense_open_isFinite_of_finite_open_neighborhoods
-      B S hS hX hY f hYzero
-    intro y hy
-    obtain ⟨W, hW, hWqc, hWqs, hWrep, w, hw⟩ :=
-      exists_quasiSeparated_open_neighborhood_of_zero
-        B S hS hY hYdecent hYzero y hy
-    let P := pullback f W.ι
-    let p : P ⟶ X := pullback.fst f W.ι
-    let q : P ⟶ W.toFunctor := pullback.snd f W.ι
-    have hP := isAlgebraicSpace_pullback B S hS f W.ι hX hW.1 hY
-    have hPqc : IsQuasiCompactSpace B S hS P :=
-      isQuasiCompactSpace_of_iso B S hS (pullbackSymmetry W.ι f)
-        (hqc W.toFunctor hW.1 hWqc W.ι)
-    obtain ⟨U, a, hUaff, hasurj, haet⟩ :=
-      (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover
-        B S hS P hP).mp hPqc
-    have hp : IsOpenImmersion B S hS p := by
-      let X' : AlgebraicGeometry.AlgebraicSpaces B S hS := ⟨X, hX⟩
-      let Y' : AlgebraicGeometry.AlgebraicSpaces B S hS := ⟨Y, hY⟩
-      let W' : AlgebraicGeometry.AlgebraicSpaces B S hS := ⟨W.toFunctor, hW.1⟩
-      have sq := AlgebraicGeometry.AlgebraicSpaces.isPullback_fiberProduct B S hS
-        (ObjectProperty.homMk f : X' ⟶ Y')
-        (ObjectProperty.homMk W.ι : W' ⟶ Y')
-      exact isOpenImmersion_of_isPullback B S hS sq.flip hW.2
-    have hWdecent := isDecentSpace_of_isEtale B S hS W.ι
-      hW.1 hY (isEtale_of_openImmersion B S hS W.ι hW.2) hYdecent
-    have hWzero := finite_codimensionZeroPoints_of_openImmersion B S hS
-      hW.1 hY W.ι hW.2 hYzero
-    have hpq (z : points B S hS P) :
-        pointsMap B S hS X f (pointsMap B S hS P p z) =
-          pointsMap B S hS W.toFunctor W.ι (pointsMap B S hS P q z) :=
-      pointsMap_apply_comm B S hS pullback.condition z
-    have hqzero (z : points B S hS P)
-        (hz : localRingDimension B S hS
-          (pointsMap B S hS P q z) = 0) :
-        localRingDimension B S hS z = 0 := by
-      apply (localRingDimension_zero_iff_of_openImmersion
-        B S hS hP hX p hp z).2
-      refine (Set.ext_iff.mp hpreimage (pointsMap B S hS P p z)).mp ?_
-      rw [Set.mem_preimage, hpq]
-      exact localRingDimension_zero_map_of_openSubspace
-        B S hS hW.1 hY W.ι hW.2 _ hz
-    obtain ⟨V, hV, hVdense, hVfinite⟩ :=
-      exists_dense_open_isFinite_etale_chart B S hS hP hW.1 q
-        (locallyOfFiniteType_pullback_snd B S hS hX hY hW.1 f W.ι hlft)
-        hWqs hWdecent hWzero hqzero U hUaff a haet
-    let R := (hP.diagonal_representable.of_diag a).pullback a
-    let s : R ⟶ U := (hP.diagonal_representable.of_diag a).fst' a
-    let t : R ⟶ U := (hP.diagonal_representable.of_diag a).snd a
-    have hRpb : IsPullback (yoneda.map s) (yoneda.map t) a a :=
-      (hP.diagonal_representable.of_diag a).isPullback' a
-    have hUsep : Scheme.IsSeparated ((BigFppfOver.toScheme B S hS).obj U) := by
-      let := hUaff
-      infer_instance
-    have hRsep : Scheme.IsSeparated
-        ((BigFppfOver.toScheme B S hS).obj R) :=
-      isSeparated_scheme_pullback B S hS P hP U hUsep a haet
-    have ha : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS)).presheaf a := by
-      simpa using haet U (𝟙 _) (presheaf_etale_id B S hS U)
-    obtain ⟨T, hTaff, ⟨e⟩⟩ := hWrep
-    let k : U ⟶ T := yoneda.preimage (a ≫ q ≫ e.inv)
-    have hk : yoneda.map k = a ≫ q ≫ e.inv := yoneda.map_preimage _
-    let l : R ⟶ T := t ≫ k
-    have hsk : s ≫ k = l := by
-      apply yoneda.map_injective
-      simp only [Functor.map_comp, hk]
-      dsimp [l]
-      simp only [Functor.map_comp, hk]
-      simpa only [Category.assoc] using
-        congrArg (fun z => z ≫ q ≫ e.inv) hRpb.w
-    let Tfun := BigFppfOver.toScheme B S hS
-    have heEtale : (MorphismProperty.inverseImage (@Etale.{u}) Tfun).presheaf
-        e.hom := by
-      simpa using MorphismProperty.RespectsIso.postcomp _ e.hom (𝟙 _)
-        (presheaf_etale_id B S hS T)
-    have hTW := localRingDimension_zero_iff_of_isEtale B S hS
-      (isAlgebraicSpace_yoneda B S hS T) hW.1 e.hom
-      (isEtale_of_presheaf B S hS e.hom heEtale)
-    have hkLft : LocallyOfFiniteType (Tfun.map k) := by
-      apply (locallyOfFiniteType_pullback_snd
-        B S hS hX hY hW.1 f W.ι hlft) U T a e.hom k ha heEtale
-      simp [hk, Category.assoc]
-      rfl
-    have htEtale : Etale (Tfun.map t) := ha.2 a (yoneda.map s) t hRpb
-    have hlLft : LocallyOfFiniteType (Tfun.map l) := by
-      dsimp only [l]
-      rw [Functor.map_comp]
-      let := htEtale
-      let := hkLft
-      exact locallyOfFiniteType_comp
-        (hf := locallyOfFiniteType_of_etale (Tfun.map t))
-        (Tfun.map t) (Tfun.map k)
-    have hlSep : AlgebraicGeometry.IsSeparated (Tfun.map l) := by
-      let := hRsep
-      infer_instance
-    have hrelation : yoneda.map s ≫ yoneda.map k =
-        yoneda.map t ≫ yoneda.map k := by
-      rw [← Functor.map_comp, ← Functor.map_comp, hsk]
-    let d : yoneda.obj R ⟶ pullback (yoneda.map k) (yoneda.map k) :=
-      pullback.lift (yoneda.map s) (yoneda.map t) hrelation
-    have hdmono : Mono d := by
-      constructor
-      intro Z m n hmn
-      apply hRpb.hom_ext
-      · have h := congrArg (fun z => z ≫ pullback.fst (yoneda.map k) (yoneda.map k)) hmn
-        simpa only [Category.assoc, d, pullback.lift_fst] using h
-      · have h := congrArg (fun z => z ≫ pullback.snd (yoneda.map k) (yoneda.map k)) hmn
-        simpa only [Category.assoc, d, pullback.lift_snd] using h
-    let : (MorphismProperty.inverseImage (@Etale.{u}) Tfun).IsStableUnderBaseChange :=
-      inverseImage_stableUnderBaseChange B S hS _
-    have htPresheaf : (MorphismProperty.inverseImage (@Etale.{u}) Tfun).presheaf
-        (yoneda.map t) :=
-      (MorphismProperty.relative_map_iff (F := yoneda)).mpr htEtale
-    have htEtaleSpace : IsEtale B S hS (yoneda.map t) :=
-      isEtale_of_presheaf B S hS (yoneda.map t) htPresheaf
-    have hRgeneric_maps_Wzero
-        (r : Tfun.obj R) (hr : r ∈ genericPoints (Tfun.obj R)) :
-        localRingDimension B S hS
-          (pointsMap B S hS (yoneda.obj R)
-            (yoneda.map t ≫ a ≫ q)
-            ((residueFieldValuedPoint B S hS R r).class B S hS (yoneda.obj R))) = 0 := by
-      let z := (residueFieldValuedPoint B S hS R r).class B S hS (yoneda.obj R)
-      have hz : localRingDimension B S hS z = 0 :=
-        localRingDimension_zero_of_schemeGeneric B S hS R r hr
-      have huz : localRingDimension B S hS
-          (pointsMap B S hS (yoneda.obj R) (yoneda.map t) z) = 0 :=
-        (localRingDimension_zero_iff_of_isEtale B S hS
-          (isAlgebraicSpace_yoneda B S hS R)
-          (isAlgebraicSpace_yoneda B S hS U)
-          (yoneda.map t) htEtaleSpace z).1 hz
-      have hpz : localRingDimension B S hS
-          (pointsMap B S hS (yoneda.obj U) a
-            (pointsMap B S hS (yoneda.obj R) (yoneda.map t) z)) = 0 :=
-        (localRingDimension_zero_iff_of_isEtale B S hS
-          (isAlgebraicSpace_yoneda B S hS U) hP a haet _).1 huz
-      have hxz : localRingDimension B S hS
-          (pointsMap B S hS P p
-            (pointsMap B S hS (yoneda.obj U) a
-              (pointsMap B S hS (yoneda.obj R) (yoneda.map t) z))) = 0 :=
-        localRingDimension_zero_map_of_openSubspace B S hS hP hX p hp _ hpz
-      let xz := pointsMap B S hS P p
-        (pointsMap B S hS (yoneda.obj U) a
-          (pointsMap B S hS (yoneda.obj R) (yoneda.map t) z))
-      have hyz : localRingDimension B S hS
-          (pointsMap B S hS X f xz) = 0 := (Set.ext_iff.mp hpreimage xz).mpr hxz
-      apply (localRingDimension_zero_iff_of_openImmersion B S hS
-        hW.1 hY W.ι hW.2 _).2
-      change localRingDimension B S hS (pointsMap B S hS W.toFunctor W.ι
-        (pointsMap B S hS P q (pointsMap B S hS (yoneda.obj U) a
-          (pointsMap B S hS (yoneda.obj R) (yoneda.map t) z)))) = 0
-      rw [← hpq]
-      exact hyz
-    have hmap : yoneda.map l ≫ e.hom = yoneda.map t ≫ a ≫ q := by
-      dsimp only [l]
-      rw [Functor.map_comp, hk]
-      simp only [Category.assoc, e.inv_hom_id, Category.comp_id]
-    have hRpoint (r : Tfun.obj R) : ∃ qr : FieldValuedPoint B S hS (yoneda.obj T),
-        schemePoint B S hS T qr = Tfun.map l r ∧
-          pointsMap B S hS (yoneda.obj T) e.hom (qr.class B S hS (yoneda.obj T)) =
-            pointsMap B S hS (yoneda.obj R) (yoneda.map t ≫ a ≫ q)
-              ((residueFieldValuedPoint B S hS R r).class B S hS (yoneda.obj R)) :=
-      ⟨_, (schemePoint_fieldValuedPoint_map B S hS l _).trans
-          (congrArg _ (residueFieldValuedPoint_schemePoint B S hS R r)),
-        by rw [← hmap, pointsMap_comp_apply]; rfl⟩
-    have hRgeneric_maps_Tgeneric
-        (r : Tfun.obj R) (hr : r ∈ genericPoints (Tfun.obj R)) :
-        Tfun.map l r ∈ genericPoints (Tfun.obj T) :=
-      (localRingDimension_eq_zero_iff_all_etale_genericPoints
-        B S hS hW.1 _).mp (hRgeneric_maps_Wzero r hr) T e.hom (Tfun.map l r)
-        (isEtale_of_presheaf B S hS e.hom heEtale) (hRpoint r)
-    have hRpreimage_generic
-        (r : Tfun.obj R) (hr : Tfun.map l r ∈ genericPoints (Tfun.obj T)) :
-        r ∈ genericPoints (Tfun.obj R) := by
-      let pr := residueFieldValuedPoint B S hS R r
-      let xr := pointsMap B S hS (yoneda.obj R)
-        (yoneda.map t ≫ a ≫ q) (pr.class B S hS (yoneda.obj R))
-      have hxr : localRingDimension B S hS xr = 0 :=
-        (localRingDimension_eq_zero_iff_exists_etale_genericPoint
-          B S hS hW.1 xr).2
-          ⟨T, e.hom, Tfun.map l r,
-            isEtale_of_presheaf B S hS e.hom heEtale, hRpoint r, hr⟩
-      let zR := pr.class B S hS (yoneda.obj R)
-      let zU := pointsMap B S hS (yoneda.obj R) (yoneda.map t) zR
-      let zP := pointsMap B S hS (yoneda.obj U) a zU
-      have hxr_eq : xr = pointsMap B S hS P q zP := by
-        change pointsMap B S hS (yoneda.obj R)
-          (yoneda.map t ≫ a ≫ q) zR =
-          pointsMap B S hS P q
-            (pointsMap B S hS (yoneda.obj U) a
-              (pointsMap B S hS (yoneda.obj R) (yoneda.map t) zR))
-        rw [pointsMap_comp, Function.comp_apply, pointsMap_comp, Function.comp_apply]
-      have hzP : localRingDimension B S hS zP = 0 :=
-        hqzero zP (hxr_eq ▸ hxr)
-      have hzU : localRingDimension B S hS zU = 0 :=
-        (localRingDimension_zero_iff_of_isEtale B S hS
-          (isAlgebraicSpace_yoneda B S hS U) hP a haet zU).2 hzP
-      have hzR : localRingDimension B S hS zR = 0 :=
-        (localRingDimension_zero_iff_of_isEtale B S hS
-          (isAlgebraicSpace_yoneda B S hS R)
-          (isAlgebraicSpace_yoneda B S hS U)
-          (yoneda.map t) htEtaleSpace zR).2 hzU
-      exact schemeGeneric_of_localRingDimension_zero B S hS R r hzR
-    have heinj : Function.Injective
-        (pointsMap B S hS (yoneda.obj T) e.hom) := by
-      intro x y hxy
-      have h := congrArg (pointsMap B S hS W.toFunctor e.inv) hxy
-      have hleft (z : points B S hS (yoneda.obj T)) :
-          pointsMap B S hS W.toFunctor e.inv
-            (pointsMap B S hS (yoneda.obj T) e.hom z) = z := by
-        calc
-          _ = pointsMap B S hS (yoneda.obj T) (e.hom ≫ e.inv) z :=
-            (congrFun (pointsMap_comp B S hS _ e.hom e.inv) z).symm
-          _ = z := by rw [e.hom_inv_id, pointsMap_id']; rfl
-      exact (hleft x).symm.trans (h.trans (hleft y))
-    let φ : Tfun.obj T → points B S hS W.toFunctor := fun z =>
-      pointsMap B S hS (yoneda.obj T) e.hom
-        ((residueFieldValuedPoint B S hS T z).class B S hS (yoneda.obj T))
-    have hφinj : Function.Injective φ := by
-      intro x y hxy
-      exact residueFieldValuedPoint_class_injective B S hS T (heinj hxy)
-    have hTgenericFinite : (genericPoints (Tfun.obj T)).Finite := by
-      apply Set.Finite.of_finite_image (f := φ)
-      · apply hWzero.subset
-        rintro _ ⟨z, hz, rfl⟩
-        exact (hTW _).1 (localRingDimension_zero_of_schemeGeneric B S hS T z hz)
-      · exact hφinj.injOn
-    have hkpreimage (z : Tfun.obj U)
-        (hz : Tfun.map k z ∈ genericPoints (Tfun.obj T)) :
-        z ∈ genericPoints (Tfun.obj U) := by
-      let zu := (residueFieldValuedPoint B S hS U z).class B S hS (yoneda.obj U)
-      have hzT := localRingDimension_zero_of_schemeGeneric B S hS T (Tfun.map k z) hz
-      rw [← pointsMap_residueFieldValuedPoint B S hS k z] at hzT
-      have hzW := (hTW _).1 hzT
-      have heq : yoneda.map k ≫ e.hom = a ≫ q := by simp [hk]
-      rw [← Function.comp_apply (f := pointsMap B S hS (yoneda.obj T) e.hom),
-        ← pointsMap_comp, heq, pointsMap_comp, Function.comp_apply] at hzW
-      have hzP := hqzero _ hzW
-      exact schemeGeneric_of_localRingDimension_zero B S hS U z
-        ((localRingDimension_zero_iff_of_isEtale B S hS
-          (isAlgebraicSpace_yoneda B S hS U) hP a haet zu).2 hzP)
-    let : IsAffine (Tfun.obj U) := hUaff
-    let : IsAffine (Tfun.obj T) := hTaff
-    let : LocallyOfFiniteType (Tfun.map k) := hkLft
-    have hkfiber (η : Tfun.obj T) (hη : η ∈ genericPoints (Tfun.obj T)) :
-        ((Tfun.map k) ⁻¹' {η}).Finite := by
-      have hqf := ((AlgebraicGeometry.quasiFiniteAt_over_genericPoint_tfae
-        (Tfun.map k) η hη).out 1 2).mp
-          (fun z hz => hkpreimage z ((show Tfun.map k z = η from hz).symm ▸ hη))
-      exact (AlgebraicGeometry.finite_setOf_mapsTo_and_quasiFiniteAt
-        (Tfun.map k) η).subset (fun z hz => ⟨hz, hqf z hz⟩)
-    have hRgeneric_eq : genericPoints (Tfun.obj R) =
-        (Tfun.map l) ⁻¹' genericPoints (Tfun.obj T) := by
-      ext r
-      exact ⟨hRgeneric_maps_Tgeneric r, hRpreimage_generic r⟩
-    let C := pullback k k
-    let ds : R ⟶ C := pullback.lift s t hsk
-    let sqCY := (IsPullback.of_hasPullback k k).map yoneda
-    let sqCF := (IsPullback.of_hasPullback k k).map Tfun
-    have hd : yoneda.map ds ≫ sqCY.isoPullback.hom = d := by
-      apply pullback.hom_ext
-      · rw [Category.assoc, sqCY.isoPullback_hom_fst, ← Functor.map_comp]
-        simp only [ds, pullback.lift_fst, d]
-      · rw [Category.assoc, sqCY.isoPullback_hom_snd, ← Functor.map_comp]
-        simp only [ds, pullback.lift_snd, d]
-    have hdsmono : Mono ds := by
-      apply Functor.mono_of_mono_map (F := yoneda)
-      have hm : Mono (yoneda.map ds ≫ sqCY.isoPullback.hom) := hd.symm ▸ hdmono
-      exact mono_of_mono (yoneda.map ds) sqCY.isoPullback.hom
-    let := hdsmono
-    let δ : Tfun.obj R ⟶ pullback (Tfun.map k) (Tfun.map k) :=
-      Tfun.map ds ≫ sqCF.isoPullback.hom
-    have hδmono : Mono δ := by dsimp [δ]; infer_instance
-    have hδl : δ ≫ pullback.snd (Tfun.map k) (Tfun.map k) ≫ Tfun.map k =
-        Tfun.map l := by
-      dsimp only [δ]
-      rw [Category.assoc, ← Category.assoc sqCF.isoPullback.hom,
-        sqCF.isoPullback_hom_snd, ← Functor.map_comp, ← Functor.map_comp]
-      simp only [ds, pullback.lift_snd_assoc, l]
-    have hRfiber (η : Tfun.obj T) (hη : η ∈ genericPoints (Tfun.obj T)) :
-        ((Tfun.map l) ⁻¹' {η}).Finite := by
-      obtain ⟨O, hηO, hfinO⟩ :=
-        (AlgebraicGeometry.finite_preimage_singleton_iff_exists_affine_open_isFinite_restrict
-          (Tfun.map k) η hη).mp (hkfiber η hη)
-      have hprod := finite_selfPullback_fiber_of_isFinite_restrict
-        (Tfun.map k) O.1 η hηO hfinO
-      let := hδmono
-      have hh := hprod.preimage δ.injective.injOn
-      apply hh.subset
-      intro r hr
-      change (pullback.snd (Tfun.map k) (Tfun.map k) ≫ Tfun.map k) (δ r) = η
-      rw [← Scheme.Hom.comp_apply, hδl]
-      exact hr
-    have hRgenericFinite : (genericPoints (Tfun.obj R)).Finite := by
-      rw [hRgeneric_eq]
-      exact hTgenericFinite.preimage' hRfiber
-    let : LocallyOfFiniteType (Tfun.map l) := hlLft
-    obtain ⟨D, hDdense, hDfinite⟩ := AlgebraicGeometry.exists_dense_open_isFinite
-      (Tfun.map l) hRgenericFinite hTgenericFinite hRgeneric_eq.symm (Or.inr hlSep)
-    have hwzero : localRingDimension B S hS w = 0 :=
-      (localRingDimension_zero_iff_of_openImmersion B S hS hW.1 hY W.ι hW.2 w).2
-        (hw.symm ▸ hy)
-    obtain ⟨v, hv⟩ := zeroPoint_mem_dense_open B S hS hW.1 hWdecent hWzero
-      V ⟨hV, hVdense⟩ w hwzero
-    obtain ⟨VT, jv, iv, sqV⟩ := hV.2.1 e.hom
-    let : IsIso iv := sqV.isIso_fst_of_isIso
-    obtain ⟨z, hz⟩ := residueFieldValuedPoint_class_surjective B S hS VT
-      (pointsMap B S hS V.toFunctor (inv iv) v)
-    dsimp only at hz
-    have hivz : pointsMap B S hS (yoneda.obj VT) iv
-        ((residueFieldValuedPoint B S hS VT z).class B S hS (yoneda.obj VT)) = v := by
-      rw [hz, ← Function.comp_apply (f := pointsMap B S hS (yoneda.obj VT) iv),
-        ← pointsMap_comp]
-      simp only [IsIso.inv_hom_id, pointsMap_id', id_eq]
-    have hzW : pointsMap B S hS (yoneda.obj T) e.hom
-        ((residueFieldValuedPoint B S hS T (Tfun.map jv z)).class B S hS (yoneda.obj T)) = w := by
-      rw [← pointsMap_residueFieldValuedPoint B S hS jv z,
-        ← Function.comp_apply (f := pointsMap B S hS (yoneda.obj T) e.hom),
-        ← pointsMap_comp, ← sqV.w, pointsMap_comp, Function.comp_apply, hivz, hv]
-    have hzgen : Tfun.map jv z ∈ genericPoints (Tfun.obj T) :=
-      schemeGeneric_of_localRingDimension_zero B S hS T _
-        ((hTW _).2 (hzW.symm ▸ hwzero))
-    have hzD : Tfun.map jv z ∈ D :=
-      genericPoint_mem_dense_open_of_finite hTgenericFinite hDdense D.isOpen hzgen
-    obtain ⟨A, hAaff, hzA, hAD⟩ := exists_isAffineOpen_mem_and_subset
-      (X := Tfun.obj VT) (U := (Tfun.map jv) ⁻¹ᵁ D) (x := z) hzD
-    let AT := openSubschemeSiteObject B S hS VT A
-    let ja : AT ⟶ VT := openSubschemeSiteι B S hS VT A
-    have hja : Tfun.map ja = A.ι := map_openSubschemeSiteι B S hS VT A
-    let c : AT ⟶ T := ja ≫ jv
-    let j : yoneda.obj AT ⟶ V.toFunctor := yoneda.map ja ≫ iv
-    let jw : yoneda.obj AT ⟶ W.toFunctor := j ≫ V.ι
-    have hjw : jw = yoneda.map c ≫ e.hom := by
-      simp only [jw, j, c, Functor.map_comp, Category.assoc]
-      rw [sqV.w]
-    let : (MorphismProperty.inverseImage (@AlgebraicGeometry.IsOpenImmersion.{u})
-        Tfun).IsStableUnderBaseChange := inverseImage_stableUnderBaseChange B S hS _
-    let : (MorphismProperty.inverseImage (@Surjective.{u})
-        Tfun).IsStableUnderBaseChange := inverseImage_stableUnderBaseChange B S hS _
-    have hjopen : IsOpenImmersion B S hS j := by
-      have hj : (MorphismProperty.inverseImage (@AlgebraicGeometry.IsOpenImmersion.{u})
-          Tfun).presheaf (yoneda.map ja) := by
-        apply (MorphismProperty.relative_map_iff (F := yoneda)).mpr
-        change AlgebraicGeometry.IsOpenImmersion (Tfun.map ja)
-        rw [hja]
-        exact (inferInstance : AlgebraicGeometry.IsOpenImmersion (X := A.toScheme)
-          (Y := Tfun.obj VT) A.ι)
-      exact MorphismProperty.RespectsIso.postcomp _ iv (yoneda.map ja) hj
-    have hjwopen : IsOpenImmersion B S hS jw :=
-      isOpenImmersion_comp B S hS j V.ι hjopen hV.2
-    let zA : Tfun.obj AT := ⟨z, hzA⟩
-    let az := (residueFieldValuedPoint B S hS AT zA).class B S hS (yoneda.obj AT)
-    have haz : pointsMap B S hS (yoneda.obj AT) jw az = w := by
-      dsimp only [az]
-      rw [hjw, pointsMap_comp, Function.comp_apply,
-        pointsMap_residueFieldValuedPoint]
-      have hcz : Tfun.map c zA = Tfun.map jv z := by
-        simp only [c, Functor.map_comp, hja]
-        rfl
-      rw [hcz]
-      exact hzW
-    have hcD : Set.range (Tfun.map c).base ⊆ Set.range D.ι.base := by
-      rintro _ ⟨x, rfl⟩
-      refine ⟨⟨Tfun.map c x, ?_⟩, rfl⟩
-      change Tfun.map jv (Tfun.map ja x) ∈ D
-      rw [hja]
-      exact hAD x.property
-    have hRbasefin : IsFinite B S hS
-        (pullback.snd (yoneda.map l) (yoneda.map c)) :=
-      finite_pullback_yoneda_of_scheme B S hS l c
-        (finite_pullback_of_range_subset_open (Tfun.map l) (Tfun.map c) D hDfinite hcD)
-    obtain ⟨U₀, k₀, i₀, hU₀, hk₀, sq₀⟩ := hVfinite AT hAaff j
-    let i : yoneda.obj U₀ ⟶ yoneda.obj U := i₀ ≫ pullback.fst (a ≫ q) V.ι
-    have sq : IsPullback i (yoneda.map k₀) (a ≫ q) jw :=
-      sq₀.paste_horiz (IsPullback.of_hasPullback (a ≫ q) V.ι)
-    let P₀ := pullback q jw
-    let a₀ : yoneda.obj U₀ ⟶ P₀ :=
-      pullback.lift (i ≫ a) (yoneda.map k₀) (by simpa only [Category.assoc] using sq.w)
-    have ha₀fst : a₀ ≫ pullback.fst q jw = i ≫ a := pullback.lift_fst _ _ _
-    have ha₀snd : a₀ ≫ pullback.snd q jw = yoneda.map k₀ := pullback.lift_snd _ _ _
-    have sqA : IsPullback i a₀ a (pullback.fst q jw) := by
-      have hs : IsPullback (a₀ ≫ pullback.snd q jw) i jw (a ≫ q) := by
-        rw [ha₀snd]
-        exact sq.flip
-      exact (hs.of_right ha₀fst (IsPullback.of_hasPullback q jw).flip).flip
-    have hP₀ := isAlgebraicSpace_pullback B S hS q jw hP
-      (isAlgebraicSpace_yoneda B S hS AT) hW.1
-    have ha₀surj : (MorphismProperty.inverseImage (@Surjective.{u}) Tfun).presheaf a₀ :=
-      MorphismProperty.of_isPullback sqA hasurj
-    have ha₀et : (MorphismProperty.inverseImage (@Etale.{u}) Tfun).presheaf a₀ :=
-      MorphismProperty.of_isPullback sqA ha
-    have hrelSq := (kernelPair_baseChange sqA).paste_vert sq
-    let er := hRpb.isoPullback
-    have her : er.hom ≫ (pullback.snd a a ≫ a ≫ q) = yoneda.map l ≫ e.hom := by
-      rw [← Category.assoc, hRpb.isoPullback_hom_snd]
-      simp only [l, Functor.map_comp, hk, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    have hrelSq' : IsPullback
-        (pullback.map a₀ a₀ a a i i (pullback.fst q jw) sqA.w.symm sqA.w.symm ≫ er.inv)
-        (pullback.snd a₀ a₀ ≫ yoneda.map k₀) (yoneda.map l) (yoneda.map c) := by
-      apply hrelSq.of_iso (Iso.refl _) er.symm (Iso.refl _) e.symm
-      · simp
-      · simp
-      · dsimp only [Iso.symm_hom]
-        rw [← Iso.cancel_iso_hom_left er]
-        simp only [Iso.hom_inv_id_assoc]
-        rw [← Category.assoc er.hom (pullback.snd a a ≫ a ≫ q) e.inv, her]
-        simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      · simp only [Iso.symm_hom, Iso.refl_hom, Category.id_comp, hjw,
-          Category.assoc, Iso.hom_inv_id, Category.comp_id]
-    have hrelfinite : IsFinite B S hS
-        (pullback.snd a₀ a₀ ≫ a₀ ≫ pullback.snd q jw) := by
-      rw [ha₀snd]
-      apply isFinite_of_arrowIso B S hS _ _ hrelSq'.isoPullback.symm (Iso.refl _)
-        ?_ hRbasefin
-      simpa only [Iso.symm_hom, Iso.refl_hom, Category.comp_id] using
-        hrelSq'.isoPullback_inv_snd
-    have hq₀finite : IsFinite B S hS (pullback.snd q jw) := by
-      apply finite_of_finite_atlas_and_relation B S hS hP₀ U₀ AT hU₀ hAaff a₀
-        (pullback.snd q jw) ha₀surj ha₀et
-        (locallyOfFiniteType_pullback_snd B S hS hP hW.1
-          (isAlgebraicSpace_yoneda B S hS AT) q jw
-          (locallyOfFiniteType_pullback_snd B S hS hX hY hW.1 f W.ι hlft))
-        ?_ hrelfinite
-      rw [ha₀snd, Functor.preimage_map]
-      exact hk₀
-    let jy := jw ≫ W.ι
-    let N := Subfunctor.range jy
-    let : Mono jw := mono_of_isOpenImmersion B S hS jw hjwopen
-    let en : yoneda.obj AT ≅ N.toFunctor := asIso (Subfunctor.toRange jy)
-    have hN := isOpenSubspace_range_of_isAlgebraicSpace B S hS
-      (isAlgebraicSpace_yoneda B S hS AT) jy
-      (isOpenImmersion_comp B S hS jw W.ι hjwopen hW.2)
-    have hen : en.hom ≫ N.ι = jy := Subfunctor.toRange_ι jy
-    refine ⟨N, hN, ⟨pointsMap B S hS (yoneda.obj AT) en.hom az, ?_⟩, ?_⟩
-    · rw [← Function.comp_apply (f := pointsMap B S hS N.toFunctor N.ι),
-        ← pointsMap_comp, hen, pointsMap_comp, Function.comp_apply, haz, hw]
-    · have hjyfin : IsFinite B S hS (pullback.snd f jy) := by
-        apply isFinite_of_arrowIso B S hS _ _
-          (pullbackLeftPullbackSndIso f W.ι jw) (Iso.refl _) ?_ hq₀finite
-        simp [jy, q]
-      let ep := pullback.map f jy f N.ι (𝟙 X) en.hom (𝟙 Y)
-        (by simp) (by simpa using hen.symm)
-      apply isFinite_of_arrowIso B S hS _ _ (asIso ep) en ?_ hjyfin
-      dsimp only [ep, pullback.map]
-      simpa only [asIso_hom] using pullback.lift_snd _ _ _
-  · exact exists_dense_open_isFinite_of_separated B S hS hX hY f hlft hsep
-      hYdecent hXzero hYzero hfib
+  obtain ⟨V, hV, hzero, hfin⟩ := exists_isOpenSubspace_isFinite_of_finite B S hS hX hY f hYzero
+    fun y hy ↦ exists_isOpenSubspace_isFinite_of_localRingDimension_eq_zero B S hS hX hY f hlft
+      hYdecent hXzero hYzero (Set.ext_iff.1 hpreimage) hqc_or_sep hy
+  exact ⟨V, hV, (codimensionZeroPoints_dense B S hS hY).mono hzero, hfin⟩
 
 end AlgebraicGeometry.Space
 

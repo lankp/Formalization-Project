@@ -2,65 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/OpenImmersionSubspaceImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionCriteria
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
 
 /-!
-# The image of an open subspace along an open immersion
+# Images of open subspaces under an open immersion
 
-The image of an open subspace `V ⊆ Y` along an *étale* morphism `g : Y ⟶ X` of algebraic spaces
-over `S` is an open subspace of `X`, by
-`AlgebraicGeometry.Space.isOpenSubspace_openSubspaceOfPoints_range_comp_of_isEtale`, but the
-factorisation `V ⟶ g(V)` is in general far from an isomorphism. When `g` is an *open immersion* it
-is one: the factorisation is then an open immersion whose map on points is surjective by
-construction, and an open immersion surjective on points is an isomorphism.
-
-In particular the image is representable as soon as `V` is, with no descent involved. That is the
-base case of the induction in the proof of Stacks 03XW. There the induction runs on a bound `n` for
-the degrees of the fibres of an étale morphism `t : T' ⟶ T` of affine schemes, and for `n = 1` the
-source invokes Stacks 025G to see that `t` is an open immersion — whereupon `T' ×_T X ⟶ X` is an
-open immersion as well, by base change, and "the result is clear".
-
-## Main definitions
-
-There are no new definitions.
-
-## Main results
-
-* `AlgebraicGeometry.Space.isMultiplicative_presheaf_isOpenImmersion`: open immersions of schemes,
-  tested after every represented base change, contain the identities and are stable under
-  composition.
-* `AlgebraicGeometry.Space.isIso_lift_range_pointsMap_of_isOpenImmersion`: for an open immersion
-  `g : Y ⟶ X` and an open subspace `V ⊆ Y`, the factorisation of `V.ι ≫ g` through the subspace of
-  `X` cut out by the image of the points of `V` is an isomorphism.
-* `AlgebraicGeometry.Space.isRepresentable_openSubspaceOfPoints_range_comp_of_isOpenImmersion`:
-  that image is therefore representable as soon as `V` is.
-* `isOpenSubspace_isQuasiCompactSpace_isRepresentable_image_of_isOpenImmersion`, in the namespace
-  `AlgebraicGeometry.Space`: **the base case of Stacks 03XW.** For `t : T' ⟶ T` an open immersion
-  of objects of the site with `T'` affine, and `V'` an open subspace of `T' ×_T X` quasi-affine
-  over `T'`, the image of `V'` in `X` is a quasi-compact open subspace of `X` which is
-  representable — all three assertions of the tag.
-
-## Implementation notes
-
-Openness of the factorisation is `CategoryTheory.MorphismProperty.presheaf_of_comp_mono`: its
-composite with the inclusion of the image is `V.ι ≫ g`, a composite of open immersions, and the
-inclusion of a subfunctor is a monomorphism. Surjectivity on points is immediate from
-`AlgebraicGeometry.Space.range_pointsMap_ι_openSubspaceOfPoints`, the points of the image being by
-definition the image of the points of `V`, together with injectivity of the points of a
-monomorphism; it is turned into the relatively representable form by Stacks 03MD. The two are then
-fed to `AlgebraicGeometry.Space.isIso_of_presheaf_isOpenImmersion_of_presheafSurjective`.
-
-No étaleness hypothesis is needed anywhere: an open immersion is étale, but the openness of the
-point set used by the étale route is here subsumed by the isomorphism.
-
-The base case carries no Stacks tag. It is the conclusion of Stacks 03XW under a hypothesis on `t`
-which the tag does not make — `t` is only assumed étale there, the open-immersion case being the
-start of an induction — so tagging it would weaken the statement.
+An open immersion of algebraic spaces maps an open subspace isomorphically to its image. If the open
+subspace is a scheme, then so is its image.
 
 ## References
 
@@ -79,8 +34,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Open immersions of schemes, tested after every represented base change, contain the
-identities and are stable under composition. -/
+/-- The open immersions of presheaves contain the identities and are stable under composition. -/
 theorem isMultiplicative_presheaf_isOpenImmersion :
     MorphismProperty.IsMultiplicative
       ((MorphismProperty.inverseImage
@@ -90,16 +44,8 @@ theorem isMultiplicative_presheaf_isOpenImmersion :
 
 variable {Y X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The image of an open subspace along an open immersion is a copy of the subspace.** For an
-open immersion `g : Y ⟶ X` of algebraic spaces over `S` and an open subspace `V ⊆ Y`, the
-factorisation of `V.ι ≫ g` through the subspace of `X` cut out by the image of the point set of
-`V` is an isomorphism.
-
-The factorisation is an open immersion because its composite with the inclusion of the image is
-the composite of the two open immersions `V.ι` and `g`, and that inclusion is a monomorphism
-(`CategoryTheory.MorphismProperty.presheaf_of_comp_mono`). It is surjective on points because the
-points of the image are by definition the image of the points of `V`, and an open immersion
-surjective on points is an isomorphism. -/
+/-- Let `g : Y ⟶ X` be an open immersion and `V` an open subspace of `Y`. The map from `V` to its
+image in `X` is an isomorphism. -/
 theorem isIso_lift_range_pointsMap_of_isOpenImmersion
     {g : Y ⟶ X} (hg : IsOpenImmersion B S hS g)
     {V : Subfunctor Y} (hV : IsOpenSubspace B S hS V) :
@@ -131,9 +77,8 @@ theorem isIso_lift_range_pointsMap_of_isOpenImmersion
   exact isIso_of_presheaf_isOpenImmersion_of_presheafSurjective B S hS j hjoi
     (presheafSurjective_of_isSurjective B S hS j hjoi.rep hsurj)
 
-/-- The image of a representable open subspace along an open immersion of algebraic spaces over
-`S` is representable, being isomorphic to the subspace by
-`AlgebraicGeometry.Space.isIso_lift_range_pointsMap_of_isOpenImmersion`. -/
+/-- Let `g : Y ⟶ X` be an open immersion and `V` an open subspace of `Y` that is a scheme. The image
+of `V` in `X` is a scheme. -/
 theorem isRepresentable_openSubspaceOfPoints_range_comp_of_isOpenImmersion
     {g : Y ⟶ X} (hg : IsOpenImmersion B S hS g)
     {V : Subfunctor Y} (hV : IsOpenSubspace B S hS V)

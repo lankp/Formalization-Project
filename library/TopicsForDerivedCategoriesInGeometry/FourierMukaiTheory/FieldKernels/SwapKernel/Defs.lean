@@ -44,7 +44,7 @@ def reverseTransformBifunctor : QuasicoherentDerivedCategory Y₂ ⥤
   ObjectProperty.bifunctorOfMap
     (fun M A ↦ ⟨(dpush (pullback.fst f₁ f₂)).obj
       ((dtenR (pullback f₁ f₂) A.obj).obj ((dpull (pullback.snd f₁ f₂)).obj M.obj)),
-      isQuasicoherent_derivedPushforward_affineLocal _
+      isQuasicoherent_derivedPushforward _
         ⟨_, isQCohAll_dtenR (isQCohAll_dpull _ M.property) A.property⟩⟩)
     (fun m u ↦ (dpush (pullback.fst f₁ f₂)).map (dtenMap ((dpull (pullback.snd f₁ f₂)).map m) u))
     (fun M A ↦ (congrArg (dpush (pullback.fst f₁ f₂)).map ((congrArg (dtenMap · (𝟙 A.obj))

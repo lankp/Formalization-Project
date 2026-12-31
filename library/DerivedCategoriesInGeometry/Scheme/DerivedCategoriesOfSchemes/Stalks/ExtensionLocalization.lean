@@ -11,7 +11,11 @@ import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.Prod
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Stalks.ProductWithGenerator
 import Mathlib.RingTheory.RingHom.Flat
 import Preliminaries.DerivedCategories.DerivedCategory.TruncationLevelHomology
-import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorFlatBaseChange
+public import Preliminaries.MoreOnAlgebra.KFlat.Single
+public import Preliminaries.MoreOnAlgebra.TensorComplex.BifunctorSingleRightComplex
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleBifunctorTensor
+public import Preliminaries.MoreOnAlgebra.TensorComplex.SingleTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorComparisonLeft
 
 /-!
 # Cohomology of a derived localization
@@ -78,7 +82,7 @@ private theorem bijective_homologyMap_map_truncLEι {f : A →+* B} (hf : f.Flat
 private theorem bijective_homologyMap_truncLEι (X : DerivedCat A) (n : ℤ) :
     Function.Bijective ((homologyFunctor (ModuleCat.{u} A) n).map
       ((TStructure.t.truncLEι n).app X)) := by
-  have := DCAG.TruncationLevel.isIso_homologyMap_truncLEι_app n n le_rfl X
+  have := DerivedCategory.isIso_homologyMap_truncLEι_app n n le_rfl X
   exact ConcreteCategory.bijective_of_isIso _
 
 variable [Algebra A B] (M : Submonoid A) [IsLocalization M B]

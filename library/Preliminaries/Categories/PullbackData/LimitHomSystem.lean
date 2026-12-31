@@ -2,50 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/PullbackData/LimitHomSystem.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.SectionsColimitDescent
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.QuasiCompactInduction
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentDerivedHom.RestrictToSmaller
 public import Mathlib.CategoryTheory.Triangulated.Functor
+public import Preliminaries.Categories.Adjunction.UniqueComp
+public import Preliminaries.Categories.Comma.Over.PullbackCoherence
+public import Preliminaries.Categories.Functor.ConjugateHom
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 public import Preliminaries.CohomologyOfSheaves.Quot.DerivedPullbackSectionFunctor
+public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
 public import Preliminaries.DerivedCategories.Perfect.LimitHomDescent.System
+public import Preliminaries.ModulesOnSites.FiniteLocallyFreeOfRank
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
+public import SchemeTheory.CohomologyOfSchemes.CompactOpenInduction.Basic
 
 /-!
-# Systems of morphism sets along a directed system over a base, for a pullback pseudofunctor
+# Morphism sets along a directed system
 
-Let `P` be a coherent pullback pseudofunctor datum on a category `A`: a category `D a` for each
-object, an inverse image `f^* : D b ⥤ D a` for each morphism `f : a ⟶ b`, and the coherent unit
-and composition comparisons.  Let `j ↦ T_j` be a directed system of objects of `A` over a base `b`,
-with transition morphisms `t_{ij} : T_j ⟶ T_i` over `b` and a cone `T ⟶ T_j` over `b`.  For two
-objects `X`, `Y` of `D b` the inverse images to the stages and to the vertex give a system of
-morphism sets
-
-`Hom(k_j^*X, k_j^*Y) ⟶ Hom(k^*X, k^*Y)`,
-
-whose maps apply the inverse image along the morphisms of the system and read the result through
-the comparisons.  This file sets up that system and proves the closure properties of the statement
-that `Hom(k^*X, k^*Y)` is its filtered colimit.  It is the abstract form of
-`DCAG.LimitHomDescent.SchemeSystem` of
-`library/Preliminaries/DerivedCategories/Perfect/LimitHomDescent/System.lean`, which is the case of
-the
-derived pullback on schemes; the case used here is the derived pullback of modules on algebraic
-spaces, `AlgebraicGeometry.Space.smallEtaleDerivedPullbackData`.
+Let `P` be a pullback pseudofunctor on a category `A`: categories `D a`, functors `f^* : D b ⥤ D a`
+for `f : a ⟶ b`, and coherent comparisons. Let `j ↦ T_j` be a directed system over an object `b`
+with a cone `T`, with the structure morphisms `k_j : T_j ⟶ b` and `k : T ⟶ b`. For objects `X` and
+`Y` of `D b` the sets `Hom(k_j^*X, k_j^*Y)` form a system with maps to `Hom(k^*X, k^*Y)`. The
+property that `Hom(k^*X, k^*Y)` is the filtered colimit is closed under several operations on `X`
+and `Y`.
 
 ## Main definitions
 
-* `CategoryTheory.PullbackData.factorHom`: the map of morphism sets attached to a factorisation
-  `f ≫ g = k`.
-* `CategoryTheory.PullbackData.LimitSystem`: a directed system over a base with a cone.
-* `CategoryTheory.PullbackData.LimitSystem.trans` and `projHom`: the maps of the system of
-  morphism sets.
-* `CategoryTheory.PullbackData.LimitSystem.IsColim`: `Hom(k^*X, k^*Y)` is the filtered colimit
-  of the `Hom(k_j^*X, k_j^*Y)`.
+* `CategoryTheory.PullbackData.factorHom`: the map of morphism sets of a factorization `f ≫ g = k`
+* `CategoryTheory.PullbackData.LimitSystem`: a directed system over a base with a cone
+* `CategoryTheory.PullbackData.LimitSystem.trans`,
+  `CategoryTheory.PullbackData.LimitSystem.projHom`: the maps of the system of morphism sets
+* `CategoryTheory.PullbackData.LimitSystem.IsColim`: the set `Hom(k^*X, k^*Y)` is the filtered
+  colimit
 
 ## Main results
 
-* `CategoryTheory.PullbackData.factorHom_comp`: the maps attached to factorisations compose,
-  which is the associativity coherence of the datum.
+* `CategoryTheory.PullbackData.factorHom_comp`: the maps of composite factorizations
 -/
 
 @[expose] public noncomputable section
@@ -65,7 +63,7 @@ section Factor
 
 variable {a b c : A}
 
-/-- **The map of morphism sets attached to a factorisation** `f ≫ g = k`: a morphism
+/-- The map of morphism sets attached to a factorisation `f ≫ g = k`: a morphism
 `g^*X ⟶ g^*Y` is sent to its inverse image along `f`, read through the comparison
 `k^* ≅ g^* ⋙ f^*` at both ends. -/
 def factorHom {f : a ⟶ b} {g : b ⟶ c} {k : a ⟶ c} (h : f ≫ g = k) {X Y : D c}
@@ -74,7 +72,7 @@ def factorHom {f : a ⟶ b} {g : b ⟶ c} {k : a ⟶ c} (h : f ≫ g = k) {X Y :
 
 variable {P}
 
-/-- **The maps attached to factorisations compose**: for `f ≫ g = k`, `g ≫ p = q`, `f ≫ q = r`
+/-- The maps attached to factorisations compose: for `f ≫ g = k`, `g ≫ p = q`, `f ≫ q = r`
 and `k ≫ p = r`, the map attached to `k ≫ p = r` is the map attached to `g ≫ p = q` followed by
 the map attached to `f ≫ q = r`.  This is the associativity coherence of the datum. -/
 theorem factorHom_comp (hP : P.IsCoherent) {d : A} {f : a ⟶ b} {g : b ⟶ c} {p : c ⟶ d}
@@ -100,7 +98,7 @@ end Factor
 
 /-! ### Systems over a base -/
 
-/-- **A directed system over a base `b`, with a cone over it.**  The stages `T_j`, the structure
+/-- A directed system over a base `b`, with a cone over it.  The stages `T_j`, the structure
 morphisms `k_j : T_j ⟶ b`, the transition morphisms `t_{ij} : T_j ⟶ T_i` over `b` for `i ≤ j`,
 which compose, and a vertex `T` with a structure morphism `T ⟶ b` and projections `p_j : T ⟶ T_j`
 over `b` compatible with the transition morphisms. -/
@@ -143,8 +141,8 @@ def projHom (P : PullbackData A D) (X Y : D b) (j : J) :
       ((P.pull S.limitToBase).obj X ⟶ (P.pull S.limitToBase).obj Y) :=
   P.factorHom (S.proj_toBase j)
 
-/-- **`Hom(k^*X, k^*Y)` is the filtered colimit of the `Hom(k_j^*X, k_j^*Y)`**, in the
-elementwise form `DCAG.IsStagesColimit`. -/
+/-- The set `Hom(k^*X, k^*Y)` is the filtered colimit of the sets `Hom(k_j^*X, k_j^*Y)`, as
+`DCAG.IsStagesColimit` states it for elements. -/
 def IsColim (P : PullbackData A D) (X Y : D b) : Prop :=
   DCAG.IsStagesColimit (S.trans P X Y) (S.projHom P X Y)
 

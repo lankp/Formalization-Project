@@ -2,52 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ProperBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Sites.SheafHom
-public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
-public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
 public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.UniversallyClosed
 
 /-!
-# Properness of morphisms of algebraic spaces is stable under base change
+# Base change of proper morphisms of algebraic spaces
 
-Properness of a morphism of algebraic spaces over `S` is the conjunction of being separated,
-being of finite type, and being universally closed (Stacks 03ZM). Each of the three conditions
-is stable under base change, and hence so is properness.
+The statements are about the category of algebraic spaces over `S`, for an arbitrary cartesian
+square.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.pointsMapHomeomorph`: the homeomorphism on points induced by an
-  isomorphism of algebraic spaces.
-* `AlgebraicGeometry.Space.isClosedMorphismProperty`: being a closed morphism, as a property of
-  morphisms in the category of algebraic spaces over `S`.
+* `AlgebraicGeometry.Space.isClosedMorphismProperty`: the closed morphisms.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiCompact_isStableUnderBaseChange`: quasi-compactness is
-  stable under base change.
-* `AlgebraicGeometry.Space.isFiniteType_isStableUnderBaseChange`: being of finite type is
-  stable under base change.
-* `AlgebraicGeometry.Space.universallyClosed_iff_universally_isClosedMorphism`: being
-  universally closed is being universally a closed morphism.
-* `AlgebraicGeometry.Space.isProper_isStableUnderBaseChange`: properness is stable under base
-  change.
-
-## Implementation notes
-
-The statements are `CategoryTheory.MorphismProperty.IsStableUnderBaseChange` on the category of
-algebraic spaces over `S` (Stacks 02X2), so they apply to an arbitrary cartesian square rather
-than to a chosen fibre product.
+* `AlgebraicGeometry.Space.isQuasiCompact_isStableUnderBaseChange`: base change of quasi-compact
+  morphisms.
+* `AlgebraicGeometry.Space.isFiniteType_isStableUnderBaseChange`: **Stacks 03XH**, base change of
+  morphisms of finite type.
+* `AlgebraicGeometry.Space.universallyClosed_iff_universally_isClosedMorphism`: the universally
+  closed morphisms are those with closed base changes in the category of algebraic spaces.
+* `AlgebraicGeometry.Space.isProper_isStableUnderBaseChange`: **Stacks 04WP**, base change of proper
+  morphisms.
 
 ## References
 
@@ -65,98 +52,57 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Quasi-compactness of a morphism of algebraic spaces over `S` is stable under base change. -/
+/-- Quasi-compactness of morphisms of algebraic spaces is stable under base change. -/
 instance isQuasiCompact_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiCompact B S hS f.hom) where
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiCompact B S hS f.hom) where
   of_isPullback sq hg :=
     isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) hg
 
-/-- Being of finite type is stable under base change for morphisms of algebraic spaces over
-`S`. -/
+/-- **Stacks 03XH.** Being of finite type is stable under base change. -/
 @[stacks 03XH "finite type"]
 instance isFiniteType_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsFiniteType B S hS f.hom) := by
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsFiniteType B S hS f.hom) := by
   have := isLocallyOfFiniteType_isStableUnderBaseChange B S hS
   exact MorphismProperty.IsStableUnderBaseChange.inf
-    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsLocallyOfFiniteType B S hS f.hom)
-    (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiCompact B S hS f.hom)
+    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsLocallyOfFiniteType B S hS f.hom)
+    (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiCompact B S hS f.hom)
 
-/-- The homeomorphism on points induced by an isomorphism of algebraic spaces over `S`, for the
-topology of Stacks 03BX. -/
-noncomputable def pointsMapHomeomorph {F G : AlgebraicSpaces B S hS} (e : F ≅ G) :
-    @Homeomorph (points B S hS F.obj) (points B S hS G.obj)
-      (pointTopology B S hS F.obj) (pointTopology B S hS G.obj) :=
-  letI := pointTopology B S hS F.obj
-  letI := pointTopology B S hS G.obj
-  { toFun := pointsMap B S hS F.obj e.hom.hom
-    invFun := pointsMap B S hS G.obj e.inv.hom
-    left_inv := fun p => by
-      have h := congrFun (pointsMap_comp B S hS F.obj e.hom.hom e.inv.hom) p
-      rw [show e.hom.hom ≫ e.inv.hom = 𝟙 F.obj from congrArg (fun k => k.hom) e.hom_inv_id,
-        pointsMap_id] at h
-      exact h.symm
-    right_inv := fun p => by
-      have h := congrFun (pointsMap_comp B S hS G.obj e.inv.hom e.hom.hom) p
-      rw [show e.inv.hom ≫ e.hom.hom = 𝟙 G.obj from congrArg (fun k => k.hom) e.inv_hom_id,
-        pointsMap_id] at h
-      exact h.symm
-    continuous_toFun := continuous_pointsMap B S hS e.hom.hom
-    continuous_invFun := continuous_pointsMap B S hS e.inv.hom }
+/-- An isomorphism is a closed morphism. -/
+theorem isClosedMorphism_of_isIso {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) [IsIso f] :
+    IsClosedMorphism B S hS f := by
+  let _ := pointTopology B S hS X
+  let _ := pointTopology B S hS Y
+  refine IsClosedMap.of_inverse (continuous_pointsMap B S hS (inv f)) (fun y ↦ ?_) (fun x ↦ ?_)
+  · have h := congrFun (pointsMap_comp B S hS Y (inv f) f) y
+    rw [IsIso.inv_hom_id, pointsMap_id] at h
+    exact h.symm
+  · have h := congrFun (pointsMap_comp B S hS X f (inv f)) x
+    rw [IsIso.hom_inv_id, pointsMap_id] at h
+    exact h.symm
 
-/-- The underlying morphism of an isomorphism of algebraic spaces over `S` is a closed
-morphism. -/
-private theorem isClosedMorphism_iso_hom {F G : AlgebraicSpaces B S hS} (e : F ≅ G) :
-    IsClosedMorphism B S hS e.hom.hom := by
-  let _ := pointTopology B S hS F.obj
-  let _ := pointTopology B S hS G.obj
-  exact (pointsMapHomeomorph B S hS e).isClosedMap
-
-/-- The composition of closed morphisms of algebraic spaces over `S` is a closed morphism. -/
-private theorem isClosedMorphism_hom_comp {F G H : AlgebraicSpaces B S hS} (f : F ⟶ G) (g : G ⟶ H)
-    (hf : IsClosedMorphism B S hS f.hom) (hg : IsClosedMorphism B S hS g.hom) :
-    IsClosedMorphism B S hS (f ≫ g).hom := by
-  let _ := pointTopology B S hS F.obj
-  let _ := pointTopology B S hS G.obj
-  let _ := pointTopology B S hS H.obj
-  have key : IsClosedMap (pointsMap B S hS G.obj g.hom ∘ pointsMap B S hS F.obj f.hom) :=
-    IsClosedMap.comp hg hf
-  rw [← pointsMap_comp] at key
-  exact key
-
-/-- Being a closed morphism of algebraic spaces over `S` is unchanged by precomposing with an
-isomorphism. -/
-theorem isClosedMorphism_iso_hom_comp {F G H : AlgebraicSpaces B S hS} (e : F ≅ G) (f : G ⟶ H)
-    (hf : IsClosedMorphism B S hS f.hom) :
-    IsClosedMorphism B S hS (e.hom ≫ f).hom :=
-  isClosedMorphism_hom_comp B S hS _ _ (isClosedMorphism_iso_hom B S hS e) hf
-
-/-- Being a closed morphism of algebraic spaces over `S` is unchanged by postcomposing with an
-isomorphism. -/
-theorem isClosedMorphism_comp_iso_hom {F G H : AlgebraicSpaces B S hS} (e : G ≅ H) (f : F ⟶ G)
-    (hf : IsClosedMorphism B S hS f.hom) :
-    IsClosedMorphism B S hS (f ≫ e.hom).hom :=
-  isClosedMorphism_hom_comp B S hS _ _ hf (isClosedMorphism_iso_hom B S hS e)
-
-/-- Being a closed morphism, as a property of morphisms in the category of algebraic spaces over
-`S`. -/
+/-- Being a closed morphism, as a property of morphisms of algebraic spaces over `S`. -/
 abbrev isClosedMorphismProperty : MorphismProperty (AlgebraicSpaces B S hS) :=
-  fun _ _ f => IsClosedMorphism B S hS f.hom
+  fun _ _ f ↦ IsClosedMorphism B S hS f.hom
 
-/-- Being a closed morphism of algebraic spaces over `S` respects isomorphisms. -/
+/-- Closed morphisms are stable under composition with isomorphisms. -/
 instance isClosedMorphismProperty_respectsIso :
     (isClosedMorphismProperty B S hS).RespectsIso :=
   MorphismProperty.RespectsIso.mk _
-    (fun e f hf => isClosedMorphism_iso_hom_comp B S hS e f hf)
-    (fun e f hf => isClosedMorphism_comp_iso_hom B S hS e f hf)
+    (fun e _ hf ↦
+      have : IsIso e.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map e.hom))
+      IsClosedMorphism.comp B S hS hf (isClosedMorphism_of_isIso B S hS e.hom.hom))
+    (fun e _ hf ↦
+      have : IsIso e.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map e.hom))
+      IsClosedMorphism.comp B S hS (isClosedMorphism_of_isIso B S hS e.hom.hom) hf)
 
-/-- A morphism of algebraic spaces over `S` is universally closed if and only if it is
-universally a closed morphism in the category of algebraic spaces over `S`. -/
+/-- A morphism of algebraic spaces is universally closed if and only if all its base changes in the
+category of algebraic spaces are closed. -/
 theorem universallyClosed_iff_universally_isClosedMorphism {X T : AlgebraicSpaces B S hS}
     (g : X ⟶ T) :
     UniversallyClosed B S hS g.hom ↔ (isClosedMorphismProperty B S hS).universally g := by
-  refine ⟨fun hg Y' T' i₁ i₂ k sq => ?_, fun hg Z hZ k => hg _ _ _
+  refine ⟨fun hg Y' T' i₁ i₂ k sq ↦ ?_, fun hg Z hZ k ↦ hg _ _ _
     (AlgebraicSpaces.isPullback_fiberProduct B S hS
       (ObjectProperty.homMk (X := (⟨Z, hZ⟩ : AlgebraicSpaces B S hS)) k) g)⟩
   have hcan : isClosedMorphismProperty B S hS
@@ -170,12 +116,11 @@ theorem universallyClosed_iff_universally_isClosedMorphism {X T : AlgebraicSpace
       (Iso.refl _) ?_)).mp hcan
   exact (AlgebraicSpaces.isPullback_fiberProduct B S hS i₂ g).isoIsPullback_hom_fst T' X sq
 
-/-- Properness of morphisms of algebraic spaces over `S` is stable under base
-change. -/
+/-- **Stacks 04WP.** Proper morphisms of algebraic spaces are stable under base change. -/
 @[stacks 04WP]
 instance isProper_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsProper B S hS f.hom) := by
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsProper B S hS f.hom) := by
   constructor
   rintro X Y Y' T f g f' g' hpb ⟨hsep, hft, huc⟩
   let R : MorphismProperty (BigFppfOver B S hS) :=

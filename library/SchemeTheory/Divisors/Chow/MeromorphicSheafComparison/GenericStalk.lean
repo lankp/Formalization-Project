@@ -7,10 +7,10 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import Mathlib.AlgebraicGeometry.FunctionField
-public import SchemeTheory.ChowHomologyAndChernClasses.MeromorphicOrder.Stalk
+public import SchemeTheory.ChowHomologyAndChernClasses.Modules.StalkBasis
 public import Mathlib.Algebra.Module.LocalizedModule.Basic
 public import Mathlib.Algebra.Regular.SMul
-public import SchemeTheory.Divisors.AssociatedPoints.AffineLocalization
+public import SchemeTheory.Divisors.Meromorphic.AffineSections
 
 /-!
 # The generic stalk of a quasi-coherent module is a localization of any other stalk

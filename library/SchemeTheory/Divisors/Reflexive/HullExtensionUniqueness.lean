@@ -2,41 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Divisors/Reflexive/HullExtensionUniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Divisors.Reflexive.HullExtension
+public import SchemeTheory.Divisors.Meromorphic.AffineSections
+public import Mathlib.AlgebraicGeometry.Stalk
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import SchemeTheory.Divisors.Meromorphic.TorsionSections
+public import SchemeTheory.Divisors.Reflexive.Basic
 
 /-!
-# Uniqueness of the extension of a generic map to the reflexive hull
+# Sections of a torsion-free module on an integral scheme
 
-Let `X` be an integral scheme with generic point `η`.  A section of a torsion-free
-quasi-coherent `𝒪_X`-module is determined by its germ at `η`, and a module has no nonzero
-sections over an open set avoiding `η`.  Consequently a morphism of `𝒪_X`-modules whose target
-is torsion free is determined by the map it induces on the stalks at `η`.
-
-On an integral locally Noetherian normal scheme the reflexive hull `ℱ^∨∨` of a coherent module
-is reflexive, hence torsion free, so the extension of a linear map of generic stalks provided by
-[Stacks, Tag 0AY7] is unique.
+Let `X` be an integral scheme with generic point `η`. A section of a torsion-free quasi-coherent
+`𝒪_X`-module over an open that contains `η` is determined by its germ at `η`.
 
 ## Main results
 
-* `AlgebraicGeometry.subsingleton_sections_of_notMem_genericPoint`: an open set missing the
-  generic point carries no nonzero sections.
 * `AlgebraicGeometry.injective_generic_germ_of_isTorsionFree`: a section of a torsion-free
-  quasi-coherent module is determined by its germ at the generic point.
-
-## References
-
-* [Stacks Project, Tag 0AY7](https://stacks.math.columbia.edu/tag/0AY7)
-* [Stacks Project, Tag 0AY2](https://stacks.math.columbia.edu/tag/0AY2)
+  quasi-coherent module on an integral scheme is determined by its germ at the generic point
 -/
 
 @[expose] public section
 
 open CategoryTheory Opposite TopologicalSpace
-open DCAG.AlgebraicGeometry.ReflexiveEquivalence
 open DCAG.AlgebraicGeometry.ReflexiveModules
 
 universe u

@@ -2,53 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmplePullbackPart1/TensorPowerTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
 public import Preliminaries.SheavesOfModules.TensorPowerAssoc.Basic
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.MorphismsOfSchemes.RelativeVeryAmple.TensorPower
 public import SchemeTheory.PropertiesOfSchemes.SectionRingGeometric.Basic
-public import Preliminaries.SheavesOfModules.Ample.DescentStep
-public import Preliminaries.Categories.Monoidal.TensorPow
 
 /-!
-# Tensor powers distribute over tensor products
-
-`(A ⊗ B) ^⊗ ν ≅ A ^⊗ ν ⊗ B ^⊗ ν` for two invertible `𝒪_X`-modules and `ν ≥ 0`.
+# Tensor powers of a tensor product
 
 ## Main definitions
 
-* `DCAG.AmplePullbackPart1.natTensorPowCongr`: `A ≅ A'` implies `A ^⊗ n ≅ A' ^⊗ n`, for the
-  `CategoryTheory.MonoidalCategory.tensorPow` powers of a monoidal category.
-* `DCAG.AmplePullbackPart1.tensorMuIso`: the middle-four interchange
-  `(A ⊗ B) ⊗ (K ⊗ N) ≅ (A ⊗ K) ⊗ (B ⊗ N)` of a braided monoidal category, as an isomorphism.
-* `DCAG.AmplePullbackPart1.natTensorPowTensorIso`: `(A ⊗ B) ^⊗ n ≅ A ^⊗ n ⊗ B ^⊗ n` in a
-  braided monoidal category.
-* `DCAG.AmplePullbackPart1.tensorIsoTensorModules`: the monoidal tensor product of `X.Modules`
-  is isomorphic to `DCAG.RelativeVeryAmple.tensorModules`.
-* `DCAG.AmplePullbackPart1.natTensorPowIsoTensorPowModule`: the power
-  `CategoryTheory.MonoidalCategory.tensorPow` and the integer power `DCAG.Ample.tensorPowModule`
-  agree in nonnegative degree, as an isomorphism.
-* `DCAG.AmplePullbackPart1.tensorPowModuleTensorIso`: `(A ⊗ B) ^⊗ ν ≅ A ^⊗ ν ⊗ B ^⊗ ν` with
-  `DCAG.Ample.tensorPowModule` for the powers and `DCAG.RelativeVeryAmple.tensorModules` for
-  the products.
+* `DCAG.AmplePullbackPart1.natTensorPowTensorIso`: `(A ⊗ B)^⊗ n ≅ A^⊗ n ⊗ B^⊗ n` in a braided
+  monoidal category
+* `DCAG.AmplePullbackPart1.tensorIsoTensorModules`: the monoidal tensor product on `X.Modules` is
+  `DCAG.RelativeVeryAmple.tensorModules`.
+* `DCAG.AmplePullbackPart1.natTensorPowIsoTensorPowModule`: the natural and the integer tensor
+  powers agree.
+* `DCAG.AmplePullbackPart1.tensorPowModuleTensorIso`: `(A ⊗ B)^⊗ ν ≅ A^⊗ ν ⊗ B^⊗ ν` for invertible
+  modules on a scheme and `ν ≥ 0`
 
 ## Main results
 
-* `DCAG.AmplePullbackPart1.isInvertibleModule_tensorModules`: the tensor product
-  `DCAG.RelativeVeryAmple.tensorModules X A B` of invertible `𝒪_X`-modules is invertible.
-
-## Implementation notes
-
-The isomorphism is built on `CategoryTheory.MonoidalCategory.tensorPow`, whose successor law holds
-by `rfl`, in an arbitrary braided monoidal category, and is transported to
-`DCAG.Ample.tensorPowModule` along the equality of the two powers in nonnegative degree. The
-monoidal and braided structures on `X.Modules` are local instances.
+* `DCAG.AmplePullbackPart1.isInvertibleModule_tensorModules`: the tensor product of invertible
+  modules is invertible.
 
 ## References
 
-* [Stacks Project, Tag 0892](https://stacks.math.columbia.edu/tag/0892)
 * [Stacks Project, Tag 01CT](https://stacks.math.columbia.edu/tag/01CT)
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
@@ -70,9 +55,7 @@ section Categorical
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
-/-- `A ≅ A'` implies `A ^⊗ n ≅ A' ^⊗ n`, for the natural-number tensor powers of a monoidal
-category. By induction: the zeroth powers are both the monoidal unit, and the step tensors the
-inductive hypothesis with the given isomorphism. -/
+/-- An isomorphism `A ≅ A'` induces `A^⊗ n ≅ A'^⊗ n`. -/
 def natTensorPowCongr {A A' : C} (e : A ≅ A') :
     (n : ℕ) → tensorPow A n ≅ tensorPow A' n
   | 0 => Iso.refl _
@@ -80,17 +63,12 @@ def natTensorPowCongr {A A' : C} (e : A ≅ A') :
 
 variable [BraidedCategory C]
 
-/-- The middle-four interchange `(A ⊗ B) ⊗ (K ⊗ N) ≅ (A ⊗ K) ⊗ (B ⊗ N)` of a braided monoidal
-category, as an isomorphism with components `CategoryTheory.MonoidalCategory.tensorμ` and
-`CategoryTheory.MonoidalCategory.tensorδ`. -/
+/-- The isomorphism `(A ⊗ B) ⊗ (K ⊗ N) ≅ (A ⊗ K) ⊗ (B ⊗ N)` in a braided monoidal category. -/
 def tensorMuIso (A B K N : C) : (A ⊗ B) ⊗ (K ⊗ N) ≅ (A ⊗ K) ⊗ (B ⊗ N) where
   hom := tensorμ A B K N
   inv := tensorδ A B K N
 
-/-- **Tensor powers distribute over tensor products**: `(A ⊗ B) ^⊗ n ≅ A ^⊗ n ⊗ B ^⊗ n` in any
-braided monoidal category. In degree zero it is the inverse of the left unitor; in degree `n + 1`
-it tensors the isomorphism in degree `n` with `A ⊗ B` and then applies
-`DCAG.AmplePullbackPart1.tensorMuIso`. -/
+/-- The isomorphism `(A ⊗ B)^⊗ n ≅ A^⊗ n ⊗ B^⊗ n` in a braided monoidal category. -/
 def natTensorPowTensorIso (A B : C) :
     (n : ℕ) → tensorPow (A ⊗ B) n ≅ tensorPow A n ⊗ tensorPow B n
   | 0 => (λ_ (𝟙_ C)).symm
@@ -113,37 +91,28 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable (X : Scheme.{u}) (A B : X.Modules)
 
-/-- The monoidal tensor product of `X.Modules` is isomorphic to
-`DCAG.RelativeVeryAmple.tensorModules`: this is `AlgebraicGeometry.SheafOfModules.tensorIso` at
-the scheme-level monoidal instance. -/
+/-- The monoidal tensor product of modules on a scheme is `DCAG.RelativeVeryAmple.tensorModules`. -/
 def tensorIsoTensorModules : (A ⊗ B : X.Modules) ≅ DCAG.RelativeVeryAmple.tensorModules X A B :=
   AlgebraicGeometry.SheafOfModules.tensorIso X.presheaf
     (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) A B
 
-/-- The tensor product `DCAG.RelativeVeryAmple.tensorModules X A B` of invertible
-`𝒪_X`-modules is invertible. -/
+/-- The tensor product of invertible modules on a scheme is invertible. -/
 instance isInvertibleModule_tensorModules [IsInvertibleModule X A] [IsInvertibleModule X B] :
     IsInvertibleModule X (DCAG.RelativeVeryAmple.tensorModules X A B) :=
   letI : IsInvertibleModule X (A ⊗ B) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_tensor X.presheaf
       (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) A B
-  DCAG.SheafOfModules.Invertible.isInvertible_of_iso _ _ (tensorIsoTensorModules X A B)
+  DCAG.SheafOfModules.isInvertible_of_iso _ _ (tensorIsoTensorModules X A B)
 
 variable [IsInvertibleModule X A] [IsInvertibleModule X B]
 
-/-- The tensor power `natTensorPow A n` and the integer tensor power `tensorPowModule X A n` agree
-in nonnegative degree, as an isomorphism: the `eqToIso` of the equality
-`DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow`. -/
+/-- The natural tensor power `A^⊗ n` is the integer tensor power. -/
 def natTensorPowIsoTensorPowModule (n : ℕ) :
     (tensorPow A n : X.Modules) ≅ tensorPowModule X A (n : ℤ) :=
   eqToIso (DCAG.SectionRingGeometric.natTensorPow_eq_tensorPow
     (DCAG.SheafInternalHom.isSheaf_structureRingPresheaf X) A n)
 
-/-- `(A ⊗ B) ^⊗ ν ≅ A ^⊗ ν ⊗ B ^⊗ ν` for `ν ≥ 0`, where the powers are
-`DCAG.Ample.tensorPowModule` and the products are `DCAG.RelativeVeryAmple.tensorModules`: the
-isomorphism `DCAG.AmplePullbackPart1.natTensorPowTensorIso` conjugated by
-`DCAG.AmplePullbackPart1.natTensorPowIsoTensorPowModule` and
-`DCAG.AmplePullbackPart1.tensorIsoTensorModules`. -/
+/-- The isomorphism `(A ⊗ B)^⊗ ν ≅ A^⊗ ν ⊗ B^⊗ ν` for invertible modules on a scheme and `ν ≥ 0`. -/
 def tensorPowModuleTensorIso (ν : ℕ) :
     tensorPowModule X (DCAG.RelativeVeryAmple.tensorModules X A B) (ν : ℤ) ≅
       DCAG.RelativeVeryAmple.tensorModules X (tensorPowModule X A (ν : ℤ))
@@ -157,5 +126,3 @@ def tensorPowModuleTensorIso (ν : ℕ) :
 end Scheme
 
 end DCAG.AmplePullbackPart1
-
-end

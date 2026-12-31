@@ -2,11 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedVarieties/Orlov/TransformedComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.Orlov.BoxPairings
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.StrongGenerator.CohomologicalWindow
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.TransformedDiagonal.BoxPairing
 
 /-!
 # The transformed complex of [Stacks, Section 0G07]
@@ -48,7 +50,7 @@ attribute [local instance 100000] HasDerivedCategory.standard
 
 variable {k : Type u} [Field k] (A : Over (Spec (.of k)))
 
-/-- **The external tensor product of morphisms of modules, as a box pairing** on the terms of a
+/-- The external tensor product of morphisms of modules, as a box pairing on the terms of a
 resolution of the diagonal. -/
 def moduleBoxPairing (R : DiagonalResolution A.hom) :
     letI := modulesLinear k A
@@ -56,12 +58,12 @@ def moduleBoxPairing (R : DiagonalResolution A.hom) :
     Linear.BoxPairing (k := k) R.left R.right R.boxTerm :=
   letI := modulesLinear k A
   letI : Linear k (pullback A.hom A.hom).Modules := modulesLinear k (externalTensorOver k A A)
-  { box := fun _ _ => LinearMap.mk₂ k (fun a b => externalTensorProductMap A.hom A.hom a b)
-      (fun a a' b => externalTensorProductMap_add_left A.hom A.hom a a' b)
-      (fun r a b => externalTensorProductMap_smul_left k A A r a b)
-      (fun a b b' => externalTensorProductMap_add_right A.hom A.hom a b b')
-      (fun r a b => externalTensorProductMap_smul_right k A A r a b)
-    box_comp := fun _ _ _ a b a' b' => externalTensorProductMap_comp A.hom A.hom a a' b b' }
+  { box := fun _ _ ↦ LinearMap.mk₂ k (fun a b ↦ externalTensorProductMap A.hom A.hom a b)
+      (fun a a' b ↦ externalTensorProductMap_add_left A.hom A.hom a a' b)
+      (fun r a b ↦ externalTensorProductMap_smul_left k A A r a b)
+      (fun a b b' ↦ externalTensorProductMap_add_right A.hom A.hom a b b')
+      (fun r a b ↦ externalTensorProductMap_smul_right k A A r a b)
+    box_comp := fun _ _ _ a b a' b' ↦ externalTensorProductMap_comp A.hom A.hom a a' b b' }
 
 /-- The map out of the tensor product induced by `moduleBoxPairing`, composed with the formal
 pairing, is the additive extension of `(a, b) ↦ a ⊠ b`. -/
@@ -80,7 +82,7 @@ theorem moduleBoxPairing_κ_freeAbelianGroupToTensor (R : DiagonalResolution A.h
   | neg z hz => simp only [map_neg, hz]
   | add z w hz hw => simp only [map_add, hz, hw]
 
-/-- **The Künneth formula in degree zero**, for the terms of a resolution of the diagonal of a
+/-- The Künneth formula in degree zero, for the terms of a resolution of the diagonal of a
 proper scheme over a field: `Hom(ℰᵢ, ℰⱼ) ⊗_k Hom(𝒢ᵢ, 𝒢ⱼ) ⟶ Hom(ℰᵢ ⊠ 𝒢ᵢ, ℰⱼ ⊠ 𝒢ⱼ)` is
 bijective. -/
 theorem bijective_moduleBoxPairing_κ [IsProper A.hom] (R : DiagonalResolution A.hom) (i j : ℕ) :
@@ -90,7 +92,7 @@ theorem bijective_moduleBoxPairing_κ [IsProper A.hom] (R : DiagonalResolution A
   let := modulesLinear k A
   let : Linear k (pullback A.hom A.hom).Modules := modulesLinear k (externalTensorOver k A A)
   have h := DiagonalResolution.isTensorPairing_boxPairing A R i j
-  refine ⟨(injective_iff_map_eq_zero _).2 fun t ht => ?_, fun d => ?_⟩
+  refine ⟨(injective_iff_map_eq_zero _).2 fun t ht ↦ ?_, fun d ↦ ?_⟩
   · obtain ⟨z, rfl⟩ := surjective_freeAbelianGroupToTensor k _ _ t
     rw [moduleBoxPairing_κ_freeAbelianGroupToTensor] at ht
     have hz : z ∈ (R.boxPairing i j).ker := ht
@@ -132,9 +134,9 @@ theorem imageOfRightMap_comp {i j l : ℕ} (b : R.right i ⟶ R.right j) (b' : R
           rightPerfect A R hG j ⟶ rightPerfect A R hG l) := by
     ext
     simp
-  unfold imageOfRightMap
-  rw [this, CategoryTheory.Functor.map_comp]
-  rfl
+  have h := congrArg F.map this
+  rw [F.map_comp] at h
+  exact congr(($h).hom)
 
 variable [F.Additive]
 
@@ -147,34 +149,32 @@ def imageLinearMap
   letI := modulesLinear k A
   letI := modulesLinear k B
   { toFun := imageOfRightMap A B R F hG
-    map_add' := fun b b' => by
+    map_add' := fun b b' ↦ by
       have : (ObjectProperty.homMk ((DerivedCategory.singleFunctor A.left.Modules 0).map
           (b + b')) : rightPerfect A R hG i ⟶ rightPerfect A R hG j) =
           ObjectProperty.homMk ((DerivedCategory.singleFunctor A.left.Modules 0).map b) +
             ObjectProperty.homMk ((DerivedCategory.singleFunctor A.left.Modules 0).map b') := by
         ext
-        rw [Functor.map_add]
-        rfl
-      unfold imageOfRightMap
-      rw [this, F.map_add]
-      rfl
-    map_smul' := fun r b => by
+        exact (DerivedCategory.singleFunctor A.left.Modules 0).map_add
+      have h := congrArg F.map this
+      rw [F.map_add] at h
+      exact congr(($h).hom)
+    map_smul' := fun r b ↦ by
       have : (ObjectProperty.homMk ((DerivedCategory.singleFunctor A.left.Modules 0).map
           (r • b)) : rightPerfect A R hG i ⟶ rightPerfect A R hG j) =
           r • ObjectProperty.homMk ((DerivedCategory.singleFunctor A.left.Modules 0).map b) := by
         ext
-        rw [Functor.map_smul]
-        rfl
-      unfold imageOfRightMap
-      rw [this, hF.map_smul]
-      rfl }
+        exact (DerivedCategory.singleFunctor A.left.Modules 0).map_smul r b
+      have h := congrArg F.map this
+      rw [hF.map_smul] at h
+      exact congr(($h).hom) }
 
 /-- The term `ℰᵢ ⊠ F(𝒢ᵢ)` of the transformed complex on `X ×_k Y`. -/
 abbrev transformedTerm (i : ℕ) : DerivedCategory (pullback A.hom B.hom).Modules :=
   derivedBox A.hom B.hom ((DerivedCategory.singleFunctor A.left.Modules 0).obj (R.left i))
     (imageOfRight A B R F hG i)
 
-/-- **The box pairing `(a, b) ↦ a ⊠ F(b)`** on the terms of the transformed complex. -/
+/-- The box pairing `(a, b) ↦ a ⊠ F(b)` on the terms of the transformed complex. -/
 def transformedBoxPairing
     (hF : letI := modulesLinear k A; letI := modulesLinear k B; F.Linear k) :
     letI := modulesLinear k A
@@ -183,11 +183,11 @@ def transformedBoxPairing
   letI := modulesLinear k A
   letI := modulesLinear k B
   derivedBoxPairing k R.left R.right
-    (fun i => (DerivedCategory.singleFunctor A.left.Modules 0).obj (R.left i))
+    (fun i ↦ (DerivedCategory.singleFunctor A.left.Modules 0).obj (R.left i))
     (imageOfRight A B R F hG)
-    (fun _ _ => (DerivedCategory.singleFunctor A.left.Modules 0).mapLinearMap k)
-    (fun _ _ _ a a' => (DerivedCategory.singleFunctor A.left.Modules 0).map_comp a a')
-    (imageLinearMap A B R F hG hF) (fun _ _ _ b b' => imageOfRightMap_comp A B R F hG b b')
+    (fun _ _ ↦ (DerivedCategory.singleFunctor A.left.Modules 0).mapLinearMap k)
+    (fun _ _ _ a a' ↦ (DerivedCategory.singleFunctor A.left.Modules 0).map_comp a a')
+    (imageLinearMap A B R F hG hF) (fun _ _ _ b b' ↦ imageOfRightMap_comp A B R F hG b b')
 
 variable [IsProper A.hom]
 
@@ -210,7 +210,7 @@ theorem moduleBoxPairing_κ_resolutionTensor (i : ℕ) :
   let : Linear k (pullback A.hom A.hom).Modules := modulesLinear k (externalTensorOver k A A)
   Function.surjInv_eq (bijective_moduleBoxPairing_κ A R (i + 1) i).2 (R.boxDifferential i)
 
-/-- **The differential `ℰᵢ₊₁ ⊠ F(𝒢ᵢ₊₁) ⟶ ℰᵢ ⊠ F(𝒢ᵢ)` of the transformed complex** (0G0A). -/
+/-- The differential `ℰᵢ₊₁ ⊠ F(𝒢ᵢ₊₁) ⟶ ℰᵢ ⊠ F(𝒢ᵢ)` of the transformed complex (0G0A). -/
 def transformedDifferential
     (hF : letI := modulesLinear k A; letI := modulesLinear k B; F.Linear k) (i : ℕ) :
     transformedTerm A B R F hG (i + 1) ⟶ transformedTerm A B R F hG i :=
@@ -218,7 +218,7 @@ def transformedDifferential
   letI : Linear k (pullback A.hom B.hom).Modules := modulesLinear k (overPullback k A B)
   (transformedBoxPairing A B R F hG hF).κ (i + 1) i (resolutionTensor A R i)
 
-/-- **The transformed differentials compose to zero**, so (0G0A) is a complex. -/
+/-- The transformed differentials compose to zero, so (0G0A) is a complex. -/
 theorem transformedDifferential_comp
     (hF : letI := modulesLinear k A; letI := modulesLinear k B; F.Linear k) (i : ℕ) :
     transformedDifferential A B R F hG hF (i + 1) ≫ transformedDifferential A B R F hG hF i =
@@ -229,7 +229,7 @@ theorem transformedDifferential_comp
   exact (moduleBoxPairing A R).transport_comp (transformedBoxPairing A B R F hG hF)
     R.boxDifferential R.boxDifferential_comp (resolutionTensor A R)
     (moduleBoxPairing_κ_resolutionTensor A R)
-    (fun i => (bijective_moduleBoxPairing_κ A R (i + 2) i).1) i
+    (fun i ↦ (bijective_moduleBoxPairing_κ A R (i + 2) i).1) i
 
 end Transformed
 

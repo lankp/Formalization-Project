@@ -2,43 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/PerfectDualCanonicalPairing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedPullbackOfADual
-public import Mathlib.CategoryTheory.Monoidal.Rigid.Braided
 
 /-!
-# Moving a perfect factor across the derived tensor product of Tag 06YU
-
-Let `(X, O_X)` be a ringed space and `K` a perfect object of `D(O_X)` with dual
-`K^∨ = RSheafHom(K, O_X)`. `DCAG.SheafOfModules.exactPairingDerivedDual` (Stacks 0FPC) makes
-`(K, K^∨)` an exact pairing for `DCAG.SheafOfModules.derivedMonoidalStructure`, whose tensor
-product is `DCAG.SheafOfModules.derivedTensor` on the nose. The derived tensor product used by
-Fourier–Mukai transforms, the projection formula and the derived pullback is instead
-`DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor`, the tensor product on the nose of
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedMonoidal`; the two bifunctors are not
-definitionally equal, and are compared by `DCAG.SheafOfModules.derivedTensorCanonicalIso`.
-
-Both monoidal structures are re-seatings of the one monoidal structure
-`DCAG.SheafOfModules.DerivedMonoidal.derivedMonoidal`, with the same unit, so the exact pairing
-transports from the first to the second: that is
-`DCAG.SheafOfModules.exactPairingDerivedDualCanonical`
-(`Preliminaries.CohomologyOfSheaves.InternalHom.DerivedPullbackOfADual`).
-With it, Mathlib's
-`CategoryTheory.tensorRightHomEquiv`, `CategoryTheory.tensorLeftHomEquiv` and their naturality
-apply verbatim to `derivedTensorProductFunctor`, together with the associator and the Koszul
-braiding of `canonicalDerivedMonoidal` and `canonicalDerivedSymmetric` (and
-`CategoryTheory.BraidedCategory.exactPairing_swap` for the pairing `(K^∨, K)`).
+# The dual of a perfect object and morphisms
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedTensorRightHomEquiv`,
-  `DCAG.SheafOfModules.derivedTensorLeftHomEquiv`: `Hom(A ⊗^L K, B) = Hom(A, B ⊗^L K^∨)` and
-  `Hom(K ⊗^L A, B) = Hom(A, K^∨ ⊗^L B)` for `derivedTensorProductFunctor`. Their naturality is
-  Mathlib's `tensorRightHomEquiv_naturality` and `tensorLeftHomEquiv_naturality`, read with the
-  same local instances.
+* `DCAG.SheafOfModules.derivedTensorLeftHomEquiv`: for a perfect object `K` of the derived category
+  of a ringed space, the bijection `Hom(K ⊗^L A, B) = Hom(A, K^∨ ⊗^L B)`.
 
 ## References
 
@@ -66,11 +43,7 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
   [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{u}]
   (K : DerivedCategory (StructureSheafModules Rc))
 
-/-- **`Hom(K ⊗^L A, B) = Hom(A, K^∨ ⊗^L B)`** for a perfect `K`, with `⊗^L` the derived tensor
-product of Tag 06YU: Mathlib's `CategoryTheory.tensorLeftHomEquiv` for the exact pairing
-`(K^∨, K)`, the swap (`CategoryTheory.BraidedCategory.exactPairing_swap`, for the Koszul symmetry
-`DCAG.SheafOfModules.DerivedMonoidal.canonicalDerivedSymmetric`) of
-`exactPairingDerivedDualCanonical`. -/
+/-- For a perfect object `K` of `D(O_X)`, the bijection `Hom(K ⊗^L A, B) = Hom(A, K^∨ ⊗^L B)`. -/
 def derivedTensorLeftHomEquiv (hK : (ringedSite Rc).IsPerfect K)
     (A B : DerivedCategory (StructureSheafModules Rc)) :
     (((DCAG.DerivedTensor.RingedSite.derivedTensorProductFunctor Rc).obj K).obj A ⟶ B) ≃

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/ExactFunctorBoundedBelow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,39 +13,24 @@ public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.CategoryTheory.Adjunction.Restrict
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
 public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
-public import Preliminaries.DerivedCategories.HomotopyCategory.Adjunction
+public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # An exact functor on the bounded below derived category
 
-An additive functor `F : A ⥤ B` of abelian categories which preserves finite limits and finite
-colimits acts on unbounded derived categories by `Functor.mapDerivedCategory`, degreewise on
-complexes. Being exact it preserves boundedness below of the cohomology, so that action
-restricts to the bounded below derived categories. This file constructs that restriction,
-`Functor.mapDerivedCategoryPlus`, together with the isomorphism saying that it too is induced
-degreewise.
-
-Alongside it are results which do not use exactness: the unit of the total right derived functor of
-a homology-preserving functor on bounded below derived categories is invertible, right derivation
-there is compatible with postcomposition by an arbitrary functor, an additive natural
-transformation acts on bounded below homotopy categories, and an adjunction of additive functors
-whose left adjoint preserves homology induces an adjunction of the total right derived functors on
-bounded below derived categories.
-
 ## Main definitions
 
-* `CategoryTheory.Functor.mapDerivedCategoryPlus`: the action of an exact functor on the
-  bounded below derived category.
+* `CategoryTheory.Functor.mapDerivedCategoryPlus`: the functor `D⁺(A) ⥤ D⁺(B)` induced by an exact
+  functor `F : A ⥤ B`.
+* `CategoryTheory.Functor.mapDerivedCategoryPlusFactorsh`: it is given by applying `F` to complexes.
 
 ## Main results
 
-* `CategoryTheory.Functor.mapDerivedCategoryPlusFactorsh`: the bounded below derived action of
-  an exact functor is induced degreewise.
-* `CategoryTheory.Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology`: the unit of
-  the total right derived functor of a homology-preserving functor is invertible.
-* `CategoryTheory.Functor.isRightDerivedFunctor_postcomp`: right derivation on the bounded
-  below derived category is compatible with postcomposition.
+* `CategoryTheory.Functor.isIso_rightDerivedFunctorPlusUnit_of_preservesHomology`: the unit of the
+  right derived functor of an exact functor is an isomorphism.
+* `CategoryTheory.Functor.isRightDerivedFunctor_postcomp`: the composition of `RF` with a functor
+  `G` on `D⁺(B)` is a right derived functor.
 
 ## References
 
@@ -65,8 +51,7 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w�
   {B : Type u₂} [Category.{v₂} B] [Abelian B] [HasDerivedCategory.{w₂} B]
   (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 
-/-- The action of an exact functor on the bounded below derived category: the restriction of
-its action on the unbounded derived category, which preserves boundedness below. -/
+/-- The functor `D⁺(A) ⥤ D⁺(B)` induced by an exact functor `F : A ⥤ B`. -/
 def mapDerivedCategoryPlus : DerivedCategory.Plus A ⥤ DerivedCategory.Plus B :=
   DerivedCategory.TStructure.t.plus.lift (DerivedCategory.Plus.ι ⋙ F.mapDerivedCategory) (by
     intro K
@@ -77,15 +62,16 @@ def mapDerivedCategoryPlus : DerivedCategory.Plus A ⥤ DerivedCategory.Plus B :
     exact DerivedCategory.TStructure.t.plus.prop_of_iso e.symm
       (DerivedCategory.Plus.Qh.obj (F.mapHomotopyCategoryPlus.obj M)).property)
 
-/-- The bounded below derived action of an exact functor is induced degreewise. -/
+/-- The functor `D⁺(A) ⥤ D⁺(B)` induced by an exact functor `F` is given by applying `F` to
+complexes. -/
 def mapDerivedCategoryPlusFactorsh :
     DerivedCategory.Plus.Qh ⋙ F.mapDerivedCategoryPlus ≅
       F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh :=
   NatIso.ofComponents (fun K ↦ ObjectProperty.isoMk _ (F.mapDerivedCategoryFactorsh.app K.obj))
     (by intro K L f; ext; exact F.mapDerivedCategoryFactorsh.hom.naturality f.hom)
 
-/-- `mapDerivedCategoryPlusFactorsh` presents the bounded below derived action as a lift of the
-degreewise action along the localization functor. -/
+/-- The functor `D⁺(A) ⥤ D⁺(B)` induced by an exact functor `F` lifts the functor `K⁺(A) ⥤ D⁺(B)`.
+-/
 instance mapDerivedCategoryPlusLifting :
     Localization.Lifting DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso A)
       (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) F.mapDerivedCategoryPlus :=
@@ -98,8 +84,7 @@ section RightDerived
 variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [HasDerivedCategory.{w₁} A]
   {B : Type u₂} [Category.{v₂} B] [Abelian B] [HasDerivedCategory.{w₂} B]
 
-/-- The unit of the total right derived functor on bounded below derived categories is
-invertible for a functor which preserves homology. -/
+/-- The unit of the right derived functor of an exact functor on `D⁺(A)` is an isomorphism. -/
 lemma isIso_rightDerivedFunctorPlusUnit_of_preservesHomology [EnoughInjectives A]
     (F : A ⥤ B) [F.Additive] [F.PreservesHomology] : IsIso F.rightDerivedFunctorPlusUnith := by
   apply Functor.isIso_of_isRightDerivedFunctor_of_inverts
@@ -126,9 +111,7 @@ lemma isIso_rightDerivedFunctorPlusUnit_of_preservesHomology [EnoughInjectives A
   change QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map g)
   infer_instance
 
-/-- Right derivation on bounded below derived categories is compatible with postcomposition by an
-arbitrary functor `G`: `F.rightDerivedFunctorPlus ⋙ G`, with the unit whiskered by `G`, is a right
-derived functor of `F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ⋙ G`. -/
+/-- For a functor `G` on `D⁺(B)`, the composition `RF ⋙ G` is a right derived functor. -/
 instance isRightDerivedFunctor_postcomp {E : Type*} [Category* E] [EnoughInjectives A]
     (F : A ⥤ B) [F.Additive] (G : DerivedCategory.Plus B ⥤ E) :
     (F.rightDerivedFunctorPlus ⋙ G).IsRightDerivedFunctor

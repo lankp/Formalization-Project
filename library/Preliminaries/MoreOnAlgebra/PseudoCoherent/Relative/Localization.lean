@@ -2,60 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Relative/Localization.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.Away.AdjoinRoot
-public import Mathlib.RingTheory.Localization.Finiteness
-public import Mathlib.RingTheory.RingHom.Flat
+public import Preliminaries.CohomologyOnSites.DerivedTensor.KFlatResolutionInstances
+public import Mathlib.RingTheory.Localization.InvSubmonoid
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.FiniteFree
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.ChangeOfRings
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Triangle
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Composition
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Defs
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.Presentation
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
-
-@[expose] public section
 
 /-!
 # Relative pseudo-coherence and localization
 
-Let `R` be a commutative ring, `R_f` a localization of `R` away from one element, and `A` a
-finite-type `R_f`-algebra. Localizing `A` away from an element `g` and extending the scalars of
-a complex along `A → A_g` turns relative pseudo-coherence over `R_f` into relative
-pseudo-coherence over `R`: the two localizations together supply the extra polynomial variable
-that a presentation over the smaller base needs.
+Let `R_f` be a localization of a commutative ring `R` and `A` a finite-type `R_f`-algebra.  A
+complex of `A`-modules that is pseudo-coherent relative to `R_f` becomes, over a localization `A_g`,
+pseudo-coherent relative to `R`.
 
 ## Main results
 
 * `PseudoCoherence.localization_preserves_relativePseudoCoherent` (Stacks 0679).
 
-## Implementation notes
-
-Both localizations are expressed by `IsLocalization.Away`, and the derived tensor product with
-`A_g` by the derived extension-of-scalars functor of tag 064H. Passing from `R_f` to `R`
-replaces a presentation `R_f[x_1, …, x_n] ↠ A` by `R[x_0, …, x_n] ↠ A`, where the extra
-variable is inverted: `R_f` is `R[x]/(f x - 1)` and that quotient is by a regular element, so
-`A` stays pseudo-coherent as a module over the larger polynomial algebra and tag 064Z moves
-`m`-pseudo-coherence across. Localizing the target is handled the same way, after flat base
-change along `R → R_f` identifies the two ways of localizing a restricted complex, which is
-where tag 0650 enters.
-
-Tags 064Q, 064R, 064U, 064Z and 0650 belong to Chapter 15 section 65, and 064H to section 62;
-they are supplied in `library/Preliminaries/MoreOnAlgebra/Homology/PseudoCoherent.lean`,
-`library/Preliminaries/MoreOnAlgebra/PseudoCoherent/{Triangle,Basic,ChangeOfRings}.lean` and
-`library/Preliminaries/MoreOnAlgebra/Tor/DerivedExtensionScalars.lean`. Tags 065H and 065I are this
-cluster's,
-in `Relative/Presentation.lean` and `Relative/Defs.lean`.
-
 ## References
 
 * [The Stacks Project, Lemma 15.82.11 (0679)](https://stacks.math.columbia.edu/tag/0679)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
@@ -87,10 +60,9 @@ private lemma pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars_derived
       (ModuleCat.restrictScalars.{u} q).mapDerivedCategory.obj K :=
     (ModuleCat.restrictScalars q).mapDerivedCategoryFactors.symm.app L ≪≫
       (ModuleCat.restrictScalars q).mapDerivedCategory.mapIso e
-  exact ⟨⟨fun hK => isPseudoCoherentFrom_of_iso (h.1.mp (isPseudoCoherentFrom_of_iso hK e.symm)) er,
-      fun hK => isPseudoCoherentFrom_of_iso (h.1.mpr (isPseudoCoherentFrom_of_iso hK er.symm)) e⟩,
-    ⟨fun hK => IsPseudoCoherent.ofIso (h.2.mp (IsPseudoCoherent.ofIso hK e.symm)) er,
-      fun hK => IsPseudoCoherent.ofIso (h.2.mpr (IsPseudoCoherent.ofIso hK er.symm)) e⟩⟩
+  exact ⟨⟨fun hK ↦ (h.1.mp (hK.of_iso e.symm)).of_iso er,
+      fun hK ↦ (h.1.mpr (hK.of_iso er.symm)).of_iso e⟩,
+    ⟨fun hK ↦ (h.2.mp (hK.ofIso e.symm)).ofIso er, fun hK ↦ (h.2.mpr (hK.ofIso er.symm)).ofIso e⟩⟩
 
 /-- The cokernel of a short exact sequence of pseudo-coherent modules is pseudo-coherent. -/
 lemma isModulePseudoCoherent_of_shortExact
@@ -98,7 +70,7 @@ lemma isModulePseudoCoherent_of_shortExact
     (hS : S.ShortExact) (h₁ : IsModulePseudoCoherent (R := R) S.X₁)
     (h₂ : IsModulePseudoCoherent (R := R) S.X₂) :
     IsModulePseudoCoherent (R := R) S.X₃ := by
-  refine (pseudoCoherent_iff_all _).mpr fun m => ?_
+  refine (pseudoCoherent_iff_all _).mpr fun m ↦ ?_
   exact isPseudoCoherent_of_distinguished_one m hS.singleTriangle hS.singleTriangle_distinguished
     ((pseudoCoherent_iff_all _).mp h₁ (m + 1)) ((pseudoCoherent_iff_all _).mp h₂ m)
 
@@ -115,17 +87,15 @@ lemma isModulePseudoCoherent_of_ker_eq_span
   let α : ModuleCat.of S S ⟶ ModuleCat.of S S :=
     ModuleCat.ofHom (LinearMap.mulLeft S r)
   let βₗ : S →ₗ[S] M :=
-    { toFun := fun s => q s
+    { toFun := fun s ↦ q s
       map_add' := q.map_add
-      map_smul' := fun a b => q.map_mul a b }
+      map_smul' := fun a b ↦ q.map_mul a b }
   let β : ModuleCat.of S S ⟶ M := ModuleCat.ofHom (X := S) (Y := M) βₗ
   have hqr : q r = 0 := by
     rw [← RingHom.mem_ker, hker]
     exact Ideal.mem_span_singleton_self r
   have hab : α ≫ β = 0 := by
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro a
+    refine ModuleCat.hom_ext (LinearMap.ext fun a ↦ ?_)
     change q (r * a) = 0
     simp [hqr]
   let T := ShortComplex.mk α β hab
@@ -148,17 +118,17 @@ lemma isModulePseudoCoherent_of_ker_eq_span
 then each coefficient is `s` times the previous one. -/
 lemma isRegular_C_mul_X_sub_one {R : Type u} [CommRing R] (r : R) :
     IsRegular (Polynomial.C r * Polynomial.X - 1) := by
-  have hinj : Function.Injective (fun p : Polynomial R =>
+  have hinj : Function.Injective (fun p : Polynomial R ↦
       (Polynomial.C r * Polynomial.X - 1) * p) := by
     refine (injective_iff_map_eq_zero (LinearMap.mulLeft (Polynomial R)
-      (Polynomial.C r * Polynomial.X - 1))).mpr fun p hp => Polynomial.ext fun n => ?_
-    have hc (i : ℕ) := congrArg (fun q : Polynomial R => q.coeff i) hp
+      (Polynomial.C r * Polynomial.X - 1))).mpr fun p hp ↦ Polynomial.ext fun n ↦ ?_
+    have hc (i : ℕ) := congrArg (fun q : Polynomial R ↦ q.coeff i) hp
     induction n with
     | zero => simpa using hc 0
     | succ n ih =>
       simpa [sub_mul, Polynomial.coeff_X_mul, Polynomial.coeff_C_mul, mul_assoc, ih]
         using hc (n + 1)
-  exact (Commute.isRegular_iff (fun _ => Commute.all _ _)).mpr hinj
+  exact (Commute.isRegular_iff (fun _ ↦ Commute.all _ _)).mpr hinj
 
 private lemma isModulePseudoCoherent_adjoin_inv {R : Type u} [CommRing R] (r : R) :
     IsModulePseudoCoherent (R := Polynomial R)
@@ -186,6 +156,8 @@ lemma isPseudoCoherentFrom_restrictScalars_ringEquiv
   exact (pseudoCoherentFrom_and_pseudoCoherent_iff_restrictScalars_derived
     e.toRingHom (DCAG.PseudoCoherence.isModulePseudoCoherent_of_finite_free M) K m).1
 
+/-- If extension of scalars is exact, the derived functor is its termwise extension to the derived
+category. -/
 private noncomputable def derivedExtensionScalarsIsoOfExact
     {R : Type u} {A : Type u} [CommRing R] [CommRing A] (f : R →+* A)
     [(ModuleCat.extendScalars.{u, u, u} f).Additive]
@@ -214,7 +186,7 @@ private lemma isPseudoCoherentFrom_restrictScalars_comp
     (h : IsPseudoCoherentFrom ((ModuleCat.restrictScalars.{u} f).mapDerivedCategory.obj
       ((ModuleCat.restrictScalars.{u} g).mapDerivedCategory.obj K)) m) :
     IsPseudoCoherentFrom ((ModuleCat.restrictScalars.{u} (g.comp f)).mapDerivedCategory.obj K) m :=
-  isPseudoCoherentFrom_of_iso h (restrictScalarsDerivedCompIso f g K).symm
+  IsPseudoCoherentFrom.of_iso h (restrictScalarsDerivedCompIso f g K).symm
 
 private lemma exists_polynomialPresentation_isPseudoCoherentFrom_of_isLocalizationAway
     {R : Type u} {S : Type u} [CommRing R] [CommRing S] [Algebra R S]
@@ -285,8 +257,8 @@ private lemma extendScalars_exact {R : Type u} {S : Type u}
   let : Algebra R S := ((algebraMap S S).comp f).toAlgebra
   have : Module.Flat R S := hf
   let F := ModuleCat.extendScalars.{u, u, u} f
-  have : F.Additive := extendScalars_additive f
-  refine ((Functor.exact_tfae F).out 2 4).mp fun T hT => ?_
+  have : F.Additive := ModuleCat.additive_extendScalars f
+  refine ((Functor.exact_tfae F).out 2 4).mp fun T hT ↦ ?_
   rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact] at hT ⊢
   exact Module.Flat.lTensor_exact S hT
 
@@ -329,6 +301,7 @@ noncomputable def mapDerivedCategoryIso
     DerivedCategory.Q.mapIso ((NatIso.mapHomologicalComplex e (ComplexShape.up ℤ)).app P) ≪≫
     (G.mapDerivedCategoryFactors.app P).symm ≪≫ G.mapDerivedCategory.mapIso eK
 
+/-- For localizations `S` of `R` and `B` of `A` at the same element, `S ⊗[R] M` is `B ⊗[A] M`. -/
 private noncomputable def localizationBaseChangeEquiv
     {R : Type u} {S : Type u} {A : Type u} {B : Type u}
     [CommRing R] [CommRing S] [CommRing A] [CommRing B]
@@ -357,24 +330,29 @@ private lemma localizationBaseChangeEquiv_tmul
     LinearMap.restrictScalars_apply, TensorProduct.mk_apply, TensorProduct.smul_tmul',
     Algebra.smul_def, mul_one]
 
-set_option backward.isDefEq.respectTransparency false in
-private noncomputable def localizationExtendRestrictScalarsIso
+open scoped ChangeOfRings in
+/-- For the localization `B` of the `R`-algebra `A` at `r` and the localization `S` of `R` at `r`,
+the isomorphism `S ⊗[R] M ≅ B ⊗[A] M` of `S`-modules that takes `s ⊗ m` to `s ⊗ m`. -/
+private lemma exists_localizationExtendRestrictScalarsObjIso
     {R : Type u} {S : Type u} {A : Type u} {B : Type u}
     [CommRing R] [CommRing S] [CommRing A] [CommRing B]
     [aRS₀ : Algebra R S] [Algebra R A] [aAB₀ : Algebra A B] [Algebra R B] [Algebra S B]
     [IsScalarTower R A B] [IsScalarTower R S B]
     (r : R) [IsLocalization.Away r S]
-    [IsLocalization.Away (algebraMap R A r) B] :
-    ModuleCat.restrictScalars.{u} (algebraMap R A) ⋙
-        ModuleCat.extendScalars (algebraMap R S) ≅
-      ModuleCat.extendScalars (algebraMap A B) ⋙
-        ModuleCat.restrictScalars (algebraMap S B) := by
+    [IsLocalization.Away (algebraMap R A r) B]
+    (M : ModuleCat.{u} A) :
+    ∃ e : (ModuleCat.extendScalars (algebraMap R S)).obj
+          ((ModuleCat.restrictScalars.{u} (algebraMap R A)).obj M) ≅
+        (ModuleCat.restrictScalars (algebraMap S B)).obj
+          ((ModuleCat.extendScalars (algebraMap A B)).obj M),
+      ∀ (s : S) (m : M), e.hom (s ⊗ₜ[R, algebraMap R S] m) =
+        algebraMap S B s ⊗ₜ[A, algebraMap A B] m := by
   have hRS : IsLocalization.Away r S := inferInstance
   have hAB : IsLocalization.Away (algebraMap R A r) B := inferInstance
   have hRAB : IsScalarTower R A B := inferInstance
   have hRSB : IsScalarTower R S B := inferInstance
-  letI aRS : Algebra R S := (algebraMap R S).toAlgebra
-  letI aAB : Algebra A B := (algebraMap A B).toAlgebra
+  let aRS : Algebra R S := (algebraMap R S).toAlgebra
+  let aAB : Algebra A B := (algebraMap A B).toAlgebra
   have : IsLocalization.Away r S :=
     (show aRS = aRS₀ from @toAlgebra_algebraMap R S _ _ aRS₀).symm ▸ hRS
   have : IsLocalization.Away (algebraMap R A r) B :=
@@ -383,35 +361,39 @@ private noncomputable def localizationExtendRestrictScalarsIso
     (show aAB = aAB₀ from @toAlgebra_algebraMap A B _ _ aAB₀).symm ▸ hRAB
   have : IsScalarTower R S B :=
     (show aRS = aRS₀ from @toAlgebra_algebraMap R S _ _ aRS₀).symm ▸ hRSB
-  refine NatIso.ofComponents (fun M => ?_) ?_
-  · letI : Module R M := Module.compHom M (algebraMap R A)
-    letI : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    let e := localizationBaseChangeEquiv (S := S) (A := A) (B := B) r M
-    let j : (ModuleCat.restrictScalars (algebraMap R A) ⋙
-        ModuleCat.extendScalars (algebraMap R S)).obj M ≃ₗ[S]
-        (ModuleCat.extendScalars (algebraMap A B) ⋙
-          ModuleCat.restrictScalars (algebraMap S B)).obj M :=
-      { e.toAddEquiv with
-        map_smul' := fun s m => by
-          change e (s • m) = algebraMap S B s • e m
-          rw [e.map_smul, IsScalarTower.algebraMap_smul] }
-    exact j.toModuleIso
-  · intro M N φ
-    let : Module R M := Module.compHom M (algebraMap R A)
-    let : Module R N := Module.compHom N (algebraMap R A)
-    let : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    let : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-    apply ModuleCat.hom_ext
-    apply LinearMap.ext
-    intro z
-    induction z using TensorProduct.inductionOn with
-    | tmul s m =>
-      change localizationBaseChangeEquiv (S := S) (A := A) (B := B) r N (s ⊗ₜ[R] φ m) =
-        ((ModuleCat.extendScalars (algebraMap A B)).map φ)
-          (localizationBaseChangeEquiv (S := S) (A := A) (B := B) r M (s ⊗ₜ[R] m))
-      simp only [localizationBaseChangeEquiv_tmul]
-      rfl
-    | add z z' hz hz' => simp only [map_add, hz, hz']
+  let : Module R M := Module.compHom M (algebraMap R A)
+  let : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  let e := localizationBaseChangeEquiv (S := S) (A := A) (B := B) r M
+  let j : (ModuleCat.extendScalars (algebraMap R S)).obj
+        ((ModuleCat.restrictScalars.{u} (algebraMap R A)).obj M) ≃ₗ[S]
+      (ModuleCat.restrictScalars (algebraMap S B)).obj
+        ((ModuleCat.extendScalars (algebraMap A B)).obj M) :=
+    { e.toAddEquiv with
+      map_smul' := fun s m ↦
+        (e.map_smul s m).trans (IsScalarTower.algebraMap_smul B s (e m)).symm }
+  exact ⟨j.toModuleIso, fun s m ↦
+    localizationBaseChangeEquiv_tmul (S := S) (A := A) (B := B) r M s m⟩
+
+/-- For the localization `B` of the `R`-algebra `A` at `r` and the localization `S` of `R` at `r`,
+base change to `S` of the restriction to `R` is the restriction to `S` of the base change to `B`. -/
+private noncomputable def localizationExtendRestrictScalarsIso
+    {R : Type u} {S : Type u} {A : Type u} {B : Type u}
+    [CommRing R] [CommRing S] [CommRing A] [CommRing B]
+    [Algebra R S] [Algebra R A] [Algebra A B] [Algebra R B] [Algebra S B]
+    [IsScalarTower R A B] [IsScalarTower R S B]
+    (r : R) [IsLocalization.Away r S]
+    [IsLocalization.Away (algebraMap R A r) B] :
+    ModuleCat.restrictScalars.{u} (algebraMap R A) ⋙
+        ModuleCat.extendScalars (algebraMap R S) ≅
+      ModuleCat.extendScalars (algebraMap A B) ⋙
+        ModuleCat.restrictScalars (algebraMap S B) :=
+  NatIso.ofComponents
+    (fun M ↦ (exists_localizationExtendRestrictScalarsObjIso (S := S) (B := B) r M).choose)
+    fun {M N} φ ↦ by
+      have h (P : ModuleCat.{u} A) :=
+        (exists_localizationExtendRestrictScalarsObjIso (S := S) (B := B) r P).choose_spec 1
+      exact ModuleCat.ExtendScalars.hom_ext fun m ↦ (h N (φ m)).trans
+        (congrArg ((ModuleCat.extendScalars (algebraMap A B)).map φ) (h M m)).symm
 
 private lemma isPseudoCoherentFrom_localization_restrictScalars
     {R : Type u} {S : Type u} {A : Type u} {B : Type u}
@@ -431,8 +413,8 @@ private lemma isPseudoCoherentFrom_localization_restrictScalars
   let G := ModuleCat.extendScalars.{u, u, u} (algebraMap R S)
   let J := ModuleCat.extendScalars.{u, u, u} (algebraMap A B)
   let H := ModuleCat.restrictScalars.{u} (algebraMap S B)
-  have : G.Additive := extendScalars_additive _
-  have : J.Additive := extendScalars_additive _
+  have : G.Additive := ModuleCat.additive_extendScalars _
+  have : J.Additive := ModuleCat.additive_extendScalars _
   have hG := extendScalars_exact (algebraMap R S)
     (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat S (Submonoid.powers r)))
   have hJ := extendScalars_exact (algebraMap A B)
@@ -456,8 +438,31 @@ private lemma isPseudoCoherentFrom_localization_restrictScalars
     mapDerivedCategoryCompIso J H K ≪≫
     H.mapDerivedCategory.mapIso ((derivedExtensionScalarsIsoOfExact
       (algebraMap A B)).symm.app K)
-  exact isPseudoCoherentFrom_of_iso h e
+  exact IsPseudoCoherentFrom.of_iso h e
 
+/-- A surjection `α : P → A` of `R`-algebras localizes to a surjection from the localization of `P`
+at `p` to the localization of `A` at `α p`. -/
+private lemma exists_algHom_localizationAway {R P A Ag : Type*} [CommRing R] [CommRing P]
+    [CommRing A] [CommRing Ag] [Algebra R P] [Algebra R A] [Algebra A Ag] [Algebra R Ag]
+    [IsScalarTower R A Ag] (α : P →ₐ[R] A) (hα : Function.Surjective α) (p : P)
+    [IsLocalization.Away (α p) Ag] :
+    ∃ β : Localization.Away p →ₐ[R] Ag, Function.Surjective β ∧
+      β.toRingHom.comp (algebraMap P (Localization.Away p)) =
+        (algebraMap A Ag).comp α.toRingHom := by
+  have : IsLocalization ((Submonoid.powers p).map α.toRingHom) Ag := by
+    rw [Submonoid.map_powers]
+    exact inferInstanceAs (IsLocalization.Away (α p) Ag)
+  let β : Localization.Away p →+* Ag :=
+    IsLocalization.map Ag α.toRingHom (Submonoid.powers p).le_comap_map
+  have hβ : β.comp (algebraMap P (Localization.Away p)) = (algebraMap A Ag).comp α.toRingHom :=
+    IsLocalization.map_comp (Submonoid.powers p).le_comap_map
+  refine ⟨{ β with commutes' := fun r ↦ ?_ },
+    IsLocalization.map_surjective_of_surjective (Submonoid.powers p) _ Ag hα, hβ⟩
+  refine (DFunLike.congr_fun hβ (algebraMap R P r)).trans ?_
+  change algebraMap A Ag (α (algebraMap R P r)) = algebraMap R Ag r
+  rw [α.commutes, ← IsScalarTower.algebraMap_apply R A Ag]
+
+/-- Relative `m`-pseudo-coherence over `R` passes from `K` to its localization. -/
 private lemma isRelativelyPseudoCoherentFrom_localizationTarget
     {R : Type u} {A : Type u} {Ag : Type u}
     [CommRing R] [CommRing A] [CommRing Ag]
@@ -475,33 +480,13 @@ private lemma isRelativelyPseudoCoherentFrom_localizationTarget
   let : Algebra P Ag := ((algebraMap A Ag).comp α.toRingHom).toAlgebra
   have : IsScalarTower P A Ag := IsScalarTower.of_algebraMap_eq' rfl
   obtain ⟨g', hg'⟩ := hα g
-  have : IsLocalization.Away (algebraMap P A g') Ag := by
-    change IsLocalization.Away (α g') Ag
-    rw [hg']
-    infer_instance
+  have hloc : IsLocalization.Away (α g') Ag := hg'.symm ▸ inferInstance
+  have : IsLocalization.Away (algebraMap P A g') Ag := hloc
   let Pg := Localization.Away g'
-  have : IsScalarTower R P Pg := inferInstance
-  have : IsLocalization ((Submonoid.powers g').map α.toRingHom) Ag := by
-    rw [Submonoid.map_powers]
-    change IsLocalization.Away (algebraMap P A g') Ag
-    infer_instance
-  let β₀ : Pg →+* Ag :=
-    IsLocalization.map Ag α.toRingHom (Submonoid.powers g').le_comap_map
-  have hβ : Function.Surjective β₀ :=
-    IsLocalization.map_surjective_of_surjective (Submonoid.powers g') Pg Ag hα
-  let β : Pg →ₐ[R] Ag :=
-    { β₀ with
-      commutes' := fun r => by
-        change β₀ (algebraMap P Pg (algebraMap R P r)) = algebraMap R Ag r
-        dsimp only [β₀]
-        rw [IsLocalization.map_eq]
-        change algebraMap A Ag (α (algebraMap R P r)) = algebraMap R Ag r
-        rw [α.commutes, ← IsScalarTower.algebraMap_apply R A Ag] }
+  obtain ⟨β, hβ, hβ'⟩ := exists_algHom_localizationAway (Ag := Ag) α hα g'
   let : Algebra Pg Ag := β.toRingHom.toAlgebra
   have : IsScalarTower P Pg Ag :=
-    IsScalarTower.of_algebraMap_eq'
-      (IsLocalization.map_comp (S := Pg) (Q := Ag)
-        (g := α.toRingHom) (Submonoid.powers g').le_comap_map).symm
+    IsScalarTower.of_algebraMap_eq' hβ'.symm
   let L := (derivedExtensionScalarsGeneral.{u, u, u} (algebraMap A Ag)).functor.obj K
   obtain ⟨q, hq, hP⟩ :=
     exists_polynomialPresentation_isPseudoCoherentFrom_of_isLocalizationAway g'
@@ -509,11 +494,11 @@ private lemma isRelativelyPseudoCoherentFrom_localizationTarget
       (isPseudoCoherentFrom_localization_restrictScalars (S := Pg) g' K m (hK n α hα))
   exact isRelativelyPseudoCoherentFrom_of_polynomial_comp q hq β hβ L m hP
 
-/-- **Stacks 0679.** Localizing a complex that is relatively `m`-pseudo-coherent, respectively
+/-- Stacks 0679. Localizing a complex that is relatively `m`-pseudo-coherent, respectively
 pseudo-coherent, over `R_f` produces a complex with the corresponding property relative to
 `R`. -/
 @[stacks 0679]
-public theorem localization_preserves_relativePseudoCoherent
+theorem localization_preserves_relativePseudoCoherent
     {R : Type u} {Rf : Type u} {A : Type u} {Ag : Type u}
     [CommRing R] [CommRing Rf] [CommRing A] [CommRing Ag]
     [Algebra R Rf] (f : R) [IsLocalization.Away f Rf]
@@ -551,21 +536,14 @@ public theorem localization_preserves_relativePseudoCoherent
           (algebraMap A Ag)).functor.obj K) m' :=
     isRelativelyPseudoCoherentFrom_localizationTarget g K m'
       (isRelativelyPseudoCoherentFrom_of_isLocalizationAway f K m' hK)
-  exact ⟨hlocal m, fun hK m' => hlocal m' (hK m')⟩
+  exact ⟨hlocal m, fun hK m' ↦ hlocal m' (hK m')⟩
 
-/-- **A localization away from one element of a relatively pseudo-coherent algebra is relatively
-pseudo-coherent as a module over itself.** Let `A` be a finite-type `R`-algebra which is
+/-- A localization away from one element of a relatively pseudo-coherent algebra is relatively
+pseudo-coherent as a module over itself. Let `A` be a finite-type `R`-algebra which is
 pseudo-coherent relative to `R` as a module over itself, let `a : A` and let `Aₐ` be a
 localization of `A` away from `a`. Then `Aₐ` is pseudo-coherent relative to `R` as a module over
-itself.
-
-Relative to `A` the statement is immediate from the presentation `A[x] ↠ Aₐ`, `x ↦ 1/a`, whose
-kernel is generated by the single non-zerodivisor `a·x - 1`
-(`PseudoCoherence.exists_polynomialPresentation_isPseudoCoherentFrom_of_isLocalizationAway`);
-Stacks 065H then upgrades that one presentation to every presentation, and Stacks 067D
-(`PseudoCoherence.relativelyPseudoCoherent_iff_of_comp`) moves the base from `A` down to `R`,
-which is where the hypothesis on `A` is used. -/
-public theorem isModuleRelativelyPseudoCoherent_localizationAway
+itself. -/
+theorem isModuleRelativelyPseudoCoherent_localizationAway
     {R : Type u} {A : Type u} {Aa : Type u} [CommRing R] [CommRing A] [CommRing Aa]
     [Algebra R A] [Algebra.FiniteType R A] (a : A)
     [Algebra A Aa] [IsLocalization.Away a Aa]
@@ -596,16 +574,11 @@ public theorem isModuleRelativelyPseudoCoherent_localizationAway
       ((isPseudoCoherentFrom_restrictScalars_ringEquiv e.toRingEquiv _ m).mp hP)
   exact (relativelyPseudoCoherent_iff_of_comp hA _ 0).2.mp h1
 
-/-- **Relative `m`-pseudo-coherence of an algebra as a module over itself transports along an
-isomorphism of `R`-algebras.** The source's presentations are carried to the target's by
+/-- Relative `m`-pseudo-coherence of an algebra as a module over itself transports along an
+isomorphism of `R`-algebras. The source's presentations are carried to the target's by
 composing with `e`, and the target, viewed as a module over the source through `e`, is the
-source itself.
-
-The degree `m` is fixed, which is the form a locality argument on a scheme consumes: it crosses
-the gap between a concrete localization `Localization.Away a` and an abstract one, such as
-`Γ(X, X.basicOpen a)`, inside a single degree. The statement for every degree at once is
-`PseudoCoherence.isModuleRelativelyPseudoCoherent_of_algEquiv`. -/
-public theorem isModuleRelativelyPseudoCoherentFrom_of_algEquiv
+source itself. -/
+theorem isModuleRelativelyPseudoCoherentFrom_of_algEquiv
     {R : Type u} {A : Type u} {B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [Algebra.FiniteType R A] (e : A ≃ₐ[R] B) (m : ℤ)
     (hA : IsModuleRelativelyPseudoCoherentFrom (R := R) (A := A) A m) :
@@ -628,13 +601,13 @@ public theorem isModuleRelativelyPseudoCoherentFrom_of_algEquiv
   refine (isPseudoCoherentFrom_polynomialPresentation_independent.{u, u, u} _ m).1.mp
     ⟨k, e.toAlgHom.comp α₀, e.surjective.comp hα₀, ?_⟩ n β hβ
   exact isPseudoCoherentFrom_restrictScalars_comp _ _ _ m
-    (IsPseudoCoherentFrom.ofIso (hA k α₀ hα₀)
+    (IsPseudoCoherentFrom.of_iso (hA k α₀ hα₀)
       ((ModuleCat.restrictScalars.{u} α₀.toRingHom).mapDerivedCategory.mapIso ι))
 
-/-- **Relative pseudo-coherence of an algebra as a module over itself transports along an
-isomorphism of `R`-algebras.** Every degree of
+/-- Relative pseudo-coherence of an algebra as a module over itself transports along an
+isomorphism of `R`-algebras. Every degree of
 `PseudoCoherence.isModuleRelativelyPseudoCoherentFrom_of_algEquiv` at once. -/
-public theorem isModuleRelativelyPseudoCoherent_of_algEquiv
+theorem isModuleRelativelyPseudoCoherent_of_algEquiv
     {R : Type u} {A : Type u} {B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B] [Algebra.FiniteType R A] (e : A ≃ₐ[R] B)
     (hA : IsModuleRelativelyPseudoCoherent (R := R) (A := A) A) :

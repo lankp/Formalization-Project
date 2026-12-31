@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Defs
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.MorphismsOfSchemes.Birational.LocalRing

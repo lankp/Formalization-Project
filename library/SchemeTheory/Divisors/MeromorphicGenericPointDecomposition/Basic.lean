@@ -2,60 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MeromorphicGenericPointDecomposition/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
 public import Mathlib.Topology.Sheaves.Sheafify
-public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Comparison
 
 /-!
-# Meromorphic functions from the generic points
+# Meromorphic functions and generic points
 
-Let `X` be a scheme such that every weakly associated point of `X` is a generic point of an
-irreducible component, and such that every quasi-compact open has only finitely many
-irreducible components. Then the sheaf of meromorphic functions on `X` is the product, over
-the generic points `η` of the irreducible components, of the pushforwards
-`j_{η, *} 𝒪_{Spec 𝒪_{X, η}}` along the canonical morphisms `j_η : Spec 𝒪_{X, η} ⟶ X`.
-
-The proof is the one in the source. On an affine open `U = Spec A` the regular sections are
-exactly the nonzerodivisors of `A`, the zerodivisors of `A` are the union of its minimal primes,
-and `A` has finitely many minimal primes; so the total ring of fractions of `A` is the product
-of the localizations of `A` at its minimal primes, which are the local rings at the generic
-points lying in `U`. That identifies the *presheaf* of meromorphic functions with the product
-on affine opens, hence on stalks, hence identifies the sheaf of meromorphic functions with the
-product.
+Let `X` be a scheme whose weakly associated points are generic points of irreducible components and
+whose quasi-compact opens have finitely many irreducible components.
 
 ## Main definitions
 
-* `AlgebraicGeometry.genericPointStalkProduct`: the product of the pushforwards, as a sheaf of
-  rings.
-* `AlgebraicGeometry.toGenericPointStalkProduct`,
-  `AlgebraicGeometry.toGenericPointStalkModulePi`: the comparison maps to the product of the
-  generic-point contributions, as sheaves of rings and as `𝒪_X`-modules.
-* `AlgebraicGeometry.specStalkSectionsAlgEquiv`: on an open containing a generic point, the
-  sections of the pushforward there are the local ring at that point.
+* `AlgebraicGeometry.genericPointStalkProduct`: the product over the generic points `η` of the
+  pushforwards of the structure sheaves of `Spec 𝒪_{X, η}`.
+* `AlgebraicGeometry.toGenericPointStalkProduct`: the maps to the product, of sheaves of rings and
+  of modules.
+* `AlgebraicGeometry.specStalkSectionsAlgEquiv`: over an open that contains `η` the sections of the
+  factor are `𝒪_{X, η}`.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalization_pi_specStalkSections`: the affine computation.
-* `AlgebraicGeometry.isIso_toGenericPointStalkProduct`: the comparison map of sheaves of rings
-  is an isomorphism.
-
-## Implementation notes
-
-The comparison is first shown to be an isomorphism of sheaves of *rings*, where the
-sheafification machinery is available: the map out of the objectwise localization is bijective
-on affine opens, hence bijective on stalks, and the sheafification unit is an isomorphism on
-stalks. The statement for `𝒪_X`-modules is then read off, because the two comparison maps have
-the same underlying maps on sections; the sections of either product are the families of
-sections of the factors.
-
-The affine computation itself is in
-`DCAG.AlgebraicGeometry.F3b.GenericPointDecomposition.Local`, which also records that a
-nonzerodivisor in the local ring at a generic point is a unit; that is what makes the
-comparison map exist at all, and it is the dimension-zero statement of the source.
+* `AlgebraicGeometry.isLocalization_pi_specStalkSections`: over an affine open the product is the
+  localization at the nonzerodivisors.
+* `AlgebraicGeometry.isIso_toGenericPointStalkProduct`: the sheaf of meromorphic functions is the
+  product.
 
 ## References
 
@@ -65,6 +40,8 @@ comparison map exist at all, and it is the dimension-zero statement of the sourc
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace ConcreteCategory
+open DCAG.AlgebraicGeometry.GenericPointGluing (fromSpecStalk_preimage_eq_bot
+  fromSpecStalk_preimage_eq_top)
 
 universe u
 
@@ -108,17 +85,14 @@ def specStalkSectionsAlgEquiv (η : genericPoints X) {U : X.Opens} (hηU : η.1 
       X.presheaf.stalk η.1 :=
     (@asIso _ _ _ _ _ hiso) ≪≫ Scheme.ΓSpecIso (X.presheaf.stalk η.1)
   have hcomm : (X.fromSpecStalk η.1).app U ≫ θ.hom = X.presheaf.germ U η.1 hηU := by
-    rw [← fromSpecStalk_appLE_germ X U η.1 hηU htop.ge]
-    rfl
+    exact fromSpecStalk_appLE_germ X U η.1 hηU htop.ge
   exact AlgEquiv.ofRingEquiv (f := θ.commRingCatIsoToRingEquiv)
     fun a ↦ ConcreteCategory.congr_hom hcomm a
 
 /-! ### The affine computation -/
 
-/-- **The affine case of Stacks 0EMF.** On an affine open, the product over all the generic
-points of the sections of the pushforwards is the total ring of fractions of the ring of
-sections: the factors at generic points outside the open set vanish, and the remaining ones are
-the localizations at the minimal primes. -/
+/-- On an affine open, the product over all the generic points of the sections of the pushforwards
+is the total ring of fractions of the ring of sections ([Stacks, Tag 0EMF]). -/
 lemma isLocalization_pi_specStalkSections
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
@@ -171,8 +145,7 @@ lemma bijective_piToStalkSpecPushforwardAppHom
     rw [e.commutes]
     funext η
     change toStalkSpecPushforwardAppHom η (Opposite.op U) (algebraMap _ _ a) = _
-    rw [toStalkSpecPushforwardAppHom, IsLocalization.lift_eq]
-    rfl
+    exact IsLocalization.lift_eq _ a
   rw [hΦ]
   exact e.bijective
 
@@ -259,9 +232,7 @@ lemma isIso_stalkFunctor_map_toGenericPointStalkProductPresheaf
   refine ⟨(X.presheaf.totalQuotientPresheaf.germ V x hxV).hom y, ?_⟩
   rw [TopCat.Presheaf.stalkFunctor_map_germ_apply, hy, hs]
 
-/-- The comparison map of sheaves of rings is an isomorphism: it is so on stalks, because the
-presheaf-level comparison is bijective on the affine opens and the sheafification unit is an
-isomorphism on stalks. -/
+/-- The comparison map of sheaves of rings is an isomorphism. -/
 @[stacks 0EMF "generic_point_decomposition"]
 lemma isIso_toGenericPointStalkProduct
     (hass : DCAG.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)

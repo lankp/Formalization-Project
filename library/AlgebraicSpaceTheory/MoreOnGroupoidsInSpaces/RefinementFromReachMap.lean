@@ -2,14 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/RefinementFromReachMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Size.BigFppfSite
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Representable.FpqcLocal
 public import AlgebraicSpaceTheory.Bootstrap.Spaces.Groupoids.EquivalenceRelationQuasiFiniteRefinement
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentabilityCriteria
+public import AlgebraicSpaceTheory.Bootstrap.Spaces.RepresentableByAlgebraicSpaces
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelationFibers
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableImpliesReasonable
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.LocalOnSource.SchemeCoverings
+public import AlgebraicSpaceTheory.FormalAlgebraicSpaces.EtaleSurjectiveBaseChange
 public import AlgebraicSpaceTheory.MoreOnGroupoidsInSpaces.RefinementSiteData
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.EtaleLocalProperty
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsAndCoverings.LargeFieldPoints
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.Topologies.FppfCoverings
+public import Preliminaries.CohomologyOfSheaves.CechOfPresheavesOfModules.TermFunctorExactness
+public import Preliminaries.CommutativeAlgebra.Etale.Lifting
+public import Preliminaries.MoreOnAlgebra.ZariskiPair
+public import Preliminaries.SitesAndSheaves.QuasiCompact.ObjectsAndColimits
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.MoreOnGroupoidSchemes.OverPullback
+public import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Stability
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Degree
 public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
 
 /-!

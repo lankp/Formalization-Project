@@ -2,22 +2,85 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PseudoCoherent/AmplitudeFieldPoints.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
+public import AlgebraicSpaceTheory.AlgebraicSpacesOverFields.Spaces.SmoothOverField
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageQuasicoherent
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperRepresentableDirectImageCoherence
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.SmallEtaleCohomology
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.EtaleChartGeneralizations
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresBaseChange
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PointsOfFibresFiniteDecent
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.QuasiSeparatedVeryReasonable
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeConditionComparisons
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeDecency
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FieldFibreConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AffineEtaleCharts
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfectCanonical
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RepresentedModules
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SliceGeometricPoints
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Fibres.DimensionSemicontinuity
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.FiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteLocallyFreeFiniteFlat
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Normal
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactAffineMorphism
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactQuasiSeparatedOverAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiFiniteLocus
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.TranscendenceDegreeChart
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartOpenRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CoherentChartSchemeNonAffine
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteDirectImageChartFiniteness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricDerivedStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.InvertibleQuasicoherent
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedModuleStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteContainsSpec
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartSchemeSiteLimits
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineChartModelBaseChange
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedFibreBettiNumbers
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.Perfect.RelativelyPerfectClosedFibre
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PrimeResidueFieldSite
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageUniformBound
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.SheafOfDifferentialsSchemeComparison
-public import Mathlib.RingTheory.LocalRing.Module
-public import Preliminaries.DerivedCategories.PseudoCoherentNakayama
-public import Preliminaries.MoreOnAlgebra.Homology.KFlat
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleStructureSheafPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.TorIndependenceSchemeComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeTorDimensionStalkBridge
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapConstruction
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
+public import Preliminaries.CohomologyOnSites.Cech.ComplexOverTheTerminalSlice
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
 public import Preliminaries.DerivedCategories.DerivedCategory.StandardModelScoped
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Locality
+public import Preliminaries.DerivedCategories.PseudoCoherentNakayama
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackInvertible.RingedTopos
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkAdditive
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
+public import Preliminaries.ModulesOnSites.Sheaf.StalkSemilinearComparison
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.Limits.PseudoCoherent.FiniteFreeLift
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsSelfIso
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedRestrictScalarsComp
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.RingIso
+public import Preliminaries.SitesAndSheaves.Point.LocalizedPoint
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.Descent.Etale.FpqcDescentApplication.OpenImmersion
+public import SchemeTheory.Descent.EtaleLocal.Criterion
+public import SchemeTheory.Descent.EtaleLocal.Properties
+public import SchemeTheory.Divisors.CoherentSubquotients.NowhereDense
+public import SchemeTheory.Divisors.ReflexiveEquivalence.StalkDescent
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.MoreOnFlatness.EtaleLocalization.TorAmplitudeHenselization
+public import SchemeTheory.MoreOnFlatness.FlatteningStratification.AffineFlatness
+public import SchemeTheory.MorphismsOfSchemes.QuasiProjectiveCompactification.AmpleRoute
+public import SchemeTheory.Schemes.IdealSheafComapMul
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
+public import SchemeTheory.Varieties.SmoothOverField.DenseSeparableClosedPoints
 
 /-!
 # The cohomological amplitude of a pseudo-coherent complex is detected at field points
@@ -44,9 +107,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open scoped DCAG.StandardDerivedModel
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -59,8 +119,8 @@ private theorem isQuasicoherent_tilde_functor_obj (R : CommRingCat.{u}) (M : Mod
 
 private theorem isZero_tilde_functor_obj_iff (R : CommRingCat.{u}) (M : ModuleCat.{u} R) :
     IsZero ((tilde.functor R).obj M) ↔ IsZero M :=
-  ⟨fun h => IsZero.of_full_of_faithful_of_isZero (tilde.functor R) _ h,
-    fun h => Functor.map_isZero _ h⟩
+  ⟨fun h ↦ IsZero.of_full_of_faithful_of_isZero (tilde.functor R) _ h,
+    fun h ↦ Functor.map_isZero _ h⟩
 
 variable {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRingCat.of A)))
   (g : B.obj hA ⟶ B.obj hS)
@@ -99,8 +159,9 @@ theorem isZero_homology_of_isZero_homology_chartModel (P : CochainComplex (Modul
             (specFppfOver B S hS hA g))).hom).mapDerivedCategory.obj (DerivedCategory.Q.obj P))))) :
     IsZero (P.homology i) :=
   (isZero_tilde_functor_obj_iff _ _).1 <|
-    isZero_of_isZero_representedAssociatedModule B S hS (specFppfOver B S hS hA g)
-      (isAlgebraicSpace_yoneda B S hS _) _ (isQuasicoherent_tilde_functor_obj _ _)
+    have := isQuasicoherent_tilde_functor_obj (.of A) (P.homology i)
+    (isZero_representedAssociatedModule_iff B S hS (specFppfOver B S hS hA g)
+      ((tilde.functor (.of A)).obj (P.homology i))).1
       (h.of_iso (homologyChartModelIso hA g P i).symm)
 
 end ChartModel

@@ -2,27 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackTensorCoherence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineGenerator
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackGeometricStalk
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackTensorRight
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkTensorComplex
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeSheafHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSheafHomPushforward
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineDerivedPushforwardPullbackTensor
-public import Preliminaries.Categories.Adjunction.PullbackInternalHomPushforward
-public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorAssociativityModels
-public import Preliminaries.CohomologyOnSites.DerivedTensor.AssociativityGeneral
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorCoherence
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 
 /-!
 # `Rg_*` of the map of Stacks 08JF on algebraic spaces
 
 Let `g : X' ⟶ X` be a quasi-compact and quasi-separated morphism of algebraic spaces. For
-`M, K ∈ D(𝒪_X)` the map of Stacks 08JF is `φ : Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)`. This file
-shows that, for `R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`, `Rg_*φ` is invertible as soon as the
-tensor–Hom diagonal `Rg_*𝒪_{X'} ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, Rg_*𝒪_{X'} ⊗^L K)` is, and that the
-isomorphism of Stacks 07A4 is compatible with the associators of `⊗^L`.
+`M, K ∈ D(𝒪_X)` the map of Stacks 08JF is `φ : Lg^*R𝓗om(M, K) ⟶ R𝓗om(Lg^*M, Lg^*K)`. For
+`R𝓗om(M, K)` and `K` in `D_QCoh(𝒪_X)`, `Rg_*φ` is invertible as soon as the tensor–Hom diagonal
+`Rg_*𝒪_{X'} ⊗^L R𝓗om(M, K) ⟶ R𝓗om(M, Rg_*𝒪_{X'} ⊗^L K)` is. The isomorphism of Stacks 07A4 is
+compatible with the associators of `⊗^L`.
 
 ## Main definitions
 
@@ -55,8 +54,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

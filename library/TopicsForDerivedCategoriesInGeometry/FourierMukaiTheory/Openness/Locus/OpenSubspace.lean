@@ -5,6 +5,17 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentStalkLocalProperties
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.OpenSubspace
@@ -106,7 +117,7 @@ theorem isQuasiCompactSpace_openPointsSubspace
 theorem isAbsolutelyQuasiSeparated_openPointsSubspace
     (hX : IsQuasiSeparatedSpace X) :
     IsQuasiSeparatedSpace (openPointsSubspace B S hS _ W hW) :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS
     (openPointsSubspace B S hS _ W hW).2 hX
     (isQuasiSeparated_of_mono B S hS (openSubspaceOfPoints B S hS X.1 W).ι inferInstance)
 

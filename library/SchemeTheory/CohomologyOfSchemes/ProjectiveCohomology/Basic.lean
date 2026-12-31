@@ -2,94 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveCohomology/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Functor
+public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
+public import SchemeTheory.CohomologyOfSchemes.EulerCharVanishing.Basic
 public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpace
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveChart.Basic
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.CechAffineCover
-public import SchemeTheory.CohomologyOfSchemes.EulerCharVanishing.Basic
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The standard cover of projective space computes its cohomology
+# The standard covering of projective space
 
-The cohomology of projective `n`-space is computed by the Čech complex of its `n + 1` standard
-coordinate charts. This file supplies the geometric input that makes that legitimate — every
-finite intersection of standard charts is again an affine open — and draws the two consequences
-that need nothing further: the canonical comparison from Čech cohomology of the standard cover
-to sheaf cohomology is an isomorphism in every degree, and the cohomology of a quasi-coherent
-module on projective `n`-space vanishes above degree `n`.
+Let `R` be a commutative ring.
 
-The intersection statement is the first sentence of the proof of
-[Stacks, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT): the standard opens `D₊(T_i)` of
-`Proj` are closed under intersection, since `D₊(f) ⊓ D₊(g) = D₊(fg)` and a product of
-coordinates is again homogeneous of positive degree. The vanishing statement is clause (2) of
-[Stacks, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS); as in the source it needs only
-that projective space is covered by `n + 1` affine opens and has affine diagonal, so no
-Noetherian hypothesis on the base ring appears, and quasi-coherence replaces coherence.
+## Main definitions
+
+* `DCAG.ProjectiveCohomology.chart`: the standard opens of the projective space of dimension `n`
+  over `R`.
 
 ## Main results
 
-* `DCAG.ProjectiveCohomology.iInf_basicOpen_eq_basicOpen_prod`: a finite intersection of
-  standard opens of `Proj` is the standard open of the product.
-* `DCAG.ProjectiveCohomology.isAffineOpen_iInf_basicOpen_X`: every finite intersection of the
-  coordinate standard opens of `Proj R[T₀, …, Tₙ]` is an affine open.
-* `DCAG.ProjectiveCohomology.isAffineOpen_iInf_chart`: the same for the charts of projective
-  `n`-space over a ring, i.e. the hypothesis of [Stacks, Tag 01XD] for the standard cover.
-* `DCAG.ProjectiveCohomology.isZero_Hgroup_of_lt`: **[Stacks, Tag 01YS], clause (2)** — the
-  cohomology of a quasi-coherent module on projective `n`-space vanishes in degrees above `n`.
-
-## Implementation notes
-
-**Two models of projective space, and which statements live on which.** The intersection
-lemmas are stated for `Proj` of an arbitrary graded ring, and then for `Proj R[T₀, …, Tₙ]`,
-which is the source's definition of `ℙⁿ_R`. The library's `ℙⁿ_R`,
-`AlgebraicGeometry.projectiveSpaceOverRing`, is instead the base change of the integral model
-`Proj (ULift ℤ)[T₀, …, Tₙ]` along `Spec R ⟶ Spec ℤ`, and the identification of the two is not in
-the library. Rather than assume it, the charts of the library's model are taken to be the
-preimages of the integral charts; affineness then comes from the integral statement and the fact
-that the projection to the integral model is an affine morphism, which is where
-`isAffineHom_toIntegralAtUniverse` is used. So nothing here depends on the missing comparison.
-
-**The index type.** [Stacks, Tag 01XD] indexes the covering by a type in the universe of the
-scheme, so the cover passed to it is indexed by `ULift (Fin (n + 1))` while the `Fin`-indexed
-form is what `DCAG.Cohomology.FiniteCover.isZero_Hgroup_of_finite_affine_cover` wants. Both
-are recorded, and the affineness hypothesis is proved once, in the `Fin`-indexed form.
-
-**The affine diagonal is free.** `Proj` of any graded ring is a separated scheme in Mathlib, and
-projective space over a separated base is separated because its structure morphism factors
-through the base; `IsAffineHom` of the absolute diagonal is then found by instance search. This
-is why clause (2) carries no separatedness hypothesis.
-
-**What is still missing.** The computation of
-`H^q(ℙⁿ_R, 𝒪(d))` itself — [Stacks, Tag 01XT] — is not here and is not implied by anything here.
-Given this file, what it still needs is: the sections of the twist
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.twistingSheaf` over a standard open
-`D₊(T_{i₀} ⋯ T_{i_p})`, identified with the degree-`d` part of the corresponding localization of
-the polynomial ring; the resulting `ℤ^{n+1}`-grading of the ordered Čech complex; the
-contracting homotopy for the weights with at least one, but not every, exponent negative; and
-the identification of the all-negative weights with the top cohomology. Clause (3) of
-[Stacks, Tag 01YS] — finiteness of `H^q(ℙⁿ_R, ℱ)` over a Noetherian `R` for coherent `ℱ`, which
-is the base case the dévissage of [Stacks, Tag 02O5] reduces to — needs that computation and is
-*not* a consequence of clause (2).
+* `DCAG.ProjectiveCohomology.isAffineOpen_iInf_chart`,
+  `DCAG.ProjectiveCohomology.isAffineOpen_iInf_basicOpen_X`: the finite intersections of standard
+  opens are affine.
+* `DCAG.ProjectiveCohomology.isZero_Hgroup_of_lt`: the cohomology of a quasi-coherent module on the
+  projective space of dimension `n` vanishes above the degree `n`.
 
 ## References
 
 * [Stacks Project, Tag 01XT](https://stacks.math.columbia.edu/tag/01XT)
 * [Stacks Project, Tag 01XD](https://stacks.math.columbia.edu/tag/01XD)
-* [Stacks Project, Tag 01XI](https://stacks.math.columbia.edu/tag/01XI)
 * [Stacks Project, Tag 01YS](https://stacks.math.columbia.edu/tag/01YS)
-* [Stacks Project, Tag 01NF](https://stacks.math.columbia.edu/tag/01NF)
-* [Stacks Project, Tag 01NG](https://stacks.math.columbia.edu/tag/01NG)
 -/
 
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
-open DCAG.Cohomology.CechDerived
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 
@@ -104,8 +56,8 @@ section Proj
 variable {σ : Type*} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-/-- An intersection of standard opens of `Proj` over a finite index set is the standard open of
-the product. The empty case is included: both sides are then `⊤`, since `D₊(1) = ⊤`. -/
+/-- The intersection of the standard opens `D₊(fᵢ)` of a homogeneous spectrum, `i` in a finite set,
+is the standard open of the product of the `fᵢ`. -/
 @[ega "II 2.3.3" "more general"]
 theorem biInf_basicOpen_eq_basicOpen_prod {ι : Type*} (t : Finset ι) (f : ι → A) :
     (⨅ i ∈ t, Proj.basicOpen 𝒜 (f i)) = Proj.basicOpen 𝒜 (∏ i ∈ t, f i) := by
@@ -115,8 +67,8 @@ theorem biInf_basicOpen_eq_basicOpen_prod {ι : Type*} (t : Finset ι) (f : ι �
   | insert a s ha ih =>
     rw [Finset.iInf_insert, ih, Finset.prod_insert ha, Proj.basicOpen_mul]
 
-/-- An intersection of finitely many standard opens of `Proj` is the standard open of the
-product of the defining elements. -/
+/-- An intersection of finitely many standard opens of `Proj` is the standard open of the product of
+the defining elements. -/
 @[ega "II 2.3.3" "more general"]
 theorem iInf_basicOpen_eq_basicOpen_prod {ι : Type*} [Fintype ι] (f : ι → A) :
     (⨅ i, Proj.basicOpen 𝒜 (f i)) = Proj.basicOpen 𝒜 (∏ i, f i) := by
@@ -139,10 +91,8 @@ theorem prod_X_mem_degree {n r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
     (fun k => (MvPolynomial.X (s k) : MvPolynomial (Fin (n + 1)) R)) (fun _ => 1)
     (fun k _ => MvPolynomial.isHomogeneous_X R (s k))
 
-/-- **Every finite intersection of the coordinate standard opens of `Proj R[T₀, …, Tₙ]` is an
-affine open.** This is the first sentence of the proof of [Stacks, Tag 01XT]: the intersection
-is `D₊(T_{i₀} ⋯ T_{i_p})`, and a product of `p + 1` coordinates is homogeneous of degree
-`p + 1 > 0`. -/
+/-- Every finite intersection of the coordinate standard opens of `Proj R[T₀, …, Tₙ]` is an affine
+open. -/
 theorem isAffineOpen_iInf_basicOpen_X {n r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
     IsAffineOpen (⨅ k, Proj.basicOpen
       (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) R) (MvPolynomial.X (s k))) := by
@@ -157,15 +107,13 @@ section Relative
 
 variable (n : ℕ) (R : CommRingCat.{u})
 
-/-- The projection from projective `n`-space over a ring to the integral model is an affine
-morphism: it is the base change of `Spec R ⟶ Spec ℤ` along the integral model. -/
+/-- The projection of the projective space over a ring `R` to that over the integers is affine. -/
 theorem isAffineHom_toIntegralAtUniverse :
     IsAffineHom (projectiveSpaceOver.toIntegralAtUniverse n (Spec R)) :=
   AlgebraicGeometry.isAffineHom_isStableUnderBaseChange.of_isPullback
     (IsPullback.of_hasPullback _ _) (isAffineHom_of_isAffine (terminal.from (Spec R)))
 
-/-- The `i`-th standard chart of projective `n`-space over `R`: the preimage of the integral
-standard open `D₊(Tᵢ)` under the projection to the integral model. -/
+/-- The `i`-th standard open of the projective space of dimension `n` over `R`. -/
 def chart (i : Fin (n + 1)) : (projectiveSpaceOverRing n R).Opens :=
   projectiveSpaceOver.toIntegralAtUniverse n (Spec R) ⁻¹ᵁ
     Proj.basicOpen (MvPolynomial.homogeneousSubmodule (Fin (n + 1)) (ULift.{u} ℤ))
@@ -183,8 +131,7 @@ theorem preimage_iInf {X Y : Scheme.{u}} (g : X ⟶ Y) {ι : Type*} [Finite ι]
   cases nonempty_fintype ι
   simpa using preimage_biInf g Finset.univ U
 
-/-- **The standard charts cover projective `n`-space over a ring.** This is the cover of
-[Stacks, Tag 01NG], pulled back from the integral model. -/
+/-- The standard opens cover the projective space. -/
 theorem iSup_chart_eq_top : (⨆ i, chart n R i) = ⊤ :=
   Scheme.Hom.iSup_preimage_eq_top _ (DCAG.ProjectiveChart.iSup_basicOpen_X_eq_top (ULift.{u} ℤ) n)
 
@@ -194,8 +141,7 @@ theorem isAffineOpen_chart (i : Fin (n + 1)) : IsAffineOpen (chart n R i) :=
   IsAffineHom.isAffine_preimage _
     (Proj.isAffineOpen_basicOpen _ _ (MvPolynomial.isHomogeneous_X (ULift.{u} ℤ) i) one_pos)
 
-/-- **Every finite intersection of the standard charts of projective `n`-space over a ring is an
-affine open** — the hypothesis of [Stacks, Tag 01XD] for the standard cover. -/
+/-- A finite intersection of standard opens of the projective space over a ring is affine. -/
 theorem isAffineOpen_iInf_chart {r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
     IsAffineOpen (⨅ k, chart n R (s k)) := by
   have := isAffineHom_toIntegralAtUniverse n R
@@ -203,8 +149,7 @@ theorem isAffineOpen_iInf_chart {r : ℕ} (s : Fin (r + 1) → Fin (n + 1)) :
     _ (isAffineOpen_iInf_basicOpen_X (ULift.{u} ℤ) s)
   exact (congrArg IsAffineOpen (preimage_iInf _ _)).mp this
 
-/-- Projective space over a separated base is separated: its structure morphism factors through
-the base, and `Proj` of a graded ring is separated in Mathlib. -/
+/-- The projective space over a separated scheme is separated. -/
 theorem isSeparated_projectiveSpaceOver (S : Scheme.{u}) [Scheme.IsSeparated S] :
     Scheme.IsSeparated (projectiveSpaceOver n S) := by
   have hP : IsSeparated (terminal.from (projectiveSpaceAtUniverse.{u} n)) := by
@@ -217,14 +162,8 @@ theorem isSeparated_projectiveSpaceOver (S : Scheme.{u}) [Scheme.IsSeparated S] 
   rw [heq]
   infer_instance
 
-/-- **[Stacks, Tag 01YS], clause (2).** The cohomology of a quasi-coherent module on projective
-`n`-space over a ring vanishes in every degree above `n`.
-
-Projective space is covered by its `n + 1` standard charts, all affine, and it is separated,
-hence has affine diagonal; [Stacks, Tag 01XI] then bounds the cohomological degree by `n + 1`.
-As the source observes, no Noetherian hypothesis is needed, and the conclusion holds for every
-quasi-coherent module, not only coherent ones. The source's remaining range `i < 0` is vacuous
-in this spelling, where cohomology is indexed by `ℕ`. -/
+/-- **Stacks 01YS.** The cohomology of a quasi-coherent module on the projective space of dimension
+`n` over a ring vanishes above the degree `n`. -/
 @[stacks 01YS "clause (2), vanishing above the dimension", ega "III 2.2.2" "(ii), P^n case"]
 theorem isZero_Hgroup_of_lt (F : (projectiveSpaceOverRing n R).Modules) [F.IsQuasicoherent]
     (q : ℕ) (hq : n < q) :
@@ -234,7 +173,7 @@ theorem isZero_Hgroup_of_lt (F : (projectiveSpaceOverRing n R).Modules) [F.IsQua
       (pullback.diagonal (terminal.from (projectiveSpaceOverRing n R))) := inferInstance
   exact DCAG.Cohomology.FiniteCover.isZero_Hgroup_of_finite_affine_cover
     (projectiveSpaceOverRing n R) F (chart n R) (isAffineOpen_chart n R) ⊤
-    (iSup_chart_eq_top n R) q (by omega)
+    (iSup_chart_eq_top n R) q (by lia)
 
 end Relative
 

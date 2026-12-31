@@ -56,6 +56,9 @@ variable {X : Scheme.{u}} {A : SheafOfModules.GradedAlgebra.{u, u} X.ringCatShea
 category of modules on $X$. -/
 def pieceModules (n : ℤ) : X.Modules := M.piece n
 
+/-- The module `pieceModules M n` is the homogeneous piece of degree $n$. -/
+theorem pieceModules_eq (n : ℤ) : M.pieceModules n = M.piece n := rfl
+
 /-- The linear map $(c_i) \mapsto \sum_i s_i c_i$ from the coefficients of degrees $k - d_i$ to the
 sections of degree $k$, for homogeneous sections $s_i$ of degrees $d_i$ over an open subset $U$. -/
 noncomputable def combinationHom {U : X.Opens} {n : ℕ} {d : Fin n → ℤ}

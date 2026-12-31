@@ -2,29 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/RingCohomologyMapFlatBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapLocal
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapTensor
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
 
 /-!
-# The comparison of Stacks 065Z at a complex flat over the base
+# Base change of a complex that is flat over the base
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a cocartesian square of commutative rings, so that
-`A' = A ⊗_R R'`, and let `N` be a bounded above complex of `A`-modules whose terms are flat over
-`R`. Then the comparison `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` of Stacks 065Z followed by the comparison
-`N ⊗ᴸ_A A' ⟶ N ⊗_A A'` with the termwise tensor product is an isomorphism: the complex `N` is
-K-flat over `R`, so `N ⊗ᴸ_R R' = N ⊗_R R'`, and `N ⊗_R R' = N ⊗_A A'` termwise.
+Let `A' = A ⊗_R R'` and let `N` be a bounded above complex of `A`-modules with terms flat over `R`.
+Then the composite of the comparison map `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` of [Stacks, Tag 065Z] and `N ⊗ᴸ_A
+A' ⟶ N ⊗_A A'` is an isomorphism.
 
 ## Main results
 
-* `RingTheory.TorIndependence.isIso_underivedSquareComparison_app_of_isPushout`: the termwise
-  comparison `R' ⊗_R M ⟶ A' ⊗_A M` of a cocartesian square is bijective.
-* `RingTheory.TorIndependence.isIso_ringHomSquareComparison_comp_comparison_of_flat`: for a
-  bounded above complex `N` with terms flat over `R`, the comparison `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` of
-  Stacks 065Z followed by `N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism.
+* `RingTheory.TorIndependence.isIso_underivedSquareComparison_app_of_isPushout`: `R' ⊗_R M ≅ A' ⊗_A
+  M` for a module `M`.
+* `RingTheory.TorIndependence.isIso_ringHomSquareComparison_comp_comparison_of_flat`: the statement
+  for complexes.
+
+## References
+
+* [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
 -/
 
 @[expose] public noncomputable section
@@ -41,9 +44,7 @@ attribute [local instance] HasDerivedCategory.standard
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- **The termwise comparison of a cocartesian square is bijective.** For a pushout square of
-commutative rings, `R' ⊗_R M ⟶ A' ⊗_A M`, `r' ⊗ m ↦ i(r') ⊗ m`, is an isomorphism for every
-`A`-module `M`. -/
+/-- Let `A' = A ⊗_R R'`.  Then `R' ⊗_R M ⟶ A' ⊗_A M` is an isomorphism for every `A`-module `M`. -/
 theorem isIso_underivedSquareComparison_app_of_isPushout
     (hpo : IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom g) (CommRingCat.ofHom h)
       (CommRingCat.ofHom i)) (M : ModuleCat.{u} A) :
@@ -56,7 +57,7 @@ theorem isIso_underivedSquareComparison_app_of_isPushout
   have : IsScalarTower R A A' := IsScalarTower.of_algebraMap_eq' sq.symm
   have : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq' rfl
   let : Module R M := Module.compHom M f
-  have : IsScalarTower R A M := ⟨fun r a m => mul_smul (f r) a m⟩
+  have : IsScalarTower R A M := ⟨fun r a m ↦ mul_smul (f r) a m⟩
   have : Algebra.IsPushout R R' A A' := ((CommRingCat.isPushout_iff_isPushout).1 hpo).symm
   let e := Algebra.IsPushout.cancelBaseChange R R' A A' M
   have he : ∀ x, ((underivedSquareComparison f g h i sq).app M).hom x = e.symm x := by
@@ -72,9 +73,8 @@ theorem isIso_underivedSquareComparison_app_of_isPushout
   change Function.Bijective (((underivedSquareComparison f g h i sq).app M).hom : _ → _)
   exact (funext he).symm ▸ e.symm.bijective
 
-/-- **Stacks 065Z at a complex flat over the base.** For a cocartesian square of commutative
-rings and a bounded above complex `N` of `A`-modules with terms flat over `R`, the comparison
-`N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A'` of Stacks 065Z followed by `N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism. -/
+/-- Let `A' = A ⊗_R R'` and let `N` be a bounded above complex of `A`-modules with terms flat over
+`R`.  Then the composite `N ⊗ᴸ_R R' ⟶ N ⊗ᴸ_A A' ⟶ N ⊗_A A'` is an isomorphism. -/
 theorem isIso_ringHomSquareComparison_comp_comparison_of_flat
     (hpo : IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom g) (CommRingCat.ofHom h)
       (CommRingCat.ofHom i))
@@ -88,7 +88,7 @@ theorem isIso_ringHomSquareComparison_comp_comparison_of_flat
     ((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj N
   have : Nf.IsStrictlyLE b := by
     rw [CochainComplex.isStrictlyLE_iff]
-    exact fun n hn => (ModuleCat.restrictScalars.{u} f).map_isZero
+    exact fun n hn ↦ (ModuleCat.restrictScalars.{u} f).map_isZero
       (N.isZero_of_isStrictlyLE b n hn)
   have : ∀ n, Module.Flat R (Nf.X n) := hN
   have hcomp := derivedBaseChangeComparison_snd_app_comp_counit.{u, u, u, u, u} f g h i sq
@@ -100,7 +100,7 @@ theorem isIso_ringHomSquareComparison_comp_comparison_of_flat
   have : IsIso ((NatTrans.mapHomologicalComplex (underivedSquareComparison f g h i sq)
       (ComplexShape.up ℤ)).app N) := by
     have : ∀ n, IsIso (((NatTrans.mapHomologicalComplex (underivedSquareComparison f g h i sq)
-        (ComplexShape.up ℤ)).app N).f n) := fun n =>
+        (ComplexShape.up ℤ)).app N).f n) := fun n ↦
       isIso_underivedSquareComparison_app_of_isPushout f g h i sq hpo (N.X n)
     exact HomologicalComplex.Hom.isIso_of_components _
   have hR : IsIso ((ringHomSquareComparison f g h i sq).app (DerivedCategory.Q.obj N) ≫

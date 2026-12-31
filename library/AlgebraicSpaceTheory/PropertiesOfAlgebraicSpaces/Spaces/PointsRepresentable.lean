@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PointsRepresentable.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
@@ -12,31 +12,24 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsTopo
 /-!
 # Points of a represented presheaf
 
-For an object `U` of the big fppf site of `S`, the map `|h_U| → U` sending a field-valued point
-of the represented presheaf to the image of its field spectrum is a bijection, and a
-homeomorphism for the point topology. Consequently, for a morphism of the site, the induced map
-on points is closed, open or surjective exactly when the underlying morphism of schemes is.
+For an object `U` of the big fppf site of `S`, the map $|h_U| \to U$ sending a field-valued point to
+the image of its spectrum is a homeomorphism.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.pointsToScheme` is the map `|h_U| → U`, obtained from
-  `AlgebraicGeometry.Space.schemePoint` by passing to the quotient.
-* `AlgebraicGeometry.Space.pointsEquivScheme` is the resulting bijection.
+* `AlgebraicGeometry.Space.pointsToScheme`: the map $|h_U| \to U$.
+* `AlgebraicGeometry.Space.pointsEquivScheme`: the bijection it gives.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.bijective_pointsToScheme`: the comparison map is a bijection.
-* `AlgebraicGeometry.Space.isOpen_pointTopology_yoneda_iff_isOpen_image` and
-  `AlgebraicGeometry.Space.isClosed_pointTopology_yoneda_iff_isClosed_image`: the bijection
-  identifies the point topology of a represented presheaf with the topology of the scheme.
+* `AlgebraicGeometry.Space.bijective_pointsToScheme`: the map is bijective.
+* `AlgebraicGeometry.Space.isOpen_pointTopology_yoneda_iff_isOpen_image`,
+  `AlgebraicGeometry.Space.isClosed_pointTopology_yoneda_iff_isClosed_image`: it identifies the
+  topologies.
 * `AlgebraicGeometry.Space.isClosedMap_pointsMap_yoneda_iff`,
-  `AlgebraicGeometry.Space.isOpenMap_pointsMap_yoneda_iff` and
-  `AlgebraicGeometry.Space.surjective_pointsMap_yoneda_iff`: for a morphism of the site, the
-  induced map on points is closed, open, surjective exactly when the underlying map of
-  schemes is.
-* `AlgebraicGeometry.exists_residueFieldHom_comp_fromSpecResidueField`: a morphism from the
-  spectrum of a field into a scheme whose image is the single point `x` factors through
-  `Spec` of the residue field at `x`.
+  `AlgebraicGeometry.Space.isOpenMap_pointsMap_yoneda_iff`,
+  `AlgebraicGeometry.Space.surjective_pointsMap_yoneda_iff`: a morphism of the site is closed, open
+  or surjective on points exactly when the morphism of schemes is.
 
 ## References
 
@@ -52,8 +45,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism from the spectrum of a field into a scheme whose set-theoretic image is the
-single point `x` factors through `Spec` of the residue field at `x`. -/
+/-- A morphism from the spectrum of a field to a scheme with image the point `x` factors through the
+spectrum of the residue field at `x`. -/
 theorem exists_residueFieldHom_comp_fromSpecResidueField {X : Scheme.{u}} {K : Type u}
     [Field K] (g : Spec (CommRingCat.of K) ⟶ X) (x : X) (hx : ∀ y, g y = x) :
     ∃ φ : X.residueField x ⟶ CommRingCat.of K,
@@ -67,8 +60,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The comparison map -/
 
-/-- The underlying scheme point of a field-valued point is unchanged by passing to an
-extension. -/
+/-- A field-valued point and an extension of it have the same underlying scheme point. -/
 theorem schemePoint_eq_of_dominates (U : BigFppfOver B S hS)
     {p q : FieldValuedPoint B S hS (yoneda.obj U)}
     (h : FieldValuedPoint.Dominates B S hS (yoneda.obj U) p q) :
@@ -96,15 +88,14 @@ theorem schemePoint_eq_of_hasCommonExtension (U : BigFppfOver B S hS)
   obtain ⟨r, hp, hq⟩ := h
   rw [← schemePoint_eq_of_dominates B S hS U hp, schemePoint_eq_of_dominates B S hS U hq]
 
-/-- The comparison map from the points of a represented presheaf to the points of the
-representing scheme. -/
+/-- The map from the points of a represented presheaf to the points of the scheme. -/
 noncomputable def pointsToScheme (U : BigFppfOver B S hS) :
     points B S hS (yoneda.obj U) → (BigFppfOver.toScheme B S hS).obj U :=
   Quot.lift (schemePoint B S hS U)
     fun _ _ h ↦ schemePoint_eq_of_hasCommonExtension B S hS U h
 
-/-- The comparison map sends the class of a field-valued point to its underlying scheme
-point. -/
+/-- The map `pointsToScheme` sends the class of a field-valued point to its underlying scheme point.
+-/
 @[simp]
 theorem pointsToScheme_class (U : BigFppfOver B S hS)
     (p : FieldValuedPoint B S hS (yoneda.obj U)) :
@@ -112,9 +103,8 @@ theorem pointsToScheme_class (U : BigFppfOver B S hS)
 
 /-! ### Bijectivity -/
 
-/-- Every point of a scheme in the big fppf site of `S` is the underlying scheme point of a
-field-valued point of its represented presheaf, namely of the one given by the residue field
-there. -/
+/-- Every point of a scheme in the big fppf site of `S` underlies a field-valued point of its
+represented presheaf. -/
 theorem exists_fieldValuedPoint_schemePoint_eq (U : BigFppfOver B S hS)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     ∃ p : FieldValuedPoint B S hS (yoneda.obj U), schemePoint B S hS U p = x := by
@@ -122,33 +112,26 @@ theorem exists_fieldValuedPoint_schemePoint_eq (U : BigFppfOver B S hS)
   exact ⟨{ carrier := K, contained := hK, toBase := ρ ≫ U.hom.hom
            value := Over.homMk (⟨ρ⟩ : B.obj hK ⟶ U.left) (by ext; rfl) }, hρ _⟩
 
-/-- Two field-valued points of a represented presheaf with the same underlying scheme point
-admit a common field-valued extension. -/
-theorem hasCommonExtension_of_schemePoint_eq (U : BigFppfOver B S hS)
-    {p q : FieldValuedPoint B S hS (yoneda.obj U)}
-    (h : schemePoint B S hS U p = schemePoint B S hS U q) :
-    FieldValuedPoint.HasCommonExtension B S hS (yoneda.obj U) p q := by
-  have hsubp : Subsingleton ((BigFppfOver.toScheme B S hS).obj p.siteObject) :=
+/-- The section of a field-valued point of `yoneda.obj U`, as a morphism of schemes, is constant
+with value the underlying scheme point. -/
+private theorem map_value_eq_schemePoint (U : BigFppfOver B S hS)
+    (p : FieldValuedPoint B S hS (yoneda.obj U))
+    (y : (BigFppfOver.toScheme B S hS).obj p.siteObject) :
+    (BigFppfOver.toScheme B S hS).map p.value y = schemePoint B S hS U p :=
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj p.siteObject) :=
     inferInstanceAs (Subsingleton (Spec (CommRingCat.of p.carrier)))
-  have hsubq : Subsingleton ((BigFppfOver.toScheme B S hS).obj q.siteObject) :=
-    inferInstanceAs (Subsingleton (Spec (CommRingCat.of q.carrier)))
-  have hp : ∀ y, (BigFppfOver.toScheme B S hS).map p.value y = schemePoint B S hS U p :=
-    fun y ↦ congrArg (fun z ↦ (BigFppfOver.toScheme B S hS).map p.value z)
-      (@Subsingleton.elim _ hsubp y (IsLocalRing.closedPoint p.carrier))
-  have hq : ∀ y, (BigFppfOver.toScheme B S hS).map q.value y = schemePoint B S hS U p :=
-    fun y ↦ (congrArg (fun z ↦ (BigFppfOver.toScheme B S hS).map q.value z)
-      (@Subsingleton.elim _ hsubq y (IsLocalRing.closedPoint q.carrier))).trans h.symm
-  obtain ⟨φp, hφp⟩ := exists_residueFieldHom_comp_fromSpecResidueField (K := p.carrier)
-    ((BigFppfOver.toScheme B S hS).map p.value) _ hp
-  obtain ⟨φq, hφq⟩ := exists_residueFieldHom_comp_fromSpecResidueField (K := q.carrier)
-    ((BigFppfOver.toScheme B S hS).map q.value) _ hq
-  obtain ⟨Ω, instΩ, hΩ, ca, cb, key⟩ :=
-    exists_fieldSpec_common B (K := p.carrier) (L := q.carrier)
-      (M := ((BigFppfOver.toScheme B S hS).obj U).residueField (schemePoint B S hS U p))
-      p.contained q.contained (Spec.map φp) (Spec.map φq)
-  have hkey : ca ≫ (BigFppfOver.toScheme B S hS).map p.value =
-      cb ≫ (BigFppfOver.toScheme B S hS).map q.value := by
-    rw [← hφp, ← hφq, ← Category.assoc, ← Category.assoc, key]
+  congrArg (fun z ↦ (BigFppfOver.toScheme B S hS).map p.value z)
+    (Subsingleton.elim y (IsLocalRing.closedPoint p.carrier))
+
+/-- Two field-valued points of a represented presheaf whose sections agree on the spectrum of a
+field in the site have a common extension. -/
+private theorem hasCommonExtension_of_comp_eq (U : BigFppfOver B S hS)
+    {p q : FieldValuedPoint B S hS (yoneda.obj U)} {Ω : Type u} [Field Ω]
+    (hΩ : B.Contains (Spec (.of Ω)))
+    (ca : Spec (.of Ω) ⟶ Spec (.of p.carrier)) (cb : Spec (.of Ω) ⟶ Spec (.of q.carrier))
+    (hkey : ca ≫ (BigFppfOver.toScheme B S hS).map p.value =
+      cb ≫ (BigFppfOver.toScheme B S hS).map q.value) :
+    FieldValuedPoint.HasCommonExtension B S hS (yoneda.obj U) p q := by
   have hpb : (BigFppfOver.toScheme B S hS).map p.value ≫ U.hom.hom = p.toBase :=
     congrArg (fun k ↦ k.hom) (Over.w p.value)
   have hqb : (BigFppfOver.toScheme B S hS).map q.value ≫ U.hom.hom = q.toBase :=
@@ -165,8 +148,25 @@ theorem hasCommonExtension_of_schemePoint_eq (U : BigFppfOver B S hS)
   ext
   exact hkey.symm
 
-/-- The comparison map from points of a represented presheaf to points of the scheme is
-injective. -/
+/-- Two field-valued points of a represented presheaf with the same underlying scheme point have a
+common extension. -/
+theorem hasCommonExtension_of_schemePoint_eq (U : BigFppfOver B S hS)
+    {p q : FieldValuedPoint B S hS (yoneda.obj U)}
+    (h : schemePoint B S hS U p = schemePoint B S hS U q) :
+    FieldValuedPoint.HasCommonExtension B S hS (yoneda.obj U) p q := by
+  obtain ⟨φp, hφp⟩ := exists_residueFieldHom_comp_fromSpecResidueField (K := p.carrier)
+    ((BigFppfOver.toScheme B S hS).map p.value) _ (map_value_eq_schemePoint B S hS U p)
+  obtain ⟨φq, hφq⟩ := exists_residueFieldHom_comp_fromSpecResidueField (K := q.carrier)
+    ((BigFppfOver.toScheme B S hS).map q.value) _
+    fun y ↦ (map_value_eq_schemePoint B S hS U q y).trans h.symm
+  obtain ⟨Ω, instΩ, hΩ, ca, cb, key⟩ :=
+    exists_fieldSpec_common B (K := p.carrier) (L := q.carrier)
+      (M := ((BigFppfOver.toScheme B S hS).obj U).residueField (schemePoint B S hS U p))
+      p.contained q.contained (Spec.map φp) (Spec.map φq)
+  exact hasCommonExtension_of_comp_eq B S hS U hΩ ca cb
+    (by rw [← hφp, ← hφq, ← Category.assoc, ← Category.assoc, key])
+
+/-- The map `pointsToScheme` is injective. -/
 theorem injective_pointsToScheme (U : BigFppfOver B S hS) :
     Function.Injective (pointsToScheme B S hS U) := by
   intro w₁ w₂ h
@@ -175,47 +175,57 @@ theorem injective_pointsToScheme (U : BigFppfOver B S hS) :
   exact FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS (yoneda.obj U)
     (hasCommonExtension_of_schemePoint_eq B S hS U h)
 
-/-- The comparison map from points of a represented presheaf to points of the scheme is
-surjective. -/
+/-- The map `pointsToScheme` is surjective. -/
 theorem surjective_pointsToScheme (U : BigFppfOver B S hS) :
     Function.Surjective (pointsToScheme B S hS U) := by
   intro x
   obtain ⟨p, hp⟩ := exists_fieldValuedPoint_schemePoint_eq B S hS U x
   exact ⟨p.class B S hS (yoneda.obj U), hp⟩
 
-/-- The points of a scheme, viewed as an algebraic space through its functor
-of points, are in canonical one-to-one correspondence with the points of the representing
-scheme, the correspondence being `AlgebraicGeometry.Space.pointsToScheme`. -/
+/-- The points of a scheme over `S`, regarded as an algebraic space, are in bijection with the
+points of the scheme. -/
 @[stacks 03BV]
 theorem bijective_pointsToScheme (U : BigFppfOver B S hS) :
     Function.Bijective (pointsToScheme B S hS U) :=
   ⟨injective_pointsToScheme B S hS U, surjective_pointsToScheme B S hS U⟩
 
-/-- The bijection between the points of a represented presheaf and the points of the
-representing scheme. -/
+/-- The bijection between the points of a represented presheaf and the points of the scheme. -/
 noncomputable def pointsEquivScheme (U : BigFppfOver B S hS) :
     points B S hS (yoneda.obj U) ≃ (BigFppfOver.toScheme B S hS).obj U :=
   Equiv.ofBijective _ (bijective_pointsToScheme B S hS U)
 
 /-! ### The topology -/
 
-/-- Under the comparison bijection the point topology of a represented presheaf is the
-topology of the representing scheme. -/
+/-- A set of points of a represented presheaf is scheme open exactly when it is the preimage of an
+open subset of the scheme. -/
+theorem isSchemeOpen_iff_exists_preimage (U : BigFppfOver B S hS)
+    (W : Set (points B S hS (yoneda.obj U))) :
+    IsSchemeOpen B S hS U W ↔
+      ∃ V : Set ((BigFppfOver.toScheme B S hS).obj U),
+        IsOpen V ∧ pointsToScheme B S hS U ⁻¹' V = W := by
+  constructor
+  · rintro ⟨V, hV, hmem⟩
+    refine ⟨V, hV, ?_⟩
+    ext x
+    induction x using Quot.inductionOn with
+    | h p => exact (hmem p).symm
+  · rintro ⟨V, hV, rfl⟩
+    exact ⟨V, hV, fun _ ↦ Iff.rfl⟩
+
+/-- A set of points of a represented presheaf is open exactly when its image in the scheme is open.
+-/
 theorem isOpen_pointTopology_yoneda_iff_isOpen_image (U : BigFppfOver B S hS)
     (W : Set (points B S hS (yoneda.obj U))) :
     @IsOpen _ (pointTopology B S hS (yoneda.obj U)) W ↔
       IsOpen (pointsToScheme B S hS U '' W) := by
-  rw [isOpen_yoneda_iff_isSchemeOpen]
-  refine ⟨?_, fun hV ↦ ⟨_, hV, fun p ↦ (injective_pointsToScheme B S hS U).mem_set_image.symm⟩⟩
-  rintro ⟨V, hV, hmem⟩
-  have hWeq : W = pointsToScheme B S hS U ⁻¹' V := by
-    ext w
-    obtain ⟨p, rfl⟩ := Quot.exists_rep w
-    exact hmem p
-  rwa [hWeq, Set.image_preimage_eq _ (surjective_pointsToScheme B S hS U)]
+  rw [isOpen_yoneda_iff_isSchemeOpen, isSchemeOpen_iff_exists_preimage]
+  constructor
+  · rintro ⟨V, hV, rfl⟩
+    rwa [Set.image_preimage_eq _ (surjective_pointsToScheme B S hS U)]
+  · exact fun hV ↦ ⟨_, hV, (injective_pointsToScheme B S hS U).preimage_image W⟩
 
-/-- The closed-set form of
-`AlgebraicGeometry.Space.isOpen_pointTopology_yoneda_iff_isOpen_image`. -/
+/-- A set of points of a represented presheaf is closed exactly when its image in the scheme is
+closed. -/
 theorem isClosed_pointTopology_yoneda_iff_isClosed_image (U : BigFppfOver B S hS)
     (W : Set (points B S hS (yoneda.obj U))) :
     @IsClosed _ (pointTopology B S hS (yoneda.obj U)) W ↔
@@ -224,9 +234,9 @@ theorem isClosed_pointTopology_yoneda_iff_isClosed_image (U : BigFppfOver B S hS
     isOpen_pointTopology_yoneda_iff_isOpen_image,
     Set.image_compl_eq (bijective_pointsToScheme B S hS U)]
 
-/-! ### Transport of point-set conditions to schemes -/
+/-! ### Morphisms of the site -/
 
-/-- The comparison bijections are natural in the site object. -/
+/-- The map `pointsToScheme` is natural. -/
 theorem pointsToScheme_pointsMap_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (w : points B S hS (yoneda.obj U)) :
     pointsToScheme B S hS V (pointsMap B S hS (yoneda.obj U) (yoneda.map h) w) =
@@ -234,8 +244,21 @@ theorem pointsToScheme_pointsMap_yoneda {U V : BigFppfOver B S hS} (h : U ⟶ V)
   obtain ⟨p, rfl⟩ := Quot.exists_rep w
   exact schemePoint_map_yoneda B S hS h p
 
-/-- The comparison bijections carry the image of a set of points under `pointsMap` to its image
-under the underlying morphism of schemes. -/
+/-- A point of `yoneda.obj U` lifts along a morphism `j : V ⟶ U` of the site if its scheme point is
+in the range of `j`. -/
+theorem exists_pointsMap_yonedaMap_eq_of_mem_range {U V : BigFppfOver B S hS} (j : V ⟶ U)
+    (x : points B S hS (yoneda.obj U))
+    (hx : pointsToScheme B S hS U x ∈
+      Set.range ((BigFppfOver.toScheme B S hS).map j)) :
+    ∃ y : points B S hS (yoneda.obj V),
+      pointsMap B S hS (yoneda.obj V) (yoneda.map j) y = x := by
+  obtain ⟨z, hz⟩ := hx
+  obtain ⟨y, rfl⟩ := surjective_pointsToScheme B S hS V z
+  exact ⟨y, injective_pointsToScheme B S hS U
+    ((pointsToScheme_pointsMap_yoneda B S hS j y).trans hz)⟩
+
+/-- The bijections `pointsToScheme` carry the image of a set of points under the map on points to
+its image under the morphism of schemes. -/
 theorem image_pointsToScheme_image_pointsMap {U V : BigFppfOver B S hS} (h : U ⟶ V)
     (W : Set (points B S hS (yoneda.obj U))) :
     pointsToScheme B S hS V '' (pointsMap B S hS (yoneda.obj U) (yoneda.map h) '' W) =
@@ -243,8 +266,8 @@ theorem image_pointsToScheme_image_pointsMap {U V : BigFppfOver B S hS} (h : U �
   rw [Set.image_image, Set.image_image]
   exact Set.image_congr' (pointsToScheme_pointsMap_yoneda B S hS h)
 
-/-- For a morphism of the big fppf site of `S`, the induced map on points is closed for the
-point topology exactly when the underlying map of schemes is closed. -/
+/-- A morphism of the big fppf site of `S` is closed on points exactly when the morphism of schemes
+is closed. -/
 theorem isClosedMap_pointsMap_yoneda_iff {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     @IsClosedMap _ _ (pointTopology B S hS (yoneda.obj U))
         (pointTopology B S hS (yoneda.obj V))
@@ -263,8 +286,8 @@ theorem isClosedMap_pointsMap_yoneda_iff {U V : BigFppfOver B S hS} (h : U ⟶ V
     rw [image_pointsToScheme_image_pointsMap]
     exact hcl _ hW
 
-/-- For a morphism of the big fppf site of `S`, the induced map on points is open for the
-point topology exactly when the underlying map of schemes is open. -/
+/-- A morphism of the big fppf site of `S` is open on points exactly when the morphism of schemes is
+open. -/
 theorem isOpenMap_pointsMap_yoneda_iff {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     @IsOpenMap _ _ (pointTopology B S hS (yoneda.obj U))
         (pointTopology B S hS (yoneda.obj V))
@@ -283,8 +306,8 @@ theorem isOpenMap_pointsMap_yoneda_iff {U V : BigFppfOver B S hS} (h : U ⟶ V) 
     rw [image_pointsToScheme_image_pointsMap]
     exact hop _ hW
 
-/-- For a morphism of the big fppf site of `S`, the induced map on points is surjective
-exactly when the underlying map of schemes is surjective. -/
+/-- A morphism of the big fppf site of `S` is surjective on points exactly when the morphism of
+schemes is surjective. -/
 theorem surjective_pointsMap_yoneda_iff {U V : BigFppfOver B S hS} (h : U ⟶ V) :
     Function.Surjective (pointsMap B S hS (yoneda.obj U) (yoneda.map h)) ↔
       Function.Surjective ⇑((BigFppfOver.toScheme B S hS).map h) := by

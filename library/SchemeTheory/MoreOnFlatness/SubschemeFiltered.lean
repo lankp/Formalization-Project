@@ -2,54 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/SubschemeFiltered.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import SchemeTheory.MoreOnFlatness.SubschemeFinitePresentation
 
 /-!
-# The finite-presentation closed subschemes above a closed subscheme form a directed system
+# Closed subschemes of finite presentation containing a closed subscheme
 
-Fix a scheme `X` and quasi-coherent ideal sheaf data `K` on it, cutting out a closed subscheme
-`Z`. The closed subschemes of `X` which are of finite presentation over `X` and contain `Z`
-are indexed by `DCAG.Flatness.FinitePresentationSubscheme K`, the ideal sheaves `J ≤ K`
-whose closed immersion `J.subschemeι` is of finite presentation. Ordered by `≤` this is a
-filtered category, and the closed subschemes it indexes form an inverse system over `X`
-receiving a canonical cone from `Z`.
-
-Directedness needs no hypothesis on `X`, `K` or the index set: the zero ideal sheaf is a
-member, and the sum of two members is a member because `J₁ ⊔ J₂ ≤ K` and because the sum of
-two finitely generated ideal sheaves is finitely generated.
+Let $Z$ be a closed subscheme of a scheme $X$. The closed subschemes of $X$ that contain $Z$ and are
+of finite presentation over $X$ form a directed inverse system.
 
 ## Main definitions
 
-* `DCAG.Flatness.FinitePresentationSubscheme` indexes the finite-presentation closed
-  subschemes of `X` containing the closed subscheme cut out by `K`.
-* `DCAG.Flatness.subschemeDiagram` is their inverse system over `X`.
-* `DCAG.Flatness.subschemeCone` is the canonical cone on it with vertex the closed subscheme
-  cut out by `K`.
+* `DCAG.Flatness.FinitePresentationSubscheme`: the ideal sheaves of these closed subschemes
+* `DCAG.Flatness.subschemeDiagram`: their inverse system over $X$
 
 ## Main results
 
-* `DCAG.Flatness.finitePresentationSubscheme_isFiltered` gives the directedness.
-
-## Implementation notes
-
-This is the directedness half of Tag 0EV9, in the generality in which it is true. Tag 0EV9
-states it for `K` the ideal of sections supported on the inverse image of the center of an
-almost blowup square over a quasi-compact and quasi-separated scheme; none of that enters the
-argument, and the statement here specializes to the tag's at that `K`.
-
-An ideal sheaf `J` satisfies `J ≤ K` exactly when the closed subscheme it cuts out contains
-the one cut out by `K`, which by Tag 0EV8 is the condition appearing in Tag 0EV9. The index
-category is the subtype of `AlgebraicGeometry.Scheme.IdealSheafData` with its order,
-read as a category through `CategoryTheory.Preorder.smallCategory`; a filtered preorder is a
-nonempty directed one, so `CategoryTheory.isFiltered_of_directed_le_nonempty` applies.
-
-The diagram is taken with values in `CategoryTheory.Over X` rather than in `Scheme`, so that
-it retains the closed immersions into `X` and the transition maps are automatically maps over
-`X`.
+* `DCAG.Flatness.finitePresentationSubscheme_isFiltered`: the system is directed
 
 ## References
 
@@ -64,13 +37,13 @@ universe u
 
 namespace DCAG.Flatness
 
-/-- The ideal sheaves cutting out the closed subschemes that are of finite presentation over
-`X` and contain the closed subscheme cut out by `K`. -/
+/-- The ideal sheaves contained in `K` whose closed subschemes are of finite presentation over `X`.
+-/
 abbrev FinitePresentationSubscheme {X : Scheme.{u}} (K : X.IdealSheafData) :=
   {J : X.IdealSheafData // FinitePresentation J.subschemeι ∧ J ≤ K}
 
-/-- The inverse system over `X` of all finite-presentation closed subschemes containing the
-closed subscheme cut out by `K`. -/
+/-- The inverse system over `X` of the closed subschemes of finite presentation that contain the
+closed subscheme of `K`. -/
 def subschemeDiagram {X : Scheme.{u}} (K : X.IdealSheafData) :
     (FinitePresentationSubscheme K)ᵒᵖ ⥤ Over X where
   obj J := Over.mk J.unop.val.subschemeι
@@ -78,9 +51,8 @@ def subschemeDiagram {X : Scheme.{u}} (K : X.IdealSheafData) :
   map_id J := by ext; simp
   map_comp f g := by ext; simp
 
-/-- The finite-presentation closed enlargements of a closed subscheme form a directed
-system. Tag 0EV9 uses this at the ideal of sections supported on the exceptional subscheme of an
-almost blowup square, see `AlgebraicGeometry.isFiltered_and_exists_isLimit_blowUpCone`. -/
+/-- The closed subschemes of finite presentation that contain a closed subscheme form a directed
+system. -/
 theorem finitePresentationSubscheme_isFiltered {X : Scheme.{u}} (K : X.IdealSheafData) :
     IsFiltered (FinitePresentationSubscheme K) := by
   have : Nonempty (FinitePresentationSubscheme K) :=

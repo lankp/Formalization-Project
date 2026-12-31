@@ -5,10 +5,25 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Groupoids.GroupActionRelation
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteAffineProper
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperBaseChange
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.Defs
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Openness.Notions
+import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.EllipticFibration.FibreField
 
 /-!
 # The fibre scheme of a proper morphism is proper
@@ -25,7 +40,7 @@ proper morphism of schemes when `f` is proper.
   spaces iff the morphism of schemes is proper.  AxiomMath proves this as
   `AlgebraicGeometry.Space.isProper_yoneda_map_iff` (`Spaces/ClopenLiftOverHenselianPair.lean`), in
   a module whose import closure contains `MilnorPatching.Relative`; the proof here is the same, from
-  `presheaf_isProper_iff` and `presheaf_yoneda_map_iff`.
+  `presheaf_isProper_iff` and `AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff`.
 * `isProper_of_fibre`: for `f` proper and a fibre `W ≅ Y ×_X Spec k` over `Spec k`, the morphism
   of schemes `W ⟶ Spec k` is proper (Stacks 04WP, properness is stable under base change).
 * `IsEllipticFibration.exists_fibre`: every point of the base of an elliptic fibration has a
@@ -59,7 +74,7 @@ theorem isProper_yoneda_map_iff {U V : BigFppfOver B S hS} (φ : U ⟶ V) :
       _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map φ) :=
   (presheaf_isProper_iff B S hS (yoneda.map φ) (isAlgebraicSpace_yoneda B S hS U)
     (isAlgebraicSpace_yoneda B S hS V) (Functor.relativelyRepresentable.map yoneda φ)).trans
-    (presheaf_yoneda_map_iff B S hS inferInstance φ)
+    (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ φ)
 
 variable {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
@@ -91,7 +106,8 @@ theorem IsEllipticFibration.exists_fibre
         e.hom ≫ (pullback.snd f x.hom).hom = yoneda.map π ∧
           _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map π) ∧
             IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π) := by
-  obtain ⟨x, hx, W, π, e, he, hπ⟩ := hf.fibre p
+  obtain ⟨x, hx, h⟩ := hf.fibre p
+  obtain ⟨W, π, e, he, hπ⟩ := fibreIsScheme_iff.1 h
   exact ⟨x, hx, W, π, e, he, isProper_of_fibre hf.isProper x π e he, hπ⟩
 
 /-- The fibre `Y ×_X Spec k` is a curve of genus one if and only if there is a pullback square of
@@ -102,6 +118,7 @@ theorem fibreIsScheme_isGenusOneCurve_iff {X Y : AlgebraicSpaces B S hS} (f : Y 
         (g : yonedaSpace B S hS W ⟶ Y),
         IsPullback g (ObjectProperty.homMk (yoneda.map π)) f x.hom ∧
           IsGenusOneCurve (k := x.carrier) ((BigFppfOver.toScheme B S hS).map π) := by
+  rw [fibreIsScheme_iff]
   constructor
   · rintro ⟨W, π, e, he, h⟩
     let e' : yonedaSpace B S hS W ≅ pullback f x.hom := ObjectProperty.isoMk _ e
@@ -122,8 +139,7 @@ and Gorenstein, and every point of `|X|` has a representative `Spec k ⟶ X` suc
 theorem isEllipticFibration_iff {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     :
     IsEllipticFibration f ↔
-      Space.IsNoetherian B S hS B.contains_terminal X.1 ∧ Space.IsNoetherian B S hS
-        B.contains_terminal Y.1 ∧
+      Space.IsNoetherian B S hS X.1 ∧ Space.IsNoetherian B S hS Y.1 ∧
         Space.IsProper B S hS f.hom ∧ Space.IsGorenstein B S hS f.hom ∧
         ∀ p : points B S hS X.1, ∃ x : FieldValuedPoint B S hS X.1, x.class B S hS X.1 = p ∧
           ∃ (W : BigFppfOver B S hS) (π : W ⟶ x.siteObject B S hS X.1)
@@ -138,8 +154,10 @@ theorem isEllipticFibration_iff {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   refine ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, fun p ↦ ?_⟩, fun ⟨h₁, h₂, h₃, h₄, h⟩ ↦
     ⟨h₁, h₂, h₃, h₄, fun p ↦ ?_⟩⟩
   · obtain ⟨x, hx, hf⟩ := h.5 p
-    exact ⟨x, hx, (fibreIsScheme_isGenusOneCurve_iff f x).1 hf⟩
-  · obtain ⟨x, hx, hf⟩ := h p
-    exact ⟨x, hx, (fibreIsScheme_isGenusOneCurve_iff f x).2 hf⟩
+    obtain ⟨W, π, g, sq, h⟩ := (fibreIsScheme_isGenusOneCurve_iff f x).1 hf
+    exact ⟨x, hx, W, π, g, sq, isGenusOneCurve_iff.1 h⟩
+  · obtain ⟨x, hx, W, π, g, sq, hπ⟩ := h p
+    exact ⟨x, hx, (fibreIsScheme_isGenusOneCurve_iff f x).2
+      ⟨W, π, g, sq, isGenusOneCurve_iff.2 hπ⟩⟩
 
 end DCAG.Examples.Elliptic

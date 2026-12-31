@@ -2,114 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcLocalAtTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Cover.Sigma
 public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
 public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Mathlib.RingTheory.Flat.FaithfullyFlat.Descent
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 public import SchemeTheory.Descent.FpqcPlumbing
 
 /-!
-# Properties of morphisms local on the target for the fpqc topology
+# Properties of morphisms that are fpqc local on the base
 
-A property `P` of morphisms of schemes is *fpqc local on the base* if, for every fpqc covering
-`{Yᵢ → Y}` and every `f : X ⟶ Y`, the morphism `f` has `P` if and only if each base change
-`Yᵢ ×_Y X ⟶ Yᵢ` has `P`. In Mathlib this is `CategoryTheory.MorphismProperty.IsLocalAtTarget P
-AlgebraicGeometry.Scheme.fpqcPrecoverage`.
-
-The main result is a criterion for this: a property which is Zariski local on the target, stable
-under *flat* base change, and which descends along surjective flat morphisms of affine schemes is
-fpqc local on the target. It is then applied to quasi-compactness, to finite type and to closed
-immersions.
+A property of morphisms of schemes is fpqc local on the base if it is Zariski local on the base,
+stable under flat base change, and descends along surjective flat morphisms of affine schemes. This
+criterion is applied to quasi-compactness, surjectivity, finite type, closed immersions and open
+diagonals.
 
 ## Main definitions
 
-* `DCAG.Descent.IsStableUnderFlatBaseChange`: a property of morphisms of schemes is stable
-  under flat base change when the base change of a morphism with the property along an arbitrary
-  flat morphism again has the property. This is hypothesis (1) of Tag 02KP for the fpqc topology.
+* `DCAG.Descent.IsStableUnderFlatBaseChange`: stability under flat base change.
 
 ## Main results
 
-* `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage_of_affineDescent` is the criterion: it reduces
-  being fpqc local on the target to Zariski locality, stability under flat base change and descent
-  along surjective flat morphisms of affine schemes.
-* `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` is the same criterion with descent assumed
-  along *every* surjective flat quasi-compact morphism, which is the form its consumers supply.
-* `DCAG.Descent.iff_of_fpqcZeroHypercover_of_affineDescent` is the criterion relativized to a
-  class `C` of morphisms stable under base change: the descent step is assumed only for morphisms
-  in `C`, and the conclusion is the fpqc-local characterization for morphisms in `C`.
-* `DCAG.Descent.quasiCompact_descendsAlong_surjective_inf_flat_inf_quasiCompact`: quasi-compact
-  morphisms satisfy fpqc descent.
-* `DCAG.Descent.quasiCompact_isLocalAtTarget_fpqc`: quasi-compactness is fpqc local on the base.
-* `DCAG.Descent.surjective_isLocalAtTarget_fpqc`: surjectivity is fpqc local on the base.
-* `DCAG.Descent.locallyOfFiniteType_isLocalAtTarget_fpqc`: being locally of finite type is fpqc
-  local on the base.
-* `DCAG.Descent.finiteType_isLocalAtTarget_fpqc`: being of finite type is fpqc local on the base.
-* `DCAG.Descent.isClosedImmersion_descendsAlong_surjective_inf_flat_inf_quasiCompact`: closed
-  immersions satisfy fpqc descent.
-* `DCAG.Descent.isClosedImmersion_isLocalAtTarget_fpqc`: being a closed immersion is fpqc local
-  on the base.
-* `DCAG.Descent.diagonal_isOpenImmersion_isLocalAtTarget_fpqc` and
-  `DCAG.Descent.isOpenImmersion_diagonal_iff_of_fpqcCover`: having an open diagonal is fpqc
-  local on the base.
-
-## Implementation notes
-
-The criterion is the fpqc case of Tag 02KP. Its proof follows the Stacks argument: Zariski
-locality on the target reduces the claim to an affine base `V`; the quasi-compactness of the
-covering (`AlgebraicGeometry.QuasiCompactCover`) then provides, by
-`AlgebraicGeometry.QuasiCompactCover.exists_hom`, a *finite* refinement of the covering by flat
-morphisms from affine schemes; the disjoint union of that finite family is a single surjective
-flat morphism `W ⟶ V` of *affine* schemes, `W` being a finite disjoint union of affine schemes,
-and the assumed descent along such morphisms finishes the proof.
-
-Descent is therefore only ever used along a surjective flat morphism of affine schemes, which is
-what hypothesis (3) of the tag asks for and what
-`isLocalAtTarget_fpqcPrecoverage_of_affineDescent` assumes. The variant
-`isLocalAtTarget_fpqcPrecoverage` instead takes
-`CategoryTheory.MorphismProperty.DescendsAlong P (@Surjective ⊓ @Flat ⊓ @QuasiCompact)`, a
-strictly stronger hypothesis since it quantifies over non-affine morphisms as well; it is derived
-from the affine form, a surjective flat morphism of affine schemes being quasi-compact, and is
-kept because it is the shape instance synthesis can supply and so the one the consumers in this
-development use.
-
-Hypothesis (1) of Tag 02KP asks, for the fpqc topology, only for stability under *flat* base
-change, and that is what `IsStableUnderFlatBaseChange` records and all the criterion needs: every
-base change performed below is along an open immersion, along a member of the given flat
-covering, or along a base change of one of those, hence along a flat morphism. Stability under
-arbitrary base change would be a strictly stronger hypothesis that the intended consumers cannot
-supply: the three regularity conditions on immersions of Tag 0694 are preserved under flat base
-change (Tag 067P) but not under arbitrary base change. For instance `(x) ⊆ k[x]` is generated by
-the Koszul-regular sequence `x`, while its extension along `k[x] ⟶ k[x]/(x²)` is generated by the
-image of `x`, which that image annihilates, so the Koszul complex of any generating sequence of
-the extended ideal has nonvanishing top homology. A property that does happen to be stable under
-arbitrary base change supplies the hypothesis automatically, through Mathlib's instance deriving
-`CategoryTheory.MorphismProperty.IsStableUnderBaseChangeAlong` from
-`CategoryTheory.MorphismProperty.IsStableUnderBaseChange`; the three applications at the end of
-this file rely on that.
-
-A morphism of finite type is, following Mathlib's convention, a morphism which is both
-`AlgebraicGeometry.LocallyOfFiniteType` and `AlgebraicGeometry.QuasiCompact`, so the morphism
-property for Tag 02KZ is the infimum of those two.
-
-The Stacks proof of Tag 02L6 deduces that `f` is affine from Tag 02L5, that affineness is fpqc
-local on the base. That is replaced here by the observation used in Mathlib's proof of Tag 02L4:
-a morphism which is universally closed and universally injective is a closed embedding on points,
-and a morphism whose underlying map is inducing with closed image is affine
-(`AlgebraicGeometry.isAffineHom_of_isInducing`). Both universal closedness and universal
-injectivity already satisfy fpqc descent in Mathlib, so this avoids Tag 02L5 entirely; the
-surjectivity of the map on global sections then descends by
-`RingHom.FaithfullyFlat.codescendsAlong_surjective`.
-
-Several auxiliary declarations below merely re-package Mathlib instances. They are needed because
-instance synthesis cannot solve for the ring-homomorphism or affine-target parameter of
-`AlgebraicGeometry.HasRingHomProperty` and `AlgebraicGeometry.HasAffineProperty`, nor match a
-morphism property appearing as a factor of an infimum, without reducibility settings that this
-development does not use.
+* `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage_of_affineDescent`: the criterion.
+* `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage`: the criterion with descent along all surjective
+  flat quasi-compact morphisms.
+* `DCAG.Descent.iff_of_fpqcZeroHypercover_of_affineDescent`: the criterion for the morphisms of a
+  class stable under base change.
+* `DCAG.Descent.quasiCompact_isLocalAtTarget_fpqc`, `DCAG.Descent.surjective_isLocalAtTarget_fpqc`,
+  `DCAG.Descent.locallyOfFiniteType_isLocalAtTarget_fpqc`,
+  `DCAG.Descent.finiteType_isLocalAtTarget_fpqc`,
+  `DCAG.Descent.isClosedImmersion_isLocalAtTarget_fpqc` and
+  `DCAG.Descent.diagonal_isOpenImmersion_isLocalAtTarget_fpqc`: the applications.
 
 ## References
 
@@ -129,12 +56,12 @@ universe w v u
 
 namespace DCAG.Descent
 
-/-- The sections of a morphism over the whole space are its action on global sections. -/
+/-- The map on sections over the whole space is the map on global sections. -/
 lemma appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) (e : (⊤ : X.Opens) ≤ f ⁻¹ᵁ ⊤) :
     f.appLE ⊤ ⊤ e = f.appTop :=
   Scheme.Hom.appLE_eq_app f
 
-/-- A flat morphism precomposed with an open immersion is flat. -/
+/-- An open immersion followed by a flat morphism is flat. -/
 private lemma flat_respectsLeft_isOpenImmersion :
     MorphismProperty.RespectsLeft (@Flat : MorphismProperty Scheme.{u}) @IsOpenImmersion :=
   @IsZariskiLocalAtSource.respectsLeft_isOpenImmersion _ flat_isZariskiLocalAtSource
@@ -150,19 +77,14 @@ private lemma locallyOfFiniteType_isZariskiLocalAtTarget :
     IsZariskiLocalAtTarget (@LocallyOfFiniteType : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.FiniteType)
 
-/-- **Stability under flat base change**, hypothesis (1) of Tag 02KP for the fpqc topology: the
-base change of a morphism with `P` along an arbitrary flat morphism again has `P`. -/
+/-- A property of morphisms of schemes is stable under flat base change if every base change along a
+flat morphism of a morphism with the property has it. -/
 class IsStableUnderFlatBaseChange (P : MorphismProperty Scheme.{u}) : Prop where
   /-- `P` is stable under base change along any flat morphism. -/
   isStableUnderBaseChangeAlong {A B : Scheme.{u}} (q : A ⟶ B) [Flat q] :
     P.IsStableUnderBaseChangeAlong q
 
-/-- A property stable under arbitrary base change is stable under flat base change.
-
-Apply this **by name** on a property whose morphism arguments are implicit rather than strict
-implicit, such as `@QuasiCompact`: instance search would have to assign a metavariable of type
-`MorphismProperty Scheme.{u}` to such a term, which needs `MorphismProperty` to be unfolded in a
-type and so is not available at the transparency instance search uses. -/
+/-- A property stable under base change is stable under flat base change. -/
 instance isStableUnderFlatBaseChange_of_isStableUnderBaseChange
     (P : MorphismProperty Scheme.{u}) [P.IsStableUnderBaseChange] :
     IsStableUnderFlatBaseChange P where
@@ -172,8 +94,8 @@ section Pullback
 
 variable (P : MorphismProperty Scheme.{u})
 
-/-- Pulling `f` back along `k ≫ g` is the same as pulling the base change of `f` along `g` back
-along `k`. -/
+/-- The base change of `f` along `k ≫ g` has `P` if and only if the base change along `k` of the
+base change of `f` along `g` does. -/
 lemma pullback_snd_comp_iff [P.RespectsIso] {X Y Z Z' : Scheme.{u}} (f : X ⟶ Y)
     (g : Z ⟶ Y) (k : Z' ⟶ Z) :
     P (pullback.snd (pullback.snd f g) k) ↔ P (pullback.snd f (k ≫ g)) := by
@@ -183,8 +105,8 @@ lemma pullback_snd_comp_iff [P.RespectsIso] {X Y Z Z' : Scheme.{u}} (f : X ⟶ Y
   have h := (h₁.flip.paste_vert h₂.flip).flip
   rw [← h.isoPullback_hom_snd, P.cancel_left_of_respectsIso]
 
-/-- If the base change of `f` along `g` has `P`, then so does its base change along `k ≫ g`, for
-`k` flat. -/
+/-- If the base change of `f` along `g` has `P` and `k` is flat, then the base change of `f` along
+`k ≫ g` has `P`. -/
 private lemma pullback_snd_comp [P.RespectsIso] [IsStableUnderFlatBaseChange P]
     {X Y Z Z' : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) (k : Z' ⟶ Z) [Flat k]
     (h : P (pullback.snd f g)) :
@@ -192,8 +114,8 @@ private lemma pullback_snd_comp [P.RespectsIso] [IsStableUnderFlatBaseChange P]
   have _ := IsStableUnderFlatBaseChange.isStableUnderBaseChangeAlong (P := P) k
   (pullback_snd_comp_iff P f g k).mp (P.pullback_snd _ _ h)
 
-/-- Base changing along a flat `p` and then along the first projection of `V ×_Y Z` is base
-changing along `g : Z ⟶ Y`. -/
+/-- If the base change of `f` along `g` has `P` and `p : V ⟶ Y` is flat, then the base change of `f`
+along `p` followed by that along `V ×[Y] Z ⟶ V` has `P`. -/
 private lemma pullback_snd_pullback_fst [P.RespectsIso] [IsStableUnderFlatBaseChange P]
     {X Y V Z : Scheme.{u}} (f : X ⟶ Y) (p : V ⟶ Y) [Flat p] (g : Z ⟶ Y)
     (h : P (pullback.snd f g)) :
@@ -201,8 +123,8 @@ private lemma pullback_snd_pullback_fst [P.RespectsIso] [IsStableUnderFlatBaseCh
   rw [pullback_snd_comp_iff P, pullback.condition]
   exact pullback_snd_comp P f g _ h
 
-/-- If every base change of `f` along a family `g` has `P`, then so does the base change of `f`
-along the induced morphism from the disjoint union. -/
+/-- If the base changes of `f` along the members of a family have `P`, then so does its base change
+along the morphism from the disjoint union. -/
 private lemma pullback_snd_sigmaDesc [IsZariskiLocalAtTarget P]
     {X V : Scheme.{u}} (f : X ⟶ V) {ι : Type*} [Small.{u} ι] {W : ι → Scheme.{u}}
     (g : ∀ i, W i ⟶ V) (h : ∀ i, P (pullback.snd f (g i))) :
@@ -219,10 +141,9 @@ end Pullback
 variable (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget P]
   [IsStableUnderFlatBaseChange P]
 
-/-- A property which is Zariski local on the target, stable under flat base change and which
-descends along surjective flat morphisms of affine schemes (for morphisms in an auxiliary class
-`C`, only ever invoked on `f` itself) holds for `f : X ⟶ V` with `V` affine as soon as it holds for
-the base changes of `f` along the members of a quasi-compact flat covering of `V`. -/
+/-- Let `P` be Zariski local on the base and stable under flat base change, and let it descend along
+surjective flat morphisms of affine schemes for morphisms in `C`. A morphism in `C` with affine
+target has `P` if its base changes along the members of a quasi-compact flat covering do. -/
 private lemma of_quasiCompactCover_of_class (C : MorphismProperty Scheme.{u})
     (hdesc : ∀ {S S' T : Scheme.{u}} [IsAffine S] [IsAffine S'] (g : S' ⟶ S), Surjective g →
       Flat g → ∀ f : T ⟶ S, C f → P (pullback.snd f g) → P f)
@@ -253,22 +174,11 @@ private lemma flat_of_mem₀_fpqcPrecoverage {Y : Scheme.{u}}
   ((Scheme.presieve₀_mem_precoverage_iff _).mp
     (Scheme.propQCPrecoverage_le_precoverage (P := @Flat) _ 𝒰.mem₀)).2 i
 
-/-- **Stacks Project, Tag 02KP** for the fpqc topology, as a criterion valid on a class `C` of
-morphisms rather than on all of them. Let `P` be a property of morphisms of schemes which is
-stable under base change along flat morphisms and Zariski local on the base, and let `C` be a
-class of morphisms stable under base change. Assume that for every surjective flat morphism
-`g : S' ⟶ S` of affine schemes and every morphism of schemes `f : X ⟶ S` **in `C`**, the property
-`P` holds for `f` if it holds for the base change `S' ×_S X ⟶ S'`. Then, for a morphism `f` in
-`C`, the property `P` holds for `f` if and only if it holds for the base changes of `f` along the
-members of any fpqc covering of the target.
-
-The unrestricted criterion is the case `C = ⊤`, which is
-`DCAG.Descent.isLocalAtTarget_fpqcPrecoverage_of_affineDescent` below. The restricted form is
-what a property whose descent step is only available on a sub-class can supply: the descent of
-the three regularity conditions of Stacks tag 0694 is known for morphisms already known to be
-immersions, being an immersion itself being fpqc local on the base only for quasi-compact
-immersions (Stacks tag 02L8). -/
-@[sga "3 IV 6.4.1" "Case C = ⊤"]
+/-- Let `P` be a property of morphisms of schemes that is Zariski local on the base and stable under
+flat base change, and let `C` be a class of morphisms stable under base change. Assume that for
+every surjective flat morphism `S' ⟶ S` of affine schemes, a morphism `X ⟶ S` in `C` has `P` if its
+base change to `S'` does. Then a morphism in `C` has `P` if and only if its base changes along the
+members of an fpqc covering of the target do. -/
 theorem iff_of_fpqcZeroHypercover_of_affineDescent (C : MorphismProperty Scheme.{u})
     [C.IsStableUnderBaseChange]
     (hdesc : ∀ {S S' T : Scheme.{u}} [IsAffine S] [IsAffine S'] (g : S' ⟶ S), Surjective g →
@@ -290,17 +200,10 @@ theorem iff_of_fpqcZeroHypercover_of_affineDescent (C : MorphismProperty Scheme.
     exact MorphismProperty.IsLocalAtTarget.of_zeroHypercover
       (K := Scheme.zariskiPrecoverage) Y.affineCover key
 
-/-- **Stacks Project, Tag 02KP** for the fpqc topology. Let `P` be a property of morphisms of
-schemes. Assume that
-
-1. `P` is stable under base change along flat morphisms;
-2. `P` is Zariski local on the base;
-3. for every surjective flat morphism `g : S' ⟶ S` of affine schemes and every morphism of
-   schemes `f : X ⟶ S`, the property `P` holds for `f` if it holds for the base change
-   `S' ×_S X ⟶ S'`.
-
-Then `P` is fpqc local on the base. -/
-@[stacks 02KP "the fpqc case"]
+/-- Let `P` be a property of morphisms of schemes that is Zariski local on the base and stable under
+flat base change. Assume that for every surjective flat morphism `S' ⟶ S` of affine schemes, a
+morphism `X ⟶ S` has `P` if its base change to `S'` does. Then `P` is fpqc local on the base. -/
+@[stacks 02KP "the fpqc case", sga "3 IV 6.4.1"]
 theorem isLocalAtTarget_fpqcPrecoverage_of_affineDescent
     (hdesc : ∀ {S S' T : Scheme.{u}} [IsAffine S] [IsAffine S'] (g : S' ⟶ S), Surjective g →
       Flat g → ∀ f : T ⟶ S, P (pullback.snd f g) → P f) :
@@ -310,14 +213,8 @@ theorem isLocalAtTarget_fpqcPrecoverage_of_affineDescent
   exact iff_of_fpqcZeroHypercover_of_affineDescent P ⊤ (fun g hs hf f _ ↦ hdesc g hs hf f) f
     trivial 𝒰
 
-/-- The derived stronger form of `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage_of_affineDescent`:
-a property which is Zariski local on the base, stable under flat base change, and which descends
-along *every* surjective flat quasi-compact morphism, is fpqc local on the base.
-
-Descent along all of `@Surjective ⊓ @Flat ⊓ @QuasiCompact` is more than Tag 02KP asks for, since
-that class contains morphisms of non-affine schemes; it is however the form that instance
-synthesis can supply, and it implies the tag's hypothesis because a surjective flat morphism of
-affine schemes is quasi-compact. -/
+/-- A property of morphisms of schemes that is Zariski local on the base, stable under flat base
+change, and descends along surjective flat quasi-compact morphisms is fpqc local on the base. -/
 theorem isLocalAtTarget_fpqcPrecoverage
     [P.DescendsAlong (@Surjective ⊓ @Flat ⊓ @QuasiCompact)] :
     P.IsLocalAtTarget Scheme.fpqcPrecoverage := by
@@ -327,9 +224,9 @@ theorem isLocalAtTarget_fpqcPrecoverage
     (Q := (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme.{u}))
     ⟨⟨hsurj, hflat⟩, inferInstance⟩ hp
 
-/-- **Stacks Project, Tag 02KQ.** Quasi-compact morphisms satisfy fpqc descent: if the base change
-of `g` along a surjective flat quasi-compact morphism is quasi-compact, then so is `g`. -/
-@[stacks 02KQ "the descent step", ega "IV 1.1.4" "special case"]
+/-- A morphism whose base change along a surjective flat quasi-compact morphism is quasi-compact is
+quasi-compact. See also [EGA, IV 1.1.4]. -/
+@[stacks 02KQ "the descent step"]
 instance quasiCompact_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.DescendsAlong (@QuasiCompact : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) := by
@@ -351,8 +248,7 @@ instance quasiCompact_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     exact hc.image (pullback.snd f g).continuous
   exact (quasiCompact_iff_compactSpace g).mpr hY
 
-/-- **Stacks Project, Tag 02KQ.** Quasi-compactness of a morphism of schemes is fpqc local on the
-base. -/
+/-- Being quasi-compact is fpqc local on the base. -/
 @[stacks 02KQ, sga "4 IV 8.5.5"]
 instance quasiCompact_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@QuasiCompact : MorphismProperty Scheme.{u})
@@ -362,8 +258,7 @@ instance quasiCompact_isLocalAtTarget_fpqc :
     (@QuasiCompact : MorphismProperty Scheme.{u})
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- **Stacks Project, Tag 02KV.** Surjectivity of a morphism of schemes is fpqc local on the
-base. -/
+/-- Being surjective is fpqc local on the base. -/
 @[stacks 02KV, sga "4 IV 8.5.5"]
 instance surjective_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@Surjective : MorphismProperty Scheme.{u})
@@ -372,7 +267,7 @@ instance surjective_isLocalAtTarget_fpqc :
     (@Surjective : MorphismProperty Scheme.{u})
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- **Stacks Project, Tag 02KX.** Being locally of finite type is fpqc local on the base. -/
+/-- Being locally of finite type is fpqc local on the base. -/
 @[stacks 02KX]
 instance locallyOfFiniteType_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@LocallyOfFiniteType : MorphismProperty Scheme.{u})
@@ -382,29 +277,40 @@ instance locallyOfFiniteType_isLocalAtTarget_fpqc :
     (@LocallyOfFiniteType : MorphismProperty Scheme.{u})
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- **Stacks Project, Tag 02KZ.** Being of finite type is fpqc local on the target for scheme
-morphisms. -/
+/-- Being of finite type is fpqc local on the base. -/
 @[stacks 02KZ]
 instance finiteType_isLocalAtTarget_fpqc :
     IsLocalAtTarget (@LocallyOfFiniteType ⊓ @QuasiCompact : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage :=
   .inf _ _
 
-/-- A morphism of affine schemes is a closed immersion precisely when the induced map on global
-sections is surjective. -/
+/-- A morphism of affine schemes is a closed immersion if and only if the map on global functions is
+surjective. -/
 private lemma isClosedImmersion_SpecMap_iff {R S : CommRingCat.{u}} (φ : R ⟶ S) :
     IsClosedImmersion (Spec.map φ) ↔ Function.Surjective φ.hom :=
   ⟨fun _ ↦ (RingHom.surjective_respectsIso.arrow_mk_iso_iff (arrowIsoΓSpecOfIsAffine φ)).mpr
       (IsClosedImmersion.isAffine_surjective_of_isAffine (f := Spec.map φ)).2,
     IsClosedImmersion.spec_of_surjective φ⟩
 
-/-- Closed immersions satisfy fpqc descent: if the base change of `g` along a surjective flat
-quasi-compact morphism is a closed immersion, then so is `g`. -/
-@[stacks 02L6 "the descent step",
-  ega "IV 2.7.1" "(xii)",
-  sga "1 VIII 5.5" "closed-immersion clause",
-  sga "3 IV 4.7" "partial",
-  sga "4 IV 8.5.5" "partial"]
+/-- A morphism whose base change along a surjective flat quasi-compact morphism is a closed
+immersion is affine: it is a closed embedding on points. -/
+private lemma isAffineHom_of_isClosedImmersion_pullback_fst {S S' Y : Scheme.{u}} (p : S' ⟶ S)
+    (g : Y ⟶ S) (hp : (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme.{u}) p)
+    [IsClosedImmersion (pullback.fst p g)] : IsAffineHom g := by
+  have _ : UniversallyClosed g :=
+    of_pullback_fst_of_descendsAlong (P := @UniversallyClosed)
+      (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hp inferInstance
+  have _ : UniversallyInjective g :=
+    of_pullback_fst_of_descendsAlong (P := @UniversallyInjective)
+      (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hp inferInstance
+  have h : Topology.IsClosedEmbedding g.base :=
+    .of_continuous_injective_isClosedMap g.continuous g.injective g.isClosedMap
+  exact isAffineHom_of_isInducing g h.isInducing h.isClosed_range
+
+/-- A morphism whose base change along a surjective flat quasi-compact morphism is a closed
+immersion is a closed immersion. See also [SGA, 3 IV 4.7], [SGA, 4 IV 8.5.5]. -/
+@[stacks 02L6 "the descent step", ega "IV 2.7.1" "(xii)",
+  sga "1 VIII 5.5" "closed-immersion clause"]
 instance isClosedImmersion_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.DescendsAlong (@IsClosedImmersion : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) := by
@@ -418,22 +324,9 @@ instance isClosedImmersion_descendsAlong_surjective_inf_flat_inf_quasiCompact :
   have _ : Surjective (Spec.map φ) := hs
   have _ : Flat (Spec.map φ) := hfl
   have _ : IsClosedImmersion (pullback.fst (Spec.map φ) g) := hfst
-  have hQ : (@Surjective ⊓ @Flat ⊓ @QuasiCompact : MorphismProperty Scheme.{u}) (Spec.map φ) :=
-    ⟨⟨hs, hfl⟩, inferInstance⟩
-  -- The base change is universally closed and universally injective, and both properties
-  -- descend, so `g` is a closed embedding on points, hence affine; in particular `Y` is affine.
-  have _ : UniversallyClosed g :=
-    of_pullback_fst_of_descendsAlong (P := @UniversallyClosed)
-      (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hQ inferInstance
-  have _ : UniversallyInjective g :=
-    of_pullback_fst_of_descendsAlong (P := @UniversallyInjective)
-      (Q := @Surjective ⊓ @Flat ⊓ @QuasiCompact) hQ inferInstance
-  have hce : Topology.IsClosedEmbedding g.base :=
-    .of_continuous_injective_isClosedMap g.continuous g.injective g.isClosedMap
-  have _ : IsAffineHom g := isAffineHom_of_isInducing g hce.isInducing hce.isClosed_range
+  have _ : IsAffineHom g :=
+    isAffineHom_of_isClosedImmersion_pullback_fst (Spec.map φ) g ⟨⟨hs, hfl⟩, inferInstance⟩
   have _ : IsAffine Y := isAffine_of_isAffineHom g
-  -- Hence we may assume `Y` is the spectrum of a ring and appeal to the descent of surjectivity
-  -- along faithfully flat ring maps.
   rw [← MorphismProperty.cancel_left_of_respectsIso (P := @IsClosedImmersion) Y.isoSpec.inv g]
   have heq : pullback.fst (Spec.map φ) (Y.isoSpec.inv ≫ g) =
       pullback.map _ _ _ _ (𝟙 _) Y.isoSpec.inv (𝟙 _) (by simp) (by simp) ≫
@@ -451,11 +344,8 @@ instance isClosedImmersion_descendsAlong_surjective_inf_flat_inf_quasiCompact :
   · rwa [← flat_and_surjective_SpecMap_iff, and_comm]
   · exact isClosedImmersion_SpecMap_iff f
 
-/-- **Stacks Project, Tag 02L6.** Being a closed immersion is fpqc local on the base. -/
-@[stacks 02L6,
-  ega "IV 2.7.1" "(xii)",
-  sga "3 VIB 12.1" "more general",
-  sga "3 VIII 1.7.3" "Closed immersion clause",
+/-- Being a closed immersion is fpqc local on the base. See also [SGA, 3 VIB 12.1]. -/
+@[stacks 02L6, ega "IV 2.7.1" "(xii)", sga "3 VIII 1.7.3" "Closed immersion clause",
   sga "4 IV 8.5.5"]
 instance isClosedImmersion_isLocalAtTarget_fpqc :
     (show MorphismProperty Scheme.{u} from @IsClosedImmersion).IsLocalAtTarget
@@ -464,10 +354,7 @@ instance isClosedImmersion_isLocalAtTarget_fpqc :
   have := IsClosedImmersion.isStableUnderBaseChange.{u}
   isLocalAtTarget_fpqcPrecoverage _
 
-/-- Having an open diagonal is fpqc local on the base.
-
-Being an open immersion is Zariski local on the target, stable under base change and satisfies
-fpqc descent, and all three properties pass to the diagonal, so the criterion applies. -/
+/-- Having an open diagonal is fpqc local on the base. -/
 instance diagonal_isOpenImmersion_isLocalAtTarget_fpqc :
     IsLocalAtTarget (MorphismProperty.diagonal @IsOpenImmersion : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage :=
@@ -477,5 +364,3 @@ instance diagonal_isOpenImmersion_isLocalAtTarget_fpqc :
   isLocalAtTarget_fpqcPrecoverage _
 
 end DCAG.Descent
-
-end

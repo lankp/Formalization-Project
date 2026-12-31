@@ -2,42 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/PointComparisonModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ZariskiReadingInvertibleQuotients
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModulePullbackUnitStepTwo
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSpellingBridge
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelativeProjPoint.PullRestrictionTranspose
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SheafOfDifferentialsComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompTransport
-public import Preliminaries.Categories.Adjunction.TransportEquivalence
-public import Preliminaries.Categories.Adjunction.UniqueComp
 
 /-!
-# The comparison of restricted algebras, degree by degree
+# The comparison of restricted graded algebras, degree by degree
 
-Let `τ : T' ⟶ T` be a morphism of test objects, `φ` the morphism of represented algebraic spaces it
-induces, `f` a scheme point of an algebraic space `X` at `T` and `𝒜` a graded `𝒪_X`-algebra.  In
-each degree the comparison `τ^*(f^*𝒜)_Zar ⟶ ((f ∘ τ)^*𝒜)_Zar` of the restricted algebras is the
-base-change map of the Zariski reading at `f^*𝒜_n` followed by the Zariski reading of the
-composition comparison `φ^* f^* ≅ (f ∘ φ)^*` of Stacks 03LU.
+Let `τ : T' ⟶ T` be a morphism of the big fppf category, `φ` the morphism of represented algebraic
+spaces it induces, `f` a point of an algebraic space `X` with values in `T` and `𝒜` a graded
+`𝒪_X`-algebra.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePullbackCompIso_eq_leftAdjointUniq`: the composition comparison
-  of Stacks 03LU is the comparison of left adjoints for the etale module adjunctions.
-* `AlgebraicGeometry.Space.gradedPullRestrictionApp_comp_rfl_eq`: the restriction map of
-  pulled-back graded algebras is, degreewise, the unit of `φ^* ⊣ φ_*` followed by the direct image
-  of the composition comparison.
-
-## Implementation notes
-
-The etale module adjunctions are written as
-`AlgebraicGeometry.RingedToposHom.pullbackAdjPushforwardModulesViaComparison` rather than through
-the abbreviation `AlgebraicGeometry.Space.etaleModuleAdjunction`: with the abbreviation in a
-statement the kernel check of the equations below exceeds its budget.
+* `AlgebraicGeometry.Space.modulePullbackCompIso_eq_leftAdjointUniq`: the comparison of Stacks 03LU
+  is the uniqueness of left adjoints for the étale module adjunctions.
+* `AlgebraicGeometry.Space.gradedPullRestrictionApp_comp_rfl_eq`: the restriction map of the inverse
+  images of `𝒜` is, in each degree, the unit of `φ^* ⊣ φ_*` followed by the direct image of this
+  comparison.
 -/
 
 @[expose] public noncomputable section
@@ -48,8 +34,8 @@ open DCAG.Sheaves.GradedAlgebraEssentiallySmall (gradedPull gradedPush gradedAdj
 
 universe u
 
-/-- Transporting the right adjoints of the three adjunctions of a comparison of left adjoints
-along equalities of functors does not change the comparison. -/
+/-- Transporting the right adjoints of the three adjunctions of a comparison of left adjoints along
+equalities of functors does not change the comparison. -/
 theorem CategoryTheory.Adjunction.leftAdjointUniq_comp_ofNatIsoRight_compIsoCongr
     {C₀ C₁ C₂ : Type*} [Category C₀] [Category C₁] [Category C₂]
     {L₁ : C₀ ⥤ C₁} {L₂ : C₁ ⥤ C₂} {L₃ : C₀ ⥤ C₂}
@@ -63,8 +49,8 @@ theorem CategoryTheory.Adjunction.leftAdjointUniq_comp_ofNatIsoRight_compIsoCong
   simp only [eqToIso_refl, Adjunction.ofNatIsoRight_refl, Functor.compIsoCongr_eq,
     Iso.refl_trans, Iso.trans_refl]
 
-/-- A morphism `L₁M ⟶ R₂(L₃M)` whose transpose along `L₁ ⊣ R₁` is the unit of `L₃ ⊣ R₃` read
-through `e : R₂ ⋙ R₁ ≅ R₃` is the transpose along `L₂ ⊣ R₂` of the comparison of left adjoints. -/
+/-- A morphism `L₁M ⟶ R₂(L₃M)` whose transpose along `L₁ ⊣ R₁` is the unit of `L₃ ⊣ R₃` read through
+`e : R₂ ⋙ R₁ ≅ R₃` is the transpose along `L₂ ⊣ R₂` of the comparison of left adjoints. -/
 theorem CategoryTheory.Adjunction.eq_unit_comp_map_leftAdjointUniq {C₀ C₁ C₂ : Type*}
     [Category C₀] [Category C₁] [Category C₂] {L₁ : C₀ ⥤ C₁} {L₂ : C₁ ⥤ C₂} {L₃ : C₀ ⥤ C₂}
     {R₁ : C₁ ⥤ C₀} {R₂ : C₂ ⥤ C₁} {R₃ : C₂ ⥤ C₀} (a₁ : L₁ ⊣ R₁) (a₂ : L₂ ⊣ R₂) (a₃ : L₃ ⊣ R₃)
@@ -89,7 +75,8 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {P P' X : AlgebraicSpaces B S hS}
 
-/-- The composition comparison of Stacks 03LU, spelled with the etale module adjunctions. -/
+/-- The isomorphism `(φ ≫ f)^* ≅ φ^* ∘ f^*` of Stacks 03LU is the comparison of two left adjoints of
+the direct image, for the étale module adjunctions. -/
 theorem modulePullbackCompIso_eq_leftAdjointUniq_etale (φ : P' ⟶ P) (f : P ⟶ X) :
     modulePullbackCompIso B S hS φ f =
       Adjunction.leftAdjointUniq (((etaleModuleAdjunction f).comp
@@ -103,8 +90,8 @@ theorem modulePullbackCompIso_eq_leftAdjointUniq_etale (φ : P' ⟶ P) (f : P �
   exact Adjunction.leftAdjointUniq_comp_ofNatIsoRight_compIsoCongr _ _ _ _ _ _ _
 
 /-- **The composition comparison of Stacks 03LU is the comparison of left adjoints for the etale
-module adjunctions**, the two right adjoints being compared by the comparison of direct images
-of the ringed topoi. -/
+module adjunctions**, the two right adjoints being compared by the comparison of direct images of
+the ringed topoi. -/
 theorem modulePullbackCompIso_eq_leftAdjointUniq (φ : P' ⟶ P) (f : P ⟶ X) :
     modulePullbackCompIso B S hS φ f =
       Adjunction.leftAdjointUniq
@@ -115,8 +102,8 @@ theorem modulePullbackCompIso_eq_leftAdjointUniq (φ : P' ⟶ P) (f : P ⟶ X) :
         (smallEtaleRingedToposHom B S hS (φ ≫ f)).pullbackAdjPushforwardModulesViaComparison :=
   modulePullbackCompIso_eq_leftAdjointUniq_etale φ f
 
-/-- The restriction map of pulled-back graded algebras, transposed back along the adjunction of
-`f`, is the unit of the composite followed by the comparison of direct images. -/
+/-- The restriction map of pulled-back graded algebras, transposed back along the adjunction of `f`,
+is the unit of the composite followed by the comparison of direct images. -/
 theorem unit_comp_map_gradedPullRestriction (φ : P' ⟶ P) (f : P ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) :
     (gradedAdj (X := smallEtaleRingedTopos B S hS P) (Y := smallEtaleRingedTopos B S hS X)
@@ -162,14 +149,14 @@ theorem unit_comp_map_gradedPullRestrictionApp (φ : P' ⟶ P) (f : P ⟶ X)
   (congrArg₂ (· ≫ ·) (viaComparison_unit_app_piece f A n)
       (pushforwardModules_map_gradedPullRestrictionApp φ f A n)).trans
     ((SheafOfModules.GradedAlgebra.categoryStruct_comp_app _ _ n).symm.trans
-      ((congrArg (fun k => SheafOfModules.GradedAlgebra.Hom.app k n)
+      ((congrArg (fun k ↦ SheafOfModules.GradedAlgebra.Hom.app k n)
         (unit_comp_map_gradedPullRestriction φ f A)).trans
         ((SheafOfModules.GradedAlgebra.categoryStruct_comp_app _ _ n).trans
           (congrArg₂ (· ≫ ·) (viaComparison_unit_app_piece (φ ≫ f) A n).symm
             (gradedAlgebraPushforwardCompIso_inv_app_app φ f _ n)))))
 
-/-- The restriction map of pulled-back graded algebras in degree `n`, through the comparison of
-left adjoints of the etale module adjunctions. -/
+/-- The restriction map of pulled-back graded algebras in degree `n`, through the comparison of left
+adjoints of the etale module adjunctions. -/
 theorem gradedPullRestrictionApp_comp_rfl_eq_leftAdjointUniq (φ : P' ⟶ P) (f : P ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ) :
     gradedPullRestrictionApp φ f (φ ≫ f) rfl A n =
@@ -194,8 +181,8 @@ theorem gradedPullRestrictionApp_comp_rfl_eq_leftAdjointUniq (φ : P' ⟶ P) (f 
     (unit_comp_map_gradedPullRestrictionApp φ f A n)
 
 /-- **The restriction map of pulled-back graded algebras is, in each degree, the transpose of the
-composition comparison of Stacks 03LU**: the degree-`n` component of `f^*𝒜 ⟶ φ_*((f ∘ φ)^*𝒜)` is
-the unit of `φ^* ⊣ φ_*` followed by `φ_*` of `φ^*f^*𝒜_n ≅ (f ∘ φ)^*𝒜_n`. -/
+composition comparison of Stacks 03LU**: the degree-`n` component of `f^*𝒜 ⟶ φ_*((f ∘ φ)^*𝒜)` is the
+unit of `φ^* ⊣ φ_*` followed by `φ_*` of `φ^*f^*𝒜_n ≅ (f ∘ φ)^*𝒜_n`. -/
 theorem gradedPullRestrictionApp_comp_rfl_eq (φ : P' ⟶ P) (f : P ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ) :
     gradedPullRestrictionApp φ f (φ ≫ f) rfl A n =
@@ -205,11 +192,11 @@ theorem gradedPullRestrictionApp_comp_rfl_eq (φ : P' ⟶ P) (f : P ⟶ X)
         (smallEtaleRingedToposHom B S hS φ).pushforwardModules.map
           ((modulePullbackCompIso B S hS φ f).hom.app (A.piece n)) :=
   (gradedPullRestrictionApp_comp_rfl_eq_leftAdjointUniq φ f A n).trans
-    (congrArg (fun c =>
+    (congrArg (fun c ↦
         (smallEtaleRingedToposHom B S hS φ).pullbackAdjPushforwardModulesViaComparison.unit.app
           ((smallEtaleRingedToposHom B S hS f).toRingedToposModulesHom.pullbackModules.obj
             (A.piece n)) ≫ (smallEtaleRingedToposHom B S hS φ).pushforwardModules.map c)
-      (congrArg (fun e => e.hom.app (A.piece n))
+      (congrArg (fun e ↦ e.hom.app (A.piece n))
         (modulePullbackCompIso_eq_leftAdjointUniq φ f)).symm)
 
 section ZariskiReading
@@ -221,8 +208,8 @@ variable {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
   (L : Modules.{u, u} B S hS (yoneda.obj T') (isAlgebraicSpace_yoneda B S hS T'))
   (c : (modulePullback B S hS (representedSpaceMap B S hS τ)).obj N ⟶ L)
 
-/-- The base-change map of the Zariski reading followed by the Zariski reading of a morphism, as
-a transpose along `τ^* ⊣ τ_*`. -/
+/-- The base change map of the Zariski restriction followed by the Zariski restriction of a
+morphism, as a transpose along `τ^* ⊣ τ_*`. -/
 theorem zariskiReadingPullbackHom_app_comp_eq_homEquiv_symm :
     (zariskiReadingPullbackHom τ).app N ≫ (zariskiReadingFunctor T').map c =
       ((DCAG.RingedSpace.pullbackAdjunction
@@ -273,8 +260,8 @@ theorem zariskiDirectImageNatTrans_comp_map :
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ (zariskiDirectImageNatTrans τ).app L)
         ((SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).map_comp _ _).symm)))
 
-/-- The base-change map of the Zariski reading followed by the Zariski reading of a morphism out of
-the inverse image, transposed along `τ^* ⊣ τ_*`. -/
+/-- The base change map of the Zariski restriction followed by the Zariski restriction of a morphism
+out of the inverse image, as a transpose along `τ^* ⊣ τ_*`. -/
 theorem zariskiReadingPullbackHom_app_comp :
     (zariskiReadingPullbackHom τ).app N ≫ (zariskiReadingFunctor T').map c =
       ((DCAG.RingedSpace.pullbackAdjunction
@@ -347,7 +334,8 @@ theorem pointComparison_app_eq_homEquiv_symm :
                   (smallEtaleRingedToposHom B S hS
                       (representedSpaceMap B S hS τ ≫ pointHom f))).obj A).piece n)) := rfl
 
-/-- The transpose of a restriction map, with its objects written as inverse images of modules. -/
+/-- The transpose of a restriction map of graded algebras, in terms of the inverse images of
+modules. -/
 theorem homEquiv_symm_gradedPullRestrictionApp_modulePullback (g : yonedaSpace B S hS T ⟶ X)
     (g' : yonedaSpace B S hS T' ⟶ X) (h : representedSpaceMap B S hS τ ≫ g = g') :
       ((DCAG.RingedSpace.pullbackAdjunction
@@ -376,8 +364,8 @@ theorem homEquiv_symm_gradedPullRestrictionApp_modulePullback (g : yonedaSpace B
           (zariskiDirectImageNatTrans τ).app ((modulePullback B S hS g').obj (A.piece n))) :=
   rfl
 
-/-- The comparison of restricted algebras in degree `n`, as a transpose along `τ^* ⊣ τ_*`, with
-its objects written as inverse images of modules. -/
+/-- The comparison of restricted algebras in degree `n`, as a transpose along `τ^* ⊣ τ_*`, in terms
+of the inverse images of modules. -/
 theorem pointComparison_app_eq_homEquiv_symm_modulePullback :
     (pointComparison A τ f (yoneda.map τ ≫ f) rfl).app n =
       ((DCAG.RingedSpace.pullbackAdjunction
@@ -396,7 +384,8 @@ theorem pointComparison_app_eq_homEquiv_symm_modulePullback :
     (homEquiv_symm_gradedPullRestrictionApp_modulePullback A τ n (pointHom f)
       (representedSpaceMap B S hS τ ≫ pointHom f) rfl)
 
-/-- The transpose of the restriction map, rewritten through the composition comparison. -/
+/-- The transpose of the restriction map in degree `n` in terms of the comparison of inverse images
+along a composite. -/
 theorem homEquiv_symm_pointGradedPullRestrictionApp :
     ((DCAG.RingedSpace.pullbackAdjunction
         (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))).homEquiv
@@ -431,8 +420,8 @@ theorem homEquiv_symm_pointGradedPullRestrictionApp :
           (representedSpaceMap B S hS τ ≫ pointHom f)).obj (A.piece n))
               (pointGradedPullRestrictionApp_eq A τ f n)
 
-/-- The base-change map of the Zariski reading followed by the Zariski reading of the composition
-comparison, as a transpose along `τ^* ⊣ τ_*`. -/
+/-- The base change map of the Zariski restriction followed by the Zariski restriction of the
+comparison of inverse images along a composite, as a transpose along `τ^* ⊣ τ_*`. -/
 theorem zariskiReadingPullbackHom_app_comp_modulePullbackCompIso :
     (zariskiReadingPullbackHom τ).app ((modulePullback B S hS (pointHom f)).obj (A.piece n)) ≫
         (zariskiReadingFunctor T').map
@@ -458,8 +447,8 @@ theorem zariskiReadingPullbackHom_app_comp_modulePullbackCompIso :
       ((modulePullbackCompIso B S hS (representedSpaceMap B S hS τ) (pointHom f)).hom.app
           (A.piece n))
 
-/-- The comparison of restricted algebras in degree `n`, with its source written as an inverse
-image of modules. -/
+/-- The comparison of restricted algebras in degree `n`, in terms of the base change map of the
+Zariski restriction and of the inverse images of modules. -/
 theorem pointComparison_app_eq_zariskiReadingPullbackHom_modulePullback :
     (pointComparison A τ f (yoneda.map τ ≫ f) rfl).app n =
       (zariskiReadingPullbackHom τ).app ((modulePullback B S hS (pointHom f)).obj (A.piece n)) ≫
@@ -473,5 +462,3 @@ theorem pointComparison_app_eq_zariskiReadingPullbackHom_modulePullback :
 end PointComparison
 
 end AlgebraicGeometry.Space
-
-end

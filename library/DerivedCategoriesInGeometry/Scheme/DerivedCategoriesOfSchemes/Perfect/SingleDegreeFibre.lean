@@ -2,53 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/SingleDegreeFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.ElementarySplitting
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.TrivialSummands
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.LocalRing
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.HomEquations
-public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative.PrincipalNeighbourhood
+public import Mathlib
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.ReductionModNonzerodivisor
+public import Preliminaries.CommutativeAlgebra.Homology.FiniteFreeComplex.TrivialIsoOfExact
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.MapHomologyIso
+public import Preliminaries.MoreOnAlgebra.LiftAcyclicComplex
+public import Preliminaries.MoreOnAlgebra.Perfect.MinimalRepresentative
+public import Preliminaries.MoreOnAlgebra.Projective.Nakayama
+public import Preliminaries.MoreOnAlgebra.Projective.StablyFreeLift
 
 /-!
 # Perfect complexes whose derived fibre is concentrated in one degree
 
-Let `R` be a commutative ring, `p` a prime of `R` and `K` a perfect object of `D(R)`. If the
-derived fibre `K ⊗ᴸ_R κ(p)` has no cohomology outside a single degree `i`, then on a principal
-neighbourhood of `p` the object `K` *is* a finite free module placed in degree `i`, of rank the
-one surviving fibre dimension.
-
-This is the local input to [stacks 0BDK], the openness of the locus where a perfect complex on a
-scheme is a finite locally free module in a prescribed degree and of a prescribed rank: it is the
-statement that supplies, around each point of that locus, a neighbourhood on which the complex has
-the asserted shape.
+Let `R` be a commutative ring, `p` a prime of `R` and `K` a perfect object of `D(R)`. If the derived
+fibre `K ⊗ᴸ_R κ(p)` has no cohomology outside the degree `i`, then on a principal neighbourhood of
+`p` the object `K` is a finite free module placed in the degree `i`, whose rank is the dimension of
+the fibre in this degree. This is the local step of [Stacks, Tag 0BDK].
 
 ## Main results
 
 * `DCAG.Perfect.exists_away_iso_singleFunctor_free_of_fibre_concentrated`: the principal
   neighbourhood and the identification of `K` on it with a finite free module in degree `i`.
-
-## Implementation notes
-
-The neighbourhood and the representative both come from
-`DCAG.Perfect.exists_away_bounded_free_complex_representing` ([stacks 0BCD]), which
-produces over some `R_f` a strictly bounded complex whose term in degree `j` is free of rank the
-`j`-th fibre dimension at `p`. Under the concentration hypothesis every rank other than the `i`-th
-is zero, so every term other than the `i`-th is a zero module and the complex is concentrated in
-degree `i`; `CochainComplex.exists_iso_single` then identifies it with its own degree-`i` term
-placed in degree `i`, and that term is free of the remaining rank. No separate appeal to the
-derived-category single-degree criterion of
-`Preliminaries.DerivedCategories.DerivedCategory.SingleDegree` is needed, because the vanishing is
-already visible on the complex rather than only on its homology.
-
-The openness of the rank locus is not new mathematics here: `Module.rankAtStalk` is locally
-constant on a finite projective module by `Module.isLocallyConstant_rankAtStalk`, and
-`Module.rankAtStalk_eq` identifies it with the fibre dimension. What is recorded is the composite,
-in the fibre-dimension form in which the tag states it, since that is the form in which the degree
-and rank loci of a perfect complex are described.
 
 ## References
 
@@ -74,11 +54,9 @@ public abbrev derivedFibreHomology {R : Type u} [CommRing R] (p : Ideal R) [p.Is
     ((totalDerivedExtensionScalars.{u, u, v} (algebraMap R p.ResidueField)).functor.obj K)
 
 /-- Let `R` be a commutative ring, `p` a prime of `R`, `K` a perfect object of `D(R)` and `i` an
-integer. If the derived fibre `K ⊗ᴸ_R κ(p)` has vanishing cohomology in every degree other than
-`i`, then there is an `f ∈ R` outside `p` such that `K ⊗ᴸ_R R_f` is isomorphic in `D(R_f)` to the
-free `R_f`-module of rank `dim_{κ(p)} Hⁱ(K ⊗ᴸ_R κ(p))` placed in degree `i`.
-
-This is the local structure statement underlying [stacks 0BDK]. -/
+integer. If `Hʲ(K ⊗ᴸ_R κ(p))` has dimension zero over `κ(p)` for every `j ≠ i`, then there is an
+`f ∈ R` outside `p` such that `K ⊗ᴸ_R R_f` is isomorphic in `D(R_f)` to the free `R_f`-module of
+rank `dim_{κ(p)} Hⁱ(K ⊗ᴸ_R κ(p))` placed in degree `i`. -/
 public theorem exists_away_iso_singleFunctor_free_of_fibre_concentrated
     {R : Type u} [CommRing R] (p : Ideal R) [p.IsPrime]
     (K : DerivedCategory (ModuleCat.{max v u} R)) (hK : IsPerfect K) (i : ℤ)
@@ -101,9 +79,9 @@ public theorem exists_away_iso_singleFunctor_free_of_fibre_concentrated
     rw [hvanish j hj]
     exact ModuleCat.isZero_of_subsingleton _
   have : P.IsStrictlyGE i :=
-    (CochainComplex.isStrictlyGE_iff P i).2 fun j hj => hzero j (by omega)
+    (CochainComplex.isStrictlyGE_iff P i).2 fun j hj ↦ hzero j (by lia)
   have : P.IsStrictlyLE i :=
-    (CochainComplex.isStrictlyLE_iff P i).2 fun j hj => hzero j (by omega)
+    (CochainComplex.isStrictlyLE_iff P i).2 fun j hj ↦ hzero j (by lia)
   obtain ⟨M, ⟨e⟩⟩ := P.exists_iso_single i
   have eMX : M ≅ P.X i :=
     (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) i M).symm ≪≫
@@ -115,5 +93,3 @@ public theorem exists_away_iso_singleFunctor_free_of_fibre_concentrated
       i).app _).symm⟩
 
 end DCAG.Perfect
-
-end

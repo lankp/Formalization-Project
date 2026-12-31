@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/QuasiCoherentDirectSumsLocallySmall.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings, proofs.
 -/
 module
 
@@ -12,92 +13,33 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Unif
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# `Rf_*` commutes with arbitrary direct sums on `D_QCoh`, at the locally small model
+# `Rf_*` commutes with direct sums on `D_QCoh`
 
-Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes. The derived direct
-image `Rf_* : D_QCoh(𝒪_X) ⟶ D_QCoh(𝒪_S)` commutes with direct sums indexed by an arbitrary type
-of the scheme universe. This is [Stacks, Tag 08DZ], and
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/QuasiCoherentDirectSums.lean`
-proves it
-at `CategoryTheory.HasDerivedCategory.standard`. This file proves it at the locally small model
-`AlgebraicGeometry.Scheme.Modules.hasDerivedCategory`.
-
-The model matters, and not for bookkeeping: [Stacks, Tag 0A8G] asks for direct sums indexed by
-the *morphism universe* of the category, and only at the locally small model is that universe the
-`u` indexing the direct sums of `𝒪_X`-modules. At `standard` the morphisms live in
-`Type (u + 1)` and the hypothesis `HasCoproducts.{u + 1}` is false rather than unavailable, so
-the standard-model form of Tag 08DZ cannot discharge the hypothesis of
-`DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward`, which is
-[Stacks, Tag 0A9E]. The locally small form below does.
-
-The single thing that pinned the argument to `standard` was [Stacks, Tag 08D5] part (2) in the
-form used over a quasi-compact open of the target. That is now
-`DCAG.Duality.exists_isLE_derivedPushforwardPullback_obj_locallySmall`, and everything else the
-argument uses is already stated at a free `HasDerivedCategory` binder: the dévissage of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/BoundedDirectSums.lean`, the
-cohomological-bound lemmas for direct sums of
-`library/Preliminaries/DerivedCategories/Duality/CompactGeneration/HomologyDirectSums.lean`, the
-triangle-cutting lemmas of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/QuasiCoherentDirectSums.lean`
-itself,
-and the direct sums in `D_QCoh` of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/DirectSums.lean`, which are
-already at
-the locally small model.
+Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of schemes.  The derived direct
+image `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)` commutes with direct sums indexed by types of the universe
+of the schemes ([Stacks, Tag 08DZ]).  The derived categories are the locally small ones, whose
+morphisms lie in this universe, so that Brown representability applies: `Rf_*` has a right adjoint
+if `D_QCoh(𝒪_X)` is compactly generated.
 
 ## Main results
 
-Names are relative to the namespace `DCAG.Duality.DerivedPushforward`.
+The names are in the namespace `DCAG.Duality.DerivedPushforward`.
 
-* `LocallySmall.isIso_sigmaComparison_of_isQuasicoherent`: the comparison
-  `⨁ᵢ Rf_*(Eᵢ) ⟶ Rf_*(⨁ᵢ Eᵢ)` is invertible for a family of objects of `D(𝒪_X)` with
+* `LocallySmall.isIso_sigmaComparison_of_isQuasicoherent`: the
+  morphism `⨁ᵢ Rf_*(Eᵢ) ⟶ Rf_*(⨁ᵢ Eᵢ)` is invertible for objects `Eᵢ` of `D(𝒪_X)` with
   quasi-coherent cohomology.
-* `LocallySmall.preservesColimitsOfShape_discrete_quasiCoherentDerivedPushforward`:
-  **[Stacks, Tag 08DZ]** at the locally small model, with the quasi-coherence of the cohomology
-  of `Rf_*E` as a hypothesis.
-* `LocallySmall.preservesColimitsOfShape_discrete_qcqsRestrictedDerivedPushforward`: the same
-  for the canonical restricted functor of `qcqsRestrictedDerivedPushforward`, the hypothesis
-  discharged by [Stacks, Tag 08D5] part (1).
-* `isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_isCompactlyGenerated` and
-  `exists_isTriangulated_rightAdjoint_qcqsRestrictedDerivedPushforward_of_isCompactlyGenerated`:
-  the argument of [Stacks, Tag 0A9E] with compact generation of `D_QCoh(𝒪_X)` as its only
-  hypothesis; the tag itself is `isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs`.
-
-## Implementation notes
-
-The argument is the one of the standard-model file, transcribed with the model changed; see the
-module documentation there for the mathematics. Three statements of that file are not usable here
-because they are stated with the model resolved at definition time rather than as a binder —
-`derivedPullbackOpen`, `preservesColimitsOfShape_discrete_derivedPullbackOpen` and
-`isGE_derivedPullbackOpen_obj` — so they are restated below with
-`(Scheme.Modules.pullback j).mapDerivedCategory` written out. The triangle-cutting lemmas of the
-same file *are* usable, being stated for an arbitrary abelian category with an arbitrary
-`HasDerivedCategory` instance.
-
-**No `attribute [local instance] HasDerivedCategory.standard`.** The standard model is never a
-global instance, so every `DerivedCategory Z.Modules` below resolves to the locally small
-instance, uniquely.
-
-**Compact generation.** The two statements below take compact generation of `D_QCoh(𝒪_X)`,
-`CategoryTheory.Pretriangulated.IsCompactlyGenerated`, as a hypothesis: it is proved for every
-quasi-compact quasi-separated scheme in
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/QcqsCompactGeneration.lean`,
-which
-imports this file, and [Stacks, Tag 0A9E] with no hypothesis is stated there.
+* `preservesColimitsOfShape_discrete_qcqsRestrictedDerivedPushforward`:
+  `Rf_*` commutes with direct sums on `D_QCoh`.
+* `isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_isCompactlyGenerated`:
+  `Rf_*` has a right adjoint on `D_QCoh` if `D_QCoh(𝒪_X)` is compactly generated.
 
 ## References
 
 * [Stacks Project, Tag 08DZ](https://stacks.math.columbia.edu/tag/08DZ)
-* [Stacks Project, Tag 08D5](https://stacks.math.columbia.edu/tag/08D5)
-* [Stacks Project, Tag 08DT](https://stacks.math.columbia.edu/tag/08DT)
-* [Stacks Project, Tag 0A8G](https://stacks.math.columbia.edu/tag/0A8G)
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
-* [Stacks Project, Tag 09IS](https://stacks.math.columbia.edu/tag/09IS)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of derived categories, which are not global instances.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -111,7 +53,7 @@ namespace DCAG.Duality.DerivedPushforward.LocallySmall
 
 attribute [local instance] AlgebraicGeometry.pullback_preservesFiniteLimits_of_isOpenImmersion
 
-/-- The comparison morphism of a composite is invertible when those of both factors are. -/
+/-- The comparison morphism of a composite is invertible if those of both factors are. -/
 private theorem isIso_sigmaComparison_comp_of_isIso {C D E : Type*} [Category* C] [Category* D]
     [Category* E] {J : Type*} (R : C ⥤ D) (S : D ⥤ E) (X : J → C) [HasCoproduct X]
     [HasCoproduct fun j ↦ R.obj (X j)] [HasCoproduct fun j ↦ S.obj (R.obj (X j))]
@@ -126,9 +68,7 @@ section Pullback
 
 variable {S V : Scheme.{u}} (j : V ⟶ S) [IsOpenImmersion j]
 
-/-- Pullback along an open immersion of the target preserves direct sums, at the locally small
-model: pullback does, being a left adjoint, hence so does its action on cochain complexes, and the
-localization functor is essentially surjective and preserves direct sums. -/
+/-- Pullback along an open immersion preserves direct sums in the derived categories. -/
 theorem preservesColimitsOfShape_discrete_derivedPullbackOpen (α : Type u) :
     PreservesColimitsOfShape (Discrete α) ((Scheme.Modules.pullback j).mapDerivedCategory) := by
   have h₁ : PreservesColimitsOfShape (Discrete α)
@@ -144,11 +84,10 @@ theorem preservesColimitsOfShape_discrete_derivedPullbackOpen (α : Type u) :
       (Scheme.Modules.pullback j).mapDerivedCategoryFactors).2 h₃
   have h₅ : PreservesColimitsOfShape (Discrete α) (DerivedCategory.Q (C := S.Modules)) :=
     DCAG.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts S.Modules α
-  exact preservesColimitsOfShape_discrete_of_essSurj_comp
+  exact CategoryTheory.Limits.preservesColimitsOfShape_discrete_of_essSurj_comp
     DerivedCategory.Q (Scheme.Modules.pullback j).mapDerivedCategory α
 
-/-- Pullback along an open immersion of the target preserves lower cohomological bounds, at the
-locally small model: it is exact, so it commutes with the cohomology functors. -/
+/-- Pullback along an open immersion preserves lower cohomological bounds. -/
 theorem isGE_derivedPullbackOpen_obj (E : DerivedCategory S.Modules) (n : ℤ) (hE : E.IsGE n) :
     (((Scheme.Modules.pullback j).mapDerivedCategory).obj E).IsGE n := by
   rw [DerivedCategory.isGE_iff]
@@ -158,8 +97,7 @@ theorem isGE_derivedPullbackOpen_obj (E : DerivedCategory S.Modules) (n : ℤ) (
     ((DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso
       (Scheme.Modules.pullback j) i).app E)
 
-/-- The comparison morphism of pullback along an open immersion is invertible, at the locally
-small model. -/
+/-- The comparison morphism for direct sums of pullback along an open immersion is invertible. -/
 private theorem isIso_sigmaComparison_pullbackOpen {α : Type u}
     (F : α → DerivedCategory S.Modules) :
     IsIso (sigmaComparison ((Scheme.Modules.pullback j).mapDerivedCategory) F) :=
@@ -174,13 +112,11 @@ section Local
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {V : Scheme.{u}} (j : V ⟶ S) [IsOpenImmersion j]
 
-/-- The derived direct image along `f`, followed by pullback to an open `V ⊆ S`, at the locally
-small model. -/
+/-- The derived direct image along `f`, followed by pullback to an open `V ⊆ S`. -/
 abbrev derivedPushforwardRestrict : DerivedCategory X.Modules ⥤ DerivedCategory V.Modules :=
   DCAG.Duality.derivedPushforward f ⋙ (Scheme.Modules.pullback j).mapDerivedCategory
 
-/-- `Rf_*` followed by pullback to an open of the target preserves lower cohomological bounds:
-`Rf_*` moves cohomology to the right and pullback along an open immersion is exact. -/
+/-- `Rf_*` followed by pullback to an open of the target preserves lower cohomological bounds. -/
 theorem isGE_derivedPushforwardRestrict_obj (E : DerivedCategory X.Modules) (n : ℤ)
     (hE : E.IsGE n) : ((derivedPushforwardRestrict f j).obj E).IsGE n := by
   have := hE
@@ -191,9 +127,8 @@ end Local
 
 /-! ### Quasi-coherence of a direct sum -/
 
-/-- The cohomology sheaves of a direct sum of objects with quasi-coherent cohomology are
-quasi-coherent: cohomology commutes with direct sums, and quasi-coherent modules are closed
-under them. -/
+/-- A direct sum of objects of `D(𝒪_X)` with quasi-coherent cohomology has quasi-coherent
+cohomology. -/
 theorem isQuasicoherent_homology_sigmaObj {X : Scheme.{u}} {α : Type u}
     (E : α → DerivedCategory X.Modules)
     (hqc : ∀ k (i : ℤ), ((DerivedCategory.homologyFunctor X.Modules i).obj (E k)).IsQuasicoherent)
@@ -205,20 +140,37 @@ theorem isQuasicoherent_homology_sigmaObj {X : Scheme.{u}} {α : Type u}
     (PreservesCoproduct.iso (DerivedCategory.homologyFunctor X.Modules i) E).symm ?_
   exact DCAG.Duality.DerivedPushforward.isQuasicoherent_sigmaObj X _ fun k ↦ hqc k i
 
-/-! ### The two cuts, and the statement over an affine open of the target -/
+/-! ### The direct image followed by pullback to an open of the target -/
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) [AlgebraicGeometry.QuasiCompact f]
   [AlgebraicGeometry.QuasiSeparated f]
 
 section Open
+
 variable {V : Scheme.{u}} (j : V ⟶ S) [IsOpenImmersion j]
 
-/-- **The upper cut.** For a family lying in degrees `≥ a`, the direct-sum comparison morphism
-of `Rf_*` followed by pullback to a quasi-compact open of the target is invertible in every
-degree `q`: the triangle `τ_{≤ q}E ⟶ E ⟶ τ_{> q}E` has its third vertex carried into degrees
-`≥ q + 1`, which `H^q` and `H^{q-1}` do not see, and its first vertex lies in the window
-`[a, q]`, where the dévissage of
-`DCAG.Duality.DerivedPushforward.isIso_sigmaComparison_of_isGE_isLE` applies. -/
+/-- For a family in degrees `≥ a`, the comparison morphism for direct sums of `Rf_*` followed by
+pullback to an open of the target is invertible on the truncations `τ_{≤ q}`. -/
+private theorem isIso_sigmaComparison_truncLE_of_isGE {α : Type u}
+    (Z : α → DerivedCategory X.Modules) (a : ℤ) (hge : ∀ k, (Z k).IsGE a) (q : ℤ) :
+    IsIso (sigmaComparison (derivedPushforwardRestrict f j)
+      fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k)) := by
+  have : IsIso (sigmaComparison (DCAG.Duality.derivedPushforward f)
+      (fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k))) := by
+    refine DCAG.Duality.DerivedPushforward.isIso_sigmaComparison_of_isGE_isLE
+      f a q _ (fun k ↦ ?_) (fun _ ↦ ?_)
+    · have := hge k
+      infer_instance
+    · infer_instance
+  have := isIso_sigmaComparison_pullbackOpen j
+    (fun k ↦ (DCAG.Duality.derivedPushforward f).obj
+      ((DerivedCategory.TStructure.t.truncLE q).obj (Z k)))
+  exact isIso_sigmaComparison_comp_of_isIso (DCAG.Duality.derivedPushforward f)
+    ((Scheme.Modules.pullback j).mapDerivedCategory)
+    (fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k))
+
+/-- For a family of objects in degrees `≥ a`, the comparison morphism for direct sums of `Rf_*`
+followed by pullback to an open of the target is invertible on every cohomology sheaf. -/
 theorem isIso_homologyMap_sigmaComparison_of_isGE {α : Type u}
     (Z : α → DerivedCategory X.Modules) (a : ℤ)
     (hge : ∀ k, (Z k).IsGE a) (q : ℤ) :
@@ -239,20 +191,7 @@ theorem isIso_homologyMap_sigmaComparison_of_isGE {α : Type u}
   have hbase : IsIso ((DerivedCategory.homologyFunctor V.Modules q).map
       (sigmaComparison (derivedPushforwardRestrict f j)
         fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k))) := by
-    have hb : IsIso (sigmaComparison (DCAG.Duality.derivedPushforward f)
-        (fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k))) := by
-      refine DCAG.Duality.DerivedPushforward.isIso_sigmaComparison_of_isGE_isLE
-        f a q _ (fun k ↦ ?_) (fun _ ↦ ?_)
-      · have := hge k
-        infer_instance
-      · infer_instance
-    have := hb
-    have := isIso_sigmaComparison_pullbackOpen j
-      (fun k ↦ (DCAG.Duality.derivedPushforward f).obj
-        ((DerivedCategory.TStructure.t.truncLE q).obj (Z k)))
-    have := isIso_sigmaComparison_comp_of_isIso (DCAG.Duality.derivedPushforward f)
-      ((Scheme.Modules.pullback j).mapDerivedCategory)
-      (fun k ↦ (DerivedCategory.TStructure.t.truncLE q).obj (Z k))
+    have := isIso_sigmaComparison_truncLE_of_isGE f j Z a hge q
     infer_instance
   exact DCAG.Duality.DerivedPushforward.isIso_homologyMap_sigmaComparison_of_isIso_obj₁
     (derivedPushforwardRestrict f j)
@@ -261,21 +200,16 @@ theorem isIso_homologyMap_sigmaComparison_of_isGE {α : Type u}
       ((DerivedCategory.TStructure.t.truncGTπ q).app (Z k))
       ((DerivedCategory.TStructure.t.truncGTδLE q).app (Z k)))
     (fun k ↦ DerivedCategory.TStructure.t.triangleLEGT_distinguished q (Z k)) q
-    (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ q fun k ↦ hvan k q (by omega))
+    (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ q fun k ↦ hvan k q (by lia))
     (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ (q - 1)
-      fun k ↦ hvan k (q - 1) (by omega))
-    (hsum q (by omega)) (hsum (q - 1) (by omega)) hbase
+      fun k ↦ hvan k (q - 1) (by lia))
+    (hsum q (by lia)) (hsum (q - 1) (by lia)) hbase
 
 variable [CompactSpace V]
 
-/-- **The two cuts together.** For a family of objects of `D(𝒪_X)` with quasi-coherent
-cohomology, the direct-sum comparison morphism of `Rf_*` followed by pullback to a quasi-compact
-open of the target is invertible in every degree `q`. The triangle
-`τ_{≤ q - N}E ⟶ E ⟶ τ_{> q - N}E`, with `N` the bound of [Stacks, Tag 08D5] part (2), has its
-first vertex carried into degrees `≤ q - 1`, which `H^q` and `H^{q+1}` do not see, and its third
-vertex lies in degrees `≥ q - N + 1`, where
-`DCAG.Duality.DerivedPushforward.LocallySmall.isIso_homologyMap_sigmaComparison_of_isGE`
-applies. -/
+/-- For a family of objects of `D(𝒪_X)` with quasi-coherent cohomology, the comparison morphism
+for direct sums of `Rf_*` followed by pullback to a quasi-compact open of the target is invertible
+on every cohomology sheaf. -/
 theorem isIso_homologyMap_sigmaComparison_pullback {α : Type u}
     (E : α → DerivedCategory X.Modules)
     (hqc : ∀ (k : α) (i : ℤ),
@@ -290,12 +224,12 @@ theorem isIso_homologyMap_sigmaComparison_pullback {α : Type u}
       IsZero ((DerivedCategory.homologyFunctor V.Modules m).obj
         ((derivedPushforwardRestrict f j).obj
           ((DerivedCategory.TStructure.t.truncLE (q - N)).obj (E k)))) := fun k m hm ↦
-    DerivedCategory.isZero_of_isLE _ (q - N + N - 1) m (by omega)
+    DerivedCategory.isZero_of_isLE _ (q - N + N - 1) m (by lia)
       (hX := hN _ (q - N) (hqcW k) inferInstance)
   have hsum : ∀ m : ℤ, q - 1 < m → IsZero ((DerivedCategory.homologyFunctor V.Modules m).obj
       ((derivedPushforwardRestrict f j).obj
         (∐ fun k ↦ (DerivedCategory.TStructure.t.truncLE (q - N)).obj (E k)))) := fun m hm ↦
-    DerivedCategory.isZero_of_isLE _ (q - N + N - 1) m (by omega)
+    DerivedCategory.isZero_of_isLE _ (q - N + N - 1) m (by lia)
       (hX := hN _ (q - N) (fun i ↦ isQuasicoherent_homology_sigmaObj _ hqcW i)
         (DCAG.Duality.isLE_sigmaObj X.Modules _ (q - N) fun _ ↦ inferInstance))
   exact DCAG.Duality.DerivedPushforward.isIso_homologyMap_sigmaComparison_of_isIso_obj₃
@@ -305,26 +239,20 @@ theorem isIso_homologyMap_sigmaComparison_pullback {α : Type u}
       ((DerivedCategory.TStructure.t.truncGTπ (q - N)).app (E k))
       ((DerivedCategory.TStructure.t.truncGTδLE (q - N)).app (E k)))
     (fun k ↦ DerivedCategory.TStructure.t.triangleLEGT_distinguished (q - N) (E k)) q
-    (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ q fun k ↦ hvan k q (by omega))
+    (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ q fun k ↦ hvan k q (by lia))
     (DCAG.Duality.isZero_homologyFunctor_sigmaObj V.Modules _ (q + 1)
-      fun k ↦ hvan k (q + 1) (by omega))
-    (hsum q (by omega)) (hsum (q + 1) (by omega))
+      fun k ↦ hvan k (q + 1) (by lia))
+    (hsum q (by lia)) (hsum (q + 1) (by lia))
     (isIso_homologyMap_sigmaComparison_of_isGE f j
       (fun k ↦ (DerivedCategory.TStructure.t.truncGT (q - N)).obj (E k)) (q - N + 1)
       (fun _ ↦ inferInstance) q)
 
 end Open
 
-/-- **`Rf_*` commutes with arbitrary direct sums of objects with quasi-coherent cohomology**, at
-the locally small model. Let `f : X ⟶ S` be a quasi-compact and quasi-separated morphism of
-schemes and let `E` be a family of objects of `D(𝒪_X)` with quasi-coherent cohomology sheaves,
-indexed by a type of the scheme universe. Then the canonical morphism
-`⨁ₖ Rf_*(Eₖ) ⟶ Rf_*(⨁ₖ Eₖ)` is an isomorphism.
-
-Invertibility is tested on each cohomology sheaf and is local on `S`, so it is enough to check
-it after restriction to each affine open `U ⊆ S`; restriction is isomorphic to pullback, pullback
-commutes with the cohomology functors, and over an affine open the statement is
-`DCAG.Duality.DerivedPushforward.LocallySmall.isIso_homologyMap_sigmaComparison_pullback`. -/
+/-- **`Rf_*` commutes with direct sums of objects with quasi-coherent cohomology.**  Let
+`f : X ⟶ S` be quasi-compact and quasi-separated and `E` a family of objects of `D(𝒪_X)` with
+quasi-coherent cohomology.  The canonical morphism `⨁ₖ Rf_*(Eₖ) ⟶ Rf_*(⨁ₖ Eₖ)` is an
+isomorphism. -/
 theorem isIso_sigmaComparison_of_isQuasicoherent {α : Type u}
     (E : α → DerivedCategory X.Modules)
     (hqc : ∀ (k : α) (i : ℤ),
@@ -332,7 +260,7 @@ theorem isIso_sigmaComparison_of_isQuasicoherent {α : Type u}
     IsIso (sigmaComparison (DCAG.Duality.derivedPushforward f) E) := by
   rw [DerivedCategory.isIso_iff]
   intro q
-  refine DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict _
+  refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_restrict _
     (fun U : S.affineOpens ↦ (U : S.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top S))
     fun U ↦ ?_
   have hA : IsAffine (U : S.Opens).toScheme := U.2
@@ -356,18 +284,10 @@ theorem isIso_sigmaComparison_of_isQuasicoherent {α : Type u}
   exact (NatIso.isIso_map_iff
     (Scheme.Modules.restrictFunctorIsoPullback (U : S.Opens).ι) _).2 hpb
 
-/-! ### [Stacks, Tag 08DZ] at the locally small model -/
+/-! ### The functor on `D_QCoh` -/
 
-/-- **`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)` commutes with direct sums** at the locally small model,
-with the quasi-coherence of the cohomology sheaves of `Rf_*E` taken as a hypothesis.
-
-The inclusion of `D_QCoh` preserves direct sums, because the quasi-coherent objects are closed
-under them ([Stacks, Tag 08DT],
-`DCAG.Duality.DerivedPushforward.derivedQuasicoherent_isClosedUnderCoproducts`), and reflects
-isomorphisms, being fully faithful; and the restricted functor followed by the inclusion on the
-target *is* the inclusion on the source followed by `Rf_*`, where
-`DCAG.Duality.DerivedPushforward.LocallySmall.isIso_sigmaComparison_of_isQuasicoherent`
-applies. -/
+/-- **`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)` commutes with direct sums** ([Stacks, Tag 08DZ]), if
+`Rf_*` preserves quasi-coherence of the cohomology. -/
 theorem preservesColimitsOfShape_discrete_quasiCoherentDerivedPushforward
     (hpush : ∀ (K : DCAG.Duality.quasiCoherentDerivedCategory X) (i : ℤ),
       ((DerivedCategory.homologyFunctor S.Modules i).obj
@@ -412,30 +332,16 @@ namespace DCAG.Duality.DerivedPushforward
 variable {X Y : Scheme.{u}} (f : X ⟶ Y) [AlgebraicGeometry.QuasiCompact f]
   [AlgebraicGeometry.QuasiSeparated f] [CompactSpace Y]
 
-/-- **[Stacks, Tag 08DZ] at the locally small model, for the canonical restricted functor.** Let
-`f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of schemes with `Y` quasi-compact.
-Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` commutes with direct sums indexed by any type of the
-scheme universe — which at this model is also the morphism universe of the category, so this is
-the hypothesis [Stacks, Tag 0A8G] asks for.
-
-`DerivedPushforward.preservesColimitsOfShape_discrete_qcqsQuasiCoherentDerivedPushforward` is
-the same statement at `CategoryTheory.HasDerivedCategory.standard`, where `HasCoproducts` of the
-morphism universe is false and the statement therefore cannot be fed to Brown representability. -/
-@[stacks 08DZ "at the locally small model, which is the one Brown representability runs at"]
+/-- **`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` commutes with direct sums** ([Stacks, Tag 08DZ]), for
+`f : X ⟶ Y` quasi-compact and quasi-separated with `Y` quasi-compact. -/
+@[stacks 08DZ]
 instance preservesColimitsOfShape_discrete_qcqsRestrictedDerivedPushforward (α : Type u) :
     PreservesColimitsOfShape (Discrete α) (qcqsRestrictedDerivedPushforward f) :=
   LocallySmall.preservesColimitsOfShape_discrete_quasiCoherentDerivedPushforward f _ α
 
-/-- **The argument of [Stacks, Tag 0A9E] with compact generation as its only hypothesis.**
-Let `f : X ⟶ Y` be
-a quasi-compact and quasi-separated morphism of schemes with `Y` quasi-compact and suppose
-`D_QCoh(𝒪_X)` is compactly generated. Then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right
-adjoint — the twisted inverse image `f^×`.
-
-This is `DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward` with
-its direct-sum hypothesis discharged by [Stacks, Tag 08DZ] at the locally small model. The tag,
-for a morphism of quasi-compact quasi-separated schemes and with compact generation discharged,
-is `DCAG.Duality.DerivedPushforward.isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_qcqs`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated with `Y` quasi-compact.  If
+`D_QCoh(𝒪_X)` is compactly generated, then `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)` has a right adjoint.
+See also [Stacks, Tag 0A9E]. -/
 theorem isLeftAdjoint_qcqsRestrictedDerivedPushforward_of_isCompactlyGenerated
     (hX : IsCompactlyGenerated.{u} (DCAG.Duality.quasiCoherentDerivedCategory X)) :
     (qcqsRestrictedDerivedPushforward f).IsLeftAdjoint :=

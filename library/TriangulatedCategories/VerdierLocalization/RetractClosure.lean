@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Tactic.Ring
 public import Preliminaries.Categories.ObjectProperty.RetractDense
 public import Preliminaries.DerivedCategories.Quotient
 
@@ -121,7 +123,7 @@ theorem isRetractDense_iff_eq_top_of_isLeast [IsTriangulated C] [P.IsTriangulate
     {T : ObjectProperty C}
     (hT : IsLeast {T : ObjectProperty C | T.IsTriangulated ∧ T.IsStableUnderRetracts ∧ P ≤ T} T) :
     P.IsRetractDense ↔ T = ⊤ := by
-  rw [IsRetractDense, hT.unique P.isLeast_retractClosure]
+  rw [isRetractDense_iff_retractClosure_eq_top, hT.unique P.isLeast_retractClosure]
 
 variable {P} [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
 

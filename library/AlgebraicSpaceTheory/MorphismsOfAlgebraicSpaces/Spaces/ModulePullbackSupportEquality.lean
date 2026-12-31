@@ -2,78 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ModulePullbackSupportEquality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedMinimalSupport
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.CohenMacaulay.Source
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ElementaryEtaleNeighborhood
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.WeaklyAssociatedVanishingConverse
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleLocalRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Properness.ProperClosedSubsetBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportGeometricStalkCriterion
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Descent.LocalProperties.EtaleLocalList
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteTypeChartSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PushforwardPresentationExact
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Descent.LocalProperties.CohenMacaulay
+public import SchemeTheory.MoreOnMorphisms.FibreStalk
+public import SchemeTheory.MoreOnMorphisms.Fibres
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSupport
+import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Stacks 07TZ part (3): the support of a pullback is the inverse image of the support
+# The support of a pullback
 
-Let `g : X' ⟶ X` be a morphism of algebraic spaces over a scheme `S` and let `F` be a
-quasi-coherent `𝒪_X`-module of finite type.  Then
-
-`Supp(g^* F) = |g|^{-1}(Supp(F))`.
-
-This is the support clause of Stacks 07TZ part (3); the finite-type clause of the same part is
-the already available `AlgebraicGeometry.Space.isFiniteTypeOnSite_modulePullback`.
-
-The proof is the one the source gives, and it runs entirely at geometric points.  The stalk
-formula for a pullback
-
-`(g^* F)_{ȳ} ≅ 𝒪_{X', ȳ} ⊗_{𝒪_{X, g ∘ ȳ}} F_{g ∘ ȳ}`
-
-is `AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`, the base-change clause of
-Stacks 05VQ, which carries no hypotheses at all.  One inclusion needs nothing else: a tensor
-product with a zero factor is zero, so a nonzero stalk of `g^* F` forces a nonzero stalk of `F`
-at the image geometric point, and the support of Stacks 04KA is defined by nonvanishing at
-*some* geometric point above the given point.  The other inclusion is Nakayama: the stalk
-`F_{g ∘ ȳ}` is a finite module over `𝒪_{X, g ∘ ȳ}`, the homomorphism of étale local rings of
-Stacks 04NG is local, and base change of a nonzero finite module along a local homomorphism of
-local rings is nonzero (`DCAG.Support.nontrivial_tensorProduct_of_isLocalHom`).  Here
-quasi-coherence of `F` is used twice: once to know that *every* geometric point above a point
-of the support detects it, which is the first equivalence of part (2), and once for the
-finiteness of the stalk.
-
-## Main results
-
-* `AlgebraicGeometry.Space.span_range_chartRestrictLinear_of_span_eq_top`: finitely many sections
-  generating the sections over an affine étale chart still generate after restriction to an
-  affine étale chart over it.
-* `AlgebraicGeometry.Space.module_finite_geometricModuleStalk`: the stalk of a quasi-coherent
-  module of finite type at a geometric point is a finite module over the étale local ring.
-* `AlgebraicGeometry.Space.nontrivial_extendScalars_of_isLocalHom`: the local input, read at
-  the categorical extension of scalars.
-* `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq` is **Stacks 07TZ, part (3)**.
-
-## Implementation notes
-
-The finiteness of the geometric stalk was recorded as missing in four places of this
-development (see the implementation notes of
-`AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SupportGeometricStalkCriterion`,
-`StacksFrontier.AlgebraicGeometry.Spaces.FlatModuleNoetherianFibreCriterion` and
-`StacksFrontier.AlgebraicGeometry.Spaces.FlatModuleAdicThickenings`).  It is proved here without
-the chartwise comparison of Tag 060Q those notes point at, by spanning the stalk directly:
-finitely many sections generate the sections over an *affine* small étale neighbourhood
-(`AlgebraicGeometry.Space.module_finite_sections_of_isFiniteTypeOnSite`), every element of the
-stalk is the germ of a section over some neighbourhood, and a common affine refinement of that
-neighbourhood and the chosen one rewrites the section as a combination of the restrictions of
-the generators, because the base-change comparison between affine charts is surjective for a
-quasi-coherent module.  Germs of those combinations are combinations of the germs of the
-generators, so the germs of the generators span.
-
-The statement is at module universe `m = u`, that is for
-`AlgebraicGeometry.Space.Modules.{u, u}`, because both the first equivalence of part (2) and
-the finiteness of the sections over an affine chart are available only there.
+Let `g : X' ⟶ X` be a morphism of algebraic spaces and `F` a quasi-coherent `𝒪_X`-module of finite
+type. The support of `g^*F` is the preimage of the support of `F` (Stacks 07TZ). The stalks of `F`
+at geometric points are finite modules.
 
 ## References
 
@@ -92,14 +47,10 @@ universe v u
 
 namespace AlgebraicGeometry.Space
 
-/-! ### The local input, at the categorical extension of scalars -/
+/-! ### Extension of scalars and nonzero modules -/
 
-/-- **Base change of a nonzero finite module along a local homomorphism of local rings is
-nonzero**, read at `ModuleCat.extendScalars`.
-
-This is `DCAG.Support.nontrivial_tensorProduct_of_isLocalHom` with the ring homomorphism in
-the bare form the stalk formula of Stacks 05VQ produces it, and with the two factors of the
-tensor product in the order `ModuleCat.extendScalars` uses. -/
+/-- Let `R → T` be a local homomorphism of local rings and `M` a finite `R`-module. If `M` is not
+zero, then neither is its extension of scalars to `T`. -/
 @[ega "0 1.7.5" "Nakayama step"]
 theorem nontrivial_extendScalars_of_isLocalHom {R T : Type v} [CommRing R] [CommRing T]
     (φ : R →+* T) (M : ModuleCat.{v} R) [IsLocalRing R] [IsLocalRing T] [IsLocalHom φ]
@@ -112,7 +63,7 @@ theorem nontrivial_extendScalars_of_isLocalHom {R T : Type v} [CommRing R] [Comm
   exact (TensorProduct.comm R M T).toEquiv.nontrivial_congr.1
     (DCAG.Support.nontrivial_tensorProduct_of_isLocalHom (R := R) (S := T) (M := M))
 
-/-- A module whose extension of scalars is nonzero is nonzero. -/
+/-- A module whose extension of scalars is not zero is not zero. -/
 theorem nontrivial_of_nontrivial_extendScalars {R T : Type v} [CommRing R] [CommRing T]
     (φ : R →+* T) (M : ModuleCat.{v} R)
     (h : Nontrivial ((ModuleCat.extendScalars φ).obj M)) : Nontrivial M := by
@@ -122,28 +73,22 @@ theorem nontrivial_of_nontrivial_extendScalars {R T : Type v} [CommRing R] [Comm
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Generators of the sections survive restriction between affine charts -/
+/-! ### Generators and restriction to affine charts -/
 
-/-- **Finitely many generating sections over an affine étale chart generate, after restriction,
-the sections over any affine étale chart above it.**
-
-The base-change comparison of `AlgebraicGeometry.Space.sectionsBaseChange` is surjective
-between affine charts for a module cartesian on affine charts, so by
-`AlgebraicGeometry.Space.chartBaseChange_surjective_iff_span_eq_top` the restrictions of *all*
-the sections over the larger chart span; and the restriction of a section is a combination of
-the restrictions of the generators because restriction is semilinear. -/
+/-- Let `V ⟶ U` be a morphism of affine étale charts and `F` a module that is cartesian on affine
+charts. The restrictions to `V` of generators of `F(U)` generate `F(V)`. -/
 theorem span_range_chartRestrictLinear_of_span_eq_top {X : AlgebraicSpaces B S hS}
     (F : Modules.{u, u} B S hS X.1 X.2) (hcart : IsCartesianOnAffineCharts F)
     {U V : SmallEtale B S hS X.1} (f : V ⟶ U) (hU : IsAffine (chartScheme U))
     (hV : IsAffine (chartScheme V)) {n : ℕ} (s : Fin n → F.val.obj (op U))
     (hs : Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤) :
     Submodule.span (chartRing B S hS X.1 X.2 V)
-      (Set.range fun i => chartRestrictLinear F f (s i)) = ⊤ := by
+      (Set.range fun i ↦ chartRestrictLinear F f (s i)) = ⊤ := by
   let _ := chartAlgebra (hF := X.2) f
   let _ := chartSectionsModule F f
   have := chartSections_isScalarTower F f
   set T := Submodule.span (chartRing B S hS X.1 X.2 V)
-    (Set.range fun i => chartRestrictLinear F f (s i))
+    (Set.range fun i ↦ chartRestrictLinear F f (s i))
   have hmem (x : F.val.obj (op U)) : chartRestrictLinear F f x ∈ T := by
     have hx : x ∈ Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) := by
       rw [hs]; exact Submodule.mem_top
@@ -151,86 +96,66 @@ theorem span_range_chartRestrictLinear_of_span_eq_top {X : AlgebraicSpaces B S h
     rw [← Set.range_comp'] at hfx
     exact Submodule.span_le_restrictScalars (chartRing B S hS X.1 X.2 U) _ _ hfx
   refine top_unique ?_
-  rw [← (chartBaseChange_surjective_iff_span_eq_top F f).1 (hcart U V hU hV f).2]
+  rw [← (surjective_sectionsBaseChange_iff F f).1 (hcart U V hU hV f).2]
   exact Submodule.span_le.2 (Set.range_subset_iff.2 hmem)
 
-/-! ### Finiteness of the stalk at a geometric point -/
+/-! ### The stalk at a geometric point -/
 
-/-- **The stalk of a quasi-coherent module of finite type at a geometric point is a finite
-module over the étale local ring.**
+/-- Generators of the sections of `F` over an affine étale neighbourhood of a geometric point
+generate the stalk of `F` at the geometric point, if `F` is cartesian on affine charts. -/
+private theorem span_range_geometricModuleStalkGerm_eq_top (X : AlgebraicSpaces B S hS)
+    (F : Modules.{u, u} B S hS X.1 X.2) (hcart : IsCartesianOnAffineCharts F)
+    (x : GeometricPoint B S hS X.1) (N : SmallEtaleNeighborhood x)
+    (hN : IsAffine (chartScheme N.chart)) {n : ℕ} (s : Fin n → F.val.obj (op N.chart))
+    (hs : Submodule.span (chartRing B S hS X.1 X.2 N.chart) (Set.range s) = ⊤) :
+    Submodule.span (etaleLocalRing B S hS X.1 x)
+      (Set.range fun i ↦ geometricModuleStalkGerm B S hS X x F N (s i)) = ⊤ := by
+  have hcofil := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
+  refine top_unique fun z _ ↦ ?_
+  obtain ⟨M, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F z
+  obtain ⟨P, p₁, p₂, -⟩ := IsCofilteredOrEmpty.cone_objs M N
+  obtain ⟨Q, q, hQ⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x P
+  have ht : chartRestrictLinear F (q ≫ p₁).hom t ∈
+      Submodule.span (chartRing B S hS X.1 X.2 Q.chart)
+        (Set.range fun i ↦ chartRestrictLinear F (q ≫ p₂).hom (s i)) := by
+    rw [span_range_chartRestrictLinear_of_span_eq_top B S hS F hcart (q ≫ p₂).hom hN hQ s hs]
+    exact Submodule.mem_top
+  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 ht
+  have hgerm : geometricModuleStalkGerm B S hS X x F Q
+        (chartRestrictLinear F (q ≫ p₁).hom t) =
+      geometricModuleStalkGerm B S hS X x F M t :=
+    geometricModuleStalkGerm_map B S hS X x F (q ≫ p₁) t
+  rw [← hgerm, ← hc, map_sum]
+  refine Submodule.sum_mem _ fun i _ ↦ ?_
+  rw [geometricModuleStalkGerm_smul, chartRestrictLinear_apply,
+    geometricModuleStalkGerm_map B S hS X x F (q ≫ p₂) (s i)]
+  exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
-Choose an affine small étale neighbourhood `N₀` of the geometric point; the sections of `F`
-over it form a finite module over `𝒪_X(N₀)` by
-`AlgebraicGeometry.Space.module_finite_sections_of_isFiniteTypeOnSite`, so finitely many
-sections `s_1, …, s_n` generate them.  Their germs span the stalk: an element of the stalk is
-the germ of a section `t` over some neighbourhood `M`, a common affine refinement `Q` of `M`
-and `N₀` exists, and over `Q` the restriction of `t` is an `𝒪_X(Q)`-combination of the
-restrictions of the `s_i` by
-`AlgebraicGeometry.Space.span_range_chartRestrictLinear_of_span_eq_top`; taking germs turns that
-combination into a combination of the germs of the `s_i`, since the germ map is semilinear
-along `AlgebraicGeometry.Space.etaleLocalRingGerm` and compatible with restriction. -/
+/-- The stalk of a quasi-coherent module of finite type at a geometric point is a finite module over
+the étale local ring. -/
 theorem module_finite_geometricModuleStalk (X : AlgebraicSpaces B S hS)
     (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
     (hft : SheafOfModules.IsFiniteTypeOnSite F) (x : GeometricPoint B S hS X.1) :
     Module.Finite (etaleLocalRing B S hS X.1 x) (geometricModuleStalk B S hS X x F) := by
-  classical
   have hcofil := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x
   obtain ⟨N⟩ := (IsCofiltered.nonempty : Nonempty (SmallEtaleNeighborhood x))
   obtain ⟨N₀, -, hN₀⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x N
-  have hcart : IsCartesianOnAffineCharts F :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hqc
   have : Module.Finite (chartRing B S hS X.1 X.2 N₀.chart) (F.val.obj (op N₀.chart)) :=
     module_finite_sections_of_isFiniteTypeOnSite F hqc hft N₀.chart hN₀
   obtain ⟨n, s, hs⟩ := Module.Finite.exists_fin
     (R := chartRing B S hS X.1 X.2 N₀.chart) (M := F.val.obj (op N₀.chart))
-  have hspan : Submodule.span (etaleLocalRing B S hS X.1 x)
-      (Set.range fun i => geometricModuleStalkGerm B S hS X x F N₀ (s i)) = ⊤ := by
-    refine top_unique fun z _ => ?_
-    obtain ⟨M, t, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F z
-    obtain ⟨P, p₁, p₂, -⟩ := IsCofilteredOrEmpty.cone_objs M N₀
-    obtain ⟨Q, q, hQ⟩ := exists_smallEtaleNeighborhoodHom_isAffine B S hS X x P
-    have hrest := span_range_chartRestrictLinear_of_span_eq_top B S hS F hcart
-      (q ≫ p₂).hom hN₀ hQ s hs
-    have ht : chartRestrictLinear F (q ≫ p₁).hom t ∈
-        Submodule.span (chartRing B S hS X.1 X.2 Q.chart)
-          (Set.range fun i => chartRestrictLinear F (q ≫ p₂).hom (s i)) := by
-      rw [hrest]; exact Submodule.mem_top
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun _).1 ht
-    have hgerm : geometricModuleStalkGerm B S hS X x F Q
-          (chartRestrictLinear F (q ≫ p₁).hom t) =
-        geometricModuleStalkGerm B S hS X x F M t :=
-      geometricModuleStalkGerm_map B S hS X x F (q ≫ p₁) t
-    rw [← hgerm, ← hc, map_sum]
-    refine Submodule.sum_mem _ fun i _ => ?_
-    rw [geometricModuleStalkGerm_smul, chartRestrictLinear_apply,
-      geometricModuleStalkGerm_map B S hS X x F (q ≫ p₂) (s i)]
-    exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
-  exact ⟨by rw [← hspan]; exact Submodule.fg_span (Set.finite_range _)⟩
+  refine ⟨?_⟩
+  rw [← span_range_geometricModuleStalkGerm_eq_top B S hS X F
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hqc) x N₀ hN₀ s hs]
+  exact Submodule.fg_span (Set.finite_range _)
 
 /-! ### The support of a pullback -/
 
 variable {X' X : AlgebraicSpaces B S hS}
 
-/-- **Stacks 07TZ, part (3).** Let `g : X' ⟶ X` be a morphism of algebraic spaces over `S` and
-let `F` be a quasi-coherent `𝒪_X`-module of finite type.  Then the support of the pullback
-`g^* F` of Stacks 03LU is the inverse image of the support of `F`:
-
-`Supp(g^* F) = |g|^{-1}(Supp(F))`.
-
-The pullback is again of finite type by Stacks 03DO,
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_modulePullback`, which is the other clause of this
-part of the tag.
-
-At a geometric point `ȳ` of `X'` the stalk of the pullback is the base change
-`(g^* F)_{ȳ} ≅ 𝒪_{X', ȳ} ⊗_{𝒪_{X, g ∘ ȳ}} F_{g ∘ ȳ}` of the stalk of `F` at the image
-geometric point, by `AlgebraicGeometry.Space.geometricModuleStalkPullbackIso`.  One inclusion
-is `AlgebraicGeometry.Space.nontrivial_of_nontrivial_extendScalars`, which needs no
-hypotheses.  The other is `AlgebraicGeometry.Space.nontrivial_extendScalars_of_isLocalHom`: the
-stalk of `F` is a finite module over the étale local ring, the homomorphism of étale local
-rings of Stacks 04NG is local, and the image geometric point detects the support because `F` is
-quasi-coherent (the first equivalence of part (2)). -/
-@[stacks 07TZ "part (3): the stalk of a pullback at a geometric point, and the equality of \
-supports"]
+/-- Let `g : X' ⟶ X` be a morphism of algebraic spaces and `F` a quasi-coherent `𝒪_X`-module of
+finite type. The support of `g^*F` is the preimage of the support of `F`. -/
+@[stacks 07TZ "part (3)"]
 theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
     (hqc : F.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite F) :
     supportOfSheaf B S hS X'.1
@@ -240,7 +165,7 @@ theorem supportOfSheaf_modulePullback_eq (g : X' ⟶ X) (F : Modules.{u, u} B S 
   ext pt
   rw [Set.mem_preimage, mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X' _ pt,
     mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F _]
-  have hiso := fun ybar => (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
+  have hiso := fun ybar ↦ (Equiv.ofBijective _ (ConcreteCategory.bijective_of_isIso
     (geometricModuleStalkPullbackIso B S hS g ybar F).hom)).nontrivial_congr
   constructor
   · rintro ⟨ybar, rfl, hnt⟩

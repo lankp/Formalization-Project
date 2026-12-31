@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DividedPowerAlgebra.TateResolution.DegreeZero
+public import Preliminaries.DividedPowerAlgebra.TateResolution.GradedPolynomialMap
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ScalarRestriction
+public import Preliminaries.DividedPowerAlgebra.TateResolution.VariableDifferential.ExistsUnique
 public import Preliminaries.DividedPowerAlgebra.TateResolution.TateColimitResolution
 public import Preliminaries.DividedPowerAlgebra.TateResolutionHomotopy
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.LocalRings.ExtHypersurface

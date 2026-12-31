@@ -70,7 +70,6 @@ namespace DCAG.Duality
 open DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -103,7 +102,7 @@ theorem isIso_map_upperTimesBaseChange_app_paste_vert_iff {C : Type*} [Category*
       IsIso (F.map ((upperTimesBaseChange sqt hj hQqc hQqs hwf).app ((upperTimes q hq).obj E)) ≫
         F.map ((upperTimes i (isQcqsHom_of_isPullback sqt hj hQqc hQqs)).map
           ((upperTimesBaseChange sqb hq hYqc hYqs hvf).app E))) := by
-  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical B.contains_terminal sqt sqb
+  have h := quasicoherentDerivedRightAdjointBaseChangeMap_vertical sqt sqb
     hj.srcQc hj.srcQs
     hq.srcQc hq.srcQs hq.tgtQs hQqc hQqs hYqc hYqs (torIndependent_of_isFlat j hwf)
     (torIndependent_of_isFlat q hvf) E
@@ -134,9 +133,9 @@ such that `W ×_Q U = U`, the functor `f^×` restricted to `U` is `Lε^*`: the b
 square, whose left side is the identity ([Nee23, Lemma 5.20]). -/
 def upperTimesCompPullQcIsoOfIsPullback {U W Q : AlgebraicSpaces B S hS} {r : U ⟶ W} {f : W ⟶ Q}
     {ε : U ⟶ Q} (sq : IsPullback r (𝟙 U) f ε) (hf : IsQcqsHom f)
-    (hfp : Space.IsProper B S hS f.hom) (hWN : Space.IsNoetherian B S hS B.contains_terminal W.1)
-    (hQN : Space.IsNoetherian B S hS B.contains_terminal Q.1)
-    (hUN : Space.IsNoetherian B S hS B.contains_terminal U.1)
+    (hfp : Space.IsProper B S hS f.hom) (hWN : Space.IsNoetherian B S hS W.1)
+    (hQN : Space.IsNoetherian B S hS Q.1)
+    (hUN : Space.IsNoetherian B S hS U.1)
     (hε : Space.IsFlat B S hS ε.hom) : upperTimes f hf ⋙ pullQc r ≅ pullQc ε :=
   have := fun E ↦ isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect sq hf hfp hWN hQN hUN hε
     (isPerfect_of_isIso (𝟙 U)) E
@@ -159,16 +158,16 @@ variable {U W X Y Z X₂ X₁ W₂ W₁ : AlgebraicSpaces B S hS} {u : W ⟶ X} 
   (hc : g' ≫ q = q' ≫ g) (hc' : f' ≫ p = p' ≫ f)
   (hgp : Space.IsProper B S hS g.hom) (hg'p : Space.IsProper B S hS g'.hom)
   (hqp : Space.IsProper B S hS q.hom) (hq'p : Space.IsProper B S hS q'.hom)
-  (hXN : Space.IsNoetherian B S hS B.contains_terminal X.1)
-  (hZN : Space.IsNoetherian B S hS B.contains_terminal Z.1)
-  (hYN : Space.IsNoetherian B S hS B.contains_terminal Y.1)
-  (hUN : Space.IsNoetherian B S hS B.contains_terminal U.1)
+  (hXN : Space.IsNoetherian B S hS X.1)
+  (hZN : Space.IsNoetherian B S hS Z.1)
+  (hYN : Space.IsNoetherian B S hS Y.1)
+  (hUN : Space.IsNoetherian B S hS U.1)
   (hvf : Space.IsFlat B S hS v.hom) (hrf : Space.IsFlat B S hS (r ≫ f').hom)
   (hg : IsQcqsHom g) (hg' : IsQcqsHom g') (hq : IsQcqsHom q) (hq' : IsQcqsHom q')
   (hf : IsQcqsHom f) (hf' : IsQcqsHom f') (hp : IsQcqsHom p) (hp' : IsQcqsHom p')
   (huf : Space.IsFlat B S hS u.hom) (hu₁f : Space.IsFlat B S hS u₁.hom)
-  (hWN : Space.IsNoetherian B S hS B.contains_terminal W.1)
-  (hW₁N : Space.IsNoetherian B S hS B.contains_terminal W₁.1)
+  (hWN : Space.IsNoetherian B S hS W.1)
+  (hW₁N : Space.IsNoetherian B S hS W₁.1)
 
 include sq₃ hc hc' in
 /-- The two factorizations of the outer rectangle: `Lr^*p'^×` inverts the base change map of the
@@ -200,14 +199,14 @@ theorem isIso_pullQc_map_upperTimes_map_iff
       IsZero ((pullQc r).obj ((pullQc p').obj K)))
     {K L : (AlgebraicSpace.Dqc W).FullSubcategory} (φ : K ⟶ L) :
     IsIso ((pullQc r).map ((upperTimes p' hp').map φ)) ↔ IsIso ((pullQc (r ≫ p')).map φ) := by
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal p' hp'.srcQc hp'.srcQs
+  have : (quasicoherentDerivedRightAdjoint p' hp'.srcQc hp'.srcQs
     hp'.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal p' hp'.srcQc hp'.srcQs
+    (quasicoherentDualityAdjunction p' hp'.srcQc hp'.srcQs
       hp'.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS p' hp'.qc hp'.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS r hrq.qc hrq.qs).isTriangulated_leftAdjoint
   exact (Functor.isIso_map_iff_of_isZero_iff
-    (quasicoherentDerivedRightAdjoint B.contains_terminal p' hp'.srcQc hp'.srcQs hp'.tgtQs ⋙
+    (quasicoherentDerivedRightAdjoint p' hp'.srcQc hp'.srcQs hp'.tgtQs ⋙
       quasicoherentDerivedModulePullback r)
     (quasicoherentDerivedModulePullback p' ⋙ quasicoherentDerivedModulePullback r) hK φ).trans
       (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso r p') φ)

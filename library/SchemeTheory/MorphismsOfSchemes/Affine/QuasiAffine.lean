@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Affine/QuasiAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,22 +14,20 @@ public import Preliminaries.Tags.StacksAttribute
 /-!
 # Quasi-affine morphisms
 
-A morphism of schemes is quasi-affine when the inverse image of every affine open subscheme of
-the target is a quasi-affine scheme. Such a morphism is separated and quasi-compact. For an
-affine source, quasi-affineness is equivalent to quasi-compactness, and every morphism out of a
-quasi-affine scheme into a quasi-separated scheme is quasi-affine.
+A morphism of schemes is quasi-affine if the inverse image of every affine open subscheme of the
+target is a quasi-affine scheme.
 
 ## Main definitions
 
-* `AlgebraicGeometry.IsQuasiAffineHom` is the property that a morphism of schemes is
-  quasi-affine.
+* `AlgebraicGeometry.IsQuasiAffineHom`: a morphism of schemes is quasi-affine.
 
 ## Main results
 
-* `AlgebraicGeometry.isSeparated_of_isQuasiAffineHom`: a quasi-affine morphism is separated.
-* `AlgebraicGeometry.quasiCompact_of_isQuasiAffineHom`: a quasi-affine morphism is quasi-compact.
-* `AlgebraicGeometry.isQuasiAffineHom_of_isQuasiAffine_of_quasiSeparatedSpace`: every morphism
-  from a quasi-affine scheme to a quasi-separated scheme is quasi-affine.
+* `AlgebraicGeometry.isSeparated_of_isQuasiAffineHom`,
+  `AlgebraicGeometry.quasiCompact_of_isQuasiAffineHom`: a quasi-affine morphism is separated and
+  quasi-compact.
+* `AlgebraicGeometry.isQuasiAffineHom_of_isQuasiAffine_of_quasiSeparatedSpace`: every morphism from
+  a quasi-affine scheme to a quasi-separated scheme is quasi-affine.
 
 ## References
 
@@ -49,6 +48,7 @@ namespace AlgebraicGeometry
 /-- A morphism of schemes is quasi-affine if the inverse image of every affine open subscheme of
 the target is a quasi-affine scheme. -/
 @[mk_iff, stacks 01SK] class IsQuasiAffineHom {X S : Scheme} (f : X ⟶ S) : Prop where
+  /-- The inverse image of an affine open subscheme is quasi-affine. -/
   isQuasiAffine_preimage : ∀ U : S.Opens, IsAffineOpen U → Scheme.IsQuasiAffine (f ⁻¹ᵁ U)
 
 /-- A quasi-affine morphism of schemes is separated. -/
@@ -56,7 +56,7 @@ the target is a quasi-affine scheme. -/
 instance isSeparated_of_isQuasiAffineHom {X S : Scheme.{u}} (f : X ⟶ S)
     [IsQuasiAffineHom f] : IsSeparated f := by
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsSeparated)
-    (U := fun i : S.affineOpens => (i : S.Opens)) (iSup_affineOpens_eq_top S)]
+    (U := fun i : S.affineOpens ↦ (i : S.Opens)) (iSup_affineOpens_eq_top S)]
   intro i
   have : Scheme.IsQuasiAffine (f ⁻¹ᵁ (i : S.Opens)).toScheme :=
     IsQuasiAffineHom.isQuasiAffine_preimage (f := f) i i.2

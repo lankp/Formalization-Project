@@ -2,63 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/QuasicoherentBasicOpen/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.LocalProperties.FinitePresentation
 public import SchemeTheory.Schemes.PullbackSections.Affine
 
 /-!
-# Sections of a quasi-coherent module on a basic open are a localization
+# Sections of a quasi-coherent module over a basic open
 
-Let `F` be a quasi-coherent `𝒪_X`-module on a scheme `X`, let `U` be an affine open and let
-`g ∈ Γ(X, U)`. Restriction
-
-  `Γ(F, U) ⟶ Γ(F, X.basicOpen g)`
-
-exhibits the sections over the basic open as the localization of the sections over `U` at `g`.
-This is the module half of [Stacks, Tag 01P7](https://stacks.math.columbia.edu/tag/01P7) in the
-case of an affine open, and it is the input every affine-local computation with a
-quasi-coherent module needs.
+For a quasi-coherent module `F` on a scheme `X`, an affine open `U` and a function `g` on `U`, the
+restriction `Γ(F, U) ⟶ Γ(F, X.basicOpen g)` is the localization at the powers of `g` ([Stacks, Tag
+01P7]).
 
 ## Main definitions
 
-* `AlgebraicGeometry.sectionsLinearEquivOfIso`: an isomorphism of modules on a scheme induces a
-  linear equivalence on the sections over any open.
-* `AlgebraicGeometry.pullbackIdSectionsEquiv`: pulling back along `𝟙 X` does not change the
-  sections.
-* `AlgebraicGeometry.basicOpenSectionsBaseChangeEquiv`: the sections over a basic open of an
-  affine open are the base change of the sections over the affine open.
+* `AlgebraicGeometry.sectionsLinearEquivOfIso`: the linear equivalence on sections of an isomorphism
+  of modules.
+* `AlgebraicGeometry.basicOpenSectionsBaseChangeIso`: the sections over a basic open as a base
+  change of those over `U`.
 
 ## Main results
 
-* `AlgebraicGeometry.isLocalizedModule_restrict_basicOpen`: the restriction map is a
-  localization of modules at the powers of `g`.
-
-## Implementation notes
-
-The localization statement is obtained from base change rather than proved by hand. The
-isomorphism `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso` identifies
-`Γ(Y, V) ⊗_{Γ(X, U)} Γ(F, U)` with the sections of `f^*F` over `V` for a compatible pair of
-affine opens, normalized on `1 ⊗ a`; taking `f = 𝟙 X` and `V = X.basicOpen g` turns it into an
-identification of `Γ(X, X.basicOpen g) ⊗_{Γ(X, U)} Γ(F, U)` with `Γ(F, X.basicOpen g)` sending
-`1 ⊗ a` to the restriction of `a`. That is exactly `IsBaseChange.of_equiv`, and
-`isLocalizedModule_iff_isBaseChange` converts it, since `Γ(X, X.basicOpen g)` is the
-localization of `Γ(X, U)` at `g` by `IsAffineOpen.isLocalization_basicOpen`.
-
-Pulling back along `𝟙 X` is not the identity functor on modules, only isomorphic to it; the
-comparison is `AlgebraicGeometry.Scheme.Modules.restrictFunctorId` composed with
-`restrictFunctorIsoPullback`, and `pullbackIdSectionsEquiv` packages it as a linear
-equivalence on sections. Its value on a pullback section is
-`pullbackIdSectionsEquiv_pullbackSection`, which is what carries the normalization across.
-
-The `Γ(X, U)`-module structure on `Γ(F, X.basicOpen g)` is not an instance — it is restriction
-of scalars along the restriction map of the structure sheaf — so it is taken as a hypothesis
-together with its scalar tower, in the shape a caller that has just built it by
-`Module.compHom` can supply. The map itself is taken as a parameter pinned by its values, for
-the same reason: the caller has it in whatever shape its own instances produced.
+* `AlgebraicGeometry.isLocalizedModule_restrict_basicOpen`: the statement above.
 
 ## References
 
@@ -77,12 +44,12 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}}
 
-/-- An isomorphism of modules on a scheme induces a linear equivalence on the sections over
-any open. -/
+/-- An isomorphism of modules on a scheme gives a linear equivalence on the sections over an open.
+-/
 noncomputable def sectionsLinearEquivOfIso {M N : X.Modules} (e : M ≅ N) (V : X.Opens) :
     Γ(M, V) ≃ₗ[Γ(X, V)] Γ(N, V) where
   toFun a := Scheme.Modules.Hom.app e.hom V a
-  map_add' a b := by exact map_add _ a b
+  map_add' a b := map_add _ a b
   map_smul' r a := Scheme.Modules.Hom.app_smul e.hom r a
   invFun a := Scheme.Modules.Hom.app e.inv V a
   left_inv a := by
@@ -100,24 +67,24 @@ noncomputable def sectionsLinearEquivOfIso {M N : X.Modules} (e : M ≅ N) (V : 
           (ConcreteCategory.comp_apply _ _ a).symm
       _ = a := by rw [h]; rfl
 
+/-- The equivalence `sectionsLinearEquivOfIso e V` is `e.hom` on sections over `V`. -/
 @[simp]
 theorem sectionsLinearEquivOfIso_apply {M N : X.Modules} (e : M ≅ N) (V : X.Opens)
     (a : Γ(M, V)) :
     sectionsLinearEquivOfIso e V a = Scheme.Modules.Hom.app e.hom V a := rfl
 
-/-- Pulling a module back along the identity is isomorphic to doing nothing. -/
+/-- The pullback of a module along the identity is isomorphic to the module. -/
 noncomputable def pullbackIdIso (F : X.Modules) :
     (Scheme.Modules.pullback (𝟙 X)).obj F ≅ F :=
   ((Scheme.Modules.restrictFunctorIsoPullback (𝟙 X)).app F).symm ≪≫
     (Scheme.Modules.restrictFunctorId (X := X)).app F
 
-/-- Pulling a module back along the identity does not change the sections over an open. -/
+/-- The sections of the pullback of a module along the identity are those of the module. -/
 noncomputable def pullbackIdSectionsEquiv (F : X.Modules) (V : X.Opens) :
     Γ((Scheme.Modules.pullback (𝟙 X)).obj F, V) ≃ₗ[Γ(X, V)] Γ(F, V) :=
   sectionsLinearEquivOfIso (pullbackIdIso F) V
 
-/-- `AlgebraicGeometry.pullbackIdSectionsEquiv` sends the pullback of a section along `𝟙 X` to
-the restriction of that section. -/
+/-- The equivalence `pullbackIdSectionsEquiv` takes the pullback of a section to its restriction. -/
 theorem pullbackIdSectionsEquiv_pullbackSection (F : X.Modules) (U V : X.Opens)
     (h : V ≤ (𝟙 X) ⁻¹ᵁ U) (h' : V ≤ U) (a : Γ(F, U)) :
     pullbackIdSectionsEquiv F V (Scheme.Modules.pullbackSection (𝟙 X) F U V h a) =
@@ -137,26 +104,24 @@ theorem pullbackIdSectionsEquiv_pullbackSection (F : X.Modules) (U V : X.Opens)
     _ = Scheme.Modules.Hom.app ((Scheme.Modules.restrictFunctorId (X := X)).hom.app F) V
           (F.presheaf.map (homOfLE hIm).op a) :=
         congrArg _ h₁
-    _ = F.presheaf.map (eqToHom hVeq).op (F.presheaf.map (homOfLE hIm).op a) := by
-        rw [Scheme.Modules.restrictFunctorId_hom_app_app]
-        rfl
+    _ = F.presheaf.map (eqToHom hVeq).op (F.presheaf.map (homOfLE hIm).op a) := rfl
     _ = F.presheaf.map (homOfLE h').op a := by
         rw [← ConcreteCategory.comp_apply, hcomp]
 
-/-- An isomorphism of modules on a scheme, read on the sections over an open as an
-isomorphism of modules over the functions on that open. -/
+/-- An isomorphism of modules on a scheme gives an isomorphism of the modules of sections over an
+open. -/
 noncomputable def sectionsModuleIsoOfIso {M N : X.Modules} (e : M ≅ N) (V : X.Opens) :
     ModuleCat.of Γ(X, V) Γ(M, V) ≅ ModuleCat.of Γ(X, V) Γ(N, V) :=
   (sectionsLinearEquivOfIso e V).toModuleIso
 
 variable (F : X.Modules) [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) (g : Γ(X, U))
 
-/-- A basic open of an open sits inside the preimage of that open along the identity. -/
+/-- The basic open of a function on `U` is contained in the preimage of `U` under the identity. -/
 theorem basicOpen_le_id_preimage : X.basicOpen g ≤ (𝟙 X) ⁻¹ᵁ U := by
   simpa using X.basicOpen_le g
 
-/-- The sections of a quasi-coherent module over a basic open of an affine open, identified with
-the base change of the sections over that affine open. -/
+/-- The sections of a quasi-coherent module over a basic open of an affine open are the base change
+of its sections over the affine open. -/
 noncomputable def basicOpenSectionsBaseChangeIso :
     (ModuleCat.extendScalars (Scheme.Hom.appLE (𝟙 X) U (X.basicOpen g)
           (basicOpen_le_id_preimage g)).hom).obj (ModuleCat.of Γ(X, U) Γ(F, U)) ≅
@@ -165,8 +130,7 @@ noncomputable def basicOpenSectionsBaseChangeIso :
       (basicOpen_le_id_preimage g) ≪≫
     sectionsModuleIsoOfIso (pullbackIdIso F) (X.basicOpen g)
 
-/-- `AlgebraicGeometry.basicOpenSectionsBaseChangeIso` sends `1 ⊗ a` to the restriction of `a`,
-which is what identifies it as the canonical comparison. -/
+/-- The isomorphism `basicOpenSectionsBaseChangeIso` takes `1 ⊗ a` to the restriction of `a`. -/
 theorem basicOpenSectionsBaseChangeIso_hom_one_tmul (a : Γ(F, U)) :
     (basicOpenSectionsBaseChangeIso F hU g).hom
         ((1 : Γ(X, X.basicOpen g)) ⊗ₜ[Γ(X, U),
@@ -178,13 +142,10 @@ theorem basicOpenSectionsBaseChangeIso_hom_one_tmul (a : Γ(F, U)) :
     (basicOpen_le_id_preimage g) (X.basicOpen_le g) a
   refine (ConcreteCategory.comp_apply _ _ _).trans ?_
   exact (congrArg
-    (fun z => (sectionsModuleIsoOfIso (pullbackIdIso F) (X.basicOpen g)).hom z) h1).trans h2
+    (fun z ↦ (sectionsModuleIsoOfIso (pullbackIdIso F) (X.basicOpen g)).hom z) h1).trans h2
 
-/-- The base-change criterion, with the comparison isomorphism as a parameter. Keeping it
-opaque is what makes the proof cheap: the two spellings of `1 ⊗ a` — through the `Algebra`
-instance of the structure sheaf and through the ring map the extension of scalars is taken
-along — are definitionally equal, but checking that under a *named* comparison unfolds the
-comparison, and under a parameter it does not. -/
+/-- A map from the sections over `U` to those over a basic open is a base change if it is `a ↦ Φ (1
+⊗ a)` for an isomorphism `Φ` from the extension of scalars. -/
 private theorem isBaseChange_of_iso {X : Scheme.{u}} (F : X.Modules) {U : X.Opens}
     (g : Γ(X, U)) (h : X.basicOpen g ≤ (𝟙 X) ⁻¹ᵁ U)
     [Module Γ(X, U) Γ(F, X.basicOpen g)]
@@ -196,13 +157,12 @@ private theorem isBaseChange_of_iso {X : Scheme.{u}} (F : X.Modules) {U : X.Open
     (hΦ : ∀ a, Φ.hom ((1 : Γ(X, X.basicOpen g)) ⊗ₜ[Γ(X, U),
         (Scheme.Hom.appLE (𝟙 X) U (X.basicOpen g) h).hom] a) = ρ a) :
     IsBaseChange Γ(X, X.basicOpen g) ρ :=
-  IsBaseChange.of_equiv Φ.toLinearEquiv fun a =>
+  IsBaseChange.of_equiv Φ.toLinearEquiv fun a ↦
     (Iso.toLinearEquiv_apply Φ _).trans (hΦ a)
 
 include hU in
-/-- **The module half of Tag 01P7 on an affine open.** For a quasi-coherent module on a scheme,
-restriction to a basic open of an affine open exhibits the sections there as the localization of
-the sections over the affine open at the powers of that function. -/
+/-- For a quasi-coherent module and an affine open `U`, the restriction of sections to the basic
+open of a function `g` on `U` is the localization at the powers of `g`. -/
 theorem isLocalizedModule_restrict_basicOpen
     [Module Γ(X, U) Γ(F, X.basicOpen g)]
     [IsScalarTower Γ(X, U) Γ(X, X.basicOpen g) Γ(F, X.basicOpen g)]
@@ -213,8 +173,6 @@ theorem isLocalizedModule_restrict_basicOpen
   rw [isLocalizedModule_iff_isBaseChange (Submonoid.powers g) Γ(X, X.basicOpen g)]
   exact isBaseChange_of_iso F g (basicOpen_le_id_preimage g) ρ
     (basicOpenSectionsBaseChangeIso F hU g)
-    fun a => (basicOpenSectionsBaseChangeIso_hom_one_tmul F hU g a).trans (hρ a).symm
+    fun a ↦ (basicOpenSectionsBaseChangeIso_hom_one_tmul F hU g a).trans (hρ a).symm
 
 end AlgebraicGeometry
-
-end

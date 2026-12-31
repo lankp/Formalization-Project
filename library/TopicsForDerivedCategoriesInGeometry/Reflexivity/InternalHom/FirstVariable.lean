@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.TensorHomNatural
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SmallEtaleDerivedPullbackSheafHomMapComp
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomTriangulated
@@ -52,8 +53,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
@@ -87,6 +86,18 @@ def qcHomMapLeft {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K) (E : (Dqc X).F
 theorem qcHomMapLeft_eq {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K)
     (E : (Dqc X).FullSubcategory) : qcHomMapLeft adjX φ E = (qcHomFlip QX E).map φ.op :=
   rfl
+
+/-- An isomorphism `K' ≅ K` induces an isomorphism `𝐑𝓗om(K, E) ≅ 𝐑𝓗om(K', E)`. -/
+theorem isIso_qcHomMapLeft {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K) [IsIso φ]
+    (E : (Dqc X).FullSubcategory) : IsIso (qcHomMapLeft adjX φ E) :=
+  inferInstanceAs (IsIso ((qcHomFlip QX E).map φ.op))
+
+/-- A functor `F` inverts the map induced by `φ` if and only if `𝐑𝓗om(-, E)` followed by `F` inverts
+`φ`. -/
+theorem isIso_map_qcHomMapLeft_iff {C : Type*} [Category* C] (F : (Dqc X).FullSubcategory ⥤ C)
+    {K' K : (Dqc X).FullSubcategory} (φ : K' ⟶ K) (E : (Dqc X).FullSubcategory) :
+    IsIso (F.map (qcHomMapLeft adjX φ E)) ↔ IsIso ((qcHomFlip QX E ⋙ F).map φ.op) :=
+  .rfl
 
 /-- Pasting of three commutative squares, in the form used for the evaluation. -/
 private theorem comp_eq_of_comm₃ {C : Type*} [Category* C] {A B B' D D' E F : C} {a : A ⟶ B}
@@ -187,6 +198,12 @@ def qcHomPullbackNatTrans (f : Y ⟶ X) (E : (Dqc X).FullSubcategory) :
     qcHomFlip QX E ⋙ pullQc f ⟶ (pullQc f).op ⋙ qcHomFlip QY ((pullQc f).obj E) where
   app K := qcHomPullbackMap f adjX adjY K.unop E
   naturality _ _ φ := qcHomPullbackMap_naturality_left adjX adjY f φ.unop E
+
+/-- The components of `qcHomPullbackNatTrans` are invertible where `qcHomPullbackMap` is. -/
+theorem isIso_qcHomPullbackNatTrans_app_iff (f : Y ⟶ X) (K E : (Dqc X).FullSubcategory) :
+    IsIso ((qcHomPullbackNatTrans adjX adjY f E).app (op K)) ↔
+      IsIso (qcHomPullbackMap f adjX adjY K E) :=
+  .rfl
 
 /-- Pasting of five commutative squares, in the form used for `qcHomPullbackMap_comp`. -/
 private theorem comp_eq_of_comm₅ {C : Type*} [Category* C] {A₀ A₁ A₂ A₃ A₄ A₅ B₀ B₁ B₂ B₃ B₄ B₅ : C}

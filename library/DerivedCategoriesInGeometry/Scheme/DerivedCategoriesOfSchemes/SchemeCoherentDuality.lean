@@ -11,6 +11,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OpenImmersion.SheafHomSchemeIsoModel
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DualizingComplexScheme
 public import Preliminaries.SheavesOnSpaces.OneDimensionalLocal.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherentOfFiniteType.Affine
 public import SchemeTheory.LimitsOfSchemes.SchemeRestriction
 public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.RingTheory.Dualizing.DerivedTorsion
@@ -50,7 +51,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] DCAG.AffineTilde.preservesFiniteColimits_tildeFunctor
-  DCAG.DerivedQCoh.preservesFiniteLimits_restrictFunctor
+  DCAG.AffineTilde.preservesFiniteLimits_restrictFunctor
 
 namespace DCAG.Duality
 
@@ -97,7 +98,7 @@ theorem isCoherent_homology_derivedSheafHom_derivedTilde
     isLE_derivedSheafHom_derivedTilde_of_injectiveAmplitude R _ ω (n + 1) a b hB hamp
   have h1 : IsIso ((DerivedCategory.homologyFunctor (StructureSheafModules (Spec R).sheaf) i).map
       (Dh.map (tl.map TL.mor₁).op)) :=
-    isIso_homology_mor₂ _ hD i
+    DerivedCategory.isIso_homologyMap_mor₂ _ hD i
       (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) i (by omega) (hX := hDB))
       (DerivedCategory.isZero_of_isLE _ (b - (n + 1)) (i + 1) (by omega) (hX := hDB))
   have hAle : TL.obj₁.IsLE n := inferInstanceAs (t.IsLE ((t.truncLE n).obj M) n)
@@ -111,10 +112,10 @@ theorem isCoherent_homology_derivedSheafHom_derivedTilde
       (Dh.map (tl.map TL.mor₁).op))) ≪≫
       (DerivedCategory.homologyFunctor (StructureSheafModules (Spec R).sheaf) i).mapIso
         (affinePseudoCoherentDerivedSheafHomIso R TL.obj₁ ω hApc ⟨a, hωge⟩)).symm
-    (CoherentAbelian.isCoherent_of_stacksIsCoherent (isCoherent_homology_tildeDerived R _ i
+    (isCoherent_homology_tildeDerived R _ i
       (DCAG.DerivedHom.finite_homology_derivedHom
         (DCAG.DerivedHom.derivedHomAdjunction (R := (R : Type u))) TL.obj₁ ω n a hAle hωge
-        hAf hω.finiteCohomology i)))
+        hAf hω.finiteCohomology i))
 
 end Affine
 
@@ -164,10 +165,10 @@ theorem isZero_restrict_homology_iff (V : X.Opens) (hV : IsAffineOpen V)
   let c : (Scheme.Modules.restrictFunctor V.ι).obj
         ((DerivedCategory.homologyFunctor X.Modules i).obj L) ≅
       e.functor.obj ((DerivedCategory.homologyFunctor (Spec Γ(X, V)).Modules i).obj E) :=
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso
+    ((CategoryTheory.Functor.mapDerivedCategoryHomologyIso
         (Scheme.Modules.restrictFunctor V.ι) i).app L).symm ≪≫
       (DerivedCategory.homologyFunctor V.toScheme.Modules i).mapIso iL ≪≫
-      (DerivedCategoryB.mapDerivedCategoryHomologyIso
+      (CategoryTheory.Functor.mapDerivedCategoryHomologyIso
         (Scheme.Modules.restrictFunctor hV.isoSpec.hom) i).app E
   refine ⟨fun h => ?_, fun h => (e.functor.map_isZero h).of_iso c⟩
   exact (e.inverse.map_isZero (h.of_iso c.symm)).of_iso (e.unitIso.app _)
@@ -200,7 +201,8 @@ theorem exists_isDualizingComplex_iso_restrictFunctor (V : X.Opens) (hV : IsAffi
         (Scheme.Modules.restrictFunctor hV.isoSpec.hom).mapDerivedCategory.obj
           ((tilde.functor Γ(X, V)).mapDerivedCategory.obj ω)) := by
   obtain ⟨ω, hω, ⟨e⟩⟩ := hK V hV
-  exact ⟨ω, hω, ⟨e ≪≫ (Dualizing.mapDerivedCategoryComp (tilde.functor Γ(X, V))
+  exact ⟨ω, hω, ⟨e ≪≫ (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso
+    (tilde.functor Γ(X, V))
     (Scheme.Modules.restrictFunctor hV.isoSpec.hom)).app ω⟩⟩
 
 /-- **Duality preserves `D_Coh`** ([Stacks, Tag 0A89]). For a dualizing complex `K` on a locally
@@ -217,12 +219,12 @@ theorem isCoherent_homology_derivedSheafHom_of_isDualizingComplex
   have hM := exists_finite_iso_restrictFunctor_of_isCoherent (U : X.Opens) U.2 L hL
   have hω := exists_isDualizingComplex_iso_restrictFunctor (U : X.Opens) U.2 hK
   exact isCoherent_of_modulesIso
-    (((DerivedCategoryB.mapDerivedCategoryHomologyIso
+    (((CategoryTheory.Functor.mapDerivedCategoryHomologyIso
         (Scheme.Modules.restrictFunctor (U : X.Opens).ι) i).app _).symm ≪≫
       (DerivedCategory.homologyFunctor (U : X.Opens).toScheme.Modules i).mapIso
         (restrictDerivedSheafHomIsoOfModels (U : X.Opens) U.2 hM.choose_spec.2.some
           hω.choose_spec.2.some) ≪≫
-      (DerivedCategoryB.mapDerivedCategoryHomologyIso
+      (CategoryTheory.Functor.mapDerivedCategoryHomologyIso
         (Scheme.Modules.restrictFunctor (U.2.isoSpec).hom) i).app _).symm
     (isCoherent_restrict_of_isOpenImmersion _ _
       (isCoherent_homology_derivedSheafHom_derivedTilde Γ(X, U) hω.choose hM.choose

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/FilteredColimitCokernelPresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,65 +14,16 @@ public import Mathlib.CategoryTheory.Limits.Types.Filtered
 public import Mathlib.CategoryTheory.Limits.Yoneda
 
 /-!
-# A cokernel of a map between filtered colimits as a filtered colimit of cokernels
+# The cokernel of a map of filtered colimits is a filtered colimit of cokernels
 
 Let `H : I ⥤ E` and `G : J ⥤ E` be filtered diagrams with colimit cocones `cH` and `cG`, and
-let `u : colim G ⟶ colim H`.  Suppose every `G j` is compact relative to `I`, meaning that
-`Hom(G j, -)` commutes with colimits of shape `I`.  Then `cokernel u` is the filtered colimit of
-the cokernels of the individual maps `α : G j ⟶ H i` which represent `u`.
+`u : colim G ⟶ colim H` a morphism. Suppose that `Hom(G j, -)` commutes with colimits of shape `I`
+for every `j`. Then `cokernel u` is the filtered colimit of the cokernels of the morphisms
+`α : G j ⟶ H i` that represent `u`.
 
-The index category is the one of the source: triples `(i, j, α)` with
-`α ≫ cH.ι.app i = cG.ι.app j ≫ u`, a morphism `(i, j, α) ⟶ (i', j', α')` being a pair
-`φ : i ⟶ i'`, `ψ : j ⟶ j'` with `α ≫ H.map φ = G.map ψ ≫ α'`.  Compactness of the `G j` makes
-this category filtered and makes both projections to `I` and to `J` final, so the two colimits
-are computed over it and `u` becomes the colimit of the `α`.
-
-## Main definitions
-
-* `IsCompactDiagram`: the compactness hypothesis, that `Hom(G j, -)` commutes with colimits of
-  the given shape.
-* `cokernelDiagram` and `cokernelCocone`: the diagram of cokernels of the components of a
-  natural transformation, and its cocone with point the cokernel of the induced map on the
-  colimits.
-* `Index`: the category of triples `(i, j, α)` above, with `toTarget` and `toSource` its
-  projections to `I` and `J`, and `indexNatTrans` the natural transformation
-  `G ∘ toSource ⟶ H ∘ toTarget` it carries.
-
-## Main results
-
-* `isColimitCokernelCocone`: cokernels commute with colimits — for a natural transformation of
-  diagrams with colimit cocones, the cokernels of the components have colimit the cokernel of
-  the induced map on the colimits.
-* `exists_representative`: two triples with chosen common indices admit a single compatible
-  representing map further along.
-* `isFiltered_index`, `final_toTarget`, `final_toSource`: the category of triples is filtered
-  and both projections are final.
-* `isColimitIndexCokernelCocone` and `exists_isColimit_cokernel`: `cokernel u` is the colimit of
-  `indexCokernelCocone`, and is a filtered colimit of cokernels of maps `G j ⟶ H i`.
-
-## Implementation notes
-
-`E` is only assumed to have zero morphisms and cokernels; no additivity is used.  The source's
-argument subtracts two maps `G j ⟶ H i` with the same image in `colim H` and pushes the
-difference to zero further along, but the same conclusion follows from the injectivity half of
-`Hom(G j, colim H) = colim Hom(G j, H i)` applied to the two maps directly, which needs no
-subtraction.
-
-`cokernelDiagram` is a `Functor`, so `(cokernelDiagram f).obj k` is not reducibly
-`cokernel (f.app k)`; everything below is therefore phrased through `diagramπ` and
-`diagramDesc`, whose types name the functor's value, rather than through `cokernel.π` and
-`cokernel.desc` directly.
-
-This is the formal second half of the proof of Stacks 07UW, where `E` is the category of
-`𝒪_X`-modules on an algebraic space, the `G j` and `H i` are of finite presentation, the
-compactness hypothesis is Stacks 07U7 and `cokernel u` is the module being presented.  The
-statement here is pure category theory and carries no tag.
-
-## References
-
-* [Stacks Project, Tag 07UW](https://stacks.math.columbia.edu/tag/07UW)
-* [Stacks Project, Tag 07U7](https://stacks.math.columbia.edu/tag/07U7)
--/
+The index category has the triples `(i, j, α)` with `α ≫ cH.ι.app i = cG.ι.app j ≫ u` as objects,
+and pairs `φ : i ⟶ i'`, `ψ : j ⟶ j'` with `α ≫ H.map φ = G.map ψ ≫ α'` as morphisms. It is filtered,
+and its projections to `I` and `J` are final. -/
 
 @[expose] public section
 
@@ -172,7 +124,7 @@ noncomputable def cokernelCocone (f : L ⟶ N) (g : l.pt ⟶ n.pt)
   pt := cokernel g
   ι :=
     { app := cokernelCoconeApp f g hfg
-      naturality := fun {_ _} h =>
+      naturality := fun {_ _} h ↦
         (map_comp_cokernelCoconeApp f g hfg h).trans (Category.comp_id _).symm }
 
 /-- The point of `cokernelCocone f g hfg` is `cokernel g`. -/
@@ -194,7 +146,7 @@ noncomputable def liftToTarget (f : L ⟶ N) (s : Cocone (cokernelDiagram f)) : 
   pt := s.pt
   ι :=
     { app k := diagramπ f k ≫ s.ι.app k
-      naturality := fun {_ _} h =>
+      naturality := fun {_ _} h ↦
         (map_comp_diagramπ_comp f s h).trans (Category.comp_id _).symm }
 
 /-- The legs of `liftToTarget f s` are the projections followed by the legs of `s`. -/
@@ -215,7 +167,7 @@ theorem comp_liftToTarget_ι_app (f : L ⟶ N) (s : Cocone (cokernelDiagram f)) 
   have h : (f.app k ≫ diagramπ f k) ≫ s.ι.app k = 0 := by rw [comp_diagramπ, zero_comp]
   exact (Category.assoc _ _ _).symm.trans h
 
-/-- **Cokernels commute with colimits.**  For a natural transformation `f : L ⟶ N` of diagrams
+/-- For a natural transformation `f : L ⟶ N` of diagrams
 with colimit cocones `l` and `n`, and `g : l.pt ⟶ n.pt` induced by `f`, the cokernels of the
 components of `f` have colimit `cokernel g`. -/
 noncomputable def isColimitCokernelCocone (f : L ⟶ N) (hl : IsColimit l) (hn : IsColimit n)
@@ -226,9 +178,9 @@ noncomputable def isColimitCokernelCocone (f : L ⟶ N) (hl : IsColimit l) (hn :
     intro k
     rw [← Category.assoc, hfg k, Category.assoc, hn.fac, comp_liftToTarget_ι_app, comp_zero]
   refine
-    { desc := fun s => cokernel.desc g (hn.desc (liftToTarget f s)) (kill s)
-      fac := fun s k => ?_
-      uniq := fun s m hm => ?_ }
+    { desc := fun s ↦ cokernel.desc g (hn.desc (liftToTarget f s)) (kill s)
+      fac := fun s k ↦ ?_
+      uniq := fun s m hm ↦ ?_ }
   · change cokernelCoconeApp f g hfg k ≫
       cokernel.desc g (hn.desc (liftToTarget f s)) (kill s) = s.ι.app k
     apply diagram_hom_ext
@@ -257,8 +209,8 @@ section Index
 variable {I : Type u₁} [Category.{v₁} I] {J : Type u₂} [Category.{v₂} J]
   {H : I ⥤ E} {G : J ⥤ E} (cH : Cocone H) (cG : Cocone G) (u : cG.pt ⟶ cH.pt)
 
-/-- A triple `(i, j, α)` of an object of `I`, an object of `J` and a map `α : G j ⟶ H i`
-representing `u` on the nose. -/
+/-- A triple `(i, j, α)` of an object of `I`, an object of `J` and a map `α : G j ⟶ H i` that
+represents `u`. -/
 structure Index where
   /-- The index in the target diagram. -/
   i : I
@@ -376,7 +328,7 @@ theorem exists_representative (hH : IsColimit cH) (hfp : IsCompactDiagram I G)
   refine ⟨p₂, ν ≫ φ₁ ≫ φ₂, γ ≫ H.map (μ ≫ φ₁ ≫ φ₂), ?_, ?_, ?_⟩
   · rw [Category.assoc, cH.w (μ ≫ φ₁ ≫ φ₂)]
     exact hγ
-  · have hx := congrArg (fun k : G.obj x.j ⟶ H.obj p₁ => k ≫ H.map φ₂) h₁
+  · have hx := congrArg (fun k : G.obj x.j ⟶ H.obj p₁ ↦ k ≫ H.map φ₂) h₁
     simp only [Category.assoc, ← Functor.map_comp] at hx ⊢
     simpa using hx
   · simp only [Category.assoc, ← Functor.map_comp] at h₂ ⊢
@@ -425,7 +377,7 @@ theorem final_toTarget (hH : IsColimit cH) (hfp : IsCompactDiagram I G) :
     (toTarget cH cG u).Final := by
   have := isFiltered_index cH cG u hH hfp
   obtain ⟨w⟩ := nonempty_index cH cG u hH hfp
-  refine Functor.final_of_exists_of_isFiltered _ (fun i => ?_) (fun {i x} s s' => ?_)
+  refine Functor.final_of_exists_of_isFiltered _ (fun i ↦ ?_) (fun {i x} s s' ↦ ?_)
   · obtain ⟨p, φ, α, hα, -, -⟩ := exists_representative hH hfp w w
       (IsFiltered.rightToMax i w.i) (IsFiltered.rightToMax i w.i) (𝟙 w.j) (𝟙 w.j)
     exact ⟨⟨p, _, α, hα⟩, ⟨IsFiltered.leftToMax i w.i ≫ φ⟩⟩
@@ -440,7 +392,7 @@ omit [HasZeroMorphisms E] [HasCokernels E] in
 theorem final_toSource (hH : IsColimit cH) (hfp : IsCompactDiagram I G) :
     (toSource cH cG u).Final := by
   have := isFiltered_index cH cG u hH hfp
-  refine Functor.final_of_exists_of_isFiltered _ (fun j => ?_) (fun {j x} s s' => ?_)
+  refine Functor.final_of_exists_of_isFiltered _ (fun j ↦ ?_) (fun {j x} s s' ↦ ?_)
   · obtain ⟨i, γ, hγ⟩ := exists_factor hH hfp j (cG.ι.app j ≫ u)
     exact ⟨⟨i, j, γ, hγ⟩, ⟨𝟙 j⟩⟩
   · obtain ⟨c, φ, α, hα, h, -⟩ := exists_representative hH hfp x x (𝟙 x.i) (𝟙 x.i)
@@ -466,7 +418,7 @@ omit [IsFiltered I] [IsFiltered J] in
 @[simp]
 theorem indexCokernelCocone_pt : (indexCokernelCocone cH cG u).pt = cokernel u := rfl
 
-/-- **The cokernel of `u` is the colimit of the cokernels of its representatives.** -/
+/-- The cokernel of `u` is the colimit of the cokernels of its representatives. -/
 noncomputable def isColimitIndexCokernelCocone (hH : IsColimit cH) (hG : IsColimit cG)
     (hfp : IsCompactDiagram I G) : IsColimit (indexCokernelCocone cH cG u) :=
   have := isFiltered_index cH cG u hH hfp

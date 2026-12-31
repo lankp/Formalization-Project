@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/Stabilizer/Compose.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,9 +13,8 @@ public import SchemeTheory.GroupoidSchemes.Pullback
 # The calculus of composition of generalized arrows of a groupoid scheme
 
 `DCAG.Groupoids.GroupoidScheme.compose` composes two composable generalized arrows of a
-groupoid scheme. Collected here are the basic rules it obeys: its source and target, its
-compatibility with precomposition in the test object, associativity, and the congruence rule
-replacing the two arrows of a composite by equal ones.
+groupoid scheme. The source and target of a composite are computed, and composition commutes
+with precomposition in the test object.
 
 ## Main results
 
@@ -56,7 +56,7 @@ lemma groupoidCompose_pre {S : Scheme.{u}} (G : GroupoidScheme S)
     (w : f ≫ G.source = g ≫ G.target) :
     k ≫ G.compose f g w =
       G.compose (k ≫ f) (k ≫ g)
-        (by simpa only [Category.assoc] using congrArg (fun z => k ≫ z) w) := by
+        (by simpa only [Category.assoc] using congrArg (fun z ↦ k ≫ z) w) := by
   simp only [GroupoidScheme.compose, ← Category.assoc]
   congr 1
   apply pullback.hom_ext

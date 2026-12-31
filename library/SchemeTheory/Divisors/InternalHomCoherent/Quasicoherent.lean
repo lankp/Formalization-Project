@@ -2,58 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/InternalHomCoherent/Quasicoherent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.CoherentFinitePresentation
 public import Preliminaries.SheavesOfModules.InternalHomCoherent.LocalKernel
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentLocal
+public import SchemeTheory.Schemes.AffineQcohPushforward.Colimits
 public import SchemeTheory.Schemes.QcohLimits.Basic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Quasi-coherence of the sheaf-hom of modules on a scheme
 
 Let `X` be a scheme and let `F`, `G` be `𝒪_X`-modules with `F` of finite presentation and `G`
-quasi-coherent. Then `SheafHom(F, G)` is quasi-coherent.
-
-The input is the first clause of [Stacks, Tag 01CQ]: around every point `SheafHom(F, G)` is the
-kernel of a morphism between finite direct sums of copies of `G`. Quasi-coherent modules on a
-scheme are stable under kernels
-(`DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel`) and under coproducts
-(`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_colimit`), and quasi-coherence
-is local on the base (`DCAG.Modules.isQuasicoherent_of_restrict`), so the local kernel
-description suffices.
+quasi-coherent. Then `SheafHom(F, G)` is quasi-coherent ([Stacks, Tag 01CQ]).
 
 ## Main results
 
-* `AlgebraicGeometry.isQuasicoherent_of_locally_isoKernel`: a module which is, around every
-  point, the kernel of a morphism between finite direct sums of copies of a fixed quasi-coherent
-  module is quasi-coherent.
-* `AlgebraicGeometry.sheafHom_isQuasicoherent`: **the quasi-coherence clause of
-  [Stacks, Tag 0AXZ]**, which is the assertion of Schemes, [Stacks, Tag 01LA] used in its proof.
-  The sheaf-hom from a module of finite presentation into a quasi-coherent module is
-  quasi-coherent.
-
-## Implementation notes
-
-**Where the statement lives.** The local kernel description of
-`library/Preliminaries/SheavesOfModules/InternalHomCoherent/LocalKernel.lean` is phrased on the
-slice
-sites of the site of opens: it produces an isomorphism `SheafHom(F, G)|_U ≅ ker f` of sheaves of
-modules over `𝒪_X.over U`. Everything about quasi-coherence on a scheme is phrased with
-`AlgebraicGeometry.Scheme.Modules.restrict` along the open immersion `U.ι`. The two are compared
-by `AlgebraicGeometry.Scheme.Modules.overEquiv`, which is an equivalence and hence carries the
-kernel and the coproducts across;
-`AlgebraicGeometry.Scheme.Modules.overFunctorEquiv` identifies its forward image of `M.over U`
-with `M.restrict U.ι`.
-
-**Why the index type is `Fin m`.** That is the shape the local kernel description produces, and
-it is below the universe of the site, so the coproduct lemma is applied through
-`DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_colimit` at the shape
-`Discrete (Fin m)` rather than through the coproduct lemma
-`isQuasicoherent_sigma`, whose index type is pinned to the universe of the scheme.
+* `AlgebraicGeometry.isQuasicoherent_of_locally_isoKernel`: a module which is locally a kernel of a
+  morphism between finite direct sums of copies of a quasi-coherent module is quasi-coherent
+* `AlgebraicGeometry.sheafHom_isQuasicoherent`: on a scheme, the sheaf-hom `SheafHom(F, G)` from a
+  module of finite presentation into a quasi-coherent module is quasi-coherent
 
 ## References
 
@@ -84,10 +84,8 @@ theorem isQuasicoherent_finCoprod {m : ℕ} (Q : X.Modules) [Q.IsQuasicoherent] 
   DCAG.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_colimit
     (Discrete.functor fun _ : Fin m => Q) fun _ => inferInstanceAs Q.IsQuasicoherent
 
-/-- The slice-site reading of a finite direct sum of copies of a quasi-coherent module is
-quasi-coherent on the open subscheme: restriction preserves quasi-coherence, and
-`AlgebraicGeometry.Scheme.Modules.overEquiv` is an equivalence, so it carries the coproduct
-across. -/
+/-- A finite direct sum of copies of the restriction of a quasi-coherent module to an open is
+quasi-coherent on the open subscheme. -/
 theorem isQuasicoherent_overEquiv_finCoprod (U : X.Opens) (G : X.Modules) [G.IsQuasicoherent]
     (m : ℕ) :
     ((Scheme.Modules.overEquiv U).functor.obj (∐ fun _ : Fin m => G.over U)).IsQuasicoherent := by
@@ -110,12 +108,8 @@ theorem isQuasicoherent_overEquiv_kernel (U : X.Opens) (G : X.Modules) [G.IsQuas
     (DCAG.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel
       ((Scheme.Modules.overEquiv U).functor.map f))
 
-/-- **A module which is locally a kernel of a morphism between finite direct sums of copies of a
-quasi-coherent module is quasi-coherent.**
-
-The hypothesis is the shape of the local description supplied by the first clause of
-[Stacks, Tag 01CQ]; the conclusion follows because quasi-coherence is local on the base and
-quasi-coherent modules are stable under finite coproducts and under kernels. -/
+/-- A module which is locally a kernel of a morphism between finite direct sums of copies of a
+quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherent_of_locally_isoKernel (H G : X.Modules) [G.IsQuasicoherent]
     (h : ∀ x : X, ∃ U : X.Opens, x ∈ U ∧ ∃ (m n : ℕ)
       (f : (∐ fun _ : Fin m => G.over U) ⟶ (∐ fun _ : Fin n => G.over U)),
@@ -130,14 +124,8 @@ theorem isQuasicoherent_of_locally_isoKernel (H G : X.Modules) [G.IsQuasicoheren
   exact DCAG.Modules.isQuasicoherent_of_restrict H U
     (le_antisymm le_top fun x _ => Opens.mem_iSup.mpr ⟨x, hU x⟩) hqc
 
-/-- **The quasi-coherence clause of [Stacks, Tag 0AXZ].** On a scheme, the sheaf-hom
-`SheafHom(F, G)` from a module of finite presentation into a quasi-coherent module is
-quasi-coherent.
-
-This is the assertion of Schemes, [Stacks, Tag 01LA] which makes the statement of Tag 0AXZ
-meaningful: torsion freeness is a notion for quasi-coherent modules. It is deduced from the
-first clause of [Stacks, Tag 01CQ],
-`DCAG.SheafOfModules.InternalHom.exists_locally_isoKernel_sheafInternalHom`. -/
+/-- On a scheme, the sheaf-hom `SheafHom(F, G)` from a module of finite presentation into a
+quasi-coherent module is quasi-coherent. -/
 @[stacks 0AXZ "quasi-coherence"]
 theorem sheafHom_isQuasicoherent (F G : X.Modules)
     [F.IsFinitePresentation] [G.IsQuasicoherent] :

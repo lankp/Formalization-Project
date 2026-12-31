@@ -70,6 +70,14 @@ section Operator
 
 variable {k R}
 
+/-- The operator `diagonalOperator x M` is the action of the shifted morphism `x` on `M` through the
+unit isomorphism `bimoduleTensorDiagonalIso`. -/
+theorem diagonalOperator_eq_unitShiftedHomAction {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
+    (M : DerivedCategory (ModuleCat.{u} R)) :
+    diagonalOperator x M =
+      (bimoduleTensor k R).unitShiftedHomAction .int (bimoduleTensorDiagonalIso k R) x M :=
+  rfl
+
 /-- The operator `diagonalExtOperator ξ M` is the diagonal operator of the morphism of `ξ`. -/
 theorem diagonalExtOperator_eq (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) :

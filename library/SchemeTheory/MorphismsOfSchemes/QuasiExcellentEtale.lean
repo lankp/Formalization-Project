@@ -5,11 +5,14 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Profinite
+public import SchemeTheory.Descent.LocalProperties.Regular
+public import SchemeTheory.Descent.SchemeProperty.UniversallyInjective
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.Stability
 public import Preliminaries.MoreOnAlgebra.GRingDescent
 public import Preliminaries.Tags.Attribute
 public import SchemeTheory.Descent.EtaleLocal.Noetherian
 public import SchemeTheory.Descent.LocalOnSource.PolynomialGeometry
-public import SchemeTheory.Descent.LocalProperties.Criterion
 public import SchemeTheory.Descent.LocalProperties.RegularGerm
 public import SchemeTheory.Descent.SchemeProperty.Regular
 public import SchemeTheory.MorphismsOfSchemes.Properties.ExcellentCriteria

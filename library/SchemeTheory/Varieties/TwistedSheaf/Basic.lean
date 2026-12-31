@@ -2,46 +2,54 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistedSheaf/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; proofs, docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.TopologiesOnSchemes.Syntomic.Coverings
+public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Coverings
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.ChosenEtaleSite
+public import SchemeTheory.MorphismsOfSchemes.FinitePresentationPoint
+public import SchemeTheory.MorphismsOfSchemes.Descent.Germs.EtaleQuasiFinite
+public import SchemeTheory.EtaleCohomology.Topologies.SmallEtaleGlobalFunctions
+public import SchemeTheory.Descent.SurjectiveEtaleDescent
+public import SchemeTheory.Descent.SchemeProperty.FpqcLocal
+public import SchemeTheory.Descent.FpqcQuasiFinite
+public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
+public import Preliminaries.Categories.Pullback
+public import Preliminaries.SheavesOfModules.Divisors.TensorPower
 public import Preliminaries.CommutativeAlgebra.Polynomial.Numerical
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPowerCoherence
 public import SchemeTheory.PropertiesOfSchemes.InvertibleClasses.Basic
-public import Preliminaries.SheavesOfModules.Ample.AmpleCriteria
 
 /-!
-# Twisting a sheaf by integer powers of finitely many invertible sheaves
+# Twists of a sheaf by powers of invertible sheaves
 
-For a sheaf of modules `ℱ` on a scheme and invertible sheaves `𝓛_1, …, 𝓛_r`, the twist
-`ℱ ⊗ 𝓛_1^{⊗ n_1} ⊗ ⋯ ⊗ 𝓛_r^{⊗ n_r}` depends only on the isomorphism class of `ℱ`, is `ℱ` for
-the zero exponent vector, and raising one exponent by one tensors it by the corresponding
-invertible sheaf.
+For a sheaf of modules `ℱ` on a scheme, invertible sheaves `𝓛₁, …, 𝓛ᵣ` and integers `n₁, …, nᵣ`, the
+twist is `ℱ ⊗ 𝓛₁^{⊗ n₁} ⊗ ⋯ ⊗ 𝓛ᵣ^{⊗ nᵣ}`. It is functorial for isomorphisms of `ℱ`, is `ℱ` for
+exponents zero, and raising one exponent by one tensors it with the corresponding invertible sheaf.
 
 ## Main definitions
 
-* `AlgebraicGeometry.twistedSheaf`: the iterated tensor product
-  `ℱ ⊗ 𝓛_1^{⊗ n_1} ⊗ ⋯ ⊗ 𝓛_r^{⊗ n_r}`, bracketed from the left.
-* `AlgebraicGeometry.twistList`: the same fold over an arbitrary list of indices, starting from
-  an arbitrary sheaf.
-
-## Main results
-
+* `AlgebraicGeometry.twistedSheaf`: the twist `ℱ ⊗ 𝓛₁^{⊗ n₁} ⊗ ⋯ ⊗ 𝓛ᵣ^{⊗ nᵣ}`.
+* `AlgebraicGeometry.twistList`: the twist by the invertible sheaves of a list of indices.
 * `DCAG.SheafOfModules.Invertible.tensorProductSwapIso`: `(M ⊗ A) ⊗ B ≅ (M ⊗ B) ⊗ A`.
 * `DCAG.SheafOfModules.Invertible.tensorProductPowerSuccIso`:
   `M ⊗ 𝓛^{⊗ (n + 1)} ≅ (M ⊗ 𝓛^{⊗ n}) ⊗ 𝓛`.
 * `AlgebraicGeometry.twistedSheafIsoOfIso`: isomorphic sheaves have isomorphic twists.
-* `AlgebraicGeometry.twistedSheafZeroIso`: the twist by the zero exponent vector is the sheaf
-  itself.
-* `AlgebraicGeometry.twistedSheafUpdateIso`: raising the `i`-th exponent by one tensors the twist
-  by `𝓛_i`: `ℱ ⊗ ⋯ 𝓛_i^{⊗ (n_i + 1)} ⋯ ≅ (ℱ ⊗ ⋯ 𝓛_i^{⊗ n_i} ⋯) ⊗ 𝓛_i`.
-* `AlgebraicGeometry.finrank_cohomologyOverField_twistedSheaf_update` and
-  `AlgebraicGeometry.eulerCharacteristic_twistedSheaf_update`: the cohomology and the Euler
-  characteristic of the twist with the `i`-th exponent raised by one are those of the twist
-  tensored by `𝓛_i`.
-* `AlgebraicGeometry.twistedSheaf_isCoherent_of_tensorSheaf_isCoherent`: every twist of a
-  coherent sheaf is coherent, provided tensoring a coherent sheaf by an invertible sheaf is
-  coherent.
+* `AlgebraicGeometry.twistedSheafZeroIso`: the twist with exponents zero is the sheaf itself.
+* `AlgebraicGeometry.twistedSheafUpdateIso`: the twist with the `i`-th exponent raised by one is the
+  twist tensored with `𝓛ᵢ`.
+
+## Main results
+
+* `AlgebraicGeometry.twistedSheaf_induction`: a property kept by the tensor product with an
+  invertible sheaf is kept by every twist.
+* `AlgebraicGeometry.eulerCharacteristic_twistedSheaf_update`: the Euler characteristic of the twist
+  with the `i`-th exponent raised by one is that of the twist tensored with `𝓛ᵢ`.
 
 ## References
 
@@ -66,32 +74,28 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [HasWeakSheafify J AddCommGrpCat.{w}]
 
+/-- The tensor product of two sheaves of modules over `O`. -/
+local macro:70 M:term:70 " ⊗ₛ " N:term:71 : term =>
+  `(((DCAG.SheafOfModules.Tensor.sheafTensor
+    ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ O (forget₂ CommRingCat RingCat) hO⟩).obj $M).obj $N)
+
 /-- The isomorphism `(M ⊗ A) ⊗ B ≅ (M ⊗ B) ⊗ A`. -/
-noncomputable def tensorProductSwapIso
+def tensorProductSwapIso
     (M A B : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO)) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O)
-        (forget₂ CommRingCat RingCat) (hO)⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O,
-        Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj (M)).obj
-        (A))))).obj (B)) ≅ (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O,
-        Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj
-        (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O)
-        (forget₂ CommRingCat RingCat) (hO)⟩).obj (M)).obj (B))))).obj (A)) :=
+    (M ⊗ₛ A) ⊗ₛ B ≅ (M ⊗ₛ B) ⊗ₛ A :=
   tensorProductAssociator O hO M A B ≪≫
     tensorProductIso O hO (Iso.refl M) (tensorProductBraiding O hO A B) ≪≫
     (tensorProductAssociator O hO M B A).symm
 
 /-- The isomorphism `M ⊗ L^{⊗ (n + 1)} ≅ (M ⊗ L^{⊗ n}) ⊗ L`. -/
-noncomputable def tensorProductPowerSuccIso
+def tensorProductPowerSuccIso
     (M L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf O hO))
-    [AlgebraicGeometry.SheafOfModules.IsInvertible O hO L] (n : ℤ) :
-    (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O)
-        (forget₂ CommRingCat RingCat) (hO)⟩).obj (M)).obj ((tensorPower O hO L (n + 1)))) ≅
-      (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O)
-          (forget₂ CommRingCat RingCat) (hO)⟩).obj (((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨O,
-          Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj (M)).obj
-          ((tensorPower O hO L n)))))).obj (L)) :=
-  tensorProductIso O hO (Iso.refl M) (tensorPowerSuccIso O hO L n).symm ≪≫
-    (tensorProductAssociator O hO M (tensorPower O hO L n) L).symm
+    [DCAG.SheafOfModules.IsInvertible O hO L] (n : ℤ) :
+    M ⊗ₛ DCAG.SheafOfModules.TensorPower.tensorPower O hO L (n + 1) ≅
+      (M ⊗ₛ DCAG.SheafOfModules.TensorPower.tensorPower O hO L n) ⊗ₛ L :=
+  tensorProductIso O hO (Iso.refl M)
+    (DCAG.SheafOfModules.TensorPower.tensorPowerSuccIso O hO L n).symm ≪≫
+    (tensorProductAssociator O hO M (DCAG.SheafOfModules.TensorPower.tensorPower O hO L n) L).symm
 
 end DCAG.SheafOfModules.Invertible
 
@@ -101,107 +105,93 @@ open DCAG.SheafOfModules.Invertible
 
 variable {X : Scheme.{u}} {r : ℕ}
 
-/-- The successive twists of `ℱ` by integer tensor powers of a finite family of invertible
-sheaves: `ℱ ⊗ 𝓛_1^{⊗ n_1} ⊗ ⋯ ⊗ 𝓛_r^{⊗ n_r}`, bracketed from the left and taken in the order of
-the index. -/
-noncomputable def twistedSheaf (F : X.Modules) (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] (n : Fin r → ℤ) :
+/-- The tensor product of two sheaves of modules on `X`. -/
+local macro:70 M:term:70 " ⊗ₛ " N:term:71 : term =>
+  `(((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
+    X.presheaf (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj $M).obj $N)
+
+/-- The twist `ℱ ⊗ 𝓛₁^{⊗ n₁} ⊗ ⋯ ⊗ 𝓛ᵣ^{⊗ nᵣ}` of a sheaf of modules `ℱ` by integer tensor powers of
+invertible sheaves `𝓛₁, …, 𝓛ᵣ`, bracketed from the left. -/
+def twistedSheaf (F : X.Modules) (L : Fin r → X.Modules)
+    [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] (n : Fin r → ℤ) :
     X.Modules :=
   (List.finRange r).foldl
-    (fun M i => (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-        Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (M)).obj ((tensorPower X.presheaf X.ringCatSheaf.2 (L i)
-        (n i))))) F
+    (fun M i ↦ M ⊗ₛ DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf X.ringCatSheaf.2 (L i)
+      (n i)) F
 
 section TwistList
 
 variable (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
-/-- The fold defining `AlgebraicGeometry.twistedSheaf`, over an arbitrary list of indices and
-starting from an arbitrary sheaf. -/
-noncomputable def twistList (e : Fin r → ℤ) (l : List (Fin r)) (M : X.Modules) :
-    X.Modules :=
-  l.foldl
-    (fun M i => (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-        Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (M)).obj ((tensorPower X.presheaf X.ringCatSheaf.2 (L i)
-        (e i))))) M
+/-- The twist `M ⊗ 𝓛ᵢ^{⊗ eᵢ} ⊗ 𝓛ⱼ^{⊗ eⱼ} ⊗ ⋯` of a sheaf of modules `M` along a list `i, j, …` of
+indices, bracketed from the left. -/
+def twistList (e : Fin r → ℤ) (l : List (Fin r)) (M : X.Modules) : X.Modules :=
+  l.foldl (fun M i ↦ M ⊗ₛ DCAG.SheafOfModules.TensorPower.tensorPower X.presheaf X.ringCatSheaf.2
+    (L i) (e i)) M
 
-/-- The fold of an isomorphism. -/
-noncomputable def twistListIso (e : Fin r → ℤ) (l : List (Fin r)) :
+/-- Isomorphic sheaves have isomorphic twists along a list. -/
+def twistListIso (e : Fin r → ℤ) (l : List (Fin r)) :
     ∀ {M M' : X.Modules}, (M ≅ M') → (twistList L e l M ≅ twistList L e l M') := by
   induction l with
-  | nil => exact fun ε => ε
-  | cons i t ih => exact fun ε => ih (tensorProductIso X.presheaf X.ringCatSheaf.2 ε (Iso.refl _))
+  | nil => exact fun ε ↦ ε
+  | cons i t ih => exact fun ε ↦ ih (tensorProductIso X.presheaf X.ringCatSheaf.2 ε (Iso.refl _))
 
-/-- Exponent vectors agreeing on the indices of the list give isomorphic folds. -/
-noncomputable def twistListCongrIso {e₁ e₂ : Fin r → ℤ} (l : List (Fin r))
+/-- Exponents that agree on the indices of a list give isomorphic twists along the list. -/
+def twistListCongrIso {e₁ e₂ : Fin r → ℤ} (l : List (Fin r))
     (h : ∀ i ∈ l, e₁ i = e₂ i) : ∀ M : X.Modules, twistList L e₁ l M ≅ twistList L e₂ l M := by
   induction l with
-  | nil => exact fun _ => Iso.refl _
+  | nil => exact fun _ ↦ Iso.refl _
   | cons i t ih =>
-    exact fun M =>
+    exact fun M ↦
       twistListIso L e₁ t (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl M)
-          (tensorPowerReindex X.presheaf X.ringCatSheaf.2 (L i)
+          (DCAG.SheafOfModules.TensorPower.tensorPowerReindex X.presheaf X.ringCatSheaf.2 (L i)
             (h i (List.mem_cons_self ..)))) ≪≫
-        ih (fun j hj => h j (List.mem_cons_of_mem _ hj)) _
+        ih (fun j hj ↦ h j (List.mem_cons_of_mem _ hj)) _
 
-/-- A factor not twisted by the fold passes through it. -/
-noncomputable def twistListTensorIso (e : Fin r → ℤ) (l : List (Fin r)) :
-    ∀ M A : X.Modules, twistList L e l ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-        Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj (M)).obj (A))) ≅
-      (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
-          ((twistList L e l M))).obj (A)) := by
+/-- The twist of `M ⊗ A` along a list is the twist of `M` tensored with `A`. -/
+def twistListTensorIso (e : Fin r → ℤ) (l : List (Fin r)) :
+    ∀ M A : X.Modules, twistList L e l (M ⊗ₛ A) ≅ twistList L e l M ⊗ₛ A := by
   induction l with
-  | nil => exact fun _ _ => Iso.refl _
+  | nil => exact fun _ _ ↦ Iso.refl _
   | cons i t ih =>
-    exact fun M A => twistListIso L e t (tensorProductSwapIso _ _ M A _) ≪≫ ih _ A
+    exact fun M A ↦ twistListIso L e t (tensorProductSwapIso _ _ M A _) ≪≫ ih _ A
 
-/-- The fold with all exponents zero does nothing. -/
-noncomputable def twistListZeroIso (l : List (Fin r)) :
+/-- The twist along a list with exponents zero is the sheaf itself. -/
+def twistListZeroIso (l : List (Fin r)) :
     ∀ M : X.Modules, twistList L 0 l M ≅ M := by
   induction l with
-  | nil => exact fun _ => Iso.refl _
+  | nil => exact fun _ ↦ Iso.refl _
   | cons i t ih =>
-    exact fun M => ih _ ≪≫ tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 M
+    exact fun M ↦ ih _ ≪≫ tensorProductRightUnitor X.presheaf X.ringCatSheaf.2 M
 
-/-- If the list of indices has no repetitions and contains `i`, and the two exponent vectors
-agree away from `i` while the first exceeds the second by one at `i`, then the first fold is the
-second tensored by `𝓛_i`. -/
-noncomputable def twistListUpdateIso {e₁ e₂ : Fin r → ℤ} (i : Fin r) (hi : e₁ i = e₂ i + 1) :
+/-- Let `l` be a list of indices without repetitions that contains `i`, and let `e₁` and `e₂` be
+exponents that agree on `l` away from `i`, with `e₁ᵢ = e₂ᵢ + 1`. Then the twist along `l` with
+exponents `e₁` is the twist with exponents `e₂` tensored with `𝓛ᵢ`. -/
+def twistListUpdateIso {e₁ e₂ : Fin r → ℤ} (i : Fin r) (hi : e₁ i = e₂ i + 1) :
     ∀ l : List (Fin r), l.Nodup → i ∈ l → (∀ j ∈ l, j ≠ i → e₁ j = e₂ j) →
-      ∀ M : X.Modules, twistList L e₁ l M ≅
-        (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
-            ((twistList L e₂ l M))).obj ((L i))) := by
+      ∀ M : X.Modules, twistList L e₁ l M ≅ twistList L e₂ l M ⊗ₛ L i := by
   intro l
   induction l with
-  | nil => exact fun _ h => absurd h (by simp)
+  | nil => exact fun _ h ↦ absurd h (by simp)
   | cons a t ih =>
     intro hnd hmem hagree M
     by_cases ha : a = i
     · subst ha
-      have hat : a ∉ t := (List.nodup_cons.1 hnd).1
-      exact twistListCongrIso L t
-            (fun j hj => hagree j (List.mem_cons_of_mem _ hj) fun h => hat (h ▸ hj)) _ ≪≫
+      exact twistListCongrIso L t (fun j hj ↦ hagree j (List.mem_cons_of_mem _ hj)
+            fun h ↦ (List.nodup_cons.1 hnd).1 (h ▸ hj)) _ ≪≫
           twistListIso L e₂ t
             (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl M)
-                (tensorPowerReindex X.presheaf X.ringCatSheaf.2 (L a) hi) ≪≫
+                (DCAG.SheafOfModules.TensorPower.tensorPowerReindex X.presheaf X.ringCatSheaf.2
+                  (L a) hi) ≪≫
               tensorProductPowerSuccIso X.presheaf X.ringCatSheaf.2 M (L a) (e₂ a)) ≪≫
         twistListTensorIso L e₂ t _ (L a)
-    · have hat : i ∈ t := by
-        rcases List.mem_cons.1 hmem with h | h
-        · exact absurd h.symm ha
-        · exact h
-      exact ih (List.nodup_cons.1 hnd).2 hat
-          (fun j hj => hagree j (List.mem_cons_of_mem _ hj)) _ ≪≫
+    · exact ih (List.nodup_cons.1 hnd).2 ((List.mem_cons.1 hmem).resolve_left (Ne.symm ha))
+          (fun j hj ↦ hagree j (List.mem_cons_of_mem _ hj)) _ ≪≫
         tensorProductIso X.presheaf X.ringCatSheaf.2
           (twistListIso L e₂ t
             (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl M)
-              (tensorPowerReindex X.presheaf X.ringCatSheaf.2 (L a)
+              (DCAG.SheafOfModules.TensorPower.tensorPowerReindex X.presheaf X.ringCatSheaf.2 (L a)
                 (hagree a (List.mem_cons_self ..) ha))))
           (Iso.refl (L i))
 
@@ -210,68 +200,53 @@ end TwistList
 section Twists
 
 variable (F : X.Modules) (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
 /-- Isomorphic sheaves have isomorphic twists. -/
-noncomputable def twistedSheafIsoOfIso {F F' : X.Modules} (ε : F ≅ F') (n : Fin r → ℤ) :
+def twistedSheafIsoOfIso {F F' : X.Modules} (ε : F ≅ F') (n : Fin r → ℤ) :
     twistedSheaf F L n ≅ twistedSheaf F' L n :=
   twistListIso L n (List.finRange r) ε
 
-/-- The twist by the zero exponent vector is the sheaf itself. -/
-noncomputable def twistedSheafZeroIso : twistedSheaf F L 0 ≅ F :=
+/-- The twist with all exponents zero is the sheaf itself. -/
+def twistedSheafZeroIso : twistedSheaf F L 0 ≅ F :=
   twistListZeroIso L (List.finRange r) F
 
-/-- Raising the `i`-th exponent by one tensors the twist by `𝓛_i`. -/
-noncomputable def twistedSheafUpdateIso (n : Fin r → ℤ) (i : Fin r) :
-    twistedSheaf F L (Function.update n i (n i + 1)) ≅
-      (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
-          ((twistedSheaf F L n))).obj ((L i))) :=
+/-- The twist with the `i`-th exponent raised by one is the twist tensored with `𝓛ᵢ`. -/
+def twistedSheafUpdateIso (n : Fin r → ℤ) (i : Fin r) :
+    twistedSheaf F L (Function.update n i (n i + 1)) ≅ twistedSheaf F L n ⊗ₛ L i :=
   twistListUpdateIso L i (Function.update_self ..) (List.finRange r) (List.nodup_finRange r)
-    (List.mem_finRange i) (fun _ _ hj => Function.update_of_ne hj _ _) F
+    (List.mem_finRange i) (fun _ _ hj ↦ Function.update_of_ne hj _ _) F
 
-/-- If tensoring a coherent sheaf by an invertible sheaf is coherent, then every twist of a
-coherent sheaf is coherent. -/
-theorem twistedSheaf_isCoherent_of_tensorSheaf_isCoherent [F.IsCoherent] (n : Fin r → ℤ)
-    (htensor : ∀ M N : X.Modules, M.IsCoherent →
-      SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N →
-      ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-          (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj (M)).obj
-          (N)) : X.Modules).IsCoherent) :
-    (twistedSheaf F L n).IsCoherent := by
-  have key : ∀ (l : List (Fin r)) (M : X.Modules), M.IsCoherent →
-      (twistList L n l M).IsCoherent := by
+/-- A property of sheaves of modules that is kept by the tensor product with an invertible sheaf is
+kept by every twist. -/
+theorem twistedSheaf_induction {P : X.Modules → Prop}
+    (h : ∀ M N : X.Modules, P M → DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N →
+      P (M ⊗ₛ N)) (hF : P F) (n : Fin r → ℤ) : P (twistedSheaf F L n) := by
+  have key : ∀ (l : List (Fin r)) (M : X.Modules), P M → P (twistList L n l M) := by
     intro l
     induction l with
-    | nil => exact fun _ hM => hM
+    | nil => exact fun _ hM ↦ hM
     | cons i t ih =>
-      exact fun M hM =>
-        ih _ (htensor M _ hM
-          (tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 (L i) (n i)))
-  exact key (List.finRange r) F ‹_›
+      exact fun M hM ↦
+        ih _ (h M _ hM (DCAG.SheafOfModules.TensorPower.isInvertible_tensorPower X.presheaf
+          X.ringCatSheaf.2 (L i) (n i)))
+  exact key (List.finRange r) F hF
 
 end Twists
 
 section EulerCharacteristic
 
-variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
-  (F : X.Modules) (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+variable (k : Type u) [Field k] (f : X ⟶ Spec (.of k)) (F : X.Modules) (L : Fin r → X.Modules)
+  [∀ i, DCAG.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
 
-/-- The Euler characteristic of the twist with the `i`-th exponent raised by one is the Euler
-characteristic of the twist tensored by `𝓛_i`. -/
+/-- The Euler characteristic of the twist with the `i`-th exponent raised by one is that of the
+twist tensored with `𝓛ᵢ`. -/
 theorem eulerCharacteristic_twistedSheaf_update [IsProper f] (n : Fin r → ℤ) (i : Fin r)
     (h₁ : (twistedSheaf F L (Function.update n i (n i + 1))).IsCoherent)
-    (h₂ : ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
-        Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
-        (X.ringCatSheaf.2)⟩).obj ((twistedSheaf F L n))).obj ((L i))) :
-      X.Modules).IsCoherent) :
-    @eulerCharacteristic k _ X f _ (twistedSheaf F L (Function.update n i (n i + 1))) h₁ =
-      @eulerCharacteristic k _ X f _
-        ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _
-            (X.presheaf) (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
-            ((twistedSheaf F L n))).obj ((L i)))) h₂ :=
-  @eulerCharacteristic_eq_of_iso k _ X f _ _ _ h₁ h₂ (twistedSheafUpdateIso F L n i)
+    (h₂ : SheafOfModules.IsCoherent (R := X.ringCatSheaf) (twistedSheaf F L n ⊗ₛ L i)) :
+    eulerCharacteristic k f (twistedSheaf F L (Function.update n i (n i + 1))) =
+      eulerCharacteristic k f (twistedSheaf F L n ⊗ₛ L i) :=
+  eulerCharacteristic_eq_of_iso k f (twistedSheafUpdateIso F L n i)
 
 end EulerCharacteristic
 

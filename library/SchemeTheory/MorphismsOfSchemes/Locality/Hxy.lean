@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Locality/Hxy.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,66 +10,21 @@ public import SchemeTheory.MorphismsOfSchemes.Locality.Model
 public import SchemeTheory.MorphismsOfSchemes.Generators.Basic
 
 /-!
-# The engine's affine-model comparison `hxy`, for an arbitrary immersion
+# The class of a section of the ideal sheaf over an affine open
 
-`DCAG.Conormal.CotangentAppIsoGenerator.affineSectionsIsoCotangent_apply` takes two hypotheses
-about the affine model: `hax`, naming the model's section by an element of the ideal, and `hxy`,
-saying that the section `y` of the ideal sheaf of `j ∣_ V` and the model's section have the same
-image in the structure sheaf up to the comorphism of
-`AlgebraicGeometry.IsAffineOpen.isoSpec`. `SchemeTheory.MorphismsOfSchemes.Locality.Model`
-removes `hax`; this file removes `hxy`, for **any** morphism of schemes and any affine open.
+Let `i : Z ⟶ X` be an immersion and `V` an affine open of `X` with `i⁻¹V ≅ Spec (Γ(X, V) ⧸ I)`. A
+section of the ideal sheaf of `i` over `V` with image `a ∈ I` gives the class of `a` in `I / I²`.
 
 ## Main results
 
-* `DCAG.ConormalLocality.hxy_of_image`: for a morphism `i : Z ⟶ X`, an affine open `V` of `X` and
-  a section `x₀` of the ideal sheaf of `i` over `V` whose image in the structure sheaf is `a`, the
-  section `DCAG.Conormal.Generators.restrictIdealSectionTop i V x₀` of the ideal sheaf of
-  `i ∣_ V` satisfies the engine's `hxy` at `a`.
-* `DCAG.ConormalLocality.conormalAffineSectionsIsoCotangent_apply_of_image`: the generator formula
-  for `DCAG.Conormal.CotangentAppIso.conormalAffineSectionsIsoCotangent` with **only one
-  hypothesis left** — `hy`, which compares the quotient generator's section at the coborder
-  factorization with `x₀` through the structure sheaf.
-
-## Route
-
-Both halves were already in the tree and nothing new is proved about ideal sheaves:
-
-* `DCAG.Conormal.Generators.image_restrictIdealSectionTop` computes the image in the
-  structure sheaf of the transported section, for an arbitrary morphism — it is
-  `AlgebraicGeometry.Scheme.Opens.topIso` of the image of `x₀`;
-* `AlgebraicGeometry.IsAffineOpen.isoSpec_hom_appTop` says the comorphism on the right-hand side
-  of `hxy` is `(AlgebraicGeometry.Scheme.ΓSpecIso Γ(X, V)).hom` followed by that same `topIso`, so
-  the `ΓSpecIso` cancels against the `(Scheme.ΓSpecIso Γ(X, V)).inv` that `hax` introduced and the
-  two sides are the same `topIso` image.
-
-`CategoryTheory.SheafOfModules.unitToPushforwardObjUnit_val_app_apply` is what makes the
-right-hand side a comorphism on sections at all, and it holds by `rfl` in Mathlib.
-
-## What is not done
-
-* **No clause of [Stacks, Tag 01R3] or [Stacks, Tag 08S2] is discharged and no `stacks` attribute
-  is attached.** `conormalAffineSectionsIsoCotangent_apply_of_image` still carries `hy`, and
-  carries it at the *generic* immersion; it is not verified at the diagonal.
-* **`hy` at the diagonal is the remaining sheaf-side step for [Stacks, Tag 08S2].** With
-  `i = pullback.diagonal f` and `V = DCAG.LeibnizDerivation.ambientChart f U` the open
-  `i.coborderRange.ι ⁻¹ᵁ V` is `DCAG.LeibnizDerivation.chart f U` by `rfl`
-  (`coborderRange_ι_preimage_ambientChart`) and `y₀` is
-  `DCAG.LeibnizDerivation.deltaIdealSection f U b`, whose image in the structure sheaf is
-  `DCAG.LeibnizDerivation.deltaAt f U b` by `ι_deltaIdealSection`; so `hy` there is an identity
-  between two restriction-and-comorphism images of that one section, with
-  `image_restrictIdealSectionTop` available on both sides.
-* **Nothing about the module-structure step**
-  (`DCAG.LeibnizDerivation.surjective_diagRes_appTop`) or
-  `DCAG.LeibnizDerivation.existsUnique_affineConormalIsoKaehler_iff_isIso`.
-
-## Universe situation
-
-A single universe `u`, as in the tagged statements.
+* `DCAG.ConormalLocality.image_restrictIdealSectionTop_eq_isoSpec`: the image in the structure sheaf
+  of the restriction to `V` of a section of the ideal sheaf.
+* `DCAG.ConormalLocality.conormalAffineSectionsIsoCotangent_apply_of_image`: the statement on
+  classes.
 
 ## References
 
 * [Stacks Project, Tag 01R3](https://stacks.math.columbia.edu/tag/01R3)
-* [Stacks Project, Tag 08S2](https://stacks.math.columbia.edu/tag/08S2)
 -/
 
 @[expose] public section
@@ -81,17 +36,11 @@ universe u
 
 namespace DCAG.ConormalLocality
 
-/-- **The engine's affine-model comparison `hxy`, for an arbitrary morphism of schemes.** If a
-section `x₀` of the ideal sheaf of `i` over an affine open `V` has image `a` in the structure
-sheaf, then the section of the ideal sheaf of `i ∣_ V` obtained from it by
-`DCAG.Conormal.Generators.restrictIdealSectionTop` has the same image in the structure
-sheaf as the affine model's section named by `a`, up to the comorphism of
-`AlgebraicGeometry.IsAffineOpen.isoSpec`.
-
-See the module docstring: the left side is `topIso` of `a` by
-`DCAG.Conormal.Generators.image_restrictIdealSectionTop`, and so is the right side by
-`AlgebraicGeometry.IsAffineOpen.isoSpec_hom_appTop`, the two `ΓSpecIso`s cancelling. -/
-theorem hxy_of_image {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens) (hV : IsAffineOpen V)
+/-- Let `V` be an affine open of `X`. If a section of the ideal sheaf of `i` over `V` has image `a`
+in the structure sheaf, then its restriction to the scheme `V` has as image the function `a` on
+`Spec Γ(X, V) ≅ V`. -/
+theorem image_restrictIdealSectionTop_eq_isoSpec {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens)
+    (hV : IsAffineOpen V)
     (I : Ideal Γ(X, V)) (a : I)
     (x₀ : (DCAG.ClosedImmersion.idealSheaf i.toLRSHom.toShHom).val.obj (.op V))
     (hx₀ : ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
@@ -112,17 +61,10 @@ theorem hxy_of_image {Z X : Scheme.{u}} (i : Z ⟶ X) (V : X.Opens) (hV : IsAffi
   exact congrArg V.topIso.inv.hom
     ((Scheme.ΓSpecIso Γ(X, V)).inv_hom_id_apply (a : Γ(X, V))).symm
 
-/-- **The generator formula for
-`DCAG.Conormal.CotangentAppIso.conormalAffineSectionsIsoCotangent`, with the affine model
-eliminated.** Only `hy` is left: the comparison, through the structure sheaf, of the section `y₀`
-of the ideal sheaf of the coborder factorization with the section `x₀` of the ideal sheaf of `i`
-over `V`.
-
-This is the shape [Stacks, Tag 08S2] consumes, through
-`DCAG.AlgebraicGeometry.F3.DiagonalQuotientPresentation.Basic`. `hc` is
-`hc_conormalSheafRestrictIsoOfLe`, `hax` is `exists_idealSheafSection` and `hxy` is
-`hxy_of_image`; what remains for Tag 08S2 is `hy` at the diagonal and the module-structure step,
-as the module docstring records. -/
+/-- Let `i : Z ⟶ X` be an immersion, `V` an affine open of `X` with `i⁻¹V ≅ Spec (Γ(X, V) ⧸ I)`, and
+`x₀` a section of the ideal sheaf of `i` over `V` with image `a ∈ I`. If a section `y₀` of
+`ℐ(i.liftCoborder)` over `V` has the same image in the structure sheaf as `x₀`, then the isomorphism
+with `I / I²` takes the section of the conormal sheaf given by `y₀` to the class of `a`. -/
 theorem conormalAffineSectionsIsoCotangent_apply_of_image {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsImmersion i] (V : X.Opens) (hV : IsAffineOpen V) (I : Ideal Γ(X, V))
     (e : Limits.pullback i V.ι ≅ Spec (.of (Γ(X, V) ⧸ I)))
@@ -160,8 +102,6 @@ theorem conormalAffineSectionsIsoCotangent_apply_of_image {Z X : Scheme.{u}} (i 
       I.toCotangent a :=
   conormalAffineSectionsIsoCotangent_apply_of_mem i V hV I e he hVeq a y₀
     (DCAG.Conormal.Generators.restrictIdealSectionTop i V x₀) hy
-    (hxy_of_image i V hV I a x₀ hx₀)
+    (image_restrictIdealSectionTop_eq_isoSpec i V hV I a x₀ hx₀)
 
 end DCAG.ConormalLocality
-
-end

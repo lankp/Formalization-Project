@@ -2,35 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Length/FiniteLengthSerre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.OrderOfVanishing.Basic
-public import Mathlib.Data.ENat.BigOperators
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
+public import Mathlib.RingTheory.Length
 public import Preliminaries.HomologicalAlgebra.Abelian.GrothendieckGroup
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.HomologicalAlgebra.Abelian.SerreClass.Weak
 
 /-!
 # Modules of finite length
 
-The modules of finite length over a ring form a Serre class of the category of modules, and
-length is a homomorphism from its Grothendieck group to `ℤ`. Over a Noetherian ring of Krull
-dimension at most one, a finite module each of whose elements is killed by a non-zero-divisor
-has finite length.
-
 ## Main definitions
 
-* `ModuleCat.isFiniteLength`: the modules of finite length, as a property of objects of
-  `ModuleCat O`.
-* `ModuleCat.finiteLengthHom`: the homomorphism `K₀(modules of finite length) → ℤ` given by
-  length.
+* `ModuleCat.isFiniteLength`: the property of having finite length, on objects of `ModuleCat O`.
+* `ModuleCat.finiteLengthHom`: the map `K₀(modules of finite length) → ℤ` given by the length.
 
 ## Main results
 
 * `ModuleCat.isSerreClass_isFiniteLength`: the modules of finite length form a Serre class.
+
+The file also proves that over a Noetherian ring of dimension at most one a finite module each of
+whose elements is annihilated by a nonzerodivisor has finite length.
 -/
 
 @[expose] public noncomputable section
@@ -44,10 +39,9 @@ namespace ModuleCat
 variable (O : Type u) [Ring O]
 
 /-- The modules of finite length over a ring, as a property of objects of `ModuleCat O`. -/
-def isFiniteLength : ObjectProperty (ModuleCat.{u} O) := fun M => IsFiniteLength O M
+def isFiniteLength : ObjectProperty (ModuleCat.{u} O) := fun M ↦ IsFiniteLength O M
 
-/-- **The modules of finite length form a Serre class**: length does not grow along a submodule
-or a quotient, and it is additive along a short exact sequence. -/
+/-- The modules of finite length form a Serre class. -/
 instance isSerreClass_isFiniteLength : (isFiniteLength O).IsSerreClass where
   exists_zero := ⟨ModuleCat.of O PUnit, isZero_of_subsingleton _,
     Module.length_ne_top_iff.1 (by rw [Module.length_eq_zero]; exact ENat.zero_ne_top)⟩
@@ -68,7 +62,7 @@ instance isSerreClass_isFiniteLength : (isFiniteLength O).IsSerreClass where
     exact Module.length_ne_top_iff.1 (h ▸ WithTop.add_ne_top.2
       ⟨Module.length_ne_top_iff.2 h₁, Module.length_ne_top_iff.2 h₃⟩)
 
-/-- **Length is additive along a short exact sequence of modules of finite length.** -/
+/-- Length is additive along a short exact sequence of modules of finite length. -/
 theorem length_toNat_add_of_shortExact {S : ShortComplex (isFiniteLength O).FullSubcategory}
     (hS : S.ShortExact) :
     ((Module.length O S.X₂.obj).toNat : ℤ) =
@@ -88,10 +82,10 @@ theorem length_toNat_add_of_shortExact {S : ShortComplex (isFiniteLength O).Full
   push_cast
   rfl
 
-/-- **The length homomorphism** `K₀(modules of finite length) → ℤ`. -/
+/-- The length homomorphism `K₀(modules of finite length) → ℤ`. -/
 def finiteLengthHom : KZero (isFiniteLength O).FullSubcategory →+ ℤ :=
-  KZero.lift (fun M => ((Module.length O M.obj).toNat : ℤ))
-    fun _ hS => length_toNat_add_of_shortExact O hS
+  KZero.lift (fun M ↦ ((Module.length O M.obj).toNat : ℤ))
+    fun _ hS ↦ length_toNat_add_of_shortExact O hS
 
 /-- The length homomorphism sends the class of a module to its length. -/
 theorem finiteLengthHom_mk (M : (isFiniteLength O).FullSubcategory) :
@@ -99,5 +93,3 @@ theorem finiteLengthHom_mk (M : (isFiniteLength O).FullSubcategory) :
   KZero.lift_mk _ _ M
 
 end ModuleCat
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/FinitePresentation/ModuleDescent/ModuleColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -52,37 +53,34 @@ public import Std.Tactic.BVDecide.Normalize.Prop
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Colimits and maps of finite presentation: the module colimit condition
+# Tensor products and directed colimits of rings
 
-Let `A` be a commutative ring and `M, N` be `A`-modules. Suppose
-`R = colim_{i ∈ I} R_i` is a directed colimit of `A`-algebras, where `(I, ≤)`
-is a directed poset and `i ↦ R_i` is a functor to `A`-algebras with transition
-maps `φ_{ij} : R_i → R_j` for `i ≤ j` and canonical maps `φ_i : R_i → R`.
+Let `R = colim_i R_i` be a directed colimit of `A`-algebras.
 
-The key tool is that tensoring a fixed `A`-module `P` with the family commutes
-with directed colimits:  `P ⊗_A R = colim_i (P ⊗_A R_i)` as `R`-modules. This file sets up
-the directed system, the canonical maps `R_i ⊗_A P → R ⊗_A P` and the statement
-`IsModuleColimit` of this colimit property.
+## Main definitions
+
+* `IsModuleColimit`: `R ⊗_A P` is the colimit of the modules `R_i ⊗_A P`.
 
 ## Main results
 
-* `exists_baseChange_eq`: if `M` is finite and `u, u' : M → N` agree after base change to `R`,
-  they already agree after base change to some `R_i`.
-
-## Conventions
-
-All rings are commutative with unit; all algebra maps are unital `A`-algebra
-homomorphisms.  We use Mathlib's base change `S ⊗[A] M` (the algebra on the left), which
-is canonically isomorphic to `M ⊗_A S`.
+* `exists_baseChange_eq`: if `M` is finite and `u, u' : M → N` agree over `R`, they agree over some
+  `R_i`.
 -/
 
 @[expose] public section
 
 universe u v
 
-@[expose] public section
-
 open scoped TensorProduct
+
+/-- For an algebra map `f : C → D`, the map `C ⊗ P → D ⊗ P` is semilinear over `f`. -/
+theorem LinearMap.rTensor_toLinearMap_smul {A C D P : Type*} [CommRing A] [CommRing C]
+    [CommRing D] [Algebra A C] [Algebra A D] [AddCommGroup P] [Module A P] (f : C →ₐ[A] D) (c : C)
+    (x : C ⊗[A] P) :
+    f.toLinearMap.rTensor P (c • x) = f c • f.toLinearMap.rTensor P x := by
+  induction x using TensorProduct.inductionOn with
+  | tmul b p => exact congrArg (· ⊗ₜ p) (map_mul f c b)
+  | add x y hx hy => rw [smul_add, map_add, map_add, smul_add, hx, hy]
 
 namespace DCAG.FinitePresentation.ColimitDescent
 
@@ -133,6 +131,13 @@ omit [IsDirected ι fun x1 x2 ↦ x1 ≤ x2] [Nonempty ι] in
 @[simp] lemma canonMod_tmul (ψ : ∀ i, R i →ₐ[A] S) (i : ι) (r : R i) (p : P) :
     canonMod ψ P i (r ⊗ₜ[A] p) = (ψ i r) ⊗ₜ[A] p := rfl
 
+omit [Preorder ι] in
+omit [IsDirected ι fun x1 x2 ↦ x1 ≤ x2] [Nonempty ι] in
+/-- `canonMod` is semilinear over `R_i → S`. -/
+lemma canonMod_smul (ψ : ∀ i, R i →ₐ[A] S) (i : ι) (r : R i) (x : R i ⊗[A] P) :
+    canonMod ψ P i (r • x) = ψ i r • canonMod ψ P i x :=
+  LinearMap.rTensor_toLinearMap_smul (ψ i) r x
+
 omit [IsDirected ι fun x1 x2 ↦ x1 ≤ x2] [Nonempty ι] in
 /-- `transMod φ P hij` sends `r ⊗ p` to `φ hij r ⊗ p`. -/
 @[simp] lemma transMod_tmul (φ : ∀ ⦃i j : ι⦄, i ≤ j → R i →ₐ[A] R j)
@@ -159,9 +164,9 @@ lemma exists_forall_one_tmul_eq
   | empty => exact ⟨Classical.arbitrary ι, by simp⟩
   | @insert a t ha ih =>
       obtain ⟨ja, hja⟩ := hs a (Finset.mem_insert_self a t)
-      obtain ⟨jt, hjt⟩ := ih (fun p hp => hs p (Finset.mem_insert_of_mem hp))
+      obtain ⟨jt, hjt⟩ := ih (fun p hp ↦ hs p (Finset.mem_insert_of_mem hp))
       obtain ⟨k, hak, htk⟩ := directed_of (· ≤ ·) ja jt
-      refine ⟨k, fun p hp => ?_⟩
+      refine ⟨k, fun p hp ↦ ?_⟩
       rcases Finset.mem_insert.mp hp with rfl | hp
       · exact hmono hak _ hja
       · exact hmono htk _ (hjt p hp)
@@ -198,11 +203,9 @@ lemma transMod_baseChange (φ : ∀ ⦃i j : ι⦄, i ≤ j → R i →ₐ[A] R 
 
 end MovedHelpers
 
-/-- The statement that `S ⊗_A P = colim_i (R_i ⊗_A P)`: the canonical maps
-`canonMod` are jointly surjective, and two
-elements of `R_i ⊗_A P` have the same image in `S ⊗_A P` iff they agree in
-`R_j ⊗_A P` for some `j ≥ i`.  This is the conclusion of "tensor product
-commutes with directed colimits" applied to the module `P`. -/
+/-- `S ⊗_A P` is the colimit of the modules `R_i ⊗_A P`: every element comes from some `R_i ⊗_A P`,
+and two elements of `R_i ⊗_A P` have the same image if and only if they agree in `R_j ⊗_A P` for
+some `j ≥ i`. -/
 structure IsModuleColimit (φ : ∀ ⦃i j : ι⦄, i ≤ j → R i →ₐ[A] R j)
     (ψ : ∀ i, R i →ₐ[A] S)
     (P : Type*) [AddCommGroup P] [Module A P] : Prop where
@@ -227,9 +230,8 @@ variable {S : Type*} [CommRing S] [Algebra A S]
 variable (φ : ∀ ⦃i j : ι⦄, i ≤ j → R i →ₐ[A] R j)
 variable (ψ : ∀ i, R i →ₐ[A] S)
 
-/-- **Statement (1).** If `M` is a finite `A`-module and `u, u' : M → N` are
-`A`-module maps whose base changes to `R` agree, then their base changes to some
-`R_i` already agree. -/
+/-- If `M` is a finite `A`-module and `u, u' : M → N` are `A`-module maps whose base changes to `R`
+agree, then their base changes to some `R_i` already agree. -/
 @[stacks 05LI "(1)"]
 theorem exists_baseChange_eq
     (hcolimN : IsModuleColimit φ ψ N)
@@ -237,58 +239,18 @@ theorem exists_baseChange_eq
     (u u' : M →ₗ[A] N)
     (h : LinearMap.baseChange S u = LinearMap.baseChange S u') :
     ∃ i : ι, LinearMap.baseChange (R i) u = LinearMap.baseChange (R i) u' := by
-  classical
-  -- For each `m`, `1 ⊗ u m = 1 ⊗ u' m` in `S ⊗ N`.
-  have hS : ∀ m : M, (1 : S) ⊗ₜ[A] u m = (1 : S) ⊗ₜ[A] u' m := by
-    intro m
-    have := congrArg (fun f => f ((1 : S) ⊗ₜ[A] m)) h
-    simpa using this
-  -- Define the predicate `Q i m : 1 ⊗ u m = 1 ⊗ u' m in R i ⊗ N`.
-  set Q : ι → M → Prop := fun i m => (1 : R i) ⊗ₜ[A] u m = (1 : R i) ⊗ₜ[A] u' m
-    with hQ
-  have hmono : ∀ ⦃i j : ι⦄, i ≤ j → ∀ m, Q i m → Q j m := by
-    intro i j hij m hm
-    exact one_tmul_eq_of_le φ hij hm
-  -- finite generating set of M
-  obtain ⟨s, hspan⟩ := hM.fg_top
-  have hsgood : ∀ m ∈ s, ∃ i, Q i m := by
-    intro m _
-    -- inline `exists_one_tmul_eq` for `p := u m`, `q := u' m`
-    obtain ⟨i₀⟩ := (inferInstance : Nonempty ι)
-    have hcm : canonMod ψ N i₀ ((1 : R i₀) ⊗ₜ[A] u m)
-        = canonMod ψ N i₀ ((1 : R i₀) ⊗ₜ[A] u' m) := by
-      simp only [canonMod_tmul, map_one]
-      exact hS m
-    obtain ⟨j, hij, hj⟩ := hcolimN.exists_eq_of_canonMod_eq i₀ _ _ hcm
-    rw [transMod_one_tmul, transMod_one_tmul] at hj
-    exact ⟨j, hj⟩
-  obtain ⟨j, hj⟩ := exists_forall_one_tmul_eq Q hmono s hsgood
-  -- Now `Q j m` holds for all `m` in the span = ⊤, hence all `m`.
-  have hjall : ∀ m : M, Q j m := by
-    intro m
-    have hmem : m ∈ Submodule.span A (s : Set M) := by rw [hspan]; exact Submodule.mem_top
-    induction hmem using Submodule.span_induction with
-    | mem x hx => exact hj x hx
-    | zero => simp [hQ]
-    | add x y _ _ hx hy =>
-        simp only [hQ] at hx hy ⊢
-        rw [map_add, map_add, TensorProduct.tmul_add, TensorProduct.tmul_add, hx, hy]
-    | smul a x _ hx =>
-        simp only [hQ] at hx ⊢
-        rw [map_smul, map_smul, TensorProduct.tmul_smul, TensorProduct.tmul_smul, hx]
-  refine ⟨j, ?_⟩
-  -- baseChange equal: check on r ⊗ m
-  apply LinearMap.restrictScalars_injective A
-  apply TensorProduct.ext'
-  intro r m
-  change LinearMap.baseChange (R j) u (r ⊗ₜ[A] m)
-      = LinearMap.baseChange (R j) u' (r ⊗ₜ[A] m)
-  rw [LinearMap.baseChange_tmul, LinearMap.baseChange_tmul]
-  have := hjall m
-  simp only [hQ] at this
-  have key : ∀ n : N, r ⊗ₜ[A] n = r • ((1 : R j) ⊗ₜ[A] n) := fun n => by
-    rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
-  rw [key, key, this]
+  obtain ⟨i₀⟩ := (inferInstance : Nonempty ι)
+  obtain ⟨s, hs⟩ := hM.fg_top
+  obtain ⟨j, hj⟩ := exists_forall_one_tmul_eq (fun i m ↦ (1 : R i) ⊗ₜ[A] u m = 1 ⊗ₜ u' m)
+    (fun _ _ hij _ ↦ one_tmul_eq_of_le φ hij) s fun m _ ↦ by
+      have hm : (1 : S) ⊗ₜ[A] u m = 1 ⊗ₜ u' m := by simpa using LinearMap.congr_fun h (1 ⊗ₜ m)
+      obtain ⟨j, hij, hj⟩ := hcolimN.exists_eq_of_canonMod_eq i₀ (1 ⊗ₜ u m) (1 ⊗ₜ u' m)
+        (by simpa only [canonMod_tmul, map_one] using hm)
+      exact ⟨j, by simpa only [transMod_one_tmul] using hj⟩
+  have hu : TensorProduct.mk A (R j) N 1 ∘ₗ u = TensorProduct.mk A (R j) N 1 ∘ₗ u' :=
+    LinearMap.ext_on hs hj
+  refine ⟨j, LinearMap.restrictScalars_injective A (TensorProduct.ext' fun r m ↦ ?_)⟩
+  simpa [TensorProduct.smul_tmul'] using congrArg (r • ·) (LinearMap.congr_fun hu m)
 
 end Statements
 

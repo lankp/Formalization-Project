@@ -2,18 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/OpenImmersion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.RingHomProperty
 
 /-!
 # Open immersions are syntomic
-
-Every open immersion of schemes is syntomic.
-
-## Main results
 
 * `AlgebraicGeometry.syntomic_of_isOpenImmersion`: an open immersion is syntomic.
 
@@ -30,7 +27,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Every open immersion of schemes is syntomic. -/
+/-- **Stacks 01UJ.** An open immersion is syntomic. -/
 @[stacks 01UJ]
 lemma syntomic_of_isOpenImmersion {X S : Scheme.{u}} (f : X ⟶ S)
     [IsOpenImmersion f] : Syntomic f :=

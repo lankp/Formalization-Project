@@ -2,71 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/RegularLocalRing/Colimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.Equidimensional
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
 import Mathlib.CategoryTheory.Limits.ConcreteCategory.Filtered
 import Mathlib.Algebra.Category.Ring.FilteredColimits
 
 public import Preliminaries.CommutativeAlgebra.RegularLocalRing.Basic
 
+/-!
+# Directed colimits of regular local rings
+
+## Main results
+
+* `CommRingCat.isRegularLocalRing_pt_of_forall_isRegularLocalRing_of_forall_isLocalHom`: a
+  Noetherian directed colimit of regular local rings along local homomorphisms is a regular local
+  ring.
+* `DCAG.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton`: for `A`
+  regular local and `x ∈ 𝔪_A ∖ 𝔪_A²`, the ring `A ⧸ xA` is regular local.
+
+## Implementation notes
+
+The index category is a nonempty directed preorder `J` that is small in the universe of the rings,
+so that a colimit in `CommRingCat` is one on elements.
+
+## References
+
+* [Stacks Project, Tag 07DX](https://stacks.math.columbia.edu/tag/07DX)
+-/
+
 @[expose] public section
 
 universe u w
 
-/-!
-# A Noetherian directed colimit of regular local rings is regular
-
-Let `(R i, φ i i')` be a directed system of local rings whose transition maps are local ring maps
-and let `R = colim_i R i`. If every `R i` is a regular local ring and `R` is Noetherian, then `R`
-is a regular local ring. The Noetherian hypothesis cannot be dropped: `colim_n k[x^{1/2ⁿ}]`
-localized at its maximal ideal is a directed colimit of discrete valuation rings along local
-inclusions which is a non-Noetherian valuation ring.
-
-## Main results
-
-* `CommRingCat.isRegularLocalRing_pt_of_forall_isRegularLocalRing_of_forall_isLocalHom`: the
-  colimit of a directed system of regular local rings with local transition maps is a regular local
-  ring as soon as it is Noetherian.
-* `DCAG.RegularLocalRing.DirectedColimit.isRegularLocalRing_quotient_span_singleton`: for `A`
-  regular local and `x ∈ 𝔪_A ∖ 𝔪_A²`, the quotient `A ⧸ xA` is a regular local ring.
-
-## Implementation notes
-
-A directed system of rings is a functor `F : J ⥤ CommRingCat` out of a nonempty directed preorder
-`J`, and "`R` is the colimit" is an arbitrary cocone `c` together with `IsColimit c`, so `R` is
-`c.pt` and the canonical maps `R i → R` are the legs `c.ι.app i`. Locality of a transition map is
-`IsLocalHom (F.map u).hom`. `IsRegularLocalRing` bundles `IsLocalRing` and `IsNoetherianRing`, so
-that `c.pt` is local is part of the conclusion, and the Noetherian hypothesis is the instance
-`[IsNoetherianRing c.pt]`.
-
-The hypothesis `[Small.{u} J]` makes `IsColimit c` in `CommRingCat.{u}` the colimit computed on
-elements, and the statement is false without it: a directed system of `Type u` fields whose union
-is larger than every type in `Type u` has only cocones with subsingleton vertex, and the zero ring
-then satisfies the universal property while being Noetherian and not local.
-
-The proof works with element-level data, `DCAG.RegularLocalRing.DirectedColimit.ColimitData`: a
-family of ring maps `f j : A j →+* R` out of a directed system `(A j, φ)` whose legs are jointly
-surjective and such that an element killed by a leg is killed by a transition map. These two
-properties pass to the quotient systems `A j ⧸ (x j)`, which come with no colimit cocone.
-
-## References
-
-* [StacksProject 07DX](https://stacks.math.columbia.edu/tag/07DX)
-* [StacksProject 00NQ](https://stacks.math.columbia.edu/tag/00NQ), for the regularity of
-  `A ⧸ xA`
-* [StacksProject 00NP](https://stacks.math.columbia.edu/tag/00NP), for a regular local ring being
-  a domain
-* [StacksProject 00NU](https://stacks.math.columbia.edu/tag/00NU), for the converse step
--/
-
 open CategoryTheory Limits IsLocalRing
 
-@[expose] public section
-
-
+section
 
 namespace DCAG.RegularLocalRing.DirectedColimit
 
@@ -80,12 +54,6 @@ private theorem isRegularLocalRing_of_spanFinrank_maximalIdeal_eq_zero {R : Type
     IsRegularLocalRing R :=
   IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _ <| by
     rw [h]; simpa using ringKrullDim_nonneg_of_nontrivial (R := R)
-
-/-- Quotienting a local ring by an element of its maximal ideal leaves a nontrivial ring. -/
-private theorem nontrivial_quotient_span_singleton {R : Type*} [CommRing R] [IsLocalRing R]
-    {x : R} (hx : x ∈ maximalIdeal R) : Nontrivial (R ⧸ Ideal.span {x}) :=
-  Submodule.Quotient.nontrivial_iff.mpr fun h =>
-    (mem_maximalIdeal x).mp hx (Ideal.span_singleton_eq_top.mp h)
 
 /-- A local ring map carries the `n`-th power of the maximal ideal into the `n`-th power of the
 maximal ideal. -/
@@ -102,7 +70,7 @@ private theorem exists_notMem_sq {R : Type*} [CommRing R] [IsLocalRing R] [IsNoe
     ∃ x ∈ maximalIdeal R, x ∉ maximalIdeal R ^ 2 := by
   by_contra h
   push Not at h
-  have hle : maximalIdeal R ≤ maximalIdeal R • maximalIdeal R := fun x hx => by
+  have hle : maximalIdeal R ≤ maximalIdeal R • maximalIdeal R := fun x hx ↦ by
     rw [Ideal.smul_eq_mul, ← pow_two]; exact h x hx
   refine hd ?_
   rw [Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal R) (maximalIdeal R)
@@ -122,33 +90,19 @@ private theorem spanFinrank_maximalIdeal_quotient_succ_le {R : Type*} [CommRing 
 /-- In a domain, an element outside the square of the maximal ideal is a nonzerodivisor. -/
 private theorem mem_nonZeroDivisors_of_notMem_sq {R : Type*} [CommRing R] [IsLocalRing R]
     [IsDomain R] {x : R} (hx2 : x ∉ maximalIdeal R ^ 2) : x ∈ nonZeroDivisors R :=
-  mem_nonZeroDivisors_of_ne_zero fun h => hx2 (h ▸ Submodule.zero_mem _)
+  mem_nonZeroDivisors_of_ne_zero fun h ↦ hx2 (h ▸ Submodule.zero_mem _)
 
 /-- If `A` is a regular local ring and `x ∈ 𝔪_A` does not lie in `𝔪_A²`, then `A ⧸ xA` is a
 regular local ring. -/
-public theorem isRegularLocalRing_quotient_span_singleton {A : Type*} [CommRing A]
+theorem isRegularLocalRing_quotient_span_singleton {A : Type*} [CommRing A]
     [IsRegularLocalRing A] {x : A} (hx : x ∈ maximalIdeal A) (hx2 : x ∉ maximalIdeal A ^ 2) :
-    IsRegularLocalRing (A ⧸ Ideal.span {x}) := by
-  have hdom : IsDomain A := IsRegularLocalRing.isDomain A
-  have : Nontrivial (A ⧸ Ideal.span {x}) := nontrivial_quotient_span_singleton hx
-  have : IsLocalRing (A ⧸ Ideal.span {x}) :=
-    IsLocalRing.of_surjective' _ Ideal.Quotient.mk_surjective
-  have hdim : ringKrullDim (A ⧸ Ideal.span {x}) + 1 = ringKrullDim A :=
-    ringKrullDim_quotient_span_singleton_succ_eq_ringKrullDim_of_mem_nonZeroDivisors
-      (mem_nonZeroDivisors_of_notMem_sq hx2) hx
-  have hsf := spanFinrank_maximalIdeal_quotient_succ_le hx hx2
-  have hle : ((maximalIdeal (A ⧸ Ideal.span {x})).spanFinrank : WithBot ℕ∞)
-        + ((1 : ℕ) : WithBot ℕ∞)
-      ≤ ringKrullDim (A ⧸ Ideal.span {x}) + ((1 : ℕ) : WithBot ℕ∞) := by
-    rw [Nat.cast_one, hdim, ← IsRegularLocalRing.spanFinrank_maximalIdeal]
-    exact_mod_cast hsf
-  exact IsRegularLocalRing.of_spanFinrank_maximalIdeal_le _
-    (ENat.WithBot.add_le_add_natCast_right_iff.mp hle)
+    IsRegularLocalRing (A ⧸ Ideal.span {x}) :=
+  (quotient_isRegularLocalRing A x hx hx2).1
 
-/-- The elements above a fixed one in a directed preorder are again directed. -/
+/-- The elements above a fixed one in a directed preorder form a directed preorder. -/
 private theorem isDirectedOrder_subtype_le {J : Type*} [Preorder J] [IsDirectedOrder J] (i : J) :
     IsDirectedOrder {j : J // i ≤ j} :=
-  ⟨fun a b => by
+  ⟨fun a b ↦ by
     obtain ⟨k, hak, hbk⟩ := exists_ge_ge a.1 b.1
     exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩⟩
 
@@ -190,7 +144,7 @@ private theorem exists_common (d : ColimitData φ f) (x y : R) :
 
 /-- Every leg of the presentation is a local ring map. -/
 private theorem isLocalHom_leg (d : ColimitData φ f) (j : J) : IsLocalHom (f j) := by
-  refine ⟨fun a hu => ?_⟩
+  refine ⟨fun a hu ↦ ?_⟩
   obtain ⟨u, hu'⟩ := hu.exists_right_inv
   obtain ⟨m, b, hb⟩ := d.surj u
   obtain ⟨k, hjk, hmk⟩ := exists_ge_ge j m
@@ -203,7 +157,7 @@ private theorem isLocalHom_leg (d : ColimitData φ f) (j : J) : IsLocalHom (f j)
 omit [IsDirectedOrder J] in
 /-- The colimit of a nonempty directed system of local rings is nontrivial. -/
 private theorem nontrivial [Nonempty J] (d : ColimitData φ f) : Nontrivial R := by
-  refine ⟨1, 0, fun h => ?_⟩
+  refine ⟨1, 0, fun h ↦ ?_⟩
   obtain ⟨k, hk, hzero⟩ := d.ker (Classical.arbitrary J) 1 (by rw [map_one, ← h])
   have := (d.regular k).toIsLocalRing
   rw [map_one] at hzero
@@ -212,20 +166,20 @@ private theorem nontrivial [Nonempty J] (d : ColimitData φ f) : Nontrivial R :=
 /-- The colimit of a directed system of local rings along local ring maps is local. -/
 private theorem isLocalRing [Nonempty J] (d : ColimitData φ f) : IsLocalRing R := by
   have := d.nontrivial
-  refine IsLocalRing.of_nonunits_add fun x y hx hy => ?_
+  refine IsLocalRing.of_nonunits_add fun x y hx hy ↦ ?_
   obtain ⟨j, a, b, ha, hb⟩ := d.exists_common x y
   have := (d.regular j).toIsLocalRing
   have := d.isLocalHom_leg j
   have hab : f j (a + b) = x + y := by rw [map_add, ha, hb]
-  refine fun h => (mem_maximalIdeal (a + b)).mp (add_mem ?_ ?_)
+  refine fun h ↦ (mem_maximalIdeal (a + b)).mp (add_mem ?_ ?_)
     (isUnit_of_map_unit (f j) _ (hab ▸ h))
-  · exact (mem_maximalIdeal a).mpr fun hu => hx (ha ▸ hu.map (f j))
-  · exact (mem_maximalIdeal b).mpr fun hu => hy (hb ▸ hu.map (f j))
+  · exact (mem_maximalIdeal a).mpr fun hu ↦ hx (ha ▸ hu.map (f j))
+  · exact (mem_maximalIdeal b).mpr fun hu ↦ hy (hb ▸ hu.map (f j))
 
 /-- The colimit of a directed system of domains is a domain. -/
 private theorem isDomain [Nonempty J] (d : ColimitData φ f) : IsDomain R := by
   have := d.nontrivial
-  refine (isDomain_iff_noZeroDivisors_and_nontrivial R).mpr ⟨⟨fun {x y} hxy => ?_⟩, inferInstance⟩
+  refine (isDomain_iff_noZeroDivisors_and_nontrivial R).mpr ⟨⟨fun {x y} hxy ↦ ?_⟩, inferInstance⟩
   obtain ⟨j, a, b, ha, hb⟩ := d.exists_common x y
   obtain ⟨k, hjk, hk⟩ := d.ker j (a * b) (by rw [map_mul, ha, hb, hxy])
   have := d.regular k
@@ -252,8 +206,8 @@ private theorem exists_mem_span_singleton (d : ColimitData φ f) {i j : J} (a₀
   exact ⟨l, hjk.trans hkl, hik.trans hkl,
     Ideal.mem_span_singleton'.mpr ⟨φ (hmk.trans hkl) b, hl.symm⟩⟩
 
-/-- The transition maps of the system quotiented by `a₀ : A i`: at stages `j ≤ k` above `i`, the
-map `A j ⧸ (a₀) → A k ⧸ (a₀)` induced by `φ`. -/
+/-- The transition maps of the system `A j ⧸ (a_j)` for the images `a_j` of an element
+`a₀ : A i`. -/
 private def quotientMap (d : ColimitData φ f) {i : J} (a₀ : A i) ⦃j k : {j : J // i ≤ j}⦄
     (h : j ≤ k) : (A j.1 ⧸ Ideal.span {φ j.2 a₀}) →+* (A k.1 ⧸ Ideal.span {φ k.2 a₀}) :=
   Ideal.quotientMap _ (φ (h : j.1 ≤ k.1)) <| by
@@ -292,17 +246,17 @@ private theorem isRegularLocalRing_quotient_of_map (d : ColimitData φ f) {j : J
   have := d.isLocalHom_leg j
   exact isRegularLocalRing_quotient_span_singleton
     ((maximalIdeal_comap (f j)).le (Ideal.mem_comap.mpr h))
-    fun hm => h2 (map_maximalIdeal_pow_le (f j) 2 (Ideal.mem_map_of_mem _ hm))
+    fun hm ↦ h2 (map_maximalIdeal_pow_le (f j) 2 (Ideal.mem_map_of_mem _ hm))
 
 /-- If `a₀ : A i` has image `x = f i a₀` in `𝔪 ∖ 𝔪²`, then the quotients `A j ⧸ (a₀)` at the
 stages `j ≥ i` present `R ⧸ xR` as a directed colimit of regular local rings along local ring
 maps. -/
 private theorem quotient (d : ColimitData φ f) {i : J} (a₀ : A i)
     (h : f i a₀ ∈ maximalIdeal R) (h2 : f i a₀ ∉ maximalIdeal R ^ 2) :
-    ColimitData (A := fun j : {j : J // i ≤ j} => A j.1 ⧸ Ideal.span {φ j.2 a₀})
+    ColimitData (A := fun j : {j : J // i ≤ j} ↦ A j.1 ⧸ Ideal.span {φ j.2 a₀})
       (d.quotientMap a₀) (d.quotientLeg a₀) := by
   have hreg : ∀ j : {j : J // i ≤ j}, IsRegularLocalRing (A j.1 ⧸ Ideal.span {φ j.2 a₀}) :=
-    fun j => d.isRegularLocalRing_quotient_of_map (by rwa [d.fac]) (by rwa [d.fac])
+    fun j ↦ d.isRegularLocalRing_quotient_of_map (by rwa [d.fac]) (by rwa [d.fac])
   refine ⟨?_, ?_, ?_, ?_, ?_, hreg⟩
   · intro j k l h₁ h₂ b
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
@@ -328,7 +282,7 @@ private theorem quotient (d : ColimitData φ f) {i : J} (a₀ : A i)
     have := d.isLocalHom (hjk : j.1 ≤ k.1)
     have hmk : IsLocalHom (Ideal.Quotient.mk (Ideal.span {φ k.2 a₀})) :=
       IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
-    refine ⟨fun b hb => ?_⟩
+    refine ⟨fun b hb ↦ ?_⟩
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective b
     rw [quotientMap_mk] at hb
     exact (isUnit_of_map_unit (φ (hjk : j.1 ≤ k.1)) a (isUnit_of_map_unit _ _ hb)).map _
@@ -365,8 +319,8 @@ private theorem isRegularLocalRing_of_colimitData :
       have := dq.isLocalRing
       have := d.isDomain
       have hdrop := spanFinrank_maximalIdeal_quotient_succ_le hx hx2
-      exact isRegularLocalRing_of_nonZeroDivisor R _ (mem_nonZeroDivisors_of_notMem_sq hx2)
-        (ih dq (by omega))
+      exact isRegularLocalRing_of_quotient_span_singleton R _ (mem_nonZeroDivisors_of_notMem_sq hx2)
+        (ih dq (by lia))
 
 /-! ### Colimit cocones -/
 
@@ -376,8 +330,8 @@ private theorem colimitData_of_isColimit {J : Type u} [Preorder J] [IsDirectedOr
     {F : J ⥤ CommRingCat.{u}} (hreg : ∀ j : J, IsRegularLocalRing (F.obj j))
     (hloc : ∀ ⦃i j : J⦄ (u : i ⟶ j), IsLocalHom (F.map u).hom)
     {c : Cocone F} (hc : IsColimit c) :
-    ColimitData (R := (c.pt : Type u)) (A := fun j => (F.obj j : Type u))
-      (fun _ _ h => (F.map (homOfLE h)).hom) (fun j => (c.ι.app j).hom) := by
+    ColimitData (R := (c.pt : Type u)) (A := fun j ↦ (F.obj j : Type u))
+      (fun _ _ h ↦ (F.map (homOfLE h)).hom) (fun j ↦ (c.ι.app j).hom) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, hreg⟩
   · intro j k l h₁ h₂ a
     have hmap : F.map (homOfLE (h₁.trans h₂)) = F.map (homOfLE h₁) ≫ F.map (homOfLE h₂) := by
@@ -399,7 +353,7 @@ private theorem colimitData_of_isColimit {J : Type u} [Preorder J] [IsDirectedOr
 
 /-- The colimit of a directed system of regular local rings whose transition maps are local ring
 maps is a regular local ring as soon as it is Noetherian. -/
-public theorem solution
+theorem solution
     {J : Type w} [Preorder J] [IsDirectedOrder J] [Nonempty J] [Small.{u} J]
     {F : J ⥤ CommRingCat.{u}}
     (hreg : ∀ j : J, IsRegularLocalRing (F.obj j))
@@ -410,16 +364,16 @@ public theorem solution
   let _ : Preorder (Shrink.{u} J) := Preorder.lift (equivShrink J).symm
   have o : Shrink.{u} J ≃o J :=
     { toEquiv := (equivShrink J).symm, map_rel_iff' := Iff.rfl }
-  have : IsDirectedOrder (Shrink.{u} J) := ⟨fun a b => by
+  have : IsDirectedOrder (Shrink.{u} J) := ⟨fun a b ↦ by
     obtain ⟨k, h1, h2⟩ := exists_ge_ge (o a) (o b)
     exact ⟨o.symm k, by simpa using o.symm.map_rel_iff.mpr h1,
       by simpa using o.symm.map_rel_iff.mpr h2⟩⟩
   have : Nonempty (Shrink.{u} J) := ⟨equivShrink J (Classical.arbitrary J)⟩
   have hloc' : ∀ ⦃a b : Shrink.{u} J⦄ (v : a ⟶ b),
-      IsLocalHom ((o.equivalence.functor ⋙ F).map v).hom := fun _ _ v =>
+      IsLocalHom ((o.equivalence.functor ⋙ F).map v).hom := fun _ _ v ↦
     hloc (o.equivalence.functor.map v)
   have data := colimitData_of_isColimit (F := o.equivalence.functor ⋙ F)
-    (fun j => hreg (o j)) hloc' (hc.whiskerEquivalence o.equivalence)
+    (fun j ↦ hreg (o j)) hloc' (hc.whiskerEquivalence o.equivalence)
   have : IsLocalRing (c.pt : Type u) := data.isLocalRing
   exact isRegularLocalRing_of_colimitData (R := (c.pt : Type u)) _ data le_rfl
 
@@ -429,20 +383,13 @@ end
 
 open CategoryTheory Limits
 
-@[expose] public section
-
 namespace CommRingCat
 
-/-- Let `F : J ⥤ CommRingCat` be a directed system `(R i, φ i i')` of commutative rings over a
-nonempty, `u`-small directed preorder `J`, and let `c` be a colimit cocone on `F`, so that `c.pt`
-is `colim_i R i`. If every `R i` is a regular local ring, every transition map is a local ring map,
-and the colimit is Noetherian, then the colimit is a regular local ring — in particular it is
-local, its maximal ideal being the colimit of the maximal ideals of the `R i`. -/
-@[stacks 07DX "The directed system is a functor on a nonempty `u`-small directed preorder together
-  with an arbitrary colimit cocone, as in 0AS7; locality of a transition map is `IsLocalHom` of
-  the underlying ring homomorphism; `IsRegularLocalRing` of the colimit includes the assertion
-  that it is local. See the module docstring."]
-public theorem isRegularLocalRing_pt_of_forall_isRegularLocalRing_of_forall_isLocalHom
+/-- **Stacks 07DX.** Let `F : J ⥤ CommRingCat` be a system of regular local rings and local
+homomorphisms over a nonempty small directed preorder `J`. If its colimit is Noetherian, it is a
+regular local ring. -/
+@[stacks 07DX]
+theorem isRegularLocalRing_pt_of_forall_isRegularLocalRing_of_forall_isLocalHom
     {J : Type w} [Preorder J] [IsDirectedOrder J] [Nonempty J] [Small.{u} J]
     {F : J ⥤ CommRingCat.{u}}
     (hreg : ∀ j : J, IsRegularLocalRing (F.obj j))
@@ -452,5 +399,3 @@ public theorem isRegularLocalRing_pt_of_forall_isRegularLocalRing_of_forall_isLo
   DCAG.RegularLocalRing.DirectedColimit.solution (F := F) (J := J) hreg hloc hc
 
 end CommRingCat
-
-end

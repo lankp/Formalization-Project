@@ -2,78 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/PullbackTensorIso/PullbackStalkTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.SheavesOfModules.PullbackTensorIso.Basic
 public import Preliminaries.SheavesOfModules.PullbackTensorIso.StalkRingComparison
 
 /-!
-# The stalk of a pullback as a tensor product over the stalks of Stacks 01CB
+# The stalk of an inverse image as a tensor product
 
-`DCAG.ModuleSkyscraper.ringedSpacePullbackStalkIso` identifies `(f^*A)_x` with `L (A_{f x})`
-for any `L` left adjoint to restriction of scalars along
-`DCAG.ModuleSkyscraper.ringedSpaceStalkRingMap`, a map between the stalks of the structure
-sheaves **taken in `RingCat`**. The stalk of a tensor product of Stacks 01CB is a tensor
-product over `DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk`, the stalk **taken in
-  `CommRingCat`**. This file
-supplies an `L` whose value is a tensor product over the latter, so that the two halves of
-the computation live over the same base rings.
+## Main definitions
 
-## Main definitions and results
+* `DCAG.PullbackTensorIso.stalkExtendScalars`: the functor `N ↦ 𝒪_{X, x} ⊗_{𝒪_{Y, f x}} N`.
+* `DCAG.PullbackTensorIso.stalkExtendScalarsAdj`: the functor `stalkExtendScalars f x` is left
+  adjoint to restriction of scalars.
+* `DCAG.PullbackTensorIso.pullbackStalkTensorIso`: the isomorphism `(f^* A)_x ≅ 𝒪_{X, x} ⊗_{𝒪_{Y, f
+  x}} A_{f x}`, natural in `A`.
 
-* `DCAG.PullbackTensorIso.commStalkRingMap`: the stalk map of `f` between the stalks taken
-  in `CommRingCat`, obtained by conjugating the `RingCat` stalk map with `stalkRingEquiv`.
-  `ringedSpaceStalkRingMap_eq` says that conjugating back returns the `RingCat` stalk map,
-  which is the only compatibility used below.
-* `DCAG.PullbackTensorIso.stalkExtendScalars`: the chosen `L`. It is extension of scalars
-  along `commStalkRingMap`, conjugated by restriction of scalars along the two ring
-  isomorphisms `stalkRingEquiv`, so that its value on `N` is `𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N` with
-  both stalks taken in `CommRingCat`.
-* `DCAG.PullbackTensorIso.stalkExtendScalarsAdj`: it is left adjoint to restriction of
-  scalars along the `RingCat` stalk map, as `ringedSpacePullbackStalkIso` requires. Built as
-  a composite of three adjunctions — the equivalence given by restriction along a ring
-  isomorphism in each direction, and `ModuleCat.extendRestrictScalarsAdj` in the middle —
-  transported along the comparison of the two right adjoints. There is no equality cast
-  anywhere: the comparison is `ModuleCat.restrictScalarsComp'` applied to
-  `ringedSpaceStalkRingMap_eq`.
-* `DCAG.PullbackTensorIso.pullbackStalkTensorIso`: the resulting identification
-  `(f^*A)_x ≅ 𝒪_{X,x} ⊗_{𝒪_{Y,f x}} A_{f x}`, natural in `A`, and
-  `pullbackStalkTensorIso_inv_app_unit`: **on elements it carries the image of `germ a` under
-  the unit of `stalkExtendScalarsAdj` to `germ (η a)`**, the germ of the pullback-unit image
-  of `a`. The unit is `n ↦ 1 ⊗ₜ n` for the module structure `commStalkModule`; that reading
-  is not stated as a lemma here, because the pure tensor has to be written in the restriction
-  of scalars along `stalkRingEquiv` and a type ascription does not reach the elaboration of
-  the tensor notation. It is recovered where the tensor product is given as a linear
-  equivalence.
+## Main results
 
-## Universes
-
-A single universe `u`, over `AlgebraicGeometry.RingedSpace.{u, u}`.
-
-## Transparency notes
-
-* The functor and the adjunction are stated over `ringCatStalk`, which is
-  `TopCat.Presheaf.stalk (DCAG.SheafOfModules.TensorStalkRingedSpace.O _) _`, where
-  `DCAG.ModuleSkyscraper.ringedSpacePullbackStalkIso` states them over
-  `DCAG.ModuleSkyscraper.Stalk (structureSheafRing _) _`. The two are
-  definitionally equal and the application below is accepted on that basis; the first
-  spelling is used because it is the one against which the module structures on a stalk
-  resolve, instance search being reducible-only.
-* The three-fold composite of adjunctions produces its right adjoint associated to the
-  right, while `ModuleCat.restrictScalarsComp'` produces it associated to the left. The two
-  are definitionally equal, so no associator is inserted.
-
-## What is not done here
-
-This file does not prove Stacks 01CD. It removes the base-ring mismatch that blocked the
-stalk route and gives the identification of `(f^*A)_x` on elements over 01CB's rings. What
-remains is the base-change identity for a tensor product of two such, and the assembly; see
-`library/Preliminaries/SheavesOfModules/PullbackTensorIso/Basic.lean`.
+* `DCAG.PullbackTensorIso.pullbackStalkTensorIso_inv_app_unit`: the inverse of
+  `pullbackStalkTensorIso` sends `1 ⊗ a_{f x}` to the germ of the inverse image of the section `a`.
 
 ## References
 
-* [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 * [Stacks Project, Tag 0098](https://stacks.math.columbia.edu/tag/0098)
 -/
 
@@ -90,17 +43,14 @@ open RingedSpaceModuleAdjunction DCAG.ModuleSkyscraper
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) (x : X.carrier)
 
-/-- The stalk map of `f` between the stalks of the structure sheaves taken in `CommRingCat`:
-the stalk map taken in `RingCat`, conjugated by `stalkRingEquiv`. -/
+/-- The homomorphism of stalks `𝒪_{Y, f x} → 𝒪_{X, x}`, taken in commutative rings. -/
 def commStalkRingMap :
     DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk Y (f.hom.base x) →+*
       DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X x :=
   (stalkRingEquiv X x).symm.toRingHom.comp
     ((ringedSpaceStalkRingMap f x).hom.comp (stalkRingEquiv Y (f.hom.base x)).toRingHom)
 
-/-- The module structure on the stalk at `x` over the stalk at `f x` given by
-`commStalkRingMap`. This is the module structure the tensor product below is taken for; it is
-made a local instance so that a pure tensor can be written down at all. -/
+/-- The stalk `𝒪_{X, x}` as a module over `𝒪_{Y, f x}`. -/
 abbrev commStalkModule : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk Y
   (f.hom.base x))
     (DCAG.SheafOfModules.TensorStalkRingedSpace.ringStalk X x) :=
@@ -108,29 +58,28 @@ abbrev commStalkModule : Module (DCAG.SheafOfModules.TensorStalkRingedSpace.ring
 
 attribute [local instance] commStalkModule
 
-/-- Conjugating `commStalkRingMap` back returns the stalk map taken in `RingCat`. -/
+/-- The homomorphism of stalks in rings is `commStalkRingMap` between the isomorphisms
+`stalkRingEquiv`. -/
 lemma ringedSpaceStalkRingMap_eq :
     (ringedSpaceStalkRingMap f x).hom =
       ((stalkRingEquiv X x).toRingHom.comp (commStalkRingMap f x)).comp
         (stalkRingEquiv Y (f.hom.base x)).symm.toRingHom :=
-  RingHom.ext fun r =>
+  RingHom.ext fun r ↦
     (((stalkRingEquiv X x).apply_symm_apply
           ((ringedSpaceStalkRingMap f x).hom (stalkRingEquiv Y (f.hom.base x)
             ((stalkRingEquiv Y (f.hom.base x)).symm r)))).trans
-      (congrArg (fun t => (ringedSpaceStalkRingMap f x).hom t)
+      (congrArg (fun t ↦ (ringedSpaceStalkRingMap f x).hom t)
         ((stalkRingEquiv Y (f.hom.base x)).apply_symm_apply r))).symm
 
-/-- **Extension of scalars along the stalk map, with the tensor product taken over the stalks
-of Stacks 01CB.** Its value on `N` is `𝒪_{X,x} ⊗_{𝒪_{Y,f x}} N`, both stalks being taken in
-`CommRingCat`. -/
+/-- The functor `N ↦ 𝒪_{X, x} ⊗_{𝒪_{Y, f x}} N`. -/
 def stalkExtendScalars : ModuleCat.{u} (ringCatStalk Y (f.hom.base x)) ⥤
     ModuleCat.{u} (ringCatStalk X x) :=
   ModuleCat.restrictScalars (stalkRingEquiv Y (f.hom.base x)).toRingHom ⋙
     ModuleCat.extendScalars (commStalkRingMap f x) ⋙
       ModuleCat.restrictScalars (stalkRingEquiv X x).symm.toRingHom
 
-/-- The comparison of the right adjoint of the composite with restriction of scalars along
-the stalk map taken in `RingCat`. -/
+/-- Restriction of scalars along the homomorphism of stalks in rings is that along
+`commStalkRingMap` between the isomorphisms `stalkRingEquiv`. -/
 def restrictStalkIso :
     ModuleCat.restrictScalars.{u} (ringedSpaceStalkRingMap f x).hom ≅
       ModuleCat.restrictScalars.{u} (stalkRingEquiv X x).toRingHom ⋙
@@ -139,9 +88,7 @@ def restrictStalkIso :
   ModuleCat.restrictScalarsComp' _ _ _ (ringedSpaceStalkRingMap_eq f x) ≪≫
     Functor.isoWhiskerRight (ModuleCat.restrictScalarsComp' _ _ _ rfl) _
 
-/-- **`stalkExtendScalars` is left adjoint to restriction of scalars along the stalk map
-taken in `RingCat`**, which is the datum
-`DCAG.ModuleSkyscraper.ringedSpacePullbackStalkIso` consumes. -/
+/-- The functor `stalkExtendScalars f x` is left adjoint to restriction of scalars. -/
 def stalkExtendScalarsAdj : stalkExtendScalars f x ⊣
     ModuleCat.restrictScalars.{u} (ringedSpaceStalkRingMap f x).hom :=
   Adjunction.ofNatIsoRight
@@ -151,17 +98,15 @@ def stalkExtendScalarsAdj : stalkExtendScalars f x ⊣
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv (stalkRingEquiv X x)).symm.toAdjunction)
     (restrictStalkIso f x).symm
 
-/-- **The stalk of a pullback as a tensor product over the stalks of Stacks 01CB**,
-`(f^*A)_x ≅ 𝒪_{X,x} ⊗_{𝒪_{Y,f x}} A_{f x}`, naturally in `A`. -/
+/-- The isomorphism `(f^* A)_x ≅ 𝒪_{X, x} ⊗_{𝒪_{Y, f x}} A_{f x}`, natural in `A`. -/
 def pullbackStalkTensorIso :
     modulePullback f ⋙ AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing X) x ≅
       AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y) (f.hom.base x) ⋙
         stalkExtendScalars f x :=
   ringedSpacePullbackStalkIso f x (stalkExtendScalarsAdj f x)
 
-/-- **The identification of the stalk of a pullback, on elements**: it carries the image of
-`germ a` under the unit — that is, `1 ⊗ germ a` by `stalkExtendScalarsAdj_unit_apply` — to
-the germ of the pullback-unit image of `a`. -/
+/-- The inverse of `pullbackStalkTensorIso` sends `1 ⊗ a_{f x}` to the germ of the inverse image of
+the section `a`. -/
 lemma pullbackStalkTensorIso_inv_app_unit
     (A : SheafOfModules.{u} (DCAG.RingedSpace.structureRingSheaf Y)) (V : Opens Y.carrier)
     (hV : f.hom.base x ∈ V) (a : A.val.obj (op V)) :

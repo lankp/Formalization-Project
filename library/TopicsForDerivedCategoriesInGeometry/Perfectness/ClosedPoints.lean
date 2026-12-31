@@ -8,8 +8,8 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ClosedPoints
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Sober
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.RelativeDimensionFunction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FlatDimensionStagePresentation
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.EtaleChartGeneralizations
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartOfIsEtale
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffinePseudoCoherentSections
@@ -21,9 +21,10 @@ public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.DerivedFibreKerne
 public import Preliminaries.MoreOnAlgebra.Perfect.BaseChange
 public import Preliminaries.MoreOnAlgebra.Perfect.Local
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionLocalizationComp
+public import Preliminaries.MoreOnAlgebra.Tor.FlatDerivedHomology
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.FibreBounds
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.Locality.FlatDescent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineTorAmplitude
 
 /-!
 # GL26 Lemma 3.9 over algebraic spaces, and the closed-point variants of Proposition 3.12
@@ -78,8 +79,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-! ### Algebra -/
 
@@ -364,7 +363,7 @@ theorem exists_chart_generalization
       AlgebraicSpace.chartPrime U z' ≤ AlgebraicSpace.chartPrime U z := by
   let T := (SmallEtale.toOver B S hS X.1).obj U
   have hdec := isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqs
-  have hg := generalizingMap_pointsMap_of_isDecentSpace B S hS X.1 X.2 hdec T U.obj.hom U.property
+  have hg := generalizingMap_pointsMap_of_isDecentSpace B S hS X.1 hdec T U.obj.hom U.property
   obtain ⟨w', hw', hgw'⟩ := hg hq
   refine ⟨pointsEquivScheme B S hS T w', by rw [Equiv.symm_apply_apply]; exact hgw', ?_⟩
   have h1 : pointsEquivScheme B S hS T w' ⤳ z := by

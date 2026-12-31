@@ -2,26 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedPerfectModel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
-public import Preliminaries.CohomologyOnSites.RestrictionGeneral
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineQuasicoherentDerivedEquivalence
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackEtale
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.MoreOnAlgebra.Perfect.Defs
-import all DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatRepresentative
+public import Preliminaries.CohomologyOnSites.DerivedPushforward.CompositesOfLeftDerivedFunctors
+public import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
 
 /-!
-# Additions to
-`AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect`
+# Strictly perfect models on an affine representable algebraic space
 
-Supplementary declarations for
-`AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedPerfect`,
-kept in their own module.
+For a perfect object `M` of `D(R)`, the object that `M` gives on the algebraic space represented by
+an affine scheme with ring of global functions `R` has a strictly perfect model.
+
+## Main results
+
+* `AlgebraicGeometry.Space.hasStrictlyPerfectModel_representedAffineDerivedAssociated_obj`
+
+## References
+
+* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
 @[expose] public noncomputable section
@@ -31,9 +37,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u v w d
 
 namespace AlgebraicGeometry.RingedSite
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (X : RingedSite.{u, v, w})
 variable [HasSheafify X.J AddCommGrpCat.{w}]
@@ -50,9 +53,6 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
 section Associated
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -75,15 +75,12 @@ end Associated
 
 section Model
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] in
-/-- A direct summand of a finite free module is a retract of a finite biproduct of copies of the
-structure sheaf, in the spelling of `AlgebraicGeometry.Space.HasStrictlyPerfectModel`. -/
-private theorem isRetractOfFiniteFree_of_isDirectSummandOfFiniteFree_aux
+/-- A direct summand of a finite free module is a retract of a finite direct sum of copies of the
+structure sheaf. -/
+private theorem isRetractOfFiniteFree_of_isDirectSummandOfFiniteFree
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩))
     (hM : IsDirectSummandOfFiniteFree (ringedToposStructureRingSheaf B S hS
@@ -95,13 +92,13 @@ private theorem isRetractOfFiniteFree_of_isDirectSummandOfFiniteFree_aux
     ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
   let eb : SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS
       ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) (ULift.{u} (Fin n)) ≅
-      ⨁ fun _ : Fin n => O₁ :=
-    (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) => O₁)).symm ≪≫
+      ⨁ fun _ : Fin n ↦ O₁ :=
+    (Sigma.reindex Equiv.ulift.symm (fun _ : ULift.{u} (Fin n) ↦ O₁)).symm ≪≫
       (biproduct.isoCoproduct _).symm
   exact ⟨n, i ≫ eb.hom, eb.inv ≫ r, by simp [hir]⟩
 
-/-- **`Φ` carries a perfect object of `D(R)` to an object with a strictly perfect model**, in the
-spelling `AlgebraicGeometry.Space.HasStrictlyPerfectModel` of the derived pullback. -/
+/-- The derived associated-module functor takes a perfect object of `D(R)` to an object with a
+strictly perfect model. -/
 theorem hasStrictlyPerfectModel_representedAffineDerivedAssociated_obj
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)))
     (hM : DCAG.Perfect.IsPerfect M) :
@@ -109,12 +106,10 @@ theorem hasStrictlyPerfectModel_representedAffineDerivedAssociated_obj
       ((representedAffineDerivedAssociated B S hS U).obj M) := by
   obtain ⟨P, hP, ⟨e⟩⟩ :=
     exists_isStrictlyPerfect_iso_representedAffineDerivedAssociated_obj B S hS U M hM
-  exact ⟨P, fun j => isRetractOfFiniteFree_of_isDirectSummandOfFiniteFree_aux B S hS U _
+  exact ⟨P, fun j ↦ isRetractOfFiniteFree_of_isDirectSummandOfFiniteFree B S hS U _
     (hP.termDirectSummand j), exists_isStrictlyGE_isStrictlyLE_of_isStrictlyPerfect B S hS U P hP,
     ⟨e⟩⟩
 
 end Model
 
 end AlgebraicGeometry.Space
-
-end

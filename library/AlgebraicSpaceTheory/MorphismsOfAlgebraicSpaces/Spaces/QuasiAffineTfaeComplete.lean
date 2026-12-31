@@ -2,27 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiAffineTfaeComplete.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
 
 /-!
-# The local criteria for a quasi-affine morphism of algebraic spaces
+# Quasi-affine morphisms of algebraic spaces
 
-For a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S`, the following are equivalent:
-`f` is representable with quasi-affine represented base changes; `f` is quasi-affine in the sense
-of Stacks 03WL; the base change of `f` along some surjective étale scheme chart of `Y` is
-quasi-affine; and `f` is quasi-affine over the members of some Zariski covering of `Y`.
-
-## Main results
-
-* `AlgebraicGeometry.Space.exists_representing_isQuasiAffineHom_of_pullback_fst`: a quasi-affine
-  base change of a morphism of algebraic spaces along a morphism from a representable presheaf
-  is itself represented by an object of the site, with quasi-affine projection to it.
-* `AlgebraicGeometry.Space.isQuasiAffineHom_tfae_of_isAlgebraicSpace`: the same equivalence, with
-  the third condition carrying a representing object for the base change.
+Being quasi-affine can be tested on schemes over the target, on one surjective étale chart of the
+target and on a Zariski covering of the target.
 
 ## References
 
@@ -45,12 +38,10 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- For a morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` the following four conditions
-are equivalent: `f` is relatively representable and all of its represented base changes are
-quasi-affine morphisms of schemes; `f` is quasi-affine in the sense of Stacks 03WL; there is a
-surjective étale scheme chart of `Y` over which the base change of `f` is represented by an
-object of the site, via an isomorphism `e`, with quasi-affine projection to that chart; and there
-is a Zariski covering of `Y` over whose members `f` is quasi-affine. -/
+/-- Let `f : X ⟶ Y` be a morphism of algebraic spaces. The following are equivalent: `f` is
+representable and each of its base changes to a scheme is quasi-affine; `f` is quasi-affine; the
+base change of `f` to some surjective étale chart of `Y` is a quasi-affine morphism of schemes; `f`
+is quasi-affine over each member of some Zariski covering of `Y`. -/
 theorem isQuasiAffineHom_tfae_of_isAlgebraicSpace
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) :
@@ -78,9 +69,8 @@ theorem isQuasiAffineHom_tfae_of_isAlgebraicSpace
   isQuasiAffineHom_tfae B S hS
     (isEffectiveDescentAlongSurjectiveEtale_isQuasiAffineHom B S hS) hX hY f
 
-/-- The base change of a morphism of algebraic spaces over `S` along a morphism from a
-representable presheaf is representable as soon as it is quasi-affine in the sense of Stacks
-03WL, and then its projection to the representing object is a quasi-affine morphism of schemes. -/
+/-- Let `V ⟶ Y` be a morphism from a scheme. If the base change of `X ⟶ Y` to `V` is quasi-affine,
+then it is a quasi-affine morphism of schemes. -/
 theorem exists_representing_isQuasiAffineHom_of_pullback_fst
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) {f : X ⟶ Y} {V : BigFppfOver B S hS}

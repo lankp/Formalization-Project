@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Functor/Derived/Shift/ComputesShift.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -42,321 +43,110 @@ import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Topology.Sheaves.Init
 public import Preliminaries.DerivedCategories.Morphisms
 public import Preliminaries.Categories.Localization.Saturated.Closure
-public import Preliminaries.DerivedCategories.Shift.Situation
-import all Preliminaries.DerivedCategories.Shift.Situation
 public import Preliminaries.Categories.Localization.Saturated.Defs
+public import Preliminaries.DerivedCategories.DefinedAt
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Derived functors and shifts: computing objects
+# Objects that compute a right derived functor: isomorphisms and shifts
 
-An object `X` computes `RF` (resp. `LF`) if and only if `X⟦n⟧` does ([Stacks, Tag 05SY]).
+Whether an object computes the right derived functor of `F` along `S` depends only on its
+isomorphism class, and is invariant under the shifts if `F` and `S` are compatible with them.
+
+## Main results
+
+* `CategoryTheory.Functor.ComputesRightDerived.of_isEquivalence`: invariance under equivalences.
+* `CategoryTheory.Functor.ComputesRightDerived.of_iso`: invariance under isomorphisms.
+* `CategoryTheory.Functor.computesRightDerived_shift_iff`: invariance under shifts.
 
 ## References
 
-* [Stacks, Tag 05SY](https://stacks.math.columbia.edu/tag/05SY)
+* [Stacks Project, Tag 05SY](https://stacks.math.columbia.edu/tag/05SY)
 -/
 
-section
+public section
 
-@[expose] public section
+open CategoryTheory.Limits
 
-set_option backward.isDefEq.respectTransparency false
-set_option backward.isDefEq.respectTransparency.types false
-set_option backward.defeqAttrib.useBackward true
+namespace CategoryTheory
 
-open CategoryTheory CategoryTheory.Limits
+variable {C C' D D' : Type*} [Category* C] [Category* C'] [Category* D] [Category* D']
 
-universe v v' u u'
+namespace MorphismProperty
 
-namespace DCAG.DerivedFunctor.Shift
+/-- A functor `E` with `T (E.map f) ↔ S f` and an isomorphism `E.obj X ≅ Y` induce a functor from
+the morphisms in `S` with source `X` to the morphisms in `T` with source `Y`. -/
+private def underMap {S : MorphismProperty C} {T : MorphismProperty D} [T.RespectsIso]
+    (E : C ⥤ D) (h : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), T (E.map f) ↔ S f) {X : C} {Y : D}
+    (e : E.obj X ≅ Y) : S.Under ⊤ X ⥤ T.Under ⊤ Y where
+  obj s := .mk ⊤ (e.inv ≫ E.map s.hom) ((T.cancel_left_of_respectsIso _ _).2 ((h _).2 s.prop))
+  map f := Under.homMk (E.map f.right) ((Category.assoc _ _ _).trans
+    congr(e.inv ≫ $((E.map_comp _ _).symm.trans congr(E.map $(Under.w f)))))
 
-namespace Situation
+private lemma isEquivalence_underMap {S : MorphismProperty C} {T : MorphismProperty D}
+    [T.RespectsIso] (E : C ⥤ D) [E.IsEquivalence] (h : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), T (E.map f) ↔ S f)
+    {X : C} {Y : D} (e : E.obj X ≅ Y) : (underMap E h e).IsEquivalence where
+  faithful := ⟨fun h ↦ Under.Hom.ext (E.map_injective congr(($h).right))⟩
+  full := ⟨fun {s t} g ↦ by
+    let g' : E.obj s.right ⟶ E.obj t.right := g.right
+    have hg : (e.inv ≫ E.map s.hom) ≫ g' = e.inv ≫ E.map t.hom := Under.w g
+    have hg' : E.map (s.hom ≫ E.preimage g') = E.map t.hom := by
+      rw [E.map_comp, E.map_preimage]
+      simpa using hg
+    exact ⟨Under.homMk (E.preimage g') (E.map_injective hg'), Under.Hom.ext (E.map_preimage g')⟩⟩
+  essSurj := ⟨fun t ↦ by
+    let i := E.objObjPreimageIso t.right
+    refine ⟨.mk ⊤ (E.preimage (e.hom ≫ t.hom ≫ i.inv)) ((h _).1 ?_), ⟨Under.isoMk i ?_⟩⟩
+    · rw [E.map_preimage]
+      exact (T.cancel_left_of_respectsIso _ _).2 ((T.cancel_right_of_respectsIso _ _).2 t.prop)
+    · change (e.inv ≫ E.map (E.preimage _)) ≫ i.hom = t.hom
+      rw [E.map_preimage]
+      simp⟩
 
-variable (sit : Situation)
+end MorphismProperty
 
-/-! ## The shift equivalence on fraction categories and the diagram comparison
+namespace Functor
 
-These lemmas package facts (i) and (ii) of the source: the shift induces an
-equivalence on the fraction categories (using `S.IsCompatibleWithShift ℤ`), and `F`
-commuting with shifts (`F.CommShift ℤ`) identifies the shifted diagram. -/
+/-- Let `E` be an equivalence that respects and detects the morphisms of `S` and `T`, and let
+`E ⋙ F'` be isomorphic to `F ⋙ G`. If `X` computes the right derived functor of `F` along `S`, then
+each object isomorphic to `E.obj X` computes that of `F'` along `T`. -/
+theorem ComputesRightDerived.of_isEquivalence {S : MorphismProperty C} {T : MorphismProperty D}
+    [S.ContainsIdentities] [T.ContainsIdentities] [T.RespectsIso] {F : C ⥤ C'} {F' : D ⥤ D'}
+    (E : C ⥤ D) [E.IsEquivalence] (h : ∀ ⦃X Y : C⦄ (f : X ⟶ Y), T (E.map f) ↔ S f) {G : C' ⥤ D'}
+    (α : E ⋙ F' ≅ F ⋙ G) {X : C} {Y : D} (e : E.obj X ≅ Y) (hX : F.ComputesRightDerived S X) :
+    F'.ComputesRightDerived T Y := by
+  have := MorphismProperty.isEquivalence_underMap E h e
+  let u := (MorphismProperty.underMap E h e).asEquivalence
+  let β : u.functor ⋙ MorphismProperty.Under.forget T ⊤ Y ⋙ Under.forget Y ⋙ F' ≅
+      (MorphismProperty.Under.forget S ⊤ X ⋙ Under.forget X ⋙ F) ⋙ G :=
+    NatIso.ofComponents (fun s ↦ α.app s.right) (fun f ↦ α.hom.naturality f.right)
+  let i : u.functor.obj (.mk ⊤ (𝟙 X) (S.id_mem X)) ≅ .mk ⊤ (𝟙 Y) (T.id_mem Y) :=
+    MorphismProperty.Under.isoMk e (by
+      change (e.inv ≫ E.map (𝟙 X)) ≫ e.hom = 𝟙 Y
+      simp)
+  rw [computesRightDerived_iff] at hX ⊢
+  exact EssentiallyConstantInd.exists_isIso_of_equivalence u.inverse G
+    ((leftUnitor _).symm ≪≫ isoWhiskerRight u.counitIso.symm _ ≪≫ associator _ _ _ ≪≫
+      isoWhiskerLeft u.inverse β) (u.inverse.mapIso i.symm ≪≫ (u.unitIso.app _).symm) hX
 
-section ShiftEquiv
+/-- If `X` computes the right derived functor of `F`, then so does each object isomorphic to `X`. -/
+theorem ComputesRightDerived.of_iso {S : MorphismProperty C} [S.ContainsIdentities] [S.RespectsIso]
+    {F : C ⥤ D} {X Y : C} (e : X ≅ Y) (h : F.ComputesRightDerived S X) :
+    F.ComputesRightDerived S Y :=
+  h.of_isEquivalence (S := S) (T := S) (𝟭 C) (fun _ _ _ ↦ Iff.rfl) (G := 𝟭 D)
+    (leftUnitor F ≪≫ (rightUnitor F).symm) e
 
-variable (X : sit.D) (n : ℤ)
-
-/-- The base equivalence `StructuredArrow X (𝟭 D) ≌ StructuredArrow (X⟦n⟧) (𝟭 D)`
-induced by the auto-equivalence `shiftFunctor D n`, via `StructuredArrow.map₂`.
-On objects it sends `(s : X ⟶ X')` to `(s⟦n⟧ : X⟦n⟧ ⟶ X'⟦n⟧)`. -/
-noncomputable def rightShiftBaseEquiv :
-    StructuredArrow X (𝟭 sit.D) ≌ StructuredArrow (X⟦n⟧) (𝟭 sit.D) :=
-  haveI : IsIso ((Functor.leftUnitor (shiftFunctor sit.D n)).hom ≫
-      (Functor.rightUnitor (shiftFunctor sit.D n)).inv) := by infer_instance
-  (StructuredArrow.map₂ (F := shiftFunctor sit.D n) (G := shiftFunctor sit.D n)
-    (𝟙 (X⟦n⟧)) ((Functor.leftUnitor (shiftFunctor sit.D n)).hom ≫
-      (Functor.rightUnitor (shiftFunctor sit.D n)).inv)).asEquivalence
-
-/-- The hom of the base-equivalence image of `A` is the shift of `A.hom`. -/
-lemma rightShiftBaseEquiv_functor_obj_hom (A : StructuredArrow X (𝟭 sit.D)) :
-    ((sit.rightShiftBaseEquiv X n).functor.obj A).hom = (shiftFunctor sit.D n).map A.hom := by
-  simp [rightShiftBaseEquiv, StructuredArrow.map₂]
-
-/-- The right component of the base-equivalence image of a morphism is its shift. -/
-lemma rightShiftBaseEquiv_functor_map_right {A B : StructuredArrow X (𝟭 sit.D)} (f : A ⟶ B) :
-    ((sit.rightShiftBaseEquiv X n).functor.map f).right = (shiftFunctor sit.D n).map f.right := by
-  simp [rightShiftBaseEquiv, StructuredArrow.map₂]
-
-/-- Shifting restricts to an equivalence between the right-fraction index categories. -/
-noncomputable def rightShiftEquiv : sit.RightFractions X ≌ sit.RightFractions (X⟦n⟧) := by
-  -- Restrict `rightShiftBaseEquiv` to the `S`-full subcategories.
-  -- Forward membership: `s ∈ S → s⟦n⟧ ∈ S` via `IsCompatibleWithShift.iff`.
-  have hPQ : ∀ c : StructuredArrow X (𝟭 sit.D), sit.rightFractionProp X c →
-      sit.rightFractionProp (X⟦n⟧) ((sit.rightShiftBaseEquiv X n).functor.obj c) := by
-    intro c hc
-    change sit.S _
-    rw [sit.rightShiftBaseEquiv_functor_obj_hom]
-    exact (MorphismProperty.IsCompatibleWithShift.iff sit.S c.hom n).mpr hc
-  -- Backward membership: use the counit iso + saturation to cancel the iso.
-  have hQP : ∀ B : StructuredArrow (X⟦n⟧) (𝟭 sit.D), sit.rightFractionProp (X⟦n⟧) B →
-      sit.rightFractionProp X ((sit.rightShiftBaseEquiv X n).inverse.obj B) := by
-    intro B hB
-    change sit.S _
-    set e := sit.rightShiftBaseEquiv X n with he
-    -- counit: e.functor.obj (e.inverse.obj B) ≅ B
-    have hcomm : ((e.functor.obj (e.inverse.obj B)).hom) ≫ (e.counitIso.app B).hom.right
-        = B.hom := StructuredArrow.w (e.counitIso.app B).hom
-    rw [sit.rightShiftBaseEquiv_functor_obj_hom] at hcomm
-    -- The right component of the counit iso is an iso.
-    have : IsIso ((e.counitIso.app B).hom.right) := by
-      have : IsIso (e.counitIso.app B).hom := inferInstance
-      exact (StructuredArrow.proj (X⟦n⟧) (𝟭 sit.D)).map_isIso (e.counitIso.app B).hom
-    -- So `(shift n).map (inverse B).hom = B.hom ≫ inv` ∈ S, hence by iff `(inverse B).hom ∈ S`.
-    have hSshift : sit.S ((shiftFunctor sit.D n).map ((e.inverse.obj B).hom)) := by
-      have heq : (shiftFunctor sit.D n).map ((e.inverse.obj B).hom)
-          = B.hom ≫ CategoryTheory.inv ((e.counitIso.app B).hom.right) := by
-        rw [← hcomm, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
-      rw [heq]
-      -- isos lie in the saturated `S`: prove `S (inv θ)` via `mem_of_comp_mem_comp`.
-      have hinv : sit.S (CategoryTheory.inv ((e.counitIso.app B).hom.right)) := by
-        refine sit.saturatedS.mem_of_comp_mem_comp
-          ((e.counitIso.app B).hom.right) (CategoryTheory.inv ((e.counitIso.app B).hom.right))
-          ((e.counitIso.app B).hom.right) ?_ ?_
-        · rw [IsIso.hom_inv_id]; exact sit.S.id_mem _
-        · rw [IsIso.inv_hom_id]; exact sit.S.id_mem _
-      exact sit.S.comp_mem _ _ hB hinv
-    exact (MorphismProperty.IsCompatibleWithShift.iff sit.S ((e.inverse.obj B).hom) n).mp hSshift
-  exact
-    { functor := (sit.rightFractionProp (X⟦n⟧)).lift
-        ((sit.rightFractionProp X).ι ⋙ (sit.rightShiftBaseEquiv X n).functor)
-        (fun A => hPQ A.1 A.2)
-      inverse := (sit.rightFractionProp X).lift
-        ((sit.rightFractionProp (X⟦n⟧)).ι ⋙ (sit.rightShiftBaseEquiv X n).inverse)
-        (fun A => hQP A.1 A.2)
-      unitIso := NatIso.ofComponents
-        (fun A => ((sit.rightFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.rightShiftBaseEquiv X n).unitIso.app A.1))
-        (by intro A B f; apply (sit.rightFractionProp X).ι.map_injective
-            simp [ObjectProperty.fullyFaithfulι])
-      counitIso := NatIso.ofComponents
-        (fun A => ((sit.rightFractionProp (X⟦n⟧)).fullyFaithfulι).preimageIso
-          ((sit.rightShiftBaseEquiv X n).counitIso.app A.1))
-        (by intro A B f; apply (sit.rightFractionProp (X⟦n⟧)).ι.map_injective
-            simp [ObjectProperty.fullyFaithfulι])
-      functor_unitIso_comp := by
-        intro A
-        apply (sit.rightFractionProp (X⟦n⟧)).ι.map_injective
-        simp [ObjectProperty.fullyFaithfulι] }
-
-/-- **The shift diagram comparison (right).** Under the equivalence `rightShiftEquiv`,
-the shifted ind-diagram `rightDiagram (X⟦n⟧)` is naturally isomorphic to the original
-ind-diagram `rightDiagram X` reindexed by `(rightShiftEquiv).inverse` and postcomposed
-with the target shift `shiftFunctor D' n`.
-
-This is fact (ii): on objects, `rightDiagram (X⟦n⟧)` at `(s⟦n⟧ : X⟦n⟧ ⟶ X'⟦n⟧)` is
-`F(X'⟦n⟧)`, and `F.commShiftIso n` gives `F(X'⟦n⟧) ≅ F(X')⟦n⟧ = (shiftFunctor D' n).obj (F X')`,
-naturally in `X'`. Assemble these componentwise isos into a natural iso of functors using
-`F.commShiftIso n` and naturality (`Functor.commShiftIso_hom_naturality`). -/
-noncomputable def rightDiagramShiftIso :
-    sit.rightDiagram (X⟦n⟧) ≅
-      (sit.rightShiftEquiv X n).inverse ⋙ sit.rightDiagram X ⋙ shiftFunctor sit.D' n := by
-  refine NatIso.ofComponents
-    (fun A =>
-      have objYiso : ((sit.rightShiftEquiv X n).inverse.obj A).1.right ⟦n⟧ ≅ A.1.right :=
-        (StructuredArrow.proj _ _).mapIso ((sit.rightShiftBaseEquiv X n).counitIso.app A.1)
-          ≪≫ Iso.refl _
-      (sit.F.mapIso objYiso).symm ≪≫ (sit.F.commShiftIso n).app _)
-    ?_
-  intro A B f
-  -- Notation for the base counit.
-  set e := sit.rightShiftBaseEquiv X n with he
-  -- The component isos unfold to F.map of the counit's right component.
-  -- Reduce to a statement after the common `commShiftIso` factor.
-  dsimp only [Functor.comp_obj, Functor.comp_map, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_inv, Iso.trans_inv, Iso.refl_inv, Functor.mapIso_hom, Iso.refl_hom]
-  -- abbreviations
-  set PA := ((sit.rightShiftEquiv X n).inverse.obj A).obj.right with hPA
-  set PB := ((sit.rightShiftEquiv X n).inverse.obj B).obj.right with hPB
-  -- The right component of `e.inverse.map f.hom` is the underlying map between PA, PB.
-  set g : PA ⟶ PB := (e.inverse.map f.hom).right with hg
-  -- Rewrite the structured-arrow / fraction functorialities.
-  rw [StructuredArrow.proj_map, StructuredArrow.proj_map]
-  -- `rightDiagram` and reindexing as `F.map` of the right components.
-  change sit.F.map f.hom.right ≫ (sit.F.map (𝟙 _ ≫ (e.counitIso.app B.obj).inv.right)
-        ≫ (sit.F.commShiftIso n).hom.app PB)
-      = (sit.F.map (𝟙 _ ≫ (e.counitIso.app A.obj).inv.right)
-          ≫ (sit.F.commShiftIso n).hom.app PA)
-        ≫ (shiftFunctor sit.D' n).map (sit.F.map g)
-  simp only [Category.id_comp]
-  -- use commShiftIso naturality to move the shift past F on the RHS
-  rw [Category.assoc, ← Functor.commShiftIso_hom_naturality sit.F g n]
-  -- now reduce to the D-level naturality of the base counit (inverse direction)
-  have hfun : (e.functor.map (e.inverse.map f.hom)).right
-      = (shiftFunctor sit.D n).map g := by
-    have h2 : (e.functor.map (e.inverse.map f.hom)).right
-        = (shiftFunctor sit.D n).map (e.inverse.map f.hom).right :=
-      sit.rightShiftBaseEquiv_functor_map_right X n (e.inverse.map f.hom)
-    exact h2
-  have key : f.hom.right ≫ (e.counitIso.app B.obj).inv.right
-      = (e.counitIso.app A.obj).inv.right ≫ (shiftFunctor sit.D n).map g := by
-    have hnat := e.counitIso.inv.naturality f.hom
-    have hr := congrArg CategoryTheory.StructuredArrow.Hom.right hnat
-    simp only [StructuredArrow.comp_right, Functor.id_map, Functor.comp_map] at hr
-    rw [Iso.app_inv, Iso.app_inv, ← hfun]
-    exact hr
-  -- assemble
-  rw [← Category.assoc (sit.F.map f.hom.right), ← Functor.map_comp, key,
-    Functor.map_comp, Category.assoc]
-
-/-- The distinguished object `rightId (X⟦n⟧)` corresponds, under the inverse reindexing
-equivalence, to the distinguished object `rightId X` (both are the identity arrow); this
-provides the object iso `φ` needed by `computesRightDerived_shift_iff`.
-
-Proof sketch: `rightShiftEquiv` sends `rightId X = (𝟙 X)` to `(𝟙 X)⟦n⟧ = 𝟙 (X⟦n⟧)`, i.e.
-to `rightId (X⟦n⟧)`, up to the canonical iso (`StructuredArrow.mk` of an identity, with
-`Functor.map_id`). Equivalently `(rightShiftEquiv).inverse.obj (rightId (X⟦n⟧)) ≅ rightId X`. -/
-noncomputable def rightShiftEquivInverseIdIso :
-    (sit.rightShiftEquiv X n).inverse.obj (sit.rightId (X⟦n⟧)) ≅ sit.rightId X := by
-  -- SKETCH: identities are sent to identities; `rightShiftEquiv` maps `𝟙 X ↦ 𝟙 (X⟦n⟧)`.
-  set E := sit.rightShiftEquiv X n with hE
-  have h : E.functor.obj (sit.rightId X) ≅ sit.rightId (X⟦n⟧) := by
-    refine (sit.rightFractionProp (X⟦n⟧)).fullyFaithfulι.preimageIso ?_
-    refine StructuredArrow.isoMk (Iso.refl _) ?_
-    change ((sit.rightShiftBaseEquiv X n).functor.obj (StructuredArrow.mk (𝟙 X))).hom ≫ 𝟙 _ = 𝟙 _
-    rw [Category.comp_id, sit.rightShiftBaseEquiv_functor_obj_hom]
-    simp
-  exact E.inverse.mapIso h.symm ≪≫ (E.unitIso.app (sit.rightId X)).symm
-
-end ShiftEquiv
-
-/-! ## Main statement (Stacks 13.14.11, Tag 05SY) -/
-
-section IsoEquiv
-
-/-- Isomorphisms lie in the saturated multiplicative system `S`. -/
-theorem mem_S_of_isIso {A B : sit.D} (θ : A ⟶ B) [IsIso θ] : sit.S θ := by
-  have h1 : sit.S (CategoryTheory.inv θ ≫ θ) := by rw [IsIso.inv_hom_id]; exact sit.S.id_mem _
-  have h2 : sit.S (θ ≫ CategoryTheory.inv θ) := by rw [IsIso.hom_inv_id]; exact sit.S.id_mem _
-  exact sit.saturatedS.mem_of_comp_mem_comp (CategoryTheory.inv θ) θ (CategoryTheory.inv θ) h1 h2
-
-variable {X Y : sit.D} (φ : X ≅ Y)
-
-/-- The base equivalence `StructuredArrow Y (𝟭 D) ≌ StructuredArrow X (𝟭 D)` induced by the
-iso `φ : X ≅ Y` (reindexing the structure map `(s : Y ⟶ X')` to `(φ.hom ≫ s : X ⟶ X')`). -/
-noncomputable def isoBaseEquiv : StructuredArrow Y (𝟭 sit.D) ≌ StructuredArrow X (𝟭 sit.D) :=
-  (StructuredArrow.mapIso φ (T := 𝟭 sit.D)).symm
-
-/-- The reindexing equivalence on the `S`-fraction categories:
-`RightFractions Y ≌ RightFractions X`. -/
-noncomputable def isoRightEquiv : sit.RightFractions Y ≌ sit.RightFractions X := by
-  have hPQ : ∀ c : StructuredArrow Y (𝟭 sit.D), sit.rightFractionProp Y c →
-      sit.rightFractionProp X ((sit.isoBaseEquiv φ).functor.obj c) := by
-    intro c hc
-    change sit.S (φ.hom ≫ c.hom)
-    exact sit.S.comp_mem _ _ (sit.mem_S_of_isIso φ.hom) hc
-  have hQP : ∀ B : StructuredArrow X (𝟭 sit.D), sit.rightFractionProp X B →
-      sit.rightFractionProp Y ((sit.isoBaseEquiv φ).inverse.obj B) := by
-    intro B hB
-    change sit.S (φ.inv ≫ B.hom)
-    exact sit.S.comp_mem _ _ (sit.mem_S_of_isIso φ.inv) hB
-  exact
-    { functor := (sit.rightFractionProp X).lift
-        ((sit.rightFractionProp Y).ι ⋙ (sit.isoBaseEquiv φ).functor)
-        (fun A => hPQ A.1 A.2)
-      inverse := (sit.rightFractionProp Y).lift
-        ((sit.rightFractionProp X).ι ⋙ (sit.isoBaseEquiv φ).inverse)
-        (fun A => hQP A.1 A.2)
-      unitIso := NatIso.ofComponents
-        (fun A => ((sit.rightFractionProp Y).fullyFaithfulι).preimageIso
-          ((sit.isoBaseEquiv φ).unitIso.app A.1))
-        (by intro A B f; apply (sit.rightFractionProp Y).ι.map_injective
-            simp [ObjectProperty.fullyFaithfulι])
-      counitIso := NatIso.ofComponents
-        (fun A => ((sit.rightFractionProp X).fullyFaithfulι).preimageIso
-          ((sit.isoBaseEquiv φ).counitIso.app A.1))
-        (by intro A B f; apply (sit.rightFractionProp X).ι.map_injective
-            simp [ObjectProperty.fullyFaithfulι])
-      functor_unitIso_comp := by
-        intro A
-        apply (sit.rightFractionProp X).ι.map_injective
-        simp [ObjectProperty.fullyFaithfulι] }
-
-/-- Under the reindexing equivalence, `rightDiagram Y` is naturally isomorphic to
-`rightDiagram X` reindexed by `(isoRightEquiv).functor` (the target object `F(X')` is
-unchanged, so this is the identity natural iso). -/
-noncomputable def isoRightDiagramIso :
-    sit.rightDiagram Y ≅
-      (sit.isoRightEquiv φ).functor ⋙ sit.rightDiagram X ⋙ 𝟭 sit.D' :=
-  Iso.refl _
-
-/-- The distinguished object `rightId Y` maps, under the reindexing equivalence, to an
-object isomorphic to `rightId X`. -/
-noncomputable def isoRightEquivIdIso :
-    (sit.isoRightEquiv φ).functor.obj (sit.rightId Y) ≅ sit.rightId X := by
-  refine (sit.rightFractionProp X).fullyFaithfulι.preimageIso ?_
-  refine StructuredArrow.isoMk φ.symm ?_
-  change (φ.hom ≫ 𝟙 Y) ≫ φ.inv = 𝟙 X
-  simp
-
-end IsoEquiv
-
-/-- Computing `RF` is invariant under an isomorphism of objects `X ≅ Y` of `D`: the iso induces
-an equivalence of the index categories under which the two ind-objects agree on the nose and the
-index `𝟙` corresponds to `𝟙`. -/
-theorem computesRightDerived_of_iso {X Y : sit.D} (φ : X ≅ Y)
-    (h : sit.F.ComputesRightDerived sit.S X) : sit.F.ComputesRightDerived sit.S Y := by
-  rw [Functor.computesRightDerived_iff] at h ⊢
-  exact sit.canonical_of_rightFractions Y
-    (EssentiallyConstantInd.exists_isIso_of_equivalence (sit.isoRightEquiv φ).functor
-      (𝟭 sit.D') (sit.isoRightDiagramIso φ) (sit.isoRightEquivIdIso φ)
-      (sit.rightFractions_of_canonical X h))
-
-/-- A property invariant under isos and stable under shifts holds for `X` iff for `X⟦n⟧`. -/
-private theorem iff_shift_of_fwd {P : sit.D → Prop} (hiso : ∀ {X Y : sit.D}, (X ≅ Y) → P X → P Y)
-    (fwd : ∀ (Y : sit.D) (m : ℤ), P Y → P (Y⟦m⟧)) (X : sit.D) (n : ℤ) : P X ↔ P (X⟦n⟧) :=
-  ⟨fwd X n, fun h => hiso ((shiftFunctorCompIsoId sit.D n (-n) (by simp)).app X) (fwd _ (-n) h)⟩
-
-/-- Stacks 13.14.11(1), Tag 05SY: `X` computes `RF` if and only if `X⟦n⟧` computes `RF`.
-
-The shift restricts to an equivalence `rightShiftEquiv` of the index categories, under which the
-ind-object at `X⟦n⟧` is the ind-object at `X` followed by `⟦n⟧` (`rightDiagramShiftIso`) and the
-index `𝟙 (X⟦n⟧)` corresponds to `𝟙 X`; essential constancy and invertibility of the canonical map
-are carried across. The converse applies this to `X⟦n⟧` and `-n` and uses
-`computesRightDerived_of_iso` along `X⟦n⟧⟦-n⟧ ≅ X`. -/
+/-- **Computing objects and shifts.** Let `F` commute with the shifts and let `S` be compatible with
+them. An object `X` computes the right derived functor of `F` if and only if `X⟦n⟧` does. -/
 @[stacks 05SY "(1)"]
-theorem computesRightDerived_shift_iff (X : sit.D) (n : ℤ) :
-    sit.F.ComputesRightDerived sit.S X ↔ sit.F.ComputesRightDerived sit.S (X⟦n⟧) := by
-  refine sit.iff_shift_of_fwd (fun φ => sit.computesRightDerived_of_iso φ) ?_ X n
-  intro Y m h
-  rw [Functor.computesRightDerived_iff] at h ⊢
-  exact sit.canonical_of_rightFractions _
-    (EssentiallyConstantInd.exists_isIso_of_equivalence (sit.rightShiftEquiv Y m).inverse
-      (shiftFunctor sit.D' m) (sit.rightDiagramShiftIso Y m)
-      (sit.rightShiftEquivInverseIdIso Y m) (sit.rightFractions_of_canonical Y h))
+theorem computesRightDerived_shift_iff [HasShift C ℤ] [HasShift D ℤ] (F : C ⥤ D) [F.CommShift ℤ]
+    (S : MorphismProperty C) [S.ContainsIdentities] [S.RespectsIso] [S.IsCompatibleWithShift ℤ]
+    (X : C) (n : ℤ) : F.ComputesRightDerived S X ↔ F.ComputesRightDerived S (X⟦n⟧) :=
+  have h (m : ℤ) ⦃Y Z : C⦄ (f : Y ⟶ Z) := MorphismProperty.IsCompatibleWithShift.iff S f m
+  ⟨fun hX ↦ hX.of_isEquivalence (shiftFunctor C n) (h n) (F.commShiftIso n) (Iso.refl _),
+    fun hX ↦ hX.of_isEquivalence (shiftFunctor C (-n)) (h (-n)) (F.commShiftIso (-n))
+      ((shiftFunctorCompIsoId C n (-n) (by simp)).app X)⟩
 
-end Situation
+end Functor
 
-end DCAG.DerivedFunctor.Shift
-
-end
-
-end
+end CategoryTheory

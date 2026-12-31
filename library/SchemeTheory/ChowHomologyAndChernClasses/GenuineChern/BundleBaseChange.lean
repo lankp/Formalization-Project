@@ -2,35 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Chow/GenuineChern/BundleBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange
+public import Preliminaries.HomologicalAlgebra.Abelian.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjPresentationCompare.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjPresentationCompare.SymSectionRing
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjSituation.ProjectiveBundleBaseChange
 
 /-!
-# Base change of the projective bundle, with its charts
+# Base change of the projective bundle
 
-For `g : X' ⟶ X`, a quasi-coherent `E` on `X` and a quasi-coherent `E'` on `X'` identified with
-`g^*E`, the projective bundle `𝐏(E') = Proj_{X'}(Sym E')` of
-`DCAG.SymGraded.schemeProjectiveBundle` is the base change `X' ×_X 𝐏(E)` ([Stacks, Tag 01O3]).
-The library proves this for the other presentation of the projective bundle,
-`DCAG.RelativeProj.projectiveBundle`, and compares the two presentations only up to an
-existential isomorphism. This file names both comparisons, so that the base-change morphism
-`𝐏(E') ⟶ 𝐏(E)` comes with a formula on charts: over affine opens `W' ⊆ g⁻¹W` it is `Proj` of an
-explicit homomorphism of graded rings of sections `Γ(W, Sym E) ⟶ Γ(W', Sym E')`.
+Let `g : X' ⟶ X` be a morphism of schemes, `E` a quasi-coherent module on `X` and `E'` one on `X'`
+with `E' ≅ g^*E`. The projective bundle `𝐏(E')` maps to `𝐏(E)` over `g`, and over affine opens this
+map is `Proj` of the map of the graded rings of sections of the symmetric algebras.
 
 ## Main definitions
 
-* `DCAG.ProjectiveBundle.presentationIso`: the comparison of the two presentations of `𝐏(E)`.
-* `DCAG.ProjectiveBundle.baseChangeGradedHom`: the graded ring map
-  `Γ(W, Sym E) ⟶ Γ(W', Sym E')` for `W' ⊆ g⁻¹W`.
-* `DCAG.ProjectiveBundle.baseChangeHom`: the base-change morphism `𝐏(E') ⟶ 𝐏(E)`.
+* `DCAG.ProjectiveBundle.presentationIso`: `DCAG.SymGraded.schemeProjectiveBundle` and
+  `DCAG.RelativeProj.projectiveBundle`, compared by a named isomorphism.
+* `DCAG.ProjectiveBundle.baseChangeHom`: `𝐏(E') ⟶ 𝐏(E)`, for `E' ≅ g^*E`: the base-change morphism
+  of the situation model, read through the two comparisons of presentations.
+* `DCAG.ProjectiveBundle.baseChangeGradedHom`: `Γ(W, Sym E) ⟶ Γ(W', Sym E')` for affine opens
+  `W' ⊆ g⁻¹W`: a section is pulled back along `g` and carried into `Sym E'` by `hE`.
 
 ## Main results
 
-* `DCAG.ProjectiveBundle.chart_presentationIso_hom`: the presentation comparison on charts.
-* `DCAG.ProjectiveBundle.chart_baseChangeHom`: the base-change morphism on charts.
+* `DCAG.ProjectiveBundle.presentationIso_hom_toBase`: the comparison of presentations lies over the
+  base.
+* `DCAG.ProjectiveBundle.baseChangeHom_toBase`: the base-change morphism lies over `g`.
+* `DCAG.ProjectiveBundle.chart_baseChangeHom`: the base-change morphism on charts: over affine opens
+  `W' ⊆ g⁻¹W` it is `Proj` of the graded ring map of sections followed by the chart over `W`.
+* `DCAG.ProjectiveBundle.exists_affineZariskiSite_le_preimage`: every point of `X'` lies in an
+  affine open mapping into an affine open of `X`, the charts on which the base-change morphism has
+  its formula.
+
+## References
+
+* [Stacks Project, Tag 01O3](https://stacks.math.columbia.edu/tag/01O3)
 -/
 
 @[expose] public noncomputable section
@@ -58,14 +69,14 @@ def presentationInv (U : X.AffineZariskiSite) :
     (situationSectionRingHom_inv E hqc U.toOpens)
     (situationSectionRingHomInv_mem E hqc U.toOpens)
 
-/-- The structure map in degree zero of the graded-algebra model, followed by the degree-zero
-ring map of the comparison of graded rings of sections, is the base map of the chart data of the
+/-- The structure map in degree zero of the graded-algebra model, followed by the degree-zero ring
+map of the comparison of graded rings of sections, is the base map of the chart data of the
 situation model. -/
 theorem presentation_hbase (U : X.AffineZariskiSite) :
     (situationSheafGradedAlgebra E hqc).toGradedAlgebra.strZero U ≫
         CommRingCat.ofHom (situationGradedHom E hqc U.toOpens).gradedZeroRingHom =
       (DCAG.RelativeProj.Situation.chartData (symSituation E)).base (siteAffineOpen U) := by
-  refine CommRingCat.hom_ext (RingHom.ext fun r => Subtype.ext ?_)
+  refine CommRingCat.hom_ext (RingHom.ext fun r ↦ Subtype.ext ?_)
   exact (congrArg (situationSectionRingHom E hqc U.toOpens)
       (((situationSheafGradedAlgebra E hqc).toGradedAlgebra).coe_strZero_apply U r)).trans
     ((situationSectionRingHom_strHom E hqc U.toOpens r).trans
@@ -78,14 +89,14 @@ model. -/
 def presentationChartFamily :=
   chartFamily (DCAG.RelativeProj.Situation.chartData (symSituation E))
     (situationSheafGradedAlgebra E hqc).toGradedAlgebra
-    (fun U => situationGradedHom E hqc U.toOpens) (presentationInv E hqc)
-    (fun U => GradedRingHom.ext fun x => situationSectionRingHomInv_hom E hqc U.toOpens x)
-    (fun U => GradedRingHom.ext fun y => situationSectionRingHom_inv E hqc U.toOpens y)
-    (fun U V h => situationGradedHom_res E hqc U.toOpens V.toOpens h)
+    (fun U ↦ situationGradedHom E hqc U.toOpens) (presentationInv E hqc)
+    (fun U ↦ GradedRingHom.ext fun x ↦ situationSectionRingHomInv_hom E hqc U.toOpens x)
+    (fun U ↦ GradedRingHom.ext fun y ↦ situationSectionRingHom_inv E hqc U.toOpens y)
+    (fun U V h ↦ situationGradedHom_res E hqc U.toOpens V.toOpens h)
     (presentation_hbase E hqc)
 
-/-- **The two presentations of the projective bundle**, `DCAG.SymGraded.schemeProjectiveBundle`
-and `DCAG.RelativeProj.projectiveBundle`, compared by a named isomorphism. -/
+/-- `DCAG.SymGraded.schemeProjectiveBundle` and `DCAG.RelativeProj.projectiveBundle`, compared by a
+named isomorphism. -/
 def presentationIso :
     relativeProj (situationSheafGradedAlgebra E hqc).toGradedAlgebra ≅
       DCAG.RelativeProj.projectiveBundle X E :=
@@ -98,23 +109,23 @@ theorem presentationIso_hom_toBase :
       relativeProjToBase (situationSheafGradedAlgebra E hqc).toGradedAlgebra :=
   (presentationChartFamily E hqc).iso_hom_comp
 
-/-- The inverse comparison of graded rings of sections over an affine open, after the comparison,
-is the identity on the grading of the graded-algebra model. -/
+/-- The inverse comparison of graded rings of sections over an affine open, after the comparison, is
+the identity on the grading of the graded-algebra model. -/
 theorem presentation_hnm (U : X.AffineZariskiSite) :
     (presentationInv E hqc U).comp (situationGradedHom E hqc U.toOpens) =
       GradedRingHom.id ((situationSheafGradedAlgebra E hqc).toGradedAlgebra.grading U) :=
-  GradedRingHom.ext fun x => situationSectionRingHomInv_hom E hqc U.toOpens x
+  GradedRingHom.ext fun x ↦ situationSectionRingHomInv_hom E hqc U.toOpens x
 
 /-- The comparison of graded rings of sections over an affine open, after its inverse, is the
 identity on the section-ring grading of the situation model. -/
 theorem presentation_hmn (U : X.AffineZariskiSite) :
     (situationGradedHom E hqc U.toOpens).comp (presentationInv E hqc U) =
       GradedRingHom.id ((symSituation E).sectionRingGrading (siteAffineOpen U).1) :=
-  GradedRingHom.ext fun y => situationSectionRingHom_inv E hqc U.toOpens y
+  GradedRingHom.ext fun y ↦ situationSectionRingHom_inv E hqc U.toOpens y
 
-/-- **The comparison of presentations on charts**: the chart of the graded-algebra model over an
-affine open, followed by the comparison, is `Proj` of the inverse comparison of graded rings of
-sections followed by the chart of the situation model. -/
+/-- The comparison of presentations on charts: the chart of the graded-algebra model over an affine
+open, followed by the comparison, is `Proj` of the inverse comparison of graded rings of sections
+followed by the chart of the situation model. -/
 @[reassoc]
 theorem chart_presentationIso_hom (U : X.AffineZariskiSite) :
     chart (situationSheafGradedAlgebra E hqc).toGradedAlgebra U ≫ (presentationIso E hqc).hom =
@@ -142,12 +153,12 @@ theorem relativeProjChart_presentationIso_inv (U : X.AffineZariskiSite) :
         AlgebraicGeometry.Proj.map_id)
   refine (Iso.comp_inv_eq _).2 ?_
   refine Eq.trans ?_ (Category.assoc _ _ _).symm
-  refine Eq.trans ?_ (congrArg (fun k => AlgebraicGeometry.Proj.map
+  refine Eq.trans ?_ (congrArg (fun k ↦ AlgebraicGeometry.Proj.map
     (situationGradedHom E hqc U.toOpens)
     (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc U)) ≫ k)
     (chart_presentationIso_hom E hqc U)).symm
   refine Eq.trans ?_ (Category.assoc _ _ _)
-  exact (congrArg (fun k => k ≫ DCAG.RelativeProj.Situation.relativeProjChart (symSituation E)
+  exact (congrArg (fun k ↦ k ≫ DCAG.RelativeProj.Situation.relativeProjChart (symSituation E)
     (siteAffineOpen U)) e1 |>.trans (Category.id_comp _)).symm
 
 end Presentation
@@ -158,9 +169,8 @@ variable {X X' : Scheme.{u}} (g : X' ⟶ X) (E : X.Modules) [E.IsQuasicoherent]
   (hqc : IsQuasicoherentPieces E) (E' : X'.Modules) [E'.IsQuasicoherent]
   (hqc' : IsQuasicoherentPieces E') (hE : E' ≅ (Scheme.Modules.pullback g).obj E)
 
-/-- **The base-change morphism of projective bundles** `𝐏(E') ⟶ 𝐏(E)`, for `E' ≅ g^*E`: the
-base-change morphism of the situation model, read through the two comparisons of
-presentations. -/
+/-- `𝐏(E') ⟶ 𝐏(E)`, for `E' ≅ g^*E`: the base-change morphism of the situation model, read through
+the two comparisons of presentations. -/
 def baseChangeHom :
     relativeProj (situationSheafGradedAlgebra E' hqc').toGradedAlgebra ⟶
       relativeProj (situationSheafGradedAlgebra E hqc).toGradedAlgebra :=
@@ -177,8 +187,8 @@ theorem baseChangeHom_toBase :
     Category.assoc, Category.assoc, Iso.inv_hom_id_assoc,
     DCAG.RelativeProj.projectiveBundleBaseChange_comp_projectiveBundleToBase, Category.assoc]
 
-/-- **The graded ring map of sections** `Γ(W, Sym E) ⟶ Γ(W', Sym E')` for affine opens
-`W' ⊆ g⁻¹W`: a section is pulled back along `g` and carried into `Sym E'` by `hE`. -/
+/-- `Γ(W, Sym E) ⟶ Γ(W', Sym E')` for affine opens `W' ⊆ g⁻¹W`: a section is pulled back along `g`
+and carried into `Sym E'` by `hE`. -/
 def baseChangeGradedHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
     (h : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens) :
     (situationSheafGradedAlgebra E hqc).toGradedAlgebra.grading W →+*ᵍ
@@ -203,12 +213,12 @@ theorem irrelevant_le_baseChangeGradedHom (W : X.AffineZariskiSite) (W' : X'.Aff
       (DCAG.RelativeProj.Situation.irrelevant_le_gradedBaseChange (s := symSituation E)
         (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
         (siteAffineOpen W) (siteAffineOpen W') h
-        (fun m => DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))))
+        (fun m ↦ DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))))
     (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hnm E' hqc' W'))
 
-/-- **The graded ring map of sections on a homogeneous element**: a section `a` of `Sym^n E`
-over `W` goes to the pullback of `a` along `g`, restricted to `W'` and carried into `Sym^n E'`
-by the identification `g^*Sym E ≅ Sym E'` induced by `hE`. -/
+/-- The graded ring map of sections on a homogeneous element: a section `a` of `Sym^n E` over `W`
+goes to the pullback of `a` along `g`, restricted to `W'` and carried into `Sym^n E'` by the
+identification `g^*Sym E ≅ Sym E'` induced by `hE`. -/
 theorem baseChangeGradedHom_of (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
     (h : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens) (n : ℕ)
     (a : (situationSheafGradedAlgebra E hqc).sectionPieces W.toOpens n) :
@@ -230,8 +240,8 @@ theorem baseChangeGradedHom_of (W : X.AffineZariskiSite) (W' : X'.AffineZariskiS
       (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
       W.toOpens W'.toOpens h n a)).trans (situationSectionRingHomInv_of E' hqc' W'.toOpens _)
 
-/-- **The base-change morphism on charts**: over affine opens `W' ⊆ g⁻¹W` it is `Proj` of the
-graded ring map of sections followed by the chart over `W`. -/
+/-- The base-change morphism on charts: over affine opens `W' ⊆ g⁻¹W` it is `Proj` of the graded
+ring map of sections followed by the chart over `W`. -/
 theorem chart_baseChangeHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
     (h : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens) :
     chart (situationSheafGradedAlgebra E' hqc').toGradedAlgebra W' ≫
@@ -239,65 +249,48 @@ theorem chart_baseChangeHom (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite
       AlgebraicGeometry.Proj.map (baseChangeGradedHom g E hqc E' hqc' hE W W' h)
           (irrelevant_le_baseChangeGradedHom g E hqc E' hqc' hE W W' h) ≫
         chart (situationSheafGradedAlgebra E hqc).toGradedAlgebra W := by
+  let ψ := DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE
+  let φ := DCAG.RelativeProj.Situation.gradedBaseChange (s := symSituation E)
+    (s' := symSituation E') g ψ W.toOpens W'.toOpens h
+  have hφ := DCAG.RelativeProj.Situation.irrelevant_le_gradedBaseChange (s := symSituation E)
+    (s' := symSituation E') g ψ (siteAffineOpen W) (siteAffineOpen W') h
+    (fun m ↦ DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))
   have h2 : DCAG.RelativeProj.Situation.relativeProjChart (symSituation E')
         (siteAffineOpen W') ≫ DCAG.RelativeProj.projectiveBundleBaseChange g E E' hE =
-      AlgebraicGeometry.Proj.map
-          (DCAG.RelativeProj.Situation.gradedBaseChange (s := symSituation E)
-            (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-            W.toOpens W'.toOpens h)
-          (DCAG.RelativeProj.Situation.irrelevant_le_gradedBaseChange (s := symSituation E)
-            (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-            (siteAffineOpen W) (siteAffineOpen W') h
-            (fun m => DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE
-              (m : ℤ))) ≫
+      AlgebraicGeometry.Proj.map φ hφ ≫
         DCAG.RelativeProj.Situation.relativeProjChart (symSituation E) (siteAffineOpen W) :=
     DCAG.RelativeProj.Situation.relativeProjChart_comp_relativeProjBaseChange
       (s := symSituation E) (s' := symSituation E')
       g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-      (fun m => DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))
+      (fun m ↦ DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))
       ⟨(siteAffineOpen W', siteAffineOpen W), h⟩
-  have e1 := congrArg (fun k => k ≫ DCAG.RelativeProj.projectiveBundleBaseChange g E E' hE ≫
+  have e1 := congrArg (fun k ↦ k ≫ DCAG.RelativeProj.projectiveBundleBaseChange g E E' hE ≫
     (presentationIso E hqc).inv) (chart_presentationIso_hom E' hqc' W')
-  have e2 := congrArg (fun k => k ≫ (presentationIso E hqc).inv) h2
+  have e2 := congrArg (fun k ↦ k ≫ (presentationIso E hqc).inv) h2
   have e3 := relativeProjChart_presentationIso_inv E hqc W
-  have e4 := AlgebraicGeometry.Proj.map_comp
-    ((DCAG.RelativeProj.Situation.gradedBaseChange (s := symSituation E)
-      (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-      W.toOpens W'.toOpens h).comp (situationGradedHom E hqc W.toOpens))
+  have e4 := AlgebraicGeometry.Proj.map_comp (φ.comp (situationGradedHom E hqc W.toOpens))
     (presentationInv E' hqc' W') (HomogeneousIdeal.irrelevant_le_map_comp
       (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
-      (DCAG.RelativeProj.Situation.irrelevant_le_gradedBaseChange (s := symSituation E)
-        (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-        (siteAffineOpen W) (siteAffineOpen W') h
-        (fun m => DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ))))
+      hφ)
     (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hnm E' hqc' W'))
-  have e5 := AlgebraicGeometry.Proj.map_comp (situationGradedHom E hqc W.toOpens)
-    (DCAG.RelativeProj.Situation.gradedBaseChange (s := symSituation E)
-      (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-      W.toOpens W'.toOpens h)
+  have e5 := AlgebraicGeometry.Proj.map_comp (situationGradedHom E hqc W.toOpens) φ
     (DCAG.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _ (presentation_hmn E hqc W))
-    (DCAG.RelativeProj.Situation.irrelevant_le_gradedBaseChange (s := symSituation E)
-        (s' := symSituation E') g (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE)
-        (siteAffineOpen W) (siteAffineOpen W') h
-        (fun m => DCAG.RelativeProj.isIso_symmetricSituationPullbackHom_app g E E' hE (m : ℤ)))
+    hφ
   simp only [Category.assoc] at e1 e2 e3
   refine e1.trans ?_
-  refine (congrArg (fun k => AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
+  refine (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
     e2).trans ?_
-  refine (congrArg (fun k => AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫
-    AlgebraicGeometry.Proj.map (DCAG.RelativeProj.Situation.gradedBaseChange
-      (s := symSituation E) (s' := symSituation E') g
-      (DCAG.RelativeProj.symmetricSituationPullbackHom g E E' hE) W.toOpens W'.toOpens h) _ ≫ k)
-    e3).trans ?_
-  refine Eq.trans ?_ (congrArg (fun k =>
+  refine (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫
+    AlgebraicGeometry.Proj.map φ _ ≫ k) e3).trans ?_
+  refine Eq.trans ?_ (congrArg (fun k ↦
       k ≫ chart (situationSheafGradedAlgebra E hqc).toGradedAlgebra W)
-    (e4.trans (congrArg (fun k => AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
+    (e4.trans (congrArg (fun k ↦ AlgebraicGeometry.Proj.map (presentationInv E' hqc' W') _ ≫ k)
       e5))).symm
-  exact ((Category.assoc _ _ _).trans (congrArg (fun k => _ ≫ k) (Category.assoc _ _ _))).symm
+  exact ((Category.assoc _ _ _).trans (congrArg (fun k ↦ _ ≫ k) (Category.assoc _ _ _))).symm
 
 omit [E.IsQuasicoherent] [E'.IsQuasicoherent] in
-/-- **Every point of `X'` lies in an affine open mapping into an affine open of `X`**, the
-charts on which the base-change morphism has its formula. -/
+/-- Every point of `X'` lies in an affine open mapping into an affine open of `X`, the charts on
+which the base-change morphism has its formula. -/
 theorem exists_affineZariskiSite_le_preimage (x' : X') :
     ∃ (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite) (_ : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens),
       x' ∈ W'.toOpens := by
@@ -310,5 +303,3 @@ theorem exists_affineZariskiSite_le_preimage (x' : X') :
 end BaseChange
 
 end DCAG.ProjectiveBundle
-
-end

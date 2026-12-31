@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import Preliminaries.Tags.Attribute
 import SchemeTheory.EtaleCohomology.Curves.ClosedPointCodimension

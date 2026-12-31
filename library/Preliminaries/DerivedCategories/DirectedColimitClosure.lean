@@ -7,7 +7,7 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 public import Preliminaries.Categories.Limits.DirectedColimitResolution
-public import Preliminaries.DerivedCategories.DerivedCategory.IsIsoAppOfTermwiseColimit
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedColimits
 public import Preliminaries.DerivedCategories.Triangulated.VanishingHomotopyColimit
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.IsZero
 
@@ -59,8 +59,8 @@ private theorem isZero_homology_of_isHomotopyColimit
     (hT : Triangle.mk (Sigma.desc fun n ↦ Sigma.ι F.obj n -
       F.map (homOfLE (Nat.le_succ n)) ≫ Sigma.ι F.obj (n + 1)) p q ∈ distTriang _) :
     IsZero ((homologyFunctor A i).obj K) := by
-  have := DCAG.DerivedCategoryColimit.preservesColimitsOfShape_discrete_nat_homologyFunctor
-    (B := A) i
+  have := countableAB4_of_isGrothendieckAbelian.{w} A
+  have := DerivedCategory.preservesColimitsOfShape_discrete_homologyFunctor A ℕ i
   have := hasColimitsOfSizeShrink.{0, 0, w, w} A
   have : HasExactColimitsOfShape ℕ A :=
     HasExactColimitsOfShape.of_domain_equivalence A
@@ -87,9 +87,9 @@ theorem le_of_forall_exists_homologyFunctor_map_eq_zero
   have hg (n : ℕ) : P.trW (g n) := P.trW.comp_mem _ _ (hf _) (P.trW.of_isIso _)
   let F : ℕ ⥤ DerivedCategory A := Functor.ofSequence g
   have hF (n : ℕ) : F.map (homOfLE (Nat.le_succ n)) = g n := Functor.ofSequence_map_homOfLE_succ g n
-  have := DCAG.DerivedCategoryColimit.preservesColimitsOfShape_discrete_nat_Q (A := A)
-  have := derivedCategory_hasCountableCoproducts A
-    DCAG.DerivedCategoryColimit.hasExactCountableDirectSums
+  have := countableAB4_of_isGrothendieckAbelian.{w} A
+  have := DerivedCategory.preservesColimitsOfShape_discrete_Q A ℕ
+  have := DerivedCategory.hasCountableCoproducts_of_countableAB4 A
   have : HasColimitsOfShape (Discrete ℕ) (DerivedCategory A) := inferInstance
   obtain ⟨K, p, q, hT⟩ := distinguished_cocone_triangle
     (Sigma.desc fun n ↦ Sigma.ι F.obj n - F.map (homOfLE (Nat.le_succ n)) ≫ Sigma.ι F.obj (n + 1))

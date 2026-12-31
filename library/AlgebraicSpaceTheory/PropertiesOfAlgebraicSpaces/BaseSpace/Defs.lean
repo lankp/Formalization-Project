@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleSite
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.CoproductInclusion
 
 /-!
 # The base scheme as an algebraic space
@@ -34,10 +34,16 @@ universe u
 
 namespace DCAG.AlgebraicSpace
 
+/-- The base scheme `S` as an object of the big fppf site over itself: the terminal object
+`Over.mk (𝟙 _)`.  An abbreviation, so that the lemmas on that terminal object apply to it. -/
+abbrev baseObject (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    BigFppfOver B S hS :=
+  Over.mk (𝟙 (B.obj hS))
+
 /-- The base scheme `S` as an algebraic space over itself: the representable presheaf of the
 identity of `S` in `(Sch/S)_fppf` (AxiomMath's `yonedaSpace`, Stacks 025Z). -/
 abbrev baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
     AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (BigFppfOver.terminalObj B S hS)
+  yonedaSpace B S hS (baseObject B S hS)
 
 end DCAG.AlgebraicSpace

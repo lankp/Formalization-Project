@@ -2,10 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Perfect/PowerTorsionTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.Homology.ProjectiveDimension
+public import Preliminaries.CommutativeAlgebra.Localization.Glueing.Functions
+public import Preliminaries.CommutativeAlgebra.RegularRing.Defs
+public import Preliminaries.CommutativeAlgebra.RegularRing.GlobalDimension
+public import Preliminaries.DerivedCategories.DerivedCategory.Products
 public import Preliminaries.MoreOnAlgebra.IPowerTorsion
 public import Preliminaries.MoreOnAlgebra.Perfect.Characterizing
 public import Preliminaries.MoreOnAlgebra.PowerLift.SingleTorsion
@@ -28,10 +35,10 @@ then every morphism `α : E ⟶ E'` is annihilated by a power of `f`.
 
 ## References
 
-* [Stacks Project, Lemma 36.10.12 (Tag 08EJ)](https://stacks.math.columbia.edu/tag/08EJ)
-* [Stacks Project, Lemma 15.76.3 (Tag 0ATI)](https://stacks.math.columbia.edu/tag/0ATI)
-* [Stacks Project, Lemma 36.3.5 (Tag 06Z0)](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Lemma 15.90.6 (Tag 0953)](https://stacks.math.columbia.edu/tag/0953)
+* [Stacks, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
+* [Stacks, Tag 0ATI](https://stacks.math.columbia.edu/tag/0ATI)
+* [Stacks, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
+* [Stacks, Tag 0953](https://stacks.math.columbia.edu/tag/0953)
 -/
 
 @[expose] public noncomputable section
@@ -66,11 +73,11 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {A : Type u} [CommRing A]
 
-/-- The objects `X` of `D(A)` such that every shift `X⟦n⟧` has `f`-power torsion morphism group
-into a fixed object `E`. -/
+/-- The objects `X` of `D(A)` such that every morphism from a shift `X⟦n⟧` to the fixed object `E`
+is annihilated by a power of `g`. -/
 private def homPowerTorsionShifts (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
     ObjectProperty (DerivedCategory (ModuleCat.{u} A)) :=
-  fun X => ∀ n : ℤ, HomPowerTorsion g (X⟦n⟧) E
+  fun X ↦ ∀ n : ℤ, HomPowerTorsion g (X⟦n⟧) E
 
 private theorem homPowerTorsionShifts_isClosedUnderIsomorphisms
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
@@ -92,13 +99,13 @@ private theorem homPowerTorsionShifts_containsZero
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
     (homPowerTorsionShifts g E).ContainsZero where
   exists_zero :=
-    ⟨0, isZero_zero _, fun n => HomPowerTorsion.of_isZero
+    ⟨0, isZero_zero _, fun n ↦ HomPowerTorsion.of_isZero
       (IsZero.of_iso (isZero_zero _) (shiftFunctor _ n).mapZeroObject) E⟩
 
 private theorem homPowerTorsionShifts_isStableUnderShift
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
     (homPowerTorsionShifts g E).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ⟨fun X h n =>
+  isStableUnderShiftBy a := ⟨fun X h n ↦
     HomPowerTorsion.of_iso
       ((shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} A)) a n (a + n) rfl).app X)
       (h (a + n))⟩
@@ -107,7 +114,7 @@ private theorem homPowerTorsionShifts_isTriangulatedClosed₂
     (g : A) (E : DerivedCategory (ModuleCat.{u} A)) :
     (homPowerTorsionShifts g E).IsTriangulatedClosed₂ :=
   have := homPowerTorsionShifts_isClosedUnderIsomorphisms g E
-  IsTriangulatedClosed₂.mk' fun T hT h₁ h₃ n =>
+  IsTriangulatedClosed₂.mk' fun T hT h₁ h₃ n ↦
     HomPowerTorsion.of_distTriang₂
       ((Triangle.shiftFunctor (DerivedCategory (ModuleCat.{u} A)) n).obj T)
       (Triangle.shift_distinguished T hT n) (h₁ n) (h₃ n)
@@ -151,40 +158,40 @@ public theorem homPowerTorsion_of_isPerfect (g : A) (E : DerivedCategory (Module
     ((shiftFunctorZero (DerivedCategory (ModuleCat.{u} A)) ℤ).app K)
     (isPerfect_le_homPowerTorsionShifts g E hE K hK 0)
 
-/-- Every element of an `f`-power torsion module, in the sense of `IsElementPowerTorsion`, is
+/-- Every element of an `f`-power torsion module, in the sense of `Module.IsElementPowerTorsion`, is
 killed by a power of `f`. -/
 private theorem exists_pow_smul_eq_zero_of_isElementPowerTorsion {M : Type*} [AddCommGroup M]
-    [Module A M] {f : A} (h : IsElementPowerTorsion A M f) (x : M) : ∃ k : ℕ, f ^ k • x = 0 :=
-  (h x).imp fun _ hk => hk.2
+    [Module A M] {f : A} (h : Module.IsElementPowerTorsion A M f) (x : M) :
+    ∃ k : ℕ, f ^ k • x = 0 :=
+  (h x).imp fun _ hk ↦ hk.2
 
 /-- Let `A` be a commutative ring and `f : A`. Let `α : E ⟶ E'` be a morphism of `D(A)` with `E`
 perfect and every cohomology module of `E'` `f`-power torsion. Then `f ^ n • α = 0` for some
 `n`. -/
 public theorem exists_pow_smul_eq_zero_of_isPerfect (f : A)
     {E E' : DerivedCategory (ModuleCat.{u} A)} (hE : IsPerfect E)
-    (hE' : ∀ p : ℤ, IsElementPowerTorsion A
+    (hE' : ∀ p : ℤ, Module.IsElementPowerTorsion A
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) p).obj E' : Type u) f)
     (α : E ⟶ E') : ∃ n : ℕ, f ^ n • α = 0 :=
   homPowerTorsion_of_isPerfect f E'
-    (fun p => exists_pow_smul_eq_zero_of_isElementPowerTorsion (hE' p)) hE α
+    (fun p ↦ exists_pow_smul_eq_zero_of_isElementPowerTorsion (hE' p)) hE α
 
 /-- A module whose support lies in the zero locus `V(f)` is `f`-power torsion. -/
 public theorem isElementPowerTorsion_of_support_subset_zeroLocus {M : Type*} [AddCommGroup M]
     [Module A M] {f : A} (h : Module.support A M ⊆ PrimeSpectrum.zeroLocus {f}) :
-    IsElementPowerTorsion A M f := by
+    Module.IsElementPowerTorsion A M f := by
   have hFG : (Ideal.span {f}).FG := Submodule.fg_span_singleton f
   have hsub : Module.support A M ⊆
       PrimeSpectrum.zeroLocus ((Ideal.span {f} : Ideal A) : Set A) := by
     rwa [PrimeSpectrum.zeroLocus_span]
   intro m
-  obtain ⟨n, hn, hkill⟩ := isIPowerTorsion_of_support_subset hFG hsub m
+  obtain ⟨n, hn, hkill⟩ := Module.isIPowerTorsion_of_support_subset hFG hsub m
   exact ⟨n, hn, hkill _ (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self f) n)⟩
 
 /-- Let `A` be a commutative ring and let `f : A`. Let `α : E ⟶ E'` be a morphism in `D(A)` such
 that `E` is perfect and `E'` is supported on `T = V(f)`, that is, every cohomology module of `E'`
 has support contained in the zero locus of `f`. Then there is an `n ≥ 0` with `f ^ n • α = 0`. -/
-@[stacks 08EJ "affine case, in D(A); the geometric form on an affine scheme, and the \
-quasi-compact quasi-separated case, are in the AlgebraicGeometry directory"]
+@[stacks 08EJ "affine case, in D(A)"]
 public theorem exists_pow_smul_eq_zero_of_isPerfect_of_support_subset_zeroLocus (f : A)
     {E E' : DerivedCategory (ModuleCat.{u} A)} (hE : IsPerfect E)
     (hE' : ∀ p : ℤ, Module.support A
@@ -192,8 +199,6 @@ public theorem exists_pow_smul_eq_zero_of_isPerfect_of_support_subset_zeroLocus 
       PrimeSpectrum.zeroLocus {f})
     (α : E ⟶ E') : ∃ n : ℕ, f ^ n • α = 0 :=
   exists_pow_smul_eq_zero_of_isPerfect f hE
-    (fun p => isElementPowerTorsion_of_support_subset_zeroLocus (hE' p)) α
+    (fun p ↦ isElementPowerTorsion_of_support_subset_zeroLocus (hE' p)) α
 
 end DCAG.Perfect
-
-end

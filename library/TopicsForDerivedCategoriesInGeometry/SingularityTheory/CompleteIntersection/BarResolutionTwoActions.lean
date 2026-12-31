@@ -109,9 +109,28 @@ def extensionBarAugmentation [Module.Projective k R] :
   (extensionBarResolutionRestrict P).π ≫
     (ChainComplex.single₀ _).map (extensionModuleRestrictIso P).hom
 
+/-- In degree zero, `extensionBarAugmentation` is the augmentation of
+`extensionBarResolutionRestrict` followed by the isomorphism of its target with the `A`-module
+`R`. -/
+lemma extensionBarAugmentation_f_zero [Module.Projective k R] :
+    (extensionBarAugmentation P).f 0 =
+      (extensionBarResolutionRestrict P).π.f 0 ≫ (extensionModuleRestrictIso P).hom :=
+  (HomologicalComplex.comp_f _ _ 0).trans
+    (congrArg (_ ≫ ·) (ChainComplex.single₀_map_f_zero _))
+
 instance instQuasiIsoExtensionBarAugmentation [Module.Projective k R] :
     QuasiIso (extensionBarAugmentation P) :=
   (quasiIso_iff_comp_right _ _).2 (extensionBarResolutionRestrict P).quasiIso
+
+/-- In degree zero, `extensionBarAugmentation` is the augmentation of the bar resolution over
+`A ⊗[k] R`, with values in the module `R`. -/
+lemma extensionBarAugmentation_f_zero_eq_extensionModuleEquiv [Module.Projective k R]
+    (x : (extensionBarResolution P).complex.X 0) :
+    (show R from (extensionBarAugmentation P).f 0 x) =
+      extensionModuleEquiv P ((extensionBarResolution P).π.f 0 x) := by
+  have h := congrArg (fun ψ ↦ (show R from ψ.hom x)) (extensionBarAugmentation_f_zero P)
+  refine h.trans ?_
+  exact extensionModuleRestrictIso_hom_apply P ((extensionBarResolution P).π.f 0 x)
 
 /-- The augmentation of the bar resolution of `R` is that of the bar resolution of `A`, tensored
 with `R`, followed by the isomorphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R`. -/
@@ -121,9 +140,10 @@ lemma extensionBarAugmentation_f_zero_apply [Module.Projective k R]
       (extendScalarsDiagonalModuleToExtensionModule P
         ((extendScalars.{u, u, u} (extensionTensorRight P)).map
           ((extendRestrictScalarsAdj.{u, u, u} ι₂).barD (diagonalModule k P.Ring) 0) x)) :=
-  congrArg (fun ψ ↦ extensionModuleEquiv P (extendScalarsDiagonalModuleToExtensionModule P
-    ((extendScalars.{u, u, u} (extensionTensorRight P)).map ψ x)))
-      (barResolutionAugmentation_f_zero ι₂ (diagonalModule k P.Ring))
+  (extensionBarAugmentation_f_zero_eq_extensionModuleEquiv P x).trans <|
+    congrArg (fun ψ ↦ extensionModuleEquiv P (extendScalarsDiagonalModuleToExtensionModule P
+      ((extendScalars.{u, u, u} (extensionTensorRight P)).map ψ x)))
+        (barResolutionAugmentation_f_zero ι₂ (diagonalModule k P.Ring))
 
 /-- The augmentation sends the image of an element `z` of the bar resolution of `A` to the image of
 its augmentation. -/
@@ -133,10 +153,11 @@ lemma extensionBarAugmentation_f_zero_mk [Module.Projective k R]
         (ExtendScalars.mk (extensionTensorRight P) 1 z)) =
       algebraMap P.Ring R (diagonalModuleEquiv k P.Ring
         ((diagonalBarResolution k P.Ring).π.f 0 z)) := by
-  refine (congrArg (fun y ↦ extensionModuleEquiv P
-    (extendScalarsDiagonalModuleToExtensionModule P y)) (ExtendScalars.map_mk
-      (extensionTensorRight P) ((diagonalBarResolution k P.Ring).π.f 0) 1 z)).trans
-        ((extendScalarsDiagonalModuleToExtensionModule_mk P 1 _).trans ?_)
+  refine (extensionBarAugmentation_f_zero_eq_extensionModuleEquiv P _).trans <|
+    (congrArg (fun y ↦ extensionModuleEquiv P
+      (extendScalarsDiagonalModuleToExtensionModule P y)) (ExtendScalars.map_mk
+        (extensionTensorRight P) ((diagonalBarResolution k P.Ring).π.f 0) 1 z)).trans
+          ((extendScalarsDiagonalModuleToExtensionModule_mk P 1 _).trans ?_)
   rw [map_one, map_one, _root_.one_mul]
 
 /-- The augmentation is linear for the right action of `R`. -/
@@ -144,10 +165,11 @@ lemma extensionBarAugmentation_f_zero_smul [Module.Projective k R] (r : R)
     (x : (extensionBarResolution P).complex.X 0) :
     (show R from (extensionBarAugmentation P).f 0 (((1 : P.Ring) ⊗ₜ[k] r) • x)) =
       r * (show R from (extensionBarAugmentation P).f 0 x) := by
-  refine (congrArg (extensionModuleEquiv P) (map_smul ((extensionBarResolution P).π.f 0).hom
-    ((1 : P.Ring) ⊗ₜ[k] r) x)).trans ((extensionModuleEquiv_smul P _ _).trans ?_)
+  refine (extensionBarAugmentation_f_zero_eq_extensionModuleEquiv P _).trans <|
+    (congrArg (extensionModuleEquiv P) (map_smul ((extensionBarResolution P).π.f 0).hom
+      ((1 : P.Ring) ⊗ₜ[k] r) x)).trans ((extensionModuleEquiv_smul P _ _).trans ?_)
   rw [extensionTensorLeft_tmul, map_one, Algebra.TensorProduct.lmul'_apply_tmul, _root_.one_mul]
-  rfl
+  exact congrArg (r * ·) (extensionBarAugmentation_f_zero_eq_extensionModuleEquiv P x).symm
 
 omit [Module.Projective k P.Ring] in
 /-- The inverse of the isomorphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R` sends `r` to
@@ -408,6 +430,7 @@ theorem exists_barComplex_twoActions [Module.Free k P.Ring] [Module.Free k R] :
   · exact hom_app_mk_mk_of_eq_extendScalarsCompBaseChangeIso (α := extendScalarsExtensionIso P) rfl
       _ rfl rfl z
   · exact hom_app_mk_smul_of_eq_extendScalarsCompBaseChangeIso (α := extendScalarsExtensionIso P)
-      rfl _ (congrArg (· ⊗ₜ[k] r) (map_one (algebraMap P.Ring R))) x
+      rfl _ ((extensionTensorLeft_tmul P 1 r).trans
+        (congrArg (· ⊗ₜ[k] r) (map_one (algebraMap P.Ring R)))) x
 
 end DCAG.CompleteIntersection

@@ -2,26 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackModuleRestrictScalarsNatIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
+public import Mathlib.CategoryTheory.Adjunction.Additive
+public import Mathlib.CategoryTheory.Subterminal
 public import Preliminaries.ModulesOnSites.RingedSite
 public import Preliminaries.ModulesOnSites.Sheaf.PullbackModuleNatIso
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
 public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModulesCompIso
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
 
 /-!
-# Inverse images of modules along isomorphic functors, with scalars restricted
-
-Given an isomorphism `ε : Φ ≅ Φ''` of inverse-image functors and a compatible morphism `β` of
-pulled-back ring sheaves, the inverse-image functors on sheaves of modules, followed by restriction
-of scalars along ring maps `a` and `b` with `a ≫ β = b`, are isomorphic.
-
-## Main definitions
-
-* `pullbackModuleRestrictScalarsIsoOfNatIso`: The isomorphism between
-  `pullbackModuleFunctor J Φ O ⋙ restrictScalars a` and
-  `pullbackModuleFunctor J Φ'' O ⋙ restrictScalars b`.
+# Inverse images of modules along isomorphic functors
 -/
 
 @[expose] public section
@@ -58,10 +56,9 @@ section Iso
 variable {Φ Φ'' : Sheaf K (Type ww') ⥤ Sheaf J (Type ww)}
   [PreservesFiniteProducts Φ] [PreservesFiniteProducts Φ'']
 
-/-- Given an isomorphism `ε : Φ ≅ Φ''` and a morphism `β` of pulled-back ring sheaves lying over
-`ε` on the underlying sheaf of sets of `O`, and ring maps `a`, `b` with `a ≫ β = b`, the
-isomorphism of functors between `pullbackModuleFunctor J Φ O ⋙ restrictScalars a` and
-`pullbackModuleFunctor J Φ'' O ⋙ restrictScalars b`. -/
+/-- An isomorphism `ε : Φ ≅ Φ''` of inverse images and a compatible homomorphism `β` of the inverse
+images of `O` define an isomorphism of the inverse images of `O`-modules, after restriction of
+scalars along `a` and `b = β ∘ a`. -/
 noncomputable def pullbackModuleRestrictScalarsIsoOfNatIso {R : Sheaf J RingCat.{ww}}
     (ε : Φ ≅ Φ'') (β : pullbackRingSheaf J Φ O ⟶ pullbackRingSheaf J Φ'' O)
     (hβ : (sheafCompose J (forget RingCat.{ww})).map β = ε.hom.app (Sheaf.ringSheaf O))
@@ -94,5 +91,3 @@ variable {X : RingedTopos.{v, u, w}} {Z : RingedTopos.{v'', u'', w''}}
   [Z.J.HasSheafCompose (forget AddCommGrpCat.{w''})]
 
 end AlgebraicGeometry.RingedToposHom
-
-end

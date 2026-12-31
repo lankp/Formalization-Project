@@ -2,73 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBifunctorIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.HomologicalAlgebra.DoubleComplex.Pages
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
 public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.ModuleRlimTensorLimit
-public import Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
 
 /-!
 # The two derived tensor products agree as bifunctors
 
-Two derived tensor products on `D(R)` are in play in this chapter.  One is the canonical
-derived tensor product of [stacks 0FNQ],
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct`, a curried bifunctor
-`D(R) ⥤ D(R) ⥤ D(R)`.  The other is the tensor half of the tensor--Hom bundle of [stacks 0A63],
-`DCAG.DerivedHom.derivedHomAdjunction`, a functor on the product category
-`D(R) × D(R) ⥤ D(R)` carrying the Hom equivalence.
-
-`Dualizing.derivedHomAdjunctionTensorIso` of
-`Preliminaries.MoreOnAlgebra.Dualizing.Complexes.Uniqueness` identifies the two **object by
-object**: its value at a pair `(P, Q)` is built from an arbitrary choice of K-flat resolution of
-each of `P` and `Q`, and no naturality is recorded.  That is not enough to transport a
-monoidality isomorphism from one vocabulary into the other, which is what the base-change
-comparison of this directory needs.
-
-This file supplies the bifunctorial upgrade: a single isomorphism of functors
-`D(R) × D(R) ⥤ D(R)`, natural in both variables at once.
+The derived tensor product of [stacks 0FNQ] and that of [stacks 0A63], both on `D(R)`, are
+isomorphic as bifunctors.
 
 ## Main results
 
 * `Dualizing.derivedHomAdjunctionTensorNatIso` — the isomorphism of bifunctors.
-
-## Implementation notes
-
-Both bifunctors are left-derived in each variable and each carries a K-flat comparison --
-`CochainComplex.DerivedTensor.DerivedTensorProduct.comparison` on one side,
-`DCAG.DerivedHom.DerivedHomData.tensorIso` on the other -- and on a pair of K-flat
-complexes both comparisons land on the *same* object, the localization of the ordinary total
-tensor product.  So the two bifunctors are canonically identified on K-flat pairs, by
-`Dualizing.kFlatDerivedTensorIso`.
-
-The identification is then descended one variable at a time with
-`ModuleSystemRlimTensor.natTransOfResolutions`, which turns a family of morphisms on a
-resolving class of complexes, natural in chain maps between them, into a natural transformation
-on all of `D(R)`.  That instrument descends in a single variable, and its target category is
-arbitrary, so the second pass is run with the target taken to be the functor category
-`D(R) ⥤ D(R)`: the family descended there is `K ↦ (the first pass at K)`, whose naturality in
-chain maps `K ⟶ K'` is checked componentwise and reduces, after cancelling the resolution
-isomorphism of the component, to the first-variable K-flat naturality
-`Dualizing.kFlatDerivedTensorIso_naturality_left`.
-
-Only after both passes is the transformation turned into an isomorphism, by
-`CategoryTheory.NatIso.isIso_of_isIso_app` at each stage; the component formula
-`ModuleSystemRlimTensor.natTransOfResolutions_app` is what exhibits every component as a
-composite of isomorphisms.  Working with transformations rather than isomorphisms throughout is
-what keeps the component formula available: `ModuleSystemRlimTensor.natIsoOfResolutions` has no
-such formula attached, and its body cannot be unfolded past the `no_expose` definitions of
-`CochainComplex.DerivedTensor.canonicalSymmetricDerivedTensorProduct` and
-`DCAG.DerivedHom.derivedHomAdjunction`.
-
-`Dualizing.natTransOfResolutions_app_of_prop` is the small general fact that a descended
-transformation is the given family at a complex of the resolving class; it is what makes the
-descent reversible on K-flat complexes, and it follows from
-`ModuleSystemRlimTensor.map_comp_eq_of_resolutions` applied to the resolution isomorphism
-itself.
-
-No `@[stacks]` attribute is placed here: this compares two formalizations of one notion, and
-both are tagged where they are constructed.
 
 ## References
 
@@ -95,7 +47,7 @@ variable {R : Type u} [CommRing R]
 /-- K-flatness as a predicate on cochain complexes, spelled once so that every appeal to the
 descent lemmas of `ModuleSystemRlimTensor` uses the same resolving class. -/
 private abbrev kFlatProp (R : Type u) [CommRing R] :
-    CochainComplex (ModuleCat.{u} R) ℤ → Prop := fun L => L.KFlat
+    CochainComplex (ModuleCat.{u} R) ℤ → Prop := fun L ↦ L.KFlat
 
 /-- Every cochain complex of `R`-modules has a K-flat resolution: [stacks 06Y4], in the shape
 the descent lemmas of `ModuleSystemRlimTensor` ask for. -/
@@ -104,8 +56,8 @@ private lemma exists_kFlat (M : CochainComplex (ModuleCat.{u} R) ℤ) :
   obtain ⟨K, f, hK, -, hf, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u} M
   exact ⟨K, f, hK, hf⟩
 
-/-- **A descended natural transformation is the given family at a complex of the resolving
-class.** The component at `Q K` is by definition conjugated from the component at a resolution
+/-- A descended natural transformation is the given family at a complex of the resolving
+class. The component at `Q K` is by definition conjugated from the component at a resolution
 of `Q K`; when `K` itself lies in the class the conjugation is by the resolution isomorphism,
 which `ModuleSystemRlimTensor.map_comp_eq_of_resolutions` moves past the family. -/
 lemma natTransOfResolutions_app_of_prop {B D : Type*} [Category* B] [Abelian B]
@@ -201,8 +153,8 @@ private noncomputable def tensorNatTransRight (K : CochainComplex (ModuleCat.{u}
     ((canonicalDerivedTensorProduct R).tensor.obj (DerivedCategory.Q.obj K))
     ((curry.obj (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor).obj
       (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatDerivedTensorIso K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatDerivedTensorIso_naturality_right K g hK hL hL')
+    (fun L hL ↦ (kFlatDerivedTensorIso K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatDerivedTensorIso_naturality_right K g hK hL hL')
 
 /-- The component formula for the second-variable descent. -/
 private lemma tensorNatTransRight_app (K : CochainComplex (ModuleCat.{u} R) ℤ) (hK : K.KFlat)
@@ -219,8 +171,8 @@ private lemma tensorNatTransRight_app (K : CochainComplex (ModuleCat.{u} R) ℤ)
     ((canonicalDerivedTensorProduct R).tensor.obj (DerivedCategory.Q.obj K))
     ((curry.obj (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor).obj
       (DerivedCategory.Q.obj K))
-    (fun L hL => (kFlatDerivedTensorIso K L hK hL).hom)
-    (fun _L _L' hL hL' g => kFlatDerivedTensorIso_naturality_right K g hK hL hL') X
+    (fun L hL ↦ (kFlatDerivedTensorIso K L hK hL).hom)
+    (fun _L _L' hL hL' g ↦ kFlatDerivedTensorIso_naturality_right K g hK hL hL') X
 
 /-- Every component of the second-variable descent is an isomorphism. -/
 private instance tensorNatTransRight_app_isIso (K : CochainComplex (ModuleCat.{u} R) ℤ)
@@ -264,8 +216,8 @@ private noncomputable def tensorNatTrans (R : Type u) [CommRing R] :
   natTransOfResolutions (kFlatProp R) exists_kFlat
     (canonicalDerivedTensorProduct R).tensor
     (curry.obj (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor)
-    (fun K hK => tensorNatTransRight K hK)
-    (fun _K _K' hK hK' f => tensorNatTransRight_naturality f hK hK')
+    (fun K hK ↦ tensorNatTransRight K hK)
+    (fun _K _K' hK hK' f ↦ tensorNatTransRight_naturality f hK hK')
 
 /-- The component formula for the first-variable descent. -/
 private lemma tensorNatTrans_app (X : DerivedCategory (ModuleCat.{u} R)) :
@@ -279,8 +231,8 @@ private lemma tensorNatTrans_app (X : DerivedCategory (ModuleCat.{u} R)) :
   natTransOfResolutions_app (kFlatProp R) exists_kFlat
     (canonicalDerivedTensorProduct R).tensor
     (curry.obj (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor)
-    (fun K hK => tensorNatTransRight K hK)
-    (fun _K _K' hK hK' f => tensorNatTransRight_naturality f hK hK') X
+    (fun K hK ↦ tensorNatTransRight K hK)
+    (fun _K _K' hK hK' f ↦ tensorNatTransRight_naturality f hK hK') X
 
 /-- Every component of the first-variable descent is an isomorphism of functors. -/
 private instance tensorNatTrans_app_isIso (X : DerivedCategory (ModuleCat.{u} R)) :
@@ -292,18 +244,11 @@ private instance tensorNatTrans_app_isIso (X : DerivedCategory (ModuleCat.{u} R)
 private instance tensorNatTrans_isIso : IsIso (tensorNatTrans R) :=
   NatIso.isIso_of_isIso_app _
 
-/-- **The canonical derived tensor product of [stacks 0FNQ] and the tensor half of the
-tensor--Hom bundle of [stacks 0A63] agree as bifunctors on `D(R)`.**
-
-`Dualizing.derivedHomAdjunctionTensorIso` identifies the two object by object.  This is the
-bifunctorial upgrade: one isomorphism of functors `D(R) × D(R) ⥤ D(R)`, hence natural in both
-variables simultaneously.  Its value on a pair of K-flat complexes is the comparison of the two
-K-flat characterizations, `Dualizing.derivedHomAdjunctionTensorNatIso_hom_app_kFlat`. -/
+/-- The canonical derived tensor product of [stacks 0FNQ] and the tensor half of the
+tensor--Hom bundle of [stacks 0A63] agree as bifunctors on `D(R)`. -/
 @[no_expose] noncomputable def derivedHomAdjunctionTensorNatIso (R : Type u) [CommRing R] :
     uncurry.obj (canonicalDerivedTensorProduct R).tensor ≅
       (DCAG.DerivedHom.derivedHomAdjunction (R := R)).tensor :=
   uncurry.mapIso (asIso (tensorNatTrans R)) ≪≫ currying.counitIso.app _
 
 end Dualizing
-
-end

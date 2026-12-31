@@ -2,50 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/UpperShriek/RingEquivIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.CategoryTheory.Adjunction.Unique
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
 public import Preliminaries.DerivedCategories.Dualizing.MapDerivedCategory
+public import Preliminaries.DerivedCategories.MapTotalComplex
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
+public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRingsAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 
 /-!
-# Transporting derived Hom and derived extension of scalars along ring isomorphisms
+# Derived functors of a ring homomorphism and ring isomorphisms
 
-A ring isomorphism induces an equivalence of module categories, hence of derived categories, and
-the functors attached to a ring homomorphism `f : B → C` are carried along it: for ring
-isomorphisms `B' ≃ B` and `C' ≃ C` and the transported homomorphism
-`f' = e_C⁻¹ ∘ f ∘ e_B : B' → C'`, both `RHom` and derived extension of scalars for `f'` are the
-ones for `f` conjugated by the induced equivalences. A composite of derived extensions of scalars
-is likewise the derived extension along the composite.
+Let `f : B → C` be a homomorphism of commutative rings, and let `B' ≃ B` and `C' ≃ C` be
+isomorphisms of rings, with the corresponding homomorphism `f' : B' → C'`. The derived restriction
+of scalars, the functor `RHom(C, -)` and the derived extension of scalars for `f'` are those for
+`f`, up to the equivalences given by the isomorphisms.
 
 ## Main definitions
 
-* `DCAG.DerivedRingEquivIso.derivedRestrictionRingEquivIso` — restriction of scalars along
-  `f`, read on derived categories, commutes with restriction along ring isomorphisms of the source
-  and the target.
-* `DCAG.DerivedRingEquivIso.derivedHomRingEquivIso` — `RHom` for `f'` is `RHom` for `f`
-  followed by the equivalence induced by `e_C`.
-* `DCAG.DerivedRingEquivIso.derivedExtensionRingEquivIso` and
-  `DCAG.DerivedRingEquivIso.derivedExtensionRingEquivIsoRight` — derived extension of
-  scalars transported along ring isomorphisms of the source and the target, and along one of the
-  target alone.
+* `DCAG.DerivedRingEquivIso.derivedRestrictionRingEquivIso`: the isomorphism for restriction.
+* `DCAG.DerivedRingEquivIso.derivedHomRingEquivIso`: the isomorphism for `RHom`.
+* `DCAG.DerivedRingEquivIso.derivedExtensionRingEquivIso`: the isomorphism for extension.
 
 ## Implementation notes
 
-The source and the target of `f` live in a ring universe `u`, while the rings isomorphic to them
-live in `Type (max v u)` and all modules are taken in the module universe `max v u`; at `v = 0`
-this is the single-universe statement, and the rings may be transported along `ULift.ringEquiv`.
-
-Derived extension of scalars is not a single functor here but any model of it, presented as a
-functor together with a comparison exhibiting it as a left derived functor of extension of
-scalars.
-
-The isomorphisms for `RHom` and for derived extension of scalars are obtained by uniqueness of
-adjoints from `DCAG.DerivedRingEquivIso.derivedRestrictionRingEquivIso`.
+The rings `B'` and `C'` are in the universe of the modules, so that they can be liftings of `B` and
+`C`.
 -/
 
 @[expose] public section
@@ -59,8 +49,8 @@ universe u v
 
 namespace DCAG.DerivedRingEquivIso
 
-/-- Restriction of scalars along `f : B → C`, read on derived categories, commutes with
-restriction along ring isomorphisms `B' ≃ B` and `C' ≃ C` of the source and the target. -/
+/-- The derived restriction of scalars along `f : B → C` commutes with the restrictions along
+isomorphisms `B' ≃ B` and `C' ≃ C`. -/
 noncomputable def derivedRestrictionRingEquivIso
     {B C : Type u} [CommRing B] [CommRing C]
     {B' C' : Type (max v u)} [CommRing B'] [CommRing C']
@@ -86,39 +76,38 @@ noncomputable def derivedRestrictionRingEquivIso
   let e₂ : ModuleCat.restrictScalars.{max v u, u, max v u}
       (eC.symm.toRingHom.comp f) ≅ rC ⋙ rF :=
     ModuleCat.restrictScalarsComp f eC.symm.toRingHom
-  exact (mapDerivedCategoryComp rG rB).symm ≪≫
-    mapDerivedCategoryNatIso (rG ⋙ rB)
+  exact (DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso rG rB).symm ≪≫
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso (rG ⋙ rB)
       (ModuleCat.restrictScalars.{max v u, u, max v u}
         (f'.comp eB.symm.toRingHom)) e₁.symm ≪≫
-    mapDerivedCategoryNatIso
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso
       (ModuleCat.restrictScalars.{max v u, u, max v u}
         (f'.comp eB.symm.toRingHom))
       (ModuleCat.restrictScalars.{max v u, u, max v u}
         (eC.symm.toRingHom.comp f))
       (eqToIso (congrArg
         (ModuleCat.restrictScalars.{max v u, u, max v u}) hcomp)) ≪≫
-    mapDerivedCategoryNatIso
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso
       (ModuleCat.restrictScalars.{max v u, u, max v u}
         (eC.symm.toRingHom.comp f)) (rC ⋙ rF) e₂.symm ≪≫
-    mapDerivedCategoryComp rC rF
+    DCAG.DerivedCategoryComparisons.mapDerivedCategoryCompIso rC rF
 
-/-- Derived Hom transported along ring isomorphisms of the source and the target: `RHom` for the
-transported homomorphism is `RHom` for the original one followed by the induced equivalence of
-derived categories. -/
+/-- The functor `RHom(C, -)` for `f : B → C` commutes with the equivalences given by isomorphisms
+`B' ≃ B` and `C' ≃ C`. -/
 noncomputable def derivedHomRingEquivIso
     {B C : Type u} [CommRing B] [CommRing C]
     {B' C' : Type (max v u)} [CommRing B'] [CommRing C']
     (eB : B' ≃+* B) (eC : C' ≃+* C) (f : B →+* C) :
-    let EB := mapDerivedCategoryEquivalenceOfEquivalence
+    let EB := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-    let EC := mapDerivedCategoryEquivalenceOfEquivalence
+    let EC := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
     let f' := eC.symm.toRingHom.comp (f.comp eB.toRingHom)
     EB.functor ⋙ derivedHom.{max v u, 0} f' ≅
       derivedHom.{u, v} f ⋙ EC.functor := by
-  let EB := mapDerivedCategoryEquivalenceOfEquivalence
+  let EB := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-  let EC := mapDerivedCategoryEquivalenceOfEquivalence
+  let EC := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
   let f' := eC.symm.toRingHom.comp (f.comp eB.toRingHom)
   let adjF := Classical.choice
@@ -132,8 +121,8 @@ noncomputable def derivedHomRingEquivIso
   exact adj₁.rightAdjointUniq
     (adj₂.ofNatIsoLeft (derivedRestrictionRingEquivIso.{u, v} eB eC f).symm)
 
-/-- Derived extension of scalars transported along ring isomorphisms of the source and the
-target. -/
+/-- The derived extension of scalars along `f : B → C` commutes with the equivalences given by
+isomorphisms `B' ≃ B` and `C' ≃ C`. -/
 noncomputable def derivedExtensionRingEquivIso
     {B C : Type u} [CommRing B] [CommRing C]
     {B' C' : Type (max v u)} [CommRing B'] [CommRing C']
@@ -153,14 +142,14 @@ noncomputable def derivedExtensionRingEquivIso
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
     [G.IsLeftDerivedFunctor beta
       (HomologicalComplex.quasiIso (ModuleCat.{max v u} B') (ComplexShape.up ℤ))] :
-    let EB := mapDerivedCategoryEquivalenceOfEquivalence
+    let EB := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-    let EC := mapDerivedCategoryEquivalenceOfEquivalence
+    let EC := Equivalence.mapDerivedCategory
       (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
     EB.functor ⋙ G ≅ F ⋙ EC.functor := by
-  let EB := mapDerivedCategoryEquivalenceOfEquivalence
+  let EB := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eB)
-  let EC := mapDerivedCategoryEquivalenceOfEquivalence
+  let EC := Equivalence.mapDerivedCategory
     (ModuleCat.restrictScalarsEquivalenceOfRingEquiv.{max v u, u, max v u} eC)
   let f' := eC.symm.toRingHom.comp (f.comp eB.toRingHom)
   let adjF := CochainComplex.DerivedExtensionScalars.derivedExtensionScalarsAdjunction.{u, u, v}
@@ -176,5 +165,3 @@ noncomputable def derivedExtensionRingEquivIso
     |>.leftAdjointUniq adj₂
 
 end DCAG.DerivedRingEquivIso
-
-end

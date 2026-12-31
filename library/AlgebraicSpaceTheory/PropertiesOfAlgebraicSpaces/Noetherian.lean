@@ -5,6 +5,18 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ResidueField.Defs
 
@@ -34,9 +46,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The algebraic space represented by a Noetherian scheme of the site is Noetherian. -/
 theorem isNoetherian_yoneda_of_isNoetherian (T : BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)] :
-    Space.IsNoetherian B S hS B.contains_terminal (yoneda.obj T) :=
+    Space.IsNoetherian B S hS (yoneda.obj T) :=
   ⟨isQuasiCompactSpace_yoneda_obj B S hS inferInstance,
-    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS B.contains_terminal T).2
+    (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS T).2
       inferInstance,
     hasEtaleLocalProperty_of_representable B S hS _ _ T (Iso.refl _) inferInstance⟩
 

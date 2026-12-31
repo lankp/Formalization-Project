@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Basic
+public import SchemeTheory.ConstructionsOfSchemes.ProjTwistEpi.Basic
+public import Preliminaries.SheavesOfModules.ProjTwistMono.Trivialized
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraHomogeneousSpan
 public import Preliminaries.CommutativeAlgebra.LinearAlgebra.SymmetricAlgebraOperators
 public import SchemeTheory.Schemes.Modules.GeneratesAffine
@@ -226,7 +230,7 @@ end Operators
 namespace Scheme.Modules
 
 variable {X : Scheme.{u}} (V : X.Modules)
-  [SheafOfModules.IsQuasicoherent (V : SheafOfModules.{u} X.ringCatSheaf)]
+  [SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) V]
   {M : ℤ → X.Modules}
   (b : ∀ {U : X.Opens} (_ : IsAffineOpen U) (n : ℤ), Γ(V, U) →ₗ[Γ(X, U)] Γ(M n, U) →ₗ[Γ(X, U)]
     Γ(M (n + 2), U))

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/OplaxOfAssociativity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,24 +13,11 @@ public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 /-!
 # The unit of a monoidal functor is determined by its tensor structure
 
-Let `F : C ⥤ D` be a functor between monoidal categories with a natural isomorphism
-`δ : F (X ⊗ Y) ⟶ F X ⊗ F Y` satisfying the associativity axiom of an oplax monoidal functor, and
-suppose `F 𝟙` is isomorphic to `𝟙`. Then there is a counit `F 𝟙 ⟶ 𝟙`, invertible, for which both
-unit laws hold: `F` is an oplax monoidal functor with cotensorator `δ`, hence a strong monoidal
-functor (Etingof–Gelaki–Nikshych–Ostrik, *Tensor categories*, Definition 2.4.1 and the remark
-after it). The counit is the one that makes the left unit law hold at `𝟙`; associativity at
-`(𝟙, 𝟙, X)` and at `(X, 𝟙, 𝟙)` propagates both unit laws to every `X`.
-
-## Main definitions
-
-* `CategoryTheory.OplaxOfAssoc.counit`: the counit `F 𝟙 ⟶ 𝟙`.
-* `CategoryTheory.OplaxOfAssoc.oplaxMonoidal`: the oplax monoidal structure with cotensorator `δ`.
-
-## Main results
-
-* `CategoryTheory.OplaxOfAssoc.left_unitality`, `CategoryTheory.OplaxOfAssoc.right_unitality`.
-* `CategoryTheory.OplaxOfAssoc.isIso_counit`.
--/
+Let `F : C ⥤ D` be a functor of monoidal categories with a natural isomorphism
+`δ : F (X ⊗ Y) ⟶ F X ⊗ F Y` that satisfies the associativity axiom of an oplax monoidal functor, and
+suppose `F 𝟙 ≅ 𝟙`. Then there is an invertible counit `F 𝟙 ⟶ 𝟙` for which both unit laws hold, so
+that `F` is strong monoidal (Etingof–Gelaki–Nikshych–Ostrik, *Tensor categories*, Definition 2.4.1
+and the remark after it). -/
 
 @[expose] public noncomputable section
 
@@ -233,8 +221,8 @@ theorem isIso_counit : IsIso (counit F δ φ) := by
   unfold preimageWhiskerRight
   infer_instance
 
-/-- **An associative `δ` with `F 𝟙 ≅ 𝟙` is oplax monoidal**: the counit is the one making the
-left unit law hold at `𝟙`, and both unit laws then hold everywhere. -/
+/-- A functor with `F 𝟙 ≅ 𝟙` and an associative natural isomorphism `δ : F (X ⊗ Y) ⟶ F X ⊗ F Y` is
+oplax monoidal. -/
 @[instance_reducible]
 def oplaxMonoidal : F.OplaxMonoidal where
   η := counit F δ φ

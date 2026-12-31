@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Monoidal/RigidAdjunction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,46 +11,12 @@ public import Mathlib.CategoryTheory.Monoidal.Rigid.Basic
 import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Left duals as tensor-compatible right adjoints
+# Left duals as right adjoints compatible with tensor products
 
-Let `C` be a monoidal category and let `X Y : C`. If `Y` is a left dual of `X`, i.e. if `X` and
-`Y` form an exact pairing, then `Z ↦ Z ⊗ Y` is a right adjoint of `Z' ↦ Z' ⊗ X`; this is
-`CategoryTheory.tensorRightAdjunction`.
-
-Conversely, an arbitrary adjunction `tensorRight X ⊣ tensorRight Y` produces a candidate
-coevaluation `η : 𝟙_ C ⟶ X ⊗ Y` and a candidate evaluation `ε : Y ⊗ X ⟶ 𝟙_ C`, but the two
-triangle identities of an exact pairing need not hold: what the adjunction gives for free are only
-the two weaker identities `Adjunction.unit_app_comp_tensorEvaluation_whiskerRight` and
-`Adjunction.tensorCoevaluation_whiskerRight_comp_counit_app`, in which one of the two structure
-maps is still an unspecialised component of the unit or of the counit.
-
-The extra hypothesis that repairs this is that the adjunction be *compatible with the tensor
-structure*: for every `W`, tensoring on the left by `W` commutes with the adjunction bijection
-`Mor(Z' ⊗ X, Z) ≃ Mor(Z', Z ⊗ Y)`. This is `Adjunction.IsTensorCompatible`, and the two
-directions
-
-* `ExactPairing.isTensorCompatible_tensorRightAdjunction`
-* `Adjunction.IsTensorCompatible.exactPairing`
-
-say that being a tensor-compatible right adjoint of `tensorRight X` is an equivalent formulation
-of being a left dual of `X`.
-
-## Main declarations
-
-* `Adjunction.IsTensorCompatible`: compatibility of an adjunction `tensorRight X ⊣ tensorRight Y`
-  with the tensor structure.
-* `Adjunction.tensorCoevaluation`, `Adjunction.tensorEvaluation`: the candidate coevaluation and
-  evaluation extracted from such an adjunction.
-* `Adjunction.IsTensorCompatible.exactPairing`: a tensor-compatible adjunction
-  `tensorRight X ⊣ tensorRight Y` exhibits `Y` as a left dual of `X`.
-* `Adjunction.isIso_tensorEvaluation` and `ExactPairing.isIso_evaluation`: when `tensorRight X`
-  is an equivalence the candidate evaluation of such an adjunction, and in particular the
-  evaluation of an exact pairing on `X` and `Y`, is an isomorphism.
-
-## References
-
-* [Stacks, Tag 0FFR](https://stacks.math.columbia.edu/tag/0FFR)
--/
+If `Y` is a left dual of `X`, then `- ⊗ Y` is right adjoint to `- ⊗ X`
+(`CategoryTheory.tensorRightAdjunction`), and the adjunction is compatible with tensor products on
+the left. Conversely, an adjunction `- ⊗ X ⊣ - ⊗ Y` compatible with tensor products on the left
+makes `Y` a left dual of `X` ([Stacks, Tag 0FFR]). -/
 
 @[expose] public section
 
@@ -70,9 +37,9 @@ theorem tensorRightAdjunction_homEquiv :
     (tensorRightAdjunction X Y).homEquiv A B = tensorRightHomEquiv A X Y B := by
   have h := Adjunction.mkOfHomEquiv_homEquiv
     (F := tensorRight X) (G := tensorRight Y)
-    { homEquiv := fun A Z => tensorRightHomEquiv A X Y Z
-      homEquiv_naturality_left_symm := fun f g => tensorRightHomEquiv_symm_naturality f g
-      homEquiv_naturality_right := fun f g => tensorRightHomEquiv_naturality f g }
+    { homEquiv := fun A Z ↦ tensorRightHomEquiv A X Y Z
+      homEquiv_naturality_left_symm := fun f g ↦ tensorRightHomEquiv_symm_naturality f g
+      homEquiv_naturality_right := fun f g ↦ tensorRightHomEquiv_naturality f g }
   exact congrFun (congrFun h A) B
 
 end HomEquiv
@@ -81,18 +48,9 @@ namespace Adjunction
 
 variable {X Y : C}
 
-/-- An adjunction `adj : tensorRight X ⊣ tensorRight Y`, i.e. a bijection
-`Mor(Z' ⊗ X, Z) ≃ Mor(Z', Z ⊗ Y)` functorial in `Z` and `Z'`, is *compatible with the tensor
-structure* if for all `W`, `Z`, `Z'` the square
-
-```
-  Mor(Z' ⊗ X, Z)         →  Mor(Z', Z ⊗ Y)
-   | id_W ⊗ -                | id_W ⊗ -
-   v                         v
-  Mor(W ⊗ Z' ⊗ X, W ⊗ Z) →  Mor(W ⊗ Z', W ⊗ Z ⊗ Y)
-```
-
-commutes, the two vertical maps being `f ↦ 𝟙 W ⊗ f` read through the associators. -/
+/-- An adjunction between `- ⊗ X` and `- ⊗ Y` is compatible with the tensor structure if the
+bijections `Hom(Z' ⊗ X, Z) ≃ Hom(Z', Z ⊗ Y)` commute with the tensor product with every object `W`
+from the left. -/
 @[stacks 0FFR]
 def IsTensorCompatible (adj : tensorRight X ⊣ tensorRight Y) : Prop :=
   ∀ (W Z Z' : C) (f : Z' ⊗ X ⟶ Z),
@@ -101,14 +59,12 @@ def IsTensorCompatible (adj : tensorRight X ⊣ tensorRight Y) : Prop :=
 
 variable (adj : tensorRight X ⊣ tensorRight Y)
 
-/-- The candidate coevaluation `η : 𝟙_ C ⟶ X ⊗ Y` attached to an adjunction
-`tensorRight X ⊣ tensorRight Y`: the image of `(λ_ X).hom : 𝟙_ C ⊗ X ⟶ X` under the adjunction
-bijection. It is the unit component at `𝟙_ C`, read through the coherence isomorphism. -/
+/-- The candidate coevaluation `𝟙_ C ⟶ X ⊗ Y` of an adjunction `tensorRight X ⊣ tensorRight Y`: the
+transpose of `(λ_ X).hom : 𝟙_ C ⊗ X ⟶ X`. -/
 def tensorCoevaluation : 𝟙_ C ⟶ X ⊗ Y := adj.homEquiv (𝟙_ C) X (λ_ X).hom
 
-/-- The candidate evaluation `ε : Y ⊗ X ⟶ 𝟙_ C` attached to an adjunction
-`tensorRight X ⊣ tensorRight Y`: the preimage of `(λ_ Y).inv : Y ⟶ 𝟙_ C ⊗ Y` under the adjunction
-bijection. It is the counit component at `𝟙_ C`, read through the coherence isomorphism. -/
+/-- The candidate evaluation `Y ⊗ X ⟶ 𝟙_ C` of an adjunction `tensorRight X ⊣ tensorRight Y`: the
+transpose of `(λ_ Y).inv : Y ⟶ 𝟙_ C ⊗ Y`. -/
 def tensorEvaluation : Y ⊗ X ⟶ 𝟙_ C := (adj.homEquiv Y (𝟙_ C)).symm (λ_ Y).inv
 
 /-- Unfolding lemma for `Adjunction.tensorCoevaluation`. -/
@@ -119,19 +75,15 @@ theorem tensorCoevaluation_def :
 theorem tensorEvaluation_def :
     adj.tensorEvaluation = (adj.homEquiv Y (𝟙_ C)).symm (λ_ Y).inv := rfl
 
-/-- The counit component at `𝟙_ C` is the candidate evaluation, read through the coherence
-isomorphism `Y ⊗ X ≅ (𝟙_ C ⊗ Y) ⊗ X`. -/
+/-- The counit at `𝟙_ C` is the candidate evaluation, up to `Y ⊗ X ≅ (𝟙_ C ⊗ Y) ⊗ X`. -/
 theorem counit_app_unit_eq :
     adj.counit.app (𝟙_ C) = (λ_ Y).hom ▷ X ≫ adj.tensorEvaluation := by
   rw [tensorEvaluation_def, adj.homEquiv_counit, Functor.flip_obj_map, curriedTensor_map_app,
     ← Category.assoc, ← comp_whiskerRight]
   simp
 
-/-- **If `tensorRight X` is an equivalence, the candidate evaluation of any adjunction
-`tensorRight X ⊣ tensorRight Y` is an isomorphism.** The counit of an adjunction whose left
-adjoint is an equivalence is invertible, and by `Adjunction.counit_app_unit_eq` its component at
-`𝟙_ C` is the candidate evaluation up to a coherence isomorphism. No compatibility with the
-tensor structure is needed. -/
+/-- If `tensorRight X` is an equivalence, the candidate evaluation of an adjunction
+`tensorRight X ⊣ tensorRight Y` is an isomorphism. -/
 theorem isIso_tensorEvaluation [(tensorRight X).IsEquivalence] :
     IsIso adj.tensorEvaluation := by
   have h : IsIso ((λ_ Y).hom ▷ X ≫ adj.tensorEvaluation) := by
@@ -151,10 +103,8 @@ theorem tensorRightAdjunction_tensorEvaluation (X Y : C) [ExactPairing X Y] :
   change (λ_ Y).inv ▷ X ≫ (α_ _ _ _).hom ≫ _ ◁ ε_ X Y ≫ (ρ_ (𝟙_ C)).hom = ε_ X Y
   rw [← unitors_equal, leftUnitor_naturality, reassoc_of% hcoh]
 
-/-- **The evaluation of an exact pairing is an isomorphism as soon as tensoring on the right by
-the first object is an equivalence.** For an invertible object `X` of a monoidal category this
-identifies a left dual of `X` as a tensor inverse of `X`, the pairing being the trivializing
-isomorphism. -/
+/-- The evaluation of an exact pairing of `X` and `Y` is an isomorphism if `tensorRight X` is an
+equivalence. -/
 theorem ExactPairing.isIso_evaluation (X Y : C) [ExactPairing X Y]
     [(tensorRight X).IsEquivalence] : IsIso (ε_ X Y) := by
   rw [← tensorRightAdjunction_tensorEvaluation X Y]
@@ -222,9 +172,8 @@ theorem coevaluation_evaluation (h : adj.IsTensorCompatible) :
   rw [← Category.comp_id ((ρ_ Y).hom ≫ (λ_ Y).inv), ← key]
   monoidal
 
-/-- **The converse direction of Stacks 0FFR.** A tensor-compatible adjunction
-`tensorRight X ⊣ tensorRight Y` exhibits `Y` as a left dual of `X`: its candidate coevaluation
-and evaluation satisfy both triangle identities of an exact pairing. -/
+/-- An adjunction `tensorRight X ⊣ tensorRight Y` compatible with tensor products makes `Y` a left
+dual of `X`. -/
 @[instance_reducible, stacks 0FFR]
 def exactPairing (h : adj.IsTensorCompatible) : ExactPairing X Y where
   coevaluation' := adj.tensorCoevaluation

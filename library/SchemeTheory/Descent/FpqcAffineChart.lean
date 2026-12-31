@@ -2,85 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcAffineChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: corrected; reduced to the declarations that this library needs; names of modules.
-It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+Changed by Pat Lank: revised to the conventions of this library; corrected; reduced to the
+declarations that this library needs; names of modules, docstrings. It was changed by Pat Lank in
+2026.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Topologies.Fpqc.SheafConditionDisjointUnion
 public import Preliminaries.SetTheory.Affine
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
-# The affine chart of a finite fpqc covering, and the descended ring as an object of the site
-
-Effective descent for affine morphisms along an fpqc covering — Stacks 0245 — is consumed by
-`AlgebraicGeometry.Space.IsEffectiveAffineDescentAlongFpqc`, and hence by Stacks 041Z, in one
-special shape only: the base is an **affine** object of the big fppf site of `S` and the
-covering is a **finite** family of **affine** objects. Neither the Zariski reduction of the
-source nor the Zariski gluing of the descended scheme is needed there, because a finite
-coproduct of affine objects of the site is again an affine object of the site. This file
-supplies the two pieces of bookkeeping that the special shape needs on either side of the
-already-available affine descent argument of
-`SchemeTheory.Descent.AffineHomDescentCocycle`.
-
-## Main definitions
-
-There are no new definitions.
+# Spectra in a big fppf site
 
 ## Main results
 
-* `AlgebraicGeometry.exists_bigFppfOver_Spec_of_injective_appTop`: **the descended ring as an
-  object of the site.** If `C` is a ring under `Γ(a)` for an affine object `a` of the site and
-  `C ⟶ Γ(v)` is injective for some object `v` of the site with affine underlying scheme, then
-  `Spec C` is the underlying scheme of an object of the big fppf category over `S`, with the
-  morphism induced by `Γ(a) ⟶ C` as its morphism to `a`.
-
-## Implementation notes
-
-*Why the chart carries no size hypothesis.* The coproduct is taken in the site itself, where it
-exists by `AlgebraicGeometry.hasFiniteCoproducts_bigFppfOver` — the size cutoff is closed under
-finite coproducts of schemes by Stacks 000R (2), which needs no more than the two fields
-`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
-`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`. **No regularity of the cutoff is used**,
-and none is available: a strong prelimit which is also regular is inaccessible.
-
-*How the chart's three properties are obtained.* The canonical functor to schemes preserves
-finite coproducts, so `AlgebraicGeometry.BigFppfOver.exists_iso_sigma_of_isColimit_cofan`
-identifies the underlying morphism of `q` with `Sigma.desc` of the family up to the comparison
-isomorphism. Flatness is then Zariski locality at the source, surjectivity is joint
-surjectivity of the family — which is part of membership in
-`AlgebraicGeometry.Scheme.fpqcPrecoverage` — and quasi-compactness is automatic once both ends
-are affine. Affineness of the source is affineness of a finite coproduct of affine schemes,
-transported along the comparison isomorphism. This is the computation performed inline in the
-proof of `AlgebraicGeometry.IsAlgebraicSpace.isSheaf_fpqc_of_isSheafFor_singleton_affine`,
-isolated here because the descent side of Stacks 0245 needs the chart itself rather than only
-the sheaf condition for it.
-
-*The size bound for the descended ring.* `AlgebraicGeometry.Scheme.size_Spec_lt_of_mk_le` is
-Stacks 000R (9): `Spec C` lies in the site as soon as `#C` is bounded by `size(T) ^ ℵ₀` for
-some object `T` of the site. Injectivity of `C ⟶ Γ(v)` gives `#C ≤ #Γ(v)`, and
-`AlgebraicGeometry.Scheme.size_of_isAffine` computes `size(v) = max {ℵ₀, #Γ(v)}`, so `T = v`
-serves. The injectivity hypothesis is exactly the first conclusion of
-`AlgebraicGeometry.Space.exists_descentPushout_appTop_of_isPullback`, which records it for this
-purpose. The structure morphism of the new object is the composite
-`Spec C ⟶ Spec Γ(a) ≅ a ⟶ S`, so no choice is involved and the returned isomorphism with
-`Spec C` is the identity.
-
-*What the two statements are.* The first is a statement about the ambient category of a big
-fppf site which the source does not make; the second is an application of Stacks 000R (9),
-whose tag sits on `AlgebraicGeometry.Scheme.size_Spec_lt_of_mk_le`. Stacks 0245, by contrast,
-is effectivity of a descent datum relative to an arbitrary fpqc covering of an arbitrary
-scheme; the two statements here are the bookkeeping on either side of the chart that the
-special shape of the covering consumed by Stacks 041Z needs.
+* `AlgebraicGeometry.exists_bigFppfOver_Spec_of_injective_appTop`: let `a` and `v` be affine objects
+  of a big fppf site over `S`. The spectrum of a `Γ(a)`-algebra that embeds into `Γ(v)` is
+  isomorphic to an object of the site over `a`.
 
 ## References
 
 * [Stacks Project, Tag 000R](https://stacks.math.columbia.edu/tag/000R)
-* [Stacks Project, Tag 021S](https://stacks.math.columbia.edu/tag/021S)
-* [Stacks Project, Tag 022F](https://stacks.math.columbia.edu/tag/022F)
 * [Stacks Project, Tag 0245](https://stacks.math.columbia.edu/tag/0245)
-* [Stacks Project, Tag 041Z](https://stacks.math.columbia.edu/tag/041Z)
 -/
 
 @[expose] public section
@@ -93,23 +36,9 @@ namespace AlgebraicGeometry
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### The descended ring as an object of the site -/
-
-/-- **A ring under the sections of an affine object of the site, embedded in the sections of
-another object of the site, has an affine spectrum in the site.** Let `a` and `v` be objects of
-the big fppf category over `S` with affine underlying schemes, let `k : Γ(a) ⟶ C` and let
-`p : C ⟶ Γ(v)` be injective. Then there are an object `b` of the site, a morphism `b ⟶ a` and
-an isomorphism of `Spec C` with the underlying scheme of `b` carrying `Spec k` to that
-morphism.
-
-This is the passage from the descended ring of
-`AlgebraicGeometry.Space.exists_descentPushout_appTop_of_isPullback` — the affine case of
-Stacks 0245 — back to the site. It is Stacks 000R (9) applied to the object `v`: injectivity of
-`p` bounds `#C` by `#Γ(v)`, and `AlgebraicGeometry.Scheme.size_of_isAffine` identifies
-`max {ℵ₀, #Γ(v)}` with the size of `v`, which lies below the cutoff because `v` is an object of
-the site. Only `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
-`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` are consulted; no regularity of the
-cutoff is used. -/
+/-- Let `a` and `v` be affine objects of a big fppf site over `S`, let `k : Γ(a) ⟶ C` be a ring
+homomorphism and `p : C ⟶ Γ(v)` an injective one. Then `Spec k` is isomorphic to a morphism `b ⟶ a`
+of the site. -/
 theorem exists_bigFppfOver_Spec_of_injective_appTop
     {a v : BigFppfOver B S hS}
     (ha : IsAffine ((BigFppfOver.toScheme B S hS).obj a))

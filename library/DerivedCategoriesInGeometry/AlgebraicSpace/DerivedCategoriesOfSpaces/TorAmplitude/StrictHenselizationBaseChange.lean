@@ -2,25 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/StrictHenselizationBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
 public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
 public import SchemeTheory.MoreOnFlatness.EtaleLocalization.TorAmplitudeHenselization
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AlgebraicGeometry.RelativeTorAmplitudeAffine
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBaseChange
 
 /-!
-# Tor amplitude over a local ring and over its strict henselization, after a faithfully flat
-base change
+# Tor amplitude over a local ring and over its strict henselization
 
-Let `A → B` be a ring map with `A` local, let `B → B'` be faithfully flat, and let `R'` be a
-henselization of `A` with some separably closed residue field extension, mapping to `B'`
-compatibly with `A → B → B'`.  For a complex `P` of `B`-modules, `P` has Tor amplitude in
-`[a, b]` over `A` if and only if `P ⊗_B B'` has Tor amplitude in `[a, b]` over `R'`.  This is
-the algebra in the proof of Stacks 0DK7: Stacks 0DJF for `B → B'`, then Stacks 0DK0 for
-`A → R'`.
+## Main results
+
+* `hasTorAmplitudeCanonical_restrictScalars_iff_extendScalars_of_henselizationTower`: let `A` be a
+  local ring with strict henselization `R'`, `A ⟶ B` a ring map, `B ⟶ B'` faithfully flat and `R' ⟶
+  B'` compatible with these. A complex `P` of `B`-modules has Tor amplitude in `[a, b]` over `A` if
+  and only if `P ⊗ B'` has Tor amplitude in `[a, b]` over `R'`.
+
+## References
+
+* [Stacks Project, Tag 0DK7](https://stacks.math.columbia.edu/tag/0DK7)
+* [Stacks Project, Tag 0DJF](https://stacks.math.columbia.edu/tag/0DJF)
+* [Stacks Project, Tag 0DK0](https://stacks.math.columbia.edu/tag/0DK0)
 -/
 
 @[expose] public section
@@ -37,11 +44,9 @@ variable {A B B' R' : Type u} [CommRing A] [IsLocalRing A] [CommRing B] [CommRin
   [CommRing R'] {κ : Type v} [Field κ] [Algebra (ResidueField A) κ]
   [IsSepClosure (ResidueField A) κ]
 
-/-- **Tor amplitude over a local ring and over a strict henselization of it, after a faithfully
-flat base change.**  If `R'` is the strict henselization of `A` in a henselization tower, and
-`γ : R' → B'` restricts along `A → R'` to `A → B → B'` with `B → B'` faithfully flat, then a
-complex `P` of `B`-modules has Tor amplitude in `[a, b]` over `A` exactly when `P ⊗_B B'` has
-Tor amplitude in `[a, b]` over `R'`. -/
+/-- Let `A` be a local ring with strict henselization `R'`, `A ⟶ B` a ring map, `B ⟶ B'` faithfully
+flat and `R' ⟶ B'` compatible with these. A complex `P` of `B`-modules has Tor amplitude in `[a, b]`
+over `A` if and only if `P ⊗ B'` has Tor amplitude in `[a, b]` over `R'`. -/
 theorem hasTorAmplitudeCanonical_restrictScalars_iff_extendScalars_of_henselizationTower
     (H : HenselizationTower A κ) (e : H.strictHenselization ≃+* R')
     (α : A →+* B) (β : B →+* B') (hβ : β.FaithfullyFlat) (γ : R' →+* B')
@@ -58,11 +63,10 @@ theorem hasTorAmplitudeCanonical_restrictScalars_iff_extendScalars_of_henselizat
   let : Algebra A B' := (β.comp α).toAlgebra
   have : IsScalarTower A B B' := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Module.FaithfullyFlat B B' := hβ
-  -- Stacks 0DJF for `B → B'`, read at the canonical derived tensor product over `A`.
   have h1 := FaithfullyFlat.hasTorAmplitudeIn_iff_extendScalars A B B' P a b
   open AlgebraicGeometry.AffineRelativeTorAmplitude in
-  rw [← hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF,
-    ← hasTorAmplitudeCanonical_iff_hasTorAmplitude0DJF] at h1
+  rw [← hasTorAmplitudeCanonical_Q_obj_iff,
+    ← hasTorAmplitudeCanonical_Q_obj_iff] at h1
   refine h1.trans ?_
   let N := ((ModuleCat.restrictScalars γ).mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (((ModuleCat.extendScalars β).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
@@ -75,7 +79,6 @@ theorem hasTorAmplitudeCanonical_restrictScalars_iff_extendScalars_of_henselizat
   change HasTorAmplitudeCanonical A (DerivedCategory.Q.obj
       (((ModuleCat.restrictScalars (algebraMap A H.strictHenselization)).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj Msh)) a b ↔ _
-  -- Stacks 0DK0, conditions (1) and (3), for the strict henselization in the tower.
   have h2 := (torAmplitude_tfae_henselization.{u, u, u, v, u, u, u, u}
     (R := A) (Rh := H.henselization) (Rsh := H.strictHenselization) (K := κ) Msh a b).out 1 3
   rw [hasTorAmplitudeCanonical_iff_lift, h2, ← hasTorAmplitudeCanonical_iff_lift]

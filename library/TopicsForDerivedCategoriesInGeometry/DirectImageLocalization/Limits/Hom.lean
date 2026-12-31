@@ -51,8 +51,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U : BigFppfOver B S hS}
   {Y : AlgebraicSpaces B S hS}
@@ -155,11 +153,11 @@ theorem isNoetherianSpace_of_isPullback_of_isFiniteType {V V' : BigFppfOver B S 
   have hf₁ : IsFinitePresentation B S hS f.hom :=
     isFinitePresentation_of_isFiniteType B S hS Y.2 (Affine.space V).2 f.hom
       (Perfectness.Affine.isNoetherianSpace_space V).2.2 hf
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hY.2.1
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hY.2.1
         f.hom)
   have hf₂ : IsFinitePresentation B S hS f'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hf₁
-  exact isNoetherian_of_isFinitePresentation B S hS B.contains_terminal f'.hom Y'.2
+  exact isNoetherian_of_isFinitePresentation B S hS f'.hom Y'.2
     (Affine.space V').2 hf₂ (Perfectness.Affine.isNoetherianSpace_space V')
 
 /-- **Lemma 2.15** (`lem:limits-descent`), (a): let `f : Y ⟶ Spec R` be a morphism of finite type

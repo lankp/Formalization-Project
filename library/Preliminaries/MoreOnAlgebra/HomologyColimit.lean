@@ -2,14 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/HomologyColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.HomologicalComplexLimits
 public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 
 /-!
 # The homology functor preserves colimits of a shape with exact colimits
@@ -72,12 +72,12 @@ def compHomologyFunctorIso {J : Type*} [Category J] (E : J ⥤ ShortComplex A) :
             ((ShortComplex.FunctorEquivalence.inverse J A).obj E).homology
       rw [NatTrans.app_homology, Iso.hom_inv_id_assoc])
 
-/-- **The homology functor on short complexes preserves colimits of a shape whose colimits are
-exact.** -/
+/-- The homology functor on short complexes preserves colimits of a shape whose colimits are
+exact. -/
 lemma preservesColimitsOfShape_shortComplex_homologyFunctor {J : Type*} [Category J]
     [HasColimitsOfShape J A] [HasExactColimitsOfShape J A] :
     PreservesColimitsOfShape J (ShortComplex.homologyFunctor A) := by
-  refine ⟨fun {E} => preservesColimit_of_preserves_colimit_cocone
+  refine ⟨fun {E} ↦ preservesColimit_of_preserves_colimit_cocone
     (ShortComplex.isColimitColimitCocone E) ?_⟩
   set T := (ShortComplex.FunctorEquivalence.inverse J A).obj E
   refine IsColimit.ofIsoColimit
@@ -105,5 +105,3 @@ lemma preservesColimitsOfShape_homologyFunctor {J : Type*} [Category J]
 end
 
 end DCAG.HomologyColimit
-
-end

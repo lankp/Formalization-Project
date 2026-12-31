@@ -2,39 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.FlatDescent
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import SchemeTheory.Descent.FpqcLocalAtTarget
 import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.Local
 
 /-!
 # Affine morphisms are fpqc local on the base
 
-A morphism of schemes is affine if and only if its base change along the members of an fpqc
-covering of the target is affine.
-
 ## Main results
 
-* `DCAG.Descent.isPullback_SpecMap_appTop_of_isPullback_of_flat`: flat base change for global
-  sections, read as a cartesian square of affine schemes.
-* `DCAG.Descent.isPullback_toSpecΓ_of_isPullback_of_flat`: the canonical morphisms to the
-  spectra of the rings of global sections form a cartesian square, so the upper one is a base
-  change of the lower one.
-* `DCAG.Descent.isAffine_of_isPullback_of_flat`: over affine schemes `T ⟶ S` surjective and
-  flat, a scheme over `S` whose base change to `T` is affine is itself affine.
-* `DCAG.Descent.isAffineHom_descendsAlong_surjective_inf_flat_inf_quasiCompact`: affine
-  morphisms satisfy fpqc descent.
+* `DCAG.Descent.isAffine_of_isPullback_of_flat`: a scheme over an affine scheme is affine if its
+  base change along a surjective flat morphism of affine schemes is.
+* `DCAG.Descent.isAffineHom_descendsAlong_surjective_inf_flat_inf_quasiCompact`: affine morphisms
+  satisfy fpqc descent.
 * `DCAG.Descent.isAffineHom_isLocalAtTarget_fpqc`: being affine is fpqc local on the base.
 
 ## References
 
 * [Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH)
 * [Stacks Project, Tag 02KP](https://stacks.math.columbia.edu/tag/02KP)
-* [Stacks Project, Tag 02L4](https://stacks.math.columbia.edu/tag/02L4)
 * [Stacks Project, Tag 02L5](https://stacks.math.columbia.edu/tag/02L5)
 -/
 
@@ -46,17 +36,12 @@ universe u
 
 namespace DCAG.Descent
 
-/-- Being affine is Zariski local on the target. -/
-private alias isAffineHom_isZariskiLocalAtTarget :=
-  DCAG.Morphisms.isAffineHom_isZariskiLocalAtTarget
-
 variable {Y' Y T S : Scheme.{u}} [IsAffine T] [IsAffine S]
   {p : Y' ⟶ Y} {q : Y' ⟶ T} {g : Y ⟶ S} {f : T ⟶ S}
 
-/-- Let `f : T ⟶ S` be a flat morphism of affine schemes and let `g : Y ⟶ S` be a morphism from a
-quasi-compact quasi-separated scheme, with `Y'` the base change of `Y` to `T`. Then
-`Γ(Y', ⊤) = Γ(Y, ⊤) ⊗_{Γ(S, ⊤)} Γ(T, ⊤)`, so applying `Spec` to the global sections of the square
-gives a cartesian square again. -/
+/-- Let `f : T ⟶ S` be a flat morphism of affine schemes and `g : Y ⟶ S` a morphism with `Y`
+quasi-compact and quasi-separated. The spectra of the global sections of the base change square of
+`g` along `f` form a Cartesian square. -/
 theorem isPullback_SpecMap_appTop_of_isPullback_of_flat (H : IsPullback p q g f) [Flat f]
     [CompactSpace Y] [QuasiSeparatedSpace Y] :
     IsPullback (Spec.map q.appTop) (Spec.map p.appTop) (Spec.map f.appTop)
@@ -70,9 +55,8 @@ theorem isPullback_SpecMap_appTop_of_isPullback_of_flat (H : IsPullback p q g f)
   rw [appLE_top_top, appLE_top_top, appLE_top_top, appLE_top_top] at hpush
   exact hpush.op.map Scheme.Spec
 
-/-- In the situation of `DCAG.Descent.isPullback_SpecMap_appTop_of_isPullback_of_flat`, the
-canonical morphisms to the spectra of the rings of global sections form a cartesian square: the
-morphism `Y'.toSpecΓ` is the base change of `Y.toSpecΓ` along `Spec Γ(p)`. -/
+/-- In the situation of `isPullback_SpecMap_appTop_of_isPullback_of_flat`, the morphism `Y'.toSpecΓ`
+is the base change of `Y.toSpecΓ`. -/
 theorem isPullback_toSpecΓ_of_isPullback_of_flat (H : IsPullback p q g f) [Flat f]
     [CompactSpace Y] [QuasiSeparatedSpace Y] :
     IsPullback Y'.toSpecΓ p (Spec.map p.appTop) Y.toSpecΓ := by
@@ -84,8 +68,8 @@ theorem isPullback_toSpecΓ_of_isPullback_of_flat (H : IsPullback p q g f) [Flat
   exact houter.of_right (Scheme.toSpecΓ_naturality p).symm
     (isPullback_SpecMap_appTop_of_isPullback_of_flat H)
 
-/-- Let `T ⟶ S` be a surjective flat morphism of affine schemes and let `Y` be a scheme over `S`.
-If the base change `Y'` of `Y` to `T` is affine, then so is `Y`. -/
+/-- Let `T ⟶ S` be a surjective flat morphism of affine schemes and `Y` a scheme over `S`. If the
+base change of `Y` to `T` is affine, then so is `Y`. -/
 theorem isAffine_of_isPullback_of_flat (H : IsPullback p q g f) [Surjective f] [Flat f]
     (h : IsAffine Y') : IsAffine Y := by
   have _ : QuasiCompact f := quasiCompact_of_compactSpace f
@@ -125,7 +109,7 @@ quasi-compact morphism is affine, then so is `g`. -/
 instance isAffineHom_descendsAlong_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.DescendsAlong (@IsAffineHom : MorphismProperty Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) := by
-  have := isAffineHom_isZariskiLocalAtTarget.{u}
+  have := DCAG.Morphisms.isAffineHom_isZariskiLocalAtTarget.{u}
   have : MorphismProperty.IsStableUnderBaseChange (C := Scheme.{u}) (@Surjective ⊓ @Flat) := .inf
   have : MorphismProperty.IsStableUnderComposition (C := Scheme.{u}) (@Surjective ⊓ @Flat) :=
     have := instIsMultiplicativeSchemeSurjective.{u}.toIsStableUnderComposition
@@ -151,10 +135,8 @@ instance isAffineHom_descendsAlong_surjective_inf_flat_inf_quasiCompact :
 instance isAffineHom_isLocalAtTarget_fpqc :
     (show MorphismProperty Scheme.{u} from @IsAffineHom).IsLocalAtTarget
       Scheme.fpqcPrecoverage :=
-  have := isAffineHom_isZariskiLocalAtTarget.{u}
+  have := DCAG.Morphisms.isAffineHom_isZariskiLocalAtTarget.{u}
   have := isAffineHom_isStableUnderBaseChange.{u}
   isLocalAtTarget_fpqcPrecoverage _
 
 end DCAG.Descent
-
-end

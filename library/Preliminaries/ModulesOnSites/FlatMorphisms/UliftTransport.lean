@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/FlatMorphisms/UliftTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,27 +11,22 @@ public import Preliminaries.ModulesOnSites.FlatMorphisms.RingedSites
 public import Preliminaries.ModulesOnSites.Sheaf.FlatRetract
 
 /-!
-# Flatness of a morphism of sheaves of rings, as flatness of one sheaf of modules
+# Flatness of a morphism of sheaves of rings as flatness of a module
 
-Flatness of a morphism `f : O ⟶ O'` of sheaves of commutative rings is flatness of `O'` as an
-`O`-module.  When the universe of sections does not contain the site, this is asserted after the
-universe lift `AlgebraicGeometry.SheafOfModules.sheafULift`, and the module in question is the
-lifted `O'` restricted along the lifted `f`.  That module is named here, and flatness of a
-sheaf of modules is shown to depend only on its isomorphism class, so that flatness of `f` can
-be read off any module isomorphic to it — for instance the sheafification of a presheaf of
-modules known to be objectwise flat.
+A morphism `f : 𝒪 ⟶ 𝒪'` of sheaves of commutative rings is flat if and only if the lift of `𝒪'` to a
+universe that contains the site is flat over the lift of `𝒪`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.SheafOfModules.uliftRestrictedUnit`: the lifted target of a morphism of
-  sheaves of commutative rings, as a module over the lifted source.
-* `AlgebraicGeometry.SheafOfModules.IsFlatULift`: flatness of a sheaf of modules over a lifted
-  sheaf of commutative rings.
+* `AlgebraicGeometry.SheafOfModules.uliftRestrictedUnit`: the lift of `𝒪'` as a module over the lift
+  of `𝒪`.
+* `AlgebraicGeometry.SheafOfModules.IsFlatULift`: flatness of a sheaf of modules over the lift of
+  `𝒪`.
 
 ## Main results
 
-* `AlgebraicGeometry.SheafOfModules.isFlatMapULift_of_isFlatULift_of_iso`: a morphism of sheaves
-  of commutative rings is flat as soon as some flat module is isomorphic to that one.
+* `AlgebraicGeometry.SheafOfModules.isFlatMapULift_of_isFlatULift_of_iso`: `f` is flat if
+  `uliftRestrictedUnit f` is isomorphic to a flat module.
 
 ## References
 
@@ -45,8 +41,8 @@ universe w u v
 
 namespace AlgebraicGeometry.SheafOfModules
 
-/-- The target of a morphism of sheaves of commutative rings, lifted into a universe containing
-the site and viewed as a module over the lifted source by restriction of scalars. -/
+/-- The target of a morphism of sheaves of commutative rings, lifted to a universe that contains the
+site, as a module over the lifted source. -/
 noncomputable abbrev uliftRestrictedUnit.{w', u', v'} {C : Type u'} [Category.{v'} C]
     {J : GrothendieckTopology C} {O O' : Sheaf J CommRingCat.{w'}} (f : O ⟶ O') :
     _root_.SheafOfModules.{max w' u' v'}
@@ -59,9 +55,8 @@ noncomputable abbrev uliftRestrictedUnit.{w', u', v'} {C : Type u'} [Category.{v
       (DCAG.SheafOfModules.Tensor.ringSheaf.{u', v', max w' u' v'}
         ((sheafULift.{w', u', v'} J).obj O')))
 
-/-- Flatness of a sheaf of modules over a sheaf of commutative rings whose sections have been
-lifted into a universe containing the site, where the tensor product of sheaves of modules is
-available. -/
+/-- Flatness of a sheaf of modules over a sheaf of commutative rings whose sections are lifted to a
+universe that contains the site. -/
 abbrev IsFlatULift.{w', u', v'} {C : Type u'} [Category.{v'} C] {J : GrothendieckTopology C}
     {O : Sheaf J CommRingCat.{w'}}
     (M : _root_.SheafOfModules.{max w' u' v'}
@@ -76,9 +71,8 @@ abbrev IsFlatULift.{w', u', v'} {C : Type u'} [Category.{v'} C] {J : Grothendiec
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {O O' : Sheaf J CommRingCat.{w}}
 
-/-- **A morphism of sheaves of commutative rings is flat as soon as some flat sheaf of modules
-is isomorphic to its lifted target.**  This is the form in which objectwise flatness of a
-presheaf of modules, passed through its sheafification, yields flatness of the morphism. -/
+/-- A morphism of sheaves of commutative rings is flat if its lifted target is isomorphic to a flat
+module over the lifted source. -/
 theorem isFlatMapULift_of_isFlatULift_of_iso (f : O ⟶ O')
     {M : _root_.SheafOfModules.{max w u v}
       (DCAG.SheafOfModules.Tensor.ringSheaf.{u, v, max w u v} ((sheafULift.{w, u, v} J).obj O))}

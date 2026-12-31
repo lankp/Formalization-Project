@@ -2,15 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineSectionsFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.AffineQuasicoherentDerivedBaseChange
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FlatModuleEtaleChartTransport
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePullbackQuasicoherentFromChartDiagrams
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherentSelfChart
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestrictionBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedZariskiRestrictionQuasicoherent
 public import SchemeTheory.MoreOnFlatness.FlatteningStratification.AffineFlatness
 
 /-!
@@ -22,7 +24,8 @@ over `Y` (Stacks 05VV). For étale morphisms `a : U ⟶ X` and `b : V ⟶ Y` fro
 
 ## Main results
 
-* `AlgebraicGeometry.Space.flat_representedAffineSections_modulePullback_of_isFlatOver`
+* `AlgebraicGeometry.Space.flat_representedAffineSections_modulePullback_of_isFlatOver`: this
+  statement.
 -/
 
 @[expose] public noncomputable section
@@ -34,6 +37,45 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- For a module `P` on an affine object `U` of the site and `f₀ : U ⟶ V`, the sections of `P` over
+the affine scheme `U` are flat over `Γ(V, 𝒪)` as soon as the global sections of its Zariski
+restriction are. -/
+private theorem flat_representedAffineSections_of_flat_sections {U V : BigFppfOver B S hS}
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] (f₀ : U ⟶ V)
+    (P : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
+    (h : letI : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+          Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) :=
+        Module.compHom _ ((BigFppfOver.toScheme B S hS).map f₀).appTop.hom
+      Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+        Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤)) :
+    Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+      ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
+        ((representedAffineSections B S hS U).obj P)) := by
+  let : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
+      Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) :=
+    Module.compHom _ ((BigFppfOver.toScheme B S hS).map f₀).appTop.hom
+  let e := ((SheafOfModules.evaluation
+    (etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf (op ⊤)).mapIso
+    (restrictToChartSelfChartIsoRestrictModule B S hS U P).symm).toLinearEquiv
+  refine Module.Flat.of_semilinearEquiv (RingEquiv.refl _)
+    (show ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
+        ((representedAffineSections B S hS U).obj P) : Type u) ≃+
+      Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) from
+      e.toAddEquiv) (fun r m ↦ ?_)
+  have hx : ∀ t : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
+      (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
+        ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom t) = t := fun t ↦ by
+    rw [Scheme.isoSpec_hom, Scheme.toSpecΓ_appTop]
+    exact congrArg (fun φ ↦ φ.hom t)
+      (Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv_hom_id
+  refine (e.map_smul
+    (show ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj (op ⊤) : Type u) from
+      (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
+        ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom
+          ((representedAffineCommRingCatHom B S hS f₀).hom r))) m).trans ?_
+  exact congrArg (fun t : ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj
+    (op ⊤) : Type u) ↦ t • e m) (hx _)
 
 /-- **Sections over an affine étale chart of a module flat over the target are flat.** For a
 quasi-coherent `𝒪_X`-module `𝒢` flat over `Y` along `f`, étale `a : U ⟶ X`, `b : V ⟶ Y` with
@@ -55,7 +97,7 @@ theorem flat_representedAffineSections_modulePullback_of_isFlatOver
     { U := etaleChartOfIsEtale B S hS a.hom ha
       V := etaleChartOfIsEtale B S hS b.hom hb
       g := f₀
-      comm := (congrArg (fun k => k.hom) hf₀).symm }
+      comm := (congrArg (fun k ↦ k.hom) hf₀).symm }
   let P := (modulePullback B S hS a).obj G
   have h2 := (AlgebraicGeometry.isFlatOver_iff_of_moduleIso _
     (restrictToChartIsoRepresentedZariskiRestrictionPullback B S hS a.hom ha G hGq)).1
@@ -65,31 +107,6 @@ theorem flat_representedAffineSections_modulePullback_of_isFlatOver
   have h3 := (AlgebraicGeometry.isFlatOver_iff_flat_sections
     ((BigFppfOver.toScheme B S hS).map f₀)
     (representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P)).1 h2
-  let : Module Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) :=
-    Module.compHom _ ((BigFppfOver.toScheme B S hS).map f₀).appTop.hom
-  let i := restrictToChartSelfChartIsoRestrictModule B S hS U P
-  refine Module.Flat.of_semilinearEquiv (RingEquiv.refl _)
-    (show ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
-        ((representedAffineSections B S hS U).obj P) : Type u) ≃+
-      Γ(representedZariskiRestriction B S hS U (isAlgebraicSpace_yoneda B S hS U) P, ⊤) from
-      { toFun := fun x => (i.inv.val.app (op ⊤)).hom x
-        invFun := fun y => (i.hom.val.app (op ⊤)).hom y
-        left_inv := fun x => congrArg (fun φ => (φ.val.app (op ⊤)).hom x) i.inv_hom_id
-        right_inv := fun y => congrArg (fun φ => (φ.val.app (op ⊤)).hom y) i.hom_inv_id
-        map_add' := fun x y => map_add _ x y }) (fun r m => ?_)
-  have hx : ∀ t : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤),
-      (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
-        ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom t) = t := fun t => by
-    rw [Scheme.isoSpec_hom, Scheme.toSpecΓ_appTop]
-    exact congrArg (fun φ => φ.hom t)
-      (Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv_hom_id
-  refine ((i.inv.val.app (op ⊤)).hom.map_smul
-    (show ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj (op ⊤) : Type u) from
-      (((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom.appTop).hom
-        ((Scheme.ΓSpecIso Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).inv.hom
-          ((representedAffineCommRingCatHom B S hS f₀).hom r))) m).trans ?_
-  exact congrArg (fun t : ((etaleChartScheme B S hS (selfChart B S hS U)).ringCatSheaf.obj.obj
-    (op ⊤) : Type u) => t • (i.inv.val.app (op ⊤)).hom m) (hx _)
+  exact flat_representedAffineSections_of_flat_sections B S hS f₀ P h3
 
 end AlgebraicGeometry.Space

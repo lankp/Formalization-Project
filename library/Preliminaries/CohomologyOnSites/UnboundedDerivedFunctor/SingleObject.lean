@@ -2,42 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/UnboundedDerivedFunctor/SingleObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.MorphismOfSites.MorphismDefs
+public import Preliminaries.ModulesOnSites.Sheaf.Abelian
 public import Mathlib.CategoryTheory.Abelian.Injective.Extend
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedCommShift
 public import Preliminaries.CohomologyOnSites.UnboundedDerivedFunctor.LeftTExactness
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Extend
 
-/-! # The unbounded right derived functor on a single object
+/-!
+# The unbounded right derived functor on an object in one degree
 
-Let `A` and `B` be abelian categories, `A` with enough injectives, and let `F : A ⥤ B` be
-additive. For an object `M` of `A`, placed in degree `a` of the derived category, the degree-`m`
-cohomology of the unbounded right derived functor of `F` is the classical right derived functor
-`R^{m-a} F (M)`, where `R^n F` is Mathlib's `ℕ`-indexed `CategoryTheory.Functor.rightDerived`.
+Let `F : A ⥤ B` be an additive functor between abelian categories, where `A` has enough injectives
+and K-injective resolutions, and let `RF : D(A) ⥤ D(B)` be a right derived functor of `F`. If the
+object `M` of `A` stands in degree `a`, then `H^m(RF(M[-a]))` is `R^{m - a} F(M)`, the classical
+right derived functor.
 
-## Main results
+## Main definitions
 
-* `DCAG.DerivedFunctor.mapHomologicalComplexExtendNatIso`: applying an additive functor
-  degreewise commutes with extending a `ℕ`-indexed cochain complex to a `ℤ`-indexed one.
-* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleIso`: `H^n(RF(M[0])) ≅ R^n F (M)`.
-* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleShiftIso`:
-  `H^m(RF(M[a])) ≅ R^{m-a} F (M)`.
-* `DCAG.DerivedFunctor.isZero_homologyTotalRightDerived_single_of_rightDerived_isZero`: if the
-  higher classical right derived functors vanish on `M`, then `RF(M[a])` has no cohomology above
-  degree `a`.
-* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleSelfIso`: for a left exact `F`,
-  `H^a(RF(M[a])) ≅ F (M)`.
-
-## Implementation notes
-
-The right derived functor is taken as data, as a pair `(RF, α)` with `RF.IsRightDerivedFunctor α`
-for the quasi-isomorphisms of the homotopy category, since any two are uniquely isomorphic
-compatibly with their units; the shifted statement additionally needs the shift-commutation
-datum, which `CategoryTheory.Functor.IsRightDerivedFunctor.commShift` supplies.
+* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleIso`: the isomorphism `H^n(RF(M)) ≅ R^n F(M)`.
+* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleShiftIso`: the isomorphism
+  `H^m(RF(M[-a])) ≅ R^{m - a} F(M)`.
+* `DCAG.DerivedFunctor.homologyTotalRightDerivedSingleSelfIso`: the isomorphism
+  `H^a(RF(M[-a])) ≅ F(M)`, for a left exact functor `F`.
 
 ## References
 
@@ -53,56 +44,12 @@ namespace DCAG.DerivedFunctor
 
 universe v u vB uB wG wD wE
 
-section Extend
-
-variable {A : Type u} [Category.{v} A] [Abelian A] {B : Type uB} [Category.{vB} B] [Abelian B]
-
-/-- Applying an additive functor degreewise commutes with the extension of a `ℕ`-indexed cochain
-complex to a `ℤ`-indexed one by zero objects in the negative degrees. -/
-def mapHomologicalComplexExtendNatIso (F : A ⥤ B) [F.Additive] (K : CochainComplex A ℕ) :
-    (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (K.extend ComplexShape.embeddingUpNat) ≅
-      ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extend
-        ComplexShape.embeddingUpNat := by
-  let e := ComplexShape.embeddingUpNat
-  let FK := (F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K
-  let φ (i : ℤ) : F.obj ((K.extend e).X i) ≅ (FK.extend e).X i :=
-    if hi : 0 ≤ i then
-      F.mapIso (K.extendXIso e (i := i.toNat) (by simpa [e] using Int.toNat_of_nonneg hi)) ≪≫
-        (FK.extendXIso e (i := i.toNat) (by simpa [e] using Int.toNat_of_nonneg hi)).symm
-    else
-      (F.map_isZero (K.isZero_extend_X e i (by intro n; simp [e]; omega))).isoZero ≪≫
-        (FK.isZero_extend_X e i (by intro n; simp [e]; omega)).isoZero.symm
-  refine HomologicalComplex.Hom.isoOfComponents φ ?_
-  intro i j hij
-  by_cases hi : 0 ≤ i
-  · have hj : 0 ≤ j := by change i + 1 = j at hij; omega
-    dsimp only [φ]
-    rw [dite_eq_left hi, dite_eq_left hj]
-    dsimp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-    change _ = F.map ((K.extend e).d i j) ≫ _
-    rw [K.extend_d_eq e (i := i.toNat) (j := j.toNat)
-      (by simpa [e] using Int.toNat_of_nonneg hi)
-      (by simpa [e] using Int.toNat_of_nonneg hj),
-      FK.extend_d_eq e (i := i.toNat) (j := j.toNat)
-      (by simpa [e] using Int.toNat_of_nonneg hi)
-      (by simpa [e] using Int.toNat_of_nonneg hj)]
-    simp only [Functor.map_comp, Category.assoc, Iso.inv_hom_id_assoc]
-    simp only [← Functor.mapIso_inv, ← Functor.mapIso_hom, Iso.inv_hom_id_assoc]
-    rfl
-  · exact (F.map_isZero (K.isZero_extend_X e i (by intro n; simp [e]; omega))).eq_of_src _ _
-
-end Extend
-
-section Single
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [EnoughInjectives A]
   [HasDerivedCategory.{wD} A]
   {B : Type uB} [Category.{vB} B] [Abelian B] [HasDerivedCategory.{wE} B]
 
-/-- For an object `M` placed in degree `0` of the unbounded derived category, the degree-`n`
-cohomology of a right derived functor of `F` is the classical right derived functor `R^n F (M)`.
-Here `hres` is the existence of K-injective resolutions. -/
+/-- The isomorphism `H^n(RF(M)) ≅ R^n F(M)`, for an object `M` of `A` in degree `0`. -/
 def homologyTotalRightDerivedSingleIso (F : A ⥤ B) [F.Additive]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -136,14 +83,13 @@ def homologyTotalRightDerivedSingleIso (F : A ⥤ B) [F.Additive]
   exact (DerivedCategory.homologyFunctor B (n : ℤ)).mapIso e' ≪≫
     (DerivedCategory.homologyFunctorFactors B (n : ℤ)).app _ ≪≫
     (HomologicalComplex.homologyFunctor B (ComplexShape.up ℤ) (n : ℤ)).mapIso
-      (mapHomologicalComplexExtendNatIso F I.cocomplex) ≪≫
+      (DCAG.DerivedIndexing.mapExtendIsoSymm F ComplexShape.embeddingUpNat I.cocomplex) ≪≫
     ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj I.cocomplex).extendHomologyIso
       ComplexShape.embeddingUpNat (by rfl) ≪≫
     (I.isoRightDerivedObj F n).symm
 
-/-- For an object `M` placed in degree `a` of the unbounded derived category, the degree-`m`
-cohomology of a right derived functor of `F` is the classical right derived functor `R^n F (M)`,
-where `n = m - a`. -/
+/-- The isomorphism `H^m(RF(M[-a])) ≅ R^n F(M)`, for an object `M` of `A` in degree `a` and
+`n = m - a`. -/
 def homologyTotalRightDerivedSingleShiftIso (F : A ⥤ B) [F.Additive]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -159,14 +105,13 @@ def homologyTotalRightDerivedSingleShiftIso (F : A ⥤ B) [F.Additive]
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ)) ℤ
   let e : (DerivedCategory.singleFunctor A a).obj M ≅
       ((DerivedCategory.singleFunctor A 0).obj M)⟦-a⟧ :=
-    ((DerivedCategory.singleFunctors A).shiftIso (-a) a 0 (by omega)).symm.app M
+    ((DerivedCategory.singleFunctors A).shiftIso (-a) a 0 (by lia)).symm.app M
   exact (DerivedCategory.homologyFunctor B m).mapIso
       (RF.mapIso e ≪≫ (RF.commShiftIso (-a)).app _) ≪≫
-    ((DerivedCategory.homologyFunctor B 0).shiftIso (-a) m (n : ℤ) (by omega)).app _ ≪≫
+    ((DerivedCategory.homologyFunctor B 0).shiftIso (-a) m (n : ℤ) (by lia)).app _ ≪≫
     homologyTotalRightDerivedSingleIso F RF α hres M n
 
-/-- If the higher classical right derived functors of `F` vanish on `M`, then a right derived
-functor of `F` applied to `M` placed in degree `a` has no cohomology above degree `a`. -/
+/-- If `R^p F(M) = 0` for all `p > 0`, then `H^m(RF(M[-a])) = 0` for `m > a`. -/
 lemma isZero_homologyTotalRightDerived_single_of_rightDerived_isZero (F : A ⥤ B) [F.Additive]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -177,12 +122,11 @@ lemma isZero_homologyTotalRightDerived_single_of_rightDerived_isZero (F : A ⥤ 
     (M : A) (hM : ∀ p : ℕ, 0 < p → IsZero ((F.rightDerived p).obj M))
     (a m : ℤ) (ham : a < m) :
     IsZero ((DerivedCategory.homologyFunctor B m).obj
-      (RF.obj ((DerivedCategory.singleFunctor A a).obj M))) := by
-  exact IsZero.of_iso (hM (m - a).toNat (by omega))
-    (homologyTotalRightDerivedSingleShiftIso F RF α hres M a m (m - a).toNat (by omega))
+      (RF.obj ((DerivedCategory.singleFunctor A a).obj M))) :=
+  IsZero.of_iso (hM (m - a).toNat (by lia))
+    (homologyTotalRightDerivedSingleShiftIso F RF α hres M a m (m - a).toNat (by lia))
 
-/-- For a left exact `F`, a right derived functor of `F` applied to `M` placed in degree `a` has
-degree-`a` cohomology `F (M)`. -/
+/-- The isomorphism `H^a(RF(M[-a])) ≅ F(M)`, for a left exact functor `F`. -/
 def homologyTotalRightDerivedSingleSelfIso (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
     (RF : DerivedCategory A ⥤ DerivedCategory B)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -193,10 +137,8 @@ def homologyTotalRightDerivedSingleSelfIso (F : A ⥤ B) [F.Additive] [Preserves
     (M : A) (a : ℤ) :
     (DerivedCategory.homologyFunctor B a).obj
         (RF.obj ((DerivedCategory.singleFunctor A a).obj M)) ≅ F.obj M :=
-  homologyTotalRightDerivedSingleShiftIso F RF α hres M a a 0 (by omega) ≪≫
+  homologyTotalRightDerivedSingleShiftIso F RF α hres M a a 0 (by lia) ≪≫
     F.rightDerivedZeroIsoSelf.app M
-
-end Single
 
 end DCAG.DerivedFunctor
 

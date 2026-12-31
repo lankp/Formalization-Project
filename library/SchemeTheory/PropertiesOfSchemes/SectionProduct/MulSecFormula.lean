@@ -2,123 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/SectionProduct/MulSecFormula.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 public import Preliminaries.SheavesOfModules.SectionTensorFormula.Scheme
-public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MonoidalUnitBridge
 public import Preliminaries.SheavesOfModules.TensorSheafSpellingIso.Basic
-public import Preliminaries.SheavesOfModules.PicardGroup.Scheme
+public import SchemeTheory.PropertiesOfSchemes.AmplePullback.TensorPowerTensor
+public import SchemeTheory.PropertiesOfSchemes.SectionProduct.MonoidalUnitBridge
+public import SchemeTheory.PropertiesOfSchemes.TensorSectionNonvanishing.Basic
 
 /-!
-# A section-level formula for multiplication by a global section
-
-For `F` and `G` two `𝒪_X`-modules on a scheme and `f : 𝟙_ X.Modules ⟶ G` a global section of `G`,
-`DCAG.TensorSectionNonvanishing.mulSec F f m` is the product of a section `m` of `F` over an
-open `U` with that global section, built by whiskering `f` by `F` and reading the right unitor; and
-open AlgebraicGeometry.Scheme (ringCatIsSheaf)
-`DCAG.SectionTensorFormula.tensorSection F G m n` is the image of the elementary tensor
-`m ⊗ₜ n` under `DCAG.SectionTensorFormula.toTensorSection`. **The two were not related.** This
-file relates them:
-
-  `mulSec F f m = tensorSection F G m (f|_U)`.
-
-The "What is not done" of
-`library/SchemeTheory/PropertiesOfSchemes/TensorSectionNonvanishing/Basic.lean`
-names exactly the two missing inputs — *"naturality of `toTensorSection` in its second variable,
-and the formula for it against the right unitor at `G = 𝟙_ X.Modules`"* — and the "Why this does
-not need a formula for the monoidal comparison" of
-`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/BijStalk.lean` records the same two. Both
-are
-proved here, at the generality of an arbitrary ringed site, and then composed on a scheme.
+# Multiplication by a global section as a product of sections
 
 ## Main definitions
 
-* `DCAG.SectionProduct.monoidalUnitSection`: the canonical section of `𝟙_ X.Modules` over an
-  open, the image of `1` under the sheafification unit.
+* `DCAG.SectionProduct.monoidalUnitSection`: the section `1` of the monoidal unit over an open.
 
 ## Main results
 
-* `DCAG.SectionTensorFormula.toTensorSection_comp_whiskerLeft_val`: **naturality of the
-  comparison in its second variable.** For `g : G ⟶ H`,
-  `toTensorSection 𝒪 h𝒪 F G ≫ (F ◁ g).val = (F.val ◁ g.val) ≫ toTensorSection 𝒪 h𝒪 F H`.
-* `DCAG.SectionTensorFormula.toTensorSection_unit_comp_rightUnitor_val`: **the value against
-  the right unitor.** Composing the comparison at `G = 𝟙_` with the sheaf right unitor, after
-  tensoring on the left with the sheafification unit of the presheaf unit, is the *presheaf* right
-  unitor.
-* `DCAG.SectionTensorFormula.toTensorSection_whiskerLeft_toSheafify`: the comparison against a
-  sheafified second variable, which is what the unitor statement is the `𝟙_` case of.
-* `DCAG.SectionTensorFormula.rightUnitor_inv_val_eq` and
-  `DCAG.SectionTensorFormula.mulRight_val_eq`: **the section-level formula for the twisted
-  multiplication map** as an equality of morphisms of presheaves of modules.
-* `DCAG.SectionProduct.mulSec_eq_tensorSection` and
-  `DCAG.SectionProduct.mulSec_eq_tensorSection_globalSection`: **the identification**, with the
-  second factor written first as the value of `f` on the unit section over `U` and then as the
-  restriction to `U` of the global section of `f`.
+* `DCAG.SectionTensorFormula.toTensorSection_comp_whiskerLeft_val`: the morphism
+  `F.val ⊗ G.val ⟶ (F ⊗ G).val` is natural in `G`.
+* `DCAG.SectionTensorFormula.toTensorSection_unit_comp_rightUnitor_val`: its composite with the
+  right unitor of sheaves, for the monoidal unit, is the right unitor of presheaves.
+* `DCAG.SectionTensorFormula.mulRight_val_eq`: a formula for the morphism of presheaves of
+  multiplication by a global section.
+* `DCAG.SectionProduct.mulSec_eq_tensorSection`: multiplication of a section of `F` by a global
+  section `f` of `G` is its product with the restriction of `f`.
 
 ## Implementation notes
 
-**The sheafified tensor product is taken in the `sheafify` spelling.** The native sheaf tensor
-`DCAG.SheafOfModules.Tensor.sheafTensor` seals its sheafification, so it is not definitionally
-`(sheafify 𝒪 h𝒪).obj (F.val ⊗ G.val)`; the comparison with `F ⊗ G` used throughout is therefore
-`DCAG.SectionTensorFormula.sheafifyIsoTensorObj`, whose source is the latter, and the native
-sheaf tensor does not occur.
-
-**Why the proofs are terms and not rewrites.** Two spellings of one object occur unavoidably:
-`(structureSheaf 𝒪 h𝒪).obj` versus
-`structureRingPresheaf 𝒪` — `DCAG.SheafOfModules.TensorSheafification.toSheafify` is declared at
-the second — and `𝟙_ (SheafOfModules _)` versus `(sheafify 𝒪 h𝒪).obj (𝟙_ (PresheafOfModules _))`.
-Each pair is definitionally equal at default transparency and none is equal at the *reducible*
-transparency at which `rw`, `simp only` and `conv` check their motives; for instance `rw
-[Category.assoc]` against a goal that plainly contains `(f ≫ g) ≫ h` reports "Did not find an
-occurrence of the pattern", with the explanation that the argument `P` "has type
-`PresheafOfModules (structureSheaf 𝒪 h𝒪).obj` but is expected to have type
-`PresheafOfModules (structureRingPresheaf 𝒪)`". So every step below is an `exact` of a declaration
-whose own type fixes the spelling, chained with `Eq.trans`, `CategoryTheory.whisker_eq` and
-`CategoryTheory.eq_whisker`. This is the technique of
-`library/SchemeTheory/PropertiesOfSchemes/SectionProduct/MonoidalUnitBridge.lean`.
-
-**Re-bracketing is free.** Composition of morphisms of presheaves of modules, of sheaves of
-modules, and `SheafOfModules.Hom.val` of a composite are all equal by `rfl` here, so
-the chains below never need an associativity step, and a `calc` whose two sides differ only in
-bracketing is discharged by the next lemma in line.
-
-**The counit is taken in the `DCAG.SheafOfModules.sheafifyValIso` spelling.** The counit of
-sheafification at a sheaf of modules is `(DCAG.SheafInternalHom.sheafifyCounitIso 𝒪 h𝒪).app F`,
-whose source is written through the composite functor
-`SheafOfModules.forget ⋙ PresheafOfModules.restrictScalars (𝟙 _)`, and it is the same morphism as
-`(DCAG.SheafOfModules.sheafifyValIso 𝒪 h𝒪 F).hom`, whose type writes that source as
-`(sheafify 𝒪 h𝒪).obj F.val` instead. The second is the spelling used below, because it is what
-makes `sheafifyIsoTensorObj_hom_eq` a single-spelling statement and hence `rfl`.
-
-**The monoidal unit of the sheaves is the sheafification of the presheaf unit by `rfl`**, the
-monoidal structure being a localization with `ε = Iso.refl`; and for the same reason
-`Functor.OplaxMonoidal.η (sheafify 𝒪 h𝒪)` is the identity by `rfl`. Those two facts are what let
-`Functor.OplaxMonoidal.right_unitality_hom` be used at `𝟙_`, in `δ_comp_rightUnitor_hom`.
-
-## References
-
-* [Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA)
-* [Stacks Project, Tag 01CY](https://stacks.math.columbia.edu/tag/01CY)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
-
-## What is not done
-
-No `@[stacks]` attribute is attached: this is infrastructure, and nothing here is an assertion of
-a tagged statement. The comparison is still not claimed to be injective or surjective over any
-particular open — `mulSec_eq_tensorSection` identifies two maps, it does not say that either is onto
-`Γ(F ⊗ G, U)`.
-
-**Multiplication by a *local* trivialising section is not shown to be surjective on sections over
-a fixed open**, and that — not either of the two facts proved here — is what generalising
-`DCAG.Tag0C6KZeroSchemeAnnihilation.ker_annihilates` to a non-invertible source needs. The
-missing statement is `(F ⊗ G)|_U ≅ F|_U ⊗ G|_U`, recorded as unproved and "not cheap" in the "What
-is not done" of `library/Preliminaries/SheavesOfModules/SectionTensorFormula/Scheme.lean`,
-equivalently
-the monoidal structure on `SheafOfModules.overFunctor` recorded in
-`library/SchemeTheory/ConstructionsOfSchemes/TwistTensor/Basic.lean`.
+`rw` does not identify the two forms of the sheafified tensor product and of the counit of
+sheafification; the proofs are therefore terms.
 -/
 
 @[expose] public noncomputable section
@@ -143,31 +59,25 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
 
-/-! ### The counit of sheafification -/
-
 /-- The counit of sheafification is natural. -/
 theorem sheafifyCounit_naturality {G H : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)} (g : G ⟶ H) :
     (sheafify 𝒪 h𝒪).map g.val ≫ (sheafifyValIso 𝒪 h𝒪 H).hom = (sheafifyValIso 𝒪 h𝒪 G).hom ≫ g :=
   (DCAG.SheafInternalHom.sheafifyCounitIso 𝒪 h𝒪).hom.naturality g
 
-/-- **The right triangle identity**: the sheafification unit at the underlying presheaf of a
-sheaf, followed by the counit, is the identity. -/
+/-- The unit of sheafification at a sheaf, followed by the counit, is the identity. -/
 theorem toSheafify_comp_sheafifyCounit_val (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) :
     toSheafify 𝒪 h𝒪 F.val ≫ (sheafifyValIso 𝒪 h𝒪 F).hom.val = 𝟙 F.val :=
   (sheafifyAdjunction 𝒪 h𝒪).right_triangle_components F
 
-/-- **The left triangle identity**: the sheafification of the unit at a presheaf, followed by the
-counit at its sheafification, is the identity. -/
+/-- The sheafification of the unit at a presheaf, followed by the counit, is the identity. -/
 theorem map_toSheafify_comp_sheafifyCounit
     (P : PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj) :
     (sheafify 𝒪 h𝒪).map (toSheafify 𝒪 h𝒪 P) ≫
         (sheafifyValIso 𝒪 h𝒪 ((sheafify 𝒪 h𝒪).obj P)).hom = 𝟙 ((sheafify 𝒪 h𝒪).obj P) :=
   (sheafifyAdjunction 𝒪 h𝒪).left_triangle_components P
 
-/-- **The inverse tensorator of sheafification against the right unitor.** This is Mathlib's
-`Functor.OplaxMonoidal.right_unitality_hom` at `sheafify 𝒪 h𝒪`, with the whiskered
-`Functor.OplaxMonoidal.η` deleted: the monoidal structure on sheaves of modules is a localization
-with `ε = Iso.refl`, so that `η` is the identity. -/
+/-- The morphism `(P ⊗ 𝟙_)^# ⟶ P^# ⊗ 𝟙_` of the monoidal structure of sheafification, followed by
+the right unitor, is the sheafification of the right unitor. -/
 theorem δ_comp_rightUnitor_hom (P : PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj) :
     Functor.OplaxMonoidal.δ (sheafify 𝒪 h𝒪) P
           (𝟙_ (PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj)) ≫
@@ -191,9 +101,7 @@ theorem δ_comp_rightUnitor_hom (P : PresheafOfModules.{w} (structureSheaf 𝒪 
     _ = (sheafify 𝒪 h𝒪).map (ρ_ P).hom :=
         Functor.OplaxMonoidal.right_unitality_hom (sheafify 𝒪 h𝒪) P
 
-/-! ### Naturality in the second variable -/
-
-/-- The sheafification unit is natural, on underlying presheaves. -/
+/-- The unit of sheafification is natural. -/
 private theorem toSheafify_comp_map_val {P Q : PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj}
     (g : P ⟶ Q) :
     toSheafify 𝒪 h𝒪 P ≫ ((sheafify 𝒪 h𝒪).map g).val = g ≫ toSheafify 𝒪 h𝒪 Q :=
@@ -204,10 +112,7 @@ section Right
 variable (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
   {G H : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)}
 
-/-- **Naturality of `sheafifyIsoTensorObj` in its second variable**, which is the sheaf-level
-half of the naturality of the comparison on sections. It is the naturality of the tensorator
-together with the naturality of the counit; no coherence of the localized monoidal structure is
-used. -/
+/-- The isomorphism `sheafifyIsoTensorObj` is natural in its second variable. -/
 theorem sheafifyIsoTensorObj_hom_whiskerLeft (g : G ⟶ H) :
     (sheafifyIsoTensorObj 𝒪 h𝒪 F G).hom ≫ F ◁ g =
       (sheafify 𝒪 h𝒪).map (F.val ◁ g.val) ≫
@@ -235,7 +140,7 @@ theorem sheafifyIsoTensorObj_hom_whiskerLeft (g : G ⟶ H) :
           Functor.OplaxMonoidal.δ (sheafify 𝒪 h𝒪) F.val H.val ≫
             ((sheafifyValIso 𝒪 h𝒪 F).hom ⊗ₘ (sheafifyValIso 𝒪 h𝒪 H).hom) := Category.assoc _ _ _
 
-/-- **Naturality of the section comparison in its second variable.** -/
+/-- The morphism `F.val ⊗ G.val ⟶ (F ⊗ G).val` is natural in `G`. -/
 theorem toTensorSection_comp_whiskerLeft_val (g : G ⟶ H) :
     toTensorSection 𝒪 h𝒪 F G ≫ (F ◁ g).val =
       (F.val ◁ g.val) ≫ toTensorSection 𝒪 h𝒪 F H :=
@@ -249,15 +154,13 @@ theorem toTensorSection_comp_whiskerLeft_val (g : G ⟶ H) :
 
 end Right
 
-/-! ### The second variable a sheafification -/
-
 section Sheafify
 
 variable (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
   (P : PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj)
 
-/-- **`sheafifyIsoTensorObj` against a sheafified second variable.** The left triangle
-identity collapses the second counit, leaving a whiskering. -/
+/-- The isomorphism `sheafifyIsoTensorObj` for a sheafification `P^#`, after the unit of `P`, is the
+tensorator of sheafification followed by the counit of `F`. -/
 theorem map_whiskerLeft_toSheafify_comp_sheafifyIsoTensorObj_hom :
     (sheafify 𝒪 h𝒪).map (F.val ◁ toSheafify 𝒪 h𝒪 P) ≫
         (sheafifyIsoTensorObj 𝒪 h𝒪 F ((sheafify 𝒪 h𝒪).obj P)).hom =
@@ -290,7 +193,8 @@ theorem map_whiskerLeft_toSheafify_comp_sheafifyIsoTensorObj_hom :
           ((sheafifyValIso 𝒪 h𝒪 F).hom ▷ (sheafify 𝒪 h𝒪).obj P) :=
         whisker_eq (Functor.OplaxMonoidal.δ (sheafify 𝒪 h𝒪) F.val P) hmid
 
-/-- **The section comparison against a sheafified second variable.** -/
+/-- The morphism `F.val ⊗ (P^#).val ⟶ (F ⊗ P^#).val`, after the unit of `P`, is the unit of
+`F.val ⊗ P` followed by the tensorator of sheafification and the counit of `F`. -/
 theorem toTensorSection_whiskerLeft_toSheafify :
     (F.val ◁ toSheafify 𝒪 h𝒪 P) ≫ toTensorSection 𝒪 h𝒪 F ((sheafify 𝒪 h𝒪).obj P) =
       toSheafify 𝒪 h𝒪 (F.val ⊗ P) ≫
@@ -309,14 +213,12 @@ theorem toTensorSection_whiskerLeft_toSheafify :
 
 end Sheafify
 
-/-! ### The value against the right unitor -/
-
 section Unit
 
 variable (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
 
-/-- The sheaf-level half of the value against the right unitor: naturality of the right unitor
-moves the counit past it, and `δ_comp_rightUnitor_hom` finishes. -/
+/-- The tensorator of sheafification at the monoidal unit, followed by the counit of `F` and the
+right unitor, is the sheafification of the right unitor followed by the counit. -/
 theorem δ_comp_whiskerRight_counit_comp_rightUnitor :
     (Functor.OplaxMonoidal.δ (sheafify 𝒪 h𝒪) F.val
           (𝟙_ (PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj)) ≫
@@ -343,7 +245,8 @@ theorem δ_comp_whiskerRight_counit_comp_rightUnitor :
     _ = (sheafify 𝒪 h𝒪).map (ρ_ F.val).hom ≫ (sheafifyValIso 𝒪 h𝒪 F).hom :=
         eq_whisker (δ_comp_rightUnitor_hom 𝒪 h𝒪 F.val) ((sheafifyValIso 𝒪 h𝒪 F).hom)
 
-/-- **The value of the section comparison against the right unitor.** -/
+/-- The morphism `F.val ⊗ (𝟙_).val ⟶ (F ⊗ 𝟙_).val`, after the unit of sheafification and followed by
+the right unitor of sheaves, is the right unitor of presheaves. -/
 theorem toTensorSection_unit_comp_rightUnitor_val :
     (F.val ◁ toSheafify 𝒪 h𝒪 (𝟙_ (PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj))) ≫
         toTensorSection 𝒪 h𝒪 F (𝟙_ (SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))) ≫
@@ -361,13 +264,12 @@ theorem toTensorSection_unit_comp_rightUnitor_val :
 
 end Unit
 
-/-! ### Multiplication by a global section, on underlying presheaves -/
-
 section MulRight
 
 variable (F : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪))
 
-/-- **The inverse right unitor of `SheafOfModules` on underlying presheaves.** -/
+/-- The inverse right unitor of a sheaf is that of its presheaf, followed by the unit of
+sheafification and `toTensorSection`. -/
 theorem rightUnitor_inv_val_eq :
     (ρ_ F).inv.val =
       (ρ_ F.val).inv ≫
@@ -385,10 +287,8 @@ theorem rightUnitor_inv_val_eq :
   (((Category.comp_id _).symm.trans (whisker_eq _ hinv.symm)).trans
     ((eq_whisker h1 (ρ_ F).inv.val).trans (Category.id_comp (ρ_ F).inv.val))).symm
 
-/-- **The section-level formula for the twisted multiplication map.** Multiplication by a
-morphism `f` out of the monoidal unit is, on underlying presheaves, the inverse presheaf right
-unitor followed by tensoring on the left with `f` read through the sheafification unit, followed
-by the section comparison. -/
+/-- Multiplication by a morphism `f` from the monoidal unit is, on presheaves, the inverse right
+unitor, followed by the tensor product with `f` and `toTensorSection`. -/
 theorem mulRight_val_eq {G : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)}
     (f : 𝟙_ (SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)) ⟶ G) :
     ((ρ_ F).inv ≫ F ◁ f).val =
@@ -415,8 +315,6 @@ end MulRight
 
 end DCAG.SectionTensorFormula
 
-/-! ### The formula on sections, over a scheme -/
-
 namespace DCAG.SectionProduct
 
 open DCAG.SectionTensorFormula
@@ -431,23 +329,14 @@ attribute [local instance] DCAG.SheafOfModules.monoidalCategoryPresheafOfModules
 
 variable {X : Scheme.{u}}
 
-/-- **The canonical section of the monoidal unit over an open.** The monoidal unit of `X.Modules`
-is the sheafification of the presheaf unit, whose sections over `U` are `Γ(X, U)`; this is the
-image of `1` under the sheafification unit. -/
+/-- The section `1` of the monoidal unit over an open. -/
 def monoidalUnitSection (X : Scheme.{u}) (U : X.Opens) : Γ(𝟙_ X.Modules, U) :=
   (toSheafify X.presheaf (Scheme.ringCatIsSheaf X)
     (𝟙_ (PresheafOfModules.{u}
       (structureSheaf X.presheaf (Scheme.ringCatIsSheaf X)).obj))).app (op U) (1 : Γ(X, U))
 
-/-- **The product of a section with a global section is the sectionwise tensor product.**
-`DCAG.TensorSectionNonvanishing.mulSec F f m` — the section of `F ⊗ G` obtained by multiplying
-a section `m` of `F` over `U` by a global section `f` of `G` — is
-`DCAG.SectionTensorFormula.tensorSection` of `m` with the section of `G` over `U` carried by
-`f`. This is the identification the "What is not done" of
-`library/SchemeTheory/PropertiesOfSchemes/TensorSectionNonvanishing/Basic.lean` records as missing,
-and the
-two inputs it names are `DCAG.SectionTensorFormula.toTensorSection_comp_whiskerLeft_val` and
-`DCAG.SectionTensorFormula.toTensorSection_unit_comp_rightUnitor_val`. -/
+/-- The product of a section `m` of `F` over `U` with a global section `f` of `G` is the product of
+`m` and the section of `G` over `U` given by `f`. -/
 theorem mulSec_eq_tensorSection (F G : X.Modules) (f : 𝟙_ X.Modules ⟶ G) {U : X.Opens}
     (m : Γ(F, U)) :
     DCAG.TensorSectionNonvanishing.mulSec F f m =
@@ -459,13 +348,13 @@ theorem mulSec_eq_tensorSection (F G : X.Modules) (f : 𝟙_ X.Modules ⟶ G) {U
             (structureSheaf X.presheaf (Scheme.ringCatIsSheaf X)).obj)) ≫ f.val)).app (op U)
           ((ρ_ ((forgetFun X).obj F)).inv.app (op U) m)) :=
     congrArg
-      (fun α : (forgetFun X).obj F ⟶ (forgetFun X).obj (F ⊗ G) => α.app (op U) m)
+      (fun α : (forgetFun X).obj F ⟶ (forgetFun X).obj (F ⊗ G) ↦ α.app (op U) m)
       (mulRight_val_eq X.presheaf (Scheme.ringCatIsSheaf X) F f)
   have hrho : (ρ_ ((forgetFun X).obj F)).inv.app (op U) m =
       (m ⊗ₜ[Γ(X, U)] (1 : Γ(X, U)) : TensorProduct Γ(X, U) Γ(F, U) Γ(X, U)) :=
     ModuleCat.MonoidalCategory.rightUnitor_inv_apply (R := Γ(X, U)) m
   hval.trans (congrArg
-    (fun t : TensorProduct Γ(X, U) Γ(F, U) Γ(X, U) =>
+    (fun t : TensorProduct Γ(X, U) Γ(F, U) Γ(X, U) ↦
       (toTensorSection X.presheaf (Scheme.ringCatIsSheaf X) F G).app (op U)
         (((forgetFun X).obj F ◁ (toSheafify X.presheaf (Scheme.ringCatIsSheaf X)
           (𝟙_ (PresheafOfModules.{u}
@@ -473,5 +362,3 @@ theorem mulSec_eq_tensorSection (F G : X.Modules) (f : 𝟙_ X.Modules ⟶ G) {U
     hrho)
 
 end DCAG.SectionProduct
-
-end

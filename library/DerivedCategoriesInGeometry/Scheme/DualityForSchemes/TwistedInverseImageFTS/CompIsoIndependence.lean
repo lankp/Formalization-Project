@@ -1,12 +1,15 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImageFTS/CompIsoIndependence.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImageFTS.PseudoFunctor
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekPullbackComparisonComp
 
 /-!
 # Independence of the composition isomorphism of upper shriek functors
@@ -14,8 +17,7 @@ public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInvers
 For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of `FTS_S` over a Noetherian base, the isomorphism
 `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` of [Stacks, Tag 0ATX] can be computed through any
 compactification `R ⊇ Q ⊇ X` of `X` over any compactification `Ȳ` of `g`, and changing the
-compactifications of `f`, `g` and `f ≫ g` conjugates it by the isomorphisms of
-[Stacks, Tag 0AA0].
+compactifications of `f`, `g` and `f ≫ g` conjugates it by the isomorphisms of [Stacks, Tag 0AA0].
 
 ## Main results
 
@@ -27,16 +29,14 @@ compactifications of `f`, `g` and `f ≫ g` conjugates it by the isomorphisms of
 
 ## References
 
-* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
+* [Stacks Project, Tag 0A9P](https://stacks.math.columbia.edu/tag/0A9P)
 * [Stacks Project, Tag 0AA0](https://stacks.math.columbia.edu/tag/0AA0)
+* [Stacks Project, Tag 0ATX](https://stacks.math.columbia.edu/tag/0ATX)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
-attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
-
 @[expose] public noncomputable section
+
+attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 
@@ -105,8 +105,8 @@ private lemma upperShriekPlusIso_trans_of_span (W c₁ c₂ c₃ : Compactificat
     upperShriekPlusIso_eq_of_span f W c₁ c₃ u₁ u₃ hu₁ hu₃ sq₁ sq₃]
   simp
 
-/-- **Transitivity of the isomorphisms of [Stacks, Tag 0AA0]**: `f^!_{c₁} ≅ f^!_{c₂} ≅ f^!_{c₃}`
-is `f^!_{c₁} ≅ f^!_{c₃}`. -/
+/-- Transitivity of the isomorphisms of [Stacks, Tag 0AA0]: `f^!_{c₁} ≅ f^!_{c₂} ≅ f^!_{c₃}` is
+`f^!_{c₁} ≅ f^!_{c₃}`. -/
 theorem upperShriekPlusIso_trans (c₁ c₂ c₃ : CompactificationOf (Over.mk f.left)) :
     DominatingCompactification.upperShriekPlusIso f c₁ c₂ ≪≫
         DominatingCompactification.upperShriekPlusIso f c₂ c₃ =
@@ -230,9 +230,9 @@ theorem dominate_u_r : (dominateGraph N₁ N₂ sqψ).toImage ≫ dominateFst N�
     f.left ≫ cg₁.immersion :=
   (GraphClosure.toImage_closureFst_assoc _ _ _ _ _ _ _).trans N₁.u_r
 
-/-- **A nested compactification dominating two others**: for nested compactifications `R₁`
-over `Ȳ₁` and `R₂` over `Ȳ₂` and a morphism `ψ : Ȳ₁ ⟶ Ȳ₂` of compactifications of `Y`, the
-closure of `X` in `R₁ ×_{Ȳ₂} R₂`, as a nested compactification over `Ȳ₁`. -/
+/-- A nested compactification dominating two others: for nested compactifications `R₁` over `Ȳ₁` and
+`R₂` over `Ȳ₂` and a morphism `ψ : Ȳ₁ ⟶ Ȳ₂` of compactifications of `Y`, the closure of `X` in
+`R₁ ×_{Ȳ₂} R₂`, as a nested compactification over `Ȳ₁`. -/
 noncomputable def dominate : NestedCompactification f g cg₁ where
   R := (dominateGraph N₁ N₂ sqψ).image
   r := dominateFst N₁ N₂ sqψ ≫ N₁.r
@@ -307,8 +307,8 @@ comparison of the nested compactification `P ⊇ Q ⊇ X`. -/
 theorem upperShriekCompHom_app_eq_compHom (K : quasiCoherentDerivedCategory Z.left) :
     (CompCompactification.upperShriekCompHom f g cg cfg).app K =
       (ofCompCompactification f g cg cfg).compHom.app K := by
-  rw [CompCompactification.upperShriekCompHom_app_eq, compHom_app]
-  rfl
+  exact (CompCompactification.upperShriekCompHom_app_eq f g cg cfg K).trans
+    ((ofCompCompactification f g cg cfg).compHom_app K).symm
 
 end OfComp
 
@@ -330,10 +330,8 @@ theorem isIso_compHom_app (K : quasiCoherentDerivedCategory Z.left)
     unfold openBaseChange; assumption
   infer_instance
 
-/-- **The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` at a nested
-compactification** (the proof of [Stacks, Tag 0ATX]): the comparison
-`DCAG.Duality.NestedCompactification.compHom` is invertible on bounded-below objects by
-[Stacks, Tag 0A9P]. -/
+/-- The composition isomorphism `(f ≫ g)^! ≅ f^! ∘ g^!` on `D⁺_QCoh` at a nested compactification.
+This is a step of [Stacks, Tag 0ATX]. -/
 noncomputable def compPlusIso :
     upperShriekPlus (f ≫ g) N.compFG ≅ upperShriekPlus g cg ⋙ upperShriekPlus f N.compF :=
   upperShriekPlusCompIsoOfNatTrans N.compHom N.isIso_compHom_app
@@ -356,7 +354,7 @@ variable [IsNoetherian S] {cg₁ cg₂ : CompactificationOf (Over.mk g.left)}
   (φ : N₁.R ⟶ N₂.R) (hφ : φ ≫ N₂.r = N₁.r ≫ ψ)
   (sqφ : IsPullback N₁.u (𝟙 X.left) φ N₂.u)
 
-/-- **Naturality of the composition isomorphism of nested compactifications** on `D⁺_QCoh`. -/
+/-- Naturality of the composition isomorphism of nested compactifications on `D⁺_QCoh`. -/
 theorem compPlusIso_naturality :
     haveI := isProper_of_comp_toBase (f ≫ g) (c₁ := N₁.compFG) (c₂ := N₂.compFG) φ
       (hφfg N₁ N₂ ψ hψ φ hφ)
@@ -371,7 +369,7 @@ theorem compPlusIso_naturality :
             (mapQ_rQ N₁ N₂ sqψ φ hφ) (isPullback_mapQ N₁ N₂ sqψ φ hφ sqφ)) ≪≫
         Functor.isoWhiskerRight (upperShriekCompactificationIso g cg₁ cg₂ ψ hψ sqψ)
           (upperShriekPlus f N₂.compF) := by
-  refine Iso.ext (NatTrans.ext (funext fun K => ObjectProperty.hom_ext _ ?_))
+  refine Iso.ext (NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_))
   exact compHom_naturality N₁ N₂ ψ hψ sqψ φ hφ sqφ (mapQ N₁ N₂ sqψ φ hφ)
     (mapQ_v N₁ N₂ sqψ φ hφ) (mapQ_rQ N₁ N₂ sqψ φ hφ) (isPullback_mapQ N₁ N₂ sqψ φ hφ sqφ) K.obj
 
@@ -399,7 +397,7 @@ theorem upperShriekCompIso_eq_compIsoVia_ofCompCompactification :
     upperShriekCompIso f g cf cg cfg =
       compIsoVia cf cg cfg (ofCompCompactification f g cg cfg) := by
   rw [compIsoVia, upperShriekPlusIso_refl, Functor.isoWhiskerRight_refl, Iso.trans_refl]
-  refine Iso.ext (NatTrans.ext (funext fun K => ObjectProperty.hom_ext _ ?_))
+  refine Iso.ext (NatTrans.ext (funext fun K ↦ ObjectProperty.hom_ext _ ?_))
   simp only [upperShriekCompIso, Iso.trans_hom, NatTrans.comp_app,
     ObjectProperty.FullSubcategory.comp_hom]
   congr 1
@@ -435,10 +433,9 @@ theorem compIsoVia_eq_of_hom {c₁ c₂ : CompactificationOf (Over.mk g.left)}
     (upperShriekCompactificationIso g c₁ c₂ ψ hψ sqψ)
     (DominatingCompactification.upperShriekPlusIso f N₂.compF cf)]
 
-/-- **The composite through a nested compactification is independent of the nested
-compactification** (the independence in [Stacks, Tag 0ATX]): any two nested compactifications,
-over any two compactifications of `g`, give the same isomorphism
-`(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}`. -/
+/-- The composite through a nested compactification is independent of the nested compactification
+(the independence in [Stacks, Tag 0ATX]): any two nested compactifications, over any two
+compactifications of `g`, give the same isomorphism `(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}`. -/
 theorem compIsoVia_eq {c₁ c₂ : CompactificationOf (Over.mk g.left)}
     (N₁ : NestedCompactification f g c₁) (N₂ : NestedCompactification f g c₂) :
     compIsoVia cf cg cfg N₁ = compIsoVia cf cg cfg N₂ := by
@@ -452,7 +449,7 @@ theorem compIsoVia_eq {c₁ c₂ : CompactificationOf (Over.mk g.left)}
   have key : ∀ {c : CompactificationOf (Over.mk g.left)} (N : NestedCompactification f g c)
       {ψ : D.space ⟶ c.space} (hψ : ψ ≫ c.toBase = D.toBase)
       (s : IsPullback D.immersion (𝟙 Y.left) ψ c.immersion),
-      compIsoVia cf cg cfg ND = compIsoVia cf cg cfg N := fun {_} N {_} hψ s =>
+      compIsoVia cf cg cfg ND = compIsoVia cf cg cfg N := fun {_} N {_} hψ s ↦
     (compIsoVia_eq_of_hom cf cg cfg (dominate ND N s) ND (Category.id_comp _)
       (IsPullback.id_vert _) (dominateFst ND N s) (dominateFst_r ND N s)
       (isPullback_dominateFst ND N s)).symm.trans
@@ -460,10 +457,10 @@ theorem compIsoVia_eq {c₁ c₂ : CompactificationOf (Over.mk g.left)}
         (dominateSnd_r ND N s) (isPullback_dominateSnd ND N s hψ))
   exact (key N₁ hfst s₁).symm.trans (key N₂ hsnd s₂)
 
-/-- **`DCAG.Duality.upperShriekCompIso` through any nested compactification**: for every
+/-- `DCAG.Duality.upperShriekCompIso` through any nested compactification: for every
 compactification `Ȳ` of `g` and every nested compactification `R ⊇ Q ⊇ X` over it,
-`(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}` is `(f ≫ g)^!_{cfg} ≅ (f ≫ g)^!_R`, the comparison of
-the nested compactification, and `f^!_Q ≅ f^!_{cf}`, `g^!_{Ȳ} ≅ g^!_{cg}`. -/
+`(f ≫ g)^!_{cfg} ≅ f^!_{cf} ∘ g^!_{cg}` is `(f ≫ g)^!_{cfg} ≅ (f ≫ g)^!_R`, the comparison of the
+nested compactification, and `f^!_Q ≅ f^!_{cf}`, `g^!_{Ȳ} ≅ g^!_{cg}`. -/
 theorem upperShriekCompIso_eq_compIsoVia {c : CompactificationOf (Over.mk g.left)}
     (N : NestedCompactification f g c) :
     upperShriekCompIso f g cf cg cfg = compIsoVia cf cg cfg N :=
@@ -494,5 +491,3 @@ theorem upperShriekCompIso_eq_conj (cf' : CompactificationOf (Over.mk f.left))
 end Independence
 
 end DCAG.Duality.NestedCompactification
-
-end

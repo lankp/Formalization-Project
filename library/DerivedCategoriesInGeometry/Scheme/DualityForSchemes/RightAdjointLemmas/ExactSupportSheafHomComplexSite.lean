@@ -8,6 +8,7 @@ module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerivedHomPushforward
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportPushforwardInternalHom
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportSheafHomComplex
 
 /-!
 # Derived internal Hom out of a derived pushforward
@@ -55,8 +56,7 @@ noncomputable def pushforwardSheafHomComplexIsoSite
           ((S.siteSheafHomExactSupport.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).obj ≅
       (RingedSite.sheafHomComplex S.ambientSite
         ((S.siteModulePushforward.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) I).obj :=
-  pushforwardSheafHomComplexIso S.pushforwardInternalHom
-    (DCAG.SheafOfModules.sheafHomComplexComparison S.X.sheaf) N I
+  S.pushforwardSheafHomComplexIso N I
 
 end RingedSpaceModuleAdjunction.ClosedQuotientMorphismOfRingedSpaces
 

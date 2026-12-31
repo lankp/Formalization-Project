@@ -55,8 +55,6 @@ open DerivedCategoryB (derivedCategoryB derivedCategoryBBounded IsBounded)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] isGrothendieckAbelian_modules hasExactColimitsOfShape_nat_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -132,7 +130,7 @@ theorem isHomotopyColimitWith_pull (j : U ⟶ X)
       DerivedCategory (Space.Modules.{u, u} B S hS U.1 U.2) := pull j
     IsHomotopyColimitWith (F ⋙ P) (P.obj E) fun s ↦ P.map (c s) := by
   intro P
-  let : P.CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS j
+  let : P.CommShift ℤ := instCommShiftSmallEtaleDerivedModulePullback B S hS j
   have : P.IsTriangulated := isTriangulated_smallEtaleDerivedModulePullback B S hS j
   have : P.IsLeftAdjoint := (pullPushAdj j).isLeftAdjoint
   exact h.map P
@@ -150,8 +148,8 @@ $X$ is such a space."  The first sentence is Lemma 2.4 (5),
 theorem isNoetherianSpace_of_isOpenImmersion
     (hX : IsNoetherianSpace X) (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
     IsNoetherianSpace U :=
-  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS B.contains_terminal U.2 X.2 j.hom hj
-    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
+  isNoetherian_of_isOpenImmersion_of_isQuasiCompactSpace B S hS U.2 X.2 j.hom hj
+    (isQuasiCompactSpace_of_isImmersion_of_isNoetherian B S hS X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj)) hX
 
 /-- A bounded coherent complex on a Noetherian algebraic space has countably generated
@@ -193,7 +191,7 @@ theorem derivedCategoryBBounded_isCountablyGenerated_push
   have hq : Dqc U E := fun n ↦ (hE.2 n).isQuasicoherentOnSite
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (Perfectness.dbqc_iff E).1 ⟨hE.1, hq⟩
   obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj j
-    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
+    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj))
     (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) hX.1
   have hc : derivedCategoryB (isCountablyGenerated B S hS X.1 X.2) ((push j).obj E) := fun n ↦
@@ -216,7 +214,6 @@ theorem isIso_counit_app_pullPushAdj (hX : IsNoetherianSpace X)
   have : Mono j := (ObjectProperty.ι _).mono_of_mono_map this
   exact Mates.isIso_counit_app_of_mono j (isFlat_of_isEtale B S hS
     (isEtale_of_isOpenImmersion B S hS hj)) (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS
-      B.contains_terminal
       X.2 U.2 hX j.hom (isImmersion_of_isOpenImmersion B S hS hj))
         (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) M hM
 
@@ -286,7 +283,7 @@ theorem exists_isIso_of_isHomotopyColimitWith
   -- in each degree the cohomology is an increasing union of submodules, which is stationary
   have hs (n : ℤ) : ∃ s, ∀ m, s ≤ m → IsIso ((H n).map (c m)) := by
     obtain ⟨t, ⟨ht⟩, htc⟩ :=
-      DerivedCategory.exists_isColimit_homologyFunctor_of_isHomotopyColimitWith.{u} h n
+      DerivedCategory.exists_isColimit_homologyFunctor_of_isHomotopyColimitWith h n
     obtain ⟨s, hs⟩ := exists_forall_isIso_of_isColimit_of_mono ht
       (fun m ↦ (htc m).symm ▸ hF m n) hX.1 (SheafOfModules.isFiniteType_of_presheaf_isFiniteType _
         (hc n).toIsCoherentOnSite.isFiniteType)
@@ -394,7 +391,7 @@ theorem supp_push_subset_closure (hX : IsNoetherianSpace X)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) {Z : Set (Pts U)} {M : D B S hS U}
     (hM : Dqc U M) (h : supp U M ⊆ Z) : supp X ((push j).obj M) ⊆ closure (ptsMap j '' Z) :=
   (cohomologySupportedOn_iff_supp_subset X _ _).1 (push_mem_dqc_supportedOn j
-    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS B.contains_terminal X.2 U.2 hX j.hom
+    (isQuasiCompact_of_isImmersion_of_isNoetherian B S hS X.2 U.2 hX j.hom
       (isImmersion_of_isOpenImmersion B S hS hj))
         (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj)
     _ isClosed_closure M hM ((cohomologySupportedOn_iff_supp_subset U _ M).2

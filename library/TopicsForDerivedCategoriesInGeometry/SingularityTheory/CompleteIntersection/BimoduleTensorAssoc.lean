@@ -93,6 +93,11 @@ lemma tripleLeft_tmul (a : A) (b : B) : tripleLeft k A B C (a ⊗ₜ[k] b) = a �
 lemma tripleRight_apply (x : B ⊗[k] C) : tripleRight k A B C x = 1 ⊗ₜ[k] x :=
   rfl
 
+/-- The homomorphism `tripleRight` is the inclusion of the second factor of `A ⊗[k] (B ⊗[k] C)`. -/
+lemma tripleRight_eq_includeRight :
+    tripleRight k A B C = Algebra.TensorProduct.includeRight :=
+  rfl
+
 /-- The homomorphism `tripleOuter` from `A ⊗[k] C` to `A ⊗[k] B ⊗[k] C` sends `a ⊗ c` to
 `a ⊗ 1 ⊗ c`. -/
 @[simp]

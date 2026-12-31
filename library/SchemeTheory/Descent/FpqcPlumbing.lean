@@ -2,52 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FpqcPlumbing.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-import Preliminaries.Tags.EgaSgaAttribute
+public import Mathlib.AlgebraicGeometry.Morphisms.Flat
+public import Mathlib.AlgebraicGeometry.Morphisms.LocalIso
 
 /-!
-# Shared re-packagings for fpqc descent of properties of morphisms
+# Surjective flat morphisms and fpqc descent
 
-The fpqc descent of a property of morphisms of schemes is proved, in this development, from the
-criterion `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` (the fpqc case of Tag 02KP) together
-with a descent step along the morphism property `Surjective ⊓ Flat ⊓ QuasiCompact`.  Setting that
-up needs a handful of facts which Mathlib has but does not expose as instances: instance
-synthesis cannot solve for the ring-homomorphism parameter of
-`AlgebraicGeometry.HasRingHomProperty`, nor match a morphism property appearing as a factor of an
-infimum, and the stability of an infimum of morphism properties under base change and under
-composition is a lemma rather than an instance.
-
-This file collects those facts so that each fpqc descent proof can use them instead of restating
-them.  Nothing here is mathematics: every declaration is a re-packaging of a Mathlib instance or
-lemma.
+Stability properties of flat morphisms and of surjective flat morphisms, in the form used for fpqc
+descent.
 
 ## Main results
 
-* `DCAG.Descent.flat_isZariskiLocalAtSource`: flatness is Zariski local at the source.
-* `DCAG.Descent.isStableUnderBaseChange_surjective_inf_flat` and
-  `DCAG.Descent.isStableUnderComposition_surjective_inf_flat`: surjective flat morphisms are
-  stable under base change and under composition.
+* `DCAG.Descent.flat_isZariskiLocalAtSource`: flatness is Zariski local on the source.
 * `DCAG.Descent.isStableUnderBaseChange_surjective_inf_flat_inf_quasiCompact`: surjective flat
   quasi-compact morphisms are stable under base change.
-* `DCAG.Descent.isLocalIso_inf_surjective_le_surjective_inf_flat`: a surjective local
-  isomorphism is surjective and flat.  This is the hypothesis of
-  `AlgebraicGeometry.IsZariskiLocalAtTarget.descendsAlong_inf_quasiCompact`, which reduces a
-  descent step to the case of a surjective flat morphism of affine schemes.
-
-## Implementation notes
-
-These five statements were previously `private` lemmas repeated verbatim in
-`SchemeTheory.Descent.FpqcLocalAtTarget`,
-`SchemeTheory.Descent.FpqcAffine` and — for the last base-change
-stability — `SchemeTheory.Descent.ProperFpqcLocalAtTarget`.  They are public
-here so that the next fpqc descent proof does not restate them a fourth time.
-
-No Stacks tag is claimed: the contents carry no mathematical content of their own.
+* `DCAG.Descent.isLocalIso_inf_surjective_le_surjective_inf_flat`: a surjective local isomorphism is
+  flat.
 
 ## References
 
@@ -62,8 +36,7 @@ universe u
 
 namespace DCAG.Descent
 
-/-- Flat morphisms are Zariski local at the source. -/
-@[sga "4 IV 8.5.5" "special case"]
+/-- Flatness is Zariski local on the source. See also [SGA, 4 IV 8.5.5]. -/
 lemma flat_isZariskiLocalAtSource :
     IsZariskiLocalAtSource (@Flat : MorphismProperty Scheme.{u}) :=
   HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Flat)
@@ -78,8 +51,8 @@ lemma isStableUnderComposition_surjective_inf_flat :
   have := instIsMultiplicativeSchemeSurjective.{u}.toIsStableUnderComposition
   .inf
 
-/-- Surjective flat quasi-compact morphisms are stable under base change. -/
-@[ega "I 6.6.4" "(iii), special case"]
+/-- Surjective flat quasi-compact morphisms are stable under base change. See also
+[EGA, I 6.6.4]. -/
 lemma isStableUnderBaseChange_surjective_inf_flat_inf_quasiCompact :
     MorphismProperty.IsStableUnderBaseChange (C := Scheme.{u})
       (@Surjective ⊓ @Flat ⊓ @QuasiCompact) :=
@@ -96,5 +69,3 @@ lemma isLocalIso_inf_surjective_le_surjective_inf_flat :
   exact ⟨hf.2, IsLocalIso.le_of_isZariskiLocalAtSource @Flat _ _ f hf.1⟩
 
 end DCAG.Descent
-
-end

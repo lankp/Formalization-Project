@@ -2,71 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/ToposPullbackPresentationTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationData
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Presentation data transports along the inverse image of a morphism of topoi
+# Inverse images of the data of a finite presentation
 
-Let `f` be a morphism of topoi between the topoi of sheaves of sets on two sites, let `O` be a
-sheaf of rings on the target site and `F` a sheaf of `O`-modules.  Written out in sections, a
-finite presentation of `F` over an object `W` of the target site is a tuple `s : Fin n → F(W)`
-of generating sections together with a matrix `t : Fin m → Fin n → O(W)` of relations, subject
-to the three conditions of `DCAG.Sheaves.LocalGeneration.IsPresentationData`:
-
-* **(A)** every row of `t` is a relation among the `s`, that is `∑ i, t j i • s i = 0`;
-* **(B)** the `s` generate `F` locally on `W`;
-* **(C)** every relation among the `s` is locally an `O`-linear combination of the rows of `t`.
-
-This file proves that this data transports along `f⁻¹`: a point of `f⁻¹` of the sheaf of such
-data, over an object `V` of the *source* site, carries presentation data for the inverse-image
-module `f⁻¹F` over `V`, with the same `n` and the same `m`
-(`DCAG.Sheaves.PresentationTransport.isPresentationData_pullback`, and
-`pullbackPresData` for the same statement read as a map of the data sheaves of
-`Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationData`).
-
-Together with the local criterion of
-`Preliminaries.ModulesOnSites.Sheaf.ToposPullbackFinitePresentation` and a covering of
-the source site by objects over which such a point exists, this is the inverse-image half of
-Stacks 03DO (7): pullback preserves finite presentation.  The extension-of-scalars half, and
-the reduction of the clause to the inverse-image factor, are in that file; the covering of the
-source site is `DCAG.Topos.exists_cover_inverseImage_sections`.
+Let `f` be a morphism of topoi and `F` a sheaf of modules on its target.
 
 ## Main definitions
 
-* `DCAG.Sheaves.PresentationTransport.PresentationDataSheaf`: the interface used here of a
-  sheaf of presentation data — a sheaf of sets whose points carry `IsPresentationData`.
-  `presentationDataSheaf` instantiates it at the subsheaf `presDataSheaf` of `F^n × (O^n)^m`
-  of `ToposPullbackPresentationData`.
-* `DCAG.Sheaves.PresentationTransport.pullbackGen` and `pullbackRel`: the generating sections
-  and the relation tuples carried by a point of `f⁻¹` of a sheaf of presentation data.
-* `DCAG.Sheaves.PresentationTransport.ringCombination`: an `O`-linear combination of sections
-  of `O`, as a morphism of sheaves of sets, with `ringCombinationValue` on sections.
-* `DCAG.Sheaves.PresentationTransport.syzygySheaf`, `relationMap`: the sheaf of relations
-  among the generating sections, as an equalizer, and the matrix action into it.
-* `DCAG.Sheaves.PresentationTransport.inverseImageSections`: sections over a fixed object of
-  the inverse image of a sheaf of types, as a functor preserving finite limits.
-* `DCAG.Sheaves.PresentationTransport.tupleObjMk`, `pointOfFanIsLimit`: points of a preserved
-  product, and `exists_point_of_forkIsLimit` for a preserved equalizer.
+* `DCAG.Sheaves.PresentationTransport.PresentationDataSheaf`: a sheaf of sets whose sections are
+  presentations of `F` with `n` generators and `m` relations.
+* `DCAG.Sheaves.PresentationTransport.pullbackGen`,
+  `DCAG.Sheaves.PresentationTransport.pullbackRel`: the generators and the relations of the inverse
+  image of `F` of a section of its inverse image.
 
 ## Main results
 
-* `DCAG.Sheaves.PresentationTransport.isPresentationData_pullback`: the transport, and
-  `pullbackPresData` the same statement between the data sheaves.
-* `DCAG.Sheaves.PresentationTransport.map_ringCombination`: `f⁻¹` of an `O`-linear
-  combination of sections of `O` is the `f⁻¹O`-linear combination of the images.
-* `DCAG.Sheaves.PresentationTransport.relationMap_locallySurjective`: condition (C) gives
-  local surjectivity of the matrix action onto the sheaf of relations.
-
-## Implementation notes
-
-The two sites, their homs and the section universes `w` and `w'` of the two topoi are
-independent, and the only hypotheses are the four `HasSheafCompose` instances needed to speak of
-the underlying sheaves of sets.
+* `DCAG.Sheaves.PresentationTransport.locallySpans_pullbackGen`,
+  `DCAG.Sheaves.PresentationTransport.locallySpansKernel_pullback`: these generators generate the
+  inverse image of `F`, and these relations generate the relations between them.
 
 ## References
 
@@ -85,9 +45,8 @@ open DCAG.Sheaves DCAG.Sheaves.LocalGeneration
 
 universe v u v' u' w w'
 
-/-- Binary products of sheaves of sets, supplied directly (the term instance search finds
-upstream): here the search for them wanders into limits of presheaves of rings and times
-out. -/
+/-- Binary products of sheaves of sets, supplied directly (the term instance search finds upstream):
+here the search for them wanders into limits of presheaves of rings and times out. -/
 local instance (priority := high) hasBinaryProduct_sheaf_type {C : Type u} [Category.{v} C]
     {J : GrothendieckTopology C} (X Y : Sheaf J (Type w)) :
     HasBinaryProduct X Y :=
@@ -162,8 +121,7 @@ lemma ringCombination_hom_app (R : Sheaf J RingCat.{w}) {T : Sheaf J (Type w)} {
         (fun j => ringSection R ((t j).hom.app U x)) :=
   rfl
 
-/-- `ringCombination_hom_app`, with the left-hand side in the `ringSection` spelling of the
-sections of `O`. -/
+/-- The value of `ringCombination` at a point, as a section of `O`. -/
 @[simp]
 lemma ringSection_ringCombination_hom_app (R : Sheaf J RingCat.{w}) {T : Sheaf J (Type w)}
     {m : ℕ} (c t : Fin m → (T ⟶ Sheaf.ringSheaf R)) (U : Cᵒᵖ) (x : T.obj.obj U) :
@@ -316,8 +274,7 @@ variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   (F : Sheaf K (Type w') ⥤ Type t) [PreservesFiniteLimits F] {A : Sheaf K (Type w')} {r : ℕ}
 
 /-- The point of the image of a tuple sheaf with prescribed coordinates, for a functor to types
-which preserves finite limits.  `tupleSheaf A r` is an `r`-fold product, so this is the
-universal property of that product, transported. -/
+which preserves finite limits. -/
 noncomputable def tupleObjMk (x : Fin r → F.obj A) : F.obj (tupleSheaf A r) :=
   pointOfFanIsLimit (isLimitFanMkObjOfIsLimit F _ _ (tupleIsLimit A r)) x
 
@@ -425,10 +382,8 @@ theorem map_moduleZeroHom (M : SheafOfModules.{w'} R) {T : Sheaf K (Type w')} :
 
 /-! ### The interface of the sheaf of presentation data -/
 
-/-- **A sheaf of presentation data for `F` with `n` generators and `m` relations**: a sheaf of
-sets whose points over an object `W` carry `n` sections of `F` and `m` tuples of `n` sections of
-`O` forming presentation data in the sense of `IsPresentationData`. The subsheaf
-`presDataSheaf` of `F^n × (O^n)^m` is one, `presentationDataSheaf`. -/
+/-- A sheaf of sets whose sections over `W` give `n` sections of `F` and `m` tuples of `n` sections
+of `O` that present `F` over `W`. -/
 structure PresentationDataSheaf {R : Sheaf K RingCat.{w'}} (M : SheafOfModules.{w'} R)
     (n m : ℕ) where
   /-- The sheaf of sets of presentation data. -/
@@ -533,7 +488,7 @@ noncomputable def combinationLeg : coeffSheaf R M G n ⟶ moduleUnderlying M :=
 noncomputable def zeroLeg : coeffSheaf R M G n ⟶ moduleUnderlying M :=
   terminal.from _ ≫ Sheaf.moduleZeroHom R M
 
-/-- **The sheaf of relations among the generating sections**, as the equalizer of the two legs. -/
+/-- The sheaf of relations among the generating sections, as the equalizer of the two legs. -/
 noncomputable def syzygySheaf : Sheaf K (Type w') :=
   equalizer (combinationLeg R M G) (zeroLeg R M G)
 
@@ -551,8 +506,8 @@ noncomputable def syzygyForkIsLimit :
     IsLimit (Fork.ofι (syzygyι R M G) (syzygyι_condition R M G)) :=
   equalizerIsEqualizer _ _
 
-/-- Two points of the sheaf of tuples of sections of `O` agree as soon as all their
-coordinates and their points of the data sheaf agree. -/
+/-- Two sections of the sheaf of tuples of sections of `O` over the sheaf of data are equal if their
+coordinates and their data are. -/
 lemma coeff_section_ext {k : ℕ} {U : Dᵒᵖ} {x y : (coeffSheaf R M G k).obj.obj U}
     (h₁ : ∀ i, (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) k i).hom.app U x =
       (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) k i).hom.app U y)
@@ -603,8 +558,8 @@ lemma relationMapAmb_condition :
   exact combinationValue_ringCombinationValue _ _ _
     ((G.isPresentationData U.unop ((prod.snd : coeffSheaf R M G m ⟶ G.sheaf).hom.app U x)).1)
 
-/-- **The matrix action, as a map to the sheaf of relations.**  Condition (C) says exactly that
-this map is locally surjective. -/
+/-- The matrix action, as a map to the sheaf of relations. Condition (C) says exactly that this map
+is locally surjective. -/
 noncomputable def relationMap : coeffSheaf R M G m ⟶ syzygySheaf R M G :=
   equalizer.lift (relationMapAmb R M G) (relationMapAmb_condition R M G)
 
@@ -667,8 +622,7 @@ lemma coeffSectionMk_data {k : ℕ} {U : Dᵒᵖ} (c : Fin k → R.obj.obj U)
     (prod.snd : coeffSheaf R M G k ⟶ G.sheaf).hom.app U (coeffSectionMk R M G c q) = q :=
   prodSectionEquiv_symm_snd (tupleSheaf (Sheaf.ringSheaf R) k) G.sheaf U (tupleMk c) q
 
-/-- **Condition (C) gives local surjectivity of the matrix action onto the sheaf of
-relations.** -/
+/-- Condition (C) gives local surjectivity of the matrix action onto the sheaf of relations. -/
 theorem relationMap_locallySurjective : Sheaf.IsLocallySurjective (relationMap R M G) := by
   constructor
   intro U y
@@ -687,149 +641,143 @@ theorem relationMap_locallySurjective : Sheaf.IsLocallySurjective (relationMap R
     hom_app_congr (relationMap_syzygyι R M G) _ _
   rw [hlhs]
   refine coeff_section_ext R M G (fun i => ?_) ?_
-  · have hL : (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i).hom.app (op V)
-        ((relationMapAmb R M G).hom.app (op V)
-          (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) =
-        ∑ j, ringSection R ((prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) m j).hom.app (op V)
-            (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) *
-          ringSection R ((prod.snd ≫ G.rel j i).hom.app (op V)
-            (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) :=
-      hom_app_congr (relationMapAmb_comp_coeff R M G i) _ _
-    have hR : (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i).hom.app (op V)
-        ((syzygyι R M G).hom.app (op V) ((syzygySheaf R M G).obj.map g.op y)) =
-        R.obj.map g.op (syzygyCoeff R M G y i) := syzygyCoeff_map R M G g.op y i
-    have hrel : ∀ j, ringSection R ((prod.snd ≫ G.rel j i).hom.app (op V)
-          (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) =
-        R.obj.map g.op (ringSection R ((G.rel j i).hom.app (op U) (syzygyData R M G y))) := by
-      intro j
-      refine Eq.trans (congrArg (fun q : G.sheaf.obj.obj (op V) =>
-        ringSection R ((G.rel j i).hom.app (op V) q))
-          (coeffSectionMk_data R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) ?_
-      exact NatTrans.naturality_apply (G.rel j i).hom g.op (syzygyData R M G y)
-    rw [hL, hR]
-    simp only [coeffSectionMk_coeff, hrel]
-    exact hc i
-  · have hS : (prod.snd : coeffSheaf R M G n ⟶ G.sheaf).hom.app (op V)
-        ((relationMapAmb R M G).hom.app (op V)
-          (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y)))) =
-        (prod.snd : coeffSheaf R M G m ⟶ G.sheaf).hom.app (op V)
-          (coeffSectionMk R M G c (G.sheaf.obj.map g.op (syzygyData R M G y))) :=
-      hom_app_congr (relationMapAmb_comp_snd R M G) _ _
-    rw [hS, coeffSectionMk_data]
-    exact (syzygyData_map R M G g.op y).symm
+  · refine (hom_app_congr (relationMapAmb_comp_coeff R M G i) _ _).trans
+      (Eq.trans ?_ ((hc i).trans (syzygyCoeff_map R M G g.op y i).symm))
+    refine (ringCombination_hom_app R _ _ (op V) _).trans ?_
+    refine Finset.sum_congr (M := R.obj.obj (op V)) rfl fun j _ => ?_
+    refine congrArg₂ (· * ·) (coeffSectionMk_coeff R M G c _ j) (Eq.trans ?_
+      (NatTrans.naturality_apply (G.rel j i).hom g.op (syzygyData R M G y)))
+    exact congrArg (fun q : G.sheaf.obj.obj (op V) =>
+      ringSection R ((G.rel j i).hom.app (op V) q)) (coeffSectionMk_data R M G c _)
+  · exact (hom_app_congr (relationMapAmb_comp_snd R M G) _ _).trans
+      ((coeffSectionMk_data R M G c _).trans (syzygyData_map R M G g.op y).symm)
 
-/-- **Condition (C) for the transported data.** -/
+/-- The `i`-th coefficient of a section of the inverse image of the sheaf of tuples. -/
+private noncomputable def pullbackCoeff {k : ℕ} {W : Cᵒᵖ}
+    (y : (f.inverseImage.obj (coeffSheaf R M G k)).obj.obj W) (i : Fin k) : P.ring.obj.obj W :=
+  ringSection P.ring ((f.inverseImage.map (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) k i) ≫
+    P.ringIso.inv).hom.app W y)
+
+/-- The point of the inverse image of the data sheaf that belongs to a section of the inverse image
+of the sheaf of tuples. -/
+private noncomputable def pullbackData {k : ℕ} {W : Cᵒᵖ}
+    (y : (f.inverseImage.obj (coeffSheaf R M G k)).obj.obj W) :
+    (f.inverseImage.obj G.sheaf).obj.obj W :=
+  (f.inverseImage.map (prod.snd : coeffSheaf R M G k ⟶ G.sheaf)).hom.app W y
+
+omit P [J.HasSheafCompose (forget RingCat)] [K.HasSheafCompose (forget RingCat)]
+  [J.HasSheafCompose (forget AddCommGrpCat)] [K.HasSheafCompose (forget AddCommGrpCat)] in
+/-- The value of the inverse image of a composition, followed by a morphism. -/
+private lemma inverseImage_map_comp_hom_app {A B B' : Sheaf K (Type w')} {E : Sheaf J (Type w)}
+    (a : A ⟶ B) (b : B ⟶ B') (θ : f.inverseImage.obj B' ⟶ E) {W : Cᵒᵖ}
+    (y : (f.inverseImage.obj A).obj.obj W) :
+    (f.inverseImage.map (a ≫ b) ≫ θ).hom.app W y =
+      (f.inverseImage.map b ≫ θ).hom.app W ((f.inverseImage.map a).hom.app W y) :=
+  hom_app_congr ((congrArg (· ≫ θ) (f.inverseImage.map_comp a b)).trans (Category.assoc _ _ _)) W y
+
+/-- Every tuple of coefficients, with every point of the inverse image of the data sheaf, comes from
+a section of the inverse image of the sheaf of tuples. -/
+private lemma exists_pullbackCoeff_eq {W : Cᵒᵖ} (a : Fin n → P.ring.obj.obj W)
+    (q : (f.inverseImage.obj G.sheaf).obj.obj W) :
+    ∃ y : (f.inverseImage.obj (coeffSheaf R M G n)).obj.obj W,
+      (∀ i, pullbackCoeff f R P M G y i = a i) ∧ pullbackData f R M G y = q := by
+  let Fv := inverseImageSections f W
+  let y := Functor.prodObjMk (P := Fv) (A := tupleSheaf (Sheaf.ringSheaf R) n) (B := G.sheaf)
+    (tupleObjMk Fv (fun i => (P.ringIso.hom).hom.app W (a i))) q
+  refine ⟨y, fun i => ?_, Functor.map_snd_prodObjMk (P := Fv) _ _⟩
+  have h : Fv.map (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i) y =
+      (P.ringIso.hom).hom.app W (a i) :=
+    (Fv.map_comp_apply _ _ _).trans ((congrArg (Fv.map (tupleProjection (Sheaf.ringSheaf R) n i))
+      (Functor.map_fst_prodObjMk (P := Fv) _ _)).trans (map_tupleProjection_tupleObjMk Fv _ i))
+  exact (congrArg (fun q : Fv.obj (Sheaf.ringSheaf R) =>
+    ringSection P.ring (P.ringIso.inv.hom.app W q)) h).trans
+      (hom_app_congr P.ringIso.hom_inv_id _ (a i))
+
+/-- A section of the inverse image of the sheaf of tuples whose coefficients are a relation comes
+from the inverse image of the sheaf of relations. -/
+private lemma exists_inverseImage_syzygyι_eq {W : Cᵒᵖ}
+    (y : (f.inverseImage.obj (coeffSheaf R M G n)).obj.obj W)
+    (hy : combinationValue (P.moduleFunctor.obj M) (pullbackCoeff f R P M G y) (fun i =>
+      moduleSection (P.moduleFunctor.obj M) ((f.inverseImage.map (G.gen i) ≫
+        (P.moduleIso.app M).inv).hom.app W (pullbackData f R M G y))) = 0) :
+    ∃ z : (f.inverseImage.obj (syzygySheaf R M G)).obj.obj W,
+      (f.inverseImage.map (syzygyι R M G)).hom.app W z = y := by
+  let Fv := inverseImageSections f W
+  refine exists_point_of_forkIsLimit
+    (isLimitForkMapOfIsLimit Fv (syzygyι_condition R M G) (syzygyForkIsLimit R M G)) y ?_
+  refine hom_app_injective (P.moduleIso.app M).inv (P.moduleIso.app M).hom
+    (P.moduleIso.app M).inv_hom_id W ?_
+  change (f.inverseImage.map (combinationLeg R M G) ≫ (P.moduleIso.app M).inv).hom.app W y =
+    (f.inverseImage.map (zeroLeg R M G) ≫ (P.moduleIso.app M).inv).hom.app W y
+  rw [combinationLeg, zeroLeg, map_linearCombination f R P M, map_moduleZeroHom f R P M]
+  refine (linearCombination_hom_app (P.moduleFunctor.obj M) _ _ W y).trans ?_
+  simp only [inverseImage_map_comp_hom_app f prod.snd]
+  exact hy
+
+/-- Let `z₂` be a section of the inverse image of the sheaf of tuples that maps to the restriction
+along `g` of a section `z` of the inverse image of the sheaf of relations. Then the coefficients of
+`z`, restricted along `g`, are the combinations of the relations with the coefficients of `z₂`. -/
+private lemma sum_pullbackCoeff_mul_eq {W W' : Cᵒᵖ} (g : W ⟶ W')
+    (z : (f.inverseImage.obj (syzygySheaf R M G)).obj.obj W)
+    (z₂ : (f.inverseImage.obj (coeffSheaf R M G m)).obj.obj W')
+    (hz₂ : (f.inverseImage.map (relationMap R M G)).hom.app W' z₂ =
+      (f.inverseImage.obj (syzygySheaf R M G)).obj.map g z) (i : Fin n) :
+    ∑ j, pullbackCoeff f R P M G z₂ j * P.ring.obj.map g (ringSection P.ring
+        ((f.inverseImage.map (G.rel j i) ≫ P.ringIso.inv).hom.app W
+          (pullbackData f R M G ((f.inverseImage.map (syzygyι R M G)).hom.app W z)))) =
+      P.ring.obj.map g
+        (pullbackCoeff f R P M G ((f.inverseImage.map (syzygyι R M G)).hom.app W z) i) := by
+  have key {A : Sheaf K (Type w')} {B : Sheaf J (Type w)} (h : coeffSheaf R M G n ⟶ A)
+      (θ : f.inverseImage.obj A ⟶ B) :
+      (f.inverseImage.map (relationMapAmb R M G ≫ h) ≫ θ).hom.app W' z₂ =
+        B.obj.map g ((f.inverseImage.map h ≫ θ).hom.app W
+          ((f.inverseImage.map (syzygyι R M G)).hom.app W z)) := by
+    rw [← relationMap_syzygyι, Category.assoc, inverseImage_map_comp_hom_app, hz₂,
+      ← inverseImage_map_comp_hom_app]
+    exact NatTrans.naturality_apply (f.inverseImage.map (syzygyι R M G ≫ h) ≫ θ).hom g z
+  have hdata : pullbackData f R M G z₂ = (f.inverseImage.obj G.sheaf).obj.map g
+      (pullbackData f R M G ((f.inverseImage.map (syzygyι R M G)).hom.app W z)) := by
+    have h := key prod.snd (𝟙 _)
+    rw [relationMapAmb_comp_snd, Category.comp_id, Category.comp_id] at h
+    exact h
+  have h := key (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i) P.ringIso.inv
+  rw [relationMapAmb_comp_coeff, map_ringCombination f R P, ringCombination_hom_app,
+    ringCombinationValue] at h
+  refine Eq.trans (Finset.sum_congr rfl fun j _ => congrArg (pullbackCoeff f R P M G z₂ j * ·) ?_) h
+  rw [inverseImage_map_comp_hom_app]
+  exact ((congrArg _ hdata).trans (NatTrans.naturality_apply
+    (f.inverseImage.map (G.rel j i) ≫ P.ringIso.inv).hom g _)).symm
+
+/-- The inverse images of the relations generate the relations between the inverse images of the
+generators. -/
 theorem locallySpansKernel_pullback {V : C}
     (p : (f.inverseImage.obj G.sheaf).obj.obj (op V)) :
     LocallySpansKernel (P.moduleFunctor.obj M) (pullbackGen f R P M G p)
       (pullbackRel f R P M G p) := by
   intro V₁ g a ha
-  let Fv := inverseImageSections f (op V₁)
-  have comp : ∀ {A B B' : Sheaf K (Type w')} {X : Sheaf J (Type w)} {W : Cᵒᵖ} (a : A ⟶ B')
-      (b : B' ⟶ B) (θ : f.inverseImage.obj B ⟶ X) (z : (f.inverseImage.obj A).obj.obj W),
-      (f.inverseImage.map (a ≫ b) ≫ θ).hom.app W z =
-        (f.inverseImage.map b ≫ θ).hom.app W ((f.inverseImage.map a).hom.app W z) := by
-    intros
-    rw [Functor.map_comp]
-    rfl
-  obtain ⟨y, hcoeff, hy2⟩ :
-      ∃ y : (f.inverseImage.obj (coeffSheaf R M G n)).obj.obj (op V₁),
-      (∀ i, ringSection P.ring ((f.inverseImage.map
-        (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i) ≫
-          P.ringIso.inv).hom.app (op V₁) y) = a i) ∧
-      Fv.map (prod.snd : coeffSheaf R M G n ⟶ G.sheaf) y =
-        (f.inverseImage.obj G.sheaf).obj.map g.op p := by
-    refine ⟨Functor.prodObjMk (P := Fv) (A := tupleSheaf (Sheaf.ringSheaf R) n) (B := G.sheaf)
-      (tupleObjMk Fv (fun i => (P.ringIso.hom).hom.app (op V₁) (a i)))
-      ((f.inverseImage.obj G.sheaf).obj.map g.op p), fun i => ?_,
-      Functor.map_snd_prodObjMk _ _⟩
-    have h1 : Fv.map (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) n i)
-        (Functor.prodObjMk (P := Fv) (A := tupleSheaf (Sheaf.ringSheaf R) n) (B := G.sheaf)
-          (tupleObjMk Fv (fun i => (P.ringIso.hom).hom.app (op V₁) (a i)))
-          ((f.inverseImage.obj G.sheaf).obj.map g.op p)) =
-        (P.ringIso.hom).hom.app (op V₁) (a i) := by
-      refine Eq.trans (Fv.map_comp_apply _ _ _) (Eq.trans (congrArg
-        (Fv.map (tupleProjection (Sheaf.ringSheaf R) n i))
-        (Functor.map_fst_prodObjMk (P := Fv) _ _))
-        (map_tupleProjection_tupleObjMk Fv _ i))
-    refine Eq.trans (congrArg (fun q : Fv.obj (Sheaf.ringSheaf R) =>
-      ringSection P.ring (P.ringIso.inv.hom.app (op V₁) q)) h1) ?_
-    exact hom_app_congr P.ringIso.hom_inv_id _ (a i)
-  replace hy2 : (f.inverseImage.map (prod.snd : coeffSheaf R M G n ⟶ G.sheaf)).hom.app (op V₁) y =
-      (f.inverseImage.obj G.sheaf).obj.map g.op p := hy2
-  have hgen : ∀ i, moduleSection (P.moduleFunctor.obj M) ((f.inverseImage.map
-        (prod.snd ≫ G.gen i) ≫ (P.moduleIso.app M).inv).hom.app (op V₁) y) =
-      restr (P.moduleFunctor.obj M) g.op (pullbackGen f R P M G p i) := by
-    intro i
-    rw [comp, hy2]
+  obtain ⟨y, hcoeff, hdata⟩ := exists_pullbackCoeff_eq f R P M G a
+    ((f.inverseImage.obj G.sheaf).obj.map g.op p)
+  obtain ⟨z, rfl⟩ := exists_inverseImage_syzygyι_eq f R P M G y (by
+    rw [hdata, funext hcoeff]
+    refine Eq.trans (congrArg (combinationValue _ a) (funext fun i => ?_)) ha
     exact NatTrans.naturality_apply
-      (f.inverseImage.map (G.gen i) ≫ (P.moduleIso.app M).inv).hom g.op p
-  have hlegs : Fv.map (combinationLeg R M G) y = Fv.map (zeroLeg R M G) y := by
-    refine hom_app_injective (P.moduleIso.app M).inv (P.moduleIso.app M).hom
-      (P.moduleIso.app M).inv_hom_id (op V₁) ?_
-    have e1 : (P.moduleIso.app M).inv.hom.app (op V₁) (Fv.map (combinationLeg R M G) y) =
-        (f.inverseImage.map (combinationLeg R M G) ≫
-          (P.moduleIso.app M).inv).hom.app (op V₁) y := rfl
-    have e2 : (P.moduleIso.app M).inv.hom.app (op V₁) (Fv.map (zeroLeg R M G) y) =
-        (f.inverseImage.map (zeroLeg R M G) ≫
-          (P.moduleIso.app M).inv).hom.app (op V₁) y := rfl
-    rw [e1, e2, combinationLeg, zeroLeg, map_linearCombination f R P M,
-      map_moduleZeroHom f R P M]
-    refine Eq.trans (linearCombination_hom_app (P.moduleFunctor.obj M) _ _ (op V₁) y) ?_
-    simp only [hcoeff, hgen]
-    exact ha
-  obtain ⟨z, hz⟩ : ∃ z : (f.inverseImage.obj (syzygySheaf R M G)).obj.obj (op V₁),
-      (f.inverseImage.map (syzygyι R M G)).hom.app (op V₁) z = y :=
-    exists_point_of_forkIsLimit
-      (isLimitForkMapOfIsLimit Fv (syzygyι_condition R M G) (syzygyForkIsLimit R M G)) y hlegs
+      (f.inverseImage.map (G.gen i) ≫ (P.moduleIso.app M).inv).hom g.op p)
   have : Sheaf.IsLocallySurjective (relationMap R M G) := relationMap_locallySurjective R M G
-  have hLS : Sheaf.IsLocallySurjective (f.inverseImage.map (relationMap R M G)) :=
+  have : Sheaf.IsLocallySurjective (f.inverseImage.map (relationMap R M G)) :=
     map_locallySurjective_of_adjunction f.adj _
   apply J.superset_covering _
     (Presheaf.imageSieve_mem J (f.inverseImage.map (relationMap R M G)).hom z)
   rintro V₂ g₂ ⟨z₂, hz₂⟩
-  have key : ∀ {A : Sheaf K (Type w')} {B : Sheaf J (Type w)} (h : syzygySheaf R M G ⟶ A)
-      (θ : f.inverseImage.obj A ⟶ B),
-      (f.inverseImage.map (relationMap R M G ≫ h) ≫ θ).hom.app (op V₂) z₂ =
-        B.obj.map g₂.op ((f.inverseImage.map h ≫ θ).hom.app (op V₁) z) := by
-    intro A B h θ
-    rw [comp, hz₂]
-    exact NatTrans.naturality_apply (f.inverseImage.map h ≫ θ).hom g₂.op z
-  have hdata : (f.inverseImage.map (prod.snd : coeffSheaf R M G m ⟶ G.sheaf)).hom.app (op V₂) z₂ =
-      (f.inverseImage.obj G.sheaf).obj.map g₂.op
-        ((f.inverseImage.obj G.sheaf).obj.map g.op p) := by
-    have h1 := key (syzygyι R M G ≫ prod.snd) (𝟙 _)
-    rw [← Category.assoc, relationMap_syzygyι, relationMapAmb_comp_snd] at h1
-    rw [comp, hz] at h1
-    simpa only [Category.comp_id, hy2] using h1
-  refine ⟨fun j => ringSection P.ring ((f.inverseImage.map
-    (prod.fst ≫ tupleProjection (Sheaf.ringSheaf R) m j) ≫
-      P.ringIso.inv).hom.app (op V₂) z₂), fun i => ?_⟩
-  have hrel : ∀ j, ringSection P.ring ((f.inverseImage.map (prod.snd ≫ G.rel j i) ≫
-        P.ringIso.inv).hom.app (op V₂) z₂) =
-      P.ring.obj.map g₂.op (P.ring.obj.map g.op (pullbackRel f R P M G p j i)) := by
-    intro j
-    rw [comp, hdata, NatTrans.naturality_apply
-      (f.inverseImage.map (G.rel j i) ≫ P.ringIso.inv).hom g₂.op]
-    exact congrArg (P.ring.obj.map g₂.op) (NatTrans.naturality_apply
-      (f.inverseImage.map (G.rel j i) ≫ P.ringIso.inv).hom g.op p)
-  have hmain := key (syzygyι R M G ≫ prod.fst ≫
-    tupleProjection (Sheaf.ringSheaf R) n i) P.ringIso.inv
-  rw [← Category.assoc, relationMap_syzygyι, relationMapAmb_comp_coeff,
-    map_ringCombination f R P, ringCombination_hom_app, ringCombinationValue] at hmain
-  have hright : (f.inverseImage.map (syzygyι R M G ≫ prod.fst ≫
-      tupleProjection (Sheaf.ringSheaf R) n i) ≫ P.ringIso.inv).hom.app (op V₁) z = a i := by
-    rw [comp, hz]
-    exact hcoeff i
-  rw [hright] at hmain
-  simp only [hrel] at hmain
-  exact hmain
+  refine ⟨pullbackCoeff f R P M G z₂, fun i => ?_⟩
+  have h := sum_pullbackCoeff_mul_eq f R P M G g₂.op z z₂ hz₂ i
+  rw [hcoeff, hdata] at h
+  refine Eq.trans (Finset.sum_congr rfl fun j _ => congrArg (_ * P.ring.obj.map g₂.op ·) ?_) h
+  exact (NatTrans.naturality_apply
+    (f.inverseImage.map (G.rel j i) ≫ P.ringIso.inv).hom g.op p).symm
 
 /-! ### The transport -/
 
-/-- **Presentation data transports along the inverse image of a morphism of topoi.**  A point
-of `f⁻¹` of a sheaf of presentation data for `F`, over an object `V` of the source site, carries
-presentation data for `f⁻¹F` over `V`, with the *same* numbers of generators and relations. -/
+/-- Presentation data transports along the inverse image of a morphism of topoi. -/
 theorem isPresentationData_pullback {V : C}
     (p : (f.inverseImage.obj G.sheaf).obj.obj (op V)) :
     IsPresentationData (P.moduleFunctor.obj M) (pullbackGen f R P M G p)
@@ -849,7 +797,7 @@ noncomputable def presDataRelations (M : SheafOfModules.{w'} R) (n m : ℕ) (j :
         ext p
         exact congrFun (congrFun (dataRelations_map M g p.val) j) i }
 
-/-- **The sheaf of presentations is a sheaf of presentation data.** -/
+/-- The sheaf `presDataSheaf` as a `PresentationDataSheaf`. -/
 noncomputable def presentationDataSheaf (M : SheafOfModules.{w'} R) (n m : ℕ) :
     PresentationDataSheaf M n m where
   sheaf := presDataSheaf M n m

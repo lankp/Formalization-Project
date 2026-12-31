@@ -2,87 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCompIsoAssoc.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompTransport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackAssoc
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCoherence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePushforwardCompTransport
 
 /-!
-# Associativity of the composition comparisons of Stacks 03LU, unconditionally
-
-For a composable pair `f : X ⟶ Y`, `g : Y ⟶ Z` of morphisms of algebraic spaces, Stacks 03LU
-provides the comparisons `f_* ∘ g_* ≅ (f ≫ g)_*` of direct images and `g^* ∘ f^* ≅ (f ≫ g)^*` of
-inverse images of `𝒪`-modules.  For three composable morphisms each comparison can be applied in
-two orders, and this file proves that the two agree — for the direct images from the cocycle law
-`AlgebraicGeometry.Space.pushforwardModulesCompAt_assoc` at the morphisms of ringed topoi of
-Stacks 03G8, and for the inverse images as its adjoint mate.
-
-These were the hypotheses `AlgebraicGeometry.Space.ModulePushforwardCoherence.assoc` and
-`AlgebraicGeometry.Space.ModulePullbackCompIsoAssoc`; both are now theorems.
+# Associativity of the direct image and the pullback of modules
 
 ## Main results
 
-* `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`: **the associativity coherence of
-  `AlgebraicGeometry.Space.modulePushforwardCompIso`**, which is the `assoc` field of
-  `AlgebraicGeometry.Space.ModulePushforwardCoherence`.
-* `AlgebraicGeometry.Space.modulePullbackCompIso_assoc` and
-  `AlgebraicGeometry.Space.modulePullbackCompIsoAssoc`: **the associativity coherence of
-  `AlgebraicGeometry.Space.modulePullbackCompIso`**, in the whiskered form and in the form of
-  the predicate `AlgebraicGeometry.Space.ModulePullbackCompIsoAssoc`, so that the reindexing
-  calculus of
-  `PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullbackAssoc.lean` becomes
-  available with no hypothesis.
-* `AlgebraicGeometry.Space.modulePullbackTriangle_assoc` and
-  `AlgebraicGeometry.Space.modulePullbackTriangle_inv_app_assoc`: the same coherence for
-  composites presented as single morphisms, which is the form a consumer indexed by a category
-  of test objects needs, at the level of isomorphisms of functors and at a single module.
-* `CategoryTheory.Functor.cocycle_iso_of_app` and
-  `CategoryTheory.Functor.cocycle_app_of_iso`: the associativity cocycle law for a triple of
-  composition comparisons, passing between its form at a single object and its form as an
-  equality of isomorphisms of functors.
-
-## Implementation notes
-
-Everything here is stated and proved **at the level of isomorphisms of functors**, and the
-passage to a single module is isolated in the two general lemmas
-`CategoryTheory.Functor.cocycle_iso_of_app` and `CategoryTheory.Functor.cocycle_app_of_iso`.
-This is what makes the proofs go through, and the reason is the one recorded in the
-implementation notes of
-`PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePushforwardCompTransport.lean`:
-`AlgebraicGeometry.Space.modulePushforwardCompIso` differs from the comparison at the morphisms
-of ringed topoi by transports along
-`AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward`, an equality of functors, and
-`eqToHom` is `Eq.mpr`-based, so every spelling that puts those transports into a composition of
-*morphisms* sends the elaborator into a reduction of
-`AlgebraicGeometry.Space.modulePushforward` that does not terminate.  At the level of
-isomorphisms nothing is projected and the transports are never reduced.
-
-A second obstruction, also recorded there, is that the two comparisons are stated in two
-spellings of one category of modules: `AlgebraicGeometry.Space.Modules` presents the structure
-ring sheaf as `AlgebraicGeometry.RingedSite.ringSheaf` of the small étale ringed *site*, while
-`DCAG.Sheaves.RingedToposModules.pushforwardModules` presents it as
-`DCAG.SheafOfModules.Tensor.ringSheaf` of the small étale ringed *topos*.  Reconciling the two
-across a composition of morphisms is again a
-nonterminating reduction, but reconciling them once at an equality of *functors* is cheap, and
-that is what `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward'` and
-`AlgebraicGeometry.Space.modulePushforwardCompIso_eq_compIsoCongr'` do: they are the two inputs
-restated in the `AlgebraicGeometry.Space.Modules` spelling, after which the transport law
-applies with no reduction at all.  No raised heartbeat budget and no `set_option` is needed.
-
-Associativity of composition in `AlgebraicGeometry.AlgebraicSpaces` holds by definitional
-unfolding, so `(f ≫ g) ≫ h` and `f ≫ g ≫ h` are the same morphism; the two spellings of the
-triple composite are nevertheless not syntactically equal, and
-`AlgebraicGeometry.Space.modulePushforwardCompIso_eq_compIsoCongr_assoc` fixes the right-hand
-one once so that the two halves of the cocycle law share a single transport.
+* `CategoryTheory.Functor.cocycle_iso_of_app`: the associativity of isomorphisms of compositions
+  follows from that on objects.
+* `CategoryTheory.Functor.cocycle_app_of_iso`: the associativity of isomorphisms of compositions, on
+  an object.
+* `CategoryTheory.Functor.compIsoCongr_cocycle_iso`: the transport `compIsoCongr` preserves the
+  associativity of isomorphisms of compositions.
+* `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`: the isomorphisms `g_* f_* ≅ (f ≫ g)_*`
+  of direct images of modules are associative.
+* `AlgebraicGeometry.Space.modulePullbackCompIso_assoc`: the isomorphisms `f^* g^* ≅ (f ≫ g)^*` of
+  pullbacks of modules are associative.
+* `AlgebraicGeometry.Space.modulePullbackCompIso_hom_app_assoc`: the same on a module.
+* `AlgebraicGeometry.Space.modulePullbackReindex_comp`: the map `modulePullbackReindex` along
+  `f ≫ g` is the composition of those along `g` and `f`.
+* `AlgebraicGeometry.Space.modulePullbackFlatten_reindex`: the maps `modulePullbackFlatten` and
+  `modulePullbackReindex` commute.
+* `AlgebraicGeometry.Space.modulePullbackTriangle_assoc`: the isomorphisms `modulePullbackTriangle`
+  are associative.
+* `AlgebraicGeometry.Space.modulePullbackTriangle_inv_app_assoc`: the equality of
+  `modulePullbackTriangle_assoc` for the inverses on a module.
 
 ## References
 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
-* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
-* [Stacks Project, Tag 03G8](https://stacks.math.columbia.edu/tag/03G8)
-* [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
 @[expose] public section
@@ -96,8 +52,7 @@ universe v₀ v₁ v₂ v₃ u₀ u₁ u₂ u₃
 variable {A₀ : Type u₀} {A₁ : Type u₁} {A₂ : Type u₂} {A₃ : Type u₃}
   [Category.{v₀} A₀] [Category.{v₁} A₁] [Category.{v₂} A₂] [Category.{v₃} A₃]
 
-/-- The associativity cocycle law for three composition comparisons, read as an equality of
-isomorphisms of functors: the two ways of comparing `p ⋙ q ⋙ r` with `pqr` agree. -/
+/-- The associativity of isomorphisms of compositions follows from that on objects. -/
 theorem cocycle_iso_of_app {p : A₀ ⥤ A₁} {q : A₁ ⥤ A₂} {r : A₂ ⥤ A₃} {pq : A₀ ⥤ A₂}
     {qr : A₁ ⥤ A₃} {pqr : A₀ ⥤ A₃} (P : p ⋙ q ≅ pq) (Q : q ⋙ r ≅ qr) (PQ : pq ⋙ r ≅ pqr)
     (QR : p ⋙ qr ≅ pqr)
@@ -106,8 +61,7 @@ theorem cocycle_iso_of_app {p : A₀ ⥤ A₁} {q : A₁ ⥤ A₂} {r : A₂ ⥤
   ext N
   simpa using (hcoc N).symm
 
-/-- The associativity cocycle law for three composition comparisons, read at a single object.
-This is the converse of `CategoryTheory.Functor.cocycle_iso_of_app`. -/
+/-- The associativity of isomorphisms of compositions, on an object. -/
 theorem cocycle_app_of_iso {p : A₀ ⥤ A₁} {q : A₁ ⥤ A₂} {r : A₂ ⥤ A₃} {pq : A₀ ⥤ A₂}
     {qr : A₁ ⥤ A₃} {pqr : A₀ ⥤ A₃} (P : p ⋙ q ≅ pq) (Q : q ⋙ r ≅ qr) (PQ : pq ⋙ r ≅ pqr)
     (QR : p ⋙ qr ≅ pqr)
@@ -120,8 +74,7 @@ theorem cocycle_app_of_iso {p : A₀ ⥤ A₁} {q : A₁ ⥤ A₂} {r : A₂ ⥤
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, Category.id_comp] at key
   simpa only [Iso.app_hom] using key.symm
 
-/-- Transporting three composition comparisons along equalities of functors preserves the
-associativity cocycle law, read as an equality of isomorphisms of functors. -/
+/-- The transport `compIsoCongr` preserves the associativity of isomorphisms of compositions. -/
 theorem compIsoCongr_cocycle_iso {p p' : A₀ ⥤ A₁} {q q' : A₁ ⥤ A₂} {r r' : A₂ ⥤ A₃}
     {pq pq' : A₀ ⥤ A₂} {qr qr' : A₁ ⥤ A₃} {pqr pqr' : A₀ ⥤ A₃} (hp : p = p') (hq : q = q')
     (hr : r = r') (hpq : pq = pq') (hqr : qr = qr') (hpqr : pqr = pqr') (P : p ⋙ q ≅ pq)
@@ -139,10 +92,7 @@ theorem compIsoCongr_cocycle_iso {p p' : A₀ ⥤ A₁} {q q' : A₁ ⥤ A₂} {
   subst hpqr
   simpa [compIsoCongr] using hcoc
 
-/-- **The associativity cocycle law survives a transport along equalities of functors**, stated
-for comparisons that are merely *known to be* such transports.  This is the form in which the
-coherence of a comparison defined elsewhere is obtained: the four equalities `hP`, `hQ`, `hPQ`,
-`hQR` identify the comparisons with transported ones, and nothing about them is reduced. -/
+/-- The statement of `compIsoCongr_cocycle_iso` for isomorphisms equal to transported ones. -/
 theorem cocycle_iso_of_eq_compIsoCongr {p p' : A₀ ⥤ A₁} {q q' : A₁ ⥤ A₂} {r r' : A₂ ⥤ A₃}
     {pq pq' : A₀ ⥤ A₂} {qr qr' : A₁ ⥤ A₃} {pqr pqr' : A₀ ⥤ A₃} (hp : p = p') (hq : q = q')
     (hr : r = r') (hpq : pq = pq') (hqr : qr = qr') (hpqr : pqr = pqr') {P : p ⋙ q ≅ pq}
@@ -171,17 +121,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The two inputs, restated in the `AlgebraicGeometry.Space.Modules` spelling -/
 
-/-- `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward` read as an equality in the
-category `AlgebraicGeometry.Space.Modules`, whose structure ring sheaf is that of the small
-étale ringed *site*.  The two spellings of that category are definitionally equal, and
-reconciling them once here is what keeps the comparisons below from being reduced. -/
+/-- The statement of `pushforwardModules_eq_modulePushforward` for the category `Modules`. -/
 theorem pushforwardModules_eq_modulePushforward' (f : X ⟶ Y) :
     @Eq (Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
       (smallEtaleRingedToposHom B S hS f).pushforwardModules (modulePushforward B S hS f) :=
   pushforwardModules_eq_modulePushforward B S hS f
 
-/-- `AlgebraicGeometry.Space.modulePushforwardCompIso_eq_compIsoCongr` with its three transports
-read through `AlgebraicGeometry.Space.pushforwardModules_eq_modulePushforward'`. -/
+/-- The statement of `modulePushforwardCompIso_eq_compIsoCongr` for the category `Modules`. -/
 theorem modulePushforwardCompIso_eq_compIsoCongr' (f : X ⟶ Y) (g : Y ⟶ Z) :
     modulePushforwardCompIso B S hS f g =
       Functor.compIsoCongr (pushforwardModules_eq_modulePushforward' B S hS f)
@@ -190,9 +136,8 @@ theorem modulePushforwardCompIso_eq_compIsoCongr' (f : X ⟶ Y) (g : Y ⟶ Z) :
         (pushforwardModulesCompAt B S hS f g) :=
   modulePushforwardCompIso_eq_compIsoCongr B S hS f g
 
-/-- `AlgebraicGeometry.Space.modulePushforwardCompIso_eq_compIsoCongr'` for a composite whose
-first factor is itself a composite, with the triple composite spelled `f ≫ g ≫ h`.  Fixing that
-spelling is what lets the two halves of the cocycle law share one transport. -/
+/-- The statement of `modulePushforwardCompIso_eq_compIsoCongr'` for `f ≫ g` and `h`, with the
+composition `f ≫ g ≫ h`. -/
 theorem modulePushforwardCompIso_eq_compIsoCongr_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     modulePushforwardCompIso B S hS (f ≫ g) h =
       Functor.compIsoCongr (pushforwardModules_eq_modulePushforward' B S hS (f ≫ g))
@@ -203,14 +148,7 @@ theorem modulePushforwardCompIso_eq_compIsoCongr_assoc (f : W ⟶ X) (g : X ⟶ 
 
 /-! ### The associativity coherence of the direct-image comparison -/
 
-/-- **Stacks 03LU, associativity of the composition comparison for direct images.**  For three
-composable morphisms `f : W ⟶ X`, `g : X ⟶ Y`, `h : Y ⟶ Z` of algebraic spaces the two ways of
-comparing `f_* ∘ g_* ∘ h_*` with `(f ≫ g ≫ h)_*` agree.
-
-This is the `assoc` field of `AlgebraicGeometry.Space.ModulePushforwardCoherence`, so it is no
-longer a hypothesis.  It is the cocycle law at the morphisms of ringed topoi of Stacks 03G8,
-`AlgebraicGeometry.Space.pushforwardModulesCompAt_assoc`, transported along the identifications
-of the two direct images. -/
+/-- The isomorphisms `g_* f_* ≅ (f ≫ g)_*` of direct images of modules are associative. -/
 @[stacks 03LU "the associativity of the composition comparison for direct images"]
 theorem modulePushforwardCompIso_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     isoWhiskerLeft (modulePushforward B S hS f) (modulePushforwardCompIso B S hS g h) ≪≫
@@ -238,13 +176,7 @@ theorem modulePushforwardCompIso_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
 
 /-! ### The associativity coherence of the inverse-image comparison -/
 
-/-- **Stacks 03LU, associativity of the composition comparison for inverse images.**  For three
-composable morphisms `f : W ⟶ X`, `g : X ⟶ Y`, `h : Y ⟶ Z` of algebraic spaces the two ways of
-comparing `h^* ∘ g^* ∘ f^*` with `(f ≫ g ≫ h)^*` agree.
-
-It is the adjoint mate of `AlgebraicGeometry.Space.modulePushforwardCompIso_assoc`: the
-comparison of inverse images is the comparison of left adjoints induced by the comparison of
-direct images, and such an induced comparison inherits the coherence. -/
+/-- The isomorphisms `f^* g^* ≅ (f ≫ g)^*` of pullbacks of modules are associative. -/
 theorem modulePullbackCompIso_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     isoWhiskerLeft (modulePullback B S hS h) (modulePullbackCompIso B S hS f g) ≪≫
         modulePullbackCompIso B S hS (f ≫ g) h =
@@ -262,22 +194,58 @@ theorem modulePullbackCompIso_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
       (modulePushforwardCompIso B S hS (f ≫ g) h)
       (modulePushforwardCompIso B S hS f (g ≫ h)) (modulePushforwardCompIso_assoc B S hS f g h)
 
-/-- The associativity coherence of the comparison of inverse images, in the form of the
-predicate `AlgebraicGeometry.Space.ModulePullbackCompIsoAssoc`.  The reindexing calculus of
-`library/AlgebraicSpaceTheory/PropertiesOfAlgebraicSpaces/Spaces/SmallEtaleModulePullbackAssoc.lean`
-is therefore available
-with no hypothesis. -/
-theorem modulePullbackCompIsoAssoc : ModulePullbackCompIsoAssoc B S hS where
-  hom_app f g h M := Functor.cocycle_app_of_iso _ _ _ _ (modulePullbackCompIso_assoc B S hS f g h) M
+/-- The two isomorphisms `h^* g^* f^* ≅ (f ≫ g ≫ h)^*` are equal. -/
+theorem modulePullbackCompIso_hom_app_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (modulePullback B S hS f).map ((modulePullbackCompIso B S hS g h).hom.app M) ≫
+        (modulePullbackCompIso B S hS f (g ≫ h)).hom.app M =
+      (modulePullbackCompIso B S hS f g).hom.app ((modulePullback B S hS h).obj M) ≫
+        (modulePullbackCompIso B S hS (f ≫ g) h).hom.app M :=
+  Functor.cocycle_app_of_iso _ _ _ _ (modulePullbackCompIso_assoc B S hS f g h) M
+
+/-- The two isomorphisms `(f ≫ g ≫ h)^* ≅ h^* g^* f^*` are equal. -/
+theorem modulePullbackCompIso_inv_app_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
+    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (modulePullbackCompIso B S hS f (g ≫ h)).inv.app M ≫
+        (modulePullback B S hS f).map ((modulePullbackCompIso B S hS g h).inv.app M) =
+      (modulePullbackCompIso B S hS (f ≫ g) h).inv.app M ≫
+        (modulePullbackCompIso B S hS f g).inv.app ((modulePullback B S hS h).obj M) :=
+  Iso.inv_comp_inv_eq
+    ((modulePullback B S hS f).mapIso ((modulePullbackCompIso B S hS g h).app M))
+    ((modulePullbackCompIso B S hS f (g ≫ h)).app M)
+    ((modulePullbackCompIso B S hS f g).app ((modulePullback B S hS h).obj M))
+    ((modulePullbackCompIso B S hS (f ≫ g) h).app M)
+    (modulePullbackCompIso_hom_app_assoc B S hS f g h M)
+
+/-- The map `modulePullbackReindex` along `f ≫ g` is the composition of those along `g` and `f`. -/
+theorem modulePullbackReindex_comp {V : AlgebraicSpaces B S hS} (f : V ⟶ W) (g : W ⟶ X)
+    {a b : X ⟶ Y}
+    {M : Modules.{u, u} B S hS Y.1 Y.2}
+    (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
+    modulePullbackReindex f (modulePullbackReindex g α) =
+      modulePullbackReindex (f ≫ g) α := by
+  have hn := (modulePullbackCompIso B S hS f g).hom.naturality α
+  simp only [Functor.comp_map] at hn
+  simp only [modulePullbackReindex, Functor.map_comp, Category.assoc]
+  rw [modulePullbackCompIso_hom_app_assoc B S hS f g b M,
+    reassoc_of% (modulePullbackCompIso_inv_app_assoc B S hS f g a M), reassoc_of% hn]
+  simp
+
+/-- The maps `modulePullbackFlatten` and `modulePullbackReindex` commute. -/
+theorem modulePullbackFlatten_reindex {V : AlgebraicSpaces B S hS} (f : V ⟶ W) (g : Y ⟶ Z)
+    {a b : W ⟶ Y}
+    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    (α : (modulePullback B S hS a).obj ((modulePullback B S hS g).obj M) ⟶
+      (modulePullback B S hS b).obj ((modulePullback B S hS g).obj M)) :
+    modulePullbackFlatten g (modulePullbackReindex f α) =
+      modulePullbackReindex f (modulePullbackFlatten g α) := by
+  simp only [modulePullbackFlatten, modulePullbackReindex, Functor.map_comp, Category.assoc]
+  rw [modulePullbackCompIso_hom_app_assoc B S hS f b g M,
+    reassoc_of% (modulePullbackCompIso_inv_app_assoc B S hS f a g M)]
 
 /-! ### The coherence for composites presented as single morphisms -/
 
-/-- **The comparison of inverse images along composites is compatible with composition.**  For
-`f : W ⟶ X`, `g : X ⟶ Y` and `p : Y ⟶ Z`, breaking the inverse image along the triple composite
-into three steps through `f ≫ g` or through `g ≫ p` gives the same comparison.
-
-This is `AlgebraicGeometry.Space.ModulePushforwardCoherence.modulePullbackTriangle_comp` with
-its hypothesis discharged. -/
+/-- The isomorphisms `modulePullbackTriangle` are associative. -/
 theorem modulePullbackTriangle_assoc
     {f : W ⟶ X} {g : X ⟶ Y} {p : Y ⟶ Z} {k : W ⟶ Y} {q : X ⟶ Z} {r : W ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r) :
@@ -299,8 +267,7 @@ theorem modulePullbackTriangle_assoc
   rw [← Iso.symm_eq_iff] at key
   simpa [Functor.isoWhiskerLeft_symm, Functor.isoWhiskerRight_symm] using key
 
-/-- `AlgebraicGeometry.Space.modulePullbackTriangle_assoc` at a single module, on the
-splitting comparisons. -/
+/-- The equality of `modulePullbackTriangle_assoc` for the inverses on a module. -/
 theorem modulePullbackTriangle_inv_app_assoc
     {f : W ⟶ X} {g : X ⟶ Y} {p : Y ⟶ Z} {k : W ⟶ Y} {q : X ⟶ Z} {r : W ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)

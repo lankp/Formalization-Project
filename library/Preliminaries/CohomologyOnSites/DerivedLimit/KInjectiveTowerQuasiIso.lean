@@ -2,47 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLimit/KInjectiveTowerQuasiIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationConvergenceUnderBounds
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
-public import Preliminaries.DerivedCategories.DerivedCategory.TruncationTower
-
-import Preliminaries.Tags.StacksAttribute
-
--- The identifications `(𝓘 ⋙ Q).obj n = Q.obj (𝓘.obj n)` and the independence of `∏ᶜ` from the
--- supplied `HasProduct` proof hold by `rfl`, but only once `Qh`, `Functor.comp` and `getLimitCone`
--- may be unfolded.
-import all Mathlib.Algebra.Homology.DerivedCategory.Basic
-import all Mathlib.Algebra.Homology.Localization
-import all Mathlib.CategoryTheory.Discrete.Basic
-import all Mathlib.CategoryTheory.Functor.Basic
-import all Mathlib.CategoryTheory.Limits.HasLimits
-import all Mathlib.CategoryTheory.Limits.Shapes.Products
 
 /-!
-# The limit of a tower of K-injective resolutions of the truncations of a complex
+# The limit of K-injective resolutions of the truncations of a complex
 
-Let `O` be a sheaf of rings on a site `C` and let `K` be a cochain complex of `O`-modules.
-Suppose given an inverse system `𝓘 : ℕᵒᵖ ⥤ CochainComplex (SheafOfModules O) ℤ` of K-injective
-complexes whose transition maps are degreewise split epimorphisms, together with
-quasi-isomorphisms `fₙ : τ_{≥ -n} K ⟶ 𝓘ₙ` forming a commutative ladder over the canonical maps
-`K ⟶ τ_{≥ -n} K`. Then the canonical map `γ : K ⟶ lim 𝓘` is a quasi-isomorphism as soon as
-there are a subset `B` of the objects of `C` covering every object and a natural number `d` with
-`H^p(V, H^q(K)) = 0` for every `V ∈ B`, every `p > d` and every `q < 0`.
+Let `O` be a sheaf of rings on a site and `K` a complex of `O`-modules.
 
 ## Main results
 
-* `DCAG.Cohomology.quasiIso_to_limit_of_truncGE_resolutions`: the canonical map to the limit
-  of the tower is a quasi-isomorphism.
+* `DCAG.Cohomology.quasiIso_to_limit_of_truncGE_resolutions`: `K` is quasi-isomorphic to the limit
+  of an inverse system of K-injective resolutions of its truncations `τ_{≥ -n} K`, if the
+  cohomology of its cohomology sheaves vanishes above a uniform bound on enough objects.
 
 ## References
 
 * [Stacks Project, Tag 070Q](https://stacks.math.columbia.edu/tag/070Q)
 * [Stacks Project, Tag 070M](https://stacks.math.columbia.edu/tag/070M)
-* [Stacks Project, Tag 0D6P](https://stacks.math.columbia.edu/tag/0D6P)
 -/
 
 @[expose] public noncomputable section
@@ -55,80 +35,118 @@ namespace DCAG.Cohomology
 
 attribute [local instance] HasDerivedCategory.standard
 
-section TruncationComparison
+section Comparison
 
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
 
-/-- The complex-level truncation `τ_{≥ n} K` represents the t-structure truncation
-`τ_{≥ n} (Q K)`, by an isomorphism compatible with the canonical maps out of `Q K`. -/
-private def truncGEQIsoData (K : CochainComplex A ℤ) (n : ℤ) :
-    { e : (DerivedCategory.TStructure.t.truncGE n).obj (DerivedCategory.Q.obj K) ≅
-        DerivedCategory.Q.obj (K.truncGE n) //
-      (DerivedCategory.TStructure.t.truncGEπ n).app (DerivedCategory.Q.obj K) ≫ e.hom =
-        DerivedCategory.Q.map (K.πTruncGE n) } := by
-  have hn : n - 1 + 1 = n := by omega
-  have hS := K.shortComplexTruncLE_shortExact (n - 1)
-  have hε : (K.shortComplexTruncLE (n - 1)).g ≫
-      K.shortComplexTruncLEX₃ToTruncGE (n - 1) n hn = K.πTruncGE n :=
-    K.g_shortComplexTruncLEX₃ToTruncGE (n - 1) n hn
-  have hiso : IsIso (DerivedCategory.Q.map (K.shortComplexTruncLEX₃ToTruncGE (n - 1) n hn)) :=
-    inferInstance
-  let e₃ := asIso (DerivedCategory.Q.map (K.shortComplexTruncLEX₃ToTruncGE (n - 1) n hn))
-  have h₃ : DerivedCategory.TStructure.t.IsGE (DerivedCategory.triangleOfSES hS).obj₃ n :=
-    DerivedCategory.TStructure.t.isGE_of_iso e₃.symm n
-  have hex := DerivedCategory.TStructure.t.triangle_iso_exists
-    (DerivedCategory.TStructure.t.triangleLTGE_distinguished n (DerivedCategory.Q.obj K))
-    (DerivedCategory.triangleOfSES_distinguished hS) (Iso.refl _) (n - 1) n
-    (by infer_instance) (by infer_instance)
-    (by
-      change DerivedCategory.TStructure.t.IsLE
-        (DerivedCategory.Q.obj (K.truncLE (n - 1))) (n - 1)
-      infer_instance) h₃
-  have he := Classical.choose_spec hex
-  have h₁ : (DerivedCategory.TStructure.t.truncGEπ n).app (DerivedCategory.Q.obj K) ≫
-      (Classical.choose hex).hom.hom₃ =
-        DerivedCategory.Q.map (K.shortComplexTruncLE (n - 1)).g :=
-    (Classical.choose hex).hom.comm₂.trans
-      ((congrArg (fun z ↦ z ≫ DerivedCategory.Q.map (K.shortComplexTruncLE (n - 1)).g) he).trans
-        (Category.id_comp _))
-  have h₂ : DerivedCategory.Q.map (K.shortComplexTruncLE (n - 1)).g ≫
-      DerivedCategory.Q.map (K.shortComplexTruncLEX₃ToTruncGE (n - 1) n hn) =
-        DerivedCategory.Q.map (K.πTruncGE n) :=
-    (DerivedCategory.Q.map_comp _ _).symm.trans
-      (congrArg (fun z ↦ DerivedCategory.Q.map z) hε)
-  refine ⟨Triangle.π₃.mapIso (Classical.choose hex) ≪≫ e₃, ?_⟩
-  exact ((Category.assoc _ _ _).symm.trans (congrArg (fun z ↦ z ≫ DerivedCategory.Q.map
-    (K.shortComplexTruncLEX₃ToTruncGE (n - 1) n hn)) h₁)).trans h₂
+/-- Let `f : E ⟶ X` be a map in `D(A)` that is an isomorphism on `H^i` for `i ≥ n`, where `X` has no
+cohomology in degrees `< n`.  Then `f` is the map `E ⟶ τ_{≥ n} E` up to an isomorphism. -/
+private lemma exists_iso_truncGE_of_isIso_homologyMap {E X : DerivedCategory A} (f : E ⟶ X) (n : ℤ)
+    [X.IsGE n] (hf : ∀ i, n ≤ i → IsIso ((DerivedCategory.homologyFunctor A i).map f)) :
+    ∃ e : (DerivedCategory.TStructure.t.truncGE n).obj E ≅ X,
+      (DerivedCategory.TStructure.t.truncGEπ n).app E ≫ e.hom = f := by
+  have hfac := DerivedCategory.TStructure.t.π_descTruncGE f n
+  have : IsIso (DerivedCategory.TStructure.t.descTruncGE f n) := by
+    refine (DerivedCategory.isIso_iff _ _).2 fun i ↦ ?_
+    rcases lt_or_ge i n with hi | hi
+    · exact isIso_of_source_target_iso_zero _
+        (DerivedCategory.isZero_of_isGE _ n i hi).isoZero
+        (DerivedCategory.isZero_of_isGE _ n i hi).isoZero
+    · have := DerivedCategory.isIso_homologyMap_truncGEπ_app n i hi E
+      have h := hf i hi
+      rw [← hfac, Functor.map_comp] at h
+      exact IsIso.of_isIso_comp_left ((DerivedCategory.homologyFunctor A i).map
+        ((DerivedCategory.TStructure.t.truncGEπ n).app E)) _
+  exact ⟨asIso _, hfac⟩
 
-/-- The image in the derived category of the complex-level truncation `τ_{≥ n} K` is the
-t-structure truncation `τ_{≥ n} (Q K)`. -/
-private def truncGEQIso (K : CochainComplex A ℤ) (n : ℤ) :
-    (DerivedCategory.TStructure.t.truncGE n).obj (DerivedCategory.Q.obj K) ≅
-      DerivedCategory.Q.obj (K.truncGE n) :=
-  (truncGEQIsoData K n).1
+/-- A complex that is quasi-isomorphic to `τ_{≥ n} K` has no cohomology in degrees `< n`. -/
+private lemma isGE_Q_obj_of_quasiIso {K I : CochainComplex A ℤ} {n : ℤ} (f : K.truncGE n ⟶ I)
+    (hf : QuasiIso f) : (DerivedCategory.Q.obj I).IsGE n :=
+  DerivedCategory.TStructure.t.isGE_of_iso (asIso (DerivedCategory.Q.map f)) n
 
-/-- `truncGEQIso` identifies the canonical map `Q K ⟶ τ_{≥ n} (Q K)` of the t-structure with the
-canonical map `K ⟶ τ_{≥ n} K` of complexes. -/
-private lemma truncGEπ_comp_truncGEQIso_hom (K : CochainComplex A ℤ) (n : ℤ) :
-    (DerivedCategory.TStructure.t.truncGEπ n).app (DerivedCategory.Q.obj K) ≫
-      (truncGEQIso K n).hom = DerivedCategory.Q.map (K.πTruncGE n) :=
-  (truncGEQIsoData K n).2
+/-- The map `K ⟶ I` that a quasi-isomorphism `τ_{≥ n} K ⟶ I` induces is an isomorphism on `H^i` for
+`i ≥ n`. -/
+private lemma isIso_homologyMap_πTruncGE_comp {K I : CochainComplex A ℤ} {n i : ℤ}
+    (f : K.truncGE n ⟶ I) (hf : QuasiIso f) (hi : n ≤ i) :
+    IsIso ((DerivedCategory.homologyFunctor A i).map
+      (DerivedCategory.Q.map (K.πTruncGE n ≫ f))) := by
+  have : IsIso ((DerivedCategory.homologyFunctor A i).map (DerivedCategory.Q.map (K.πTruncGE n))) :=
+    (NatIso.isIso_map_iff (DerivedCategory.homologyFunctorFactors A i) _).2
+      ((quasiIsoAt_iff_isIso_homologyMap _ i).1 (K.quasiIsoAt_πTruncGE n i hi))
+  rw [Functor.map_comp, Functor.map_comp]
+  infer_instance
 
-/-- The inverse form of `truncGEπ_comp_truncGEQIso_hom`. -/
-private lemma Q_map_πTruncGE_comp_truncGEQIso_inv (K : CochainComplex A ℤ) (n : ℤ) :
-    DerivedCategory.Q.map (K.πTruncGE n) ≫ (truncGEQIso K n).inv =
-      (DerivedCategory.TStructure.t.truncGEπ n).app (DerivedCategory.Q.obj K) := by
-  rw [← truncGEπ_comp_truncGEQIso_hom K n]
-  simp [Category.assoc]
+/-- Let `X` be an inverse system in `D(A)` with compatible maps `fₙ : E ⟶ Xₙ` that are isomorphisms
+on `H^i` for `i ≥ -n`, where `Xₙ` has no cohomology in degrees `< -n`.  Then `X` is isomorphic to
+the inverse system of the truncations `τ_{≥ -n} E`, compatibly with the maps from `E`. -/
+private lemma exists_truncGETower_iso {E : DerivedCategory A} {X : ℕᵒᵖ ⥤ DerivedCategory A}
+    (f : ∀ n : ℕ, E ⟶ X.obj ⟨n⟩) (hX : ∀ n : ℕ, (X.obj ⟨n⟩).IsGE (-(n : ℤ)))
+    (hf : ∀ (n : ℕ) (i : ℤ), -(n : ℤ) ≤ i →
+      IsIso ((DerivedCategory.homologyFunctor A i).map (f n)))
+    (hfac : ∀ n, f (n + 1) ≫ X.map (homOfLE (Nat.le_succ n)).op = f n) :
+    ∃ e : ∀ n : ℕ, X.obj ⟨n⟩ ≅ (DCAG.DerivedLimit.truncGETower A E).obj ⟨n⟩,
+      (∀ n : ℕ, f n ≫ (e n).hom = (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) ∧
+      ∀ n : ℕ, X.map (homOfLE (Nat.le_succ n)).op ≫ (e n).hom = (e (n + 1)).hom ≫
+        (DCAG.DerivedLimit.truncGETower A E).map (homOfLE (Nat.le_succ n)).op := by
+  choose e he using fun n ↦ exists_iso_truncGE_of_isIso_homologyMap (f n) (-(n : ℤ)) (hf n)
+  have he' (n : ℕ) : f n ≫ (e n).inv =
+      (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E := by
+    rw [← he n, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  refine ⟨fun n ↦ (e n).symm, he', fun n ↦ (cancel_epi (e (n + 1)).hom).1 ?_⟩
+  rw [DCAG.DerivedLimit.truncGETower_map_homOfLE_succ]
+  have : ((DCAG.DerivedLimit.truncGETower A E).obj ⟨n⟩).IsGE (-((n + 1 : ℕ) : ℤ)) :=
+    DerivedCategory.TStructure.t.isGE_of_ge
+      ((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj E) _ (-(n : ℤ)) (by lia)
+  refine DerivedCategory.TStructure.t.from_truncGE_obj_ext ?_
+  have h := DerivedCategory.TStructure.t.π_natTransTruncGEOfLE_app
+    (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by lia) E
+  have h' : (DerivedCategory.TStructure.t.truncGEπ (-((n + 1 : ℕ) : ℤ))).app E ≫
+      (e (n + 1)).hom ≫ X.map (homOfLE (Nat.le_succ n)).op ≫ (e n).inv =
+        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E := by
+    rw [reassoc_of% he (n + 1), reassoc_of% hfac n, he' n]
+  exact h'.trans (h.symm.trans
+    (congrArg (_ ≫ ·) ((e (n + 1)).hom_inv_id_assoc (Z := _) _).symm))
 
-end TruncationComparison
+/-- A derived limit of an inverse system is a derived limit of every isomorphic one. -/
+private lemma exists_distTriang_of_iso {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
+    [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] {X Y : ℕᵒᵖ ⥤ D}
+    [HasProduct fun n : ℕ ↦ X.obj ⟨n⟩] [HasProduct fun n : ℕ ↦ Y.obj ⟨n⟩]
+    (e : ∀ n : ℕ, X.obj ⟨n⟩ ≅ Y.obj ⟨n⟩)
+    (he : ∀ n : ℕ, X.map (homOfLE (Nat.le_succ n)).op ≫ (e n).hom =
+      (e (n + 1)).hom ≫ Y.map (homOfLE (Nat.le_succ n)).op)
+    {L : D} {p : L ⟶ ∏ᶜ fun n : ℕ ↦ X.obj ⟨n⟩} {δ : (∏ᶜ fun n : ℕ ↦ X.obj ⟨n⟩) ⟶ L⟦(1 : ℤ)⟧}
+    (h : Triangle.mk p (Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ X.obj ⟨n⟩) n -
+      Pi.π (fun n : ℕ ↦ X.obj ⟨n⟩) (n + 1) ≫ X.map (homOfLE (Nat.le_succ n)).op) δ ∈
+        distTriang D) :
+    ∃ (p' : L ⟶ ∏ᶜ fun n : ℕ ↦ Y.obj ⟨n⟩) (δ' : _ ⟶ _),
+      (∀ n, p' ≫ Pi.π _ n = p ≫ Pi.π _ n ≫ (e n).hom) ∧
+      Triangle.mk p' (Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) n -
+        Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) (n + 1) ≫ Y.map (homOfLE (Nat.le_succ n)).op) δ' ∈
+          distTriang D := by
+  let i : (∏ᶜ fun n : ℕ ↦ X.obj ⟨n⟩) ≅ ∏ᶜ fun n : ℕ ↦ Y.obj ⟨n⟩ :=
+    ⟨Limits.Pi.map fun n ↦ (e n).hom, Limits.Pi.map fun n ↦ (e n).inv, by ext; simp, by ext; simp⟩
+  have hi (n : ℕ) : i.hom ≫ Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) n = Pi.π _ n ≫ (e n).hom := by
+    simp [i]
+  have hi' (n : ℕ) : i.inv ≫ Pi.π _ n ≫ (e n).hom = Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) n := by
+    rw [← hi, Iso.inv_hom_id_assoc]
+  have h₁ : (p ≫ i.hom) ≫ i.inv = 𝟙 L ≫ p := by simp
+  have h₂ : (Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) n -
+      Pi.π (fun n : ℕ ↦ Y.obj ⟨n⟩) (n + 1) ≫ Y.map (homOfLE (Nat.le_succ n)).op) ≫ i.inv =
+        i.inv ≫ Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ X.obj ⟨n⟩) n -
+          Pi.π (fun n : ℕ ↦ X.obj ⟨n⟩) (n + 1) ≫ X.map (homOfLE (Nat.le_succ n)).op := by
+    refine (cancel_mono i.hom).1 (Pi.hom_ext _ _ fun n ↦ ?_)
+    simp [hi, Preadditive.comp_sub, Preadditive.sub_comp, he, hi', reassoc_of% hi']
+  obtain ⟨δ', h'⟩ :=
+    exists_distinguished_of_iso (p ≫ i.hom) _ _ h (Iso.refl _) i.symm i.symm h₁ h₂
+  exact ⟨_, δ', fun n ↦ by rw [Category.assoc, hi], h'⟩
 
-/-- Let `O` be a sheaf of rings on a site, let `K` be a cochain complex of `O`-modules, and let
-`𝓘` be an inverse system of K-injective complexes with degreewise split-epimorphic transition
-maps resolving the truncations `τ_{≥ -n} K` compatibly with the canonical maps
-`K ⟶ τ_{≥ -n} K`. If a subset `B` of the objects of the site covers every object and
-`H^p(V, H^q(K)) = 0` for every `V ∈ B`, every `p > d` and every `q < 0`, then the canonical map
-`γ : K ⟶ lim 𝓘` is a quasi-isomorphism. -/
+end Comparison
+
+/-- Let `K` be a complex of `O`-modules and `𝓘` an inverse system of K-injective complexes, with
+transition maps that are split epimorphisms in each degree, that resolves the truncations
+`τ_{≥ -n} K` compatibly.  Suppose that every object of the site has a covering by members of a class
+`B`, and that `H^p(V, H^q(K)) = 0` for `V ∈ B`, `p > d` and `q < 0`.  Then the canonical map
+`K ⟶ lim 𝓘` is a quasi-isomorphism. -/
 @[stacks 070Q]
 theorem quasiIso_to_limit_of_truncGE_resolutions {C : Type u} [Category.{u} C]
     {J : GrothendieckTopology C} (O : Sheaf J RingCat.{u})
@@ -158,123 +176,19 @@ theorem quasiIso_to_limit_of_truncGE_resolutions {C : Type u} [Category.{u} C]
   obtain ⟨γ₀, hγ₀, hiff⟩ := hmain K f hf hcompat
   rw [show γ = γ₀ from limit.hom_ext fun ⟨n⟩ ↦ by rw [hγ n, hγ₀ n]]
   refine hiff.mpr fun L c p δ hT hc ↦ ?_
-  have hπG (n : ℕ) :
-      (DerivedCategory.TStructure.t.truncGEπ
-            (-((n + 1 : ℕ) : ℤ))).app (DerivedCategory.Q.obj K) ≫
-          (DCAG.DerivedLimit.truncGETower (SheafOfModules.{u} O)
-            (DerivedCategory.Q.obj K)).map (homOfLE (Nat.le_succ n)).op =
-        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app (DerivedCategory.Q.obj K) := by
-    rw [DCAG.DerivedLimit.truncGETower_map_homOfLE_succ]
-    exact DerivedCategory.TStructure.t.π_natTransTruncGEOfLE_app
-      (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (by omega) (DerivedCategory.Q.obj K)
-  have hlad (n : ℕ) :
-      (DerivedCategory.TStructure.t.truncGEπ
-            (-((n + 1 : ℕ) : ℤ))).app (DerivedCategory.Q.obj K) ≫
-          (DCAG.DerivedLimit.truncGETower (SheafOfModules.{u} O)
-              (DerivedCategory.Q.obj K)).map (homOfLE (Nat.le_succ n)).op ≫
-            (truncGEQIso K (-(n : ℤ))).hom ≫ DerivedCategory.Q.map (f n) =
-        (DerivedCategory.TStructure.t.truncGEπ
-            (-((n + 1 : ℕ) : ℤ))).app (DerivedCategory.Q.obj K) ≫
-          ((truncGEQIso K (-((n + 1 : ℕ) : ℤ))).hom ≫ DerivedCategory.Q.map (f (n + 1))) ≫
-            DerivedCategory.Q.map (𝓘.map (homOfLE (Nat.le_succ n)).op) := by
-    have hL : (DerivedCategory.TStructure.t.truncGEπ
-            (-((n + 1 : ℕ) : ℤ))).app (DerivedCategory.Q.obj K) ≫
-          (DCAG.DerivedLimit.truncGETower (SheafOfModules.{u} O)
-              (DerivedCategory.Q.obj K)).map (homOfLE (Nat.le_succ n)).op ≫
-            (truncGEQIso K (-(n : ℤ))).hom ≫ DerivedCategory.Q.map (f n) =
-          DerivedCategory.Q.map (K.πTruncGE (-(n : ℤ)) ≫ f n) := by
-      refine (Category.assoc _ _ _).symm.trans ?_
-      refine (congrArg (fun z ↦ z ≫ (truncGEQIso K (-(n : ℤ))).hom ≫
-        DerivedCategory.Q.map (f n)) (hπG n)).trans ?_
-      refine (Category.assoc _ _ _).symm.trans ?_
-      refine (congrArg (fun z ↦ z ≫ DerivedCategory.Q.map (f n))
-        (truncGEπ_comp_truncGEQIso_hom K (-(n : ℤ)))).trans ?_
-      exact (DerivedCategory.Q.map_comp _ _).symm
-    have hR : (DerivedCategory.TStructure.t.truncGEπ
-            (-((n + 1 : ℕ) : ℤ))).app (DerivedCategory.Q.obj K) ≫
-          ((truncGEQIso K (-((n + 1 : ℕ) : ℤ))).hom ≫ DerivedCategory.Q.map (f (n + 1))) ≫
-            DerivedCategory.Q.map (𝓘.map (homOfLE (Nat.le_succ n)).op) =
-          DerivedCategory.Q.map (K.πTruncGE (-(n : ℤ)) ≫ f n) := by
-      rw [Category.assoc, reassoc_of% (truncGEπ_comp_truncGEQIso_hom K _), ← Functor.map_comp,
-        ← Functor.map_comp, hcompat]
-    exact hL.trans hR.symm
-  let E : DerivedCategory (SheafOfModules.{u} O) := DerivedCategory.Q.obj K
-  let G : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u} O) :=
-    DCAG.DerivedLimit.truncGETower (SheafOfModules.{u} O) E
-  let H : ℕᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u} O) := 𝓘 ⋙ DerivedCategory.Q
-  let b (n : ℕ) : G.obj ⟨n⟩ ⟶ DerivedCategory.Q.obj (K.truncGE (-(n : ℤ))) :=
-    (truncGEQIso K (-(n : ℤ))).hom
-  let a (n : ℕ) : G.obj ⟨n⟩ ⟶ H.obj ⟨n⟩ := b n ≫ DerivedCategory.Q.map (f n)
-  have ha (n : ℕ) : IsIso (a n) := by
-    have := hf n
-    exact IsIso.comp_isIso' (truncGEQIso K (-(n : ℤ))).isIso_hom inferInstance
-  have ha_step (n : ℕ) : G.map (homOfLE (Nat.le_succ n)).op ≫ a n =
-      a (n + 1) ≫ H.map (homOfLE (Nat.le_succ n)).op := by
-    have := ha n
-    have h₀ : DerivedCategory.TStructure.t.IsGE (G.obj ⟨n⟩) (-(n : ℤ)) := by
-      change DerivedCategory.TStructure.t.IsGE
-        ((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj E) (-(n : ℤ))
-      infer_instance
-    have h₁ : DerivedCategory.TStructure.t.IsGE (H.obj ⟨n⟩) (-(n : ℤ)) :=
-      DerivedCategory.TStructure.t.isGE_of_iso (asIso (a n)) _
-    have h₂ : DerivedCategory.TStructure.t.IsGE (H.obj ⟨n⟩) (-((n + 1 : ℕ) : ℤ)) :=
-      DerivedCategory.TStructure.t.isGE_of_ge (H.obj ⟨n⟩) (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ))
-        (by omega)
-    exact DerivedCategory.TStructure.t.from_truncGE_obj_ext (hlad n)
-  let ainv (n : ℕ) : H.obj ⟨n⟩ ⟶ G.obj ⟨n⟩ := inv (a n)
-  let e : Discrete.functor (fun n : ℕ ↦ H.obj ⟨n⟩) ≅ Discrete.functor (fun n : ℕ ↦ G.obj ⟨n⟩) :=
-    Discrete.natIso fun n ↦ asIso (ainv n.as)
-  have hprodG : HasProduct fun n : ℕ ↦ G.obj ⟨n⟩ := hasLimit_of_iso e
-  let p' : L ⟶ ∏ᶜ fun n : ℕ ↦ G.obj ⟨n⟩ := p ≫ CategoryTheory.Limits.Pi.map fun n : ℕ ↦ ainv n
-  have hp' : ∃ δ', Triangle.mk p'
-      (Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) n -
-        Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op) δ' ∈
-      distTriang _ := by
-    let q : (∏ᶜ fun n : ℕ ↦ H.obj ⟨n⟩) ≅ ∏ᶜ fun n : ℕ ↦ G.obj ⟨n⟩ :=
-      { hom := CategoryTheory.Limits.Pi.map fun n : ℕ ↦ ainv n
-        inv := CategoryTheory.Limits.Pi.map fun n : ℕ ↦ a n
-        hom_inv_id := by ext n; simp [ainv, a]
-        inv_hom_id := by ext n; simp [ainv, a] }
-    have hstep (n : ℕ) : H.map (homOfLE (Nat.le_succ n)).op ≫ ainv n =
-        ainv (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op := by
-      have := ha n
-      have := ha (n + 1)
-      calc H.map (homOfLE (Nat.le_succ n)).op ≫ ainv n =
-            (ainv (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op ≫ a n) ≫ ainv n := by
-              rw [ha_step n]; simp [ainv, a, Category.assoc]
-        _ = ainv (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op := by
-              simp [ainv, a, Category.assoc]
-    let sG := Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) n -
-      Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) (n + 1) ≫ G.map (homOfLE (Nat.le_succ n)).op
-    let sH := Pi.lift fun n : ℕ ↦ Pi.π (fun n : ℕ ↦ H.obj ⟨n⟩) n -
-      Pi.π (fun n : ℕ ↦ H.obj ⟨n⟩) (n + 1) ≫ H.map (homOfLE (Nat.le_succ n)).op
-    have hs : sH ≫ q.hom = q.hom ≫ sG := by
-      refine Pi.hom_ext _ _ fun n ↦ ?_
-      simp only [q, sH, sG, Category.assoc, Pi.map_π, Pi.map_π_assoc, Pi.lift_comp_π,
-        Pi.lift_comp_π_assoc, Preadditive.comp_sub, Preadditive.sub_comp]
-      rw [hstep n]
-    refine ⟨q.inv ≫ δ, isomorphic_distinguished _ hT _
-      (Triangle.isoMk (Triangle.mk p sH δ) (Triangle.mk p' sG (q.inv ≫ δ))
-        (Iso.refl _) q q (by simp [p', q]) hs (by simp)).symm⟩
-  obtain ⟨δ', hT'⟩ := hp'
-  have hc' (n : ℕ) : c ≫ p' ≫ Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) n =
-      (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E := by
-    have hcancel : DerivedCategory.Q.map (f n) ≫ ainv n = (truncGEQIso K (-(n : ℤ))).inv := by
-      have := ha n
-      refine (cancel_epi (truncGEQIso K (-(n : ℤ))).hom).1 ?_
-      refine (Category.assoc _ _ _).symm.trans ?_
-      exact (IsIso.hom_inv_id (a n)).trans (truncGEQIso K (-(n : ℤ))).hom_inv_id.symm
-    have h1 : c ≫ p' ≫ Pi.π (fun n : ℕ ↦ G.obj ⟨n⟩) n =
-        (c ≫ p ≫ Pi.π (fun n : ℕ ↦ H.obj ⟨n⟩) n) ≫ ainv n := by
-      simp [p', H, Category.assoc, Pi.map_π, Functor.comp_obj]
-    refine h1.trans ((congrArg (· ≫ ainv n) (hc n)).trans ?_)
-    rw [Functor.map_comp, Category.assoc, hcancel]
-    exact Q_map_πTruncGE_comp_truncGEQIso_inv K (-(n : ℤ))
-  exact isIso_to_isDerivedLimit_truncGETower_of_cohomology_vanishing O E (d : ℤ)
-    (by omega) B hB
-    (fun V hV p hp q hq ↦ hvan V hV p (by exact_mod_cast hp) q hq)
-    L p' ⟨δ', hT'⟩ c hc'
+  obtain ⟨e, he, he'⟩ := exists_truncGETower_iso (X := 𝓘 ⋙ DerivedCategory.Q)
+    (fun n ↦ DerivedCategory.Q.map (K.πTruncGE (-(n : ℤ)) ≫ f n))
+    (fun n ↦ isGE_Q_obj_of_quasiIso (f n) (hf n))
+    (fun n i hi ↦ isIso_homologyMap_πTruncGE_comp (f n) (hf n) hi)
+    (fun n ↦ by
+      rw [Functor.comp_map, ← Functor.map_comp, Category.assoc, hcompat n])
+  have : HasProduct fun n : ℕ ↦ (DCAG.DerivedLimit.truncGETower _ (DerivedCategory.Q.obj K)).obj
+      ⟨n⟩ :=
+    hasLimit_of_iso (F := Discrete.functor fun n : ℕ ↦ (𝓘 ⋙ DerivedCategory.Q).obj ⟨n⟩)
+      (Discrete.natIso fun n ↦ e n.as)
+  obtain ⟨p', δ', hp', hT'⟩ := exists_distTriang_of_iso e he' hT
+  refine isIso_to_isDerivedLimit_truncGETower_of_cohomology_vanishing O _ (d : ℤ) (by lia) B hB
+    (fun V hV p hp q hq ↦ hvan V hV p (by exact_mod_cast hp) q hq) L _ ⟨δ', hT'⟩ c fun n ↦ ?_
+  rw [← he n, ← hc n, hp', Category.assoc, Category.assoc]
 
 end DCAG.Cohomology
-
-end

@@ -5,9 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Affine.PowerTorsion
 public import Preliminaries.DerivedCategories.RestrictScalarsLinear
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorInvertibleScalar
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorScalar
 
 /-!
 # Multiplication by a function of the base, on affine schemes
@@ -45,8 +46,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U' U : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj U)] [IsAffine ((toScheme B S hS).obj U')] (g : U' ⟶ U)

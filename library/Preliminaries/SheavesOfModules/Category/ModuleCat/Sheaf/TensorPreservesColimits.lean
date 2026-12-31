@@ -2,86 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorPreservesColimits.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithfulLimits
+public import Preliminaries.Tags.StacksAttribute
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Localization
 public import Mathlib.Algebra.Colimit.TensorProduct
-public import Mathlib.Algebra.Exact.Basic
+public import Mathlib.CategoryTheory.Adjunction.FullyFaithfulLimits
 public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
 public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
-public import Mathlib.RingTheory.Finiteness.Basic
-import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
 
 /-!
-# Tensoring a sheaf of modules commutes with colimits
-
-Let `(C, J)` be a site, `R` a sheaf of commutative rings on it and `F` a sheaf of `R`-modules.
-Stacks 05NB says that the functor `G ↦ F ⊗_R G` on sheaves of modules commutes with arbitrary
-colimits.
-
-The tensor product of sheaves of modules is the sheafification of the objectwise tensor
-product of the underlying presheaves, so the statement splits into two halves. At the presheaf
-level the objectwise tensor product preserves colimits because colimits of presheaves of
-modules are computed objectwise and, over a fixed ring, `M ⊗ -` is a left adjoint
-(`moduleTensorAdjunction`). The second half is that sheafification may be moved across the
-tensor product, i.e. that the comparison
-`sheafify (F ⊗ P) ⟶ sheafify (F ⊗ sheafify P)` is an isomorphism; by the universal property of
-the localization `sheafification` inverts, this is the statement that tensoring preserves the
-class `J.W` of locally bijective maps of presheaves. That statement is `TensorLocalization`
-below: local surjectivity is a covering-sieve chase on simple tensors, and local injectivity
-is the delicate half — a relation among finitely many pure tensors is captured in a finitely
-generated submodule of the target, the generators are lifted on a finite intersection of
-covering image sieves, and right exactness of the tensor product then exhibits the restricted
-relation as a finite sum of pure tensors with factors in the kernel, each of which dies on a
-further covering sieve.
+# Tensor products of sheaves of modules commute with colimits
 
 ## Main definitions
 
-* `PresheafOfModules.tensorBifunctor`: the native curried objectwise tensor product of
-  presheaves of modules, with module size independent of ring size.
-* `DCAG.SheafOfModules.Tensor.sheafTensor`: the canonical curried tensor product of sheaves
-  of modules.
-* `moduleTensorAdjunction`: the pointwise tensor-hom adjunction used to preserve colimits.
+* `DCAG.SheafOfModules.TensorColimits.tensorSheafificationIsoGeneral`: the tensor product with `F`
+  commutes with sheafification.
 
 ## Main results
 
-* `tensorLeft_preservesColimits`: tensoring with a fixed sheaf of modules
-  preserves all colimits indexed in the module universe.
-* `TensorLocalization.W_whiskerRight`: tensoring preserves locally bijective maps of
-  presheaves of modules. This is the engine of the above.
-
-## Implementation notes
-
-The ring and module universes are independent: the statement is for `R : Sheaf J CommRingCat.{w}`
-and `F : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)` with `w` and `z` unrelated,
-and the colimit diagrams have objects in the module universe `z` and morphisms in an arbitrary
-universe `a`. The ringed-space form of the tag is the case `C = Opens X`,
-`J = Opens.grothendieckTopology X`.
-
-`TensorLocalization` retains the finite-relation and covering-sieve results establishing
-stability of local bijections in independent ring and module universes. Every tensor object and
-morphism in those statements is the canonical root `PresheafOfModules.tensorObj` or
-`PresheafOfModules.tensorHom`; there is no separate tensor implementation here.
-
-Fixed-factor functors are used directly as components of the native bifunctors. Generic
-functor flipping supplies the right-tensor functor in the commutativity comparison, while
-`DCAG.SheafOfModules.Tensor.ringSheaf` supplies the coefficient sheaf. The equalizer-sieve
-membership lemma `mem_equalizerSieve_zero_iff` lets the finite-relation proofs convert the
-restriction equation in term mode without changing the representation of tensor sections.
+* `DCAG.SheafOfModules.TensorColimits.TensorLocalization.W_whiskerRight`: if `f` is locally
+  bijective, then so is `f ⊗ X`.
+* `DCAG.SheafOfModules.TensorColimits.tensorLeft_preservesColimits`: the functor `F ⊗ -` on sheaves
+  of modules preserves colimits.
 
 ## References
 
+* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
 * [Stacks Project, Tag 05NB](https://stacks.math.columbia.edu/tag/05NB)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA), sheafification and the
-  tensor product.
-* [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER), flatness and the
-  objectwise tensor product.
 -/
 
 @[expose] public section
@@ -99,18 +52,15 @@ namespace TensorLocalization
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 variable (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
 
-/-- Membership of `ψ` in the equalizer sieve of `x` and `0` is the vanishing of the restriction
-of `x` along `ψ`. The two sides are the same proposition by definition; naming the equivalence
-lets the proofs below convert in term mode, without rewriting underneath the identification of
-the sections of a tensor-product presheaf with a tensor product of sections (that
-identification is not available at the transparency `rw` uses to build its motive). -/
+/-- A morphism lies in the sieve of the equality of `x` and `0` if and only if the restriction of
+`x` is zero. -/
 private lemma mem_equalizerSieve_zero_iff {F : Cᵒᵖ ⥤ AddCommGrpCat.{z}} {V : C}
     (x : ToType (F.obj (.op V))) {W : C} (ψ : W ⟶ V) :
     (Presheaf.equalizerSieve (F := F) (X := .op V) x 0).arrows ψ ↔
       ConcreteCategory.hom (F.map ψ.op) x = 0 :=
-  ⟨fun h => h.trans (map_zero _), fun h => h.trans (map_zero _).symm⟩
+  ⟨fun h ↦ h.trans (map_zero _), fun h ↦ h.trans (map_zero _).symm⟩
 
-/-- Tensoring a locally surjective map is locally surjective. -/
+/-- If `f` is locally surjective, then so is `f ⊗ X`. -/
 theorem W_whiskerRight_isLocallySurjective
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -130,7 +80,7 @@ theorem W_whiskerRight_isLocallySurjective
         = (ConcreteCategory.hom (B.map φ.op)) b ⊗ₜ[𝒪.obj (.op V)]
           (ConcreteCategory.hom (X.map φ.op)) x
     exact congrArg
-      (fun t => t ⊗ₜ[𝒪.obj (.op V)] (ConcreteCategory.hom (X.map φ.op)) x) ha
+      (fun t ↦ t ⊗ₜ[𝒪.obj (.op V)] (ConcreteCategory.hom (X.map φ.op)) x) ha
   constructor
   intro U t
   change Presheaf.imageSieve ((PresheafOfModules.toPresheaf _).map
@@ -145,8 +95,7 @@ theorem W_whiskerRight_isLocallySurjective
     rw [map_add, ha, hc]
     exact (map_add _ _ _).symm
 
-/-- If the restriction of `k` along `ψ` vanishes, so does the restriction of `k ⊗ₜ y` along
-`ψ` in `A ⊗ X`. -/
+/-- If the restriction of `k` is zero, then so is that of `k ⊗ y`. -/
 theorem restrict_tmul_ker_eq_zero
     {A : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)}
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -157,8 +106,7 @@ theorem restrict_tmul_ker_eq_zero
       (ConcreteCategory.hom (X.map ψ.op)) y = 0
   rw [hψ, TensorProduct.zero_tmul]
 
-/-- If `f` is locally injective and `f k = 0`, then `k ⊗ₜ y` vanishes locally in `A ⊗ X`: the
-sieve on which its restriction is zero is covering. -/
+/-- Let `f` be locally injective.  If `f k = 0`, then `k ⊗ y` is locally zero. -/
 theorem c3_single
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -183,7 +131,7 @@ theorem c3_single
   exact (mem_equalizerSieve_zero_iff _ ψ).mpr
     (restrict_tmul_ker_eq_zero 𝒪 X k y ψ ((mem_equalizerSieve_zero_iff _ ψ).mp hψ))
 
-/-- If two sections of `A ⊗ X` vanish locally, so does their sum. -/
+/-- The sum of two sections of `A ⊗ X` that are locally zero is locally zero. -/
 theorem eq_sieve_add
     {A : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)}
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -212,8 +160,8 @@ theorem eq_sieve_add
     _ = (0 : _) + 0 := congrArg₂ (· + ·) e1 e2
     _ = 0 := add_zero 0
 
-/-- If `f` is locally injective, then a finite sum of pure tensors `k ⊗ₜ y` with each `k` in the
-kernel of `f` vanishes locally in `A ⊗ X`. -/
+/-- Let `f` be locally injective.  A finite sum of tensors `k ⊗ y` with `f k = 0` is locally zero.
+-/
 theorem c3_sum
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -228,21 +176,40 @@ theorem c3_sum
   classical
   induction S using Finset.induction with
   | empty =>
-    refine J.superset_covering (fun W ψ _ => ?_) (J.top_mem V)
+    refine J.superset_covering (fun W ψ _ ↦ ?_) (J.top_mem V)
     exact (mem_equalizerSieve_zero_iff _ ψ).mpr (map_zero _)
   | insert a s ha ih =>
     have hsplit : ∑ p ∈ insert a s, p.1 ⊗ₜ[𝒪.obj (.op V)] p.2
         = a.1 ⊗ₜ[𝒪.obj (.op V)] a.2 + ∑ p ∈ s, p.1 ⊗ₜ[𝒪.obj (.op V)] p.2 :=
       Finset.sum_insert ha
-    refine Eq.mpr (congrArg (fun t => Presheaf.equalizerSieve
+    refine Eq.mpr (congrArg (fun t ↦ Presheaf.equalizerSieve
       (F := (PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).obj
         (tensorObj (O := 𝒪) A X))
       (X := .op V) t 0 ∈ J V) hsplit) ?_
     exact eq_sieve_add 𝒪 X _ _
       (c3_single 𝒪 f X hinj a.1 a.2 (hS a (Finset.mem_insert_self a s)))
-      (ih (fun p hp => hS p (Finset.mem_insert_of_mem hp)))
+      (ih (fun p hp ↦ hS p (Finset.mem_insert_of_mem hp)))
 
-/-- Right exactness extracts a finite kernel decomposition after restriction. -/
+/-- An element that `f ⊗ X` annihilates is a sum of tensors `k ⊗ y` with `f k = 0`. -/
+private theorem exists_eq_sum_tmul_of_rTensor_rangeRestrict_eq_zero {R : Type w} [CommRing R]
+    {A B X : Type z} [AddCommGroup A] [AddCommGroup B] [AddCommGroup X]
+    [Module R A] [Module R B] [Module R X] (f : A →ₗ[R] B) (t : TensorProduct R A X)
+    (ht : LinearMap.rTensor X f.rangeRestrict t = 0) :
+    ∃ S : Finset (A × X), (∀ p ∈ S, f p.1 = 0) ∧ t = ∑ p ∈ S, p.1 ⊗ₜ[R] p.2 := by
+  classical
+  obtain ⟨w, rfl⟩ := (rTensor_exact X (LinearMap.exact_subtype_ker_map f.rangeRestrict)
+    f.surjective_rangeRestrict t).1 ht
+  obtain ⟨S, rfl⟩ := TensorProduct.exists_finset w
+  refine ⟨S.map ⟨fun p ↦ (p.1.1, p.2), fun p q h ↦ ?_⟩, fun p hp ↦ ?_, ?_⟩
+  · obtain ⟨h₁, h₂⟩ := Prod.mk.inj h
+    exact Prod.ext (Subtype.ext h₁) h₂
+  · obtain ⟨q, _, rfl⟩ := Finset.mem_map.1 hp
+    exact congrArg Subtype.val q.1.2
+  · rw [map_sum, Finset.sum_map]
+    exact Finset.sum_congr rfl fun p _ ↦ LinearMap.rTensor_tmul _ _ _ _
+
+/-- If `f ⊗ X` annihilates a sum of tensors, then after restriction the sum is one of tensors `k ⊗
+y` with `f k = 0`. -/
 theorem sum_tmul_restrict_ker_decomp
     {RU RV : Type w} [CommRing RU] [CommRing RV] (ρ : RU →+* RV)
     {AU BU XU AV BV XV : Type z}
@@ -262,7 +229,7 @@ theorem sum_tmul_restrict_ker_decomp
       ∑ i, (rA (a i)) ⊗ₜ[RV] (rX (x i)) = ∑ p ∈ S, p.1 ⊗ₜ[RV] p.2 := by
   classical
   let σ : ↥P →ₛₗ[ρ] ↥(LinearMap.range fV) :=
-    { toFun := fun b => ⟨rB b, hlift b⟩
+    { toFun := fun b ↦ ⟨rB b, hlift b⟩
       map_add' := by intro b c; apply Subtype.ext; simp [map_add]
       map_smul' := by intro r b; apply Subtype.ext; simp [map_smulₛₗ] }
   let Φ := TensorProduct.map σ rX
@@ -271,43 +238,12 @@ theorem sum_tmul_restrict_ker_decomp
   have hΦval : Φ (∑ i, (⟨fU (a i), hmemP i⟩ : ↥P) ⊗ₜ[RU] x i)
       = ∑ i, (fV.rangeRestrict (rA (a i))) ⊗ₜ[RV] (rX (x i)) := by
     rw [map_sum]
-    exact Finset.sum_congr rfl fun i _ => congrArg (· ⊗ₜ[RV] rX (x i)) (Subtype.ext (hnat (a i)))
+    exact Finset.sum_congr rfl fun i _ ↦ congrArg (· ⊗ₜ[RV] rX (x i)) (Subtype.ext (hnat (a i)))
   have hzero : ∑ i, (fV.rangeRestrict (rA (a i))) ⊗ₜ[RV] (rX (x i)) = 0 := by
     rw [← hΦval, hΦ0]
-  set z' : TensorProduct RV AV XV := ∑ i, (rA (a i)) ⊗ₜ[RV] (rX (x i)) with hz'
-  have hrt : LinearMap.rTensor XV fV.rangeRestrict z' = 0 := by
-    rw [hz', map_sum]
-    rw [← hzero]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [LinearMap.rTensor_tmul]
-  have hg : Function.Surjective fV.rangeRestrict := LinearMap.surjective_rangeRestrict fV
-  have hexact : Function.Exact (LinearMap.ker fV.rangeRestrict).subtype fV.rangeRestrict :=
-    LinearMap.exact_subtype_ker_map fV.rangeRestrict
-  have hT := rTensor_exact XV hexact hg
-  rw [LinearMap.exact_iff] at hT
-  have hmem : z' ∈ LinearMap.range (LinearMap.rTensor XV (LinearMap.ker
-      fV.rangeRestrict).subtype) := by
-    rw [← hT]; exact hrt
-  obtain ⟨w, hw⟩ := hmem
-  obtain ⟨S, hS⟩ := TensorProduct.exists_finset w
-  let emb : (LinearMap.ker fV.rangeRestrict × XV) ↪ (AV × XV) :=
-    ⟨fun p => ((p.1 : AV), p.2), by
-      intro u v huv
-      simp only [Prod.mk.injEq, Subtype.coe_inj] at huv
-      exact Prod.ext huv.1 huv.2⟩
-  refine ⟨S.map emb, ?_, ?_⟩
-  · intro p hp
-    simp only [Finset.mem_map, emb] at hp
-    obtain ⟨q, hq, rfl⟩ := hp
-    have hk : (q.1 : AV) ∈ LinearMap.ker fV := by
-      rw [← LinearMap.ker_rangeRestrict fV]; exact q.1.2
-    exact hk
-  · rw [← hw, hS, map_sum, Finset.sum_map]
-    apply Finset.sum_congr rfl
-    intro p hp
-    simp only [emb, LinearMap.rTensor_tmul, Submodule.subtype_apply]
-    rfl
+  refine exists_eq_sum_tmul_of_rTensor_rangeRestrict_eq_zero fV _ ?_
+  rw [map_sum]
+  exact hzero
 
 /-- A finite intersection of covering sieves is covering. -/
 theorem iInf_finset_covering {U : C} {β : Type z} (s : Finset β) (Gs : β → Sieve U)
@@ -318,11 +254,54 @@ theorem iInf_finset_covering {U : C} {β : Type z} (s : Finset β) (Gs : β → 
   | insert b s hb ih =>
     rw [Finset.iInf_insert]
     exact J.intersection_covering (hGs b (Finset.mem_insert_self b s))
-      (ih (fun x hx => hGs x (Finset.mem_insert_of_mem hx)))
+      (ih (fun x hx ↦ hGs x (Finset.mem_insert_of_mem hx)))
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
 
-/-- A finite tensor relation lifts on a covering sieve, using local surjectivity. -/
+/-- If a sum of tensors `b i ⊗ x i` is zero, then it is zero already in `N ⊗ X`, for a finitely
+generated submodule `N` that contains the `b i`. -/
+private theorem exists_fg_sum_tmul_eq_zero {R : Type w} [CommRing R] {B X : Type z}
+    [AddCommGroup B] [AddCommGroup X] [Module R B] [Module R X] {ι : Type*} [Fintype ι]
+    (b : ι → B) (x : ι → X) (h : ∑ i, b i ⊗ₜ[R] x i = 0) :
+    ∃ N : Submodule R B, N.FG ∧ ∃ hb : ∀ i, b i ∈ N, ∑ i, (⟨b i, hb i⟩ : N) ⊗ₜ[R] x i = 0 := by
+  let N₀ := Submodule.span R (Set.range b)
+  have hb (i) : b i ∈ N₀ := Submodule.subset_span (Set.mem_range_self i)
+  have h₀ : LinearMap.rTensor X N₀.subtype (∑ i, (⟨b i, hb i⟩ : N₀) ⊗ₜ[R] x i) =
+      LinearMap.rTensor X N₀.subtype 0 := by
+    rw [map_sum, map_zero]
+    exact h
+  obtain ⟨N, hN, hle, hN'⟩ :=
+    (Submodule.fg_span (Set.finite_range b)).exists_rTensor_fg_inclusion_eq h₀
+  refine ⟨N, hN, fun i ↦ hle (hb i), ?_⟩
+  rw [map_sum, map_zero] at hN'
+  exact hN'
+
+omit [J.WEqualsLocallyBijective AddCommGrpCat.{z}] in
+/-- The restrictions of the elements of a finitely generated submodule lie locally in the image of a
+locally surjective morphism. -/
+private theorem exists_covering_restrict_mem_range
+    {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
+    (hf : Presheaf.IsLocallySurjective J
+      ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f))
+    (U : C) (N : Submodule (𝒪.obj (.op U)) (B.obj (.op U))) (hN : N.FG) :
+    ∃ G ∈ J U, ∀ ⦃V : C⦄ (ψ : V ⟶ U), G.arrows ψ → ∀ b : N,
+      (B.restrictₛₗ ψ.op) (b : B.obj (.op U)) ∈ LinearMap.range (f.app (.op V)).hom := by
+  classical
+  obtain ⟨gens, rfl⟩ := hN
+  refine ⟨⨅ g ∈ gens, Presheaf.imageSieve
+    ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g,
+    iInf_finset_covering gens _ fun g _ ↦ hf.imageSieve_mem g, fun V ψ hψ ⟨b, hb⟩ ↦ ?_⟩
+  change (B.map ψ.op).hom b ∈ _
+  induction hb using Submodule.span_induction with
+  | mem g hg => exact (iInf_le_of_le (ι := B.obj (.op U)) g (iInf_le_of_le hg le_rfl) :
+      _ ≤ Presheaf.imageSieve
+        ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g) _ hψ
+  | zero => rw [map_zero]; exact zero_mem _
+  | add u v hu hv ihu ihv => rw [map_add]; exact add_mem ihu ihv
+  | smul r u hu ihu => rw [map_smulₛₗ]; exact Submodule.smul_mem _ _ ihu
+
+/-- If `f ⊗ X` annihilates a sum of tensors, then the sum is locally one of tensors `k ⊗ y` with `f
+k = 0`. -/
 theorem exists_locally_ker_decomp
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -334,88 +313,26 @@ theorem exists_locally_ker_decomp
         ∃ S : Finset (A.obj (.op V) × X.obj (.op V)),
           (∀ p ∈ S, (f.app (.op V)).hom p.1 = 0) ∧
           ((tensorObj (O := 𝒪) A X).map ψ.op).hom z = ∑ p ∈ S, p.1 ⊗ₜ[𝒪.obj (.op V)] p.2 := by
-  classical
-  have hsurj := hf.isLocallySurjective
   obtain ⟨S₀, hS₀⟩ := TensorProduct.exists_finset z
-  set aa : {p : A.obj (.op U) × X.obj (.op U) // p ∈ S₀} → A.obj (.op U) :=
-    fun p => (p : A.obj (.op U) × X.obj (.op U)).1 with haa
-  set xx : {p : A.obj (.op U) × X.obj (.op U) // p ∈ S₀} → X.obj (.op U) :=
-    fun p => (p : A.obj (.op U) × X.obj (.op U)).2 with hxx
-  have hzsum : z = ∑ i, aa i ⊗ₜ[𝒪.obj (.op U)] xx i := by
-    rw [hS₀]
-    exact (Finset.sum_coe_sort S₀ (fun p => p.1 ⊗ₜ[𝒪.obj (.op U)] p.2)).symm
-  have hzero0 : ∑ i, (f.app (.op U)).hom (aa i) ⊗ₜ[𝒪.obj (.op U)] xx i = 0 := by
-    have hcalc : ((tensorHom (O := 𝒪) f (𝟙 X)).app (.op U)).hom z
-        = ∑ i, (f.app (.op U)).hom (aa i) ⊗ₜ[𝒪.obj (.op U)] xx i := by
-      rw [hzsum, map_sum]
-      rfl
-    rw [← hcalc, hz]
-  -- Capture the tensor relation in a finitely generated submodule.
-  set N₀ : Submodule (𝒪.obj (.op U)) (B.obj (.op U)) :=
-    Submodule.span (𝒪.obj (.op U)) (Set.range (fun i => (f.app (.op U)).hom (aa i))) with hN₀
-  have hmem0 : ∀ i, (f.app (.op U)).hom (aa i) ∈ N₀ :=
-    fun i => Submodule.subset_span (Set.mem_range_self i)
-  set t₀ : TensorProduct (𝒪.obj (.op U)) (↥N₀) (X.obj (.op U)) :=
-    ∑ i, (⟨(f.app (.op U)).hom (aa i), hmem0 i⟩ : ↥N₀) ⊗ₜ[𝒪.obj (.op U)] xx i with ht₀
-  have hsub : (LinearMap.rTensor (X.obj (.op U)) N₀.subtype) t₀
-      = (LinearMap.rTensor (X.obj (.op U)) N₀.subtype) 0 := by
-    rw [ht₀, map_sum, map_zero]
-    simp only [LinearMap.rTensor_tmul, Submodule.subtype_apply]
-    exact hzero0
-  obtain ⟨N', hN'fg, hle, hN'eq⟩ :=
-    (Submodule.fg_span (Set.finite_range _)).exists_rTensor_fg_inclusion_eq hsub
-  have hmemP : ∀ i, (f.app (.op U)).hom (aa i) ∈ N' := fun i => hle (hmem0 i)
-  have hsum0 : ∑ i, (⟨(f.app (.op U)).hom (aa i), hmemP i⟩ : ↥N') ⊗ₜ[𝒪.obj (.op U)] xx i = 0 := by
-    have e1 : (LinearMap.rTensor (X.obj (.op U)) (Submodule.inclusion hle)) t₀
-        = ∑ i, (⟨(f.app (.op U)).hom (aa i), hmemP i⟩ : ↥N') ⊗ₜ[𝒪.obj (.op U)] xx i := by
-      rw [ht₀, map_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [LinearMap.rTensor_tmul]
-      rfl
-    rw [← e1, hN'eq, map_zero]
-  -- Lift all generators on a finite intersection of covering image sieves.
-  obtain ⟨gens, hgens⟩ := hN'fg
-  set G : Sieve U := ⨅ g ∈ gens, Presheaf.imageSieve
-    ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g with hG
-  have hGcov : G ∈ J U :=
-    iInf_finset_covering gens _ (fun g _ => hsurj.imageSieve_mem g)
-  refine ⟨G, hGcov, ?_⟩
-  intro V ψ hψ
-  have hliftgen : ∀ g ∈ gens, (B.map ψ.op).hom g ∈ LinearMap.range (f.app (.op V)).hom := by
-    intro g hg
-    have hgψ : (Presheaf.imageSieve
-        ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g).arrows ψ := by
-      have hle2 : G ≤ Presheaf.imageSieve
-          ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f) g :=
-        iInf_le_of_le g (iInf_le _ hg)
-      exact hle2 _ hψ
-    obtain ⟨a', ha'⟩ := hgψ
-    exact ⟨a', ha'⟩
-  have hlift : ∀ b : ↥N',
-      (B.restrictₛₗ ψ.op) (b : B.obj (.op U)) ∈ LinearMap.range (f.app (.op V)).hom := by
-    rintro ⟨b, hb⟩
-    change (B.map ψ.op).hom b ∈ _
-    rw [← hgens] at hb
-    induction hb using Submodule.span_induction with
-    | mem g hg => exact hliftgen g hg
-    | zero => rw [map_zero]; exact zero_mem _
-    | add u v hu hv ihu ihv => rw [map_add]; exact add_mem ihu ihv
-    | smul r u hu ihu => rw [map_smulₛₗ]; exact Submodule.smul_mem _ _ ihu
-  -- Right exactness now gives a finite decomposition into kernel tensors.
-  obtain ⟨S, hSker, hSdec⟩ := sum_tmul_restrict_ker_decomp
+  have hzsum : z = ∑ i : S₀, i.1.1 ⊗ₜ[𝒪.obj (.op U)] i.1.2 :=
+    hS₀.trans (Finset.sum_coe_sort S₀ (fun p ↦ p.1 ⊗ₜ[𝒪.obj (.op U)] p.2)).symm
+  have hzero : ∑ i : S₀, (f.app (.op U)).hom i.1.1 ⊗ₜ[𝒪.obj (.op U)] i.1.2 = 0 := by
+    rw [hzsum, map_sum] at hz
+    exact hz
+  obtain ⟨N, hN, hmem, hsum⟩ := exists_fg_sum_tmul_eq_zero _ _ hzero
+  obtain ⟨G, hG, hlift⟩ := exists_covering_restrict_mem_range 𝒪 f hf.isLocallySurjective U N hN
+  refine ⟨G, hG, fun V ψ hψ ↦ ?_⟩
+  obtain ⟨S, hS, hSsum⟩ := sum_tmul_restrict_ker_decomp
     (ρ := ((𝒪 ⋙ forget₂ CommRingCat RingCat).map ψ.op).hom)
     (fU := (f.app (.op U)).hom) (fV := (f.app (.op V)).hom)
-    (rA := A.restrictₛₗ ψ.op) (rB := B.restrictₛₗ ψ.op)
-    (rX := X.restrictₛₗ ψ.op)
-    (hnat := fun a => (PresheafOfModules.naturality_apply f ψ.op a).symm)
-    (a := aa) (x := xx) (P := N') (hmemP := hmemP) (hsum0 := hsum0) (hlift := hlift)
-  refine ⟨S, hSker, ?_⟩
+    (rA := A.restrictₛₗ ψ.op) (rB := B.restrictₛₗ ψ.op) (rX := X.restrictₛₗ ψ.op)
+    (hnat := fun a ↦ (PresheafOfModules.naturality_apply f ψ.op a).symm)
+    (P := N) (hmemP := hmem) (hsum0 := hsum) (hlift := hlift ψ hψ)
+  refine ⟨S, hS, ?_⟩
   rw [hzsum, map_sum]
-  exact hSdec
+  exact hSsum
 
-/-- If `f` is in `J.W` and locally injective, then every section of `A ⊗ X` killed by `f ⊗ 𝟙 X`
-vanishes locally. -/
+/-- If `f` is locally bijective, then every section that `f ⊗ X` annihilates is locally zero. -/
 theorem equalizerSieve_zero_mem_of_whiskerRight_eq_zero
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -437,9 +354,9 @@ theorem equalizerSieve_zero_mem_of_whiskerRight_eq_zero
   have hφ' := (mem_equalizerSieve_zero_iff _ φ).mp hφ
   refine (mem_equalizerSieve_zero_iff _ (φ ≫ ψ)).mpr ?_
   exact (PresheafOfModules.map_comp_apply (tensorObj (O := 𝒪) A X) ψ.op φ.op z).trans
-    ((congrArg (fun t => ((tensorObj (O := 𝒪) A X).map φ.op).hom t) hSdec).trans hφ')
+    ((congrArg (fun t ↦ ((tensorObj (O := 𝒪) A X).map φ.op).hom t) hSdec).trans hφ')
 
-/-- If `f` is in `J.W`, then `f ⊗ 𝟙 X` is locally injective. -/
+/-- If `f` is locally bijective, then `f ⊗ X` is locally injective. -/
 theorem W_whiskerRight_isLocallyInjective_of_W
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
@@ -472,11 +389,8 @@ theorem W_whiskerRight_isLocallyInjective_of_W
   exact equalizerSieve_zero_mem_of_whiskerRight_eq_zero 𝒪 f X hf hinj (Opposite.unop U)
     (z₁ - z₂) (by simpa using hz')
 
-/-- Local bijections remain local bijections after tensoring: if the underlying map of
-presheaves of abelian groups of `f` is locally bijective, so is that of `f ▷ X`. This is the
-`J.W`-stability that makes sheafification pass through the tensor product, stated at
-independent ring and module universes. -/
-public theorem W_whiskerRight
+/-- If `f` is locally bijective, then so is `f ⊗ X`. -/
+theorem W_whiskerRight
     {A B : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat)} (f : A ⟶ B)
     (X : PresheafOfModules.{z} (𝒪 ⋙ forget₂ CommRingCat RingCat))
     (hf : J.W ((PresheafOfModules.toPresheaf (𝒪 ⋙ forget₂ CommRingCat RingCat)).map f)) :
@@ -491,11 +405,7 @@ end TensorLocalization
 open scoped TensorProduct
 open Opposite
 
-/-- The functor `N ↦ M ⊗[R] N` on `R`-modules, with the module universe independent of the ring
-universe: Mathlib's monoidal `tensorLeft` ties the two together, so this is restated by
-hand. Shared by `StacksFrontier.Algebra.Category.ModuleCat.Presheaf.FlatColimits` and
-`StacksFrontier.CategoryTheory.Sites.Modules.TensorColimits`, which build the same functor for the
-same reason; not `private` so that they can use this one instead of restating it. -/
+/-- The functor `N ↦ M ⊗ N` on modules in a universe independent of the ring. -/
 noncomputable def moduleTensorLeft {R : Type w} [CommRing R] (M : ModuleCat.{z} R) :
     ModuleCat.{z} R ⥤ ModuleCat.{z} R where
   obj N := ModuleCat.of R (M ⊗[R] N)
@@ -511,9 +421,7 @@ noncomputable def moduleTensorLeft {R : Type w} [CommRing R] (M : ModuleCat.{z} 
     intros
     rfl
 
-/-- The tensor-hom equivalence `(M ⊗[R] N ⟶ P) ≃ (N ⟶ Hom(M, P))`, exhibiting
-`moduleTensorLeft M` as a left adjoint; the data underlying `moduleTensorAdjunction`, which this
-section's `@[expose]` requires to be as public as that adjunction. -/
+/-- The bijection `Hom(M ⊗ N, P) ≅ Hom(N, Hom(M, P))`. -/
 noncomputable def moduleTensorHomEquiv {R : Type w} [CommRing R] (M N P : ModuleCat.{z} R) :
     ((moduleTensorLeft M).obj N ⟶ P) ≃
       (N ⟶ ((linearCoyoneda R (ModuleCat.{z} R)).obj (op M)).obj P) where
@@ -528,14 +436,11 @@ noncomputable def moduleTensorHomEquiv {R : Type w} [CommRing R] (M N P : Module
     ext x y
     rfl
 
-/-- Tensoring on the left by a module is left adjoint to the hom functor out of it. Shared by
-`StacksFrontier.CategoryTheory.Sites.Modules.TensorColimits`, which needs the same adjunction to
-transport colimit-preservation across the same `moduleTensorLeft`; not `private` for that
-reason. -/
+/-- The functor `M ⊗ -` is left adjoint to `Hom(M, -)`. -/
 noncomputable def moduleTensorAdjunction {R : Type w} [CommRing R] (M : ModuleCat.{z} R) :
     moduleTensorLeft M ⊣ (linearCoyoneda R (ModuleCat.{z} R)).obj (op M) :=
   Adjunction.mkOfHomEquiv
-    { homEquiv := fun N P => moduleTensorHomEquiv M N P
+    { homEquiv := fun N P ↦ moduleTensorHomEquiv M N P
       homEquiv_naturality_left_symm := by
         intros
         apply ModuleCat.hom_ext
@@ -549,10 +454,8 @@ noncomputable def moduleTensorAdjunction {R : Type w} [CommRing R] (M : ModuleCa
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- Tensoring on the left by a presheaf of modules `F` is isomorphic to tensoring on the right
-by `F`: the functors `(PresheafOfModules.tensorBifunctor R.obj).obj F` and
-`(PresheafOfModules.tensorBifunctor R.obj).flip.obj F` are isomorphic. -/
-public noncomputable def tensorCommIso (R : Sheaf J CommRingCat.{w})
+/-- The isomorphism `F ⊗ - ≅ - ⊗ F` of functors on presheaves of modules. -/
+noncomputable def tensorCommIso (R : Sheaf J CommRingCat.{w})
     (F : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
     ((PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).obj F) ≅
       ((PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).flip.obj F) :=
@@ -560,8 +463,8 @@ public noncomputable def tensorCommIso (R : Sheaf J CommRingCat.{w})
     (F.obj X).isModule
   letI modG (G : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) (X : Cᵒᵖ) :
       Module (ToType (R.obj.obj X)) (ToType (G.obj X)) := (G.obj X).isModule
-  NatIso.ofComponents (fun G => PresheafOfModules.isoMk
-    (fun X => (TensorProduct.comm (R.obj.obj X) (F.obj X) (G.obj X)).toModuleIso)
+  NatIso.ofComponents (fun G ↦ PresheafOfModules.isoMk
+    (fun X ↦ (TensorProduct.comm (R.obj.obj X) (F.obj X) (G.obj X)).toModuleIso)
     (by
       intro X Y f
       apply ModuleCat.hom_ext
@@ -584,12 +487,8 @@ public noncomputable def tensorCommIso (R : Sheaf J CommRingCat.{w})
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{z}]
   [HasWeakSheafify J AddCommGrpCat.{z}]
 
-/-- Sheafification inverts the morphisms that tensoring on the left sends into the
-localization class: if `f` becomes invertible after sheafification, so does `F ⊗ f`.
-
-Public because `tensorSheafificationIsoGeneral` below uses it, and a `public` declaration may
-not reference a `private` one inside this file's `@[expose] public section`. -/
-public lemma sheafification_inverts_tensorLeft (R : Sheaf J CommRingCat.{w})
+/-- If the sheafification of `f` is an isomorphism, then so is that of `F ⊗ f`. -/
+lemma sheafification_inverts_tensorLeft (R : Sheaf J CommRingCat.{w})
     (F : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
     {P Q : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj} (f : P ⟶ Q)
     (hf : IsIso ((PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
@@ -603,10 +502,8 @@ public lemma sheafification_inverts_tensorLeft (R : Sheaf J CommRingCat.{w})
       (g : P ⟶ Q),
       IsIso (L.map g) ↔ J.W ((PresheafOfModules.toPresheaf _).map g) := by
     intro P Q g
-    change MorphismProperty.isomorphisms _ (L.map g) ↔ _
-    change ((MorphismProperty.isomorphisms _).inverseImage L) g ↔ _
-    rw [← PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms]
-    rfl
+    exact Iff.of_eq (congrArg (fun W : MorphismProperty _ ↦ W g)
+      (PresheafOfModules.inverseImage_W_toPresheaf_eq_inverseImage_isomorphisms ..).symm)
   have hright : IsIso (L.map
       ((((PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).flip.obj F)).map f)) :=
     (key _).mpr (TensorLocalization.W_whiskerRight R.obj f F ((key f).mp hf))
@@ -622,20 +519,30 @@ public lemma sheafification_inverts_tensorLeft (R : Sheaf J CommRingCat.{w})
           L.map (e.inv.app Q) :=
     (congrArg L.map he).trans
       ((L.map_comp _ _).trans
-        (congrArg (fun t => L.map (e.hom.app P) ≫ t) (L.map_comp _ _)))
+        (congrArg (fun t ↦ L.map (e.hom.app P) ≫ t) (L.map_comp _ _)))
   exact hcomp.symm ▸ ((L.mapIso (e.app P)) ≪≫
     (@asIso _ _ _ _ (L.map
       (((PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).flip.obj F).map f)) hright) ≪≫
         (L.mapIso (e.app Q)).symm).isIso_hom
 
-/-- Tensoring commutes with sheafification: `(- ⊗ F)` followed by sheafification is isomorphic
-to sheafification followed by the sheaf-level `(- ⊗ F)`.
+/-- The morphism `P ⟶ P^#` from a presheaf of modules to its sheafification, naturally in `P`. -/
+noncomputable def toSheafificationForget (R : Sheaf J CommRingCat.{w}) :
+    𝟭 (PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) ⟶
+      PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
+          (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) ⋙
+        SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R) where
+  app P := (PresheafOfModules.sheafificationAdjunction (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
+      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).unit.app P ≫
+    (PresheafOfModules.isoMk (fun X ↦ ModuleCat.restrictScalarsId'App _ rfl (_ : ModuleCat _))
+      (fun _ _ _ ↦ rfl)).hom
+  naturality P Q m := by
+    refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
+      ((PresheafOfModules.sheafificationAdjunction (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
+        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).unit_naturality m).symm).trans ?_)
+    exact (Category.assoc _ _ _).trans (Category.assoc _ _ _).symm
 
-At `P` it is the image under `F ⊗ -` and sheafification of the sheafification unit `P ⟶ P^#`,
-invertible by `sheafification_inverts_tensorLeft`, followed by the passage from Mathlib's
-sheafification to the sealed `DCAG.SheafOfModules.Tensor.sheafification` that `sheafTensor`
-ends with. -/
-public noncomputable def tensorSheafificationIsoGeneral
+/-- The tensor product with `F` commutes with sheafification. -/
+noncomputable def tensorSheafificationIsoGeneral
     (R : Sheaf J CommRingCat.{w})
     (F : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     (show PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
@@ -645,132 +552,62 @@ public noncomputable def tensorSheafificationIsoGeneral
           (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) ≅
       PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
           (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) ⋙
-        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F) := by
+        ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F) :=
   let L := PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
     (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
-  let restrict : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
-      PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj :=
-    PresheafOfModules.restrictScalars (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
-  let forget := SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)
-  let adj : L ⊣ forget ⋙ restrict := PresheafOfModules.sheafificationAdjunction
-    (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
-    (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
-  let tensorLeft : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
+  let T : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
       PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj :=
     (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).obj F.val
-  let toSealed : L ≅ DCAG.SheafOfModules.Tensor.sheafification R :=
-    eqToIso (DCAG.SheafOfModules.Tensor.sheafification_def R).symm
-  -- The unit of `adj` lands in the restriction of scalars along `𝟙` of a sheaf, while
-  -- `sheafTensor` tensors with the sheaf itself. `restrictId` identifies the two objectwise, as
-  -- `ModuleCat.restrictScalarsId'App` does, instead of by unfolding `restrictScalars` at a
-  -- sheafification, which makes the kernel evaluate Mathlib's sheafification.
-  let restrictId (M : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
-      restrict.obj M ≅ M :=
-    PresheafOfModules.isoMk (fun X ↦ ModuleCat.restrictScalarsId'App _ rfl (M.obj X))
-      (fun _ _ _ ↦ rfl)
-  let unit (P : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
-      P ⟶ forget.obj (L.obj P) :=
-    adj.unit.app P ≫ (restrictId (forget.obj (L.obj P))).hom
-  refine NatIso.ofComponents
-    (fun P ↦
-      haveI : IsIso (L.map (tensorLeft.map (unit P))) :=
-        sheafification_inverts_tensorLeft J R F.val (unit P) (by
-          rw [Functor.map_comp]
-          exact IsIso.comp_isIso' (PresheafOfModules.sheafification_map_unit_isIso _ _ P)
-            inferInstance)
-      asIso (L.map (tensorLeft.map (unit P))) ≪≫
-        toSealed.app (tensorLeft.obj (forget.obj (L.obj P)))) fun {P Q} m ↦ ?_
-  have restrictId_naturality
-      {M N : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj} (g : M ⟶ N) :
-      restrict.map g ≫ (restrictId N).hom = (restrictId M).hom ≫ g :=
-    rfl
-  have unit_naturality : m ≫ unit Q = unit P ≫ forget.map (L.map m) :=
-    calc m ≫ unit Q = (m ≫ adj.unit.app Q) ≫ (restrictId (forget.obj (L.obj Q))).hom :=
-          (Category.assoc _ _ _).symm
-      _ = (adj.unit.app P ≫ (forget ⋙ restrict).map (L.map m)) ≫
-            (restrictId (forget.obj (L.obj Q))).hom :=
-          congrArg (· ≫ (restrictId (forget.obj (L.obj Q))).hom) (adj.unit_naturality m).symm
-      _ = adj.unit.app P ≫ (restrictId (forget.obj (L.obj P))).hom ≫ forget.map (L.map m) :=
-          (Category.assoc _ _ _).trans
-            (congrArg (adj.unit.app P ≫ ·) (restrictId_naturality (forget.map (L.map m))))
-      _ = unit P ≫ forget.map (L.map m) := (Category.assoc _ _ _).symm
-  -- The component at `P`, as a composite. The statement's `show` sits in the implicit
-  -- arguments of the goal and blocks `rw` there, so the two ends of the chain below are
-  -- rewritten in term mode.
-  have component (P : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
-      {isIso : IsIso (L.map (tensorLeft.map (unit P)))} :
-      (asIso (L.map (tensorLeft.map (unit P))) ≪≫
-          toSealed.app (tensorLeft.obj (forget.obj (L.obj P)))).hom =
-        L.map (tensorLeft.map (unit P)) ≫
-          toSealed.hom.app (tensorLeft.obj (forget.obj (L.obj P))) :=
-    (Iso.trans_hom _ _).trans (congrArg₂ (· ≫ ·) (asIso_hom _) (Iso.app_hom _ _))
-  calc _ = L.map (tensorLeft.map m) ≫ L.map (tensorLeft.map (unit Q)) ≫
-        toSealed.hom.app (tensorLeft.obj (forget.obj (L.obj Q))) :=
-        congrArg₂ (· ≫ ·) (Functor.comp_map tensorLeft L m) (component Q)
-    _ = L.map (tensorLeft.map (m ≫ unit Q)) ≫
-        toSealed.hom.app (tensorLeft.obj (forget.obj (L.obj Q))) := by
-        rw [tensorLeft.map_comp m (unit Q),
-          L.map_comp (tensorLeft.map m) (tensorLeft.map (unit Q)), Category.assoc]
-    _ = L.map (tensorLeft.map (unit P ≫ forget.map (L.map m))) ≫
-        toSealed.hom.app (tensorLeft.obj (forget.obj (L.obj Q))) := by
-        rw [unit_naturality]
-    _ = (L.map (tensorLeft.map (unit P)) ≫
-          toSealed.hom.app (tensorLeft.obj (forget.obj (L.obj P)))) ≫
-        (DCAG.SheafOfModules.Tensor.sheafification R).map
-          (tensorLeft.map (forget.map (L.map m))) := by
-        rw [tensorLeft.map_comp (unit P) (forget.map (L.map m)),
-          L.map_comp (tensorLeft.map (unit P)) (tensorLeft.map (forget.map (L.map m))),
-          Category.assoc, Category.assoc, ← toSealed.hom.naturality]
-    _ = _ := congrArg₂ (· ≫ ·) (component P).symm
-        (Functor.comp_map L ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F)
-          m).symm
+  let η := toSheafificationForget J R
+  have (P : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj) :
+      IsIso (L.map (T.map (η.app P))) :=
+    sheafification_inverts_tensorLeft J R F.val (η.app P) (by
+      refine (Functor.map_comp L _ _).symm ▸ IsIso.comp_isIso'
+        (PresheafOfModules.sheafification_map_unit_isIso _ _ P) (Iso.isIso_hom (L.mapIso _)))
+  NatIso.ofComponents (F := T ⋙ L)
+      (G := (L ⋙ SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ⋙ T ⋙ L)
+      (fun P ↦ asIso (L.map (T.map (η.app P))))
+      (fun m ↦ (Functor.whiskerRight (Functor.whiskerRight η T) L).naturality m) ≪≫
+    Functor.isoWhiskerLeft
+      ((L ⋙ SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) ⋙ T)
+      (eqToIso (DCAG.SheafOfModules.Tensor.sheafification_def R).symm)
+
+/-- The functor `F ⊗ -` on presheaves of modules preserves colimits. -/
+private theorem tensorBifunctor_obj_preservesColimits (R : Cᵒᵖ ⥤ CommRingCat.{w})
+    (F : PresheafOfModules.{z} (R ⋙ forget₂ CommRingCat RingCat)) :
+    PreservesColimitsOfSize.{a, z}
+      ((PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R).obj F) where
+  preservesColimitsOfShape := { preservesColimit := { preserves := fun hc ↦
+    ⟨PresheafOfModules.evaluationJointlyReflectsColimits _ _ fun X ↦
+      have : PreservesColimitsOfSize.{a, z} (moduleTensorLeft (F.obj X)) :=
+        (moduleTensorAdjunction _).leftAdjoint_preservesColimits
+      isColimitOfPreserves (moduleTensorLeft (F.obj X))
+        (isColimitOfPreserves (PresheafOfModules.evaluation _ X) hc)⟩ } }
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}] in
-/-- Tensoring with a fixed sheaf of modules commutes with all small colimits, independently of
-the ring universe. -/
+/-- The functor `F ⊗ -` on sheaves of modules preserves colimits. -/
 @[stacks 05NB, sga "5 V 1.2.1" "inductive limits"]
-public theorem tensorLeft_preservesColimits (R : Sheaf J CommRingCat.{w})
+theorem tensorLeft_preservesColimits (R : Sheaf J CommRingCat.{w})
     [J.WEqualsLocallyBijective AddCommGrpCat.{z}] [HasWeakSheafify J AddCommGrpCat.{z}]
     (F : SheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R)) :
     PreservesColimitsOfSize.{a, z}
       (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F)) := by
-  have : HasColimitsOfSize.{a, z} AddCommGrpCat.{z} := ⟨fun {_ _} => inferInstance⟩
-  let h : PreservesColimitsOfSize.{a, z}
-      (show PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
-          PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj from
-        (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).obj F.val) :=
-    { preservesColimitsOfShape :=
-        { preservesColimit := fun {K} =>
-            { preserves := fun {c} hc => by
-                refine ⟨PresheafOfModules.evaluationJointlyReflectsColimits _ _ (fun X => ?_)⟩
-                let M : ModuleCat.{z} (R.obj.obj X) := F.val.obj X
-                -- `moduleTensorLeft M` is a left adjoint, hence preserves colimits. The
-                -- witness is applied directly rather than through `isColimitOfPreserves`:
-                -- the latter takes it as an instance argument, and instance search does not
-                -- see past the two spellings `ModuleCat (R.obj.obj X)` and
-                -- `ModuleCat ((DCAG.SheafOfModules.Tensor.ringSheaf R).obj.obj X)` of the
-                -- same category.
-                have hM : PreservesColimitsOfSize.{a, z} (moduleTensorLeft M) :=
-                  (moduleTensorAdjunction M).leftAdjoint_preservesColimits
-                exact (hM.preservesColimitsOfShape.preservesColimit.preserves
-                  (isColimitOfPreserves (PresheafOfModules.evaluation
-                    (DCAG.SheafOfModules.Tensor.ringSheaf R).obj X) hc)).some } } }
-  let : (SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R) ⋙
-      PresheafOfModules.restrictScalars
-        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).Full :=
-    (PresheafOfModules.sheafificationAdjunction
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
-      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).fullyFaithfulROfIsIsoCounit.full
-  let : (SheafOfModules.forget.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R) ⋙
-      PresheafOfModules.restrictScalars
-        (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).Faithful :=
-    (PresheafOfModules.sheafificationAdjunction
-      (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
-      (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).fullyFaithfulROfIsIsoCounit.faithful
+  have : HasColimitsOfSize.{a, z} AddCommGrpCat.{z} := ⟨fun {_ _} ↦ inferInstance⟩
+  let adj := PresheafOfModules.sheafificationAdjunction
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf R) (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
+  have := adj.fullyFaithfulROfIsIsoCounit.full
+  have := adj.fullyFaithfulROfIsIsoCounit.faithful
+  let T : PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj ⥤
+      PresheafOfModules.{z} (DCAG.SheafOfModules.Tensor.ringSheaf R).obj :=
+    (PresheafOfModules.tensorBifunctor.{v, u, w, z, z} R.obj).obj F.val
+  let L := PresheafOfModules.sheafification (R := DCAG.SheafOfModules.Tensor.ringSheaf R)
+    (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)
+  have : PreservesColimitsOfSize.{a, z} T := tensorBifunctor_obj_preservesColimits R.obj F.val
+  have : PreservesColimitsOfSize.{a, z} L := adj.leftAdjoint_preservesColimits
   apply (PresheafOfModules.sheafificationAdjunction
     (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).preservesColimitsOfSize_iff
       (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, z, z} R).obj F)) |>.mpr
-  exact preservesColimits_of_natIso (tensorSheafificationIsoGeneral J R F)
+  exact preservesColimits_of_natIso (F := T ⋙ L) (tensorSheafificationIsoGeneral J R F)
 
 attribute [instance] tensorLeft_preservesColimits
 

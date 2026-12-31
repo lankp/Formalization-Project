@@ -7,10 +7,12 @@ module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ProjectiveBundleCohomology.IsoDerived
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.MovingLemma.ProjectiveLineBridge
-public import SchemeTheory.ChowHomologyAndChernClasses.ProperPushforwardPrincipal.ProjectiveLineIntegral
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyFreeFlat
+public import SchemeTheory.ChowHomologyAndChernClasses.ProjectiveLineIntegral
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.LocallyProjectiveSpace
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.TautologicalDatumExists
+public import SchemeTheory.ChowHomologyAndChernClasses.OrderOfVanishing
+public import SchemeTheory.ChowHomologyAndChernClasses.StalkMaps
+public import SchemeTheory.Divisors.Chow.UniversalPrincipalDivisor.InfinityCartier
 
 /-!
 # Projective bundles of rank two over an integral scheme

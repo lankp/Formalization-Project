@@ -9,22 +9,21 @@ public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import Preliminaries.DifferentialGradedAlgebra.SemiFreeComplex
 
 /-!
-# Quasi-isomorphisms and tensor products with complexes of projective modules
+# Tensor products with complexes of projective modules
 
 Let $P$ be a complex of projective modules over a commutative ring $Q$, zero in negative degrees,
-and let $\theta : M \to N$ be a quasi-isomorphism of complexes of $Q$-modules.  Then
-$\theta \otimes_Q P$ is a quasi-isomorphism.  If the $P_n$ are free, then $P$ is a semi-free
-differential graded module over $Q$ and this is [Avr98, Proposition 1.3.2]; in general $P$ is a
-direct summand of such a complex, with zero differential on the complement.
+and $\theta : M \to N$ a quasi-isomorphism of complexes of $Q$-modules. Then $\theta \otimes_Q P$ is
+a quasi-isomorphism. For free modules this is [Avr98, Proposition 1.3.2], and in general $P$ is a
+direct summand of a complex of free modules.
 
 ## Main definitions
 
-* `DifferentialGraded.tensorGrade`: the elements of degree `n` of $M \otimes_Q P$.
-* `DifferentialGraded.tensorDifferential`: the differential of $M \otimes_Q P$.
+* `DifferentialGraded.tensorGrade`: the elements of degree `n` of $M \otimes_Q P$
+* `DifferentialGraded.tensorDifferential`: the differential of $M \otimes_Q P$
 
 ## Main results
 
-* `DifferentialGraded.IsGradeQuasiIso.rTensor`: $\theta \otimes_Q P$ is a quasi-isomorphism.
+* `DifferentialGraded.IsGradeQuasiIso.rTensor`: $\theta \otimes_Q P$ is a quasi-isomorphism
 
 ## References
 
@@ -47,8 +46,6 @@ namespace DifferentialGraded
 variable {Q : Type u} [CommRing Q] {M : Type v} [AddCommGroup M] [Module Q M]
   {N : Type v'} [AddCommGroup N] [Module Q N] {P : Type w} [AddCommGroup P] [Module Q P]
   {F : Type x} [AddCommGroup F] [Module Q F]
-
-/-! ### The complex $M \otimes_Q P$ -/
 
 section Tensor
 
@@ -169,8 +166,6 @@ theorem map_tensorDifferential {𝒩 : ℕ → Submodule Q N} [Decomposition �
 
 end Tensor
 
-/-! ### Transport and retracts -/
-
 section Transport
 
 variable {ℳ : ℕ → Submodule Q M} {dM : M →ₗ[Q] M} {𝒩 : ℕ → Submodule Q N} {dN : N →ₗ[Q] N}
@@ -204,8 +199,6 @@ theorem IsGradeQuasiIso.of_retract (h : IsGradeQuasiIso ℳ dM 𝒩 dN θ)
       by rw [← hdp, hdy', map_sub, hpj, hθq]⟩
 
 end Transport
-
-/-! ### The theorem -/
 
 section Projective
 
@@ -311,9 +304,9 @@ theorem coordsEquiv_symm_single (l : Λ) (m : M) :
   split_ifs <;> simp
 
 omit [Decomposition ℳ] in
-/-- The coordinates of an element of degree `n` of $M\otimes_QF$, for a free graded module `F` with
-basis elements $e_\lambda$, form a family of degree `n`: the coordinate at $\lambda$ has degree
-$n-|e_\lambda|$, and it is zero if $|e_\lambda|>n$. -/
+/-- Let `F` be a free graded module with basis elements $e_\lambda$. The coordinate at $\lambda$ of
+an element of degree `n` of $M\otimes_QF$ has degree $n-|e_\lambda|$, and it is zero if
+$|e_\lambda|>n$. -/
 theorem coordsEquiv_mem {n : ℕ} {y : M ⊗[Q] (Λ →₀ Q)}
     (hy : y ∈ tensorGrade ℳ (basisGrade Q deg) n) :
     coordsEquiv Λ M y ∈ complexCoordsGrade deg ℳ n := by
@@ -366,7 +359,8 @@ theorem coordsEquiv_rTensor (θ : M →ₗ[Q] N) (y : M ⊗[Q] (Λ →₀ Q)) :
     rw [LinearMap.rTensor_tmul, coordsEquiv_tmul, coordsEquiv_tmul]
     exact Finsupp.ext fun l ↦ (map_smul θ _ m).symm
 
-/-- **Proposition 1.3.2** of [Avr98] for a complex of free modules over a ring. -/
+/-- If $P$ is a complex with a basis of homogeneous elements and $\theta$ is a quasi-isomorphism,
+then so is $\theta \otimes_Q P$ [Avr98, Proposition 1.3.2]. -/
 theorem IsGradeQuasiIso.rTensor_basisGrade (hℳ : IsGradedComplex ℳ dM)
     (h𝒩 : IsGradedComplex 𝒩 dN) {dF : (Λ →₀ Q) →ₗ[Q] (Λ →₀ Q)}
     (hF : IsGradedComplex (basisGrade Q deg) dF) {θ : M →ₗ[Q] N}
@@ -470,10 +464,8 @@ private theorem rTensor_map_id (θ : M →ₗ[Q] N) (g : P →ₗ[Q] F) (y : M �
   | add y z hy hz => simp only [map_add, hy, hz]
   | tmul m p => simp only [TensorProduct.map_tmul, LinearMap.rTensor_tmul, LinearMap.id_apply]
 
-/-- **Tensor products with complexes of projective modules preserve quasi-isomorphisms.**  Let $P$
-be a complex of projective $Q$-modules, zero in negative degrees, and let $\theta : M \to N$ be a
-quasi-isomorphism.  Then $\theta \otimes_Q P$ is a quasi-isomorphism.  For free modules this is
-[Avr98, Proposition 1.3.2]. -/
+/-- Let $P$ be a complex of projective $Q$-modules, zero in negative degrees, and $\theta : M \to N$
+a quasi-isomorphism. Then $\theta \otimes_Q P$ is a quasi-isomorphism. -/
 theorem IsGradeQuasiIso.rTensor (hℳ : IsGradedComplex ℳ dM) (h𝒩 : IsGradedComplex 𝒩 dN)
     {𝒢 : ℕ → Submodule Q P} [Decomposition 𝒢] {dP : P →ₗ[Q] P} (h𝒢 : IsGradedComplex 𝒢 dP)
     (hP : ∀ n, Module.Projective Q (𝒢 n)) {θ : M →ₗ[Q] N} (hθ : IsGradeQuasiIso ℳ dM 𝒩 dN θ) :

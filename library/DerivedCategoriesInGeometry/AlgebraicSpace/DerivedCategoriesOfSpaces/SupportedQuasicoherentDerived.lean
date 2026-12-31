@@ -2,26 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SupportedQuasicoherentDerived.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; notation.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Duality.QuasiCoherentAdjoint.HomologyCoproducts
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportedPerfectGenerator
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.SupportTriangles
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QuasicoherentDerivedDirectSums
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedFunctorAmplitudeUnbounded
 
 /-!
 # The category `D_{QCoh,T}(𝒪_X)` and its direct sums
 
 Let `X` be an algebraic space over a scheme `S` and `T ⊆ |X|` a closed subset. The objects of
-`D(𝒪_X)` whose cohomology sheaves are supported on `T` form a strictly full triangulated
-subcategory `D_T(𝒪_X)`, and, since taking cohomology sheaves commutes with direct sums, it is
-closed under direct sums in `D(𝒪_X)`. Intersecting with `D_QCoh(𝒪_X)` gives `D_{QCoh,T}(𝒪_X)`,
-which is closed under direct sums in `D_QCoh(𝒪_X)`; so `D_{QCoh,T}(𝒪_X)` has direct sums and they
-are those of `D_QCoh(𝒪_X)` and of `D(𝒪_X)`. This is the remark of the source preceding Stacks
-0AED.
+`D(𝒪_X)` whose cohomology sheaves are supported on `T` form a strictly full triangulated subcategory
+`D_T(𝒪_X)`, and, since taking cohomology sheaves commutes with direct sums, it is closed under
+direct sums in `D(𝒪_X)`. Intersecting with `D_QCoh(𝒪_X)` gives `D_{QCoh,T}(𝒪_X)`, which is closed
+under direct sums in `D_QCoh(𝒪_X)`; so `D_{QCoh,T}(𝒪_X)` has direct sums and they are those of
+`D_QCoh(𝒪_X)` and of `D(𝒪_X)` (the remark before Stacks 0AED).
 
 ## Main definitions
 
@@ -57,9 +52,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -83,11 +75,11 @@ contains. -/
 instance isTriangulated_cohomologySupportedOn (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) :
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) where
-  exists_zero := ⟨0, isZero_zero _, fun i =>
+  exists_zero := ⟨0, isZero_zero _, fun i ↦
     ((supportOfSheaf_eq_empty_iff_isZero B S hS X _).2
       ((DerivedCategory.homologyFunctor _ i).map_isZero (isZero_zero _))).le.trans
       (Set.empty_subset _)⟩
-  isStableUnderShiftBy n := ⟨fun E h => cohomologySupportedOn_shift B S hS X T E h n⟩
+  isStableUnderShiftBy n := ⟨fun E h ↦ cohomologySupportedOn_shift B S hS X T E h n⟩
   ext₂' Tri hTri h₁ h₃ := ObjectProperty.le_isoClosure _ _
     (cohomologySupportedOn_obj₂_of_distinguished B S hS X.1 X.2 T Tri hTri h₁ h₃)
 
@@ -108,13 +100,13 @@ theorem supportOfSheaf_sigma_subset (X : AlgebraicSpaces B S hS) (T : Set (point
   let L := etaleModulePullback.{u, u} B S hS jV hjV
   have : PreservesColimitsOfShape (Discrete J) L :=
     (etaleModulePullbackAdjunction B S hS jV hjV).leftAdjoint_preservesColimits.1
-  have hzero : ∀ j, IsZero (L.obj (M j)) := fun j =>
+  have hzero : ∀ j, IsZero (L.obj (M j)) := fun j ↦
     (isZero_etaleModulePullback_iff_disjoint_supportOfSheaf B S hS jV hjV (M j)).2
       (hrange ▸ Set.disjoint_compl_right_iff_subset.2 (hM j))
   have hc := isColimitOfPreserves L (coproductIsCoproduct M)
   have hL : IsZero (L.obj (∐ M)) := by
     rw [IsZero.iff_id_eq_zero]
-    exact hc.hom_ext fun j => (hzero j.as).eq_of_src _ _
+    exact hc.hom_ext fun j ↦ (hzero j.as).eq_of_src _ _
   have h := (isZero_etaleModulePullback_iff_disjoint_supportOfSheaf B S hS jV hjV (∐ M)).1 hL
   rwa [hrange, Set.disjoint_compl_right_iff_subset] at h
 
@@ -130,8 +122,8 @@ theorem isClosedUnderColimitsOfShape_cohomologySupportedOn (X : AlgebraicSpaces 
     ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).mapIso
         (HasColimit.isoOfNatIso (Discrete.natIsoFunctor (F := G))) ≪≫
       DCAG.Duality.isoCoproductHomologyDerived (Modules.{u, u} B S hS X.1 X.2)
-        (fun i => G.obj ⟨i⟩) n)).le.trans ?_
-  exact supportOfSheaf_sigma_subset X T hT _ fun i => hG ⟨i⟩ n
+        (fun i ↦ G.obj ⟨i⟩) n)).le.trans ?_
+  exact supportOfSheaf_sigma_subset X T hT _ fun i ↦ hG ⟨i⟩ n
 
 /-- **`D_{QCoh,T}(𝒪_X)`.** The property of an object of `D_QCoh(𝒪_X)` of having all of its
 cohomology sheaves supported on `T ⊆ |X|`; its full subcategory is `D_{QCoh,T}(𝒪_X)`. -/
@@ -140,23 +132,20 @@ abbrev quasicoherentDerivedSupportedOn (X : AlgebraicSpaces B S hS)
     ObjectProperty (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   ObjectProperty.inverseImage (CohomologySupportedOn B S hS X.1 X.2 T) (ObjectProperty.ι _)
 
-/-- **`D_{QCoh,T}(𝒪_X)` is closed under direct sums in `D_QCoh(𝒪_X)`**, for `T` closed. Direct
-sums in `D_QCoh(𝒪_X)` are direct sums in `D(𝒪_X)` (Stacks 08F3), and `D_T(𝒪_X)` is closed under
-those. -/
+/-- **`D_{QCoh,T}(𝒪_X)` is closed under direct sums in `D_QCoh(𝒪_X)`**, for `T` closed. -/
 theorem isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (J : Type u) :
     (quasicoherentDerivedSupportedOn X T).IsClosedUnderColimitsOfShape (Discrete J) := by
   have := isGrothendieckAbelian_modules_ringUniverse B S hS X.1 X.2
   have := isClosedUnderCoproducts_quasicoherentDerivedCategory B S hS X.1 X.2 J
-    fun M hM => isQuasicoherentOnSite_sigma_of_iff_isCartesianOnAffineCharts B S hS X.1 X.2
-      (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2) M hM
+    fun M hM ↦ isQuasicoherentOnSite_sigmaObj B S hS X.1 X.2 M hM
   have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
   have := isClosedUnderColimitsOfShape_cohomologySupportedOn X T hT J
   refine ObjectProperty.IsClosedUnderColimitsOfShape.mk' ?_
   rintro _ ⟨F, hF⟩
   exact ObjectProperty.prop_of_iso (CohomologySupportedOn B S hS X.1 X.2 T)
     (preservesColimitIso (ObjectProperty.ι _) F).symm
-    (ObjectProperty.prop_colimit (CohomologySupportedOn B S hS X.1 X.2 T) _ fun j => hF j)
+    (ObjectProperty.prop_colimit (CohomologySupportedOn B S hS X.1 X.2 T) _ fun j ↦ hF j)
 
 end AlgebraicGeometry.Space
 

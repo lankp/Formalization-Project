@@ -25,7 +25,7 @@ import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedCrit
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Points.OpenImmersion
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtalePermanence
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.LocallyPrincipalComplement
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ClosedSubspacePoints
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresentable
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.OpenRestriction
@@ -111,8 +111,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -217,7 +215,7 @@ private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
       IsFF (pullback.snd f (ObjectProperty.homMk a : (⟨W, hW⟩ : AlgebraicSpaces B S hS) ⟶ X))
         (ptsMap (ObjectProperty.homMk a : (⟨W, hW⟩ : AlgebraicSpaces B S hS) ⟶ X) ⁻¹' Z)
   have key : P X.1 (𝟙 X.1) := by
-    refine qcqs_induction_on_self B S hS B.contains_terminal X hX.1 hX.2.1 P ?_ ?_
+    refine qcqs_induction_on_self B S hS X hX.1 hX.2.1 P ?_ ?_
     · rintro ⟨V, hV⟩ ⟨T, hT, ⟨e⟩⟩ hW ha
       let e' : Affine.space T ≅ V.left := ObjectProperty.isoMk _ e.symm
       refine isFF_of_pullback_snd_iso e' ((isFF_pullback_snd_snd_iff _ e'.hom).2 (H T _ hT ?_))
@@ -233,7 +231,7 @@ private theorem isFF_of_forall_isEtale (hf : IsProperHom f)
         rw [hjV]
         exact isEtale_comp B S hS (isEtale_of_isIso B S hS e.inv) V.2
       have hU : IsNoetherianSpace (edsOpen B S hS hsq') :=
-        ⟨hUc, isAbsolutelyQuasiSeparated_edsOpen B S hS B.contains_terminal hWs,
+        ⟨hUc, isAbsolutelyQuasiSeparated_edsOpen B S hS hWs,
           isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (edsOpen B S hS hsq').2 W.1.left.2
             (edsOpenHom B S hS hsq').hom (isLocallyOfFiniteType_of_isEtale' B S hS _
               (isEtale_of_isOpenImmersion B S hS hsq.isOpenSubspace.2)) hN.2.2⟩
@@ -436,9 +434,9 @@ variable {U : BigFppfOver B S hS} {f : Y ⟶ Affine.space U}
 
 /-- The points of an open subscheme. -/
 private theorem range_ptsMap_opensObjectι (V : ((toScheme B S hS).obj U).Opens) :
-    Set.range (ptsMap (schemeSpaceMap (opensObjectι B S hS U V))) =
+    Set.range (ptsMap (schemeSpaceMap (openSiteObjectHom B S hS U V))) =
       pointsEquivScheme B S hS U ⁻¹' (V : Set ((toScheme B S hS).obj U)) :=
-  Set.ext fun x ↦ (mem_range_pointsMap_yoneda_map_iff B S hS (opensObjectι B S hS U V) x).trans
+  Set.ext fun x ↦ (mem_range_pointsMap_yoneda_map_iff B S hS (openSiteObjectHom B S hS U V) x).trans
     (Set.ext_iff.1 V.range_ι _)
 
 include hf h in
@@ -449,15 +447,15 @@ private theorem isFF_opensObjectι
       ¬ IsRegularLocalRing (((toScheme B S hS).obj U).presheaf.stalk x) →
         IsFF (pullback.snd f (stalkHom U x)) {stalkClosedPoint x})
     {V : ((toScheme B S hS).obj U).Opens} (hV : IsAffineOpen V) :
-    IsFF (pullback.snd f (schemeSpaceMap (opensObjectι B S hS U V)))
-      (ptsMap (schemeSpaceMap (opensObjectι B S hS U V)) ⁻¹' T) := by
-  let j := opensObjectι B S hS U V
+    IsFF (pullback.snd f (schemeSpaceMap (openSiteObjectHom B S hS U V)))
+      (ptsMap (schemeSpaceMap (openSiteObjectHom B S hS U V)) ⁻¹' T) := by
+  let j := openSiteObjectHom B S hS U V
   have hj : AlgebraicGeometry.IsOpenImmersion ((toScheme B S hS).map j) :=
     inferInstanceAs (AlgebraicGeometry.IsOpenImmersion V.ι)
-  have : IsAffine ((toScheme B S hS).obj (opensObject B S hS U V)) := hV
+  have : IsAffine ((toScheme B S hS).obj (openSiteObject B S hS U V)) := hV
   have hj' : IsOpenImmersion B S hS (schemeSpaceMap j).hom :=
     presheaf_yoneda_map_of_inverseImage B S hS inferInstance _ hj
-  refine isFF_of_forall_stalk (W := opensObject B S hS U V) (h.pullback_snd hf
+  refine isFF_of_forall_stalk (W := openSiteObject B S hS U V) (h.pullback_snd hf
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS hj'))) fun v hv hr ↦ ?_
   obtain ⟨e, he, he'⟩ := exists_stalkObject_iso j v
   refine (isFF_congr (pullbackLeftPullbackSndIso f (schemeSpaceMap j) (stalkHom _ v))
@@ -515,7 +513,7 @@ private theorem isFF_of_forall_stalk_scheme
     (H : ∀ x : (toScheme B S hS).obj U, (pointsEquivScheme B S hS U).symm x ∈ T →
       ¬ IsRegularLocalRing (((toScheme B S hS).obj U).presheaf.stalk x) →
         IsFF (pullback.snd f (stalkHom U x)) {stalkClosedPoint x}) : IsFF f T := by
-  let ι (V) := schemeSpaceMap (opensObjectι B S hS U V)
+  let ι (V) := schemeSpaceMap (openSiteObjectHom B S hS U V)
   have hι (V) : IsOpenImmersion B S hS (ι V).hom :=
     presheaf_yoneda_map_of_inverseImage B S hS inferInstance _
       (inferInstanceAs (AlgebraicGeometry.IsOpenImmersion (Scheme.Opens.ι V)))
@@ -524,7 +522,7 @@ private theorem isFF_of_forall_stalk_scheme
   have key : IsFF (pullback.snd f (ι ⊤)) (ptsMap (ι ⊤) ⁻¹' T) := by
     refine compact_open_induction_on (P := fun V ↦ IsFF (pullback.snd f (ι V)) (ptsMap (ι V) ⁻¹' T))
       ⊤ isCompact_univ (isFF_opensObjectι hf h H (isAffineOpen_bot _)) fun V₁ _ V H₁ ↦ ?_
-    have : IsAffine ((toScheme B S hS).obj (opensObject B S hS U V.1)) := V.2
+    have : IsAffine ((toScheme B S hS).obj (openSiteObject B S hS U V.1)) := V.2
     refine isFF_of_range_eq_union hf h (hι _) (hι V₁) (hι V.1) ?_ H₁
       (isFF_opensObjectι hf h H V.2)
     exact (range_ptsMap_opensObjectι _).trans (congrArg₂ (· ∪ ·)

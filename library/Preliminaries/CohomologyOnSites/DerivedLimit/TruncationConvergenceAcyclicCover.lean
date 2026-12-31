@@ -2,129 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLimit/TruncationConvergenceAcyclicCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.SitesAndSheaves.WeaklyContractible
 public import Preliminaries.CohomologyOnSites.DerivedLimit.TruncationTowerConvergence
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SitesAndSheaves.WeaklyContractible
 
 /-!
-# Convergence of the truncation tower over an acyclic covering class
+# Convergence of the truncation tower on acyclic objects
 
-Let `(C, O)` be a ringed site and `E` an object of the unbounded derived category of `O`-modules.
-Suppose a class `B` of objects of `C` is large enough to cover every object, and that every
-cohomology sheaf of `E` has vanishing higher cohomology on every member of `B`. Then the
-canonical map from `E` to the derived limit of its truncation tower `n ↦ τ_{≥ -n} E` is an
-isomorphism.
-
-This is Tag 0D6P with `d = 0`, at independent site, ring and module universes, deduced directly
-from Tag 0D6M.
-
-The cofinal system of coverings of `V ∈ B` is all coverings whose members lie in `B`; it is
-cofinal because any covering is refined by binding it with `B`-coverings of its own members,
-whose generated sieve covers by transitivity of the topology. The degree bound of Tag 0D6M is
-taken to be identically `0`, so its vanishing hypothesis asks exactly for cohomology in positive
-degrees, which is the hypothesis here.
+Let `(C, O)` be a site with a sheaf of rings and `E` an object of `D(O)`.
 
 ## Main results
 
-* `DCAG.Cohomology.AcyclicCover.exists_preZeroHypercover_of_hasEnoughObjects`: a site with
-  enough `B`-objects has, over every object, a `B`-covering presented as a `PreZeroHypercover`
-  indexed in the maximum of the two site universes.
-* `DCAG.Cohomology.AcyclicCover.exists_cover_nonempty_hom_of_hasEnoughObjects`: on such a site
-  the `B`-coverings of an object are cofinal — every covering family of it is refined by one
-  whose members have `B`.
-* `DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic`: the
-  convergence criterion.
-
-## Implementation notes
-
-A covering family is represented by a `PreZeroHypercover`, which is a covering exactly when the
-sieve it generates lies in the topology, as in Tag 0D6M. `GrothendieckTopology.HasEnoughObjects`
-indexes its coverings in the morphism universe `v` of the site alone, whereas Tag 0D6M asks for
-`max u v`; the bridge is `CategoryTheory.PreZeroHypercover.reindex` along `Equiv.ulift`, which
-leaves the generated presieve unchanged.
-
-The vanishing hypothesis is phrased with `CategoryTheory.Functor.rightDerived` of evaluation;
-`DCAG.Cohomology.moduleCohomology`, the form Tag 0D6M uses, is definitionally that, the
-additivity instance being a proposition.
-
-Because the predicate "`L` is a derived limit" does not remember the first arrow of its
-distinguished triangle, the statement is given for a presentation of that triangle together with
-a map whose composites with all product projections are the canonical truncation maps; this pins
-down the canonical map of the source. This matches Tag 0D6M exactly.
+* `DCAG.Cohomology.AcyclicCover.isIso_to_isDerivedLimit_truncGETower_of_acyclic`: `E` is the derived
+  limit of its truncations `τ_{≥ -n} E` if its cohomology sheaves have no higher cohomology on
+  enough objects of `C`.
 
 ## References
 
 * [Stacks Project, Tag 0D6P](https://stacks.math.columbia.edu/tag/0D6P)
-* [Stacks Project, Tag 0D6M](https://stacks.math.columbia.edu/tag/0D6M)
-* [Stacks Project, Tag 0BKZ](https://stacks.math.columbia.edu/tag/0BKZ)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open DCAG.Cohomology.HypercohomologyEdge
 
 namespace DCAG.Cohomology.AcyclicCover
 
 universe u v wRing wModule
 
-attribute [local instance] HasDerivedCategory.standard
+attribute [local instance] HasDerivedCategory.standard evaluation_additive
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
-/-- A site with enough `B`-objects has, over every object, a covering by `B`-objects presented as
-a `PreZeroHypercover` indexed in `max u v`. -/
+/-- If the site has enough objects of a class `B`, then every object has a covering by members of
+`B`, indexed in the universe of the site. -/
 lemma exists_preZeroHypercover_of_hasEnoughObjects {B : ObjectProperty C}
     (hB : J.HasEnoughObjects B) (U : C) :
     ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i) := by
   obtain ⟨I, Ui, f, hf, hBi⟩ := hB U
-  refine ⟨PreZeroHypercover.reindex ⟨I, Ui, f⟩ (Equiv.ulift (α := I)), ?_, fun i => hBi _⟩
-  rw [PreZeroHypercover.sieve₀_reindex]
-  exact hf
-
-/-- **On a site with enough `B`-objects the `B`-coverings of an object are cofinal.** Every
-covering family `𝒰` of `V` is refined by a covering family of `V` all of whose members have `B`:
-cover each `𝒰.X i` by `B`-objects and bind, the bound family refining `𝒰` by the covering
-morphisms of the chosen covers and covering `V` by transitivity of the topology. -/
-lemma exists_cover_nonempty_hom_of_hasEnoughObjects {B : ObjectProperty C}
-    (hB : J.HasEnoughObjects B) {V : C} (𝒰 : PreZeroHypercover.{max u v} V)
-    (h𝒰 : 𝒰.sieve₀ ∈ J V) :
-    ∃ 𝒱 : PreZeroHypercover.{max u v} V,
-      (𝒱.sieve₀ ∈ J V ∧ ∀ i, B (𝒱.X i)) ∧ Nonempty (𝒱.Hom 𝒰) := by
-  classical
-  choose F hF using fun i : 𝒰.I₀ =>
-    exists_preZeroHypercover_of_hasEnoughObjects hB (𝒰.X i)
-  refine ⟨𝒰.bind F, ⟨?_, fun ij => (hF ij.1).2 ij.2⟩,
-    ⟨fun ij => ij.1, fun ij => (F ij.1).f ij.2, fun ij => rfl⟩⟩
-  have hbind : Sieve.generate
-      (Presieve.bindOfArrows 𝒰.X 𝒰.f (fun i => (F i).presieve₀)) ∈ J V :=
-    J.bindOfArrows h𝒰 (fun i => by
-      simpa [PreZeroHypercover.presieve₀] using (hF i).1)
-  simpa [PreZeroHypercover.bind, PreZeroHypercover.sieve₀,
-    Presieve.bindOfArrows_ofArrows] using hbind
+  refine ⟨PreZeroHypercover.reindex ⟨I, Ui, f⟩ (Equiv.ulift (α := I)), ?_, fun i ↦ hBi _⟩
+  rwa [PreZeroHypercover.sieve₀_reindex]
 
 variable (O : Sheaf J RingCat.{wRing})
   [HasSheafify J AddCommGrpCat.{wModule}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
   [EnoughInjectives (SheafOfModules.{wModule} O)]
 
-omit [EnoughInjectives (SheafOfModules.{wModule} O)] [HasSheafify J AddCommGrpCat.{wModule}]
-  [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}] in
-/-- Evaluation of sheaves of `O`-modules at an object of the site is additive. -/
-lemma evaluation_additive (V : C) :
-    (SheafOfModules.evaluation O (.op V) :
-      SheafOfModules.{wModule} O ⥤ ModuleCat.{wModule} (O.obj.obj (.op V))).Additive := by
-  dsimp [SheafOfModules.evaluation]
-  infer_instance
-
-attribute [local instance] evaluation_additive
-
-/-- **Stacks Project, Tag 0D6P with `d = 0`.** If the cohomology sheaves of `E` have no higher
-cohomology on the members of a class of objects covering the site, then the canonical map from
-`E` to every derived limit of its truncation tower from below is an isomorphism. -/
+/-- Let `E` be an object of `D(O)` whose cohomology sheaves have no higher cohomology on the objects
+of a class `B`, of which the site has enough.  Then the canonical map from `E` to every derived
+limit of its truncations `τ_{≥ -n} E` is an isomorphism.  This is [Stacks, Tag 0D6P] for
+`d = 0`. -/
 theorem isIso_to_isDerivedLimit_truncGETower_of_acyclic
     (E : DerivedCategory (SheafOfModules.{wModule} O))
     (B : ObjectProperty C)
@@ -153,18 +85,10 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_acyclic
         (DCAG.DerivedLimit.truncGETower (SheafOfModules.{wModule} O) E).obj ⟨n⟩) n =
         (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) :
     IsIso c := by
-  classical
-  refine isIso_to_isDerivedLimit_truncationGETower
-    O E B (exists_preZeroHypercover_of_hasEnoughObjects hB) (fun _ _ _ => 0)
-    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)})
-    (fun _ _ _ h𝒰 => h𝒰.1) ?_
-    (by
-      intro V _ 𝒰 h𝒰 i r m hm
-      exact hvan (𝒰.X i) (h𝒰.2 i) r (by exact_mod_cast hm) (m - (r : ℤ)))
-    L c p δ hL hc
-  intro V _ 𝒰 h𝒰
-  exact exists_cover_nonempty_hom_of_hasEnoughObjects hB 𝒰 h𝒰
+  let S := CofinalCoveringSystem.ofSet B (exists_preZeroHypercover_of_hasEnoughObjects hB)
+  exact isIso_to_isDerivedLimit_truncationGETower O E B
+    (exists_preZeroHypercover_of_hasEnoughObjects hB) (fun _ _ _ ↦ 0) (fun V _ ↦ (S V).cov)
+    (fun V _ ↦ (S V).isCover) (fun V _ ↦ (S V).cofinal)
+    (fun V _ 𝒰 h𝒰 i r m hm ↦ hvan (𝒰.X i) (h𝒰.2 i) r (by exact_mod_cast hm) _) L c p δ hL hc
 
 end DCAG.Cohomology.AcyclicCover
-
-end

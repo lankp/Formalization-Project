@@ -2,84 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/GradedSectionRing/CoherentSectionMul.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Sheaf.LaurentAlgebra
+public import Preliminaries.ModulesOnSites.Sheaf.PowerPresentationSequences
+public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 public import Preliminaries.SheavesOfModules.GradedSectionRing.CoherentNormalisation
 public import SchemeTheory.PropertiesOfSchemes.GradedSectionRing.NatPowerSystem
-public import Preliminaries.ModulesOnSites.Sheaf.LaurentAlgebra
-public import Preliminaries.ModulesOnSites.Sheaf.TensorAssociatorSections
 
 /-!
-# The product of two global sections is their pure tensor, and the two products agree
+# Two products of global sections of tensor powers
 
-Let `O` be a sheaf of commutative rings on a site and `L` an invertible sheaf of `O`-modules.
-There are two descriptions of the product of a global section of `L^{⊗ n}` with a global
-section of `L^{⊗ m}`.
-
-* As a morphism out of the tensor unit. A global section is a morphism
-  `𝟙 ⟶ L^{⊗ n}`, two of them tensor to `DCAG.Monoidal.sectionTensor`, and the product is that
-  followed by the multiplication isomorphism of the power system of tensor powers:
-  `DCAG.Monoidal.PowerSystem.sectionMul`. This is the description the chart of [Stacks, Tag
-  01N8] is built on.
-* As a local section. A global section is an element of `Γ(L^{⊗ n}, ⊤)`, two of them determine a
-  section `DCAG.SheafOfModules.tensorSectionsAt` of the tensor product sheaf, and the product
-  is the image of that under the coherent multiplication of [Stacks, Tag 01CU]:
-  `DCAG.SheafOfModules.TensorPower.mulBilinear`, the multiplication of the Laurent algebra.
-  This is the description the map `ψ` of a quadruple of Section 01NS is stated against.
-
-**The two agree.** The multiplication isomorphisms already agree
-(`DCAG.SheafOfModules.Invertible.tensorSheafPowerMulIso_eq_coherentMulIso`), so what is proved
-here is the identification of the two spellings of the *pure tensor of two global sections*: the
-section of `𝟙 ⊗ 𝟙` carrying the pair of units is the one carrying the two unit sections, and so
-`sectionTensor` reads on local sections as `tensorSectionsAt`.
+Let `L` be an invertible module over a sheaf of commutative rings on a site. The product of sections
+of `L^⊗ n` and `L^⊗ m` is defined for morphisms from the unit object, by
+`DCAG.Monoidal.PowerSystem.sectionMul`, and for local sections, by
+`DCAG.SheafOfModules.TensorPower.mulBilinear`. The two agree.
 
 ## Main results
 
-* `DCAG.SheafOfModules.tensorObjIso_hom_val_app_sectionTensor`: **the tensor product of two
-  morphisms out of the tensor unit reads, on local sections, as the section of the tensor
-  product sheaf determined by their two local sections.**
-* `DCAG.SheafOfModules.Invertible.sectionMul_val_app_one`: **the two products of global
-  sections agree** — the power-system product of two morphisms out of the tensor unit, read on
-  local sections, is the Laurent multiplication of the two local sections.
-* `DCAG.SheafOfModules.Invertible.mulBilinear_natTensorPowCompare`: **the comparison of the
-  iterated tensor powers with the integer tensor powers of [Stacks, Tag 01CU] is multiplicative
-  for the Laurent multiplication**, on local sections. This is
-  `DCAG.SheafOfModules.Invertible.mul_comp_natTensorPowCompare` with the multiplication on the
-  integer-power side written as the multiplication of the Laurent algebra rather than as the
-  power-system product.
+* `DCAG.SheafOfModules.tensorObjIso_hom_val_app_sectionTensor`: the tensor product of two morphisms
+  from the unit is the tensor product of the sections that they define.
+* `DCAG.SheafOfModules.Invertible.sectionMul_val_app_one`: the two products agree.
+* `DCAG.SheafOfModules.Invertible.mulBilinear_natTensorPowCompare`: the comparison of the natural
+  with the integer tensor powers is multiplicative.
 
 ## Implementation notes
 
-The left unit constraint does the work. `DCAG.Monoidal.sectionTensor p q` is
-`(λ_ 𝟙).inv ≫ (p ⊗ₘ q)`, so naturality of the comparison
-`DCAG.SheafOfModules.tensorObjIso` of the localized tensor product with the tensor product
-sheaf of Tag 05NA moves `p ⊗ₘ q` out of the way, and what is left is the localized left unitor
-of the unit against the comparison — which `DCAG.SheafOfModules.tensorObjIso_leftUnitor`
-identifies with the fixed left unit constraint of the tensor product sheaf. On the section `1`
-that constraint is computed by `DCAG.SheafOfModules.tensorSheafLeftUnitor_hom_val_app_tmul`,
-whose value `1 • 1 = 1` is what makes the pure tensor of the two unit sections the preimage of
-`1`.
-
-Every statement below is for an arbitrary object `U` of the site, not only for a terminal one:
-all three are identities between morphisms of sheaves of modules read on sections, and none of
-them needs global sections to be a special case.
-
-The `1` of `(structureSheaf O hO).obj.obj U` and the `1` of `(𝟙_ _).val.obj U` are the same
-element of the same type, but only definitionally; a `rw` on a goal mentioning both reports the
-mixed term as not type-correct. The proofs below are therefore given as composites of `congrArg`
-rather than by rewriting, which is the discipline
-`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/TensorLeftUnitorSections.lean` records for the
-same reason.
+The unit of `(structureSheaf O hO).obj.obj U` and that of `(𝟙_ _).val.obj U` are equal by definition
+only, and `rw` fails where both occur; so the proofs are composites of equalities.
 
 ## References
 
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 * [Stacks Project, Tag 01CV](https://stacks.math.columbia.edu/tag/01CV)
-* [Stacks Project, Tag 05NA](https://stacks.math.columbia.edu/tag/05NA)
-* [Stacks Project, Tag 01N8](https://stacks.math.columbia.edu/tag/01N8)
-* [Stacks Project, Section 01NS](https://stacks.math.columbia.edu/tag/01NS)
 -/
 
 @[expose] public noncomputable section
@@ -107,9 +65,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 
 attribute [local instance] monoidalCategory braidedCategory symmetricCategory
 
-/-- **The localized left unitor of the tensor unit against the comparison with the tensor
-product sheaf is the inverse of the fixed left unit constraint.** This is
-`tensorObjIso_leftUnitor` at `M = 𝟙`, rearranged. -/
+/-- The inverse of the left unitor of the unit, followed by `tensorObjIso`, is the inverse of
+`tensorProductLeftUnitor`. -/
 theorem leftUnitor_inv_comp_tensorObjIso_hom :
     (λ_ (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv ≫
         (tensorObjIso O hO (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))
@@ -122,9 +79,8 @@ theorem leftUnitor_inv_comp_tensorObjIso_hom :
       (tensorObjIso_leftUnitor O hO
         (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))))
 
-/-- **The tensor product of two morphisms out of the tensor unit, read through the comparison
-with the tensor product sheaf of Tag 05NA**: it is the fixed left unit constraint of the unit
-against itself, followed by the sheafified tensor product of the two morphisms. -/
+/-- The tensor product of two morphisms from the unit, followed by `tensorObjIso`, is the inverse of
+`tensorProductLeftUnitor` followed by the tensor product of the two morphisms. -/
 theorem sectionTensor_comp_tensorObjIso_hom
     (M N : _root_.SheafOfModules.{w} (structureSheaf O hO))
     (p : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶ M)
@@ -136,18 +92,16 @@ theorem sectionTensor_comp_tensorObjIso_hom
   (Category.assoc (λ_ (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv (p ⊗ₘ q)
         (tensorObjIso O hO M N).hom).trans
     ((congrArg
-          (fun φ => (λ_ (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv ≫ φ)
+          (fun φ ↦ (λ_ (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv ≫ φ)
           (tensorObjIso_naturality O hO p q)).trans
       ((Category.assoc (λ_ (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv
             (tensorObjIso O hO (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))
               (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).hom
             (sheafifyTensorHom O hO p q)).symm.trans
-        (congrArg (fun φ => φ ≫ sheafifyTensorHom O hO p q)
+        (congrArg (fun φ ↦ φ ≫ sheafifyTensorHom O hO p q)
           (leftUnitor_inv_comp_tensorObjIso_hom O hO))))
 
-/-- **The inverse of the left unit constraint carries `1` to the pure tensor of the two unit
-sections.** The constraint itself carries that pure tensor to `1`
-(`tensorSections_leftUnitorAt`), and it is an isomorphism. -/
+/-- The inverse of `tensorProductLeftUnitor` maps `1` to `1 ⊗ 1`. -/
 theorem tensorProductLeftUnitor_inv_val_app_one (U : Cᵒᵖ) :
     (Invertible.tensorProductLeftUnitor O hO
           (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))).inv.val.app U
@@ -177,14 +131,12 @@ theorem tensorProductLeftUnitor_inv_val_app_one (U : Cᵒᵖ) :
           (𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)))
           (1 : (structureSheaf O hO).obj.obj U)
           (1 : (structureSheaf O hO).obj.obj U) := by
-        rw [← comp_val_app_apply, Iso.hom_inv_id]
-        rfl
+        rw [← SheafOfModules.comp_val_app_apply]
+        exact congrArg (fun φ : Invertible.tensorProduct O hO (𝟙_ _) (𝟙_ _) ⟶
+          Invertible.tensorProduct O hO (𝟙_ _) (𝟙_ _) ↦ φ.val.app U _) (Iso.hom_inv_id _)
 
-/-- **The pure tensor of two global sections, in the two spellings.** The tensor product
-`DCAG.Monoidal.sectionTensor p q` of two morphisms out of the tensor unit, read on local
-sections over `U` and transported along the comparison with the tensor product sheaf of Tag
-05NA, is the section `tensorSectionsAt` of that sheaf determined by the two local sections of
-`p` and `q`. -/
+/-- The tensor product of morphisms `p` and `q` from the unit maps `1` to the tensor product of the
+sections `p 1` and `q 1`. -/
 theorem tensorObjIso_hom_val_app_sectionTensor
     (M N : _root_.SheafOfModules.{w} (structureSheaf O hO))
     (p : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶ M)
@@ -198,65 +150,56 @@ theorem tensorObjIso_hom_val_app_sectionTensor
         (fun φ : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶
             (((DCAG.SheafOfModules.Tensor.sheafTensor
               ⟨O, Presheaf.isSheaf_of_isSheaf_comp _ (O) (forget₂ CommRingCat RingCat) (hO)⟩).obj
-                (M)).obj (N)) =>
+                (M)).obj (N)) ↦
           φ.val.app U (1 : (structureSheaf O hO).obj.obj U))
         (sectionTensor_comp_tensorObjIso_hom O hO M N p q)).trans
-      (congrArg (fun z => (sheafifyTensorHom O hO p q).val.app U z)
+      (congrArg (fun z ↦ (sheafifyTensorHom O hO p q).val.app U z)
         (tensorProductLeftUnitor_inv_val_app_one O hO U))).trans
     (tensorSections_tensorMapAt O hO U _ M _ N p q
       (1 : (structureSheaf O hO).obj.obj U) (1 : (structureSheaf O hO).obj.obj U))
 
 namespace Invertible
 
-open AlgebraicGeometry.SheafOfModules (IsInvertible)
+open DCAG.SheafOfModules (IsInvertible)
 
 variable (L : _root_.SheafOfModules.{w} (structureSheaf O hO)) [IsInvertible O hO L]
 
-/-- **The multiplication isomorphism of the power system of tensor powers, written with the
-tensor product sheaf of Tag 05NA**: it is the comparison with that sheaf followed by the
-coherent multiplication of Tag 01CU. This is
-`tensorSheafPowerMulIso_eq_coherentMulIso` rearranged. -/
+/-- The multiplication isomorphism of the power system of tensor powers is `tensorObjIso` followed
+by `coherentMulIso`. -/
 theorem tensorPowerMulIso_hom (a b : ℕ) :
     (tensorPowerMulIso O hO L a b).hom
-      = (tensorObjIso O hO (tensorPower O hO L (a : ℤ)) (tensorPower O hO L (b : ℤ))).hom ≫
+      = (tensorObjIso O hO (DCAG.SheafOfModules.TensorPower.tensorPower O hO L (a : ℤ))
+        (DCAG.SheafOfModules.TensorPower.tensorPower O hO L (b : ℤ))).hom ≫
           (DCAG.SheafOfModules.TensorPower.coherentMulIso O hO L (a : ℤ) (b : ℤ)).hom :=
   (Iso.inv_comp_eq _).mp
     (congrArg Iso.hom (tensorSheafPowerMulIso_eq_coherentMulIso O hO L a b))
 
-/-- **The two products of global sections of tensor powers agree.** The power-system product
-`DCAG.Monoidal.PowerSystem.sectionMul` of two morphisms out of the tensor unit, read on local
-sections over `U`, is the multiplication
-`DCAG.SheafOfModules.TensorPower.mulBilinear` of the Laurent algebra — the coherent
-multiplication of Tag 01CU — applied to the two local sections.
-
-This is the identification that lets a graded map into `Γ_*(T, L)` written with one of the two
-products be used where the other is expected. -/
+/-- The product of morphisms `p` and `q` from the unit to tensor powers of `L` maps `1` to the
+product of the sections `p 1` and `q 1`. -/
 theorem sectionMul_val_app_one (a b : ℕ) (U : Cᵒᵖ)
-    (p : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶ tensorPower O hO L (a : ℤ))
-    (q : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶ tensorPower O hO L (b : ℤ)) :
+    (p : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶
+      DCAG.SheafOfModules.TensorPower.tensorPower O hO L (a : ℤ))
+    (q : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶
+      DCAG.SheafOfModules.TensorPower.tensorPower O hO L (b : ℤ)) :
     ((tensorPowerSystem O hO L).sectionMul p q).val.app U
         (1 : (structureSheaf O hO).obj.obj U)
       = (DCAG.SheafOfModules.TensorPower.mulBilinear O hO L (a : ℤ) (b : ℤ)).app U
           (p.val.app U (1 : (structureSheaf O hO).obj.obj U))
           (q.val.app U (1 : (structureSheaf O hO).obj.obj U)) :=
   (congrArg
-        (fun φ : tensorPower O hO L (a : ℤ) ⊗ tensorPower O hO L (b : ℤ) ⟶
-            tensorPower O hO L ((a + b : ℕ) : ℤ) =>
+        (fun φ : DCAG.SheafOfModules.TensorPower.tensorPower O hO L (a : ℤ) ⊗
+          DCAG.SheafOfModules.TensorPower.tensorPower O hO L (b : ℤ) ⟶
+            DCAG.SheafOfModules.TensorPower.tensorPower O hO L ((a + b : ℕ) : ℤ) ↦
           φ.val.app U ((DCAG.Monoidal.sectionTensor p q).val.app U
             (1 : (structureSheaf O hO).obj.obj U)))
         (tensorPowerMulIso_hom O hO L a b)).trans
     (congrArg
-      (fun z => (DCAG.SheafOfModules.TensorPower.coherentMulIso O hO L
+      (fun z ↦ (DCAG.SheafOfModules.TensorPower.coherentMulIso O hO L
           (a : ℤ) (b : ℤ)).hom.val.app U z)
       (tensorObjIso_hom_val_app_sectionTensor O hO _ _ p q U))
 
-/-- **The comparison of the iterated tensor powers with the integer tensor powers of Tag 01CU
-is multiplicative for the multiplication of the Laurent algebra**, read on local sections. On
-the iterated side the product is `DCAG.GradedSections.mul`, on the integer side it is
-`DCAG.SheafOfModules.TensorPower.mulBilinear`.
-
-This is `mul_comp_natTensorPowCompare`, whose right-hand side is the power-system product, with
-that product replaced by the Laurent multiplication through `sectionMul_val_app_one`. -/
+/-- The isomorphisms of the natural with the integer tensor powers of `L` are multiplicative on
+local sections. -/
 theorem mulBilinear_natTensorPowCompare (a b : ℕ) (U : Cᵒᵖ)
     (s : DCAG.GradedSections.powSections L a) (t : DCAG.GradedSections.powSections L b) :
     (DCAG.SheafOfModules.TensorPower.mulBilinear O hO L (a : ℤ) (b : ℤ)).app U
@@ -268,7 +211,7 @@ theorem mulBilinear_natTensorPowCompare (a b : ℕ) (U : Cᵒᵖ)
           (1 : (structureSheaf O hO).obj.obj U) :=
   ((congrArg
       (fun φ : 𝟙_ (_root_.SheafOfModules.{w} (structureSheaf O hO)) ⟶
-          tensorPower O hO L ((a + b : ℕ) : ℤ) =>
+          DCAG.SheafOfModules.TensorPower.tensorPower O hO L ((a + b : ℕ) : ℤ) ↦
         φ.val.app U (1 : (structureSheaf O hO).obj.obj U))
       (mul_comp_natTensorPowCompare O hO L s t)).trans
     (sectionMul_val_app_one O hO L a b U _ _)).symm
@@ -276,5 +219,3 @@ theorem mulBilinear_natTensorPowCompare (a b : ℕ) (U : Cᵒᵖ)
 end Invertible
 
 end DCAG.SheafOfModules
-
-end

@@ -2,78 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChartSchemeModuleHomEquiv.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSchemeModuleFunctorial
 
 /-!
-# The Hom-sets of the chart restriction of a quasi-coherent module on an algebraic space
+# Morphisms between restrictions of quasi-coherent modules to an étale chart
 
-Let `X` be an algebraic space over a scheme `S` contained in a big fppf site `B`, let `A` be an
-étale scheme chart of `X` and let `M`, `N` be quasi-coherent `𝒪_X`-modules.
-`AlgebraicGeometry.Space.chartSchemeModule` transports a quasi-coherent `𝒪_X`-module to a
-quasi-coherent `AlgebraicGeometry.Scheme.Modules` on the chart's scheme, by composing the
-localization of Stacks 04M0 at the chart with Descent, Proposition 03DX (2) for a scheme.
-
-This file identifies the Hom-sets across that transport: morphisms of the restrictions of `M`
-and `N` to the slice of the small étale site of `X` at `A` are exactly morphisms of the
-`AlgebraicGeometry.Scheme.Modules` which `M` and `N` become on the chart's scheme.  This is the
-transport along which a statement about morphisms of quasi-coherent modules on a *scheme* — such
-as the scheme case of Stacks 01YB — becomes a statement about morphisms of the restrictions to a
-chart of an algebraic space.
+Let $M$ and $N$ be quasi-coherent $𝒪_X$-modules and $A$ an étale chart of $X$ with scheme $T$. The
+morphisms $M|_A → N|_A$ on the localization of the small étale site at $A$ correspond to the
+morphisms between the quasi-coherent modules on $T$ given by $M$ and $N$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.chartModuleReindexEquivalence`: the equivalence of Stacks 04M0 at a
-  chart, read on the module categories.
-* `AlgebraicGeometry.Space.chartSmallEtaleRestrictionHomEquiv`,
-  `AlgebraicGeometry.Space.chartSmallEtaleQcohHomEquiv`,
-  `AlgebraicGeometry.Space.chartSchemeQcohHomEquiv`,
-  `AlgebraicGeometry.Space.chartSchemeModuleObjHomEquiv`: the four legs of the transport.
-* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv`: **the Hom-sets of the chart restriction
-  agree with the Hom-sets on the slice of the small étale site of `X` at the chart.**
+* `AlgebraicGeometry.Space.chartModuleReindexEquivalence`: the equivalence of Tag 04M0 on categories
+  of modules.
+* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv`: the bijection above.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_restrictionFunctor_map`: the forward
-  direction of the transport is the action on morphisms of
-  `AlgebraicGeometry.Space.chartSchemeModuleFunctor`.
-
-## Implementation notes
-
-**Every leg after the restriction to the slice is an equivalence, and that is the whole content.**
-`AlgebraicGeometry.Space.chartSchemeRestrictionFunctor` is the composite of
-`CategoryTheory.SheafOfModules.overFunctor`, which restricts to the slice at the chart and is
-*not* fully faithful, with the reindexing along the comparison equivalence of Stacks 04M0, which
-is.  So the transport is a bijection on Hom-sets only after the restriction to the slice has been
-taken, and the statements below are therefore indexed by `M.over A` and `N.over A` rather than by
-`M` and `N`.  No fullness statement for
-`AlgebraicGeometry.Space.chartSchemeRestrictionFunctor` or
-`AlgebraicGeometry.Space.chartSchemeQcohFunctor` is possible, and none is claimed.
-
-The three remaining legs are: the reindexing of Stacks 04M0
-(`DCAG.SheafOfModules.reindexEquivalence`, whose functor is a pushforward on the nose, so that
-its value at a module is `AlgebraicGeometry.Space.chartSmallEtaleRestriction` definitionally),
-the comparison equivalence of the representable case of Stacks 03ED composed with Descent,
-Proposition 03DX (2) for the chart scheme
-(`AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence`), and the two inclusions of
-a full subcategory.
-
-**The inclusions of the full subcategories are not optional.**  A morphism in
-`CategoryTheory.ObjectProperty.FullSubcategory` is a one-field structure wrapping a morphism of
-the ambient category — `CategoryTheory.InducedCategory.Hom` — not that morphism itself, so the
-Hom-set of the quasi-coherent modules is not the Hom-set of the underlying sheaves of modules and
-the passage between them is `CategoryTheory.ObjectProperty.fullyFaithfulι`.
-
-No declaration here carries a `stacks` tag: this is an input to the reduction of Stacks 07UM to
-a chart, not an assertion of any tag, and the clauses of Stacks 03DX, 03ED and 04M0 used are
-already covered in the tree.
+* `AlgebraicGeometry.Space.chartSchemeModuleHomEquiv_restrictionFunctor_map`: on restrictions of a
+  morphism $M → N$, the bijection is the restriction functor to $T$.
 
 ## References
 
-* [Stacks Project, Tag 01YB](https://stacks.math.columbia.edu/tag/01YB)
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 * [Stacks Project, Tag 03ED](https://stacks.math.columbia.edu/tag/03ED)
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
@@ -90,12 +45,10 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
-/-! ### The comparison of Stacks 04M0 on modules -/
+/-! ### The equivalence of Tag 04M0 on modules -/
 
-/-- **The comparison equivalence of Stacks 04M0 at a chart, read on the module categories.**
-Reindexing along the comparison of the slice of the small étale site of `X` at an étale chart
-with the small étale site of the chart is an equivalence of the two categories of sheaves of
-modules; its functor is `AlgebraicGeometry.Space.chartSmallEtaleRestriction`, definitionally. -/
+/-- The equivalence between the modules on the localization of the small étale site of $X$ at an
+étale chart and the modules on the small étale site of the chart (Tag 04M0). -/
 noncomputable def chartModuleReindexEquivalence (A : SmallEtale B S hS X.1) :
     SheafOfModules.{u} ((structureRingSheaf B S hS X).over A) ≌
       SheafOfModules.{u} (chartStructureRingSheaf B S hS X A) :=
@@ -107,20 +60,18 @@ noncomputable def chartModuleReindexEquivalence (A : SmallEtale B S hS X.1) :
     inferInstance
     ((structureRingSheaf B S hS X).over A)
 
-/-! ### The four legs of the transport -/
+/-! ### The steps of the bijection -/
 
-/-- **The restriction to the small étale site of a chart is a bijection on Hom-sets.**  Morphisms
-of the restrictions of `M` and `N` to the slice of the small étale site of `X` at an étale chart
-are exactly morphisms of their restrictions to the small étale site of the chart. -/
+/-- The morphisms between the restrictions of `M` and `N` to the localization at an étale chart
+correspond to those between the restrictions to the small étale site of the chart. -/
 noncomputable def chartSmallEtaleRestrictionHomEquiv
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1) :
     (M.over A ⟶ N.over A) ≃
       (chartSmallEtaleRestriction B S hS X M A ⟶ chartSmallEtaleRestriction B S hS X N A) :=
   (chartModuleReindexEquivalence B S hS X A).fullyFaithfulFunctor.homEquiv
 
-/-- Morphisms of the quasi-coherent restrictions of `M` and `N` to the small étale site of a
-chart are morphisms of the underlying sheaves of modules: the inclusion of the quasi-coherent
-modules is fully faithful. -/
+/-- The morphisms between the restrictions of `M` and `N` to the small étale site of a chart are the
+same in the category of quasi-coherent modules and in that of all modules. -/
 noncomputable def chartSmallEtaleQcohHomEquiv
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
@@ -130,10 +81,9 @@ noncomputable def chartSmallEtaleQcohHomEquiv
   (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (chartStructureRingSheaf B S hS X A)).fullyFaithfulι.homEquiv
 
-/-- **Descent, Proposition 03DX (2) and the representable case of Stacks 03ED are a bijection on
-Hom-sets.**  Morphisms of the quasi-coherent restrictions of `M` and `N` to the small étale site
-of a chart are exactly morphisms of the quasi-coherent modules they become on the chart's
-scheme. -/
+/-- The morphisms between the quasi-coherent restrictions of `M` and `N` to the small étale site of
+a chart correspond to those between the quasi-coherent modules on the scheme of the chart (Tags 03DX
+(2) and 03ED). -/
 noncomputable def chartSchemeQcohHomEquiv
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
@@ -143,9 +93,8 @@ noncomputable def chartSchemeQcohHomEquiv
   (representedQuasicoherentSchemeEquivalence B S hS
     ((SmallEtale.toOver B S hS X.1).obj A)).fullyFaithfulInverse.homEquiv
 
-/-- Morphisms of the quasi-coherent chart restrictions are morphisms of the underlying
-`AlgebraicGeometry.Scheme.Modules`: the inclusion of the quasi-coherent modules on the chart's
-scheme is fully faithful. -/
+/-- The morphisms between the restrictions of `M` and `N` to the scheme of a chart are the same in
+the category of quasi-coherent modules and in that of all modules. -/
 noncomputable def chartSchemeModuleObjHomEquiv
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
@@ -154,18 +103,11 @@ noncomputable def chartSchemeModuleObjHomEquiv
       (chartSchemeModule B S hS X M hM A ⟶ chartSchemeModule B S hS X N hN A) :=
   (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).fullyFaithfulι.homEquiv
 
-/-! ### The transport -/
+/-! ### The bijection -/
 
-/-- **The Hom-sets of the chart restriction of a quasi-coherent `𝒪_X`-module agree with the
-Hom-sets on the slice of the small étale site of `X` at the chart.**
-
-Morphisms `M|_A ⟶ N|_A` of the restrictions of two quasi-coherent `𝒪_X`-modules to the slice of
-the small étale site of `X` at an étale scheme chart `A` are exactly morphisms of the
-quasi-coherent `AlgebraicGeometry.Scheme.Modules` which `M` and `N` become on the chart's scheme.
-
-This is the transport along which a statement about morphisms of quasi-coherent modules on a
-scheme becomes a statement about morphisms of the restrictions to a chart of an algebraic
-space. -/
+/-- For quasi-coherent $𝒪_X$-modules `M` and `N` and an étale chart `A`, the morphisms $M|_A → N|_A$
+on the localization at `A` correspond to the morphisms between the restrictions of `M` and `N` to
+the scheme of `A`. -/
 noncomputable def chartSchemeModuleHomEquiv
     (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
@@ -177,10 +119,9 @@ noncomputable def chartSchemeModuleHomEquiv
     ((chartSchemeQcohHomEquiv B S hS X M N hM hN A).trans
       (chartSchemeModuleObjHomEquiv B S hS X M N hM hN A))
 
-/-- **The forward direction of the transport is the chart restriction functor.**  On a morphism
-coming from a morphism of quasi-coherent `𝒪_X`-modules, the bijection of
-`AlgebraicGeometry.Space.chartSchemeModuleHomEquiv` is the action of
-`AlgebraicGeometry.Space.chartSchemeModuleFunctor` on morphisms. -/
+/-- On the restriction of a morphism $M → N$, the bijection
+`AlgebraicGeometry.Space.chartSchemeModuleHomEquiv` is
+`AlgebraicGeometry.Space.chartSchemeModuleFunctor`. -/
 theorem chartSchemeModuleHomEquiv_restrictionFunctor_map (A : SmallEtale B S hS X.1)
     {M N : (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).FullSubcategory} (φ : M ⟶ N) :

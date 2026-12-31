@@ -2,35 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/DistinguishedOfIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 
 /-!
-# Transporting a distinguished triangle along isomorphisms of its objects
-
-`CategoryTheory.Pretriangulated.isomorphic_distinguished` transports distinguishedness along an
-isomorphism of triangles, which presupposes a candidate third morphism. In practice one has two
-composable morphisms `f : X ⟶ Y` and `g : Y ⟶ Z`, a distinguished triangle `T`, isomorphisms of
-`X`, `Y` and `Z` onto the three objects of `T`, and the two squares saying that the isomorphisms
-intertwine `f` and `g` with the first two morphisms of `T`. The third morphism is then not given
-but produced: it is the connecting morphism of `T` conjugated by the isomorphisms, and the third
-square commutes automatically.
-
-Sometimes only the *second* object has to move, and the three morphisms are then all given:
-`CategoryTheory.Pretriangulated.distTriang_of_iso_obj₂` transports a distinguished triangle
-along an isomorphism of its second object, with the two morphisms through that object and the
-connecting morphism supplied rather than produced, each by an equation.
+# Distinguished triangles and isomorphisms of their objects
 
 ## Main results
 
-* `CategoryTheory.Pretriangulated.exists_distinguished_of_iso`: a pair of composable morphisms
-  isomorphic to the first two morphisms of a distinguished triangle is itself the start of a
-  distinguished triangle.
-* `CategoryTheory.Pretriangulated.distTriang_of_iso_obj₂`: a distinguished triangle stays
-  distinguished after its second object is transported along an isomorphism.
+* `CategoryTheory.Pretriangulated.exists_distinguished_of_iso`: two composable morphisms that are
+  isomorphic to the first two morphisms of a distinguished triangle are themselves the first two of
+  a distinguished triangle.
+* `CategoryTheory.Pretriangulated.distTriang_of_iso_obj₂`: in a distinguished triangle the second
+  object may be replaced by an isomorphic one.
 -/
 
 @[expose] public section
@@ -41,9 +28,9 @@ universe u v
 
 namespace CategoryTheory.Pretriangulated
 
-/-- A pair of composable maps isomorphic to the first two maps of a distinguished triangle is
-itself the start of a distinguished triangle. -/
-public lemma exists_distinguished_of_iso
+/-- Two composable morphisms that are isomorphic to the first two morphisms of a distinguished
+triangle are themselves the first two of a distinguished triangle. -/
+lemma exists_distinguished_of_iso
     {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C]
     {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -58,11 +45,9 @@ public lemma exists_distinguished_of_iso
   simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, e₁.inv_hom_id,
     CategoryTheory.Functor.map_id, Category.comp_id]
 
-/-- A distinguished triangle stays distinguished after its second object is transported along an
-isomorphism `e : T.obj₂ ≅ A`: the triangle on morphisms `a : T.obj₁ ⟶ A`, `b : A ⟶ T.obj₃` and
-`c : T.obj₃ ⟶ T.obj₁⟦1⟧` is distinguished as soon as `a` and `b` are the first two morphisms of
-`T` read through `e` and `c` is its connecting morphism. -/
-public lemma distTriang_of_iso_obj₂
+/-- In a distinguished triangle `T` the second object may be replaced by an object `A` isomorphic to
+it. -/
+lemma distTriang_of_iso_obj₂
     {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C]
     {T : Triangle C} (hT : T ∈ distTriang C) {A : C} (e : T.obj₂ ≅ A)

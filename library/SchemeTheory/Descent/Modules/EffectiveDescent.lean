@@ -2,51 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Modules/EffectiveDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.CategoryTheory.Functor.FullyFaithful
-public import Preliminaries.CommutativeAlgebra.UniversallyExact
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Descent.Module.DescentData
-public import SchemeTheory.Descent.Module.Pushforward
-public import SchemeTheory.Descent.Modules.TensorEqualizer.CharacterDuality
-public import SchemeTheory.Descent.Modules.TensorEqualizer.Comparison
 public import SchemeTheory.Descent.Modules.TensorEqualizer.Equalizer
-public import SchemeTheory.Descent.Modules.UniversalInjectivity
+public import SchemeTheory.Descent.UniversallyInjective.Defs
 
 /-!
-# Descent of modules along universally injective ring maps
+# The base change of the invariants of a descent datum
 
-For a homomorphism of commutative rings, descent of modules, effective descent of modules, and
-universal injectivity are equivalent.
+## Main definitions
 
-## Main results
-
-* `ModuleCat.baseExtensionUnitMap_bijective` and `ModuleCat.baseExtensionUnitEquiv` are the
-  exactness of the extended cochain complex of Tag 023K in degrees `−1` and `0`, which is
-  Tag 023M in those degrees: the unit `m ↦ 1 ⊗ m` is a bijection of `M` onto the invariants of
-  the canonical descent datum on `A ⊗[R] M`.
-
-## Implementation notes
-
-The two equivalences with universal injectivity state the three-way equivalence as two
-independent results. The source and target rings share a universe because the ring-map
-universal-injectivity predicate uses that universe for both rings; the module universe remains
-arbitrary.
-
-A descent morphism is one whose base-extension functor to descent data is fully faithful, and
-an effective one is where that functor is an equivalence. Faithfulness already forces the unit
-`q ↦ 1 ⊗ q` to be injective, which is universal injectivity. Conversely, universal injectivity
-makes the unit of the base-extension adjunction an isomorphism, giving full faithfulness, and
-the equalizer of Tag 08X7 identifies the base extension of the invariants of a descent datum
-with the datum itself, giving essential surjectivity.
+* `ModuleCat.descentCounitLinearEquiv`: for a universally injective ring map `R → A`, the base
+  change to `A` of the invariants of a descent datum is its module.
 
 ## References
 
 * [Stacks Project, Tag 023M](https://stacks.math.columbia.edu/tag/023M)
+* [Stacks Project, Tag 08WZ](https://stacks.math.columbia.edu/tag/08WZ)
+* [Stacks Project, Tag 08X7](https://stacks.math.columbia.edu/tag/08X7)
 * [Stacks Project, Tag 08XA](https://stacks.math.columbia.edu/tag/08XA)
 -/
 
@@ -61,9 +37,9 @@ variable (R A : Type u) [CommRing R] [CommRing A] [Algebra R A]
 open CategoryTheory TensorProduct
 open scoped ChangeOfRings
 
-/-- The comparison of the two equalizer presentations of a descent datum: the split equalizer of
-Tag 08WZ and the base-changed equalizer of Tag 08X7 have isomorphic cone points. -/
-public noncomputable def descentComparisonLinearIso
+/-- The isomorphism of the base change of the invariants of a descent datum with its module, lifted
+to a higher universe. -/
+noncomputable def descentComparisonLinearIso
     (h : Algebra.UniversallyInjective R A)
     (D : DescentData.{u, u, w} R A) :
     ModuleCat.of A (A ⊗[R] invariantSubmodule R A D) ≅
@@ -71,12 +47,12 @@ public noncomputable def descentComparisonLinearIso
   let hWZ := Classical.choice
     (DescentData.isSplitEqualizer_descentComparison R A D)
   let e₁ := hWZ.isEqualizer
-  let e₂ := tensorPushforward_isEqualizer R A h D
+  let e₂ := isLimitTensorPushforward R A h D
   exact e₂.conePointUniqueUpToIso e₁
 
-/-- For a universally injective ring map, the base extension of the invariants of a descent datum
-is isomorphic to the datum itself. -/
-public noncomputable def descentCounitLinearEquiv
+/-- For a universally injective ring map `R → A`, the base change to `A` of the invariants of a
+descent datum is its module. -/
+noncomputable def descentCounitLinearEquiv
     (h : Algebra.UniversallyInjective R A)
     (D : DescentData.{u, u, max u w} R A) :
     (A ⊗[R] invariantSubmodule R A D) ≃ₗ[A] D.module := by
@@ -88,7 +64,7 @@ public noncomputable def descentCounitLinearEquiv
       ULift.{u} D.module := LinearEquiv.ofBijective e.hom.hom he
   exact eLift.trans (ULift.moduleEquiv.{u, max u w, u} (R := A) (M := D.module))
 
-/-- The comparison isomorphism commutes with the two fork maps. -/
+/-- The isomorphism `descentComparisonLinearIso` is compatible with the maps to `A ⊗[R] N`. -/
 private theorem descentComparisonLinearIso_spec
     (h : Algebra.UniversallyInjective R A)
     (D : DescentData.{u, u, max u w} R A)
@@ -98,7 +74,7 @@ private theorem descentComparisonLinearIso_spec
       tensorPushforwardComparison R A D x := by
   let hWZ := Classical.choice (DescentData.isSplitEqualizer_descentComparison R A D)
   let e₁ := hWZ.isEqualizer
-  let e₂ := tensorPushforward_isEqualizer R A h D
+  let e₂ := isLimitTensorPushforward R A h D
   have he : (descentComparisonLinearIso R A h D).hom ≫
       ModuleCat.ofHom (DescentData.descentComparisonHom R A D) =
       ModuleCat.ofHom (tensorPushforwardComparison R A D) :=
@@ -106,11 +82,11 @@ private theorem descentComparisonLinearIso_spec
       CategoryTheory.Limits.WalkingParallelPair.zero
   have hx := congrArg (fun f : ModuleCat.of A
       (A ⊗[R] invariantSubmodule R A D) ⟶
-      ModuleCat.of A (A ⊗[R] restrictModule R A D.module) => f.hom x) he
+      ModuleCat.of A (A ⊗[R] restrictModule R A D.module) ↦ f.hom x) he
   simpa using hx
 
-/-- The counit isomorphism sends `a ⊗ m` to `a • m`. -/
-public theorem descentCounitLinearEquiv_tmul
+/-- The isomorphism `descentCounitLinearEquiv` sends `a ⊗ m` to `a • m`. -/
+theorem descentCounitLinearEquiv_tmul
     (h : Algebra.UniversallyInjective R A)
     (D : DescentData.{u, u, max u w} R A)
     (a : A) (m : invariantSubmodule R A D) :
@@ -141,5 +117,3 @@ public theorem descentCounitLinearEquiv_tmul
     (DescentData.descentComparisonHom_injective R A D (hcmp₁.trans hcmp₂.symm))
 
 end ModuleCat
-
-end

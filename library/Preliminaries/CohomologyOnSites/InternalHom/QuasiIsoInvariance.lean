@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/InternalHom/QuasiIsoInvariance.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
@@ -14,75 +15,35 @@ public import Preliminaries.CohomologyOnSites.Slice.QuasiIsomorphismLocality
 public import Preliminaries.DerivedCategories.HomotopyCategory.HomComplexQuasiIso
 import Preliminaries.Tags.StacksAttribute
 
-/-! # Well-definedness of the derived internal Hom on a ringed site
+/-!
+# The internal Hom complex and quasi-isomorphisms
 
-Let `(C, O)` be a ringed site, let `l : L' ⟶ L` be a quasi-isomorphism of complexes of
-`O`-modules and let `i : I' ⟶ I` be a quasi-isomorphism between K-injective complexes of
-`O`-modules. This file proves that the induced morphism of internal Hom complexes
-
-`SheafHom(L, I') ⟶ SheafHom(L', I)`
-
-of `AlgebraicGeometry.RingedSite.homMap` is again a quasi-isomorphism. This is what makes the
-derived internal Hom well defined: computing `RHom(L, M)` by choosing a K-injective resolution
-of `M` does not depend on the choices.
-
-Quasi-isomorphy of a morphism of complexes of sheaves of modules is detected on the underlying
-complexes of presheaves of abelian groups, hence objectwise on the site, and over an object `U`
-the morphism is — by the characterisation of the internal Hom complex — pre- and
-postcomposition with the restrictions `l|_U` and `i|_U` on the ordinary Hom complex of the
-restricted complexes. Restriction to a slice site is exact and preserves K-injectivity
-(Stacks 08FI), so the slicewise statement is the algebraic one,
-`CochainComplex.HomComplex.homComplexMap_quasiIso`.
-
-The statement is proved over a `AlgebraicGeometry.RingedSite.{c, u, u}` whose underlying
-category is essentially `u`-small — objects in an arbitrary universe `c`, morphisms, structure
-sheaf and modules in `u` — which covers the small étale site of a scheme, a
-`AlgebraicGeometry.RingedSite.{u + 1, u, u}`. At `c = u` the extra hypotheses are all automatic
-and the statement is the one about a `AlgebraicGeometry.RingedSite.{u, u, u}`; that
-specialisation is recorded as `AlgebraicGeometry.RingedSite.homMap_quasiIso_of_collapsed`.
+Let `(C, O)` be a ringed site. Quasi-isomorphisms `L' ⟶ L` and `I' ⟶ I` of complexes of `O`-modules,
+with `I` and `I'` K-injective, induce a quasi-isomorphism `SheafHom(L, I') ⟶ SheafHom(L', I)`.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedSite.homMap_quasiIso` (Stacks 0A95).
-
-## Implementation notes
-
-Quasi-isomorphy is transported back from presheaves of modules to sheaves of modules through
-`PresheafOfModules.sheafification`, which is additive and preserves homology, and whose
-composite with the forgetful functor is isomorphic to the identity; this is
-`quasiIso_of_sheafification_quasiIso`. Note that this happens in the universe of the *internal
-Hom* complex, `max c u`, not in the module universe `u`. The comparison between the internal
-Hom complex over `U` and the ordinary Hom complex of the restrictions is the characterising
-isomorphism `SheafHomComplex.sectionsIso`, so the morphism is conjugate to the algebraic one and
-quasi-isomorphy transfers along an isomorphism of arrows.
-
-Freeing the universe of the objects of the site costs exactly two inputs: the reduction to
-presheaves just mentioned, and Stacks 08FI, K-injectivity descending to a slice site, which at
-these universes is `DCAG.Cohomology.Localization.isKInjective_over_of_essentiallySmall`.
-Everything else in the argument is universe generic.
+* `AlgebraicGeometry.RingedSite.quasiIso_of_sheafification_quasiIso`: a morphism of complexes of
+  sheaves of modules is a quasi-isomorphism if it is one of complexes of presheaves of modules.
+* `AlgebraicGeometry.RingedSite.homMap_quasiIso`: the statement on internal Hom complexes.
 
 ## References
 
 * [Stacks Project, Tag 0A95](https://stacks.math.columbia.edu/tag/0A95)
-* [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CochainComplex.HomComplex
 
+open DCAG.SheafOfModules.Tensor (ringSheaf)
+
 universe c u
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- A morphism of complexes of sheaves of modules is a quasi-isomorphism as soon as the induced
-morphism of the underlying complexes of presheaves of modules is one: sheafification is
-additive, preserves homology, and its composite with the forgetful functor is isomorphic to the
-identity.
-
-The universe of the objects of the site, the universe of its morphisms, the universe of the ring
-sheaf and the module universe are all free of each other; nothing in the proof uses a
-coincidence between them. -/
+/-- A morphism of complexes of sheaves of modules is a quasi-isomorphism if the morphism of the
+underlying complexes of presheaves of modules is one. -/
 theorem quasiIso_of_sheafification_quasiIso {D : Type c} [Category.{u} D]
     {K : GrothendieckTopology D} (R : Sheaf K RingCat.{u})
     [HasWeakSheafify K AddCommGrpCat.{max c u}]
@@ -113,69 +74,54 @@ variable (X : RingedSite.{c, u, u}) [EssentiallySmall.{u} X.C]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
   [HasWeakSheafify X.J AddCommGrpCat.{max c u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max c u}]
-  {I' I L' L : CochainComplex (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ}
+  {I' I L' L : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ}
 
 omit [HasWeakSheafify X.J AddCommGrpCat.{max c u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{max c u}] in
-/-- Over an object `U` of the site, the morphism of internal Hom complexes induced by `l` and
-`i` is pre- and postcomposition with the restrictions `l|_U` and `i|_U`, hence a
-quasi-isomorphism. -/
-private theorem quasiIso_sections_homMap (i : I' ⟶ I) [QuasiIso i] [I'.IsKInjective]
+/-- Quasi-isomorphisms `l : L' ⟶ L` and `i : I' ⟶ I`, with `I` and `I'` K-injective, induce a
+quasi-isomorphism on the sections over `U` of the internal Hom complexes. -/
+private lemma quasiIso_sections_homMap (i : I' ⟶ I) [QuasiIso i] [I'.IsKInjective]
     [I.IsKInjective] (l : L' ⟶ L) [QuasiIso l] (U : X.C) :
     QuasiIso (((sheafToPresheaf X.J AddCommGrpCat ⋙
       (evaluation X.Cᵒᵖ AddCommGrpCat).obj (op U)).mapHomologicalComplex
         (ComplexShape.up ℤ)).map
           (((SheafOfModules.toSheaf
-            (DCAG.SheafOfModules.Tensor.ringSheaf X.O)).mapHomologicalComplex
+            (ringSheaf X.O)).mapHomologicalComplex
               (ComplexShape.up ℤ)).map (homMap X l i))) := by
   have hPH : (SheafOfModules.overFunctor.{u}
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U).PreservesHomology :=
+      (ringSheaf X.O) U).PreservesHomology :=
     DCAG.SheafOfModules.preservesHomology_overFunctor U
-  have hq : ∀ {A B : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ} (f : A ⟶ B) [QuasiIso f],
+  have hq : ∀ {A B : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ} (f : A ⟶ B)
+      [QuasiIso f],
       QuasiIso (restrictComplexMap X U f) := fun f _ ↦
     HomologicalComplex.quasiIso_map_of_preservesHomology f (SheafOfModules.overFunctor _ U)
-  have hk : ∀ (K : CochainComplex
-      (SheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) [K.IsKInjective],
+  have hk : ∀ (K : CochainComplex (SheafOfModules.{u} (ringSheaf X.O)) ℤ) [K.IsKInjective],
       (restrictComplex X K U).IsKInjective := fun K _ ↦
     DCAG.Cohomology.Localization.isKInjective_over_of_essentiallySmall X.J
-      (DCAG.SheafOfModules.Tensor.ringSheaf X.O) U K
+      (ringSheaf X.O) U K
   have := hq i
   have := hq l
   have := hk I'
   have := hk I
-  let α := (sheafHomComplex X L I').sectionsIso U
-  let β := (sheafHomComplex X L' I).sectionsIso U
-  refine (quasiIso_iff_comp_right _ β.hom).1 ?_
   let lU := restrictComplexMap X U l
   let iU := restrictComplexMap X U i
   have : QuasiIso (homComplexMap lU iU) := homComplexMap_quasiIso lU iU
-  have : QuasiIso (α.hom ≫ homComplexMap lU iU) := inferInstance
-  convert this using 1
-  refine HomologicalComplex.hom_ext _ _ fun n ↦ ?_
-  ext s
-  refine Cochain.ext _ _ fun p q hpq ↦ ?_
-  simp only [HomologicalComplex.comp_f, AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply]
-  change ((AddCommGrpCat.Hom.hom (β.hom.f n))
-    (((homMap X l i).f n).val.app (op U) s)).v p q hpq = _
-  rw [sectionsIso_homMap_v X l i U n p q hpq s]
-  exact (cochainMap_v lU iU n p q hpq _).symm
+  refine (quasiIso_iff_comp_right _ ((sheafHomComplex X L' I).sectionsIso U).hom).1 ?_
+  convert (inferInstance :
+    QuasiIso (((sheafHomComplex X L I').sectionsIso U).hom ≫ homComplexMap lU iU)) using 1
+  refine HomologicalComplex.hom_ext _ _ fun n ↦ ConcreteCategory.hom_ext _ _ fun s ↦
+    Cochain.ext _ _ fun p q hpq ↦ ?_
+  exact (sectionsIso_homMap_v X l i U n p q hpq s).trans (cochainMap_v lU iU n p q hpq _).symm
 
-/-- **Stacks 0A95.** A quasi-isomorphism `l : L' ⟶ L` and a quasi-isomorphism `i : I' ⟶ I`
-between K-injective complexes of `O`-modules induce a quasi-isomorphism
-`SheafHom(L, I') ⟶ SheafHom(L', I)` of internal Hom complexes.
-
-This is what makes the derived internal Hom well defined. The objects of the site need not lie
-in the universe of its morphisms; at `c = u` the extra size conditions above the tag's are
-automatic, which
-is `AlgebraicGeometry.RingedSite.homMap_quasiIso_of_collapsed`. -/
+/-- Quasi-isomorphisms `l : L' ⟶ L` and `i : I' ⟶ I`, with `I` and `I'` K-injective, induce a
+quasi-isomorphism `SheafHom(L, I') ⟶ SheafHom(L', I)`. -/
 @[stacks 0A95]
 theorem homMap_quasiIso (i : I' ⟶ I) [QuasiIso i] [I'.IsKInjective] [I.IsKInjective]
     (l : L' ⟶ L) [QuasiIso l] : QuasiIso (homMap X l i) := by
-  refine quasiIso_of_sheafification_quasiIso (DCAG.SheafOfModules.Tensor.ringSheaf X.O)
+  refine quasiIso_of_sheafification_quasiIso (ringSheaf X.O)
     (homMap X l i) ?_
   refine (HomologicalComplex.quasiIso_map_iff_of_preservesHomology _
-    (PresheafOfModules.toPresheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.O).obj)).1 ?_
+    (PresheafOfModules.toPresheaf (ringSheaf X.O).obj)).1 ?_
   rw [HomologicalComplex.quasiIso_iff_evaluation]
   exact fun U ↦ quasiIso_sections_homMap X i l U.unop
 

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Topos/MorphismOfTopoi.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,33 +13,28 @@ import Preliminaries.Tags.EgaSgaAttribute
 /-!
 # Morphisms of topoi
 
-A *morphism of topoi* `f : E → F` between Grothendieck topoi is a pair of adjoint functors
-`f⁻¹ ⊣ f_*` with `f_* : E ⥤ F` and `f⁻¹ : F ⥤ E` such that `f⁻¹` is left exact. It is stated
-for arbitrary categories, so that it applies both to sheaf categories `Sheaf J A` and to the
-category of sets in the guise of `Type w` (which is `Sh(pt)`).
+A morphism of topoi `f : E → F` is a pair of adjoint functors `f⁻¹ ⊣ f_*` with `f_* : E ⥤ F` and
+`f⁻¹` left exact. The definition is for all categories.
 
 ## Main definitions
 
-* `MorphismOfTopoi`: a morphism of topoi, i.e. an adjoint pair whose left adjoint is left exact.
-* `MorphismOfTopoi.comp`: composition of morphisms of topoi.
+* `MorphismOfTopoi`: a morphism of topoi.
+* `MorphismOfTopoi.comp`: the composite of morphisms of topoi.
+* `CategoryTheory.Functor.IsMorphismOfSites.morphismOfTopoi`: the morphism of topoi that a
+  morphism of sites induces.
 
-## Main results
+## References
 
-* `CategoryTheory.Functor.IsMorphismOfSites.morphismOfTopoi`: a morphism of sites `f : D → C`,
-  given by a continuous functor `u : C ⥤ D` whose sheaf pullback `u_s` is exact, induces a
-  morphism of topoi `Sh(D) → Sh(C)` with `f⁻¹ = u_s` and `f_* = u^s`.
+* [Stacks Project, Tag 00XA](https://stacks.math.columbia.edu/tag/00XA)
+* [Stacks Project, Tag 00XC](https://stacks.math.columbia.edu/tag/00XC)
 -/
 
 @[expose] public section
 
 open CategoryTheory Limits
 
-/-- A *morphism of topoi* `f : E → F` is the data of a *pushforward* `f_* : E ⥤ F`, an *inverse
-image* `f⁻¹ : F ⥤ E`, an adjunction `f⁻¹ ⊣ f_*`, and the requirement that `f⁻¹` be left exact, i.e.
-commute with finite limits.
-
-Note the direction: `E` is the source topos and `F` the target, so that a morphism
-`f : Sh(D) → Sh(C)` is a `MorphismOfTopoi (Sheaf K A) (Sheaf J A)`. -/
+/-- A morphism of topoi `f : E → F`: a direct image `f_* : E ⥤ F` and an inverse image
+`f⁻¹ : F ⥤ E` that is left exact and left adjoint to `f_*`. -/
 structure MorphismOfTopoi.{v, u, v', u'} (E : Type u) [Category.{v} E]
     (F : Type u') [Category.{v'} F] where
   /-- The direct image (pushforward) `f_* : E ⥤ F`. -/
@@ -57,9 +53,7 @@ universe v u v' u' v'' u''
 variable {E : Type u} [Category.{v} E] {F : Type u'} [Category.{v'} F]
   {G : Type u''} [Category.{v''} G]
 
-/-- Composition of morphisms of topoi: the pushforwards compose covariantly and the inverse
-images contravariantly, and the composite inverse image is again left exact because a
-composition of left exact functors is left exact. -/
+/-- The composite of morphisms of topoi. -/
 @[simps, sga "4 IV 3.3.1"]
 def comp (g : MorphismOfTopoi F G) (f : MorphismOfTopoi E F) : MorphismOfTopoi E G where
   pushforward := f.pushforward ⋙ g.pushforward
@@ -74,10 +68,8 @@ end MorphismOfTopoi
 
 universe w
 
-/-- Given a morphism of sites `f : D → C`, i.e. a continuous functor `u : C ⥤ D` whose associated
-functor `u_s` on sheaves of sets is exact, the pair `(f⁻¹ = u_s, f_* = u^s)` is a morphism of topoi
-`Sh(D) → Sh(C)`. Here `u_s` is `Functor.sheafPullback`, `u^s` is
-`Functor.sheafPushforwardContinuous` and the adjunction is `Functor.sheafAdjunctionContinuous`. -/
+/-- The morphism of topoi `Sh(D) → Sh(C)` that a morphism of sites `u : C ⥤ D` induces: its direct
+image is the restriction of sheaves along `u`. -/
 @[stacks 00XC]
 noncomputable def CategoryTheory.Functor.IsMorphismOfSites.morphismOfTopoi
     {C : Type w} [SmallCategory C] {D : Type w} [SmallCategory D]

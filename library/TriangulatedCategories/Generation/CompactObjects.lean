@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Triangulated.Generators
 public import Mathlib.CategoryTheory.Triangulated.Orthogonal
 public import TriangulatedCategories.Triangulated
 public import TriangulatedCategories.WeakApproximability.CompactAb
+import TriangulatedCategories.Basic
 
 /-!
 # Lemma 2.5: equivalences of triangulated categories and their compact objects
@@ -101,6 +102,13 @@ def ofNatTrans (η : F ⟶ G) [NatTrans.CommShift η ℤ] : Trinatural F G where
             ← η.naturality_assoc] }
     exact ⟨θ, rfl, rfl, rfl⟩
 
+omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D] [F.IsTriangulated] [G.IsTriangulated] in
+/-- The natural transformation underlying the trinatural transformation given by `η` is `η`. -/
+@[simp]
+theorem toNatTrans_ofNatTrans (η : F ⟶ G) [NatTrans.CommShift η ℤ] :
+    (ofNatTrans η).toNatTrans = η := rfl
+
 end Trinatural
 
 namespace ObjectProperty
@@ -116,6 +124,14 @@ def IsLocalizingGenerator (P : ObjectProperty C) : Prop :=
   ∀ (Q : ObjectProperty C), Q.IsTriangulated → Q.IsClosedUnderIsomorphisms →
     (∀ (J : Type w), Q.IsClosedUnderColimitsOfShape (Discrete J)) →
     P ≤ Q → ∀ X, Q X
+
+/-- `P` generates by shifts, cones and coproducts if and only if every localizing property which
+contains `P` holds for every object. -/
+lemma isLocalizingGenerator_iff {P : ObjectProperty C} :
+    IsLocalizingGenerator.{w} P ↔
+      ∀ Q : ObjectProperty C, Q.IsTriangulated → Q.IsClosedUnderIsomorphisms →
+        (∀ J : Type w, Q.IsClosedUnderColimitsOfShape (Discrete J)) → P ≤ Q → ∀ X, Q X :=
+  Iff.rfl
 
 /-- If `P` generates by shifts, cones and small coproducts, then so does every class of objects
 which contains `P`. -/
@@ -261,14 +277,14 @@ private theorem isEquivalence_of_unit_counit_on_localizingGenerators
   let ε := Trinatural.ofNatTrans adj.counit
   have hη : ∀ X, IsIso (adj.unit.app X) := by
     intro X
-    exact hP η.isoLocus inferInstance inferInstance
+    refine (Trinatural.isoLocus_def η X).1 <| hP η.isoLocus inferInstance inferInstance
       (fun J ↦ Trinatural.isoLocus_isClosedUnderColimitsOfShape η (Discrete J))
-      hunit X
+      (fun X hX ↦ (Trinatural.isoLocus_def η X).2 (hunit X hX)) X
   have hε : ∀ Y, IsIso (adj.counit.app Y) := by
     intro Y
-    exact hQ ε.isoLocus inferInstance inferInstance
+    refine (Trinatural.isoLocus_def ε Y).1 <| hQ ε.isoLocus inferInstance inferInstance
       (fun J ↦ Trinatural.isoLocus_isClosedUnderColimitsOfShape ε (Discrete J))
-      hcounit Y
+      (fun Y hY ↦ (Trinatural.isoLocus_def ε Y).2 (hcounit Y hY)) Y
   let : ∀ Y, IsIso (adj.counit.app Y) := hε
   exact adj.toEquivalence.isEquivalence_functor
 
@@ -292,7 +308,7 @@ restricted functor is an equivalence. -/
 theorem isEquivalenceOn_iff_exists_restrictFunctor (F : C ⥤ D) :
     IsEquivalenceOn P Q F ↔
       ∃ hF : ∀ X, P X → Q (F.obj X), (ObjectProperty.restrictFunctor F hF).IsEquivalence :=
-  Iff.rfl
+  isEquivalenceOn_iff_exists
 
 /-- The restriction of `F` to full subcategories, seen in the ambient category, is `F`. -/
 def ObjectProperty.restrictFunctorCompι (F : C ⥤ D) (hF : ∀ X, P X → Q (F.obj X)) :
@@ -397,6 +413,13 @@ def IsCompact (X : C) : Prop :=
   ∀ (J : Type w) (K : Discrete J ⥤ C),
     PreservesColimit K (coyoneda.obj (Opposite.op X))
 
+/-- `X` is compact in the sense of `Type`-valued functors if and only if `Hom(X, -)` preserves the
+colimit of every functor from a discrete category. -/
+theorem isCompact_iff {X : C} :
+    IsCompact.{w} X ↔ ∀ (J : Type w) (K : Discrete J ⥤ C),
+      PreservesColimit K (coyoneda.obj (Opposite.op X)) :=
+  Iff.rfl
+
 end TypeValuedCompactness
 
 section CompactObjects
@@ -409,6 +432,10 @@ variable {C D : Type u₁} [Category.{v₁} C] [Category.{v₁} D] [Preadditive 
 Hom functor `Hom(X, -) : C ⥤ AddCommGrpCat` preserves `Type v₁`-small coproducts
 (`DCAG.WeakApproximability.IsCompactAb`), i.e. `⊕ᵢ Hom(X, Eᵢ) ≅ Hom(X, ∐ᵢ Eᵢ)`. -/
 def compactObjects : ObjectProperty C := fun X ↦ IsCompactAb.{v₁} X
+
+/-- `X` is in the class of compact objects if and only if it is compact. -/
+theorem compactObjects_iff {X : C} : compactObjects X ↔ IsCompactAb.{v₁} X :=
+  Iff.rfl
 
 instance : (compactObjects (C := C)).IsClosedUnderIsomorphisms where
   of_iso e hX := isCompactAb_of_iso e hX
@@ -575,6 +602,12 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 def legMaps (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Set (H ⟶ c.pt) :=
   {p | ∃ (j : J) (x : H ⟶ X j), p = x ≫ c.inj j}
 
+omit [Preadditive C] in
+/-- A morphism is in `legMaps H c` if and only if it factors through a leg of `c`. -/
+theorem mem_legMaps_iff {H : C} {J : Type w} {X : J → C} {c : Cofan X} {p : H ⟶ c.pt} :
+    p ∈ legMaps H c ↔ ∃ (j : J) (x : H ⟶ X j), p = x ≫ c.inj j :=
+  .rfl
+
 /-- Every morphism `H ⟶ c.pt` is a finite sum of morphisms through single legs.
 This is the surjectivity half of `⊕ⱼ Hom(H, Xⱼ) → Hom(H, ∐ Xⱼ)`; it makes sense
 for an index type in any universe. -/
@@ -584,6 +617,13 @@ def FactorsFinitely (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Prop :=
 /-- `H` factors finitely through every colimit cofan indexed by `Type w`. -/
 def FactorsFinitelyOfSize (H : C) : Prop :=
   ∀ (J : Type w) (X : J → C) (c : Cofan X), IsColimit c → FactorsFinitely H c
+
+/-- `H` factors finitely through every colimit cofan indexed by `Type w` if and only if every
+morphism from `H` to the point of such a cofan is a finite sum of morphisms through single legs. -/
+theorem factorsFinitelyOfSize_iff {H : C} :
+    FactorsFinitelyOfSize.{w} H ↔ ∀ (J : Type w) (X : J → C) (c : Cofan X), IsColimit c →
+      ∀ q : H ⟶ c.pt, q ∈ AddSubgroup.closure (legMaps H c) :=
+  .rfl
 
 /-- If every morphism from `H` to a coproduct of the family `f` factors finitely, then the
 `Ab`-valued functor `Hom(H, -)` preserves the coproducts of `f`. -/

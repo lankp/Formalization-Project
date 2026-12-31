@@ -2,34 +2,32 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/EssentiallyConstant/Transport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.EssentiallyConstant.ProObject
 
 /-!
-# Transporting essential constancy along functors and reindexings
+# Essentially constant systems under functors and changes of the index category
 
-Let `M : J ⥤ C` be essentially constant with respect to a cocone `t`, in the sense of
-Stacks 05PU(1): there are an index `i` and a section `r : t.pt ⟶ M i` of the coprojection at
-`i` through which every transition map of `M` eventually factors
-(`EssentiallyConstantInd.IsEssentiallyConstantWith`). This file shows how such a witness moves
-along the following operations, and dually for pro-objects:
+Let `M : J ⥤ C` be essentially constant with respect to a cocone `t`: there are an index `i` and a
+section `r : t.pt ⟶ M i` of `M i ⟶ t.pt` through which the transition maps of `M` factor eventually.
+Then so are
 
-* postcomposition with an arbitrary functor `G : C ⥤ C'` (the witness is `G.map r`);
-* replacing the diagram by a naturally isomorphic one;
-* restricting along a full and essentially surjective functor of index categories — in
-  particular along an equivalence;
-* restricting along a full functor `Φ : I ⥤ J` into a filtered category every object of which
-  maps to an object of the image of `Φ`, and conversely extending a witness for `Φ ⋙ M` back
-  to `M`.
+* the composite of `M` with a functor `C ⥤ C'`;
+* a diagram that is isomorphic to `M`;
+* the restriction of `M` along a full and essentially surjective functor of index categories;
+* the restriction of `M` along a full functor `Φ : I ⥤ J` such that every object of `J` maps to one
+  in the image of `Φ`. In this case `M` is essentially constant if and only if its restriction is.
 
-The last pair is the cofinality argument of Stacks 05T5: for such a `Φ` a cocone on `M` is
-essentially constant exactly when its restriction along `Φ` is.
+The dual statements hold for pro-objects.
 
-The consequences for the predicates `IsEssentiallyConstantInd` / `IsEssentiallyConstantPro`
-(the value quantified existentially) are recorded as well.
+## References
+
+* [Stacks Project, Tag 05PU](https://stacks.math.columbia.edu/tag/05PU)
+* [Stacks Project, Tag 05T5](https://stacks.math.columbia.edu/tag/05T5)
 -/
 
 @[expose] public section
@@ -43,8 +41,7 @@ variable {J : Type*} [Category J] {C : Type*} [Category C]
 
 namespace IsEssentiallyConstantWith
 
-/-- Essential constancy is preserved by postcomposition with any functor (Stacks 05SH at the
-level of witnesses): `G.map r` is a witness for `G.mapCocone t`. -/
+/-- The image of an essentially constant ind-object under a functor is essentially constant. -/
 theorem map (h : IsEssentiallyConstantWith M t i r) {C' : Type*} [Category C'] (G : C ⥤ C') :
     IsEssentiallyConstantWith (M ⋙ G) (G.mapCocone t) i (G.map r) where
   retraction := by simpa using congrArg G.map h.retraction
@@ -89,10 +86,10 @@ theorem IsEssentiallyConstantInd.of_equivalence {M : J ⥤ C} (h : IsEssentially
   obtain ⟨t, i, r, h⟩ := h
   exact ⟨_, _, _, ((h.map G).whisker_of_essSurj e).precompose α⟩
 
-/-- Transport of an essentially constant ind-object with an invertible coprojection at a
-distinguished index, along an equivalence `e` of index categories, a functor `G` of targets and a
-natural isomorphism `α`: the transported cocone has an invertible coprojection at any index `j₀`
-with `e.obj j₀ ≅ i₀`. -/
+/-- Let `M` be an essentially constant ind-object with an isomorphism as coprojection at `i₀`, let
+`e` be an equivalence of index categories, and let `α` be an isomorphism between `M'` and the
+diagram that `M` gives through `e` and a functor `G`. Then `M'` has a cocone whose coprojection is
+an isomorphism at every `j₀` with `e.obj j₀ ≅ i₀`. -/
 theorem exists_isIso_of_equivalence {M : J ⥤ C} {J' : Type*} [Category J'] {C' : Type*}
     [Category C'] {N : J' ⥤ C'} (e : J' ⥤ J) [e.IsEquivalence] (G : C ⥤ C')
     (α : N ≅ e ⋙ M ⋙ G) {j₀ : J'} {i₀ : J} (φ : e.obj j₀ ≅ i₀)
@@ -105,16 +102,15 @@ theorem exists_isIso_of_equivalence {M : J ⥤ C} {J' : Type*} [Category J'] {C'
     Functor.whiskerLeft_app, Functor.mapCocone_ι_app, h₁, G.map_comp]
   infer_instance
 
-/-- For a filtered index category, a cocone that the covariant Hom functors `Mor(W, -)` all send to
-colimit cocones carries an essential-constancy witness (Stacks 05PY, (2) ⇒ (1)); no smallness of
-the index category is needed. -/
+/-- Let `M` be a diagram on a filtered category. If a cocone becomes a colimit cocone under every
+functor `Mor(W, -)`, then `M` is essentially constant with this cocone. -/
 theorem exists_isEssentiallyConstantWith_of_isColimit_coyoneda [IsFiltered J] {M : J ⥤ C}
     (c : Cocone M)
     (hc : ∀ W : C, Nonempty (IsColimit ((coyoneda.obj (Opposite.op W)).mapCocone c))) :
     ∃ i r, IsEssentiallyConstantWith M c i r := by
   obtain ⟨j, r, hr⟩ := Types.jointly_surjective_of_isColimit (hc c.pt).some (𝟙 c.pt)
   dsimp at hr
-  refine ⟨j, r, hr, fun i => ?_⟩
+  refine ⟨j, r, hr, fun i ↦ ?_⟩
   have h : ((coyoneda.obj (Opposite.op (M.obj i))).mapCocone c).ι.app i (𝟙 _) =
       ((coyoneda.obj (Opposite.op (M.obj i))).mapCocone c).ι.app j (c.ι.app i ≫ r) := by
     dsimp

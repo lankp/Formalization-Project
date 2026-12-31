@@ -2,10 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/GroupoidSchemeDerealization/SpaceRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.Descent.GermSourceAndTarget.Flat
+public import SchemeTheory.Descent.EtaleLocal.UnramifiedLocalAtSource
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
 public import SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionGroupoid
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleCharts
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
@@ -125,8 +133,8 @@ theorem presheaf_etale_of_isEtale_iso {T : BigFppfOver C S hS}
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme C S hS)).presheaf (e.hom ≫ f) := by
   refine hf T e.hom ?_
-  have hid := (presheaf_yoneda_map_iff C S hS
-    AlgebraicGeometry.Etale.etale_isStableUnderBaseChange (𝟙 T)).2 inferInstance
+  have hid := (AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff C S hS
+    @AlgebraicGeometry.Etale.{u} (𝟙 T)).2 inferInstance
   have h := MorphismProperty.RespectsIso.postcomp
     (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})

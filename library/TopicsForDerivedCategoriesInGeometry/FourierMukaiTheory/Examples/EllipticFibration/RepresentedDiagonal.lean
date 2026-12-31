@@ -55,8 +55,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -88,7 +86,8 @@ def kernelUnitStructureMapIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     kernel (RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS f)) ≅
       kernel (IntegralTransform.Elliptic.structureMap f) :=
   kernel.mapIso _ _ (Iso.refl _) ((pushforwardModulesIsoModulePushforward B S hS f).app
-    (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))) (Category.id_comp _).symm
+    (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))
+    ((IntegralTransform.Elliptic.structureMap_eq f).symm.trans (Category.id_comp _).symm)
 
 /-- **The ideal sheaf of the diagonal of a proper morphism represented by a morphism of schemes**:
 for `f` represented by `q : T ⟶ Z`, `c : Y ×_X Y ≅ W` with `W` in the site, `w : W ≅ V` an
@@ -119,7 +118,9 @@ theorem nonempty_schemeModule_diagonal_iso {T Z W : BigFppfOver B S hS} (q : T �
   let e := DCAG.Conormal.AffineCotangent.SourceTransport.idealSheafIsoPullbackOfSquare
     ((BigFppfOver.toScheme B S hS).map δ) (asIso d.toImage) d.imageι w
     (by rw [hd, asIso_hom, Scheme.Hom.toImage_imageι])
+  rw [schemeModule_eq]
   exact ⟨(pull c.hom).mapIso (representedModuleSingleMapIso W e.symm ≪≫
+    eqToIso (representedModuleSingle_eq W _) ≪≫
     (DerivedCategory.singleFunctor _ 0).mapIso
       (representedAssociatedModuleIdealSheafIsoKernel δ hi ≪≫
         kernelUnitStructureMapIso (schemeSpaceMap δ))) ≪≫ κ⟩

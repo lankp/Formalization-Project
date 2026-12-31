@@ -2,60 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksCore/Algebra/Homology/SpectralSequence/EdgeStep.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Homology.SpectralSequence.Basic
 
 /-!
-# Edge maps of a spectral sequence
+# Edge maps between two pages of a spectral sequence
 
-Port of `Mathlib/Algebra/Homology/SpectralSequence/EdgeStep.lean` from mathlib#25848 (Joël Riou,
-head 2f4d873c95, not yet merged; Copyright (c) 2025 Joël Riou, released under the Apache 2.0
-license); delete when the pin includes it. Names, statements and namespace are upstream's;
-proofs may differ (the upstream `set_option` workarounds are not used).
-**Everything in this file is temporary and is expected to be deleted** when the pin includes
-mathlib#25848.
+## Main definitions
 
-For a spectral sequence `E : SpectralSequence C c r₀` (Mathlib, any index type, shape family and
-starting page) and a position `pq` on the page `r`, `E.HasEdgeMonoAt pq r` says that every
-differential into `pq` on the page `r` vanishes; then `E_{r+1}^{pq}` is the kernel of the
-differential out of `pq`, and `E.edgeMonoStep pq r r' : E_{r'}^{pq} ⟶ E_r^{pq}` (`r' = r + 1`) is
-the corresponding monomorphism (`edgeMonoStepShortComplex_exact`: `E_{r+1} → E_r → E_r^{next}` is
-exact). Dually `E.HasEdgeEpiAt pq r` and `E.edgeEpiStep pq r r' : E_r^{pq} ⟶ E_{r'}^{pq}`
-(`edgeEpiStepShortComplex_exact`: `E_r^{prev} → E_r → E_{r+1}` is exact); when both hold the two
-maps are inverse isomorphisms (`edgeMonoStep_edgeEpiStep`, `edgeEpiStep_edgeMonoStep`).
-`hasEdgeMonoSet`/`hasEdgeEpiSet` collect the pages from which all differentials into/out of `pq`
-vanish (the input of `HasPageInfinityAt` in `PageInfinity`), and `isIso_hom_of_GE` says that a
-morphism of spectral sequences which is an isomorphism on one page is one on every later page.
+* `CategoryTheory.SpectralSequence.HasEdgeMonoAt`, `CategoryTheory.SpectralSequence.HasEdgeEpiAt`:
+  the differentials into, or from, the position `pq` on the page `r` are zero.
+* `CategoryTheory.SpectralSequence.edgeMonoStep`: the monomorphism `E_{r+1}^{pq} ⟶ E_r^{pq}` in
+  the first case.
+* `CategoryTheory.SpectralSequence.edgeEpiStep`: the epimorphism `E_r^{pq} ⟶ E_{r+1}^{pq}` in the
+  second case.
 
-Everything in upstream's file is ported, including the four `*HomologyData*_compatibility`
-lemmas. Upstream's six `set_option backward.isDefEq.respectTransparency false in` are avoided:
-the two `_exact` lemmas go through `HomologicalComplex.cyclesIsKernel`/`opcyclesIsCokernel`
-(stated with `K.d`, so that no `subst` is needed and both forks have the same shape), and the
-compatibility lemmas cross the `sc'`/`K` boundary once, through an explicit expression of
-`left.i`/`right.p` in terms of `cyclesIsoSc'`/`opcyclesIsoSc'`. Upstream's `isIso_hom_succ`
-carries a `change`-based `have` ("this should already be an instance"); at the pin it is an
-instance (`IsIso (homologyMap φ i)`), so the `have` is dropped.
+## Main results
 
-Two of the compatibility lemmas (`leftHomologyData_π_edgeMonoStep_compatibility`,
-`rightHomologyData_ι_edgeEpiStep_compatibility`) are used by upstream's spectral objects
-(`Mathlib/Algebra/Homology/SpectralObject/PageInfinity.lean` of the same pull request), the
-route planned for Stacks §12.24–12.25; that is why the whole file is ported. One attribute
-differs from upstream: `rightHomologyData_p_edgeMonoStep_compatibility` and
-`leftHomologyData_i_edgeEpiStep_compatibility` carry `@[simp]` instead of
-`@[reassoc (attr := simp)]`. Their left-hand sides `edgeMonoStep ≫ right.p`, `left.i ≫ edgeEpiStep`
-compose across the defeq boundary `(sc' …).X₂ ≡ (E.page r _).X pq'` (unfolding `sc'`), so
-without upstream's `set_option backward.isDefEq.respectTransparency false` `reassoc` cannot
-re-associate them: the generated `_assoc` variants stay left-associated (never match a goal)
-and the `simpNF` linter rejects them as `simp`-provable. The statements are upstream's.
-
-In the language of the towers `B_r ⊆ Z_r ⊆ E_{r₀}` of Stacks 011N
-(`Preliminaries.HomologicalAlgebra.Homology.SpectralSequence.Tower`), `HasEdgeMonoAt pq r` gives
-`B_{r+1} = B_r`
-and `edgeMonoStep` is `Z_{r+1}/B_r ⊆ Z_r/B_r`; `HasEdgeEpiAt pq r` gives `Z_{r+1} = Z_r` and
-`edgeEpiStep` is `Z_r/B_r ↠ Z_r/B_{r+1}`.
+* `CategoryTheory.SpectralSequence.edgeEpiStep_edgeMonoStep`: if both hold, the two maps are
+  inverse isomorphisms.
 -/
 
 @[expose] public section
@@ -71,26 +40,26 @@ namespace SpectralSequence
 
 variable (E E' : SpectralSequence C c r₀)
 
-/-- This means that the differential to an object E_r^{p,q} is zero (both r and (p,q) fixed) -/
+/-- The differentials into the position `pq` on the page `r` of `E` are zero. -/
 class HasEdgeMonoAt (pq : ι) (r : ℤ) : Prop where
   /-- the page `r` exists -/
   le : r₀ ≤ r := by lia
   /-- every differential into `pq` on the page `r` vanishes -/
   zero (pq' : ι) : (E.page r).d pq' pq = 0
 
-/-- The page `r` exists when `E.HasEdgeMonoAt pq r`. -/
+/-- If `E.HasEdgeMonoAt pq r`, then `r` is a page of `E`. -/
 lemma le₀_of_hasEdgeMonoAt (pq : ι) (r : ℤ) [E.HasEdgeMonoAt pq r] :
     r₀ ≤ r :=
   HasEdgeMonoAt.le (E := E) (pq := pq)
 
-/-- The differentials into `pq` on the page `r` vanish when `E.HasEdgeMonoAt pq r`. -/
+/-- If `E.HasEdgeMonoAt pq r`, then the differentials into `pq` on the page `r` are zero. -/
 @[simp]
 lemma d_eq_zero_of_hasEdgeMonoAt (pq' pq : ι) (r : ℤ) [E.HasEdgeMonoAt pq r] :
     (E.page r (E.le₀_of_hasEdgeMonoAt pq r)).d pq' pq = 0 :=
   HasEdgeMonoAt.zero _
 
-/-- The monomorphism `E_{r'}^{pq} ⟶ E_r^{pq}` (`r' = r + 1`) when the differentials into `pq`
-on the page `r` vanish: `E_{r'}^{pq} ≅ H_r^{pq} ≅ Z_r^{pq} ⟶ E_r^{pq}`. -/
+/-- The monomorphism `E_{r+1}^{pq} ⟶ E_r^{pq}` if the differentials into `pq` on the page `r` are
+zero. -/
 noncomputable def edgeMonoStep (pq : ι) (r r' : ℤ) [E.HasEdgeMonoAt pq r]
     (hrr' : r + 1 = r' := by lia) :
   (E.page r' (by have := E.le₀_of_hasEdgeMonoAt pq r; lia)).X pq ⟶
@@ -105,26 +74,26 @@ instance (pq : ι) (r r' : ℤ) (hrr' : r + 1 = r') [E.HasEdgeMonoAt pq r] :
   dsimp [edgeMonoStep]
   infer_instance
 
-/-- This means that the differential from an object E_r^{p,q} is zero (both r and (p,q) fixed) -/
+/-- The differentials from the position `pq` on the page `r` of `E` are zero. -/
 class HasEdgeEpiAt (pq : ι) (r : ℤ) : Prop where
   /-- the page `r` exists -/
   le : r₀ ≤ r := by lia
   /-- every differential out of `pq` on the page `r` vanishes -/
   zero (pq' : ι) : (E.page r).d pq pq' = 0
 
-/-- The page `r` exists when `E.HasEdgeEpiAt pq r`. -/
+/-- If `E.HasEdgeEpiAt pq r`, then `r` is a page of `E`. -/
 lemma le₀_of_hasEdgeEpiAt (pq : ι) (r : ℤ) [E.HasEdgeEpiAt pq r] :
     r₀ ≤ r :=
   HasEdgeEpiAt.le (E := E) (pq := pq)
 
-/-- The differentials out of `pq` on the page `r` vanish when `E.HasEdgeEpiAt pq r`. -/
+/-- If `E.HasEdgeEpiAt pq r`, then the differentials from `pq` on the page `r` are zero. -/
 @[simp]
 lemma d_eq_zero_of_hasEdgeEpiAt (pq pq' : ι) (r : ℤ) [E.HasEdgeEpiAt pq r] :
     (E.page r (E.le₀_of_hasEdgeEpiAt pq r)).d pq pq' = 0 :=
   HasEdgeEpiAt.zero _
 
-/-- The epimorphism `E_r^{pq} ⟶ E_{r'}^{pq}` (`r' = r + 1`) when the differentials out of `pq`
-on the page `r` vanish: `E_r^{pq} ⟶ E_r^{pq}/B_r^{pq} ≅ H_r^{pq} ≅ E_{r'}^{pq}`. -/
+/-- The epimorphism `E_r^{pq} ⟶ E_{r+1}^{pq}` if the differentials from `pq` on the page `r` are
+zero. -/
 noncomputable def edgeEpiStep (pq : ι) (r r' : ℤ) [E.HasEdgeEpiAt pq r]
     (hrr' : r + 1 = r' := by lia) :
   (E.page r (E.le₀_of_hasEdgeEpiAt pq r)).X pq ⟶ (E.page r'
@@ -155,13 +124,13 @@ lemma edgeEpiStep_edgeMonoStep (pq : ι) (r r' : ℤ) [E.HasEdgeMonoAt pq r] [E.
     HomologicalComplex.homology_π_ι, HomologicalComplex.iCyclesIso_inv_hom_id_assoc,
     assoc, Iso.hom_inv_id_assoc]
 
-/-- The set of pages `r` from which all differentials into `pq` vanish. -/
-def hasEdgeMonoSet (pq : ι) : Set ℤ  :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'
+/-- The set of the pages from which on all differentials into `pq` are zero. -/
+def hasEdgeMonoSet (pq : ι) : Set ℤ :=
+  fun r ↦ r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'
 
-/-- The set of pages `r` from which all differentials out of `pq` vanish. -/
+/-- The set of the pages from which on all differentials from `pq` are zero. -/
 def hasEdgeEpiSet (pq : ι) : Set ℤ :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'
+  fun r ↦ r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'
 
 end SpectralSequence
 

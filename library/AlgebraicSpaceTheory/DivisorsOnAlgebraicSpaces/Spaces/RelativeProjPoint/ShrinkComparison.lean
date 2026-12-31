@@ -2,30 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjPoint/ShrinkComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules; docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPoint.Algebra
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RelativeProjPoint.Shrink
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.GluedRepresents
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraHomUnital
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.GluedRepresents
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.Union
 
 /-!
-# The shrunk situation agrees with the original one at the universe `u`
+# The comparison with the small graded algebra at scheme points
 
-`AlgebraicGeometry.Space.RelativeProjSituation.shrink` replaces the graded algebra `𝒜` of
-Situation 0849 by its re-presentation with sections in the universe `u` of the site. When the
-sections of `𝒜` already lie in `u`, the re-presentation is isomorphic to `𝒜` as a sheaf of graded
-algebras, and so the restrictions of the two to every scheme point `f : T → X` are isomorphic
-sheaves of graded algebras on the scheme of `T`.
+Let the sections of the graded algebra `𝒜` lie in the universe of the site.  Then `smallAlgebra` is
+isomorphic to `𝒜`, and so are their restrictions to the scheme points.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebraIso`: the isomorphism of the
-  re-presentation with `𝒜`.
-* `AlgebraicGeometry.Space.RelativeProjSituation.zariskiReadingSmallAlgebraIso` and
-  `AlgebraicGeometry.Space.RelativeProjSituation.shrinkPointAlgebraIso`: the isomorphism of their
+* `AlgebraicGeometry.Space.RelativeProjSituation.smallAlgebraIso`: the isomorphism
+  `smallAlgebra ≅ 𝒜`.
+* `AlgebraicGeometry.Space.RelativeProjSituation.shrinkPointAlgebraIso`: the isomorphism of the
   restrictions to a scheme point.
 
 ## References
@@ -45,21 +43,19 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable (s : RelativeProjSituation.{u, u})
 
-/-- When the module universe is already `u`, the comparison of the re-presented algebra with the
-algebra is, in each degree, an isomorphism of sheaves of modules. -/
+/-- The pieces of `smallAlgebra` are isomorphic to those of the graded algebra. -/
 def smallAlgebraPieceIso (n : ℤ) : s.smallAlgebra.piece n ≅ s.algebra.piece n :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
-    (PresheafOfModules.isoMk (fun U => (s.smallAlgebraEquiv.equiv n U).toModuleIso)
-      (fun _ _ f => by ext x; exact s.smallAlgebraEquiv.naturality n f x))
+    (PresheafOfModules.isoMk (fun U ↦ (s.smallAlgebraEquiv.equiv n U).toModuleIso)
+      (fun _ _ f ↦ by ext x; exact s.smallAlgebraEquiv.naturality n f x))
 
-/-- **When the module universe is already `u`, the re-presented algebra is isomorphic to the
-algebra**, as sheaves of graded algebras. -/
+/-- The graded algebra `smallAlgebra` is isomorphic to that of the situation. -/
 def smallAlgebraIso : s.smallAlgebra ≅ s.algebra :=
   SheafOfModules.GradedAlgebra.isoOfPieceIso s.smallAlgebraPieceIso
-    (fun i j U x y => s.smallAlgebraEquiv_mul_app i j U x y)
+    (fun i j U x y ↦ s.smallAlgebraEquiv_mul_app i j U x y)
 
-/-- The restriction of the re-presented algebra to a scheme point, before forgetting to the scheme:
-`f^*` of `smallAlgebra` is isomorphic to `f^*𝒜`, as the inverse image of `smallAlgebraIso`. -/
+/-- The restrictions of `smallAlgebra` and of the graded algebra to a scheme point are isomorphic.
+-/
 def zariskiReadingSmallAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
     (f : yoneda.obj T ⟶ s.space.1) :
     zariskiReading T (etalePointAlgebra s.smallAlgebra T f) ≅
@@ -72,17 +68,13 @@ def zariskiReadingSmallAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
     (Y := smallEtaleRingedTopos s.site s.base s.containsBase s.space)
     (smallEtaleRingedToposHom s.site s.base s.containsBase (pointHom f))).mapIso s.smallAlgebraIso)
 
-/-- The underlying graded algebra of the restriction `f^*𝒜` to a scheme point. -/
+/-- The graded algebra that underlies `f^*𝒜`. -/
 theorem situationAlgebra_pointAlgebra {t : RelativeProjSituation.{u, u}}
     (T : BigFppfOver t.site t.base t.containsBase) (f : yoneda.obj T ⟶ t.space.1) :
-    situationAlgebra (t.pointAlgebra T f) = zariskiReading T (etalePointAlgebra t.algebra T f) := by
-  rw [pointAlgebra_def]
-  rfl
+    situationAlgebra (t.pointAlgebra T f) = zariskiReading T (etalePointAlgebra t.algebra T f) :=
+  congrArg situationAlgebra (pointAlgebra_def t T f)
 
-/-- **The restriction of the re-presented algebra to a scheme point is the restriction of the
-algebra itself**, when the module universe is already `u`: for `f : T → X` an isomorphism of
-sheaves of graded algebras on the scheme of `T` between the restriction of `smallAlgebra`, which
-is the algebra at `f` of the shrunk situation, and `f^*𝒜`. -/
+/-- The graded algebras at a scheme point of `s.shrink` and of `s` are isomorphic. -/
 def shrinkPointAlgebraIso (T : BigFppfOver s.site s.base s.containsBase)
     (f : yoneda.obj T ⟶ s.space.1) :
     situationAlgebra (s.shrink.pointAlgebra T f) ≅ situationAlgebra (s.pointAlgebra T f) :=

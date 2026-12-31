@@ -9,6 +9,10 @@ public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpac
 public import SchemeTheory.Descent.SchemeProperty.Regular
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.AffineGenerator
 public import TopicsForDerivedCategoriesInGeometry.Perfectness.ClosedPoints
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BoundedCoherentScheme
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Coherent.Permanence
+import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedPerfectPseudoCoherentTransport
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RegularBoundedCoherentPerfect
 
 /-!
 # Bounded coherent objects on a regular algebraic space are perfect
@@ -21,30 +25,18 @@ pseudo-coherent object of $D_{qc}(\mathcal{O}_X)$) is perfect.  This is the forw
 
 * `DCAG.Perfectness.isRegularRing_of_isRegularSpace`: an affine scheme étale over a
   regular algebraic space has a regular ring of functions.
-* `DCAG.Perfectness.isPerfect_chartSections`: over an affine étale chart with regular
-  ring of functions $A$, the derived sections $R\Gamma(U, u^*E)$ of $E \in D^b_{coh}(X)$ are a
-  perfect object of $D(A)$.
-* `DCAG.Perfectness.perf_pull_of_isPerfect_chartSections`: if these derived sections
-  are perfect, so is $Lu^*E$.
+* `DCAG.Perfectness.isPerfect_chartSections`: over an affine étale chart with regular ring of
+  functions $A$, the derived sections of $E \in D^b_{coh}(X)$ are a perfect object of $D(A)$.
+* `DCAG.Perfectness.perf_pull_of_isPerfect_chartSections`: if these derived sections are perfect, so
+  is $\mathbf{L}u^*E$.
+* `DCAG.Perfectness.dbCoh_le_perf_of_isAffineSpace`: the inclusion below for an affine space.
 * `DCAG.Perfectness.dbCoh_le_perf_of_isRegularSpace`: $D^b_{coh}(X) \subseteq
   \mathrm{Perf}(X)$ for $X$ quasi-compact and regular.
 
-## Implementation notes
-
-Choose a surjective étale chart $u : U = \operatorname{Spec} A \to X$ (Stacks 03H6).  Regularity
-is étale local (Stacks 03E8 with AxiomMath's `AlgebraicGeometry.isRegular_isLocal_etale`), so $U$
-is regular and $A$ is a regular ring.  The complex $K = R\Gamma(U, u^*E)$ is pseudo-coherent
-(Stacks 08H4) and bounded with $H^i(K) = \Gamma(U, H^i(E))$, so over the Noetherian ring $A$ its
-cohomology modules are finite (Stacks 066E) and $K$ is perfect (Stacks 066Z).  The equivalence
-$D_{qc}(U) \simeq D(A)$ identifies $Lu^*E$ with the object associated to $K$, which is perfect, and
-perfectness descends along the étale covering $\{u\}$ (Stacks 08G5, GL26 Lemma 3.5).
-
-Quasi-compactness provides the affine chart; no separation hypothesis is used.
-
 ## References
 
-* [Stacks Project](https://stacks.math.columbia.edu), Tags 03E8, 03H6, 066E, 066Z, 08G5, 08H4,
-  0FDC.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 066E, 066Z, 0FDC.
+* [GL26], Lemma 3.5.
 
 ## Tags
 
@@ -119,25 +111,47 @@ theorem perf_pull_of_isPerfect_chartSections {E : D B S hS X} (hE : Dqc X E)
 end Chart
 
 /-- **Bounded coherent objects on a regular algebraic space are perfect.**  For a quasi-compact
-regular algebraic space $X$, every object of $D^b_{coh}(X)$ is perfect.  This is the forward half
-of [Stacks, Tag 0FDC] (stated there for Noetherian regular schemes) for algebraic spaces.  No
-separation hypothesis is needed, and no Noetherian one beyond the local Noetherianity of the étale
-charts that regularity contains. -/
+regular algebraic space $X$, every object of $D^b_{coh}(X)$ is perfect.  For an étale presentation
+$s : U \to X$ with $U$ affine, $U$ is a regular scheme, so $\mathbf{L}s^*E$ is perfect for $E \in
+D^b_{coh}(X)$ ([Stacks, Tag 0FDC]), and so is $E$ ([GL26, Lemma 3.5]). -/
 theorem dbCoh_le_perf_of_isRegularSpace {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hreg : IsRegularSpace X) :
     DbCoh X ≤ Perf X := by
   intro E hE
   obtain ⟨T, c, hT, hsurj, het⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hXqc
+  let s : schemeSpace T ⟶ X := ObjectProperty.homMk c
+  have hU : IsRegular ((BigFppfOver.toScheme B S hS).obj T) :=
+    (exists_atlas_iff_forall_etale B S hS X.1 _ X.2).1 hreg T c
+      ((isEtale_iff_presheaf_of_yoneda B S hS c).1 het)
+  have := isLocallyNoetherian_of_isRegular hU
+  have : _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj T) := {}
+  let F : (DbCoh (schemeSpace T)).FullSubcategory :=
+    ⟨(pull s).obj E, dbCoh_pull (isFlat_of_isEtale B S hS het) hE⟩
+  let K := (boundedCoherentAssociated T).objPreimage F
+  refine perf_of_perf_pull_of_etale_surjective s het
+    ((presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 T c).1 hsurj) E ?_
+  exact RingedSite.IsPerfect.of_iso _ (isPerfect_representedDerivedAssociatedModule B S hS T K.obj
+    (DCAG.AlgebraicGeometry.PerfectCohomology.isPerfect_of_isBoundedCoherent_of_isRegular hU _
+      K.property)) ((DbCoh (schemeSpace T)).ι.mapIso
+        ((boundedCoherentAssociated T).objObjPreimageIso F))
+
+/-- For an affine regular algebraic space $X = \operatorname{Spec}(R)$, every object `E` of
+$D^b_{coh}(X)$ is perfect: $\mathbf{R}\Gamma(X, E)$ is bounded with finite cohomology over the
+regular ring $R$, so it is perfect ([Stacks, Tag 066Z]). -/
+theorem dbCoh_le_perf_of_isAffineSpace {X : AlgebraicSpaces B S hS}
+    (hX : IsAffineSpace B S hS X.1) (hreg : IsRegularSpace X) : DbCoh X ≤ Perf X := by
+  intro E hE
+  obtain ⟨T, hT, ⟨i⟩⟩ := hX
+  let e := i.symm
+  have het : IsEtale B S hS e.hom := isEtale_of_isIso B S hS e.hom
   let U : SmallEtale B S hS X.1 :=
-    ⟨CostructuredArrow.mk c, isEtaleChart_of_isEtale B S hS c het⟩
+    ⟨CostructuredArrow.mk e.hom, isEtaleChart_of_isEtale B S hS e.hom het⟩
   have : IsAffine (chartScheme U) := hT
   have : IsRegularRing Γ(chartScheme U, ⊤) :=
-    isRegularRing_of_isRegularSpace hreg T c ((isEtale_iff_presheaf_of_yoneda B S hS c).1 het)
-  have hs : IsSurjective B S hS (representedChartToSpace X U).hom :=
-    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
-  exact perf_of_perf_pull_of_etale_surjective _
-    (isEtale_representedChartToSpace X U) hs E
+    isRegularRing_of_isRegularSpace hreg T e.hom ((isEtale_iff_presheaf_of_yoneda B S hS _).1 het)
+  exact perf_of_perf_pull_of_etale_surjective _ (isEtale_representedChartToSpace X U)
+    (isSurjective_of_isIso B S hS e.hom) E
     (perf_pull_of_isPerfect_chartSections U hE.1.2 (isPerfect_chartSections U hE))
 
 /-- **Example 2.1** (`ex:regular_ring`).  On an affine regular algebraic space `X` the structure
@@ -158,8 +172,8 @@ The statement is for any affine regular algebraic space; the printed $X = \opera
 is `triangEnvelope_structureObj_eq_dbCoh_yonedaSpace`.  It combines
 $\langle \mathcal{O}_X \rangle = \operatorname{Perf}(X)$ on an affine space
 (`triangEnvelope_structureObj_eq_perf`, [Nee92, Lemma 1.2], obtained from Stacks 0GFC, 09SR and
-09M8) with $\operatorname{Perf}(X) = D^b_{coh}(X)$ on a quasi-compact regular space
-(`dbCoh_le_perf_of_isRegularSpace`, Stacks 066Z, and
+09M8) with $\operatorname{Perf}(X) = D^b_{coh}(X)$ on an affine regular space
+(`dbCoh_le_perf_of_isAffineSpace`, [Stacks, Tag 066Z], and
 `DCAG.Perfectness.perf_le_dbCoh`). -/
 @[paper GL26b "ex:regular_ring", paper GL26 "ex:regular_ring" "(first claim)"]
 theorem triangEnvelope_structureObj_eq_dbCoh {X : AlgebraicSpaces B S hS}
@@ -167,7 +181,7 @@ theorem triangEnvelope_structureObj_eq_dbCoh {X : AlgebraicSpaces B S hS}
     (ObjectProperty.singleton (IntegralTransform.structureObj X)).triangEnvelope = DbCoh X := by
   rw [triangEnvelope_structureObj_eq_perf hX]
   exact le_antisymm (perf_le_dbCoh hX.isQuasiCompactSpace)
-    (dbCoh_le_perf_of_isRegularSpace hX.isQuasiCompactSpace hreg)
+    (dbCoh_le_perf_of_isAffineSpace hX hreg)
 
 /-- **Example 2.1** (`ex:regular_ring`) as printed: for an object `T` of the site with
 $T = \operatorname{Spec}(R)$ affine and $R = \Gamma(T, \mathcal{O}_T)$ regular, the structure

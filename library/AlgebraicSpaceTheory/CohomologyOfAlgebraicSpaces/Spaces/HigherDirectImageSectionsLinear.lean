@@ -2,51 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/HigherDirectImageSectionsLinear.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineBaseChangePushforwardTensor
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.HigherDirectImageSectionsOverAffineChart
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerCohomologyReesFinite
-public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ModulePushforwardGlobalSections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulePushforwardBaseScalars
-public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsInitialLargeSite
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsInitialForget
 
 /-!
-# Sections of a higher direct image over an affine chart, as modules over the chart
-
-Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces over `S`,
-let `F` be a quasi-coherent `𝒪_X`-module and let `V` be an affine object of `Y_étale`, with
-`f' : X_V = V ×_Y X ⟶ V` the base change.  Stacks 08EX identifies the sections over `V` of
-`R^q f_*F` with `H^q(X_V, F|_{X_V})`.  Both sides are modules over `Γ(V, 𝒪_V)`: the first as
-sections of an `𝒪_Y`-module over `V`, the second through `f'^♯ : Γ(V, 𝒪_V) ⟶ Γ(X_V, 𝒪)`.  This
-file proves that the identification is one of `Γ(V, 𝒪_V)`-modules.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.modulePushforwardSectionsLinearEquiv`: for `f : X ⟶ Z` and a ring
-  `A` acting compatibly on the global functions of both, `Γ(Z, f_*M) ≃ Γ(X, M)` as `A`-modules.
-* `AlgebraicGeometry.Space.globalSectionsPushforwardRestrictIso`: the same, as a natural
-  isomorphism of functors to `A`-modules.
-* `AlgebraicGeometry.Space.rightDerivedPushforwardGlobalSectionsLinearEquiv`: the derived
-  version, `R^q Γ(Z, f_* −)(F) ≃ H^q(X, F)` as `A`-modules.
-* `AlgebraicGeometry.Space.globalSectionsIdEtaleChartLinearEquiv` and
-  `AlgebraicGeometry.Space.etaleModulePullbackChartSectionsLinearEquiv`: global sections on an
-  object `T` of the site are sections over its identity chart, and those of the restriction of
-  an `𝒪_Y`-module to an étale chart `V` are its sections over `V`, linearly over `Γ(T, 𝒪_T)`.
-* `AlgebraicGeometry.Space.chartSectionsHigherDirectImageLinearEquiv`: **Stacks 08EX as an
-  isomorphism of `Γ(V, 𝒪_V)`-modules**.
-
-## Implementation notes
-
-The cohomology `H^q(X_V, F)` is `AlgebraicGeometry.Space.cohomologyRes` along
-`AlgebraicGeometry.Space.baseFunctionsToGlobalSections`, the form in which the flat base change
-of Stacks 073K, part (2), and the theorem on formal functions over an affine base are stated.
-The comparison with Stacks 08EX is a chain of isomorphisms of `Γ(V, 𝒪_V)`-modules, each an
-isomorphism in a category of modules, so that linearity is never checked by hand except for
-`Γ(Z, f_*M) ≃ Γ(X, M)`, where it is the naturality of that identification with respect to
-multiplication by a pulled-back function.
+# The sections of a higher direct image over an affine chart as a module
 
 ## References
 
@@ -58,7 +25,6 @@ multiplication by a pulled-back function.
 open CategoryTheory CategoryTheory.Limits Opposite DCAG.Cohomology.SiteModules
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -80,9 +46,8 @@ variable {X Z : AlgebraicSpaces B S hS} (f : X ⟶ Z) {A : Type u} [CommRing A]
       globalSmul _ (ρ a) ((modulePushforward B S hS f).obj M))
 
 include hφ in
-/-- **`Γ(Z, f_*M) ≃ Γ(X, M)` as `A`-modules**, for `f : X ⟶ Z` and ring maps `ρ` and `φ` from
-`A` to the global functions on `Z` and on `X` such that the direct image of multiplication by
-`φ a` is multiplication by `ρ a`. -/
+/-- The isomorphism `Γ(Z, f_* M) ≅ Γ(X, M)` of `A`-modules, for compatible homomorphisms from `A` to
+the global functions on `Z` and `X`. -/
 def modulePushforwardSectionsLinearEquiv (M : Modules.{u, u} B S hS X.1 X.2) :
     (ModuleCat.restrictScalars ρ).obj
         ((globalSectionsFunctor.{u + 1, u, u, u}
@@ -94,12 +59,12 @@ def modulePushforwardSectionsLinearEquiv (M : Modules.{u, u} B S hS X.1 X.2) :
             M) :=
   AddEquiv.toLinearEquiv
     ((globalSectionsModulePushforwardIso B S hS f).app M).addCommGroupIsoToAddEquiv
-    fun r s => by
+    fun r s ↦ by
       have h := modulePushforwardSectionsEquiv_naturality B S hS f (globalSmul _ (φ r) M) s
       rwa [hφ] at h
 
 include hφ in
-/-- `Γ(Z, f_* −) ≅ Γ(X, −)` as functors to `A`-modules. -/
+/-- The isomorphism `Γ(Z, f_* -) ≅ Γ(X, -)` of functors to `A`-modules. -/
 def globalSectionsPushforwardRestrictIso :
     modulePushforward B S hS f ⋙ globalSectionsFunctor.{u + 1, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) ⋙
@@ -107,14 +72,14 @@ def globalSectionsPushforwardRestrictIso :
     globalSectionsFunctor.{u + 1, u, u, u}
         (DCAG.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
       ModuleCat.restrictScalars φ :=
-  NatIso.ofComponents (fun M => (modulePushforwardSectionsLinearEquiv f ρ φ hφ M).toModuleIso)
-    fun {M N} q => by
+  NatIso.ofComponents (fun M ↦ (modulePushforwardSectionsLinearEquiv f ρ φ hφ M).toModuleIso)
+    fun {M N} q ↦ by
       ext s
       exact modulePushforwardSectionsEquiv_naturality B S hS f q s
 
 include hφ in
-/-- **`R^q Γ(Z, f_* −)(F) ≃ H^q(X, F)` as `A`-modules**: the derived functors of the two sides
-of `AlgebraicGeometry.Space.globalSectionsPushforwardRestrictIso`. -/
+/-- The isomorphism of `A`-modules of the `q`-th derived functor of `Γ(Z, f_* -)` at `F` with
+`H^q(X, F)`. -/
 def rightDerivedPushforwardGlobalSectionsLinearEquiv (F : Modules.{u, u} B S hS X.1 X.2)
     (q : ℕ) :
     (ModuleCat.restrictScalars ρ).obj
@@ -136,21 +101,18 @@ end Pushforward
 
 end AlgebraicGeometry.Space
 
-
-
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- For an object `T` of the site, the map from `Γ(T, 𝒪_T)` to the global functions of the
-small étale site of `T` induced by the identity of `T`, followed by evaluation at the identity
-chart of `T`, is the identity of `Γ(T, 𝒪_T)`. -/
+/-- For a scheme `T`, the homomorphism from `Γ(T, 𝒪_T)` to the global functions on its small étale
+site, followed by the evaluation at `T`, is the identity. -/
 theorem globalSectionEval_comp_baseFunctionsToGlobalSections_id (T : BigFppfOver B S hS) :
     (globalSectionEval (DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2).O)
         (op (idEtaleChart B S hS T))).comp
         (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace T))) = RingHom.id _ := by
-  refine RingHom.ext fun r => ?_
+  refine RingHom.ext fun r ↦ ?_
   have h : yoneda.preimage ((idEtaleChart B S hS T).1.hom ≫
       (𝟙 (schemeSpace T) : schemeSpace T ⟶ schemeSpace T).hom) = 𝟙 T :=
     yoneda.map_injective (by rw [Functor.map_preimage]; ext; rfl)
@@ -159,11 +121,11 @@ theorem globalSectionEval_comp_baseFunctionsToGlobalSections_id (T : BigFppfOver
       (𝟙 (schemeSpace (B := B) (S := S) (hS := hS) T) :
         schemeSpace T ⟶ schemeSpace T).hom))))).hom r = r
   rw [h]
-  exact (congrArg (fun g : (BigFppfOver.toScheme B S hS).obj T ⟶ _ => g.appTop.hom r)
+  exact (congrArg (fun g : (BigFppfOver.toScheme B S hS).obj T ⟶ _ ↦ g.appTop.hom r)
     ((BigFppfOver.toScheme B S hS).map_id T)).trans (by simp)
 
-/-- Sections over the identity chart of an object `T` of the site, as global sections of a
-module on `T`, linearly over `Γ(T, 𝒪_T)`. -/
+/-- For a scheme `T`, the sections of a module over the chart `T` are its global sections, as
+`Γ(T, 𝒪_T)`-modules. -/
 def globalSectionsIdEtaleChartLinearEquiv (T : BigFppfOver B S hS)
     (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) :
     letI : Module Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)
@@ -182,8 +144,8 @@ def globalSectionsIdEtaleChartLinearEquiv (T : BigFppfOver B S hS)
 
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- The sections over the identity chart of `V` of the restriction of an `𝒪_Y`-module `G` to an
-étale chart `V` of `Y` are the sections of `G` over `V`, linearly over `Γ(V, 𝒪_V)`. -/
+/-- The sections over `V` of the restriction of `G` to a chart `V` are those of `G`, as
+`Γ(V, 𝒪_V)`-modules. -/
 def etaleModulePullbackChartSectionsLinearEquiv (V : SmallEtale B S hS Y.1)
     (G : Modules.{u, u} B S hS Y.1 Y.2) :
     letI : Module Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V), ⊤)
@@ -214,10 +176,9 @@ def etaleModulePullbackChartSectionsLinearEquiv (V : SmallEtale B S hS Y.1)
     left_inv _ := rfl
     right_inv _ := rfl }
 
-/-- **Stacks 08EX as an isomorphism of `Γ(V, 𝒪_V)`-modules.**  Let `f : X ⟶ Y` be quasi-compact
-and quasi-separated, `F` a quasi-coherent `𝒪_X`-module and `V` an affine object of `Y_étale`,
-with `f' : X_V = V ×_Y X ⟶ V` the base change.  Then `H^q(X_V, F|_{X_V})`, a module over the
-functions on `V` through `f'`, is isomorphic to the sections of `R^q f_*F` over `V`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated, `F` quasi-coherent and `V` an affine chart
+of `Y`. Then `H^q(V ×_Y X, F)` and the sections of `R^q f_* F` over `V` are isomorphic `Γ(V,
+𝒪_V)`-modules. -/
 def chartSectionsHigherDirectImageLinearEquiv (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (V : SmallEtale B S hS Y.1)
@@ -247,7 +208,7 @@ def chartSectionsHigherDirectImageLinearEquiv (f : X ⟶ Y)
     (baseFunctionsToGlobalSections B S hS (𝟙 (schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V))))
     (baseFunctionsToGlobalSections B S hS (chartBaseChangeProjection B S hS f V :
       chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V)))
-    (fun a M => modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS
+    (fun a M ↦ modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS
       (chartBaseChangeProjection B S hS f V :
         chartBaseChangeSpace B S hS f V ⟶ schemeSpace ((SmallEtale.toOver B S hS Y.1).obj V))
       (𝟙 _) M a)
@@ -263,4 +224,3 @@ def chartSectionsHigherDirectImageLinearEquiv (f : X ⟶ Y)
   e₁.symm.trans (e₂.trans (e₃.trans e₄))
 
 end AlgebraicGeometry.Space
-end

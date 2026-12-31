@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/ComparisonEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings, proofs.
 -/
 module
 
@@ -11,48 +11,25 @@ public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Open
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedPushforwardScheme
 
 /-!
-# From the dévissage triangles to the equivalence of Stacks 06VT
+# The comparison functor `D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` and the derived coherator
 
-This file carries out the formal half of [Stacks, Tag 09T6]. Fix a scheme `X`, write
-`ι : QCoh(𝒪_X) ⥤ Mod(𝒪_X)` for the inclusion of the quasi-coherent modules and let
-`RQ_X : D(𝒪_X) ⥤ D(QCoh(𝒪_X))` be right adjoint to the functor `D(ι)` induced by `ι`. The
-comparison functor `i_X` of [Stacks, Tag 06VT] is then left adjoint to the restriction of `RQ_X`
-to the complexes with quasi-coherent cohomology, and it *reflects* isomorphisms, because the
-inclusion of the quasi-coherent modules detects the vanishing of a cohomology object. A
-conservative left adjoint whose counit is invertible is an equivalence, so all that is left is
-the invertibility of the counit of `D(ι) ⊣ RQ_X` at every complex with quasi-coherent cohomology.
-That is proved by the dévissage of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/SupportedDevissage.lean` from
-the single assumption
-that the dévissage step produces a distinguished triangle whose middle vertex has invertible
-counit.
-
-The second half of the file supplies that assumption on an affine open: the counit of
-`D(ι) ⊣ RQ_X` is invertible at `Rj_*E` for `E` a complex with quasi-coherent cohomology on an
-affine open `U ⊆ X`, by comparing the two adjunctions
-`D(ι_X) ⋙ j^* ⊣ Rj_* ⋙ RQ_X` and `j^*_{QCoh} ⋙ D(ι_U) ⊣ RQ_U ⋙ Φ` — which have the same left
-adjoint — and using that the comparison functor of `U` is an equivalence.
+Let `X` be a scheme, `D(ι) : D(QCoh(𝒪_X)) ⥤ D(𝒪_X)` the functor induced by the inclusion of the
+quasi-coherent modules and `RQ_X` a right adjoint of `D(ι)`.  The comparison functor `i_X :
+D(QCoh(𝒪_X)) ⥤ D_QCoh(𝒪_X)` of [Stacks, Tag 06VT] reflects isomorphisms, and it is an equivalence if
+the counit of `D(ι) ⊣ RQ_X` is invertible on `D_QCoh(𝒪_X)`.  By dévissage it suffices that every
+object of `D_QCoh(𝒪_X)` supported on a closed `S` has, for each affine open `U`, a distinguished
+triangle whose second vertex has invertible counit and whose third is supported on `S ∖ U`.  The
+counit is invertible at `Rj_*E` for an affine open `j : U ⟶ X`.  These are the steps of the proof of
+[Stacks, Tag 09T6].
 
 ## Main results
 
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_reflectsIsomorphisms` — the comparison
-  functor reflects isomorphisms.
-* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles` — the
-  comparison functor is an equivalence as soon as the dévissage step is available.
-* `DCAG.DerivedQCoh.isIso_coheratorCounit_derivedOpenPushforward` — the dévissage step on an
-  affine open: the counit of the derived coherator adjunction is invertible at `Rj_*E`.
-
-## Implementation notes
-
-The derived categories are the locally small ones; see the implementation notes of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/SupportedDevissage.lean`.
-
-The right derived functors of the coherators of `X` and of the affine open `U` are *arguments*,
-presented as adjunctions `D(ι) ⊣ RQ`: that is exactly what the formal argument needs, it avoids
-fixing a model, and it keeps this file independent of
-`library/DerivedCategoriesInGeometry/Scheme/DerivedCategoriesOfSchemes/DerivedCoherator.lean`, which
-imports the module where
-[Stacks, Tag 09T6] is stated.
+* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_reflectsIsomorphisms`: the comparison functor
+  reflects isomorphisms.
+* `DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles`: the
+  comparison functor is an equivalence if the triangles exist.
+* `DCAG.DerivedQCoh.isIso_coheratorCounit_derivedOpenPushforward`: the counit is invertible at
+  `Rj_*E`.
 
 ## References
 
@@ -61,10 +38,8 @@ imports the module where
 * [Stacks Project, Tag 014A](https://stacks.math.columbia.edu/tag/014A)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -78,13 +53,11 @@ universe u
 
 namespace DCAG.DerivedQCoh
 
-/-! ### Formal lemmas about adjunctions and triangulated functors -/
+/-! ### Adjunctions and triangulated functors -/
 
-/-- **Invertibility of a transformation of triangulated functors propagates from the last two
-vertices of a distinguished triangle to the first.** This is [Stacks, Tag 014A],
-`CategoryTheory.Pretriangulated.isIso₁_of_isIso₂₃`, applied to the morphism of distinguished
-triangles whose three components are the given natural transformation; the third square commutes
-because the transformation commutes with translation. -/
+/-- Let `α` be a natural transformation of triangulated functors that commutes with the shifts, and
+`T` a distinguished triangle.  If `α` is invertible at the second and the third vertex of `T`, then
+it is so at the first.  See also [Stacks, Tag 014A]. -/
 theorem isIso_app₁_of_isIso_app₂₃ {D E : Type*} [Category* D] [Category* E]
     [HasZeroObject D] [HasZeroObject E] [Preadditive D] [Preadditive E]
     [HasShift D ℤ] [HasShift E ℤ]
@@ -95,25 +68,14 @@ theorem isIso_app₁_of_isIso_app₂₃ {D E : Type*} [Category* D] [Category* E
     (T : Triangle D) (hT : T ∈ distTriang D)
     (h₂ : IsIso (α.app T.obj₂)) (h₃ : IsIso (α.app T.obj₃)) :
     IsIso (α.app T.obj₁) := by
-  let φ : F.mapTriangle.obj T ⟶ G.mapTriangle.obj T :=
-    { hom₁ := α.app T.obj₁
-      hom₂ := α.app T.obj₂
-      hom₃ := α.app T.obj₃
-      comm₁ := α.naturality T.mor₁
-      comm₂ := α.naturality T.mor₂
-      comm₃ := by
-        change (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫
-          (α.app T.obj₁)⟦(1 : ℤ)⟧' = α.app T.obj₃ ≫
-            (G.map T.mor₃ ≫ (G.commShiftIso (1 : ℤ)).hom.app T.obj₁)
-        simpa only [Functor.comp_obj, Functor.comp_map] using
-          (show (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫
-              (α.app T.obj₁)⟦(1 : ℤ)⟧' = _ from by
-            rw [Category.assoc, NatTrans.shift_app_comm, ← Category.assoc, α.naturality,
-              Category.assoc]) }
-  exact isIso₁_of_isIso₂₃ φ (F.map_distinguished T hT) (G.map_distinguished T hT) h₂ h₃
+  have h : (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫ (α.app T.obj₁)⟦(1 : ℤ)⟧' =
+      α.app T.obj₃ ≫ G.map T.mor₃ ≫ (G.commShiftIso (1 : ℤ)).hom.app T.obj₁ := by
+    rw [Category.assoc, NatTrans.shift_app_comm, ← Category.assoc, α.naturality, Category.assoc]
+  exact isIso₁_of_isIso₂₃ (Triangle.homMk (F.mapTriangle.obj T) (G.mapTriangle.obj T)
+    (α.app T.obj₁) (α.app T.obj₂) (α.app T.obj₃) (α.naturality T.mor₁) (α.naturality T.mor₂) h)
+    (F.map_distinguished T hT) (G.map_distinguished T hT) h₂ h₃
 
-/-- **A conservative left adjoint whose counit is invertible is an equivalence.** The unit is
-invertible after applying the left adjoint, by the triangle identity, hence invertible. -/
+/-- **A conservative left adjoint whose counit is invertible is an equivalence.** -/
 theorem isEquivalence_of_reflectsIsomorphisms_of_isIso_counit {D E : Type*}
     [Category* D] [Category* E] {F : D ⥤ E} {G : E ⥤ D} (adj : F ⊣ G)
     [F.ReflectsIsomorphisms] [IsIso adj.counit] : F.IsEquivalence := by
@@ -127,10 +89,8 @@ theorem isEquivalence_of_reflectsIsomorphisms_of_isIso_counit {D E : Type*}
   have := NatIso.isIso_of_isIso_app adj.unit
   exact adj.toEquivalence.isEquivalence_functor
 
-/-- **An equivalence between a pair of full subcategories makes the ambient counit invertible on
-the target subcategory.** If `adj : F ⊣ G` restricts, along fully faithful `iA` and `iB`, to an
-adjunction whose left adjoint `F'` is an equivalence, then the counit of `adj` is invertible at
-every object of the image of `iB`. -/
+/-- If `adj : F ⊣ G` restricts, along fully faithful `iA` and `iB`, to an adjunction whose left
+adjoint `F'` is an equivalence, then the counit of `adj` is invertible on the image of `iB`. -/
 theorem isIso_counit_app_of_restrictFullyFaithful {A B A' B' : Type*}
     [Category* A] [Category* B] [Category* A'] [Category* B']
     {F : A ⥤ B} {G : B ⥤ A} (adj : F ⊣ G) {iA : A' ⥤ A} {iB : B' ⥤ B}
@@ -147,10 +107,7 @@ theorem isIso_counit_app_of_restrictFullyFaithful {A B A' B' : Type*}
 
 /-! ### The comparison functor reflects isomorphisms -/
 
-/-- **The comparison functor of [Stacks, Tag 06VT] reflects isomorphisms.** A morphism carried to
-an isomorphism has a cone whose image vanishes; the derived inclusion of the quasi-coherent
-modules detects that vanishing, so the cone itself is zero and the morphism is an
-isomorphism. -/
+/-- **The comparison functor of [Stacks, Tag 06VT] reflects isomorphisms.** -/
 theorem derivedQuasicoherentComparison_reflectsIsomorphisms (X : Scheme.{u}) :
     (derivedQuasicoherentComparison.{u} X).ReflectsIsomorphisms := by
   constructor
@@ -170,49 +127,15 @@ theorem derivedQuasicoherentComparison_reflectsIsomorphisms (X : Scheme.{u}) :
 
 /-! ### The equivalence from the dévissage triangles -/
 
-/-- **[Stacks, Tag 09T6] granted the dévissage step.** Let `X` be a quasi-compact scheme and let
-`RQ_X` be right adjoint to the functor of derived categories induced by the inclusion of the
-quasi-coherent modules. Suppose that for every affine open `U ⊆ X`, every closed `S ⊆ X` and
-every complex `E` with quasi-coherent cohomology supported on `S` there is a distinguished
-triangle starting at `E` whose middle vertex has invertible counit and whose third vertex again
-has quasi-coherent cohomology, now supported on `S ∖ U`. Then the comparison functor of
-[Stacks, Tag 06VT] is an equivalence.
-
-The dévissage `DCAG.DerivedQCoh.property_of_finite_affine_support` makes the counit invertible
-on all of `D_QCoh(𝒪_X)` — the property propagates along a distinguished triangle by
-`DCAG.DerivedQCoh.isIso_app₁_of_isIso_app₂₃` and holds at zero — so the restricted adjunction
-`i_X ⊣ J ⋙ RQ_X` has invertible counit; `i_X` reflects isomorphisms, and
-`DCAG.DerivedQCoh.isEquivalence_of_reflectsIsomorphisms_of_isIso_counit` concludes. -/
-theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : Scheme.{u})
-    [CompactSpace X]
+/-- The comparison functor of [Stacks, Tag 06VT] is an equivalence if the counit of `D(ι) ⊣ RQ_X` is
+invertible on `D_QCoh(𝒪_X)`. -/
+private theorem derivedQuasicoherentComparison_isEquivalence_of_isIso_counit (X : Scheme.{u})
     (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
       DerivedCategory (Scheme.QuasicoherentModules X))
     (adj : (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ⊣ RQ)
-    (hstep : ∀ U : X.Opens, IsAffineOpen U → ∀ S : Set X, IsClosed S →
-      ∀ E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf),
-      DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf) E →
-      Cohomology.PushforwardRestriction.CohomologySupportedOn X.ringCatSheaf S E →
-        ∃ T : Triangle (DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)),
-          T.obj₁ = E ∧ T ∈ distTriang _ ∧ IsIso (adj.counit.app T.obj₂) ∧
-          DerivedCategoryB.derivedCategoryB
-            (SheafOfModules.isQuasicoherent X.ringCatSheaf) T.obj₃ ∧
-          Cohomology.PushforwardRestriction.CohomologySupportedOn X.ringCatSheaf (S \ U)
-            T.obj₃) :
+    (h : ∀ E, DerivedCategoryB.derivedCategoryB
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf) E → IsIso (adj.counit.app E)) :
     (derivedQuasicoherentComparison.{u} X).IsEquivalence := by
-  let : RQ.CommShift ℤ := adj.rightAdjointCommShift ℤ
-  let : adj.CommShift ℤ := adj.commShift_of_leftAdjoint ℤ
-  have : RQ.IsTriangulated := adj.isTriangulated_rightAdjoint
-  have : RQ.Additive := adj.right_adjoint_additive
-  have hP : ∀ E, DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf) E → IsIso (adj.counit.app E) := by
-    refine property_of_finite_affine_support X (fun E => IsIso (adj.counit.app E))
-      (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf))
-      (fun E hE => ((RQ ⋙ (SheafOfModules.isQuasicoherent
-        X.ringCatSheaf).ι.mapDerivedCategory).map_isZero hE).isIso hE _) (fun T hT h₂ h₃ => ?_)
-      hstep
-    exact isIso_app₁_of_isIso_app₂₃
-      (RQ ⋙ (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory) (𝟭 _)
-      adj.counit T hT h₂ h₃
   let a : derivedQuasicoherentComparison.{u} X ⊣
       (DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ⋙ RQ :=
@@ -226,7 +149,7 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : 
       IsIso (a.counit.app E) := by
     intro E
     have h1 : IsIso (adj.counit.app ((DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.obj E)) := hP E.obj E.property
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.obj E)) := h E.obj E.property
     have h2 : IsIso ((DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι.map (a.counit.app E)) := by
       dsimp only [a]
@@ -238,21 +161,51 @@ theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : 
   have := derivedQuasicoherentComparison_reflectsIsomorphisms X
   exact isEquivalence_of_reflectsIsomorphisms_of_isIso_counit a
 
+/-- **The dévissage in the proof of [Stacks, Tag 09T6].** Let `X` be a quasi-compact scheme and let
+`RQ_X` be right adjoint to the functor of derived categories induced by the inclusion of the
+quasi-coherent modules. Suppose that for every affine open `U ⊆ X`, every closed `S ⊆ X` and
+every complex `E` with quasi-coherent cohomology supported on `S` there is a distinguished
+triangle starting at `E` whose middle vertex has invertible counit and whose third vertex again
+has quasi-coherent cohomology, now supported on `S ∖ U`. Then the comparison functor of
+[Stacks, Tag 06VT] is an equivalence. -/
+theorem derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles (X : Scheme.{u})
+    [CompactSpace X]
+    (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
+      DerivedCategory (Scheme.QuasicoherentModules X))
+    (adj : (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory ⊣ RQ)
+    (hstep : ∀ U : X.Opens, IsAffineOpen U → ∀ S : Set X, IsClosed S →
+      ∀ E : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf),
+      DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf) E →
+      AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf S E →
+        ∃ T : Triangle (DerivedCategory (SheafOfModules.{u} X.ringCatSheaf)),
+          T.obj₁ = E ∧ T ∈ distTriang _ ∧ IsIso (adj.counit.app T.obj₂) ∧
+          DerivedCategoryB.derivedCategoryB
+            (SheafOfModules.isQuasicoherent X.ringCatSheaf) T.obj₃ ∧
+          AlgebraicGeometry.CohomologySupportedOn X.ringCatSheaf (S \ U)
+            T.obj₃) :
+    (derivedQuasicoherentComparison.{u} X).IsEquivalence := by
+  let : RQ.CommShift ℤ := adj.rightAdjointCommShift ℤ
+  let : adj.CommShift ℤ := adj.commShift_of_leftAdjoint ℤ
+  have : RQ.IsTriangulated := adj.isTriangulated_rightAdjoint
+  have : RQ.Additive := adj.right_adjoint_additive
+  refine derivedQuasicoherentComparison_isEquivalence_of_isIso_counit X RQ adj
+    (property_of_finite_affine_support X (fun E ↦ IsIso (adj.counit.app E))
+      (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf))
+      (fun E hE ↦ ((RQ ⋙ (SheafOfModules.isQuasicoherent
+        X.ringCatSheaf).ι.mapDerivedCategory).map_isZero hE).isIso hE _) (fun T hT h₂ h₃ ↦ ?_)
+      hstep)
+  exact isIso_app₁_of_isIso_app₂₃
+    (RQ ⋙ (SheafOfModules.isQuasicoherent X.ringCatSheaf).ι.mapDerivedCategory) (𝟭 _)
+    adj.counit T hT h₂ h₃
+
 /-! ### The dévissage step on an affine open -/
 
 /-- **The counit of the derived coherator adjunction is invertible on a derived direct image from
 an affine open.** Let `U ⊆ X` be an affine open with quasi-compact quasi-separated inclusion, let
 `RQ_X` and `RQ_U` be right adjoints of the functors induced by the two inclusions of the
-quasi-coherent modules, and suppose the square of [Stacks, Tag 09T6] commutes for the chosen
-models `Rj_*` and `Φ` of derived direct image. Then the counit of `D(ι_X) ⊣ RQ_X` is invertible
-at `Rj_*E` for every complex `E` of `𝒪_U`-modules with quasi-coherent cohomology.
-
-Both `Rj_* ⋙ RQ_X` and `RQ_U ⋙ Φ` are right adjoint to `D(ι_X) ⋙ j^*`, so they agree; the
-square of the hypothesis and the equivalence
-`DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_isAffine` on `U` then put
-`adj` in the situation of
-`DCAG.DerivedQCoh.isIso_counit_app_of_restrictFullyFaithful`, whose remaining inputs are the
-full faithfulness of `Φ` and of `Rj_*`. -/
+quasi-coherent modules, and suppose that the square of [Stacks, Tag 09T6] commutes. Then the counit
+of `D(ι_X) ⊣ RQ_X` is invertible at `Rj_*E` for every complex `E` of `𝒪_U`-modules with
+quasi-coherent cohomology. -/
 theorem isIso_coheratorCounit_derivedOpenPushforward (X : Scheme.{u}) (U : X.Opens)
     (hU : IsAffineOpen U) [QuasiCompact U.ι] [QuasiSeparated U.ι]
     (RQ : DerivedCategory (SheafOfModules.{u} X.ringCatSheaf) ⥤
@@ -289,103 +242,6 @@ theorem isIso_coheratorCounit_derivedOpenPushforward (X : Scheme.{u}) (U : X.Ope
       (derivedQuasicoherentComparisonCompι.{u} X).symm ≪≫ e)
     (Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft JU eqG ≪≫
       (Functor.associator _ _ _).symm) E
-
-
-/-! ### The equivalence clause, granted its two inputs -/
-
-/-- **The equivalence clause of [Stacks, Tag 09T6], with its two geometric inputs as
-hypotheses.** Let `X` be a quasi-compact quasi-separated scheme. Assume
-
-* `hadj`: every scheme has a right derived functor of its coherator, presented as an adjunction
-  `D(ι) ⊣ RQ`;
-* `hsquare`: for every affine open `U ⊆ X` the square of [Stacks, Tag 09T6] commutes at the
-  chosen models `DCAG.DerivedQCoh.derivedQuasicoherentPushforward` and
-  `DCAG.Duality.derivedPushforward` of derived direct image.
-
-Then the comparison functor of [Stacks, Tag 06VT] is an equivalence.
-
-The dévissage step demanded by
-`DCAG.DerivedQCoh.derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles` is the
-restriction triangle `E ⟶ Rj_*(E|_U) ⟶ G` of
-`DCAG.DerivedQCoh.exists_derivedRestriction_triangle`: its middle vertex has invertible counit
-by `DCAG.DerivedQCoh.isIso_coheratorCounit_derivedOpenPushforward`, has quasi-coherent
-cohomology because `hsquare` exhibits it as the image of a complex of quasi-coherent sheaves, and
-its third vertex is supported on `S ∖ U`. That the middle vertex is still supported on `S` — the
-remaining input of the triangle — is the open-immersion case of [Stacks, Tag 08DF],
-`DCAG.DerivedQCoh.cohomologySupportedOn_derivedPushforward_scheme`. -/
-theorem derivedQuasicoherentComparison_isEquivalence_of_square (X : Scheme.{u})
-    [CompactSpace X] [QuasiSeparatedSpace X]
-    (hadj : ∀ Z : Scheme.{u}, ∃ RQ : DerivedCategory (SheafOfModules.{u} Z.ringCatSheaf) ⥤
-        DerivedCategory (Scheme.QuasicoherentModules Z),
-        Nonempty ((SheafOfModules.isQuasicoherent Z.ringCatSheaf).ι.mapDerivedCategory ⊣ RQ))
-    (hsquare : ∀ U : X.Opens, IsAffineOpen U →
-      ∀ [QuasiCompact U.ι] [QuasiSeparated U.ι],
-      Nonempty (derivedQuasicoherentPushforward U.ι ⋙ derivedQuasicoherentComparison.{u} X ⋙
-          (DerivedCategoryB.derivedCategoryB
-            (SheafOfModules.isQuasicoherent X.ringCatSheaf)).ι ≅
-        derivedQuasicoherentComparison.{u} U.toScheme ⋙
-          (DerivedCategoryB.derivedCategoryB
-            (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf)).ι ⋙
-          DCAG.Duality.derivedPushforward U.ι)) :
-    (derivedQuasicoherentComparison.{u} X).IsEquivalence := by
-  obtain ⟨RQ, ⟨adj⟩⟩ := hadj X
-  refine derivedQuasicoherentComparison_isEquivalence_of_supportedTriangles X RQ adj ?_
-  intro U hU S hS E hE hsup
-  have hclosed : (DerivedCategoryB.derivedCategoryB
-      (A := SheafOfModules.{u} X.ringCatSheaf)
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsClosedUnderIsomorphisms :=
-    DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
-      (DCAG.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre X)
-  have hclosed₃ : (DerivedCategoryB.derivedCategoryB
-      (A := SheafOfModules.{u} X.ringCatSheaf)
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsTriangulatedClosed₃ := inferInstance
-  have hUaff : IsAffine U.toScheme := hU
-  have : CompactSpace U.toScheme := Scheme.compactSpace_of_isAffine _
-  have hcomp := derivedQuasicoherentComparison_isEquivalence_of_isAffine U.toScheme
-  obtain ⟨e⟩ := hsquare U hU
-  obtain ⟨RQU, ⟨adjU⟩⟩ := hadj U.toScheme
-  have hEU : DerivedCategoryB.derivedCategoryB
-      (A := SheafOfModules.{u} U.toScheme.ringCatSheaf)
-      (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf)
-      ((DCAG.Duality.OpenImmersion.derivedRestrict U.ι).obj E) :=
-    @isQuasicoherent_derivedRestriction X U (modulesRestrict U) (modulesRestrict_eq_jStar U)
-      (modulesRestrict_additive_resRing U) (modulesRestrict_preservesFiniteLimits_resRing U)
-      (modulesRestrict_preservesFiniteColimits_resRing U) E hE
-  let EU : (DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf)).FullSubcategory :=
-    ⟨(DCAG.Duality.OpenImmersion.derivedRestrict U.ι).obj E, hEU⟩
-  have hsupU : Cohomology.PushforwardRestriction.CohomologySupportedOn
-      (ExtensionByZeroModules.resRing U X.ringCatSheaf) (Subtype.val ⁻¹' S)
-      ((DCAG.Duality.OpenImmersion.derivedRestrict U.ι).obj E) :=
-    @cohomologySupportedOn_derivedRestriction _ X.ringCatSheaf U S (modulesRestrict U)
-      (modulesRestrict_eq_jStar U) (modulesRestrict_additive_resRing U)
-      (modulesRestrict_preservesFiniteLimits_resRing U)
-      (modulesRestrict_preservesFiniteColimits_resRing U) E hsup
-  obtain ⟨T, hT1, hT2, hTdist, hTsupp⟩ :=
-    exists_derivedRestriction_triangle X U S hS E hsup
-      (cohomologySupportedOn_derivedPushforward_scheme X U S hS _ hsupU)
-  have hcounit : IsIso (adj.counit.app T.obj₂) := by
-    rw [hT2]
-    exact isIso_coheratorCounit_derivedOpenPushforward X U hU RQ adj RQU adjU e EU
-  have hqcoh : DerivedCategoryB.derivedCategoryB
-      (A := SheafOfModules.{u} X.ringCatSheaf)
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf) T.obj₂ := by
-    rw [hT2]
-    let B := (derivedQuasicoherentComparison.{u} U.toScheme).objPreimage EU
-    exact (DerivedCategoryB.derivedCategoryB
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).prop_of_iso
-        (e.app B ≪≫ (DCAG.Duality.derivedPushforward U.ι).mapIso
-          ((DerivedCategoryB.derivedCategoryB
-            (SheafOfModules.isQuasicoherent U.toScheme.ringCatSheaf)).ι.mapIso
-            ((derivedQuasicoherentComparison.{u} U.toScheme).objObjPreimageIso EU)))
-        ((derivedQuasicoherentComparison.{u} X).obj
-          ((derivedQuasicoherentPushforward U.ι).obj B)).property
-  have hqcoh₃ : DerivedCategoryB.derivedCategoryB
-      (A := SheafOfModules.{u} X.ringCatSheaf)
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf) T.obj₃ :=
-    @ObjectProperty.ext_of_isTriangulatedClosed₃ _ _ _ _ _ _ _ _ hclosed₃ hclosed T hTdist
-      (hT1.symm ▸ hE) hqcoh
-  exact ⟨T, hT1, hTdist, hcounit, hqcoh₃, hTsupp⟩
 
 end DCAG.DerivedQCoh
 

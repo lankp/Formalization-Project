@@ -2,13 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/InvariantSpectrum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.TensorProduct.Basic
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.RankFpqcDescent
 public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineBasis
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeOfRank
 
 /-!
 # The invariant spectrum of an affine groupoid scheme and its base changes
@@ -33,16 +33,9 @@ structure maps as homomorphisms of algebras over `C`, and the data of a base-cha
   of algebras over the invariant ring.
 * `AlgebraicGeometry.GroupoidScheme.AffineInvariantBaseChange`: the base-changed groupoid with
   its specified tensor-product presentations and its ring of invariant functions.
-
-## Implementation notes
-
-The rings of global functions are used as the affine presentations `A` and `B`. The two
-displayed compatibility equations `source_eq` and `target_eq` say that the source and target of
-the new groupoid are the scalar extensions of the original maps; stating them, rather than only
-asserting that some groupoid with isomorphic coordinate rings exists, is what makes the
-presentation canonical. The projection fields and their cartesian squares specify the canonical
-base change, and compatibility with every groupoid operation — in particular with composition —
-says that the operations are induced from `G`.
+* `AlgebraicGeometry.GroupoidScheme.AffineInvariantBaseChange.objectRingEquiv` and
+  `AlgebraicGeometry.GroupoidScheme.AffineInvariantBaseChange.arrowRingEquiv`: the coordinates of
+  the base-changed groupoid.
 
 ## References
 
@@ -185,18 +178,99 @@ structure AffineInvariantBaseChange {S : Scheme.{u}} (G : GroupoidScheme S) (C' 
 
 namespace AffineInvariantBaseChange
 
+variable {S : Scheme.{u}} {G : GroupoidScheme S} {C' : Type u} [CommRing C']
+  [Algebra (invariantRing G) C']
+
 /-- The ring of invariant functions of the base-changed groupoid. -/
-abbrev invariantFunctions {S : Scheme.{u}} {G : GroupoidScheme S} {C' : Type u} [CommRing C']
-    [Algebra (invariantRing G) C'] (G' : AffineInvariantBaseChange G C') :=
+abbrev invariantFunctions (G' : AffineInvariantBaseChange G C') :=
   invariantRing G'.groupoid
 
 /-- The canonical map from the new base ring to the invariant functions of the base-changed
 groupoid, obtained from the structure morphism of its object scheme. -/
-def canonicalMapToInvariantFunctions {S : Scheme.{u}} {G : GroupoidScheme S} {C' : Type u}
-    [CommRing C'] [Algebra (invariantRing G) C'] (G' : AffineInvariantBaseChange G C') :
+def canonicalMapToInvariantFunctions (G' : AffineInvariantBaseChange G C') :
     C' →+* G'.invariantFunctions :=
   RingHom.codRestrict ((Scheme.ΓSpecIso (.of C')).inv ≫ G'.groupoid.objects.hom.appTop).hom
     (invariantRing G'.groupoid) G'.baseRingMap_invariant
+
+/-! ### Coordinates of the base-changed groupoid -/
+
+/-- A morphism of affine schemes that is `Spec.map φ` for given presentations of its source and
+target acts on global functions by `φ`. -/
+private theorem ΓSpecIso_hom_appTop_inv_appTop {X Y : Scheme.{u}} {R T : CommRingCat.{u}}
+    (eX : X ≅ Spec T) (eY : Y ≅ Spec R) (φ : R ⟶ T) (f : X ⟶ Y)
+    (hf : f = eX.hom ≫ Spec.map φ ≫ eY.inv) (x : Γ(Y, ⊤)) :
+    (Scheme.ΓSpecIso T).hom.hom (eX.inv.appTop.hom (f.appTop.hom x)) =
+      φ.hom ((Scheme.ΓSpecIso R).hom.hom (eY.inv.appTop.hom x)) := by
+  have h : f.appTop ≫ eX.inv.appTop ≫ (Scheme.ΓSpecIso T).hom =
+      eY.inv.appTop ≫ (Scheme.ΓSpecIso R).hom ≫ φ := by
+    rw [← Scheme.ΓSpecIso_naturality, ← Scheme.Hom.comp_appTop_assoc,
+      ← Scheme.Hom.comp_appTop_assoc, hf, Iso.inv_hom_id_assoc]
+  exact congrArg (fun k ↦ k.hom x) h
+
+/-- The global functions on the object scheme of a base-changed groupoid, identified with
+`A ⊗[C] C'`. -/
+def objectRingEquiv (G' : AffineInvariantBaseChange G C') :
+    Γ(G'.groupoid.objects.left, ⊤) ≃+* objectRingBaseChange G C' :=
+  (asIso (Scheme.Γ.map G'.objectsIso.inv.op)).commRingCatIsoToRingEquiv.trans
+    (Scheme.ΓSpecIso (.of (objectRingBaseChange G C'))).commRingCatIsoToRingEquiv
+
+/-- The global functions on the arrow scheme of a base-changed groupoid, identified with
+`B ⊗[C] C'`. -/
+def arrowRingEquiv (G' : AffineInvariantBaseChange G C') :
+    Γ(G'.groupoid.arrows.left, ⊤) ≃+* arrowRingBaseChange G C' :=
+  (asIso (Scheme.Γ.map G'.arrowsIso.inv.op)).commRingCatIsoToRingEquiv.trans
+    (Scheme.ΓSpecIso (.of (arrowRingBaseChange G C'))).commRingCatIsoToRingEquiv
+
+/-- In coordinates, the source map of a base-changed groupoid is the scalar extension of the
+source map of `G`. -/
+theorem arrowRingEquiv_sourceMap (G' : AffineInvariantBaseChange G C')
+    (x : Γ(G'.groupoid.objects.left, ⊤)) :
+    letI := invariantRingAlgebraArrow G
+    G'.arrowRingEquiv (sourceMap G'.groupoid x) =
+      Algebra.TensorProduct.map (sourceAlgHom G) (AlgHom.id (invariantRing G) C')
+        (G'.objectRingEquiv x) :=
+  ΓSpecIso_hom_appTop_inv_appTop G'.arrowsIso G'.objectsIso _ _ G'.source_eq x
+
+/-- In coordinates, the target map of a base-changed groupoid is the scalar extension of the
+target map of `G`. -/
+theorem arrowRingEquiv_targetMap (G' : AffineInvariantBaseChange G C')
+    (x : Γ(G'.groupoid.objects.left, ⊤)) :
+    letI := invariantRingAlgebraArrow G
+    G'.arrowRingEquiv (targetMap G'.groupoid x) =
+      Algebra.TensorProduct.map (targetAlgHom G) (AlgHom.id (invariantRing G) C')
+        (G'.objectRingEquiv x) :=
+  ΓSpecIso_hom_appTop_inv_appTop G'.arrowsIso G'.objectsIso _ _ G'.target_eq x
+
+/-- In coordinates, the canonical map from the new base ring to the invariant functions is the
+inclusion of the right tensor factor. -/
+theorem objectRingEquiv_canonicalMapToInvariantFunctions (G' : AffineInvariantBaseChange G C')
+    (d : C') :
+    G'.objectRingEquiv (G'.canonicalMapToInvariantFunctions d).val =
+      Algebra.TensorProduct.includeRight d := by
+  have h := ΓSpecIso_hom_appTop_inv_appTop G'.objectsIso (Iso.refl (Spec (.of C')))
+    (CommRingCat.ofHom (Algebra.TensorProduct.includeRight :
+      C' →ₐ[invariantRing G] objectRingBaseChange G C').toRingHom) G'.groupoid.objects.hom
+    (by rw [← G'.objectsIso_over, Iso.refl_inv, Category.comp_id]; rfl)
+    ((Scheme.ΓSpecIso (.of C')).inv.hom d)
+  refine h.trans (congrArg (Algebra.TensorProduct.includeRight :
+    C' →ₐ[invariantRing G] objectRingBaseChange G C') ?_)
+  simp
+
+/-- The square of coordinate rings over the source map of a base-changed groupoid is
+cocartesian. -/
+theorem isPushout_sourceMap (G' : AffineInvariantBaseChange G C') :
+    letI := invariantRingAlgebraArrow G
+    IsPushout (CommRingCat.ofHom (sourceMap G'.groupoid))
+      (CommRingCat.ofHom G'.objectRingEquiv.toRingHom)
+      (CommRingCat.ofHom G'.arrowRingEquiv.toRingHom)
+      (CommRingCat.ofHom (Algebra.TensorProduct.map (sourceAlgHom G)
+        (AlgHom.id (invariantRing G) C')).toRingHom) := by
+  let := invariantRingAlgebraArrow G
+  change IsPushout _ G'.objectRingEquiv.toCommRingCatIso.hom
+    G'.arrowRingEquiv.toCommRingCatIso.hom _
+  refine IsPushout.of_vert_isIso ⟨?_⟩
+  ext x
+  exact arrowRingEquiv_sourceMap G' x
 
 end AffineInvariantBaseChange
 

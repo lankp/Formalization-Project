@@ -2,83 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/DerivedSheafHomCounitTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.Categories.Monoidal.InternalHomEvaluationBijection
-public import Preliminaries.Categories.Monoidal.CounitAtAnInvertibleObject
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedTensorInternalHom
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingHomEquivNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedCurryingNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsViaAKInjectiveModel
+public import Preliminaries.CohomologyOnSites.InternalHom.IntoAKInjectiveComplexGlobalNaturality
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
-# The evaluation morphism of `D(𝒪_X)`, at the diagonal and at a general target
+# The evaluation morphism and the homothety of an object of `D(𝒪_X)`
 
-Let `(X, 𝒪_X)` be a ringed space and let `K`, `M` be objects of `D(𝒪_X)`. The evaluation
-morphism
-
-`e_{K,M} : R𝓗om_{𝒪_X}(K, M) ⊗^L_{𝒪_X} K ⟶ M`
-
-is `DCAG.SheafOfModules.derivedSheafHomCounit`, the bijection of [Stacks, Tag 08DI] at the
-identity. This file proves two things about it, both for arbitrary objects of `D(𝒪_X)` and with
-no hypothesis on the space.
-
-*The bijection of [Stacks, Tag 08DI] is evaluation after tensoring*, so
-`R𝓗om_{𝒪_X}(K, M)` is an internal hom from `K` to `M` **through `e_{K,M}`** in the sense of
-`library/Preliminaries/Categories/Monoidal/InternalHomEvaluationBijection.lean`.
-
-*Hence the target may be moved by an invertible object.* If `M ⊗^L_{𝒪_X} L ≅ M'` for an
-invertible object `L` of `D(𝒪_X)` ([Stacks, Tag 0FFN]) then `e_{K,M'}` is an isomorphism exactly
-when `e_{K,M}` is. In particular, for two objects differing by an invertible object the
-evaluation morphism at the pair is an isomorphism as soon as the one at the **diagonal** is, and
-the diagonal case is in turn implied by invertibility of the single morphism
-
-`𝒪_X[0] ⟶ R𝓗om_{𝒪_X}(K, K)`
-
-adjoint to the left unitor of `K` — the *homothety* of `K`,
-`DCAG.SheafOfModules.derivedSheafHomothety`.
+Let `K` and `M` be objects of the derived category of a ringed space `(X, 𝒪_X)`. The evaluation
+morphism `e_{K,M} : R𝓗om(K, M) ⊗^L K ⟶ M` makes `R𝓗om(K, M)` an internal Hom of `K` and `M`. So
+`e_{K,M}` is an isomorphism if and only if `e_{K,M ⊗ L}` is one, for an invertible object `L`. If
+the homothety `𝒪_X ⟶ R𝓗om(K, K)` is an isomorphism, then so is `e_{K,K ⊗ L}`.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.derivedSheafHomothety` — the morphism `𝒪_X[0] ⟶ R𝓗om_{𝒪_X}(K, K)`
-  matched with the left unitor `𝒪_X[0] ⊗^L_{𝒪_X} K ≅ K` by the bijection of [Stacks, Tag 08DI].
+* `DCAG.SheafOfModules.derivedSheafHomothety`: the homothety.
 
 ## Main results
 
-* `DCAG.SheafOfModules.whiskerRight_comp_derivedSheafHomCounit` — the bijection of
-  [Stacks, Tag 08DI] is `a ↦ a ▷ K ≫ e_{K,M}`.
-* `DCAG.SheafOfModules.tensorHomBijective_derivedSheafHomCounit` — hence `R𝓗om_{𝒪_X}(K, M)`
-  is an internal hom from `K` to `M` through `e_{K,M}`.
-* `DCAG.SheafOfModules.isIso_derivedSheafHomCounit_iff_of_isInvertible` — **the transport of
-  the target along an invertible object**: with `M ⊗^L_{𝒪_X} L ≅ M'` and `L` invertible,
-  `e_{K,M'}` is invertible exactly when `e_{K,M}` is.
-* `DCAG.SheafOfModules.whiskerRight_derivedSheafHomothety_comp` — the homothety composed with
-  the evaluation morphism at the diagonal is the left unitor, on the nose.
-* `DCAG.SheafOfModules.isIso_derivedSheafHomCounit_self_of_isIso_derivedSheafHomothety` — an
-  invertible homothety makes the evaluation morphism at the diagonal an isomorphism.
-* `DCAG.SheafOfModules.isIso_derivedSheafHomCounit_of_isIso_derivedSheafHomothety` — the two
-  put together: an invertible homothety of `K` makes `e_{K,M}` an isomorphism for every `M`
-  obtained from `K` by tensoring with an invertible object.
-
-## Implementation notes
-
-The monoidal structure is `DCAG.SheafOfModules.derivedMonoidalStructure`, whose tensor product
-**is** the derived tensor product `DCAG.SheafOfModules.derivedTensor` of [Stacks, Tag 06YU] and
-whose unit **is** the structure sheaf in degree zero, both by `rfl`
-(`DCAG.SheafOfModules.curriedTensor_derivedMonoidalStructure`). So `a ▷ K` is
-`((derivedTensor Rc).map a).app K` with no comparison in between, which is what lets the
-bijection of [Stacks, Tag 08DI] be read as a family of monoidal statements at all; and the source
-of `derivedSheafHomothety` is the unit of that structure with nothing interposed. A braiding is
-needed for the transport and is `DCAG.SheafOfModules.derivedSymmetricStructure`.
-
-The proof of `whiskerRight_comp_derivedSheafHomCounit` is the `hfun` step of
-`DCAG.SheafOfModules.isIso_derivedSheafHomCounit_of_isInvertible`, and keeps that proof's
-spelling: the naturality equation of [Stacks, Tag 08J8] is used in the *site* spelling
-throughout, and `a ≫ 𝟙` is removed by `congrArg` against an explicitly written function rather
-than by `rw [Category.comp_id]`, which exhausts the elaborator's budget here. See the
-implementation notes of
-`StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/InvertibleDerivedSheafHomCounit.lean`.
+* `DCAG.SheafOfModules.tensorHomBijective_derivedSheafHomCounit`: the derived internal Hom is an
+  internal Hom.
+* `DCAG.SheafOfModules.isIso_derivedSheafHomCounit_iff_of_isInvertible`: the evaluation after a
+  tensor product with an invertible object.
+* `DCAG.SheafOfModules.isIso_derivedSheafHomCounit_of_isIso_derivedSheafHomothety`: the evaluation
+  from the homothety.
 
 ## References
 
@@ -109,13 +68,8 @@ variable {X : TopCat.{u}} (Rc : TopCat.Sheaf CommRingCat.{u} X)
 
 /-! ### The evaluation morphism exhibits the derived internal hom -/
 
-/-- **The bijection of [Stacks, Tag 08DI] is tensoring with the identity followed by the
-evaluation morphism.** For objects `K`, `M`, `Z` of `D(𝒪_X)` and `a : Z ⟶ R𝓗om_{𝒪_X}(K, M)`,
-
-`a ▷ K ≫ e_{K,M} = (the bijection of 08DI) a`.
-
-This is the naturality of [Stacks, Tag 08J8] in its source variable at the identity of
-`R𝓗om_{𝒪_X}(K, M)`, the evaluation morphism being the image of that identity by definition. -/
+/-- For `a : Z ⟶ R𝓗om(K, M)`, the composite `a ▷ K ≫ e_{K,M}` is the morphism `Z ⊗^L K ⟶ M` that
+corresponds to `a`. -/
 theorem whiskerRight_comp_derivedSheafHomCounit
     (K M Z : DerivedCategory (StructureSheafModules Rc))
     (a : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M) :
@@ -127,7 +81,7 @@ theorem whiskerRight_comp_derivedSheafHomCounit
       RingedSite.derivedCurryHomEquiv (ringedSite Rc) Z K M (b ≫ g) =
         b ▷ K ≫ RingedSite.derivedCurryHomEquiv (ringedSite Rc)
           (((derivedSheafHom Rc).obj (op K)).obj M) K M g :=
-    fun b g => RingedSite.derivedCurryHomEquiv_naturality_source (ringedSite Rc) b g
+    fun b g ↦ RingedSite.derivedCurryHomEquiv_naturality_source (ringedSite Rc) b g
   have hcounit : derivedSheafHomCounit Rc K M =
       RingedSite.derivedCurryHomEquiv (ringedSite Rc)
         (((derivedSheafHom Rc).obj (op K)).obj M) K M
@@ -135,40 +89,29 @@ theorem whiskerRight_comp_derivedSheafHomCounit
   rw [hcounit]
   have h0 := hnat a (𝟙 (((derivedSheafHom Rc).obj (op K)).obj M))
   exact h0.symm.trans
-    (congrArg (fun v : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M =>
+    (congrArg (fun v : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M ↦
       RingedSite.derivedCurryHomEquiv (ringedSite Rc) Z K M v) (Category.comp_id a))
 
-/-- **The derived internal hom is an internal hom through its evaluation morphism.** For objects
-`K` and `M` of `D(𝒪_X)` and every object `Z`, the map
-
-`(Z ⟶ R𝓗om_{𝒪_X}(K, M)) → (Z ⊗^L_{𝒪_X} K ⟶ M)`, `a ↦ a ▷ K ≫ e_{K,M}`
-
-is a bijection: by `DCAG.SheafOfModules.whiskerRight_comp_derivedSheafHomCounit` it *is* the
-bijection of [Stacks, Tag 08DI]. This is the hypothesis shape of the criteria of
-`library/Preliminaries/Categories/Monoidal/InternalHomEvaluationBijection.lean`. -/
+/-- For every object `Z`, the map `a ↦ a ▷ K ≫ e_{K,M}` from morphisms `Z ⟶ R𝓗om(K, M)` to morphisms
+`Z ⊗^L K ⟶ M` is bijective. -/
 theorem tensorHomBijective_derivedSheafHomCounit
     (K M : DerivedCategory (StructureSheafModules Rc))
     (Z : DerivedCategory (StructureSheafModules Rc)) :
     letI := derivedMonoidalStructure Rc
-    Function.Bijective fun a : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M =>
+    Function.Bijective fun a : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M ↦
       a ▷ K ≫ derivedSheafHomCounit Rc K M := by
   let := derivedMonoidalStructure Rc
-  have hfun : (fun a : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M =>
+  have hfun : (fun a : Z ⟶ ((derivedSheafHom Rc).obj (op K)).obj M ↦
         a ▷ K ≫ derivedSheafHomCounit Rc K M) =
       ⇑(derivedSheafHomTensorEquiv Rc Z K M) :=
-    funext fun a => whiskerRight_comp_derivedSheafHomCounit Rc K M Z a
+    funext fun a ↦ whiskerRight_comp_derivedSheafHomCounit Rc K M Z a
   rw [hfun]
   exact (derivedSheafHomTensorEquiv Rc Z K M).bijective
 
 /-! ### Moving the target by an invertible object -/
 
-/-- **The evaluation morphisms at `(K, M)` and at `(K, M ⊗^L_{𝒪_X} L)` are isomorphisms
-together**, for `L` an invertible object of `D(𝒪_X)` ([Stacks, Tag 0FFN]).
-
-This is `CategoryTheory.MonoidalCategory.isIso_iff_of_tensorHomBijective_of_isInvertible` read at
-`D(𝒪_X)`: the bijection of [Stacks, Tag 08DI] supplies the internal-hom hypothesis at both pairs
-by `DCAG.SheafOfModules.tensorHomBijective_derivedSheafHomCounit`, and the braiding is the
-symmetry of [Stacks, Tag 0FPT]. Nothing about dualizing complexes or about the space enters. -/
+/-- Let `L` be an invertible object of `D(𝒪_X)` and `M ⊗^L L ≅ M'`. The evaluation morphism of `K`
+and `M'` is an isomorphism if and only if that of `K` and `M` is. -/
 theorem isIso_derivedSheafHomCounit_iff_of_isInvertible
     (K M M' : DerivedCategory (StructureSheafModules Rc))
     {L : DerivedCategory (StructureSheafModules Rc)}
@@ -184,17 +127,8 @@ theorem isIso_derivedSheafHomCounit_iff_of_isInvertible
 
 /-! ### The homothety and the diagonal -/
 
-/-- **The homothety of an object of `D(𝒪_X)`**, `𝒪_X[0] ⟶ R𝓗om_{𝒪_X}(K, K)`: the unique
-morphism whose whiskering with the evaluation morphism at the diagonal is the left unitor
-`𝒪_X[0] ⊗^L_{𝒪_X} K ≅ K`, that is, the morphism matched with that unitor by the bijection of
-[Stacks, Tag 08DI].
-
-It exists and is unique because that bijection *is* `a ↦ a ▷ K ≫ e_{K,K}`
-(`DCAG.SheafOfModules.whiskerRight_comp_derivedSheafHomCounit`); the two halves are
-`DCAG.SheafOfModules.whiskerRight_derivedSheafHomothety_comp` and
-`DCAG.SheafOfModules.eq_derivedSheafHomothety_of_whiskerRight_comp`, and together they pin the
-morphism down. The unit of `DCAG.SheafOfModules.derivedMonoidalStructure` is the structure
-sheaf in degree zero, so no comparison stands between the source written here and `𝒪_X[0]`. -/
+/-- The homothety `𝒪_X ⟶ R𝓗om(K, K)` of an object `K` of `D(𝒪_X)`. It corresponds to the left unitor
+`𝒪_X ⊗^L K ≅ K`. -/
 def derivedSheafHomothety (K : DerivedCategory (StructureSheafModules Rc)) :
     letI := derivedMonoidalStructure Rc
     𝟙_ (DerivedCategory (StructureSheafModules Rc)) ⟶
@@ -204,8 +138,7 @@ def derivedSheafHomothety (K : DerivedCategory (StructureSheafModules Rc)) :
     (tensorHomBijective_derivedSheafHomCounit Rc K K
       (𝟙_ (DerivedCategory (StructureSheafModules Rc)))).surjective (λ_ K).hom
 
-/-- **The homothety followed by evaluation is the left unitor**, the defining property of
-`DCAG.SheafOfModules.derivedSheafHomothety`. -/
+/-- The homothety tensored with `K` and followed by the evaluation is the left unitor. -/
 theorem whiskerRight_derivedSheafHomothety_comp
     (K : DerivedCategory (StructureSheafModules Rc)) :
     letI := derivedMonoidalStructure Rc
@@ -215,12 +148,8 @@ theorem whiskerRight_derivedSheafHomothety_comp
     (tensorHomBijective_derivedSheafHomCounit Rc K K
       (𝟙_ (DerivedCategory (StructureSheafModules Rc)))).surjective (λ_ K).hom
 
-/-- **An invertible homothety makes the evaluation morphism at the diagonal an isomorphism.** If
-`𝒪_X[0] ⟶ R𝓗om_{𝒪_X}(K, K)` is an isomorphism then so is
-
-`e_{K,K} : R𝓗om_{𝒪_X}(K, K) ⊗^L_{𝒪_X} K ⟶ K`,
-
-the composite of its whiskering with `e_{K,K}` being the left unitor. -/
+/-- If the homothety `𝒪_X ⟶ R𝓗om(K, K)` is an isomorphism, then so is the evaluation
+`R𝓗om(K, K) ⊗^L K ⟶ K`. -/
 theorem isIso_derivedSheafHomCounit_self_of_isIso_derivedSheafHomothety
     (K : DerivedCategory (StructureSheafModules Rc))
     (h : IsIso (derivedSheafHomothety Rc K)) :
@@ -233,18 +162,8 @@ theorem isIso_derivedSheafHomCounit_self_of_isIso_derivedSheafHomothety
   exact IsIso.of_isIso_comp_left (derivedSheafHomothety Rc K ▷ K)
     (derivedSheafHomCounit Rc K K)
 
-/-- **The evaluation morphism at a pair differing by an invertible object, from the homothety.**
-Let `K` and `M` be objects of `D(𝒪_X)` with `K ⊗^L_{𝒪_X} L ≅ M` for an invertible `L`. If the
-homothety of `K` is an isomorphism then
-
-`e_{K,M} : R𝓗om_{𝒪_X}(K, M) ⊗^L_{𝒪_X} K ⟶ M`
-
-is an isomorphism.
-
-This is the shape in which the evaluation hypothesis `hev` of
-`DCAG.SheafOfModules.exists_isInvertible_tensor_iso_of_affineLocal` ([Stacks, Tag 0ATP]) is
-reduced to a statement about one object: two dualizing complexes differ by an invertible object,
-and what is then owed is the homothety of a single dualizing complex and nothing about pairs. -/
+/-- Let `K ⊗^L L ≅ M` with an invertible object `L`. If the homothety of `K` is an isomorphism, then
+so is the evaluation `R𝓗om(K, M) ⊗^L K ⟶ M`. -/
 theorem isIso_derivedSheafHomCounit_of_isIso_derivedSheafHomothety
     (K M : DerivedCategory (StructureSheafModules Rc))
     {L : DerivedCategory (StructureSheafModules Rc)}

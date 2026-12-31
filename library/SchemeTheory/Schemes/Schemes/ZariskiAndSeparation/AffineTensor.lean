@@ -2,68 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Schemes/ZariskiAndSeparation/AffineTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Tilde
 public import Mathlib.LinearAlgebra.TensorProduct.Tower
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Schemes.QuasiCoherent.TensorProduct
 public import SchemeTheory.Schemes.QuasiCoherentSheaves.Basic
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
 
 /-!
 # Tensor products of associated sheaves on an affine scheme
 
-For modules `M` and `N` over a commutative ring `R`, the sheaf associated to their tensor
-product is canonically isomorphic to the tensor product of their associated sheaves on `Spec R`.
+For modules `M` and `N` over a commutative ring `R`, the sheaf associated to `M ⊗_R N` is the tensor
+product of the sheaves associated to `M` and `N`. The isomorphism of presheaves `𝒪 ⊗_R (M ⊗_R N) ≅
+(𝒪 ⊗_R M) ⊗_𝒪 (𝒪 ⊗_R N)` is sheafified and carried to `M̃` and `Ñ`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.specRingSheaf`: the structure sheaf of `Spec R` as a sheaf of commutative
-  rings, the coefficient sheaf of the tensor product of sheaves of modules on `Spec R`.
-* `AlgebraicGeometry.specTensorPresheaf`, `AlgebraicGeometry.specTensorSheaf`: the sectionwise
-  tensor product of two sheaves of modules on `Spec R` and its sheafification, read as objects
-  over the structure (pre)sheaf of `Spec R`.
-* `AlgebraicGeometry.tildeTensorIso`: the canonical isomorphism between these two sheaves of
-  modules.
+* `AlgebraicGeometry.specTensorSheaf`: the tensor product of two modules on `Spec R`.
+* `AlgebraicGeometry.tildeTensorIso`: the isomorphism `(M ⊗_R N)~ ≅ M̃ ⊗ Ñ`.
 
 ## Main results
 
-* `AlgebraicGeometry.isSheaf_specStructureRingPresheaf`: the structure presheaf of `Spec R` is a
-  sheaf of rings.
-* `AlgebraicGeometry.tildeTensorIso_hom_tmul`: the isomorphism, read through the
-  tilde--global-sections adjunction, sends a pure tensor to the image of the tensor of the two
-  canonical global sections under the unit of `DCAG.SheafOfModules.Tensor.sheafification`.
-* `AlgebraicGeometry.tildeTensorIso_natural`: its naturality in both modules.
-
-## Implementation notes
-
-The tensor product of sheaves is `DCAG.SheafOfModules.Tensor.sheafTensor`, the sealed
-sheafification `DCAG.SheafOfModules.Tensor.sheafification` of the sectionwise tensor-product
-presheaf. The affine scheme is presented as
-`Spec R`, and Mathlib's `AlgebraicGeometry.tilde` is its associated-sheaf construction. The
-induced map on tensor products is `AlgebraicGeometry.tildeTensorSheafMap`.
-
-The comparison is built presheaf-wise from
-`TensorProduct.AlgebraTensorModule.distribBaseChange`, sheafified with Mathlib's sheafification
-(where `DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso` lives), carried to the tensor
-product of sheaves by `DCAG.SheafOfModules.Tensor.sheafTensorObjIso`, and then transported to
-`tilde` along the natural isomorphism of tag 01I7. The isomorphism is extracted from an
-existence statement so that the pure-tensor equation characterizing it is available at the same
-time.
-
-Several steps need an identification of two spellings of one object that the elaborator will not
-unfold on its own: the structure sheaf of a ringed space as
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` and as `structureSheafRing`; the
-sheaf of rings of a scheme as `Scheme.ringCatSheaf` and as
-`DCAG.SheafOfModules.TensorSheafification.structureSheaf` of its structure presheaf; and
-sheafification applied to a presheaf versus `DCAG.AssociatedSheaf.associatedSheaf`. Rather
-than rewrite across them, each identification is absorbed once — into the result type of
-`specTensorPresheaf`, `specTensorSheaf` and `isSheaf_specStructureRingPresheaf`, or into its own
-`rfl` lemma — so that the statements that use them are type-correct without any transparency
-option.
+* `AlgebraicGeometry.tildeTensorIso_hom_tmul`: the isomorphism on the global section `m ⊗ n`.
+* `AlgebraicGeometry.tildeTensorIso_natural`: the isomorphism is natural in `M` and `N`.
 
 ## References
 
@@ -73,53 +39,43 @@ option.
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite TopologicalSpace
-open DCAG (ringPresheaf)
 open DCAG.AssociatedSheaf
 
 namespace AlgebraicGeometry
 
--- `(Spec R).ringCatSheaf` is a `TopCat.Sheaf`, which is a plain `def` for
--- `CategoryTheory.Sheaf`; projecting a sheaf of modules over it is type-correct only once that
--- one abbreviation unfolds, and until it does the rewrites in the proofs below do not fire.
+-- The projections of a sheaf of modules over `(Spec R).ringCatSheaf` need `TopCat.Sheaf` unfolded.
 attribute [local implicit_reducible] TopCat.Sheaf AlgebraicGeometry.Scheme.Modules
 
 universe u
 
-/-- The structure presheaf of `Spec R`, as `DCAG.SheafOfModules.TensorSheafification` indexes
-it, is a sheaf of rings: it is the underlying presheaf of the scheme's own sheaf of rings. The
-sheaf condition is stated at the presheaf `DCAG.SheafOfModules.TensorSheafification` expects,
-rather than at `(Spec R).ringCatSheaf`, whose underlying presheaf is only definitionally the
-same one. -/
+/-- The structure presheaf of `Spec R` is a sheaf of rings. -/
 theorem isSheaf_specStructureRingPresheaf (R : CommRingCat.{u}) :
     Presheaf.IsSheaf (Opens.grothendieckTopology ↥(Spec R))
-      (ringPresheaf (Spec R).presheaf) :=
+      (DCAG.ringPresheaf (Spec R).presheaf) :=
   (Spec R).ringCatSheaf.2
 
-/-- The structure sheaf of `Spec R` as a sheaf of commutative rings: the coefficient sheaf of the
-tensor product of sheaves of modules on `Spec R`. -/
+/-- The structure sheaf of `Spec R` as a sheaf of commutative rings.  An abbreviation, so that its
+presheaf is found by unfolding. -/
 abbrev specRingSheaf (R : CommRingCat.{u}) :
     Sheaf (Opens.grothendieckTopology ↥(Spec R)) CommRingCat.{u} :=
   ⟨(Spec R).presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (Spec R).presheaf
     (forget₂ CommRingCat RingCat) (isSheaf_specStructureRingPresheaf R)⟩
 
-/-- The sectionwise tensor product of two sheaves of modules on `Spec R`, as a presheaf of
-modules over the structure presheaf of `Spec R`. -/
+/-- The tensor product of the sections of two modules on `Spec R`, as a presheaf of modules.  An
+abbreviation, so that the lemmas on `PresheafOfModules.tensorObj` apply. -/
 abbrev specTensorPresheaf (R : CommRingCat.{u}) (F G : (Spec R).Modules) :
-    PresheafOfModules.{u} (ringPresheaf (Spec
-      R).presheaf) :=
+    PresheafOfModules.{u} (DCAG.ringPresheaf (Spec R).presheaf) :=
   (PresheafOfModules.tensorObj (O := (Spec R).presheaf) (F.val) (G.val))
 
-/-- The tensor product of two sheaves of modules on `Spec R`: the sheafification of their
-sectionwise tensor product. -/
+/-- The tensor product of two modules on `Spec R`, the sheafification of the tensor product of
+their sections.  An abbreviation, so that the lemmas on `sheafTensor` apply. -/
 @[sga "4 IV 12.7" "special case"]
 abbrev specTensorSheaf (R : CommRingCat.{u}) (F G : (Spec R).Modules) : (Spec R).Modules :=
   ((DCAG.SheafOfModules.Tensor.sheafTensor (specRingSheaf R)).obj F).obj G
 
-/-- The sheafification unit is natural: sheafifying a morphism and then taking the unit agrees
-with taking the unit and then applying the sheafified morphism. -/
+/-- The unit of sheafification is natural, on sections. -/
 private lemma sheafify_map_apply (X : RingedSpace.{u, u})
-    (P Q : PresheafOfModules.{u} (ringPresheaf
-      X.presheaf))
+    (P Q : PresheafOfModules.{u} (DCAG.ringPresheaf X.presheaf))
     (f : P ⟶ Q) (U : (Opens X)ᵒᵖ) (x : P.obj U) :
     (((DCAG.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property).map f).val.app U)
@@ -127,11 +83,11 @@ private lemma sheafify_map_apply (X : RingedSpace.{u, u})
           (structureSheafRing X).property P).app U x) =
     (DCAG.SheafOfModules.TensorSheafification.toSheafify X.presheaf
       (structureSheafRing X).property Q).app U (f.app U x) :=
-  congrArg (fun g => g.app U x)
+  congrArg (fun g ↦ g.app U x)
     ((DCAG.SheafOfModules.TensorSheafification.sheafifyAdjunction X.presheaf
       (structureSheafRing X).property).unit.naturality f).symm
 
-/-- The unit of the sealed sheafification on `Spec R` is natural, on sections. -/
+/-- The unit of the sheafification in the tensor product on `Spec R` is natural, on sections. -/
 private lemma sheafification_map_unit_apply (R : CommRingCat.{u})
     {P Q : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (specRingSheaf R)).obj}
     (f : P ⟶ Q) (U : (Opens ↥(Spec R))ᵒᵖ) (x : P.obj U) :
@@ -140,12 +96,12 @@ private lemma sheafification_map_unit_apply (R : CommRingCat.{u})
           (specRingSheaf R)).unit.app P).app U x) =
       ((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
         (specRingSheaf R)).unit.app Q).app U (f.app U x) :=
-  congrArg (fun g => g.app U x)
+  congrArg (fun g ↦ g.app U x)
     ((DCAG.SheafOfModules.Tensor.sheafificationForgetAdjunction
       (specRingSheaf R)).unit.naturality f).symm
 
-/-- On sections, `sheafificationIso` carries Mathlib's sheafification unit to the unit of the
-sealed sheafification on `Spec R`. -/
+/-- On sections, `sheafificationIso` carries the unit of Mathlib's sheafification to the unit of
+the sheafification in the tensor product on `Spec R`. -/
 private lemma sheafificationIso_hom_app_unit_apply (R : CommRingCat.{u})
     (P : PresheafOfModules.{u} (DCAG.SheafOfModules.Tensor.ringSheaf (specRingSheaf R)).obj)
     (U : (Opens ↥(Spec R))ᵒᵖ) (x : P.obj U) :
@@ -158,32 +114,31 @@ private lemma sheafificationIso_hom_app_unit_apply (R : CommRingCat.{u})
     ← DCAG.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app]
   rfl
 
-/-- The monoidal tensor of two presheaf morphisms acts on a pure tensor factorwise. -/
+/-- The tensor product `f ⊗ g` of morphisms of presheaves sends `x ⊗ y` to `f x ⊗ g y`. -/
 private lemma tensorHom_tmul (X : RingedSpace.{u, u})
     {F F' G G' : PresheafOfModules.{u}
-      (ringPresheaf X.presheaf)}
+      (DCAG.ringPresheaf X.presheaf)}
     (f : F ⟶ F') (g : G ⟶ G') (U : (Opens X)ᵒᵖ) (x : F.obj U) (y : G.obj U) :
     ((PresheafOfModulesOfCommRing.Monoidal.tensorHom (R := X.presheaf) f g).app U)
       (TensorProduct.tmul (X.presheaf.obj U) x y) =
     TensorProduct.tmul (X.presheaf.obj U) (f.app U x) (g.app U y) := rfl
 
-/-- Through the tilde--global-sections adjunction, a morphism out of `M̃` is determined by its
-effect on the canonical global sections. -/
+/-- The adjoint of a morphism `M̃ ⟶ F` is its value on the global sections of the elements of
+`M`. -/
 private lemma homEquiv_apply (R : CommRingCat.{u}) (M : ModuleCat.{u} R)
     (F : (Spec R).Modules) (f : tilde M ⟶ F) (m : M) :
     (((tilde.adjunction (R := R)).homEquiv M F) f).hom m =
       (f.val.app (op ⊤)) ((tilde.toOpen M ⊤).hom m) := rfl
 
-/-- The canonical global sections of `M̃` are natural in `M`. -/
+/-- The global section of `M̃` of an element of `M` is natural in `M`. -/
 private lemma tilde_map_toOpen_top (R : CommRingCat.{u}) {M M' : ModuleCat.{u} R} (f : M ⟶ M')
     (m : M) :
     ((tilde.map f).val.app (op ⊤)).hom ((tilde.toOpen M ⊤).hom m) =
       (tilde.toOpen M' ⊤).hom (f.hom m) := by
   change ((modulesSpecToSheaf.map (tilde.map f)).hom.app (op ⊤)).hom _ = _
-  exact congrArg (fun k => k.hom m) (tilde.toOpen_map_app f ⊤)
+  exact congrArg (fun k ↦ k.hom m) (tilde.toOpen_map_app f ⊤)
 
-/-- Over a fixed open, the base change of a tensor product of `R`-modules is the tensor product
-of their base changes. -/
+/-- Over an open, the base change of `M ⊗_R N` is the tensor product of the base changes. -/
 private noncomputable def associatedPresheafTensorIsoAt (R : CommRingCat.{u})
     (X : RingedSpace.{u, u}) (α : R →+* X.presheaf.obj (op ⊤)) (U : Opens X)
     (M N : ModuleCat.{u} R) :
@@ -197,7 +152,7 @@ private noncomputable def associatedPresheafTensorIsoAt (R : CommRingCat.{u})
   letI : Algebra S A := ((globalSectionsMap X α).app (op U)).hom.toAlgebra
   exact (TensorProduct.AlgebraTensorModule.distribBaseChange S A M₀ N₀).toModuleIso
 
-/-- The presheaf-level comparison: `𝒪 ⊗_R (M ⊗_R N) ≅ (𝒪 ⊗_R M) ⊗_𝒪 (𝒪 ⊗_R N)`. -/
+/-- The isomorphism of presheaves `𝒪 ⊗_R (M ⊗_R N) ≅ (𝒪 ⊗_R M) ⊗_𝒪 (𝒪 ⊗_R N)`. -/
 private noncomputable def associatedPresheafTensorIso (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) :
     associatedPresheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom
@@ -226,10 +181,7 @@ private noncomputable def associatedPresheafTensorIso (R : CommRingCat.{u})
           (map_add _ _ _).symm)))).trans (congrArg _ (TensorProduct.tmul_add a z w)).symm
     | tmul m n => with_unfolding_all rfl
 
-/-- The sheaf-level comparison obtained by sheafifying `associatedPresheafTensorIso`, followed by
-`DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso` and the identification
-`DCAG.SheafOfModules.Tensor.sheafTensorObjIso` of Mathlib's sheafification with the tensor
-product of sheaves. -/
+/-- The isomorphism `associatedPresheafTensorIso` after sheafification. -/
 private noncomputable def associatedSheafTensorIso (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) :
     associatedSheaf (Spec R).toRingedSpace (Scheme.ΓSpecIso R).inv.hom (M ⊗ N) ≅
@@ -250,8 +202,8 @@ private noncomputable def associatedSheafTensorIso (R : CommRingCat.{u})
     h𝒪 (associatedPresheaf X α M) (associatedPresheaf X α N) ≪≫
     (DCAG.SheafOfModules.Tensor.sheafTensorObjIso (specRingSheaf R) _ _).symm
 
-/-- The sheafified comparison sends the canonical global section of a pure tensor to the tensor
-of the two canonical global sections. -/
+/-- The isomorphism `associatedSheafTensorIso` sends the global section of `m ⊗ n` to the tensor
+product of those of `m` and `n`. -/
 private lemma associatedSheafTensorIso_tmul_tensorUnitSection
     (R : CommRingCat.{u}) (M N : ModuleCat.{u} R) (m : M) (n : N) :
     ((associatedSheafTensorIso R M N).hom.val.app (op ⊤))
@@ -312,8 +264,7 @@ private lemma associatedSheafTensorIso_tmul_tensorUnitSection
         (op ⊤) y) h1).trans h2)).trans
     (sheafificationIso_hom_app_unit_apply R Q (op ⊤) _)
 
-/-- The comparison transported from `associatedSheaf` to `tilde` along the natural isomorphism
-of tag 01I7. -/
+/-- The isomorphism `associatedSheafTensorIso`, carried to the sheaves `M̃` and `Ñ`. -/
 private noncomputable def tildeTensorComparison (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) :
     tilde (M ⊗ N) ≅
@@ -334,8 +285,7 @@ private noncomputable def tildeTensorComparison (R : CommRingCat.{u})
   exact (κ.app (M ⊗ N)) ≪≫ associatedSheafTensorIso R M N ≪≫
     η.mapIso (MonoidalCategory.tensorIso hM hN)
 
-/-- On global sections, the transported comparison is the tag 01I7 comparison, followed by
-`associatedSheafTensorIso` and the sheafified tensor product of the inverse 01I7 comparisons. -/
+/-- The isomorphism `tildeTensorComparison` on global sections. -/
 private lemma tildeTensorComparison_hom_val_app_top_apply (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) (x : (tilde (M ⊗ N)).val.obj (op ⊤)) :
     ((tildeTensorComparison R M N).hom.val.app (op ⊤)) x =
@@ -346,38 +296,19 @@ private lemma tildeTensorComparison_hom_val_app_top_apply (R : CommRingCat.{u})
         (((associatedSheafTensorIso R M N).hom.val.app (op ⊤))
           (((tildeAssociatedSheafNatIso R).val.hom.app (M ⊗ N)).val.app (op ⊤) x)) := rfl
 
-/-- The inverse of the tag 01I7 comparison sends the canonical global section back to the
-canonical global section of `M̃`. -/
+/-- The inverse of `tildeAssociatedSheafNatIso` sends the global section of `m` to that of `M̃`. -/
 private lemma tildeAssociatedSheafNatIso_inv_tensorUnitSection
     (R : CommRingCat.{u}) (M : ModuleCat.{u} R) (m : M) :
     (((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤))
         (tensorUnitSection (X := (Spec R).toRingedSpace)
           (Scheme.ΓSpecIso R).inv.hom M (op ⊤) m) =
-      (tilde.toOpen M ⊤).hom m := by
-  have h := (tildeAssociatedSheafNatIso R).property M m
-  have hcomp := congrArg (fun f => (f.val.app (op ⊤)))
-    (Iso.hom_inv_id ((tildeAssociatedSheafNatIso R).val.app M))
-  change ((tildeAssociatedSheafNatIso R).val.hom.app M).val.app (op ⊤) ≫
-      ((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤) = 𝟙 _ at hcomp
-  have hcompapp :
-      (((tildeAssociatedSheafNatIso R).val.hom.app M).val.app (op ⊤) ≫
-            ((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤))
-          ((tilde.toOpen M ⊤).hom m) =
-        (((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤))
-          ((((tildeAssociatedSheafNatIso R).val.hom.app M).val.app (op ⊤))
-            ((tilde.toOpen M ⊤).hom m)) :=
-    CategoryTheory.comp_apply _ _ _
-  have heval :
-      (((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤))
-          (((tildeAssociatedSheafNatIso R).val.hom.app M).val.app (op ⊤)
-            ((tilde.toOpen M ⊤).hom m)) = (tilde.toOpen M ⊤).hom m := by
-    rw [← hcompapp, hcomp]
-    exact CategoryTheory.id_apply _
-  exact (congrArg
-    (fun x => ((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤) x)
-    h).symm.trans heval
+      (tilde.toOpen M ⊤).hom m :=
+  (congrArg (((tildeAssociatedSheafNatIso R).val.inv.app M).val.app (op ⊤))
+    ((tildeAssociatedSheafNatIso R).property M m)).symm.trans
+    congr(($((tildeAssociatedSheafNatIso R).val.hom_inv_id_app M)).val.app (op ⊤)
+      ((tilde.toOpen M ⊤).hom m))
 
-/-- The pure-tensor equation for the transported comparison. -/
+/-- The isomorphism `tildeTensorComparison` on the global section `m ⊗ n`. -/
 private lemma tildeTensorComparison_hom_tmul (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) (m : M) (n : N) :
     (((tilde.adjunction (R := R)).homEquiv (M ⊗ N)
@@ -422,8 +353,7 @@ private lemma exists_tildeTensorIso (R : CommRingCat.{u})
               ((tilde.toOpen M ⊤).hom m) ((tilde.toOpen N ⊤).hom n)) :=
   ⟨tildeTensorComparison R M N, tildeTensorComparison_hom_tmul R M N⟩
 
-/-- For modules `M` and `N` over `R`, there is a canonical isomorphism
-`(M ⊗[R] N)~ ≅ M~ ⊗_{𝒪_(Spec R)} N~`. -/
+/-- For `R`-modules `M` and `N`, the isomorphism `(M ⊗_R N)~ ≅ M̃ ⊗ Ñ`. -/
 @[stacks 01I8 "tensor_product", ega "I 1.3.12" "(i)"]
 noncomputable def tildeTensorIso (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) :
@@ -431,10 +361,8 @@ noncomputable def tildeTensorIso (R : CommRingCat.{u})
       specTensorSheaf R (tilde M) (tilde N) :=
   Classical.choose (private_decl% (exists_tildeTensorIso R M N))
 
-/-- The canonical isomorphism sends a pure tensor, under the
-tilde--global-sections adjunction, to the section obtained by tensoring the two
-canonical global sections and applying the unit of the sheafification inside the tensor
-product of sheaves. -/
+/-- The isomorphism `(M ⊗_R N)~ ≅ M̃ ⊗ Ñ` sends the global section of `m ⊗ n` to the tensor product
+of those of `m` and `n`. -/
 @[stacks 01I8 "tensor_product"]
 theorem tildeTensorIso_hom_tmul (R : CommRingCat.{u})
     (M N : ModuleCat.{u} R) (m : M) (n : N) :
@@ -447,7 +375,7 @@ theorem tildeTensorIso_hom_tmul (R : CommRingCat.{u})
           ((tilde.toOpen M ⊤).hom m) ((tilde.toOpen N ⊤).hom n)) :=
   Classical.choose_spec (exists_tildeTensorIso R M N) m n
 
-/-- The canonical tensor comparison is natural in both modules. -/
+/-- The isomorphism `(M ⊗_R N)~ ≅ M̃ ⊗ Ñ` is natural in `M` and `N`. -/
 @[stacks 01I8 "tensor_product"]
 theorem tildeTensorIso_natural (R : CommRingCat.{u})
     {M M' N N' : ModuleCat.{u} R} (f : M ⟶ M') (g : N ⟶ N') :
@@ -475,5 +403,3 @@ theorem tildeTensorIso_natural (R : CommRingCat.{u})
   rfl
 
 end AlgebraicGeometry
-
-end

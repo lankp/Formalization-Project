@@ -2,74 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InvertibleEquivalence.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Filtered
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.SheafOfModules
 public import Preliminaries.Categories.Monoidal.InvertibleObject
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
-public import Preliminaries.ModulesOnSites.Sheaf.Monoidal
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorInvertible
 public import Preliminaries.SheavesOfModules.GradedSectionRing.Preadditive
 
 /-!
-# A two-sided tensor inverse makes a sheaf of modules invertible
+# Invertible sheaves of modules and inverses for the tensor product
 
-Let `𝒪` be a sheaf of commutative rings on a site `(C, J)`. There are two ways to say that a
-sheaf `L` of `𝒪`-modules is invertible:
-
-* the *two-sided inverse* form: there is a sheaf of modules `M` together with isomorphisms
-  `L ⊗ M ≅ 𝒪` and `M ⊗ L ≅ 𝒪`, that is, `CategoryTheory.MonoidalCategory.IsInvertible` for the
-  monoidal structure on sheaves of modules;
-* the *equivalence* form: tensoring on the left by `L` is an equivalence of the category of
-  sheaves of `𝒪`-modules, that is, `DCAG.SheafOfModules.IsInvertible`.
-
-The two forms agree, and an invertible sheaf of modules is flat.
-
-## Main definitions
-
-* `DCAG.SheafOfModules.tensorLeftFunctorIsoTensorLeft`: the tensor functor
-  `N ↦ (L.val ⊗ N.val)^#` is the left-tensoring functor of the monoidal structure on sheaves of
-  modules.
-* `DCAG.SheafOfModules.sheafTensorRightIsoTensorLeftFunctor`: the functors `G ↦ (G ⊗ L)^#` and
-  `G ↦ (L ⊗ G)^#` are isomorphic.
-* `CategoryTheory.MonoidalCategory.HasInverse.map`: the image of a two-sided tensor inverse
-  under a monoidal functor.
-* `CategoryTheory.MonoidalCategory.HasInverse.ofBraided`: in a braided monoidal category a
-  one-sided tensor inverse is automatically two-sided.
+A sheaf of modules `L` on a ringed site is invertible if the functor `L ⊗ -` is an equivalence.
 
 ## Main results
 
-* `DCAG.SheafOfModules.isInvertible_of_hasInverse` and
-  `DCAG.SheafOfModules.isInvertible_of_monoidalIsInvertible`: a two-sided tensor inverse makes
-  tensoring by `L` an equivalence.
-* `CategoryTheory.MonoidalCategory.isInvertible_of_tensorIsoUnit`: in a braided category only
-  the single isomorphism `X ⊗ Y ≅ 𝟙` has to be produced.
-* `DCAG.SheafOfModules.hasInverse_of_isInvertible` and
-  `DCAG.SheafOfModules.isInvertible_iff_monoidalIsInvertible`: the converse, and hence the
-  agreement of the two notions.
-* `DCAG.SheafOfModules.isFlat_of_isInvertible_ringedSite`: an invertible sheaf of modules on a
-  ringed site is flat.
-* `CategoryTheory.MonoidalCategory.IsInvertible.map`: a monoidal functor sends invertible
-  objects to invertible objects.
+* `DCAG.SheafOfModules.isInvertible_iff_monoidalIsInvertible`: `L` is invertible if and only if
+  there is a sheaf of modules `M` with `L ⊗ M` isomorphic to the structure sheaf.
+* `DCAG.SheafOfModules.isFlat_of_isInvertible_ringedSite`: an invertible sheaf of modules is flat.
 
 ## References
 
 * [The Stacks Project, Tag 0FFM](https://stacks.math.columbia.edu/tag/0FFM) — the equivalent
   characterizations of an invertible object of a monoidal category.
-* [The Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN) — invertible
-  objects of a monoidal category.
-* [The Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS) — invertible
+* [The Stacks Project, Tag 0FFN](https://stacks.math.columbia.edu/tag/0FFN) — invertible objects of
+  a monoidal category.
+* [The Stacks Project, Tag 01CS](https://stacks.math.columbia.edu/tag/01CS) — invertible sheaves of
+  modules.
+* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor product of
   sheaves of modules.
-* [The Stacks Project, Tag 01CA](https://stacks.math.columbia.edu/tag/01CA) — the tensor
-  product of sheaves of modules.
-* [The Stacks Project, Tag 0B8N](https://stacks.math.columbia.edu/tag/0B8N) — an invertible
-  sheaf of modules on a ringed site is flat of finite presentation.
-* [The Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER) — flatness of a
-  sheaf of modules on a site.
+* [The Stacks Project, Tag 0B8N](https://stacks.math.columbia.edu/tag/0B8N) — an invertible sheaf of
+  modules on a ringed site is flat of finite presentation.
+* [The Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER) — flatness of a sheaf of
+  modules on a site.
 -/
 
 @[expose] public section
@@ -87,9 +58,7 @@ section
 variable {C : Type*} [Category C] [MonoidalCategory C]
   {D : Type*} [Category D] [MonoidalCategory D]
 
-/-- The image of a two-sided tensor inverse under a monoidal functor: `F X'` is a two-sided
-tensor inverse of `F X`, the isomorphisms being obtained from those of `X'` by the tensorator
-and the unit isomorphism of `F`. -/
+/-- The image under a monoidal functor of an inverse for the tensor product. -/
 noncomputable def HasInverse.map (F : C ⥤ D) [F.Monoidal] {X : C} (h : HasInverse X) :
     HasInverse (F.obj X) where
   inv := F.obj h.inv
@@ -131,10 +100,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 attribute [local instance] monoidalCategory braidedCategory
 
 /-- The tensor functor `N ↦ (L.val ⊗ N.val)^#` of `DCAG.SheafOfModules.Tensor.sheafTensor` is the
-left-tensoring functor `N ↦ L ⊗ N` of the monoidal structure on sheaves of modules. The sealed
-sheafification inside `DCAG.SheafOfModules.Tensor.sheafTensor` is first replaced by
-`DCAG.SheafOfModules.TensorSheafification.sheafify` through
-`DCAG.SheafOfModules.tensorLeftFunctorIsoTensorLeftSheafifyFunctor`. -/
+left-tensoring functor `N ↦ L ⊗ N` of the monoidal structure on sheaves of modules. -/
 noncomputable def tensorLeftFunctorIsoTensorLeft
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     (DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w}
@@ -150,7 +116,7 @@ noncomputable def tensorLeftFunctorIsoTensorLeft
       (SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))).mapIso
         (sheafifyValIso 𝒪 h𝒪 L)
 
-/-- Tensoring on the left by `L` is an equivalence exactly when the tensor functor
+/-- Tensoring on the left by `L` is an equivalence if and only if the tensor functor
 `N ↦ (L.val ⊗ N.val)^#` is. -/
 theorem isEquivalence_tensorLeft_iff
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
@@ -178,20 +144,20 @@ theorem isInvertible_of_monoidalIsInvertible
   Nonempty.elim h (isInvertible_of_hasInverse 𝒪 h𝒪)
 
 /-- An invertible sheaf of modules has a two-sided tensor inverse. -/
-noncomputable def hasInverse_of_isInvertible
+noncomputable def hasInverseOfIsInvertible
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪))
       [IsInvertible 𝒪 h𝒪 L] :
     MonoidalCategory.HasInverse L :=
   have : (MonoidalCategory.tensorLeft L).IsEquivalence :=
     (isEquivalence_tensorLeft_iff 𝒪 h𝒪 L).mpr inferInstance
-  MonoidalCategory.hasInverse_of_tensorLeft_isEquivalence
+  MonoidalCategory.hasInverseOfTensorLeftIsEquivalence
 
 /-- The two forms of invertibility of a sheaf of modules agree: having a two-sided tensor
 inverse is the same as tensoring by it being an equivalence. -/
 theorem isInvertible_iff_monoidalIsInvertible
     (L : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) :
     IsInvertible 𝒪 h𝒪 L ↔ MonoidalCategory.IsInvertible L :=
-  ⟨fun _ => ⟨hasInverse_of_isInvertible 𝒪 h𝒪 L⟩, isInvertible_of_monoidalIsInvertible 𝒪 h𝒪⟩
+  ⟨fun _ => ⟨hasInverseOfIsInvertible 𝒪 h𝒪 L⟩, isInvertible_of_monoidalIsInvertible 𝒪 h𝒪⟩
 
 section Flat
 

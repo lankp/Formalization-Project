@@ -2,79 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ModuleLimits/CanonicalAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+public import Preliminaries.MoreOnAlgebra.Projective.Invertible
+public import SchemeTheory.Divisors.ZeroSchemeData
 public import SchemeTheory.LimitsOfSchemes.AffineHom
-public import SchemeTheory.Varieties.PicardBaseChange.Sections
-public import SchemeTheory.LimitsOfSchemes.MorphismLimit
+public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.Relative
+public import SchemeTheory.LimitsOfSchemes.HomGlue
+public import SchemeTheory.PropertiesOfSchemes.AmpleWire.UnitStalk
+public import SchemeTheory.CohomologyOfSchemes.PullbackSections.Qcqs
+public import SchemeTheory.LimitsOfSchemes.ExtendScalarsCancel
 
 /-!
-# The canonical identification in the base change of sections over affine schemes
+# Iterated pullback and base change of sections over affine schemes
 
-For a morphism `f : Y ⟶ X` of affine schemes and a quasi-coherent `𝒪_X`-module `F`, the global
-sections of `f^*F` are the base change of the global sections of `F` along `f` on global
-sections, by `AlgebraicGeometry.affinePullbackSectionsBaseChangeIso`.  This file records the
-*coherence* of those identifications for a composite `q ≫ g = pi` of morphisms of affine
-schemes: through them, the canonical comparison
-`q^*(g^*F) ≅ pi^*F` of `AlgebraicGeometry.Scheme.Modules.pullbackComp` and
-`AlgebraicGeometry.Scheme.Modules.pullbackCongr` becomes the cancellation of the intermediate
-ring in an iterated base change, `DCAG.ModuleCat.cancelIsoApp`.
+For morphisms of affine schemes and a quasi-coherent module `F`, the global sections of `f^*F` are
+the base change of those of `F`. The canonical isomorphism `q^*(g^*F) ⟶ (q ≫ g)^*F` corresponds to
+the cancellation of the intermediate ring.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.bcTop`: the base-change comparison for the global
-  sections of a pullback along a morphism of affine schemes.
-* `DCAG.AlgebraicGeometry.ModuleLimits.canHom`: the canonical identification
-  `q^*(g^*F) ⟶ pi^*F` attached to an equation `q ≫ g = pi`, i.e. the morphism the conclusion of
-  [Stacks Project, Tag 01ZR] (2) is stated with.
-* `DCAG.AlgebraicGeometry.ModuleLimits.appTopHom`: a morphism of sheaves of modules read on
-  global sections, as a map of modules over the ring of global sections.
-* `DCAG.AlgebraicGeometry.ModuleLimits.xiTop`: the comparison of the global sections of an
-  iterated pullback with the iterated base change.
+* `DCAG.AlgebraicGeometry.ModuleLimits.bcTop`: the base change of global sections.
+* `DCAG.AlgebraicGeometry.ModuleLimits.canHom`: the canonical morphism `q^*(g^*F) ⟶ pi^*F` for
+  `q ≫ g = pi`.
+* `DCAG.AlgebraicGeometry.ModuleLimits.appTopHom`: a morphism of sheaves of modules on global
+  sections.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ModuleLimits.canHom_app_top_pullbackSection`: `canHom` carries the
-  twice-pulled-back section to the section pulled back along the composite.  This holds for
-  arbitrary schemes and is `AlgebraicGeometry.Scheme.Modules.pullbackSection_comp` followed by
-  `pullbackSection_congr`.
-* `DCAG.AlgebraicGeometry.ModuleLimits.bc_can_coherence`: **the coherence.** On global
-  sections over affine schemes, `canHom` is `DCAG.ModuleCat.cancelIsoApp`.
-* `DCAG.AlgebraicGeometry.ModuleLimits.xiTop_comp_canHom`: the same, stated through the
-  comparison `xiTop` of the sections of the iterated pullback with the iterated base change.
-
-## Implementation notes
-
-The coherence is proved by `ModuleCat.ExtendScalars.hom_ext`: two morphisms out of a base change
-`S ⊗_R M` agree as soon as they agree on the elements `1 ⊗ m`.  Each of the four isomorphisms
-involved has its value on such an element recorded —
-`AlgebraicGeometry.affinePullbackSectionsBaseChangeIso_one_tmul` for the three base changes and
-`DCAG.ModuleCat.cancelIsoApp_hom_one_tmul` for the cancellation — so the whole coherence
-reduces to `pullbackSection_comp` and `pullbackSection_congr` and no semilinearity or spanning
-argument is needed.  The cancellation isomorphism is moved to the source side of the equation
-first (`CategoryTheory.Iso.inv_comp_eq`) precisely so that the single application of
-`ExtendScalars.hom_ext` is over the base ring `Γ(X, ⊤)` rather than over the intermediate one.
-
-The inclusion `⊤ ≤ f ⁻¹ᵁ ⊤` is `DCAG.AlgebraicGeometry.SectionsBaseChange.le_preimage_top`
-and the identification of `f.appLE ⊤ ⊤ _` with `AlgebraicGeometry.Scheme.Hom.appTop` is
-`DCAG.AlgebraicGeometry.PicardBaseChange.appLE_top_top`.
-
-The ring maps are spelled `AlgebraicGeometry.Scheme.Hom.appTop` throughout, although
-`affinePullbackSectionsBaseChangeIso` presents them as `f.appLE ⊤ ⊤ _`: the two are *equal*
-(`DCAG.AlgebraicGeometry.PicardBaseChange.appLE_top_top`) but not definitionally so, and
-`appLE ⊤ ⊤ _` is the wrong spelling for the consumer, because the algebra structures that
-`DCAG.RingFilteredColimits.exists_descend_rTensor` takes as instance arguments are the ones
-induced by `appTop`.  Keeping both spellings in play makes the comparison of the two induced
-module structures exceed the recursion limit, so `bcTop` transports the comparison to the
-`appTop` spelling once, through `extendScalars_eqRec_hom_one_tmul`, which is stated at an
-abstract module so that the transport costs nothing.
-
-## References
-
-* [Stacks Project, Tag 01ZR](https://stacks.math.columbia.edu/tag/01ZR)
-* [Stacks Project, Tag 01I9](https://stacks.math.columbia.edu/tag/01I9)
+* `DCAG.AlgebraicGeometry.ModuleLimits.bc_can_coherence`: the comparison with the cancellation.
 -/
 
 @[expose] public section
@@ -88,13 +47,11 @@ universe u
 namespace DCAG.AlgebraicGeometry.ModuleLimits
 
 open DCAG.ModuleCat DCAG.AlgebraicGeometry.SectionsBaseChange
-open DCAG.AlgebraicGeometry.PicardBaseChange (appLE_top_top)
 
 /-! ### Global sections of a pullback as a base change -/
 
-/-- Transporting an isomorphism out of a base change along an equality of ring maps does not
-change its value on the elements `1 ⊗ₜ m`.  Stated at an abstract module so that it applies
-without unfolding anything concrete. -/
+/-- Transporting an isomorphism out of a base change along an equality of ring maps does not change
+its value on the elements `1 ⊗ₜ m`. -/
 theorem extendScalars_eqRec_hom_one_tmul {A B : Type u} [CommRing A] [CommRing B]
     {φ ψ : A →+* B} (h : φ = ψ) {P : ModuleCat.{u} A} {N : ModuleCat.{u} B}
     (e : (ModuleCat.extendScalars φ).obj P ≅ N) (m : P) :
@@ -108,7 +65,8 @@ noncomputable def bcTop {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : Y ⟶ 
     (ModuleCat.extendScalars (Scheme.Hom.appTop f).hom).obj
         (ModuleCat.of Γ(X, ⊤) ↑Γ(F, ⊤)) ≅
       ModuleCat.of Γ(Y, ⊤) ↑Γ((Scheme.Modules.pullback f).obj F, ⊤) :=
-  (congrArg CommRingCat.Hom.hom (appLE_top_top f)) ▸
+  (congrArg CommRingCat.Hom.hom (show f.appLE ⊤ ⊤ (le_preimage_top f ⊤) = f.appTop from
+    Scheme.Hom.appLE_eq_app f)) ▸
     affinePullbackSectionsBaseChangeIso f F (isAffineOpen_top X) (isAffineOpen_top Y)
       (le_preimage_top f ⊤)
 
@@ -117,7 +75,8 @@ theorem bcTop_hom_one_tmul {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y] (f : Y �
     (F : X.Modules) [F.IsQuasicoherent] (a : Γ(F, ⊤)) :
     (bcTop f F).hom ((1 : Γ(Y, ⊤)) ⊗ₜ[Γ(X,⊤), (Scheme.Hom.appTop f).hom] a) =
       Scheme.Modules.pullbackSection f F ⊤ ⊤ (le_preimage_top f ⊤) a := by
-  have h1 := extendScalars_eqRec_hom_one_tmul (congrArg CommRingCat.Hom.hom (appLE_top_top f))
+  have h1 := extendScalars_eqRec_hom_one_tmul (congrArg CommRingCat.Hom.hom
+      (show f.appLE ⊤ ⊤ (le_preimage_top f ⊤) = f.appTop from Scheme.Hom.appLE_eq_app f))
     (affinePullbackSectionsBaseChangeIso f F (isAffineOpen_top X) (isAffineOpen_top Y)
       (le_preimage_top f ⊤)) a
   have h2 := affinePullbackSectionsBaseChangeIso_one_tmul f F (isAffineOpen_top X)
@@ -133,22 +92,18 @@ theorem cancelIsoApp_inv_one_tmul {A B R : Type u} [CommRing A] [CommRing B] [Co
     (cancelIsoApp a b p hp P).inv ((1 : R) ⊗ₜ[A,p] m) = (1 : R) ⊗ₜ[B,b] y := by
   let _ : Algebra A B := a.toAlgebra
   let _ : Algebra A R := p.toAlgebra
-  let fAlg : B →ₐ[A] R := { b with commutes' := fun r => (hp r).symm }
+  let fAlg : B →ₐ[A] R := { b with commutes' := fun r ↦ (hp r).symm }
   have hhom : (cancelIsoApp a b p hp P).hom ((1 : R) ⊗ₜ[B,b] y) = (1 : R) ⊗ₜ[A,p] m := by
-    refine (cancelIsoApp_hom_one_tmul a b p hp P fAlg (fun _ => rfl) y).trans ?_
+    refine (cancelIsoApp_hom_one_tmul a b p hp P fAlg (fun _ ↦ rfl) y).trans ?_
     rw [hy]
     change fAlg (1 : B) ⊗ₜ[A,p] m = _
     rw [map_one]
   have hinv : ∀ z, (cancelIsoApp a b p hp P).inv ((cancelIsoApp a b p hp P).hom z) = z :=
-    fun z => congrArg (fun k => (ConcreteCategory.hom k) z)
+    fun z ↦ congrArg (fun k ↦ (ConcreteCategory.hom k) z)
       (cancelIsoApp a b p hp P).hom_inv_id
   exact (congrArg (ConcreteCategory.hom (cancelIsoApp a b p hp P).inv) hhom).symm.trans (hinv _)
 
-/-- `cancelIsoApp_inv_one_tmul` with both elements presented as variables together with
-equations.  Only in this form can it be used by `rw`: the two sides of each equation are
-definitionally but not syntactically of the type the surrounding application expects, so a
-rewrite that inserts the explicit tensor into an application produces a term `rw` cannot
-typecheck. -/
+/-- `cancelIsoApp_inv_one_tmul` for elements equal to the ones there. -/
 theorem cancelIsoApp_inv_eq {A B R : Type u} [CommRing A] [CommRing B] [CommRing R]
     (a : A →+* B) (b : B →+* R) (p : A →+* R) (hp : ∀ x, p x = b (a x)) (P : ModuleCat.{u} A)
     (m : P) (x : (ModuleCat.extendScalars p).obj P) (hx : x = (1 : R) ⊗ₜ[A,p] m)
@@ -159,7 +114,7 @@ theorem cancelIsoApp_inv_eq {A B R : Type u} [CommRing A] [CommRing B] [CommRing
   subst hx; subst hw
   exact cancelIsoApp_inv_one_tmul a b p hp P m y hy
 
-/-- `ModuleCat.ExtendScalars.map_tmul` with both elements presented as variables. -/
+/-- `ModuleCat.ExtendScalars.map_tmul` for elements equal to the ones there. -/
 theorem extendScalars_map_eq {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     {M N : ModuleCat.{u} A} (h : M ⟶ N) (m : M)
     (x : (ModuleCat.extendScalars f).obj M) (hx : x = (1 : B) ⊗ₜ[A,f] m)
@@ -168,11 +123,7 @@ theorem extendScalars_map_eq {A B : Type u} [CommRing A] [CommRing B] (f : A →
   subst hx; subst hy
   exact ModuleCat.ExtendScalars.map_tmul f h 1 m
 
-/-- An isomorphism out of a base change, applied to an element presented as a variable together
-with an equation.  Stated for an abstract module, because the equation
-`x = 1 ⊗ₜ m` cannot be elaborated at a concrete module of sections — the comparison of the
-variable's type with the type of the explicit tensor unfolds `ModuleCat.extendScalars` on a
-concrete argument and exceeds the recursion limit. -/
+/-- An isomorphism out of a base change sends equal elements to equal elements. -/
 theorem extendScalars_iso_hom_eq {A B : Type u} [CommRing A] [CommRing B] {f : A →+* B}
     {P : ModuleCat.{u} A} {N : ModuleCat.{u} B} (e : (ModuleCat.extendScalars f).obj P ≅ N)
     {m : P} {t : N} (ht : e.hom ((1 : B) ⊗ₜ[A,f] m) = t)
@@ -180,27 +131,24 @@ theorem extendScalars_iso_hom_eq {A B : Type u} [CommRing A] [CommRing B] {f : A
     e.hom x = t :=
   (congrArg (ConcreteCategory.hom e.hom) hx).trans ht
 
-/-- `ModuleCat.ExtendScalars.hom_ext` with the element `1 ⊗ₜ m` presented as a variable
-together with an equation.  That is what makes it usable: the spelling of `1 ⊗ₜ m` produced by
-Mathlib's statement is only definitionally the spelling a caller writes, so `rw` cannot abstract
-over it; introducing it as a variable and substituting the caller's spelling repairs that. -/
+/-- `ModuleCat.ExtendScalars.hom_ext` for elements equal to `1 ⊗ₜ m`. -/
 theorem extendScalars_hom_ext' {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
     {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
     {α β : (ModuleCat.extendScalars f).obj M ⟶ N}
     (h : ∀ (m : M) (x : (ModuleCat.extendScalars f).obj M),
       x = (1 : B) ⊗ₜ[A,f] m → α x = β x) : α = β :=
-  ModuleCat.ExtendScalars.hom_ext (fun m => h m _ rfl)
+  ModuleCat.ExtendScalars.hom_ext (fun m ↦ h m _ rfl)
 
-/-! ### A morphism read on global sections -/
+/-! ### Morphisms on global sections -/
 
-/-- A morphism of sheaves of modules read on global sections, as a map of modules over the ring
-of global sections. -/
+/-- A morphism of sheaves of modules on global sections, as a map of modules over the ring of global
+sections. -/
 noncomputable def appTopHom {Y : Scheme.{u}} {A B : Y.Modules} (χ : A ⟶ B) :
     ModuleCat.of Γ(Y, ⊤) ↑Γ(A, ⊤) ⟶ ModuleCat.of Γ(Y, ⊤) ↑Γ(B, ⊤) :=
   ModuleCat.ofHom
-    { toFun := fun a => χ.app ⊤ a
-      map_add' := fun a b => map_add (ConcreteCategory.hom (χ.app ⊤)) a b
-      map_smul' := fun r a => Scheme.Modules.Hom.app_smul χ r a }
+    { toFun := fun a ↦ χ.app ⊤ a
+      map_add' := fun a b ↦ map_add (ConcreteCategory.hom (χ.app ⊤)) a b
+      map_smul' := fun r a ↦ Scheme.Modules.Hom.app_smul χ r a }
 
 /-- `appTopHom χ` sends a global section `a` to `χ.app ⊤ a`. -/
 @[simp] theorem appTopHom_apply {Y : Scheme.{u}} {A B : Y.Modules} (χ : A ⟶ B) (a : Γ(A, ⊤)) :
@@ -217,9 +165,7 @@ section Can
 variable {W Z X : Scheme.{u}} (q : W ⟶ Z) (g : Z ⟶ X) (pi : W ⟶ X) (hpi : q ≫ g = pi)
   (F : X.Modules)
 
-/-- The canonical identification of the iterated pullback with the pullback of the composite:
-`AlgebraicGeometry.Scheme.Modules.pullbackComp` followed by `pullbackCongr`.  This is the
-morphism the conclusion of [Stacks Project, Tag 01ZR] (2) is stated with. -/
+/-- The canonical morphism from the iterated pullback to the pullback of the composite. -/
 noncomputable def canHom :
     (Scheme.Modules.pullback q).obj ((Scheme.Modules.pullback g).obj F) ⟶
       (Scheme.Modules.pullback pi).obj F :=
@@ -240,8 +186,8 @@ theorem canHom_naturality {M M' : X.Modules} (ψ : M ⟶ M') :
   rw [← Category.assoc, h1, (Scheme.Modules.pullbackComp q g).hom.naturality ψ,
     Category.assoc, (Scheme.Modules.pullbackCongr hpi).hom.naturality ψ, Category.assoc]
 
-/-- The canonical identification carries the section pulled back twice to the section pulled
-back along the composite. -/
+/-- The canonical morphism carries the section pulled back twice to the section pulled back along
+the composite. -/
 theorem canHom_app_top_pullbackSection (a : Γ(F, ⊤)) :
     (canHom q g pi hpi F).app ⊤
         (Scheme.Modules.pullbackSection q ((Scheme.Modules.pullback g).obj F) ⊤ ⊤
@@ -258,7 +204,7 @@ theorem canHom_app_top_pullbackSection (a : Γ(F, ⊤)) :
 
 end Can
 
-/-! ### The coherence -/
+/-! ### The canonical isomorphism on global sections -/
 
 section Coh
 
@@ -276,12 +222,12 @@ theorem hp_triangle : ∀ x : Γ(X, ⊤),
       = (Scheme.Hom.appTop q).hom ((Scheme.Hom.appTop g).hom x) := by
   intro x
   rw [← hpi, Scheme.Hom.comp_appTop]
-  rfl
+  simp
 
 include hpi in
-/-- **The coherence.** On global sections over affine schemes, the canonical identification of
-the iterated pullback with the pullback of the composite is the cancellation of the intermediate
-ring in the iterated base change. -/
+/-- On global sections over affine schemes, the canonical morphism from the iterated pullback to the
+pullback of the composite is the cancellation of the intermediate ring in the iterated base
+change. -/
 theorem bc_can_coherence :
     (ModuleCat.extendScalars (Scheme.Hom.appTop q).hom).map (bcTop g F).hom ≫
         (bcTop q ((Scheme.Modules.pullback g).obj F)).hom ≫
@@ -295,7 +241,7 @@ theorem bc_can_coherence :
   set hp := hp_triangle q g pi hpi with hhp
   set P := ModuleCat.of Γ(X, ⊤) ↑Γ(F, ⊤) with hP
   rw [← Iso.inv_comp_eq]
-  refine extendScalars_hom_ext' _ (fun m x hx => ?_)
+  refine extendScalars_hom_ext' _ (fun m x hx ↦ ?_)
   obtain ⟨y, hy⟩ : ∃ y : (ModuleCat.extendScalars a).obj P,
       y = (1 : Γ(Z, ⊤)) ⊗ₜ[Γ(X,⊤), a] m := ⟨_, rfl⟩
   obtain ⟨w, hw⟩ : ∃ w : (ModuleCat.extendScalars b).obj ((ModuleCat.extendScalars a).obj P),
@@ -311,7 +257,6 @@ theorem bc_can_coherence :
     extendScalars_iso_hom_eq (bcTop g F) (bcTop_hom_one_tmul g F m) hy,
     extendScalars_iso_hom_eq (bcTop pi F) (bcTop_hom_one_tmul pi F m) hx]
   exact canHom_app_top_pullbackSection q g pi hpi F m
-
 
 /-- The comparison of the sections of the iterated pullback with the iterated base change. -/
 noncomputable def xiTop :
@@ -330,8 +275,8 @@ theorem xiTop_hom : (xiTop q g F).hom =
       (bcTop q ((Scheme.Modules.pullback g).obj F)).hom := rfl
 
 include hpi in
-/-- On global sections, `xiTop q g F` followed by `canHom q g pi hpi F` is the cancellation of
-the intermediate ring followed by `bcTop pi F`. -/
+/-- On global sections, `xiTop q g F` followed by `canHom q g pi hpi F` is the cancellation of the
+intermediate ring followed by `bcTop pi F`. -/
 theorem xiTop_comp_canHom :
     (xiTop q g F).hom ≫ appTopHom (canHom q g pi hpi F)
       = (cancelIsoApp (Scheme.Hom.appTop g).hom (Scheme.Hom.appTop q).hom
@@ -343,5 +288,3 @@ theorem xiTop_comp_canHom :
 end Coh
 
 end DCAG.AlgebraicGeometry.ModuleLimits
-
-end

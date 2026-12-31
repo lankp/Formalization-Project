@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/FiniteLocallyFree/RankFpqcDescent.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -16,56 +16,25 @@ public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.BaseChange
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.Field
 import Preliminaries.Tags.EgaSgaAttribute
 /-!
-# Finite local freeness of a given rank satisfies fpqc descent
+# Descent of finite locally free morphisms of a given rank
 
-Being finite locally free of rank `d` descends along a surjective flat quasi-compact morphism: if
-the base change of `g` along such a morphism is finite locally free of rank `d`, then so is `g`.
-This is the one input, besides Zariski locality on the target and stability under base change, that
-the criterion `DCAG.Descent.isLocalAtTarget_fpqcPrecoverage` needs.
+## Main definitions
+
+* `RingHom.FiniteLocallyFreeOfRank`: a ring homomorphism whose target is finite locally free of rank
+  `d` over its source.
 
 ## Main results
 
-* `Module.IsFiniteLocallyFreeOfRank.of_baseChange`: being finite locally free of rank `d` descends
-  along a faithfully flat base change.
-* `RingHom.FiniteLocallyFreeOfRank`: the property of a ring homomorphism that its target is a
-  finite locally free module of rank `d` over its source.
-* `RingHom.FiniteLocallyFreeOfRank.codescendsAlong_faithfullyFlat`: the ring-homomorphism form of
-  the module descent.
-* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_descendsAlong_surjective_inf_flat_inf_quasiCompact`:
-  being finite locally free of rank `d` satisfies fpqc descent.
-
-## Implementation notes
-
-The module-level descent runs through the Fitting ideals rather than through a trivialising cover,
-because no cover has to be transported that way. By Tag 07ZD a finite module `M` is finite locally
-free of rank `d` exactly when its `(d-1)`st Fitting ideal vanishes and its `d`th Fitting ideal is
-the unit ideal (`finiteLocallyFreeOfRank_fittingIdeal_tfae`), and by Tag 07ZA the Fitting ideals of
-a base change are the extensions of the Fitting ideals
-(`fittingIdeal_basic_properties`). A faithfully flat extension reflects both the zero ideal — its
-structure map is injective — and the unit ideal, by
-`IsBaseChange.map_smul_top_ne_top_iff_of_faithfullyFlat`. Finiteness of `M` itself is recovered
-from finiteness of the base change by `Module.Finite.of_finite_tensorProduct_of_faithfullyFlat`.
-
-The passage from modules to schemes is Mathlib's
-`AlgebraicGeometry.IsZariskiLocalAtTarget.descendsAlong_inf_quasiCompact`, which reduces the claim
-to a surjective flat morphism of affine schemes and an arbitrary target `Y`, together with
-`AlgebraicGeometry.of_pullback_fst_Spec_of_codescendsAlong`, which performs the identification of
-the global sections of a fibre product of affine schemes with a tensor product. The target `Y` is
-affine because the base change of `g` is affine and affineness descends (Tag 02L5), so `Y` may be
-replaced by the spectrum of its global functions.
-
-The stability and locality facts about surjective flat morphisms that the descent argument needs
-are the shared re-packagings in `SchemeTheory.Descent.FpqcPlumbing`; they are
-stated there because instance synthesis cannot solve for the ring-homomorphism parameter of
-`AlgebraicGeometry.HasRingHomProperty`, nor match a morphism property appearing as a factor of an
-infimum, without reducibility settings that this development does not use.
+* `Module.IsFiniteLocallyFreeOfRank.of_baseChange`: a module is finite locally free of rank `d` if
+  its base change to a faithfully flat algebra is.
+* `DCAG.Morphisms.isFiniteLocallyFreeOfRank_descendsAlong_surjective_inf_flat_inf_quasiCompact`: a
+  morphism is finite locally free of rank `d` if its base change under a surjective, flat and
+  quasi-compact morphism is.
 
 ## References
 
-* [Stacks Project, Tag 02KP](https://stacks.math.columbia.edu/tag/02KP)
 * [Stacks Project, Tag 02L5](https://stacks.math.columbia.edu/tag/02L5)
-* [Stacks Project, Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA)
-* [Stacks Project, Tag 07ZD](https://stacks.math.columbia.edu/tag/07ZD)
+* [Stacks Project, Tag 02VO](https://stacks.math.columbia.edu/tag/02VO)
 -/
 
 @[expose] public section
@@ -76,26 +45,8 @@ universe u v w
 
 /-! ### Faithfully flat descent for modules -/
 
-/-- A faithfully flat extension reflects the zero ideal: its structure map is injective, so an
-ideal whose extension vanishes vanishes. -/
-private lemma eq_bot_of_map_eq_bot {R : Type u} [CommRing R] (S : Type w) [CommRing S]
-    [Algebra R S] [Module.FaithfullyFlat R S] {I : Ideal R}
-    (h : Ideal.map (algebraMap R S) I = ⊥) : I = ⊥ :=
-  (Ideal.map_eq_bot_iff_of_injective (FaithfulSMul.algebraMap_injective R S)).mp h
-
-/-- A faithfully flat extension reflects the unit ideal. -/
-private lemma eq_top_of_map_eq_top {R : Type u} [CommRing R] (S : Type w) [CommRing S]
-    [Algebra R S] [Module.FaithfullyFlat R S] {I : Ideal R}
-    (h : Ideal.map (algebraMap R S) I = ⊤) : I = ⊤ := by
-  have key := IsBaseChange.map_smul_top_ne_top_iff_of_faithfullyFlat R R
-    (IsBaseChange.linearMap R S) I
-  simp only [Ideal.smul_top_eq_map, Algebra.algebraMap_self, Ideal.map_id,
-    Submodule.restrictScalars_self, ne_eq, not_iff_not] at key
-  exact key.mp h
-
-/-- Being finite locally free of rank `d` descends along a faithfully flat base change: if
-`S ⊗[R] M` is a finite locally free `S`-module of rank `d` and `S` is a faithfully flat
-`R`-algebra, then `M` is a finite locally free `R`-module of rank `d`. -/
+/-- Let `S` be a faithfully flat `R`-algebra. An `R`-module `M` is finite locally free of rank `d`
+if `S ⊗ M` is a finite locally free `S`-module of rank `d`. -/
 @[ega "IV 2.5.2" "(iv), special case",
   sga "1 VIII 1.11" "special case",
   sga "4½ Arcata 1.4.2" "more general"]
@@ -106,37 +57,41 @@ theorem Module.IsFiniteLocallyFreeOfRank.of_baseChange {R : Type u} [CommRing R]
     Module.IsFiniteLocallyFreeOfRank R M d := by
   have hfinS : Module.Finite S (TensorProduct R S M) := h.finite
   have hfin : Module.Finite R M := Module.Finite.of_finite_tensorProduct_of_faithfullyFlat S
-  obtain ⟨hprev, htop⟩ := (finiteLocallyFreeOfRank_fittingIdeal_tfae
+  obtain ⟨hprev, htop⟩ := (Module.finiteLocallyFreeOfRank_fittingIdeal_tfae
     (R := S) (M := TensorProduct R S M) d).out 1 2 |>.mp h
-  have hbc (k : ℕ) : fittingIdeal (R := S) (M := TensorProduct R S M) (k : ℤ) =
-      Ideal.map (algebraMap R S) (fittingIdeal (R := R) (M := M) (k : ℤ)) :=
-    (fittingIdeal_basic_properties.{u, v, v, w} (R := R) (M := M)).2.2.1 S k
-  refine ((finiteLocallyFreeOfRank_fittingIdeal_tfae (R := R) (M := M) d).out 2 1).mp
-    (And.intro ?_ (eq_top_of_map_eq_top S (by rwa [hbc d] at htop)))
+  have hbc (k : ℕ) : Module.fittingIdeal (R := S) (M := TensorProduct R S M) (k : ℤ) =
+      Ideal.map (algebraMap R S) (Module.fittingIdeal (R := R) (M := M) (k : ℤ)) :=
+    (Module.fittingIdeal_basic_properties.{u, v, v, w} (R := R) (M := M)).2.2.1 S k
+  refine ((Module.finiteLocallyFreeOfRank_fittingIdeal_tfae (R := R) (M := M) d).out 2 1).mp
+    (And.intro ?_ (by
+      rw [← Ideal.comap_map_eq_self_of_faithfullyFlat (B := S) (Module.fittingIdeal _), ← hbc d,
+        htop, Ideal.comap_top]))
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · simp [fittingIdeal]
-  · have hindex : (d : ℤ) - 1 = ((d - 1 : ℕ) : ℤ) := by omega
+  · simp [Module.fittingIdeal]
+  · have hindex : (d : ℤ) - 1 = ((d - 1 : ℕ) : ℤ) := by lia
     rw [hindex] at hprev ⊢
-    exact eq_bot_of_map_eq_bot S (by rwa [hbc (d - 1)] at hprev)
+    exact (Ideal.map_eq_bot_iff_of_injective (FaithfulSMul.algebraMap_injective R S)).mp
+      ((hbc (d - 1)).symm.trans hprev)
 
 /-! ### The ring-homomorphism property -/
 
-/-- A ring homomorphism `φ : R →+* S` is *finite locally free of rank `d`* if `S` is a finite
-locally free module of rank `d` over `R` for the algebra structure given by `φ`. -/
+/-- A ring homomorphism is *finite locally free of rank `d`* if its target is a finite locally free
+module of rank `d` over its source. -/
 def RingHom.FiniteLocallyFreeOfRank (d : ℕ) {R S : Type u} [CommRing R] [CommRing S]
     (φ : R →+* S) : Prop :=
   letI : Algebra R S := φ.toAlgebra
   Module.IsFiniteLocallyFreeOfRank R S d
 
-/-- For the structure map of an algebra, being finite locally free of rank `d` as a ring
-homomorphism is being finite locally free of rank `d` as a module. -/
+/-- The structure map of an `R`-algebra `S` is finite locally free of rank `d` if and only if `S` is
+a finite locally free `R`-module of rank `d`. -/
 theorem RingHom.finiteLocallyFreeOfRank_algebraMap_iff (d : ℕ) {R S : Type u} [CommRing R]
     [CommRing S] [Algebra R S] :
     RingHom.FiniteLocallyFreeOfRank d (algebraMap R S) ↔
       Module.IsFiniteLocallyFreeOfRank R S d := by
   rw [RingHom.FiniteLocallyFreeOfRank, toAlgebra_algebraMap]
 
-/-- Being finite locally free of rank `d` codescends along faithfully flat ring homomorphisms. -/
+/-- A ring homomorphism is finite locally free of rank `d` if its base change under a faithfully
+flat homomorphism is. -/
 theorem RingHom.FiniteLocallyFreeOfRank.codescendsAlong_faithfullyFlat (d : ℕ) :
     RingHom.CodescendsAlong (RingHom.FiniteLocallyFreeOfRank.{u} d) RingHom.FaithfullyFlat := by
   intro R S R' S' _ _ _ _ _ _ _ _ _ _ _ _ hff hP
@@ -151,7 +106,7 @@ namespace DCAG.Morphisms
 
 /-! ### Descent for morphisms of schemes -/
 
-/-- A surjective flat morphism of affine schemes has faithfully flat global sections. -/
+/-- The ring map of a surjective flat morphism of affine schemes is faithfully flat. -/
 private lemma faithfullyFlat_of_surjective_inf_flat {A B : CommRingCat.{u}} {ψ : A ⟶ B}
     (h : (@Surjective ⊓ @Flat : MorphismProperty Scheme.{u}) (Spec.map ψ)) :
     RingHom.FaithfullyFlat ψ.hom := by
@@ -161,8 +116,8 @@ private lemma faithfullyFlat_of_surjective_inf_flat {A B : CommRingCat.{u}} {ψ 
   refine ⟨?_, (Spec.map ψ).surjective⟩
   rwa [HasRingHomProperty.Spec_iff (P := @Flat)] at hfl
 
-/-- A morphism of affine schemes is finite locally free of rank `d` exactly when the ring
-homomorphism inducing it is. -/
+/-- A morphism `Spec S ⟶ Spec R` is finite locally free of rank `d` if and only if the ring map is.
+-/
 private lemma isFiniteLocallyFreeOfRank_SpecMap_iff {R S : CommRingCat.{u}} (φ : R ⟶ S) (d : ℕ) :
     IsFiniteLocallyFreeOfRank (Spec.map φ) d ↔ RingHom.FiniteLocallyFreeOfRank d φ.hom := by
   let algG : Algebra ↑R ↑Γ(Spec S, ⊤) :=
@@ -177,8 +132,8 @@ private lemma isFiniteLocallyFreeOfRank_SpecMap_iff {R S : CommRingCat.{u}} (φ 
     sheafOfModules_isFiniteLocallyFreeOfRank_iff_module (Spec.map φ) d]
   exact ⟨.of_linearEquiv e.toLinearEquiv, .of_linearEquiv e.symm.toLinearEquiv⟩
 
-/-- The descent step over an affine base: if the base change of `g : Y ⟶ Spec R` along a
-surjective flat morphism `Spec S ⟶ Spec R` is finite locally free of rank `d`, then so is `g`. -/
+/-- A morphism `Y ⟶ Spec R` is finite locally free of rank `d` if its base change under a surjective
+flat morphism `Spec S ⟶ Spec R` is. -/
 @[sga "1 VIII 5.7" "special case"]
 private lemma isFiniteLocallyFreeOfRank_of_pullback_fst (d : ℕ) {R S : CommRingCat.{u}}
     {Y : Scheme.{u}} (φ : R ⟶ S) (g : Y ⟶ Spec R)
@@ -204,8 +159,8 @@ private lemma isFiniteLocallyFreeOfRank_of_pullback_fst (d : ℕ) {R S : CommRin
     (fun h ↦ faithfullyFlat_of_surjective_inf_flat h)
     (fun {_ _ ψ} ↦ isFiniteLocallyFreeOfRank_SpecMap_iff ψ d) hφ hf
 
-/-- Being finite locally free of rank `d` satisfies fpqc descent: if the base change of `g` along
-a surjective flat quasi-compact morphism is finite locally free of rank `d`, then so is `g`. -/
+/-- A morphism is finite locally free of rank `d` if its base change under a surjective, flat and
+quasi-compact morphism is. -/
 @[sga "1 VIII 5.7" "special case"]
 instance isFiniteLocallyFreeOfRank_descendsAlong_surjective_inf_flat_inf_quasiCompact (d : ℕ) :
     MorphismProperty.DescendsAlong (IsFiniteLocallyFreeOfRank.property.{u} d)

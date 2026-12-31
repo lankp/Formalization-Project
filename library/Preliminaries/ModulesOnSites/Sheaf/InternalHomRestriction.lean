@@ -2,67 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/InternalHomRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PushforwardContinuous
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.RingedSite
 
 /-!
-# Internal Hom commutes with restriction to a localized site
+# Internal Hom commutes with restriction to a slice
 
-Let `(C, O)` be a ringed site, let `U` be an object of `C` and let `F`, `G` be sheaves of
-`O`-modules. Restricting the internal Hom sheaf `Hom_O(F, G)` of Stacks 03EM to the localized
-site `C/U` gives the internal Hom of the restrictions,
-
-`Hom_O(F, G)|_U ≅ Hom_{O|_U}(F|_U, G|_U)`.
-
-The proof is the one of the source. Both sides have the same sections over an object `V ⟶ U`
-of `C/U`: on the left they are the morphisms `F|_V ⟶ G|_V` on `C/V`, and on the right the
-morphisms `(F|_U)|_V ⟶ (G|_U)|_V` on the iterated slice `(C/U)/V`. The iterated-slice
-equivalence `(C/U)/V ≌ C/V` carries one to the other, and the comparison it induces is already
-a map of presheaves of modules, so it suffices to see that it is bijective on each such set of
-sections.
+Let `U` be an object of a ringed site and let `F` and `G` be sheaves of modules.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.InternalHom.sliceModulesEquiv`: the equivalence between sheaves of
-  modules on `C/V` and on the iterated slice `(C/U)/V`, induced by the iterated-slice
-  equivalence of sites.
-* `DCAG.SheafOfModules.InternalHom.internalHomOverSection` and
-  `internalHomOverSectionEquiv`: the comparison on sections over `V ⟶ U`, and the proof that
-  it is a bijection.
-* `DCAG.SheafOfModules.InternalHom.internalHomOverIsoHom`: the comparison, as a morphism of
-  presheaves of modules on `C/U`.
-
-## Main results
-
-* `DCAG.SheafOfModules.InternalHom.internalHomOverIso`: the isomorphism
-  `Hom_O(F, G)|_U ≅ Hom_{O|_U}(F|_U, G|_U)`.
-* `DCAG.SheafOfModules.InternalHom.internalHomOverIso_hom_app`: on sections it is
-  restriction of a local morphism along the iterated-slice functor. This pins the isomorphism
-  down, rather than merely asserting that some isomorphism exists.
-
-## Implementation notes
-
-The internal Hom is Tag 03EM's presheaf `internalHom`, whose underlying presheaf that tag
-shows to be a sheaf; an isomorphism of these presheaves of modules is therefore also the
-asserted isomorphism of sheaves of modules. Restriction is Tag 03EM's `restrFun`, which on
-sheaves of modules is `SheafOfModules.over`.
-
-The equivalence of sheaves of modules along the iterated-slice equivalence of sites is built
-from `SheafOfModules.pushforwardPushforwardEquivalence`, whose two structure maps are
-identities here: the localized ring sheaf on `(C/U)/V` and the one on `C/V` have the same
-underlying presheaf, both being `O` reindexed along the composite to `C`.
-
-Everything here is stated at a module universe `m` independent of the universes of the ringed
-site.  That matters for consumers on a site whose objects are larger than its coefficient
-rings — the small étale site of an algebraic space over `Scheme.{u}` has its objects in
-`Type (u + 1)` and its structure sheaf in `CommRingCat.{u}` — because there the internal Hom of
-two modules in module universe `m` lands in `max (u + 1) m` rather than in `m`, so a statement
-binding the module universe to that of the coefficient rings cannot be iterated.
+* `DCAG.SheafOfModules.InternalHom.internalHomOverIso`: the isomorphism `Hom(F, G)|_U ≅ Hom(F|_U,
+  G|_U)`.
 
 ## References
 
@@ -129,7 +85,7 @@ noncomputable def internalHomOverSectionEquiv
     ((e.fullyFaithfulFunctor.homEquiv (X := A) (Y := B)).trans
       (hA'.homEquiv (X := A') (Y := B')))
 
-/-- The comparison of Stacks 0E8H as a morphism of presheaves of modules on `C/U`. -/
+/-- The morphism of presheaves of modules `Hom(F, G)|_U ⟶ Hom(F|_U, G|_U)`. -/
 noncomputable def internalHomOverIsoHom
     (X : RingedSite.{u, v, w}) (U : X.C)
     (F G : _root_.SheafOfModules.{m} (DCAG.SheafOfModules.Tensor.ringSheaf X.O)) :
@@ -141,18 +97,15 @@ noncomputable def internalHomOverIsoHom
     letI : Module ((ORestr X.O.obj U).obj V)
         (((restrFun X.O.obj U).obj (internalHom X.O.obj F.val G.val)).obj V) :=
       (((restrFun X.O.obj U).obj (internalHom X.O.obj F.val G.val)).obj V).isModule
-    letI : Module ((ORestr X.O.obj U).obj V)
-        ((internalHom (X.O.over U).obj
+    letI : Module ((ORestr X.O.obj U).obj V) ((internalHom (X.O.over U).obj
           ((restrFun X.O.obj U).obj F.val)
           ((restrFun X.O.obj U).obj G.val)).obj V) :=
-      ((internalHom (X.O.over U).obj
-        ((restrFun X.O.obj U).obj F.val)
+      ((internalHom (X.O.over U).obj ((restrFun X.O.obj U).obj F.val)
         ((restrFun X.O.obj U).obj G.val)).obj V).isModule
     letI : AddCommGroup
         (((restrFun X.O.obj U).obj (internalHom X.O.obj F.val G.val)).obj V) :=
       (((restrFun X.O.obj U).obj (internalHom X.O.obj F.val G.val)).obj V).isAddCommGroup
-    letI : AddCommGroup
-        ((internalHom (X.O.over U).obj
+    letI : AddCommGroup ((internalHom (X.O.over U).obj
           ((restrFun X.O.obj U).obj F.val)
           ((restrFun X.O.obj U).obj G.val)).obj V) :=
       ((internalHom (X.O.over U).obj
@@ -171,7 +124,7 @@ noncomputable def internalHomOverIsoHom
     apply PresheafOfModules.hom_ext; intro W
     apply ModuleCat.hom_ext; apply LinearMap.ext; intro x; rfl
 
-/-- **Stacks 0E8H.** Internal Hom commutes with restriction to the localized site over `U`. -/
+/-- Internal Hom commutes with restriction to a slice: `Hom(F, G)|_U ≅ Hom(F|_U, G|_U)`. -/
 @[stacks 0E8H]
 noncomputable def internalHomOverIso
     (X : RingedSite.{u, v, w}) (U : X.C)
@@ -203,8 +156,8 @@ noncomputable def internalHomOverIso
     intro V Z f
     simpa [app] using (internalHomOverIsoHom X U F G).naturality f)
 
-/-- At `V ⟶ U`, the isomorphism of Stacks 0E8H restricts a local morphism along the
-iterated-slice functor `(C/U)/V ⥤ C/V`. -/
+/-- Over `V ⟶ U`, the isomorphism `internalHomOverIso` restricts a morphism along the functor
+`(C/U)/V ⥤ C/V`. -/
 @[stacks 0E8H "canonical component on sections"]
 theorem internalHomOverIso_hom_app
     (X : RingedSite.{u, v, w}) (U : X.C)

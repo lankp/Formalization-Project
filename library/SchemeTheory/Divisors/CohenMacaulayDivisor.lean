@@ -6,7 +6,7 @@ Authors: Pat Lank
 module
 
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import SchemeTheory.ConstructionsOfSchemes.F6Rank89.IdealSheafStalk
+public import SchemeTheory.ConstructionsOfSchemes.IdealSheafStalk
 public import SchemeTheory.Divisors.EffectiveCartier.StalkwiseRegular
 import SchemeTheory.Divisors.CartierAffineLocal.Basic
 public import SchemeTheory.MoreOnMorphisms.LocalRing

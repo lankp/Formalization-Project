@@ -2,92 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SymmetricAlgebraSheafAffineSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Presheaf.CartesianSymmetricPower
-public import Preliminaries.ModulesOnSites.Constructions.DirectSumQuasiCompactSections
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FreeModuleSections
-public import Preliminaries.CommutativeAlgebra.SymmetricAlgebra.FinitePresentation
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.AffineEtaleCartesianModules
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleDenseSubsite
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartDiagramBaseChangeComparison
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Flat
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRingedToposHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleChartCorrespondence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartCorrespondence
-public import Mathlib.AlgebraicGeometry.Restrict
-public import Mathlib.RingTheory.Localization.FractionRing
-public import Mathlib.Topology.Sheaves.CommRingCat
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.Divisors.AssociatedPoints.AffineComparison
-public import SchemeTheory.Divisors.AssociatedPoints.Quasicoherent
-public import SchemeTheory.Divisors.Flatness.WeaklyAssociated
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
-public import Mathlib.Topology.Sheaves.Presheaf
-public import Mathlib.Topology.Sheaves.Sheafify
-public import Mathlib.Algebra.Category.Ring.FilteredColimits
-public import Mathlib.Algebra.Category.Ring.Limits
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
-public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.RegularSections
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleLocalRingChart
-public import Mathlib.CategoryTheory.Sites.Continuous
-public import Mathlib.CategoryTheory.Sites.Sheafification
-public import Mathlib.RingTheory.Localization.Basic
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.ModulesOnSites.Presheaf.ChangeOfRingsAdjunction
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpacesEtaleGlobalSectionsFork
-public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.NormalConeOfImmersion
 public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasicoherentCartesianOnAffineCharts
-public import SchemeTheory.TopologiesOnSchemes.CartesianModulesSmallSections
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierPullbackCriteria
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.MeromorphicFunctions
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingFiniteTypeLimitImage
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.KernelIdealSheaf
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SymmetricAlgebraSheaf
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Immersions
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiFinite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeNormalization
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RelativeSpecDirectImage
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartDiagramBaseChangeComparison
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CodimensionZeroPoints
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ForkOfTypes
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.SymmetricAlgebra.FinitePresentation
+public import Preliminaries.DifferentialGradedSheaves.Category.ModuleCat.Sheaf.IdealSheafPowers
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Constructions.DirectSumQuasiCompactSections
+public import Preliminaries.ModulesOnSites.Presheaf.CartesianSymmetricPower
+public import Preliminaries.ModulesOnSites.Sheaf.FreeYonedaUnivLE
+public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPullbackCommutative
+public import Preliminaries.ModulesOnSites.Sheaf.SheafificationUnitSections
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.QuasiCompactCoproductSections
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.GradedAlgebraSheafQuasicoherent
+public import SchemeTheory.ConstructionsOfSchemes.DeRham.LineBundle.TotalSpace
+public import SchemeTheory.Divisors.AssociatedPoints.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.MinimalSupport
+public import SchemeTheory.Divisors.AssociatedPoints.Reduced
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
+public import SchemeTheory.LimitsOfSchemes.RelativeApproximation.FlatDescent
+public import SchemeTheory.TopologiesOnSchemes.CartesianModulesOnAffineSite
 
 /-!
 # The sections of the symmetric algebra of a quasi-coherent module over an affine étale chart
 
 Let `W` be an algebraic space and `𝒢` a quasi-coherent `𝒪_W`-module on its small étale site.
 `AlgebraicGeometry.Space.symmetricAlgebra` is the degreewise sheafification of the presheaf
-`V ↦ Symⁿ_{𝒪_W(V)}(𝒢(V))`.  This file proves that **over every affine étale chart `V` the
-sheafification changes nothing**: the sections of `Symⁿ(𝒢)` over `V` are
-`Symⁿ_{𝒪_W(V)}(𝒢(V))`.
-
-## The argument
-
-The comparison is general: a presheaf of `𝒪_W`-modules (at the universe of the schemes) which is
-*cartesian* between affine charts — its restriction maps exhibit the sections over a smaller
-affine chart as the base change of those over a larger one — has a sheafification unit which is
-bijective over every affine chart
-(`AlgebraicGeometry.Space.bijective_sheafificationUnit_app_of_isAffine_of_cartesian`).  Indeed
-its restriction to the affine étale site is a sheaf by flat descent
-(`DCAG.PresheafOfModules.isSheaf_of_cartesian_of_flat_covers'`), the affine charts form a dense
-subsite (Stacks 04JS), and sheafification does not change a presheaf over a dense subsite on
-which it is already a sheaf (`CategoryTheory.Presheaf.isIso_toSheafify_app_of_isDenseSubsite`).
-
-The presheaf of sectionwise symmetric powers of `𝒢` is cartesian between affine charts because
-`𝒢` is (Stacks 03DX) and the formation of `Symⁿ` commutes with base change
-(`DCAG.PresheafOfModules.isIso_restrictionBaseChange_symPowInt`).
+`V ↦ Symⁿ_{𝒪_W(V)}(𝒢(V))`.
 
 ## Main results
 
 * `AlgebraicGeometry.Space.bijective_sheafificationUnit_app_of_isAffine_of_cartesian`.
 * `AlgebraicGeometry.Space.bijective_symmetricAlgebra_sheafifyUnit_of_isAffine`.
-
-## Implementation notes
-
-Everything is at the universe `u` of the schemes, which is where `Sym(𝒢)` lives.  The existing
-`AlgebraicGeometry.Space.isIso_sheafificationUnit_app_of_isAffine` is stated at the module
-universe `max (u + 1) z`, which is never `u`, so it is not used; the flat descent statement used
-is the one with sections in `Type (max m r)` for the chart rings at the universe `u`.
-
-## References
-
-* [Stacks Project, Tag 01CG](https://stacks.math.columbia.edu/tag/01CG)
-* [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
-* [Stacks Project, Tag 04JS](https://stacks.math.columbia.edu/tag/04JS)
 -/
 
 @[expose] public noncomputable section
@@ -108,7 +77,7 @@ theorem isSheaf_of_cartesian_affineEtaleChart_small (F : (BigFppfOver B S hS)ᵒ
     (hM : ∀ {X Y : (AffineEtale B S hS F)ᵒᵖ} (f : X ⟶ Y),
       IsIso (restrictionBaseChange.{u + 1, u, u, u} M f)) :
     Presheaf.IsSheaf (AffineEtale.topology B S hS F) M.presheaf := by
-  refine isSheaf_of_cartesian_of_flat_covers'.{u, u + 1, u, u, u, u + 1}
+  refine isSheaf_of_cartesian_of_flat_covers.{u, u + 1, u, u, u, u + 1}
     (AffineEtale.toScheme B S hS F) (affineEtaleChartRings B S hS F) ?_ ?_ M hM
     (AffineEtale.precoverage B S hS F) ?_
   · intro U E _ hE
@@ -123,7 +92,7 @@ theorem isSheaf_of_cartesian_affineEtaleChart_small (F : (BigFppfOver B S hS)ᵒ
     obtain ⟨hs, het⟩ := (Scheme.presieve₀_mem_precoverage_iff
       (E.map (AffineEtale.toScheme B S hS F))).mp hE.1.2
     exact (Scheme.presieve₀_mem_precoverage_iff _).mpr
-      ⟨hs, fun i => by have := het i; infer_instance⟩
+      ⟨hs, fun i ↦ by have := het i; infer_instance⟩
 
 /-- **Sheafification of a presheaf of `𝒪_W`-modules which is cartesian between affine charts does
 not change its sections over an affine chart.**  Universe-`u` form: the sections of the presheaf
@@ -144,7 +113,7 @@ theorem bijective_sheafificationUnit_app_of_isAffine_of_cartesian (W : Algebraic
     isSheaf_of_cartesian_affineEtaleChart_small B S hS W.1
       ((PresheafOfModules.pushforward₀ (AffineEtale.inclusion B S hS W.1)
         (structurePresheaf B S hS W.1 ⋙ forget₂ CommRingCat RingCat)).obj P)
-      fun {X Y} f => hP _ _ X.unop.property Y.unop.property
+      fun {X Y} f ↦ hP _ _ X.unop.property Y.unop.property
         ((AffineEtale.inclusion B S hS W.1).map f.unop)
   obtain ⟨_, _⟩ := AffineEtale.inclusion_isSpecialCocontinuous B S hS W.1 W.2
   have : IsIso ((toSheafify (SmallEtale.topology B S hS W.1) P.presheaf).app
@@ -154,8 +123,8 @@ theorem bijective_sheafificationUnit_app_of_isAffine_of_cartesian (W : Algebraic
     ((toSheafify (SmallEtale.topology B S hS W.1) P.presheaf).app
       (op ((AffineEtale.inclusion B S hS W.1).obj ⟨U, hU⟩)))
 
-/-- The underlying presheaf of a quasi-coherent `𝒪_W`-module is cartesian between affine
-charts, in the form of `DCAG.PresheafOfModules.restrictionBaseChange`. -/
+/-- The underlying presheaf of a quasi-coherent `𝒪_W`-module is cartesian between affine charts, in
+the form of `DCAG.PresheafOfModules.restrictionBaseChange`. -/
 theorem isIso_restrictionBaseChange_val_of_isQuasicoherentOnSite (W : AlgebraicSpaces B S hS)
     (G : SheafOfModules.{u} (structureRingSheaf B S hS W)) (hG : G.IsQuasicoherentOnSite)
     (U V : SmallEtale B S hS W.1)
@@ -166,9 +135,9 @@ theorem isIso_restrictionBaseChange_val_of_isQuasicoherentOnSite (W : AlgebraicS
   (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.1 W.2 G g).1
     (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS W.1 W.2 G hG U V hU hV g)
 
-/-- **The sections of `Symⁿ(𝒢)` over an affine étale chart are `Symⁿ` of the sections of `𝒢`**,
-for `𝒢` quasi-coherent: the sheafification unit of the presheaf of sectionwise symmetric powers
-is bijective over every affine chart.  Its target is the degree-`n` piece of
+/-- The sections of `Symⁿ(𝒢)` over an affine étale chart are `Symⁿ` of the sections of `𝒢`, for `𝒢`
+quasi-coherent: the sheafification unit of the presheaf of sectionwise symmetric powers is bijective
+over every affine chart. Its target is the degree-`n` piece of
 `AlgebraicGeometry.Space.symmetricAlgebra` by definition. -/
 theorem bijective_symmetricAlgebra_sheafifyUnit_of_isAffine (W : AlgebraicSpaces B S hS)
     (G : SheafOfModules.{u} (structureRingSheaf B S hS W)) (hG : G.IsQuasicoherentOnSite)
@@ -178,7 +147,7 @@ theorem bijective_symmetricAlgebra_sheafifyUnit_of_isAffine (W : AlgebraicSpaces
         (𝟙 (structureRingSheaf B S hS W).obj)).unit.app
           (PresheafOfModules.symPowInt n G.val)).app (op U)) :=
   bijective_sheafificationUnit_app_of_isAffine_of_cartesian B S hS W _
-    (fun U V hU hV g =>
+    (fun U V hU hV g ↦
       have := isIso_restrictionBaseChange_val_of_isQuasicoherentOnSite B S hS W G hG U V hU hV g
       isIso_restrictionBaseChange_symPowInt (O := structurePresheaf B S hS W.1) n G.val g.op)
     U hU
@@ -206,10 +175,10 @@ theorem isLocallySurjective_toTotalSheaf_smallEtale :
   ((SmallEtale.topology B S hS W.1).W_toSheafify
     A.toPresheafGradedAlgebra.totalPresheaf).isLocallySurjective
 
-/-- **The sections of the ungraded realization of a sheaf of graded algebras over an affine
-étale chart are the direct sum of the sections of its homogeneous pieces**: the sheafification
-unit of the ungraded realization is bijective there, an affine chart being a quasi-compact object
-of the small étale site. -/
+/-- **The sections of the ungraded realization of a sheaf of graded algebras over an affine étale
+chart are the direct sum of the sections of its homogeneous pieces**: the sheafification unit of the
+ungraded realization is bijective there, an affine chart being a quasi-compact object of the small
+étale site. -/
 theorem bijective_totalUnit_of_isAffine (V : SmallEtale B S hS W.1)
     (hV : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     Function.Bijective (A.toPresheafGradedAlgebra.totalUnit
@@ -224,7 +193,7 @@ theorem bijective_totalUnit_of_isAffine (V : SmallEtale B S hS W.1)
       (DCAG.GradedAlgebra.isLocallySurjective_toPresheaf_map_directSumHom _ _ _ _
         (isLocallySurjective_toTotalSheaf_smallEtale B S hS W A))
       (op V)).1
-    (DCAG.DirectSumSections.bijective_sheafifyUnit_directSum_app (fun n : ℤ => A.piece n) V
+    (DCAG.DirectSumSections.bijective_sheafifyUnit_directSum_app (fun n : ℤ ↦ A.piece n) V
       (isQuasiCompactObject_of_isAffine B S hS W.1 V hV))
 
 end Ungraded
@@ -242,14 +211,12 @@ theorem subsingleton_symmetricAlgebra_piece_of_neg (W : AlgebraicSpaces B S hS)
     (isLocallySurjective_id_structureRingSheaf B S hS W)
     (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W) G.val
     n hn V
-  ⟨fun x y => (hz x).trans (hz y).symm⟩
+  ⟨fun x y ↦ (hz x).trans (hz y).symm⟩
 
 section SymSections
 
-/-- The underlying presheaf of a sheaf of `𝒪_W`-modules, read over the presheaf of rings
-underlying the commutative structure sheaf: the spelling in which the sectionwise symmetric powers
-are formed, so that the sections over a chart are a module over the commutative ring of
-functions there. -/
+/-- The presheaf of modules underlying a sheaf of `𝒪_W`-modules, over the presheaf of commutative
+rings underlying the structure sheaf. -/
 abbrev commStructureVal {W : AlgebraicSpaces B S hS}
     (G : SheafOfModules.{u} (structureRingSheaf B S hS W)) :
     PresheafOfModules.{u} ((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat) :=
@@ -268,7 +235,7 @@ def symPieceUnit (n : ℕ) :
       (((symmetricAlgebra B S hS W G).piece (n : ℤ)).val.obj (op V)) :=
   AddEquiv.mk' (Equiv.ofBijective _
       (bijective_symmetricAlgebra_sheafifyUnit_of_isAffine B S hS W G hG (n : ℤ) V hV))
-    fun x y => map_add ((PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
+    fun x y ↦ map_add ((PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
         (R := structureRingSheaf B S hS W)
       (𝟙 (structureRingSheaf B S hS W).obj) (PresheafOfModules.symPowInt (n : ℤ) G.val)).app
         (op V)).hom x y
@@ -280,7 +247,7 @@ def symPowerIncl (n : ℕ) :
         (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
         ((commStructureVal B S hS G).obj (op V)) →+
       (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.Total (op V) :=
-  (DirectSum.of (fun m : ℤ => (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u))
+  (DirectSum.of (fun m : ℤ ↦ (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u))
     (n : ℤ)).comp (symPieceUnit B S hS W G hG V hV n).toAddMonoidHom
 
 /-- `symPowerIncl` sends `x` to `symPieceUnit` of `x` in the degree-`n` summand. -/
@@ -289,7 +256,7 @@ theorem symPowerIncl_apply (n : ℕ)
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) :
     symPowerIncl B S hS W G hG V hV n x =
-      DirectSum.of (fun m : ℤ => (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u))
+      DirectSum.of (fun m : ℤ ↦ (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u))
         (n : ℤ) (symPieceUnit B S hS W G hG V hV n x) := rfl
 
 /-- The degree-zero summand carries the unit to the unit. -/
@@ -302,7 +269,7 @@ theorem symPowerIncl_one
       ((commStructureVal B S hS G).obj (op V))) = 1) :
     symPowerIncl B S hS W G hG V hV 0 x = 1 :=
   (congrArg (DirectSum.of
-      (fun m : ℤ => (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) 0)
+      (fun m : ℤ ↦ (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) 0)
       ((congrArg (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
           (R := structureRingSheaf B S hS W)
             (𝟙 (structureRingSheaf B S hS W).obj) (PresheafOfModules.symPowInt (0 : ℤ) G.val))
@@ -340,7 +307,7 @@ theorem symPowerIncl_mul (i j : ℕ)
     (((symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.incl_mul_incl
         (i : ℤ) (j : ℤ) _ _).trans
       (congrArg (DirectSum.of
-          (fun m : ℤ => (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) _)
+          (fun m : ℤ ↦ (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) _)
         (((PresheafOfModules.symPowIntGradedAlgebra.{u, u + 1, u, u} G.val).sheafify_mul_unit
             (𝟙 (structureRingSheaf B S hS W).obj) (i : ℤ) (j : ℤ) (op V) a b).trans
           (congrArg (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
@@ -349,8 +316,8 @@ theorem symPowerIncl_mul (i j : ℕ)
               (PresheafOfModules.symPowInt ((i : ℤ) + (j : ℤ)) G.val)) (op V))
             (Subtype.ext hc.symm)))))
 
-/-- The degreewise sheafification unit as a ring homomorphism out of the external direct sum of
-the symmetric powers of the sections of `𝒢`. -/
+/-- The degreewise sheafification unit as a ring homomorphism out of the external direct sum of the
+symmetric powers of the sections of `𝒢`. -/
 def ofSymPowers :
     (⨁ n : ℕ, SymPow.symmetricPower n
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
@@ -358,7 +325,7 @@ def ofSymPowers :
       (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.Total (op V) :=
   DirectSum.toSemiring (symPowerIncl B S hS W G hG V hV)
     (symPowerIncl_one B S hS W G hG V hV _ rfl)
-    (fun {_ _} ai aj => symPowerIncl_mul B S hS W G hG V hV _ _ ai aj _ rfl)
+    (fun {_ _} ai aj ↦ symPowerIncl_mul B S hS W G hG V hV _ _ ai aj _ rfl)
 
 /-- `ofSymPowers` agrees with `symPowerIncl` on the degree-`n` summand. -/
 theorem ofSymPowers_of (n : ℕ)
@@ -373,9 +340,9 @@ def natSumUnit :
     (⨁ n : ℕ, SymPow.symmetricPower n
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) ≃+
-    DCAG.DirectSumType (fun n : ℕ => ((symmetricAlgebra B S hS W G).piece (n : ℤ)).val)
+    DCAG.DirectSumType (fun n : ℕ ↦ ((symmetricAlgebra B S hS W G).piece (n : ℤ)).val)
       (op V) :=
-  DFinsupp.mapRange.addEquiv fun n => symPieceUnit B S hS W G hG V hV n
+  DFinsupp.mapRange.addEquiv fun n ↦ symPieceUnit B S hS W G hG V hV n
 
 /-- `natSumUnit` agrees with `symPieceUnit` on the degree-`n` summand. -/
 theorem natSumUnit_of (n : ℕ)
@@ -383,10 +350,10 @@ theorem natSumUnit_of (n : ℕ)
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) :
     natSumUnit B S hS W G hG V hV (DirectSum.of _ n x) =
-      DirectSum.of (fun m : ℕ =>
+      DirectSum.of (fun m : ℕ ↦
         (((symmetricAlgebra B S hS W G).piece (m : ℤ)).val.obj (op V) : Type u)) n
         (symPieceUnit B S hS W G hG V hV n x) :=
-  DFinsupp.mapRange_single (hf := fun n => (symPieceUnit B S hS W G hG V hV n).map_zero)
+  DFinsupp.mapRange_single (hf := fun n ↦ (symPieceUnit B S hS W G hG V hV n).map_zero)
 
 /-- The underlying additive map of `AlgebraicGeometry.Space.ofSymPowers` is the degreewise
 sheafification unit followed by the inclusion of the nonnegative degrees. -/
@@ -395,32 +362,32 @@ theorem ofSymPowers_apply_eq
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V))) :
     ofSymPowers B S hS W G hG V hV z =
-      DCAG.directSumNatToIntApp (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val)
+      DCAG.directSumNatToIntApp (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val)
         (op V) (natSumUnit B S hS W G hG V hV z) := by
   induction z using DirectSum.induction_on with
   | zero =>
       exact (map_zero (ofSymPowers B S hS W G hG V hV)).trans
         (((congrArg (DCAG.directSumNatToIntApp
-            (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V))
+            (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V))
             (map_zero (natSumUnit B S hS W G hG V hV))).trans
           (map_zero (DCAG.directSumNatToIntApp
-            (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V)))).symm)
+            (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V)))).symm)
   | of n x =>
       exact (ofSymPowers_of B S hS W G hG V hV n x).trans
         ((DCAG.directSumNatToIntApp_of
-            (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V) n
+            (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V) n
             (symPieceUnit B S hS W G hG V hV n x)).symm.trans
           (congrArg (DCAG.directSumNatToIntApp
-              (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V))
+              (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V))
             (natSumUnit_of B S hS W G hG V hV n x).symm))
   | add z z' hz hz' =>
       exact (map_add (ofSymPowers B S hS W G hG V hV) z z').trans
         ((congrArg₂ (· + ·) hz hz').trans
           (((congrArg (DCAG.directSumNatToIntApp
-              (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V))
+              (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V))
               (map_add (natSumUnit B S hS W G hG V hV) z z')).trans
             (map_add (DCAG.directSumNatToIntApp
-              (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V)) _ _)).symm))
+              (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V)) _ _)).symm))
 
 /-- **The direct sum of the symmetric powers of the sections of `𝒢` over an affine chart is the
 direct sum of the sections of the homogeneous pieces of `Sym(𝒢)` there.** -/
@@ -428,8 +395,8 @@ theorem bijective_ofSymPowers : Function.Bijective (ofSymPowers B S hS W G hG V 
   rw [show (ofSymPowers B S hS W G hG V hV : _ → _) = _ from
     funext (ofSymPowers_apply_eq B S hS W G hG V hV)]
   exact (DCAG.bijective_directSumNatToIntApp
-      (fun n : ℤ => ((symmetricAlgebra B S hS W G).piece n).val) (op V)
-      (fun n hn => subsingleton_symmetricAlgebra_piece_of_neg B S hS W G n hn (op V))).comp
+      (fun n : ℤ ↦ ((symmetricAlgebra B S hS W G).piece n).val) (op V)
+      (fun n hn ↦ subsingleton_symmetricAlgebra_piece_of_neg B S hS W G n hn (op V))).comp
       (natSumUnit B S hS W G hG V hV).bijective
 
 /-- **The ring of sections of `Sym(𝒢)` over an affine étale chart is the symmetric algebra of the
@@ -439,7 +406,7 @@ def symmetricAlgebraSheafSectionsRingEquiv :
         (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
         ((commStructureVal B S hS G).obj (op V)) ≃+*
     ((symmetricAlgebraSheaf B S hS W G).right.obj.obj (op V)) :=
-  (DirectSum.decomposeRingEquiv (fun n : ℕ => SymPow.symmetricPower n
+  (DirectSum.decomposeRingEquiv (fun n : ℕ ↦ SymPow.symmetricPower n
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V)))).trans
     ((RingEquiv.ofBijective (ofSymPowers B S hS W G hG V hV)
@@ -461,12 +428,12 @@ def symOne
     rw [Algebra.algebraMap_eq_smul_one]
     exact Submodule.smul_mem _ r SetLike.GradedOne.one_mem⟩
 
-/-- The structure map of the ungraded realization is the degree-zero part of the structure map
-of the symmetric algebra of the sections. -/
+/-- The structure map of the ungraded realization is the degree-zero part of the structure map of
+the symmetric algebra of the sections. -/
 theorem structureMap_eq_ofSymPowers (r : (structureRingSheaf B S hS W).obj.obj (op V)) :
     (symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.structureMap (op V) r =
       ofSymPowers B S hS W G hG V hV (DirectSum.of
-        (fun m : ℕ => (SymPow.symmetricPower m
+        (fun m : ℕ ↦ (SymPow.symmetricPower m
             (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
             ((commStructureVal B S hS G).obj (op V)) : Type u)) 0
           (symOne B S hS W G V r)) := by
@@ -480,7 +447,7 @@ theorem structureMap_eq_ofSymPowers (r : (structureRingSheaf B S hS W).obj.obj (
       PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
         (R := structureRingSheaf B S hS W) (𝟙 (structureRingSheaf B S hS W).obj)
         (PresheafOfModules.symPowInt (0 : ℤ) G.val)) (op V) (symOne B S hS W G V r) :=
-    ((congrArg (fun y => r • y) hone).trans hlin.symm).trans
+    ((congrArg (fun y ↦ r • y) hone).trans hlin.symm).trans
       (congrArg (PresheafOfModules.Hom.app (PresheafOfModules.sheafifyUnit.{u, u + 1, u, u}
           (R := structureRingSheaf B S hS W) (𝟙 (structureRingSheaf B S hS W).obj)
           (PresheafOfModules.symPowInt (0 : ℤ) G.val)) (op V))
@@ -494,7 +461,7 @@ theorem structureMap_eq_ofSymPowers (r : (structureRingSheaf B S hS W).obj.obj (
     (((symmetricAlgebra B S hS W G).toPresheafGradedAlgebra.incl_smul (0 : ℤ) r
           ((symmetricAlgebra B S hS W G).one.eval (op V))).symm.trans
       (congrArg (DirectSum.of
-        (fun m : ℤ => (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) 0) h3))
+        (fun m : ℤ ↦ (((symmetricAlgebra B S hS W G).piece m).val.obj (op V) : Type u)) 0) h3))
     (ofSymPowers_of B S hS W G hG V hV 0 (symOne B S hS W G V r)).symm
 
 /-- **The identification carries `algebraMap` to the structure map of the algebra sheaf
@@ -507,23 +474,23 @@ theorem symmetricAlgebraSheafSectionsRingEquiv_algebraMap
               (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
               ((commStructureVal B S hS G).obj (op V))) r) =
       (symmetricAlgebraSheaf B S hS W G).algebraMap (op V) r := by
-  have hdec : DirectSum.decompose (fun n : ℕ => SymPow.symmetricPower n
+  have hdec : DirectSum.decompose (fun n : ℕ ↦ SymPow.symmetricPower n
       (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
       ((commStructureVal B S hS G).obj (op V)))
       (algebraMap (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
           (SymmetricAlgebra
             (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
             ((commStructureVal B S hS G).obj (op V))) r) =
-      DirectSum.of (fun m : ℕ => (SymPow.symmetricPower m
+      DirectSum.of (fun m : ℕ ↦ (SymPow.symmetricPower m
           (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
           ((commStructureVal B S hS G).obj (op V)) : Type u)) 0
         (symOne B S hS W G V r) :=
-    DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n
+    DirectSum.decompose_of_mem (fun n : ℕ ↦ SymPow.symmetricPower n
         (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
         ((commStructureVal B S hS G).obj (op V)))
       (symOne B S hS W G V r).2
   have h : ofSymPowers B S hS W G hG V hV (DirectSum.decompose
-      (fun n : ℕ => SymPow.symmetricPower n
+      (fun n : ℕ ↦ SymPow.symmetricPower n
           (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
           ((commStructureVal B S hS G).obj (op V)))
       (algebraMap (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
@@ -537,8 +504,8 @@ theorem symmetricAlgebraSheafSectionsRingEquiv_algebraMap
     (SmallEtale.topology B S hS W.1) (op V)) h
 
 include hG hV in
-/-- **For `𝒢` of finite presentation over an affine chart, the structure map of `Sym(𝒢)` there
-is of finite presentation.** -/
+/-- **For `𝒢` of finite presentation over an affine chart, the structure map of `Sym(𝒢)` there is of
+finite presentation.** -/
 theorem finitePresentation_symmetricAlgebraSheaf_algebraMap
     (hfp : Module.FinitePresentation
         (((structureSheaf B S hS W.1 W.2).obj ⋙ forget₂ CommRingCat RingCat).obj (op V))
@@ -563,5 +530,3 @@ theorem finitePresentation_symmetricAlgebraSheaf_algebraMap
 end SymSections
 
 end AlgebraicGeometry.Space
-
-end

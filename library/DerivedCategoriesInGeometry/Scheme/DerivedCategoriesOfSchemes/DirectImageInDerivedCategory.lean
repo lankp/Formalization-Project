@@ -1,42 +1,38 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedAffineMorphism/DirectImageInDerivedCategory.lean
+Changed: reduced to the declarations that this library needs, and revised to its conventions.
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffinePushforwardAnyModel
-public import SchemeTheory.MorphismsOfSchemes.AffineQcohPushforward.Basic
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import SchemeTheory.CohomologyOfSchemes.CoherentDevissage.Ideals
 
 /-!
 # Direct image of a quasi-coherent module along an affine morphism, in the derived category
 
-Let `f : X ⟶ S` be an affine morphism of schemes and let `F` be a quasi-coherent `𝒪_X`-module.
-The higher direct images of `F` vanish ([Stacks, Tag 01XC]), so the ordinary direct image
-`f_*F`, placed in degree zero, *is* the derived direct image of `F[0]`:
+Let `f : X ⟶ S` be an affine morphism of schemes and let `F` be a quasi-coherent `𝒪_X`-module. The
+higher direct images of `F` vanish [Stacks, Tag 01XC], so the ordinary direct image `f_*F`, placed
+in degree zero, *is* the derived direct image of `F[0]`:
 
 `(f_*F)[0] ≅ Rf_*(F[0])` in `D(𝒪_S)`. In particular `f_*𝒪_X = Rf_*𝒪_X`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.isQuasicoherent_single_obj_X` — every term
-  of the complex `F[0]` is quasi-coherent when `F` is.
-* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardSingleIso` — the
-  isomorphism `(f_*F)[0] ≅ Rf_*(F[0])` for `f` affine and `F` quasi-coherent.
-* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardStructureSheafIso` — the
-  case `F = 𝒪_X`, that is `f_*𝒪_X = Rf_*𝒪_X`.
-
-## Implementation notes
-
-Every statement takes `[HasDerivedCategory.{w} _]` arguments rather than fixing a model of the
-derived categories.
+* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.isQuasicoherent_single_obj_X`: every term of the
+  complex `F[0]` is quasi-coherent when `F` is.
+* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardSingleIso`: the isomorphism
+  `(f_*F)[0] ≅ Rf_*(F[0])` for `f` affine and `F` quasi-coherent.
+* `DCAG.AlgebraicGeometry.DerivedAffinePushforward.derivedPushforwardStructureSheafIso`: the case
+  `F = 𝒪_X`, that is `f_*𝒪_X = Rf_*𝒪_X`.
 
 ## References
 
 * [Stacks Project, Tag 01XC](https://stacks.math.columbia.edu/tag/01XC)
-* [Stacks Project, Tag 0G9N](https://stacks.math.columbia.edu/tag/0G9N)
-* [Stacks Project, Tag 08I9](https://stacks.math.columbia.edu/tag/08I9)
 -/
 
 @[expose] public noncomputable section
@@ -67,9 +63,8 @@ theorem isQuasicoherent_single_obj_X (F : SheafOfModules.{u} X.ringCatSheaf)
 variable [HasDerivedCategory.{w} (SheafOfModules.{u} X.ringCatSheaf)]
   [HasDerivedCategory.{w} (SheafOfModules.{u} S.ringCatSheaf)]
 
-/-- **The derived direct image of a quasi-coherent module along an affine morphism is its
-ordinary direct image**: for `f` affine and `F` quasi-coherent, `(f_*F)[0] ≅ Rf_*(F[0])` in
-`D(𝒪_S)`. -/
+/-- The derived direct image of a quasi-coherent module along an affine morphism is its ordinary
+direct image: for `f` affine and `F` quasi-coherent, `(f_*F)[0] ≅ Rf_*(F[0])` in `D(𝒪_S)`. -/
 def derivedPushforwardSingleIso [IsAffineHom f] (F : SheafOfModules.{u} X.ringCatSheaf)
     [F.IsQuasicoherent] :
     (DerivedCategory.singleFunctor (SheafOfModules.{u} S.ringCatSheaf) 0).obj
@@ -96,8 +91,7 @@ def derivedPushforwardSingleIso [IsAffineHom f] (F : SheafOfModules.{u} X.ringCa
         ((DerivedCategory.singleFunctorIsoCompQ
           (SheafOfModules.{u} X.ringCatSheaf) 0).app F).symm)
 
-/-- **`f_*𝒪_X = Rf_*𝒪_X` for an affine morphism**: `(f_*𝒪_X)[0] ≅ Rf_*(𝒪_X[0])` in
-`D(𝒪_S)`. -/
+/-- `f_*𝒪_X = Rf_*𝒪_X` for an affine morphism: `(f_*𝒪_X)[0] ≅ Rf_*(𝒪_X[0])` in `D(𝒪_S)`. -/
 def derivedPushforwardStructureSheafIso [IsAffineHom f] :
     (DerivedCategory.singleFunctor (SheafOfModules.{u} S.ringCatSheaf) 0).obj
         ((pushforwardSheafOfModules f).obj (SheafOfModules.unit X.ringCatSheaf)) ≅
@@ -107,5 +101,3 @@ def derivedPushforwardStructureSheafIso [IsAffineHom f] :
   derivedPushforwardSingleIso.{w} f (SheafOfModules.unit X.ringCatSheaf)
 
 end DCAG.AlgebraicGeometry.DerivedAffinePushforward
-
-end

@@ -2,107 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackTensorCanonical.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorComparisonIso
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorIso
 public import Preliminaries.ModulesOnSites.Sheaf.TensorAlgebraConstruction
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorIso
 
 /-!
-# The pullback-tensor comparison on a ringed space is the canonical one
+# The pullback of a tensor product on a ringed space
 
-Let `f : X ⟶ Y` be a morphism of ringed spaces and let `A`, `B` be sheaves of `𝒪_Y`-modules.
-`Preliminaries.ModulesOnSites.Sheaf.PullbackTensorComparison` constructs the canonical
-comparison morphism `DCAG.RingedSpace.comparison f A B : f^*(A ⊗_{𝒪_Y} B) ⟶ f^*A ⊗_{𝒪_X} f^*B`
-of Stacks 01CD, computes it on the images of pure tensors, and proves
-(`DCAG.RingedSpace.comparison_unique`) that that computation determines it.
-`Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.PullbackTensorIso` constructs an
-isomorphism
-`DCAG.PullbackTensor.pullbackTensorSheafObjIso` of exactly that type, as a composite of five
-links, but leaves open whether it is *the* comparison.
-
-Here the composite is computed on the sheafification-unit image of a pure tensor of local
-sections and identified with the comparison by `comparison_unique`. Consequently every component
-of the comparison is an isomorphism, and `DCAG.RingedSpace.comparisonIso` applies with no
-hypothesis.
-
-## Main definitions
-
-* `DCAG.PullbackTensor.shUnit`: a local section of a presheaf of `𝒪_X`-modules, read in its
-  sheafification through the unit of the sheafification adjunction.
-* `DCAG.PullbackTensor.preUnit`: a local section of a presheaf of `𝒪_Y`-modules, read in the
-  presheaf-level pullback through the unit of
-  `PresheafOfModules.pullbackPushforwardAdjunction`.
-* `DCAG.PullbackTensor.unitArrow`: the index object `(U, 𝟙)` of the filtered colimit computing
-  the pullback, at which that unit lives.
+Let `f : X ⟶ Y` be a morphism of ringed spaces.
 
 ## Main results
 
-* `DCAG.PullbackTensor.pullbackTensorIso_hom_preUnit_tmul`: **the presheaf-level comparison of
-  Tag 01CD is canonical** — it carries the pullback-unit image of a pure tensor to the pure
-  tensor of the two pullback-unit images.
-* `DCAG.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison`: **the canonicality clause
-  of Stacks 01CD** — `pullbackTensorSheafObjIso` *is* `DCAG.RingedSpace.comparison`.
-* `DCAG.PullbackTensor.isIso_comparison`: **Stacks 01CD** — every component of the
-  canonical comparison is an isomorphism.
-* The links, each on a unit image: `sheafificationCompPullback_hom_pullbackUnit_tmul` (links 0
-  and 1, from `sheafificationCompPullback_hom_pullbackUnit` for link 1),
-  `pullbackIso_hom_preUnit` and `pullbackIso_inv_germ` (the model comparison inside link 2),
-  `sheafificationTensorObjIso_hom_shUnit_tmul` (link 3, Tag 0GMW read on sections) and
-  `sheafPullbackIso_inv_shUnit` (link 4).
-
-## Implementation notes
-
-Links 0, 1 and 4, and `DCAG.PullbackColimit.pullbackIso` inside link 2, are
-`CategoryTheory.Adjunction.leftAdjointUniq` isomorphisms, so each is computed from
-`CategoryTheory.Adjunction.unit_leftAdjointUniq_hom_app`: the defining property of
-`leftAdjointUniq` is exactly that it carries one unit to the other.  Link 0 is
-`DCAG.SheafOfModules.Tensor.sheafTensorObjIso` under `f^*`: `sheafTensor` sheafifies through the
-sealed `DCAG.SheafOfModules.Tensor.sheafification`, and `sheafTensorObjIso` compares it with
-Mathlib's `PresheafOfModules.sheafification`, carrying the unit of
-`DCAG.SheafOfModules.Tensor.sheafificationAdjunction` to Mathlib's unit
-(`DCAG.SheafOfModules.Tensor.unit_comp_sheafificationIso_hom_app`).  Read on sections by
-`PresheafOfModules.hom_congr_apply'` (link 1 and the presheaf-level model) or by
-`SheafOfModules.hom_congr_app_apply` (link 4), each of those becomes a one-line proof.  Link 1
-is stated for the *composite* adjunctions whose left adjoints are `sheafification ⋙ f^*` and
-`f^*_pre ⋙ sheafification`, which is the shape `SheafOfModules.sheafificationCompPullback` has;
-link 4 compares `SheafOfModules.pullbackPushforwardAdjunction` with
-`SheafOfModules.PullbackConstruction.adjunction`, whose unit on sections is definitionally
-`shUnit` of `preUnit`.
-
-`DCAG.RingedSpace.pullbackAdjunction` is used in place of
-`SheafOfModules.pullbackPushforwardAdjunction (structureSheafHom f)` throughout, although the
-two are definitionally equal.  The reason is instance resolution: the sheaf-level instance
-`(SheafOfModules.pushforward φ).IsRightAdjoint` is not found for `φ = structureSheafHom f`, while
-`RingedSpaceModuleAdjunction.modulePullbackPushforwardAdjunction` supplies it with a `letI`.
-Since `CategoryTheory.Functor.IsRightAdjoint` is a `Prop`, proof irrelevance makes the two terms
-interchangeable, so nothing is lost.
-
-Every rewrite in `pullbackTensorIso_hom_preUnit_tmul` and in
-`pullbackTensorSheafObjIso_hom_eq_comparison` carries its arguments explicitly, and the last two
-steps use `congrArg` rather than `rw`.  That is forced, not stylistic.  The implicit arguments of
-`PresheafOfModules.Hom.app` are the two presheaves of modules, and the same presheaf has several
-spellings here — the uncurried native tensor after `Functor.prod` against
-`PresheafOfModules.tensorObj _ _`, `pullbackFunctor f` against
-`SheafOfModules.pullback (structureSheafHom f)`, `X.presheaf` against `X.sheaf.obj` — which agree
-definitionally but not syntactically, so a `rw` whose pattern was generated from the other
-spelling reports that it found no occurrence.  In the final step the goal is not even
-type-correct at `implicit` transparency, because the `Module` instances on a pure tensor there
-require unfolding `RingedSpaceModuleAdjunction.modulePullback`.  Explicit arguments and
-`congrArg` elaborate at default transparency and are immune to all of this.
-
-The three `change`s inside `pullbackTensorIso_hom_preUnit_tmul` replace a `germ` of a pure
-tensor by `DCAG.PullbackTensor.germTmul`, and `DCAG.PullbackTensor.tmulGerm` by a pure
-tensor of germs.  Both are definitional, and `PullbackTensorIso` records why they cannot be
-rewrites: a rule whose left-hand side mentions `germ F R (tensorObj A B) T r (a ⊗ₜ b)` cannot be
-applied, since building the motive needs that assignment to typecheck at `implicit`
-transparency.
-
-Universes are not narrowed: everything is stated for `RingedSpace.{u, u}` and
-`SheafOfModules.{u}`, exactly as in the two imported files.
+* `DCAG.PullbackTensor.isIso_comparison`: the canonical morphism `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` is an
+  isomorphism.
+* `DCAG.PullbackTensor.pullbackTensorSheafObjIso_hom_eq_comparison`: it is equal to the isomorphism
+  formed from the one of presheaves of modules.
 
 ## References
 
@@ -126,9 +44,8 @@ variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 section Sheafify
 
-/-- The unit of the sealed sheafification `DCAG.SheafOfModules.Tensor.sheafificationAdjunction`
-followed by the inverse of `DCAG.SheafOfModules.Tensor.sheafificationIso` is Mathlib's
-sheafification unit. -/
+/-- The units of `sheafificationAdjunction` and of Mathlib's sheafification correspond under
+`sheafificationIso`. -/
 private lemma unit_comp_sheafificationIso_inv_app {C : Type*} [Category C]
     {J : GrothendieckTopology C} (R : Sheaf J CommRingCat.{u})
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}] [HasWeakSheafify J AddCommGrpCat.{u}]
@@ -152,7 +69,7 @@ private lemma sheafificationIso_inv_app_unit_apply {C : Type*} [Category C]
         (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction R).unit.app M) V m) =
       Hom.app ((PresheafOfModules.sheafificationAdjunction
         (𝟙 (DCAG.SheafOfModules.Tensor.ringSheaf R).obj)).unit.app M) V m :=
-  PresheafOfModules.hom_congr_apply' (unit_comp_sheafificationIso_inv_app R M) V m
+  PresheafOfModules.hom_congr_apply (unit_comp_sheafificationIso_inv_app R M) V m
 
 variable (X)
 
@@ -165,10 +82,8 @@ noncomputable def shUnit
   Hom.app ((PresheafOfModules.sheafificationAdjunction
     (𝟙 (structureRingSheaf X).obj)).unit.app P) V p
 
-/-- The comparison `sheafificationTensorObjIso` carries the unit image of a pure tensor to the
-unit image of the pure tensor of the unit images, the outer unit being that of the sealed
-sheafification `DCAG.SheafOfModules.Tensor.sheafificationAdjunction` with which `sheafTensor`
-is built. -/
+/-- The isomorphism `sheafificationTensorObjIso` sends the image of `x ⊗ y` to the image of the
+tensor product of the images of `x` and `y`. -/
 lemma sheafificationTensorObjIso_hom_shUnit_tmul
     (P Q : PresheafOfModules.{u} (X.presheaf ⋙ forget₂ CommRingCat RingCat))
     (V : (Opens X.carrier)ᵒᵖ) (p : P.obj V) (q : Q.obj V) :
@@ -183,7 +98,7 @@ lemma sheafificationTensorObjIso_hom_shUnit_tmul
   PresheafOfModules.sheafificationTensorIso_inv_unit_tmul
     (Opens.grothendieckTopology X.carrier) (𝟙 X.sheaf.obj) P Q V p q
 
-/-- Naturality of the sheafification unit, in the `shUnit` spelling. -/
+/-- The map `shUnit` is natural. -/
 lemma sheafification_map_shUnit
     {P Q : PresheafOfModules.{u} (X.presheaf ⋙ forget₂ CommRingCat RingCat)} (φ : P ⟶ Q)
     (V : (Opens X.carrier)ᵒᵖ) (p : P.obj V) :
@@ -191,8 +106,8 @@ lemma sheafification_map_shUnit
         (shUnit X P V p) = shUnit X Q V (Hom.app φ V p) :=
   PresheafOfModules.unit_naturality_apply (α := 𝟙 (structureRingSheaf X).obj) φ V p
 
-/-- `DCAG.SheafOfModules.Tensor.sheafTensorObjIso` carries the unit image of a pure tensor
-under the sealed sheafification to its unit image under Mathlib's sheafification. -/
+/-- The isomorphism `sheafTensorObjIso` sends the image of `x ⊗ y` to its image in Mathlib's
+sheafification. -/
 private lemma sheafTensorObjIso_hom_unit_tmul (A B : SheafOfModules.{u} (structureRingSheaf X))
     (V : (Opens X.carrier)ᵒᵖ) (x : A.val.obj V) (y : B.val.obj V) :
     Hom.app (DCAG.SheafOfModules.Tensor.sheafTensorObjIso ⟨X.presheaf, X.IsSheaf⟩ A B).hom.val V
@@ -230,7 +145,7 @@ lemma pullbackIso_hom_preUnit
   have h := Adjunction.unit_leftAdjointUniq_hom_app
     (PresheafOfModules.pullbackPushforwardAdjunction.{u} (structureSheafHom f).hom)
     (PullbackColimit.modelAdjunction f.hom.c) M
-  exact PresheafOfModules.hom_congr_apply' h U m
+  exact PresheafOfModules.hom_congr_apply h U m
 
 /-- The inverse of the model comparison carries the model unit germ back to `preUnit`. -/
 lemma pullbackIso_inv_germ
@@ -244,7 +159,7 @@ lemma pullbackIso_inv_germ
   have h := Adjunction.unit_leftAdjointUniq_hom_app
     (PullbackColimit.modelAdjunction f.hom.c)
     (PresheafOfModules.pullbackPushforwardAdjunction.{u} (structureSheafHom f).hom) M
-  exact PresheafOfModules.hom_congr_apply' h U m
+  exact PresheafOfModules.hom_congr_apply h U m
 
 /-- The presheaf-level pullback comparison carries the unit image of a pure tensor to the pure
 tensor of the unit images. -/
@@ -257,58 +172,28 @@ lemma pullbackTensorIso_hom_preUnit_tmul
         (tensorObj ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj M)
           ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj N)).obj
             ((opensMap f).op.obj U)) := by
-  change Hom.app
-    ((Functor.uncurry.obj (_root_.PresheafOfModules.tensorBifunctor.{u, u, u, u, u}
-      X.presheaf)).map
-        (X := ((colimitPullback (opensMap f) X.presheaf).obj ((extendScalars f.hom.c).obj M),
-          (colimitPullback (opensMap f) X.presheaf).obj ((extendScalars f.hom.c).obj N)))
-        (Y := ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj M,
-          (PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj N))
-        (((PullbackColimit.pullbackIso f.hom.c).inv.app M),
-        ((PullbackColimit.pullbackIso f.hom.c).inv.app N))) ((opensMap f).op.obj U)
-      (Hom.app (objTensorIso (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M)
-          ((extendScalars f.hom.c).obj N)).hom ((opensMap f).op.obj U)
-        (Hom.app ((colimitPullback (opensMap f) X.presheaf).map
-            (extendScalarsTensorObjIso f.hom.c M N).hom) ((opensMap f).op.obj U)
-          (Hom.app ((PullbackColimit.pullbackIso f.hom.c).hom.app (tensorObj M N))
-            ((opensMap f).op.obj U) (preUnit f (tensorObj M N) U (x ⊗ₜ y))))) = _
-  refine (_root_.PresheafOfModules.hom_congr_apply'
-    (_root_.PresheafOfModules.tensorBifunctor_uncurry_map (O := X.presheaf)
-      ((PullbackColimit.pullbackIso f.hom.c).inv.app M)
-      ((PullbackColimit.pullbackIso f.hom.c).inv.app N)) ((opensMap f).op.obj U) _).trans ?_
-  rw [pullbackIso_hom_preUnit f (tensorObj M N) U (x ⊗ₜ y)]
-  rw [colimitPullback_map_germ_one (opensMap f) X.presheaf
-      (extendScalarsTensorObjIso f.hom.c M N).hom (unitArrow f U)
-      (tmul (f.hom.c.app U).hom 1 (x ⊗ₜ y) :
-        ((extendScalars f.hom.c).obj (tensorObj M N)).obj U)]
-  change Hom.app (tensorHom ((PullbackColimit.pullbackIso f.hom.c).inv.app M)
-        ((PullbackColimit.pullbackIso f.hom.c).inv.app N)) ((opensMap f).op.obj U)
-      (Hom.app (objTensorIso (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M)
-          ((extendScalars f.hom.c).obj N)).hom ((opensMap f).op.obj U)
-        (germTmul (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M)
-          ((extendScalars f.hom.c).obj N) ((opensMap f).op.obj U) (unitArrow f U) 1
-          (tmul (f.hom.c.app U).hom 1 x) (tmul (f.hom.c.app U).hom 1 y))) = _
-  rw [objTensorIso_hom_germTmul (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M)
-      ((extendScalars f.hom.c).obj N) ((opensMap f).op.obj U) (unitArrow f U) 1
-      (tmul (f.hom.c.app U).hom 1 x) (tmul (f.hom.c.app U).hom 1 y)]
-  change Hom.app (tensorHom ((PullbackColimit.pullbackIso f.hom.c).inv.app M)
-        ((PullbackColimit.pullbackIso f.hom.c).inv.app N)) ((opensMap f).op.obj U)
-      (germ (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M) (unitArrow f U) 1
-          (tmul (f.hom.c.app U).hom 1 x) ⊗ₜ
-        germ (opensMap f) X.presheaf ((extendScalars f.hom.c).obj N) (unitArrow f U) 1
-          (tmul (f.hom.c.app U).hom 1 y)) = _
-  rw [tensorHom_tmul ((PullbackColimit.pullbackIso f.hom.c).inv.app M)
-      ((PullbackColimit.pullbackIso f.hom.c).inv.app N) ((opensMap f).op.obj U)
-      (germ (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M) (unitArrow f U) 1
-        (tmul (f.hom.c.app U).hom 1 x))
-      (germ (opensMap f) X.presheaf ((extendScalars f.hom.c).obj N) (unitArrow f U) 1
-        (tmul (f.hom.c.app U).hom 1 y)),
-    pullbackIso_inv_germ f M U x, pullbackIso_inv_germ f N U y]
-  rfl
+  let a := (PullbackColimit.pullbackIso f.hom.c).inv.app M
+  let b := (PullbackColimit.pullbackIso f.hom.c).inv.app N
+  let V := (opensMap f).op.obj U
+  refine (_root_.PresheafOfModules.hom_congr_apply
+    (_root_.PresheafOfModules.tensorBifunctor_uncurry_map (O := X.presheaf) a b) V _).trans ?_
+  have h₁ := (congrArg (Hom.app ((colimitPullback (opensMap f) X.presheaf).map
+      (extendScalarsTensorObjIso f.hom.c M N).hom) V)
+    (pullbackIso_hom_preUnit f (tensorObj M N) U (x ⊗ₜ y))).trans
+      (colimitPullback_map_germ_one (opensMap f) X.presheaf
+        (extendScalarsTensorObjIso f.hom.c M N).hom (unitArrow f U)
+        (tmul (f.hom.c.app U).hom 1 (x ⊗ₜ y) :
+          ((extendScalars f.hom.c).obj (tensorObj M N)).obj U))
+  have h₂ := (congrArg (Hom.app (objTensorIso (opensMap f) X.presheaf
+      ((extendScalars f.hom.c).obj M) ((extendScalars f.hom.c).obj N)).hom V) h₁).trans
+    (objTensorIso_hom_germTmul (opensMap f) X.presheaf ((extendScalars f.hom.c).obj M)
+      ((extendScalars f.hom.c).obj N) V (unitArrow f U) 1
+      (tmul (f.hom.c.app U).hom 1 x) (tmul (f.hom.c.app U).hom 1 y))
+  refine (congrArg (Hom.app (tensorHom a b) V) h₂).trans ((tensorHom_tmul a b V _ _).trans ?_)
+  exact congrArg₂ (fun p q ↦ p ⊗ₜ q) (pullbackIso_inv_germ f M U x) (pullbackIso_inv_germ f N U y)
 
-/-- The isomorphism `SheafOfModules.sheafificationCompPullback` carries the pullback-unit image
-of the sheafification-unit image of a section `p` to the sheafification-unit image of the
-presheaf pullback-unit image of `p`. -/
+/-- The isomorphism `sheafificationCompPullback` sends the image of a section in the pullback of the
+sheafification to its image in the sheafification of the pullback. -/
 lemma sheafificationCompPullback_hom_pullbackUnit
     (P : PresheafOfModules.{u} (Y.presheaf ⋙ forget₂ CommRingCat RingCat))
     (U : (Opens Y.carrier)ᵒᵖ) (p : P.obj U) :
@@ -324,13 +209,11 @@ lemma sheafificationCompPullback_hom_pullbackUnit
     ((PresheafOfModules.pullbackPushforwardAdjunction.{u} (structureSheafHom f).hom).comp
       (PresheafOfModules.sheafificationAdjunction (𝟙 (structureRingSheaf X).obj)))
     P
-  exact PresheafOfModules.hom_congr_apply' h U p
+  exact PresheafOfModules.hom_congr_apply h U p
 
-/-- The first two links of `pullbackTensorSheafObjIso`, the pullback of
-`DCAG.SheafOfModules.Tensor.sheafTensorObjIso` followed by
-`SheafOfModules.sheafificationCompPullback`, carry the pullback-unit image of the
-sheafification-unit image of `x ⊗ y` to the sheafification-unit image of the presheaf
-pullback-unit image of `x ⊗ y`. -/
+/-- The first two isomorphisms of `pullbackTensorSheafObjIso` send the image of `x ⊗ y` in the
+pullback of the tensor product to its image in the sheafification of the pullback of presheaves of
+modules. -/
 lemma sheafificationCompPullback_hom_pullbackUnit_tmul
     (A B : SheafOfModules.{u} (structureRingSheaf Y))
     (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U) (y : B.val.obj U) :
@@ -394,26 +277,34 @@ lemma pullbackTensorSheafObjIso_hom_apply (V : (Opens X.carrier)ᵒᵖ)
               (Hom.app ((pullbackFunctor f).map (DCAG.SheafOfModules.Tensor.sheafTensorObjIso
                 ⟨Y.presheaf, Y.IsSheaf⟩ A B).hom).val V z)))) := rfl
 
-/-- The isomorphism `DCAG.PullbackTensor.pullbackTensorSheafObjIso` *is* the canonical
-comparison morphism `DCAG.RingedSpace.comparison`. -/
-theorem pullbackTensorSheafObjIso_hom_eq_comparison :
-    (pullbackTensorSheafObjIso f A B).hom = comparison f A B := by
-  refine comparison_unique f A B _ fun U x y => ?_
-  refine (homEquiv_val_app f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-      ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B)
-      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨X.presheaf, X.IsSheaf⟩).obj ((pullbackFunctor f).obj A)).obj ((pullbackFunctor f).obj B))
-      (pullbackTensorSheafObjIso f A B).hom U
-      (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
-        ⟨Y.presheaf, Y.IsSheaf⟩).unit.app
-          (_root_.PresheafOfModules.tensorObj A.val B.val)) U (x ⊗ₜ y))).trans ?_
-  rw [pullbackTensorSheafObjIso_hom_apply f A B ((opensMap f).op.obj U)
-      (pullbackUnit f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
-        ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B) U
-        (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
-          ⟨Y.presheaf, Y.IsSheaf⟩).unit.app
-            (_root_.PresheafOfModules.tensorObj A.val B.val)) U (x ⊗ₜ y))),
-    sheafificationCompPullback_hom_pullbackUnit_tmul f A B U x y]
+/-- The last three isomorphisms of `pullbackTensorSheafObjIso` send the image of `x ⊗ y` in the
+sheafification of the pullback to the image of the tensor product of the images of `x` and `y`. -/
+private lemma map_pullbackIso_inv_shUnit_tmul (U : (Opens Y.carrier)ᵒᵖ) (x : A.val.obj U)
+    (y : B.val.obj U) :
+    Hom.app ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        ⟨X.presheaf, X.IsSheaf⟩)).map
+          (((SheafOfModules.pullbackIso.{u} (structureSheafHom f)).inv.app A,
+              (SheafOfModules.pullbackIso.{u} (structureSheafHom f)).inv.app B) :
+            (((PresheafOfModules.sheafification (𝟙 (structureRingSheaf X).obj)).obj
+                ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj A.val),
+              (PresheafOfModules.sheafification (𝟙 (structureRingSheaf X).obj)).obj
+                ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj B.val)) :
+                _ × _) ⟶ ((pullbackFunctor f).obj A, (pullbackFunctor f).obj B))).val
+          ((opensMap f).op.obj U)
+        (Hom.app (sheafificationTensorObjIso X
+            ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj A.val)
+            ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj B.val)).hom.val _
+          (Hom.app ((PresheafOfModules.sheafification
+                (𝟙 (structureRingSheaf X).obj)).map
+              ((pullbackTensorIso f.hom.c).hom.app (A.val, B.val))).val _
+            (shUnit X ((PresheafOfModules.pullback.{u} (structureSheafHom f).hom).obj
+              (tensorObj A.val B.val)) ((opensMap f).op.obj U)
+              (preUnit f (tensorObj A.val B.val) U (x ⊗ₜ y))))) =
+      Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨X.presheaf, X.IsSheaf⟩).unit.app
+          (_root_.PresheafOfModules.tensorObj ((pullbackFunctor f).obj A).val
+            ((pullbackFunctor f).obj B).val)) ((opensMap f).op.obj U)
+        (pullbackUnit f A U x ⊗ₜ pullbackUnit f B U y) := by
   refine Eq.trans (congrArg (Hom.app ((Functor.uncurry.obj
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.presheaf, X.IsSheaf⟩)).map _).val _)
@@ -440,6 +331,28 @@ theorem pullbackTensorSheafObjIso_hom_eq_comparison :
           ((pullbackFunctor f).obj B).val)) ((opensMap f).op.obj U)) ?_
   exact congrArg₂ _ (sheafPullbackIso_inv_shUnit f A U x)
     (sheafPullbackIso_inv_shUnit f B U y)
+
+/-- The isomorphism `DCAG.PullbackTensor.pullbackTensorSheafObjIso` *is* the canonical
+comparison morphism `DCAG.RingedSpace.comparison`. -/
+theorem pullbackTensorSheafObjIso_hom_eq_comparison :
+    (pullbackTensorSheafObjIso f A B).hom = comparison f A B := by
+  refine comparison_unique f A B _ fun U x y => ?_
+  refine (homEquiv_val_app f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B)
+      (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        ⟨X.presheaf, X.IsSheaf⟩).obj ((pullbackFunctor f).obj A)).obj ((pullbackFunctor f).obj B))
+      (pullbackTensorSheafObjIso f A B).hom U
+      (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
+        ⟨Y.presheaf, Y.IsSheaf⟩).unit.app
+          (_root_.PresheafOfModules.tensorObj A.val B.val)) U (x ⊗ₜ y))).trans ?_
+  rw [pullbackTensorSheafObjIso_hom_apply f A B ((opensMap f).op.obj U)
+      (pullbackUnit f (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        ⟨Y.presheaf, Y.IsSheaf⟩).obj A).obj B) U
+        (Hom.app ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction
+          ⟨Y.presheaf, Y.IsSheaf⟩).unit.app
+            (_root_.PresheafOfModules.tensorObj A.val B.val)) U (x ⊗ₜ y))),
+    sheafificationCompPullback_hom_pullbackUnit_tmul f A B U x y]
+  exact map_pullbackIso_inv_shUnit_tmul f A B U x y
 
 /-- Every component of the canonical comparison `f^*(A ⊗ B) ⟶ f^*A ⊗ f^*B` is an
 isomorphism. -/

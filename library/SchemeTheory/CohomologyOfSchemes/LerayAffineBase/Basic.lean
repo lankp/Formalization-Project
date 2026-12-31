@@ -2,139 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/LerayAffineBase/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyGlue.AffineOpenVanishing
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import Preliminaries.CohomologyOfSheaves.LeraySectionsCollapse.Leray
-public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Cohomology
-public import Preliminaries.SheavesOfModules.ProjTwistFunctor.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProjNoetherian.Basic
-public import SchemeTheory.CohomologyOfSchemes.UniformVanishing.Basic
-public import SchemeTheory.CohomologyOfSchemes.ProperCoherentFiniteType.Basic
-public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjGradedRing.Basic
-public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
-public import Mathlib.AlgebraicGeometry.ProjectiveSpectrum.Proper
-public import SchemeTheory.CohomologyOfSchemes.SheafOfModulesEnoughInjectives
 public import Preliminaries.HomologicalAlgebra.HigherDirectImage.DimensionShifting
+public import Preliminaries.SheavesOfModules.ProjTwistFunctor.TensorExact
+public import SchemeTheory.CohomologyOfSchemes.HighTwistDevissage.Descending
+public import SchemeTheory.CohomologyOfSchemes.QcohInduction.Basic
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjTwist
 
 /-!
-# Leray degeneration over an affine base
+# Cohomology and higher direct images over an affine base
 
-Let `f : X ⟶ Y` be a morphism of schemes with `Y` **affine**. The cohomology `Hᵖ(X, ℱ)` is the
-right derived functor of the *composite* `f_* ⋙ Γ(Y, -)` — on the nose, by
-`DCAG.SchemeCohomology.Hfunctor_eq_rightDerived_comp` — so it is governed by the Leray spectral
-sequence of that composite, whose second page is `Hⁱ(Y, Rʲf_*ℱ)`. Over an affine base and for
-quasi-coherent higher direct images the page is concentrated in the column `i = 0`, and the
-sequence degenerates. The consequence this file proves is the vanishing half of that degeneration:
-
-> if `Rᑫf_*ℱ = 0` for every `q ≥ n`, then `Hᵖ(X, ℱ) = 0` for every `p ≥ n` (and `p > 0`).
-
-That turns a bound on the **relative** higher direct images into a bound on **absolute**
-cohomology, which is exactly the step between the relative bound
-`DCAG.AlgebraicGeometry.Tag0B5QUniformTwistBound.exists_isZero_rightDerivedPlus_twist` and the
-hypothesis `hbound` of [Stacks, Tag 0B5Q] assertion (3).
+Let `f : X ⟶ Y` be a morphism of schemes and `ℱ` a module on `X`.
 
 ## Main definitions
 
-* `DCAG.AlgebraicGeometry.LerayAffineBase.hdi`: `Rᑫf_*`, Mathlib's `ℕ`-indexed higher direct
-  image, in the spelling the `ℕ`-indexed cohomology `Hgroup` is stated over.
-* `DCAG.AlgebraicGeometry.LerayAffineBase.HasAcyclicDirectImages`: every higher direct image of
-  `ℱ` has vanishing positive-degree cohomology on `Y`. This is the hypothesis the degeneration
-  really needs; over an affine base it is *supplied*, not assumed (see
-  `hasAcyclicDirectImages_of_isAffine`).
+* `DCAG.AlgebraicGeometry.LerayAffineBase.hdi`: the higher direct image `Rᑫ f_* ℱ`, `q : ℕ`.
+* `DCAG.AlgebraicGeometry.LerayAffineBase.HasAcyclicDirectImages`: the property that every `Rᑫ f_*
+  ℱ` has no cohomology in positive degrees.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_hdi`: **the degeneration, in
-  its general form.** For any morphism of schemes, if all the higher direct images of `ℱ` are
-  acyclic for `Γ(Y, -)` and those in degrees `≥ n` vanish, then `Hᵖ(X, ℱ) = 0` for `p ≥ n`,
-  `p > 0`.
-* `DCAG.AlgebraicGeometry.LerayAffineBase.hasAcyclicDirectImages_of_isAffine`: over an affine
-  base, for `f` quasi-compact and quasi-separated and `ℱ` quasi-coherent, the acyclicity
-  hypothesis holds — this is the composition of
-  `DCAG.Cohomology.AffineOpen.isZero_hgroup_of_isAffine` with
-  `DCAG.AlgebraicGeometry.QuasicoherentPushforwardInduction.higherDirectImage_isQuasicoherent`.
-* `DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_rightDerivedPlus`: the two
-  previous results composed, with the input in the `ℤ`-indexed `rightDerivedPlus` spelling that
-  the Tag 01XJ uniform vanishing produces.
-
-## Why this is not an existing Leray collapse
-
-Three statements in this repository are near-misses, and each fails for a different reason.
-
-* `DCAG.LeraySections.schemeCohomologyIsoOfVanishingHigherDirectImages` ([Stacks, Tag 01F4]
-  part (1)) asks that **all** positive higher direct images vanish. For the application that is
-  the conclusion one is trying to reach, not a hypothesis one has. It is nevertheless the base
-  case of the induction below, and the only place that collapse is used.
-* `DCAG.AffineCohomologyPushforward.cohomologyPushforwardIso` ([Stacks, Tag 089W]) asks that
-  `f` be an affine *morphism*. The degeneration here is from affineness of the **base**, and
-  `AlgebraicGeometry.Proj.toSpecZero 𝒜` is not an affine morphism.
-* `DCAG.RelativeLeray.exists_spectralSequence_relativeLeray` produces the spectral sequence as
-  an existence statement with `Nonempty`-valued page identifications, so no degeneration argument
-  can be run through it: nothing identifies its `E₂^{0,p}` with `Hᵖ(X, ℱ)`.
-
-**The bridge is therefore not a composition of two known facts.** The two obvious ingredients —
-affine vanishing and quasi-coherence of the higher direct images — are what make
-the *second page* concentrated in one column, but collapsing a spectral sequence concentrated in
-one column is itself a theorem, and nothing in the library has it for this pair of functors.
-What is done here instead is the classical dimension-shifting proof of the same collapse, which
-avoids the spectral sequence altogether and stays inside the `ℕ`-indexed derived functors that
-`Hgroup` is defined by:
-
-1. embed `ℱ` in an injective `𝒪_X`-module, `0 → ℱ → ℐ → 𝒬 → 0`;
-2. `Rᑫf_*ℐ = 0` for `q > 0`, so the connecting map `Rᑫf_*𝒬 ⟶ Rᑫ⁺¹f_*ℱ` is an isomorphism for
-   `q ≥ 1`, which moves the vanishing bound down by one on `𝒬`;
-3. `Hᵖ(X, ℐ) = 0` for `p > 0`, so `Hᵖ⁻¹(X, 𝒬) = 0` forces `Hᵖ(X, ℱ) = 0`;
-4. the acyclicity hypothesis `HasAcyclicDirectImages` passes from `ℱ` to `𝒬`. This is the one
-   step that is not formal: `f_*` is only left exact, so `f_*𝒬` sits in a **four**-term exact
-   sequence `0 → f_*ℱ → f_*ℐ → f_*𝒬 → R¹f_*ℱ → 0` (right exactness at the last term is
-   `R¹f_*ℐ = 0`), which is split here into two short exact sequences through `coker(f_*ℱ → f_*ℐ)`.
-   Acyclicity of `f_*ℐ` for `Γ(Y, -)` is
-   `DCAG.LeraySections.rightAcyclic_secF_schemePushforward_obj` ([Stacks, Tag 01EX]), and
-   acyclicity of `R¹f_*ℱ` is where the affine base enters;
-5. the induction terminates at `n = 0`, where all higher direct images vanish and
-   Tag 01F4 part (1) applies.
-
-So the degeneration is **unconditional over an affine base** for `f` quasi-compact and
-quasi-separated and `ℱ` quasi-coherent: `hasAcyclicDirectImages_of_isAffine` carries no further
-hypothesis. Stated for a general base it carries exactly one, `HasAcyclicDirectImages`, and that
-hypothesis is necessary — it is the statement that the second page has only one column.
-
-## What is still owed for [Stacks, Tag 0B5Q]
-
-`hbound` is discharged (`exists_isZero_hgroup_twist`). The other hypothesis, `step`, is Tag 0B5Q
-assertion (1) — every coherent sheaf on `Proj 𝒜` is a quotient of a finite direct sum of twists
-`𝒪(-d)` — together with short exactness of the twisted sequence and eventual acyclicity of the
-middle term. None of that is here, and none of it is in either tree: the only statement of that
-shape is `DCAG.AmpleGlobalGeneration.IsQuotientOfNegativeTwists`, which is for an ample
-invertible module rather than for the twisting sheaf of an arbitrary graded ring.
-
-## Implementation notes
-
-**Indexing.** Everything is in Mathlib's `ℕ`-indexed `CategoryTheory.Functor.rightDerived`,
-because `Hgroup` is, and because the long exact sequence available in this repository
-(`DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives`) is stated there. The
-`ℤ`-indexed inputs are converted at the boundary by
-`DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff`, and `R⁰f_*` is identified with `f_*` by
-`CategoryTheory.Functor.rightDerivedZeroIsoSelf`, which needs left exactness of `f_*` —
-`DCAG.SchemeCohomology.pushforward_preservesFiniteLimits`.
-
-**The three `rfl`-equal spellings of the `Proj` ring sheaf.** `projRingSheaf 𝒜` and
-`(Proj 𝒜).ringCatSheaf` are the same term (`DCAG.AlgebraicGeometry.ProjTrivialization`'s
-`ringCatSheaf_eq`, by `rfl`), but instance search crosses neither direction, `Scheme.Modules`
-being a `def`. In the `Proj` section below the quasi-coherence of a twist is therefore passed by
-`@`-application rather than left to search.
+* `DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_hdi`: if `ℱ` has this property and
+  `Rᑫ f_* ℱ = 0` for `q ≥ n`, then `Hᵖ(X, ℱ) = 0` for `p ≥ n`, `p > 0`.
+* `DCAG.AlgebraicGeometry.LerayAffineBase.hasAcyclicDirectImages_of_isAffine`: quasi-coherent
+  modules have this property if `Y` is affine and `f` is quasi-compact and quasi-separated.
 
 ## References
 
 * [Stacks Project, Tag 01F4](https://stacks.math.columbia.edu/tag/01F4)
-* [Stacks Project, Tag 01F6](https://stacks.math.columbia.edu/tag/01F6)
-* [Stacks Project, Tag 01EX](https://stacks.math.columbia.edu/tag/01EX)
 * [Stacks Project, Tag 01XB](https://stacks.math.columbia.edu/tag/01XB)
-* [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
-* [Stacks Project, Tag 0B5Q](https://stacks.math.columbia.edu/tag/0B5Q)
 -/
 
 @[expose] public noncomputable section
@@ -144,66 +46,24 @@ open AlgebraicGeometry
 
 universe u v
 
+open DCAG.HighTwistDevissage (isZero_obj_X₁_succ isZero_obj_X₂ isZero_obj_X₃)
+
 namespace DCAG.AlgebraicGeometry.LerayAffineBase
 
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
--- Module sheaves on a scheme form an abelian category with enough injectives, at the spelling
--- `AlgebraicGeometry.Scheme.ringCatSheaf` the statements below use.
+-- For modules over `X.ringCatSheaf`: an abelian category with enough injectives.
 attribute [local instance] _root_.DCAG.SchemeCohomology.sheafOfModules_abelian
   _root_.DCAG.Cohomology.enoughInjectives_sheafOfModules_ringCatSheaf
 
-/-! ### Three-term chases in a cohomological δ-functor
-
-The long exact sequence is used only through the three statements below, each of which reads one
-vanishing off the vanishing of the two neighbouring terms. They are stated for an arbitrary
-cohomological δ-functor; `isZero_obj_X₃` is
-`DCAG.HighTwistDevissage.isZero_obj_of_shortExact_of_isZero` restated here so that this file
-does not depend on the dévissage engine. -/
-
-section DeltaFunctorChase
-
-variable {A : Type*} [Category* A] [Abelian A] {B : Type*} [Category* B]
-  [Preadditive B] (D : DeltaFunctor A B) {S : ShortComplex A}
-
-/-- If `Dⁿ(X₂)` and `Dⁿ⁺¹(X₁)` vanish then so does `Dⁿ(X₃)`. -/
-theorem isZero_obj_X₃ (hS : S.ShortExact) (n : ℕ) (h₂ : IsZero ((D.functor n).obj S.X₂))
-    (h₁ : IsZero ((D.functor (n + 1)).obj S.X₁)) : IsZero ((D.functor n).obj S.X₃) :=
-  haveI : Mono (D.δ hS n) :=
-    D.mono_δ_of_map_g_eq_zero hS n (h₂.eq_zero_of_src ((D.functor n).map S.g))
-  IsZero.of_mono_eq_zero (D.δ hS n) (h₁.eq_zero_of_tgt (D.δ hS n))
-
-/-- If `Dⁿ⁺¹(X₂)` and `Dⁿ(X₃)` vanish then so does `Dⁿ⁺¹(X₁)`. -/
-theorem isZero_obj_X₁_succ (hS : S.ShortExact) (n : ℕ)
-    (h₂ : IsZero ((D.functor (n + 1)).obj S.X₂)) (h₃ : IsZero ((D.functor n).obj S.X₃)) :
-    IsZero ((D.functor (n + 1)).obj S.X₁) :=
-  haveI : Epi (D.δ hS n) :=
-    D.epi_δ_of_map_f_eq_zero hS n (h₂.eq_zero_of_tgt ((D.functor (n + 1)).map S.f))
-  IsZero.of_epi_eq_zero (D.δ hS n) (h₃.eq_zero_of_src (D.δ hS n))
-
-variable [HasZeroObject B]
-
-/-- If `Dⁿ(X₁)` and `Dⁿ(X₃)` vanish then so does `Dⁿ(X₂)`. -/
-theorem isZero_obj_X₂ (hS : S.ShortExact) (n : ℕ) (h₁ : IsZero ((D.functor n).obj S.X₁))
-    (h₃ : IsZero ((D.functor n).obj S.X₃)) : IsZero ((D.functor n).obj S.X₂) :=
-  haveI : Mono ((D.functor n).map S.g) :=
-    (ShortComplex.exact_iff_mono _ (h₁.eq_zero_of_src ((D.functor n).map S.f))).1
-      (D.exact_map hS n)
-  IsZero.of_mono_eq_zero ((D.functor n).map S.g) (h₃.eq_zero_of_tgt _)
-
-end DeltaFunctorChase
-
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- **The `q`-th higher direct image, `ℕ`-indexed.** This is the spelling that pairs with
-`Hgroup`; the `ℤ`-indexed `Functor.rightDerivedPlus` form is converted to it by
-`DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff`. -/
+/-- The higher direct image `Rᑫ f_* F`, `q : ℕ`; reducible, as it is only an abbreviation. -/
 abbrev hdi (q : ℕ) (F : X.Modules) : Y.Modules :=
   ((Scheme.Modules.pushforward f).rightDerived q).obj F
 
-/-- The long exact cohomology sequence over the top open of a scheme, as a cohomological
-δ-functor. -/
+/-- The cohomology of modules on a scheme as a cohomological `δ`-functor. -/
 abbrev secDelta (Z : Scheme.{u}) :=
   DCAG.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
     (secF Z.ringCatSheaf (⊤ : Opens Z.carrier))
@@ -227,15 +87,12 @@ theorem isZero_hgroup_injective (p : ℕ) (I : X.Modules) (hI : Injective I) :
   @Functor.isZero_rightDerived_obj_injective_succ _ _ _ _ _ _ _
     (secF X.ringCatSheaf ⊤) _ p I hI
 
-/-- Vanishing of the cohomology `Hᵖ(Y, -)` transfers along an isomorphism of modules. -/
+/-- Let `F ≅ G`.  If `Hᵖ(Y, F) = 0`, then `Hᵖ(Y, G) = 0`. -/
 private theorem isZero_hgroup_of_iso {p : ℕ} {G H : Y.Modules} (e : G ≅ H)
     (h : IsZero (Hgroup Y.ringCatSheaf ⊤ p H)) : IsZero (Hgroup Y.ringCatSheaf ⊤ p G) :=
   h.of_iso ((Hfunctor Y.ringCatSheaf ⊤ p).mapIso e)
 
-/-- **The pushforward of an injective module has vanishing higher cohomology on the target.**
-This is the acyclicity input of [Stacks, Tag 01EX], proved as
-`DCAG.LeraySections.rightAcyclic_secF_schemePushforward_obj`, read in Mathlib's `ℕ`-indexed
-right derived functors. -/
+/-- The direct image of an injective module has no cohomology in positive degrees. -/
 theorem isZero_hgroup_pushforward_injective (p : ℕ) (hp : 0 < p) (I : X.Modules)
     (hI : Injective I) :
     IsZero (Hgroup Y.ringCatSheaf ⊤ p ((Scheme.Modules.pushforward f).obj I)) := by
@@ -244,8 +101,7 @@ theorem isZero_hgroup_pushforward_injective (p : ℕ) (hp : 0 < p) (I : X.Module
     (secF Y.ringCatSheaf ⊤) _).2 inferInstance).1 h (p : ℤ) (by exact_mod_cast hp)
   exact (DCAG.DerivedIndexing.isZero_rightDerivedPlus_obj_iff _ rfl _).1 h2
 
-/-- `R⁰f_*ℐ` has vanishing higher cohomology on the target, for `ℐ` injective: the previous
-statement transported along `CategoryTheory.Functor.rightDerivedZeroIsoSelf`. -/
+/-- For an injective module `ℐ`, `R⁰ f_* ℐ` has no cohomology in positive degrees. -/
 theorem isZero_hgroup_hdi_zero_injective (p : ℕ) (hp : 0 < p) (I : X.Modules)
     (hI : Injective I) : IsZero (Hgroup Y.ringCatSheaf ⊤ p (hdi f 0 I)) :=
   isZero_hgroup_of_iso ((Functor.rightDerivedZeroIsoSelf (Scheme.Modules.pushforward f)).app I)
@@ -253,23 +109,31 @@ theorem isZero_hgroup_hdi_zero_injective (p : ℕ) (hp : 0 < p) (I : X.Modules)
 
 /-! ### The acyclicity hypothesis -/
 
-/-- **Every higher direct image of `ℱ` is acyclic for `Γ(Y, -)`.** This is the hypothesis under
-which the Leray spectral sequence of `f_* ⋙ Γ(Y, -)` has its second page concentrated in the
-column `i = 0`, and therefore degenerates. Over an affine base it is automatic for a
-quasi-coherent `ℱ` and a quasi-compact quasi-separated `f`
-(`hasAcyclicDirectImages_of_isAffine`). -/
+/-- Every higher direct image of `ℱ` has no cohomology in positive degrees. -/
 def HasAcyclicDirectImages (F : X.Modules) : Prop :=
   ∀ q p : ℕ, 0 < p → IsZero (Hgroup Y.ringCatSheaf ⊤ p (hdi f q F))
 
 /-! ### The dévissage step -/
 
+/-- Let `A ⟶ B ⟶ C ⟶ D ⟶ 0` be exact.  Then `0 ⟶ coker (A ⟶ B) ⟶ C ⟶ D ⟶ 0` is exact. -/
+private theorem shortExact_cokernel_desc {𝒜 : Type*} [Category* 𝒜] [Abelian 𝒜] {A B C D : 𝒜}
+    {u : A ⟶ B} {v : B ⟶ C} {δ : C ⟶ D} [Epi δ] {huv : u ≫ v = 0} {hvδ : v ≫ δ = 0}
+    (h₁ : (ShortComplex.mk u v huv).Exact) (h₂ : (ShortComplex.mk v δ hvδ).Exact) :
+    ∃ h, (ShortComplex.mk (cokernel.desc u v huv) δ h).ShortExact := by
+  have h : cokernel.desc u v huv ≫ δ = 0 := by
+    rw [← cancel_epi (cokernel.π u), cokernel.π_desc_assoc, hvδ, comp_zero]
+  have : Mono (cokernel.desc u v huv) := h₁.mono_cokernelDesc
+  refine ⟨h, ShortComplex.ShortExact.mk' ?_ inferInstance inferInstance⟩
+  exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono
+    ({ τ₁ := cokernel.π u, τ₂ := 𝟙 C, τ₃ := 𝟙 D } :
+      ShortComplex.mk v δ hvδ ⟶ ShortComplex.mk (cokernel.desc u v huv) δ h)).1 h₂
+
 section Devissage
 
 variable {S : ShortComplex X.Modules}
 
-/-- For a short exact sequence `0 → ℱ → ℐ → 𝒬 → 0` with `ℐ` injective, the connecting morphism
-`Rᑫ⁺¹f_*𝒬 ⟶ Rᑫ⁺²f_*ℱ` is an isomorphism: both neighbours in the long exact sequence are higher
-direct images of `ℐ`, hence zero. -/
+/-- Let `0 → ℱ → ℐ → 𝒬 → 0` be a short exact sequence with `ℐ` injective.  The connecting morphism
+`Rᑫ⁺¹ f_* 𝒬 ⟶ Rᑫ⁺² f_* ℱ` is an isomorphism. -/
 theorem isIso_pushDelta_δ (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ) :
     IsIso ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS (q + 1)) := by
   have := (HigherDirectImage.pushforwardDeltaFunctor f).mono_δ_of_map_g_eq_zero hS (q + 1)
@@ -278,21 +142,22 @@ theorem isIso_pushDelta_δ (hS : S.ShortExact) (hinj : Injective S.X₂) (q : �
     ((isZero_hdi_injective f (q + 1) S.X₂ hinj).eq_zero_of_tgt _)
   exact isIso_of_mono_of_epi _
 
-/-- The connecting isomorphism `Rᑫ⁺¹f_*𝒬 ≅ Rᑫ⁺²f_*ℱ` of `isIso_pushDelta_δ`. -/
+/-- Let `0 → ℱ → ℐ → 𝒬 → 0` be a short exact sequence with `ℐ` injective.  The isomorphism `Rᑫ⁺¹ f_*
+𝒬 ≅ Rᑫ⁺² f_* ℱ`. -/
 def hdiδIso (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ) :
     ((HigherDirectImage.pushforwardDeltaFunctor f).functor (q + 1)).obj S.X₃ ≅
       ((HigherDirectImage.pushforwardDeltaFunctor f).functor (q + 1 + 1)).obj S.X₁ :=
   have := isIso_pushDelta_δ f hS hinj q
   asIso ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS (q + 1))
 
-/-- The vanishing bound on the higher direct images drops by one along the dévissage. -/
+/-- Let `0 → ℱ → ℐ → 𝒬 → 0` be a short exact sequence with `ℐ` injective.  If `Rᑫ⁺² f_* ℱ = 0`, then
+`Rᑫ⁺¹ f_* 𝒬 = 0`. -/
 theorem isZero_hdi_X₃_of_isZero_hdi_X₁ (hS : S.ShortExact) (hinj : Injective S.X₂) (q : ℕ)
     (h : IsZero (hdi f (q + 1 + 1) S.X₁)) : IsZero (hdi f (q + 1) S.X₃) :=
   h.of_iso (hdiδIso f hS hinj q)
 
-/-- **The degree shift on cohomology along a dévissage by an injective.** For
-`0 → ℱ → ℐ → 𝒬 → 0` with `ℐ` injective, `Hᵐ(X, 𝒬) = 0` forces `Hᵐ⁺¹(X, ℱ) = 0`: the connecting
-morphism is epi because `Hᵐ⁺¹(X, ℐ) = 0`. -/
+/-- Let `0 → ℱ → ℐ → 𝒬 → 0` be a short exact sequence with `ℐ` injective.  If `Hᵐ(X, 𝒬) = 0`, then
+`Hᵐ⁺¹(X, ℱ) = 0`. -/
 theorem isZero_hgroup_succ_of_isZero_hgroup (hS : S.ShortExact) (hinj : Injective S.X₂) (m : ℕ)
     (h : IsZero (Hgroup X.ringCatSheaf ⊤ m S.X₃)) :
     IsZero (Hgroup X.ringCatSheaf ⊤ (m + 1) S.X₁) := by
@@ -300,10 +165,8 @@ theorem isZero_hgroup_succ_of_isZero_hgroup (hS : S.ShortExact) (hinj : Injectiv
     (isZero_hgroup_injective m S.X₂ hinj) h
   rwa [secDelta_functor] at hz
 
-/-- **The acyclicity hypothesis passes to the quotient term of a dévissage by an injective.**
-This is the step that is not formal: `f_*` is only left exact, so the sequence
-`0 → f_*ℱ → f_*ℐ → f_*𝒬 → R¹f_*ℱ → 0` has four terms, and it is split here through
-`coker(f_*ℱ → f_*ℐ)`. Exactness at the last term is `R¹f_*ℐ = 0`. -/
+/-- Let `0 → ℱ → ℐ → 𝒬 → 0` be a short exact sequence with `ℐ` injective.  If every higher direct
+image of `ℱ` has no cohomology in positive degrees, then the same holds for `𝒬`. -/
 theorem hasAcyclicDirectImages_X₃ (hS : S.ShortExact) (hinj : Injective S.X₂)
     (h₁ : HasAcyclicDirectImages f S.X₁) : HasAcyclicDirectImages f S.X₃ := by
   intro q p hp
@@ -311,60 +174,26 @@ theorem hasAcyclicDirectImages_X₃ (hS : S.ShortExact) (hinj : Injective S.X₂
   | q + 1 =>
       exact isZero_hgroup_of_iso (hdiδIso f hS hinj q) (h₁ (q + 1 + 1) p hp)
   | 0 =>
-      -- `u`, `v` and `δ₀` are the first three maps of the four-term sequence.
-      set u := ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0).map S.f with hu
-      set v := ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0).map S.g with hv
-      have hmap := (HigherDirectImage.pushforwardDeltaFunctor f).exact_map hS 0
-      have hδ₁ := (HigherDirectImage.pushforwardDeltaFunctor f).exact_δ₁ hS 0
-      have hδepi : Epi ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) :=
+      let u := ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0).map S.f
+      have : Mono u := (HigherDirectImage.pushforwardDeltaFunctor f).mono_map_f hS
+      have : Epi ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) :=
         (HigherDirectImage.pushforwardDeltaFunctor f).epi_δ_of_map_f_eq_zero hS 0
           ((isZero_hdi_injective f 0 S.X₂ hinj).eq_zero_of_tgt _)
-      -- The first short exact sequence, `0 → R⁰f_*ℱ → R⁰f_*ℐ → coker u → 0`.
-      have hSC₁ : (ShortComplex.mk u (cokernel.π u) (cokernel.condition u)).ShortExact :=
-        { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel u)
-          mono_f := (HigherDirectImage.pushforwardDeltaFunctor f).mono_map_f hS
-          epi_g := inferInstance }
-      -- The second one, `0 → coker u → R⁰f_*𝒬 → R¹f_*ℱ → 0`.
-      set w := cokernel.desc u v (ShortComplex.map S
-          ((HigherDirectImage.pushforwardDeltaFunctor f).functor 0)).zero with hw
-      have hπw : cokernel.π u ≫ w = v := cokernel.π_desc _ _ _
-      have hw0 : w ≫ (HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0 = 0 := by
-        rw [← cancel_epi (cokernel.π u), comp_zero, ← Category.assoc, hπw]
-        exact (HigherDirectImage.pushforwardDeltaFunctor f).map_g_δ hS 0
-      have hlift : kernel.lift ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) v
-          ((HigherDirectImage.pushforwardDeltaFunctor f).map_g_δ hS 0) =
-          cokernel.π u ≫ kernel.lift ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) w hw0 :=
-              by
-        rw [← cancel_mono (kernel.ι ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0))]
-        simp only [kernel.lift_ι, Category.assoc]
-        exact hπw.symm
-      have hSC₂ : (ShortComplex.mk w ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0)
-          hw0).ShortExact := by
-        refine { exact := ?_, mono_f := hmap.mono_cokernelDesc, epi_g := hδepi }
-        rw [ShortComplex.exact_iff_epi_kernel_lift]
-        have : Epi (cokernel.π u ≫ kernel.lift
-            ((HigherDirectImage.pushforwardDeltaFunctor f).δ hS 0) w hw0) := by
-          rw [← hlift]; exact hδ₁.epi_kernelLift
-        exact epi_of_epi (cokernel.π u) _
-      -- `coker u` is acyclic: both its neighbours in the first sequence are.
-      have hcoker : ∀ m : ℕ, 0 < m → IsZero (Hgroup Y.ringCatSheaf ⊤ m (cokernel u)) :=
-        fun m hm ↦ isZero_obj_X₃ (secDelta Y) hSC₁ m
-          (isZero_hgroup_hdi_zero_injective f m hm S.X₂ hinj) (h₁ 0 (m + 1) (by omega))
-      -- and then so is `R⁰f_*𝒬`, by the second sequence and acyclicity of `R¹f_*ℱ`.
-      exact isZero_obj_X₂ (secDelta Y) hSC₂ p (hcoker p hp) (h₁ 1 p hp)
+      have h₂ : (ShortComplex.mk u (cokernel.π u) (cokernel.condition u)).ShortExact :=
+        ShortComplex.ShortExact.mk' (ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel u))
+          inferInstance inferInstance
+      obtain ⟨_, h₃⟩ := shortExact_cokernel_desc
+        ((HigherDirectImage.pushforwardDeltaFunctor f).exact_map hS 0)
+        ((HigherDirectImage.pushforwardDeltaFunctor f).exact_δ₁ hS 0)
+      exact isZero_obj_X₂ (secDelta Y) h₃ p (isZero_obj_X₃ (secDelta Y) h₂ p
+        (isZero_hgroup_hdi_zero_injective f p hp S.X₂ hinj) (h₁ 0 (p + 1) (by lia))) (h₁ 1 p hp)
 
 end Devissage
 
 /-! ### The degeneration -/
 
-/-- **Leray degeneration, in its general form.** Let `f : X ⟶ Y` be a morphism of schemes and let
-`ℱ` be an `𝒪_X`-module all of whose higher direct images are acyclic for `Γ(Y, -)`. If
-`Rᑫf_*ℱ = 0` for every `q ≥ n`, then `Hᵖ(X, ℱ) = 0` for every `p ≥ n` with `p > 0`.
-
-The proof is descending induction on `n` by dimension shifting; the case `n = 0` is
-[Stacks, Tag 01F4] part (1),
-`DCAG.LeraySections.schemeCohomologyIsoOfVanishingHigherDirectImages`, followed by the
-acyclicity hypothesis in degree `0`. -/
+/-- Let `ℱ` be a module on `X` whose higher direct images have no cohomology in positive degrees.
+If `Rᑫ f_* ℱ = 0` for `q ≥ n`, then `Hᵖ(X, ℱ) = 0` for `p ≥ n` with `p > 0`. -/
 theorem isZero_hgroup_of_isZero_hdi (n : ℕ) :
     ∀ F : X.Modules, HasAcyclicDirectImages f F →
       (∀ q : ℕ, 0 < q → n ≤ q → IsZero (hdi f q F)) →
@@ -391,36 +220,28 @@ theorem isZero_hgroup_of_isZero_hdi (n : ℕ) :
       have hinj : Injective S.X₂ := Injective.injective_under F
       have hvan₃ : ∀ q : ℕ, 0 < q → n ≤ q → IsZero (hdi f q S.X₃) := by
         intro q hq hnq
-        obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by omega⟩
+        obtain ⟨q', rfl⟩ : ∃ q', q = q' + 1 := ⟨q - 1, by lia⟩
         exact isZero_hdi_X₃_of_isZero_hdi_X₁ f hS hinj q'
-          (hvan (q' + 1 + 1) (by omega) (by omega))
-      obtain ⟨m, rfl⟩ : ∃ m, p = m + 1 := ⟨p - 1, by omega⟩
-      have hQ := ih S.X₃ (hasAcyclicDirectImages_X₃ f hS hinj hA) hvan₃ m (by omega) (by omega)
+          (hvan (q' + 1 + 1) (by lia) (by lia))
+      obtain ⟨m, rfl⟩ : ∃ m, p = m + 1 := ⟨p - 1, by lia⟩
+      have hQ := ih S.X₃ (hasAcyclicDirectImages_X₃ f hS hinj hA) hvan₃ m (by lia) (by lia)
       exact isZero_hgroup_succ_of_isZero_hgroup hS hinj m hQ
 
-/-- **Over an affine base the acyclicity hypothesis is automatic.** For `f` quasi-compact and
-quasi-separated and `ℱ` quasi-coherent, every higher direct image `Rᑫf_*ℱ` is quasi-coherent
-(`DCAG.AlgebraicGeometry.QuasicoherentPushforwardInduction.higherDirectImage_isQuasicoherent`) and
-therefore
-has no higher cohomology on an affine scheme
-(`DCAG.Cohomology.AffineOpen.isZero_hgroup_of_isAffine`).
-
-This is the only place affineness of the base is used, and it carries no further hypothesis. -/
+/-- Let `Y` be affine, `f` quasi-compact and quasi-separated and `ℱ` quasi-coherent.  The higher
+direct images of `ℱ` have no cohomology in positive degrees. -/
 theorem hasAcyclicDirectImages_of_isAffine [IsAffine Y] [QuasiCompact f] [QuasiSeparated f]
     (F : X.Modules) [F.IsQuasicoherent] : HasAcyclicDirectImages f F := by
   intro q p hp
   have : (((Scheme.Modules.pushforward f).rightDerivedPlus (q : ℤ)).obj F).IsQuasicoherent :=
-    DCAG.AlgebraicGeometry.QuasicoherentPushforwardInduction.higherDirectImage_isQuasicoherent f F
+    DCAG.AlgebraicGeometry.HigherDirectImageQcoh.isQuasicoherent_higherDirectImage f F
       (q : ℤ)
   exact isZero_hgroup_of_iso
     ((DCAG.DerivedIndexing.rightDerivedIso (Scheme.Modules.pushforward f) q).app F)
-    (DCAG.Cohomology.AffineOpen.isZero_hgroup_of_isAffine Y
+    (DCAG.Cohomology.Cech.isZero_hgroup_of_isAffine Y
       (((Scheme.Modules.pushforward f).rightDerivedPlus (q : ℤ)).obj F) p hp)
 
-/-- **Leray degeneration over an affine base.** For `Y` affine, `f` quasi-compact and
-quasi-separated and `ℱ` quasi-coherent, a vanishing bound on the higher direct images is a
-vanishing bound on the cohomology of `ℱ`. The input is in the `ℤ`-indexed `rightDerivedPlus`
-spelling, which is the one the Tag 01XJ uniform vanishing produces. -/
+/-- Let `Y` be affine, `f` quasi-compact and quasi-separated and `ℱ` quasi-coherent.  If `Rᑫ f_* ℱ =
+0` for `q ≥ n`, then `Hᵖ(X, ℱ) = 0` for `p ≥ n` with `p > 0`. -/
 theorem isZero_hgroup_of_isZero_rightDerivedPlus [IsAffine Y] [QuasiCompact f] [QuasiSeparated f]
     (n : ℕ) (F : X.Modules) [F.IsQuasicoherent]
     (hvan : ∀ q : ℕ, n ≤ q →

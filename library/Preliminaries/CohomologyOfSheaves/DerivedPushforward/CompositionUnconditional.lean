@@ -2,84 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/DerivedPushforward/CompositionUnconditional.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionAlongAComposite
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.Composition
 
 /-!
-# The composition formula for derived pushforward, with nothing left over
+# The composition isomorphism of derived pushforwards
 
-Let `f : (X, 𝒪_X) ⟶ (Y, 𝒪_Y)` and `g : (Y, 𝒪_Y) ⟶ (Z, 𝒪_Z)` be morphisms of ringed spaces.
-`DCAG.Ch20.Sec28Composition.Tag0D5T` builds the canonical comparison
-
-`R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*`
-
-from the universal property of the right derived functor along `f ≫ g`, and proves it invertible
-exactly when `DCAG.Cohomology.DerivedPushforwardComposition.PushforwardComputesDerived` holds.
-`DCAG.Ch20.Sec28.Tag079WComposition` builds a *second* isomorphism between the same pair of
-functors, `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso`, from
-  uniqueness of right adjoints, and carries
-no hypothesis — but it is not the same map by construction, and the two are characterized by
-different factorizations.
-
-This file identifies them, and so proves Tag 0D5T with no hypothesis beyond the two morphisms.
+Let `f : X ⟶ Y` and `g : Y ⟶ Z` be morphisms of ringed spaces. The comparison
+`R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` is an isomorphism. It is the one that corresponds under the adjunctions
+to `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`. Hence `g_*` computes `Rg_*` on the complexes `f_* I` with `I`
+K-injective.
 
 ## Main results
 
-* `derivedPushforwardCompUnit_comp_derivedPushforwardCompIso`: the comparison from
-  degreewise pushforward along `f ≫ g`, followed by
-    `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso`, is
-  the canonical comparison of `R(f ≫ g)_*`.  This is the identification of the two isomorphisms.
-* `quasiIso_mapHomotopyCategory_pushforward_of_isKInjective`: degreewise `g_*`
-  carries a K-injective resolution of `f_* I` to a quasi-isomorphism, for `I` K-injective.  This
-  is the content of the composition formula in a form that mentions no derived category, and it is
-  what carries the result across the choices of derived category.
-* `DCAG.Cohomology.DerivedPushforwardComposition.pushforwardComputesDerived`:
-  `PushforwardComputesDerived` holds unconditionally.
-
-## Implementation notes
-
-*The shape of the argument.*
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso` is the uniqueness
-isomorphism of right adjoints of `L(f ≫ g)^*`, so the only handle on it is the coherence of the
-three derived adjunctions with it,
-  `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_comp_homEquiv`.  Transposing
-the desired equation twice under `Lg^* ⊣ Rg_*` and `Lf^* ⊣ Rf_*` turns it into an equation between
-maps out of `Lf^*(Lg^*(Q((f ≫ g)_* K)))`, where both sides are built from the *counits*: the
-compatibility of each derived counit with the degreewise one
-(`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction_counit_fac`), the
-  factorization of the derived pullback
-composition isomorphism through the degreewise one (Tag 0D5S), and finally a single identity on the
-homotopy categories.  That identity is induced degreewise from the defining property of
-`CategoryTheory.Adjunction.leftAdjointCompIso`, which is exactly how
-`DCAG.DerivedPullback.Composition.modulePullbackComp` was defined, so the mates lemma
-`CategoryTheory.conjugateEquiv_counit_symm` closes it.
-
-*Why the chase is carried out abstractly.*  `compUnit_comp_compIso_of_adjunctions` states the
-transposition argument for arbitrary categories, functors and adjunctions.  Run directly
-on the ringed-space functors, a single `rw` of counit naturality exhausts the heartbeat budget on
-the `isDefEq` check, because `derivedPushforward` and `derivedPullback` are reducible abbreviations
-of total derived functors and `kabstract` unfolds them.  At the abstract statement every term is
-small and the same chase is immediate.
-
-*Crossing the choices of derived category.*  Every statement below that mentions
-`DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward` is relative to
-  `HasDerivedCategory.standard`, because that is
-what Tags 079W and 0D5S fix.  The passage to an arbitrary `HasDerivedCategory` instance is made
-through `quasiIso_mapHomotopyCategory_pushforward_of_isKInjective`, which mentions no derived
-category at all: by `isIso_app_iff_quasiIso_mapHomotopyCategory`, invertibility of a comparison of
-a right derived functor at an object of the homotopy category is equivalent to a statement about
-quasi-isomorphisms of complexes, and that statement does not depend on the presentation or on the
-chosen localized category.
+* `derivedPullbackCompIsoCanonical_hom_app_comp_comparison`: the isomorphism
+  `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` is compatible with the comparisons with degreewise pullback.
+* `derivedPushforwardCompUnit_comp_derivedPushforwardCompIso`: the two constructions of the
+  isomorphism for pushforwards agree.
+* `DCAG.Cohomology.DerivedPushforwardComposition.pushforwardComputesDerived`: the pushforward `g_*`
+  computes `Rg_*` on the complexes `f_* I`.
 
 ## References
 
 * [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
 * [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
 -/
 
 @[expose] public section
@@ -109,18 +60,10 @@ variable {KX : Type u₁} [Category.{v₁} KX] {KY : Type u₂} [Category.{v₂}
   (c : pf ⋙ pg ≅ pgf) (d : ppg ⋙ ppf ≅ ppgf)
   (Dpb : Lg ⋙ Lf ≅ Lgf) (Dpf : Rf ⋙ Rg ≅ Rgf)
 
-/-- **The transposition argument behind the composition formula for derived pushforward.**
-Suppose given three adjunctions `ppf ⊣ pf`, `ppg ⊣ pg`, `ppgf ⊣ pgf` on the underlying
-categories and three adjunctions `Lf ⊣ Rf`, `Lg ⊣ Rg`, `Lgf ⊣ Rgf` on the localized ones, each
-derived adjunction compatible with its underlying one through the comparison maps `ηf, εf, …`
-(`hf`, `hg`, `hgf`).  Suppose the composition isomorphism `Dpb` of the left adjoints factors the
-comparison for `Lgf` through the underlying composition isomorphism `d` (`hDpb`), and that the
-composition isomorphism `Dpf` of the right adjoints is coherent for transposition (`hDpf`).  Then
-the comparison `pgf ⋙ QZ ⟶ QX ⋙ Rgf` built from `c`, `ηg` and `ηf`, followed by `Dpf`, is `ηgf` —
-provided the two composition isomorphisms agree on the underlying categories (`hdeg`).
-
-Transposing twice replaces the two sides by maps out of `Lf (Lg (QZ (pgf K)))`; there the
-hypotheses are all that is needed, and `hdeg` is where the two composition isomorphisms meet. -/
+/-- Suppose given adjunctions for `f`, `g` and `f ≫ g` on categories and on their localizations,
+compatible with comparisons `η` and `ε`. If the isomorphisms of the composites of left adjoints are
+compatible with `ε`, then the isomorphisms of the composites of right adjoints are compatible with
+`η`. -/
 theorem compUnit_comp_compIso_of_adjunctions
     (hf : ∀ K : KX, Lf.map (ηf.app K) ≫ Af.counit.app (QX.obj K) =
       εf.app (pf.obj K) ≫ QX.map (af.counit.app K))
@@ -171,15 +114,8 @@ section Degreewise
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- **The two composition isomorphisms agree, on sheaves of modules.**  Reading the
-pushforward-composition isomorphism through `g^*` and the counit of `g`, then through `f^*` and the
-counit of `f`, is the same as reading the pullback-composition isomorphism through the counit of
-`f ≫ g`.
-
-This is the defining property of `CategoryTheory.Adjunction.leftAdjointCompIso`, which is how
-`DCAG.DerivedPullback.Composition.modulePullbackComp` is built from
-`RingedSpaceModuleAdjunction.modulePushforwardComp`; the mates lemma
-`CategoryTheory.conjugateEquiv_counit_symm` is that property. -/
+/-- The isomorphisms `g^* ⋙ f^* ≅ (f ≫ g)^*` and `(f ≫ g)_* ≅ f_* ⋙ g_*` for sheaves of modules are
+compatible with the counits of the three adjunctions. -/
 theorem modulePullbackComp_hom_app_comp_counit (A : SheafOfModules.{u} (structureSheafRing X)) :
     (modulePullback f).map ((modulePullback g).map ((modulePushforwardComp f g).inv.app A) ≫
           (modulePullbackPushforwardAdjunction g).counit.app ((modulePushforward f).obj A)) ≫
@@ -191,8 +127,6 @@ theorem modulePullbackComp_hom_app_comp_counit (A : SheafOfModules.{u} (structur
     (modulePullbackPushforwardAdjunction (f ≫ g))
     ((modulePullbackPushforwardAdjunction g).comp (modulePullbackPushforwardAdjunction f))
     (modulePushforwardComp f g).inv A
-  -- `modulePushforwardComp_inv_app` would replace the component by an identity morphism written
-  -- at the other spelling of its target, after which `Functor.map_id` no longer applies.
   dsimp [-RingedSpaceModuleAdjunction.modulePushforwardComp_inv_app] at h
   rw [DCAG.DerivedPullback.Composition.modulePullbackComp, Adjunction.leftAdjointCompIso_hom,
     Adjunction.leftAdjointCompNatTrans]
@@ -217,10 +151,10 @@ theorem mapHomologicalComplex_pullbackComp_hom_app_comp_counit
           (((modulePushforward (f ≫ g)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ≫
         (Adjunction.mapHomologicalComplexAdjunction
             (modulePullbackPushforwardAdjunction (f ≫ g)) (ComplexShape.up ℤ)).counit.app K :=
-  HomologicalComplex.hom_ext _ _ fun n => modulePullbackComp_hom_app_comp_counit f g (K.X n)
+  HomologicalComplex.hom_ext _ _ fun n ↦ modulePullbackComp_hom_app_comp_counit f g (K.X n)
 
-/-- `modulePullbackComp_hom_app_comp_counit` on the unbounded homotopy categories.  This is the
-one input of `compUnit_comp_compIso_of_adjunctions` that is not formal. -/
+/-- The statement of `modulePullbackComp_hom_app_comp_counit` on the unbounded homotopy
+categories. -/
 theorem mapHomotopyCategory_pullbackComp_hom_app_comp_counit
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     ((modulePullback f).mapHomotopyCategory (ComplexShape.up ℤ)).map
@@ -247,15 +181,8 @@ variable {Y Z : RingedSpace.{u, u}} [HasDerivedCategory.{wY} (ModuleSheaves.{u} 
   (αg : DCAG.Cohomology.DerivedPushforwardComposition.pushforwardToDerivedCategory g ⟶
     DerivedCategory.Qh ⋙ Rg)
 
-/-- **Invertibility of a comparison, read on complexes.**  For a right derived functor of
-degreewise pushforward along `g`, the comparison is invertible at an object `M` of `K(𝒪_Y)`
-exactly when degreewise `g_*` carries one K-injective resolution of `M` to a quasi-isomorphism.
-
-The right-hand side mentions neither the presentation `(Rg, αg)` nor the chosen derived
-categories, which is what lets a statement proved for one choice be transported to any other.
-The proof is the naturality square of `αg` along the resolution: its other three edges are
-invertible, the comparison at a K-injective complex by Tag 070K and the image of the resolution
-because localization inverts quasi-isomorphisms. -/
+/-- Let `s : M ⟶ J` be a quasi-isomorphism to a K-injective complex. The comparison `g_* M ⟶ Rg_* M`
+is an isomorphism if and only if `g_* s` is a quasi-isomorphism. -/
 theorem isIso_app_iff_quasiIso_mapHomotopyCategory
     [Rg.IsRightDerivedFunctor αg
       (HomotopyCategory.quasiIso (ModuleSheaves.{u} Y) (ComplexShape.up ℤ))]
@@ -273,7 +200,7 @@ theorem isIso_app_iff_quasiIso_mapHomotopyCategory
     Localization.inverts DerivedCategory.Qh
       (HomotopyCategory.quasiIso (ModuleSheaves.{u} Y) (ComplexShape.up ℤ)) s hs
   rw [← DerivedCategory.isIso_Qh_map_iff]
-  refine ⟨fun h => ?_, fun h => ?_⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · have := h
     have : IsIso (DerivedCategory.Qh.map
         (((modulePushforward g).mapHomotopyCategory (ComplexShape.up ℤ)).map s) ≫
@@ -288,8 +215,9 @@ theorem isIso_app_iff_quasiIso_mapHomotopyCategory
 
 end Resolution
 
-/-- `Functor.leftDerived_fac_app` for `L(f ≫ g)^*`, at arbitrary derived categories. -/
-private theorem derivedPullbackCompIsoCanonical_hom_app_comp_comparison_aux
+/-- The isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` followed by the comparison for `L(f ≫ g)^*` is the
+comparison for `Lg^*`, then the one for `Lf^*`, then the isomorphism `g^* ⋙ f^* ≅ (f ≫ g)^*`. -/
+theorem derivedPullbackCompIsoCanonical_hom_app_comp_comparison
     {X Y Z : RingedSpace.{u, u}} [HasDerivedCategory.{wX} (ModuleSheaves.{u} X)]
     [HasDerivedCategory.{wY} (ModuleSheaves.{u} Y)] [HasDerivedCategory.{wZ} (ModuleSheaves.{u} Z)]
     (f : X ⟶ Y) (g : Y ⟶ Z)
@@ -318,29 +246,8 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {X Y Z : RingedSpace.{u, u}} (f : X ⟶ Y) (g : Y ⟶ Z)
 
-/-- The canonical comparison of Tag 0D5S factors the comparison for `L(f ≫ g)^*` through the
-degreewise pullback-composition isomorphism.  This is `CategoryTheory.Functor.leftDerived_fac_app`
-for the left derived functor `L(f ≫ g)^*`, read through
-`DCAG.DerivedPullback.Composition.derivedPullbackCompCounit_app`. -/
-theorem derivedPullbackCompIsoCanonical_hom_app_comp_comparison
-    (W : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Z)) (ComplexShape.up ℤ)) :
-    (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).hom.app
-      (DerivedCategory.Qh.obj W) ≫
-        (derivedPullbackComparison (f ≫ g)).app W =
-      (derivedPullback f).map ((derivedPullbackComparison g).app W) ≫
-        (derivedPullbackComparison f).app
-            (((modulePullback g).mapHomotopyCategory (ComplexShape.up ℤ)).obj W) ≫
-          DerivedCategory.Qh.map ((DCAG.DerivedPullback.Composition.pullbackOnHomotopyCompIso f
-            g).hom.app W) :=
-  derivedPullbackCompIsoCanonical_hom_app_comp_comparison_aux f g W
-
-/-- **The two composition isomorphisms for derived pushforward agree.**  The comparison from
-degreewise pushforward along `f ≫ g` to `Rf_* ⋙ Rg_*` of Tag 0D5T, followed by the composition
-isomorphism `DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso` of Tag
-  079W, is the canonical comparison of
-`R(f ≫ g)_*`.
-
-Both maps `R(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` are therefore the same, and so the first is invertible. -/
+/-- The comparison `(f ≫ g)_* ⟶ Rf_* ⋙ Rg_*` followed by the isomorphism `derivedPushforwardCompIso`
+is the comparison `(f ≫ g)_* ⟶ R(f ≫ g)_*`. -/
 theorem derivedPushforwardCompUnit_comp_derivedPushforwardCompIso
     (K : HomotopyCategory (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :
     (derivedPushforwardCompUnit f g (derivedPushforward f) (derivedPushforward g)
@@ -376,14 +283,14 @@ theorem isRightDerivedFunctor_comp_canonical :
   refine (Functor.isRightDerivedFunctor_iff_of_iso (derivedPushforwardUnit (f ≫ g)) _ _
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso f g).symm ?_).1
       inferInstance
-  refine NatTrans.ext (funext fun K => ?_)
+  refine NatTrans.ext (funext fun K ↦ ?_)
   dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app, Iso.symm_hom]
   rw [← derivedPushforwardCompUnit_comp_derivedPushforwardCompIso f g K, Category.assoc,
     Iso.hom_inv_id_app]
   simp
 
-/-- **`PushforwardComputesDerived` holds for the canonical derived pushforward along `g`.**  This
-is the hypothesis that the whole of Tag 0D5T was reduced to, now discharged. -/
+/-- For the chosen derived pushforward along `g`, the comparison `g_*(f_* I) ⟶ Rg_*(f_* I)` is an
+isomorphism for each K-injective complex `I`. -/
 theorem pushforwardComputesDerived_canonical :
     PushforwardComputesDerived.{u, u + 1, u + 1} f g (derivedPushforward g)
       (derivedPushforwardUnit g) :=
@@ -399,14 +306,8 @@ theorem pushforwardComputesDerived_canonical :
           (derivedPushforwardUnit f) (derivedPushforwardUnit g))).1
       (isRightDerivedFunctor_comp_canonical f g))
 
-/-- **The composition formula, with no derived category in the statement.**  If `I` is a
-K-injective complex of `𝒪_X`-modules and `s` is a quasi-isomorphism from `f_* I` to a K-injective
-complex of `𝒪_Y`-modules, then `g_* s` is a quasi-isomorphism.
-
-This is `pushforwardComputesDerived_canonical` read through
-`isIso_app_iff_quasiIso_mapHomotopyCategory`.  Because it mentions no derived category, it is the
-form in which the result holds for *every* choice of derived categories, which is what
-`pushforwardComputesDerived` then uses. -/
+/-- Let `I` be a K-injective complex of `O_X`-modules and `s : f_* I ⟶ J` a quasi-isomorphism to a
+K-injective complex. Then `g_* s` is a quasi-isomorphism. -/
 theorem quasiIso_mapHomotopyCategory_pushforward_of_isKInjective
     (I : CochainComplex (SheafOfModules.{u} (structureSheafRing X)) ℤ) (hI : I.IsKInjective)
     (J : CochainComplex (SheafOfModules.{u} (structureSheafRing Y)) ℤ) (hJ : J.IsKInjective)
@@ -443,14 +344,8 @@ variable {X Y Z : RingedSpace.{u, u}}
     DerivedCategory.Qh ⋙ Rgf)
 
 omit [HasDerivedCategory.{wX} (ModuleSheaves.{u} X)] in
-/-- **The hypothesis of Tag 0D5T holds unconditionally.**  Degreewise pushforward along `f` carries
-every K-injective complex of `𝒪_X`-modules to a complex computing any derived pushforward along
-`g`, for every choice of derived categories and every presentation of that derived pushforward.
-
-A K-injective resolution of `f_* I` exists, and
-`quasiIso_mapHomotopyCategory_pushforward_of_isKInjective` says that `g_*` carries it to a
-quasi-isomorphism; `isIso_app_iff_quasiIso_mapHomotopyCategory` turns that back into invertibility
-of the comparison. -/
+/-- For every right derived functor `Rg_*` of degreewise pushforward along `g`, the comparison
+`g_*(f_* I) ⟶ Rg_*(f_* I)` is an isomorphism for each K-injective complex `I` of `O_X`-modules. -/
 theorem pushforwardComputesDerived
     [Rg.IsRightDerivedFunctor αg
       (HomotopyCategory.quasiIso (ModuleSheaves.{u} Y) (ComplexShape.up ℤ))] :
@@ -473,27 +368,6 @@ noncomputable section CanonicalFree
 variable {X Y Z : RingedSpace.{u, u}} [HasDerivedCategory.{wX} (ModuleSheaves.{u} X)]
   [HasDerivedCategory.{wY} (ModuleSheaves.{u} Y)] [HasDerivedCategory.{wZ} (ModuleSheaves.{u} Z)]
   (f : X ⟶ Y) (g : Y ⟶ Z)
-
-/-- The canonical comparison of Tag 0D5S factors the comparison for `L(f ≫ g)^*` through the
-degreewise pullback-composition isomorphism, at arbitrary models of the three derived categories.
-`derivedPullbackCompIsoCanonical_hom_app_comp_comparison` is the same statement at
-`HasDerivedCategory.standard`; a consumer computing the derived stalk of an iterated derived
-pullback works at the locally small model of
-`Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`,
-where that statement says nothing.  This is `CategoryTheory.Functor.leftDerived_fac_app`
-for the left derived functor `L(f ≫ g)^*`, read through
-`DCAG.DerivedPullback.Composition.derivedPullbackCompCounit_app`. -/
-theorem derivedPullbackCompIsoCanonical_hom_app_comp_comparison_general
-    (W : HomotopyCategory (SheafOfModules.{u} (structureSheafRing Z)) (ComplexShape.up ℤ)) :
-    (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical f g).hom.app
-      (DerivedCategory.Qh.obj W) ≫
-        (derivedPullbackComparison (f ≫ g)).app W =
-      (derivedPullback f).map ((derivedPullbackComparison g).app W) ≫
-        (derivedPullbackComparison f).app
-            (((modulePullback g).mapHomotopyCategory (ComplexShape.up ℤ)).obj W) ≫
-          DerivedCategory.Qh.map ((DCAG.DerivedPullback.Composition.pullbackOnHomotopyCompIso f
-            g).hom.app W) :=
-  derivedPullbackCompIsoCanonical_hom_app_comp_comparison_aux f g W
 
 end CanonicalFree
 

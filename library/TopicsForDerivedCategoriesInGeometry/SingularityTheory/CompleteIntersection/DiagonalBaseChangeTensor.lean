@@ -114,7 +114,7 @@ def selfTensorAssocIso :
       (totalDerivedExtensionScalars.{u, u, u} (algebraMap P.Ring R)).functor.obj
         (((algebraTensor k P.Ring R).obj (extensionBimodule P)).obj (DerivedCategory.Q.obj M)) :=
   ((derivedExtendRestrictTensorIso
-    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+    (isPushout_extensionTensorLeft P)
     (extensionTensorLeft_comp_includeRight P) hM
       (RingHom.flat_algebraMap_iff.2 inferInstance)).app (extensionBimodule P)).symm
 
@@ -192,7 +192,7 @@ private lemma diagonalBaseChangeTensorIso_hom_eq_comparison :
           (DerivedCategory.Q.map
               (restrictTensorMap (inl R R) (inr R R) (extendExtensionBarComplexIso P).inv M) ≫
             DerivedCategory.Q.map (extendRestrictTensorIso
-              (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+              (isPushout_extensionTensorLeft P)
               (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M).inv) ≫
           (asIso ((extendScalarsComparison (algebraMap P.Ring R)).app
             (extensionBarTensor P M))).inv ≫
@@ -202,7 +202,7 @@ private lemma diagonalBaseChangeTensorIso_hom_eq_comparison :
                 DerivedCategory.Q.map (extensionModuleTensorHom P M) ≫
                   (restrictScalars.{u, u, u}
                     (algebraMap P.Ring R)).mapDerivedCategoryFactors.inv.app M) := by
-  let hsq := CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)
+  let hsq := isPushout_extensionTensorLeft P
   let h := extensionTensorLeft_comp_includeRight P
   let Y := extensionBarComplex P
   have ha : (inl P.Ring R).Flat := RingHom.flat_algebraMap_iff.2 inferInstance
@@ -256,19 +256,18 @@ lemma diagonalBaseChangeTensorIso_hom :
   let F := (restrictScalars.{u, u, u} (algebraMap P.Ring R)).mapDerivedCategoryFactors
   have hB := bimoduleTensorToComplex_app (k := k) ((mapCochainComplex (extensionTensorMap P)).obj
     (diagonalBarResolution k P.Ring).cochainComplex) hM
-  have hx := DerivedCategory.Q.map_comp
-    (restrictTensorMap (inl R R) (inr R R) (extendExtensionBarComplexIso P).inv M)
-    (extendRestrictTensorIso
-      (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
-      (extensionTensorLeft_comp_includeRight P) (extensionBarComplex P) M).inv
+  have hx := (congrArg DerivedCategory.Q.map (extendExtensionBarTensorIso_inv P M)).trans
+    (DerivedCategory.Q.map_comp _ _)
   have hs := (congrArg DerivedCategory.Q.map (extensionBarTensorAugmentation_eq P M)).trans
     (DerivedCategory.Q.map_comp _ _)
   have hs' := (congrArg (· ≫ F.inv.app M) hs).trans (Category.assoc _ _ _)
   refine (diagonalBaseChangeTensorIso_hom_eq_comparison P hM).trans ?_
   refine congrArg (_ ≫ ·) (congrArg₂ (fun u v ↦ u ≫ v) hB
     (congrArg₂ (fun u v ↦ u ≫ v) hx.symm ?_))
-  exact congrArg (fun v ↦ (asIso ((extendScalarsComparison (algebraMap P.Ring R)).app
-    (extensionBarTensor P M))).inv ≫ L.functor.map v) hs'.symm
+  exact (congrArg (fun v ↦ (asIso ((extendScalarsComparison (algebraMap P.Ring R)).app
+    (extensionBarTensor P M))).inv ≫ L.functor.map v) hs'.symm).trans
+      (extensionIsoOfKFlat_hom (algebraMap P.Ring R) (kFlat_extensionBarTensor P hM)
+        (extensionBarTensorAugmentation P M)).symm
 
 /-- The diagram chase in the proof of `diagonalBaseChangeTensorIso_hom_comp_counit`. -/
 private lemma diagonalBaseChangeTensorIso_counit_diagram {𝒟 : Type*} [Category* 𝒟]
@@ -301,7 +300,8 @@ lemma diagonalBaseChangeTensorIso_hom_comp_counit :
       ((bimoduleTensor k R).map (diagonalBaseChangeIsoBarComplex P).hom).app (Q.obj M) ≫
         ((bimoduleTensor k R).map (DerivedCategory.Q.map (barAugmentationComplex P))).app
           (Q.obj M) :=
-    NatTrans.congr_app (Functor.map_comp _ _ _) _
+    NatTrans.congr_app ((congrArg (bimoduleTensor k R).map
+      (diagonalBaseChangeAugmentation_eq P)).trans (Functor.map_comp _ _ _)) _
   rw [diagonalBaseChangeTensorIso_hom]
   exact (diagonalBaseChangeTensorIso_counit_diagram _ _ (Q.mapIso t) _ _ _ _ _ _ _ (h₁.trans h₂)
     h₃ h₄).trans (congrArg (· ≫ _) h₅.symm)

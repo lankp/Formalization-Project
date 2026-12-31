@@ -2,28 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardNaturalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardEssentiallySmall.Specification
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardEssentiallySmall.SectionMultiplication
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforwardEssentiallySmall.GradedAlgebra
 public import Preliminaries.SitesAndSheaves.RightAdjointSections
 
 /-!
-# Natural maps out of the local sections of a direct image of a graded algebra
-
-Let `f : X ⟶ Y` be a morphism of ringed topoi, let `U` be an object of the site of `Y` and `Q`
-one of the site of `X`, and let `θ_F : (f_* F)(U) ⟶ F(Q)` be maps natural in the sheaf of sets
-`F` on `X`.  For a sheaf of graded algebras `𝒜` on `X` the multiplication and the unit of the
-direct image `f_* 𝒜` are the ones induced from `𝒜`, so `θ` carries them to the multiplication
-and the unit of `𝒜` over `Q`.
-
-## Main results
-
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.natural_family_mul`: `θ` is multiplicative.
-* `DCAG.Sheaves.GradedAlgebraEssentiallySmall.natural_family_one`: `θ` is unital.
+# Natural maps from the sections of a direct image of graded algebras
 -/
 
 @[expose] public section
@@ -54,10 +41,11 @@ omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] [HasWeakSheafify X.J AddCommGrpCat.{w}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] [EssentiallySmall.{w} X.C] in
 include hθ in
-/-- A natural family evaluates a transposed section at the image of the universal section. -/
+/-- A natural family of maps takes the section of `g` to the value of `g` at the image of the
+universal section. -/
 theorem natural_family_transposedSectionEquiv_symm {F : Sheaf X.J (Type w)}
     (g : f.toToposHom.inverseImage.obj
-      ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop)) ⟶ F) :
+      ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop)) ⟶ F) :
     θ F ((transposedSectionEquiv f U F).symm g) =
       g.hom.app Q (θ _ (universalSection f.toToposHom.adj U)) :=
   eq_app_universalSection f.toToposHom.adj U θ hθ g
@@ -65,7 +53,7 @@ theorem natural_family_transposedSectionEquiv_symm {F : Sheaf X.J (Type w)}
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [EssentiallySmall.{w} X.C] in
 include hθ in
-/-- **A natural family is multiplicative on a direct image of a graded algebra.** -/
+/-- A natural family of maps is multiplicative on `f_* A`. -/
 theorem natural_family_mul
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) (s : (f.pushforwardModules.obj (A.piece i)).val.obj U)
@@ -74,21 +62,21 @@ theorem natural_family_mul
       (A.mul i j).app Q (θ (underlyingPiece A i) s) (θ (underlyingPiece A j) t) := by
   have key : ∀ {F : Sheaf X.J (Type w)} (x : (f.toToposHom.pushforward.obj F).obj.obj U),
       θ F x = (transposedSectionEquiv f U F x).hom.app Q
-        (θ _ (universalSection f.toToposHom.adj U)) := fun x =>
+        (θ _ (universalSection f.toToposHom.adj U)) := fun x ↦
     (congrArg (θ _) ((transposedSectionEquiv f U _).symm_apply_apply x)).symm.trans
       (natural_family_transposedSectionEquiv_symm f U Q θ hθ _)
   rw [key (F := underlyingPiece A i) s, key (F := underlyingPiece A j) t]
   refine (natural_family_transposedSectionEquiv_symm f U Q θ hθ _).trans ?_
   set e := θ _ (universalSection f.toToposHom.adj U)
-  exact congrArg₂ (fun a b => (A.mul i j).app Q a b)
-    (congrArg (fun k => k.hom.app Q e)
+  exact congrArg₂ (fun a b ↦ (A.mul i j).app Q a b)
+    (congrArg (fun k ↦ k.hom.app Q e)
       (prod.lift_fst (transposedSectionEquiv f U _ s) (transposedSectionEquiv f U _ t)))
-    (congrArg (fun k => k.hom.app Q e)
+    (congrArg (fun k ↦ k.hom.app Q e)
       (prod.lift_snd (transposedSectionEquiv f U _ s) (transposedSectionEquiv f U _ t)))
 
 omit [EssentiallySmall.{w} X.C] in
 include hθ in
-/-- **A natural family is unital on a direct image of a graded algebra.** -/
+/-- A natural family of maps is unital on `f_* A`. -/
 theorem natural_family_one
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O)) :
     θ (underlyingPiece A 0) ((pushforwardGradedAlgebra f A).one.eval U) = A.one.eval Q := by
@@ -96,9 +84,7 @@ theorem natural_family_one
   let z : (⊤_ (Sheaf Y.J (Type w'))).obj.obj U :=
     (DCAG.Sheaves.GradedAlgebraPushforward.terminalPUnitIso (X := Y)).hom.hom.app U PUnit.unit
   exact (congrArg (θ (underlyingPiece A 0))
-    ((ht U z).symm.trans (congrArg (fun k => k.hom.app U z) hc))).trans
+    ((ht U z).symm.trans (congrArg (fun k ↦ k.hom.app U z) hc))).trans
       ((hθ sU _).trans (hs Q _))
 
 end DCAG.Sheaves.GradedAlgebraEssentiallySmall
-
-end

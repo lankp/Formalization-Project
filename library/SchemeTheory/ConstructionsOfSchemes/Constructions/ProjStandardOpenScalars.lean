@@ -2,32 +2,59 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjStandardOpenScalars.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveCohomology.TwistSections
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.Modules.Sheaf
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Ideal.IdempotentFG
+public import Mathlib.RingTheory.MvPolynomial.IrreducibleQuadratic
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.ReduceModChar
+public import Preliminaries.CommutativeAlgebra.HomogeneousLocalization.DegreeZero.AtPrime
+public import Preliminaries.CommutativeAlgebra.Module.Localization.Exactness
+public import Preliminaries.CommutativeAlgebra.ProjectiveSpectrum.Topology
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Topology
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStructureSheaf
 
 /-!
-# The scalar action in the standard-open description of an associated module sheaf
+# Sections of an associated module sheaf over a standard open
 
-Let `A = ⨁_{d ≥ 0} 𝒜 d` be a graded ring, `M = ⨁_{i ∈ ℤ} 𝒨 i` a graded `A`-module and `f ∈ 𝒜 d`
-homogeneous of positive degree. The sections of the associated sheaf `M̃` over the standard open
-`D₊(f)` are the degree-zero localization `M₍f₎`, by
-`AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`, and that
-identification is linear over the degree-zero localization `A₍f₎` of the ring. On the underlying
-elements of `M_f`, the action of `A₍f₎` is multiplication by the fraction `r.val ∈ A_f`:
-
-  `(φ (awayToSection f r • s)).val = r.val • (φ s).val`.
-
-## Main results
-
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.coe_associatedModuleSheafStandardOpenEquiv_smul`:
-  the standard-open identification `Γ(D₊(f), M̃) = M₍f₎` carries the action of
-  `Γ(P, D₊(f))` through `Proj.awayToSection` to multiplication by the fraction.
-* `AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv_degree_indep`:
-  the standard-open identification depends only on the standard open, not on the degree in
-  which the element cutting it out is homogeneous.
+The sections of `M~` over `D₊(f)` are the degree-zero localization `M₍f₎`, by
+`AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv`.  This is the
+inverse of the comparison `M₍f₎ → Γ(D₊(f), M~)`.
 
 ## References
 
@@ -48,25 +75,23 @@ attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The grading action used for a naturally graded ring acting on an integer-graded module. -/
-local instance : VAdd ℕ ℤ where
+local instance instVAddNatIntStandardOpen : VAdd ℕ ℤ where
   vadd n z := (n : ℤ) + z
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
   [SetLike σ S] [AddSubgroupClass σ S] (𝒜 : ℕ → σ) [GradedRing 𝒜]
-  [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨]
-  [SetLike.GradedSMul 𝒜 𝒨]
+  [SetLike τ M] [AddSubgroupClass τ M] (ℳ : ℤ → τ) [DirectSum.Decomposition ℳ]
+  [SetLike.GradedSMul 𝒜 ℳ]
 
-/-- The standard-open identification is a two-sided inverse of the comparison
-`M₍f₎ → Γ(D₊(f), M̃)`: applying the comparison to it returns the section. -/
+/-- The comparison `M₍f₎ → Γ(D₊(f), M~)`, applied to the fraction attached to a section, returns the
+section. -/
 theorem degreeZeroToSection_associatedModuleSheafStandardOpenEquiv {f : S} {d : ℕ}
     (hf : f ∈ 𝒜 d) (hd : 0 < d)
-    (s : (associatedModuleSheaf 𝒜 𝒨).val.obj (op (ProjectiveSpectrum.basicOpen 𝒜 f))) :
-    degreeZeroToSection 𝒜 𝒨 f (associatedModuleSheafStandardOpenEquiv 𝒜 𝒨 hf hd s) = s :=
-  (LinearEquiv.ofBijective (degreeZeroToSection 𝒜 𝒨 f)
-    ⟨degreeZeroToSection_injective 𝒜 𝒨 hf hd,
-      degreeZeroToSection_surjective 𝒜 𝒨 hf hd⟩).apply_symm_apply s
+    (s : (associatedModuleSheaf 𝒜 ℳ).val.obj (op (ProjectiveSpectrum.basicOpen 𝒜 f))) :
+    degreeZeroToSection 𝒜 ℳ f (associatedModuleSheafStandardOpenEquiv 𝒜 ℳ hf hd s) = s :=
+  (LinearEquiv.ofBijective (degreeZeroToSection 𝒜 ℳ f)
+    ⟨degreeZeroToSection_injective 𝒜 ℳ hf hd,
+      degreeZeroToSection_surjective 𝒜 ℳ hf hd⟩).apply_symm_apply s
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj
-
-end

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Abelian/InjectiveResolution/DescHomotopy.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -10,47 +11,11 @@ public import Mathlib.Algebra.Homology.HomotopyCategory
 public import Mathlib.CategoryTheory.Abelian.Injective.Resolution
 
 /-!
-# Descending an injective resolution into an arbitrary complex of injectives
+# Morphisms from an injective resolution into a complex of injective objects
 
-Mathlib's `CategoryTheory.InjectiveResolution.descHomotopyZero` and
-`CategoryTheory.InjectiveResolution.descHomotopy` are stated for a morphism of cochain complexes
-whose *target* is the complex underlying an injective resolution `J : InjectiveResolution Z`.
-Inspecting their proofs shows that nothing about `J` is used beyond the injectivity of its objects
-and its differentials: the exactness that drives the induction is the exactness of the *source*
-resolution (`InjectiveResolution.exact₀` and `InjectiveResolution.exact_succ`), and the lifting
-step `ShortComplex.Exact.descToInjective` only needs the target object to be injective. Neither
-`J.ι` nor the quasi-isomorphism property of `J` appears.
-
-This file records the resulting hypothesis weakening: the target may be an arbitrary cochain
-complex `K : CochainComplex C ℕ` with injective objects. The proofs are Mathlib's, with
-`J.cocomplex` replaced by `K`. The generalized declarations are named after the Mathlib ones with
-a prime; they are intended to supersede them upstream, where Mathlib's versions become the special
-case `K = J.cocomplex`.
-
-## Main results
-
-* `CategoryTheory.InjectiveResolution.descHomotopyZero'`: a morphism `f : I.cocomplex ⟶ K` from an
-  injective resolution into a complex of injectives with `I.ι ≫ f = 0` is homotopic to zero.
-* `CategoryTheory.InjectiveResolution.descHomotopy'`: two morphisms `I.cocomplex ⟶ K` that agree
-  after precomposition with `I.ι` are homotopic.
-* `CategoryTheory.InjectiveResolution.homologyMap_mapHomologicalComplex_map_eq`: the induced maps
-  on the homology of the image under an additive functor agree, which is how consumers (derived
-  functors, `Ext`) use the statement.
-
-## Implementation notes
-
-The injectivity hypothesis on the target is taken as the instance-implicit
-`[∀ n, Injective (K.X n)]`, matching `CochainComplex.isKInjective_of_injective`. This is the form
-Mathlib conventions call for here: it is a `Prop`-valued class, so instance-implicit costs nothing
-and lets the lifting step `descToInjective` find `Injective (K.X n)` by instance search instead of
-by hand, and — crucially for the intended use — it makes Mathlib's own statements literal special
-cases, since `InjectiveResolution.injective` is already an instance. A plain hypothesis
-`(hK : ∀ n, Injective (K.X n))` would force every application to re-thread it through the three
-auxiliary constructions. No boundedness hypothesis is needed or wanted: the complex is indexed by
-`ℕ`, so it is already concentrated in degrees `≥ 0`, which is exactly the bounded-below condition
-that the inductive argument consumes. (For `ℤ`-indexed complexes one must add boundedness, as in
-`CochainComplex.isKInjective_of_injective`.)
--/
+Let `I` be an injective resolution of `Y` and `K` a complex of injective objects. Two morphisms
+`I ⟶ K` that agree on `Y` are homotopic. Mathlib's `CategoryTheory.InjectiveResolution.descHomotopy`
+is the case where `K` is an injective resolution. -/
 
 @[expose] public noncomputable section
 
@@ -113,19 +78,14 @@ lemma comp_descHomotopyZeroSucc' (f : I.cocomplex ⟶ K) (n : ℕ)
   (I.exact_succ (n + 1)).comp_descToInjective _ _
 
 /-- A morphism from an injective resolution `I` of `Y` to a cochain complex `K` of injective
-objects which vanishes on `I.ι` is homotopic to zero. This is
-`CategoryTheory.InjectiveResolution.descHomotopyZero` with the target no longer required to
-resolve anything. -/
+objects which vanishes on `I.ι` is homotopic to zero. -/
 def descHomotopyZero' (f : I.cocomplex ⟶ K) (comm : I.ι ≫ f = 0) : Homotopy f 0 :=
   Homotopy.mkCoinductive _ (descHomotopyZeroZero' f comm) (by simp)
-    (descHomotopyZeroOne' f comm) (by simp) (fun n ⟨g, g', w⟩ =>
+    (descHomotopyZeroOne' f comm) (by simp) (fun n ⟨g, g', w⟩ ↦
     ⟨descHomotopyZeroSucc' f n g g' (by simp only [w, add_comm]), by simp⟩)
 
 /-- Two morphisms from an injective resolution `I` of `Y` to a cochain complex `K` of injective
-objects which agree on `I.ι` are homotopic. This is
-`CategoryTheory.InjectiveResolution.descHomotopy` with the target no longer required to resolve
-anything; accordingly the hypothesis is stated as agreement on `I.ι` rather than through a
-factorization `(CochainComplex.single₀ C).map f ≫ J.ι`, which presumes a `J.ι`. -/
+objects which agree on `I.ι` are homotopic. -/
 def descHomotopy' (g h : I.cocomplex ⟶ K) (w : I.ι ≫ g = I.ι ≫ h) : Homotopy g h :=
   Homotopy.equivSubZero.invFun
     (descHomotopyZero' _ (by rw [Preadditive.comp_sub, w, sub_self]))
@@ -138,10 +98,9 @@ lemma ι_comp_ext (g h : I.cocomplex ⟶ K) (w : I.ι.f 0 ≫ g.f 0 = I.ι.f 0 �
   ext
   simpa using w
 
-/-- The maps induced on the homology of the image under an additive functor `F` by two morphisms
-from an injective resolution `I` of `Y` to a cochain complex `K` of injective objects which agree
-on `I.ι` are equal. This is the form in which right derived functors consume the statement: the
-value of `Rⁿ F` on a morphism may be computed from any descent along `I.ι`. -/
+/-- Two morphisms from an injective resolution `I` of `Y` to a cochain complex `K` of injective
+objects which agree on `I.ι` induce the same maps on the homology of the image under an additive
+functor `F`. -/
 theorem homologyMap_mapHomologicalComplex_map_eq {D : Type u₂} [Category.{v₂} D] [Abelian D]
     (F : C ⥤ D) [F.Additive] (g h : I.cocomplex ⟶ K) (w : I.ι ≫ g = I.ι ≫ h) (n : ℕ) :
     HomologicalComplex.homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map g) n =

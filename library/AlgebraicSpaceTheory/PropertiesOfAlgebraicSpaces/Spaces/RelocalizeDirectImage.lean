@@ -2,27 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RelocalizeDirectImage.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RelocalizeSpacesEtaleRan
 
 /-!
-# Direct images of sheaves on algebraic spaces under relocalization
+# Direct images of sheaves and change of the base scheme
 
-Let `g : T ⟶ S` be a morphism of a big fppf site and `f : X ⟶ Y` a morphism of algebraic spaces
-over `T`, with lower-shriek extension `Λ f : Λ X ⟶ Λ Y` over `S`. Through the equivalences of
-small étale sites `e_X`, `e_Y`, the direct image along `Λ f` of sheaves of sets is the direct
-image along `f`: `e_Y^* ∘ (Λ f)_* ≅ f_* ∘ e_X^*`. No representability of `f` is needed; the direct
-image is the one of Stacks 03G2 through the spaces-étale sites.
+Let $T \to S$ be a morphism of schemes and $f \colon X \to Y$ a morphism of algebraic spaces over
+$T$, with $\Lambda f$ the same morphism over $S$. Under the equivalences of the small étale sites,
+the direct images of sheaves of sets along $f$ and $\Lambda f$ agree.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.relocalizeSheafRestriction`: restriction of sheaves of sets along
-  `e_X`.
-* `AlgebraicGeometry.Space.relocalizeDirectImageRanIso`: the comparison of direct images, in the
-  right Kan extension form `AlgebraicGeometry.Space.smallEtaleDirectImageRan`.
+* `AlgebraicGeometry.Space.relocalizeSheafRestriction`: the equivalence of the sheaves on $\Lambda
+  X$ and on $X$.
+* `AlgebraicGeometry.Space.relocalizeDirectImageRanIso`: the isomorphism of the direct images.
+
+## References
+
+* [Stacks Project, Tag 03G2](https://stacks.math.columbia.edu/tag/03G2)
 -/
 
 @[expose] public noncomputable section
@@ -36,8 +38,8 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Contains S)
   (g : B.obj hT ⟶ B.obj hS)
 
-/-- Restriction of sheaves of sets on the small étale site of `Λ X` along the equivalence of
-small étale sites `e_X`. -/
+/-- The restriction of sheaves of sets along the equivalence from the small étale site of $X$ to
+that of $\Lambda X$. -/
 abbrev relocalizeSheafRestriction (X : AlgebraicSpaces B T hT) :
     Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u) ⥤
       Sheaf (SmallEtale.topology B T hT X.1) (Type u) :=
@@ -46,8 +48,7 @@ abbrev relocalizeSheafRestriction (X : AlgebraicSpaces B T hT) :
 
 variable {X Y : AlgebraicSpaces B T hT} (f : X ⟶ Y)
 
-/-- The base change along `Λ f` of the chart of `Λ Y` attached to a relocalized chart of `Y` is
-`Λ` of the base change along `f` of the chart. -/
+/-- For an étale chart $V$ of $Y$, $\Lambda X \times_{\Lambda Y} V \cong \Lambda(X \times_Y V)$. -/
 def relocalizeChartBaseChangeIso :
     (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor ⋙
         comparisonFunctor B S hS (relocalizeSpace B hT hS g Y) ⋙
@@ -59,7 +60,7 @@ def relocalizeChartBaseChangeIso :
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ (relocalizeSpacesEtaleBaseChangeIso B hT hS g f).symm
 
-/-- The comparison of direct images on underlying presheaves, for one sheaf of sets. -/
+/-- The direct images of a sheaf $G$ along $f$ and $\Lambda f$ agree, as presheaves. -/
 def relocalizeDirectImageRanPresheafIso
     (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u)) :
     ((smallEtaleDirectImageRan B S hS (relocalizeHom B hT hS g f) ⋙
@@ -71,18 +72,17 @@ def relocalizeDirectImageRanPresheafIso
       ((comparisonFunctor B T hT Y).op ⋙ (spacesBaseChange B T hT f).functor.op)
       (relocalizeRanIso B hT hS g X G.obj)
 
-/-- **Direct images of sheaves of sets commute with relocalization**:
-`e_Y^* ∘ (Λ f)_* ≅ f_* ∘ e_X^*`, in the right Kan extension form of the direct image, for an
-arbitrary morphism `f` of algebraic spaces. -/
+/-- The direct images of sheaves of sets along $f$ and $\Lambda f$ agree, for the direct images
+defined by right Kan extension. -/
 def relocalizeDirectImageRanIso :
     smallEtaleDirectImageRan B S hS (relocalizeHom B hT hS g f) ⋙
         relocalizeSheafRestriction B hT hS g Y ≅
       relocalizeSheafRestriction B hT hS g X ⋙ smallEtaleDirectImageRan B T hT f :=
   NatIso.ofComponents
-    (fun G => (fullyFaithfulSheafToPresheaf _ _).preimageIso
+    (fun G ↦ (fullyFaithfulSheafToPresheaf _ _).preimageIso
       (relocalizeDirectImageRanPresheafIso B hT hS g f G))
-    (fun {G G'} φ => (fullyFaithfulSheafToPresheaf _ _).map_injective (by
-      refine NatTrans.ext (funext fun V => ?_)
+    (fun {G G'} φ ↦ (fullyFaithfulSheafToPresheaf _ _).map_injective (by
+      refine NatTrans.ext (funext fun V ↦ ?_)
       have h := NatTrans.congr_app (relocalizeRanIso_hom_naturality B hT hS g X φ.hom)
         (op ((spacesBaseChange B T hT f).functor.obj ((comparisonFunctor B T hT Y).obj V.unop)))
       simp only [NatTrans.comp_app, Functor.whiskerLeft_app] at h
@@ -109,5 +109,3 @@ def relocalizeDirectImageRanIso :
       exact key))
 
 end AlgebraicGeometry.Space
-
-end

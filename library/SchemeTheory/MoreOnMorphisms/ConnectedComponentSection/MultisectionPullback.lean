@@ -2,58 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/ConnectedComponentSection/MultisectionPullback.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Fiber
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyClosed
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
-public import Mathlib.AlgebraicGeometry.PullbackCarrier
 public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.DescentTopology
+public import SchemeTheory.MoreOnMorphisms.ConnectedComponentSection.FibreComparison
 public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.FiniteFlat
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Pullback bookkeeping for Stacks Tag 057I
+# Open subschemes, fibres and the equivalence relation of a multisection
 
-The proof of Tag 057I works on the pullback `X ×_Y Z` of a family `f : X ⟶ Y` along a finite
-locally free multisection `g : Z ⟶ Y`, descends a subset of it along the first projection
-`X ×_Y Z ⟶ X`, and compares the fibres of an open subscheme with the fibres of the ambient
-scheme. The cartesian squares and the lifts that this needs are assembled here.
+Let `f : X ⟶ Y` and `g : Z ⟶ Y` be morphisms of schemes. This file gives cartesian squares for the
+opens of `X` and their inverse images in `X ×_Y Z`, and descends compact opens of `X ×_Y Z` to `X`.
 
 ## Main results
 
 * `AlgebraicGeometry.ConnectedComponentSection.finiteLocallyFree_isOpenMap_and_isClosedMap`: a
-finite locally
-  free morphism is both open and closed on underlying spaces.
-* `AlgebraicGeometry.ConnectedComponentSection.compact_open_image_of_pullback_compatible_open`
-descends a
-  compact open which is invariant under the canonical equivalence relation of a morphism.
-* `AlgebraicGeometry.ConnectedComponentSection.open_fiber_comparison_isPullback`,
-  `AlgebraicGeometry.ConnectedComponentSection.open_fiber_comparison_isOpenEmbedding` and
-  `AlgebraicGeometry.ConnectedComponentSection.open_fiber_comparison_range` identify the fibre of
-  `U.ι ≫ f` with
-  an open subset of the fibre of `f`.
-* `AlgebraicGeometry.ConnectedComponentSection.pullback_map_isPullback_over_base` exhibits the
-comparison map of
-  a pullback base change as cartesian.
-* `AlgebraicGeometry.ConnectedComponentSection.exists_relation_factorization` factors the canonical
-relation of
-  the first projection through the double multisection `Z ×_Y Z`.
-
-## Implementation notes
-
-The relation used for descent along `p : X ×_Y Z ⟶ X` is `p ×_X p`, and the factorization in
-`AlgebraicGeometry.ConnectedComponentSection.exists_relation_factorization` is obtained by lifting
-into the
-pullback of `f` along `Z ×_Y Z ⟶ Y`. The two legs are then the two base changes of `p` along
-the two projections of `Z ×_Y Z`, which is exactly the shape the base-change statement for the
-sectioned locus expects.
+  finite locally free morphism is open and closed.
+* `AlgebraicGeometry.ConnectedComponentSection.compact_open_image_of_pullback_compatible_open`: a
+  compact open invariant under the equivalence relation of a morphism is the inverse image of a
+  compact open.
+* `AlgebraicGeometry.ConnectedComponentSection.open_fiber_comparison_isPullback` and
+  `AlgebraicGeometry.ConnectedComponentSection.open_fiber_comparison_range`: the fibre of an open
+  subscheme of `X` is an open subscheme of the fibre of `f`.
+* `AlgebraicGeometry.ConnectedComponentSection.isPullback_preimage_ι_comp_snd`: base
+  changes of opens of `X`.
+* `AlgebraicGeometry.ConnectedComponentSection.exists_relation_factorization`: the equivalence
+  relation of `X ×_Y Z ⟶ X` factors through `Z ×_Y Z`.
 
 ## References
 
-* [Stacks Project, Tag 057I](https://stacks.math.columbia.edu/tag/057I)
+* [Stacks Project, Lemma 37.46.1 (Tag 057I)](https://stacks.math.columbia.edu/tag/057I)
 -/
 
 @[expose] public section
@@ -73,9 +53,9 @@ theorem finiteLocallyFree_isOpenMap_and_isClosedMap
     (isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation h).mp inferInstance
   exact ⟨h.isOpenMap, h.isClosedMap⟩
 
-/-- A compact open subset of the source of an open morphism which is invariant under the
-canonical equivalence relation of that morphism descends to a compact open of the target, of
-which it is the full preimage. -/
+/-- A compact open subset of the source of an open morphism which is invariant under the canonical
+equivalence relation of that morphism descends to a compact open of the target, of which it is the
+full preimage. -/
 theorem compact_open_image_of_pullback_compatible_open
     {E B : Scheme.{u}} (p : E ⟶ B) (A : Set E)
     (hp : IsOpenMap p) (hopen : IsOpen A) (hcompact : IsCompact A)
@@ -87,8 +67,8 @@ theorem compact_open_image_of_pullback_compatible_open
       A hp hopen hcompat Scheme.Pullback.exists_preimage_pullback
   exact ⟨himage, hcompact.image p.continuous, hpreimage⟩
 
-/-- The comparison map from the fibre of `U.ι ≫ f` to the fibre of `f` sits in a cartesian
-square over the open immersion `U.ι`. -/
+/-- The comparison map from the fibre of `U.ι ≫ f` to the fibre of `f` sits in a cartesian square
+over the open immersion `U.ι`. -/
 theorem open_fiber_comparison_isPullback
     {X Y : Scheme.{u}} (f : X ⟶ Y) (U : X.Opens) (y : Y) :
     IsPullback
@@ -118,8 +98,8 @@ theorem open_fiber_comparison_isOpenEmbedding
     (open_fiber_comparison_isPullback f U y).flip (inferInstance : IsOpenImmersion U.ι)
   exact Scheme.Hom.isOpenEmbedding _
 
-/-- The image of the comparison map from the fibre of `U.ι ≫ f` to the fibre of `f` is the
-preimage of `U` under the fibre inclusion. -/
+/-- The image of the comparison map from the fibre of `U.ι ≫ f` to the fibre of `f` is the preimage
+of `U` under the fibre inclusion. -/
 theorem open_fiber_comparison_range
     {X Y : Scheme.{u}} (f : X ⟶ Y) (U : X.Opens) (y : Y) :
     Set.range (pullback.map (U.ι ≫ f) (Y.fromSpecResidueField y)
@@ -129,9 +109,9 @@ theorem open_fiber_comparison_range
     f (Y.fromSpecResidueField y) U.ι (𝟙 _) (𝟙 Y) (by simp) (by simp)
   have h := open_fiber_comparison_isPullback f U y
   ext x
-  refine ⟨?_, fun hx => ?_⟩
+  refine ⟨?_, fun hx ↦ ?_⟩
   · rintro ⟨a, rfl⟩
-    have hw := congrArg (fun φ : (U.ι ≫ f).fiber y ⟶ X => φ a) h.w
+    have hw := congrArg (fun φ : (U.ι ≫ f).fiber y ⟶ X ↦ φ a) h.w
     change f.fiberι y (j a) = U.ι ((pullback.fst (U.ι ≫ f) (Y.fromSpecResidueField y)) a) at hw
     rw [← U.range_ι]
     exact ⟨_, hw.symm⟩
@@ -139,51 +119,32 @@ theorem open_fiber_comparison_range
     obtain ⟨w, hw₀, -⟩ := Scheme.Pullback.exists_preimage_pullback
       (f := f.fiberι y) (g := U.ι) x u hu.symm
     refine ⟨h.isoPullback.inv w, ?_⟩
-    have hw := congrArg (fun φ : pullback (f.fiberι y) U.ι ⟶ f.fiber y => φ w)
+    have hw := congrArg (fun φ : pullback (f.fiberι y) U.ι ⟶ f.fiber y ↦ φ w)
       h.isoPullback_inv_fst
     change (h.isoPullback.inv ≫ j) w = x
     exact hw.trans hw₀
 
-/-- Base changing `f` along `π ≫ g` rather than along `g` is cartesian over `π`. -/
-theorem pullback_map_isPullback_over_base
-    {X Y Z P : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) (π : P ⟶ Z) :
-    IsPullback
-      (pullback.map f (π ≫ g) f g (𝟙 X) π (𝟙 Y) (by simp) (by simp))
-      (pullback.snd f (π ≫ g)) (pullback.snd f g) π := by
-  let m := pullback.map f (π ≫ g) f g (𝟙 X) π (𝟙 Y) (by simp) (by simp)
-  have hp : m ≫ pullback.snd f g = pullback.snd f (π ≫ g) ≫ π := by
-    dsimp [m, pullback.map]
-    exact pullback.lift_snd _ _ _
-  have houter : IsPullback (m ≫ pullback.fst f g)
-      (pullback.snd f (π ≫ g)) f (π ≫ g) := by
-    convert (IsPullback.of_hasPullback f (π ≫ g)) using 1
-    dsimp [m, pullback.map]
-    simp
-  exact houter.of_right hp (IsPullback.of_hasPullback f g)
+/-- The square of an open `W` of the source of `f` and its inverse image in a base change of `f`. -/
+theorem isPullback_preimage_ι_comp_snd {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y)
+    (W : X.Opens) :
+    IsPullback (pullback.fst f g ∣_ W) ((pullback.fst f g ⁻¹ᵁ W).ι ≫ pullback.snd f g)
+      (W.ι ≫ f) g :=
+  (isPullback_morphismRestrict _ W).paste_vert (IsPullback.of_hasPullback f g)
 
-/-- The comparison map of a pullback base change is compatible with the first projections. -/
-theorem pullback_map_fst
-    {X Y Z P : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) (π : P ⟶ Z) :
-    (pullback.map f (π ≫ g) f g (𝟙 X) π (𝟙 Y) (by simp) (by simp)) ≫ pullback.fst f g =
-      pullback.fst f (π ≫ g) := by
-  dsimp [pullback.map]
-  simp
-
-/-- `AlgebraicGeometry.ConnectedComponentSection.pullback_map_isPullback_over_base` and
-`AlgebraicGeometry.ConnectedComponentSection.pullback_map_fst` for a base map presented as any
-morphism equal to
-`π ≫ g`, which is how the two projections of a double multisection occur. -/
-theorem pullback_map_isPullback_over_base_of_eq
+/-- `AlgebraicGeometry.isPullback_pullbackMap_comp` and
+`AlgebraicGeometry.pullbackMap_comp_fst` for a base map presented as any
+morphism equal to `π ≫ g`, which is how the two projections of a double multisection occur. -/
+theorem isPullback_pullbackMap_of_eq_comp
     {X Y Z P : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) (π : P ⟶ Z) (k : P ⟶ Y) (hk : k = π ≫ g)
     (w₁ : 𝟙 X ≫ f = f ≫ 𝟙 Y) (w₂ : k ≫ 𝟙 Y = π ≫ g) :
     IsPullback (pullback.map f k f g (𝟙 X) π (𝟙 Y) w₁ w₂) (pullback.snd f k)
         (pullback.snd f g) π ∧
       (pullback.map f k f g (𝟙 X) π (𝟙 Y) w₁ w₂) ≫ pullback.fst f g = pullback.fst f k := by
   subst hk
-  exact ⟨pullback_map_isPullback_over_base f g π, pullback_map_fst f g π⟩
+  exact ⟨isPullback_pullbackMap_comp f g π, pullbackMap_comp_fst f g π⟩
 
-/-- The canonical relation of the first projection `X ×_Y Z ⟶ X` maps to the double
-multisection `Z ×_Y Z`, compatibly with the two projections. -/
+/-- The canonical relation of the first projection `X ×_Y Z ⟶ X` maps to the double multisection `Z
+×_Y Z`, compatibly with the two projections. -/
 theorem exists_double_base_map
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) :
     ∃ q : pullback (pullback.fst f g) (pullback.fst f g) ⟶ pullback g g,
@@ -194,8 +155,8 @@ theorem exists_double_base_map
   ⟨pullback.map _ _ _ _ (pullback.snd f g) (pullback.snd f g) f
     pullback.condition pullback.condition, pullback.lift_fst _ _ _, pullback.lift_snd _ _ _⟩
 
-/-- A pair of maps into `X ×_Y Z` agreeing on `X` and covered over `Z ×_Y Z` factors through
-the base change of `f` along `Z ×_Y Z ⟶ Y`, as the two base changes of that factorization. -/
+/-- A pair of maps into `X ×_Y Z` agreeing on `X` and covered over `Z ×_Y Z` factors through the
+base change of `f` along `Z ×_Y Z ⟶ Y`, as the two base changes of that factorization. -/
 theorem double_base_lift
     {X Y Z P R : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y)
     (r₀ r₁ : R ⟶ pullback f g) (q : R ⟶ P) (π₀ π₁ : P ⟶ Z)
@@ -222,9 +183,9 @@ theorem double_base_lift
     · dsimp [h, pullback.map]
       rwa [Category.assoc, pullback.lift_snd, ← Category.assoc, pullback.lift_snd]
 
-/-- The two legs of the canonical relation of the first projection `X ×_Y Z ⟶ X` are the two
-base changes, along the two projections of `Z ×_Y Z`, of a single map into the base change of
-`f` along `Z ×_Y Z ⟶ Y`. -/
+/-- The two legs of the canonical relation of the first projection `X ×_Y Z ⟶ X` are the two base
+changes, along the two projections of `Z ×_Y Z`, of a single map into the base change of `f` along
+`Z ×_Y Z ⟶ Y`. -/
 theorem exists_relation_factorization
     {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) :
     ∃ h : pullback (pullback.fst f g) (pullback.fst f g) ⟶
@@ -243,9 +204,9 @@ theorem exists_relation_factorization
     (pullback.condition (f := p) (g := p)) hq₀ hq₁
     (pullback.condition (f := g) (g := g))
 
-/-- The data the descent of the sectioned locus along `X ×_Y Z ⟶ X` runs on: the two base
-changes of `X ×_Y Z` along the two projections of `Z ×_Y Z`, each presented by its universal
-property, together with the factorization of the canonical relation through them. -/
+/-- The data the descent of the sectioned locus along `X ×_Y Z ⟶ X` runs on: the two base changes of
+`X ×_Y Z` along the two projections of `Z ×_Y Z`, each presented by its universal property, together
+with the factorization of the canonical relation through them. -/
 theorem exists_base_change_maps {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y) :
     ∃ m₀ m₁ : pullback f (pullback.fst g g ≫ g) ⟶ pullback f g,
       IsPullback m₀ (pullback.snd f (pullback.fst g g ≫ g)) (pullback.snd f g)
@@ -258,14 +219,12 @@ theorem exists_base_change_maps {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Z ⟶ Y)
             pullback f (pullback.fst g g ≫ g),
           t ≫ m₀ = pullback.fst (pullback.fst f g) (pullback.fst f g) ∧
             t ≫ m₁ = pullback.snd (pullback.fst f g) (pullback.fst f g) := by
-  obtain ⟨hm₀, hm₀'⟩ := pullback_map_isPullback_over_base_of_eq f g (pullback.fst g g)
+  obtain ⟨hm₀, hm₀'⟩ := isPullback_pullbackMap_of_eq_comp f g (pullback.fst g g)
     (pullback.fst g g ≫ g) rfl (by simp) (by simp)
-  obtain ⟨hm₁, hm₁'⟩ := pullback_map_isPullback_over_base_of_eq f g (pullback.snd g g)
+  obtain ⟨hm₁, hm₁'⟩ := isPullback_pullbackMap_of_eq_comp f g (pullback.snd g g)
     (pullback.fst g g ≫ g) (pullback.condition (f := g) (g := g)) (by simp)
     (by simpa using (pullback.condition (f := g) (g := g)))
   obtain ⟨t, ht₀, ht₁⟩ := exists_relation_factorization f g
   exact ⟨_, _, hm₀, hm₀', hm₁, hm₁', t, ht₀, ht₁⟩
 
 end AlgebraicGeometry.ConnectedComponentSection
-
-end

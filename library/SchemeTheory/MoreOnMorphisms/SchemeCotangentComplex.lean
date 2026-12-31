@@ -2,53 +2,62 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Cotangent/SchemeCotangentComplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.Descent.AssociatedModule.BaseRingedSite
-public import Preliminaries.SitesAndSheaves.MorphismOfSitesLimits
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
+public import Mathlib.Algebra.Category.Grp.Adjunctions
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackFree
+public import Mathlib.AlgebraicTopology.DoldKan.PInfty
+public import Mathlib.AlgebraicTopology.SimplexCategory.GeneratorsRelations.EpiMono
+public import Mathlib.AlgebraicTopology.SimplexCategory.MorphismProperty
+public import Mathlib.AlgebraicTopology.SimplexCategory.ToMkOne
+public import Mathlib.AlgebraicTopology.SimplicialObject.ChainHomotopy
+public import Mathlib.AlgebraicTopology.SimplicialSet.Homotopy
+public import Mathlib.AlgebraicTopology.SimplicialSet.KanComplex
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+public import Mathlib.CategoryTheory.EffectiveEpi.Comp
+public import Mathlib.CategoryTheory.ExtremalEpi
+public import Mathlib.CategoryTheory.FiberedCategory.BasedCategory
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Categorical.Basic
+public import Mathlib.CategoryTheory.Sites.Adjunction
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import Preliminaries.Categories.FiberedInGroupoidsEquiv
+public import Preliminaries.Categories.TwoFibreProductOver
 public import Preliminaries.CommutativeAlgebra.SheavesOfRings.CotangentComplex
-import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.ModulesOnSites.RingedToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import Preliminaries.SitesAndSheaves.Gerbe.Equivalence
+public import Preliminaries.SitesAndSheaves.InheritedTopology.Functoriality
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Descent.AssociatedModule.BaseRingedSite
+public import SchemeTheory.Descent.AssociatedModule.Functor
+public import SchemeTheory.Descent.AssociatedModule.PresheafPullback
+public import SchemeTheory.Descent.AssociatedModule.RingedSite
+public import SchemeTheory.Descent.BigFppfStructureSheaf
+public import SchemeTheory.Descent.Topologies.BigFppfStructureSheaf
+public import SchemeTheory.Descent.Topologies.SmallEtaleStructureSheaf
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.OpenImmersion
+public import SchemeTheory.TopologiesOnSchemes.ChangeOfSites.CoverPreserving
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Coverings
 
 /-!
-# The cotangent complex of a morphism of schemes
-
-For a morphism of schemes `f : X ⟶ Y` the cotangent complex `L_{X/Y}` is the cotangent complex
-of `f` read as a morphism of ringed topoi between the small Zariski sites, that is the cotangent
-complex `L_{𝒪_X/f⁻¹𝒪_Y}` of the inverse-image form of `f♯` on the site of opens of `X`. The
-inverse-image functor `𝒪 ↦ f⁻¹𝒪` of open sets preserves finite intersections and the whole
-space, so it is representably flat and the induced continuous functor of sites is a morphism of
-sites, which is what produces the morphism of topoi.
+# The Zariski ringed topoi of a morphism of schemes
 
 ## Main definitions
 
-* `TopologicalSpace.Opens.isMorphismOfSites_map`: taking inverse images of open sets along a
-  continuous map is a morphism of the sites of opens.
-* `AlgebraicGeometry.Scheme.Hom.zariskiRingedToposHom` is `f` read as a morphism of the Zariski
-  ringed topoi of `X` and `Y`.
-* `AlgebraicGeometry.Scheme.Hom.cotangentComplex` is `L_{X/Y}`, and
-  `AlgebraicGeometry.Scheme.Hom.cotangentComplexDerived` is its image in the derived category of
-  sheaves of `𝒪_X`-modules.
+* `AlgebraicGeometry.Scheme.Hom.zariskiRingedToposHom`: a morphism of schemes as a morphism of the
+  Zariski ringed topoi.
 
 ## Main results
 
-* `TopologicalSpace.Opens.representablyFlat_map`: the inverse image of open sets along a
-  continuous map is representably flat.
-
-## Implementation notes
-
-The structure map of the morphism of ringed topoi is `f.c` itself: the direct image of sheaves
-of sets along the morphism of topoi induced by a morphism of sites is restriction along the
-inverse-image functor of opens, and transporting the ring operations through that restriction
-gives back the restriction of the sheaf of rings on the nose
-(`DCAG.Sheaves.ToposPullback.restrictionCommRingIso`), so no comparison of sections
-intervenes.
-
-The sites of opens of a scheme of universe `u` have both their objects and their morphisms in
-`Type u`, and `𝒪_X` takes values in `CommRingCat.{u}`, which is the universe range of the
-cotangent complex of a morphism of ringed topoi.
+* `TopologicalSpace.Opens.representablyFlat_map`, `TopologicalSpace.Opens.isMorphismOfSites_map`:
+  inverse images of opens under a continuous map define a representably flat functor and a morphism
+  of sites.
 
 ## References
 
@@ -64,9 +73,7 @@ universe u
 
 namespace TopologicalSpace.Opens
 
-/-- Taking inverse images of open sets along a continuous map is representably flat: the opens
-of the target containing the image of a fixed open of the source are closed under finite
-intersections and contain the whole space, and the category they form is thin. -/
+/-- The functor of inverse images of opens under a continuous map is representably flat. -/
 instance representablyFlat_map {S T : TopCat.{u}} (g : S ⟶ T) :
     RepresentablyFlat (Opens.map g) := by
   constructor
@@ -82,9 +89,7 @@ instance representablyFlat_map {S T : TopCat.{u}} (g : S ⟶ T) :
     rw [show a = b from StructuredArrow.hom_ext a b (Subsingleton.elim _ _)]
   · exact ⟨StructuredArrow.mk (Y := ⊤) (homOfLE le_top)⟩
 
-/-- Taking inverse images of open sets along a continuous map `g : S ⟶ T` is a morphism of
-sites from the site of opens of `T` to the site of opens of `S`: it is continuous and
-representably flat, so the induced pullback of sheaves of sets is exact. -/
+/-- The functor of inverse images of opens under a continuous map is a morphism of sites. -/
 theorem isMorphismOfSites_map {S T : TopCat.{u}} (g : S ⟶ T) :
     (Opens.map g).IsMorphismOfSites
       (Opens.grothendieckTopology T) (Opens.grothendieckTopology S) :=
@@ -96,17 +101,15 @@ namespace AlgebraicGeometry.Scheme.Hom
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-/-- The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of a morphism of schemes, read as a morphism of
-sheaves of commutative rings into the restriction of `𝒪_X` along the inverse image of opens. -/
+/-- The map `𝒪_Y ⟶ f_* 𝒪_X` of a morphism of schemes, as a morphism of sheaves of rings on the site
+of opens of `Y`. -/
 noncomputable def zariskiSharp :
     Y.zariskiRingedTopos.O ⟶
       ((Opens.map f.base).sheafPushforwardContinuous CommRingCat.{u}
         (Opens.grothendieckTopology ↥Y) (Opens.grothendieckTopology ↥X)).obj X.sheaf :=
   ObjectProperty.homMk f.c
 
-/-- A morphism of schemes read as a morphism of the Zariski ringed topoi `(X_Zar, 𝒪_X)` and
-`(Y_Zar, 𝒪_Y)`: the morphism of topoi induced by the inverse image of opens, together with the
-structure map `f♯`. -/
+/-- A morphism of schemes as a morphism of the Zariski ringed topoi. -/
 noncomputable def zariskiRingedToposHom :
     RingedToposHom X.zariskiRingedTopos Y.zariskiRingedTopos where
   toToposHom := (Opens.isMorphismOfSites_map f.base).morphismOfTopoi
@@ -115,5 +118,3 @@ noncomputable def zariskiRingedToposHom :
     (Opens.map f.base) X.sheaf).inv
 
 end AlgebraicGeometry.Scheme.Hom
-
-end

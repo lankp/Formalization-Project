@@ -2,142 +2,48 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/DividedPowers/Polynomial/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Data.Nat.Choose.Multinomial
-public import Mathlib.LinearAlgebra.Basis.Basic
-public import Mathlib.LinearAlgebra.Basis.Defs
-public import Mathlib.LinearAlgebra.TensorProduct.RightExactness
+public import Mathlib.Algebra.Order.Star.Basic
 public import Mathlib.RingTheory.DividedPowerAlgebra.Init
-public import Mathlib.RingTheory.DividedPowers.RatAlgebra
 public import Mathlib.RingTheory.DividedPowers.SubDPIdeal
-public import Mathlib.RingTheory.Flat.Stability
-public import Mathlib.RingTheory.MvPolynomial.Basic
-public import Mathlib.RingTheory.RingHom.Flat
-public import Mathlib.RingTheory.TensorProduct.Basic
-public import Preliminaries.DividedPowerAlgebra.Criteria
+public import Preliminaries.DividedPowerAlgebra.AugmentationIdeal
 public import Preliminaries.DividedPowerAlgebra.Extend.Existence
-public import Mathlib.Algebra.CharP.Algebra
-public import Mathlib.NumberTheory.Padics.PadicVal.Basic
-public import Mathlib.RingTheory.AdicCompletion.Functoriality
-public import Mathlib.RingTheory.DividedPowers.Basic
-public import Mathlib.RingTheory.Flat.EquationalCriterion
-public import Mathlib.RingTheory.Ideal.NatInt
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.CommutativeAlgebra.AdicCompletion.EvalFactorPow
-public import Preliminaries.DividedPowerAlgebra.Ring.Basic
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.Algebra.Category.Ring.Limits
-public import Mathlib.Algebra.Ring.TransferInstance
-public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
-public import Mathlib.CategoryTheory.ConcreteCategory.EpiMono
-public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Mathlib.CategoryTheory.Limits.Preserves.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
-public import Mathlib.RingTheory.DividedPowers.DPMorphism
-public import Mathlib.RingTheory.Ideal.Quotient.Operations
-public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.SetTheory.Cardinal.Basic
-public import Mathlib.CategoryTheory.Limits.Shapes.WideEqualizers
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.Algebra.Order.Floor.Extended
-public import Mathlib.Algebra.Order.Interval.Basic
-public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
-public import Mathlib.Analysis.SpecialFunctions.Bernstein
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
-public import Mathlib.CategoryTheory.EffectiveEpi.Comp
-public import Mathlib.CategoryTheory.ExtremalEpi
-public import Mathlib.CategoryTheory.Limits.Elements
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
-public import Mathlib.CategoryTheory.Limits.Shapes.Countable
-public import Mathlib.CategoryTheory.Monoidal.Mon
-public import Mathlib.Combinatorics.Enumerative.DyckWord
-public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
-public import Mathlib.Data.NNRat.Floor
-public import Mathlib.Geometry.Euclidean.Altitude
-public import Mathlib.NumberTheory.Chebyshev
-public import Mathlib.NumberTheory.Height.NumberField
-public import Mathlib.NumberTheory.Height.Projectivization
-public import Mathlib.NumberTheory.LucasLehmer
-public import Mathlib.NumberTheory.SelbergSieve
-public import Mathlib.RingTheory.Radical.NatInt
-public import Mathlib.Tactic.Echelon.Zsqrtd
-public import Mathlib.Tactic.NormNum.Irrational
-public import Mathlib.Tactic.NormNum.IsCoprime
-public import Mathlib.Tactic.NormNum.IsSquare
-public import Mathlib.Tactic.NormNum.LegendreSymbol
-public import Mathlib.Tactic.NormNum.ModEq
-public import Mathlib.Tactic.NormNum.NatFib
-public import Mathlib.Tactic.NormNum.NatLog
-public import Mathlib.Tactic.NormNum.NatSqrt
-public import Mathlib.Tactic.NormNum.Ordinal
-public import Mathlib.Tactic.NormNum.Parity
-public import Mathlib.Tactic.NormNum.Prime
-public import Mathlib.Tactic.NormNum.RealSqrt
-public import Mathlib.Topology.Sheaves.Init
-public import Mathlib.CategoryTheory.Limits.ConeCategory
 
 /-!
 # Divided power polynomial algebras
 
-For a divided power ring `(A, I, γ)` and a finite family of variables, the divided power
-polynomial algebra has a canonical divided power structure on the sum of the extension of `I`
-and the augmentation ideal. Its divided powers on a variable are the corresponding divided
-power monomials, and it is free on elements of a target divided power ideal.
+For a divided power ring $(A, I, \gamma)$ and finitely many variables $x_i$, the divided power
+polynomial algebra $A\langle x_i \rangle$ is `DividedPowerAlgebra A (ι →₀ A)`. It is free on the
+divided power monomials, and the sum of $I A\langle x_i \rangle$ and the augmentation ideal has
+canonical divided powers.
 
 ## Main definitions
 
-* `DividedPowers.dividedPowerPolynomialMonomialBasis` identifies Mathlib's divided power algebra
-  with the free module on divided power monomials.
-* `DividedPowers.dividedPowerPolynomialPositiveIdeal` is the augmentation ideal.
-* `DividedPowers.dividedPowerPolynomialIdeal` is the sum of the extended coefficient ideal and
-  the augmentation ideal.
-* `DividedPowers.dividedPowerPolynomialDividedPowers` is the canonical divided power structure on
-  this ideal.
+* `DividedPowers.dividedPowerPolynomialMonomialBasis`: the basis of divided power monomials.
+* `DividedPowers.dividedPowerPolynomialPositiveIdeal`: the augmentation ideal.
+* `DividedPowers.dividedPowerPolynomialIdeal`: the sum of the extended ideal of the coefficients
+  and the augmentation ideal.
+* `DividedPowers.dividedPowerPolynomialDividedPowers`: the divided powers on this ideal.
 
 ## Main results
 
-* `DividedPowers.monomial_span_eq_top` and `DividedPowers.monomial_linearIndependent` say that
-  the divided power monomials form a basis of the algebra over the coefficient ring.
-* `DividedPowers.positiveIdeal_eq_span_monomials` says that the augmentation ideal is generated
-  by the divided power monomials with nonzero exponent vector, and
-  `DividedPowers.positiveIdeal_eq_span_variableMonomials` that it is already generated by the
-  one-variable divided powers `xᵢ^[m]` with `m ≠ 0`.
-* `DividedPowers.coefficient_injective` and `DividedPowers.coefficient_flat` say that the
-  coefficient map is injective and flat.
-* `DividedPowers.dividedPowerPolynomialDividedPowers_dpow_variable` computes the divided powers
-  of the variables.
-* `DividedPowers.dividedPowerPolynomialCoefficient_isDPMorphism` says that the coefficient map is
-  a morphism of divided power rings.
+* `DividedPowers.positiveIdeal_eq_span_monomials`,
+  `DividedPowers.positiveIdeal_eq_span_variableMonomials`: generators of the augmentation ideal.
+* `DividedPowers.coefficient_flat`: the algebra is flat over $A$.
+* `DividedPowers.dividedPowerPolynomialDividedPowers_dpow_variable`: the divided powers of a
+  variable.
+* `DividedPowers.dividedPowerPolynomialCoefficient_isDPMorphism`: the map from $A$ is a morphism
+  of divided power rings.
 
 ## Implementation notes
 
-The algebra `A⟨xᵢ : i ∈ ι⟩` is represented by
-`DividedPowerAlgebra A (ι →₀ A)`. The basis
-`dividedPowerPolynomialMonomialBasis` identifies this quotient presentation with the source's
-direct sum `⊕ (n : ι →₀ ℕ), A · ∏ i, xᵢ^[n i]`. Taking an arbitrary universe-polymorphic finite
-type `ι` both specializes to `Fin t` and permits finite subsets of an arbitrary index type to be
-used without reindexing.
-
-The divided power structure itself is not built by hand on `A⟨xᵢ : i ∈ ι⟩`. It is obtained from
-the integral model `DividedPowerAlgebra ℤ (ι →₀ ℤ)`, where the generator criterion applies
-because the algebra is free over `ℤ` on the divided power monomials, hence torsion free. That
-structure is transported in two steps: first by flat base change along
-`ℤ → ℤ[xₐ : a ∈ A]`, which is free and therefore flat, and then along the surjection
-`ℤ[xₐ : a ∈ A] → A` of a polynomial presentation of the coefficient ring, whose kernel meets the
-augmentation ideal in a product of ideals and is consequently a sub-divided-power ideal. The
-private machinery of this file — the integral monomial basis, the tensor identification
-`A ⊗_ℤ ℤ⟨xᵢ⟩ ≃ A⟨xᵢ⟩` and the polynomial presentation of `A` — exists to carry out exactly
-this transport.
-
-The universal property is stated as a unique lifting property. Thus its uniqueness makes the
-lifting canonical and records the correspondence in the source without making an arbitrary
-choice of inverse maps.
+The divided powers on the augmentation ideal exist over $\mathbf{Z}$, where the algebra is torsion
+free. They extend along the flat map to a polynomial ring over $\mathbf{Z}$ and descend along a
+surjection from it to $A$.
 
 ## References
 
@@ -153,13 +59,13 @@ namespace DividedPowers
 universe u v w
 
 /-- The divided power monomial `∏ i, xᵢ^[n i]`. -/
-public def dividedPowerPolynomialMonomial (A : Type u) [CommSemiring A] {ι : Type w}
+def dividedPowerPolynomialMonomial (A : Type u) [CommSemiring A] {ι : Type w}
     (n : ι →₀ ℕ) : DividedPowerAlgebra A (ι →₀ A) :=
   n.prod fun i m ↦ DividedPowerAlgebra.dp A m (Finsupp.single i 1)
 
 /-- The divided power monomials span the divided power polynomial algebra as a module over the
 coefficient ring. -/
-public theorem monomial_span_eq_top (A : Type u) [CommRing A] (ι : Type w) :
+theorem monomial_span_eq_top (A : Type u) [CommRing A] (ι : Type w) :
     Submodule.span A (Set.range (dividedPowerPolynomialMonomial A (ι := ι))) = ⊤ := by
   apply DividedPowerAlgebra.submodule_span_prod_dp_eq_top
   simpa only [show (fun i : ι ↦ Finsupp.single i (1 : A)) =
@@ -201,7 +107,7 @@ private theorem rationalMonomialEvaluation_dp (ι : Type w) (i : ι) (n : ℕ) :
   simp only [Finsupp.linearCombination_single, one_smul]
   simp [_root_.DividedPowers.RatAlgebra.dpow_apply]
 
-private theorem inverse_factorial_moore (ι : Type w) (m : ℕ) :
+private theorem inverse_factorial_eq_C (ι : Type w) (m : ℕ) :
     Ring.inverse (m.factorial : MvPolynomial ι ℚ) =
       MvPolynomial.C ((m.factorial : ℚ)⁻¹) := by
   have hu : IsUnit (m.factorial : MvPolynomial ι ℚ) :=
@@ -225,7 +131,7 @@ private theorem rationalMonomialEvaluation_monomial_eq_smul (ι : Type w) (n : �
       (n.prod fun _ m ↦ (m.factorial : ℚ)⁻¹) •
         MvPolynomial.monomial n (1 : ℚ) := by
   rw [rationalMonomialEvaluation_monomial]
-  simp_rw [inverse_factorial_moore]
+  simp_rw [inverse_factorial_eq_C]
   rw [Finsupp.prod_mul, ← map_finsuppProd, ← MvPolynomial.monic_monomial_eq]
   simp [Algebra.smul_def]
 
@@ -354,63 +260,58 @@ private theorem coefficientPresentationRing_flat (A : Type u) [CommRing A] :
     Module.Free.of_basis (MvPolynomial.basisMonomials A ℤ)
   exact RingHom.flat_algebraMap_iff.mpr inferInstance
 
-/-- The augmentation `A⟨xᵢ : i ∈ ι⟩ →ₐ[A] A`, sending every variable to zero. -/
-public def dividedPowerPolynomialAugmentation (A : Type u) [CommRing A] (ι : Type w) :
-    DividedPowerAlgebra A (ι →₀ A) →ₐ[A] A :=
-  DividedPowerAlgebra.lift (dividedPowersBot A) 0 (fun _ ↦ by simp)
-
 private theorem integralAugmentation_surjective (ι : Type w) :
-    Function.Surjective (dividedPowerPolynomialAugmentation ℤ ι) := by
+    Function.Surjective (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ)) := by
   intro z
   refine ⟨algebraMap ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) z, ?_⟩
-  exact (dividedPowerPolynomialAugmentation ℤ ι).commutes z
+  exact (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ)).commutes z
 
 /-- The positive-degree ideal `A⟨xᵢ : i ∈ ι⟩₊`, defined as the augmentation ideal. -/
-public def dividedPowerPolynomialPositiveIdeal (A : Type u) [CommRing A] (ι : Type w) :
+def dividedPowerPolynomialPositiveIdeal (A : Type u) [CommRing A] (ι : Type w) :
     Ideal (DividedPowerAlgebra A (ι →₀ A)) :=
-  RingHom.ker (dividedPowerPolynomialAugmentation A ι).toRingHom
+  RingHom.ker (DividedPowerAlgebra.augmentation A (ι →₀ A)).toRingHom
 
 /-- The ideal `I A⟨xᵢ : i ∈ ι⟩ + A⟨xᵢ : i ∈ ι⟩₊`. -/
 @[stacks 07H6 "set indexed divided power polynomial algebra"]
-public def dividedPowerPolynomialIdeal {A : Type u} [CommRing A] (I : Ideal A)
+def dividedPowerPolynomialIdeal {A : Type u} [CommRing A] (I : Ideal A)
     (ι : Type w) : Ideal (DividedPowerAlgebra A (ι →₀ A)) :=
   Ideal.map (algebraMap A (DividedPowerAlgebra A (ι →₀ A))) I +
     dividedPowerPolynomialPositiveIdeal A ι
 
 /-- The variable `xᵢ` in the divided power polynomial algebra. -/
-public def dividedPowerPolynomialVariable (A : Type u) [CommSemiring A] {ι : Type w}
+def dividedPowerPolynomialVariable (A : Type u) [CommSemiring A] {ι : Type w}
     (i : ι) : DividedPowerAlgebra A (ι →₀ A) :=
   DividedPowerAlgebra.dp A 1 (Finsupp.single i 1)
 
 /-- The distinguished divided power monomial `xᵢ^[n]`. -/
-public def dividedPowerPolynomialVariableMonomial (A : Type u) [CommSemiring A]
+def dividedPowerPolynomialVariableMonomial (A : Type u) [CommSemiring A]
     {ι : Type w} (i : ι) (n : ℕ) : DividedPowerAlgebra A (ι →₀ A) :=
   DividedPowerAlgebra.dp A n (Finsupp.single i 1)
 
 /-- A variable lies in the augmentation ideal. -/
-public theorem variable_mem_positiveIdeal (A : Type u) [CommRing A]
+theorem variable_mem_positiveIdeal (A : Type u) [CommRing A]
     {ι : Type w} (i : ι) :
     dividedPowerPolynomialVariable A i ∈ dividedPowerPolynomialPositiveIdeal A ι := by
   classical
-  change dividedPowerPolynomialAugmentation A ι
+  change DividedPowerAlgebra.augmentation A (ι →₀ A)
     (DividedPowerAlgebra.dp A 1 (Finsupp.single i 1)) = 0
-  simp [dividedPowerPolynomialAugmentation, dividedPowersBot_dpow_eq]
+  rw [DividedPowerAlgebra.augmentation_dp, ite_eq_right one_ne_zero]
 
 /-- A divided power `xᵢ^[n]` with `n ≠ 0` lies in the augmentation ideal. -/
-public theorem variableMonomial_mem_positiveIdeal (A : Type u) [CommRing A]
+theorem variableMonomial_mem_positiveIdeal (A : Type u) [CommRing A]
     {ι : Type w} (i : ι) {n : ℕ} (hn : n ≠ 0) :
     dividedPowerPolynomialVariableMonomial A i n ∈
       dividedPowerPolynomialPositiveIdeal A ι := by
   classical
-  change dividedPowerPolynomialAugmentation A ι
+  change DividedPowerAlgebra.augmentation A (ι →₀ A)
     (DividedPowerAlgebra.dp A n (Finsupp.single i 1)) = 0
-  simp [dividedPowerPolynomialAugmentation, dividedPowersBot_dpow_eq, hn]
+  rw [DividedPowerAlgebra.augmentation_dp, ite_eq_right hn]
 
 /-- The augmentation sends a divided power monomial to `1` if its exponent vector is zero and to
 `0` otherwise. -/
-public theorem augmentation_monomial (A : Type u) [CommRing A]
+theorem augmentation_monomial (A : Type u) [CommRing A]
     {ι : Type w} [DecidableEq ι] (n : ι →₀ ℕ) :
-    dividedPowerPolynomialAugmentation A ι (dividedPowerPolynomialMonomial A n) =
+    DividedPowerAlgebra.augmentation A (ι →₀ A) (dividedPowerPolynomialMonomial A n) =
       if n = 0 then 1 else 0 := by
   classical
   by_cases hn : n = 0
@@ -423,50 +324,42 @@ public theorem augmentation_monomial (A : Type u) [CommRing A]
     exact Finset.prod_eq_zero hi
       (variableMonomial_mem_positiveIdeal A i (Finsupp.mem_support_iff.mp hi))
 
+private theorem sub_augmentation_mem_span_monomials (A : Type u) [CommRing A] (ι : Type w)
+    (x : DividedPowerAlgebra A (ι →₀ A)) :
+    x - algebraMap A _ (DividedPowerAlgebra.augmentation A (ι →₀ A) x) ∈
+      Ideal.span {x | ∃ (n : ι →₀ ℕ), n ≠ 0 ∧ x = dividedPowerPolynomialMonomial A n} := by
+  classical
+  have hx : x ∈ Submodule.span A (Set.range (dividedPowerPolynomialMonomial A (ι := ι))) :=
+    monomial_span_eq_top A ι ▸ Submodule.mem_top
+  induction hx using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨n, rfl⟩ := hx
+    by_cases hn : n = 0
+    · simp [hn, dividedPowerPolynomialMonomial]
+    · rw [augmentation_monomial A n, ite_eq_right hn, map_zero, sub_zero]
+      exact Ideal.subset_span ⟨n, hn, rfl⟩
+  | zero => simp
+  | add x y _ _ hx hy =>
+    simpa only [map_add, sub_add_sub_comm] using Ideal.add_mem _ hx hy
+  | smul a x _ hx =>
+    simpa [Algebra.smul_def, map_mul, mul_sub] using Submodule.smul_of_tower_mem _ a hx
+
 /-- The augmentation ideal is generated by the divided power monomials with nonzero exponent
 vector. -/
-public theorem positiveIdeal_eq_span_monomials (A : Type u) [CommRing A]
+theorem positiveIdeal_eq_span_monomials (A : Type u) [CommRing A]
     (ι : Type w) :
     dividedPowerPolynomialPositiveIdeal A ι =
       Ideal.span {x | ∃ (n : ι →₀ ℕ), n ≠ 0 ∧ x = dividedPowerPolynomialMonomial A n} := by
   classical
-  let P : Ideal (DividedPowerAlgebra A (ι →₀ A)) :=
-    Ideal.span {x | ∃ (n : ι →₀ ℕ), n ≠ 0 ∧ x = dividedPowerPolynomialMonomial A n}
-  have hgen : ∀ x : DividedPowerAlgebra A (ι →₀ A),
-      x - algebraMap A _ (dividedPowerPolynomialAugmentation A ι x) ∈ P := by
-    intro x
-    have hx : x ∈ Submodule.span A
-        (Set.range (dividedPowerPolynomialMonomial A (ι := ι))) := by
-      rw [monomial_span_eq_top]
-      trivial
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨n, rfl⟩ := hx
-      by_cases hn : n = 0
-      · subst n
-        simp [dividedPowerPolynomialMonomial]
-      · rw [augmentation_monomial A n, ite_eq_right hn, map_zero, sub_zero]
-        exact Ideal.subset_span ⟨n, hn, rfl⟩
-    | zero => simp
-    | add x y _ _ hx hy =>
-      simpa only [map_add, sub_add_sub_comm] using P.add_mem hx hy
-    | smul a x _ hx =>
-      simpa [Algebra.smul_def, map_mul, mul_sub] using
-        Submodule.smul_of_tower_mem P a hx
-  change RingHom.ker (dividedPowerPolynomialAugmentation A ι).toRingHom = P
-  apply le_antisymm
-  · intro x hx
-    have hax : dividedPowerPolynomialAugmentation A ι x = 0 := hx
-    simpa [hax] using hgen x
-  · apply Ideal.span_le.mpr
-    rintro x ⟨n, hn, rfl⟩
-    change dividedPowerPolynomialAugmentation A ι
-      (dividedPowerPolynomialMonomial A n) = 0
-    simp [augmentation_monomial A n, hn]
+  refine le_antisymm (fun x hx ↦ ?_) (Ideal.span_le.mpr ?_)
+  · have h := sub_augmentation_mem_span_monomials A ι x
+    rwa [show DividedPowerAlgebra.augmentation A (ι →₀ A) x = 0 from hx, map_zero, sub_zero] at h
+  · rintro x ⟨n, hn, rfl⟩
+    exact (augmentation_monomial A n).trans (ite_eq_right hn)
 
 /-- The augmentation ideal is generated by the one-variable divided powers `xᵢ^[m]` with
 `m ≠ 0`. -/
-public theorem positiveIdeal_eq_span_variableMonomials (A : Type u) [CommRing A]
+theorem positiveIdeal_eq_span_variableMonomials (A : Type u) [CommRing A]
     (ι : Type w) :
     dividedPowerPolynomialPositiveIdeal A ι =
       Ideal.span {x | ∃ (i : ι) (m : ℕ), m ≠ 0 ∧
@@ -499,7 +392,7 @@ private noncomputable def integralPositiveDividedPowers (ι : Type w) :
       x = dividedPowerPolynomialVariableMonomial ℤ i m},
     (positiveIdeal_eq_span_variableMonomials ℤ ι).symm, ?_⟩
   rintro x ⟨i, m, hm, rfl⟩ n hn
-  have hn0 : n ≠ 0 := by omega
+  have hn0 : n ≠ 0 := by lia
   have hmem : dividedPowerPolynomialVariableMonomial ℤ i (n * m) ∈
       dividedPowerPolynomialPositiveIdeal ℤ ι :=
     variableMonomial_mem_positiveIdeal ℤ i (mul_ne_zero hn0 hm)
@@ -551,50 +444,34 @@ private def integralTensorIncludeLeft
       (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R) :=
     (inferInstance : CommRing
       (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R)).toCommSemiring.toNonAssocSemiring
-  exact { toFun := g
-          map_one' := by exact map_one g
-          map_mul' := by intro x y; exact map_mul g x y
-          map_zero' := by exact map_zero g
-          map_add' := by intro x y; exact map_add g x y }
+  exact
+    { toFun := g
+      map_one' := map_one g
+      map_mul' := map_mul g
+      map_zero' := map_zero g
+      map_add' := map_add g }
+
+attribute [local instance 2000] Algebra.toModule in
+private theorem leftModule_eq_toModule (R : Type*) [CommRing R] [Algebra ℤ R] (ι : Type w) :
+    (TensorProduct.leftModule : Module (DividedPowerAlgebra ℤ (ι →₀ ℤ))
+      (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R)) =
+      (integralTensorIncludeLeft R ι).toAlgebra.toModule := by
+  refine Module.ext' _ _ fun a x ↦ ?_
+  change a • x = integralTensorIncludeLeft R ι a * x
+  induction x using TensorProduct.inductionOn with
+  | tmul x y =>
+    change (a * x) ⊗ₜ[ℤ] y = (a ⊗ₜ[ℤ] (1 : R)) * (x ⊗ₜ[ℤ] y)
+    rw [Algebra.TensorProduct.tmul_mul_tmul, one_mul]
+  | add x y hx hy => rw [smul_add, mul_add, hx, hy]
 
 attribute [local instance 2000] Algebra.toModule in
 private theorem integralTensorIncludeLeft_flat
     (R : Type*) [CommRing R] [Algebra ℤ R] [Module.Flat ℤ R]
     (ι : Type w) : (integralTensorIncludeLeft R ι).Flat := by
-  let : Algebra (integralPositiveDividedPowerRing ι)
-      (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R) :=
-    (integralTensorIncludeLeft R ι).toAlgebra
-  change Module.Flat (integralPositiveDividedPowerRing ι)
-    (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R)
-  let e : @RingHom (integralPositiveDividedPowerRing ι)
-      (DividedPowerAlgebra ℤ (ι →₀ ℤ))
-      CommRing.toCommSemiring.toNonAssocSemiring
-      CommRing.toCommSemiring.toNonAssocSemiring :=
-    { toFun := id
-      map_one' := rfl
-      map_mul' := by intros; rfl
-      map_zero' := rfl
-      map_add' := by intros; rfl }
-  let : Algebra (integralPositiveDividedPowerRing ι)
-      (DividedPowerAlgebra ℤ (ι →₀ ℤ)) := e.toAlgebra
-  have hmod : (TensorProduct.leftModule : Module (integralPositiveDividedPowerRing ι)
-      (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R)) =
-      (Algebra.toModule : Module (integralPositiveDividedPowerRing ι)
-        (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R)) := by
-    apply Module.ext'
-    intro a x
-    induction x using TensorProduct.inductionOn with
-    | tmul x y =>
-        change (e a * x) ⊗ₜ[ℤ] y =
-          ((e a) ⊗ₜ[ℤ] (1 : R)) * (x ⊗ₜ[ℤ] y)
-        simp
-    | add x y hx hy =>
-        change a • x = (integralTensorIncludeLeft R ι a) * x at hx
-        change a • y = (integralTensorIncludeLeft R ι a) * y at hy
-        change a • (x + y) = (integralTensorIncludeLeft R ι a) * (x + y)
-        simpa [smul_add, mul_add] using congrArg₂ (· + ·) hx hy
-  rw [← hmod]
-  exact Module.Flat.baseChange ℤ (integralPositiveDividedPowerRing ι) R
+  have h : @Module.Flat (DividedPowerAlgebra ℤ (ι →₀ ℤ))
+      (TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R) _ _ TensorProduct.leftModule :=
+    Module.Flat.baseChange ℤ _ R
+  rwa [leftModule_eq_toModule] at h
 
 attribute [local instance 2000] Algebra.toModule in
 private noncomputable def integralPositiveDividedPowersTensor
@@ -617,8 +494,7 @@ private theorem integralPositiveDividedPowersTensor_isDPMorphism
       (integralPositiveDividedPowersTensor R ι)
       (Algebra.TensorProduct.includeLeft :
         DividedPowerAlgebra ℤ (ι →₀ ℤ) →ₐ[ℤ]
-          TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R).toRingHom :=
-  by
+          TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R).toRingHom := by
     change _root_.DividedPowers.IsDPMorphism
       (integralPositiveDividedPowerRing ι).dividedPowers
       (DividedPowerRing.extendedDividedPowersOfMapEqBotOrIsPrincipalOrFlat
@@ -659,13 +535,13 @@ attribute [local instance 2000] Algebra.toModule in
 private theorem integralTensorAugmentationMap_ker
     (R : Type*) [CommRing R] [Algebra ℤ R] (ι : Type w) :
     RingHom.ker (Algebra.TensorProduct.map
-      (dividedPowerPolynomialAugmentation ℤ ι) (AlgHom.id ℤ R)) =
+      (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ)) (AlgHom.id ℤ R)) =
     (dividedPowerPolynomialPositiveIdeal ℤ ι).map
       (Algebra.TensorProduct.includeLeft :
         DividedPowerAlgebra ℤ (ι →₀ ℤ) →ₐ[ℤ]
           TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R) :=
   Algebra.TensorProduct.rTensor_ker
-    (dividedPowerPolynomialAugmentation ℤ ι)
+    (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ))
     (integralAugmentation_surjective ι)
 
 attribute [local instance 2000] Algebra.toModule in
@@ -674,7 +550,7 @@ private def integralTensorAugmentation (R : Type*) [CommRing R] [Algebra ℤ R]
     TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) R →ₐ[ℤ] R :=
   (Algebra.TensorProduct.lid ℤ R).toAlgHom.comp
     (Algebra.TensorProduct.map
-      (dividedPowerPolynomialAugmentation ℤ ι) (AlgHom.id ℤ R))
+      (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ)) (AlgHom.id ℤ R))
 
 attribute [local instance 2000] Algebra.toModule in
 private theorem integralTensorAugmentation_includeRight (R : Type*) [CommRing R]
@@ -695,53 +571,36 @@ private theorem integralTensorAugmentation_ker (R : Type*) [CommRing R]
   change RingHom.ker
     ((Algebra.TensorProduct.lid ℤ R).toRingHom.comp
       (Algebra.TensorProduct.map
-        (dividedPowerPolynomialAugmentation ℤ ι) (AlgHom.id ℤ R)).toRingHom) = _
+        (DividedPowerAlgebra.augmentation ℤ (ι →₀ ℤ)) (AlgHom.id ℤ R)).toRingHom) = _
   exact (RingHom.ker_comp_of_injective _
     (Algebra.TensorProduct.lid ℤ R).injective).trans
       (integralTensorAugmentationMap_ker R ι)
+
+private theorem sub_map_mem_mul_ker_of_leftInverse {R S : Type*} [CommRing R] [CommRing S]
+    {f : R →+* S} {g : S →+* R} (h : Function.LeftInverse g f) {I : Ideal R} {x : S}
+    (hx : x ∈ I.map f) : x - f (g x) ∈ I.map f * RingHom.ker g := by
+  induction hx using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨a, _, rfl⟩ := hx
+    simp [h a]
+  | zero => simp
+  | add x y _ _ hx hy => simpa only [map_add, sub_add_sub_comm] using Ideal.add_mem _ hx hy
+  | smul a x hx' hx =>
+    have hgx : g x ∈ I := by
+      have := Ideal.mem_map_of_mem g (show x ∈ I.map f from hx')
+      rwa [Ideal.map_map, show g.comp f = RingHom.id R from RingHom.ext h, Ideal.map_id] at this
+    have ha : a - f (g a) ∈ RingHom.ker g := by simp [RingHom.mem_ker, h (g a)]
+    convert Ideal.add_mem _ (Ideal.mul_mem_left _ a hx)
+      (Ideal.mul_mem_mul (Ideal.mem_map_of_mem f hgx) ha) using 1
+    simp only [smul_eq_mul, map_mul]
+    ring
 
 private theorem map_inf_ker_eq_mul_of_leftInverse
     {R S : Type*} [CommRing R] [CommRing S]
     (f : R →+* S) (g : S →+* R) (h : Function.LeftInverse g f)
     (I : Ideal R) : I.map f ⊓ RingHom.ker g = I.map f * RingHom.ker g := by
-  let K := I.map f
-  let P := RingHom.ker g
-  have hstep (x : S) (hx : x ∈ K) :
-      g x ∈ I ∧ x - f (g x) ∈ K * P := by
-    change x ∈ Ideal.span (f '' (I : Set R)) at hx
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨a, ha, rfl⟩ := hx
-      exact ⟨by rwa [h a], by rw [h a, sub_self]; exact (K * P).zero_mem⟩
-    | zero => simp
-    | add x y _ _ hx hy =>
-      refine ⟨by simpa only [map_add] using I.add_mem hx.1 hy.1, ?_⟩
-      simpa only [map_add, sub_add_sub_comm] using (K * P).add_mem hx.2 hy.2
-    | smul a x _ hx =>
-      simp only [smul_eq_mul]
-      constructor
-      · rw [map_mul]
-        exact I.mul_mem_left (g a) hx.1
-      · have haP : a - f (g a) ∈ P := by
-          change g (a - f (g a)) = 0
-          rw [map_sub, h (g a), sub_self]
-        have hfxK : f (g x) ∈ K := Ideal.mem_map_of_mem f hx.1
-        have hprod : f (g x) * (a - f (g a)) ∈ K * P :=
-          Ideal.mul_mem_mul hfxK haP
-        have hmul : a * (x - f (g x)) ∈ K * P :=
-          (K * P).mul_mem_left a hx.2
-        have heq : a * x - f (g (a * x)) =
-            a * (x - f (g x)) + f (g x) * (a - f (g a)) := by
-          rw [map_mul, map_mul]
-          ring
-        rw [heq]
-        exact (K * P).add_mem hmul hprod
-  apply le_antisymm
-  · intro x hx
-    have hh := hstep x hx.1
-    have hg : g x = 0 := hx.2
-    simpa [hg] using hh.2
-  · exact Ideal.mul_le_inf
+  refine le_antisymm (fun x hx ↦ ?_) Ideal.mul_le_inf
+  simpa [show g x = 0 from hx.2] using sub_map_mem_mul_ker_of_leftInverse h hx.1
 
 attribute [local instance 2000] Algebra.toModule in
 private theorem integralTensorCoefficientIdeal_inf_positive_eq_mul
@@ -811,20 +670,19 @@ private noncomputable def coefficientTensorPositiveDividedPowers
 
 attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
-private noncomputable def coefficientTensorDividedPowerAlgebraLift
-    (A : Type u) [CommRing A] (ι : Type w) :
-    DividedPowerAlgebra A (ι →₀ A) →ₐ[A]
-      TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A := by
-  let v : ι → TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A :=
-    fun i ↦ (Algebra.TensorProduct.includeLeft :
+private noncomputable def coefficientTensorLinearMap (A : Type u) [CommRing A] (ι : Type w) :
+    (ι →₀ A) →ₗ[A] TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A :=
+  Finsupp.linearCombination A fun i ↦
+    (Algebra.TensorProduct.includeLeft :
       DividedPowerAlgebra ℤ (ι →₀ ℤ) →ₐ[ℤ]
         TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A)
       (dividedPowerPolynomialVariable ℤ i)
-  let g : (ι →₀ A) →ₗ[A]
-      TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A :=
-    Finsupp.linearCombination A v
-  have hg (m : ι →₀ A) :
-      g m ∈ ((dividedPowerPolynomialPositiveIdeal ℤ ι).map
+
+attribute [local instance 2000] Algebra.toModule in
+attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+private theorem coefficientTensorLinearMap_mem (A : Type u) [CommRing A] (ι : Type w)
+    (m : ι →₀ A) : coefficientTensorLinearMap A ι m ∈
+      ((dividedPowerPolynomialPositiveIdeal ℤ ι).map
         (Algebra.TensorProduct.includeLeft :
           DividedPowerAlgebra ℤ (ι →₀ ℤ) →ₐ[ℤ]
             TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ))
@@ -832,22 +690,27 @@ private noncomputable def coefficientTensorDividedPowerAlgebraLift
         (Algebra.TensorProduct.map
           (AlgHom.id ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)))
           (MvPolynomial.aeval (fun a : A ↦ a) : MvPolynomial A ℤ →ₐ[ℤ] A)) := by
-    classical
-    change m.sum (fun i a ↦ a • v i) ∈ _
-    apply Submodule.sum_mem
-    intro i hi
-    apply Submodule.smul_of_tower_mem
-    have h := Ideal.mem_map_of_mem
-      (Algebra.TensorProduct.map
-        (AlgHom.id ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)))
-        (MvPolynomial.aeval (fun a : A ↦ a) : MvPolynomial A ℤ →ₐ[ℤ] A))
-      (Ideal.mem_map_of_mem
+  rw [coefficientTensorLinearMap, Finsupp.linearCombination_apply]
+  refine Submodule.sum_mem _ fun i _ ↦ Submodule.smul_of_tower_mem _ _ ?_
+  have h := Ideal.mem_map_of_mem
+    (Algebra.TensorProduct.map
+      (AlgHom.id ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)))
+      (MvPolynomial.aeval (fun a : A ↦ a) : MvPolynomial A ℤ →ₐ[ℤ] A))
+    (Ideal.mem_map_of_mem
       (Algebra.TensorProduct.includeLeft :
         DividedPowerAlgebra ℤ (ι →₀ ℤ) →ₐ[ℤ]
           TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ))
             (MvPolynomial A ℤ)) (variable_mem_positiveIdeal ℤ i))
-    simpa [v, Algebra.TensorProduct.map_tmul] using h
-  exact DividedPowerAlgebra.lift (coefficientTensorPositiveDividedPowers A ι) g hg
+  simpa [Algebra.TensorProduct.map_tmul] using h
+
+attribute [local instance 2000] Algebra.toModule in
+attribute [local instance] Algebra.TensorProduct.rightAlgebra in
+private noncomputable def coefficientTensorDividedPowerAlgebraLift
+    (A : Type u) [CommRing A] (ι : Type w) :
+    DividedPowerAlgebra A (ι →₀ A) →ₐ[A]
+      TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A :=
+  DividedPowerAlgebra.lift (coefficientTensorPositiveDividedPowers A ι)
+    (coefficientTensorLinearMap A ι) (coefficientTensorLinearMap_mem A ι)
 
 attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
@@ -861,7 +724,7 @@ private theorem coefficientTensorDividedPowerAlgebraLift_variableMonomial
           TensorProduct ℤ (DividedPowerAlgebra ℤ (ι →₀ ℤ)) A)
         (dividedPowerPolynomialVariable ℤ i)) := by
   classical
-  simp [coefficientTensorDividedPowerAlgebraLift,
+  simp [coefficientTensorDividedPowerAlgebraLift, coefficientTensorLinearMap,
     dividedPowerPolynomialVariableMonomial, Finsupp.linearCombination_apply]
 
 attribute [local instance 2000] Algebra.toModule in
@@ -889,10 +752,8 @@ private theorem coefficientTensorPositiveDividedPowers_dpow_variable
     Ideal.mem_map_of_mem v (variable_mem_positiveIdeal ℤ i)
   have hm : _root_.DividedPowers.IsDPMorphism
       (integralPositiveDividedPowersTensor (MvPolynomial A ℤ) ι)
-      (coefficientTensorPositiveDividedPowers A ι) f := by
-    unfold coefficientTensorPositiveDividedPowers
-    exact _root_.DividedPowers.Quotient.OfSurjective.isDPMorphism
-      (integralPositiveDividedPowersTensor (MvPolynomial A ℤ) ι)
+      (coefficientTensorPositiveDividedPowers A ι) f :=
+    _root_.DividedPowers.Quotient.OfSurjective.isDPMorphism _
       (integralTensorCoefficientPresentation_surjective A ι)
       rfl (integralTensorCoefficientKernel_isSubDPIdeal A ι)
   have hd := hm.dpow_comp (v (dividedPowerPolynomialVariable ℤ i)) hv (n := n)
@@ -1016,15 +877,13 @@ private noncomputable def coefficientTensorDividedPowerAlgebraEquiv
   AlgEquiv.ofAlgHom
     (coefficientTensorToDividedPowerAlgebra A ι)
     (coefficientTensorDividedPowerAlgebraLift A ι)
-    (by apply DFunLike.ext; intro x
-        exact coefficientTensorToDividedPowerAlgebra_comp_lift A ι x)
-    (by apply DFunLike.ext; intro x
-        exact coefficientTensorDividedPowerAlgebraLift_comp A ι x)
+    (AlgHom.ext (coefficientTensorToDividedPowerAlgebra_comp_lift A ι))
+    (AlgHom.ext (coefficientTensorDividedPowerAlgebraLift_comp A ι))
 
 attribute [local instance 2000] Algebra.toModule in
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 /-- The divided power monomials are linearly independent over the coefficient ring. -/
-public theorem monomial_linearIndependent (A : Type u) [CommRing A]
+theorem monomial_linearIndependent (A : Type u) [CommRing A]
     (ι : Type w) :
     LinearIndependent A (dividedPowerPolynomialMonomial A (ι := ι)) := by
   have h : LinearIndependent A (fun n : ι →₀ ℕ ↦
@@ -1038,14 +897,14 @@ public theorem monomial_linearIndependent (A : Type u) [CommRing A]
 
 /-- The divided power monomials form the basis used in the direct-sum definition of the divided
 power polynomial algebra. -/
-public noncomputable def dividedPowerPolynomialMonomialBasis (A : Type u) [CommRing A]
+noncomputable def dividedPowerPolynomialMonomialBasis (A : Type u) [CommRing A]
     (ι : Type w) : Module.Basis (ι →₀ ℕ) A (DividedPowerAlgebra A (ι →₀ A)) :=
   Module.Basis.mk (v := dividedPowerPolynomialMonomial A (ι := ι))
     (by exact monomial_linearIndependent A ι) (by rw [monomial_span_eq_top])
 
 /-- The basis vector indexed by an exponent vector is the corresponding divided power
 monomial. -/
-public theorem dividedPowerPolynomialMonomialBasis_apply (A : Type u) [CommRing A]
+theorem dividedPowerPolynomialMonomialBasis_apply (A : Type u) [CommRing A]
     {ι : Type w} (n : ι →₀ ℕ) :
     dividedPowerPolynomialMonomialBasis A ι n = dividedPowerPolynomialMonomial A n := by
   unfold dividedPowerPolynomialMonomialBasis
@@ -1059,11 +918,11 @@ private theorem coefficientIdeal_inf_positiveIdeal_eq_mul (A : DividedPowerRing.
         dividedPowerPolynomialPositiveIdeal A ι := by
   apply map_inf_ker_eq_mul_of_leftInverse
   intro a
-  simp [dividedPowerPolynomialAugmentation]
+  simp [DividedPowerAlgebra.augmentation]
 
 /-- The coefficient map `A → A⟨xᵢ : i ∈ ι⟩` is flat, the algebra being free on the divided power
 monomials. -/
-public theorem coefficient_flat (A : Type u) [CommRing A] (ι : Type w) :
+theorem coefficient_flat (A : Type u) [CommRing A] (ι : Type w) :
     (algebraMap A (DividedPowerAlgebra A (ι →₀ A))).Flat := by
   let : Module.Free A (DividedPowerAlgebra A (ι →₀ A)) :=
     Module.Free.of_basis (dividedPowerPolynomialMonomialBasis A ι)
@@ -1192,7 +1051,7 @@ private theorem coefficientPositiveDividedPowers_dpow_variable
 /-- Existence of a divided power structure on the divided power ideal of a finite-variable
 divided power polynomial algebra which sends `xᵢ` to `xᵢ^[n]` and makes the coefficient map a
 divided power morphism. -/
-public theorem dividedPowerPolynomialDividedPowers_exists
+theorem dividedPowerPolynomialDividedPowers_exists
     (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] :
     ∃ δ : _root_.DividedPowers (dividedPowerPolynomialIdeal A.ideal ι),
       (∀ (i : ι) (n : ℕ), δ.dpow n (dividedPowerPolynomialVariable A i) =
@@ -1206,28 +1065,28 @@ public theorem dividedPowerPolynomialDividedPowers_exists
 /-- The canonical divided power structure on the divided power ideal of a finite-variable
 divided power polynomial algebra. -/
 @[stacks 07H5 "divided power structure"]
-public noncomputable def dividedPowerPolynomialDividedPowers (A : DividedPowerRing.{u})
+noncomputable def dividedPowerPolynomialDividedPowers (A : DividedPowerRing.{u})
     (ι : Type w) [Finite ι] : _root_.DividedPowers (dividedPowerPolynomialIdeal A.ideal ι) :=
-  by exact (dividedPowerPolynomialDividedPowers_exists A ι).choose
+  (dividedPowerPolynomialDividedPowers_exists A ι).choose
 
 /-- The canonical divided powers send `xᵢ` to the distinguished monomial `xᵢ^[n]`. -/
 @[stacks 07H5 "value on variables"]
-public theorem dividedPowerPolynomialDividedPowers_dpow_variable
+theorem dividedPowerPolynomialDividedPowers_dpow_variable
     (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] (i : ι) (n : ℕ) :
     (dividedPowerPolynomialDividedPowers A ι).dpow n
         (dividedPowerPolynomialVariable A i) =
       dividedPowerPolynomialVariableMonomial A i n :=
-  by exact (dividedPowerPolynomialDividedPowers_exists A ι).choose_spec.1 i n
+  (dividedPowerPolynomialDividedPowers_exists A ι).choose_spec.1 i n
 
 /-- The coefficient map into the divided power polynomial algebra is a morphism of divided
 power rings. -/
 @[stacks 07H5 "coefficient morphism"]
-public theorem dividedPowerPolynomialCoefficient_isDPMorphism
+theorem dividedPowerPolynomialCoefficient_isDPMorphism
     (A : DividedPowerRing.{u}) (ι : Type w) [Finite ι] :
     _root_.DividedPowers.IsDPMorphism A.dividedPowers
       (dividedPowerPolynomialDividedPowers A ι)
       (algebraMap A (DividedPowerAlgebra A (ι →₀ A))) :=
-  by exact (dividedPowerPolynomialDividedPowers_exists A ι).choose_spec.2
+  (dividedPowerPolynomialDividedPowers_exists A ι).choose_spec.2
 
 end DividedPowers
 

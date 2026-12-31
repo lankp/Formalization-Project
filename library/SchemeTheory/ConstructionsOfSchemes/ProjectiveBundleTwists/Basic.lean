@@ -7,7 +7,7 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 module
 
 public import SchemeTheory.ConstructionsOfSchemes.GluedTwistAlgebra.Assemble
-public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.Consumers
+public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.InvertibleTwists
 public import SchemeTheory.ConstructionsOfSchemes.SymGenDegreeOne.ProjectiveBundleTwists
 public import Preliminaries.SheavesOfModules.SymmetricSituation.Quasicoherence
 public import SchemeTheory.MorphismsOfSchemes.Projective.BaseChange

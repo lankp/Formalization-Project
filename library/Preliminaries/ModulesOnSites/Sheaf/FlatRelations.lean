@@ -2,67 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FlatRelations.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Preliminaries.ModulesOnSites.Sheaf.TensorExactness
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# The local equational criterion for flatness of a sheaf of modules
+# Relations between sections of a sheaf of modules
 
-Let `(C, O)` be a ringed site and let `F` be a sheaf of `O`-modules. Stacks 08FC characterises
-flatness of `F` by a local factorisation property of the relations among its sections: for every
-complex `O_U^{⊕ m} --A--> O_U^{⊕ n} --(s_1,…,s_n)--> F|_U` there is a covering `{U_i → U}` and for
-each `i` a factorisation of `(s_1,…,s_n)|_{U_i}` through a finite free module,
-`O_{U_i}^{⊕ n} --B_i--> O_{U_i}^{⊕ l_i} --(t_{i1},…,t_{il_i})--> F|_{U_i}`, with
-`B_i ∘ A|_{U_i} = 0`. Part (2) of the source is the case `m = 1` and part (3) is the general case.
-
-This file proves that the two local criteria — one relation at a time and a finite matrix of
-relations at once — are equivalent.
+Let `F` be a sheaf of modules on a ringed site.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.LocallyFactorsRelations`: a finite matrix `A` of relations among sections
-  `s` over `U` admits, locally on `U`, a factorisation of `s` through a finite free module which
-  annihilates every column of `A`.
-* `DCAG.SheafOfModules.HasLocalSingleRelationFactorizations`: every *single* relation
-  `∑ a i • s i = 0` admits such a local annihilating factorisation.
-* `DCAG.SheafOfModules.HasLocalFiniteRelationFactorizations`: every *finite matrix* of relations
-  admits such a local annihilating factorisation.
+* `DCAG.SheafOfModules.LocallyFactorsRelations`: finitely many relations between sections of `F`
+  factor locally through a finite free module.
+* `DCAG.SheafOfModules.HasLocalSingleRelationFactorizations`: every relation between sections of `F`
+  factors locally.
+* `DCAG.SheafOfModules.HasLocalFiniteRelationFactorizations`: every finite family of relations
+  between sections of `F` factors locally.
 
 ## Main results
 
-* `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_finite`: the two criteria agree.
-* `DCAG.SheafOfModules.LocallyFactorsRelations.of_hasLocalSingleRelationFactorizations`: the
-  single-relation criterion implies the finite-matrix criterion.
-
-## Implementation notes
-
-The ringed site is kept *unbundled*: the underlying category, its topology and the structure sheaf
-are separate parameters, and the sheaf of rings for the modules is
-`DCAG.commRingSheafToRingSheaf O`, the structure sheaf with commutativity forgotten. A bundled
-ringed site is an instance of this; the universes `u` (objects), `v` (morphisms) and `w` (sections)
-are independent.
-
-A map `O_U^{⊕ n} → O_U^{⊕ m}` of finite free modules is recorded by its matrix of sections,
-`A : Fin n → Fin m → O(U)`, with `A i j` the `i`-th coordinate of the image of the `j`-th basis
-vector, and composition of matrices is `(B ∘ A) k j = ∑ i, B k i * A i j`. This convention only
-describes morphisms of *left* modules because the structure sheaf is a sheaf of **commutative**
-rings, which is the source's convention for a ringed site.
-
-A covering `{U_i → U}` is represented by the covering sieve it generates and the factorisation is
-required on every arrow of that sieve. This is equivalent to the source's formulation: a sieve is
-a covering exactly when it contains a covering family, and the data on a sieve restricts along any
-arrow.
-
-Commutativity of the sections of the structure sheaf is a hypothesis rather than an instance.
-`DCAG.commRingSheafToRingSheaf O` lands in `RingCat`, and the `Module` instances on the sections
-of `F` are stated for the `Ring` instance that `RingCat` carries; a `CommRing` instance on the same
-sections competes with it and makes the scalar action `•` fail to elaborate. Accordingly the
-identities `sum_sum_mul_smul` and `sum_sum_mul_mul` are stated for a plain `Ring` together with an
-explicit commutativity hypothesis, which `DCAG.SheafOfModules.ringSheaf_mul_comm` supplies.
+* `DCAG.SheafOfModules.hasLocalSingleRelationFactorizations_iff_finite`: the last two conditions are
+  equivalent.
 
 ## References
 
@@ -112,11 +75,9 @@ end Algebra
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
 
-/-- `LocallyFactorsRelations O F U m n A s` says that the `m` relations recorded by the matrix
-`A : Fin n → Fin m → O(U)` among the sections `s : Fin n → F(U)` admit, locally on `U`, a
-factorisation of `s` through a finite free module annihilating `A`: there is a covering sieve `S`
-of `U` such that every `f : V ⟶ U` in `S` admits sections `t : Fin l → F(V)` and a matrix
-`B : Fin l → Fin n → O(V)` with `s i |_V = ∑ k, B k i • t k` and `B ∘ A|_V = 0`. -/
+/-- The relations between the sections `s : Fin n → F(U)` with coefficient matrix `A : Fin n → Fin m
+→ O(U)` factor locally: on a covering sieve of `U`, the sections `s` are combinations of other
+sections of `F` with a coefficient matrix that annihilates `A`. -/
 abbrev LocallyFactorsRelations (O : Sheaf J CommRingCat.{w})
     (F : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)) (U : C) (m n : ℕ)
     (A : Fin n → Fin m → (commRingSheafToRingSheaf O).obj.obj (op U))
@@ -165,8 +126,7 @@ lemma ringSheaf_map_comp_apply (O : Sheaf J CommRingCat.{w}) {X Y Z : Cᵒᵖ} (
     ((commRingSheafToRingSheaf O).obj.map (i ≫ j)).hom x =
       ((commRingSheafToRingSheaf O).obj.map j).hom
         (((commRingSheafToRingSheaf O).obj.map i).hom x) := by
-  rw [(commRingSheafToRingSheaf O).obj.map_comp]
-  rfl
+  simp
 
 /-- Restriction along `f : V ⟶ U` of a relation `∑ i, a i • s i = 0` is the corresponding relation
 between the restricted sections. -/
@@ -192,6 +152,60 @@ lemma restrict_eq_sum_single_smul {U V : C} (f : V ⟶ U) {n : ℕ}
     show (if i = i then (1 : (commRingSheafToRingSheaf O).obj.obj (op V)) else 0) = 1 by simp]
   exact (one_smul _ _).symm
 
+/-- Every family of sections factors for the empty matrix of relations. -/
+private lemma locallyFactorsRelations_zero {U : C} {n : ℕ}
+    (A : Fin n → Fin 0 → (commRingSheafToRingSheaf O).obj.obj (op U))
+    (s : Fin n → F.val.obj (op U)) : LocallyFactorsRelations O F U 0 n A s :=
+  ⟨⊤, J.top_mem U, fun f _ =>
+    ⟨n, fun i => (F.val.map f.op).hom (s i), fun k i => if k = i then 1 else 0,
+      fun i => restrict_eq_sum_single_smul f s i, fun _ j => j.elim0⟩⟩
+
+/-- If `s = B t` over `V` and `t = E v` over `W`, then `s = (B E) v` over `W`. -/
+private lemma restrict_eq_sum_of_restrict_eq_sum {U V W : C} (f : V ⟶ U) (g : W ⟶ V) {n l p : ℕ}
+    {s : Fin n → F.val.obj (op U)} {t : Fin l → F.val.obj (op V)} {v : Fin p → F.val.obj (op W)}
+    {B : Fin l → Fin n → (commRingSheafToRingSheaf O).obj.obj (op V)}
+    {E : Fin p → Fin l → (commRingSheafToRingSheaf O).obj.obj (op W)}
+    (hB : ∀ i, (F.val.map f.op).hom (s i) = ∑ k, B k i • t k)
+    (hE : ∀ k, (F.val.map g.op).hom (t k) = ∑ a, E a k • v a) (i : Fin n) :
+    (F.val.map (g ≫ f).op).hom (s i) =
+      ∑ a, (∑ k, ((commRingSheafToRingSheaf O).obj.map g.op).hom (B k i) * E a k) • v a := by
+  have step : (F.val.map (g ≫ f).op).hom (s i) =
+      (F.val.map g.op).hom ((F.val.map f.op).hom (s i)) := by
+    rw [op_comp, PresheafOfModules.map_comp_apply]
+  refine step.trans (Eq.trans ?_ (smul_sum_smul_eq
+    (fun k => ((commRingSheafToRingSheaf O).obj.map g.op).hom (B k i)) E v))
+  rw [hB i, map_sum]
+  exact Finset.sum_congr rfl fun k _ => (PresheafOfModules.map_smul _ _ _ _).trans
+    (congrArg (((commRingSheafToRingSheaf O).obj.map g.op).hom (B k i) • ·) (hE k))
+
+/-- The matrix product `(E B) A`, with the entries restricted, is `E (B A)`. -/
+private lemma sum_sum_restrict_mul_mul (O : Sheaf J CommRingCat.{w}) {U V W : C} (f : V ⟶ U)
+    (g : W ⟶ V) {n l : ℕ} (B : Fin l → Fin n → (commRingSheafToRingSheaf O).obj.obj (op V))
+    (e : Fin l → (commRingSheafToRingSheaf O).obj.obj (op W))
+    (c : Fin n → (commRingSheafToRingSheaf O).obj.obj (op U)) :
+    ∑ i, (∑ k, ((commRingSheafToRingSheaf O).obj.map g.op).hom (B k i) * e k) *
+        ((commRingSheafToRingSheaf O).obj.map (g ≫ f).op).hom (c i) =
+      ∑ k, e k * ((commRingSheafToRingSheaf O).obj.map g.op).hom
+        (∑ i, B k i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (c i)) := by
+  rw [sum_sum_mul_mul (ringSheaf_mul_comm O)
+    (fun k i => ((commRingSheafToRingSheaf O).obj.map g.op).hom (B k i))]
+  refine Finset.sum_congr rfl fun k _ => congrArg (e k * ·) ?_
+  rw [map_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_mul, op_comp, ringSheaf_map_comp_apply]
+
+/-- If `s = B t` over `V`, then a relation `∑ i, a i • s i = 0` gives the relation with coefficients
+`B a` between the `t k`. -/
+private lemma sum_sum_mul_restrict_smul_eq_zero {U V : C} (f : V ⟶ U) {n l : ℕ}
+    {s : Fin n → F.val.obj (op U)} {t : Fin l → F.val.obj (op V)}
+    {B : Fin l → Fin n → (commRingSheafToRingSheaf O).obj.obj (op V)}
+    (hB : ∀ i, (F.val.map f.op).hom (s i) = ∑ k, B k i • t k)
+    (a : Fin n → (commRingSheafToRingSheaf O).obj.obj (op U)) (h : ∑ i, a i • s i = 0) :
+    ∑ k, (∑ i, B k i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (a i)) • t k = 0 := by
+  rw [sum_sum_mul_smul (ringSheaf_mul_comm O)]
+  refine Eq.trans (Finset.sum_congr rfl fun i _ => ?_) (sum_smul_restrict_eq_zero f a s h)
+  exact congrArg (((commRingSheafToRingSheaf O).obj.map f.op).hom (a i) • ·) (hB i).symm
+
 /-- The single-relation criterion implies the finite-matrix criterion: if every single relation
 among sections of `F` factors locally, then so does every finite matrix of `m` relations. -/
 theorem LocallyFactorsRelations.of_hasLocalSingleRelationFactorizations
@@ -200,85 +214,23 @@ theorem LocallyFactorsRelations.of_hasLocalSingleRelationFactorizations
       (s : Fin n → F.val.obj (op U)), (∀ j : Fin m, ∑ i : Fin n, A i j • s i = 0) →
       LocallyFactorsRelations O F U m n A s := by
   induction m with
-  | zero =>
-    intro U n A s _
-    exact ⟨⊤, J.top_mem U, fun {V} f _ =>
-      ⟨n, fun i => (F.val.map f.op).hom (s i), fun k i => if k = i then 1 else 0,
-        fun i => restrict_eq_sum_single_smul f s i, fun k j => j.elim0⟩⟩
+  | zero => exact fun U n A s _ => locallyFactorsRelations_zero A s
   | succ m ih =>
     intro U n A s hA
     obtain ⟨S, hS, hfac⟩ := h U n (fun i => A i (Fin.last m)) s (hA (Fin.last m))
-    have hfac' : ∀ (V : C) (f : V ⟶ U), S f →
-        ∃ (l : ℕ) (t : Fin l → F.val.obj (op V))
-          (B : Fin l → Fin n → (commRingSheafToRingSheaf O).obj.obj (op V)),
-          (∀ i : Fin n, (F.val.map f.op).hom (s i) = ∑ k : Fin l, B k i • t k) ∧
-          (∀ k : Fin l, ∑ i : Fin n,
-            B k i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i (Fin.last m)) = 0) := by
-      intro V f hf
-      obtain ⟨l, t, B, h₁, h₂⟩ := hfac f hf
-      exact ⟨l, t, B, h₁, fun k => h₂ k 0⟩
-    choose l t B hB1 hB2 using hfac'
-    have key : ∀ (V : C) (f : V ⟶ U) (hf : S f),
-        LocallyFactorsRelations O F V m (l V f hf)
-          (fun k j => ∑ i : Fin n,
-            B V f hf k i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j.castSucc))
-          (t V f hf) := by
-      intro V f hf
-      refine ih V (l V f hf) _ (t V f hf) fun j => ?_
-      rw [sum_sum_mul_smul (ringSheaf_mul_comm O) (B V f hf)
-        (fun i => ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j.castSucc)) (t V f hf)]
-      refine Eq.trans (Finset.sum_congr rfl fun i _ =>
-        congrArg (fun x => ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j.castSucc) • x)
-          (hB1 V f hf i).symm)
-        (sum_smul_restrict_eq_zero f (fun i => A i j.castSucc) s (hA j.castSucc))
-    choose T hT hTfac using key
-    refine ⟨Sieve.bind S fun _ _ hf => T _ _ hf, ?_, ?_⟩
-    · exact J.bind_covering hS fun V f hf => hT V f hf
+    choose l t B hB₁ hB₂ using fun (V : C) (f : V ⟶ U) (hf : S f) => hfac f hf
+    choose T hT hTfac using fun (V : C) (f : V ⟶ U) (hf : S f) =>
+      ih V (l V f hf) (fun k j => ∑ i, B V f hf k i *
+        ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j.castSucc)) (t V f hf)
+        fun j => sum_sum_mul_restrict_smul_eq_zero f (hB₁ V f hf) _ (hA j.castSucc)
+    refine ⟨Sieve.bind S fun _ _ hf => T _ _ hf, J.bind_covering hS fun V f hf => hT V f hf, ?_⟩
     rintro W _ ⟨V, g, f, hf, hg, rfl⟩
-    obtain ⟨p, v, E, hv1, hv2⟩ := hTfac V f hf g hg
-    refine ⟨p, v, fun a i => ∑ κ : Fin (l V f hf),
-      ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i) * E a κ, fun i => ?_,
-      fun a j => ?_⟩
-    · have step : (F.val.map (g ≫ f).op).hom (s i)
-          = (F.val.map g.op).hom ((F.val.map f.op).hom (s i)) := by
-        rw [op_comp, PresheafOfModules.map_comp_apply]
-      refine Eq.trans step (Eq.trans ?_ (smul_sum_smul_eq
-        (fun κ => ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i)) E v))
-      rw [hB1 V f hf i, map_sum]
-      exact Finset.sum_congr rfl fun κ _ =>
-        Eq.trans (PresheafOfModules.map_smul _ _ _ _)
-          (congrArg (fun x => ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i) • x)
-              (hv1 κ))
-    · have hres : ∀ (κ : Fin (l V f hf)) (j' : Fin (m + 1)),
-          ∑ i : Fin n, ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i) *
-              ((commRingSheafToRingSheaf O).obj.map (g ≫ f).op).hom (A i j')
-            = ((commRingSheafToRingSheaf O).obj.map g.op).hom
-                (∑ i : Fin n,
-                  B V f hf κ i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j')) := by
-        intro κ j'
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        rw [map_mul, op_comp, ringSheaf_map_comp_apply]
-      have hswap : ∀ j' : Fin (m + 1),
-          ∑ i : Fin n, (∑ κ : Fin (l V f hf),
-              ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i) * E a κ) *
-              ((commRingSheafToRingSheaf O).obj.map (g ≫ f).op).hom (A i j')
-            = ∑ κ : Fin (l V f hf), E a κ * ((commRingSheafToRingSheaf O).obj.map g.op).hom
-                (∑ i : Fin n,
-                  B V f hf κ i * ((commRingSheafToRingSheaf O).obj.map f.op).hom (A i j')) := by
-        intro j'
-        rw [sum_sum_mul_mul (ringSheaf_mul_comm O)
-          (fun κ i => ((commRingSheafToRingSheaf O).obj.map g.op).hom (B V f hf κ i))
-          (fun κ => E a κ)
-          (fun i => ((commRingSheafToRingSheaf O).obj.map (g ≫ f).op).hom (A i j'))]
-        exact Finset.sum_congr rfl fun κ _ => congrArg (fun x => E a κ * x) (hres κ j')
-      induction j using Fin.lastCases with
-      | last =>
-        rw [hswap]
-        exact Finset.sum_eq_zero fun κ _ => by rw [hB2 V f hf κ, map_zero, mul_zero]
-      | cast j' =>
-        rw [hswap]
-        exact hv2 a j'
+    obtain ⟨p, v, E, hv₁, hv₂⟩ := hTfac V f hf g hg
+    refine ⟨p, v, _, restrict_eq_sum_of_restrict_eq_sum f g (hB₁ V f hf) hv₁, fun a j => ?_⟩
+    rw [sum_sum_restrict_mul_mul]
+    induction j using Fin.lastCases with
+    | last => exact Finset.sum_eq_zero fun k _ => by rw [hB₂ V f hf k 0, map_zero, mul_zero]
+    | cast j => exact hv₂ a j
 
 /-- For a sheaf of modules on a ringed site, the single-relation and the finite-matrix forms of
 the local equational criterion for flatness are equivalent. -/

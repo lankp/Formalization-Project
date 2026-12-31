@@ -2,72 +2,63 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/AffineOpenSubspaceOfRepr.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeLocalCriteria
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSiteObject
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
-public import SchemeTheory.TopologiesOnSchemes.Spaces.Presentation.BigFppfSite
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FlatFieldCover
-public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.QuasiCompactFpqcLocalAtTarget
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubspace
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RestrictSmallerBase
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.OpenSubobject
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.PropertyGammaPermanence
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.ReasonableEtaleCover
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.RelativeDecency
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.GenericPointsFiniteComponents
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonableConditions
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.VeryReasonablePermanence
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendCoverings
 public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.DescendingMorphisms
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.RepresentableOpenSubspace
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.OpenSubspaceImage
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactAffineMorphism
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSurjection
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DenseSchematicLocusEquivalence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSiteObject
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.CommutativeAlgebra.Noetherian.Spec
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.WeaklyEtale.Flat
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.Ample.StructureSheaf
 
 /-!
-# Affine open subspaces of a scheme-like algebraic space
+# Affine open subspaces of a representable algebraic space
 
-An algebraic space over `S` whose functor of points is representable — a *scheme* — is covered
-by the open subspaces cut out by the affine opens of its representing scheme. This file builds
-those open subspaces and shows that every point of the space lies in one of them.
+A representable algebraic space over `S` is covered by the open subspaces cut out by the affine
+opens of the scheme that represents it.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.openSubspaceOfRepr`: the open subspace of a representable presheaf
-  cut out by an open of the representing scheme.
+* `AlgebraicGeometry.Space.openSubspaceOfRepr`: the open subspace of a representable presheaf cut
+  out by an open of the representing scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isOpenSubspace_openSubspaceOfRepr` and
-  `.isRepresentable_openSubspaceOfRepr`: it is an open subspace, and is a scheme.
-* `AlgebraicGeometry.Space.isAffineSpace_openSubspaceOfRepr` and
-  `.isQuasiCompactSpace_openSubspaceOfRepr`: for an *affine* open it is an affine algebraic
-  space, and in particular quasi-compact.
-* `AlgebraicGeometry.Space.exists_affineOpen_mem_openSubspaceOfRepr`: every point of the space
-  lies in the open subspace cut out by some affine open.
-
-## Implementation notes
-
-The open subspace is the image subfunctor of
-`yoneda (openSiteObject reprX U) ⟶ yoneda reprX ≅ F`.
-The first map is an open immersion of presheaves because it is `yoneda` of a morphism of the
-site which is an open immersion of schemes
-(`AlgebraicGeometry.Space.isOpenImmersion_yoneda_map`, fed by
-`AlgebraicGeometry.Space.map_openSiteObjectHom`), and composing with an isomorphism
-preserves that; everything else is then
-`library/AlgebraicSpaceTheory/AlgebraicSpaces/Spaces/RepresentableOpenSubspace.lean`, which
-identifies the
-image subfunctor of such a morphism with the representing object.
-
-The last result is the reason the file exists: it supplies the "every point of the limit is
-seen by some stage" hypothesis of
-`AlgebraicGeometry.Space.exists_eq_top_of_covering_limit` when that is applied to the
-schematic loci of the stages of a limit situation. Its proof transports the given point of `F`
-to a point of the representing scheme along the homeomorphism of Stacks 03BX (1), chooses an
-affine open containing it (`AlgebraicGeometry.iSup_affineOpens_eq_top`), and transports a
-preimage of it back; the transport is
-`AlgebraicGeometry.Space.schemePointsHomeomorph_symm_toScheme_map`.
-
-## References
-
-* [Stacks Project, Tag 02YU](https://stacks.math.columbia.edu/tag/02YU)
-* [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 03JH](https://stacks.math.columbia.edu/tag/03JH)
+* `AlgebraicGeometry.Space.isOpenSubspace_openSubspaceOfRepr`: it is an open subspace.
+* `AlgebraicGeometry.Space.isAffineSpace_openSubspaceOfRepr`: for an affine open it is an affine
+  algebraic space.
+* `AlgebraicGeometry.Space.exists_affineOpen_mem_openSubspaceOfRepr`: every point of the space lies
+  in the open subspace cut out by some affine open.
 -/
 
 @[expose] public section
@@ -87,21 +78,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} [F.IsRepresentable]
 
 variable (F) in
-/-- The morphism presenting the open subspace of a representable presheaf cut out by an open
-of the representing scheme. -/
+/-- The morphism presenting the open subspace of a representable presheaf cut out by an open of the
+representing scheme. -/
 noncomputable def openSubspaceOfReprHom
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).Opens) :
     yoneda.obj (openSiteObject B S hS F.reprX U) ⟶ F :=
   yoneda.map (openSiteObjectHom B S hS F.reprX U) ≫ F.reprW.hom
 
 variable (F) in
-/-- The open subspace of a representable presheaf cut out by an open of the representing
-scheme. -/
+/-- The open subspace of a representable presheaf cut out by an open of the representing scheme. -/
 noncomputable def openSubspaceOfRepr
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).Opens) : Subfunctor F :=
   Subfunctor.range (openSubspaceOfReprHom B S hS F U)
 
-/-- The presenting morphism is an open immersion of presheaves. -/
+/-- The morphism `openSubspaceOfReprHom` is an open immersion. -/
 theorem isOpenImmersion_openSubspaceOfReprHom
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).Opens) :
     IsOpenImmersion B S hS (openSubspaceOfReprHom B S hS F U) := by
@@ -122,72 +112,53 @@ theorem isOpenSubspace_openSubspaceOfRepr
   isOpenSubspace_range_of_isOpenImmersion _ _
     (isOpenImmersion_openSubspaceOfReprHom B S hS U)
 
-/-- The site object cut out by an affine open of the representing scheme is affine. -/
+/-- The scheme of the site object cut out by an affine open is affine. -/
 private theorem isAffine_toScheme_openSiteObject
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens) :
     IsAffine ((BigFppfOver.toScheme B S hS).obj (openSiteObject B S hS F.reprX U.1)) := U.2
 
-/-- The subspace cut out by an *affine* open of the representing scheme is an affine
-algebraic space. -/
+/-- The subspace cut out by an *affine* open of the representing scheme is an affine algebraic
+space. -/
 theorem isAffineSpace_openSubspaceOfRepr
     (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens) :
-    IsAffineSpace B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor := by
-  exact ⟨openSiteObject B S hS F.reprX U.1, isAffine_toScheme_openSiteObject B S hS U,
+    IsAffineSpace B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor :=
+  ⟨openSiteObject B S hS F.reprX U.1, isAffine_toScheme_openSiteObject B S hS U,
     ⟨(rangeIsoOfIsOpenImmersion _ (openSubspaceOfReprHom B S hS F U.1)
       (isOpenImmersion_openSubspaceOfReprHom B S hS U.1)).symm⟩⟩
 
 /-! ### Every point lies in an affine open subspace -/
 
-/-- **Every point of a scheme-like algebraic space lies in an affine open subspace.** For a
-representable presheaf `F` and a point `x` of it, there is an affine open `U` of the
-representing scheme with `x` in the range of the points of `openSubspaceOfRepr F U`. -/
+/-- A point of `h_A` whose image in the scheme `A` lies in an open `U` comes from a point of
+`h_U`. -/
+theorem mem_range_pointsMap_openSiteObjectHom (A : BigFppfOver B S hS)
+    (U : ((BigFppfOver.toScheme B S hS).obj A).Opens) {x : points B S hS (yoneda.obj A)}
+    (hx : schemePointsHomeomorph B S hS A x ∈ U) :
+    x ∈ Set.range (pointsMap B S hS (yoneda.obj (openSiteObject B S hS A U))
+      (yoneda.map (openSiteObjectHom B S hS A U))) := by
+  obtain ⟨y, hy⟩ : schemePointsHomeomorph B S hS A x ∈
+      Set.range ((BigFppfOver.toScheme B S hS).map (openSiteObjectHom B S hS A U)) := by
+    rw [map_openSiteObjectHom]
+    exact (Scheme.Opens.range_ι U).ge hx
+  refine ⟨(schemePointsHomeomorph B S hS (openSiteObject B S hS A U)).symm y, ?_⟩
+  rw [← schemePointsHomeomorph_symm_toScheme_map, hy, Homeomorph.symm_apply_apply]
+
+/-- Every point of a representable algebraic space `F` lies in the open subspace cut out by some
+affine open of the scheme that represents `F`. -/
 theorem exists_affineOpen_mem_openSubspaceOfRepr (x : points B S hS F) :
     ∃ U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens,
       x ∈ Set.range (pointsMap B S hS (openSubspaceOfRepr B S hS F U.1).toFunctor
         (openSubspaceOfRepr B S hS F U.1).ι) := by
-  classical
-  -- Transport `x` to a point of the representing scheme.
-  set x₀ : points B S hS (yoneda.obj F.reprX) :=
-    pointsMap B S hS F F.reprW.inv x with hx₀
-  set z : (BigFppfOver.toScheme B S hS).obj F.reprX :=
-    schemePointsHomeomorph B S hS F.reprX x₀ with hz
-  -- Choose an affine open containing it.
-  have hmem : z ∈ (⨆ U : ((BigFppfOver.toScheme B S hS).obj F.reprX).affineOpens,
-      (U : ((BigFppfOver.toScheme B S hS).obj F.reprX).Opens)) := by
-    rw [iSup_affineOpens_eq_top]; trivial
-  obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hmem
-  refine ⟨U, ?_⟩
-  -- A preimage of `z` on the open, as a point of the site object it cuts out.
-  have hrange : z ∈ Set.range ((BigFppfOver.toScheme B S hS).map
-      (openSiteObjectHom B S hS F.reprX U.1)) := by
-    change z ∈ Set.range (Scheme.Opens.ι U.1).base
-    rw [Scheme.Opens.range_ι]
-    exact hU
-  obtain ⟨y, hy⟩ := hrange
-  have _ : Mono (openSubspaceOfReprHom B S hS F U.1) :=
+  have hx : pointsMap B S hS (yoneda.obj F.reprX) F.reprW.hom
+      (pointsMap B S hS F F.reprW.inv x) = x := by
+    rw [← pointsMap_comp_apply, F.reprW.inv_hom_id]
+    exact pointsMap_id_apply B S hS F x
+  obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp
+    ((iSup_affineOpens_eq_top _).ge (Set.mem_univ
+      (schemePointsHomeomorph B S hS F.reprX (pointsMap B S hS F F.reprW.inv x))))
+  obtain ⟨y, hy⟩ := mem_range_pointsMap_openSiteObjectHom B S hS F.reprX U.1 hU
+  have : Mono (openSubspaceOfReprHom B S hS F U.1) :=
     mono_of_presheaf_isOpenImmersion (isOpenImmersion_openSubspaceOfReprHom B S hS U.1)
-  -- Pushing that point forward along the presenting morphism returns `x`.
-  have hstep : pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (yoneda.map (openSiteObjectHom B S hS F.reprX U.1))
-      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y) = x₀ := by
-    rw [← schemePointsHomeomorph_symm_toScheme_map, hy, hz, Homeomorph.symm_apply_apply]
-  have hmemrange : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (openSubspaceOfReprHom B S hS F U.1)) := by
-    refine ⟨(schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y, ?_⟩
-    change pointsMap B S hS (yoneda.obj (openSiteObject B S hS F.reprX U.1))
-      (yoneda.map (openSiteObjectHom B S hS F.reprX U.1) ≫ F.reprW.hom)
-      ((schemePointsHomeomorph B S hS (openSiteObject B S hS F.reprX U.1)).symm y) = x
-    rw [pointsMap_comp, Function.comp_apply, hstep, hx₀,
-      ← Function.comp_apply (f := pointsMap B S hS (yoneda.obj F.reprX) F.reprW.hom),
-      ← pointsMap_comp, F.reprW.inv_hom_id]
-    exact pointsMap_id' B S hS F x
-  change x ∈ Set.range (pointsMap B S hS
-    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.1)).toFunctor
-    (Subfunctor.range (openSubspaceOfReprHom B S hS F U.1)).ι)
-  rw [range_pointsMap_ι_range]
-  exact hmemrange
+  refine ⟨U, (range_pointsMap_ι_range B S hS (openSubspaceOfReprHom B S hS F U.1)).ge ⟨y, ?_⟩⟩
+  exact (pointsMap_comp_apply B S hS _ _ y).trans ((congrArg _ hy).trans hx)
 
 end AlgebraicGeometry.Space
-
-end

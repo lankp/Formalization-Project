@@ -2,28 +2,18 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Syntomic/Comp.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import SchemeTheory.MorphismsOfSchemes.Syntomic.Basic
 
 /-!
-# Composition of syntomic morphisms
+# Compositions of syntomic morphisms
 
-The composite of two syntomic morphisms of schemes is syntomic.
-
-## Main results
-
-* `AlgebraicGeometry.syntomic_isStableUnderComposition` states that syntomic morphisms are
-  stable under composition.
-
-## Implementation notes
-
-The assertion is expressed as a `MorphismProperty.IsStableUnderComposition` instance, so the
-syntomicity of a composite is available canonically through the morphism-property API. The
-proof picks affine opens witnessing syntomicity of the second morphism, shrinks the source
-chart to an affine open inside the preimage, and composes the resulting algebra tower.
+* `AlgebraicGeometry.syntomic_isStableUnderComposition`: a composition of syntomic morphisms is
+  syntomic.
 
 ## References
 
@@ -38,7 +28,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The composite of two syntomic morphisms is syntomic. -/
+/-- A composition of two syntomic morphisms is syntomic. -/
 private theorem syntomic_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
     (hf : Syntomic f) (hg : Syntomic g) : Syntomic (f ≫ g) := by
   intro x
@@ -64,7 +54,7 @@ private theorem syntomic_comp {X Y Z : Scheme.{u}} {f : X ⟶ Y} {g : Y ⟶ Z}
   exact ⟨⟨U, hU⟩, hxU, ⟨⟨W, hW⟩, hUW,
     Algebra.Syntomic.comp Γ(Z, W) Γ(Y, V) Γ(X, U)⟩⟩
 
-/-- **Stacks Project, Tag 01UH.** Syntomic morphisms of schemes are stable under composition. -/
+/-- **Stacks 01UH.** Syntomic morphisms are stable under composition. -/
 @[stacks 01UH,
   stacks 02WG "syntomic"]
 instance syntomic_isStableUnderComposition :

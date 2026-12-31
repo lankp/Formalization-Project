@@ -2,37 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/QuasiAffine.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
 public import Mathlib.AlgebraicGeometry.QuasiAffine
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.TopologiesOnSchemes.Fppf
 
 /-!
 # Quasi-affine morphisms of algebraic spaces
 
-A morphism of algebraic spaces over a scheme `S` is *quasi-affine* when its base change
-along every morphism from an affine scheme to the target is represented by a quasi-affine
-scheme.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsQuasiAffineHom` is quasi-affineness of a morphism of
-  algebraic spaces.
-
-## Implementation notes
-
-Algebraic spaces over `S` are presheaves on the big fppf site over `S` and their morphisms
-are natural transformations, so the fibre product of the source definition is the
-categorical pullback taken in the presheaf category. A representing quasi-affine scheme is
-an object of the site whose Yoneda presheaf is isomorphic to that pullback.
-
-The test objects are those of the big affine fppf site, while the representing object is
-only required to lie in the ambient site: a quasi-affine scheme need not be affine. The
-predicate is stated for morphisms of presheaves.
+* `AlgebraicGeometry.Space.IsQuasiAffineHom`: quasi-affine morphisms.
 
 ## References
 
@@ -47,8 +29,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- A morphism of algebraic spaces is quasi-affine if each of its base changes to an affine scheme
-is represented by a quasi-affine scheme. -/
+/-- A morphism of algebraic spaces is quasi-affine if its base change to each affine scheme is a
+quasi-affine scheme. -/
 @[stacks 03WL]
 abbrev IsQuasiAffineHom (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) : Prop :=

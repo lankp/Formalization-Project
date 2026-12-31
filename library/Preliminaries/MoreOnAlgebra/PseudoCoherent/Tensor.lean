@@ -2,23 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Tensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Symmetric
-public import Mathlib.Algebra.Homology.BifunctorFlip
-public import Mathlib.Algebra.Category.ModuleCat.Products
-public import Mathlib.Algebra.Category.ModuleCat.Projective
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+public import Mathlib.Algebra.Homology.ConcreteCategory
+public import Mathlib.CategoryTheory.Abelian.Projective.Extend
+public import Preliminaries.Categories.Shift.CommShiftTwoOfIso
+public import Preliminaries.CommutativeAlgebra.Homology.Resolution.Existence
+public import Preliminaries.HomologicalAlgebra.FilteredComplex.Functoriality
+public import Preliminaries.HomologicalAlgebra.HomologicalFiltration
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatLocalization
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedCommShift
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorOneSidedComparison
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorLargeUniverse
 public import Mathlib.LinearAlgebra.DirectSum.Basis
 public import Mathlib.LinearAlgebra.DirectSum.Finite
-public import Mathlib.RingTheory.TensorProduct.Finite
-public import Mathlib.RingTheory.TensorProduct.Free
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedFunctorsOnDerivedCategories
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.DerivedCategories.Tor.DerivedTensorBoundedAbove
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorFunctorLargeUniverse
 
 /-!
@@ -37,19 +42,6 @@ above `a` and `L` is `m`-pseudo-coherent with no cohomology above `b`, then `K �
 * `DCAG.PseudoCoherence.pseudoCoherent_canonicalDerivedTensorProduct`: the equal-universe
   reading, for the canonical derived tensor bifunctor
   `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R` (Stacks 0BYI).
-
-## Implementation notes
-
-The argument is carried out for a family of triangulated endofunctors `derivedTensor M` of
-`D(R)`, indexed by the object tensored with, together with a certificate: on a pair of K-flat
-complexes `P`, `Y` the object `Q(P) ⊗ᴸ Q(Y)` is `Q(P ⊗ Y)`. The derived tensor product of
-Stacks 064M is such a family, with one endofunctor per object and no functoriality in that
-object; a bifunctor induces one through `kFlatPairComparison_of_bifunctor`.
-
-The module universe is `max u v`, independent of the ring's universe `u`. The termwise tensor
-product is taken with the monoidal structure of
-`Preliminaries.ModulesOnSites.Monoidal.LargeUniverse`, a local instance in the section
-that uses it; at `v := u` its tensor product is Mathlib's.
 
 ## References
 
@@ -89,10 +81,10 @@ private lemma finite_coproduct_of_isZero {ι : Type} (F : ι → ModuleCat.{max 
     [∀ j, Module.Finite R (F j)] [HasCoproduct F] (s : Finset ι)
     (hs : ∀ j, j ∉ s → IsZero (F j)) : Module.Finite R (∐ F : ModuleCat R) := by
   classical
-  let G : s → ModuleCat.{max u v} R := fun j => F j
+  let G : s → ModuleCat.{max u v} R := fun j ↦ F j
   have : Module.Finite R (∐ G : ModuleCat R) :=
     Module.Finite.equiv (ModuleCat.coprodIsoDirectSum G).symm.toLinearEquiv
-  let f : (∐ G : ModuleCat R) ⟶ ∐ F := Sigma.desc (fun j => Sigma.ι F j)
+  let f : (∐ G : ModuleCat R) ⟶ ∐ F := Sigma.desc (fun j ↦ Sigma.ι F j)
   have : Epi f := by
     constructor
     intro Z g h heq
@@ -100,7 +92,7 @@ private lemma finite_coproduct_of_isZero {ι : Type} (F : ι → ModuleCat.{max 
     intro j
     by_cases hj : j ∈ s
     · simpa only [f, Category.assoc, Sigma.ι_comp_desc_assoc] using
-        congrArg (fun k => Sigma.ι G ⟨j, hj⟩ ≫ k) heq
+        congrArg (fun k ↦ Sigma.ι G ⟨j, hj⟩ ≫ k) heq
     · exact (hs j hj).eq_of_src _ _
   exact Module.Finite.of_surjective f.hom ((ModuleCat.epi_iff_surjective f).mp inferInstance)
 
@@ -110,6 +102,43 @@ section LargeUniverse
 
 attribute [local instance] ModuleCat.liftedModuleMonoidalStruct
   ModuleCat.liftedModuleMonoidal ModuleCat.liftedModuleMonoidalPreadditive
+
+/-- The terms of the tensor product of bounded finite free complexes are finite free. -/
+private theorem tensorObj_X_finite_free {P Q : CochainComplex (ModuleCat.{max u v} R) ℤ}
+    (hP : IsBoundedAboveFiniteFree P) (hQ : IsBoundedAboveFiniteFree Q) {i : ℤ} (a b : ℤ)
+    [P.IsStrictlyLE a] [Q.IsStrictlyLE b] :
+    Module.Finite R (↑((HomologicalComplex.tensorObj P Q).X i) : Type (max u v))
+      ∧ Module.Free R (↑((HomologicalComplex.tensorObj P Q).X i) : Type (max u v)) := by
+  let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{max u v} R :=
+    fun pq ↦ P.X pq.1.1 ⊗ Q.X pq.1.2
+  have : ∀ j, Module.Finite R (F j) := fun j ↦ by
+    have := (hP.finiteFree j.1.1).1
+    have := (hQ.finiteFree j.1.2).1
+    exact Module.Finite.tensorProduct R _ _
+  have : ∀ j, Module.Free R (F j) := fun j ↦ by
+    have := (hP.finiteFree j.1.1).2
+    have := (hQ.finiteFree j.1.2).2
+    change Module.Free R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
+    infer_instance
+  change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Free R (∐ F : ModuleCat R)
+  refine ⟨?_, Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
+  let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
+    (Finset.Icc (i - b) a).map
+      ⟨fun p ↦ ⟨(p, i - p), by lia⟩, fun p q h ↦ congrArg (fun z ↦ z.1.1) h⟩
+  apply finite_coproduct_of_isZero F s
+  intro j hj
+  have hj' : ¬(i - b ≤ j.1.1 ∧ j.1.1 ≤ a) := by
+    intro h
+    apply hj
+    apply Finset.mem_map.mpr
+    refine ⟨j.1.1, Finset.mem_Icc.mpr h, ?_⟩
+    apply Subtype.ext
+    exact Prod.ext rfl (show i - j.1.1 = j.1.2 from by have := j.2; lia)
+  by_cases hp : a < j.1.1
+  · exact (tensorRight _).map_isZero (P.isZero_of_isStrictlyLE a _ hp)
+  · exact (tensorLeft _).map_isZero (Q.isZero_of_isStrictlyLE b _ (by
+      have := j.2
+      lia))
 
 /-- The termwise tensor product of two bounded above complexes of finite free modules has finite
 free terms. -/
@@ -122,36 +151,7 @@ private lemma tensor_finiteFree (P Q : CochainComplex (ModuleCat.{max u v} R) �
   obtain ⟨b, hb⟩ := hQ.upperBound
   have := ha
   have := hb
-  let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{max u v} R :=
-    fun pq => P.X pq.1.1 ⊗ Q.X pq.1.2
-  have : ∀ j, Module.Finite R (F j) := fun j => by
-    have := (hP.finiteFree j.1.1).1
-    have := (hQ.finiteFree j.1.2).1
-    exact Module.Finite.tensorProduct R _ _
-  have : ∀ j, Module.Free R (F j) := fun j => by
-    have := (hP.finiteFree j.1.1).2
-    have := (hQ.finiteFree j.1.2).2
-    change Module.Free R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
-    infer_instance
-  change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Free R (∐ F : ModuleCat R)
-  refine ⟨?_, Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
-  let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
-    (Finset.Icc (i - b) a).map
-      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.1.1) h⟩
-  apply finite_coproduct_of_isZero F s
-  intro j hj
-  have hj' : ¬(i - b ≤ j.1.1 ∧ j.1.1 ≤ a) := by
-    intro h
-    apply hj
-    apply Finset.mem_map.mpr
-    refine ⟨j.1.1, Finset.mem_Icc.mpr h, ?_⟩
-    apply Subtype.ext
-    exact Prod.ext rfl (show i - j.1.1 = j.1.2 from by have := j.2; omega)
-  by_cases hp : a < j.1.1
-  · exact (tensorRight _).map_isZero (P.isZero_of_isStrictlyLE a _ hp)
-  · exact (tensorLeft _).map_isZero (Q.isZero_of_isStrictlyLE b _ (by
-      have := j.2
-      omega))
+  exact tensorObj_X_finite_free hP hQ a b
 
 /-- The flip isomorphism of the termwise tensor product of two complexes. -/
 private lemma tensor_flip_iso (P Q : CochainComplex (ModuleCat.{max u v} R) ℤ) :
@@ -161,8 +161,8 @@ private lemma tensor_flip_iso (P Q : CochainComplex (ModuleCat.{max u v} R) ℤ)
       (((curriedTensor (ModuleCat.{max u v} R)).flip.mapBifunctorHomologicalComplex
       (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj P).obj Q :=
     HomologicalComplex.Hom.isoOfComponents
-      (fun p => HomologicalComplex.Hom.isoOfComponents
-        (fun q => (TensorProduct.comm R (P.X p) (Q.X q)).toModuleIso)
+      (fun p ↦ HomologicalComplex.Hom.isoOfComponents
+        (fun q ↦ (TensorProduct.comm R (P.X p) (Q.X q)).toModuleIso)
         (by intros; ext : 1; apply TensorProduct.ext'; intros; rfl))
       (by intros; ext q : 2; apply TensorProduct.ext'; intros; rfl)
   exact ⟨HomologicalComplex₂.total.mapIso e (ComplexShape.up ℤ) ≪≫
@@ -174,10 +174,7 @@ private lemma tensor_flip_iso (P Q : CochainComplex (ModuleCat.{max u v} R) ℤ)
 variable (derivedTensor : DerivedCategory (ModuleCat.{max u v} R) →
   (DerivedCategory (ModuleCat.{max u v} R) ⥤ DerivedCategory (ModuleCat.{max u v} R)))
 
-/-- The certificate: on a pair of K-flat complexes, the derived tensor product is computed by
-their termwise tensor product, transported along representatives. This is verbatim the
-`comparison` field of `CochainComplex.DerivedTensor.DerivedTensorProduct` at
-`K = Q(P)`, `L = Q(Y)`. -/
+/-- The derived tensor product of two K-flat complexes is their tensor product. -/
 private abbrev KFlatPairComparison : Prop :=
   ∀ (K L : DerivedCategory (ModuleCat.{max u v} R))
     (P Y : CochainComplex (ModuleCat.{max u v} R) ℤ),
@@ -219,7 +216,7 @@ private lemma pseudoCoherent_tensor (cert : KFlatPairComparison derivedTensor)
   have := hb
   have kflat (X : CochainComplex (ModuleCat.{max u v} R) ℤ) (c : ℤ) [X.IsStrictlyLE c]
       (hX : IsBoundedAboveFiniteFree X) : X.KFlat := by
-    have : ∀ i : ℤ, Module.Flat R (X.X i) := fun i => by
+    have : ∀ i : ℤ, Module.Flat R (X.X i) := fun i ↦ by
       have := (hX.finiteFree i).2
       infer_instance
     exact CochainComplex.KFlat.kFlat_of_flat X c
@@ -253,7 +250,7 @@ private lemma pseudoCoherentFrom_of_map
     (he : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).map f))
     (hX : IsPseudoCoherentFrom X n) : IsPseudoCoherentFrom Y n := by
   obtain ⟨E, hE, α, hα, hαe⟩ := hX
-  refine ⟨E, hE, α ≫ f, fun i hi => ?_, ?_⟩
+  refine ⟨E, hE, α ≫ f, fun i hi ↦ ?_, ?_⟩
   · have := hf i hi
     have := hα i hi
     rw [Functor.map_comp]
@@ -268,7 +265,7 @@ private lemma pseudoCoherentFrom_of_map_of_le
       IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map f))
     (he : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).map f))
     (hX : IsPseudoCoherentFrom X t) : IsPseudoCoherentFrom Y t := by
-  exact pseudoCoherentFrom_of_map f t (fun i hi => hf i (lt_of_le_of_lt hnt hi))
+  exact pseudoCoherentFrom_of_map f t (fun i hi ↦ hf i (lt_of_le_of_lt hnt hi))
     (epi_homologyMap_of_le f n hf he t hnt) hX
 
 /-- An object of `D^{≤ n - 1}` is `n`-pseudo-coherent, approximated by the zero complex. -/
@@ -277,16 +274,16 @@ private lemma pseudoCoherentFrom_of_isLE
     IsPseudoCoherentFrom K n := by
   let E : CochainComplex (ModuleCat.{max u v} R) ℤ := 0
   have hE : IsBoundedFiniteFree E := by
-    refine ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, fun i => ?_⟩
+    refine ⟨⟨0, inferInstance⟩, ⟨0, inferInstance⟩, fun i ↦ ?_⟩
     have : Subsingleton (E.X i) := ModuleCat.isZero_iff_subsingleton.mp
       ((HomologicalComplex.eval (ModuleCat.{max u v} R) (ComplexShape.up ℤ) i).map_isZero
         (isZero_zero _))
     exact ⟨Module.Finite.of_finite, Module.Free.of_subsingleton R _⟩
-  refine ⟨E, hE, 0, fun i hi => ?_, ?_⟩
+  refine ⟨E, hE, 0, fun i hi ↦ ?_, ?_⟩
   · exact ((DerivedCategory.homologyFunctor _ i).map_isZero
       (DerivedCategory.Q.map_isZero (isZero_zero _))).isIso
-      (DerivedCategory.isZero_of_isLE K (n - 1) i (by omega)) _
-  · exact (DerivedCategory.isZero_of_isLE K (n - 1) n (by omega)).epi _
+      (DerivedCategory.isZero_of_isLE K (n - 1) i (by lia)) _
+  · exact (DerivedCategory.isZero_of_isLE K (n - 1) n (by lia)).epi _
 
 /-- A pseudo-coherent object has vanishing cohomology in all sufficiently large degrees. -/
 private lemma pseudoCoherent_vanishes_above {K : DerivedCategory (ModuleCat.{max u v} R)}
@@ -296,7 +293,7 @@ private lemma pseudoCoherent_vanishes_above {K : DerivedCategory (ModuleCat.{max
   obtain ⟨E, hE, ⟨e⟩⟩ := hK
   obtain ⟨a, ha⟩ := hE.upperBound
   have := ha
-  exact ⟨a, fun i hi => (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) a i hi).of_iso
+  exact ⟨a, fun i hi ↦ (DerivedCategory.isZero_of_isLE (DerivedCategory.Q.obj E) a i hi).of_iso
     ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).mapIso e.symm)⟩
 
 /-- Tensoring an approximation with an object of `D^{≤ b}` shifts its range by `b`. -/
@@ -319,9 +316,9 @@ private lemma tensor_map_approximation (cert : KFlatPairComparison derivedTensor
   have hZ : Z.IsLE (n - 1) := by
     rw [DerivedCategory.isLE_iff]
     intro i hi
-    have hfi := epi_homologyMap_of_le f n hf he i (by omega)
+    have hfi := epi_homologyMap_of_le f n hf he i (by lia)
     have : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) (i + 1)).map
-        T.mor₁) := hf (i + 1) (by omega)
+        T.mor₁) := hf (i + 1) (by lia)
     exact (DerivedCategory.HomologySequence.exact₃ T hT i (i + 1)).isZero_of_both_zeros
       ((DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT i).mp hfi)
       ((DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
@@ -332,20 +329,57 @@ private lemma tensor_map_approximation (cert : KFlatPairComparison derivedTensor
   have : S.obj₃.IsLE (n - 1 + b) := hTZ
   have hz (i : ℤ) (hi : n + b ≤ i) :
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj S.obj₃) :=
-    DerivedCategory.isZero_of_isLE _ (n - 1 + b) i (by omega)
+    DerivedCategory.isZero_of_isLE _ (n - 1 + b) i (by lia)
   have epi (i : ℤ) (hi : n + b ≤ i) :
       Epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁) :=
     (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff S hS i).mpr
       ((hz i hi).eq_zero_of_tgt _)
-  refine ⟨fun i hi => ?_, epi (n + b) le_rfl⟩
-  have := epi i (by omega)
+  refine ⟨fun i hi ↦ ?_, epi (n + b) le_rfl⟩
+  have := epi i (by lia)
   have : Mono ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff
-      S hS (i - 1) i (by omega)).mpr ((hz (i - 1) (by omega)).eq_zero_of_src _)
+      S hS (i - 1) i (by lia)).mpr ((hz (i - 1) (by lia)).eq_zero_of_src _)
   change IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map S.mor₁)
   exact isIso_of_mono_of_epi _
 
 /-! ### Stacks 0DJE -/
+
+/-- The homology vanishes above the bound of the complex. -/
+private theorem homology_Q_isZero_of_lt {K : DerivedCategory (ModuleCat.{max u v} R)} {n a : ℤ}
+    (hKa : ∀ i : ℤ, a < i →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj K))
+    (hna : n ≤ a) {E : CochainComplex (ModuleCat R) ℤ}
+    {α : DerivedCategory.Q.obj E ⟶ K}
+    (hα : ∀ (i : ℤ), n < i → IsIso ((DerivedCategory.homologyFunctor (ModuleCat R) i).map α))
+    (i : ℤ) (hi : a < i) :
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj
+      (DerivedCategory.Q.obj E)) := by
+  have := hα i (lt_of_le_of_lt hna hi)
+  exact (hKa i hi).of_iso (asIso
+    ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map α))
+
+/-- An `n`-pseudo-coherent `K` without cohomology above `a ≥ n` receives a map from a complex of
+finite projective modules in degrees at most `a` that is an isomorphism on `H^i` for `i > n` and an
+epimorphism on `H^n`. -/
+private theorem exists_finiteProjective_approximation {K : DerivedCategory (ModuleCat.{max u v} R)}
+    {n a : ℤ} (hK : IsPseudoCoherentFrom K n) (hKa : ∀ i : ℤ, a < i →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj K)) (hna : n ≤ a) :
+    ∃ (P : CochainComplex (ModuleCat.{max u v} R) ℤ) (α : DerivedCategory.Q.obj P ⟶ K),
+      IsPseudoCoherent (DerivedCategory.Q.obj P) ∧ P.IsStrictlyLE a ∧
+      (∀ i, n < i → IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map α)) ∧
+      Epi ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).map α) := by
+  obtain ⟨E, hE, α, hα, hαe⟩ := hK
+  obtain ⟨P, ε, hP, hPa, hε⟩ :=
+    (pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective
+      (DerivedCategory.Q.obj E) a).2.2 ⟨E, hE.isBoundedAboveFiniteFree, ⟨Iso.refl _⟩⟩
+        (homology_Q_isZero_of_lt hKa hna hα)
+  refine ⟨P, ε ≫ α, ⟨P, ⟨⟨a, hPa⟩, fun i ↦ ⟨(hP i).1, (hP i).2⟩⟩, ⟨Iso.refl _⟩⟩, hPa,
+    fun i hi ↦ ?_, ?_⟩
+  · have := hα i hi
+    rw [Functor.map_comp]
+    infer_instance
+  · rw [Functor.map_comp]
+    infer_instance
 
 /-- If `K` is `n`-pseudo-coherent with no cohomology above `a` and `L` is `m`-pseudo-coherent
 with no cohomology above `b`, then a certified `K ⊗ᴸ L` is
@@ -365,56 +399,26 @@ private lemma pseudoCoherentFrom_derivedTensor (cert : KFlatPairComparison deriv
   have hLb' : L.IsLE b := (DerivedCategory.isLE_iff L b).mpr hLb
   set t := max (m + a) (n + b) with ht
   by_cases hna : n ≤ a
-  · obtain ⟨E, hE, α, hα, hαe⟩ := hK
-    have hpc {X : CochainComplex (ModuleCat.{max u v} R) ℤ} (hX : IsBoundedAboveFiniteFree X) :
-        IsPseudoCoherent (DerivedCategory.Q.obj X) := ⟨X, hX, ⟨Iso.refl _⟩⟩
-    have hEa : ∀ i : ℤ, a < i → IsZero
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).obj
-          (DerivedCategory.Q.obj E)) := by
-      intro i hi
-      have := hα i (lt_of_le_of_lt hna hi)
-      exact (hKa i hi).of_iso (asIso
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map α))
-    obtain ⟨P, ε, hP, hPa, hε⟩ :=
-      (pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective
-        (DerivedCategory.Q.obj E) a).2.2 (hpc hE.isBoundedAboveFiniteFree) hEa
-    have := hPa
-    have := hε
-    let α' := ε ≫ α
-    have hα' : ∀ i : ℤ, n < i → IsIso
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) i).map α') := by
-      intro i hi
-      have := hα i hi
-      dsimp only [α']
-      rw [Functor.map_comp]
-      infer_instance
-    have hα'e : Epi
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} R) n).map α') := by
-      dsimp only [α']
-      rw [Functor.map_comp]
-      infer_instance
+  · obtain ⟨P, α, hP, hPa, hα, hαe⟩ := exists_finiteProjective_approximation hK hKa hna
     obtain ⟨F, hF, β, hβ, hβe⟩ := hL
     have hFP := pseudoCoherent_tensor derivedTensor cert (DerivedCategory.Q.obj F)
-      (DerivedCategory.Q.obj P) (hpc hF.isBoundedAboveFiniteFree)
-      (hpc ⟨⟨a, hPa⟩, fun i => ⟨(hP i).1, (hP i).2⟩⟩)
-    have hFPt : IsPseudoCoherentFrom
-        ((derivedTensor (DerivedCategory.Q.obj P)).obj (DerivedCategory.Q.obj F)) t :=
-      (pseudoCoherent_iff_all _).mp hFP t
+      (DerivedCategory.Q.obj P) ⟨F, hF.isBoundedAboveFiniteFree, ⟨Iso.refl _⟩⟩ hP
     obtain ⟨hβt, hβte⟩ := tensor_map_approximation derivedTensor cert β
       (DerivedCategory.Q.obj P) m a hβ hβe
     have hLP : IsPseudoCoherentFrom
         ((derivedTensor (DerivedCategory.Q.obj P)).obj L) t :=
-      pseudoCoherentFrom_of_map_of_le _ (m + a) t (le_max_left _ _) hβt hβte hFPt
+      pseudoCoherentFrom_of_map_of_le _ (m + a) t (le_max_left _ _) hβt hβte
+        ((pseudoCoherent_iff_all _).mp hFP t)
     obtain ⟨e⟩ := derivedTensor_flip_iso derivedTensor cert L
       (DerivedCategory.Q.obj P) b a
     have hPL : IsPseudoCoherentFrom
         ((derivedTensor L).obj (DerivedCategory.Q.obj P)) t :=
-      pseudoCoherentFrom_of_map e.hom t (fun _ _ => inferInstance) inferInstance hLP
-    obtain ⟨hαt, hαte⟩ := tensor_map_approximation derivedTensor cert α' L n b hα' hα'e
+      pseudoCoherentFrom_of_map e.hom t (fun _ _ ↦ inferInstance) inferInstance hLP
+    obtain ⟨hαt, hαte⟩ := tensor_map_approximation derivedTensor cert α L n b hα hαe
     exact pseudoCoherentFrom_of_map_of_le _ (n + b) t (le_max_right _ _) hαt hαte hPL
   · have := derivedTensor_isLE derivedTensor cert K L a b
     have : ((derivedTensor L).obj K).IsLE (t - 1) :=
-      DerivedCategory.TStructure.t.isLE_of_le _ (a + b) (t - 1) (by rw [ht]; omega)
+      DerivedCategory.TStructure.t.isLE_of_le _ (a + b) (t - 1) (by rw [ht]; lia)
     exact pseudoCoherentFrom_of_isLE _ t
 
 /-- Both halves of Stacks 0DJE for a family certified on pairs of K-flat complexes: the
@@ -433,7 +437,7 @@ private lemma pseudoCoherent_tensor_core (cert : KFlatPairComparison derivedTens
       IsPseudoCoherentFrom ((derivedTensor L).obj K) (max (m + a) (n + b))) ∧
       (IsPseudoCoherent K → IsPseudoCoherent L →
         IsPseudoCoherent ((derivedTensor L).obj K)) := by
-  refine ⟨fun n m a b hK hKa hL hLb =>
+  refine ⟨fun n m a b hK hKa hL hLb ↦
     pseudoCoherentFrom_derivedTensor derivedTensor cert K L n m a b hK hKa hL hLb, ?_⟩
   intro hK hL
   apply (pseudoCoherent_iff_all ((derivedTensor L).obj K)).mpr
@@ -454,7 +458,7 @@ private lemma kFlatPairComparison_of_bifunctor
     (cert : ∀ P Y : CochainComplex (ModuleCat.{max u v} R) ℤ, P.KFlat → Y.KFlat →
       ((derivedTensor.obj (DerivedCategory.Q.obj P)).obj (DerivedCategory.Q.obj Y) ≅
         DerivedCategory.Q.obj (HomologicalComplex.tensorObj P Y))) :
-    KFlatPairComparison (fun M => derivedTensor.flip.obj M) := by
+    KFlatPairComparison (fun M ↦ derivedTensor.flip.obj M) := by
   intro K L P Y eP eY hP hY
   exact ⟨(derivedTensor.flip.mapIso eY).app K ≪≫
     (derivedTensor.flip.obj (DerivedCategory.Q.obj Y)).mapIso eP ≪≫ cert P Y hP hY⟩
@@ -466,7 +470,8 @@ private lemma kFlatPairComparison_of_resolutionComparison
       (P Y : CochainComplex (ModuleCat.{max u v} R) ℤ) (f : Y ⟶ P), QuasiIso f → Y.KFlat →
       ((DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
         ((HomotopyCategory.quotient (ModuleCat.{max u v} R) (ComplexShape.up ℤ)).obj P) ≅ M) →
-      Nonempty (DerivedCategory.Qh ⋙ derivedTensor M ≅ Tright Y ⋙ DerivedCategory.Qh)) :
+      Nonempty (DerivedCategory.Qh ⋙ derivedTensor M ≅
+        CochainComplex.tright Y ⋙ DerivedCategory.Qh)) :
     KFlatPairComparison derivedTensor := by
   intro K L P Y eP eY _hP hY
   have eY' : (DerivedCategory.Qh (C := ModuleCat.{max u v} R)).obj
@@ -477,15 +482,10 @@ private lemma kFlatPairComparison_of_resolutionComparison
     e.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj P) ≪≫
     (DerivedCategory.quotientCompQhIso _).app (HomologicalComplex.tensorObj P Y)⟩
 
-/-- **Stacks 0DJE.** If `K` is `n`-pseudo-coherent and has no cohomology above `a`, and `L` is
+/-- Stacks 0DJE. If `K` is `n`-pseudo-coherent and has no cohomology above `a`, and `L` is
 `m`-pseudo-coherent and has no cohomology above `b`, then their derived tensor product
 `K ⊗ᴸ L` is `max (m + a) (n + b)`-pseudo-coherent. Moreover, the derived tensor product of two
-pseudo-coherent objects is pseudo-coherent.
-
-The modules live in a universe `max u v` independent of the ring's universe `u`, as in the
-source, and the derived tensor product is the one of Stacks 064M,
-`CochainComplex.DerivedTensor.derivedTensorProduct`: one endofunctor
-`derivedTensorProduct L` of `D(R)` for each object `L`. -/
+pseudo-coherent objects is pseudo-coherent. -/
 @[stacks 0DJE]
 public theorem pseudoCoherent_derivedTensorProduct_largeUniverse
     (K L : DerivedCategory (ModuleCat.{max u v} R)) :
@@ -503,13 +503,13 @@ public theorem pseudoCoherent_derivedTensorProduct_largeUniverse
         IsPseudoCoherent ((CochainComplex.DerivedTensor.derivedTensorProduct L).obj K)) :=
   pseudoCoherent_tensor_core CochainComplex.DerivedTensor.derivedTensorProduct
     (kFlatPairComparison_of_resolutionComparison _
-      (fun M P Y f _ hY e =>
+      (fun M P Y f _ hY e ↦
         (CochainComplex.DerivedTensor.derivedTensorProduct_iso_lift_of_kFlat_resolution
           M P Y f hY e).1)) K L
 
 end LargeUniverse
 
-/-- **Stacks 0DJE** at a module universe equal to the ring's, for the canonical derived tensor
+/-- Stacks 0DJE at a module universe equal to the ring's, for the canonical derived tensor
 bifunctor of Stacks 0BYI, `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R`. -/
 public theorem pseudoCoherent_canonicalDerivedTensorProduct
     (K L : DerivedCategory (ModuleCat.{u} R)) :

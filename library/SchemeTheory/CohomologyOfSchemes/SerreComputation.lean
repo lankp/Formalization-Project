@@ -2,10 +2,11 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjectiveSpace/Cohomology/SerreComputation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.ModuleValuedAlternatingComparison
 public import Preliminaries.DerivedCategories.RestrictScalarsHomology
 public import SchemeTheory.CohomologyOfSchemes.ChartSectionsLinear
@@ -17,48 +18,24 @@ public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.SliceScal
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The cohomology of the twists of the structure sheaf on projective space
+# The cohomology of the twisting sheaves
 
-Let `R` be a commutative ring, let `n = m + 1 ≥ 1` and let `d` be an integer. The cohomology of
-the twist `𝒪(d)` on `ℙⁿ_R = Proj R[T₀, …, Tₙ]` is a module over `R` through the structure
-morphism `ℙⁿ_R ⟶ Spec R`, and
-
-$$ H^q(\mathbf{P}^n_R, \mathcal{O}(d)) =
-  \begin{cases} (R[T_0, \ldots, T_n])_d & q = 0 \\
-    0 & q \neq 0, n \\
-    \operatorname{Hom}_R((R[T_0, \ldots, T_n])_{-n-1-d}, R) & q = n \end{cases} $$
-
-as `R`-modules. The hypothesis `n ≥ 1` is part of the statement: at `n = 0` the first and third
-rows would both apply and would disagree. The degree-`e` part of `R[T₀, …, Tₙ]` is read as the
-monomial chart `DCAG.ProjectiveSpace.Cohomology.twistChart R n e ∅` with no variable inverted,
-which vanishes for `e < 0`, so the first and third rows hold for every integer `d`; in the degrees
-where the index is a natural number they are also stated with
-`MvPolynomial.homogeneousSubmodule`.
+Let `R` be a ring, `n = m + 1`, and `d : ℤ`.  The cohomology `H^q(ℙⁿ_R, 𝒪(d))` is an `R`-module by
+the structure morphism.
 
 ## Main definitions
 
-* `DCAG.ProjectiveSpace.Cohomology.coeffScalar`: the coefficients as global functions on `ℙⁿ_R`,
-  the ring homomorphism along which the cohomology is read as an `R`-module.
-* `DCAG.ProjectiveSpace.Cohomology.twistCohomology`: `H^q(ℙⁿ_R, 𝒪(d))` as an `R`-module.
-* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoOrderedHomology` and
-  `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoLaurentHomology`: that `R`-module is the
-  homology of the ordered Čech complex of the standard cover, and of the monomial Čech complex
-  `DCAG.ProjectiveSpace.Cohomology.laurentCechComplex`.
-* `DCAG.ProjectiveSpace.Cohomology.SerreTwistCohomology`: the rows of the displayed equation,
-  bundled.
+* `DCAG.ProjectiveSpace.Cohomology.twistCohomology`: the `R`-module `H^q(ℙⁿ_R, 𝒪(d))`.
+* `DCAG.ProjectiveSpace.Cohomology.twistCohomologyIsoLaurentHomology`: its isomorphism with the
+  homology of the Čech complex in monomials.
+* `DCAG.ProjectiveSpace.Cohomology.SerreTwistCohomology`: the values of the cohomology in all
+  degrees.
 
 ## Main results
 
-* `DCAG.ProjectiveSpace.Cohomology.chartSectionsAddEquivTwistChart_coeffScalar_smul` and
-  `DCAG.ProjectiveSpace.Cohomology.ordInterChartAddEquiv_coeffScalar_smul`: the monomial model
-  of a Čech term of `𝒪(d)` is linear for the action of the coefficients through the structure
-  morphism.
-* `DCAG.ProjectiveSpace.Cohomology.twistOrdCochainLinearEquiv` and
-  `DCAG.ProjectiveSpace.Cohomology.twistOrderedComplexIsoLaurent`: **the ordered Čech complex
-  of the standard cover of `ℙⁿ_R` for `𝒪(d)` is the monomial Čech complex**, as complexes of
-  `R`-modules.
-* `DCAG.ProjectiveSpace.Cohomology.serreTwistCohomology`: **the displayed equation of
-  [Stacks, Tag 01XU]**, all its rows, as isomorphisms of `R`-modules.
+* `DCAG.ProjectiveSpace.Cohomology.serreTwistCohomology`: the cohomology is the part of degree `d`
+  of `R[T₀, …, Tₙ]` in degree zero, the dual of the part of degree `-n - 1 - d` in degree `n`, and
+  zero in the other degrees.
 
 ## References
 
@@ -77,30 +54,21 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace DCAG.ProjectiveSpace.Cohomology
 
-/-- A module which is a zero object of `ModuleCat R` is a finite `R`-module. -/
-theorem moduleFinite_of_isZero {R : Type u} [CommRing R] {M : ModuleCat.{u} R}
-    (h : IsZero M) : Module.Finite R M :=
-  have := ModuleCat.subsingleton_of_isZero h
-  have : Finite M := Finite.of_subsingleton
-  Module.Finite.of_finite
-
 /-! ### The coefficients as scalars on the Čech cochains -/
 
-/-- The structure sheaf of `ℙⁿ_R` as a sheaf of rings, in the spelling the twisting sheaf is a
-sheaf of modules over. -/
+/-- The structure sheaf of `ℙⁿ_R` as a sheaf of rings; reducible, for the unification of module
+categories. -/
 abbrev projRingSheaf (R : Type u) [CommRing R] (n : ℕ) :=
   (sheafCompose (Opens.grothendieckTopology ↑(ProjectiveSpectrum.top (polyGrading R n)))
       (forget₂ CommRingCat RingCat)).obj
     (ProjectiveSpectrum.Proj.structureSheaf (polyGrading R n))
 
-/-- **The coefficients as global functions on `ℙⁿ_R`.** The ring homomorphism
-`R → Γ(ℙⁿ_R, 𝒪)` of `DCAG.ProjectiveSpace.Cohomology.coeffToGlobalSections`, with its target
-spelled as the ring of global sections of the sheaf of rings that `𝒪(d)` is a module over. -/
+/-- The homomorphism from `R` to the global sections of the structure sheaf of `ℙⁿ_R`. -/
 def coeffScalar (R : Type u) [CommRing R] (n : ℕ) : R →+* SectionRing (projRingSheaf R n) ⊤ :=
   coeffToGlobalSections R n
 
-/-- **The monomial model of the sections of `𝒪(d)` over a standard open is linear over the
-coefficients**, for the action of `Γ(ℙⁿ_R, 𝒪)` on the sections over that open. -/
+/-- The isomorphism of the sections of `𝒪(d)` over a standard open with the coefficients of Laurent
+monomials is `R`-linear. -/
 theorem chartSectionsAddEquivTwistChart_coeffScalar_smul (R : Type u) [CommRing R] (n : ℕ)
     (d : ℤ) (s : Finset (Fin (n + 1))) (hs : s.Nonempty) (r : R)
     (x : ToType ((abSections (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)).obj
@@ -121,22 +89,20 @@ theorem chartSectionsAddEquivTwistChart_coeffScalar_smul (R : Type u) [CommRing 
 
 /-! ### The cohomology of a twist as an `R`-module -/
 
-/-- **The cohomology `H^q(ℙⁿ_R, 𝒪(d))` as an `R`-module**, the coefficients acting through the
-structure morphism `ℙⁿ_R ⟶ Spec R`. -/
+/-- The `R`-module `H^q(ℙⁿ_R, 𝒪(d))`. -/
 abbrev twistCohomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) : ModuleCat.{u} R :=
   (ModuleCat.restrictScalars.{u} (coeffScalar R n)).obj
     (((DCAG.Cohomology.sectionsFunctor (AlgebraicGeometry.Proj (polyGrading R n))
         ⊤).rightDerived q).obj (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d))
 
-/-- The ordered Čech complex of the standard cover of `ℙⁿ_R` for `𝒪(d)`. -/
+/-- The ordered Čech complex of `𝒪(d)` for the standard covering of `ℙⁿ_R`. -/
 abbrev twistOrderedComplex (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :=
   orderedModuleComplex (⊤ : (AlgebraicGeometry.Proj (polyGrading R n)).Opens)
     (basicOpenXAtUniverse R n) (iSup_basicOpenXAtUniverse_eq_top R n).symm
     (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)
 
-/-- **The cohomology of `𝒪(d)` is the homology of the ordered Čech complex of the standard
-cover**, as modules over the global sections of `𝒪`. This is [Stacks, Tag 01XD] composed with the
-`R(V)`-linear comparisons of [Stacks, Tags 01FJ and 01FM]. -/
+/-- The isomorphism of the cohomology of `𝒪(d)` with the homology of the ordered Čech complex, over
+the ring of global functions. -/
 def sheafCohomologyIsoOrderedHomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     (((DCAG.Cohomology.sectionsFunctor (AlgebraicGeometry.Proj (polyGrading R n))
           ⊤).rightDerived q).obj (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d)) ≅
@@ -146,9 +112,8 @@ def sheafCohomologyIsoOrderedHomology (R : Type u) [CommRing R] (n : ℕ) (d : �
       (basicOpenXAtUniverse R n) (iSup_basicOpenXAtUniverse_eq_top R n).symm
       (ProjectiveSpectrum.Proj.twistingSheaf (polyGrading R n) d) q).symm
 
-/-- **The cohomology of `𝒪(d)` is the homology of the ordered Čech complex of the standard
-cover, `R`-linearly**: restriction of scalars along
-`DCAG.ProjectiveSpace.Cohomology.coeffScalar` commutes with homology. -/
+/-- The isomorphism of the `R`-module `H^q(ℙⁿ_R, 𝒪(d))` with the homology of the ordered Čech
+complex. -/
 def twistCohomologyIsoOrderedHomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     twistCohomology R n d q ≅
       (((ModuleCat.restrictScalars.{u} (coeffScalar R n)).mapHomologicalComplex
@@ -160,10 +125,8 @@ def twistCohomologyIsoOrderedHomology (R : Type u) [CommRing R] (n : ℕ) (d : �
 
 /-! ### The monomial model of the ordered Čech complex, `R`-linearly -/
 
-/-- **The monomial model of a Čech term of `𝒪(d)` is linear over the coefficients.** At a
-strictly increasing tuple of coordinate indices, the identification of the Čech term with the
-monomial chart of the set of values of the tuple carries the action of the pullback of `r : R` to
-multiplication by `r` on Laurent coefficients. -/
+/-- The isomorphism of a term of the ordered Čech complex with the coefficients of Laurent monomials
+is `R`-linear. -/
 theorem ordInterChartAddEquiv_coeffScalar_smul (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ)
     (i : CechCochains.OrdIndex (I := ULift.{u} (Fin (n + 1))) p) (r : R)
     (u : twistInterSections R n d i.1) :
@@ -193,11 +156,8 @@ theorem ordInterChartAddEquiv_coeffScalar_smul (R : Type u) [CommRing R] (n : �
         (Finset.image (chartIndices i.1) Finset.univ)
         (image_univ_nonempty (chartIndices i.1)) r _))).trans (e.map_smul r _)
 
-/-- **The degree-`p` ordered Čech cochains of `𝒪(d)` for the standard cover are the degree-`p`
-monomial Čech cochains, `R`-linearly.** The underlying additive equivalence is
-`DCAG.ProjectiveSpace.Cohomology.twistOrdCochainEquiv`, and the `R`-action on the Čech cochains
-is the action of the global sections of `𝒪` read along
-`DCAG.ProjectiveSpace.Cohomology.coeffScalar`. -/
+/-- The isomorphism of `R`-modules of the ordered Čech cochains of `𝒪(d)` with the cochains in
+monomials. -/
 def twistOrdCochainLinearEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     (((ModuleCat.restrictScalars.{u} (coeffScalar R n)).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj (twistOrderedComplex R n d)).X p ≃ₗ[R]
@@ -217,15 +177,15 @@ def twistOrdCochainLinearEquiv (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p 
     exact ordInterChartAddEquiv_coeffScalar_smul R n d p (ordIndexUp n p i) r
       (s (ordIndexUp n p i))
 
-/-- **The ordered Čech cochains of `𝒪(d)` are the monomial Čech cochains**, as `R`-modules. -/
+/-- The isomorphism of the ordered Čech cochains of `𝒪(d)` with the cochains in monomials, in the
+category of `R`-modules. -/
 def twistOrdCochainModuleIso (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (p : ℕ) :
     (((ModuleCat.restrictScalars.{u} (coeffScalar R n)).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj (twistOrderedComplex R n d)).X p ≅
       ModuleCat.of R (laurentCechCochains R n d p) :=
   LinearEquiv.toModuleIso (twistOrdCochainLinearEquiv R n d p)
 
-/-- **The ordered Čech complex of the standard cover of `ℙⁿ_R` for `𝒪(d)` is the monomial Čech
-complex**, as cochain complexes of `R`-modules. -/
+/-- The isomorphism of the ordered Čech complex of `𝒪(d)` with the Čech complex in monomials. -/
 def twistOrderedComplexIsoLaurent (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
     ((ModuleCat.restrictScalars.{u} (coeffScalar R n)).mapHomologicalComplex
         (ComplexShape.up ℕ)).obj (twistOrderedComplex R n d) ≅ laurentCechComplex R n d :=
@@ -250,8 +210,7 @@ def twistOrderedComplexIsoLaurent (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) 
     exact (twistOrdCochainEquiv_ordD R n d i s).symm.trans
       (congrArg (twistOrdCochainEquiv R n d (i + 1)) hD.symm)
 
-/-- **The cohomology of `𝒪(d)` on `ℙⁿ_R` is the homology of the monomial Čech complex of the
-standard cover**, as `R`-modules. -/
+/-- The isomorphism of `H^q(ℙⁿ_R, 𝒪(d))` with the homology of the Čech complex in monomials. -/
 def twistCohomologyIsoLaurentHomology (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) (q : ℕ) :
     twistCohomology R n d q ≅ (laurentCechComplex R n d).homology q :=
   twistCohomologyIsoOrderedHomology R n d q ≪≫
@@ -259,12 +218,9 @@ def twistCohomologyIsoLaurentHomology (R : Type u) [CommRing R] (n : ℕ) (d : �
 
 /-! ### The three cases -/
 
-/-- The displayed equation of [Stacks, Tag 01XU] for `ℙⁿ_R` with `n = m + 1 ≥ 1`: the cohomology
-of `𝒪(d)` is the degree-`d` part of `R[T₀, …, Tₙ]` in degree `0`, vanishes outside the degrees `0`
-and `n`, and is `Hom_R((R[T₀, …, Tₙ])_{-n-1-d}, R)` in degree `n`. The degree-`e` part of
-`R[T₀, …, Tₙ]` is the monomial chart with no variable inverted, which vanishes for `e < 0`; the
-last two fields restate the two non-vanishing cases with that chart written as a module of
-homogeneous polynomials, in the degrees where the index is a natural number. -/
+/-- The values of the cohomology of `𝒪(d)` on `ℙⁿ_R` for `n = m + 1`: the part of degree `d` of
+`R[T₀, …, Tₙ]` in degree zero, the dual of the part of degree `-n - 1 - d` in degree `n`, and zero
+in the other degrees. -/
 structure SerreTwistCohomology (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) where
   /-- `H⁰(ℙⁿ_R, 𝒪(d))` is the degree-`d` part of `R[T₀, …, Tₙ]`. -/
   degreeZero : twistCohomology R (m + 1) d 0 ≅
@@ -283,10 +239,9 @@ structure SerreTwistCohomology (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) whe
     ModuleCat.of R (MvPolynomial.homogeneousSubmodule (Fin (m + 1 + 1)) R
       (-d - (((m + 1 : ℕ) : ℤ) + 1)).toNat →ₗ[R] R))
 
-/-- **Serre's computation of the cohomology of the twists of the structure sheaf on projective
-space.** For a commutative ring `R`, `n = m + 1 ≥ 1` and every integer `d`,
-`H^q(ℙⁿ_R, 𝒪(d))` is the degree-`d` part of `R[T₀, …, Tₙ]` for `q = 0`, is zero for
-`q ≠ 0, n`, and is `Hom_R((R[T₀, …, Tₙ])_{-n-1-d}, R)` for `q = n`, as `R`-modules. -/
+/-- **Stacks 01XU.** For `n = m + 1`, the cohomology of `𝒪(d)` on `ℙⁿ_R` is the part of degree `d`
+of `R[T₀, …, Tₙ]` in degree zero, the dual of the part of degree `-n - 1 - d` in degree `n`, and
+zero in the other degrees. -/
 @[stacks 01XU, ega "III 2.1.13" "more general", sga "7 XIX 1.2" "special case"]
 def serreTwistCohomology (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
     SerreTwistCohomology R m d where
@@ -299,7 +254,7 @@ def serreTwistCohomology (R : Type u) [CommRing R] (m : ℕ) (d : ℤ) :
   degreeTopPolynomial hd := twistCohomologyIsoLaurentHomology R (m + 1) d (m + 1) ≪≫
     homologyTopIso R m d ≪≫
       (twistChartEmptyLinearEquiv (R := R) (m + 1)
-        (d := -d - (((m + 1 : ℕ) : ℤ) + 1)) (by omega)).dualMap.symm.toModuleIso
+        (d := -d - (((m + 1 : ℕ) : ℤ) + 1)) (by lia)).dualMap.symm.toModuleIso
 
 end DCAG.ProjectiveSpace.Cohomology
 

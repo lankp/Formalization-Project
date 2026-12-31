@@ -3,9 +3,13 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.RepresentedKernelIdealSquareMapAgreement
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IdentityMorphismProperties
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RepresentedZariskiDefiningIdeal
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.NonVacuity
+import Preliminaries.MoreOnAlgebra.ExtensionModelIsoComponent
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
 import TopicsForDerivedCategoriesInGeometry.BaseChange.Adjoints.UpperTimes
 import TopicsForDerivedCategoriesInGeometry.Duality.BaseChange
 import TopicsForDerivedCategoriesInGeometry.Duality.Domination
@@ -164,13 +168,13 @@ theorem isIso_upperTimesBaseChange_app_nonVacuity [IsAffine S]
       (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
-        IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
+        IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
         DerivedCategoryB.IsBoundedBelow (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app (zeroQc _)) := by
   have hN := isNoetherianSpace_baseSpace B S hS
   have hid : representedSpaceMap B S hS (𝟙 (baseObj B S hS)) =
     𝟙 (AlgebraicSpace.baseSpace B S hS) :=
-    representedSpaceMap_id B S hS _
+    ObjectProperty.hom_ext _ (yoneda.map_id _)
   have sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) := by
@@ -199,7 +203,7 @@ theorem upperTimesBaseChange_open_nonVacuity [IsAffine S]
       (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
-      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS B.contains_terminal
+      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS
         (AlgebraicSpace.baseSpace B S hS).1 ∧
         IsOpenImmersion B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S
           hS ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
@@ -243,7 +247,7 @@ theorem upperTimesBaseChange_open_perfect_nonVacuity
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)))
       (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
@@ -280,7 +284,7 @@ theorem upperTimesBaseChange_isIso_nonVacuity [IsAffine S]
       (hYqs : IsQuasiSeparatedSpace (AlgebraicSpace.baseSpace B S hS))
       (hv : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom),
-      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS B.contains_terminal
+      IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsNoetherian B S hS
         (AlgebraicSpace.baseSpace B S hS).1 ∧
         IsOpenImmersion B S hS
           (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
@@ -305,7 +309,7 @@ has a compactification `c` (Noetherian target, quasi-compact and quasi-separated
 morphism of compactifications `c ⟶ c` (the identity). -/
 theorem compactificationHom_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
-    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
+    IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
       ∃ c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS)), Nonempty
         (CompactificationHom c c) := by
   obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
@@ -321,7 +325,7 @@ hypotheses of `nonempty_upperShriek_iso` and `exists_dominating_compactification
 -/
 theorem upperShriek_independence_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
-    IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1 ∧
+    IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1 ∧
       IsQuasiCompact B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
       Nonempty (Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))) := by
@@ -338,7 +342,7 @@ theorem upperTimesBaseChange_etale_nonVacuity [IsAffine S]
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
       (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
         IsEtale B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom ∧
@@ -348,7 +352,7 @@ theorem upperTimesBaseChange_etale_nonVacuity [IsAffine S]
   have hN := isNoetherianSpace_baseSpace B S hS
   have hid : representedSpaceMap B S hS (𝟙 (baseObj B S hS)) =
     𝟙 (AlgebraicSpace.baseSpace B S hS) :=
-    representedSpaceMap_id B S hS _
+    ObjectProperty.hom_ext _ (yoneda.map_id _)
   have sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
     (𝟙 (AlgebraicSpace.baseSpace B S hS))
       (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) := by
@@ -381,7 +385,7 @@ theorem upperTimesBaseChange_etale_perfect_nonVacuity
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
       (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ Space.IsPerfect B S hS
         (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace
@@ -405,7 +409,7 @@ Noetherian, and `ρ` is invertible at `0 ∈ D^+_qc`. -/
 theorem isIso_rho_app_of_dplusQc_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1),
       DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧
         IsIso ((rho D hN hN).app (zeroQc _)) := by
   have hN := isNoetherianSpace_baseSpace B S hS
@@ -429,7 +433,7 @@ satisfy every hypothesis of `isIso_shriekBaseChange_app_of_isEtale` and of
 theorem isIso_shriekBaseChange_app_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1),
       (∃ (sq : IsPullback (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS))
           (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
@@ -463,7 +467,7 @@ and `h_S` Noetherian, and `ρ` is invertible at every `E ∈ D_qc`. -/
 theorem isIso_rho_app_of_isProper_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
         AlgebraicSpace.baseSpace B S hS).hom ∧
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
@@ -484,7 +488,7 @@ proper and `h_S` Noetherian, and `ρ` is invertible at every `E ∈ D_qc`. -/
 theorem isIso_rho_app_of_isProper_comp_nonVacuity [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (D : RhoData (𝟙 (AlgebraicSpace.baseSpace B S hS)) (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1),
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1),
       IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) ≫ 𝟙 (AlgebraicSpace.baseSpace B S hS) :
         AlgebraicSpace.baseSpace B S hS ⟶ AlgebraicSpace.baseSpace B S hS).hom ∧
         ∀ E : (AlgebraicSpace.Dqc (AlgebraicSpace.baseSpace B S hS)).FullSubcategory,
@@ -532,7 +536,7 @@ theorem upperTimesBaseChange_flat_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{
       (𝟙 (AlgebraicSpace.baseSpace B S hS))
         (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
       (hg : IsQcqsHom (𝟙 (AlgebraicSpace.baseSpace B S hS)))
-      (hN : IsNoetherian B S hS B.contains_terminal (AlgebraicSpace.baseSpace B S hS).1)
+      (hN : IsNoetherian B S hS (AlgebraicSpace.baseSpace B S hS).1)
       (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
       AlgebraicSpace.IsProperHom (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
         DplusQc (AlgebraicSpace.baseSpace B S hS) (zeroQc (AlgebraicSpace.baseSpace B S hS)).obj ∧

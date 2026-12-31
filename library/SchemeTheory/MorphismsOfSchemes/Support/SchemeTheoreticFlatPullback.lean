@@ -68,7 +68,7 @@ theorem annihilator_sections_pullback_of_flat {X Y : Scheme.{u}} (f : Y ⟶ X) [
       (affinePullbackSectionsBaseChangeIso f F U.2 V.2 hVU).toLinearEquiv.annihilator_eq.symm
     _ = Module.annihilator S (S ⊗[R] Γ(F, U.1)) :=
       (TensorProduct.AlgebraTensorModule.congr (.refl S S : T ≃ₗ[S] S) (.refl R _)).annihilator_eq
-    _ = _ := (ann_extension_eq_ann_baseChange_module (R := R) (S := S) (M := Γ(F, U.1))).symm
+    _ = _ := (map_annihilator_eq_annihilator_tensor (R := R) (S := S) (M := Γ(F, U.1))).symm
 
 /-- The scheme-theoretic inverse image of the scheme-theoretic support of a finite type
 quasi-coherent module along a flat morphism is the scheme-theoretic support of its pullback. -/

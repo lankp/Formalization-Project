@@ -2,54 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/CechVanishingStandardCovering.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Cech.ComplexOfASingletonUpToIso
+public import Preliminaries.CohomologyOnSites.Cech.ComplexMapOfARefinement
 public import SchemeTheory.EtaleCohomology.CechComparison.AssociatedModuleOnCoarserTopologies
 public import SchemeTheory.TopologiesOnSchemes.AffineSliceCoveringObject
-public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleOnTheSlice
 public import SchemeTheory.TopologiesOnSchemes.AssociatedModuleSlicePowerSections
-public import SchemeTheory.TopologiesOnSchemes.BigSites.OverSliceContinuity
+public import SchemeTheory.TopologiesOnSchemes.BigSites.ChangeOfBigSites
 public import SchemeTheory.TopologiesOnSchemes.CechVanishingOnAffineSlice
 public import SchemeTheory.TopologiesOnSchemes.StandardCoveringSingletonReduction
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Čech vanishing for a standard covering, with quasi-coherent coefficients
+# Čech cohomology of quasi-coherent modules for standard coverings
 
-For a standard `τ`-covering of an affine object of `Over S`, the higher Čech cohomology of the
-presheaf `Fᵃ` of [Stacks, Tag 03DS] vanishes.
+`τ` is one of the Zariski, étale, smooth, syntomic and fppf topologies.
 
 ## Main results
 
-* `AlgebraicGeometry.grothendieckTopology_coveringMorphismProperty_le_fpqcTopology`: each of the
-  five topologies is coarser than the fpqc topology, uniformly in `τ`.
-* `AlgebraicGeometry.isSheaf_over_quasiCoherentPresheafFunctor`: `Fᵃ` is a sheaf on the big
-  `τ`-site of `S`, uniformly in `τ`.
-* `AlgebraicGeometry.isAffine_cechNerveTerminalFrom_overAffineAlgSpec`: the fibre powers over
-  `U` of the spectrum of an algebra over the coordinate ring of `U.left` have affine total
-  space.
-* `AlgebraicGeometry.isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf_of_powerSections`:
-  positive-degree Čech vanishing for a one-member covering of an affine object of `Over S` by an
-  affine object, given an identification of the power sections of the slice module with the
-  Amitsur coefficients.
-* `AlgebraicGeometry.isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf`: positive-degree
-  Čech vanishing for a one-member covering of an affine object of `Over S` by an affine object
-  whose coordinate ring is faithfully flat over that of the target.
-* `AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf_of_singleton`:
-  positive-degree Čech vanishing for a standard `τ`-covering follows from that for the
-  one-member covering by its disjoint union.
-* `AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf`: positive-degree Čech
-  vanishing for a standard `τ`-covering of an affine object of `Over S`, uniformly in the five
-  topologies.
+* `AlgebraicGeometry.isSheaf_over_quasiCoherentPresheafFunctor`: `T ↦ Γ(T, F_T)` is a sheaf on the
+  big `τ`-site of `S`.
+* `AlgebraicGeometry.isZero_cechCohomology_succ_quasiCoherentPresheaf`: its higher Čech cohomology
+  vanishes for a standard `τ`-covering of an affine scheme over `S`.
 
 ## References
 
-* [Stacks Project, Tag 03P2](https://stacks.math.columbia.edu/tag/03P2)
+* [Stacks Project, Tag 03DS](https://stacks.math.columbia.edu/tag/03DS)
 * [Stacks Project, Tag 03FJ](https://stacks.math.columbia.edu/tag/03FJ)
 * [Stacks Project, Tag 03OZ](https://stacks.math.columbia.edu/tag/03OZ)
+* [Stacks Project, Tag 03P2](https://stacks.math.columbia.edu/tag/03P2)
 -/
 
 @[expose] public noncomputable section
@@ -62,32 +44,31 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### The big `τ`-site is coarser than the fpqc site -/
+/-! ### Sheaves on the big `τ`-site -/
 
-/-- Each of the five topologies is coarser than the fpqc topology. -/
-@[sga "4 VII 4.2" "partial"]
-public theorem grothendieckTopology_coveringMorphismProperty_le_fpqcTopology
+/-- Each of the five topologies is coarser than the fpqc topology. See also [SGA, 4 VII 4.2]. -/
+theorem grothendieckTopology_coveringMorphismProperty_le_fpqcTopology
     (τ : CoveringTopology) :
     Scheme.grothendieckTopology (coveringMorphismProperty τ) ≤ Scheme.fpqcTopology.{u} :=
   le_trans (Scheme.grothendieckTopology_monotone
       (coveringMorphismProperty_le_flat_inf_locallyOfFinitePresentation τ))
     Scheme.fppfTopology_le_fpqcTopology
 
-/-- The presheaf `Fᵃ` is a sheaf on the big `τ`-site of `S`, for each of the five topologies. -/
-public theorem isSheaf_over_quasiCoherentPresheafFunctor (τ : CoveringTopology) (S : Scheme.{u})
+/-- For a quasi-coherent module `F` on `S`, the presheaf `T ↦ Γ(T, F_T)` is a sheaf on the big
+`τ`-site of `S`. -/
+theorem isSheaf_over_quasiCoherentPresheafFunctor (τ : CoveringTopology) (S : Scheme.{u})
     (F : S.Modules) [F.IsQuasicoherent] :
     Presheaf.IsSheaf ((Scheme.grothendieckTopology (coveringMorphismProperty τ)).over S)
       (quasiCoherentPresheafFunctor S F) :=
   DCAG.EtaleCohomology.isSheaf_associatedPresheaf_of_le S F
     (grothendieckTopology_coveringMorphismProperty_le_fpqcTopology τ)
 
-/-! ### The fibre powers of an affine object of the slice are affine -/
+/-! ### Coverings by one affine scheme -/
 
 variable {S : Scheme.{u}} (U : Over S) [IsAffine U.left]
 
-/-- The fibre powers over `U` of the spectrum of an algebra over the coordinate ring of `U.left`
-have affine total space. -/
-public theorem isAffine_cechNerveTerminalFrom_overAffineAlgSpec
+/-- The fibre powers over the affine scheme `U` of the spectrum of an algebra are affine. -/
+theorem isAffine_cechNerveTerminalFrom_overAffineAlgSpec
     (a : CommAlgCat.{u} (ULift.{u} (Γ(U.left, ⊤) : Type u))) (n : SimplexCategory) :
     IsAffine ((cechNerveTerminalFrom ((overAffineAlgSpec U).obj (op a))).obj (op n)).left.left :=
   (essImage_overAffineAlgSpec U).mp
@@ -97,13 +78,10 @@ public theorem isAffine_cechNerveTerminalFrom_overAffineAlgSpec
         (fun _ : Fin (n.len + 1) ↦ (op a : (CommAlgCat.{u}
           (ULift.{u} (Γ(U.left, ⊤) : Type u)))ᵒᵖ))⟩⟩
 
-/-! ### The one-member covering by an affine object -/
-
-/-- Čech vanishing in positive degrees for the one-member covering of an affine object of
-`Over S` by an affine object whose coordinate ring is faithfully flat over that of the target,
-with the presheaf `Fᵃ` of [Stacks, Tag 03DS] as coefficients, given an identification `hpow` of
-the power sections of the slice module with the Amitsur coefficients. -/
-public theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf_of_powerSections
+/-- Let `f : W ⟶ U` be a faithfully flat morphism of affine schemes over `S`. The higher Čech
+cohomology of `{f}` with coefficients in `F` vanishes if the sections of `F` on the fibre powers of
+`W` are the tensor powers of the ring of `W` tensored with those on `U`. -/
+theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf_of_powerSections
     (F : S.Modules) [F.IsQuasicoherent] {W : Over S} (f : W ⟶ U) [IsAffine W.left]
     (hff : letI := overAffineSliceAlgebra U f
       Module.FaithfullyFlat (Γ(U.left, ⊤) : Type u) (Γ(W.left, ⊤) : Type u))
@@ -131,12 +109,10 @@ public theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf_of_pow
       (overAffineAlgObj U (Γ(W.left, ⊤) : Type u)) hpow
       (sectionsTerminalArrowIsoAlgebraMapArrow U (Γ(W.left, ⊤) : Type u)) p)
 
-/-- Čech vanishing in positive degrees for the one-member covering of an affine object of
-`Over S` by an affine object whose coordinate ring is faithfully flat over that of the target,
-with the presheaf `Fᵃ` of [Stacks, Tag 03DS] as coefficients. -/
-@[stacks 03FJ "the `Cech^p = 0 for p >= 1` clause, for the one-member covering 03FI reduces \
-to; unconditional -- hcoeff, harrow and hcolim are all three discharged"]
-public theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf
+/-- Let `f : W ⟶ U` be a faithfully flat morphism of affine schemes over `S`. The higher Čech
+cohomology of `{f}` with coefficients in a quasi-coherent module vanishes. -/
+@[stacks 03FJ "vanishing, covering by one scheme"]
+theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf
     (F : S.Modules) [F.IsQuasicoherent] {W : Over S} (f : W ⟶ U) [IsAffine W.left]
     (hff : letI := overAffineSliceAlgebra U f
       Module.FaithfullyFlat (Γ(U.left, ⊤) : Type u) (Γ(W.left, ⊤) : Type u))
@@ -150,11 +126,11 @@ public theorem isZero_cechCohomology_singleton_succ_quasiCoherentPresheaf
       (isAffine_cechNerveTerminalFrom_overAffineAlgSpec U
         (overAffineAlgObj U (Γ(W.left, ⊤) : Type u)))) p
 
-/-! ### The standard covering -/
+/-! ### Standard coverings -/
 
-/-- If the one-member covering by the disjoint union of a standard `τ`-covering has vanishing
-positive-degree Čech cohomology with coefficients in `Fᵃ`, then so does the covering itself. -/
-public theorem isZero_cechCohomology_succ_quasiCoherentPresheaf_of_singleton
+/-- The higher Čech cohomology of a quasi-coherent module vanishes for a standard `τ`-covering if it
+does for the covering by the disjoint union of its members. -/
+theorem isZero_cechCohomology_succ_quasiCoherentPresheaf_of_singleton
     (τ : CoveringTopology) (F : S.Modules) [F.IsQuasicoherent] (𝒱 : PreZeroHypercover.{u} U)
     (h : IsStandardCovering τ (fun i ↦ (𝒱.X i).left) (fun i ↦ (𝒱.f i).left))
     (hone : letI : Finite 𝒱.I₀ := h.finite_index
@@ -168,12 +144,10 @@ public theorem isZero_cechCohomology_succ_quasiCoherentPresheaf_of_singleton
     (quasiCoherentPresheafFunctor S F) (isSheaf_over_quasiCoherentPresheafFunctor τ S F) (q + 1)
     (hone q)
 
-/-- Čech vanishing in positive degrees for a standard `τ`-covering of an affine object of
-`Over S`, with the presheaf `Fᵃ` of [Stacks, Tag 03DS] as coefficients, for each of the five
-topologies. -/
-@[stacks 03FJ "the `Cech^p = 0 for p >= 1` clause, for an arbitrary standard covering; \
-unconditional -- hcoeff, harrow and hcolim are all three discharged"]
-public theorem isZero_cechCohomology_succ_quasiCoherentPresheaf (τ : CoveringTopology)
+/-- The higher Čech cohomology of a quasi-coherent module vanishes for a standard `τ`-covering of an
+affine scheme over `S`. -/
+@[stacks 03FJ "vanishing, standard covering"]
+theorem isZero_cechCohomology_succ_quasiCoherentPresheaf (τ : CoveringTopology)
     (F : S.Modules) [F.IsQuasicoherent] (𝒱 : PreZeroHypercover.{u} U)
     (h : IsStandardCovering τ (fun i ↦ (𝒱.X i).left) (fun i ↦ (𝒱.f i).left))
     (p : ℕ) (hp : 0 < p) :
@@ -185,5 +159,3 @@ public theorem isZero_cechCohomology_succ_quasiCoherentPresheaf (τ : CoveringTo
       (h.faithfullyFlat_left_sigmaDesc τ S 𝒱)) p hp
 
 end AlgebraicGeometry
-
-end

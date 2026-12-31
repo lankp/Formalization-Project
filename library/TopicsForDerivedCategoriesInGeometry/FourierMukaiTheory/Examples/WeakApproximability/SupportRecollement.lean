@@ -3,6 +3,19 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import SchemeTheory.PropertiesOfSchemes.FiniteTypeSubmodule.Affine
+import Preliminaries.Topology.Specialization.Lifting
+import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+import Preliminaries.MoreOnAlgebra.FiniteTorDimension
+import Preliminaries.MoreOnAlgebra.ExtensionSquareMateDerived
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentColimits
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.LocallySmall
 import DerivedCategoriesInGeometry.AlgebraicSpace.WeakApproximability.Recollement
 
@@ -41,8 +54,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.WeakApproximability
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -78,7 +89,7 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity
         (CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 T)) ∧
       IsQuasiSeparatedSpace (Space.representedSpace T₀) ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+      IsAbsolutelyQuasiSeparated B S hS
         (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
       IsClosed (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ∧
       (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ⊆
@@ -92,7 +103,7 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity
   refine ⟨hsq, isTriangulated_qcohDerived _, isTriangulated_qcohDerived _,
     isTriangulated_cohomologySupportedOn _, isTriangulated_cohomologySupportedOn _, hqs',
     IsQuasiCompactSpace.of_iso B S hS hqc e.symm, ?_, isClosed_empty, Set.empty_subset _⟩
-  exact isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
+  exact isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS
     hsq.isAlgebraicSpace hqs'
     (isQuasiSeparated_of_mono B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).ι
       inferInstance)
@@ -105,8 +116,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.WeakApproximability
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
@@ -149,9 +158,6 @@ open _root_.CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open _root_.AlgebraicGeometry AlgebraicGeometry.Space
 open DCAG.WeakApproximability
 open DCAG.AlgebraicSpace
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 

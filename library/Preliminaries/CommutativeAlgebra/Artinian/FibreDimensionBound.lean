@@ -2,43 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Artinian/FibreDimensionBound.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Module.LocalizedModule.Basic
 public import Mathlib.Algebra.Module.SpanRankOperations
-public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-public import Mathlib.RingTheory.Artinian.Module
-public import Mathlib.RingTheory.Localization.BaseChange
 public import Mathlib.RingTheory.QuasiFinite.Basic
-public import Mathlib.RingTheory.Spectrum.Prime.Topology
-public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
-# Dimension of an algebra over a finite base from the dimensions of its fibres
-
-Let `k` be a field, let `B` be a finite `k`-algebra and let `A` be a `B`-algebra. If for every
-maximal ideal of `B` the fibre of `A` over it has dimension at most `n` over the corresponding
-residue field, then `A` is a finite `k`-algebra of dimension at most `n` times the dimension
-of `B`.
+# The dimension of an algebra and of its fibres
 
 ## Main results
 
-* `Algebra.finite_and_finrank_le_of_finrank_fiber_le` bounds the dimension of `A` over `k` by the
-  product of the fibre bound and the dimension of `B` over `k`.
-
-## Implementation notes
-
-A finite algebra over a field is Artinian, so the primes of `B` are its maximal ideals and the
-bound on the fibres makes `A` quasi-finite, hence finite, over `B`. Nakayama's lemma, in the form
-`TensorProduct.spanFinrank_top_eq_of_residueField`, turns the bound on the dimension of a fibre
-into a generating family of that size for the localization of `A` at the corresponding maximal
-ideal. The generating families at the several maximal ideals are then glued into one family of `n`
-global generators, using the decomposition of an Artinian ring as the product of its localizations
-to produce an idempotent-like family of scalars; a surjection from `B ^ n` onto `A` finally bounds
-the dimension.
+* `Algebra.finite_and_finrank_le_of_finrank_fiber_le`: let `B` be a finite algebra over a field `k`,
+  and `A` a `B`-algebra whose fibres over the maximal ideals of `B` have dimension at most `n`. Then
+  `dim_k A ≤ n · dim_k B`.
 
 ## References
 
@@ -56,35 +34,22 @@ namespace Algebra
 /-- The dimension of a module which is a quotient of `n` copies of a finite algebra is at
 most `n` times the dimension of that algebra. -/
 private lemma finrank_le_of_surjective_pi {k B A : Type u} [Field k] [CommRing B] [Algebra k B]
-    [AddCommGroup A] [Module B A] [Module k A] [IsScalarTower k B A] [Module.Finite k B]
-    [Module.Finite k A] (n : ℕ) (f : (Fin n → B) →ₗ[B] A) (hf : Function.Surjective f) :
+    [AddCommGroup A] [Module B A] [Module k A] [IsScalarTower k B A] [Module.Finite k B] (n : ℕ)
+    (f : (Fin n → B) →ₗ[B] A) (hf : Function.Surjective f) :
     Module.finrank k A ≤ n * Module.finrank k B := by
   simpa [Module.finrank_pi_fintype] using
     LinearMap.finrank_le_finrank_of_surjective (f := f.restrictScalars k) hf
 
-/-- Generating families of `n` elements for all the localizations of a module at the maximal
-ideals of an Artinian ring assemble into one global generating family of `n` elements. -/
-private lemma exists_span_eq_top_of_localized {R M : Type u} [CommRing R] [AddCommGroup M]
-    [Module R M] [IsArtinianRing R] (n : ℕ)
-    (h : ∀ m : MaximalSpectrum R, ∃ v : Fin n → M,
-      Submodule.span (Localization.AtPrime m.asIdeal)
-        (Set.range fun i ↦ LocalizedModule.mkLinearMap m.asIdeal.primeCompl M (v i)) = ⊤) :
-    ∃ v : Fin n → M, Submodule.span R (Set.range v) = ⊤ := by
-  classical
-  let : Fintype (MaximalSpectrum R) := Fintype.ofFinite _
-  choose v hv using h
-  let d (m : MaximalSpectrum R) : MaximalSpectrum.PiLocalization R :=
-    fun j ↦ if j = m then 1 else 0
-  let e (m : MaximalSpectrum R) : R := (MaximalSpectrum.toPiLocalizationEquiv R).symm (d m)
-  have he (m j : MaximalSpectrum R) :
-      algebraMap R (Localization.AtPrime j.asIdeal) (e m) = if j = m then 1 else 0 := by
-    calc
-      algebraMap R (Localization.AtPrime j.asIdeal) (e m) =
-          MaximalSpectrum.toPiLocalizationEquiv R (e m) j := rfl
-      _ = d m j := by
-        simpa [e] using congrArg (fun x : MaximalSpectrum.PiLocalization R ↦ x j)
-          ((MaximalSpectrum.toPiLocalizationEquiv R).apply_symm_apply (d m))
-      _ = if j = m then 1 else 0 := by simp [d]
+open scoped Classical in
+private theorem exists_span_eq_top_of_algebraMap_eq_ite {R M : Type u} [CommRing R]
+    [AddCommGroup M] [Module R M] [IsArtinianRing R] (n : ℕ)
+    (v : MaximalSpectrum R → Fin n → M)
+    (hv : ∀ (m : MaximalSpectrum R), Submodule.span (Localization.AtPrime m.asIdeal)
+    (Set.range fun (i : Fin n) ↦ (LocalizedModule.mkLinearMap m.asIdeal.primeCompl M) (v m i)) = ⊤)
+    (e : MaximalSpectrum R → R)
+    (he : ∀ (m j : MaximalSpectrum R), (algebraMap R (Localization.AtPrime j.asIdeal)) (e m) =
+    if j = m then 1 else 0) : ∃ (v : Fin n → M), Submodule.span R (Set.range v) = ⊤ := by
+  have := Fintype.ofFinite (MaximalSpectrum R)
   let w (i : Fin n) : M := ∑ m : MaximalSpectrum R, e m • v m i
   refine ⟨w, ?_⟩
   apply Submodule.eq_top_of_localization_maximal
@@ -115,31 +80,36 @@ private lemma exists_span_eq_top_of_localized {R M : Type u} [CommRing R] [AddCo
   rw [← hwi i]
   exact Submodule.subset_span ⟨w i, ⟨i, rfl⟩, rfl⟩
 
-/-- A finite generating set of at most `n` elements, transported through a map, yields a family
-indexed by `Fin n` whose image still spans. -/
-private lemma exists_fin_of_span_image_eq_top {R M N : Type*} [Semiring R] [Zero M]
-    [AddCommMonoid N] [Module R N] (n : ℕ) (f : M → N) (s : Set M) (hs : s.Finite)
-    (hcard : s.ncard ≤ n) (hspan : Submodule.span R (f '' s) = ⊤) :
-    ∃ v : Fin n → M, Submodule.span R (Set.range (f ∘ v)) = ⊤ := by
+/-- Generating families of `n` elements for all the localizations of a module at the maximal
+ideals of an Artinian ring assemble into one global generating family of `n` elements. -/
+private lemma exists_span_eq_top_of_localized {R M : Type u} [CommRing R] [AddCommGroup M]
+    [Module R M] [IsArtinianRing R] (n : ℕ)
+    (h : ∀ m : MaximalSpectrum R, ∃ v : Fin n → M,
+      Submodule.span (Localization.AtPrime m.asIdeal)
+        (Set.range fun i ↦ LocalizedModule.mkLinearMap m.asIdeal.primeCompl M (v i)) = ⊤) :
+    ∃ v : Fin n → M, Submodule.span R (Set.range v) = ⊤ := by
   classical
-  let T := {x // x ∈ s}
-  have : Finite T := hs.to_subtype
-  let : Fintype T := Fintype.ofFinite T
-  have hcard' : Fintype.card T ≤ Fintype.card (Fin n) := by
-    simpa [T, Nat.card_eq_fintype_card] using hcard
-  obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le hcard'
-  let v : Fin n → M := Function.extend (g : T → Fin n) (fun x ↦ (x : M)) 0
-  have hvg (x : T) : v (g x) = x.1 := g.injective.extend_apply _ _ x
-  refine ⟨v, eq_top_mono (Submodule.span_le.2 ?_) hspan⟩
-  rintro x ⟨a, ha, rfl⟩
-  exact Submodule.subset_span
-    ⟨g ⟨a, ha⟩, by simpa [Function.comp_def] using congrArg f (hvg ⟨a, ha⟩)⟩
+  let : Fintype (MaximalSpectrum R) := Fintype.ofFinite _
+  choose v hv using h
+  let d (m : MaximalSpectrum R) : MaximalSpectrum.PiLocalization R :=
+    fun j ↦ if j = m then 1 else 0
+  let e (m : MaximalSpectrum R) : R := (MaximalSpectrum.toPiLocalizationEquiv R).symm (d m)
+  have he (m j : MaximalSpectrum R) :
+      algebraMap R (Localization.AtPrime j.asIdeal) (e m) = if j = m then 1 else 0 := by
+    calc
+      algebraMap R (Localization.AtPrime j.asIdeal) (e m) =
+          MaximalSpectrum.toPiLocalizationEquiv R (e m) j := rfl
+      _ = d m j := by
+        simpa [e] using congrArg (fun x : MaximalSpectrum.PiLocalization R ↦ x j)
+          ((MaximalSpectrum.toPiLocalizationEquiv R).apply_symm_apply (d m))
+      _ = if j = m then 1 else 0 := by simp [d]
+  exact exists_span_eq_top_of_algebraMap_eq_ite n v hv e he
 
 /-- If every localization of `A` at a maximal ideal of `B` is generated by `n` elements, then the
 dimension of `A` over `k` is at most `n` times the dimension of `B`. -/
 private lemma finrank_le_of_localized_span {k B A : Type u} [Field k] [CommRing B] [Algebra k B]
     [AddCommGroup A] [Module B A] [Module k A] [IsScalarTower k B A] [IsArtinianRing B]
-    [Module.Finite k B] [Module.Finite k A] (n : ℕ)
+    [Module.Finite k B] (n : ℕ)
     (h : ∀ m : MaximalSpectrum B, ∃ v : Fin n → A,
       Submodule.span (Localization.AtPrime m.asIdeal)
         (Set.range fun i ↦ LocalizedModule.mkLinearMap m.asIdeal.primeCompl A (v i)) = ⊤) :
@@ -148,8 +118,28 @@ private lemma finrank_le_of_localized_span {k B A : Type u} [Field k] [CommRing 
   exact finrank_le_of_surjective_pi n (Fintype.linearCombination B v)
     ((span_range_eq_top_iff_surjective_fintypeLinearCombination B v).mp hv)
 
-/-- **Nakayama's lemma at a maximal ideal.** A bound on the dimension of the fibre of `A` at a
-maximal ideal of `B` bounds the number of generators of the localization of `A` there. -/
+/-- If the localization `M` of the `B`-module `A` is generated by at most `n` elements, then it is
+generated by the images of `n` elements of `A`. -/
+private theorem exists_fin_span_localized_eq_top {B R A M : Type*} [CommRing B] [CommRing R]
+    [Algebra B R] [AddCommGroup A] [Module B A] [AddCommGroup M] [Module B M] [Module R M]
+    [IsScalarTower B R M] (S : Submonoid B) [IsLocalization S R] (f : A →ₗ[B] M)
+    [IsLocalizedModule S f] {n : ℕ} (t : Finset M) (ht : t.card ≤ n)
+    (hspan : Submodule.span R (t : Set M) = ⊤) :
+    ∃ v : Fin n → A, Submodule.span R (Set.range fun i ↦ f (v i)) = ⊤ := by
+  obtain ⟨g⟩ := Function.Embedding.nonempty_of_card_le (α := t) (β := Fin n) (by simpa using ht)
+  let w : Fin n → M := Function.extend g (↑) 0
+  have h (i : Fin n) : ∃ (a : A) (s : S), s • w i = f a :=
+    let ⟨⟨a, s⟩, h⟩ := IsLocalizedModule.surj S f (w i); ⟨a, s, h⟩
+  choose a s hs using h
+  refine ⟨a, top_le_iff.1 (hspan.ge.trans (Submodule.span_le.2 fun x hx ↦ ?_))⟩
+  have hx' : w (g ⟨x, hx⟩) = x := g.injective.extend_apply _ _ _
+  refine (Submodule.smul_mem_iff_of_isUnit _
+    (IsLocalization.map_units R (s (g ⟨x, hx⟩)))).1 (Submodule.subset_span ⟨g ⟨x, hx⟩, ?_⟩)
+  rw [algebraMap_smul]
+  exact (hs _).symm.trans (congrArg _ hx')
+
+/-- Nakayama's lemma at a maximal ideal. A bound on the dimension of the fibre of `A` at a maximal
+ideal of `B` bounds the number of generators of the localization of `A` there. -/
 private lemma exists_localized_span_of_finrank_fiber_le {B A : Type u} [CommRing B] [CommRing A]
     [Algebra B A] [Module.Finite B A] (n : ℕ) (m : MaximalSpectrum B)
     (hfiber : Module.finrank m.asIdeal.ResidueField (m.asIdeal.Fiber A) ≤ n) :
@@ -176,30 +166,8 @@ private lemma exists_localized_span_of_finrank_fiber_le {B A : Type u} [CommRing
       _ = Module.finrank κ (κ ⊗[R] M) :=
         (Submodule.topEquiv.baseChange R κ (⊤ : Submodule R M) M).finrank_eq
       _ ≤ n := eFiber.finrank_eq.trans_le hfiber
-  obtain ⟨t, htcard, htspan⟩ := hfg.exists_span_finset_card_eq_spanFinrank
-  let S := m.asIdeal.primeCompl
-  let f : A →ₗ[B] M := LocalizedModule.mkLinearMap S A
-  let num (x : M) : A := (Classical.choose (IsLocalizedModule.surj S f x)).1
-  let den (x : M) : S := (Classical.choose (IsLocalizedModule.surj S f x)).2
-  have hden (x : M) : (den x : B) • x = f (num x) :=
-    Classical.choose_spec (IsLocalizedModule.surj S f x)
-  let s : Finset A := t.image num
-  have hmem (x : M) (hx : x ∈ t) : x ∈ Submodule.span R (f '' (s : Set A)) := by
-    have hnum : f (num x) ∈ Submodule.span R (f '' (s : Set A)) :=
-      Submodule.subset_span ⟨num x, Finset.mem_coe.mpr (Finset.mem_image.mpr ⟨x, hx, rfl⟩), rfl⟩
-    have hd := hden x
-    rw [← algebraMap_smul R, ← Units.smul_isUnit (IsLocalization.map_units R (den x)),
-      eq_comm, ← inv_smul_eq_iff] at hd
-    exact hd ▸ Submodule.smul_mem _ _ hnum
-  have hspan : Submodule.span R (f '' (s : Set A)) = ⊤ :=
-    eq_top_mono (Submodule.span_le.2 fun x hx ↦ hmem x hx) htspan
-  have hcard : (s : Set A).ncard ≤ n := by
-    calc
-      (s : Set A).ncard = s.card := by simp
-      _ ≤ t.card := Finset.card_image_le
-      _ = (⊤ : Submodule R M).spanFinrank := htcard
-      _ ≤ n := hspanFinrank
-  exact exists_fin_of_span_image_eq_top n f (s : Set A) s.finite_toSet hcard hspan
+  obtain ⟨t, ht, htspan⟩ := hfg.exists_span_finset_card_eq_spanFinrank
+  exact exists_fin_span_localized_eq_top m.asIdeal.primeCompl _ t (ht.trans_le hspanFinrank) htspan
 
 /-- If the fibres of a `B`-algebra `A` over the maximal ideals of a finite `k`-algebra `B` all
 have dimension at most `n`, then `A` is a finite `k`-algebra of dimension at most `n` times the
@@ -220,5 +188,3 @@ theorem finite_and_finrank_le_of_finrank_fiber_le {k B A : Type u} [Field k] [Co
     exists_localized_span_of_finrank_fiber_le n m (h m).2⟩
 
 end Algebra
-
-end

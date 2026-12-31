@@ -2,30 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Blowup/Transform/Reduced.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.CommutativeAlgebra.Blowup.Basic
+import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.Divisors.Transform.StandardChart
 
 /-!
-# Reducedness of a blowup
+# The blowup of a reduced scheme
 
-A blowup inherits reducedness from the scheme it blows up. This is read off the standard affine
-charts `Spec Γ(X, U)[I(U)/a]`: the affine blowup algebra is a subring of a localization of
-`Γ(X, U)`, so it is reduced whenever `Γ(X, U)` is.
+The blowup of a reduced scheme is reduced, since it is covered by the spectra of affine blowup
+algebras, which are subrings of localizations.
 
 ## Main results
 
-* `AlgebraicGeometry.isReduced_blowUpAffineChartRing`: the affine blowup algebra of a reduced
-  ring is reduced.
-* `AlgebraicGeometry.isReduced_blowUp`: **Stacks Tag 0808.**
-
-## Implementation notes
-
-Reducedness is local on the cover of Stacks tag 0804,
-`AlgebraicGeometry.blowUpAffineChartCover`.
+* `AlgebraicGeometry.isReduced_blowUpAffineChartRing`
+* `AlgebraicGeometry.isReduced_blowUp`
 
 ## References
 
@@ -42,8 +35,7 @@ namespace AlgebraicGeometry
 
 variable {X : Scheme.{u}} (I : X.IdealSheafData)
 
-/-- The affine blowup algebra of a reduced ring is reduced: it is a subring of a localization
-of that ring, and a localization of a reduced ring is reduced. -/
+/-- The affine blowup algebra of a reduced ring is reduced. -/
 theorem isReduced_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U)
     [_root_.IsReduced (X.presheaf.obj (.op U.1))] :
     _root_.IsReduced (blowUpAffineChartRing I U a) := by
@@ -53,8 +45,7 @@ theorem isReduced_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U)
   exact Subtype.ext ((isReduced_iff_forall_pow_eq_zero.mp inferInstance) z.1 n hn
     (congrArg Subtype.val hzn))
 
-/-- **Stacks Project, Tag 0808.** The blowup of a reduced scheme in a quasi-coherent ideal is
-reduced. -/
+/-- The blowup of a reduced scheme is reduced. -/
 @[stacks 0808, instance]
 theorem isReduced_blowUp [IsReduced X] : IsReduced (blowUp I) := by
   rw [IsReduced.iff_of_openCover _ (blowUpAffineChartCover I)]

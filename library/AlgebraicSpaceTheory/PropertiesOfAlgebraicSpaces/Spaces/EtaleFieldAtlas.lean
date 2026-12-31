@@ -2,43 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/EtaleFieldAtlas.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Etale.Field
-public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.AffineQuotient
-public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
-public import SchemeTheory.EtaleCohomology.Morphisms.Etale.OverField
-public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Unramified.Examples.OverField
-public import Preliminaries.SetTheory.Affine
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.EtaleQuotientPresentation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.SeparatedQuasiFiniteEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.PresentationFromQuotient
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.IntegralFiniteTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiCompactSupport
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.QuotientSheafAlgebraic
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedAbsolute
+public import Mathlib.AlgebraicGeometry.AffineSpace
+public import Mathlib.AlgebraicGeometry.EffectiveEpi
+public import Mathlib.CategoryTheory.ObjectProperty.SiteLocal
+public import Preliminaries.Categories.FibredOneMorphism
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Basic
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlat.Descent
+public import Preliminaries.CommutativeAlgebra.Flat.FiniteFreeResidueExtension
+public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Integral
+public import Preliminaries.SetTheory.Affine
+public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Unramified.Examples.OverField
+public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.IdempotentRank
+public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.PolynomialBaseChange
+public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.TensorPushout
+public import SchemeTheory.GroupoidSchemes.OverField.GroupoidOfEquivalenceRelation
+public import SchemeTheory.GroupoidSchemes.QuotientSheaf.KernelPair
+public import SchemeTheory.GroupoidSchemes.QuotientSheaf.Representability
+public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheafRestriction
+public import SchemeTheory.GroupoidSchemes.Stabilizer.AffineQuotient.FppfQuotient
+public import SchemeTheory.MoreOnGroupoidSchemes.GroupoidInverse
+public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFreeRank.AffineTarget
+public import SchemeTheory.TopologiesOnSchemes.Fppf.PointsLocallySurjective
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Algebraic spaces with an étale atlas by the spectrum of a field
-
-A quasi-separated algebraic space admitting a surjective étale morphism from the spectrum of a
-field `k` is itself the spectrum of a field `k'`, and `k` is a finite separable extension of
-`k'`.
+# Algebraic spaces with the spectrum of a field as étale atlas
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_iso_yoneda_of_isPullback`: an algebraic space with a
-  surjective étale atlas is represented by any object of the site receiving from the atlas a
-  faithfully flat morphism of finite presentation with the same kernel pair.
-* `AlgebraicGeometry.Space.exists_quotient_of_isFiniteLocallyFree_relation`: a finite locally
-  free equivalence relation on an affine scheme with affine scheme of arrows has an affine
-  quotient, receiving a surjective finite locally free morphism whose kernel pair is the
-  relation.
-* `AlgebraicGeometry.Space.exists_algebra_isField_of_isFinite_flat_surjective`: a commutative
-  ring whose spectrum receives a finite, flat and surjective morphism from the spectrum of a
-  field is itself a field, and the field is a finite extension of it.
+* `AlgebraicGeometry.Space.pointsYonedaIso_inv_comp`: the isomorphisms
+  `DCAG.Groupoids.pointsYonedaIso` are
+  natural.
+* `AlgebraicGeometry.Space.exists_iso_yoneda_of_isPullback`: an algebraic space with étale atlas `U`
+  is represented by `U'` if `U ⟶ U'` is faithfully flat and locally of finite presentation with the
+  same relation.
+* `AlgebraicGeometry.Space.isEquivalenceRelation_eqToHom_conj`: an equivalence relation remains one
+  under transport along equalities.
+* `AlgebraicGeometry.Space.exists_quotient_of_isFiniteLocallyFree_relation`: a finite locally free
+  equivalence relation on an affine scheme has an affine quotient.
+* `AlgebraicGeometry.Space.exists_algebra_isField_of_isFinite_flat_surjective`: if `Spec k ⟶ Spec A`
+  is finite, flat and surjective with `k` a field, then `A` is a field and `k` a finite extension of
+  it.
 
 ## References
 
@@ -54,21 +72,84 @@ universe u v
 
 namespace AlgebraicGeometry.Space
 
-/-- The comparison isomorphisms of `AlgebraicGeometry.Space.pointsYonedaIso` carry the map of
-functors of points induced by a morphism between images of a fully faithful presenting functor
-to the map of represented presheaves induced by its preimage. -/
+/-- The isomorphisms `DCAG.Groupoids.pointsYonedaIso` are natural. -/
 theorem pointsYonedaIso_inv_comp {C : Type v} [Category.{u} C] {S : Scheme.{u}} (Φ : C ⥤ Over S)
     [Φ.Full] [Φ.Faithful] {X Y : C} (φ : Φ.obj X ⟶ Φ.obj Y) :
-    (pointsYonedaIso Φ X).inv ≫ Φ.op.whiskerLeft (yoneda.map φ) ≫ (pointsYonedaIso Φ Y).hom =
+    (DCAG.Groupoids.pointsYonedaIso Φ X).inv ≫ Φ.op.whiskerLeft (yoneda.map φ) ≫
+      (DCAG.Groupoids.pointsYonedaIso Φ Y).hom =
       yoneda.map (Φ.preimage φ) := by
   ext V x
   refine Φ.map_injective ?_
-  simp [pointsYonedaIso, DCAG.Groupoids.points, Functor.FullyFaithful.homEquiv,
+  simp [DCAG.Groupoids.pointsYonedaIso, DCAG.Groupoids.points, Functor.FullyFaithful.homEquiv,
     Functor.FullyFaithful.ofFullyFaithful]
 
-/-- An algebraic space over `S` with a surjective étale atlas `f` whose kernel pair is
-represented by `t, s : R ⟶ U` is represented by any object `U'` of the site receiving from `U`
-a faithfully flat morphism of finite presentation whose kernel pair is again `t, s`. -/
+/-- The image of a cartesian square under a fully faithful functor gives lifts in the source. -/
+private theorem exists_comp_eq_of_isPullback_map {C D : Type*} [Category C] [Category D]
+    (G : C ⥤ D) [G.Full] [G.Faithful] {R U V : C} {Z : D} {t s : R ⟶ U} {π : G.obj U ⟶ Z}
+    (h : IsPullback (G.map t) (G.map s) π π) {x y : V ⟶ U} (hxy : G.map x ≫ π = G.map y ≫ π) :
+    ∃ r : V ⟶ R, r ≫ t = x ∧ r ≫ s = y :=
+  ⟨G.preimage (h.lift _ _ hxy),
+    G.map_injective (by rw [G.map_comp, G.map_preimage, h.lift_fst]),
+    G.map_injective (by rw [G.map_comp, G.map_preimage, h.lift_snd])⟩
+
+section Points
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {R U U' : BigFppfOver B S hS}
+
+/-- The morphism from `U` to the sheaf of points of `U'` given by a morphism of schemes. -/
+private noncomputable def yonedaToPoints
+    (π : (Over.post B.inclusion).obj U ⟶ (Over.post B.inclusion).obj U') :
+    yoneda.obj U ⟶
+      DCAG.Groupoids.points (Over.post B.inclusion) ((Over.post B.inclusion).obj U') :=
+  (DCAG.Groupoids.pointsYonedaIso (Over.post B.inclusion) U).inv ≫
+    (Over.post B.inclusion).op.whiskerLeft (yoneda.map π)
+
+/-- The value of `yonedaToPoints` on a section. -/
+private theorem yonedaToPoints_app
+    (π : (Over.post B.inclusion).obj U ⟶ (Over.post B.inclusion).obj U')
+    {V : BigFppfOver B S hS} (g : V ⟶ U) :
+    (yonedaToPoints B S hS π).app (op V) g = (Over.post B.inclusion).map g ≫ π := by
+  simp [yonedaToPoints, DCAG.Groupoids.pointsYonedaIso, DCAG.Groupoids.points,
+    Functor.FullyFaithful.homEquiv, Functor.FullyFaithful.ofFullyFaithful]
+
+/-- For a faithfully flat morphism `U ⟶ U'` locally of finite presentation, the sheaf of points of
+`U'` is the quotient of `U` by `U ×_{U'} U`. -/
+private theorem nonempty_isColimit_yonedaToPoints {t s : R ⟶ U}
+    (hR : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (yoneda.obj R))
+    (hU : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (yoneda.obj U))
+    (π : (Over.post B.inclusion).obj U ⟶ (Over.post B.inclusion).obj U')
+    [Flat π.left] [LocallyOfFinitePresentation π.left] [Surjective π.left]
+    (hπ : IsPullback ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s) π π) :
+    let RF : Sheaf (BigFppfOver.topology B S hS) (Type u) := ⟨yoneda.obj R, hR⟩
+    let UF : Sheaf (BigFppfOver.topology B S hS) (Type u) := ⟨yoneda.obj U, hU⟩
+    let MF : Sheaf (BigFppfOver.topology B S hS) (Type u) :=
+      ⟨DCAG.Groupoids.points (Over.post B.inclusion) ((Over.post B.inclusion).obj U'),
+        AlgebraicGeometry.BigFppfOver.isSheaf_post_inclusion_op_comp_yoneda_obj B S hS
+          ((Over.post B.inclusion).obj U')⟩
+    let tf : RF ⟶ UF := ⟨yoneda.map t⟩
+    let sf : RF ⟶ UF := ⟨yoneda.map s⟩
+    let pf : UF ⟶ MF := ⟨yonedaToPoints B S hS π⟩
+    ∃ hw : tf ≫ pf = sf ≫ pf, Nonempty (IsColimit (Cofork.ofπ pf hw)) := by
+  intro RF UF MF tf sf pf
+  have hw : tf ≫ pf = sf ≫ pf := by
+    apply Sheaf.hom_ext
+    ext ⟨V⟩ g
+    change (yonedaToPoints B S hS π).app (op V) (g ≫ t) =
+      (yonedaToPoints B S hS π).app (op V) (g ≫ s)
+    rw [yonedaToPoints_app, yonedaToPoints_app, Functor.map_comp, Functor.map_comp,
+      Category.assoc, Category.assoc, hπ.w]
+  have h := isLocallySurjective_points_map_of_fppf B S hS π
+  refine ⟨hw, Sheaf.nonempty_isColimitCoforkOfKernelPair tf sf pf hw (fun V x y hxy ↦ ?_) ?_⟩
+  · exact exists_comp_eq_of_isPullback_map _ hπ
+      ((yonedaToPoints_app B S hS π x).symm.trans (hxy.trans (yonedaToPoints_app B S hS π y)))
+  · change Presheaf.IsLocallySurjective _ (yonedaToPoints B S hS π)
+    rw [yonedaToPoints]
+    infer_instance
+
+end Points
+
+/-- An algebraic space with étale atlas `U` is represented by `U'` if `U ⟶ U'` is faithfully flat
+and locally of finite presentation with the same relation. -/
 theorem exists_iso_yoneda_of_isPullback
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
@@ -84,73 +165,20 @@ theorem exists_iso_yoneda_of_isPullback
     (hπ : IsPullback ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s) π π) :
     ∃ (m : U ⟶ U') (e : F ≅ yoneda.obj U'),
       (Over.post B.inclusion).map m = π ∧ f ≫ e.hom = yoneda.map m := by
-  classical
-  obtain ⟨hRsh, hUsh, hcolimF⟩ :=
-    isCoequalizer_of_surjectiveEtale B S hS f t s hR hF hsurj hetale
-  set J := BigFppfOver.topology B S hS with hJ
-  set RF : Sheaf J (Type u) := ⟨yoneda.obj R, hRsh⟩ with hRF
-  set UF : Sheaf J (Type u) := ⟨yoneda.obj U, hUsh⟩ with hUF
-  set FF : Sheaf J (Type u) := ⟨F, hF.isSheaf⟩ with hFF
-  set MF : Sheaf J (Type u) :=
-    ⟨DCAG.Groupoids.points (Over.post B.inclusion) ((Over.post B.inclusion).obj U'),
-      DCAG.Groupoids.isSheaf_points B S hS ((Over.post B.inclusion).obj U')⟩ with hMF
-  set tf : RF ⟶ UF := ⟨yoneda.map t⟩ with htf
-  set sf : RF ⟶ UF := ⟨yoneda.map s⟩ with hsf
-  set ff : UF ⟶ FF := ⟨f⟩ with hff
-  set p : yoneda.obj U ⟶
-      DCAG.Groupoids.points (Over.post B.inclusion) ((Over.post B.inclusion).obj U') :=
-    (pointsYonedaIso (Over.post B.inclusion) U).inv ≫
-      (Over.post B.inclusion).op.whiskerLeft (yoneda.map π) with hp
-  have hpapp : ∀ (V : BigFppfOver B S hS) (g : V ⟶ U),
-      p.app (op V) g = (Over.post B.inclusion).map g ≫ π := by
-    intro V g
-    simp [hp, pointsYonedaIso, DCAG.Groupoids.points,
-      Functor.FullyFaithful.homEquiv, Functor.FullyFaithful.ofFullyFaithful]
-  set pf : UF ⟶ MF := ⟨p⟩ with hpf
-  have hwp : tf ≫ pf = sf ≫ pf := by
-    apply Sheaf.hom_ext
-    ext V g
-    change p.app V ((yoneda.map t).app V g) = p.app V ((yoneda.map s).app V g)
-    obtain ⟨V⟩ := V
-    rw [show ((yoneda.map t).app (op V) g) = g ≫ t from rfl,
-      show ((yoneda.map s).app (op V) g) = g ≫ s from rfl, hpapp, hpapp,
-      Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hπ.w]
-  have hker : ∀ ⦃V : BigFppfOver B S hS⦄ (x y : UF.obj.obj (op V)),
-      pf.hom.app (op V) x = pf.hom.app (op V) y →
-      ∃ r : RF.obj.obj (op V), tf.hom.app (op V) r = x ∧ sf.hom.app (op V) r = y := by
-    intro V x y hxy
-    have hxy' : (Over.post B.inclusion).map x ≫ π = (Over.post B.inclusion).map y ≫ π :=
-      (hpapp V x).symm.trans (hxy.trans (hpapp V y))
-    refine ⟨(Over.post B.inclusion).preimage (hπ.lift _ _ hxy'), ?_, ?_⟩
-    · change (Over.post B.inclusion).preimage (hπ.lift _ _ hxy') ≫ t = x
-      refine (Over.post B.inclusion).map_injective ?_
-      rw [Functor.map_comp, Functor.map_preimage]
-      exact hπ.lift_fst _ _ hxy'
-    · change (Over.post B.inclusion).preimage (hπ.lift _ _ hxy') ≫ s = y
-      refine (Over.post B.inclusion).map_injective ?_
-      rw [Functor.map_comp, Functor.map_preimage]
-      exact hπ.lift_snd _ _ hxy'
-  have h1 : Presheaf.IsLocallySurjective J
-      ((Over.post B.inclusion).op.whiskerLeft (yoneda.map π)) :=
-    isLocallySurjective_pointsMap_of_flat_locallyOfFinitePresentation_surjective B S hS π
-  have hlocsurj : Presheaf.IsLocallySurjective J pf.hom := by
-    change Presheaf.IsLocallySurjective J p
-    rw [hp]
-    infer_instance
-  obtain ⟨hcolimM⟩ := Sheaf.nonempty_isColimitCoforkOfKernelPair tf sf pf hwp hker hlocsurj
-  obtain ⟨hcolimF⟩ := hcolimF
-  have hpres : f ≫ ((sheafToPresheaf J (Type u)).mapIso
-      (IsColimit.coconePointUniqueUpToIso hcolimF hcolimM)).hom = p :=
-    congrArg (fun h => h.hom)
-      (IsColimit.comp_coconePointUniqueUpToIso_hom hcolimF hcolimM WalkingParallelPair.one)
+  obtain ⟨hR', hU', ⟨hF'⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS f t s hR hF hsurj hetale
+  obtain ⟨_, ⟨hM⟩⟩ := nonempty_isColimit_yonedaToPoints B S hS hR' hU' π hπ
+  let e := IsColimit.coconePointUniqueUpToIso hF' hM
+  have he : f ≫ ((sheafToPresheaf _ (Type u)).mapIso e).hom = yonedaToPoints B S hS π :=
+    congrArg (fun h ↦ h.hom)
+      (IsColimit.comp_coconePointUniqueUpToIso_hom hF' hM WalkingParallelPair.one)
   refine ⟨(Over.post B.inclusion).preimage π,
-    (sheafToPresheaf J (Type u)).mapIso
-      (IsColimit.coconePointUniqueUpToIso hcolimF hcolimM) ≪≫
-        pointsYonedaIso (Over.post B.inclusion) U', Functor.map_preimage _ _, ?_⟩
-  rw [Iso.trans_hom, ← Category.assoc, hpres, hp, Category.assoc, pointsYonedaIso_inv_comp]
+    (sheafToPresheaf _ (Type u)).mapIso e ≪≫ DCAG.Groupoids.pointsYonedaIso (Over.post B.inclusion)
+      U',
+    Functor.map_preimage _ _, ?_⟩
+  rw [Iso.trans_hom, ← Category.assoc, he]
+  exact (Category.assoc _ _ _).trans (pointsYonedaIso_inv_comp (Over.post B.inclusion) π)
 
-/-- Being an internal equivalence relation is invariant under transporting the source and the
-target of the pair along equalities of its two objects. -/
+/-- An equivalence relation remains one under transport along equalities. -/
 theorem isEquivalenceRelation_eqToHom_conj {C : Type*} [Category C] {R U R' U' : C}
     (hR : R' = R) (hU : U = U') (p₁ p₂ : R ⟶ U) [IsEquivalenceRelation p₁ p₂] :
     IsEquivalenceRelation (eqToHom hR ≫ p₁ ≫ eqToHom hU) (eqToHom hR ≫ p₂ ≫ eqToHom hU) := by
@@ -158,10 +186,27 @@ theorem isEquivalenceRelation_eqToHom_conj {C : Type*} [Category C] {R U R' U' :
   subst hU
   simpa using ‹IsEquivalenceRelation p₁ p₂›
 
-/-- A finite locally free equivalence relation on an affine scheme over `S` with affine scheme
-of arrows admits a quotient: an affine scheme over `S`, no larger than the scheme it is a
-quotient of, receiving a surjective finite locally free morphism whose kernel pair is the
-relation. -/
+/-- A finite locally free equivalence relation given by a groupoid of affine schemes has an affine
+quotient. -/
+private theorem exists_quotient_of_groupoidScheme {S : Scheme.{u}}
+    (G : DCAG.Groupoids.GroupoidScheme S)
+    [IsAffine G.objects.left] [IsAffine G.arrows.left]
+    [DCAG.Morphisms.IsFiniteLocallyFree G.source.left]
+    [DCAG.Morphisms.IsFiniteLocallyFree G.target.left]
+    [IsEquivalenceRelation G.target G.source] :
+    ∃ (A : Type u) (_ : CommRing A) (g : Spec (.of A) ⟶ S) (π : G.objects ⟶ Over.mk g),
+      (Spec (CommRingCat.of A)).size ≤ G.objects.left.size ∧
+        DCAG.Morphisms.IsFiniteLocallyFree π.left ∧ Surjective π.left ∧
+        IsPullback G.target G.source π π := by
+  refine ⟨invariantRing G, inferInstance, (AlgebraicGeometry.quotientBaseMap G).val,
+    AlgebraicGeometry.quotientProjection G, ?_,
+    GroupoidScheme.isFiniteLocallyFree_objectsToInvariantSpectrum G,
+    ⟨GroupoidScheme.surjective_objectsToInvariantSpectrum G⟩,
+    AlgebraicGeometry.isPullback_quotientProjection G⟩
+  rw [Scheme.size_Spec, Scheme.size_of_isAffine G.objects.left]
+  exact max_le_max le_rfl (Cardinal.mk_le_of_injective Subtype.val_injective)
+
+/-- A finite locally free equivalence relation on an affine scheme has an affine quotient. -/
 @[sga "3 V 7.1" "special case"]
 theorem exists_quotient_of_isFiniteLocallyFree_relation (S : Scheme.{u}) {R U : Over S}
     (t s : R ⟶ U) [IsAffine U.left] [IsAffine R.left]
@@ -172,81 +217,22 @@ theorem exists_quotient_of_isFiniteLocallyFree_relation (S : Scheme.{u}) {R U : 
       (Spec (CommRingCat.of A)).size ≤ U.left.size ∧
         DCAG.Morphisms.IsFiniteLocallyFree π.left ∧ Surjective π.left ∧
         IsPullback t s π π := by
-  classical
-  set j : DCAG.Groupoids.PreRelation R U := prod.lift t s with hj
-  have hjt : j.target = t := by simp [hj, DCAG.Groupoids.PreRelation.target]
-  have hjs : j.source = s := by simp [hj, DCAG.Groupoids.PreRelation.source]
-  have _ : IsEquivalenceRelation j.target j.source := by rw [hjt, hjs]; infer_instance
-  obtain ⟨G, hGext, -⟩ := existsUnique_groupoidScheme_of_isEquivalenceRelation j
-  obtain ⟨ho, ha, hsrc, htgt⟩ := hGext
-  have hoL : G.objects.left = U.left := congrArg Over.left ho
-  have haL : G.arrows.left = R.left := congrArg Over.left ha
-  have hsrcG : G.source = eqToHom ha ≫ s ≫ eqToHom ho.symm := by
-    rw [← hjs, ← hsrc]; simp
-  have htgtG : G.target = eqToHom ha ≫ t ≫ eqToHom ho.symm := by
-    rw [← hjt, ← htgt]; simp
-  have hsrcL : G.source.left = eqToHom haL ≫ s.left ≫ eqToHom hoL.symm := by
-    rw [hsrcG]; simp [Over.eqToHom_left]
-  have htgtL : G.target.left = eqToHom haL ≫ t.left ≫ eqToHom hoL.symm := by
-    rw [htgtG]; simp [Over.eqToHom_left]
-  have _ : IsAffine G.objects.left := by rw [hoL]; infer_instance
-  have _ : IsAffine G.arrows.left := by rw [haL]; infer_instance
-  have hconj : ∀ (g : R ⟶ U) [DCAG.Morphisms.IsFiniteLocallyFree g.left],
-      DCAG.Morphisms.IsFiniteLocallyFree (eqToHom haL ≫ g.left ≫ eqToHom hoL.symm) :=
-    fun g _ ↦ MorphismProperty.RespectsIso.precomp
-      (@DCAG.Morphisms.IsFiniteLocallyFree.{u}) _ _
-      (MorphismProperty.RespectsIso.postcomp
-        (@DCAG.Morphisms.IsFiniteLocallyFree.{u}) _ _ inferInstance)
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree G.source.left := by
-    rw [hsrcL]
-    exact hconj s
-  have _ : DCAG.Morphisms.IsFiniteLocallyFree G.target.left := by
-    rw [htgtL]
-    exact hconj t
-  have _ : IsEquivalenceRelation G.target G.source := by
-    rw [hsrcG, htgtG]
-    exact isEquivalenceRelation_eqToHom_conj ha ho.symm t s
-  set π₀ : U ⟶ GroupoidScheme.invariantSpectrumOver G :=
-    eqToHom ho.symm ≫ GroupoidScheme.toInvariantSpectrumOver G with hπ₀
-  have hπL : π₀.left =
-      eqToHom hoL.symm ≫ (GroupoidScheme.toInvariantSpectrumOver G).left := by
-    rw [hπ₀]; simp [Over.eqToHom_left]
-  have hsize : (Spec (CommRingCat.of ↥(invariantRing G))).size ≤ U.left.size := by
-    rw [Scheme.size_Spec, Scheme.size_of_isAffine U.left]
-    refine max_le_max le_rfl ?_
-    calc Cardinal.mk ↥(CommRingCat.of ↥(invariantRing G))
-        ≤ Cardinal.mk ↥Γ(G.objects.left, ⊤) :=
-          Cardinal.mk_le_of_injective Subtype.val_injective
-      _ = Cardinal.mk ↥Γ(U.left, ⊤) :=
-          congrArg (fun X : Scheme.{u} => Cardinal.mk ↥Γ(X, ⊤)) hoL
-  have hflf : DCAG.Morphisms.IsFiniteLocallyFree π₀.left := by
-    rw [hπL]
-    exact MorphismProperty.RespectsIso.precomp
-      (@DCAG.Morphisms.IsFiniteLocallyFree.{u}) _ _
-      (GroupoidScheme.isFiniteLocallyFree_objectsToInvariantSpectrum G)
-  have _ : MorphismProperty.RespectsIso (@Surjective.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have hsurj0 : Surjective (GroupoidScheme.toInvariantSpectrumOver G).left := by
-    rw [GroupoidScheme.toInvariantSpectrumOver_left]
-    exact ⟨GroupoidScheme.surjective_objectsToInvariantSpectrum G⟩
-  have hsurjπ : Surjective π₀.left := by
-    rw [hπL]
-    exact MorphismProperty.RespectsIso.precomp (@Surjective.{u}) _ _ hsurj0
-  have hpb : IsPullback t s π₀ π₀ := by
-    refine (GroupoidScheme.isPullback_toInvariantSpectrumOver G).of_iso (eqToIso ha)
-      (eqToIso ho) (eqToIso ho) (Iso.refl _) ?_ ?_ ?_ ?_
-    · rw [htgtG]; simp
-    · rw [hsrcG]; simp
-    · rw [hπ₀]; simp
-    · rw [hπ₀]; simp
-  exact ⟨↥(invariantRing G), inferInstance,
-    (GroupoidScheme.invariantSpectrumBaseMap G).val, π₀, hsize, hflf, hsurjπ, hpb⟩
+  let j : DCAG.Groupoids.PreRelation R U := prod.lift t s
+  have ht : j.target = t := prod.lift_fst t s
+  have hs : j.source = s := prod.lift_snd t s
+  have : IsEquivalenceRelation j.target j.source := by rwa [ht, hs]
+  obtain ⟨G, ⟨ho, ha, hsG, htG⟩, -⟩ := existsUnique_groupoidScheme_of_isEquivalenceRelation j
+  rw [hs] at hsG
+  rw [ht] at htG
+  subst ho ha
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at hsG htG
+  subst hsG htG
+  exact exists_quotient_of_groupoidScheme G
 
 /-! ### Rings under a field along a faithfully flat finite morphism -/
 
-/-- A commutative ring whose spectrum receives a finite, flat and surjective morphism from the
-spectrum of a field `k` is itself a field, and `k` is a finite extension of it. The given
-morphism is then the one induced by that extension. -/
+/-- If `Spec k ⟶ Spec A` is finite, flat and surjective with `k` a field, then `A` is a field and
+`k` a finite extension of it. -/
 theorem exists_algebra_isField_of_isFinite_flat_surjective {A : Type u} [CommRing A]
     (k : Type u) [Field k] (ψ : Spec (CommRingCat.of k) ⟶ Spec (CommRingCat.of A))
     (hfin : _root_.AlgebraicGeometry.IsFinite ψ) (hflat : Flat ψ) (hsurj : Surjective ψ) :

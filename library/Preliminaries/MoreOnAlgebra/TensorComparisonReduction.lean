@@ -2,38 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorComparisonReduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.AlgebraActionTensorComparison
-public import Preliminaries.MoreOnAlgebra.TensorBaseChangeIdentification
+public import Mathlib.CategoryTheory.Monoidal.Mon
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.Categories.Adjunction.BaseChangeSquare
+public import Preliminaries.MoreOnAlgebra.Adjunction.BaseChangeSquareAction
 
 /-!
-# The tensor-comparison obligation has only to be checked at a K-flat complex
+# Naturality of the tensor comparison
 
-`Dualizing.TensorComparisonCompatibility` is the identity at an object `X` of `D(R)` to which
-`Preliminaries.MoreOnAlgebra.AlgebraActionTensorComparison` reduces the
-projection-formula compatibility of [stacks 0E2A]. Both of its sides are natural in `X`, so it
-transfers along isomorphisms of `D(R)`, and it holds at every object once it holds at the
-localizations of K-flat complexes of `R`-modules.
+The comparison of tensor endofunctors across a square of adjunctions is natural.
 
 ## Main results
 
 * `DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso_naturality`: the comparison of the two
   endofunctors across a square of adjunctions is natural.
-
-A second, independent reduction of the same variable is
-`Dualizing.tensorComparisonCompatibility_of_restrict_extend`: the obligation at `X` follows from
-the obligation at `(Ff X)|_R`, so it is enough to check it at the objects restricted from `D(A)`.
-That one is not a transfer along an isomorphism — the comparison `Lg` of the unit is only split
-monic — and the two compose, by
-`Dualizing.tensorComparisonCompatibility_of_kFlat_restrict_extend`.
-
-## Implementation notes
-
-No `@[stacks]` attribute is placed here: the obligation itself is still open, so nothing in this
-file covers a tag.
 
 ## References
 
@@ -44,8 +31,7 @@ file covers a tag.
 
 @[expose] public noncomputable section
 
-open CategoryTheory CategoryTheory.Functor DCAG.DerivedHom
-open CochainComplex.DerivedExtensionScalars
+open CategoryTheory CategoryTheory.Functor
 
 namespace DCAG.CategoryTheory.BaseChange
 
@@ -56,7 +42,7 @@ variable {A : Type u₁} {B : Type u₂} {A' : Type u₃} {B' : Type u₄}
   {Lf : A ⥤ B} {Rf : B ⥤ A} {Lf' : A' ⥤ B'} {Rf' : B' ⥤ A'}
   {Lg : A ⥤ A'} {Lg' : B ⥤ B'}
 
-/-- **The comparison of the two endofunctors across the square is natural.** For any four
+/-- The comparison of the two endofunctors across the square is natural. For any four
 isomorphisms `pf`, `pf'`, `γ`, `Θ` (no mate condition is assumed),
 `DCAG.CategoryTheory.BaseChange.tensorComparisonOfIso pf pf' γ Θ` is natural in the object it
 is read at. -/
@@ -80,5 +66,3 @@ theorem tensorComparisonOfIso_naturality {Tens : A ⥤ A} {Tens' : A' ⥤ A'}
   rw [reassoc_of% h2, h34]
 
 end DCAG.CategoryTheory.BaseChange
-
-end

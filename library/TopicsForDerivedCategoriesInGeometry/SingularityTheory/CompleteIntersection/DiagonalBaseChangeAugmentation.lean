@@ -62,9 +62,25 @@ def barAugmentationComplex :
   (diagonalBarResolution k P.Ring).mapAugmentation (extendScalars.{u, u, u} (extensionTensorMap P))
     (extendScalarsDiagonalModuleHom P)
 
+/-- In degree zero, `barAugmentationComplex` is the extension of scalars of the augmentation of the
+bar resolution of `A`, followed by the morphism to `R`. -/
+lemma barAugmentationComplex_f_zero : (barAugmentationComplex P).f 0 =
+    (extendScalars.{u, u, u} (extensionTensorMap P)).map
+        (((diagonalBarResolution k P.Ring).cochainComplexXIso 0 0).hom ≫
+          (diagonalBarResolution k P.Ring).π.f 0) ≫
+      extendScalarsDiagonalModuleHom P ≫
+        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 (diagonalModule k R)).inv :=
+  (diagonalBarResolution k P.Ring).mapAugmentation_f_zero _ _
+
 /-- The augmentation $\mathcal T_{R/A} \to R$ in `D(R ⊗[k] R)`. -/
 def diagonalBaseChangeAugmentation : diagonalBaseChange P ⟶ diagonal k R :=
   (diagonalBaseChangeIsoBarComplex P).hom ≫ Q.map (barAugmentationComplex P)
+
+/-- The augmentation $\mathcal T_{R/A} \to R$ is the augmentation of the bar complex computing
+$\mathcal T_{R/A}$. -/
+lemma diagonalBaseChangeAugmentation_eq : diagonalBaseChangeAugmentation P =
+    (diagonalBaseChangeIsoBarComplex P).hom ≫ Q.map (barAugmentationComplex P) :=
+  rfl
 
 /-- The diagram chase in the proof of `homologyFunctor_map_diagonalBaseChangeAugmentation`. -/
 private lemma homology_augmentation_diagram {𝒟 : Type*} [Category* 𝒟] {A B B' C C' D E G T : 𝒟}
@@ -98,7 +114,7 @@ lemma hypersurfaceTriangle_mor₂ :
   have h : (homologyFunctor _ 0).map m ≫
       (singleFunctorCompHomologyFunctorIso _ 0).hom.app (diagonalModule k R) =
         (diagonalBaseChangeHomologyZeroIso P).hom :=
-    homologyFunctor_map_twoStepTriangle_mor₂ _ _ _
+    homologyFunctor_map_hypersurfaceTriangle_mor₂ P ν
   let a : diagonalBaseChange P ⟶ (singleFunctor _ 0).obj (diagonalModule k R) :=
     diagonalBaseChangeAugmentation P
   have e : m = a := hom_ext_of_homologyFunctor_map 0 ((cancel_mono _).1

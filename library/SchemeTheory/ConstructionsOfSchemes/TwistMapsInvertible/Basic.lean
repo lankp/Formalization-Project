@@ -2,101 +2,33 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/TwistMapsInvertible/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs, and revised to its conventions.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
 public import SchemeTheory.ConstructionsOfSchemes.TwistMapsInvertible.Absolute
 
 /-!
-# Tag 01O4: the twists on a relative `Proj` are invertible
+# The twists on a relative `Proj` are invertible
 
-Let `S` be a scheme and `A` a commutative, nonnegatively graded, quasi-coherent graded
-`𝒪_S`-algebra — Situation 01NN, in the sheaf-level form
-`DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` — and suppose that over every
-affine open `U` of `S` the graded section ring `Γ(U, A)` is generated in degree one over its
-degree-zero part. Tag 01O4 asserts that every integral twist `𝒪(n)` on the relative homogeneous
-spectrum of `A` is an invertible sheaf of modules.
-
-This file proves that, for an arbitrary family of chart identifications — Tag 01NR's
-`DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData` — and hence in particular for any
-`DCAG.AlgebraicGeometry.RelativeProjTwists.TwistData`, which carries one.
+Let `S` be a scheme and `A` a quasi-coherent, commutative graded `𝒪_S`-algebra in nonnegative
+degrees. If over every affine open `U` of `S` the graded ring `Γ(U, A)` is generated in degree one
+over its part of degree zero, then every twist `𝒪(n)` on the relative homogeneous spectrum of `A` is
+invertible ([Stacks, Tag 01O4]).
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.isInvertibleModule_piece`: **every homogeneous
-  piece of a graded algebra on the relative `Proj` carrying chart identifications is an invertible
-  `𝒪`-module**, in the `DCAG.Ample.IsInvertibleModule` spelling.
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible`: **Tag 01O4**, at the
-  spelling of the tag's statement: the invertibility class
-  `AlgebraicGeometry.SheafOfModules.IsInvertible` applied to the structure presheaf of the relative
-  `Proj` and the sheaf condition `ringCatSheaf.2`.
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.relativeProjTwists_isInvertible`: the same with
-  the generation hypothesis as a `Fact` instance, which is how the tag's statement carries it.
-  **This is the declaration the tag is attached to.**
-* `DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_stacksIsInvertible`: the same conclusion
-  for `DCAG.SheafOfModules.IsInvertible`, the repository's *other* class carrying the Tag 01CS
-  label, so that a consumer holding either class is served.
-
-## The route
-
-Invertibility is local, and the relative `Proj` is covered by its charts, on which the twists are
-the absolute twists. So the proof is three existing inputs and no new mathematics.
-
-* The charts cover: `DCAG.AlgebraicGeometry.RelativeProjTwistGlue.iSup_toBase_preimage_eq_top`
-  covers the relative `Proj` by the inverse images of the affine opens of the base, and
-  `DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData.chart_range` identifies each of those with
-  the image of a chart. So a point of the relative `Proj` is the image of a point of
-  `Proj Γ(U, A)` for some affine `U`.
-* On the chart the twists are trivial near every point:
-  `exists_mem_restrict_isoUnit_twistingSheaf_of_adjoin` of `Absolute.lean`,
-  which is the degree-one case of Tag 01MW's ratio trivialization.
-* `DCAG.AlgebraicGeometry.RelativeProjTwists.ChartData.chartIso` transports that trivialization
-  to the glued piece, and
-  `isInvertibleModule_of_forall_exists_isoUnit_openImmersion` of `Local.lean`
-  assembles the pointwise trivializations into invertibility. The trivializing neighbourhood of a
-  point arrives as the image of the open immersion `V.ι ≫ chart U hU` from a standard open `V` of
-  `Proj Γ(U, A)`, which is exactly the shape that lemma takes.
-
-## What is used from the hypothesis, and what is not
-
-Only `ChartData` is used: the open-immersion property of the charts, the identification of their
-images with the inverse images of the affine opens, and the degreewise identification of the
-restricted pieces with the absolute twists. Neither the multiplication nor the unit of the graded
-algebra enters, nor quasi-coherence, nor the homogeneous-section map `ψ` and its chart formula, nor
-either uniqueness assertion. That is why the result is stated for a `ChartData` first: it is
-strictly more general than the `TwistData` form of the tag's statement, and that form is a
-projection of it.
-
-## Substitutions against the source statement, and why they are forced
-
-Tag 01NR's `relativeProjTwists s` is the canonical twist datum, and
-`DCAG.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra` builds a `TwistData` from a
-quasi-coherent graded algebra with no further hypothesis, so the type is inhabited for every
-situation this file speaks about. The statements below quantify over an arbitrary `TwistData`,
-which is the form Tag 01NR's own assertions `TwistData.chartIso_mul` and `TwistData.chartIso_one`
-are proved in, and which therefore *implies* the conclusion for each particular datum. The
-other substitutions are the standing library renamings: Tag 01NN's
-`RelativeProjSituation` for `SheafGradedAlgebra`, `s.sectionRingGrading U` for `A.grading U`,
-`s.sectionRing U` for `A.sectionRing U`, Tag 01NQ's `relativeProj s` for
-`DCAG.AlgebraicGeometry.RelativeProj.relativeProj A`, and Tag 01CS's `IsInvertible` for
-`AlgebraicGeometry.SheafOfModules.IsInvertible`, which is the library class whose definition
-matches Tag 01CS field for field.
-
-## Implementation notes
-
-The chart's open-immersion instance is taken from `ChartData.chart_isOpenImmersion` into the local
-context, the same way the fields of `ChartData` take it, so that `ChartData.chartIso` is applied at
-the instance its own type was elaborated with. The global instance
-`DCAG.AlgebraicGeometry.RelativeProjTwistGlue.isOpenImmersion_chart` proves the same `Prop` and
-would do as well.
-
-`AlgebraicGeometry.Scheme.Modules.restrict` has the module before the morphism, with the target
-scheme implicit, so applying it to an absolute twist — whose type is stated over the composite of
-the structure sheaf with the forgetful functor rather than over `Scheme.ringCatSheaf` — leaves the
-scheme as a metavariable that unification cannot solve. `Absolute.lean` names it explicitly for
-that reason.
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.isInvertibleModule_piece`: Let the graded section ring
+  of `A` over every affine open of the base be generated in degree one over its part of degree zero.
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.twistData_isInvertible`: The twists on the relative
+  homogeneous spectrum of a quasi-coherent graded algebra that is generated in degree one over its
+  part of degree zero are invertible sheaves of modules ([Stacks, Tag 01O4]).
+* `DCAG.AlgebraicGeometry.TwistMapsInvertible.relativeProjTwists_isInvertible`: Every twist on the
+  relative homogeneous spectrum of a quasi-coherent graded algebra is invertible if the algebra is
+  generated in degree one over its part of degree zero ([Stacks, Tag 01O4]).
 
 ## References
 
@@ -125,13 +57,9 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
-/-- **Tag 01O4.** Every homogeneous piece of a graded algebra on the relative homogeneous spectrum
-of `A` which carries Tag 01NR's chart identifications is an invertible `𝒪`-module, as soon as the
-graded section ring of `A` over every affine open of the base is generated in degree one over its
-degree-zero part.
-
-Invertibility is local; the charts cover the relative `Proj`; on a chart the piece is the absolute
-twist, which degree-one generation trivializes near every point. -/
+/-- Let the graded section ring of `A` over every affine open of the base be generated in degree one
+over its part of degree zero. Every homogeneous part of a graded algebra on the relative homogeneous
+spectrum of `A` with the chart identifications of [Stacks, Tag 01NR] is an invertible module. -/
 theorem isInvertibleModule_piece
     {algebra : RelativeProjTwists.SchemeGradedAlgebra (relativeProj A).scheme}
     (D : RelativeProjTwists.ChartData A algebra)
@@ -139,7 +67,7 @@ theorem isInvertibleModule_piece
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
     (n : ℤ) :
     DCAG.Ample.IsInvertibleModule (relativeProj A).scheme (algebra.piece n) := by
-  refine isInvertibleModule_of_forall_exists_isoUnit_openImmersion (algebra.piece n) fun x => ?_
+  refine isInvertibleModule_of_forall_exists_isoUnit_openImmersion (algebra.piece n) fun x ↦ ?_
   obtain ⟨U, hxU⟩ := TopologicalSpace.Opens.mem_iSup.mp
     ((RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)).ge
       (TopologicalSpace.Opens.mem_top x))
@@ -156,70 +84,26 @@ theorem isInvertibleModule_piece
       (algebra.piece n) ≪≫
     (Scheme.Modules.restrictFunctor V.ι).mapIso (D.chartIso U.1 U.2 n) ≪≫ eV
 
-/-- **Tag 01O4**, at the spelling of the tag's statement: the invertibility class of Tag 01CS
-applied to the structure presheaf of the relative homogeneous spectrum and the sheaf condition of
-its `ringCatSheaf`, for the homogeneous pieces of the twist data of Tag 01NR, with the generation
-hypothesis as an ordinary argument. -/
+/-- The twists on the relative homogeneous spectrum of a quasi-coherent graded algebra that is
+generated in degree one over its part of degree zero are invertible sheaves of modules ([Stacks, Tag
+01O4]). -/
 theorem twistData_isInvertible (D : RelativeProjTwists.TwistData A)
-    (hgen : ∀ U : S.Opens, IsAffineOpen U →
-      Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
-    (n : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
-  isInvertibleModule_piece D.chartData hgen n
-
-/-- **Tag 01O4.** Every integral twist on the relative homogeneous spectrum of a quasi-coherent
-graded algebra is invertible when the algebra is generated in degree one over its degree-zero
-part.
-
-The generation hypothesis is a `Fact`, so that invertibility of the twists is available to
-instance search, exactly as the tag's statement carries it. -/
--- Beyond what this declaration proves, recorded here rather than in the attribute:
---   Also carried here: an arbitrary RelativeProjTwists.TwistData A rather than the canonical one;
---   at the canonical datum of Tag 01NR the same conclusion is
---   twistDataOfGradedAlgebra_isInvertible, which carries the tag too.
---   Outside the scope of this declaration, but proved elsewhere in this library: the tag's MAIN
---   clause, that X = Proj_S(A) REPRESENTS the functor F_1 of pairs (L, psi) with f^*A_1 -> L
---   surjective, up to strict equivalence. Its carriers are
---   ProjRepresentsF1.pairClassifyingHom_bijective (ProjRepresentsF1/PairFromQuadruple.lean:604),
---   the bijectivity of the classifying map from strict isomorphism classes to morphisms T ->
---   Proj_S(A) over S, and ProjRepresentsF1.f1Bundle
---   (ProjRepresentsF1/TensorPowerBridgeProof.lean:438), which builds the whole
---   ProjRepresentsF1.F1Bundle -- the universal pair, the representing bijections, their
---   normalisation at the identity, the pullback of classes and its naturality -- from the
---   degree-one generation alone. All three of the tag's assertions are stated together in
---   TwistMapsInvertible.f1Bundle_and_twists
---   (TwistMapsInvertible/RepresentsAndTwists.lean). What is still unassembled is the larger
---   structure ProjRepresentsF1.F1Representation (ProjRepresentsF1/Representation.lean), which
---   adds to the bundle the field universal_isCanonical identifying the universal pair with the
---   canonical twist pair of a twist datum; that pinning against Tag 01NR's twists is not one of
---   the tag's assertions. The absolute universal property
---   ProjDegreeOneRepresents.existsUnique_classifies (Tag 01NA) is the input the representation
---   descends from.
-instance relativeProjTwists_isInvertible (D : RelativeProjTwists.TwistData A)
-    [hgen : Fact (∀ U : S.Opens, IsAffineOpen U →
-      Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)]
-    (n : ℤ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
-  twistData_isInvertible D hgen.out n
-
-/-- **Tag 01O4 for the repository's other class realising Tag 01CS.** The repository carries two
-distinct classes with Tag 01CS's definition of invertibility and the same Tag 01CS label
-— `AlgebraicGeometry.SheafOfModules.IsInvertible`, which the ampleness theory and the absolute
-twist results use, and `DCAG.SheafOfModules.IsInvertible`, which Tags 0B8K and 0B8L are stated
-for. They are not definitionally equal, so this records the conclusion for the second one as well,
-through `DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible`. -/
-theorem twistData_stacksIsInvertible (D : RelativeProjTwists.TwistData A)
     (hgen : ∀ U : S.Opens, IsAffineOpen U →
       Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)
     (n : ℤ) :
     DCAG.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
       (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
-  (DCAG.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    (relativeProj A).scheme.presheaf (relativeProj A).scheme.ringCatSheaf.2
-    (D.algebra.piece n)).mpr (twistData_isInvertible D hgen n)
+  isInvertibleModule_piece D.chartData hgen n
+
+/-- Every twist on the relative homogeneous spectrum of a quasi-coherent graded algebra is
+invertible if the algebra is generated in degree one over its part of degree zero ([Stacks, Tag
+01O4]). -/
+instance relativeProjTwists_isInvertible (D : RelativeProjTwists.TwistData A)
+    [hgen : Fact (∀ U : S.Opens, IsAffineOpen U →
+      Algebra.adjoin (A.grading U 0) ((A.grading U 1 : Set (A.sectionRing U))) = ⊤)]
+    (n : ℤ) :
+    DCAG.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
+      (relativeProj A).scheme.ringCatSheaf.2 (D.algebra.piece n) :=
+  twistData_isInvertible D hgen.out n
 
 end DCAG.AlgebraicGeometry.TwistMapsInvertible
-
-end

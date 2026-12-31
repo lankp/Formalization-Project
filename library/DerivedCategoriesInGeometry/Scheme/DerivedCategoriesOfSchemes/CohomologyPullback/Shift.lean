@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyPullback.Defs
 public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionCommShift

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.DerivedCategories.DerivedCategory.SerreNatTransDevissage
 public import Mathlib.CategoryTheory.Endomorphism
 public import Preliminaries.DerivedCategories.AcyclicCohomology
 

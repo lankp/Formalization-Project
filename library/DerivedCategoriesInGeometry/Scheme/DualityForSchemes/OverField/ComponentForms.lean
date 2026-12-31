@@ -15,7 +15,7 @@ public import SchemeTheory.Varieties.RegularForms
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingSheafForms
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.OverField.DualizingSheafTrace
 import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ConductorCriterion
-import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.QuotientExtConcentration
+import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DualizingComplexIso
 import SchemeTheory.Varieties.FiniteMorphismDimension
 import SchemeTheory.Varieties.SmoothLocusOfNormal
 
@@ -61,7 +61,7 @@ theorem isQuasicoherent_dualizingSheaf : (dualizingSheaf f).IsQuasicoherent := b
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian f
   have : (dualizingSheaf f).IsCoherent :=
     isCoherent_homology_of_isDualizingComplex (isDualizingComplex_dualizingComplex f) _
-  exact isQuasicoherent_of_isCoherent _
+  exact SheafOfModules.isQuasicoherent_of_isCoherent _
 
 include f in
 /-- Let `Z` be proper over a field, Cohen--Macaulay and equidimensional.  At a point `z` with local
@@ -76,8 +76,8 @@ theorem isDualizingComplex_stalk_dualizingSheaf (hZ : AlgebraicGeometry.IsCohenM
         (ModuleCat.of _ ((dualizingSheaf f).presheaf.stalk z))) := by
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian f
   have h := (isNormalizedDualizingComplex_stalk_dualizingSheaf_shift f hZ he z hn).1
-  exact (Dualizing.isDualizingComplex_iff_of_iso
-    (((DerivedCategory.singleFunctors _).shiftIso (n : ℤ) (-n) 0 (by lia)).app _)).1 h
+  exact Dualizing.IsDualizingComplex.of_iso h
+    (((DerivedCategory.singleFunctors _).shiftIso (n : ℤ) (-n) 0 (by lia)).app _)
 
 variable {S' : Scheme.{u}} [IsIntegral S'] (π : S' ⟶ Z) [IsFinite π]
 

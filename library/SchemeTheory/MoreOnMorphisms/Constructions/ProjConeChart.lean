@@ -2,46 +2,23 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Constructions/ProjConeChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.Affine
 public import SchemeTheory.ConstructionsOfSchemes.Morphism.Nested
+public import SchemeTheory.ConstructionsOfSchemes.ProjBundleSurjection.Chart
 public import SchemeTheory.ConstructionsOfSchemes.ProjPolynomialSections.GradedIso
-public import SchemeTheory.ConstructionsOfSchemes.RelativeProjChain.EventualSurjective
-public import SchemeTheory.Divisors.RelativeProj
 
 /-!
-# The cone projection on an affine chart
-
-Let `A` and `B` be nonnegatively graded rings, `c : ConeData 𝒜 ℬ` cone data, and let
-`π : L = Proj B ⟶ P = Proj A` be the cone projection, the morphism induced by the graded ring
-homomorphism `ψ : A → B`. For `f` homogeneous of positive degree the standard open `D₊(ψ f)` is
-the inverse image of `D₊(f)`, and both are affine: `D₊(f) = Spec A_{(f)}` and
-`D₊(ψ f) = Spec B_{(ψ f)}` for the degree-zero localizations. This file shows that on those
-charts `π` is `Spec` of the map `A_{(f)} ⟶ B_{(ψ f)}` of degree-zero localizations.
-
-This is the analogue, for the cone projection, of Mathlib's
-`AlgebraicGeometry.Proj.awayι_comp_map`, which does not apply here because `ψ` need not carry
-the irrelevant ideal of `A` onto one generating that of `B` — only its radical, as the
-implementation notes of `StacksFrontier/AlgebraicGeometry/Constructions/ProjAndSpec.lean` explain.
+# Sections on the standard charts of a homogeneous spectrum
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.ProjAndSpec.awayι_comp_pi`: **on the affine chart
-  `Spec B_{(ψ f)}` of `L` the cone projection is `Spec` of
-  `HomogeneousLocalization.Away.map ψ f`.**
-* `DCAG.AlgebraicGeometry.ProjChartSections.awayToSection_comp_awayι_appLE`: the same
-  bookkeeping for the chart of `Proj A` itself, which the previous statement is proved from:
-  reading the sections of `𝒪_P` over `D₊(f)` on the chart `Spec A_{(f)}` inverts
+* `DCAG.AlgebraicGeometry.ProjChartSections.awayToSection_comp_awayι_appLE`: on the chart `Spec
+  A_{(f)}`, the sections of `𝒪_{Proj A}` on `D₊(f)` are given by the inverse of
   `AlgebraicGeometry.Proj.awayToSection`.
-
-## Implementation notes
-
-`appLE_congr_hom` transports `appLE` along an equality of morphisms: the equality cannot be
-rewritten inside `appLE` directly, because the inequality of opens that `appLE` carries mentions
-the morphism.
 
 ## References
 
@@ -61,21 +38,19 @@ namespace DCAG.AlgebraicGeometry.ProjChartSections
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {d : ℕ} {f : A}
 
-/-- The chart `Spec A_{(f)} ⟶ Proj A` has the standard open `D₊(f)` for inverse image of
-`D₊(f)`: it is an isomorphism onto that open. -/
+/-- The inverse image of `D₊(f)` in the chart `Spec A_{(f)}` is the whole chart. -/
 theorem awayι_preimage_basicOpen_self (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     Proj.awayι 𝒜 f hf hd ⁻¹ᵁ Proj.basicOpen 𝒜 f = ⊤ := by
   rw [Proj.awayι, Scheme.Hom.comp_preimage, Scheme.Opens.ι_preimage_self,
     Scheme.Hom.preimage_top]
 
-/-- Restriction along the inclusion of an open, read as a map of sections over that open, is the
-canonical identification of the sections of the open subscheme over `⊤`. -/
+/-- The restriction of sections to an open `U` is the identification of `Γ(X, U)` with the global
+sections of `U`. -/
 theorem ι_appLE_top {X : Scheme.{u}} (U : X.Opens) :
-    U.ι.appLE U ⊤ (by simp) = U.topIso.inv := by
-  rw [Scheme.Opens.ι_appLE, Scheme.Opens.topIso_inv]
-  rfl
+    U.ι.appLE U ⊤ (by simp) = U.topIso.inv :=
+  (Scheme.Opens.ι_appLE ..).trans (Scheme.Opens.topIso_inv ..).symm
 
-/-- Over the top open of both schemes, `appLE` is the map on global sections. -/
+/-- For the top opens, `appLE` is the map on global sections. -/
 theorem appLE_top_top {X Y : Scheme.{u}} (g : X ⟶ Y) (e : (⊤ : X.Opens) ≤ g ⁻¹ᵁ ⊤) :
     g.appLE ⊤ ⊤ e = g.appTop := by
   have h : X.presheaf.map (homOfLE e).op = CategoryStruct.id Γ(X, ⊤) := by
@@ -84,8 +59,8 @@ theorem appLE_top_top {X Y : Scheme.{u}} (g : X ⟶ Y) (e : (⊤ : X.Opens) ≤ 
   rw [Scheme.Hom.appLE, h]
   exact Category.comp_id _
 
-/-- On the chart `Spec A_{(f)}` the sections of `𝒪_P` over `D₊(f)` are read by the inverse of
-the identification `AlgebraicGeometry.Proj.awayToSection` of `A_{(f)}` with those sections. -/
+/-- On the chart `Spec A_{(f)}`, the sections of `𝒪_{Proj A}` on `D₊(f)` are given by the inverse of
+`AlgebraicGeometry.Proj.awayToSection`. -/
 theorem awayToSection_comp_awayι_appLE (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     Proj.awayToSection 𝒜 f ≫ (Proj.awayι 𝒜 f hf hd).appLE (Proj.basicOpen 𝒜 f) ⊤
         (awayι_preimage_basicOpen_self 𝒜 hf hd).ge =
@@ -113,5 +88,3 @@ theorem awayToSection_comp_awayι_appLE (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     Category.assoc, hcancel, Category.comp_id]
 
 end DCAG.AlgebraicGeometry.ProjChartSections
-
-end

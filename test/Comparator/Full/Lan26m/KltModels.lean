@@ -58,7 +58,7 @@ import SchemeTheory.PropertiesOfSchemes.AmplePullback.Affine
 import SchemeTheory.Divisors.ReesAlgebra.BlowUp
 import SchemeTheory.Divisors.EffectiveCartierAffineLocal
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.Compactification.ShriekComposition
-import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.AlgebraicGeometry.Duality.DualizingComplexUniqueness
+import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.DualizingComplexHomInvertible
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.DerivedStalkModel
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.FiniteTwistedInverseImage
 import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.UpperShriekDualizingComplexOfCharts
@@ -74,7 +74,7 @@ import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.Spaces.BlowupPropernessAnd
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionStructureSheafCoherent
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedSubspaceIdealOrderIso
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentDevissageFiltration
-import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportTriangulated
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedModules
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Dimension
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.FormalFunctionsGeometricStalk
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Proper
@@ -85,7 +85,7 @@ import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerived
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackTopDegree
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedSingleCounit
 import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRepresentableBaseChange
-import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhoodImmersion
+import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.InfinitesimalNeighbourhood
 import SchemeTheory.Varieties.NumericalIntersection
 import Preliminaries.DerivedCategories.Quotient
 import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalars
@@ -174,7 +174,7 @@ variable {V X : Scheme.{u}}
 /-- **Remark 10.6**, by
 `AlgebraicGeometry.isRelativelyAmple_iff_isAmple_of_isAffine`. -/
 theorem rem_klt_models_divisors_relative_ampleness [IsAffine X] (h : V ⟶ X) (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     DCAG.RelativeAmple.IsRelativelyAmple h L ↔ Scheme.Modules.IsAmple V L :=
   isRelativelyAmple_iff_isAmple_of_isAffine h L
 
@@ -183,7 +183,7 @@ theorem rem_klt_models_divisors_relative_ampleness [IsAffine X] (h : V ⟶ X) (L
 theorem rem_klt_models_divisors_independence [IsNormal V] [IsLocallyNoetherian V]
     {D : AlgebraicCycle V ℚ} {E : AlgebraicCycle V ℤ}
     {r : ℕ} (hr : 0 < r) (hE : E.toRat = r • D) (hl : E.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 (divisorSheaf E)] :
     IsRatAmple D ↔ Scheme.Modules.IsAmple V (divisorSheaf E) :=
   isRatAmple_iff_isAmple_divisorSheaf hr hE hl
 
@@ -192,7 +192,7 @@ theorem rem_klt_models_divisors_independence [IsNormal V] [IsLocallyNoetherian V
 theorem rem_klt_models_divisors_intersection_numbers (h : V ⟶ X) [IsProper h] {w : X}
     {C : Scheme.{u}} (i : C ⟶ h.fiber w) [IsClosedImmersion i] (hC : topologicalKrullDim C ≤ 1)
     (L : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
+    [DCAG.SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 L] :
     invertibleCurveDegree (X.residueField w) (i ≫ h.fiberToSpecResidueField w) hC
         ((Scheme.Modules.pullback (i ≫ h.fiberι w)).obj L) =
       intersectionNumber (X.residueField w) (h.fiberToSpecResidueField w) i 1 hC

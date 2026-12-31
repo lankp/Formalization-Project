@@ -2,28 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Henselian/StrictHenselization/AtPrime.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Ring.Under.Basic
-public import Mathlib.FieldTheory.IsSepClosed
 public import Preliminaries.CommutativeAlgebra.Etale.IndEtaleUniverse
-public import Preliminaries.CommutativeAlgebra.HenselizationUniverse.Basic
-public import Preliminaries.MoreOnAlgebra.EtaleCohomology.HenselianRings.HenselizationTower
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Defs
 
 /-!
 # The strict henselization of a ring at a prime
 
-For a commutative ring `C` and a prime `p ⊆ C`, the *strict henselization of `C` at `p`* is a
-strict henselization `C^sh_p` of the local ring `C_p`, regarded as a `C`-algebra through
-`C → C_p → C^sh_p`. As a `C`-algebra it is a filtered colimit of étale `C`-algebras.
+A strict henselization of `C_p` is, as a `C`-algebra, a filtered colimit of étale `C`-algebras.
 
 ## Main results
 
-* `DCAG.flat_of_indEtale`: an ind-étale algebra is flat, with the base and the algebra in
-  independent universes.
+* `DCAG.flat_of_indEtale`: an ind-étale algebra is flat.
 
 ## References
 
@@ -53,5 +47,3 @@ theorem flat_of_indEtale {A : Type u} {B : Type v} [CommRing A] [CommRing B] [Al
   Module.Flat.of_linearEquiv (ULift.algEquiv : ULift.{u} B ≃ₐ[A] B).symm.toLinearEquiv
 
 end DCAG
-
-end

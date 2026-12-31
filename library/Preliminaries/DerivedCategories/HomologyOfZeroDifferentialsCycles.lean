@@ -2,27 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomologyOfZeroDifferentialsCycles.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
 public import Preliminaries.DerivedCategories.HomologyOfZeroDifferentials
 
 /-!
-# The homology of a complex with vanishing differentials, on classes
-
-Let `K` be a complex in which the two differentials around the degree `j` vanish, so that the
-homology in degree `j` is identified with the term `K.X j` by
-`DCAG.HomologicalComplex.homologyIsoX`. This identification carries the class of a cycle to
-that cycle, read inside the complex:
-
-`homologyπ ≫ (homologyIsoX …).hom = iCycles`.
+# The homology of a complex with zero differentials and its cycles
 
 ## Main results
 
-* `DCAG.HomologicalComplex.homologyπ_comp_homologyIsoX_hom`: the statement above.
-* `DCAG.CochainComplex.homologyπ_comp_intHomologyIsoX_hom`: the same for a `ℤ`-indexed cochain
-  complex all of whose differentials vanish.
+* `DCAG.HomologicalComplex.homologyπ_comp_homologyIsoX_hom`: if the two differentials at degree `j`
+  are zero, then the isomorphism of `H_j(K)` with `K_j` maps the class of a cycle to the cycle.
+* `DCAG.CochainComplex.homologyπ_comp_intHomologyIsoX_hom`: the case of a cochain complex indexed by
+  `ℤ` with zero differentials.
 -/
 
 @[expose] public noncomputable section
@@ -35,10 +29,8 @@ namespace DCAG.HomologicalComplex
 
 variable {ι : Type*} {C : Type u} [Category.{v} C] [HasZeroMorphisms C] {c : ComplexShape ι}
 
-/-- The identification of the homology of a complex with vanishing differentials with its term
-carries the class of a cycle to that cycle: precomposed with the projection onto homology, the
-isomorphism `DCAG.HomologicalComplex.homologyIsoX` is the inclusion of the cycles into the
-complex. -/
+/-- If the two differentials at degree `j` are zero, then the isomorphism of `H_j(K)` with `K_j`
+maps the class of a cycle to the cycle. -/
 @[reassoc]
 theorem homologyπ_comp_homologyIsoX_hom (K : _root_.HomologicalComplex C c) (i j k : ι)
     (hi : c.prev j = i) (hk : c.next j = k) (h₁ : K.d i j = 0) (h₂ : K.d j k = 0)
@@ -61,9 +53,8 @@ namespace DCAG.CochainComplex
 
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 
-/-- For a `ℤ`-indexed cochain complex all of whose differentials vanish, the identification
-`DCAG.CochainComplex.intHomologyIsoX` of its homology with its term carries the class of a cycle
-to that cycle. -/
+/-- If all differentials of `K` are zero, then the isomorphism of `H^n(K)` with `K^n` maps the class
+of a cycle to the cycle. -/
 @[reassoc]
 theorem homologyπ_comp_intHomologyIsoX_hom (K : _root_.CochainComplex C ℤ)
     (hd : ∀ n : ℤ, K.d n (n + 1) = 0) (n : ℤ) [K.HasHomology n] :

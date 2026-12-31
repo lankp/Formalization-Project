@@ -2,66 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationGeneration/Geometry.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.Basic
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisComparison
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.Affine
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryBiprod
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryChartCover
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryCover
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryLocal
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryAffine
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FinitePresentationGeneration.GeometryChartCover
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedTfae
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiSeparatedTfae
-public import SchemeTheory.PropertiesOfSchemes.FiniteColimits.Basic
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleModulePullbackQuasicoherence
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleIsoCongr
+public import Preliminaries.Categories.FilteredCardIndex.Basic
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleTypesUnderEquivalence
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtalePostcompSlice
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
+public import Preliminaries.ModulesOnSites.Spaces.FiniteLocallyFreeSiteComparison
+public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
+public import SchemeTheory.PropertiesOfSchemes.FiniteColimits.Basic
 
 /-!
-# Geometric inputs for the dévissage of Stacks 07V9 along elementary distinguished squares
+# Modules of finite presentation and elementary distinguished squares
 
-Let `W` be an algebraic space with an elementary distinguished square `(U ⊆ W, f : V ⟶ W)`
-(Stacks 08GM).  This file collects the geometric and module-theoretic inputs which the dévissage
-of Stacks 07V9 (modules of finite presentation generate the quasi-coherent ones) needs along
-such a square.
+Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square of algebraic spaces.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFinitePresentation_biprod`: a binary biproduct of modules of finite
-  presentation is of finite presentation (the site statement
-  `DCAG.SheafOfModules.isFinitePresentation_biprod`: presentations over a common refinement of
-  the two covering families, and the biproduct of presentations).
 * `AlgebraicGeometry.Space.isFinitePresentation_etaleModulePullback`: étale restriction preserves
-  finite presentation (Stacks 03DO (7) for the pullback of Stacks 03LU, identified with étale
-  restriction by Stacks 03LW).
-* `AlgebraicGeometry.Space.exists_smallEtalePostcomp_iso` and
-  `AlgebraicGeometry.Space.functorPushforward_smallEtalePostcomp_mem`: a chart mapping to a
-  postcomposed chart is postcomposed (the slice comparison of Stacks 04M0), and postcomposition
-  is cover preserving.
-* `AlgebraicGeometry.Space.edsSieve_mem`: the charts factoring through `U` or through `V` cover;
-  a point of `W` outside `U` lies on the reduced closed complement, over which `f` is an
-  isomorphism, so it is in the image of `f`, and the pointwise covering criterion applies.
-* `AlgebraicGeometry.Space.isFinitePresentation_of_eds`: finite presentation is local for the
-  covering `{U, V}`: the covering families of the two restrictions are postcomposed into `W`,
-  they cover by `edsSieve_mem`, and finite presentation on a slice transports along the slice
-  comparison (Stacks 03DM for 03DL (7)).
-* `AlgebraicGeometry.Space.isOpenImmersion_edsSnd`,
-  `AlgebraicGeometry.Space.isQuasiCompactSpace_edsInter` and
-  `AlgebraicGeometry.Space.nonempty_finiteAffineChartCover_edsInter`: the intersection
-  `U ×_W V` is an open subspace of `V`, quasi-compact by Stacks 073B, and, when `V` is affine,
-  representable by a quasi-compact open subscheme of an affine scheme, so finitely many affine
-  opens with affine pairwise intersections give a finite affine chart cover.
-* `AlgebraicGeometry.Space.generatedByGlobalSections_of_isAffineSpace` and
-  `AlgebraicGeometry.Space.isLocallyFpGenerated_of_isAffineSpace`: on an affine algebraic space a
-  section of a quasi-coherent module over an affine chart is a combination of restrictions of
-  global sections (Descent 03DX (2) at the terminal chart), hence locally the image of a finite
-  free module.
+  finite presentation.
+* `AlgebraicGeometry.Space.edsSieve_mem`: `U` and `V` cover `W`.
+* `AlgebraicGeometry.Space.isFinitePresentation_of_eds`: a module on `W` is of finite presentation
+  if its restrictions to `U` and `V` are.
+* `AlgebraicGeometry.Space.nonempty_finiteAffineChartCover_edsInter`: `U ×_W V` has a finite
+  covering by affine charts with affine overlaps, if `V` is affine.
+* `AlgebraicGeometry.Space.isLocallyFpGenerated_of_isAffineSpace`: a quasi-coherent module on an
+  affine algebraic space is locally generated by modules of finite presentation.
 
 ## References
 
@@ -79,7 +51,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- The direct sum of two `𝒪_X`-modules of finite presentation is of finite presentation. -/
 theorem isFinitePresentation_biprod {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -105,8 +76,7 @@ theorem isFinitePresentation_etaleModulePullback {X Y : AlgebraicSpaces B S hS} 
   exact DCAG.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
     ((modulePullbackIsoEtaleModulePullback B S hS f hf).app G) hfp
 
-/-- A chart of `X` admitting a morphism to the postcomposition of a chart of `Y` along an étale
-`f : Y ⟶ X` is itself (isomorphic to) the postcomposition of a chart of `Y`. -/
+/-- A chart of `X` over a chart of `Y` is a chart of `Y`. -/
 theorem exists_smallEtalePostcomp_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) {T' : SmallEtale B S hS X.1} {T'' : SmallEtale B S hS Y.1}
     (a : T' ⟶ (smallEtalePostcomp B S hS f hf).obj T'') :
@@ -114,8 +84,7 @@ theorem exists_smallEtalePostcomp_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ 
   ⟨((SmallEtale.postcompOverInverse B S hS f hf T'').obj (Over.mk a)).left,
     ⟨(Over.forget _).mapIso ((SmallEtale.postcompOverCounitIso B S hS f hf T'').app (Over.mk a))⟩⟩
 
-/-- Postcomposition along an étale morphism carries covering sieves to covering sieves: the
-sieve generated by the postcompositions of the arrows of a covering sieve is covering. -/
+/-- A covering of a chart of `Y` is a covering of the chart of `X`. -/
 theorem functorPushforward_smallEtalePostcomp_mem {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) {T : SmallEtale B S hS Y.1} {R : Sieve T}
     (hR : R ∈ SmallEtale.topology B S hS Y.1 T) :
@@ -129,8 +98,7 @@ variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-/-- The sieve on a chart `T` of `W` of the charts mapping to a chart postcomposed from the open
-subspace or from the étale member of the square. -/
+/-- The charts over `T` that map to a chart of `U` or of `V`. -/
 def edsSieve (T : SmallEtale B S hS W.1) : Sieve T where
   arrows T' _ :=
     (∃ T'' : SmallEtale B S hS (edsOpen B S hS hsq).1,
@@ -144,8 +112,7 @@ def edsSieve (T : SmallEtale B S hS W.1) : Sieve T where
     · exact Or.inl ⟨T₀, ⟨h ≫ a⟩⟩
     · exact Or.inr ⟨T₀, ⟨h ≫ a⟩⟩
 
-/-- The open subspace and the étale member of an elementary distinguished square cover: the
-sieve `AlgebraicGeometry.Space.edsSieve` is covering. -/
+/-- `U` and `V` cover `W`. -/
 theorem edsSieve_mem (T : SmallEtale B S hS W.1) :
     edsSieve B S hS hsq T ∈ SmallEtale.topology B S hS W.1 T := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range]
@@ -159,8 +126,7 @@ theorem edsSieve_mem (T : SmallEtale B S hS W.1) :
       (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq) T x hx
     exact ⟨T', k, Or.inr ⟨T'', hT'⟩, hk⟩
 
-/-- Finite presentation is local for the covering by the two members of an elementary
-distinguished square. -/
+/-- A module on `W` is of finite presentation if its restrictions to `U` and `V` are. -/
 theorem isFinitePresentation_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
     (hU : ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).obj G).IsFinitePresentation)
@@ -174,7 +140,7 @@ theorem isFinitePresentation_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
   let PU := smallEtalePostcomp B S hS (edsOpenHom B S hS hsq) (isEtale_edsOpenHom B S hS hsq)
   let PV := smallEtalePostcomp B S hS (edsEtaleHom B S hS hsq) (isEtale_edsEtaleHom B S hS hsq)
   refine (DCAG.SheafOfModules.isFinitePresentation_iff_exists_cover_isFinitePresentation G).2
-    ⟨IU ⊕ IV, Sum.elim (fun i => PU.obj (XU i)) (fun j => PV.obj (XV j)), ?_, ?_⟩
+    ⟨IU ⊕ IV, Sum.elim (fun i ↦ PU.obj (XU i)) (fun j ↦ PV.obj (XV j)), ?_, ?_⟩
   · intro T
     refine (SmallEtale.topology B S hS W.1).transitive (edsSieve_mem B S hS hsq T) _ ?_
     rintro T' g (⟨T'', ⟨a⟩⟩ | ⟨T'', ⟨a⟩⟩)
@@ -194,26 +160,23 @@ theorem isFinitePresentation_of_eds (G : Modules.{u, u} B S hS W.1 W.2)
     · exact (isFinitePresentation_over_etaleModulePullback_iff B S hS _ _ G (XU i)).2 (hU' i)
     · exact (isFinitePresentation_over_etaleModulePullback_iff B S hS _ _ G (XV j)).2 (hV' j)
 
-/-- The second projection of the intersection of an elementary distinguished square, the base
-change of the open immersion, is an open immersion. -/
+/-- `U ×_W V ⟶ V` is an open immersion. -/
 theorem isOpenImmersion_edsSnd : IsOpenImmersion B S hS (edsSnd B S hS hsq).hom :=
   isOpenImmersion_of_isPullback B S hS (isPullback_edsInter B S hS hsq) hsq.isOpenSubspace.2
 
-/-- The intersection of an elementary distinguished square with quasi-compact open subspace and
-quasi-compact étale member, in a quasi-separated ambient space, is quasi-compact. -/
+/-- `U ×_W V` is quasi-compact if `U` and `V` are and `W` is quasi-separated. -/
 theorem isQuasiCompactSpace_edsInter (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hVqc : IsQuasiCompactSpace B S hS V) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) :
+    (hVqc : IsQuasiCompactSpace B S hS V) (hWqs : IsAbsolutelyQuasiSeparated B S hS W.1) :
     IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1 :=
-  isQuasiCompactSpace_pullback B S hS hZ Uo.ι fV hsq.isOpenSubspace.1 W.2 hUqc hVqc hWqs
+  isQuasiCompactSpace_pullback B S hS Uo.ι fV hsq.isOpenSubspace.1 W.2 hUqc hVqc hWqs
 
-/-- The intersection of an elementary distinguished square with affine étale member and
-quasi-compact open subspace, in a quasi-separated ambient space, has a finite covering by affine
-étale charts with affine overlaps. -/
+/-- `U ×_W V` has a finite covering by affine charts with affine overlaps, if `V` is affine, `U` is
+quasi-compact and `W` is quasi-separated. -/
 theorem nonempty_finiteAffineChartCover_edsInter (hV : IsAffineSpace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) :
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS W.1) :
     Nonempty (FiniteAffineChartCover B S hS (edsInter B S hS hsq)) := by
-  have hqc := isQuasiCompactSpace_edsInter B S hS hZ hsq hUqc
+  have hqc := isQuasiCompactSpace_edsInter B S hS hsq hUqc
     hV.isQuasiCompactSpace hWqs
   obtain ⟨A, hA, ⟨e⟩⟩ := hV
   let q : (edsInter B S hS hsq).1 ⟶ yoneda.obj A := (edsSnd B S hS hsq).hom ≫ e.hom
@@ -240,25 +203,24 @@ theorem nonempty_finiteAffineChartCover_edsInter (hV : IsAffineSpace B S hS V)
 
 end Square
 
-/-- **Generation by global sections on an affine space.**  On an affine algebraic space a section
-of a quasi-coherent module over any chart is, locally on the chart, a finite linear combination of
-restrictions of global sections (Descent 03DX(2) over affine charts). -/
+/-- A section of a quasi-coherent module on an affine algebraic space is locally a combination of
+global sections. -/
 theorem generatedByGlobalSections_of_isAffineSpace {V : AlgebraicSpaces B S hS}
     (hV : IsAffineSpace B S hS V.1) (F : Modules.{u, u} B S hS V.1 V.2)
     (hF : F.IsQuasicoherentOnSite) (T : SmallEtale B S hS V.1) (s : F.val.obj (op T)) :
-    Sieve.mk (fun T' (g : T' ⟶ T) => ∃ (n : ℕ) (m : Fin n → F.val.sections)
+    Sieve.mk (fun T' (g : T' ⟶ T) ↦ ∃ (n : ℕ) (m : Fin n → F.val.sections)
         (a : Fin n → (DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS V.1 V.2).O).obj.obj (op T')),
         F.val.map g.op s = ∑ i, a i • (m i).eval (op T'))
       (by
         rintro T' T'' g ⟨n, m, a, h⟩ k
-        refine ⟨n, m, fun i => (DCAG.SheafOfModules.Tensor.ringSheaf
+        refine ⟨n, m, fun i ↦ (DCAG.SheafOfModules.Tensor.ringSheaf
           (smallEtaleRingedSite B S hS V.1 V.2).O).obj.map k.op (a i), ?_⟩
         have e1 : F.val.map (k ≫ g).op s = F.val.map k.op (F.val.map g.op s) :=
           PresheafOfModules.map_comp_apply F.val g.op k.op s
         rw [e1, h]
         refine (map_sum (PresheafOfModules.restrictₛₗ F.val k.op) _ _).trans ?_
-        refine Finset.sum_congr rfl fun i _ => ?_
+        refine Finset.sum_congr rfl fun i _ ↦ ?_
         refine (PresheafOfModules.map_smul F.val k.op (a i) ((m i).eval (op T'))).trans ?_
         exact congrArg _ (PresheafOfModules.sections_property (m i) k.op)) ∈
       SmallEtale.topology B S hS V.1 T := by
@@ -268,10 +230,8 @@ theorem generatedByGlobalSections_of_isAffineSpace {V : AlgebraicSpaces B S hS}
   refine Sieve.downward_closed _ ?_ h
   exact exists_sum_smul_sections_eval_of_isAffineSpace B S hS hV F hF (Ys j) (haff j) _
 
-/-- **The affine case of the dévissage.**  On an affine algebraic space every quasi-coherent
-module is locally generated by modules of finite presentation: over an affine chart a section is
-a combination of restrictions of global sections (Descent 03DX(2)), and finitely many global
-sections define a map from a finite free module. -/
+/-- A quasi-coherent module on an affine algebraic space is locally generated by modules of finite
+presentation. -/
 theorem isLocallyFpGenerated_of_isAffineSpace {V : AlgebraicSpaces B S hS}
     (hV : IsAffineSpace B S hS V.1) (F : Modules.{u, u} B S hS V.1 V.2)
     (hF : F.IsQuasicoherentOnSite) : IsLocallyFpGenerated B S hS V.2 F := by
@@ -280,19 +240,17 @@ theorem isLocallyFpGenerated_of_isAffineSpace {V : AlgebraicSpaces B S hS}
     (generatedByGlobalSections_of_isAffineSpace B S hS hV F hF T s)
   rintro T' g ⟨n, m, a, h⟩
   let ψ : SheafOfModules.free (ULift.{u} (Fin n)) ⟶ F :=
-    F.freeHomEquiv.symm (fun i => m i.down)
+    F.freeHomEquiv.symm (fun i ↦ m i.down)
   refine ⟨SheafOfModules.free (ULift.{u} (Fin n)),
     DCAG.QuasicoherentFiniteColimits.isFinitePresentation_free _, ψ,
     ∑ i, a i • (SheafOfModules.freeSection (R := DCAG.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS V.1 V.2).O) (ULift.up i)).eval (op T'), ?_⟩
   rw [h, map_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
   rw [map_smul]
   congr 1
   have := SheafOfModules.sectionsMap_freeHomEquiv_symm_freeSection
-    (M := F) (fun i : ULift.{u} (Fin n) => m i.down) (ULift.up i)
-  exact congrArg (fun σ : F.val.sections => σ.eval (op T')) this
+    (M := F) (fun i : ULift.{u} (Fin n) ↦ m i.down) (ULift.up i)
+  exact congrArg (fun σ : F.val.sections ↦ σ.eval (op T')) this
 
 end AlgebraicGeometry.Space
-
-end

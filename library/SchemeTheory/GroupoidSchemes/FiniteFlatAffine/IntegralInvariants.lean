@@ -2,33 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/IntegralInvariants.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.MvPolynomial.Equiv
-public import Mathlib.Algebra.Polynomial.Monic
-public import Mathlib.Algebra.Polynomial.Reverse
-public import Mathlib.AlgebraicGeometry.AffineSpace
-public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
-public import Mathlib.RingTheory.Polynomial.Subring
-public import Preliminaries.Tags.StacksAttribute
-public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.BaseChangeComparison
+public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.InvariantBaseChange
 public import SchemeTheory.GroupoidSchemes.FiniteFlatAffine.InvariantNorm
-public import SchemeTheory.GroupoidSchemes.IntegralInvariantHelpers
-public import SchemeTheory.MorphismsOfSchemes.FiniteLocallyFree.BaseChange
 
 /-!
 # Integrality of an affine groupoid scheme over its invariant functions
 
-Let `G` be a groupoid scheme with affine object and arrow schemes whose source and target maps
-are both finite locally free. Then every global function on the object scheme is integral over
-the ring of invariant functions.
+Let `G` be a groupoid scheme with affine object and arrow schemes and with finite locally free
+source and target. The norm of `1 - x X` along the source of the groupoid over the affine line is
+an invariant polynomial with constant coefficient `1` divisible by `1 - x X`. Its reflection is
+monic and annihilates `x`.
 
 ## Main results
 
-* `AlgebraicGeometry.GroupoidScheme.isIntegral_invariantRing`: the object ring is integral over
-  the invariant ring.
+* `AlgebraicGeometry.GroupoidScheme.isIntegral_invariantRing`: the functions on the object scheme
+  are integral over the invariant functions.
 
 ## References
 
@@ -38,255 +31,151 @@ the ring of invariant functions.
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits DCAG.Groupoids DCAG.Morphisms
+open scoped TensorProduct
 
 noncomputable section
 
-universe u
+universe u v
+
+namespace RingHom
+
+/-- A polynomial with the same image under two ring maps has its coefficients in their
+equalizer. -/
+private theorem polynomial_descends_to_eqLocus {A B : Type*} [CommRing A] [CommRing B]
+    (s t : A →+* B) (p : Polynomial A) (h : p.map s = p.map t) :
+    ∃ q : Polynomial (s.eqLocus t), q.map (Subring.subtype (s.eqLocus t)) = p := by
+  have hc (n : ℕ) : p.coeff n ∈ s.eqLocus t := by
+    change s (p.coeff n) = t (p.coeff n)
+    simpa only [Polynomial.coeff_map] using congrArg (fun q : Polynomial B ↦ q.coeff n) h
+  refine ⟨p.toSubring (s.eqLocus t) ?_, ?_⟩
+  · intro a ha
+    obtain ⟨n, hn, rfl⟩ := Polynomial.mem_coeffs_iff.mp ha
+    exact hc n
+  · exact Polynomial.map_toSubring p (s.eqLocus t) _
+
+/-- An element annihilated by a monic polynomial whose coefficients lie in the equalizer of two
+ring maps is integral over that equalizer. -/
+theorem isIntegral_of_monic_polynomial_invariant {A B : Type*} [CommRing A] [CommRing B]
+    (s t : A →+* B) (x : A) (p : Polynomial A) (hp : p.Monic) (hroot : p.eval x = 0)
+    (hinv : p.map s = p.map t) :
+    (Subring.subtype (s.eqLocus t)).IsIntegralElem x := by
+  obtain ⟨q, hq⟩ := polynomial_descends_to_eqLocus s t p hinv
+  refine ⟨q, Polynomial.monic_of_injective (Subring.subtype_injective (s.eqLocus t))
+    (hq ▸ hp), ?_⟩
+  change Polynomial.eval₂ (Subring.subtype (s.eqLocus t)) x q = 0
+  rw [← Polynomial.eval_map, hq]
+  exact hroot
+
+end RingHom
+
+namespace Polynomial
+
+/-- Reflecting a multiple of `1 - xX` with constant coefficient one gives a monic polynomial
+annihilating `x`. -/
+theorem monic_relation_of_divisor {A : Type*} [CommRing A] (x : A) (p : A[X])
+    (hp : p.coeff 0 = 1) (hd : 1 - C x * X ∣ p) :
+    ∃ N : ℕ, (p.reflect N).Monic ∧ (p.reflect N).eval x = 0 := by
+  classical
+  obtain ⟨q, hq⟩ := hd
+  have hb : (1 - C x * X).natDegree ≤ 1 := by
+    refine (natDegree_sub_le _ _).trans (max_le (by simp) ?_)
+    exact natDegree_mul_le.trans (by simpa using (natDegree_X_le (R := A)))
+  have hdeg : p.natDegree ≤ 1 + q.natDegree := by
+    rw [hq]
+    exact natDegree_mul_le.trans (Nat.add_le_add_right hb _)
+  refine ⟨1 + q.natDegree, ?_, ?_⟩
+  · refine monic_of_natDegree_le_of_coeff_eq_one (1 + q.natDegree)
+      (natDegree_reflect_le.trans (max_le le_rfl hdeg)) ?_
+    simpa only [coeff_reflect, revAt_le le_rfl, Nat.sub_self] using hp
+  · rw [hq, reflect_mul _ _ hb le_rfl, eval_mul]
+    have hlin : (reflect 1 (1 - C x * X)).eval x = 0 := by
+      simp [reflect_sub, reflect_C_mul]
+    rw [hlin, zero_mul]
+
+end Polynomial
+
+/-- The isomorphism `A[X] ≃ A ⊗[R] R[X]` is natural in the algebra `A`. -/
+private theorem polyEquivTensor_symm_map {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] (f : A →ₐ[R] B) (z : A ⊗[R] Polynomial R) :
+    (polyEquivTensor R B).symm (Algebra.TensorProduct.map f (AlgHom.id R _) z) =
+      ((polyEquivTensor R A).symm z).map f.toRingHom := by
+  induction z using TensorProduct.inductionOn with
+  | add x y hx hy => simp only [map_add, hx, hy, Polynomial.map_add]
+  | tmul a p => simp [Polynomial.smul_eq_C_mul, Polynomial.map_map]
+
+/-- Let `t` be a second ring map from the base of a finite projective algebra, let `ε` be a
+retraction of both structure maps and let `z` have the same image under both. Then `1 - a z` divides
+the norm of `t (1 - a z)`, and every ring map killing `z` sends this norm to `1`. -/
+private theorem map_det_lmul_one_sub_mul {R B : Type u} {T : Type v} [CommRing R] [CommRing B]
+    [CommRing T] [Algebra R B] [Module.Finite R B] [Module.Projective R B] (t : R →+* B)
+    (ε : B →ₐ[R] R) (hε : ∀ r, ε (t r) = r) (h : R →+* T) {z : R} (hz : algebraMap R B z = t z)
+    (hz₀ : h z = 0) (a : R) :
+    h (ProjectiveDeterminant.det (Algebra.lmul R B (t (1 - a * z)))) = 1 ∧
+      1 - a * z ∣ ProjectiveDeterminant.det (Algebra.lmul R B (t (1 - a * z))) := by
+  refine ⟨?_, by simpa only [hε] using ProjectiveDeterminant.map_dvd_det_lmul ε (t (1 - a * z))⟩
+  have hlin : Algebra.lmul R B (t (1 - a * z)) =
+      LinearMap.id + (-z) • Algebra.lmul R B (t a) := by
+    have ht : t (1 - a * z) = 1 - t a * algebraMap R B z := by rw [map_sub, map_one, map_mul, hz]
+    ext b
+    simp only [ht, Algebra.coe_lmul_eq_mul, LinearMap.mul_apply_apply, LinearMap.add_apply,
+      LinearMap.id_apply, LinearMap.smul_apply]
+    rw [Algebra.smul_def, map_neg]
+    ring
+  rw [hlin]
+  exact ProjectiveDeterminant.map_det_id_add_smul_eq_one h (-z) (by rw [map_neg, hz₀, neg_zero]) _
 
 namespace AlgebraicGeometry.GroupoidScheme
 
-/-! ### The affine line over a scheme and its global functions -/
+variable {S : Scheme.{u}} (G : GroupoidScheme S) [IsAffine G.objects.left]
+  [IsAffine G.arrows.left] [IsFiniteLocallyFree G.source.left] [IsFiniteLocallyFree G.target.left]
 
-/-- The structure morphism of the affine line over `S`. -/
-private abbrev affineLineProjection (S : Scheme.{u}) :
-    AffineSpace (ULift.{u} PUnit) S ⟶ S :=
-  AffineSpace (ULift.{u} PUnit) S ↘ S
+omit [IsAffine G.arrows.left] [IsFiniteLocallyFree G.target.left] in
+/-- For an invariant function `z` and a ring homomorphism `h` with `h z = 0`, the function
+`1 - x z` divides an invariant function `d` with `h d = 1`. -/
+private theorem exists_invariant_dvd {T : Type*} [CommRing T] (h : Γ(G.objects.left, ⊤) →+* T)
+    (x z : Γ(G.objects.left, ⊤)) (hz : sourceMap G z = targetMap G z) (hz₀ : h z = 0) :
+    ∃ d, sourceMap G d = targetMap G d ∧ h d = 1 ∧ 1 - x * z ∣ d := by
+  let := (sourceMap G).toAlgebra
+  obtain ⟨_, _, hinv⟩ := det_lmul_targetMap_mem_invariantRing G (1 - x * z)
+  let ε : Γ(G.arrows.left, ⊤) →ₐ[Γ(G.objects.left, ⊤)] Γ(G.objects.left, ⊤) :=
+    { G.identity.left.appTop.hom with
+      commutes' := RingHom.congr_fun
+        (appTop_comp_of_section _ _ (identity_left_comp_source_left G)) }
+  exact ⟨_, hinv, map_det_lmul_one_sub_mul (targetMap G) ε
+    (RingHom.congr_fun (appTop_comp_of_section _ _ (identity_left_comp_target_left G)))
+    h hz hz₀ x⟩
 
-/-- The affine line over `X` is the base change along `f : X ⟶ S` of the affine line over
-`S`. -/
-private def affineLineBaseChangeIso {S X : Scheme.{u}} (f : X ⟶ S) :
-    pullback f (affineLineProjection S) ≅ AffineSpace (ULift.{u} PUnit) X :=
-  (AffineSpace.isPullback_map (n := ULift.{u} PUnit) f).flip.isoPullback.symm
-
-private theorem affineLineBaseChangeIso_hom_over {S X : Scheme.{u}} (f : X ⟶ S) :
-    (affineLineBaseChangeIso f).hom ≫ (AffineSpace (ULift.{u} PUnit) X ↘ X) =
-      pullback.fst f (affineLineProjection S) :=
-  (Iso.inv_comp_eq _).mpr
-    (AffineSpace.isPullback_map (n := ULift.{u} PUnit) f).flip.isoPullback_hom_fst.symm
-
-private theorem affineLineBaseChangeIso_hom_toSpecMvPoly {S X : Scheme.{u}} (f : X ⟶ S) :
-    (affineLineBaseChangeIso f).hom ≫ AffineSpace.toSpecMvPoly (ULift.{u} PUnit) X =
-      pullback.snd f (affineLineProjection S) ≫
-        AffineSpace.toSpecMvPoly (ULift.{u} PUnit) S := by
-  rw [← AffineSpace.map_toSpecMvPoly (n := ULift.{u} PUnit) f, ← Category.assoc]
-  congr 1
-  exact (Iso.inv_comp_eq _).mpr
-    (AffineSpace.isPullback_map (n := ULift.{u} PUnit) f).flip.isoPullback_hom_snd.symm
-
-/-- Identifying a pullback of the affine line over `S` with the affine line over `X` is
-compatible with the projection to `X`. -/
-private theorem isoPullback_comp_affineLineBaseChangeIso_over {S X P : Scheme.{u}} {f : X ⟶ S}
-    {fst : P ⟶ X} {snd : P ⟶ AffineSpace (ULift.{u} PUnit) S}
-    (h : IsPullback fst snd f (affineLineProjection S)) :
-    (h.isoPullback.hom ≫ (affineLineBaseChangeIso f).hom) ≫
-      (AffineSpace (ULift.{u} PUnit) X ↘ X) = fst := by
-  rw [Category.assoc, affineLineBaseChangeIso_hom_over, h.isoPullback_hom_fst]
-
-/-- Identifying a pullback of the affine line over `S` with the affine line over `X` is
-compatible with the coordinate map to `Spec ℤ[x]`. -/
-private theorem isoPullback_comp_affineLineBaseChangeIso_toSpecMvPoly {S X P : Scheme.{u}}
-    {f : X ⟶ S} {fst : P ⟶ X} {snd : P ⟶ AffineSpace (ULift.{u} PUnit) S}
-    (h : IsPullback fst snd f (affineLineProjection S)) :
-    (h.isoPullback.hom ≫ (affineLineBaseChangeIso f).hom) ≫
-      AffineSpace.toSpecMvPoly (ULift.{u} PUnit) X =
-      snd ≫ AffineSpace.toSpecMvPoly (ULift.{u} PUnit) S := by
-  rw [Category.assoc, affineLineBaseChangeIso_hom_toSpecMvPoly, ← Category.assoc,
-    h.isoPullback_hom_snd]
-
-/-! ### Base change of a groupoid scheme to the affine line -/
-
-/-- The object scheme of the base change of `G` to the affine line is the affine line over the
-object scheme of `G`. -/
-private def baseChangeObjectsIso {S : Scheme.{u}} (G : GroupoidScheme S)
-    (bc : BaseChange (affineLineProjection S) G) :
-    bc.groupoid.objects.left ≅ AffineSpace (ULift.{u} PUnit) G.objects.left :=
-  bc.isPullback_objects.isoPullback ≪≫ affineLineBaseChangeIso G.objects.hom
-
-/-- The arrow scheme of the base change of `G` to the affine line is the affine line over the
-arrow scheme of `G`. -/
-private def baseChangeArrowsIso {S : Scheme.{u}} (G : GroupoidScheme S)
-    (bc : BaseChange (affineLineProjection S) G) :
-    bc.groupoid.arrows.left ≅ AffineSpace (ULift.{u} PUnit) G.arrows.left :=
-  bc.isPullback_arrows.isoPullback ≪≫ affineLineBaseChangeIso G.arrows.hom
-
-private theorem baseChange_objects_isAffine {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (bc : BaseChange (affineLineProjection S) G) :
-    IsAffine bc.groupoid.objects.left :=
-  IsAffine.of_isIso (baseChangeObjectsIso G bc).hom
-
-private theorem baseChange_arrows_isAffine {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (bc : BaseChange (affineLineProjection S) G) :
-    IsAffine bc.groupoid.arrows.left :=
-  IsAffine.of_isIso (baseChangeArrowsIso G bc).hom
-
-/-- Global functions on the object scheme of the base change of `G` to the affine line, read as
-polynomials over the object ring of `G`. -/
-private def baseChangeObjectsSectionsEquiv {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] (bc : BaseChange (affineLineProjection S) G) :
-    Γ(bc.groupoid.objects.left, ⊤) ≃+* Polynomial Γ(G.objects.left, ⊤) :=
-  (asIso (Scheme.Γ.map (baseChangeObjectsIso G bc).inv.op)).commRingCatIsoToRingEquiv.trans
-    (affineLineSectionsEquiv (X := G.objects.left))
-
-/-- Global functions on the arrow scheme of the base change of `G` to the affine line, read as
-polynomials over the arrow ring of `G`. -/
-private def baseChangeArrowsSectionsEquiv {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.arrows.left] (bc : BaseChange (affineLineProjection S) G) :
-    Γ(bc.groupoid.arrows.left, ⊤) ≃+* Polynomial Γ(G.arrows.left, ⊤) :=
-  (asIso (Scheme.Γ.map (baseChangeArrowsIso G bc).inv.op)).commRingCatIsoToRingEquiv.trans
-    (affineLineSectionsEquiv (X := G.arrows.left))
-
-/-- A structure map of the base-changed groupoid is the affine-space functor applied to the
-corresponding structure map of `G`. -/
-private theorem baseChange_comm {S : Scheme.{u}} (G : GroupoidScheme S)
-    (bc : BaseChange (affineLineProjection S) G) (k : G.arrows ⟶ G.objects)
-    (k' : bc.groupoid.arrows ⟶ bc.groupoid.objects)
-    (hk : bc.projection.mapArrows.left ≫ k.left =
-      k'.left ≫ bc.projection.mapObjects.left) :
-    k'.left ≫ (baseChangeObjectsIso G bc).hom =
-      (baseChangeArrowsIso G bc).hom ≫ AffineSpace.map (ULift.{u} PUnit) k.left := by
-  have hobjfst : (baseChangeObjectsIso G bc).hom ≫
-      (AffineSpace (ULift.{u} PUnit) G.objects.left ↘ G.objects.left) =
-      bc.projection.mapObjects.left :=
-    isoPullback_comp_affineLineBaseChangeIso_over bc.isPullback_objects
-  have harrfst : (baseChangeArrowsIso G bc).hom ≫
-      (AffineSpace (ULift.{u} PUnit) G.arrows.left ↘ G.arrows.left) =
-      bc.projection.mapArrows.left :=
-    isoPullback_comp_affineLineBaseChangeIso_over bc.isPullback_arrows
-  have hobjsnd : (baseChangeObjectsIso G bc).hom ≫
-      AffineSpace.toSpecMvPoly (ULift.{u} PUnit) G.objects.left =
-      bc.groupoid.objects.hom ≫ AffineSpace.toSpecMvPoly (ULift.{u} PUnit) S :=
-    isoPullback_comp_affineLineBaseChangeIso_toSpecMvPoly bc.isPullback_objects
-  have harrsnd : (baseChangeArrowsIso G bc).hom ≫
-      AffineSpace.toSpecMvPoly (ULift.{u} PUnit) G.arrows.left =
-      bc.groupoid.arrows.hom ≫ AffineSpace.toSpecMvPoly (ULift.{u} PUnit) S :=
-    isoPullback_comp_affineLineBaseChangeIso_toSpecMvPoly bc.isPullback_arrows
-  refine pullback.hom_ext ?_ ?_
-  · change (k'.left ≫ (baseChangeObjectsIso G bc).hom) ≫
-        (AffineSpace (ULift.{u} PUnit) G.objects.left ↘ G.objects.left) =
-      ((baseChangeArrowsIso G bc).hom ≫ AffineSpace.map _ k.left) ≫
-        (AffineSpace (ULift.{u} PUnit) G.objects.left ↘ G.objects.left)
-    rw [Category.assoc, hobjfst, Category.assoc, AffineSpace.map_over, ← Category.assoc,
-      harrfst]
-    exact hk.symm
-  · change (k'.left ≫ (baseChangeObjectsIso G bc).hom) ≫
-        AffineSpace.toSpecMvPoly (ULift.{u} PUnit) G.objects.left =
-      ((baseChangeArrowsIso G bc).hom ≫ AffineSpace.map _ k.left) ≫
-        AffineSpace.toSpecMvPoly (ULift.{u} PUnit) G.objects.left
-    rw [Category.assoc, hobjsnd, ← Category.assoc, Over.w, Category.assoc,
-      AffineSpace.map_toSpecMvPoly, harrsnd]
-
-/-- Under the polynomial descriptions of the base-changed coordinate rings, a structure map of
-the base-changed groupoid acts coefficientwise. -/
-private theorem baseChangeSections_map {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] [IsAffine G.arrows.left]
-    (bc : BaseChange (affineLineProjection S) G) (k : G.arrows ⟶ G.objects)
-    (k' : bc.groupoid.arrows ⟶ bc.groupoid.objects)
-    (hk : bc.projection.mapArrows.left ≫ k.left =
-      k'.left ≫ bc.projection.mapObjects.left)
-    (x : Γ(bc.groupoid.objects.left, ⊤)) :
-    baseChangeArrowsSectionsEquiv G bc (k'.left.appTop x) =
-      (baseChangeObjectsSectionsEquiv G bc x).map k.left.appTop.hom := by
-  have hc := baseChange_comm G bc k k' hk
-  have hi : (baseChangeArrowsIso G bc).inv ≫ k'.left =
-      AffineSpace.map (ULift.{u} PUnit) k.left ≫ (baseChangeObjectsIso G bc).inv := by
-    apply (cancel_mono (baseChangeObjectsIso G bc).hom).mp
-    simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, hc, Iso.inv_hom_id_assoc]
-  have hs := congrArg (fun g => Scheme.Hom.appTop g x) hi
-  simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply] at hs
-  change affineLineSectionsEquiv (X := G.arrows.left)
-      ((baseChangeArrowsIso G bc).inv.appTop (k'.left.appTop x)) = _
-  rw [hs]
-  have hm := RingHom.congr_fun (affineLineSectionsEquiv_map k.left)
-    (baseChangeObjectsSectionsEquiv G bc x)
-  change affineLineSectionsEquiv (X := G.arrows.left)
-      ((AffineSpace.map (ULift.{u} PUnit) k.left).appTop
-        ((affineLineSectionsEquiv (X := G.objects.left)).symm
-          (affineLineSectionsEquiv (X := G.objects.left)
-            ((baseChangeObjectsIso G bc).inv.appTop x)))) = _ at hm
-  rwa [RingEquiv.symm_apply_apply] at hm
-
-private theorem baseChange_source_isFiniteLocallyFree {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsFiniteLocallyFree G.source.left] (bc : BaseChange (affineLineProjection S) G) :
-    IsFiniteLocallyFree bc.groupoid.source.left :=
-  MorphismProperty.IsStableUnderBaseChange.of_isPullback bc.source_isPullback inferInstance
-
-/-! ### Integrality over the invariant ring -/
+/-- Every function `x` on the object scheme has an invariant polynomial with constant coefficient
+`1` which is a multiple of `1 - x X`. -/
+private theorem exists_invariant_polynomial_dvd (x : Γ(G.objects.left, ⊤)) :
+    ∃ p : Polynomial Γ(G.objects.left, ⊤), p.map (sourceMap G) = p.map (targetMap G) ∧
+      p.coeff 0 = 1 ∧ 1 - Polynomial.C x * Polynomial.X ∣ p := by
+  let := invariantRingAlgebraArrow G
+  obtain ⟨H⟩ := exists_affineInvariantBaseChange G (Polynomial (invariantRing G))
+  let eO := H.objectRingEquiv.trans (polyEquivTensor (invariantRing G) _).symm.toRingEquiv
+  let eA := H.arrowRingEquiv.trans (polyEquivTensor (invariantRing G) _).symm.toRingEquiv
+  have hs v : eA (sourceMap H.groupoid v) = (eO v).map (sourceMap G) :=
+    (congrArg _ (H.arrowRingEquiv_sourceMap v)).trans (polyEquivTensor_symm_map (sourceAlgHom G) _)
+  have ht v : eA (targetMap H.groupoid v) = (eO v).map (targetMap G) :=
+    (congrArg _ (H.arrowRingEquiv_targetMap v)).trans (polyEquivTensor_symm_map (targetAlgHom G) _)
+  have : IsAffine H.groupoid.objects.left := IsAffine.of_isIso H.objectsIso.hom
+  have : IsFiniteLocallyFree H.groupoid.source.left := H.source_isFiniteLocallyFree
+  obtain ⟨d, hinv, hd, hdvd⟩ := exists_invariant_dvd H.groupoid
+    (Polynomial.constantCoeff.comp eO.toRingHom) (eO.symm (Polynomial.C x)) (eO.symm Polynomial.X)
+    (eA.injective ((hs _).trans (by simp [ht]))) (by simp)
+  exact ⟨eO d, (hs d).symm.trans ((congrArg eA hinv).trans (ht d)), hd,
+    by simpa using map_dvd eO hdvd⟩
 
 /-- For an affine groupoid scheme with finite locally free source and target, the ring of global
 functions on the object scheme is integral over its subring of invariant functions. -/
 @[stacks 03BJ, sga "3 V 4.1" "more general"]
-theorem isIntegral_invariantRing {S : Scheme.{u}} (G : GroupoidScheme S)
-    [IsAffine G.objects.left] [IsAffine G.arrows.left]
-    [IsFiniteLocallyFree G.source.left] [IsFiniteLocallyFree G.target.left] :
-    (Subring.subtype (invariantRing G)).IsIntegral := by
-  classical
+theorem isIntegral_invariantRing : (Subring.subtype (invariantRing G)).IsIntegral := by
   intro x
-  obtain ⟨bc⟩ := exists_baseChange (affineLineProjection S) G
-  have : IsAffine bc.groupoid.objects.left := baseChange_objects_isAffine G bc
-  have : IsAffine bc.groupoid.arrows.left := baseChange_arrows_isAffine G bc
-  have : IsFiniteLocallyFree bc.groupoid.source.left :=
-    baseChange_source_isFiniteLocallyFree G bc
-  let A' := Γ(bc.groupoid.objects.left, ⊤)
-  let B' := Γ(bc.groupoid.arrows.left, ⊤)
-  let s : A' →+* B' := sourceMap bc.groupoid
-  let t : A' →+* B' := targetMap bc.groupoid
-  let eO := baseChangeObjectsSectionsEquiv G bc
-  let eA := baseChangeArrowsSectionsEquiv G bc
-  let z : A' := eO.symm Polynomial.X
-  let a : A' := eO.symm (Polynomial.C x)
-  let y : A' := 1 - a * z
-  let : Algebra A' B' := s.toAlgebra
-  obtain ⟨hfin, hproj, hinv⟩ := det_lmul_targetMap_mem_invariantRing bc.groupoid y
-  have : Module.Finite A' B' := hfin
-  have : Module.Projective A' B' := hproj
-  let d := ProjectiveDeterminant.det (Algebra.lmul A' B' (t y))
-  let p : Polynomial Γ(G.objects.left, ⊤) := eO d
-  have hs (v : A') : eA (s v) = (eO v).map G.source.left.appTop.hom :=
-    baseChangeSections_map G bc G.source bc.groupoid.source
-      (congrArg Over.Hom.left bc.projection.map_source) v
-  have ht (v : A') : eA (t v) = (eO v).map G.target.left.appTop.hom :=
-    baseChangeSections_map G bc G.target bc.groupoid.target
-      (congrArg Over.Hom.left bc.projection.map_target) v
-  have hz : s z = t z := by
-    apply eA.injective
-    rw [hs, ht]
-    simp [z]
-  have hpInv : p.map G.source.left.appTop.hom = p.map G.target.left.appTop.hom := by
-    rw [← hs d, ← ht d]
-    exact congrArg eA hinv
-  have hlin : Algebra.lmul A' B' (t y) =
-      LinearMap.id + (-z) • Algebra.lmul A' B' (t a) := by
-    ext v
-    change t y * v = v + s (-z) * (t a * v)
-    dsimp only [y]
-    rw [map_sub, map_one, map_mul, ← hz, map_neg]
-    ring
-  have hp0 : p.coeff 0 = 1 := by
-    have hh : (Polynomial.constantCoeff.comp eO.toRingHom) (-z) = 0 := by simp [z]
-    have hd := ProjectiveDeterminant.map_det_id_add_smul_eq_one
-      (Polynomial.constantCoeff.comp eO.toRingHom) (-z) hh (Algebra.lmul A' B' (t a))
-    rwa [← hlin] at hd
-  let ε : B' →+* A' := bc.groupoid.identity.left.appTop.hom
-  have hεs : ε.comp s = RingHom.id A' :=
-    appTop_comp_of_section _ _ (congrArg Over.Hom.left bc.groupoid.source_identity)
-  have hεt : ε.comp t = RingHom.id A' :=
-    appTop_comp_of_section _ _ (congrArg Over.Hom.left bc.groupoid.target_identity)
-  let e : B' →ₐ[A'] A' := { __ := ε, commutes' := fun r => RingHom.congr_fun hεs r }
-  have hdiv : y ∣ d := by
-    have hd := ProjectiveDeterminant.map_dvd_det_lmul e (t y)
-    rwa [show e (t y) = y from RingHom.congr_fun hεt y] at hd
-  have hpdiv : 1 - Polynomial.C x * Polynomial.X ∣ p := by
-    obtain ⟨q, hq⟩ := hdiv
-    refine ⟨eO q, ?_⟩
-    change eO d = _
-    rw [hq, map_mul]
-    congr 1
-    simp only [y, map_sub, map_one, map_mul, a, z, RingEquiv.apply_symm_apply]
-  obtain ⟨N, hmonic, hroot⟩ := Polynomial.monic_relation_of_divisor x p hp0 hpdiv
+  obtain ⟨p, hinv, hp, hd⟩ := exists_invariant_polynomial_dvd G x
+  obtain ⟨N, hmonic, hroot⟩ := Polynomial.monic_relation_of_divisor x p hp hd
   refine RingHom.isIntegral_of_monic_polynomial_invariant _ _ x (p.reflect N) hmonic hroot ?_
-  change (p.reflect N).map G.source.left.appTop.hom =
-    (p.reflect N).map G.target.left.appTop.hom
-  rw [← Polynomial.reflect_map, ← Polynomial.reflect_map, hpInv]
+  rw [← Polynomial.reflect_map, ← Polynomial.reflect_map]
+  exact congrArg _ hinv
 
 end AlgebraicGeometry.GroupoidScheme
 

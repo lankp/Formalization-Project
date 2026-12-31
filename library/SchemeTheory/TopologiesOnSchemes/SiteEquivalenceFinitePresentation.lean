@@ -2,26 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Topologies/SiteEquivalenceFinitePresentation.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
 public import Preliminaries.ModulesOnSites.Sheaf.ModuleTypesUnderEquivalence
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposEquivalencePullback
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackModulesComp
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPushforwardComp
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackFiniteType
+public import Preliminaries.ModulesOnSites.Sheaf.ToposPullbackPresentationAssembly
+public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
+public import Preliminaries.SheavesOfModules.Divisors.IdealSheafSections.DualBasisOne
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 public import SchemeTheory.TopologiesOnSchemes.SiteEquivalenceTensor
 
 /-!
-# Reindexing along an equivalence of ringed sites preserves finite presentation
+# Finite presentation along an equivalence of sites with sheaves of commutative rings
 
-Let `e : C' ≌ C` be an equivalence of sites and `𝒪` a sheaf of commutative rings on `C`. The
-functor of `DCAG.SheafOfModules.reindexEquivalence` — the direct image along `e.functor` — is
-the pullback of modules along the morphism of ringed topoi presented by `e.inverse`
-(`DCAG.SheafOfModules.pullbackModulesReindexIso`), so by Stacks 03DO it carries sheaves of
-modules of finite presentation to sheaves of modules of finite presentation.
+Let `e : C' ≌ C` be an equivalence of sites and `𝒪` a sheaf of commutative rings on `C`.  The
+functor of `DCAG.SheafOfModules.reindexEquivalence` is the pullback along a morphism of ringed
+topoi, so it preserves finite presentation.  `DCAG.SheafOfModules.isFinitePresentation_reindex_iff`
+is the statement for sheaves of rings on dense subsites.
 
-## Main results
+## References
 
-* `DCAG.SheafOfModules.isFinitePresentation_reindexEquivalence_functor_obj`: the
-  reindexing of a sheaf of modules of finite presentation is of finite presentation.
+* [Stacks Project, Tag 03DO](https://stacks.math.columbia.edu/tag/03DO)
 -/
 
 @[expose] public section
@@ -48,21 +60,16 @@ variable {C : Type u} [Category.{v} C] {C' : Type u} [Category.{v} C']
   [∀ U : C, (J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
   [∀ U : C', (J'.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]
 
-/-- **Reindexing along an equivalence of ringed sites preserves finite presentation.** It is the
-pullback of modules along the morphism of ringed topoi presented by `e.inverse`, so this is
-Stacks 03DO. -/
+/-- Reindexing along an equivalence of ringed sites preserves finite presentation. -/
 theorem isFinitePresentation_reindexEquivalence_functor_obj
-    (M : _root_.SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf O)))
+    (M : _root_.SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf O))
     (hM : M.IsFinitePresentation) :
     ((reindexEquivalence.{w, w, u, v, u, v} (J' := J') e
-      ((DCAG.SheafOfModules.Tensor.ringSheaf O))).functor.obj
-        M).IsFinitePresentation := by
+      (DCAG.SheafOfModules.Tensor.ringSheaf O)).functor.obj M).IsFinitePresentation :=
   have := hM
-  exact DCAG.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
+  DCAG.SheafOfModules.Intrinsic.isFinitePresentation_of_iso
     ((pullbackModulesReindexIso J' e O).app M)
     (DCAG.Sheaves.FinitePresentation.isFinitePresentation_pullbackModules
       (reindexRingedToposModulesHom J' e O) M)
 
 end DCAG.SheafOfModules
-
-end

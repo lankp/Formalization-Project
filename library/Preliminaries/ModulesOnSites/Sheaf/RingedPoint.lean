@@ -2,35 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/RingedPoint.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposModules
-public import Preliminaries.SitesAndSheaves.Topos.MorphismOfTopoi
-public import Mathlib.CategoryTheory.Limits.Preserves.Finite
-public import Mathlib.CategoryTheory.PUnit
-public import Preliminaries.ModulesOnSites.RingedSite
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.ModulesOnSites.RingedTopos
 
 /-!
-# The ringed point of a point of a ringed topos
-
-Let `(Sh(C), O)` be a ringed topos and let `p` be a point of `Sh(C)`, that is a morphism of
-topoi `p : Sh(pt) → Sh(C)`, given by the stalk functor `p⁻¹` and the skyscraper functor `p_*`.
-The *ringed point* over `p` is the ringed topos `(Sh(pt), O_p)` with `O_p = p⁻¹O`, together
-with the morphism of ringed topoi `(p, p♯) : (Sh(pt), O_p) ⟶ (Sh(C), O)` whose structure map
-is the identity of `p⁻¹O` in its inverse-image form. The modules over `O_p` are the modules on
-the point.
-
-The site `pt` has one object, one morphism and the trivial topology, so that `Sh(pt) = Sets`;
-`PointSite` is that site, with the universes of its objects and morphisms free, and
-`pointSiteSheafEquiv` is the equivalence with `Type w`.
+# Restriction of scalars along an isomorphism of sheaves of rings
 
 ## Main definitions
 
-* `DCAG.Sheaves.RingedPoint.presheafRestrictScalarsCompIsoId`,
-  `sheafRestrictScalarsCompIsoId`, `restrictScalarsEquivalenceOfIso`: restriction of scalars
-  along an isomorphism of sheaves of rings is an equivalence of the categories of modules.
+* `DCAG.Sheaves.RingedPoint.restrictScalarsEquivalenceOfIso`: this functor is an equivalence of
+  categories of sheaves of modules.
 
 ## References
 
@@ -60,17 +47,13 @@ instance hasSheafComposeBot {T : Type u} [Category.{v} T] {A : Type*} [Category 
     (⊥ : GrothendieckTopology T).HasSheafCompose F :=
   ⟨fun _ _ ↦ Presheaf.isSheaf_bot _⟩
 
-open AlgebraicGeometry DCAG.Sheaves.RingedToposModules DCAG.Sheaves.ToposPushforward
+open AlgebraicGeometry
 
 variable (X : RingedTopos.{v, u, w})
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})]
-/-! ## Restriction of scalars along an isomorphism of sheaves of rings
 
-Restricting along `α : R ⟶ S` and then along a section `β : S ⟶ R` of it is naturally the
-identity. Consequently restriction along an isomorphism of sheaves of rings is an equivalence
-of the categories of modules, with restriction along the inverse as its quasi-inverse.
--/
+/-! ## Restriction of scalars along an isomorphism of sheaves of rings -/
 
 /-- Restricting a presheaf of `S`-modules along `α : R ⟶ S` and then along a section `β : S ⟶ R` of
 `α` returns it, naturally. -/
@@ -124,8 +107,6 @@ def restrictScalarsEquivalenceOfIso {T : Type u} [Category.{v} T]
     sheafRestrictScalarsCompIsoId e.hom e.inv (by simp), ?_⟩
   intro M
   ext
-  simp [sheafRestrictScalarsCompIsoId, presheafRestrictScalarsCompIsoId,
-    ModuleCat.restrictScalarsComp'App, ModuleCat.restrictScalarsId'App]
   rfl
 
 end DCAG.Sheaves.RingedPoint

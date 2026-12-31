@@ -6,9 +6,23 @@ Authors: Pat Lank
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedTilde.GlobalSections
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
+public import Preliminaries.Categories.Adjunction.PiProduct
+public import Preliminaries.CohomologyOfSheaves.KFlat.SequentialColimits
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionByExtensionsByZero
+public import Preliminaries.DerivedCategories.DerivedCategory.ExistsKInjectiveResolution
+public import Preliminaries.DerivedCategories.SingleHomology
+public import Preliminaries.ModulesOnSites.Presheaf.FlatSliceExtension
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.InverseSystem.MittagLeffler
 public import Preliminaries.MoreOnAlgebra.Ext.Single
-public import SchemeTheory.DeRhamCohomology.RegularSequence.ExtVanishingImmersion
+public import Preliminaries.SheavesOfModules.FiniteLocallyFree.Restriction
+public import SchemeTheory.CohomologyOfSchemes.Devissage
+public import SchemeTheory.CohomologyOfSchemes.IdealPowerSmul.Splitting
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import SchemeTheory.DeRhamCohomology.RegularSequence.GlobalSmulCenter
+public import SchemeTheory.DeRhamCohomology.RegularSequence.ModuleMorphisms
+public import SchemeTheory.Divisors.AffineRegular
+public import SchemeTheory.Divisors.Independence
+public import SchemeTheory.MorphismsOfSchemes.AffineSpaceImmersion.Projective
 public import SchemeTheory.Schemes.Modules.PushforwardRestrict
 public import TopicsForDerivedCategoriesInGeometry.SingularityTheory.CompleteIntersection.DerivedPushforwardStructureSheaf
 
@@ -87,7 +101,7 @@ def skyscraperObjIsoSingle (hx : IsClosed ({x} : Set X)) :
 $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ vanish outside degree zero. -/
 theorem isZero_homology_skyscraperObj (hx : IsClosed ({x} : Set X)) (n : ℤ) (hn : n ≠ 0) :
     IsZero ((DerivedCategory.homologyFunctor X.Modules n).obj (skyscraperObj X x)) :=
-  (DCAG.SquareZeroExt.isZero_homology_singleFunctor _ hn).of_iso
+  (DerivedCategory.isZero_homology_singleFunctor_obj_of_ne _ hn.symm).of_iso
     ((DerivedCategory.homologyFunctor X.Modules n).mapIso (skyscraperObjIsoSingle x hx))
 
 /-- For a closed point $x$ of a locally Noetherian scheme $X$, the object

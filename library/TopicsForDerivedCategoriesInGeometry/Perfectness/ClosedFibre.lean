@@ -5,6 +5,10 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+public import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ClosedPointLocalRing
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.ResidueField.ClosedPoint
@@ -56,8 +60,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -150,6 +152,12 @@ theorem perf_pull_fst_of_comp (hf : IsProperHom f) {a : T₁ ⟶ S'}
   exact RingedSite.IsPerfect.of_iso _ h
     ((BaseChange.pullComp B S hS (pullback.mapOfComp f g a) (pullback.fst f a)).app C)
 
+private theorem perf_pull_fst_congr {a a' : T₁ ⟶ S'} (h : a = a') {C : D B S hS Y}
+    (hC : Perf _ ((pull (pullback.fst f a)).obj C)) :
+    Perf _ ((pull (pullback.fst f a')).obj C) := by
+  subst h
+  exact hC
+
 /-- **Perfectness at a point of the base does not depend on the local scheme.**  Let `f : Y ⟶ S'` be
 proper, `b : Spec R ⟶ S'` a morphism from the spectrum of a Noetherian local ring with residue field
 `k`, and `C ∈ D_qc(Y)` with derived restriction to `Y ×_{S'} Spec R` in `D^b_coh`.  Let
@@ -172,8 +180,7 @@ theorem perf_pull_fst_of_commonPoint (hf : IsProperHom f)
     have : IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀) := IsNoetherian.of_iso e₀
     exact DCAG.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian T₀
   -- `C` is perfect over `Z`, hence over the closed point of `Spec R`
-  have h₁ := perf_pull_fst_comp f z₁ h
-  rw [w] at h₁
+  have h₁ := perf_pull_fst_congr f w (perf_pull_fst_comp f z₁ h)
   have h₂ := perf_pull_fst_of_comp f hf z₂ hT₀ hZN hz hz' hC h₁
   -- by Lemma 4.9 it is perfect over `Spec R`
   have sq := pullback.isPullback_mapOfComp f (representedSpaceMap B S hS i) b

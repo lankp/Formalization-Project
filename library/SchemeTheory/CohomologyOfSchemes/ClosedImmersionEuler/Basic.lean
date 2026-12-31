@@ -2,85 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ClosedImmersionEuler/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Varieties.ComponentDegrees.Rank
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.InvertibleRankOne
+public import SchemeTheory.TopologiesOnSchemes.Fppf
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
+public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.ResidueField
+public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Criteria
+public import SchemeTheory.MorphismsOfSchemes.Etale.Defs
+public import SchemeTheory.Descent.FpqcLocalAtTarget
+public import Preliminaries.SheavesOfModules.Sites.Modules.TensorProduct.Basic
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.AssociatedSheafIsos
+public import Preliminaries.ModulesOnSites.Topologies.QuasicoherentCokernels
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Presheaf.MonoidalClosed
+public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
+public import Preliminaries.CommutativeAlgebra.Ideal.GoingUpGoingDown.Defs
+public import Preliminaries.SheavesOfModules.TensorCoherence.Basic
+public import Preliminaries.Tags.StacksAttribute
 public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionCohomology.OverField
 public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
-public import SchemeTheory.Varieties.CurveTensorEulerUnit.Symmetry
 public import SchemeTheory.CohomologyOfSchemes.ProjectionFormula.Basic
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.Varieties.ComponentDegrees.Rank
 
 /-!
-# The Euler characteristic along a closed immersion
+# The Euler characteristic of the direct image along a closed immersion
 
-For a closed immersion `i : Z ⟶ X` and a structure morphism `f : X ⟶ Spec k` the cohomology of
-`𝒢` on `Z` and of `i_*𝒢` on `X` are isomorphic as `k`-vector spaces
-(`AlgebraicGeometry.cohomologyOverFieldPushforwardIsoOfIsClosedImmersion`). This file draws the
-numerical consequences: equal dimensions in every degree, hence equal Euler characteristics,
-and — composing with the projection formula of
-`DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso` — the identity
-
-`χ(X, i_*𝒢 ⊗ ℰ) = χ(Z, 𝒢 ⊗ i^*ℰ)`
-
-which is how a computation on `X` involving a sheaf supported on a closed subscheme is moved to
-that subscheme. It is the closed-immersion case of [Stacks, Tag 089W] at the level of Euler
-characteristics, together with the closed-immersion case of the projection formula of
-[Stacks, Tag 01E8].
-
-Both are used by the induction on the ideal of the reduction in the proof of [Stacks, Tag 0AYW]:
-there the short exact sequence `0 → ℐ^e → 𝒪_X → 𝒪_{X'} → 0` has its outer terms pushed forward
-from the reduction `C` and from `X'`, and every Euler characteristic of a tensor product with
-`ℰ` that the computation needs is read off on `C` or on `X'` by the identity above.
+Let `i : Z ⟶ X` be a closed immersion of schemes over a field `k` and `𝒢` a module on `Z`.
 
 ## Main results
 
-The elided prefix is `AlgebraicGeometry`.
-
-* `finrank_cohomologyOverField_pushforward_of_isClosedImmersion`: `Hⁿ(Z, 𝒢)` and `Hⁿ(X, i_*𝒢)`
-  have the same dimension over `k`.
-* `eulerCharacteristic_pushforward_of_isClosedImmersion`: `χ(X, i_*𝒢) = χ(Z, 𝒢)`.
-* `isFiniteLocallyFreeOfRank_pullback`: the pullback of a finite locally free sheaf of constant
-  rank along an arbitrary morphism of schemes is again finite locally free of that rank.
-* `eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion`:
-  `χ(X, i_*𝒢 ⊗ ℰ) = χ(Z, 𝒢 ⊗ i^*ℰ)`.
-
-## Implementation notes
-
-**Coherence is passed explicitly, not by instance search.** The types of the statements mention
-`AlgebraicGeometry.eulerCharacteristic`, whose coherence argument is an instance; a caller
-typically holds a coherence witness as a term (produced, for instance, by
-`AlgebraicGeometry.SheafOfModules.tensorSheaf_isCoherent` or by
-`AlgebraicGeometry.isCoherent_pushforward_of_isClosedImmersion`) rather than as an instance in
-scope. The statements therefore take the witnesses as ordinary arguments and apply
-`eulerCharacteristic` to them with `@`, which is the idiom of
-`library/SchemeTheory/Varieties/CurveTensorEulerUnit/Devissage.lean`.
-
-**No spelling bridge was needed for the projection formula.** It is stated over
-`DCAG.RingedSpace.structureRingSheaf X.toRingedSpace` with
-`DCAG.RingedSpace.tensorSheaf`, `DCAG.RingedSpace.pushforwardFunctor` and
-`DCAG.RingedSpace.pullbackFunctor`, while this file's consumers use `X.Modules`,
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf`,
-  `AlgebraicGeometry.Scheme.Modules.pushforward` and
-`AlgebraicGeometry.Scheme.Modules.pullback`. All four pairs are equal by `rfl`, so
-`DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso` is usable at the second
-spelling with no transport and no transparency option.
-
-**`isFiniteLocallyFreeOfRank_pullback` generalizes a declaration that existed only at one
-morphism.** The declaration
-`isFiniteLocallyFreeOfRank_pullback_reducedComponentι` of
-`DCAG.AlgebraicGeometry.ComponentDegrees`
-is the same statement for the closed immersion of a reduced component; its proof uses nothing
-about that morphism, so the general form is the same two lines over
-`DCAG.AlgebraicGeometry.ComponentDegrees.rankPullbackData`. The special case is left in place.
+* `AlgebraicGeometry.finrank_cohomologyOverField_pushforward_of_isClosedImmersion`: `Hⁿ(Z, 𝒢)` and
+  `Hⁿ(X, i_* 𝒢)` have the same dimension.
+* `AlgebraicGeometry.eulerCharacteristic_pushforward_of_isClosedImmersion`: `χ(X, i_* 𝒢) = χ(Z, 𝒢)`.
+* `AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback`: the inverse image of a finite locally free
+  module of constant rank is finite locally free of this rank.
+* `AlgebraicGeometry.eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion`: `χ(X, i_* 𝒢
+  ⊗ ℰ) = χ(Z, 𝒢 ⊗ i^* ℰ)`.
 
 ## References
 
 * [Stacks Project, Tag 089W](https://stacks.math.columbia.edu/tag/089W)
-* [Stacks Project, Tag 01E8](https://stacks.math.columbia.edu/tag/01E8)
-* [Stacks Project, Tag 0AYW](https://stacks.math.columbia.edu/tag/0AYW)
 -/
 
 @[expose] public noncomputable section
@@ -91,8 +57,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **The pullback of a finite locally free sheaf of constant rank is finite locally free of the
-same rank**, along an arbitrary morphism of schemes. -/
+/-- The inverse image of a finite locally free module of constant rank along a morphism of schemes
+is finite locally free of the same rank. -/
 theorem isFiniteLocallyFreeOfRank_pullback {Y X : Scheme.{u}} (g : Y ⟶ X) (E : X.Modules)
     (r : ℕ) [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E r] :
     SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -104,7 +70,7 @@ theorem isFiniteLocallyFreeOfRank_pullback {Y X : Scheme.{u}} (g : Y ⟶ X) (E :
 
 variable (k : Type u) [Field k] {Z X : Scheme.{u}} (i : Z ⟶ X) (f : X ⟶ Spec (.of k))
 
-/-- **Cohomology along a closed immersion has the same dimension upstairs and downstairs.** -/
+/-- The vector spaces `Hⁿ(X, i_* 𝒢)` and `Hⁿ(Z, 𝒢)` have the same dimension. -/
 theorem finrank_cohomologyOverField_pushforward_of_isClosedImmersion [IsClosedImmersion i]
     (G : Z.Modules) (n : ℕ) :
     Module.finrank k (cohomologyOverField k (i ≫ f) G n) =
@@ -112,9 +78,8 @@ theorem finrank_cohomologyOverField_pushforward_of_isClosedImmersion [IsClosedIm
         (cohomologyOverField k f ((Scheme.Modules.pushforward i).obj G) n) :=
   (cohomologyOverFieldPushforwardIsoOfIsClosedImmersion k i f G n).toLinearEquiv.finrank_eq
 
-/-- **The Euler characteristic is unchanged by pushing forward along a closed immersion**:
-`χ(X, i_*𝒢) = χ(Z, 𝒢)`. This is [Stacks, Tag 089W] at the level of Euler characteristics, for a
-closed immersion. -/
+/-- The Euler characteristic of the direct image along a closed immersion: `χ(X, i_* 𝒢) = χ(Z, 𝒢)`.
+-/
 theorem eulerCharacteristic_pushforward_of_isClosedImmersion [IsClosedImmersion i] [IsProper f]
     (G : Z.Modules) (hG : SheafOfModules.IsCoherent G)
     (hpush : SheafOfModules.IsCoherent ((Scheme.Modules.pushforward i).obj G)) :
@@ -124,11 +89,8 @@ theorem eulerCharacteristic_pushforward_of_isClosedImmersion [IsClosedImmersion 
   exact finsum_congr fun n => by
     rw [finrank_cohomologyOverField_pushforward_of_isClosedImmersion k i f G n]
 
-/-- **The Euler characteristic of a tensor product with a module pushed forward from a closed
-subscheme is computed on that subscheme**: `χ(X, i_*𝒢 ⊗ ℰ) = χ(Z, 𝒢 ⊗ i^*ℰ)`. The projection
-formula identifies the module on `X` with the direct image of the module on `Z`, and
-`AlgebraicGeometry.eulerCharacteristic_pushforward_of_isClosedImmersion` moves the Euler
-characteristic across. -/
+/-- The Euler characteristic of the tensor product with a direct image along a closed immersion:
+`χ(X, i_* 𝒢 ⊗ ℰ) = χ(Z, 𝒢 ⊗ i^* ℰ)`. -/
 @[sga "6 X 4.4" "(4.4.2), special case"]
 theorem eulerCharacteristic_tensorSheaf_pushforward_of_isClosedImmersion [IsClosedImmersion i]
     [IsProper f] [IsLocallyNoetherian X] (G : Z.Modules) (E : X.Modules)

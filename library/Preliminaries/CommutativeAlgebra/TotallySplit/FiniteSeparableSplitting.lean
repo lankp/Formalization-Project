@@ -2,35 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/TotallySplit/FiniteSeparableSplitting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Etale.Field
-public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import Mathlib.RingTheory.TotallySplit
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# A finite étale algebra over a field splits after a finite separable extension
+# Splitting of finite étale algebras
 
-Let `K` be a field and `A` a finite étale `K`-algebra of dimension `d`. Then there is a finite
-separable extension `K'/K` over which `A` becomes totally split: `K' ⊗_K A ≅ K'^d` as
-`K'`-algebras. Equivalently, `A` acquires exactly `d` pairwise distinct `K'`-points after that
-extension; geometrically, a finite étale morphism of degree `d` to `Spec K` acquires `d`
-pairwise distinct sections after a finite separable extension of `K`.
+Let `A` be a finite étale algebra of dimension `d` over a field `K`.
 
 ## Main results
 
-* `DCAG.TotallySplit.exists_finiteSeparable_isFiniteSplit_tensorProduct`: a finite étale
-  algebra over a field becomes totally split after a finite separable extension of that field.
-* `DCAG.TotallySplit.nonempty_algEquiv_fun_of_isFiniteSplit`: when it does, the number of
-  factors is the dimension of the algebra over the original field.
-* `DCAG.TotallySplit.exists_injective_algHom_of_algEquiv_fun`: a totally split algebra with
-  `d` factors has `d` pairwise distinct rational points.
-* `DCAG.TotallySplit.exists_finiteSeparable_injective_algHom`: a finite étale algebra of
-  dimension `d` over a field has `d` pairwise distinct rational points after a finite separable
-  extension.
+* `DCAG.TotallySplit.exists_finiteSeparable_isFiniteSplit_tensorProduct`: `K' ⊗_K A` is totally
+  split for some finite separable extension `K'/K`.
+* `DCAG.TotallySplit.nonempty_algEquiv_fun_of_isFiniteSplit`: then it is isomorphic to `K'^d`.
+* `DCAG.TotallySplit.exists_injective_algHom_of_algEquiv_fun`,
+  `DCAG.TotallySplit.exists_finiteSeparable_injective_algHom`: it has `d` different `K'`-points.
 
 ## References
 
@@ -111,5 +100,3 @@ theorem exists_finiteSeparable_injective_algHom {K A : Type u} [Field K] [CommRi
   exact ⟨K', inferInstance, inferInstance, inferInstance, inferInstance, w, hw⟩
 
 end DCAG.TotallySplit
-
-end

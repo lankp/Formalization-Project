@@ -51,6 +51,7 @@ bound increases by the interposition bound. -/
 def rebaseTStructure
     (W : WeakApproximationData.{v} C) (t' : TStructure C)
     (h : TStructureEquivalent W.t t') : WeakApproximationData.{v} C := by
+  have h := tStructureEquivalent_iff.mp h
   let N := h.choose
   have hN : 0 < N := h.choose_spec.1
   have h₁ : W.t.le (-N) ≤ t'.le 0 := h.choose_spec.2.1
@@ -81,6 +82,16 @@ def rebaseTStructure
         rw [zero_sub] at hle
         rw [show N - (2 * N + 1) = -N - 1 by ring] at hD
         exact ⟨E, D, a, f, b, hT, envelope_mono W.G (by lia) (by lia) E hE, hle _ hD⟩ }
+
+/-- The change of the `t`-structure keeps the generator. -/
+@[simp] theorem rebaseTStructure_G (W : WeakApproximationData.{v} C) (t' : TStructure C)
+    (h : TStructureEquivalent W.t t') : (W.rebaseTStructure t' h).G = W.G :=
+  rfl
+
+/-- The `t`-structure after the change is the given one. -/
+@[simp] theorem rebaseTStructure_t (W : WeakApproximationData.{v} C) (t' : TStructure C)
+    (h : TStructureEquivalent W.t t') : (W.rebaseTStructure t' h).t = t' :=
+  rfl
 
 end TStructureChange
 

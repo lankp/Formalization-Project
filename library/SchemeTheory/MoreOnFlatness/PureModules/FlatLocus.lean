@@ -2,40 +2,28 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/PureModules/FlatLocus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import SchemeTheory.PropertiesOfSchemes.Stalk
 public import Preliminaries.SheavesOfModules.RingedSpace.Flat
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.PropertiesOfSchemes.Stalk
 
 /-!
-# The relative flat locus of a sheaf of modules
+# The flat locus of a module
 
-For a morphism of schemes `f : X ⟶ S` and an `𝒪_X`-module `F`, the *flat locus* of `F` over
-`S` is the set of points of `X` at which the stalk of `F` is flat over the local ring of `S`
-at the image point. Flatness at a point only depends on the stalk, so the locus is unchanged by
-restriction along an open immersion; in particular the restriction of `F` to any open contained
-in the flat locus is flat over `S`.
+Let `f : X ⟶ S` be a morphism of schemes and `F` an `𝒪_X`-module.  The flat locus of `F` is
+the set of points of `X` at which `F` is flat over `S`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.flatLocus` is the locus of relative flatness of `F`.
+* `AlgebraicGeometry.flatLocus`: the flat locus.
 
 ## Main results
 
-* `AlgebraicGeometry.isFlatOverAt_restrict_iff`: relative flatness at a point is unchanged by
-  restriction along an open immersion of the source.
-
-## Implementation notes
-
-Relative flatness at a point is `AlgebraicGeometry.IsFlatOverAt` for the underlying morphism of
-sheafed spaces. The comparison of the stalk of a module with the stalk of its restriction along
-an open immersion is `AlgebraicGeometry.Scheme.Modules.restrictStalkNatIso`; the scalar
-compatibility of that comparison is proved here, since the natural isomorphism is one of abelian
-sheaves and carries no module structure on the nose.
+* `AlgebraicGeometry.isFlatOverAt_restrict_iff`: flatness at a point may be tested on an open
+  subscheme.
 
 ## References
 
@@ -50,15 +38,15 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- The comparison map from the stalk of the restriction of `F` along an open immersion to the
-stalk of `F` at the image point. -/
+/-- The map from the stalk of the restriction of `F` along an open immersion `j` to the stalk of
+`F`. -/
 noncomputable def restrictStalkMap {W X : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j]
     (F : X.Modules) (w : W) :
     (F.restrict j).presheaf.stalk w ⟶ F.presheaf.stalk (j w) :=
   (Scheme.Modules.restrictStalkNatIso j w).hom.app F
 
-/-- `restrictStalkMap` sends the germ of a section of the restriction to the germ of the
-corresponding section of `F` on the image open. -/
+/-- The map `restrictStalkMap` sends the germ of a section of the restriction to the germ of the
+corresponding section of `F`. -/
 private theorem restrictStalkMap_germ {W X : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j]
     (F : X.Modules) {w : W} {T : W.Opens} (hT : w ∈ T) (t : Γ(F.restrict j, T)) :
     restrictStalkMap j F w ((F.restrict j).presheaf.germ T w hT t) =
@@ -67,62 +55,46 @@ private theorem restrictStalkMap_germ {W X : Scheme.{u}} (j : W ⟶ X) [IsOpenIm
     (Scheme.Modules.germ_restrictStalkNatIso_hom_app j w F hT)
   exact h
 
-/-- The comparison map `restrictStalkMap` is semilinear over the stalk map of `j`. -/
+/-- The map `restrictStalkMap` is semilinear on germs. -/
+private theorem restrictStalkMap_germ_smul {W X : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j]
+    (F : X.Modules) {w : W} {T : W.Opens} (hT : w ∈ T) (hw : j w ∈ j ''ᵁ T)
+    (r : Γ(X, j ''ᵁ T)) (t : Γ(F.restrict j, T)) :
+    restrictStalkMap j F w
+        ((j.stalkMap w).hom (X.presheaf.germ (j ''ᵁ T) (j w) hw r) •
+          (F.restrict j).presheaf.germ T w hT t) =
+      X.presheaf.germ (j ''ᵁ T) (j w) hw r •
+        restrictStalkMap j F w ((F.restrict j).presheaf.germ T w hT t) := by
+  have hr : (j.stalkMap w).hom (X.presheaf.germ (j ''ᵁ T) (j w) hw r) =
+      W.presheaf.germ T w hT ((j.appIso T).hom r) := by
+    rw [Scheme.Hom.germ_stalkMap_apply, Scheme.Hom.appIso_hom]
+    exact (W.presheaf.germ_res_apply _ w hT _).symm
+  have ht : (F.restrictAppIso j T).hom ((j.appIso T).hom r • t) =
+      r • (F.restrictAppIso j T).hom t :=
+    (Scheme.Modules.smul_restrictAppIso_hom_apply j F T _ t).trans (by simp)
+  rw [hr, restrictStalkMap_germ]
+  exact (congrArg (restrictStalkMap j F w)
+    (PresheafOfModules.germ_smul (F.restrict j).val w T hT _ t).symm).trans
+      ((restrictStalkMap_germ j F hT _).trans ((congrArg _ ht).trans
+        (PresheafOfModules.germ_smul F.val (j w) _ _ r _)))
+
+/-- The map `restrictStalkMap` is semilinear over the stalk map of `j`. -/
 theorem restrictStalkMap_smul {W X : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j]
     (F : X.Modules) (w : W) (a : X.presheaf.stalk (j w))
     (m : (F.restrict j).presheaf.stalk w) :
     restrictStalkMap j F w ((j.stalkMap w).hom a • m) = a • restrictStalkMap j F w m := by
-  let G := F.restrict j
   obtain ⟨V, hV, r, rfl⟩ := X.presheaf.exists_germ_eq a
-  obtain ⟨T, hT, t, rfl⟩ := G.presheaf.exists_germ_eq m
-  let T' : W.Opens := T ⊓ j ⁻¹ᵁ V
-  have hT' : w ∈ T' := ⟨hT, hV⟩
-  let r' : Γ(W, T') := W.presheaf.map (homOfLE inf_le_right).op (j.app V r)
-  let t' : Γ(G, T') := G.presheaf.map (homOfLE inf_le_left).op t
-  let J : X.Opens := j ''ᵁ T'
-  have hJ : j w ∈ J := ⟨w, hT', rfl⟩
-  have hJV : J ≤ V := by
-    rintro x ⟨z, hz, rfl⟩
+  obtain ⟨T, hT, t, rfl⟩ := (F.restrict j).presheaf.exists_germ_eq m
+  have hT' : w ∈ T ⊓ j ⁻¹ᵁ V := ⟨hT, hV⟩
+  have hJ : j ''ᵁ (T ⊓ j ⁻¹ᵁ V) ≤ V := by
+    rintro _ ⟨z, hz, rfl⟩
     exact hz.2
-  let rJ : Γ(X, J) := X.presheaf.map (homOfLE hJV).op r
-  have hr : (j.stalkMap w).hom (X.presheaf.germ V (j w) hV r) =
-      W.presheaf.germ T' w hT' r' := by
-    rw [Scheme.Hom.germ_stalkMap_apply]
-    exact (W.presheaf.germ_res_apply (homOfLE inf_le_right) w hT' (j.app V r)).symm
-  have hm : G.presheaf.germ T w hT t = G.presheaf.germ T' w hT' t' :=
-    (G.presheaf.germ_res_apply (homOfLE inf_le_left) w hT' t).symm
-  have hrJ : X.presheaf.germ V (j w) hV r = X.presheaf.germ J (j w) hJ rJ :=
-    (X.presheaf.germ_res_apply (homOfLE hJV) (j w) hJ r).symm
-  have hscalar : (j.appIso T').inv r' = rJ := by
-    have h := congrArg (fun z : Γ(X, V) ⟶ Γ(X, J) => z r)
-      (Scheme.Hom.appLE_appIso_inv j (inf_le_right : T' ≤ j ⁻¹ᵁ V))
-    exact h
-  let eT : Γ(G, T') ≅ Γ(F, J) := F.restrictAppIso j T'
-  let tF : Γ(F, J) := eT.hom t'
-  have hsection : eT.hom (r' • t') = rJ • tF := by
-    have h := Scheme.Modules.smul_restrictAppIso_hom_apply j F T' r' t'
-    change eT.hom (r' • t') = (j.appIso T').inv r' • tF at h
-    rw [hscalar] at h
-    exact h
-  rw [hr, hm, hrJ]
-  calc
-    _ = restrictStalkMap j F w (G.presheaf.germ T' w hT' (r' • t')) := by
-      have hG : W.presheaf.germ T' w hT' r' • G.presheaf.germ T' w hT' t' =
-          G.presheaf.germ T' w hT' (r' • t') :=
-        (PresheafOfModules.germ_smul G.val w T' hT' r' t').symm
-      exact congrArg (restrictStalkMap j F w) hG
-    _ = F.presheaf.germ J (j w) hJ (eT.hom (r' • t')) :=
-      restrictStalkMap_germ j F hT' (r' • t')
-    _ = F.presheaf.germ J (j w) hJ (rJ • tF) := by rw [hsection]
-    _ = X.presheaf.germ J (j w) hJ rJ • F.presheaf.germ J (j w) hJ tF :=
-      PresheafOfModules.germ_smul F.val (j w) J hJ rJ tF
-    _ = _ := by
-      have h' : F.presheaf.germ J (j w) hJ tF =
-          restrictStalkMap j F w (G.presheaf.germ T' w hT' t') :=
-        (restrictStalkMap_germ j F hT' t').symm
-      exact congrArg (fun z => X.presheaf.germ J (j w) hJ rJ • z) h'
+  have hw : j w ∈ j ''ᵁ (T ⊓ j ⁻¹ᵁ V) := ⟨w, hT', rfl⟩
+  rw [← X.presheaf.germ_res_apply (homOfLE hJ) (j w) hw r,
+    ← (F.restrict j).presheaf.germ_res_apply (homOfLE inf_le_left) w hT' t]
+  exact restrictStalkMap_germ_smul j F hT' _ _ _
 
-/-- Relative flatness at a point is unchanged by restriction along an open immersion. -/
+/-- Let `j` be an open immersion.  The restriction of `F` along `j` is flat over `S` at `w` if and
+only if `F` is flat over `S` at `j w`. -/
 theorem isFlatOverAt_restrict_iff {W X S : Scheme.{u}} (j : W ⟶ X) [IsOpenImmersion j]
     (f : X ⟶ S) (F : X.Modules) (w : W) :
     IsFlatOverAt (j ≫ f).toLRSHom.toShHom (F.restrict j) w ↔
@@ -150,7 +122,7 @@ theorem isFlatOverAt_restrict_iff {W X S : Scheme.{u}} (j : W ⟶ X) [IsOpenImme
     Module.Flat (S.presheaf.stalk (f (j w))) (F.presheaf.stalk (j w))
   exact Module.Flat.equiv_iff e
 
-/-- The locus where `F` is flat over the target of `f`. -/
+/-- The set of points of `X` at which `F` is flat over `S`. -/
 abbrev flatLocus {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) : Set X :=
   {x | IsFlatOverAt f.toLRSHom.toShHom F x}
 

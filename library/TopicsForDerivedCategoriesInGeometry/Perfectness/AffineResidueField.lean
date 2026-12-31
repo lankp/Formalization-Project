@@ -5,6 +5,11 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.TwistTensor.ThetaMultiplicativity
+public import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+public import SchemeTheory.Divisors.AssociatedPoints.Vanishing
+public import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.AffineDerivedModulePushforwardSingle
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.AffineHomTfae
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.EtaleChartFppfDescent
@@ -41,9 +46,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {K T : BigFppfOver B S hS}
   [IsAffine ((BigFppfOver.toScheme B S hS).obj K)] [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
 
@@ -60,8 +62,9 @@ theorem nonempty_derivedSections_push_structureObj_iso (φ : K ⟶ T) :
   let M := (ModuleCat.restrictScalars.{u, u, u} (representedAffineRingHom B S hS φ)).obj R'
   let g := representedSpaceMap B S hS φ
   have hg : IsAffineHom B S hS g.hom :=
-    isAffineHom_of_presheaf ((presheaf_yoneda_map_iff B S hS
-      (P := @_root_.AlgebraicGeometry.IsAffineHom.{u}) inferInstance φ).2
+    isAffineHom_of_presheaf
+      ((AlgebraicGeometry.BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
+        @_root_.AlgebraicGeometry.IsAffineHom.{u} φ).2
         (isAffineHom_of_isAffine ((BigFppfOver.toScheme B S hS).map φ)))
   let N := (representedAffineAssociated B S hS K).obj R'
   have hN : N.IsQuasicoherentOnSite :=

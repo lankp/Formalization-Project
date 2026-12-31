@@ -2,28 +2,52 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ResolutionsAndBounds/ProductAffineCover.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.AlgebraicGeometry.ResidueField
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
 public import Preliminaries.SetTheory.Pullback
 
 /-!
-# A finite affine covering of a fibre product by products of affine opens
-
-A quasi-compact fibre product `X ×_S Y` is covered by finitely many opens of the form
-`pr₁⁻¹ U ⊓ pr₂⁻¹ V` with `U ⊆ X` and `V ⊆ Y` affine opens, each of which is itself an affine
-open of `X ×_S Y`.
+# A finite affine cover of a fibre product
 
 ## Main results
 
-* `AlgebraicGeometry.exists_finite_affine_product_cover`: **a quasi-compact fibre product is
-  covered by finitely many affine opens of the form `pr₁⁻¹ U ⊓ pr₂⁻¹ V` with `U` and `V`
-  affine.**
-
-## References
-
-* [Stacks Project, Tag 0FZ0](https://stacks.math.columbia.edu/tag/0FZ0)
+* `AlgebraicGeometry.exists_finite_affine_product_cover`: a quasi-compact fibre product `X ×_S Y` is
+  covered by finitely many affine opens `pr₁⁻¹ U ⊓ pr₂⁻¹ V` with `U ⊆ X` and `V ⊆ Y` affine.
 -/
 
 @[expose] public section
@@ -38,8 +62,8 @@ namespace AlgebraicGeometry
 
 variable {X Y S : Scheme.{u}}
 
-/-- **A quasi-compact fibre product is covered by finitely many affine opens of the form
-`pr₁⁻¹ U ⊓ pr₂⁻¹ V`, with `U` an affine open of `X` and `V` an affine open of `Y`.** -/
+/-- A quasi-compact fibre product is covered by finitely many affine opens `pr₁⁻¹ U ⊓ pr₂⁻¹ V`, with
+`U` an affine open of `X` and `V` one of `Y`. -/
 theorem exists_finite_affine_product_cover (f : X ⟶ S) (g : Y ⟶ S)
     [CompactSpace (pullback f g : Scheme.{u})] :
     ∃ (m : ℕ) (U : Fin m → X.affineOpens) (V : Fin m → Y.affineOpens),
@@ -48,7 +72,7 @@ theorem exists_finite_affine_product_cover (f : X ⟶ S) (g : Y ⟶ S)
   classical
   set J := {p : X.affineOpens × Y.affineOpens //
     IsAffineOpen (pullback.fst f g ⁻¹ᵁ p.1.1 ⊓ pullback.snd f g ⁻¹ᵁ p.2.1)}
-  set W : J → (pullback f g).Opens := fun p =>
+  set W : J → (pullback f g).Opens := fun p ↦
     pullback.fst f g ⁻¹ᵁ p.1.1.1 ⊓ pullback.snd f g ⁻¹ᵁ p.1.2.1
   have hcover : (Set.univ : Set (pullback f g : Scheme.{u})) ⊆ ⋃ p : J, (W p : Set _) := by
     rintro x -
@@ -62,9 +86,9 @@ theorem exists_finite_affine_product_cover (f : X ⟶ S) (g : Y ⟶ S)
       ⟨⟨(⟨X.basicOpen a, hDa⟩, ⟨Y.basicOpen b, hDb⟩), isAffineOpen_inf_preimage f g ha hb⟩,
         ⟨hxa, hxb⟩⟩
   obtain ⟨t, ht⟩ := CompactSpace.isCompact_univ.elim_finite_subcover
-    (fun p : J => (W p : Set (pullback f g : Scheme.{u}))) (fun p => (W p).2) hcover
-  refine ⟨t.card, fun j => (t.equivFin.symm j).1.1.1, fun j => (t.equivFin.symm j).1.1.2,
-    fun j => (t.equivFin.symm j).1.2, eq_top_iff.2 fun x _ => ?_⟩
+    (fun p : J ↦ (W p : Set (pullback f g : Scheme.{u}))) (fun p ↦ (W p).2) hcover
+  refine ⟨t.card, fun j ↦ (t.equivFin.symm j).1.1.1, fun j ↦ (t.equivFin.symm j).1.1.2,
+    fun j ↦ (t.equivFin.symm j).1.2, eq_top_iff.2 fun x _ ↦ ?_⟩
   obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
   refine Opens.mem_iSup.mpr ⟨t.equivFin ⟨p, hp⟩, ?_⟩
   have hx : x ∈ W (t.equivFin.symm (t.equivFin ⟨p, hp⟩)) := by
@@ -73,7 +97,5 @@ theorem exists_finite_affine_product_cover (f : X ⟶ S) (g : Y ⟶ S)
   exact hx
 
 end AlgebraicGeometry
-
-end
 
 end

@@ -2,74 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/TrivialDuality/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
-public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
-public import Mathlib.CategoryTheory.Functor.Derived.PointwiseLeftDerived
-public import Preliminaries.DerivedCategories.DerivedCategory.HigherDerivedFunctors
-public import Preliminaries.DerivedCategories.Localization.DerivingAdjoints
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.MapTotalComplex
 public import Preliminaries.MoreOnAlgebra.Dualizing.TrivialDuality
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
 public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Base change for derived Hom (Stacks chapter Dualizing Complexes)
+# Base change for derived coextension of scalars
 
-Let `R → A` and `R → R'` be ring maps which are Tor-independent, so that `A ⊗_R R'` computes
-the derived tensor product and the square
-`R → A`, `R → R'`, `A → A ⊗_R A'`, `R' → A ⊗_R R'` is cocartesian in the derived sense. Then
-there is a canonical base-change morphism
-`RHom_R(A, K) ⊗ᴸ_A (A ⊗_R R') ⟶ RHom_{R'}(A ⊗_R R', K ⊗ᴸ_R R')`,
-natural in the object `K` of `D(R)`.
-
-The morphism is the adjoint transpose, for the derived restriction/Hom adjunction over
-`R' → A ⊗_R R'`, of the derived base change along `R → R'` of the evaluation counit
-`Res_A^R RHom_R(A, K) ⟶ K`. That characterization is recorded as
-`Dualizing.derivedHomBaseChange_eq`, and it is what makes the construction canonical: no
-choice of adjunction unit or counit enters, only the ones produced by the universal property
-of the derived functors.
+Let `R → A` and `R → R'` be Tor-independent homomorphisms of commutative rings and `A' = A ⊗_R R'`.
+There is a base change map `RHom_R(A, K) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', K ⊗ᴸ_R R')`, natural in the object
+`K` of `D(R)`. It is the transpose of the derived base change of the evaluation `RHom_R(A, K) ⟶ K`.
 
 ## Main definitions
 
-* `Dualizing.derivedHomComparison` — the comparison from coextension on complexes to its total
-  right derived functor.
-* `Dualizing.derivedHomAdjunction` — the derived restriction/Hom adjunction, normalized so
-  that its counit is the Kan-extension lift of ordinary evaluation.
-* `Dualizing.restrictionBaseChangeIso` — the restriction/base-change identification supplied by
-  Tor independence.
-* `Dualizing.derivedHomBaseChange` — the base-change morphism.
-
-## Main results
-
-* `Dualizing.derivedHomBaseChange_eq` — the base-change map is the mate of the derived tensor
-  of the counit for derived Hom.
+* `Dualizing.derivedHomComparison`: the map from coextension of complexes to its derived functor.
+* `Dualizing.derivedHomAdjunction`: the adjunction of derived restriction and coextension of
+  scalars.
+* `Dualizing.restrictionBaseChangeIso`: restriction of scalars commutes with derived base change.
+* `Dualizing.derivedHomBaseChange`: the base change map.
 
 ## Implementation notes
 
-Unbounded derived extension of scalars is not packaged in Mathlib, so the two derived extension
-functors and the comparison maps exhibiting their universal properties are taken as arguments
-here, which is what keeps the three rings and the module size in independent universes. The
-library's own construction, `DCAG.PseudoCoherence.extendScalarsDerived`, does exist, but
-only for rings and modules in a single universe; the instantiation of the map below at it is
-`Dualizing.derivedHomBaseChangeCanonical`, in
-`StacksFrontier.RingTheory.Dualizing.TrivialDuality.BaseChangeCanonical`. Presenting the
-base-change morphisms as a natural transformation records their functoriality in `K`.
-
-The three rings and the module size carry independent universe parameters. The derived Hom
-functor used here is `Dualizing.derivedHom` of Tag 0A70, whose universe parameters are already
-independent; its adjunction is obtained from `ModuleCat.restrictCoextendScalarsAdj` through the
-canonical comparison with underived coextension, using only the propositional adjointness
-instances supplied by `Dualizing.restrictScalarsDerived_adj_derivedHom`.
-
-The pushout ring is represented by `TensorProduct R A R'`, with its two canonical inclusions as
-structure maps, and the restriction/base-change isomorphism comes from the canonical comparison
-of Stacks Project, Tag 0661.
+The derived extensions of scalars are given by their universal property.
 
 ## References
 
 * [Stacks Project, Tag 0E29](https://stacks.math.columbia.edu/tag/0E29)
+* [Stacks Project, Tag 0661](https://stacks.math.columbia.edu/tag/0661)
 -/
 
 @[expose] public section
@@ -79,7 +50,7 @@ open scoped ChangeOfRings
 
 attribute [local instance] HasDerivedCategory.standard
 
-universe uR uA uRp uS uT v w x y z
+universe uR uA uRp uS uT v w
 
 namespace Dualizing
 
@@ -101,7 +72,7 @@ local instance {S : Type uS} {T : Type uT} [CommRing S] [CommRing T] (f : S →+
     (ModuleCat.coextendScalars.{uS, uT, w} f).Additive where
   map_add := by intros; ext; rfl
 
-/-- The comparison from coextension on complexes to its total right derived functor. -/
+/-- The map from coextension of scalars of complexes to its derived functor. -/
 noncomputable def derivedHomComparison
     {A : Type uS} {B : Type uT} [CommRing A] [CommRing B] (f : A →+* B) :
     (ModuleCat.coextendScalars.{uS, uT, max v uS uT} f).mapHomotopyCategory (.up ℤ) ⋙
@@ -110,35 +81,22 @@ noncomputable def derivedHomComparison
   dsimp [derivedHom]
   exact Functor.totalRightDerivedUnit _ _ _
 
-/-- The derived restriction–Hom adjunction induced by the ordinary scalar adjunction, whose
-unit and counit are the canonical Kan-extension lifts of the ordinary unit and evaluation
-counit. -/
+/-- Derived restriction of scalars is left adjoint to derived coextension of scalars. The unit and
+the counit come from those for modules. -/
 @[no_expose]
 noncomputable def derivedHomAdjunction
     {A : Type uS} {B : Type uT} [CommRing A] [CommRing B] (f : A →+* B) :
     (ModuleCat.restrictScalars.{max v uS uT} f).mapDerivedCategory ⊣
       derivedHom.{uS, v, uT} f := by
   have := coextendScalars_hasPointwiseRightDerivedFunctor.{uS, v, uT} f
-  let G := ModuleCat.restrictScalars.{max v uS uT} f
-  let F := ModuleCat.coextendScalars.{uS, uT, max v uS uT} f
-  let W := HomotopyCategory.quasiIso (ModuleCat.{max v uS uT} A) (.up ℤ)
-  let W' := HomotopyCategory.quasiIso (ModuleCat.{max v uS uT} B) (.up ℤ)
-  let α := G.mapDerivedCategoryFactorsh.hom
-  let β := derivedHomComparison.{uS, uT, v} f
-  have : (derivedHom.{uS, v, uT} f).IsRightDerivedFunctor β W := by
-    dsimp [derivedHom, β, derivedHomComparison, W]
+  have : (derivedHom.{uS, v, uT} f).IsRightDerivedFunctor (derivedHomComparison.{uS, uT, v} f)
+      (HomotopyCategory.quasiIso (ModuleCat.{max v uS uT} A) (.up ℤ)) := by
+    dsimp [derivedHom, derivedHomComparison]
     infer_instance
-  have : G.mapDerivedCategory.IsLeftDerivedFunctor α W' :=
-    Functor.isLeftDerivedFunctor_of_inverts W' _ G.mapDerivedCategoryFactorsh
-  let a := (restrictScalarsDerived_adj_derivedHom.{uS, v, uT} f).some
-  have : G.mapDerivedCategory.IsLeftAdjoint := a.isLeftAdjoint
-  have : (derivedHom.{uS, v, uT} f).IsRightAdjoint := a.isRightAdjoint
-  exact (homotopyAdjunction (ModuleCat.restrictCoextendScalarsAdj.{max v uS uT} f)
-    (.up ℤ)).derived W' W α β
+  exact restrictScalarsDerivedAdjunction.{uS, v, uT} f _ (derivedHomComparison.{uS, uT, v} f)
 
-/-- The identification, supplied by Tor independence, of derived base change along
-`R' → A ⊗_R R'` of `RHom_R(A, -)` with derived base change along `R → R'` of its
-restriction to `D(R)`. -/
+/-- Let `A` and `R'` be Tor-independent over `R`. The base change of `RHom_R(A, -)` along
+`A → A ⊗_R R'`, over `R'`, is that of its restriction to `R` along `R → R'`. -/
 noncomputable def restrictionBaseChangeIso
     {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
     [Algebra R A] [Algebra R R']
@@ -181,15 +139,13 @@ noncomputable def restrictionBaseChangeIso
   let c := RingTheory.TorIndependence.derivedBaseChangeComparison f g h i sq
     baseChangeR baseChangeA comparisonR comparisonA
   have hc : IsIso c.2.1 :=
-    RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent
+    RingTheory.TorIndependence.isIso_derivedBaseChangeComparison_of_torIndependent
       hTor baseChangeR baseChangeA comparisonR comparisonA
   exact (Functor.associator _ _ _) ≪≫
     isoWhiskerLeft (derivedHom.{uR, max v uRp, uA} f) (asIso c.2.1).symm ≪≫
       (Functor.associator _ _ _).symm
 
-/-- The canonical base-change map
-`RHom_R(A, -) ⊗ᴸ_A (A ⊗_R R') ⟶ RHom_{R'}(A ⊗_R R', - ⊗ᴸ_R R')`,
-functorial in the object of `D(R)`. -/
+/-- The base change map `RHom_R(A, -) ⊗ᴸ_A A' ⟶ RHom_{R'}(A', - ⊗ᴸ_R R')` for `A' = A ⊗_R R'`. -/
 @[stacks 0E29]
 noncomputable def derivedHomBaseChange
     {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
@@ -214,8 +170,7 @@ noncomputable def derivedHomBaseChange
           (algebraMap A (TensorProduct R A R'))).mapHomologicalComplex
             (ComplexShape.up ℤ) ⋙ DerivedCategory.Q)
     (isLeftDerivedA : baseChangeA.IsLeftDerivedFunctor comparisonA
-      (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ)))
-    :
+      (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp} A) (ComplexShape.up ℤ))) :
     derivedHom.{uR, max v uRp, uA} (algebraMap R A) ⋙ baseChangeA ⟶
       baseChangeR ⋙ derivedHom.{uRp, max v uR, max uA uRp}
         (Algebra.TensorProduct.includeRight :
@@ -251,9 +206,8 @@ noncomputable def derivedHomBaseChange
       rw [adjRA.counit.naturality]
       simp }
 
-/-- The defining characterization of the base-change map: after the restriction/base-change
-identification, its adjoint transpose is the derived extension of the counit
-`Res_A^R RHom_R(A, K) ⟶ K` along `R → R'`. -/
+/-- The base change map is the transpose of the derived base change of the counit
+`RHom_R(A, K) ⟶ K`. -/
 theorem derivedHomBaseChange_eq
     {R : Type uR} {A : Type uA} {R' : Type uRp} [CommRing R] [CommRing A] [CommRing R']
     [Algebra R A] [Algebra R R']

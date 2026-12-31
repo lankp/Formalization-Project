@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/DerivedCategory/HomToInjectiveSingle.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,19 +14,12 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.KInjective
 public import Mathlib.Algebra.Homology.SingleHomology
 
 /-!
-# Morphisms into an injective object placed in one degree
+# Morphisms into a K-injective complex
 
-Let `C` be an abelian category, `E` an injective object and `i` an integer. For every object `X`
-of `D(C)`, taking degree-`i` cohomology is a bijection from morphisms `X ⟶ E[-i]` (the object
-`E` placed in degree `i`) to morphisms `Hⁱ(X) ⟶ E`. The bijection is natural in `X`, being
-induced by the functor `Hⁱ`.
+## Main results
 
-## Implementation notes
-
-The complex `E[-i]` is K-injective, so morphisms into it from a complex `K` are homotopy classes
-of chain maps; a chain map `K ⟶ E[-i]` is a map `Kⁱ ⟶ E` killing the boundaries, it is
-null-homotopic exactly when it kills the cycles, and every map `Hⁱ(K) ⟶ E` extends to `Kⁱ` by
-injectivity of `E`.
+* `DerivedCategory.Q_map_surjective_of_isKInjective`: every morphism of the derived category into a
+  K-injective complex is the image of a morphism of complexes.
 -/
 
 @[expose] public noncomputable section
@@ -38,8 +32,8 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 namespace CochainComplex
 
-/-- Every term of an injective object placed in degree `i` is injective. -/
-private instance injective_singleFunctor_obj_X (E : C) [Injective E] (i j : ℤ) :
+/-- The terms of the complex with an injective object in degree `i` are injective. -/
+instance injective_singleFunctor_obj_X (E : C) [Injective E] (i j : ℤ) :
     Injective (((CochainComplex.singleFunctor C i).obj E).X j) :=
   inferInstanceAs (Injective (((single C (ComplexShape.up ℤ) i).obj E).X j))
 
@@ -49,7 +43,8 @@ namespace DerivedCategory
 
 variable [HasDerivedCategory.{w} C]
 
-/-- Morphisms in `D(C)` into a K-injective complex all come from chain maps. -/
+/-- Every morphism of the derived category into a K-injective complex is the image of a morphism of
+complexes. -/
 theorem Q_map_surjective_of_isKInjective (K L : CochainComplex C ℤ) [L.IsKInjective] :
     Function.Surjective (Q.map : (K ⟶ L) → (Q.obj K ⟶ Q.obj L)) := by
   intro ψ

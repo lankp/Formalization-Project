@@ -2,68 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/ChowLemma/CoverDenseOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.PointsRepresented
 public import Mathlib.AlgebraicGeometry.Morphisms.SchemeTheoreticallyDominant
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import SchemeTheory.Schemes.ResidueFieldMapFromSpec
 
 /-!
-# Density of the point set of the dense open of Stacks 089J
-
-The refined valuative criterion of Stacks 089G, as
-`AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion` takes it, asks that the
-auxiliary morphism `V ⟶ X'` have *dense image on points*: dense in the topology of Stacks 03BX
-on the point set of `X'`. In Stacks 089J the open `V` is dense in `X'` for a stronger and purely
-scheme-theoretic reason — it is scheme-theoretically dense in the scheme-theoretic image `Z`,
-by Stacks 01RG — and the two statements are about different spaces: the point set of a presheaf
-on the site on one side, the underlying topological space of a scheme on the other.
-
-This file bridges them. The point set of a represented presheaf is homeomorphic to the
-underlying space of the representing scheme by Stacks 03BX, clause (1), which is
-`AlgebraicGeometry.Space.schemePointsHomeomorph`, and that homeomorphism is natural; so density
-of the image on points of a morphism of the site is density of the image of the morphism of
-schemes. Dropping from `Z` to the open `X'` is the elementary fact that a dense subset of a
-space stays dense in any open subspace containing it.
-
-## Main definitions
-
-There are no new definitions.
+# Dense images of morphisms of schemes, on points
 
 ## Main results
 
-* `AlgebraicGeometry.denseRange_of_denseRange_comp_isOpenImmersion`: a morphism whose composite
-  with an open immersion has dense image has dense image.
-* `AlgebraicGeometry.Space.denseRange_pointsMap_yoneda_map_iff`: a morphism of the site has
-  dense image on points exactly when the morphism of schemes underlying it has dense image.
-* `AlgebraicGeometry.Space.denseRange_pointsMap_yoneda_map_of_comp_isOpenImmersion`: **the
-  hypothesis `hdense` of `AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion`**, from
-  dominance of the composite with an open immersion of the site. This is the shape Stacks 089J
-  has it in: the composite `V ⟶ X' ⟶ Z` is the morphism onto the scheme-theoretic image, which
-  is dominant.
-
-## What is and is not proved
-
-Stacks 089J is **not** proved here and no declaration in this file carries a Stacks attribute:
-clause (1) of Stacks 03BX is carried by
-`AlgebraicGeometry.Space.schemePointsHomeomorph`, and dominance of the morphism onto a
-quasi-compact scheme-theoretic image is Stacks 01RG, carried by
-`AlgebraicGeometry.isSchemeTheoreticallyDominant_toImage_of_quasiCompact`.
-
-Dominance of the composite is taken as a hypothesis and not derived; in Stacks 089J it is
-`AlgebraicGeometry.Scheme.Hom.isSchemeTheoreticallyDominant_toImage` together with
-quasi-compactness of the morphism into the fibre power, which is where the quasi-compactness of
-the complement of the diagonals enters. The other four hypotheses of
-`AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion`, and the valuative lifting
-condition itself, are not addressed here.
+* `AlgebraicGeometry.Space.denseRange_pointsMap_yoneda_map_iff`: a morphism of schemes of the site
+  has dense image if and only if the morphism of the algebraic spaces they represent has.
+* `AlgebraicGeometry.Space.denseRange_pointsMap_yoneda_map_of_comp_isOpenImmersion`: if the
+  composite of `a` with an open immersion is dominant, then `a` has dense image on points.
 
 ## References
 
-* [Stacks Project, Tag 01RG](https://stacks.math.columbia.edu/tag/01RG)
 * [Stacks Project, Tag 03BX](https://stacks.math.columbia.edu/tag/03BX)
-* [Stacks Project, Tag 089G](https://stacks.math.columbia.edu/tag/089G)
-* [Stacks Project, Tag 089J](https://stacks.math.columbia.edu/tag/089J)
 -/
 
 @[expose] public section
@@ -74,13 +35,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **A morphism whose composite with an open immersion has dense image has dense image.** A
-nonempty open of the intermediate scheme has open nonempty image in the ambient one, which
-therefore meets the image of the composite; the open immersion being injective, the open itself
-meets the image of the first morphism.
-
-This is how Stacks 089J passes from scheme-theoretic density of `V` in the scheme-theoretic
-image `Z` to density of `V` in the open `X' ⊆ Z` out of which the cover is cut. -/
+/-- If the composite of `a` with an open immersion has dense image, then `a` has dense image. -/
 theorem denseRange_of_denseRange_comp_isOpenImmersion {A T Z : Scheme.{u}} (a : A ⟶ T)
     (b : T ⟶ Z) (hb : IsOpenImmersion b) (h : DenseRange ⇑(a ≫ b)) : DenseRange ⇑a := by
   have hb' := hb
@@ -103,8 +58,7 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Density of the image is transported along a commuting square whose sides are
-homeomorphisms. -/
+/-- A map conjugate by homeomorphisms to one with dense image has dense image. -/
 private theorem denseRange_of_comm_homeomorph {α α' β β' : Type*} [TopologicalSpace α]
     [TopologicalSpace α'] [TopologicalSpace β]
     [TopologicalSpace β'] {g : α → β} {g' : α' → β'} (eU : α ≃ₜ α') (eV : β ≃ₜ β')
@@ -112,13 +66,8 @@ private theorem denseRange_of_comm_homeomorph {α α' β β' : Type*} [Topologic
   have h' := eV.surjective.denseRange.comp h eV.continuous
   rwa [show eV ∘ g = g' ∘ eU from funext hnat, DenseRange, eU.surjective.range_comp] at h'
 
-/-- **A morphism of the big fppf category over `S` has dense image on points exactly when the
-morphism of schemes underlying it has dense image.**
-
-Clause (1) of Stacks 03BX identifies the point set of a represented presheaf with the
-underlying space of the representing scheme, homeomorphically and naturally; the two maps are
-therefore conjugate, and density of the image is invariant under conjugating by
-homeomorphisms. -/
+/-- A morphism of schemes of the site has dense image on the points of the represented algebraic
+spaces if and only if it has dense image. -/
 theorem denseRange_pointsMap_yoneda_map_iff {U V : BigFppfOver B S hS} (f : U ⟶ V) :
     DenseRange (pointsMap B S hS (yoneda.obj U) (yoneda.map f)) ↔
       DenseRange ⇑((BigFppfOver.toScheme B S hS).map f) := by
@@ -126,19 +75,12 @@ theorem denseRange_pointsMap_yoneda_map_iff {U V : BigFppfOver B S hS} (f : U �
   set eV := schemePointsHomeomorph B S hS V with heV
   have hnat : ∀ x, eV (pointsMap B S hS (yoneda.obj U) (yoneda.map f) x) =
       ((BigFppfOver.toScheme B S hS).map f) (eU x) := fun x ↦
-    pointsToScheme_pointsMap B S hS f x
+    pointsToScheme_pointsMap_yoneda B S hS f x
   exact ⟨denseRange_of_comm_homeomorph eU eV hnat, denseRange_of_comm_homeomorph eU.symm eV.symm
     fun y ↦ by rw [Homeomorph.symm_apply_eq, hnat, Homeomorph.apply_symm_apply]⟩
 
-/-- **The hypothesis `hdense` of
-`AlgebraicGeometry.Space.isProper_of_refinedValuativeCriterion`, for the dense open of Stacks
-089J.**
-
-If the composite of a morphism `a` of the site with an open immersion `b` of the site is
-dominant, then `a` has dense image on points. In Stacks 089J this is applied with `a` the
-inclusion of the complement of the diagonals into the cover `X' = ⋃ᵢ gᵢ⁻¹(W)`, with `b` the
-inclusion of that open into the scheme-theoretic image `Z`, and with the composite the morphism
-onto `Z`, which is dominant by Stacks 01RG. -/
+/-- If the composite of `a` with an open immersion is dominant, then `a` has dense image on the
+points of the represented algebraic spaces. -/
 theorem denseRange_pointsMap_yoneda_map_of_comp_isOpenImmersion
     {A T Z : BigFppfOver B S hS} (a : A ⟶ T) (b : T ⟶ Z)
     (hb : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map b))

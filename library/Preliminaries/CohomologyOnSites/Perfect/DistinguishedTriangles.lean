@@ -2,16 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DistinguishedTriangles.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.StrictlyPerfectApproximations
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 public import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
 public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Functoriality
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalRepresentationOfADerivedMap
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
 public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
 public import Preliminaries.ModulesOnSites.Sheaf.IteratedSlice
 import Preliminaries.Tags.StacksAttribute
@@ -105,8 +106,7 @@ variable [X.J.WEqualsLocallyBijective AddCommGrpCat.{0}]
 variable [∀ V : X.C, HasSheafify (X.J.over V) AddCommGrpCat.{0}]
 variable [∀ V : X.C, (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-attribute [local instance] preservesFiniteLimitsOverFunctor preservesFiniteColimitsOverFunctor
-  preservesFiniteLimitsOverMap' preservesFiniteColimitsOverMap'
+attribute [local instance] ovFunctorLimits ovFunctorColimits overMapLimits overMapColimits
 
 /-- The category of sheaves of modules over the restriction of the structure sheaf to an object
 `V` of the site has a derived category. -/

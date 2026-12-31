@@ -46,7 +46,7 @@ variable {Y W X : Scheme.{u}} [IsNormal Y] [IsLocallyNoetherian Y]
 if the degree of `D`, computed with this `r`, is nonnegative on every curve in a fibre of `h`. -/
 theorem isRelativelyNef_iff (h : Y ⟶ W) [IsProper h] {D : AlgebraicCycle Y ℚ}
     {E : AlgebraicCycle Y ℤ} {r : ℕ} (hr : 0 < r) (hE : E.toRat = r • D) (hl : E.IsLocallyPrincipal)
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E)] :
+    [DCAG.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (divisorSheaf E)] :
     IsRelativelyNef h D ↔ ∀ (w : W) (C : Scheme.{u}) (i : C ⟶ h.fiber w) (_ : IsClosedImmersion i)
       (_ : IsIntegral C) (hC : topologicalKrullDim C = 1),
       0 ≤ relativeCurveDegree h E r i hC.le := by

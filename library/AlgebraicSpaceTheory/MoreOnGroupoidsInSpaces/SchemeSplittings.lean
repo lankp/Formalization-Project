@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/SchemeSplittings.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -64,15 +65,8 @@ Clause (3) is proved, as
 modules actually assume is the *restriction-shaped* form of clause (3), namely an
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.OpenFiniteSubgroupoid` of the restriction, and the
 four obstructions between the two shapes are the ones listed in the docstring of
-`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.SplittingSchemes`.  Second, three pieces of
-infrastructure this neighbourhood uses are duplicated and should be unified rather than copied
-again: the preservation of equivalence relations under restriction, in both
-`SchemeTheory.GroupoidSchemes.Stabilizer.RestrictionEquivalenceRelation` and
-`SchemeTheory.GroupoidSchemes.FiniteFlatQuotient.RestrictionAffineQuotient`; the
-invariant affine open of Tag 03JE, in both
-`SchemeTheory.GroupoidSchemes.Stabilizer.InvariantAffineOpen` and
-`SchemeTheory.GroupoidSchemes.GroupSchemeProperties.InvariantAffineOpen`; and cases
-(1) and (2) of Tag 01ZY, in both
+`StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.SplittingSchemes`.  Second, cases
+(1) and (2) of Tag 01ZY are proved twice and should be unified rather than copied again, in
 `SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion` and
 `SchemeTheory.PropertiesOfSchemes.FiniteSetInAffineOpen`.
 

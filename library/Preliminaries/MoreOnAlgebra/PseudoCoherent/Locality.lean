@@ -2,97 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/PseudoCoherent/Locality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
-public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.Algebra.Ring.Shrink
-public import Mathlib.RingTheory.Localization.BaseChange
-public import Mathlib.RingTheory.RingHom.Flat
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Characterization
+public import Mathlib.CategoryTheory.Preadditive.LeftExact
 public import Preliminaries.CommutativeAlgebra.LocalProperties.StandardCover
 public import Preliminaries.MoreOnAlgebra.ExtendScalars.Flat
-public import Preliminaries.MoreOnAlgebra.Homology.PseudoCoherent
 public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Basic
-public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Characterization
-
-@[expose] public section
 
 /-!
 # Derived localization away from an element, and its effect on pseudo-coherence
 
-Let `R` be a commutative ring and let `f : R` be an element. Localization
-`R → Localization.Away f` is flat, so termwise extension of scalars along it is exact and descends
-to a functor `D(R) ⥤ D(R_f)` on derived categories: this is `localizationAwayFunctorAux`. This
-module constructs that functor, equips it with the shift comparison and the triangulated structure
-that exactness provides, and identifies its effect on cohomology: the `n`-th cohomology of the
-localization is the localization of the `n`-th cohomology.
-
-The remainder of the module proves that pseudo-coherence is local on a finite principal open cover:
-if the elements `f i` generate the unit ideal and an object of `D(R)` becomes (`m`-)pseudo-coherent
-after localization at every `f i`, then it is (`m`-)pseudo-coherent.
+Let `R` be a commutative ring and `f ∈ R`.  Localization at `f` is an exact functor `D(R) ⥤ D(R_f)`
+that commutes with cohomology.  Pseudo-coherence descends along a finite cover by such
+localizations.
 
 ## Main definitions
 
 * `DCAG.PseudoCoherence.localizationAwayFunctorAux`: derived extension of scalars from `R`
   to `Localization.Away f`.
-* `DCAG.PseudoCoherence.localizationAwayCommShift`,
-  `DCAG.PseudoCoherence.localizationAway_isTriangulated`: the shift comparison and the
-  triangulated structure carried by that functor.
 * `DCAG.PseudoCoherence.localizationAwayHomologyIso`: the identification
   `Hⁿ(K ⊗_R R_f) ≅ (Hⁿ K)_f`.
-* `DCAG.PseudoCoherence.mapDerivedCategoryCompHomologyFunctorIso`: an exact functor
-  commutes with the cohomology functors of the derived category.
 
 ## Main results
 
-* `DCAG.PseudoCoherence.isPseudoCoherentFrom_and_isPseudoCoherent_of_localizationAux`: both
+* `DCAG.PseudoCoherence.isPseudoCoherentFrom_and_isPseudoCoherent_of_localization`: both
   `m`-pseudo-coherence and pseudo-coherence descend along a finite principal open cover.
-* `DCAG.PseudoCoherence.isPseudoCoherentFrom_of_localization`: the `m`-pseudo-coherent half,
-  stated on its own.
 * `DCAG.PseudoCoherence.isPseudoCoherentFrom_of_finite_top_homology`: an object whose
   cohomology vanishes above `m` and is finite in degree `m` is `m`-pseudo-coherent.
-* `DCAG.PseudoCoherence.localizationAway_homology_isZero`: derived localization kills a
-  vanishing cohomology module.
-* `DCAG.PseudoCoherence.extendScalars_isBoundedFiniteFree`: extension of scalars preserves
-  bounded finite free complexes.
-* `DCAG.PseudoCoherence.localizationAway_isPseudoCoherentFrom_of_boundedFiniteFree`: the
-  derived localization of a bounded finite free complex is `m`-pseudo-coherent for every `m`.
-* `DCAG.PseudoCoherence.isPseudoCoherentFrom_boundedAbove`: an `m`-pseudo-coherent object
-  has cohomology vanishing in all large degrees.
-* `DCAG.PseudoCoherence.homology_isZero_of_epi_of_mono`: the cohomological criterion, read
-  off the long exact sequence, for the third vertex of a distinguished triangle to be acyclic in
-  a given degree.
 
-## Implementation notes
-
-The ring universe `u` and the module carrier universe are kept independent: the functor acts on
-`ModuleCat.{max v u}`, the smallest carrier universe containing both. Accordingly the
-left-exactness input is `extendScalars_preservesFiniteLimits_of_flat'` rather than Mathlib's
-`ModuleCat.preservesFiniteLimits_extendScalars_of_flat`, which only treats the carrier universe
-equal to the ring universe.
-
-`localizationAwayFunctorAux` is `Functor.mapDerivedCategory` applied to termwise extension of
-scalars. That construction needs additivity together with preservation of finite limits and of
-finite colimits; extension of scalars is a left adjoint, which gives additivity and the colimit
-half, and flatness of a localization gives the limit half. The same four instances are rebuilt
-inside each statement about the functor rather than being placed in the root instance set, because
-they are keyed on a `Fact`-wrapped flatness hypothesis and searching for them unguarded is
-expensive.
-
-`localizationAwayCommShift` and `localizationAway_isTriangulated` are provided as data and as a
-plain lemma rather than as instances, again to keep instance search cheap.
 
 ## References
 
 * [Stacks Project, Tag 064W](https://stacks.math.columbia.edu/tag/064W)
 * [Stacks Project, Tag 066D](https://stacks.math.columbia.edu/tag/066D)
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -132,7 +80,6 @@ noncomputable def mapDerivedCategoryCompHomologyFunctorIso
       mapHomologicalComplexCompHomologyFunctorIso F n ≪≫
       Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors C n).symm F)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Extension of scalars along `algebraMap R S` sends `M` to the base change `S ⊗_R M`. -/
 noncomputable def extendScalarsTensorIso
     {R : Type u} {S : Type u'} [CommRing R] [CommRing S] [Algebra R S]
@@ -150,9 +97,9 @@ noncomputable def localizationAwayFunctorAux {R : Type u} [CommRing R] (f : R) :
       DerivedCategory (ModuleCat.{max v u} (Localization.Away f)) := by
   let F := ModuleCat.extendScalars.{u, u, max v u}
     (algebraMap R (Localization.Away f))
-  letI : F.Additive := extendScalars_additive.{u, u, max v u} _
+  letI : F.Additive := ModuleCat.additive_extendScalars.{u, u, max v u} _
   letI : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away f) (Submonoid.powers f)))
   letI : PreservesColimitsOfSize.{0, 0} F :=
@@ -174,8 +121,8 @@ private theorem extendScalars_localizationAway_exact {R : Type u} [CommRing R] (
   have : PreservesColimitsOfSize.{0, 0} F :=
     (ModuleCat.extendRestrictScalarsAdj.{v, u, u}
       (algebraMap R (Localization.Away g))).leftAdjoint_preservesColimits
-  exact ⟨extendScalars_additive.{u, u, max v u} _,
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
+  exact ⟨ModuleCat.additive_extendScalars.{u, u, max v u} _,
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away g) (Submonoid.powers g))),
     PreservesColimitsOfSize.preservesFiniteColimits F⟩
@@ -187,9 +134,9 @@ private theorem extendScalars_localizationAway_exact {R : Type u} [CommRing R] (
     (localizationAwayFunctorAux.{u, v} g).CommShift ℤ := by
   let F := ModuleCat.extendScalars.{u, u, max v u}
     (algebraMap R (Localization.Away g))
-  let : F.Additive := extendScalars_additive.{u, u, max v u} _
+  let : F.Additive := ModuleCat.additive_extendScalars.{u, u, max v u} _
   let : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away g) (Submonoid.powers g)))
   let : PreservesColimitsOfSize.{0, 0} F :=
@@ -214,8 +161,6 @@ lemma localizationAway_isTriangulated {R : Type u} [CommRing R] (g : R) :
 
 attribute [local instance] localizationAway_isTriangulated
 
-set_option backward.defeqAttrib.useBackward true in
-set_option backward.isDefEq.respectTransparency false in
 /-- The `n`-th cohomology of the derived localization of `K` is the localization of the `n`-th
 cohomology of `K`. -/
 noncomputable def localizationAwayHomologyIso {R : Type u} [CommRing R] (g : R)
@@ -228,9 +173,9 @@ noncomputable def localizationAwayHomologyIso {R : Type u} [CommRing R] (g : R)
           ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) n).obj K)) := by
   let F := ModuleCat.extendScalars.{u, u, max v u}
     (algebraMap R (Localization.Away g))
-  let : F.Additive := extendScalars_additive.{u, u, max v u} _
+  let : F.Additive := ModuleCat.additive_extendScalars.{u, u, max v u} _
   let : PreservesFiniteLimits F :=
-    extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
+    ModuleCat.extendScalars_preservesFiniteLimits_of_flat'.{u, v} _
       (RingHom.flat_algebraMap_iff.mpr
         (IsLocalization.flat (Localization.Away g) (Submonoid.powers g)))
   let : PreservesColimitsOfSize.{0, 0} F :=
@@ -276,17 +221,6 @@ lemma homology_isZero_of_epi_of_mono
 
 /-! ### Pseudo-coherence and bounded finite free complexes -/
 
-/-- An `m`-pseudo-coherent object is `b`-pseudo-coherent for every `b ≥ m`. -/
-lemma isPseudoCoherentFrom_mono {R : Type u} [Ring R]
-    {K : DerivedCategory (ModuleCat.{v} R)} {a b : ℤ}
-    (h : IsPseudoCoherentFrom K a) (hab : a ≤ b) : IsPseudoCoherentFrom K b := by
-  obtain ⟨E, hE, α, hα, eα⟩ := h
-  refine ⟨E, hE, α, fun i hi ↦ hα i (lt_of_le_of_lt hab hi), ?_⟩
-  rcases hab.eq_or_lt with rfl | hab
-  · exact eα
-  · have := hα b hab
-    infer_instance
-
 /-- An `m`-pseudo-coherent object has vanishing cohomology in all sufficiently large degrees. -/
 lemma isPseudoCoherentFrom_boundedAbove {R : Type u} [Ring R]
     {K : DerivedCategory (ModuleCat.{v} R)} {m : ℤ} (h : IsPseudoCoherentFrom K m) :
@@ -298,11 +232,11 @@ lemma isPseudoCoherentFrom_boundedAbove {R : Type u} [Ring R]
   have hEi : IsZero ((HomologicalComplex.homologyFunctor (ModuleCat.{v} R)
       (ComplexShape.up ℤ) i).obj E) :=
     ShortComplex.isZero_homology_of_isZero_X₂ (E.sc i)
-      ((CochainComplex.isStrictlyLE_iff E b).mp hb i (by omega))
+      ((CochainComplex.isStrictlyLE_iff E b).mp hb i (by lia))
   have hQEi : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).obj
       (DerivedCategory.Q.obj E)) :=
     ((DerivedCategory.homologyFunctorFactors (ModuleCat.{v} R) i).app E).isZero_iff.mpr hEi
-  have := hα i (by omega)
+  have := hα i (by lia)
   exact hQEi.of_iso (asIso ((DerivedCategory.homologyFunctor
     (ModuleCat.{v} R) i).map α)).symm
 
@@ -374,6 +308,39 @@ lemma isPseudoCoherentFrom_of_finite_top_homology
 
 /-! ### Descent of pseudo-coherence along a finite principal open cover -/
 
+/-- If the localizations of `K` at a finite principal open cover are `n`-pseudo-coherent and the
+cohomology of `K` vanishes above `n`, then the cohomology of `K` in degree `n` is finite. -/
+private lemma finite_homology_of_localization
+    {R : Type u} [CommRing R] {ι : Type*}
+    (f : ι → R) (hf : Ideal.span (Set.range f) = ⊤) (n : ℤ)
+    (K : DerivedCategory (ModuleCat.{max v u} R))
+    (hK : ∀ j : ℤ, n < j →
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) j).obj K))
+    (hlocal : ∀ i, IsPseudoCoherentFrom ((localizationAwayFunctorAux.{u, v} (f i)).obj K) n) :
+    Module.Finite R ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) n).obj K) := by
+  apply Module.Finite.of_localizationSpan_range f hf
+  intro i
+  have := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom _ n (hlocal i)
+    (fun j hj ↦ localizationAway_homology_isZero (f i) K j (hK j hj))
+  exact Module.Finite.equiv (localizationAwayHomologyIso (f i) K n).toLinearEquiv
+
+/-- In a distinguished triangle whose first map is an isomorphism in cohomology above degree `n` and
+an epimorphism in degree `n`, the cohomology of the third object vanishes from degree `n` on. -/
+private lemma homology_isZero_of_isIso_of_epi {R : Type u} [Ring R]
+    (T : Pretriangulated.Triangle (DerivedCategory (ModuleCat.{v} R))) (hT : T ∈ distTriang _)
+    (n : ℤ)
+    (hiso : ∀ i, n < i → IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) i).map T.mor₁))
+    (hepi : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) n).map T.mor₁))
+    (j : ℤ) (hj : n ≤ j) :
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) j).obj T.obj₃) := by
+  have : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{v} R) j).map T.mor₁) := by
+    rcases hj.eq_or_lt with rfl | hj
+    · exact hepi
+    · have := hiso j hj
+      infer_instance
+  have := hiso (j + 1) (by lia)
+  exact homology_isZero_of_epi_of_mono T hT j
+
 /-- `m`-pseudo-coherence descends along a finite principal open cover once the cohomology of `K` is
 known to vanish above `m + d`. -/
 lemma isPseudoCoherentFrom_of_localization_of_bound
@@ -392,31 +359,15 @@ lemma isPseudoCoherentFrom_of_localization_of_bound
     let n : ℤ := m + d
     have hvanish (j : ℤ) (hj : n < j) :
         IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) j).obj K) :=
-      hK j (by dsimp [n] at hj; omega)
-    have hfinite : Module.Finite R
-        ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) n).obj K) := by
-      apply Module.Finite.of_localizationSpan_range f hf
-      intro i
-      have := _root_.PseudoCoherence.finite_homology_of_isPseudoCoherentFrom _ n
-        (isPseudoCoherentFrom_mono (hlocal i) (by dsimp [n]; omega))
-        (fun j hj ↦ localizationAway_homology_isZero (f i) K j (hvanish j hj))
-      exact Module.Finite.equiv (localizationAwayHomologyIso (f i) K n).toLinearEquiv
+      hK j (by dsimp [n] at hj; lia)
+    have := finite_homology_of_localization.{u, v} f hf n K hvanish
+      fun i ↦ (hlocal i).mono (by dsimp [n]; lia)
     obtain ⟨E, hE, α, hα, eα⟩ := isPseudoCoherentFrom_of_finite_top_homology K n hvanish
     obtain ⟨C, β, γ, hT⟩ := Pretriangulated.distinguished_cocone_triangle α
     let T := Pretriangulated.Triangle.mk α β γ
     have hC : ∀ j : ℤ, m + d ≤ j →
-        IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) j).obj C) := by
-      intro j hj
-      have hepi : Epi
-          ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) j).map T.mor₁) := by
-        rcases (show n ≤ j from hj).eq_or_lt with rfl | hnj
-        · exact eα
-        · have hIso : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R)
-              j).map T.mor₁) := hα j hnj
-          infer_instance
-      have hiso : IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R)
-          (j + 1)).map T.mor₁) := hα (j + 1) (by dsimp [n]; omega)
-      exact homology_isZero_of_epi_of_mono T hT j
+        IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{max v u} R) j).obj C) :=
+      homology_isZero_of_isIso_of_epi T hT n hα eα
     have hClocal (i : ι) :
         IsPseudoCoherentFrom ((localizationAwayFunctorAux.{u, v} (f i)).obj C) m :=
       _root_.PseudoCoherence.isPseudoCoherent_of_distinguished_one m
@@ -452,12 +403,13 @@ lemma isPseudoCoherentFrom_of_localization
         ((localVanish j hj i).of_iso (localizationAwayHomologyIso (f i) K j).symm)
   have hmN : m ≤ N := le_max_left _ _
   exact isPseudoCoherentFrom_of_localization_of_bound f hf m (N - m).toNat K
-    (fun j hj ↦ globalVanish j (by omega)) hlocal
+    (fun j hj ↦ globalVanish j (by lia)) hlocal
 
-/-- Both `m`-pseudo-coherence and pseudo-coherence descend along a finite principal open cover:
-if the elements `f i` generate the unit ideal and `K` becomes (`m`-)pseudo-coherent after
-localization at every `f i`, then `K` is (`m`-)pseudo-coherent. -/
-theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_localizationAux
+/-- Stacks 066D. Both `m`-pseudo-coherence and pseudo-coherence descend along a finite principal
+open cover: if the elements `f i` generate the unit ideal and `K` becomes (`m`-)pseudo-coherent
+after localization at every `f i`, then `K` is (`m`-)pseudo-coherent. -/
+@[stacks 066D]
+theorem isPseudoCoherentFrom_and_isPseudoCoherent_of_localization
     {R : Type u} [CommRing R] {ι : Type*} [Finite ι]
     (f : ι → R) (hf : Ideal.span (Set.range f) = ⊤)
     (K : DerivedCategory (ModuleCat.{max v u} R)) (m : ℤ) :

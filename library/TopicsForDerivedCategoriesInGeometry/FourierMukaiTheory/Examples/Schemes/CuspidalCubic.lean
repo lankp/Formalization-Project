@@ -5,12 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Specialization.Lifting
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.NilpotentCertified
+public import Preliminaries.MoreOnAlgebra.FiniteTorDimension
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.CohenMacaulay.Equidimensional
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Noetherian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.QuasiExcellent
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularFibreProduct
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Regularity.RegularLocus
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteObjectOfFinitePresentation
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SiteObjectOver
 public import Mathlib.RingTheory.FiniteType
 public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
 public import Preliminaries.CommutativeAlgebra.Depth.Dimension

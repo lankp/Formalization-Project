@@ -2,41 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FiniteFlatQuotientRepresents.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.Sites.PreservesSheafification
 public import SchemeTheory.GroupoidSchemes.Spaces.QuotientSheaf
 
 /-!
-# Representation of a quotient sheaf, before and after lifting the universe
-
-A quotient sheaf of a pre-relation on schemes over `S` can be formed in two ways on a site
-whose objects live one universe above its morphisms. Either the quotient presheaf is
-sheafified in `Type u`, the universe of the morphisms of `Over S`, which needs
-`CategoryTheory.HasSheafify` for that universe; or its values are lifted to `Type (u + 1)`
-first and sheafified there, where the ordinary plus construction is available. Representation
-of the quotient by a scheme is then expressed in two shapes which are not the same statement:
-an isomorphism of *sheaves* of `Type u` out of the sheafification of the quotient presheaf, or
-an isomorphism of *presheaves* of `Type (u + 1)` out of the sheafification of the lifted quotient
-presheaf. On an essentially small site the second follows from the first, because `ULift`
-commutes with sheafification there.
+# Quotient sheaves and the lift to a larger universe
 
 ## Main results
 
-* `DCAG.Groupoids.exists_iso_sheafifyUlift_quotientPresheaf`: from an isomorphism of sheaves
-  of `Type u` identifying the quotient sheaf of a pre-relation with the functor of points of a
-  scheme `M`, compatibly with a given map `U ⟶ M`, one obtains an isomorphism out of the
-  sheafification of the lifted quotient presheaf onto the lifted functor of points of `M`,
-  compatible with the same map.
+* `DCAG.Groupoids.exists_iso_sheafifyUlift_quotientPresheaf`: if a scheme represents the quotient
+  sheaf of a pre-relation, the sheafification of the lifted quotient presheaf is its lifted functor
+  of points.
 
 ## References
 
 * [Stacks Project, Tag 02VG](https://stacks.math.columbia.edu/tag/02VG)
-* [Stacks Project, Tag 03BM](https://stacks.math.columbia.edu/tag/03BM)
-* [Stacks Project, Tag 07S6](https://stacks.math.columbia.edu/tag/07S6)
 -/
 
 @[expose] public section
@@ -49,13 +33,10 @@ universe u
 
 namespace DCAG.Groupoids
 
-/-- **Sheafifying the lifted quotient presheaf represents the same quotient.** Let `j` be a
-pre-relation on schemes over `S`, let `f : U ⟶ M` be a map out of its object scheme, and
-suppose the quotient sheaf of `j` for a topology `J` on an essentially small site is
-isomorphic, as a sheaf of `Type u`, to the restricted functor of points of `M`, by an
-isomorphism which carries the canonical projection to `f`. Then the sheafification of the
-quotient presheaf of `j` with values lifted to `Type (u + 1)` is isomorphic to the lifted
-restricted functor of points of `M`, again compatibly with `f`. -/
+/-- Let `j` be a pre-relation on a scheme $U$ over $S$ and let `f` be a morphism from $U$ to $M$. If
+the quotient sheaf of `j` on an essentially small site is isomorphic to the functor of points of
+$M$, compatibly with `f`, then the sheafification of the quotient presheaf with values lifted to
+`Type (u + 1)` is isomorphic to the lifted functor of points of $M$, compatibly with `f`. -/
 theorem exists_iso_sheafifyUlift_quotientPresheaf {S : Scheme.{u}} {C : Type (u + 1)}
     [Category.{u} C] [EssentiallySmall.{u} C] (J : GrothendieckTopology C)
     [HasSheafify J (Type u)] [HasSheafify J (Type (u + 1))] (F : C ⥤ Over S)

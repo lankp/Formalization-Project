@@ -58,10 +58,10 @@ theorem isIntegralSpace_iff (hW : IsNoetherianSpace W) :
   isIntegralSpace_iff_of_isNoetherian hW
 
 /-- The space of points of a Noetherian algebraic space is sober (AxiomMath's
-`AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace`). -/
+`AlgebraicGeometry.Space.isSoberSpace_points_of_isDecentSpace`). -/
 theorem stacksSober_pts (hW : IsNoetherianSpace W) : IsSoberSpace (Pts W) :=
-  stacksSober_points_of_isDecentSpace B S hS W.2
-    (isDecentSpace_of_isNoetherian B S hS B.contains_terminal W.2 hW)
+  isSoberSpace_points_of_isDecentSpace B S hS W.2
+    (isDecentSpace_of_isNoetherian B S hS W.2 hW)
 
 /-- **Definition 3.5** (`def:triangulated-integral`), the generic point: an integral Noetherian
 algebraic space `W` has exactly one point `η` whose closure is `|W|`.

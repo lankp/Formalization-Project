@@ -2,67 +2,43 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/DenseSchematicLocusBoundedChart.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.KernelPairRelation
+public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.FinitenessConditions
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.BoundedChartTopStratum
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.ConstantFibreDegreeChart
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.DenseSchematicLocus
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.MonomorphicFieldRepresentative
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Groupoids.FiniteFlatQuotient.FppfQuotient
 public import SchemeTheory.PropertiesOfSchemes.AmpleCluster.QuasiAffineAndImmersion
+public import SchemeTheory.TopologiesOnSchemes.Fppf.Sheafification
 
 /-!
-# The schematic locus of a space with a bounded affine chart
+# The schematic locus of an algebraic space with a bounded affine chart
 
-Stacks 03JI says that a reasonable algebraic space has a dense open subspace which is a scheme.
-This file proves that conclusion for a space presented by a *single* surjective étale chart by an
-affine scheme whose fibres are universally bounded in the sense of Stacks 03JL.
+Let `X` be an algebraic space with a surjective étale chart by an affine scheme whose fibres are
+universally bounded. Then `X` has a dense open subspace that is a scheme.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.property_map_snd_of_isPullback`: the fibre of a base change agrees
-  with the fibre of the original morphism above the composed test morphism.
-* `AlgebraicGeometry.Space.exists_chart_openSubspaceOfPoints`: **the restriction of an étale
-  chart to an open subspace.** For a surjective étale chart `φ : h_U ⟶ X` and an open set `W` of
-  points of `X`, an open subscheme `V ⊆ U` and a surjective étale chart
-  `ψ : h_V ⟶ X_W` of the open subspace cut out by `W`, with the Cartesian square relating the
-  two.
-* `AlgebraicGeometry.Space.exists_affineOpen_containing_finite_of_isOpenImmersion_isAffine`:
-  Stacks 01ZY for an open subscheme of an affine scheme.
+* `AlgebraicGeometry.Space.exists_denseRange_isRepresentable_isOpenSubspace_of_boundedAffineChart`:
+  the statement above
 * `isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFree_relation`, in the
-  namespace `AlgebraicGeometry.Space`: an algebraic space over `S` with a surjective étale chart
-  whose self base change is finite locally free, and whose finite sets of points lie in affine
-  opens, is representable.
-* `exists_denseRange_isRepresentable_isOpenSubspace_of_boundedAffineChart`, in the namespace
-  `AlgebraicGeometry.Space`: the conclusion of Stacks 03JI for a space presented by one bounded
-  affine chart.
-
-## Implementation notes
-
-The last result is not tagged: Stacks 03JI assumes the space reasonable (condition (2) of
-Stacks 03JT), whereas this one assumes a single surjective étale chart by an affine scheme with
-bounded fibres. `AlgebraicGeometry.Space.exists_boundedEtaleCover_of_isReasonableSpace` gives
-only a jointly surjective family of such charts (condition (1) of Stacks 03JT).
-
-`AlgebraicGeometry.Space.property_map_snd_of_isPullback` and
-`AlgebraicGeometry.Space.property_map_snd_yoneda_map_comp_iff` of
-`AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.ConstantFibreDegreeChart` are different
-statements and
-neither subsumes the other: the latter restricts the test morphism, the former the morphism being
-base changed. Keep both until a common generalisation, with both edges variable, is written.
+  namespace `AlgebraicGeometry.Space`: an algebraic space `Z` with a surjective étale chart `V` is a
+  scheme if `V ×_Z V ⟶ V` is finite locally free and every finite subset of `V` lies in an affine
+  open subscheme
+* `AlgebraicGeometry.Space.exists_chart_openSubspaceOfPoints`: an étale chart restricts to an étale
+  chart of an open subspace
+* `AlgebraicGeometry.Space.property_map_snd_of_isPullback`: the fibres of a base change of a
+  morphism are fibres of the morphism
 
 ## References
 
+* [Stacks Project, Tag 01ZY](https://stacks.math.columbia.edu/tag/01ZY)
 * [Stacks Project, Tag 03JI](https://stacks.math.columbia.edu/tag/03JI)
 * [Stacks Project, Tag 03JL](https://stacks.math.columbia.edu/tag/03JL)
-* [Stacks Project, Tag 086T](https://stacks.math.columbia.edu/tag/086T)
-* [Stacks Project, Tag 03JH](https://stacks.math.columbia.edu/tag/03JH)
-* [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
-* [Stacks Project, Tag 01ZY](https://stacks.math.columbia.edu/tag/01ZY)
-* [Stacks Project, Tag 07S6](https://stacks.math.columbia.edu/tag/07S6)
 -/
 
 @[expose] public noncomputable section
@@ -78,13 +54,11 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The fibre of a base change -/
+/-! ### The fibres of a base change -/
 
-/-- **The fibre of a base change.** Let `ψ : h_V ⟶ Z` be the base change of `φ : h_U ⟶ X` along
-`κ : Z ⟶ X`. Then for a test morphism `a : h_T ⟶ Z` the scheme representing the fibre of `ψ`
-above `a` and the one representing the fibre of `φ` above `a ≫ κ` are isomorphic over `T`, so any
-property of morphisms of schemes which respects isomorphisms holds of one exactly when it holds
-of the other. -/
+/-- Let `ψ : V ⟶ Z` be the base change of `φ : U ⟶ X` along `κ : Z ⟶ X`, and let `T` be a scheme
+over `Z`. A property of morphisms of schemes that respects isomorphisms holds for the base change of
+`ψ` to `T` if and only if it holds for the base change of `φ` to `T`. -/
 theorem property_map_snd_of_isPullback (P : MorphismProperty Scheme.{u}) [P.RespectsIso]
     {X Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U V : BigFppfOver B S hS}
     {φ : yoneda.obj U ⟶ X} (hφ : yoneda.relativelyRepresentable φ)
@@ -92,25 +66,13 @@ theorem property_map_snd_of_isPullback (P : MorphismProperty Scheme.{u}) [P.Resp
     {κ : Z ⟶ X} {j : V ⟶ U} (hsq : IsPullback ψ (yoneda.map j) κ φ)
     {T : BigFppfOver B S hS} (a : yoneda.obj T ⟶ Z) :
     P ((BigFppfOver.toScheme B S hS).map (hψ.snd a)) ↔
-      P ((BigFppfOver.toScheme B S hS).map (hφ.snd (a ≫ κ))) := by
-  set F := BigFppfOver.toScheme B S hS with hF
-  have hpaste : IsPullback (hψ.fst a ≫ yoneda.map j) (yoneda.map (hψ.snd a)) φ (a ≫ κ) :=
-    ((hψ.isPullback a).flip.paste_vert hsq).flip
-  set e := yoneda.preimageIso
-    (hpaste.isoIsPullback _ _ (hφ.isPullback (a ≫ κ))) with hedef
-  have he : e.hom ≫ hφ.snd (a ≫ κ) = hψ.snd a := by
-    apply yoneda.map_injective
-    rw [yoneda.map_comp, hedef]
-    simp only [Functor.preimageIso_hom, Functor.map_preimage]
-    exact hpaste.isoIsPullback_hom_snd _ _ (hφ.isPullback (a ≫ κ))
-  have hiso : IsIso (F.map e.hom) := (F.mapIso e).isIso_hom
-  rw [← he, F.map_comp]
-  exact P.cancel_left_of_respectsIso (F.map e.hom) _
+      P ((BigFppfOver.toScheme B S hS).map (hφ.snd (a ≫ κ))) :=
+  property_map_iff_of_isPullback B S hS P hφ ((hψ.isPullback a).flip.paste_vert hsq).flip
 
 /-! ### Finite sets of points of an open subscheme of an affine scheme -/
 
-/-- **Stacks 01ZY for an open subscheme of an affine scheme.** If a scheme admits an open
-immersion into an affine scheme then every finite set of its points lies in an affine open. -/
+/-- A finite set of points of an open subscheme of an affine scheme lies in an affine open subscheme
+(see [Stacks, Tag 01ZY]). -/
 theorem exists_affineOpen_containing_finite_of_isOpenImmersion_isAffine {V U : Scheme.{u}}
     (i : V ⟶ U) [_root_.AlgebraicGeometry.IsOpenImmersion i] [IsAffine U]
     {E : Set V} (hE : E.Finite) : ∃ O : V.Opens, IsAffineOpen O ∧ E ⊆ O :=
@@ -118,11 +80,9 @@ theorem exists_affineOpen_containing_finite_of_isOpenImmersion_isAffine {V U : S
 
 /-! ### Restricting a chart to an open subspace -/
 
-/-- **The restriction of an étale chart to an open subspace.** Let `φ : h_U ⟶ X` be a surjective
-étale chart of a presheaf on the big fppf site of `S` and let `W` be an open set of points of `X`.
-Then the open subspace of Stacks 03BZ cut out by `W` has a surjective étale chart by an open
-subscheme `V` of `U`: the inverse image of `W`, which is an open subscheme because `W` is open for
-the point topology of Stacks 03BX. -/
+/-- Let `U ⟶ X` be a surjective étale chart and `W` an open subset of `|X|`. The open subspace of
+`X` with points `W` has a surjective étale chart by an open subscheme of `U`, its inverse image in
+`U`. -/
 theorem exists_chart_openSubspaceOfPoints {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X)
     (hsurj : (MorphismProperty.inverseImage (@Surjective.{u})
@@ -157,18 +117,9 @@ theorem exists_chart_openSubspaceOfPoints {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (MorphismProperty.relative_isStableUnderBaseChange P).of_isPullback hpb.flip h
   exact ⟨V, i, _, hi, hpb, hbc _ hsurj, hbc _ hetale⟩
 
-/-- The Yoneda transpose of the image of a section under a morphism of presheaves is the
-transpose of the section followed by that morphism. -/
-private theorem yonedaEquiv_symm_app {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (α : F ⟶ G)
-    {T : BigFppfOver B S hS} (x : F.obj (Opposite.op T)) :
-    yonedaEquiv.symm (α.app (Opposite.op T) x) = yonedaEquiv.symm x ≫ α := by
-  apply yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, yonedaEquiv_comp, Equiv.apply_symm_apply]
+/-! ### Representability by a finite locally free relation -/
 
-/-! ### Representability from a finite locally free étale relation -/
-
-/-- The two projections of the self base change of a morphism are interchanged by the symmetry
-isomorphism of the fibre product, so one is finite locally free as soon as the other is. -/
+/-- If the second projection `V ×_Z V ⟶ V` is finite locally free, then so is the first. -/
 private theorem isFiniteLocallyFree_map_fst'_self
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {V : BigFppfOver B S hS} {ψ : yoneda.obj V ⟶ Z}
     (hrep : yoneda.relativelyRepresentable ψ)
@@ -181,10 +132,9 @@ private theorem isFiniteLocallyFree_map_fst'_self
   rw [← he]
   exact MorphismProperty.RespectsIso.precomp (@IsFiniteLocallyFree.{u}) _ _ hs
 
-/-- **An algebraic space with a surjective étale chart whose relation is finite locally free is a
-scheme.** Let `ψ : h_V ⟶ Z` be a surjective étale chart of an algebraic space over `S` and let the
-self base change of `ψ` — the relation `R = V ×_Z V` — be finite locally free. If moreover every
-finite set of points of `V` lies in an affine open, then `Z` is representable. -/
+/-- Let `V ⟶ Z` be a surjective étale chart of an algebraic space such that `V ×_Z V ⟶ V` is finite
+locally free and every finite subset of `V` lies in an affine open subscheme. Then `Z` is a scheme.
+-/
 theorem isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFree_relation
     {Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hZ : IsAlgebraicSpace B S hS Z)
     {V : BigFppfOver B S hS} (ψ : yoneda.obj V ⟶ Z)
@@ -197,78 +147,71 @@ theorem isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFr
     (haffine : ∀ E : Set ((BigFppfOver.toScheme B S hS).obj V), E.Finite →
       ∃ O : ((BigFppfOver.toScheme B S hS).obj V).Opens, IsAffineOpen O ∧ E ⊆ O) :
     Z.IsRepresentable := by
-  classical
-  let _ : EssentiallySmall.{u} (BigFppfOver B S hS) :=
-    inferInstanceAs (EssentiallySmall.{u} (CostructuredArrow (𝟭 B.Schemes) (B.obj hS)))
-  let _ : HasSheafify (BigFppfOver.topology B S hS) (Type u) :=
-    hasSheafifyEssentiallySmallSite.{_, _, _, _, u} (BigFppfOver.topology B S hS) _
-  set hrep := relativelyRepresentable_of_isAlgebraicSpace B S hS hZ ψ with hrepdef
-  set t : hrep.pullback ψ ⟶ V := hrep.fst' ψ with htdef
-  set s : hrep.pullback ψ ⟶ V := hrep.snd ψ with hsdef
+  let hrep := relativelyRepresentable_of_isAlgebraicSpace B S hS hZ ψ
+  let t : hrep.pullback ψ ⟶ V := hrep.fst' ψ
+  let s : hrep.pullback ψ ⟶ V := hrep.snd ψ
+  let H : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   have hR : IsPullback (yoneda.map t) (yoneda.map s) ψ ψ := hrep.isPullback' ψ
-  have hflft : IsFiniteLocallyFree
-      (((Over.post (X := B.obj hS) B.inclusion).map t).left) :=
-    isFiniteLocallyFree_map_fst'_self B S hS hrep hflf
-  have hflfs : IsFiniteLocallyFree
-      (((Over.post (X := B.obj hS) B.inclusion).map s).left) := hflf
-  have haffine' : ∀ E : Set (((Over.post (X := B.obj hS) B.inclusion).obj V).left), E.Finite →
-      ∃ O : (((Over.post (X := B.obj hS) B.inclusion).obj V).left).Opens,
-        IsAffineOpen O ∧ E ⊆ O := haffine
   obtain ⟨M, π, hsize, hflfπ, hsurjπ, hpbπ⟩ :=
-    GroupoidScheme.exists_schemeQuotient_of_isFiniteLocallyFree_relation B S hS
-      ((Over.post (X := B.obj hS) B.inclusion).map t)
-      ((Over.post (X := B.obj hS) B.inclusion).map s) hflft hflfs
-      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) V.left.2 haffine'
-  have hM : B.Contains M.left := lt_of_le_of_lt hsize V.left.2
-  set U' : BigFppfOver B S hS := Over.mk (⟨M.hom⟩ : B.obj hM ⟶ B.obj hS) with hU'def
-  obtain ⟨m, d, hmπ, hmono, hfd⟩ :=
-    exists_mono_yoneda_of_isPullback B S hS hZ.isSheaf ψ t s hR (U' := U') π
+    GroupoidScheme.exists_schemeQuotient_of_isFiniteLocallyFree_relation B S hS (H.map t) (H.map s)
+      (isFiniteLocallyFree_map_fst'_self B S hS hrep hflf) hflf
+      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) V.left.2 haffine
+  have hM : B.Contains M.left := hsize.trans_lt V.left.2
+  obtain ⟨m, d, -, hmono, hfd⟩ :=
+    exists_mono_yoneda_of_isPullback B S hS hZ.isSheaf ψ t s hR
+      (U' := Over.mk (⟨M.hom⟩ : B.obj hM ⟶ B.obj hS)) π
       (IsFiniteLocallyFree.flat π.left) (IsFiniteLocallyFree.locallyOfFinitePresentation π.left)
       hsurjπ hpbπ
-  have hts : t ≫ m = s ≫ m := by
-    refine (Over.post (X := B.obj hS) B.inclusion).map_injective ?_
-    rw [Functor.map_comp, Functor.map_comp, hmπ]
-    exact hpbπ.w
-  obtain ⟨hRsh, hUsh, hcolim⟩ :=
-    isCoequalizer_of_surjectiveEtale B S hS ψ t s hR hZ hsurj hetale
-  obtain ⟨hcolim⟩ := hcolim
-  set J := BigFppfOver.topology B S hS with hJdef
-  let RF : Sheaf J (Type u) := ⟨yoneda.obj (hrep.pullback ψ), hRsh⟩
-  let UF : Sheaf J (Type u) := ⟨yoneda.obj V, hUsh⟩
-  let MF : Sheaf J (Type u) := ⟨yoneda.obj U', isSheaf_yoneda_obj B S hS U'⟩
-  let ZF : Sheaf J (Type u) := ⟨Z, hZ.isSheaf⟩
-  let tf : RF ⟶ UF := ⟨yoneda.map t⟩
-  let sf : RF ⟶ UF := ⟨yoneda.map s⟩
-  let ff : UF ⟶ ZF := ⟨ψ⟩
-  let mf : UF ⟶ MF := ⟨yoneda.map m⟩
-  let dS : MF ⟶ ZF := ⟨d⟩
-  have hwm : tf ≫ mf = sf ≫ mf := by
-    refine Sheaf.hom_ext ?_
-    change yoneda.map t ≫ yoneda.map m = yoneda.map s ≫ yoneda.map m
-    rw [← Functor.map_comp, ← Functor.map_comp, hts]
-  have hwf : tf ≫ ff = sf ≫ ff := Sheaf.hom_ext hR.w
-  have hcolim' : IsColimit (Cofork.ofπ ff hwf) := hcolim
-  set c := hcolim'.desc (Cofork.ofπ mf hwm) with hcdef
-  have hc : ff ≫ c = mf := by
-    simpa only [Cofork.π_ofπ] using
-      Cofork.IsColimit.π_desc (t := Cofork.ofπ mf hwm) hcolim'
-  have hmd : mf ≫ dS = ff := Sheaf.hom_ext hfd
-  have hsplit : c ≫ dS = 𝟙 ZF := by
-    refine Cofork.IsColimit.hom_ext hcolim' ?_
-    simp only [Cofork.π_ofπ, ← Category.assoc, hc, hmd]
-    exact (Category.comp_id ff).symm
-  have hsplit' : c.hom ≫ d = 𝟙 Z := Sheaf.hom_ext_iff.mp hsplit
-  have _ : Mono d := hmono
-  have _ : IsSplitEpi d := IsSplitEpi.mk' ⟨c.hom, hsplit'⟩
-  have _ : IsIso d := isIso_of_mono_of_isSplitEpi d
+  have hψ : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) (yoneda.map m ≫ d) :=
+    hfd ▸ isLocallySurjective_of_surjective_etale B S hS ψ hsurj hetale
+  have := Presheaf.isLocallySurjective_of_isLocallySurjective (BigFppfOver.topology B S hS)
+    (yoneda.map m) d
+  have hd : IsIso d := CategoryTheory.Presheaf.isIso_of_mono_of_isLocallySurjective
+    (BigFppfOver.topology B S hS)
+    (isAlgebraicSpace_yoneda B S hS _).isSheaf hZ.isSheaf d
   exact Functor.IsRepresentable.mk' (asIso d)
 
-/-! ### The dense schematic locus of a space with a bounded affine chart -/
+/-! ### The dense schematic locus -/
 
-/-- **The schematic locus is dense for a space with a bounded affine chart.** Let `X` be an
-algebraic space over a scheme `S` admitting a surjective étale chart `φ : h_U ⟶ X` by an affine
-scheme whose fibres are universally bounded in the sense of Stacks 03JL. Then `X` has a
-representable open subspace whose point set is dense: the conclusion of Stacks 03JI. -/
+/-- Let `φ : U ⟶ X` be a surjective étale chart of an algebraic space by an affine scheme, and let
+`W` be an open subset of `|X|` such that the fibre of `φ` over every field-valued point in `W` is
+finite locally free of rank `d`. The open subspace of `X` with points `W` is a scheme. -/
+private theorem isRepresentable_openSubspaceOfPoints
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
+    {U : BigFppfOver B S hS} (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
+    (φ : yoneda.obj U ⟶ X)
+    (hsurj : (MorphismProperty.inverseImage (@Surjective.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf φ)
+    (hetale : (MorphismProperty.inverseImage (@Etale.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf φ)
+    {W : Set (points B S hS X)} (hW : IsOpen W) (d : ℕ)
+    (hrank : ∀ q : FieldValuedPoint B S hS X, q.class B S hS X ∈ W →
+      IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map
+        ((relativelyRepresentable_of_isAlgebraicSpace B S hS hX φ).snd
+          (yonedaEquiv.symm q.value))) d) :
+    (openSubspaceOfPoints B S hS X W).toFunctor.IsRepresentable := by
+  have hZ := isOpenSubspace_openSubspaceOfPoints B S hS hX W hW
+  obtain ⟨V, i, ψ, hi, hpb, hψsurj, hψetale⟩ :=
+    exists_chart_openSubspaceOfPoints B S hS φ hsurj hetale W hW
+  have hV : Scheme.IsSeparated ((BigFppfOver.toScheme B S hS).obj V) := by
+    refine ⟨?_⟩
+    rw [← terminal.comp_from ((BigFppfOver.toScheme B S hS).map i)]
+    infer_instance
+  refine isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFree_relation
+    B S hS hZ.1 ψ hψsurj hψetale
+    (isFiniteLocallyFree_map_snd_self_of_isSeparated_scheme B S hS hZ.1 ψ hψetale hV d fun p ↦ ?_)
+    fun E hE ↦ exists_affineOpen_containing_finite_of_isOpenImmersion_isAffine
+      ((BigFppfOver.toScheme B S hS).map i) hE
+  refine (property_map_snd_of_isPullback B S hS (IsFiniteLocallyFreeOfRank.property.{u} d)
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS hX φ)
+    (relativelyRepresentable_of_isAlgebraicSpace B S hS hZ.1 ψ) hpb (yonedaEquiv.symm p.value)).2 ?_
+  rw [yonedaEquiv_symm_naturality_right]
+  refine hrank (FieldValuedPoint.map B S hS _ (openSubspaceOfPoints B S hS X W).ι p) ?_
+  exact (range_pointsMap_ι_openSubspaceOfPoints B S hS W).le ⟨p.class B S hS _, rfl⟩
+
+/-- Let `X` be an algebraic space with a surjective étale chart by an affine scheme whose fibres are
+universally bounded. Then `X` has a dense open subspace that is a scheme (see [Stacks, Tag 03JI]).
+-/
 theorem exists_denseRange_isRepresentable_isOpenSubspace_of_boundedAffineChart
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     {U : BigFppfOver B S hS} (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
@@ -280,83 +223,27 @@ theorem exists_denseRange_isRepresentable_isOpenSubspace_of_boundedAffineChart
     (hbdd : HasUniversallyBoundedFibers B S hS U φ) :
     ∃ G : Subfunctor X, IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable ∧
       DenseRange (pointsMap B S hS G.toFunctor G.ι) := by
-  classical
-  have _ := hU
-  refine exists_denseRange_isRepresentable_isOpenSubspace_of_isAlgebraicSpace B S hS hX ?_
-  intro G hG hGne
+  refine exists_denseRange_isRepresentable_isOpenSubspace_of_isAlgebraicSpace B S hS hX
+    fun G hG hGne ↦ ?_
   obtain ⟨Y, d, -, -, hYopen, hYdeg, hmeet, hmiss⟩ :=
     exists_max_degree_stratum_of_hasUniversallyBounded B S hS hX φ
       (isFlat_of_presheafEtale B S hS hetale)
       (isLocallyOfFinitePresentation_of_presheafEtale B S hS hetale)
       (isSeparated_of_scheme_isSeparated B S hS inferInstance φ)
-      (isLocallyQuasiFinite_of_presheafEtale B S hS hetale) hbdd
-      (Set.range (pointsMap B S hS G.toFunctor G.ι)) hGne
-  set W : Set (points B S hS X) :=
-    Set.range (pointsMap B S hS G.toFunctor G.ι) ∩
-      Set.range (pointsMap B S hS (Y d).toFunctor (Y d).ι) with hWdef
-  have hWopen : IsOpen W :=
-    (isOpen_range_pointsMap_of_isOpenImmersion B S hS G.ι hG.2).inter
-      (isOpen_range_pointsMap_of_isOpenImmersion B S hS (Y d).ι (hYopen d).2)
-  set Z := openSubspaceOfPoints B S hS X W with hZdef
-  have hZopen : IsOpenSubspace B S hS Z :=
-    isOpenSubspace_openSubspaceOfPoints B S hS hX W hWopen
-  have hZpts : Set.range (pointsMap B S hS Z.toFunctor Z.ι) = W :=
-    range_pointsMap_ι_openSubspaceOfPoints B S hS W
-  obtain ⟨V, i, ψ, hi, hpb, hψsurj, hψetale⟩ :=
-    exists_chart_openSubspaceOfPoints B S hS φ hsurj hetale W hWopen
-  have _ : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i) := hi
-  have hrank : ∀ p : FieldValuedPoint B S hS Z.toFunctor,
-      IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_of_isAlgebraicSpace B S hS hZopen.1 ψ).snd
-          (yonedaEquiv.symm p.value))) d := by
-    intro p
-    set q := FieldValuedPoint.map B S hS Z.toFunctor Z.ι p with hqdef
-    have hqval : yonedaEquiv.symm q.value = yonedaEquiv.symm p.value ≫ Z.ι :=
-      yonedaEquiv_symm_app B S hS Z.ι p.value
-    have hqmem : q.class B S hS X ∈ W := by
-      rw [hqdef, ← pointsMap_class, ← hZpts]
-      exact ⟨p.class B S hS Z.toFunctor, rfl⟩
-    have hfactor : ∀ e : ℕ, IsOpenSubspace B S hS (Y e) →
-        ((∃ g : yoneda.obj q.siteObject ⟶ (Y e).toFunctor,
-            g ≫ (Y e).ι = yonedaEquiv.symm q.value) ↔
-          q.class B S hS X ∈ Set.range (pointsMap B S hS (Y e).toFunctor (Y e).ι)) := by
-      intro e he
-      rw [factorsThrough_openSubspace_iff_points B S hS hX
-          (isAlgebraicSpace_yoneda B S hS q.siteObject) (Y e) he (yonedaEquiv.symm q.value),
-        range_pointsMap_yonedaEquiv_symm B S hS q, Set.singleton_subset_iff]
-    have hd1 : ¬ (∃ g : yoneda.obj q.siteObject ⟶ (Y (d + 1)).toFunctor,
-        g ≫ (Y (d + 1)).ι = yonedaEquiv.symm q.value) := by
-      intro hex
-      have := (hfactor (d + 1) (hYopen (d + 1))).1 hex
-      exact Set.eq_empty_iff_forall_notMem.1 hmiss (q.class B S hS X) ⟨hqmem.1, this⟩
-    have hrankq := isFiniteLocallyFreeOfRank_map_snd_fieldMorphism_of_degree_eq B S hS hX φ d q
-      ((hYdeg d q).1 ((hfactor d (hYopen d)).2 hqmem.2))
-      (fun h => hd1 ((hYdeg (d + 1) q).2 h))
-    refine (property_map_snd_of_isPullback B S hS (IsFiniteLocallyFreeOfRank.property.{u} d)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS hX φ)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS hZopen.1 ψ) hpb
-      (yonedaEquiv.symm p.value)).2 ?_
-    rw [← hqval]
-    exact hrankq
-  have hVsep : Scheme.IsSeparated ((BigFppfOver.toScheme B S hS).obj V) := by
-    refine ⟨?_⟩
-    rw [show Limits.terminal.from ((BigFppfOver.toScheme B S hS).obj V) =
-        (BigFppfOver.toScheme B S hS).map i ≫
-          Limits.terminal.from ((BigFppfOver.toScheme B S hS).obj U) from
-      Limits.terminal.hom_ext _ _]
-    infer_instance
-  have hZrep : Z.toFunctor.IsRepresentable :=
-    isRepresentable_of_presheafSurjective_presheafEtale_of_isFiniteLocallyFree_relation
-      B S hS hZopen.1 ψ hψsurj hψetale
-      (isFiniteLocallyFree_map_snd_self_of_isSeparated_scheme B S hS hZopen.1 ψ hψetale
-        hVsep d hrank)
-      (fun E hE => exists_affineOpen_containing_finite_of_isOpenImmersion_isAffine
-        ((BigFppfOver.toScheme B S hS).map i) hE)
-  refine ⟨Z, le_of_range_pointsMap_ι_subset B S hS hG ?_, hZopen, hZrep, ?_⟩
-  · rw [hZpts]
+      (isLocallyQuasiFinite_of_presheafEtale B S hS hetale) hbdd _ hGne
+  have hW := (isOpen_range_pointsMap_of_isOpenImmersion B S hS G.ι hG.2).inter
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS (Y d).ι (hYopen d).2)
+  have hY (e : ℕ) (q : FieldValuedPoint B S hS X) :=
+    (exists_comp_ι_eq_iff_class_mem B S hS hX (hYopen e) q).symm.trans (hYdeg e q)
+  refine ⟨_, le_of_range_pointsMap_ι_subset B S hS hG ?_,
+    isOpenSubspace_openSubspaceOfPoints B S hS hX _ hW,
+    isRepresentable_openSubspaceOfPoints B S hS hX hU φ hsurj hetale hW d fun q hq ↦
+      isFiniteLocallyFreeOfRank_map_snd_fieldMorphism_of_degree_eq B S hS hX φ d q
+        ((hY d q).1 hq.2) fun h ↦
+          Set.eq_empty_iff_forall_notMem.1 hmiss _ ⟨hq.1, (hY (d + 1) q).2 h⟩, ?_⟩
+  · rw [range_pointsMap_ι_openSubspaceOfPoints]
     exact Set.inter_subset_left
-  · rw [hZpts]
-    exact hmeet
+  · rwa [range_pointsMap_ι_openSubspaceOfPoints]
 
 end AlgebraicGeometry.Space
 

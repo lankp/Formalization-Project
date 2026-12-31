@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EffectiveEpi/QuasicoherentSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
 public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Mathlib.CategoryTheory.Sites.EffectiveEpimorphic
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Global sections along a family of morphisms of affine schemes

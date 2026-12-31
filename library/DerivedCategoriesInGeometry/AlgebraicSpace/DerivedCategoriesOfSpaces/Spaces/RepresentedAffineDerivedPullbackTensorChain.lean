@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedPullbackTensorChain.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
@@ -46,6 +47,42 @@ private theorem comp_inv_f_of_comp_hom_f {ι : Type*} {c : ComplexShape ι} {C :
     g ≫ e.inv.f n = τ.inv ≫ f := by
   rw [Iso.eq_inv_comp, ← reassoc_of% h, ← HomologicalComplex.comp_f, Iso.hom_inv_id]
   simp
+
+/-- Let `t : K ≅ L` match a family `a` of morphisms into `K.X n` with a family `b` into `L.X n`. If
+the images of the `b` under `pb` are jointly epimorphic, then so are those of the `a`. -/
+private theorem eq_of_forall_map_comp_eq {ι J : Type*} {c : ComplexShape ι} {C D : Type*}
+    {_ : Category C} {_ : Category D} {_ : Preadditive C} (pb : C ⥤ D)
+    {K L : HomologicalComplex C c} (t : K ≅ L) (n : ι) {A B : J → C} (a : ∀ j, A j ⟶ K.X n)
+    (b : ∀ j, B j ⟶ L.X n) (τ : ∀ j, A j ≅ B j) (ht : ∀ j, a j ≫ t.hom.f n = (τ j).hom ≫ b j)
+    (hb : ∀ {X : D} (u v : pb.obj (L.X n) ⟶ X),
+      (∀ j, pb.map (b j) ≫ u = pb.map (b j) ≫ v) → u = v)
+    {X : D} (u v : pb.obj (K.X n) ⟶ X) (h : ∀ j, pb.map (a j) ≫ u = pb.map (a j) ≫ v) : u = v := by
+  refine (cancel_epi (pb.map (t.inv.f n))).1 (hb _ _ fun j ↦ ?_)
+  have hinv := comp_inv_f_of_comp_hom_f t n (τ j) _ _ (ht j)
+  rw [← Category.assoc, ← Category.assoc, ← Functor.map_comp, hinv, Functor.map_comp,
+    Category.assoc, Category.assoc, h j]
+
+/-- A natural transformation `F ⟶ F'`, applied in both variables of a bifunctor `T`, is natural in
+the second variable. -/
+private theorem map_app_comp_map_naturality_right {A C D : Type*} [Category* A] [Category* C]
+    [Category* D] (T : C ⥤ C ⥤ D) {F F' : A ⥤ C} (r : F ⟶ F') (M : A) {N N' : A} (g : N ⟶ N') :
+    (T.obj (F.obj M)).map (F.map g) ≫
+        (T.map (r.app M)).app (F.obj N') ≫ (T.obj (F'.obj M)).map (r.app N') =
+      ((T.map (r.app M)).app (F.obj N) ≫ (T.obj (F'.obj M)).map (r.app N)) ≫
+        (T.obj (F'.obj M)).map (F'.map g) := by
+  rw [NatTrans.naturality_assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
+    r.naturality]
+
+/-- A natural transformation `F ⟶ F'`, applied in both variables of a bifunctor `T`, is natural in
+the first variable. -/
+private theorem map_app_comp_map_naturality_left {A C D : Type*} [Category* A] [Category* C]
+    [Category* D] (T : C ⥤ C ⥤ D) {F F' : A ⥤ C} (r : F ⟶ F') {M M' : A} (g : M ⟶ M') (N : A) :
+    (T.map (F.map g)).app (F.obj N) ≫
+        (T.map (r.app M')).app (F.obj N) ≫ (T.obj (F'.obj M')).map (r.app N) =
+      ((T.map (r.app M)).app (F.obj N) ≫ (T.obj (F'.obj M)).map (r.app N)) ≫
+        (T.map (F'.map g)).app (F'.obj N) := by
+  rw [← NatTrans.comp_app_assoc, ← Functor.map_comp, r.naturality, Functor.map_comp,
+    NatTrans.comp_app, Category.assoc, Category.assoc, NatTrans.naturality]
 
 /-- **Two comparisons of total complexes from one comparison of modules.**  Let
 `G : V ⥤ W`, `pb : W ⥤ W'`, `ext : V ⥤ V'`, `G' : V' ⥤ W'` with `r : G ⋙ pb ≅ ext ⋙ G'`, and
@@ -154,72 +191,33 @@ theorem pullbackTensorChain_eq {ι : Type*} {c : ComplexShape ι} {_ : TotalComp
           (Functor.mapHomologicalComplexCompIso (Iso.refl (ext ⋙ G')) c).symm).hom.app
           (HomologicalComplex.mapBifunctor P N TV c) ≫
         (G'.mapHomologicalComplex c).map μ.inv ≫ (G'.mapHomologicalComplex c).map Z := by
-  refine HomologicalComplex.hom_ext _ _ (fun n => ?_)
-  -- reduce to the summands of `pb(Tot_W(G P, G N))`
-  have hcancel : ∀ {A : W'} (u v : ((pb.mapHomologicalComplex c).obj
-      ((G.mapHomologicalComplex c).obj (HomologicalComplex.mapBifunctor P N TV c))).X n ⟶ A),
-      (∀ p q h, pb.map (G.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) ≫ u =
-        pb.map (G.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) ≫ v) → u = v := by
-    intro A u v huv
-    refine (cancel_epi (pb.map (t.inv.f n))).1 ?_
-    refine hext n _ _ (fun p q h => ?_)
-    have hinv := comp_inv_f_of_comp_hom_f t n (τ (P.X p) (N.X q)) _ _ (ht p q n h)
-    rw [← Category.assoc, ← Functor.map_comp, hinv, Functor.map_comp, Category.assoc,
-      huv p q h, ← Category.assoc, ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp,
-      ← hinv]
-  refine hcancel _ _ (fun p q h => ?_)
-  have hinv' := comp_inv_f_of_comp_hom_f t' n (τ' (ext.obj (P.X p)) (ext.obj (N.X q))) _ _
+  refine HomologicalComplex.hom_ext _ _ (fun n ↦ ?_)
+  refine eq_of_forall_map_comp_eq (J := {x : ι × ι // ComplexShape.π c c c x = n}) pb t n
+    (fun j ↦ G.map (HomologicalComplex.ιMapBifunctor P N TV c j.1.1 j.1.2 n j.2)) _
+    (fun j ↦ τ (P.X j.1.1) (N.X j.1.2)) (fun j ↦ ht _ _ n j.2)
+    (fun u v h ↦ hext n u v fun p q h' ↦ h ⟨(p, q), h'⟩) _ _ fun ⟨(p, q), h⟩ ↦ ?_
+  have hinv := comp_inv_f_of_comp_hom_f t' n (τ' (ext.obj (P.X p)) (ext.obj (N.X q))) _ _
     (ht' p q n h)
-  have h2 : ∀ (K : HomologicalComplex V c) (i : ι),
+  have h₂ : ∀ (K : HomologicalComplex V c) (i : ι),
       ((Functor.mapHomologicalComplexCompIso r c ≪≫
         (Functor.mapHomologicalComplexCompIso (Iso.refl (ext ⋙ G')) c).symm).hom.app K).f i =
-        r.hom.app (K.X i) := fun K i => by
+        r.hom.app (K.X i) := fun K i ↦ by
     simp [Functor.mapHomologicalComplexCompIso]
   have hr : pb.map (G.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) ≫
       r.hom.app ((HomologicalComplex.mapBifunctor P N TV c).X n) =
       r.hom.app ((TV.obj (P.X p)).obj (N.X q)) ≫
         G'.map (ext.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) :=
     r.hom.naturality _
-  have e1 : pb.map (G.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) ≫
-      (((pb.mapHomologicalComplex c).map t.hom ≫ Θ.hom) ≫
-        (HomologicalComplex.mapBifunctorMap
-          (K₁ := (pb.mapHomologicalComplex c).obj ((G.mapHomologicalComplex c).obj P))
-          (L₁ := (G'.mapHomologicalComplex c).obj ((ext.mapHomologicalComplex c).obj P))
-          (K₂ := (pb.mapHomologicalComplex c).obj ((G.mapHomologicalComplex c).obj N))
-          (L₂ := (G'.mapHomologicalComplex c).obj ((ext.mapHomologicalComplex c).obj N))
-          ((Functor.mapHomologicalComplexCompIso r c ≪≫
-            (Functor.mapHomologicalComplexCompIso (Iso.refl (ext ⋙ G')) c).symm).hom.app P)
-          ((Functor.mapHomologicalComplexCompIso r c ≪≫
-            (Functor.mapHomologicalComplexCompIso (Iso.refl (ext ⋙ G')) c).symm).hom.app N)
-          TW' c ≫ t'.inv)).f n =
-      (pb.map (τ (P.X p) (N.X q)).hom ≫ (σ (G.obj (P.X p)) (G.obj (N.X q))).hom ≫
-        ((TW'.map (r.hom.app (P.X p))).app (pb.obj (G.obj (N.X q))) ≫
-          (TW'.obj (G'.obj (ext.obj (P.X p)))).map (r.hom.app (N.X q))) ≫
-        (τ' (ext.obj (P.X p)) (ext.obj (N.X q))).inv) ≫
-        G'.map
-          (HomologicalComplex.ιMapBifunctor ((ext.mapHomologicalComplex c).obj P)
-            ((ext.mapHomologicalComplex c).obj N) TV' c p q n h) := by
-    simp only [HomologicalComplex.comp_f, Category.assoc]
-    rw [show ((pb.mapHomologicalComplex c).map t.hom).f n = pb.map (t.hom.f n) from rfl,
-      ← Category.assoc, ← Functor.map_comp, ht, Functor.map_comp, Category.assoc,
-      reassoc_of% (hΘ p q n h), HomologicalComplex.ι_mapBifunctorMap_assoc, h2, h2, hinv']
-    simp only [Functor.mapHomologicalComplex_obj_X]
-  have e2 : pb.map (G.map (HomologicalComplex.ιMapBifunctor P N TV c p q n h)) ≫
-      ((Functor.mapHomologicalComplexCompIso r c ≪≫
-          (Functor.mapHomologicalComplexCompIso (Iso.refl (ext ⋙ G')) c).symm).hom.app
-          (HomologicalComplex.mapBifunctor P N TV c) ≫
-        (G'.mapHomologicalComplex c).map μ.inv ≫ (G'.mapHomologicalComplex c).map Z).f n =
-      ((r.hom.app ((TV.obj (P.X p)).obj (N.X q)) ≫ G'.map (δ₀ (P.X p) (N.X q))) ≫
-        G'.map (z (P.X p) (N.X q))) ≫
-        G'.map
-          (HomologicalComplex.ιMapBifunctor ((ext.mapHomologicalComplex c).obj P)
-            ((ext.mapHomologicalComplex c).obj N) TV' c p q n h) := by
-    simp only [HomologicalComplex.comp_f]
-    rw [h2, show ((G'.mapHomologicalComplex c).map μ.inv).f n = G'.map (μ.inv.f n) from rfl,
-      show ((G'.mapHomologicalComplex c).map Z).f n = G'.map (Z.f n) from rfl,
-      reassoc_of% hr, ← G'.map_comp, ← G'.map_comp, reassoc_of% (hμ p q n h), hZ]
-    simp only [Functor.map_comp, Category.assoc]
-  rw [e1, e2, hmod]
+  have hm := congrArg (· ≫ G'.map (HomologicalComplex.ιMapBifunctor
+    ((ext.mapHomologicalComplex c).obj P) ((ext.mapHomologicalComplex c).obj N) TV' c p q n h))
+      (hmod (P.X p) (N.X q))
+  simp only [Category.assoc] at hm
+  simp only [HomologicalComplex.comp_f, Functor.mapHomologicalComplex_map_f, Category.assoc]
+  rw [← Functor.map_comp_assoc, ht, Functor.map_comp, Category.assoc,
+    reassoc_of% (hΘ p q n h), HomologicalComplex.ι_mapBifunctorMap_assoc, h₂, h₂, hinv, h₂,
+    reassoc_of% hr, ← G'.map_comp, ← G'.map_comp, reassoc_of% (hμ p q n h), hZ]
+  simp only [Functor.map_comp]
+  exact hm
 
 /-- Precomposition with a map commutes with the scalar multiple of the identity of a complex,
 degreewise. -/
@@ -233,7 +231,7 @@ theorem comp_smul_id_f {R : Type*} [Semiring R] {ι : Type*} {c : ComplexShape �
 /-- An `R`-linear endomorphism `c • 𝟙` of `R` that is an isomorphism has `c` a unit. -/
 theorem isUnit_of_isIso_smul_id {R : Type*} [CommRing R] (c : R)
     [IsIso (c • 𝟙 (ModuleCat.of R R))] : IsUnit c := by
-  have h := congrArg (fun g => ModuleCat.Hom.hom g (1 : R))
+  have h := congrArg (fun g ↦ ModuleCat.Hom.hom g (1 : R))
     (IsIso.inv_hom_id (c • 𝟙 (ModuleCat.of R R)))
   simp only [ModuleCat.hom_comp, ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.comp_apply,
     LinearMap.smul_apply, LinearMap.id_apply, smul_eq_mul] at h
@@ -297,7 +295,6 @@ def pullbackTensorTotalChain {V : Type uV} {V' : Type uV'} {_ : Category.{vV} V}
     [HomologicalComplex.HasMapBifunctor P N TV (ComplexShape.up ℤ)]
     [HomologicalComplex.HasMapBifunctor ((ext.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
       ((ext.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) TV' (ComplexShape.up ℤ)]
-    
     (r : G ⋙ (f.toModulesHom.pullbackModules) ≅ ext ⋙ G')
     (t : (G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (HomologicalComplex.mapBifunctor P N TV (ComplexShape.up ℤ)) ≅
@@ -366,6 +363,8 @@ def pullbackExtensionTotalChain {V : Type uV} {V' : Type uV'} {_ : Category.{vV}
         (HomologicalComplex.mapBifunctor P N TV (ComplexShape.up ℤ)) ≫
     (G'.mapHomologicalComplex (ComplexShape.up ℤ)).map μ.inv
 
+omit [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v, w, w, w} X.O).obj M).Additive]
+  [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u'', v', w', w', w'} Y.O).obj M).Additive] in
 /-- **The two comparisons of total complexes for the pullback along a morphism of ringed
 topoi differ by `Z`**, as soon as the module-level comparison through Stacks 03EL is the one
 through `δ₀` followed by `z`. -/
@@ -453,14 +452,14 @@ theorem pullbackTensorTotalChain_eq {V : Type uV} {V' : Type uV'} {_ : Category.
     (pb := (f.toModulesHom.pullbackModules)) (ext := ext) (G' := G')
     (TV := TV) (TW := (DCAG.SheafOfModules.Tensor.sheafTensor Y.O))
     (TW' := (DCAG.SheafOfModules.Tensor.sheafTensor X.O)) (TV' := TV') (P := P) (N := N) r τ
-    (fun x y => (DCAG.SheafOfModules.pullbackTensorIso f.toModulesHom).app (x, y)) τ' δ₀ z t ht
+    (fun x y ↦ (DCAG.SheafOfModules.pullbackTensorIso f.toModulesHom).app (x, y)) τ' δ₀ z t ht
     (DCAG.Sheaves.DerivedPullback.pullbackTensorTotalIso f.toModulesHom
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N))
-    (fun p q n h => DCAG.Sheaves.DerivedPullback.ι_pullbackTensorTotalIso_hom f.toModulesHom
+    (fun p q n h ↦ DCAG.Sheaves.DerivedPullback.ι_pullbackTensorTotalIso_hom f.toModulesHom
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) p q n h)
-    (fun n _ _ _ h => DCAG.Sheaves.DerivedPullback.hom_ext_pullbackTotal f.toModulesHom
+    (fun n _ _ _ h ↦ DCAG.Sheaves.DerivedPullback.hom_ext_pullbackTotal f.toModulesHom
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P)
       ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj N) n h)
     t' ht' μ hμ Z hZ hmod
@@ -644,47 +643,8 @@ theorem pullbackTensorModuleHom_naturality_right {A A' : Type uA} [CommRing A] [
     rw [← Functor.map_comp, ← Functor.map_comp, hτ]
   have s₂ := DCAG.SheafOfModules.pullbackTensorIso_hom_naturality_snd f.toModulesHom
     (G.obj M) (G.map g)
-  have s₃ : ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-      ((f.toModulesHom.pullbackModules).obj (G.obj M))).map
-      ((f.toModulesHom.pullbackModules).map (G.map g)) ≫
-      (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-        ((f.toModulesHom.pullbackModules).obj (G.obj N')) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-          (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N')) =
-      (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-        ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-          (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N)) ≫
-      ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-        (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map
-        (G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g)) := by
-    have hr : (f.toModulesHom.pullbackModules).map (G.map g) ≫ r.hom.app N' = r.hom.app N ≫
-        G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g) :=
-      r.hom.naturality g
-    calc ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-           ((f.toModulesHom.pullbackModules).obj (G.obj M))).map
-           ((f.toModulesHom.pullbackModules).map (G.map g)) ≫
-          (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-            ((f.toModulesHom.pullbackModules).obj (G.obj N')) ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-              (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N'))
-        = ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-          ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-              (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map
-              ((f.toModulesHom.pullbackModules).map (G.map g)) ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-              (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N') := by
-          rw [← Category.assoc, NatTrans.naturality, Category.assoc]; rfl
-      _ = ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-        ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-              (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N) ≫
-            ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-              (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map
-              (G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g)) := by
-          rw [← Functor.map_comp, hr, Functor.map_comp]
-      _ = _ := (Category.assoc _ _ _).symm
+  have s₃ := DCAG.Generic.map_app_comp_map_naturality_right
+    (DCAG.SheafOfModules.Tensor.sheafTensor X.O) r.hom M g
   have s₄ := AlgebraicGeometry.Space.square_inv _ _ _ _
     (hτ' ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M)
       ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g))
@@ -734,27 +694,8 @@ theorem pullbackTensorModuleHom_naturality_left {A A' : Type uA} [CommRing A] [C
     rw [← Functor.map_comp, ← Functor.map_comp, hτ]
   have s₂ := DCAG.SheafOfModules.pullbackTensorIso_hom_naturality_fst f.toModulesHom
     (G.map g) (G.obj N)
-  have s₃ : ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map
-      ((f.toModulesHom.pullbackModules).map (G.map g))).app
-      ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-      (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M')).app
-        ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-          (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M'))).map (r.hom.app N)) =
-      (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map (r.hom.app M)).app
-        ((f.toModulesHom.pullbackModules).obj (G.obj N)) ≫
-        ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).obj
-          (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj M))).map (r.hom.app N)) ≫
-      ((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map
-        (G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g))).app
-        (G'.obj ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj N)) := by
-    rw [← Category.assoc, ← NatTrans.comp_app, ← Functor.map_comp,
-      show (f.toModulesHom.pullbackModules).map (G.map g) ≫ r.hom.app M' = r.hom.app M ≫
-          G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g) from
-        r.hom.naturality g, Functor.map_comp, NatTrans.comp_app, Category.assoc,
-      Category.assoc]
-    exact congrArg (_ ≫ ·) (((DCAG.SheafOfModules.Tensor.sheafTensor X.O).map
-      (G'.map ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g))).naturality (r.hom.app N)).symm
+  have s₃ := DCAG.Generic.map_app_comp_map_naturality_left
+    (DCAG.SheafOfModules.Tensor.sheafTensor X.O) r.hom g N
   have s₄ := AlgebraicGeometry.Space.square_inv _ _ _ _
     (hτ' ((ModuleCat.extendScalars.{uA, uA, uA} φ).map g)
       ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj N))
@@ -929,10 +870,10 @@ def pullbackTensorModuleRatioNatTrans {A A' : Type uA} [CommRing A] [CommRing A'
     (hG' : G'.FullyFaithful) :
     ModuleCat.ExtendScalars.tensorBifunctor φ ⟶ ModuleCat.ExtendScalars.tensorBifunctor φ where
   app M :=
-    { app := fun N => pullbackTensorModuleRatio f φ r τ τ' hG' M N
-      naturality := fun _ _ g =>
+    { app := fun N ↦ pullbackTensorModuleRatio f φ r τ τ' hG' M N
+      naturality := fun _ _ g ↦
         pullbackTensorModuleRatio_naturality_right f φ r τ hτr hτl τ' hτr' hτl' hG' M g }
-  naturality _ _ g := NatTrans.ext (funext fun N =>
+  naturality _ _ g := NatTrans.ext (funext fun N ↦
     pullbackTensorModuleRatio_naturality_left f φ r τ hτr hτl τ' hτr' hτl' hG' g N)
 
 omit [HasSheafify X.J AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w'}]
@@ -948,10 +889,8 @@ omit [HasSheafify X.J AddCommGrpCat.{w}] [HasSheafify Y.J AddCommGrpCat.{w'}]
       (SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))) ℤ),
     HomologicalComplex.HasMapBifunctor A B
       (DCAG.SheafOfModules.Tensor.sheafTensor.{u'', v', w', w', w'} Y.O) (ComplexShape.up ℤ)] in
-/-- **The two module-level comparisons `f^*(M ⊗ N)' ≅ ((A' ⊗ M) ⊗ (A' ⊗ N))''` differ by a unit
-of `A'`**, for `G'` fully faithful: a natural endomorphism of `(M, N) ↦ (A' ⊗ M) ⊗ (A' ⊗ N)` is a
-scalar multiplication, by a unit since both comparisons are isomorphisms and
-`(A' ⊗ A) ⊗ (A' ⊗ A) ≅ A'`. -/
+/-- **The two module-level comparisons `f^*(M ⊗ N)' ≅ ((A' ⊗ M) ⊗ (A' ⊗ N))''` differ by a unit of
+`A'`**, for `G'` fully faithful. -/
 theorem exists_pullbackTensorModuleHom_eq {A A' : Type uA} [CommRing A] [CommRing A'] (φ : A →+* A')
     {G : ModuleCat.{uA} A ⥤ SheafOfModules.{w'} ((DCAG.SheafOfModules.Tensor.ringSheaf Y.O))}
     {G' : ModuleCat.{uA} A' ⥤ SheafOfModules.{w} ((DCAG.SheafOfModules.Tensor.ringSheaf X.O))}
@@ -978,7 +917,7 @@ theorem exists_pullbackTensorModuleHom_eq {A A' : Type uA} [CommRing A] [CommRin
         pullbackExtensionModuleHom f φ r M N ≫ G'.map (c • 𝟙 _) := by
   obtain ⟨c, hc⟩ := ModuleCat.ExtendScalars.exists_bifunctor_app_eq_smul _
     (pullbackTensorModuleRatioNatTrans f φ r τ hτr hτl τ' hτr' hτl' hG')
-  refine ⟨c, ?_, fun M N => ?_⟩
+  refine ⟨c, ?_, fun M N ↦ ?_⟩
   · have hmap : IsIso
         (G'.map (c • 𝟙 ((ModuleCat.extendScalars.{uA, uA, uA} φ).obj (𝟙_ (ModuleCat.{uA} A)) ⊗
         (ModuleCat.extendScalars.{uA, uA, uA} φ).obj (𝟙_ (ModuleCat.{uA} A))))) := by
@@ -994,6 +933,8 @@ theorem exists_pullbackTensorModuleHom_eq {A A' : Type uA} [CommRing A] [CommRin
   rw [show pullbackTensorModuleRatio f φ r τ τ' hG' M N = c • 𝟙 _ from hc M N] at h
   rw [h, IsIso.hom_inv_id_assoc]
 
+omit [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v, w, w, w} X.O).obj M).Additive]
+  [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{u'', v', w', w', w'} Y.O).obj M).Additive] in
 /-- **The two comparisons `f^*Tot(P ⊗_A N)' ≅ Tot((A' ⊗ P) ⊗_{A'} (A' ⊗ N))''` differ by a unit
 of `A'`**, the same for all complexes `P`, `N` of `A`-modules: the one through Stacks 03EL on total
 complexes and the one through the extension of scalars of the total complex. -/
@@ -1090,14 +1031,14 @@ theorem exists_pullbackTensorTotalChain_eq {A A' : Type uA} [CommRing A] [CommRi
         pullbackExtensionTotalChain f r (μ P N) ≫
           (G'.mapHomologicalComplex (ComplexShape.up ℤ)).map (c • 𝟙 _) := by
   obtain ⟨c, hcu, hc⟩ := exists_pullbackTensorModuleHom_eq f φ r τ hτr hτl τ' hτr' hτl' hG'
-  refine ⟨c, hcu, fun P N => ?_⟩
+  refine ⟨c, hcu, fun P N ↦ ?_⟩
   exact pullbackTensorTotalChain_eq f (G := G) (ext := (ModuleCat.extendScalars.{uA, uA, uA} φ))
     (G' := G') (TV := (curriedTensor (ModuleCat.{uA} A)))
     (TV' := (curriedTensor (ModuleCat.{uA} A'))) (P := P) (N := N) r τ τ'
-    (fun a b => Functor.OplaxMonoidal.δ (ModuleCat.extendScalars.{uA, uA, uA} φ) a b)
-    (fun _ _ => c • 𝟙 _) (t P N) (ht P N) (t' P N) (ht' P N) (μ P N) (hμ P N) (c • 𝟙 _)
-    (fun p q n h => DCAG.Generic.comp_smul_id_f n _ c)
-    (fun a b => by
+    (fun a b ↦ Functor.OplaxMonoidal.δ (ModuleCat.extendScalars.{uA, uA, uA} φ) a b)
+    (fun _ _ ↦ c • 𝟙 _) (t P N) (ht P N) (t' P N) (ht' P N) (μ P N) (hμ P N) (c • 𝟙 _)
+    (fun p q n h ↦ DCAG.Generic.comp_smul_id_f n _ c)
+    (fun a b ↦ by
       have h := hc a b
       unfold pullbackTensorModuleHom pullbackExtensionModuleHom at h
       exact h)
@@ -1152,9 +1093,6 @@ theorem extendScalars_map_ι_extendScalarsMonoidalIso_inv {A A' : Type u} [CommR
 end CochainComplex.ExtendScalars
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 end AlgebraicGeometry.Space
 

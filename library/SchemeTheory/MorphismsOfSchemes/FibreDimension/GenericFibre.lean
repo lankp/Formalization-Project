@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/FibreDimension/GenericFibre.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -13,36 +14,15 @@ public import SchemeTheory.MorphismsOfSchemes.FibreDimension.Openness
 public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
 
 /-!
-# The generic fibre has the smallest local dimension
+# Fibre dimension and specialization
 
-Let `f : X ⟶ S` be a dominant morphism locally of finite type between irreducible schemes, and
-let `η` be the generic point of `S`. Every fibre of `f` has local dimension at least `dim X_η` at
-every point, and a fibre `X_s` whose dimension is at most that of the generic fibre has local
-dimension exactly `dim X_η` at every one of its points.
-
-For any morphism locally of finite type, the local dimension of the fibre through a point only
-grows when the point is specialized. The two fibres compared are in general distinct, so this is
-not the monotonicity of the local dimension of a single space along a specialization.
-
-## Main results
-
-* `AlgebraicGeometry.fiberDimensionAt_le_of_specializes`: without any irreducibility or dominance
-  hypothesis, the local dimension of the fibre through a point only grows when the point is
-  specialized.
-
-## Implementation notes
-
-The generic point of an irreducible scheme is Mathlib's `genericPoint`, available because a
-scheme is sober. A point of the fibre over `f x` corresponding to `x : X` is
-`Scheme.Hom.asFiber x`, and the identification of `f.fiber s` with the set-theoretic preimage is
-`Scheme.Hom.fiberHomeo`. The residue field at a point is `Scheme.residueField` and the structure
-morphism of a fibre is `Scheme.Hom.fiberToSpecResidueField`.
+* `AlgebraicGeometry.fiberDimensionAt_le_of_specializes`: for a morphism locally of finite type and
+  a specialization `η ⤳ x`, the local dimension at `η` of the fibre through `η` is at most the local
+  dimension at `x` of the fibre through `x`.
 
 ## References
 
 * [Stacks Project, Tag 02FZ](https://stacks.math.columbia.edu/tag/02FZ)
-* [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
-* [Stacks Project, Tag 053R](https://stacks.math.columbia.edu/tag/053R)
 -/
 
 @[expose] public section
@@ -53,8 +33,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A quantity bounded by every natural number bounding the local dimension at a point is bounded
-by that local dimension. -/
+/-- A quantity below every natural number that bounds the local dimension at a point is at most the
+local dimension. -/
 private theorem le_topologicalKrullDimAt_of_forall_nat {Y : Type*} [TopologicalSpace Y]
     (y : Y) {a : WithBot ℕ∞} (H : ∀ n : ℕ, topologicalKrullDimAt Y y ≤ n → a ≤ n) :
     a ≤ topologicalKrullDimAt Y y := by
@@ -71,9 +51,8 @@ private theorem le_topologicalKrullDimAt_of_forall_nat {Y : Type*} [TopologicalS
   rw [← ha]
   exact H n ha.ge
 
-/-- The local dimension of the fibre through a point only grows when the point is specialized: if
-`η ⤳ x` then the fibre through `η` has local dimension at `η` at most the local dimension at `x`
-of the fibre through `x`. -/
+/-- Let `f` be locally of finite type and `η ⤳ x`. The local dimension at `η` of the fibre through
+`η` is at most the local dimension at `x` of the fibre through `x`. -/
 public theorem fiberDimensionAt_le_of_specializes {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] {η x : X} (hηx : η ⤳ x) :
     topologicalKrullDimAt (f.fiber (f η)) (f.asFiber η) ≤

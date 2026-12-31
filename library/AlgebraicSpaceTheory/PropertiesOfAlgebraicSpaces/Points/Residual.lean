@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 module
 
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Monomorphisms
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Decent
 public import Preliminaries.Tags.Attribute
@@ -101,6 +102,11 @@ theorem hom_ofHom {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) :
     (ofHom t).hom = t := by
   apply ObjectProperty.hom_ext
   exact yonedaEquiv.symm_apply_apply t.hom
+
+/-- The morphism of the tautological point is the identity. -/
+@[simp]
+theorem hom_tautological : (tautological hS hk σ).hom = 𝟙 _ :=
+  hom_ofHom (𝟙 _)
 
 /-- Every representative is `ofHom` of its morphism. -/
 theorem ofHom_hom {X : AlgebraicSpaces B S hS} (x : Representative X) : ofHom x.hom = x := by

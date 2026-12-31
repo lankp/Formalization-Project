@@ -2,33 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/CoverLifting.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Sites.CoverLifting
-public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.CategoryTheory.Sites.Pullback
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# The sheaf pullback along a cocontinuous functor
+# Limits and colimits of sheaves along a cocontinuous functor
 
-Let `u : C ⥤ D` be a functor between sites `(C, J)` and `(D, K)`.
+Let `u : C ⥤ D` be a continuous functor of sites. Restriction along `u` commutes with colimits of
+sheaves if `u` is also cocontinuous, and with limits if left Kan extensions along `u` exist.
 
-Mathlib already has the *pushforward* `u.sheafPushforwardCocontinuous`, which for
-cocontinuous `u` is Stacks' `{}_s u : Sh(C) ⥤ Sh(D)`, obtained from the right Kan
-extension `u.op.ran`. Mathlib's `Mathlib/CategoryTheory/Sites/CoverLifting.lean` leaves
-as an explicit `TODO` both the construction of the left adjoint of that pushforward,
-Stacks' `g^{-1} : G ↦ (u^p G)^#`, and the comparison of that left adjoint with plain
-restriction when `u` is also continuous. This file supplies both, together with the
-exactness statement, and the formulas available when `u` has a right adjoint.
+## Main definitions
 
-## Main declarations
+* `CategoryTheory.Functor.sheafAdjunctionLowerShriek`: the left Kan extension along `u`, followed
+  by sheafification, is left adjoint to the restriction.
 
-* `CategoryTheory.Functor.preservesLimits_sheafPushforwardContinuous`,
-  `preservesColimits_sheafPushforwardContinuous` (Stacks 00XR (3)): `g^{-1}` commutes
-  with arbitrary limits and colimits.
+## Main results
+
+* `CategoryTheory.Functor.preservesColimits_sheafPushforwardContinuous`: the restriction commutes
+  with colimits.
+* `CategoryTheory.Functor.preservesLimits_sheafPushforwardContinuous`: the restriction commutes
+  with limits.
+
+## References
+
+* [Stacks Project, Tag 00XR](https://stacks.math.columbia.edu/tag/00XR)
 -/
 
 @[expose] public section
@@ -48,9 +51,8 @@ section ContinuousCocontinuous
 variable [u.IsCocontinuous J K] [u.IsContinuous J K] [HasWeakSheafify J A]
   [∀ F : Cᵒᵖ ⥤ A, u.op.HasPointwiseRightKanExtension F]
 
-/-- **Stacks 00XR (3)**, colimits. `g^{-1}` commutes with arbitrary colimits: by
-Mathlib's `sheafAdjunctionCocontinuous` it is a left adjoint, its right adjoint being
-`{}_s u = u.sheafPushforwardCocontinuous`. -/
+/-- If `u` is continuous and cocontinuous, then the restriction of sheaves along `u` commutes with
+colimits. -/
 @[stacks 00XR "(3)",
   sga "4 III 2.6" "u* commutes w/ colimits",
   sga "4 III 2.3" "continuous u; colimits", sga "4 IV 4.6.1" "f^* commutes with colim"]
@@ -65,11 +67,8 @@ section LeftAdjointOfPullback
 variable [u.IsContinuous J K] [HasWeakSheafify K A]
   [∀ F : Cᵒᵖ ⥤ A, u.op.HasLeftKanExtension F]
 
-/-- **Stacks 00XR (2).** `g^{-1}` has a left adjoint `g_! = (u_p\ )^#`.
-
-The left adjoint is Mathlib's `sheafPullbackConstruction.sheafPullback`, which is
-literally `(u_p\ )^#`: the left Kan extension `u.op.lan = u_p` followed by
-sheafification. -/
+/-- The functor `g_!`, the left Kan extension along `u` followed by sheafification, is left adjoint
+to the restriction of sheaves along `u`. -/
 @[stacks 00XR "(2)",
   sga "4 III 1.3" "1)",
   sga "4 IV 4.9.1" "left adjoint f^s ⊣ f_s",
@@ -80,8 +79,8 @@ noncomputable def sheafAdjunctionLowerShriek :
     sheafPullbackConstruction.sheafPullback u A J K ⊣ u.sheafPushforwardContinuous A J K :=
   sheafPullbackConstruction.sheafAdjunctionContinuous u A J K
 
-/-- **Stacks 00XR (3)**, limits. `g^{-1}` commutes with arbitrary limits: it is a right
-adjoint, its left adjoint being `g_! = (u_p\ )^#`. -/
+/-- The restriction of sheaves along `u` commutes with limits, if left Kan extensions along `u`
+exist. -/
 @[stacks 00XR "(3)",
   sga "4 III 2.6" "u* commutes w/ limits",
   sga "4 IV 4.6.1" "f^* commutes with lim",

@@ -2,42 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/BaseChange/TorIndependence/RingCohomologyMapTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapFlatChain
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.TermwiseTensorSingleIsoApp
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapLocal
-public import Preliminaries.MoreOnAlgebra.DerivedComplete.CompleteRestrictScalarsEquivalence.DerivedAdjunction
-public import Preliminaries.MoreOnAlgebra.Tor.BaseChangeIndependence.ComparisonEquations
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensorProjectionLeft
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapResolution
 public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
+public import Preliminaries.MoreOnAlgebra.DerivedComplete.CompleteRestrictScalarsEquivalence.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensor
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.TermwiseTensorSingleIsoApp
 
 /-!
-# The comparison of Stacks 065Z computed by a resolution of the new ring
+# The comparison map and K-flat resolutions
 
-Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings and
-`F → R'` a K-flat resolution of `R'` over `R`.  For a K-flat complex `P` of `A`-modules, the
-comparison `P|_R ⊗ᴸ_R R' ⟶ (P ⊗ᴸ_A A')|_{R'}` of Stacks 065Z, restricted to `R` and read through
-the identification `(P|_R ⊗ᴸ_R R')|_R ≅ P|_R ⊗_R F`, is the class of the chain map
-`P|_R ⊗_R F ⟶ P|_R ⊗_R R' ⟶ (A' ⊗_A P)|_R`.
+Let `R → A`, `R → R'`, `A → A'`, `R' → A'` be a commutative square of commutative rings and `F →
+R'` a K-flat resolution over `R`.  For a K-flat complex `P` of `A`-modules, the map `P ⊗ᴸ_R R' ⟶ P
+⊗ᴸ_A A'` of [Stacks, Tag 065Z] is represented over `A` by a map of complexes `P ⊗_A (A ⊗_R F) ⟶ A'
+⊗_A P`.
 
-This is the chain-level handle on the comparison through which its invertibility can be compared
-for `P` and for `E ⊗_A P`, as in the proof of Stacks 0DKI (1).
+## Main definitions
+
+* `RingTheory.TorIndependence.resolutionModelMap`: the map of complexes.
 
 ## Main results
 
 * `RingTheory.TorIndependence.resolutionTensorToDerived_comp_ringHomSquareComparison`: the
-  formula above.
-* `RingTheory.TorIndependence.isIso_ringHomSquareComparison_comp_iff`: the comparison followed
-  by a morphism `φ` is invertible exactly when its chain-level model over `R` is.
+  comparison map over `R`.
+* `RingTheory.TorIndependence.resolutionModelMap_tensor`: the map of complexes for a tensor product
+  `E ⊗_A P`.
+* `RingTheory.TorIndependence.isIso_ringHomSquareComparison_comp_iff_model`: the comparison map
+  followed by a map `φ` is an isomorphism if and only if the map of complexes followed by `φ` is
+  one in `D(A)`.
 
 ## References
 
 * [Stacks Project, Tag 065Z](https://stacks.math.columbia.edu/tag/065Z)
-* [Stacks Project, Tag 06Y6](https://stacks.math.columbia.edu/tag/06Y6)
-* [Stacks Project, Tag 0DKI](https://stacks.math.columbia.edu/tag/0DKI)
 -/
 
 @[expose] public noncomputable section
@@ -54,8 +58,7 @@ section Resolution
 
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
 
-/-- The comparison of the chosen model of derived extension of scalars, with target spelled as
-termwise extension followed by the localization. -/
+/-- The map from derived extension of scalars to extension of scalars of complexes. -/
 abbrev extensionComparison {S T : Type u} [CommRing S] [CommRing T] (φ : S →+* T) :
     DerivedCategory.Q ⋙
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} φ).functor ⟶
@@ -77,8 +80,7 @@ instance {S T : Type u} [CommRing S] [CommRing T] (φ : S →+* T) :
     (ModuleCat.extendScalars.{u, u, u} φ).IsLeftAdjoint :=
   (ModuleCat.extendRestrictScalarsAdj.{u} φ).isLeftAdjoint
 
-/-- For a K-flat complex `P`, the component of `extensionComparison φ` at `P` is an
-isomorphism. -/
+/-- For a K-flat complex, derived extension of scalars is extension of scalars. -/
 theorem isIso_extensionComparison_app {S T : Type u} [CommRing S] [CommRing T] (φ : S →+* T)
     (P : CochainComplex (ModuleCat.{u} S) ℤ) (hP : P.KFlat) :
     IsIso ((extensionComparison φ).app P) :=
@@ -90,7 +92,7 @@ variable (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq
   (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
     ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
 
-/-- The underived comparison of Stacks 065Z, `R' ⊗_R M|_R ⟶ (A' ⊗_A M)|_{R'}`. -/
+/-- The map `R' ⊗_R M ⟶ A' ⊗_A M`, natural in the `A`-module `M`. -/
 abbrev underivedSquareComparison :
     ModuleCat.restrictScalars.{u} f ⋙ ModuleCat.extendScalars.{u, u, u} g ⟶
       ModuleCat.extendScalars.{u, u, u} h ⋙ ModuleCat.restrictScalars.{u} i :=
@@ -99,10 +101,9 @@ abbrev underivedSquareComparison :
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h).functor
     (extensionComparison g) (extensionComparison h)).1
 
-/-- **The comparison of Stacks 065Z through a resolution of `R'`.** For a K-flat complex `P` of
-`A`-modules, the comparison at `P`, restricted to `R` and precomposed with the identification
-of `(P|_R ⊗ᴸ_R R')|_R` with the descent of `- ⊗_R F`, is the comparison induced by `F → R'`,
-followed by the underived comparison and the inverse of the K-flat comparison of `P ⊗ᴸ_A A'`. -/
+/-- For a K-flat complex `P` of `A`-modules, the composite `P ⊗_R F ⟶ P ⊗ᴸ_R R' ⟶ P ⊗ᴸ_A A'` in
+`D(R)` is `P ⊗_R F ⟶ P ⊗_R R' ⟶ A' ⊗_A P`, followed by the identification of `A' ⊗_A P` with `P
+⊗ᴸ_A A'`. -/
 theorem resolutionTensorToDerived_comp_ringHomSquareComparison
     (P : CochainComplex (ModuleCat.{u} A) ℤ) (hP : P.KFlat) :
     haveI := isIso_extensionComparison_app h P hP
@@ -146,10 +147,9 @@ theorem resolutionTensorToDerived_comp_ringHomSquareComparison
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% hnat, reassoc_of% hfac]
 
-/-- **The invertibility criterion through a resolution of `R'`.** For a K-flat complex `P` of
-`A`-modules and `φ : P ⊗ᴸ_A A' ⟶ N`, the comparison of Stacks 065Z followed by `φ` is invertible
-exactly when its chain-level model over `R`, the comparison induced by `F → R'` followed by the
-underived comparison, the inverse K-flat comparison and `φ`, is invertible. -/
+/-- Let `P` be a K-flat complex of `A`-modules and `φ : P ⊗ᴸ_A A' ⟶ N`.  The map `P ⊗ᴸ_R R' ⟶ P
+⊗ᴸ_A A'` followed by `φ` is an isomorphism if and only if the composite `P ⊗_R F ⟶ P ⊗_R R' ⟶ A'
+⊗_A P ≅ P ⊗ᴸ_A A' ⟶ N` in `D(R)` is one. -/
 theorem isIso_ringHomSquareComparison_comp_iff [QuasiIso q]
     (P : CochainComplex (ModuleCat.{u} A) ℤ) (hP : P.KFlat)
     {N : DerivedCategory (ModuleCat.{u} A')}
@@ -199,7 +199,7 @@ theorem isIso_ringHomSquareComparison_comp_iff [QuasiIso q]
 
 end Resolution
 
-/-! ### The `A`-linear model of the comparison -/
+/-! ### The map of complexes of `A`-modules -/
 
 section Model
 
@@ -208,7 +208,7 @@ open CochainComplex.ExtendScalars MonoidalCategory
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A')
 
-/-- The `R`-linear map `R' ⟶ A'` of the square. -/
+/-- The map `R' ⟶ A'` as a map of `R`-modules. -/
 def squareLinearMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
     (ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R') ⟶
       (ModuleCat.restrictScalars.{u} f).obj
@@ -216,13 +216,13 @@ def squareLinearMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
   ModuleCat.ofHom (X := ↑((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
     (Y := ↑((ModuleCat.restrictScalars.{u} f).obj
         ((ModuleCat.restrictScalars.{u} h).obj (ModuleCat.of A' A'))))
-    { toFun := fun x => i x
+    { toFun := fun x ↦ i x
       map_add' := i.map_add
-      map_smul' := fun r x => by
+      map_smul' := fun r x ↦ by
         change i (g r * (show R' from x)) = h (f r) * i (show R' from x)
         rw [map_mul, ← RingHom.comp_apply i g, ← sq, RingHom.comp_apply] }
 
-/-- The `A`-linear map `A ⊗_R R' ⟶ A'`, `a ⊗ r' ↦ h(a) i(r')`, of the square. -/
+/-- The map `A ⊗_R R' ⟶ A'`, `a ⊗ r' ↦ h(a) i(r')`, of `A`-modules. -/
 def squareModuleMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
     (ModuleCat.extendScalars.{u, u, u} f).obj
         ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')) ⟶
@@ -230,7 +230,7 @@ def squareModuleMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
   ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} f).homEquiv _ _).symm
     (squareLinearMap f g h i sq)
 
-/-- The `A`-linear map of complexes `A ⊗_R R'[0] ⟶ A'[0]` of the square. -/
+/-- The map `A ⊗_R R' ⟶ A'` as a map of complexes in degree zero. -/
 def singleUnitMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
     (mapCochainComplex f).obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
         ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) ⟶
@@ -243,7 +243,7 @@ def singleUnitMap (i : R' →+* A') (sq : h.comp f = i.comp g) :
     (HomologicalComplex.singleMapHomologicalComplex (ModuleCat.restrictScalars.{u} h)
       (ComplexShape.up ℤ) 0).inv.app (ModuleCat.of A' A')
 
-/-- The `A`-linear map of complexes `A ⊗_R F ⟶ A'[0]` induced by `F ⟶ R'[0]`. -/
+/-- The map `A ⊗_R F ⟶ A'` of complexes of `A`-modules induced by `F ⟶ R'`. -/
 def resolutionUnitMap (i : R' →+* A') (sq : h.comp f = i.comp g)
     (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
@@ -253,8 +253,8 @@ def resolutionUnitMap (i : R' →+* A') (sq : h.comp f = i.comp g)
         (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ)) :=
   (mapCochainComplex f).map q ≫ singleUnitMap f g h i sq
 
-/-- **The `A`-linear model of the comparison of Stacks 065Z**, the map of complexes of
-`A`-modules `P ⊗_A (A ⊗_R F) ⟶ (A' ⊗_A P)|_A`, `p ⊗ (a ⊗ x) ↦ h(a) i(q(x)) (1 ⊗ p)`. -/
+/-- The map `P ⊗_A (A ⊗_R F) ⟶ A' ⊗_A P` of complexes of `A`-modules, `p ⊗ (a ⊗ x) ↦ h(a) i(q(x)) ⊗
+p`. -/
 def resolutionModelMap (i : R' →+* A') (sq : h.comp f = i.comp g)
     (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
@@ -266,7 +266,7 @@ def resolutionModelMap (i : R' →+* A') (sq : h.comp f = i.comp g)
     leftProjectionMap h P (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ)) ≫
     (CochainComplex.restrictScalarsLarge.{u, u, u} h).map (ρ_ ((mapCochainComplex h).obj P)).hom
 
-/-- The two ways of restricting scalars from `A'` to `R` along the square. -/
+/-- Restriction of scalars from `A'` to `R` through `A` is that through `R'`. -/
 def squareRestrictScalarsIso (i : R' →+* A') (sq : h.comp f = i.comp g) :
     ModuleCat.restrictScalars.{u} h ⋙ ModuleCat.restrictScalars.{u} f ≅
       ModuleCat.restrictScalars.{u} i ⋙ ModuleCat.restrictScalars.{u} g :=
@@ -278,7 +278,7 @@ end Model
 section ModelEquation
 
 open MonoidalCategory in
-/-- Whiskering on the left, read on an antidiagonal summand. -/
+/-- The map `K ⊗ φ` on the summand `K_a ⊗ L_b`. -/
 theorem ιTensorObj_whiskerLeft_f {T : Type u} [CommRing T]
     (K : CochainComplex (ModuleCat.{u} T) ℤ) {L L' : CochainComplex (ModuleCat.{u} T) ℤ}
     (φ : L ⟶ L') (a b n : ℤ) (hab : a + b = n) :
@@ -292,7 +292,7 @@ theorem ιTensorObj_whiskerLeft_f {T : Type u} [CommRing T]
   simp
 
 open MonoidalCategory in
-/-- The right unitor, read on the summand `(n, 0)`. -/
+/-- The isomorphism `X ⊗ 1 ≅ X` of complexes on the summand of degree `(n, 0)`. -/
 theorem ιTensorObj_rightUnitor_hom_f {T : Type u} [CommRing T]
     (X : CochainComplex (ModuleCat.{u} T) ℤ) (n : ℤ) :
     HomologicalComplex.ιTensorObj X (𝟙_ (CochainComplex (ModuleCat.{u} T) ℤ)) n 0 n
@@ -315,8 +315,7 @@ open CochainComplex.ExtendScalars MonoidalCategory ChangeOfRings
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- The comparison `R' ⊗_R M ⟶ A' ⊗_A M` of `underivedSquareComparison` sends `r' ⊗ m` to
-`i r' ⊗ m`. -/
+/-- The map `R' ⊗_R M ⟶ A' ⊗_A M` sends `r' ⊗ m` to `i(r') ⊗ m`. -/
 theorem underivedSquareComparison_app_tmul (M : ModuleCat.{u} A) (r' : R') (m : M) :
     ((underivedSquareComparison f g h i sq).app M).hom (r' ⊗ₜ[R,g] m) = (i r') ⊗ₜ[A,h] m :=
   (derivedBaseChangeComparison.{u, u, u, u, u} f g h i sq
@@ -324,7 +323,8 @@ theorem underivedSquareComparison_app_tmul (M : ModuleCat.{u} A) (r' : R') (m : 
     (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u} h).functor
     (extensionComparison g) (extensionComparison h)).2.2.1 M r' m
 
-/-- The projection formula, read on the summand `(n, 0)`. -/
+/-- The map `P ⊗_R S ⟶ P ⊗_A (A ⊗_R S)` of the projection formula on the summand of degree `(n,
+0)`. -/
 theorem ιTensorObj_projectionMap_f (P : CochainComplex (ModuleCat.{u} A) ℤ)
     (S : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     HomologicalComplex.ιTensorObj ((CochainComplex.restrictScalarsLarge.{u, u, u} f).obj P)
@@ -334,11 +334,21 @@ theorem ιTensorObj_projectionMap_f (P : CochainComplex (ModuleCat.{u} A) ℤ)
         (ModuleCat.restrictScalars.{u} f).map
           (HomologicalComplex.ιTensorObj P ((mapCochainComplex f).obj S) n 0 n (add_zero n)) := by
   rw [projectionMap, ← baseChange_tensor_iso_inv_eq]
-  exact CochainComplex.KFlat.ScalarBaseChange.baseChange_tensor_isoX_inv_ι f S P n n 0
+  exact CochainComplex.KFlat.ScalarBaseChange.baseChangeTensorIsoX_inv_ι f S P n n 0
     (add_zero n)
 
-/-- The termwise model of `termwiseComparison_eq_model` in degree `n`: the projection formula
-followed by the restriction to `R` of the module map on the summand `(n, 0)`. -/
+/-- The isomorphism `P ⊗_R R' ≅ P ⊗ R'[0]` of complexes in degree `n`. -/
+private theorem termwiseTensorSingleIso_hom_app_f (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) :
+    ((DCAG.TorAmplitude.termwiseTensorSingleIso
+      ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))).hom.app
+      ((CochainComplex.restrictScalarsLarge.{u, u, u} f).obj P)).f n =
+      HomologicalComplex.ιTensorObj ((CochainComplex.restrictScalarsLarge.{u, u, u} f).obj P)
+        ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
+          ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) n 0 n (add_zero n) :=
+  congrArg (fun φ ↦ HomologicalComplex.Hom.f φ n) (DCAG.TorAmplitude.termwiseTensorSingleIso_hom_app
+    _ _)
+
+/-- The composite `P ⊗_R R' ⟶ P ⊗_A (A ⊗_R R') ⟶ A' ⊗_A P` of maps of complexes in degree `n`. -/
 theorem termwiseModel_f_eq (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) :
     ((DCAG.TorAmplitude.termwiseTensorSingleIso
         ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))).hom.app
@@ -366,14 +376,6 @@ theorem termwiseModel_f_eq (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) 
   have L2 := ιTensorObj_whiskerLeft_f P (singleUnitMap f g h i sq) n 0 n (add_zero n)
   have L4 := CochainComplex.ExtendScalars.ιTensorObj_leftProjectionMap_f h P
     (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ)) n 0 n (add_zero n)
-  have hT : ((DCAG.TorAmplitude.termwiseTensorSingleIso
-      ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))).hom.app
-      ((CochainComplex.restrictScalarsLarge.{u, u, u} f).obj P)).f n =
-      HomologicalComplex.ιTensorObj ((CochainComplex.restrictScalarsLarge.{u, u, u} f).obj P)
-        ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
-          ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) n 0 n (add_zero n) := by
-    rw [DCAG.TorAmplitude.termwiseTensorSingleIso_hom_app]
-    rfl
   have hM : ((CochainComplex.restrictScalarsLarge.{u, u, u} f).map
       ((P ◁ singleUnitMap f g h i sq) ≫
         leftProjectionMap h P (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ)) ≫
@@ -383,7 +385,7 @@ theorem termwiseModel_f_eq (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) 
         (leftProjectionMap h P (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ))).f n ≫
         (ModuleCat.restrictScalars.{u} h).map ((ρ_ ((mapCochainComplex h).obj P)).hom.f n)) :=
     rfl
-  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, hT, hM]
+  rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, termwiseTensorSingleIso_hom_app_f, hM]
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ (ModuleCat.restrictScalars.{u} f).map
     ((P ◁ singleUnitMap f g h i sq).f n ≫
       (leftProjectionMap h P (𝟙_ (CochainComplex (ModuleCat.{u} A') ℤ))).f n ≫
@@ -398,10 +400,8 @@ theorem termwiseModel_f_eq (P : CochainComplex (ModuleCat.{u} A) ℤ) (n : ℤ) 
   exact (Functor.map_comp _ _ _).symm.trans (congrArg (ModuleCat.restrictScalars.{u} h).map
     (ιTensorObj_rightUnitor_hom_f ((mapCochainComplex h).obj P) n))
 
-/-- **The comparison of Stacks 065Z is the restriction of its `A`-linear model**, at the level of
-the single complex `R'[0]`: the termwise comparison `P|_R ⊗_R R' ⟶ (A' ⊗_A P)|_R` is the
-projection formula followed by the restriction to `R` of the `A`-linear map
-`P ⊗_A (A ⊗_R R'[0]) ⟶ (A' ⊗_A P)|_A`. -/
+/-- For a complex `P` of `A`-modules, the map `P ⊗_R R' ⟶ A' ⊗_A P` is the composite `P ⊗_R R' ⟶ P
+⊗_A (A ⊗_R R') ⟶ A' ⊗_A P`. -/
 theorem termwiseComparison_eq_model (P : CochainComplex (ModuleCat.{u} A) ℤ) :
     (Functor.mapHomologicalComplexCompIso (restrictExtendScalarsTensorIso g)
         (ComplexShape.up ℤ)).inv.app
@@ -446,7 +446,7 @@ theorem termwiseComparison_eq_model (P : CochainComplex (ModuleCat.{u} A) ℤ) :
       = ((h 1 * i r') * 1) ⊗ₜ[A,h] (show P.X n from p) := by rw [map_one, one_mul, mul_one]
     _ = _ := rfl
 
-/-- The projection formula is natural in the complex of modules over the smaller ring. -/
+/-- The map `L ⊗_S K ⟶ L ⊗_T (T ⊗_S K)` of the projection formula is natural in `K`. -/
 theorem projectionMap_naturality_right {S T : Type u} [CommRing S] [CommRing T] (φ : S →+* T)
     (L : CochainComplex (ModuleCat.{u} T) ℤ) {K K' : CochainComplex (ModuleCat.{u} S) ℤ}
     (v : K ⟶ K') :
@@ -468,9 +468,8 @@ theorem projectionMap_naturality_right {S T : Type u} [CommRing S] [CommRing T] 
   simp only [projectionMap, id_tensorHom]
   rw [reassoc_of% h2, h1, Category.assoc]
 
-/-- **The comparison of Stacks 065Z through a resolution of `R'` is the restriction of its
-`A`-linear model**: the chain map `P|_R ⊗_R F ⟶ P|_R ⊗_R R' ⟶ (A' ⊗_A P)|_R` is the projection
-formula followed by the restriction to `R` of `resolutionModelMap`. -/
+/-- For a complex `P` of `A`-modules, the map `P ⊗_R F ⟶ P ⊗_R R' ⟶ A' ⊗_A P` is the composite of
+`P ⊗_R F ⟶ P ⊗_A (A ⊗_R F)` and `resolutionModelMap`. -/
 theorem resolutionComparison_eq_model (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
@@ -511,9 +510,8 @@ theorem resolutionComparison_eq_model (F : CochainComplex (ModuleCat.{u} R) ℤ)
       Functor.map_comp, ← reassoc_of% (projectionMap_naturality_right f P q)]
   exact hR.symm
 
-/-- **The `A`-linear model on a tensor product** (the chain identity behind Stacks 0DKI (1)): the
-model of `E ⊗_A P` is, up to the associator, the model of `P` tensored with `E`, followed by the
-projection formula and the monoidality of extension of scalars. -/
+/-- For complexes `E` and `P` of `A`-modules, `resolutionModelMap` for `E ⊗_A P` is the tensor
+product of `E` with that for `P`, followed by the projection formula. -/
 theorem resolutionModelMap_tensor (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R')))
@@ -560,7 +558,7 @@ open CochainComplex.ExtendScalars MonoidalCategory DCAG.DerivedCategoryCompariso
 variable {R A R' A' : Type u} [CommRing R] [CommRing A] [CommRing R'] [CommRing A']
   (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A') (sq : h.comp f = i.comp g)
 
-/-- The two ways of restricting scalars from `D(A')` to `D(R)` along the square. -/
+/-- Restriction of scalars from `D(A')` to `D(R)` through `D(A)` is that through `D(R')`. -/
 def squareDerivedRestrictIso (i : R' →+* A') (sq : h.comp f = i.comp g) :
     (ModuleCat.restrictScalars.{u} h).mapDerivedCategory ⋙
         (ModuleCat.restrictScalars.{u} f).mapDerivedCategory ≅
@@ -570,10 +568,8 @@ def squareDerivedRestrictIso (i : R' →+* A') (sq : h.comp f = i.comp g) :
     mapDerivedCategoryIsoOfNatIso _ _ (squareRestrictScalarsIso f g h i sq) ≪≫
     mapDerivedCategoryCompIso _ _
 
-/-- On the image of a complex `L` of `A'`-modules in `D(A')`, the isomorphism
-`squareDerivedRestrictIso` is, through the identifications of derived restriction of scalars of
-a complex with termwise restriction, the class of the termwise isomorphism
-`squareRestrictScalarsIso` at `L`. -/
+/-- The isomorphism of the two restrictions of scalars from `D(A')` to `D(R)` is, at a complex,
+that of the complexes. -/
 theorem squareDerivedRestrictIso_hom_app_Q (L : CochainComplex (ModuleCat.{u} A') ℤ) :
     (ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.inv.app
         (((ModuleCat.restrictScalars.{u} h).mapHomologicalComplex (ComplexShape.up ℤ)).obj L) ≫
@@ -597,9 +593,9 @@ theorem squareDerivedRestrictIso_hom_app_Q (L : CochainComplex (ModuleCat.{u} A'
   dsimp only [Functor.comp_obj]
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, Iso.inv_hom_id_app_assoc]
 
-/-- The bookkeeping behind `isIso_ringHomSquareComparison_comp_iff_model`, for arbitrary functors
-and natural isomorphisms: a composite through `ρ_g` is invertible exactly when a composite through
-`ρ_f` is, given the identifications `h3`, `h4`, `hλ` relating the two. -/
+/-- Let `ρf`, `ρg`, `ρh` and `ρi` be a square of functors that commutes up to isomorphism.  Under
+the stated relations, a composite with an image under `ρg` is an isomorphism if and only if a
+composite with an image under `ρh` is one. -/
 theorem isIso_comp_iff_of_squareIso {DR DA DA' DR' : Type*} [Category DR] [Category DA]
     [Category DA'] [Category DR'] (ρf : DA ⥤ DR) (ρg : DR' ⥤ DR) (ρh : DA' ⥤ DA)
     (ρi : DA' ⥤ DR') (c : ρh ⋙ ρf ≅ ρi ⋙ ρg) [ρf.ReflectsIsomorphisms]
@@ -629,8 +625,8 @@ theorem isIso_comp_iff_of_squareIso {DR DA DA' DR' : Type*} [Category DR] [Categ
   rw [key, isIso_comp_left_iff, isIso_comp_left_iff, ← isIso_iff_of_reflects_iso _ ρf,
     isIso_comp_right_iff]
 
-/-- A chain identity `a ≫ b ≫ c ≫ G(t) = p ≫ r ≫ β`, read through localizations and a natural
-transformation `ψ : G ⋙ Q ⟶ Q' ⋙ ρ`. -/
+/-- The image of an identity `a ≫ b ≫ c ≫ G(t) = p ≫ r ≫ β` under a natural transformation `G ⋙ Q ⟶
+Q' ⋙ ρ`. -/
 theorem comp_map_eq_of_chain {C C' D D' : Type*} [Category C] [Category C'] [Category D]
     [Category D'] (G : C' ⥤ C) (Q : C ⥤ D) (Q' : C' ⥤ D') (ρ : D' ⥤ D) (ψ : G ⋙ Q ⟶ Q' ⋙ ρ)
     {s : D} {x₀ x₁ x₂ z₁ z₂ : C} {y y' : C'} (fac : s ⟶ Q.obj x₀) (a : x₀ ⟶ x₁) (b : x₁ ⟶ x₂)
@@ -645,10 +641,29 @@ theorem comp_map_eq_of_chain {C C' D D' : Type*} [Category C] [Category C'] [Cat
   simp only [Category.assoc]
   rw [← hψ, reassoc_of% hQ]
 
-/-- **The invertibility criterion in `D(A)`.** For a K-flat complex `P` of `A`-modules and
-`φ : P ⊗ᴸ_A A' ⟶ N`, the comparison of Stacks 065Z followed by `φ` is invertible exactly when
-the class of the `A`-linear model `P ⊗_A (A ⊗_R F) ⟶ (A' ⊗_A P)|_A`, followed by `φ` restricted
-to `A`, is invertible in `D(A)`. -/
+/-- A composite does not change on composition with an isomorphism and its inverse. -/
+private theorem comp_eq_comp_inv_comp_hom {C : Type*} [Category C] {w x y z : C} (a : w ⟶ x)
+    (b : x ⟶ y) (e : z ≅ y) : a ≫ b = (a ≫ b ≫ e.inv) ≫ e.hom := by
+  simp
+
+/-- For a K-flat complex `F` of `R`-modules, the map from `P ⊗_R F` to `P ⊗_A (A ⊗_R F)` is an
+isomorphism in `D(R)`. -/
+private theorem isIso_fac_comp_projectionMap (F : CochainComplex (ModuleCat.{u} R) ℤ)
+    (hF : F.KFlat) (P : CochainComplex (ModuleCat.{u} A) ℤ) :
+    IsIso ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q)
+      (tensorRight_inverts_of_kFlat F hF) DerivedCategory.Q).hom.app
+        (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
+      DerivedCategory.Q.map (projectionMap f P F)) := by
+  have : IsIso ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q)
+      (tensorRight_inverts_of_kFlat F hF) DerivedCategory.Q).hom.app
+        (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
+    ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q)
+      (tensorRight_inverts_of_kFlat F hF) DerivedCategory.Q).app _).isIso_hom
+  exact IsIso.comp_isIso' this (Functor.map_isIso DerivedCategory.Q (projectionMap f P F))
+
+/-- Let `P` be a K-flat complex of `A`-modules and `φ : P ⊗ᴸ_A A' ⟶ N`.  The map `P ⊗ᴸ_R R' ⟶ P
+⊗ᴸ_A A'` followed by `φ` is an isomorphism if and only if `P ⊗_A (A ⊗_R F) ⟶ A' ⊗_A P ≅ P ⊗ᴸ_A A'`
+followed by `φ` is one in `D(A)`. -/
 theorem isIso_ringHomSquareComparison_comp_iff_model (F : CochainComplex (ModuleCat.{u} R) ℤ)
     (hF : F.KFlat) (q : F ⟶ (CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj
       ((ModuleCat.restrictScalars.{u} g).obj (ModuleCat.of R' R'))) [QuasiIso q]
@@ -668,36 +683,17 @@ theorem isIso_ringHomSquareComparison_comp_iff_model (F : CochainComplex (Module
   rw [isIso_ringHomSquareComparison_comp_iff f g h i sq F hF q P hP φ]
   have := CompleteRestrictScalarsEquivalence.reflectsIsomorphisms_mapDerivedCategory
     (ModuleCat.restrictScalars.{u} f)
-  have hfac : IsIso ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q)
-      (tensorRight_inverts_of_kFlat F hF) DerivedCategory.Q).hom.app
-        (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :=
-    ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q)
-      (tensorRight_inverts_of_kFlat F hF) DerivedCategory.Q).app _).isIso_hom
-  have hQp : IsIso (DerivedCategory.Q.map (projectionMap f P F)) :=
-    Functor.map_isIso DerivedCategory.Q (projectionMap f P F)
   refine isIso_comp_iff_of_squareIso _ _ _ _ (squareDerivedRestrictIso f g h i sq)
     ((extensionComparison h).app P) hcmp φ _
     ((ModuleCat.restrictScalars.{u} i).mapDerivedCategoryFactors.app ((mapCochainComplex h).obj P))
     (DerivedCategory.Q.map (resolutionModelMap f g h i sq F q P))
     ((ModuleCat.restrictScalars.{u} h).mapDerivedCategoryFactors.inv.app
-      ((mapCochainComplex h).obj P)) _
-    ((Localization.fac (tensorRight F ⋙ DerivedCategory.Q) (tensorRight_inverts_of_kFlat F hF)
-      DerivedCategory.Q).hom.app
-        (((ModuleCat.restrictScalars.{u} f).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ≫
-      DerivedCategory.Q.map (projectionMap f P F)) (@IsIso.comp_isIso _ _ _ _ _ _ _ hfac hQp)
+      ((mapCochainComplex h).obj P)) _ _ (isIso_fac_comp_projectionMap f F hF P)
     ((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.inv.app
       (P ⊗ (mapCochainComplex f).obj F))
-    (((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.app _).isIso_inv)
-    (DerivedCategory.Q.map ((CochainComplex.restrictScalarsLarge.{u, u, u} f).map
-      (resolutionModelMap f g h i sq F q P)))
-    ((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.inv.app
-      ((CochainComplex.restrictScalarsLarge.{u, u, u} h).obj ((mapCochainComplex h).obj P)))
-    (DerivedCategory.Q.map ((NatIso.mapHomologicalComplex (squareRestrictScalarsIso f g h i sq)
-      (ComplexShape.up ℤ)).hom.app ((mapCochainComplex h).obj P)))
-    ((ModuleCat.restrictScalars.{u} g).mapDerivedCategoryFactors.inv.app
-      (((ModuleCat.restrictScalars.{u} i).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((mapCochainComplex h).obj P)))
-    ((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.inv.naturality _).symm
+    (((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.app _).isIso_inv) _ _ _ _
+    ((ModuleCat.restrictScalars.{u} f).mapDerivedCategoryFactors.inv.naturality
+      (resolutionModelMap f g h i sq F q P)).symm
     (squareDerivedRestrictIso_hom_app_Q f g h i sq ((mapCochainComplex h).obj P)) ?_
   refine comp_map_eq_of_chain ((ModuleCat.restrictScalars.{u} g).mapHomologicalComplex
       (ComplexShape.up ℤ)) DerivedCategory.Q DerivedCategory.Q _
@@ -706,7 +702,8 @@ theorem isIso_ringHomSquareComparison_comp_iff_model (F : CochainComplex (Module
     (squareRestrictScalarsIso f g h i sq) (ComplexShape.up ℤ)).hom.app
       ((mapCochainComplex h).obj P)) (resolutionComparison_eq_model f g h i sq F q P))
   simp only [Category.assoc]
-  rfl
+  exact congrArg (_ ≫ _ ≫ ·) (comp_eq_comp_inv_comp_hom _ _ ((NatIso.mapHomologicalComplex
+    (squareRestrictScalarsIso f g h i sq) (ComplexShape.up ℤ)).app ((mapCochainComplex h).obj P)))
 
 end Criterion
 

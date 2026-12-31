@@ -2,50 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/HomotopyCategoryTransition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings and proofs.
 -/
 module
 
 public import Mathlib.Algebra.Homology.HomotopyCategory
 
 /-!
-# Transitions of homotopy categories induced by a degreewise transition
-
-Let `P : V ⥤ V'` and `Q : V ⥤ V''` be additive functors and `U : V' ⥤ V''` an additive functor.
-A natural transformation `P ⋙ U ⟶ Q` induces one between the corresponding functors of homotopy
-categories of complexes, and a cocycle condition for three such transformations — one for each
-of two composable additive functors and one for their composite — is inherited by the induced
-transformations.
+# Natural transformations of functors on homotopy categories
 
 ## Main results
 
-* `CategoryTheory.mapHomotopyCategoryCompIso_hom_app` and
-  `CategoryTheory.mapHomotopyCategoryTransition_app`: both are the localization of the
-  corresponding transformation of complexes at the representing complex of an object.
-
-## Implementation notes
-
-`(P ⋙ U).mapHomotopyCategory c` and `P.mapHomotopyCategory c ⋙ U.mapHomotopyCategory c` are not
-definitionally equal — the first is one quotient lift and the second a composite of two — so the
-transformation induced by a map out of `P ⋙ U` has to be composed with the comparison
-`CategoryTheory.Functor.mapHomotopyCategoryCompIso` of the identity. That comparison is the
-localization of an identity, hence an identity, which is what
-`mapHomotopyCategoryTransition_app` records.
+* `CategoryTheory.mapHomotopyCategoryCompIso_hom_app`: the isomorphism for a composite of additive
+  functors on homotopy categories is induced by the one for complexes.
+* `CategoryTheory.isIso_natTrans_mapHomotopyCategory`: an isomorphism of additive functors induces
+  one of the functors on homotopy categories.
 -/
 
 @[expose] public section
 
 namespace CategoryTheory
 
-open CategoryTheory
-
 variable {ι : Type*} {Vt : Type*} [Category* Vt] [Preadditive Vt]
   {Vl : Type*} [Category* Vl] [Preadditive Vl]
   {Vm : Type*} [Category* Vm] [Preadditive Vm]
   {Vn : Type*} [Category* Vn] [Preadditive Vn]
 
-/-- The comparison of homotopy categories attached to an isomorphism `F ⋙ G ≅ K` of additive
-functors is, at an object, the localization of the corresponding map of complexes. -/
+/-- At a complex `Y`, the isomorphism on homotopy categories induced by `e : F ⋙ G ≅ K` is the class
+of the map of complexes induced by `e`. -/
 theorem mapHomotopyCategoryCompIso_hom_app {F : Vl ⥤ Vm} {G : Vm ⥤ Vn} {K : Vl ⥤ Vn}
     (e : F ⋙ G ≅ K) [F.Additive] [G.Additive] [K.Additive] (c : ComplexShape ι)
     (Y : HomotopyCategory Vl c) :
@@ -54,8 +39,8 @@ theorem mapHomotopyCategoryCompIso_hom_app {F : Vl ⥤ Vm} {G : Vm ⥤ Vn} {K : 
         ((NatTrans.mapHomologicalComplex e.hom c).app Y.as) :=
   rfl
 
-/-- An invertible transformation of additive functors induces an invertible transformation of
-the induced functors on homotopy categories. -/
+/-- An isomorphism of additive functors induces an isomorphism of the functors on homotopy
+categories. -/
 instance isIso_natTrans_mapHomotopyCategory (c : ComplexShape ι) {P Q : Vt ⥤ Vl}
     [P.Additive] [Q.Additive] (t : P ⟶ Q) [IsIso t] :
     IsIso (NatTrans.mapHomotopyCategory t c) := by

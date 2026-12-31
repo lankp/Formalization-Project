@@ -6,45 +6,14 @@ Changed by Pat Lank: reduced to the declarations that this library needs; names 
 -/
 module
 
-public import SchemeTheory.MorphismsOfSchemes.AlgebraPullbackQcoh.MateStalk
 public import SchemeTheory.MorphismsOfSchemes.Conormal.Stalk
-public import SchemeTheory.Divisors.ImmersionStalk
 public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.StalkMap
 public import Preliminaries.SheavesOfModules.ConormalSheafStalk
 public import Preliminaries.ModulesOnSites.Sheaf.StalkwiseExactness
-public import Preliminaries.ModulesOnSites.Differentials
-public import Mathlib.Algebra.Category.Grp.FilteredColimits
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Sheafification
-public import Mathlib.CategoryTheory.Sites.Equivalence
-public import Mathlib.CategoryTheory.Sites.LeftExact
-public import Mathlib.CategoryTheory.Yoneda
-public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf
-public import Mathlib.Combinatorics.Quiver.ReflQuiver
-public import Preliminaries.SitesAndSheaves.AbelianSheafificationExistence
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.PullbackContinuous
-public import Mathlib.Algebra.Category.ModuleCat.Differentials.Presheaf
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
-public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
-public import Mathlib.Algebra.Category.Grp.AB
 public import Preliminaries.ModulesOnSites.Tensor
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
 public import Mathlib.Algebra.Homology.Double
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.MvPolynomial.CommRing
-public import Mathlib.Algebra.Category.Ring.Constructions
-public import Mathlib.CategoryTheory.Sites.LocallySurjective
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Kernels
-public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.RingedSpaceDifferentials
-public import Mathlib.AlgebraicGeometry.Scheme
-public import Mathlib.AlgebraicGeometry.Morphisms.Immersion
-public import Mathlib.Topology.Sheaves.LocallySurjective
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.AffineAlgebraEquivalence.Basic
 
 /-!
 # The conormal comparison

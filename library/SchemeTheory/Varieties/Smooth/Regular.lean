@@ -2,10 +2,14 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Variety/Smooth/Regular.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; proofs,
+docstrings.
 -/
 module
 
+public import Preliminaries.Topology.Sober.Defs
+public import Preliminaries.Topology.Dimension.SpecializingSurjection
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularRing
 public import Preliminaries.Tags.StacksAttribute
@@ -14,21 +18,11 @@ public import SchemeTheory.PropertiesOfSchemes.Regular
 /-!
 # Regularity of schemes smooth over a field
 
-A scheme smooth over a field is regular: each of its points has an affine open neighbourhood
-whose ring of sections is a regular ring.
+A scheme smooth over a field is regular.
 
 ## Main results
 
-* `AlgebraicGeometry.isRegular_of_smooth_over_field`: the source of a smooth morphism to the
-  spectrum of a field is a regular scheme.
-
-## Implementation notes
-
-A scheme over `k` is represented by an explicit morphism to `Spec k`. Smoothness is Mathlib's
-`AlgebraicGeometry.Smooth` and regularity is `AlgebraicGeometry.IsRegular`. The argument is
-affine-local: on an affine open the sections form a smooth algebra over `Γ(Spec k, ⊤)`, which is
-a field and hence a regular ring, so the ring-theoretic statement that a smooth algebra over a
-regular ring is regular applies directly.
+* `AlgebraicGeometry.isRegular_of_smooth_over_field`: the statement above.
 
 ## References
 
@@ -43,9 +37,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **Stacks Project, Tag 056S.** A scheme smooth over a field is regular. -/
+/-- A scheme smooth over a field is regular. -/
 @[stacks 056S, ega "IV 17.15.2" "smooth ⇒ regular"]
-public theorem isRegular_of_smooth_over_field
+theorem isRegular_of_smooth_over_field
     {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [Smooth f] :
     IsRegular X := by
   intro x
@@ -53,14 +47,12 @@ public theorem isRegular_of_smooth_over_field
     rw [← Opens.mem_iSup, iSup_affineOpens_eq_top]
     trivial
   refine ⟨U, hxU, ?_⟩
-  let : IsRegularRing Γ(Spec (.of k), ⊤) :=
+  have : IsRegularRing Γ(Spec (.of k), ⊤) :=
     IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv
   let φ := (f.appLE ⊤ U.1 (le_top : U.1 ≤ f ⁻¹ᵁ ⊤)).hom
   let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := φ.toAlgebra
-  let : Algebra.Smooth Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
+  have : Algebra.Smooth Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
     (f.smooth_appLE (isAffineOpen_top _) U.2 le_top).toAlgebra
   exact Algebra.isRegularRing_of_smooth Γ(Spec (.of k), ⊤) Γ(X, U.1)
 
 end AlgebraicGeometry
-
-end

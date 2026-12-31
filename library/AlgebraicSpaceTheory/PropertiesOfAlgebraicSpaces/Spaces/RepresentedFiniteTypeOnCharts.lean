@@ -2,101 +2,50 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedFiniteTypeOnCharts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationTransport
-public import Preliminaries.ModulesOnSites.Topologies.ModuleTypesOnSite
-public import SchemeTheory.TopologiesOnSchemes.QuasicoherentSiteEquivalence
-public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
-public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFiniteType
 public import AlgebraicSpaceTheory.FlatnessOnAlgebraicSpaces.Spaces.ChartRestrictionFromSite
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Flat
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedQuasicoherent
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorOfToposHom
+public import Preliminaries.CohomologyOnSites.InternalHom.HomComplex
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentatives
+public import Preliminaries.ModulesOnSites.Sheaf.GlobalPresentationTransport
+public import Preliminaries.ModulesOnSites.Sheaf.LocalOnCover.FiniteType
+public import Preliminaries.ModulesOnSites.Spaces.SmallEtaleFlatTopos
+public import Preliminaries.ModulesOnSites.Topologies.FiniteTypeOnSiteKernel
 public import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetTransport
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFiniteType
 
 /-!
-# Finite type on a site is invariant under an equivalence of ringed sites
+# Modules of finite type under an equivalence of ringed sites
 
-Stacks 03DM asserts that each of the eight local conditions of Stacks 03DL is intrinsic to the
-ringed topos.  `library/SchemeTheory/TopologiesOnSchemes/QuasicoherentSiteEquivalence.lean`
-proves the quasi-coherence clause, Stacks 03DL (6), for an equivalence of the underlying ringed
-sites.  This file proves the *finite type* clause, Stacks 03DL (5), for the same kind of
-equivalence, in both directions, and applies it to a representable algebraic space: a
-finite-type quasi-coherent `AlgebraicGeometry.Scheme.Modules` on the scheme underlying an object
-`U` of the big fppf site, read on the small étale site of the algebraic space `yoneda.obj U`
-through `AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence`, is of finite type
-on charts.
+Being of finite type is invariant under an equivalence of ringed sites. Hence a quasi-coherent
+module of finite type on a scheme gives a module of finite type on the small étale site of the
+algebraic space that the scheme represents.
 
 ## Main results
 
-* `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_functor`: generation by
-  finitely many global sections, Stacks 03DE (5), is carried by any functor which preserves
-  colimits and matches the universe-lifted structure sheaves.
-* `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_overMap`: it restricts
-  along an arrow of the site.
-* `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_reindex` and
-  `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_reindex`: reindexing
-  along an equivalence of sites both carries generation by finitely many global sections and
-  reflects it.
+* `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_functor`: a functor that
+  preserves colimits and the structure sheaf preserves generation by finitely many global sections.
+* `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_reindex`,
+  `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_reindex`: an equivalence of
+  ringed sites preserves and reflects it.
 * `DCAG.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex`,
-  `DCAG.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_reindex` and
-  `DCAG.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex_iff`: **Stacks 03DM for
-  clause (5) of Stacks 03DL, for an equivalence of ringed sites** — a sheaf of modules is of
-  finite type exactly when its reindexing along an equivalence of sites, over the transported
-  sheaf of rings, is.
-* `AlgebraicGeometry.Space.isFiniteTypeOnSite_representedQuasicoherentSchemeEquivalence` and
-  `AlgebraicGeometry.Space.isFiniteTypeOnCharts_representedQuasicoherentSchemeEquivalence`: the
+  `DCAG.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_of_reindex`: the same for modules of
+  finite type.
+* `AlgebraicGeometry.Space.isFiniteTypeOnSite_representedQuasicoherentSchemeEquivalence`: the
   application to a representable algebraic space.
-
-## Implementation notes
-
-`SheafOfModules.HasFiniteGlobalGenerators` and `SheafOfModules.HasGlobalPresentation` have the
-same shape — a coproduct of copies of the universe-lifted structure sheaf mapping onto the
-universe-lifted module — the first with a finite index and an epimorphism in place of the
-second's cokernel.  The transport lemmas here are therefore the lemmas of
-`library/Preliminaries/ModulesOnSites/Sheaf/GlobalPresentationTransport.lean` with the cokernel
-step replaced by preservation of epimorphisms, which a colimit-preserving functor has; in
-particular no `PreservesZeroMorphisms` hypothesis is needed.
-
-Like the quasi-coherence clause, the transport takes the functor twice: at the module universe,
-whose image of the module the conclusion is about, and at the raised universe `max u v w` in
-which the coproduct lives.  Both are the reindexing functor, and the two are tied together by
-`DCAG.SheafOfModules.GlobalPresentationTransport.pushforwardUliftIso`.  The module universe is
-the universe of the coefficient rings throughout, which is all the application needs: every site
-in it has objects in `Type (u + 1)` and morphisms in `Type u`, with modules at `u`.
-
-The slice step uses `DCAG.SheafOfModules.over_reindex_eq`, an equality of modules, so it needs
-no comparison isomorphism; and the members of the covering produced on the source site are the
-images `e.functor.obj (e.inverse.obj (W i))` of those on the target site, which is why
-`hasFiniteGlobalGenerators_overMap` is applied at the counit before the reindexing.
-
-**Why the reflecting direction is cheap here, and is not for finite presentation.**  The
-implementation notes of
-`library/SchemeTheory/TopologiesOnSchemes/FinitePresentationSiteEquivalence.lean` explain that
-the reflecting direction of finite presentation cannot be the carrying direction applied to
-`e.symm`, because that lands the module over the *twice*-reindexed sheaf of rings, which is only
-isomorphic to `R`.  The same obstruction applies to finite type, and the same remedy works: run
-the transport at the *inverse* functor of the single `DCAG.SheafOfModules.reindexEquivalence`,
-which keeps the sheaf of rings on the nose.  Unlike finite presentation that costs nothing extra
-here, because `SheafOfModules.HasFiniteGlobalGenerators` is stated with coproducts and
-epimorphisms rather than sheafified free sheaves and so drags in no slice sheafification data:
-the whole reflecting direction is
-`DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_functor` at
-`(DCAG.SheafOfModules.reindexEquivalence e R).inverse`, whose structure map is
-`DCAG.SheafOfModules.reindexBackSharp`, together with the unit of the equivalence.
-
-Both directions transport a covering family, in opposite directions, by
-`CategoryTheory.Sieve.ofArrows_inverse_mem` — read at `e` for the carrying direction and at
-`e.symm` for the reflecting one.  That is why the reflecting direction assumes the second
-dense-subsite instance, `e.functor.IsDenseSubsite J' J`, exactly as
-`DCAG.SheafOfModules.isFinitePresentation_of_reindex` does.
 
 ## References
 
-* [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
-* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 * [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
+* [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
+* [Stacks Project, Tag 03DM](https://stacks.math.columbia.edu/tag/03DM)
 * [Stacks Project, Tag 08HD](https://stacks.math.columbia.edu/tag/08HD)
 -/
 
@@ -112,9 +61,8 @@ section Transport
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- **Generation by finitely many global sections is carried by a functor which preserves
-colimits and carries the universe-lifted structure sheaf to the universe-lifted structure
-sheaf.** -/
+/-- A functor that preserves colimits and carries the structure sheaf to the structure sheaf
+preserves generation by finitely many global sections. -/
 theorem hasFiniteGlobalGenerators_of_functor
     {C' : Type u} [Category.{v} C'] {J' : GrothendieckTopology C'} {R' : Sheaf J' RingCat.{w}}
     (M : SheafOfModules.{w} R)
@@ -146,7 +94,8 @@ theorem hasFiniteGlobalGenerators_of_iso {M N : SheafOfModules.{w} R} (e : M ≅
   exact ⟨n, P, ι, hP, π ≫ (SheafOfModules.uliftForPresentationMapIso.{u, v, w, w, max u v w}
     e).hom, inferInstance⟩
 
-/-- **Generation by finitely many global sections restricts along an arrow of the site.** -/
+/-- Generation by finitely many global sections is preserved by restriction along a morphism of the
+site. -/
 theorem hasFiniteGlobalGenerators_overMap (M : SheafOfModules.{w} R) {X Y : C} (f : X ⟶ Y)
     (h : (M.over Y).HasFiniteGlobalGenerators) : (M.over X).HasFiniteGlobalGenerators := by
   have _ (Z : C) : HasSheafify (J.over Z) AddCommGrpCat.{max u v w} :=
@@ -188,7 +137,8 @@ variable {C : Type u} [Category.{v} C] {C' : Type u} [Category.{v} C']
 variable (e : C' ≌ C) [e.functor.IsContinuous J' J] [e.inverse.IsContinuous J J']
   (R : Sheaf J RingCat.{w})
 
-/-- **Reindexing carries generation by finitely many global sections along.** -/
+/-- If a module is generated by finitely many global sections, then so is its transport along an
+equivalence of ringed sites. -/
 theorem hasFiniteGlobalGenerators_reindex (M : SheafOfModules.{w} R)
     (h : M.HasFiniteGlobalGenerators) :
     ((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj
@@ -214,19 +164,8 @@ theorem hasFiniteGlobalGenerators_reindex (M : SheafOfModules.{w} R)
     GlobalPresentationTransport.pushforwardUliftIso.{u, v, w, max u v w} φ M
   exact hasFiniteGlobalGenerators_of_functor (F₀ := F₀) (F := F) M hη₁ hηM h
 
-/-- **Reindexing along an equivalence of ringed sites reflects generation by finitely many
-global sections.**
-
-This is `DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_functor` run at
-the *inverse* of `DCAG.SheafOfModules.reindexEquivalence`.  As for finite presentation
-(`DCAG.SheafOfModules.isFinitePresentation_of_reindex`) it is not the carrying direction
-applied to `e.symm`, which would land the module over the twice-reindexed sheaf of rings; taking
-the inverse functor of the one equivalence keeps the sheaf of rings on the nose.  The price is
-that the inverse's structure map `DCAG.SheafOfModules.reindexBackSharp` is not the identity, so
-its pushforward of the structure sheaf is only *isomorphic* to the structure sheaf — the
-identification being the unit of the equivalence at
-`DCAG.SheafOfModules.unit`, whose image under the reindexing functor is the structure sheaf of
-the reindexed site on the nose. -/
+/-- If the transport of a module along an equivalence of ringed sites is generated by finitely many
+global sections, then so is the module. -/
 theorem hasFiniteGlobalGenerators_of_reindex (M : SheafOfModules.{w} R)
     (h : ((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj
       M).HasFiniteGlobalGenerators) : M.HasFiniteGlobalGenerators := by
@@ -260,8 +199,8 @@ section Slice
 variable [e.inverse.IsDenseSubsite J J']
 
 omit [e.inverse.IsContinuous J J'] in
-/-- Reindexing carries generation by finitely many global sections of the restriction to
-`e.functor.obj V` to the restriction of the reindexing to `V`. -/
+/-- If the restriction of `M` to `e.functor.obj V` is generated by finitely many global sections,
+then so is the restriction to `V` of the transport of `M`. -/
 theorem hasFiniteGlobalGenerators_over_reindex (M : SheafOfModules.{w} R) (V : C')
     (h : (M.over (e.functor.obj V)).HasFiniteGlobalGenerators) :
     (((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj M).over
@@ -271,17 +210,16 @@ theorem hasFiniteGlobalGenerators_over_reindex (M : SheafOfModules.{w} R) (V : C
     (R.over (e.functor.obj V)) (M.over (e.functor.obj V)) h
 
 omit [e.inverse.IsContinuous J J'] in
-/-- **Finite type on a site is carried along an equivalence of ringed sites.**  This is the
-clause (5) of Stacks 03DL half of Stacks 03DM, for an equivalence of ringed sites. -/
+/-- If a module is of finite type, then so is its transport along an equivalence of ringed sites. -/
 theorem isFiniteTypeOnSite_reindex (M : SheafOfModules.{w} R) [hM : M.IsFiniteTypeOnSite] :
     ((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj
       M).IsFiniteTypeOnSite where
   locally_finitelyGenerated V := by
     obtain ⟨I, W, g, hcov, hgen⟩ := hM.locally_finitelyGenerated (e.functor.obj V)
-    exact ⟨I, fun i => e.inverse.obj (W i),
-      fun i => e.inverse.map (g i) ≫ e.unitIso.inv.app V,
+    exact ⟨I, fun i ↦ e.inverse.obj (W i),
+      fun i ↦ e.inverse.map (g i) ≫ e.unitIso.inv.app V,
       Sieve.ofArrows_inverse_mem e g hcov,
-      fun i => hasFiniteGlobalGenerators_over_reindex e R M _
+      fun i ↦ hasFiniteGlobalGenerators_over_reindex e R M _
         (hasFiniteGlobalGenerators_overMap M (e.counitIso.app (W i)).hom (hgen i))⟩
 
 end Slice
@@ -291,14 +229,8 @@ section SliceReflect
 variable [e.inverse.IsDenseSubsite J J'] [e.functor.IsDenseSubsite J' J]
 
 omit [e.inverse.IsContinuous J J'] [Functor.IsDenseSubsite J' J e.functor] in
-/-- Reindexing reflects generation by finitely many global sections of the restriction to a
-slice: the restriction of `M` to `e.functor.obj V` is generated by finitely many global sections
-as soon as the restriction of the reindexing to `V` is.
-
-This is the slice form of
-`DCAG.SheafOfModules.FiniteTypeTransport.hasFiniteGlobalGenerators_of_reindex`, reached through
-`DCAG.SheafOfModules.over_reindex_eq`, which is an equality of modules and so needs no
-comparison isomorphism. -/
+/-- If the restriction to `V` of the transport of `M` is generated by finitely many global sections,
+then so is the restriction of `M` to `e.functor.obj V`. -/
 theorem hasFiniteGlobalGenerators_over_of_reindex (M : SheafOfModules.{w} R) (V : C')
     (h : (((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj M).over
       V).HasFiniteGlobalGenerators) :
@@ -308,15 +240,8 @@ theorem hasFiniteGlobalGenerators_over_of_reindex (M : SheafOfModules.{w} R) (V 
     (R.over (e.functor.obj V)) (M.over (e.functor.obj V)) h
 
 omit [e.inverse.IsContinuous J J'] in
-/-- **Finite type on a site is reflected by an equivalence of ringed sites.**  Together with
-`DCAG.SheafOfModules.FiniteTypeTransport.isFiniteTypeOnSite_reindex` this makes clause (5) of
-Stacks 03DL invariant under an equivalence of ringed sites, which is the clause (5) half of
-Stacks 03DM.
-
-A covering family of `e.inverse.obj U` in `J'` is carried to one of `U` in `J` by
-`CategoryTheory.Sieve.ofArrows_inverse_mem` read at `e.symm`, which is where the second
-dense-subsite hypothesis is spent: the carrying direction transports a covering family by
-`e.inverse` and this one by `e.functor`. -/
+/-- If the transport of a module along an equivalence of ringed sites is of finite type, then so is
+the module. -/
 theorem isFiniteTypeOnSite_of_reindex (M : SheafOfModules.{w} R)
     (hN : ((SheafOfModules.pushforward.{w} (𝟙 (reindexRing J' e R))).obj
       M).IsFiniteTypeOnSite) : M.IsFiniteTypeOnSite where
@@ -324,10 +249,10 @@ theorem isFiniteTypeOnSite_of_reindex (M : SheafOfModules.{w} R)
     let : e.symm.inverse.IsDenseSubsite J' J :=
       inferInstanceAs (e.functor.IsDenseSubsite J' J)
     obtain ⟨I, W, g, hcov, hgen⟩ := hN.locally_finitelyGenerated (e.inverse.obj U)
-    exact ⟨I, fun i => e.functor.obj (W i),
-      fun i => e.functor.map (g i) ≫ e.counitIso.hom.app U,
+    exact ⟨I, fun i ↦ e.functor.obj (W i),
+      fun i ↦ e.functor.map (g i) ≫ e.counitIso.hom.app U,
       Sieve.ofArrows_inverse_mem e.symm g hcov,
-      fun i => hasFiniteGlobalGenerators_over_of_reindex e R M (W i) (hgen i)⟩
+      fun i ↦ hasFiniteGlobalGenerators_over_of_reindex e R M (W i) (hgen i)⟩
 
 end SliceReflect
 
@@ -341,7 +266,8 @@ open DCAG.SheafOfModules.FiniteTypeTransport
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
 
-/-- The transported module is of finite type on the small étale site of `yoneda.obj U`. -/
+/-- Let `M` be a quasi-coherent module of finite type on the scheme of `U`. The associated module on
+the small étale site of the algebraic space `U` is of finite type. -/
 theorem isFiniteTypeOnSite_representedQuasicoherentSchemeEquivalence
     (M : SheafOfModules.{u} ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf)
     (hM : SheafOfModules.IsQuasicoherent M) (hft : SheafOfModules.IsFiniteType M) :
@@ -361,5 +287,3 @@ theorem isFiniteTypeOnSite_representedQuasicoherentSchemeEquivalence
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property).obj M)
 
 end AlgebraicGeometry.Space
-
-end

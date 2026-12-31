@@ -2,32 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Perfect/SmallEtaleDerivedPullbackSheafHomMap.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHomDinaturality
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.DerivedStalk.StalkwiseIsomorphism
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativelyPerfectBoundedBelow
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomEquivalenceTransport
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackDevissage
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackModelAbstract
 
 /-!
 # The derived pullback of a derived internal Hom on algebraic spaces
 
-Let `f : X ⟶ Y` be a morphism of algebraic spaces and `K, L ∈ D(𝒪_Y)`. This file constructs the
-canonical map of [Stacks, Tag 08I3] for the small étale ringed topoi,
+Let `f : X ⟶ Y` be a morphism of algebraic spaces and `K, L ∈ D(𝒪_Y)`. The canonical map of [Stacks,
+Tag 08I3] for the small étale ringed topoi is
 
-`Lf^*R𝓗om_{𝒪_Y}(K, L) ⟶ R𝓗om_{𝒪_X}(Lf^*K, Lf^*L)`,
+`Lf^*R𝓗om_{𝒪_Y}(K, L) ⟶ R𝓗om_{𝒪_X}(Lf^*K, Lf^*L)`.
 
-and proves the formal properties it has for every `K`: it is natural in `K` and in `L`, it is the
-component of a natural transformation of functors of `K`, and its invertibility passes to
-retracts of `K`. The proof of [Stacks, Tag 0DKY] uses this map at the perfect approximations
-`K_n` of a pseudo-coherent object, which is why naturality in `K` is the clause recorded here.
+It is natural in `K` and in `L`, and its invertibility passes to retracts of `K`.
 
-The construction is the source's, by
-`DCAG.Cohomology.DerivedInternalHomPullback.Transpose.homComparison`: by the tensor–internal-Hom
-adjunction of Stacks 08J8 on `X`
-(`AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`) the map is the same datum as
-a map `Lf^*R𝓗om(K, L) ⊗^L Lf^*K ⟶ Lf^*L`, and that is the derived pullback of the evaluation
+By the tensor–internal-Hom adjunction of Stacks 08J8 on `X`
+(`AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction`) the map is the same datum as a
+map `Lf^*R𝓗om(K, L) ⊗^L Lf^*K ⟶ Lf^*L`, and that is the derived pullback of the evaluation
 `R𝓗om(K, L) ⊗^L K ⟶ L` preceded by the monoidality comparison of Stacks 07A4
 (`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso`).
 
@@ -44,25 +43,8 @@ a map `Lf^*R𝓗om(K, L) ⊗^L Lf^*K ⟶ Lf^*L`, and that is the derived pullbac
 
 * `AlgebraicGeometry.Space.tensorHomEquivNaturalLeft_smallEtale`,
   `AlgebraicGeometry.Space.tensorHomEquivDinatural_smallEtale` and
-  `AlgebraicGeometry.Space.tensorHomEquivTargetNatural_smallEtale`: the three naturality clauses
-  of Stacks 08J8 for that bijection.
-
-## Implementation notes
-
-The derived internal Hom of an algebraic space and its adjunction are those of the equi-universe
-model of the small étale ringed site, read through the derived equivalence with the model. The
-dinaturality of the bijection in the internal-Hom variable is therefore the dinaturality on the
-model, `AlgebraicGeometry.RingedSite.derivedCurryHomEquiv_dinaturality`, carried through the
-equivalence by the abstract statement
-`CategoryTheory.TransportedTensorHom.adjunction_homEquiv_symm_dinatural`, of which the adjunction
-of an algebraic space is an instance by definition.
-
-## References
-
-* [Stacks Project, Tag 08I3](https://stacks.math.columbia.edu/tag/08I3)
-* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
-* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
-* [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
+  `AlgebraicGeometry.Space.tensorHomEquivTargetNatural_smallEtale`: the three naturality clauses of
+  Stacks 08J8 for that bijection.
 -/
 
 @[expose] public noncomputable section
@@ -108,7 +90,7 @@ theorem tensorHomEquivTargetNatural_smallEtale :
     EquivalenceTranspose.CurriedTargetNatural (smallEtaleDerivedSheafHom B S hS X)
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
       (smallEtaleTensorHomEquiv B S hS X) :=
-  fun _ P _ _ φ ψ =>
+  fun _ P _ _ φ ψ ↦
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X P).homEquiv_naturality_right_symm ψ φ
 
 /-- **Stacks 08J8 on an algebraic space, in the internal-Hom variable**: for `φ : P' ⟶ P`, the
@@ -166,7 +148,7 @@ theorem smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap
 
 /-- **The map of Stacks 08I3 as a natural transformation of its first variable**, from
 `K ↦ Lf^*R𝓗om(K, L)` to `K ↦ R𝓗om(Lf^*K, Lf^*L)` on `D(𝒪_Y)ᵒᵖ`. Its components are
-`smallEtaleDerivedPullbackSheafHomMap`, by `rfl`. -/
+`smallEtaleDerivedPullbackSheafHomMap`. -/
 abbrev smallEtaleDerivedPullbackSheafHomNatTrans
     (L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :
     Transpose.comparisonSourceFunctor (smallEtaleDerivedModulePullback B S hS f)

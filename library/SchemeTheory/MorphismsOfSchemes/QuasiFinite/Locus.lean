@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/QuasiFinite/Locus.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -12,34 +12,17 @@ public import SchemeTheory.MorphismsOfSchemes.QuasiFinite.Defs
 /-!
 # The quasi-finite locus
 
-The points at which a morphism of schemes is quasi-finite form an open subset of the source, and
-the morphism restricted to that subset is locally quasi-finite. Openness is proved by exhibiting,
-around a point of quasi-finiteness, a pair of affine neighbourhoods on which the morphism becomes
-a finite-type ring map; Mathlib's openness of the ring-theoretic quasi-finite locus then supplies
-an open neighbourhood contained in the locus.
-
 ## Main definitions
 
-* `AlgebraicGeometry.quasiFiniteLocus` is the open locus on which a morphism is quasi-finite.
+* `AlgebraicGeometry.quasiFiniteLocus`: the open of points at which a morphism is quasi-finite.
 
 ## Main results
 
-* `AlgebraicGeometry.mem_quasiFiniteLocus_iff` identifies the points of the locus.
-* `AlgebraicGeometry.locallyOfFiniteType_quasiFiniteLocus` and
-  `AlgebraicGeometry.locallyQuasiFinite_quasiFiniteLocus` say that its induced morphism to the
-  target is locally quasi-finite.
-
-## Implementation notes
-
-The locus is constructed as the interior of the set of quasi-finite points, which makes it open
-by fiat; the first result is the substance, namely that this interior is the whole set. As in
-`AlgebraicGeometry.quasiFiniteAt`, the source's notion of a locally quasi-finite morphism is
-represented by the two Mathlib properties `LocallyOfFiniteType` and `LocallyQuasiFinite`, so the
-assertion about the induced morphism is split into those two conclusions.
-
-This locus is not Mathlib's `Scheme.Hom.quasiFiniteLocus`: the latter is defined for a morphism
-already assumed locally of finite type and uses only the stalkwise condition, whereas this one is
-defined for an arbitrary morphism and carries the finite-type condition pointwise.
+* `AlgebraicGeometry.mem_quasiFiniteLocus_iff`: a point lies in the locus if and only if the
+  morphism is quasi-finite there.
+* `AlgebraicGeometry.locallyOfFiniteType_quasiFiniteLocus`,
+  `AlgebraicGeometry.locallyQuasiFinite_quasiFiniteLocus`: the restriction to the locus is locally
+  quasi-finite.
 
 ## References
 
@@ -54,20 +37,20 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Restricting a morphism to a pair of opens does not change where it is quasi-finite, in
-Mathlib's stalkwise sense: both sides compare the same stalk map. -/
+/-- A restriction of `f` to opens of source and target is quasi-finite at a point if and only if `f`
+is. -/
 private lemma resLE_quasiFiniteAt_iff {X S : Scheme.{u}} (f : X ⟶ S) (U : S.Opens)
     (V : X.Opens) (hVU : V ≤ f ⁻¹ᵁ U) (z : V.toScheme) :
     (f.resLE U V hVU).QuasiFiniteAt z ↔ f.QuasiFiniteAt (V.ι z) := by
   rw [← Scheme.Hom.quasiFiniteAt_comp_iff (g := U.ι),
     Scheme.Hom.resLE_comp_ι, Scheme.Hom.quasiFiniteAt_comp_iff_of_isOpenImmersion]
 
-/-- The open locus on which a morphism of schemes is quasi-finite. -/
+/-- The open of points at which a morphism is quasi-finite. -/
 public def quasiFiniteLocus {X S : Scheme.{u}} (f : X ⟶ S) : X.Opens :=
   ⟨interior {x | quasiFiniteAt f x}, isOpen_interior⟩
 
-/-- A point belongs to the locally quasi-finite locus exactly when the morphism is quasi-finite
-at that point. In particular, the set of such points is open. -/
+/-- **Stacks 01TI.** A point lies in `quasiFiniteLocus f` if and only if `f` is quasi-finite there.
+So the set of these points is open. -/
 @[simp, stacks 01TI "openness of the quasi-finite locus"]
 public theorem mem_quasiFiniteLocus_iff {X S : Scheme.{u}} (f : X ⟶ S) (x : X) :
     x ∈ quasiFiniteLocus f ↔ quasiFiniteAt f x := by
@@ -93,7 +76,7 @@ public theorem mem_quasiFiniteLocus_iff {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
     x ∈ {x | quasiFiniteAt f x}
   rw [hopen.interior_eq]
 
-/-- The restriction to the quasi-finite locus is locally of finite type. -/
+/-- The restriction of a morphism to its quasi-finite locus is locally of finite type. -/
 @[stacks 01TI "the induced morphism, local finite type"]
 public instance locallyOfFiniteType_quasiFiniteLocus {X S : Scheme.{u}} (f : X ⟶ S) :
     LocallyOfFiniteType ((quasiFiniteLocus f).ι ≫ f) := by
@@ -124,8 +107,7 @@ public instance locallyOfFiniteType_quasiFiniteLocus {X S : Scheme.{u}} (f : X �
           ← Scheme.Hom.resLE_comp_resLE (quasiFiniteLocus f).ι hWV f hVU]
         exact MorphismProperty.comp_mem _ _ _ hjft hgft)
 
-/-- The restriction to the quasi-finite locus is locally quasi-finite in Mathlib's
-fiber-isolation sense. -/
+/-- The restriction of a morphism to its quasi-finite locus is locally quasi-finite. -/
 @[stacks 01TI "the induced morphism, fiber isolation"]
 public instance locallyQuasiFinite_quasiFiniteLocus {X S : Scheme.{u}} (f : X ⟶ S) :
     LocallyQuasiFinite ((quasiFiniteLocus f).ι ≫ f) := by

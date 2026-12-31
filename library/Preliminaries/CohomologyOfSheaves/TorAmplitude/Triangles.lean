@@ -1,139 +1,139 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/Triangles.lean
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/Triangles.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/FlatOpcycles.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/MiddleTwoOutOfThree.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/DirectSummands.lean and
+StacksFrontier/Topology/Sheaves/Cohomology/TorAmplitude/BiproductSum.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ResolutionBySumsOfExtensionsByZero
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.OnARingedSpace
+public import Preliminaries.CohomologyOnSites.TorAmplitude.Basic
 import Preliminaries.Tags.EgaSgaAttribute
 
-@[expose] public section
+/-!
+# Tor amplitude in distinguished triangles and of direct sums
 
-set_option backward.isDefEq.respectTransparency false
+Let `K ⟶ L ⟶ M ⟶ K[1]` be a distinguished triangle of `D(O_X)` on a ringed space `X`. Bounds for the
+Tor amplitude of two of the objects give one for the third. A direct sum has Tor amplitude in
+`[a, b]` if and only if the summands have.
 
-/-
-# Problem Description
+## Main results
 
-This is Stacks project Tag 08CJ (Lemma 20.48.6), in the section on Tor dimension
-(Tag 08CF) of the chapter Cohomology of Sheaves.
+* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_obj₁` and
+  `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_obj₂`: the first and the second object of a
+  triangle.
+* `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_of_retract` and
+  `DCAG.Cohomology.TorAmplitude.hasTorAmplitude_biprod`: retracts and direct sums.
 
-Let $(X, \mathcal{O}_X)$ be a ringed space and let $D(\mathcal{O}_X)$ denote the derived
-category of the category of $\mathcal{O}_X$-modules.
+## References
 
-## Main Definition (Tor-amplitude, Stacks Tag 08CG)
-
-Let $E$ be an object of $D(\mathcal{O}_X)$ and let $a, b \in \mathbf{Z}$ with $a \le b$.
-We say that $E$ *has tor-amplitude in $[a, b]$* if for every $\mathcal{O}_X$-module
-$\mathcal{F}$ and every integer $i \notin [a, b]$ (i.e. $i < a$ or $b < i$) we have
-$$ H^i\bigl(E \otimes_{\mathcal{O}_X}^{\mathbf{L}} \mathcal{F}\bigr) = 0, $$
-where $\otimes_{\mathcal{O}_X}^{\mathbf{L}}$ denotes the derived tensor product in
-$D(\mathcal{O}_X)$, the module $\mathcal{F}$ is regarded as the object $\mathcal{F}[0]$,
-and $H^i(-)$ denotes the $i$-th cohomology sheaf.
-
-## Main Statements
-
-Let $(K, L, M, f, g, h)$ be a distinguished triangle
-$K \xrightarrow{f} L \xrightarrow{g} M \xrightarrow{h} K[1]$ in $D(\mathcal{O}_X)$,
-and let $a, b \in \mathbf{Z}$ with $a \le b$. Then:
-
-1. If $K$ has tor-amplitude in $[a+1, b+1]$ and $L$ has tor-amplitude in $[a, b]$,
-   then $M$ has tor-amplitude in $[a, b]$.
-2. If $K$ and $M$ both have tor-amplitude in $[a, b]$, then $L$ has tor-amplitude in $[a, b]$.
-3. If $L$ has tor-amplitude in $[a+1, b+1]$ and $M$ has tor-amplitude in $[a, b]$,
-   then $K$ has tor-amplitude in $[a+1, b+1]$.
-
-## Modeling notes
-
-* The category of $\mathcal{O}_X$-modules over a ringed space, its derived category and the
-  derived tensor product $- \otimes^{\mathbf L} \mathcal F$ are not all available as usable
-  structures in current Mathlib.  We model the situation faithfully as follows.
-
-  - `M` is the abelian category of $\mathcal{O}_X$-modules.  We use Mathlib's
-    `DerivedCategory M` as $D(\mathcal{O}_X)$, which is pretriangulated and triangulated and
-    comes equipped with cohomology (homology) sheaf functors
-    `DerivedCategory.homologyFunctor M i : DerivedCategory M ⥤ M`, playing the role of $H^i$.
-
-  - For each $\mathcal{O}_X$-module `F : M`, the derived tensor product
-    $- \otimes^{\mathbf L} \mathcal F$ is an exact (triangulated) endofunctor of
-    $D(\mathcal{O}_X)$.  We model the whole family by a function
-    `derTensor : M → (DerivedCategory M ⥤ DerivedCategory M)` together with the assumption
-    that each `derTensor F` is a triangulated functor (`CommShift ℤ` and `IsTriangulated`).
-    These are precisely the properties of $- \otimes^{\mathbf L} \mathcal F$ used in the
-    Stacks proof: it is an exact functor of triangulated categories, hence sends a
-    distinguished triangle to a distinguished triangle, which then gives the long exact
-    sequence of cohomology sheaves.
-
-* Indexing: `ℤ` is used for the cohomological degree.  The set $[a,b]$ is encoded by its
-  complement: $i \notin [a,b]$ is `i < a ∨ b < i`.  The hypothesis $a \le b$ guarantees the
-  ranges $[a,b]$ and $[a+1,b+1]$ are nonempty, exactly as in the Stacks statement.
+* [Stacks Project, Tag 08CJ](https://stacks.math.columbia.edu/tag/08CJ)
+* [Stacks Project, Tag 08CK](https://stacks.math.columbia.edu/tag/08CK)
 -/
 
-open CategoryTheory Limits Pretriangulated
+public section
 
-namespace TorAmplitude
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated TopologicalSpace
+open AlgebraicGeometry StrictlyPerfect
 
-variable {M : Type*} [Category M] [Abelian M] [HasDerivedCategory M]
-  (derTensor : M → (DerivedCategory M ⥤ DerivedCategory M))
-  [∀ F, (derTensor F).CommShift ℤ] [∀ F, (derTensor F).IsTriangulated]
+namespace DCAG.Cohomology.TorAmplitude
 
--- Main Definition (Tor-amplitude, Stacks Tag 08CG)
+/-- A triangulated functor `G` which maps the first and the third object of a distinguished triangle
+to objects without cohomology in degree `i` does the same with the second. -/
+private theorem isZero_homology_obj₂ {C : Type*} [Category* C] [Abelian C] [HasDerivedCategory C]
+    (G : DerivedCategory C ⥤ DerivedCategory C) (hG : G.CommShift ℤ) (hG' : G.IsTriangulated)
+    (T : Triangle (DerivedCategory C)) (hT : T ∈ distinguishedTriangles) (i : ℤ)
+    (h₁ : IsZero ((DerivedCategory.homologyFunctor C i).obj (G.obj T.obj₁)))
+    (h₃ : IsZero ((DerivedCategory.homologyFunctor C i).obj (G.obj T.obj₃))) :
+    IsZero ((DerivedCategory.homologyFunctor C i).obj (G.obj T.obj₂)) :=
+  ((DerivedCategory.homologyFunctor C 0).homologySequence_exact₂ (G.mapTriangle.obj T)
+    (G.map_distinguished T hT) i).isZero_X₂ (h₁.eq_of_src _ _) (h₃.eq_of_tgt _ _)
 
-/-- An object `E` of `D(O_X)` *has tor-amplitude in `[a, b]`* if for every `O_X`-module `F`
-and every integer `i` with `i < a` or `b < i` (i.e. `i ∉ [a, b]`), the `i`-th cohomology
-sheaf `H^i (E ⊗^L F)` of the derived tensor product is zero.  Here the derived tensor
-product `- ⊗^L F` is modeled by the triangulated endofunctor `derTensor F`. -/
-def HasTorAmplitude (E : DerivedCategory M) (a b : ℤ) : Prop :=
-  ∀ (F : M) (i : ℤ), (i < a ∨ b < i) →
-    IsZero ((DerivedCategory.homologyFunctor M i).obj ((derTensor F).obj E))
+universe u d d'
 
--- Main Statement(s)
+variable {X : RingedSpace.{u, u}} [HasDerivedCategory.{d} (OXMod.{u, u} X)]
 
-/-- Stacks Tag 08CJ (2): in a distinguished triangle `K → L → M → K[1]`, if `K` and `M`
-both have tor-amplitude in `[a, b]`, then `L` has tor-amplitude in `[a, b]`. -/
-@[stacks 08CJ "(2)", sga "6 I 5.3" "partial", sga "6 III 3.2" "Triangulatedness clause"]
-theorem hasTorAmplitude_obj₂ (T : Triangle (DerivedCategory M))
-    (hT : T ∈ distinguishedTriangles) (a b : ℤ)
-    (hK : HasTorAmplitude derTensor T.obj₁ a b)
-    (hM : HasTorAmplitude derTensor T.obj₃ a b) :
-    HasTorAmplitude derTensor T.obj₂ a b := by
-  intro F i hi
-  set G := derTensor F
-  have hT' : G.mapTriangle.obj T ∈ distinguishedTriangles :=
-    Functor.IsTriangulated.map_distinguished T hT
-  have hexact := (DerivedCategory.homologyFunctor M 0).homologySequence_exact₂
-    (G.mapTriangle.obj T) hT' i
-  refine hexact.isZero_X₂ ?_ ?_
-  · have hz : IsZero ((DerivedCategory.homologyFunctor M i).obj (G.obj T.obj₁)) :=
-      hK F i hi
-    exact hz.eq_of_src _ _
-  · have hz : IsZero ((DerivedCategory.homologyFunctor M i).obj (G.obj T.obj₃)) :=
-      hM F i hi
-    exact hz.eq_of_tgt _ _
+attribute [local instance] hasDerivedCategoryModules
 
-/-- Stacks Tag 08CJ (3): in a distinguished triangle `K → L → M → K[1]`, if `L` has
-tor-amplitude in `[a+1, b+1]` and `M` has tor-amplitude in `[a, b]`, then `K` has
-tor-amplitude in `[a+1, b+1]`. -/
+section Triangle
+
+variable (T : Triangle (DerivedCategory (OXMod.{u, u} X))) (hT : T ∈ distinguishedTriangles)
+  (a b : ℤ)
+
+include hT
+
+/-- If the second object of a distinguished triangle has Tor amplitude in `[a + 1, b + 1]` and the
+third in `[a, b]`, then the first has Tor amplitude in `[a + 1, b + 1]`. -/
 @[stacks 08CJ "(3)", sga "6 I 5.3" "partial", sga "6 III 3.2" "Triangulatedness clause"]
-theorem hasTorAmplitude_obj₁ (T : Triangle (DerivedCategory M))
-    (hT : T ∈ distinguishedTriangles) (a b : ℤ)
-    (hL : HasTorAmplitude derTensor T.obj₂ (a + 1) (b + 1))
-    (hM : HasTorAmplitude derTensor T.obj₃ a b) :
-    HasTorAmplitude derTensor T.obj₁ (a + 1) (b + 1) := by
-  intro F i hi
-  set G := derTensor F
-  have hT' : G.mapTriangle.obj T ∈ distinguishedTriangles :=
-    Functor.IsTriangulated.map_distinguished T hT
-  have hexact := (DerivedCategory.homologyFunctor M 0).homologySequence_exact₁
-    (G.mapTriangle.obj T) hT' (i - 1) i (by omega)
-  refine hexact.isZero_X₂ ?_ ?_
-  · have hi' : i - 1 < a ∨ b < i - 1 := by omega
-    have hz : IsZero ((DerivedCategory.homologyFunctor M (i-1)).obj (G.obj T.obj₃)) :=
-      hM F (i-1) hi'
-    exact hz.eq_of_src _ _
-  · have hz : IsZero ((DerivedCategory.homologyFunctor M i).obj (G.obj T.obj₂)) :=
-      hL F i hi
-    exact hz.eq_of_tgt _ _
+theorem hasTorAmplitude_obj₁ (hL : HasTorAmplitude X T.obj₂ (a + 1) (b + 1))
+    (hM : HasTorAmplitude X T.obj₃ a b) : HasTorAmplitude X T.obj₁ (a + 1) (b + 1) :=
+  DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_obj₁ (derTensorSite X) T hT a b hL hM
 
-end TorAmplitude
+/-- If the first and the third object of a distinguished triangle have Tor amplitude in `[a, b]`,
+then so has the second. -/
+@[stacks 08CJ "(2)", sga "6 I 5.3" "partial", sga "6 III 3.2" "Triangulatedness clause"]
+theorem hasTorAmplitude_obj₂ (hK : HasTorAmplitude X T.obj₁ a b)
+    (hM : HasTorAmplitude X T.obj₃ a b) : HasTorAmplitude X T.obj₂ a b := fun F i hi ↦
+  isZero_homology_obj₂ (C := RingedSpace.KFlatDerivedPullback.Modules X) _
+    ((derTensor X).commShift_left _) ((derTensor X).exact_left _) T hT i (hK F i hi) (hM F i hi)
+
+end Triangle
+
+section Retract
+
+variable {A B : DerivedCategory (OXMod.{u, u} X)} (i : A ⟶ B) (r : B ⟶ A) (hir : i ≫ r = 𝟙 A)
+
+include hir
+
+/-- A retract of an object of Tor amplitude in `[a, b]` has Tor amplitude in `[a, b]`. -/
+theorem hasTorAmplitude_of_retract (a b : ℤ) (h : HasTorAmplitude X B a b) :
+    HasTorAmplitude X A a b := fun F j hj ↦
+  isZero_obj_of_retract ((derTensorSite X).tensorModule F ⋙
+    DerivedCategory.homologyFunctor (OXMod.{u, u} X) j) i r hir (h F j hj)
+
+/-- A retract of an object which locally has finite Tor dimension locally has finite Tor
+dimension. -/
+theorem locallyHasFiniteTorDimension_of_retract
+    [∀ U : Opens X.carrier, HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict U.isOpenEmbedding))]
+    (h : LocallyHasFiniteTorDimension X B) : LocallyHasFiniteTorDimension X A := by
+  obtain ⟨I, U, hsup, hfin⟩ := h
+  refine ⟨I, U, hsup, fun k ↦ ?_⟩
+  obtain ⟨a, b, hab⟩ := hfin k
+  let F := RingedSpace.derivedRestrictModules X (U k)
+  exact ⟨a, b, hasTorAmplitude_of_retract (F.map i) (F.map r)
+    (by rw [← F.map_comp, hir, F.map_id]) a b hab⟩
+
+end Retract
+
+/-- The direct sum of two objects of Tor amplitude in `[a, b]` has Tor amplitude in `[a, b]`. -/
+@[stacks 08CK "from the summands to the sum"]
+theorem hasTorAmplitude_biprod (a b : ℤ) (K L : DerivedCategory (OXMod.{u, u} X))
+    (hK : HasTorAmplitude X K a b) (hL : HasTorAmplitude X L a b) :
+    HasTorAmplitude X (K ⊞ L) a b :=
+  hasTorAmplitude_obj₂ _ (binaryBiproductTriangle_distinguished K L) a b hK hL
+
+/-- The direct sum of two objects of finite Tor dimension has finite Tor dimension. -/
+theorem hasFiniteTorDimension_biprod (K L : DerivedCategory (OXMod.{u, u} X))
+    (hK : HasFiniteTorDimension X K) (hL : HasFiniteTorDimension X L) :
+    HasFiniteTorDimension X (K ⊞ L) := by
+  obtain ⟨a, b, hab⟩ := hK
+  obtain ⟨c, e, hce⟩ := hL
+  exact ⟨min a c, max b e, hasTorAmplitude_biprod _ _ K L
+    (hab.mono (min_le_left a c) (le_max_left b e)) (hce.mono (min_le_right a c) (le_max_right b e))⟩
+
+/-- If a direct sum locally has finite Tor dimension, then so have both summands. -/
+theorem locallyHasFiniteTorDimension_of_biprod
+    [∀ U : Opens X.carrier, HasDerivedCategory.{d'} (OXMod.{u, u} (X.restrict U.isOpenEmbedding))]
+    (K L : DerivedCategory (OXMod.{u, u} X)) (h : LocallyHasFiniteTorDimension X (K ⊞ L)) :
+    LocallyHasFiniteTorDimension X K ∧ LocallyHasFiniteTorDimension X L :=
+  ⟨locallyHasFiniteTorDimension_of_retract biprod.inl biprod.fst biprod.inl_fst h,
+    locallyHasFiniteTorDimension_of_retract biprod.inr biprod.snd biprod.inr_snd h⟩
+
+end DCAG.Cohomology.TorAmplitude
+
+end

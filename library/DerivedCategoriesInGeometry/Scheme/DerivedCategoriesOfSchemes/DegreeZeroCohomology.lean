@@ -2,106 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/DegreeZeroCohomology.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.AbelianBaseChangeMap
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Basic
+public import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+public import Preliminaries.DerivedCategories.DerivableOfInverts
 public import Preliminaries.DerivedCategories.RightDerivedCoEdge
+public import Preliminaries.SheavesOnSpaces.Sheaf.AbelianSheavesInLargerUniverses
+public import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
 
 /-!
 # Cohomology of derived global sections on an affine scheme
 
-Let `R` be a commutative ring and let `E` be an object of `D_QCoh(𝒪_{Spec R})`. The cohomology of
-the derived global sections of `E` is the global sections of the cohomology of `E`:
-`Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))`, naturally in `E`. In degree zero this is the
-degree-zero statement of [Stacks, Tag 06Z0]; the statement in every degree costs nothing more and
-is what is proved. The *normalization* of that isomorphism on global cycles — that the composite
+Let `R` be a commutative ring and `E` a complex on `Spec R` with quasi-coherent cohomology.  Then
+`Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))`, naturally in `E`.  For a complex `K` of `𝒪`-modules that
+represents `E`, the composite
 
-```
-Γ(Spec R, Z⁰(K)) ⟶ H⁰(Γ(Spec R, K)) ⟶ H⁰(RΓ(Spec R, Q K)) ⟶ Γ(Spec R, H⁰(Q K)) ⟶
-  Γ(Spec R, H⁰(K))
-```
+`Hⁿ(Γ(Spec R, K)) ⟶ Hⁿ(RΓ(Spec R, K)) ≅ Γ(Spec R, Hⁿ(K))`
 
-is `Γ(Spec R, -)` applied to `K.homologyπ 0` — is proved here too, and it is the clause of the tag
-that pins the isomorphism down: the first map is an epimorphism, so no other isomorphism satisfies
-it.
+is the canonical comparison map of the left exact functor `Γ(Spec R, -)`.  This is [Stacks, Tag
+06Z0], where `n = 0`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.tildeCompGlobalSectionsOverIso` — `Γ(Spec R, N^~) ≅ N`, as an isomorphism of
-  functors `ModuleCat R ⥤ ModuleCat R`.
-* `AlgebraicGeometry.tildeHomologyIso` — `Hⁿ(M̃^•) ≅ (Hⁿ M^•)^~`, the exactness of `(-)^~` read on
-  the cohomology of a complex.
-* `AlgebraicGeometry.tildeHomologyGlobalSectionsIso` — `Γ(Spec R, Hⁿ(M̃^•)) ≅ Hⁿ(M^•)`, naturally
-  in the complex `M^•`; this is the complex-level computation the derived statement is lifted from.
-* `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso` —
-  `Γ(Spec R, Hⁿ(M^~)) ≅ Hⁿ(M)` for an object `M` of `D(R)`.
-* `AlgebraicGeometry.globalSectionsHomologyComparison` — the composite whose normalization is the
-  content of the degree-zero clause of [Stacks, Tag 06Z0]: a map
-  `Hⁿ(Γ(Spec R, K)) ⟶ Γ(Spec R, Hⁿ(K))` for a complex `K` with quasi-coherent cohomology.
+* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso`: the isomorphism.
+* `AlgebraicGeometry.globalSectionsHomologyComparison`: the composite.
 
 ## Main results
 
-* `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso` —
-  `Hⁿ(RΓ(Spec R, -)) ≅ Γ(Spec R, Hⁿ(-))` on `D_QCoh(𝒪_{Spec R})`.
-* `AlgebraicGeometry.globalSectionsHomologyComparison_eq` — **the normalization**: the comparison
-  above is the canonical comparison of the left exact functor `Γ(Spec R, -)` with cohomology,
-  `DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology`.
-* `AlgebraicGeometry.homologyDerivedGlobalSectionsQuasicoherentObjIso` — the objectwise form.
-
-## Implementation notes
-
-**How the normalization is proved.** It is *not* a consequence of the isomorphism:
-`AlgebraicGeometry.globalSectionsCyclesToHomology` is an epimorphism — it is the canonical
-isomorphism `Γ(Z⁰(K)) ≅ Z⁰(Γ(K))`, left exactness of `Γ(Spec R, -)` giving that, followed by the
-epimorphism `HomologicalComplex.homologyπ` — so the normalization *determines* the isomorphism,
-and establishing it means identifying the one built from the adjunction with the canonical
-comparison of a left exact functor with cohomology. That canonical comparison is
-`DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology`, and the identification is
-`AlgebraicGeometry.globalSectionsHomologyComparison_eq`, proved in two steps.
-
-*The computation at a complex of the form `M̃^•`.* There the isomorphism is pinned by the
-normalization of the adjunction, `(AlgebraicGeometry.derivedTildeGlobalSectionsAdjunction R).2`:
-its unit is the degreewise sheafification–sections unit followed by the comparison
-`Q(Γ(X, -)) ⟶ RΓ(X, Q(-))`, so composing the degree-`n` comparison with `Hⁿ` of the derived unit
-cancels that comparison outright and leaves the complex-level isomorphism
-`AlgebraicGeometry.tildeHomologyGlobalSectionsIso`. Nothing here needs the comparison
-`Q(Γ(X, M̃^•)) ⟶ RΓ(X, Q(M̃^•))` to be invertible — the derived unit is cancelled on the *left*,
-where it is an isomorphism because the degreewise unit is.
-
-*The reduction of an arbitrary complex to that case.* For a complex `K` with quasi-coherent
-cohomology the degreewise sheafification–sections counit `(Γ(X, K)^•)^~ ⟶ K`
-(`AlgebraicGeometry.tildeComplexCounit`) is a morphism from a complex of the first kind, and
-`Γ(X, -)` carries it to an isomorphism of complexes — degreewise `Γ(X, ε)` is split by the unit,
-and the unit of `AlgebraicGeometry.tilde.adjunction` is invertible, so `Γ(X, ε)` is invertible
-(`AlgebraicGeometry.isIso_map_counit`). Both the comparison and the canonical comparison are
-natural in the complex, so the identity transfers. The counit is *not* a quasi-isomorphism in
-general and is not claimed to be: only `Γ(X, -)` of it is used.
-
-**Degree `n` rather than degree `0`.** Nothing in the argument sees the degree, so everything is
-stated in every degree and the degree-zero clause of the tag is the specialization
-`AlgebraicGeometry.derivedGlobalSectionsHomologyZeroIso`.
-
-**Spellings.** `AlgebraicGeometry.moduleSpecΓFunctor` and
-`AlgebraicGeometry.globalSectionsOver (𝟙 (Spec R))` are equal, but the defeq is expensive to check
-in nested positions, so `AlgebraicGeometry.tildeGlobalSectionsUnit` and
-`AlgebraicGeometry.tildeGlobalSectionsComplexUnitApp` name the unit of
-`AlgebraicGeometry.tilde.adjunction` at the spelling the cycles and homology comparisons use, and
-`AlgebraicGeometry.tildeComplexCounit` is stated at the `moduleSpecΓFunctor` spelling, where the
-counit needs no transport at all.
-
-**The complex-level comparison.** `DCAG.Cohomology.RightDerivedCoEdge.mapCycles` and
-`DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology` are the canonical comparisons
-`F(Zⁿ K) ⟶ Zⁿ(F K)` and `Hⁿ(F K) ⟶ F(Hⁿ K)` for a left exact `F`. They were stated there only for
-`ℕ`-indexed cochain complexes and are generalized to an arbitrary complex shape for this file;
-`DCAG.Cohomology.RightDerivedCoEdge.isIso_homologyToMapHomology`, that the second is invertible
-when `F` is exact, is added there as well. No second copy of either is introduced here.
+* `AlgebraicGeometry.globalSectionsHomologyComparison_eq`: the composite is the canonical
+  comparison map.
 
 ## References
 
 * [Stacks Project, Tag 06Z0](https://stacks.math.columbia.edu/tag/06Z0)
-* [Stacks Project, Tag 01HV](https://stacks.math.columbia.edu/tag/01HV)
 -/
 
 @[expose] public noncomputable section
@@ -116,20 +55,15 @@ namespace AlgebraicGeometry
 variable (R : CommRingCat.{u}) [HasDerivedCategory.{w₁} (Spec R).Modules]
   [HasDerivedCategory.{w₂} (ModuleCat.{u} R)]
 
-/-! ### The sheafification–sections unit and counit -/
+/-! ### The adjunction of associated sheaf and global sections -/
 
-/-- **The sheafification–sections unit** of `AlgebraicGeometry.tilde.adjunction`, with global
-sections spelled through the identity of `Spec R`: `M ⟶ Γ(Spec R, M̃)`.
-
-`AlgebraicGeometry.moduleSpecΓFunctor` and `AlgebraicGeometry.globalSectionsOver (𝟙 (Spec R))` are
-equal, so this *is* the unit; naming it fixes the spelling of its codomain, which is what lets it
-be composed with the cycles and homology comparisons for `Γ(Spec R, -)`. -/
+/-- The unit `P ⟶ Γ(Spec R, P̃)` of the adjunction. -/
 def tildeGlobalSectionsUnit (P : ModuleCat.{u} R) :
     P ⟶ (globalSectionsOver (𝟙 (Spec R))).obj ((tilde.functor R).obj P) :=
   (tilde.adjunction (R := R)).unit.app P
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- The sheafification–sections unit is natural. -/
+/-- The unit `P ⟶ Γ(Spec R, P̃)` is natural. -/
 @[reassoc]
 lemma tildeGlobalSectionsUnit_naturality {P P' : ModuleCat.{u} R} (f : P ⟶ P') :
     tildeGlobalSectionsUnit R P ≫
@@ -137,24 +71,19 @@ lemma tildeGlobalSectionsUnit_naturality {P P' : ModuleCat.{u} R} (f : P ⟶ P')
       f ≫ tildeGlobalSectionsUnit R P' :=
   ((tilde.adjunction (R := R)).unit.naturality f).symm
 
-/-- **Global sections of the sheaf associated to a module is the module**, as an isomorphism of
-functors `ModuleCat R ⥤ ModuleCat R`. This is the unit of
-`AlgebraicGeometry.tilde.adjunction`, which is invertible. -/
+/-- `Γ(Spec R, P̃) ≅ P`, naturally in the `R`-module `P`. -/
 def tildeCompGlobalSectionsOverIso :
     tilde.functor R ⋙ globalSectionsOver (𝟙 (Spec R)) ≅ 𝟭 (ModuleCat.{u} R) :=
   (asIso (tilde.adjunction (R := R)).unit).symm
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- The inverse of `AlgebraicGeometry.tildeCompGlobalSectionsOverIso` at a module `P` is the
-sheafification–sections unit `P ⟶ Γ(Spec R, P̃)`. -/
+/-- The inverse of `Γ(Spec R, P̃) ≅ P` is the unit. -/
 @[simp]
 lemma tildeCompGlobalSectionsOverIso_inv_app (P : ModuleCat.{u} R) :
     (tildeCompGlobalSectionsOverIso R).inv.app P = tildeGlobalSectionsUnit R P := rfl
 
-/-- **Global sections of `Γ(Spec R, -)` applied to the sheafification–sections counit is
-invertible.** For a sheaf of `𝒪_{Spec R}`-modules `𝓖` the map
-`Γ(Spec R, Γ(Spec R, 𝓖)^~) ⟶ Γ(Spec R, 𝓖)` is an isomorphism: the unit splits it, and the unit is
-invertible. The counit itself is *not* invertible unless `𝓖` is quasi-coherent. -/
+/-- The map on global sections induced by the counit `Γ(Spec R, G)~ ⟶ G` is an isomorphism, for
+every `𝒪`-module `G`. -/
 instance isIso_map_counit (G : (Spec R).Modules) :
     IsIso ((globalSectionsOver (𝟙 (Spec R))).map ((tilde.adjunction (R := R)).counit.app G)) := by
   have h2 := (tilde.adjunction (R := R)).right_triangle_components G
@@ -168,8 +97,7 @@ instance isIso_map_counit (G : (Spec R).Modules) :
       ((tilde.adjunction (R := R)).unit.app ((moduleSpecΓFunctor (R := R)).obj G)) _
   exact h3
 
-/-- **The degreewise sheafification–sections counit** of a complex of `𝒪_{Spec R}`-modules:
-`(Γ(Spec R, K)^•)^~ ⟶ K`. -/
+/-- The counit `Γ(Spec R, K)~ ⟶ K` for a complex `K` of `𝒪`-modules. -/
 def tildeComplexCounit (K : CochainComplex (Spec R).Modules ℤ) :
     ((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (((moduleSpecΓFunctor (R := R)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) ⟶
@@ -177,27 +105,25 @@ def tildeComplexCounit (K : CochainComplex (Spec R).Modules ℤ) :
   f i := (tilde.adjunction (R := R)).counit.app (K.X i)
   comm' i j _ := ((tilde.adjunction (R := R)).counit.naturality (K.d i j)).symm
 
-/-- **Global sections carries the degreewise counit to an isomorphism of complexes**, by
-`AlgebraicGeometry.isIso_map_counit` in each degree. -/
+/-- The map on global sections induced by the counit `Γ(Spec R, K)~ ⟶ K` of a complex is an
+isomorphism. -/
 instance isIso_map_tildeComplexCounit (K : CochainComplex (Spec R).Modules ℤ) :
     IsIso (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
       (ComplexShape.up ℤ)).map (tildeComplexCounit R K)) := by
   have h : ∀ i : ℤ, IsIso ((((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map (tildeComplexCounit R K)).f i) := fun i =>
+      (ComplexShape.up ℤ)).map (tildeComplexCounit R K)).f i) := fun i ↦
     inferInstanceAs (IsIso ((globalSectionsOver (𝟙 (Spec R))).map
       ((tilde.adjunction (R := R)).counit.app (K.X i))))
   exact HomologicalComplex.Hom.isIso_of_components _
 
-/-- The degreewise sheafification–sections unit of a complex of `R`-modules, with global sections
-spelled through the identity of `Spec R`; see `AlgebraicGeometry.tildeGlobalSectionsUnit` for why
-the spelling is named. -/
+/-- The unit `N ⟶ Γ(Spec R, Ñ)` for a complex `N` of `R`-modules. -/
 def tildeGlobalSectionsComplexUnitApp (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     N ⟶ ((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) :=
   (tildeGlobalSectionsComplexUnit R).app N
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- In degree `i`, the degreewise unit of a complex `N` is the unit at `N.X i`. -/
+/-- The unit of a complex `N` is in degree `i` that of `N_i`. -/
 lemma tildeGlobalSectionsComplexUnitApp_f (N : CochainComplex (ModuleCat.{u} R) ℤ) (i : ℤ) :
     (tildeGlobalSectionsComplexUnitApp R N).f i = tildeGlobalSectionsUnit R (N.X i) := by
   simp only [tildeGlobalSectionsComplexUnitApp, tildeGlobalSectionsComplexUnit, NatTrans.comp_app,
@@ -209,30 +135,28 @@ lemma tildeGlobalSectionsComplexUnitApp_f (N : CochainComplex (ModuleCat.{u} R) 
     Category.comp_id, Category.id_comp]
   exact Category.comp_id _
 
-/-- The degreewise sheafification–sections unit of a complex of `R`-modules is an isomorphism
-of complexes. -/
+/-- The unit of a complex of `R`-modules is an isomorphism. -/
 instance isIso_tildeGlobalSectionsComplexUnitApp (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     IsIso (tildeGlobalSectionsComplexUnitApp R N) :=
   inferInstanceAs (IsIso ((tildeGlobalSectionsComplexUnit R).app N))
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] in
-/-- The image in `D(R)` of `AlgebraicGeometry.tildeGlobalSectionsComplexUnitApp` is that of
-`AlgebraicGeometry.tildeGlobalSectionsComplexUnit` at `N`. -/
+/-- The image in `D(R)` of the unit of a complex is that of the natural transformation. -/
 lemma Q_map_tildeGlobalSectionsComplexUnitApp (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     DerivedCategory.Q.map (tildeGlobalSectionsComplexUnitApp R N) =
       DerivedCategory.Q.map ((tildeGlobalSectionsComplexUnit R).app N) := rfl
 
-/-! ### The complex-level computation -/
+/-! ### Complexes of modules -/
 
-/-- **`(-)^~` commutes with cohomology**: `Hⁿ(M̃^•) ≅ (Hⁿ M^•)^~`. This is
-`DCAG.Cohomology.RightDerivedCoEdge.homologyToMapHomology` for the exact functor `(-)^~`. -/
+/-- `Hⁿ(Ñ) ≅ Hⁿ(N)~` for a complex `N` of `R`-modules. -/
 def tildeHomologyIso (N : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N).homology n ≅
       (tilde.functor R).obj (N.homology n) :=
   asIso (homologyToMapHomology (tilde.functor R) N n)
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- The cycles comparisons of `(-)^~` and of `Γ(Spec R, -)` compose to the degreewise unit. -/
+/-- The unit at the cycles of `N` is compatible with the comparison maps on cycles of the two
+functors. -/
 lemma tildeGlobalSectionsUnit_cycles (N : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     tildeGlobalSectionsUnit R (N.cycles n) ≫
         (globalSectionsOver (𝟙 (Spec R))).map (mapCycles (tilde.functor R) N n) ≫
@@ -247,8 +171,8 @@ lemma tildeGlobalSectionsUnit_cycles (N : CochainComplex (ModuleCat.{u} R) ℤ) 
   exact tildeGlobalSectionsUnit_naturality R (N.iCycles n)
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- The unit at the degree-`n` cycles of `N` is the map induced on cycles by the degreewise unit,
-followed by the inverses of the cycles comparisons of `Γ(Spec R, -)` and of `(-)^~`. -/
+/-- The unit at the cycles of `N` is the map induced by the unit of `N` followed by the inverses of
+the comparison maps on cycles. -/
 lemma tildeGlobalSectionsUnit_cycles_eq (N : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     tildeGlobalSectionsUnit R (N.cycles n) =
       HomologicalComplex.cyclesMap (tildeGlobalSectionsComplexUnitApp R N) n ≫
@@ -261,14 +185,8 @@ lemma tildeGlobalSectionsUnit_cycles_eq (N : CochainComplex (ModuleCat.{u} R) �
     Category.comp_id]
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- **The homology comparisons of `(-)^~` and of `Γ(Spec R, -)` compose to the unit.** On the
-degree-`n` cohomology of a complex `M^•` of `R`-modules, the degreewise unit followed by the
-canonical comparison `Hⁿ(Γ(Spec R, M̃^•)) ⟶ Γ(Spec R, Hⁿ(M̃^•))` and by `Γ(Spec R, -)` of
-`AlgebraicGeometry.tildeHomologyIso` is the unit at `Hⁿ(M^•)`.
-
-Both sides are maps out of `Hⁿ(M^•)`, so it is enough to check them on cycles, where the
-statement is the corresponding one for the cycles comparisons,
-`AlgebraicGeometry.tildeGlobalSectionsUnit_cycles`. -/
+/-- The composite `Hⁿ(N) ⟶ Hⁿ(Γ(Spec R, Ñ)) ⟶ Γ(Spec R, Hⁿ(Ñ)) ≅ Γ(Spec R, Hⁿ(N)~)` is the unit at
+`Hⁿ(N)`. -/
 lemma tildeGlobalSectionsUnit_homology_eq (N : CochainComplex (ModuleCat.{u} R) ℤ) (n : ℤ) :
     HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n ≫
         homologyToMapHomology (globalSectionsOver (𝟙 (Spec R)))
@@ -286,18 +204,16 @@ lemma tildeGlobalSectionsUnit_homology_eq (N : CochainComplex (ModuleCat.{u} R) 
     tildeGlobalSectionsUnit_cycles_eq R N n]
   simp only [Category.assoc]
 
-/-- **`Γ(Spec R, Hⁿ(M̃^•)) ≅ Hⁿ(M^•)`**, naturally in the complex `M^•` of `R`-modules: the
-cohomology sheaf is `(Hⁿ M^•)^~` because `(-)^~` is exact, and global sections of that is
-`Hⁿ(M^•)`. -/
+/-- `Γ(Spec R, Hⁿ(Ñ)) ≅ Hⁿ(N)`, naturally in the complex `N` of `R`-modules. -/
 def tildeHomologyGlobalSectionsIso (n : ℤ) :
     (tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         HomologicalComplex.homologyFunctor (Spec R).Modules (ComplexShape.up ℤ) n ⋙
           globalSectionsOver (𝟙 (Spec R)) ≅
       HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) n :=
   NatIso.ofComponents
-    (fun N => (globalSectionsOver (𝟙 (Spec R))).mapIso (tildeHomologyIso R N n) ≪≫
+    (fun N ↦ (globalSectionsOver (𝟙 (Spec R))).mapIso (tildeHomologyIso R N n) ≪≫
       (tildeCompGlobalSectionsOverIso R).app (N.homology n))
-    (fun {N₁ N₂} φ => by
+    (fun {N₁ N₂} φ ↦ by
       have h1 := homologyToMapHomology_naturality (tilde.functor R) φ n
       have h2 := (tildeCompGlobalSectionsOverIso R).hom.naturality
         (HomologicalComplex.homologyMap φ n)
@@ -316,8 +232,8 @@ def tildeHomologyGlobalSectionsIso (n : ℤ) :
         CategoryTheory.Functor.map_comp, Category.assoc, h2, ← Category.assoc])
 
 omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
-/-- The inverse of `AlgebraicGeometry.tildeHomologyGlobalSectionsIso` at `N` is the unit at
-`Hⁿ(N)` followed by `Γ(Spec R, -)` of the inverse of `AlgebraicGeometry.tildeHomologyIso`. -/
+/-- The inverse of `Γ(Spec R, Hⁿ(Ñ)) ≅ Hⁿ(N)` is the unit at `Hⁿ(N)` followed by `Hⁿ(N)~ ≅ Hⁿ(Ñ)`.
+-/
 lemma tildeHomologyGlobalSectionsIso_inv_app (n : ℤ) (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     (tildeHomologyGlobalSectionsIso R n).inv.app N =
       tildeGlobalSectionsUnit R (N.homology n) ≫
@@ -326,8 +242,7 @@ lemma tildeHomologyGlobalSectionsIso_inv_app (n : ℤ) (N : CochainComplex (Modu
 
 /-! ### The computation at an object of `D(R)` -/
 
-/-- `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso` composed with the localization
-functor, which is the shape `CategoryTheory.Localization.liftNatIso` consumes. -/
+/-- `Γ(Spec R, Hⁿ(M̃)) ≅ Hⁿ(M)`, for the objects `M` of `D(R)` given by complexes. -/
 def derivedTildeCompHomologyGlobalSectionsIsoAux (n : ℤ) :
     DerivedCategory.Q ⋙ (derivedTilde R ⋙
         ((DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
@@ -347,9 +262,7 @@ def derivedTildeCompHomologyGlobalSectionsIsoAux (n : ℤ) :
     tildeHomologyGlobalSectionsIso R n ≪≫
     (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).symm
 
-/-- The component of `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIsoAux` at a
-complex `N`, as a composite of the factorization isomorphisms and
-`AlgebraicGeometry.tildeHomologyGlobalSectionsIso`. -/
+/-- The isomorphism `Γ(Spec R, Hⁿ(Ñ)) ≅ Hⁿ(N)` in the derived category is that of the complexes. -/
 lemma derivedTildeCompHomologyGlobalSectionsIsoAux_hom_app (n : ℤ)
     (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     (derivedTildeCompHomologyGlobalSectionsIsoAux R n).hom.app N =
@@ -363,13 +276,7 @@ lemma derivedTildeCompHomologyGlobalSectionsIsoAux_hom_app (n : ℤ)
         (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.app N := by
   simp [derivedTildeCompHomologyGlobalSectionsIsoAux]
 
-/-- **The cohomology of derived global sections at an object of the form `M^~`.** For an object
-`M` of `D(R)` the global sections of the degree-`n` cohomology sheaf of `M^~` is `Hⁿ(M)`.
-
-Both sides invert quasi-isomorphisms, so this is
-`AlgebraicGeometry.tildeHomologyGlobalSectionsIso` descended along the localization
-`CategoryTheory.DerivedCategory.Q`. No cohomology vanishing is involved: derived global sections
-does not appear, only the cohomology sheaves of `M^~`. -/
+/-- `Γ(Spec R, Hⁿ(M̃)) ≅ Hⁿ(M)`, naturally in the object `M` of `D(R)`. -/
 def derivedTildeCompHomologyGlobalSectionsIso (n : ℤ) :
     derivedTilde R ⋙ ((DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
         (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι ⋙
@@ -387,23 +294,16 @@ def derivedTildeCompHomologyGlobalSectionsIso (n : ℤ) :
     (h₁ := Localization.Lifting.compLeft _ _ _) (h₂ := Localization.Lifting.compLeft _ _ _)
     (derivedTildeCompHomologyGlobalSectionsIsoAux R n)
 
-/-- At the image of a complex `N` in `D(R)`,
-`AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso` is
-`AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIsoAux` at `N`. -/
+/-- At a complex `N` the isomorphism `Γ(Spec R, Hⁿ(M̃)) ≅ Hⁿ(M)` is that constructed for complexes.
+-/
 lemma derivedTildeCompHomologyGlobalSectionsIso_hom_app_Q (n : ℤ)
     (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     (derivedTildeCompHomologyGlobalSectionsIso R n).hom.app (DerivedCategory.Q.obj N) =
       (derivedTildeCompHomologyGlobalSectionsIsoAux R n).hom.app N := by
   simp [derivedTildeCompHomologyGlobalSectionsIso]
 
-/-- **The cohomology of derived global sections on an affine scheme.** For an object `E` of
-`D_QCoh(𝒪_{Spec R})` the degree-`n` cohomology of `RΓ(Spec R, E)` is the module of global sections
-of the degree-`n` cohomology sheaf of `E`, naturally in `E`:
-`Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))`.
-
-The counit of `AlgebraicGeometry.derivedTildeQuasicoherentAdjunction` is invertible, derived
-sheafification being an equivalence, so `E` may be replaced by `RΓ(Spec R, E)^~`; there the
-assertion is `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso`. -/
+/-- `Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))`, naturally in the complex `E` with quasi-coherent
+cohomology.  See [Stacks, Tag 06Z0]. -/
 def derivedGlobalSectionsQuasicoherentCompHomologyIso (n : ℤ) :
     derivedGlobalSectionsQuasicoherent R ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{u} R) n ≅
@@ -417,10 +317,8 @@ def derivedGlobalSectionsQuasicoherentCompHomologyIso (n : ℤ) :
     Functor.isoWhiskerRight (asIso (derivedTildeQuasicoherentAdjunction R).counit) _ ≪≫
     Functor.leftUnitor _
 
-/-- The component of `AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso` at
-`E` is the inverse of `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso` at
-`RΓ(Spec R, E)` followed by `Γ(Spec R, Hⁿ(-))` of the counit of
-`AlgebraicGeometry.derivedTildeQuasicoherentAdjunction` at `E`. -/
+/-- The isomorphism `Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))` in terms of `Γ(Spec R, Hⁿ(M̃)) ≅ Hⁿ(M)`
+for `M = RΓ(Spec R, E)` and the counit `M̃ ⟶ E`. -/
 lemma derivedGlobalSectionsQuasicoherentCompHomologyIso_hom_app (n : ℤ)
     (E : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory) :
@@ -434,9 +332,8 @@ lemma derivedGlobalSectionsQuasicoherentCompHomologyIso_hom_app (n : ℤ)
           ((derivedTildeQuasicoherentAdjunction R).counit.app E) := by
   simp [derivedGlobalSectionsQuasicoherentCompHomologyIso]
 
-/-- The unit of `AlgebraicGeometry.derivedTildeQuasicoherentAdjunction` is the unit of
-`AlgebraicGeometry.derivedTildeGlobalSectionsAdjunction`: the restriction is along fully faithful
-functors whose comparison isomorphisms are unitors. -/
+/-- The units of the adjunctions of `D(R)` with `D(𝒪)` and with its subcategory of complexes with
+quasi-coherent cohomology are equal. -/
 lemma derivedTildeQuasicoherentAdjunction_unit_app (M : DerivedCategory (ModuleCat.{u} R)) :
     (derivedTildeQuasicoherentAdjunction R).unit.app M =
       (derivedTildeGlobalSectionsAdjunction R).val.unit.app M := by
@@ -456,10 +353,8 @@ lemma derivedTildeQuasicoherentAdjunction_unit_app (M : DerivedCategory (ModuleC
     simpa using h
   exact key
 
-/-- **The degree-`n` comparison at an object of the form `M^~`, read through the derived unit.**
-Composing with `Hⁿ` of the unit of `AlgebraicGeometry.derivedTildeQuasicoherentAdjunction`
-recovers `AlgebraicGeometry.derivedTildeCompHomologyGlobalSectionsIso`; this is the triangle
-identity of the adjunction and needs neither the unit nor the counit to be invertible. -/
+/-- At `E = M̃`, the composite `Hⁿ(M) ⟶ Hⁿ(RΓ(Spec R, M̃)) ≅ Γ(Spec R, Hⁿ(M̃))` is the inverse of
+`Γ(Spec R, Hⁿ(M̃)) ≅ Hⁿ(M)`. -/
 lemma homologyFunctor_map_unit_comp_derivedGlobalSectionsQuasicoherentCompHomologyIso (n : ℤ)
     (M : DerivedCategory (ModuleCat.{u} R)) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
@@ -477,9 +372,7 @@ lemma homologyFunctor_map_unit_comp_derivedGlobalSectionsQuasicoherentCompHomolo
     ← CategoryTheory.Functor.map_comp, Adjunction.left_triangle_components]
   simp
 
-/-- The objectwise form of
-`AlgebraicGeometry.derivedGlobalSectionsQuasicoherentCompHomologyIso`:
-`Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))` for a single object `E` of `D_QCoh(𝒪_{Spec R})`. -/
+/-- `Hⁿ(RΓ(Spec R, E)) ≅ Γ(Spec R, Hⁿ(E))` for one complex `E` with quasi-coherent cohomology. -/
 def homologyDerivedGlobalSectionsQuasicoherentObjIso (n : ℤ)
     (E : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory) :
@@ -489,24 +382,21 @@ def homologyDerivedGlobalSectionsQuasicoherentObjIso (n : ℤ)
         ((DerivedCategory.homologyFunctor (Spec R).Modules n).obj E.obj) :=
   (derivedGlobalSectionsQuasicoherentCompHomologyIso R n).app E
 
-/-! ### The normalization -/
+/-! ### The canonical comparison map -/
 
-/-- Sheafification of a complex of `R`-modules has quasi-coherent cohomology. -/
+/-- The complex of sheaves of a complex of `R`-modules has quasi-coherent cohomology. -/
 lemma derivedQuasicoherent_Q_obj_mapHomologicalComplex_tilde
     (N : CochainComplex (ModuleCat.{u} R) ℤ) :
     (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
         (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf))
       (DerivedCategory.Q.obj
         (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)) :=
-  fun n => (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
+  fun n ↦ (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf).prop_of_iso
     ((DerivedCategory.homologyFunctor (Spec R).Modules n).mapIso ((derivedTildeFactors R).app N))
     (((derivedTilde R).obj (DerivedCategory.Q.obj N)).2 n)
 
-/-- **The comparison whose normalization is the content of the degree-zero clause of Stacks
-06Z0.** For a complex `K` of `𝒪_{Spec R}`-modules with quasi-coherent cohomology, the composite
-`Hⁿ(Γ(Spec R, K)) ≅ Hⁿ(Q(Γ(Spec R, K))) ⟶ Hⁿ(RΓ(Spec R, Q K)) ≅ Γ(Spec R, Hⁿ(Q K)) ≅
-Γ(Spec R, Hⁿ(K))` built from `AlgebraicGeometry.globalSectionsComplexComparison` and the
-degree-`n` isomorphism. -/
+/-- The composite `Hⁿ(Γ(Spec R, K)) ⟶ Hⁿ(RΓ(Spec R, K)) ≅ Γ(Spec R, Hⁿ(K))` for a complex `K` with
+quasi-coherent cohomology. -/
 def globalSectionsHomologyComparison (n : ℤ) (K : CochainComplex (Spec R).Modules ℤ)
     (hK : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)) (DerivedCategory.Q.obj K)) :
@@ -522,7 +412,17 @@ def globalSectionsHomologyComparison (n : ℤ) (K : CochainComplex (Spec R).Modu
     (globalSectionsOver (𝟙 (Spec R))).map
       ((DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.app K)
 
-/-- `AlgebraicGeometry.globalSectionsHomologyComparison` is natural in the complex. -/
+/-- The composite of four commutative squares is commutative. -/
+private theorem comp_four_squares {C : Type*} [Category C] {x₀ x₁ x₂ x₃ x₄ y₀ y₁ y₂ y₃ y₄ : C}
+    {v₀ : x₀ ⟶ y₀} {v₁ : x₁ ⟶ y₁} {v₂ : x₂ ⟶ y₂} {v₃ : x₃ ⟶ y₃} {v₄ : x₄ ⟶ y₄}
+    {p₁ : x₀ ⟶ x₁} {p₂ : x₁ ⟶ x₂} {p₃ : x₂ ⟶ x₃} {p₄ : x₃ ⟶ x₄}
+    {q₁ : y₀ ⟶ y₁} {q₂ : y₁ ⟶ y₂} {q₃ : y₂ ⟶ y₃} {q₄ : y₃ ⟶ y₄} (s₁ : v₀ ≫ q₁ = p₁ ≫ v₁)
+    (s₂ : v₁ ≫ q₂ = p₂ ≫ v₂) (s₃ : v₂ ≫ q₃ = p₃ ≫ v₃) (s₄ : v₃ ≫ q₄ = p₄ ≫ v₄) :
+    v₀ ≫ q₁ ≫ q₂ ≫ q₃ ≫ q₄ = (p₁ ≫ p₂ ≫ p₃ ≫ p₄) ≫ v₄ := by
+  rw [reassoc_of% s₁, reassoc_of% s₂, reassoc_of% s₃, s₄]
+  simp only [Category.assoc]
+
+/-- The composite `Hⁿ(Γ(Spec R, K)) ⟶ Γ(Spec R, Hⁿ(K))` is natural in the complex `K`. -/
 lemma globalSectionsHomologyComparison_naturality (n : ℤ)
     {K L : CochainComplex (Spec R).Modules ℤ}
     (hK : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
@@ -539,22 +439,6 @@ lemma globalSectionsHomologyComparison_naturality (n : ℤ)
       (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
         (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory) ⟶
       ⟨DerivedCategory.Q.obj L, hL⟩ := ObjectProperty.homMk (DerivedCategory.Q.map φ)
-  have a3 := (derivedGlobalSectionsQuasicoherentCompHomologyIso R n).hom.naturality ψ
-  dsimp only [derivedGlobalSectionsQuasicoherent, Functor.comp_obj, Functor.comp_map] at a3
-  rw [show (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
-      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι.map ψ =
-      DerivedCategory.Q.map φ from rfl] at a3
-  have a1 : (HomologicalComplex.homologyFunctor (ModuleCat.{u} R) (ComplexShape.up ℤ) n).map
-        (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) ≫
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.app
-        (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex (ComplexShape.up ℤ)).obj L) =
-      (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.app
-          (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
-            (ComplexShape.up ℤ)).obj K) ≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
-          (DerivedCategory.Q.map (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
-            (ComplexShape.up ℤ)).map φ)) :=
-    (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.naturality _
   have a2 : DerivedCategory.Q.map (((globalSectionsOver (𝟙 (Spec R))).mapHomologicalComplex
           (ComplexShape.up ℤ)).map φ) ≫ globalSectionsComplexComparison (𝟙 (Spec R)) L =
       globalSectionsComplexComparison (𝟙 (Spec R)) K ≫
@@ -563,81 +447,35 @@ lemma globalSectionsHomologyComparison_naturality (n : ℤ)
     rw [globalSectionsComplexComparisonNatTrans_app,
       globalSectionsComplexComparisonNatTrans_app] at h
     exact h
-  have a4 : (globalSectionsOver (𝟙 (Spec R))).map
-          ((DerivedCategory.homologyFunctor (Spec R).Modules n).map
-            (DerivedCategory.Q.map φ)) ≫
-        (globalSectionsOver (𝟙 (Spec R))).map
-          ((DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.app L) =
-      (globalSectionsOver (𝟙 (Spec R))).map
-          ((DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.app K) ≫
-        (globalSectionsOver (𝟙 (Spec R))).map (HomologicalComplex.homologyMap φ n) := by
-    rw [← CategoryTheory.Functor.map_comp,
-      show (DerivedCategory.homologyFunctor (Spec R).Modules n).map (DerivedCategory.Q.map φ) ≫
-          (DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.app L =
-        (DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.app K ≫
-          HomologicalComplex.homologyMap φ n from
-        (DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.naturality φ]
-    exact (globalSectionsOver (𝟙 (Spec R))).map_comp _ _
-  simp only [globalSectionsHomologyComparison]
-  erw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% a1, ← Functor.map_comp_assoc,
-    a2, Functor.map_comp_assoc, reassoc_of% a3, a4]
-  rfl
+  exact comp_four_squares
+    ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.naturality _)
+    ((CommSq.mk a2).map (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n)).w
+    ((derivedGlobalSectionsQuasicoherentCompHomologyIso R n).hom.naturality ψ)
+    ((CommSq.mk ((DerivedCategory.homologyFunctorFactors (Spec R).Modules n).hom.naturality φ)).map
+      (globalSectionsOver (𝟙 (Spec R)))).w
 
-/-- **The normalization at a complex of the form `M̃^•`.** There the comparison is the canonical
-comparison of the left exact functor `Γ(Spec R, -)` with cohomology.
-
-The derived unit is invertible at `Q(M^•)` because the degreewise unit is, so it may be cancelled
-on the left; the normalization of
-`AlgebraicGeometry.derivedTildeGlobalSectionsAdjunction` then replaces the derived unit by the
-degreewise one followed by `AlgebraicGeometry.globalSectionsComplexComparison`, which cancels the
-comparison appearing in the statement, and what is left is
-`AlgebraicGeometry.tildeGlobalSectionsUnit_homology_eq`. -/
-lemma globalSectionsHomologyComparison_tilde (n : ℤ) (N : CochainComplex (ModuleCat.{u} R) ℤ)
-    (h : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
-      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)) (DerivedCategory.Q.obj
-        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N))) :
-    globalSectionsHomologyComparison R n
-        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) h =
-      homologyToMapHomology (globalSectionsOver (𝟙 (Spec R)))
-        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) n := by
-  rw [← cancel_epi (HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n)]
-  let e : (derivedTilde R).obj (DerivedCategory.Q.obj N) ⟶
-      (⟨DerivedCategory.Q.obj (((tilde.functor R).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj N), h⟩ :
-        (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
-          (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory) :=
-    ObjectProperty.homMk ((derivedTildeFactors R).hom.app N)
-  have hιe : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
-      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι.map e =
-      (derivedTildeFactors R).hom.app N := rfl
-  have hRHS : HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n ≫
+omit [HasDerivedCategory.{w₁} (Spec R).Modules] [HasDerivedCategory.{w₂} (ModuleCat.{u} R)] in
+/-- The composite `Hⁿ(N) ⟶ Hⁿ(Γ(Spec R, Ñ)) ⟶ Γ(Spec R, Hⁿ(Ñ))` is the unit at `Hⁿ(N)` followed by
+`Hⁿ(N)~ ≅ Hⁿ(Ñ)`. -/
+private lemma homologyMap_unit_comp_homologyToMapHomology (n : ℤ)
+    (N : CochainComplex (ModuleCat.{u} R) ℤ) :
+    HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n ≫
         homologyToMapHomology (globalSectionsOver (𝟙 (Spec R)))
           (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) n =
       tildeGlobalSectionsUnit R (N.homology n) ≫
         (globalSectionsOver (𝟙 (Spec R))).map (tildeHomologyIso R N n).inv := by
-    rw [← tildeGlobalSectionsUnit_homology_eq R N n]
-    simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
-      CategoryTheory.Functor.map_id, Category.comp_id]
-  have hθ := (derivedGlobalSectionsQuasicoherentCompHomologyIso R n).hom.naturality e
-  dsimp only [derivedGlobalSectionsQuasicoherent, Functor.comp_obj, Functor.comp_map] at hθ
-  rw [hιe] at hθ
-  have hun := homologyFunctor_map_unit_comp_derivedGlobalSectionsQuasicoherentCompHomologyIso
-    R n (DerivedCategory.Q.obj N)
-  rw [derivedTildeQuasicoherentAdjunction_unit_app] at hun
-  have hnorm := (derivedTildeGlobalSectionsAdjunction R).2 N
-  have hAD : (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
-          ((derivedTildeGlobalSectionsAdjunction R).val.unit.app (DerivedCategory.Q.obj N)) ≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
-          ((derivedGlobalSectionsOver (𝟙 (Spec R))).map
-            ((derivedTildeFactors R).hom.app N)) =
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
-          (DerivedCategory.Q.map (tildeGlobalSectionsComplexUnitApp R N)) ≫
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n).map
-          (globalSectionsComplexComparison (𝟙 (Spec R))
-            (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N)) := by
-    rw [← CategoryTheory.Functor.map_comp, hnorm, CategoryTheory.Functor.map_comp,
-      ← Q_map_tildeGlobalSectionsComplexUnitApp]
-  have h2 : (derivedTildeCompHomologyGlobalSectionsIso R n).inv.app
+  rw [← tildeGlobalSectionsUnit_homology_eq R N n]
+  simp only [Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
+    CategoryTheory.Functor.map_id, Category.comp_id]
+
+/-- The composite `Hⁿ(N) ≅ Γ(Spec R, Hⁿ(Ñ))` in the derived category is `Hⁿ` of the unit of the
+complex `N` followed by `Hⁿ(Γ(Spec R, Ñ)) ⟶ Hⁿ(RΓ(Spec R, Ñ)) ≅ Γ(Spec R, Hⁿ(Ñ))`. -/
+private lemma derivedTildeCompHomologyGlobalSectionsIso_inv_app_Q_comp (n : ℤ)
+    (N : CochainComplex (ModuleCat.{u} R) ℤ)
+    (h : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
+      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)) (DerivedCategory.Q.obj
+        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N))) :
+    (derivedTildeCompHomologyGlobalSectionsIso R n).inv.app
           (DerivedCategory.Q.obj N) ≫
         (globalSectionsOver (𝟙 (Spec R))).map
           ((DerivedCategory.homologyFunctor (Spec R).Modules n).map
@@ -650,10 +488,31 @@ lemma globalSectionsHomologyComparison_tilde (n : ℤ) (N : CochainComplex (Modu
         (derivedGlobalSectionsQuasicoherentCompHomologyIso R n).hom.app
           ⟨DerivedCategory.Q.obj
             (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N), h⟩ := by
-    rw [← hun, Category.assoc]
-    refine (congrArg (_ ≫ ·) hθ.symm).trans ?_
-    exact (reassoc_of% hAD) _
-  have step2 : (derivedTildeCompHomologyGlobalSectionsIso R n).inv.app
+  let e : (derivedTilde R).obj (DerivedCategory.Q.obj N) ⟶
+      (⟨DerivedCategory.Q.obj (((tilde.functor R).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj N), h⟩ :
+        (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
+          (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).FullSubcategory) :=
+    ObjectProperty.homMk ((derivedTildeFactors R).hom.app N)
+  have hιe : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
+      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)).ι.map e =
+      (derivedTildeFactors R).hom.app N := rfl
+  have hθ := (derivedGlobalSectionsQuasicoherentCompHomologyIso R n).hom.naturality e
+  dsimp only [derivedGlobalSectionsQuasicoherent, Functor.comp_obj, Functor.comp_map] at hθ
+  rw [hιe] at hθ
+  have hun := homologyFunctor_map_unit_comp_derivedGlobalSectionsQuasicoherentCompHomologyIso
+    R n (DerivedCategory.Q.obj N)
+  rw [derivedTildeQuasicoherentAdjunction_unit_app] at hun
+  have hAD := ((CommSq.mk ((derivedTildeGlobalSectionsAdjunction R).2 N)).map
+    (DerivedCategory.homologyFunctor (ModuleCat.{u} R) n)).w
+  rw [← hun, Category.assoc]
+  refine (congrArg (_ ≫ ·) hθ.symm).trans ?_
+  exact (reassoc_of% hAD) _
+
+/-- The composite `Hⁿ(N) ≅ Γ(Spec R, Hⁿ(Ñ))` in the derived category is that for complexes. -/
+private lemma derivedTildeCompHomologyGlobalSectionsIso_inv_app_Q (n : ℤ)
+    (N : CochainComplex (ModuleCat.{u} R) ℤ) :
+    (derivedTildeCompHomologyGlobalSectionsIso R n).inv.app
         (DerivedCategory.Q.obj N) ≫
         ((globalSectionsOver (𝟙 (Spec R))).map
             ((DerivedCategory.homologyFunctor (Spec R).Modules n).map
@@ -663,32 +522,41 @@ lemma globalSectionsHomologyComparison_tilde (n : ℤ) (N : CochainComplex (Modu
               (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N))) =
       (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).hom.app N ≫
         (tildeHomologyGlobalSectionsIso R n).inv.app N := by
-    rw [← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom,
-      derivedTildeCompHomologyGlobalSectionsIso_hom_app_Q,
-      derivedTildeCompHomologyGlobalSectionsIsoAux_hom_app]
-    simp
-  have h1 := (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.naturality
-    (tildeGlobalSectionsComplexUnitApp R N)
-  dsimp only [Functor.comp_obj, Functor.comp_map, HomologicalComplex.homologyFunctor_obj,
-    HomologicalComplex.homologyFunctor_map] at h1
-  have key : HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n ≫
-      globalSectionsHomologyComparison R n
+  rw [← Iso.app_inv, Iso.inv_comp_eq, Iso.app_hom,
+    derivedTildeCompHomologyGlobalSectionsIso_hom_app_Q,
+    derivedTildeCompHomologyGlobalSectionsIsoAux_hom_app]
+  simp
+
+/-- If `u ≫ a = a' ≫ u'`, `p ≫ q = u' ≫ b ≫ c`, `p ≫ q ≫ d = f ≫ t` and `a' ≫ f = 𝟙`, then
+`u ≫ a ≫ b ≫ c ≫ d = t`. -/
+private theorem comp_eq_of_square {C : Type*} [Category C] {x x' y y' z w v s : C} {u : x ⟶ y}
+    {a : y ⟶ y'} {a' : x ⟶ x'} {u' : x' ⟶ y'} {b : y' ⟶ z} {c : z ⟶ w} {d : w ⟶ v} {p : x' ⟶ s}
+    {q : s ⟶ w} {f : x' ⟶ x} {t : x ⟶ v} (h₁ : u ≫ a = a' ≫ u') (h₂ : p ≫ q = u' ≫ b ≫ c)
+    (h₃ : p ≫ q ≫ d = f ≫ t) (h₄ : a' ≫ f = 𝟙 x) : u ≫ a ≫ b ≫ c ≫ d = t := by
+  rw [reassoc_of% h₁, ← reassoc_of% h₂, h₃, reassoc_of% h₄]
+
+/-- For the complex of sheaves of a complex of `R`-modules, the composite `Hⁿ(Γ(Spec R, K)) ⟶
+Γ(Spec R, Hⁿ(K))` is the canonical comparison map. -/
+lemma globalSectionsHomologyComparison_tilde (n : ℤ) (N : CochainComplex (ModuleCat.{u} R) ℤ)
+    (h : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
+      (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)) (DerivedCategory.Q.obj
+        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N))) :
+    globalSectionsHomologyComparison R n
         (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) h =
-      (tildeHomologyGlobalSectionsIso R n).inv.app N := by
-    simp only [globalSectionsHomologyComparison]
-    erw [Category.assoc, Category.assoc, Category.assoc, reassoc_of% h1, ← reassoc_of% h2, step2]
-    exact Iso.inv_hom_id_app_assoc _ _ _
-  rw [hRHS, key, tildeHomologyGlobalSectionsIso_inv_app]
+      homologyToMapHomology (globalSectionsOver (𝟙 (Spec R)))
+        (((tilde.functor R).mapHomologicalComplex (ComplexShape.up ℤ)).obj N) n := by
+  rw [← cancel_epi (HomologicalComplex.homologyMap (tildeGlobalSectionsComplexUnitApp R N) n),
+    homologyMap_unit_comp_homologyToMapHomology, ← tildeHomologyGlobalSectionsIso_inv_app]
+  exact comp_eq_of_square
+    ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n).inv.naturality
+      (tildeGlobalSectionsComplexUnitApp R N))
+    (derivedTildeCompHomologyGlobalSectionsIso_inv_app_Q_comp R n N h)
+    (derivedTildeCompHomologyGlobalSectionsIso_inv_app_Q R n N)
+    (Iso.inv_hom_id_app (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) n) N)
 
-/-- **The normalization of the degree-`n` isomorphism.** For every complex `K` of
-`𝒪_{Spec R}`-modules with quasi-coherent cohomology,
-`AlgebraicGeometry.globalSectionsHomologyComparison` is the canonical comparison
-`Hⁿ(Γ(Spec R, K)) ⟶ Γ(Spec R, Hⁿ(K))` of the left exact functor `Γ(Spec R, -)` with cohomology.
-
-The degreewise sheafification–sections counit `(Γ(Spec R, K)^•)^~ ⟶ K` is carried by
-`Γ(Spec R, -)` to an isomorphism of complexes, and both comparisons are natural, so the statement
-follows from `AlgebraicGeometry.globalSectionsHomologyComparison_tilde` at
-`N = Γ(Spec R, K)^•`. -/
+/-- **Stacks Project, Tag 06Z0**, in all degrees.  For every complex `K` of `𝒪`-modules on `Spec R`
+with quasi-coherent cohomology, the composite `Hⁿ(Γ(Spec R, K)) ⟶ Hⁿ(RΓ(Spec R, K)) ≅ Γ(Spec R,
+Hⁿ(K))` is the canonical comparison map of the left exact functor `Γ(Spec R, -)`. -/
 lemma globalSectionsHomologyComparison_eq (n : ℤ) (K : CochainComplex (Spec R).Modules ℤ)
     (hK : (DerivedCategoryB.derivedCategoryB (A := (Spec R).Modules)
       (SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf)) (DerivedCategory.Q.obj K)) :

@@ -2,107 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/SmoothAlgebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import Mathlib.RingTheory.Etale.Descent
-public import SchemeTheory.MorphismsOfSchemes.Etale.Descent
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.FaithfullyFlatModel
-public import Preliminaries.CommutativeAlgebra.Sequence.RegularLocus
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.FiniteTypeModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.DirectedModel
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.UniverseTransport
-public import Preliminaries.CommutativeAlgebra.SpreadingOut.FlatModel.Packaged
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.FiniteTypeSystem
-public import Preliminaries.CommutativeAlgebra.Spectrum.Prime.Specialization
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Semicontinuity
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RelativeDimension.Basic
-public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Relative
-public import Preliminaries.CommutativeAlgebra.Syntomic.Morphisms
-public import Preliminaries.CommutativeAlgebra.MvPolynomial.MaximalIdeal
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.OpenLocus
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroTor
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.SquareZeroCriterion
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.FibreCriteria
-public import Preliminaries.CommutativeAlgebra.Flat.LocalCriteria.TorAndNilpotentDescent
-public import Preliminaries.CommutativeAlgebra.Flat.OpenFlatLocus
-public import Preliminaries.CommutativeAlgebra.QuasiFinite.Locus
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.DimensionCriterion
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.Depth
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.ReesExchange
-public import Preliminaries.CommutativeAlgebra.CohenMacaulay.RegularSequence.LocalRingMap
-public import Preliminaries.CommutativeAlgebra.FinitePresentation.ColimitsII.QuasiFiniteFactorization
-public import Preliminaries.CommutativeAlgebra.Separable.PerfectField
 public import Preliminaries.CommutativeAlgebra.RegularRing.FaithfullyFlatDescent
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.ClosedPointRegularity
-public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.LocalDimensionCriterion
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
-public import Preliminaries.CommutativeAlgebra.RegularLocalRing.FlatLocalHom
-public import Preliminaries.CommutativeAlgebra.KrullDimension.BaseChange
-public import Preliminaries.CommutativeAlgebra.RingHom.FinitePresentation
-public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
-public import Preliminaries.CommutativeAlgebra.Smooth.LocusBaseChange
-public import Preliminaries.CommutativeAlgebra.Separable.Defs
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MorphismsOfSchemes.Etale.Descent
 
 /-!
-# Smoothness descends along a faithfully flat algebra of finite presentation
+# Descent of smoothness along a faithfully flat algebra of finite presentation
 
-Let `R → A → B` be ring maps with `B` faithfully flat and of finite presentation over `A`. If
-`B` is smooth over `R`, then so is `A`. This is the commutative algebra content of the descent
-of smoothness along a surjective flat morphism locally of finite presentation.
-
-The proof is the one of the source. Finite presentation of `A` over `R` descends by the
-finitely presented model of `A → B`, flatness of `A` over `R` by faithfully flat descent of
-flatness, and what is left is the smoothness of every fibre over a prime of `R`. Over a field
-`k` the argument is regularity: a smooth algebra over a field is a regular ring, regularity
-descends along a faithfully flat ring map, and over a perfect field a regular algebra of finite
-presentation is smooth again — the last step applied after base change to the algebraic closure,
-along which smoothness descends.
-
-## Main definitions
-
-No new definitions are introduced.
+Let $R \to A \to B$ be ring maps with $B$ faithfully flat and of finite presentation over $A$. If
+$B$ is smooth over $R$, then so is $A$.
 
 ## Main results
 
-* `DCAG.RingTheory.SmoothDescent.isRegularRing_of_smooth`: a smooth algebra over a field is a
-  regular ring.
-* `DCAG.RingTheory.SmoothDescent.smooth_of_isRegularRing`: over a perfect field, a regular
-  algebra of finite presentation is smooth.
-* `DCAG.RingTheory.SmoothDescent.smooth_of_faithfullyFlat_of_field`: over a field, smoothness
-  descends along a faithfully flat algebra.
-* `DCAG.RingTheory.SmoothDescent.finitePresentation_of_faithfullyFlat`: finite presentation
-  descends along a faithfully flat algebra of finite presentation.
-* `DCAG.RingTheory.SmoothDescent.smooth_of_faithfullyFlat`: smoothness descends along a
-  faithfully flat algebra of finite presentation.
-* `DCAG.RingTheory.SmoothDescent.ringHom_smooth_of_faithfullyFlat`: the same statement for
-  ring homomorphisms, which is the form the scheme-level descent consumes.
-
-## Implementation notes
-
-Over a field which is not perfect a regular algebra of finite presentation need not be smooth,
-so the last step of the fibre argument is run over the algebraic closure. What has to be
-transported there is regularity of the base change, and this is done by the same two-step
-argument as in Lemma 07NH: the base change `A ⊗[k] K → (A ⊗[k] K) ⊗[A] B` of a faithfully flat
-map is faithfully flat, and `(A ⊗[k] K) ⊗[A] B` is `K ⊗[k] B` after cancelling the base change.
-Both tensor products are written with the ring supplying the new scalars on the left, the side
-Mathlib puts the `Algebra` instance of a tensor product on; the commutations this costs are
-`Algebra.TensorProduct.comm`, and regularity travels along them by `IsRegularRing.of_ringEquiv`.
-
-The fibre over a prime `p` of `R` is Mathlib's `Ideal.Fiber`, that is `κ(p) ⊗[R] A`, and the
-faithfully flat algebra over it is `κ(p) ⊗[R] B`. The map between them is
-`Algebra.TensorProduct.map`, and that it exhibits `κ(p) ⊗[R] B` as the base change of `B` along
-`A → κ(p) ⊗[R] A` is `Algebra.IsPushout.comp_iff` applied to the tower `R → A → B` and the
-scalar extension `R → κ(p)`.
-
-Separability of an arbitrary extension of a perfect field, which is what Lemma 00TV needs at
-the primes of a regular algebra over an algebraically closed field, is
-`Algebra.isSeparableExtension_of_perfectField`: it is `Algebra.IsSeparableExtension`,
-Definition 030O (2), and holds because every finitely generated subextension of a perfect field
-is separably generated.
+* `DCAG.RingTheory.SmoothDescent.isRegularRing_of_smooth`: a smooth algebra over a field is regular.
+* `DCAG.RingTheory.SmoothDescent.smooth_of_isRegularRing`: over a perfect field, a regular algebra
+  of finite presentation is smooth.
+* `DCAG.RingTheory.SmoothDescent.finitePresentation_of_faithfullyFlat`: descent of finite
+  presentation.
+* `DCAG.RingTheory.SmoothDescent.smooth_of_faithfullyFlat`: descent of smoothness.
 
 ## References
 
@@ -122,8 +44,7 @@ universe u v
 
 namespace DCAG.RingTheory.SmoothDescent
 
-/-- A smooth algebra over a field is a regular ring: it is Noetherian, being of finite type over
-a field, and smoothness at a prime implies regularity of the local ring there. -/
+/-- A smooth algebra over a field is a regular ring. -/
 theorem isRegularRing_of_smooth (k S : Type*) [Field k] [CommRing S] [Algebra k S]
     [Algebra.Smooth k S] : IsRegularRing S := by
   have : IsNoetherianRing S := Algebra.FiniteType.isNoetherianRing k S
@@ -134,13 +55,9 @@ theorem isRegularRing_of_smooth (k S : Type*) [Field k] [CommRing S] [Algebra k 
   exact (Algebra.smoothLocus_eq_univ_iff.mpr
     (inferInstanceAs (Algebra.FormallySmooth k S))).ge (Set.mem_univ (⟨p, ‹_›⟩ : PrimeSpectrum S))
 
-/-- Over a perfect field, an algebra of finite presentation which is a regular ring is smooth:
-every residue field is a separable extension of the base, so Lemma 00TV turns regularity of each
-local ring into smoothness at the corresponding prime. -/
-@[ega "0 20.6.26" "special case",
-  ega "IV 17.15.1" "special case",
-  ega "IV 17.15.9" "a ⇒ b",
-  sga "1 II 5.10" "regular implies smooth"]
+/-- Over a perfect field, an algebra of finite presentation that is a regular ring is smooth. See
+also [EGA, 0 20.6.26], [EGA, IV 17.15.1]. -/
+@[ega "IV 17.15.9" "a ⇒ b", sga "1 II 5.10" "regular implies smooth"]
 theorem smooth_of_isRegularRing (k S : Type*) [Field k] [PerfectField k] [CommRing S] [Algebra k S]
     [Algebra.FinitePresentation k S] [IsRegularRing S] : Algebra.Smooth k S := by
   refine ⟨Algebra.smoothLocus_eq_univ_iff.mp (Set.eq_univ_iff_forall.mpr fun x ↦ ?_), ‹_›⟩
@@ -148,10 +65,8 @@ theorem smooth_of_isRegularRing (k S : Type*) [Field k] [PerfectField k] [CommRi
   exact (Algebra.isSmoothAt_iff_isRegularLocalRing x.asIdeal (Localization.AtPrime x.asIdeal)).mpr
     inferInstance
 
-/-- Regularity of a base change descends along a faithfully flat algebra: for a tower `k → A → B`
-with `B` faithfully flat over `A` and any `k`-algebra `K`, regularity of `K ⊗[k] B` implies
-regularity of `K ⊗[k] A`. The map `A ⊗[k] K → (A ⊗[k] K) ⊗[A] B` is the base change of
-`A → B`, hence faithfully flat, and its target is `K ⊗[k] B`. -/
+/-- Let `k → A → B` be ring maps with `B` faithfully flat over `A`, and let `K` be a `k`-algebra. If
+`K ⊗[k] B` is regular, then so is `K ⊗[k] A`. -/
 private theorem isRegularRing_tensorProduct_of_faithfullyFlat (k A B K : Type*) [CommRing k]
     [CommRing A] [CommRing B] [CommRing K] [Algebra k A] [Algebra k B] [Algebra A B]
     [IsScalarTower k A B] [Algebra k K] [Module.FaithfullyFlat A B] [IsRegularRing (K ⊗[k] B)] :
@@ -164,10 +79,8 @@ private theorem isRegularRing_tensorProduct_of_faithfullyFlat (k A B K : Type*) 
   have : IsRegularRing (A ⊗[k] K) := IsRegularRing.of_faithfullyFlat ((A ⊗[k] K) ⊗[A] B)
   exact IsRegularRing.of_ringEquiv (Algebra.TensorProduct.comm k A K).toRingEquiv
 
-/-- **Descent of smoothness over a field.** Let `k → A → B` be algebras over a field `k` with `B`
-faithfully flat over `A` and smooth over `k`, and let `A` be of finite presentation over `k`.
-Then `A` is smooth over `k`. -/
-@[sga "3 XIX 2.1" "special case"]
+/-- Let `A → B` be a faithfully flat map of algebras over a field `k`, with `A` of finite
+presentation. If `B` is smooth over `k`, then so is `A`. See also [SGA, 3 XIX 2.1]. -/
 theorem smooth_of_faithfullyFlat_of_field {k : Type u} {A B : Type v} [Field k] [CommRing A]
     [CommRing B] [Algebra k A] [Algebra A B] [Algebra k B] [IsScalarTower k A B]
     [Module.FaithfullyFlat A B] [Algebra.FinitePresentation k A] [Algebra.Smooth k B] :
@@ -180,17 +93,17 @@ theorem smooth_of_faithfullyFlat_of_field {k : Type u} {A B : Type v} [Field k] 
     smooth_of_isRegularRing _ _
   exact Algebra.Smooth.of_smooth_tensorProduct_of_faithfullyFlat (AlgebraicClosure k)
 
-/-- **Stacks Project, Tag 02KK.** Finite presentation descends along a faithfully flat algebra of
-finite presentation: if `A → B` is faithfully flat and of finite presentation and `B` is of finite
-presentation over `R`, then so is `A`. -/
-@[ega "IV 11.3.16" "special case", ega "IV 11.3.17", sga "3 XIX 2.1" "special case"]
+/-- Let `R → A → B` be ring maps with `B` faithfully flat and of finite presentation over `A`. If
+`B` is of finite presentation over `R`, then so is `A`. See also [EGA, IV 11.3.16],
+[SGA, 3 XIX 2.1]. -/
+@[ega "IV 11.3.17"]
 theorem finitePresentation_of_faithfullyFlat {R : Type v} {A B : Type u} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
     [Module.FaithfullyFlat A B] [Algebra.FinitePresentation A B]
     [Algebra.FinitePresentation R B] : Algebra.FinitePresentation R A := by
   obtain ⟨A₀, B₀, _, _, _, _, _, _, _, _, _, _, hA₀, hB₀ff, hB₀fp, hpush⟩ :=
     Algebra.exists_faithfullyFlat_finitePresentation_model (R := R) (A := A) (B := B)
-  have : IsScalarTower R A₀ B := .of_algebraMap_eq fun r => by
+  have : IsScalarTower R A₀ B := .of_algebraMap_eq fun r ↦ by
     rw [IsScalarTower.algebraMap_apply R A B, IsScalarTower.algebraMap_apply R A₀ A,
       IsScalarTower.algebraMap_apply A₀ A B]
   have : Algebra.FinitePresentation R A₀ := hA₀
@@ -207,9 +120,9 @@ theorem finitePresentation_of_faithfullyFlat {R : Type v} {A B : Type u} [CommRi
     Algebra.FinitePresentation.of_finitePresentation_tensorProduct_of_faithfullyFlat B₀
   exact Algebra.FinitePresentation.trans R A₀ A
 
-/-- The fibres of a descent situation are again descent situations: for a tower `R → A → B` with
-`B` faithfully flat over `A`, the base change `T ⊗[R] B` is faithfully flat over `T ⊗[R] A` for
-any `R`-algebra `T`, so over a field `T` the fibre `T ⊗[R] A` is formally smooth. -/
+/-- Let `R → A → B` be ring maps with `B` faithfully flat over `A` and smooth over `R`, and `A` of
+finite presentation over `R`. For every field `T` over `R`, the algebra `T ⊗[R] A` is formally
+smooth over `T`. -/
 private theorem formallySmooth_tensorProduct {R A B : Type u} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B]
     [Module.FaithfullyFlat A B] [Algebra.FinitePresentation R A] [Algebra.Smooth R B]
@@ -220,14 +133,14 @@ private theorem formallySmooth_tensorProduct {R A B : Type u} [CommRing R] [Comm
   let _ : Algebra (T ⊗[R] A) (T ⊗[R] B) :=
     (Algebra.TensorProduct.map (AlgHom.id T T) (IsScalarTower.toAlgHom R A B)).toRingHom.toAlgebra
   let _ : Algebra A (T ⊗[R] B) := ((algebraMap B (T ⊗[R] B)).comp (algebraMap A B)).toAlgebra
-  have : IsScalarTower A B (T ⊗[R] B) := .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower T (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun t =>
+  have : IsScalarTower A B (T ⊗[R] B) := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsScalarTower T (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun t ↦
     ((Algebra.TensorProduct.map (AlgHom.id T T) (IsScalarTower.toAlgHom R A B)).commutes t).symm
-  have : IsScalarTower A (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun a => by
+  have : IsScalarTower A (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun a ↦ by
     change (1 : T) ⊗ₜ[R] (algebraMap A B a) =
       Algebra.TensorProduct.map (AlgHom.id T T) (IsScalarTower.toAlgHom R A B) (1 ⊗ₜ[R] a)
     simp
-  have : IsScalarTower R (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun r => by
+  have : IsScalarTower R (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun r ↦ by
     rw [IsScalarTower.algebraMap_apply R T (T ⊗[R] B),
       IsScalarTower.algebraMap_apply R T (T ⊗[R] A),
       ← IsScalarTower.algebraMap_apply T (T ⊗[R] A) (T ⊗[R] B)]
@@ -239,36 +152,32 @@ private theorem formallySmooth_tensorProduct {R A B : Type u} [CommRing R] [Comm
       (Algebra.IsPushout.equiv A (T ⊗[R] A) B (T ⊗[R] B)).symm.toLinearEquiv
   exact (smooth_of_faithfullyFlat_of_field (k := T) (A := T ⊗[R] A) (B := T ⊗[R] B)).1
 
-/-- **Descent of smoothness along a faithfully flat algebra of finite presentation.** Let
-`R → A → B` be ring maps with `B` faithfully flat and of finite presentation over `A`. If `B` is
-smooth over `R`, then `A` is smooth over `R`. -/
-@[sga "3 XIX 2.1" "special case", sga "4 IV 8.5.5" "special case"]
+/-- Let `R → A → B` be ring maps with `B` faithfully flat and of finite presentation over `A`. If
+`B` is smooth over `R`, then so is `A`. See also [SGA, 3 XIX 2.1], [SGA, 4 IV 8.5.5]. -/
 theorem smooth_of_faithfullyFlat {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra A B] [Algebra R B] [IsScalarTower R A B] [Module.FaithfullyFlat A B]
     [Algebra.FinitePresentation A B] [Algebra.Smooth R B] : Algebra.Smooth R A := by
   have : Module.Flat R B :=
     RingHom.flat_algebraMap_iff.mp (RingHom.smooth_algebraMap.mpr inferInstance).flat
   have : Algebra.FinitePresentation R A := finitePresentation_of_faithfullyFlat (B := B)
-  have : Module.Flat R A := DCAG.Etale.flat_of_flat_of_faithfullyFlat R A B
+  have : Module.Flat R A :=
+    DCAG.Flatness.NilpotentFibreCriterion.flat_of_flat_of_faithfullyFlat B
   exact Algebra.Smooth.of_formallySmooth_fiber fun p _ =>
     formallySmooth_tensorProduct (A := A) (B := B) p.ResidueField
 
-/-- **Descent of smoothness along a faithfully flat ring map of finite presentation.** If
-`ψ : A →+* B` is faithfully flat and of finite presentation and `ψ.comp φ` is smooth, then
-`φ : R →+* A` is smooth. -/
-@[sga "3 XIX 2.1" "special case", sga "4 IV 8.5.5" "special case"]
+/-- Let `φ : R →+* A` and `ψ : A →+* B` be ring maps with `ψ` faithfully flat and of finite
+presentation. If `ψ.comp φ` is smooth, then so is `φ`. See also [SGA, 3 XIX 2.1],
+[SGA, 4 IV 8.5.5]. -/
 theorem ringHom_smooth_of_faithfullyFlat {R A B : Type u} [CommRing R] [CommRing A] [CommRing B]
     (φ : R →+* A) (ψ : A →+* B) (hcomp : (ψ.comp φ).Smooth) (hff : ψ.FaithfullyFlat)
     (hfp : ψ.FinitePresentation) : φ.Smooth := by
   let _ : Algebra R A := φ.toAlgebra
   let _ : Algebra A B := ψ.toAlgebra
   let _ : Algebra R B := (ψ.comp φ).toAlgebra
-  have : IsScalarTower R A B := .of_algebraMap_eq fun _ => rfl
+  have : IsScalarTower R A B := .of_algebraMap_eq fun _ ↦ rfl
   have : Module.FaithfullyFlat A B := RingHom.faithfullyFlat_algebraMap_iff.mp hff
   have : Algebra.FinitePresentation A B := RingHom.finitePresentation_algebraMap.mp hfp
   have : Algebra.Smooth R B := RingHom.smooth_algebraMap.mp hcomp
   exact RingHom.smooth_algebraMap.mpr (smooth_of_faithfullyFlat (B := B))
 
 end DCAG.RingTheory.SmoothDescent
-
-end

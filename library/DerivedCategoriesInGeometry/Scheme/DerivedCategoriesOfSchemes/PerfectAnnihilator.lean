@@ -2,15 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/CompactGeneration/PerfectAnnihilator.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CompactPerfect
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.SupportedCompactGeneration
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidal
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QuasiCoherentDerivedMonoidalUnitors
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleComparison
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.VectorBundleKGroup
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointPushforward.ProjectionFormulaLocallySmall
 
 /-!
@@ -32,10 +30,8 @@ below, there is a perfect `I ⟶ 𝒪_X`, invertible on `U`, with `I ⊗ᴸ P �
 * [Stacks Project, Tag 0A9C](https://stacks.math.columbia.edu/tag/0A9C)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(R)` for sheaves of modules on a small site.
--- `D(𝒪_X)` for a scheme.
+-- The locally small models of `D(R)` for sheaves of modules on a small site and of `D(𝒪_X)`, which
+-- are not global instances.
 attribute [local instance] SheafOfModules.hasDerivedCategory
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
@@ -90,10 +86,10 @@ theorem _root_.CategoryTheory.Adjunction.homEquivOfFullyFaithful_symm_zero {C Cq
   apply hι.map_injective
   simp [Adjunction.homEquivOfFullyFaithful, Adjunction.homEquiv_counit]
 
-/-- **[Stacks, Tag 0A9C] from a representing object, for an arbitrary functor.** Let
+/-- **A perfect complex annihilating a morphism, for an arbitrary functor.** Let
 `Ψ : D_QCoh(𝒪_X) ⥤ D`, `x : Ψ(𝒪_X) ⟶ E` and let `K` represent `I ↦ Hom(Ψ I, E)` on
-`D_QCoh(𝒪_X)`, naturally in `I`, with `K|_U = 0`. Then there is a perfect `u : I ⟶ 𝒪_X`,
-invertible on `U`, with `Ψ u ≫ x = 0`. -/
+`D_QCoh(𝒪_X)`, naturally in `I`, with `K|_U = 0`. Then there are a perfect complex `I` and a
+morphism `u : I ⟶ 𝒪_X`, invertible on `U`, with `Ψ u ≫ x = 0`. -/
 theorem exists_isPerfect_map_comp_eq_zero_of_represents {X U : Scheme.{u}}
     [CompactSpace X] [QuasiSeparatedSpace X] (j : U ⟶ X) [IsOpenImmersion j]
     [AlgebraicGeometry.QuasiCompact j] {D : Type*} [Category D] [Preadditive D]
@@ -129,8 +125,8 @@ theorem exists_isPerfect_map_comp_eq_zero_of_represents {X U : Scheme.{u}}
 
 /-- **[Stacks, Tag 0A9C].** Let `X` be quasi-compact and quasi-separated, `U ⊆ X` a quasi-compact
 open and `α : P ⟶ E` a morphism of `D_QCoh(𝒪_X)` with `E` supported on `X \ U`, where either `P`
-is perfect, or `P` is pseudo-coherent and `E` is bounded below. Then there is a perfect complex
-`I` and a map `u : I ⟶ 𝒪_X` invertible on `U` such that `I ⊗ᴸ P ⟶ P ⟶ E` is zero. -/
+is perfect, or `P` is pseudo-coherent and `E` is bounded below. Then there are a perfect complex
+`I` and a morphism `u : I ⟶ 𝒪_X`, invertible on `U`, such that `I ⊗ᴸ P ⟶ P ⟶ E` is zero. -/
 @[stacks 0A9C]
 theorem exists_isPerfect_whiskerRight_comp_eq_zero {X U : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (j : U ⟶ X) [IsOpenImmersion j] [AlgebraicGeometry.QuasiCompact j]

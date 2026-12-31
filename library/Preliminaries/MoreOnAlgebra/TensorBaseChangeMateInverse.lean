@@ -2,50 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeMateInverse.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangeIdentification
 
 /-!
-# The keystone with [stacks 0E1W] on its canonical side
+# The structure map of derived base change by the inverse of [stacks 0E1W]
 
-`Dualizing.unit_comp_homEquiv_symm_iff` says that a morphism `g : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` is
-the lax monoidal structure map of derived base change exactly when
-
-`η_X ≫ (transpose of g)|_R = (transpose of η_{X ⊗ᴸ_R Y}) ≫ 0E1W_{Y, F (X ⊗ᴸ_R Y)}`,
-
-with `η` the unit of [stacks 0GMT] and `0E1W` the change-of-rings isomorphism for derived Hom.
-The component of [stacks 0E1W] is an isomorphism, so it may be moved to the other side: the
-keystone becomes
-
-`(η_X ≫ (transpose of g)|_R) ≫ 0E1W⁻¹_{Y, F (X ⊗ᴸ_R Y)} = transpose of η_{X ⊗ᴸ_R Y}`,
-
-in which [stacks 0E1W] occurs only through its **inverse**. That is its canonical side: by
-`DCAG.DerivedHom.BaseChangeIso.derivedHomChangeOfRingsModelIso_inv_eq_monoidalIso`, the inverse
-of the representative model comparison is the [stacks 0A63] transpose of the degreewise
-monoidality isomorphism, with nothing inverted, whereas its hom direction, valued by
-`DCAG.DerivedHom.BaseChangeIso.derivedHomChangeOfRingsModelIso_hom_eq_monoidalIso`, carries an
-inverted transpose. The [stacks 068I] candidate, valued by
-`Dualizing.tensorBaseChangeMor_comp_eq_q_obj`, inverts nothing either.
-
-Neither the keystone nor `Dualizing.TensorComparisonCompatibility` is proved here, and no tag
-loses its conditional caveat.
+Let `F : D(R) ⥤ D(A)` be derived extension of scalars.  The lax monoidal structure map is
+`F X ⊗ᴸ F Y ⟶ F (X ⊗ᴸ Y)`; `Dualizing.tensorBaseChangeMor` is the candidate of [stacks 068I] for it.
 
 ## Main results
 
 * `Dualizing.eq_derivedTensorBaseChange_iff_natIso_inv` — a morphism is the lax monoidal
-  structure map exactly when the transposed equation holds with the **inverse** component of
+  structure map exactly when the transposed equation holds with the inverse component of
   [stacks 0E1W].
-
-## Implementation notes
-
-The equation is restated in full rather than abbreviated, so that the equivalence is at exactly
-the proposition `Dualizing.unit_comp_homEquiv_symm_iff` states.
-
-No `@[stacks]` attribute is placed here: the obligation is still open, so nothing in this file
-covers a tag.
 
 ## References
 
@@ -79,12 +53,8 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **A morphism is the lax monoidal structure map of derived base change exactly when the
-transposed equation holds with the inverse component of [stacks 0E1W].**
-
-This is `Dualizing.unit_comp_homEquiv_symm_iff` with the component of [stacks 0E1W] moved across
-the equation, so that the right-hand side is the bare transpose of the unit of [stacks 0GMT] at
-`X ⊗ᴸ_R Y`. -/
+/-- A morphism is the lax monoidal structure map of derived base change exactly when the
+transposed equation holds with the inverse component of [stacks 0E1W]. -/
 theorem eq_derivedTensorBaseChange_iff_natIso_inv
     (X Y : DerivedCategory (ModuleCat.{max uR uA uM} R))
     (g : (derivedHomAdjunctionOverRing.{uA, max uR uA uM, max uR uA uM + 1} A).tensor.obj
@@ -117,5 +87,3 @@ theorem eq_derivedTensorBaseChange_iff_natIso_inv
           max uR uA uM + 1} R).tensor.obj (X, Y))))).symm
 
 end Dualizing
-
-end

@@ -2,20 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/DerivedQCoh/PowerTorsionMayerVietoris.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PowerTorsionRestrict
 
 /-!
-# The Mayer--Vietoris step for power torsion of morphisms, in the scheme language
+# The Mayer–Vietoris step for power torsion of morphisms
 
-Let `Z` be a scheme covered by two opens `U` and `V`, let `f ∈ Γ(Z, 𝒪_Z)` and let `E`, `F` be
-objects of `D(𝒪_Z)`. If on each of `U`, `V` and `U ∩ V` every morphism out of each shift of the
-restriction of `E` into the restriction of `F` is annihilated by a power of the restricted
-section, then so is every morphism `E⟦n⟧ ⟶ F`. Here restriction is along the inclusion `U.ι` of
-the open subscheme and the restricted section is `U.ι.appTop f`.
+Let `Z` be a scheme covered by two opens `U` and `V`, `f ∈ Γ(Z, 𝒪_Z)` and `E`, `F` objects of
+`D(𝒪_Z)`. If on each of `U`, `V` and `U ∩ V` every morphism from a shift of the restriction of `E`
+to that of `F` is annihilated by a power of `f`, then so is every morphism `E⟦n⟧ ⟶ F`.
 
 ## Main results
 
@@ -26,9 +25,9 @@ the open subscheme and the restricted section is `U.ι.appTop f`.
 
 ## References
 
-* [Stacks Project, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
-* [Stacks Project, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
-* [Stacks Project, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
+* [Stacks, Tag 08EJ](https://stacks.math.columbia.edu/tag/08EJ)
+* [Stacks, Tag 08BU](https://stacks.math.columbia.edu/tag/08BU)
+* [Stacks, Tag 08DR](https://stacks.math.columbia.edu/tag/08DR)
 -/
 @[expose] public noncomputable section
 
@@ -45,7 +44,7 @@ namespace DCAG.DerivedQCoh
 open DCAG.Koszul.PowerLift
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] preservesFiniteLimits_restrictFunctor
+attribute [local instance] Scheme.Modules.restrictFunctor_preservesFiniteLimits
 
 /-- The restriction to `U` of the global scalar of `f` is the global scalar of the pullback
 `U.ι.appTop f` of `f` along the inclusion of the open subscheme. -/
@@ -56,7 +55,7 @@ public theorem restrictGlobalSection_globalScalar_ι {Z : Scheme.{u}} (U : Z.Ope
   ext W
   refine (globalScalar_val_image U.ι f W.unop).trans ?_
   simp only [appIso_ι_inv U W.unop]
-  rfl
+  exact ConcreteCategory.id_apply _
 
 /-- If, after restriction along `W.ι`, every morphism from the `m`-th shift of `E` to `F` is
 annihilated by a power of `W.ι.appTop f`, then the same holds after restriction of `E` and `F` to
@@ -90,16 +89,8 @@ public theorem homPowerTorsion_of_restrictions_ι {Z : Scheme.{u}} (f : Γ(Z, �
       (((derivedRestrict (U ⊓ V).ι).obj E)⟦n⟧) ((derivedRestrict (U ⊓ V).ι).obj F))
     (n : ℤ) : HomPowerTorsion (globalScalar Z.ringCatSheaf f) (E⟦n⟧) F :=
   homPowerTorsion_of_restrictions Z.ringCatSheaf (globalScalar Z.ringCatSheaf f) U V hUV E F
-    (fun m => homPowerTorsion_restriction_of_ι f U E F m (hU m))
-    (fun m => homPowerTorsion_restriction_of_ι f V E F m (hV m))
-    (fun m => homPowerTorsion_restriction_of_ι f (U ⊓ V) E F m (hW m)) n
-
-/-! ### Example
-
-The hypotheses of `DCAG.DerivedQCoh.homPowerTorsion_of_restrictions_ι` hold at `Spec ℤ` with
-both opens the whole space, both objects the structure sheaf in degree zero and the section `0`.
--/
+    (fun m ↦ homPowerTorsion_restriction_of_ι f U E F m (hU m))
+    (fun m ↦ homPowerTorsion_restriction_of_ι f V E F m (hV m))
+    (fun m ↦ homPowerTorsion_restriction_of_ι f (U ⊓ V) E F m (hW m)) n
 
 end DCAG.DerivedQCoh
-
-end

@@ -2,33 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/NagataCompactification/NoetherianInduction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.ApproximationSteps
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.LocallyNoetherianFiniteType
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianPoints
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.NoetherianSpaces
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.HasCompactification
 
 /-!
-# A maximal compactifiable open subspace of a Noetherian algebraic space
-
-Let `X` be a Noetherian algebraic space over `S` and `f : X ⟶ Y` a morphism of algebraic
-spaces. The open subspaces of `X` correspond to the open subsets of the Noetherian topological
-space `|X|`, and these satisfy the ascending chain condition. Hence if some open subspace
-`U₀ ⊆ X` has a compactification over `Y`, there is an open subspace `U ⊇ U₀` with a
-compactification over `Y` which is maximal among such: no strictly larger open subspace of `X`
-has a compactification over `Y`. Since `U₀ ⊆ U`, density of `U₀` passes to `U`.
-
-This is the Noetherian induction of the proof of Nagata's compactification theorem for
-algebraic spaces: there one starts from a dense open affine `U₀`, and shows that a maximal `U`
-must be all of `X`.
+# A maximal open subspace with a compactification
 
 ## Main results
 
-* `AlgebraicGeometry.Space.exists_maximal_isOpenSubspace_hasCompactification`: a compactifiable
-  open subspace is contained in a maximal one.
+* `AlgebraicGeometry.Space.exists_maximal_isOpenSubspace_hasCompactification`: it exists in a
+  Noetherian algebraic space
 
 ## References
 
@@ -45,13 +36,12 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Noetherian induction for compactifiable open subspaces.** Let `X` be a Noetherian
-algebraic space and `f : X ⟶ Y`. If an open subspace `U₀` of `X` has a compactification over
-`Y`, then there is an open subspace `U ⊇ U₀` with a compactification over `Y` such that no open
-subspace strictly containing `U` has one. -/
-theorem exists_maximal_isOpenSubspace_hasCompactification (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- Let `X` be a Noetherian algebraic space, `f : X ⟶ Y` a morphism, and `U₀` an open subspace of
+`X` with a compactification over `Y`.  Among the open subspaces of `X` that contain `U₀` and have a
+compactification over `Y` there is a maximal one. -/
+theorem exists_maximal_isOpenSubspace_hasCompactification
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
-    (hN : IsNoetherian B S hS hZ X) (f : X ⟶ Y) (U₀ : Subfunctor X)
+    (hN : IsNoetherian B S hS X) (f : X ⟶ Y) (U₀ : Subfunctor X)
     (hU₀ : IsOpenSubspace B S hS U₀) (hU₀f : HasCompactification B S hS (U₀.ι ≫ f)) :
     ∃ U : Subfunctor X, IsOpenSubspace B S hS U ∧ U₀ ≤ U ∧
       HasCompactification B S hS (U.ι ≫ f) ∧
@@ -66,9 +56,7 @@ theorem exists_maximal_isOpenSubspace_hasCompactification (hZ : B.Contains (⊤_
       e W = V ∧ U₀ ≤ W.1 ∧ HasCompactification B S hS (W.1.ι ≫ f)}
   obtain ⟨V, ⟨W, rfl, hW₀, hWf⟩, hmax⟩ := (wellFounded_gt (α := Opens (points B S hS X))).has_min
     s ⟨e ⟨U₀, hU₀⟩, ⟨U₀, hU₀⟩, rfl, le_rfl, hU₀f⟩
-  exact ⟨W.1, W.2, hW₀, hWf, fun W' hW' hlt hW'f => hmax (e ⟨W', hW'⟩)
+  exact ⟨W.1, W.2, hW₀, hWf, fun W' hW' hlt hW'f ↦ hmax (e ⟨W', hW'⟩)
     ⟨⟨W', hW'⟩, rfl, hW₀.trans hlt.le, hW'f⟩ (e.strictMono (show W < ⟨W', hW'⟩ from hlt))⟩
 
 end AlgebraicGeometry.Space
-
-end

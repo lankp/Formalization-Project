@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/CompleteIntersection/FieldExtension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -11,40 +11,12 @@ import Mathlib.RingTheory.Finiteness.Descent
 public import Preliminaries.CommutativeAlgebra.CompleteIntersection.BaseChange
 
 /-!
-# Being a local complete intersection is insensitive to a field extension
-
-Let `k → K` be an extension of fields and let `S` be a `k`-algebra. Then `S` is a local complete
-intersection over `k` (`Spec S` is covered by standard opens `D(g)` whose rings `S_g` are presented
-as `k[x₁, …, xₙ] / (f₁, …, f_c)` with `dim S_g = n - c`) if and only if the base change `S ⊗_k K`
-is a local complete intersection over `K`.
+# Local complete intersections under an extension of the base field
 
 ## Main results
 
-* `Algebra.IsPushout.isLocalCompleteIntersection_iff`: for a field extension `k → K` and a base
-  change `S' = S ⊗_k K`, `S'` is a local complete intersection over `K` if and only if `S` is one
-  over `k`.
-
-## Implementation notes
-
-Both sides are translated by `IsLocalCompleteIntersection.tfae` into "the local ring at every
-prime is a complete intersection over the base field", and these conditions are matched prime by
-prime by `Algebra.IsPushout.isCompleteIntersection_localization_atPrime_iff`. Every prime of `S`
-lies under a prime of `S'`, because `S → S'` is faithfully flat.
-
-The base change is an arbitrary pushout square of rings, `Algebra.IsPushout k K S S'`, rather than
-the chosen model `K ⊗[k] S`; the source's `S' = S ⊗_k K` is `inferInstance`. This covers a fibre
-`κ(p') ⊗_{κ(p)} (κ(p) ⊗_R S)` of a ring map after a base change, which is a pushout of
-`κ(p) ⊗_R S` along `κ(p) → κ(p')` without being that tensor product on the nose.
-
-The source's finite type hypothesis on `S` is omitted: each side of the equivalence implies it, as
-a local complete intersection over a field is of finite type and finite type descends along the
-faithfully flat `k → K`.
-
-## References
-
-* [Stacks 00SJ](https://stacks.math.columbia.edu/tag/00SJ), Lemma 10.135.20
-* [Stacks 00SH](https://stacks.math.columbia.edu/tag/00SH), Lemma 10.135.9
-* [Stacks 00SI](https://stacks.math.columbia.edu/tag/00SI), Lemma 10.135.10
+* `Algebra.IsPushout.isLocalCompleteIntersection_iff`: for a field extension `K/k`, a `k`-algebra
+  `S` is a local complete intersection over `k` if and only if `S ⊗_k K` is one over `K`.
 -/
 
 @[expose] public section
@@ -152,15 +124,9 @@ end CompleteIntersection.FieldExtension
 /-- Let `k → K` be a field extension, let `S` be a `k`-algebra and let `S'` be
 the base change of `S` along `k → K`, so `S' = S ⊗_k K`. Then `S'` is a local complete
 intersection over `K` if and only if `S` is a local complete intersection over `k`. -/
-@[stacks 00SJ "The base change `S' = S ⊗_k K` is an arbitrary pushout square
-`Algebra.IsPushout k K S S'`, the orientation of the sibling 00SM; the source's literal form is
-`inferInstance`. The source's finite type hypothesis on `S` is omitted: each side of the
-equivalence implies it. A local complete intersection over a field (Definition 00S9 (2)) is
-`IsLocalCompleteIntersection`. See the module docstring."]
-public theorem Algebra.IsPushout.isLocalCompleteIntersection_iff (k K S S' : Type*) [Field k]
+@[stacks 00SJ]
+theorem Algebra.IsPushout.isLocalCompleteIntersection_iff (k K S S' : Type*) [Field k]
     [Field K] [CommRing S] [CommRing S'] [Algebra k K] [Algebra k S] [Algebra k S'] [Algebra K S']
     [Algebra S S'] [IsScalarTower k K S'] [IsScalarTower k S S'] [Algebra.IsPushout k K S S'] :
     IsLocalCompleteIntersection K S' ↔ IsLocalCompleteIntersection k S :=
   CompleteIntersection.FieldExtension.isLocalCompleteIntersection_iff k K S S'
-
-end

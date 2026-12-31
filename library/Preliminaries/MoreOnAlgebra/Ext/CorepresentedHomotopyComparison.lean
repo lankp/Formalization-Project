@@ -2,69 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Ext/CorepresentedHomotopyComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Ext.CorepresentedHomComplex
 
 /-!
-# The comparison on the bounded below homotopy category
+# The cohomology of a corepresentable functor and morphisms in the derived category
 
-Let `A` be an abelian category and let `T : A ⥤ AddCommGrpCat` be an additive functor
-corepresented by an object `Z`, the corepresentation being `e : Hom(Z, -) ≅ T`. There are two
-functors on the homotopy category `K(A)` of cochain complexes in `A` that compute, in different
-ways, the hypercohomology of `T`: the complex `L` may be pushed through `T` degreewise, sent to
-the derived category of abelian groups and have its degree-`n` homology taken, or its image in
-`D(A)` may be probed by morphisms out of `Z` placed in degree `0`. This file constructs the
-natural transformation from the first to the second,
-
-`Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], Q(L)⟦n⟧)`,
-
-and shows that it is invertible at a K-injective complex.
+Let `A` be an abelian category and `T` an additive functor from `A` to abelian groups that is
+corepresented by `Z`. For complexes `L` there is a natural map `Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], L⟦n⟧)`.
+It is an isomorphism if `L` is K-injective.
 
 ## Main definitions
 
-* `DCAG.Cohomology.Corepresented.homotopyHomologyFunctor`: `L ↦ Hⁿ(T(L))` on the homotopy
-  category, universe-lifted.
-* `DCAG.Cohomology.Corepresented.homotopyDerivedHomFunctor`: `L ↦ Hom_{D(A)}(Z[0], Q(L)⟦n⟧)`
-  on the homotopy category, universe-lifted.
-* `DCAG.Cohomology.Corepresented.homotopyComparison`: the natural transformation
-  `Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], Q(L)⟦n⟧)` between the two.
-* `DCAG.Cohomology.Corepresented.quotientCompHomotopyHomologyIso`,
-  `DCAG.Cohomology.Corepresented.mapHomologyCompHomotopyHomIso`,
-  `DCAG.Cohomology.Corepresented.homotopyHomCompQh`: the three natural transformations of
-  functors on cochain complexes whose composite descends to `homotopyComparison`.
-* `DCAG.Cohomology.Corepresented.singleQhQuotientIso`,
-  `DCAG.Cohomology.Corepresented.qhQuotientShiftIso`: the isomorphisms of `D(A)` identifying
-  `Z[0]` with `Qh` of its homotopy class, and `Qh` of the homotopy class of `L⟦n⟧` with the shift
-  of `Qh` of the homotopy class of `L`.
-* `DCAG.Cohomology.Corepresented.uliftNatTrans`: a family of additive maps between the values
-  of two functors into `AddCommGrpCat` in different universes, natural on elements, as a natural
-  transformation between their universe lifts.
+* `DCAG.Cohomology.Corepresented.homotopyHomologyFunctor`: the functor `L ↦ Hⁿ(T(L))`.
+* `DCAG.Cohomology.Corepresented.homotopyDerivedHomFunctor`: the functor
+  `L ↦ Hom_{D(A)}(Z[0], L⟦n⟧)`.
+* `DCAG.Cohomology.Corepresented.homotopyComparison`: the natural map, on the homotopy category.
 
 ## Main results
 
-* `DCAG.Cohomology.Corepresented.isIso_homotopyComparison_app_quotient`: the comparison is
-  invertible at a K-injective complex.
-* `DCAG.Cohomology.Corepresented.qhQuotientShiftIso_hom_naturality`,
-  `DCAG.Cohomology.Corepresented.qhHomMap_naturality`: naturality of `qhQuotientShiftIso` and
-  of `qhHomMap` in the complex.
-* `DCAG.Cohomology.Corepresented.bijective_qhHomMap`: `qhHomMap` is bijective at a K-injective
-  complex.
+* `DCAG.Cohomology.Corepresented.isIso_homotopyComparison_app_quotient`: it is an isomorphism for
+  K-injective complexes.
 
 ## Implementation notes
 
-* The three stages are statements about cochain complexes, so their composite is a natural
-  transformation of functors precomposed with `HomotopyCategory.quotient`, descended to the
-  homotopy category by `CategoryTheory.Quotient.natTransLift`.
-* The homology of `T(L)` lies in `AddCommGrpCat.{v}` and the morphisms of `D(A)` in
-  `AddCommGrpCat.{w}`; both sides are lifted to `AddCommGrpCat.{max v w}` by different
-  universe-lift functors, which is why the third stage is built by `uliftNatTrans` rather than by
-  whiskering.
-* `DerivedCategory.Qh` is not exposed, so `HomotopyCategory.quotient A c ⋙ Qh = Q` does not hold
-  definitionally; every passage between the two localization functors goes through
-  `DerivedCategory.quotientCompQhIso`.
+The two groups are in different universes, so both functors are lifted to a common one. The map is
+defined on complexes, as the composition of `quotientCompHomotopyHomologyIso`,
+`mapHomologyCompHomotopyHomIso` and `homotopyHomCompQh`, and passes to the homotopy category.
 -/
 
 @[expose] public section
@@ -79,23 +46,23 @@ variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   (T : A ⥤ AddCommGrpCat.{v}) [T.Additive] [HasDerivedCategory.{w'} AddCommGrpCat.{v}]
   (Z : A) (e : preadditiveCoyoneda.obj (op Z) ≅ T) (n : ℤ)
 
-/-- `L ↦ Hⁿ(T(L))` on the homotopy category: `T` applied degreewise, followed by the degree-`n`
-homology in the derived category of `AddCommGrpCat.{v}`, lifted to `AddCommGrpCat.{max v w}`. -/
+/-- The functor `L ↦ Hⁿ(T(L))` on the homotopy category, in a larger universe. It is an
+abbreviation, since it is a composition of functors of Mathlib. -/
 noncomputable abbrev homotopyHomologyFunctor :
     HomotopyCategory A (ComplexShape.up ℤ) ⥤ AddCommGrpCat.{max v w} :=
   T.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙
     DerivedCategory.homologyFunctor AddCommGrpCat.{v} n ⋙ AddCommGrpCat.uliftFunctor.{w, v}
 
-/-- `L ↦ Hom_{D(A)}(Z[0], Q(L)⟦n⟧)` on the homotopy category, lifted to
-`AddCommGrpCat.{max v w}`. -/
+/-- The functor `L ↦ Hom_{D(A)}(Z[0], L⟦n⟧)` on the homotopy category, in a larger universe. It is
+an abbreviation, since it is a composition of functors of Mathlib. -/
 noncomputable abbrev homotopyDerivedHomFunctor :
     HomotopyCategory A (ComplexShape.up ℤ) ⥤ AddCommGrpCat.{max v w} :=
   DerivedCategory.Qh ⋙ shiftFunctor (DerivedCategory A) n ⋙
     preadditiveCoyoneda.obj (op ((DerivedCategory.singleFunctor A 0).obj Z)) ⋙
       AddCommGrpCat.uliftFunctor.{v, w}
 
-/-- On a cochain complex `L`, the homology of `T(L)` computed in the derived category of abelian
-groups is the homology of the complex `T(L)` itself, naturally in `L`. -/
+/-- The cohomology of `T(L)` in the derived category of abelian groups is that of the complex
+`T(L)`. -/
 noncomputable def quotientCompHomotopyHomologyIso :
     HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙ homotopyHomologyFunctor T n ≅
       T.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
@@ -112,8 +79,8 @@ noncomputable def quotientCompHomotopyHomologyIso :
       (Functor.isoWhiskerRight (DerivedCategory.homologyFunctorFactors AddCommGrpCat.{v} n)
         AddCommGrpCat.uliftFunctor.{w, v})
 
-/-- The degree-`n` homology of `T` applied degreewise to a cochain complex `L` is the group of
-morphisms `Z[0] ⟶ L⟦n⟧` in the homotopy category of `A`, naturally in `L`. -/
+/-- The group `Hⁿ(T(L))` is that of the morphisms `Z[0] ⟶ L⟦n⟧` in the homotopy category, naturally
+in `L`. -/
 noncomputable def mapHomologyCompHomotopyHomIso :
     T.mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         HomologicalComplex.homologyFunctor AddCommGrpCat.{v} (ComplexShape.up ℤ) n ⋙
@@ -122,17 +89,16 @@ noncomputable def mapHomologyCompHomotopyHomIso :
         preadditiveCoyoneda.obj (op ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
             ((CochainComplex.singleFunctor A 0).obj Z))) ⋙ AddCommGrpCat.uliftFunctor.{w, v} :=
   NatIso.ofComponents
-    (fun L => AddCommGrpCat.uliftFunctor.{w, v}.mapIso
+    (fun L ↦ AddCommGrpCat.uliftFunctor.{w, v}.mapIso
       (corepresentedHomologyHomotopyIso T Z e L n))
-    (fun {_ _} g => by
+    (fun {_ _} g ↦ by
       have h := corepresentedHomologyHomotopyIso_hom_naturality T Z e g n
       dsimp only [Functor.comp_map, Functor.mapIso_hom]
       exact ((AddCommGrpCat.uliftFunctor.{w, v}.map_comp _ _).symm.trans
         (congrArg AddCommGrpCat.uliftFunctor.{w, v}.map h)).trans
         (AddCommGrpCat.uliftFunctor.{w, v}.map_comp _ _))
 
-/-- The object `Z` placed in degree `0` inside `D(A)`, identified with the image under
-`DerivedCategory.Qh` of the homotopy class of the single complex `Z[0]`. -/
+/-- The object `Z` in degree zero of `D(A)` is the image of that of the homotopy category. -/
 noncomputable def singleQhQuotientIso :
     (DerivedCategory.singleFunctor A 0).obj Z ≅
       DerivedCategory.Qh.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
@@ -140,8 +106,7 @@ noncomputable def singleQhQuotientIso :
   (DerivedCategory.singleFunctorIsoCompQ A 0).app Z ≪≫
     ((DerivedCategory.quotientCompQhIso A).app ((CochainComplex.singleFunctor A 0).obj Z)).symm
 
-/-- The image under `DerivedCategory.Qh` of the homotopy class of `L⟦n⟧`, identified with the
-`n`-fold shift in `D(A)` of the image of the homotopy class of `L`. -/
+/-- The functor from complexes to `D(A)` through the homotopy category commutes with the shift. -/
 noncomputable def qhQuotientShiftIso (L : CochainComplex A ℤ) :
     DerivedCategory.Qh.obj ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj (L⟦n⟧)) ≅
       (DerivedCategory.Qh.obj
@@ -152,8 +117,7 @@ noncomputable def qhQuotientShiftIso (L : CochainComplex A ℤ) :
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L)
 
 omit [HasDerivedCategory.{w'} AddCommGrpCat.{v}] in
-/-- `qhQuotientShiftIso` is natural in the complex: it intertwines the image under `Qh` of the
-homotopy class of `g⟦n⟧` with the `n`-fold shift of the image of the homotopy class of `g`. -/
+/-- The isomorphism `qhQuotientShiftIso` is natural in the complex. -/
 theorem qhQuotientShiftIso_hom_naturality {L L' : CochainComplex A ℤ} (g : L ⟶ L') :
     DerivedCategory.Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map (g⟦n⟧')) ≫
         (qhQuotientShiftIso (A := A) n L').hom =
@@ -167,8 +131,7 @@ theorem qhQuotientShiftIso_hom_naturality {L L' : CochainComplex A ℤ} (g : L �
     Functor.commShiftIso_hom_naturality DerivedCategory.Qh
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map g) n, ← Category.assoc]
 
-/-- The additive map `DerivedCategory.Qh` induces on morphisms out of the homotopy class of `Z[0]`
-into that of `L⟦n⟧`, conjugated by `singleQhQuotientIso` and `qhQuotientShiftIso`. -/
+/-- The map from morphisms `Z[0] ⟶ L⟦n⟧` in the homotopy category to those in `D(A)`. -/
 noncomputable def qhHomMap (L : CochainComplex A ℤ) :
     ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
         ((CochainComplex.singleFunctor A 0).obj Z) ⟶
@@ -176,9 +139,9 @@ noncomputable def qhHomMap (L : CochainComplex A ℤ) :
     ((DerivedCategory.singleFunctor A 0).obj Z ⟶
       (DerivedCategory.Qh.obj
         ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L))⟦n⟧) :=
-  AddMonoidHom.mk' (fun f => (singleQhQuotientIso Z).hom ≫ DerivedCategory.Qh.map f ≫
+  AddMonoidHom.mk' (fun f ↦ (singleQhQuotientIso Z).hom ≫ DerivedCategory.Qh.map f ≫
       (qhQuotientShiftIso n L).hom)
-    (fun f g => by
+    (fun f g ↦ by
       rw [DerivedCategory.Qh.map_add, Preadditive.add_comp, Preadditive.comp_add])
 
 omit [HasDerivedCategory.{w'} AddCommGrpCat.{v}] in
@@ -192,9 +155,7 @@ theorem qhHomMap_apply (L : CochainComplex A ℤ)
   rfl
 
 omit [HasDerivedCategory.{w'} AddCommGrpCat.{v}] in
-/-- `qhHomMap` is natural in the complex: postcomposition with the homotopy class of `g⟦n⟧`
-before it agrees with postcomposition with the shifted image of the homotopy class of `g` after
-it. -/
+/-- The map `qhHomMap` is natural in the complex. -/
 theorem qhHomMap_naturality {L L' : CochainComplex A ℤ} (g : L ⟶ L')
     (a : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
         ((CochainComplex.singleFunctor A 0).obj Z) ⟶
@@ -207,9 +168,8 @@ theorem qhHomMap_naturality {L L' : CochainComplex A ℤ} (g : L ⟶ L')
     Category.assoc, qhQuotientShiftIso_hom_naturality n g]
   simp only [Category.assoc]
 
-/-- A family of additive maps between the values of two functors into `AddCommGrpCat` in
-different universes, natural on elements, as a natural transformation between their universe
-lifts to `AddCommGrpCat.{max v w}`. -/
+/-- A natural family of additive maps between functors to abelian groups in two universes, as a
+natural transformation in a larger universe. -/
 def uliftNatTrans {C : Type*} [Category C] (F : C ⥤ AddCommGrpCat.{v})
     (G : C ⥤ AddCommGrpCat.{w}) (φ : ∀ X, F.obj X →+ G.obj X)
     (hφ : ∀ {X Y : C} (f : X ⟶ Y) (a : F.obj X), φ Y (F.map f a) = G.map f (φ X a)) :
@@ -220,8 +180,7 @@ def uliftNatTrans {C : Type*} [Category C] (F : C ⥤ AddCommGrpCat.{v})
     ext a
     exact ULift.ext (hφ f a.down)
 
-/-- The natural transformation pushing morphisms out of `Z[0]` in the homotopy category of `A`
-into the derived category `D(A)` by `DerivedCategory.Qh`, given by `qhHomMap` at each complex. -/
+/-- The natural transformation given by the maps `qhHomMap`. -/
 noncomputable def homotopyHomCompQh :
     shiftFunctor (CochainComplex A ℤ) n ⋙ HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙
         preadditiveCoyoneda.obj (op ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj
@@ -235,18 +194,16 @@ noncomputable def homotopyHomCompQh :
     (HomotopyCategory.quotient A (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⋙
       shiftFunctor (DerivedCategory A) n ⋙
         preadditiveCoyoneda.obj (op ((DerivedCategory.singleFunctor A 0).obj Z)))
-    (qhHomMap Z n) (fun {_ _} g a => qhHomMap_naturality Z n g a)
+    (qhHomMap Z n) (fun {_ _} g a ↦ qhHomMap_naturality Z n g a)
 
-/-- The comparison `Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], Q(L)⟦n⟧)` on the homotopy category, the descent
-of the composite of `quotientCompHomotopyHomologyIso`, `mapHomologyCompHomotopyHomIso` and
-`homotopyHomCompQh`. -/
+/-- The natural map `Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], L⟦n⟧)` on the homotopy category. -/
 noncomputable def homotopyComparison :
     homotopyHomologyFunctor T n ⟶ homotopyDerivedHomFunctor (A := A) Z n :=
   Quotient.natTransLift _ ((quotientCompHomotopyHomologyIso T n).hom ≫
     (mapHomologyCompHomotopyHomIso T Z e n).hom ≫ homotopyHomCompQh Z n)
 
-/-- The comparison at the homotopy class of a cochain complex is the composite of the three
-natural transformations at that complex. -/
+/-- For a complex the map `homotopyComparison` is the composition of the three maps of which it is
+made. -/
 theorem homotopyComparison_app_quotient (L : CochainComplex A ℤ) :
     (homotopyComparison T Z e n).app
         ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L) =
@@ -255,18 +212,18 @@ theorem homotopyComparison_app_quotient (L : CochainComplex A ℤ) :
   rfl
 
 omit [HasDerivedCategory.{w'} AddCommGrpCat.{v}] in
-/-- At a K-injective complex `L`, `qhHomMap` is bijective. -/
+/-- The map `qhHomMap` is bijective if `L` is K-injective. -/
 theorem bijective_qhHomMap (L : CochainComplex A ℤ) [L.IsKInjective] :
     Function.Bijective (qhHomMap Z n L) :=
   (Iso.homCongr (singleQhQuotientIso Z).symm (qhQuotientShiftIso n L)).bijective.comp
     (CochainComplex.IsKInjective.Qh_map_bijective _ (L⟦n⟧))
 
-/-- The comparison is invertible at a K-injective complex. -/
+/-- The map `Hⁿ(T(L)) ⟶ Hom_{D(A)}(Z[0], L⟦n⟧)` is an isomorphism if `L` is K-injective. -/
 instance isIso_homotopyComparison_app_quotient (L : CochainComplex A ℤ) [L.IsKInjective] :
     IsIso ((homotopyComparison T Z e n).app
       ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj L)) := by
   have hC : IsIso ((homotopyHomCompQh (A := A) Z n).app L) := by
-    refine (ConcreteCategory.isIso_iff_bijective _).mpr ⟨fun x y hxy => ?_, fun z => ?_⟩
+    refine (ConcreteCategory.isIso_iff_bijective _).mpr ⟨fun x y hxy ↦ ?_, fun z ↦ ?_⟩
     · exact ULift.ext ((bijective_qhHomMap Z n L).injective (congrArg ULift.down hxy))
     · obtain ⟨y, hy⟩ := (bijective_qhHomMap Z n L).surjective z.down
       exact ⟨ULift.up y, ULift.ext hy⟩
@@ -274,5 +231,3 @@ instance isIso_homotopyComparison_app_quotient (L : CochainComplex A ℤ) [L.IsK
   infer_instance
 
 end DCAG.Cohomology.Corepresented
-
-end

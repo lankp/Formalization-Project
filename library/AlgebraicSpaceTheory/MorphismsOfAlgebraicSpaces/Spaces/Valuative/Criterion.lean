@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Valuative/Criterion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, statements and docstrings revised.
 -/
 module
 
@@ -42,11 +43,8 @@ site objects they induce.
 
 ## Implementation notes
 
-The spectra of the valuation ring and of its fraction field, and of any dominating extension,
-are required to belong to the chosen big site; their Yoneda objects therefore retain the
-generic-point data. Domination is recorded
-by the locality of the homomorphism of valuation rings, which is the usual maximal-ideal
-condition.
+The spectra of the valuation rings and of their fraction fields belong to the chosen big site.
+Domination is expressed by the locality of the homomorphism of valuation rings.
 
 ## References
 
@@ -163,10 +161,7 @@ public def Existence (f : X ⟶ Y) : Prop :=
 
 end ValuativeCriterion
 
-/-! ### Valuative diagrams
-
-The solid square and the dotted arrow of a valuative diagram for a morphism of algebraic
-spaces are the constructions above, specialized to the functors representing the spaces. -/
+/-! ### Tags -/
 
 add_to_stacks 0H1V "solid square" AlgebraicGeometry.Space.ValuativeSquare
 add_to_stacks 0H1V "dotted arrow" AlgebraicGeometry.Space.ValuativeSquare.Lift

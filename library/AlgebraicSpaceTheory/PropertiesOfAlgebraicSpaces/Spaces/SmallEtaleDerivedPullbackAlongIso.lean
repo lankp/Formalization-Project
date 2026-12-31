@@ -2,24 +2,41 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedPullbackAlongIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackPerfect
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.PushforwardOfSupportedPerfect
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.EffectiveCartierEtaleCharts
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.LocallyPrincipalPullback
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackComposition
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.SmallEtaleCoveringSieves
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Thickening
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ClosedImmersionChartBaseChangeDense
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartModulePullbackSquare
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.ChartLocalPerfectness
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.MayerVietorisPushforward
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModuleAdjunction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureMorphism
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DerivedCategories.InternalHomComplex
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.Sheaf.FinitePresentationSections
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # The derived pullback of modules along an isomorphism of algebraic spaces
 
-Let `B` be a big fppf site, `S` a scheme contained in it, and let `X`, `Y` be algebraic spaces
-over `S`.  The derived pullback `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` along a morphism `f : X ⟶ Y` is
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, Tag 06YY for the morphism of small
-étale ringed topoi of Stacks 03G8.  This file draws out the consequences, for an *isomorphism*
-`e : X ≅ Y`, of the composition law of Stacks 0D6D together with the unit law `L(𝟙 X)^* ≅ 𝟭`:
-that `Le^*` is an equivalence of derived categories, and that it both preserves and reflects
-the perfectness of Stacks 08G5.
+Let `B` be a big fppf site, `S` a scheme contained in it, and let `X`, `Y` be algebraic spaces over
+`S`. The derived pullback `Lf^* : D(𝒪_Y) ⥤ D(𝒪_X)` along a morphism `f : X ⟶ Y` is
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullback`, Tag 06YY for the morphism of small étale
+ringed topoi of Stacks 03G8.
 
 ## Main definitions
 
@@ -28,20 +45,6 @@ the perfectness of Stacks 08G5.
   `L(e.inv)^* ⋙ L(e.hom)^* ≅ 𝟭 D(𝒪_X)` and `L(e.hom)^* ⋙ L(e.inv)^* ≅ 𝟭 D(𝒪_Y)`.
 * `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackEquivalence`: `Le^*` as an equivalence
   `D(𝒪_Y) ≌ D(𝒪_X)`.
-
-## Implementation notes
-
-The unit law `L(𝟙 X)^* ≅ 𝟭` is `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackIdIso`.
-The two round-trip isomorphisms are assembled from the composition law and the unit law and need
-not satisfy the triangle identities; `CategoryTheory.Equivalence.mk` adjointifies the unit, and
-the resulting equivalence has `Le^*` as its functor and `L(e.inv)^*` as its inverse.
-
-## References
-
-* [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
-* [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
-* [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
-* [Stacks Project, Tag 08H6](https://stacks.math.columbia.edu/tag/08H6)
 -/
 
 @[expose] public noncomputable section
@@ -57,9 +60,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
 
-/-- **The derived pullback along an isomorphism, composed with the derived pullback along its
-inverse**, is the identity functor of `D(𝒪_X)`: Stacks 0D6D for `e.hom ≫ e.inv = 𝟙 X`, followed
-by the unit law `L(𝟙 X)^* ≅ 𝟭`. -/
+/-- The derived pullback along an isomorphism, composed with the derived pullback along its inverse,
+is isomorphic to the identity functor of `D(𝒪_X)`. -/
 def smallEtaleDerivedModulePullbackHomInvIso (e : X ≅ Y) :
     smallEtaleDerivedModulePullback B S hS e.inv ⋙ smallEtaleDerivedModulePullback B S hS e.hom ≅
       𝟭 (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :=
@@ -67,9 +69,9 @@ def smallEtaleDerivedModulePullbackHomInvIso (e : X ≅ Y) :
     smallEtaleDerivedModulePullbackCongr B S hS e.hom_inv_id ≪≫
       smallEtaleDerivedModulePullbackIdIso B S hS X
 
-/-- **The derived pullback along the inverse of an isomorphism, composed with the derived
-pullback along the isomorphism**, is the identity functor of `D(𝒪_Y)`: Stacks 0D6D for
-`e.inv ≫ e.hom = 𝟙 Y`, followed by the unit law `L(𝟙 Y)^* ≅ 𝟭`. -/
+/-- **The derived pullback along the inverse of an isomorphism, composed with the derived pullback
+along the isomorphism**, is the identity functor of `D(𝒪_Y)`: Stacks 0D6D for `e.inv ≫ e.hom = 𝟙 Y`,
+followed by the unit law `L(𝟙 Y)^* ≅ 𝟭`. -/
 def smallEtaleDerivedModulePullbackInvHomIso (e : X ≅ Y) :
     smallEtaleDerivedModulePullback B S hS e.hom ⋙ smallEtaleDerivedModulePullback B S hS e.inv ≅
       𝟭 (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) :=
@@ -105,5 +107,3 @@ theorem smallEtaleDerivedModulePullbackEquivalence_inverse (e : X ≅ Y) :
   rfl
 
 end AlgebraicGeometry.Space
-
-end

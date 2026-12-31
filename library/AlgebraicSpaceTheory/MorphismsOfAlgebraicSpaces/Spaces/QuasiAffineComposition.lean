@@ -2,31 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasiAffineComposition.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.CommutativeAlgebra.Flat.Nilpotent
+public import AlgebraicSpaceTheory.LimitsOfAlgebraicSpaces.Spaces.LimitClosedImmersion
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ImmersionQuasiAffineTfae
 
 /-!
-# Composition of quasi-affine morphisms of algebraic spaces
-
-A morphism of algebraic spaces over a scheme `S` is quasi-affine when its base change along every
-morphism from an affine object of the big fppf site of `S` is represented by an object of the
-site with quasi-affine underlying scheme. This file proves that a composite of two such morphisms
-is again quasi-affine.
+# Composition of quasi-affine morphisms
 
 ## Main results
 
 * `AlgebraicGeometry.Space.IsQuasiAffineHom.comp`: the composite of two quasi-affine morphisms of
-  algebraic spaces over `S` is quasi-affine.
+  algebraic spaces is quasi-affine.
 
 ## References
 
-* [Stacks Project, Tag 01SN](https://stacks.math.columbia.edu/tag/01SN)
-* [Stacks Project, Tag 03HA](https://stacks.math.columbia.edu/tag/03HA)
-* [Stacks Project, Tag 03WK](https://stacks.math.columbia.edu/tag/03WK)
-* [Stacks Project, Tag 03WL](https://stacks.math.columbia.edu/tag/03WL)
 * [Stacks Project, Tag 03WN](https://stacks.math.columbia.edu/tag/03WN)
 -/
 
@@ -38,8 +33,7 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-/-- The composite of two quasi-affine morphisms of algebraic spaces over a
-scheme `S` is quasi-affine. -/
+/-- The composite of two quasi-affine morphisms of algebraic spaces is quasi-affine. -/
 @[stacks 03WN]
 theorem IsQuasiAffineHom.comp {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)

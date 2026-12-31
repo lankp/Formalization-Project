@@ -9,7 +9,7 @@ module
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.GorensteinSchemes.GlobalInvertible
 public import Preliminaries.DerivedCategories.Duality.DerivedAmplitude.UpperBounds
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Intersection.TorFormula.CoherentTorSheaves
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.PerfectFibreBands
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfVarieties.FourierMukaiPushforwardTriangulated
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
 public import Preliminaries.MoreOnAlgebra.KFlat.ScalarEquivalenceDerivedTensor
@@ -36,7 +36,7 @@ schemes.
 
 *Why there is anything to do.* The derived comparison with the stalk functor is in the library
 twice, and neither copy is at the spelling the bundle asks for.
-`DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIsoGeneral` is the right statement —
+`DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso` is the right statement —
 both tensor factors arbitrary, the ringed-site derived tensor product of [Stacks, Tag 06YU]
 upstairs and the canonical derived tensor product of [Stacks, Tag 0BYI] downstairs — but it is
 stated over the `RingCat`-valued stalk
@@ -47,7 +47,7 @@ differ by `AlgebraicGeometry.ringCatStalkRingEquiv`.
 
 Three statements cross that ring isomorphism:
 
-* `AlgebraicGeometry.derivedStalkSpellingFunctorIsoAnyModel` factors the derived stalk functor
+* `AlgebraicGeometry.derivedStalkFunctorIsoRestrictScalars` factors the derived stalk functor
   over the local ring as the derived stalk functor over the `RingCat`-valued stalk followed by
   restriction of scalars along `ringCatStalkRingEquiv`;
 * `CochainComplex.KFlatBifunctor.restrictScalarsDerivedTensorObjIso` carries the derived tensor
@@ -95,7 +95,7 @@ abbrev localRingDerivedTensor (W : Scheme.{u}) (z : ↥W) :
 stalk at `z` of `E ⊗^𝐋_{𝒪_W} F` is `E_z ⊗^𝐋_{𝒪_{W,z}} F_z`, for arbitrary objects of
 `D(𝒪_W)`.
 
-This is `DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIsoGeneral` transported
+This is `DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso` transported
 from the `RingCat`-valued stalk of the sheaf of rings to the local ring along
 `AlgebraicGeometry.ringCatStalkRingEquiv`. -/
 def derivedStalkTensorIso (W : Scheme.{u}) (z : ↥W)
@@ -105,12 +105,12 @@ def derivedStalkTensorIso (W : Scheme.{u}) (z : ↥W)
           E).obj F) ≅
       ((localRingDerivedTensor W z).tensor.obj ((derivedStalkFunctor z).obj E)).obj
         ((derivedStalkFunctor z).obj F) :=
-  let _stalkCommRing := DCAG.StalkTensor.commRing_stalk_ringSheaf W.sheaf z
-  let sp := AlgebraicGeometry.derivedStalkSpellingFunctorIsoAnyModel z
+  let _stalkCommRing := DCAG.StalkTensor.commRingStalkRingSheaf W.sheaf z
+  let sp := AlgebraicGeometry.derivedStalkFunctorIsoRestrictScalars z
   let e := AlgebraicGeometry.ringCatStalkRingEquiv z
   sp.app _ ≪≫
     (ModuleCat.restrictScalars e.symm.toRingHom).mapDerivedCategory.mapIso
-      ((DCAG.SheafOfModules.DerivedTensorStalk.derivedTensorStalkIsoGeneral
+      ((DCAG.SheafOfModules.DerivedTensorStalk.derivedStalkTensorIso
           W.sheaf z E F).symm ≪≫
         (((CochainComplex.DerivedTensor.derivedBifunctorCanonicalTensorIso _).app _).app _).symm) ≪≫
     CochainComplex.KFlatBifunctor.restrictScalarsDerivedTensorObjIso e.symm _ _ ≪≫

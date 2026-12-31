@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/KrullDimension/BaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -35,19 +36,14 @@ Let `K/k` be a field extension and `S` a `k`-algebra of finite type.
 
 @[expose] public section
 
+section
+
 namespace DCAG.KrullDimension.FieldBaseChange
 
 open MvPolynomial
 
 section IsPushout
 
-/- A pushout square of commutative rings
-```
-R  →  S
-↓     ↓
-R' →  S'
-```
-that is, `S' = S ⊗[R] R'`. -/
 variable (R S R' S' : Type*) [CommRing R] [CommRing S] [CommRing R'] [CommRing S'] [Algebra R S]
   [Algebra R R'] [Algebra R S'] [Algebra S S'] [Algebra R' S'] [IsScalarTower R S S']
   [IsScalarTower R R' S'] [Algebra.IsPushout R S R' S']
@@ -79,10 +75,10 @@ private theorem ringKrullDim_eq_of_isPushout [Module.Flat R S] [FaithfulSMul R R
 
 end IsPushout
 
-/-- **Base change of a Noether normalization.** Let `K` be a field, flat over a commutative ring
-`k`, let `S` be a `k`-algebra and let `T = K ⊗_k S` be its base change. If finitely many elements
-`y : σ → S` normalize `S`, that is, the `k`-algebra map `k[X_i : i ∈ σ] → S`, `X_i ↦ y i`, is
-injective and makes `S` a finite module, then `T` has Krull dimension the number of variables. -/
+/-- Let `K` be a field, flat over a commutative ring `k`, let `S` be a `k`-algebra and let
+`T = K ⊗_k S` be its base change. If finitely many elements `y : σ → S` normalize `S`, that is, the
+`k`-algebra map `k[X_i : i ∈ σ] → S`, `X_i ↦ y i`, is injective and makes `S` a finite module, then
+`T` has Krull dimension the number of variables. -/
 private theorem ringKrullDim_eq_natCard_of_aeval_injective_finite {σ : Type*} [Finite σ]
     (k K S T : Type*) [CommRing k] [Field K] [CommRing S] [CommRing T] [Algebra k K] [Algebra k S]
     [Algebra k T] [Algebra K T] [Algebra S T] [IsScalarTower k K T] [IsScalarTower k S T]
@@ -127,10 +123,8 @@ private theorem ringKrullDim_eq_natCard_of_aeval_injective_finite {σ : Type*} [
 
 /-- **Stacks 00P3.** Let `k` be a field, let `S` be a `k`-algebra of finite type and let `K/k` be a
 field extension. Then `S` and its base change `T = K ⊗_k S` have the same Krull dimension. -/
-@[stacks 00P3 "The base change `K ⊗_k S` is an arbitrary pushout square of `k`-algebras
-`Algebra.IsPushout k K S T`; the source's literal form is `inferInstance` once
-`Algebra.TensorProduct.rightAlgebra` is a local instance."]
-public theorem _root_.Algebra.IsPushout.ringKrullDim_eq (k K S T : Type*) [Field k] [Field K]
+@[stacks 00P3]
+theorem _root_.Algebra.IsPushout.ringKrullDim_eq (k K S T : Type*) [Field k] [Field K]
     [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T]
     [Algebra S T] [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k K S T]
     [Algebra.FiniteType k S] :
@@ -155,12 +149,11 @@ open scoped TensorProduct
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra
 
-/-- Cancellation of a finite summand in `WithBot ℕ∞`. Neither `WithTop.add_right_cancel`, which
-cancels in `ℕ∞` itself, nor `WithBot.add_right_cancel`, which needs a cancellative summand,
-applies to `WithBot ℕ∞` on its own. -/
-public lemma add_right_cancel_coe {x y : WithBot ℕ∞} {c : ℕ∞} (hc : c ≠ ⊤)
+/-- A finite summand cancels in `WithBot ℕ∞`. -/
+lemma add_right_cancel_coe {x y : WithBot ℕ∞} {c : ℕ∞} (hc : c ≠ ⊤)
     (h : x + (c : WithBot ℕ∞) = y + (c : WithBot ℕ∞)) : x = y := by
-  cases x <;> cases y <;> simp_all [← WithBot.coe_add, WithBot.coe_inj]
+  lift c to ℕ using hc
+  exact ENat.WithBot.add_natCast_cancel.mp h
 
 /-- For a domain of finite type over a field, the dimension at a point is the Krull dimension:
 `Spec` is irreducible and all its maximal chains of primes have the same length. -/
@@ -173,7 +166,7 @@ private lemma topologicalKrullDimAt_eq_ringKrullDim (k : Type*) [Field k] (A : T
   rw [(PrimeSpectrum.topologicalKrullDimAt_eq_iSup_irreducibleComponents_and_eq_iInf_height k x).2]
   obtain ⟨m, hm, hle⟩ := x.asIdeal.exists_le_maximal x.isPrime.ne_top
   exact le_antisymm ((iInf₂_le m ⟨hm, hle⟩).trans (key m hm).le)
-    (le_iInf₂ fun n hn => (key n hn.1).ge)
+    (le_iInf₂ fun n hn ↦ (key n hn.1).ge)
 
 /-- A base change of a field extension is flat: if `k → K`, `k → A`, `A → B` is a pushout square
 of `k`-algebras with `k` a field, then `B` is a flat `A`-algebra. -/
@@ -199,9 +192,8 @@ private lemma comap_map_eq_map_comap_of_ker_eq_map {P PK S T : Type*} [CommRing 
   rw [← h, Ideal.comap_map_of_surjective ψ hψ, ← RingHom.ker_eq_comap_bot, hker, ← Ideal.map_sup,
     sup_eq_left.mpr (Ideal.comap_mono bot_le)]
 
-/-- Heights of images in a quotient are unchanged by a surjection: for `f : A ↠ B` and ideals
-`J`, `Q` of `B`, the image of `f⁻¹(Q)` in `A ⧸ f⁻¹(J)` has the same height as the image of `Q`
-in `B ⧸ J`, because `f` induces an isomorphism `A ⧸ f⁻¹(J) ≅ B ⧸ J`. -/
+/-- Let `A → B` be surjective, `I` an ideal of `B` with preimage `J`, and `𝔮` a prime of `B` with
+preimage `𝔭`. Then `𝔮/I` and `𝔭/J` have the same height. -/
 private lemma height_map_quotient_comap_eq {A B : Type*} [CommRing A] [CommRing B]
     (f : A →+* B) (hf : Function.Surjective f) (J Q : Ideal B) :
     ((Q.comap f).map (Ideal.Quotient.mk (J.comap f))).height
@@ -219,11 +211,7 @@ private lemma height_map_quotient_comap_eq {A B : Type*} [CommRing A] [CommRing 
       ← Ideal.map_map, Ideal.map_comap_of_surjective f hf]
   exact (RingEquiv.height_map e _).symm.trans (congrArg Ideal.height hmap)
 
-/-- Stacks 00P4 for a fixed pair of compatible presentations. Here `P → P_K` and `S → T` are two
-flat base changes along the field extension `k → K`, `φ : P ↠ S` and `ψ : P_K ↠ T` are
-compatible surjections whose kernels correspond, and `P` and `P_K` are domains of finite type
-over `k`, resp. `K`, of the same Krull dimension -- the situation of a presentation
-`S = k[x_1, …, x_n] ⧸ I` and its base change. -/
+/-- Stacks 00P4 for a presentation `S = k[x_1, …, x_n]/I` and its base change to `K`. -/
 private lemma topologicalKrullDimAt_comap_eq_of_presentation
     (k K S T P PK : Type*) [Field k] [Field K] [CommRing S] [CommRing T]
     [CommRing P] [CommRing PK]
@@ -287,12 +275,10 @@ field extension and let `T = K ⊗_k S` be the base change, presented as a pusho
 `xK ∈ Spec T` be a point, with prime `q_K`, and let `x = comap (algebraMap S T) xK ∈ Spec S` be
 the point of the prime `q = q_K ∩ S` that it lies over. Then `Spec S` has the same dimension at
 `x` as `Spec T` has at `xK`. -/
-@[stacks 00P4 "`dim_x X` is `topologicalKrullDimAt`, Definition 0055 (4), as in the
-siblings 00P1 and 00P2; the base change `K ⊗_k S` is an arbitrary pushout square of `k`-algebras
-`Algebra.IsPushout k K S T`, as in the sibling 00P3; and `q_K` lying over `q` is expressed by
-taking `x = PrimeSpectrum.comap (algebraMap S T) xK`."]
-public theorem _root_.Algebra.IsPushout.topologicalKrullDimAt_comap_eq (k K S T : Type*) [Field k]
-    [Field K] [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T]
+@[stacks 00P4]
+theorem _root_.Algebra.IsPushout.topologicalKrullDimAt_comap_eq (k K S T : Type*) [Field k]
+    [Field K]
+    [CommRing S] [CommRing T] [Algebra k K] [Algebra k S] [Algebra k T] [Algebra K T]
     [Algebra S T] [IsScalarTower k K T] [IsScalarTower k S T] [Algebra.IsPushout k K S T]
     [Algebra.FiniteType k S] (xK : PrimeSpectrum T) :
     topologicalKrullDimAt (PrimeSpectrum S)
@@ -319,12 +305,6 @@ public theorem _root_.Algebra.IsPushout.topologicalKrullDimAt_comap_eq (k K S T 
           (Algebra.TensorProduct.map (AlgHom.id K K) φ)).toRingHom
         = RingHom.ker (Algebra.TensorProduct.map (AlgHom.id k K) φ) := by
       exact RingHom.ker_comp_of_injective _ (Algebra.IsPushout.equiv k K S T).injective
-    rw [hk, Algebra.TensorProduct.lTensor_ker φ hφ]
-    rfl
+    exact hk.trans (Algebra.TensorProduct.lTensor_ker φ hφ)
 
 end DCAG.KrullDimension.LocalBaseChange
-
-namespace Algebra.IsPushout
-
-end Algebra.IsPushout
-

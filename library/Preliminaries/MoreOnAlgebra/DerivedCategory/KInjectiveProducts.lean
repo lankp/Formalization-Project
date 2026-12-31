@@ -2,93 +2,58 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/KInjectiveProducts.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, proofs, docstrings.
 -/
 module
 
-public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
-public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
 public import Preliminaries.CohomologyOnSites.HypercohomologyEdge.EdgeMorphismOnARingedSite
-import all Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
-
-open DCAG.Cohomology.HypercohomologyEdge.HomologyComparison
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DerivedCategory.ExactFunctorBoundedBelow
+public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
+public import Preliminaries.HomologicalAlgebra.Abelian.DeltaFunctor.Effaceable
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 
 /-!
-# Countable products in a derived category, from K-injective resolutions
+# Products in a derived category by K-injective resolutions
 
-Let `A` be an abelian category with countable products in which every cochain complex has a
-quasi-isomorphism to a K-injective complex. Then the derived category `D(A)` has countable
-products: a termwise product of K-injective complexes is K-injective and represents the product
-in `D(A)` ([Stacks, Tag 0BK6]), and every object of `D(A)` is isomorphic to the image of such a
-complex.
-
-This is the route to countable products in `D(A)` that does **not** assume the products of `A`
-to be exact. `DCAG.DerivedProducts.hasProductsOfShape_derivedCategory` of
-`library/Preliminaries/DerivedCategories/DerivedCategory/Products.lean` assumes
-`HasExactLimitsOfShape (Discrete ℕ) A` in addition to `HasProductsOfShape ℕ A`, which is
-Grothendieck's axiom AB4* for `A` and is the hypothesis of [Stacks, Tag 07KC]. AB4* holds in
-`ModuleCat R`, which is why every existing instance of
-`HasProductsOfShape ℕ (DerivedCategory (ModuleCat R))` in this repository goes through Tag 07KC.
-It is **not** available for sheaves of modules on a site: a countable product of
-epimorphisms of sheaves need not be an epimorphism, and `HasExactLimitsOfShape (Discrete ℕ)
-(SheafOfModules O)` does not synthesize. The K-injective route below needs no exactness, and
-delivers the instance for sheaves of modules.
+Let `A` be an abelian category with products indexed by a type `T` in which every complex has a
+quasi-isomorphism to a K-injective one. Then the derived category of `A` has products indexed by
+`T`. The products of `A` need not be exact. So the statement applies to sheaves of modules on a
+site.
 
 ## Main results
 
-Both in the namespace `DCAG.KInjectiveProducts`.
-
-* `hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective` — countable products in
-  `D(A)` from countable products in `A` and the existence of K-injective resolutions.
-* `hasProductsOfShape_derivedCategory_sheafOfModules` — the same for `A = SheafOfModules O`,
-  the K-injective resolutions being those of
-  `exists_quasiIso_isKInjective_sheafOfModules`.
+* `DCAG.KInjectiveProducts.hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective`: the
+  statement above.
+* `DCAG.KInjectiveProducts.hasProductsOfShape_derivedCategory_sheafOfModules`: the derived category
+  of sheaves of modules on a site has countable products.
 
 ## Implementation notes
 
-The model of the derived category is a free `[HasDerivedCategory.{w}]` binder, so the results
-apply at `HasDerivedCategory.standard` as well as at any other model. That matters because the
-intended consumer, the derived-completeness predicate
-`AlgebraicGeometry.RingedSite.IsDerivedComplete` of
-`library/SchemeTheory/AlgebraicAndFormalGeometry/DerivedCompletionRinged/Basic.lean`, is defined
-under a file-level `attribute [local instance] HasDerivedCategory.standard` and therefore asks
-for `HasProductsOfShape ℕ (DerivedCategory A)` at the standard model.
-
-That predicate carries the countable products as an *existential* over the class rather than
-assuming an instance, so without a result of this kind no object could be shown to satisfy it
-and the predicate would be vacuously false. Products, unlike coproducts, are available at the
-standard model, so no locally small model is needed here.
-
-The step from the Hom-bijection of [Stacks, Tag 0BK6] to a limit cone is the private
-`CochainComplex.isLimit_fan_Q_pi` of
-`library/Preliminaries/DerivedCategories/DerivedCategory/DerivedLimits.lean`, reached by `import
-all`
-rather than re-proved; it is stated for an arbitrary apex of `D(A)`, which is what the universal
-property needs, whereas `Stacks0BK6.product_repr_derived` is stated for an apex of the form
-`Q K`.
+`DCAG.DerivedProducts.hasProductsOfShape_derivedCategory` has the same conclusion for exact
+products. That the product of K-injective complexes is one in the derived category is a private
+lemma of `Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits`, which is used by
+`import all`.
 
 ## References
 
 * [Stacks Project, Tag 0BK6](https://stacks.math.columbia.edu/tag/0BK6)
-* [Stacks Project, Tag 07KC](https://stacks.math.columbia.edu/tag/07KC)
-* [Stacks Project, Tag 0999](https://stacks.math.columbia.edu/tag/0999)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open DCAG.Cohomology.HypercohomologyEdge.HomologyComparison
 
 universe w' w r v u
 
 namespace DCAG.KInjectiveProducts
 
-/-- **Countable products in a derived category from K-injective resolutions.** Let `A` be an
-abelian category with countable products in which every cochain complex has a
-quasi-isomorphism to a K-injective complex. Then `D(A)` has countable products; more generally,
-for any `T : Type`, products indexed by `T` in `A` give products indexed by `T` in `D(A)`.
-
-No exactness of the products of `A` is assumed; compare
-`DCAG.DerivedProducts.hasProductsOfShape_derivedCategory`, which does assume it. -/
+/-- Let `A` be an abelian category with products indexed by `T` in which every complex has a
+quasi-isomorphism to a K-injective one. Then the derived category of `A` has products indexed by
+`T`. -/
 theorem hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective
     {A : Type u} [Category.{v} A] [Abelian A] {T : Type} [HasProductsOfShape T A]
     [HasDerivedCategory.{w} A]
@@ -103,32 +68,17 @@ theorem hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective
     (asIso (DerivedCategory.Q.map (f n))).symm ≪≫
       DerivedCategory.Q.objObjPreimageIso (X.obj ⟨n⟩)
   have : HasProduct fun n : T ↦ DerivedCategory.Q.obj (I n) :=
-    HasLimit.mk ⟨_, CochainComplex.isLimit_fan_Q_pi I hI⟩
+    HasLimit.mk ⟨_, DCAG.Injectives.KInjectiveProduct.productDerivedIsLimit I hI⟩
   have e' : Discrete.functor (fun n : T ↦ DerivedCategory.Q.obj (I n)) ≅ X :=
     Discrete.natIso fun n ↦ e n.as
   exact hasLimit_of_iso e'
 
-/-- **Countable products in the derived category of sheaves of modules on a site.** For a sheaf
-of rings `O` on any site, the derived category of sheaves of `O`-modules in the ambient universe
-has countable products, at any model of the derived category.
-
-The exactness hypothesis of [Stacks, Tag 07KC] is unavailable here, so this goes through
-K-injective resolutions, which
-  `exists_quasiIso_isKInjective_sheafOfModules`
-supplies for a Grothendieck abelian category of sheaves of modules; that the category is
-Grothendieck abelian in the ambient universe is
-`DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck`. -/
+/-- The derived category of sheaves of modules on a site has countable products. -/
 theorem hasProductsOfShape_derivedCategory_sheafOfModules
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} (O : Sheaf J RingCat.{r})
     [HasDerivedCategory.{w'} (SheafOfModules.{max u v r w} O)] :
     HasProductsOfShape ℕ (DerivedCategory (SheafOfModules.{max u v r w} O)) := by
-  have := DCAG.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w} (J := J)
-  have :=
-    DCAG.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w} (J := J)
-  have := DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck.{u, v, r, w} O
   exact hasProductsOfShape_derivedCategory_of_exists_quasiIso_isKInjective
-    (exists_quasiIso_isKInjective_sheafOfModules O)
+    (exists_quasiIso_isKInjective_sheafOfModules.{u, v, r, max u v r w, max u v r w} O)
 
 end DCAG.KInjectiveProducts
-
-end

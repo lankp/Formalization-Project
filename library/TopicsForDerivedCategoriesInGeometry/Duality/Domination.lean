@@ -8,13 +8,15 @@ module
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.OpenImmersionSurjectiveOnPointsIso
 public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.FibreDegreeStratification
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.EtaleSplitQuasiFinitePart
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.EtaleSplitting
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.PointsMono
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ProperPermanence
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.SeparatedCriteria
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceCorrespondence
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PushoutsOfAlgebraicSpaces.FibreProductClosure
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.CohomologyAndBaseChangeVanishing
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.ExtensionZeroCoherent.BoundedCoherentTriangulated
 public import TopicsForDerivedCategoriesInGeometry.Duality.Independence
 public import TopicsForDerivedCategoriesInGeometry.Reflexivity.Basic
 
@@ -199,11 +201,11 @@ and `Y` quasi-compact and quasi-separated, `Lj₁^* ∘ p₁^× ≅ Lj₂^* ∘ 
 through a compactification dominating both (`exists_dominating_compactification`,
 `upperShriekIsoOfHom`). -/
 theorem nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
-    (c₁ c₂ : Compactification f) (hXN : IsNoetherian B S hS B.contains_terminal X.1)
+    (c₁ c₂ : Compactification f) (hXN : IsNoetherian B S hS X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : AlgebraicSpace.IsQuasiSeparatedSpace Y) :
     Nonempty (upperShriek c₁ hXN.1 hXN.2.1 ≅ upperShriek c₂ hXN.1 hXN.2.1) := by
   obtain ⟨c₃, ⟨φ₁⟩, ⟨φ₂⟩⟩ := exists_dominating_compactification c₁ c₂
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal X.2 hXN.2.1 hYqc f.hom)
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS X.2 hXN.2.1 hYqc f.hom)
   exact ⟨(upperShriekIsoOfHom φ₁ hXN hYqc hYqs).symm ≪≫ upperShriekIsoOfHom φ₂ hXN hYqc hYqs⟩
 
 end Compactifications

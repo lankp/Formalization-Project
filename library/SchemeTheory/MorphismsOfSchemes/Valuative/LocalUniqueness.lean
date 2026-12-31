@@ -2,25 +2,57 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Morphisms/Valuative/LocalUniqueness.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Ring.Star
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Std.Tactic.BVDecide.Normalize.Prop
 public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.Topology.Dimension.CounterexampleCodimension
 public import SchemeTheory.MorphismsOfSchemes.Valuative.GermInjective
 
 /-!
-# Local uniqueness of scheme morphisms
+# Morphisms with the same stalk map
 
-Two morphisms of schemes over a base which induce the same map on the local rings at a point
-agree on an open neighbourhood of that point, under any of four standard finiteness or
-reducedness hypotheses.
+* `AlgebraicGeometry.exists_open_eq_of_stalkMap_eq`: two morphisms over a base with the same map on
+  the local rings at a point agree on an open neighbourhood of the point, under a finiteness
+  hypothesis on the target or the source.
 
-## Main results
+## References
 
-* `AlgebraicGeometry.exists_open_eq_of_stalkMap_eq` gives an open neighbourhood on which the
-  two morphisms agree.
+* [Stacks Project, Tag 0BX6](https://stacks.math.columbia.edu/tag/0BX6)
 -/
 
 @[expose] public section
@@ -31,8 +63,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- Two algebra maps out of a finite-type algebra which agree after localizing at a prime
-already agree after localizing away from a single element outside that prime. -/
+/-- Two algebra maps from an algebra of finite type that agree after localization at a prime agree
+after localization at one element outside the prime. -/
 private lemma exists_away_eq_of_localization_eq
     {R B A L : Type u} [CommRing R] [CommRing B] [CommRing A] [CommRing L]
     [Algebra R B] [Algebra R A] [Algebra A L]
@@ -72,19 +104,42 @@ private lemma exists_away_eq_of_localization_eq
   exact (IsLocalization.eq_iff_exists (M := Submonoid.powers a)
     (R := A) (S := Localization.Away a)).2 ⟨⟨a, 1, by simp⟩, hmul⟩
 
-/-- The affine case of local uniqueness: two morphisms of affine schemes over an affine base
-which agree on the local ring at a point agree on a basic open neighbourhood. -/
-private lemma exists_open_eq_of_stalkMap_eq_of_affine
+/-- Two morphisms to an affine scheme agree on an open subscheme `V` if they give the same map from
+global sections to sections over `V`. -/
+private lemma ι_comp_eq_of_appTop_comp_map_eq {X Y : Scheme.{u}} [IsAffine Y] (f g : X ⟶ Y)
+    (V : X.Opens) (h : f.appTop ≫ X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op =
+      g.appTop ≫ X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op) : V.ι ≫ f = V.ι ≫ g := by
+  have hι : V.ι.appTop = X.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op ≫ V.topIso.inv := by
+    rw [Scheme.Opens.ι_appTop, Scheme.Opens.topIso_inv]
+    exact X.presheaf.map_comp _ _
+  apply ext_of_isAffine
+  rw [Scheme.Hom.comp_appTop, Scheme.Hom.comp_appTop, hι, ← Category.assoc, h, Category.assoc]
+
+/-- Two morphisms of affine schemes whose maps on global sections agree after inverting `a` agree on
+the open where `a` is invertible. -/
+private lemma basicOpen_ι_comp_eq_of_away_eq {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
+    (f g : X ⟶ Y) (a : Γ(X, ⊤))
+    (h : ∀ b, algebraMap Γ(X, ⊤) (Localization.Away a) (f.appTop.hom b) =
+      algebraMap Γ(X, ⊤) (Localization.Away a) (g.appTop.hom b)) :
+    (X.basicOpen a).ι ≫ f = (X.basicOpen a).ι ≫ g := by
+  let : Algebra Γ(X, ⊤) Γ(X, X.basicOpen a) :=
+    (X.presheaf.map (homOfLE (le_top : X.basicOpen a ≤ ⊤)).op).hom.toAlgebra
+  have : IsLocalization.Away a Γ(X, X.basicOpen a) :=
+    (isAffineOpen_top X).isLocalization_basicOpen a
+  let e : Localization.Away a ≃ₐ[Γ(X, ⊤)] Γ(X, X.basicOpen a) :=
+    IsLocalization.algEquiv (Submonoid.powers a) _ _
+  refine ι_comp_eq_of_appTop_comp_map_eq f g _ (CommRingCat.hom_ext (RingHom.ext fun b ↦ ?_))
+  exact (e.commutes _).symm.trans ((congrArg e (h b)).trans (e.commutes _))
+
+/-- Two morphisms of affine schemes over an affine base, with target of finite type, that give the
+same germs of functions at a point agree on an open neighbourhood of the point. -/
+private lemma exists_open_eq_of_germ_eq_of_affine
     {S X Y : Scheme.{u}} [IsAffine S] [IsAffine X] [IsAffine Y]
-    (pX : X ⟶ S) (pY : Y ⟶ S) (f g : X ⟶ Y)
-    (hf : f ≫ pY = pX) (hg : g ≫ pY = pX)
-    (x : X) (y : Y) (hfx : f x = y) (hgx : g x = y)
-    (hfg : f.stalkMap x =
-      Y.presheaf.stalkSpecializes
-        (Inseparable.of_eq (hfx.trans hgx.symm).symm).specializes ≫ g.stalkMap x)
+    {pX : X ⟶ S} {pY : Y ⟶ S} (f g : X ⟶ Y)
+    (hf : f ≫ pY = pX) (hg : g ≫ pY = pX) (x : X)
+    (hfg : f.appTop ≫ X.presheaf.germ ⊤ x trivial = g.appTop ≫ X.presheaf.germ ⊤ x trivial)
     [LocallyOfFiniteType pY] :
     ∃ U : X.Opens, x ∈ U ∧ U.ι ≫ f = U.ι ≫ g := by
-  classical
   let R := Γ(S, ⊤)
   let B := Γ(Y, ⊤)
   let A := Γ(X, ⊤)
@@ -100,90 +155,93 @@ private lemma exists_open_eq_of_stalkMap_eq_of_affine
   let ψ : B →ₐ[R] A :=
     { toRingHom := g.appTop.hom
       commutes' := RingHom.congr_fun (hcomp g hg) }
-  have hftRing : (pY.appTop.hom).FiniteType := by
+  have hftRing : pY.appTop.hom.FiniteType := by
     simpa [Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE] using
-      LocallyOfFiniteType.finiteType_appLE pY (isAffineOpen_top S) (isAffineOpen_top Y)
-        (by simp : (⊤ : Y.Opens) ≤ pY ⁻¹ᵁ (⊤ : S.Opens))
+      pY.finiteType_appLE (isAffineOpen_top S) (isAffineOpen_top Y) le_top
   have hft : Algebra.FiniteType R B := RingHom.finiteType_algebraMap.mp hftRing
-  let htopX := isAffineOpen_top X
-  let q := htopX.primeIdealOf ⟨x, by simp⟩
-  let p := q.asIdeal
-  have : p.IsPrime := q.isPrime
+  let p := ((isAffineOpen_top X).primeIdealOf (⟨x, trivial⟩ : (⊤ : X.Opens))).asIdeal
   let : Algebra A (X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk ⟨x, by simp⟩
+    X.presheaf.algebra_section_stalk (⟨x, trivial⟩ : (⊤ : X.Opens))
   have : IsLocalization p.primeCompl (X.presheaf.stalk x) :=
-    htopX.isLocalization_stalk ⟨x, by simp⟩
-  have hsec : Y.presheaf.germ ⊤ (f x) (by simp) ≫ f.stalkMap x =
-      Y.presheaf.germ ⊤ (f x) (by simp) ≫
-        (Y.presheaf.stalkSpecializes
-          (Inseparable.of_eq (hfx.trans hgx.symm).symm).specializes ≫ g.stalkMap x) := by
-    rw [hfg]
-  simp only [TopCat.Presheaf.germ_stalkSpecializes_assoc,
-    Scheme.Hom.germ_stalkMap] at hsec
-  have hmap : (algebraMap A (X.presheaf.stalk x)).comp φ.toRingHom =
-      (algebraMap A (X.presheaf.stalk x)).comp ψ.toRingHom := by
-    refine RingHom.ext fun b ↦ ?_
-    have hb := congrArg (fun k ↦ k b) hsec
-    simp only [CommRingCat.comp_apply] at hb
-    exact hb
-  obtain ⟨a, ha, hab⟩ := exists_away_eq_of_localization_eq hft p φ ψ hmap
-  let V : X.Opens := X.basicOpen a
-  have hxV : x ∈ V := by
-    apply (Scheme.mem_basicOpen_top X a x).2
-    apply (LocallyRingedSpace.notMem_prime_iff_unit_in_stalk
-      X.toLocallyRingedSpace a x).mp
-    change a ∉ (Spec.map (X.presheaf.germ ⊤ x (by simp))
-      (IsLocalRing.closedPoint _)).asIdeal
-    simpa [p, q, htopX, IsAffineOpen.primeIdealOf,
-      IsAffineOpen.primeIdealOf_eq_map_closedPoint] using ha
-  have hV : IsAffineOpen V := htopX.basicOpen a
-  have : IsLocalization.Away a Γ(X, V) := htopX.isLocalization_basicOpen a
-  let : Algebra A Γ(X, V) :=
-    (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-  let e : Localization.Away a ≃ₐ[A] Γ(X, V) :=
-    IsLocalization.algEquiv (Submonoid.powers a) (Localization.Away a) Γ(X, V)
-  let e' := e.symm.toRingEquiv.toRingHom
-  let ρ : A →+* Γ(X, V) := (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom
-  have hρ : e'.comp ρ = algebraMap A (Localization.Away a) := RingHom.ext e.symm.commutes
-  have hFG : ∀ k : X ⟶ Y, e'.comp (k.appLE ⊤ V (by simp)).hom =
-      (algebraMap A (Localization.Away a)).comp k.appTop.hom := fun k ↦ by
-    change e'.comp (ρ.comp k.appTop.hom) = _
-    rw [← RingHom.comp_assoc, hρ]
-  have hfgLE : f.appLE ⊤ V (by simp) = g.appLE ⊤ V (by simp) := by
-    ext b
-    exact e.symm.injective ((RingHom.congr_fun (hFG f) b).trans
-      ((RingHom.congr_fun hab b).trans (RingHom.congr_fun (hFG g) b).symm))
-  let f' := f.resLE ⊤ V (by simp)
-  let g' := g.resLE ⊤ V (by simp)
-  have hApp : ∀ k : X ⟶ Y, (k.resLE ⊤ V (by simp)).app ⊤ = (⊤ : Y.Opens).topIso.hom ≫
-      k.appLE ⊤ V (by simp) ≫ V.topIso.inv := fun k ↦
-    Scheme.Hom.resLE_app_top (f := k) (U := ⊤) (V := V) (e := by simp)
-  have hfgApp : f'.app ⊤ = g'.app ⊤ := by
-    rw [hApp f, hApp g, hfgLE]
-  have : IsAffine V.toScheme := hV
-  have : IsAffine (⊤ : Y.Opens).toScheme := isAffineOpen_top Y
-  have hfgRes : f' = g' := by
-    apply (cancel_mono ((⊤ : Y.Opens).toScheme.isoSpec.hom)).mp
-    rw [← Scheme.isoSpec_hom_naturality f', ← Scheme.isoSpec_hom_naturality g']
-    simp only [f', g', Scheme.isoSpec, asIso_hom, Scheme.Hom.app_eq_appLE]
-    simpa only [Category.assoc, Scheme.Hom.appLE_eq_app] using
-      congrArg (fun k ↦ (V.toScheme).toSpecΓ ≫ Spec.map k) hfgApp
-  refine ⟨V, hxV, ?_⟩
-  calc
-    V.ι ≫ f = f' ≫ (⊤ : Y.Opens).ι := (Scheme.Hom.resLE_comp_ι f (by simp)).symm
-    _ = g' ≫ (⊤ : Y.Opens).ι := by rw [hfgRes]
-    _ = V.ι ≫ g := Scheme.Hom.resLE_comp_ι g (by simp)
+    (isAffineOpen_top X).isLocalization_stalk ⟨x, trivial⟩
+  obtain ⟨a, ha, hab⟩ :=
+    exists_away_eq_of_localization_eq hft p φ ψ (congrArg CommRingCat.Hom.hom hfg)
+  refine ⟨X.basicOpen a, ?_, basicOpen_ι_comp_eq_of_away_eq f g a (RingHom.congr_fun hab)⟩
+  rw [← (isAffineOpen_top X).fromSpec_image_basicOpen]
+  exact ⟨_, ha, (isAffineOpen_top X).fromSpec_primeIdealOf ⟨x, trivial⟩⟩
 
-/-- Two morphisms over a scheme which agree on the local ring at a point agree on some open
-neighbourhood of that point, provided the target is locally of finite type over the base, or
-the source is integral, locally Noetherian, or reduced with finitely many irreducible
-components. -/
+/-- The germ at `x` of a pulled back section is determined by the stalk map at `x`. -/
+private lemma appLE_comp_germ_eq_of_stalkMap_eq {X Y : Scheme.{u}} (f g : X ⟶ Y) {x : X}
+    (h : g x = f x)
+    (hfg : f.stalkMap x =
+      Y.presheaf.stalkSpecializes (Inseparable.of_eq h).specializes ≫ g.stalkMap x)
+    {U : X.Opens} {V : Y.Opens} (hf : U ≤ f ⁻¹ᵁ V) (hg : U ≤ g ⁻¹ᵁ V) (hx : x ∈ U) :
+    f.appLE V U hf ≫ X.presheaf.germ U x hx = g.appLE V U hg ≫ X.presheaf.germ U x hx := by
+  simp only [Scheme.Hom.appLE, Category.assoc, TopCat.Presheaf.germ_res]
+  rw [← Scheme.Hom.germ_stalkMap f V x (hf hx), ← Scheme.Hom.germ_stalkMap g V x (hg hx), hfg]
+  exact Y.presheaf.germ_stalkSpecializes_assoc (hf hx) _ _
+
+/-- The germ at a point of `U` of a section pulled back along the restriction of `f` to opens `U`
+and `V`, in terms of `f`. -/
+private lemma resLE_appTop_comp_germ {X Y : Scheme.{u}} (f : X ⟶ Y) {U : X.Opens} {V : Y.Opens}
+    (e : U ≤ f ⁻¹ᵁ V) (x : U) :
+    (f.resLE V U e).appTop ≫ U.toScheme.presheaf.germ ⊤ x trivial =
+      V.topIso.hom ≫ (f.appLE V U e ≫ X.presheaf.germ U x.1 x.2) ≫ (U.stalkIso x).inv := by
+  have h : U.topIso.inv ≫ U.toScheme.presheaf.germ ⊤ x trivial =
+      X.presheaf.germ U x.1 x.2 ≫ (U.stalkIso x).inv := by
+    rw [← Scheme.Opens.germ_stalkIso_inv U ⊤ x trivial, Scheme.Opens.topIso_inv]
+    exact X.presheaf.germ_res_assoc _ _ _ _
+  rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top, Category.assoc, Category.assoc, h,
+    Category.assoc]
+
+/-- Two morphisms over `S` to a scheme locally of finite type over `S` with the same image of `x`
+and the same map on the local rings agree on an open neighbourhood of `x`. -/
+private lemma exists_open_eq_of_stalkMap_eq_of_locallyOfFiniteType
+    {S X Y : Scheme.{u}} {pX : X ⟶ S} {pY : Y ⟶ S} (f g : X ⟶ Y)
+    (hf : f ≫ pY = pX) (hg : g ≫ pY = pX) (x : X) (h : g x = f x)
+    (hfg : f.stalkMap x =
+      Y.presheaf.stalkSpecializes (Inseparable.of_eq h).specializes ≫ g.stalkMap x)
+    [LocallyOfFiniteType pY] :
+    ∃ U : X.Opens, x ∈ U ∧ U.ι ≫ f = U.ι ≫ g := by
+  obtain ⟨_, ⟨Us : S.Opens, hUs, rfl⟩, hsUs, -⟩ :=
+    S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (pY (f x))) isOpen_univ
+  obtain ⟨_, ⟨Uy : Y.Opens, hUy, rfl⟩, hyUy, (hUyS : Uy ≤ pY ⁻¹ᵁ Us)⟩ :=
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hsUs (pY ⁻¹ᵁ Us).2
+  obtain ⟨_, ⟨Ux : X.Opens, hUx, rfl⟩, hxUx, hUxO⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open (a := x)
+      (show x ∈ f ⁻¹ᵁ Uy ⊓ g ⁻¹ᵁ Uy from ⟨hyUy, show g x ∈ Uy from h ▸ hyUy⟩)
+      (f ⁻¹ᵁ Uy ⊓ g ⁻¹ᵁ Uy).2
+  have hUf : Ux ≤ f ⁻¹ᵁ Uy := hUxO.trans inf_le_left
+  have hUg : Ux ≤ g ⁻¹ᵁ Uy := hUxO.trans inf_le_right
+  have hres (k : X ⟶ Y) (hU : Ux ≤ k ⁻¹ᵁ Uy) :
+      k.resLE Uy Ux hU ≫ pY.resLE Us Uy hUyS =
+        (k ≫ pY).resLE Us Ux (hU.trans (k.preimage_mono hUyS)) :=
+    Scheme.Hom.resLE_comp_resLE _ _ _ _
+  have : IsAffine Us.toScheme := hUs
+  have : IsAffine Ux.toScheme := hUx
+  have : IsAffine Uy.toScheme := hUy
+  have : LocallyOfFiniteType (pY.resLE Us Uy hUyS) := inferInstance
+  obtain ⟨U', hxU', hU'⟩ := exists_open_eq_of_germ_eq_of_affine (f.resLE Uy Ux hUf)
+    (g.resLE Uy Ux hUg) (hres f hUf) ((hres g hUg).trans (by simp only [hf, hg])) ⟨x, hxUx⟩ (by
+      rw [resLE_appTop_comp_germ, resLE_appTop_comp_germ,
+        appLE_comp_germ_eq_of_stalkMap_eq f g h hfg hUf hUg hxUx])
+  have hcomp : (U'.ι ≫ Ux.ι) ≫ f = (U'.ι ≫ Ux.ι) ≫ g := by
+    simpa only [Category.assoc, Scheme.Hom.resLE_comp_ι] using congrArg (· ≫ Uy.ι) hU'
+  refine ⟨Ux.ι ''ᵁ U', ⟨⟨x, hxUx⟩, hxU', rfl⟩, ?_⟩
+  have hι : (Ux.ι.isoImage U').inv ≫ (U'.ι ≫ Ux.ι) = (Ux.ι ''ᵁ U').ι := by
+    rw [← Category.assoc, Scheme.Opens.isoImage_ι_inv_ι]
+    simp
+  simpa only [← hι, Category.assoc] using congrArg ((Ux.ι.isoImage U').inv ≫ ·) hcomp
+
+/-- **Stacks 0BX6.** Let `f` and `g` be morphisms over `S` from `X` to `Y` with the same image of
+`x` and the same map on the local rings. If `Y` is locally of finite type over `S`, or `X` is
+integral, locally Noetherian, or reduced with finitely many irreducible components, then `f` and `g`
+agree on an open neighbourhood of `x`. -/
 @[stacks 0BX6 "local_uniqueness", ega "I 6.5.1" "(i)"]
 theorem exists_open_eq_of_stalkMap_eq
     {S X Y : Scheme.{u}} (pX : X ⟶ S) (pY : Y ⟶ S) (f g : X ⟶ Y)
     (hf : f ≫ pY = pX) (hg : g ≫ pY = pX)
-    (s : S) (x : X) (y : Y) (hxs : pX x = s) (hys : pY y = s)
-    (hfx : f x = y) (hgx : g x = y)
+    (x : X) (y : Y) (hfx : f x = y) (hgx : g x = y)
     (hfg : f.stalkMap x =
       Y.presheaf.stalkSpecializes
         (Inseparable.of_eq (hfx.trans hgx.symm).symm).specializes ≫ g.stalkMap x)
@@ -191,114 +249,7 @@ theorem exists_open_eq_of_stalkMap_eq
       (IsReduced X ∧ (irreducibleComponents X).Finite)) :
     ∃ U : X.Opens, x ∈ U ∧ U.ι ≫ f = U.ι ≫ g := by
   rcases h with _ | _ | _ | ⟨_, hX⟩
-  · obtain ⟨_, ⟨Us : S.Opens, hUs, rfl⟩, hsUs, _⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ s) isOpen_univ
-    have hysUs : y ∈ pY ⁻¹ᵁ Us := by
-      change pY y ∈ Us
-      rwa [hys]
-    obtain ⟨_, ⟨Uy : Y.Opens, hUy, rfl⟩, hyUy, hUyS⟩ :=
-      Y.isBasis_affineOpens.exists_subset_of_mem_open hysUs (pY ⁻¹ᵁ Us).2
-    let O : X.Opens := (f ⁻¹ᵁ Uy ⊓ g ⁻¹ᵁ Uy) ⊓ pX ⁻¹ᵁ Us
-    have hxO : x ∈ O :=
-      ⟨⟨show f x ∈ Uy by rwa [hfx], show g x ∈ Uy by rwa [hgx]⟩, show pX x ∈ Us by rwa [hxs]⟩
-    obtain ⟨_, ⟨Ux : X.Opens, hUx, rfl⟩, hxUx, hUxO⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxO O.2
-    have hUf : Ux ≤ f ⁻¹ᵁ Uy := hUxO.trans (inf_le_left.trans inf_le_left)
-    have hUg : Ux ≤ g ⁻¹ᵁ Uy := hUxO.trans (inf_le_left.trans inf_le_right)
-    have hUpX : Ux ≤ pX ⁻¹ᵁ Us := hUxO.trans inf_le_right
-    let pX' := pX.resLE Us Ux hUpX
-    have hUyS' : Uy ≤ pY ⁻¹ᵁ Us := hUyS
-    let pY' := pY.resLE Us Uy hUyS'
-    let f' := f.resLE Uy Ux hUf
-    let g' := g.resLE Uy Ux hUg
-    have hpYι : pY' ≫ Us.ι = Uy.ι ≫ pY := Scheme.Hom.resLE_comp_ι pY hUyS'
-    have hfι : f' ≫ Uy.ι = Ux.ι ≫ f := Scheme.Hom.resLE_comp_ι f hUf
-    have hgι : g' ≫ Uy.ι = Ux.ι ≫ g := Scheme.Hom.resLE_comp_ι g hUg
-    have hres : ∀ (k : X ⟶ Y) (hU : Ux ≤ k ⁻¹ᵁ Uy), k ≫ pY = pX →
-        k.resLE Uy Ux hU ≫ pY' = pX' := fun k hU hk ↦ by
-      apply (cancel_mono Us.ι).mp
-      rw [Category.assoc, hpYι, ← Category.assoc, Scheme.Hom.resLE_comp_ι k hU,
-        Category.assoc, hk]
-      exact (Scheme.Hom.resLE_comp_ι pX hUpX).symm
-    have hf' : f' ≫ pY' = pX' := hres f hUf hf
-    have hg' : g' ≫ pY' = pX' := hres g hUg hg
-    let x' : Ux.toScheme := ⟨x, hxUx⟩
-    let y' : Uy.toScheme := ⟨y, hyUy⟩
-    have hresx : ∀ (k : X ⟶ Y) (hU : Ux ≤ k ⁻¹ᵁ Uy), k x = y → k.resLE Uy Ux hU x' = y' :=
-      fun k hU hk ↦ Subtype.ext (by simpa [x', y', Scheme.Hom.coe_resLE_apply] using hk)
-    have hfx' : f' x' = y' := hresx f hUf hfx
-    have hgx' : g' x' = y' := hresx g hUg hgx
-    have hfg' : f'.stalkMap x' =
-        Uy.toScheme.presheaf.stalkSpecializes
-          (Inseparable.of_eq (hfx'.trans hgx'.symm).symm).specializes ≫ g'.stalkMap x' := by
-      let hfIso := Scheme.Hom.resLEStalkMap f hUf x'
-      let hgIso := Scheme.Hom.resLEStalkMap g hUg x'
-      let αf := hfIso.hom.left
-      let αg := hgIso.hom.left
-      let β := hfIso.hom.right
-      let δ := Y.presheaf.stalkSpecializes
-        (Inseparable.of_eq (hfx.trans hgx.symm).symm).specializes
-      let δ' := Uy.toScheme.presheaf.stalkSpecializes
-        (Inseparable.of_eq (hfx'.trans hgx'.symm).symm).specializes
-      let hrel := (Inseparable.of_eq (hfx'.trans hgx'.symm).symm).specializes
-      let δMap := Y.presheaf.stalkSpecializes (Uy.ι.base.hom.map_specializes hrel)
-      have hfSq : αf ≫ f.stalkMap x = f'.stalkMap x' ≫ β := hfIso.hom.w
-      have hgSq : αg ≫ g.stalkMap x = g'.stalkMap x' ≫ β := hgIso.hom.w
-      have hspec : αf ≫ δ = δ' ≫ αg := by
-        have qf : Uy.ι (f' x') = f x := Scheme.Hom.coe_resLE_apply f hUf x'
-        have qg : Uy.ι (g' x') = g x := Scheme.Hom.coe_resLE_apply g hUg x'
-        let κf := Y.presheaf.stalkSpecializes (Inseparable.of_eq qf.symm).specializes
-        let κg := Y.presheaf.stalkSpecializes (Inseparable.of_eq qg.symm).specializes
-        have hα : ∀ (k : X ⟶ Y) (hU : Ux ≤ k ⁻¹ᵁ Uy) (q : Uy.ι (k.resLE Uy Ux hU x') = k x),
-            (Scheme.Hom.resLEStalkMap k hU x').hom.left = (Uy.stalkIso (k.resLE Uy Ux hU x')).hom ≫
-              Y.presheaf.stalkSpecializes (Inseparable.of_eq q.symm).specializes := by
-          intro k hU q
-          simp [Scheme.Hom.resLEStalkMap, TopCat.Presheaf.stalkCongr_hom]
-        have hαf : αf = (Uy.stalkIso (f' x')).hom ≫ κf := hα f hUf qf
-        have hαg : αg = (Uy.stalkIso (g' x')).hom ≫ κg := hα g hUg qg
-        have hcong : κf ≫ δ = δMap ≫ κg := by
-          rw [TopCat.Presheaf.stalkSpecializes_comp, TopCat.Presheaf.stalkSpecializes_comp]
-        have hnat' : δMap ≫ (Uy.stalkIso (g' x')).inv =
-            (Uy.stalkIso (f' x')).inv ≫ δ' := by
-          rw [Scheme.Opens.stalkIso_inv (U := Uy) (x := g' x'),
-            Scheme.Opens.stalkIso_inv (U := Uy) (x := f' x')]
-          exact Scheme.Hom.stalkSpecializes_stalkMap (f := Uy.ι) (g' x') (f' x') hrel
-        have hbase : (Uy.stalkIso (f' x')).hom ≫ δMap =
-            δ' ≫ (Uy.stalkIso (g' x')).hom :=
-          ((Iso.inv_comp_eq _).mp
-            ((Category.assoc _ _ _).symm.trans ((Iso.comp_inv_eq _).mp hnat').symm)).symm
-        rw [hαf, hαg]
-        exact (Category.assoc _ _ _).trans <| (congrArg _ hcong).trans <|
-          (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ κg) hbase).trans
-            (Category.assoc _ _ _)
-      apply (cancel_mono β).mp
-      calc
-        f'.stalkMap x' ≫ β = αf ≫ f.stalkMap x := hfSq.symm
-        _ = αf ≫ δ ≫ g.stalkMap x := by
-          simpa [Category.assoc] using congrArg (fun k ↦ αf ≫ k) hfg
-        _ = δ' ≫ αg ≫ g.stalkMap x := by
-          simpa [Category.assoc] using congrArg (fun k ↦ k ≫ g.stalkMap x) hspec
-        _ = δ' ≫ g'.stalkMap x' ≫ β := by rw [hgSq]
-    have : IsAffine Us.toScheme := hUs
-    have : IsAffine Ux.toScheme := hUx
-    have : IsAffine Uy.toScheme := hUy
-    have : LocallyOfFiniteType pY' := by
-      dsimp [pY']
-      infer_instance
-    obtain ⟨U', hxU', hU'⟩ := exists_open_eq_of_stalkMap_eq_of_affine
-      pX' pY' f' g' hf' hg' x' y' hfx' hgx' hfg'
-    let U : X.Opens := Ux.ι ''ᵁ U'
-    have hxU : x ∈ U := ⟨x', hxU', rfl⟩
-    have hcomp : (U'.ι ≫ Ux.ι) ≫ f = (U'.ι ≫ Ux.ι) ≫ g := by
-      simpa only [Category.assoc, ← hfι, ← hgι] using
-        congrArg (fun k ↦ k ≫ Uy.ι) hU'
-    have hU : U.ι ≫ f = U.ι ≫ g := by
-      have hι' : (Ux.ι.isoImage U').inv ≫ (U'.ι ≫ Ux.ι) = U.ι := by
-        rw [← Category.assoc, Scheme.Opens.isoImage_ι_inv_ι]
-        simp [U]
-      simpa only [← hι', Category.assoc] using
-        congrArg (fun k ↦ (Ux.ι.isoImage U').inv ≫ k) hcomp
-    exact ⟨U, hxU, hU⟩
+  · exact exists_open_eq_of_stalkMap_eq_of_locallyOfFiniteType f g hf hg x (hgx.trans hfx.symm) hfg
   · exact spread_out_unique_of_isGermInjective f g (hfx.trans hgx.symm) hfg
   · exact spread_out_unique_of_isGermInjective f g (hfx.trans hgx.symm) hfg
   · have := X.isGermInjective_of_isReduced_of_finite_irreducibleComponents hX

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.BaseChange
+import SchemeTheory.Descent.LocalProperties.Regular
 public import DerivedCategoriesInGeometry.Scheme.CanonicalDivisors.Discrepancy.Defs
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 public import Mathlib.RingTheory.RegularLocalRing.Defs

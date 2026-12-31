@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Groupoids/CohenMacaulayQuotientUnchanged.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -93,7 +94,6 @@ an fppf covering -- and `U`, `U'` and the arrow scheme lie in the big fppf site,
 `U'/R' ⟶ U/R` of quotient sheaves induced by any realization of the restriction is an
 isomorphism. -/
 theorem isIso_restrictionQuotientMap_of_flat_reachMap
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
     {G : GroupoidScheme S} {U' : Over S} (g : U' ⟶ G.objects)
     (hU : B.Contains G.objects.left) (hU' : B.Contains U'.left)
     (hR : B.Contains G.arrows.left)
@@ -132,7 +132,7 @@ theorem isIso_restrictionQuotientMap_of_flat_reachMap
 finitely presented equivalence-relation groupoid to the Cohen-Macaulay open of
 [Stacks Project, Tag 0460] does not change the quotient sheaf. -/
 theorem isIso_restrictionQuotientMap_cohenMacaulayOpen
-    [HasSheafify (BigFppfOver.topology B S hS) (Type u)] (G : GroupoidScheme S)
+    (G : GroupoidScheme S)
     [Flat G.source.left] [Flat G.target.left]
     [LocallyOfFinitePresentation G.source.left] [LocallyOfFinitePresentation G.target.left]
     (hU : B.Contains G.objects.left) (hR : B.Contains G.arrows.left) :

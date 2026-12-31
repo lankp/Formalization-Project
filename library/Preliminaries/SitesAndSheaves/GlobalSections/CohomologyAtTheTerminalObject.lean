@@ -2,66 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/GlobalSections/CohomologyAtTheTerminalObject.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.Grp.Ulift
-public import Mathlib.CategoryTheory.Sites.ConstantSheaf
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import Mathlib.CategoryTheory.Sites.Spaces
-public import Mathlib.GroupTheory.FreeAbelianGroup
 
 /-!
 # Sheaf cohomology over a terminal object is global sheaf cohomology
 
-Mathlib carries two models of the sheaf cohomology of an abelian sheaf `F` on a site `(C, J)`.
-`CategoryTheory.Sheaf.H F n` is the `Ext`-group out of the constant abelian sheaf with value
-`ULift ℤ`, and `CategoryTheory.Sheaf.H' F n U` is the `Ext`-group out of the sheafification of
-the free abelian presheaf on `yoneda.obj U`, the value at `U` of the cohomology presheaf. The
-two are the same thing when `U` is a terminal object of `C`, and this file proves it; the
-statement is a `TODO` of `Mathlib.CategoryTheory.Sites.SheafCohomology.Basic`.
-
-The argument is that the two corepresenting sheaves agree. For `U` terminal the presheaf
-`yoneda.obj U` is terminal in presheaves of types — every `V ⟶ U` is the unique such map — hence
-constant with value `PUnit`; the free abelian group on `PUnit` is `ℤ`; and sheafification of a
-constant presheaf is the constant sheaf by the very definition of
-`CategoryTheory.constantSheaf`. Transporting `Ext` along the resulting isomorphism of sheaves is
-then functoriality of `CategoryTheory.Abelian.extFunctor` in its first variable.
+For an abelian sheaf `F` on a site, `CategoryTheory.Sheaf.H F n` is the `Ext` group from the
+constant sheaf `ℤ`, and `CategoryTheory.Sheaf.H' F n U` is the `Ext` group from the free abelian
+sheaf on `U`. If `U` is a terminal object, then the two sheaves are isomorphic, hence so are the
+cohomology groups.
 
 ## Main definitions
 
-* `DCAG.Cohomology.TerminalCohomology.freeOfTerminalIsoConstantSheaf`: the free abelian sheaf
-  on `yoneda.obj U` for terminal `U` is the constant sheaf with value `ULift ℤ`. This is the
-  whole content; everything after it is transport.
-* `DCAG.Cohomology.TerminalCohomology.h'IsoH` and `h'AddEquivH`: **the comparison**
-  `H^n(U, F) ≅ H^n(F)` for terminal `U`, as an isomorphism of `AddCommGrpCat` and as an
-  additive equivalence of the underlying groups.
+* `DCAG.Cohomology.TerminalCohomology.freeOfTerminalIsoConstantSheaf`: the isomorphism of the two
+  sheaves.
+* `DCAG.Cohomology.TerminalCohomology.h'IsoH` and
+  `DCAG.Cohomology.TerminalCohomology.h'AddEquivH`: the isomorphism `H^n(U, F) ≅ H^n(F)`.
 
 ## Main results
 
-* `DCAG.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'`: the vanishing of
-  the one is the vanishing of the other. This is the form in which the comparison is consumed by
-  a vanishing theorem stated over quasi-compact opens, such as Stacks 0A3G, whose conclusion is
-  about `Sheaf.H'` while its consumers ask for `Sheaf.H`.
-* `DCAG.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top`: the same for
-  the site of opens of a topological space, whose terminal object is `⊤`
-  (`DCAG.Cohomology.TerminalCohomology.topIsTerminal`).
-
-## Implementation notes
-
-No `@[stacks]` attribute is placed: this is a comparison of two of Mathlib's definitions and not
-a statement of the Stacks project.
-
-The isomorphism of presheaves of types is proved by `NatIso.ofComponents` with naturality
-`rfl`: the target is constant with value `PUnit`, so both sides of every naturality square are
-maps into a subsingleton. The free-abelian-group step is Mathlib's
-`FreeAbelianGroup.uniqueEquiv` composed with `AddEquiv.ulift.symm`, since the coefficient group
-of `Sheaf.H` is `ULift ℤ` and not `ℤ`.
-
-`Sheaf.H` is stated for coefficients in `AddCommGrpCat.{w}` and `Sheaf.H'` for coefficients in
-`AddCommGrpCat.{v}` with `v` the universe of the homs of `C`; the comparison therefore exists
-only at `w = v`, which is how both are instantiated throughout this repository.
+* `DCAG.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'`: `H^n(F) = 0` if and
+  only if `H^n(U, F) = 0`.
+* `DCAG.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top`: the same for the
+  open sets of a topological space.
 -/
 
 @[expose] public noncomputable section
@@ -74,26 +43,20 @@ namespace DCAG.Cohomology.TerminalCohomology
 
 variable {C : Type u} [Category.{v} C]
 
-/-! ### The two corepresenting sheaves agree -/
-
-/-- For a terminal object `U` the presheaf of types `yoneda.obj U` is constant with value
-`PUnit`: there is exactly one morphism `V ⟶ U` for every `V`. Naturality is `rfl`, both sides of
-every square being maps into a subsingleton. -/
+/-- The presheaf represented by a terminal object is the constant presheaf at a singleton. -/
 def yonedaObjIsoConstPUnit (U : C) (hU : IsTerminal U) :
     yoneda.obj U ≅ (Functor.const Cᵒᵖ).obj (PUnit.{v + 1}) :=
   NatIso.ofComponents
-    (fun V => Equiv.toIso
-      (@Equiv.equivPUnit _ ⟨⟨hU.from V.unop⟩, fun _ => hU.hom_ext _ _⟩))
-    (fun _ => rfl)
+    (fun V ↦ Equiv.toIso
+      (@Equiv.equivPUnit _ ⟨⟨hU.from V.unop⟩, fun _ ↦ hU.hom_ext _ _⟩))
+    (fun _ ↦ rfl)
 
-/-- The free abelian group on `PUnit` is `ULift ℤ`, the coefficient group of
-`CategoryTheory.Sheaf.H`. -/
+/-- The free abelian group on a singleton is `ℤ`. -/
 def freeObjPUnitIsoULiftInt :
     AddCommGrpCat.free.obj (PUnit.{v + 1}) ≅ AddCommGrpCat.of (ULift.{v} ℤ) :=
   ((FreeAbelianGroup.uniqueEquiv PUnit.{v + 1}).trans AddEquiv.ulift.symm).toAddCommGrpIso
 
-/-- For a terminal object `U` the free abelian presheaf on `yoneda.obj U` is the constant
-presheaf with value `ULift ℤ`. -/
+/-- The free abelian presheaf on a terminal object is the constant presheaf `ℤ`. -/
 def freeYonedaIsoConstULiftInt (U : C) (hU : IsTerminal U) :
     yoneda.obj U ⋙ AddCommGrpCat.free ≅
       (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{v} ℤ)) :=
@@ -102,74 +65,46 @@ def freeYonedaIsoConstULiftInt (U : C) (hU : IsTerminal U) :
 
 variable (J : GrothendieckTopology C) [HasSheafify J AddCommGrpCat.{v}]
 
-/-- **The comparison of corepresenting sheaves.** For a terminal object `U` the sheaf
-corepresenting `CategoryTheory.Sheaf.H' · n U` — the sheafification of the free abelian presheaf
-on `yoneda.obj U` — is the constant sheaf with value `ULift ℤ`, which corepresents
-`CategoryTheory.Sheaf.H · n`.
-
-This is the whole content of the comparison. `CategoryTheory.constantSheaf` is by definition the
-constant presheaf followed by sheafification, so the right-hand side needs no rewriting. -/
+/-- The free abelian sheaf on a terminal object is the constant sheaf `ℤ`. -/
 def freeOfTerminalIsoConstantSheaf (U : C) (hU : IsTerminal U) :
     (presheafToSheaf J AddCommGrpCat.{v}).obj (yoneda.obj U ⋙ AddCommGrpCat.free) ≅
       (constantSheaf J AddCommGrpCat.{v}).obj (AddCommGrpCat.of (ULift.{v} ℤ)) :=
   (presheafToSheaf J AddCommGrpCat.{v}).mapIso (freeYonedaIsoConstULiftInt U hU)
 
-/-! ### The comparison on cohomology -/
-
 variable [HasExt.{w'} (Sheaf J AddCommGrpCat.{v})]
 
-/-- **Sheaf cohomology over a terminal object is global sheaf cohomology.** For an abelian sheaf
-`F` on a site `(C, J)`, a degree `n` and a terminal object `U` of `C`,
-`H^n(U, F) ≅ H^n(F)`.
-
-Both groups are `Ext`-groups out of the two sheaves compared by
-`freeOfTerminalIsoConstantSheaf`, and both identifications are definitional, so this is that
-isomorphism transported along `CategoryTheory.Abelian.extFunctor` in its first variable. -/
+/-- For an abelian sheaf `F` and a terminal object `U` one has `H^n(U, F) ≅ H^n(F)`. -/
 def h'IsoH (F : Sheaf J AddCommGrpCat.{v}) (n : ℕ) (U : C) (hU : IsTerminal U) :
     Sheaf.H' F n U ≅ AddCommGrpCat.of (Sheaf.H.{w'} F n) :=
   ((extFunctor n).mapIso (freeOfTerminalIsoConstantSheaf J U hU).symm.op).app F
 
-/-- The comparison `H^n(U, F) ≅ H^n(F)` of `h'IsoH`, read as an additive equivalence of the
-underlying groups. -/
+/-- The isomorphism `h'IsoH` as an additive equivalence. -/
 def h'AddEquivH (F : Sheaf J AddCommGrpCat.{v}) (n : ℕ) (U : C) (hU : IsTerminal U) :
     Sheaf.H' F n U ≃+ Sheaf.H.{w'} F n :=
   (h'IsoH J F n U hU).addCommGroupIsoToAddEquiv
 
-/-- **Vanishing over a terminal object is global vanishing.** A vanishing theorem whose
-conclusion is about `CategoryTheory.Sheaf.H'` over quasi-compact opens, such as clause (1) of
-Stacks 0A3G, is therefore a vanishing theorem about `CategoryTheory.Sheaf.H` once it is applied
-at a terminal object. -/
+/-- For a terminal object `U` one has `H^n(F) = 0` if and only if `H^n(U, F) = 0`. -/
 theorem subsingleton_H_iff_subsingleton_H' (F : Sheaf J AddCommGrpCat.{v}) (n : ℕ) (U : C)
     (hU : IsTerminal U) :
     Subsingleton (Sheaf.H.{w'} F n) ↔ Subsingleton (Sheaf.H' F n U) :=
-  ⟨fun _ => (h'AddEquivH J F n U hU).toEquiv.subsingleton,
-   fun _ => (h'AddEquivH J F n U hU).toEquiv.symm.subsingleton⟩
-
-/-! ### The site of opens of a topological space -/
+  ⟨fun _ ↦ (h'AddEquivH J F n U hU).toEquiv.subsingleton,
+   fun _ ↦ (h'AddEquivH J F n U hU).toEquiv.symm.subsingleton⟩
 
 section Opens
 
 variable {X : Type u} [TopologicalSpace X]
 
-/-- The whole space is a terminal open: every open is contained in it, and the opens form a
-poset, so the inclusion is the only morphism. This is data, not a proposition: `IsTerminal` is
-an `IsLimit`. -/
-def topIsTerminal : IsTerminal (⊤ : Opens X) :=
-  IsTerminal.ofUniqueHom (fun _ => homOfLE le_top) (fun _ _ => Subsingleton.elim _ _)
-
 variable [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
   [HasExt.{w'} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})]
 
-/-- **Vanishing of the cohomology presheaf at `⊤` is vanishing of global cohomology**, for an
-abelian sheaf on a topological space. -/
+/-- For an abelian sheaf `F` on a topological space `X` one has `H^n(F) = 0` if and only if the
+cohomology presheaf vanishes at `X`. -/
 theorem subsingleton_H_iff_subsingleton_H'_top
     (F : Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
     Subsingleton (Sheaf.H.{w'} F n) ↔
       Subsingleton ((F.cohomologyPresheaf n).obj (op (⊤ : Opens X))) :=
-  subsingleton_H_iff_subsingleton_H' (Opens.grothendieckTopology X) F n ⊤ topIsTerminal
+  subsingleton_H_iff_subsingleton_H' (Opens.grothendieckTopology X) F n ⊤ isTerminalTop
 
 end Opens
 
 end DCAG.Cohomology.TerminalCohomology
-
-end

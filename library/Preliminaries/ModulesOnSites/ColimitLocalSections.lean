@@ -2,33 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/ColimitLocalSections.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
-public import Mathlib.CategoryTheory.Filtered.Basic
-public import Preliminaries.ModulesOnSites.Sheaf.ULiftUnit
 
 /-!
-# Sections of a colimit of sheaves of modules are locally sections of a member
+# Local sections of a filtered colimit of sheaves of modules
 
-Let `M` be the colimit of a filtered diagram `D` of sheaves of modules on a site, with colimit
-cocone `φ`.  Every section of `M` is *locally* the image of a section of some member `D k`: the
-sieve of arrows along which it is in the image of one of the `φ k` covers. A section of `M`
-which is locally in the image of a *monomorphism* `ι : N ⟶ M` is in its image.
+Let `M` be the colimit of a filtered diagram `D` of sheaves of modules on a site. Every section of
+`M` is locally the image of a section of some `D k`.
 
 ## Main definitions
 
-* `SheafOfModules.jointImageSieve`: the sieve of arrows along which a section of `M` is the image
-  of a section of some member of `D`.
-* `SheafOfModules.jointImageSubmodule`: the sections of `M` whose joint image sieve covers, as a
-  submodule.
+* `SheafOfModules.jointImageSieve`: the morphisms along which a section comes from some `D k`.
+* `SheafOfModules.jointImageSubmodule`: the submodule of the sections that locally come from some `D
+  k`.
 
 ## Main results
 
-* `SheafOfModules.mem_jointImageSieve_of_isColimit`: the joint image sieve of a section of a
-  filtered colimit covers.
+* `SheafOfModules.mem_jointImageSieve_of_isColimit`: for a filtered colimit, the sieve of every
+  section is a covering.
 -/
 
 @[expose] public section
@@ -46,74 +42,69 @@ section JointImage
 variable {K : Type w} [Category.{v} K] {D : K ⥤ SheafOfModules.{u} R} {M : SheafOfModules.{u} R}
   (φ : D ⟶ (Functor.const K).obj M)
 
-/-- The sieve of arrows `g : V ⟶ X` along which a section `x` of `M` over `X` is the image of a
-section of some member of `D`. -/
+/-- The sieve of the morphisms `g : V ⟶ X` along which the restriction of a section `x` of `M` over
+`X` is the image of a section of some `D k`. -/
 def jointImageSieve {X : C} (x : M.val.obj (op X)) : Sieve X where
   arrows V g := ∃ (k : K) (y : (D.obj k).val.obj (op V)),
     (φ.app k).val.app (op V) y = M.val.map g.op x
   downward_closed := by
     rintro V W g ⟨k, y, hy⟩ h
-    refine ⟨k, (D.obj k).val.map h.op y, ?_⟩
-    rw [PresheafOfModules.naturality_apply, hy, op_comp, PresheafOfModules.map_comp_apply]
-    rfl
+    exact ⟨k, (D.obj k).val.map h.op y,
+      (PresheafOfModules.naturality_apply (φ.app k).val h.op y).trans
+        ((congrArg (M.val.map h.op) hy).trans (M.val.map_comp_apply g.op h.op x).symm)⟩
+
+/-- The image of a section of `D k` is that of its image in `D l`, for a morphism `k ⟶ l`. -/
+private lemma jointImage_app_map {k l : K} (a : k ⟶ l) (X : Cᵒᵖ) (y : (D.obj k).val.obj X) :
+    (φ.app l).val.app X ((D.map a).val.app X y) = (φ.app k).val.app X y := by
+  have h : D.map a ≫ φ.app l = φ.app k := (φ.naturality a).trans (Category.comp_id _)
+  exact congrArg (fun g : D.obj k ⟶ M ↦ g.val.app X y) h
+
+/-- The sieve of a restricted section is the pullback of the sieve. -/
+private lemma pullback_jointImageSieve {X V : C} (g : V ⟶ X) (x : M.val.obj (op X)) :
+    (jointImageSieve φ x).pullback g = jointImageSieve φ (M.val.restrictₛₗ g.op x) := by
+  ext W h
+  change (∃ k y, _ = M.val.map (h ≫ g).op x) ↔ (∃ k y, _ = M.val.map h.op (M.val.map g.op x))
+  rw [op_comp, PresheafOfModules.map_comp_apply]
+  exact Iff.rfl
 
 variable [IsFiltered K]
 
-/-- The sections of `M` which are locally images of sections of members of `D`, as a submodule. -/
+/-- Two sections that are locally images of sections of members have a sum that is. -/
+private lemma jointImageSieve_add_mem {X : C} {x x' : M.val.obj (op X)}
+    (hx : jointImageSieve φ x ∈ J X) (hx' : jointImageSieve φ x' ∈ J X) :
+    jointImageSieve φ (x + x') ∈ J X := by
+  refine J.superset_covering ?_ (J.intersection_covering hx hx')
+  rintro V g ⟨⟨k, y, hy⟩, ⟨k', y', hy'⟩⟩
+  refine ⟨IsFiltered.max k k', (D.map (IsFiltered.leftToMax k k')).val.app _ y +
+    (D.map (IsFiltered.rightToMax k k')).val.app _ y', ?_⟩
+  rw [map_add, jointImage_app_map, jointImage_app_map, hy, hy']
+  exact (map_add (M.val.map g.op).hom x x').symm
+
+/-- The submodule of the sections of `M` that are locally images of sections of some `D k`. -/
 def jointImageSubmodule : M.Submodule where
   obj X :=
     { carrier := {x | jointImageSieve φ x ∈ J X.unop}
-      add_mem' := by
-        intro x x' hx hx'
-        refine J.superset_covering ?_ (J.intersection_covering hx hx')
-        rintro V g ⟨⟨k, y, hy⟩, ⟨k', y', hy'⟩⟩
-        let m := IsFiltered.max k k'
-        refine ⟨m, (D.map (IsFiltered.leftToMax k k')).val.app _ y +
-          (D.map (IsFiltered.rightToMax k k')).val.app _ y', ?_⟩
-        rw [map_add, map_add]
-        have e1 : (φ.app m).val.app (op V) ((D.map (IsFiltered.leftToMax k k')).val.app _ y) =
-            (φ.app k).val.app (op V) y := by
-          rw [← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app,
-            ← SheafOfModules.comp_val, φ.naturality]
-          rfl
-        have e2 : (φ.app m).val.app (op V) ((D.map (IsFiltered.rightToMax k k')).val.app _ y') =
-            (φ.app k').val.app (op V) y' := by
-          rw [← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app,
-            ← SheafOfModules.comp_val, φ.naturality]
-          rfl
-        rw [e1, e2, hy, hy']
-        rfl
+      add_mem' := by exact jointImageSieve_add_mem φ
       zero_mem' := by
         refine J.superset_covering (fun V g _ => ?_) (J.top_mem _)
         obtain ⟨k⟩ : Nonempty K := IsFiltered.nonempty
-        exact ⟨k, 0, by rw [map_zero, map_zero]; rfl⟩
+        exact ⟨k, 0, (map_zero _).trans (map_zero (M.val.map g.op).hom).symm⟩
       smul_mem' := by
         intro r x hx
         refine J.superset_covering ?_ hx
         rintro V g ⟨k, y, hy⟩
         refine ⟨k, R.obj.map g.op r • y, ?_⟩
-        rw [map_smul, hy, PresheafOfModules.map_smul]
-        rfl }
+        rw [map_smul, hy]
+        exact (PresheafOfModules.map_smul _ _ _ _).symm }
   map {X Y} f x hx := by
     change jointImageSieve φ (M.val.restrictₛₗ f x) ∈ J Y.unop
-    have : jointImageSieve φ (M.val.restrictₛₗ f x) = (jointImageSieve φ x).pullback f.unop := by
-      ext V g
-      change (∃ k y, _ = M.val.map g.op (M.val.map f x)) ↔ (∃ k y, _ = M.val.map (g ≫ f.unop).op x)
-      rw [op_comp, Quiver.Hom.op_unop, PresheafOfModules.map_comp_apply]
-      exact Iff.rfl
-    rw [this]
-    exact J.pullback_stable f.unop hx
+    exact pullback_jointImageSieve φ f.unop x ▸ J.pullback_stable f.unop hx
   isSheaf {X} x hx := by
     refine J.transitive hx _ fun V g hg => ?_
-    change jointImageSieve φ (M.val.restrictₛₗ g.op x) ∈ J V at hg
-    have : jointImageSieve φ (M.val.restrictₛₗ g.op x) = (jointImageSieve φ x).pullback g := by
-      ext W h
-      change (∃ k y, _ = M.val.map h.op (M.val.map g.op x)) ↔ (∃ k y, _ = M.val.map (h ≫ g).op x)
-      rw [op_comp, PresheafOfModules.map_comp_apply]
-      exact Iff.rfl
-    rwa [← this]
+    rw [pullback_jointImageSieve]
+    exact hg
 
-/-- The factorization of `φ k` through the joint image submodule. -/
+/-- The factorization of `φ k` through `jointImageSubmodule φ`. -/
 noncomputable def toJointImage (k : K) : D.obj k ⟶ (jointImageSubmodule φ).toSheafOfModules :=
   ⟨{ app := fun U => ModuleCat.ofHom (LinearMap.codRestrict _ ((φ.app k).val.app U).hom
         (fun z => J.superset_covering (fun V g _ =>
@@ -123,7 +114,8 @@ noncomputable def toJointImage (k : K) : D.obj k ⟶ (jointImageSubmodule φ).to
        ext z
        exact Subtype.ext (PresheafOfModules.naturality_apply (φ.app k).val f z) }⟩
 
-/-- The joint image sieve of a section of a filtered colimit of sheaves of modules covers. -/
+/-- A section of a filtered colimit of sheaves of modules is locally the image of a section of a
+member. -/
 theorem mem_jointImageSieve_of_isColimit (hc : IsColimit (Cocone.mk M φ)) {X : C}
     (x : M.val.obj (op X)) : jointImageSieve φ x ∈ J X := by
   let N := jointImageSubmodule φ
@@ -139,10 +131,9 @@ theorem mem_jointImageSieve_of_isColimit (hc : IsColimit (Cocone.mk M φ)) {X : 
             rw [← ConcreteCategory.comp_apply, ← PresheafOfModules.comp_app,
               ← SheafOfModules.comp_val, φ.naturality]
             rfl } }
-  have h : hc.desc c ≫ N.ι = 𝟙 M := by
-    refine hc.hom_ext fun k => ?_
-    rw [← Category.assoc, hc.fac, Category.comp_id]
-    rfl
+  have h : hc.desc c ≫ N.ι = 𝟙 M :=
+    hc.hom_ext fun k => (Category.assoc _ _ _).symm.trans
+      ((congrArg (· ≫ N.ι) (hc.fac c k)).trans (Category.comp_id _).symm)
   have hx : x = (N.ι.val.app (op X)) ((hc.desc c).val.app (op X) x) :=
     (congrArg (fun ψ : M ⟶ M => ψ.val.app (op X) x) h).symm
   rw [hx]

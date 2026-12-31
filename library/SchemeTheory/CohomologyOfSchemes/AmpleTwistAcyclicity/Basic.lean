@@ -2,114 +2,53 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/AmpleTwistAcyclicity/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.CohomologyOfSchemes.ProjectiveTwistAcyclicity.Basic
-public import SchemeTheory.CohomologyOfSchemes.RelativeSerreVanishing.Basic
-public import SchemeTheory.CohomologyOfSchemes.ClosedImmersionEuler.Basic
-public import SchemeTheory.CohomologyOfSchemes.ClosedPushforward.Coherent
 public import SchemeTheory.CohomologyOfSchemes.AffineHigherDirectImage.Natural
-public import SchemeTheory.PropertiesOfSchemes.InvertiblePullback.Basic
-public import SchemeTheory.ConstructionsOfSchemes.ProjectiveSpaceNoetherian.Basic
-public import SchemeTheory.MorphismsOfSchemes.Proper.Projective
-public import SchemeTheory.MorphismsOfSchemes.ProjectiveSpace.AmpleTwistingSheaf
-public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessCoproduct.RingBase
+public import SchemeTheory.CohomologyOfSchemes.FlatBaseChangeCohomology.Derived.Induction
+public import SchemeTheory.CohomologyOfSchemes.IdealFiltration.NoetherianInduction
+public import SchemeTheory.CohomologyOfSchemes.IrreducibleDevissage.IntegralSupport
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistCoherence.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjTwistQuotient.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProjectiveTwistAcyclicity.Basic
+public import SchemeTheory.CohomologyOfSchemes.ProperCoherentImage.Devissage
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.Locality
+public import SchemeTheory.CohomologyOfSchemes.ProperCohomologyFinite.RingBase
+public import SchemeTheory.CohomologyOfSchemes.RelativeSerreVanishing.Basic
+public import SchemeTheory.ConstructionsOfSchemes.OpensSheafificationInstances
+public import SchemeTheory.ConstructionsOfSchemes.ProjAmple.Basic
+public import SchemeTheory.LimitsOfSchemes.TopDegreeFiniteType.Basic
+public import SchemeTheory.Varieties.FreeStalkBasis.BiprodPowStalk
 
 /-!
-# Serre vanishing for the powers of an ample invertible module, over an affine base
+# Serre vanishing for proper morphisms
 
-For `g : T ⟶ W` proper with `W` affine and locally Noetherian and `M` an ample invertible
-`𝒪_T`-module, some `m₀` makes
+Let `f : X ⟶ S` be proper with `S` Noetherian, `ℱ` coherent on `X` and `ℒ` ample relative to `f`.
+Then `Rᵖ f_* (ℱ ⊗ ℒ^{⊗ n}) = 0` for all `p > 0` and all `n` above one bound.
 
-`H ᵖ(T, M ^⊗ m) = 0` for every `p > 0` and every `m ≥ m₀`.
-
-This is `DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase`, which the
-dévissage of `library/SchemeTheory/CohomologyOfSchemes/RelativeSerreVanishing/Basic.lean` turns into
-[Stacks, Tag 02O1] — first into
-`DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.VanishingOverAffineBase`, the one hypothesis
-that file's proof of the tag carries, and then into the tag itself.
-
-## The argument
-
-It is the source's, with the projective case supplied by
-`library/SchemeTheory/CohomologyOfSchemes/ProjectiveTwistAcyclicity/Basic.lean`.
-
-* **A closed immersion into a projective space, with the twist comparison.**
-  `DCAG.AlgebraicGeometry.RelativeSerreVanishing`
-  `.exists_isClosedImmersion_projectiveSpaceOver_of_isAmple` gives a `d ≥ 1`, an `n` and a closed
-  immersion `i : T ⟶ ℙⁿ_W` over `W` with `M ^⊗ d ≅ i^* 𝒪(1)`. This is the content of
-  [Stacks, Tag 0B5V] together with the comparison of [Stacks, Tag 01VS]; 0B5V alone would not do,
-  because it says nothing relating `M` to `i^* 𝒪(1)`.
-* **The exponent is split along `d`.** Writing `m = j + d q` with `0 ≤ j < d`,
-  `M ^⊗ m ≅ M ^⊗ j ⊗ i^* (𝒪(1) ^⊗ q)`: the two factors separate by
-  `DCAG.Ample.tensorPowModuleAddIso`, the power of a power collapses by
-  `DCAG.RelativeVeryAmple.tensorPowModulePowIso`, the comparison is transported by
-  `DCAG.RelativeVeryAmple.tensorPowModuleIsoOfIso` and the inverse image is taken outside the
-  power by `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`. **One `q`-bound per residue `j`
-  is needed, and `d` of them are taken**, their maximum being the bound in the conclusion; this is
-  the step the comparison in a single degree `d` forces and it cannot be skipped.
-* **The cohomology is computed upstairs.** A closed immersion is affine, so
-  `H ᵖ(T, -) ≅ H ᵖ(ℙⁿ_W, i_* -)` by [Stacks, Tag 089W]
-  (`DCAG.AffineCohomologyPushforward.cohomologyPushforwardIsoApp`), and the projection formula
-  `DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso` turns `i_*(𝒢 ⊗ i^* ℰ)` into
-  `i_* 𝒢 ⊗ ℰ`. The module `i_*(M ^⊗ j)` is coherent by [Stacks, Tag 087T]
-  (`AlgebraicGeometry.isCoherent_pushforward_of_isClosedImmersion`).
-* **Upstairs the dévissage already applies.** `𝒪(1)` is ample on `ℙⁿ_W` over an affine base
-  (`DCAG.ProjectiveSpace.isAmple_projectiveSpaceTwistingSheaf`) and `ℙⁿ_W ⟶ W` is proper, so
-  `DCAG.AlgebraicGeometry.RelativeSerreVanishing.exists_isZero_hgroup_tensorPowTwist` reduces
-  the vanishing for the coherent module `i_*(M ^⊗ j)` to the vanishing for the powers of `𝒪(1)`,
-  which is `DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.twistAcyclicity_projectiveSpace`.
-* **Uniformity in the degree.** The dévissage fixes `p` before producing its bound, while the
-  conclusion asks one bound for every `p > 0`. `exists_isZero_hgroup_tensorPowModule_of_lt` below
-  reads [Stacks, Tag 01XJ] on `T` and gives a degree `e` above which every power of `M` is acyclic
-  with no condition on the exponent, so only the finitely many `0 < p ≤ e` need a bound of their
-  own.
+Over an affine base some power `ℒ^{⊗ d}` is the restriction of `𝒪(1)` to `X`, closed in a projective
+space `P`. The cohomology of `ℒ^{⊗ (j + dq)}` is that of a coherent module on `P`, twisted by
+`𝒪(q)`, for `j = 0, …, d - 1`.
 
 ## Main results
 
-* `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.exists_isZero_hgroup_tensorPowModule_of_lt`: a
-  degree above which every power of `M` is acyclic, uniformly in the exponent.
-* `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.twistAcyclicityOverAffineBase`:
-  **`DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase`.**
-* `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.absoluteVanishingOverAffineBase` and
-  `.vanishingOverAffineBase`: the two hypotheses of
-  `library/SchemeTheory/CohomologyOfSchemes/RelativeAmpleTwistVanishing/Basic.lean`, discharged.
-* `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity`
-  `.exists_isZero_rightDerivedPlus_pushforward_tensorPowModule`: **[Stacks, Tag 02O1] with no
-  hypothesis.**
-
-## Implementation notes
-
-**`projIsProjective` is not a `@[stacks 0B5V]`.** `isProjectiveMorphism_of_isAmple` below is the
-assertion of [Stacks, Tag 0B5V] — a proper morphism carrying a relatively ample invertible module
-is H-projective — and no attribute is attached to it: the tag is left to a separate
-development. The declaration is a corollary of the closed immersion the argument needs
-anyway and is recorded here because nothing else in the repository states it.
-
-**Three spellings of the tensor product coincide definitionally**, and that is used rather than
-transported: `DCAG.RelativeVeryAmple.tensorModules X A B`,
-`DCAG.SheafOfModules.TensorStalkRingedSpace.tensorSheaf X.toRingedSpace A B` (the spelling of
-the projection formula) and `DCAG.SheafOfModules.TensorSheafification.tensorSheaf X.presheaf _ A
-B` are the same term; so are `AlgebraicGeometry.Scheme.Modules.pullback f` and
-`RingedSpaceModuleAdjunction.modulePullback f.toLRSHom.toShHom` (the spelling of
-`pullbackTensorPowModuleIso`).
-
-**The derived category.** `HasDerivedCategory.standard` is activated at priority `10000`, as in
-`library/SchemeTheory/CohomologyOfSchemes/RelativeSerreVanishing/Basic.lean` and for the same
-reason: the
-global `AlgebraicGeometry.Scheme.Modules.hasDerivedCategory` is in this import closure at a lower
-universe and otherwise wins.
+* `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.exists_isZero_hgroup_tensorPowModule`,
+  `DCAG.AlgebraicGeometry.AmpleTwistAcyclicity.exists_isZero_hgroup_twist`: the vanishing over an
+  affine base, for the powers of `ℒ` and for `ℱ`.
+* `exists_isZero_rightDerivedPlus_pushforward_tensorPowModule`:
+  **Serre vanishing**.
 
 ## References
 
-* [Stacks Project, Tag 02O1](https://stacks.math.columbia.edu/tag/02O1)
-* [Stacks Project, Tag 0B5T](https://stacks.math.columbia.edu/tag/0B5T)
-* [Stacks Project, Tag 089W](https://stacks.math.columbia.edu/tag/089W)
-* [Stacks Project, Tag 087T](https://stacks.math.columbia.edu/tag/087T)
-* [Stacks Project, Tag 01XJ](https://stacks.math.columbia.edu/tag/01XJ)
-* [Stacks Project, Tag 01VS](https://stacks.math.columbia.edu/tag/01VS)
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 01VS, 01XJ, 02O1, 087T, 089W, 0B5T
+
+## Tags
+
+Serre vanishing, ample, higher direct image
 -/
 
 @[expose] public noncomputable section
@@ -124,45 +63,10 @@ namespace DCAG.AlgebraicGeometry.AmpleTwistAcyclicity
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-! ### The degree bound on the source -/
+/-! ### Twists along a closed immersion -/
 
-/-- **A degree above which every power of an invertible module on `T` is acyclic.**
-
-[Stacks, Tag 01XJ] bounds the higher direct images of every quasi-coherent module along a
-quasi-compact quasi-separated morphism to a quasi-compact base by a degree depending on the
-morphism alone; over an affine base the Leray degeneration
-`DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_rightDerivedPlus` turns that
-bound into one for `H ᵖ(T, -)`. The powers are quasi-coherent by
-`DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule`.
-
-This is the companion of
-`DCAG.AlgebraicGeometry.RelativeSerreVanishing.exists_isZero_hgroup_tensorPowTwist_of_lt`
-with the coherent factor dropped, and it is what makes the bound of
-`twistAcyclicityOverAffineBase` uniform in the cohomological degree. -/
-theorem exists_isZero_hgroup_tensorPowModule_of_lt {T W : Scheme.{u}} (g : T ⟶ W) [IsAffine W]
-    [IsProper g] (M : T.Modules) [IsInvertibleModule T M] :
-    ∃ e : ℕ, ∀ p : ℕ, e < p → ∀ d : ℤ,
-      IsZero (Hgroup T.ringCatSheaf ⊤ p (tensorPowModule T M d)) := by
-  obtain ⟨N, hN⟩ :=
-    DCAG.AlgebraicGeometry.HigherDirectImageQcoh.exists_isZero_rightDerivedPlus_pushforward g
-  refine ⟨N.toNat, fun p hp d => ?_⟩
-  have hq : (tensorPowModule T M d).IsQuasicoherent :=
-    DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule M d
-  refine DCAG.AlgebraicGeometry.LerayAffineBase.isZero_hgroup_of_isZero_rightDerivedPlus g
-    N.toNat _ (fun q hq2 => ?_) p (by omega) (by omega)
-  exact hN (q : ℤ) (le_trans (Int.self_le_toNat N) (by exact_mod_cast hq2)) _ hq
-
-/-! ### The two transports along the closed immersion -/
-
-/-- **A twist whose invertible factor comes from the target has its cohomology computed on the
-target.** For a closed immersion `i : T ⟶ Y`, a quasi-coherent `𝒢 ⊗ i^* ℰ` on `T` and a degree
-`p`, vanishing of `H ᵖ(Y, i_* 𝒢 ⊗ ℰ)` gives vanishing of `H ᵖ(T, 𝒢 ⊗ i^* ℰ)`.
-
-Two results of the library, composed. A closed immersion is affine, so [Stacks, Tag 089W]
-(`DCAG.AffineCohomologyPushforward.cohomologyPushforwardIsoApp`) identifies `H ᵖ(T, -)` with
-`H ᵖ(Y, i_* -)` on quasi-coherent modules; and the projection formula
-`DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso` identifies `i_* 𝒢 ⊗ ℰ` with
-`i_*(𝒢 ⊗ i^* ℰ)`. -/
+/-- Let `i : T ⟶ Y` be a closed immersion.  If `Hᵖ(Y, i_* 𝒢 ⊗ ℰ) = 0`, then `Hᵖ(T, 𝒢 ⊗ i^* ℰ) = 0`.
+-/
 theorem isZero_Hgroup_tensorModules_pullback {T Y : Scheme.{u}} (i : T ⟶ Y)
     [IsClosedImmersion i] (G : T.Modules) (E : Y.Modules) (p : ℕ)
     [(tensorModules T G ((Scheme.Modules.pullback i).obj E)).IsQuasicoherent]
@@ -176,20 +80,7 @@ theorem isZero_Hgroup_tensorModules_pullback {T Y : Scheme.{u}} (i : T ⟶ Y)
       (Hfunctor Y.ringCatSheaf ⊤ p).mapIso
         (DCAG.AffineProjectionFormula.closedImmersionProjectionFormulaIso i G E).symm)
 
-/-- **The exponent split along the comparison degree.** If `M ^⊗ d ≅ i^* L` then
-
-`M ^⊗ (j + d q) ≅ M ^⊗ j ⊗ i^* (L ^⊗ q)`
-
-for all natural `j` and `q`. The two summands of the exponent separate by
-`DCAG.Ample.tensorPowModuleAddIso`, the power `M ^⊗ (d q)` becomes `(M ^⊗ d) ^⊗ q` by
-`DCAG.RelativeVeryAmple.tensorPowModulePowIso`, the comparison is applied inside the power by
-`DCAG.RelativeVeryAmple.tensorPowModuleIsoOfIso`, and the inverse image is moved outside the
-power by `DCAG.RelativeVeryAmple.pullbackTensorPowModuleIso`.
-
-Invertibility of `i^* L` is [Stacks, Tag 0B8L]
-(`DCAG.InvertiblePullback.isInvertibleModule_pullback`); it is supplied by hand because the two
-power constructions are keyed on it and instance search does not cross the two spellings of the
-inverse image. -/
+/-- If `M^{⊗ d} ≅ i^* L`, then `M^{⊗ (j + dq)} ≅ M^{⊗ j} ⊗ i^* (L^{⊗ q})`. -/
 def tensorPowModuleSplitIso {T Y : Scheme.{u}} (i : T ⟶ Y) (M : T.Modules)
     [IsInvertibleModule T M] (L : Y.Modules) [IsInvertibleModule Y L] (d : ℕ)
     (eM : tensorPowModule T M (d : ℤ) ≅ (Scheme.Modules.pullback i).obj L) (j q : ℕ) :
@@ -205,17 +96,25 @@ def tensorPowModuleSplitIso {T Y : Scheme.{u}} (i : T ⟶ Y) (M : T.Modules)
           ((Scheme.Modules.pullback i).obj L) eM q ≪≫
         (pullbackTensorPowModuleIso i L q).symm)
 
-/-! ### The projective case, for one residue -/
+/-! ### Closed subschemes of projective space -/
 
-/-- **One residue's bound.** Let `i : T ⟶ ℙⁿ_W` be a closed immersion over an affine locally
-Noetherian `W`, let `M` be invertible on `T` with `M ^⊗ d ≅ i^* 𝒪(1)`, and fix `j : ℕ` and a
-degree `p > 0`. Then some `q₀` makes `H ᵖ(T, M ^⊗ (j + d q)) = 0` for every `q ≥ q₀`.
+/-- For `G` quasi-coherent and `L` invertible the module `G ⊗ i^* L^{⊗ q}` is quasi-coherent. -/
+theorem isQuasicoherent_tensorModules_pullback_tensorPowModule {T Y : Scheme.{u}} (i : T ⟶ Y)
+    (G : T.Modules) [hG : G.IsQuasicoherent] (L : Y.Modules) [IsInvertibleModule Y L] (q : ℕ) :
+    (tensorModules T G ((Scheme.Modules.pullback i).obj
+      (tensorPowModule Y L (q : ℤ)))).IsQuasicoherent := by
+  have : IsInvertibleModule T ((Scheme.Modules.pullback i).obj L) :=
+    DCAG.InvertiblePullback.isInvertibleModule_pullback i L
+  have : ((Scheme.Modules.pullback i).obj (tensorPowModule Y L (q : ℤ))).IsQuasicoherent :=
+    (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
+      (pullbackTensorPowModuleIso i L q).symm
+      (DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule
+        ((Scheme.Modules.pullback i).obj L) (q : ℤ))
+  exact @AlgebraicGeometry.tensorSheaf_isQuasicoherent T.toRingedSpace _ _ hG this
 
-The twist is moved to `ℙⁿ_W` by `tensorPowModuleSplitIso` and
-`isZero_Hgroup_tensorModules_pullback`, where `i_*(M ^⊗ j)` is coherent and the dévissage
-`DCAG.AlgebraicGeometry.RelativeSerreVanishing.exists_isZero_hgroup_tensorPowTwist` applies,
-its own hypothesis being
-`DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.twistAcyclicity_projectiveSpace`. -/
+/-- Let `T` be closed in `ℙⁿ_W` over an affine locally Noetherian scheme `W`, and `M` invertible on
+`T` with `M^{⊗ d} ≅ 𝒪(1)|_T`.  For all `j` and `p > 0` one has `Hᵖ(T, M^{⊗ (j + dq)}) = 0` for large
+`q`. -/
 theorem exists_isZero_hgroup_tensorPowModule_residue {T W : Scheme.{u}} [IsAffine W]
     [IsLocallyNoetherian W] [IsLocallyNoetherian T] {n : ℕ} (i : T ⟶ projectiveSpaceOver n W)
     [IsClosedImmersion i] (M : T.Modules) [IsInvertibleModule T M] (d : ℕ)
@@ -237,132 +136,117 @@ theorem exists_isZero_hgroup_tensorPowModule_residue {T W : Scheme.{u}} [IsAffin
       (DCAG.ProjectiveSpace.isAmple_projectiveSpaceTwistingSheaf n W)
       (DCAG.AlgebraicGeometry.ProjectiveTwistAcyclicity.twistAcyclicity_projectiveSpace n W)
       ((Scheme.Modules.pushforward i).obj (tensorPowModule T M (j : ℤ))) hiGc p hp
-  refine ⟨q₀, fun q hq => ?_⟩
-  have : IsInvertibleModule T
-      ((Scheme.Modules.pullback i).obj (projectiveSpaceTwistingSheaf n W)) :=
-    DCAG.InvertiblePullback.isInvertibleModule_pullback i (projectiveSpaceTwistingSheaf n W)
-  have hEqc : ((Scheme.Modules.pullback i).obj
-      (tensorPowModule (projectiveSpaceOver n W) (projectiveSpaceTwistingSheaf n W)
-        (q : ℤ))).IsQuasicoherent := by
-    refine (SheafOfModules.isQuasicoherent T.ringCatSheaf).prop_of_iso
-      (pullbackTensorPowModuleIso i (projectiveSpaceTwistingSheaf n W) q).symm ?_
-    exact DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule
-      ((Scheme.Modules.pullback i).obj (projectiveSpaceTwistingSheaf n W)) (q : ℤ)
-  have : (tensorModules T (tensorPowModule T M (j : ℤ))
-      ((Scheme.Modules.pullback i).obj
-        (tensorPowModule (projectiveSpaceOver n W)
-          (projectiveSpaceTwistingSheaf n W) (q : ℤ)))).IsQuasicoherent :=
-    @AlgebraicGeometry.tensorSheaf_isQuasicoherent T.toRingedSpace _ _
-      (_root_.isQuasicoherent_of_isCoherent (tensorPowModule T M (j : ℤ))) hEqc
+  refine ⟨q₀, fun q hq ↦ ?_⟩
+  have : (tensorPowModule T M (j : ℤ)).IsQuasicoherent :=
+    _root_.SheafOfModules.isQuasicoherent_of_isCoherent (tensorPowModule T M (j : ℤ))
+  have := isQuasicoherent_tensorModules_pullback_tensorPowModule i (tensorPowModule T M (j : ℤ))
+    (projectiveSpaceTwistingSheaf n W) q
   refine (isZero_Hgroup_tensorModules_pullback i (tensorPowModule T M (j : ℤ))
     (tensorPowModule (projectiveSpaceOver n W) (projectiveSpaceTwistingSheaf n W) (q : ℤ)) p
     (hq₀ q hq)).of_iso ?_
   exact (Hfunctor T.ringCatSheaf ⊤ p).mapIso
     (tensorPowModuleSplitIso i M (projectiveSpaceTwistingSheaf n W) d eM j q)
 
-/-! ### The hypothesis of [Stacks, Tag 02O1] -/
+/-! ### Serre vanishing over an affine base -/
 
-/-- **`DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase`.**
-
-For `g : T ⟶ W` proper with `W` affine and locally Noetherian and `M` an ample invertible
-`𝒪_T`-module, some `m₀` makes `H ᵖ(T, M ^⊗ m)` vanish for every `p > 0` and every `m ≥ m₀`.
-
-`exists_isZero_hgroup_tensorPowModule_of_lt` reduces the degrees to the finitely many
-`0 < p ≤ e`. The closed immersion `i : T ⟶ ℙⁿ_W` of
-`DCAG.AlgebraicGeometry.RelativeSerreVanishing`
-`.exists_isClosedImmersion_projectiveSpaceOver_of_isAmple` compares `M ^⊗ d` with `i^* 𝒪(1)` in
-one degree `d ≥ 1`, so each of the `d` residues `j = 0, …, d - 1` gets its own bound from
-`exists_isZero_hgroup_tensorPowModule_residue`; the bound below is `d` times the maximum of the
-finitely many `q`-bounds, plus `d`, which forces `q = m / d` past every one of them. -/
-@[ega "III 2.4.1" "(ii), special case"]
-theorem twistAcyclicityOverAffineBase :
-    DCAG.AlgebraicGeometry.RelativeSerreVanishing.TwistAcyclicityOverAffineBase.{u} := by
-  classical
-  intro T W g hWaff hWnoeth hgp M hMinv hample
-  have := hWaff
-  have := hWnoeth
-  have := hgp
-  have := hMinv
-  have hTnoeth : IsLocallyNoetherian T := LocallyOfFiniteType.isLocallyNoetherian g
-  obtain ⟨e, he⟩ := exists_isZero_hgroup_tensorPowModule_of_lt g M
-  obtain ⟨d, hd1, hdall⟩ :=
-    RelativeSerreVanishing.exists_isClosedImmersion_projectiveSpaceOver_of_isAmple g M hample
-  obtain ⟨n, i, hi, -, ⟨eM⟩⟩ := hdall d le_rfl
-  have := hi
-  have key : ∀ (jj : Fin d) (ii : Fin e), ∃ q₀ : ℕ, ∀ q : ℕ, q₀ ≤ q →
-      IsZero (Hgroup T.ringCatSheaf ⊤ ((ii : ℕ) + 1)
-        (tensorPowModule T M (((jj : ℕ) : ℤ) + (d : ℤ) * (q : ℤ)))) := fun jj ii =>
-    exists_isZero_hgroup_tensorPowModule_residue i M d eM (jj : ℕ) ((ii : ℕ) + 1)
-      (Nat.succ_pos _)
-  choose k hk using key
-  refine ⟨d * ((Finset.univ.sup fun x : Fin d × Fin e => k x.1 x.2) + 1), fun m hm p hp => ?_⟩
+/-- Let `T` be proper over an affine locally Noetherian scheme and `M` ample on `T`.  Then there is
+an `m₀` with `Hᵖ(T, M^{⊗ m}) = 0` for all `m ≥ m₀` and `p > 0`. -/
+theorem exists_isZero_hgroup_tensorPowModule {T W : Scheme.{u}} (g : T ⟶ W) [IsAffine W]
+    [IsLocallyNoetherian W] [IsProper g] (M : T.Modules) [IsInvertibleModule T M]
+    (hM : IsAmple T M) :
+    ∃ m₀ : ℕ, ∀ m : ℕ, m₀ ≤ m → ∀ p : ℕ, 0 < p →
+      IsZero (Hgroup T.ringCatSheaf ⊤ p (tensorPowModule T M (m : ℤ))) := by
+  have : IsLocallyNoetherian T := LocallyOfFiniteType.isLocallyNoetherian g
+  obtain ⟨e, he⟩ := RelativeSerreVanishing.exists_isZero_hgroup_of_isQuasicoherent g
+  obtain ⟨d, hd, h⟩ :=
+    RelativeSerreVanishing.exists_isClosedImmersion_projectiveSpaceOver_of_isAmple g M hM
+  obtain ⟨n, i, hi, -, ⟨eM⟩⟩ := h d le_rfl
+  choose k hk using fun x : Fin d × Fin e ↦
+    exists_isZero_hgroup_tensorPowModule_residue i M d eM x.1 (x.2 + 1) (Nat.succ_pos _)
+  obtain ⟨B, hB⟩ := Finite.exists_le k
+  refine ⟨B * d, fun m hm p hp ↦ ?_⟩
   by_cases hpe : e < p
-  · exact he p hpe (m : ℤ)
-  -- `p ≤ e`, so `p = ii + 1` for an `ii : Fin e`, and the residue bound applies.
-  have hdm : 0 < d := hd1
-  obtain ⟨r, q, hrlt, hrq⟩ : ∃ r q : ℕ, r < d ∧ m = r + d * q :=
-    ⟨m % d, m / d, Nat.mod_lt _ hdm, (Nat.mod_add_div m d).symm⟩
-  let jj : Fin d := ⟨r, hrlt⟩
-  let ii : Fin e := ⟨p - 1, by omega⟩
-  have hidx : (ii : ℕ) + 1 = p := by simp only [ii]; omega
-  have hsup : k jj ii ≤ Finset.univ.sup fun x : Fin d × Fin e => k x.1 x.2 :=
-    Finset.le_sup (f := fun x : Fin d × Fin e => k x.1 x.2) (Finset.mem_univ (jj, ii))
-  -- `d * (S + 1) ≤ m = r + d q < d (q + 1)` forces `S < q + 1`, i.e. `S ≤ q`.
-  have hq : k jj ii ≤ q := by
-    have hlt : d * ((Finset.univ.sup fun x : Fin d × Fin e => k x.1 x.2) + 1) < d * (q + 1) :=
-      calc d * ((Finset.univ.sup fun x : Fin d × Fin e => k x.1 x.2) + 1)
-          ≤ m := hm
-        _ = r + d * q := hrq
-        _ < d + d * q := Nat.add_lt_add_right hrlt (d * q)
-        _ = d * (q + 1) := by ring
-    have := Nat.lt_of_mul_lt_mul_left hlt
-    omega
-  have hz := hk jj ii q hq
-  rw [hidx] at hz
-  refine hz.of_iso ((Hfunctor T.ringCatSheaf ⊤ p).mapIso
-    (tensorPowModuleCongr T M (n := (m : ℤ)) (m := (r : ℤ) + (d : ℤ) * (q : ℤ)) ?_))
-  exact_mod_cast hrq
+  · exact he p hpe _ (DCAG.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule M (m : ℤ))
+  have h := hk (⟨m % d, Nat.mod_lt _ hd⟩, ⟨p - 1, by lia⟩) (m / d)
+    ((hB _).trans ((Nat.le_div_iff_mul_le hd).mpr hm))
+  simp only [Nat.sub_add_cancel hp] at h
+  exact h.of_iso ((Hfunctor T.ringCatSheaf ⊤ p).mapIso
+    (tensorPowModuleCongr T M (by exact_mod_cast (Nat.mod_add_div m d).symm)))
 
-/-! ### What the hypothesis unlocks -/
+/-- Let `T` be proper over an affine locally Noetherian scheme, `M` ample on `T` and `G` coherent.
+Then there is an `n₀` with `Hᵖ(T, G ⊗ M^{⊗ n}) = 0` for all `n ≥ n₀` and `p > 0`. -/
+theorem exists_isZero_hgroup_twist {T W : Scheme.{u}} (g : T ⟶ W) [IsAffine W]
+    [IsLocallyNoetherian W] [IsProper g] (M : T.Modules) [IsInvertibleModule T M]
+    (hM : IsAmple T M) (G : T.Modules) [G.IsCoherent] :
+    ∃ n₀ : ℕ, ∀ n p : ℕ, n₀ ≤ n → 0 < p →
+      IsZero (Hgroup T.ringCatSheaf ⊤ p (tensorModules T G (tensorPowModule T M (n : ℤ)))) := by
+  obtain ⟨e, he⟩ := RelativeSerreVanishing.exists_isZero_hgroup_of_isQuasicoherent g
+  choose k hk using fun i : Fin e ↦ RelativeSerreVanishing.exists_isZero_hgroup_tensorPowTwist g M
+    hM (exists_isZero_hgroup_tensorPowModule g M hM) G inferInstance (i + 1) (Nat.succ_pos _)
+  obtain ⟨B, hB⟩ := Finite.exists_le k
+  refine ⟨B, fun n p hn hp ↦ ?_⟩
+  by_cases hpe : e < p
+  · exact he p hpe _ (RelativeAmpleTwistVanishing.isQuasicoherent_tensorPowTwist G M (n : ℤ))
+  have h := hk ⟨p - 1, by lia⟩ n ((hB _).trans hn)
+  simpa only [Nat.sub_add_cancel hp] using h
 
-/-- **[Stacks, Tag 0B5T]'s eventual-vanishing clause over an affine base, in a single degree**,
-with no hypothesis: the predicate
-`DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.AbsoluteVanishingOverAffineBase`. -/
-theorem absoluteVanishingOverAffineBase :
-    DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.AbsoluteVanishingOverAffineBase.{u} :=
-  RelativeSerreVanishing.absoluteVanishingOverAffineBase_of_twistAcyclicity
-    twistAcyclicityOverAffineBase
+/-! ### Serre vanishing for direct images -/
 
-/-- **The one hypothesis of
-`library/SchemeTheory/CohomologyOfSchemes/RelativeAmpleTwistVanishing/Basic.lean`, discharged**:
-`DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.VanishingOverAffineBase` is a theorem. -/
-theorem vanishingOverAffineBase :
-    DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing.VanishingOverAffineBase.{u} :=
-  DCAG.AlgebraicGeometry.RelativeSerreVanishing.vanishingOverAffineBase_of_twistAcyclicity
-    twistAcyclicityOverAffineBase
+/-- Let `g : T ⟶ W` be proper over an affine scheme and `H` a quasi-coherent module on `T` with
+`Hᵖ(T, H) = 0`.  Then `Rᵖ g_* H = 0`. -/
+theorem isZero_rightDerivedPlus_pushforward_of_isZero_hgroup {T W : Scheme.{u}} (g : T ⟶ W)
+    [IsAffine W] [IsProper g] (H : T.Modules) (hH : H.IsQuasicoherent) (p : ℕ)
+    (h : IsZero (Hgroup T.ringCatSheaf ⊤ p H)) :
+    IsZero (((Scheme.Modules.pushforward g).rightDerivedPlus (p : ℤ)).obj H) := by
+  have hmod : IsZero (((DCAG.Cohomology.sectionsFunctor T ⊤).rightDerived p).obj
+      H) :=
+    (DCAG.Cohomology.ModuleComparison.isZero_rightDerived_evaluation_iff_isZero_hgroup
+      T.ringCatSheaf ⊤ p _).mpr h
+  have hplus : IsZero (((DCAG.Cohomology.sectionsFunctor T ⊤).rightDerivedPlus (p : ℤ)).obj
+      H) :=
+    (DCAG.DerivedIndexing.isZero_rightDerived_obj_iff
+      (DCAG.Cohomology.sectionsFunctor T ⊤) p _).mp hmod
+  have hres : IsZero ((ModuleCat.restrictScalars
+      (CommRingCat.Hom.hom (Scheme.Hom.appTop g))).obj
+      (((DCAG.Cohomology.sectionsFunctor T ⊤).rightDerivedPlus (p : ℤ)).obj H)) :=
+    Functor.map_isZero _ hplus
+  have hiso := (DCAG.Cohomology.AffineBase.cohomologyIsoGlobalSectionsRightDerivedPushforward g
+    (p : ℤ)).app
+      (⟨H, hH⟩ : (SheafOfModules.isQuasicoherent T.ringCatSheaf).FullSubcategory)
+  have hsec : IsZero ((DCAG.Cohomology.sectionsFunctor W ⊤).obj
+      (((Scheme.Modules.pushforward g).rightDerivedPlus (p : ℤ)).obj H)) := hres.of_iso hiso.symm
+  have : (((Scheme.Modules.pushforward g).rightDerivedPlus (p : ℤ)).obj H).IsQuasicoherent :=
+    DCAG.AlgebraicGeometry.HigherDirectImageQcoh.isQuasicoherent_higherDirectImage g _
+      (p : ℤ)
+  exact DCAG.AlgebraicGeometry.TopDegreeBaseChange.isZero_of_isZero_sections_of_isAffine _ hsec
 
-/-- **[Stacks, Tag 02O1], with no hypothesis.** Let `f : X ⟶ S` be a proper morphism of schemes
-with `S` Noetherian, let `ℱ` be a coherent `𝒪_X`-module and let `ℒ` be an invertible
-`𝒪_X`-module ample relative to `f`. Then there is an `n₀` such that for all `n ≥ n₀`,
-
-`R ᵖ f_* (ℱ ⊗ ℒ ^⊗ n) = 0` for every `p > 0`,
-
-with the **one** bound `n₀` serving every positive degree.
-
-This is
-`DCAG.AlgebraicGeometry.RelativeAmpleTwistVanishing`
-`.exists_isZero_rightDerivedPlus_pushforward_tensorPowModule` with its hypothesis `haffine`
-discharged by `vanishingOverAffineBase`. -/
+/-- **Serre vanishing.**  Let `f : X ⟶ S` be proper with `S` Noetherian, `ℱ` coherent on `X`, and
+`ℒ` invertible and ample relative to `f`.  Then there is an `n₀` with `Rᵖ f_* (ℱ ⊗ ℒ^{⊗ n}) = 0` for
+all `n ≥ n₀` and `p > 0`. -/
 @[stacks 02O1]
 theorem exists_isZero_rightDerivedPlus_pushforward_tensorPowModule {X S : Scheme.{u}} (f : X ⟶ S)
     [AlgebraicGeometry.IsNoetherian S] [IsProper f] (F L : X.Modules) [F.IsCoherent]
     [IsInvertibleModule X L] (hL : DCAG.RelativeAmple.IsRelativelyAmple f L) :
     ∃ n₀ : ℕ, ∀ n p : ℕ, n₀ ≤ n → 0 < p →
       IsZero (((Scheme.Modules.pushforward f).rightDerivedPlus (p : ℤ)).obj
-        (tensorModules X F (tensorPowModule X L (n : ℤ)))) :=
-  RelativeAmpleTwistVanishing.exists_isZero_rightDerivedPlus_pushforward_tensorPowModule
-    vanishingOverAffineBase f F L hL
+        (tensorModules X F (tensorPowModule X L (n : ℤ)))) := by
+  obtain ⟨m, B, hB, hcov⟩ :=
+    DCAG.AlgebraicGeometry.FlatBaseChangeDerived.exists_fin_affineOpen_cover S
+  have : ∀ j, IsAffine (B j).toScheme := hB
+  have : ∀ j, ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ B j).ι).obj F).IsCoherent := fun j ↦
+    Modules.isCoherent_restrict F (f ⁻¹ᵁ B j)
+  choose k hk using fun j ↦ exists_isZero_hgroup_twist (f ∣_ B j)
+    ((modulePullback (f ⁻¹ᵁ B j).ι.toLRSHom.toShHom).obj L) (hL.2 (B j) (hB j))
+    ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ B j).ι).obj F)
+  obtain ⟨n₀, hn₀⟩ := Finite.exists_le k
+  refine ⟨n₀, fun n p hn hp ↦
+    DCAG.AlgebraicGeometry.TopDegreeBaseChange.isZero_of_isZero_restrict_cover B hcov _ fun j ↦ ?_⟩
+  have h := isZero_rightDerivedPlus_pushforward_of_isZero_hgroup (f ∣_ B j) _
+    (RelativeAmpleTwistVanishing.isQuasicoherent_tensorPowTwist _ _ (n : ℤ)) p
+    (hk j n p ((hn₀ j).trans hn) hp)
+  exact (h.of_iso (((Scheme.Modules.pushforward (f ∣_ B j)).rightDerivedPlus (p : ℤ)).mapIso
+    (RelativeAmpleTwistVanishing.restrictTensorPowTwistIso (f ⁻¹ᵁ B j) F L n))).of_iso
+      ((Scheme.Modules.higherDirectImagePlusRestrictIso f (B j) p).app
+        (tensorModules X F (tensorPowModule X L (n : ℤ)))).symm
 
 end DCAG.AlgebraicGeometry.AmpleTwistAcyclicity
-
-end

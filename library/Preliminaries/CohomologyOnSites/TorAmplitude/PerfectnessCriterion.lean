@@ -1,221 +1,209 @@
 /-
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
-StacksFrontier/CategoryTheory/Sites/Cohomology/TorAmplitude/PerfectnessCriterion.lean
+StacksFrontier/CategoryTheory/Sites/Cohomology/TorAmplitude/PerfectnessCriterionGeneral.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/TorAmplitude/PerfectnessCriterion.lean,
+StacksFrontier/CategoryTheory/Sites/Cohomology/TorAmplitude/PerfectnessFromTorAmplitude.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; one proof in all universes, without
+the brutal truncation; docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.ToposPushforwardModules.HasSheafComposeForget
-public import Preliminaries.ModulesOnSites.RingedSite
-public import Preliminaries.DerivedCategories.StupidTruncation
+public import Preliminaries.Categories.MorphismProperty.NatIsoTransport
 public import Preliminaries.CohomologyOnSites.DerivedTensor.Existence
-public import Preliminaries.CohomologyOnSites.Perfect.LocalModels
-public import Preliminaries.CohomologyOnSites.Perfect.PerfectObjects
-public import Mathlib.Algebra.Homology.Embedding.StupidTrunc
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Homology.Embedding.CochainComplex
-public import Mathlib.Algebra.Homology.Embedding.TruncLEHomology
-public import Mathlib.Algebra.Homology.QuasiIso
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.ConeOfAMorphism
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FlatnessOfFiniteFreeSummands
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.IteratedSliceFiniteFreeSummands
-public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FinitePresentationOfSummands
-public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedLocalApproximations
-public import Preliminaries.CohomologyOnSites.TorAmplitude.Defs
-public import Preliminaries.CohomologyOnSites.TorAmplitude.PerfectnessFromTorAmplitude
+public import Preliminaries.CohomologyOnSites.Perfect.LocalModelsGeneral
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.LocalNature
+public import Preliminaries.CohomologyOnSites.Slice.Sheafification
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.FiniteFreeSummands
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.LocalLifting
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Truncations
+public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatOpcycles
 public import Preliminaries.CohomologyOnSites.TorAmplitude.Restriction
+public import Preliminaries.DerivedCategories.DerivedCategory.TruncGEIsoOfCohomologyIsomorphisms
+public import Preliminaries.ModulesOnSites.Sheaf.CoherenceClosure
+public import Preliminaries.ModulesOnSites.Sheaf.CokernelFinitePresentation
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Characterization
+public import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorCoherence
+public import Preliminaries.SheavesOnSpaces.Functors.Module.SemilinearStalk
 import Preliminaries.Tags.StacksAttribute
 
-/-! # The perfectness criterion of Stacks 08G7
+/-!
+# Tor-amplitude and perfect objects
 
-Let `(C, O)` be a ringed site and let `T` be a derived tensor product on `D(O)` in the sense of
-`DCAG.SheafOfModules.DerivedTensorProduct` (Stacks 06YU). Stacks 08G7 says that an object of
-`D(O)` with Tor amplitude in `[a, b]` which is in addition `(a - 1)`-pseudo-coherent is perfect.
-This file states that criterion as a proposition and proves it.
+Let `(C, O)` be a ringed site. An object of `D(O)` with tor-amplitude in `[a, b]` that is
+`(a - 1)`-pseudo-coherent is perfect.
+
+Locally there is an approximation `P ⟶ E` in the degrees `≥ a - 1` by a strictly perfect complex
+with terms in the degrees `≤ b`. Then `τ_{≥a} P` is isomorphic to `E`, and `P^a / d(P^{a-1})` is
+flat and of finite presentation. So it is locally a direct summand of a finite free module, and
+`τ_{≥a} P` is locally strictly perfect.
 
 ## Main results
 
-* `DCAG.SheafOfModules.DerivedTensorProduct.exists_iso_truncGE_and_isFlat_opcycles_of_isZero_X`
-  and
-  `exists_coveringSieve_isDirectSummandOfFiniteFree_overMap_of_isFinitePresentation` in the same
-  namespace: two results of the development restated with a hypothesis moved out of the
-  instance arguments; see the implementation notes.
-
-## Implementation notes
-
-**The route.** Perfectness is checked by producing a strictly perfect model above each member of
-a covering of each object — Stacks 08G6 (1), in the form
-`AlgebraicGeometry.RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect`. The
-`(a-1)`-pseudo-coherence together with the vanishing of the cohomology of `E` above `b` —
-which is the Tor-amplitude hypothesis read through
-`DCAG.SheafOfModules.DerivedTensorProduct.isLE_of_hasTorAmplitude` — gives, on a covering,
-strictly perfect approximations `α : P ⟶ E|_V` with no terms above degree `b` and invertible on
-cohomology above `a - 1`
-(`AlgebraicGeometry.RingedSite.exists_local_strictlyPerfect_approximation_boundedAbove`).
-Replacing `P` by its brutal truncation `σ^{≥a-1}P` makes it concentrated in `[a-1, b]` without
-losing either strict perfection (`DCAG.SheafOfModules.isStrictlyPerfect_stupidTrunc`) or the
-approximation property above `a - 1`
-(`DCAG.StupidTruncation.isIso_homologyMap_ιStupidTruncGE`). Tor amplitude restricts to the
-slice (`DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_derivedRestriction`), so
-`DCAG.SheafOfModules.DerivedTensorProduct.exists_iso_truncGE_and_isFlat_opcycles` applies: the
-canonical truncation `τ^{≥a}σ^{≥a-1}P` represents `E|_V` and its lowest term, the opcycles
-`Coker(P^{a-1} ⟶ P^a)`, is flat. That term is of finite presentation
-(`DCAG.SheafOfModules.isFinitePresentation_opcycles`, through Stacks 0H98), so Stacks 08FD —
-read on the slice and through restriction along an arrow of the base by
-`DCAG.SheafOfModules.exists_coveringSieve_isDirectSummandOfFiniteFree_overMap` — makes it a
-direct summand of a finite free module after one more refinement of the covering. On a member
-`W ⟶ V` of that refinement the restricted truncation is therefore strictly perfect
-(`SheafOfModules.isStrictlyPerfect_truncGE`, fed by
-`DCAG.SheafOfModules.restrictOpcyclesAlongIso`) and still represents `E|_W`. The two layers of
-coverings are composed by `CategoryTheory.Sieve.bind`, the refinement produced on the slice being
-carried back to the base by `CategoryTheory.Sieve.overEquiv` and
-`CategoryTheory.GrothendieckTopology.mem_over_iff`.
-
-**Two restatements, and why they are needed.** The same sheaf of modules on a slice has two
-spellings — `X.ringSheaf.over V` and `(X.over V).ringSheaf`, equivalently
-`DCAG.commRingSheafToRingSheaf (X.O.over V)` — which are definitionally equal but are reached
-by different instance paths. A term elaborated at one spelling and a class applied at the other
-therefore do not unify at the transparency typeclass synthesis uses, even though they do at the
-transparency an ordinary argument is checked with. Both results below are the existing result
-with the offending *instance* argument — `CochainComplex.IsStrictlyGE` and
-`CochainComplex.IsStrictlyLE` in one case, `SheafOfModules.IsFinitePresentation` in the other —
-turned into an ordinary hypothesis, which is all it takes: inside the restatement the instance is
-rebuilt in the one context where it is demanded.
-
-**The derived tensor product on the slices.** The proof needs Tor amplitude on each slice, and
-Tor amplitude on a slice is measured against a derived tensor product datum *on that slice*; no
-datum on `C` measures anything on `C/V`. That datum does not occur in the statement, so it is
-not a parameter: it is the derived tensor product of Stacks 06YU,
-`DCAG.SheafOfModules.canonicalDerivedTensorProduct`, which exists on each slice under the
-hypotheses the statement already carries. The datum `T` on `C` itself does occur — Tor amplitude
-is measured against it — and stays, so the criterion is proved for every derived tensor product
-and not only for the canonical one.
-
-**Universes.** The sections of the structure sheaf and of the modules live in `Type`. That is
-forced, not chosen: perfectness `AlgebraicGeometry.RingedSite.IsPerfect` and pseudo-coherence
-`AlgebraicGeometry.RingedSite.IsPseudoCoherentFrom` are both built on `IsStrictlyPerfect`
-(Stacks 08FL), which is monomorphic there, and the whole of the perfectness development is
-stated at those universes for the same reason.
-
-The two site universes are *expressible* freely, as the statement below shows, but they are not
-free for a **proof**: every route to Stacks 08G7 passes through Stacks 08G1 in the direction
-that produces a bounded flat representative
-(`DCAG.SheafOfModules.DerivedTensorProduct.exists_flatRepresentative_of_hasTorAmplitude`) and
-through the flatness of a direct summand of a finite free module
-(`DCAG.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree`), and both are available only
-when the sections of the structure sheaf live in `max u v`, that being where the unit law for
-the tensor product of `O`-modules is. Together with the pin to `Type` above this forces
-`max u v = 0`, that is `RingedSite.{0, 0, 0}`; and since the objects of a slice of a
-`RingedSite.{u, v, w}` live in `max u v`, the local statements the proof passes through force
-the same. Tor-dimension statements that do have the two site universes free are the ones
-measured against a given derived tensor product datum and nothing else, such as
-`DCAG.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_flatRepresentative`.
+* `DCAG.SheafOfModules.DerivedTensorProduct.isPerfect_of_hasTorAmplitude`
 
 ## References
 
 * [Stacks Project, Tag 08G7](https://stacks.math.columbia.edu/tag/08G7)
-* [Stacks Project, Tag 08G6](https://stacks.math.columbia.edu/tag/08G6)
-* [Stacks Project, Tag 08FD](https://stacks.math.columbia.edu/tag/08FD)
-* [Stacks Project, Tag 08FZ](https://stacks.math.columbia.edu/tag/08FZ)
-* [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
-* [Stacks Project, Tag 0H98](https://stacks.math.columbia.edu/tag/0H98)
 -/
 
-@[expose] public noncomputable section
+@[expose] public section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry CochainComplex
+open DCAG.SheafOfModules.LocalCokernel
+open DCAG.SheafOfModules.Tensor (ringSheaf sheafTensor)
 
-universe u v d
+universe u d
 
 namespace DCAG.SheafOfModules.DerivedTensorProduct
 
-section Proof
-
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
-variable {Z : RingedSite.{0, 0, 0}}
-  [HasSheafify Z.J AddCommGrpCat.{0}]
-  [Z.J.WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ U : Z.C, HasSheafify (Z.J.over U) AddCommGrpCat.{0}]
-  [∀ U : Z.C, (Z.J.over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
+variable {X : RingedSite.{u, u, u}} [HasSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]
+  [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X) ℤ),
+    HomologicalComplex.HasMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)]
 
-attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
+/-- Let `P ⟶ K` be an approximation in the degrees `≥ a - 1` by a strictly perfect complex with
+terms in the degrees `≤ b`, where `K` has tor-amplitude in `[a, ∞)`. Then `τ_{≥a} P` is isomorphic
+to `K` in `D(O)`, and `P^a / d(P^{a-1})` is flat and of finite presentation. -/
+theorem isFlat_opcycles_of_isApproximation [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
+    [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+    (T : DerivedTensorProduct.{u, u, u, d} X) {P K : CochainComplex (RingedSite.Modules.{u, u, u} X)
+      ℤ}
+    (hP : IsStrictlyPerfect (ringSheaf X.O) P) {a b : ℤ} (hb : ∀ i, b < i → IsZero (P.X i))
+    {α : P ⟶ K}
+    (hα : IsApproximation α (a - 1)) (hK : HasTorAmplitudeGE T (DerivedCategory.Q.obj K) a) :
+    Nonempty (DerivedCategory.Q.obj (P.truncGE a) ≅ DerivedCategory.Q.obj K) ∧
+      AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (P.opcycles a) ∧
+      (P.opcycles a).IsFinitePresentation := by
+  have := isGE_of_hasTorAmplitudeGE T _ a hK
+  have : P.IsStrictlyLE b := (isStrictlyLE_iff _ _).2 hb
+  obtain ⟨e⟩ := exists_iso_Q_truncGE_of_isIso_homologyMap a α fun i hi ↦ hα.1 i (by lia)
+  have h (i : ℤ) := isFinitePresentation_of_isDirectSummandOfFiniteFree (ringSheaf X.O) _
+    (hP.termDirectSummand i)
+  have := h a
+  have := h (a - 1)
+  exact ⟨⟨e⟩, isFlat_opcycles_of_hasTorAmplitudeGE_truncGE T P a b
+    (fun i ↦ isFlat_X_of_isStrictlyPerfect hP i) (hK.of_iso e),
+    (_root_.SheafOfModules.isFinitePresentation _).prop_of_iso (P.opcyclesIsoCokernelD a).symm
+      (isFinitePresentation_cokernel X (P.d (a - 1) a))⟩
+
+variable [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{u}]
+  [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
+
+attribute [local instance] RingedSite.iterHasSheafify RingedSite.iterWEq
+  RingedSite.iterHasSheafifyAll RingedSite.iterWEqAll
   RingedSite.sliceRestrictionPreservesFiniteLimits
-  RingedSite.sliceRestrictionPreservesFiniteColimits
+      RingedSite.sliceRestrictionPreservesFiniteColimits
 
-variable [HasDerivedCategory.{d} (RingedSite.Modules.{0, 0, 0} Z)]
-  [hSliceDerived : ∀ U : Z.C,
-    HasDerivedCategory.{d} (RingedSite.Modules.{0, 0, 0} (Z.over U))]
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u} X)]
+  [(sheafTensor.{u, u, u, u, u} X.O).Additive]
+  [∀ M, ((sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X) ℤ),
+    HomologicalComplex.HasMapBifunctor K L (sheafTensor X.O) (ComplexShape.up ℤ)] in
+/-- Let `P` be a strictly perfect complex over `V` such that `P^a / d(P^{a-1})` is flat and of
+finite presentation. Then `τ_{≥a} P` is strictly perfect over the objects of a covering of `V`. -/
+theorem exists_coveringSieve_isStrictlyPerfect_truncGE {V : X.C}
+    {P : CochainComplex (_root_.SheafOfModules.{u} ((ringSheaf X.O).over V)) ℤ}
+    (hP : IsStrictlyPerfect ((ringSheaf X.O).over V) P) (a : ℤ)
+    (hflat : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O.over V) (P.opcycles a))
+    (hfp : (P.opcycles a).IsFinitePresentation) :
+    ∃ S : Sieve V, S ∈ X.J V ∧ ∀ ⦃W : X.C⦄ (g : W ⟶ V), S g →
+      IsStrictlyPerfect ((ringSheaf X.O).over W)
+        (((_root_.SheafOfModules.overMap.{u} (ringSheaf X.O) g).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj (P.truncGE a)) := by
+  have : _root_.SheafOfModules.IsFinitePresentation
+      (R := commRingSheafToRingSheaf.{u, u, u} (X.O.over V)) (P.opcycles a) := hfp
+  obtain ⟨S, hS, h⟩ := exists_coveringSieve_isDirectSummandOfFiniteFree_overMap V X.O
+    (P.opcycles a) hflat (Over.mk (𝟙 V))
+  refine ⟨Sieve.overEquiv _ S, (X.J.mem_over_iff S).1 hS, fun W g hg ↦ ?_⟩
+  let F := _root_.SheafOfModules.overMap.{u} (ringSheaf X.O) g
+  have := overMap_preservesFiniteColimits (R := ringSheaf X.O) g
+  have hF : IsDirectSummandOfFiniteFree ((ringSheaf X.O).over W) (F.obj (P.opcycles a)) := by
+    have h' := h _ ((Sieve.overEquiv_iff _ _).1 hg)
+    simp only [Over.mk_left, Over.mk_hom, Category.comp_id] at h'
+    exact h'
+  refine (_root_.SheafOfModules.isStrictlyPerfect_overMap (ringSheaf X.O) g hP).of_ne a
+    (.of_iso _ (F.mapIso (P.truncGEXIsoOpcycles a)) hF) fun i hi ↦ ?_
+  obtain h | h := lt_or_gt_of_ne hi
+  · exact .inl (F.map_isZero ((P.truncGE a).isZero_of_isStrictlyGE a i h))
+  · exact .inr ⟨F.mapIso (P.truncGEXIso a i h)⟩
 
-attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
+variable [hSliceDerived : ∀ U : X.C, HasDerivedCategory.{d} (RingedSite.Modules.{u, u, u}
+    (X.over U))]
+  [∀ U : X.C, (sheafTensor.{u, u, u, u, u} (X.over U).O).Additive]
+  [∀ (U : X.C) M, ((sheafTensor.{u, u, u, u, u} (X.over U).O).obj M).Additive]
+  [∀ (U : X.C) (K L : CochainComplex (RingedSite.Modules.{u, u, u} (X.over U)) ℤ),
+    HomologicalComplex.HasMapBifunctor K L (sheafTensor (X.over U).O) (ComplexShape.up ℤ)]
 
-variable [(DCAG.SheafOfModules.Tensor.sheafTensor.{0, 0, 0, 0, 0} Z.O).Additive]
-  [∀ M, ((DCAG.SheafOfModules.Tensor.sheafTensor.{0, 0, 0, 0, 0} Z.O).obj M).Additive]
-  [∀ (K L : CochainComplex (RingedSite.Modules.{0, 0, 0} Z) ℤ),
-    HomologicalComplex.HasMapBifunctor K L
-      (DCAG.SheafOfModules.Tensor.sheafTensor Z.O) (ComplexShape.up ℤ)]
-  [∀ U : Z.C, (DCAG.SheafOfModules.Tensor.sheafTensor.{0, 0, 0, 0, 0} (Z.over U).O).Additive]
-  [∀ (U : Z.C) M,
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{0, 0, 0, 0, 0} (Z.over U).O).obj M).Additive]
-  [∀ (U : Z.C) (K L : CochainComplex (RingedSite.Modules.{0, 0, 0} (Z.over U)) ℤ),
-    HomologicalComplex.HasMapBifunctor K L
-      (DCAG.SheafOfModules.Tensor.sheafTensor (Z.over U).O) (ComplexShape.up ℤ)]
+attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived sliceTensorAdditive
+  sliceTensorObjAdditive sliceHasMapBifunctor
 
-attribute [local instance] sliceTensorAdditive sliceTensorObjAdditive sliceHasMapBifunctor
+/-- Let `K` be a complex with tor-amplitude in `[a, ∞)`, and let `P ⟶ K|_V` be an approximation in
+the degrees `≥ a - 1` by a strictly perfect complex with terms in the degrees `≤ b`. Then `K` is
+isomorphic in the derived category to a strictly perfect complex over the objects of a covering of
+`V`. -/
+theorem exists_coveringSieve_isStrictlyPerfect_of_isApproximation
+    (T : DerivedTensorProduct.{u, u, u, d} X) {K : CochainComplex (RingedSite.Modules.{u, u, u} X)
+      ℤ}
+    {a b : ℤ} (hK : HasTorAmplitudeGE T (DerivedCategory.Q.obj K) a) {V : X.C}
+    {P : CochainComplex (_root_.SheafOfModules.{u} ((ringSheaf X.O).over V)) ℤ}
+    (hP : IsStrictlyPerfect ((ringSheaf X.O).over V) P)
+    (hb : ∀ i, b < i → IsZero (P.X i)) {α : P ⟶ X.restrictComplex K V}
+    (hα : IsApproximation α (a - 1)) :
+    ∃ S : Sieve V, S ∈ X.J V ∧ ∀ ⦃W : X.C⦄ (g : W ⟶ V), S g →
+      ∃ Q : CochainComplex (_root_.SheafOfModules.{u} ((ringSheaf X.O).over W)) ℤ,
+        IsStrictlyPerfect ((ringSheaf X.O).over W) Q ∧
+          Nonempty (DerivedCategory.Q.obj Q ≅ DerivedCategory.Q.obj (X.restrictComplex K W)) := by
+  let F := _root_.SheafOfModules.overFunctor.{u} (ringSheaf X.O) V
+  obtain ⟨⟨e⟩, hflat, hfp⟩ := isFlat_opcycles_of_isApproximation (X := X.over V)
+    (canonicalDerivedTensorProduct.{u, u, d} (X.over V)) hP hb hα
+    ((hasTorAmplitudeGE_derivedRestriction T V _ _ a hK).of_iso
+      (F.mapDerivedCategoryFactors.app K).symm)
+  obtain ⟨S, hS, h⟩ := exists_coveringSieve_isStrictlyPerfect_truncGE hP a hflat hfp
+  refine ⟨S, hS, fun W g hg ↦ ⟨_, h g hg, ⟨?_⟩⟩⟩
+  have := overMap_preservesFiniteColimits (R := ringSheaf X.O) g
+  have := overMap_preservesFiniteLimits (R := ringSheaf X.O) g
+  let G := _root_.SheafOfModules.overMap.{u} (ringSheaf X.O) g
+  exact (G.mapDerivedCategoryFactors.app (P.truncGE a)).symm ≪≫ G.mapDerivedCategory.mapIso e ≪≫
+    X.restrictComplexOverMapIso K g
 
-variable
-  [∀ U : Z.C, (Z.J.over U).HasSheafCompose (forget₂ CommRingCat.{0} RingCat.{0})]
-  [∀ U : Z.C, (Z.J.over U).HasSheafCompose (forget₂ RingCat.{0} AddCommGrpCat.{0})]
-  [∀ (U : Z.C) (W : Over U), HasWeakSheafify ((Z.J.over U).over W) AddCommGrpCat.{0}]
-  [∀ (U : Z.C) (W : Over U),
-    ((Z.J.over U).over W).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ (U : Z.C) (W : Over U),
-    ((Z.J.over U).over W).HasSheafCompose (forget₂ RingCat.{0} AddCommGrpCat.{0})]
-
-/-- **Stacks 08FD on a slice, read through `SheafOfModules.overMap`, with the
-finite-presentation hypothesis given explicitly** rather than as an instance.
-
-`DCAG.SheafOfModules.exists_coveringSieve_isDirectSummandOfFiniteFree_overMap` asks for
-`SheafOfModules.IsFinitePresentation` as an instance, and typeclass synthesis does not cross
-between the two spellings of the structure sheaf of a slice; see the implementation notes of
-this file. -/
-theorem exists_coveringSieve_isDirectSummandOfFiniteFree_overMap_of_isFinitePresentation
-    {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-    [∀ T : C, HasSheafify (J.over T) AddCommGrpCat.{max u v}]
-    [∀ T : C, (J.over T).WEqualsLocallyBijective AddCommGrpCat.{max u v}]
-    [∀ T : C, (J.over T).HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]
-    [∀ T : C, (J.over T).HasSheafCompose (forget₂ RingCat.{max u v} AddCommGrpCat.{max u v})]
-    (U : C)
-    [∀ T : Over U, HasWeakSheafify ((J.over U).over T) AddCommGrpCat.{max u v}]
-    [∀ T : Over U, ((J.over U).over T).WEqualsLocallyBijective AddCommGrpCat.{max u v}]
-    [∀ T : Over U, ((J.over U).over T).HasSheafCompose
-      (forget₂ RingCat.{max u v} AddCommGrpCat.{max u v})]
-    (O : Sheaf J CommRingCat.{max u v})
-    (F : _root_.SheafOfModules.{max u v} (commRingSheafToRingSheaf (O.over U)))
-    (hfp : F.IsFinitePresentation) (hF : SheafOfModules.IsFlat (O := O.over U) F)
-    (W₀ : Over U) :
-    ∃ S : Sieve W₀, S ∈ (J.over U) W₀ ∧ ∀ {W : Over U} (g : W ⟶ W₀), S g →
-      IsDirectSummandOfFiniteFree ((commRingSheafToRingSheaf O).over W.left)
-        ((_root_.SheafOfModules.overMap.{max u v}
-          (commRingSheafToRingSheaf O) W.hom).obj F) :=
-  have := hfp
-  exists_coveringSieve_isDirectSummandOfFiniteFree_overMap U O F hF W₀
-
-/-- Restriction along an arrow of the site preserves finite limits, by Stacks 04IX. -/
-local instance critPreservesFiniteLimitsOverMap {U V : Z.C} (g : V ⟶ U) :
-    PreservesFiniteLimits
-      (_root_.SheafOfModules.overMap.{0} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) g) :=
-  DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteLimits g
-
-/-- Restriction along an arrow of the site preserves finite colimits, by Stacks 04IX. -/
-local instance critPreservesFiniteColimitsOverMap {U V : Z.C} (g : V ⟶ U) :
-    PreservesFiniteColimits
-      (_root_.SheafOfModules.overMap.{0} (DCAG.SheafOfModules.Tensor.ringSheaf Z.O) g) :=
-  DCAG.SheafOfModules.LocalCokernel.overMap_preservesFiniteColimits g
-
-end Proof
+/-- **Tag 08G7.** An object of `D(O)` with tor-amplitude in `[a, b]` that is
+`(a - 1)`-pseudo-coherent is perfect. -/
+@[stacks 08G7]
+theorem isPerfect_of_hasTorAmplitude (T : DerivedTensorProduct.{u, u, u, d} X)
+    (E : RingedSite.DerivedModules.{u, u, u, d} X) (a b : ℤ) (hab : a ≤ b)
+    (hamp : HasTorAmplitude T E a b) (hE : X.IsPseudoCoherentFrom E (a - 1)) : X.IsPerfect E := by
+  let R := ringSheaf X.O
+  let K := DerivedCategory.Q.objPreimage E
+  let eK : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
+  have h0 (i : ℤ) (hi : b < i) : IsZero (K.homology i) :=
+    (isZero_homology_of_hasTorAmplitude T E hamp (Set.notMem_Icc_of_gt hi)).of_iso
+      (((DerivedCategory.homologyFunctorFactors _ i).app K).symm ≪≫
+        (DerivedCategory.homologyFunctor _ i).mapIso eK)
+  refine RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general X E fun U ↦ ?_
+  obtain ⟨S, hS, h⟩ := RingedSite.exists_isApproximation_of_isZero_homology (by lia : a - 1 ≤ b)
+    (X.isPseudoCoherentComplexFrom_of_iso E _ hE K eK) h0 U
+  obtain ⟨S', hS', h'⟩ := X.J.exists_mem_of_locally hS (fun V _ ↦
+    ∃ Q : CochainComplex (_root_.SheafOfModules.{u} ((ringSheaf X.O).over V)) ℤ, IsStrictlyPerfect
+        (R.over V) Q ∧
+      Nonempty (DerivedCategory.Q.obj Q ≅ DerivedCategory.Q.obj (X.restrictComplex K V))) (by
+    rintro V _ ⟨V', c, f, hf, rfl⟩
+    obtain ⟨P, hP, hb, α, hα⟩ := h f hf
+    obtain ⟨T', hT', hQ⟩ := exists_coveringSieve_isStrictlyPerfect_of_isApproximation T
+      ((hasTorAmplitudeGE_of_hasTorAmplitude T E a b hamp).of_iso eK) hP hb hα
+    exact ⟨T'.pullback c, X.J.pullback_stable c hT', fun W g hg ↦ hQ _ hg⟩)
+  refine ⟨S'.arrows, by rwa [Sieve.generate_sieve], fun V f hf ↦ ?_⟩
+  obtain ⟨Q, hQ, ⟨e⟩⟩ := h' f hf
+  let F := _root_.SheafOfModules.overFunctor.{u} R V
+  exact ⟨Q, hQ, ⟨e ≪≫ (F.mapDerivedCategoryFactors.app K).symm ≪≫ F.mapDerivedCategory.mapIso eK⟩⟩
 
 end DCAG.SheafOfModules.DerivedTensorProduct
 

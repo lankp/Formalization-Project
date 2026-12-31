@@ -2,45 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/GeometricModuleStalkComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FlatStalk
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardExact
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCriterion
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.CategoryTheory.Abelian.Pseudoelements
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleSupportInvariance
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalk
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricModuleStalkGerm
-public import Preliminaries.Tags.StacksAttribute
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleRestrictionInverseImage
+public import Preliminaries.ModulesOnSites.Sheaf.FlatStalk
 
 /-!
-# The two presentations of the stalk of a sheaf of modules at a point of a site
+# Two forms of the stalk of a sheaf of modules
 
-Let `(C, J)` be a site, `p` a point of it, `O` a sheaf of commutative rings on `C` and `F` a
-sheaf of `O`-modules.  Two constructions of the stalk `F_p`, as a module over the stalk ring
-`O_p`, are in use:
-
-* `DCAG.moduleStalk`, the value at `F` of the stalk functor
-  `DCAG.sheafModuleFiberOfCommRing`, built from the colimit over the whole category of
-  elements of the fibre functor of `p`;
-* `DCAG.moduleStalkLarge`, a colimit over a *small final model* of that category, of the
-  sections raised to a module universe `m` independent of the universe of the structure rings.
-
-At `m` the universe of the structure rings the two are modules over one and the same ring, and
-this file identifies them.  The identification is the one that matches germs: the germ of a
-section over a neighbourhood of `p` on one side is the germ of the same section on the other.
+Let $p$ be a point of a site, $O$ a sheaf of commutative rings and $F$ a sheaf of $O$-modules. The
+stalk of $F$ at $p$ has two forms: `DCAG.moduleStalk` is a colimit over all neighbourhoods of $p$,
+and `DCAG.moduleStalkLarge` is a colimit over a small final category of neighbourhoods. This file
+proves that they are isomorphic, compatibly with germs.
 
 ## Main definitions
 
-* `DCAG.liftedModuleStalkGerm`: the germ maps into `DCAG.moduleStalk`, read on the lifted
-  sections of which the final-model stalk is a colimit.
-* `DCAG.moduleStalkLargeToModuleStalk` and `DCAG.moduleStalkToModuleStalkLarge`: the two
-  comparison maps, each determined by sending a germ to the germ of the same section.
+* `DCAG.moduleStalkLargeToModuleStalk`, `DCAG.moduleStalkToModuleStalkLarge`: the maps between the
+  two stalks that send germs to germs.
+* `DCAG.moduleStalkLargeLinearEquiv`, `DCAG.moduleStalkLargeIso`: the isomorphism of the two stalks.
 
 ## Main results
 
-* `DCAG.moduleStalkLargeLinearEquiv` and `DCAG.moduleStalkLargeIso`: the comparison, as a
-  linear equivalence over the stalk of `O` and as an isomorphism of `ModuleCat` objects.
-* `DCAG.exists_ringStalkGerm_and_moduleStalkLargeGerm`: an element of the stalk of the
-  structure sheaf and an element of the final-model stalk are germs of sections over one common
-  neighbourhood of the point.
+* `DCAG.exists_ringStalkGerm_and_moduleStalkLargeGerm`: elements of the stalks of $O$ and $F$ are
+  germs of sections over a common neighbourhood.
 
 ## References
 
@@ -66,45 +61,40 @@ variable {C : Type t} [Category.{v} C] [LocallySmall.{w} C]
   (p : J.Point.{w}) (O : Sheaf J CommRingCat.{w})
   (F : SheafOfModules.{w} (commRingSheafToRingSheaf O))
 
-/-! ### The two comparison maps -/
+/-! ### The maps between the two stalks -/
 
-/-- The germ maps into `DCAG.moduleStalk`, read on the lifted sections that the final-model
-stalk is a colimit of. -/
+/-- The germ in `DCAG.moduleStalk` of a section over a neighbourhood of `p`, as a map on the lifted
+sections. -/
 def liftedModuleStalkGerm (U : C) (ξ : p.fiber.obj U) :
     (liftedSectionPresheaf.{w} O F).obj (op U) ⟶ AddCommGrpCat.of (moduleStalk p O F) :=
   AddCommGrpCat.ofHom ((moduleStalkGerm p O F U ξ).comp
     (AddEquiv.ulift (α := F.val.obj (op U))).toAddMonoidHom)
 
-/-- The germ maps into `DCAG.moduleStalk` on lifted sections are compatible with restriction
-along a morphism of neighbourhoods. -/
+/-- The maps `DCAG.liftedModuleStalkGerm` are compatible with restriction. -/
 theorem liftedModuleStalkGerm_w ⦃V U : C⦄ (g : V ⟶ U) (η : p.fiber.obj V) :
     (liftedSectionPresheaf.{w} O F).map g.op ≫ liftedModuleStalkGerm p O F V η =
       liftedModuleStalkGerm p O F U (p.fiber.map g η) :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext fun s ↦ moduleStalkGerm_restrict p O F g η s.down)
 
-/-- The germ maps into the final-model stalk are compatible with restriction along a morphism of
-neighbourhoods. -/
+/-- The germ maps of `DCAG.moduleStalkLarge` are compatible with restriction. -/
 theorem moduleStalkLargeGerm_hom_w ⦃V U : C⦄ (g : V ⟶ U) (η : p.fiber.obj V) :
     F.val.presheaf.map g.op ≫ AddCommGrpCat.ofHom (moduleStalkLargeGerm p O F V η) =
       AddCommGrpCat.ofHom (moduleStalkLargeGerm p O F U (p.fiber.map g η)) :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext fun s ↦ moduleStalkLargeGerm_w p O F g η s)
 
-/-- The comparison out of the final-model stalk: the germ of a section over a neighbourhood of
-`p` goes to the germ of the same section in `DCAG.moduleStalk`. -/
+/-- The map from `DCAG.moduleStalkLarge` to `DCAG.moduleStalk` that sends germs to germs. -/
 def moduleStalkLargeToModuleStalk : moduleStalkLarge.{w} p O F →+ moduleStalk p O F :=
   (p.presheafFiberDesc (liftedModuleStalkGerm p O F)
       (liftedModuleStalkGerm_w p O F)).hom.comp
     (moduleStalkLargeFinalIso.{w} p O F).hom.hom
 
-/-- The comparison into the final-model stalk: the germ of a section over a neighbourhood of
-`p` goes to the germ of the same section in `DCAG.moduleStalkLarge`. -/
+/-- The map from `DCAG.moduleStalk` to `DCAG.moduleStalkLarge` that sends germs to germs. -/
 def moduleStalkToModuleStalkLarge : moduleStalk p O F →+ moduleStalkLarge.{w} p O F :=
   (p.presheafFiberDesc (P := F.val.presheaf)
     (fun U ξ ↦ AddCommGrpCat.ofHom (moduleStalkLargeGerm p O F U ξ))
     (moduleStalkLargeGerm_hom_w p O F)).hom
 
-/-- The comparison out of the final-model stalk sends a germ to the germ of the same
-section. -/
+/-- The map `DCAG.moduleStalkLargeToModuleStalk` sends the germ of a section to its germ. -/
 theorem moduleStalkLargeToModuleStalk_germ (U : C) (ξ : p.fiber.obj U)
     (s : F.val.obj (op U)) :
     moduleStalkLargeToModuleStalk p O F (moduleStalkLargeGerm p O F U ξ s) =
@@ -121,7 +111,7 @@ theorem moduleStalkLargeToModuleStalk_germ (U : C) (ξ : p.fiber.obj U)
     (p.toPresheafFiber_presheafFiberDesc (liftedModuleStalkGerm p O F)
       (liftedModuleStalkGerm_w p O F) U ξ) (ULift.up s)
 
-/-- The comparison into the final-model stalk sends a germ to the germ of the same section. -/
+/-- The map `DCAG.moduleStalkToModuleStalkLarge` sends the germ of a section to its germ. -/
 theorem moduleStalkToModuleStalkLarge_germ (U : C) (ξ : p.fiber.obj U)
     (s : F.val.obj (op U)) :
     moduleStalkToModuleStalkLarge p O F (moduleStalkGerm p O F U ξ s) =
@@ -131,10 +121,10 @@ theorem moduleStalkToModuleStalkLarge_germ (U : C) (ξ : p.fiber.obj U)
       (fun U ξ ↦ AddCommGrpCat.ofHom (moduleStalkLargeGerm p O F U ξ))
       (moduleStalkLargeGerm_hom_w p O F) U ξ) s
 
-/-! ### The comparison -/
+/-! ### The isomorphism -/
 
-/-- Every germ of the final-model stalk is fixed by the round trip through
-`DCAG.moduleStalk`. -/
+/-- The map `DCAG.moduleStalkToModuleStalkLarge` is a left inverse of
+`DCAG.moduleStalkLargeToModuleStalk`. -/
 theorem moduleStalkLargeToModuleStalk_leftInverse :
     Function.LeftInverse (moduleStalkToModuleStalkLarge p O F)
       (moduleStalkLargeToModuleStalk p O F) := by
@@ -142,8 +132,8 @@ theorem moduleStalkLargeToModuleStalk_leftInverse :
   obtain ⟨U, ξ, s, rfl⟩ := moduleStalkLargeGerm_jointly_surjective p O F z
   rw [moduleStalkLargeToModuleStalk_germ, moduleStalkToModuleStalkLarge_germ]
 
-/-- Every germ of `DCAG.moduleStalk` is fixed by the round trip through the final-model
-stalk. -/
+/-- The map `DCAG.moduleStalkToModuleStalkLarge` is a right inverse of
+`DCAG.moduleStalkLargeToModuleStalk`. -/
 theorem moduleStalkLargeToModuleStalk_rightInverse :
     Function.RightInverse (moduleStalkToModuleStalkLarge p O F)
       (moduleStalkLargeToModuleStalk p O F) := by
@@ -151,8 +141,8 @@ theorem moduleStalkLargeToModuleStalk_rightInverse :
   obtain ⟨U, ξ, s, rfl⟩ := moduleStalkGerm_jointly_surjective p O F z
   rw [moduleStalkToModuleStalkLarge_germ, moduleStalkLargeToModuleStalk_germ]
 
-/-- An element of the stalk of the structure sheaf and an element of the final-model stalk of a
-sheaf of modules are germs of sections over one common neighbourhood of the point. -/
+/-- An element of the stalk of `O` and an element of the stalk of `F` are germs of sections over a
+common neighbourhood of `p`. -/
 theorem exists_ringStalkGerm_and_moduleStalkLargeGerm
     (r : (p.presheafFiber (A := CommRingCat.{w})).obj O.obj)
     (z : moduleStalkLarge.{w} p O F) :
@@ -168,15 +158,14 @@ theorem exists_ringStalkGerm_and_moduleStalkLargeGerm
   · rwa [ringStalkGerm_restrict, hg₁ ()]
   · rwa [moduleStalkLargeGerm_w, hg₂ ()]
 
-/-- **The two stalks agree**, as an isomorphism of additive groups carrying the germ of a
-section to the germ of the same section. -/
+/-- The isomorphism of the two stalks of `F` as abelian groups. -/
 def moduleStalkLargeAddEquiv : moduleStalkLarge.{w} p O F ≃+ moduleStalk p O F where
   __ := moduleStalkLargeToModuleStalk p O F
   invFun := moduleStalkToModuleStalkLarge p O F
   left_inv := moduleStalkLargeToModuleStalk_leftInverse p O F
   right_inv := moduleStalkLargeToModuleStalk_rightInverse p O F
 
-/-- **The two stalks agree**, as a linear equivalence over the stalk of `O`. -/
+/-- The isomorphism of the two stalks of `F`, linear over the stalk of `O`. -/
 def moduleStalkLargeLinearEquiv :
     moduleStalkLarge.{w} p O F ≃ₗ[(p.presheafFiber (A := CommRingCat.{w})).obj O.obj]
       moduleStalk p O F where
@@ -191,7 +180,7 @@ def moduleStalkLargeLinearEquiv :
       moduleStalkLargeToModuleStalk_germ, moduleStalkGerm_smul]
     rfl
 
-/-- **The two stalks agree**, as an isomorphism of modules over the stalk of `O`. -/
+/-- The isomorphism of the two stalks of `F` as modules over the stalk of `O`. -/
 def moduleStalkLargeIso : moduleStalkLarge.{w} p O F ≅ moduleStalk p O F :=
   (moduleStalkLargeLinearEquiv p O F).toModuleIso
 

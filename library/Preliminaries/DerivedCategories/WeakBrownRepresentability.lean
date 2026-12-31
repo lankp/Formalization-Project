@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Triangulated/WeakBrownRepresentability.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, docstrings and proofs.
 -/
 module
 
@@ -12,92 +12,33 @@ public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import Mathlib.CategoryTheory.Triangulated.Opposite.Pretriangulated
 import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.CategoryTheory.Limits.Shapes.Opposites.Products
-import Mathlib.CategoryTheory.Limits.Types.Limits
 import Mathlib.CategoryTheory.Triangulated.Yoneda
 
 /-!
 # Brown representability for a triangulated category with a set of generators
 
-Let `𝒟` be a triangulated category with direct sums and let `E : ι → 𝒟` be a family of objects
-of `𝒟` such that
-
-1. every nonzero object `X` of `𝒟` receives a nonzero morphism `E i ⟶ X` from some member of
-   the family, and
-2. for every family `X : ℕ → 𝒟`, every morphism `α : E i ⟶ ∐ X` into its direct sum factors as
-   `α = γ ≫ Sigma.map β` for some `j : ℕ → ι`, morphisms `β n : E (j n) ⟶ X n` and
-   `γ : E i ⟶ ∐ fun n ↦ E (j n)`.
-
-Then every contravariant cohomological functor `H : 𝒟ᵒᵖ ⥤ AddCommGrpCat` which transforms
-direct sums into products is representable: there is an object `X` of `𝒟` and an isomorphism
-`Hom_𝒟(-, X) ≅ H` of abelian group valued functors. This is a weak form of Brown
-representability; the representing object is built as the homotopy colimit of a sequence
-`X₁ → X₂ → ⋯` starting from a direct sum of members of the family. Each step takes the cone
-of a map from another such direct sum, killing the evaluation kernel on the generators.
-
 ## Main results
 
-* `exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma`: the weak Brown
-  representability theorem stated above.
+* `exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma`, in the namespace
+  `CategoryTheory.Pretriangulated`: let `𝒟` be a triangulated category with direct sums and `E` a
+  family of objects such that every nonzero object receives a nonzero morphism from some `E i`, and
+  such that a morphism from `E i` to a countable direct sum factors through a direct sum of
+  morphisms from members of `E`. Then every contravariant cohomological functor to abelian groups
+  that transforms direct sums into products is representable.
 
 ## Implementation notes
 
-A contravariant cohomological functor on `𝒟` is a homological functor on `𝒟ᵒᵖ`, which is
-Mathlib's convention for this notion: `preadditiveYoneda.obj X : 𝒟ᵒᵖ ⥤ AddCommGrpCat` is
-`Functor.IsHomological`. Since a direct sum in `𝒟` is a product in `𝒟ᵒᵖ`, "`H` transforms direct
-sums into products" is `Limits.PreservesLimitsOfShape (Discrete J) H`, asked for every index type
-`J` of the size of the direct sums that `𝒟` is assumed to have; the countable case used in
-hypothesis (2) follows from it along `Discrete ℕ ≌ Discrete (ULift ℕ)`, as does the existence of
-the countable direct sums themselves along `Limits.hasCoproducts_shrink`.
+A contravariant cohomological functor is a homological functor on `𝒟ᵒᵖ`. The family `E` is indexed
+by a type `ι : Type w`, and direct sums are demanded for index types in `Type (max w v)`. The size
+matters: the family of all objects always satisfies the two conditions.
 
-For telescope injectivity, cover each tower term by a coproduct of generators. Finite partial
-sums give a left inverse on these covers, and exactness of coproducts of distinguished triangles,
-together with condition (2), allows descent through their kernels. Only evaluation-kernel maps
-are killed. The construction retains a map from any initial element which is surjective on the
-generators. Repeating it on a cone or a binary direct sum then gives injectivity or surjectivity
-of evaluation on every object, since the shifted generators detect isomorphisms.
-
-The source's *set* `ℰ` of objects is a family `E : ι → 𝒟` indexed by a type `ι : Type w`, and not
-an `ObjectProperty 𝒟`; the conditions only refer to `ℰ` through its members, so nothing is lost,
-and this is where the source's smallness requirement on `ℰ` lives. It is essential rather than
-cosmetic: conditions (1) and (2) hold for the family of *all* objects of `𝒟` (take `E := X` and
-`f := 𝟙 X` in (1), and `Eₙ := Xₙ`, `βₙ := 𝟙 Xₙ`, `γ := α` in (2)), so if `ℰ` were allowed to be
-indexed by `Ob 𝒟` the hypotheses would carry no information — and the direct sums used to
-construct the representing object would then be indexed by types as large as `Ob 𝒟`, which
-categories such as the derived category of a ring do not possess. Asking instead for coproducts
-of families indexed by `Type (max w v)`, with `v` the universe of the morphisms of `𝒟`, is the
-size condition under which the construction runs, and it is satisfied in the intended examples:
-for `𝒟 = D(Mod R)` one may take `ι := ℤ` and `E n := R⟦n⟧`, an index type in `Type 0`, so that
-`max w v = v` and only the direct sums that `D(Mod R)` has are asked for.
-
-On faithfulness. (1) `E`, `hE` and `hE'` are conditions (1) and (2) and
-are what make the representing object exist, the coproducts are the source's "with direct sums"
-and are needed already to state (2), and the two hypotheses on `H` are its being cohomological
-and transforming direct sums into products; `IsTriangulated 𝒟` is the source's word
-"triangulated". The proof below in fact needs only the pretriangulated axioms; the
-statement retains the source's triangulated hypothesis.
-(2) The category, the family and the functor are the source's `𝒟`, `ℰ` and `H`, with `H` valued
-in abelian groups as in the source, and the countable sums in (2) are indexed by `ℕ` as there.
-(3) The conclusion is the source's "`H` is representable"; it is pinned as an isomorphism of
-`AddCommGrpCat`-valued functors `preadditiveYoneda.obj X ≅ H`, i.e. as representability in the
-additive sense, which for a functor with values in abelian groups is the meaning of the word and
-is stronger than representability of the underlying set valued functor.
-(4) The instantiation is not degenerate: with `𝒟 = D(Mod R)`, `ι = ℤ` and `E n = R⟦n⟧` both
-hypotheses on `E` hold — (1) because a nonzero object `X` has `Hⁱ X ≠ 0` for some `i`, and
-`Hom(R⟦-i⟧, X) = Hⁱ X` as `R` is free, so some `E (-i) ⟶ X` is nonzero; and (2) because `R⟦n⟧` is
-compact, so `α : R⟦n⟧ ⟶ ∐ X` is a finite sum `∑_{m ∈ S} βₘ ≫ Sigma.ι X m` with `βₘ : R⟦n⟧ ⟶ Xₘ`,
-and taking `j` constant equal to `n`, `β` those `βₘ` extended by zero outside `S` and
-`γ = ∑_{m ∈ S} Sigma.ι _ m` the diagonal of `S` gives `α = γ ≫ Sigma.map β`. The conclusion, on
-the other hand, fails for cohomological functors that do not transform direct sums into products,
-so neither the hypotheses nor the conclusion are vacuous. The shifts in that family are what make
-(1) hold, and a family without them does not do so: `ι = PUnit` with `E _ = R` fails (1), because
-`Hom_{D(Mod R)}(R, X) = H⁰ X` vanishes on a nonzero complex concentrated in a nonzero degree,
-while condition (1) as stated contains no shifts of its own. This matches the source, whose proof
-replaces `ℰ` by `⋃_{i ∈ ℤ} ℰ[i]` only *after* assuming (1).
+The representing object is the homotopy colimit of a sequence `X₁ ⟶ X₂ ⟶ ⋯`. It begins with a direct
+sum of members of `E`, and each step is the cone of a morphism from another such direct sum.
 
 ## References
 
-* [Stacks project, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG), a weak version of
-  Theorem A of H. Krause, *A Brown representability theorem via coherent functors*.
+* [Stacks Project, Tag 0GYG](https://stacks.math.columbia.edu/tag/0GYG)
+* H. Krause, *A Brown representability theorem via coherent functors*, Theorem A
 -/
 
 @[expose] public section
@@ -113,23 +54,23 @@ section Evaluation
 
 variable {D : Type u} [Category.{v} D] (H : Dᵒᵖ ⥤ AddCommGrpCat.{v})
 
+/-- The functor `H` is additive on morphisms, evaluated at an element. -/
 private lemma map_op_sub_apply [Preadditive D] [H.Additive] {X Y : D} (f g : X ⟶ Y)
     (x : H.obj (op Y)) : H.map (f - g).op x = H.map f.op x - H.map g.op x := by
   simp
 
-/-- Composition in the source of a contravariant functor acts on elements by successive
-application. -/
+/-- The functor `H` maps a composite to the composite in the other order, on elements. -/
 private lemma map_op_comp_apply {X Y Z : D} (f : X ⟶ Y) (g : Y ⟶ Z) (x : H.obj (op Z)) :
     H.map (f ≫ g).op x = H.map f.op (H.map g.op x) := by
   simp
 
-/-- Two morphisms inducing the same map on an element differ by a morphism killing it. -/
+/-- If `f` and `g` map `x` to the same element, then `f - g` maps `x` to zero. -/
 private lemma map_op_sub_eq_zero [Preadditive D] [H.Additive] {X Y : D} {f g : X ⟶ Y}
     {x : H.obj (op Y)} (h : H.map f.op x = H.map g.op x) : H.map (f - g).op x = 0 := by
   rw [map_op_sub_apply, h, sub_self]
 
-/-- For a distinguished triangle `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` and a homological functor
-`H : Dᵒᵖ ⥤ Ab`, an element of `H(Y)` killed by `H(X ⟶ Y)` comes from `H(Z)`. -/
+/-- Let `X ⟶ Y ⟶ Z ⟶ X⟦1⟧` be a distinguished triangle and `H` a homological functor on `Dᵒᵖ`. An
+element of `H(Y)` that maps to zero in `H(X)` comes from `H(Z)`. -/
 private lemma exists_map_op_eq_of_distTriang [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [H.IsHomological]
     {X Y Z : D} (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ X⟦(1 : ℤ)⟧)
@@ -139,8 +80,6 @@ private lemma exists_map_op_eq_of_distTriang [Preadditive D] [HasZeroObject D] [
 
 end Evaluation
 
-/- Condition (2) implies Krause's condition (G2): countable sums of maps which are
-surjective on morphisms from the generators retain that property. -/
 section Factorization
 
 variable {D : Type u} [Category.{v} D] [Preadditive D]
@@ -152,6 +91,7 @@ variable {D : Type u} [Category.{v} D] [Preadditive D]
 include hE'
 
 omit [Preadditive D] in
+/-- If each `f n : X n ⟶ Y n` is surjective on morphisms from the `E i`, then so is `∐ X ⟶ ∐ Y`. -/
 private lemma surjective_sigma_of_factorsThroughSigma
     (X Y : ℕ → D) (f : ∀ n, X n ⟶ Y n)
     (hf : ∀ n i, Function.Surjective (fun g : E i ⟶ X n ↦ g ≫ f n)) (i : ι) :
@@ -169,6 +109,7 @@ section EquivalenceFactorization
 
 variable {D : Type u} [Category.{v} D] [HasCoproducts.{0} D] {ι : Type w} (E : ι → D)
 
+/-- Condition (2) of the main theorem holds for the image of `E` under an equivalence. -/
 private lemma equivalence_factorsThroughSigma
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
       (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
@@ -211,6 +152,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasShift D ℤ]
 
 include hshift
 
+/-- If `E` is closed under the shift by `-1` and `f` is injective on morphisms from the `E i`, then
+so is `f⟦1⟧`. -/
 private lemma comp_shift_eq_zero {X Y : D} (f : X ⟶ Y)
     (hf : ∀ i (g : E i ⟶ X), g ≫ f = 0 → g = 0)
     (i : ι) (g : E i ⟶ X⟦(1 : ℤ)⟧) (hg : g ≫ f⟦1⟧' = 0) : g = 0 := by
@@ -226,6 +169,8 @@ private lemma comp_shift_eq_zero {X Y : D} (f : X ⟶ Y)
   rw [Functor.map_zero, ← cancel_epi e.hom, ← cancel_mono (u.hom.app X)]
   simpa using hβ
 
+/-- If `E` is closed under the shift by `-1` and detects nonzero objects, then a morphism that is
+bijective on morphisms from the `E i` is an isomorphism. -/
 private lemma isIso_of_bijective_on_generators
     [HasZeroObject D] [Pretriangulated D]
     (hE : ∀ X : D, ¬ IsZero X → ∃ (i : ι) (f : E i ⟶ X), f ≠ 0)
@@ -256,6 +201,7 @@ variable {D : Type u} [Category.{v} D] (H : Dᵒᵖ ⥤ AddCommGrpCat.{v})
   {J : Type w} (X : J → D) [HasCoproduct X]
   [PreservesLimitsOfShape (Discrete J) H]
 
+/-- An element of `H(∐ X)` is the same as a family of elements of the `H(X j)`. -/
 private lemma coproduct_elements_bijective :
     Function.Bijective (fun a : H.obj (op (∐ X)) ↦
       fun j ↦ H.map (Sigma.ι X j).op a) := by
@@ -281,8 +227,6 @@ private lemma coproduct_elements_bijective :
 
 end CoproductElements
 
-/- Products of distinguished triangles in the opposite category give the exactness
-of countable coproducts needed for descent through generator-coproduct covers. -/
 section CoproductExactness
 
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
@@ -291,6 +235,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
 
 omit [Preadditive D] [HasShift D ℤ] [HasZeroObject D]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
+/-- The isomorphism between the opposite of a coproduct and the product of the opposites is natural.
+-/
 private lemma opCoproductIsoProduct_naturality (X Y : J → D) (f : ∀ j, X j ⟶ Y j) :
     (opCoproductIsoProduct Y).hom ≫ Limits.Pi.map (fun j ↦ (f j).op) =
       (Limits.Sigma.map f).op ≫ (opCoproductIsoProduct X).hom := by
@@ -298,6 +244,8 @@ private lemma opCoproductIsoProduct_naturality (X Y : J → D) (f : ∀ j, X j �
   intro j
   simp [← op_comp]
 
+/-- Let `T j` be distinguished triangles `X j ⟶ Y j ⟶ Z j ⟶ (X j)⟦1⟧`. A morphism to `∐ Y` that is
+zero in `∐ Z` factors through `∐ X`. -/
 private lemma sigma_coyoneda_exact (T : J → Triangle D)
     (hT : ∀ j, T j ∈ distTriang D) {A : D}
     (f : A ⟶ ∐ fun j ↦ (T j).obj₂)
@@ -328,8 +276,6 @@ private lemma sigma_coyoneda_exact (T : J → Triangle D)
 
 end CoproductExactness
 
-/- A componentwise inclusion of kernels on the generators survives a countable
-coproduct. This is the descent step in the telescope argument. -/
 section KernelDescent
 
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
@@ -341,6 +287,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
 
 include hE'
 
+/-- Let `g n : P n ⟶ Y` be zero on the morphisms from the `E i` that `q n : P n ⟶ X n` kills. Then
+`∐ P ⟶ Y` is zero on the morphisms from the `E i` that `∐ P ⟶ ∐ X` kills. -/
 private lemma sigma_desc_kills_kernel
     (P X : ℕ → D) (q : ∀ n, P n ⟶ X n) {Y : D} (g : ∀ n, P n ⟶ Y)
     (hg : ∀ n i (f : E i ⟶ P n), f ≫ q n = 0 → f ≫ g n = 0)
@@ -362,10 +310,59 @@ private lemma sigma_desc_kills_kernel
     simp [hz]
   rw [hz, comp_zero]
 
+/-- Let `X₀ ⟶ X₁ ⟶ ⋯` be a sequence covered by a sequence `P₀ ⟶ P₁ ⟶ ⋯` such that morphisms from the
+`E i` lift to the `P n`. If there are morphisms `g n : P n ⟶ ∐ X` that are zero on the kernels of
+the covers and satisfy `g n - s n ≫ g (n + 1) = q n`, then the telescope morphism of `X` is
+injective on morphisms from the `E i`. -/
+private lemma telescope_injective_of_section {X P : ℕ → D} (t : ∀ n, X n ⟶ X (n + 1))
+    (q : ∀ n, P n ⟶ X n) (s : ∀ n, P n ⟶ P (n + 1)) (g : ∀ n, P n ⟶ ∐ X)
+    (hq : ∀ n i, Function.Surjective (fun f : E i ⟶ P n ↦ f ≫ q n))
+    (hs : ∀ n, s n ≫ q (n + 1) = q n ≫ t n)
+    (hg : ∀ n i (f : E i ⟶ P n), f ≫ q n = 0 → f ≫ g n = 0)
+    (hgs : ∀ n, g n - s n ≫ g (n + 1) = q n ≫ Sigma.ι X n) (i : ι) (α : E i ⟶ ∐ X)
+    (hα : α ≫ (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))) = 0) : α = 0 := by
+  let τX := 𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))
+  let τP := 𝟙 (∐ P) - Sigma.desc (fun n ↦ s n ≫ Sigma.ι P (n + 1))
+  have hτq : τP ≫ Limits.Sigma.map q = Limits.Sigma.map q ≫ τX := by
+    refine Sigma.hom_ext _ _ fun n ↦ ?_
+    simp only [Preadditive.sub_comp, Category.id_comp, Preadditive.comp_sub, Sigma.ι_map,
+      colimit.ι_desc_assoc, Discrete.functor_obj_eq_as, Cofan.mk_pt, Cofan.mk_ι_app,
+      Category.assoc, Category.comp_id, Sigma.ι_map_assoc, colimit.ι_desc, sub_right_inj, τP, τX]
+    rw [reassoc_of% hs n]
+  have hτg : τP ≫ Sigma.desc g = Limits.Sigma.map q := by
+    refine Sigma.hom_ext _ _ fun n ↦ ?_
+    simpa [τP, Preadditive.comp_sub, Preadditive.sub_comp] using hgs n
+  obtain ⟨β, hβ : β ≫ Limits.Sigma.map q = α⟩ :=
+    surjective_sigma_of_factorsThroughSigma E hE' P X q hq i α
+  have hβτ : (β ≫ τP) ≫ Limits.Sigma.map q = 0 := by
+    rw [Category.assoc, hτq, ← Category.assoc, hβ]
+    exact hα
+  have hz := sigma_desc_kills_kernel E hE' P X q g hg i (β ≫ τP) hβτ
+  simpa only [Category.assoc, hτg, hβ] using hz
+
+/-- Let `X₀ ⟶ X₁ ⟶ ⋯` be a sequence under an object `B`, covered by a sequence `P₀ ⟶ P₁ ⟶ ⋯` such
+that morphisms from the `E i` lift to the `P n`. Suppose that `P n ⟶ X n ⟶ X (n + 1)` factors
+through `B` by morphisms `P n ⟶ B` that are compatible after composition with `B ⟶ X m`. Then the
+telescope morphism of `X` is injective on morphisms from the `E i`. -/
+private lemma telescope_injective_of_factors {B : D} {X P : ℕ → D} (t : ∀ n, X n ⟶ X (n + 1))
+    (q : ∀ n, P n ⟶ X n) (s : ∀ n, P n ⟶ P (n + 1)) (d : ∀ n, P n ⟶ B) (u : ∀ n, B ⟶ X n)
+    (hq : ∀ n i, Function.Surjective (fun f : E i ⟶ P n ↦ f ≫ q n))
+    (hs : ∀ n, s n ≫ q (n + 1) = q n ≫ t n) (hqt : ∀ n, q n ≫ t n = d n ≫ u (n + 1))
+    (hsd : ∀ n m, (s n ≫ d (n + 1)) ≫ u m = d n ≫ u m)
+    (hd : ∀ n i (f : E i ⟶ P n), f ≫ q n = 0 → ∀ k, f ≫ d n ≫ u k = 0) (i : ι) (α : E i ⟶ ∐ X)
+    (hα : α ≫ (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))) = 0) : α = 0 := by
+  let g (n : ℕ) : P n ⟶ ∐ X :=
+    q n ≫ Sigma.ι X n - d n ≫ u n ≫ Sigma.ι X n -
+      ∑ k ∈ Finset.range n, d n ≫ u k ≫ Sigma.ι X k
+  refine telescope_injective_of_section E hE' t q s g hq hs (fun n j f hf ↦ ?_) (fun n ↦ ?_) i α hα
+  · have hfu (k : ℕ) := reassoc_of% hd n j f hf k
+    simp [g, Preadditive.comp_sub, Preadditive.comp_sum, reassoc_of% hf, hfu]
+  · simp only [g, Preadditive.comp_sub, Preadditive.comp_add, Preadditive.comp_sum,
+      ← Category.assoc, hs, hqt, hsd, Finset.sum_range_succ]
+    abel
+
 end KernelDescent
 
-/- The initial element is surjective on the generators. A subsequent cone kills
-precisely the generator maps in its evaluation kernel, and the element extends. -/
 section Approximation
 
 variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
@@ -376,6 +373,7 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
 
 omit [Preadditive D] [HasShift D ℤ] [HasZeroObject D]
   [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [H.IsHomological] in
+/-- There is an element of some `H(X)` that is surjective on the `E i`. -/
 private lemma exists_generator_surjective_element :
     ∃ (X : D) (a : H.obj (op X)),
       ∀ i, Function.Surjective (fun f : E i ⟶ X ↦ H.map f.op a) := by
@@ -384,6 +382,8 @@ private lemma exists_generator_surjective_element :
   obtain ⟨a, ha⟩ := (coproduct_elements_bijective H Y).2 (fun j ↦ j.2)
   exact ⟨∐ Y, a, fun i b ↦ ⟨Sigma.ι Y ⟨i, b⟩, congrFun ha ⟨i, b⟩⟩⟩
 
+/-- For `a ∈ H(X)` there is a morphism `X ⟶ Y` such that `a` comes from `H(Y)` and every morphism `E
+i ⟶ X` that kills `a` is zero in `Y`. -/
 private lemma exists_kernel_killing_extension (X : D) (a : H.obj (op X)) :
     ∃ (Y : D) (t : X ⟶ Y) (b : H.obj (op Y)), H.map t.op b = a ∧
       ∀ i (f : E i ⟶ X), H.map f.op a = 0 → f ≫ t = 0 := by
@@ -415,6 +415,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
 
 omit [HasCoproducts.{max w v} D] [HasCoproducts.{0} D]
   [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H] in
+/-- Let `t : X ⟶ Y` be zero on the morphisms from the `E i` that kill `a`. Two morphisms `E i ⟶ X`
+with the same value at `a` agree after composition with `t`. -/
 private lemma comp_eq_of_evaluation_eq {X Y : D} (a : H.obj (op X))
     (t : X ⟶ Y) (ht : ∀ i (f : E i ⟶ X), H.map f.op a = 0 → f ≫ t = 0)
     (i : ι) (f g : E i ⟶ X) (h : H.map f.op a = H.map g.op a) :
@@ -424,6 +426,8 @@ private lemma comp_eq_of_evaluation_eq {X Y : D} (a : H.obj (op X))
 
 omit [HasCoproducts.{0} D]
   [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H] in
+/-- Let `t : X ⟶ Y` be zero on the morphisms from the `E i` that kill `a`. Two morphisms from a
+direct sum of members of `E` to `X` with the same value at `a` agree after composition with `t`. -/
 private lemma coproduct_comp_eq_of_evaluation_eq
     {J : Type (max w v)} (j : J → ι) {X Y : D} (a : H.obj (op X))
     (t : X ⟶ Y) (ht : ∀ i (f : E i ⟶ X), H.map f.op a = 0 → f ≫ t = 0)
@@ -439,6 +443,10 @@ private lemma coproduct_comp_eq_of_evaluation_eq
 evaluation kernel. Cover each term by a coproduct of generators `P n`. The maps
 `g n` below are finite partial sums giving a left inverse to the telescope after
 descent; no vanishing of arbitrary generator maps is asserted. -/
+/-- Let `X₀ ⟶ X₁ ⟶ ⋯` be a sequence under `B` with compatible elements `a n ∈ H(X n)` over `aB ∈
+H(B)`, where `aB` is surjective on the `E i`. If each morphism of the sequence and each `B ⟶ X n` is
+zero on the morphisms from the `E i` that kill the element, then the telescope morphism is injective
+on morphisms from the `E i`. -/
 private lemma telescope_injective_of_kernel_killing
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
       (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
@@ -454,78 +462,84 @@ private lemma telescope_injective_of_kernel_killing
     (i : ι) (α : E i ⟶ ∐ X)
     (hα : α ≫ (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))) = 0) :
     α = 0 := by
-  classical
   let J (n : ℕ) := Σ i, E i ⟶ X n
   let F (n : ℕ) : J n → D := fun j ↦ E j.1
   let P (n : ℕ) := ∐ F n
   let q (n : ℕ) : P n ⟶ X n := Sigma.desc fun j ↦ j.2
-  have hq : ∀ n i, Function.Surjective (fun f : E i ⟶ P n ↦ f ≫ q n) := by
-    intro n i f
-    exact ⟨Sigma.ι (F n) ⟨i, f⟩, by simp [q]⟩
+  have hq : ∀ n i, Function.Surjective (fun f : E i ⟶ P n ↦ f ≫ q n) :=
+    fun n i f ↦ ⟨Sigma.ι (F n) ⟨i, f⟩, by simp [q]⟩
   choose δ hδ using fun n (j : J n) ↦ hB j.1 (H.map j.2.op (a n))
   let d (n : ℕ) : P n ⟶ B := Sigma.desc (δ n)
   have hd (n : ℕ) : H.map (d n).op aB = H.map (q n).op (a n) := by
-    apply (coproduct_elements_bijective H (F n)).1
-    funext j
+    refine (coproduct_elements_bijective H (F n)).1 (funext fun j ↦ ?_)
     simp only [← ConcreteCategory.comp_apply, ← H.map_comp, ← op_comp]
     simpa [d, q] using hδ n j
-  let s (n : ℕ) : P n ⟶ P (n + 1) :=
-    Sigma.desc fun j ↦ Sigma.ι (F (n + 1)) ⟨j.1, j.2 ≫ t n⟩
-  have hs (n : ℕ) : s n ≫ q (n + 1) = q n ≫ t n := by
-    apply Sigma.hom_ext
-    intro j
-    simp [s, q]
+  let s (n : ℕ) : P n ⟶ P (n + 1) := Sigma.desc fun j ↦ Sigma.ι (F (n + 1)) ⟨j.1, j.2 ≫ t n⟩
+  have hs (n : ℕ) : s n ≫ q (n + 1) = q n ≫ t n :=
+    Sigma.hom_ext _ _ fun j ↦ by simp [s, q]
   have hsd (n m : ℕ) : (s n ≫ d (n + 1)) ≫ u m = d n ≫ u m := by
-    apply coproduct_comp_eq_of_evaluation_eq E H (fun j : J n ↦ j.1)
-      aB (u m) (huz m)
+    refine coproduct_comp_eq_of_evaluation_eq E H (fun j : J n ↦ j.1) aB (u m) (huz m) _ _ ?_
     simp only [map_op_comp_apply, hd]
     rw [← map_op_comp_apply, hs]
     simp [ha]
   have hqt (n : ℕ) : q n ≫ t n = d n ≫ u (n + 1) := by
     rw [← hu, ← Category.assoc]
-    apply coproduct_comp_eq_of_evaluation_eq E H (fun j : J n ↦ j.1)
-      (a n) (t n) (ht n)
+    refine coproduct_comp_eq_of_evaluation_eq E H (fun j : J n ↦ j.1) (a n) (t n) (ht n) _ _ ?_
     simp [hua, hd]
-  let g (n : ℕ) : P n ⟶ ∐ X :=
-    q n ≫ Sigma.ι X n - d n ≫ u n ≫ Sigma.ι X n -
-      ∑ k ∈ Finset.range n, d n ≫ u k ≫ Sigma.ι X k
-  have hg (n : ℕ) (j : ι) (f : E j ⟶ P n) (hf : f ≫ q n = 0) :
-      f ≫ g n = 0 := by
-    have hfd : H.map (f ≫ d n).op aB = 0 := by
-      simp only [map_op_comp_apply, hd]
-      rw [← map_op_comp_apply, hf]
-      simp
-    have hfu (k : ℕ) : f ≫ d n ≫ u k = 0 := by
-      simpa only [Category.assoc] using huz k j (f ≫ d n) hfd
-    simp [g, Preadditive.comp_sub, Preadditive.comp_sum, ← Category.assoc,
-      hf, hfu]
-  have hgs (n : ℕ) : g n - s n ≫ g (n + 1) = q n ≫ Sigma.ι X n := by
-    simp only [g, Preadditive.comp_sub, Preadditive.comp_add, Preadditive.comp_sum,
-      ← Category.assoc, hs, hqt, hsd, Finset.sum_range_succ]
-    abel
-  let τX := 𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))
-  let τP := 𝟙 (∐ P) - Sigma.desc (fun n ↦ s n ≫ Sigma.ι P (n + 1))
-  have hτq : τP ≫ Limits.Sigma.map q = Limits.Sigma.map q ≫ τX := by
-    apply Sigma.hom_ext
-    intro n
-    simp only [Preadditive.sub_comp, Category.id_comp, Preadditive.comp_sub, Sigma.ι_map,
-      colimit.ι_desc_assoc, Discrete.functor_obj_eq_as, Cofan.mk_pt, Cofan.mk_ι_app,
-      Category.assoc, Category.comp_id, Sigma.ι_map_assoc, colimit.ι_desc, sub_right_inj, τP, τX]
-    simpa only [Category.assoc] using congrArg (fun f ↦ f ≫ Sigma.ι X (n + 1)) (hs n)
-  have hτg : τP ≫ Sigma.desc g = Limits.Sigma.map q := by
-    apply Sigma.hom_ext
-    intro n
-    simpa [τP, Preadditive.comp_sub, Preadditive.sub_comp] using hgs n
-  obtain ⟨β, hβ⟩ := surjective_sigma_of_factorsThroughSigma E hE' P X q hq i α
-  dsimp only at hβ
-  have hβτ : (β ≫ τP) ≫ Limits.Sigma.map q = 0 := by
-    rw [Category.assoc, hτq, ← Category.assoc, hβ]
-    exact hα
-  have hz := sigma_desc_kills_kernel E hE' P X q g hg i (β ≫ τP) hβτ
-  simpa only [Category.assoc, hτg, hβ] using hz
+  refine telescope_injective_of_factors E hE' t q s d u hq hs hqt hsd (fun n j f hf k ↦ ?_) i α hα
+  have hfd : H.map (f ≫ d n).op aB = 0 := by
+    rw [map_op_comp_apply, hd, ← map_op_comp_apply, hf]
+    simp
+  simpa only [Category.assoc] using huz k j (f ≫ d n) hfd
+
+omit [HasCoproducts.{max w v} D] [H.IsHomological]
+  [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H] in
+/-- In the triangle of the telescope morphism of `X₀ ⟶ X₁ ⟶ ⋯`, the morphisms `X n ⟶ ∐ X ⟶ Y` are
+compatible. -/
+private lemma telescope_ι_comp {X : ℕ → D} (t : ∀ n, X n ⟶ X (n + 1)) {Y : D} {q : ∐ X ⟶ Y}
+    {d : Y ⟶ (∐ X)⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))) q d
+      ∈ distTriang D) (n : ℕ) : t n ≫ Sigma.ι X (n + 1) ≫ q = Sigma.ι X n ≫ q := by
+  have hz := Sigma.ι X n ≫= comp_distTriang_mor_zero₁₂ _ hT
+  have hz' : Sigma.ι X n ≫ q - t n ≫ Sigma.ι X (n + 1) ≫ q = 0 := by
+    simpa [Preadditive.comp_sub, Preadditive.sub_comp] using hz
+  exact (sub_eq_zero.mp hz').symm
 
 omit [HasCoproducts.{max w v} D]
   [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H] in
+/-- In the situation of `telescope_evaluation_bijective`, a morphism `E i ⟶ Y` factors through
+`B`. -/
+private lemma exists_comp_telescope_eq
+    (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
+      (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
+        α = γ ≫ Limits.Sigma.map β)
+    {B : D} {aB : H.obj (op B)}
+    (hB : ∀ i, Function.Surjective (fun f : E i ⟶ B ↦ H.map f.op aB))
+    {X : ℕ → D} {t : ∀ n, X n ⟶ X (n + 1)} {a : ∀ n, H.obj (op (X n))}
+    (ht : ∀ n i (f : E i ⟶ X n), H.map f.op (a n) = 0 → f ≫ t n = 0)
+    {u : ∀ n, B ⟶ X n} (hua : ∀ n, H.map (u n).op (a n) = aB)
+    {Y : D} {q : ∐ X ⟶ Y} {d : Y ⟶ (∐ X)⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1))) q d
+      ∈ distTriang D) {r : B ⟶ Y} (hur : ∀ n, u n ≫ Sigma.ι X n ≫ q = r)
+    {i : ι} (f : E i ⟶ Y) (hfd : f ≫ d = 0) : ∃ g : E i ⟶ B, g ≫ r = f := by
+  obtain ⟨α, hα : f = α ≫ q⟩ := Triangle.coyoneda_exact₃ _ hT f hfd
+  obtain ⟨j, β, γ, hγ⟩ := hE' X i α
+  choose δ hδ using fun n ↦ hB (j n) (H.map (β n).op (a n))
+  have hβ (n : ℕ) : β n ≫ t n = (δ n ≫ u n) ≫ t n := by
+    apply comp_eq_of_evaluation_eq E H (a n) (t n) (ht n) (j n)
+    simp [hua, hδ]
+  have hβq (n : ℕ) : β n ≫ Sigma.ι X n ≫ q = δ n ≫ r := by
+    rw [← telescope_ι_comp t hT, ← Category.assoc (β n), hβ]
+    simp [telescope_ι_comp t hT, hur]
+  have hm : Limits.Sigma.map β ≫ q = Sigma.desc δ ≫ r :=
+    Sigma.hom_ext _ _ fun n ↦ by simpa using hβq n
+  exact ⟨γ ≫ Sigma.desc δ, by rw [Category.assoc, ← hm, ← Category.assoc, ← hγ, ← hα]⟩
+
+omit [HasCoproducts.{max w v} D]
+  [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H] in
+/-- In the situation of `telescope_injective_of_kernel_killing`, let `Y` be the cone of the
+telescope morphism and `b ∈ H(Y)` an element over the `a n`. If the shift of the telescope morphism
+is injective on morphisms from the `E i`, then `b` represents `H` on the `E i`. -/
 private lemma telescope_evaluation_bijective
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
       (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
@@ -544,42 +558,17 @@ private lemma telescope_evaluation_bijective
     (hshift : ∀ i (f : E i ⟶ (∐ X)⟦(1 : ℤ)⟧),
       f ≫ (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1)))⟦1⟧' = 0 → f = 0)
     (i : ι) : Function.Bijective (fun f : E i ⟶ Y ↦ H.map f.op b) := by
-  have hq (n : ℕ) : t n ≫ Sigma.ι X (n + 1) ≫ q = Sigma.ι X n ≫ q := by
-    have hz := congrArg (fun f ↦ Sigma.ι X n ≫ f) (comp_distTriang_mor_zero₁₂ _ hT)
-    have hz' : Sigma.ι X n ≫ q - t n ≫ Sigma.ι X (n + 1) ≫ q = 0 := by
-      simpa [Preadditive.comp_sub, Preadditive.sub_comp] using hz
-    exact (sub_eq_zero.mp hz').symm
   let r : B ⟶ Y := u 0 ≫ Sigma.ι X 0 ≫ q
   have hur (n : ℕ) : u n ≫ Sigma.ι X n ≫ q = r := by
     induction n with
     | zero => rfl
-    | succ n ih => rw [← hu, Category.assoc, hq, ih]
-  have hr : H.map r.op b = aB := by
-    have hb' := hb 0
-    simp only [r, map_op_comp_apply] at hb' ⊢
-    rw [hb', hua]
+    | succ n ih => rw [← hu, Category.assoc, telescope_ι_comp t hT, ih]
+  have hr : H.map r.op b = aB := by rw [map_op_comp_apply, hb, hua]
   have hfactor (f : E i ⟶ Y) : ∃ g : E i ⟶ B, g ≫ r = f := by
-    have hfd : f ≫ d = 0 := by
-      apply hshift i (f ≫ d)
-      have hz := comp_distTriang_mor_zero₃₁ _ hT
-      dsimp only [Triangle.mk_mor₃, Triangle.mk_mor₁] at hz
-      simpa only [Category.assoc, comp_zero] using congrArg (fun z ↦ f ≫ z) hz
-    obtain ⟨α, hα⟩ := Triangle.coyoneda_exact₃ _ hT f hfd
-    dsimp only [Triangle.mk_mor₂] at hα
-    obtain ⟨j, β, γ, hγ⟩ := hE' X i α
-    choose δ hδ using fun n ↦ hB (j n) (H.map (β n).op (a n))
-    have hβ (n : ℕ) : β n ≫ t n = (δ n ≫ u n) ≫ t n := by
-      apply comp_eq_of_evaluation_eq E H (a n) (t n) (ht n) (j n)
-      simp [hua, hδ]
-    have hβq (n : ℕ) : β n ≫ Sigma.ι X n ≫ q = δ n ≫ r := by
-      rw [← hq, ← Category.assoc (β n), hβ]
-      simp [hq, hur]
-    have hm : Limits.Sigma.map β ≫ q = Sigma.desc δ ≫ r := by
-      apply Sigma.hom_ext
-      intro n
-      simpa using hβq n
-    refine ⟨γ ≫ Sigma.desc δ, ?_⟩
-    rw [Category.assoc, ← hm, ← Category.assoc, ← hγ, ← hα]
+    refine exists_comp_telescope_eq E H hE' hB ht hua hT hur f (hshift i (f ≫ d) ?_)
+    have hz : d ≫ (𝟙 (∐ X) - Sigma.desc (fun n ↦ t n ≫ Sigma.ι X (n + 1)))⟦1⟧' = 0 :=
+      comp_distTriang_mor_zero₃₁ _ hT
+    rw [Category.assoc, hz, comp_zero]
   have hzero (f : E i ⟶ Y) (hf : H.map f.op b = 0) : f = 0 := by
     obtain ⟨g, rfl⟩ := hfactor f
     have hg : H.map g.op aB = 0 := by
@@ -603,6 +592,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
   [HasCoproducts.{0} D] (H : Dᵒᵖ ⥤ AddCommGrpCat.{v}) [H.IsHomological]
   [PreservesLimitsOfShape (Discrete ℕ) H]
 
+/-- Compatible elements of the `H(X n)` for a sequence `X₀ ⟶ X₁ ⟶ ⋯` come from an element of `H(Y)`,
+where `Y` is the cone of the telescope morphism. -/
 private lemma exists_telescope_element
     (X : ℕ → D) (t : ∀ n, X n ⟶ X (n + 1)) (a : ∀ n, H.obj (op (X n)))
     (ha : ∀ n, H.map (t n).op (a (n + 1)) = a n) :
@@ -637,8 +628,38 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
   [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H]
   [PreservesLimitsOfShape (Discrete ℕ) H]
 
-/- Run the construction from any element which is surjective on generators.
-Keeping the map from that starting object is essential for the final argument. -/
+omit [HasCoproducts.{0} D] [PreservesLimitsOfShape (Discrete ℕ) H] in
+/-- For an element `aB ∈ H(B)` there is a sequence `X₀ ⟶ X₁ ⟶ ⋯` under `B` with compatible elements
+`a n ∈ H(X n)` over `aB` such that each morphism of the sequence, and each `B ⟶ X n`, is zero on the
+morphisms from the `E i` that kill the element. -/
+private lemma exists_kernel_killing_sequence (B : D) (aB : H.obj (op B)) :
+    ∃ (X : ℕ → D) (t : ∀ n, X n ⟶ X (n + 1)) (a : ∀ n, H.obj (op (X n))) (u : ∀ n, B ⟶ X n),
+      (∀ n, H.map (t n).op (a (n + 1)) = a n) ∧
+      (∀ n i (f : E i ⟶ X n), H.map f.op (a n) = 0 → f ≫ t n = 0) ∧
+      (∀ n, u n ≫ t n = u (n + 1)) ∧ (∀ n, H.map (u n).op (a n) = aB) ∧
+      ∀ n i (f : E i ⟶ B), H.map f.op aB = 0 → f ≫ u n = 0 := by
+  let S := Σ X : D, H.obj (op X)
+  have hs (s : S) : ∃ s' : S, ∃ t : s.1 ⟶ s'.1, H.map t.op s'.2 = s.2 ∧
+      ∀ i (f : E i ⟶ s.1), H.map f.op s.2 = 0 → f ≫ t = 0 := by
+    obtain ⟨Y, t, b, h₁, h₂⟩ := exists_kernel_killing_extension E H s.1 s.2
+    exact ⟨⟨Y, b⟩, t, h₁, h₂⟩
+  choose next step hstep hkill using hs
+  let seq : ℕ → S := fun n ↦ Nat.rec ⟨B, aB⟩ (fun _ s ↦ next s) n
+  let u : ∀ n, B ⟶ (seq (n + 1)).1 := Nat.rec (motive := fun n ↦ B ⟶ (seq (n + 1)).1)
+    (step ⟨B, aB⟩) (fun n u ↦ u ≫ step (seq (n + 1)))
+  have hu (n : ℕ) : u n ≫ step (seq (n + 1)) = u (n + 1) := rfl
+  refine ⟨fun n ↦ (seq (n + 1)).1, fun n ↦ step (seq (n + 1)), fun n ↦ (seq (n + 1)).2, u,
+    fun n ↦ hstep _, fun n ↦ hkill _, hu, fun n ↦ ?_, fun n i f hf ↦ ?_⟩
+  · induction n with
+    | zero => exact hstep ⟨B, aB⟩
+    | succ n ih => exact (map_op_comp_apply H _ _ _).trans ((congrArg _ (hstep _)).trans ih)
+  · induction n with
+    | zero => exact hkill ⟨B, aB⟩ i f hf
+    | succ n ih => rw [← hu, ← Category.assoc, ih, zero_comp]
+
+/-- If `E` is closed under the shift by `-1` and `aB ∈ H(B)` is surjective on the `E i`, then there
+is a morphism `B ⟶ Y` such that `aB` comes from an element of `H(Y)` that represents `H` on the `E
+i`. -/
 private lemma exists_generator_bijective_extension
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
       (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
@@ -648,40 +669,9 @@ private lemma exists_generator_bijective_extension
     (hB : ∀ i, Function.Surjective (fun f : E i ⟶ B ↦ H.map f.op aB)) :
     ∃ (Y : D) (b : H.obj (op Y)) (r : B ⟶ Y),
       H.map r.op b = aB ∧ ∀ i, Function.Bijective (fun f : E i ⟶ Y ↦ H.map f.op b) := by
-  classical
-  let S := Σ X : D, H.obj (op X)
-  have hs (s : S) : ∃ s' : S, ∃ t : s.1 ⟶ s'.1,
-      H.map t.op s'.2 = s.2 ∧
-        ∀ i (f : E i ⟶ s.1), H.map f.op s.2 = 0 → f ≫ t = 0 := by
-    obtain ⟨Y, t, b, h₁, h₂⟩ := exists_kernel_killing_extension E H s.1 s.2
-    exact ⟨⟨Y, b⟩, t, h₁, h₂⟩
-  choose next step hstep hkill using hs
-  let seq : ℕ → S := fun n ↦ Nat.rec ⟨B, aB⟩ (fun _ s ↦ next s) n
-  let X (n : ℕ) := (seq (n + 1)).1
-  let a (n : ℕ) : H.obj (op (X n)) := (seq (n + 1)).2
-  let t (n : ℕ) : X n ⟶ X (n + 1) := step (seq (n + 1))
-  have ha (n : ℕ) : H.map (t n).op (a (n + 1)) = a n := hstep (seq (n + 1))
-  have ht (n : ℕ) (i : ι) (f : E i ⟶ X n) (hf : H.map f.op (a n) = 0) :
-      f ≫ t n = 0 := hkill (seq (n + 1)) i f hf
-  let u : ∀ n, B ⟶ X n := Nat.rec (motive := fun n ↦ B ⟶ X n)
-    (step ⟨B, aB⟩) (fun n u ↦ u ≫ t n)
-  have hu (n : ℕ) : u n ≫ t n = u (n + 1) := rfl
-  have hua (n : ℕ) : H.map (u n).op (a n) = aB := by
-    induction n with
-    | zero => exact hstep ⟨B, aB⟩
-    | succ n ih =>
-      rw [← hu]
-      simpa only [map_op_comp_apply, ha] using ih
-  have huz (n : ℕ) (i : ι) (f : E i ⟶ B) (hf : H.map f.op aB = 0) : f ≫ u n = 0 := by
-    induction n with
-    | zero => exact hkill ⟨B, aB⟩ i f hf
-    | succ n ih => rw [← hu, ← Category.assoc, ih, zero_comp]
+  obtain ⟨X, t, a, u, ha, ht, hu, hua, huz⟩ := exists_kernel_killing_sequence E H B aB
   obtain ⟨Y, q, d, b, hT, hb⟩ := exists_telescope_element H X t a ha
-  let r := u 0 ≫ Sigma.ι X 0 ≫ q
-  have hr : H.map r.op b = aB := by
-    dsimp only [r]
-    rw [op_comp, H.map_comp, ConcreteCategory.comp_apply, hb, hua]
-  refine ⟨Y, b, r, hr, ?_⟩
+  refine ⟨Y, b, u 0 ≫ Sigma.ι X 0 ≫ q, by rw [map_op_comp_apply, hb, hua], ?_⟩
   exact telescope_evaluation_bijective E H hE' B aB hB X t a ht u hu hua huz Y q d b hT hb
     fun i f hf ↦ comp_shift_eq_zero E hshift _
       (fun j α hα ↦ telescope_injective_of_kernel_killing E H hE' B aB hB X t a ha ht
@@ -701,6 +691,8 @@ variable {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D]
 omit [HasCoproducts.{max w v} D] [HasCoproducts.{0} D] [H.IsHomological]
   [∀ J : Type (max w v), PreservesLimitsOfShape (Discrete J) H]
   [PreservesLimitsOfShape (Discrete ℕ) H] in
+/-- Let `a ∈ H(X)` and `b ∈ H(Y)` represent `H` on the `E i`. A morphism `X ⟶ Y` that maps `b` to
+`a` is an isomorphism. -/
 private lemma isIso_of_generator_evaluations
     (hE : ∀ X : D, ¬ IsZero X → ∃ (i : ι) (f : E i ⟶ X), f ≠ 0)
     (hshift : ∀ i, ∃ j, Nonempty (E j ≅ (E i)⟦(-1 : ℤ)⟧))
@@ -720,10 +712,28 @@ private lemma isIso_of_generator_evaluations
     refine ⟨h, (hb i).1 ?_⟩
     simpa only [map_op_comp_apply, hf] using hh
 
-/- Upgrade generator-wise representability using the seeded construction. To kill
-a map in the evaluation kernel, start again from its cone. To represent an element
-on `X`, start again from `Z ⊞ X`. In both cases the comparison from `Z` is an
-isomorphism because the shifted generators detect isomorphisms. -/
+/-- Let `a ∈ H(Z)` represent `H` on the members of `E`, and let `a` be the image of `c ∈ H(C)` under
+`w : Z ⟶ C`. Then there is a morphism `r : C ⟶ Y` such that `w ≫ r` is an isomorphism and `c` comes
+from `H(Y)`. -/
+private lemma exists_isIso_comp_of_generator_bijective
+    (hE : ∀ X : D, ¬ IsZero X → ∃ (i : ι) (f : E i ⟶ X), f ≠ 0)
+    (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
+      (β : ∀ n, E (j n) ⟶ X n) (γ : E i ⟶ ∐ fun n ↦ E (j n)),
+        α = γ ≫ Limits.Sigma.map β)
+    (hshift : ∀ i, ∃ j, Nonempty (E j ≅ (E i)⟦(-1 : ℤ)⟧)) {Z C : D} {a : H.obj (op Z)}
+    (ha : ∀ i, Function.Bijective (fun f : E i ⟶ Z ↦ H.map f.op a))
+    (w : Z ⟶ C) (c : H.obj (op C)) (hw : H.map w.op c = a) :
+    ∃ (Y : D) (r : C ⟶ Y) (b : H.obj (op Y)),
+      H.map r.op b = c ∧ H.map (w ≫ r).op b = a ∧ IsIso (w ≫ r) := by
+  have hC (i : ι) : Function.Surjective (fun g : E i ⟶ C ↦ H.map g.op c) := fun x ↦ by
+    obtain ⟨g, hg⟩ := (ha i).2 x
+    exact ⟨g ≫ w, by simpa only [map_op_comp_apply, hw] using hg⟩
+  obtain ⟨Y, b, r, hr, hY⟩ := exists_generator_bijective_extension E H hE' hshift C c hC
+  have hs : H.map (w ≫ r).op b = a := by rw [map_op_comp_apply, hr, hw]
+  exact ⟨Y, r, b, hr, hs, isIso_of_generator_evaluations E H hE hshift a b ha hY _ hs⟩
+
+/-- If the family `E` is closed under the shift by `-1`, then an element of some `H(Z)` represents
+`H`. -/
 private lemma exists_representing_element_of_shift_closed
     (hE : ∀ X : D, ¬ IsZero X → ∃ (i : ι) (f : E i ⟶ X), f ≠ 0)
     (hE' : ∀ (X : ℕ → D) (i : ι) (α : E i ⟶ ∐ X), ∃ (j : ℕ → ι)
@@ -735,15 +745,8 @@ private lemma exists_representing_element_of_shift_closed
   obtain ⟨B, aB, hB⟩ := exists_generator_surjective_element E H
   obtain ⟨Z, aZ, _, _, hZ⟩ := exists_generator_bijective_extension E H hE' hshift B aB hB
   refine ⟨Z, aZ, fun X ↦ ?_⟩
-  have key {C : D} (w : Z ⟶ C) (c : H.obj (op C)) (hw : H.map w.op c = aZ) :
-      ∃ (Y : D) (r : C ⟶ Y) (b : H.obj (op Y)),
-        H.map r.op b = c ∧ H.map (w ≫ r).op b = aZ ∧ IsIso (w ≫ r) := by
-    have hC (i : ι) : Function.Surjective (fun g : E i ⟶ C ↦ H.map g.op c) := fun a ↦ by
-      obtain ⟨g, hg⟩ := (hZ i).2 a
-      exact ⟨g ≫ w, by simpa only [map_op_comp_apply, hw] using hg⟩
-    obtain ⟨Y, b, r, hr, hY⟩ := exists_generator_bijective_extension E H hE' hshift C c hC
-    have hs : H.map (w ≫ r).op b = aZ := by rw [map_op_comp_apply, hr, hw]
-    exact ⟨Y, r, b, hr, hs, isIso_of_generator_evaluations E H hE hshift aZ b hZ hY _ hs⟩
+  have key {C : D} (w : Z ⟶ C) (c : H.obj (op C)) (hw : H.map w.op c = aZ) :=
+    exists_isIso_comp_of_generator_bijective E H hE hE' hshift hZ w c hw
   have hzero (f : X ⟶ Z) (hf : H.map f.op aZ = 0) : f = 0 := by
     obtain ⟨C, t, d, hT⟩ := distinguished_cocone_triangle f
     obtain ⟨c, hc⟩ := exists_map_op_eq_of_distTriang H _ _ _ hT aZ hf
@@ -763,8 +766,7 @@ private lemma exists_representing_element_of_shift_closed
       simp [c, map_add, ← ConcreteCategory.comp_apply, ← H.map_comp, ← op_comp]
     obtain ⟨Y, r, b, hr, hs, hI⟩ := key biprod.inl c hcZ
     have hi : H.map (inv (biprod.inl ≫ r)).op aZ = b := by
-      rw [← hs, ← map_op_comp_apply, IsIso.inv_hom_id, op_id, H.map_id]
-      rfl
+      rw [← hs, ← map_op_comp_apply, IsIso.inv_hom_id, op_id, H.map_id, ConcreteCategory.id_apply]
     exact ⟨biprod.inr ≫ r ≫ inv (biprod.inl ≫ r), by
       simpa only [map_op_comp_apply, hi, hr] using hcX⟩
 
@@ -775,6 +777,8 @@ section YonedaElement
 variable {D : Type u} [Category.{v} D] [Preadditive D]
   (H : Dᵒᵖ ⥤ AddCommGrpCat.{v}) [H.Additive]
 
+/-- An element `a ∈ H(Z)` such that evaluation at `a` is bijective gives an isomorphism between
+`Hom(-, Z)` and `H`. -/
 private lemma exists_iso_of_representing_element (Z : D) (a : H.obj (op Z))
     (ha : ∀ X : D, Function.Bijective (fun f : X ⟶ Z ↦ H.map f.op a)) :
     Nonempty (preadditiveYoneda.obj Z ≅ H) := by
@@ -798,15 +802,13 @@ private lemma exists_iso_of_representing_element (Z : D) (a : H.obj (op Z))
 
 end YonedaElement
 
-
-/-- **Brown representability**, weak version: let `𝒟` be a triangulated category with direct
-sums and let `E : ι → 𝒟` be a family of objects such that every nonzero object of `𝒟` receives a
-nonzero morphism from some `E i`, and such that every morphism from some `E i` to a countable
-direct sum `∐ X`, `X : ℕ → 𝒟`, factors through a direct sum `∐ fun n ↦ E (j n)` of members of
-the family via a direct sum of morphisms `E (j n) ⟶ X n`. Then a contravariant cohomological
-functor `H : 𝒟ᵒᵖ ⥤ AddCommGrpCat` which transforms direct sums into products is representable. -/
+/-- Brown representability, a weak version. Let `𝒟` be a triangulated category with direct sums
+and `E` a family of objects such that (1) every nonzero object receives a nonzero morphism from some
+`E i`, and (2) every morphism from some `E i` to a countable direct sum `∐ X` factors through a
+direct sum of morphisms `E (j n) ⟶ X n`. Let `H : 𝒟ᵒᵖ ⥤ AddCommGrpCat` be a cohomological functor
+that transforms direct sums into products. Then `H` is representable. -/
 @[stacks 0GYG]
-public theorem exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma
+theorem exists_iso_preadditiveYoneda_of_generating_of_factorsThroughSigma
     {D : Type u} [Category.{v} D] [Preadditive D] [HasZeroObject D] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] [IsTriangulated D]
     [HasCoproducts.{max w v} D] {ι : Type w} (E : ι → D)

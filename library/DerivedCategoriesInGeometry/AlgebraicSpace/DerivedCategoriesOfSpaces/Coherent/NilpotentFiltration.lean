@@ -5,17 +5,41 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+import SchemeTheory.Divisors.TwistedSheaf.StepAssembly
+import SchemeTheory.Divisors.MeromorphicGenericPointDecomposition.Basic
+import SchemeTheory.ConstructionsOfSchemes.TwistPullbackChart.Chart
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjQcohSheaf.AffineVeroneseNaturality
+import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.SymmetricAlgebraGrading
+import SchemeTheory.ConstructionsOfSchemes.RelativeProjTwistGlue.Basic
+import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjStandardOpenScalars
+import SchemeTheory.CohomologyOfSchemes.TwistCohomologyFiniteness.Basic
+import SchemeTheory.CohomologyOfSchemes.CohomologyFinitenessResolution.Basic
+public import Preliminaries.ModulesOnSites.Sheaf.SiteFiniteTypeBridge
+public import Preliminaries.ModulesOnSites.Sheaf.SiteCoherenceKernels
+import Preliminaries.ModulesOnSites.Sheaf.InvertibleRankOne.Unconditional
+import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+import Preliminaries.CommutativeAlgebra.MvPolynomial.AwayMonomialBasis
+import Preliminaries.CohomologyOnSites.Slice.FlatLocality
+import Preliminaries.CohomologyOfSheaves.Leray.BaseVanishingCollapse
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.CoherentModules
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModule
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ChartSectionsKernel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.MorphismKernelIdeal
 public import Preliminaries.Tags.Attribute
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ClosedImmersionCoherentEquivalence
-import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerModuleCoherent
+import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerQuasicoherent
 import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.IdealPowerSupport
+import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.FittingIdealChain
 import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.IdealPowerGradedFamily
 import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.ClosedSubspacePoints
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineEtaleSheafifySections
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.BoundedCoherent.Coherent
+import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.ResolutionPropertyAmple
+import Preliminaries.SitesAndSheaves.DenseSubsiteSheafifySections
+import Preliminaries.SitesAndSheaves.QuasiCompact.CoveringSetOfObjects
+import SchemeTheory.Divisors.AssociatedPoints.Vanishing
 
 /-!
 # The filtration of a coherent module supported on a closed subspace
@@ -47,8 +71,6 @@ universe u
 namespace DCAG.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {W V : AlgebraicSpaces B S hS}
 
@@ -88,7 +110,7 @@ theorem exists_filtration_of_supportOfSheaf_subset (hV : IsNoetherianSpace V) (�
   have hW : IsNoetherianSpace W := BaseChange.isNoetherianSpace_of_isProperHom ι hV
     (isProper_of_isClosedImmersion B S hS W.2 V.2 ι.hom hι)
   obtain ⟨n, hn⟩ := (exists_idealPowSmul_eq_bot_iff_supportOfSheaf_subset_idealZeroLocus B S hS
-    B.contains_terminal V hV F hF I hI).2
+    V hV F hF I hI).2
       (hs.trans (range_pointsMap_subset_idealZeroLocus_kerIdeal B S hS ι hι))
   have hn' : idealPowSubmodule I (n + 1) F = ⊥ :=
     le_bot_iff.1 ((idealPowSubmodule_succ_le I n F).trans hn.le)

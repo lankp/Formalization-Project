@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Groupoids/FiniteFlatAffine/BaseChangeComparison.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -75,6 +75,18 @@ namespace HomOver
 
 variable {S S' : Scheme.{u}} {f : S' ⟶ S} {G' : GroupoidScheme S'} {G : GroupoidScheme S}
 
+/-- The source of the image of a generalized arrow. -/
+private theorem map_arrow_source (P : HomOver f G' G) {T : Over S'} (a : T ⟶ G'.arrows) :
+    ((Over.map f).map a ≫ P.mapArrows) ≫ G.source =
+      (Over.map f).map (a ≫ G'.source) ≫ P.mapObjects := by
+  rw [Category.assoc, P.map_source, Functor.map_comp, Category.assoc]
+
+/-- The target of the image of a generalized arrow. -/
+private theorem map_arrow_target (P : HomOver f G' G) {T : Over S'} (a : T ⟶ G'.arrows) :
+    ((Over.map f).map a ≫ P.mapArrows) ≫ G.target =
+      (Over.map f).map (a ≫ G'.target) ≫ P.mapObjects := by
+  rw [Category.assoc, P.map_target, Functor.map_comp, Category.assoc]
+
 /-- A morphism of groupoid schemes over a morphism of bases, read as a functor between the
 groupoids of generalized points on a test scheme. -/
 noncomputable def evaluationFunctor (P : HomOver f G' G) (T : Over S') :
@@ -82,62 +94,17 @@ noncomputable def evaluationFunctor (P : HomOver f G' G) (T : Over S') :
   obj x := (Over.map f).map x ≫ P.mapObjects
   map {x y} (h : G'.EvaluationHom x y) :=
     { arrow := (Over.map f).map h.arrow ≫ P.mapArrows
-      source_eq := by
-        calc
-          ((Over.map f).map h.arrow ≫ P.mapArrows) ≫ G.source =
-              (Over.map f).map h.arrow ≫ (Over.map f).map G'.source ≫ P.mapObjects := by
-            rw [Category.assoc, P.map_source]
-          _ = (Over.map f).map (h.arrow ≫ G'.source) ≫ P.mapObjects :=
-            congrArg (fun k => k ≫ P.mapObjects)
-              ((Over.map f).map_comp h.arrow G'.source).symm
-          _ = (Over.map f).map x ≫ P.mapObjects := by rw [h.source_eq]
-      target_eq := by
-        calc
-          ((Over.map f).map h.arrow ≫ P.mapArrows) ≫ G.target =
-              (Over.map f).map h.arrow ≫ (Over.map f).map G'.target ≫ P.mapObjects := by
-            rw [Category.assoc, P.map_target]
-          _ = (Over.map f).map (h.arrow ≫ G'.target) ≫ P.mapObjects :=
-            congrArg (fun k => k ≫ P.mapObjects)
-              ((Over.map f).map_comp h.arrow G'.target).symm
-          _ = (Over.map f).map y ≫ P.mapObjects := by rw [h.target_eq] }
+      source_eq := by rw [map_arrow_source, h.source_eq]
+      target_eq := by rw [map_arrow_target, h.target_eq] }
   map_id x := by
-    apply GroupoidScheme.EvaluationHom.ext
+    refine GroupoidScheme.EvaluationHom.ext ?_
     change (Over.map f).map (x ≫ G'.identity) ≫ P.mapArrows =
       ((Over.map f).map x ≫ P.mapObjects) ≫ G.identity
-    rw [Functor.map_comp]
-    calc
-      ((Over.map f).map x ≫ (Over.map f).map G'.identity) ≫ P.mapArrows =
-          (Over.map f).map x ≫ ((Over.map f).map G'.identity ≫ P.mapArrows) := by
-        rw [Category.assoc]
-      _ = (Over.map f).map x ≫ (P.mapObjects ≫ G.identity) := by rw [← P.map_identity]
-      _ = ((Over.map f).map x ≫ P.mapObjects) ≫ G.identity := by rw [Category.assoc]
+    rw [Functor.map_comp, Category.assoc, ← P.map_identity, Category.assoc]
   map_comp (h₁ : G'.EvaluationHom _ _) (h₂ : G'.EvaluationHom _ _) := by
-    apply GroupoidScheme.EvaluationHom.ext
     have w := h₂.source_eq.trans h₁.target_eq.symm
-    have w' : ((Over.map f).map h₂.arrow ≫ P.mapArrows) ≫ G.source =
-        ((Over.map f).map h₁.arrow ≫ P.mapArrows) ≫ G.target := by
-      calc
-        ((Over.map f).map h₂.arrow ≫ P.mapArrows) ≫ G.source =
-            (Over.map f).map h₂.arrow ≫ ((Over.map f).map G'.source ≫ P.mapObjects) := by
-          rw [Category.assoc, P.map_source]
-        _ = ((Over.map f).map h₂.arrow ≫ (Over.map f).map G'.source) ≫ P.mapObjects := by
-          rw [Category.assoc]
-        _ = (Over.map f).map (h₂.arrow ≫ G'.source) ≫ P.mapObjects :=
-          congrArg (fun k => k ≫ P.mapObjects)
-            ((Over.map f).map_comp h₂.arrow G'.source).symm
-        _ = (Over.map f).map (h₁.arrow ≫ G'.target) ≫ P.mapObjects := by rw [w]
-        _ = ((Over.map f).map h₁.arrow ≫ (Over.map f).map G'.target) ≫ P.mapObjects :=
-          congrArg (fun k => k ≫ P.mapObjects)
-            ((Over.map f).map_comp h₁.arrow G'.target)
-        _ = (Over.map f).map h₁.arrow ≫ ((Over.map f).map G'.target ≫ P.mapObjects) := by
-          rw [Category.assoc]
-        _ = ((Over.map f).map h₁.arrow ≫ P.mapArrows) ≫ G.target := by
-          rw [← P.map_target, ← Category.assoc]
-    have hm := P.map_comp T h₂.arrow h₁.arrow w w'
-    change (Over.map f).map (pullback.lift h₂.arrow h₁.arrow w ≫ G'.comp) ≫ P.mapArrows =
-      pullback.lift ((Over.map f).map h₂.arrow ≫ P.mapArrows)
-        ((Over.map f).map h₁.arrow ≫ P.mapArrows) w' ≫ G.comp
-    simpa [GroupoidScheme.compose, Functor.map_comp, Category.assoc] using hm
+    exact GroupoidScheme.EvaluationHom.ext (P.map_comp T h₂.arrow h₁.arrow w
+      (by rw [map_arrow_source, map_arrow_target, w]))
 
 /-- The two legs of the scheme of composable arrows of `G'`, pushed along `P`, are composable
 in `G`. -/
@@ -181,31 +148,18 @@ theorem composablesMap_snd (P : HomOver f G' G) :
 /-- Compatibility of `P` with composition, on underlying schemes. -/
 theorem comp_left (P : HomOver f G' G) :
     G'.comp.left ≫ P.mapArrows.left = composablesMap P ≫ G.comp.left := by
-  set T := pullback G'.source G'.target with hT
-  set a := pullback.fst G'.source G'.target with ha
-  set b := pullback.snd G'.source G'.target with hb
-  have w : a ≫ G'.source = b ≫ G'.target := pullback.condition
-  have w' : ((Over.map f).map a ≫ P.mapArrows) ≫ G.source =
-      ((Over.map f).map b ≫ P.mapArrows) ≫ G.target := by
-    apply Over.OverMorphism.ext
-    change ((Over.map f).map a).left ≫ P.mapArrows.left ≫ G.source.left = _
-    simpa only [ha, hb, Over.map_map_left, Over.comp_left, Category.assoc] using
-      composables_condition P
-  have hm := P.map_comp T a b w w'
-  have hLiftId : pullback.lift a b w = 𝟙 T := by
-    refine pullback.hom_ext ?_ ?_
-    · rw [pullback.lift_fst, Category.id_comp]
-    · rw [pullback.lift_snd, Category.id_comp]
-  have hLift : (pullback.lift ((Over.map f).map a ≫ P.mapArrows)
-      ((Over.map f).map b ≫ P.mapArrows) w').left = composablesMap P :=
-    overFibreProduct_lift_left G.source G.target _ _ w'
-  have hm' := congrArg Over.Hom.left hm
-  simp only [GroupoidScheme.compose, Over.comp_left] at hm'
-  rw [hLiftId] at hm'
-  simpa [hLift] using hm'
+  have w := pullback.condition (f := G'.source) (g := G'.target)
+  have w' : ((Over.map f).map (pullback.fst G'.source G'.target) ≫ P.mapArrows) ≫ G.source =
+      ((Over.map f).map (pullback.snd G'.source G'.target) ≫ P.mapArrows) ≫ G.target := by
+    rw [map_arrow_source, map_arrow_target, w]
+  have hid : pullback.lift _ _ w = 𝟙 (pullback G'.source G'.target) :=
+    pullback.hom_ext (by simp) (by simp)
+  have h := congrArg Over.Hom.left (P.map_comp _ _ _ w w')
+  simp only [GroupoidScheme.compose, Over.comp_left, hid,
+    overFibreProduct_lift_left G.source G.target _ _ w'] at h
+  simpa [composablesMap] using h
 
-/-- Compatibility of `P` with the inverse. This is not part of the data of a morphism of
-groupoid schemes; it follows because a functor between groupoids preserves inverses. -/
+/-- Compatibility of `P` with the inverse. -/
 theorem map_inverse (P : HomOver f G' G) :
     (Over.map f).map G'.inverse ≫ P.mapArrows = P.mapArrows ≫ G.inverse := by
   let F := evaluationFunctor P G'.arrows
@@ -214,7 +168,7 @@ theorem map_inverse (P : HomOver f G' G) :
   let y : G'.Evaluation G'.arrows := G'.target
   let hHom : x ⟶ y := h
   have : IsIso hHom := inferInstance
-  have hInv := congrArg (fun z : F.obj y ⟶ F.obj x => z.arrow) (Functor.map_inv F hHom)
+  have hInv := congrArg (fun z : F.obj y ⟶ F.obj x ↦ z.arrow) (Functor.map_inv F hHom)
   rw [← Groupoid.inv_eq_inv hHom, ← Groupoid.inv_eq_inv (F.map hHom)] at hInv
   change (Over.map f).map (h.arrow ≫ G'.inverse) ≫ P.mapArrows =
     ((Over.map f).map h.arrow ≫ P.mapArrows) ≫ G.inverse at hInv

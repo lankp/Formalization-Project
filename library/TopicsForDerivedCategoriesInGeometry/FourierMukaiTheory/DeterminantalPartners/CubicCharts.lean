@@ -84,14 +84,14 @@ theorem det_evalMatrix_chartCoordinate (j : Fin 3) :
 invertible. -/
 theorem minorIdeal_one_evalMatrix_partnerMatrix {R : Type*} [CommRing R]
     (x : CoordinateIndex.{u} → R) (hx : x ⟨0⟩ = 1 ∨ x ⟨1⟩ = 1 ∨ x ⟨2⟩ = 1) :
-    minorIdeal (evalMatrix partnerMatrix x) 1 = ⊤ := by
+    Matrix.minorIdeal (evalMatrix partnerMatrix x) 1 = ⊤ := by
   rw [evalMatrix_partnerMatrix]
   let M : Matrix (Fin 2) (Fin 2) R := !![x ⟨0⟩, -(x ⟨1⟩ ^ 2 + x ⟨2⟩ ^ 2); x ⟨1⟩, x ⟨0⟩ ^ 2]
-  have h (a b : Fin 2) : M a b ∈ minorIdeal M 1 :=
+  have h (a b : Fin 2) : M a b ∈ Matrix.minorIdeal M 1 :=
     Ideal.subset_span ⟨fun _ ↦ a, fun _ ↦ b, by simp⟩
-  have h00 : x ⟨0⟩ ∈ minorIdeal M 1 := h 0 0
-  have h01 : -(x ⟨1⟩ ^ 2 + x ⟨2⟩ ^ 2) ∈ minorIdeal M 1 := h 0 1
-  have h10 : x ⟨1⟩ ∈ minorIdeal M 1 := h 1 0
+  have h00 : x ⟨0⟩ ∈ Matrix.minorIdeal M 1 := h 0 0
+  have h01 : -(x ⟨1⟩ ^ 2 + x ⟨2⟩ ^ 2) ∈ Matrix.minorIdeal M 1 := h 0 1
+  have h10 : x ⟨1⟩ ∈ Matrix.minorIdeal M 1 := h 1 0
   rw [Ideal.eq_top_iff_one]
   rcases hx with hx | hx | hx
   · rwa [hx] at h00
@@ -101,7 +101,7 @@ theorem minorIdeal_one_evalMatrix_partnerMatrix {R : Type*} [CommRing R]
 
 /-- The entries of the matrix generate the unit ideal on the charts $x_j = 1$ with $j \le 2$. -/
 theorem minorIdeal_one_chartCoordinate (j : Fin 3) :
-    minorIdeal (evalMatrix partnerMatrix.{u} (chartCoordinate k j.castSucc)) 1 = ⊤ := by
+    Matrix.minorIdeal (evalMatrix partnerMatrix.{u} (chartCoordinate k j.castSucc)) 1 = ⊤ := by
   refine minorIdeal_one_evalMatrix_partnerMatrix _ ?_
   have h := chartCoordinate_self.{u} k j.castSucc
   match j with

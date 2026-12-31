@@ -2,42 +2,39 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/RelativeDualizing/ProperOverLocalBase.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RelativeDualizing.NormalizedStalksOfClosedPoints
-public import SchemeTheory.MorphismsOfSchemes.SchemeTheoreticImage.Basic
 
 /-!
-# A complex with upper shriek charts over a local base
+# Upper shriek of a normalized dualizing complex over a local base
 
-Let `S` be an affine scheme whose ring of global sections `A = Γ(S, ⊤)` is a Noetherian local
-ring, let `ω_S` be a complex on `S` which is the associated sheaf of a normalized dualizing
-complex `ω_A` over `A`, and let `f : X ⟶ S` be proper. This is the situation of
-[Stacks, Tag 0AWI]. A complex `L` on `X` which over every affine chart of `f` is the associated
-sheaf of the algebraic upper shriek of the model of `ω_S` — as `f^! ω_S` is, by
-[Stacks, Tag 0BV2] — is a dualizing complex whose associated dimension function vanishes at the
-closed points: a closed point of `X` maps to the closed point of `S` because `f` is closed, and
-there [Stacks, Tag 0E9N] applies.
+Let `S` be the spectrum of a Noetherian local ring `A` with normalized dualizing complex `ω`, and
+let `f : X ⟶ S` be proper.  Let `L` be a complex on `X` that is, on every affine open, the upper
+shriek of `ω`; this holds for `f^! ω` by [Stacks, Tag 0BV2].  Then `L` is a dualizing complex and
+its dimension function is zero at the closed points.  This is the situation of [Stacks, Tag 0AWI].
+
+## Main definitions
+
+* `DCAG.Duality.HasTopCharts`: the condition on `L`.
 
 ## Main results
 
-* `DCAG.Duality.isDualizingComplex_of_isTildeModelOn_top` — a complex modelled on all of an
-  affine scheme by a dualizing complex is a dualizing complex.
-* `DCAG.Duality.HasTopCharts` — the chart description of `L` over the affine open `⊤` of `S`.
-* `DCAG.Duality.isDualizingComplex_of_hasTopCharts` and
-  `DCAG.Duality.associatedShiftFunction_eq_zero_of_hasTopCharts` — the two properties of `L`,
-  and `DCAG.Duality.vanishing_and_support_of_hasTopCharts`,
-  `DCAG.Duality.exists_nontrivial_iff_depth_le_of_hasTopCharts` — the conclusions of
-  [Stacks, Tag 0AWN] and the depth criterion at closed points.
+* `DCAG.Duality.isDualizingComplex_of_isTildeModelOn_top`: dualizing complexes on an affine scheme.
+* `DCAG.Duality.isDualizingComplex_of_hasTopCharts`: `L` is a dualizing complex.
+* `DCAG.Duality.associatedShiftFunction_eq_zero_of_hasTopCharts`: its dimension function is zero at
+  the closed points.
+* `DCAG.Duality.vanishing_and_support_of_hasTopCharts`: the assertions of [Stacks, Tag 0AWN] for
+  `L`.
 
 ## References
 
 * [Stacks Project, Tag 0AWI](https://stacks.math.columbia.edu/tag/0AWI)
 * [Stacks Project, Tag 0AWN](https://stacks.math.columbia.edu/tag/0AWN)
 * [Stacks Project, Tag 0BV2](https://stacks.math.columbia.edu/tag/0BV2)
-* [Stacks Project, Tag 0E9N](https://stacks.math.columbia.edu/tag/0E9N)
 -/
 
 @[expose] public noncomputable section
@@ -50,8 +47,8 @@ universe w w' u
 
 namespace DCAG.Duality
 
-/-- **A complex with a dualizing model on all of an affine scheme is a dualizing complex**: the
-single affine open `⊤` covers, and [Stacks, Tag 0A86] applies. -/
+/-- The complex of sheaves of a dualizing complex over `Γ(S, ⊤)` on an affine scheme `S` is a
+dualizing complex. -/
 theorem isDualizingComplex_of_isTildeModelOn_top {S : Scheme.{u}} [IsAffine S]
     [IsLocallyNoetherian S] [HasDerivedCategory.{w} S.Modules] {K : DerivedCategory S.Modules}
     {ω : DerivedCategory (ModuleCat.{u} Γ(S, ⊤))}
@@ -62,8 +59,8 @@ theorem isDualizingComplex_of_isTildeModelOn_top {S : Scheme.{u}} [IsAffine S]
   let : IsNoetherianRing Γ(S, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top S⟩
   isDualizingComplex_iff_exists_affineOpenCover.mpr
-    ⟨PUnit, fun _ => ⊤, fun _ => isAffineOpen_top S, iSup_const,
-      fun _ => hasDualizingModelOn_of_isTildeModelOnAnyModel hω hmodel⟩
+    ⟨PUnit, fun _ ↦ ⊤, fun _ ↦ isAffineOpen_top S, iSup_const,
+      fun _ ↦ hasDualizingModelOn_of_isTildeModelOnAnyModel hω hmodel⟩
 
 section LocalBase
 
@@ -76,8 +73,8 @@ variable {X S : Scheme.{u}} [IsAffine S] [IsLocallyNoetherian S] [IsNoetherianRi
 
 omit [IsLocallyNoetherian S] [IsNoetherianRing Γ(S, ⊤)] [IsLocallyNoetherian X]
   [HasDerivedCategory.{w} X.Modules] [HasDerivedCategory.{w'} S.Modules] in
-/-- A closed point of a scheme proper over an affine scheme with local ring of global sections
-lies over the closed point. -/
+/-- Let `S` be an affine scheme with local ring of global sections, and let `X` be proper over `S`.
+A closed point of `X` lies over the closed point of `S`. -/
 theorem primeIdealOf_eq_maximalIdeal_of_isClosed {x : X} (hx : IsClosed ({x} : Set X)) :
     ((isAffineOpen_top S).primeIdealOf ⟨f x, trivial⟩).asIdeal =
       IsLocalRing.maximalIdeal Γ(S, ⊤) := by
@@ -85,10 +82,8 @@ theorem primeIdealOf_eq_maximalIdeal_of_isClosed {x : X} (hx : IsClosed ({x} : S
   exact IsLocalRing.eq_maximalIdeal
     (isMaximal_primeIdealOf_of_isClosed (isAffineOpen_top S) (x := f x) trivial hcl)
 
-/-- **Upper shriek charts over the whole base.** `L` is, over every affine `U ⊆ X` and for every
-polynomial presentation of `Γ(S, ⊤) → Γ(X, U)`, the associated sheaf of the algebraic upper
-shriek of `ω`. This is the chart description of [Stacks, Tag 0BV2] for `L = f^!ω_S` over the
-single affine open `⊤` of `S`, `ω` being the model of `ω_S` there. -/
+/-- On every affine open `U` of `X`, the complex `L` is the complex of sheaves of `φ^! ω`, for `φ :
+Γ(S, ⊤) → Γ(X, U)` and every polynomial presentation of `φ`. -/
 def HasTopCharts (f : X ⟶ S) (ω : DerivedCategory (ModuleCat.{u} Γ(S, ⊤)))
     (L : DerivedCategory X.Modules) : Prop :=
   ∀ (U : X.Opens) (hU : IsAffineOpen U)
@@ -97,12 +92,13 @@ def HasTopCharts (f : X ⟶ S) (ω : DerivedCategory (ModuleCat.{u} Γ(S, ⊤)))
 
 omit [IsLocallyNoetherian S] [IsLocalRing Γ(S, ⊤)] [IsProper f]
   [HasDerivedCategory.{w'} S.Modules] in
-/-- **The complex of upper shriek charts is dualizing.** -/
+/-- A complex that is on affine opens the upper shriek of a dualizing complex is a dualizing
+complex. -/
 theorem isDualizingComplex_of_hasTopCharts [LocallyOfFiniteType f]
     (hω : Dualizing.IsDualizingComplex ω) (hchart : HasTopCharts f ω L) :
     IsDualizingComplex L := by
   have hpt : ∀ x : X, ∃ (U : X.Opens) (hU : IsAffineOpen U),
-      x ∈ U ∧ HasDualizingModelOn L U hU := fun x => by
+      x ∈ U ∧ HasDualizingModelOn L U hU := fun x ↦ by
     obtain ⟨U, hU, hxU, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := X) (x := x) (U := ⊤) (by simp)
     have : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩
@@ -113,10 +109,11 @@ theorem isDualizingComplex_of_hasTopCharts [LocallyOfFiniteType f]
       (hchart U hU p)⟩
   choose U hU hxU hmod using hpt
   refine isDualizingComplex_iff_exists_affineOpenCover.mpr ⟨X, U, hU, ?_, hmod⟩
-  exact top_le_iff.mp fun x _ => TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxU x⟩
+  exact top_le_iff.mp fun x _ ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hxU x⟩
 
 omit [IsLocallyNoetherian S] [HasDerivedCategory.{w'} S.Modules] in
-/-- **The complex of upper shriek charts is normalized at the closed points.** -/
+/-- If `L` is on affine opens the upper shriek of a normalized dualizing complex, the dimension
+function of `L` is zero at the closed points. -/
 theorem associatedShiftFunction_eq_zero_of_hasTopCharts [LocallyOfFiniteType f]
     (hω : Dualizing.IsNormalizedDualizingComplex.{u, u} ω) (hchart : HasTopCharts f ω L)
     (x : X) (hx : IsClosed ({x} : Set X)) :
@@ -133,10 +130,10 @@ theorem associatedShiftFunction_eq_zero_of_hasTopCharts [LocallyOfFiniteType f]
     (primeIdealOf_eq_maximalIdeal_of_isClosed f hx)
 
 omit [IsLocallyNoetherian S] [HasDerivedCategory.{w'} S.Modules] in
-/-- **The conclusions of [Stacks, Tag 0AWN] for a complex with upper shriek charts over a local
-base**: cohomology only in degrees `-dim X, …, 0`, supports of dimension at most `-i`, and the
-first cohomology sheaf `H^{-dim X}(L)` coherent with property `(S₂)`, supported on the union of
-the irreducible components of dimension `dim X`. -/
+/-- Let `L` be on affine opens the upper shriek of a normalized dualizing complex.  Then `L` has
+cohomology only in the degrees from `-dim X` to `0`; the support of `H^i(L)` has dimension at most
+`-i`; and `H^{-dim X}(L)` is coherent with property `(S₂)`, and its support is the union of the
+irreducible components of dimension `dim X`.  See [Stacks, Tag 0AWN]. -/
 theorem vanishing_and_support_of_hasTopCharts [AlgebraicGeometry.IsNoetherian X]
     [LocallyOfFiniteType f] (hω : Dualizing.IsNormalizedDualizingComplex.{u, u} ω)
     (hchart : HasTopCharts f ω L) :
@@ -154,17 +151,15 @@ theorem vanishing_and_support_of_hasTopCharts [AlgebraicGeometry.IsNoetherian X]
   have hK := isDualizingComplex_of_hasTopCharts f hω.1 hchart
   have h0 := associatedShiftFunction_eq_zero_of_hasTopCharts f hω hchart
   obtain ⟨hcoh, hS2, hsupp⟩ := homology_natDim_of_associatedShiftFunction_eq_zero hK h0
-  refine ⟨fun i hi => ?_,
+  refine ⟨fun i hi ↦ ?_,
     topologicalKrullDim_supp_homology_le_of_associatedShiftFunction_eq_zero hK h0, hcoh, hS2,
     hsupp⟩
   have hmem := mem_Icc_of_not_isZero_homology_of_associatedShiftFunction_eq_zero hK h0 i hi
-  have hX : Nonempty X := not_isEmpty_iff.mp fun _ => hi (isZero_of_isEmpty _)
+  have hX : Nonempty X := not_isEmpty_iff.mp fun _ ↦ hi (isZero_of_isEmpty _)
   rw [(hasNormalizedStalks_natDim hK h0).1]
   have h1 := hmem.1
-  exact ⟨hmem.2, by exact_mod_cast (show (-i).toNat ≤ natDim X by omega)⟩
+  exact ⟨hmem.2, by exact_mod_cast (show (-i).toNat ≤ natDim X by lia)⟩
 
 end LocalBase
 
 end DCAG.Duality
-
-end

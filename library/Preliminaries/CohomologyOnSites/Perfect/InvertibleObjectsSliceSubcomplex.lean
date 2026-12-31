@@ -2,16 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/InvertibleObjectsSliceSubcomplex.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.CohomologyOnSites.Perfect.InvertibleObjectsSliceRetract
 public import Preliminaries.CohomologyOnSites.Perfect.SieveIndexedSubcomplex
-public import Preliminaries.CohomologyOnSites.BottomCoverDescent
+public import Preliminaries.CohomologyOnSites.StrictlyPerfect.Truncations
 public import Preliminaries.DerivedCategories.Embedding.StupidTruncHomology
 public import Preliminaries.DerivedCategories.StupidTruncation
-public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.DerivedCharacterization
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.Representatives
 
 /-!
 # The finitely generated subcomplex of the pseudo-coherence induction, on a localized site
@@ -30,7 +31,7 @@ source's inductive step:
 If moreover `ℰ` is strictly perfect, then `𝒦` is `(m - 1)`-pseudo-coherent: the brutal
 truncation `σ^{≥ m-1}𝒦` is bounded, vanishes below `m - 1`, is a direct summand of a finite free
 module above `m - 1`, and is covered by one in degree `m - 1`, which is what
-`AlgebraicGeometry.RingedSite.exists_isStrictlyPerfect_approximation_of_bottomCover` turns into a
+`exists_isStrictlyPerfect_isApproximation_of_epi` turns into a
 strictly perfect approximation.
 
 ## Main results
@@ -118,12 +119,11 @@ theorem isPseudoCoherentComplexFrom_of_approximation
   have : PreservesFiniteColimits F :=
     DCAG.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits U
   refine ⟨(F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P,
-    DCAG.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex F
-      (DCAG.SheafOfModules.overFunctorUnitIso _ U) hP,
+    SheafOfModules.isStrictlyPerfect_map F (DCAG.SheafOfModules.overFunctorUnitIso _ U).symm hP,
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).map β, fun j hj => ?_, ?_⟩
   · have : QuasiIsoAt β j := (quasiIsoAt_iff_isIso_homologyMap _ _).2 (hiso j hj)
     exact (quasiIsoAt_iff_isIso_homologyMap _ _).1 inferInstance
-  · exact DCAG.PseudoCoherence.DerivedCharacterization.epi_homologyMap_mapHomologicalComplex
+  · exact CategoryTheory.epi_homologyMap_mapHomologicalComplex
       F β n hepi
 
 end GlobalApproximation
@@ -298,7 +298,7 @@ theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over
   have hA : IsDirectSummandOfFiniteFree (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O)
       (genSrc deg (E := E) (m - 1)) :=
     IsDirectSummandOfFiniteFree.biprod _ (isDirectSummandOfFiniteFree_free _)
-      (IsDirectSummandOfFiniteFree.of_isZero_general _ (hE0 _ (by omega)))
+      (IsDirectSummandOfFiniteFree.of_isZero (hE0 _ (by omega)))
   have := hαf (m - 1) le_rfl
   have hzero : ∀ i : ℤ, i < m - 1 →
       IsZero ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := fun i hi =>
@@ -326,11 +326,11 @@ theorem isPseudoCoherentFrom_sliceGenSubcomplex {W : X.C} {L : Complexes (X.over
         ((K.stupidTrunc (ComplexShape.embeddingUpIntGE (m - 1))).X i) := fun i hi => by
     obtain ⟨e'⟩ := hiso' i (by omega)
     exact IsDirectSummandOfFiniteFree.of_iso _ e' (hfree i (by omega))
-  obtain ⟨P, hP, β, hβiso, hβepi⟩ := exists_isStrictlyPerfect_approximation_of_bottomCover
-    (DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O) (m - 1) hzero hbdd hterm hA
+  obtain ⟨P, hP, β, hβiso, hβepi⟩ := exists_isStrictlyPerfect_isApproximation_of_epi
+    (R := DCAG.SheafOfModules.Tensor.ringSheaf (X.over W).O) (m - 1) hzero hbdd hterm hA
     (π ≫ inv (α.f (m - 1))) inferInstance α
-    (fun j hj => DCAG.StupidTruncation.isIso_homologyMap_ιStupidTruncGE K (m - 1) j hj)
-    (K.epi_homologyMap_ιStupidTrunc_embeddingUpIntGE (m - 1))
+    ⟨fun j hj => DCAG.StupidTruncation.isIso_homologyMap_ιStupidTruncGE K (m - 1) j hj,
+      K.epi_homologyMap_ιStupidTrunc_embeddingUpIntGE (m - 1)⟩
   exact ⟨K, isPseudoCoherentComplexFrom_of_approximation (X.over W) K P (m - 1) hP β hβiso hβepi,
     ⟨Iso.refl _⟩⟩
 

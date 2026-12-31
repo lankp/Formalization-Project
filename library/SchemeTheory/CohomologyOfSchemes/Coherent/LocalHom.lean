@@ -2,37 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Cohomology/Coherent/LocalHom.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomStalk
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Jointly
+public import Mathlib.Tactic.IntervalCases
 public import Preliminaries.ModulesOnSites.Presheaf.InternalHom
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.SheafHomStalk
 
 /-!
-# Extending a homomorphism of stalks to an open neighbourhood
+# The internal Hom as a sheaf Hom
 
-A homomorphism from the stalk of a finitely presented sheaf of modules on a ringed space to the
-stalk of any sheaf of modules is induced by a homomorphism of the restrictions to some open
-neighbourhood of the point.
+For modules `F`, `G` on a ringed space the internal Hom is a sheaf whose sections over `U` are the
+homomorphisms `F|_U ⟶ G|_U`.
 
-## Implementation notes
+## Main definitions
 
-The equality of stalk maps is stated on germs of sections over all smaller open neighbourhoods.
-That identifies the induced map without choosing an isomorphism between the stalk of a
-restricted module and the original stalk.
-
-The locally Noetherian and coherence hypotheses of the source imply finite presentation of the
-source module, which is the only property the argument uses. The proof reads the given stalk map
-as a germ of the internal hom, which is legitimate because the canonical map from the stalk of
-the internal hom to the module of maps of stalks is an isomorphism for a finitely presented
-source. The internal hom is packaged as a `SheafHom`, whose section identifications are the
-internal-hom presheaf of a ringed space together with its two naturality properties.
+* `internalSheafHom`: the internal Hom with this description of its sections.
 
 ## References
 
-* [Stacks Project, Tag 01Y4](https://stacks.math.columbia.edu/tag/01Y4)
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 01CM
 -/
 
 @[expose] public section
@@ -43,11 +35,9 @@ universe u
 
 namespace DCAG.SheafOfModules.SheafHomStalk
 
-/-- The internal hom of two sheaves of modules on a ringed space, packaged as a `SheafHom`:
-its underlying object is the internal-hom presheaf of Tag 03EM, which is a sheaf because the
-target is, and its section identifications and naturality properties hold by definition of that
-presheaf. -/
-public noncomputable def internalSheafHom
+/-- The internal Hom of two modules on a ringed space, as a sheaf with sections `Hom(F|_U, G|_U)`
+over `U`. -/
+noncomputable def internalSheafHom
     (X : TopCat.{u}) (Rc : TopCat.Sheaf CommRingCat.{u} X)
     (F G : SheafOfModules.{u} (structureSheaf Rc)) : SheafHom Rc F G where
   obj :=

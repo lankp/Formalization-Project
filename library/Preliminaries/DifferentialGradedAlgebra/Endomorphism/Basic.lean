@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -32,15 +32,6 @@ then the same as giving a homomorphism of differential graded algebras `A ⟶ En
   attached to an action sends a homogeneous element to its action as a cochain. Tag 0FQ3 itself,
   for left differential graded module structures on `M`, is
   `DifferentialGraded.LeftModule.toEndomorphismHom_spec_surjective_eq_iff`.
-
-## Implementation notes
-
-The algebra is obtained by specialising the representable differential graded module functor of
-Tag 09LE to the differential graded category `CochainComplex.moduleCatDGCategory R` of cochain
-complexes of `R`-modules and to the object `M`; its homogeneous pieces are then the Hom modules of
-that category, which are by construction Mathlib's cochains. The correspondence with algebra
-homomorphisms is the general one of
-`Preliminaries.DifferentialGradedAlgebra.Endomorphism.AlgebraHom`, instantiated here.
 
 ## References
 
@@ -90,12 +81,7 @@ namespace DifferentialGradedAlgebra
 /-- Left differential graded actions of `A` on a cochain complex `M` of `R`-modules correspond
 canonically to homomorphisms of differential graded algebras from `A` into the endomorphism
 differential graded algebra of `M`. The specification identifies the image of each homogeneous
-element with its action as a cochain.
-
-An action here is already recorded as maps `A^n → Cochain M M n`, so this is the cochain-level
-bookkeeping behind Tag 0FQ3 rather than the tag itself. The statement of Tag 0FQ3, about left
-differential graded module structures on `M` with their Leibniz rule, is
-`DifferentialGraded.LeftModule.toEndomorphismHom_spec_surjective_eq_iff`. -/
+element with its action as a cochain. -/
 noncomputable def leftActionEquivHom (A : DifferentialGradedAlgebra R)
     (M : CochainComplex (ModuleCat.{u} R) ℤ) :
     { e : A.LeftAction M ≃ A.Hom (endomorphismDGA M).algebra //
@@ -103,11 +89,11 @@ noncomputable def leftActionEquivHom (A : DifferentialGradedAlgebra R)
         (endomorphismDGA M).cochainEquiv n
           ⟨(e L).toAlgebraHom a, (e L).map_grading n a a.property⟩ = L.action n a } := by
   refine ⟨{
-    toFun := fun L => EndomorphismDGA.ofLeftAction A (endomorphismDGA M) L
-    invFun := fun φ => EndomorphismDGA.toLeftAction A (endomorphismDGA M) φ
-    left_inv := fun L => LeftAction.ext_action fun n a =>
+    toFun := fun L ↦ EndomorphismDGA.ofLeftAction A (endomorphismDGA M) L
+    invFun := fun φ ↦ EndomorphismDGA.toLeftAction A (endomorphismDGA M) φ
+    left_inv := fun L ↦ LeftAction.ext_action fun n a ↦
       EndomorphismDGA.ofLeftAction_cochainEquiv A (endomorphismDGA M) L n a
-    right_inv := fun φ =>
+    right_inv := fun φ ↦
       EndomorphismDGA.hom_ext A
         (EndomorphismDGA.toAlgHom_toLeftAction A (endomorphismDGA M) φ) }, ?_⟩
   intro L n a

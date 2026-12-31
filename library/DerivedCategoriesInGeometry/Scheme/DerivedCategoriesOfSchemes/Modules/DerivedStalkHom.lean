@@ -5,9 +5,13 @@ Authors: Pat Lank
 -/
 module
 
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChart
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChartStalkRings
-public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalenceStandard
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineDerivedEquivalence
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkCohomologyMap
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.StalkLocalizationCriterion
 public import Preliminaries.DerivedCategories.Functors.ExactAdjunctionHom
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 
 /-!
 # Passing to the stalk on morphisms of the derived category
@@ -111,7 +115,7 @@ theorem map_bijective_derivedStalk_tilde (R : CommRingCat.{u}) (y : Spec R)
     Functor.mapDerivedCategoryCompIso _ _ ≪≫
       DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _ (tildeModulesStalkIso R y)
   rw [← Functor.map_bijective_congr e (Iso.refl _) (Iso.refl _)] at h
-  have ff := (StandardModel.derivedTildeCompιFullyFaithful R).ofIso (derivedTildeCompι R)
+  have ff := (derivedTildeCompιFullyFaithful R).ofIso (derivedTildeCompι R)
   exact (Function.Bijective.of_comp_iff _ (ff.map_bijective _ _)).1 h
 
 variable {X : Scheme.{u}} {U : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j] (y : U)

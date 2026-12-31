@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Limits/FunctorCategory/ShortExactColimit.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -12,38 +13,11 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Short exactness in a functor category, and its colimits
+# Short exact sequences of functors and their colimits
 
-Let `A` be an abelian category and `D` a category. A short complex of functors `D ⥤ A` is exact,
-or short exact, as soon as it is so at every object of `D`: the evaluation functors are exact and
-jointly reflect isomorphisms. Combining this with the exactness of `D`-shaped colimits in `A`
-gives the statement this file exists for: the colimit of a short exact sequence of functors
-`D ⥤ A` is a short exact sequence in `A`, for arbitrary colimit cocones over the three terms.
-
-## Main results
-
-* `CategoryTheory.jointlyReflectIsomorphisms_evaluation`: the evaluation functors of a functor
-  category jointly reflect isomorphisms.
-* `CategoryTheory.ShortComplex.exact_of_app` and
-  `CategoryTheory.ShortComplex.shortExact_of_app`: objectwise exactness, respectively objectwise
-  short exactness, of a short complex of functors implies exactness, respectively short
-  exactness.
-* `CategoryTheory.Limits.colim.shortExact_mapShortComplex`: **the colimit of an objectwise short
-  exact sequence of functors `D ⥤ A` is short exact**, when `D`-shaped colimits in `A` are
-  exact.
-
-## Implementation notes
-
-The hypothesis of the colimit statement is objectwise short exactness rather than short
-exactness in `D ⥤ A`. The two are equivalent, by `shortExact_of_app` and because evaluation is
-exact, but the objectwise form is what consumers have and it is what the three conclusions
-consume: `Limits.colim.map_epi'` asks for objectwise epimorphisms directly, and the
-monomorphism is obtained from the objectwise ones through `NatTrans.mono_of_mono_app`.
-
-Arbitrary colimit cocones are allowed rather than the ones of the colimit API, matching
-`Limits.colim.mapShortComplex`; a consumer whose colimits come from an explicit construction —
-a cofan of direct summands, say — then needs no comparison isomorphism.
--/
+A short complex of functors `D ⥤ A` to an abelian category is exact if it is so at every object of
+`D`. If colimits of shape `D` in `A` are exact, the colimit of a short exact sequence of functors is
+short exact. -/
 
 @[expose] public section
 
@@ -55,8 +29,7 @@ open Limits
 
 variable {D : Type w} [Category.{w'} D] {A : Type u} [Category.{v} A]
 
-/-- The evaluation functors of a functor category jointly reflect isomorphisms: a natural
-transformation which is an isomorphism at every object is an isomorphism. -/
+/-- The evaluation functors of a functor category jointly reflect isomorphisms. -/
 lemma jointlyReflectIsomorphisms_evaluation :
     JointlyReflectIsomorphisms (fun d : D ↦ (evaluation D A).obj d) :=
   ⟨fun f h ↦ by
@@ -65,8 +38,7 @@ lemma jointlyReflectIsomorphisms_evaluation :
 
 variable [Abelian A]
 
-/-- A short complex of functors which is exact at every object of the source category is
-exact. -/
+/-- A short complex of functors is exact if it is exact at every object. -/
 lemma ShortComplex.exact_of_app (S : ShortComplex (D ⥤ A))
     (h : ∀ d : D, (S.map ((evaluation D A).obj d)).Exact) : S.Exact :=
   (jointlyReflectIsomorphisms_evaluation.exact_iff S).2 h
@@ -81,9 +53,8 @@ variable [HasColimitsOfShape D A] [HasExactColimitsOfShape D A] {S : ShortComple
   (hg : ∀ d : D, c₂.ι.app d ≫ g = S.g.app d ≫ c₃.ι.app d)
 
 include hS hc₂ hc₃ in
-/-- **The colimit of an objectwise short exact sequence of functors `D ⥤ A` is short exact**,
-provided `D`-shaped colimits in `A` are exact. The three colimit cocones are arbitrary, and the
-maps between their points are only required to be compatible with the sequence. -/
+/-- If colimits of shape `D` in `A` are exact, the colimit of an objectwise short exact sequence of
+functors `D ⥤ A` is short exact, for all colimit cocones. -/
 lemma colim.shortExact_mapShortComplex :
     (colim.mapShortComplex S hc₁ c₂ c₃ f g hf hg).ShortExact := by
   have hmono : ∀ d : D, Mono (S.f.app d) := fun d ↦ (hS d).mono_f

@@ -2,7 +2,8 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/SliceCoproductTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
@@ -11,82 +12,15 @@ public import Preliminaries.ModulesOnSites.Presheaf.SliceExtensionExact
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 
 /-!
-# Tensoring commutes with the coproduct model of extension from a slice
+# The extension by zero of a presheaf of modules commutes with tensor products
 
-Let `O` be a presheaf of commutative rings on a category `C` and let `U` be an object of `C`.
-`library/Preliminaries/ModulesOnSites/Presheaf/SliceAdjunctions.lean` builds extension of
-presheaves of modules from the slice `C/U`, `j_{U!}`, as the objectwise coproduct
-`(j_{U!}M)(X) = ∐_{p : X ⟶ U} M(p)`. This file proves that it commutes with tensoring by a
-presheaf of modules on `C`:
-
-`j_{U!} M ⊗ F ≅ j_{U!} (M ⊗ j_U^* F)`.
-
-Objectwise this is the distributivity of the tensor product over that coproduct, and it holds
-because `· ⊗ F(X)` is a left adjoint and therefore preserves the coproduct.
-
-## Universes
-
-Every universe is free: the objects of `C` lie in `u`, its morphisms in `v`, the sections of `O`
-in `w`, and the modules in a **free parameter `a`**, subject only to `UnivLE.{v, a}` — which is
-what the coproduct over the hom-set `X ⟶ U : Type v` needs, and is the only hypothesis the
-coproduct model of `j_{U!}` itself carries.
-
-That free parameter is the point of this file.
-`library/Preliminaries/ModulesOnSites/Presheaf/SliceExtensionTensor.lean` already proves the
-same comparison, `DCAG.Sites.OverModules.FormulaExtension.extensionTensorIso`, for the
-`DirectSum` model of `j_{U!}`; but that model writes its sections as a `DFinsupp` over the
-hom-set, so its module universe is pinned to the compound form `max v m` and cannot be a free
-atom. A consumer that needs the module universe to stay a bare variable — so that instantiating
-it leaves the syntactic form of the statement unchanged — has to use the coproduct model, and
-this file is the comparison it was missing.
+Let `O` be a presheaf of commutative rings on a category, `U` an object, `M` a presheaf of modules
+on the slice over `U` and `F` a presheaf of `O`-modules.
 
 ## Main definitions
 
-* `DCAG.Sites.OverModules.extensionTensorPullback`: the presheaf of modules `M ⊗ j_U^* F` on
-  the slice, whose extension the comparison lands in.
-* `DCAG.Sites.OverModules.extensionTensorι`: the inclusion of one summand of the target into
-  the sections of `j_{U!}M ⊗ F`.
-* `DCAG.Sites.OverModules.extensionTensorFiberIso`: the comparison on sections over one
-  object of `C`, which is where the colimit-preservation is spent.
-* `AlgebraicGeometry.SheafOfModules.PresheafOfModules.sectionTensorRightSigmaIso`: tensoring
-  modules on the right by a fixed module commutes with a coproduct.
-
-## Main results
-
-* `DCAG.Sites.OverModules.extensionTensorObjIso`: the comparison isomorphism above.
-* `DCAG.Sites.OverModules.extensionTensorIso`: the comparison as a natural isomorphism of
-  functors, natural in the module on the slice.
-* `AlgebraicGeometry.SheafOfModules.PresheafOfModules.preservesColimit_sectionTensorRight`:
-  tensoring modules on the right by a fixed module preserves every colimit.
-
-## Implementation notes
-
-The objectwise tensor product and the right tensor functor are the ones of
-`library/Preliminaries/ModulesOnSites/Flat.lean`, whose two module universes and ring
-universe are independent, and the objectwise right tensor functor on modules is
-`AlgebraicGeometry.SheafOfModules.PresheafOfModules.sectionTensorRight` of
-`library/Preliminaries/ModulesOnSites/Presheaf/ObjectwiseFlat.lean`, which is already stated
-with the ring and module carriers in independent universes. Nothing here declares a third model
-of the extension functor, a second objectwise tensor product, or a second right tensor functor
-on modules.
-
-**Every morphism whose source or target needs an identification between two spellings of one
-carrier is given a name** — `extensionTensorι`, `extensionTensorRestriction`,
-`extensionTensorMap`, `extensionTensorPullbackMap`, `extensionTensorExtensionMap` — so that the
-identification is performed once, at definition time, where the elaborator can still see it. The
-sections of `M ⊗ j_U^*F` over the slice object `p : X ⟶ U` carry the ring `O(p)` while the
-sections of `j_{U!}M ⊗ F` over `X` carry `O(X)`, and the sections of `j_{U!}N` over `X` are the
-coproduct of the extension formula only after `Adjunction.leftAdjointOfEquiv` is unfolded. Those
-identifications are definitional, but they are not available to a `rw`, which matches
-syntactically — a tactic goal that mixes the two spellings is not even type-correct at the
-transparency `rw` works at. This is the same discipline, and for the same reason, as the one
-recorded in the implementation notes of `SliceAdjunctions.lean`.
-
-The one reusable step is `extensionTensor_hom_ext`: because `· ⊗ F(X)` preserves the coproduct,
-a morphism out of `(j_{U!}M)(X) ⊗ F(X)` is determined by its restrictions along the summand
-inclusions `extensionTensorι`. Both naturality squares below — the one making the objectwise
-comparison a morphism of presheaves, and the one making it natural in `M` — are discharged
-through it, so no element of a coproduct of modules is ever named.
+* `DCAG.Sites.OverModules.extensionTensorIso`: the isomorphism `j_{U!}M ⊗ F ≅ j_{U!}(M ⊗ F|_U)`,
+  natural in `M`.
 
 ## References
 
@@ -114,9 +48,7 @@ noncomputable def sectionTensorRightIsoLeft (N : ModuleCat.{a} R) :
   NatIso.ofComponents (fun M => (TensorProduct.comm R M N).toModuleIso)
     fun _ => ModuleCat.hom_ext <| TensorProduct.ext' fun _ _ => rfl
 
-/-- **Tensoring modules on the right by a fixed module preserves every colimit.** It is the
-symmetry of tensoring on the left, which is a left adjoint, its right adjoint being the hom
-functor out of the fixed module. -/
+/-- Tensoring modules on the right by a fixed module preserves every colimit. -/
 instance preservesColimit_sectionTensorRight {J : Type t} [Category.{t'} J]
     (K : J ⥤ ModuleCat.{a} R) (N : ModuleCat.{a} R) :
     PreservesColimit K (sectionTensorRight R N) :=
@@ -124,12 +56,7 @@ instance preservesColimit_sectionTensorRight {J : Type t} [Category.{t'} J]
     (moduleTensorAdjunction N).leftAdjoint_preservesColimits
   preservesColimit_of_natIso K (sectionTensorRightIsoLeft N).symm
 
-/-- **Tensoring modules on the right by `N` commutes with a coproduct**, since it preserves
-colimits.
-
-The index type lies in its own universe `t`, bounded by the module universe — which is what
-makes both coproducts exist, and is the only hypothesis the coproduct model of extension from a
-slice carries either. -/
+/-- The functor `- ⊗ N` on modules commutes with coproducts. -/
 noncomputable def sectionTensorRightSigmaIso {ι : Type t} [UnivLE.{t, a}]
     (fam : ι → ModuleCat.{a} R) (N : ModuleCat.{a} R) :
     (sectionTensorRight R N).obj (∐ fam) ≅ ∐ fun i => (sectionTensorRight R N).obj (fam i) :=
@@ -176,9 +103,7 @@ noncomputable abbrev extensionTensorPullback :
   (tensorRight (O := (Over.forget U).op ⋙ O)
     ((restrictionFunctor (ringPresheaf O) U).obj F)).obj M
 
-/-- The inclusion of the summand indexed by `p : X ⟶ U` into the sections of `j_{U!}M ⊗ F` over
-`X`: the inclusion of the summand of `j_{U!}M`, tensored with the identity of `F(X)`, with its
-source and target spelled as tensor products at `X`. -/
+/-- The inclusion of the summand of `p : X ⟶ U` into the sections of `j_{U!}M ⊗ F` over `X`. -/
 noncomputable def extensionTensorι (X : Cᵒᵖ) (p : X.unop ⟶ U) :
     (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
         (extensionSummands (ringPresheaf O) U M X p) ⟶
@@ -187,8 +112,7 @@ noncomputable def extensionTensorι (X : Cᵒᵖ) (p : X.unop ⟶ U) :
   (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).map
     (Sigma.ι (extensionSummands (ringPresheaf O) U M X) p)
 
-/-- The restriction map of `j_{U!}M ⊗ F`, with its source and target spelled through the
-coproducts of the extension formula. -/
+/-- The restriction map of `j_{U!}M ⊗ F`. -/
 noncomputable def extensionTensorRestriction {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
         (∐ extensionSummands (ringPresheaf O) U M X) ⟶
@@ -197,10 +121,7 @@ noncomputable def extensionTensorRestriction {X Y : Cᵒᵖ} (f : X ⟶ Y) :
           (∐ extensionSummands (ringPresheaf O) U M Y)) :=
   ((tensorRight (O := O) F).obj ((extensionFunctor (ringPresheaf O) U).obj M)).map f
 
-/-- **Tensoring by `F(X)` distributes over the coproduct of the extension formula.** The
-sections over `X` of `j_{U!}M ⊗ F` are the sections over `X` of the extension of
-`M ⊗ j_U^* F`: both are the coproduct over the arrows `p : X ⟶ U` of `M(p) ⊗ F(X)`, and
-tensoring commutes with that coproduct because it is a left adjoint. -/
+/-- The sections of `j_{U!}M ⊗ F` over `X` are the coproduct of the modules `M(p) ⊗ F(X)`. -/
 noncomputable def extensionTensorFiberIso (X : Cᵒᵖ) :
     (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
         (∐ extensionSummands (ringPresheaf O) U M X) ≅
@@ -225,10 +146,8 @@ lemma ι_comp_extensionTensorFiberIso_inv (X : Cᵒᵖ) (p : X.unop ⟶ U) :
   ι_comp_sectionTensorRightSigmaIso_inv
     (extensionSummands (ringPresheaf O) U M X) (F.obj X) p
 
-/-- **A morphism out of the sections of `j_{U!}M ⊗ F` over `X` is determined by its
-restrictions to the summands.** Tensoring preserves the coproduct of the extension formula, so
-the summand inclusions `extensionTensorι` are jointly epimorphic. Both naturality squares below
-are discharged through this, which is why no element of a coproduct of modules is named. -/
+/-- A morphism out of the sections of `j_{U!}M ⊗ F` over `X` is determined by its restrictions to
+the summands. -/
 lemma extensionTensor_hom_ext {X : Cᵒᵖ} {Z : ModuleCat.{a, w} ((ringPresheaf O).obj X)}
     (g₁ g₂ : (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
       (∐ extensionSummands (ringPresheaf O) U M X) ⟶ Z)
@@ -252,13 +171,7 @@ lemma extensionTensorFiberIso_hom_tmul (X : Cᵒᵖ) (p : X.unop ⟶ U)
     (extensionTensorι_comp_extensionTensorFiberIso_hom O U F M X p)
   exact h
 
-/-- **Tensoring by `F` commutes with extension from the slice over `U`, for the coproduct model
-of `j_{U!}`**: `j_{U!}M ⊗ F ≅ j_{U!}(M ⊗ j_U^* F)`.
-
-Objectwise this is the distributivity of the tensor product over the coproduct of the extension
-formula, `extensionTensorFiberIso`; the naturality square is checked on each summand, which
-`extensionTensor_hom_ext` is enough for, and then on a pure tensor there, where the two
-spellings of restriction of scalars are invisible because neither changes the carrier. -/
+/-- The isomorphism `j_{U!}M ⊗ F ≅ j_{U!}(M ⊗ F|_U)`. -/
 noncomputable def extensionTensorObjIso :
     (tensorRight (O := O) F).obj ((extensionFunctor (ringPresheaf O) U).obj M) ≅
       (extensionFunctor (ringPresheaf O) U).obj (extensionTensorPullback O U F M) :=
@@ -281,11 +194,14 @@ noncomputable def extensionTensorObjIso :
         ((extensionTensorFiberIso O U F M X).hom
           (Sigma.ι (extensionSummands (ringPresheaf O) U M X) p x
             ⊗ₜ[(ringPresheaf O).obj X] y))
-    rw [extensionRestriction_ι_apply (ringPresheaf O) U M f p (f.unop ≫ p) rfl x,
-      extensionTensorFiberIso_hom_tmul, extensionTensorFiberIso_hom_tmul,
-      extensionRestriction_ι_apply (ringPresheaf O) U (extensionTensorPullback O U F M) f p
-        (f.unop ≫ p) rfl (x ⊗ₜ[(ringPresheaf O).obj X] y)]
-    rfl)
+    refine (congrArg (fun z ↦ (extensionTensorFiberIso O U F M Y).hom
+      (z ⊗ₜ[(ringPresheaf O).obj Y] F.restrictₛₗ f y))
+        (extensionRestriction_ι_apply (ringPresheaf O) U M f p (f.unop ≫ p) rfl x)).trans
+          ((extensionTensorFiberIso_hom_tmul ..).trans ?_)
+    exact ((congrArg (extensionRestriction (ringPresheaf O) U (extensionTensorPullback O U F M) f)
+      (extensionTensorFiberIso_hom_tmul ..)).trans
+        (extensionRestriction_ι_apply (ringPresheaf O) U (extensionTensorPullback O U F M) f p
+          (f.unop ≫ p) rfl (x ⊗ₜ[(ringPresheaf O).obj X] y))).symm)
 
 end Fixed
 
@@ -294,8 +210,7 @@ section Variable
 variable {M N : PresheafOfModules.{a, v, max u v, w} (overRingPresheaf (ringPresheaf O) U)}
   (α : M ⟶ N)
 
-/-- `j_{U!}α` on sections over `X`, with its source and target spelled as the coproducts of the
-extension formula. -/
+/-- The value of `j_{U!}α` on the sections over `X`. -/
 noncomputable def extensionMapApp (X : Cᵒᵖ) :
     (∐ extensionSummands (ringPresheaf O) U M X) ⟶
       (∐ extensionSummands (ringPresheaf O) U N X) :=
@@ -309,8 +224,7 @@ lemma ι_comp_extensionMapApp (X : Cᵒᵖ) (p : X.unop ⟶ U) :
       α.app (op (Over.mk p)) ≫ Sigma.ι (extensionSummands (ringPresheaf O) U N X) p :=
   ι_comp_extensionFunctor_map_app (ringPresheaf O) U α X p
 
-/-- The map `j_{U!}M ⊗ F ⟶ j_{U!}N ⊗ F` induced by `α`, on sections over `X`, with its source
-and target spelled through the coproducts of the extension formula. -/
+/-- The map from the sections of `j_{U!}M ⊗ F` to those of `j_{U!}N ⊗ F` of a morphism `α`. -/
 noncomputable def extensionTensorMap (X : Cᵒᵖ) :
     (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
         (∐ extensionSummands (ringPresheaf O) U M X) ⟶
@@ -318,8 +232,7 @@ noncomputable def extensionTensorMap (X : Cᵒᵖ) :
         (∐ extensionSummands (ringPresheaf O) U N X) :=
   (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).map (extensionMapApp O U α X)
 
-/-- The map `M ⊗ j_U^*F ⟶ N ⊗ j_U^*F` induced by `α`, on the summand indexed by `p`, with its
-source and target spelled as tensor products at `X`. -/
+/-- The value of `α ⊗ F|_U` on the summand of `p`. -/
 noncomputable def extensionTensorPullbackMap (X : Cᵒᵖ) (p : X.unop ⟶ U) :
     (sectionTensorRight ((ringPresheaf O).obj X) (F.obj X)).obj
         (extensionSummands (ringPresheaf O) U M X p) ⟶
@@ -365,9 +278,7 @@ lemma ι_comp_extensionTensorExtensionMap (X : Cᵒᵖ) (p : X.unop ⟶ U) :
 
 end Variable
 
-/-- **`extensionTensorObjIso` is natural in the module on the slice**, so the comparison is an
-isomorphism of functors: tensoring by `F` after extending from `C/U` is extending from `C/U`
-after tensoring by `j_U^* F`. -/
+/-- The isomorphism `j_{U!}M ⊗ F ≅ j_{U!}(M ⊗ F|_U)`, natural in `M`. -/
 noncomputable def extensionTensorIso :
     extensionFunctor (ringPresheaf O) U ⋙ tensorRight.{v, u, w, a, a} (O := O) F ≅
       tensorRight.{v, max u v, w, a, a} (O := (Over.forget U).op ⋙ O)

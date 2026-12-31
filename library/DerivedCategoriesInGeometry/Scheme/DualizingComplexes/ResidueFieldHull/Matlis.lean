@@ -2,62 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/ResidueFieldHull/Matlis.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
-public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import Mathlib.Algebra.Category.ModuleCat.Ulift
-public import Mathlib.CategoryTheory.Linear.Yoneda
-public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-public import Mathlib.RingTheory.AdicCompletion.Algebra
-public import Mathlib.RingTheory.AdicCompletion.Basic
-public import Mathlib.RingTheory.AdicCompletion.Topology
-public import Mathlib.RingTheory.Artinian.Defs
-public import Mathlib.RingTheory.Artinian.Module
-public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-public import Mathlib.RingTheory.Noetherian.Basic
-public import Mathlib.RingTheory.Noetherian.Defs
-public import Preliminaries.Tags.StacksAttribute
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.Existence
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.IndecomposableInjective
-public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Basic.DirectSumDecomposition
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.PowerTorsionFiltration
-public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.Endomorphisms
 public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.ResidueFieldHull.ChainConditions
+public import Mathlib.Algebra.Category.ModuleCat.Ulift
+public import Mathlib.RingTheory.AdicCompletion.Topology
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.DirectSum
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Existence
+public import Preliminaries.MoreOnAlgebra.Module.InjectiveHull.Indecomposable
 
 /-!
 # Matlis duality
 
-Let `R` be a complete Noetherian local ring and let `E` be an injective hull of its residue field.
-Matlis duality sends an `R`-module `M` to `Hom_R(M, E)`.  It exchanges the two chain conditions:
-the dual of a module with the descending chain condition satisfies the ascending chain condition
-and conversely, and the resulting contravariant functor is an anti-equivalence between the
-category of Artinian `R`-modules and the category of Noetherian `R`-modules.  On both sides the
-canonical map from a module to its double Matlis dual is an isomorphism.
-
-The dual functor itself is Mathlib's `CategoryTheory.linearYoneda` evaluated at `E`, so it is not
-duplicated here; `Dualizing.matlisDualityFunctorIso` records that the functor underlying the
-anti-equivalence is that one.  Modules live in `ModuleCat.{max u v} R`, so the module universe is
-independent of the universe of `R` while every dual keeps the same scalar ring; the residue field
-is moved into that universe by `Dualizing.residueFieldModule`.
+Let `R` be a complete Noetherian local ring and `E` an injective hull of its residue field.  The
+functor `Hom_R(-, E)` is an anti-equivalence between Artinian and Noetherian `R`-modules, and on
+both sides the canonical map from a module to its double dual is an isomorphism.
 
 ## Main definitions
 
-* `Dualizing.ArtinianModules` and `Dualizing.NoetherianModules` — the full subcategories of
-  `ModuleCat R` cut out by `IsArtinian` and `IsNoetherian`.
-* `Dualizing.residueFieldModule` — the universe-lifted residue field, with unchanged scalars.
-* `Dualizing.matlisBidual` and `Dualizing.matlisEvaluation` — the double-dual endofunctor and the
-  canonical natural evaluation map into it.
-* `Dualizing.matlisForward`, `Dualizing.matlisBackward`, `Dualizing.matlisUnitIso`,
-  `Dualizing.matlisCounitIso` and `Dualizing.matlisDuality` — the anti-equivalence and its data.
+* `Dualizing.ArtinianModules`, `Dualizing.NoetherianModules`: the categories of Artinian and of
+  Noetherian modules.
+* `Dualizing.residueFieldModule`: the residue field in a larger universe.
+* `Dualizing.matlisBidual`, `Dualizing.matlisEvaluation`: the double dual and the canonical map to
+  it.
+* `Dualizing.matlisDuality`: the anti-equivalence.
 
 ## Main results
 
-* `Dualizing.isIso_matlisEvaluation_of_isArtinian` and
-  `Dualizing.isIso_matlisEvaluation_of_isNoetherian` — biduality on the two sides.
-* `Dualizing.matlisDualityFunctorIso` — the anti-equivalence is induced by `Hom_R(-, E)`.
+* `Dualizing.isIso_matlisEvaluation_app_iff`: the canonical map in terms of linear maps.
+* `Dualizing.isIso_matlisEvaluation_of_isArtinian`,
+  `Dualizing.isIso_matlisEvaluation_of_isNoetherian`: the canonical map to the double dual is an
+  isomorphism.
+* `Dualizing.matlisDualityFunctorIso`: the functor of the anti-equivalence is `Hom_R(-, E)`.
+
+## Implementation notes
+
+The modules are in a universe `max u v`, for `R` in the universe `u`.
 
 ## References
 
@@ -72,7 +55,7 @@ universe u v w
 
 namespace Dualizing
 
-/-- An order isomorphism of subobject lattices matching two monomorphisms transports
+/-- An order isomorphism of the lattices of subobjects that matches two monomorphisms preserves
 essentiality. -/
 private lemma isEssentialMono_iff_of_orderIso
     {C D : Type*} [Category C] [Category D]
@@ -83,12 +66,13 @@ private lemma isEssentialMono_iff_of_orderIso
     Module.IsEssentialMono f ↔ Module.IsEssentialMono f' := by
   change (∀ Q, Q ≠ ⊥ → Q ⊓ Subobject.mk f ≠ ⊥) ↔ ∀ Q, Q ≠ ⊥ → Q ⊓ Subobject.mk f' ≠ ⊥
   rw [← h]
-  refine e.toEquiv.forall_congr fun Q => ?_
+  refine e.toEquiv.forall_congr fun Q ↦ ?_
   change _ ↔ (e Q ≠ ⊥ → e Q ⊓ e _ ≠ ⊥)
   rw [← e.map_inf, ← e.map_bot]
   simp only [Ne, e.apply_eq_iff_eq]
 
-private lemma essential_reflect_equivalence
+/-- An equivalence of categories reflects essential monomorphisms. -/
+private lemma isEssentialMono_of_map_equivalence
     {C D : Type*} [Category C] [Category D]
     [Limits.HasZeroObject C] [Limits.HasPullbacks C]
     [Limits.HasZeroObject D] [Limits.HasPullbacks D]
@@ -98,41 +82,24 @@ private lemma essential_reflect_equivalence
   (isEssentialMono_iff_of_orderIso
     (Subobject.lowerEquivalence (MonoOver.congr (X := B) F)).toOrderIso rfl).mpr hf
 
-private lemma essential_post_iso
-    {C : Type*} [Category C] [Limits.HasZeroObject C] [Limits.HasPullbacks C]
-    {A B B' : C} (f : A ⟶ B) [Mono f] (e : B ≅ B')
-    (hf : Module.IsEssentialMono f) :
-    Module.IsEssentialMono (f ≫ e.hom) :=
-  (isEssentialMono_iff_of_orderIso (Subobject.mapIso e).toOrderIso (f' := f ≫ e.hom) rfl).mp hf
-
-private lemma essential_pre_iso
-    {C : Type*} [Category C] [Limits.HasZeroObject C] [Limits.HasPullbacks C]
-    {A B D : C} (e : A ≅ B) (f : B ⟶ D) [Mono f]
-    (hf : Module.IsEssentialMono f) :
-    Module.IsEssentialMono (e.hom ≫ f) := by
-  have hmk : Subobject.mk f = Subobject.mk (e.hom ≫ f) :=
-    Subobject.mk_eq_mk_of_comm f (e.hom ≫ f) e.symm (by simp)
-  intro Q hQ
-  rw [← hmk]
-  exact hf Q hQ
-
 add_to_stacks 08Z9 "the functor" CategoryTheory.linearYoneda
 
-/-- The full category of `R`-modules satisfying the descending chain condition. -/
+/-- The category of Artinian `R`-modules. -/
 public abbrev ArtinianModules (R : Type u) [CommRing R] :=
   (show ObjectProperty (ModuleCat.{max u v} R) from fun M ↦ IsArtinian R M).FullSubcategory
 
-/-- The full category of `R`-modules satisfying the ascending chain condition. -/
+/-- The category of Noetherian `R`-modules. -/
 public abbrev NoetherianModules (R : Type u) [CommRing R] :=
   (show ObjectProperty (ModuleCat.{max u v} R) from fun M ↦ IsNoetherian R M).FullSubcategory
 
-/-- The residue field, canonically lifted into the universe in which the modules under
-consideration live. The scalar ring is unchanged. -/
+/-- The residue field as an `R`-module in the universe `max u v`. -/
 public noncomputable def residueFieldModule (R : Type u) [CommRing R] [IsLocalRing R] :
     ModuleCat.{max u v} R :=
   (ModuleCat.uliftFunctor.{v, u} R).obj
     (ModuleCat.of R (IsLocalRing.ResidueField R))
 
+/-- For an isomorphism `e : R ≃ S` of local rings, the residue field of `S` is that of `R`, as an
+`R`-module. -/
 private noncomputable def residueFieldChangeIso
     (R : Type u) [CommRing R] [IsLocalRing R]
     (S : Type (max u v)) [CommRing S] [IsLocalRing S]
@@ -144,23 +111,18 @@ private noncomputable def residueFieldChangeIso
   let l : ULift.{v} (IsLocalRing.ResidueField R) ≃ₗ[R]
       ((ModuleCat.restrictScalars (e : R →+* S)).obj
         (ModuleCat.of S (IsLocalRing.ResidueField S))) :=
-    { toFun := fun x => φ x.down
-      invFun := fun x => ULift.up (φ.symm x)
-      left_inv := fun x => ULift.ext (φ.symm_apply_apply x.down)
-      right_inv := fun x => φ.apply_symm_apply x
-      map_add' := fun x y => map_add φ x.down y.down
-      map_smul' := by
-        intro r x
-        change φ (IsLocalRing.residue R r * x.down) =
-          IsLocalRing.residue S (e r) * φ x.down
-        rw [map_mul]
-        change IsLocalRing.ResidueField.map e (IsLocalRing.residue R r) * φ x.down = _
-        rw [IsLocalRing.ResidueField.map_residue]
-        rfl }
+    { toFun := fun x ↦ φ x.down
+      invFun := fun x ↦ ULift.up (φ.symm x)
+      left_inv := fun x ↦ ULift.ext (φ.symm_apply_apply x.down)
+      right_inv := fun x ↦ φ.apply_symm_apply x
+      map_add' := fun x y ↦ map_add φ x.down y.down
+      map_smul' := fun r x ↦ map_mul φ (IsLocalRing.residue R r) x.down }
   exact LinearEquiv.toModuleIso l
 
-private theorem transport_injective_hull
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
+/-- For an isomorphism `e : R ≃ S` of local rings, an injective hull `E` over `R` of the residue
+field is one over `S`. -/
+private theorem exists_isInjectiveHull_restrictScalars
+    (R : Type u) [CommRing R] [IsLocalRing R]
     (S : Type (max u v)) [CommRing S] [IsLocalRing S]
     (e : R ≃+* S)
     (E : ModuleCat.{max u v} R)
@@ -174,25 +136,22 @@ private theorem transport_injective_hull
   let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
   let α := residueFieldChangeIso R S e
   let β := F.counitIso.app E
-  let j : F.functor.obj (ModuleCat.of S (IsLocalRing.ResidueField S)) ⟶
-      F.functor.obj E' := α.inv ≫ (i ≫ β.inv)
-  have : Mono α.inv := by infer_instance
-  have : Mono β.inv := by infer_instance
-  have hbase : Mono (i ≫ β.inv) := mono_comp i β.inv
-  let : Mono (i ≫ β.inv) := hbase
-  have hj : Mono j := by dsimp [j]; exact mono_comp α.inv (i ≫ β.inv)
-  let i' := F.functor.preimage j
-  have hmap : F.functor.map i' = j := F.functor.map_preimage j
-  have hmapMono : Mono (F.functor.map i') := by simpa only [hmap] using hj
-  have hmono : Mono i' := F.functor.mono_of_mono_map hmapMono
-  let : Mono i' := hmono
-  have hessJ : Module.IsEssentialMono j :=
-    essential_pre_iso α.symm (i ≫ β.inv) (essential_post_iso i β.symm hi.2)
-  have hessMap : Module.IsEssentialMono (F.functor.map i') := by
-    simpa only [hmap] using hessJ
+  let j : F.functor.obj (ModuleCat.of S (IsLocalRing.ResidueField S)) ⟶ F.functor.obj E' :=
+    α.inv ≫ (i ≫ β.inv)
+  have : Mono j := mono_comp α.inv (i ≫ β.inv)
+  have hj : Module.IsInjectiveHull j :=
+    Module.IsInjectiveHull.iso_comp α.symm (i ≫ β.inv)
+      (Module.IsInjectiveHull.comp_iso i hi β.symm)
+  obtain ⟨i', hi'⟩ : ∃ i', F.functor.map i' = j := F.functor.map_surjective j
+  have : Mono (F.functor.map i') := by
+    rw [hi']
+    infer_instance
+  have hmono : Mono i' := F.functor.mono_of_mono_map this
+  have hess : Module.IsEssentialMono (F.functor.map i') := by simpa only [hi'] using hj.2
   exact ⟨i', hmono, F.inverse.injective_obj_of_injective hi.1,
-    essential_reflect_equivalence F i' hessMap⟩
+    isEssentialMono_of_map_equivalence F i' hess⟩
 
+/-- For an isomorphism `e : R ≃ S` of rings, `End_R(E) ≃ End_S(E)`. -/
 private noncomputable def endRingChangeEquiv
     (R : Type u) [CommRing R] (S : Type (max u v)) [CommRing S]
     (e : R ≃+* S) (E : ModuleCat.{max u v} R) :
@@ -203,8 +162,8 @@ private noncomputable def endRingChangeEquiv
   letI : G.Full := F.full_inverse
   letI : Module S E := ((ModuleCat.restrictScalars (e.symm : S →+* R)).obj E).isModule
   exact {
-    toFun := fun f => (G.map (ModuleCat.ofHom f)).hom
-    invFun := fun f => (G.preimage (ModuleCat.ofHom f)).hom
+    toFun := fun f ↦ (G.map (ModuleCat.ofHom f)).hom
+    invFun := fun f ↦ (G.preimage (ModuleCat.ofHom f)).hom
     left_inv := by
       intro f
       change (G.preimage (G.map (ModuleCat.ofHom f))).hom = f
@@ -213,30 +172,69 @@ private noncomputable def endRingChangeEquiv
       intro f
       change (G.map (G.preimage (ModuleCat.ofHom f))).hom = f
       exact congrArg ModuleCat.Hom.hom (G.map_preimage (ModuleCat.ofHom f))
-    map_add' := by intro f g; ext x; rfl
-    map_mul' := by intro f g; ext x; rfl }
+    map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ rfl
+    map_mul' := fun _ _ ↦ LinearMap.ext fun _ ↦ rfl }
 
+/-- `endRingChangeEquiv` preserves the multiplications by scalars. -/
 private theorem endRingChangeEquiv_algebraMap
     (R : Type u) [CommRing R] (S : Type (max u v)) [CommRing S]
     (e : R ≃+* S) (E : ModuleCat.{max u v} R) (r : R) :
     endRingChangeEquiv R S e E (algebraMap R (Module.End R E) r) =
       algebraMap S (Module.End S
         ((ModuleCat.restrictScalars (e.symm : S →+* R)).obj E)) (e r) := by
-  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  let : Module S E' := E'.isModule
-  let sc : SMulCommClass S S E' := ⟨fun s t x => by
-    change e.symm s • (e.symm t • x) = e.symm t • (e.symm s • x)
-    rw [smul_smul, smul_smul, mul_comm]⟩
-  let tower : IsScalarTower S S E' := ⟨fun s t x => by
-    change e.symm (s * t) • x = e.symm s • (e.symm t • x)
-    rw [map_mul]
-    exact mul_smul _ _ _⟩
-  let : Algebra S (Module.End S E') :=
-    @Module.End.instAlgebra S S E' _ _ _ E'.isModule E'.isModule sc inferInstance tower
   ext x
   change r • x = e.symm (e r) • x
   simp
 
+/-- A ring isomorphic to a Noetherian local ring complete at its maximal ideal is complete at its
+maximal ideal. -/
+private theorem isAdicComplete_maximalIdeal_of_ringEquiv
+    (R : Type*) [CommRing R] [IsLocalRing R] [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
+    (S : Type*) [CommRing S] [IsLocalRing S] (e : R ≃+* S) :
+    IsAdicComplete (IsLocalRing.maximalIdeal S) S := by
+  rw [← IsLocalRing.map_ringEquiv_maximalIdeal e]
+  exact (IsAdicComplete.congr_ringEquiv (IsLocalRing.maximalIdeal R) e).mpr inferInstance
+
+/-- Over a complete Noetherian local ring, the endomorphisms of an injective hull of the residue
+field in the universe of the ring are the multiplications by scalars. -/
+private theorem algebraMap_end_bijective_of_isAdicComplete
+    (S : Type w) [CommRing S] [IsNoetherianRing S] [IsLocalRing S]
+    [IsAdicComplete (IsLocalRing.maximalIdeal S) S] (E : Type w) [AddCommGroup E] [Module S E]
+    (j : ModuleCat.of S (S ⧸ IsLocalRing.maximalIdeal S) ⟶ ModuleCat.of S E) [Mono j]
+    (hj : Module.IsInjectiveHull j) :
+    Function.Bijective (algebraMap S (Module.End S E)) := by
+  let f := (AdicCompletion.ofAlgEquiv (IsLocalRing.maximalIdeal S)).trans
+    (endAlgEquivAdicCompletion S E j hj).symm
+  have hf : ⇑f = ⇑(algebraMap S (Module.End S E)) := funext fun s ↦ f.commutes s
+  rw [← hf]
+  exact f.bijective
+
+/-- Let `e : R ≃ S` be an isomorphism of Noetherian local rings with `S` complete.  The
+endomorphisms of an injective hull over `R` of the residue field are multiplications by scalars. -/
+private theorem algebraMap_end_bijective_of_ringEquiv
+    (R : Type u) [CommRing R] [IsLocalRing R]
+    (S : Type (max u v)) [CommRing S] [IsNoetherianRing S] [IsLocalRing S]
+    [IsAdicComplete (IsLocalRing.maximalIdeal S) S] (e : R ≃+* S)
+    (E : ModuleCat.{max u v} R)
+    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
+    (hi : Module.IsInjectiveHull i) :
+    Function.Bijective (algebraMap R (Module.End R E)) := by
+  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
+  obtain ⟨i', hmono, hi'⟩ := exists_isInjectiveHull_restrictScalars R S e E i hi
+  let j : ModuleCat.of S (S ⧸ IsLocalRing.maximalIdeal S) ⟶ ModuleCat.of S E' := i'
+  have : Mono j := hmono
+  have hS : Function.Bijective (algebraMap S (Module.End S E')) :=
+    algebraMap_end_bijective_of_isAdicComplete S E' j hi'
+  let a := endRingChangeEquiv R S e E
+  have hfun : ⇑(algebraMap R (Module.End R E)) =
+      ⇑a.symm ∘ ⇑(algebraMap S (Module.End S E')) ∘ ⇑e :=
+    funext fun r ↦ (a.symm_apply_apply _).symm.trans
+      (congrArg a.symm (endRingChangeEquiv_algebraMap R S e E r))
+  rw [hfun]
+  exact a.symm.bijective.comp (hS.comp e.bijective)
+
+/-- Over a complete Noetherian local ring, the endomorphisms of an injective hull of the residue
+field are the multiplications by scalars. -/
 private theorem algebraMap_end_bijective
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -248,47 +246,11 @@ private theorem algebraMap_end_bijective
   let e : R ≃+* S := ULift.ringEquiv.symm
   let : IsLocalRing S := RingEquiv.isLocalRing e
   let : IsNoetherianRing S := isNoetherianRing_of_ringEquiv R e
-  have hmax : (IsLocalRing.maximalIdeal R).map e = IsLocalRing.maximalIdeal S :=
-    IsLocalRing.map_ringEquiv_maximalIdeal e
-  let : IsAdicComplete (IsLocalRing.maximalIdeal S) S := by
-    rw [← hmax]
-    exact (IsAdicComplete.congr_ringEquiv (IsLocalRing.maximalIdeal R) e).mpr
-      (inferInstance : IsAdicComplete (IsLocalRing.maximalIdeal R) R)
-  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  let : Module S E' := E'.isModule
-  let sc : SMulCommClass S S (↑E') := ⟨fun s t x => by
-    change e.symm s • (e.symm t • x) = e.symm t • (e.symm s • x)
-    rw [smul_smul, smul_smul, mul_comm]⟩
-  let tower : IsScalarTower S S (↑E') := ⟨fun s t x => by
-    change e.symm (s * t) • x = e.symm s • (e.symm t • x)
-    rw [map_mul]
-    exact mul_smul _ _ _⟩
-  let : Algebra S (Module.End S (↑E')) :=
-    @Module.End.instAlgebra S S (↑E') _ _ _ E'.isModule E'.isModule sc inferInstance tower
-  obtain ⟨i', hmono, hiTransport⟩ := transport_injective_hull R S e E i hi
-  have : Mono i' := hmono
-  have hi' : Module.IsInjectiveHull i' := hiTransport
-  let j : ModuleCat.of S (S ⧸ IsLocalRing.maximalIdeal S) ⟶ ModuleCat.of S E' := i'
-  have hj : Mono j := hmono
-  let a : Module.End S E' ≃ₐ[S] AdicCompletion (IsLocalRing.maximalIdeal S) S := by
-    let : Mono j := hj
-    exact endAlgEquivAdicCompletion S E' j hi'
-  let c := AdicCompletion.ofAlgEquiv (IsLocalRing.maximalIdeal S)
-  let f := c.trans a.symm
-  have hf : f.toAlgHom = algebraMap S (Module.End S E') :=
-    RingHom.ext fun s => by simpa using f.commutes s
-  have hS : Function.Bijective (algebraMap S (Module.End S E')) := by
-    rw [← hf]
-    exact f.bijective
-  let eEnd := endRingChangeEquiv R S e E
-  have heq (r : R) : eEnd (algebraMap R (Module.End R E) r) =
-      algebraMap S (Module.End S E') (e r) := endRingChangeEquiv_algebraMap R S e E r
-  have hfun : ⇑(algebraMap R (Module.End R E)) =
-      ⇑eEnd.symm ∘ ⇑(algebraMap S (Module.End S E')) ∘ ⇑e :=
-    funext fun r => (eEnd.symm_apply_apply _).symm.trans (congrArg eEnd.symm (heq r))
-  rw [hfun]
-  exact eEnd.symm.bijective.comp (hS.comp e.bijective)
+  let : IsAdicComplete (IsLocalRing.maximalIdeal S) S :=
+    isAdicComplete_maximalIdeal_of_ringEquiv R S e
+  exact algebraMap_end_bijective_of_ringEquiv R S e E i hi
 
+/-- `Hom_R(M, E)` is Artinian for `M` finite and `E` Artinian. -/
 private theorem isArtinian_hom_of_finite
     (R : Type u) [CommRing R] (M E : ModuleCat.{max u v} R)
     [Module.Finite R M] [IsArtinian R E] :
@@ -301,25 +263,8 @@ private theorem isArtinian_hom_of_finite
     (isArtinian_of_injective (LinearMap.lcomp R E f)
       (LinearMap.lcomp_injective_of_surjective f hf))
 
-private theorem isArtinian_of_injectiveHull_residueField
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    (E : Type u) [AddCommGroup E] [Module R E]
-    (i : IsLocalRing.ResidueField R →ₗ[R] E)
-    [Mono (ModuleCat.ofHom i)]
-    (hi : Module.IsInjectiveHull (ModuleCat.ofHom i)) :
-    IsArtinian R E := by
-  apply (isArtinian_iff_powerTorsion_and_finiteSocle R E).mpr
-  apply (powerTorsion_and_finiteSocle_iff_exists_finite_copresentation
-    R E E i hi).mpr
-  let f : E →ₗ[R] (Fin 1 → E) :=
-    (LinearEquiv.piUnique R (fun _ : Fin 1 => E)).symm.toLinearMap
-  let g : (Fin 1 → E) →ₗ[R] (Fin 0 → E) := 0
-  refine ⟨1, 0, f, g, ?_, ?_⟩
-  · exact (LinearEquiv.piUnique R (fun _ : Fin 1 => E)).symm.injective
-  · exact (LinearMap.exact_zero_iff_surjective (Fin 0 → E) f).mpr
-      (LinearEquiv.piUnique R (fun _ : Fin 1 => E)).symm.surjective
-
-/-- Artinianity is invariant under the change of rings along a ring equivalence. -/
+/-- For an isomorphism `e : R ≃ S` of rings, a module is Artinian over `S` if and only if it is over
+`R`. -/
 private theorem isArtinian_ringChange_iff
     (R : Type u) [CommRing R] (S : Type (max u v)) [CommRing S]
     (e : R ≃+* S) (M : ModuleCat.{max u v} R) :
@@ -332,9 +277,10 @@ private theorem isArtinian_ringChange_iff
         intro r x
         change r • x = e.symm (e r) • x
         simp }
-  have hl : Function.Bijective l := ⟨fun _ _ h => h, fun y => ⟨y, rfl⟩⟩
+  have hl : Function.Bijective l := ⟨fun _ _ h ↦ h, fun y ↦ ⟨y, rfl⟩⟩
   exact (LinearMap.isArtinian_iff_of_bijective l hl).symm
 
+/-- An injective hull of the residue field of a Noetherian local ring is Artinian. -/
 private theorem isArtinian_hull
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (E : ModuleCat.{max u v} R)
@@ -345,14 +291,12 @@ private theorem isArtinian_hull
   let : IsLocalRing S := RingEquiv.isLocalRing e
   let : IsNoetherianRing S := isNoetherianRing_of_ringEquiv R e
   let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  obtain ⟨i', hmono, hiTransport⟩ := transport_injective_hull R S e E i hi
+  obtain ⟨i', hmono, hi'⟩ := exists_isInjectiveHull_restrictScalars R S e E i hi
   have : Mono i' := hmono
-  have hE' : IsArtinian S E' := by
-    let j : IsLocalRing.ResidueField S →ₗ[S] E' := i'.hom
-    have : Mono (ModuleCat.ofHom j) := hmono
-    exact isArtinian_of_injectiveHull_residueField S E' j hiTransport
+  have hE' : IsArtinian S E' := isArtinian_of_isInjectiveHull_residueField S E' i' hi'
   exact (isArtinian_ringChange_iff R S e E).mp hE'
 
+/-- `Hom_R(M, E)` is Artinian for `M` Noetherian. -/
 private theorem isArtinian_hom_of_isNoetherian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (E M : ModuleCat.{max u v} R)
@@ -364,7 +308,18 @@ private theorem isArtinian_hom_of_isNoetherian
   have : IsArtinian R E := isArtinian_hull R E i hi
   exact isArtinian_hom_of_finite R M E
 
-private theorem isNoetherian_hom_of_embedding_into_fin_hull
+/-- For `E` injective, restriction of linear maps to `E` along an injective map is surjective. -/
+private lemma lcomp_surjective_of_injective (R : Type*) [CommRing R]
+    (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
+    {M N : Type w} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    (f : M →ₗ[R] N) (hf : Function.Injective f) : Function.Surjective (LinearMap.lcomp R E f) := by
+  intro g
+  obtain ⟨h, hh⟩ := Module.Injective.out f hf g
+  exact ⟨h, LinearMap.ext hh⟩
+
+/-- `Hom_R(M, E)` is Noetherian for `M` a submodule of a finite power of `E`, if `E` is injective
+and `End_R(E)` is Noetherian. -/
+private theorem isNoetherian_hom_of_injective_pi
     (R : Type u) [CommRing R] (M E : ModuleCat.{max u v} R)
     [Module.Injective R E] [IsNoetherian R (Module.End R E)]
     (n : ℕ) (f : M →ₗ[R] (Fin n → E)) (hf : Function.Injective f) :
@@ -372,18 +327,16 @@ private theorem isNoetherian_hom_of_embedding_into_fin_hull
   have hfree : IsNoetherian R ((Fin n → E) →ₗ[R] E) := by
     have : IsNoetherian R (Fin n → Module.End R E) := inferInstance
     exact isNoetherian_of_linearEquiv
-      (LinearMap.lsum R (fun _ : Fin n => E) R)
-  have hsurj : Function.Surjective (LinearMap.lcomp R E f) := by
-    intro g
-    obtain ⟨h, hh⟩ := Module.Injective.out f hf g
-    exact ⟨h, LinearMap.ext hh⟩
+      (LinearMap.lsum R (fun _ : Fin n ↦ E) R)
   have hhom : IsNoetherian R (M →ₗ[R] E) :=
     isNoetherian_of_surjective (LinearMap.lcomp R E f)
-      (LinearMap.range_eq_top.mpr hsurj)
+      (LinearMap.range_eq_top.mpr (lcomp_surjective_of_injective R E f hf))
   exact (ModuleCat.homLinearEquiv (R := R) (S := R) (M := M) (N := E))
     |>.isNoetherian_iff.mpr hhom
 
-private theorem isNoetherian_hom_of_isArtinian_same
+/-- `Hom_R(M, E)` is Noetherian for `M` Artinian, if `End_R(E)` is Noetherian and the modules are in
+the universe of the ring. -/
+private theorem isNoetherian_hom_of_isArtinian_of_isNoetherian_end
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (M E : Type u) [AddCommGroup M] [Module R M]
     [AddCommGroup E] [Module R E] [IsArtinian R M]
@@ -400,11 +353,12 @@ private theorem isNoetherian_hom_of_isArtinian_same
   have : CategoryTheory.Injective (ModuleCat.of R E) := hi.1
   have : Module.Injective R E := Module.injective_module_of_injective_object R E
   have h : IsNoetherian R (ModuleCat.of R M ⟶ ModuleCat.of R E) :=
-    isNoetherian_hom_of_embedding_into_fin_hull R
+    isNoetherian_hom_of_injective_pi R
       (ModuleCat.of R M) (ModuleCat.of R E) n f hf
   exact (ModuleCat.homLinearEquiv (R := R) (S := R)
     (M := ModuleCat.of R M) (N := ModuleCat.of R E)).isNoetherian_iff.mp h
 
+/-- For an isomorphism `e : R ≃ S` of rings, the map `Hom_R(M, E) → Hom_S(M, E)`. -/
 private noncomputable def homRingChangeMap
     (R : Type u) [CommRing R] (S : Type (max u v)) [CommRing S]
     (e : R ≃+* S) (M E : ModuleCat.{max u v} R) :
@@ -414,14 +368,18 @@ private noncomputable def homRingChangeMap
   let F := ModuleCat.restrictScalarsEquivalenceOfRingEquiv e
   let G := F.inverse
   exact {
-    toFun := fun f => G.map f
-    map_add' := by intro f g; ext x; rfl
+    toFun := fun f ↦ G.map f
+    map_add' := by
+      intro f g
+      ext x
+      rfl
     map_smul' := by
       intro r f
       ext x
       change r • f x = e.symm (e r) • f x
       simp }
 
+/-- `homRingChangeMap` is bijective. -/
 private theorem homRingChangeMap_bijective
     (R : Type u) [CommRing R] (S : Type (max u v)) [CommRing S]
     (e : R ≃+* S) (M E : ModuleCat.{max u v} R) :
@@ -429,8 +387,9 @@ private theorem homRingChangeMap_bijective
   let F := ModuleCat.restrictScalarsEquivalenceOfRingEquiv e
   let G := F.inverse
   let : G.Full := F.full_inverse
-  exact ⟨fun _ _ h => G.map_injective h, fun f => ⟨G.preimage f, G.map_preimage f⟩⟩
+  exact ⟨fun _ _ h ↦ G.map_injective h, fun f ↦ ⟨G.preimage f, G.map_preimage f⟩⟩
 
+/-- For an isomorphism `e : R ≃ S` with `R` complete, `End_S(E)` is Noetherian over `S`. -/
 private theorem isNoetherian_end_ringChange
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -441,7 +400,6 @@ private theorem isNoetherian_end_ringChange
     IsNoetherian S (Module.End S
       ((ModuleCat.restrictScalars (e.symm : S →+* R)).obj E)) := by
   let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  let : Module S E' := E'.isModule
   let a := endRingChangeEquiv R S e E
   have hsurj : Function.Surjective (algebraMap S (Module.End S E')) := by
     intro g
@@ -452,6 +410,28 @@ private theorem isNoetherian_end_ringChange
   exact isNoetherian_of_surjective (Algebra.linearMap S (Module.End S E'))
     (LinearMap.range_eq_top.mpr hsurj)
 
+/-- For an isomorphism `e : R ≃ S` with `R` complete and `M` Artinian, `Hom_S(M, E)` is Noetherian
+over `S`. -/
+private theorem isNoetherian_hom_ringChange
+    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
+    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
+    (S : Type (max u v)) [CommRing S] [IsNoetherianRing S] [IsLocalRing S] (e : R ≃+* S)
+    (E M : ModuleCat.{max u v} R)
+    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
+    (hi : Module.IsInjectiveHull i) [IsArtinian R M] :
+    IsNoetherian S ((ModuleCat.restrictScalars (e.symm : S →+* R)).obj M ⟶
+      (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E) := by
+  let M' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj M
+  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
+  have : IsArtinian S M' := (isArtinian_ringChange_iff R S e M).mpr inferInstance
+  have : IsNoetherian S (Module.End S E') := isNoetherian_end_ringChange R S e E i hi
+  obtain ⟨i', hmono, hi'⟩ := exists_isInjectiveHull_restrictScalars R S e E i hi
+  let j : IsLocalRing.ResidueField S →ₗ[S] E' := i'.hom
+  have : Mono (ModuleCat.ofHom j) := hmono
+  exact (ModuleCat.homLinearEquiv (S := S) (M := M') (N := E')).isNoetherian_iff.mpr
+    (isNoetherian_hom_of_isArtinian_of_isNoetherian_end S M' E' j hi')
+
+/-- Over a complete Noetherian local ring, `Hom_R(M, E)` is Noetherian for `M` Artinian. -/
 private theorem isNoetherian_hom_of_isArtinian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -463,40 +443,11 @@ private theorem isNoetherian_hom_of_isArtinian
   let e : R ≃+* S := ULift.ringEquiv.symm
   let : IsLocalRing S := RingEquiv.isLocalRing e
   let : IsNoetherianRing S := isNoetherianRing_of_ringEquiv R e
-  let M' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj M
-  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  let : Module S M' := M'.isModule
-  let : Module S E' := E'.isModule
-  let sc : SMulCommClass S S E' := ⟨fun s t x => by
-    change e.symm s • (e.symm t • x) = e.symm t • (e.symm s • x)
-    rw [smul_smul, smul_smul, mul_comm]⟩
-  let tower : IsScalarTower S S E' := ⟨fun s t x => by
-    change e.symm (s * t) • x = e.symm s • (e.symm t • x)
-    rw [map_mul]
-    exact mul_smul _ _ _⟩
-  let : SMulCommClass S S E' := sc
-  let : IsScalarTower S S E' := tower
-  let alg : Algebra S (Module.End S E') :=
-    @Module.End.instAlgebra S S E' _ _ _ E'.isModule E'.isModule sc inferInstance tower
-  let : Algebra S (Module.End S E') := alg
-  let : Module S (M' →ₗ[S] E') :=
-    @LinearMap.module S S S M' E' _ _ _ _ M'.isModule E'.isModule
-      (RingHom.id S) _ E'.isModule sc
-  have : IsArtinian S M' := (isArtinian_ringChange_iff R S e M).mpr inferInstance
-  have : IsNoetherian S (Module.End S E') :=
-    isNoetherian_end_ringChange R S e E i hi
-  obtain ⟨i', hmono, hiTransport⟩ := transport_injective_hull R S e E i hi
-  let j : IsLocalRing.ResidueField S →ₗ[S] E' := i'.hom
-  have : Mono (ModuleCat.ofHom j) := hmono
-  have hlin : IsNoetherian S (M' →ₗ[S] E') :=
-    isNoetherian_hom_of_isArtinian_same S M' E' j hiTransport
-  have hcat : IsNoetherian S (M' ⟶ E') :=
-    (@ModuleCat.homLinearEquiv S _ M' E' S _ E'.isModule sc)
-      |>.isNoetherian_iff.mpr hlin
   exact (LinearMap.isNoetherian_iff_of_bijective
-    (homRingChangeMap R S e M E) (homRingChangeMap_bijective R S e M E)).mpr hcat
+    (homRingChangeMap R S e M E) (homRingChangeMap_bijective R S e M E)).mpr
+      (isNoetherian_hom_ringChange R S e E M i hi)
 
-/-- The endofunctor taking an `R`-module to its double dual with respect to `E`. -/
+/-- The functor `Hom_R(Hom_R(-, E), E)`. -/
 public def matlisBidual (R : Type u) [CommRing R] (E : ModuleCat.{max u v} R) :
     ModuleCat.{max u v} R ⥤ ModuleCat.{max u v} R where
   obj M := ModuleCat.of R (ModuleCat.of R (M ⟶ E) ⟶ E)
@@ -507,10 +458,14 @@ public def matlisBidual (R : Type u) [CommRing R] (E : ModuleCat.{max u v} R) :
           map_smul' := by intros; simp }
       map_add' := by intros; ext; simp
       map_smul' := by intros; ext; simp }
-  map_id M := by ext phi g; rfl
-  map_comp f g := by ext phi h; rfl
+  map_id M := by
+    ext phi g
+    rfl
+  map_comp f g := by
+    ext phi h
+    rfl
 
-/-- The canonical evaluation map from a module to its double Matlis dual, natural in the module. -/
+/-- The canonical natural map `M → Hom_R(Hom_R(M, E), E)`, `m ↦ (f ↦ f m)`. -/
 public def matlisEvaluation (R : Type u) [CommRing R] (E : ModuleCat.{max u v} R) :
     𝟭 (ModuleCat.{max u v} R) ⟶ matlisBidual R E where
   app M := ModuleCat.ofHom
@@ -520,77 +475,55 @@ public def matlisEvaluation (R : Type u) [CommRing R] (E : ModuleCat.{max u v} R
           map_smul' := by intros; simp }
       map_add' := by intros; ext; simp
       map_smul' := by intros; ext; simp }
-  naturality M N f := by ext m; rfl
+  naturality M N f := by
+    ext m
+    rfl
 
-@[simp]
+/-- The value of `matlisEvaluation`. -/
 public lemma matlisEvaluation_app_apply (R : Type u) [CommRing R]
     (E M : ModuleCat.{max u v} R) (m : M) (f : M ⟶ E) :
     ModuleCat.Hom.hom
       (show ModuleCat.of R (M ⟶ E) ⟶ E from (matlisEvaluation R E).app M m) f = f m :=
   rfl
 
-private def freeRankOneHom (R : Type u) [CommRing R]
-    (E : ModuleCat.{max u v} R) (x : E) :
-    ModuleCat.of R (ULift.{v} R) ⟶ E :=
-  ModuleCat.ofHom
-    { toFun := fun r => r.down • x
-      map_add' := fun _ _ => add_smul _ _ _
-      map_smul' := fun _ _ => mul_smul _ _ _ }
+/-! ### The evaluation map on linear maps -/
 
-private def freeRankOneHomLinear (R : Type u) [CommRing R]
-    (E : ModuleCat.{max u v} R) :
-    E →ₗ[R] (ModuleCat.of R (ULift.{v} R) ⟶ E) :=
-  { toFun := freeRankOneHom R E
-    map_add' := by intro x y; ext r; exact smul_add _ _ _
-    map_smul' := by intro a x; ext r; exact smul_comm _ _ _ }
+/-- Let `q` be bijective with `q ∘ f = g`.  Then `f` is bijective if and only if `g` is. -/
+public theorem _root_.Function.Bijective.iff_of_comp_eq {α β γ : Type*} {f : α → β} {g : α → γ}
+    {q : β → γ} (hq : Function.Bijective q) (h : ∀ a, q (f a) = g a) :
+    Function.Bijective f ↔ Function.Bijective g := by
+  rw [show g = q ∘ f from funext fun a ↦ (h a).symm, hq.of_comp_iff']
 
-private theorem eval_bijective_freeRankOne
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
-    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
-    (hi : Module.IsInjectiveHull i) :
-    Function.Bijective
-      ((matlisEvaluation R E).app (ModuleCat.of R (ULift.{v} R))) := by
-  let M := ModuleCat.of R (ULift.{v} R)
-  let q := freeRankOneHomLinear R E
-  have hq (f : M ⟶ E) : q (f (ULift.up (1 : R))) = f := by
-    ext s
-    change s.down • f (ULift.up (1 : R)) = f s
-    have hs : s = s.down • ULift.up (1 : R) := by ext; simp
-    rw [hs, map_smul]
-    simp
-  have hb := algebraMap_end_bijective R E i hi
-  constructor
-  · intro x y h
-    apply ULift.ext
-    apply hb.1
-    ext z
-    exact congrArg (fun a : ModuleCat.of R (M ⟶ E) ⟶ E => a (q z)) h
-  · intro a
-    let t : Module.End R E := a.hom.comp q
-    obtain ⟨r, hr⟩ := hb.2 t
-    refine ⟨ULift.up r, ?_⟩
-    apply ModuleCat.Hom.ext
+/-- The evaluation map `M → Hom_R(Hom_R(M, E), E)`. -/
+private abbrev evalLinear (R : Type*) [CommRing R] (E : Type*) [AddCommGroup E] [Module R E]
+    (M : Type*) [AddCommGroup M] [Module R M] : M →ₗ[R] ((M →ₗ[R] E) →ₗ[R] E) :=
+  LinearMap.applyₗ
+
+/-- `M → Hom_R(Hom_R(M, E), E)` is natural in `M`. -/
+private lemma lcomp_lcomp_evalLinear (R : Type*) [CommRing R] (E : Type*) [AddCommGroup E]
+    [Module R E] {M N : Type*} [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
+    (f : M →ₗ[R] N) (x : M) :
+    LinearMap.lcomp R E (LinearMap.lcomp R E f) (evalLinear R E M x) = evalLinear R E N (f x) := by
+  ext φ
+  rfl
+
+/-- The canonical map from `M` to its double Matlis dual is an isomorphism if and only if the
+evaluation map `M → Hom_R(Hom_R(M, E), E)` is bijective. -/
+public theorem isIso_matlisEvaluation_app_iff (R : Type u) [CommRing R]
+    (E M : ModuleCat.{max u v} R) :
+    IsIso ((matlisEvaluation R E).app M) ↔
+      Function.Bijective (LinearMap.applyₗ : M →ₗ[R] ((M →ₗ[R] E) →ₗ[R] E)) := by
+  let p : (M →ₗ[R] E) ≃ₗ[R] (M ⟶ E) := ModuleCat.homLinearEquiv.symm
+  let q : ((M →ₗ[R] E) →ₗ[R] E) ≃ₗ[R] (ModuleCat.of R (M ⟶ E) ⟶ E) :=
+    (LinearEquiv.arrowCongr p (LinearEquiv.refl R E)).trans
+      (ModuleCat.homLinearEquiv (M := ModuleCat.of R (M ⟶ E)) (N := E) (S := R)).symm
+  have hq (m : M) : q (evalLinear R E M m) = (matlisEvaluation R E).app M m := by
     ext f
-    have h := congrArg (fun k : Module.End R E => k (f (ULift.up (1 : R)))) hr
-    change r • f (ULift.up (1 : R)) = a.hom (q (f (ULift.up (1 : R)))) at h
-    rw [hq] at h
-    change f (ULift.up r) = a.hom f
-    simpa only [show ULift.up r = r • ULift.up (1 : R) from by ext; simp,
-      map_smul] using h
+    rfl
+  rw [ConcreteCategory.isIso_iff_bijective]
+  exact (q.bijective.iff_of_comp_eq hq).symm
 
-private def evalLinear (R : Type*) [CommRing R]
-    (E : Type*) [AddCommGroup E] [Module R E]
-    (M : Type*) [AddCommGroup M] [Module R M] :
-    M →ₗ[R] ((M →ₗ[R] E) →ₗ[R] E) :=
-  { toFun := fun m =>
-      { toFun := fun f => f m
-        map_add' := by intros; simp
-        map_smul' := by intros; simp }
-    map_add' := by intros; ext; simp
-    map_smul' := by intros; ext; simp }
-
+/-- For `E` injective, surjectivity of the evaluation map passes to quotients. -/
 private theorem evalLinear_surjective_of_surjective
     (R : Type*) [CommRing R]
     (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
@@ -599,19 +532,14 @@ private theorem evalLinear_surjective_of_surjective
     (f : F →ₗ[R] M) (hf : Function.Surjective f)
     (hF : Function.Surjective (evalLinear R E F)) :
     Function.Surjective (evalLinear R E M) := by
-  let df : (M →ₗ[R] E) →ₗ[R] (F →ₗ[R] E) := LinearMap.lcomp R E f
-  have hdf : Function.Injective df := LinearMap.lcomp_injective_of_surjective f hf
   intro b
-  obtain ⟨c, hc⟩ := Module.Injective.out df hdf b
-  obtain ⟨a, ha⟩ := hF c
-  refine ⟨f a, ?_⟩
-  ext g
-  have h := congrArg (fun k : (F →ₗ[R] E) →ₗ[R] E => k (df g)) ha
-  change (df g) a = c (df g) at h
-  change g (f a) = b g
-  have h' : g (f a) = c (df g) := by simpa [df, LinearMap.lcomp] using h
-  exact h'.trans (hc g)
+  obtain ⟨c, rfl⟩ := lcomp_surjective_of_injective R E (LinearMap.lcomp R E f)
+    (LinearMap.lcomp_injective_of_surjective f hf) b
+  obtain ⟨a, rfl⟩ := hF c
+  exact ⟨f a, (lcomp_lcomp_evalLinear R E f a).symm⟩
 
+/-- For `E` injective, bijectivity of the evaluation map passes from `F` to a quotient of `F` whose
+kernel has a surjective evaluation map. -/
 private theorem evalLinear_bijective_of_surjective
     (R : Type*) [CommRing R]
     (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
@@ -621,69 +549,22 @@ private theorem evalLinear_bijective_of_surjective
     (hF : Function.Bijective (evalLinear R E F))
     (hK : Function.Surjective (evalLinear R E f.ker)) :
     Function.Bijective (evalLinear R E M) := by
+  refine ⟨?_, evalLinear_surjective_of_surjective R E F M f hf hF.2⟩
   let df : (M →ₗ[R] E) →ₗ[R] (F →ₗ[R] E) := LinearMap.lcomp R E f
-  let dk : (F →ₗ[R] E) →ₗ[R] (f.ker →ₗ[R] E) :=
-    LinearMap.lcomp R E f.ker.subtype
-  have hdf : Function.Injective df := LinearMap.lcomp_injective_of_surjective f hf
-  have hdk : Function.Surjective dk := by
-    intro g
-    obtain ⟨h, hh⟩ := Module.Injective.out f.ker.subtype
-      (Submodule.subtype_injective _) g
-    exact ⟨h, LinearMap.ext hh⟩
-  have hex₁ : Function.Exact df dk :=
+  let dk : (F →ₗ[R] E) →ₗ[R] (f.ker →ₗ[R] E) := LinearMap.lcomp R E f.ker.subtype
+  have hdk : Function.Surjective dk :=
+    lcomp_surjective_of_injective R E f.ker.subtype (Submodule.subtype_injective _)
+  have hex : Function.Exact (LinearMap.lcomp R E dk) (LinearMap.lcomp R E df) :=
     LinearMap.exact_lcomp_of_exact_of_surjective E
-      (LinearMap.exact_subtype_ker_map f) hf
-  have hex₂ : Function.Exact
-      (LinearMap.lcomp R E dk) (LinearMap.lcomp R E df) :=
-    LinearMap.exact_lcomp_of_exact_of_surjective E hex₁ hdk
-  constructor
-  · intro x y hxy
-    have hzero : evalLinear R E M (x - y) = 0 := by
-      rw [map_sub, sub_eq_zero.mpr hxy]
-    obtain ⟨a, ha⟩ := hf (x - y)
-    have ha₀ : (LinearMap.lcomp R E df) (evalLinear R E F a) = 0 := by
-      ext g
-      change g (f a) = 0
-      rw [ha]
-      exact congrArg (fun k : (M →ₗ[R] E) →ₗ[R] E => k g) hzero
-    obtain ⟨b, hb⟩ := (hex₂ _).mp ha₀
-    obtain ⟨k, hk⟩ := hK b
-    have heq : evalLinear R E F (f.ker.subtype k) = evalLinear R E F a := by
-      ext g
-      have h₁ := congrArg (fun t : (f.ker →ₗ[R] E) →ₗ[R] E => t (dk g)) hk
-      have h₂ := congrArg (fun t : (F →ₗ[R] E) →ₗ[R] E => t g) hb
-      change g (f.ker.subtype k) = b (dk g) at h₁
-      change b (dk g) = g a at h₂
-      exact h₁.trans h₂
-    have hak := hF.1 heq
-    rw [← sub_eq_zero, ← ha, ← hak]
-    exact k.property
-  · exact evalLinear_surjective_of_surjective R E F M f hf hF.2
+      (LinearMap.exact_lcomp_of_exact_of_surjective E (LinearMap.exact_subtype_ker_map f) hf) hdk
+  refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
+  obtain ⟨a, rfl⟩ := hf z
+  obtain ⟨b, hb⟩ := (hex _).mp ((lcomp_lcomp_evalLinear R E f a).trans hz)
+  obtain ⟨k, rfl⟩ := hK b
+  rw [← hF.1 ((lcomp_lcomp_evalLinear R E f.ker.subtype k).symm.trans hb)]
+  exact k.property
 
-private theorem evalLinear_bijective_ulift
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
-    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
-    (hi : Module.IsInjectiveHull i) :
-    Function.Bijective (evalLinear R E (ULift.{v} R)) := by
-  let M := ModuleCat.of R (ULift.{v} R)
-  let e : (M ⟶ E) ≃ₗ[R] (ULift.{v} R →ₗ[R] E) :=
-    ModuleCat.homLinearEquiv
-  have hc := eval_bijective_freeRankOne R E i hi
-  constructor
-  · intro x y hxy
-    apply hc.1
-    apply ModuleCat.Hom.ext
-    ext f
-    exact congrArg (fun k : (ULift.{v} R →ₗ[R] E) →ₗ[R] E => k (e f)) hxy
-  · intro a
-    let b : ModuleCat.of R (M ⟶ E) ⟶ E := ModuleCat.ofHom (a.comp e.toLinearMap)
-    obtain ⟨x, hx⟩ := hc.2 b
-    refine ⟨x, ?_⟩
-    ext g
-    exact congrArg (fun k : ModuleCat.of R (M ⟶ E) ⟶ E => k (ModuleCat.ofHom g)) hx
-
+/-- Bijectivity of the evaluation map is invariant under linear equivalences. -/
 private theorem evalLinear_bijective_of_linearEquiv
     (R : Type*) [CommRing R]
     (E : Type*) [AddCommGroup E] [Module R E]
@@ -692,24 +573,44 @@ private theorem evalLinear_bijective_of_linearEquiv
     (e : M ≃ₗ[R] N)
     (hN : Function.Bijective (evalLinear R E N)) :
     Function.Bijective (evalLinear R E M) := by
-  let de : (M →ₗ[R] E) ≃ₗ[R] (N →ₗ[R] E) := LinearEquiv.congrLeft E R e
-  let dde : ((M →ₗ[R] E) →ₗ[R] E) ≃ₗ[R]
-      ((N →ₗ[R] E) →ₗ[R] E) := LinearEquiv.congrLeft E R de
-  have hc (m : M) : dde (evalLinear R E M m) = evalLinear R E N (e m) := by
-    ext g
-    rfl
+  let q : ((M →ₗ[R] E) →ₗ[R] E) ≃ₗ[R] ((N →ₗ[R] E) →ₗ[R] E) :=
+    LinearEquiv.congrLeft E R (LinearEquiv.congrLeft E R e)
+  refine (q.bijective.iff_of_comp_eq (g := evalLinear R E N ∘ e) fun m ↦ ?_).mpr
+    (hN.comp e.bijective)
+  ext g
+  rfl
+
+/-- If the endomorphisms of `E` are the multiplications by the elements of `R`, then the evaluation
+map of `R` is bijective. -/
+private theorem evalLinear_bijective_self
+    (R : Type*) [CommRing R]
+    (E : Type*) [AddCommGroup E] [Module R E]
+    (hE : Function.Bijective (algebraMap R (Module.End R E))) :
+    Function.Bijective (evalLinear R E R) := by
+  let q : ((R →ₗ[R] E) →ₗ[R] E) ≃ₗ[R] (E →ₗ[R] E) :=
+    LinearEquiv.congrLeft E R (LinearMap.ringLmapEquivSelf R R E)
+  refine (q.bijective.iff_of_comp_eq (g := algebraMap R (Module.End R E)) fun r ↦ ?_).mpr hE
+  ext x
+  rfl
+
+/-- If the endomorphisms of `E` are the multiplications by the elements of `R`, then the evaluation
+map of `E` is bijective. -/
+private theorem evalLinear_bijective_hull
+    (R : Type*) [CommRing R]
+    (E : Type*) [AddCommGroup E] [Module R E]
+    (hE : Function.Bijective (algebraMap R (Module.End R E))) :
+    Function.Bijective (evalLinear R E E) := by
   constructor
   · intro x y h
-    apply e.injective
-    apply hN.1
-    rw [← hc, ← hc, h]
-  · intro φ
-    obtain ⟨n, hn⟩ := hN.2 (dde φ)
-    obtain ⟨m, rfl⟩ := e.surjective n
-    refine ⟨m, dde.injective ?_⟩
-    rw [hc]
-    exact hn
+    exact LinearMap.congr_fun h LinearMap.id
+  · intro f
+    refine ⟨f LinearMap.id, ?_⟩
+    ext g
+    obtain ⟨r, rfl⟩ := hE.2 g
+    rw [Module.algebraMap_end_eq_smul_id]
+    simp
 
+/-- Bijectivity of the evaluation map passes to products. -/
 private theorem evalLinear_bijective_prod
     (R : Type*) [CommRing R]
     (E : Type*) [AddCommGroup E] [Module R E]
@@ -720,28 +621,14 @@ private theorem evalLinear_bijective_prod
     Function.Bijective (evalLinear R E (M × N)) := by
   let de : ((M →ₗ[R] E) × (N →ₗ[R] E)) ≃ₗ[R] ((M × N) →ₗ[R] E) :=
     LinearMap.coprodEquiv R
-  let dde : (((M × N) →ₗ[R] E) →ₗ[R] E) ≃ₗ[R]
+  let q : (((M × N) →ₗ[R] E) →ₗ[R] E) ≃ₗ[R]
       (((M →ₗ[R] E) →ₗ[R] E) × ((N →ₗ[R] E) →ₗ[R] E)) :=
     (LinearEquiv.congrLeft E R de.symm).trans (LinearMap.coprodEquiv R).symm
-  have hc (x : M × N) :
-      dde (evalLinear R E (M × N) x) =
-        (evalLinear R E M x.1, evalLinear R E N x.2) := by
-    apply Prod.ext <;> ext f <;>
-      simp [dde, de, evalLinear, LinearMap.coprodEquiv]
-  constructor
-  · intro x y h
-    have h' : (evalLinear R E M x.1, evalLinear R E N x.2) =
-        (evalLinear R E M y.1, evalLinear R E N y.2) := by
-      rw [← hc, ← hc, h]
-    exact Prod.ext (hM.1 (congrArg Prod.fst h'))
-      (hN.1 (congrArg Prod.snd h'))
-  · intro φ
-    obtain ⟨m, hm⟩ := hM.2 (dde φ).1
-    obtain ⟨n, hn⟩ := hN.2 (dde φ).2
-    refine ⟨(m, n), dde.injective ?_⟩
-    rw [hc]
-    exact Prod.ext hm hn
+  refine (q.bijective.iff_of_comp_eq
+    (g := Prod.map (evalLinear R E M) (evalLinear R E N)) fun x ↦ ?_).mpr (hM.prodMap hN)
+  apply Prod.ext <;> ext f <;> simp [q, de, LinearMap.coprodEquiv]
 
+/-- Bijectivity of the evaluation map passes to finite powers. -/
 private theorem evalLinear_bijective_finPi
     (R : Type*) [CommRing R]
     (E A : Type*) [AddCommGroup E] [Module R E]
@@ -750,30 +637,78 @@ private theorem evalLinear_bijective_finPi
     Function.Bijective (evalLinear R E (Fin n → A)) := by
   induction n with
   | zero =>
-      constructor
-      · intro x y _
-        exact Subsingleton.elim x y
-      · intro φ
-        refine ⟨0, ?_⟩
-        ext f
-        have hf : f = 0 := by ext x; exact Fin.elim0 x
-        subst f
-        simp [evalLinear]
+      refine ⟨fun x y _ ↦ Subsingleton.elim x y, fun φ ↦ ⟨0, ?_⟩⟩
+      ext f
+      rw [Subsingleton.elim f 0, map_zero, map_zero]
   | succ n ih =>
-      let e : (Fin (n + 1) → A) ≃ₗ[R] A × (Fin n → A) :=
-        (Fin.consLinearEquiv R (fun _ : Fin (n + 1) => A)).symm
-      exact evalLinear_bijective_of_linearEquiv R E _ _ e
+      exact evalLinear_bijective_of_linearEquiv R E _ _
+        (Fin.consLinearEquiv R (fun _ : Fin (n + 1) ↦ A)).symm
         (evalLinear_bijective_prod R E _ _ hA ih)
 
-private theorem evalLinear_bijective_finFree
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
-    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
-    (hi : Module.IsInjectiveHull i) (n : ℕ) :
-    Function.Bijective (evalLinear R E (Fin n → ULift.{v} R)) :=
-  evalLinear_bijective_finPi R E _ (evalLinear_bijective_ulift R E i hi) n
+/-- For `E` injective, the functor `Hom_R(-, E)` is exact. -/
+private theorem dual_exact_of_exact
+    (R : Type*) [CommRing R]
+    (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
+    (M₁ M₂ M₃ : Type w)
+    [AddCommGroup M₁] [Module R M₁]
+    [AddCommGroup M₂] [Module R M₂]
+    [AddCommGroup M₃] [Module R M₃]
+    (f : M₁ →ₗ[R] M₂) (g : M₂ →ₗ[R] M₃)
+    (h : Function.Exact f g) :
+    Function.Exact (LinearMap.lcomp R E g) (LinearMap.lcomp R E f) := by
+  have hex : Function.Exact f g.rangeRestrict := fun y ↦
+    ⟨fun hy ↦ (h y).mp (congrArg Subtype.val hy), fun hy ↦ Subtype.ext ((h y).mpr hy)⟩
+  have hleft : Function.Exact (LinearMap.lcomp R E g.rangeRestrict) (LinearMap.lcomp R E f) :=
+    LinearMap.exact_lcomp_of_exact_of_surjective E hex g.surjective_rangeRestrict
+  have hcomp (ξ : M₃ →ₗ[R] E) : LinearMap.lcomp R E g ξ =
+      LinearMap.lcomp R E g.rangeRestrict (LinearMap.lcomp R E g.range.subtype ξ) := by
+    ext y
+    rfl
+  intro φ
+  constructor
+  · intro hφ
+    obtain ⟨ψ, rfl⟩ := (hleft φ).mp hφ
+    obtain ⟨ξ, rfl⟩ := lcomp_surjective_of_injective R E g.range.subtype
+      (Submodule.subtype_injective _) ψ
+    exact ⟨ξ, hcomp ξ⟩
+  · rintro ⟨ξ, rfl⟩
+    rw [hcomp]
+    exact (hleft _).mpr ⟨_, rfl⟩
 
+/-- For `E` injective, bijectivity of the evaluation map passes to kernels. -/
+private theorem evalLinear_bijective_ker
+    (R : Type*) [CommRing R]
+    (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
+    (F G : Type w) [AddCommGroup F] [Module R F]
+    [AddCommGroup G] [Module R G]
+    (g : F →ₗ[R] G)
+    (hF : Function.Bijective (evalLinear R E F))
+    (hG : Function.Bijective (evalLinear R E G)) :
+    Function.Bijective (evalLinear R E g.ker) := by
+  let dg : (G →ₗ[R] E) →ₗ[R] (F →ₗ[R] E) := LinearMap.lcomp R E g
+  let dk : (F →ₗ[R] E) →ₗ[R] (g.ker →ₗ[R] E) := LinearMap.lcomp R E g.ker.subtype
+  have hdk : Function.Surjective dk :=
+    lcomp_surjective_of_injective R E g.ker.subtype (Submodule.subtype_injective _)
+  have hex : Function.Exact (LinearMap.lcomp R E dk) (LinearMap.lcomp R E dg) :=
+    LinearMap.exact_lcomp_of_exact_of_surjective E
+      (dual_exact_of_exact R E _ _ _ g.ker.subtype g (LinearMap.exact_subtype_ker_map g)) hdk
+  have hnat := lcomp_lcomp_evalLinear R E g.ker.subtype
+  constructor
+  · intro x y hxy
+    apply Subtype.val_injective
+    apply hF.1
+    exact (hnat x).symm.trans ((congrArg (LinearMap.lcomp R E dk) hxy).trans (hnat y))
+  · intro α
+    obtain ⟨z, hz⟩ := hF.2 (LinearMap.lcomp R E dk α)
+    have hgz : g z = 0 := by
+      apply hG.1
+      rw [← lcomp_lcomp_evalLinear, hz, map_zero]
+      exact (hex _).mpr ⟨α, rfl⟩
+    exact ⟨⟨z, hgz⟩, LinearMap.lcomp_injective_of_surjective dk hdk ((hnat ⟨z, hgz⟩).trans hz)⟩
+
+/-! ### The evaluation map over a complete Noetherian local ring -/
+
+/-- A finite module is a quotient of a finite power of `R`, in the universe `max u v`. -/
 private theorem exists_finFree_surjection
     (R : Type u) [CommRing R]
     (M : Type (max u v)) [AddCommGroup M] [Module R M] [Module.Finite R M] :
@@ -781,9 +716,10 @@ private theorem exists_finFree_surjection
       Function.Surjective f := by
   obtain ⟨n, f, hf⟩ := Module.Finite.exists_fin' R M
   let e : (Fin n → ULift.{v} R) ≃ₗ[R] (Fin n → R) :=
-    LinearEquiv.piCongrRight (fun _ => (ULift.moduleEquiv : ULift.{v} R ≃ₗ[R] R))
+    LinearEquiv.piCongrRight (fun _ ↦ (ULift.moduleEquiv : ULift.{v} R ≃ₗ[R] R))
   exact ⟨n, f.comp e.toLinearMap, hf.comp e.surjective⟩
 
+/-- The evaluation map of a Noetherian module is bijective. -/
 private theorem evalLinear_bijective_of_isNoetherian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -804,139 +740,39 @@ private theorem evalLinear_bijective_of_isNoetherian
   have : Module.Finite R f.ker :=
     (isNoetherian_iff_module_finite R f.ker).mp inferInstance
   obtain ⟨m, g, hg⟩ := exists_finFree_surjection R f.ker
+  have hF (k : ℕ) : Function.Bijective (evalLinear R E (Fin k → ULift.{v} R)) :=
+    evalLinear_bijective_finPi R E _
+      (evalLinear_bijective_of_linearEquiv R E _ _ ULift.moduleEquiv
+        (evalLinear_bijective_self R E (algebraMap_end_bijective R E i hi))) k
   have hK : Function.Surjective (evalLinear R E f.ker) :=
     evalLinear_surjective_of_surjective R E _ _ g hg
-      (evalLinear_bijective_finFree R E i hi m).2
-  exact evalLinear_bijective_of_surjective R E _ _ f hf
-    (evalLinear_bijective_finFree R E i hi n) hK
+      (hF m).2
+  exact evalLinear_bijective_of_surjective R E _ _ f hf (hF n) hK
 
-private theorem isIso_matlisEvaluation_of_evalLinear_bijective
-    (R : Type u) [CommRing R]
+/-- Let `e : R ≃ S` be an isomorphism of Noetherian local rings.  An Artinian module `M` has a
+copresentation `0 → M → E^n → E^m` over `S`. -/
+private theorem exists_finCopresentation_restrictScalars
+    (R : Type u) [CommRing R] [IsLocalRing R]
+    (S : Type (max u v)) [CommRing S] [IsNoetherianRing S] [IsLocalRing S] (e : R ≃+* S)
     (E M : ModuleCat.{max u v} R)
-    (h : Function.Bijective (evalLinear R E M)) :
-    IsIso ((matlisEvaluation R E).app M) := by
-  let e : (M ⟶ E) ≃ₗ[R] (M →ₗ[R] E) := ModuleCat.homLinearEquiv
-  let b : (ModuleCat.of R (M ⟶ E) ⟶ E) ≃ₗ[R]
-      ((M →ₗ[R] E) →ₗ[R] E) :=
-    (ModuleCat.homLinearEquiv).trans (LinearEquiv.congrLeft E R e)
-  have hc (m : M) : b ((matlisEvaluation R E).app M m) = evalLinear R E M m := by
-    ext f
-    rfl
-  apply (ConcreteCategory.isIso_iff_bijective ((matlisEvaluation R E).app M)).mpr
-  constructor
-  · intro x y hxy
-    apply h.1
-    rw [← hc, ← hc, hxy]
-  · intro φ
-    obtain ⟨m, hm⟩ := h.2 (b φ)
-    refine ⟨m, b.injective ?_⟩
-    rw [hc]
-    exact hm
-
-private theorem evalLinear_bijective_hull
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
     (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
-    (hi : Module.IsInjectiveHull i) :
-    Function.Bijective (evalLinear R E E) := by
-  have hb := algebraMap_end_bijective R E i hi
-  constructor
-  · intro x y h
-    have h' := congrArg (fun f : (Module.End R E) →ₗ[R] E => f (LinearMap.id)) h
-    simpa [evalLinear] using h'
-  · intro f
-    refine ⟨f LinearMap.id, ?_⟩
-    ext g
-    obtain ⟨r, hr⟩ := hb.2 g
-    rw [← hr, Module.algebraMap_end_eq_smul_id]
-    simp [evalLinear]
+    (hi : Module.IsInjectiveHull i) [IsArtinian R M] :
+    ∃ (n m : ℕ)
+      (f : (ModuleCat.restrictScalars (e.symm : S →+* R)).obj M →ₗ[S]
+        (Fin n → (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E))
+      (g : (Fin n → (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E) →ₗ[S]
+        (Fin m → (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E)),
+      Function.Injective f ∧ Function.Exact f g := by
+  let M' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj M
+  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
+  have : IsArtinian S M' := (isArtinian_ringChange_iff R S e M).mpr inferInstance
+  obtain ⟨i', hmono, hi'⟩ := exists_isInjectiveHull_restrictScalars R S e E i hi
+  let j : IsLocalRing.ResidueField S →ₗ[S] E' := i'.hom
+  have : Mono (ModuleCat.ofHom j) := hmono
+  exact (powerTorsion_and_finiteSocle_iff_exists_finite_copresentation S M' E' j hi').mp
+    ((isArtinian_iff_powerTorsion_and_finiteSocle S M').mp inferInstance)
 
-private theorem dual_exact_of_exact
-    (R : Type*) [CommRing R]
-    (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
-    (M₁ M₂ M₃ : Type w)
-    [AddCommGroup M₁] [Module R M₁]
-    [AddCommGroup M₂] [Module R M₂]
-    [AddCommGroup M₃] [Module R M₃]
-    (f : M₁ →ₗ[R] M₂) (g : M₂ →ₗ[R] M₃)
-    (h : Function.Exact f g) :
-    Function.Exact (LinearMap.lcomp R E g) (LinearMap.lcomp R E f) := by
-  let gr : M₂ →ₗ[R] g.range := g.rangeRestrict
-  have hgr : Function.Surjective gr := g.surjective_rangeRestrict
-  have hex : Function.Exact f gr := fun y =>
-    ⟨fun hy => (h y).mp (congrArg Subtype.val hy), fun hy => Subtype.ext ((h y).mpr hy)⟩
-  have hleft : Function.Exact (LinearMap.lcomp R E gr) (LinearMap.lcomp R E f) :=
-    LinearMap.exact_lcomp_of_exact_of_surjective E hex hgr
-  have hcomp : (LinearMap.lcomp R E g) =
-      (LinearMap.lcomp R E gr).comp (LinearMap.lcomp R E g.range.subtype) := by
-    ext φ y
-    rfl
-  intro φ
-  constructor
-  · intro hφ
-    obtain ⟨ψ, hψ⟩ := (hleft φ).mp hφ
-    obtain ⟨ξ, hξ⟩ := Module.Injective.out g.range.subtype
-      (Submodule.subtype_injective _) ψ
-    refine ⟨ξ, ?_⟩
-    rw [hcomp, LinearMap.comp_apply]
-    ext y
-    change ξ (g.range.subtype (gr y)) = φ y
-    rw [hξ (gr y)]
-    exact congrArg (fun t : (M₂ →ₗ[R] E) => t y) hψ
-  · rintro ⟨ξ, rfl⟩
-    rw [hcomp, LinearMap.comp_apply]
-    exact (hleft _).mpr ⟨_, rfl⟩
-
-private theorem evalLinear_bijective_ker
-    (R : Type*) [CommRing R]
-    (E : Type w) [AddCommGroup E] [Module R E] [Module.Injective R E]
-    (F G : Type w) [AddCommGroup F] [Module R F]
-    [AddCommGroup G] [Module R G]
-    (g : F →ₗ[R] G)
-    (hF : Function.Bijective (evalLinear R E F))
-    (hG : Function.Bijective (evalLinear R E G)) :
-    Function.Bijective (evalLinear R E g.ker) := by
-  let k : g.ker →ₗ[R] F := g.ker.subtype
-  let dg : (G →ₗ[R] E) →ₗ[R] (F →ₗ[R] E) := LinearMap.lcomp R E g
-  let dk : (F →ₗ[R] E) →ₗ[R] (g.ker →ₗ[R] E) := LinearMap.lcomp R E k
-  have hdk : Function.Surjective dk := by
-    intro φ
-    obtain ⟨ψ, hψ⟩ := Module.Injective.out k (Submodule.subtype_injective _) φ
-    exact ⟨ψ, LinearMap.ext hψ⟩
-  have hex : Function.Exact dg dk :=
-    dual_exact_of_exact R E _ _ _ k g (LinearMap.exact_subtype_ker_map g)
-  have hex₂ : Function.Exact (LinearMap.lcomp R E dk) (LinearMap.lcomp R E dg) :=
-    LinearMap.exact_lcomp_of_exact_of_surjective E hex hdk
-  have hddk : Function.Injective (LinearMap.lcomp R E dk) :=
-    LinearMap.lcomp_injective_of_surjective dk hdk
-  have hnatk (x : g.ker) :
-      (LinearMap.lcomp R E dk) (evalLinear R E g.ker x) =
-        evalLinear R E F (k x) := by
-    ext φ
-    rfl
-  have hnatg (x : F) :
-      (LinearMap.lcomp R E dg) (evalLinear R E F x) =
-        evalLinear R E G (g x) := by
-    ext φ
-    rfl
-  constructor
-  · intro x y hxy
-    apply Subtype.val_injective
-    apply hF.1
-    change evalLinear R E F (k x) = evalLinear R E F (k y)
-    rw [← hnatk, ← hnatk, hxy]
-  · intro α
-    obtain ⟨z, hz⟩ := hF.2 ((LinearMap.lcomp R E dk) α)
-    have hgz : g z = 0 := by
-      apply hG.1
-      rw [← hnatg, hz, map_zero]
-      exact (hex₂ _).mpr ⟨α, rfl⟩
-    let x : g.ker := ⟨z, hgz⟩
-    refine ⟨x, hddk ?_⟩
-    rw [hnatk]
-    exact hz
-
+/-- An Artinian module `M` over a Noetherian local ring has a copresentation `0 → M → E^n → E^m`. -/
 private theorem exists_finCopresentation
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (E M : ModuleCat.{max u v} R)
@@ -949,41 +785,26 @@ private theorem exists_finCopresentation
   let e : R ≃+* S := ULift.ringEquiv.symm
   let : IsLocalRing S := RingEquiv.isLocalRing e
   let : IsNoetherianRing S := isNoetherianRing_of_ringEquiv R e
-  let M' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj M
-  let E' := (ModuleCat.restrictScalars (e.symm : S →+* R)).obj E
-  let : Module S M' := M'.isModule
-  let : Module S E' := E'.isModule
-  have : IsArtinian S M' := (isArtinian_ringChange_iff R S e M).mpr inferInstance
-  obtain ⟨i', hmono, hiTransport⟩ := transport_injective_hull R S e E i hi
-  let j : IsLocalRing.ResidueField S →ₗ[S] E' := i'.hom
-  have : Mono (ModuleCat.ofHom j) := hmono
-  have hparts := (isArtinian_iff_powerTorsion_and_finiteSocle S M').mp
-    (inferInstance : IsArtinian S M')
-  obtain ⟨n, m, f', g', hf', hfg'⟩ :=
-    (powerTorsion_and_finiteSocle_iff_exists_finite_copresentation
-      S M' E' j hiTransport).mp hparts
+  obtain ⟨n, m, f', g', hf', hfg'⟩ := exists_finCopresentation_restrictScalars R S e E M i hi
   let f : M →ₗ[R] (Fin n → E) :=
     { toFun := f'
-      map_add' := by intro x y; exact f'.map_add x y
+      map_add' := f'.map_add
       map_smul' := by
         intro r x
-        have h := f'.map_smul (e r) x
-        change f' (e.symm (e r) • x) =
-          (fun j => e.symm (e r) • (f' x) j) at h
-        change f' (r • x) = (fun j => r • (f' x) j)
-        simpa only [e.symm_apply_apply] using h }
+        have h : f' (e.symm (e r) • x) = e.symm (e r) • (show Fin n → E from f' x) :=
+          f'.map_smul (e r) x
+        rwa [e.symm_apply_apply] at h }
   let g : (Fin n → E) →ₗ[R] (Fin m → E) :=
     { toFun := g'
-      map_add' := by intro x y; exact g'.map_add x y
+      map_add' := g'.map_add
       map_smul' := by
         intro r x
-        have h := g'.map_smul (e r) x
-        change g' (fun j => e.symm (e r) • x j) =
-          (fun j => e.symm (e r) • (g' x) j) at h
-        change g' (fun j => r • x j) = (fun j => r • (g' x) j)
-        simpa only [e.symm_apply_apply] using h }
+        have h : g' (e.symm (e r) • x) = e.symm (e r) • (show Fin m → E from g' x) :=
+          g'.map_smul (e r) x
+        rwa [e.symm_apply_apply] at h }
   exact ⟨n, m, f, g, hf', hfg'⟩
 
+/-- The evaluation map of an Artinian module is bijective. -/
 private theorem evalLinear_bijective_of_isArtinian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -995,20 +816,21 @@ private theorem evalLinear_bijective_of_isArtinian
   obtain ⟨n, m, f, g, hf, hfg⟩ := exists_finCopresentation R E M i hi
   have : CategoryTheory.Injective E := hi.1
   have : Module.Injective R E := Module.injective_module_of_injective_object R E
-  let k : M →ₗ[R] g.ker := f.codRestrict g.ker (fun x => hfg.apply_apply_eq_zero x)
+  let k : M →ₗ[R] g.ker := f.codRestrict g.ker (fun x ↦ hfg.apply_apply_eq_zero x)
   have hk : Function.Bijective k := by
-    refine ⟨fun x y h => hf (congrArg Subtype.val h), fun z => ?_⟩
+    refine ⟨fun x y h ↦ hf (congrArg Subtype.val h), fun z ↦ ?_⟩
     obtain ⟨x, hx⟩ := (hfg z.val).mp z.property
     exact ⟨x, Subtype.ext hx⟩
-  let e : M ≃ₗ[R] g.ker := LinearEquiv.ofBijective k hk
-  exact evalLinear_bijective_of_linearEquiv R E _ _ e
-    (evalLinear_bijective_ker R E _ _ g
-      (evalLinear_bijective_finPi R E E (evalLinear_bijective_hull R E i hi) n)
-      (evalLinear_bijective_finPi R E E (evalLinear_bijective_hull R E i hi) m))
+  have hE := evalLinear_bijective_hull R E (algebraMap_end_bijective R E i hi)
+  exact evalLinear_bijective_of_linearEquiv R E _ _ (LinearEquiv.ofBijective k hk)
+    (evalLinear_bijective_ker R E _ _ g (evalLinear_bijective_finPi R E E hE n)
+      (evalLinear_bijective_finPi R E E hE m))
 
-/-- The canonical map to the double Matlis dual is an isomorphism for every module satisfying
-the descending chain condition. -/
-@[stacks 08Z9 "biduality for modules with the descending chain condition"]
+/-! ### Matlis duality -/
+
+/-- **[Stacks, Tag 08Z9], biduality of Artinian modules.**  The canonical map from an Artinian
+module to its double Matlis dual is an isomorphism. -/
+@[stacks 08Z9 "biduality, Artinian modules"]
 public theorem isIso_matlisEvaluation_of_isArtinian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1016,12 +838,11 @@ public theorem isIso_matlisEvaluation_of_isArtinian
     (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
     (hi : Module.IsInjectiveHull i) [IsArtinian R M] :
     IsIso ((matlisEvaluation R E).app M) :=
-  isIso_matlisEvaluation_of_evalLinear_bijective R E M
-    (evalLinear_bijective_of_isArtinian R E i hi M)
+  (isIso_matlisEvaluation_app_iff R E M).mpr (evalLinear_bijective_of_isArtinian R E i hi M)
 
-/-- The canonical map to the double Matlis dual is an isomorphism for every module satisfying
-the ascending chain condition. -/
-@[stacks 08Z9 "biduality for modules with the ascending chain condition"]
+/-- **[Stacks, Tag 08Z9], biduality of Noetherian modules.**  The canonical map from a Noetherian
+module to its double Matlis dual is an isomorphism. -/
+@[stacks 08Z9 "biduality, Noetherian modules"]
 public theorem isIso_matlisEvaluation_of_isNoetherian
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1029,9 +850,9 @@ public theorem isIso_matlisEvaluation_of_isNoetherian
     (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
     (hi : Module.IsInjectiveHull i) [IsNoetherian R M] :
     IsIso ((matlisEvaluation R E).app M) :=
-  isIso_matlisEvaluation_of_evalLinear_bijective R E M
-    (evalLinear_bijective_of_isNoetherian R E i hi M)
+  (isIso_matlisEvaluation_app_iff R E M).mpr (evalLinear_bijective_of_isNoetherian R E i hi M)
 
+/-- The functor `Hom_R(-, E)` from Artinian to Noetherian modules. -/
 public noncomputable def matlisForward
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1040,8 +861,8 @@ public noncomputable def matlisForward
     (hi : Module.IsInjectiveHull i) :
     (ArtinianModules.{u, v} R)ᵒᵖ ⥤ NoetherianModules.{u, v} R :=
   (show ObjectProperty (ModuleCat.{max u v} R) from
-    fun M => IsNoetherian R M).lift
-    ((ObjectProperty.ι (fun M : ModuleCat.{max u v} R => IsArtinian R M)).op ⋙
+    fun M ↦ IsNoetherian R M).lift
+    ((ObjectProperty.ι (fun M : ModuleCat.{max u v} R ↦ IsArtinian R M)).op ⋙
       (linearYoneda R (ModuleCat.{max u v} R)).obj E)
     (by
       intro X
@@ -1049,6 +870,7 @@ public noncomputable def matlisForward
       let : IsArtinian R X.unop.obj := X.unop.property
       exact isNoetherian_hom_of_isArtinian R E X.unop.obj i hi)
 
+/-- The functor `Hom_R(-, E)` from Noetherian to Artinian modules. -/
 public noncomputable def matlisBackward
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1058,8 +880,8 @@ public noncomputable def matlisBackward
     NoetherianModules.{u, v} R ⥤ (ArtinianModules.{u, v} R)ᵒᵖ :=
   opOp (NoetherianModules.{u, v} R) ⋙
     ((show ObjectProperty (ModuleCat.{max u v} R) from
-      fun M => IsArtinian R M).lift
-      ((ObjectProperty.ι (fun M : ModuleCat.{max u v} R => IsNoetherian R M)).op ⋙
+      fun M ↦ IsArtinian R M).lift
+      ((ObjectProperty.ι (fun M : ModuleCat.{max u v} R ↦ IsNoetherian R M)).op ⋙
         (linearYoneda R (ModuleCat.{max u v} R)).obj E)
       (by
         intro X
@@ -1067,55 +889,7 @@ public noncomputable def matlisBackward
         let : IsNoetherian R X.unop.obj := X.unop.property
         exact isArtinian_hom_of_isNoetherian R E X.unop.obj i hi)).op
 
-public noncomputable def matlisCounitIso
-    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
-    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
-    (E : ModuleCat.{max u v} R)
-    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
-    (hi : Module.IsInjectiveHull i) :
-    matlisBackward R E i hi ⋙ matlisForward R E i hi ≅
-      𝟭 (NoetherianModules.{u, v} R) :=
-  NatIso.ofComponents
-    (fun X => by
-      letI : IsNoetherian R X.obj := X.property
-      letI : IsIso ((matlisEvaluation R E).app X.obj) :=
-        isIso_matlisEvaluation_of_isNoetherian R E X.obj i hi
-      exact (show ObjectProperty (ModuleCat.{max u v} R) from
-        fun M => IsNoetherian R M).isoMk
-          (asIso ((matlisEvaluation R E).app X.obj)).symm)
-    (by
-      intro X Y f
-      let : IsNoetherian R X.obj := X.property
-      let : IsNoetherian R Y.obj := Y.property
-      let : IsIso ((matlisEvaluation R E).app X.obj) :=
-        isIso_matlisEvaluation_of_isNoetherian R E X.obj i hi
-      let : IsIso ((matlisEvaluation R E).app Y.obj) :=
-        isIso_matlisEvaluation_of_isNoetherian R E Y.obj i hi
-      apply ObjectProperty.hom_ext
-      change (matlisBidual R E).map f.hom ≫ inv ((matlisEvaluation R E).app Y.obj) =
-        inv ((matlisEvaluation R E).app X.obj) ≫ f.hom
-      apply (cancel_mono ((matlisEvaluation R E).app Y.obj)).1
-      have hnat : f.hom ≫ (matlisEvaluation R E).app Y.obj =
-          (matlisEvaluation R E).app X.obj ≫ (matlisBidual R E).map f.hom := by
-        ext m
-        rfl
-      have hYi : inv ((matlisEvaluation R E).app Y.obj) ≫
-          (matlisEvaluation R E).app Y.obj = 𝟙 _ := IsIso.inv_hom_id _
-      have hXi : inv ((matlisEvaluation R E).app X.obj) ≫
-          (matlisEvaluation R E).app X.obj = 𝟙 _ := IsIso.inv_hom_id _
-      calc
-        ((matlisBidual R E).map f.hom ≫ inv ((matlisEvaluation R E).app Y.obj)) ≫
-            (matlisEvaluation R E).app Y.obj =
-          (matlisBidual R E).map f.hom := by
-            rw [Category.assoc, hYi, Category.comp_id]
-        _ = inv ((matlisEvaluation R E).app X.obj) ≫
-            ((matlisEvaluation R E).app X.obj ≫ (matlisBidual R E).map f.hom) := by
-              rw [← Category.assoc, hXi, Category.id_comp]
-        _ = inv ((matlisEvaluation R E).app X.obj) ≫
-            (f.hom ≫ (matlisEvaluation R E).app Y.obj) := by rw [hnat]
-        _ = (inv ((matlisEvaluation R E).app X.obj) ≫ f.hom) ≫
-            (matlisEvaluation R E).app Y.obj := by simp [Category.assoc])
-
+/-- The inverse of `matlisEvaluation` is natural. -/
 private theorem matlisEvaluation_inv_naturality
     (R : Type u) [CommRing R]
     (E M N : ModuleCat.{max u v} R)
@@ -1128,6 +902,37 @@ private theorem matlisEvaluation_inv_naturality
   ext m
   rfl
 
+/-- The composite of `matlisBackward` and `matlisForward` is the identity functor. -/
+public noncomputable def matlisCounitIso
+    (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
+    [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
+    (E : ModuleCat.{max u v} R)
+    (i : residueFieldModule.{u, v} R ⟶ E) [Mono i]
+    (hi : Module.IsInjectiveHull i) :
+    matlisBackward R E i hi ⋙ matlisForward R E i hi ≅
+      𝟭 (NoetherianModules.{u, v} R) :=
+  NatIso.ofComponents
+    (fun X ↦ by
+      letI : IsNoetherian R X.obj := X.property
+      letI : IsIso ((matlisEvaluation R E).app X.obj) :=
+        isIso_matlisEvaluation_of_isNoetherian R E X.obj i hi
+      exact (show ObjectProperty (ModuleCat.{max u v} R) from
+        fun M ↦ IsNoetherian R M).isoMk
+          (asIso ((matlisEvaluation R E).app X.obj)).symm)
+    (by
+      intro X Y f
+      let : IsNoetherian R X.obj := X.property
+      let : IsNoetherian R Y.obj := Y.property
+      let : IsIso ((matlisEvaluation R E).app X.obj) :=
+        isIso_matlisEvaluation_of_isNoetherian R E X.obj i hi
+      let : IsIso ((matlisEvaluation R E).app Y.obj) :=
+        isIso_matlisEvaluation_of_isNoetherian R E Y.obj i hi
+      apply ObjectProperty.hom_ext
+      change (matlisBidual R E).map f.hom ≫ inv ((matlisEvaluation R E).app Y.obj) =
+        inv ((matlisEvaluation R E).app X.obj) ≫ f.hom
+      exact matlisEvaluation_inv_naturality R E X.obj Y.obj f.hom)
+
+/-- The composite of `matlisForward` and `matlisBackward` is the identity functor. -/
 public noncomputable def matlisUnitIso
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1137,7 +942,7 @@ public noncomputable def matlisUnitIso
     𝟭 ((ArtinianModules.{u, v} R)ᵒᵖ) ≅
       matlisForward R E i hi ⋙ matlisBackward R E i hi :=
   NatIso.ofComponents
-    (fun X => by
+    (fun X ↦ by
       letI : IsArtinian R X.unop.obj := X.unop.property
       letI : IsIso ((matlisEvaluation R E).app X.unop.obj) :=
         isIso_matlisEvaluation_of_isArtinian R E X.unop.obj i hi
@@ -1146,7 +951,7 @@ public noncomputable def matlisUnitIso
       let e' : X.unop ≅
           ((matlisForward R E i hi ⋙ matlisBackward R E i hi).obj X).unop :=
         (show ObjectProperty (ModuleCat.{max u v} R) from
-          fun M => IsArtinian R M).isoMk e
+          fun M ↦ IsArtinian R M).isoMk e
       exact e'.symm.op)
     (by
       intro X Y f
@@ -1163,9 +968,9 @@ public noncomputable def matlisUnitIso
           inv ((matlisEvaluation R E).app X.unop.obj)
       exact (matlisEvaluation_inv_naturality R E Y.unop.obj X.unop.obj f.unop.hom).symm)
 
-/-- **Matlis duality (Stacks Project, Tag 08Z9).** The canonical anti-equivalence between
-Artinian and Noetherian modules over a complete local Noetherian ring. -/
-@[stacks 08Z9 "anti-equivalence", sga "2 IV 5.1" "special case"]
+/-- **Matlis duality** ([Stacks, Tag 08Z9]): over a complete Noetherian local ring, `Hom_R(-, E)` is
+an anti-equivalence between Artinian and Noetherian modules.  See also [SGA 2, IV 5.1]. -/
+@[stacks 08Z9 "the anti-equivalence"]
 public noncomputable def matlisDuality
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
@@ -1176,9 +981,8 @@ public noncomputable def matlisDuality
   CategoryTheory.Equivalence.mk (matlisForward R E i hi) (matlisBackward R E i hi)
     (matlisUnitIso R E i hi) (matlisCounitIso R E i hi)
 
-/-- The functor underlying `matlisDuality`, after inclusion in all modules, is naturally
-isomorphic to `Hom_R(-, E)`. -/
-@[stacks 08Z9 "the anti-equivalence is induced by the Matlis dual functor"]
+/-- The functor of `matlisDuality` is `Hom_R(-, E)`. -/
+@[stacks 08Z9 "the functor of the anti-equivalence"]
 public noncomputable def matlisDualityFunctorIso
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     [IsAdicComplete (IsLocalRing.maximalIdeal R) R]

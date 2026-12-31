@@ -49,7 +49,6 @@ open DCAG.AlgebraicSpace
 universe u
 
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -62,7 +61,7 @@ abbrev upperShriekQuasicoherent {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c 
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsQuasiSeparatedSpace X) :
     Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
       Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 :=
-  quasicoherentDerivedRightAdjoint B.contains_terminal c.p (c.isQcqsHom_p hXqc hXqs).srcQc
+  quasicoherentDerivedRightAdjoint c.p (c.isQcqsHom_p hXqc hXqs).srcQc
     (c.isQcqsHom_p hXqc hXqs).srcQs (c.isQcqsHom_p hXqc hXqs).tgtQs ⋙
     quasicoherentDerivedModulePullback c.j
 
@@ -103,7 +102,7 @@ theorem preservesCoproducts_tensorQcBi_upperShriek_pullQc {W₀ Y X : AlgebraicS
   have : PreservesColimitsOfShape (Discrete J) (upperShriekQuasicoherent c hXN.1 hXN.2.1 ⋙
       quasicoherentDerivedModulePullback ι) :=
     @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _ (Functor.isoWhiskerLeft
-      (quasicoherentDerivedRightAdjoint B.contains_terminal c.p hP.srcQc hP.srcQs hP.tgtQs)
+      (quasicoherentDerivedRightAdjoint c.p hP.srcQc hP.srcQs hP.tgtQs)
         (quasicoherentDerivedModulePullbackCompIso ι c.j).symm ≪≫
           (Functor.associator _ _ _).symm) h
   have := preservesCoproducts_tensorQcBi_flip_obj X G J
@@ -134,9 +133,9 @@ theorem isIso_pullQc_map_sigma_of_hasFiniteTorDimension {W₀ Y X : AlgebraicSpa
   have hjq := isQcqsHom_of_qcqs c.j hf.noetherian_source.1 hf.noetherian_source.2.1 hPN.2.1
   have hfqcqs := hf.isQcqsHom
   -- exactness
-  have : (quasicoherentDerivedRightAdjoint B.contains_terminal c.p hP.srcQc hP.srcQs
+  have : (quasicoherentDerivedRightAdjoint c.p hP.srcQc hP.srcQs
     hP.tgtQs).IsTriangulated :=
-    (quasicoherentDualityAdjunction B.contains_terminal c.p hP.srcQc hP.srcQs
+    (quasicoherentDualityAdjunction c.p hP.srcQc hP.srcQs
       hP.tgtQs).isTriangulated_rightAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS c.j hjq.qc hjq.qs).isTriangulated_leftAdjoint
   have := (quasicoherentDerivedModuleAdjunction B S hS ι hιq.qc hιq.qs).isTriangulated_leftAdjoint

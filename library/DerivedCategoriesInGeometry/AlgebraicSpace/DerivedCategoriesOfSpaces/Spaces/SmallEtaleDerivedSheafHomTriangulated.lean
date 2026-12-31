@@ -2,40 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHomTriangulated.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.DerivedSheafHom
-public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomSourceTriangulated
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedHomTriangulated
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.MoreOnAlgebra.DerivedIndexing.Basic
 
 /-!
-# The derived internal Hom of an algebraic space is triangulated in its dualized variable
-
-Let `X` be an algebraic space and `M` an object of `D(𝒪_X)`. The derived internal Hom into `M`,
-`R𝓗om(-, M) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)`, commutes with the shifts — `R𝓗om(K⟦-n⟧, M) ≅ R𝓗om(K, M)⟦n⟧`
-coherently in `n`, the shift of `D(𝒪_X)ᵒᵖ` being the one of
-`CategoryTheory.Pretriangulated.Opposite` — and carries distinguished triangles of `D(𝒪_X)ᵒᵖ`
-to distinguished triangles (Stacks 08JC, contravariant variable).
-
-The derived internal Hom of `X` is that of the equi-universe model of the small étale ringed
-site, read through the derived equivalence with the model
-(`AlgebraicGeometry.Space.smallEtaleDerivedSheafHom`). Both statements hold on the model
-(`AlgebraicGeometry.RingedSite.derivedSheafHomFlipCommShift` and
-`AlgebraicGeometry.RingedSite.derivedSheafHomFlipIsTriangulated`), and the two functors of the
-derived equivalence are triangulated, being induced by an exact equivalence of abelian
-categories.
+# The derived internal Hom is triangulated in the first variable
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomFlipObjIso`: `R𝓗om(-, M)` on `X` is the
-  composite of the derived equivalence, `R𝓗om(-, M)` on the model and the inverse equivalence.
+* `AlgebraicGeometry.Space.smallEtaleDerivedSheafHomFlipObjIso`: the functor `RHom(-, M)` on an
+  algebraic space is that on the small model of its étale site.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.commShift_smallEtaleDerivedSheafHom_flip_obj` and
-  `AlgebraicGeometry.Space.isTriangulated_smallEtaleDerivedSheafHom_flip_obj`.
+* `AlgebraicGeometry.Space.commShiftSmallEtaleDerivedSheafHomFlipObj`,
+  `AlgebraicGeometry.Space.isTriangulated_smallEtaleDerivedSheafHom_flip_obj`: the functor
+  `RHom(-, M) : D(𝒪_X)ᵒᵖ ⥤ D(𝒪_X)` is triangulated.
 
 ## References
 
@@ -52,12 +43,12 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] abelian_ringedToposStructureRingSheafModules
+attribute [local instance 2000] abelianSmallEtaleModules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
-/-- **`R𝓗om(-, M)` on an algebraic space is `R𝓗om(-, M)` on the model**, read through the derived
-equivalence with the model; objectwise the identity. -/
+/-- The functor `RHom(-, M)` on an algebraic space is that on the small model, composed with the
+equivalences of derived categories. -/
 def smallEtaleDerivedSheafHomFlipObjIso
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedSheafHom B S hS X).flip.obj M ≅
@@ -67,14 +58,13 @@ def smallEtaleDerivedSheafHomFlipObjIso
         (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory :=
   Iso.refl _
 
-/-- **`R𝓗om(-, M)` on an algebraic space commutes with the shifts of its dualized variable.** -/
-noncomputable instance commShift_smallEtaleDerivedSheafHom_flip_obj
+/-- The functor `RHom(-, M)` on an algebraic space commutes with shifts. -/
+noncomputable instance commShiftSmallEtaleDerivedSheafHomFlipObj
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).flip.obj M).CommShift ℤ :=
   Functor.CommShift.ofIso (smallEtaleDerivedSheafHomFlipObjIso B S hS X M).symm ℤ
 
-/-- **Stacks 08JC on an algebraic space, contravariant variable**: `R𝓗om(-, M)` is a
-triangulated functor of its dualized variable. -/
+/-- The functor `RHom(-, M)` on an algebraic space is triangulated. -/
 instance isTriangulated_smallEtaleDerivedSheafHom_flip_obj
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     ((smallEtaleDerivedSheafHom B S hS X).flip.obj M).IsTriangulated := by

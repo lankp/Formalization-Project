@@ -2,92 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/PullbackTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
 public import Preliminaries.ModulesOnSites.Sheaf.BilinearSourceNaturality
 public import Preliminaries.ModulesOnSites.Sheaf.ChangeOfRingsLocalIso
-public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraSheafification
-public import Preliminaries.ModulesOnSites.Tensor
-public import Preliminaries.Tags.StacksAttribute
 
-/-! # Pullback of a tensor product of sheaves of modules along a morphism of ringed topoi
+/-!
+# The pullback of a tensor product along a morphism of ringed topoi
 
-Let `(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi. **Stacks 03EL** is the
-canonical isomorphism
-
-`f^*(F ⊗_{O_D} G) ≅ f^*F ⊗_{O_C} f^*G`,
-
-natural in the two sheaves of `O_D`-modules `F` and `G`.
-
-The proof is the chain of bijections recorded in
-`Preliminaries.ModulesOnSites.Sheaf.InverseImageTensor`. For a sheaf of
-`O_C`-modules `N`:
-
-1. `Hom_{O_C}(f^*(F ⊗ G), N) = Hom_{O_D}(F ⊗ G, f_*N)` — Stacks 03D7;
-2. `Hom_{O_D}(F ⊗ G, f_*N) = Bilin_{O_D}(F × G, f_*N)` — the universal property of the tensor
-   product sheaf;
-3. `Bilin_{O_D}(F × G, f_*N) = Bilin_{f⁻¹O_D}(f⁻¹F × f⁻¹G, N|_{f⁻¹O_D})` — the step the source
-   calls the interesting one, Stacks 03D3;
-4. `Bilin_{f⁻¹O_D}(f⁻¹F × f⁻¹G, N|) = Hom_{f⁻¹O_D}(f⁻¹F ⊗_{f⁻¹O_D} f⁻¹G, N|)` — the universal
-   property again, over the inverse-image structure sheaf;
-5. `Hom_{f⁻¹O_D}(f⁻¹F ⊗ f⁻¹G, N|) = Hom_{O_C}(O_C ⊗_{f⁻¹O_D} (f⁻¹F ⊗ f⁻¹G), N)` — Stacks 03CZ;
-6. `Hom_{O_C}(O_C ⊗_{f⁻¹O_D} (f⁻¹F ⊗ f⁻¹G), N) = Hom_{O_C}(f^*F ⊗_{O_C} f^*G, N)` — base change
-   of a tensor product, Stacks 03CU.
-
-Each link is natural in `N` and in the pair `(F, G)`, so
-`CategoryTheory.Functor.natIsoOfHomEquiv` turns the composite into an isomorphism of bifunctors.
-Step 5 is where the pullback of Stacks 03D6 part (2) factors as the inverse image followed by
-extension of scalars, and step 6 is where that extension of scalars is seen to be monoidal.
+Let `f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` be a morphism of ringed topoi.
 
 ## Main definitions
 
-* `DCAG.SheafOfModules.pullbackTensorHomEquiv`: the composite bijection, assembled from the six
-  steps `pullbackTensorStep1` … `pullbackTensorStep6`.
-* `DCAG.SheafOfModules.pullbackTensorIso`: **Tag 03EL**, the natural isomorphism of bifunctors.
-
-## Main results
-
-* `DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso_hom_naturality`: base change of a
-  tensor product of sheaves of modules is natural in the two modules.
-* `DCAG.SheafOfModules.pullbackTensorHomEquiv_naturality` and
-  `DCAG.SheafOfModules.pullbackTensorHomEquiv_precomp`: the composite bijection is natural in
-  the sheaf of values and in the two source modules.
-
-## Implementation notes
-
-The six steps are separate definitions, each with its type written out, rather than one long
-`Equiv.trans`. The reason is not readability: the objects at the seams have two spellings each —
-`(DCAG.SheafOfModules.Tensor.sheafTensor Y.J).obj (F, G)` against
-`DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O.obj _ F G`,
-`DCAG.SheafOfModules.Tensor.ringSheaf Y.O` against
-`DCAG.Sheaves.RingedToposModules.commRingSheaf Y.J Y.O.obj _`,
-`(pushforwardModules f).obj N` against `(directImageModules _ _).obj ((restrictScalars _).obj N)` —
-and the two members of each pair are definitionally equal only at *default* transparency, because
-`CategoryTheory.sheafCompose` and `DCAG.SheafOfModules.TensorSheafification.structureSheaf` are
-plain definitions. Written as a single `Equiv.trans` the composite elaborates (elaboration checks
-definitional equality at default transparency) but is then opaque to `rw` and to `simp`, which
-unify at `reducible`: even
-`Equiv.trans_apply` fails to fire on it, and Lean reports that the goal is not type-correct at the
-`implicit` level. Declaring each step at one chosen spelling of its source and target, so that
-consecutive steps agree *syntactically*, absorbs every one of those definitional equalities into
-the declared types once and makes the naturality proofs ordinary rewrites. This is the
-"make the two share one spelling by construction" move, applied to the seams of a composite rather
-than to a single call site.
-
-Likewise `DCAG.SheafOfModules.TensorSheafification.tensorSheafifyIso_hom_eq` and
-`DCAG.SheafOfModules.TensorSheafification.sheafificationUnit_naturality` restate two facts of
-Tag 05NA with the sheaf of rings spelled `DCAG.Sheaves.RingedToposModules.commRingSheaf J A h`
-rather than `DCAG.SheafOfModules.TensorSheafification.structureSheaf A h`; both hold by
-definition. The point is that `commRingSheaf` is an `abbrev`, so instance search can see through
-`(commRingSheaf J A h).obj` to `A ⋙ forget₂ _ _` and find the monoidal structure on presheaves of
-modules, whereas it cannot see through
-`(DCAG.SheafOfModules.TensorSheafification.structureSheaf A h).obj`, and the monoidal product
-`⊗ₘ` of Tag 05NA's own statements therefore fails to elaborate when it is reached from outside
-that file.
+* `DCAG.SheafOfModules.pullbackTensorIso`: the isomorphism `f^*(F ⊗ G) ≅ f^*F ⊗ f^*G`, natural in
+  `F` and `G`.
+* `DCAG.SheafOfModules.pullbackTensorHomEquiv`: the bijection between the morphisms out of the two
+  sides, in six steps.
 
 ## References
 
@@ -124,8 +57,8 @@ lemma square_horiz_paste {X₁ X₂ Y₁ Y₂ Z₁ Z₂ : D} {m : X₁ ⟶ X₂}
     m ≫ f₂ ≫ g₂ = (f₁ ≫ g₁) ≫ n := by
   rw [← Category.assoc, h₁, Category.assoc, h₂, Category.assoc]
 
-/-- A square whose two horizontal edges are the inverse of an isomorphism followed by a morphism
-commutes as soon as the square of the isomorphisms and the square of the morphisms do. -/
+/-- A square with horizontal arrows `e.inv ≫ g` commutes if the squares of the isomorphisms `e` and
+of the morphisms `g` do. -/
 lemma square_of_inv_comp {X X' Y Y' Z Z' : D} (e : X ≅ Y) (e' : X' ≅ Y')
     (g : X ⟶ Z) (g' : X' ⟶ Z') {m : Y ⟶ Y'} {m' : X ⟶ X'} {n : Z ⟶ Z'}
     (h₁ : m' ≫ e'.hom = e.hom ≫ m) (h₂ : m' ≫ g' = g ≫ n) :
@@ -160,7 +93,7 @@ end Squares
 
 end DCAG.SheafOfModules
 
-/-! ## Tag 05NA at the spelling instance search can see through -/
+/-! ## Sheafification and extension of scalars -/
 
 namespace DCAG.SheafOfModules.TensorSheafification
 
@@ -172,10 +105,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [HasWeakSheafify J AddCommGrpCat.{w}]
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w}) (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
-/-- The comparison isomorphism of Tag 05NA is the sheafification of the tensor of the two
-sheafification units. This is `DCAG.SheafOfModules.TensorSheafification.tensorSheafifyComparison`
-  with the sheaf of rings
-spelled as the underlying sheaf of rings of a presheaf of commutative rings. -/
+/-- The isomorphism `tensorSheafifyIso` is the sheafification of the tensor product of the two
+units. -/
 lemma tensorSheafifyIso_hom_eq (P Q : PresheafOfModules.{w} (ringPresheaf 𝒪)) :
     (tensorSheafifyIso 𝒪 h𝒪 P Q).hom =
       (PresheafOfModules.sheafification (R := commRingSheaf J 𝒪 h𝒪) (𝟙 _)).map
@@ -193,7 +124,7 @@ lemma sheafificationUnit_naturality {P P' : PresheafOfModules.{w} (ringPresheaf 
         ((PresheafOfModules.sheafification (R := commRingSheaf J 𝒪 h𝒪) (𝟙 _)).map a).val :=
   (PresheafOfModules.sheafificationAdjunction (R := commRingSheaf J 𝒪 h𝒪) (𝟙 _)).unit.naturality a
 
-/-- **The comparison isomorphism of Tag 05NA is natural in both presheaves of modules.** -/
+/-- The isomorphism `tensorSheafifyIso` is natural in both presheaves of modules. -/
 lemma tensorSheafifyIso_hom_naturality {P P' Q Q' : PresheafOfModules.{w} (ringPresheaf 𝒪)}
     (a : P ⟶ P') (b : Q ⟶ Q') :
     (PresheafOfModules.sheafification (R := commRingSheaf J 𝒪 h𝒪) (𝟙 _)).map (a ⊗ₘ b) ≫
@@ -225,10 +156,7 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   {A₁ A₂ : Cᵒᵖ ⥤ CommRingCat.{w}} (θ : A₁ ⟶ A₂)
   (h₁ : Presheaf.IsSheaf J (ringPresheaf A₁)) (h₂ : Presheaf.IsSheaf J (ringPresheaf A₂))
 
-/-- **Extension of scalars commutes with sheafification, naturally.** The comparison
-`(A₂ ⊗_{p,A₁} P)^# ≅ A₂ ⊗_{A₁} P^#` of
-`DCAG.Sheaves.RingedToposModules.extendScalarsSheafifyIso` is natural in `P`, because it is the
-sheafification of the change-of-rings image of a sheafification unit. -/
+/-- Extension of scalars commutes with sheafification, naturally. -/
 lemma extendScalarsSheafifyIso_hom_naturality
     {P Q : PresheafOfModules.{w} (ringPresheaf A₁)} (m : P ⟶ Q) :
     (PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).map
@@ -240,9 +168,7 @@ lemma extendScalarsSheafifyIso_hom_naturality
     ((PresheafOfModules.sheafificationAdjunction
       (R := commRingSheaf J A₁ h₁) (𝟙 _)).unit.naturality m))
 
-/-- Base change of a tensor product, with its two comparisons between the sealed sheafification
-inside the tensor product sheaf and Mathlib's written through
-`DCAG.SheafOfModules.Tensor.sheafificationIso`. -/
+/-- The isomorphism `extendScalarsTensorIso` in terms of Mathlib's sheafification. -/
 private lemma extendScalarsTensorIso_hom_eq_sheafificationIso
     (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (extendScalarsTensorIso θ h₁ h₂ F G).hom =
@@ -264,27 +190,12 @@ private lemma extendScalarsTensorIso_hom_eq_sheafificationIso
                 PresheafOfModules.restrictScalars (𝟙 (commRingSheaf J A₂ h₂).obj)).obj
               ((PresheafOfModules.sheafification (R := commRingSheaf J A₂ h₂) (𝟙 _)).obj
                 ((changeOfRings θ).obj G.val)) : PresheafOfModules.{w} (ringPresheaf A₂)) := by
-  rw [DCAG.SheafOfModules.Tensor.sheafificationIso_eq_eqToIso,
-    DCAG.SheafOfModules.Tensor.sheafificationIso_eq_eqToIso]
-  rfl
+  exact (congrArg₂
+    (fun α β ↦ (extendScalars J θ h₁ h₂).map (NatTrans.app α _) ≫ _ ≫ _ ≫ _ ≫ NatTrans.app β _)
+    (congrArg Iso.inv (DCAG.SheafOfModules.Tensor.sheafificationIso_eq_eqToIso _))
+    (congrArg Iso.hom (DCAG.SheafOfModules.Tensor.sheafificationIso_eq_eqToIso _))).symm
 
-/-- **The two sheafification legs of base change of a tensor product cancel.** Base change of a
-tensor product is by construction the sheafification comparison for extension of scalars read
-backwards, then the presheaf-level base change of Tag 03CU, then the comparison of Tag 05NA,
-entered and left through the comparison `DCAG.SheafOfModules.Tensor.sheafificationIso` of
-Mathlib's sheafification with the sealed one inside the tensor product sheaf; so precomposing it
-with the sheafification comparison and the first of those comparisons leaves the last three
-factors, each of which has a formula on local sections.
-
-This is the form in which the section formula below uses the definition: it is the only place
-the inverse of the first leg occurs, and here it is cancelled rather than computed.
-
-The `_cancelInv` suffix distinguishes this from
-`DCAG.Sheaves.RingedToposModules.extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom`
-of `library/Preliminaries/ModulesOnSites/Sheaf/ExtendScalarsTensorValue.lean`, which states the
-same equality and was proved independently downstream. The duplicate is deliberate and not a
-shadow: that module imports this one, so the two cannot be merged by an import, and whichever is
-retired should be the downstream copy. -/
+/-- The two sheafification legs of base change of a tensor product cancel. -/
 lemma extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom_cancelInv
     (F G : SheafOfModules.{w} (commRingSheaf J A₁ h₁)) :
     (extendScalarsSheafifyIso θ h₁ h₂ (F.val ⊗ G.val)).hom ≫
@@ -314,12 +225,7 @@ lemma extendScalarsSheafifyIso_hom_comp_extendScalarsTensorIso_hom_cancelInv
 
 variable {F F' G G' : SheafOfModules.{w} (commRingSheaf J A₁ h₁)}
 
-/-- **Base change of a tensor product of sheaves of modules is natural in both modules.** This
-is the naturality that `DCAG.Sheaves.RingedToposModules.extendScalarsTensorIso` is missing, and
-it is step 6 of the chain of Tag 03EL. The three links are the naturality of the sheafification
-comparison for extension of scalars, the naturality of the presheaf-level base-change comparison
-of Tag 03CU, and the naturality of the comparison of Tag 05NA; the comparisons of Mathlib's
-sheafification with the sealed one at either end are natural isomorphisms. -/
+/-- Base change of a tensor product of sheaves of modules is natural in both modules. -/
 lemma extendScalarsTensorIso_hom_naturality (u : F ⟶ F') (v : G ⟶ G') :
     (extendScalars J θ h₁ h₂).map
           ((DCAG.SheafOfModules.Tensor.sheafification
@@ -358,7 +264,7 @@ end ExtendScalarsNat
 
 end DCAG.Sheaves.RingedToposModules
 
-/-! ## The chain of bijections of Tag 03EL -/
+/-! ## The six bijections -/
 
 namespace DCAG.SheafOfModules
 
@@ -388,9 +294,7 @@ lemma isSheaf_inverseImageStructureCommRing :
   (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
 
 /-- The tensor product of two sheaves of modules over the inverse image `f⁻¹O_D` of the structure
-sheaf of the target. The source ring here is a presheaf of commutative rings with a sheaf
-condition on its underlying presheaf of rings, which is the only form in which `f⁻¹O_D` is
-available. -/
+sheaf of the target. -/
 abbrev inverseImageTensorSheaf
     (F G : SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))) :
@@ -400,8 +304,7 @@ abbrev inverseImageTensorSheaf
       Presheaf.isSheaf_of_isSheaf_comp _ (inverseImageStructureCommRing f)
         (forget₂ CommRingCat RingCat) (isSheaf_inverseImageStructureCommRing f)⟩).obj F).obj G)
 
-/-- The functorial action of the tensor product over the inverse image `f⁻¹O_D` of the structure
-sheaf of the target, in the spelling the chain of Tag 03EL uses. -/
+/-- The tensor product over `f⁻¹O_D` of two morphisms. -/
 abbrev inverseImageTensorSheafMap
     {A A' B B' : SheafOfModules.{w}
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))}
@@ -415,8 +318,7 @@ abbrev inverseImageTensorSheafMap
 variable (F F' G G' : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
   (N N' : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
 
-/-- **Step 1 of the chain of Tag 03EL**: `Hom_{O_C}(f^*(F ⊗ G), N) = Hom_{O_D}(F ⊗ G, f_*N)`,
-the adjunction of Stacks 03D7. -/
+/-- The first bijection: `Hom(f^*(F ⊗ G), N) = Hom(F ⊗ G, f_*N)`. -/
 def pullbackTensorStep1 :
     ((f.pullbackModules).obj (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
         Y.O).obj F).obj G) ⟶ N) ≃
@@ -424,8 +326,8 @@ def pullbackTensorStep1 :
         (pushforwardModules f).obj N) :=
   (pullbackAdjPushforwardModules f).homEquiv _ N
 
-/-- **Step 2 of the chain of Tag 03EL**: `Hom_{O_D}(F ⊗ G, f_*N) = Bilin_{O_D}(F × G, f_*N)`,
-the universal property of the tensor product sheaf over `O_D`. -/
+/-- The second bijection: the morphisms `F ⊗ G ⟶ f_*N` are the bilinear pairings of `F` and `G` with
+values in `f_*N`. -/
 def pullbackTensorStep2 :
     (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).obj F).obj G ⟶
         (pushforwardModules f).obj N) ≃
@@ -436,9 +338,8 @@ def pullbackTensorStep2 :
   (bilinearEquivTensorSheafHom (hA := (DCAG.SheafOfModules.Tensor.ringSheaf Y.O).property)
     (F := F) (G := G) (N := (pushforwardModules f).obj N)).symm
 
-/-- **Step 3 of the chain of Tag 03EL**:
-`Bilin_{O_D}(F × G, f_*N) = Bilin_{f⁻¹O_D}(f⁻¹F × f⁻¹G, N|_{f⁻¹O_D})`, the step the source calls
-the interesting one. -/
+/-- The third bijection: the bilinear pairings of `F` and `G` with values in `f_*N` are those of
+`f⁻¹F` and `f⁻¹G` with values in `N`. -/
 def pullbackTensorStep3 :
     { q : moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) F ⨯
       moduleSheaf (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) G ⟶
@@ -460,9 +361,8 @@ def pullbackTensorStep3 :
   (inverseImageBilinearEquiv f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O) F G
     ((SheafOfModules.restrictScalars f.fSharpInverseImage).obj N)).symm
 
-/-- **Step 4 of the chain of Tag 03EL**:
-`Bilin_{f⁻¹O_D}(f⁻¹F × f⁻¹G, N|) = Hom_{f⁻¹O_D}(f⁻¹F ⊗_{f⁻¹O_D} f⁻¹G, N|)`, the universal
-property of the tensor product sheaf over `f⁻¹O_D`. -/
+/-- The fourth bijection: the bilinear pairings of `f⁻¹F` and `f⁻¹G` with values in `N` are the
+morphisms `f⁻¹F ⊗ f⁻¹G ⟶ N` over `f⁻¹O_D`. -/
 def pullbackTensorStep4 :
     { q : moduleSheaf
       (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
@@ -484,9 +384,7 @@ def pullbackTensorStep4 :
     (G := (inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj G)
     (N := (SheafOfModules.restrictScalars f.fSharpInverseImage).obj N)
 
-/-- **Step 5 of the chain of Tag 03EL**:
-`Hom_{f⁻¹O_D}(f⁻¹F ⊗ f⁻¹G, N|) = Hom_{O_C}(O_C ⊗_{f⁻¹O_D} (f⁻¹F ⊗ f⁻¹G), N)`, the
-extension-restriction adjunction of Stacks 03CZ. -/
+/-- The fifth bijection: `Hom(f⁻¹F ⊗ f⁻¹G, N) = Hom(O_C ⊗ (f⁻¹F ⊗ f⁻¹G), N)`. -/
 def pullbackTensorStep5 :
     (inverseImageTensorSheaf f
           ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj F)
@@ -500,9 +398,7 @@ def pullbackTensorStep5 :
     (inverseImageRingSheaf f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).property
     (DCAG.SheafOfModules.Tensor.ringSheaf X.O).property).homEquiv _ N).symm
 
-/-- **Step 6 of the chain of Tag 03EL**:
-`Hom_{O_C}(O_C ⊗_{f⁻¹O_D} (f⁻¹F ⊗ f⁻¹G), N) = Hom_{O_C}(f^*F ⊗_{O_C} f^*G, N)`, base change of a
-tensor product. -/
+/-- The sixth bijection: `Hom(O_C ⊗ (f⁻¹F ⊗ f⁻¹G), N) = Hom(f^*F ⊗ f^*G, N)`. -/
 def pullbackTensorStep6 :
     ((extendScalarsFSharp f).obj (inverseImageTensorSheaf f
           ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj F)
@@ -517,8 +413,7 @@ def pullbackTensorStep6 :
     ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj F)
     ((inverseImageModules f.toToposHom (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj G))
 
-/-- **The chain of bijections of Tag 03EL.** Morphisms out of the pullback of a tensor product
-are morphisms out of the tensor product of the pullbacks, in six steps. -/
+/-- The bijection `Hom(f^*(F ⊗ G), N) = Hom(f^*F ⊗ f^*G, N)`. -/
 def pullbackTensorHomEquiv :
     ((f.pullbackModules).obj
       (((DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O).obj F).obj G) ⟶ N) ≃
@@ -642,7 +537,7 @@ lemma pullbackTensorStep6_naturality
     ((inverseImageModules f.toToposHom
       (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).obj G)).inv z k).symm
 
-/-- **The chain of bijections of Tag 03EL is natural in the sheaf of values.** -/
+/-- The bijection `pullbackTensorHomEquiv` is natural in the target. -/
 lemma pullbackTensorHomEquiv_naturality
     (g : ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O))
         ⋙ f.pullbackModules).obj (F, G) ⟶ N)
@@ -809,7 +704,7 @@ lemma pullbackTensorStep6_precomp (u : F ⟶ F') (v : G ⟶ G')
             (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)).map v))))).trans
     (Category.assoc _ _ _)
 
-/-- **The chain of bijections of Tag 03EL is natural in the two source modules.** -/
+/-- The bijection `pullbackTensorHomEquiv` is natural in the two sources. -/
 lemma pullbackTensorHomEquiv_precomp (u : F ⟶ F') (v : G ⟶ G')
     (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
     (g : ((Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O))
@@ -827,9 +722,9 @@ lemma pullbackTensorHomEquiv_precomp (u : F ⟶ F') (v : G ⟶ G')
   rw [pullbackTensorStep1_precomp, pullbackTensorStep2_precomp, pullbackTensorStep3_precomp,
     pullbackTensorStep4_precomp, pullbackTensorStep5_precomp, pullbackTensorStep6_precomp]
 
-/-! ### Tag 03EL -/
+/-! ### The isomorphism -/
 
-/-- The inverse of the chain of bijections of Tag 03EL is natural in the sheaf of values. -/
+/-- The inverse of `pullbackTensorHomEquiv` is natural in the target. -/
 lemma pullbackTensorHomEquiv_symm_naturality
     (F G : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O))
     (g : (Functor.prod (f.pullbackModules) (f.pullbackModules) ⋙
@@ -841,7 +736,7 @@ lemma pullbackTensorHomEquiv_symm_naturality
   (pullbackTensorHomEquiv f F G N').injective (by
     rw [Equiv.apply_symm_apply, pullbackTensorHomEquiv_naturality, Equiv.apply_symm_apply])
 
-/-- The inverse of the chain of bijections of Tag 03EL is natural in the two source modules. -/
+/-- The inverse of `pullbackTensorHomEquiv` is natural in the two sources. -/
 lemma pullbackTensorHomEquiv_symm_precomp
     {F F' G G' : SheafOfModules.{w'} (DCAG.SheafOfModules.Tensor.ringSheaf Y.O)}
     (u : F ⟶ F') (v : G ⟶ G') (N : SheafOfModules.{w} (DCAG.SheafOfModules.Tensor.ringSheaf X.O))
@@ -866,16 +761,8 @@ lemma pullbackTensorHomEquiv_symm_precomp
         (pullbackTensorHomEquiv_precomp f u v N
           ((pullbackTensorHomEquiv f F' G' N).symm g)).symm)
 
-/-- **Stacks 03EL.** For a morphism of ringed topoi
-`(f, f♯) : (Sh(C), O_C) ⟶ (Sh(D), O_D)`, the pullback of a tensor product of sheaves of
-`O_D`-modules is the tensor product of their pullbacks,
-
-`f^*(F ⊗_{O_D} G) ≅ f^*F ⊗_{O_C} f^*G`,
-
-naturally in `F` and in `G`. The comparison is the one determined by the chain of bijections
-`DCAG.SheafOfModules.pullbackTensorHomEquiv`, whose naturality in the sheaf of values turns it
-into a morphism of sheaves of modules and whose naturality in `F` and `G` makes that morphism a
-natural transformation. -/
+/-- The pullback along a morphism of ringed topoi commutes with tensor products: `f^*(F ⊗ G) ≅ f^*F
+⊗ f^*G`, naturally in `F` and `G`. -/
 @[stacks 03EL, sga "4 IV 13.4" "special case"]
 def pullbackTensorIso :
     (Functor.uncurry.obj (DCAG.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'} Y.O)) ⋙

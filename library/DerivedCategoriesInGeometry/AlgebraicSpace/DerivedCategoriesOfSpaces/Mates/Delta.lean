@@ -5,10 +5,20 @@ Authors: Pat Lank
 -/
 module
 
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackComposition
 public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackTriangulated
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.Qcqs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.ShiftLemmas
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 
 /-!
 # Lemma 2.13, `Δ`: `d_{f,g}` and `c_{f,g}` are isomorphisms of `Δ`-functors
@@ -25,7 +35,8 @@ pseudofunctors are morphisms of `Δ`-functors, on `D(𝒪)`.
 ## Main results
 
 For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of algebraic spaces, with the commutation isomorphisms
-that `Lf^*` (a total left derived functor; AxiomMath's `commShift_smallEtaleDerivedModulePullback`)
+that `Lf^*` (a total left derived functor; AxiomMath's
+`instCommShiftSmallEtaleDerivedModulePullback`)
 and `Rf_*` (`instCommShiftPush`) carry:
 
 * `delta_pullComp f g`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*` (Stacks 0D6D; `pullComp`) commutes
@@ -211,8 +222,8 @@ attribute [local instance] commShift_mapHomotopyCategoryIso
 between the composite of the morphisms of ringed topoi and the morphism of ringed topoi of the
 composite commutes with the shifts. -/
 theorem commShift_compTwoIso :
-    NatTrans.CommShift (derivedPullbackIsoOfTwoIso (X' := smallEtaleRingedTopos B S hS X)
-      (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHom_compTwoIso B S hS f g)).hom
+    NatTrans.CommShift (derivedPullbackIsoOfTwoIso (X := smallEtaleRingedTopos B S hS X)
+      (Y := smallEtaleRingedTopos B S hS Z) (smallEtaleRingedToposHomCompTwoIso B S hS f g)).hom
       ℤ := by
   have := commShift_comparison_comp f g
   have := commShift_comparison (f ≫ g)
@@ -237,9 +248,9 @@ theorem commShift_compIso :
   exact inferInstanceAs (NatTrans.CommShift
     (derivedPullbackCompComparison (smallEtaleRingedToposHom B S hS f)
       (smallEtaleRingedToposHom B S hS g) ≫
-      (derivedPullbackIsoOfTwoIso (X' := smallEtaleRingedTopos B S hS X)
+      (derivedPullbackIsoOfTwoIso (X := smallEtaleRingedTopos B S hS X)
         (Y := smallEtaleRingedTopos B S hS Z)
-        (smallEtaleRingedToposHom_compTwoIso B S hS f g)).hom) ℤ)
+        (smallEtaleRingedToposHomCompTwoIso B S hS f g)).hom) ℤ)
 
 /-- AxiomMath's canonical identification `Lg^* ⋙ Lf^* ≅ Lk^*` of a factorisation `f ≫ g = k`
 (`DerivedPullbackComposition.canonical`, Stacks 0D6D) commutes with the shifts. -/

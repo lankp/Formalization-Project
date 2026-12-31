@@ -2,10 +2,16 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/GradedAlgebraPushforwardEssentiallySmall/Specification.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings.
 -/
 module
 
+public import Preliminaries.ModulesOnSites.Simplicial.ComponentRingedTopos.CommRingPullback
+public import Preliminaries.ModulesOnSites.Sheaf.RestrictScalarsFullyFaithful
+public import Preliminaries.ModulesOnSites.Sheaf.PushforwardFullyFaithful.PullbackModuleFunctor
+public import Mathlib.CategoryTheory.Subterminal
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Submodule
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforward.TransportedAddition
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforward.Specification
 public import Preliminaries.ModulesOnSites.Sheaf.GradedAlgebraPushforward.BilinearMultiplication
@@ -17,27 +23,7 @@ public import Preliminaries.SitesAndSheaves.SheafSectionEssentiallySmall
 public import Preliminaries.ModulesOnSites.ToposThickening.PushforwardComparison.Basic
 
 /-!
-# Pushforward of a graded algebra at unrelated universes: the specification
-
-The direct image of a sheaf of graded algebras along a morphism of ringed topoi `X ⟶ Y`, where
-the objects, morphisms and structure-sheaf sections of each of `X` and `Y` lie in three unrelated
-universes, the target site being essentially small (`CategoryTheory.EssentiallySmall.{w'} Y.C`).
-This covers the small étale ringed topos `AlgebraicGeometry.Space.smallEtaleRingedTopos` of an
-algebraic space, which `DCAG.Sheaves.GradedAlgebraPushforward.pushforwardGradedAlgebra` does
-not, since it asks the three universes of a ringed topos to coincide.
-
-## Main definitions
-
-* `ringedSite` views a ringed topos as its underlying ringed site, at unrelated universes.
-* `IsPushforwardGradedAlgebra`: the specification of the direct image of a sheaf of graded
-  algebras.
-* `transposedSectionEquiv` and `pushedSectionEquiv`: local sections of a direct image, read as
-  morphisms out of the inverse image of a sheafified small representable.
-
-## References
-
-* [Stacks Project, Tag 0FQX](https://stacks.math.columbia.edu/tag/0FQX)
-* [Stacks Project, Tag 09RS](https://stacks.math.columbia.edu/tag/09RS)
+# The direct image of a sheaf of graded algebras and its operations
 -/
 
 @[expose] public section
@@ -64,21 +50,20 @@ variable {X : RingedTopos.{v, u₁, w}} {Y : RingedTopos.{v', u₁', w'}}
   [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w'}]
   [EssentiallySmall.{w} X.C] [EssentiallySmall.{w'} Y.C]
 
-/-- A ringed topos, viewed as its underlying ringed site. -/
-public abbrev ringedSite (Z : RingedTopos.{v, u₁, w}) :
+/-- The ringed site of a ringed topos. -/
+abbrev ringedSite (Z : RingedTopos.{v, u₁, w}) :
     RingedSite.{u₁, v, w} :=
   { C := Z.C, J := Z.J, O := Z.O }
 
-/-- The underlying sheaf of a homogeneous piece. -/
-public noncomputable abbrev underlyingPiece
+/-- The sheaf of sets of a piece of `A`. -/
+noncomputable abbrev underlyingPiece
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (n : ℤ) :
     Sheaf X.J (Type w) :=
   DCAG.underlyingModuleSheaf X.J (A.piece n)
 
-/-- The canonical comparison between the underlying sheaf of a specified
-pushforward piece and the direct image of the source piece. -/
-public noncomputable def pieceComparison
+/-- The sheaf of sets of a piece of `B` is the direct image of that of `A`. -/
+noncomputable def pieceComparison
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (B : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Y).O))
@@ -91,9 +76,9 @@ public noncomputable def pieceComparison
     f.pushforwardModulesUnderlyingIso.app
       (A.piece n)
 
-/-- Multiplication and unit of a graded algebra are the canonical direct images
-of the corresponding operations, with the degreewise module identifications. -/
-public def IsPushforwardGradedAlgebra
+/-- The pieces of `B` are the direct images of those of `A`, and its multiplication and unit are the
+direct images of those of `A`. -/
+def IsPushforwardGradedAlgebra
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (B : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite Y).O)) :
@@ -146,24 +131,23 @@ public def IsPushforwardGradedAlgebra
       (targetUnit ≫ (pieceComparison f A B h 0).hom =
         terminalIso.inv ≫ f.toToposHom.pushforward.map sourceUnit))
 
-/-- The multiplication of a graded algebra, as a morphism from the product of the underlying
-sheaves of sets of two homogeneous pieces to the underlying sheaf of sets of their sum. -/
-public noncomputable def multiplicationSheafMap
+/-- The multiplication of `A` as a morphism of sheaves of sets. -/
+noncomputable def multiplicationSheafMap
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
     (i j : ℤ) :
     underlyingPiece A i ⨯ underlyingPiece A j ⟶ underlyingPiece A (i + j) := by
-  refine ObjectProperty.homMk { app := fun U => ?_, naturality := ?_ }
-  · exact ↾fun z => (A.mul i j).app U
+  refine ObjectProperty.homMk { app := fun U ↦ ?_, naturality := ?_ }
+  · exact ↾fun z ↦ (A.mul i j).app U
       ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A i).hom.app U z)
       ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A j).hom.app U z)
   · intro U V g
     ext z
-    have hf := congrArg (fun h => (ConcreteCategory.hom h) z)
+    have hf := congrArg (fun h ↦ (ConcreteCategory.hom h) z)
       ((Limits.prod.fst : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A i).hom.naturality g)
-    have hs := congrArg (fun h => (ConcreteCategory.hom h) z)
+    have hs := congrArg (fun h ↦ (ConcreteCategory.hom h) z)
       ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A j).hom.naturality g)
     simp only [CategoryTheory.comp_apply] at hf hs
@@ -187,11 +171,13 @@ public noncomputable def multiplicationSheafMap
       ((Limits.prod.snd : underlyingPiece A i ⨯ underlyingPiece A j ⟶
         underlyingPiece A j).hom.app U z)).symm
 
+/-- The unit of `A`, as a section of `A_0`. -/
 noncomputable def unitSheafMap
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O)) :
     (⊤_ (Sheaf X.J (Type w))) ⟶ underlyingPiece A 0 :=
   moduleSectionSheafMap (A.piece 0) A.one
 
+/-- The multiplication `f_* A_i × f_* A_j ≅ f_*(A_i × A_j) ⟶ f_* A_{i+j}` on sheaves of sets. -/
 noncomputable def pushforwardMultiplicationMap
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
@@ -202,9 +188,8 @@ noncomputable def pushforwardMultiplicationMap
   (pushforwardProductIso f (underlyingPiece A i) (underlyingPiece A j)).inv ≫
     f.toToposHom.pushforward.map (multiplicationSheafMap A i j)
 
-/-- The underlying sheaf of sets of a direct image of sheaves of modules is the direct image of
-the underlying sheaf of sets. -/
-public noncomputable def pushedPieceUnderlyingIso
+/-- The sheaf of sets of `f_* M` is the direct image of that of `M`. -/
+noncomputable def pushedPieceUnderlyingIso
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) :
     DCAG.underlyingModuleSheaf Y.J
@@ -213,6 +198,7 @@ public noncomputable def pushedPieceUnderlyingIso
   exact
     f.pushforwardModulesUnderlyingIso.app M
 
+/-- The multiplication of the pieces of `f_* A` on sheaves of sets. -/
 noncomputable def pushedMultiplicationSheafMap
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
@@ -231,6 +217,7 @@ noncomputable def pushedMultiplicationSheafMap
     pushforwardMultiplicationMap f A i j ≫
     (pushedPieceUnderlyingIso f (A.piece (i + j))).inv
 
+/-- The unit of `f_* A` on sheaves of sets. -/
 noncomputable def pushforwardUnitMap
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O)) :
@@ -239,10 +226,8 @@ noncomputable def pushforwardUnitMap
   (pushforwardTerminalIso f).inv ≫
     f.toToposHom.pushforward.map (unitSheafMap A)
 
-/-- **The unit of the direct image of a graded algebra**: the global degree-zero section
-obtained from the unit of the source algebra through the terminal-object comparison of the
-direct image. -/
-@[no_expose] public noncomputable def pushforwardUnitSection
+/-- The unit of `f_* A`. -/
+@[no_expose] noncomputable def pushforwardUnitSection
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O)) :
     (f.pushforwardModules.obj
@@ -272,6 +257,7 @@ omit [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective AddCo
     [EssentiallySmall.{w'} Y.C] in
 omit [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [EssentiallySmall.{w} X.C] in
+/-- The unit of `f_* A` on sections. -/
 lemma pushforwardUnitSection_eval
     (f : RingedToposHom X Y)
     (A : SheafOfModules.GradedAlgebra (DCAG.SheafOfModules.Tensor.ringSheaf (ringedSite X).O))
@@ -280,7 +266,7 @@ lemma pushforwardUnitSection_eval
       (pushforwardUnitMap f A ≫
         f.pushforwardModulesUnderlyingIso.inv.app
           (A.piece 0)).hom.app U z := by
-  have h := congrArg (fun k => k.hom.app U z)
+  have h := congrArg (fun k ↦ k.hom.app U z)
     (moduleSectionSheafMap_pushforwardUnitSection f A)
   change (pushforwardUnitSection f A).eval U =
     (pushforwardUnitMap f A ≫
@@ -292,23 +278,21 @@ lemma pushforwardUnitSection_eval
         (A.piece 0)).hom.app U z at h
   exact h
 
-/-- **Local sections of a direct image of sheaves of sets, transposed.** A section over `U` of
-the direct image of a sheaf of sets is the same thing as a morphism to that sheaf from the
-inverse image of the sheafified Yoneda object of `U`. -/
-public noncomputable def transposedSectionEquiv
+/-- The sections over `U` of the direct image of a sheaf of sets are the morphisms from the inverse
+image of the sheaf of `U`. -/
+noncomputable def transposedSectionEquiv
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ) (M : Sheaf X.J (Type w)) :
     (f.toToposHom.pushforward.obj M).obj.obj U ≃
       (f.toToposHom.inverseImage.obj
-        ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop)) ⟶ M) :=
+        ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop)) ⟶ M) :=
   (sectionEquivSmall Y.J U _).trans (f.toToposHom.adj.homEquiv _ _).symm
 
 omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] [Y.J.HasSheafCompose (forget
     AddCommGrpCat.{w'})] [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective
     AddCommGrpCat.{w}] [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective
     AddCommGrpCat.{w'}] [EssentiallySmall.{w} X.C] in
-/-- The transposed identification of local sections of a direct image is natural in the
-sheaf. -/
-public lemma transposedSectionEquiv_comp
+/-- `transposedSectionEquiv` is natural. -/
+lemma transposedSectionEquiv_comp
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     {M N : Sheaf X.J (Type w)} (morphism : M ⟶ N)
     (element : (f.toToposHom.pushforward.obj M).obj.obj U) :
@@ -318,15 +302,14 @@ public lemma transposedSectionEquiv_comp
   dsimp [transposedSectionEquiv]
   rw [sectionEquivSmall_comp, Adjunction.homEquiv_naturality_right_symm]
 
-/-- **Local sections of a direct image of sheaves of modules, transposed.** A section over `U`
-of the direct image of a sheaf of modules is the same thing as a morphism from the inverse image
-of the sheafified Yoneda object of `U` to the underlying sheaf of sets of the module. -/
-public noncomputable def pushedSectionEquiv
+/-- The sections over `U` of `f_* M` are the morphisms from the inverse image of the sheaf of `U` to
+`M`. -/
+noncomputable def pushedSectionEquiv
     (f : RingedToposHom X Y)
     (M : SheafOfModules ((DCAG.SheafOfModules.Tensor.ringSheaf (J := X.J)) X.O)) (U : Y.Cᵒᵖ) :
     (f.pushforwardModules.obj M).val.obj U ≃
       (f.toToposHom.inverseImage.obj
-        ((presheafToSheaf Y.J (Type w')).obj (smallYoneda.{w'} U.unop)) ⟶
+        ((presheafToSheaf Y.J (Type w')).obj (shrinkYoneda.{w'}.obj U.unop)) ⟶
           DCAG.underlyingModuleSheaf X.J M) :=
   ((Functor.mapIso ((sheafToPresheaf Y.J (Type w')) ⋙
     (evaluation Y.Cᵒᵖ (Type w')).obj U) (pushedPieceUnderlyingIso f M)).toEquiv).trans
@@ -352,6 +335,7 @@ omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] [Y.J.HasSheafCompose (forg
     AddCommGrpCat.{w'})] [HasWeakSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective
     AddCommGrpCat.{w}] [HasWeakSheafify Y.J AddCommGrpCat.{w'}] [Y.J.WEqualsLocallyBijective
     AddCommGrpCat.{w'}] [EssentiallySmall.{w} X.C] in
+/-- The section of `P` that corresponds to the value of an operation `M × N ⟶ P` on a pair. -/
 lemma transposedSectionEquiv_binary
     (f : RingedToposHom X Y) (U : Y.Cᵒᵖ)
     (M N P : Sheaf X.J (Type w)) (operation : M ⨯ N ⟶ P)
@@ -375,13 +359,11 @@ lemma transposedSectionEquiv_binary
     have equality : (pushforwardProductIso f M N).inv ≫
         f.toToposHom.pushforward.map prod.fst = prod.fst := by
       rw [← pushforwardProductIso_hom_fst, Iso.inv_hom_id_assoc]
-    exact congrArg (fun morphism => morphism.hom.app U element) equality
+    exact congrArg (fun morphism ↦ morphism.hom.app U element) equality
   · congr 1
     have equality : (pushforwardProductIso f M N).inv ≫
         f.toToposHom.pushforward.map prod.snd = prod.snd := by
       rw [← pushforwardProductIso_hom_snd, Iso.inv_hom_id_assoc]
-    exact congrArg (fun morphism => morphism.hom.app U element) equality
+    exact congrArg (fun morphism ↦ morphism.hom.app U element) equality
 
 end DCAG.Sheaves.GradedAlgebraEssentiallySmall
-
-end

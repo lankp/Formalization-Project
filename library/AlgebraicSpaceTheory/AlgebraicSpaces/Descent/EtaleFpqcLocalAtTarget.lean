@@ -2,45 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/EtaleFpqcLocalAtTarget.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.AlgebraicGeometry.Morphisms.LocalFlatDescent
-public import SchemeTheory.Descent.FpqcLocalAtTarget
 public import SchemeTheory.Descent.LocalOnTarget.Unramified
-public import SchemeTheory.MorphismsOfSchemes.Unramified.Properties
-public import SchemeTheory.Descent.FiniteLocallyFree.FpqcDescent
-public import SchemeTheory.MorphismsOfSchemes.DifferentialsAndValuative.EtaleFlatUnramified
+public import SchemeTheory.MorphismsOfSchemes.Etale.FlatUnramified
 
 /-!
-# Étaleness is fpqc local on the base
+# Étale morphisms are fpqc local on the target
 
-A morphism of schemes is étale as soon as its base change along a surjective flat
-quasi-compact morphism is, and more generally as soon as its base change along each member of
-an fpqc covering is. Each of the three properties into which étaleness factors — flatness,
-local finite presentation and unramifiedness — is already known to be fpqc local on the base,
-so their conjunction is, and the conjunction is étaleness.
+A morphism of schemes is étale if and only if it is flat, locally of finite presentation and
+unramified, and each of these properties is fpqc local on the target.
 
 ## Main results
 
-* `AlgebraicGeometry.etale_eq_flat_inf_locallyOfFinitePresentation_inf_unramified` writes
-  étaleness as the conjunction of flatness, local finite presentation and unramifiedness.
-* `AlgebraicGeometry.etale_isLocalAtTarget_fpqc` is the statement that étaleness is fpqc local
-  on the base, and `AlgebraicGeometry.etale_isLocalAtTarget_fppf` is its fppf consequence.
-
-## Implementation notes
-
-The conjuncts of `AlgebraicGeometry.etale_eq_flat_inf_locallyOfFinitePresentation_inf_unramified`
-are ordered as `(Flat ⊓ LocallyOfFinitePresentation) ⊓ Unramified`, so that the two instances
-supplied by `CategoryTheory.MorphismProperty.IsLocalAtTarget.inf` compose without reassociation.
+* `AlgebraicGeometry.etale_iff_flat_and_locallyOfFinitePresentation_and_unramified`
+* `AlgebraicGeometry.etale_isLocalAtTarget_fpqc`, `AlgebraicGeometry.etale_isLocalAtTarget_fppf`
 
 ## References
 
 * [Stacks Project, Tag 02VN](https://stacks.math.columbia.edu/tag/02VN)
-* [Stacks Project, Tag 02VM](https://stacks.math.columbia.edu/tag/02VM)
-* [Stacks Project, Tag 02GV](https://stacks.math.columbia.edu/tag/02GV)
 -/
 
 @[expose] public section
@@ -51,9 +33,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism of schemes is étale precisely when it is flat, locally of finite presentation
-and unramified. -/
-@[ega "IV 17.6.2", ega "IV 18.4.9" "(a) ⇔ (b), special case", sga "3 XI 1.4" "more general"]
+/-- A morphism of schemes is étale if and only if it is flat, locally of finite presentation and
+unramified. -/
+@[ega "IV 17.6.2"]
 theorem etale_iff_flat_and_locallyOfFinitePresentation_and_unramified {X Y : Scheme.{u}}
     (f : X ⟶ Y) :
     Etale f ↔ (Flat f ∧ LocallyOfFinitePresentation f) ∧ Unramified f := by
@@ -67,17 +49,15 @@ theorem etale_iff_flat_and_locallyOfFinitePresentation_and_unramified {X Y : Sch
   · rintro ⟨⟨hflat, hfp⟩, _, hfu⟩
     exact ⟨hflat, hfp, hfu⟩
 
-/-- Étaleness read as an identity of morphism properties: it is the conjunction of flatness,
-local finite presentation and unramifiedness. -/
-@[ega "IV 17.6.2", sga "3 XI 1.4" "more general"]
+/-- Étale morphisms are the flat, locally finitely presented and unramified ones. -/
 theorem etale_eq_flat_inf_locallyOfFinitePresentation_inf_unramified :
     (@Etale : MorphismProperty Scheme.{u})
       = (@Flat ⊓ @LocallyOfFinitePresentation ⊓ @Unramified : MorphismProperty Scheme.{u}) :=
-  MorphismProperty.ext _ _ fun _ _ f =>
+  MorphismProperty.ext _ _ fun _ _ f ↦
     etale_iff_flat_and_locallyOfFinitePresentation_and_unramified f
 
-/-- Étaleness of morphisms of schemes is fpqc local on the base. -/
-@[stacks 02VN, stacks 02WH "etale", sga "3 VIB 2.1.2" "partial"]
+/-- Étale morphisms of schemes are fpqc local on the target. -/
+@[stacks 02VN, stacks 02WH "etale"]
 instance etale_isLocalAtTarget_fpqc :
     MorphismProperty.IsLocalAtTarget (@Etale : MorphismProperty Scheme.{u})
       Scheme.fpqcPrecoverage := by
@@ -87,7 +67,7 @@ instance etale_isLocalAtTarget_fpqc :
   rw [etale_eq_flat_inf_locallyOfFinitePresentation_inf_unramified]
   exact MorphismProperty.IsLocalAtTarget.inf _ _
 
-/-- Étaleness of morphisms of schemes is fppf local on the base. -/
+/-- Étale morphisms of schemes are fppf local on the target. -/
 @[stacks 02WH "etale"]
 instance etale_isLocalAtTarget_fppf :
     MorphismProperty.IsLocalAtTarget (@Etale : MorphismProperty Scheme.{u})
@@ -95,5 +75,3 @@ instance etale_isLocalAtTarget_fppf :
   MorphismProperty.IsLocalAtTarget.of_le Scheme.fppfPrecoverage_le_fpqcPrecoverage
 
 end AlgebraicGeometry
-
-end

@@ -2,64 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/SectionsUniversalInjectivity.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import Mathlib
-public import Preliminaries.CommutativeAlgebra.Flat.UniversallyExact
 public import SchemeTheory.Divisors.AssociatedPointPrime.Basic
-public import SchemeTheory.Divisors.AssociatedPoints.Depth
-public import SchemeTheory.Divisors.AssociatedPointsMono.Basic
 public import SchemeTheory.MoreOnFlatness.Flattening.MonoAfterBaseChange
 public import SchemeTheory.MoreOnFlatness.Flattening.StrictTransformFlatnessShortExact
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.EtaleSquare
 
 /-!
-# Universal injectivity of a map of sections, and what it gives
+# Homomorphisms that are universally injective on sections
 
-The induction step of [Stacks, Tag 0815] constructs a map `α : 𝒪_X^{⊕ r} ⟶ ℱ` on an affine chart
-and needs three things of it: that it is a monomorphism, that it stays one after every base
-change of the base (so that [Stacks, Tag 080W] applies to its cokernel sequence), and that the
-cokernel is still flat over the open `U` over which `ℱ` was. All three come from one algebraic
-property of the map of global sections of `α`: **universal injectivity** over the ring of the
-base, in the sense of [Stacks, Tag 058K].
+Let `f : X ⟶ S` be a morphism and `α` a homomorphism of quasi-coherent modules on `X` whose
+map of sections over an affine open is universally injective [Stacks, Tag 058K] over the ring of an
+affine open of `S`.
 
-This file is the dictionary between that property of the sections and those three conclusions.
+## Main definitions
+
+* `AlgebraicGeometry.schemeAppLinearMap`: the map of sections of a homomorphism of modules, as a
+  linear map.
+* `AlgebraicGeometry.pullbackFromSpecSectionsIso`: the sections of `M` over an affine open `U` are
+  the global sections of its pullback to `Spec Γ(X, U)`.
 
 ## Main results
 
-* `AlgebraicGeometry.mono_of_universallyInjective_sections_of_isAffine`: on an affine scheme over
-  an affine base, universal injectivity of the sections makes `α` a monomorphism.
-* `AlgebraicGeometry.shortExact_map_pullback_of_universallyInjective_of_isAffine`: and makes its
-  cokernel sequence stay short exact after every base change of the base, which is the hypothesis
-  of [Stacks, Tag 080W].
-* `AlgebraicGeometry.isFlatOver_restrict_cokernel_of_universallyInjective_sections_of_isAffine`:
-  and makes the cokernel flat over the open of the base over which the target is flat. This is
-  the flatness half of [Stacks, Tag 058P].
-* `AlgebraicGeometry.universallyInjective_moduleSpecΓ_of_sections` and
-  `AlgebraicGeometry.universallyInjective_sections_of_moduleSpecΓ`: the two spellings of the
-  chart hypothesis — the sections over an affine open `U ⊆ X`, and the global sections of the
-  pullback to `Spec Γ(X, U)` — agree, so one hypothesis feeds all three conclusions.
-
-## Implementation notes
-
-The passage from sections to stalks is localization: on an affine open `U` the stalk of a
-quasi-coherent module at `x ∈ U` is the localization of `Γ(M, U)` at the prime of `x`
-(`DCAG.AlgebraicGeometry.AssociatedPointPrime.isLocalizedModule_germₗ`), and universal
-injectivity localizes by [Stacks, Tag 05CL]
-(`DCAG.UniversalInjectivity.LocalizationCriteria.universally_injective_check_stalks`). That is
-`AlgebraicGeometry.universallyInjective_schemeStalk_of_sections`.
-
-Flatness of the cokernel is then pointwise: the stalk sequence `ℱ_x → 𝒢_x → (coker α)_x → 0` is
-exact because the stalk functor is exact ([Stacks, Tag 01AG]), its first map is universally
-injective, and a universally exact sequence with flat middle term has flat quotient
-([Stacks, Tag 058P], `DCAG.UniversallyExact.flat_of_middle_flat`).
-
-Flatness over the base is a condition over the local ring of the base, whereas the sections
-hypothesis is over the ring of an affine open of the base; the two agree because the local ring
-is a localization of that ring, which is
-`AlgebraicGeometry.isFlatOverAt_iff_flat_sectionsStalk`.
+* `AlgebraicGeometry.mono_of_universallyInjective_sections_of_isAffine`: for `X` and `S` affine, `α`
+  is a monomorphism.
+* `AlgebraicGeometry.isFlatOverAt_cokernel_of_universallyInjective_sections`: if the target of `α`
+  is flat over `S` at a point, then so is the cokernel.
+* `AlgebraicGeometry.isFlatOver_restrict_cokernel_of_universallyInjective_sections_of_isAffine`: the
+  same over an open of `S`.
+* `AlgebraicGeometry.universallyInjective_moduleSpecΓ_of_sections`: the map of global sections of
+  the pullback of `α` to `Spec Γ(X, U)` is universally injective.
 
 ## References
 
@@ -67,8 +43,6 @@ is a localization of that ring, which is
 * [Stacks Project, Tag 058K](https://stacks.math.columbia.edu/tag/058K)
 * [Stacks Project, Tag 058P](https://stacks.math.columbia.edu/tag/058P)
 * [Stacks Project, Tag 05CL](https://stacks.math.columbia.edu/tag/05CL)
-* [Stacks Project, Tag 080W](https://stacks.math.columbia.edu/tag/080W)
-* [Stacks Project, Tag 01AG](https://stacks.math.columbia.edu/tag/01AG)
 -/
 
 @[expose] public noncomputable section
@@ -90,8 +64,8 @@ private theorem injective_of_universallyInjective {R M N : Type u} [CommRing R]
     simp only [LinearMap.rTensor_tmul, hab]
   simpa using congrArg (TensorProduct.rid R M) (hg R h)
 
-/-- **Stacks 058P**, in the form needed here: in an exact sequence `M₁ → M₂ → M₃ → 0` with
-`M₁ → M₂` universally injective and `M₂` flat, the quotient `M₃` is flat. -/
+/-- Let `M₁ → M₂ → M₃ → 0` be exact with `M₁ → M₂` universally injective and `M₂` flat.  Then `M₃`
+is flat [Stacks, Tag 058P]. -/
 private theorem flat_quotient_of_universallyInjective
     {R M₁ M₂ M₃ : Type u} [CommRing R]
     [AddCommGroup M₁] [AddCommGroup M₂] [AddCommGroup M₃]
@@ -103,11 +77,7 @@ private theorem flat_quotient_of_universallyInjective
   exact (UniversallyExact.flat_of_middle_flat u v
     ⟨injective_of_universallyInjective hu, hv, hex, hu⟩ hM₂).2
 
-/-! ### Flatness of the cokernel on stalks -/
-
-/-- The stalk of a cokernel is the cokernel of the stalk map: the sequence
-`ℱ_x → 𝒢_x → (coker α)_x` is exact. [Stacks, Tag 01AG] takes the exact cokernel sequence of
-modules to an exact sequence of abelian groups. -/
+/-- The sequence of stalks `F_x → G_x → (coker α)_x` is exact. -/
 private theorem exact_schemeStalkMap_cokernel {X : Scheme.{u}} {F G : X.Modules}
     (α : F ⟶ G) (x : X) :
     Function.Exact (schemeStalkMap α x) (schemeStalkMap (cokernel.π α) x) := by
@@ -118,8 +88,7 @@ private theorem exact_schemeStalkMap_cokernel {X : Scheme.{u}} {F G : X.Modules}
   have h := hA (ShortComplex.cokernelSequence α) (ShortComplex.cokernelSequence_exact α)
   exact (ShortComplex.ab_exact_iff_function_exact _).mp h
 
-/-- The stalk map of the projection to a cokernel is surjective: the stalk functor preserves
-finite colimits, hence epimorphisms. -/
+/-- The map of stalks `G_x → (coker α)_x` is surjective. -/
 private theorem surjective_schemeStalkMap_cokernelπ {X : Scheme.{u}} {F G : X.Modules}
     (α : F ⟶ G) (x : X) :
     Function.Surjective (schemeStalkMap (cokernel.π α) x) := by
@@ -130,15 +99,7 @@ private theorem surjective_schemeStalkMap_cokernelπ {X : Scheme.{u}} {F G : X.M
   have hepi : Epi (A.map (cokernel.π α)) := preserves_epi_of_preservesColimit A (cokernel.π α)
   exact (AddCommGrpCat.epi_iff_surjective (A.map (cokernel.π α))).mp hepi
 
-/-- The germ map intertwines the action of `Γ(X, U)` on sections with its action on the stalk at
-a point of `U`, so the stalk map of `α` is linear over `Γ(X, U)`. -/
-private theorem schemeStalkMap_smul {X : Scheme.{u}} {F G : X.Modules} (α : F ⟶ G) (x : X)
-    (a : X.presheaf.stalk x) (m : F.presheaf.stalk x) :
-    schemeStalkMap α x (a • m) = a • schemeStalkMap α x m :=
-  (schemeStalkLinearMap α x).map_smul a m
-
-/-- Universal injectivity transfers along linear equivalences of the source and of the target
-which commute with the two maps. -/
+/-- A map that is isomorphic to a universally injective map is universally injective. -/
 theorem universallyInjective_of_linearEquiv
     {R : Type u} [CommRing R] {M N M' N' : Type u}
     [AddCommGroup M] [Module R M] [AddCommGroup N] [Module R N]
@@ -162,15 +123,15 @@ theorem universallyInjective_of_linearEquiv
   rw [hsq, hsq] at huv
   exact congrArg (fun t => (eM.rTensor Q) t) (hg Q ((eN.rTensor Q).injective huv))
 
-/-- The sections of a morphism of modules over an open set, as a linear map. -/
+/-- The map of sections over `U` of a homomorphism of modules, as a linear map. -/
 noncomputable def schemeAppLinearMap {X : Scheme.{u}} {G F : X.Modules}
     (α : G ⟶ F) (U : X.Opens) : Γ(G, U) →ₗ[Γ(X, U)] Γ(F, U) where
   toFun := α.app U
   map_add' := map_add _
   map_smul' := fun r s => α.app_smul r s
 
-/-- The stalk map of a morphism of modules at `x`, as a map of `Γ(X, U)`-modules for an open
-set `U` containing `x`. -/
+/-- The map of stalks at `x` of a homomorphism of modules, as a linear map over the sections over an
+open `U` that contains `x`. -/
 private noncomputable def schemeStalkSectionsLinearMap {X : Scheme.{u}} {G F : X.Modules}
     (α : G ⟶ F) {U : X.Opens} {x : X} (hx : x ∈ U) :
     letI := sectionsStalkModule G hx
@@ -181,10 +142,10 @@ private noncomputable def schemeStalkSectionsLinearMap {X : Scheme.{u}} {G F : X
   { toFun := schemeStalkMap α x
     map_add' := (schemeStalkMap α x).hom.map_add
     map_smul' := fun r m => by
-      rw [smul_stalk_eq G hx r m, schemeStalkMap_smul α x, RingHom.id_apply,
-        smul_stalk_eq F hx r] }
+      rw [smul_stalk_eq G hx r m, RingHom.id_apply, smul_stalk_eq F hx r]
+      exact (stalkLinearMap G F α x).map_smul _ m }
 
-/-- The germ maps intertwine the map on sections with the map on stalks. -/
+/-- The germ maps are compatible with the maps of sections and of stalks. -/
 private theorem germₗ_comp_schemeAppLinearMap {X : Scheme.{u}} {G F : X.Modules}
     (α : G ⟶ F) {U : X.Opens} {x : X} (hx : x ∈ U) :
     letI := sectionsStalkModule G hx
@@ -197,9 +158,8 @@ private theorem germₗ_comp_schemeAppLinearMap {X : Scheme.{u}} {G F : X.Module
   intro s
   exact (TopCat.Presheaf.stalkFunctor_map_germ_apply U x hx α.mapPresheaf s).symm
 
-/-- **The chart-to-stalk comparison for universal injectivity.** Let `U` be an affine open of
-`X` containing `x`, and let `R` act on `Γ(X, U)`. If the map of sections of `α` over `U` is
-universally injective as a map of `R`-modules, then so is the map of stalks of `α` at `x`. -/
+/-- Let `x` be a point of an affine open `U`.  If the map of sections of `α` over `U` is universally
+injective over `R`, then so is the map of stalks at `x`. -/
 private theorem universallyInjective_schemeStalk_of_sections
     {X : Scheme.{u}} {G F : X.Modules} [G.IsQuasicoherent] [F.IsQuasicoherent]
     (α : G ⟶ F) {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U)
@@ -225,32 +185,15 @@ private theorem universallyInjective_schemeStalk_of_sections
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower R Γ(X, U) (F.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  set q : Ideal Γ(X, U) := (hU.primeIdealOf ⟨x, hx⟩).asIdeal with hq
-  have : q.IsPrime := (hU.primeIdealOf ⟨x, hx⟩).isPrime
-  have : IsLocalizedModule q.primeCompl (germₗ G hx) := isLocalizedModule_germₗ G hU hx
-  have : IsLocalizedModule q.primeCompl (germₗ F hx) := isLocalizedModule_germₗ F hU hx
-  have hloc := (DCAG.UniversalInjectivity.LocalizationCriteria.universally_injective_check_stalks
-      (schemeAppLinearMap α U) |>.out 1 2).mp hα
-  have hsq : (IsLocalizedModule.iso q.primeCompl (germₗ F hx)).toLinearMap ∘ₗ
-        LocalizedModule.map q.primeCompl (schemeAppLinearMap α U) =
-      (schemeStalkSectionsLinearMap α hx) ∘ₗ
-        (IsLocalizedModule.iso q.primeCompl (germₗ G hx)).toLinearMap := by
-    apply IsLocalizedModule.linearMap_ext q.primeCompl
-      (LocalizedModule.mkLinearMap q.primeCompl Γ(G, U)) (germₗ F hx)
-    apply LinearMap.ext
-    intro m
-    simp only [LinearMap.comp_apply, LocalizedModule.mkLinearMap_apply, LinearEquiv.coe_coe,
-      LinearMap.restrictScalars_apply]
-    rw [LocalizedModule.map_mk, IsLocalizedModule.iso_mk_one, IsLocalizedModule.iso_mk_one]
-    exact congrArg (fun t => t m) (germₗ_comp_schemeAppLinearMap α hx)
-  refine universallyInjective_of_linearEquiv
-    ((IsLocalizedModule.iso q.primeCompl (germₗ G hx)).restrictScalars R)
-    ((IsLocalizedModule.iso q.primeCompl (germₗ F hx)).restrictScalars R) ?_ (hloc q)
-  intro t
-  exact congrArg (fun k => k t) hsq
+  have := (hU.primeIdealOf ⟨x, hx⟩).isPrime
+  have := isLocalizedModule_germₗ G hU hx
+  have := isLocalizedModule_germₗ F hU hx
+  exact fun Q _ _ ↦ IsLocalizedModule.rTensor_injective_of_rTensor_injective
+    (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl (germₗ G hx) (germₗ F hx) (schemeAppLinearMap α U)
+    (schemeStalkSectionsLinearMap α hx) (germₗ_comp_schemeAppLinearMap α hx).symm Q (hα Q)
 
-/-- The chart-to-stalk comparison, in the form of injectivity: the map of sections of `α` over an
-affine open `U` being universally injective makes the stalk map of `α` at `x ∈ U` injective. -/
+/-- If the map of sections of `α` over an affine open `U` is universally injective over some ring,
+then the maps of stalks at the points of `U` are injective. -/
 private theorem injective_schemeStalkMap_of_sections
     {X : Scheme.{u}} {G F : X.Modules} [G.IsQuasicoherent] [F.IsQuasicoherent]
     (α : G ⟶ F) {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U)
@@ -269,9 +212,29 @@ private theorem injective_schemeStalkMap_of_sections
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   exact injective_of_universallyInjective (universallyInjective_schemeStalk_of_sections α hU hx hα)
 
-/-- Flatness over the target at a point, read off an affine open `V` of the base: the stalk
-is flat over `Γ(S, V)` exactly when it is flat over the local ring of `S` at `f x`, because the
-latter is a localization of the former. -/
+/-- If the map of stalks of `α` at a point `x` of an affine open `U` is bijective, then so is the
+localization of the map of sections over `U` at the prime ideal of `x`. -/
+theorem bijective_localizedMap_schemeAppLinearMap {X : Scheme.{u}} {G F : X.Modules}
+    [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F) {U : X.Opens} (hU : IsAffineOpen U) {x : X}
+    (hx : x ∈ U) (h : Function.Bijective (schemeStalkMap α x)) :
+    Function.Bijective (LocalizedModule.map (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
+      (schemeAppLinearMap α U)) := by
+  let := sectionsStalkModule G hx
+  let := sectionsStalkModule F hx
+  let S := (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
+  have := isLocalizedModule_germₗ G hU hx
+  have := isLocalizedModule_germₗ F hU hx
+  have hmap : IsLocalizedModule.map S (germₗ G hx) (germₗ F hx) (schemeAppLinearMap α U) =
+      schemeStalkSectionsLinearMap α hx := by
+    apply IsLocalizedModule.linearMap_ext S (germₗ G hx) (germₗ F hx)
+    rw [IsLocalizedModule.map_comp, germₗ_comp_schemeAppLinearMap]
+  refine (IsLocalizedModule.map_bijective_iff_localizedModuleMap_bijective
+    (germₗ G hx) (germₗ F hx)).mp ?_
+  rw [hmap]
+  exact h
+
+/-- Let `V` be an affine open of `S` that contains `f x`.  Then `F` is flat over `S` at `x` if and
+only if its stalk at `x` is flat over `Γ(S, V)`. -/
 theorem isFlatOverAt_iff_flat_sectionsStalk
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     {V : S.Opens} (hV : IsAffineOpen V) (x : X) (hx : f x ∈ V) :
@@ -294,8 +257,8 @@ theorem isFlatOverAt_iff_flat_sectionsStalk
   exact Module.flat_iff_of_isLocalization (S.presheaf.stalk (f x))
     (hV.primeIdealOf ⟨f x, hx⟩).asIdeal.primeCompl (F.presheaf.stalk x)
 
-/-- The two `Γ(S, V)`-actions on a stalk agree: through the local ring of `S` at `f x`, and
-through the sections of `X` over an open `U ≤ f ⁻¹ᵁ V` containing `x`. -/
+/-- Let `U` be an open of `X` over `V` that contains `x`.  The action of `Γ(S, V)` on the stalk at
+`x` through `Γ(X, U)` is that through the local ring of `S` at `f x`. -/
 theorem sectionsStalkModule_compHom_eq
     {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules)
     {V : S.Opens} {U : X.Opens} (hUV : U ≤ f ⁻¹ᵁ V) {x : X} (hx : x ∈ U) :
@@ -320,10 +283,35 @@ theorem sectionsStalkModule_compHom_eq
   change (X.presheaf.germ U x hx) ((X.presheaf.map (homOfLE hUV).op) ((f.app V) a)) = _
   exact X.presheaf.germ_res_apply (homOfLE hUV) x hx ((f.app V) a)
 
-/-- **Flatness of the cokernel at a point, from universal injectivity of the sections map on an
-affine chart.** This is `isFlatOverAt_cokernel_of_universallyInjective_stalk` with the
-universal injectivity hypothesis in the form the chart supplies it: over the sections
-`Γ(S, V)` of the base, for one affine open `U ≤ f ⁻¹ᵁ V` containing `x`. -/
+/-- Let `R` act on `Γ(X, U)`, where `U` is an affine open that contains `x`, and let the map of
+sections of `α` over `U` be universally injective over `R`.  If the stalk of `F` at `x` is flat over
+`R`, then so is that of the cokernel of `α`. -/
+private theorem flat_stalk_cokernel_of_universallyInjective_sections
+    {X : Scheme.{u}} {G F : X.Modules} [G.IsQuasicoherent] [F.IsQuasicoherent]
+    (α : G ⟶ F) {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U)
+    {R : Type u} [CommRing R] [Algebra R Γ(X, U)]
+    [Module R Γ(G, U)] [IsScalarTower R Γ(X, U) Γ(G, U)]
+    [Module R Γ(F, U)] [IsScalarTower R Γ(X, U) Γ(F, U)]
+    (hα : _root_.UniversallyInjective ((schemeAppLinearMap α U).restrictScalars R))
+    (hF : letI := sectionsStalkModule F hx
+      letI : Module R (F.presheaf.stalk x) := Module.compHom _ (algebraMap R Γ(X, U))
+      Module.Flat R (F.presheaf.stalk x)) :
+    letI := sectionsStalkModule (cokernel α) hx
+    letI : Module R ((cokernel α).presheaf.stalk x) := Module.compHom _ (algebraMap R Γ(X, U))
+    Module.Flat R ((cokernel α).presheaf.stalk x) := by
+  let _ (M : X.Modules) := sectionsStalkModule M hx
+  let _ (M : X.Modules) : Module R (M.presheaf.stalk x) := Module.compHom _ (algebraMap R Γ(X, U))
+  have _ (M : X.Modules) : IsScalarTower R Γ(X, U) (M.presheaf.stalk x) :=
+    IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  exact flat_quotient_of_universallyInjective
+    ((schemeStalkSectionsLinearMap α hx).restrictScalars R)
+    ((schemeStalkSectionsLinearMap (cokernel.π α) hx).restrictScalars R)
+    (universallyInjective_schemeStalk_of_sections α hU hx hα) (exact_schemeStalkMap_cokernel α x)
+    (surjective_schemeStalkMap_cokernelπ α x) hF
+
+/-- Let `U` and `V` be affine opens of `X` and `S` such that `U` lies over `V`, and let the map of
+sections of `α` over `U` be universally injective over `Γ(S, V)`.  If the target of `α` is flat over
+`S` at a point `x` of `U`, then so is the cokernel of `α`. -/
 theorem isFlatOverAt_cokernel_of_universallyInjective_sections
     {X S : Scheme.{u}} (f : X ⟶ S) {G F : X.Modules}
     [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F)
@@ -340,47 +328,19 @@ theorem isFlatOverAt_cokernel_of_universallyInjective_sections
         ((schemeAppLinearMap α U).restrictScalars Γ(S, V)))
     (hF : AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom F x) :
     AlgebraicGeometry.IsFlatOverAt f.toLRSHom.toShHom (cokernel α) x := by
-  have hfx : f x ∈ V := hUV hx
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
   let : Module Γ(S, V) Γ(G, U) := Module.compHom _ (f.appLE V U hUV).hom
   let : Module Γ(S, V) Γ(F, U) := Module.compHom _ (f.appLE V U hUV).hom
-  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(G, U) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(F, U) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let : Module Γ(X, U) (G.presheaf.stalk x) := sectionsStalkModule G hx
-  let : Module Γ(X, U) (F.presheaf.stalk x) := sectionsStalkModule F hx
-  let : Module Γ(X, U) ((cokernel α).presheaf.stalk x) := sectionsStalkModule (cokernel α) hx
-  let sG : Module Γ(S, V) (G.presheaf.stalk x) :=
-    Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  let sF : Module Γ(S, V) (F.presheaf.stalk x) :=
-    Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  let sC : Module Γ(S, V) ((cokernel α).presheaf.stalk x) :=
-    Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  have : IsScalarTower Γ(S, V) Γ(X, U) (G.presheaf.stalk x) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(S, V) Γ(X, U) (F.presheaf.stalk x) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(S, V) Γ(X, U) ((cokernel α).presheaf.stalk x) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have hstalk := universallyInjective_schemeStalk_of_sections α hU hx hα
-  have hFflat : @Module.Flat Γ(S, V) (F.presheaf.stalk x) _ _ sF := by
-    rw [isFlatOverAt_iff_flat_sectionsStalk f F hV x hfx] at hF
-    rw [show sF = _ from sectionsStalkModule_compHom_eq f F hUV hx]
-    exact hF
-  have hCflat : @Module.Flat Γ(S, V) ((cokernel α).presheaf.stalk x) _ _ sC :=
-    flat_quotient_of_universallyInjective
-      ((schemeStalkSectionsLinearMap α hx).restrictScalars Γ(S, V))
-      ((schemeStalkSectionsLinearMap (cokernel.π α) hx).restrictScalars Γ(S, V))
-      hstalk (exact_schemeStalkMap_cokernel α x)
-      (surjective_schemeStalkMap_cokernelπ α x) hFflat
-  refine (isFlatOverAt_iff_flat_sectionsStalk f (cokernel α) hV x hfx).mpr ?_
-  rw [← show sC = _ from sectionsStalkModule_compHom_eq f (cokernel α) hUV hx]
-  exact hCflat
+  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(G, U) := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(F, U) := IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
+  rw [isFlatOverAt_iff_flat_sectionsStalk f F hV x (hUV hx),
+    ← sectionsStalkModule_compHom_eq f F hUV hx] at hF
+  refine (isFlatOverAt_iff_flat_sectionsStalk f (cokernel α) hV x (hUV hx)).mpr ?_
+  rw [← sectionsStalkModule_compHom_eq f (cokernel α) hUV hx]
+  exact flat_stalk_cokernel_of_universallyInjective_sections α hU hx hα hF
 
-/-- For an affine open `U`, the inverse of `Scheme.ΓSpecIso Γ(X, U)` followed by the inverse of
-`hU.fromSpec.appIso ⊤` is the restriction map of `X` along the equality
-`hU.fromSpec ''ᵁ ⊤ = U`. -/
+/-- The composite of `Γ(X, U) ≅ Γ(Spec Γ(X, U), ⊤)` with the comparison of sections along
+`Spec Γ(X, U) ⟶ X` is the restriction along the equality of `U` with the image of `⊤`. -/
 lemma fromSpecScalarComp {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U) :
     (Scheme.ΓSpecIso Γ(X, U)).inv ≫ (hU.fromSpec.appIso ⊤).inv =
       X.presheaf.map (eqToHom (by simp [hU.opensRange_fromSpec] :
@@ -390,11 +350,22 @@ lemma fromSpecScalarComp {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U) :
   have happ : hU.fromSpec.appLE U ⊤ he = (Scheme.ΓSpecIso Γ(X, U)).inv := by
     rw [Scheme.Hom.appLE, hU.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
     simp
-  rw [← happ, Scheme.Hom.appLE_appIso_inv]
-  rfl
+  rw [← happ]
+  exact Scheme.Hom.appLE_appIso_inv ..
 
-/-- The sections of a module over an affine open are the global sections of its pullback to the
-spectrum of the sections of the structure sheaf there. -/
+/-- The restriction along the equality of `U` with the image of `⊤` is inverse to
+`fromSpecScalarComp`. -/
+lemma map_fromSpecScalar {X : Scheme.{u}} (U : X.Opens) (hU : IsAffineOpen U)
+    (h : hU.fromSpec ''ᵁ ⊤ = U) (a : Γ(X, U)) :
+    X.presheaf.map (eqToHom h.symm).op
+      ((hU.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U)).inv a)) = a := by
+  have ha := congrArg (fun k : Γ(X, U) ⟶ Γ(X, hU.fromSpec ''ᵁ ⊤) ↦ k a) (fromSpecScalarComp U hU)
+  refine (congrArg (X.presheaf.map (eqToHom h.symm).op) ha).trans ?_
+  rw [← CommRingCat.comp_apply, ← Functor.map_comp]
+  simp
+
+/-- The sections of a module over an affine open `U` are the global sections of its restriction to
+`Spec Γ(X, U)`. -/
 def moduleSpecΓFromSpecIso {X : Scheme.{u}} (M : X.Modules)
     (U : X.Opens) (hU : IsAffineOpen U) :
     moduleSpecΓFunctor.obj (M.restrict hU.fromSpec) ≅ ModuleCat.of Γ(X, U) Γ(M, U) := by
@@ -404,33 +375,22 @@ def moduleSpecΓFromSpecIso {X : Scheme.{u}} (M : X.Modules)
   intro a
   ext x
   symm
-  have ha := congrArg (fun z : Γ(X, U) ⟶ Γ(X, hU.fromSpec ''ᵁ ⊤) ↦ z a)
-    (fromSpecScalarComp U hU)
   let x' : M.val.obj (Opposite.op (hU.fromSpec ''ᵁ ⊤)) := x
   let c : X.ringCatSheaf.obj.obj (Opposite.op (hU.fromSpec ''ᵁ ⊤)) :=
     (hU.fromSpec.appIso ⊤).inv
       ((Spec Γ(X, U)).presheaf.map (homOfLE le_top).op ((Scheme.ΓSpecIso Γ(X, U)).inv a))
+  have hc : X.presheaf.map (eqToHom hi.symm).op c = a := by
+    dsimp only [c]
+    simp only [homOfLE_refl, op_id]
+    rw [(Spec Γ(X, U)).presheaf.map_id, CommRingCat.id_apply]
+    exact map_fromSpecScalar U hU hi a
   change M.val.map (eqToHom hi.symm).op (c • x') =
     (show X.ringCatSheaf.obj.obj (Opposite.op U) from a) • M.val.map (eqToHom hi.symm).op x'
-  rw [show M.val.map (eqToHom hi.symm).op (c • x') =
-      (show X.ringCatSheaf.obj.obj (Opposite.op U) from
-        X.presheaf.map (eqToHom hi.symm).op c) • M.val.map (eqToHom hi.symm).op x'
-      from M.val.map_smul _ _ _]
-  congr 1
-  dsimp only [c]
-  simp only [homOfLE_refl, op_id]
-  rw [(Spec Γ(X, U)).presheaf.map_id]
-  simp only [CommRingCat.id_apply]
-  rw [show (hU.fromSpec.appIso ⊤).inv ((Scheme.ΓSpecIso Γ(X, U)).inv a) =
-    X.presheaf.map (eqToHom hi).op a from ha]
-  change (X.presheaf.map (eqToHom hi.symm).op)
-    (X.presheaf.map (eqToHom hi).op a) = a
-  rw [← CommRingCat.comp_apply, ← Functor.map_comp]
-  simp
+  exact (M.val.map_smul _ _ _).trans
+    (congrArg (fun b : X.ringCatSheaf.obj.obj (Opposite.op U) ↦
+      b • M.val.map (eqToHom hi.symm).op x') hc)
 
-/-- The isomorphism `moduleSpecΓFromSpecIso` is natural in the module: it intertwines the map
-induced by a morphism `g : M ⟶ N` on global sections of the restrictions to `Spec Γ(X, U)` with
-the map `g` induces on sections over `U`. -/
+/-- The isomorphism `moduleSpecΓFromSpecIso` is natural in the module. -/
 lemma moduleSpecΓFromSpecIso_naturality {X : Scheme.{u}} {M N : X.Modules}
     (g : M ⟶ N) (U : X.Opens) (hU : IsAffineOpen U) :
     moduleSpecΓFunctor.map ((Scheme.Modules.restrictFunctor hU.fromSpec).map g) ≫
@@ -440,8 +400,8 @@ lemma moduleSpecΓFromSpecIso_naturality {X : Scheme.{u}} {M N : X.Modules}
   exact (PresheafOfModules.naturality_apply g.val
     (eqToHom (by simp [hU.opensRange_fromSpec] : U = hU.fromSpec ''ᵁ ⊤)).op x).symm
 
-/-- The sections over an affine open of the pullback to its spectrum, as an iso natural in the
-module. -/
+/-- The sections of a module over an affine open `U` are the global sections of its pullback to
+`Spec Γ(X, U)`. -/
 noncomputable def pullbackFromSpecSectionsIso {X : Scheme.{u}} (M : X.Modules)
     (U : X.Opens) (hU : IsAffineOpen U) :
     moduleSpecΓFunctor.obj ((Scheme.Modules.pullback hU.fromSpec).obj M) ≅
@@ -450,9 +410,7 @@ noncomputable def pullbackFromSpecSectionsIso {X : Scheme.{u}} (M : X.Modules)
       (((Scheme.Modules.restrictFunctorIsoPullback hU.fromSpec).app M).symm) ≪≫
     moduleSpecΓFromSpecIso M U hU
 
-/-- The isomorphism `pullbackFromSpecSectionsIso` is natural in the module: it intertwines the
-map induced by a morphism `g : M ⟶ N` on global sections of the pullbacks to `Spec Γ(X, U)` with
-the map `schemeAppLinearMap g U` on sections over `U`. -/
+/-- The isomorphism `pullbackFromSpecSectionsIso` is natural in the module. -/
 lemma pullbackFromSpecSectionsIso_naturality {X : Scheme.{u}} {M N : X.Modules}
     (g : M ⟶ N) (U : X.Opens) (hU : IsAffineOpen U) :
     moduleSpecΓFunctor.map ((Scheme.Modules.pullback hU.fromSpec).map g) ≫
@@ -466,9 +424,20 @@ lemma pullbackFromSpecSectionsIso_naturality {X : Scheme.{u}} {M N : X.Modules}
     moduleSpecΓFromSpecIso_naturality]
   rfl
 
-/-- **The two spellings of the chart hypothesis agree.**  Universal injectivity of the map of
-sections of `α` over an affine open `U`, as a map of `Γ(S, V)`-modules, is universal injectivity
-of the map of global sections of the pullback of `α` to `Spec Γ(X, U)`. -/
+/-- Universal injectivity over `R` of a homomorphism of `A`-modules is invariant under
+isomorphisms. -/
+private theorem universallyInjective_restrictScalars_of_iso {R A : Type u} [CommRing R] [CommRing A]
+    (φ : R →+* A) {M N M' N' : ModuleCat.{u} A} {g : M ⟶ N} {g' : M' ⟶ N'} (eM : M ≅ M')
+    (eN : N ≅ N') (h : g ≫ eN.hom = eM.hom ≫ g')
+    (hg : _root_.UniversallyInjective ((ModuleCat.restrictScalars φ).map g).hom) :
+    _root_.UniversallyInjective ((ModuleCat.restrictScalars φ).map g').hom :=
+  universallyInjective_of_linearEquiv ((ModuleCat.restrictScalars φ).mapIso eM).toLinearEquiv
+    ((ModuleCat.restrictScalars φ).mapIso eN).toLinearEquiv
+    (fun m ↦ congrArg (fun k : M ⟶ N' ↦ k m) h) hg
+
+/-- Let `U` be an affine open of `X` over an open `V` of `S`.  If the map of sections of `α` over
+`U` is universally injective over `Γ(S, V)`, then so is the map of global sections of the pullback
+of `α` to `Spec Γ(X, U)`. -/
 theorem universallyInjective_moduleSpecΓ_of_sections
     {X S : Scheme.{u}} (f : X ⟶ S) {G F : X.Modules} (α : G ⟶ F)
     {V : S.Opens} {U : X.Opens} (hU : IsAffineOpen U) (hUV : U ≤ f ⁻¹ᵁ V)
@@ -485,44 +454,14 @@ theorem universallyInjective_moduleSpecΓ_of_sections
       ((ModuleCat.restrictScalars (algebraMap Γ(S, V) Γ(X, U))).map
         (moduleSpecΓFunctor.map ((Scheme.Modules.pullback hU.fromSpec).map α))).hom := by
   let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-  let eG := (pullbackFromSpecSectionsIso G U hU).toLinearEquiv
-  let eF := (pullbackFromSpecSectionsIso F U hU).toLinearEquiv
-  let : Module Γ(S, V) Γ(G, U) := Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  let : Module Γ(S, V) Γ(F, U) := Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(G, U) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(S, V) Γ(X, U) Γ(F, U) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let : Module Γ(S, V) (moduleSpecΓFunctor.obj
-      ((Scheme.Modules.pullback hU.fromSpec).obj G)) :=
-    Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  let : Module Γ(S, V) (moduleSpecΓFunctor.obj
-      ((Scheme.Modules.pullback hU.fromSpec).obj F)) :=
-    Module.compHom _ (algebraMap Γ(S, V) Γ(X, U))
-  have : IsScalarTower Γ(S, V) Γ(X, U) (moduleSpecΓFunctor.obj
-      ((Scheme.Modules.pullback hU.fromSpec).obj G)) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have : IsScalarTower Γ(S, V) Γ(X, U) (moduleSpecΓFunctor.obj
-      ((Scheme.Modules.pullback hU.fromSpec).obj F)) :=
-    IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  refine universallyInjective_of_linearEquiv (R := Γ(S, V))
-    (eG.symm.restrictScalars Γ(S, V)) (eF.symm.restrictScalars Γ(S, V)) ?_ hα
-  intro m
-  have hnat := pullbackFromSpecSectionsIso_naturality α U hU
-  apply eF.injective
-  change eF (eF.symm (schemeAppLinearMap α U m)) = _
-  rw [eF.apply_symm_apply]
-  have := congrArg (fun z : moduleSpecΓFunctor.obj
-      ((Scheme.Modules.pullback hU.fromSpec).obj G) ⟶
-      ModuleCat.of Γ(X, U) Γ(F, U) ↦ z (eG.symm m)) hnat
-  simp only [ModuleCat.hom_comp, LinearMap.coe_comp, Function.comp_apply] at this
-  rw [show (ModuleCat.Hom.hom (pullbackFromSpecSectionsIso G U hU).hom) (eG.symm m) = m from
-    eG.apply_symm_apply m] at this
-  exact this.symm
+  exact universallyInjective_restrictScalars_of_iso (algebraMap Γ(S, V) Γ(X, U))
+    (g := ModuleCat.ofHom (schemeAppLinearMap α U)) (pullbackFromSpecSectionsIso G U hU).symm
+    (pullbackFromSpecSectionsIso F U hU).symm (by
+      rw [Iso.symm_hom, Iso.symm_hom, Iso.comp_inv_eq, Category.assoc,
+        pullbackFromSpecSectionsIso_naturality, Iso.inv_hom_id_assoc]) hα
 
-/-- **Monomorphy from universal injectivity of the global sections.**  On an affine scheme over
-an affine base, a morphism of quasi-coherent modules whose map of global sections is universally
-injective over the base is a monomorphism. -/
+/-- Let `X` and `S` be affine.  A homomorphism of quasi-coherent modules on `X` whose map of global
+sections is universally injective over `Γ(S, ⊤)` is a monomorphism. -/
 theorem mono_of_universallyInjective_sections_of_isAffine
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) {G F : X.Modules}
     [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F)
@@ -549,10 +488,9 @@ theorem mono_of_universallyInjective_sections_of_isAffine
   exact (AddCommGrpCat.mono_iff_injective _).mpr
     (injective_schemeStalkMap_of_sections α (isAffineOpen_top X) hx hα)
 
-/-- **Flatness of the cokernel over an open of the base, from universal injectivity of the
-global sections.**  The affine case of
-`isFlatOver_restrict_cokernel_of_universallyInjective_sections`, where the only chart needed is
-the global one. -/
+/-- Let `X` and `S` be affine and `α` a homomorphism of quasi-coherent modules on `X` whose map of
+global sections is universally injective over `Γ(S, ⊤)`.  If the target of `α` is flat over an open
+`U₀` of `S`, then so is the cokernel. -/
 theorem isFlatOver_restrict_cokernel_of_universallyInjective_sections_of_isAffine
     {X S : Scheme.{u}} [IsAffine X] [IsAffine S] (f : X ⟶ S) {G F : X.Modules}
     [G.IsQuasicoherent] [F.IsQuasicoherent] (α : G ⟶ F)
@@ -576,32 +514,4 @@ theorem isFlatOver_restrict_cokernel_of_universallyInjective_sections_of_isAffin
     (isAffineOpen_top X) hUV (show x ∈ (⊤ : X.Opens) from trivial) hα
     (isFlatOverAt_of_open_restriction f F U₀ x hx hF)
 
-/-! ### Finiteness of the sections over an affine open -/
-
-private theorem finite_sections_of_finite_type_on_spec
-    (R : CommRingCat.{u}) (F : (Spec R).Modules)
-    [F.IsQuasicoherent] [F.IsFiniteType] :
-    Module.Finite R (moduleSpecΓFunctor.obj F) := by
-  have : (tilde (moduleSpecΓFunctor.obj F)).IsFiniteType :=
-    DCAG.SheafOfModules.isFiniteType_of_iso.{u} (asIso F.fromTildeΓ).symm
-  exact (AlgebraicGeometry.tilde_isFiniteType_iff (moduleSpecΓFunctor.obj F)).mp this
-
-/-- The sections of a quasi-coherent module of finite type over an affine open form a finite
-module over the sections of the structure sheaf there. -/
-theorem finite_sections_of_isAffineOpen {X : Scheme.{u}} (M : X.Modules)
-    [M.IsQuasicoherent] [M.IsFiniteType] (U : X.Opens) (hU : IsAffineOpen U) :
-    Module.Finite Γ(X, U) Γ(M, U) := by
-  let hMqc : SheafOfModules.IsQuasicoherent (R := structureSheafRing X.toRingedSpace) M :=
-    inferInstanceAs (SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) M)
-  have hq : ((Scheme.Modules.pullback hU.fromSpec).obj M).IsQuasicoherent :=
-    @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-      hU.fromSpec.toLRSHom.toShHom M hMqc
-  have hf : ((Scheme.Modules.pullback hU.fromSpec).obj M).IsFiniteType :=
-    AlgebraicGeometry.SheafOfModules.pullback_isFiniteType hU.fromSpec.toLRSHom.toShHom M
-  have := finite_sections_of_finite_type_on_spec Γ(X, U)
-    ((Scheme.Modules.pullback hU.fromSpec).obj M)
-  exact Module.Finite.equiv (pullbackFromSpecSectionsIso M U hU).toLinearEquiv
-
 end AlgebraicGeometry
-
-end

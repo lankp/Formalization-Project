@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
@@ -146,7 +148,7 @@ theorem Compactification.isQcqsHom_p
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
   ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc c.p.hom
     c.isProper_p.2.1.2,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal c.space.2 hXqs hpqs,
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS c.space.2 hXqs hpqs,
       hXqs,
     c.isProper_p.2.1.2, hpqs⟩
 

@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.Descent.FlatBaseChange
+public import Preliminaries.MoreOnAlgebra.PseudoCoherent.Relative.TorIndependentBaseChange
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.QcqsCompactGeneration
 public import Preliminaries.SheavesOfModules.AffineBaseChange.Basic
 public import SchemeTheory.CohomologyOfSchemes.HigherDirectImage.Basic
@@ -38,7 +40,7 @@ namespace AlgebraicGeometry.Scheme.Modules
 
 /-- A morphism of quasi-coherent modules on a scheme is an isomorphism if every point has an affine
 open neighborhood on whose sections it is bijective.  On an affine scheme this is AxiomMath's
-`DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_moduleSpecΓ` ([Stacks, Tag 01I8]). -/
+`AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_moduleSpecΓ` ([Stacks, Tag 01I8]). -/
 theorem isIso_of_forall_exists_bijective {X : Scheme.{u}} {M N : X.Modules} [M.IsQuasicoherent]
     [N.IsQuasicoherent] (φ : M ⟶ N)
     (h : ∀ x : X, ∃ W : X.affineOpens, x ∈ W.1 ∧
@@ -49,7 +51,7 @@ theorem isIso_of_forall_exists_bijective {X : Scheme.{u}} {M N : X.Modules} [M.I
     (fun x ↦ ?_) fun x ↦ ?_
   · have : x ∈ Set.range (W x).2.fromSpec := (W x).2.range_fromSpec ▸ hxW x
     exact ⟨x, this⟩
-  · refine DCAG.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_moduleSpecΓ _ ?_
+  · refine AlgebraicGeometry.Scheme.Modules.isIso_of_isIso_moduleSpecΓ _ ?_
     refine (ConcreteCategory.isIso_iff_bijective _).2 ?_
     have hb : Function.Bijective (φ.val.app (op ((W x).2.fromSpec ''ᵁ ⊤))).hom := by
       rw [(W x).2.fromSpec_image_top]; exact hW x

@@ -2,21 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedBaseChangeCompFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineQuadrupleEtale
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineFlatBaseChange
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineAssociatedTensor
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.RepresentedAffineSectionsFlat
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompCondition
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChangeUnderived
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedPullbackLocallyFree
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleFibreProduct
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineAssociatedTensor
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeAffineModel
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangePseudoCoherent
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineFlatBaseChange
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedBaseChangeCompCondition
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSituation
 
 /-!
-# Stacks 0A1K: base change for a bounded above complex flat over the base
+# Base change for a bounded above complex flat over the base
 
 Let `g' ≫ f = f' ≫ g` be a cartesian square of algebraic spaces with `f` quasi-compact and
 quasi-separated, and let `𝒢^•` be a bounded above complex of quasi-coherent `𝒪_X`-modules flat
@@ -25,15 +28,14 @@ over `Y`. Then the composite
 `Lg^*Rf_*𝒢^• ⟶ Rf'_*L(g')^*𝒢^• ⟶ Rf'_*(g')^*𝒢^•`
 
 of the base change map with the comparison of the derived with the degreewise pullback is an
-isomorphism. The proof is the source's: condition (2) of Stacks 0DKG holds for the comparison,
-because on an affine étale quadruple the sections of `𝒢^•` form a bounded above complex of
-modules flat over the base ring, for which the comparison of Stacks 065Z is computed termwise.
+isomorphism (Stacks 0A1K).
 
 ## Main results
 
 * `AlgebraicGeometry.Space.affineChartwiseBaseChange_pullbackQComparison`: condition (2) of
   Stacks 0DKG for the comparison `L(g')^*𝒢^• ⟶ (g')^*𝒢^•`.
-* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison`
+* `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict`: the
+  composite is an isomorphism for a cartesian square of affine objects.
 -/
 
 @[expose] public noncomputable section
@@ -56,8 +58,8 @@ theorem map_comp_eq_of_three {D D' : Type*} [Category* D] [Category* D'] (L : D 
   rw [← L.map_comp_assoc, h₁, L.map_comp_assoc, reassoc_of% h₂, h₃]
   simp only [Category.assoc]
 
-/-- Bookkeeping for the restriction of the comparison of derived with degreewise pullbacks to an
-affine étale quadruple: the two composition laws and the transport along `g₀' ≫ a = a' ≫ g'`. -/
+/-- The restriction of the comparison of derived with degreewise pullbacks to an affine étale
+quadruple: the two composition laws and the transport along `g₀' ≫ a = a' ≫ g'`. -/
 theorem comp_eq_of_comparisons {D : Type*} [Category* D] {A B C E A₁ A₂ E' A₃ F F' : D}
     (x : A ⟶ B) (y : B ⟶ C) (z : C ⟶ E) (z' : E ⟶ C) (hz : z ≫ z' = 𝟙 C) (i₁ : A ⟶ A₁)
     (p : A₁ ⟶ E) (h₁ : x ≫ y ≫ z = i₁ ≫ p) (cg : A₁ ⟶ A₂) (p' : A₂ ⟶ E') (t : E ⟶ E')
@@ -71,9 +73,6 @@ theorem comp_eq_of_comparisons {D : Type*} [Category* D] {A B C E A₁ A₂ E' A
 end DCAG.CategoryTheory.BaseChange
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
@@ -90,7 +89,7 @@ variable {X X' : AlgebraicSpaces B S hS}
 
 section Naturality
 
-attribute [local instance 6000] preadditive_smallEtaleModules
+attribute [local instance 6000] preadditiveSmallEtaleModules
 
 /-- **The comparison of the derived with the degreewise pullback is natural** in the complex. -/
 theorem smallEtaleDerivedPullbackQComparison_naturality (g : X' ⟶ X)
@@ -142,7 +141,7 @@ def smallEtalePullbackCongrQIso {g₁ g₂ : X' ⟶ X} (h : g₁ = g₂)
           (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposHom B S hS g₂).toModulesHom).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj G) :=
-  DerivedCategory.Q.mapIso (eqToIso (congrArg (fun k : X' ⟶ X =>
+  DerivedCategory.Q.mapIso (eqToIso (congrArg (fun k : X' ⟶ X ↦
     ((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
         (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedToposHom B S hS k).toModulesHom).mapHomologicalComplex
@@ -239,7 +238,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicohere
     ((representedAffineSections B S hS U).mapHomologicalComplex (ComplexShape.up ℤ)).obj G₀
   have : N.IsStrictlyLE b := by
     rw [CochainComplex.isStrictlyLE_iff]
-    exact fun n hn => (representedAffineSections B S hS U).map_isZero
+    exact fun n hn ↦ (representedAffineSections B S hS U).map_isZero
       (G₀.isZero_of_isStrictlyLE b n hn)
   have hW := isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_flat B S hS
     f₀ g₀ f₀' g₀' hpb N b hN
@@ -247,7 +246,7 @@ theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicohere
       (ComplexShape.up ℤ)).obj N ⟶ G₀ :=
     (NatTrans.mapHomologicalComplex (representedAffineAssociatedAdjunction B S hS U).counit
       (ComplexShape.up ℤ)).app G₀
-  have : ∀ n, IsIso (uh.f n) := fun n =>
+  have : ∀ n, IsIso (uh.f n) := fun n ↦
     isIso_representedAffineAssociatedAdjunction_counit_app_tensor B S hS U (G₀.X n) (hq n)
   have : IsIso uh := HomologicalComplex.Hom.isIso_of_components uh
   exact (isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS _ _ _ _
@@ -285,6 +284,63 @@ theorem isQuasicoherentOnSite_pullbackModules (h : X' ⟶ X)
     ((pullbackModulesIsoModulePullback B S hS h).app M).symm
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS h M hM)
 
+/-- Pullback of modules to a chart by a scheme is additive. -/
+local instance additive_pullbackModules_chart {U : BigFppfOver B S hS}
+    (a : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ X) :
+    (DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+      (X := smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+      (Y := smallEtaleRingedTopos B S hS X)
+      (smallEtaleRingedToposHom B S hS a).toModulesHom).Additive :=
+  pullbackModules_smallEtale_additive a
+
+/-- **Stacks 0A1K for a cartesian square of affine objects at the restriction of a complex.** Let
+`f : X ⟶ Y`, and let `a : U ⟶ X` and `b : V ⟶ Y` be affine étale charts with `f₀ : U ⟶ V` over `f`.
+For a bounded above complex `𝒢^•` of quasi-coherent `𝒪_X`-modules flat over `Y`, the composite of
+Stacks 0DKH at `a^*𝒢^•` and its comparison along `U' = U ×_V V' ⟶ U` is an isomorphism. -/
+theorem isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict
+    {U V V' U' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U')]
+    (a : (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) ⟶ X)
+    (ha : IsEtale B S hS a.hom)
+    (bV : (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS) ⟶ Y)
+    (hb : IsEtale B S hS bV.hom) (f₀ : U ⟶ V) (g₀ : V' ⟶ V) (f₀' : U' ⟶ V') (g₀' : U' ⟶ U)
+    (hpb : IsPullback g₀' f₀' f₀ g₀) (hfa : representedSpaceMap B S hS f₀ ≫ bV = a ≫ f)
+    (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) (b : ℤ)
+    [G.IsStrictlyLE b] (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
+    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    IsIso (smallEtaleDerivedBaseChangeComp B S hS (representedSpaceMap B S hS f₀)
+      (representedSpaceMap B S hS g₀) (representedSpaceMap B S hS f₀')
+      (representedSpaceMap B S hS g₀') (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' hpb.w)
+      (DerivedCategory.Q.obj
+        (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+          (X := smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+          (Y := smallEtaleRingedTopos B S hS X)
+          (smallEtaleRingedToposHom B S hS a).toModulesHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj G)) _
+      (smallEtaleDerivedPullbackQComparison (representedSpaceMap B S hS g₀')
+        (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+          (X := smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+          (Y := smallEtaleRingedTopos B S hS X)
+          (smallEtaleRingedToposHom B S hS a).toModulesHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj G))) := by
+  let F := DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+    (X := smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
+    (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS a).toModulesHom
+  have : CochainComplex.IsStrictlyLE ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj G) b :=
+    (CochainComplex.isStrictlyLE_iff _ b).2 fun n hn ↦
+      F.map_isZero (G.isZero_of_isStrictlyLE b n hn)
+  refine isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicoherent B S hS
+    f₀ g₀ f₀' g₀' hpb _ b (fun n ↦ isQuasicoherentOnSite_pullbackModules B S hS a (G.X n) (hq n))
+    fun n ↦ ?_
+  have h := flat_representedAffineSections_modulePullback_of_isFlatOver B S hS f (G.X n) (hq n)
+    (hfl n) a ha bV hb f₀ hfa
+  exact Module.Flat.of_linearEquiv
+    ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).mapIso
+      ((representedAffineSections B S hS U).mapIso
+        ((pullbackModulesIsoModulePullback B S hS a).app (G.X n)))).toLinearEquiv
+
 /-- **Condition (2) of Stacks 0DKG for the comparison of the derived with the degreewise
 pullback** of a bounded above complex of quasi-coherent modules flat over the base, for a
 cartesian square. -/
@@ -294,76 +350,35 @@ theorem affineChartwiseBaseChange_pullbackQComparison (sq : IsPullback g' f' f g
     (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
     AffineChartwiseBaseChange B S hS f g f' g' sq.w (DerivedCategory.Q.obj G) _
       (smallEtaleDerivedPullbackQComparison g' G) := by
-  constructor
-  intro U V V' U' _ _ _ _ a bV c a' f₀ g₀ f₀' g₀' w₀ ha hb hc hpb hfa hgb hfc ha'
-  have hqG : QcohDerived B S hS X (DerivedCategory.Q.obj G) :=
-    qcohDerived_Q_obj_of_isQuasicoherentOnSite G hq
-  have hqG' : QcohDerived B S hS X' (DerivedCategory.Q.obj
-      (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
+  refine ⟨fun U V V' U' _ _ _ _ a bV c a' f₀ g₀ f₀' g₀' w₀ ha hb hc hpb hfa hgb hfc ha' ↦ ?_⟩
+  have hqG' := qcohDerived_Q_obj_of_isQuasicoherentOnSite
+    (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
       (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
       (smallEtaleRingedToposHom B S hS g').toModulesHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj G)) :=
-    qcohDerived_Q_obj_of_isQuasicoherentOnSite _ fun n =>
-      isQuasicoherentOnSite_pullbackModules B S hS g' (G.X n) (hq n)
+      (ComplexShape.up ℤ)).obj G) fun n ↦
+    isQuasicoherentOnSite_pullbackModules B S hS g' (G.X n) (hq n)
   refine (isIso_smallEtaleDerivedBaseChangeComp_representedAffine_iff B S hS f₀ g₀ f₀' g₀' w₀ _
-    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a _ hqG) _
+    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a _
+      (qcohDerived_Q_obj_of_isQuasicoherentOnSite G hq)) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' _ hqG') _).1 ?_
   have ha'e : IsEtale B S hS a'.hom :=
     isEtale_of_isPullback_of_etaleQuadruple B S hS sq ha hb hc
       (isPullback_representedSpaceMap B S hS hpb) hfa hgb hfc ha'
-  have := pullbackModules_smallEtale_additive (B := B) (S := S) (hS := hS) a
-  have := pullbackModules_smallEtale_additive (B := B) (S := S) (hS := hS) a'
-  have := pullbackModules_smallEtale_additive (B := B) (S := S) (hS := hS) g'
-  have := pullbackModules_smallEtale_additive (B := B) (S := S) (hS := hS)
-    (representedSpaceMap B S hS g₀')
-  -- the restriction of `𝒢` to `U`
-  let G₀ : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
-      ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)) ℤ :=
-    ((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-        (X := smallEtaleRingedTopos B S hS _) (Y := smallEtaleRingedTopos B S hS X)
-        (smallEtaleRingedToposHom B S hS a).toModulesHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj G
-  have : G₀.IsStrictlyLE b := by
-    rw [CochainComplex.isStrictlyLE_iff]
-    exact fun n hn => (DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-        (X := smallEtaleRingedTopos B S hS _) (Y := smallEtaleRingedTopos B S hS X)
-        (smallEtaleRingedToposHom B S hS a).toModulesHom).map_isZero
-      (G.isZero_of_isStrictlyLE b n hn)
-  have hG₀q : ∀ n, (G₀.X n).IsQuasicoherentOnSite := fun n =>
-    isQuasicoherentOnSite_pullbackModules B S hS a (G.X n) (hq n)
-  have hG₀f : ∀ n, Module.Flat Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
-      ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).obj
-        ((representedAffineSections B S hS U).obj (G₀.X n))) := fun n => by
-    have h := flat_representedAffineSections_modulePullback_of_isFlatOver B S hS f (G.X n) (hq n)
-      (hfl n) a ha bV hb f₀ hfa
-    exact Module.Flat.of_linearEquiv
-      ((ModuleCat.restrictScalars.{u} (representedAffineCommRingCatHom B S hS f₀).hom).mapIso
-        ((representedAffineSections B S hS U).mapIso
-          ((pullbackModulesIsoModulePullback B S hS a).app (G.X n)))).toLinearEquiv
-  have hA := isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_of_quasicoherent B S hS
-    f₀ g₀ f₀' g₀' hpb G₀ b hG₀q hG₀f
-  have := isIso_smallEtaleDerivedPullbackQComparison_of_isEtale B S hS a ha G
-  have := isIso_smallEtaleDerivedPullbackQComparison_of_isEtale B S hS a' ha'e
-    (((DCAG.Sheaves.RingedToposModules.RingedToposHom.pullbackModules
-        (X := smallEtaleRingedTopos B S hS X') (Y := smallEtaleRingedTopos B S hS X)
-        (smallEtaleRingedToposHom B S hS g').toModulesHom).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj G)
-  refine (exists_isIso_smallEtaleDerivedPullbackQComparison_comp B S hS
-    (representedSpaceMap B S hS g₀') a G).elim fun k₁ hk₁ => ?_
-  refine (exists_isIso_smallEtaleDerivedPullbackQComparison_comp B S hS a' g' G).elim
-    fun k₂ hk₂ => ?_
-  have := hk₁.1
-  have := hk₂.1
+  obtain ⟨k₁, _, hk₁⟩ := exists_isIso_smallEtaleDerivedPullbackQComparison_comp B S hS
+    (representedSpaceMap B S hS g₀') a G
+  obtain ⟨k₂, _, hk₂⟩ := exists_isIso_smallEtaleDerivedPullbackQComparison_comp B S hS a' g' G
   refine (isIso_smallEtaleDerivedBaseChangeComp_iff_of_iso B S hS _ _ _ _
     (representedSpaceMap_square B S hS f₀ g₀ f₀' g₀' w₀) _ _ _ _ _
-    (smallEtaleDerivedPullbackQComparison (representedSpaceMap B S hS g₀') G₀)
-    (asIso (smallEtaleDerivedPullbackQComparison a G))
-    (asIso (smallEtaleDerivedPullbackQComparison a' _) ≪≫ asIso k₂ ≪≫
-      smallEtalePullbackCongrQIso B S hS ha'.symm G ≪≫ (asIso k₁).symm) ?_).2 hA
+    (smallEtaleDerivedPullbackQComparison (representedSpaceMap B S hS g₀') _)
+    (@asIso _ _ _ _ _ (isIso_smallEtaleDerivedPullbackQComparison_of_isEtale B S hS a ha G))
+    (@asIso _ _ _ _ _ (isIso_smallEtaleDerivedPullbackQComparison_of_isEtale B S hS a' ha'e _) ≪≫
+      asIso k₂ ≪≫ smallEtalePullbackCongrQIso B S hS ha'.symm G ≪≫ (asIso k₁).symm) ?_).2
+    (isIso_smallEtaleDerivedBaseChangeComp_pullbackQComparison_restrict B S hS a ha bV hb f₀ g₀ f₀'
+      g₀' hpb hfa G b hq hfl)
   exact DCAG.CategoryTheory.BaseChange.comp_eq_of_comparisons _ _ _ _
-    (IsIso.hom_inv_id k₁) _ _ hk₁.2 _ _ _ _ (smallEtalePullbackCongrQIso_hom_hom_symm B S hS ha' G)
+    (IsIso.hom_inv_id k₁) _ _ hk₁ _ _ _ _ (smallEtalePullbackCongrQIso_hom_hom_symm B S hS ha' G)
     (smallEtaleDerivedPullbackQComparison_congr B S hS ha' G)
-    ((smallEtaleDerivedModulePullbackCompIso B S hS a' g').app _) _ _ _ hk₂.2
+    ((smallEtaleDerivedModulePullbackCompIso B S hS a' g').app _) _ _ _ hk₂
 
 end Condition
 

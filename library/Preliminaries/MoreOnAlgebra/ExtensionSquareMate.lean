@@ -2,38 +2,29 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/ExtensionSquareMate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Mathlib.Algebra.Homology.ShortComplex.Linear
+public import Mathlib.CategoryTheory.Linear.FunctorCategory
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.MapTotalComplex
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensorUniverse
+public import Preliminaries.MoreOnAlgebra.Tor.IndependenceBaseChange
 public import Preliminaries.MoreOnAlgebra.ComparisonMate
 public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsModelComp
 
 /-!
 # The comparison of Stacks 065Z is the Beck--Chevalley mate of the extension-of-scalars square
 
-Let
-
-`R ⟶ A`, `R ⟶ R'`, `A ⟶ A'`, `R' ⟶ A'`
-
-be a commutative square of commutative rings, the four rings at four independent universes.
-`Preliminaries.MoreOnAlgebra.ComparisonMate` identifies the derived
-comparison of [stacks 065Z] with the Beck--Chevalley mate of the square of *restrictions*, taken
-along the two extension-of-scalars adjunctions of [stacks 0GMT] at `R → R'` and `A → A'`.  The
-other mate description of the same morphism transposes it instead along the adjunctions at
-`R → A` and `R' → A'`, where the 2-cell it comes from is the comparison of the two ways of
-*extending* scalars around the square.  By `CategoryTheory.iterated_mateEquiv_conjugateEquiv` the
-two descriptions differ by a conjugation, so the content of the second one is a single identity
-at the level of modules, which this file proves.
-
-The identity, at an `R`-module `M`, equates two morphisms
-
-`R' ⊗_R M ⟶ (A' ⊗_R M)|_{R'}`.
-
-One is the unit of extension of scalars along `R' → A'` followed by the composition isomorphism
-of `R → R' → A'`; the other is extension along `R → R'` of the unit along `R → A`, then the
-underived comparison of [stacks 065Z], then the composition isomorphism of `R → A → A'`.  Both
-send `r' ⊗ m` to `i r' ⊗ m`.
+For a commutative square `R → A → A'`, `R → R' → A'` of commutative rings and an `R`-module `M`, two
+maps `R' ⊗_R M ⟶ (A' ⊗_R M)|_{R'}` agree: the unit along `R' → A'` with the composition isomorphism,
+and the base change of the unit along `R → A` with the comparison of [stacks 065Z].
 
 ## Main definitions
 
@@ -49,22 +40,6 @@ send `r' ⊗ m` to `i r' ⊗ m`.
 * `RingTheory.TorIndependence.unit_comp_derivedBaseChangeComparison_fst`: the module-level
   Beck--Chevalley identity for the comparison of [stacks 065Z], along the adjunctions at
   `R → A` and `R' → A'`.
-
-## Implementation notes
-
-The identity is stated without elements, so that it can be used degreewise on a complex: the
-three mixed universes of a pure tensor `1 ⊗ (1 ⊗ m)` have no common `Module` instance to
-elaborate against.
-
-The universe arguments are pinned explicitly throughout and chosen to agree with those of
-`RingTheory.TorIndependence.restrictSquare_unit_comp`.
-`ModuleCat.extendRestrictScalarsAdj.{w, u₁, u₂}` only uses `w` through `max w u₂`, so two
-spellings of `w` with the same `max w u₂` give the same adjunction but different terms, and a
-`rw` with a lemma stated at the other spelling does not fire.
-
-No `@[stacks]` attribute is placed here: [stacks 065Z] is formalized as
-`RingTheory.TorIndependence.derivedBaseChangeComparison` and this is a further characterization
-of it.
 
 ## References
 
@@ -88,7 +63,7 @@ section Restrictions
 
 variable {R : Type uR} {R' : Type uRp} {A' : Type uAp} [CommRing R] [CommRing R'] [CommRing A']
 
-/-- **Two composition isomorphisms of restrictions differ by an `eqToHom`.**  Restriction along a
+/-- Two composition isomorphisms of restrictions differ by an `eqToHom`.  Restriction along a
 ring map `gf` presented as `i ∘ g` is restriction along `i ∘ g` itself, up to the cast along the
 presentation. -/
 theorem restrictScalarsComp'_hom_comp_inv (g : R →+* R') (i : R' →+* A')
@@ -117,7 +92,7 @@ theorem eqToHom_restrictScalars_naturality {k k' : R →+* A'} (e : k = k')
         (eqToHom (congrArg ModuleCat.restrictScalars.{w} e)).app Y :=
   ((eqToHom (congrArg ModuleCat.restrictScalars.{w} e)).naturality u).symm
 
-/-- **The unit of extension of scalars is compatible with an equality of ring homomorphisms.** -/
+/-- The unit of extension of scalars is compatible with an equality of ring homomorphisms. -/
 theorem unit_extendScalars_eqToHom {k k' : R →+* A'} (e : k = k')
     (M : ModuleCat.{max w uAp} R) :
     (ModuleCat.extendRestrictScalarsAdj.{w, uR, uAp} k).unit.app M ≫
@@ -134,8 +109,8 @@ section CompOfEq
 
 variable {R : Type uR} {A : Type uA} {A' : Type uAp} [CommRing R] [CommRing A] [CommRing A']
 
-/-- **Degreewise extension of scalars along a composite, retargeted along an equality of ring
-homomorphisms.**  The module-level counterpart of
+/-- Degreewise extension of scalars along a composite, retargeted along an equality of ring
+homomorphisms.  The module-level counterpart of
 `DCAG.DerivedExtensionScalarsModelComp.compComparisonOfEq`: the inverse of the composition
 isomorphism, followed by the cast along `h ∘ f = hc`. -/
 def extendScalarsCompInvOfEq (f : R →+* A) (h : A →+* A') (hc : R →+* A')
@@ -143,10 +118,10 @@ def extendScalarsCompInvOfEq (f : R →+* A) (h : A →+* A') (hc : R →+* A')
     ModuleCat.extendScalars.{uR, uA, max v uR uA uAp} f ⋙
         ModuleCat.extendScalars.{uA, uAp, max v uR uA uAp} h ⟶
       ModuleCat.extendScalars.{uR, uAp, max v uR uA uAp} hc :=
-  (DCAG.DerivedExtensionScalarsModelComp.extendScalarsComp.{uR, uA, uAp, v} f h).inv ≫
+  (ModuleCat.extendScalarsCompLarge.{uR, uA, uAp, v} f h).inv ≫
     eqToHom (congrArg ModuleCat.extendScalars.{uR, uAp, max v uR uA uAp} hfh)
 
-/-- **The two units against the retargeted composition isomorphism.**  The unit of extension of
+/-- The two units against the retargeted composition isomorphism.  The unit of extension of
 scalars along `f`, then the restriction of the unit along `h`, then the composition isomorphism of
 the restrictions, then the restriction of
 `RingTheory.TorIndependence.extendScalarsCompInvOfEq`, is the unit of extension of scalars along
@@ -166,10 +141,13 @@ theorem unitComp_extendScalarsCompInvOfEq (f : R →+* A) (h : A →+* A') (hc :
         (ModuleCat.restrictScalars.{max v uR uA uAp} (h.comp f)).map
           ((eqToHom (congrArg ModuleCat.extendScalars.{uR, uAp,
             max v uR uA uAp} hfh)).app M) := by
-  slice_lhs 1 3 => erw [DCAG.DerivedExtensionScalarsModelComp.unit_extendScalarsComp'.{uR,
-    uA, uAp, v} f h M]
-  rw [Category.assoc, ← CategoryTheory.Functor.map_comp]
-  refine congrArg (fun z => _ ≫ (ModuleCat.restrictScalars.{max v uR uA uAp}
+  have hu := congrArg (· ≫ (ModuleCat.restrictScalars.{max v uR uA uAp} (h.comp f)).map
+      ((extendScalarsCompInvOfEq.{uR, uA, uAp, v} f h hc hfh).app M))
+    (ModuleCat.unit_extendScalarsCompLarge'.{uR, uA, uAp, v} f h M)
+  simp only [Category.assoc] at hu
+  refine hu.trans ?_
+  rw [← CategoryTheory.Functor.map_comp]
+  refine congrArg (fun z ↦ _ ≫ (ModuleCat.restrictScalars.{max v uR uA uAp}
     (h.comp f)).map z) ?_
   simp only [extendScalarsCompInvOfEq, NatTrans.comp_app]
   rw [← Category.assoc, Iso.hom_inv_id_app, Category.id_comp]
@@ -227,13 +205,8 @@ variable (f : R →+* A) (g : R →+* R') (h : A →+* A') (i : R' →+* A')
     (HomologicalComplex.quasiIso (ModuleCat.{max v uR uA uRp uAp} A) (ComplexShape.up ℤ))]
 
 include h1 h2 in
-/-- **The module-level Beck--Chevalley identity for the comparison of [stacks 065Z], along the
-extension-of-scalars adjunctions at `R → A` and `R' → A'`.**
-
-At an `R`-module `M`: the unit of extension of scalars along `R' → A'` at `R' ⊗_R M`, followed by
-the composition isomorphism of `R → R' → A'`, equals extension along `R → R'` of the unit along
-`R → A`, then the underived comparison of [stacks 065Z] at `A ⊗_R M`, then the composition
-isomorphism of `R → A → A'`.  Both carry `r' ⊗ m` to `i r' ⊗ m`. -/
+/-- The module-level Beck--Chevalley identity for the comparison of [stacks 065Z], along the
+extension-of-scalars adjunctions at `R → A` and `R' → A'`. -/
 theorem unit_comp_derivedBaseChangeComparison_fst (M : ModuleCat.{max v uR uA uRp uAp} R) :
     (ModuleCat.extendRestrictScalarsAdj.{max v uR uA uRp, uRp, uAp} i).unit.app
           ((ModuleCat.extendScalars.{uR, uRp, max v uR uA uRp uAp} g).obj M) ≫
@@ -280,5 +253,3 @@ theorem unit_comp_derivedBaseChangeComparison_fst (M : ModuleCat.{max v uR uA uR
 end Square
 
 end RingTheory.TorIndependence
-
-end

@@ -2,43 +2,34 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/FamilyEffectivityBaseLocal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.FamilyEffectivityZariskiGlue
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import SchemeTheory.Descent.CanonicalDatumAlongRefinement
 
 /-!
-# A chart criterion for effectivity of a descent datum relative to a family
+# Charts of a descent datum relative to a family
 
-Let `𝒰 = {X i ⟶ S}` be a family of morphisms of schemes with fixed target and let `D` be a
-descent datum relative to it. Effectivity of `D` is membership in the essential image of the
-canonical-descent-datum functor, which to verify asks for a morphism of descent data, hence for
-its compatibility square in the category of products in `Over S`. This file turns effectivity
-into concrete geometry, as `AlgebraicGeometry.DescentData.Scheme.EffectiveCriterion` does for a
-single morphism: a scheme over `S`, a projection of each component of the datum onto it
-exhibiting that component as a base change, and the statement that the gluing isomorphisms
-preserve those projections.
+A chart of a descent datum relative to a family `f i : X i ⟶ S` is a scheme over `S` with
+projections from the components of the datum which exhibit these as its base changes and are
+preserved by the gluing isomorphisms.  A descent datum with a chart is effective.
 
 ## Main definitions
 
-* `AlgebraicGeometry.DescentData.srcGluingMap` and
-  `AlgebraicGeometry.DescentData.tgtGluingMap` are the maps induced on the source and the target
-  of the gluing isomorphisms by a family of morphisms of the components.
-* `AlgebraicGeometry.DescentData.Chart` is the concrete datum described above.
-* `AlgebraicGeometry.DescentData.Chart.objIso` is the identification of a component of the datum
-  with the chosen fibre product that a chart carries.
+* `AlgebraicGeometry.DescentData.srcGluingMap`, `AlgebraicGeometry.DescentData.tgtGluingMap`: the
+  maps between the sources and the targets of the gluing isomorphisms induced by morphisms of the
+  components.
+* `AlgebraicGeometry.DescentData.Chart`: a chart of a descent datum.
 
 ## Main results
 
-* `AlgebraicGeometry.DescentData.comm_iff_gluingPullback`: **the compatibility condition on a
-  morphism of descent data for a family, read on the literal fibre products.** Together with
-  `AlgebraicGeometry.DescentData.gluingPullback_naturality` this is the family analogue of
-  `AlgebraicGeometry.DescentData.hom_comm_iff_gluingPullback`, which is stated only for a single
-  morphism.
-* `AlgebraicGeometry.DescentData.Chart.isFamilyEffective` and
-  `AlgebraicGeometry.DescentData.nonempty_chart_of_isFamilyEffective`: **a descent datum
-  relative to a family is effective exactly when it carries a chart.**
+* `AlgebraicGeometry.DescentData.comm_iff_gluingPullback`: the compatibility of morphisms of the
+  components with the gluing isomorphisms, in terms of fibre products.
+* `AlgebraicGeometry.DescentData.Chart.isFamilyEffective`: a descent datum with a chart is
+  effective.
 
 ## References
 
@@ -61,45 +52,43 @@ namespace DescentData
 variable {ι : Type v} {S : Scheme.{u}} {X : ι → Scheme.{u}} {f : ∀ i, X i ⟶ S}
   {D E : DescentData f}
 
-/-- The map induced on the sources of the gluing isomorphisms by a family of morphisms of the
+/-- The map between the sources of the gluing isomorphisms induced by morphisms of the
 components. -/
 def srcGluingMap (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     pullback ((D.obj i).hom ≫ f i) (f j) ⟶ pullback ((E.obj i).hom ≫ f i) (f j) :=
   pullback.map _ _ _ _ (u i).left (𝟙 (X j)) (𝟙 S) (by simp) (by simp)
 
-/-- The map induced on the targets of the gluing isomorphisms by a family of morphisms of the
+/-- The map between the targets of the gluing isomorphisms induced by morphisms of the
 components. -/
 def tgtGluingMap (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     pullback (f i) ((D.obj j).hom ≫ f j) ⟶ pullback (f i) ((E.obj j).hom ≫ f j) :=
   pullback.map _ _ _ _ (𝟙 (X i)) (u j).left (𝟙 S) (by simp) (by simp)
 
-/-- The first projection after `srcGluingMap u i j` is the first projection followed by
-`(u i).left`. -/
+/-- The first projection of `srcGluingMap`. -/
 @[reassoc (attr := simp)]
 lemma srcGluingMap_fst (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     srcGluingMap u i j ≫ pullback.fst _ _ = pullback.fst _ _ ≫ (u i).left :=
   pullback.lift_fst _ _ _
 
-/-- `srcGluingMap u i j` commutes with the second projections. -/
+/-- The second projection of `srcGluingMap`. -/
 @[reassoc (attr := simp)]
 lemma srcGluingMap_snd (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     srcGluingMap u i j ≫ pullback.snd _ _ = pullback.snd _ _ :=
   (pullback.lift_snd _ _ _).trans (Category.comp_id _)
 
-/-- `tgtGluingMap u i j` commutes with the first projections. -/
+/-- The first projection of `tgtGluingMap`. -/
 @[reassoc (attr := simp)]
 lemma tgtGluingMap_fst (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     tgtGluingMap u i j ≫ pullback.fst _ _ = pullback.fst _ _ :=
   (pullback.lift_fst _ _ _).trans (Category.comp_id _)
 
-/-- The second projection after `tgtGluingMap u i j` is the second projection followed by
-`(u j).left`. -/
+/-- The second projection of `tgtGluingMap`. -/
 @[reassoc (attr := simp)]
 lemma tgtGluingMap_snd (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     tgtGluingMap u i j ≫ pullback.snd _ _ = pullback.snd _ _ ≫ (u j).left :=
   pullback.lift_snd _ _ _
 
-/-- A map of products in `Over S`, transported to the literal fibre products. -/
+/-- The underlying morphism of a map of products in `Over S`, in terms of fibre products. -/
 private lemma prodMapLeft_eq {A B A' B' : Over S} (p : A ⟶ A') (q : B ⟶ B') :
     (Over.prodLeftIsoPullback A B).inv ≫ (prod.map p q).left ≫
         (Over.prodLeftIsoPullback A' B').hom =
@@ -112,7 +101,7 @@ private lemma prodMapLeft_eq {A B A' B' : Over S} (p : A ⟶ A') (q : B ⟶ B') 
     rw [← Over.comp_left, prod.map_snd, Over.comp_left]
     simp
 
-/-- The gluing isomorphism on literal fibre products, as a conjugate of the gluing morphism. -/
+/-- The gluing isomorphism on fibre products, in terms of that on products in `Over S`. -/
 private lemma gluingPullbackIso_hom_eq (D : DescentData f) (i j : ι) :
     (D.gluingPullbackIso i j).hom =
       (Over.prodLeftIsoPullback ((Over.map (f i)).obj (D.obj i)) (Over.mk (f j))).inv ≫
@@ -121,8 +110,8 @@ private lemma gluingPullbackIso_hom_eq (D : DescentData f) (i j : ι) :
   simp only [DescentData.gluingPullbackIso, DescentData.gluingIso, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom, Over.forget_map]
 
-/-- **The compatibility condition on a morphism of descent data for a family, in fibre-product
-form.** The two forms are conjugate by `CategoryTheory.Over.prodLeftIsoPullback`. -/
+/-- The compatibility of morphisms of the components with the gluing isomorphisms holds on fibre
+products if and only if it holds on products in `Over S`. -/
 lemma comm_iff_gluingPullback (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
     (srcGluingMap u i j ≫ (E.gluingPullbackIso i j).hom =
         (D.gluingPullbackIso i j).hom ≫ tgtGluingMap u i j) ↔
@@ -136,8 +125,7 @@ lemma comm_iff_gluingPullback (u : ∀ i, D.obj i ⟶ E.obj i) (i j : ι) :
   rw [hs, ht, gluingPullbackIso_hom_eq, gluingPullbackIso_hom_eq]
   simp [Over.OverMorphism.ext_iff]
 
-/-- The compatibility square of a morphism of descent data for a family, read on the literal
-fibre products. -/
+/-- A morphism of descent data commutes with the gluing isomorphisms on fibre products. -/
 lemma gluingPullback_naturality (φ : D ⟶ E) (i j : ι) :
     srcGluingMap φ.hom i j ≫ (E.gluingPullbackIso i j).hom =
       (D.gluingPullbackIso i j).hom ≫ tgtGluingMap φ.hom i j :=
@@ -147,10 +135,9 @@ section Chart
 
 attribute [local implicit_reducible] CanonicalDatum.datum CanonicalDatum.functor
 
-/-- **A chart of a descent datum relative to a family**: a scheme over the base together with
-projections exhibiting every component of the datum as its base change, compatibly with the
-gluing isomorphisms. A chart is the same thing as a witness of effectivity, written on the
-literal fibre products. -/
+/-- A chart of a descent datum relative to a family: a scheme over the base with projections from
+the components, which exhibit them as its base changes and are preserved by the gluing
+isomorphisms. -/
 structure Chart (D : DescentData f) where
   /-- The scheme over the base. -/
   base : Over S
@@ -169,62 +156,24 @@ namespace Chart
 
 variable (C : D.Chart)
 
-/-- The identification of the `i`-th component of the datum with the chosen fibre product. -/
+/-- The isomorphism of the `i`-th component with the base change of the scheme of a chart. -/
 def objIso (i : ι) : D.obj i ≅ (Over.pullback (f i)).obj C.base :=
   Over.isoMk (C.isPullback i).isoPullback (by
     simpa only [Over.pullback_obj_hom] using (C.isPullback i).isoPullback_hom_snd)
 
-/-- The identification `C.objIso i` followed by the first projection is the projection
-`C.proj i`. -/
+/-- The isomorphism `C.objIso i` followed by the first projection is `C.proj i`. -/
 @[reassoc]
 lemma objIso_hom_left_fst (i : ι) :
     (C.objIso i).hom.left ≫ pullback.fst C.base.hom (f i) = C.proj i :=
   (C.isPullback i).isoPullback_hom_fst
 
 include C in
-/-- **A chart makes the datum effective.** -/
+/-- A descent datum with a chart is effective. -/
 theorem isFamilyEffective : D.IsFamilyEffective :=
   ⟨C.base, ⟨(D.isoCanonicalDatum C.base C.objIso fun i j ↦ by
     simpa only [C.objIso_hom_left_fst] using C.compat i j).symm⟩⟩
 
 end Chart
-
-/-- **An effective datum carries a chart.** -/
-theorem nonempty_chart_of_isFamilyEffective (D : DescentData f) (h : D.IsFamilyEffective) :
-    Nonempty D.Chart := by
-  obtain ⟨W, ⟨e⟩⟩ := h
-  set K := canonicalFamilyDescentFunctor f with hK
-  have hwν (i : ι) :
-      ((e.inv.hom i).left ≫ (eqToHom (K.obj W i)).left) ≫ pullback.snd W.hom (f i) =
-        (D.obj i).hom := by
-    simpa only [Over.comp_left, Category.assoc, Over.pullback_obj_hom] using
-      Over.w (e.inv.hom i ≫ eqToHom (K.obj W i))
-  have hiso (i : ι) : IsIso ((e.inv.hom i).left ≫ (eqToHom (K.obj W i)).left) := by
-    have h₁ : IsIso (e.inv.hom i) := by
-      simpa only [evaluation_map] using (evaluation (f := f) i).map_isIso e.inv
-    have h₂ : IsIso (e.inv.hom i).left := (Over.forget (X i)).map_isIso (e.inv.hom i)
-    have h₃ : IsIso (eqToHom (K.obj W i)).left :=
-      (Over.forget (X i)).map_isIso (eqToHom (K.obj W i))
-    infer_instance
-  refine ⟨{ base := W
-            proj := fun i ↦ (e.inv.hom i).left ≫ (eqToHom (K.obj W i)).left ≫
-              pullback.fst W.hom (f i)
-            isPullback := fun i ↦ ?_
-            compat := fun i j ↦ ?_ }⟩
-  · refine IsPullback.of_iso_pullback ⟨?_⟩
-      (asIso ((e.inv.hom i).left ≫ (eqToHom (K.obj W i)).left)) ?_ ?_
-    · rw [Category.assoc, Category.assoc, pullback.condition, ← Category.assoc,
-        ← Category.assoc, hwν i]
-    · simp
-    · simpa using hwν i
-  · have hkey := congrArg (fun q ↦ q ≫
-      pullback.snd (f i) (((K.functor.obj W).obj j).hom ≫ f j) ≫
-        (eqToHom (K.obj W j)).left ≫ pullback.fst W.hom (f j))
-      (gluingPullback_naturality e.inv i j)
-    simp only [Category.assoc, K.gluing W i j,
-      reassoc_of% (srcGluingMap_fst e.inv.hom i j),
-      reassoc_of% (tgtGluingMap_snd e.inv.hom i j)] at hkey
-    simpa only [Category.assoc] using hkey.symm
 
 end Chart
 

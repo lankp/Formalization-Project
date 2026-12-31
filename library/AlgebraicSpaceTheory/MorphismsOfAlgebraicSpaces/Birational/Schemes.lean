@@ -17,6 +17,15 @@ import Preliminaries.Topology.Irreducible.GenericPoints
 import Preliminaries.Topology.Noetherian.GenericPointsDenseOpen
 import SchemeTheory.Varieties.Geometric.BirationalIsomorphismLocusCodimensionZero
 import SchemeTheory.Varieties.Morphisms.Birational.RestrictOpen
+import AlgebraicSpaceTheory.FormalAlgebraicSpaces.PresheafPullbacks
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.WeaklyAssociatedPushforward
+import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Stacks.SmoothMonomorphismOpenImmersion
+import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Topologies.SpacesEtaleStructureSheaf
+import Preliminaries.Categories.Monoidal.ActionGroupoid
+import Preliminaries.ModulesOnSites.LocalizationRingedSites.Morphism
+import Preliminaries.ModulesOnSites.Sheaf.RingedToposTwoMorphism
+import Preliminaries.ModulesOnSites.Sites.Localization.RingedSiteMorphismLocalization
+import SchemeTheory.MoreOnMorphisms.ThickeningMorphism.Affine
 
 /-!
 # Birational morphisms of schemes and of algebraic spaces
@@ -157,7 +166,7 @@ theorem dense_preimage_range_subspaceOfOpens_iff (h : V ⟶ T)
     (schemePointsHomeomorph B S hS V).isOpenQuotientMap.dense_preimage_iff
   exact (iff_of_eq (congrArg (ptsMap (schemeSpaceMap h) y ∈ ·)
     (range_pointsMap_subspaceOfOpens B S hS T O))).trans
-    (iff_of_eq (congrArg (· ∈ O) (pointsToScheme_pointsMap B S hS h y)))
+    (iff_of_eq (congrArg (· ∈ O) (pointsToScheme_pointsMap_yoneda B S hS h y)))
 
 /-- **Remark 8.3** (`rem:birational-schemes`).  The scheme $\widetilde{X}$ is Noetherian because $h$
 is proper.

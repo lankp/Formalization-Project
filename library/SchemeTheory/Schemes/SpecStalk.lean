@@ -10,6 +10,17 @@ public import Mathlib.AlgebraicGeometry.Properties
 public import Mathlib.AlgebraicGeometry.StructureSheaf
 public import Mathlib.RingTheory.Ideal.Height
 import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.AffineChartStalkRings
+import Preliminaries.CohomologyOfSheaves.PushforwardClosedImmersion
+import Preliminaries.DerivedCategories.AdjointsForExactFunctors
+import Preliminaries.DerivedCategories.DerivableOfInverts
+import Preliminaries.DerivedCategories.DerivedCategory.ProjectiveCorepresents
+import Preliminaries.DerivedCategories.RightDerivedCoEdge
+import Preliminaries.MoreOnAlgebra.Tor.DerivedBaseChangeComparison
+import Preliminaries.MoreOnAlgebra.Tor.Independence
+import SchemeTheory.CohomologyOfSchemes.AffineVanishingQuasicoherentComplex
+import SchemeTheory.Divisors.AssociatedPointPrime.Basic
+import SchemeTheory.MoreOnMorphisms.PseudoCoherent.ClosedImmersion
+import SchemeTheory.PropertiesOfSchemes.QuasiCoherent.Coherator.Grothendieck
 
 /-!
 # Local rings of an affine scheme

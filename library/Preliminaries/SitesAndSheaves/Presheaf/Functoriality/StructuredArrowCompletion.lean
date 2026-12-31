@@ -2,27 +2,25 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Presheaf/Functoriality/StructuredArrowCompletion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 
-/-! # The index categories of a functor are almost directed
-
-Let `u : C ⥤ D` be a functor and `V : D` an object. If `C` has fibre products and equalizers and
-`u` preserves them, then in the opposite of the comma category `StructuredArrow V u` every span
-can be completed to a commutative square and every parallel pair can be coequalized.
+/-!
+# The index categories of a functor are almost directed
 
 ## Main results
 
-* `CategoryTheory.structuredArrow_op_span_and_parallelPair_completion`: `(StructuredArrow V u)ᵒᵖ`
-  has the span completion and coequalizer properties.
+* `CategoryTheory.structuredArrow_op_span_and_parallelPair_completion`: if `C` has fibre products
+  and equalizers and `u : C ⥤ D` preserves them, then in `(StructuredArrow V u)ᵒᵖ` every span can
+  be completed to a commutative square and every parallel pair can be coequalized.
 
 ## References
 
-* [Stacks 00X4](https://stacks.math.columbia.edu/tag/00X4)
+* [Stacks Project, Tag 00X4](https://stacks.math.columbia.edu/tag/00X4)
 -/
 
 @[expose] public section
@@ -35,7 +33,7 @@ universe v₁ v₂ u₁ u₂
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
-/-- If `u` preserves pullbacks, every cospan `x ⟶ w ⟵ y` of structured arrows can be completed to a
+/-- If `u` preserves fibre products, then every cospan of structured arrows can be completed to a
 commutative square. -/
 private lemma structuredArrow_span_completion
     (u : C ⥤ D) [HasPullbacks C] [PreservesLimitsOfShape WalkingCospan u]
@@ -54,8 +52,8 @@ private lemma structuredArrow_span_completion
     StructuredArrow.homMk (Limits.pullback.snd a.right b.right) h₂,
     StructuredArrow.hom_ext _ _ Limits.pullback.condition⟩
 
-/-- If `u` preserves equalizers, every parallel pair `a b : y ⟶ x` of structured arrows is
-equalized by some `c : z ⟶ y`. -/
+/-- If `u` preserves equalizers, then every parallel pair of structured arrows is equalized by some
+morphism. -/
 private lemma structuredArrow_parallel_pair_completion
     (u : C ⥤ D) [HasEqualizers C] [PreservesLimitsOfShape WalkingParallelPair u]
     (V : D) (x y : StructuredArrow V u) (a b : y ⟶ x) :
@@ -69,9 +67,9 @@ private lemma structuredArrow_parallel_pair_completion
     StructuredArrow.homMk (equalizer.ι a.right b.right) (by simpa [Fork.ofι, Fork.ι] using hφE),
     StructuredArrow.hom_ext _ _ he⟩
 
-/-- If `C` has fibre products and equalizers and `u : C ⥤ D` preserves them, then for every
-`V : D`, in `(StructuredArrow V u)ᵒᵖ` every span can be completed to a commutative square and every
-parallel pair can be coequalized. -/
+/-- If `C` has fibre products and equalizers and `u : C ⥤ D` preserves them, then for every `V : D`,
+in `(StructuredArrow V u)ᵒᵖ`, every span can be completed to a commutative square and every parallel
+pair can be coequalized. -/
 @[stacks 00X4]
 theorem structuredArrow_op_span_and_parallelPair_completion
     (u : C ⥤ D) [HasPullbacks C] [HasEqualizers C]

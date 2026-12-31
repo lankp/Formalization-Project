@@ -2,79 +2,42 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/ProjTwistCocycle/Pointwise.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import SchemeTheory.ConstructionsOfSchemes.ChartTransNonNested.TwistCocycle
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCocycle.Trivialisation
 public import SchemeTheory.ConstructionsOfSchemes.ProjTwistCompTwistMap.Fibre
 
 /-!
-# The transposed cocycle of Tag 01MZ, computed on sections
+# The cocycle condition for the twists on the relative `Proj`
 
-`DCAG.AlgebraicGeometry.ProjTwistCocycle.isCocycle_of_transpose` reduces the third assertion of
-Stacks Tag 01MZ, for the restriction maps of a quasi-coherent graded algebra, to an equation
-between morphisms **into pushforwards** of the twisting sheaves, in which no inverse image of a
-sheaf of modules occurs. This file proves that equation.
-
-Every factor of
-`DCAG.AlgebraicGeometry.ProjTwistCocycle.twistTranspose` is, after
-`DCAG.AlgebraicGeometry.ProjTwistCocycle.twistTranspose_eq`, either Tag 01MY's adjoint
-comparison `DCAG.AlgebraicGeometry.ProjTwistCompare.twistPushforwardMap` — which is given on
-sections by the fibre comparison — or a presheaf restriction map: the trivialisation of the open
-domain by `DCAG.AlgebraicGeometry.ProjTwistCocycle.twistTrivialisation_app`, and the congruence
-of pushforwards by `rfl`. Restriction in the sheaf associated to a graded module reindexes a
-dependent family of homogeneous fractions and does nothing else, so the whole of `twistTranspose`
-evaluates, at a point, to a single application of the fibre comparison: that is
-`twistTranspose_app_val`. The cocycle is then the composition law for the fibre comparison,
-`DCAG.AlgebraicGeometry.ProjTwistCompTwistMap.fibreMap_comp_apply`.
+Let `A` be a quasi-coherent graded algebra over a scheme `S`. For affine opens `W ⊆ W' ⊆ U`, the
+isomorphisms of the pullbacks of `𝒪(n)` between `Proj A(U)`, `Proj A(W')` and `Proj A(W)` satisfy
+the cocycle condition [Stacks, Tag 01MZ]. So the twists glue to a module on the relative `Proj` for
+every integer `n`.
 
 ## Main results
 
-* `…ProjTwistCocycle.twistTranspose_app_val`: **`twistTranspose` on a section, at a point** — the
-  fibre comparison of Tag 01MY applied to the value of the section at the image point. Both the
-  membership of the point in the domain of definition and the membership of its image in the open
-  are free arguments, so nothing is transported.
-* `…ProjTwistCocycle.basePoint_of_section`: the image point, computed through the section of the
-  open immersion: it is the base map of the transition morphism.
-* `…ProjTwistCocycle.res_eq_comp`: restriction in a quasi-coherent graded algebra is functorial
-  as a homomorphism of graded rings. This is
-  `DCAG.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra.resRingHom_comp` promoted from
-  the ring homomorphism to the graded one.
-* `…ProjTwistCocycle.twistTranspose_comp`: **the transposed cocycle at the level of variables** —
-  for a composable pair of homomorphisms of nonnegatively graded rings whose domains of definition
-  admit sections of their inclusions, the transposes of Tag 01NO's comparisons compose.
-* `…ProjTwistCocycle.transposed_cocycle`: **the transposed form of Tag 01MZ's third assertion at
-  the restriction maps of a quasi-coherent graded algebra**, verbatim the hypothesis `htr` of
-  `isCocycle_of_transpose`.
-* `…ProjTwistCocycle.isCocycle`: **Tag 01MZ's third assertion for the restriction maps of a
-  quasi-coherent graded algebra**, with no hypothesis left.
-* `…ProjTwistCocycle.pushNested_comp`: the equation
-  `DCAG.AlgebraicGeometry.ChartTransRelativeProj.isNestedCocycle_of_pushNested_comp` asks for.
-* `…ProjTwistCocycle.isNestedCocycle`: **the nested cocycle of Tag 01NR in every integer
-  degree**, which was previously available only in degree one and only conditionally.
-
-## Implementation notes
-
-* **The computation is done on sections and at a point, never on morphisms.** Each of the three
-  structural factors is `rfl` on a section — `legComposite_val_app_apply`, and the congruence of
-  pushforwards by `…NestedCocycleReduction.pushforwardCongr_app_hom_val_app` — and restriction in
-  the associated sheaf is reindexing, so the only non-reflexive steps are the trivialisation and
-  the fibre composition law. The warnings recorded in
-  `library/SchemeTheory/ConstructionsOfSchemes/ProjTwistCocycle/Transpose.lean` about the conversion
-  between
-  `(p ≫ ι)_*` and `ι_* p_*` do not arise: that conversion is crossed in the *statement* of
-  `twistTranspose_app_val`, where it is free, and no proof below crosses it.
-* **Every membership proof is a free argument.** The three readings of the point — through
-  `W ⊆ W'`, through `W' ⊆ U`, and through `W ⊆ U` — differ only in a proposition, so supplying
-  them as arguments removes every transport except the one genuine identification of points,
-  `basePoint_of_section` together with Tag 01NP's transitivity read on
-  `AlgebraicGeometry.Scheme.Hom.base`.
-* **`isNestedCocycle` applies the reduction to a `fun` at its own call site**, as
-  `library/SchemeTheory/ConstructionsOfSchemes/ChartTransNonNested/TwistCocycle.lean` instructs: a
-  declaration
-  whose hypothesis is the quantified predicate is recorded there as exceeding the elaborator's
-  budget at `whnf`.
+* `twistTranspose_app_val`: the value of `twistTranspose` of a section `a` at a point `y` is the
+  image of the value of `a` at the image of `y` under the homomorphism of the homogeneous fractions.
+* `basePoint_of_section`: if the inclusion of the domain of definition of `Proj ℬ ⇢ Proj 𝒜` has a
+  section `p`, the image of a point is its image under the composite `g` of `p` with the morphism to
+  `Proj 𝒜`.
+* `res_eq_comp`: for opens `W ⊆ W' ⊆ U`, the restriction `A(U) ⟶ A(W)` is the composite of the
+  restrictions through `A(W')`.
+* `twistTranspose_comp`: for homomorphisms of graded rings with `ξ = χ ∘ φ` which define morphisms
+  on all of `Proj`, the adjoints of the isomorphisms of the twists satisfy the cocycle condition.
+* `transposed_cocycle`: for affine opens `W ⊆ W' ⊆ U`, the adjoints of the isomorphisms of the
+  twists satisfy the cocycle condition.
+* `isCocycle`: for affine opens `W ⊆ W' ⊆ U`, the isomorphisms of the twists satisfy the cocycle
+  condition.
+* `pushNested_comp`: for affine opens `W ⊆ W' ⊆ U`, the morphisms between the direct images of the
+  twists on the relative `Proj` satisfy the cocycle condition.
+* `isComposite_cmpNested`: for affine opens `W ⊆ W' ⊆ U`, the isomorphisms over `W` between the
+  direct images of the twists satisfy the cocycle condition.
 
 ## References
 
@@ -92,7 +55,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 open DCAG.AlgebraicGeometry.ProjShared
 open DCAG.AlgebraicGeometry.ProjTwistChain
 open DCAG.AlgebraicGeometry.ProjTwistCompare
-open DCAG.AlgebraicGeometry.ProjTwistCompFunctoriality
 open DCAG.AlgebraicGeometry.RelativeProjBridge
 open DCAG.AlgebraicGeometry.RelativeProj
 open DCAG.AlgebraicGeometry.TwistBaseChange
@@ -101,24 +63,22 @@ namespace DCAG.AlgebraicGeometry.ProjTwistCocycle
 
 universe u
 
-/-! ### Generic readings on sections -/
+/-! ### Morphisms on sections -/
 
 section Generic
 
 variable {X Z Y : Scheme.{u}}
 
-/-- **Two morphisms of sheaves of modules are equal as soon as they agree on every section over
-every open.** -/
-public theorem hom_ext_val_app {M N : X.Modules} {a b : M ⟶ N}
+/-- Two morphisms of modules are equal if they are equal on all sections. -/
+theorem hom_ext_val_app {M N : X.Modules} {a b : M ⟶ N}
     (h : ∀ (T : X.Opens) (s : M.val.obj (op T)),
       a.val.app (op T) s = b.val.app (op T) s) :
     a = b :=
-  SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun T =>
-    ModuleCat.hom_ext (LinearMap.ext fun s => h T.unop s))
+  SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun T ↦
+    ModuleCat.hom_ext (LinearMap.ext fun s ↦ h T.unop s))
 
-/-- **`legComposite` on a section**: the first leg, the second leg over the inverse image, and
-the congruence of pushforwards, by `rfl`. -/
-public theorem legComposite_val_app_apply (φ : X ⟶ Z) (ψ : Z ⟶ Y)
+/-- The morphism `legComposite` on sections. -/
+theorem legComposite_val_app_apply (φ : X ⟶ Z) (ψ : Z ⟶ Y)
     (g : X ⟶ Y) (hg : φ ≫ ψ = g) (M : Y.Modules) (P : Z.Modules) (N : X.Modules)
     (s : M ⟶ (Scheme.Modules.pushforward ψ).obj P)
     (t : P ⟶ (Scheme.Modules.pushforward φ).obj N) (T : Y.Opens)
@@ -127,14 +87,14 @@ public theorem legComposite_val_app_apply (φ : X ⟶ Z) (ψ : Z ⟶ Y)
       ((Scheme.Modules.pushforwardCongr hg).hom.app N).val.app (op T)
         (t.val.app (op (ψ ⁻¹ᵁ T)) (s.val.app (op T) a)) := rfl
 
-/-- A section of a morphism is a section on points. -/
+/-- If `p ≫ ι = 𝟙`, then `ι(p(y)) = y` for every point `y`. -/
 private theorem base_apply_of_comp_eq_id {p : X ⟶ Z} {ι : Z ⟶ X} (h : p ≫ ι = 𝟙 X) (y : X) :
     ι.base (p.base y) = y := by
-  simpa using congrArg (fun f : X ⟶ X => f.base y) h
+  simpa using congrArg (fun f : X ⟶ X ↦ f.base y) h
 
 end Generic
 
-/-! ### `twistTranspose` on a section, at a point -/
+/-! ### The adjoint morphism at a point -/
 
 section Graded
 
@@ -152,39 +112,30 @@ variable {R₁ R₂ : Type u} {σ : Type w} {τ : Type w'}
 
 omit [AddSubgroupClass σ R₁] [GradedRing 𝒜] in
 include hpi in
-/-- **A section of the inclusion of the domain of definition makes the graded homomorphism
-everywhere defined.** Every point of `Proj ℬ` lies in `U(ψ)`, being the image under the inclusion
-of its image under the section. -/
-public theorem mem_mapDomain_of_section (y : AlgebraicGeometry.Proj ℬ) :
+/-- If the inclusion of the domain of definition of `Proj ℬ ⇢ Proj 𝒜` has a section, the domain is
+`Proj ℬ`. -/
+theorem mem_mapDomain_of_section (y : AlgebraicGeometry.Proj ℬ) :
     y ∈ mapDomain 𝒜 ℬ ψ := by
   have hy := base_apply_of_comp_eq_id hpi y
   exact hy ▸ (p.base y).2
 
 include hg hpi in
-/-- **The image point, computed through the section.** For a point of `Proj ℬ` read into the
-domain of definition, Tag 01MY's base map is the base map of the transition morphism `g`. The
-membership of the point in `U(ψ)` is a free argument: it is a proposition, so which proof is
-supplied does not matter. -/
-public theorem basePoint_of_section (y : AlgebraicGeometry.Proj ℬ)
+/-- If the inclusion of the domain of definition of `Proj ℬ ⇢ Proj 𝒜` has a section `p`, the image
+of a point is its image under the composite `g` of `p` with the morphism to `Proj 𝒜`. -/
+theorem basePoint_of_section (y : AlgebraicGeometry.Proj ℬ)
     (hm : y ∈ mapDomain 𝒜 ℬ ψ) :
     basePoint 𝒜 ℬ ψ ⟨y, hm⟩ = g.base y := by
   have hy := base_apply_of_comp_eq_id hpi y
   have h1 : (⟨y, hm⟩ : (mapDomain 𝒜 ℬ ψ).toScheme) = p.base y := Subtype.ext hy.symm
-  rw [h1, basePoint, ← hg]
-  rfl
+  rw [← hg]
+  exact (congrArg (mapHom 𝒜 ℬ ψ).base h1).trans (Scheme.Hom.comp_apply p (mapHom 𝒜 ℬ ψ) y).symm
 
 variable (n : ℤ)
 
 include hg hpi in
-/-- **The transpose of Tag 01NO's comparison, read on a section over an arbitrary open and
-evaluated at a point.** It is Tag 01MY's fibre comparison at the point, applied to the value of
-the section at the image point, and nothing else: the two factors separating them are presheaf
-restriction maps, and restriction in the sheaf associated to a graded module reindexes the family
-of homogeneous fractions.
-
-Both the membership of the point in the domain of definition and the membership of its image in
-the open are free arguments. -/
-public theorem twistTranspose_app_val
+/-- The value of `twistTranspose` of a section `a` at a point `y` is the image of the value of `a`
+at the image of `y` under the homomorphism of the homogeneous fractions. -/
+theorem twistTranspose_app_val
     (T : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 n).val.obj (op T))
     (y : ↥(g ⁻¹ᵁ T)) (hm : (y.1 : AlgebraicGeometry.Proj ℬ) ∈ mapDomain 𝒜 ℬ ψ)
@@ -208,13 +159,13 @@ public theorem twistTranspose_app_val
     exact congrArg _ (twistTrivialisation_val_app_apply p (mapDomain 𝒜 ℬ ψ).ι hpi
       (twistingSheaf ℬ n) (mapHom 𝒜 ℬ ψ ⁻¹ᵁ T) _)
   refine Eq.trans (congrArg (fun z :
-      ((Scheme.Modules.pushforward g).obj (twistingSheaf ℬ n)).val.obj (op T) =>
+      ((Scheme.Modules.pushforward g).obj (twistingSheaf ℬ n)).val.obj (op T) ↦
     Subtype.val z y) hstep) ?_
   rfl
 
 end Graded
 
-/-! ### The composition law for the fibre comparison, with the composite homomorphism free -/
+/-! ### The homomorphisms of homogeneous fractions -/
 
 section Fibre
 
@@ -226,11 +177,9 @@ variable {R₁ R₂ R₃ : Type u} {σ : Type w} {τ : Type w'} {υ : Type w''}
   [SetLike υ R₃] [AddSubgroupClass υ R₃]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) (𝒞 : ℕ → υ) [GradedRing 𝒜] [GradedRing ℬ] [GradedRing 𝒞]
 
-/-- **The composition law for the fibre comparison on a section, with the composite homomorphism
-supplied as a variable.** `…ProjTwistCompTwistMap.fibreMap_comp_apply` states it for the literal
-composite `χ.comp φ`; at the restriction maps of a quasi-coherent graded algebra the composite
-arises as `A.res` of the transitive containment, which is only propositionally that composite. -/
-public theorem fibreMap_comp_apply_of (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ 𝒞) (ξ : 𝒜 →+*ᵍ 𝒞)
+/-- For `ξ = χ ∘ φ`, the homomorphism of homogeneous fractions for `ξ` is the composite of those for
+`φ` and `χ`. -/
+theorem fibreMap_comp_apply_of (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ 𝒞) (ξ : 𝒜 →+*ᵍ 𝒞)
     (hξ : ξ = χ.comp φ) (n : ℤ) (x x' : ProjectiveSpectrum 𝒜) (y : ProjectiveSpectrum ℬ)
     (z : ProjectiveSpectrum 𝒞) (hxx' : x = x')
     (hxy : x.asHomogeneousIdeal = HomogeneousIdeal.comap φ y.asHomogeneousIdeal)
@@ -247,7 +196,7 @@ public theorem fibreMap_comp_apply_of (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*�
 
 end Fibre
 
-/-! ### The transposed cocycle, at the level of variables -/
+/-! ### The cocycle condition for homomorphisms of graded rings -/
 
 section GradedCocycle
 
@@ -272,17 +221,21 @@ variable {R₁ R₂ R₃ : Type u} {σ : Type w} {τ : Type w'} {υ : Type w''}
   (hpiξ : pξ ≫ (mapDomain 𝒜 𝒞 ξ).ι = 𝟙 (AlgebraicGeometry.Proj 𝒞))
   (hcomp : gχ ≫ gφ = gξ) (n : ℤ)
 
-include hξ hgφ hgχ hgξ hpiφ hpiχ hpiξ hcomp in
-/-- **The transposed form of Tag 01MZ's third assertion, at the level of variables.** For a
-composable pair of homomorphisms of nonnegatively graded rings, each of whose domains of
-definition admits a section of its inclusion, the transposes of Tag 01NO's comparisons compose.
+include hgφ hgχ hgξ hpiφ hpiχ hpiξ hcomp in
+/-- The image in `Proj 𝒜` of a point of `Proj 𝒞` is the image of its image in `Proj ℬ`. -/
+private theorem basePoint_eq_basePoint_basePoint (y : AlgebraicGeometry.Proj 𝒞)
+    (hmχ : y ∈ mapDomain ℬ 𝒞 χ) (hmξ : y ∈ mapDomain 𝒜 𝒞 ξ)
+    (hmφ : basePoint ℬ 𝒞 χ ⟨y, hmχ⟩ ∈ mapDomain 𝒜 ℬ φ) :
+    basePoint 𝒜 𝒞 ξ ⟨y, hmξ⟩ = basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y, hmχ⟩, hmφ⟩ := by
+  refine (basePoint_of_section 𝒜 𝒞 ξ pξ gξ hgξ hpiξ y hmξ).trans ?_
+  refine Eq.trans ?_ (basePoint_of_section 𝒜 ℬ φ pφ gφ hgφ hpiφ _ hmφ).symm
+  rw [basePoint_of_section ℬ 𝒞 χ pχ gχ hgχ hpiχ, ← hcomp]
+  exact Scheme.Hom.comp_apply gχ gφ y
 
-The proof is a pointwise computation. By `twistTranspose_app_val` each of the three transposes
-is, on a section at a point, one application of Tag 01MY's fibre comparison; the three points are
-matched by `basePoint_of_section` together with the transitivity `hcomp` read on
-`AlgebraicGeometry.Scheme.Hom.base`, and the equation that remains is the composition law for the
-fibre comparison, `fibreMap_comp_apply_of`. -/
-public theorem twistTranspose_comp :
+include hξ hgφ hgχ hgξ hpiφ hpiχ hpiξ hcomp in
+/-- For homomorphisms of graded rings with `ξ = χ ∘ φ` which define morphisms on all of `Proj`, the
+adjoints of the isomorphisms of the twists satisfy the cocycle condition. -/
+theorem twistTranspose_comp :
     legComposite gχ gφ gξ hcomp (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistingSheaf 𝒞 n)
         (twistTranspose pφ (mapHom 𝒜 ℬ φ) (mapDomain 𝒜 ℬ φ).ι gφ hgφ hpiφ
           (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ φ n))
@@ -290,88 +243,55 @@ public theorem twistTranspose_comp :
           (twistingSheaf ℬ n) (twistingSheaf 𝒞 n) (twistMap ℬ 𝒞 χ n)) =
       twistTranspose pξ (mapHom 𝒜 𝒞 ξ) (mapDomain 𝒜 𝒞 ξ).ι gξ hgξ hpiξ
         (twistingSheaf 𝒜 n) (twistingSheaf 𝒞 n) (twistMap 𝒜 𝒞 ξ n) := by
-  refine hom_ext_val_app fun T a => ?_
-  refine Subtype.ext (funext fun y => ?_)
-  -- The point of `Proj 𝒞`, read into each of the three domains of definition.
+  refine hom_ext_val_app fun T a ↦ ?_
+  refine Subtype.ext (funext fun y ↦ ?_)
   have hmχ := mem_mapDomain_of_section ℬ 𝒞 χ pχ hpiχ y.1
   have hmξ := mem_mapDomain_of_section 𝒜 𝒞 ξ pξ hpiξ y.1
-  have hbχ : basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩ = gχ.base y.1 :=
-    basePoint_of_section ℬ 𝒞 χ pχ gχ hgχ hpiχ y.1 hmχ
-  have hbξ : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ = gξ.base y.1 :=
-    basePoint_of_section 𝒜 𝒞 ξ pξ gξ hgξ hpiξ y.1 hmξ
   have hmφ := mem_mapDomain_of_section 𝒜 ℬ φ pφ hpiφ (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩)
-  have hbφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ =
-      gφ.base (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) :=
-    basePoint_of_section 𝒜 ℬ φ pφ gφ hgφ hpiφ _ hmφ
-  -- The two readings of the image point in `Proj 𝒜` agree: this is `hcomp` on base maps.
-  have hbase : ∀ z : AlgebraicGeometry.Proj 𝒞, gξ.base z = gφ.base (gχ.base z) := fun z => by
-    have h := congrArg (fun f : AlgebraicGeometry.Proj 𝒞 ⟶ AlgebraicGeometry.Proj 𝒜 =>
-      f.base z) hcomp
-    simpa using h.symm
-  have hpt : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ =
-      basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ :=
-    (hbξ.trans ((hbase y.1).trans
-      (congrArg (fun z : AlgebraicGeometry.Proj ℬ => gφ.base z) hbχ.symm))).trans hbφ.symm
-  -- The memberships in the opens.
-  have hbpξ : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ ∈ T := hbξ ▸ y.2
+  have hpt := basePoint_eq_basePoint_basePoint 𝒜 ℬ 𝒞 φ χ ξ pφ pχ pξ gφ gχ gξ hgφ hgχ hgξ hpiφ hpiχ
+    hpiξ hcomp y.1 hmχ hmξ hmφ
+  -- the memberships in the opens
+  have hbpξ : basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩ ∈ T :=
+    basePoint_of_section 𝒜 𝒞 ξ pξ gξ hgξ hpiξ y.1 hmξ ▸ y.2
   have hbpφ : basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩ ∈ T := hpt ▸ hbpξ
   have hbpχ : basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩ ∈ gφ ⁻¹ᵁ T := by
-    have h : gφ.base (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) ∈ T := hbφ ▸ hbpφ
-    exact h
-  have hopen : (gξ ⁻¹ᵁ T : (AlgebraicGeometry.Proj 𝒞).Opens) = gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := by
-    rw [← hcomp]; rfl
-  have hyin : (y.1 : AlgebraicGeometry.Proj 𝒞) ∈ gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := hopen ▸ y.2
-  -- The three transposes on the section, at the point.
-  have hL := legComposite_val_app_apply gχ gφ gξ hcomp (twistingSheaf 𝒜 n)
-    (twistingSheaf ℬ n) (twistingSheaf 𝒞 n)
-    (twistTranspose pφ (mapHom 𝒜 ℬ φ) (mapDomain 𝒜 ℬ φ).ι gφ hgφ hpiφ
-      (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ φ n))
-    (twistTranspose pχ (mapHom ℬ 𝒞 χ) (mapDomain ℬ 𝒞 χ).ι gχ hgχ hpiχ
-      (twistingSheaf ℬ n) (twistingSheaf 𝒞 n) (twistMap ℬ 𝒞 χ n)) T a
-  have hχval := twistTranspose_app_val ℬ 𝒞 χ pχ gχ hgχ hpiχ n (gφ ⁻¹ᵁ T)
-    ((twistTranspose pφ (mapHom 𝒜 ℬ φ) (mapDomain 𝒜 ℬ φ).ι gφ hgφ hpiφ
-      (twistingSheaf 𝒜 n) (twistingSheaf ℬ n) (twistMap 𝒜 ℬ φ n)).val.app (op T) a)
-    ⟨y.1, hyin⟩ hmχ hbpχ
-  have hφval := twistTranspose_app_val 𝒜 ℬ φ pφ gφ hgφ hpiφ n T a
-    ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hbpχ⟩ hmφ hbpφ
-  have hξval := twistTranspose_app_val 𝒜 𝒞 ξ pξ gξ hgξ hpiξ n T a y hmξ hbpξ
+    rwa [basePoint_of_section 𝒜 ℬ φ pφ gφ hgφ hpiφ _ hmφ] at hbpφ
+  have hyin : (y.1 : AlgebraicGeometry.Proj 𝒞) ∈ gχ ⁻¹ᵁ (gφ ⁻¹ᵁ T) := by
+    rw [← Scheme.Hom.comp_preimage, hcomp]
+    exact y.2
   refine Eq.trans (congrArg (fun z :
-      ((Scheme.Modules.pushforward gξ).obj (twistingSheaf 𝒞 n)).val.obj (op T) =>
-    Subtype.val z y) hL) ?_
-  refine Eq.trans hχval ?_
-  refine Eq.trans (congrArg (fun c => twistFibreMap ℬ 𝒞 χ ⟨y.1, hmχ⟩ c) hφval) ?_
-  refine Eq.trans ?_ hξval.symm
-  refine (fibreMap_comp_apply_of 𝒜 ℬ 𝒞 φ χ ξ hξ n
-    (basePoint 𝒜 𝒞 ξ ⟨y.1, hmξ⟩)
-    (basePoint 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩)
-    (basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩) y.1 hpt ?_
-    (basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩)
+      ((Scheme.Modules.pushforward gξ).obj (twistingSheaf 𝒞 n)).val.obj (op T) ↦ Subtype.val z y)
+    (legComposite_val_app_apply gχ gφ gξ hcomp _ _ _ _ _ T a)) ?_
+  refine Eq.trans (twistTranspose_app_val ℬ 𝒞 χ pχ gχ hgχ hpiχ n (gφ ⁻¹ᵁ T) _ ⟨y.1, hyin⟩ hmχ
+    hbpχ) ?_
+  refine Eq.trans (congrArg (twistFibreMap ℬ 𝒞 χ ⟨y.1, hmχ⟩) (twistTranspose_app_val 𝒜 ℬ φ pφ gφ
+    hgφ hpiφ n T a ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hbpχ⟩ hmφ hbpφ)) ?_
+  refine Eq.trans ?_ (twistTranspose_app_val 𝒜 𝒞 ξ pξ gξ hgξ hpiξ n T a y hmξ hbpξ).symm
+  have hφ := basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩
+  exact (fibreMap_comp_apply_of 𝒜 ℬ 𝒞 φ χ ξ hξ n _ _ _ y.1 hpt (hpt ▸ hφ) hφ
     (basePoint_asHomogeneousIdeal ℬ 𝒞 χ ⟨y.1, hmχ⟩)
     (basePoint_asHomogeneousIdeal 𝒜 𝒞 ξ ⟨y.1, hmξ⟩) a hbpξ hbpφ).symm
-  exact hpt ▸ basePoint_asHomogeneousIdeal 𝒜 ℬ φ ⟨basePoint ℬ 𝒞 χ ⟨y.1, hmχ⟩, hmφ⟩
 
 end GradedCocycle
 
-/-! ### Restriction in a quasi-coherent graded algebra is functorial -/
+/-! ### The restriction maps -/
 
 section Res
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
-/-- **Restriction of the graded rings of sections is functorial as a homomorphism of graded
-rings.** `…SheafGradedAlgebra.resRingHom_comp` is the same statement for the underlying ring
-homomorphism, and the graded homomorphism carries no further data. The containment of the outer
-pair is a free argument. -/
-public theorem res_eq_comp {W W' U : S.Opens} (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) :
+/-- For opens `W ⊆ W' ⊆ U`, the restriction `A(U) ⟶ A(W)` is the composite of the restrictions
+through `A(W')`. -/
+theorem res_eq_comp {W W' U : S.Opens} (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) :
     A.res hWU = (A.res hWW').comp (A.res hW'U) := by
-  refine GradedRingHom.ext fun x => ?_
+  refine GradedRingHom.ext fun x ↦ ?_
   have h : A.resRingHom hWU = (A.resRingHom hWW').comp (A.resRingHom hW'U) :=
     A.resRingHom_comp hWW' hW'U
-  exact congrArg (fun f : A.sectionRing U →+* A.sectionRing W => f x) h
+  exact congrArg (fun f : A.sectionRing U →+* A.sectionRing W ↦ f x) h
 
 end Res
 
-/-! ### The instance: the restriction maps of a quasi-coherent graded algebra -/
+/-! ### The relative `Proj` -/
 
 section Instance
 
@@ -379,19 +299,12 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (n : ℤ) (W W' U : S.Opens
   (hWW' : W ≤ W') (hW'U : W' ≤ U) (hWU : W ≤ U) (hW : IsAffineOpen W) (hW' : IsAffineOpen W')
   (hU : IsAffineOpen U)
 
-/-- **The transposed form of Tag 01MZ's third assertion for the restriction maps of a
-quasi-coherent graded algebra.** This is verbatim the hypothesis `htr` of
-`isCocycle_of_transpose`, and it is `twistTranspose_comp` at the three restriction maps of a chain
-`W ⊆ W' ⊆ U` of affine opens: their transition morphisms are
-`DCAG.AlgebraicGeometry.RelativeProj.projInclusionMap`, each factors through the identification
-of the open domain with the whole projective spectrum
-(`DCAG.AlgebraicGeometry.RelativeProj.projInclusionMap_eq_comp`), that identification is a
-section of the inclusion (`…projInclusionTopSection_ι`), and the restriction maps compose by
-`res_eq_comp`. -/
-public theorem transposed_cocycle :
+/-- For affine opens `W ⊆ W' ⊆ U`, the adjoints of the isomorphisms of the twists satisfy the
+cocycle condition. -/
+theorem transposed_cocycle :
     legComposite (projInclusionMap A W W' hWW' hW hW')
         (projInclusionMap A W' U hW'U hW' hU) (projInclusionMap A W U hWU hW hU)
-        (ChartTransRelativeProj.projInclusionMap_comp' A W W' U hWW' hW'U hWU hW hW' hU)
+        (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)
         (twistingSheaf (A.grading U) n) (twistingSheaf (A.grading W') n)
         (twistingSheaf (A.grading W) n)
         (twistTranspose (projInclusionTopSection A W' U hW'U hW' hU)
@@ -431,18 +344,14 @@ public theorem transposed_cocycle :
     (projInclusionTopSection_ι A W' U hW'U hW' hU)
     (projInclusionTopSection_ι A W W' hWW' hW hW')
     (projInclusionTopSection_ι A W U hWU hW hU)
-    (ChartTransRelativeProj.projInclusionMap_comp' A W W' U hWW' hW'U hWU hW hW' hU) n
+    (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU) n
 
-/-- **Stacks Tag 01MZ's third assertion for the restriction maps of a quasi-coherent graded
-algebra**: the canonical comparison isomorphisms on the `n`-th twist compose along a chain
-`W ⊆ W' ⊆ U` of affine opens of the base.
-
-This is `isCocycle_of_transpose` with its hypothesis discharged by `transposed_cocycle`, and it is
-the equation `…ChartTransRelativeProj.pushNested_comp_of` asks for. -/
-public theorem isCocycle :
+/-- For affine opens `W ⊆ W' ⊆ U`, the isomorphisms of the twists satisfy the cocycle condition
+[Stacks, Tag 01MZ]. -/
+theorem isCocycle :
     (Scheme.Modules.pullbackCongr
-            (ChartTransRelativeProj.projInclusionMap_comp'
-              A W W' U hWW' hW'U hWU hW hW' hU)).inv.app
+            (RelativeProjTwistGlue.projInclusionMap_comp
+              A W W' U hWW' hW'U hW hW' hU)).inv.app
           (twistingSheaf (A.grading U) n) ≫
         (Scheme.Modules.pullbackComp (projInclusionMap A W W' hWW' hW hW')
             (projInclusionMap A W' U hW'U hW' hU)).inv.app
@@ -454,49 +363,28 @@ public theorem isCocycle :
   isCocycle_of_transpose A n W W' U hWW' hW'U hWU hW hW' hU
     (transposed_cocycle A n W W' U hWW' hW'U hWU hW hW' hU)
 
-/-- **The composition law for the pushed-forward comparison on the relative projective
-spectrum**, which is what `…ChartTransRelativeProj.isNestedCocycle_of_pushNested_comp` consumes.
-It is `…ChartTransRelativeProj.pushNested_comp_of` with its cocycle hypothesis discharged by
-`isCocycle`. -/
-public theorem pushNested_comp :
+/-- For affine opens `W ⊆ W' ⊆ U`, the morphisms between the direct images of the twists on the
+relative `Proj` satisfy the cocycle condition. -/
+theorem pushNested_comp :
     ChartTransRelativeProj.pushNested A W' U hW'U hW' hU n ≫
         ChartTransRelativeProj.pushNested A W W' hWW' hW hW' n =
       ChartTransRelativeProj.pushNested A W U hWU hW hU n :=
   ChartTransRelativeProj.pushNested_comp_of A n W W' U hWW' hW'U hWU hW hW' hU
     (isCocycle A n W W' U hWW' hW'U hWU hW hW' hU)
 
+/-- For affine opens `W ⊆ W' ⊆ U` of the base, the isomorphism of the twists on `Proj A(U)` and
+`Proj A(W)` is the composite of those for `W' ⊆ U` and `W ⊆ W'`, on sections over every open which
+lies over `W`. -/
+theorem isComposite_cmpNested (V : (relativeProj A).scheme.Opens)
+    (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ W) (hV' : V ≤ (relativeProj A).toBase ⁻¹ᵁ W') :
+    ChartTransRelativeProj.IsComposite
+      (ChartTransRelativeProj.cmpNested A W' U hW'U hW' hU n)
+      (ChartTransRelativeProj.cmpNested A W W' hWW' hW hW' n)
+      (ChartTransRelativeProj.cmpNested A W U hWU hW hU n) V hV hV' :=
+  ChartTransRelativeProj.isComposite_cmpNested_of_pushNested_comp A n W W' U hWW' hW'U hWU hW hW' hU
+    (pushNested_comp A n W W' U hWW' hW'U hWU hW hW' hU) V hV hV'
+
 end Instance
-
-/-! ### The nested cocycle -/
-
-section Nested
-
-variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (n : ℤ)
-
-/-- **The nested cocycle of Tag 01NR, in every integer degree.** Previously this was available
-only in degree one, and only on an additional rigidity hypothesis
-(`…ChartCocycleRigidity.isNestedCocycle_one`); it is here unconditional and in every degree.
-
-The reduction is applied to a `fun` built from `pushNested_comp` at this call site, as
-`library/SchemeTheory/ConstructionsOfSchemes/ChartTransNonNested/TwistCocycle.lean` instructs: a
-declaration
-whose hypothesis is the quantified predicate is recorded there as exceeding the elaborator's
-budget at `whnf`.
-
-No `stacks` attribute is attached here. `IsNestedCocycle` is a cocycle for
-`…ChartTransRelativeProj.cmpNested` over a chain of affine opens of the base, read on sections,
-and `library/SchemeTheory/ConstructionsOfSchemes/ProjTwistCompFunctoriality/Basic.lean` records that
-this is
-**not** Tag 01MZ's third assertion, which is a composition law for
-`…ProjTwistCompare.twistMap` over composable graded ring maps. That assertion is
-`DCAG.AlgebraicGeometry.ProjTwistCompTwistMap.twistMap_comp`, which carries its tag; this is
-its consequence on the relative projective spectrum, and the input of Tag 01NR. -/
-public theorem isNestedCocycle : ChartTransRelativeProj.IsNestedCocycle A n :=
-  ChartTransRelativeProj.isNestedCocycle_of_pushNested_comp A n
-    fun W W' U hWW' hW'U hWU hW hW' hU =>
-      pushNested_comp A n W W' U hWW' hW'U hWU hW hW' hU
-
-end Nested
 
 end DCAG.AlgebraicGeometry.ProjTwistCocycle
 

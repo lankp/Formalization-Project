@@ -2,26 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleDerivedSheafHomTransport.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library.
 -/
 module
 
+public import Preliminaries.MoreOnAlgebra.Concatenation.QuasiRegularAppend
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleDerivedSheafHom
 public import Preliminaries.Categories.Adjunction.LeftTensorHomDiagonalTransport
 
 /-!
-# Stacks 08J8 on an algebraic space, through the model
+# The tensor–Hom adjunction on an algebraic space and on its small model
 
-The adjunction `- ⊗^L M ⊣ R𝓗om(M, -)` on `D(𝒪_X)` of an algebraic space `X` is that of the
-equi-universe model `AlgebraicGeometry.Space.smallEtaleModelRingedSite`, transported along the
-derived equivalence `E` and its comparison `smallEtaleModelDerivedTensorIso` with `⊗^L`. This file
-records that description as equations usable at other spellings of `D(𝒪_X)`.
+The adjunction of `- ⊗^L M` and `RHom(M, -)` on an algebraic space is that of the small model of its
+small étale site, transported along the equivalence of derived categories.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction_eq`: the adjunction is the
-  composite of the model adjunction with the derived equivalence.
-* `AlgebraicGeometry.Space.smallEtaleDerivedTensorRightIso_hom_app`.
+* `AlgebraicGeometry.Space.smallEtaleDerivedTensorSheafHomAdjunction_eq`: the description of the
+  adjunction.
+* `AlgebraicGeometry.Space.smallEtaleDerivedTensorRightIso_hom_app`: the description of the
+  isomorphism of the tensor products.
 
 ## References
 
@@ -41,8 +41,8 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- `smallEtaleDerivedTensorSheafHomAdjunction` is the adjunction of the model, composed with the
-derived equivalence on both sides and re-seated along `smallEtaleDerivedTensorRightIso`. -/
+/-- The tensor–Hom adjunction on an algebraic space is that of the model, composed with the
+equivalence of derived categories. -/
 theorem smallEtaleDerivedTensorSheafHomAdjunction_eq (X : AlgebraicSpaces B S hS)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     smallEtaleDerivedTensorSheafHomAdjunction B S hS X M =
@@ -54,8 +54,8 @@ theorem smallEtaleDerivedTensorSheafHomAdjunction_eq (X : AlgebraicSpaces B S hS
   unfold smallEtaleDerivedTensorSheafHomAdjunction
   congr 1
 
-/-- The components of `smallEtaleDerivedTensorRightIso`: the unit of the derived equivalence
-followed by its inverse applied to the comparison of Stacks 07A4 with the model. -/
+/-- The isomorphism `smallEtaleDerivedTensorRightIso` is the unit of the equivalence of derived
+categories followed by the inverse equivalence applied to the isomorphism of the tensor products. -/
 theorem smallEtaleDerivedTensorRightIso_hom_app (X : AlgebraicSpaces B S hS)
     (M A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :
     (smallEtaleDerivedTensorRightIso B S hS X M).hom.app A =
@@ -63,8 +63,7 @@ theorem smallEtaleDerivedTensorRightIso_hom_app (X : AlgebraicSpaces B S hS)
           (((smallEtaleDerivedTensor B S hS X).obj A).obj M) ≫
         (smallEtaleModelDerivedEquivalence B S hS X).inverse.map
           ((smallEtaleModelDerivedTensorIso B S hS X).hom.app (A, M)) := by
-  simp [smallEtaleDerivedTensorRightIso]
-  rfl
+  simp [smallEtaleDerivedTensorRightIso, Functor.flipObjIsoOfUncurryIso]
 
 end AlgebraicGeometry.Space
 

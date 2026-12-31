@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
 public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 public import TriangulatedCategories.TwoCategory.Transadjunction
+import TriangulatedCategories.Basic
 
 /-!
 # The 2-category `Trans` of categories with translation
@@ -104,26 +105,26 @@ variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
 /-- The identity transformation of a functor `F` is transnatural for every translation isomorphism
 of `F`. -/
 lemma IsTransnatural.id {F : C ⥤ C'} (ξ : T ⋙ F ≅ F ⋙ T') : IsTransnatural ξ ξ (𝟙 F) := by
-  intro c; simp
+  exact isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The vertical composite of two transnatural transformations is transnatural. -/
 lemma IsTransnatural.comp {F G H : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'} {ζ : T ⋙ G ≅ G ⋙ T'}
     {θ : T ⋙ H ≅ H ⋙ T'} {α : F ⟶ G} {β : G ⟶ H} (hα : IsTransnatural ξ ζ α)
     (hβ : IsTransnatural ζ θ β) : IsTransnatural ξ θ (α ≫ β) := by
-  intro c
+  refine isTransnatural_iff.2 fun c ↦ ?_
   simp only [NatTrans.comp_app, assoc, T'.map_comp]
-  rw [hβ c, reassoc_of% (hα c)]
+  rw [isTransnatural_iff.1 hβ c, reassoc_of% (isTransnatural_iff.1 hα c)]
 
 /-- The whiskering of a transnatural transformation with a 1-morphism `(F, ξ)` on the left is
 transnatural. -/
 lemma IsTransnatural.whiskerLeft {F : C ⥤ C'} (ξ : T ⋙ F ≅ F ⋙ T') {G H : C' ⥤ C''}
     {ζ : T' ⋙ G ≅ G ⋙ T''} {θ : T' ⋙ H ≅ H ⋙ T''} {β : G ⟶ H} (hβ : IsTransnatural ζ θ β) :
     IsTransnatural (compIso ξ ζ) (compIso ξ θ) (Functor.whiskerLeft F β) := by
-  intro c
+  refine isTransnatural_iff.2 fun c ↦ ?_
   simp only [Functor.whiskerLeft_app, compIso_hom_app]
   rw [← β.naturality_assoc]
   dsimp only [Functor.comp_obj]
-  rw [hβ (F.obj c)]
+  rw [isTransnatural_iff.1 hβ (F.obj c)]
   simp
 
 /-- The whiskering of a transnatural transformation with a 1-morphism `(H, θ)` on the right is
@@ -132,11 +133,11 @@ lemma IsTransnatural.whiskerRight {F G : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'}
     {ζ : T ⋙ G ≅ G ⋙ T'} {α : F ⟶ G} (hα : IsTransnatural ξ ζ α) {H : C' ⥤ C''}
     (θ : T' ⋙ H ≅ H ⋙ T'') :
     IsTransnatural (compIso ξ θ) (compIso ζ θ) (Functor.whiskerRight α H) := by
-  intro c
+  refine isTransnatural_iff.2 fun c ↦ ?_
   have hn := θ.hom.naturality (α.app c)
   dsimp at hn
   simp only [Functor.whiskerRight_app, compIso_hom_app, assoc]
-  rw [← H.map_comp_assoc, hα c, H.map_comp, assoc, hn]
+  rw [← H.map_comp_assoc, isTransnatural_iff.1 hα c, H.map_comp, assoc, hn]
 
 /-- The horizontal composite (computed in `Cat`) of two transnatural transformations is
 transnatural: by pasting the two transnaturality squares and the interchange law; used for
@@ -175,18 +176,18 @@ transnatural isomorphism `e` is the inverse of `e`. -/
 transnatural. -/
 lemma associator_transnat {W X Y Z : TransCat.{v, u}} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) :
     IsTransnatural ((f ≫ g) ≫ h).ξ (f ≫ (g ≫ h)).ξ
-      (Functor.associator f.F g.F h.F).hom := by
-  intro c; simp
+      (Functor.associator f.F g.F h.F).hom :=
+  isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The left unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
 lemma leftUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
-    IsTransnatural (𝟙 X ≫ f).ξ f.ξ (Functor.leftUnitor f.F).hom := by
-  intro c; simp
+    IsTransnatural (𝟙 X ≫ f).ξ f.ξ (Functor.leftUnitor f.F).hom :=
+  isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The right unitor of the underlying functor of a 1-morphism of `Trans` is transnatural. -/
 lemma rightUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
-    IsTransnatural (f ≫ 𝟙 Y).ξ f.ξ (Functor.rightUnitor f.F).hom := by
-  intro c; simp
+    IsTransnatural (f ≫ 𝟙 Y).ξ f.ξ (Functor.rightUnitor f.F).hom :=
+  isTransnatural_iff.2 fun c ↦ by simp
 
 /-- The left whiskering in `Trans` is the left whiskering of the underlying natural
 transformations. -/
@@ -342,12 +343,12 @@ theorem TwoCellData.eq_ofBicategory (D : TwoCellData F) (hD : D.IsOverCat) :
   · funext X Y f g h α β; exact Hom₂.ext (h2 α β)
   · funext X Y Z f g h β; exact Hom₂.ext (h3 f β)
   · funext X Y Z f g α h; exact Hom₂.ext (h4 α h)
-  · funext W X Y Z f g h; exact Hom₂.ext (h5 f g h).1
-  · funext W X Y Z f g h; exact Hom₂.ext (h5 f g h).2
-  · funext X Y f; exact Hom₂.ext (h6 f).1
-  · funext X Y f; exact Hom₂.ext (h6 f).2.1
-  · funext X Y f; exact Hom₂.ext (h6 f).2.2.1
-  · funext X Y f; exact Hom₂.ext (h6 f).2.2.2
+  · funext W X Y Z f g h; exact Hom₂.ext ((h5 f g h).1.trans (associator_hom_τ f g h).symm)
+  · funext W X Y Z f g h; exact Hom₂.ext ((h5 f g h).2.trans (associator_inv_τ f g h).symm)
+  · funext X Y f; exact Hom₂.ext ((h6 f).1.trans (leftUnitor_hom_τ f).symm)
+  · funext X Y f; exact Hom₂.ext ((h6 f).2.1.trans (leftUnitor_inv_τ f).symm)
+  · funext X Y f; exact Hom₂.ext ((h6 f).2.2.1.trans (rightUnitor_hom_τ f).symm)
+  · funext X Y f; exact Hom₂.ext ((h6 f).2.2.2.trans (rightUnitor_inv_τ f).symm)
 
 variable (F) in
 /-- The 2-cell data of `Trans.instBicategory` satisfies the axioms of a bicategory. -/
@@ -438,10 +439,11 @@ being an adjunction in the bicategory `Trans`. -/
 theorem isTransAdjunction_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
     IsTransAdjunction adj f.ξ g.ξ ↔ IsAdjunctionInTrans f g adj := by
   constructor
-  · rintro ⟨hu, hc⟩
+  · intro h
+    obtain ⟨hu, hc⟩ := isTransAdjunction_iff_and.1 h
     let A : Bicategory.Adjunction f g :=
-      { unit := ⟨adj.unit, hu⟩
-        counit := ⟨adj.counit, hc⟩
+      { unit := ⟨adj.unit, unitTransnatural_iff.1 hu⟩
+        counit := ⟨adj.counit, counitTransnatural_iff.1 hc⟩
         left_triangle := by
           ext c
           simp [leftZigzag, bicategoricalComp]
@@ -450,7 +452,8 @@ theorem isTransAdjunction_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
           simp [rightZigzag, bicategoricalComp] }
     exact ⟨A, rfl, rfl⟩
   · rintro ⟨A, hu, hc⟩
-    refine ⟨?_, ?_⟩
+    refine isTransAdjunction_iff_and.2
+      ⟨unitTransnatural_iff.2 ?_, counitTransnatural_iff.2 ?_⟩
     · have := A.unit.transnat
       rw [hu] at this
       exact this
@@ -581,7 +584,8 @@ as being one in `Trans.instBicategory`, of which it is a full sub-2-category. -/
 theorem isAdjunctionInTrans_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.hom.F ⊣ g.hom.F) :
     IsAdjunctionInTrans f g adj ↔ CategoricalPreliminaries.Trans.IsAdjunctionInTrans f.hom g.hom
       adj :=
-  ⟨fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionHom A, hu, hc⟩, fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionMk A, hu, hc⟩⟩
+  isAdjunctionInTrans_iff_exists.trans
+    ⟨fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionHom A, hu, hc⟩, fun ⟨A, hu, hc⟩ ↦ ⟨adjunctionMk A, hu, hc⟩⟩
 
 section B4
 
@@ -658,8 +662,9 @@ theorem isLeftAdjoint_iff (f : X ⟶ Y) :
     f.hom.F.IsLeftAdjoint ↔ Bicategory.IsLeftAdjoint f := by
   constructor
   · intro _
-    obtain ⟨ζ, ⟨A, -, -⟩, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
+    obtain ⟨ζ, hζ, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
       (T' := Y.toTransCat.T) (Adjunction.ofIsLeftAdjoint f.hom.F) f.hom.ξ
+    obtain ⟨A, -, -⟩ := isAdjunctionInTrans_iff_exists.1 hζ
     exact .mk A
   · intro _
     exact (Transadjunction.toCat (Bicategory.Adjunction.ofIsLeftAdjoint f)).isLeftAdjoint
@@ -677,8 +682,9 @@ theorem isRightAdjoint_iff (g : Y ⟶ X) :
   · intro _
     obtain ⟨ξ, hξ, -⟩ := existsUnique_isTransAdjunction_left (T := X.toTransCat.T)
       (T' := Y.toTransCat.T) (Adjunction.ofIsRightAdjoint g.hom.F) g.hom.ξ
-    obtain ⟨A, -, -⟩ := (isAdjunctionInTrans_iff (homOf _ ξ) g _).2
-      ((isTransAdjunction_iff (Trans.Hom.of _ ξ) g.hom _).1 hξ)
+    obtain ⟨A, -, -⟩ := isAdjunctionInTrans_iff_exists.1
+      ((isAdjunctionInTrans_iff (homOf _ ξ) g _).2
+        ((isTransAdjunction_iff (Trans.Hom.of _ ξ) g.hom _).1 hξ))
     exact .mk A
   · intro _
     exact (Transadjunction.toCat (Bicategory.Adjunction.ofIsRightAdjoint g)).isRightAdjoint
@@ -696,8 +702,9 @@ theorem isEquivalence_iff_exists_transequivalence (f : X ⟶ Y) :
   constructor
   · intro _
     let E := f.hom.F.asEquivalence
-    obtain ⟨ζ, ⟨A, hu, hc⟩, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
+    obtain ⟨ζ, hζ, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
       (T' := Y.toTransCat.T) E.toAdjunction f.hom.ξ
+    obtain ⟨A, hu, hc⟩ := isAdjunctionInTrans_iff_exists.1 hζ
     have hu' : IsTransnatural (𝟙 X : X ⟶ X).hom.ξ (f ≫ homOf E.inverse ζ).hom.ξ
         E.unitIso.hom :=
       (congrArg (IsTransnatural _ _) hu).mp A.unit.hom.transnat
@@ -705,9 +712,9 @@ theorem isEquivalence_iff_exists_transequivalence (f : X ⟶ Y) :
         E.counitIso.hom :=
       (congrArg (IsTransnatural _ _) hc).mp A.counit.hom.transnat
     have e₁ : (InducedBicategory.isoMk (isoMk E.unitIso hu')).hom = A.unit :=
-      InducedBicategory.hom₂_ext (Hom₂.ext hu.symm)
+      InducedBicategory.hom₂_ext (Hom₂.ext ((isoMk_hom_τ _ hu').trans hu.symm))
     have e₂ : (InducedBicategory.isoMk (isoMk E.counitIso hc')).hom = A.counit :=
-      InducedBicategory.hom₂_ext (Hom₂.ext hc.symm)
+      InducedBicategory.hom₂_ext (Hom₂.ext ((isoMk_hom_τ _ hc').trans hc.symm))
     exact ⟨{ hom := f
              inv := homOf E.inverse ζ
              unit := InducedBicategory.isoMk (isoMk E.unitIso hu')

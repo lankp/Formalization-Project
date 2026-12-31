@@ -2,34 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/CoherentPushforwardCriteria/ClosureSubscheme.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.CommutativeAlgebra.EssentialFiniteness.Defs
+public import SchemeTheory.ConstructionsOfSchemes.Nagata
 public import Mathlib.AlgebraicGeometry.Noetherian
 public import Mathlib.RingTheory.Ideal.Quotient.Noetherian
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.EssFiniteType
+public import Preliminaries.CommutativeAlgebra.Nagata.Finiteness
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.Localization
 public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.N1Criterion
-public import Preliminaries.CommutativeAlgebra.Nagata.Japanese.NagataScheme
-public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.Schemes.Properties.ReducedClosedSubscheme
 
 /-!
-# The reduced closure of a point as a scheme
-
-A closed subscheme of a locally Noetherian scheme is again locally Noetherian, and the reduced
-closed subscheme supported on the closure of a single point is integral, with that point as its
-generic point.
+# The closure of a point as a closed subscheme
 
 ## Main results
 
-* `AlgebraicGeometry.Scheme.IdealSheafData.isLocallyNoetherian_subscheme`: a closed subscheme of
-  a locally Noetherian scheme is locally Noetherian.
-* `AlgebraicGeometry.Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure`: the
-  reduced closed subscheme supported on the closure of a point is integral.
-* `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι_genericPoint_vanishingIdeal_closure`: the
-  closed immersion of that subscheme carries its generic point to the point.
+* `AlgebraicGeometry.Scheme.IdealSheafData.isLocallyNoetherian_subscheme`: a closed subscheme of a
+  locally Noetherian scheme is locally Noetherian.
+* `AlgebraicGeometry.Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure`: the reduced
+  closed subscheme with support the closure of a point is integral.
 
 ## References
 
@@ -61,21 +58,14 @@ theorem Scheme.IdealSheafData.isLocallyNoetherian_subscheme {X : Scheme.{u}}
   exact isNoetherianRing_of_ringEquiv (I.subschemeCover.X i)
     (Scheme.ΓSpecIso (I.subschemeCover.X i)).commRingCatIsoToRingEquiv.symm
 
-/-- The reduced closed subscheme supported on the closure of a point is integral. -/
+/-- The reduced closed subscheme with support the closure of a point is integral. -/
 @[sga "6 X 1.1.2" "integrality of Z(x)"]
-theorem Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure
-    {X : Scheme.{u}} (x : X) :
-    IsIntegral (Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({x} : Set X))).subscheme := by
-  have hirr : IrreducibleSpace (Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({x} : Set X))).subscheme :=
-    Scheme.IdealSheafData.irreducibleSpace_subscheme X _ (by
-      rw [Scheme.IdealSheafData.range_subschemeι,
-        Scheme.IdealSheafData.coe_support_vanishingIdeal]
-      exact isIrreducible_singleton.closure)
-  have hred : IsReduced (Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({x} : Set X))).subscheme :=
-    Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal _
+theorem Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure {X : Scheme.{u}} (x : X) :
+    IsIntegral (vanishingIdeal (Closeds.closure ({x} : Set X))).subscheme := by
+  have := irreducibleSpace_subscheme X (vanishingIdeal (Closeds.closure ({x} : Set X))) (by
+    rw [range_subschemeι, coe_support_vanishingIdeal]
+    exact isIrreducible_singleton.closure)
+  have := isReduced_subscheme_vanishingIdeal (Closeds.closure ({x} : Set X))
   exact isIntegral_of_irreducibleSpace_of_isReduced _
 
 /-- The closed immersion of the reduced closed subscheme supported on `closure {x}` carries the

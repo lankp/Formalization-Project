@@ -2,15 +2,15 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/TwistedInverseImage/BaseChangeTrace.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, docstrings, proofs.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.TwistedInverseImage.AffineBaseChange
-public import Preliminaries.Categories.Monoidal.ComparisonMapBaseChange
 
 /-!
-# Trace maps, units and the comparison map under Tor independent base change
+# The trace map and Tor independent base change
 
 For a cartesian square of quasi-compact and quasi-separated schemes
 
@@ -22,19 +22,22 @@ v          v
 Y' --g---> Y
 ```
 
-with `f` and `g` Tor independent, the base change map `β : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` of
-derived direct image and the base change map `α : L(g')^* ∘ a ⟶ a' ∘ Lg^*` of the twisted inverse
-images ([Stacks, Tag 0AA6]) are compatible with the counits (trace maps) and the units of
-`Rf_* ⊣ a` and `Rf'_* ⊣ a'`.
+with `f` and `g` Tor independent, the base change maps `β : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` and
+`α : L(g')^* ∘ a ⟶ a' ∘ Lg^*` ([Stacks, Tag 0AA6]) are compatible with the trace maps
+`Rf_* ∘ a ⟶ id` and `Rf'_* ∘ a' ⟶ id`.
 
 ## Main results
 
-* `DCAG.Duality.map_trace_eq_baseChange_comp_trace_of_torIndependent` — [Stacks, Tag 0B6J].
+* `DCAG.Duality.map_trace_eq_baseChange_comp_trace_of_torIndependent`: [Stacks, Tag 0B6J].
+
+## References
+
+* [Stacks Project, Tag 0A9K](https://stacks.math.columbia.edu/tag/0A9K)
+* [Stacks Project, Tag 0AA6](https://stacks.math.columbia.edu/tag/0AA6)
+* [Stacks Project, Tag 0B6J](https://stacks.math.columbia.edu/tag/0B6J)
 -/
 
--- This file uses the locally small derived-category models below, which are not
--- global instances (see `Preliminaries.MoreOnAlgebra.DerivedCategory.LocallySmall`):
--- `D(𝒪_X)` for a scheme.
+-- `D(𝒪_X)` in the locally small model, which is not a global instance.
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 
 @[expose] public noncomputable section
@@ -49,8 +52,8 @@ variable {X' X Y' Y : Scheme.{u}} [CompactSpace X'] [QuasiSeparatedSpace X'] [Co
   [QuasiSeparatedSpace X] [CompactSpace Y'] [QuasiSeparatedSpace Y'] [CompactSpace Y]
   [QuasiSeparatedSpace Y] {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
 
-/-- `ξ` of a Tor independent cartesian square, in the shape of
-`DCAG.CategoryTheory.BaseChange.rightAdjointSquare`, is invertible ([Stacks, Tag 0A9K]). -/
+/-- The transformation `ξ` of a Tor independent cartesian square is invertible ([Stacks, Tag 0A9K]),
+for `ξ` as `DCAG.CategoryTheory.BaseChange.rightAdjointSquare`. -/
 theorem isIso_rightAdjointSquare_of_torIndependent (sq : IsPullback g' f' f g)
     (hTor : TorIndependent f g) :
     IsIso (DCAG.CategoryTheory.BaseChange.rightAdjointSquare
@@ -70,11 +73,10 @@ theorem isIso_rightAdjointSquare_of_torIndependent (sq : IsPullback g' f' f g)
   rw [← twistedInverseImagePushforwardBaseChange_eq_rightAdjointSquare]
   exact isIso_twistedInverseImagePushforwardBaseChange_of_torIndependent sq hTor
 
-/-- **[Stacks, Tag 0B6J] (trace map and base change).** For a cartesian square of
-quasi-compact and quasi-separated schemes with `f` and `g` Tor independent, the maps
-`1 ⋆ Tr_f : Lg^* ∘ Rf_* ∘ a ⟶ Lg^*` and `Tr_{f'} ⋆ 1 : Rf'_* ∘ a' ∘ Lg^* ⟶ Lg^*` agree via the
-base change maps `β : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` and `α : L(g')^* ∘ a ⟶ a' ∘ Lg^*`
-(Equation 48.5.0.1): `Lg^*(Tr_{f,K}) = Tr_{f',Lg^*K} ∘ Rf'_*(α_K) ∘ β_{a(K)}` for every `K`. -/
+/-- **The trace map and base change**, [Stacks, Tag 0B6J].  For a cartesian square of quasi-compact
+and quasi-separated schemes with `f` and `g` Tor independent, and the base change maps
+`β : Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*` and `α : L(g')^* ∘ a ⟶ a' ∘ Lg^*`, one has
+`Lg^*(Tr_{f,K}) = Tr_{f',Lg^*K} ∘ Rf'_*(α_K) ∘ β_{a(K)}` for every `K`. -/
 @[stacks 0B6J]
 theorem map_trace_eq_baseChange_comp_trace_of_torIndependent (sq : IsPullback g' f' f g)
     (hTor : TorIndependent f g) (K : quasiCoherentDerivedCategory Y) :

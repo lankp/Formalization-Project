@@ -2,95 +2,51 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/GlueingComplexes/TwoOpens.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-public import Mathlib.Geometry.RingedSpace.OpenImmersion
-public import Preliminaries.CohomologyOfSheaves.CechAndResolutions.KInjectiveRestriction
 public import Preliminaries.CohomologyOfSheaves.DerivedPullback.Triangulated
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.AdjunctionAlongAComposite
-public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.OpenImmersionPullback
 public import Preliminaries.CohomologyOfSheaves.RelativeMayerVietoris.UnboundedDerivedPushforward
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Injectives.Spaltenstein.RightDerivedFunctor
+public import Preliminaries.ModulesOnSites.GrothendieckAbelianSmall
 
 /-!
-# Glueing objects of the derived category along a cover by two opens
+# Glueing objects of the derived category along two opens
 
-Let `X` be a ringed space covered by two open subspaces `U` and `V` with intersection `W`. An
-object `A` of `D(𝒪_U)`, an object `B` of `D(𝒪_V)` and an isomorphism `c : A|_W ≅ B|_W` are the
-glueing data of [Stacks, Tag 08DG]; they come from an object `F` of `D(𝒪_X)` whose restrictions
-to `U` and to `V` are `A` and `B`, compatibly with `c`, and — once `U` and `V` cover `X` — every
-pair of maps from `A` and from `B` into the two restrictions of an object `E` of `D(𝒪_X)` that
-agrees on `W` through `c` comes from a map `F ⟶ E`.
+Let `X` be a ringed space, `U` and `V` two opens with intersection `W`, `A` an object of `D(𝒪_U)`,
+`B` an object of `D(𝒪_V)` and `c : A|_W ≅ B|_W` an isomorphism. There is an object `F` of `D(𝒪_X)`
+with restrictions `A` and `B`, compatible with `c`. If `U` and `V` cover `X`, then every pair of
+maps from `A` and `B` to the restrictions of an object `E` of `D(𝒪_X)` that agrees on `W` comes from
+a map `F ⟶ E`.
 
-The glued object is the fibre of the difference map
-`Rj_{U*}A ⊕ Rj_{V*}B ⟶ Rj_{W*}(B|_W)` built from the two unit maps and from `c`. Restricting
-that triangle to `U` makes the second component of the difference invertible, so the restricted
-triangle is the biproduct triangle of `A` and the third term, which exhibits `F|_U ≅ A`; the
-same argument on `V` gives `F|_V ≅ B`.
+The object `F` is the fibre of the difference map `Rj_{U*} A ⊕ Rj_{V*} B ⟶ Rj_{W*}(B|_W)`. After
+restriction to `U` the second component of this map is an isomorphism, so `F|_U ≅ A`, and likewise
+`F|_V ≅ B`.
 
 ## Main definitions
 
-* `DCAG.Cohomology.GlueingComplexes.derivedRestrict` — restriction of unbounded derived
-  modules along a morphism of ringed spaces, as derived pullback.
-* `DCAG.Cohomology.GlueingComplexes.overlapIso` — the canonical comparison of the two
-  iterated restrictions to the intersection.
-* `DCAG.Cohomology.GlueingComplexes.Glueing` — an object of `D(𝒪_X)` together with
-  isomorphisms identifying its two restrictions with `A` and `B`, compatibly with `c`.
+* `DCAG.Cohomology.GlueingComplexes.derivedRestrict`: the derived pullback along a morphism of
+  ringed spaces.
+* `DCAG.Cohomology.GlueingComplexes.overlapIso`: the comparison of the two iterated restrictions to
+  the intersection.
+* `DCAG.Cohomology.GlueingComplexes.Glueing`: an object of `D(𝒪_X)` with isomorphisms of its
+  restrictions with `A` and `B` compatible with `c`.
 
 ## Main results
 
-* `DCAG.Cohomology.GlueingComplexes.exists_glueing` — **[Stacks, Tag 08DG]**: glueing data
-  along a cover by two opens comes from an object of `D(𝒪_X)`.
-* `DCAG.Cohomology.GlueingComplexes.exists_hom_of_compatible` — **[Stacks, Tag 08DG]**: for a
-  cover, a pair of maps `A ⟶ E|_U` and `B ⟶ E|_V` agreeing on `W` through `c` comes from a map
-  out of the glued object.
-* `DCAG.Cohomology.GlueingComplexes.isZero_of_restrict_isZero` and
-  `DCAG.Cohomology.GlueingComplexes.isIso_of_restrict_isIso` — restriction to the two members
-  of a cover detects vanishing, and detects invertibility.
-
-## Implementation notes
-
-The two opens and their intersection are presented by a Cartesian square of open immersions of
-ringed spaces rather than by two elements of `Opens X`, so that the restricted structure sheaves
-are never identified by definitional unfolding.
-
-Restriction is derived pullback. Along an open immersion that is the honest restriction: pullback
-of sheaves of modules along an open immersion is exact
-(`DCAG.Cohomology.openImmersionModulePullback_preservesHomology`), so the canonical
-comparison from the derived pullback to the degreewise one is invertible, and the derived
-pullback is simultaneously a *right* derived functor of the degreewise pullback. That second
-reading is what lets the restriction of a derived direct image be computed by
-[Stacks, Tag 08FE].
-
-The glued object is the third vertex of a distinguished triangle, so it is determined only up to
-isomorphism; this is why the source, and the statement below, assert existence. The compatibility
-with `c` is not an extra condition imposed afterwards but a consequence of the triangle: the
-composite of the two components of `F ⟶ Rj_{U*}A ⊕ Rj_{V*}B` with the difference map vanishes,
-and transposing that identity across the two adjunctions is exactly the required equality. That
-transposition is a bijection (`cone_of_overlap_eq` is the converse of `overlap_eq_of_cone`), and
-it is the converse direction that the second half of the tag uses: a compatible pair of maps is
-*precisely* a cone over the difference map, hence factors through its fibre.
-
-The second half of the tag does need the cover, and uses it exactly once: an object of `D(𝒪_X)`
-is the glueing of its own two restrictions, which is the assertion that the canonical map from
-`E` to the fibre of the difference map of that glueing datum — the factorisation of the pair of
-adjunction units, which is inverse on each open to the identification of the first half — is
-invertible. Restriction to the two members of a cover detects invertibility: that is
-`isIso_of_restrict_isIso`, read off the relative Mayer--Vietoris triangle of
-[Stacks, Tag 08HZ] at the identity of `X`, where the four derived direct images of the triangle
-become the identity functor and the three restricted direct images attached to `U`, `V` and
-`U ∩ V`.
+* `DCAG.Cohomology.GlueingComplexes.exists_glueing`: the object `F` exists.
+* `DCAG.Cohomology.GlueingComplexes.exists_hom_of_compatible`: compatible pairs of maps come from a
+  map out of `F`.
+* `DCAG.Cohomology.GlueingComplexes.isZero_of_restrict_isZero`,
+  `DCAG.Cohomology.GlueingComplexes.isIso_of_restrict_isIso`: the restrictions to two opens that
+  cover `X` detect zero objects and isomorphisms.
 
 ## References
 
 * [Stacks Project, Tag 08DG](https://stacks.math.columbia.edu/tag/08DG)
-* [Stacks Project, Tag 08FE](https://stacks.math.columbia.edu/tag/08FE)
-* [Stacks Project, Tag 08HZ](https://stacks.math.columbia.edu/tag/08HZ)
-* [Stacks Project, Tag 079W](https://stacks.math.columbia.edu/tag/079W)
-* [Stacks Project, Tag 0D5S](https://stacks.math.columbia.edu/tag/0D5S)
 -/
 
 @[expose] public noncomputable section
@@ -106,33 +62,34 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
-/-- The unbounded derived category of modules on a ringed space. -/
+/-- The unbounded derived category of modules on a ringed space. It is reducible since it only
+abbreviates `DerivedCategory`. -/
 abbrev DerivedModules (X : RingedSpace.{u, u}) :=
   DerivedCategory (SheafOfModules.{u} (structureSheafRing X))
 
-/-- Restriction of unbounded derived modules along a morphism of ringed spaces, taken as the
-derived pullback. Along an open immersion it is the honest restriction. -/
+/-- The derived pullback along a morphism of ringed spaces, for an open immersion the restriction.
+It is reducible since it only abbreviates `derivedPullback`. -/
 abbrev derivedRestrict {Y X : RingedSpace.{u, u}} (j : Y ⟶ X) :
     DerivedModules X ⥤ DerivedModules Y :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback j
 
-/-- The derived direct image of unbounded derived modules. -/
+/-- The derived direct image. It is reducible since it only abbreviates `derivedPushforward`. -/
 abbrev derivedPush {Y X : RingedSpace.{u, u}} (j : Y ⟶ X) :
     DerivedModules Y ⥤ DerivedModules X :=
   DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward j
 
-/-- Transport of restriction along an equality of morphisms. -/
+/-- The derived pullbacks along equal morphisms are isomorphic. -/
 def restrictEqIso {X W : RingedSpace.{u, u}} {f g : W ⟶ X} (h : f = g) :
     derivedRestrict f ≅ derivedRestrict g :=
-  eqToIso (congrArg (fun k : W ⟶ X => derivedRestrict k) h)
+  eqToIso (congrArg (fun k : W ⟶ X ↦ derivedRestrict k) h)
 
-/-- Transport of derived direct image along an equality of morphisms. -/
+/-- The derived direct images along equal morphisms are isomorphic. -/
 def pushEqIso {X W : RingedSpace.{u, u}} {f g : W ⟶ X} (h : f = g) :
     derivedPush f ≅ derivedPush g :=
-  eqToIso (congrArg (fun k : W ⟶ X => derivedPush k) h)
+  eqToIso (congrArg (fun k : W ⟶ X ↦ derivedPush k) h)
 
-/-- For a commutative square of morphisms of ringed spaces, the canonical comparison between
-the two iterated restrictions to the common source. -/
+/-- The comparison of the two iterated derived pullbacks along a commutative square of ringed
+spaces. -/
 def overlapIso {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) :
     derivedRestrict jU ⋙ derivedRestrict iU ≅ derivedRestrict jV ⋙ derivedRestrict iV :=
@@ -148,22 +105,14 @@ private theorem overlapIso_inv {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV
         (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iU jU).inv := by
   simp [overlapIso, Iso.trans_inv, Iso.symm_inv, Category.assoc]
 
-/-- `DCAG.Cohomology.GlueingComplexes.overlapIso_inv` read at an object, with the three
-components displayed.
-
-The splitting of the components is `CategoryTheory.NatTrans.comp_app`, which holds by
-definition, but it is taken here as a definitional unification against a *stated* type rather
-than by `simp only [NatTrans.comp_app]`: matching that rewrite against a goal in which the
-transport `restrictEqIso` meets the two composition isomorphisms makes the unifier compare the
-derived pullbacks along `iU ≫ jU` and along `iV ≫ jV`, and that does not terminate inside the
-heartbeat budget. -/
+/-- The inverse of `overlapIso` at an object. -/
 private theorem overlapIso_inv_app {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) (F : DerivedModules X) :
     (overlapIso jU jV iU iV h).inv.app F =
       (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iV jV).hom.app F ≫
         (restrictEqIso h).inv.app F ≫
         (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iU jU).inv.app F :=
-  congrArg (fun α => α.app F) (overlapIso_inv jU jV iU iV h)
+  congrArg (fun α ↦ α.app F) (overlapIso_inv jU jV iU iV h)
 
 /-! ### Elementary lemmas on biproducts and isomorphisms -/
 
@@ -180,18 +129,7 @@ private lemma eq_inv_comp_of_hom_comp_eq {C : Type*} [Category C] {A B Z : C} (e
     (f : B ⟶ Z) (g : A ⟶ Z) (hfg : e.hom ≫ f = g) : f = e.inv ≫ g := by
   rw [← hfg, Iso.inv_hom_id_assoc]
 
-/-- **The backward half of `DCAG.Cohomology.GlueingComplexes.overlap_eq_iff_mid`, in a single
-arbitrary category with every object and every morphism a variable.**
-
-`e₁` is the composition isomorphism on the `V` side, `e₂` the transport along the equality of
-the two factorisations, `e₃` the composition isomorphism on the `U` side; `m` and `n` are the
-two restricted composites, which the caller splits by `CategoryTheory.Functor.map_comp`
-through `hm` and `hn`.
-
-It is stated this way, and applied by `exact`, because the rewriting tactics do not survive the
-goal in its own context: the three isomorphisms live over three different spellings of one
-restriction, and matching a rewrite against them makes the unifier compare the derived pullbacks
-along `iU ≫ jU` and along `iV ≫ jV`, which exceeds the heartbeat budget. -/
+/-- The part of `mid_of_overlap_eq` that holds in every category. -/
 private lemma transportBack {C : Type*} [Category C] {w x y p aU aV bU bV : C}
     {e₁ : w ⟶ x} {e₁' : x ⟶ w} {e₂' : x ⟶ y} {e₃' : y ⟶ p}
     {m : p ⟶ bU} {γ : bU ⟶ bV} {n : w ⟶ bV}
@@ -254,8 +192,8 @@ private lemma mapBiprodSnd {C D : Type*} [Category C] [Category D] [HasZeroMorph
 
 /-! ### The glueing datum -/
 
-/-- Two identifications of the restrictions of `F` agree on the intersection, through `c`: the
-transition isomorphism `g|_W ∘ (f|_W)⁻¹` is the canonical comparison `c`. -/
+/-- The isomorphisms `f : F|_U ≅ A` and `g : F|_V ≅ B` are compatible on the intersection: the
+isomorphism `g|_W ∘ (f|_W)⁻¹` is `c`. -/
 def CompatibleOnOverlap {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U)
     (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U} {B : DerivedModules V}
     (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B) (F : DerivedModules X)
@@ -263,8 +201,8 @@ def CompatibleOnOverlap {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V �
   (derivedRestrict iU).map f.hom ≫ c.hom =
     (overlapIso jU jV iU iV h).hom.app F ≫ (derivedRestrict iV).map g.hom
 
-/-- An object of `D(𝒪_X)` identified with prescribed objects on the two members of a cover by
-two opens, compatibly on their intersection. -/
+/-- An object of `D(𝒪_X)` with isomorphisms of its restrictions to two opens with given objects that
+are compatible on the intersection. -/
 structure Glueing {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U)
     (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) (A : DerivedModules U) (B : DerivedModules V)
     (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B) where
@@ -277,11 +215,18 @@ structure Glueing {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X) (
   /-- The two identifications agree on the intersection, through `c`. -/
   compatible : CompatibleOnOverlap jU jV iU iV h c F f g
 
+/-- The compatibility of a glueing on the intersection. -/
+private lemma Glueing.map_hom_comp {X U V W : RingedSpace.{u, u}} {jU : U ⟶ X} {jV : V ⟶ X}
+    {iU : W ⟶ U} {iV : W ⟶ V} {h : iU ≫ jU = iV ≫ jV} {A : DerivedModules U} {B : DerivedModules V}
+    {c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B}
+    (G : Glueing jU jV iU iV h A B c) :
+    (derivedRestrict iU).map G.f.hom ≫ c.hom =
+      (overlapIso jU jV iU iV h).hom.app G.F ≫ (derivedRestrict iV).map G.g.hom :=
+  G.compatible
+
 /-! ### Restricting a derived direct image -/
 
-/-- The canonical map `Rj_* A ⟶ R(i ≫ j)_* (A|_U')` attached to a morphism `i` into the source
-of `j`: the unit of `Li^* ⊣ Ri_*` followed by the composition isomorphism for derived direct
-image. -/
+/-- The map `Rj_* A ⟶ R(i ≫ j)_* (Li^* A)` given by the unit of `Li^* ⊣ Ri_*`. -/
 def pushforwardRestrictionMap {X U W : RingedSpace.{u, u}} (j : U ⟶ X) (i : W ⟶ U)
     (A : DerivedModules U) :
     (derivedPush j).obj A ⟶ (derivedPush (i ≫ j)).obj ((derivedRestrict i).obj A) :=
@@ -290,8 +235,7 @@ def pushforwardRestrictionMap {X U W : RingedSpace.{u, u}} (j : U ⟶ X) (i : W 
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso i j).hom.app
       ((derivedRestrict i).obj A)
 
-/-- The counit identity for a composite of two adjunctions, in the shape in which the two
-composition isomorphisms of derived pullback and derived direct image present it. -/
+/-- The counit of a composite of two adjunctions in terms of the unit and the counit of the two. -/
 private lemma adjunctionComp_counit_unit_bridge {C D E : Type u} [Category C] [Category D]
     [Category E] (P : C ⥤ D) (Q : D ⥤ E) (R : D ⥤ C) (S : E ⥤ D) (H : C ⥤ E) (T : E ⥤ C)
     (p : P ⋙ Q ≅ H) (r : S ⋙ R ≅ T) (adjP : P ⊣ R) (adjQ : Q ⊣ S) (adjH : H ⊣ T)
@@ -301,48 +245,18 @@ private lemma adjunctionComp_counit_unit_bridge {C D E : Type u} [Category C] [C
     p.hom.app (R.obj A) ≫
         H.map (R.map (adjQ.unit.app A) ≫ r.hom.app (Q.obj A)) ≫ adjH.counit.app (Q.obj A) =
       Q.map (adjP.counit.app A) := by
-  have hnatp := p.inv.naturality (R.map (adjQ.unit.app A))
-  have hnatp' : H.map (R.map (adjQ.unit.app A)) ≫ p.inv.app (R.obj (S.obj (Q.obj A))) =
-      p.inv.app (R.obj A) ≫ (P ⋙ Q).map (R.map (adjQ.unit.app A)) := by
-    simpa only [Functor.comp_obj, Functor.id_obj] using hnatp
-  calc
-    _ = p.hom.app (R.obj A) ≫ H.map (R.map (adjQ.unit.app A)) ≫
-          H.map (r.hom.app (Q.obj A)) ≫ adjH.counit.app (Q.obj A) := by
-          simp only [Functor.map_comp, Category.assoc]
-    _ = p.hom.app (R.obj A) ≫ H.map (R.map (adjQ.unit.app A)) ≫
-          p.inv.app (R.obj (S.obj (Q.obj A))) ≫
-          Q.map (adjP.counit.app (S.obj (Q.obj A))) ≫ adjQ.counit.app (Q.obj A) := by
-          rw [hcomp]
-    _ = p.hom.app (R.obj A) ≫
-          (p.inv.app (R.obj A) ≫ (P ⋙ Q).map (R.map (adjQ.unit.app A))) ≫
-          Q.map (adjP.counit.app (S.obj (Q.obj A))) ≫ adjQ.counit.app (Q.obj A) := by
-          calc
-            _ = p.hom.app (R.obj A) ≫
-                  (H.map (R.map (adjQ.unit.app A)) ≫
-                    p.inv.app (R.obj (S.obj (Q.obj A)))) ≫
-                  Q.map (adjP.counit.app (S.obj (Q.obj A))) ≫ adjQ.counit.app (Q.obj A) := by
-                  simp only [Category.assoc]
-            _ = _ := by
-                simpa only [Category.assoc] using
-                  congrArg (fun z => p.hom.app (R.obj A) ≫ z ≫
-                    (Q.map (adjP.counit.app (S.obj (Q.obj A))) ≫
-                      adjQ.counit.app (Q.obj A))) hnatp'
-    _ = (P ⋙ Q).map (R.map (adjQ.unit.app A)) ≫
-          Q.map (adjP.counit.app (S.obj (Q.obj A))) ≫ adjQ.counit.app (Q.obj A) := by
-          simp only [Category.assoc, Iso.hom_inv_id_app_assoc]
-    _ = Q.map (P.map (R.map (adjQ.unit.app A)) ≫ adjP.counit.app (S.obj (Q.obj A))) ≫
-          adjQ.counit.app (Q.obj A) := by
-          simpa only [Functor.comp_map, Category.assoc] using
-            congrArg (fun z => z ≫ adjQ.counit.app (Q.obj A))
-              (Q.map_comp (P.map (R.map (adjQ.unit.app A)))
-                (adjP.counit.app (S.obj (Q.obj A)))).symm
-    _ = Q.map (adjP.counit.app A ≫ adjQ.unit.app A) ≫ adjQ.counit.app (Q.obj A) := by
-          simp
-    _ = Q.map (adjP.counit.app A) := by
-          simp [Category.assoc, Functor.map_comp, adjQ.left_triangle_components A]
+  have hnat : H.map (R.map (adjQ.unit.app A)) ≫ p.inv.app (R.obj (S.obj (Q.obj A))) =
+      p.inv.app (R.obj A) ≫ Q.map (P.map (R.map (adjQ.unit.app A))) :=
+    p.inv.naturality (R.map (adjQ.unit.app A))
+  have hcounit : P.map (R.map (adjQ.unit.app A)) ≫ adjP.counit.app (S.obj (Q.obj A)) =
+      adjP.counit.app A ≫ adjQ.unit.app A := adjP.counit.naturality (adjQ.unit.app A)
+  rw [Functor.map_comp, Category.assoc, hcomp, reassoc_of% hnat, Iso.hom_inv_id_app_assoc,
+    ← Functor.map_comp_assoc, hcounit, Functor.map_comp, Category.assoc]
+  exact (congrArg (Q.map (adjP.counit.app A) ≫ ·) (adjQ.left_triangle_components A)).trans
+    (Category.comp_id _)
 
-/-- Restricting `pushforwardRestrictionMap` to the intersection and composing with the counit
-there recovers the restriction of the counit on `U`. -/
+/-- The restriction of `pushforwardRestrictionMap` to the intersection followed by the counit is the
+restriction of the counit on `U`. -/
 private lemma pushforwardRestrictionMap_counit {X U W : RingedSpace.{u, u}} (j : U ⟶ X)
     (i : W ⟶ U) (A : DerivedModules U) :
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical i j).hom.app
@@ -398,11 +312,11 @@ private lemma openImmersionDerivedPullbackComparison_isIso {X U : RingedSpace.{u
   exact Functor.isIso_of_isLeftDerivedFunctor_of_inverts
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback i)
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullbackComparison i)
-    (DCAG.DerivedFunctor.HigherDerivedOfExact.mapHomotopyCategory_inverts_quasiIso
+    (Functor.isInvertedBy_mapHomotopyCategory_comp_Qh
       (modulePullback i))
 
-/-- Along an open immersion the derived pullback is also a *right* derived functor of the
-degreewise pullback, the latter being exact. -/
+/-- The derived pullback along an open immersion is also a right derived functor of the pullback,
+which is exact. -/
 private def openImmersionDerivedPullbackUnitIso {X U : RingedSpace.{u, u}} (i : U ⟶ X)
     [SheafedSpace.IsOpenImmersion i] :
     (modulePullback i).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ≅
@@ -502,6 +416,13 @@ private lemma derivedPushRestrictSelfIso_hom_app {X U : RingedSpace.{u, u}} (j :
 
 /-! ### Splitting off a biproduct summand in a distinguished triangle -/
 
+private lemma isIso_biprodLift_fst_desc_neg {C : Type*} [Category C] [Preadditive C]
+    [HasBinaryBiproducts C] {A B Z : C} (a : A ⟶ Z) (b : B ⟶ Z) [IsIso b] :
+    IsIso (biprod.lift biprod.fst (biprod.desc a (-b))) := by
+  refine ⟨biprod.desc (biprod.lift (𝟙 A) (a ≫ inv b)) (-inv b ≫ biprod.inr), ?_, ?_⟩
+  · ext <;> simp [Category.assoc, ← sub_eq_add_neg]
+  · ext <;> simp
+
 private lemma isIso_triangle_front_of_biprod_desc {C : Type u} [Category C] [Preadditive C]
     [HasZeroObject C] [HasBinaryBiproducts C] [HasShift C ℤ]
     [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive] [Pretriangulated C] {F A B Z : C}
@@ -513,14 +434,7 @@ private lemma isIso_triangle_front_of_biprod_desc {C : Type u} [Category C] [Pre
   let q : A ⊞ B ⟶ A ⊞ Z := biprod.lift biprod.fst d
   have hq : IsIso q := by
     change IsIso (biprod.lift biprod.fst d)
-    rw [hd]
-    let r : A ⊞ Z ⟶ A ⊞ B :=
-      biprod.desc (biprod.lift (𝟙 A) (a ≫ inv b)) ((-(inv b)) ≫ biprod.inr)
-    have hr₁ : biprod.lift biprod.fst (biprod.desc a (-b)) ≫ r = 𝟙 _ := by
-      ext <;> simp [r, Category.assoc, ← sub_eq_add_neg]
-    have hr₂ : r ≫ biprod.lift biprod.fst (biprod.desc a (-b)) = 𝟙 _ := by
-      ext <;> simp [r]
-    exact ⟨⟨r, hr₁, hr₂⟩⟩
+    exact hd ▸ isIso_biprodLift_fst_desc_neg a b
   have hqSnd : q ≫ biprod.snd = d := by simp [q]
   have : IsSplitEpi d :=
     IsSplitEpi.mk' ⟨(-(inv b)) ≫ biprod.inr, by simp [hd]⟩
@@ -568,7 +482,60 @@ private lemma isIso_triangle_snd_of_biprod_desc {C : Type u} [Category C] [Pread
     (by simpa [T'] using hd')
   simpa [T', s, biprod.braiding] using (hfront : IsIso ((f ≫ s.hom) ≫ biprod.fst))
 
-/-- On the other open of the cover, the map `Rj_{V*}B ⟶ Rj_{W*}(B|_W)` becomes invertible. -/
+/-- The unit of `Lj^* ⊣ Rj_*` for an open immersion `j` is an isomorphism after `Lj^*`. -/
+private lemma isIso_derivedRestrict_map_unit {X U : RingedSpace.{u, u}} (j : U ⟶ X)
+    [SheafedSpace.IsOpenImmersion j] (B : DerivedModules X) :
+    IsIso ((derivedRestrict j).map
+      ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction j).unit.app B)) := by
+  let adj := DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction j
+  have : IsIso adj.counit := adj.isIso_counit_of_iso (derivedPushRestrictSelfIso j)
+  have : IsIso (adj.counit.app ((derivedRestrict j).obj B)) :=
+    NatIso.isIso_app_of_isIso adj.counit _
+  have : IsIso ((derivedRestrict j).map (adj.unit.app B) ≫
+      adj.counit.app ((derivedRestrict j).obj B)) := by
+    rw [show (derivedRestrict j).map (adj.unit.app B) ≫
+      adj.counit.app ((derivedRestrict j).obj B) = 𝟙 _ from adj.left_triangle_components B]
+    infer_instance
+  exact IsIso.of_isIso_comp_right _ (adj.counit.app ((derivedRestrict j).obj B))
+
+/-- A triangulated functor sends a distinguished triangle whose second map goes out of a biproduct
+to such a triangle. -/
+private lemma mapBiprod_distinguished {C D : Type u} [Category C] [Category D] [Preadditive C]
+    [Preadditive D] [HasZeroObject C] [HasZeroObject D] [HasBinaryBiproducts C]
+    [HasShift C ℤ] [HasShift D ℤ]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] [Pretriangulated C] [Pretriangulated D]
+    (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated] [L.Additive] {F A B Z : C}
+    [PreservesBinaryBiproduct A B L] {f : F ⟶ A ⊞ B} {a : A ⟶ Z} {b : B ⟶ Z}
+    {δ : Z ⟶ F⟦(1 : ℤ)⟧} (hT : Triangle.mk f (biprod.desc a (-b)) δ ∈ distTriang C) :
+    Triangle.mk (L.map f ≫ (L.mapBiprod A B).hom) (biprod.desc (L.map a) (-L.map b))
+      (L.map δ ≫ (L.commShiftIso (1 : ℤ)).hom.app F) ∈ distTriang D := by
+  refine isomorphic_distinguished _ (L.map_distinguished _ hT) _
+    (Triangle.isoMk _ _ (Iso.refl _) (L.mapBiprod A B).symm (Iso.refl _)
+      (isoCancelRight (L.map f) (L.mapBiprod A B)) ?_ (by simp))
+  refine (Category.comp_id _).trans ?_
+  simpa using (biprod.mapBiprod_inv_map_desc (F := L) A B a (-b)).symm
+
+private lemma isIso_map_comp_fst_and_snd {C D : Type u} [Category C] [Category D] [Preadditive C]
+    [Preadditive D] [HasZeroObject C] [HasZeroObject D] [HasBinaryBiproducts C]
+    [HasBinaryBiproducts D] [HasShift C ℤ] [HasShift D ℤ]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor C n).Additive]
+    [∀ n : ℤ, (CategoryTheory.shiftFunctor D n).Additive] [Pretriangulated C] [Pretriangulated D]
+    (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated] {F A B Z : C} {f : F ⟶ A ⊞ B} {a : A ⟶ Z}
+    {b : B ⟶ Z} {δ : Z ⟶ F⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk f (biprod.desc a (-b)) δ ∈ distTriang C) :
+    (IsIso (L.map b) → IsIso (L.map (f ≫ biprod.fst))) ∧
+      (IsIso (L.map a) → IsIso (L.map (f ≫ biprod.snd))) := by
+  have : L.Additive := Functor.additive_of_preserves_binary_products L
+  have : PreservesBinaryBiproduct A B L := preservesBinaryBiproduct_of_preservesBiproduct L _ _
+  have hT' := mapBiprod_distinguished L hT
+  refine ⟨fun hb ↦ ?_, fun ha ↦ ?_⟩
+  · have h := isIso_triangle_front_of_biprod_desc _ _ _ hT' (L.map a) (L.map b) hb rfl
+    rwa [Category.assoc, mapBiprodFst, ← L.map_comp] at h
+  · have h := isIso_triangle_snd_of_biprod_desc _ _ _ hT' (L.map a) (L.map b) ha rfl
+    rwa [Category.assoc, mapBiprodSnd, ← L.map_comp] at h
+
+/-- The restriction to `U` of the map `Rj_{V*} B ⟶ Rj_{W*}(B|_W)` is an isomorphism. -/
 private lemma restrictedPushforwardRestrictionMap_isIso {X U V W : RingedSpace.{u, u}}
     (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U) (iV : W ⟶ V)
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
@@ -580,18 +547,7 @@ private lemma restrictedPushforwardRestrictionMap_isIso {X U V W : RingedSpace.{
   have : IsIso (α.hom.app B) := NatIso.isIso_app_of_isIso α.hom B
   have : IsIso (α.hom.app ((derivedPush iV).obj ((derivedRestrict iV).obj B))) :=
     NatIso.isIso_app_of_isIso α.hom _
-  have hη : IsIso ((derivedRestrict iV).map η) := by
-    let adj := DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction iV
-    have : IsIso adj.counit := adj.isIso_counit_of_iso (derivedPushRestrictSelfIso iV)
-    have : IsIso (adj.counit.app ((derivedRestrict iV).obj B)) :=
-      NatIso.isIso_app_of_isIso adj.counit _
-    have htriangle : (derivedRestrict iV).map η ≫
-        adj.counit.app ((derivedRestrict iV).obj B) = 𝟙 _ := adj.left_triangle_components B
-    have : IsIso ((derivedRestrict iV).map η ≫ adj.counit.app ((derivedRestrict iV).obj B)) := by
-      rw [htriangle]
-      infer_instance
-    exact IsIso.of_isIso_comp_right ((derivedRestrict iV).map η)
-      (adj.counit.app ((derivedRestrict iV).obj B))
+  have hη : IsIso ((derivedRestrict iV).map η) := isIso_derivedRestrict_map_unit iV B
   have hη' : IsIso ((derivedRestrict iV ⋙ derivedPush iU).map η) := by
     change IsIso ((derivedPush iU).map ((derivedRestrict iV).map η))
     infer_instance
@@ -624,8 +580,8 @@ private lemma pushEqIso_counit {X W : RingedSpace.{u, u}} {f g : W ⟶ X} (h : f
   cases h
   simp [pushEqIso, restrictEqIso]
 
-/-- The component on `U` of the difference map: restrict `Rj_{U*}A` to the intersection and
-compare with `Rj_{W*}(B|_W)` through `c`. -/
+/-- The component `Rj_{U*} A ⟶ Rj_{W*}(B|_W)` of the difference map, given by restriction to the
+intersection and `c`. -/
 def glueingFirstComponent {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
     {B : DerivedModules V} (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B) :
@@ -641,8 +597,8 @@ def glueingDifference {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ 
       (derivedPush (iV ≫ jV)).obj ((derivedRestrict iV).obj B) :=
   biprod.desc (glueingFirstComponent jU jV iU iV h c) (-(pushforwardRestrictionMap jV iV B))
 
-/-- The counit of `L(i_V j_V)^* ⊣ R(i_V j_V)_*` undoes the comparison `Rj_{U*}A ⟶ Rj_{W*}(A|_W)`
-after restriction to the intersection. -/
+/-- The counit for the intersection inverts the comparison `Rj_{U*} A ⟶ Rj_{W*}(A|_W)` after
+restriction to the intersection. -/
 private lemma bridgeFirst {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) (A : DerivedModules U) :
     (derivedRestrict (iV ≫ jV)).map (pushforwardRestrictionMap jU iU A) ≫
@@ -673,7 +629,7 @@ private lemma bridgeFirst {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V 
     (pushEqIso_counit h ((derivedRestrict iU).obj A))
     ((restrictEqIso h).inv.naturality (pushforwardRestrictionMap jU iU A)) hU0'
 
-/-- The same for the second open, where no transport along `h` intervenes. -/
+/-- The analogue of `bridgeFirst` for the second open. -/
 private lemma bridgeSecond {X V W : RingedSpace.{u, u}} (jV : V ⟶ X) (iV : W ⟶ V)
     (B : DerivedModules V) :
     (derivedRestrict (iV ≫ jV)).map (pushforwardRestrictionMap jV iV B) ≫
@@ -688,8 +644,7 @@ private lemma bridgeSecond {X V W : RingedSpace.{u, u}} (jV : V ⟶ X) (iV : W �
     ((DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iV jV).app
       ((derivedPush jV).obj B)) _ _ (pushforwardRestrictionMap_counit jV iV B)
 
-/-- The first term of the transposed cone identity *is* the transpose, across the adjunction on
-the intersection, of the composite with the first component of the difference map. -/
+/-- The adjoint of the composite of `u` with the first component of the difference map. -/
 private lemma transposeFirst {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
     {B : DerivedModules V} (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B)
@@ -717,15 +672,14 @@ private lemma transposeFirst {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV :
               ((pushEqIso h).hom.app ((derivedRestrict iU).obj A)) ≫
                 (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
                   (iV ≫ jV)).counit.app ((derivedRestrict iU).obj A) ≫ c.hom := by
-          have hh := congrArg (fun q => (derivedRestrict (iV ≫ jV)).map u ≫ q ≫ c.hom)
+          have hh := congrArg (fun q ↦ (derivedRestrict (iV ≫ jV)).map u ≫ q ≫ c.hom)
             (bridgeFirst jU jV iU iV h A)
           simpa only [Category.assoc] using hh.symm
     _ = _ := by
           rw [← hnatc]
           simp only [glueingFirstComponent, Functor.map_comp, Category.assoc]
 
-/-- The second term of the transposed cone identity is the transpose of the composite with the
-second component of the difference map. -/
+/-- The adjoint of the composite of `v` with the second component of the difference map. -/
 private lemma transposeSecond {X V W : RingedSpace.{u, u}} (jV : V ⟶ X) (iV : W ⟶ V)
     {B : DerivedModules V} (F : DerivedModules X) (v : F ⟶ (derivedPush jV).obj B) :
     (derivedRestrict (iV ≫ jV)).map v ≫
@@ -739,7 +693,7 @@ private lemma transposeSecond {X V W : RingedSpace.{u, u}} (jV : V ⟶ X) (iV : 
           (iV ≫ jV)).counit.app ((derivedRestrict iV).obj B) := by
   rw [Functor.map_comp, Category.assoc, bridgeSecond jV iV B]
 
-/-- Two maps into a derived direct image are equal as soon as their transposes are. -/
+/-- Two maps to a derived direct image with the same adjoint are equal. -/
 private lemma transpose_inj {X W : RingedSpace.{u, u}} (k : W ⟶ X) (F : DerivedModules X)
     (M : DerivedModules W) {p q : F ⟶ (derivedPush k).obj M}
     (hpq : (derivedRestrict k).map p ≫
@@ -751,7 +705,7 @@ private lemma transpose_inj {X W : RingedSpace.{u, u}} (k : W ⟶ X) (F : Derive
     M).symm.injective
   rwa [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit]
 
-/-- The cone identity, transposed across the two adjunctions. -/
+/-- The adjoint form of the condition that `(u, v)` is in the kernel of the difference map. -/
 private lemma coneTransposed {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
     {B : DerivedModules V} (c : (derivedRestrict iU).obj A ≅ (derivedRestrict iV).obj B)
@@ -771,22 +725,21 @@ private lemma coneTransposed {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV :
               jV).counit.app B) := by
   rw [transposeFirst jU jV iU iV h c F u, transposeSecond jV iV F v, hcone]
 
-/-- Two natural transformations in succession, transported across a map of the source. -/
+/-- Naturality of a composite of two transformations. -/
 private lemma natTransport {C D : Type*} [Category C] [Category D] {G F₁ F₂ : C ⥤ D}
     (β : G ⟶ F₁) (α : F₁ ⟶ F₂) {X Y : C} (u : X ⟶ Y) {Z Z' : D} (k : F₂.obj Y ⟶ Z)
     (m : Z ⟶ Z') :
     β.app X ≫ α.app X ≫ (F₂.map u ≫ k) ≫ m = G.map u ≫ β.app Y ≫ α.app Y ≫ k ≫ m := by
   simp only [Category.assoc, ← α.naturality_assoc, ← β.naturality_assoc]
 
-/-- A natural transformation transported across a map of the source. -/
+/-- Naturality of a transformation, after composition with a map. -/
 private lemma natTransportSimple {C D : Type*} [Category C] [Category D] {G F : C ⥤ D}
     (β : G ⟶ F) {X Y : C} (v : X ⟶ Y) {Z : D} (k : F.obj Y ⟶ Z) :
     G.map v ≫ β.app Y ≫ k = β.app X ≫ F.map v ≫ k := by
   rw [← Category.assoc, β.naturality v, Category.assoc]
 
-/-- **The forward half of `DCAG.Cohomology.GlueingComplexes.overlap_eq_iff_mid`.**  Split off
-into its own declaration: `maxHeartbeats` is per declaration, and the two halves together no
-longer fit in one budget. -/
+/-- One direction of `overlap_eq_iff_mid`. It is a separate lemma since the two together take too
+long. -/
 private lemma overlap_eq_of_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
@@ -811,20 +764,17 @@ private lemma overlap_eq_of_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (j
           (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
             jV).counit.app B) := by
   refine eq_natIso_hom_comp (overlapIso jU jV iU iV h) F _ _ ?_
-  rw [congrArg (fun α => α.app F) (overlapIso_inv jU jV iU iV h), Functor.map_comp,
+  rw [congrArg (fun α ↦ α.app F) (overlapIso_inv jU jV iU iV h), Functor.map_comp,
     Functor.map_comp]
   simp only [NatTrans.comp_app]
-  have hh := congrArg (fun q =>
+  have hh := congrArg (fun q ↦
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iV jV).hom.app F ≫ q)
     hmid
   simpa only [Category.assoc,
     (DCAG.DerivedPullback.Composition.derivedPullbackCompIsoCanonical iV
       jV).hom_inv_id_app_assoc] using hh
 
-/-- **The backward half of `DCAG.Cohomology.GlueingComplexes.overlap_eq_iff_mid`.**  Split off
-into its own declaration for the same reason as the forward half; the chase itself is
-`DCAG.Cohomology.GlueingComplexes.transportBack`, applied with every object and morphism
-inferred from this goal rather than re-elaborated here. -/
+/-- The other direction of `overlap_eq_iff_mid`. -/
 private lemma mid_of_overlap_eq {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
@@ -865,9 +815,8 @@ private lemma mid_of_overlap_eq {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (j
     hpre
   exact Iso.inv_hom_id_app _ F
 
-/-- The compatibility condition on the intersection, read through the two comparison
-isomorphisms of the iterated restrictions: the form in which the transposed cone identity
-presents it. -/
+/-- The compatibility on the intersection in terms of the two comparisons of the iterated
+restrictions. -/
 private lemma overlap_eq_iff_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
@@ -892,8 +841,7 @@ private lemma overlap_eq_iff_mid {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (
   rw [derivedPushRestrictSelfIso_hom_app jU A, derivedPushRestrictSelfIso_hom_app jV B]
   exact ⟨overlap_eq_of_mid jU jV iU iV h c F u v, mid_of_overlap_eq jU jV iU iV h c F u v⟩
 
-/-- A pair of maps out of an object of `D(𝒪_X)` annihilated by the difference map transposes to
-the compatibility condition on the intersection. -/
+/-- A pair of maps in the kernel of the difference map is compatible on the intersection. -/
 private lemma overlap_eq_of_cone {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
@@ -918,9 +866,7 @@ private lemma overlap_eq_of_cone {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (
             ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
               jV).counit.app B)))))
 
-/-- Conversely: a pair of maps whose restrictions to the intersection agree through `c` is
-annihilated by the difference map. This is the converse of `overlap_eq_of_cone`, and it is what
-makes a compatible pair of maps into a cone over the difference map. -/
+/-- A pair of maps that is compatible on the intersection is in the kernel of the difference map. -/
 private lemma cone_of_overlap_eq {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : iU ≫ jU = iV ≫ jV) {A : DerivedModules U}
@@ -946,10 +892,9 @@ private lemma cone_of_overlap_eq {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (
           ((DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedAdjunction
             jV).counit.app B))).symm)
 
-/-- The glued object as the fibre of the difference map: a distinguished triangle whose first
-vertex `F` maps to the biproduct of the two derived direct images so that the two restrictions
-of the two components are invertible. This is the construction behind the existence of a
-glueing, and it is what the second half of [Stacks, Tag 08DG] reuses. -/
+/-- The fibre of the difference map: a distinguished triangle whose first object `F` maps to the two
+derived direct images by maps that are isomorphisms after restriction to `U` and to `V`
+respectively. -/
 private theorem exists_glueingFibre {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
     [SheafedSpace.IsOpenImmersion jV] (h : IsPullback iU iV jU jV) (A : DerivedModules U)
@@ -966,83 +911,23 @@ private theorem exists_glueingFibre {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X
   let : SheafedSpace.IsOpenImmersion iV := by
     rw [← h.isoPullback_hom_snd]
     infer_instance
-  let aU := glueingFirstComponent jU jV iU iV h.w c
-  let aV := pushforwardRestrictionMap jV iV B
-  let d := glueingDifference jU jV iU iV h.w c
-  obtain ⟨F, f₀, δ, hT⟩ := Pretriangulated.distinguished_cocone_triangle₁ d
-  let T := Triangle.mk f₀ d δ
-  have hT' : T ∈ distTriang (DerivedModules X) := by simpa [T] using hT
-  let LU := derivedRestrict jU
-  let LV := derivedRestrict jV
-  let : LU.IsTriangulated :=
+  obtain ⟨F, f₀, δ, hT⟩ :=
+    Pretriangulated.distinguished_cocone_triangle₁ (glueingDifference jU jV iU iV h.w c)
+  have : (derivedRestrict jU).IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated jU
-  let : LV.IsTriangulated :=
+  have : (derivedRestrict jV).IsTriangulated :=
     DCAG.Cohomology.KFlatDerivedPullback.derivedPullback_isTriangulated jV
-  let : LU.Additive := Functor.additive_of_preserves_binary_products LU
-  let : LV.Additive := Functor.additive_of_preserves_binary_products LV
-  let : PreservesBinaryBiproduct ((derivedPush jU).obj A) ((derivedPush jV).obj B) LU :=
-    preservesBinaryBiproduct_of_preservesBiproduct LU _ _
-  let : PreservesBinaryBiproduct ((derivedPush jU).obj A) ((derivedPush jV).obj B) LV :=
-    preservesBinaryBiproduct_of_preservesBiproduct LV _ _
-  let mU := LU.mapBiprod ((derivedPush jU).obj A) ((derivedPush jV).obj B)
-  let mV := LV.mapBiprod ((derivedPush jU).obj A) ((derivedPush jV).obj B)
-  let TU := LU.mapTriangle.obj T
-  let TV := LV.mapTriangle.obj T
-  let TU' := Triangle.mk (TU.mor₁ ≫ mU.hom) (mU.inv ≫ TU.mor₂) TU.mor₃
-  let TV' := Triangle.mk (TV.mor₁ ≫ mV.hom) (mV.inv ≫ TV.mor₂) TV.mor₃
-  have hTU' : TU' ∈ distTriang (DerivedModules U) :=
-    isomorphic_distinguished TU (LU.map_distinguished T hT') TU' <|
-      Triangle.isoMk TU' TU (Iso.refl _) mU.symm (Iso.refl _)
-        (by dsimp [TU']; exact isoCancelRight TU.mor₁ mU)
-        (by dsimp [TU']; exact Category.comp_id _)
-        (by unfold TU'; simp)
-  have hTV' : TV' ∈ distTriang (DerivedModules V) :=
-    isomorphic_distinguished TV (LV.map_distinguished T hT') TV' <|
-      Triangle.isoMk TV' TV (Iso.refl _) mV.symm (Iso.refl _)
-        (by dsimp [TV']; exact isoCancelRight TV.mor₁ mV)
-        (by dsimp [TV']; exact Category.comp_id _)
-        (by unfold TV'; simp)
-  have hdU : mU.inv ≫ TU.mor₂ = biprod.desc (LU.map aU) (-(LU.map aV)) := by
-    change mU.inv ≫ LU.map d = _
-    simpa [mU, d, glueingDifference, aU, aV] using
-      biprod.mapBiprod_inv_map_desc (F := LU) ((derivedPush jU).obj A)
-        ((derivedPush jV).obj B) aU (-aV)
-  have hdV : mV.inv ≫ TV.mor₂ = biprod.desc (LV.map aU) (-(LV.map aV)) := by
-    change mV.inv ≫ LV.map d = _
-    simpa [mV, d, glueingDifference, aU, aV] using
-      biprod.mapBiprod_inv_map_desc (F := LV) ((derivedPush jU).obj A)
-        ((derivedPush jV).obj B) aU (-aV)
-  have hIsoAV : IsIso (LU.map aV) :=
-    restrictedPushforwardRestrictionMap_isIso jU jV iU iV h B
-  have hIsoAU : IsIso (LV.map aU) := by
-    have hbase := restrictedPushforwardRestrictionMap_isIso jV jU iV iU h.flip A
-    dsimp only [aU, glueingFirstComponent]
-    rw [Functor.map_comp, Functor.map_comp]
+  have hV : IsIso ((derivedRestrict jV).map (glueingFirstComponent jU jV iU iV h.w c)) := by
+    have := restrictedPushforwardRestrictionMap_isIso jV jU iV iU h.flip A
+    rw [glueingFirstComponent, Functor.map_comp, Functor.map_comp]
     infer_instance
-  have hpU : IsIso ((LU.map f₀ ≫ mU.hom) ≫ biprod.fst) :=
-    isIso_triangle_front_of_biprod_desc TU'.mor₁ TU'.mor₂ TU'.mor₃ hTU' (LU.map aU)
-      (LU.map aV) hIsoAV hdU
-  have hpV : IsIso ((LV.map f₀ ≫ mV.hom) ≫ biprod.snd) :=
-    isIso_triangle_snd_of_biprod_desc TV'.mor₁ TV'.mor₂ TV'.mor₃ hTV' (LV.map aU)
-      (LV.map aV) hIsoAU hdV
-  let u : F ⟶ (derivedPush jU).obj A := f₀ ≫ biprod.fst
-  let v : F ⟶ (derivedPush jV).obj B := f₀ ≫ biprod.snd
-  have hfst : mU.hom ≫ biprod.fst = LU.map biprod.fst := mapBiprodFst LU
-  have hsnd : mV.hom ≫ biprod.snd = LV.map biprod.snd := mapBiprodSnd LV
-  have hfhom : (LU.map f₀ ≫ mU.hom) ≫ biprod.fst = LU.map u := by
-    simp only [u, Category.assoc, hfst, ← Functor.map_comp]
-  have hghom : (LV.map f₀ ≫ mV.hom) ≫ biprod.snd = LV.map v := by
-    simp only [v, Category.assoc, hsnd, ← Functor.map_comp]
-  rw [hfhom] at hpU
-  rw [hghom] at hpV
-  exact ⟨F, f₀, δ, hT', hpU, hpV⟩
+  exact ⟨F, f₀, δ, hT, (isIso_map_comp_fst_and_snd (derivedRestrict jU) hT).1
+    (restrictedPushforwardRestrictionMap_isIso jU jV iU iV h B),
+    (isIso_map_comp_fst_and_snd (derivedRestrict jV) hT).2 hV⟩
 
-/-- **Stacks Project, Tag 08DG.** Let `X` be a ringed space, let `jU : U ⟶ X` and `jV : V ⟶ X`
-be open immersions and let `W` be their intersection. An object `A` of `D(𝒪_U)`, an object `B`
-of `D(𝒪_V)` and an isomorphism `c : A|_W ≅ B|_W` come from an object of `D(𝒪_X)`.
-
-No hypothesis that `U` and `V` cover `X` is needed for the glued object to exist; a cover is
-what makes it unique. -/
+/-- Let `jU : U ⟶ X` and `jV : V ⟶ X` be open immersions of ringed spaces with intersection `W`. An
+object `A` of `D(𝒪_U)`, an object `B` of `D(𝒪_V)` and an isomorphism `c : A|_W ≅ B|_W` come from an
+object of `D(𝒪_X)`. The opens need not cover `X`. -/
 @[stacks 08DG "existence of a glueing"]
 theorem exists_glueing {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U)
     (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
@@ -1067,7 +952,7 @@ section Conservativity
 
 open TopologicalSpace DCAG.Cohomology.RelativeMayerVietoris
 
-/-- A functor preserving zero morphisms carries a zero object to a zero object. -/
+/-- An additive functor preserves zero objects. -/
 private lemma isZero_obj {C D : Type*} [Category C] [Preadditive C] [HasZeroObject C]
     [Category D] [Preadditive D] [HasZeroObject D] (F : C ⥤ D) (hF : F.Additive) {A : C}
     (h : IsZero A) : IsZero (F.obj A) :=
@@ -1080,7 +965,7 @@ private lemma isZero_biprod {C : Type*} [Category C] [HasZeroMorphisms C]
   rw [IsZero.iff_id_eq_zero]
   exact Limits.biprod.hom_ext _ _ (hA.eq_of_tgt _ _) (hB.eq_of_tgt _ _)
 
-/-- The identity functor of `D(𝒪_X)` compares with the degreewise direct image along `𝟙 X`. -/
+/-- The identity functor of `D(𝒪_X)` is the direct image along `𝟙 X`. -/
 private def pushforwardIdDerivedIso (X : RingedSpace.{u, u}) :
     DerivedCategory.Qh ⋙ 𝟭 (DerivedModules X) ≅
       homotopyToDerived (modulePushforward (𝟙 X)) :=
@@ -1090,15 +975,14 @@ private def pushforwardIdDerivedIso (X : RingedSpace.{u, u}) :
         (RingedSpaceModuleAdjunction.modulePushforwardId X)).symm
       DerivedCategory.Qh
 
-/-- The comparison exhibiting the identity functor as a right derived functor of the degreewise
-direct image along `𝟙 X`. -/
+/-- The transformation that makes the identity a right derived functor of the direct image along
+`𝟙 X`. -/
 private def pushforwardIdComparison (X : RingedSpace.{u, u}) :
     homotopyToDerived (modulePushforward (𝟙 X)) ⟶
       DerivedCategory.Qh ⋙ 𝟭 (DerivedModules X) :=
   (pushforwardIdDerivedIso X).inv
 
-/-- The identity functor is a right derived functor of the degreewise direct image along
-`𝟙 X`: the latter already inverts the quasi-isomorphisms. -/
+/-- The identity is a right derived functor of the direct image along `𝟙 X`. -/
 private instance identity_isRightDerivedFunctor (X : RingedSpace.{u, u}) :
     (𝟭 (DerivedModules X)).IsRightDerivedFunctor (pushforwardIdComparison X)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X)) (ComplexShape.up ℤ)) :=
@@ -1113,16 +997,14 @@ private instance openSubspaceInclusion_isOpenImmersion (X : RingedSpace.{u, u})
     (O : Opens X) : SheafedSpace.IsOpenImmersion (openSubspaceInclusion X O) :=
   SheafedSpace.IsOpenImmersion.ofRestrict X O.isOpenEmbedding
 
-/-- Restriction to an open subspace followed by the derived direct image back to `X`. This is
-the vertex of the relative Mayer--Vietoris triangle of `𝟙 X` attached to an open subset. -/
+/-- Restriction to an open subspace followed by the derived direct image to `X`, the terms of the
+relative Mayer–Vietoris triangle of `𝟙 X`. -/
 private abbrev restrictedPush (X : RingedSpace.{u, u}) (O : Opens X) :
     DerivedModules X ⥤ DerivedModules X :=
   derivedRestrict (openSubspaceInclusion X O) ⋙
     derivedPush (openSubspaceInclusion X O ≫ 𝟙 X)
 
-/-- The comparison from the degreewise restricted direct image to `restrictedPush`: the
-composition isomorphism on homotopy categories, the unit of the derived direct image, and the
-identification of the derived pullback along an open immersion with the degreewise one. -/
+/-- The transformation that makes `restrictedPush` a right derived functor. -/
 private def restrictedPushComparison (X : RingedSpace.{u, u}) (O : Opens X) :
     homotopyToDerived (restrictedPushforward (𝟙 X) O) ⟶
       DerivedCategory.Qh ⋙ restrictedPush X O :=
@@ -1147,14 +1029,14 @@ private def restrictedPushComparison (X : RingedSpace.{u, u}) (O : Opens X) :
       (derivedPush (openSubspaceInclusion X O ≫ 𝟙 X))).hom
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
-/-- `restrictedPush` is a right derived functor of the degreewise restricted direct image: on a
-K-injective complex each of the three factors of `restrictedPushComparison` is invertible,
-pullback along an open immersion preserving K-injectivity. -/
+/-- The functor `restrictedPush` is a right derived functor of the restricted direct image, since
+the pullback along an open immersion preserves K-injective complexes. -/
 private instance restrictedPush_isRightDerivedFunctor (X : RingedSpace.{u, u}) (O : Opens X) :
     (restrictedPush X O).IsRightDerivedFunctor (restrictedPushComparison X O)
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (structureSheafRing X))
         (ComplexShape.up ℤ)) := by
-  apply DCAG.Cohomology.isRightDerivedFunctor_of_isIso_on_kInjectives
+  apply
+    DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_of_isIso_app_quotient_isKInjective
     (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.exists_quasiIso_isKInjective X)
   intro I hI
   let k := openSubspaceInclusion X O
@@ -1172,15 +1054,14 @@ private instance restrictedPush_isRightDerivedFunctor (X : RingedSpace.{u, u}) (
 
 /-! ### Vanishing of the restrictions -/
 
-/-- The universal property of an open immersion, at the level of ringed spaces: a morphism whose
-topological image is contained in that of an open immersion factors through it. -/
+/-- A morphism of ringed spaces with image in the image of an open immersion factors through it. -/
 private def openImmersionLift {X U W : RingedSpace.{u, u}} (j : U ⟶ X) (k : W ⟶ X)
     [hj : SheafedSpace.IsOpenImmersion j]
     (hr : Set.range k.hom.base ⊆ Set.range j.hom.base) : W ⟶ U :=
   SheafedSpace.fullyFaithfulForgetToPresheafedSpace.preimage
     (PresheafedSpace.IsOpenImmersion.lift (hf := hj) j.hom k.hom hr)
 
-/-- The factorisation produced by `openImmersionLift`. -/
+/-- The factorization `openImmersionLift` composed with the open immersion is the given morphism. -/
 private lemma openImmersionLift_fac {X U W : RingedSpace.{u, u}} (j : U ⟶ X) (k : W ⟶ X)
     [hj : SheafedSpace.IsOpenImmersion j]
     (hr : Set.range k.hom.base ⊆ Set.range j.hom.base) :
@@ -1188,8 +1069,8 @@ private lemma openImmersionLift_fac {X U W : RingedSpace.{u, u}} (j : U ⟶ X) (
   InducedCategory.hom_ext
     (PresheafedSpace.IsOpenImmersion.lift_fac (hf := hj) j.hom k.hom hr)
 
-/-- The restriction of `K` along a morphism whose image sits inside the image of an open
-immersion `j` is a further restriction of `K|_U`, so it vanishes with the latter. -/
+/-- If the image of `k` is contained in the image of the open immersion `j` and `K` is zero after
+restriction along `j`, then it is zero after restriction along `k`. -/
 private lemma isZero_derivedRestrict_of_range_subset {X U W : RingedSpace.{u, u}} (j : U ⟶ X)
     (k : W ⟶ X) [SheafedSpace.IsOpenImmersion j]
     (hr : Set.range k.hom.base ⊆ Set.range j.hom.base) (K : DerivedModules X)
@@ -1205,10 +1086,10 @@ private lemma isZero_derivedRestrict_of_range_subset {X U W : RingedSpace.{u, u}
 private lemma range_openSubspaceInclusion (X : RingedSpace.{u, u}) (O : Opens X) :
     Set.range (openSubspaceInclusion X O).hom.base = (O : Set X) := by
   ext x
-  exact ⟨fun ⟨y, hy⟩ => hy ▸ y.2, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
+  exact ⟨fun ⟨y, hy⟩ ↦ hy ▸ y.2, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩
 
-/-- Each vertex of the relative Mayer--Vietoris triangle of `𝟙 X` attached to an open subset of
-the image of `j` vanishes on an object whose restriction along `j` vanishes. -/
+/-- If `K` is zero after restriction along `j`, then the terms of the relative Mayer–Vietoris
+triangle for opens in the image of `j` are zero. -/
 private lemma isZero_restrictedPush {X U : RingedSpace.{u, u}} (j : U ⟶ X)
     [SheafedSpace.IsOpenImmersion j] (O : Opens X)
     (hO : (O : Set X) ⊆ Set.range j.hom.base) (K : DerivedModules X)
@@ -1228,8 +1109,8 @@ private lemma isZero_restrictedPush {X U : RingedSpace.{u, u}} (j : U ⟶ X)
 
 /-! ### Conservativity -/
 
-/-- Restriction to the two members of a cover of a ringed space by the images of two open
-immersions detects vanishing in the unbounded derived category of modules. -/
+/-- Let `X` be covered by the images of two open immersions. An object of `D(𝒪_X)` with both
+restrictions zero is zero. -/
 theorem isZero_of_restrict_isZero {X U V : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
     (cover : Set.range jU.hom.base ∪ Set.range jV.hom.base = Set.univ)
@@ -1239,7 +1120,7 @@ theorem isZero_of_restrict_isZero {X U V : RingedSpace.{u, u}} (jU : U ⟶ X) (j
   have hUV : immImage jU ⊔ immImage jV = ⊤ := by
     ext x
     change x ∈ Set.range jU.hom.base ∪ Set.range jV.hom.base ↔ x ∈ Set.univ
-    simpa using congrArg (fun s : Set X.carrier => x ∈ s) cover
+    simpa using congrArg (fun s : Set X.carrier ↦ x ∈ s) cover
   obtain ⟨rU, rV, dU, dV, δ, hTri⟩ :=
     unboundedRelativeMayerVietoris (𝟙 X) (immImage jU) (immImage jV) hUV
       (𝟭 (DerivedModules X)) (restrictedPush X (immImage jU)) (restrictedPush X (immImage jV))
@@ -1248,17 +1129,17 @@ theorem isZero_of_restrict_isZero {X U V : RingedSpace.{u, u}} (jU : U ⟶ X) (j
       (restrictedPushComparison X (immImage jU ⊓ immImage jV))
   have hsubW : ((immImage jU ⊓ immImage jV : Opens X) : Set X) ⊆
       Set.range jU.hom.base :=
-    fun _ hx => hx.1
+    fun _ hx ↦ hx.1
   have h₂ : IsZero ((restrictedPush X (immImage jU)).obj K ⊞
       (restrictedPush X (immImage jV)).obj K) :=
-    isZero_biprod (isZero_restrictedPush jU _ (fun _ hx => hx) K hU)
-      (isZero_restrictedPush jV _ (fun _ hx => hx) K hV)
+    isZero_biprod (isZero_restrictedPush jU _ (fun _ hx ↦ hx) K hU)
+      (isZero_restrictedPush jV _ (fun _ hx ↦ hx) K hV)
   have h₃ : IsZero ((restrictedPush X (immImage jU ⊓ immImage jV)).obj K) :=
     isZero_restrictedPush jU _ hsubW K hU
   exact Triangle.isZero₁_of_isZero₂₃ _ (hTri K) h₂ h₃
 
-/-- Restriction to the two members of a cover of a ringed space by the images of two open
-immersions detects invertibility in the unbounded derived category of modules. -/
+/-- Let `X` be covered by the images of two open immersions. A morphism of `D(𝒪_X)` with both
+restrictions isomorphisms is an isomorphism. -/
 theorem isIso_of_restrict_isIso {X U V : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
     (cover : Set.range jU.hom.base ∪ Set.range jV.hom.base = Set.univ)
@@ -1286,7 +1167,7 @@ end Conservativity
 /-! ### Maps out of the glued object -/
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
-/-- A cone over the difference map factors through the fibre of that difference map. -/
+/-- A compatible pair of maps factors through the fibre of the difference map. -/
 private theorem exists_factorisation_of_cone {X U V W : RingedSpace.{u, u}}
     {jU : U ⟶ X} {jV : V ⟶ X} {iU : W ⟶ U} {iV : W ⟶ V}
     {h : iU ≫ jU = iV ≫ jV} {A : DerivedModules U} {B : DerivedModules V}
@@ -1304,8 +1185,8 @@ private theorem exists_factorisation_of_cone {X U V W : RingedSpace.{u, u}}
   exact ⟨χ, (comp_biprodLift_components χ f₀ u v hχ).1,
     (comp_biprodLift_components χ f₀ u v hχ).2⟩
 
-/-- If `Lj^* p` is invertible, a factorisation `ι ≫ p` of the unit of `Lj^* ⊣ Rj_*` restricts to
-a retraction of `Lj^* ι`, so `Lj^* ι` is invertible too. -/
+/-- If the unit of `Lj^* ⊣ Rj_*` factors as `ι ≫ p` and `Lj^* p` is an isomorphism, then `Lj^* ι` is
+an isomorphism. -/
 private lemma restrict_factorisation_unit {X U : RingedSpace.{u, u}} (j : U ⟶ X)
     [SheafedSpace.IsOpenImmersion j] {E FE : DerivedModules X} (ι : E ⟶ FE)
     (p : FE ⟶ (derivedPush j).obj ((derivedRestrict j).obj E))
@@ -1332,9 +1213,8 @@ private lemma restrict_factorisation_unit {X U : RingedSpace.{u, u}} (j : U ⟶ 
       (derivedPushRestrictSelfIso j).hom.app ((derivedRestrict j).obj E))
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
-/-- Every object of `D(𝒪_X)` is the glueing of its own two restrictions: the two units of the
-adjunctions form a cone over the difference map of that glueing datum, so they factor through
-its fibre, and the factorisation is inverse to the two identifications of clause (i). -/
+/-- Every object `E` of `D(𝒪_X)` maps to the fibre of the difference map of its two restrictions, by
+a map that is an isomorphism on `U` and on `V`. -/
 private theorem exists_selfGlueingFactorisation {X U V W : RingedSpace.{u, u}}
     (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U) (iV : W ⟶ V)
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
@@ -1370,13 +1250,8 @@ private theorem exists_selfGlueingFactorisation {X U V W : RingedSpace.{u, u}}
   exact ⟨FE, f₀, δ, ι, hT, hιU, hιV, hisoU, hisoV, hιfst, hιsnd⟩
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
-/-- The second half of [Stacks, Tag 08DG], with the only consequence of the covering hypothesis
-isolated as the assumption `hcons`: restriction to the two opens detects isomorphisms.
-
-`E` is the glueing of its own two restrictions, by `exists_selfGlueingFactorisation`, and a
-compatible pair `(a, b)` transposes to a cone over the difference map of that glueing datum,
-hence factors through its fibre; composing with the inverse of `E ≅ F_E` is the required
-map. -/
+/-- The statement of `exists_hom_of_compatible` under the assumption that restriction to the two
+opens detects isomorphisms. -/
 private theorem exists_hom_of_compatible_of_conservative {X U V W : RingedSpace.{u, u}}
     (jU : U ⟶ X) (jV : V ⟶ X) (iU : W ⟶ U) (iV : W ⟶ V)
     [SheafedSpace.IsOpenImmersion jU] [SheafedSpace.IsOpenImmersion jV]
@@ -1402,9 +1277,6 @@ private theorem exists_hom_of_compatible_of_conservative {X U V W : RingedSpace.
         ((derivedAdjunction jV).homEquiv G.F ((derivedRestrict jV).obj E) (G.g.hom ≫ b)) ≫
       (derivedAdjunction jV).counit.app ((derivedRestrict jV).obj E) = G.g.hom ≫ b :=
     ((derivedAdjunction jV).homEquiv G.F ((derivedRestrict jV).obj E)).symm_apply_apply _
-  have hcompat : (derivedRestrict iU).map G.f.hom ≫ c.hom =
-      (overlapIso jU jV iU iV h.w).hom.app G.F ≫ (derivedRestrict iV).map G.g.hom :=
-    G.compatible
   obtain ⟨χ, hχU, hχV⟩ := exists_factorisation_of_cone hT
     ((derivedAdjunction jU).homEquiv G.F ((derivedRestrict jU).obj E) (G.f.hom ≫ a))
     ((derivedAdjunction jV).homEquiv G.F ((derivedRestrict jV).obj E) (G.g.hom ≫ b))
@@ -1413,7 +1285,7 @@ private theorem exists_hom_of_compatible_of_conservative {X U V W : RingedSpace.
         derivedPushRestrictSelfIso_hom_app jV ((derivedRestrict jV).obj E), hu, hv,
         Functor.map_comp, Functor.map_comp, Category.assoc,
         show ((overlapIso jU jV iU iV h.w).app E).hom =
-          (overlapIso jU jV iU iV h.w).hom.app E from rfl, hab, ← Category.assoc, hcompat,
+          (overlapIso jU jV iU iV h.w).hom.app E from rfl, hab, ← Category.assoc, G.map_hom_comp,
         Category.assoc]))
   refine ⟨χ ≫ inv ι, ?_, ?_⟩
   · rw [Functor.map_comp, Functor.map_inv, IsIso.inv_eq_of_hom_inv_id hιU, ← Category.assoc,
@@ -1423,16 +1295,10 @@ private theorem exists_hom_of_compatible_of_conservative {X U V W : RingedSpace.
       ← Functor.map_comp, hχV]
     exact hv
 
-/-- **Stacks Project, Tag 08DG.** Let `X` be a ringed space covered by the images of two open
-immersions `jU : U ⟶ X` and `jV : V ⟶ X`, let `W` be their intersection, and let `F` be a
-glueing of the glueing data `(A, B, c)`, with identifications `f : F|_U ≅ A` and
-`g : F|_V ≅ B`. Let `E` be an object of `D(𝒪_X)` and let `a : A ⟶ E|_U` and `b : B ⟶ E|_V`
-agree on `W` through `c`. Then there is a morphism `F ⟶ E` restricting to `a ∘ f` on `U` and
-to `b ∘ g` on `V`.
-
-Unlike the existence of the glued object, this needs `U` and `V` to cover `X`: it is
-Mayer--Vietoris for `Hom`, and the covering hypothesis enters only through
-`isIso_of_restrict_isIso`. -/
+/-- Let `X` be covered by the images of two open immersions `jU : U ⟶ X` and `jV : V ⟶ X` with
+intersection `W`, and let `F` be a glueing of `(A, B, c)` with isomorphisms `f : F|_U ≅ A` and
+`g : F|_V ≅ B`. Let `E` be an object of `D(𝒪_X)` and `a : A ⟶ E|_U`, `b : B ⟶ E|_V` maps that agree
+on `W` through `c`. Then there is a map `F ⟶ E` with restrictions `a ∘ f` and `b ∘ g`. -/
 @[stacks 08DG "a compatible pair of maps comes from the glued object"]
 theorem exists_hom_of_compatible {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (jV : V ⟶ X)
     (iU : W ⟶ U) (iV : W ⟶ V) [SheafedSpace.IsOpenImmersion jU]
@@ -1447,7 +1313,7 @@ theorem exists_hom_of_compatible {X U V W : RingedSpace.{u, u}} (jU : U ⟶ X) (
     ∃ φ : G.F ⟶ E, (derivedRestrict jU).map φ = G.f.hom ≫ a ∧
       (derivedRestrict jV).map φ = G.g.hom ≫ b :=
   exists_hom_of_compatible_of_conservative jU jV iU iV h
-    (fun ψ hψU hψV => isIso_of_restrict_isIso jU jV cover ψ hψU hψV) G E a b hab
+    (fun ψ hψU hψV ↦ isIso_of_restrict_isIso jU jV cover ψ hψU hψV) G E a b hab
 
 open DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces in
 /-- A map killed by restriction along `j` is killed by any factorisation of the unit of

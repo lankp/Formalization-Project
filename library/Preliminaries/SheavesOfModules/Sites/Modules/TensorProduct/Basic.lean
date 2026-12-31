@@ -2,15 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Modules/TensorProduct/Basic.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.Categories.Functor.Bifunctor
+public import Mathlib.CategoryTheory.Abelian.ShortExact
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Products
+public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Quasicoherent
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Free
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorSheafificationComparison
+public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorExactnessSheafify
 public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.TensorPreservesColimits
 public import Preliminaries.ModulesOnSites.Sheaf.TensorPresentations
 public import Preliminaries.Tags.StacksAttribute
@@ -19,54 +25,34 @@ public import Preliminaries.ModulesOnSites.Presheaf.RingPresheaf
 /-!
 # Tensor products of quasi-coherent modules
 
-The tensor product of two quasi-coherent modules on a ringed space is quasi-coherent. The
-proof is local: a quasi-coherent module is locally presented by free modules, the tensor
-product of two such presentations presents the tensor product, and presentations restrict to
-an open.
-
 ## Main definitions
 
-* `DCAG.SheafOfModules.TensorProduct.freeTensorIso` identifies the tensor product of two free
-  sheaves of modules on a site with the free sheaf on the product of their index sets.
-* `DCAG.SheafOfModules.TensorProduct.tensorPresentation` builds a presentation of a tensor
-  product out of presentations of its two factors.
-* `AlgebraicGeometry.presheafModuleRestriction` is the restriction of a presheaf of
-  `𝒪_X`-modules to an open.
-* `AlgebraicGeometry.tensorPresheafRestrictionIso` and
-  `AlgebraicGeometry.tensorSheafRestrictionValIso` are the two pointwise comparisons out of which
-  the restriction map on tensor products is built.
-* `AlgebraicGeometry.tensorRestrictionPresheafHom` and `AlgebraicGeometry.tensorRestrictionMap`
-  are the comparison morphism on presheaves and the morphism it induces on sheafifications.
-* `AlgebraicGeometry.tensorRestrictionIso` identifies the restriction of a tensor product to an
-  open with the tensor product formed on that open.
+* `DCAG.SheafOfModules.TensorProduct.presentationOfExact`: an exact sequence `A ⟶ B ⟶ F ⟶ 0` in
+  which `A` and `B` are isomorphic to free modules is a presentation of `F`.
+* `DCAG.SheafOfModules.TensorProduct.tensorPresentation`: the presentation of `F ⊗ G` with the
+  products of generators of `F` and `G` as generators, and the products of a relation of one with a
+  generator of the other as relations.
+* `AlgebraicGeometry.presheafModuleRestriction`: restriction to an open `U` of a presheaf of
+  `𝒪_X`-modules: the pushforward of presheaves of modules along `CategoryTheory.Over.forget U`.
+* `AlgebraicGeometry.tensorPresheafRestrictionIso`: the presheaf tensor product on `U` of the
+  restrictions of `F` and `G` is the restriction to `U` of their presheaf tensor product.
+* `AlgebraicGeometry.tensorSheafRestrictionValIso`: the restriction to `U` of the presheaf
+  underlying `F ⊗_{𝒪_X} G` is the restriction of the sheafification of the presheaf tensor product.
+* `AlgebraicGeometry.tensorRestrictionPresheafHom`: the comparison from the presheaf tensor product
+  formed on `U` to the restriction to `U` of the tensor product sheaf.
+* `AlgebraicGeometry.tensorRestrictionMap`: the morphism from the tensor product sheaf formed on `U`
+  to the restriction to `U` of the tensor product sheaf, obtained from
+  `tensorRestrictionPresheafHom` by the sheafification adjunction.
+* `AlgebraicGeometry.tensorRestrictionIso`: the restriction to an open `U` of the tensor product of
+  two sheaves of modules is the tensor product, formed on `U`, of their restrictions.
 
 ## Main results
 
-* `AlgebraicGeometry.tensorSheaf_isQuasicoherent` is the instance asserting that
-  quasi-coherence is preserved by the tensor product of sheaves of modules.
-
-## Implementation notes
-
-The tensor product is the sheafification of the sectionwise tensor-product presheaf, as
-provided by `DCAG.SheafOfModules.Tensor.sheafTensor`. Quasi-coherence is
-Mathlib's `SheafOfModules.IsQuasicoherent` predicate.
-
-`freeTensorIso` and `tensorPresentation` are stated for an arbitrary site rather than for a
-ringed space, since neither uses the topology of the underlying space; they live in
-`DCAG.SheafOfModules.TensorProduct` for that reason, while the two restriction comparisons
-and the instance itself are about a ringed space and live in `AlgebraicGeometry`.
-
-The elaboration of `tensorRestrictionIso` has to identify the restriction of a presheaf tensor
-product with the presheaf tensor product of the restrictions. That identification is definitional,
-but the two sides are built by different routes —
-  `DCAG.SheafOfModules.TensorStalkRingedSpace.presheafTensor` by hand out of
-`TensorProduct`, `PresheafOfModules.tensorObj` as the monoidal
-  product `F ⊗ G` — so identifying them
-as whole structures means comparing `PresheafOfModules.Monoidal.tensorObj` against
-`TensorProduct.map` field by field under a binder. `tensorPresheafRestrictionIso` and
-`tensorSheafRestrictionValIso` do the identification pointwise instead, where over each open both
-sides are literally the same `TensorProduct`, and the comparison map of `tensorRestrictionIso` is
-then a composite with them. Everything in this file elaborates within the default budget.
+* `DCAG.SheafOfModules.TensorProduct.presentation_exact`: the sequence of relations, generators and
+  `F` of a presentation of `F` is exact.
+* `AlgebraicGeometry.isIso_tensorRestrictionMap`: `tensorRestrictionMap` is an isomorphism.
+* `AlgebraicGeometry.tensorSheaf_isQuasicoherent`: the tensor product of two quasi-coherent modules
+  on a ringed space is quasi-coherent.
 
 ## References
 
@@ -89,14 +75,12 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
   (𝒪 : Cᵒᵖ ⥤ CommRingCat.{w})
   (h𝒪 : Presheaf.IsSheaf J (ringPresheaf 𝒪))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Coproducts of presheaves of modules over the underlying ring sheaf, named directly so that
 instance search does not have to find them through the sheaf-of-rings coercion. -/
 instance (R : Sheaf J CommRingCat.{w}) :
     HasColimitsOfSize.{w, w} (PresheafOfModules.{w} (Tensor.ringSheaf R).obj) :=
-  ⟨fun K _ => PresheafOfModules.hasColimitsOfShape _ K⟩
+  ⟨fun K _ ↦ PresheafOfModules.hasColimitsOfShape _ K⟩
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Coproducts of sheaves of modules over the underlying ring sheaf, named directly for the same
 reason. -/
 instance (R : Sheaf J CommRingCat.{w}) (K : Type w) :
@@ -106,6 +90,7 @@ instance (R : Sheaf J CommRingCat.{w}) (K : Type w) :
   exact SheafOfModules.instHasColimitsOfShapeOfPresheafOfModulesObjFunctorOppositeRingCatIsSheaf
     _ _
 
+/-- The tensor product of two free sheaves of modules is free. -/
 noncomputable def freeTensorIso (R : Sheaf J CommRingCat.{w}) (I K : Type w) :
     ((Tensor.sheafTensor.{u, v, w, w, w} R).obj
       (SheafOfModules.free (R := Tensor.ringSheaf R) I)).obj
@@ -117,108 +102,79 @@ noncomputable def freeTensorIso (R : Sheaf J CommRingCat.{w}) (I K : Type w) :
   haveI : PreservesColimitsOfSize.{w, w} L :=
     DCAG.SheafOfModules.TensorColimits.tensorLeft_preservesColimits J R _
   let e₁ : L.obj (SheafOfModules.free (R := Rsh) K) ≅
-      ∐ fun (_ : K) => L.obj (SheafOfModules.unit Rsh) :=
-    PreservesCoproduct.iso L (fun (_ : K) => SheafOfModules.unit Rsh)
+      ∐ fun (_ : K) ↦ L.obj (SheafOfModules.unit Rsh) :=
+    PreservesCoproduct.iso L (fun (_ : K) ↦ SheafOfModules.unit Rsh)
   let e₂ : L.obj (SheafOfModules.unit Rsh) ≅ SheafOfModules.free (R := Rsh) I :=
     (Tensor.sheafification R).mapIso (ρ_ (SheafOfModules.free (R := Rsh) I).val) ≪≫
       (asIso (Tensor.sheafificationAdjunction R).counit).app _
-  let e₃ : (∐ fun (_ : K) => SheafOfModules.free (R := Rsh) I) ≅
+  let e₃ : (∐ fun (_ : K) ↦ SheafOfModules.free (R := Rsh) I) ≅
       SheafOfModules.free (R := Rsh) (K × I) := by
     let FF := SheafOfModules.freeFunctor (R := Rsh)
-    let cop : FF.obj (∐ fun (_ : K) => I) ≅ ∐ fun (_ : K) => FF.obj I :=
-      PreservesCoproduct.iso FF (fun (_ : K) => I)
-    let et : (∐ fun (_ : K) => I) ≅ K × I :=
-      CategoryTheory.Limits.Types.coproductIso (fun (_ : K) => I) ≪≫
+    let cop : FF.obj (∐ fun (_ : K) ↦ I) ≅ ∐ fun (_ : K) ↦ FF.obj I :=
+      PreservesCoproduct.iso FF (fun (_ : K) ↦ I)
+    let et : (∐ fun (_ : K) ↦ I) ≅ K × I :=
+      CategoryTheory.Limits.Types.coproductIso (fun (_ : K) ↦ I) ≪≫
         Equiv.toIso (Equiv.sigmaEquivProd K I)
     exact cop.symm ≪≫ FF.mapIso et
-  exact e₁ ≪≫ Sigma.whiskerEquiv (Equiv.refl K) (fun _ => e₂.symm) ≪≫ e₃ ≪≫
+  exact e₁ ≪≫ Sigma.whiskerEquiv (Equiv.refl K) (fun _ ↦ e₂.symm) ≪≫ e₃ ≪≫
     (SheafOfModules.freeFunctor (R := Rsh)).mapIso (Equiv.toIso (Equiv.prodComm K I))
 
+section Presentation
+
+variable {R : Sheaf J RingCat.{w}} {F : SheafOfModules.{w} R}
+
+omit [UnivLE.{max v u, w}] [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
+/-- The sequence of relations, generators and `F` of a presentation of `F` is exact. -/
+theorem presentation_exact (P : F.Presentation) :
+    (ComposableArrows.mk₂ (P.relations.π ≫ kernel.ι P.generators.π) P.generators.π).Exact := by
+  have h : (P.relations.π ≫ kernel.ι P.generators.π) ≫ P.generators.π = 0 := by
+    rw [Category.assoc, kernel.condition, comp_zero]
+  have hs : (ShortComplex.mk _ _ h).Exact := by
+    apply ShortComplex.exact_of_g_is_cokernel
+    convert P.isColimit using 1
+  exact hs.exact_toComposableArrows
+
+omit [UnivLE.{max v u, w}] [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
+/-- An exact sequence `A ⟶ B ⟶ F ⟶ 0` in which `A` and `B` are isomorphic to free modules is a
+presentation of `F`. -/
+noncomputable def presentationOfExact {A B : SheafOfModules.{w} R} {I K : Type w} {r : A ⟶ B}
+    {p : B ⟶ F} (h : (ComposableArrows.mk₂ r p).Exact) [Epi p]
+    (e : A ≅ SheafOfModules.free I) (e' : B ≅ SheafOfModules.free K) : F.Presentation :=
+  have hz : r ≫ p = 0 := h.zero 0
+  have hz' : (e.inv ≫ r ≫ e'.hom) ≫ e'.inv ≫ p = 0 := by
+    simp only [Category.assoc, Iso.hom_inv_id_assoc, hz, comp_zero]
+  SheafOfModules.presentationOfIsCokernelFree (e.inv ≫ r ≫ e'.hom) (e'.inv ≫ p) hz' <|
+    ((ShortComplex.mk _ _ hz').exact_and_epi_g_iff_g_is_cokernel.mp
+      ((ShortComplex.exact_and_epi_g_iff_of_iso (ShortComplex.isoMk (S₁ := ShortComplex.mk r p hz)
+        (S₂ := ShortComplex.mk _ _ hz') e e' (Iso.refl _) (by simp) (by simp))).mp
+        ⟨h.exact 0, ‹_›⟩)).some
+
+end Presentation
+
+/-- The presentation of `F ⊗ G` with the products of generators of `F` and `G` as generators, and
+the products of a relation of one with a generator of the other as relations. -/
 noncomputable def tensorPresentation
     {F G : SheafOfModules.{w} (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)}
     (P : F.Presentation) (Q : G.Presentation) :
     ((((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} ⟨𝒪,
         Presheaf.isSheaf_of_isSheaf_comp _ (𝒪) (forget₂ CommRingCat RingCat) (h𝒪)⟩).obj (F)).obj
         (G))).Presentation := by
-  let f₂ : SheafOfModules.free P.relations.I ⟶ SheafOfModules.free P.generators.I :=
-    P.relations.π ≫ kernel.ι _
-  let f₁ : SheafOfModules.free P.generators.I ⟶ F := P.generators.π
-  let g₂ : SheafOfModules.free Q.relations.I ⟶ SheafOfModules.free Q.generators.I :=
-    Q.relations.π ≫ kernel.ι _
-  let g₁ : SheafOfModules.free Q.generators.I ⟶ G := Q.generators.π
-  have hfzero : f₂ ≫ f₁ = 0 := by
-    dsimp [f₂, f₁]
-    rw [Category.assoc, kernel.condition, comp_zero]
-  have hgzero : g₂ ≫ g₁ = 0 := by
-    dsimp [g₂, g₁]
-    rw [Category.assoc, kernel.condition, comp_zero]
-  have hsF : (ShortComplex.mk f₂ f₁ hfzero).Exact := by
-    apply ShortComplex.exact_of_g_is_cokernel
-    convert P.isColimit using 1
-  have hsG : (ShortComplex.mk g₂ g₁ hgzero).Exact := by
-    apply ShortComplex.exact_of_g_is_cokernel
-    convert Q.isColimit using 1
-  have hf : (ComposableArrows.mk₂ f₂ f₁).Exact := hsF.exact_toComposableArrows
-  have hg : (ComposableArrows.mk₂ g₂ g₁).Exact := hsG.exact_toComposableArrows
-  letI : Epi f₁ := P.generators.epi
-  letI : Epi g₁ := Q.generators.epi
-  let coefficients : Sheaf J CommRingCat.{w} :=
+  let R : Sheaf J CommRingCat.{w} :=
     ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪 (forget₂ CommRingCat RingCat) h𝒪⟩
-  let p := ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} coefficients).map
-      f₁).app (SheafOfModules.free Q.generators.I) ≫
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} coefficients).obj F).map g₁
-  let r := biprod.desc
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} coefficients).map f₂).app
-      (SheafOfModules.free Q.generators.I))
-    (((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} coefficients).obj
-      (SheafOfModules.free P.generators.I)).map g₂)
-  have hExact := exact_tensorSheaf_presentations_on_site
-    𝒪 h𝒪 f₂ f₁ g₂ g₁ hf hg
-  have hZero : r ≫ p = 0 := by
-    dsimp [r, p]
-    exact hExact.zero 0
-  have hEpi : Epi p := tensorSheafMapOnSite_epi 𝒪 h𝒪 f₁ g₁
-  let eRel₁ := freeTensorIso (R := ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
-    (forget₂ CommRingCat RingCat) h𝒪⟩) P.relations.I Q.generators.I
-  let eRel₂ := freeTensorIso (R := ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
-    (forget₂ CommRingCat RingCat) h𝒪⟩) P.generators.I Q.relations.I
-  let eSum :
-      (SheafOfModules.free (P.relations.I × Q.generators.I) :
-          SheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) ⊞
+  letI : Epi P.generators.π := P.generators.epi
+  letI : Epi Q.generators.π := Q.generators.epi
+  have hEpi := tensorSheafMapOnSite_epi 𝒪 h𝒪 P.generators.π Q.generators.π
+  let e : (SheafOfModules.free (P.relations.I × Q.generators.I) :
+        SheafOfModules (DCAG.SheafOfModules.TensorSheafification.structureSheaf 𝒪 h𝒪)) ⊞
       SheafOfModules.free (P.generators.I × Q.relations.I) ≅
       SheafOfModules.free ((P.relations.I × Q.generators.I) ⊕ (P.generators.I × Q.relations.I)) :=
     biprod.isoCoprod _ _ ≪≫ SheafOfModules.freeSumIso _ _
-  let eRel := biprod.mapIso eRel₁ eRel₂ ≪≫ eSum
-  let eTarget := freeTensorIso (R := ⟨𝒪, Presheaf.isSheaf_of_isSheaf_comp J 𝒪
-    (forget₂ CommRingCat RingCat) h𝒪⟩) P.generators.I Q.generators.I
-  let f : SheafOfModules.free (R := TensorSheafification.structureSheaf 𝒪 h𝒪)
-      ((P.relations.I × Q.generators.I) ⊕ (P.generators.I × Q.relations.I)) ⟶
-      SheafOfModules.free (P.generators.I × Q.generators.I) :=
-    eRel.inv ≫ r ≫ eTarget.hom
-  let target : SheafOfModules.{w} (TensorSheafification.structureSheaf 𝒪 h𝒪) :=
-    ((DCAG.SheafOfModules.Tensor.sheafTensor.{u, v, w, w, w} coefficients).obj F).obj G
-  let g : SheafOfModules.free (P.generators.I × Q.generators.I) ⟶ target :=
-    eTarget.inv ≫ p
-  have hfg : f ≫ g = 0 := by
-    exact (Category.assoc eRel.inv (r ≫ eTarget.hom) (eTarget.inv ≫ p)).trans
-      ((congrArg (fun morphism => eRel.inv ≫ morphism)
-        (Category.assoc r eTarget.hom (eTarget.inv ≫ p))).trans
-        ((congrArg (fun morphism => eRel.inv ≫ (r ≫ morphism))
-          (eTarget.hom_inv_id_assoc p)).trans
-          ((congrArg (fun morphism => eRel.inv ≫ morphism) hZero).trans (comp_zero))))
-  have hCoker' : IsColimit (CokernelCofork.ofπ g hfg) := by
-    let original : ShortComplex (SheafOfModules.{w}
-        (TensorSheafification.structureSheaf 𝒪 h𝒪)) := ShortComplex.mk r p hZero
-    let transported : ShortComplex (SheafOfModules.{w}
-        (TensorSheafification.structureSheaf 𝒪 h𝒪)) := ShortComplex.mk f g hfg
-    let comparison : original ≅ transported :=
-      ShortComplex.isoMk eRel eTarget (Iso.refl _)
-        (eRel.hom_inv_id_assoc (r ≫ eTarget.hom))
-        ((eTarget.hom_inv_id_assoc p).trans (Category.comp_id p).symm)
-    have transportedExact := (ShortComplex.exact_and_epi_g_iff_of_iso comparison).mp
-      ⟨hExact.exact 0, hEpi⟩
-    exact (transported.exact_and_epi_g_iff_g_is_cokernel.mp transportedExact).some
-  exact SheafOfModules.presentationOfIsCokernelFree f g hfg hCoker'
+  exact presentationOfExact
+    (exact_tensorSheaf_presentations_on_site 𝒪 h𝒪 _ _ _ _ (presentation_exact P)
+      (presentation_exact Q))
+    (biprod.mapIso (freeTensorIso R P.relations.I Q.generators.I)
+      (freeTensorIso R P.generators.I Q.relations.I) ≪≫ e)
+    (freeTensorIso R P.generators.I Q.generators.I)
 
 end DCAG.SheafOfModules.TensorProduct
 
@@ -227,13 +183,7 @@ open TopologicalSpace DCAG.SheafOfModules.TensorStalkRingedSpace
 open DCAG.SheafOfModules.TensorProduct
 
 /-- Restriction to an open `U` of a presheaf of `𝒪_X`-modules: the pushforward of presheaves of
-modules along `CategoryTheory.Over.forget U`.
-
-The functor being pushed forward along is given explicitly, which is what makes the two
-comparison isomorphisms below statable: written inline, the `F` of
-`PresheafOfModules.pushforward` is a metavariable that only a type ascription on the resulting
-morphism can fix, and that ascription is what used to force the comparison of the next lemma to
-be performed on whole structures. -/
+modules along `CategoryTheory.Over.forget U`. -/
 noncomputable def presheafModuleRestriction (X : AlgebraicGeometry.RingedSpace.{u, u})
     (U : Opens X.carrier) :
     PresheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj ⥤
@@ -241,26 +191,18 @@ noncomputable def presheafModuleRestriction (X : AlgebraicGeometry.RingedSpace.{
   PresheafOfModules.pushforward (F := CategoryTheory.Over.forget U)
     (𝟙 (((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).over U).obj)
 
-/-- The presheaf tensor product on `U` of the restrictions of `F` and `G` is the restriction to
-`U` of their presheaf tensor product.
-
-The two sides are definitionally equal but built by different routes, so identifying them as
-whole structures is expensive (see the implementation notes). Identifying them pointwise is
-immediate — over each open both sides are the same `TensorProduct` — and `isoMk` then reduces
-naturality to equalities of `ModuleCat` morphisms, which `cat_disch` discharges. -/
+/-- The presheaf tensor product on `U` of the restrictions of `F` and `G` is the restriction to `U`
+of their presheaf tensor product. -/
 noncomputable def tensorPresheafRestrictionIso (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
     (U : Opens X.carrier) :
     (PresheafOfModules.tensorObj (O := (X.sheaf.over U).obj) ((F.over U).val) ((G.over U).val)) ≅
       (presheafModuleRestriction X U).obj
         ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))) :=
-  PresheafOfModules.isoMk (fun _ => Iso.refl _)
+  PresheafOfModules.isoMk (fun _ ↦ Iso.refl _)
 
-/-- The restriction to `U` of the underlying presheaf of modules of `F ⊗_{𝒪_X} G` is the
-restriction of Mathlib's sheafification of the presheaf tensor product: the restriction of the
-comparison `DCAG.SheafOfModules.Tensor.sheafificationIso` with the sealed sheafification behind
-`sheafTensor`, followed by a pointwise identification for the same reason as
-`tensorPresheafRestrictionIso`. -/
+/-- The restriction to `U` of the presheaf underlying `F ⊗_{𝒪_X} G` is the restriction of the
+sheafification of the presheaf tensor product. -/
 noncomputable def tensorSheafRestrictionValIso (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
     (U : Opens X.carrier) :
@@ -279,16 +221,10 @@ noncomputable def tensorSheafRestrictionValIso (X : AlgebraicGeometry.RingedSpac
             (𝟙 ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj)).mapIso
         ((DCAG.SheafOfModules.Tensor.sheafificationIso X.sheaf).app
           (PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))) ≪≫
-    PresheafOfModules.isoMk (fun _ => Iso.refl _)
+    PresheafOfModules.isoMk (fun _ ↦ Iso.refl _)
 
-/-- The comparison morphism from the presheaf tensor product formed on `U` to the restriction to
-`U` of the tensor product sheaf: the restriction of the sheafification unit, pre- and
-post-composed with the two pointwise identifications.
-
-Ascribing the restricted sheafification unit directly to this type, without the two pointwise
-identifications, is what made `tensorRestrictionIso` need an unbounded heartbeat budget: the
-ascription performs both identifications on whole structures, and `Meta.letToHave` then performs
-one of them a third time. -/
+/-- The comparison from the presheaf tensor product formed on `U` to the restriction to `U` of the
+tensor product sheaf. -/
 noncomputable def tensorRestrictionPresheafHom
     (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
@@ -302,9 +238,8 @@ noncomputable def tensorRestrictionPresheafHom
         ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val)))) ≫
     (tensorSheafRestrictionValIso X F G U).hom
 
-/-- The morphism from the tensor product sheaf formed on `U` to the restriction to `U` of the
-tensor product sheaf, obtained from `tensorRestrictionPresheafHom` by the sheafification
-adjunction.  It is an isomorphism, and `tensorRestrictionIso` is its inverse. -/
+/-- The morphism from the tensor product sheaf formed on `U` to the restriction to `U` of the tensor
+product sheaf, obtained from `tensorRestrictionPresheafHom` by the sheafification adjunction. -/
 noncomputable def tensorRestrictionMap
     (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
@@ -320,125 +255,81 @@ noncomputable def tensorRestrictionMap
   ((DCAG.SheafOfModules.Tensor.sheafificationAdjunction (X.sheaf.over U)).homEquiv _ _).symm
     (tensorRestrictionPresheafHom X F G U)
 
-/-- `tensorRestrictionMap` is an isomorphism: it is the sheafification of the comparison morphism
-on presheaves followed by the counit, and that comparison morphism is locally bijective, so it
-becomes an isomorphism after sheafification. -/
-instance isIso_tensorRestrictionMap
+/-- The restriction to `U` of the sheafification unit of a presheaf of modules is a local
+isomorphism. -/
+private theorem W_toPresheaf_map_sheafifyUnit (X : AlgebraicGeometry.RingedSpace.{u, u})
+    (U : Opens X.carrier)
+    (P : PresheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj) :
+    ((Opens.grothendieckTopology X.carrier).over U).W ((PresheafOfModules.toPresheaf
+      (DCAG.SheafOfModules.Tensor.ringSheaf (X.sheaf.over U)).obj).map
+        ((presheafModuleRestriction X U).map
+          (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X P))) := by
+  let J := Opens.grothendieckTopology X.carrier
+  let f := (PresheafOfModules.toPresheaf (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf).obj).map
+    (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X P)
+  have h : J.W f := J.W_toSheafify P.presheaf
+  have := h.isLocallyInjective
+  have := h.isLocallySurjective
+  exact (GrothendieckTopology.W_iff_isLocallyBijective _ _).2
+    ⟨Presheaf.isLocallyInjective_whisker (J.over U) J (CategoryTheory.Over.forget U) f,
+      Presheaf.isLocallySurjective_whisker (J.over U) J (CategoryTheory.Over.forget U) f⟩
+
+/-- `tensorRestrictionPresheafHom` is a local isomorphism. -/
+private theorem W_toPresheaf_map_tensorRestrictionPresheafHom
     (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
-    (U : Opens X.carrier) : IsIso (tensorRestrictionMap X F G U) := by
-  let J := Opens.grothendieckTopology X.carrier
-  let JU := J.over U
-  let P := PresheafOfModules.tensorObj (O := (X.sheaf.over U).obj) (F.over U).val (G.over U).val
-  let M := ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-    (F)).obj (G))).over U
-  let mid := (presheafModuleRestriction X U).map
+    (U : Opens X.carrier) :
+    ((Opens.grothendieckTopology X.carrier).over U).W ((PresheafOfModules.toPresheaf
+      (DCAG.SheafOfModules.Tensor.ringSheaf (X.sheaf.over U)).obj).map
+        (tensorRestrictionPresheafHom X F G U)) := by
+  let T := PresheafOfModules.toPresheaf (DCAG.SheafOfModules.Tensor.ringSheaf (X.sheaf.over U)).obj
+  let W := ((Opens.grothendieckTopology X.carrier).over U).W (A := AddCommGrpCat.{u})
+  let f := (presheafModuleRestriction X U).map
     (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-      ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))))
-  let γ : P ⟶ M.val := (tensorPresheafRestrictionIso X F G U).hom ≫ mid ≫
-    (tensorSheafRestrictionValIso X F G U).hom
-  let toAbU := PresheafOfModules.toPresheaf
-    (DCAG.SheafOfModules.Tensor.ringSheaf (X.sheaf.over U)).obj
-  have sourceBijective : ∀ (sectionObj : (Over U)ᵒᵖ),
-      Function.Bijective ((toAbU.map (tensorPresheafRestrictionIso X F G U).hom).app sectionObj) :=
-    fun sectionObj => ConcreteCategory.bijective_of_isIso
-      ((toAbU.mapIso (tensorPresheafRestrictionIso X F G U)).app sectionObj).hom
-  have targetBijective : ∀ (sectionObj : (Over U)ᵒᵖ),
-      Function.Bijective ((toAbU.map (tensorSheafRestrictionValIso X F G U).hom).app sectionObj) :=
-    fun sectionObj => ConcreteCategory.bijective_of_isIso
-      ((toAbU.mapIso (tensorSheafRestrictionValIso X F G U)).app sectionObj).hom
-  have hmidI : Presheaf.IsLocallyInjective JU (toAbU.map mid) := by
-    change Presheaf.IsLocallyInjective JU (Functor.whiskerLeft
-      (CategoryTheory.Over.forget U).op
-      ((PresheafOfModules.toPresheaf
-        ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj).map
-        (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))))))
-    let : Presheaf.IsLocallyInjective J
-        ((PresheafOfModules.toPresheaf
-          ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj).map
-          (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-            ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))))) := by
-      change Presheaf.IsLocallyInjective J
-        (CategoryTheory.toSheafify J
-          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))).presheaf)
-      infer_instance
-    exact Presheaf.isLocallyInjective_whisker JU J
-      (CategoryTheory.Over.forget U) _
-  have hmidS : Presheaf.IsLocallySurjective JU (toAbU.map mid) := by
-    change Presheaf.IsLocallySurjective JU (Functor.whiskerLeft
-      (CategoryTheory.Over.forget U).op
-      ((PresheafOfModules.toPresheaf
-        ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj).map
-        (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))))))
-    let : Presheaf.IsLocallySurjective J
-        ((PresheafOfModules.toPresheaf
-          ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)).obj).map
-          (DCAG.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X
-            ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))))) := by
-      change Presheaf.IsLocallySurjective J
-        (CategoryTheory.toSheafify J
-          ((PresheafOfModules.tensorObj (O := (X).presheaf) (F.val) (G.val))).presheaf)
-      infer_instance
-    exact Presheaf.isLocallySurjective_whisker JU J
-      (CategoryTheory.Over.forget U) _
-  -- Term mode with an explicitly applied `congrArg`: `rw [Functor.map_comp]` reports the
-  -- pattern as absent here, the two `Category` instances on the index presheaf being reached
-  -- by different routes.
-  have hsplit : toAbU.map γ = toAbU.map (tensorPresheafRestrictionIso X F G U).hom ≫
-      toAbU.map mid ≫ toAbU.map (tensorSheafRestrictionValIso X F G U).hom :=
-    (toAbU.map_comp _ _).trans
-      (congrArg (fun z => toAbU.map (tensorPresheafRestrictionIso X F G U).hom ≫ z)
-        (toAbU.map_comp mid (tensorSheafRestrictionValIso X F G U).hom))
-  have hγI : Presheaf.IsLocallyInjective JU (toAbU.map γ) := by
-    have sourceInjective := Presheaf.isLocallyInjective_of_injective JU
-      (toAbU.map (tensorPresheafRestrictionIso X F G U).hom)
-      (fun sectionObj => (sourceBijective sectionObj).injective)
-    have targetInjective := Presheaf.isLocallyInjective_of_injective JU
-      (toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      (fun sectionObj => (targetBijective sectionObj).injective)
-    have middleTargetInjective := @Presheaf.isLocallyInjective_comp _ _ _ _ _ _ _ _ JU _ _ _
-      (toAbU.map mid) (toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      hmidI targetInjective
-    have composed := @Presheaf.isLocallyInjective_comp _ _ _ _ _ _ _ _ JU _ _ _
-      (toAbU.map (tensorPresheafRestrictionIso X F G U).hom)
-      (toAbU.map mid ≫ toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      sourceInjective middleTargetInjective
-    exact (congrArg (fun morphism => Presheaf.IsLocallyInjective JU morphism) hsplit).mpr composed
-  have hγS : Presheaf.IsLocallySurjective JU (toAbU.map γ) := by
-    have sourceSurjective := Presheaf.isLocallySurjective_of_surjective JU
-      (toAbU.map (tensorPresheafRestrictionIso X F G U).hom)
-      (fun sectionObj => (sourceBijective sectionObj).surjective)
-    have targetSurjective := Presheaf.isLocallySurjective_of_surjective JU
-      (toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      (fun sectionObj => (targetBijective sectionObj).surjective)
-    have middleTargetSurjective := @Presheaf.isLocallySurjective_comp _ _ JU _ _ _ _ _ _ _ _ _
-      (toAbU.map mid) (toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      hmidS targetSurjective
-    have composed := @Presheaf.isLocallySurjective_comp _ _ JU _ _ _ _ _ _ _ _ _
-      (toAbU.map (tensorPresheafRestrictionIso X F G U).hom)
-      (toAbU.map mid ≫ toAbU.map (tensorSheafRestrictionValIso X F G U).hom)
-      sourceSurjective middleTargetSurjective
-    exact (congrArg (fun morphism => Presheaf.IsLocallySurjective JU morphism) hsplit).mpr composed
-  have hγW : JU.W (toAbU.map γ) :=
-    (JU.W_iff_isLocallyBijective _).2 ⟨hγI, hγS⟩
-  -- `tensorRestrictionMap` is the sheafification of `γ` followed by the counit, an isomorphism;
-  -- the sheafification of `γ` is an isomorphism because `γ` is locally bijective.
-  have : IsIso ((SheafOfModules.toSheaf _).map
-      ((DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)).map γ)) :=
+      (PresheafOfModules.tensorObj (O := X.presheaf) F.val G.val))
+  have h : T.map (tensorRestrictionPresheafHom X F G U) =
+      T.map (tensorPresheafRestrictionIso X F G U).hom ≫ T.map f ≫
+        T.map (tensorSheafRestrictionValIso X F G U).hom :=
+    (T.map_comp _ _).trans (congrArg (T.map (tensorPresheafRestrictionIso X F G U).hom ≫ ·)
+      (T.map_comp f (tensorSheafRestrictionValIso X F G U).hom))
+  exact (congrArg (fun g ↦ W g) h).mpr (W.comp_mem _ _
+    (W.of_isIso (T.mapIso (tensorPresheafRestrictionIso X F G U)).hom)
+    (W.comp_mem _ _ (W_toPresheaf_map_sheafifyUnit X U _)
+      (W.of_isIso (T.mapIso (tensorSheafRestrictionValIso X F G U)).hom)))
+
+/-- The sheafification of `tensorRestrictionPresheafHom` is an isomorphism. -/
+private theorem isIso_sheafification_map_tensorRestrictionPresheafHom
+    (X : AlgebraicGeometry.RingedSpace.{u, u})
+    (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
+    (U : Opens X.carrier) :
+    IsIso ((DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)).map
+      (tensorRestrictionPresheafHom X F G U)) := by
+  let S := DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)
+  let JU := (Opens.grothendieckTopology X.carrier).over U
+  let γ := tensorRestrictionPresheafHom X F G U
+  have hγ : JU.W ((PresheafOfModules.toPresheaf
+      (DCAG.SheafOfModules.Tensor.ringSheaf (X.sheaf.over U)).obj).map γ) :=
+    W_toPresheaf_map_tensorRestrictionPresheafHom X F G U
+  have : IsIso ((SheafOfModules.toSheaf _).map (S.map γ)) :=
     (NatIso.isIso_map_iff
       (DCAG.SheafOfModules.Tensor.sheafificationCompToSheaf (X.sheaf.over U)) γ).2
-      ((JU.W_iff _).mp hγW)
-  have : IsIso ((DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)).map γ) :=
-    isIso_of_reflects_iso _ (SheafOfModules.toSheaf _)
-  have hcounit : tensorRestrictionMap X F G U =
-      (DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)).map γ ≫
-        (DCAG.SheafOfModules.Tensor.sheafificationAdjunction (X.sheaf.over U)).counit.app M :=
+      ((JU.W_iff _).mp hγ)
+  exact isIso_of_reflects_iso (S.map γ) (SheafOfModules.toSheaf _)
+
+/-- `tensorRestrictionMap` is an isomorphism. -/
+instance isIso_tensorRestrictionMap (X : AlgebraicGeometry.RingedSpace.{u, u})
+    (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
+    (U : Opens X.carrier) : IsIso (tensorRestrictionMap X F G U) := by
+  let M := (((DCAG.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf, X.IsSheaf⟩).obj F).obj G).over U
+  have h : tensorRestrictionMap X F G U =
+      (DCAG.SheafOfModules.Tensor.sheafification (X.sheaf.over U)).map
+        (tensorRestrictionPresheafHom X F G U) ≫
+      (DCAG.SheafOfModules.Tensor.sheafificationAdjunction (X.sheaf.over U)).counit.app M :=
     Adjunction.homEquiv_counit _ _ _ _
-  rw [hcounit]
-  exact IsIso.comp_isIso' this (NatIso.isIso_app_of_isIso
-    (DCAG.SheafOfModules.Tensor.sheafificationAdjunction (X.sheaf.over U)).counit M)
+  rw [h]
+  exact IsIso.comp_isIso' (isIso_sheafification_map_tensorRestrictionPresheafHom X F G U)
+    (NatIso.isIso_app_of_isIso
+      (DCAG.SheafOfModules.Tensor.sheafificationAdjunction (X.sheaf.over U)).counit M)
 
 /-- The restriction to an open `U` of the tensor product of two sheaves of modules is the tensor
 product, formed on `U`, of their restrictions. -/
@@ -456,7 +347,9 @@ noncomputable def tensorRestrictionIso
             ((F.over U))).obj ((G.over U))) :=
   (asIso (tensorRestrictionMap X F G U)).symm
 
-theorem tensor_isQC (X : AlgebraicGeometry.RingedSpace.{u, u})
+/-- The tensor product of two quasi-coherent modules on a ringed space is quasi-coherent. -/
+@[stacks 01CE "tensor_quasicoherent"]
+instance tensorSheaf_isQuasicoherent (X : AlgebraicGeometry.RingedSpace.{u, u})
     (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
     [F.IsQuasicoherent] [G.IsQuasicoherent] :
     ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
@@ -465,71 +358,26 @@ theorem tensor_isQC (X : AlgebraicGeometry.RingedSpace.{u, u})
     (SheafOfModules.IsQuasicoherent.nonempty_quasicoherentData (M := F)).some
   let qG : SheafOfModules.QuasicoherentData.{u, u, u, u} G :=
     (SheafOfModules.IsQuasicoherent.nonempty_quasicoherentData (M := G)).some
-  let J := Opens.grothendieckTopology X.carrier
-  have hF : TopologicalSpace.IsOpenCover qF.X :=
-    (Opens.coversTop_iff X.carrier qF.X).mp qF.coversTop
-  have hG : TopologicalSpace.IsOpenCover qG.X :=
-    (Opens.coversTop_iff X.carrier qG.X).mp qG.coversTop
-  have hPair : J.CoversTop (fun ij : qF.I × qG.I => qF.X ij.1 ⊓ qG.X ij.2) := by
-    rw [Opens.coversTop_iff X.carrier]
-    apply top_unique
-    intro x hx
-    have hxF : x ∈ (⋃ i, (qF.X i : Set X.carrier)) := by simp [hF.iSup_set_eq_univ]
-    have hxG : x ∈ (⋃ j, (qG.X j : Set X.carrier)) := by simp [hG.iSup_set_eq_univ]
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hxF
-    obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hxG
-    exact (Opens.mem_iSup).2 ⟨(i, j), ⟨hi, hj⟩⟩
+  have hF : TopologicalSpace.IsOpenCover qF.X := (Opens.coversTop_iff _ _).mp qF.coversTop
+  have hG : TopologicalSpace.IsOpenCover qG.X := (Opens.coversTop_iff _ _).mp qG.coversTop
   let qT : ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj
-      (F)).obj (G))).QuasicoherentData := {
-    I := qF.I × qG.I
-    X ij := qF.X ij.1 ⊓ qG.X ij.2
-    coversTop := hPair
-    presentation := fun ij => by
-      let U := qF.X ij.1
-      let V := qG.X ij.2
-      let W := U ⊓ V
-      have hWU : W ≤ U := inf_le_left
-      have hWV : W ≤ V := inf_le_right
-      let fU := SheafOfModules.overMap (R :=
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))
-        (homOfLE hWU)
-      let gV := SheafOfModules.overMap (R :=
-        (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf))
-        (homOfLE hWV)
-      haveI : PreservesColimitsOfSize fU := inferInstance
-      haveI : PreservesColimitsOfSize gV := inferInstance
-      let pF₀ := (qF.presentation ij.1).map fU
-        (SheafOfModules.overMapUnitIso (R :=
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)) (homOfLE hWU))
-      let pG₀ := (qG.presentation ij.2).map gV
-        (SheafOfModules.overMapUnitIso (R :=
-          (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)) (homOfLE hWV))
-      let pF := pF₀.ofIsIso ((SheafOfModules.overFunctorMap
-        (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)) (homOfLE hWU)).app
-          F).hom
-      let pG := pG₀.ofIsIso ((SheafOfModules.overFunctorMap
-        (R := (DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)) (homOfLE hWV)).app
-          G).hom
-      let JW := J.over W
-      let 𝒪 := (X.sheaf.over W).obj
-      let h𝒪 := (Presheaf.isSheaf_iff_isSheaf_comp JW 𝒪
-        (forget₂ CommRingCat RingCat)).mp (X.sheaf.over W).property
-      let e := tensorRestrictionIso X F G W
-      letI : IsIso e.symm.hom := e.symm.isIso_hom
-      exact (tensorPresentation 𝒪 h𝒪 pF pG).ofIsIso
-        e.symm.hom
-  }
+      (F)).obj (G))).QuasicoherentData :=
+    { I := qF.I × qG.I
+      X := fun ij ↦ qF.X ij.1 ⊓ qG.X ij.2
+      coversTop := (Opens.coversTop_iff _ _).mpr <| top_unique fun x _ ↦ by
+        obtain ⟨i, hi⟩ := hF.exists_mem x
+        obtain ⟨j, hj⟩ := hG.exists_mem x
+        exact Opens.mem_iSup.2 ⟨(i, j), hi, hj⟩
+      presentation := fun ij ↦
+        let e := tensorRestrictionIso X F G (qF.X ij.1 ⊓ qG.X ij.2)
+        have : IsIso e.inv := e.isIso_inv
+        (tensorPresentation (X.sheaf.over (qF.X ij.1 ⊓ qG.X ij.2)).obj
+          ((Presheaf.isSheaf_iff_isSheaf_comp _ _ (forget₂ CommRingCat RingCat)).mp
+            (X.sheaf.over (qF.X ij.1 ⊓ qG.X ij.2)).property)
+          (DCAG.SheafOfModules.LocalKernel.presentationOver (M := F) (homOfLE inf_le_left)
+            (qF.presentation ij.1))
+          (DCAG.SheafOfModules.LocalKernel.presentationOver (M := G) (homOfLE inf_le_right)
+            (qG.presentation ij.2))).ofIsIso e.inv }
   exact qT.isQuasicoherent
-
-/-- **Stacks Project, Tag 01CE.** The tensor product of two quasi-coherent
-modules on a ringed space is quasi-coherent. -/
-@[stacks 01CE "tensor_quasicoherent"]
-instance tensorSheaf_isQuasicoherent
-    (X : AlgebraicGeometry.RingedSpace.{u, u})
-    (F G : SheafOfModules.{u} ((DCAG.SheafOfModules.Tensor.ringSheaf X.sheaf)))
-    [F.IsQuasicoherent] [G.IsQuasicoherent] :
-    ((((DCAG.SheafOfModules.Tensor.sheafTensor ⟨((X)).presheaf, ((X)).IsSheaf⟩).obj (F)).obj
-        (G))).IsQuasicoherent := tensor_isQC
-      X F G
 
 end AlgebraicGeometry

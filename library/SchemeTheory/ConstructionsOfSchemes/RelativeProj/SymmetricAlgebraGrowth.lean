@@ -7,7 +7,7 @@ module
 
 public import SchemeTheory.ConstructionsOfSchemes.ProjectiveBundle.Projective
 public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.CohomologyGrowth
-public import SchemeTheory.ConstructionsOfSchemes.Spaces.ProjectiveBundleProper
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProj.SymmetricAlgebraFiniteness
 public import SchemeTheory.ConstructionsOfSchemes.SymmetricSituation.DegreeOneGeneration
 public import SchemeTheory.Varieties.TwistedSheaf.Dimension
 

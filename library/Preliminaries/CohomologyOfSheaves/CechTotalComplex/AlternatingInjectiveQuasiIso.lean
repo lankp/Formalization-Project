@@ -2,65 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/AlternatingInjectiveQuasiIso.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.CategoryTheory.Limits.Preorder
 public import Preliminaries.CohomologyOfSheaves.Cech.AlternatingGlobalSections
+public import Preliminaries.CohomologyOfSheaves.Cech.ComplexComparison
 public import Preliminaries.CohomologyOfSheaves.CechAcyclicity.FlasqueAlternatingVanishing
 public import Preliminaries.CohomologyOfSheaves.CechOfSheavesOfModules.InjectiveVanishing
 public import Preliminaries.CohomologyOfSheaves.CechTotalComplex.InjectiveQuasiIso
+public import Preliminaries.DerivedCategories.TricomplexRotation
 
 /-!
-# The alternating Čech comparison for a complex of injectives
+# The alternating Čech complex of a complex of injectives
 
-Let `(X, O_X)` be a ringed space and let `U : I → Opens X` be a *finite* open covering of `X`.
-For an arbitrary — in particular unbounded — complex `K^•` of injective sheaves of
-`O_X`-modules the canonical map
+Let `(X, O_X)` be a ringed space and `U` a finite open cover of `X`. For every complex `K` of
+injective `O_X`-modules, bounded or not, the map `Γ(X, K) ⟶ Tot(Č_alt(U, K))` is a
+quasi-isomorphism. This is an instance of [Stacks, Tag 0133], since the alternating cochains of a
+finite cover are zero in high degrees.
 
-`Γ(X, K^•) ⟶ Tot(Č_alt^•(U, K^•))`
+## Main definitions
 
-of Tag 08C0 from the complex of global sections to the total alternating Čech complex is a
-quasi-isomorphism.
+* `DCAG.Cech.alternatingCechToCech`: the inclusion of the alternating Čech complex in the Čech
+  complex.
 
 ## Main results
 
-* `DCAG.Cech.isZero_alternatingSubgroup_of_card_lt`: alternating Čech cochains of degree at
-  least the number of members of the family vanish.
-* `DCAG.Cech.isIso_kernelLift_of_hom`: a kernel-form augmentation transports along a
-  morphism of complexes that is invertible in degree zero and monic in degree one.
-* `DCAG.Cech.isIso_globalSectionsAlternatingCechRestriction_kernelLift`: Tag 01EG in
-  alternating kernel form.
-* `DCAG.Cech.quasiIso_globalSectionsToAlternatingCech_of_injective`: the comparison is a
-  quasi-isomorphism for a complex of injectives over a finite covering.
-
-## Implementation notes
-
-The statement is an instance of the resolution criterion for a total complex, Tag 0133 in the
-form `quasiIso_total_of_resolution_flip`. The difference from the non-alternating
-`DCAG.Cech.quasiIso_globalSectionsToCech_of_injective` is where the finiteness comes from:
-there the complex `K^•` is assumed bounded below, which bounds the diagonals of the Čech
-bicomplex from one side and the nonnegativity of the Čech degree bounds them from the other;
-here `K^•` is arbitrary and the covering is finite, so the *alternating* Čech complex itself is
-bounded — an alternating cochain indexed by tuples longer than the number of members of the
-family vanishes, because such a tuple has a repeated index.
-
-The column exactness in positive degrees is alternating Čech acyclicity of the abelian sheaf
-underlying an injective sheaf of modules, which is `underlying_isFlasque` (the abelian-group
-shadow of Tag 01EP) followed by `isZero_alternatingCechComplex_homology_of_isFlasque`.
-
-In degree zero the criterion asks for an isomorphism onto the kernel of the first alternating
-Čech differential. That is Tag 01EG, which
-`DCAG.Cech.isIso_globalSectionsCechRestriction_kernelLift` provides for Mathlib's Čech
-complex; `isIso_kernelLift_of_hom` carries it across the canonical inclusion of the
-alternating Čech complex followed by `DCAG.Cech.cechComplexIso`, which is invertible in
-degree zero — a degree-zero index tuple has a single entry, so every degree-zero cochain is
-alternating — and monic in degree one. The comparison isomorphisms between the nonnegatively
-graded alternating Čech complex and the integer-indexed one are then handled by
-`DCAG.Cech.isIso_extendZero_kernelLift`.
-
-The space and the coefficient universes coincide, as the existing Čech product API and Tag
-01EG require.
+* `DCAG.Cech.isZero_alternatingSubgroup_of_card_lt`: the alternating cochains of a finite cover are
+  zero in high degrees.
+* `DCAG.Cech.isIso_globalSectionsAlternatingCechRestriction_kernelLift`: the global sections of a
+  sheaf of modules are the kernel of the first alternating Čech differential.
+* `DCAG.Cech.isZero_alternatingCechHomology_of_injective`: the alternating Čech cohomology of an
+  injective module is zero in positive degrees.
+* `DCAG.Cech.quasiIso_globalSectionsToAlternatingCech_of_injective`: the quasi-isomorphism.
 
 ## References
 
@@ -75,7 +50,7 @@ The space and the coefficient universes coincide, as the existing Čech product 
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape TopologicalSpace Opposite
-open DCAG.TotalComplexQuasiIso
+open DCAG.TotalComplexQuasiIso HomologicalComplex₂
 
 universe u v w
 
@@ -83,8 +58,8 @@ namespace DCAG.Cech
 
 /-! ### Alternating cochains over a finite family -/
 
-/-- Over a finite family of opens the alternating Čech cochains vanish in every degree at
-least the number of members of the family: a longer index tuple has a repeated index. -/
+/-- The alternating Čech cochains of a finite family are zero in every degree at least the number of
+its members. -/
 theorem isZero_alternatingSubgroup_of_card_lt {Y : TopCat.{u}} {J : Type v} [Finite J]
     (V : J → Opens Y) (ℱ : TopCat.Presheaf Ab.{w} Y) (p : ℕ) (hp : Nat.card J < p + 1) :
     IsZero (AddCommGrpCat.of (CechCochains.alternatingSubgroup V ℱ p)) := by
@@ -96,11 +71,9 @@ theorem isZero_alternatingSubgroup_of_card_lt {Y : TopCat.{u}} {J : Type v} [Fin
 
 /-! ### Transport of a kernel-form augmentation -/
 
-/-- **Transport of a kernel-form augmentation.** Let `φ : C ⟶ D` be a morphism of
-nonnegatively graded complexes which is invertible in degree zero and monic in degree one, and
-let `u` be an isomorphism of the two augmenting objects compatible with `φ`. If the
-augmentation of `D` is an isomorphism onto the kernel of its first differential, so is the
-augmentation of `C`. -/
+/-- Let `φ : C ⟶ D` be a map of complexes that is an isomorphism in degree zero and a monomorphism
+in degree one, compatible with an isomorphism of augmentations. If the augmentation of `D` is the
+kernel of the first differential, then so is the augmentation of `C`. -/
 theorem isIso_kernelLift_of_hom {A : Type*} [Category A] [Abelian A]
     {C D : CochainComplex A ℕ} (φ : C ⟶ D) [IsIso (φ.f 0)] [Mono (φ.f 1)]
     {P Q : A} (u : P ⟶ Q) [IsIso u]
@@ -127,20 +100,19 @@ theorem isIso_kernelLift_of_hom {A : Type*} [Category A] [Abelian A]
 
 variable (X : TopCat.{u}) {I : Type u} (U : I → Opens X)
 
-/-- Every degree-zero Čech cochain is alternating: a degree-zero index tuple has a single
-entry, so it is injective and no two of its positions differ. -/
+/-- Every Čech cochain of degree zero is alternating. -/
 theorem alternatingSubgroup_zero_eq_top (ℱ : TopCat.Presheaf Ab.{u} X) :
     CechCochains.alternatingSubgroup U ℱ 0 = ⊤ := by
   refine eq_top_iff.2 fun s _ ↦ ⟨fun i hi ↦ ?_, fun i a b hab ↦ ?_⟩
   · exact absurd (fun a b _ ↦ (Fin.eq_zero a).trans (Fin.eq_zero b).symm) hi
   · exact absurd ((Fin.eq_zero a).trans (Fin.eq_zero b).symm) hab
 
-/-- The inclusion of the alternating cochains of a fixed degree is monic. -/
+/-- The inclusion of the alternating cochains is a monomorphism. -/
 private theorem mono_ofHom_alternatingSubgroup_subtype (ℱ : TopCat.Presheaf Ab.{u} X) (p : ℕ) :
     Mono (AddCommGrpCat.ofHom (CechCochains.alternatingSubgroup U ℱ p).subtype) :=
   (AddCommGrpCat.mono_iff_injective _).2 Subtype.val_injective
 
-/-- In degree zero the canonical inclusion of the alternating Čech complex is invertible. -/
+/-- The inclusion of the alternating Čech complex is an isomorphism in degree zero. -/
 theorem isIso_alternatingCechInclusion_f_zero (ℱ : TopCat.Presheaf Ab.{u} X) :
     IsIso ((alternatingCechInclusion U ℱ).f 0) := by
   rw [alternatingCechInclusion_f]
@@ -150,25 +122,24 @@ theorem isIso_alternatingCechInclusion_f_zero (ℱ : TopCat.Presheaf Ab.{u} X) :
       ⟨⟨s, by simp [alternatingSubgroup_zero_eq_top]⟩, rfl⟩
   exact isIso_of_mono_of_epi _
 
-/-- The canonical inclusion of the alternating Čech complex is monic in every degree. -/
+/-- The inclusion of the alternating Čech complex is a monomorphism in every degree. -/
 theorem mono_alternatingCechInclusion_f (ℱ : TopCat.Presheaf Ab.{u} X) (p : ℕ) :
     Mono ((alternatingCechInclusion U ℱ).f p) := by
   rw [alternatingCechInclusion_f]
   exact mono_ofHom_alternatingSubgroup_subtype X U ℱ p
 
-/-- The isomorphism between the universe lift of an abelian group and the group itself. -/
+/-- The universe lift of an abelian group is isomorphic to the group. -/
 noncomputable def uliftSectionsIso (A : Ab.{u}) :
     (AddCommGrpCat.uliftFunctor.{u, u}).obj A ≅ A :=
   AddEquiv.toAddCommGrpIso (AddEquiv.ulift (α := (A : Type u)))
 
-/-- The alternating Čech complex included into Mathlib's Čech complex. -/
+/-- The inclusion of the alternating Čech complex in the Čech complex. -/
 noncomputable def alternatingCechToCech (ℱ : TopCat.Presheaf Ab.{u} X) :
     alternatingCechComplex U ℱ ⟶ (CategoryTheory.cechComplexFunctor U).obj ℱ :=
   alternatingCechInclusion U ℱ ≫ (cechComplexIso U ℱ).hom
 
-/-- The degree-zero augmentation of the alternating Čech complex is the augmentation of
-Mathlib's Čech complex, read through the inclusion of the alternating subcomplex and the
-universe lift on global sections. -/
+/-- The augmentation of the alternating Čech complex by the global sections followed by the
+inclusion is the augmentation of the Čech complex. -/
 theorem globalSectionsAlternatingCechRestriction_comp (ℱ : TopCat.Presheaf Ab.{u} X) :
     globalSectionsAlternatingCechRestriction X U ℱ ≫ (alternatingCechToCech X U ℱ).f 0 =
       (uliftSectionsIso (ℱ.obj (op ⊤))).hom ≫ globalSectionsCechRestriction X U ℱ 0 := by
@@ -188,9 +159,8 @@ theorem globalSectionsAlternatingCechRestriction_comp (ℱ : TopCat.Presheaf Ab.
     cechComplexObjIso_hom_comp_cechπ_eval, hR]
   exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun _ ↦ rfl)
 
-/-- **Tag 01EG in alternating kernel form.** For a sheaf of modules, the degree-zero
-augmentation of the alternating Čech complex of the underlying abelian presheaf is an
-isomorphism onto the kernel of the first alternating Čech differential. -/
+/-- The global sections of a sheaf of modules are the kernel of the first alternating Čech
+differential. -/
 theorem isIso_globalSectionsAlternatingCechRestriction_kernelLift
     {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}} (hU : (⊤ : Opens X) = iSup U)
     (M : SheafOfModules.{u} R) :
@@ -220,9 +190,7 @@ theorem isIso_globalSectionsAlternatingCechRestriction_kernelLift
 
 /-! ### The comparison for a complex of injectives -/
 
-/-- **Alternating Čech acyclicity of an injective sheaf of modules.** The abelian sheaf
-underlying an injective sheaf of modules is flasque, and a flasque sheaf has vanishing
-positive-degree alternating Čech cohomology. -/
+/-- The alternating Čech cohomology of an injective sheaf of modules is zero in positive degrees. -/
 theorem isZero_alternatingCechHomology_of_injective
     {Y : TopCat.{u}} {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
     {J : Type u} (V : J → Opens Y) (M : SheafOfModules.{u} S) [Injective M]
@@ -233,28 +201,27 @@ theorem isZero_alternatingCechHomology_of_injective
   exact isZero_alternatingCechComplex_homology_of_isFlasque V
     (DCAG.Cohomology.CechSheaf.abSheaf M) p hp
 
-/-- The degree-zero augmentation of Tag 08C0 as a map into the degree-zero row of the flipped
-alternating Čech bicomplex. -/
+/-- The augmentation of the alternating Čech bicomplex by the complex of global sections. -/
 noncomputable def globalSectionsToAlternatingCechRowZero
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) :
     (globalSectionsUliftComplexFunctor.{u, u, u} X).obj L ⟶
-      rowZero ((alternatingCechBicomplexFunctor U).obj L).flip where
+      HomologicalComplex₂.rowZero ((alternatingCechBicomplexFunctor U).obj L).flip where
   f n := globalSectionsAlternatingCechRestrictionInt X U (L.X n)
   comm' := by
     rintro n _ rfl
     exact (globalSectionsAlternatingCechRestrictionInt_naturality X U (L.d n (n + 1))).symm
 
-/-- The flipped alternating Čech bicomplex vanishes in negative Čech degree. -/
+/-- The alternating Čech bicomplex is zero in negative Čech degree. -/
 theorem isZero_alternatingCechBicomplex_flip_X_X_of_neg
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) (p q : ℤ) (hq : q < 0) :
     IsZero ((((alternatingCechBicomplexFunctor U).obj L).flip.X p).X q) := by
   change IsZero (((alternatingCechComplex U (L.X p)).extend embeddingUpNat).X q)
   refine HomologicalComplex.isZero_extend_X _ _ _ fun i hi ↦ ?_
   change (i : ℤ) = q at hi
-  omega
+  lia
 
-/-- Over a finite family the flipped alternating Čech bicomplex vanishes in every Čech degree
-at least the number of members of the family. -/
+/-- The alternating Čech bicomplex of a finite family is zero in every Čech degree at least the
+number of its members. -/
 theorem isZero_alternatingCechBicomplex_flip_X_X_of_card_le [Finite I]
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) (p q : ℤ)
     (hq : (Nat.card I : ℤ) ≤ q) :
@@ -265,22 +232,39 @@ theorem isZero_alternatingCechBicomplex_flip_X_X_of_card_le [Finite I]
   rw [alternatingCechComplex_X]
   refine isZero_alternatingSubgroup_of_card_lt U (L.X p) q.toNat ?_
   have := Int.self_le_toNat q
-  omega
+  lia
 
-/-- Over a finite family the flipped alternating Čech bicomplex has finite diagonals. -/
+/-- The alternating Čech bicomplex of a finite family has finite diagonals. -/
 theorem diagonalFinite_alternatingCechBicomplex_flip [Finite I]
     (L : CochainComplex ((Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}) ℤ) :
-    DiagonalFinite ((alternatingCechBicomplexFunctor U).obj L).flip := by
+    HomologicalComplex₂.DiagonalFinite ((alternatingCechBicomplexFunctor U).obj L).flip := by
   intro n
   refine (Set.finite_Icc (n - (Nat.card I : ℤ) + 1) n).subset fun p hp ↦ ⟨?_, ?_⟩
   · by_contra
-    exact hp (isZero_alternatingCechBicomplex_flip_X_X_of_card_le X U L p (n - p) (by omega))
+    exact hp (isZero_alternatingCechBicomplex_flip_X_X_of_card_le X U L p (n - p) (by lia))
   · by_contra
-    exact hp (isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L p (n - p) (by omega))
+    exact hp (isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L p (n - p) (by lia))
 
-/-- **The alternating Čech comparison for a complex of injectives.** For a finite open covering
-of `X`, the canonical map from the complex of global sections of a complex of injective sheaves
-of modules to its total alternating Čech complex is a quasi-isomorphism. -/
+/-- The columns of the alternating Čech bicomplex of a complex of injective modules are exact
+outside Čech degree zero. -/
+private theorem exactAt_alternatingCechBicomplex_flip_X
+    {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
+    (K : CochainComplex (SheafOfModules.{u} R) ℤ) (hKinj : ∀ n : ℤ, Injective (K.X n)) (p : ℤ)
+    {q : ℤ} (hq : q ≠ 0) :
+    (((alternatingCechBicomplexFunctor U).obj
+      ((underlyingPresheafComplexFunctor X R).obj K)).flip.X p).ExactAt q := by
+  let L := (underlyingPresheafComplexFunctor X R).obj K
+  by_cases hneg : q < 0
+  · exact HomologicalComplex.ExactAt.of_isZero
+      (isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L p q hneg)
+  · have hq' : (q.toNat : ℤ) = q := Int.toNat_of_nonneg (by lia)
+    have hC : (alternatingCechComplex U (L.X p)).ExactAt q.toNat := by
+      rw [HomologicalComplex.exactAt_iff_isZero_homology]
+      exact isZero_alternatingCechHomology_of_injective U (K.X p) q.toNat (by lia)
+    exact ((alternatingCechComplex U (L.X p)).extend_exactAt_iff embeddingUpNat hq').mpr hC
+
+/-- Let `U` be a finite open cover of `X` and `K` a complex of injective modules. The map from the
+complex of global sections of `K` to its total alternating Čech complex is a quasi-isomorphism. -/
 theorem quasiIso_globalSectionsToAlternatingCech_of_injective
     {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}} [Finite I]
     (hU : (⊤ : Opens X) = iSup U)
@@ -290,16 +274,6 @@ theorem quasiIso_globalSectionsToAlternatingCech_of_injective
   let L := (underlyingPresheafComplexFunctor X R).obj K
   let DA := (alternatingCechBicomplexFunctor U).obj L
   let α := globalSectionsToAlternatingCechRowZero X U L
-  have hexact (p q : ℤ) (hq : q ≠ 0) : ((DA.flip).X p).ExactAt q := by
-    by_cases hneg : q < 0
-    · exact HomologicalComplex.ExactAt.of_isZero
-        (isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L p q hneg)
-    · have hq' : (q.toNat : ℤ) = q := Int.toNat_of_nonneg (by omega)
-      have hC : (alternatingCechComplex U (L.X p)).ExactAt q.toNat := by
-        rw [HomologicalComplex.exactAt_iff_isZero_homology]
-        exact isZero_alternatingCechHomology_of_injective U (K.X p) q.toNat (by omega)
-      change ((alternatingCechComplex U (L.X p)).extend embeddingUpNat).ExactAt q
-      exact ((alternatingCechComplex U (L.X p)).extend_exactAt_iff embeddingUpNat hq').mpr hC
   have hkernel (p : ℤ) :
       ∃ hα : α.f p ≫ ((DA.flip).X p).d 0 1 = 0,
         IsIso (kernel.lift (((DA.flip).X p).d 0 1) (α.f p) hα) := by
@@ -318,7 +292,8 @@ theorem quasiIso_globalSectionsToAlternatingCech_of_injective
     exact isIso_extendZero_kernelLift (alternatingCechComplex U (L.X p)) _ hr _
   exact quasiIso_of_componentwise_resolution_map _ DA α
     ⟨diagonalFinite_alternatingCechBicomplex_flip X U L,
-      isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L, hexact, hkernel⟩
+      isZero_alternatingCechBicomplex_flip_X_X_of_neg X U L,
+      fun p q hq ↦ exactAt_alternatingCechBicomplex_flip_X X U K hKinj p hq, hkernel⟩
     _ fun n ↦ globalSectionsToAlternatingCech_app_f X U L n
 
 end DCAG.Cech

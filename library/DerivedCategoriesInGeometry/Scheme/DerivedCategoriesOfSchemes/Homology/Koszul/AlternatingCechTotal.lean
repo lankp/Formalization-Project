@@ -2,28 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Homology/Koszul/AlternatingCechTotal.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import Mathlib.Algebra.Homology.Embedding.Extend
-public import Mathlib.Algebra.Homology.Embedding.HomEquiv
-public import Mathlib.CategoryTheory.Functor.Currying
-public import Preliminaries.DerivedCategories.HomBicomplexExt
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.Homology.Koszul.AlternatingCechColimit
-public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
+public import Mathlib.Algebra.Category.ModuleCat.EnoughInjectives
+public import Mathlib.CategoryTheory.Monoidal.Subcategory
 public import Preliminaries.CohomologyOfSheaves.CechSpectralSequence.SequenceAndSecondPage
-public import Preliminaries.HomologicalAlgebra.Homology.TotalComplex
+public import Preliminaries.CohomologyOnSites.HigherDirectImage.CompositeRightDerivedFunctors
+public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs
+public import Preliminaries.DerivedCategories.DerivedCategory.DerivedLimits
+public import Preliminaries.DerivedCategories.DistinguishedOfIso
+public import Preliminaries.DerivedCategories.HomBicomplexExt
+public import Preliminaries.DerivedCategories.Koszul.AlternatingCechFunctor
+public import Preliminaries.DerivedCategories.Localization.IndexCategory
+public import Preliminaries.DerivedCategories.Localization.Resolutions
+public import Preliminaries.MoreOnAlgebra.HomComplex.DerivedAdjunction
+public import Preliminaries.MoreOnAlgebra.KFlat.Basic
+public import Preliminaries.MoreOnAlgebra.KFlat.QuasiIso
+public import Preliminaries.SheavesOnSpaces.RingedSpace.PrecedingIdealSections
 public import Preliminaries.Tags.StacksAttribute
 
 /-!
 # Koszul Hom complexes and the alternating Čech total complex
 
-Let `A` be a commutative ring and `f₀, …, f_{r-1}` a finite family of elements of `A`. For a
-cochain complex `M` of `A`-modules the filtered colimit, over the exponent, of the Hom complexes
-`Hom^•(I^•(f^{e+1}), M^•)` is canonically isomorphic to the total complex of the alternating
-Čech complex of the complex of sheaves `M^~`, naturally in `M`.
+Let `A` be a commutative ring, `f₀, …, f_{r-1}` elements of `A` and `M` a complex of `A`-modules.
+The colimit over `e` of the Hom complexes `Hom^•(I^•(f^{e+1}), M)` is naturally isomorphic to the
+total complex of the alternating Čech complex of `M^~` ([Stacks, Tag 08D1]). The nonpositive Koszul
+complex is placed in the cochain degrees `≤ 0`, and the total differential in the bidegree `(p, q)`
+is `d₁ + (-1)^p d₂`.
 
 ## Main definitions
 
@@ -43,32 +52,15 @@ cochain complex `M` of `A`-modules the filtered colimit, over the exponent, of t
 * `Koszul.koszulHomColimitIsoAlternatingCechTotal`: the canonical natural isomorphism between
   the two.
 
-## Implementation notes
-
-The nonpositive Koszul complex is extended from chain degree `n` to cochain degree `-n` before
-the Hom complex is formed. The total differential on bidegree `(p, q)` is `d₁ + (-1)^p d₂`. The
-associated sheaf is Mathlib's tilde sheaf on `Spec A`; the basic opens cover their union, so no
-hypothesis that they cover `Spec A` is imposed. Both sides are complexes of abelian groups.
-
-The isomorphism is the composite of four steps. The Hom complex of the extended Koszul complex
-is the total complex of its Hom bicomplex: the extended Koszul complex is concentrated in the
-degrees `-r, …, 0`, so `CochainComplex.HomBicomplex.totalIsoHomComplexOfSupport` applies with no
-hypothesis on the coefficient complex. Taking the total complex commutes with the sequential
-colimit, because a diagonal of the total complex is a finite coproduct of evaluations. The
-colimit of the Hom bicomplexes is computed row by row, where it is the colimit of the
-contragredient Koszul complexes. And that colimit is the alternating Čech complex of `M^~` by
-Tag 08D0.
-
 ## References
 
-* [Stacks Project, Tag 08D0](https://stacks.math.columbia.edu/tag/08D0)
-* [Stacks Project, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
+* [Stacks, Tag 08D0](https://stacks.math.columbia.edu/tag/08D0)
+* [Stacks, Tag 08D1](https://stacks.math.columbia.edu/tag/08D1)
 -/
 
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
-open CochainComplex.KFlatHomotopyTensor (C)
 open CochainComplex CochainComplex.HomComplex
 open AlgebraicGeometry
 open DCAG.LocalCohomology (associatedAbPresheaf associatedAbPresheafMap)
@@ -98,26 +90,15 @@ noncomputable def homBicomplexMap {K K' M M' : CochainComplex C ℤ}
       ext t : 1
       change K'.d (-p') (-p) ≫ k.f (-p) ≫ t ≫ m.f q =
         k.f (-p') ≫ (K.d (-p') (-p) ≫ t) ≫ m.f q
-      calc K'.d (-p') (-p) ≫ k.f (-p) ≫ t ≫ m.f q
-          = (K'.d (-p') (-p) ≫ k.f (-p)) ≫ (t ≫ m.f q) := (Category.assoc _ _ _).symm
-        _ = (k.f (-p') ≫ K.d (-p') (-p)) ≫ (t ≫ m.f q) :=
-              congrArg (fun z ↦ z ≫ (t ≫ m.f q)) (k.comm (-p') (-p)).symm
-        _ = k.f (-p') ≫ K.d (-p') (-p) ≫ t ≫ m.f q := Category.assoc _ _ _
-        _ = k.f (-p') ≫ (K.d (-p') (-p) ≫ t) ≫ m.f q :=
-              congrArg (fun z ↦ k.f (-p') ≫ z) (Category.assoc _ _ _).symm)
+      exact (k.comm_assoc (-p') (-p) (t ≫ m.f q)).symm.trans
+        (congrArg (k.f (-p') ≫ ·) (Category.assoc _ _ _).symm))
     (by
       intro p q q' h
       apply AddCommGrpCat.hom_ext
       ext t : 1
       change (k.f (-p) ≫ t ≫ m.f q) ≫ M'.d q q' = k.f (-p) ≫ (t ≫ M.d q q') ≫ m.f q'
-      calc (k.f (-p) ≫ t ≫ m.f q) ≫ M'.d q q'
-          = k.f (-p) ≫ (t ≫ m.f q) ≫ M'.d q q' := Category.assoc _ _ _
-        _ = k.f (-p) ≫ t ≫ m.f q ≫ M'.d q q' :=
-              congrArg (fun z ↦ k.f (-p) ≫ z) (Category.assoc _ _ _)
-        _ = k.f (-p) ≫ t ≫ M.d q q' ≫ m.f q' :=
-              congrArg (fun z ↦ k.f (-p) ≫ t ≫ z) (m.comm q q')
-        _ = k.f (-p) ≫ (t ≫ M.d q q') ≫ m.f q' :=
-              congrArg (fun z ↦ k.f (-p) ≫ z) (Category.assoc _ _ _).symm)
+      exact (Category.assoc _ _ _).trans (congrArg (k.f (-p) ≫ ·) ((Category.assoc _ _ _).trans
+        ((congrArg (t ≫ ·) (m.comm q q')).trans (Category.assoc _ _ _).symm))))
 
 /-- The Hom bicomplex as a bifunctor, contravariant in the source complex and covariant in the
 target. -/
@@ -153,6 +134,7 @@ end CochainComplex
 
 namespace Koszul
 
+open DCAG.DerivedHom.Model (Complex)
 
 variable {A : Type u} [CommRing A]
 
@@ -160,14 +142,14 @@ variable {A : Type u} [CommRing A]
 
 /-- The Koszul Hom diagram, functorial in its coefficient complex. -/
 noncomputable abbrev koszulHomDiagramFunctor {r : ℕ} (f : Fin r → A) :
-    C A ⥤ (ℕ ⥤ C A) :=
+    Complex A ⥤ (ℕ ⥤ Complex A) :=
   (((koszulIdealComplexSystem f).diagram ⋙
       embeddingDownNat.extendFunctor (ModuleCat.{u} A)).rightOp ⋙
     Functor.curry.obj (DCAG.DerivedHom.Model.homComplexFunctor A)).flip
 
 /-- The filtered colimit `colim_e Hom^•(I^•(f^{e+1}), M^•)`, functorial in `M`. -/
 noncomputable abbrev koszulHomColimitFunctor {r : ℕ} (f : Fin r → A) :
-    C A ⥤ C A :=
+    Complex A ⥤ Complex A :=
   koszulHomDiagramFunctor f ⋙ colim
 
 /-- The total alternating Čech complex functor on complexes of abelian presheaves. -/
@@ -182,7 +164,7 @@ noncomputable abbrev alternatingCechTotalPresheafFunctor {X : TopCat.{u}} {I : T
 
 /-- The underlying complex of abelian presheaves of the complex of associated sheaves. -/
 noncomputable abbrev associatedAbelianPresheafComplexFunctor (A : Type u) [CommRing A] :
-    C A ⥤
+    Complex A ⥤
       CochainComplex (TopCat.Presheaf AddCommGrpCat.{u} (Spec (CommRingCat.of A))) ℤ := by
   letI : (AlgebraicGeometry.tilde.functor (CommRingCat.of A)).Additive :=
     AlgebraicGeometry.instAdditiveModuleCatCarrierModulesSpecFunctor
@@ -193,7 +175,7 @@ noncomputable abbrev associatedAbelianPresheafComplexFunctor (A : Type u) [CommR
 
 /-- The total alternating Čech complex of the complex of associated sheaves. -/
 noncomputable abbrev alternatingCechTotalFunctor {A : Type u} [CommRing A] {r : ℕ}
-    (f : Fin r → A) : C A ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
+    (f : Fin r → A) : Complex A ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
   associatedAbelianPresheafComplexFunctor A ⋙
     alternatingCechTotalPresheafFunctor
       (X := (Spec (CommRingCat.of A)).toPresheafedSpace)
@@ -209,7 +191,7 @@ theorem isZero_exteriorPower_fin_of_lt (r n : ℕ) (hn : r < n) :
   have hEmpty : IsEmpty (Set.powersetCard (Fin r) n) := ⟨fun s ↦ by
     have hcard : s.1.card ≤ r := by simpa using (Finset.card_le_univ s.1)
     have hsize : s.1.card = n := s.prop
-    omega⟩
+    lia⟩
   exact ModuleCat.isZero_iff_subsingleton.mpr ⟨fun _ _ ↦
     (DCAG.RegularSequence.wedgeBasis A r n).repr.injective
       (Finsupp.ext fun i ↦ (hEmpty.false i).elim)⟩
@@ -227,8 +209,8 @@ theorem isZero_koszulExtension_below {r : ℕ} (f : Fin r → A) (e : ℕ) (i : 
       (koszulIdealComplexPower f e)).X i) := by
   have hdeg : embeddingDownNat.f (Int.toNat (-i)) = i := by
     change -(Int.toNat (-i) : ℤ) = i
-    omega
-  have hn : r < Int.toNat (-i) + 1 := by omega
+    lia
+  have hn : r < Int.toNat (-i) + 1 := by lia
   exact IsZero.of_iso (isZero_koszulIdealComplexPower_of_lt f e (Int.toNat (-i)) hn)
     (HomologicalComplex.extendXIso _ embeddingDownNat hdeg)
 
@@ -238,7 +220,7 @@ private theorem isZero_extend_down_X_neg (K : ChainComplex (ModuleCat.{u} A) ℕ
   apply HomologicalComplex.isZero_extend_X
   intro j h
   change -(j : ℤ) = -p at h
-  omega
+  lia
 
 /-- Outside `Finset.Icc 0 r` the reflected terms of the extended Koszul complex vanish. -/
 theorem koszulExtension_support {r : ℕ} (f : Fin r → A) (e : ℕ) :
@@ -249,35 +231,34 @@ theorem koszulExtension_support {r : ℕ} (f : Fin r → A) (e : ℕ) :
   simp only [Finset.mem_Icc, not_and_or, not_le] at hp
   rcases hp with hp | hp
   · exact isZero_extend_down_X_neg _ p hp
-  · exact isZero_koszulExtension_below f e (-p) (by omega)
+  · exact isZero_koszulExtension_below f e (-p) (by lia)
 
 /-- All summands of the Hom bicomplex of the extended Koszul complex outside
 `Finset.Icc 0 r` vanish, for every coefficient complex and in every degree. -/
 theorem hasVanishingSummands_koszulExtension {r : ℕ} (f : Fin r → A) (e : ℕ)
-    (M : C A) (n : ℤ) :
+    (M : Complex A) (n : ℤ) :
     HomBicomplex.HasVanishingSummands
       ((embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj
         (koszulIdealComplexPower f e)) M (Finset.Icc (0 : ℤ) r) n :=
   HomBicomplex.hasVanishingSummands_of_isZero_left _ M (koszulExtension_support f e) n
 
-/-- The comparison morphism from the total Hom bicomplex into the complex of abelian groups
-underlying the `A`-linear Hom complex. The two targets are the same complex; naming the
-`A`-linear one keeps the comparison in the shape the Koszul Hom diagram uses. -/
-noncomputable def totalToHomComplexForget (K M : C A) :
+/-- The comparison morphism from the total Hom bicomplex to the complex of abelian groups underlying
+the `A`-linear Hom complex. -/
+noncomputable def totalToHomComplexForget (K M : Complex A) :
     (homBicomplex K M).total (up ℤ) ⟶
       ((forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ)).obj
         (HomComplexR A K M) :=
   HomBicomplex.totalToHomComplex K M
 
-/-- The `(p, q)` summand of the comparison, in the same spelling. -/
-noncomputable def summandToForget (K M : C A) (p q n : ℤ) :
+/-- The `(p, q)` summand of the comparison, with values in the underlying group. -/
+noncomputable def summandToForget (K M : Complex A) (p q n : ℤ) :
     ((homBicomplex K M).X p).X q ⟶
       (((forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ)).obj
         (HomComplexR A K M)).X n :=
   HomBicomplex.summandTo K M p q n
 
 /-- On the `(p, q)` summand, `totalToHomComplexForget` restricts to `summandToForget`. -/
-theorem ιTotal_totalToHomComplexForget (K M : C A) (p q n : ℤ)
+theorem ιTotal_totalToHomComplexForget (K M : Complex A) (p q n : ℤ)
     (hpq : (up ℤ).π (up ℤ) (up ℤ) (p, q) = n) :
     (homBicomplex K M).ιTotal (up ℤ) p q n hpq ≫ (totalToHomComplexForget K M).f n =
       summandToForget K M p q n :=
@@ -285,7 +266,7 @@ theorem ιTotal_totalToHomComplexForget (K M : C A) (p q n : ℤ)
 
 /-- The total complex of the Hom bicomplex of the extended Koszul complex is its Hom
 complex. -/
-noncomputable def koszulHomTotalIso {r : ℕ} (f : Fin r → A) (e : ℕ) (M : C A) :
+noncomputable def koszulHomTotalIso {r : ℕ} (f : Fin r → A) (e : ℕ) (M : Complex A) :
     (homBicomplex ((embeddingDownNat.extendFunctor (ModuleCat.{u} A)).obj
         (koszulIdealComplexPower f e)) M).total (up ℤ) ≅
       ((forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ)).obj
@@ -298,7 +279,7 @@ noncomputable def koszulHomTotalIso {r : ℕ} (f : Fin r → A) (e : ℕ) (M : C
 variables: on the bicomplex side the maps are `homBicomplexMap`, and on the Hom complex side
 pre- and postcomposition. -/
 theorem total_map_homBicomplexMap_comp_totalToHomComplex
-    {K K' M M' : C A} (k : K' ⟶ K) (m : M ⟶ M') :
+    {K K' M M' : Complex A} (k : K' ⟶ K) (m : M ⟶ M') :
     HomologicalComplex₂.total.map (homBicomplexMap k m) (up ℤ) ≫
       totalToHomComplexForget K' M' =
     totalToHomComplexForget K M ≫
@@ -327,7 +308,7 @@ theorem total_map_homBicomplexMap_comp_totalToHomComplex
   · subst a
     have hb : b = q := by
       simp only [ComplexShape.π_def] at hpq
-      omega
+      lia
     cases hb
     simp only [Cochain.single_v]
     exact (Category.assoc _ _ _).symm
@@ -337,14 +318,14 @@ theorem total_map_homBicomplexMap_comp_totalToHomComplex
 
 /-- The diagram of Hom bicomplexes of the extended truncated Koszul complexes. -/
 noncomputable abbrev koszulHomBicomplexDiagramFunctor {r : ℕ} (f : Fin r → A) :
-    C A ⥤ (ℕ ⥤ HomologicalComplex₂ AddCommGrpCat.{u} (up ℤ) (up ℤ)) :=
+    Complex A ⥤ (ℕ ⥤ HomologicalComplex₂ AddCommGrpCat.{u} (up ℤ) (up ℤ)) :=
   (((koszulIdealComplexSystem f).diagram ⋙
       embeddingDownNat.extendFunctor (ModuleCat.{u} A)).rightOp ⋙
     Functor.curry.obj (homBicomplexFunctor (ModuleCat.{u} A))).flip
 
 /-- Degreewise, the total complex of the Hom bicomplex of a stage is the Hom complex of that
 stage. -/
-noncomputable def koszulHomTotalDiagramIso {r : ℕ} (f : Fin r → A) (M : C A) :
+noncomputable def koszulHomTotalDiagramIso {r : ℕ} (f : Fin r → A) (M : Complex A) :
     (koszulHomBicomplexDiagramFunctor f).obj M ⋙
         HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ) ≅
       (koszulHomDiagramFunctor f).obj M ⋙
@@ -353,8 +334,7 @@ noncomputable def koszulHomTotalDiagramIso {r : ℕ} (f : Fin r → A) (M : C A)
   intro e e' g
   exact total_map_homBicomplexMap_comp_totalToHomComplex _ (𝟙 M)
 
-/-- The degreewise identification of the previous result is natural in the coefficient
-complex. -/
+/-- The isomorphism `koszulHomTotalDiagramIso` is natural in the coefficient complex. -/
 noncomputable def koszulHomTotalDiagramNatIso {r : ℕ} (f : Fin r → A) :
     koszulHomBicomplexDiagramFunctor f ⋙
         (Functor.whiskeringRight ℕ _ _).obj
@@ -368,7 +348,8 @@ noncomputable def koszulHomTotalDiagramNatIso {r : ℕ} (f : Fin r → A) :
   funext e
   exact total_map_homBicomplexMap_comp_totalToHomComplex (𝟙 _) g
 
-/-- The Hom-total comparison commutes with the filtered Koszul power system. -/
+/-- The complex of abelian groups underlying `colim_e Hom^•(I^•(f^{e+1}), M)` is the total complex
+of the colimit of the Hom bicomplexes, naturally in `M`. -/
 noncomputable def koszulHomColimitIsoBicomplexTotal {r : ℕ} (f : Fin r → A) :
     koszulHomColimitFunctor f ⋙
         (forget₂ (ModuleCat.{u} A) AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ) ≅
@@ -385,7 +366,7 @@ noncomputable def koszulHomColimitIsoBicomplexTotal {r : ℕ} (f : Fin r → A) 
 /-! ### The rows of the Hom bicomplex diagram -/
 
 /-- The cochain complex `p ↦ Hom(K⁻ᵖ, M)` of a single coefficient module. -/
-noncomputable def homModuleComplex (K : C A) (M : ModuleCat.{u} A) :
+noncomputable def homModuleComplex (K : Complex A) (M : ModuleCat.{u} A) :
     CochainComplex AddCommGrpCat.{u} ℤ where
   X p := AddCommGrpCat.of (K.X (-p) ⟶ M)
   d p p' := AddCommGrpCat.ofHom
@@ -396,15 +377,15 @@ noncomputable def homModuleComplex (K : C A) (M : ModuleCat.{u} A) :
     apply AddCommGrpCat.hom_ext
     ext t : 1
     change K.d (-p') (-p) ≫ t = 0
-    rw [K.shape _ _ (by simp only [up_Rel] at *; omega), zero_comp]
+    rw [K.shape _ _ (by simp only [up_Rel] at *; lia), zero_comp]
   d_comp_d' p p' p'' _ _ := by
     apply AddCommGrpCat.hom_ext
     ext t : 1
     change K.d (-p'') (-p') ≫ K.d (-p') (-p) ≫ t = 0
     rw [← Category.assoc, K.d_comp_d, zero_comp]
 
-/-- In nonnegative degrees the complex `Hom(K⁻ᵖ, M)` of the extended Koszul complex is the
-contragredient Koszul complex. -/
+/-- For a chain complex `K` the term of `Hom(K⁻ᵖ, M)`, with `K` extended to `ℤ`, in a degree `p ≥ 0`
+is that of `koszulHomComplex K M`. -/
 noncomputable def homModuleExtensionXIso (K : ChainComplex (ModuleCat.{u} A) ℕ)
     (M : ModuleCat.{u} A) (p : ℕ) :
     (homModuleComplex (K.extend embeddingDownNat) M).X p ≅ (koszulHomComplex K M).X p where
@@ -425,8 +406,8 @@ noncomputable def homModuleExtensionXIso (K : ChainComplex (ModuleCat.{u} A) ℕ
       ((K.extendXIso embeddingDownNat (i := p) rfl).inv_hom_id_assoc
         (ModuleCat.homAddEquiv.symm t))).trans (ModuleCat.homAddEquiv.apply_symm_apply t)
 
-/-- The restriction to nonnegative degrees of `Hom((K extended)⁻ᵖ, M)` is the contragredient
-Koszul complex. -/
+/-- For a chain complex `K`, extended to `ℤ`, the restriction of `Hom(K⁻ᵖ, M)` to the degrees
+`p ≥ 0` is `koszulHomComplex K M`. -/
 noncomputable def homModuleRestrictionIso (K : ChainComplex (ModuleCat.{u} A) ℕ)
     (M : ModuleCat.{u} A) :
     (homModuleComplex (K.extend embeddingDownNat) M).restriction embeddingUpNat ≅
@@ -438,14 +419,12 @@ noncomputable def homModuleRestrictionIso (K : ChainComplex (ModuleCat.{u} A) �
   ext t : 1
   change ((K.extend embeddingDownNat).X (embeddingDownNat.f p) ⟶ M) at t
   rw [koszulHomComplex_d]
-  change (ModuleCat.Hom.hom ((K.extendXIso embeddingDownNat (i := p) rfl).inv ≫ t)).comp
-      (K.d (p + 1) p).hom =
+  change (K.d (p + 1) p ≫ (K.extendXIso embeddingDownNat (i := p) rfl).inv ≫ t).hom =
     ((K.extendXIso embeddingDownNat (i := p + 1) rfl).inv ≫
       (K.extend embeddingDownNat).d (embeddingDownNat.f (p + 1)) (embeddingDownNat.f p) ≫
         t).hom
   rw [K.extend_d_eq embeddingDownNat (i := p + 1) (j := p) rfl rfl]
   simp only [Iso.inv_hom_id_assoc, Category.assoc]
-  rfl
 
 /-- In negative degrees `Hom((K extended)⁻ᵖ, M)` vanishes. -/
 theorem homModuleExtension_isZero (K : ChainComplex (ModuleCat.{u} A) ℕ)
@@ -455,7 +434,8 @@ theorem homModuleExtension_isZero (K : ChainComplex (ModuleCat.{u} A) ℕ)
     ⟨fun t t' ↦ (isZero_extend_down_X_neg K p hp).eq_of_src t t'⟩
   exact AddCommGrpCat.isZero_of_subsingleton _
 
-/-- `Hom((K extended)⁻ᵖ, M)` is the extension of the contragredient Koszul complex. -/
+/-- For a chain complex `K`, extended to `ℤ`, the complex `Hom(K⁻ᵖ, M)` is the extension of
+`koszulHomComplex K M` by zero. -/
 noncomputable def homModuleExtensionIso (K : ChainComplex (ModuleCat.{u} A) ℕ)
     (M : ModuleCat.{u} A) :
     homModuleComplex (K.extend embeddingDownNat) M ≅
@@ -465,7 +445,7 @@ noncomputable def homModuleExtensionIso (K : ChainComplex (ModuleCat.{u} A) ℕ)
     intro j hj i hi
     have hn : i < 0 := by
       by_contra hn
-      exact hj.notMem hi i.toNat (Int.toNat_of_nonneg (by omega))
+      exact hj.notMem hi i.toNat (Int.toNat_of_nonneg (by lia))
     exact (homModuleExtension_isZero K M i hn).eq_of_src _ _
   let ψ := embeddingUpNat.liftExtend φ hφ
   have (p : ℤ) : IsIso (ψ.f p) := by
@@ -474,14 +454,14 @@ noncomputable def homModuleExtensionIso (K : ChainComplex (ModuleCat.{u} A) ℕ)
         ((koszulHomComplex K M).isZero_extend_X embeddingUpNat p (by
           intro i h
           change (i : ℤ) = p at h
-          omega)) _
-    · have h : embeddingUpNat.f p.toNat = p := Int.toNat_of_nonneg (by omega)
+          lia)) _
+    · have h : embeddingUpNat.f p.toNat = p := Int.toNat_of_nonneg (by lia)
       exact (embeddingUpNat.isIso_liftExtend_f_iff φ hφ h).mpr inferInstance
   haveI : IsIso ψ := HomologicalComplex.Hom.isIso_of_components ψ
   exact asIso ψ
 
 /-- Functoriality of `Hom(K⁻ᵖ, M)` in the source complex and the coefficient module. -/
-noncomputable def homModuleMap {K K' : C A} {M M' : ModuleCat.{u} A}
+noncomputable def homModuleMap {K K' : Complex A} {M M' : ModuleCat.{u} A}
     (k : K' ⟶ K) (m : M ⟶ M') : homModuleComplex K M ⟶ homModuleComplex K' M' where
   f p := AddCommGrpCat.ofHom
     { toFun := fun t ↦ k.f (-p) ≫ t ≫ m
@@ -527,16 +507,13 @@ theorem homModuleExtensionIso_naturality
   change (K.extend embeddingDownNat).X (-(p : ℤ)) ⟶ M at t
   change ((K'.extendXIso embeddingDownNat (i := p) hp).inv ≫
       (HomologicalComplex.extendMap k embeddingDownNat).f (-(p : ℤ)) ≫ t ≫ m).hom =
-    m.hom.comp
-      (((K.extendXIso embeddingDownNat (i := p) hp).inv ≫ t).hom.comp (k.f p).hom)
+    (k.f p ≫ ((K.extendXIso embeddingDownNat (i := p) hp).inv ≫ t) ≫ m).hom
   rw [HomologicalComplex.extendMap_f k embeddingDownNat (i := p) (i' := -(p : ℤ)) hp]
   simp only [Iso.inv_hom_id_assoc, Category.assoc]
-  rfl
 
 /-! ### Each row is the colimit of the contragredient Koszul complexes -/
 
-/-- The identification of the `e`-th row with the extended contragredient complex, written in
-the spelling the Koszul Hom diagram uses. -/
+/-- The `e`-th row is the extension of the contragredient complex by zero. -/
 noncomputable def homModuleExtensionDiagramIso {r : ℕ} (f : Fin r → A) (e : ℕ)
     (N : ModuleCat.{u} A) :
     homModuleComplex
@@ -562,7 +539,7 @@ theorem homModuleExtensionDiagramIso_transition {r : ℕ} (f : Fin r → A) (e :
   simp only [koszulHomComplexMap_id, Category.comp_id] at hnat
   exact hnat
 
-/-- Naturality of that identification in the coefficient module, in the same spelling. -/
+/-- The isomorphism `homModuleExtensionDiagramIso` is natural in the coefficient module. -/
 theorem homModuleExtensionDiagramIso_naturality {r : ℕ} (f : Fin r → A) (e : ℕ)
     {N N' : ModuleCat.{u} A} (m : N ⟶ N') :
     homModuleMap
@@ -574,136 +551,6 @@ theorem homModuleExtensionDiagramIso_naturality {r : ℕ} (f : Fin r → A) (e :
   simp only [koszulHomComplexPrecomp_id, Category.id_comp,
     HomologicalComplex.extendMap_id] at h
   exact h
-
-/-- The functor sending a module to the colimit of the contragredient Koszul complexes. -/
-noncomputable def moduleKoszulHomColimitFunctor {r : ℕ} (f : Fin r → A) :
-    ModuleCat.{u} A ⥤ CochainComplex AddCommGrpCat.{u} ℕ where
-  obj M := colimit (koszulHomDiagram f M)
-  map g := colim.map (koszulHomDiagramMap f g)
-  map_id M := by
-    change colim.map (koszulHomDiagramMap f (𝟙 M)) = 𝟙 _
-    rw [show koszulHomDiagramMap f (𝟙 M) = 𝟙 _ by ext e p t; rfl]
-    exact colim.map_id _
-  map_comp g h := by
-    change colim.map (koszulHomDiagramMap f (g ≫ h)) =
-      colim.map (koszulHomDiagramMap f g) ≫ colim.map (koszulHomDiagramMap f h)
-    rw [show koszulHomDiagramMap f (g ≫ h) =
-      koszulHomDiagramMap f g ≫ koszulHomDiagramMap f h by ext e p t; rfl]
-    exact colim.map_comp _ _
-
-/-- The functor sending a module to the alternating Čech complex of its associated sheaf. -/
-noncomputable def moduleAlternatingCechFunctor {r : ℕ} (f : Fin r → A) :
-    ModuleCat.{u} A ⥤ CochainComplex AddCommGrpCat.{u} ℕ where
-  obj M := moduleAlternatingCechComplex f M
-  map g := moduleAlternatingCechMap f g
-  map_id M := by
-    apply HomologicalComplex.Hom.ext
-    funext p
-    apply AddCommGrpCat.hom_ext
-    ext x
-    apply Subtype.ext
-    funext i
-    apply Subtype.ext
-    funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M) LinearMap.id
-        ((x.1 i).1 y) = (x.1 i).1 y
-    rw [IsLocalizedModule.map_id]
-    rfl
-  map_comp {M N P} (g : M ⟶ N) (h : N ⟶ P) := by
-    apply HomologicalComplex.Hom.ext
-    funext p
-    apply AddCommGrpCat.hom_ext
-    ext x
-    apply Subtype.ext
-    funext i
-    apply Subtype.ext
-    funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P)
-        (ModuleCat.Hom.hom h ∘ₗ ModuleCat.Hom.hom g) ((x.1 i).1 y) =
-      IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P) (ModuleCat.Hom.hom h)
-        (IsLocalizedModule.map y.1.asIdeal.primeCompl
-          (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-          (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N) (ModuleCat.Hom.hom g)
-          ((x.1 i).1 y))
-    rw [IsLocalizedModule.map_comp' y.1.asIdeal.primeCompl
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N)
-      (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl P)
-      (ModuleCat.Hom.hom g) (ModuleCat.Hom.hom h)]
-    rfl
-
-/-- Tag 08D0, as a natural isomorphism of functors of the coefficient module. -/
-noncomputable def moduleAlternatingCechNatIso {r : ℕ} (f : Fin r → A) :
-    moduleKoszulHomColimitFunctor f ≅ moduleAlternatingCechFunctor f :=
-  NatIso.ofComponents (alternatingCechComplexIso f)
-    (fun {M N} g ↦ (alternatingCechComplexIso_naturality f M N g).symm)
-
-/-- The alternating Čech complex functor of the coefficient module preserves zero morphisms. -/
-instance moduleAlternatingCechFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin r → A) :
-    (moduleAlternatingCechFunctor f).PreservesZeroMorphisms where
-  map_zero := by
-    intro M N
-    apply HomologicalComplex.Hom.ext
-    funext p
-    apply AddCommGrpCat.hom_ext
-    ext x
-    apply Subtype.ext
-    funext i
-    apply Subtype.ext
-    funext y
-    change IsLocalizedModule.map y.1.asIdeal.primeCompl
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
-        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N) 0 ((x.1 i).1 y) = 0
-    simp
-
-/-- The colimit of the Koszul Hom complexes, as a functor of the coefficient module, preserves
-zero morphisms. -/
-instance moduleKoszulHomColimitFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin r → A) :
-    (moduleKoszulHomColimitFunctor f).PreservesZeroMorphisms where
-  map_zero := by
-    intro M N
-    change colim.map (koszulHomDiagramMap f (0 : M ⟶ N)) = 0
-    rw [show koszulHomDiagramMap f (0 : M ⟶ N) = 0 by ext e p t; rfl]
-    exact Functor.map_zero
-      (colim (J := ℕ) (C := CochainComplex AddCommGrpCat.{u} ℕ)) _ _
-
-/-- The total alternating Čech complex, built from the module-level Čech functor. -/
-noncomputable def moduleCechTotalFunctor {r : ℕ} (f : Fin r → A) :
-    CochainComplex (ModuleCat.{u} A) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
-  ((moduleAlternatingCechFunctor f ⋙
-      embeddingUpNat.extendFunctor AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ) ⋙
-    HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) ⋙
-    HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ)
-
-/-- The total complex built from the module-level colimit of contragredient Koszul
-complexes. -/
-noncomputable def moduleKoszulHomTotalFunctor {r : ℕ} (f : Fin r → A) :
-    CochainComplex (ModuleCat.{u} A) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
-  ((moduleKoszulHomColimitFunctor f ⋙
-      embeddingUpNat.extendFunctor AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ) ⋙
-    HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) ⋙
-    HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ)
-
-/-- Tag 08D0, propagated to the two total complexes. -/
-noncomputable def moduleKoszulHomTotalIso {r : ℕ} (f : Fin r → A) :
-    moduleKoszulHomTotalFunctor f ≅ moduleCechTotalFunctor f := by
-  let e : moduleKoszulHomColimitFunctor f ⋙
-      embeddingUpNat.extendFunctor AddCommGrpCat.{u} ≅
-      moduleAlternatingCechFunctor f ⋙
-        embeddingUpNat.extendFunctor AddCommGrpCat.{u} :=
-    Functor.isoWhiskerRight (moduleAlternatingCechNatIso f)
-      (embeddingUpNat.extendFunctor AddCommGrpCat.{u})
-  exact Functor.isoWhiskerRight (NatIso.mapHomologicalComplex e (up ℤ))
-    (HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) ⋙
-      HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ))
-
-/-! ### Comparison with Mathlib's tilde -/
 
 /-- On modules in the ring's own universe the locally fractional presheaf map is the tilde of
 the module map. -/
@@ -733,38 +580,104 @@ noncomputable def associatedAbPresheafFunctor (A : Type u) [CommRing A] :
     exact (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
       Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map_comp g h
 
-/-- The locally fractional presheaf functor is Mathlib's tilde. -/
+/-- The presheaf of locally fractional sections of a module is the presheaf underlying `M^~`. -/
 noncomputable def associatedAbPresheafNatIso (A : Type u) [CommRing A] :
     associatedAbPresheafFunctor A ≅
       (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
         Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))) := by
   refine NatIso.ofComponents (fun M ↦ Iso.refl _) ?_
   intro M N g
-  change associatedAbPresheafMap g ≫ _ = _ ≫
-    (AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
-      Scheme.Modules.toPresheaf (Spec (CommRingCat.of A))).map g
-  rw [associatedAbPresheafMap_eq_tilde g]
-  rfl
+  exact (Category.comp_id _).trans
+    ((associatedAbPresheafMap_eq_tilde g).trans (Category.id_comp _).symm)
 
-/-- The alternating Čech complex of the associated presheaf, as a functor of the module,
-factored through the category of abelian presheaves. -/
-noncomputable def moduleCechViaPresheafFunctor {r : ℕ} (f : Fin r → A) :
+/-- The functor sending a module to the alternating Čech complex of its associated sheaf. -/
+noncomputable def moduleAlternatingCechFunctor {r : ℕ} (f : Fin r → A) :
     ModuleCat.{u} A ⥤ CochainComplex AddCommGrpCat.{u} ℕ :=
   associatedAbPresheafFunctor A ⋙
     DCAG.Cech.alternatingCechComplexFunctor
       (X := (Spec (CommRingCat.of A)).toPresheafedSpace)
       (fun i ↦ PrimeSpectrum.basicOpen (f i))
 
-/-- The two descriptions of the alternating Čech complex of the associated sheaf agree. -/
-noncomputable def moduleAlternatingCechViaPresheafIso {r : ℕ} (f : Fin r → A) :
-    moduleAlternatingCechFunctor f ≅ moduleCechViaPresheafFunctor f :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ rfl)
+/-- The alternating Čech complex functor of the coefficient module preserves zero morphisms. -/
+instance moduleAlternatingCechFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin r → A) :
+    (moduleAlternatingCechFunctor f).PreservesZeroMorphisms where
+  map_zero := by
+    intro M N
+    apply HomologicalComplex.Hom.ext
+    funext p
+    apply AddCommGrpCat.hom_ext
+    ext x
+    apply Subtype.ext
+    funext i
+    apply Subtype.ext
+    funext y
+    change IsLocalizedModule.map y.1.asIdeal.primeCompl
+        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl M)
+        (LocalizedModule.mkLinearMap y.1.asIdeal.primeCompl N) 0 ((x.1 i).1 y) = 0
+    simp
 
-/-- The alternating Čech complex of the associated presheaf, as a functor of the module,
-preserves zero morphisms. -/
-instance moduleCechViaPresheafFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin r → A) :
-    (moduleCechViaPresheafFunctor f).PreservesZeroMorphisms :=
-  Functor.preservesZeroMorphisms_of_iso (moduleAlternatingCechViaPresheafIso f)
+/-- The functor sending a module to the colimit of the contragredient Koszul complexes. -/
+noncomputable def moduleKoszulHomColimitFunctor {r : ℕ} (f : Fin r → A) :
+    ModuleCat.{u} A ⥤ CochainComplex AddCommGrpCat.{u} ℕ where
+  obj M := colimit (koszulHomDiagram f M)
+  map g := colim.map (koszulHomDiagramMap f g)
+  map_id M := by
+    change colim.map (koszulHomDiagramMap f (𝟙 M)) = 𝟙 _
+    rw [show koszulHomDiagramMap f (𝟙 M) = 𝟙 _ by ext e p t; rfl]
+    exact colim.map_id _
+  map_comp g h := by
+    change colim.map (koszulHomDiagramMap f (g ≫ h)) =
+      colim.map (koszulHomDiagramMap f g) ≫ colim.map (koszulHomDiagramMap f h)
+    rw [show koszulHomDiagramMap f (g ≫ h) =
+      koszulHomDiagramMap f g ≫ koszulHomDiagramMap f h by ext e p t; rfl]
+    exact colim.map_comp _ _
+
+/-- [Stacks, Tag 08D0], as a natural isomorphism of functors of the coefficient module. -/
+noncomputable def moduleAlternatingCechNatIso {r : ℕ} (f : Fin r → A) :
+    moduleKoszulHomColimitFunctor f ≅ moduleAlternatingCechFunctor f :=
+  NatIso.ofComponents (alternatingCechComplexIso f)
+    (fun {M N} g ↦ (alternatingCechComplexIso_naturality f M N g).symm)
+
+/-- The colimit of the Koszul Hom complexes, as a functor of the coefficient module, preserves
+zero morphisms. -/
+instance moduleKoszulHomColimitFunctor_preservesZeroMorphisms {r : ℕ} (f : Fin r → A) :
+    (moduleKoszulHomColimitFunctor f).PreservesZeroMorphisms where
+  map_zero := by
+    intro M N
+    change colim.map (koszulHomDiagramMap f (0 : M ⟶ N)) = 0
+    rw [show koszulHomDiagramMap f (0 : M ⟶ N) = 0 by ext e p t; rfl]
+    exact Functor.map_zero
+      (colim (J := ℕ) (C := CochainComplex AddCommGrpCat.{u} ℕ)) _ _
+
+/-- The total alternating Čech complex, built from the module-level Čech functor. -/
+noncomputable def moduleCechTotalFunctor {r : ℕ} (f : Fin r → A) :
+    CochainComplex (ModuleCat.{u} A) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
+  ((moduleAlternatingCechFunctor f ⋙
+      embeddingUpNat.extendFunctor AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ) ⋙
+    HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) ⋙
+    HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ)
+
+/-- The total complex built from the module-level colimit of contragredient Koszul
+complexes. -/
+noncomputable def moduleKoszulHomTotalFunctor {r : ℕ} (f : Fin r → A) :
+    CochainComplex (ModuleCat.{u} A) ℤ ⥤ CochainComplex AddCommGrpCat.{u} ℤ :=
+  ((moduleKoszulHomColimitFunctor f ⋙
+      embeddingUpNat.extendFunctor AddCommGrpCat.{u}).mapHomologicalComplex (up ℤ) ⋙
+    HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) ⋙
+    HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ)
+
+/-- The isomorphism of [Stacks, Tag 08D0] induces one of the two total complexes. -/
+noncomputable def moduleKoszulHomTotalIso {r : ℕ} (f : Fin r → A) :
+    moduleKoszulHomTotalFunctor f ≅ moduleCechTotalFunctor f := by
+  let e : moduleKoszulHomColimitFunctor f ⋙
+      embeddingUpNat.extendFunctor AddCommGrpCat.{u} ≅
+      moduleAlternatingCechFunctor f ⋙
+        embeddingUpNat.extendFunctor AddCommGrpCat.{u} :=
+    Functor.isoWhiskerRight (moduleAlternatingCechNatIso f)
+      (embeddingUpNat.extendFunctor AddCommGrpCat.{u})
+  exact Functor.isoWhiskerRight (NatIso.mapHomologicalComplex e (up ℤ))
+    (HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) ⋙
+      HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ))
 
 /-- The module-level total alternating Čech complex is the presheaf-level one applied to the
 complex of associated sheaves. -/
@@ -774,7 +687,7 @@ noncomputable def moduleCechTotalIsoAlternatingCechTotal {r : ℕ} (f : Fin r �
   let F := DCAG.Cech.alternatingCechComplexFunctor
     (X := (Spec (CommRingCat.of A)).toPresheafedSpace) U
   let G := embeddingUpNat.extendFunctor AddCommGrpCat.{u}
-  let α := moduleAlternatingCechViaPresheafIso f ≪≫
+  let α : moduleAlternatingCechFunctor f ≅ _ :=
     Functor.isoWhiskerRight (associatedAbPresheafNatIso A) F
   let β := Functor.isoWhiskerRight α G
   let H := ((AlgebraicGeometry.tilde.functor (CommRingCat.of A) ⋙
@@ -789,7 +702,7 @@ noncomputable def moduleCechTotalIsoAlternatingCechTotal {r : ℕ} (f : Fin r �
 
 /-- The `q`-th row of the diagram of Hom bicomplexes is the direct system of contragredient
 Koszul complexes of `M^q`, extended to `ℤ`. -/
-noncomputable def koszulHomRowDiagramIso {r : ℕ} (f : Fin r → A) (M : C A) (q : ℤ) :
+noncomputable def koszulHomRowDiagramIso {r : ℕ} (f : Fin r → A) (M : Complex A) (q : ℤ) :
     (koszulHomBicomplexDiagramFunctor f).obj M ⋙
         HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) ⋙
         HomologicalComplex.eval (CochainComplex AddCommGrpCat.{u} ℤ) (up ℤ) q ≅
@@ -813,7 +726,7 @@ noncomputable abbrev moduleKoszulHomBicomplexFunctor {r : ℕ} (f : Fin r → A)
 
 /-- The leg at stage `e` of the cocone exhibiting the bicomplex of degreewise colimits. -/
 noncomputable def koszulHomBicomplexCoconeLeg {r : ℕ} (f : Fin r → A)
-    (M : C A) (e : ℕ) :
+    (M : Complex A) (e : ℕ) :
     (((koszulHomBicomplexDiagramFunctor f).obj M).obj e).flip ⟶
       (moduleKoszulHomBicomplexFunctor f).obj M where
   f q := (homModuleExtensionDiagramIso f e (M.X q)).hom ≫
@@ -828,7 +741,7 @@ noncomputable def koszulHomBicomplexCoconeLeg {r : ℕ} (f : Fin r → A)
 
 /-- The cocone exhibiting the bicomplex of degreewise colimits as the colimit of the diagram
 of Hom bicomplexes. -/
-noncomputable def koszulHomBicomplexCocone {r : ℕ} (f : Fin r → A) (M : C A) :
+noncomputable def koszulHomBicomplexCocone {r : ℕ} (f : Fin r → A) (M : Complex A) :
     Cocone ((koszulHomBicomplexDiagramFunctor f).obj M ⋙
       HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)) where
   pt := (moduleKoszulHomBicomplexFunctor f).obj M
@@ -850,7 +763,7 @@ noncomputable def koszulHomBicomplexCocone {r : ℕ} (f : Fin r → A) (M : C A)
       ← HomologicalComplex.extendMap_comp, colimit.w])
 
 /-- That cocone is a colimit: the colimit of the Hom bicomplexes is computed row by row. -/
-noncomputable def koszulHomBicomplexCoconeIsColimit {r : ℕ} (f : Fin r → A) (M : C A) :
+noncomputable def koszulHomBicomplexCoconeIsColimit {r : ℕ} (f : Fin r → A) (M : Complex A) :
     IsColimit (koszulHomBicomplexCocone f M) := by
   apply HomologicalComplex.isColimitOfEval
   intro q
@@ -861,7 +774,7 @@ noncomputable def koszulHomBicomplexCoconeIsColimit {r : ℕ} (f : Fin r → A) 
 
 /-- The legs of that cocone are natural in the coefficient complex. -/
 theorem koszulHomBicomplexCoconeLeg_naturality {r : ℕ} (f : Fin r → A)
-    {M N : C A} (g : M ⟶ N) (e : ℕ) :
+    {M N : Complex A} (g : M ⟶ N) (e : ℕ) :
     (HomologicalComplex₂.flipFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ)).map
         (((koszulHomBicomplexDiagramFunctor f).map g).app e) ≫
       koszulHomBicomplexCoconeLeg f N e =
@@ -878,11 +791,6 @@ theorem koszulHomBicomplexCoconeLeg_naturality {r : ℕ} (f : Fin r → A)
     HomologicalComplex.extendMap_comp, ← Category.assoc,
     ← homModuleExtensionDiagramIso_naturality, Category.assoc]
 
--- The comparison of the two spellings `colimit.ι F e ≫ (colimit.isoColimitCocone t).hom` and
--- `t.cocone.ι.app e` is not reached at the default transparency here, because the colimit
--- cocone of the whiskered diagram and the cocone built below are the same cocone only after
--- unfolding `getColimitCocone`, which the module system does not expose.
-set_option backward.isDefEq.respectTransparency false in
 /-- The colimit of the flipped Hom bicomplexes is the bicomplex of degreewise colimits. -/
 noncomputable def koszulHomFlippedColimitIso {r : ℕ} (f : Fin r → A) :
     (koszulHomBicomplexDiagramFunctor f ⋙
@@ -894,9 +802,14 @@ noncomputable def koszulHomFlippedColimitIso {r : ℕ} (f : Fin r → A) :
   intro M N g
   apply colimit.hom_ext
   intro e
-  simp only [Functor.comp_map, colim_map, ι_colimMap_assoc,
-    colimit.isoColimitCocone_ι_hom, colimit.isoColimitCocone_ι_hom_assoc]
-  exact koszulHomBicomplexCoconeLeg_naturality f g e
+  have hι (K : CochainComplex (ModuleCat.{u} A) ℤ) :
+      colimit.ι _ e ≫ (colimit.isoColimitCocone
+        ⟨koszulHomBicomplexCocone f K, koszulHomBicomplexCoconeIsColimit f K⟩).hom =
+        koszulHomBicomplexCoconeLeg f K e :=
+    colimit.isoColimitCocone_ι_hom _ _
+  simp only [Functor.comp_map, colim_map, ι_colimMap_assoc]
+  exact (congrArg (_ ≫ ·) (hι N)).trans <| (koszulHomBicomplexCoconeLeg_naturality f g e).trans <|
+    (congrArg (· ≫ _) (hι M)).symm.trans (Category.assoc _ _ _)
 
 /-- The total complex of the colimit of the Hom bicomplexes is the module-level total
 complex. -/
@@ -914,7 +827,7 @@ noncomputable def koszulHomColimitIsoModuleTotal {r : ℕ} (f : Fin r → A) :
   exact Functor.isoWhiskerRight (Functor.isoWhiskerRight α S)
     (HomologicalComplex₂.totalFunctor AddCommGrpCat.{u} (up ℤ) (up ℤ) (up ℤ))
 
-/-- **Stacks Project, Tag 08D1.** The filtered colimit of the Hom complexes from the powers
+/-- [Stacks, Tag 08D1]. The filtered colimit of the Hom complexes from the powers
 of the truncated Koszul complex is canonically isomorphic to the total alternating Čech complex
 of the associated sheaf complex, naturally in the coefficient complex. -/
 @[stacks 08D1]

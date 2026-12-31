@@ -2,54 +2,138 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineAssociatedTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules, docstrings and proofs.
 -/
 module
 
-public import SchemeTheory.LimitsOfSchemes.EilenbergWatts.Devissage
-public import Preliminaries.SheavesOfModules.Category.ModuleCat.Sheaf.FlatColimits
-public import Preliminaries.ModulesOnSites.Sheaf.FlatRetract
-public import Preliminaries.CohomologyOnSites.TorAmplitude.FlatRepresentative
-public import Preliminaries.CommutativeAlgebra.Flat.Lazard
+public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.ProperHigherDirectImageCoherent
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransform
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.AnnihilatedByIdealPower
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfect
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.DefiningIdealSheafKernel
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AffineQuasicoherentDerivedEquivalence
-public import Preliminaries.ModulesOnSites.Spaces.QuasicoherentDerivedTensor
-public import Preliminaries.CohomologyOnSites.DerivedTensor.FlatnessAndRightExactness
-public import Preliminaries.CohomologyOnSites.StrictlyPerfect.TensorOfStrictlyPerfectComplexes
-
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.CokernelCartesian
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedSupportEtaleRestriction
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleChartPointLifts
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.PerfectnessLocalOnSmallEtale
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentDerivedTriangulated
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ReducedGlobalFunctions
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAssociatedModuleSupport
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedOpenSubspace
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedSmallEtaleSite
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedBaseChange
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleIsoEquivalence
+public import Preliminaries.Categories.Monoidal.RigidLift
+public import Preliminaries.CohomologyOfSheaves.CechSpectralSequence.SequenceAndSecondPage
+public import Preliminaries.CohomologyOfSheaves.DerivedPullback.ExtensionByZeroBaseChange
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.InternalHomPullbackLocality
+public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ProjectionFormulaClosedEmbeddingUnconditional
+public import Preliminaries.CohomologyOfSheaves.ExtensionByZero.RestrictFunctorInjectives
+public import Preliminaries.CohomologyOfSheaves.GlueingComplexes.TwoOpens
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedBoundedAboveLocal
+public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedSheafHomothetyOfUnitHom
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualAtTheSpaceHypothesis
+public import Preliminaries.CohomologyOfSheaves.InternalHom.PerfectDualLeftDual
+public import Preliminaries.CohomologyOfSheaves.MayerVietoris.PowerTorsionRestriction
+public import Preliminaries.CohomologyOfSheaves.Noetherian.BoundedAbove
+public import Preliminaries.CohomologyOfSheaves.Perfect.PseudoCoherentComplex.RestrictHomology
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.DerivedTensorDatumBridge
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.PerfectDerivedPullback
+public import Preliminaries.CohomologyOfSheaves.PerfectComplexes.RetractOfAPerfectObject
+public import Preliminaries.CohomologyOfSheaves.PseudoCoherence.RingedSiteComparison
+public import Preliminaries.CohomologyOfSheaves.StrictlyPerfect.RingedSiteComparison
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.DerivedPullback
+public import Preliminaries.CohomologyOfSheaves.TorAmplitude.FlatSurjectiveDescent
+public import Preliminaries.CohomologyOfSheaves.TransportAlongAnIsomorphism
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.Representatives
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.BoundedAboveApproximations
+public import Preliminaries.CohomologyOnSites.DerivedPullback.DerivedPullbackTensorOfToposHom
+public import Preliminaries.CohomologyOnSites.DerivedTensor.BraidingNatIso
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ExtensionByZeroDerivedAdjunction
+public import Preliminaries.CohomologyOnSites.DerivedTensor.RelativeCupProduct
+public import Preliminaries.CohomologyOnSites.DerivedTensor.ShiftedDegreeZero
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryBounds
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedSectionsOverAnObjectNaturality
+public import Preliminaries.CohomologyOnSites.InternalHom.DerivedTensorMonoidalClosed
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomLocalization
+public import Preliminaries.CohomologyOnSites.InternalHom.GlobalDerivedHomShift
+public import Preliminaries.CohomologyOnSites.InternalHom.InvertibleDerivedSheafHomCounitOnASite
+public import Preliminaries.CohomologyOnSites.InternalHom.SliceDerivedBiduality
+public import Preliminaries.CohomologyOnSites.Modules.GlobalSectionsOfASpace
+public import Preliminaries.CohomologyOnSites.Monoidal.DerivedRestrictionMonoidal
+public import Preliminaries.CohomologyOnSites.Perfect.DistinguishedTrianglesGeneral
+public import Preliminaries.CohomologyOnSites.Perfect.PseudoCoherenceGeneral
+public import Preliminaries.CohomologyOnSites.Perfect.SiteEquivalenceTransport
+public import Preliminaries.CohomologyOnSites.Perfect.StructureSheafPerfect
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.CoherentModules
+public import Preliminaries.CohomologyOnSites.PseudoCoherent.CohomologyBoundedAbove
+public import Preliminaries.ModulesOnSites.Sheaf.ZeroLocality
+public import Preliminaries.CommutativeAlgebra.Ext.DerivedFiniteness
+public import Preliminaries.CommutativeAlgebra.Flat.Lazard
+public import Preliminaries.DerivedCategories.ConeOfScalar
+public import Preliminaries.DerivedCategories.ConeOfZero
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedBelowCoreflection
+public import Preliminaries.DerivedCategories.DerivedCategory.BoundedComplexInduction
+public import Preliminaries.DerivedCategories.HomBicomplexExt
+public import Preliminaries.DerivedCategories.Koszul.AlternatingCechFunctor
+public import Preliminaries.ModulesOnSites.GlobalSmulFunctoriality
+public import Preliminaries.ModulesOnSites.Sheaf.BaseRingLinear
+public import Preliminaries.ModulesOnSites.Sheaf.FlatUnit
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposPullbackCoherence
+public import Preliminaries.ModulesOnSites.Sheaf.SheafTensorUnitIsoLeftNaturality
+public import Preliminaries.ModulesOnSites.Sheaf.SitePointStalkColimits
+public import Preliminaries.ModulesOnSites.Sheaf.TensorGlobalPresentation
+public import Preliminaries.ModulesOnSites.Sheaf.TensorQuasicoherentOnSite
+public import Preliminaries.ModulesOnSites.Sheaf.TensorRaisedRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.TerminalObjectFreeResolution
 public import Preliminaries.ModulesOnSites.Spaces.Perfect.SheafTensorUnitIsoLeftMaps
+public import Preliminaries.ModulesOnSites.Spaces.QuasicoherentDerivedTensor
+public import Preliminaries.ModulesOnSites.ToposThickening.Trivialization.RingedToposId
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.HomFromSingleProjectiveDetection
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.KInjectiveProducts
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.ModelComparisonExactFunctor
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.KFlatExactPairing
+public import Preliminaries.MoreOnAlgebra.DerivedCategory.PerfectApproximation
+public import Preliminaries.MoreOnAlgebra.Homology.Koszul.ContragredientComplex
+public import Preliminaries.MoreOnAlgebra.KFlat.BifunctorTransportEquivalence
+public import Preliminaries.MoreOnAlgebra.RelativelyPerfect.ColimitHom
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedExtensionScalarsTor
+public import Preliminaries.SheavesOfModules.LeftDualOnSpace
+public import Preliminaries.SheavesOfModules.OnSpace
+public import Preliminaries.SheavesOnSpaces.RingedSpace.Thickening
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyComparison.Basic
+public import SchemeTheory.CohomologyOfSchemes.Cech.AlternatingAffineIntersections
+public import SchemeTheory.CohomologyOfSchemes.Coherent.NoetherianCoherent
+public import SchemeTheory.CohomologyOfSchemes.QcohShortExact.MayerVietorisInjective
 public import SchemeTheory.ConstructionsOfSchemes.EilenbergWatts.DevissageNatTrans
+public import SchemeTheory.ConstructionsOfSchemes.RelativeProjMapDomain.EventualBijective
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleFinitePresentation
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleRestrictModuleVanishing
+public import SchemeTheory.Descent.AssociatedModule.SmallEtaleSliceFiniteType
+public import SchemeTheory.EtaleCohomology.WeightedTrace.WeightedTraceDerived
+public import SchemeTheory.ResolutionOfSurfaces.Duality.ExceptionalDualizingSheafIdentification
+public import SchemeTheory.Schemes.Cohomology.Cech.StandardCoverCofinality
+public import SchemeTheory.Schemes.QuasiCoherent.AffineIsoCriterion
 
 /-!
-# The associated module on an affine algebraic space is compatible with the tensor product
+# Tensor products of quasi-coherent modules on an affine scheme
 
-Let `U` be an object of the big fppf site whose underlying scheme is affine, with ring of global
-functions `R`, and let `M ↦ M^~` be the associated-module functor
-`AlgebraicGeometry.Space.representedAffineAssociated` from `R`-modules to `𝒪`-modules on the
-small étale site of the algebraic space `yoneda.obj U`.  For a fixed `R`-module `N` there is an
-isomorphism
-
-`(M ⊗_R N)^~ ≅ M^~ ⊗_𝒪 N^~`,
-
-natural in `M`, for the tensor product `DCAG.SheafOfModules.Tensor.sheafTensor` of the small
-étale ringed site, which is the one the derived tensor product of the space is built from.
+Let $U = \operatorname{Spec} R$. For $R$-modules $M$ and $N$ with associated modules $\widetilde M$
+and $\widetilde N$ on the small étale site of $h_U$, $(M \otimes_R N)^\sim \cong \widetilde M
+\otimes \widetilde N$. If $M$ is flat, so is $\widetilde M$.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.representedAffineAssociatedTensorIso`: the isomorphism of functors
-  `(- ⊗_R N)^~ ≅ (-)^~ ⊗_𝒪 N^~`.
+* `AlgebraicGeometry.Space.representedAffineTensorSectionsNatTrans`: the natural map $M \otimes_R N
+  \to \Gamma(\widetilde M \otimes \widetilde N)$.
+* `AlgebraicGeometry.Space.representedAffineAssociatedTensorIso`: the isomorphism $(M \otimes_R
+  N)^\sim \cong \widetilde M \otimes \widetilde N$.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isFlat_representedAffineAssociated_obj`: the associated module of a
-  flat `R`-module is flat.
-
-## Implementation notes
-
-The comparison is built on the small étale site of `yoneda.obj U` from the adjunction
-`M ↦ M^~ ⊣ Γ`. Writing `H(M) = Γ(M^~ ⊗ N^~)`, the rule `a ⊗ n ↦ H(a)(n)` is a natural map
-`M ⊗_R N ⟶ H(M)` whose adjoint `(M ⊗_R N)^~ ⟶ M^~ ⊗ N^~` is invertible at `M = R`; both sides
-commute with colimits in `M`, so it is invertible everywhere
-(`DCAG.EilenbergWatts.isIso_app_of_isIso_app_unit`).
+* `AlgebraicGeometry.Space.isFlat_representedAffineAssociated_obj`: $\widetilde M$ is flat for $M$
+  flat.
 -/
 
 @[expose] public noncomputable section
@@ -58,16 +142,12 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 universe u
 
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
   [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 
-/-- The tensor product of `𝒪`-modules on the small étale site of `yoneda.obj U`, the bifunctor
-the derived tensor product of the space is built from. -/
+/-- The tensor product of modules on the small étale site of $h_U$. -/
 abbrev representedAffineTensor :
     Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) ⥤
       Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) ⥤
@@ -75,7 +155,7 @@ abbrev representedAffineTensor :
   DCAG.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u}
     (smallEtaleRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O
 
-/-- The associated module of `R` is the structure sheaf, the unit of the tensor product. -/
+/-- The associated module of $R$ is the structure sheaf. -/
 abbrev representedAffineAssociatedUnitIso :
     (representedAffineAssociated B S hS U).obj
         (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -84,7 +164,7 @@ abbrev representedAffineAssociatedUnitIso :
         (smallEtaleRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)).O) :=
   representedAffineAssociatedObjUnitIso B S hS U
 
-/-- The left unit constraint `𝒪 ⊗ 𝓜 ≅ 𝓜` on the small étale site of `yoneda.obj U`. -/
+/-- The isomorphism $\mathcal O \otimes M \cong M$ on the small étale site of $h_U$. -/
 abbrev representedAffineLeftUnitor
     (M : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) :
     ((representedAffineTensor B S hS U).obj
@@ -93,15 +173,13 @@ abbrev representedAffineLeftUnitor
         M ≅ M :=
   DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoLeft _ M
 
-/-- The associated-module functor is full. -/
 instance : (representedAffineAssociated B S hS U).Full :=
   (representedAffineAssociatedFullyFaithful B S hS U).full
 
-/-- The associated-module functor is faithful. -/
 instance : (representedAffineAssociated B S hS U).Faithful :=
   (representedAffineAssociatedFullyFaithful B S hS U).faithful
 
-/-- The counit `Γ(𝓜)^~ ⟶ 𝓜` is invertible at a quasi-coherent `𝓜`. -/
+/-- For a quasi-coherent module $M$ on $h_U$, $\Gamma(M)^\sim \cong M$. -/
 theorem isIso_representedAffineAssociatedAdjunction_counit_app_tensor
     (M : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (hM : M.IsQuasicoherentOnSite) :
@@ -112,8 +190,7 @@ theorem isIso_representedAffineAssociatedAdjunction_counit_app_tensor
       (representedAffineAssociatedIso B S hS U).app
         ((representedAffineAssoc B S hS U).inverse.obj ⟨M, hM⟩))
 
-/-- Tensoring on the left with `R^~` is the identity, through `R^~ ≅ 𝒪` and the left unit
-constraint, naturally in the second factor. -/
+/-- The isomorphism $\widetilde R \otimes M \cong M$ for a module $M$ on $h_U$. -/
 def representedAffineUnitTensorIso
     (M : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) :
     ((representedAffineTensor B S hS U).obj ((representedAffineAssociated B S hS U).obj
@@ -122,7 +199,7 @@ def representedAffineUnitTensorIso
   ((representedAffineTensor B S hS U).mapIso (representedAffineAssociatedUnitIso B S hS U)).app M ≪≫
     representedAffineLeftUnitor B S hS U M
 
-/-- The isomorphism `R^~ ⊗ 𝓜 ≅ 𝓜` is natural in `𝓜`. -/
+/-- The isomorphism $\widetilde R \otimes M \cong M$ is natural in $M$. -/
 @[reassoc]
 theorem representedAffineUnitTensorIso_naturality
     {M M' : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)}
@@ -137,7 +214,8 @@ theorem representedAffineUnitTensorIso_naturality
   exact congrArg (_ ≫ ·)
     (DCAG.SheafOfModules.Tensor.sheafTensorUnitIsoLeft_naturality _ f)
 
-/-- The unit constraint `R^~ ⊗ 𝓝^~ ≅ 𝓝^~` as a natural transformation in `𝓝`. -/
+/-- The natural transformation $\widetilde R \otimes \widetilde N \to \widetilde N$ of functors in
+the $R$-module $N$. -/
 def representedAffineUnitTensorNatTrans :
     representedAffineAssociated B S hS U ⋙ (representedAffineTensor B S hS U).obj
         ((representedAffineAssociated B S hS U).obj
@@ -149,8 +227,7 @@ def representedAffineUnitTensorNatTrans :
     rw [Functor.comp_map]
     exact representedAffineUnitTensorIso_naturality B S hS U _
 
-/-- Multiplication by a scalar `r ∈ R`, as a natural endomorphism of the associated-module
-functor. -/
+/-- The multiplication by $r \in R$ on the associated modules, as a natural transformation. -/
 def representedAffineAssociatedSmul (r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     representedAffineAssociated B S hS U ⟶ representedAffineAssociated B S hS U where
   app N := (representedAffineAssociated B S hS U).map (r • 𝟙 N)
@@ -158,9 +235,8 @@ def representedAffineAssociatedSmul (r : Γ((BigFppfOver.toScheme B S hS).obj U,
     simp only [← Functor.map_comp, Linear.comp_smul, Linear.smul_comp, Category.id_comp,
       Category.comp_id]
 
-/-- **Scalars act through the left tensor factor.**  For `r ∈ R`, tensoring the multiplication by
-`r` on `R^~` with `𝓝^~` is, through `R^~ ⊗ 𝓝^~ ≅ 𝓝^~`, the associated map of multiplication by
-`r` on `𝓝`. -/
+/-- The multiplication by $r \in R$ on $\widetilde R$ induces on $\widetilde R \otimes \widetilde N
+\cong \widetilde N$ the multiplication by $r$. -/
 theorem representedAffine_map_smul_tensor (r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     (N : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     ((representedAffineTensor B S hS U).map ((representedAffineAssociated B S hS U).map
@@ -182,7 +258,7 @@ theorem representedAffine_map_smul_tensor (r : Γ((BigFppfOver.toScheme B S hS).
           Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))))) ≫
         representedAffineUnitTensorNatTrans B S hS U =
       representedAffineUnitTensorNatTrans B S hS U ≫ representedAffineAssociatedSmul B S hS U r from
-    congrArg (fun φ => φ.app N) h
+    congrArg (fun φ ↦ φ.app N) h
   refine DCAG.EilenbergWatts.natTrans_ext_of_app_unit ?_
   change ((representedAffineTensor B S hS U).map ((representedAffineAssociated B S hS U).map
         (r • 𝟙 _))).app _ ≫ (representedAffineUnitTensorIso B S hS U _).hom =
@@ -193,7 +269,7 @@ theorem representedAffine_map_smul_tensor (r : Γ((BigFppfOver.toScheme B S hS).
 
 variable (N : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
 
-/-- The functor `M ↦ Γ(M^~ ⊗ N^~)` on `R`-modules. -/
+/-- The functor $M \mapsto \Gamma(\widetilde M \otimes \widetilde N)$ on $R$-modules. -/
 abbrev representedAffineTensorSections :
     ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) ⥤
       ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
@@ -201,8 +277,8 @@ abbrev representedAffineTensorSections :
     (representedAffineTensor B S hS U).flip.obj ((representedAffineAssociated B S hS U).obj N) ⋙
       representedAffineSections B S hS U
 
-/-- On `Γ(R^~ ⊗ N^~)` the endomorphism induced by multiplication by `r` on `R` is multiplication
-by `r`. -/
+/-- The multiplication by $r$ on $R$ induces the multiplication by $r$ on $\Gamma(\widetilde R
+\otimes \widetilde N)$. -/
 theorem representedAffineTensorSections_map_smul (r : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     (representedAffineTensorSections B S hS U N).map
         (r • 𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -230,7 +306,7 @@ theorem representedAffineTensorSections_map_smul (r : Γ((BigFppfOver.toScheme B
   refine hb.trans ?_
   simp only [Linear.smul_comp, Linear.comp_smul, Category.id_comp, Category.comp_id]
 
-/-- `N ≅ Γ(R^~ ⊗ N^~)`, by the unit of `M ↦ M^~ ⊣ Γ` and the unit constraint. -/
+/-- The isomorphism $N \cong \Gamma(\widetilde R \otimes \widetilde N)$. -/
 def representedAffineTensorSectionsUnitIso :
     N ≅ (representedAffineTensorSections B S hS U N).obj
       (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -238,27 +314,28 @@ def representedAffineTensorSectionsUnitIso :
   asIso ((representedAffineAssociatedAdjunction B S hS U).unit.app N) ≪≫
     (representedAffineSections B S hS U).mapIso (representedAffineUnitTensorIso B S hS U _).symm
 
-/-- Tensoring on the right with a fixed `𝒪`-module is an additive functor. -/
+/-- The functor $M \mapsto M \otimes X$ on the modules on $h_U$ is additive. -/
 instance additive_representedAffineTensor_flip_obj
     (X : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) :
     ((representedAffineTensor B S hS U).flip.obj X).Additive where
   map_add {_ _ f g} := by
     simp only [Functor.flip_obj_map, Functor.map_add, NatTrans.app_add]
 
-/-- The `R`-bilinear map `(a, n) ↦ H(a)(n)`, for `H(M) = Γ(M^~ ⊗ N^~)` and `a` read as the map
-`R ⟶ M` it spans, through `N ≅ H(R)`. -/
+/-- The bilinear map $M \times N \to \Gamma(\widetilde M \otimes \widetilde N)$ which sends $(a, n)$
+to the image of $n \in \Gamma(\widetilde R \otimes \widetilde N)$ under the map $R \to M$ with $1
+\mapsto a$. -/
 def representedAffineTensorSectionsBilin
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     M →ₗ[Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)] N →ₗ[Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)]
       (representedAffineTensorSections B S hS U N).obj M :=
   LinearMap.mk₂ _
-    (fun a n => ((representedAffineTensorSections B S hS U N).map
+    (fun a n ↦ ((representedAffineTensorSections B S hS U N).map
       (ModuleCat.ofHom (LinearMap.toSpanSingleton _ M a))).hom
         ((representedAffineTensorSectionsUnitIso B S hS U N).hom.hom n))
-    (fun a₁ a₂ n => by
+    (fun a₁ a₂ n ↦ by
       simp only [LinearMap.toSpanSingleton_add, ModuleCat.ofHom_add, Functor.map_add,
         ModuleCat.hom_add, LinearMap.add_apply])
-    (fun r a n => by
+    (fun r a n ↦ by
       have h : ModuleCat.ofHom (LinearMap.toSpanSingleton _ M (r • a)) =
           (r • 𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
             Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) ≫
@@ -268,10 +345,10 @@ def representedAffineTensorSectionsBilin
       rw [h, Functor.map_comp, representedAffineTensorSections_map_smul]
       simp only [Linear.smul_comp, Category.id_comp]
       rfl)
-    (fun a n₁ n₂ => by simp only [map_add])
-    (fun r a n => by simp only [map_smul])
+    (fun a n₁ n₂ ↦ by simp only [map_add])
+    (fun r a n ↦ by simp only [map_smul])
 
-/-- The map `M ⊗_R N ⟶ Γ(M^~ ⊗ N^~)`, `a ⊗ n ↦ H(a)(n)`. -/
+/-- The map $M \otimes_R N \to \Gamma(\widetilde M \otimes \widetilde N)$. -/
 def representedAffineTensorSectionsMap
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     M ⊗ N ⟶ (representedAffineTensorSections B S hS U N).obj M :=
@@ -279,7 +356,8 @@ def representedAffineTensorSectionsMap
     (Y := (representedAffineTensorSections B S hS U N).obj M)
     (TensorProduct.lift (representedAffineTensorSectionsBilin B S hS U N M))
 
-/-- The map `M ⊗_R N ⟶ Γ(M^~ ⊗ N^~)` sends `a ⊗ n` to `H(a)(n)`, for `H(M) = Γ(M^~ ⊗ N^~)`. -/
+/-- The image of $a \otimes n$ in $\Gamma(\widetilde M \otimes \widetilde N)$ is that of $n \in
+\Gamma(\widetilde R \otimes \widetilde N)$ under the map $R \to M$ with $1 \mapsto a$. -/
 theorem representedAffineTensorSectionsMap_tmul
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (a : M) (n : N) :
     (representedAffineTensorSectionsMap B S hS U N M).hom (a ⊗ₜ n) =
@@ -287,13 +365,13 @@ theorem representedAffineTensorSectionsMap_tmul
         (ModuleCat.ofHom (LinearMap.toSpanSingleton _ M a))).hom
           ((representedAffineTensorSectionsUnitIso B S hS U N).hom.hom n) := rfl
 
-/-- The map `M ⊗_R N ⟶ Γ(M^~ ⊗ N^~)` is natural in `M`. -/
+/-- The map $M \otimes_R N \to \Gamma(\widetilde M \otimes \widetilde N)$ is natural in $M$. -/
 theorem representedAffineTensorSectionsMap_naturality
     {M M' : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)} (f : M ⟶ M') :
     f ▷ N ≫ representedAffineTensorSectionsMap B S hS U N M' =
       representedAffineTensorSectionsMap B S hS U N M ≫
         (representedAffineTensorSections B S hS U N).map f := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun a n => ?_
+  refine ModuleCat.MonoidalCategory.tensor_ext fun a n ↦ ?_
   have h : ModuleCat.ofHom (LinearMap.toSpanSingleton _ M a) ≫ f =
       ModuleCat.ofHom (LinearMap.toSpanSingleton _ M' (f.hom a)) := by
     ext
@@ -303,20 +381,21 @@ theorem representedAffineTensorSectionsMap_naturality
     representedAffineTensorSectionsMap_tmul, ← h, Functor.map_comp, ModuleCat.hom_comp,
     LinearMap.comp_apply]
 
-/-- The natural map `M ⊗_R N ⟶ Γ(M^~ ⊗ N^~)`, `a ⊗ n ↦ H(a)(n)`. -/
+/-- The natural transformation $M \otimes_R N \to \Gamma(\widetilde M \otimes \widetilde N)$ of
+functors in $M$. -/
 def representedAffineTensorSectionsNatTrans :
     tensorRight N ⟶ representedAffineTensorSections B S hS U N where
   app M := representedAffineTensorSectionsMap B S hS U N M
   naturality _ _ f := representedAffineTensorSectionsMap_naturality B S hS U N f
 
-/-- At `M = R` the map `R ⊗_R N ⟶ Γ(R^~ ⊗ N^~)` is the isomorphism `N ≅ Γ(R^~ ⊗ N^~)` after
-`R ⊗_R N ≅ N`. -/
+/-- For $M = R$ the map $R \otimes_R N \to \Gamma(\widetilde R \otimes \widetilde N)$ is the
+isomorphism $R \otimes_R N \cong N \cong \Gamma(\widetilde R \otimes \widetilde N)$. -/
 theorem representedAffineTensorSectionsNatTrans_app_unit :
     (representedAffineTensorSectionsNatTrans B S hS U N).app
         (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
           Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) =
       (λ_ N).hom ≫ (representedAffineTensorSectionsUnitIso B S hS U N).hom := by
-  refine ModuleCat.MonoidalCategory.tensor_ext fun a n => ?_
+  refine ModuleCat.MonoidalCategory.tensor_ext fun a n ↦ ?_
   have h : ModuleCat.ofHom (LinearMap.toSpanSingleton _ (ModuleCat.of Γ((BigFppfOver.toScheme
       B S hS).obj U, ⊤) Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) a) =
       a • 𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -329,7 +408,7 @@ theorem representedAffineTensorSectionsNatTrans_app_unit :
     map_smul]
   rfl
 
-/-- At `M = R` the map `R ⊗_R N ⟶ Γ(R^~ ⊗ N^~)` is an isomorphism. -/
+/-- The map $R \otimes_R N \to \Gamma(\widetilde R \otimes \widetilde N)$ is an isomorphism. -/
 instance isIso_representedAffineTensorSectionsNatTrans_app_unit :
     IsIso ((representedAffineTensorSectionsNatTrans B S hS U N).app
         (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -337,8 +416,7 @@ instance isIso_representedAffineTensorSectionsNatTrans_app_unit :
   rw [representedAffineTensorSectionsNatTrans_app_unit]
   infer_instance
 
-/-- The comparison `(M ⊗_R N)^~ ⟶ M^~ ⊗ N^~`, adjoint to `a ⊗ n ↦ H(a)(n)` through the
-counit at the quasi-coherent module `M^~ ⊗ N^~`. -/
+/-- The natural map $(M \otimes_R N)^\sim \to \widetilde M \otimes \widetilde N$. -/
 def representedAffineAssociatedTensorHom :
     tensorRight N ⋙ representedAffineAssociated B S hS U ⟶
       representedAffineAssociated B S hS U ⋙
@@ -358,7 +436,7 @@ def representedAffineAssociatedTensorHom :
     rw [Functor.comp_map, ← Category.assoc, h1, Category.assoc, Category.assoc]
     exact congrArg (_ ≫ ·) h2
 
-/-- The tensor product `M^~ ⊗ N^~` of two associated modules is quasi-coherent. -/
+/-- The module $\widetilde M \otimes \widetilde N$ is quasi-coherent. -/
 theorem isQuasicoherentOnSite_representedAffineTensor_obj
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     (((representedAffineTensor B S hS U).obj ((representedAffineAssociated B S hS U).obj M)).obj
@@ -368,7 +446,7 @@ theorem isQuasicoherentOnSite_representedAffineTensor_obj
     (isQuasicoherentOnSite_representedAffineAssociated_obj B S hS U M)
     (isQuasicoherentOnSite_representedAffineAssociated_obj B S hS U N)
 
-/-- The comparison `(M ⊗_R N)^~ ⟶ M^~ ⊗ N^~` is an isomorphism. -/
+/-- The map $(M \otimes_R N)^\sim \to \widetilde M \otimes \widetilde N$ is an isomorphism. -/
 instance isIso_representedAffineAssociatedTensorHom :
     IsIso (representedAffineAssociatedTensorHom B S hS U N) := by
   have := (representedAffineAssociatedAdjunction B S hS U).leftAdjoint_preservesColimits
@@ -390,9 +468,8 @@ instance isIso_representedAffineAssociatedTensorHom :
     DCAG.EilenbergWatts.isIso_app_of_isIso_app_unit _
   exact NatIso.isIso_of_isIso_app _
 
-/-- **The associated module of a tensor product.**  For an `R`-module `N`,
-`(M ⊗_R N)^~ ≅ M^~ ⊗_𝒪 N^~` naturally in the `R`-module `M`, on the small étale site of the
-affine algebraic space `yoneda.obj U`. -/
+/-- The isomorphism $(M \otimes_R N)^\sim \cong \widetilde M \otimes \widetilde N$, natural in $M$.
+-/
 def representedAffineAssociatedTensorIso :
     tensorRight N ⋙ representedAffineAssociated B S hS U ≅
       representedAffineAssociated B S hS U ⋙
@@ -407,7 +484,7 @@ section Flat
 attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 
 omit N in
-/-- The associated module of a projective `R`-module is flat. -/
+/-- The associated module of a projective $R$-module is flat. -/
 theorem isFlat_representedAffineAssociated_obj_of_projective
     (P : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) [Projective P] :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u}
@@ -417,14 +494,14 @@ theorem isFlat_representedAffineAssociated_obj_of_projective
   set X := smallEtaleRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
   have hsum : AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u} (O := X.O)
       ((representedAffineAssociated B S hS U).obj
-        (∐ fun _ : P => ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
+        (∐ fun _ : P ↦ ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
           Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) := by
     refine DCAG.SheafOfModules.FlatRetract.isFlat_of_iso X.O
       (PreservesCoproduct.iso (representedAffineAssociated B S hS U) _).symm ?_
-    refine DCAG.SheafOfModules.FlatColimits.isFlat_coproduct (J := X.J) (O := X.O) _ fun _ => ?_
+    refine DCAG.SheafOfModules.FlatColimits.isFlat_coproduct (J := X.J) (O := X.O) _ fun _ ↦ ?_
     exact DCAG.SheafOfModules.FlatRetract.isFlat_of_iso X.O
       (representedAffineAssociatedUnitIso B S hS U).symm
-      (DCAG.SheafOfModules.DerivedTensorProduct.isFlat_unit (Y := X))
+      (DCAG.SheafOfModules.isFlat_unit X.O)
   refine DCAG.SheafOfModules.FlatRetract.isFlat_of_retract X.O
     ((representedAffineAssociated B S hS U).map
       (Projective.factorThru (𝟙 P) (DCAG.EilenbergWatts.freeCover P)))
@@ -432,7 +509,7 @@ theorem isFlat_representedAffineAssociated_obj_of_projective
   rw [← Functor.map_comp, Projective.factorThru_comp, CategoryTheory.Functor.map_id]
 
 omit N in
-/-- **The associated module of a flat `R`-module is flat.** -/
+/-- The associated module of a flat $R$-module is flat. -/
 theorem isFlat_representedAffineAssociated_obj
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     [Module.Flat Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) M] :
@@ -447,7 +524,7 @@ theorem isFlat_representedAffineAssociated_obj
     (ModuleCat.directLimitIsColimit G f)
   have hG : ∀ i, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u + 1, u, u} (O := X.O)
       (((ModuleCat.directLimitDiagram G f) ⋙ representedAffineAssociated B S hS U).obj i) :=
-    fun i =>
+    fun i ↦
       have : Projective ((ModuleCat.directLimitDiagram G f).obj i) :=
         ModuleCat.projective_of_free
           (M := ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) (G i))
@@ -461,5 +538,3 @@ theorem isFlat_representedAffineAssociated_obj
 end Flat
 
 end AlgebraicGeometry.Space
-
-end

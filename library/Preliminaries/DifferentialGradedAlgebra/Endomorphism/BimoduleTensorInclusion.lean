@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/DifferentialGraded/Endomorphism/BimoduleTensorInclusion.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,29 +10,24 @@ public import Preliminaries.DifferentialGradedAlgebra.Endomorphism.BimoduleTotal
 public import Preliminaries.DifferentialGradedAlgebra.Module.Restriction
 
 /-!
-# The two inclusions into a graded tensor product of differential graded algebras
+# The factors of a graded tensor product
 
-For differential graded algebras `C` and `D` over a commutative ring `R`, the two inclusions
-`c ↦ c ⊗ 1` and `d ↦ 1 ⊗ d` into the graded tensor product `C ⊗ D` are homomorphisms of
-differential graded algebras. Restricting a right differential graded `C ⊗ D`-module along them
-gives its underlying right `C`-module and right `D`-module, and the two actions anticommute by the
-Koszul sign, which is the defining relation of the graded tensor product.
+For differential graded algebras `C` and `D` the inclusions `c ↦ c ⊗ 1` and `d ↦ 1 ⊗ d` into the
+graded tensor product `C ⊗ D` are homomorphisms of differential graded algebras. Their images
+commute up to the Koszul sign.
 
 ## Main definitions
 
-* `DifferentialGradedAlgebra.tensorIncludeLeftHom` and
-  `DifferentialGradedAlgebra.tensorIncludeRightHom`: the two inclusions, as homomorphisms of
-  differential graded algebras.
-* `DifferentialGradedModule.tensorRestrictLeft`, `DifferentialGradedModule.tensorRestrictRight`:
-  the restrictions of a right `C ⊗ D`-module along them.
+* `DifferentialGradedAlgebra.tensorIncludeLeftHom`,
+  `DifferentialGradedAlgebra.tensorIncludeRightHom`: the two inclusions
+* `DifferentialGradedModule.tensorRestrictLeft`, `DifferentialGradedModule.tensorRestrictRight`: the
+  restrictions of a right `C ⊗ D`-module along them
 
 ## Main results
 
-* `DifferentialGradedAlgebra.includeRight_mul_includeLeft` and
-  `DifferentialGradedAlgebra.op_includeLeft_mul_op_includeRight`: the two inclusions commute up to
-  the Koszul sign, in the algebra and in its opposite.
-* `DifferentialGradedAlgebra.op_includeLeft_smul_op_includeRight_smul`: the same statement for the
-  actions on a right `C ⊗ D`-module.
+* `DifferentialGradedAlgebra.includeRight_mul_includeLeft`: the images commute up to the sign
+* `DifferentialGradedAlgebra.op_includeLeft_smul_op_includeRight_smul`: the same for the actions on
+  a right `C ⊗ D`-module
 
 ## References
 
@@ -69,7 +64,7 @@ noncomputable def tensorIncludeLeftHom : C.Hom (tensorProduct C D) where
       change (C.d a : C.A) ᵍ⊗ₜ[R] (1 : D.A) =
         (tensorProduct C D).d ((a : C.A) ᵍ⊗ₜ[R] (1 : D.A))
       rw [tensorProductDifferential_tmul C D n a 1]
-      simp [d_one D]
+      simp [D.d_one]
 
 /-- The inclusion `d ↦ 1 ⊗ d` of `D` into the graded tensor product, as a homomorphism of
 differential graded algebras. -/
@@ -96,7 +91,7 @@ noncomputable def tensorIncludeRightHom : D.Hom (tensorProduct C D) where
       have hb : (GradedTensorProduct.includeRight C.grading D.grading) b =
           (1 : C.A) ᵍ⊗ₜ[R] (b : D.A) := rfl
       rw [hdb, hb]
-      simpa [d_one C, GradedTensorProduct.tmul] using
+      simpa [C.d_one, GradedTensorProduct.tmul] using
         (tensorProductDifferential_tmul C D 0 ⟨1, SetLike.one_mem_graded C.grading⟩ b).symm
 
 /-- A pure tensor, in the opposite algebra, is the product of the two inclusions. -/

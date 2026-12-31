@@ -61,7 +61,15 @@ def conormalCycleKerRestrict (i : P.ker) :
     LinearMap.ker ((((restrictScalars.{u, u, u}
       (algebraMap P.Ring (R ⊗[k] R))).mapHomologicalComplex _).obj
         (diagonalBaseChangeBarComplex P)).d 1 0).hom :=
-  ⟨conormalCycle P i, (conormalCycleKer P i).2⟩
+  ⟨(conormalCycleKer P i).1, (conormalCycleKer P i).2⟩
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The element of the tensored bar complex underlying the cycle `conormalCycleKerRestrict P i` is
+$1 \otimes i \otimes 1$. -/
+@[simp]
+lemma coe_conormalCycleKerRestrict (i : P.ker) :
+    (conormalCycleKerRestrict P i).1 = conormalCycle P i :=
+  rfl
 
 /-- The comparison of complexes sends the class of $1 \otimes (1 \otimes i \otimes 1)$ to the
 class of $1 \otimes i \otimes 1$. -/
@@ -73,9 +81,10 @@ lemma homologyMap_tensorBarComplexIso_class (i : P.ker) :
         (conormalCycleKerRestrict P i) :=
   (HomologicalComplex.homologyMap_moduleCatHomologyClass 2 1 0 (by simp) (by simp)
     (tensorBarComplexIso P).hom _ (by
-      rw [tensorBarComplexIso_hom_f_tensorExtensionBarOne]
+      rw [tensorBarComplexIso_hom_f_tensorExtensionBarOne, ← coe_conormalCycleKer]
       exact (conormalCycleKer P i).2)).trans
-    (congrArg _ (Subtype.ext (tensorBarComplexIso_hom_f_tensorExtensionBarOne P i)))
+    (congrArg _ (Subtype.ext ((tensorBarComplexIso_hom_f_tensorExtensionBarOne P i).trans
+      (coe_conormalCycleKer P i).symm)))
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- The differential of the tensored bar complex seen as a complex of `A`-modules. -/
@@ -104,7 +113,8 @@ injective. -/
 theorem cotangentToHomology_injective : Function.Injective (cotangentToHomology P) := by
   refine (injective_iff_map_eq_zero (cotangentToHomology P).hom).2 fun c hc ↦ ?_
   obtain ⟨i, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective c
-  have h1 := (moduleCatHomologyClass_eq_zero_iff_restrictScalars P (conormalCycleKer P i)).1 hc
+  have h1 := (moduleCatHomologyClass_eq_zero_iff_restrictScalars P (conormalCycleKer P i)).1
+    ((conormalHomologyClass_eq P i).symm.trans ((cotangentToHomology_mk P i).symm.trans hc))
   have h2 : (kerTensorBarShortComplex P).X₃.moduleCatHomologyClass 2 1 0 (by simp) (by simp)
       ⟨tensorExtensionBarOne P i, d_tensorExtensionBarOne P i⟩ = 0 :=
     (ConcreteCategory.isIso_iff_bijective
@@ -133,8 +143,8 @@ theorem cotangentToHomology_surjective : Function.Surjective (cotangentToHomolog
         ⟨(conormalCycleKer P i - z).1, (conormalCycleKer P i - z).2⟩ = 0 :=
     (map_sub _ (conormalCycleKerRestrict P i) ⟨z.1, z.2⟩).trans (sub_eq_zero.2 h4)
   have h6 := (moduleCatHomologyClass_eq_zero_iff_restrictScalars P (conormalCycleKer P i - z)).2 h5
-  rw [map_sub, sub_eq_zero] at h6
-  exact ⟨Algebra.Extension.Cotangent.mk i, h6⟩
+  rw [map_sub, sub_eq_zero, ← conormalHomologyClass_eq] at h6
+  exact ⟨Algebra.Extension.Cotangent.mk i, (cotangentToHomology_mk P i).trans h6⟩
 
 /-- The morphism of `R ⊗[k] R`-modules from `I / I ^ 2` to the homology in degree one of the
 tensored bar complex is an isomorphism. -/

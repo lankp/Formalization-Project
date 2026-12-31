@@ -2,46 +2,30 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentationBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.Tags.StacksAttribute
-public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentation
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
-public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-public import Mathlib.CategoryTheory.Sites.SheafHom
-public import Mathlib.CategoryTheory.FiberedCategory.Cartesian
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.FibreProduct
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.SchemeAsSpace
 public import Preliminaries.SitesAndSheaves.Descent.IsStack.PullbackFiberComp
-public import Preliminaries.SitesAndSheaves.Localization.SheavesOverRepresentable
-public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.ImmersionBaseChange
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FiniteTypeProperties
+public import Mathlib.CategoryTheory.Sites.Descent.IsStack
+public import AlgebraicSpaceTheory.TopologiesOnAlgebraicSpaces.Spaces.CoveringComparison
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 
 /-!
 # Quasi-separatedness and finite presentation are stable under base change
 
-A morphism of algebraic spaces over `S` is of finite presentation when it is locally of finite
-presentation, quasi-compact and quasi-separated. Quasi-separatedness is quasi-compactness of the
-relative diagonal, so it is the `CategoryTheory.MorphismProperty.diagonal` of quasi-compactness,
-read as a property of morphisms of presheaves on the big fppf site of `S`. This file shows that
-quasi-separatedness, and hence being of finite presentation, is stable under base change.
-
 ## Main definitions
 
-* `AlgebraicGeometry.Space.quasiCompactPresheafProperty`: quasi-compactness of morphisms of
-  algebraic spaces over `S`, as a morphism property of presheaves on the big fppf site of `S`.
+* `AlgebraicGeometry.Space.quasiCompactPresheafProperty`: quasi-compactness, as a property of
+  morphisms of presheaves on the big fppf site.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.isQuasiSeparated_pullback`: a base change of a quasi-separated morphism
-  of algebraic spaces over `S` is quasi-separated.
-* `AlgebraicGeometry.Space.isFinitePresentation_isStableUnderBaseChange`: being of finite
-  presentation is stable under base change of algebraic spaces over `S`.
-* `AlgebraicGeometry.Space.IsFinitePresentation.of_isPullback`: the base change of a morphism of
-  finite presentation along a cartesian square of presheaves whose corners are algebraic spaces is
-  of finite presentation.
+* `AlgebraicGeometry.Space.isQuasiSeparated_pullback`: **Stacks 03KL**, quasi-separated morphisms.
+* `AlgebraicGeometry.Space.isFinitePresentation_isStableUnderBaseChange`,
+  `AlgebraicGeometry.Space.IsFinitePresentation.of_isPullback`: **Stacks 03XR**, morphisms of finite
+  presentation.
 
 ## References
 
@@ -59,20 +43,19 @@ universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Quasi-compactness of a morphism of algebraic spaces over `S`, as a morphism property of the
-presheaves on the big fppf site of `S` which carry them. -/
+/-- Quasi-compactness, as a property of morphisms of presheaves on the big fppf site. -/
 abbrev quasiCompactPresheafProperty :
     MorphismProperty ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
-  fun _ _ f => IsQuasiCompact B S hS f
+  fun _ _ f ↦ IsQuasiCompact B S hS f
 
-/-- Quasi-compactness of morphisms of presheaves on the big fppf site of `S` is stable under base
-change along an arbitrary cartesian square. -/
+/-- Quasi-compact morphisms are stable under base change. -/
 instance quasiCompactPresheafProperty_isStableUnderBaseChange :
     (quasiCompactPresheafProperty B S hS).IsStableUnderBaseChange where
   of_isPullback sq hg := isQuasiCompact_of_isPullback B S hS sq hg
 
-/-- A base change of a quasi-separated morphism of algebraic spaces over `S` is quasi-separated. -/
-@[stacks 03KL "quasi_separated_base_change", sga "4 VI 1.9.1" "(ii), special case"]
+/-- **Stacks 03KL, quasi-separated.** A base change of a quasi-separated morphism is
+quasi-separated. See also [SGA, 4 VI 1.9.1]. -/
+@[stacks 03KL "quasi_separated_base_change"]
 theorem isQuasiSeparated_pullback {X Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : X ⟶ Y) (g : Y' ⟶ Y) (hf : IsQuasiSeparated B S hS f) :
     IsQuasiSeparated B S hS (pullback.snd f g) :=
@@ -80,42 +63,40 @@ theorem isQuasiSeparated_pullback {X Y Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     (P := quasiCompactPresheafProperty B S hS)).of_isPullback
       (IsPullback.of_hasPullback f g) hf
 
-/-- Quasi-separatedness of a morphism of algebraic spaces over `S` is stable under base change,
-stated for an arbitrary cartesian square in the category of algebraic spaces over `S`. -/
+/-- Quasi-separated morphisms of algebraic spaces are stable under base change. -/
 instance isQuasiSeparated_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiSeparated B S hS f.hom) where
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiSeparated B S hS f.hom) where
   of_isPullback sq hg :=
     (MorphismProperty.IsStableUnderBaseChange.diagonal
       (P := quasiCompactPresheafProperty B S hS)).of_isPullback
         (AlgebraicSpaces.isPullback_hom B S hS sq) hg
 
-/-- Being of finite presentation is a property of morphisms of algebraic spaces over `S` that is
-stable under base change. -/
-@[stacks 03XR "finite presentation", sga "1 VIII 3.6" "more general"]
+/-- **Stacks 03XR, finite presentation.** Morphisms of finite presentation of algebraic spaces are
+stable under base change. See also [SGA, 1 VIII 3.6]. -/
+@[stacks 03XR "finite presentation"]
 instance isFinitePresentation_isStableUnderBaseChange :
     MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsFinitePresentation B S hS f.hom) := by
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsFinitePresentation B S hS f.hom) := by
   have : MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiCompact B S hS f.hom) :=
-    ⟨fun sq hg => isQuasiCompact_of_isPullback B S hS
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiCompact B S hS f.hom) :=
+    ⟨fun sq hg ↦ isQuasiCompact_of_isPullback B S hS
       (AlgebraicSpaces.isPullback_hom B S hS sq) hg⟩
   have := isLocallyOfFinitePresentation_isStableUnderBaseChange B S hS
   have : MorphismProperty.IsStableUnderBaseChange
-      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+      (fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
         IsQuasiCompact B S hS f.hom ∧ IsQuasiSeparated B S hS f.hom) :=
     MorphismProperty.IsStableUnderBaseChange.inf
-      (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiCompact B S hS f.hom)
-      (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) => IsQuasiSeparated B S hS f.hom)
+      (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiCompact B S hS f.hom)
+      (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦ IsQuasiSeparated B S hS f.hom)
   exact MorphismProperty.IsStableUnderBaseChange.inf
-    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
       IsLocallyOfFinitePresentation B S hS f.hom)
-    (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) =>
+    (Q := fun ⦃F G : AlgebraicSpaces B S hS⦄ (f : F ⟶ G) ↦
       IsQuasiCompact B S hS f.hom ∧ IsQuasiSeparated B S hS f.hom)
 
-/-- If `b` is the base change of a morphism `f` of finite presentation along a cartesian square of
-presheaves on the big fppf site of `S` whose four corners are algebraic spaces, then `b` is of
-finite presentation. -/
+/-- In a cartesian square of algebraic spaces the base change `b` of a morphism `f` of finite
+presentation is of finite presentation. -/
 theorem IsFinitePresentation.of_isPullback
     {W X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hW : IsAlgebraicSpace B S hS W) (hX : IsAlgebraicSpace B S hS X)
@@ -133,7 +114,7 @@ theorem IsFinitePresentation.of_isPullback
       (ObjectProperty.homMk f : X' ⟶ Z') (ObjectProperty.homMk g : Y' ⟶ Z') :=
     IsPullback.of_map P.ι (ObjectProperty.hom_ext _ h.w) h
   exact MorphismProperty.of_isPullback
-    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (k : F ⟶ G) =>
+    (P := fun ⦃F G : AlgebraicSpaces B S hS⦄ (k : F ⟶ G) ↦
       IsFinitePresentation B S hS k.hom) h' hf
 
 end AlgebraicGeometry.Space

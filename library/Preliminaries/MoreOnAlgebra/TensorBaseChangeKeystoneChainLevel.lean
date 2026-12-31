@@ -2,65 +2,27 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/BaseChangeComparison/TensorBaseChangeKeystoneChainLevel.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.RestrictScalarsLaxTensorResidue
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangePrefixChainMap
+public import Preliminaries.MoreOnAlgebra.HomComplex.RHom.ChangeOfRingsTranspose
 public import Preliminaries.MoreOnAlgebra.TensorBaseChangeScalarLiftEvaluationPresentation
 
 /-!
-# The [stacks 068I] identification at a K-flat pair, as two chain-level statements
+# The structure map of derived base change by chain maps
 
-`Dualizing.tensorBaseChangeMor_eq_iff_exists_scalarLiftEvaluation` turns the [stacks 068I]
-identification at a pair of K-flat complexes into one equation of morphisms out of a derived
-tensor product, with the split presentation of the inverse component of [stacks 0E1W] discharged.
-`DCAG.DerivedHom.BaseChange.prefix_eq_scalarLiftQObjIso_comp_Q_map` values the first entry of
-the pair that equation applies the derived tensor bifunctor to, as the scalar-lift presentation of
-`K` followed by a localized chain map.  And
-`DCAG.DerivedHom.BaseChangeIso.tensor_map_comp_homEquiv_comp_eq_of_uncurry` closes the equation
-once that entry is a localized chain map and the other side is the uncurrying of that chain map
-with the chain-level map of [stacks 0E1W].
-
-This file performs the assembly.  What is left of the [stacks 068I] identification at a K-flat
-pair is exactly two statements about one chain map `w` over the lift of `R`:
-
-* the [stacks 068I] prefix -- the scalar lift of the unit of [stacks 0GMT] and the restricted
-  [stacks 0A63] transpose over `A` of the candidate, read through the five comparison factors of
-  [stacks 0E1W] -- is the scalar-lift presentation of `K` followed by `w` localized;
-* the [stacks 0GMT] side is the derived tensor bifunctor at the two scalar-lift presentations, the
-  K-flat representation of the derived tensor product, and the localized uncurrying of `w`
-  composed with the chain-level map of [stacks 0E1W].
-
-Neither mentions the split presentation of [stacks 0E1W].  The first is what
-`DCAG.DerivedHom.BaseChange.prefix_eq_scalarLiftQObjIso_comp_Q_map` reduces to one hypothesis on
-the transpose.
-
-**What is not done here.**  Nothing is registered and no caveat is lifted.  Both hypotheses of
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` remain open; in particular the
-comparison identity `h` is untouched, and its frontier remains
-`Dualizing.tensorComparisonCompatibility_of_kFlat_tail`.  What this file changes is that the other
-hypothesis, at a K-flat pair, is two chain-level equations in a single chain map.
+Let `F : D(R) ⥤ D(A)` be a model of derived extension of scalars along `R → A` and
+`μ : F X ⊗ᴸ_A F Y ⟶ F (X ⊗ᴸ_R Y)` its lax monoidal structure map,
+`Dualizing.derivedTensorBaseChange`. At a pair of K-flat complexes it agrees with
+`Dualizing.tensorBaseChangeMor` if a chain map satisfies two identities.
 
 ## Main results
 
 * `Dualizing.tensorBaseChangeMor_eq_of_prefix_chain_map` -- the [stacks 068I] identification at a
   pair of K-flat complexes, from a chain map presenting the [stacks 068I] prefix and the uncurried
   form of the [stacks 0GMT] side.
-
-## Implementation notes
-
-Every data argument of the lemmas chained here is passed as a named metavariable and filled in by
-`case` once the conclusion has been unified.  The goal carries the comparison `alphaB` of the
-canonical change of rings at a type that is not the one the transported adjunction expects, so
-eager elaboration of a data argument against it costs more than the heartbeat budget allows, while
-unification of the conclusion alone is immediate.
-
-The internal Hom complex and the scalar lift of `K` are written out rather than named: a `let` in
-the statement becomes a local definition, and the elaborator does not unfold one while inferring
-the middle object of a composition, so a composite written with the abbreviation on one side and
-its unfolding on the other fails to typecheck even though the two are definitionally equal.
 
 ## References
 
@@ -95,26 +57,13 @@ variable {R : Type uR} {A : Type uA} [CommRing R] [CommRing A] (f : R →+* A)
     (HomologicalComplex.quasiIso (ModuleCat.{max uR uA uM} R) (ComplexShape.up ℤ))]
 
 include hF in
-/-- **The [stacks 068I] identification at a K-flat pair, from two chain-level equations.**
+/-- The [stacks 068I] identification at a K-flat pair, from two chain-level equations.
 
 Let `K`, `L` be K-flat, let `J` be a K-injective complex of modules over the lift of `A` carrying
 a quasi-isomorphism `n` from the lift of `A ⊗_R (K ⊗_R L)`, let `I` be a K-injective complex over
 the lift of `R` carrying a quasi-isomorphism `q` from the restriction of `J`, and let `w` be a
 chain map from the scalar lift of `K` to the restriction of the internal Hom complex
-`Hom_{A'}(A' ⊗ L', J)`.
-
-The hypothesis `_ha` says that the [stacks 068I] prefix is the scalar-lift presentation of `K`
-followed by `w` localized.
-
-The hypothesis `_hrhs` says that the [stacks 0GMT] side -- the inverse counit of the scalar lift at
-the derived tensor product, then the scalar lift of the unit at `Q K ⊗ᴸ Q L` -- is the derived
-tensor bifunctor at the two scalar-lift presentations, the K-flat representation of the derived
-tensor product, the localized uncurrying of `w` followed by the chain-level map of [stacks 0E1W],
-and the tail.
-
-Together they give the identification, which by
-`Dualizing.tensorComparisonCompatibility_of_tensorBaseChangeMor` is the first of the chapter's two
-keystone hypotheses. -/
+`Hom_{A'}(A' ⊗ L', J)`. -/
 theorem tensorBaseChangeMor_eq_of_prefix_chain_map
     (D : TotalDerivedExtensionScalars.{uR, max uR uA uM, uA, max uR uA uM + 1,
       max uR uA uM + 1} f)
@@ -173,7 +122,7 @@ theorem tensorBaseChangeMor_eq_of_prefix_chain_map
         f').obj J ⟶ I) [QuasiIso q]
       (n : X₃ ⟶ J) [QuasiIso n],
     letI : IsIso (T.alphaB.app K₀) :=
-      _root_.DCAG.DerivedHom.BaseChange.isIso_extendScalarsCounit_app_of_kFlat f'
+      _root_.CochainComplex.DerivedTensor.KFlatDerived.isIso_extensionCounit_app_of_kFlat f'
         T.B T.alphaB K₀
         (_root_.DCAG.DerivedHom.BaseChange.kFlat_scalarLift.{uR, max uR uA uM} R L hL)
     let eX := _root_.DCAG.DerivedHom.BaseChange.scalarLiftQObjIso.{uR, max uR uA uM} R L
@@ -276,5 +225,3 @@ theorem tensorBaseChangeMor_eq_of_prefix_chain_map
   case hrhs => exact hrhs
 
 end Dualizing
-
-end

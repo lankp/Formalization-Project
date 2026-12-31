@@ -2,12 +2,13 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Etale/ElementaryNeighborhood/ShrinkingToBasicOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings and
+proofs.
 -/
 module
 
-public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.GlobalSectionsCompleteDevissage
-
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import SchemeTheory.EtaleMorphismsOfSchemes.ElementaryNeighborhood.RestrictOpen
 public import SchemeTheory.PropertiesOfSchemes.QuasicoherentBaseChange
 
 /-!
@@ -18,39 +19,37 @@ Let `f : X ⟶ S`, let `V` be an étale neighbourhood of `(S, s)` and `U` one of
 function `a` on `V.scheme` which does not vanish at the distinguished point, restricting `V` to
 `D(a)` and `U` to `D(h^♯ a)` yields a square of the same kind: both restricted neighbourhoods are
 étale neighbourhoods of the same points, they are elementary if the original ones were, they are
-affine if the original ones were, and the restricted vertical morphism is again a morphism over
-`f` matching the distinguished points.
+affine if the original ones were, and the restricted vertical morphism is again a morphism over `f`
+matching the distinguished points.
 
-For a quasi-coherent module `F` on `X` the global sections of the pullback of `F` to `D(h^♯ a)`
-are the localization of the global sections of the pullback to `U.scheme` away from `h^♯ a`, and
-over the base ring `Γ(V.scheme, ⊤)` this is the localization away from `a` itself.
+For a quasi-coherent module `F` on `X` the global sections of the pullback of `F` to `D(h^♯ a)` are
+the localization of the global sections of the pullback to `U.scheme` away from `h^♯ a`, and over
+the base ring `Γ(V.scheme, ⊤)` this is the localization away from `a` itself.
 
 ## Main definitions
 
-* `AlgebraicGeometry.EtaleNeighborhood.restrictOpen` restricts an étale neighbourhood to an open
-  subscheme through its distinguished point.
-* `AlgebraicGeometry.restrictBasicOpenHom` is the vertical morphism of the shrunk square.
-* `AlgebraicGeometry.pullbackBasicOpenSectionsMap` is the restriction map from the global sections
-  of a pullback to the global sections of its pullback to a basic open.
+* `AlgebraicGeometry.EtaleNeighborhood.restrictOpen`: an open subscheme of an étale neighbourhood
+  containing the distinguished point is again an étale neighbourhood of the same point of the base,
+  via the composite structure morphism.
+* `AlgebraicGeometry.restrictBasicOpenHom`: the vertical morphism of an étale square, restricted to
+  the basic open of a function on the base and to its preimage.
+* `AlgebraicGeometry.pullbackBasicOpenSectionsMap`: restriction of global sections of the pullback
+  of `F` to `Y` to global sections of the pullback of `F` to the basic open `D(b)`, as a
+  `Γ(Y, ⊤)`-linear map.
 
 ## Main results
 
-* `AlgebraicGeometry.EtaleNeighborhood.IsElementary.restrictOpen`: restriction to an open through
-  the distinguished point preserves elementariness.
+* `AlgebraicGeometry.EtaleNeighborhood.IsElementary.restrictOpen`: restricting an elementary étale
+  neighbourhood to an open subscheme through its distinguished point leaves it elementary.
 * `AlgebraicGeometry.restrictBasicOpen_isAffineElementaryEtaleSquare`: the affine elementary étale
-  square survives the shrinking, with all of its data.
-* `AlgebraicGeometry.isLocalizedModule_pullbackBasicOpenSectionsMap` and
-  `AlgebraicGeometry.isLocalizedModule_pullbackBasicOpenSectionsMap_base`: the sections of the
-  pullback to a basic open are the localization of the sections, over the ring of functions on
-  the upper scheme and over the ring of functions on the base respectively.
-
-## Implementation notes
-
-The ring of global functions on an open subscheme `W` of `Y` is definitionally `Γ(Y, W.ι ''ᵁ ⊤)`
-and the restriction of an `𝒪_Y`-module along `W.ι` has definitionally the same sections, with the
-same scalar multiplication, because `Scheme.Opens.ι_appIso` is the identity. The opens
-`W.ι ''ᵁ ⊤` is therefore used in place of `W` throughout, which avoids transporting sections
-along `Scheme.Opens.ι_image_top`.
+  square survives shrinking the base to a basic open.
+* `AlgebraicGeometry.isLocalizedModule_pullbackBasicOpenSectionsMap`: for `Y` affine and `F` with
+  quasi-coherent pullback to `Y`, the global sections of the pullback of `F` to the basic open
+  `D(b)` are the localization away from `b` of the global sections of the pullback of `F` to `Y`.
+* `AlgebraicGeometry.isLocalizedModule_pullbackBasicOpenSectionsMap_base`: read over the ring of
+  global functions on the base neighbourhood `V`, the global sections of the pullback of `F` to
+  `D(h^♯ a)` are the localization away from `a` of the global sections of the pullback of `F` to
+  `U.scheme`.
 
 ## References
 
@@ -69,38 +68,6 @@ namespace AlgebraicGeometry
 namespace EtaleNeighborhood
 
 variable {S : Scheme.{u}} {s : S}
-
-/-- An open subscheme of an étale neighbourhood containing the distinguished point is again an
-étale neighbourhood of the same point of the base, via the composite structure morphism. -/
-def restrictOpen (U : EtaleNeighborhood S s) (W : U.scheme.Opens) (hW : U.point ∈ W) :
-    EtaleNeighborhood S s where
-  scheme := W.toScheme
-  point := ⟨U.point, hW⟩
-  toBase := W.ι ≫ U.toBase
-  map_point := U.map_point
-
-/-- The underlying scheme of `U.restrictOpen W hW` is the open subscheme `W`. -/
-@[simp]
-lemma restrictOpen_scheme (U : EtaleNeighborhood S s) (W : U.scheme.Opens) (hW : U.point ∈ W) :
-    (U.restrictOpen W hW).scheme = W.toScheme := rfl
-
-/-- The distinguished point of `U.restrictOpen W hW` is `U.point`, viewed as a point of `W`. -/
-@[simp]
-lemma restrictOpen_point (U : EtaleNeighborhood S s) (W : U.scheme.Opens) (hW : U.point ∈ W) :
-    (U.restrictOpen W hW).point = ⟨U.point, hW⟩ := rfl
-
-/-- The structure morphism of `U.restrictOpen W hW` is the inclusion of `W` followed by
-`U.toBase`. -/
-@[simp]
-lemma restrictOpen_toBase (U : EtaleNeighborhood S s) (W : U.scheme.Opens) (hW : U.point ∈ W) :
-    (U.restrictOpen W hW).toBase = W.ι ≫ U.toBase := rfl
-
-/-- Restricting an elementary étale neighbourhood to an open subscheme through its distinguished
-point leaves it elementary. -/
-theorem IsElementary.restrictOpen {U : EtaleNeighborhood S s} (hU : U.IsElementary)
-    (W : U.scheme.Opens) (hW : U.point ∈ W) : (U.restrictOpen W hW).IsElementary := by
-  rw [isElementary_iff]
-  exact isIso_residueFieldMap_opens_comp U hU W ⟨U.point, hW⟩ rfl
 
 /-- A basic open of an affine étale neighbourhood is an affine étale neighbourhood. -/
 theorem isAffine_restrictOpen_basicOpen (U : EtaleNeighborhood S s) [IsAffine U.scheme]
@@ -130,8 +97,8 @@ theorem mem_basicOpen_appTop {Y Z : Scheme.{u}} (h : Y ⟶ Z) {y : Y} {z : Z} (h
   rw [hyz]
   exact ha
 
-/-- The vertical morphism of an étale square, restricted to the basic open of a function on the
-base and to its preimage. -/
+/-- The vertical morphism of an étale square, restricted to the basic open of a function on the base
+and to its preimage. -/
 def restrictBasicOpenHom {Y Z : Scheme.{u}} (h : Y ⟶ Z) (a : Γ(Z, ⊤)) :
     (Y.basicOpen (h.appTop.hom a)).toScheme ⟶ (Z.basicOpen a).toScheme :=
   h.resLE _ _ (Scheme.preimage_basicOpen_top h a).ge
@@ -150,8 +117,8 @@ lemma restrictBasicOpenHom_apply {Y Z : Scheme.{u}} (h : Y ⟶ Z) (a : Γ(Z, ⊤
     (restrictBasicOpenHom h a y).1 = h y.1 :=
   Scheme.Hom.coe_resLE_apply h _ y
 
-/-- Restricting a global function on `Z` to `D(a)` and pulling it back along the restricted
-morphism is pulling it back along `h` and restricting to `D(h^♯ a)`. -/
+/-- Restricting a global function on `Z` to `D(a)` and pulling it back along the restricted morphism
+is pulling it back along `h` and restricting to `D(h^♯ a)`. -/
 lemma appTop_comp_restrictBasicOpenHom_appTop {Y Z : Scheme.{u}} (h : Y ⟶ Z) (a : Γ(Z, ⊤)) :
     (Z.basicOpen a).ι.appTop ≫ (restrictBasicOpenHom h a).appTop =
       h.appTop ≫ (Y.basicOpen (h.appTop.hom a)).ι.appTop := by
@@ -159,12 +126,7 @@ lemma appTop_comp_restrictBasicOpenHom_appTop {Y Z : Scheme.{u}} (h : Y ⟶ Z) (
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) {x : X} {V : EtaleNeighborhood S (f x)}
 
-/-- **The affine elementary étale square survives shrinking the base to a basic open.** Let `V`
-and `U` be affine elementary étale neighbourhoods of `(S, f x)` and `(X, x)` joined by a morphism
-`h` over `f` matching the distinguished points, and let `a` be a global function on `V.scheme`
-not vanishing at `V.point`. Then `V` restricted to `D(a)` and `U` restricted to `D(h^♯ a)` are
-again affine elementary étale neighbourhoods of the same two points, and the restriction of `h`
-is again a morphism over `f` matching the distinguished points. -/
+/-- The affine elementary étale square survives shrinking the base to a basic open. -/
 theorem restrictBasicOpen_isAffineElementaryEtaleSquare {U : EtaleNeighborhood X x}
     [IsAffine V.scheme] [IsAffine U.scheme] (hV : V.IsElementary) (hU : U.IsElementary)
     (h : U.scheme ⟶ V.scheme) (hsq : h ≫ V.toBase = U.toBase ≫ f) (hpt : h U.point = V.point)
@@ -194,8 +156,8 @@ section Sections
 
 variable {Y Z : Scheme.{u}} (g : Y ⟶ Z) (F : Z.Modules) (b : Γ(Y, ⊤))
 
-/-- Scalar multiplication on the global sections of the restriction of a module to an open
-subscheme is scalar multiplication on its sections over that open. -/
+/-- Scalar multiplication on the global sections of the restriction of a module to an open subscheme
+is scalar multiplication on its sections over that open. -/
 lemma smul_restrictOpens_apply {Y : Scheme.{u}} (W : Y.Opens) (M : Y.Modules)
     (r : Γ(W.toScheme, ⊤)) (t : Γ(M.restrict W.ι, ⊤)) :
     (Scheme.Modules.smul (M := M.restrict W.ι) (U := ⊤) r).asHom.hom t =
@@ -213,8 +175,8 @@ def pullbackRestrictIso (W : Y.Opens) :
   (Scheme.Modules.restrictFunctorIsoPullback W.ι).app _ ≪≫
     (Scheme.Modules.pullbackComp W.ι g).app F
 
-/-- The `Γ(Y, ⊤)`-module structure on the global sections of the pullback of `F` to a basic open
-of `Y`, obtained by restricting functions from `Y`. -/
+/-- The `Γ(Y, ⊤)`-module structure on the global sections of the pullback of `F` to a basic open of
+`Y`, obtained by restricting functions from `Y`. -/
 @[instance_reducible]
 def modulePullbackBasicOpenSections :
     Module Γ(Y, ⊤) Γ((Scheme.Modules.pullback ((Y.basicOpen b).ι ≫ g)).obj F, ⊤) :=
@@ -251,8 +213,8 @@ def pullbackBasicOpenSectionsEquiv :
         rw [Iso.inv_hom_id, Scheme.Modules.Hom.id_app]
       exact congr($h t) }
 
-/-- Restriction of global sections of the pullback of `F` to `Y` to global sections of the
-pullback of `F` to the basic open `D(b)`, as a `Γ(Y, ⊤)`-linear map. -/
+/-- Restriction of global sections of the pullback of `F` to `Y` to global sections of the pullback
+of `F` to the basic open `D(b)`, as a `Γ(Y, ⊤)`-linear map. -/
 def pullbackBasicOpenSectionsMap :
     letI := modulePullbackBasicOpenSections g F b
     Γ((Scheme.Modules.pullback g).obj F, ⊤) →ₗ[Γ(Y, ⊤)]
@@ -261,9 +223,9 @@ def pullbackBasicOpenSectionsMap :
   ↑(pullbackBasicOpenSectionsEquiv g F b) ∘ₗ
     restrictₗ ((Scheme.Modules.pullback g).obj F) (le_top (a := (Y.basicOpen b).ι ''ᵁ ⊤))
 
-/-- **Sections localize.** For `Y` affine and `F` with quasi-coherent pullback to `Y`, the global
-sections of the pullback of `F` to the basic open `D(b)` are the localization away from `b` of the
-global sections of the pullback of `F` to `Y`. -/
+/-- For `Y` affine and `F` with quasi-coherent pullback to `Y`, the global sections of the pullback
+of `F` to the basic open `D(b)` are the localization away from `b` of the global sections of the
+pullback of `F` to `Y`. -/
 theorem isLocalizedModule_pullbackBasicOpenSectionsMap [IsAffine Y]
     [((Scheme.Modules.pullback g).obj F).IsQuasicoherent] :
     letI := modulePullbackBasicOpenSections g F b
@@ -285,12 +247,9 @@ section SectionsBase
 
 variable {X S : Scheme.{u}} {x : X}
 
-/-- **Sections localize over the base.** Read over the ring of global functions on the base
-neighbourhood `V`, the global sections of the pullback of `F` to `D(h^♯ a)` are the localization
-away from `a` of the global sections of the pullback of `F` to `U.scheme`. Together with
-`AlgebraicGeometry.Γ_restrict_isLocalization`, which identifies `Γ(D(a), ⊤)` with the
-localization of `Γ(V.scheme, ⊤)` away from `a`, this is what lets a projectivity statement over
-the localized base ring be read as one over `Γ(D(a), ⊤)`. -/
+/-- Read over the ring of global functions on the base neighbourhood `V`, the global sections of the
+pullback of `F` to `D(h^♯ a)` are the localization away from `a` of the global sections of the
+pullback of `F` to `U.scheme`. -/
 theorem isLocalizedModule_pullbackBasicOpenSectionsMap_base (f : X ⟶ S)
     {V : EtaleNeighborhood S (f x)}
     {U : EtaleNeighborhood X x} [IsAffine U.scheme] (h : U.scheme ⟶ V.scheme) (F : X.Modules)
@@ -313,29 +272,21 @@ theorem isLocalizedModule_pullbackBasicOpenSectionsMap_base (f : X ⟶ S)
     IsLocalizedModule.Away a
       ((pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)).restrictScalars
         Γ(V.scheme, ⊤)) := by
+  let M := Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤)
+  let N := Γ((Scheme.Modules.pullback
+    ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤)
   let : Algebra Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) := h.appTop.hom.toAlgebra
-  let : Module Γ(V.scheme, ⊤) Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) :=
-    Module.compHom _ h.appTop.hom
+  let : Module Γ(V.scheme, ⊤) M := Module.compHom _ h.appTop.hom
   let := modulePullbackBasicOpenSections U.toBase F (h.appTop.hom a)
-  let : Module Γ(V.scheme, ⊤)
-      Γ((Scheme.Modules.pullback
-        ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
+  let : Module Γ(V.scheme, ⊤) N :=
     Module.compHom _ ((U.scheme.basicOpen (h.appTop.hom a)).ι.appTop.hom.comp h.appTop.hom)
-  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤)
-      Γ((Scheme.Modules.pullback U.toBase).obj F, ⊤) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
-  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤)
-      Γ((Scheme.Modules.pullback
-        ((U.scheme.basicOpen (h.appTop.hom a)).ι ≫ U.toBase)).obj F, ⊤) :=
-    .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) M := .of_algebraMap_smul fun _ _ ↦ rfl
+  have : IsScalarTower Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) N := .of_algebraMap_smul fun _ _ ↦ rfl
   have : IsLocalizedModule (.powers (algebraMap Γ(V.scheme, ⊤) Γ(U.scheme, ⊤) a))
-      (pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)) := by
-    rw [RingHom.algebraMap_toAlgebra]
-    exact isLocalizedModule_pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)
+      (pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)) :=
+    isLocalizedModule_pullbackBasicOpenSectionsMap U.toBase F (h.appTop.hom a)
   exact IsLocalizedModule.restrictScalars_powers a _
 
 end SectionsBase
 
 end AlgebraicGeometry
-
-end

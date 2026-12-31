@@ -2,24 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/MoreMorphisms/GenericFibre/FibreBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
 public import SchemeTheory.Varieties.Geometrically.IrreducibleBaseChange
 
 /-!
-# Geometric irreducibility of a fibre is unchanged by a base change of the target
+# Geometric irreducibility of a fibre is unchanged by base change
 
-Let `f : X ⟶ Y` be a morphism of schemes, let `a : Y' ⟶ Y` and let `y' : Y'`. The fibre of the
-base change `pullback.fst a f : Y' ×_Y X ⟶ Y'` at `y'` is the base change of the fibre of `f` at
-`a y'` along the residue field extension `κ(a y') ⟶ κ(y')`. Geometric irreducibility over a
-field is insensitive to a field extension by Stacks Tag 054P, so the fibre of the base change is
-geometrically irreducible if and only if the fibre of `f` is.
-
-The forward implication is the stability of `AlgebraicGeometry.GeometricallyIrreducible` under
-base change; the reverse one is Tag 054P, applied to the algebra structure that the residue
-field map carries.
+The fibre of a base change `Y' ×_Y X ⟶ Y'` at `y'` is geometrically irreducible if and only if the
+fibre of `X ⟶ Y` at the image of `y'` is.
 
 ## Main results
 
@@ -27,8 +20,8 @@ field map carries.
 
 ## References
 
-* [Stacks Project, Tag 054P](https://stacks.math.columbia.edu/tag/054P)
-* [Stacks Project, Tag 0559](https://stacks.math.columbia.edu/tag/0559)
+* [Stacks Project, Lemma 33.8.2 (Tag 054P)](https://stacks.math.columbia.edu/tag/054P)
+* [Stacks Project, Lemma 37.27.5 (Tag 0559)](https://stacks.math.columbia.edu/tag/0559)
 -/
 
 @[expose] public section
@@ -39,8 +32,8 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- A morphism which is presented as the base change of a geometrically irreducible morphism by
-a pullback square is geometrically irreducible, in the chosen pullback. -/
+/-- A morphism which is presented as the base change of a geometrically irreducible morphism by a
+pullback square is geometrically irreducible, in the chosen pullback. -/
 private theorem geometricallyIrreducible_pullbackSnd_of_isPullback
     {P A B C : Scheme.{u}} {m : P ⟶ A} {n : P ⟶ B} {p : A ⟶ C} {q : B ⟶ C}
     (hsq : IsPullback m n p q) (h : GeometricallyIrreducible n) :
@@ -52,8 +45,8 @@ private theorem geometricallyIrreducible_pullbackSnd_of_isPullback
   rw [hsq.isoPullback_hom_snd] at key
   exact key.mp h
 
-/-- The fibre of the base change of `f` along `a` at `y'` is the base change of the fibre of `f`
-at `a y'` along the residue field extension at `y'`. -/
+/-- The fibre of the base change of `f` along `a` at `y'` is the base change of the fibre of `f` at
+`a y'` along the residue field extension at `y'`. -/
 theorem isPullback_fiberToSpecResidueField_pullbackFst {X Y Y' : Scheme.{u}} (f : X ⟶ Y)
     (a : Y' ⟶ Y) (y' : Y') :
     IsPullback
@@ -64,8 +57,8 @@ theorem isPullback_fiberToSpecResidueField_pullbackFst {X Y Y' : Scheme.{u}} (f 
       (Spec.map (a.residueFieldMap y')) :=
   isPullback_fiberToSpecResidueField_of_isPullback (IsPullback.of_hasPullback a f).flip y'
 
-/-- Geometric irreducibility of the fibre at `y'` of a base change of `f` along `a` is
-equivalent to geometric irreducibility of the fibre of `f` at the image point. -/
+/-- Geometric irreducibility of the fibre at `y'` of a base change of `f` along `a` is equivalent to
+geometric irreducibility of the fibre of `f` at the image point. -/
 theorem geometricallyIrreducible_fiber_pullbackFst_iff {X Y Y' : Scheme.{u}} (f : X ⟶ Y)
     (a : Y' ⟶ Y) (y' : Y') {y : Y} (hy : a y' = y) :
     GeometricallyIrreducible ((pullback.fst a f).fiberToSpecResidueField y') ↔
@@ -81,5 +74,3 @@ theorem geometricallyIrreducible_fiber_pullbackFst_iff {X Y Y' : Scheme.{u}} (f 
     (geometricallyIrreducible_pullbackSnd_of_isPullback hsq h)
 
 end AlgebraicGeometry
-
-end

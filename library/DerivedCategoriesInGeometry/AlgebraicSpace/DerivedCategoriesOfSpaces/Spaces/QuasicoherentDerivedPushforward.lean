@@ -2,49 +2,46 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/QuasicoherentDerivedPushforward.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: split in two; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; split in two; names of modules,
+docstrings and proofs.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedPushforwardEtaleRestriction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardEtaleRestrictionNoShriekData
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenSubobjects
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.SchemeCase
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.QcqsInduction
-public import AlgebraicSpaceTheory.DecentAlgebraicSpaces.Spaces.Perfect.InductionPrinciple.OpenEnlargement
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InductionPrinciple.EnlargementInduction
-public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.MayerVietorisPushforwardTag
-public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.AffineBaseCoveringSieveStepOne
 public import AlgebraicSpaceTheory.CohomologyOfAlgebraicSpaces.Spaces.QuasicoherentDerivedPushforwardAffine
+public import AlgebraicSpaceTheory.DescentAndAlgebraicSpaces.Spaces.FinitePushforwardFiniteType
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QcqsOverAffine
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.QuasiAffineTfaeComplete
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.ModulesMonoidal
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasicoherentWeakSerre
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleModuleExtensionByZeroExact
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.FiniteEtaleAtlasQuasiSeparated
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardEtaleRestrictionNoShriekData
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.QcohDerived
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomAnyModel
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.DerivedHomDuality.Duality
+public import Preliminaries.CohomologyOfSheaves.ToRingedSite
+public import Preliminaries.DerivedCategories.ComponentIso
+public import Preliminaries.ModulesOnSites.Sheaf.PullbackTensor
+public import SchemeTheory.Descent.AffineFlatChartCandidate
+public import SchemeTheory.GroupoidSchemes.InvariantSubobject
+public import SchemeTheory.Schemes.IdealSheafComapMul
+public import SchemeTheory.TopologiesOnSchemes.Fpqc.Subcanonical
 
 /-!
-# The derived direct image of a quasi-compact quasi-separated morphism on `D_QCoh`
+# The derived direct image of algebraic spaces preserves `D_QCoh`
 
 Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic spaces over a scheme
-`S` contained in a big fppf site `B`. Then `Rf_*` carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`.
+`S`. Then `Rf_*` takes `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.PreservesQuasicoherentCohomology`: the direct image along a morphism
-  carries a K-injective complex with quasi-coherent cohomology to a complex with quasi-coherent
-  cohomology.
-* `AlgebraicGeometry.Space.QcohDerived`: the objects of the derived category with quasi-coherent
-  cohomology sheaves.
+* `AlgebraicGeometry.Space.PreservesQuasicoherentCohomology`: the direct image takes K-injective
+  complexes with quasi-coherent cohomology to complexes with quasi-coherent cohomology
 
 ## Main results
 
-* `AlgebraicGeometry.Space.preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare`:
-  the property passes across an elementary distinguished square.
-* `AlgebraicGeometry.Space.preservesQuasicoherentCohomology`: the property holds for every
-  quasi-compact quasi-separated morphism.
-* `AlgebraicGeometry.Space.qcohDerived_rightDerived_obj`: every right derived functor of the
-  direct image along a quasi-compact quasi-separated morphism carries `D_QCoh(𝒪_X)` into
-  `D_QCoh(𝒪_Y)`.
+* `AlgebraicGeometry.Space.preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare`
+* `AlgebraicGeometry.Space.preservesQuasicoherentCohomology`
+* `AlgebraicGeometry.Space.qcohDerived_rightDerived_obj`
 
 ## References
 
@@ -57,8 +54,6 @@ Let `f : X ⟶ Y` be a quasi-compact and quasi-separated morphism of algebraic s
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 open CategoryTheory.PushforwardMayerVietoris
-
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -74,8 +69,8 @@ attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The direct image of modules along `g` carries every K-injective complex of `𝒪_W`-modules with
-quasi-coherent cohomology sheaves to a complex with quasi-coherent cohomology sheaves. -/
+/-- The direct image along `g` takes K-injective complexes with quasi-coherent cohomology to
+complexes with quasi-coherent cohomology. -/
 def PreservesQuasicoherentCohomology {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y) : Prop :=
   ∀ I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ, I.IsKInjective →
     (∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite) → ∀ q : ℤ,
@@ -84,8 +79,8 @@ def PreservesQuasicoherentCohomology {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y
 
 /-! ### Étale pullbacks and pushforwards of K-injective complexes -/
 
-/-- Restriction along an étale morphism keeps quasi-coherence of the cohomology sheaves of a
-complex. -/
+/-- The restriction of a complex with quasi-coherent cohomology along an étale morphism has
+quasi-coherent cohomology. -/
 theorem isQuasicoherentOnSite_homology_etaleModulePullback {W Z : AlgebraicSpaces B S hS}
     (j : W ⟶ Z) (hj : IsEtale B S hS j.hom)
     (I : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ)
@@ -96,8 +91,7 @@ theorem isQuasicoherentOnSite_homology_etaleModulePullback {W Z : AlgebraicSpace
       (etaleModulePullback.{u, u} B S hS j hj)).symm
     (isQuasicoherentOnSite_etaleModulePullback B S hS j hj _ (hqc q))
 
-/-- The direct image along an étale morphism carries K-injective complexes to K-injective
-complexes. -/
+/-- The direct image of a K-injective complex along an étale morphism is K-injective. -/
 theorem isKInjective_modulePushforward_of_isEtale {W Z : AlgebraicSpaces B S hS}
     (j : W ⟶ Z) (hj : IsEtale B S hS j.hom)
     (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (hI : I.IsKInjective) :
@@ -111,11 +105,11 @@ theorem isKInjective_modulePushforward_of_isEtale {W Z : AlgebraicSpaces B S hS}
 
 /-- Having quasi-coherent cohomology sheaves is invariant under isomorphism in `D(𝒪_Y)`. -/
 instance (Y : AlgebraicSpaces B S hS) : (QcohDerived B S hS Y).IsClosedUnderIsomorphisms :=
-  ⟨fun e h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
+  ⟨fun e h n ↦ SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (h n)⟩
 
-/-- If every right derived functor of the direct image along `g` carries a K-injective complex `I`
-into `D_QCoh`, then the direct image of `I` itself has quasi-coherent cohomology. -/
+/-- Let `I` be a K-injective complex.  If every right derived functor of `g_*` takes `I` to
+`D_QCoh`, then `g_* I` has quasi-coherent cohomology. -/
 private theorem qcohDerived_Q_obj_pushforward_of_forall_rightDerived
     {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y)
     (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (hI : I.IsKInjective)
@@ -149,10 +143,61 @@ variable {W Y : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
   (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
 
-include hsq in
-/-- Let `(U ⊆ W, V → W)` be an elementary distinguished square and `g : W ⟶ Y` a morphism. If the
-direct images along `U ⟶ Y`, `V ⟶ Y` and `U ×_W V ⟶ Y` preserve quasi-coherence of the cohomology
-of K-injective complexes, so does the direct image along `g`. -/
+/-- Let `RF` be a right derived functor of the direct image along `g : W ⟶ Y`, let `j : Z ⟶ W` be
+étale such that the direct image along `j ≫ g` preserves quasi-coherent cohomology of K-injective
+complexes, and let `I` be a K-injective complex with quasi-coherent cohomology.  Then
+`RF(j_*(I|_Z))` has quasi-coherent cohomology. -/
+private theorem qcohDerived_rightDerived_obj_restrictPush {W Y Z : AlgebraicSpaces B S hS}
+    (g : W ⟶ Y)
+    (RF : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
+      DerivedCategory.Qh ⋙ RF)
+    [RF.IsRightDerivedFunctor α
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) (hI : I.IsKInjective)
+    (hqc : ∀ q : ℤ, (I.homology q).IsQuasicoherentOnSite) (j : Z ⟶ W) (hj : IsEtale B S hS j.hom)
+    (hZ : PreservesQuasicoherentCohomology B S hS (j ≫ g)) :
+    QcohDerived B S hS Y (RF.obj (DerivedCategory.Q.obj
+      (((etaleModulePullback.{u, u} B S hS j hj ⋙
+        modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) := by
+  let J := ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
+    (ComplexShape.up ℤ)).obj I
+  have hJ : CochainComplex.IsKInjective J :=
+    isKInjective_etaleModulePullback_of_isEtale B S hS j hj I hI
+  let e₁ : ((etaleModulePullback.{u, u} B S hS j hj ⋙
+        modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ≅
+      ((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj J :=
+    ((Functor.mapHomologicalComplexCompIso
+      (Iso.refl (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j))
+      (ComplexShape.up ℤ)).app I).symm
+  obtain ⟨e₂⟩ := nonempty_rightDerived_obj_iso_of_isKInjective B S hS g RF α _
+    (isKInjective_modulePushforward_of_isEtale B S hS j hj J hJ)
+  let e₃ : ((modulePushforward B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      (((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj J) ≅
+      ((modulePushforward B S hS (j ≫ g)).mapHomologicalComplex (ComplexShape.up ℤ)).obj J :=
+    (Functor.mapHomologicalComplexCompIso (modulePushforwardCompIso B S hS j g)
+      (ComplexShape.up ℤ)).app J
+  refine (QcohDerived B S hS Y).prop_of_iso
+    ((RF.mapIso (DerivedCategory.Q.mapIso e₁) ≪≫ e₂ ≪≫ DerivedCategory.Q.mapIso e₃).symm) ?_
+  rw [qcohDerived_Q_obj_iff]
+  exact hZ J hJ (fun q ↦ isQuasicoherentOnSite_homology_etaleModulePullback B S hS j hj I hqc q)
+
+/-- Let `T` be a triangulated functor to `D(𝒪_Y)`.  If `T A` and `T C` have quasi-coherent
+cohomology, then so has `T (A ⊞ C)`. -/
+private theorem qcohDerived_obj_biprod {D : Type*} [Category* D] [Preadditive D] [HasZeroObject D]
+    [HasBinaryBiproducts D] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive]
+    [Pretriangulated D] {Y : AlgebraicSpaces B S hS}
+    (T : D ⥤ DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) [T.CommShift ℤ] [T.IsTriangulated]
+    {A C : D} (hA : QcohDerived B S hS Y (T.obj A)) (hC : QcohDerived B S hS Y (T.obj C)) :
+    QcohDerived B S hS Y (T.obj (A ⊞ C)) :=
+  (QcohDerived B S hS Y).ext_of_isTriangulatedClosed₂
+    (T.mapTriangle.obj (binaryBiproductTriangle A C))
+    (T.map_distinguished _ (binaryBiproductTriangle_distinguished _ _)) hA hC
+
+/-- Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square and `g : W ⟶ Y` a morphism.  If the
+direct images along `U ⟶ Y`, `V ⟶ Y` and `U ×_W V ⟶ Y` preserve quasi-coherent cohomology of
+K-injective complexes, then so does that along `g`. -/
 theorem preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare (g : W ⟶ Y)
     (hU : PreservesQuasicoherentCohomology B S hS (edsOpenHom B S hS hsq ≫ g))
     (hV : PreservesQuasicoherentCohomology B S hS (edsEtaleHom B S hS hsq ≫ g))
@@ -160,7 +205,7 @@ theorem preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare (g :
     PreservesQuasicoherentCohomology B S hS g := by
   intro I hI hqc
   rw [← qcohDerived_Q_obj_iff]
-  refine qcohDerived_Q_obj_pushforward_of_forall_rightDerived B S hS g I hI fun RF α _ => ?_
+  refine qcohDerived_Q_obj_pushforward_of_forall_rightDerived B S hS g I hI fun RF α _ ↦ ?_
   obtain ⟨δ, hT⟩ := mem_distTriang_unitBiprod_of_natural_shortExact
     (edsAdjOpen B S hS hsq).unit (edsAdjEtale B S hS hsq).unit
     (conjugateEquiv ((edsAdjOpen B S hS hsq).comp (edsLowerShriekAdjOpen B S hS hsq))
@@ -176,77 +221,44 @@ theorem preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare (g :
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
     (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
-    DCAG.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
+    DCAG.Injectives.rightDerivedFunctor_isTriangulated
       (modulePushforward B S hS g) RF α
-  have hT' := RF.map_distinguished _ hT
-  have key : ∀ (Z : AlgebraicSpaces B S hS) (j : Z ⟶ W) (hj : IsEtale B S hS j.hom),
-      PreservesQuasicoherentCohomology B S hS (j ≫ g) →
-      QcohDerived B S hS Y (RF.obj (DerivedCategory.Q.obj
-        (((etaleModulePullback.{u, u} B S hS j hj ⋙
-          modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) := by
-    intro Z j hj hZ
-    let J := ((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
-      (ComplexShape.up ℤ)).obj I
-    have hJ : CochainComplex.IsKInjective J :=
-      isKInjective_etaleModulePullback_of_isEtale B S hS j hj I hI
-    let e₁ : ((etaleModulePullback.{u, u} B S hS j hj ⋙
-          modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj I ≅
-        ((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj J :=
-      ((Functor.mapHomologicalComplexCompIso
-        (Iso.refl (etaleModulePullback.{u, u} B S hS j hj ⋙ modulePushforward B S hS j))
-        (ComplexShape.up ℤ)).app I).symm
-    have hK := isKInjective_modulePushforward_of_isEtale B S hS j hj J hJ
-    obtain ⟨e₂⟩ := nonempty_rightDerived_obj_iso_of_isKInjective B S hS g RF α _ hK
-    let e₃ : ((modulePushforward B S hS g).mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        (((modulePushforward B S hS j).mapHomologicalComplex (ComplexShape.up ℤ)).obj J) ≅
-        ((modulePushforward B S hS (j ≫ g)).mapHomologicalComplex (ComplexShape.up ℤ)).obj J :=
-      (Functor.mapHomologicalComplexCompIso (modulePushforwardCompIso B S hS j g)
-        (ComplexShape.up ℤ)).app J
-    refine (QcohDerived B S hS Y).prop_of_iso
-      ((RF.mapIso (DerivedCategory.Q.mapIso e₁) ≪≫ e₂ ≪≫ DerivedCategory.Q.mapIso e₃).symm) ?_
-    rw [qcohDerived_Q_obj_iff]
-    exact hZ J hJ (fun q => isQuasicoherentOnSite_homology_etaleModulePullback B S hS j hj I hqc q)
-  have h₁ := (QcohDerived B S hS Y).ext_of_isTriangulatedClosed₁ _ hT'
-    ((QcohDerived B S hS Y).ext_of_isTriangulatedClosed₂
-      (RF.mapTriangle.obj (binaryBiproductTriangle
-        (DerivedCategory.Q.obj (((edsRestrictPushOpen B S hS hsq).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj I))
-        (DerivedCategory.Q.obj (((edsRestrictPushEtale B S hS hsq).mapHomologicalComplex
-          (ComplexShape.up ℤ)).obj I))))
-      (RF.map_distinguished _ (binaryBiproductTriangle_distinguished _ _))
-      (key _ _ (isEtale_edsOpenHom B S hS hsq) hU) (key _ _ (isEtale_edsEtaleHom B S hS hsq) hV))
+  have key (Z : AlgebraicSpaces B S hS) (j : Z ⟶ W) :=
+    qcohDerived_rightDerived_obj_restrictPush B S hS g RF α I hI hqc j
+  exact (QcohDerived B S hS Y).ext_of_isTriangulatedClosed₁ _ (RF.map_distinguished _ hT)
+    (qcohDerived_obj_biprod B S hS RF (key _ _ (isEtale_edsOpenHom B S hS hsq) hU)
+      (key _ _ (isEtale_edsEtaleHom B S hS hsq) hV))
     (key _ _ (isEtale_edsInterHom B S hS hsq) hP)
-  exact h₁
 
 end MayerVietoris
 
 /-! ### An affine source over an affine base -/
 
-/-- The direct image along an affine morphism preserves quasi-coherence of the cohomology of
-K-injective complexes. -/
+/-- The direct image along an affine morphism preserves quasi-coherent cohomology of K-injective
+complexes. -/
 theorem preservesQuasicoherentCohomology_of_isAffineHom {W Y : AlgebraicSpaces B S hS}
     (g : W ⟶ Y) (hg : IsAffineHom B S hS g.hom) : PreservesQuasicoherentCohomology B S hS g := by
   intro I hI hqc
   rw [← qcohDerived_Q_obj_iff]
-  refine qcohDerived_Q_obj_pushforward_of_forall_rightDerived B S hS g I hI fun RF α _ => ?_
+  refine qcohDerived_Q_obj_pushforward_of_forall_rightDerived B S hS g I hI fun RF α _ ↦ ?_
   exact isQuasicoherentOnSite_homology_rightDerived_modulePushforward_of_isAffineHom B S hS g RF α
     hg _ ((qcohDerived_Q_obj_iff B S hS I).2 hqc)
 
 /-! ### The induction over a quasi-compact quasi-separated source -/
 
 attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
-/-- If `X₀` is quasi-compact and quasi-separated and `Y₀` is affine, the direct image along any
-`f₀ : X₀ ⟶ Y₀` preserves quasi-coherence of the cohomology of K-injective complexes. -/
-theorem preservesQuasicoherentCohomology_of_isAffineSpace (hZ : B.Contains (⊤_ Scheme.{u}))
+/-- If `X₀` is quasi-compact and quasi-separated and `Y₀` is affine, the direct image along a
+morphism `X₀ ⟶ Y₀` preserves quasi-coherent cohomology of K-injective complexes. -/
+theorem preservesQuasicoherentCohomology_of_isAffineSpace
     {X₀ Y₀ : AlgebraicSpaces B S hS} (f₀ : X₀ ⟶ Y₀) (hY₀ : IsAffineSpace B S hS Y₀.1)
-    (hqc : IsQuasiCompactSpace B S hS X₀.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1) :
+    (hqc : IsQuasiCompactSpace B S hS X₀.1) (hqs : IsAbsolutelyQuasiSeparated B S hS X₀.1) :
     PreservesQuasicoherentCohomology B S hS f₀ := by
-  have key := qcqs_induction_on_self B S hS hZ X₀ hqc hqs
-    (fun Z z => ∀ hZ' : IsAlgebraicSpace B S hS Z, PreservesQuasicoherentCohomology B S hS
+  have key := qcqs_induction_on_self B S hS X₀ hqc hqs
+    (fun Z z ↦ ∀ hZ' : IsAlgebraicSpace B S hS Z, PreservesQuasicoherentCohomology B S hS
       ((ObjectProperty.homMk z : (⟨Z, hZ'⟩ : AlgebraicSpaces B S hS) ⟶ X₀) ≫ f₀))
-    (fun V hV hV' => preservesQuasicoherentCohomology_of_isAffineHom B S hS _
+    (fun V hV hV' ↦ preservesQuasicoherentCohomology_of_isAffineHom B S hS _
       (isAffineHom_of_isAffineSpace B S hS _ hV hY₀))
-    (fun W V U f hf hsq _ _ _ _ hPU hPV hPP hW' => by
+    (fun W V U f hf hsq _ _ _ _ hPU hPV hPP hW' ↦ by
       refine preservesQuasicoherentCohomology_of_isElementaryDistinguishedSquare B S hS hsq _
         ?_ ?_ ?_
       · have e : edsOpenHom B S hS hsq ≫ (ObjectProperty.homMk W.1.hom.hom ≫ f₀) =
@@ -271,13 +283,30 @@ theorem preservesQuasicoherentCohomology_of_isAffineSpace (hZ : B.Contains (⊤_
 
 /-! ### An arbitrary base -/
 
-/-- The direct image along a quasi-compact quasi-separated morphism preserves quasi-coherence of
-the cohomology of K-injective complexes. -/
+/-- For additive functors `F` and `G`, the cohomology of `G(F(I))` computed in the homotopy category
+is that of the complex. -/
+private def homologyMapHomotopyCategoryCompIso {A C D : Type*} [Category* A] [Abelian A]
+    [Category* C] [Abelian C] [Category* D] [Abelian D]
+    (F : A ⥤ C) (G : C ⥤ D) [F.Additive] [G.Additive]
+    (I : CochainComplex A ℤ) (q : ℤ) :
+    (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) q).obj
+        ((F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ G.mapHomotopyCategory (ComplexShape.up ℤ)).obj
+          ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) ≅
+      ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)).homology q :=
+  (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) q).mapIso
+      ((G.mapHomotopyCategory (ComplexShape.up ℤ)).mapIso
+          ((F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app I) ≪≫
+        (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app _) ≪≫
+    (HomotopyCategory.homologyFunctorFactors _ (ComplexShape.up ℤ) q).app _
+
+/-- The direct image along a quasi-compact and quasi-separated morphism preserves quasi-coherent
+cohomology of K-injective complexes. -/
 theorem preservesQuasicoherentCohomology {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
     PreservesQuasicoherentCohomology B S hS f := by
   intro I hI hqc q
-  refine isQuasicoherentOnSite_of_forall_affine_chart B S hS _ fun A hA => ?_
+  refine isQuasicoherentOnSite_of_forall_affine_chart B S hS _ fun A hA ↦ ?_
   let j := chartToSpace B S hS Y A
   have hj : IsEtale B S hS j.hom := isEtale_chartToSpace B S hS Y A
   have sq := isPullback_chartBaseChangeInclusion B S hS f A
@@ -289,40 +318,18 @@ theorem preservesQuasicoherentCohomology {X Y : AlgebraicSpaces B S hS} (f : X �
   have hJ : CochainComplex.IsKInjective J :=
     isKInjective_etaleModulePullback_of_isEtale B S hS i hi I hI
   have hJqc := isQuasicoherentOnSite_homology_etaleModulePullback B S hS i hi I hqc
-  have hZ := B.contains_terminal
-  have h' := preservesQuasicoherentCohomology_of_isAffineSpace B S hS hZ f'
+  have h' := preservesQuasicoherentCohomology_of_isAffineSpace B S hS f'
     (isAffineSpace_chartSpace B S hS Y A hA)
     (isQuasiCompactSpace_chartBaseChange B S hS f A hA hfqc)
-    (isAbsolutelyQuasiSeparated_chartBaseChangeSpace B S hS hZ f A hA hfqs) J hJ hJqc q
-  let HC := HomologicalComplex.homologyFunctor (Modules.{u, u} B S hS (chartSpace B S hS Y A).1
-    (chartSpace B S hS Y A).2) (ComplexShape.up ℤ) q
-  let HH := HomotopyCategory.homologyFunctor (Modules.{u, u} B S hS (chartSpace B S hS Y A).1
-    (chartSpace B S hS Y A).2) (ComplexShape.up ℤ) q
-  let Qt := HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)
-  let e₁ : HH.obj (((modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-        (etaleModulePullback.{u, u} B S hS j hj).mapHomotopyCategory (ComplexShape.up ℤ)).obj
-          (Qt.obj I)) ≅
-      HC.obj (((etaleModulePullback.{u, u} B S hS j hj).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj
-          (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I)) :=
-    HH.mapIso (((etaleModulePullback.{u, u} B S hS j hj).mapHomotopyCategory
-        (ComplexShape.up ℤ)).mapIso
-          (((modulePushforward B S hS f).mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app I) ≪≫
-        ((etaleModulePullback.{u, u} B S hS j hj).mapHomotopyCategoryFactors
-          (ComplexShape.up ℤ)).app _) ≪≫
-      (HomotopyCategory.homologyFunctorFactors _ (ComplexShape.up ℤ) q).app _
-  let e₂ : HH.obj (((etaleModulePullback.{u, u} B S hS i hi).mapHomotopyCategory
-        (ComplexShape.up ℤ) ⋙
-        (modulePushforward B S hS f').mapHomotopyCategory (ComplexShape.up ℤ)).obj (Qt.obj I)) ≅
-      HC.obj (((modulePushforward B S hS f').mapHomologicalComplex (ComplexShape.up ℤ)).obj J) :=
-    HH.mapIso (((modulePushforward B S hS f').mapHomotopyCategory (ComplexShape.up ℤ)).mapIso
-          (((etaleModulePullback.{u, u} B S hS i hi).mapHomotopyCategoryFactors
-            (ComplexShape.up ℤ)).app I) ≪≫
-        ((modulePushforward B S hS f').mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app _) ≪≫
-      (HomotopyCategory.homologyFunctorFactors _ (ComplexShape.up ℤ) q).app _
-  let e₃ := HH.mapIso ((etaleModulePushforwardRestrictHomotopyIso B S hS sq hj).app (Qt.obj I))
+    (isAbsolutelyQuasiSeparated_chartBaseChangeSpace B S hS f A hA hfqs) J hJ hJqc q
+  let e := (HomotopyCategory.homologyFunctor _ (ComplexShape.up ℤ) q).mapIso
+    ((etaleModulePushforwardRestrictHomotopyIso B S hS sq hj).app
+      ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)).obj I))
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((e₂.symm ≪≫ e₃.symm ≪≫ e₁) ≪≫
+    (((homologyMapHomotopyCategoryCompIso (etaleModulePullback.{u, u} B S hS i hi)
+        (modulePushforward B S hS f') I q).symm ≪≫ e.symm ≪≫
+          homologyMapHomotopyCategoryCompIso (modulePushforward B S hS f)
+            (etaleModulePullback.{u, u} B S hS j hj) I q) ≪≫
       (((((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I).sc
         q).mapHomologyIso (etaleModulePullback.{u, u} B S hS j hj))) h'
 
@@ -332,9 +339,8 @@ section Derived
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- Let `f` be quasi-compact and quasi-separated, and let `G` be a functor equal to the direct
-image `AlgebraicGeometry.Space.modulePushforward` along `f`. A functor `D(𝒪_X) ⥤ D(𝒪_Y)` computed
-by `G` on K-injective complexes carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_Y)`. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated.  A functor `D(𝒪_X) ⥤ D(𝒪_Y)` that is
+computed by `f_*` on K-injective complexes takes `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`. -/
 theorem qcohDerived_obj_of_isKInjective_iso (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (G : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Y.1 Y.2)
@@ -355,9 +361,8 @@ theorem qcohDerived_obj_of_isKInjective_iso (hfqc : IsQuasiCompact B S hS f.hom)
   rw [← qcohDerived_Q_obj_iff]
   exact (QcohDerived B S hS X).prop_of_iso e hE
 
-/-- For a quasi-compact quasi-separated `f` and `E` in `D_QCoh(𝒪_X)`, every right derived functor
-`Rf_*` of the direct image of modules carries `E` into `D_QCoh(𝒪_Y)`. This is part (1) of Stacks
-08FA. -/
+/-- Let `f : X ⟶ Y` be quasi-compact and quasi-separated.  Every right derived functor of the direct
+image of modules along `f` takes `D_QCoh(𝒪_X)` to `D_QCoh(𝒪_Y)`. -/
 theorem qcohDerived_rightDerived_obj (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (RF : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
@@ -369,10 +374,8 @@ theorem qcohDerived_rightDerived_obj (hfqc : IsQuasiCompact B S hS f.hom)
     (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) :
     QcohDerived B S hS Y (RF.obj E) :=
   qcohDerived_obj_of_isKInjective_iso B S hS f hfqc hfqs _ rfl RF
-    (fun I hI => nonempty_rightDerived_obj_iso_of_isKInjective B S hS f RF α I hI) E hE
+    (fun I hI ↦ nonempty_rightDerived_obj_iso_of_isKInjective B S hS f RF α I hI) E hE
 
 end Derived
 
 end AlgebraicGeometry.Space
-
-end

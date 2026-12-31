@@ -2,37 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/GeometricallyRegular/Smooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
+public import Preliminaries.CommutativeAlgebra.Syntomic.Defs
+public import Preliminaries.CommutativeAlgebra.Smooth.RegularLocalRing.SeparableResidueRegular
+public import Preliminaries.CommutativeAlgebra.Separable.Defs
+public import Mathlib.RingTheory.Localization.Away.Lemmas
 public import Preliminaries.CommutativeAlgebra.GeometricallyRegular.Defs
 public import Preliminaries.CommutativeAlgebra.Smooth.RegularRing
 
-@[expose] public section
-
-universe u v w
-
 /-!
-# Geometric regularity ascends along a smooth map of algebras
-
-Let `k` be a field and let `A → B` be a smooth map of `k`-algebras. If `A` is geometrically regular
-over `k`, then so is `B`.
+# Geometric regularity along smooth maps
 
 ## Main results
 
-* `Algebra.IsGeometricallyRegular.of_smooth`: a smooth algebra over a geometrically
-  regular `k`-algebra is geometrically regular over `k`.
-* `Algebra.IsGeometricallyRegular.of_smooth`: the same statement, in the namespace `Algebra`.
+* `Algebra.IsGeometricallyRegular.of_smooth`: a smooth algebra over a geometrically regular
+  `k`-algebra is geometrically regular over `k`.
 
 ## References
 
 * [Stacks 07QF](https://stacks.math.columbia.edu/tag/07QF)
 -/
 
-open scoped TensorProduct
-
 @[expose] public section
+
+universe u v w
+
+open scoped TensorProduct
 
 namespace DCAG.GeometricallyRegular.SmoothAscent
 
@@ -61,16 +60,10 @@ private theorem isRegularRing_tensorProduct_of_smooth {k : Type*} (A : Type*) {B
   have : IsRegularRing ((A ⊗[k] K) ⊗[A] B) := Algebra.isRegularRing_of_smooth (A ⊗[k] K) _
   .of_ringEquiv (baseChangeCompAlgEquiv k A B K).toRingEquiv
 
-/-- **Geometric regularity ascends along smooth maps of algebras.** Let `k` be a field and let
-`A → B` be a smooth map of `k`-algebras. If `A` is geometrically regular over `k`, then so is
-`B`. -/
-@[stacks 07QF "The source's smooth `k`-algebra map `A → B` is `Algebra A B` with \
-  `IsScalarTower k A B` and `Algebra.Smooth A B`, the latter being `(algebraMap A B).Smooth` by \
-  `RingHom.smooth_algebraMap` and being Definition 00T2; geometric regularity \
-  is `Algebra.IsGeometricallyRegular` (Definition 0382), which already implies the Noetherianness \
-  Definition 0382 assumes. Named after the sibling 07NH, \
-  `IsGeometricallyRegular.of_faithfullyFlat`. See the module docstring."]
-public theorem _root_.Algebra.IsGeometricallyRegular.of_smooth {k : Type u} (A : Type v)
+/-- Let `k` be a field and let `A → B` be a smooth map of `k`-algebras. If `A` is geometrically
+regular over `k`, then so is `B`. -/
+@[stacks 07QF]
+theorem _root_.Algebra.IsGeometricallyRegular.of_smooth {k : Type u} (A : Type v)
     {B : Type w}
     [Field k] [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] [Algebra A B]
     [IsScalarTower k A B] [Algebra.Smooth A B] [Algebra.IsGeometricallyRegular k A] :
@@ -78,13 +71,3 @@ public theorem _root_.Algebra.IsGeometricallyRegular.of_smooth {k : Type u} (A :
   ⟨fun _ ↦ isRegularRing_tensorProduct_of_smooth A⟩
 
 end DCAG.GeometricallyRegular.SmoothAscent
-
-end
-
-@[expose] public section
-
-namespace Algebra
-
-end Algebra
-
-end

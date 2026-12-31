@@ -2,22 +2,61 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/AffineArtinian.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names, statements and docstrings
+revised.
 -/
 module
 
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineEtaleDescent
+public import AlgebraicSpaceTheory.AlgebraicSpaces.Descent.QuasiAffineFlatChartDescent
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Category
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Morphisms
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Affine
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.AffineHomEtaleDescent
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Open
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.QuasiCompact
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.AtlasCovering
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.EtaleMorphisms
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.OpenSubspaceGeneralizations
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.QuasiSeparatedFibreProducts
 public import Mathlib.AlgebraicGeometry.Artinian
 public import Mathlib.AlgebraicGeometry.Limits
 public import Mathlib.AlgebraicGeometry.Morphisms.QuasiFinite
 public import Mathlib.RingTheory.Etale.QuasiFinite
 public import Mathlib.RingTheory.Unramified.LocalStructure
+public import Preliminaries.CohomologyOfSheaves.RestrictExact
+public import Preliminaries.CohomologyOnSites.DerivedTensor.LeftKFlatResolutions
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.Local
+public import Preliminaries.CommutativeAlgebra.Flat.ProjectiveOfIntegralFibresQuotient
+public import Preliminaries.CommutativeAlgebra.Henselian.Henselization.Basic
+public import Preliminaries.CommutativeAlgebra.Henselian.StrictHenselization.Existence
+public import Preliminaries.CommutativeAlgebra.Nagata.FiniteType
+public import Preliminaries.CommutativeAlgebra.Smooth.Normal
+public import Preliminaries.ModulesOnSites.Sheaf.EpiImageSubsheaf
+public import Preliminaries.ModulesOnSites.Sheaf.EpiOver
+public import Preliminaries.ModulesOnSites.Sheaf.UnitFinitePresentationSite
+public import Preliminaries.MoreOnAlgebra.TopologicalRings.AdicBaseChange
+public import Preliminaries.SheavesOfModules.SheafRankOne.Basic
+public import Preliminaries.SheavesOnSpaces.ClosedImmersion.PushforwardAlgStruct
+public import Preliminaries.SheavesOnSpaces.ModulePullbackPseudofunctor.Basic
 public import Preliminaries.Tags.StacksAttribute
+public import SchemeTheory.CohomologyOfSchemes.AffineCohomologyVanishing.Basic
+public import SchemeTheory.CohomologyOfSchemes.CoherenceCriteria.Basic
+public import SchemeTheory.Divisors.AlgebraicGeometry.MoreMorphisms.RegularImmersion.Composition
+public import SchemeTheory.Divisors.AssociatedPoints.Finiteness
+public import SchemeTheory.Divisors.IdealEquality
+public import SchemeTheory.Divisors.MoreMorphisms.RegularIdealSheaf.FlatBaseChange
+public import SchemeTheory.Divisors.QuasicoherentExtension.Basic
+public import SchemeTheory.Divisors.SequenceSpreadingOut
+public import SchemeTheory.MoreOnMorphisms.LocalRing
+public import SchemeTheory.MorphismsOfSchemes.ClosedImmersionFinitePresentation.Basic
+public import SchemeTheory.MorphismsOfSchemes.ImmersionsAndAffine.AffineSpaceImmersion
+public import SchemeTheory.MorphismsOfSchemes.SheafifyStalk.Basic
+public import SchemeTheory.MorphismsOfSchemes.Syntomic.Etale
+public import SchemeTheory.PropertiesOfSchemes.CoherentFinite.Basic
+public import SchemeTheory.PropertiesOfSchemes.Serre
+public import SchemeTheory.Schemes.FactorizationCriterion
+public import SchemeTheory.Schemes.IdealSheafAffine
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Basic
 import AlgebraicSpaceTheory.AlgebraicSpaces.Spaces.Separated
 import SchemeTheory.TopologiesOnSchemes.Fppf
@@ -25,39 +64,14 @@ import SchemeTheory.TopologiesOnSchemes.Fppf
 /-!
 # Morphisms from the spectrum of an Artinian ring
 
-Let `S` be a scheme and let `X` be a quasi-separated algebraic space over `S`. Every morphism
-`Spec(A) ⟶ X` with `A` an Artinian ring is affine: this is **Stacks 09TF**.
-
 ## Main results
 
-* `AlgebraicGeometry.Space.isAffineHom_of_isArtinianRing` — a morphism from the spectrum of an
+* `AlgebraicGeometry.Space.isAffineHom_of_isArtinianRing`: a morphism from the spectrum of an
   Artinian ring to a quasi-separated algebraic space is affine.
-
-## Implementation notes
-
-Affineness is tested chartwise, through the equivalent condition of
-`AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace`: for every affine object `V` of
-the site with an étale morphism to `X`, the fibre product with `Spec(A)` is representable by an
-affine scheme. The fibre product is taken in the category of algebraic spaces,
-`AlgebraicGeometry.AlgebraicSpaces.fiberProduct`, and the quasi-separatedness of `X` enters
-through
-`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine`, which
-makes that fibre product quasi-compact.
-
-The spectrum is required to belong to the chosen big fppf site, so that its structure morphism
-to the base gives an object of the slice site, and quasi-separatedness is the absolute one,
-tested after viewing the space over the terminal scheme.
-
-That the fibre product is affine is then the scheme-theoretic fact that a quasi-compact scheme
-étale over the spectrum of an Artinian ring has finite discrete underlying space: étale
-morphisms are locally quasi-finite, and a locally quasi-finite morphism to a discrete space has
-discrete source.
 
 ## References
 
 * [Stacks Project, Tag 09TF](https://stacks.math.columbia.edu/tag/09TF)
-* [Stacks Project, Tag 03WF](https://stacks.math.columbia.edu/tag/03WF)
-* [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
 -/
 
 @[expose] public section
@@ -83,85 +97,28 @@ private theorem isAffine_of_etale_of_isArtinianRing {A : CommRingCat.{u}} [IsArt
   have : Finite X := finite_of_compact_of_discrete
   infer_instance
 
-/-- An isomorphism of presheaves on the big fppf site is representable by étale morphisms. -/
-private theorem presheaf_etale_of_isIso (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) {P Q : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (e : P ⟶ Q) [IsIso e] :
-    (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf e := by
-  refine ⟨yoneda.relativelyRepresentable.of_isIso e, fun X Y k fst snd hsq => ?_⟩
-  have : IsIso (yoneda.map snd) := hsq.isIso_snd_of_isIso
-  have : IsIso snd := Yoneda.fullyFaithful.isIso_of_isIso_map snd
-  change Etale ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map snd)
-  infer_instance
-
-/-- **Stacks 09TF.** A morphism from the spectrum of an Artinian ring to a quasi-separated
-algebraic space is affine.
-
-Following the source: for an étale morphism from an affine scheme `V ⟶ X`, the fibre product
-`Spec(A) ×_X V` is quasi-compact because `X` is quasi-separated, and étale over `Spec(A)`, whose
-topology is discrete; so it is a scheme with finite discrete underlying space, hence affine. -/
+/-- A morphism from the spectrum of an Artinian ring to a quasi-separated algebraic space `F` is
+affine: its fibre product with an affine scheme étale over `F` is quasi-compact and étale over
+an Artinian ring, so it is affine.  The spectrum is an object of the big fppf site. -/
 @[stacks 09TF]
-theorem isAffineHom_of_isArtinianRing
-    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (F : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (hF : AlgebraicGeometry.IsAlgebraicSpace B S hS F)
-    (hqs : AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ F)
-    (A : CommRingCat.{u}) [IsArtinianRing A]
-    (hA : B.Contains (Spec A)) (p : B.obj hA ⟶ B.obj hS)
+theorem isAffineHom_of_isArtinianRing (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B S hS F) (hqs : IsAbsolutelyQuasiSeparated B S hS F)
+    (A : CommRingCat.{u}) [IsArtinianRing A] (hA : B.Contains (Spec A)) (p : B.obj hA ⟶ B.obj hS)
     (f : yoneda.obj (Over.mk p) ⟶ F) :
-    AlgebraicGeometry.Space.IsAffineHom B S hS f := by
-  let T := AlgebraicGeometry.BigFppfOver.toScheme B S hS
-  let U : AlgebraicGeometry.BigFppfOver B S hS := Over.mk p
-  have hUaff : IsAffine (T.obj U) := inferInstanceAs (IsAffine (Spec A))
-  have hlocal :
-      ∀ (V : AlgebraicGeometry.BigAffineFppf B S hS)
-        (g : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj V) ⟶ F),
-        AlgebraicGeometry.Space.IsEtale B S hS g →
-          ∃ (W : AlgebraicGeometry.BigAffineFppf B S hS)
-            (p' : yoneda.obj ((AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj W) ⟶
-              yoneda.obj U)
-            (q : (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj W ⟶
-              (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj V),
-            IsPullback p' (yoneda.map q) f g := by
-    intro V g hg
-    let V' := (AlgebraicGeometry.BigAffineFppf.inclusion B S hS).obj V
-    obtain ⟨W, hWcompact, ⟨e⟩⟩ :=
-      ((AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine
-          B S hS hZ F hF).mp hqs)
-        U V' f g hUaff (AlgebraicGeometry.BigAffineFppf.isAffine_toScheme_obj B S hS V)
-    let Vsp : AlgebraicSpaces B S hS :=
-      ⟨yoneda.obj V', AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V'⟩
-    let Usp : AlgebraicSpaces B S hS :=
-      ⟨yoneda.obj U, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U⟩
-    let Fsp : AlgebraicSpaces B S hS := ⟨F, hF⟩
-    let gsp : Vsp ⟶ Fsp := ObjectProperty.homMk g
-    let fsp : Usp ⟶ Fsp := ObjectProperty.homMk f
-    let Psp := AlgebraicSpaces.fiberProduct B S hS fsp gsp
-    let toU : Psp ⟶ Usp := ObjectProperty.homMk (pullback.fst f g)
-    let toV : Psp ⟶ Vsp := ObjectProperty.homMk (pullback.snd f g)
-    have hEtaleP : AlgebraicGeometry.Space.IsEtale B S hS toU.hom :=
-      AlgebraicGeometry.Space.isEtale_of_isPullback B S hS toV toU gsp fsp
-        (AlgebraicSpaces.isPullback_fiberProduct B S hS fsp gsp).flip hg
-    let q : W ⟶ U := yoneda.preimage (e.hom ≫ toU.hom)
-    let r : W ⟶ V' := yoneda.preimage (e.hom ≫ toV.hom)
-    have hMapEtale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-        T).presheaf (yoneda.map q) := by
-      rw [show yoneda.map q = e.hom ≫ toU.hom by simp [q]]
-      exact hEtaleP W e.hom (presheaf_etale_of_isIso B S hS e.hom)
-    have : Etale (T.map q) :=
-      hMapEtale.2 (g := 𝟙 (yoneda.obj U)) (fst := 𝟙 (yoneda.obj W)) q IsPullback.of_id_fst
-    have hr : yoneda.map r = e.hom ≫ toV.hom := by simp [r]
-    refine ⟨⟨W, isAffine_of_etale_of_isArtinianRing (A := A) (T.map q)⟩,
-      e.hom ≫ pullback.fst f g, r, ?_⟩
-    refine IsPullback.of_iso_pullback (fst := e.hom ≫ pullback.fst f g) (snd := yoneda.map r)
-      (f := f) (g := g) ⟨?_⟩ e rfl hr.symm
-    rw [hr]
-    change (e.hom ≫ pullback.fst f g) ≫ f = (e.hom ≫ pullback.snd f g) ≫ g
-    simp [pullback.condition]
-  exact ((AlgebraicGeometry.Space.isAffineHom_tfae_of_isAlgebraicSpace B S hS f
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (Over.mk p)) hF).out 3 2).mp hlocal
+    IsAffineHom B S hS f := by
+  refine ((isAffineHom_tfae_of_isAlgebraicSpace B S hS f
+    (isAlgebraicSpace_yoneda B S hS (Over.mk p)) hF).out 3 2).mp fun V g hg ↦ ?_
+  obtain ⟨W, hW, ⟨e⟩⟩ := (isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine
+    B S hS F hF).mp hqs (Over.mk p) _ f g (inferInstanceAs (IsAffine (Spec A)))
+      (BigAffineFppf.isAffine_toScheme_obj B S hS V)
+  have sq : IsPullback (yoneda.map (yoneda.preimage (e.hom ≫ pullback.fst f g)))
+      (yoneda.map (yoneda.preimage (e.hom ≫ pullback.snd f g))) f g := by
+    simpa using IsPullback.of_iso_pullback ⟨by simp [pullback.condition]⟩ e rfl rfl
+  have : Etale ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (e.hom ≫ pullback.fst f g))) :=
+    (presheaf_etale_of_isEtale B S hS hg).property _ _ _ sq.flip
+  exact ⟨⟨W, isAffine_of_etale_of_isArtinianRing (A := A)
+    ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (e.hom ≫ pullback.fst f g)))⟩, _, _, sq⟩
 
 end AlgebraicGeometry.Space
 

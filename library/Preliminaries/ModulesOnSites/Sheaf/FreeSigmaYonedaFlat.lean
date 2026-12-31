@@ -2,19 +2,17 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Sheaf/FreeSigmaYonedaFlat.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules, docstrings.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.FreeSigmaYoneda
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Filtered
+public import Preliminaries.ModulesOnSites.Sheaf.FlatCoproduct
 public import Preliminaries.ModulesOnSites.Sheaf.FlatCoverOfSize
+public import Preliminaries.ModulesOnSites.Sheaf.FreeSigmaYoneda
 
 /-!
 # Free sheaves of modules on coproducts of representables are flat
-
-The free sheaf of `O`-modules on a coproduct of representable presheaves,
-`DCAG.SheafOfModules.SigmaYoneda.freeSigmaYoneda`, is flat: its underlying presheaf is
-objectwise free, hence flat (Stacks 03ES), and sheafification preserves flatness (Stacks 03ET).
 -/
 
 @[expose] public section
@@ -30,7 +28,7 @@ attribute [local instance] DCAG.hasSheafCompose_forget₂_commRingCat
 variable {C : Type u₁} [Category.{u} C] {J : GrothendieckTopology C}
   [HasWeakSheafify J AddCommGrpCat.{u}] [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-/-- **The free sheaf of modules on a coproduct of representables is flat.** -/
+/-- The free sheaf of modules on a coproduct of representables is flat. -/
 theorem isFlat_freeSigmaYoneda (O : Sheaf J CommRingCat.{u}) {ι : Type u} (V : ι → C) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u₁, u, u} (O := O)
       (freeSigmaYoneda (DCAG.SheafOfModules.Tensor.ringSheaf O) V) := by

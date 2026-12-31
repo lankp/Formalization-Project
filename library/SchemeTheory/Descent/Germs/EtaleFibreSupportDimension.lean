@@ -2,57 +2,35 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Descent/Germs/EtaleFibreSupportDimension.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
-public import SchemeTheory.Descent.Germs.EtaleLocalDimension
-public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
-public import SchemeTheory.MoreOnMorphisms.NowhereDenseFibres.FibrePoints
 public import Mathlib.AlgebraicGeometry.Geometrically.Irreducible
-public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.AlgebraicGeometry.IdealSheaf.Functorial
+public import Preliminaries.SheavesOfModules.Divisors.AssociatedPoints.Support
+public import Preliminaries.SheavesOfModules.FiniteType
+public import Preliminaries.Topology.Sober.Defs
+public import SchemeTheory.Descent.Germs.EtaleLocalDimension
+public import SchemeTheory.MoreOnMorphisms.Basic
+public import SchemeTheory.MoreOnMorphisms.NowhereDenseFibres.FibrePoints
+public import SchemeTheory.MoreOnMorphisms.NowhereDenseFibres.Topology
 public import SchemeTheory.MorphismsOfSchemes.Support.PullbackSkyscraper
 public import SchemeTheory.Varieties.Defs.Dimension.NonemptyOpen
-public import Preliminaries.Topology.Dimension.LocalKrullDim
-public import Preliminaries.SheavesOfModules.FiniteType
 
 /-!
-# Fibres, supports and dimension along an étale morphism
-
-Tag 04N4 says that an étale morphism of schemes preserves the local Krull dimension at
-corresponding points. This module draws the three consequences needed to transport the numerical
-data of a one-step dévissage (Tag 05H5) across an étale localization of the source.
-
-First, the preimage of a closed subset along an étale morphism has, at each point, the same local
-dimension as the subset has at the image point; hence it has the same dimension as the subset as
-soon as that dimension is attained at one point whose image is chosen, and then it is attained at
-that point too.
-
-Second, for an étale `u : X ⟶ Y` over `g : Y ⟶ S` the fibres of `u ≫ g` and of `g` over a point
-of `S` have equal dimension, provided both are geometrically irreducible there, since they are
-étale over one another and the dimension of an irreducible scheme over a field is its dimension
-at any point (Tag 0A21).
-
-Third, combining the two: if the support of a finite-type module on `X` is the preimage of the
-support of one on `Y`, the dimension of the support on the fibre of `u ≫ g`, and the fact that it
-is attained at the chosen point, are inherited from `Y`.
+# Dimension of fibres and supports along an étale morphism
 
 ## Main results
 
-* `AlgebraicGeometry.topologicalKrullDimAt_preimage_eq_of_etale`.
-* `AlgebraicGeometry.topologicalKrullDim_preimage_eq_of_etale`.
-* `AlgebraicGeometry.topologicalKrullDim_fiber_comp_eq_of_etale`.
-* `AlgebraicGeometry.exists_mem_supp_fiber_dimension_of_etale`.
-
-## Implementation notes
-
-For the first statement the closed subset is realized as a closed subscheme — the vanishing ideal
-sheaf of the closed set — so that Tag 04N4 can be applied to the base change of the étale
-morphism along the closed immersion; the two closed immersions then identify the closed set and
-its preimage with the two schemes homeomorphically.
-
-The comparison morphism of fibres is `AlgebraicGeometry.Scheme.Hom.fiberMapComp`; it is étale
-whenever `u` is, being the base change of `u` up to an isomorphism of pullbacks.
+* `AlgebraicGeometry.topologicalKrullDimAt_preimage_eq_of_etale`: the preimage of a closed subset
+  `C` along an étale morphism `f` has at `x` the local dimension of `C` at `f x`.
+* `AlgebraicGeometry.topologicalKrullDim_preimage_eq_of_etale`: it has the dimension of `C`, if `C`
+  attains its dimension at the image of one of its points.
+* `AlgebraicGeometry.topologicalKrullDim_fiber_comp_eq_of_etale`: for `u` étale, the fibres of
+  `u ≫ g` and of `g` have the same dimension, if they are geometrically irreducible.
+* `AlgebraicGeometry.exists_mem_supp_fiber_dimension_of_etale`: the dimension of the support of a
+  module on a fibre, and the point at which it is attained, are preserved by an étale morphism.
 
 ## References
 
@@ -76,33 +54,15 @@ point as the subset has at the image of that point. -/
 theorem topologicalKrullDimAt_preimage_eq_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale f]
     (C : Set Y) (hC : IsClosed C) (x : f ⁻¹' C) :
     topologicalKrullDimAt (f ⁻¹' C) x = topologicalKrullDimAt C ⟨f x, x.property⟩ := by
-  let I := Scheme.IdealSheafData.vanishingIdeal (⟨C, hC⟩ : TopologicalSpace.Closeds Y)
-  have hI : Set.range I.subschemeι = C := by
-    rw [Scheme.IdealSheafData.range_subschemeι]
-    exact Scheme.IdealSheafData.coe_support_vanishingIdeal _
-  let a : pullback f I.subschemeι ⟶ X := pullback.fst f I.subschemeι
-  let d : pullback f I.subschemeι ⟶ I.subscheme := pullback.snd f I.subschemeι
-  have ha : Set.range a = f ⁻¹' C := by
-    rw [Scheme.Pullback.range_fst, hI]
-  let eX : (pullback f I.subschemeι : Scheme.{u}) ≃ₜ (f ⁻¹' C) :=
-    (IsClosedImmersion.isClosedEmbedding a).isEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr ha)
-  let eY : (I.subscheme : Scheme.{u}) ≃ₜ C :=
-    (IsClosedImmersion.isClosedEmbedding I.subschemeι).isEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr hI)
-  have hx : a (eX.symm x) = x.val := congrArg Subtype.val (eX.apply_symm_apply x)
-  have he : eY (d (eX.symm x)) = ⟨f x, x.property⟩ := by
-    apply Subtype.ext
-    change I.subschemeι (d (eX.symm x)) = f x
-    rw [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply, hx]
-  calc
-    topologicalKrullDimAt (f ⁻¹' C) x = topologicalKrullDimAt _ (eX.symm x) :=
-      topologicalKrullDimAt_eq_of_homeomorph eX.symm x
-    _ = topologicalKrullDimAt I.subscheme (d (eX.symm x)) :=
-      topologicalKrullDimAt_eq_of_etale d _
-    _ = topologicalKrullDimAt C (eY (d (eX.symm x))) :=
-      topologicalKrullDimAt_eq_of_homeomorph eY _
-    _ = _ := congrArg _ he
+  let r := C.restrictPreimage (f : X → Y)
+  have hr : ∀ ⦃u v : f ⁻¹' C⦄, u ⤳ v → r u = r v → u = v := fun u v huv h ↦
+    Subtype.ext ((f.isDiscrete_preimage_singleton (f u)).eq_of_specializes
+      ((subtype_specializes_iff u v).mp huv) (by simp) (congrArg Subtype.val h).symm)
+  have : QuasiSober C := hC.isClosedEmbedding_subtypeVal.quasiSober
+  have : QuasiSober (f ⁻¹' C) := (hC.preimage f.continuous).isClosedEmbedding_subtypeVal.quasiSober
+  exact Topology.topologicalKrullDimAt_eq_of_isOpenMap_of_generalizingMap r
+    (f.continuous.restrictPreimage) (f.isOpenMap.restrictPreimage C)
+    ((Flat.generalizingMap f).restrictPreimage C) hr x
 
 /-- If the dimension of a closed subset is attained as a local dimension at the image of a point
 of the preimage along an étale morphism, then the preimage has the same dimension, and attains it
@@ -116,7 +76,7 @@ theorem topologicalKrullDim_preimage_eq_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y
   have hdim : topologicalKrullDim (f ⁻¹' C) = topologicalKrullDim C := by
     refine le_antisymm ?_ ?_
     · rw [topologicalKrullDim_eq_iSup_topologicalKrullDimAt]
-      refine iSup_le fun p => ?_
+      refine iSup_le fun p ↦ ?_
       rw [topologicalKrullDimAt_preimage_eq_of_etale f C hC p]
       exact topologicalKrullDimAt_le_topologicalKrullDim _
     · rw [← hlocal]
@@ -209,8 +169,8 @@ theorem exists_mem_supp_fiber_dimension_of_etale {X Y S : Scheme.{u}} (u : X ⟶
     change u ((u ≫ g).fiberι _ p) ∈ SheafOfModules.supp F ↔
       g.fiberι _ (a p) ∈ SheafOfModules.supp F
     have hh : g.fiberι (g (u x)) (a p) = u ((u ≫ g).fiberι (g (u x)) p) :=
-      congrArg (fun k => k p) (Scheme.Hom.fiberMapComp_fiberι u g (g (u x)))
-    exact (congrArg (fun y => y ∈ SheafOfModules.supp F) hh.symm).to_iff
+      congrArg (fun k ↦ k p) (Scheme.Hom.fiberMapComp_fiberι u g (g (u x)))
+    exact (congrArg (fun y ↦ y ∈ SheafOfModules.supp F) hh.symm).to_iff
   have hp : a ((u ≫ g).asFiber x) = g.asFiber (u x) := fiberMapComp_asFiber u g x
   have hx' : (u ≫ g).asFiber x ∈ a ⁻¹' C := by
     change a _ ∈ C

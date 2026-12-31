@@ -2,21 +2,19 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/PseudoCoherent/AffineChartModelBaseChange.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackComposition
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.RelativelyPerfect
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.FinitePresentationComposition
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.DerivedModulePullbacksExistence
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.AffineChartModel
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPullbackComputation
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.Perfect.BottomRankStratum
-public import Preliminaries.CohomologyOnSites.DerivedPushforward.PullbackInvertsQuasiIsoOfToposHom
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtaleDerivedModulePullbackExists
-public import Preliminaries.CohomologyOfSheaves.KFlat.TildeStalkKFlat
-public import Preliminaries.CohomologyOfSheaves.DerivedPullback.KFlatResolvingDatum
-public import Preliminaries.CohomologyOfSheaves.Perfect.DerivedStalk.DerivedPullback
-public import SchemeTheory.Schemes.QuasiCoherent.AffineTildeComplexes
-public import Preliminaries.MoreOnAlgebra.KFlat.Flat
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.DerivedPullbackCompositionCanonical
+public import Preliminaries.CohomologyOfSheaves.KFlatAndDerivedPullback.DerivedPullbackOfKFlat
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 
 /-!
 # The affine chart model under a morphism of affine charts
@@ -61,11 +59,37 @@ def chartModelTildeIso {A : Type u} [CommRing A] (hA : B.Contains (Spec (CommRin
         ).mapDerivedCategory.obj (DerivedCategory.Q.obj P) ≅
       DerivedCategory.Q.obj
         (((tilde.functor (CommRingCat.of A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P) :=
-  ((Functor.mapDerivedCategoryCongr
-      ((Functor.rightUnitor (tilde.functor (CommRingCat.of A))).symm ≪≫
+  ((DCAG.DerivedCategoryComparisons.mapDerivedCategoryIsoOfNatIso _ _
+    ((Functor.rightUnitor (tilde.functor (CommRingCat.of A))).symm ≪≫
         Functor.isoWhiskerLeft (tilde.functor (CommRingCat.of A))
           Scheme.Modules.restrictFunctorId.symm)).app _).symm ≪≫
     (tilde.functor (CommRingCat.of A)).mapDerivedCategoryFactors.app P
+
+/-- Let `A → A₀` be a ring map and `P` a bounded above complex of flat `A`-modules.  The pullback to
+`Spec A₀` of a K-flat complex `K` with `K ≅ P~` in `D(𝒪_{Spec A})` is `(A₀ ⊗_A P)~` in
+`D(𝒪_{Spec A₀})`. -/
+theorem nonempty_Q_modulePullback_iso_tilde_extendScalars {A A₀ : Type u} [CommRing A] [CommRing A₀]
+    [Algebra A A₀] (P : CochainComplex (ModuleCat.{u} A) ℤ) (b : ℤ) [P.IsStrictlyLE b]
+    [∀ i, Module.Flat A (P.X i)]
+    (K : CochainComplex (SheafOfModules.{u}
+      (structureSheafRing (Spec (CommRingCat.of A)).toRingedSpace)) ℤ)
+    (hK : DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex
+      (Spec (CommRingCat.of A)).toRingedSpace K)
+    (eK : DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj
+      (((tilde.functor (CommRingCat.of A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) :
+    Nonempty (DerivedCategory.Q.obj (((RingedSpaceModuleAdjunction.modulePullback
+        (Spec.map (CommRingCat.ofHom (algebraMap A A₀))).toLRSHom.toShHom).mapHomologicalComplex
+          (ComplexShape.up ℤ)).obj K) ≅
+      DerivedCategory.Q.obj (((tilde.functor (CommRingCat.of A₀)).mapHomologicalComplex
+        (ComplexShape.up ℤ)).obj ((CochainComplex.extendScalars (algebraMap A A₀)).obj P))) := by
+  let r := (Spec.map (CommRingCat.ofHom (algebraMap A A₀))).toLRSHom.toShHom
+  have htP := DCAG.TildeStalk.kFlatComplex_tilde (CommRingCat.of A) P
+    (CochainComplex.KFlat.kFlat_of_flat.{u, u} P b)
+  exact ⟨(DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat r K hK).symm ≪≫
+    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback r).mapIso eK ≪≫
+    DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat r _ htP ≪≫
+    DerivedCategory.Q.mapIso ((tildePullbackComplexIso (CommRingCat.of A) (CommRingCat.of A₀)
+      (CommRingCat.ofHom (algebraMap A A₀))).app P)⟩
 
 /-- For a ring map `A → A₀` and a bounded above complex `P` of finite free `A`-modules, the
 derived pullback of `ε^*(P~)` along `h_{Spec A₀} ⟶ h_{Spec A}` is `ε^*((A₀ ⊗_A P)~)`. -/
@@ -95,7 +119,6 @@ theorem nonempty_smallEtaleDerivedModulePullback_chartModel_iso {A A₀ : Type u
   let g := specFppfOverMap B S hS hA gA hA₀ gA₀ w
   have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
     (representedSpaceMap B S hS g)
-  let r := ((BigFppfOver.toScheme B S hS).map g).toLRSHom.toShHom
   let tP := ((tilde.functor (CommRingCat.of A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj P
   obtain ⟨K, k, hK, hKf, hk, -⟩ := DCAG.Cohomology.KFlatDerivedPullback.exists_kFlatResolution
     ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace tP
@@ -103,20 +126,12 @@ theorem nonempty_smallEtaleDerivedModulePullback_chartModel_iso {A A₀ : Type u
   let eK : DerivedCategory.Q.obj K ≅ DerivedCategory.Q.obj tP := asIso (DerivedCategory.Q.map k)
   obtain ⟨b, hb⟩ := hP.upperBound
   have := hb
-  have : ∀ i, Module.Flat A (P.X i) := fun i =>
+  have : ∀ i, Module.Flat A (P.X i) := fun i ↦
     have := (hP.finiteFree i).2
     inferInstance
-  have htP : DCAG.Cohomology.KFlatDerivedPullback.KFlatComplex
-      ((BigFppfOver.toScheme B S hS).obj T).toRingedSpace tP :=
-    DCAG.TildeStalk.kFlatComplex_tilde (CommRingCat.of A) P
-      (CochainComplex.KFlat.kFlat_of_flat.{u, u} P b)
   obtain ⟨e₃⟩ := nonempty_smallEtaleDerivedModulePullback_representedAssociatedModule_iso B S hS g
     K hK hKf
-  let eSch := (DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat r K hK).symm ≪≫
-    (DCAG.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback r).mapIso eK ≪≫
-    DCAG.Cohomology.derivedPullbackIsoPullbackOfKFlat r tP htP ≪≫
-    DerivedCategory.Q.mapIso ((tildePullbackComplexIso (CommRingCat.of A) (CommRingCat.of A₀)
-      (CommRingCat.ofHom (algebraMap A A₀))).app P)
+  obtain ⟨eSch⟩ := nonempty_Q_modulePullback_iso_tilde_extendScalars (A₀ := A₀) P b K hK eK
   exact ⟨(smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).mapIso
       ((representedDerivedAssociatedModule B S hS T).mapIso
         (chartModelTildeIso B S hS hA gA P ≪≫ eK.symm) ≪≫

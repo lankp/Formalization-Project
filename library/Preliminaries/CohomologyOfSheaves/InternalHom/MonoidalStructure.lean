@@ -2,56 +2,24 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Topology/Sheaves/Cohomology/InternalHom/MonoidalStructure.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs;
+revised to the conventions of this library; names of modules.
 -/
 module
 
-public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
 public import Mathlib.Geometry.RingedSpace.Basic
-import Preliminaries.Tags.EgaSgaAttribute
+public import Preliminaries.CohomologyOnSites.Monoidal.ComplexesOfModules
 
 /-!
-# Symmetric monoidal complexes of modules on a ringed space
+# Complexes of modules on a ringed space form a symmetric monoidal category
 
-For a ringed space `(X, O_X)`, complexes of `O_X`-modules form a symmetric monoidal category.
-Its tensor bifunctor is the total complex of the sheafified degreewise tensor product, with the
-Koszul sign convention, and its unit is the structure sheaf concentrated in degree zero.
+The tensor product of two complexes of modules on a ringed space is the total complex of the tensor
+products of the terms, with the Koszul sign rule. The unit is the structure sheaf in degree zero.
 
 ## Main definitions
 
-* `DCAG.Cohomology.MonoidalComplexes.Mod` and `DCAG.Cohomology.MonoidalComplexes.Complexes`
-  name `Mod(O_X)` and `Comp(Mod(O_X))` for a
-  ringed space, so that dependent statements need not spell the ring sheaf out.
-* `DCAG.Cohomology.MonoidalComplexes.cochainComplexMonoidalCategory` and
-  `DCAG.Cohomology.MonoidalComplexes.cochainComplexSymmetricCategory` expose the monoidal and
-    symmetric structures
-  separately from the bundled statement.
-
-## Main results
-
-* `DCAG.Cohomology.MonoidalComplexes.symmetricMonoidalComplexes` constructs this structure for
-  every ringed space.
-
-## Implementation notes
-
-A ringed space is a ringed site: its site is the site of opens, `Opens.grothendieckTopology`,
-and its structure sheaf `X.sheaf` is a sheaf of commutative rings on that site.  So the ringed
-space statement is the ringed site statement of Tag 0FPQ instantiated there, and the whole
-content of this file is that instantiation.  In particular all the auxiliary data -- the
-sheafification, the additivity of the sheaf tensor, the direct sums forming the total complexes
--- are the fields of `DCAG.Cohomology.MonoidalComplexesOfModules.SymmetricMonoidalComplexes`, and
--- the two payload equalities
-`tensor_eq_total` and `unit_eq_structureSheaf` are available as its projections at the ringed
-space without further work.
-
-The universes do instantiate: for `X : RingedSpace.{u, u}` the site is `Opens X.carrier`, a
-`Type u` whose category instance is `Preorder.smallCategory`, hence `Category.{u}`.  Tag 0FPQ's
-site universes `u` and `v` are therefore both `u`, its section ring universe `max u v` is `u`,
-and its module category is `SheafOfModules.{u}`, which is what a ringed space supplies.  No
-specialization and no universe-raising wrapper is needed.
-
-Both structure defs are `@[instance_reducible]`, following Tag 0FPQ; instance search does not
-find them, so a consumer introduces them with `letI`.
+* `DCAG.Cohomology.MonoidalComplexes.symmetricMonoidalComplexes`: the symmetric monoidal structure.
+* `DCAG.Cohomology.MonoidalComplexes.cochainComplexMonoidalCategory`: its monoidal structure.
 
 ## References
 
@@ -71,13 +39,13 @@ namespace DCAG.Cohomology.MonoidalComplexes
 
 variable (X : RingedSpace.{u, u})
 
-/-- `Comp(Mod(O_X))`, the category of cochain complexes of `O_X`-modules. -/
+/-- The category of complexes of `O_X`-modules. It is reducible since it only abbreviates this
+category. -/
 abbrev Complexes := DCAG.Cohomology.MonoidalComplexesOfModules.Complexes X.sheaf
 
-/-- Complexes of modules on a ringed space form a symmetric monoidal category; its tensor
-bifunctor is the total complex of the sheafified degreewise tensor product and its unit is the
-structure sheaf in degree zero.  This is Tag 0FPQ at the ringed site of opens of `X`. -/
-@[stacks 0FP8, ega "0 4.1.5" "partial"]
+/-- The complexes of modules on a ringed space form a symmetric monoidal category with the total
+tensor product and the structure sheaf in degree zero as unit. See also [EGA 0, 4.1.5]. -/
+@[stacks 0FP8]
 public def symmetricMonoidalComplexes :
     DCAG.Cohomology.MonoidalComplexesOfModules.SymmetricMonoidalComplexes X.sheaf :=
   DCAG.Cohomology.MonoidalComplexesOfModules.symmetricMonoidalComplexes X.sheaf

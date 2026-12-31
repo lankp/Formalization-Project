@@ -2,22 +2,22 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Limits/DescendingMorphisms/Smooth.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Mathlib.AlgebraicGeometry.AffineTransitionLimit
 public import Mathlib.AlgebraicGeometry.Group.Affine
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 public import Preliminaries.CommutativeAlgebra.SpreadingOut.Smooth
 public import SchemeTheory.LimitsOfSchemes.DescendingMorphisms.BaseChange
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # Smooth morphisms descend to a finite stage
 
 Let a scheme be the limit of a cofiltered diagram of schemes with affine transition morphisms. A
-morphism over one stage which is locally of finite presentation and becomes smooth over the limit
-is smooth after base change to some later stage.
+morphism over one stage which is locally of finite presentation and becomes smooth over the limit is
+smooth after base change to some later stage.
 
 ## Main definitions
 
@@ -30,17 +30,6 @@ is smooth after base change to some later stage.
 
 * `AlgebraicGeometry.exists_smooth_baseChange_of_smooth_limitBaseChange` descends smoothness from
   the inverse limit to a finite stage.
-
-## Implementation notes
-
-Schemes over the chosen stage and their base changes are represented by `CategoryTheory.Over` and
-`CategoryTheory.Over.pullback`. A morphism `g : i ⟶ i₀` means that `i` is a later stage than `i₀`
-in the cofiltered indexing category. The source uses a directed indexing set; the categorical
-formulation applies to a cofiltered category in the same universe as the schemes, as in Mathlib's
-theory of cofiltered limits with affine transition morphisms. This ensures that the filtered
-colimits of affine coordinate rings used in the source are computed on underlying sets. A
-categorical limit in `Scheme.{u}` for an index category larger than universe `u` need not have
-this property.
 
 ## References
 
@@ -58,14 +47,13 @@ namespace AlgebraicGeometry
 
 /-! ### Smoothness on affine charts -/
 
-/-- On affine schemes smoothness of a morphism is smoothness of the map of global section
-rings. -/
+/-- On affine schemes smoothness of a morphism is smoothness of the map of global section rings. -/
 private lemma smooth_iff_appTop_of_affine {X Y : Scheme.{u}} [IsAffine X] [IsAffine Y]
     (f : X ⟶ Y) : Smooth f ↔ f.appTop.hom.Smooth :=
   HasRingHomProperty.iff_of_isAffine (P := @Smooth)
 
-/-- A pushout square of commutative rings identifies its right-hand map with the inclusion of the
-left factor into the tensor product, so smoothness transfers between them. -/
+/-- In a pushout square of commutative rings, the right-hand map is smooth if the inclusion of the
+left factor into the tensor product is. -/
 private lemma smooth_of_isPushout_tensor {R S B C : Type u} [CommRing R] [CommRing S]
     [CommRing B] [CommRing C] [Algebra R S] [Algebra R B] (β : S →+* C) (γ : B →+* C)
     (H : IsPushout (CommRingCat.ofHom (algebraMap R S)) (CommRingCat.ofHom (algebraMap R B))
@@ -79,7 +67,8 @@ private lemma smooth_of_isPushout_tensor {R S B C : Type u} [CommRing R] [CommRi
   rw [← hcomp]
   exact hs.comp (RingHom.Smooth.of_bijective e.commRingCatIsoToRingEquiv.bijective)
 
-/-- The converse direction of `AlgebraicGeometry.smooth_of_isPushout_tensor`. -/
+/-- In a pushout square of commutative rings, the inclusion of the left factor into the tensor
+product is smooth if the right-hand map is. -/
 private lemma smooth_tensor_of_isPushout {R S B C : Type u} [CommRing R] [CommRing S]
     [CommRing B] [CommRing C] [Algebra R S] [Algebra R B] (β : S →+* C) (γ : B →+* C)
     (H : IsPushout (CommRingCat.ofHom (algebraMap R S)) (CommRingCat.ofHom (algebraMap R B))
@@ -94,8 +83,8 @@ private lemma smooth_tensor_of_isPushout {R S B C : Type u} [CommRing R] [CommRi
   exact hs.comp (RingHom.Smooth.of_bijective e.symm.commRingCatIsoToRingEquiv.bijective)
 
 /-- For a base change of affine schemes along an affine morphism, smoothness of the base-changed
-morphism is smoothness of the inclusion of the left factor into the tensor product of the
-coordinate rings. -/
+morphism is smoothness of the inclusion of the left factor into the tensor product of the coordinate
+rings. -/
 private lemma smooth_baseChange_iff_tensor {S T : Scheme.{u}} (g : T ⟶ S) (X Y : Over S)
     (f : X ⟶ Y) [IsAffine X.left] [IsAffine Y.left] [IsAffineHom g]
     [Algebra Γ(Y.left, ⊤) Γ(X.left, ⊤)] [Algebra Γ(Y.left, ⊤) Γ(pullback g Y.hom, ⊤)]
@@ -118,8 +107,8 @@ private lemma smooth_baseChange_iff_tensor {S T : Scheme.{u}} (g : T ⟶ S) (X Y
   rw [← baseChangeMap_prop_iff (@Smooth) g X Y f, smooth_iff_appTop_of_affine]
   exact ⟨smooth_tensor_of_isPushout _ _ H', smooth_of_isPushout_tensor _ _ H'⟩
 
-/-- Smoothness of the tensor-product map out of a base algebra is smoothness of the inclusion of
-the left factor. -/
+/-- Smoothness of the tensor-product map out of a base algebra is smoothness of the inclusion of the
+left factor. -/
 private lemma smooth_tensorMap_ofId_iff_includeLeft {R A B : Type u} [CommRing R] [CommRing A]
     [CommRing B] [Algebra R A] [Algebra R B] :
     (Algebra.TensorProduct.map (AlgHom.id R A) (Algebra.ofId R B)).toRingHom.Smooth ↔
@@ -144,8 +133,8 @@ private lemma smooth_tensorMap_ofId_iff_includeLeft {R A B : Type u} [CommRing R
   · rw [hcomp]
     exact RingHom.Smooth.comp (RingHom.Smooth.of_bijective e.toRingEquiv.bijective) h
 
-/-- Smoothness of the inclusion of the left factor of a tensor product transfers along an
-algebra isomorphism of that factor. -/
+/-- Smoothness of the inclusion of the left factor of a tensor product transfers along an algebra
+isomorphism of that factor. -/
 private lemma smooth_includeLeft_of_algEquiv {R A S B : Type u} [CommRing R] [CommRing A]
     [CommRing S] [CommRing B] [Algebra R A] [Algebra R S] [Algebra R B] (e : A ≃ₐ[R] S)
     (h : (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R] B).Smooth) :
@@ -162,8 +151,8 @@ private lemma smooth_includeLeft_of_algEquiv {R A S B : Type u} [CommRing R] [Co
     (RingHom.Smooth.comp (RingHom.Smooth.of_bijective e.symm.toRingEquiv.bijective) h)
     (RingHom.Smooth.of_bijective eT.toRingEquiv.bijective)
 
-/-- Smoothness of the inclusion of the left factor of a tensor product is invariant under an
-algebra isomorphism of that factor. -/
+/-- Smoothness of the inclusion of the left factor of a tensor product is invariant under an algebra
+isomorphism of that factor. -/
 private lemma smooth_includeLeft_congr {R A S B : Type u} [CommRing R] [CommRing A] [CommRing S]
     [CommRing B] [Algebra R A] [Algebra R S] [Algebra R B] (e : A ≃ₐ[R] S) :
     (Algebra.TensorProduct.includeLeftRingHom : A →+* A ⊗[R] B).Smooth ↔
@@ -172,9 +161,9 @@ private lemma smooth_includeLeft_congr {R A S B : Type u} [CommRing R] [CommRing
 
 /-! ### The coordinate algebras of a limit of affine schemes over a spectrum -/
 
-/-- The coordinate algebras of a limiting cone of affine schemes over the spectrum of a ring form
-a colimiting cocone of algebras. -/
-noncomputable def isColimit_affineOverSpecCone {J : Type u} [Category.{u} J]
+/-- The coordinate algebras of a limiting cone of affine schemes over the spectrum of a ring form a
+colimiting cocone of algebras. -/
+noncomputable def isColimitAffineOverSpecCone {J : Type u} [Category.{u} J]
     [IsConnected J] {R : Type u} [CommRing R] (E : J ⥤ Over (Spec (.of R))) (c : Cone E)
     (hc : IsLimit c) (hE : ∀ j : J, IsAffine (E.obj j).left) :
     IsColimit (coconeLeftOpOfCone ((algΓ (.of R)).mapCone c)) := by
@@ -220,9 +209,9 @@ noncomputable def baseChangeAffineAlgebraCocone (D : I ⥤ Scheme.{u}) (c : Cone
     algΓ (CommRingCat.of Γ(Y.left, ⊤))).mapCone
       ((Over.pullback Y.hom).mapCone ((Over.conePost D i₀).obj c)))
 
-/-- The coordinate algebra of the base change to the limit is the filtered colimit of the
-coordinate algebras of the base changes to the later stages. -/
-noncomputable def isColimit_baseChangeAffineAlgebraCocone [IsCofiltered I] (D : I ⥤ Scheme.{u})
+/-- The coordinate algebra of the base change to the limit is the filtered colimit of the coordinate
+algebras of the base changes to the later stages. -/
+noncomputable def isColimitBaseChangeAffineAlgebraCocone [IsCofiltered I] (D : I ⥤ Scheme.{u})
     (c : Cone D) (hc : IsLimit c) (i₀ : I)
     [∀ {i j : I} (g : i ⟶ j), IsAffineHom (D.map g)] (Y : Over (D.obj i₀)) [IsAffine Y.left] :
     IsColimit (baseChangeAffineAlgebraCocone D c i₀ Y) := by
@@ -237,7 +226,7 @@ noncomputable def isColimit_baseChangeAffineAlgebraCocone [IsCofiltered I] (D : 
   have hE (j : Over i₀) : IsAffine (E.obj j).left := by
     change IsAffine (pullback (D.map j.hom) Y.hom)
     infer_instance
-  exact isColimit_affineOverSpecCone E cSpec hcSpec hE
+  exact isColimitAffineOverSpecCone E cSpec hcSpec hE
 
 /-- The colimit presentation of the coordinate algebra of the base change to the limit. -/
 noncomputable def baseChangeAffineAlgebraPresentation [IsCofiltered I] (D : I ⥤ Scheme.{u})
@@ -246,10 +235,10 @@ noncomputable def baseChangeAffineAlgebraPresentation [IsCofiltered I] (D : I �
     ColimitPresentation (Over i₀)ᵒᵖ (baseChangeAffineAlgebraCocone D c i₀ Y).pt where
   diag := baseChangeAffineAlgebraDiagram D i₀ Y
   ι := (baseChangeAffineAlgebraCocone D c i₀ Y).ι
-  isColimit := isColimit_baseChangeAffineAlgebraCocone D c hc i₀ Y
+  isColimit := isColimitBaseChangeAffineAlgebraCocone D c hc i₀ Y
 
-/-- The structure map of the coordinate algebra of the base change of `Y` to the stage `j` is
-the map on global sections induced by the second projection of the fibre product. -/
+/-- The structure map of the coordinate algebra of the base change of `Y` to the stage `j` is the
+map on global sections induced by the second projection of the fibre product. -/
 @[simp]
 lemma baseChangeAffineAlgebraDiagram_algebraMap (D : I ⥤ Scheme.{u}) (i₀ : I)
     (Y : Over (D.obj i₀)) [IsAffine Y.left] (j : Over i₀) :
@@ -260,8 +249,8 @@ lemma baseChangeAffineAlgebraDiagram_algebraMap (D : I ⥤ Scheme.{u}) (i₀ : I
   rw [Scheme.Hom.comp_appTop, Scheme.toSpecΓ_appTop]
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-/-- The structure map of the coordinate algebra of the base change of `Y` to the limit is the
-map on global sections induced by the second projection of the fibre product. -/
+/-- The structure map of the coordinate algebra of the base change of `Y` to the limit is the map on
+global sections induced by the second projection of the fibre product. -/
 @[simp]
 lemma baseChangeAffineAlgebraCocone_algebraMap (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I)
     (Y : Over (D.obj i₀)) [IsAffine Y.left] :
@@ -272,16 +261,16 @@ lemma baseChangeAffineAlgebraCocone_algebraMap (D : I ⥤ Scheme.{u}) (c : Cone 
   rw [Scheme.Hom.comp_appTop, Scheme.toSpecΓ_appTop]
   simp only [← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
-/-- The underlying ring of the colimit coordinate algebra is the ring of global sections of the
-base change to the limit. -/
-noncomputable def baseChangeAffineAlgebraCocone_ringEquiv (D : I ⥤ Scheme.{u}) (c : Cone D)
+/-- The underlying ring of the colimit coordinate algebra is the ring of global sections of the base
+change to the limit. -/
+noncomputable def baseChangeAffineAlgebraCoconeRingEquiv (D : I ⥤ Scheme.{u}) (c : Cone D)
     (i₀ : I) (Y : Over (D.obj i₀)) [IsAffine Y.left] :
     (baseChangeAffineAlgebraCocone D c i₀ Y).pt ≃+* Γ(pullback (c.π.app i₀) Y.hom, ⊤) :=
   RingEquiv.refl _
 
 /-- The underlying ring of a stage's coordinate algebra is the ring of global sections of the base
 change to that stage. -/
-noncomputable def baseChangeAffineAlgebraDiagram_ringEquiv (D : I ⥤ Scheme.{u}) (i₀ : I)
+noncomputable def baseChangeAffineAlgebraDiagramRingEquiv (D : I ⥤ Scheme.{u}) (i₀ : I)
     (Y : Over (D.obj i₀)) [IsAffine Y.left] (j : Over i₀) :
     (baseChangeAffineAlgebraDiagram D i₀ Y).obj (.op j) ≃+*
       Γ(pullback (D.map j.hom) Y.hom, ⊤) :=
@@ -289,8 +278,8 @@ noncomputable def baseChangeAffineAlgebraDiagram_ringEquiv (D : I ⥤ Scheme.{u}
 
 /-! ### The affine case -/
 
-/-- Affine source and target suffice for the algebraic descent of smoothness; the ambient base
-scheme itself can be arbitrary. -/
+/-- A morphism of affine schemes over a stage, locally of finite presentation, which becomes smooth
+over the limit is smooth at some later stage. -/
 @[sga "3 VIB 10.1" "special case"]
 private lemma exists_smooth_baseChange_of_affine_source_target [IsCofiltered I]
     (D : I ⥤ Scheme.{u}) (c : Cone D) (hc : IsLimit c) (i₀ : I)
@@ -303,14 +292,14 @@ private lemma exists_smooth_baseChange_of_affine_source_target [IsCofiltered I]
   let B := Γ(X.left, ⊤)
   let : Algebra R B := f.left.appTop.hom.toAlgebra
   let φ : R →ₐ[R] B := Algebra.ofId R B
-  have hφ : φ.toRingHom.FinitePresentation := finitePresentation_appTop_of_affine f.left
+  have hφ : φ.toRingHom.FinitePresentation := f.left.finitePresentation_appTop
   let A := (baseChangeAffineAlgebraCocone D c i₀ Y).pt
   let pres := baseChangeAffineAlgebraPresentation D c hc i₀ Y
   have : IsAffineHom (c.π.app i₀) := isAffineHom_π_app D c hc i₀
   let : Algebra R Γ(pullback (c.π.app i₀) Y.hom, ⊤) :=
     (pullback.snd (c.π.app i₀) Y.hom).appTop.hom.toAlgebra
   let eAalg : A ≃ₐ[R] Γ(pullback (c.π.app i₀) Y.hom, ⊤) :=
-    AlgEquiv.ofRingEquiv (f := baseChangeAffineAlgebraCocone_ringEquiv D c i₀ Y) fun r ↦
+    AlgEquiv.ofRingEquiv (f := baseChangeAffineAlgebraCoconeRingEquiv D c i₀ Y) fun r ↦
       RingHom.congr_fun (baseChangeAffineAlgebraCocone_algebraMap D c i₀ Y) r
   obtain ⟨j, hj⟩ := RingHom.Smooth.exists_baseChange_smooth_of_colimitPresentation pres φ hφ
     (smooth_tensorMap_ofId_iff_includeLeft.2 ((smooth_includeLeft_congr (B := B) eAalg).2
@@ -319,7 +308,7 @@ private lemma exists_smooth_baseChange_of_affine_source_target [IsCofiltered I]
   let : Algebra R Γ(pullback (D.map j'.hom) Y.hom, ⊤) :=
     (pullback.snd (D.map j'.hom) Y.hom).appTop.hom.toAlgebra
   let eAjalg : (pres.diag.obj j) ≃ₐ[R] Γ(pullback (D.map j'.hom) Y.hom, ⊤) :=
-    AlgEquiv.ofRingEquiv (f := baseChangeAffineAlgebraDiagram_ringEquiv D i₀ Y j') fun r ↦
+    AlgEquiv.ofRingEquiv (f := baseChangeAffineAlgebraDiagramRingEquiv D i₀ Y j') fun r ↦
       RingHom.congr_fun (baseChangeAffineAlgebraDiagram_algebraMap D i₀ Y j') r
   exact ⟨j', (smooth_baseChange_iff_tensor (D.map j'.hom) X Y f rfl rfl).2
     ((smooth_includeLeft_congr (B := B) eAjalg).1 (smooth_tensorMap_ofId_iff_includeLeft.1 hj))⟩
@@ -349,9 +338,8 @@ private theorem LocallyOfFinitePresentation.hasOfPostcompProperty_isOpenImmersio
   have : LocallyOfFinitePresentation q := hq
   infer_instance
 
-/-- **Stacks Project, Tag 0C0C.** If a locally finitely presented morphism over a stage of a
-cofiltered inverse system becomes smooth over the limit, it becomes smooth at some later
-stage. -/
+/-- A morphism locally of finite presentation over a stage of a cofiltered inverse system which
+becomes smooth over the limit is smooth at some later stage. -/
 @[stacks 0C0C, ega "IV 17.7.8" "(ii) smooth", ega "IV 17.12.6" "f smooth ⇒ ∃λ"]
 theorem exists_smooth_baseChange_of_smooth_limitBaseChange
     {I : Type u} [Category.{u} I] (D : I ⥤ Scheme.{u}) (c : Cone D) (i₀ : I)
@@ -366,53 +354,17 @@ theorem exists_smooth_baseChange_of_smooth_limitBaseChange
     [Smooth ((Over.pullback (c.π.app i₀)).map f₀).left] :
     ∃ (i : I) (g : i ⟶ i₀),
       Smooth ((Over.pullback (D.map g)).map f₀).left := by
-  have : MorphismProperty.RespectsIso (@Smooth : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have : MorphismProperty.RespectsIso
-      (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
-    MorphismProperty.IsStableUnderBaseChange.respectsIso
-  have : IsZariskiLocalAtSource (@Smooth : MorphismProperty Scheme.{u}) :=
-    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Smooth)
   have := Smooth.hasOfPostcompProperty_isOpenImmersion.{u}
   have := LocallyOfFinitePresentation.hasOfPostcompProperty_isOpenImmersion.{u}
-  obtain ⟨C, hCfinite, hCaffine, V, b, p, hVaffine, hb, hp⟩ :=
-    exists_finite_affine_charts f₀.left
-  have : Finite C.I₀ := hCfinite
-  have (j : C.I₀) : IsAffine (C.X j) := hCaffine j
-  have (j : C.I₀) : IsAffine (V j) := hVaffine j
-  have (j : C.I₀) : IsOpenImmersion (b j) := hb j
-  let UX (j : C.I₀) : Over (D.obj i₀) := Over.mk (C.f j ≫ X₀.hom)
-  let VY (j : C.I₀) : Over (D.obj i₀) := Over.mk (b j ≫ Y₀.hom)
-  let a (j : C.I₀) : UX j ⟶ X₀ := Over.homMk (C.f j)
-  let b₀ (j : C.I₀) : VY j ⟶ Y₀ := Over.homMk (b j)
-  let p₀ (j : C.I₀) : UX j ⟶ VY j := Over.homMk (p j) (by
-    change p j ≫ (b j ≫ Y₀.hom) = C.f j ≫ X₀.hom
-    rw [← Category.assoc, hp, Category.assoc, Over.w])
-  have (j : C.I₀) : IsAffine (UX j).left := hCaffine j
-  have (j : C.I₀) : IsAffine (VY j).left := hVaffine j
-  have hoa (j : C.I₀) : IsOpenImmersion (a j).left := C.map_prop j
-  have hob (j : C.I₀) : IsOpenImmersion (b₀ j).left := hb j
-  have hp₀ (j : C.I₀) : p₀ j ≫ b₀ j = a j ≫ f₀ := by
-    ext
-    exact hp j
-  have hfp (j : C.I₀) : LocallyOfFinitePresentation (p₀ j).left := by
-    have := hoa j
-    have : LocallyOfFinitePresentation ((p₀ j).left ≫ (b₀ j).left) := by
-      rw [show (p₀ j).left ≫ (b₀ j).left = (a j).left ≫ f₀.left from hp j]
-      infer_instance
-    exact MorphismProperty.HasOfPostcompProperty.of_postcomp _ _ (hob j) this
-  have hchart : ∀ j : C.I₀, ∃ (i : I) (g : i ⟶ i₀),
-      Smooth ((Over.pullback (D.map g)).map (p₀ j)).left := by
-    intro j
-    have := hoa j
-    have := hob j
-    have := hfp j
-    obtain ⟨j', hj'⟩ := exists_smooth_baseChange_of_affine_source_target D c hc i₀
-      (UX j) (VY j) (p₀ j) (prop_overPullback_chart (@Smooth) (c.π.app i₀) X₀ Y₀ (UX j) (VY j)
-        f₀ (a j) (b₀ j) (p₀ j) (hp₀ j) inferInstance)
-    exact ⟨j'.left, j'.hom, hj'⟩
-  obtain ⟨i', g, hg⟩ := common_stage_of_finite_prop (@Smooth) D i₀ UX VY p₀ hchart
-  exact ⟨i', g, prop_overPullback_of_charts (@Smooth) (fun q hq => by have := hq; infer_instance)
-    (D.map g) X₀ Y₀ f₀ UX VY a b₀ p₀ hp₀ C.exists_eq hg⟩
+  have : IsZariskiLocalAtSource (@Smooth : MorphismProperty Scheme.{u}) :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Smooth)
+  have : IsZariskiLocalAtSource (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
+    HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.FinitePresentation)
+  have : MorphismProperty.IsMultiplicative (@Smooth : MorphismProperty Scheme.{u}) :=
+    { id_mem := fun _ ↦ inferInstance, comp_mem := fun _ _ _ _ ↦ smooth_comp _ _ }
+  refine exists_prop_overPullback_of_affine @Smooth @LocallyOfFinitePresentation D c i₀
+    (fun X Y f _ _ _ h ↦ ?_) f₀ inferInstance inferInstance
+  obtain ⟨j, hj⟩ := exists_smooth_baseChange_of_affine_source_target D c hc i₀ X Y f h
+  exact ⟨j.left, j.hom, hj⟩
 
 end AlgebraicGeometry

@@ -2,30 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/RegularIdealSheaf/Algebra.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.RingTheory.Flat.Localization
-public import Mathlib.RingTheory.LocalProperties.Submodule
-public import Mathlib.RingTheory.Localization.Ideal
 public import Preliminaries.CommutativeAlgebra.QuasiRegular.Algebra
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.RegularIsQuasiRegular
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.QuotientByPrefix
 public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.FlatBaseChangeAndLocalConverse
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Basic.SpreadToStandardOpen
-public import Preliminaries.CommutativeAlgebra.Sequence.QuasiRegular.Defs.Defs
 
 /-!
 # Quasi-regularity of a sequence as an elementary relation condition
 
-Let `R` be a commutative ring and `f : Fin c → R` a finite sequence, generating the ideal
-`J = (f₀, …, f_{c-1})`.  Quasi-regularity of `f` is bijectivity of the canonical map
-`Φ : (R/J)[T₀, …, T_{c-1}] → ⨁_d J^d/J^{d+1}`.  Since `Φ` is always surjective, quasi-regularity
-is an *elementary relation condition*: a polynomial `p` over `R` whose every homogeneous
-evaluation `∑_{|e| = d} f^e · p_e` lies in `J^{d+1}` must have all its coefficients in `J`.  That
-form is `IsQuasiRegularRel`; it transports along ring isomorphisms and satisfies a local-global
-principle over the maximal ideals of `R`.
+A sequence in a commutative ring `R`, generating the ideal `J`, is quasi-regular if and only if a
+polynomial has its coefficients in `J` whenever each homogeneous part, of degree `d`, takes a value
+in `J^{d+1}` at the sequence.  This is a local condition on `R`.
 
 ## Main definitions
 
@@ -40,12 +30,6 @@ principle over the maximal ideals of `R`.
 * `IsQuasiRegularRel.localization`: the condition passes to any localization of `R`.
 * `mem_of_forall_maximal` and `exists_mul_coeff_mem_of_localization`: the two halves of the
   converse, a local-global principle over the maximal ideals of `R`.
-
-## Implementation notes
-
-The source `(R/J)[T] ⊗_{R/J} (R/JR)` of `quasiRegularCanonicalMap` is identified with the
-polynomial algebra `(R/J)[T]` by `tmulQuotOne`, inserting the class of `1`; this is an
-isomorphism because `R/JR` and `R/J` are the same quotient of `R`.
 -/
 
 @[expose] public section
@@ -88,10 +72,10 @@ noncomputable def rbarToMbar (f : Fin c → R) : qrRbar f →ₗ[qrRbar f] qrMba
 /-- `R/J ≃ R/JR` as `R/J`-modules: the submodule `J • R` of `R` is the ideal `J`. -/
 noncomputable def rbarEquivMbar (f : Fin c → R) : qrRbar f ≃ₗ[qrRbar f] qrMbar R f :=
   LinearEquiv.ofLinearMap (rbarToMbar f) (mbarToRbar f)
-    (LinearMap.ext fun x => by
+    (LinearMap.ext fun x ↦ by
       induction x using Submodule.Quotient.induction_on with
       | _ a => rfl)
-    (LinearMap.ext fun x => by
+    (LinearMap.ext fun x ↦ by
       induction x using Submodule.Quotient.induction_on with
       | _ a => rfl)
 
@@ -108,7 +92,7 @@ theorem bijective_associatedGradedMap_iff (f : Fin c → R) :
       Function.Bijective (quasiRegularCanonicalMap (M := R) f) := by
   have hcomp : (associatedGradedMap f : MvPolynomial (Fin c) (qrRbar f) → Target R f)
       = (quasiRegularCanonicalMap (M := R) f) ∘ (tmulQuotOne f) :=
-    funext fun q => associatedGradedMap_apply f q
+    funext fun q ↦ associatedGradedMap_apply f q
   rw [hcomp]
   exact Function.Bijective.of_comp_iff _ (tmulQuotOne f).bijective
 
@@ -126,7 +110,7 @@ quasi-regular exactly when `(R/J)[T] → ⨁_d J^d/J^{d+1}` is bijective. -/
 theorem isQuasiRegular_ofFn_iff (f : Fin c → R) :
     RingTheory.Sequence.IsQuasiRegular R (List.ofFn f) ↔
       Function.Bijective (associatedGradedMap f) :=
-  (bijective_canonical_cast List.length_ofFn _ f fun _ => List.getElem_ofFn _).trans
+  (bijective_canonical_cast List.length_ofFn _ f fun _ ↦ List.getElem_ofFn _).trans
     (bijective_associatedGradedMap_iff f).symm
 
 end Bridge
@@ -146,13 +130,13 @@ theorem isQuasiRegularRel_iff_bijective (f : Fin c → R) :
     IsQuasiRegularRel f ↔ Function.Bijective (associatedGradedMap f) := by
   constructor
   · intro h
-    refine ⟨fun a b hab => sub_eq_zero.mp ?_, associatedGradedMap_surjective f⟩
+    refine ⟨fun a b hab ↦ sub_eq_zero.mp ?_, associatedGradedMap_surjective f⟩
     obtain ⟨p, hp⟩ := MvPolynomial.map_surjective (Ideal.Quotient.mk (Jid f))
       Ideal.Quotient.mk_surjective (a - b)
     have hd := (associatedGradedMap_map_eq_zero_iff f p p.support subset_rfl).mp
       (by rw [hp, map_sub, hab, sub_self])
     rw [← hp]
-    refine MvPolynomial.ext _ _ fun e => ?_
+    refine MvPolynomial.ext _ _ fun e ↦ ?_
     rw [MvPolynomial.coeff_map, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply,
       Ideal.Quotient.eq_zero_iff_mem]
     exact h p p.support subset_rfl hd e
@@ -166,20 +150,20 @@ theorem isQuasiRegularRel_iff_bijective (f : Fin c → R) :
 
 /-- The ideal generated by the image sequence is the image of the generated ideal. -/
 theorem Jid_map {S : Type*} [CommRing S] (φ : R →+* S) (f : Fin c → R) :
-    Jid (fun i => φ (f i)) = Ideal.map φ (Jid f) := by
+    Jid (fun i ↦ φ (f i)) = Ideal.map φ (Jid f) := by
   rw [Jid, Jid, Ideal.map_span, ← Set.range_comp]
-  rfl
+  simp [Set.range]
 
 /-- The homogeneous evaluations of a polynomial commute with a ring homomorphism. -/
 theorem gradedPartOn_map {S : Type*} [CommRing S] (φ : R →+* S) (f : Fin c → R)
     (p : MvPolynomial (Fin c) R) (T : Finset (Fin c →₀ ℕ)) (d : ℕ) :
-    gradedPartOn (fun i => φ (f i)) (MvPolynomial.map φ p) T d = φ (gradedPartOn f p T d) := by
+    gradedPartOn (fun i ↦ φ (f i)) (MvPolynomial.map φ p) T d = φ (gradedPartOn f p T d) := by
   rw [gradedPartOn_eq_sum, gradedPartOn_eq_sum, map_sum]
-  refine Finset.sum_congr rfl fun e _ => ?_
+  refine Finset.sum_congr rfl fun e _ ↦ ?_
   rw [map_mul, MvPolynomial.coeff_map]
   congr 1
   rw [fpow, fpow, map_prod]
-  exact Finset.prod_congr rfl fun i _ => (map_pow φ (f i) (e i)).symm
+  exact Finset.prod_congr rfl fun i _ ↦ (map_pow φ (f i) (e i)).symm
 
 /-- The elementary relation condition only depends on the sequence. -/
 theorem isQuasiRegularRel_congr {f g : Fin c → R} (h : f = g) (hf : IsQuasiRegularRel f) :
@@ -188,9 +172,9 @@ theorem isQuasiRegularRel_congr {f g : Fin c → R} (h : f = g) (hf : IsQuasiReg
 /-- The elementary relation condition transports along an invertible ring homomorphism. -/
 theorem isQuasiRegularRel_of_bijective {S : Type*} [CommRing S] (φ : R →+* S) (ψ : S →+* R)
     (hψφ : ∀ x, ψ (φ x) = x) (hφψ : ∀ y, φ (ψ y) = y) (f : Fin c → R)
-    (h : IsQuasiRegularRel f) : IsQuasiRegularRel (fun i => φ (f i)) := by
+    (h : IsQuasiRegularRel f) : IsQuasiRegularRel (fun i ↦ φ (f i)) := by
   intro p T hT hd e
-  have hJ : Jid (fun i => φ (f i)) = Ideal.map φ (Jid f) := Jid_map φ f
+  have hJ : Jid (fun i ↦ φ (f i)) = Ideal.map φ (Jid f) := Jid_map φ f
   have hmap : MvPolynomial.map φ (MvPolynomial.map ψ p) = p := by
     rw [MvPolynomial.map_map, show φ.comp ψ = RingHom.id S from RingHom.ext hφψ,
       MvPolynomial.map_id]
@@ -201,7 +185,7 @@ theorem isQuasiRegularRel_of_bijective {S : Type*} [CommRing S] (φ : R →+* S)
     have hdd := hd d
     rw [hJ, ← Ideal.map_pow, ← hmap, gradedPartOn_map] at hdd
     obtain ⟨x, hx, hxe⟩ :=
-      (Ideal.mem_map_iff_of_surjective φ fun y => ⟨ψ y, hφψ y⟩).mp hdd
+      (Ideal.mem_map_iff_of_surjective φ fun y ↦ ⟨ψ y, hφψ y⟩).mp hdd
     rwa [← hψφ x, hxe, hψφ] at hx
   have hco : φ ((MvPolynomial.map ψ p).coeff e) ∈ Ideal.map φ (Jid f) :=
     Ideal.mem_map_of_mem _ (h _ T hsupp hd₀ e)
@@ -209,9 +193,9 @@ theorem isQuasiRegularRel_of_bijective {S : Type*} [CommRing S] (φ : R →+* S)
 
 /-- The elementary relation condition transports along a ring isomorphism. -/
 theorem isQuasiRegularRel_ringEquiv {S : Type*} [CommRing S] (ε : R ≃+* S) (f : Fin c → R)
-    (h : IsQuasiRegularRel f) : IsQuasiRegularRel (fun i => ε (f i)) :=
+    (h : IsQuasiRegularRel f) : IsQuasiRegularRel (fun i ↦ ε (f i)) :=
   isQuasiRegularRel_of_bijective (ε : R →+* S) (ε.symm : S →+* R)
-    (fun x => ε.symm_apply_apply x) (fun y => ε.apply_symm_apply y) f h
+    (fun x ↦ ε.symm_apply_apply x) (fun y ↦ ε.apply_symm_apply y) f h
 
 end Rel
 
@@ -220,7 +204,7 @@ section Localization
 /-- The elementary relation condition passes to any localization of `R`. -/
 theorem IsQuasiRegularRel.localization (f : Fin c → R) (T : Submonoid R) (S : Type*) [CommRing S]
     [Algebra R S] [IsLocalization T S] (h : IsQuasiRegularRel f) :
-    IsQuasiRegularRel (fun i => algebraMap R S (f i)) := by
+    IsQuasiRegularRel (fun i ↦ algebraMap R S (f i)) := by
   rw [isQuasiRegularRel_iff_bijective] at h
   rw [isQuasiRegularRel_iff_bijective, ← isQuasiRegular_ofFn_iff]
   have _ : Module.Flat R S := IsLocalization.flat S T
@@ -251,9 +235,9 @@ theorem mem_of_forall_maximal (I : Ideal R) (a : R)
   let K : Ideal R :=
     { carrier := {t : R | t * a ∈ I}
       zero_mem' := by simp
-      add_mem' := fun {x y} hx hy => by simpa [add_mul] using I.add_mem hx hy
-      smul_mem' := fun r x hx => by simpa [smul_eq_mul, mul_assoc] using I.mul_mem_left r hx }
-  have hmemK : ∀ t : R, t ∈ K ↔ t * a ∈ I := fun _ => Iff.rfl
+      add_mem' := fun {x y} hx hy ↦ by simpa [add_mul] using I.add_mem hx hy
+      smul_mem' := fun r x hx ↦ by simpa [smul_eq_mul, mul_assoc] using I.mul_mem_left r hx }
+  have hmemK : ∀ t : R, t ∈ K ↔ t * a ∈ I := fun _ ↦ Iff.rfl
   have hKne : K ≠ ⊤ := by
     rw [Ne, Ideal.eq_top_iff_one, hmemK, one_mul]
     exact hna
@@ -266,15 +250,15 @@ a relation over `R` whose homogeneous evaluations lie in `J^{d+1}` has each of i
 multiplied into `J` by some element of the localizing submonoid. -/
 theorem exists_mul_coeff_mem_of_localization (T : Submonoid R) (S : Type*) [CommRing S]
     [Algebra R S] [IsLocalization T S] (f : Fin c → R)
-    (hS : IsQuasiRegularRel (fun i => algebraMap R S (f i)))
+    (hS : IsQuasiRegularRel (fun i ↦ algebraMap R S (f i)))
     (p : MvPolynomial (Fin c) R) (T' : Finset (Fin c →₀ ℕ)) (hT : p.support ⊆ T')
     (hd : ∀ d : ℕ, gradedPartOn f p T' d ∈ (Jid f ^ (d + 1) : Ideal R)) (e : Fin c →₀ ℕ) :
     ∃ t ∈ T, t * p.coeff e ∈ Jid f := by
   have hsupp : (MvPolynomial.map (algebraMap R S) p).support ⊆ T' :=
     (MvPolynomial.support_map_subset _ _).trans hT
   have hd' : ∀ d : ℕ,
-      gradedPartOn (fun i => algebraMap R S (f i)) (MvPolynomial.map (algebraMap R S) p) T' d
-        ∈ (Jid (fun i => algebraMap R S (f i)) ^ (d + 1)) := by
+      gradedPartOn (fun i ↦ algebraMap R S (f i)) (MvPolynomial.map (algebraMap R S) p) T' d
+        ∈ (Jid (fun i ↦ algebraMap R S (f i)) ^ (d + 1)) := by
     intro d
     rw [gradedPartOn_map, Jid_map, ← Ideal.map_pow]
     exact Ideal.mem_map_of_mem _ (hd d)

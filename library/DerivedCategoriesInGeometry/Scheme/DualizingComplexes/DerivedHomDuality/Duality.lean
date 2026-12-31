@@ -2,79 +2,40 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Dualizing/DerivedHomDuality/Duality.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Preliminaries.MoreOnAlgebra.Dualizing.DerivedHomDuality.Homothety
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Derived Hom into a dualizing complex is a duality
+# Duality for a dualizing complex
 
-Let `A` be a Noetherian ring and `ω` a dualizing complex for `A`. Derived Hom into `ω` is the
-contravariant functor `D : K ↦ RHom_A(K, ω)` on the derived category of `A`-modules. This file
-assembles the duality statements of [stacks 0A7C] from the two halves already available: the
-exchange of cohomological bounds of `Dualizing.dualizingDerivedHom_isLE_of_isGE` and
-`Dualizing.dualizingDerivedHom_isGE_of_isLE`, and canonical biduality
-`Dualizing.isIso_dualizingBidualityMor_of_finiteCohomology`.
-
-The biduality morphisms are first packaged as a natural transformation
-`𝟭 ⟶ opOp ⋙ D.op ⋙ D` on the whole derived category. Naturality is proved at the level of an
-arbitrary derived tensor--Hom adjunction: the biduality morphism is the transpose of evaluation
-after tensor symmetry, so naturality follows from naturality of the transpose in its source,
-dinaturality in the internal-Hom variable, naturality of tensor symmetry, and dinaturality of
-evaluation — four of the structure fields of
-`DCAG.DerivedHom.DerivedHomAdjunction` and nothing else.
-
-Restricting to objects with finite cohomology, canonical biduality becomes a natural
-isomorphism, and that alone makes `D` an anti-equivalence: a functor `F : Cᵒᵖ ⥤ C` equipped with
-a natural isomorphism `𝟭 C ≅ opOp C ⋙ F.op ⋙ F` is fully faithful and essentially surjective,
-with no further input. The same argument applies verbatim on the bounded subcategory, since
-derived Hom into `ω` preserves cohomological boundedness.
-
-The exchange of boundedness below and above is the bound exchange in one direction and the
-bound exchange composed with biduality in the other: if `RHom_A(K, ω)` is bounded above then
-`RHom_A(RHom_A(K, ω), ω)` is bounded below, and biduality identifies that with `K`.
+Let `ω` be a dualizing complex over a Noetherian ring `A`. The functor `RHom(-, ω)` is an
+anti-equivalence of the category of objects of `D(A)` with finite cohomology with itself, and
+likewise for the bounded objects.
 
 ## Main definitions
 
-* `Dualizing.derivedBiduality` — the canonical biduality morphisms as a natural transformation
-  on the whole derived category.
-* `Dualizing.CoherentDerivedCategory`, `Dualizing.BoundedCoherentDerivedCategory` — the full
-  subcategories of objects with finite cohomology, and of bounded such objects.
+* `Dualizing.derivedBiduality`: the natural transformation `K ⟶ RHom(RHom(K, ω), ω)`.
+* `Dualizing.CoherentDerivedCategory`, `Dualizing.BoundedCoherentDerivedCategory`: the objects of
+  `D(A)` with finite cohomology, and the bounded ones.
 * `Dualizing.coherentDualizingDerivedHomFunctor`,
-  `Dualizing.boundedCoherentDualizingDerivedHomFunctor` — the restrictions of `RHom_A(-, ω)`.
-* `Dualizing.coherentDerivedBiduality`, `Dualizing.coherentDerivedBidualityIso` — canonical
-  biduality on objects with finite cohomology.
+  `Dualizing.boundedCoherentDualizingDerivedHomFunctor`: the functor `RHom(-, ω)` on these.
 
 ## Main results
 
-* `Dualizing.isEquivalence_of_opOpNatIso` — a functor `Cᵒᵖ ⥤ C` whose square is naturally
-  isomorphic to the identity is an equivalence.
-* `Dualizing.dualizingDerivedHom_biduality_isIso` — canonical biduality is a natural
-  isomorphism on objects with finite cohomology.
-* `Dualizing.coherentDualizingDerivedHom_isEquivalence` and
-  `Dualizing.boundedCoherentDualizingDerivedHom_isEquivalence` — the two anti-equivalences.
-
-## Implementation notes
-
-The derived category of `A`-modules is taken at the standard model, as in
-`library/Preliminaries/MoreOnAlgebra/Dualizing/DualizingDerivedHom.lean`: the model is baked into
-the type of
-`Dualizing.dualizingDerivedHomFunctor`, so it is forced here rather than chosen. No statement in
-this file mentions coproducts, and the standard model is a legitimate derived category of
-`ModuleCat A`, so nothing is weakened by the pin.
-
-No `@[stacks 0A7C]` attribute is placed here. The decomposition of that tag has ten
-declarations, nine of which are now available; the tenth, the Ext–cohomology comparison, is
-missing, and the audit scanner keys on the bare four-character tag, so an attribute here would
-render the whole tag formalized.
+* `Dualizing.isEquivalence_of_opOpNatIso`: a contravariant functor whose square is isomorphic to the
+  identity is an equivalence.
+* `Dualizing.dualizingDerivedHom_biduality_isIso`: biduality is an isomorphism on objects with
+  finite cohomology.
+* `Dualizing.coherentDualizingDerivedHom_isEquivalence`,
+  `Dualizing.boundedCoherentDualizingDerivedHom_isEquivalence`: the anti-equivalences.
 
 ## References
 
 * [Stacks Project, Tag 0A7C](https://stacks.math.columbia.edu/tag/0A7C)
-* [Stacks Project, Tag 0A7B](https://stacks.math.columbia.edu/tag/0A7B)
 -/
 
 @[expose] public noncomputable section
@@ -85,7 +46,7 @@ namespace Dualizing
 
 open DCAG.DerivedHom
 
-/-! ### A contravariant functor whose square is the identity is an equivalence -/
+/-! ### Contravariant functors whose square is the identity -/
 
 section OpOp
 
@@ -93,8 +54,7 @@ universe v₀ u₀
 
 variable {C : Type u₀} [Category.{v₀} C]
 
-/-- A functor `F : Cᵒᵖ ⥤ C` with a natural isomorphism `𝟭 C ≅ opOp C ⋙ F.op ⋙ F` is faithful:
-the naturality square identifies a morphism with its image under `F` applied twice. -/
+/-- A contravariant functor whose square is isomorphic to the identity is faithful. -/
 theorem faithful_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
     (η : Functor.id C ≅ opOp C ⋙ F.op ⋙ F) : F.Faithful where
   map_injective {X X'} f g hfg := by
@@ -105,15 +65,12 @@ theorem faithful_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
     rw [hfg, ← h3] at h2
     exact Quiver.Hom.unop_inj ((cancel_mono (η.hom.app X.unop)).1 h2)
 
-/-- A functor `F : Cᵒᵖ ⥤ C` with a natural isomorphism `𝟭 C ≅ opOp C ⋙ F.op ⋙ F` is essentially
-surjective: every object is the image of the opposite of its `F`-image. -/
+/-- A contravariant functor whose square is isomorphic to the identity is essentially surjective. -/
 theorem essSurj_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
     (η : Functor.id C ≅ opOp C ⋙ F.op ⋙ F) : F.EssSurj where
   mem_essImage Y := ⟨Opposite.op (F.obj (Opposite.op Y)), ⟨(η.app Y).symm⟩⟩
 
-/-- A functor `F : Cᵒᵖ ⥤ C` with a natural isomorphism `𝟭 C ≅ opOp C ⋙ F.op ⋙ F` is full: the
-transpose of a morphism through the two components of `η` is a preimage, by naturality of `η`
-and faithfulness of `F`. -/
+/-- A contravariant functor whose square is isomorphic to the identity is full. -/
 theorem full_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
     (η : Functor.id C ≅ opOp C ⋙ F.op ⋙ F) : F.Full where
   map_surjective {X X'} g := by
@@ -128,17 +85,12 @@ theorem full_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
       Opposite.op_unop, Category.comp_id] at h2
     exact (Quiver.Hom.op_inj (F.map_injective ((cancel_epi (η.hom.app X'.unop)).1 h2))).symm
 
-/-- **A contravariant functor whose square is naturally isomorphic to the identity is an
-equivalence.** This is the only categorical input to the two anti-equivalences of
-[stacks 0A7C]: once canonical biduality is a natural isomorphism, derived Hom into a dualizing
-complex is an anti-equivalence for formal reasons. -/
+/-- A contravariant functor whose square is isomorphic to the identity is an equivalence. -/
 theorem isEquivalence_of_opOpNatIso (F : Cᵒᵖ ⥤ C)
     (η : Functor.id C ≅ opOp C ⋙ F.op ⋙ F) : F.IsEquivalence :=
   ⟨faithful_of_opOpNatIso F η, full_of_opOpNatIso F η, essSurj_of_opOpNatIso F η⟩
 
 end OpOp
-
-/-! ### Naturality of the biduality morphism -/
 
 section AbstractNaturality
 
@@ -147,11 +99,7 @@ universe u₁ v₁ w₁
 variable {R : Type u₁} [CommRing R] [HasDerivedCategory.{w₁} (ModuleCat.{v₁} R)]
     (d : DerivedHomAdjunction R)
 
-/-- **The canonical biduality morphism is natural.** For an arbitrary derived tensor--Hom
-adjunction, the transpose of evaluation after tensor symmetry is natural in its argument. The
-proof uses only four structure fields: naturality of the transpose in its source, dinaturality
-of the transpose in the internal-Hom variable, naturality of tensor symmetry, and dinaturality
-of evaluation. -/
+/-- The morphism `K ⟶ RHom(RHom(K, ω), ω)` is natural in `K`. -/
 theorem bidualityMor_naturality (ω : DerivedCategory (ModuleCat.{v₁} R))
     {K K' : DerivedCategory (ModuleCat.{v₁} R)} (f : K ⟶ K') :
     f ≫ bidualityMor d ω K' =
@@ -168,7 +116,7 @@ theorem bidualityMor_naturality (ω : DerivedCategory (ModuleCat.{v₁} R))
 
 end AbstractNaturality
 
-/-! ### Biduality as a natural transformation -/
+/-! ### Objects with finite cohomology -/
 
 section Duality
 
@@ -178,10 +126,7 @@ attribute [local instance 5000] HasDerivedCategory.standard
 
 variable (A : Type u) [CommRing A]
 
-/-- **The canonical biduality morphisms, natural in the derived object.** Each component is the
-canonical morphism `K ⟶ RHom_A(RHom_A(K, ω), ω)` of
-`Dualizing.dualizingBidualityMor`; naturality is `Dualizing.bidualityMor_naturality` at the
-adjunction of [stacks 0A63]. -/
+/-- The morphisms `K ⟶ RHom(RHom(K, ω), ω)` as a natural transformation. -/
 @[stacks 0A7C "canonical biduality morphism"]
 def derivedBiduality (ω : DerivedCategory (ModuleCat.{max u v} A)) :
     Functor.id (DerivedCategory (ModuleCat.{max u v} A)) ⟶
@@ -191,25 +136,26 @@ def derivedBiduality (ω : DerivedCategory (ModuleCat.{max u v} A)) :
   app K := dualizingBidualityMor.{u, v} A ω K
   naturality {_K _K'} f := bidualityMor_naturality _ ω f
 
-/-- The derived category of `A`-modules with finite cohomology in every degree. -/
+/-- The category of objects of `D(A)` with finite cohomology. It is reducible so that the instances
+of a full subcategory apply. -/
 abbrev CoherentDerivedCategory :=
   ObjectProperty.FullSubcategory
-    (fun K : DerivedCategory (ModuleCat.{max u v} A) => ∀ i : ℤ,
+    (fun K : DerivedCategory (ModuleCat.{max u v} A) ↦ ∀ i : ℤ,
       Module.Finite A
         ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj K))
 
-/-- The bounded derived category of `A`-modules with finite cohomology. -/
+/-- The category of bounded objects of `D(A)` with finite cohomology. It is reducible so that the
+instances of a full subcategory apply. -/
 abbrev BoundedCoherentDerivedCategory :=
   ObjectProperty.FullSubcategory
-    (fun K : DerivedCategory (ModuleCat.{max u v} A) =>
+    (fun K : DerivedCategory (ModuleCat.{max u v} A) ↦
       (∀ i : ℤ, Module.Finite A
         ((DerivedCategory.homologyFunctor (ModuleCat.{max u v} A) i).obj K)) ∧
       (DerivedCategory.TStructure.t).bounded K)
 
 variable [IsNoetherianRing A]
 
-/-- The restriction of `RHom_A(-, ω)` to objects with finite cohomology. It lands in that
-subcategory by `Dualizing.dualizingDerivedHom_finiteCohomology`. -/
+/-- The functor `RHom(-, ω)` on objects with finite cohomology. -/
 def coherentDualizingDerivedHomFunctor
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     (CoherentDerivedCategory.{u, v} A)ᵒᵖ ⥤ CoherentDerivedCategory.{u, v} A where
@@ -225,7 +171,7 @@ def coherentDualizingDerivedHomFunctor
     dsimp
     exact (dualizingDerivedHomFunctor.{u, v} A ω).map_comp _ _
 
-/-- The restriction of canonical biduality to objects with finite cohomology. -/
+/-- The morphisms `K ⟶ RHom(RHom(K, ω), ω)` for objects with finite cohomology. -/
 def coherentDerivedBiduality
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     Functor.id (CoherentDerivedCategory.{u, v} A) ⟶
@@ -237,14 +183,12 @@ def coherentDerivedBiduality
     ext
     exact (derivedBiduality.{u, v} A ω).naturality f.hom
 
-/-- A morphism of a full subcategory is invertible as soon as the underlying morphism is. -/
+/-- A morphism of a full subcategory is an isomorphism if it is one in the category. -/
 private theorem isIso_homMk_of_isIso {C : Type*} [Category C] {P : ObjectProperty C}
     {X Y : P.FullSubcategory} (f : X.obj ⟶ Y.obj) (h : IsIso f) : IsIso (ObjectProperty.homMk f) :=
   ⟨⟨ObjectProperty.homMk (inv f), by ext; simp, by ext; simp⟩⟩
 
-/-- **Canonical biduality is a natural isomorphism on objects with finite cohomology.** Each
-component is invertible by `Dualizing.isIso_dualizingBidualityMor_of_finiteCohomology`, and a
-morphism of a full subcategory is invertible as soon as the underlying morphism is. -/
+/-- The morphism `K ⟶ RHom(RHom(K, ω), ω)` is an isomorphism for objects with finite cohomology. -/
 @[stacks 0A7C "canonical biduality"]
 theorem dualizingDerivedHom_biduality_isIso
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
@@ -254,8 +198,7 @@ theorem dualizingDerivedHom_biduality_isIso
     exact isIso_homMk_of_isIso _ this
   exact NatIso.isIso_of_isIso_app _
 
-/-- The canonical natural isomorphism from the identity functor to double derived duality on
-objects with finite cohomology. -/
+/-- The natural isomorphism `K ≅ RHom(RHom(K, ω), ω)` on objects with finite cohomology. -/
 def coherentDerivedBidualityIso
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     Functor.id (CoherentDerivedCategory.{u, v} A) ≅
@@ -265,19 +208,16 @@ def coherentDerivedBidualityIso
   have := dualizingDerivedHom_biduality_isIso.{u, v} A ω hω
   asIso (coherentDerivedBiduality.{u, v} A ω hω)
 
-/-- **Derived Hom into a dualizing complex is an anti-equivalence on the derived category of
-objects with finite cohomology, [stacks 0A7C].** -/
+/-- The functor `RHom(-, ω)` is an anti-equivalence on objects with finite cohomology. -/
 @[stacks 0A7C "the anti-equivalence on coherent objects", sga "5 I App.7.3" "affine case"]
 theorem coherentDualizingDerivedHom_isEquivalence
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     (coherentDualizingDerivedHomFunctor.{u, v} A ω hω).IsEquivalence :=
   isEquivalence_of_opOpNatIso _ (coherentDerivedBidualityIso.{u, v} A ω hω)
 
-/-! ### The bounded anti-equivalence -/
+/-! ### Bounded objects -/
 
-/-- The restriction of `RHom_A(-, ω)` to bounded objects with finite cohomology. It lands in
-that subcategory by `Dualizing.dualizingDerivedHom_finiteCohomology` and
-`Dualizing.dualizingDerivedHom_bounded`. -/
+/-- The functor `RHom(-, ω)` on bounded objects with finite cohomology. -/
 def boundedCoherentDualizingDerivedHomFunctor
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     (BoundedCoherentDerivedCategory.{u, v} A)ᵒᵖ ⥤ BoundedCoherentDerivedCategory.{u, v} A where
@@ -295,7 +235,7 @@ def boundedCoherentDualizingDerivedHomFunctor
     dsimp
     exact (dualizingDerivedHomFunctor.{u, v} A ω).map_comp _ _
 
-/-- The restriction of canonical biduality to bounded objects with finite cohomology. -/
+/-- The morphisms `K ⟶ RHom(RHom(K, ω), ω)` for bounded objects with finite cohomology. -/
 def boundedCoherentDerivedBiduality
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     Functor.id (BoundedCoherentDerivedCategory.{u, v} A) ⟶
@@ -307,7 +247,8 @@ def boundedCoherentDerivedBiduality
     ext
     exact (derivedBiduality.{u, v} A ω).naturality f.hom
 
-/-- Canonical biduality is a natural isomorphism on bounded objects with finite cohomology. -/
+/-- The morphism `K ⟶ RHom(RHom(K, ω), ω)` is an isomorphism for bounded objects with finite
+cohomology. -/
 theorem boundedCoherentDerivedBiduality_isIso
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     IsIso (boundedCoherentDerivedBiduality.{u, v} A ω hω) := by
@@ -316,8 +257,7 @@ theorem boundedCoherentDerivedBiduality_isIso
     exact isIso_homMk_of_isIso _ this
   exact NatIso.isIso_of_isIso_app _
 
-/-- The canonical natural isomorphism from the identity functor to double derived duality on
-bounded objects with finite cohomology. -/
+/-- The natural isomorphism `K ≅ RHom(RHom(K, ω), ω)` on bounded objects with finite cohomology. -/
 def boundedCoherentDerivedBidualityIso
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :
     Functor.id (BoundedCoherentDerivedCategory.{u, v} A) ≅
@@ -327,8 +267,7 @@ def boundedCoherentDerivedBidualityIso
   have := boundedCoherentDerivedBiduality_isIso.{u, v} A ω hω
   asIso (boundedCoherentDerivedBiduality.{u, v} A ω hω)
 
-/-- **Derived Hom into a dualizing complex is an anti-equivalence on bounded objects with finite
-cohomology, [stacks 0A7C].** -/
+/-- The functor `RHom(-, ω)` is an anti-equivalence on bounded objects with finite cohomology. -/
 @[stacks 0A7C "the bounded anti-equivalence", sga "5 I App.7.3" "affine case"]
 theorem boundedCoherentDualizingDerivedHom_isEquivalence
     (ω : DerivedCategory (ModuleCat.{max u v} A)) (hω : IsDualizingComplex ω) :

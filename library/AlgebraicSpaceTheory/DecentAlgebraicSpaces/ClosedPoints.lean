@@ -5,6 +5,15 @@ Authors: Pat Lank
 -/
 module
 
+public import SchemeTheory.MoreOnMorphisms.LocalCompleteIntersection.Syntomic
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesPresentation
+public import Preliminaries.MoreOnAlgebra.CompleteLocalRing.PowerSeriesFormallySmooth
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.ResolutionOfAnyAlgebra
+public import Preliminaries.DividedPowerAlgebra.CompleteIntersection.RegularSequenceQuotient
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Descent.EtaleLocal.EtaleLocalAtSource
 public import AlgebraicSpaceTheory.AlgebraicSpaces.Defs
 public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.AffineArtinian
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SpectralPoints
@@ -113,7 +122,7 @@ theorem Representative.isQuasiAffineHom_hom
     {X : AlgebraicSpaces B S hS} (hX : IsQuasiSeparatedSpace X)
     (x : Representative X) : IsQuasiAffineHom x.hom :=
   isQuasiAffineHom_of_isAffineHom _
-    (isAffineHom_of_isArtinianRing B S hS B.contains_terminal X.1 X.2 hX (CommRingCat.of x.carrier)
+    (isAffineHom_of_isArtinianRing B S hS X.1 X.2 hX (CommRingCat.of x.carrier)
       x.contained
       ⟨x.toBase⟩ x.hom.hom)
 

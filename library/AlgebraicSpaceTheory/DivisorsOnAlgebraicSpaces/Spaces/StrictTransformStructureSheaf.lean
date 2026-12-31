@@ -2,30 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/StrictTransformStructureSheaf.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules; docstrings.
 -/
 module
 
+public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.ReesProjBaseChangeComposition
 public import AlgebraicSpaceTheory.DivisorsOnAlgebraicSpaces.Spaces.StrictTransformComparisonOffExceptional
-public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.Spaces.ConormalAlgebraDegreeZero
+public import AlgebraicSpaceTheory.MoreOnMorphismsOfSpaces.ClosedSubspaceStructureSheaf
+public import AlgebraicSpaceTheory.MorphismsOfAlgebraicSpaces.Spaces.ChartIdealSheafPreimage
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.StructureSheafChartRestriction
 public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SupportedSectionsEtaleRestriction
+public import Preliminaries.ModulesOnSites.Sheaf.FreeSheafification
+public import SchemeTheory.Divisors.AdmissibleDominating
+public import SchemeTheory.Divisors.ReesSituationComparison
 
 /-!
 # The strict transform of the structure sheaf
 
-Let `b : A' ⟶ A` be the blowup of an algebraic space `A` in a closed subspace `Z` and let
-`f : X ⟶ A` be a morphism of algebraic spaces.  The strict transform `X'` of `X` is the closed
-subspace of `X ×_A A'` cut out by the ideal of sections of the structure sheaf supported on the
-exceptional preimage (Stacks 0862, and
-`AlgebraicGeometry.Space.definingIdealSheaf_strictTransform_of_isBlowupAlong` for a blowup).
-Consequently the strict transform of the `𝒪_X`-module `𝒪_X` is `j_*𝒪_{X'}`, where
-`j : X' ⟶ X ×_A A'` is the inclusion: the two strict transforms of Stacks 0862 match.
+Let `b : A' ⟶ A` be the blowup of an algebraic space in a closed subspace and `f : X ⟶ A` a
+morphism.  The strict transform of the module `𝒪_X` is the direct image of the structure sheaf of
+the strict transform of `X`.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.nonempty_strictTransformSheaf_unit_iso`: the strict transform of the
-  structure sheaf with respect to a blowup is the structure sheaf of the strict transform.
+* `AlgebraicGeometry.Space.nonempty_strictTransformSheaf_unit_iso`: the two modules on `X ×_A A'`
+  are isomorphic.
 
 ## References
 
@@ -43,15 +44,9 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **The strict transform of the structure sheaf is the structure sheaf of the strict
-transform.**  For `b : A' ⟶ A` the blowup of `A` in a closed subspace `Z` and `f : X ⟶ A`, the
-strict transform of `𝒪_X` relative to `b` is `j_*𝒪_{X'}`, where `j : X' ⟶ X ×_A A'` is the
-inclusion of the strict transform of `X`.
-
-The pullback of `𝒪_X` to `X ×_A A'` is the structure sheaf, the quotient of the structure sheaf
-by its sections supported on the exceptional preimage is the quotient by the defining ideal of
-`X'` (`AlgebraicGeometry.Space.definingIdealSheaf_strictTransform_of_isBlowupAlong`), and that
-quotient is `j_*𝒪_{X'}` (Stacks 09RP in degree zero). -/
+/-- Let `b : A' ⟶ A` be the blowup of `A` in `Z`, let `f : X ⟶ A` be a morphism and
+`j : X' ⟶ X ×_A A'` the strict transform of `X`.  The strict transform of the module `𝒪_X` is
+`j_*𝒪_{X'}`. -/
 theorem nonempty_strictTransformSheaf_unit_iso {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A)
     (b : A' ⟶ A) {Z : ClosedSubspaces B S hS A.1} (hb : IsBlowupAlong B S hS Z b) :
     Nonempty (strictTransformSheaf B S hS f b (Z.1.preimage b.hom)

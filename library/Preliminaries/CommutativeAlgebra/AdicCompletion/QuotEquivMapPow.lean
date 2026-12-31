@@ -2,7 +2,7 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/AdicCompletion/QuotEquivMapPow.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
@@ -10,18 +10,12 @@ public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import Preliminaries.CommutativeAlgebra.AdicCompletion.SmulTopPow
 
 /-!
-# The module tower and the ring tower of an adic completion agree
-
-For an `R`-algebra `U` and an ideal `I` of `R`, `quotEquivMapPow` identifies the `n`-th step of the
-tower computing the `I`-adic completion of `U` as a module with the `n`-th step of the tower
-computing the `IU`-adic completion of `U` as a ring. This identification is the identity on
-residue classes and commutes with the transition maps of the two towers, so the two completions
-are `R`-linearly isomorphic.
+# The completion of an algebra as a module and as a ring
 
 ## Main definitions
 
-* `adicCompletionLinearEquivMap`: the `R`-linear isomorphism between the `I`-adic completion of
-  the module `U` and the `IU`-adic completion of the ring `U`.
+* `adicCompletionLinearEquivMap`: for an `R`-algebra `U`, the `R`-linear isomorphism between the
+  `I`-adic completion of the module `U` and the `IU`-adic completion of the ring `U`.
 -/
 
 @[expose] public section

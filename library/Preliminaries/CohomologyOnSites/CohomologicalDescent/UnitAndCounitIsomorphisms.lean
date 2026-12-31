@@ -2,71 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/CategoryTheory/Sites/Cohomology/CohomologicalDescent/UnitAndCounitIsomorphisms.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; docstrings; one tag for each part
+of a result; shorter proofs.
 -/
 module
 
-public import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-public import Preliminaries.CohomologyOnSites.ModulesOnACategory.CartesianObjectsTriangulatedSubcategory
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Preliminaries.DerivedCategories.DerivedCategory.MapDerivedCategoryComparisons
 public import Preliminaries.DerivedCategories.Quotient
-public import Preliminaries.Tags.StacksAttribute
+import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Where the unit or the counit of an adjunction is invertible
+# The objects at which the unit or the counit of an adjunction is an isomorphism
 
-Let `F ⊣ G` be an adjunction. Two properties of objects are attached to it:
-
-* `CategoryTheory.Adjunction.unitIsIso`, the objects `K` of the source of `F` at which the unit
-  `K ⟶ G (F K)` is invertible;
-* `CategoryTheory.Adjunction.counitIsIso`, the objects `K` of the source of `G` at which the
-  counit `F (G K) ⟶ K` is invertible.
-
-Each of the two is a strictly full subcategory closed under direct summands, `F` is fully
-faithful on the first and `G` is fully faithful on the second. When the two categories are
-pre-triangulated and the adjunction is exact, both are triangulated subcategories; being
-closed under direct summands they are then *saturated*, or *thick*.
-
-For the derived adjunction `Lf^* ⊣ Rf_*` of a morphism of ringed topoi
-`f : (Sh(C), O_C) ⟶ (Sh(D), O_D)` these are the two subcategories of cohomological descent:
-the objects `K` of `D(O_D)` with `K ⟶ Rf_* Lf^* K` invertible, and the objects `K` of `D(O_C)`
-with `Lf^* Rf_* K ⟶ K` invertible. Nothing in the statements below uses the geometry, so they
-are proved for an arbitrary adjunction, and specialise to the derived adjunction of a morphism of
-ringed topoi.
+Let `F ⊣ G` be an adjunction.  The objects at which the unit is an isomorphism form a full
+subcategory on which `F` is fully faithful, and the objects at which the counit is an isomorphism
+form one on which `G` is fully faithful.  Both are closed under direct summands.  For an adjunction
+of triangulated functors both are triangulated subcategories.
 
 ## Main definitions
 
-* `CategoryTheory.Adjunction.unitIsIso` and `CategoryTheory.Adjunction.counitIsIso`; the first is
-  carried into the second by `F`
-  (`CategoryTheory.Adjunction.unitIsIso_le_counitIsIso_inverseImage`).
-* `CategoryTheory.Adjunction.fullyFaithfulιCompLeftAdjoint` and
-  `CategoryTheory.Adjunction.fullyFaithfulιCompRightAdjoint`, the full faithfulness of the two
-  restricted adjoints, with
-  `CategoryTheory.Adjunction.fullyFaithfulιCompLeftAdjointOfLE` and
-  `CategoryTheory.Adjunction.fullyFaithfulιCompRightAdjointOfLE` transporting them along a bound
-  `P ≤ adj.unitIsIso`, respectively `Q ≤ adj.counitIsIso`.
+* `CategoryTheory.Adjunction.unitIsIso`, `CategoryTheory.Adjunction.counitIsIso`: the two
+  properties of objects.
+* `CategoryTheory.Adjunction.fullyFaithfulιCompLeftAdjointOfLE`,
+  `CategoryTheory.Adjunction.fullyFaithfulιCompRightAdjointOfLE`: the functors are fully faithful on
+  every full subcategory of such objects.
 
 ## Main results
 
-* `CategoryTheory.Adjunction.unitIsIso_isStableUnderRetracts`,
-  `isClosedUnderIsomorphisms_unitIsIso`, `unitIsIso_isSaturated` and
-  `unitIsIso_isTriangulated`: the unit subcategory is a saturated triangulated strictly full
-  subcategory.
-* `CategoryTheory.Adjunction.counitIsIso_isStableUnderRetracts`,
-  `isClosedUnderIsomorphisms_counitIsIso`, `counitIsIso_isSaturated` and
-  `counitIsIso_isTriangulated`: the same for the counit subcategory.
-
-## Implementation notes
-
-Closure under isomorphisms and triangulatedness are instances of the corresponding statements
-for an arbitrary shift-compatible natural transformation between exact functors, namely
-`DCAG.DerivedCategoryComparisons.isIso_app_isClosedUnderIsomorphisms` and
-`isIso_app_isTriangulated`, applied to the unit `𝟭 ⟶ F ⋙ G` and to the counit `G ⋙ F ⟶ 𝟭`.
-Stability under retracts is `CategoryTheory.NatTrans.retractArrowApp` together with the
-stability of the isomorphisms under retracts of arrows, and saturation follows from it.
-
-Full faithfulness is *data*, not a proposition, because `CategoryTheory.Functor.FullyFaithful`
-records a chosen inverse on each hom-set; the preimage of `g : F K ⟶ F L` is the morphism
-adjoint to `g` followed by the inverse of the unit at `L`.
+* `CategoryTheory.Adjunction.unitIsIso_isTriangulated`,
+  `CategoryTheory.Adjunction.counitIsIso_isTriangulated`: the subcategories are triangulated.
 
 ## References
 
@@ -87,42 +52,27 @@ section
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
 
-/-- The objects `K` of the source of the left adjoint of an adjunction `F ⊣ G` at which the
-unit `K ⟶ G (F K)` is invertible. -/
-@[stacks 0D7Q "variant: the subcategory of objects at which the unit is invertible, for an \
-arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.unitIsIso_saturated_triangulated_fullyFaithful"]
+/-- The objects `K` at which the unit `K ⟶ G (F K)` of an adjunction `F ⊣ G` is an isomorphism. -/
 def unitIsIso : ObjectProperty C := fun K ↦ IsIso (adj.unit.app K)
 
-/-- The objects `K` of the source of the right adjoint of an adjunction `F ⊣ G` at which the
-counit `F (G K) ⟶ K` is invertible. -/
-@[stacks 0D7R "variant: the subcategory of objects at which the counit is invertible, for an \
-arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFaithful"]
+/-- The objects `K` at which the counit `F (G K) ⟶ K` of an adjunction `F ⊣ G` is an isomorphism. -/
 def counitIsIso : ObjectProperty D := fun K ↦ IsIso (adj.counit.app K)
 
-/-- **If the unit at `K` is invertible then so is the counit at `F K`**, because `F` of the unit
-at `K` followed by the counit at `F K` is the identity. -/
+/-- If the unit is an isomorphism at `K`, then the counit is one at `F K`. -/
 lemma isIso_counit_app_obj_of_isIso_unit_app (K : C) (hK : IsIso (adj.unit.app K)) :
-    IsIso (adj.counit.app (F.obj K)) := by
-  have := hK
-  have heq : F.map (adj.unit.app K) ≫ adj.counit.app (F.obj K) = 𝟙 (F.obj K) :=
-    adj.left_triangle_components K
-  have h : IsIso (F.map (adj.unit.app K) ≫ adj.counit.app (F.obj K)) := by
-    rw [heq]
-    exact (Iso.refl _).isIso_hom
-  exact IsIso.of_isIso_comp_left (F.map (adj.unit.app K)) (adj.counit.app (F.obj K))
+    IsIso (adj.counit.app (F.obj K)) :=
+  have : IsIso (F.map (adj.unit.app K) ≫ adj.counit.app (F.obj K)) := by
+    rw [adj.left_triangle_components K]
+    exact IsIso.id _
+  IsIso.of_isIso_comp_left (F.map (adj.unit.app K)) (adj.counit.app (F.obj K))
 
-/-- The unit subcategory is closed under direct summands: a retract of `K` gives a retract of
-the arrow `adj.unit.app K`, and the isomorphisms are stable under retracts of arrows. -/
+/-- The objects at which the unit is an isomorphism are closed under direct summands. -/
 instance unitIsIso_isStableUnderRetracts : adj.unitIsIso.IsStableUnderRetracts where
   of_retract h hY :=
     MorphismProperty.of_retract (P := MorphismProperty.isomorphisms C)
       (NatTrans.retractArrowApp adj.unit h) hY
 
-/-- The counit subcategory is closed under direct summands. -/
+/-- The objects at which the counit is an isomorphism are closed under direct summands. -/
 instance counitIsIso_isStableUnderRetracts : adj.counitIsIso.IsStableUnderRetracts where
   of_retract h hY :=
     MorphismProperty.of_retract (P := MorphismProperty.isomorphisms D)
@@ -146,31 +96,21 @@ DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFai
 lemma isClosedUnderIsomorphisms_counitIsIso : adj.counitIsIso.IsClosedUnderIsomorphisms :=
   DCAG.DerivedCategoryComparisons.isIso_app_isClosedUnderIsomorphisms adj.counit
 
-/-- **The unit subcategory is saturated**: a direct summand of an object at which the unit is
-invertible is again such an object. -/
-@[stacks 0D7Q "variant: the unit subcategory is saturated, for an arbitrary adjunction F ⊣ G; the \
-tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.unitIsIso_saturated_triangulated_fullyFaithful"]
+/-- **Tag 0D7Q, saturated.** The objects at which the unit is an isomorphism form a saturated
+subcategory. The tag has the derived adjunction of a morphism of ringed topoi. -/
+@[stacks 0D7Q "saturated"]
 instance unitIsIso_isSaturated [HasZeroMorphisms C] : adj.unitIsIso.IsSaturated :=
   IsSaturated.of_isStableUnderRetracts _
 
-/-- **The counit subcategory is saturated**: a direct summand of an object at which the counit
-is invertible is again such an object. -/
-@[stacks 0D7R "variant: the counit subcategory is saturated, for an arbitrary adjunction F ⊣ G; \
-the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFaithful"]
+/-- **Tag 0D7R, saturated.** The objects at which the counit is an isomorphism form a saturated
+subcategory. The tag has the derived adjunction of a morphism of ringed topoi. -/
+@[stacks 0D7R "saturated"]
 instance counitIsIso_isSaturated [HasZeroMorphisms D] : adj.counitIsIso.IsSaturated :=
   IsSaturated.of_isStableUnderRetracts _
 
-/-- **The left adjoint is fully faithful on the unit subcategory.** The preimage of
-`g : F K ⟶ F L` is the morphism `K ⟶ G (F L)` adjoint to `g`, followed by the inverse of the
-unit at `L`. -/
-@[stacks 0D7Q "variant: the left adjoint is fully faithful on the unit subcategory, for an \
-arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.unitIsIso_saturated_triangulated_fullyFaithful"]
+/-- **Tag 0D7Q, fully faithful.** The left adjoint `F` is fully faithful on the objects at which the
+unit is an isomorphism. -/
+@[stacks 0D7Q "fully faithful"]
 noncomputable def fullyFaithfulιCompLeftAdjoint : (adj.unitIsIso.ι ⋙ F).FullyFaithful where
   preimage {K L} g :=
     letI : IsIso (adj.unit.app L.obj) := L.property
@@ -189,55 +129,36 @@ noncomputable def fullyFaithfulιCompLeftAdjoint : (adj.unitIsIso.ι ⋙ F).Full
     rw [Adjunction.homEquiv_apply, ← Functor.comp_map, ← adj.unit.naturality g.hom]
     simp
 
-/-- **The right adjoint is fully faithful on the counit subcategory.** The preimage of
-`g : G A ⟶ G B` is the inverse of the counit at `A`, followed by the morphism `F (G A) ⟶ B`
-adjoint to `g`. -/
-@[stacks 0D7R "variant: the right adjoint is fully faithful on the counit subcategory, for an \
-arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFaithful",
-  sga "4 I 6.4" "more general"]
+/-- **Tag 0D7R, fully faithful.** The right adjoint `G` is fully faithful on the objects at which
+the counit is an isomorphism. -/
+@[stacks 0D7R "fully faithful"]
 noncomputable def fullyFaithfulιCompRightAdjoint : (adj.counitIsIso.ι ⋙ G).FullyFaithful where
   preimage {A B} g :=
     letI : IsIso (adj.counit.app A.obj) := A.property
     homMk (inv (adj.counit.app A.obj) ≫ (adj.homEquiv (G.obj A.obj) B.obj).symm g)
   map_preimage {A B} g := by
     let : IsIso (adj.counit.app A.obj) := A.property
-    change
-      G.map (inv (adj.counit.app A.obj) ≫ (adj.homEquiv (G.obj A.obj) B.obj).symm g) = g
+    change G.map (inv (adj.counit.app A.obj) ≫ (adj.homEquiv (G.obj A.obj) B.obj).symm g) = g
     rw [Functor.map_comp, Functor.map_inv, adj.inv_counit_map]
-    change (adj.homEquiv (G.obj A.obj) B.obj) ((adj.homEquiv (G.obj A.obj) B.obj).symm g) = g
     exact (adj.homEquiv (G.obj A.obj) B.obj).apply_symm_apply g
   preimage_map {A B} g := by
     let : IsIso (adj.counit.app A.obj) := A.property
     apply hom_ext
     change
       inv (adj.counit.app A.obj) ≫ (adj.homEquiv (G.obj A.obj) B.obj).symm (G.map g.hom) = g.hom
-    rw [adj.homEquiv_counit]
-    change inv (adj.counit.app A.obj) ≫ ((G ⋙ F).map g.hom ≫ adj.counit.app B.obj) = g.hom
-    rw [adj.counit.naturality g.hom]
+    rw [adj.homEquiv_counit, ← Functor.comp_map, adj.counit.naturality g.hom]
     simp
 
-/-- **The left adjoint is fully faithful on any subcategory of the unit subcategory.**
-`CategoryTheory.Adjunction.fullyFaithfulιCompLeftAdjoint` transported along the bound
-`P ≤ adj.unitIsIso`: the inclusion of `P` into the unit subcategory is fully faithful, and
-composing it with `adj.unitIsIso.ι ⋙ F` is the functor `P.ι ⋙ F` up to the associator and the
-comparison of the two inclusions. -/
-@[sga "4 I 5.6" "iii⇒ii",
-  sga "4 I 6.4" "more general",
-  sga "4 IV 4.3.5" "partial",
-  sga "4 Vbis 2.2.5" "partial",
-  sga "4 Vbis 2.4.9" "partial"]
+/-- The left adjoint is fully faithful on every full subcategory of objects at which the unit is an
+isomorphism. -/
 noncomputable def fullyFaithfulιCompLeftAdjointOfLE {P : ObjectProperty C}
     (h : P ≤ adj.unitIsIso) : (P.ι ⋙ F).FullyFaithful :=
   ((ObjectProperty.fullyFaithfulιOfLE h).comp adj.fullyFaithfulιCompLeftAdjoint).ofIso
     ((Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
       (ObjectProperty.ιOfLECompιIso h) F)
 
-/-- **The right adjoint is fully faithful on any subcategory of the counit subcategory.**
-`CategoryTheory.Adjunction.fullyFaithfulιCompRightAdjoint` transported along the bound
-`Q ≤ adj.counitIsIso`, exactly as for the left adjoint. -/
-@[sga "4 I 6.4" "more general", sga "4 IV 9.1.1" "partial"]
+/-- The right adjoint is fully faithful on every full subcategory of objects at which the counit is
+an isomorphism. -/
 noncomputable def fullyFaithfulιCompRightAdjointOfLE {Q : ObjectProperty D}
     (h : Q ≤ adj.counitIsIso) : (Q.ι ⋙ G).FullyFaithful :=
   ((ObjectProperty.fullyFaithfulιOfLE h).comp adj.fullyFaithfulιCompRightAdjoint).ofIso
@@ -256,24 +177,17 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [G.CommShift ℤ]
   [adj.IsTriangulated]
 
-/-- **The unit subcategory is triangulated**: it contains the zero object, is stable under the
-shift because the unit commutes with it, and passes from two vertices of a distinguished
-triangle to the third by the five lemma for triangles. -/
-@[stacks 0D7Q "variant: the unit subcategory is triangulated, for a triangulated adjunction, for \
-an arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.unitIsIso_saturated_triangulated_fullyFaithful"]
+/-- **Tag 0D7Q, triangulated.** For an adjunction of triangulated functors the objects at which the
+unit is an isomorphism form a triangulated subcategory. -/
+@[stacks 0D7Q "triangulated"]
 instance unitIsIso_isTriangulated : adj.unitIsIso.IsTriangulated :=
   DCAG.DerivedCategoryComparisons.isIso_app_isTriangulated (𝟭 C) (F ⋙ G) adj.unit
 
-/-- **The counit subcategory is triangulated.** -/
-@[stacks 0D7R "variant: the counit subcategory is triangulated, for a triangulated adjunction, \
-for an arbitrary adjunction F ⊣ G; the tag, for the
-derived adjunction Lf^* ⊣ Rf_* of a morphism of ringed topoi, is
-DCAG.Cohomology.CohomologicalDescent.counitIsIso_saturated_triangulated_fullyFaithful"]
+/-- **Tag 0D7R, triangulated.** For an adjunction of triangulated functors the objects at which the
+counit is an isomorphism form a triangulated subcategory. -/
+@[stacks 0D7R "triangulated"]
 instance counitIsIso_isTriangulated : adj.counitIsIso.IsTriangulated :=
-  DCAG.DerivedCategoryComparisons.isIso_app_isTriangulated (G ⋙ F) (𝟭 D)
-    adj.counit
+  DCAG.DerivedCategoryComparisons.isIso_app_isTriangulated (G ⋙ F) (𝟭 D) adj.counit
 
 end Triangulated
 

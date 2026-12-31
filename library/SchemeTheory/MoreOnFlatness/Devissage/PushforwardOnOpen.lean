@@ -2,59 +2,37 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Devissage/PushforwardOnOpen.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; names of modules.
 -/
 module
 
+public import Preliminaries.CohomologyOfSheaves.HigherDirectImage.RestrictionOnSchemes
+public import Preliminaries.SheavesOfModules.Quasicoherent
 public import SchemeTheory.Descent.Parasitic.FinitePushforward
-public import SchemeTheory.MoreOnFlatness.Devissage.ElementaryDevissage
 public import SchemeTheory.MoreOnFlatness.Devissage.FinitePresentationTransfer
-public import Preliminaries.CohomologyOfSheaves.LocalCohomology.PushforwardCoherence.RestrictPushforward
 public import SchemeTheory.MorphismsOfSchemes.Flat.AffinePushforward
-public import SchemeTheory.MorphismsOfSchemes.FinitePresentation.Basic
 public import SchemeTheory.MorphismsOfSchemes.FlatMorphisms.EtaleSquare
 
 /-!
-# Transporting the hypotheses on the open across an elementary dévissage
+# Elementary dévissages over an open subscheme of the base
 
-The induction of [Stacks, Tag 0815] replaces the module `F` on `X/S` by the direct image
-`π_* G` on the smooth scheme `Y` over the étale neighbourhood `V` of the base, where
-`(Z, Y, π, i, h)` is an elementary dévissage ([Stacks, Tag 057S]) of `F` at a point. For the
-induction to continue, the two hypotheses carried over the quasi-compact open `U ⊆ S` — finite
-presentation of `F` there and flatness of `F` over `U` — must be inherited by `π_* G` over the
-inverse image `W` of `U` in `V`.
-
-They are, because both are insensitive to the two moves that relate the two modules: direct
-image along an affine morphism, and the dévissage's identification of `i_* G` with the pullback
-of `F` to the source neighbourhood.
+Let $(Z, Y, i, π, h, G)$ be an elementary dévissage of $F$ with étale neighbourhoods $U$ of $X$ and
+$V$ of $S$, and let $W$ be an open subscheme of $V$. If the inverse image of $F$ on $U$ is of finite
+presentation over $W$, then so is $π_* G$. If it is flat over $W$, then so is $π_* G$.
 
 ## Main results
 
-* `AlgebraicGeometry.isFinitePresentation_pullback_iff_finitePushforward`: over an open of the
-  target, finite presentation of a module passes to and from its direct image along a finite
-  morphism of finite presentation there.
-* `AlgebraicGeometry.isFlatOver_restrict_iff_affinePushforward`: over an open of the base,
-  flatness over the base passes to and from the direct image along an affine morphism.
-* `AlgebraicGeometry.ElementaryDevissage.pushforward_isFinitePresentation_onOpen` and
-  `AlgebraicGeometry.ElementaryDevissage.pushforward_isFlatOver_onOpen`: the two transports.
-
-## Implementation notes
-
-Finite presentation of `π`, which both transports need, is
-`AlgebraicGeometry.ElementaryDevissage.finitePresentation_π`
-(`library/SchemeTheory/MoreOnFlatness/Devissage/FinitePresentationTransfer.lean`), where it
-carries the clause registration for Tag 057T, "finite presentation of π".
-
-The flatness transport uses the direct-image criterion [Stacks, Tag 0FLM]
-(`AlgebraicGeometry.isFlatOver_pushforward_iff`) over the restricted morphisms; the restriction
-of an affine morphism to the preimage of an open is affine, being a base change of it.
+* `AlgebraicGeometry.isFinitePresentation_pullback_iff_finitePushforward`: finite presentation of a
+  direct image along a finite morphism over an open subscheme of the target
+* `AlgebraicGeometry.isFlatOver_restrict_iff_affinePushforward`: flatness of a direct image along an
+  affine morphism over an open subscheme of the base
+* `AlgebraicGeometry.ElementaryDevissage.pushforward_isFinitePresentation_onOpen`
+* `AlgebraicGeometry.ElementaryDevissage.pushforward_isFlatOver_onOpen`
 
 ## References
 
 * [Stacks Project, Tag 0815](https://stacks.math.columbia.edu/tag/0815)
 * [Stacks Project, Tag 057S](https://stacks.math.columbia.edu/tag/057S)
-* [Stacks Project, Tag 0FLM](https://stacks.math.columbia.edu/tag/0FLM)
-* [Stacks Project, Tag 057T](https://stacks.math.columbia.edu/tag/057T)
 -/
 
 @[expose] public noncomputable section
@@ -65,12 +43,9 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-! ### Direct image along a finite morphism, over an open -/
-
-/-- **Finite presentation over an open passes to and from the direct image along a finite
-morphism.** The restriction of the direct image to an open of the target is the direct image of
-the restriction, so this is [Stacks, Tag 01XZ] for the restricted morphism, which is of finite
-presentation by hypothesis. -/
+/-- Let `f : X ⟶ Y` be finite and of finite presentation over an open subscheme `V` of `Y`. A
+quasi-coherent module on `X` is of finite presentation over `V` if and only if its direct image is
+of finite presentation on `V`. -/
 theorem isFinitePresentation_pullback_iff_finitePushforward {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsFinite f] (V : Y.Opens) (hfV : FinitePresentation (f ∣_ V)) (F : X.Modules)
     [F.IsQuasicoherent] :
@@ -83,7 +58,7 @@ theorem isFinitePresentation_pullback_iff_finitePushforward {X Y : Scheme.{u}} (
     (Scheme.Modules.restrictFunctorIsoPullback (f ⁻¹ᵁ V).ι).app F
   have eG : (Scheme.Modules.pushforward (f ∣_ V)).obj (F.restrict (f ⁻¹ᵁ V).ι) ≅
       (Scheme.Modules.pullback V.ι).obj ((Scheme.Modules.pushforward f).obj F) :=
-    (DCAG.LocalCohomology.schemePushforwardRestrictIso f V).app F ≪≫
+    (AlgebraicGeometry.Scheme.Modules.pushforwardRestrictIso f V).app F ≪≫
       (Scheme.Modules.restrictFunctorIsoPullback V.ι).app
         ((Scheme.Modules.pushforward f).obj F)
   have hfin := isFinitePresentation_iff_pushforward_isFinitePresentation (f ∣_ V) hfV
@@ -93,11 +68,8 @@ theorem isFinitePresentation_pullback_iff_finitePushforward {X Y : Scheme.{u}} (
     (hfin.trans ((SheafOfModules.isFinitePresentation
       V.toScheme.ringCatSheaf).prop_iff_of_iso eG))
 
-/-! ### Direct image along an affine morphism, over an open -/
-
-/-- **Flatness over the base, on the preimage of an open, passes to and from the direct image
-along an affine morphism.** This is [Stacks, Tag 0FLM] applied to the restricted morphisms,
-whose composite is the restriction of the composite. -/
+/-- Let `g : X ⟶ Y` be an affine morphism over `S` and let `U` be an open subscheme of `S`. A
+quasi-coherent module on `X` is flat over `S` over `U` if and only if its direct image on `Y` is. -/
 theorem isFlatOver_restrict_iff_affinePushforward {X Y S : Scheme.{u}} (g : X ⟶ Y) (f : Y ⟶ S)
     [IsAffineHom g] (F : X.Modules) [F.IsQuasicoherent] (U : S.Opens) :
     IsFlatOver ((g ≫ f) ∣_ U).toLRSHom.toShHom
@@ -119,7 +91,7 @@ theorem isFlatOver_restrict_iff_affinePushforward {X Y S : Scheme.{u}} (g : X �
         ((Scheme.Modules.pushforward g).obj F) :=
     (Scheme.Modules.pushforward (g ∣_ (f ⁻¹ᵁ U))).mapIso
         ((Scheme.Modules.restrictFunctorIsoPullback (g ⁻¹ᵁ (f ⁻¹ᵁ U)).ι).app F).symm ≪≫
-      (DCAG.LocalCohomology.schemePushforwardRestrictIso g (f ⁻¹ᵁ U)).app F ≪≫
+      (AlgebraicGeometry.Scheme.Modules.pushforwardRestrictIso g (f ⁻¹ᵁ U)).app F ≪≫
       (Scheme.Modules.restrictFunctorIsoPullback (f ⁻¹ᵁ U).ι).app
         ((Scheme.Modules.pushforward g).obj F)
   have h := isFlatOver_pushforward_iff (g ∣_ (f ⁻¹ᵁ U)) (f ∣_ U)
@@ -128,18 +100,14 @@ theorem isFlatOver_restrict_iff_affinePushforward {X Y S : Scheme.{u}} (g : X �
   rw [hcomp] at h
   exact h.trans (forall_congr' fun x ↦ isFlatOverAt_iff_of_moduleIso (f ∣_ U).toLRSHom.toShHom e x)
 
-/-! ### The two transports across a dévissage -/
-
 namespace ElementaryDevissage
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) (x : X)
   (hx : f.asFiber x ∈
     SheafOfModules.supp ((Scheme.Modules.pullback (f.fiberι (f x))).obj F))
 
-/-- **Finite presentation over the open survives the dévissage.** If the pullback of `F` to the
-source neighbourhood is of finite presentation over the preimage of an open `W` of the base
-neighbourhood, then so is the direct image `π_* G` over the preimage of `W` in the smooth
-scheme. -/
+/-- If the inverse image of `F` on the étale neighbourhood of `X` is of finite presentation over an
+open subscheme `W` of the étale neighbourhood of `S`, then so is `π_* G`. -/
 theorem pushforward_isFinitePresentation_onOpen [LocallyOfFinitePresentation f]
     (D : ElementaryDevissage f F x hx) (W : D.V.scheme.Opens)
     (hfp : ((Scheme.Modules.pullback (D.toBase ⁻¹ᵁ W).ι).obj
@@ -170,9 +138,8 @@ theorem pushforward_isFinitePresentation_onOpen [LocallyOfFinitePresentation f]
   exact (isFinitePresentation_pullback_iff_finitePushforward D.π (D.h ⁻¹ᵁ W)
     (hfp_restrict _ _) D.G).mp hG
 
-/-- **Flatness over the open survives the dévissage.** If the pullback of `F` to the source
-neighbourhood is flat over an open `W` of the base neighbourhood, then so is the direct image
-`π_* G` over `W`. -/
+/-- If the inverse image of `F` on the étale neighbourhood of `X` is flat over an open subscheme `W`
+of the étale neighbourhood of `S`, then so is `π_* G`. -/
 theorem pushforward_isFlatOver_onOpen (D : ElementaryDevissage f F x hx)
     (W : D.V.scheme.Opens)
     (hflat : IsFlatOver (D.toBase ∣_ W).toLRSHom.toShHom

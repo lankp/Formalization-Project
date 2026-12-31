@@ -107,7 +107,7 @@ variable {R : Type*} [CommRing R] {c : ℕ}
 
 /-- An element of `R` lies in `J^1 R` exactly when it lies in `J`. -/
 private theorem mem_JpowM_one_iff {f : Fin c → R} {x : R} : x ∈ JpowM R f 1 ↔ x ∈ Jid f := by
-  rw [mem_JpowM_iff, pow_one]
+  rw [JpowM_self, pow_one]
 
 /-- A generator `f i` lies in `J^1 R = J`. -/
 theorem mem_JpowM_one (f : Fin c → R) (i : Fin c) : f i ∈ JpowM R f 1 :=

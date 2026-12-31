@@ -10,11 +10,25 @@ public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.SmallEtale
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.ProjectionFormula
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.PullPush
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.BaseChange.TensorPullPush
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeFinitePresentation
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.CohomologyBaseChangeIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DqcFunctors.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Functors
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.InternalHom.Defs
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.SmallEtaleProjectionFormulaIso
+public import Preliminaries.CommutativeAlgebra.AffineBlowup.ModelComparison
+public import Preliminaries.CommutativeAlgebra.CompleteIntersection.FieldGlobalToRingMap
+public import Preliminaries.DividedPowerAlgebra.LocalCompleteIntersection.Basic
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TorComputation
+public import Preliminaries.DividedPowerAlgebra.TateResolution.TwistedDerivation
+public import Preliminaries.ModulesOnSites.ExtensionByZeroExactnessEssentiallySmall
+public import Preliminaries.MoreOnAlgebra.BaseChange
+public import Preliminaries.SitesAndSheaves.Simplicial.AbelianLowerShriek.Exact
+public import SchemeTheory.ConstructionsOfSchemes.Constructions.ProjectiveSpaceCoordinates
+public import SchemeTheory.Descent.FlatBaseChange
+public import SchemeTheory.Divisors.NormInvertible.Recognition
+public import SchemeTheory.Divisors.ReflexiveStalk.Basic
+public import SchemeTheory.EtaleMorphismsOfSchemes.Morphisms.Permanence
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.BaseChange.IntegralTransformCube
 public import TopicsForDerivedCategoriesInGeometry.FourierMukaiTheory.Examples.NonVacuity
 public import TriangulatedCategories.Mates.Basic
@@ -129,8 +143,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -174,15 +186,6 @@ lemma isIso_projMap_of_isIso {S₀ : Type*} [Category S₀] (P : TensorPullPushD
   isIso_mate (P.adj f) (P.adj f) (P.pullTensorRight f K).hom
 
 end Generic
-
-/-! ### The tensor product and Stacks 07A4 -/
-
-variable (B S hS) in
-/-- The derived categories, pullbacks, pushforwards and composition isomorphisms of
-`tensorPullPushData` are those of `pullPushData`. -/
-lemma tensorPullPushData_toPullPushData :
-    (tensorPullPushData B S hS).toPullPushData = pullPushData B S hS :=
-  rfl
 
 variable (C : FMCube (AlgebraicSpaces B S hS))
 

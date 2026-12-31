@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 module
 
+public import Preliminaries.Topology.Dimension.CatenaryOfDimensionFunction
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import SchemeTheory.CohomologyOfSchemes.DerivedSections
 public import SchemeTheory.MoreOnMorphisms.Morphisms.FibreDimension.Basic

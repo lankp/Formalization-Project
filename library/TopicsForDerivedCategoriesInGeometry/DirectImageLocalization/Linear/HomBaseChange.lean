@@ -7,12 +7,14 @@ module
 
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.GlobalDerivedHomBaseChangeIso
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Mates.TorIndependentOfFlat
+public import DerivedCategoriesInGeometry.Scheme.DualizingComplexes.NormalizedUniqueness
 public import Preliminaries.Categories.Adjunction.HomBaseChange
 public import Preliminaries.MoreOnAlgebra.DerivedTensorProduct.HomUnitBaseChange
 public import TopicsForDerivedCategoriesInGeometry.BaseChange.Properness.PerfectnessCoincide
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Koszul.Splitting
 public import TopicsForDerivedCategoriesInGeometry.DirectImageLocalization.Linear.Basic
 import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.HasFiniteTorDimension
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.DerivedPullbackTensorRight
 
 /-!
 # Flat base change of groups of morphisms
@@ -50,8 +52,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] DCAG.Cohomology.SiteModules.moduleSheavesAbelian
-  DCAG.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {U U' : BigFppfOver B S hS}
   [IsAffine ((toScheme B S hS).obj U)] [IsAffine ((toScheme B S hS).obj U')]
@@ -139,15 +139,15 @@ private theorem isIso_globalDerivedHomBaseChangeMap (hY : IsNoetherianSpace Y)
     (sq : IsPullback q f' f (representedSpaceMap B S hS g)) {A C : D B S hS Y} (hA : DminusCoh Y A)
     (hC : Dqc Y C) (hC' : DerivedCategoryB.IsBoundedBelow C) :
     IsIso (globalDerivedHomBaseChangeMap B S hS g f f' q sq.w A C) := by
-  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space U).1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj U) B.contains_terminal
+  have hqs : IsAbsolutelyQuasiSeparated B S hS (Affine.space U).1 :=
+    isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj U)
       ⟨U, inferInstance, ⟨Functor.RepresentableBy.yoneda U⟩⟩
   have hflat : IsFlat B S hS (representedSpaceMap B S hS g).hom :=
     isFlat_yoneda_map B S hS g (HasRingHomProperty.iff_of_isAffine (P := @Flat) |>.2 hρ)
   exact isIso_globalDerivedHomBaseChangeMap_of_isPseudoCoherent B S hS g f f' q sq
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal (Affine.space U).2 hqs
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS (Affine.space U).2 hqs
       hY.1 f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal Y.2 hY.2.1
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS Y.2 hY.2.1
       f.hom)
     (Mates.torIndependent_of_isFlat_or_isFlat _ _ (.inr hflat))
     (hasFiniteTorDimensionRingHom_of_flat _ hρ) A C

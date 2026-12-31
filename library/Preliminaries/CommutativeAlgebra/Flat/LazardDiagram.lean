@@ -2,33 +2,21 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/RingTheory/Flat/LazardDiagram.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.Algebra.Category.ModuleCat.Limits
-public import Mathlib.CategoryTheory.Filtered.Basic
 public import Preliminaries.CommutativeAlgebra.Flat.Lazard
-import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
-# Lazard's theorem as a filtered colimit in `ModuleCat`
-
-Lazard's theorem (Stacks 058G) is proved in `Preliminaries.CommutativeAlgebra.Flat.Lazard` in its
-unbundled form: a flat module is the `Module.DirectLimit` of a directed system of free finite
-modules.  This file restates the forward direction in the language of `CategoryTheory`, as a
-filtered diagram in `ModuleCat R` together with a colimit cocone, which is the shape a
-filtered-colimit argument can consume directly.
-
-The translation is Mathlib's `ModuleCat.directLimitIsColimit`, which exhibits
-`Module.DirectLimit G f` as a `CategoryTheory.Limits.IsColimit` of the diagram
-`ModuleCat.directLimitDiagram G f`, together with the fact that a nonempty directed preorder is
-filtered as a category (`CategoryTheory.isFiltered_of_directed_le_nonempty`).
+# Lazard's theorem in the category of modules
 
 ## Main results
 
-* `exists_isFiltered_diagram_free_finite_colimit_eq_of_flat`: the same, with the colimit cocone
-  transported so that its point *is* `ModuleCat.of R M`.
+* `exists_isFiltered_diagram_free_finite_colimit_eq_of_flat`: a flat module is the colimit of a
+  filtered diagram of finite free modules in `ModuleCat R`.
 
 ## References
 
@@ -43,19 +31,9 @@ universe u
 
 open CategoryTheory
 
-/-- **Lazard's theorem, categorical form with the colimit point on the nose.**  A flat module `M`
-over a commutative ring `R` carries a colimit cocone, with point exactly `ModuleCat.of R M`, on a
-filtered diagram of free finite `R`-modules.
-
-This is `exists_isFiltered_diagram_free_finite_of_flat` with the cocone of
-`ModuleCat.directLimitCocone` extended along the isomorphism `Module.DirectLimit G f ≅ M`; being a
-colimit transports along `CategoryTheory.Limits.IsColimit.ofIsoColimit`.  The equality `c.pt =
-ModuleCat.of R M` — rather than a mere isomorphism — is what lets a consumer rewrite the colimit
-of the diagram as `M` itself. -/
-@[sga "3 VIIA 4.2.1" "more general",
-  sga "4 V 8.2.12" "special case",
-  sga "4 XVII 5.5.1.1" "commutative rings",
-  sga "4 XVII 5.5.6.3" "partial"]
+/-- A flat `R`-module `M` is the point of a colimit cocone on a filtered diagram of finite free
+`R`-modules. See also [SGA, 3 VIIA 4.2.1], [SGA, 4 V 8.2.12], [SGA, 4 XVII 5.5.6.3],
+[SGA, 4 XVII 5.5.1.1]. -/
 theorem exists_isFiltered_diagram_free_finite_colimit_eq_of_flat {R : Type u} [CommRing R]
     (M : Type u) [AddCommGroup M] [Module R M] [Module.Flat R M] :
     ∃ (J : Type u) (_ : SmallCategory J) (_ : IsFiltered J) (D : J ⥤ ModuleCat.{u} R)
@@ -68,7 +46,5 @@ theorem exists_isFiltered_diagram_free_finite_colimit_eq_of_flat {R : Type u} [C
     (ModuleCat.directLimitCocone G f).extend e.toModuleIso.hom,
     Limits.IsColimit.ofIsoColimit (ModuleCat.directLimitIsColimit G f)
       (Limits.Cocone.ext e.toModuleIso), hfree, hfin, rfl⟩
-
-end
 
 end

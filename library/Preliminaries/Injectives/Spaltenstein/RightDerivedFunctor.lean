@@ -2,70 +2,45 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/Injectives/Spaltenstein/RightDerivedFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
 public import Mathlib.CategoryTheory.Localization.DerivabilityStructure.OfFunctorialResolutions
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.AdjointAndProducts
-public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.InverseLimit
 public import Preliminaries.DerivedCategories.DerivedCategory.KInjective.Locality
-public import Preliminaries.Injectives.Spaltenstein.Enlargement
-public import Preliminaries.Tags.StacksAttribute
+public import Preliminaries.Injectives.KInjective.FunctorialResolution
 
 /-!
 # Right derived functors on the unbounded derived category
 
-The functorial K-injective resolutions of [Stacks, Tag 079P] exhibit the inclusion of the
-K-injective cochain complexes into all cochain complexes as a right derivability structure
-for the quasi-isomorphisms.  Consequently every functor out of `CochainComplex C ℤ` which
-inverts the quasi-isomorphisms between K-injective complexes has a right derived functor on
-the whole unbounded derived category, and that derived functor is recognised by its unit
-being invertible on K-injective complexes.
+Let `C` be a Grothendieck abelian category.
 
 ## Main definitions
 
-* `DCAG.Injectives.KInjectiveResolution.isKInjectiveProperty` is the object property of being
-  K-injective, and `DCAG.Injectives.KInjectiveResolution.kInjectiveLocalizerMorphism` the
-  inclusion of the corresponding full subcategory, viewed as a morphism of localizers.
-* `DCAG.Injectives.KInjectiveResolution.InvertsQuasiIsoOfIsKInjective` is the hypothesis under
-  which a functor out of unbounded cochain complexes acquires a right derived functor.
+* `DCAG.Injectives.KInjectiveResolution.kInjectiveLocalizerMorphism`: the inclusion of the
+  K-injective complexes, as a morphism of localizers for the quasi-isomorphisms.
+* `DCAG.Injectives.KInjectiveResolution.InvertsQuasiIsoOfIsKInjective`: a functor on complexes
+  inverts the quasi-isomorphisms between K-injective complexes.
 
 ## Main results
 
-* `DCAG.Injectives.KInjectiveResolution.isRightDerivabilityStructure_kInjective`: the inclusion
-  of the K-injective complexes is a right derivability structure.
-* `DCAG.Injectives.KInjectiveResolution.hasPointwiseRightDerivedFunctor_of_isKInjective` and
-  `DCAG.Injectives.KInjectiveResolution.hasRightDerivedFunctor_of_isKInjective`: existence of the
-  derived functor.
-* `DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective`: a
-  candidate is the derived functor exactly when its unit is invertible on K-injective complexes.
-* `DCAG.Injectives.KInjectiveResolution.isIso_of_isIso_app_quotient_isKInjective` and
-  `Injectives.KInjectiveResolution.isRightDerivedFunctor_of_isIso_app_quotient_isKInjective`:
-  the same recognition for a functor on the homotopy category `K(A)`, which is the form
-  [Stacks, Tag 070K] is stated in.
-* `hasPointwiseRightDerivedFunctor_mapHomologicalComplex_comp_Q`: the case of an
-  additive functor followed by the localization to the derived category, which is the shape
-  in which derived sections and derived global sections occur.
-
-## Implementation notes
-
-The construction is Spaltenstein's, in the abstract form Mathlib gives it: a fully faithful
-functor together with a functorial resolution against a multiplicative class with the
-two-out-of-three property is a right derivability structure
-(`CategoryTheory.LocalizerMorphism.isRightDerivabilityStructure_of_functorial_resolutions`).
-Nothing here is bounded below, and no exactness of countable products (AB4*) is assumed:
-the only input is the unconditional functorial resolution of
-`DCAG.Injectives.FunctorialEnlargement.exists_functorial_quasiIso_isKInjective`.
-
-The passage from a quasi-isomorphism between K-injective complexes to an isomorphism after
-applying an additive functor goes through homotopy equivalences
-(`CochainComplex.IsKInjective.quasiIso_iff`), which additive functors preserve.
+* `DCAG.Injectives.KInjectiveResolution.isRightDerivabilityStructure_kInjective`: the inclusion of
+  the K-injective complexes is a right derivability structure.
+* `DCAG.Injectives.KInjectiveResolution.hasPointwiseRightDerivedFunctor_of_isKInjective`: a functor
+  that inverts the quasi-isomorphisms between K-injective complexes has a right derived functor.
+* `DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective`,
+  `DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_of_isIso_app_quotient_isKInjective`: a
+  functor on the derived category is the right derived functor if its unit is an isomorphism at the
+  K-injective complexes.
+* `KInjectiveResolution.hasPointwiseRightDerivedFunctor_mapHomologicalComplex_comp_Q`: an additive
+  functor has a right derived functor on the unbounded derived category.
 
 ## References
 
 * [Stacks Project, Tag 079P](https://stacks.math.columbia.edu/tag/079P)
+* [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 -/
 
 @[expose] public section
@@ -80,16 +55,15 @@ section
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
 
-/-- The property of a cochain complex of being K-injective. -/
+/-- The property of a complex to be K-injective. -/
 def isKInjectiveProperty : ObjectProperty (CochainComplex C ℤ) :=
-  fun K => K.IsKInjective
+  fun K ↦ K.IsKInjective
 
-/-- The full subcategory of K-injective cochain complexes. -/
+/-- The full subcategory of K-injective complexes. -/
 abbrev KInjectiveComplex : Type (max u v) := (isKInjectiveProperty C).FullSubcategory
 
-/-- The inclusion of the K-injective cochain complexes, as a morphism of localizers from
-the class of quasi-isomorphisms it reflects to the quasi-isomorphisms of cochain
-complexes. -/
+/-- The inclusion of the K-injective complexes into all complexes, as a morphism of localizers for
+the quasi-isomorphisms. -/
 def kInjectiveLocalizerMorphism :
     LocalizerMorphism
       ((HomologicalComplex.quasiIso C (ComplexShape.up ℤ)).inverseImage
@@ -112,21 +86,19 @@ section
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- The resolution functor of a functorial K-injective resolution, regarded as landing in
-the full subcategory of K-injective complexes. -/
+/-- The functor of a functorial K-injective resolution, with values in the K-injective complexes. -/
 def kInjectiveResolutionFunctor (NR : FunctorialKInjectiveResolution C) :
     CochainComplex C ℤ ⥤ KInjectiveComplex C :=
   (isKInjectiveProperty C).lift NR.functor NR.isKInjective
 
-/-- The unit of a functorial K-injective resolution, regarded as a natural transformation
-to the composite of the resolution functor with the inclusion. -/
+/-- The natural morphism from a complex to its K-injective resolution. -/
 def kInjectiveResolutionUnit (NR : FunctorialKInjectiveResolution C) :
     Functor.id (CochainComplex C ℤ) ⟶
       kInjectiveResolutionFunctor NR ⋙ (kInjectiveLocalizerMorphism C).functor where
   app M := NR.inclusion.app M
   naturality _ _ f := NR.inclusion.naturality f
 
-/-- Each component of `kInjectiveResolutionUnit NR` is a quasi-isomorphism. -/
+/-- The morphism from a complex to its K-injective resolution is a quasi-isomorphism. -/
 lemma quasiIso_kInjectiveResolutionUnit_app (NR : FunctorialKInjectiveResolution C)
     (M : CochainComplex C ℤ) :
     HomologicalComplex.quasiIso C (ComplexShape.up ℤ)
@@ -139,17 +111,13 @@ section
 
 variable (C : Type u) [Category.{v} C] [Abelian C] [IsGrothendieckAbelian.{w} C]
 
-/-- **Spaltenstein's theorem.**  In a Grothendieck abelian category the inclusion of the
-K-injective cochain complexes into all cochain complexes is a right derivability structure
-for the quasi-isomorphisms.
-
-The functorial resolutions of [Stacks, Tag 079P] are the only input; in particular no
-boundedness and no exactness of countable products is assumed. -/
+/-- The inclusion of the K-injective complexes of a Grothendieck abelian category into all
+complexes is a right derivability structure for the quasi-isomorphisms. -/
 theorem isRightDerivabilityStructure_kInjective :
     (kInjectiveLocalizerMorphism C).IsRightDerivabilityStructure :=
   LocalizerMorphism.isRightDerivabilityStructure_of_functorial_resolutions _
     (kInjectiveResolutionUnit
-      (DCAG.Injectives.FunctorialEnlargement.exists_functorial_quasiIso_isKInjective C).some)
+      (exists_functorial_quasiIso_isKInjective C).some)
     (quasiIso_kInjectiveResolutionUnit_app _) rfl
 
 end
@@ -158,8 +126,7 @@ section
 
 variable {C : Type u} [Category.{v} C] [Abelian C] {H : Type u'} [Category.{v'} H]
 
-/-- The hypothesis under which a functor out of unbounded cochain complexes acquires a
-right derived functor: it inverts the quasi-isomorphisms between K-injective complexes. -/
+/-- A functor on complexes inverts the quasi-isomorphisms between K-injective complexes. -/
 def InvertsQuasiIsoOfIsKInjective (F : CochainComplex C ℤ ⥤ H) : Prop :=
   ∀ {K L : CochainComplex C ℤ} (f : K ⟶ L),
     K.IsKInjective → L.IsKInjective → QuasiIso f → IsIso (F.map f)
@@ -167,19 +134,16 @@ def InvertsQuasiIsoOfIsKInjective (F : CochainComplex C ℤ ⥤ H) : Prop :=
 variable {F : CochainComplex C ℤ ⥤ H} [IsGrothendieckAbelian.{w} C]
 
 omit [IsGrothendieckAbelian.{w} C] in
-/-- A functor which inverts the quasi-isomorphisms between K-injective complexes is derived by
-`kInjectiveLocalizerMorphism C`, that is, it inverts the quasi-isomorphisms of the full
-subcategory of K-injective complexes. -/
+/-- A functor that inverts the quasi-isomorphisms between K-injective complexes inverts the
+morphisms of the localizer `kInjectiveLocalizerMorphism C`. -/
 lemma derives_kInjectiveLocalizerMorphism (hF : InvertsQuasiIsoOfIsKInjective F) :
     (kInjectiveLocalizerMorphism C).Derives F := by
   intro K L f hf
   exact hF ((isKInjectiveProperty C).ι.map f) K.property L.property
     ((HomologicalComplex.mem_quasiIso_iff _).1 hf)
 
-/-- **The unbounded right derived functor exists, pointwise.**  A functor out of the
-unbounded cochain complexes of a Grothendieck abelian category which inverts the
-quasi-isomorphisms between K-injective complexes has a pointwise right derived functor with
-respect to all quasi-isomorphisms. -/
+/-- A functor on the complexes of a Grothendieck abelian category that inverts the
+quasi-isomorphisms between K-injective complexes has a pointwise right derived functor. -/
 @[sga "4 XVII 4.1.2" "partial"]
 theorem hasPointwiseRightDerivedFunctor_of_isKInjective
     (hF : InvertsQuasiIsoOfIsKInjective F) :
@@ -191,18 +155,17 @@ variable {D : Type u''} [Category.{v''} D] (L : CochainComplex C ℤ ⥤ D)
   [L.IsLocalization (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))]
   (RF : D ⥤ H) (α : F ⟶ L ⋙ RF)
 
-/-- **K-injective complexes compute the right derived functor.**  A candidate `(RF, α)` is
-the right derived functor of `F` precisely when the unit `α` is invertible at every
-K-injective complex. -/
+/-- Let `F` invert the quasi-isomorphisms between K-injective complexes. Then `(RF, α)` is the
+right derived functor of `F` if and only if `α` is an isomorphism at every K-injective complex. -/
 theorem isRightDerivedFunctor_iff_isIso_app_of_isKInjective
     (hF : InvertsQuasiIsoOfIsKInjective F) :
     RF.IsRightDerivedFunctor α (HomologicalComplex.quasiIso C (ComplexShape.up ℤ)) ↔
       ∀ (K : CochainComplex C ℤ), K.IsKInjective → IsIso (α.app K) :=
   have := isRightDerivabilityStructure_kInjective C
   ((derives_kInjectiveLocalizerMorphism hF).isRightDerivedFunctor_iff_isIso α).trans
-    ⟨fun h K hK => h ⟨K, hK⟩, fun h K => h K.obj K.property⟩
+    ⟨fun h K hK ↦ h ⟨K, hK⟩, fun h K ↦ h K.obj K.property⟩
 
-/-- The unit of the right derived functor is invertible at every K-injective complex. -/
+/-- The unit of the right derived functor is an isomorphism at every K-injective complex. -/
 theorem isIso_app_of_isKInjective (hF : InvertsQuasiIsoOfIsKInjective F)
     [RF.IsRightDerivedFunctor α (HomologicalComplex.quasiIso C (ComplexShape.up ℤ))]
     (K : CochainComplex C ℤ) (hK : K.IsKInjective) : IsIso (α.app K) :=
@@ -214,8 +177,8 @@ section
 
 variable {C : Type u} [Category.{v} C] [Abelian C] {A : Type u'} [Category.{v'} A] [Abelian A]
 
-/-- An additive functor sends a quasi-isomorphism between K-injective cochain complexes to
-a homotopy equivalence, hence to a quasi-isomorphism. -/
+/-- An additive functor sends a quasi-isomorphism between K-injective complexes to a
+quasi-isomorphism. -/
 lemma quasiIso_mapHomologicalComplex_map_of_isKInjective (G : C ⥤ A) [G.Additive]
     {K L : CochainComplex C ℤ} (f : K ⟶ L) (hK : K.IsKInjective) (hL : L.IsKInjective)
     (hf : QuasiIso f) :
@@ -228,8 +191,8 @@ lemma quasiIso_mapHomologicalComplex_map_of_isKInjective (G : C ⥤ A) [G.Additi
 variable [HasDerivedCategory.{w'} A] [IsGrothendieckAbelian.{w} C]
 
 omit [IsGrothendieckAbelian.{w} C] in
-/-- The degreewise extension of an additive functor, followed by the localization to the derived
-category, inverts the quasi-isomorphisms between K-injective complexes. -/
+/-- The functor from complexes to the derived category given by an additive functor inverts the
+quasi-isomorphisms between K-injective complexes. -/
 theorem invertsQuasiIso_mapHomologicalComplex_comp_Q (G : C ⥤ A) [G.Additive] :
     InvertsQuasiIsoOfIsKInjective
       (G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q) := by
@@ -237,10 +200,8 @@ theorem invertsQuasiIso_mapHomologicalComplex_comp_Q (G : C ⥤ A) [G.Additive] 
   exact (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
     (quasiIso_mapHomologicalComplex_map_of_isKInjective G f hK hL hf)
 
-/-- **The right derived functor of an additive functor on the unbounded derived category.**
-For an additive functor `G : C ⥤ A` out of a Grothendieck abelian category, the degreewise
-extension of `G` followed by the localization of `A`-cochain complexes to `D(A)` has a
-pointwise right derived functor on the whole unbounded derived category of `C`. -/
+/-- An additive functor on a Grothendieck abelian category has a pointwise right derived functor
+on the unbounded derived category. -/
 @[sga "4 XVII 4.1.2" "partial"]
 theorem hasPointwiseRightDerivedFunctor_mapHomologicalComplex_comp_Q
     (G : C ⥤ A) [G.Additive] :
@@ -250,8 +211,8 @@ theorem hasPointwiseRightDerivedFunctor_mapHomologicalComplex_comp_Q
   hasPointwiseRightDerivedFunctor_of_isKInjective
     (invertsQuasiIso_mapHomologicalComplex_comp_Q G)
 
-/-- **The right derived functor of an additive functor on the unbounded derived category**,
-existence form. -/
+/-- An additive functor on a Grothendieck abelian category has a right derived functor on the
+unbounded derived category. -/
 @[sga "4 XVII 4.1.2" "partial"]
 theorem hasRightDerivedFunctor_mapHomologicalComplex_comp_Q (G : C ⥤ A) [G.Additive] :
     (G.mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q).HasRightDerivedFunctor
@@ -268,10 +229,9 @@ section HomotopyCategory
 variable {A : Type u} [Category.{v} A] [Abelian A] [HasDerivedCategory.{w} A]
   {H : Type u'} [Category.{v'} H]
 
-/-- **A natural transformation of functors on the derived category is invertible as soon as it
-is invertible at the K-injective complexes.**  Every object of `D(A)` is isomorphic to the image
-of a K-injective complex, because `DerivedCategory.Qh` is a localization and the K-injective
-resolution of a complex is a quasi-isomorphism. -/
+/-- Suppose that every complex has a quasi-isomorphism to a K-injective complex. A natural
+transformation of functors on the derived category is an isomorphism if it is one at every
+K-injective complex. -/
 theorem isIso_of_isIso_app_quotient_isKInjective
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
       I.IsKInjective ∧ QuasiIso f)
@@ -282,7 +242,7 @@ theorem isIso_of_isIso_app_quotient_isKInjective
     IsIso τ := by
   have := Localization.essSurj DerivedCategory.Qh
     (HomotopyCategory.quasiIso A (ComplexShape.up ℤ))
-  refine (NatTrans.isIso_iff_isIso_app _).2 fun E => ?_
+  refine (NatTrans.isIso_iff_isIso_app _).2 fun E ↦ ?_
   obtain ⟨K, ⟨e⟩⟩ := Functor.EssSurj.mem_essImage DerivedCategory.Qh E
   refine (τ.isIso_app_iff_of_iso e).1 ?_
   obtain ⟨K, rfl⟩ := HomotopyCategory.quotient_obj_surjective K
@@ -295,18 +255,9 @@ theorem isIso_of_isIso_app_quotient_isKInjective
   exact (τ.isIso_app_iff_of_iso (asIso (DerivedCategory.Qh.map
     ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map t)))).2 (hτ I hI)
 
-/-- **K-injective complexes recognise the right derived functor of a functor on the homotopy
-category.**  A candidate `(R, α)` for the right derived functor of
-`F : K(A) ⥤ H` along `DerivedCategory.Qh` is the right derived functor as soon as `α` is
-invertible at the image of every K-injective complex.
-
-This is the converse of the second conclusion of [Stacks, Tag 070K], which is
-`CategoryTheory.Functor`'s
-`hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective`,
-and `DCAG.Injectives.KInjectiveResolution.isRightDerivedFunctor_iff_isIso_app_of_isKInjective`
-is the same statement for a functor on `CochainComplex A ℤ`.  Both directions are needed when a
-derived functor is *constructed* -- for instance by composing a known derived functor with an
-exact functor -- rather than obtained from the universal property. -/
+/-- Suppose that every complex has a quasi-isomorphism to a K-injective complex, and let `F` be a
+functor on the homotopy category. Then `(R, α)` is the right derived functor of `F` if `α` is an
+isomorphism at every K-injective complex. -/
 theorem isRightDerivedFunctor_of_isIso_app_quotient_isKInjective
     (hA : ∀ K : CochainComplex A ℤ, ∃ (I : CochainComplex A ℤ) (f : K ⟶ I),
       I.IsKInjective ∧ QuasiIso f)
@@ -323,20 +274,12 @@ theorem isRightDerivedFunctor_of_isIso_app_quotient_isKInjective
   refine (Functor.isRightDerivedFunctor_iff_isIso_rightDerivedDesc
     (F.totalRightDerived DerivedCategory.Qh W)
     (F.totalRightDerivedUnit DerivedCategory.Qh W) W R α).2
-    (isIso_of_isIso_app_quotient_isKInjective hA _ fun I hI => ?_)
+    (isIso_of_isIso_app_quotient_isKInjective hA _ fun I hI ↦ ?_)
   have := h.2 DerivedCategory.Qh (F.totalRightDerived DerivedCategory.Qh W)
     (F.totalRightDerivedUnit DerivedCategory.Qh W) I hI
   have := hα I hI
-  have hfac : IsIso ((F.totalRightDerivedUnit DerivedCategory.Qh W).app
-      ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I) ≫
-    (Functor.rightDerivedDesc (F.totalRightDerived DerivedCategory.Qh W)
-        (F.totalRightDerivedUnit DerivedCategory.Qh W) W R α).app
-      (DerivedCategory.Qh.obj
-        ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I))) := by
-    rw [Functor.rightDerived_fac_app]
-    infer_instance
-  exact IsIso.of_isIso_comp_left ((F.totalRightDerivedUnit DerivedCategory.Qh W).app
-    ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj I)) _
+  exact IsIso.of_isIso_fac_left (Functor.rightDerived_fac_app _
+    (F.totalRightDerivedUnit DerivedCategory.Qh W) W R α _)
 
 end HomotopyCategory
 

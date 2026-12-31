@@ -2,22 +2,38 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Flatness/Flattening/BlowupChartGeometric.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs.
 -/
 module
 
-public import SchemeTheory.Divisors.StrictTransformChartBaseChange
-public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
-public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
 public import Preliminaries.CommutativeAlgebra.LocalizedModule.FreeRankModelIndependence
-public import Preliminaries.CommutativeAlgebra.Blowup.StrictTransformBaseChange
-public import SchemeTheory.MoreOnFlatness.Flat.BlowupGeometricallyIntegralFibres
-public import Preliminaries.CommutativeAlgebra.Module.LocallyFree.SheafBridge
+public import Preliminaries.ModulesOnSites.OverFunctorExact
+public import SchemeTheory.Divisors.StrictTransformChartBaseChange
 public import SchemeTheory.Divisors.StrictTransformChartRing
-import Preliminaries.Tags.EgaSgaAttribute
+public import SchemeTheory.MoreOnFlatness.Flat.BlowupGeometricallyIntegralFibres
+public import SchemeTheory.Schemes.Points.ModuleStalkSpecialization
+public import SchemeTheory.Schemes.QuasiCoherent.AffineLocalFree
 
 /-!
-# Pieces for the geometric reading of Stacks 0810
+# Strict transforms on the affine charts of a blowup
+
+Let `f : X ⟶ S` be a morphism from an affine scheme, `F` a quasi-coherent module on `X` and
+`a` a section of an ideal `ℐ` over an affine open `U` of `S` that contains the image of `X`.  The
+base change of `X` to the chart of the blowup at `a` is the spectrum of `Γ(X, ⊤) ⊗ Γ(S, U)[ℐ(U)/a]`.
+
+## Main results
+
+* `DCAG.Blowup.nonempty_free_sections_chartBaseChange`: the sections of the strict transform of `F`
+  over this base change are the quotient of the base change of `Γ(F, ⊤)` by the torsion with respect
+  to `a`, stated for freeness after inverting an element.
+* `Ideal.isPrime_map_comap_includeRight`: let `A` be a flat `R`-algebra with geometrically integral
+  fibres. A prime ideal of an `R`-algebra `T` generates a prime ideal of `A ⊗[R] T` with the same
+  contraction to `T`.
+
+## References
+
+* [Stacks Project, Tag 0810](https://stacks.math.columbia.edu/tag/0810)
 -/
 
 @[expose] public noncomputable section
@@ -27,18 +43,15 @@ open scoped TensorProduct
 
 universe u
 
-/-! ### The chart generator of the base change -/
+/-! ### The base change of a chart -/
 
 namespace DCAG.Blowup
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (ℐ : S.IdealSheafData) (U : S.affineOpens)
   {a : Γ(S, U.1)} [ha : Fact (a ∈ ℐ.ideal U)] {UX : X.Opens}
 
-/-- **The section ring of the base change of a chart is the chart ring's own base change, as a
-module over the chart ring.** The isomorphism
-`DCAG.Blowup.chartBaseChangeSectionAlgEquiv` carries `1 ⊗ t` to the image of `t` under the
-projection to the blowup, so it is an isomorphism of algebras over the chart ring as well as
-over `Γ(X, U_X)`. -/
+/-- The isomorphism of `Γ(X, UX) ⊗ Γ(S, U)[ℐ(U)/a]` with the sections over the base change of the
+chart is compatible with the projection to the chart. -/
 theorem chartBaseChangeSectionAlgEquiv_includeRight (hUXaff : IsAffineOpen UX)
     (hUX : UX ≤ f ⁻¹ᵁ U.1) (t : Blowup (ℐ.ideal U) a) :
     letI : Algebra Γ(S, U.1) Γ(X, UX) := (f.appLE U.1 UX hUX).hom.toAlgebra
@@ -64,22 +77,18 @@ theorem chartBaseChangeSectionAlgEquiv_includeRight (hUXaff : IsAffineOpen UX)
     ((pullback.snd f (blowUpToBase ℐ)).appLE (blowUpChartImage ℐ U (a := a))
       (chartBaseChangeOpen f ℐ U (a := a) UX)
       (chartBaseChangeOpen_le_preimage_snd f ℐ U (a := a) (UX := UX))).hom.toAlgebra
-  simp only [chartBaseChangeSectionAlgEquiv, AlgEquiv.trans_apply,
+  simp only [chartBaseChangeSectionAlgEquiv, IsPushout.tensorAlgEquiv, AlgEquiv.trans_apply,
     Algebra.TensorProduct.includeRight_apply, Algebra.TensorProduct.congr_apply,
     Algebra.TensorProduct.map_tmul, Algebra.IsPushout.equiv_tmul, map_one, one_mul]
   rfl
 
 end DCAG.Blowup
 
-/-! ### Transporting a trivialisation along an open immersion -/
-
 namespace AlgebraicGeometry
 
-/-- **A trivialisation of `F` on an open of the source of an open immersion is a trivialisation
-on an open of the target.** This is the pointwise form of
-`DCAG.Modules.exists_restrict_iso_free_of_isOpenImmersion`, taking the trivialising open and
-the isomorphism as data rather than reading them off a finite-local-freeness hypothesis. -/
-theorem exists_restrict_iso_free_of_mem {X Y : Scheme.{u}} (g : Y ⟶ X) [IsOpenImmersion g]
+/-- Let `g : Y ⟶ X` be an open immersion.  If the restriction of `F` to `Y` is free on a
+neighbourhood of `y`, then `F` is free of the same rank on a neighbourhood of `g y`. -/
+private theorem exists_restrict_iso_free_of_mem {X Y : Scheme.{u}} (g : Y ⟶ X) [IsOpenImmersion g]
     (F : X.Modules) (J : Type u) (y : Y) (W : Y.Opens) (hyW : y ∈ W)
     (e : (F.restrict g).restrict W.ι ≅ SheafOfModules.free.{u} J) :
     ∃ V : X.Opens, g.base y ∈ V ∧
@@ -96,15 +105,12 @@ theorem exists_restrict_iso_free_of_mem {X Y : Scheme.{u}} (g : Y ⟶ X) [IsOpen
 
 end AlgebraicGeometry
 
-/-! ### Freeness of the stalk, read on the sections -/
+/-! ### Freeness of a stalk and of the sections -/
 
 namespace DCAG.ModuleStalkSpecialization
 
-/-- **Freeness of rank `r` of the stalk of a quasi-coherent module is freeness of rank `r` of the
-localization of its sections.** The stalk of a quasi-coherent module at a point of an affine open
-is a localization of the sections there (`DCAG.ModuleStalkSpecialization.isLocalizedModule_germₗ`
-and `AlgebraicGeometry.IsAffineOpen.isLocalization_stalk`), and freeness of a fixed rank does not
-depend on the model of a localization. -/
+/-- If the stalk of a quasi-coherent module at a point of an affine open is free of rank `r`, then
+so is the localization of its sections at the corresponding prime ideal. -/
 theorem nonempty_linearEquiv_pi_of_basis_stalk {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent] {U : X.Opens} (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) (r : ℕ)
     (h : letI := stalkModule F x
@@ -129,12 +135,10 @@ end DCAG.ModuleStalkSpecialization
 
 /-! ### Primes of a base change with geometrically integral fibres -/
 
-/-- **The extension of a prime along a base change with geometrically integral fibres is prime,
-and contracts back to it.** For a flat `R`-algebra `A` all of whose fibres are geometrically
-integral and any `R`-algebra `T`, the fibres of `T → A ⊗[R] T` are domains, so a prime of `T`
-extends to a prime of `A ⊗[R] T`. -/
-@[ega "0 6.5.1" "special case"]
-public theorem Ideal.isPrime_map_comap_includeRight {R A : Type u} [CommRing R] [CommRing A]
+/-- Let `A` be a flat `R`-algebra with geometrically integral fibres and `T` an `R`-algebra.  A
+prime ideal of `T` generates a prime ideal of `A ⊗[R] T`, whose contraction to `T` is the given
+ideal.  See also [EGA, 0 6.5.1]. -/
+theorem Ideal.isPrime_map_comap_includeRight {R A : Type u} [CommRing R] [CommRing A]
     [Algebra R A] [Module.Flat R A]
     (hfibre : ∀ (p : Ideal R) (hp : p.IsPrime),
       letI := hp
@@ -155,15 +159,45 @@ public theorem Ideal.isPrime_map_comap_includeRight {R A : Type u} [CommRing R] 
     have : Module.Flat T (T ⊗[R] A) := Module.Flat.baseChange R T A
     Module.Flat.of_linearEquiv (Algebra.TensorProduct.commRight R T A).symm.toLinearEquiv
   have hprime : (Ideal.map (algebraMap T (A ⊗[R] T)) p').IsPrime :=
-    Ideal.isPrime_map_of_flat_of_isDomain_fiber' p' (isDomain_fiber_baseChange hfibre p')
+    Ideal.isPrime_map_of_flat_of_isDomain_fiber p' (isDomain_fiber_baseChange hfibre p')
   exact ⟨hprime, comap_map_eq_of_flat_isPrime (algebraMap T (A ⊗[R] T))
     (RingHom.flat_algebraMap_iff.mpr hflat) p' hprime⟩
 
-/-! ### Transporting freeness of a torsion quotient -/
+/-! ### Freeness of a quotient by torsion -/
 
-/-- **Transporting rank-`r` freeness of a torsion quotient of a base change along an isomorphism
-of the algebra being changed to.** -/
-public theorem nonempty_free_quotient_torsion_of_algEquiv
+/-- An isomorphism of `A`-algebras `B ≅ B₀` gives a `B`-linear isomorphism of the quotients of the
+base changes of an `A`-module by the torsion with respect to `c ∈ A`. -/
+private theorem nonempty_quotient_torsion_linearEquiv
+    {A : Type u} [CommRing A] {B B₀ : Type u} [CommRing B] [CommRing B₀]
+    [Algebra A B] [Algebra A B₀] (M : Type u) [AddCommGroup M] [Module A M]
+    (e : B ≃ₐ[A] B₀) (c : A) :
+    let : Algebra B B₀ := (e : B →+* B₀).toAlgebra
+    Nonempty (((B ⊗[A] M) ⧸ Submodule.torsion' B (B ⊗[A] M)
+        (Submonoid.powers (algebraMap A B c)))
+      ≃ₗ[B] ((B₀ ⊗[A] M) ⧸ Submodule.torsion' B₀ (B₀ ⊗[A] M)
+        (Submonoid.powers (algebraMap A B₀ c)))) := by
+  let : Algebra B B₀ := (e : B →+* B₀).toAlgebra
+  have h (x : A) : algebraMap B B₀ (algebraMap A B x) = algebraMap A B₀ x := e.commutes x
+  have : IsScalarTower A B B₀ := IsScalarTower.of_algebraMap_eq fun x ↦ (h x).symm
+  let ψ : (B ⊗[A] M) ≃ₗ[A] (B₀ ⊗[A] M) :=
+    TensorProduct.congr e.toLinearEquiv (LinearEquiv.refl A M)
+  let ψB : (B ⊗[A] M) ≃ₗ[B] (B₀ ⊗[A] M) := { ψ with
+    map_smul' b w := by
+      change ψ (b • w) = b • ψ w
+      induction w using TensorProduct.inductionOn with
+      | tmul x m =>
+        rw [TensorProduct.smul_tmul']
+        exact congrArg (· ⊗ₜ[A] m) (map_mul e b x)
+      | add x y hx hy => simp only [smul_add, map_add, hx, hy] }
+  refine ⟨(Submodule.Quotient.equiv _ _ ψB ?_).trans (Submodule.Quotient.restrictScalarsEquiv B
+    (Submodule.torsion' B₀ (B₀ ⊗[A] M) (Submonoid.powers (algebraMap A B₀ c))))⟩
+  exact (Submodule.map_torsion'_powers (algebraMap A B c) ψB).trans (by
+    rw [← h c, Submodule.restrictScalars_torsion'_powers_algebraMap B (algebraMap A B c)])
+
+/-- Let `B ≅ B₀` be an isomorphism of `A`-algebras.  If the quotient of the base change of `M` to
+`B` by the torsion with respect to `c` is free of rank `r` after inverting `g`, then the same holds
+for `B₀` and the image of `g`. -/
+private theorem nonempty_free_quotient_torsion_of_algEquiv
     {A : Type u} [CommRing A] {B B₀ : Type u} [CommRing B] [CommRing B₀]
     [Algebra A B] [Algebra A B₀]
     (M : Type u) [AddCommGroup M] [Module A M]
@@ -177,41 +211,16 @@ public theorem nonempty_free_quotient_torsion_of_algEquiv
           (Submonoid.powers (algebraMap A B₀ c)))
         ≃ₗ[Localization.Away (eB g)] (Fin r → Localization.Away (eB g))) := by
   let : Algebra B B₀ := (eB : B →+* B₀).toAlgebra
-  have halg : ∀ x : A, algebraMap B B₀ (algebraMap A B x) = algebraMap A B₀ x :=
-    eB.commutes
-  have : IsScalarTower A B B₀ := IsScalarTower.of_algebraMap_eq fun x ↦ (halg x).symm
-  let ψ : (B ⊗[A] M) ≃ₗ[A] (B₀ ⊗[A] M) :=
-    TensorProduct.congr eB.toLinearEquiv (LinearEquiv.refl A M)
-  have hψ : ∀ (b : B) (w : B ⊗[A] M), ψ (b • w) = b • ψ w := fun b w ↦ by
-    induction w using TensorProduct.inductionOn with
-    | tmul cc m =>
-      rw [TensorProduct.smul_tmul']
-      change (eB (b * cc)) ⊗ₜ[A] m = (b • eB cc) ⊗ₜ[A] m
-      rw [Algebra.smul_def, map_mul]
-      rfl
-    | add x y hx hy => simp only [smul_add, map_add, hx, hy]
-  let ψB : (B ⊗[A] M) ≃ₗ[B] (B₀ ⊗[A] M) := { ψ with map_smul' := hψ }
-  have hsub : Submodule.map ψB.toLinearMap
-        (Submodule.torsion' B (B ⊗[A] M) (Submonoid.powers (algebraMap A B c)))
-      = (Submodule.torsion' B₀ (B₀ ⊗[A] M)
-          (Submonoid.powers (algebraMap A B₀ c))).restrictScalars B := by
-    rw [Submodule.map_torsion'_powers (algebraMap A B c) ψB, ← halg c,
-      Submodule.restrictScalars_torsion'_powers_algebraMap B (algebraMap A B c)]
-  let θ : ((B ⊗[A] M) ⧸ Submodule.torsion' B (B ⊗[A] M)
-        (Submonoid.powers (algebraMap A B c)))
-      ≃ₗ[B] ((B₀ ⊗[A] M) ⧸ Submodule.torsion' B₀ (B₀ ⊗[A] M)
-        (Submonoid.powers (algebraMap A B₀ c))) :=
-    (Submodule.Quotient.equiv _ _ ψB hsub).trans
-      (Submodule.Quotient.restrictScalarsEquiv B
-        (Submodule.torsion' B₀ (B₀ ⊗[A] M) (Submonoid.powers (algebraMap A B₀ c))))
+  obtain ⟨θ⟩ := nonempty_quotient_torsion_linearEquiv M eB c
   exact Module.nonempty_linearEquiv_pi_localizedModule_away_of_bijective
     (B := B) (C := B₀) eB.bijective θ g r h
 
-/-! ### Freeness on a basic open from freeness of a localized section module -/
+/-! ### Freeness on a neighbourhood -/
 
-/-- **A rank-`r` basis of the localization of the sections over an affine open gives a free
-restriction on an open around the corresponding point.** -/
-public theorem exists_restrict_iso_free_of_basis_away {Z : Scheme.{u}} (G : Z.Modules)
+/-- Let `G` be a quasi-coherent module and `V` an affine open.  If the sections of `G` over `V` are
+free of rank `r` after inverting `g`, then `G` is free of rank `r` on a neighbourhood of every point
+of `V` at which `g` is invertible. -/
+theorem exists_restrict_iso_free_of_basis_away {Z : Scheme.{u}} (G : Z.Modules)
     [G.IsQuasicoherent] {V : Z.Opens} (hV : IsAffineOpen V) (g : Γ(Z, V)) (r : ℕ)
     (y : Spec Γ(Z, V)) (hy : g ∉ y.asIdeal)
     (hfree : Nonempty (LocalizedModule (Submonoid.powers g) Γ(G, V)
@@ -222,46 +231,22 @@ public theorem exists_restrict_iso_free_of_basis_away {Z : Scheme.{u}} (G : Z.Mo
   have hiso : Nonempty ((AlgebraicGeometry.tilde (R := Γ(Z, V))
       (ModuleCat.of Γ(Z, V) Γ(G, V))).restrict (specBasicOpen Γ(Z, V) g).ι ≅
       SheafOfModules.free.{u} (ULift.{u} (Fin r))) :=
-    (tilde_restrict_basicOpen_rank_iff Γ(Z, V) Γ(G, V) g r).mpr
+    (AlgebraicGeometry.nonempty_tilde_restrict_basicOpen_iso_free_fin_iff_basis Γ(Z, V) Γ(G, V) g
+      r).mpr
       ⟨Module.Basis.ofEquivFun hfree.some⟩
   exact exists_restrict_iso_free_of_mem hV.fromSpec G (ULift.{u} (Fin r)) y
     (specBasicOpen Γ(Z, V) g) hy
     ((Scheme.Modules.restrictFunctor (specBasicOpen Γ(Z, V) g).ι).mapIso
       (DCAG.Modules.tildeIsoRestrictFromSpec G hV).symm ≪≫ hiso.some)
 
-/-! ### The point of a base change over a point of the chart -/
-
-/-- **The extended prime, read through an isomorphism of the ambient ring.** Given a ring
-isomorphism `e : B ≃+* B₀`, a prime `p₀` of `C`, maps `κ : C → T` and `ι : T → C` with
-`ι ∘ κ = id`, and a map `ψ : T → B` whose extension of `p₀.comap ι` is prime and contracts
-back, the ideal of `B₀` corresponding to that extension is a prime which contracts to `p₀`
-along any `φ : C → B₀` with `e⁻¹ ∘ φ = ψ ∘ κ`, and which avoids the image of anything avoiding
-the extension. -/
-public theorem exists_prime_comap_of_ringEquiv {B B₀ C T : Type u} [CommRing B] [CommRing B₀]
-    [CommRing C] [CommRing T] {FT : Type*} [FunLike FT T B] [RingHomClass FT T B]
-    (e : B ≃+* B₀) (φ : C →+* B₀) (ψ : FT) (κ : C →+* T)
-    (ι : T →+* C) (hφ : ∀ x, e.symm (φ x) = ψ (κ x)) (hικ : ∀ x, ι (κ x) = x)
-    (p₀ : Ideal C)
-    (hcomap : (Ideal.map ψ (Ideal.comap ι p₀)).comap ψ = Ideal.comap ι p₀)
-    (hqB : (Ideal.map ψ (Ideal.comap ι p₀)).IsPrime) (g : B)
-    (hg : g ∉ Ideal.map ψ (Ideal.comap ι p₀)) :
-    ∃ q : Ideal B₀, q.IsPrime ∧ e g ∉ q ∧ Ideal.comap φ q = p₀ := by
-  refine ⟨Ideal.comap (e.symm : B₀ →+* B) (Ideal.map ψ (Ideal.comap ι p₀)), hqB.comap _, ?_, ?_⟩
-  · simpa [Ideal.mem_comap] using hg
-  · refine Ideal.ext fun x ↦ ?_
-    rw [Ideal.mem_comap, Ideal.mem_comap]
-    change e.symm (φ x) ∈ _ ↔ _
-    rw [hφ x, ← Ideal.mem_comap, hcomap, Ideal.mem_comap, hικ x]
-
 /-! ### The sections of the strict transform on the base change of a chart -/
 
 namespace DCAG.Blowup
 
-/-- **The module of [Stacks, Tag 0810] is the sections of the strict transform.** If the module
-`M'` that the ring-level Tag 0810 concludes about becomes free of rank `r` after inverting
-`g`, then the sections of the sheaf-level strict transform over the base change of the chart
-become free of rank `r` after inverting the image of `g`. -/
-public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffine X]
+/-- If the quotient of the base change of `Γ(F, ⊤)` to `Γ(X, ⊤) ⊗ Γ(S, U)[ℐ(U)/a]` by the torsion
+with respect to `a` is free of rank `r` after inverting `g`, then so are the sections of the strict
+transform of `F` over the base change of the chart after inverting the image of `g`. -/
+theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffine X]
     (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (ℐ : S.IdealSheafData)
     (U : S.affineOpens) {a : Γ(S, U.1)} [Fact (a ∈ ℐ.ideal U)]
     (hUX : (⊤ : X.Opens) ≤ f ⁻¹ᵁ U.1) (r : ℕ) :
@@ -290,40 +275,19 @@ public theorem nonempty_free_sections_chartBaseChange {S X : Scheme.{u}} [IsAffi
       (chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
       (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a)
         (UX := (⊤ : X.Opens)))).hom.toAlgebra
-  have hbridge : ((Γ(Limits.pullback f (blowUpToBase ℐ),
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens)) ⊗[Γ(X, ⊤)] Γ(F, ⊤)) ⧸
-      Submodule.torsion' Γ(Limits.pullback f (blowUpToBase ℐ),
-          chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-        (Γ(Limits.pullback f (blowUpToBase ℐ),
-          chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens)) ⊗[Γ(X, ⊤)] Γ(F, ⊤))
-        (Submonoid.powers (algebraMap Γ(X, ⊤)
-          Γ(Limits.pullback f (blowUpToBase ℐ),
-            chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-          (algebraMap Γ(S, U.1) Γ(X, ⊤) a))))
-      ≃ₗ[Γ(Limits.pullback f (blowUpToBase ℐ),
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))]
-      Γ(DCAG.StrictTransform.sheaf f (blowUpToBase ℐ) (exceptionalIdeal ℐ) F,
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens)) :=
-    DCAG.StrictTransform.sectionsSheafEquivQuotientTorsionBaseChange f
+  exact Module.nonempty_linearEquiv_pi_localizedModule_away_of_bijective
+    (B := Γ(Limits.pullback f (blowUpToBase ℐ), chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens)))
+    Function.bijective_id
+    (DCAG.StrictTransform.sectionsSheafEquivQuotientTorsionBaseChange f
       (blowUpToBase ℐ) (exceptionalIdeal ℐ) F (isAffineOpen_top X)
       ⟨chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens),
         isAffineOpen_chartBaseChangeOpen f ℐ U (isAffineOpen_top X) hUX⟩
       (chartBaseChangeOpen_le_preimage_fst f ℐ U (a := a) (UX := (⊤ : X.Opens)))
-      (algebraMap Γ(X, ⊤) Γ(Limits.pullback f (blowUpToBase ℐ),
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-        (algebraMap Γ(S, U.1) Γ(X, ⊤) a))
-      (ideal_comap_exceptionalIdeal_chartBaseChangeOpen f ℐ U (isAffineOpen_top X) hUX)
-  have hbij : Function.Bijective (algebraMap
-      Γ(Limits.pullback f (blowUpToBase ℐ),
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))
-      Γ(Limits.pullback f (blowUpToBase ℐ),
-        chartBaseChangeOpen f ℐ U (a := a) (⊤ : X.Opens))) := Function.bijective_id
-  exact Module.nonempty_linearEquiv_pi_localizedModule_away_of_bijective hbij hbridge
+      (algebraMap Γ(X, ⊤) _ (algebraMap Γ(S, U.1) Γ(X, ⊤) a))
+      (ideal_comap_exceptionalIdeal_chartBaseChangeOpen f ℐ U (isAffineOpen_top X) hUX))
     (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX g) r
     (nonempty_free_quotient_torsion_of_algEquiv Γ(F, ⊤)
       (chartBaseChangeSectionAlgEquiv f ℐ U (isAffineOpen_top X) hUX)
       (algebraMap Γ(S, U.1) Γ(X, ⊤) a) r g hfree)
 
 end DCAG.Blowup
-
-end

@@ -2,59 +2,75 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Deformation/ToposThickening/ExtensionDifference.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.ModulesOnSites.Sheaf.SheafificationTensor
-
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import Mathlib.CategoryTheory.Abelian.Refinements
-public import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 public import Preliminaries.Tags.StacksAttribute
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Sheaf.ChangeOfRings
-public import Mathlib.CategoryTheory.Sites.Abelian
-public import Mathlib.CategoryTheory.Sites.EpiMono
-public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtAndYonedaExtensions
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.YonedaClassMap
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.ExtOneAndVanishing
-public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
-public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.SitesAndSheaves.SmallSiteSheafification
 public import Preliminaries.ModulesOnSites.Tensor
+public import Preliminaries.ModulesOnSites.Sheaf.ToposModuleAdjunction
+public import Preliminaries.ModulesOnSites.RingedSite
+public import Preliminaries.ModulesOnSites.Flat
+public import Preliminaries.ModulesOnSites.Differentials
+public import Preliminaries.DerivedCategories.DerivedCategory.Ext.Basic.SplittingAndResolutions
+public import Mathlib.Topology.Sheaves.Init
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.CategoryTheory.Sites.EpiMono
+public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Sites.Abelian
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Ring
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
+public import Mathlib.CategoryTheory.Abelian.Refinements
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Category.Ring.FilteredColimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Sheaf.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
+public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Logic.Equiv.PartialEquiv
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Preliminaries.ModulesOnSites.Sheaf.RingedToposHom
 
 /-!
-# The difference construction for extensions over a first order thickening
+# Sheaves of modules annihilated by the kernel of a surjection of sheaves of rings
 
-Let `D` be two extensions of modules over a first order thickening of ringed topoi, together
-with maps on their quotient and kernel modules. The lifts of those maps to the middle terms are
-the splittings of a single extension, built as follows: the pullback of the second extension
-along the first quotient map, twisted by the given map of quotients, receives the kernel of the
-first extension, and the cokernel of that map is an extension of the first quotient by the
-second kernel whose retractions are exactly the lifts.
-
-This file assembles the ingredients. The difference construction and its retraction criterion
-are stated for an arbitrary abelian category; the descent ingredients concern a sheaf of modules
-annihilated by the kernel of a locally surjective map of sheaves of rings, which is the
-situation of a square-zero ideal; and the last section specialises to a first order thickening
-of ringed topoi, where it records the compatibility condition on the two ideal actions, the
-notion of a lift, and the map whose cokernel is the difference extension.
+Let `α : R ⟶ S` be a locally surjective morphism of sheaves of rings on a site.
 
 ## Main definitions
 
-* `Deformation.ToposThickening.quotientKerPresheaf` and `.quotientKerInclusion`: the sectionwise
-  quotient of a sheaf of rings by the kernel of a map of sheaves of rings, and its injection
-  into the target.
-* `Deformation.ToposThickening.descendModule`: a sheaf of modules annihilated by the kernel of a
-  locally surjective map of sheaves of rings descends along that map.
-
-## Implementation notes
-
-Modules over the source structure sheaf are represented on the target topos by modules over its
-direct image. The compatibility of the two ideal-action maps is expressed on pure tensors of
-local sections; that is the displayed commutative square of the source.
+* `Deformation.ToposThickening.descendModule`: a sheaf of `R`-modules annihilated by the kernel of
+  `α` is the restriction of scalars of a sheaf of `S`-modules.
 
 ## References
 
@@ -117,9 +133,9 @@ lemma quotientKerInclusion_locallySurjective
   ⟨fun x => J.superset_covering (by rintro V f ⟨a, ha⟩; exact ⟨Ideal.Quotient.mk _ a, ha⟩)
     (Presheaf.imageSieve_mem J α.hom x)⟩
 
-/-- A sheaf of modules annihilated, section by section, by the kernel of a locally surjective
-map of sheaves of rings descends along that map, together with the identification of its
-restriction of scalars with the original module. -/
+/-- The sheaf of `S`-modules of a sheaf of `R`-modules annihilated by the kernel of a locally
+surjective morphism `R ⟶ S`, with the isomorphism between its restriction of scalars and the given
+sheaf. -/
 noncomputable def descendModule
     [Presheaf.IsLocallySurjective J α.hom]
     (M : SheafOfModules.{w} R)
@@ -128,8 +144,7 @@ noncomputable def descendModule
     Σ N : SheafOfModules.{w} S, (SheafOfModules.restrictScalars α).obj N ≅ M := by
   let hT (U : Cᵒᵖ) : Module.IsTorsionBySet (R.obj.obj U) (M.val.obj U)
       (RingHom.ker (α.hom.app U).hom) := fun m a => hM U a a.property m
-  letI (U : Cᵒᵖ) : Module ((quotientKerPresheaf α).obj U) (M.val.presheaf.obj U) :=
-    (hT U).module
+  letI (U : Cᵒᵖ) : Module ((quotientKerPresheaf α).obj U) (M.val.presheaf.obj U) := (hT U).module
   let M₀ : PresheafOfModules.{w} (quotientKerPresheaf α) :=
     PresheafOfModules.ofPresheaf M.val.presheaf (by
       intro U V f a m

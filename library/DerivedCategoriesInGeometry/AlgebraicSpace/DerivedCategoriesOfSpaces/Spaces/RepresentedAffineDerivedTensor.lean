@@ -2,16 +2,20 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Spaces/RepresentedAffineDerivedTensor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; notation.
 -/
 module
 
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkDerivedTensor
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.GeometricStalkTensorComplex
+public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineAssociatedTensor
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.ApproximationSquareStep
+public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.DerivedPushforwardCoherentProperSupport
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.GeometricStalkCohomologyMapAffineDerived
 public import DerivedCategoriesInGeometry.AlgebraicSpace.DerivedCategoriesOfSpaces.Spaces.RepresentedAffineDerivedBaseChangeComp
-public import AlgebraicSpaceTheory.PropertiesOfAlgebraicSpaces.Spaces.RepresentedAffineAssociatedTensor
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.PseudoCoherent.Noetherian.CoherentHomology
+public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RelativeDescentAffineSituation
 public import DerivedCategoriesInGeometry.Scheme.DerivedCategoriesOfSchemes.RingCohomologyMapTensorProduct
-public import SchemeTheory.ConstructionsOfSchemes.EilenbergWatts.DevissageNatTrans
 
 /-!
 # The derived tensor product on an affine representable algebraic space
@@ -57,8 +61,8 @@ abbrev kFlatModuleComplexQ :
 abbrev kFlatModuleComplexQuasiIso : MorphismProperty (kFlatModuleComplexes R).FullSubcategory :=
   (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ)).inverseImage (kFlatModuleComplexes R).ι
 
-/-- **`D(R)` is the localization of the K-flat complexes of `R`-modules** at the
-quasi-isomorphisms between them (Stacks 06Y4 supplies the resolutions). -/
+/-- **`D(R)` is the localization of the K-flat complexes of `R`-modules** at the quasi-isomorphisms
+between them. -/
 instance kFlatModuleComplexQ_isLocalization :
     (kFlatModuleComplexQ R).IsLocalization (kFlatModuleComplexQuasiIso R) :=
   ObjectProperty.ι_comp_Q_isLocalization _
@@ -79,9 +83,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### K-flatness at the geometric points -/
 
-/-- **K-flatness from the geometric stalks.**  A complex of `𝒪_X`-modules whose stalk complex at
-every geometric point is K-flat is K-flat: the geometric points are a conservative family
-(Stacks 04K5) and stalks commute with total tensor complexes (Stacks 03EL). -/
+/-- **K-flatness from the geometric stalks.** A complex of `𝒪_X`-modules whose stalk complex at
+every geometric point is K-flat is K-flat. -/
 theorem isKFlat_of_geometricStalks {X : AlgebraicSpaces B S hS}
     (K : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hK : ∀ x : GeometricPoint B S hS X.1,
@@ -91,15 +94,14 @@ theorem isKFlat_of_geometricStalks {X : AlgebraicSpaces B S hS}
   intro F hF
   refine (DCAG.acyclic_iff_forall_acyclic_sheafModuleFiberOfCommRing
     (smallEtaleRingedTopos B S hS X).O
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 fun Φ => ?_
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) _).2 fun Φ ↦ ?_
   rcases Φ with ⟨_, ⟨x⟩⟩
   exact HomologicalComplex.Acyclic.of_iso (((stalkTensorComplexNatIso x).app F).app K).symm
     (hK x _ (DCAG.acyclic_map_sheafModuleFiberOfCommRing (smallEtaleRingedTopos B S hS X).O
       (etaleSitePoint B S hS X.1 x X.2) hF))
 
 variable (B S hS) in
-/-- **The associated complex of a K-flat complex is K-flat.**  For a K-flat complex `P` of
-`A`-modules, the stalk of `P^~` at a geometric point `x̄` is `P ⊗_A 𝒪_{x̄}`, which is K-flat. -/
+/-- **The associated complex of a K-flat complex is K-flat.** -/
 theorem isKFlat_representedAffineToposAssociated (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     (P : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ)
@@ -109,7 +111,7 @@ theorem isKFlat_representedAffineToposAssociated (U : BigFppfOver B S hS)
       (((representedAffineToposAssociated B S hS U).mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P) :=
   isKFlat_of_geometricStalks (X := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩) _
-    fun x => CochainComplex.KFlat.of_iso ((representedAffineComplexStalkIso B S hS U x).app P).symm
+    fun x ↦ CochainComplex.KFlat.of_iso ((representedAffineComplexStalkIso B S hS U x).app P).symm
       (RingTheory.TorIndependence.kFlat_mapCochainComplex _ P hP)
 
 /-! ### The associated module of a tensor product, in both variables -/
@@ -153,9 +155,7 @@ theorem map_comp_comp_inv_of_squares {C D : Type*} [Category C] [Category D] (Φ
   refine congrArg (Φ.map l ≫ ·) ?_
   rw [Iso.eq_inv_comp, ← reassoc_of% hu, Iso.hom_inv_id, Category.comp_id]
 
-/-- **The isomorphism `(M ⊗_A N)^~ ≅ M^~ ⊗ N^~` is natural in `N`.**  Both composites are natural
-in `M` and agree at `M = A`, where the isomorphism is the left unitor followed by the unit
-constraint. -/
+/-- **The isomorphism `(M ⊗_A N)^~ ≅ M^~ ⊗ N^~` is natural in `N`.** -/
 theorem representedAffineAssociatedTensorIso_hom_naturality_right
     (M : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     {N N' : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)} (g : N ⟶ N') :
@@ -214,7 +214,7 @@ instance hasTotal_mapBicomplex_representedAffineToposAssociated
       ((((curriedTensor (ModuleCat.{u}
           Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))).mapBifunctorHomologicalComplex
         (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L))
-      (ComplexShape.up ℤ) := fun _ =>
+      (ComplexShape.up ℤ) := fun _ ↦
   ((hasColimitsOfSize_toposModules_yoneda B S hS U).has_colimits_of_shape _).has_colimit _
 
 /-- The associated-module functor preserves coproducts indexed by the antidiagonal
@@ -228,7 +228,7 @@ instance preservesColimitsOfShape_antidiagonal_representedAffineToposAssociated 
     (representedAffineAssociatedAdjunction B S hS U).leftAdjoint_preservesColimits
   infer_instance
 
-/-- The component of `AlgebraicGeometry.Space.representedAffineToposTensorComplexNatIso`. -/
+/-- The isomorphism `(P ⊗_A L)^~ ≅ P^~ ⊗ L^~` on complexes. -/
 abbrev representedAffineToposTensorComplexIso
     (P L : CochainComplex (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ℤ) :=
   CochainComplex.KFlatBifunctor.transportComplexIso
@@ -236,9 +236,9 @@ abbrev representedAffineToposTensorComplexIso
     (representedAffineToposTensor B S hS U)
     (representedAffineToposAssociated B S hS U) (representedAffineToposAssociated B S hS U)
     (representedAffineToposAssociated B S hS U)
-    (fun a b => (representedAffineAssociatedTensorIso B S hS U b).app a)
-    (fun f b => (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f)
-    (fun a _ _ g => representedAffineAssociatedTensorIso_hom_naturality_right B S hS U a g) P L
+    (fun a b ↦ (representedAffineAssociatedTensorIso B S hS U b).app a)
+    (fun f b ↦ (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f)
+    (fun a _ _ g ↦ representedAffineAssociatedTensorIso_hom_naturality_right B S hS U a g) P L
 
 /-- The isomorphism `(P ⊗_A L)^~ ≅ P^~ ⊗ L^~` on complexes is natural in `L`. -/
 theorem representedAffineToposTensorComplexIso_naturality_right
@@ -258,7 +258,7 @@ theorem representedAffineToposTensorComplexIso_naturality_right
             (ComplexShape.up ℤ)).map g) (representedAffineToposTensor B S hS U)
           (ComplexShape.up ℤ) := by
   refine CochainComplex.KFlatBifunctor.transportComplexIso_naturality_right _ _ _ _ _ _ ?_ ?_ P g
-  exact fun f b => (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f
+  exact fun f b ↦ (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f
 
 /-- The isomorphism `(P ⊗_A L)^~ ≅ P^~ ⊗ L^~` on complexes is natural in `P`. -/
 theorem representedAffineToposTensorComplexIso_naturality_left
@@ -277,7 +277,7 @@ theorem representedAffineToposTensorComplexIso_naturality_left
             (ComplexShape.up ℤ)).obj L)) (representedAffineToposTensor B S hS U)
           (ComplexShape.up ℤ) := by
   refine CochainComplex.KFlatBifunctor.transportComplexIso_naturality_left _ _ _ _ _ _ ?_ ?_ f L
-  exact fun f b => (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f
+  exact fun f b ↦ (representedAffineAssociatedTensorIso B S hS U b).hom.naturality f
 
 /-- A functor carries a commutative square with invertible vertical sides to the square of the
 inverses. -/
@@ -382,21 +382,21 @@ def representedAffineDerivedTensorComparison₂ :
             (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⋙
           (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q) :=
   NatIso.ofComponents
-    (fun P => NatIso.ofComponents
-      (fun L => (smallEtaleDerivedTensorProduct B S hS
+    (fun P ↦ NatIso.ofComponents
+      (fun L ↦ (smallEtaleDerivedTensorProduct B S hS
           ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).comparison
         ((representedAffineKFlatAssociated B S hS U).obj P)
         ((representedAffineKFlatAssociated B S hS U).obj L)
         (isKFlat_representedAffineToposAssociated B S hS U P.obj P.property)
         (isKFlat_representedAffineToposAssociated B S hS U L.obj L.property))
-      (fun {L L'} g =>
+      (fun {L L'} g ↦
         DCAG.SheafOfModules.DerivedTensorProduct.comparison_naturality_right
           (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
           _ ((representedAffineKFlatAssociated B S hS U).map g)
           (isKFlat_representedAffineToposAssociated B S hS U P.obj P.property)
           (isKFlat_representedAffineToposAssociated B S hS U L.obj L.property)
           (isKFlat_representedAffineToposAssociated B S hS U L'.obj L'.property)))
-    (fun {P P'} f => by
+    (fun {P P'} f ↦ by
       ext L
       exact DCAG.SheafOfModules.DerivedTensorProduct.comparison_naturality_left
         (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
@@ -423,12 +423,12 @@ def representedAffineDerivedTensorComparison₃ :
             ((representedAffineToposAssociated B S hS U).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
               DerivedCategory.Q)) :=
   NatIso.ofComponents
-    (fun P => NatIso.ofComponents
-      (fun L => DerivedCategory.Q.mapIso
+    (fun P ↦ NatIso.ofComponents
+      (fun L ↦ DerivedCategory.Q.mapIso
         (representedAffineToposTensorComplexIso B S hS U P.obj L.obj).symm)
-      (fun {L L'} g => map_inv_naturality DerivedCategory.Q _ _ _ _
+      (fun {L L'} g ↦ map_inv_naturality DerivedCategory.Q _ _ _ _
         (representedAffineToposTensorComplexIso_naturality_right B S hS U P.obj g.hom)))
-    (fun {P P'} f => by
+    (fun {P P'} f ↦ by
       ext L
       exact map_inv_naturality DerivedCategory.Q _ _ _ _
         (representedAffineToposTensorComplexIso_naturality_left B S hS U f.hom L.obj))
@@ -477,17 +477,17 @@ def representedAffineDerivedTensorComparison₅ :
             (DerivedCategory.Q ⋙ representedAffineToposDerivedAssociated B S hS U)) ≅
       representedAffineKFlatRestrict B S hS U (representedAffineDerivedTensorTarget B S hS U) :=
   NatIso.ofComponents
-    (fun P => NatIso.ofComponents
-      (fun L => (representedAffineToposDerivedAssociated B S hS U).mapIso
+    (fun P ↦ NatIso.ofComponents
+      (fun L ↦ (representedAffineToposDerivedAssociated B S hS U).mapIso
         ((CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
             Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)).comparison _ _
           P.property L.property).symm)
-      (fun {L L'} g => map_inv_naturality (representedAffineToposDerivedAssociated B S hS U) _ _ _ _
+      (fun {L L'} g ↦ map_inv_naturality (representedAffineToposDerivedAssociated B S hS U) _ _ _ _
         (CochainComplex.DerivedTensor.DerivedTensorProduct.comparison_naturality_map₂_right
           (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct
             Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) _ g.hom
           P.property L.property L'.property)))
-    (fun {P P'} f => by
+    (fun {P P'} f ↦ by
       ext L
       exact map_inv_naturality (representedAffineToposDerivedAssociated B S hS U) _ _ _ _
         (CochainComplex.DerivedTensor.DerivedTensorProduct.comparison_naturality_map₂_left

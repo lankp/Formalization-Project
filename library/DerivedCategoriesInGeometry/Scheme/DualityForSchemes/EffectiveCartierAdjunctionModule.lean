@@ -2,72 +2,36 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/AlgebraicGeometry/Duality/EffectiveCartierAdjunctionModule.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to what this library needs,
+and revised to its conventions.
 -/
 module
 
 public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.EffectiveCartierDerivedSheafHomTensor
+public import DerivedCategoriesInGeometry.Scheme.DualityForSchemes.RightAdjointLemmas.ExactSupportDerived
 public import Preliminaries.CohomologyOfSheaves.DerivedPushforward.ClosedEmbeddingProjectionFormulaStalks
 public import Preliminaries.CohomologyOnSites.DerivedTensor.DegreeZeroTensorProduct
-public import Preliminaries.DerivedCategories.DerivedCategory.SingleDegree
+public import Preliminaries.CohomologyOnSites.Modules.CohomologyOfModules
+public import Preliminaries.SheavesOfModules.Bridge.SchemeBridge
 
 /-!
-# The adjunction formula of an effective Cartier divisor, at the level of modules
+# The adjunction formula for a module on an effective Cartier divisor
 
-Let `X` be a scheme, `D ⊆ X` an effective Cartier divisor with closed immersion `i : D ⟶ X`,
-and `𝒩 = i^* 𝒪_X(D)` its normal sheaf. For an *arbitrary* `𝒪_X`-module `M`, write `a(-)` for
-the right adjoint of derived pushforward of
-[Stacks, Tag 0A76](https://stacks.math.columbia.edu/tag/0A76) — derived sheaf Hom with exact
-support, `R ℰom(𝒪_D, -)`. This file proves
-
-`H¹(a(M[0])) ≅ 𝒩 ⊗_{𝒪_D} i^* M` in `Mod(𝒪_D)`,
-
-with **no hypothesis on `M`**: no torsion-freeness, no coherence, no invertibility. It is the
-module-level content of [Stacks, Tag 0AA4] — the adjunction formula — read in the single degree
-where the source's `Li^*M ⊗^L 𝒩[-1]` is concentrated when `M` is a module.
+Let `i : D ⟶ X` be the closed immersion of an effective Cartier divisor with normal sheaf `𝒩 = i^*
+𝒪_X(D)`.  For every `𝒪_X`-module `M`, `H¹(R𝓗om(𝒪_D, M)) ≅ 𝒩 ⊗ i^* M`.  This is the first cohomology
+of the isomorphism of [Stacks, Tag 0AA4].
 
 ## Main results
 
-* `DCAG.Divisors.nonempty_homologyOne_pushforward_iso`:
-  `H¹(Ri_* a(M[0])) ≅ M ⊗_{𝒪_X} i_* 𝒩`.
-* `DCAG.Divisors.nonempty_tensor_pushforward_iso`:
-  `M ⊗_{𝒪_X} i_* 𝒩 ≅ i_*(𝒩 ⊗_{𝒪_D} i^* M)`, the projection formula.
-* `DCAG.Divisors.nonempty_homologyOne_derivedSheafHomExactSupport_iso`:
-  `H¹(a(M[0])) ≅ 𝒩 ⊗_{𝒪_D} i^* M`.
-
-## The proof
-
-`DCAG.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso` is the computation
-`Ri_* a(K) ≅ K ⊗^L_{𝒪_X} (i_* 𝒩)[-1]` of [Stacks, Tag 0AA4] for every `K`, proved with no
-hypothesis. At `K = M[0]` the right-hand side has `H¹` the ordinary tensor product
-`M ⊗_{𝒪_X} i_* 𝒩`, by
-`DCAG.SheafOfModules.DerivedTensorProduct.nonempty_homologyOneTensorSingleOneIso`: the
-derived tensor product of two modules has its ordinary tensor product in the top degree, which
-is right exactness of the tensor product and needs no flatness. The ordinary projection formula
-for a closed embedding,
-`DCAG.ClosedEmbeddingProjectionFormula.projectionFormulaIso` ([Stacks, Tag 0B55] step 1,
-again with no hypothesis), rewrites that as `i_*(𝒩 ⊗_{𝒪_D} i^* M)`.
-
-The descent from `X` to `D` is then available because both sides are *modules*: `i_*` is exact,
-so it commutes with the cohomology of the derived category
-(`CategoryTheory.Functor.mapDerivedCategoryHomologyFunctorIso`), turning the left-hand side
-into `i_*(H¹(a(M[0])))`; and `i_*` is fully faithful on modules ([Stacks, Tag 08KS]), so
-`CategoryTheory.Functor.preimageIso` descends the isomorphism. This is the step that is
-unavailable for a general `K`, where neither side is concentrated in a single degree — see the
-module documentation of
-`DerivedCategoriesInGeometry.Scheme.DualityForSchemes.EffectiveCartierDerivedSheafHomTensor`.
-
-At `M = 𝒪_X` the conclusion is [Stacks, Tag 0B4B] in degree one,
-`DCAG.Divisors.derivedSheafHomExactSupportIsoNormalShift`, which is proved separately and
-not used here.
+* `DCAG.Divisors.nonempty_homologyOne_pushforward_iso`: `H¹(Ri_* R𝓗om(𝒪_D, M)) ≅ M ⊗ i_* 𝒩`.
+* `DCAG.Divisors.nonempty_tensor_pushforward_iso`: `M ⊗ i_* 𝒩 ≅ i_*(𝒩 ⊗ i^* M)`.
+* `DCAG.Divisors.nonempty_homologyOne_derivedSheafHomExactSupport_iso`: `H¹(R𝓗om(𝒪_D, M)) ≅ 𝒩 ⊗ i^*
+  M`.
 
 ## References
 
 * [Stacks Project, Tag 0AA4](https://stacks.math.columbia.edu/tag/0AA4)
-* [Stacks Project, Tag 0A76](https://stacks.math.columbia.edu/tag/0A76)
-* [Stacks Project, Tag 0B4B](https://stacks.math.columbia.edu/tag/0B4B)
 * [Stacks Project, Tag 0B55](https://stacks.math.columbia.edu/tag/0B55)
-* [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
 @[expose] public noncomputable section
@@ -83,10 +47,7 @@ namespace DCAG.Divisors
 
 variable {X : Scheme.{u}} (D : X.IdealSheafData) [IsEffectiveCartierDivisor D]
 
-/-- **`H¹(Ri_* a(M[0])) ≅ M ⊗_{𝒪_X} i_* 𝒩`.** The computation
-`DCAG.Divisors.pushforwardDerivedSheafHomExactSupportTensorIso` of [Stacks, Tag 0AA4] at
-`K = M[0]`, followed by the identification of the top cohomology of a derived tensor product of
-two modules with their ordinary tensor product. -/
+/-- `H¹(Ri_* R𝓗om(𝒪_D, M)) ≅ M ⊗ i_* 𝒩` ([Stacks, Tag 0AA4]). -/
 theorem nonempty_homologyOne_pushforward_iso (M : X.Modules) :
     Nonempty ((DerivedCategory.homologyFunctor X.Modules 1).obj
         ((modulePushforward (closedQuotient D).i).mapDerivedCategory.obj
@@ -102,9 +63,8 @@ theorem nonempty_homologyOne_pushforward_iso (M : X.Modules) :
     (pushforwardDerivedSheafHomExactSupportTensorIso D
       ((DerivedCategory.singleFunctor X.Modules 0).obj M)) ≪≫ e⟩
 
-/-- **`M ⊗_{𝒪_X} i_* 𝒩 ≅ i_*(𝒩 ⊗_{𝒪_D} i^* M)`.** The symmetry of the tensor product followed
-by the ordinary projection formula for the closed embedding `i`, which is step 1 of
-[Stacks, Tag 0B55] and carries no hypothesis beyond closedness. -/
+/-- `M ⊗ i_* 𝒩 ≅ i_*(𝒩 ⊗ i^* M)`, the projection formula for the closed immersion `i` ([Stacks, Tag
+0B55]). -/
 theorem nonempty_tensor_pushforward_iso (M : X.Modules) :
     Nonempty (((DCAG.SheafOfModules.Tensor.sheafTensor
           (DCAG.SheafOfModules.ringedSite X.sheaf).O).obj M).obj
@@ -122,14 +82,8 @@ theorem nonempty_tensor_pushforward_iso (M : X.Modules) :
     ((Scheme.Modules.pullback D.subschemeι).obj (divisorSheaf D)) M
     D.subschemeι.isClosedEmbedding
 
-/-- **The adjunction formula of an effective Cartier divisor at the level of modules.** For
-every `𝒪_X`-module `M`,
-
-`H¹(R ℰom(𝒪_D, M[0])) ≅ 𝒩 ⊗_{𝒪_D} i^* M`,
-
-where `R ℰom(𝒪_D, -)` is the right adjoint of derived pushforward of [Stacks, Tag 0A76] and
-`𝒩 = i^* 𝒪_X(D)` is the normal sheaf of `D`. There is no hypothesis on `M`. See the module
-documentation for the proof. -/
+/-- **The adjunction formula for modules.** `H¹(R𝓗om(𝒪_D, M)) ≅ 𝒩 ⊗ i^* M` for every `𝒪_X`-module
+`M`, where `𝒩 = i^* 𝒪_X(D)` is the normal sheaf of the effective Cartier divisor `D`. -/
 theorem nonempty_homologyOne_derivedSheafHomExactSupport_iso (M : X.Modules) :
     Nonempty ((DerivedCategory.homologyFunctor D.subscheme.Modules 1).obj
         ((closedQuotient D).derivedSheafHomExactSupport.obj
@@ -145,5 +99,3 @@ theorem nonempty_homologyOne_derivedSheafHomExactSupport_iso (M : X.Modules) :
       1).app _).symm ≪≫ e₁ ≪≫ e₂)⟩
 
 end DCAG.Divisors
-
-end

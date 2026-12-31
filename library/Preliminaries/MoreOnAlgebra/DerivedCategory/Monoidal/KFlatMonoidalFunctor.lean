@@ -2,43 +2,47 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/DerivedCategory/Monoidal/KFlatMonoidalFunctor.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names, proofs, docstrings.
 -/
 module
 
 public import Mathlib.CategoryTheory.Localization.Monoidal.Functor
-public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 public import Preliminaries.CohomologyOfSheaves.InternalHom.DerivedMonoidalStructure
-public import Preliminaries.MoreOnAlgebra.DerivedCategory.Monoidal.MapDerivedCategoryMonoidal
+public import Preliminaries.CohomologyOfSheaves.InternalHom.MonoidalStructure
+public import Preliminaries.MoreOnAlgebra.MapHomologicalComplexMonoidal
 
 /-!
-# Monoidal functors on derived categories from functors preserving K-flatness
+# Monoidal functors on derived categories
 
-Let `A` and `B` be monoidal abelian categories satisfying the hypotheses of
-`CochainComplex.KFlatMonoidal.derivedMonoidal`, so that `K(A)`, `K(B)`, `D(A)` and `D(B)` are
-monoidal, and let `F : A ⥤ B` be an additive monoidal functor preserving the coproducts occurring
-in total complexes. Then:
-
-* `F.mapHomotopyCategory : K(A) ⥤ K(B)` is monoidal;
-* if `F` sends K-flat complexes to K-flat complexes, its restriction to the K-flat objects of the
-  homotopy categories is monoidal;
-* any functor `Φ : D(A) ⥤ D(B)` which on K-flat objects is computed by `F` — that is, with an
-  isomorphism `kFlatQ ⋙ Φ ≅ (F on K-flat objects) ⋙ kFlatQ` — is monoidal.
+Let `A` and `B` be abelian categories with a tensor product such that the derived categories are
+monoidal by `CochainComplex.KFlatMonoidal.derivedMonoidal`. Let `F : A ⥤ B` be an additive monoidal
+functor that preserves the coproducts in total complexes. Then `F` gives a monoidal functor on the
+homotopy categories. If `F` preserves K-flat complexes, it gives one on the K-flat objects, and
+every functor `D(A) ⥤ D(B)` that is `F` on K-flat complexes is monoidal.
 
 ## Main definitions
 
-* `CochainComplex.KFlatMonoidal.mapHomotopyCategoryMonoidal`: the monoidal structure on
-  `F.mapHomotopyCategory`.
-* `CochainComplex.KFlatMonoidal.kFlatLift`: the restriction of `F.mapHomotopyCategory` to the
-  K-flat objects.
-* `CochainComplex.KFlatMonoidal.kFlatLiftMonoidal`: the monoidal structure on `kFlatLift`.
+* `CochainComplex.KFlatMonoidal.mapHomotopyCategoryMonoidal`: the monoidal structure on the homotopy
+  categories.
+* `CochainComplex.KFlatMonoidal.kFlatLift`, `CochainComplex.KFlatMonoidal.kFlatLiftMonoidal`: the
+  functor on K-flat objects and its monoidal structure.
 * `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal`: the monoidal structure on a functor
-  `Φ : D(A) ⥤ D(B)` computed on K-flat objects by `F`.
+  `D(A) ⥤ D(B)` that is `F` on K-flat complexes.
 
 ## Main results
 
-* `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal_μ`: the tensorator of
-  `derivedFunctorMonoidal` on the images of K-flat objects.
+* `CochainComplex.KFlatMonoidal.derivedFunctorMonoidal_μ`: the tensorator on K-flat objects.
+
+## Implementation notes
+
+The monoidal structures are no instances. `HomotopyLocalized` and `DerivedLocalized` are synonyms of
+the homotopy and the derived category that carry them.
+
+## References
+
+* [Stacks Project, Tag 079U](https://stacks.math.columbia.edu/tag/079U)
+* [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
 @[expose] public noncomputable section
@@ -73,10 +77,13 @@ variable {A : Type u₁} [Category.{v₁} A] [Abelian A] [MonoidalCategory A]
     (Discrete ↥(ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ) (ComplexShape.up ℤ) ⁻¹'
       {n})) F]
 
-/-! ### The homotopy categories -/
+/-- The functor `F.mapHomotopyCategory` between the synonyms of the homotopy categories. It is an
+abbreviation, since the lemmas on `F.mapHomotopyCategory` are used for it. -/
+abbrev _root_.CategoryTheory.Functor.mapHomotopyCategoryLocalized :
+    HomotopyLocalized A ⥤ HomotopyLocalized B :=
+  F.mapHomotopyCategory (ComplexShape.up ℤ)
 
-/-- The lifting of `F.mapHomotopyCategory` along the homotopy localization given by
-`Functor.mapHomotopyCategoryFactors`. -/
+/-- The functor on homotopy categories extends that on complexes. -/
 @[instance_reducible]
 def mapHomotopyCategoryLifting :
     Localization.Lifting
@@ -92,9 +99,7 @@ def mapHomotopyCategoryLifting :
       F.mapHomotopyCategoryLocalized :=
   ⟨F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)⟩
 
-/-- **`F.mapHomotopyCategory : K(A) ⥤ K(B)` is monoidal**, for
-`CochainComplex.KFlatMonoidal.homotopyMonoidal` on both sides: it lifts along the homotopy
-localization to the monoidal functor `F.mapHomologicalComplex` followed by the localization. -/
+/-- The functor `F.mapHomotopyCategory` is monoidal. -/
 @[instance_reducible]
 def mapHomotopyCategoryMonoidal : (F.mapHomotopyCategory (ComplexShape.up ℤ)).Monoidal :=
   letI := mapHomotopyCategoryLifting F
@@ -110,8 +115,7 @@ def mapHomotopyCategoryMonoidal : (F.mapHomotopyCategory (ComplexShape.up ℤ)).
         (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
         (Iso.refl (homotopyUnit B))) : F.mapHomotopyCategoryLocalized.Monoidal)
 
-/-- The tensorator of a functor between localized monoidal categories which lifts a composite of a
-monoidal functor with a localization. -/
+/-- The tensorator of a functor `Φ` between localizations that extends a monoidal functor `P`. -/
 private lemma functorMonoidalOfComp_μ_toMonoidalCategory
     {C C₂ D₁ D₂ : Type*} [Category C] [Category C₂] [Category D₁] [Category D₂]
     [MonoidalCategory C] [MonoidalCategory C₂]
@@ -136,12 +140,11 @@ private lemma functorMonoidalOfComp_μ_toMonoidalCategory
   refine (Localization.Monoidal.functorMonoidalOfComp_μ
     (Localization.Monoidal.toMonoidalCategory L₁ W₁ (Iso.refl _)) W₁ Φ
     (P ⋙ Localization.Monoidal.toMonoidalCategory L₂ W₂ (Iso.refl _)) X Y).trans ?_
-  rw [Functor.LaxMonoidal.comp_μ, Category.assoc]
-  rfl
+  exact congrArg (_ ≫ ·) ((congrArg (· ≫ _) (Functor.LaxMonoidal.comp_μ _ _ _ _)).trans
+    (Category.assoc _ _ _))
 
-/-- The tensorator of `mapHomotopyCategoryMonoidal` at the images of two complexes: the
-tensorator of `F.mapHomologicalComplex`, conjugated by `homotopyMu` and
-`Functor.mapHomotopyCategoryFactors`. -/
+/-- The tensorator of `mapHomotopyCategoryMonoidal` on two complexes is that of
+`F.mapHomologicalComplex`, up to `homotopyMu` and `Functor.mapHomotopyCategoryFactors`. -/
 lemma mapHomotopyCategoryMonoidal_μ (K L : CochainComplex A ℤ) :
     @Functor.LaxMonoidal.μ _ _ _ _ _ _ (F.mapHomotopyCategory (ComplexShape.up ℤ))
         (mapHomotopyCategoryMonoidal F).toLaxMonoidal
@@ -163,14 +166,12 @@ lemma mapHomotopyCategoryMonoidal_μ (K L : CochainComplex A ℤ) :
     (HomologicalComplex.homotopyEquivalences B (ComplexShape.up ℤ))
     (F.mapHomologicalComplex (ComplexShape.up ℤ)) F.mapHomotopyCategoryLocalized K L
 
-/-! ### The K-flat objects -/
-
 variable (hF : ∀ K : CochainComplex A ℤ,
   _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor A) K →
     _root_.CochainComplex.KFlatBifunctor.KFlat (curriedTensor B)
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K))
 
-/-- `F.mapHomotopyCategory`, restricted to the K-flat objects of the two homotopy categories. -/
+/-- The functor `F.mapHomotopyCategory` on the K-flat objects. -/
 def kFlatLift :
     (kFlatObjects (curriedTensor A)).FullSubcategory ⥤
       (kFlatObjects (curriedTensor B)).FullSubcategory :=
@@ -178,14 +179,11 @@ def kFlatLift :
     ((kFlatObjects (curriedTensor A)).ι ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ))
     (fun X ↦ hF X.obj.as X.property)
 
-/-- **The restriction of `F.mapHomotopyCategory` to the K-flat objects is monoidal**, the K-flat
-objects being full monoidal subcategories on both sides. -/
+/-- The functor `kFlatLift F hF` is monoidal. -/
 @[instance_reducible]
 def kFlatLiftMonoidal : (kFlatLift F hF).Monoidal :=
   letI := mapHomotopyCategoryMonoidal F
   ObjectProperty.liftMonoidal _ _ _
-
-/-! ### The derived categories -/
 
 variable [BraidedCategory (CochainComplex A ℤ)] [BraidedCategory (CochainComplex B ℤ)]
   [HasDerivedCategory.{w} A] [HasDerivedCategory.{w'} B]
@@ -196,11 +194,11 @@ variable [BraidedCategory (CochainComplex A ℤ)] [BraidedCategory (CochainCompl
   (Φ : DerivedCategory A ⥤ DerivedCategory B)
   (e : kFlatQ (curriedTensor A) ⋙ Φ ≅ kFlatLift F hF ⋙ kFlatQ (curriedTensor B))
 
-/-- `Φ`, retyped between the type synonyms carrying the localized monoidal structures of the two
-derived categories. -/
+/-- The functor `Φ` between the synonyms of the derived categories. It is an abbreviation, since it
+is `Φ`. -/
 abbrev derivedFunctorLocalized : DerivedLocalized A hresA ⥤ DerivedLocalized B hresB := Φ
 
-/-- The lifting of `Φ` along the K-flat localization given by `e`. -/
+/-- The functor `Φ` extends `kFlatLift F hF`. -/
 @[instance_reducible]
 def derivedFunctorLifting :
     letI := kFlatQ_isLocalization (curriedTensor A) hresA
@@ -217,10 +215,7 @@ def derivedFunctorLifting :
       (derivedFunctorLocalized hresA hresB Φ) :=
   ⟨e⟩
 
-/-- **A functor `Φ : D(A) ⥤ D(B)` computed on K-flat objects by `F` is monoidal**, for
-`CochainComplex.KFlatMonoidal.derivedMonoidal` on both sides. It is
-`CategoryTheory.Localization.Monoidal.functorMonoidalOfComp` applied to the K-flat localization,
-with the lifting `e` to the monoidal functor `kFlatLift F hF` followed by the localization. -/
+/-- A functor `Φ : D(A) ⥤ D(B)` that is `F` on K-flat complexes is monoidal. -/
 @[instance_reducible]
 def derivedFunctorMonoidal :
     letI := derivedMonoidal A hresA
@@ -242,9 +237,8 @@ def derivedFunctorMonoidal :
         (Iso.refl ((kFlatQ (curriedTensor B)).obj (𝟙_ _)))) :
       (derivedFunctorLocalized hresA hresB Φ).Monoidal)
 
-/-- The tensorator of `derivedFunctorMonoidal` at the images of two K-flat objects: the tensorator
-of `kFlatLift F hF`, conjugated by `e` and by the tensorators `Localization.Monoidal.μ` of the two
-K-flat localizations. -/
+/-- The tensorator of `derivedFunctorMonoidal` on two K-flat objects is that of `kFlatLift F hF`, up
+to `e` and the tensorators of the localizations. -/
 lemma derivedFunctorMonoidal_μ (X Y : (kFlatObjects (curriedTensor A)).FullSubcategory) :
     letI := kFlatQ_isLocalization (curriedTensor A) hresA
     letI := kFlatQ_isLocalization (curriedTensor B) hresB
@@ -269,5 +263,3 @@ lemma derivedFunctorMonoidal_μ (X Y : (kFlatObjects (curriedTensor A)).FullSubc
     (derivedFunctorLocalized hresA hresB Φ) X Y
 
 end CochainComplex.KFlatMonoidal
-
-end

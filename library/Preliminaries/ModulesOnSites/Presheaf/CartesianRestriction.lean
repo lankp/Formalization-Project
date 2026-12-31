@@ -2,67 +2,31 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Algebra/Category/ModuleCat/Presheaf/CartesianRestriction.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Presheaf.ChangeOfRings
 public import Mathlib.Algebra.Category.ModuleCat.Presheaf.Colimits
 public import Mathlib.CategoryTheory.Adjunction.Limits
-public import Preliminaries.Tags.StacksAttribute
 
 /-!
-# Cartesian presheaves of modules: the base-change comparison of a restriction map
+# Cartesian presheaves of modules
 
-Let `R` be a presheaf of commutative rings on a category `C` and let `M` be a presheaf of
-modules over the underlying presheaf of rings.  For a morphism `f : X ⟶ Y` of `Cᵒᵖ` the
-restriction map `M X ⟶ M Y` is semilinear over `R X ⟶ R Y`, so it has an adjoint transpose
-
-`R Y ⊗[R X] M X ⟶ M Y`,
-
-the *base-change comparison* of the restriction map.  The presheaf `M` is *cartesian* over `f`
-exactly when this comparison is an isomorphism; that condition is clause (1) of the
-characterization of quasi-coherence on the affine étale site, Stacks 0H04.  This file sets up
-the comparison, its elementary properties, and the two stability statements a presentation
-argument needs: the comparison of a colimit of presheaves of modules is an isomorphism when each
-comparison in the diagram is, and the comparison of the structure presheaf with its sections
-raised to a larger universe is always an isomorphism.
+Let `R` be a presheaf of commutative rings on a category and `M` a presheaf of `R`-modules. For a
+morphism `f : X ⟶ Y` of `Cᵒᵖ`, the restriction map defines the comparison map `R(Y) ⊗ M(X) ⟶ M(Y)`
+over `R(X)`. The presheaf `M` is cartesian over `f` if this map is an isomorphism.
 
 ## Main definitions
 
-* `DCAG.PresheafOfModules.restrictionBaseChange`: the base-change comparison of a restriction
-  map.
-* `DCAG.PresheafOfModules.restrictionBaseChangeNatTrans`: the comparison as a natural
-  transformation in the presheaf of modules.
-* `DCAG.PresheafOfModules.restrictionTensorEquiv`: the comparison as an equivalence of types,
-  when it is an isomorphism.
-* `DCAG.PresheafOfModules.largeUnit`: the structure presheaf with its sections raised to a
-  larger universe, as a presheaf of modules over itself, and
-  `DCAG.PresheafOfModules.largeUnitBaseChangeEquiv` its base-change comparison, computed.
+* `DCAG.PresheafOfModules.restrictionBaseChange`: the comparison map.
 
 ## Main results
 
-* `DCAG.PresheafOfModules.restrictionBaseChange_tmul` and
-  `DCAG.PresheafOfModules.restrictionBaseChange_one_tmul`: the comparison on a pure tensor.
-* `DCAG.PresheafOfModules.restrictionBaseChange_naturality`: naturality in the presheaf of
-  modules.
-* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_of_iso`: being cartesian over `f` is
-  invariant under isomorphism of presheaves of modules.
-* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_colimit`: the comparison of a colimit.
-* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_largeUnit`: the structure presheaf with
-  raised sections is cartesian over every morphism.
-
-## Implementation notes
-
-The comparison is the adjoint transpose under `ModuleCat.extendRestrictScalarsAdj`, so it is the
-canonical tensor-product comparison and not an arbitrary map; `restrictionBaseChange_tmul` pins
-it down on pure tensors, and everything else is deduced from that identity rather than by
-unfolding the adjunction again.
-
-The colimit statement is obtained by whiskering `restrictionBaseChangeNatTrans` along the
-diagram and using that evaluation of presheaves of modules preserves colimits, so that an
-objectwise isomorphism of natural transformations between colimit-preserving functors is an
-isomorphism at the colimit.
+* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_colimit`: a colimit of cartesian presheaves of
+  modules is cartesian.
+* `DCAG.PresheafOfModules.isIso_restrictionBaseChange_largeUnit`: the structure presheaf is
+  cartesian.
 
 ## References
 
@@ -136,9 +100,8 @@ theorem isIso_restrictionBaseChange_of_iso
 
 /-! ### The comparison as an equivalence of types -/
 
-/-- When the base-change comparison along `f` is an isomorphism, it is an equivalence of types
-`R Y ⊗[R X] M X ≃ M Y`.  The ring map is supplied explicitly so that the algebra structure on
-the sections is the intended one. -/
+/-- When the base-change comparison along `f` is an isomorphism, it is an equivalence of types `R Y
+⊗[R X] M X ≃ M Y`. -/
 noncomputable def restrictionTensorEquiv
     (M : PresheafOfModules.{max m r} (R ⋙ forget₂ CommRingCat RingCat))
     {X Y : Cᵒᵖ} (f : X ⟶ Y) [IsIso (restrictionBaseChange M f)]
@@ -182,7 +145,7 @@ noncomputable def restrictionBaseChangeNatTrans
   app M := restrictionBaseChange (R := R) M f
   naturality _ _ a := restrictionBaseChange_naturality (R := R) a f
 
-/-- **A colimit of cartesian presheaves of modules is cartesian.** -/
+/-- A colimit of presheaves of modules that are cartesian over `f` is cartesian over `f`. -/
 theorem isIso_restrictionBaseChange_colimit
     (R : Cᵒᵖ ⥤ CommRingCat.{r})
     {D : Type t} [Category.{w} D]
@@ -208,8 +171,8 @@ theorem isIso_restrictionBaseChange_colimit
     (ModuleCat.extendRestrictScalarsAdj (R.map f).hom).leftAdjoint_preservesColimits
   exact isIso_app_coconePt_of_preservesColimit K a c hc
 
-/-- The structure presheaf of commutative rings, read as a presheaf of modules over itself with
-its sections raised to a larger universe. -/
+/-- The structure presheaf as a presheaf of modules over itself, with its sections lifted to a
+larger universe. -/
 noncomputable def largeUnit (R : Cᵒᵖ ⥤ CommRingCat.{r}) :
     PresheafOfModules.{max r m} (R ⋙ forget₂ CommRingCat RingCat) where
   obj X := ModuleCat.of (R.obj X) (ULift.{m} (R.obj X))
@@ -226,13 +189,10 @@ noncomputable def largeUnit (R : Cᵒᵖ ⥤ CommRingCat.{r}) :
     simp
   map_comp f g := by
     ext x
-    simp
-    rfl
+    exact congrArg ULift.up (ConcreteCategory.congr_hom (R.map_comp f g) x.down)
 
 open scoped ChangeOfRings in
-/-- The base change of `DCAG.PresheafOfModules.largeUnit` along a restriction map, computed:
-the base change of a free module of rank one is free of rank one, so
-`R Y ⊗[R X] ULift (R X)` is `R Y`-linearly `ULift (R Y)`. -/
+/-- The base change of the lift of `R(X)` to `R(Y)` is the lift of `R(Y)`. -/
 noncomputable def largeUnitBaseChangeEquiv (R : Cᵒᵖ ⥤ CommRingCat.{r}) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     letI : Algebra (R.obj X) (R.obj Y) := (R.map f).hom.toAlgebra
     (TensorProduct (R.obj X) (R.obj Y) (ULift.{m} (R.obj X))) ≃ₗ[R.obj Y]
@@ -258,9 +218,7 @@ theorem largeUnitBaseChangeEquiv_tmul (R : Cᵒᵖ ⥤ CommRingCat.{r}) {X Y : C
   exact mul_comm _ _
 
 open scoped ChangeOfRings in
-/-- **The structure presheaf with raised sections is cartesian over every morphism.**  The
-base-change comparison is `DCAG.PresheafOfModules.largeUnitBaseChangeEquiv`, which it agrees
-with on pure tensors. -/
+/-- The structure presheaf `largeUnit R` is cartesian over every morphism. -/
 theorem isIso_restrictionBaseChange_largeUnit
     (R : Cᵒᵖ ⥤ CommRingCat.{r}) {X Y : Cᵒᵖ} (f : X ⟶ Y) :
     IsIso (restrictionBaseChange (largeUnit.{u, v, r, m} R) f) := by

@@ -2,28 +2,26 @@
 From AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316:
 StacksFrontier/Homology/TorAmplitude/CanonicalCertificate.lean
 Released under Apache 2.0 license as described in the file LICENSE.
-Changed by Pat Lank: reduced to the declarations that this library needs; names of modules.
+Changed by Pat Lank: revised to the conventions of this library; reduced to the declarations that
+this library needs; names of modules.
 -/
 module
 
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
-public import Preliminaries.MoreOnAlgebra.Tor.DerivedTensor
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Comparison
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.Composition
-public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ProjectiveResolutionModel
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Local
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.ExtendScalars
+public import Preliminaries.CommutativeAlgebra.Flat.FaithfullyFlatComp
+public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+public import Preliminaries.MoreOnAlgebra.Tor.DerivedChangeOfRings
+public import Preliminaries.MoreOnAlgebra.TorAmplitude.Composition
 public import Preliminaries.MoreOnAlgebra.TorAmplitude.Module
 import Preliminaries.Tags.EgaSgaAttribute
 
 /-!
 # The canonical certificate of the canonical derived tensor product
 
-Let `R` be a commutative ring. For the canonical derived tensor product
-`CochainComplex.DerivedTensor.canonicalDerivedTensorProduct R` and every `R`-module `M`, this file
-constructs the natural comparison map from `- ⊗ᴸ M[0]` to termwise tensoring by `M`, and shows
-that it exhibits `- ⊗ᴸ M[0]` as the total left derived functor of `- ⊗ M`. Tor amplitude, finite
-Tor dimension and their characterizations by flat representatives are then stated at this derived
-tensor product.
+Let `R` be a commutative ring. For the canonical derived tensor product and every
+`R`-module `M`, the functor `- ⊗ᴸ M[0]` is the total left derived functor of `- ⊗ M`.
 
 ## Main definitions
 
@@ -32,10 +30,8 @@ tensor product.
   by `M` followed by `Q`.
 * `DCAG.TorAmplitude.HasTorAmplitudeCanonical`,
   `DCAG.TorAmplitude.HasFiniteTorDimensionCanonical`,
-  `DCAG.TorAmplitude.HasTorDimensionLECanonical`,
-  `DCAG.TorAmplitude.ModuleHasFiniteTorDimensionCanonical`: Tor amplitude, finite Tor
-  dimension, Tor dimension at most `d` and finite Tor dimension of a module, at the canonical
-  derived tensor product.
+  `DCAG.TorAmplitude.HasTorDimensionLECanonical`: Tor amplitude, finite Tor dimension and Tor
+  dimension at most `d`, at the canonical derived tensor product.
 * `DCAG.TorAmplitude.canonicalCertifiedDerivedTensoring`: the canonical derived tensor
   product as a `CertifiedDerivedTensoring`.
 
@@ -69,6 +65,7 @@ universe u v w
 
 attribute [local instance] HasDerivedCategory.standard
 
+-- Complexes under `extendScalars` and their tensor products agree only after unfolding.
 set_option backward.isDefEq.respectTransparency false
 
 variable {R : Type u} [CommRing R]
@@ -98,13 +95,32 @@ private noncomputable def liftedTensorFactors (P : CochainComplex (ModuleCat.{u}
     DerivedCategory.Q ⋙ liftedTensor P hP ≅ tensorRight P ⋙ DerivedCategory.Q :=
   Localization.fac _ (tensorRight_inverts P hP) DerivedCategory.Q
 
+/-- The comparison is natural in the first complex. -/
+private theorem flip_map_comp_liftedTensorFactors_inv {T : DerivedTensorProduct R}
+    {P : CochainComplex (ModuleCat.{u} R) ℤ} (hP : P.KFlat)
+    {X Y : (kFlatHomotopyObjects R).FullSubcategory} {g : X.obj.as ⟶ Y.obj.as}
+    (hcmp : (T.tensor.map (DerivedCategory.Q.map g)).app (DerivedCategory.Q.obj P) ≫ (T.comparison
+      Y.obj.as P Y.property hP).hom = (T.comparison X.obj.as P X.property hP).hom ≫
+      DerivedCategory.Q.map (HomologicalComplex.tensorHom g (𝟙 P))) :
+    (T.tensor.flip.obj (DerivedCategory.Q.obj P)).map (DerivedCategory.Q.map g)
+      ≫ (T.comparison Y.obj.as P Y.property hP).hom ≫ (liftedTensorFactors P hP).inv.app Y.obj.as
+      = (T.comparison X.obj.as P X.property hP).hom ≫ (liftedTensorFactors P hP).inv.app X.obj.as
+      ≫ (liftedTensor P hP).map (DerivedCategory.Q.map g) := by
+  have h1 : (T.tensor.flip.obj (DerivedCategory.Q.obj P)).map (DerivedCategory.Q.map g)
+      = (T.tensor.map (DerivedCategory.Q.map g)).app (DerivedCategory.Q.obj P) := rfl
+  rw [h1, reassoc_of% hcmp]
+  have h2 : (tensorRight P).map g = HomologicalComplex.tensorHom g (𝟙 P) := rfl
+  rw [← h2]
+  exact congrArg (fun z ↦ (T.comparison X.obj.as P X.property hP).hom ≫ z)
+    ((liftedTensorFactors P hP).inv.naturality g)
+
 /-- On the K-flat objects of the homotopy category, the derived tensor product with `Q P` is the
 descent of the ordinary tensor product with `P`. -/
 private noncomputable def tensorFlatComparison (T : DerivedTensorProduct R)
     (P : CochainComplex (ModuleCat.{u} R) ℤ) (hP : P.KFlat) :
     kFlatHomotopyQ R ⋙ T.tensor.flip.obj (DerivedCategory.Q.obj P) ≅
       kFlatHomotopyQ R ⋙ liftedTensor P hP := by
-  refine NatIso.ofComponents (fun X =>
+  refine NatIso.ofComponents (fun X ↦
     (T.tensor.flip.obj (DerivedCategory.Q.obj P)).mapIso
       ((DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).app X.obj.as) ≪≫
     T.comparison X.obj.as P X.property hP ≪≫
@@ -123,24 +139,12 @@ private noncomputable def tensorFlatComparison (T : DerivedTensorProduct R)
     rw [CategoryTheory.Functor.map_id, CategoryTheory.Functor.map_id, Category.id_comp] at h
     exact h
   have hq := DerivedCategory.quotientCompQhIso_hom_naturality (C := ModuleCat.{u} R) g
-  have key : (T.tensor.flip.obj (DerivedCategory.Q.obj P)).map (DerivedCategory.Q.map g) ≫
-      (T.comparison Y.obj.as P Y.property hP).hom ≫
-        (liftedTensorFactors P hP).inv.app Y.obj.as =
-      (T.comparison X.obj.as P X.property hP).hom ≫
-        (liftedTensorFactors P hP).inv.app X.obj.as ≫
-          (liftedTensor P hP).map (DerivedCategory.Q.map g) := by
-    have h1 : (T.tensor.flip.obj (DerivedCategory.Q.obj P)).map (DerivedCategory.Q.map g)
-        = (T.tensor.map (DerivedCategory.Q.map g)).app (DerivedCategory.Q.obj P) := rfl
-    rw [h1, reassoc_of% hcmp]
-    have h2 : (tensorRight P).map g = HomologicalComplex.tensorHom g (𝟙 P) := rfl
-    rw [← h2]
-    exact congrArg (fun z => (T.comparison X.obj.as P X.property hP).hom ≫ z)
-      ((liftedTensorFactors P hP).inv.naturality g)
   have hqi := (DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)).inv.naturality g
   dsimp only [Functor.comp_map] at hqi
   dsimp only [Functor.comp_map, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, Iso.app_hom,
     Iso.app_inv, ObjectProperty.ι_map]
-  rw [← hg, ← Functor.map_comp_assoc, hq, Functor.map_comp_assoc, reassoc_of% key]
+  rw [← hg, ← Functor.map_comp_assoc, hq, Functor.map_comp_assoc,
+    reassoc_of% (flip_map_comp_liftedTensorFactors_inv hP hcmp)]
   simp only [Category.assoc]
   rw [← Functor.map_comp, ← Functor.map_comp, ← hqi]
 
@@ -177,6 +181,7 @@ private noncomputable def projResπ (M : ModuleCat.{u} R) :
 private lemma projRes_kFlat (M : ModuleCat.{u} R) : (projRes M).KFlat :=
   (exists_projRes M).choose_spec.choose_spec.1
 
+/-- The augmentation of the projective resolution is a quasi-isomorphism. -/
 private instance quasiIso_projResπ (M : ModuleCat.{u} R) : QuasiIso (projResπ M) :=
   (exists_projRes M).choose_spec.choose_spec.2
 
@@ -238,7 +243,7 @@ public instance isLeftDerivedFunctor_canonicalTensorComparison (R : Type u) [Com
       (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) :=
   isLeftDerivedFunctor_of_isIso_on_kFlat.{u, u} _ (termwiseTensorHomotopy M)
     (quotientCompTermwiseTensorIso M) _ (canonicalTensorComparison R M)
-    (fun K hK => tensorModuleComparison_isIso (canonicalDerivedTensorProduct R) M K hK)
+    (fun K hK ↦ tensorModuleComparison_isIso (canonicalDerivedTensorProduct R) M K hK)
 
 /-- For every `R`-module `M`, tensoring with `M[0]` in the canonical derived tensor product is
 the total left derived functor of termwise tensoring by `M`, with counit
@@ -249,7 +254,7 @@ public lemma canonicalTensorIsLeftDerived (R : Type u) [CommRing R] :
           ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj M)).IsLeftDerivedFunctor
         (canonicalTensorComparison R M)
         (HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) :=
-  fun M => isLeftDerivedFunctor_canonicalTensorComparison R M
+  fun M ↦ isLeftDerivedFunctor_canonicalTensorComparison R M
 
 /-- Tor amplitude in `[a, b]`, Stacks 0652 (1), at the canonical derived tensor product. -/
 public def HasTorAmplitudeCanonical (R : Type u) [CommRing R]
@@ -305,8 +310,8 @@ public theorem hasTorAmplitudeIn_canonicalCertified_iff (R : Type u) [CommRing R
 
 /-- An object `K` of `D(R)` has Tor amplitude in `[a, b]` — at the canonical derived tensor
 product of Stacks 0BYI — if and only if it is represented by a complex of flat
-`R`-modules concentrated in degrees `[a, b]`. -/
-@[stacks 0654, sga "6 I 5.1" "affine case", sga "4 XVII 4.1.9" "over a ring, (i)<=>(iii)"]
+`R`-modules concentrated in degrees `[a, b]`. See also [SGA, 6 I 5.1]. -/
+@[stacks 0654, sga "4 XVII 4.1.9" "over a ring, (i)<=>(iii)"]
 public theorem hasTorAmplitudeCanonical_iff_hasFlatRepresentative (R : Type u) [CommRing R]
     (K : DerivedCategory (ModuleCat.{u} R)) (a b : ℤ) :
     HasTorAmplitudeCanonical R K a b ↔ HasFlatRepresentative K a b :=
@@ -316,11 +321,9 @@ public theorem hasTorAmplitudeCanonical_iff_hasFlatRepresentative (R : Type u) [
 /-- An `R`-module `M` has Tor dimension at most `d` — at the canonical derived
 tensor product — if and only if it admits a flat resolution of length `d`, that is, a complex of
 flat modules concentrated in degrees `[-d, 0]` representing `M[0]`.  In particular `M` has Tor
-dimension at most `0` if and only if `M` is flat. -/
-@[stacks 066F,
-  sga "4 XVII 4.1.9" "module over a ring",
-  sga "6 I 5.4" "commutative ring",
-  sga "6 I 5.1" "module over a ring"]
+dimension at most `0` if and only if `M` is flat. See also [SGA, 4 XVII 4.1.9], [SGA, 6 I 5.4],
+[SGA, 6 I 5.1]. -/
+@[stacks 066F]
 public theorem hasTorDimensionLECanonical_iff_hasFlatRepresentative (R : Type u) [CommRing R]
     (M : ModuleCat.{u} R) (d : ℕ) :
     (HasTorDimensionLECanonical R M d ↔
